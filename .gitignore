@@ -2,3 +2,6 @@ game/
 *.iso
 *.dol
 *.rel
+orig/*/*
+!orig/*/.gitkeep
+build/
