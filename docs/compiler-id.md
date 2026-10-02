@@ -728,3 +728,13 @@ Found while defining the SDK translation units (see `configure.py` and `config/G
 - The MSL/runtime revision differs from Melee's more than first stated: this build has `NMWException`, `GCN_mem_alloc`, a fuller `Gecko_ExceptionPPC`, extra MSL files and the full fdlibm.
 - Melee's `MetroTRK/targimpl.c` hits a compiler internal error on GC/1.3 and 1.3.2 because of its two `AT_ADDRESS` re-definitions (`__OSActiveThreadQueue`, `__OSCurrentThread`). It compiles once those are removed.
 - Source reuse (scratch only): of 272 functions, 117 match Melee's source exactly, 22 are at 95-99.99%, 23 are lower, and 110 have no Melee counterpart.
+
+## Addendum: corrections from the HSD split (2026-10-03)
+
+- HSD is `0x80063C10`-`0x8008F5A8` (178,584 bytes, 518 functions, 40 units), but it does not end with texpdag.c. texpdag.c ends at `0x8008E554`. It is followed by `debug.c` (`__assert`, `HSD_Panic`) and an early, reduced particle system (provisionally `particle.c`, `generator.c`, `psappsrt.c`). Sections 1, 4 and 6 are wrong on this point.
+- Linked: debug.c and the early particle code. Not linked: GObj, psdisp, synth, leak, quatlib.
+- The `0x8007D040`-`0x8007ED00` block is `controller.c` (to `0x8007E874`) and `rumble.c`. Section 4's claim that it doesn't match Melee is wrong. `spline.c` is `0x8007ED00`-`0x8007F740`, and `mtx.c` starts at `0x8007F740`. The section 5 extent table is a lower bound; `config/GYFEA4/splits.txt` has the real boundaries.
+- HSD asserts are controlled by `MUST_MATCH` in Melee's headers, not `NDEBUG`. The HSD cflags drop `-DNDEBUG` and add `-DMUST_MATCH`.
+- No per-object overrides are needed. The base flags tie or beat 11 variants on every unit.
+- Source reuse (scratch only, supersedes section 3.1's counts): of 518 functions, 251 match Melee's source exactly, 84 differ only in an assert line number, 26 are 99%+, 57 are 90-99%, 63 are lower, and 37 have no Melee counterpart. So 335 (65%) match unchanged or with only the assert line changed. `drawShapeAnim` still needs a source-level fix (see section 7).
+- Game code region D is exactly `0x8008F5A8`-`0x800D7C10`.
