@@ -717,3 +717,14 @@ Found while defining the SDK translation units (see `configure.py` and `config/G
 - Region E (SDK SI/EXI) is `0x800D7C10`-`0x800DAF34`, so the game code region D ends at `0x800D7C10`.
 - Per-file overrides measured against Melee's SDK source: `dolphin/mtx/mtx.c` matches plain GC/1.2.5 (four functions only match without the 1.2.5n fix), and `dolphin/odenotstub/odenotstub.c` needs `-inline deferred,auto` (its functions are emitted in reverse source order).
 - With Melee's SDK source dropped in unchanged (scratch only, not committed), 647 of 732 SDK functions (88%) match 100%, and 49 of 89 units match fully. Most of the rest differ by a struct offset or an immediate. A few units are clearly a different SDK revision (`ar.c`, `AXCL.c`, `mtxvec.c`, `dvderror.c`, `AXAux.c`, `OSUartExi.c`).
+
+## Addendum: corrections from the MSL/TRK/runtime split (2026-10-02)
+
+- Region B back is `0x80052178`-`0x80063158` with 272 functions, ordered MetroTRK (`0x80052178`-`0x80058EC4`), runtime (to `0x8005AE8C`), then MSL (to `0x80063158`). Melee puts MSL first. The "174 functions, to `0x80063134`" figure above is wrong.
+- MetroTRK uses `-inline deferred,auto`, not `-inline auto` (51 vs 50 exact; functions are emitted in reverse source order). `-use_lmw_stmw on` does matter for TRK (51 vs 46 exact), contrary to section 3.4.
+- MSL also uses `-inline deferred,auto` (confirmed by reverse emission order). `-char signed` is needed for `printf.c`.
+- `Runtime/NMWException.cp` and `Runtime/Gecko_ExceptionPPC.cp` need `-Cpp_exceptions on -RTTI on`. The C++ sound driver probably needs the same.
+- This binary has no `trigf.c`. `sinf`, `cosf`, `tanf` and `powf` wrap the double-precision fdlibm functions, and the full fdlibm set is linked. The remark about `trigf.c` matching only under 1.3 doesn't apply here.
+- The MSL/runtime revision differs from Melee's more than first stated: this build has `NMWException`, `GCN_mem_alloc`, a fuller `Gecko_ExceptionPPC`, extra MSL files and the full fdlibm.
+- Melee's `MetroTRK/targimpl.c` hits a compiler internal error on GC/1.3 and 1.3.2 because of its two `AT_ADDRESS` re-definitions (`__OSActiveThreadQueue`, `__OSCurrentThread`). It compiles once those are removed.
+- Source reuse (scratch only): of 272 functions, 117 match Melee's source exactly, 22 are at 95-99.99%, 23 are lower, and 110 have no Melee counterpart.

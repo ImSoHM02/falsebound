@@ -26,7 +26,7 @@ Entry point `0x80003140`. `.text` is `0x80005BA0`–`0x800EACD4` (0xE5134 bytes)
 | Region | Range | Functions | Bytes | Contents |
 |---|---|---|---|---|
 | A | `0x80005BA0`–`0x800301B0` | 150 | 0x2A610 | Game code, starting with `main`. Large functions (~1.1 KB average). |
-| B | `0x800301B0`–`0x80063000` | 912 | 0x32E60 | Dolphin SDK (OS, GX, DVD, ...), Metrowerks TRK debugger, MSL C library, a small C++ runtime block. |
+| B | `0x800301B0`–`0x80063000` | 912 | 0x32E60 | Dolphin SDK (OS, GX, DVD, ...), then MetroTRK, the C++/EABI runtime and the MSL C library (in that order). |
 | C | `0x80063000`–`0x8008B000` | 528 | 0x28344 | Debug stubs (EXI2/AMC/DB), then **HAL's sysdolphin base library (HSD)**. |
 | D | `0x8008B000`–`0x800D7F68` | 986 | 0x4CC0C | Game code built on HSD (`custom_class_library`, `custom_hsd_mobj1`, `Model/BATTLE%02d.MRG`, ...). |
 | E | `0x800D7F68`–`0x800DB000` | 48 | 0x30C0 | Dolphin SDK SI and EXI. |
