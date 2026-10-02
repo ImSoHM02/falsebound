@@ -32,6 +32,8 @@ Entry point `0x80003140`. `.text` is `0x80005BA0`–`0x800EACD4` (0xE5134 bytes)
 | E | `0x800D7F68`–`0x800DB000` | 48 | 0x30C0 | Dolphin SDK SI and EXI. |
 | F | `0x800DB000`–`0x800EAD00` | 96 | 0xFCAC | Sound driver (`/sd_intr/grp.pac`, `/sd_strm/str.pac`). **C++** with exception tables. |
 
+**Refined boundaries (from `docs/compiler-id.md`):** SDK `0x8003021C`–about `0x80051700`; MSL/TRK/runtime about `0x80052178`–`0x80063134`; debug stubs `0x80063018`–`0x80063C10`; HSD `0x80063C10`–`0x8008F5A8`; game code D starts at `0x8008F5A8`, not `0x8008B000`. The function counts in the table above use the original rough boundaries.
+
 Region boundaries are approximate. They come from signature-named functions and the source-file strings each function references. Splitting into real translation units comes in Phase 1.
 
 So the game itself is about **1,136 functions / ~485 KB** (A + D). The rest is libraries.
@@ -44,7 +46,11 @@ So the game itself is about **1,136 functions / ~485 KB** (A + D). The rest is l
 4. **No symbols.** No `.map`, no debug build, and no source paths for game code. The game code also contains very few strings (release build with asserts stripped from game code). Function and struct names have to come from analysis.
 5. The Metrowerks TRK debug kernel is linked in (normal for retail builds).
 
-## Compiler: not yet identified
+## Compiler: identified, see `docs/compiler-id.md`
+
+The section below was written before identification and is kept for history.
+
+### Original notes
 
 Melee's decomp uses CodeWarrior `GC/1.2.5n` for game and HSD code, `GC/1.1p1` for some libraries, and linker `GC/1.3.2`. Falsebound was built later (JP Dec 2002, US Nov 2003), so a later compiler such as GC/1.3.x or 2.0 is plausible. **This is the next task.** Take a few small HSD functions from Melee's decomp, compile them with each candidate CodeWarrior version, and compare against this DOL. The SDK and HSD may also have been prebuilt libraries with their own compiler, separate from the game code.
 
