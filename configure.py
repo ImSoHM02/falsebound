@@ -235,7 +235,7 @@ elif args.warn == "error":
 # Compilers were identified in docs/compiler-id.md: Dolphin SDK GC/1.2.5n,
 # HSD and the Konami game code GC/1.3.2, MSL/TRK/runtime GC/1.3. The linker
 # version is an untested guess (GC/1.3.2, see compiler-id.md section 7).
-# The HSD, game and sound libraries are configured by their own work items;
+# The game and sound libraries are configured by their own work items;
 # until then their units are linked as dtk's auto splits.
 config.linker_version = "GC/1.3.2"
 
@@ -329,6 +329,33 @@ def MetrowerksLib(lib_name: str, cflags: List[str], objects: List[Object]) -> Di
     }
 
 
+# HAL's sysdolphin base library (HSD): GC/1.3.2 with Melee's sysdolphin flags,
+# -O4,p -inline auto -fp_contract on -str reuse, default small data (r13/r2)
+# and no lmw/stmw (docs/compiler-id.md section 3.1: the same flags score best
+# on all 35 shared files; -inline deferred, -O4,s, -str pool and -sdata 0 all
+# lose 25 to 45 percent of the matches). -DNDEBUG is dropped because HSD's
+# asserts are live in the original; -DMUST_MATCH selects the fixed-line
+# HSD_ASSERT of Melee's headers. No unit has exception tables, so
+# -Cpp_exceptions stays off (Melee's particle/generator units use it, this
+# game's do not).
+cflags_hsd = [
+    *without(cflags_base, "-DNDEBUG"),
+    "-nowraplines",
+    "-cwd source",
+    "-DMUST_MATCH",
+]
+
+
+def HSDLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.3.2",
+        "cflags": cflags_hsd,
+        "progress_category": "hsd",
+        "objects": objects,
+    }
+
+
 Matching = True                   # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
@@ -347,8 +374,8 @@ config.warn_missing_source = False
 # NonMatching and is linked from dtk's split output, which reproduces the
 # original main.dol byte for byte. Paths follow doldecomp/melee
 # (libs/dolphin/src) so its SDK source can be dropped in under src/.
-# Units dtk generates automatically (`auto_*` names, HSD, game code and the
-# sound driver for now) don't trigger a "missing configuration" warning.
+# Units dtk generates automatically (`auto_*` names, game code and the sound
+# driver for now) don't trigger a "missing configuration" warning.
 #
 # The Metrowerks libraries (MetroTRK, Gekko runtime, MSL) follow the SDK
 # libraries in the same way: every object is NonMatching and linked from dtk's
@@ -359,6 +386,38 @@ config.warn_missing_source = False
 # fdlibm math files (e_*.c, k_*.c, s_*.c, w_*.c). MetroTRK/mslsupp.c and
 # MSL/math_float.c are provisional names for units whose real file name is
 # not known.
+#
+# HAL's sysdolphin library (HSD) is split the same way, using Melee's file
+# names (sysdolphin/baselib/*.c, in Melee's link order) so its HSD source can
+# be dropped in under src/. It covers 0x80063C10-0x8008F5A8. Against Melee's
+# file set it has no quatlib.c, leak.c, synth.c, gobj*.c or psdisp*.c, and
+# after texpdag.c comes debug.c (__assert, HSD_Panic) followed by a reduced,
+# early revision of the particle system: particle.c, generator.c and
+# psappsrt.c. The names and boundaries of those last three units are
+# provisional; they are inferred from data (two separate copies of the
+# object.h assert strings, one set of u16 counters shared by all three,
+# generator.c's 0x100 id counter in .sdata, and function bodies that resemble
+# Melee's hsd_8039EFAC/F05C/F6CC) and their functions are still fn_*. Other
+# boundaries come from Melee-source matches, call targets and data: every
+# unit's .data/.sdata/.sbss/.bss/.sdata2/.rodata range is contiguous and in
+# link order, with no function referring only to another unit's data. 8 bytes
+# of .sdata at 0x80284A20 (the audio heap handle that HSD_OSInit sets; Melee
+# keeps it in synth.c) stay in dtk's auto split. Not every function of
+# Melee's files exists in this revision; mtx.c, for example, starts with
+# HSD_MtxInverseConcat at 0x8007F740 (its float constants are shared with
+# HSD_MtxGetRotation, so the boundary with spline.c is there, not at
+# 0x8007FB70).
+#
+# HSD has no per-object override. With Melee's HSD source dropped in
+# unchanged (scratch only), the base flags match as many functions as any of
+# -fp_contract off, -use_lmw_stmw on, -inline deferred, deferred,auto, noauto
+# or auto,level=1, -O4,s, -str pool, -sdata 0 -sdata2 0, -schedule off and
+# -pragma "peephole off" on every one of the units (335 of 518 functions are
+# exact or differ only in the assert line number, against 327 for
+# -fp_contract off and 309 for -use_lmw_stmw on). The one known oddity is
+# pobj.c's drawShapeAnim (0x80074440), which keeps its three get_shape_*_xyz
+# helpers out of line although -inline auto would inline them; that needs a
+# source-level fix, not a flag.
 #
 # Per-object overrides, each backed by a measurement (the SDK ones against
 # Melee's SDK source; docs/compiler-id.md section 3.3 covers the library-wide
@@ -646,6 +705,51 @@ config.libs = [
         "OdemuExi2",
         [
             Object(NonMatching, "dolphin/odenotstub/odenotstub.c", extra_cflags=["-inline deferred,auto"]),
+        ],
+    ),
+    HSDLib(
+        "sysdolphin (HAL base library)",
+        [
+            Object(NonMatching, "sysdolphin/baselib/dobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/tobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/state.c"),
+            Object(NonMatching, "sysdolphin/baselib/tev.c"),
+            Object(NonMatching, "sysdolphin/baselib/mobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/aobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/lobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/cobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/fobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/pobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/jobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/displayfunc.c"),
+            Object(NonMatching, "sysdolphin/baselib/initialize.c"),
+            Object(NonMatching, "sysdolphin/baselib/video.c"),
+            Object(NonMatching, "sysdolphin/baselib/controller.c"),
+            Object(NonMatching, "sysdolphin/baselib/rumble.c"),
+            Object(NonMatching, "sysdolphin/baselib/spline.c"),
+            Object(NonMatching, "sysdolphin/baselib/mtx.c"),
+            Object(NonMatching, "sysdolphin/baselib/util.c"),
+            Object(NonMatching, "sysdolphin/baselib/objalloc.c"),
+            Object(NonMatching, "sysdolphin/baselib/robj.c"),
+            Object(NonMatching, "sysdolphin/baselib/id.c"),
+            Object(NonMatching, "sysdolphin/baselib/wobj.c"),
+            Object(NonMatching, "sysdolphin/baselib/fog.c"),
+            Object(NonMatching, "sysdolphin/baselib/perf.c"),
+            Object(NonMatching, "sysdolphin/baselib/list.c"),
+            Object(NonMatching, "sysdolphin/baselib/object.c"),
+            Object(NonMatching, "sysdolphin/baselib/memory.c"),
+            Object(NonMatching, "sysdolphin/baselib/shadow.c"),
+            Object(NonMatching, "sysdolphin/baselib/archive.c"),
+            Object(NonMatching, "sysdolphin/baselib/random.c"),
+            Object(NonMatching, "sysdolphin/baselib/bytecode.c"),
+            Object(NonMatching, "sysdolphin/baselib/class.c"),
+            Object(NonMatching, "sysdolphin/baselib/hash.c"),
+            Object(NonMatching, "sysdolphin/baselib/texp.c"),
+            Object(NonMatching, "sysdolphin/baselib/texpdag.c"),
+            Object(NonMatching, "sysdolphin/baselib/debug.c"),
+            Object(NonMatching, "sysdolphin/baselib/particle.c"),
+            Object(NonMatching, "sysdolphin/baselib/generator.c"),
+            Object(NonMatching, "sysdolphin/baselib/psappsrt.c"),
         ],
     ),
     DolphinLib(
