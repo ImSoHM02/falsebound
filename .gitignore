@@ -35,3 +35,6 @@ compile_commands.json
 # Miscellaneous
 /*.txt
 *.exe
+
+# Agent worktrees
+.claude/worktrees/

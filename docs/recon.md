@@ -21,7 +21,7 @@ Disc contents (extracted to `orig/GYFEA4/`, gitignored): 184 files, about 559 MB
 
 ## main.dol layout
 
-Entry point `0x80003140`. `.text` is `0x80005BA0`–`0x800EACD4` (0xE5134 bytes). dtk's analysis found **2,720 functions**, 261 of them named automatically by signature (SDK and runtime).
+Entry point `0x80003140`. `.text` is `0x80005BA0`–`0x800EACD4` (0xE5134 bytes). dtk's analysis found **2,732 functions**, 261 of them named automatically by signature (SDK and runtime).
 
 | Region | Range | Functions | Bytes | Contents |
 |---|---|---|---|---|
