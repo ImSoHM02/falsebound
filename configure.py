@@ -232,21 +232,11 @@ elif args.warn == "off":
 elif args.warn == "error":
     cflags_base.append("-W error")
 
-# Metrowerks library flags
-cflags_runtime = [
-    *cflags_base,
-    "-use_lmw_stmw on",
-    "-str reuse,pool,readonly",
-    "-gccinc",
-    "-common off",
-    "-inline auto",
-]
-
 # Compilers were identified in docs/compiler-id.md: Dolphin SDK GC/1.2.5n,
 # HSD and the Konami game code GC/1.3.2, MSL/TRK/runtime GC/1.3. The linker
 # version is an untested guess (GC/1.3.2, see compiler-id.md section 7).
-# The HSD, game, MSL/TRK/runtime and sound libraries are configured by their
-# own work items; until then their units are linked as dtk's auto splits.
+# The HSD, game and sound libraries are configured by their own work items;
+# until then their units are linked as dtk's auto splits.
 config.linker_version = "GC/1.3.2"
 
 # Dolphin SDK flags: Melee's DolphinLib flags (-O4,p -inline auto
@@ -274,6 +264,71 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
+# Metrowerks libraries: MetroTRK, the PPC EABI/C++ runtime and the MSL C
+# library were built with GC/1.3 (not 1.3.2, not Melee's 1.1p1/1.2.5), see
+# docs/compiler-id.md sections 3.4 and 6 and the per-library notes below.
+# All three keep -O4,p. Flags that a library overrides are dropped from the
+# common base first, so the effective command line has no duplicates.
+def without(flags: List[str], *prefixes: str) -> List[str]:
+    return [flag for flag in flags if not flag.startswith(prefixes)]
+
+
+# MSL C library: Melee's libc flags plus -char signed. -inline deferred,auto
+# is confirmed by the original emitting functions in reverse source order
+# (mem_funcs.c, string.c, printf.c). -char signed is needed for printf.c
+# long2str/longlong2str; mem_funcs.c's __copy_longs_* only match under GC/1.3.
+cflags_msl = [
+    *without(cflags_base, "-inline", "-str "),
+    "-nowraplines",
+    "-cwd source",
+    "-inline deferred,auto",
+    "-use_lmw_stmw on",
+    "-str pool,readonly",
+    "-common off",
+    "-char signed",
+]
+
+# MetroTRK: Melee's TRK flags, but -inline deferred,auto (Melee uses on,noauto,
+# which loses 18 of 51 matches) and GC/1.3. The original also emits functions
+# in reverse source order. -sdata 0 -sdata2 0 and -use_lmw_stmw on each add
+# several matches; -pool off and -rostr make no measurable difference.
+cflags_trk = [
+    *without(cflags_base, "-inline"),
+    "-nowraplines",
+    "-cwd source",
+    "-inline deferred,auto",
+    "-use_lmw_stmw on",
+    "-pool off",
+    "-sdata 0",
+    "-sdata2 0",
+    "-rostr",
+]
+
+# PPC EABI/C++ runtime (__mem.c, __va_arg.c, runtime.c, global_destructor_chain
+# .c, __init_cpp_exceptions.cpp, Gecko_ExceptionPPC.cp, ...): Melee's runtime
+# flags. Functions are emitted in source order (-inline auto) and small data is
+# on (-sdata 0 loses 3 of 12 matches).
+cflags_runtime = [
+    *without(cflags_base, "-inline", "-str "),
+    "-nowraplines",
+    "-cwd source",
+    "-inline auto",
+    "-use_lmw_stmw on",
+    "-str reuse,pool,readonly",
+    "-common off",
+]
+
+
+def MetrowerksLib(lib_name: str, cflags: List[str], objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.3",
+        "cflags": cflags,
+        "progress_category": "runtime",
+        "objects": objects,
+    }
+
+
 Matching = True                   # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
@@ -292,12 +347,22 @@ config.warn_missing_source = False
 # NonMatching and is linked from dtk's split output, which reproduces the
 # original main.dol byte for byte. Paths follow doldecomp/melee
 # (libs/dolphin/src) so its SDK source can be dropped in under src/.
-# Units dtk generates automatically (`auto_*` names, HSD, game code, MSL, TRK,
-# runtime and the sound driver for now) don't trigger a "missing configuration"
-# warning.
+# Units dtk generates automatically (`auto_*` names, HSD, game code and the
+# sound driver for now) don't trigger a "missing configuration" warning.
 #
-# Per-object overrides, each backed by a measurement against Melee's SDK source
-# (docs/compiler-id.md section 3.3 covers the library-wide settings):
+# The Metrowerks libraries (MetroTRK, Gekko runtime, MSL) follow the SDK
+# libraries in the same way: every object is NonMatching and linked from dtk's
+# split output. Paths follow doldecomp/melee (MetroTRK/..., Runtime/...,
+# MSL/...) where Melee has the file. Units Melee does not have use the names
+# of the later MetroTRK/MSL/runtime source trees: MetroTRK/targsupp.s,
+# target_options.c, Runtime/NMWException.cp, GCN_mem_alloc.c and the MSL
+# fdlibm math files (e_*.c, k_*.c, s_*.c, w_*.c). MetroTRK/mslsupp.c and
+# MSL/math_float.c are provisional names for units whose real file name is
+# not known.
+#
+# Per-object overrides, each backed by a measurement (the SDK ones against
+# Melee's SDK source; docs/compiler-id.md section 3.3 covers the library-wide
+# SDK settings):
 # - dolphin/mtx/mtx.c uses plain GC/1.2.5: four of its C functions
 #   (MTXRotRad, PSMTXRotAxisRad, MTXLookAt, MTXLightPerspective) only match
 #   without the 1.2.5n stack-pointer fix. Every other SDK unit is equal or
@@ -306,6 +371,13 @@ config.warn_missing_source = False
 #   emits its functions in the reverse of source order, which is what deferred
 #   inlining does (plain -inline auto keeps source order). Function bodies are
 #   identical either way.
+# - Runtime/NMWException.cp and Runtime/Gecko_ExceptionPPC.cp use
+#   -Cpp_exceptions on -RTTI on: the original has exception tables (extab and
+#   extabindex) for their functions and an 8-byte RTTI record for std::exception
+#   in .sdata. A small std::exception test compiled with GC/1.3 emits both only
+#   with those two flags (mangled names such as __dt__Q23std9exceptionFv and
+#   __vt__Q23std9exception match the symbols too). Other units keep the base
+#   -Cpp_exceptions off -RTTI off (their functions have no exception tables).
 config.libs = [
     DolphinLib(
         "os",
@@ -461,6 +533,107 @@ config.libs = [
             Object(NonMatching, "dolphin/gx/GXDisplayList.c"),
             Object(NonMatching, "dolphin/gx/GXTransform.c"),
             Object(NonMatching, "dolphin/gx/GXPerf.c"),
+        ],
+    ),
+    MetrowerksLib(
+        "MetroTRK (Metrowerks Target Resident Kernel)",
+        cflags_trk,
+        [
+            Object(NonMatching, "MetroTRK/mainloop.c"),
+            Object(NonMatching, "MetroTRK/nubevent.c"),
+            Object(NonMatching, "MetroTRK/nubinit.c"),
+            Object(NonMatching, "MetroTRK/msg.c"),
+            Object(NonMatching, "MetroTRK/msgbuf.c"),
+            Object(NonMatching, "MetroTRK/serpoll.c"),
+            Object(NonMatching, "MetroTRK/usr_put.c"),
+            Object(NonMatching, "MetroTRK/dispatch.c"),
+            Object(NonMatching, "MetroTRK/msghndlr.c"),
+            Object(NonMatching, "MetroTRK/support.c"),
+            Object(NonMatching, "MetroTRK/mutex_TRK.c"),
+            Object(NonMatching, "MetroTRK/notify.c"),
+            Object(NonMatching, "MetroTRK/flush_cache.c"),
+            Object(NonMatching, "MetroTRK/mem_TRK.c"),
+            Object(NonMatching, "MetroTRK/__exception.s"),
+            Object(NonMatching, "MetroTRK/targimpl.c"),
+            Object(NonMatching, "MetroTRK/targsupp.s"),
+            Object(NonMatching, "MetroTRK/dolphin_trk.c"),
+            Object(NonMatching, "MetroTRK/mpc_7xx_603e.c"),
+            Object(NonMatching, "MetroTRK/main_TRK.c"),
+            Object(NonMatching, "MetroTRK/dolphin_trk_glue.c"),
+            Object(NonMatching, "MetroTRK/targcont.c"),
+            Object(NonMatching, "MetroTRK/target_options.c"),
+            Object(NonMatching, "MetroTRK/mslsupp.c"),
+        ],
+    ),
+    MetrowerksLib(
+        "Gekko runtime",
+        cflags_runtime,
+        [
+            Object(NonMatching, "Runtime/__va_arg.c"),
+            Object(NonMatching, "Runtime/global_destructor_chain.c"),
+            Object(NonMatching, "Runtime/NMWException.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
+            Object(NonMatching, "Runtime/runtime.c"),
+            Object(NonMatching, "Runtime/__init_cpp_exceptions.cpp"),
+            Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
+            Object(NonMatching, "Runtime/GCN_mem_alloc.c"),
+            Object(NonMatching, "Runtime/__mem.c"),
+        ],
+    ),
+    MetrowerksLib(
+        "MSL (Metrowerks Standard Libraries)",
+        cflags_msl,
+        [
+            Object(NonMatching, "MSL/abort_exit.c"),
+            Object(NonMatching, "MSL/alloc.c"),
+            Object(NonMatching, "MSL/errno.c"),
+            Object(NonMatching, "MSL/ansi_files.c"),
+            Object(NonMatching, "MSL/ansi_fp.c"),
+            Object(NonMatching, "MSL/buffer_io.c"),
+            Object(NonMatching, "MSL/ctype.c"),
+            Object(NonMatching, "MSL/direct_io.c"),
+            Object(NonMatching, "MSL/file_io.c"),
+            Object(NonMatching, "MSL/FILE_POS.c"),
+            Object(NonMatching, "MSL/mbstring.c"),
+            Object(NonMatching, "MSL/mem.c"),
+            Object(NonMatching, "MSL/mem_funcs.c"),
+            Object(NonMatching, "MSL/misc_io.c"),
+            Object(NonMatching, "MSL/printf.c"),
+            Object(NonMatching, "MSL/qsort.c"),
+            Object(NonMatching, "MSL/rand.c"),
+            Object(NonMatching, "MSL/signal.c"),
+            Object(NonMatching, "MSL/string.c"),
+            Object(NonMatching, "MSL/float.c"),
+            Object(NonMatching, "MSL/uart_console_io.c"),
+            Object(NonMatching, "MSL/wchar_io.c"),
+            Object(NonMatching, "MSL/e_acos.c"),
+            Object(NonMatching, "MSL/e_asin.c"),
+            Object(NonMatching, "MSL/e_atan2.c"),
+            Object(NonMatching, "MSL/e_exp.c"),
+            Object(NonMatching, "MSL/e_fmod.c"),
+            Object(NonMatching, "MSL/e_log.c"),
+            Object(NonMatching, "MSL/e_pow.c"),
+            Object(NonMatching, "MSL/e_rem_pio2.c"),
+            Object(NonMatching, "MSL/k_cos.c"),
+            Object(NonMatching, "MSL/k_rem_pio2.c"),
+            Object(NonMatching, "MSL/k_sin.c"),
+            Object(NonMatching, "MSL/k_tan.c"),
+            Object(NonMatching, "MSL/s_atan.c"),
+            Object(NonMatching, "MSL/s_copysign.c"),
+            Object(NonMatching, "MSL/s_cos.c"),
+            Object(NonMatching, "MSL/s_floor.c"),
+            Object(NonMatching, "MSL/s_frexp.c"),
+            Object(NonMatching, "MSL/s_ldexp.c"),
+            Object(NonMatching, "MSL/s_modf.c"),
+            Object(NonMatching, "MSL/s_sin.c"),
+            Object(NonMatching, "MSL/s_tan.c"),
+            Object(NonMatching, "MSL/w_acos.c"),
+            Object(NonMatching, "MSL/w_asin.c"),
+            Object(NonMatching, "MSL/w_atan2.c"),
+            Object(NonMatching, "MSL/w_exp.c"),
+            Object(NonMatching, "MSL/w_fmod.c"),
+            Object(NonMatching, "MSL/w_log.c"),
+            Object(NonMatching, "MSL/w_pow.c"),
+            Object(NonMatching, "MSL/math_float.c"),
         ],
     ),
     DolphinLib(

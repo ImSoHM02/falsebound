@@ -371,6 +371,338 @@ dolphin/gx/GXPerf.c:
 	.text       start:0x800518D0 end:0x80052178
 	.data       start:0x80187920 end:0x80187A10
 
+MetroTRK/mainloop.c:
+	.text       start:0x80052178 end:0x80052270
+
+MetroTRK/nubevent.c:
+	.text       start:0x80052270 end:0x80052498
+	.bss        start:0x801B0778 end:0x801B07A0
+
+MetroTRK/nubinit.c:
+	.text       start:0x80052498 end:0x80052618
+	.rodata     start:0x800EB740 end:0x800EB760
+	.bss        start:0x801B07A0 end:0x801B07A8
+
+MetroTRK/msg.c:
+	.text       start:0x80052618 end:0x800527F4
+
+MetroTRK/msgbuf.c:
+	.text       start:0x800527F4 end:0x80053220
+	.rodata     start:0x800EB760 end:0x800EB780
+	.bss        start:0x801B07A8 end:0x801B2158
+
+MetroTRK/serpoll.c:
+	.text       start:0x80053220 end:0x800535EC
+	.bss        start:0x801B2158 end:0x801B2170
+
+MetroTRK/usr_put.c:
+	.text       start:0x800535EC end:0x80053678
+
+MetroTRK/dispatch.c:
+	.text       start:0x80053678 end:0x80053714
+	.data       start:0x80187A10 end:0x80187A98
+	.bss        start:0x801B2170 end:0x801B2178
+
+MetroTRK/msghndlr.c:
+	.text       start:0x80053714 end:0x80055F74
+	.data       start:0x80187A98 end:0x80187AD0
+	.bss        start:0x801B2178 end:0x801B2180
+
+MetroTRK/support.c:
+	.text       start:0x80055F74 end:0x80056834
+
+MetroTRK/mutex_TRK.c:
+	.text       start:0x80056834 end:0x8005684C
+
+MetroTRK/notify.c:
+	.text       start:0x8005684C end:0x80056924
+
+MetroTRK/flush_cache.c:
+	.text       start:0x80056924 end:0x8005695C
+
+MetroTRK/mem_TRK.c:
+	.init       start:0x800033A8 end:0x800033FC
+	.text       start:0x8005695C end:0x80056A18
+
+MetroTRK/targimpl.c:
+	.text       start:0x80056A18 end:0x800582B0
+	.rodata     start:0x800EB780 end:0x800EB808
+	.data       start:0x80187AD0 end:0x80187B00
+	.bss        start:0x801B2180 end:0x801B2700
+
+MetroTRK/targsupp.s:
+	.text       start:0x800582B0 end:0x800582D0
+
+MetroTRK/__exception.s: comment:0
+	.init       start:0x800033FC end:0x80005330
+
+MetroTRK/dolphin_trk.c:
+	.init       start:0x80005330 end:0x80005434
+	.text       start:0x800582D0 end:0x80058410
+	.data       start:0x80187B00 end:0x80187B40
+	.bss        start:0x801B2700 end:0x801B2708
+
+MetroTRK/mpc_7xx_603e.c:
+	.text       start:0x80058410 end:0x80058780
+
+MetroTRK/main_TRK.c:
+	.text       start:0x80058780 end:0x800587CC
+	.bss        start:0x801B2708 end:0x801B2710
+
+MetroTRK/dolphin_trk_glue.c:
+	.text       start:0x800587CC end:0x80058C78
+	.rodata     start:0x800EB808 end:0x800EB850
+	.data       start:0x80187B40 end:0x80187B60
+	.bss        start:0x801B2710 end:0x801B4938
+
+MetroTRK/targcont.c:
+	.text       start:0x80058C78 end:0x80058CAC
+
+MetroTRK/target_options.c:
+	.text       start:0x80058CAC end:0x80058CC8
+	.bss        start:0x801B4938 end:0x801B4940
+
+MetroTRK/mslsupp.c:
+	.text       start:0x80058CC8 end:0x80058EC4
+
+Runtime/__va_arg.c:
+	.text       start:0x80058EC4 end:0x80058F8C
+
+Runtime/global_destructor_chain.c:
+	.text       start:0x80058F8C end:0x80058FEC
+	.dtors      start:0x800EAD08 end:0x800EAD0C
+	.sbss       start:0x80284DE8 end:0x80284DF0
+
+Runtime/NMWException.cp:
+	extab       start:0x80005620 end:0x80005670
+	extabindex  start:0x80005880 end:0x800058C8
+	.text       start:0x80058FEC end:0x80059350
+	.rodata     start:0x800EB850 end:0x800EB870
+	.data       start:0x80187B60 end:0x80187B70
+	.sdata      start:0x802846D0 end:0x802846E0
+
+Runtime/runtime.c:
+	.text       start:0x80059350 end:0x80059920
+	.rodata     start:0x800EB870 end:0x800EB888
+
+Runtime/__init_cpp_exceptions.cpp:
+	.text       start:0x80059920 end:0x8005999C
+	.ctors      start:0x800EACE0 end:0x800EACE4
+	.dtors      start:0x800EAD00 end:0x800EAD08
+	.sdata      start:0x802846E0 end:0x802846E8
+
+Runtime/Gecko_ExceptionPPC.cp:
+	extab       start:0x80005670 end:0x800056E4
+	extabindex  start:0x800058C8 end:0x8000591C
+	.text       start:0x8005999C end:0x8005ADD4
+	.rodata     start:0x800EB888 end:0x800EB920
+	.data       start:0x80187B70 end:0x80187C58
+	.bss        start:0x801B4940 end:0x801B4950
+	.sdata      start:0x802846E8 end:0x802846F8
+
+Runtime/GCN_mem_alloc.c:
+	.text       start:0x8005ADD4 end:0x8005AE8C
+	.rodata     start:0x800EB920 end:0x800EB998
+
+MSL/abort_exit.c:
+	.text       start:0x8005AE8C end:0x8005AFE0
+	.bss        start:0x801B4950 end:0x801B4A50
+	.sbss       start:0x80284DF0 end:0x80284E00
+
+MSL/alloc.c:
+	.text       start:0x8005AFE0 end:0x8005B548
+	.rodata     start:0x800EB998 end:0x800EB9B0
+	.bss        start:0x801B4A50 end:0x801B4A88
+	.sbss       start:0x80284E00 end:0x80284E08
+
+MSL/errno.c:
+	.sbss       start:0x80284E08 end:0x80284E10
+
+MSL/ansi_files.c:
+	.text       start:0x8005B548 end:0x8005B650
+	.data       start:0x80187C58 end:0x80187D98
+	.bss        start:0x801B4A88 end:0x801B4D88
+
+MSL/ansi_fp.c:
+	.text       start:0x8005B650 end:0x8005C268
+	.rodata     start:0x800EB9B0 end:0x800EBA90
+	.data       start:0x80187D98 end:0x80187EC0
+	.sdata2     start:0x802852A8 end:0x802852B0
+
+MSL/buffer_io.c:
+	.text       start:0x8005C268 end:0x8005C360
+
+MSL/ctype.c:
+	.text       start:0x8005C360 end:0x8005C384
+	.data       start:0x80187EC0 end:0x801880C0
+
+MSL/direct_io.c:
+	.text       start:0x8005C384 end:0x8005C6B0
+
+MSL/file_io.c:
+	.text       start:0x8005C6B0 end:0x8005C8A8
+
+MSL/FILE_POS.c:
+	.text       start:0x8005C8A8 end:0x8005CB74
+
+MSL/mbstring.c:
+	.text       start:0x8005CB74 end:0x8005CCB8
+	.sdata2     start:0x802852B0 end:0x802852B8
+
+MSL/mem.c:
+	.text       start:0x8005CCB8 end:0x8005CE28
+
+MSL/mem_funcs.c:
+	.text       start:0x8005CE28 end:0x8005D108
+
+MSL/misc_io.c:
+	.text       start:0x8005D108 end:0x8005D118
+
+MSL/printf.c:
+	.text       start:0x8005D118 end:0x8005F210
+	.rodata     start:0x800EBA90 end:0x800EBAB8
+	.data       start:0x801880C0 end:0x801882F0
+	.sdata      start:0x802846F8 end:0x80284700
+	.sdata2     start:0x802852B8 end:0x802852C0
+
+MSL/qsort.c:
+	.text       start:0x8005F210 end:0x8005F380
+
+MSL/rand.c:
+	.text       start:0x8005F380 end:0x8005F3A0
+	.sdata      start:0x80284700 end:0x80284708
+
+MSL/float.c:
+	.sdata      start:0x80284708 end:0x80284710
+
+MSL/signal.c:
+	.text       start:0x8005F3A0 end:0x8005F450
+	.bss        start:0x801B4D88 end:0x801B4DA0
+
+MSL/string.c:
+	.text       start:0x8005F450 end:0x8005F72C
+
+MSL/uart_console_io.c:
+	.text       start:0x8005F72C end:0x8005F7F0
+	.sbss       start:0x80284E10 end:0x80284E18
+
+MSL/wchar_io.c:
+	.text       start:0x8005F7F0 end:0x8005F878
+
+MSL/e_acos.c:
+	.text       start:0x8005F878 end:0x8005FB88
+	.sdata2     start:0x802852C0 end:0x80285350
+
+MSL/e_asin.c:
+	.text       start:0x8005FB88 end:0x8005FDEC
+	.sdata2     start:0x80285350 end:0x802853E8
+
+MSL/e_atan2.c:
+	.text       start:0x8005FDEC end:0x8006007C
+	.sdata2     start:0x802853E8 end:0x80285440
+
+MSL/e_exp.c:
+	.text       start:0x8006007C end:0x80060298
+	.rodata     start:0x800EBAB8 end:0x800EBAE8
+	.sdata2     start:0x80285440 end:0x802854B8
+
+MSL/e_fmod.c:
+	.text       start:0x80060298 end:0x800605D4
+	.rodata     start:0x800EBAE8 end:0x800EBAF8
+
+MSL/e_log.c:
+	.text       start:0x800605D4 end:0x80060850
+	.sbss       start:0x80284E18 end:0x80284E20
+	.sdata2     start:0x802854B8 end:0x80285538
+
+MSL/e_pow.c:
+	.text       start:0x80060850 end:0x800610DC
+	.rodata     start:0x800EBAF8 end:0x800EBB28
+	.sdata2     start:0x80285538 end:0x80285648
+
+MSL/e_rem_pio2.c:
+	.text       start:0x800610DC end:0x8006147C
+	.rodata     start:0x800EBB28 end:0x800EBCB0
+	.sdata2     start:0x80285648 end:0x802856A0
+
+MSL/k_cos.c:
+	.text       start:0x8006147C end:0x80061570
+	.sdata2     start:0x802856A0 end:0x802856E8
+
+MSL/k_rem_pio2.c:
+	.text       start:0x80061570 end:0x800623C4
+	.rodata     start:0x800EBCB0 end:0x800EBD00
+	.sdata2     start:0x802856E8 end:0x80285728
+
+MSL/k_sin.c:
+	.text       start:0x800623C4 end:0x80062464
+	.sdata2     start:0x80285728 end:0x80285760
+
+MSL/k_tan.c:
+	.text       start:0x80062464 end:0x80062678
+	.rodata     start:0x800EBD00 end:0x800EBD68
+	.sdata2     start:0x80285760 end:0x80285798
+
+MSL/s_atan.c:
+	.text       start:0x80062678 end:0x80062878
+	.rodata     start:0x800EBD68 end:0x800EBE00
+	.sdata2     start:0x80285798 end:0x802857C0
+
+MSL/s_copysign.c:
+	.text       start:0x80062878 end:0x800628A0
+
+MSL/s_cos.c:
+	.text       start:0x800628A0 end:0x80062974
+	.sdata2     start:0x802857C0 end:0x802857C8
+
+MSL/s_floor.c:
+	.text       start:0x80062974 end:0x80062ABC
+	.sdata2     start:0x802857C8 end:0x802857D8
+
+MSL/s_frexp.c:
+	.text       start:0x80062ABC end:0x80062B48
+	.sdata2     start:0x802857D8 end:0x802857E0
+
+MSL/s_ldexp.c:
+	.text       start:0x80062B48 end:0x80062D0C
+	.sdata2     start:0x802857E0 end:0x80285808
+
+MSL/s_modf.c:
+	.text       start:0x80062D0C end:0x80062E08
+
+MSL/s_sin.c:
+	.text       start:0x80062E08 end:0x80062EE0
+	.sdata2     start:0x80285808 end:0x80285810
+
+MSL/s_tan.c:
+	.text       start:0x80062EE0 end:0x80062F58
+	.sdata2     start:0x80285810 end:0x80285818
+
+MSL/w_acos.c:
+	.text       start:0x80062F58 end:0x80062F78
+
+MSL/w_asin.c:
+	.text       start:0x80062F78 end:0x80062F98
+
+MSL/w_atan2.c:
+	.text       start:0x80062F98 end:0x80062FB8
+
+MSL/w_exp.c:
+	.text       start:0x80062FB8 end:0x80062FD8
+
+MSL/w_fmod.c:
+	.text       start:0x80062FD8 end:0x80062FF8
+
+MSL/w_log.c:
+	.text       start:0x80062FF8 end:0x80063018
+
+MSL/w_pow.c:
+	.text       start:0x80063018 end:0x80063038
+
+MSL/math_float.c:
+	.text       start:0x80063038 end:0x80063158
+	.sdata2     start:0x80285818 end:0x80285830
+
 dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x80063158 end:0x80063188
 
@@ -397,3 +729,6 @@ dolphin/os/OSExi.c:
 dolphin/os/OSUartExi.c:
 	.text       start:0x800DACC4 end:0x800DAF34
 	.sbss       start:0x80285008 end:0x80285020
+
+Runtime/__mem.c:
+	.init       start:0x80005434 end:0x8000556C
