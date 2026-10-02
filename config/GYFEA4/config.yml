@@ -1,0 +1,10 @@
+# See the dtk-template's config.example.yml (or decomp-toolkit's docs) for documentation.
+object_base: orig/GYFEA4
+object: sys/main.dol
+hash: 1fad2150196a99221f9f52bf748eb25b17076825
+symbols: config/GYFEA4/symbols.txt
+splits: config/GYFEA4/splits.txt
+# Provisional: matches the provisional linker version in configure.py (GC/1.3.2 -> 10).
+# Update together with config.linker_version once the compiler is identified.
+mw_comment_version: 10
+# There are no RELs in this game, so there is no `modules` list.

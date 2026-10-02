@@ -1,7 +1,37 @@
+# User-supplied game data (never commit)
 game/
 *.iso
 *.dol
 *.rel
+*.elf
 orig/*/*
 !orig/*/.gitkeep
+
+# Build output
 build/
+.ninja_*
+build.ninja
+*.o
+*.map
+*.MAP
+
+# IDE folders
+.idea/
+.vs/
+
+# Caches
+__pycache__
+.mypy_cache
+.cache/
+
+# decompctx output
+ctx.*
+*.ctx
+
+# Generated configs
+objdiff.json
+compile_commands.json
+
+# Miscellaneous
+/*.txt
+*.exe
