@@ -707,3 +707,13 @@ Notes for the build agent:
 ## 8. Reproducing this
 
 Nothing from this investigation is committed except this document. The scratch work lived under `build/cw/` of the investigating worktree (gitignored, so it is not part of the repository): the compiler zip extracted to `build/cw/compilers`, a shallow sparse clone of Melee, and a handful of Python scripts (capstone and pyelftools) that compile a corpus with each compiler, extract per-function code and relocations from the ELF objects, mask relocated operands, and rank DOL candidates by size and sequence similarity. The experiments can be recreated from section 2; the compile command is `mwcceppc.exe <cflags> -i src -i libs/doldecomp/include -i src/MSL -i libs/dolphin/include -c <file>.c -o <file>.o`, run from the Melee root.
+
+## Addendum: corrections from the SDK split (2026-10-02)
+
+Found while defining the SDK translation units (see `configure.py` and `config/GYFEA4/splits.txt`):
+
+- The SDK block in region B ends at `0x80052178` (GXPerf.c starts at `0x800518D0`), not at about `0x80051700`.
+- `0x80063018`-`0x80063158` is MSL math wrappers (`powf`, `tanf`, `sinf`, `cosf`), not debug stubs. The debug stubs are `0x80063158`-`0x80063C10` (`AmcExi2Stubs.c`, `odenotstub.c`).
+- Region E (SDK SI/EXI) is `0x800D7C10`-`0x800DAF34`, so the game code region D ends at `0x800D7C10`.
+- Per-file overrides measured against Melee's SDK source: `dolphin/mtx/mtx.c` matches plain GC/1.2.5 (four functions only match without the 1.2.5n fix), and `dolphin/odenotstub/odenotstub.c` needs `-inline deferred,auto` (its functions are emitted in reverse source order).
+- With Melee's SDK source dropped in unchanged (scratch only, not committed), 647 of 732 SDK functions (88%) match 100%, and 49 of 89 units match fully. Most of the rest differ by a struct offset or an immediate. A few units are clearly a different SDK revision (`ar.c`, `AXCL.c`, `mtxvec.c`, `dvderror.c`, `AXAux.c`, `OSUartExi.c`).
