@@ -242,21 +242,33 @@ cflags_runtime = [
     "-inline auto",
 ]
 
-# PROVISIONAL: the CodeWarrior version used by the original build has not been
-# identified yet. GC/1.3.2 (the dtk-template default) is only a placeholder.
-# Update this, the per-library `mw_version` values, the cflags above, and
-# `mw_comment_version` in config/GYFEA4/config.yml once the compiler is pinned.
-# Matching results are meaningless until then.
+# Compilers were identified in docs/compiler-id.md: Dolphin SDK GC/1.2.5n,
+# HSD and the Konami game code GC/1.3.2, MSL/TRK/runtime GC/1.3. The linker
+# version is an untested guess (GC/1.3.2, see compiler-id.md section 7).
+# The HSD, game, MSL/TRK/runtime and sound libraries are configured by their
+# own work items; until then their units are linked as dtk's auto splits.
 config.linker_version = "GC/1.3.2"
 
+# Dolphin SDK flags: Melee's DolphinLib flags (-O4,p -inline auto
+# -fp_contract off) on top of the common base flags.
+# -cwd source and -nowraplines match Melee's SDK build; -ir lets SDK sources
+# find their private headers (for example "os/__os.h") under src/dolphin.
+cflags_sdk = [
+    *[flag for flag in cflags_base if flag != "-fp_contract on"],
+    "-fp_contract off",
+    "-nowraplines",
+    "-cwd source",
+    "-ir src/dolphin",
+]
 
-# Helper function for Dolphin SDK libraries
-# (mw_version is provisional, see config.linker_version above)
+
+# Helper function for Dolphin SDK libraries (GC/1.2.5n: 1.2.5 plus the
+# stack-pointer scheduler fix, which matches the original SDK code best).
 def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
-        "mw_version": config.linker_version,
-        "cflags": cflags_base,
+        "mw_version": "GC/1.2.5n",
+        "cflags": cflags_sdk,
         "progress_category": "sdk",
         "objects": objects,
     }
@@ -275,26 +287,201 @@ def MatchingFor(*versions):
 config.warn_missing_config = True
 config.warn_missing_source = False
 
-# Nothing is decompiled yet, so no libraries or objects are configured.
-# Every unit dtk emits (build/GYFEA4/obj/*.o) is linked as-is from dtk's split
-# output, which reproduces the original main.dol byte for byte. Units that dtk
-# generates automatically (`auto_*` names) don't trigger a "missing
-# configuration" warning; real units added to splits.txt will.
+# Dolphin SDK units (OS, GX, CARD, DVD, AX, PAD, VI, MTX, AI, DSP, DB, SI, EXI
+# and the debug stubs). Nothing is decompiled yet, so every object is
+# NonMatching and is linked from dtk's split output, which reproduces the
+# original main.dol byte for byte. Paths follow doldecomp/melee
+# (libs/dolphin/src) so its SDK source can be dropped in under src/.
+# Units dtk generates automatically (`auto_*` names, HSD, game code, MSL, TRK,
+# runtime and the sound driver for now) don't trigger a "missing configuration"
+# warning.
 #
-# To start decompiling a unit, add a library here, for example:
-#
-# config.libs = [
-#     {
-#         "lib": "sysdolphin",
-#         "mw_version": config.linker_version,  # provisional
-#         "cflags": cflags_base,
-#         "progress_category": "hsd",  # str | List[str]
-#         "objects": [
-#             Object(NonMatching, "sysdolphin/baselib/jobj.c"),
-#         ],
-#     },
-# ]
-config.libs = []
+# Per-object overrides, each backed by a measurement against Melee's SDK source
+# (docs/compiler-id.md section 3.3 covers the library-wide settings):
+# - dolphin/mtx/mtx.c uses plain GC/1.2.5: four of its C functions
+#   (MTXRotRad, PSMTXRotAxisRad, MTXLookAt, MTXLightPerspective) only match
+#   without the 1.2.5n stack-pointer fix. Every other SDK unit is equal or
+#   better under 1.2.5n.
+# - dolphin/odenotstub/odenotstub.c uses -inline deferred,auto: the original
+#   emits its functions in the reverse of source order, which is what deferred
+#   inlining does (plain -inline auto keeps source order). Function bodies are
+#   identical either way.
+config.libs = [
+    DolphinLib(
+        "os",
+        [
+            Object(NonMatching, "dolphin/os/init/__start.c"),
+            Object(NonMatching, "dolphin/os/OS.c"),
+            Object(NonMatching, "dolphin/os/OSAlarm.c"),
+            Object(NonMatching, "dolphin/os/OSAlloc.c"),
+            Object(NonMatching, "dolphin/os/OSArena.c"),
+            Object(NonMatching, "dolphin/os/OSAudioSystem.c"),
+            Object(NonMatching, "dolphin/os/OSCache.c"),
+            Object(NonMatching, "dolphin/os/OSContext.c"),
+            Object(NonMatching, "dolphin/os/OSError.c"),
+            Object(NonMatching, "dolphin/os/OSFont.c"),
+            Object(NonMatching, "dolphin/os/OSInterrupt.c"),
+            Object(NonMatching, "dolphin/os/OSLink.c"),
+            Object(NonMatching, "dolphin/os/OSMemory.c"),
+            Object(NonMatching, "dolphin/os/OSMutex.c"),
+            Object(NonMatching, "dolphin/os/OSReboot.c"),
+            Object(NonMatching, "dolphin/os/OSReset.c"),
+            Object(NonMatching, "dolphin/os/OSResetSW.c"),
+            Object(NonMatching, "dolphin/os/OSRtc.c"),
+            Object(NonMatching, "dolphin/os/OSSync.c"),
+            Object(NonMatching, "dolphin/os/OSThread.c"),
+            Object(NonMatching, "dolphin/os/OSTime.c"),
+            Object(NonMatching, "dolphin/os/init/__ppc_eabi_init.c"),
+            Object(NonMatching, "dolphin/os/OSSerial.c"),
+            Object(NonMatching, "dolphin/os/OSExi.c"),
+            Object(NonMatching, "dolphin/os/OSUartExi.c"),
+        ],
+    ),
+    DolphinLib(
+        "base",
+        [
+            Object(NonMatching, "dolphin/base/PPCArch.c"),
+        ],
+    ),
+    DolphinLib(
+        "db",
+        [
+            Object(NonMatching, "dolphin/db/db.c"),
+        ],
+    ),
+    DolphinLib(
+        "mtx",
+        [
+            Object(NonMatching, "dolphin/mtx/mtx.c", mw_version="GC/1.2.5"),
+            Object(NonMatching, "dolphin/mtx/mtxvec.c"),
+            Object(NonMatching, "dolphin/mtx/mtx44.c"),
+            Object(NonMatching, "dolphin/mtx/vec.c"),
+        ],
+    ),
+    DolphinLib(
+        "dvd",
+        [
+            Object(NonMatching, "dolphin/dvd/dvdlow.c"),
+            Object(NonMatching, "dolphin/dvd/dvdfs.c"),
+            Object(NonMatching, "dolphin/dvd/dvd.c"),
+            Object(NonMatching, "dolphin/dvd/dvdqueue.c"),
+            Object(NonMatching, "dolphin/dvd/dvderror.c"),
+            Object(NonMatching, "dolphin/dvd/fstload.c"),
+        ],
+    ),
+    DolphinLib(
+        "vi",
+        [
+            Object(NonMatching, "dolphin/vi/vi.c"),
+        ],
+    ),
+    DolphinLib(
+        "pad",
+        [
+            Object(NonMatching, "dolphin/pad/PadClamp.c"),
+            Object(NonMatching, "dolphin/pad/pad.c"),
+        ],
+    ),
+    DolphinLib(
+        "ai",
+        [
+            Object(NonMatching, "dolphin/ai/ai.c"),
+        ],
+    ),
+    DolphinLib(
+        "ar",
+        [
+            Object(NonMatching, "dolphin/ar/ar.c"),
+            Object(NonMatching, "dolphin/ar/arq.c"),
+        ],
+    ),
+    DolphinLib(
+        "ax",
+        [
+            Object(NonMatching, "dolphin/ax/AX.c"),
+            Object(NonMatching, "dolphin/ax/AXAlloc.c"),
+            Object(NonMatching, "dolphin/ax/AXAux.c"),
+            Object(NonMatching, "dolphin/ax/AXCL.c"),
+            Object(NonMatching, "dolphin/ax/AXOut.c"),
+            Object(NonMatching, "dolphin/ax/AXSPB.c"),
+            Object(NonMatching, "dolphin/ax/AXVPB.c"),
+            Object(NonMatching, "dolphin/ax/AXProf.c"),
+            Object(NonMatching, "dolphin/ax/DSPCode.c"),
+        ],
+    ),
+    DolphinLib(
+        "axfx",
+        [
+            Object(NonMatching, "dolphin/axfx/reverb_std.c"),
+            Object(NonMatching, "dolphin/axfx/axfx.c"),
+        ],
+    ),
+    DolphinLib(
+        "dsp",
+        [
+            Object(NonMatching, "dolphin/dsp/dsp.c"),
+            Object(NonMatching, "dolphin/dsp/dsp_debug.c"),
+            Object(NonMatching, "dolphin/dsp/dsp_task.c"),
+        ],
+    ),
+    DolphinLib(
+        "card",
+        [
+            Object(NonMatching, "dolphin/card/CARDBios.c"),
+            Object(NonMatching, "dolphin/card/CARDUnlock.c"),
+            Object(NonMatching, "dolphin/card/CARDRdwr.c"),
+            Object(NonMatching, "dolphin/card/CARDBlock.c"),
+            Object(NonMatching, "dolphin/card/CARDDir.c"),
+            Object(NonMatching, "dolphin/card/CARDCheck.c"),
+            Object(NonMatching, "dolphin/card/CARDMount.c"),
+            Object(NonMatching, "dolphin/card/CARDFormat.c"),
+            Object(NonMatching, "dolphin/card/CARDOpen.c"),
+            Object(NonMatching, "dolphin/card/CARDCreate.c"),
+            Object(NonMatching, "dolphin/card/CARDRead.c"),
+            Object(NonMatching, "dolphin/card/CARDWrite.c"),
+            Object(NonMatching, "dolphin/card/CARDDelete.c"),
+            Object(NonMatching, "dolphin/card/CARDStat.c"),
+        ],
+    ),
+    DolphinLib(
+        "gx",
+        [
+            Object(NonMatching, "dolphin/gx/GXInit.c"),
+            Object(NonMatching, "dolphin/gx/GXFifo.c"),
+            Object(NonMatching, "dolphin/gx/GXAttr.c"),
+            Object(NonMatching, "dolphin/gx/GXMisc.c"),
+            Object(NonMatching, "dolphin/gx/GXGeometry.c"),
+            Object(NonMatching, "dolphin/gx/GXFrameBuf.c"),
+            Object(NonMatching, "dolphin/gx/GXLight.c"),
+            Object(NonMatching, "dolphin/gx/GXTexture.c"),
+            Object(NonMatching, "dolphin/gx/GXBump.c"),
+            Object(NonMatching, "dolphin/gx/GXTev.c"),
+            Object(NonMatching, "dolphin/gx/GXPixel.c"),
+            Object(NonMatching, "dolphin/gx/GXStubs.c"),
+            Object(NonMatching, "dolphin/gx/GXDisplayList.c"),
+            Object(NonMatching, "dolphin/gx/GXTransform.c"),
+            Object(NonMatching, "dolphin/gx/GXPerf.c"),
+        ],
+    ),
+    DolphinLib(
+        "amcstubs",
+        [
+            Object(NonMatching, "dolphin/amcstubs/AmcExi2Stubs.c"),
+        ],
+    ),
+    DolphinLib(
+        "OdemuExi2",
+        [
+            Object(NonMatching, "dolphin/odenotstub/odenotstub.c", extra_cflags=["-inline deferred,auto"]),
+        ],
+    ),
+    DolphinLib(
+        "si",
+        [
+            Object(NonMatching, "dolphin/si/SISamplingRate.c"),
+        ],
+    ),
+]
 
 
 # Optional callback to adjust link order. This can be used to add, remove, or reorder objects.
