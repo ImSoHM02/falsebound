@@ -189,6 +189,11 @@ void __GXCalculateVLim(void)
     if (gx->vNum != 0) {
         vl = gx->vcdLo;
         vh = gx->vcdHi;
+        /* The normal-count test is evaluated here as well as below. This
+         * first b is overwritten before use; it only makes the compiler read
+         * the VAT word up front, which changes register allocation and where
+         * the compare lands in the first basic block (matching codegen). */
+        b = (GET_REG_FIELD(gx->vatA[0], 1, 9) == 1) ? 3 : 1;
         vlm = GET_REG_FIELD(vl, 1, 0);
         vlm += (u8) GET_REG_FIELD(vl, 1, 1);
         vlm += (u8) GET_REG_FIELD(vl, 1, 2);
