@@ -756,7 +756,7 @@ config.libs = [
             Object(NonMatching, "sysdolphin/baselib/jobj.c"),
             Object(Matching, "sysdolphin/baselib/displayfunc.c"),
             Object(NonMatching, "sysdolphin/baselib/initialize.c"),
-            Object(NonMatching, "sysdolphin/baselib/video.c"),
+            Object(Matching, "sysdolphin/baselib/video.c"),
             Object(NonMatching, "sysdolphin/baselib/controller.c"),
             Object(NonMatching, "sysdolphin/baselib/rumble.c"),
             Object(NonMatching, "sysdolphin/baselib/spline.c"),

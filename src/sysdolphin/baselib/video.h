@@ -118,6 +118,7 @@ void HSD_VIGXSetDrawDone(int arg);
 void HSD_VISetXFBWaitDone(int idx);
 void HSD_VICopyXFBAsync(HSD_RenderPass rpass);
 void HSD_VIDrawDoneXFB(int idx);
+void HSD_VIFinishXFBCopy(void);
 void HSD_VIWaitXFBFlush(void);
 void HSD_VIWaitXFBFlushNoYield(void);
 int HSD_VIGetXFBLastDrawDone(void);

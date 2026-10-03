@@ -272,7 +272,7 @@ void HSD_VIGXSetDrawDone(int arg)
     }
     _p->drawdone.waiting = 1;
     _p->drawdone.arg = arg;
-    GXSetDrawDone();
+    GXDrawDone();
 }
 
 void HSD_VISetXFBWaitDone(int idx)
@@ -300,7 +300,6 @@ void HSD_VICopyXFBAsync(HSD_RenderPass rpass)
 
     idx = HSD_VIWaitXFBDrawEnable();
     HSD_VICopyEFB2XFBPtr(HSD_VIGetVIStatus(), HSD_VIGetXFBPtr(idx), rpass);
-    HSD_VISetXFBWaitDone(idx);
 
     HSD_VIGXSetDrawDone(idx);
 }
@@ -317,6 +316,23 @@ void HSD_VIDrawDoneXFB(int idx)
                               ? HSD_VI_XFB_DRAWDONE
                               : HSD_VI_XFB_NEXT;
 
+    OSRestoreInterrupts(intr);
+}
+
+void HSD_VIFinishXFBCopy(void)
+{
+    bool intr;
+    int idx;
+
+    if (HSD_VIGetNbXFB() < 2) {
+        return;
+    }
+
+    intr = OSDisableInterrupts();
+    idx = HSD_VISearchXFBByStatus(HSD_VI_XFB_DRAWING);
+    HSD_ASSERT(763, idx != -1);
+    HSD_VISetXFBWaitDone(idx);
+    HSD_VIDrawDoneXFB(idx);
     OSRestoreInterrupts(intr);
 }
 
