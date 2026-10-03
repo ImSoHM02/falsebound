@@ -3,7 +3,7 @@
 
 static void swap_bytes(char* a, char* b, size_t size)
 {
-    char t;
+    int t;
     char* pa = a - 1;
     char* pb = b - 1;
 

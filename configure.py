@@ -678,7 +678,7 @@ config.libs = [
         cflags_msl,
         [
             Object(Matching, "MSL/abort_exit.c"),
-            Object(NonMatching, "MSL/alloc.c"),
+            Object(Matching, "MSL/alloc.c"),
             Object(Matching, "MSL/errno.c"),
             Object(Matching, "MSL/ansi_files.c"),
             Object(Matching, "MSL/ansi_fp.c"),

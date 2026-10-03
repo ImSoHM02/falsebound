@@ -59,6 +59,71 @@ static const size_t fix_pool_sizes[6] = {4, 12, 20, 36, 52, 68};
 #define Block_start(ths) (*(SubBlock**) ((char*) (ths) + Block_size(ths) - 4))
 #define Block_first(ths) ((SubBlock*) ((char*) (ths) + 0x10))
 
+static void SubBlock_merge_next(SubBlock* ths, SubBlock** start);
+
+static inline SubBlock* SubBlock_merge_prev(SubBlock* ths, SubBlock** start)
+{
+    size_t prev_sz;
+    SubBlock* prev;
+    SubBlock* result;
+
+    if (!(ths->size_ & 4)) {
+        prev_sz = ((size_t*) ths)[-1];
+        if (prev_sz & 2) {
+            result = ths;
+        } else {
+            prev = (SubBlock*) ((char*) ths - prev_sz);
+            prev->size_ = prev->size_ & 7;
+            prev->size_ |= (prev_sz + SubBlock_size(ths)) & 0xFFFFFFF8;
+            if (SubBlock_is_free(prev)) {
+                *(size_t*) ((char*) prev + (prev_sz + SubBlock_size(ths)) - 4) = prev_sz + SubBlock_size(ths);
+            }
+            if (*start == ths) {
+                *start = (*start)->next_;
+            }
+            ths->next_->prev_ = ths->prev_;
+            ths->next_->prev_->next_ = ths->next_;
+            result = prev;
+        }
+    } else {
+        result = ths;
+    }
+    return result;
+}
+
+static void Block_link(Block* ths, SubBlock* sb)
+{
+    SubBlock** st;
+    SubBlock* np;
+    size_t sz;
+
+    sz = SubBlock_size(sb);
+    SubBlock_set_free(sb);
+    np = (SubBlock*) ((char*) sb + sz);
+    np->size_ &= ~4;
+    *(size_t*) ((char*) np - 4) = sz;
+
+    st = &Block_start(ths);
+    if (*st != 0) {
+        sb->prev_ = (*st)->prev_;
+        sb->prev_->next_ = sb;
+        sb->next_ = *st;
+        (*st)->prev_ = sb;
+        *st = sb;
+        sb = SubBlock_merge_prev(*st, st);
+        *st = sb;
+        SubBlock_merge_next(*st, st);
+    } else {
+        *st = sb;
+        sb->prev_ = sb;
+        sb->next_ = sb;
+    }
+
+    if (ths->max_size_ < SubBlock_size(*st)) {
+        ths->max_size_ = SubBlock_size(*st);
+    }
+}
+
 static void SubBlock_merge_next(SubBlock* ths, SubBlock** start)
 {
     int new_var3;
@@ -96,63 +161,6 @@ static void SubBlock_merge_next(SubBlock* ths, SubBlock** start)
     }
     next_sub_block->next_->prev_ = next_sub_block->prev_;
     next_sub_block->prev_->next_ = next_sub_block->next_;
-}
-
-static void Block_link(Block* ths, SubBlock* sb)
-{
-    SubBlock** st;
-    SubBlock* np;
-    size_t sz;
-
-    sz = SubBlock_size(sb);
-    SubBlock_set_free(sb);
-    np = (SubBlock*) ((char*) sb + sz);
-    np->size_ &= ~4;
-    *(size_t*) ((char*) np - 4) = sz;
-
-    st = &Block_start(ths);
-    if (*st != 0) {
-        sb->prev_ = (*st)->prev_;
-        sb->prev_->next_ = sb;
-        sb->next_ = *st;
-        (*st)->prev_ = sb;
-        *st = sb;
-        {
-            SubBlock* cur = *st;
-            size_t prev_sz;
-
-            if (!(cur->size_ & 4)) {
-                prev_sz = ((size_t*) cur)[-1];
-                if (prev_sz & 2) {
-                    sb = cur;
-                } else {
-                    sb = (SubBlock*) ((char*) cur - prev_sz);
-                    sb->size_ = sb->size_ & 7;
-                    sb->size_ |= (prev_sz + SubBlock_size(cur)) & 0xFFFFFFF8;
-                    if (SubBlock_is_free(sb)) {
-                        *(size_t*) ((char*) sb + (prev_sz + SubBlock_size(cur)) - 4) = prev_sz + SubBlock_size(cur);
-                    }
-                    if (*st == cur) {
-                        *st = (*st)->next_;
-                    }
-                    cur->next_->prev_ = cur->prev_;
-                    cur->next_->prev_->next_ = cur->next_;
-                }
-            } else {
-                sb = cur;
-            }
-            *st = sb;
-        }
-        SubBlock_merge_next(*st, st);
-    } else {
-        *st = sb;
-        sb->prev_ = sb;
-        sb->next_ = sb;
-    }
-
-    if (ths->max_size_ < SubBlock_size(*st)) {
-        ths->max_size_ = SubBlock_size(*st);
-    }
 }
 
 static inline int Block_empty(Block* ths)

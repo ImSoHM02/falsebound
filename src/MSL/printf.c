@@ -557,7 +557,6 @@ static char* double2hex(double num, char* buff, print_format format)
         return p;
     }
 
-    exp = ((((short*) &x)[0]) >> 4) & 0x7FF;
     exp_format.justification_options = right_justification;
     exp_format.sign_options = sign_always;
     exp_format.precision_specified = 0;
@@ -566,6 +565,7 @@ static char* double2hex(double num, char* buff, print_format format)
     exp_format.conversion_char = 'd';
     exp_format.field_width = 0;
     exp_format.precision = 1;
+    exp = ((((short*) &x)[0]) >> 4) & 0x7FF;
     p = long2str(exp - 0x3FF, buff, exp_format);
     if (format.conversion_char == 'a') {
         *--p = 'p';
