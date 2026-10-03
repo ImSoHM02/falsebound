@@ -358,7 +358,7 @@ void HSD_JObjAddAnimAll(HSD_JObj* jobj, HSD_AnimJoint* ajoint,
 
 typedef void (*ufc_callback)(HSD_JObj*, u32, f32);
 
-void JObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val)
+void JObjUpdateFunc(void* obj, u32 type, HSD_ObjData* val)
 {
     HSD_JObj* jobj = obj;
     ufc_callback cb;
@@ -376,10 +376,10 @@ void JObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val)
             if (1.0L < val->fv) {
                 val->fv = 1.0F;
             }
-            HSD_ASSERT(0x24B, jobj->aobj);
+            HSD_ASSERT(0x24E, jobj->aobj);
             jp = (HSD_JObj*) jobj->aobj->hsd_obj;
-            HSD_ASSERT(0x24D, jp);
-            HSD_ASSERT(0x24E, jp->u.spline);
+            HSD_ASSERT(0x250, jp);
+            HSD_ASSERT(0x251, jp->u.spline);
             splArcLengthPoint(&p, jp->u.spline, val->fv);
             HSD_JObjSetTranslateX(jobj, p.x);
             HSD_JObjSetTranslateY(jobj, p.y);
@@ -410,21 +410,12 @@ void JObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val)
             HSD_JObjSetTranslateZ(jobj, val->fv);
             break;
         case HSD_A_J_SCAX:
-            if (fabsf_bitwise(val->fv) < 1e-3F) {
-                val->fv = 1e-3F;
-            }
             HSD_JObjSetScaleX(jobj, val->fv);
             break;
         case HSD_A_J_SCAY:
-            if (fabsf_bitwise(val->fv) < 1e-3F) {
-                val->fv = 1e-3F;
-            }
             HSD_JObjSetScaleY(jobj, val->fv);
             break;
         case HSD_A_J_SCAZ:
-            if (fabsf_bitwise(val->fv) < 1e-3F) {
-                val->fv = 1e-3F;
-            }
             HSD_JObjSetScaleZ(jobj, val->fv);
             break;
         case HSD_A_J_BRANCH:
@@ -527,7 +518,7 @@ void JObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val)
             if (type == 0x36U || type == 0x38U) {
                 HSD_MtxGetTranslate(mtx, &jobj->translate);
             }
-            if (type == 0x36 || type == 0x37) {
+            if (type == 0x36U || type == 0x37U) {
                 HSD_MtxGetRotation(mtx, (Vec3*) &jobj->rotate);
             }
             if (type == 0x36U || type == 0x39U) {
@@ -1584,7 +1575,7 @@ void JObjInfoInit(void)
     HSD_JOBJ_INFO(&hsdJObj)->disp = HSD_JObjDispSub;
     HSD_JOBJ_INFO(&hsdJObj)->load = JObjLoad;
     HSD_JOBJ_INFO(&hsdJObj)->release_child = JObjReleaseChild;
-    HSD_JOBJ_INFO(&hsdJObj)->update = JObjUpdateFunc;
+    HSD_JOBJ_INFO(&hsdJObj)->update = (HSD_ObjUpdateFunc) JObjUpdateFunc;
 }
 
 #ifdef MUST_MATCH

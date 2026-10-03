@@ -293,8 +293,8 @@ static inline void HSD_JObjSetRotationWithMtxDirty(HSD_JObj* jobj,
 
 static inline void HSD_JObjSetRotationX(HSD_JObj* jobj, f32 x)
 {
-    HSD_ASSERT(639, jobj);
-    HSD_ASSERT(640, !(jobj->flags & JOBJ_USE_QUATERNION));
+    HSD_ASSERT(637, jobj);
+    HSD_ASSERT(638, !(jobj->flags & JOBJ_USE_QUATERNION));
     jobj->rotate.x = x;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -303,8 +303,8 @@ static inline void HSD_JObjSetRotationX(HSD_JObj* jobj, f32 x)
 
 static inline void HSD_JObjSetRotationXWithMtxDirty(HSD_JObj* jobj, f32 x)
 {
-    HSD_ASSERT(639, jobj);
-    HSD_ASSERT(640, !(jobj->flags & JOBJ_USE_QUATERNION));
+    HSD_ASSERT(637, jobj);
+    HSD_ASSERT(638, !(jobj->flags & JOBJ_USE_QUATERNION));
     jobj->rotate.x = x;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -313,8 +313,8 @@ static inline void HSD_JObjSetRotationXWithMtxDirty(HSD_JObj* jobj, f32 x)
 
 static inline void HSD_JObjSetRotationY(HSD_JObj* jobj, f32 y)
 {
-    HSD_ASSERT(660, jobj);
-    HSD_ASSERT(661, !(jobj->flags & JOBJ_USE_QUATERNION));
+    HSD_ASSERT(658, jobj);
+    HSD_ASSERT(659, !(jobj->flags & JOBJ_USE_QUATERNION));
     jobj->rotate.y = y;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -323,8 +323,8 @@ static inline void HSD_JObjSetRotationY(HSD_JObj* jobj, f32 y)
 
 static inline void HSD_JObjSetRotationYWithMtxDirty(HSD_JObj* jobj, f32 y)
 {
-    HSD_ASSERT(660, jobj);
-    HSD_ASSERT(661, !(jobj->flags & JOBJ_USE_QUATERNION));
+    HSD_ASSERT(658, jobj);
+    HSD_ASSERT(659, !(jobj->flags & JOBJ_USE_QUATERNION));
     jobj->rotate.y = y;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -333,8 +333,8 @@ static inline void HSD_JObjSetRotationYWithMtxDirty(HSD_JObj* jobj, f32 y)
 
 static inline void HSD_JObjSetRotationZ(HSD_JObj* jobj, f32 z)
 {
-    HSD_ASSERT(681, jobj);
-    HSD_ASSERT(682, !(jobj->flags & JOBJ_USE_QUATERNION));
+    HSD_ASSERT(679, jobj);
+    HSD_ASSERT(680, !(jobj->flags & JOBJ_USE_QUATERNION));
     jobj->rotate.z = z;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -343,8 +343,8 @@ static inline void HSD_JObjSetRotationZ(HSD_JObj* jobj, f32 z)
 
 static inline void HSD_JObjSetRotationZWithMtxDirty(HSD_JObj* jobj, f32 z)
 {
-    HSD_ASSERT(681, jobj);
-    HSD_ASSERT(682, !(jobj->flags & JOBJ_USE_QUATERNION));
+    HSD_ASSERT(679, jobj);
+    HSD_ASSERT(680, !(jobj->flags & JOBJ_USE_QUATERNION));
     jobj->rotate.z = z;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -398,7 +398,7 @@ static inline void HSD_JObjSetScaleWithMtxDirty(HSD_JObj* jobj, Vec3* scale)
 
 static inline void HSD_JObjSetScaleX(HSD_JObj* jobj, f32 x)
 {
-    HSD_ASSERT(776, jobj);
+    HSD_ASSERT(774, jobj);
     jobj->scale.x = x;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -407,7 +407,7 @@ static inline void HSD_JObjSetScaleX(HSD_JObj* jobj, f32 x)
 
 static inline void HSD_JObjSetScaleXWithMtxDirty(HSD_JObj* jobj, f32 x)
 {
-    HSD_ASSERT(776, jobj);
+    HSD_ASSERT(774, jobj);
     jobj->scale.x = x;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -416,7 +416,7 @@ static inline void HSD_JObjSetScaleXWithMtxDirty(HSD_JObj* jobj, f32 x)
 
 static inline void HSD_JObjSetScaleY(HSD_JObj* jobj, f32 y)
 {
-    HSD_ASSERT(791, jobj);
+    HSD_ASSERT(789, jobj);
     jobj->scale.y = y;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -425,7 +425,7 @@ static inline void HSD_JObjSetScaleY(HSD_JObj* jobj, f32 y)
 
 static inline void HSD_JObjSetScaleYWithMtxDirty(HSD_JObj* jobj, f32 y)
 {
-    HSD_ASSERT(791, jobj);
+    HSD_ASSERT(789, jobj);
     jobj->scale.y = y;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -434,7 +434,7 @@ static inline void HSD_JObjSetScaleYWithMtxDirty(HSD_JObj* jobj, f32 y)
 
 static inline void HSD_JObjSetScaleZ(HSD_JObj* jobj, f32 z)
 {
-    HSD_ASSERT(806, jobj);
+    HSD_ASSERT(804, jobj);
     jobj->scale.z = z;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -443,7 +443,7 @@ static inline void HSD_JObjSetScaleZ(HSD_JObj* jobj, f32 z)
 
 static inline void HSD_JObjSetScaleZWithMtxDirty(HSD_JObj* jobj, f32 z)
 {
-    HSD_ASSERT(806, jobj);
+    HSD_ASSERT(804, jobj);
     jobj->scale.z = z;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -509,7 +509,7 @@ static inline void HSD_JObjSetTranslateWithMtxDirtyOutOfLine(HSD_JObj* jobj,
 
 static inline void HSD_JObjSetTranslateX(HSD_JObj* jobj, f32 x)
 {
-    HSD_ASSERT(932, jobj);
+    HSD_ASSERT(930, jobj);
     jobj->translate.x = x;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -518,7 +518,7 @@ static inline void HSD_JObjSetTranslateX(HSD_JObj* jobj, f32 x)
 
 static inline void HSD_JObjSetTranslateXWithMtxDirty(HSD_JObj* jobj, f32 x)
 {
-    HSD_ASSERT(932, jobj);
+    HSD_ASSERT(930, jobj);
     jobj->translate.x = x;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -527,7 +527,7 @@ static inline void HSD_JObjSetTranslateXWithMtxDirty(HSD_JObj* jobj, f32 x)
 
 static inline void HSD_JObjSetTranslateY(HSD_JObj* jobj, f32 y)
 {
-    HSD_ASSERT(947, jobj);
+    HSD_ASSERT(945, jobj);
     jobj->translate.y = y;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -536,7 +536,7 @@ static inline void HSD_JObjSetTranslateY(HSD_JObj* jobj, f32 y)
 
 static inline void HSD_JObjSetTranslateYWithMtxDirty(HSD_JObj* jobj, f32 y)
 {
-    HSD_ASSERT(947, jobj);
+    HSD_ASSERT(945, jobj);
     jobj->translate.y = y;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -545,7 +545,7 @@ static inline void HSD_JObjSetTranslateYWithMtxDirty(HSD_JObj* jobj, f32 y)
 
 static inline void HSD_JObjSetTranslateZ(HSD_JObj* jobj, f32 z)
 {
-    HSD_ASSERT(962, jobj);
+    HSD_ASSERT(960, jobj);
     jobj->translate.z = z;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         HSD_JObjSetMtxDirty(jobj);
@@ -554,7 +554,7 @@ static inline void HSD_JObjSetTranslateZ(HSD_JObj* jobj, f32 z)
 
 static inline void HSD_JObjSetTranslateZWithMtxDirty(HSD_JObj* jobj, f32 z)
 {
-    HSD_ASSERT(962, jobj);
+    HSD_ASSERT(960, jobj);
     jobj->translate.z = z;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
         (HSD_JObjSetMtxDirty)(jobj);
@@ -744,7 +744,7 @@ void HSD_JObjReqAnimAllByFlags(HSD_JObj* jobj, u32 flags, f32 frame);
 void HSD_JObjReqAnim(HSD_JObj* jobj, f32 frame);
 void JObjSortAnim(HSD_AObj* aobj);
 void JObjResetRST(HSD_JObj* jobj, HSD_Joint* joint);
-void JObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val);
+void JObjUpdateFunc(void* obj, u32 type, HSD_ObjData* val);
 void HSD_JObjAnim(HSD_JObj* jobj);
 void JObjAnimAll(HSD_JObj* jobj);
 s32 JObjLoad(HSD_JObj* jobj, HSD_Joint* joint, HSD_JObj* parent);
