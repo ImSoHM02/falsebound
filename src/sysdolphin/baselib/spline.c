@@ -147,7 +147,7 @@ static f32 splArcLengthPolynomial(const f32 coeffs[5], f32 t)
         result = 0.0F;
     }
 
-    return sqrtf__Ff(result);
+    return sqrtf(result);
 }
 
 static inline f32* spl_GetCoeffs(HSD_Spline* spl, s32 idx)
@@ -155,25 +155,24 @@ static inline f32* spl_GetCoeffs(HSD_Spline* spl, s32 idx)
     return spl->segPoly[idx];
 }
 
-static inline f32 spl_IterateSimpsonsMiddle(const f32 coeffs[5], const f32 dx,
-                                            f32 t)
+static f32 splArcLengthSimpsons(const f32 coeffs[5], f32 start, f32 end)
 {
-    f32 var_f24 = 0.0F;
+    f32 dx = (end - start) / 8.0F;
+    f32 sum = 0.0F;
+    f32 t = start + dx;
     s32 i;
+
     for (i = 2; i <= 8; ++i) {
         if (!(i & 1)) {
-            var_f24 += 4.0F * splArcLengthPolynomial(coeffs, t);
+            sum += 4.0F * splArcLengthPolynomial(coeffs, t);
         } else {
-            var_f24 += 2.0F * splArcLengthPolynomial(coeffs, t);
+            sum += 2.0F * splArcLengthPolynomial(coeffs, t);
         }
         t += dx;
     }
-    return var_f24;
-}
-
-static f32 spl_GetArcLengthDx(f32 start, f32 midpoint)
-{
-    return (midpoint - start) / 8.0F;
+    return (dx * (sum + splArcLengthPolynomial(coeffs, start) +
+                  splArcLengthPolynomial(coeffs, end))) /
+           3.0F;
 }
 
 f32 splArcLengthGetParameter(HSD_Spline* spl, f32 arg1)
@@ -203,23 +202,14 @@ f32 splArcLengthGetParameter(HSD_Spline* spl, f32 arg1)
     case 1:
     case 2:
     case 3: {
-        // i belive the bulk of this math is applying simpson's rule
-        // https://en.wikipedia.org/wiki/Simpson%27s_rule
         f32 var_f22 = spl->totalLength * (arg1 - spl->segLength[idx]);
 
         while (ABS(start - end) >= 0.00001F) {
-            const f32* coeffs = spl_GetCoeffs(spl, idx);
-            f32 dx;
-            f32 middle;
             f32 simpsons;
 
             result = (start + end) / 2.0F;
-            dx = spl_GetArcLengthDx(start, result);
-            middle = spl_IterateSimpsonsMiddle(coeffs, dx, start + dx);
-            simpsons = dx *
-                       (middle + splArcLengthPolynomial(coeffs, start) +
-                        splArcLengthPolynomial(coeffs, result)) /
-                       3.0F;
+            simpsons =
+                splArcLengthSimpsons(spl_GetCoeffs(spl, idx), start, result);
             if (var_f22 < (0.00001F + simpsons)) {
                 end = result;
             } else {
