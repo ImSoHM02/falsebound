@@ -18,6 +18,8 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 - `s32` is `long` under MWCC. `int` and `long` values are treated differently by common-subexpression elimination and loop strength reduction. In `lobj.c`, changing a parameter from `s32` to `int` let a base address be shared across loops.
 - Use the real enum types (for example `GXSpotFn`, `GXDistAttnFn`) rather than `s32`/`u32`. The type changes register order.
 
+- **An early `asm` function changes codegen for the rest of the file (GC/1.2.5n).** In `OS.c`, removing the dead `static asm void __OSInitFPRs` that precedes `OSGetConsoleType` switched the whole file to different output (`addi rX,rY,0` instead of `mr`, `bnelr` instead of `bne`+`b`, different scheduling). Keep the original's `asm` functions in place even if the linker strips them. This may explain other units where Melee-era asm functions were removed.
+
 ## Inlining
 
 - `-inline auto` on GC/1.3.2 won't inline a function that has a `for` loop inside a `switch` case. That's why `pobj.c`'s `get_shape_*_xyz` helpers stay out of line, with no pragma needed.
@@ -34,6 +36,7 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 ## Data layout
 
 - `.sdata2` constant pool order follows first use in the unit, including uses in functions that later get dead-stripped. Function definition order and whether a helper is `static` or `static inline` change it. Float literals need the `f` suffix where the original is single precision.
+- `.sbss` order (CodeWarrior): statics and explicitly initialised globals (`= 0`) come first in declaration order; uninitialised globals come last in **reverse** declaration order (found in `OS.c`).
 - `.sbss`/`.sdata` order of statics depends on declaration order and on whether they are explicitly initialised. Zero-initialising them explicitly (`= 0`, `= NULL`) restored the original order in `lobj.c`.
 - Data symbols that game code or other units reference need real names in `symbols.txt` before a unit can link from source.
 - A unit's last `.data`/`.bss` object may need an `align:` hint on the next split object so a Matching neighbour doesn't shift it.
