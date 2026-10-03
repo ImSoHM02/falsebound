@@ -1,0 +1,14 @@
+// Adapted from doldecomp/melee libs/dolphin/src/dolphin/ar/__ar.h @ 3a2a8c0
+#ifndef _DOLPHIN_AR_INTERNAL_H_
+#define _DOLPHIN_AR_INTERNAL_H_
+
+#include <dolphin/ar.h>
+
+void __ARQPopTaskQueueHi(void);
+void __ARQServiceQueueLo(void);
+void __ARQCallbackHack(struct ARQRequest*);
+void __ARQInterruptServiceRoutine(void);
+void __ARQInitTempQueue(void);
+void __ARQPushTempQueue(struct ARQRequest* task);
+
+#endif // _DOLPHIN_AR_INTERNAL_H_

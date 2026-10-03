@@ -1,0 +1,20 @@
+// Adapted from doldecomp/melee libs/dolphin/include/dolphin/os/OSReboot.h @ 3a2a8c0
+#ifndef _DOLPHIN_OSREBOOT_H_
+#define _DOLPHIN_OSREBOOT_H_
+
+#include <dolphin/types.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef void (*RunCallback)(void);
+
+void Run(RunCallback);
+void __OSReboot(u32 resetCode, u32 bootDol);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

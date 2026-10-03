@@ -192,6 +192,18 @@ config.reconfig_deps = []
 # Can be overridden in libraries or objects
 config.scratch_preset_id = None
 
+# Include search paths, mirroring doldecomp/melee. Melee keeps the SDK headers in
+# libs/dolphin/include and the shared headers in libs/doldecomp/include; both
+# are merged into include/ here (include/libc is Melee's libs/dolphin/include/libc).
+# MSL, MetroTRK, Runtime and sysdolphin headers sit next to their sources under
+# src/ (src/MSL, src/MetroTRK, src/Runtime, src/sysdolphin/baselib), so sources
+# include them as <sysdolphin/baselib/...>, <Runtime/platform.h> and so on.
+# Everything outside the SDK searches src, include, src/MSL (math.h, string.h
+# ... come from src/MSL); SDK sources search include, include/libc, src/MSL
+# (math.h, stdlib.h and assert.h come from include/libc), see DolphinLib.
+includes_base = ["src", "include", "src/MSL"]
+includes_sdk = ["include", "include/libc", "src/MSL"]
+
 # Base flags, common to most GC/Wii games.
 # Generally leave untouched, with overrides added below.
 cflags_base = [
@@ -211,10 +223,13 @@ cflags_base = [
     "-fp_contract on",
     "-str reuse",
     "-multibyte",  # For Wii compilers, replace with `-enc SJIS`
-    "-i include",
+    *[f"-i {path}" for path in includes_base],
     f"-i build/{config.version}/include",
     f"-DBUILD_VERSION={version_num}",
     f"-DVERSION_{config.version}",
+    # Melee builds everything with MUST_MATCH: it selects the fixed-line
+    # asserts of the HSD headers and enables ASSERT_SIZE/ASSERT_OFFSET.
+    "-DMUST_MATCH",
 ]
 
 # Debug flags
@@ -239,12 +254,21 @@ elif args.warn == "error":
 # until then their units are linked as dtk's auto splits.
 config.linker_version = "GC/1.3.2"
 
+
+# Flags that a library overrides are dropped from the common base first, so
+# the effective command line has no duplicates.
+def without(flags: List[str], *prefixes: str) -> List[str]:
+    return [flag for flag in flags if not flag.startswith(prefixes)]
+
+
 # Dolphin SDK flags: Melee's DolphinLib flags (-O4,p -inline auto
-# -fp_contract off) on top of the common base flags.
+# -fp_contract off) on top of the common base flags, with the SDK include
+# order of Melee's DolphinLib (includes_sdk instead of includes_base).
 # -cwd source and -nowraplines match Melee's SDK build; -ir lets SDK sources
 # find their private headers (for example "os/__os.h") under src/dolphin.
 cflags_sdk = [
-    *[flag for flag in cflags_base if flag != "-fp_contract on"],
+    *without(cflags_base, "-fp_contract", *[f"-i {path}" for path in includes_base]),
+    *[f"-i {path}" for path in includes_sdk],
     "-fp_contract off",
     "-nowraplines",
     "-cwd source",
@@ -267,11 +291,8 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 # Metrowerks libraries: MetroTRK, the PPC EABI/C++ runtime and the MSL C
 # library were built with GC/1.3 (not 1.3.2, not Melee's 1.1p1/1.2.5), see
 # docs/compiler-id.md sections 3.4 and 6 and the per-library notes below.
-# All three keep -O4,p. Flags that a library overrides are dropped from the
-# common base first, so the effective command line has no duplicates.
-def without(flags: List[str], *prefixes: str) -> List[str]:
-    return [flag for flag in flags if not flag.startswith(prefixes)]
-
+# All three keep -O4,p. `without` (above) drops the base flags that a library
+# overrides.
 
 # MSL C library: Melee's libc flags plus -char signed. -inline deferred,auto
 # is confirmed by the original emitting functions in reverse source order
@@ -334,15 +355,14 @@ def MetrowerksLib(lib_name: str, cflags: List[str], objects: List[Object]) -> Di
 # and no lmw/stmw (docs/compiler-id.md section 3.1: the same flags score best
 # on all 35 shared files; -inline deferred, -O4,s, -str pool and -sdata 0 all
 # lose 25 to 45 percent of the matches). -DNDEBUG is dropped because HSD's
-# asserts are live in the original; -DMUST_MATCH selects the fixed-line
-# HSD_ASSERT of Melee's headers. No unit has exception tables, so
+# asserts are live in the original; -DMUST_MATCH (in cflags_base) selects the
+# fixed-line HSD_ASSERT of Melee's headers. No unit has exception tables, so
 # -Cpp_exceptions stays off (Melee's particle/generator units use it, this
 # game's do not).
 cflags_hsd = [
     *without(cflags_base, "-DNDEBUG"),
     "-nowraplines",
     "-cwd source",
-    "-DMUST_MATCH",
 ]
 
 
