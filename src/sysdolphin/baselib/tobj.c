@@ -7,6 +7,7 @@
 #include "aobj.h"
 #include "cobj.h"
 #include "debug.h"
+#include "initialize.h"
 #include "lobj.h"
 #include "memory.h"
 #include "mtx.h"
@@ -63,7 +64,7 @@ void HSD_TObjAddAnim(HSD_TObj* tobj, HSD_TexAnim* texanim)
     HSD_TexAnim* ta;
 
     if (tobj != NULL) {
-        if ((ta = lookupTextureAnim(tobj->id, texanim)) != NULL) {
+        if ((ta = lookupTextureAnim(tobj->anim_id, texanim)) != NULL) {
             if (tobj->aobj != NULL) {
                 HSD_AObjRemove(tobj->aobj);
             }
@@ -144,7 +145,7 @@ static void TObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val)
     switch (type) {
     case HSD_A_T_TIMG: {
         int n;
-        HSD_ASSERT(276, tobj->imagetbl);
+        HSD_ASSERT(277, tobj->imagetbl);
         n = (int) val->fv;
         if (tobj->imagetbl[n]) {
             tobj->imagedesc = tobj->imagetbl[n];
@@ -183,43 +184,69 @@ static void TObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val)
         tobj->flags |= TEX_MTX_DIRTY;
         break;
     case HSD_A_T_LOD_BIAS:
-        tobj->lod->LODBias = val->fv;
+        if (tobj->lod != NULL) {
+            tobj->lod->LODBias = val->fv;
+        }
         break;
     case HSD_A_T_KONST_R:
-        tobj->tev->konst.r = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->konst.r = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_KONST_G:
-        tobj->tev->konst.g = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->konst.g = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_KONST_B:
-        tobj->tev->konst.b = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->konst.b = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_KONST_A:
-        tobj->tev->konst.a = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->konst.a = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TEV0_R:
-        tobj->tev->tev0.r = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->tev0.r = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TEV0_G:
-        tobj->tev->tev0.g = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->tev0.g = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TEV0_B:
-        tobj->tev->tev0.b = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->tev0.b = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TEV0_A:
-        tobj->tev->tev0.a = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->tev0.a = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TEV1_R:
-        tobj->tev->tev1.r = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->tev1.r = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TEV1_G:
-        tobj->tev->tev1.g = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->tev1.g = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TEV1_B:
-        tobj->tev->tev1.b = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->tev1.b = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TEV1_A:
-        tobj->tev->tev1.a = (u8) (255.0 * val->fv);
+        if (tobj->tev != NULL) {
+            tobj->tev->tev1.a = (u8) (255.0F * val->fv);
+        }
         break;
     case HSD_A_T_TS_BLEND:
         tobj->blending = val->fv;
@@ -233,7 +260,7 @@ void HSD_TObjAnim(HSD_TObj* tobj)
         return;
     }
 
-    HSD_AObjInterpretAnim(tobj->aobj, tobj, TObjUpdateFunc);
+    HSD_AObjInterpretAnim(tobj->aobj, tobj, HSD_TOBJ_METHOD(tobj)->update);
 }
 
 void HSD_TObjAnimAll(HSD_TObj* tobj)
@@ -252,7 +279,7 @@ void HSD_TObjAnimAll(HSD_TObj* tobj)
 static int TObjLoad(HSD_TObj* tobj, HSD_TObjDesc* td)
 {
     tobj->next = HSD_TObjLoadDesc(td->next);
-    tobj->id = td->id;
+    tobj->anim_id = td->id;
     tobj->src = td->src;
     tobj->mtxid = GX_IDENTITY;
     tobj->rotate.x = td->rotate.x;
@@ -274,6 +301,7 @@ static int TObjLoad(HSD_TObj* tobj, HSD_TObjDesc* td)
     tobj->flags |= TEX_MTX_DIRTY;
     tobj->tlut_no = (u8) -1;
     tobj->tev = HSD_TObjTevLoadDesc(td->tev);
+    HSD_RequestGXInvalidate(2);
 
     return 0;
 }
@@ -371,12 +399,12 @@ static void MakeTextureMtx(HSD_TObj* tobj)
     Quaternion rot;
 
     PAD_STACK(8);
-    HSD_ASSERT(589, tobj->repeat_s && tobj->repeat_t);
+    HSD_ASSERT(600, tobj->repeat_s && tobj->repeat_t);
 
-    scale.x = fabsf(tobj->scale.x) < FLT_EPSILON
+    scale.x = (f32) fabs(tobj->scale.x) < FLT_EPSILON
                   ? 0.0F
                   : (f32) tobj->repeat_s / tobj->scale.x;
-    scale.y = fabsf(tobj->scale.y) < FLT_EPSILON
+    scale.y = (f32) fabs(tobj->scale.y) < FLT_EPSILON
                   ? 0.0F
                   : (f32) tobj->repeat_t / tobj->scale.y;
     scale.z = tobj->scale.z;
@@ -434,7 +462,7 @@ static void TObjSetupMtx(HSD_TObj* tobj)
             MtxPtr vmtx;
 
             cobj = HSD_CObjGetCurrent();
-            HSD_ASSERT(0x2A8, cobj);
+            HSD_ASSERT(0x2B3, cobj);
             vmtx = HSD_CObjGetViewingMtxPtrDirect(cobj);
             HSD_LObjGetLightVector(lobj, &ldir);
             MTXMultVecSR(vmtx, &ldir, &ldir);
@@ -836,7 +864,7 @@ static void MakeColorGenTExp(u32 lightmap, HSD_TObj* tobj, HSD_TExp** c,
                 exp[i] = tmp;
                 break;
             default:
-                HSD_ASSERT(0x4A7, 0);
+                HSD_ASSERT(0x4B2, 0);
                 break;
             }
         }
@@ -904,7 +932,7 @@ static void MakeColorGenTExp(u32 lightmap, HSD_TObj* tobj, HSD_TExp** c,
                 exp[i] = tmp;
                 break;
             default:
-                HSD_ASSERT(0x4F0, 0);
+                HSD_ASSERT(0x4FB, 0);
                 break;
             }
         }
@@ -925,7 +953,7 @@ static void TObjMakeTExp(HSD_TObj* tobj, u32 lightmap, u32 lightmap_done,
     HSD_TExp *e0, *e1;
     HSD_TExp *c_src, *a_src;
     HSD_TEInput c_sel, a_sel;
-    int repeat = (lightmap_done & tobj_lightmap(tobj));
+    int repeat = (lightmap_done & tobj_lightmap(tobj)) != 0;
 
     c_src = HSD_TEXP_TEX;
     c_sel = HSD_TE_RGB;
@@ -987,7 +1015,7 @@ static void TObjMakeTExp(HSD_TObj* tobj, u32 lightmap, u32 lightmap_done,
                         HSD_TEXP_ZERO, HSD_TE_RGB, *c);
         break;
     default:
-        HSD_ASSERT(1372, 0);
+        HSD_ASSERT(1383, 0);
     }
     *c = e0;
 
@@ -1040,7 +1068,7 @@ static void TObjMakeTExp(HSD_TObj* tobj, u32 lightmap, u32 lightmap_done,
                             HSD_TE_0, HSD_TEXP_ZERO, HSD_TE_A, *a);
             break;
         default:
-            HSD_ASSERT(1430, 0);
+            HSD_ASSERT(1441, 0);
         }
         *a = e0;
     }
@@ -1234,7 +1262,7 @@ void HSD_TObjSetup(HSD_TObj* tobj)
             break;
 
         default:
-            HSD_ASSERT(0x677, 0);
+            HSD_ASSERT(0x682, 0);
         }
 
         if (!imagedesc->mipmap) {
@@ -1583,6 +1611,16 @@ void HSD_ImageDescCopyFromEFB(HSD_ImageDesc* idesc, u16 origx, u16 origy,
     }
 }
 
+static int TObjInit(HSD_Class* o)
+{
+    int status = HSD_PARENT_INFO(&hsdTObj)->init(o);
+    if (status >= 0) {
+        HSD_TOBJ(o)->anim_id = 0xFFFF;
+        status = 0;
+    }
+    return status;
+}
+
 static void TObjRelease(HSD_Class* o)
 {
     HSD_TObj* tobj = HSD_TOBJ(o);
@@ -1618,10 +1656,12 @@ static void TObjInfoInit(void)
                      "sysdolphin_base_library", "hsd_tobj",
                      sizeof(HSD_TObjInfo), sizeof(HSD_TObj));
 
+    HSD_CLASS_INFO(&hsdTObj)->init = TObjInit;
     HSD_CLASS_INFO(&hsdTObj)->release = TObjRelease;
     HSD_CLASS_INFO(&hsdTObj)->amnesia = TObjAmnesia;
     HSD_TOBJ_INFO(&hsdTObj)->load = TObjLoad;
     HSD_TOBJ_INFO(&hsdTObj)->make_texp = TObjMakeTExp;
 
     hsdTObj.make_mtx = MakeTextureMtx;
+    hsdTObj.update = TObjUpdateFunc;
 }
