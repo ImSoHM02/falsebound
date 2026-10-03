@@ -509,6 +509,9 @@ static char* double2hex(double num, char* buff, print_format format)
     decform form;
     print_format exp_format;
     short exp;
+    unsigned char* q;
+    unsigned char b;
+    char c;
     int i;
     double x;
 
@@ -573,9 +576,9 @@ static char* double2hex(double num, char* buff, print_format format)
         *--p = 'P';
     }
 
+    q = (unsigned char*) &num;
     for (i = format.precision; i >= 1; i--) {
-        unsigned char b = ((unsigned char*) &num)[i / 2 + 1];
-        char c;
+        b = q[i / 2 + 1];
         if (i % 2) {
             c = b & 0xF;
         } else {
