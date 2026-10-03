@@ -24,6 +24,8 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 - **Assert strings reveal original identifiers.** The expression text in `.data` (for example `"clist->type == HSD_TE_CNST"`) gives the original variable names; a wrong name shows up as a small `.data` size diff.
 - Test harnesses that compile a copy of a file must keep the same file-name length: `__FILE__` lands in `.data`/`.sdata` and shifts offsets.
 
+- **One basic block with scheduling or register differences and identical instructions?** Run the permuter early. MWCC's copy propagation and CSE normalize away most hand edits (statement order, casts, locals). In `GXAttr.c` about 19,000 hand variants failed; the permuter found a fix in about 320 iterations. Record fakematches in `docs/hard-functions.md`.
+
 ## Inlining
 
 - **If the original has far fewer functions than Melee's version of a file, the missing helpers were probably inlined.** In `ar.c`, plain `static` DMA helpers were inlined by `-inline auto` with no `inline` keyword. Many callee-saved registers (`stmw r14`) and repeated base-register offsets in a big function are the sign.
@@ -60,5 +62,5 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 - Shared helpers are in the main checkout's gitignored `build/cw/sdk_tools/`: `retry.py`/`flip.py`, `odiff.py`/`check_all.py`, `fdis.py`, `doldiff.py`/`symshift.py`.
 - Keep your own scripts in your worktree's gitignored `build/`, not the shared session scratchpad. Parallel workers overwrite each other there.
 - Copy tool directories into a worktree. **Never junction or symlink them to the main checkout.** Removing a worktree followed a junction once and emptied the main checkout's compilers.
-- decomp-permuter: clone it into your worktree's `build/` and run it with at most 2 threads. On Windows it works with: preprocessing via `mwcceppc -EP`, `objdump_command` set to the repo's `powerpc-eabi-objdump.exe`, a `target.s` from the dtk asm with data offsets hand-patched so the score can reach zero, and the source reduced first (`strip_other_fns.py` fails on multi-line signatures). Only stop your own permuter processes, never every `permuter.py` on the machine.
+- decomp-permuter: clone it into your worktree's `build/` and run it with at most 2 threads. On Windows it works with: preprocessing via `mwcceppc -EP`, `objdump_command` set to the repo's `powerpc-eabi-objdump.exe`, a `target.s` from the dtk asm with data offsets hand-patched so the score can reach zero, and the source reduced first (`strip_other_fns.py` fails on multi-line signatures). Also put `C:\Program Files\Gitin` first in `PATH` (otherwise `shutil.which("bash")` finds WSL's bash and every compile fails), and put `buildinutils` on `PATH`. A self-contained `base.c` with minimal structs, plus a single-function compile harness, gives very fast iterations. Only stop your own permuter processes, never every `permuter.py` on the machine.
 - `decompctx.py` loops forever on `pobj.c`, because the HSD headers include each other in a cycle.
