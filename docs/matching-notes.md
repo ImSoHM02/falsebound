@@ -40,6 +40,7 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 - `.sdata2` constant pool order follows first use in the unit, including uses in functions that later get dead-stripped. Function definition order and whether a helper is `static` or `static inline` change it. Float literals need the `f` suffix where the original is single precision.
 - `.sbss` order (CodeWarrior): statics and explicitly initialised globals (`= 0`) come first in declaration order; uninitialised globals come last in **reverse** declaration order (found in `OS.c`).
 - `.sbss`/`.sdata` order of statics depends on declaration order and on whether they are explicitly initialised. Zero-initialising them explicitly (`= 0`, `= NULL`) restored the original order in `lobj.c`.
+- **If a unit's data order can't be reproduced from source, check whether it's really several units.** Especially suspect this when a flag hack (like `-inline noauto`) was needed. `NMWException.cp` was three translation units (`New.cp`, `exception.cp`, `NMWException.cp`); MWCC emits a class's vtable and RTTI at the end of its unit, so the RTTI-first `.sdata` order only happens when the class lives in an earlier unit.
 - Data symbols that game code or other units reference need real names in `symbols.txt` before a unit can link from source.
 - A unit's last `.data`/`.bss` object may need an `align:` hint on the next split object so a Matching neighbour doesn't shift it.
 
