@@ -23,8 +23,8 @@ typedef struct TRKUARTState {
     /* 0x10 */ u8 readBuf[0x110A];
 } TRKUARTState;
 
-static TRKUARTState gTRKUARTState;
 static u8 gTRKWriteBuf[0x110C];
+static TRKUARTState gTRKUARTState;
 
 ASM static void TRKLoadContext(OSContext* ctx, register u32 val)
 {
@@ -119,14 +119,12 @@ void EnableEXI2Interrupts(void)
 int TRK_WriteUARTFlush(void)
 {
     int err = 0;
-    int pos = gTRKUARTState.writePos;
 
-    while (pos < 0x800) {
-        gTRKWriteBuf[pos++] = 0;
+    for (; gTRKUARTState.writePos < 0x800; gTRKUARTState.writePos++) {
+        gTRKWriteBuf[gTRKUARTState.writePos] = 0;
     }
-    gTRKUARTState.writePos = pos;
-    if (pos != 0) {
-        int r3 = gDBCommTable.write_func(gTRKWriteBuf, pos);
+    if (gTRKUARTState.writePos != 0) {
+        int r3 = gDBCommTable.write_func(gTRKWriteBuf, gTRKUARTState.writePos);
         err = !r3 ? kNoError : kUARTError;
         gTRKUARTState.writePos = 0;
     }
