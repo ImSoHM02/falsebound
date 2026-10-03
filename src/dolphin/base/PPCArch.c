@@ -319,6 +319,20 @@ asm void PPCMtwpar(register u32 newwpar)
     // clang-format on
 }
 
+void PPCDisableSpeculation()
+{
+    PPCMthid0(PPCMfhid0() | HID0_SPD);
+}
+
+asm void PPCSetFpNonIEEEMode()
+{
+    // clang-format off
+    nofralloc
+    mtfsb1 29
+    blr
+    // clang-format on
+}
+
 asm u32 PPCMfdmaU()
 {
     // clang-format off

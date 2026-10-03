@@ -18,16 +18,15 @@ AXVPB* __AXGetStackHead(u32 priority)
 void __AXServiceCallbackStack(void)
 {
     AXVPB* p;
-    int old;
 
     for (p = __AXPopCallbackStack(); p; p = __AXPopCallbackStack()) {
-        if (p->callback) {
-            p->callback(p);
+        if (p->priority != 0) {
+            if (p->callback) {
+                p->callback(p);
+            }
+            __AXRemoveFromStack(p);
+            __AXPushFreeStack(p);
         }
-        old = OSDisableInterrupts();
-        __AXRemoveFromStack(p);
-        __AXPushFreeStack(p);
-        OSRestoreInterrupts(old);
     }
 }
 
