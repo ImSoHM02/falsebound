@@ -24,6 +24,91 @@ static inline f32 HSD_CalcDeterminantMatrix3x4(Mtx m)
            m[1][0] * m[0][1] * m[2][2] - m[0][0] * m[2][1] * m[1][2];
 }
 
+int HSD_MtxInverseConcat(Mtx inv, Mtx src, Mtx dest)
+{
+    Mtx m;
+    f32 det;
+    f32 i00, i01, i02;
+    f32 i10, i11, i12;
+    f32 i20, i21, i22;
+    f32 t0, t1, t2;
+
+    /* The determinant is written out here instead of calling
+       HSD_CalcDeterminantMatrix3x4, and the inverse is computed in row-major
+       order (Melee's decomp orders these statements differently): GC/1.3.2
+       only reproduces the original's FP register assignment this way. */
+    det = inv[0][0] * inv[1][1] * inv[2][2] +
+          inv[0][1] * inv[1][2] * inv[2][0] +
+          inv[0][2] * inv[1][0] * inv[2][1] -
+          inv[2][0] * inv[1][1] * inv[0][2] -
+          inv[1][0] * inv[0][1] * inv[2][2] -
+          inv[0][0] * inv[2][1] * inv[1][2];
+
+    if (det == 0.0f) {
+        return 0;
+    }
+
+    det = 1.0f / det;
+    i00 = ((inv[1][1] * inv[2][2]) - (inv[2][1] * inv[1][2])) * det;
+    i01 = (-((inv[0][1] * inv[2][2]) - (inv[2][1] * inv[0][2]))) * det;
+    i02 = ((inv[0][1] * inv[1][2]) - (inv[1][1] * inv[0][2])) * det;
+    i10 = (-((inv[1][0] * inv[2][2]) - (inv[2][0] * inv[1][2]))) * det;
+    i11 = ((inv[0][0] * inv[2][2]) - (inv[2][0] * inv[0][2])) * det;
+    i12 = (-((inv[0][0] * inv[1][2]) - (inv[1][0] * inv[0][2]))) * det;
+    i20 = ((inv[1][0] * inv[2][1]) - (inv[2][0] * inv[1][1])) * det;
+    i21 = (-((inv[0][0] * inv[2][1]) - (inv[2][0] * inv[0][1]))) * det;
+    i22 = ((inv[0][0] * inv[1][1]) - (inv[1][0] * inv[0][1])) * det;
+    t0 = -((i02 * inv[2][3]) - (((-i00) * inv[0][3]) - (i01 * inv[1][3])));
+    t1 = -((i12 * inv[2][3]) - (((-i10) * inv[0][3]) - (i11 * inv[1][3])));
+    t2 = -((i22 * inv[2][3]) - (((-i20) * inv[0][3]) - (i21 * inv[1][3])));
+
+    if (inv == dest || src == dest) {
+        m[0][0] = i02 * src[2][0] + (i00 * src[0][0] + i01 * src[1][0]);
+        m[0][1] = i02 * src[2][1] + (i00 * src[0][1] + i01 * src[1][1]);
+        m[0][2] = i02 * src[2][2] + (i00 * src[0][2] + i01 * src[1][2]);
+        m[0][3] = i02 * src[2][3] +
+                  (i00 * src[0][3] + i01 * src[1][3]) + t0;
+        m[1][0] = i12 * src[2][0] + (i10 * src[0][0] + i11 * src[1][0]);
+        m[1][1] = i12 * src[2][1] + (i10 * src[0][1] + i11 * src[1][1]);
+        m[1][2] = i12 * src[2][2] + (i10 * src[0][2] + i11 * src[1][2]);
+        m[1][3] = i12 * src[2][3] +
+                  (i10 * src[0][3] + i11 * src[1][3]) + t1;
+        m[2][0] = i22 * src[2][0] + (i20 * src[0][0] + i21 * src[1][0]);
+        m[2][1] = i22 * src[2][1] + (i20 * src[0][1] + i21 * src[1][1]);
+        m[2][2] = i22 * src[2][2] + (i20 * src[0][2] + i21 * src[1][2]);
+        m[2][3] = i22 * src[2][3] +
+                  (i20 * src[0][3] + i21 * src[1][3]) + t2;
+
+        MTXCopy(m, dest);
+    } else {
+        dest[0][0] =
+            i02 * src[2][0] + (i00 * src[0][0] + i01 * src[1][0]);
+        dest[0][1] =
+            i02 * src[2][1] + (i00 * src[0][1] + i01 * src[1][1]);
+        dest[0][2] =
+            i02 * src[2][2] + (i00 * src[0][2] + i01 * src[1][2]);
+        dest[0][3] = i02 * src[2][3] +
+                     (i00 * src[0][3] + i01 * src[1][3]) + t0;
+        dest[1][0] =
+            i12 * src[2][0] + (i10 * src[0][0] + i11 * src[1][0]);
+        dest[1][1] =
+            i12 * src[2][1] + (i10 * src[0][1] + i11 * src[1][1]);
+        dest[1][2] =
+            i12 * src[2][2] + (i10 * src[0][2] + i11 * src[1][2]);
+        dest[1][3] = i12 * src[2][3] +
+                     (i10 * src[0][3] + i11 * src[1][3]) + t1;
+        dest[2][0] =
+            i22 * src[2][0] + (i20 * src[0][0] + i21 * src[1][0]);
+        dest[2][1] =
+            i22 * src[2][1] + (i20 * src[0][1] + i21 * src[1][1]);
+        dest[2][2] =
+            i22 * src[2][2] + (i20 * src[0][2] + i21 * src[1][2]);
+        dest[2][3] = i22 * src[2][3] +
+                     (i20 * src[0][3] + i21 * src[1][3]) + t2;
+    }
+    return 1;
+}
+
 void HSD_MtxInverse(Mtx src, Mtx dest)
 {
     Mtx tempMatrix;
@@ -60,93 +145,6 @@ void HSD_MtxInverse(Mtx src, Mtx dest)
                    (-dest[1][0] * src[0][3] - dest[1][1] * src[1][3]));
     dest[2][3] = -(dest[2][2] * src[2][3] -
                    (-dest[2][0] * src[0][3] - dest[2][1] * src[1][3]));
-}
-
-int HSD_MtxInverseConcat(Mtx inv, Mtx src, Mtx dest)
-{
-    Mtx m;
-    f32 det;
-    f32 temp1;
-    f32 temp2;
-    f32 temp3;
-    f32 temp4;
-    f32 temp5;
-    f32 temp6;
-    f32 temp7;
-    f32 temp8;
-    f32 temp9;
-    f32 temp10;
-    f32 temp11;
-    f32 temp12;
-
-    det = HSD_CalcDeterminantMatrix3x4(inv);
-
-    if (det == 0.0f) {
-        return 0;
-    }
-
-    det = 1.0f / det;
-    temp7 = ((inv[0][1] * inv[1][2]) - (inv[1][1] * inv[0][2])) * det;
-    temp1 = ((inv[1][1] * inv[2][2]) - (inv[2][1] * inv[1][2])) * det;
-    temp2 = (-((inv[0][1] * inv[2][2]) - (inv[2][1] * inv[0][2]))) * det;
-    temp6 = (-((inv[0][0] * inv[2][1]) - (inv[2][0] * inv[0][1]))) * det;
-    temp8 = (-((inv[0][0] * inv[1][2]) - (inv[1][0] * inv[0][2]))) * det;
-    temp4 = ((inv[0][0] * inv[2][2]) - (inv[2][0] * inv[0][2])) * det;
-    temp5 = ((inv[1][0] * inv[2][1]) - (inv[2][0] * inv[1][1])) * det;
-    temp9 = ((inv[0][0] * inv[1][1]) - (inv[1][0] * inv[0][1])) * det;
-    temp3 = (-((inv[1][0] * inv[2][2]) - (inv[2][0] * inv[1][2]))) * det;
-    temp10 = -((temp7 * inv[2][3]) -
-               (((-temp1) * inv[0][3]) - (temp2 * inv[1][3])));
-    temp11 = -((temp8 * inv[2][3]) -
-               (((-temp3) * inv[0][3]) - (temp4 * inv[1][3])));
-    temp12 = -((temp9 * inv[2][3]) -
-               (((-temp5) * inv[0][3]) - (temp6 * inv[1][3])));
-
-    if (inv == dest || src == dest) {
-        m[0][0] = temp7 * src[2][0] + (temp1 * src[0][0] + temp2 * src[1][0]);
-        m[0][1] = temp7 * src[2][1] + (temp1 * src[0][1] + temp2 * src[1][1]);
-        m[0][2] = temp7 * src[2][2] + (temp1 * src[0][2] + temp2 * src[1][2]);
-        m[0][3] = temp7 * src[2][3] +
-                  (temp1 * src[0][3] + temp2 * src[1][3]) + temp10;
-        m[1][0] = temp8 * src[2][0] + (temp3 * src[0][0] + temp4 * src[1][0]);
-        m[1][1] = temp8 * src[2][1] + (temp3 * src[0][1] + temp4 * src[1][1]);
-        m[1][2] = temp8 * src[2][2] + (temp3 * src[0][2] + temp4 * src[1][2]);
-        m[1][3] = temp8 * src[2][3] +
-                  (temp3 * src[0][3] + temp4 * src[1][3]) + temp11;
-        m[2][0] = temp9 * src[2][0] + (temp5 * src[0][0] + temp6 * src[1][0]);
-        m[2][1] = temp9 * src[2][1] + (temp5 * src[0][1] + temp6 * src[1][1]);
-        m[2][2] = temp9 * src[2][2] + (temp5 * src[0][2] + temp6 * src[1][2]);
-        m[2][3] = temp9 * src[2][3] +
-                  (temp5 * src[0][3] + temp6 * src[1][3]) + temp12;
-
-        MTXCopy(m, dest);
-    } else {
-        dest[0][0] =
-            temp7 * src[2][0] + (temp1 * src[0][0] + temp2 * src[1][0]);
-        dest[0][1] =
-            temp7 * src[2][1] + (temp1 * src[0][1] + temp2 * src[1][1]);
-        dest[0][2] =
-            temp7 * src[2][2] + (temp1 * src[0][2] + temp2 * src[1][2]);
-        dest[0][3] = temp7 * src[2][3] +
-                     (temp1 * src[0][3] + temp2 * src[1][3]) + temp10;
-        dest[1][0] =
-            temp8 * src[2][0] + (temp3 * src[0][0] + temp4 * src[1][0]);
-        dest[1][1] =
-            temp8 * src[2][1] + (temp3 * src[0][1] + temp4 * src[1][1]);
-        dest[1][2] =
-            temp8 * src[2][2] + (temp3 * src[0][2] + temp4 * src[1][2]);
-        dest[1][3] = temp8 * src[2][3] +
-                     (temp3 * src[0][3] + temp4 * src[1][3]) + temp11;
-        dest[2][0] =
-            temp9 * src[2][0] + (temp5 * src[0][0] + temp6 * src[1][0]);
-        dest[2][1] =
-            temp9 * src[2][1] + (temp5 * src[0][1] + temp6 * src[1][1]);
-        dest[2][2] =
-            temp9 * src[2][2] + (temp5 * src[0][2] + temp6 * src[1][2]);
-        dest[2][3] = temp9 * src[2][3] +
-                     (temp5 * src[0][3] + temp6 * src[1][3]) + temp12;
-    }
-    return 1;
 }
 
 void HSD_MtxInverseTranspose(Mtx src, Mtx dest)

@@ -773,7 +773,7 @@ config.libs = [
             Object(NonMatching, "sysdolphin/baselib/controller.c"),
             Object(Matching, "sysdolphin/baselib/rumble.c"),
             Object(Matching, "sysdolphin/baselib/spline.c"),
-            Object(NonMatching, "sysdolphin/baselib/mtx.c"),
+            Object(Matching, "sysdolphin/baselib/mtx.c"),
             Object(Matching, "sysdolphin/baselib/util.c"),
             Object(Matching, "sysdolphin/baselib/objalloc.c"),
             Object(NonMatching, "sysdolphin/baselib/robj.c"),
