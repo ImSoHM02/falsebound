@@ -33,6 +33,8 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 - `mtx.c`'s `HSD_MtxInverseConcat` only matched with the determinant written inline instead of calling the helper, plus cofactors in row-major order. 5,000 statement-order variations of Melee's form all stalled at 14 diff words.
 - A near-miss diff count can hide the right form when it spills one extra register and shifts the stack frame. Score candidates with the prologue and epilogue stripped.
 
+- **Stack frame 8 bytes too small?** An inlined helper that assigns its result to a local before returning (`tmp = ...; return tmp;`) reserves a stack slot in every caller; `return expr;` doesn't. `CARDUnlock.c`'s `rand()` matched this way.
+
 ## Data layout
 
 - `.sdata2` constant pool order follows first use in the unit, including uses in functions that later get dead-stripped. Function definition order and whether a helper is `static` or `static inline` change it. Float literals need the `f` suffix where the original is single precision.
