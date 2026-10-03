@@ -75,9 +75,20 @@ __declspec(section ".init") __declspec(weak) asm void __start(void)
 
 _check_TRK:
 	cmplwi r6, 0
-	beq _goto_main
+	beq _check_arenahi
 	lwz r7, OS_BI2_DEBUGFLAG_OFFSET(r6)
-	
+	b _check_debug_flag
+
+_check_arenahi:
+	lis r5, ARENAHI_ADDR@ha
+	addi r5, r5, ARENAHI_ADDR@l
+	lwz r5, 0(r5)
+	cmplwi r5, 0
+	beq _goto_main
+	lis r7, DEBUGFLAG_ADDR@ha
+	addi r7, r7, DEBUGFLAG_ADDR@l
+	lwz r7, 0(r7)
+
 _check_debug_flag:
 	li r5, 0
 	cmplwi r7, 2
