@@ -46,86 +46,27 @@ static struct matstate_t {
     f32 shininess;
 } matstate;
 
-HSD_Chan HSD_State_80405A38 = { /* next       = */ NULL,
-                                /* chan       = */ 1,
-                                /* flags      = */ 1,
-                                /* amb_color  = */ { 0 },
-                                /* mat_color  = */ { 0xFF, 0xFF, 0xFF, 0xFF },
-                                /* enable     = */ 1,
-                                /* amb_src    = */ 0,
-                                /* mat_src    = */ 0,
-                                /* light_mask = */ 0,
-                                /* diff_fn    = */ 2 };
+static HSD_Chan chan_spec = { NULL, 1, 0, { 0 }, { 0xFF, 0xFF, 0xFF, 0xFF },
+                              1,    0, 0, 0,     2,                     0,
+                              NULL };
 
-HSD_Chan HSD_State_80405A38_30 = {
-    /* next       = */ NULL,
-    /* chan       = */ 4,
-    /* flags      = */ 0,
-    /* amb_color  = */ { 0 },
-    /* mat_color  = */ { 0 },
-    /* enable     = */ 0,
-    /* amb_src    = */ 0,
-    /* mat_src    = */ 1,
-    /* light_mask = */ 0,
-    /* diff_fn    = */ 2,
-    /* attn_fn    = */ 2,
-};
+static HSD_Chan chan_diff = { NULL, 0, 0, { 0 }, { 0xFF, 0xFF, 0xFF, 0xFF },
+                              1,    0, 0, 0,     2,                     1,
+                              NULL };
 
-HSD_Chan HSD_State_80405A38_60 = {
-    /* next       = */ NULL,
-    /* chan       = */ 0,
-    /* flags      = */ 0,
-    /* amb_color  = */ { 0 },
-    /* mat_color  = */ { 0xFF, 0xFF, 0xFF, 0xFF },
-    /* enable     = */ 1,
-    /* amb_src    = */ 0,
-    /* mat_src    = */ 0,
-    /* light_mask = */ 0,
-    /* diff_fn    = */ 2,
-    /* attn_fn    = */ 1,
-};
+static HSD_Chan chan_alpha = { NULL, 2, 0, { 0 }, { 0 }, 1, 0, 0, 0, 2, 1,
+                               NULL };
 
-HSD_Chan HSD_State_80405A38_90 = {
-    /* next       = */ NULL,
-    /* chan       = */ 2,
-    /* flags      = */ 0,
-    /* amb_color  = */ { 0x00, 0x00, 0x00, 0xFF },
-    /* mat_color  = */ { 0x00, 0x00, 0x00, 0xFF },
-    /* enable     = */ 1,
-    /* amb_src    = */ 0,
-    /* mat_src    = */ 0,
-    /* light_mask = */ 0,
-    /* diff_fn    = */ 2,
-    /* attn_fn    = */ 1,
-};
+static HSD_Chan chan_alpha_vtx = { NULL, 2, 0, { 0 }, { 0 }, 0, 0, 1, 0, 2, 1,
+                                   NULL };
 
-HSD_Chan HSD_State_80405A38_C0 = {
-    /* next       = */ NULL,
-    /* chan       = */ 2,
-    /* flags      = */ 0,
-    /* amb_color  = */ { 0 },
-    /* mat_color  = */ { 0x00, 0x00, 0x00, 0xFF },
-    /* enable     = */ 0,
-    /* amb_src    = */ 0,
-    /* mat_src    = */ 0,
-    /* light_mask = */ 0,
-    /* diff_fn    = */ 0,
-    /* attn_fn    = */ 2,
-};
+static HSD_Chan chan_diff_off = { NULL, 0, 0, { 0 }, { 0xFF, 0xFF, 0xFF, 0xFF },
+                                  0,    0, 1, 0,     0,                     2,
+                                  NULL };
 
-HSD_Chan HSD_State_80405A38_F0 = {
-    /* next       = */ NULL,
-    /* chan       = */ 4,
-    /* flags      = */ 0,
-    /* amb_color  = */ { 0 },
-    /* mat_color  = */ { 0xFF, 0xFF, 0xFF, 0xFF },
-    /* enable     = */ 0,
-    /* amb_src    = */ 0,
-    /* mat_src    = */ 0,
-    /* light_mask = */ 0,
-    /* diff_fn    = */ 2,
-    /* attn_fn    = */ 2,
-};
+static HSD_Chan chan_alpha_off = { NULL, 2, 0, { 0 }, { 0, 0, 0, 0xFF },
+                                   0,    0, 1, 0,     0,                2,
+                                   NULL };
 
 struct invalidate_funcs_t {
     int mask;
@@ -141,63 +82,90 @@ struct invalidate_funcs_t {
     { HSD_STATE_NONE }
 };
 
-void HSD_SetupChannelMode(u32 arg0)
+void HSD_SetupChannelMode(u32 rendermode)
 {
-    HSD_LObj* temp_r3;
-    HSD_LObj* temp_r3_2;
-    f32 var_f0;
+    int diffuse = rendermode & RENDER_DIFFUSE_BITS;
+    int alpha;
+    int use_spec = 0;
+    int use_alpha_chan = 0;
     int i;
-    s32 var_r3;
-    int max;
+    int nb;
+    HSD_LObj* lobj;
 
-    if (arg0 & 8) {
-        var_r3 = 2;
-    } else {
-        var_r3 = 1;
+    if (diffuse == 0) {
+        diffuse = 1;
     }
-    HSD_StateSetNumChans(var_r3);
-    if (arg0 & 8) {
-        HSD_State_80405A38.light_mask = HSD_LObjGetLightMaskSpecular();
-        HSD_SetupChannel(&HSD_State_80405A38);
-        i = 0;
-        max = HSD_LObjGetNbActive();
-        for (i = 0; i < max; i++) {
-            temp_r3 = HSD_LObjGetActiveByIndex(i);
-            if (temp_r3 != NULL) {
-                var_f0 = arg0 & 8 ? matstate.shininess : temp_r3->shininess;
-                HSD_LObjSetup(temp_r3, temp_r3->color, var_f0);
+    alpha = rendermode & RENDER_ALPHA_BITS;
+    if (alpha == 0) {
+        alpha = diffuse << RENDER_ALPHA_SHIFT;
+    }
+
+    if (rendermode & RENDER_SPECULAR) {
+        chan_spec.light_mask = HSD_LObjGetLightMaskSpecular();
+        HSD_SetupChannel(&chan_spec);
+        use_spec = 1;
+        nb = HSD_LObjGetNbActive();
+        for (i = 0; i < nb; i++) {
+            lobj = HSD_LObjGetActiveByIndex(i);
+            if (lobj != NULL) {
+                HSD_LObjSetup(lobj, lobj->color, matstate.shininess);
             }
         }
     }
-    switch (arg0 & 7) {
-    case 2:
-        HSD_SetupChannel(&HSD_State_80405A38_30);
-        break;
-    case 4:
-        temp_r3_2 = HSD_LObjGetActiveByID(0x100);
-        if (temp_r3_2 != NULL && (temp_r3_2->flags & 4)) {
-            HSD_MulColor(&matstate.ambient, &temp_r3_2->color,
-                         &HSD_State_80405A38_60.amb_color);
+
+    if (rendermode & RENDER_DIFFUSE) {
+        u8 a;
+
+        lobj = HSD_LObjGetActiveByID(0x100);
+        if (lobj != NULL && (lobj->flags & 4)) {
+            HSD_MulColor(&matstate.ambient, &lobj->color, &chan_diff.amb_color);
         } else {
-            HSD_State_80405A38_60.amb_color = dark_matter;
+            chan_diff.amb_color = dark_matter;
         }
-        HSD_State_80405A38_60.light_mask = HSD_LObjGetLightMaskDiffuse();
-        HSD_SetupChannel(&HSD_State_80405A38_60);
-        HSD_State_80405A38_90.light_mask = HSD_LObjGetLightMaskAlpha();
-        if (temp_r3_2 != NULL && (temp_r3_2->flags & 0x10)) {
-            HSD_State_80405A38_90.amb_color.a = temp_r3_2->color.a;
-            HSD_SetupChannel(&HSD_State_80405A38_90);
-        } else if (HSD_State_80405A38_90.light_mask != 0) {
-            HSD_State_80405A38_90.amb_color.a = 0;
-            HSD_SetupChannel(&HSD_State_80405A38_90);
+        chan_diff.mat_src = (diffuse >> 1) & 1;
+        chan_diff.light_mask = HSD_LObjGetLightMaskDiffuse();
+        HSD_SetupChannel(&chan_diff);
+
+        if (alpha & 0x4000) {
+            chan_alpha.chan = 3;
+            use_alpha_chan = 1;
+            HSD_SetupChannel(&chan_alpha_vtx);
         } else {
-            HSD_SetupChannel(&HSD_State_80405A38_C0);
+            chan_alpha.chan = 2;
         }
-        break;
-    case 3:
-    default:
-        HSD_SetupChannel(&HSD_State_80405A38_F0);
-        break;
+        chan_alpha.light_mask = HSD_LObjGetLightMaskAlpha();
+        if (lobj != NULL && (lobj->flags & 0x10)) {
+            a = lobj->color.a;
+        } else {
+            a = 0;
+        }
+        if (chan_alpha.light_mask != 0) {
+            chan_alpha.enable = 1;
+            chan_alpha.mat_color.a = 0xFF;
+            chan_alpha.amb_color.a = a;
+        } else {
+            chan_alpha.enable = 0;
+            chan_alpha.mat_color.a = a;
+        }
+        HSD_SetupChannel(&chan_alpha);
+    } else {
+        chan_diff_off.mat_src = (diffuse >> 1) & 1;
+        HSD_SetupChannel(&chan_diff_off);
+        chan_alpha_off.mat_src = (alpha >> 14) & 1;
+        HSD_SetupChannel(&chan_alpha_off);
+    }
+
+    if (use_spec) {
+        if (!use_alpha_chan) {
+            HSD_StateDisableChannel(GX_ALPHA1);
+        }
+        HSD_StateSetNumChans(2);
+    } else if (use_alpha_chan) {
+        HSD_StateDisableChannel(GX_COLOR1);
+        HSD_StateSetNumChans(2);
+    } else {
+        HSD_StateDisableChannel(GX_COLOR1A1);
+        HSD_StateSetNumChans(1);
     }
 }
 
@@ -313,18 +281,18 @@ void HSD_StateSetBlendMode(int type, int src_factor, int dst_factor, int op)
     }
 }
 
-void HSD_StateSetZMode(int arg0, int arg1, int arg2)
+void HSD_StateSetZMode(int enable, int func, int update)
 {
-    arg0 = arg0 ? GX_TRUE : GX_FALSE;
-    arg2 = arg2 ? GX_TRUE : GX_FALSE;
+    GXBool z_enable = enable ? GX_TRUE : GX_FALSE;
+    GXBool z_update = update ? GX_TRUE : GX_FALSE;
 
-    if (state_z_enable != arg0 || state_z_func != arg1 ||
-        state_z_update != arg2)
+    if (state_z_enable != z_enable || state_z_func != func ||
+        state_z_update != z_update)
     {
-        GXSetZMode(arg0, arg1, arg2);
-        state_z_enable = arg0;
-        state_z_func = arg1;
-        state_z_update = arg2;
+        GXSetZMode(z_enable, func, z_update);
+        state_z_enable = z_enable;
+        state_z_func = func;
+        state_z_update = z_update;
     }
 }
 
@@ -352,49 +320,49 @@ void HSD_StateSetAlphaCompare(int arg0, u8 arg1, int arg2, int arg3, u8 arg4)
     }
 }
 
-void HSD_StateSetColorUpdate(int arg0)
+void HSD_StateSetColorUpdate(int enable)
 {
-    arg0 = arg0 ? GX_TRUE : GX_FALSE;
-    if (state_color_update != arg0) {
-        GXSetColorUpdate(arg0);
-        state_color_update = arg0;
+    GXBool en = enable ? GX_TRUE : GX_FALSE;
+    if (state_color_update != en) {
+        GXSetColorUpdate(en);
+        state_color_update = en;
     }
 }
 
-void HSD_StateSetAlphaUpdate(int arg0)
+void HSD_StateSetAlphaUpdate(int enable)
 {
-    arg0 = arg0 ? GX_TRUE : GX_FALSE;
-    if (state_alpha_update != arg0) {
-        GXSetAlphaUpdate(arg0);
-        state_alpha_update = arg0;
+    GXBool en = enable ? GX_TRUE : GX_FALSE;
+    if (state_alpha_update != en) {
+        GXSetAlphaUpdate(en);
+        state_alpha_update = en;
     }
 }
 
-void HSD_StateSetDstAlpha(int arg0, u8 arg1)
+void HSD_StateSetDstAlpha(int enable, u8 alpha)
 {
-    arg0 = arg0 ? GX_TRUE : GX_FALSE;
-    if (state_enable_dst_alpha != arg0 || state_dst_alpha != arg1) {
-        GXSetDstAlpha(arg0, arg1);
-        state_enable_dst_alpha = arg0;
-        state_dst_alpha = arg1;
+    GXBool en = enable ? GX_TRUE : GX_FALSE;
+    if (state_enable_dst_alpha != en || state_dst_alpha != alpha) {
+        GXSetDstAlpha(en, alpha);
+        state_enable_dst_alpha = en;
+        state_dst_alpha = alpha;
     }
 }
 
-void HSD_StateSetZCompLoc(int arg0)
+void HSD_StateSetZCompLoc(int before_tex)
 {
-    arg0 = arg0 ? GX_TRUE : GX_FALSE;
-    if (state_before_tex != arg0) {
-        GXSetZCompLoc(arg0);
-        state_before_tex = (u8) arg0;
+    GXBool en = before_tex ? GX_TRUE : GX_FALSE;
+    if (state_before_tex != en) {
+        GXSetZCompLoc(en);
+        state_before_tex = en;
     }
 }
 
-void HSD_StateSetDither(int arg0)
+void HSD_StateSetDither(int dither)
 {
-    arg0 = arg0 ? GX_TRUE : GX_FALSE;
-    if (state_dither != arg0) {
-        GXSetDither(arg0);
-        state_dither = arg0;
+    GXBool en = dither ? GX_TRUE : GX_FALSE;
+    if (state_dither != en) {
+        GXSetDither(en);
+        state_dither = en;
     }
 }
 
