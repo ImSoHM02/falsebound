@@ -493,6 +493,7 @@ asm void OSDefaultExceptionHandler(register __OSException exception,
     mfdsisr r5
     mfdar   r6
 
+    stwu    r1, -8(r1)
     b       __OSUnhandledException
     /* clang-foramt on */
 }

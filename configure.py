@@ -390,10 +390,22 @@ config.warn_missing_config = True
 config.warn_missing_source = False
 
 # Dolphin SDK units (OS, GX, CARD, DVD, AX, PAD, VI, MTX, AI, DSP, DB, SI, EXI
-# and the debug stubs). Nothing is decompiled yet, so every object is
-# NonMatching and is linked from dtk's split output, which reproduces the
-# original main.dol byte for byte. Paths follow doldecomp/melee
-# (libs/dolphin/src) so its SDK source can be dropped in under src/.
+# and the debug stubs). The source under src/dolphin is adapted from
+# doldecomp/melee (libs/dolphin/src, same relative paths), with fixes for this
+# game's SDK revision. A Matching object is compiled from that source; a
+# NonMatching one is linked from dtk's split output instead, which reproduces
+# the original main.dol byte for byte.
+#
+# The SDK source is kept complete (functions and data the game doesn't use are
+# not removed): the CodeWarrior linker dead-strips functions and data nothing
+# references, which is how the original objects ended up without them. Unused
+# functions therefore show up as "extra" in objdiff but are not in the DOL.
+# Melee's `#pragma force_active` blocks were removed because they would keep
+# those functions alive. Because dtk's split objects are what a Matching object
+# is linked next to, symbols that cross unit boundaries (for example
+# __CARDBlock, __OSCurrHeap, __DSP_*_task) are named in symbols.txt, and a few
+# data symbols carry align: hints so the neighbouring split objects keep the
+# alignment the original link used.
 # Units dtk generates automatically (`auto_*` names, game code and the sound
 # driver for now) don't trigger a "missing configuration" warning.
 #
