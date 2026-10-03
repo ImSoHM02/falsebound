@@ -1,4 +1,7 @@
 // Adapted from doldecomp/melee libs/dolphin/src/dolphin/gx/GXPerf.c @ 3a2a8c0
+// This SDK revision orders the case bodies of GXSetGPMetric differently
+// (GX_PERF0_CLOCKS before CLIP_RATIO, GX_PERF1_TC_MISS/CLOCKS before
+// TC_CHECK1_2) and uses 0x2300xxxx triangle-count RAS register values.
 #include <macros.h>
 
 #include "__gx.h"
@@ -144,72 +147,76 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1)
         reg = 0x1CE;
         GX_WRITE_XF_REG(6, reg);
         break;
-    case GX_PERF0_TRIANGLES:
-        reg = 0x2303AE7F;
-        GX_WRITE_RAS_REG(reg);
+    case GX_PERF0_CLOCKS:
+        reg = 0x21;
+        GX_WRITE_XF_REG(6, reg);
         break;
     case GX_PERF0_CLIP_RATIO:
         reg = 0x153;
         GX_WRITE_XF_REG(6, reg);
         break;
+    case GX_PERF0_TRIANGLES:
+        reg = 0x2300AE7F;
+        GX_WRITE_RAS_REG(reg);
+        break;
     case GX_PERF0_TRIANGLES_CULLED:
-        reg = 0x23038E7F;
+        reg = 0x23008E7F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_PASSED:
-        reg = 0x23039E7F;
+        reg = 0x23009E7F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_SCISSORED:
-        reg = 0x23031E7F;
+        reg = 0x23001E7F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_0TEX:
-        reg = 0x2303AC3F;
+        reg = 0x2300AC3F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_1TEX:
-        reg = 0x2303AC7F;
+        reg = 0x2300AC7F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_2TEX:
-        reg = 0x2303ACBF;
+        reg = 0x2300ACBF;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_3TEX:
-        reg = 0x2303ACFF;
+        reg = 0x2300ACFF;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_4TEX:
-        reg = 0x2303AD3F;
+        reg = 0x2300AD3F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_5TEX:
-        reg = 0x2303AD7F;
+        reg = 0x2300AD7F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_6TEX:
-        reg = 0x2303ADBF;
+        reg = 0x2300ADBF;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_7TEX:
-        reg = 0x2303ADFF;
+        reg = 0x2300ADFF;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_8TEX:
-        reg = 0x2303AE3F;
+        reg = 0x2300AE3F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_0CLR:
-        reg = 0x2303A27F;
+        reg = 0x2300A27F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_1CLR:
-        reg = 0x2303A67F;
+        reg = 0x2300A67F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_TRIANGLES_2CLR:
-        reg = 0x2303AA7F;
+        reg = 0x2300AA7F;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF0_QUAD_0CVG:
@@ -240,10 +247,6 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1)
         reg = 0x2402C1AD;
         GX_WRITE_RAS_REG(reg);
         break;
-    case GX_PERF0_CLOCKS:
-        reg = 0x21;
-        GX_WRITE_XF_REG(6, reg);
-        break;
     case GX_PERF0_NONE:
         break;
     default:
@@ -269,6 +272,14 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1)
         reg = 0x67000129;
         GX_WRITE_RAS_REG(reg);
         break;
+    case GX_PERF1_TC_MISS:
+        reg = 0x67000252;
+        GX_WRITE_RAS_REG(reg);
+        break;
+    case GX_PERF1_CLOCKS:
+        reg = 0x67000021;
+        GX_WRITE_RAS_REG(reg);
+        break;
     case GX_PERF1_TC_CHECK1_2:
         reg = 0x6700014B;
         GX_WRITE_RAS_REG(reg);
@@ -283,10 +294,6 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1)
         break;
     case GX_PERF1_TC_CHECK7_8:
         reg = 0x67000211;
-        GX_WRITE_RAS_REG(reg);
-        break;
-    case GX_PERF1_TC_MISS:
-        reg = 0x67000252;
         GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF1_VC_ELEMQ_FULL:
@@ -336,10 +343,6 @@ void GXSetGPMetric(GXPerf0 perf0, GXPerf1 perf1)
     case GX_PERF1_CP_ALL_REQ:
         reg = 5;
         __cpReg[3] = reg;
-        break;
-    case GX_PERF1_CLOCKS:
-        reg = 0x67000021;
-        GX_WRITE_RAS_REG(reg);
         break;
     case GX_PERF1_NONE:
         break;
