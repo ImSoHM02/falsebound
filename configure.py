@@ -412,9 +412,12 @@ config.warn_missing_source = False
 # driver for now) don't trigger a "missing configuration" warning.
 #
 # The Metrowerks libraries (MetroTRK, Gekko runtime, MSL) follow the SDK
-# libraries in the same way: every object is NonMatching and linked from dtk's
-# split output. Paths follow doldecomp/melee (MetroTRK/..., Runtime/...,
-# MSL/...) where Melee has the file. Units Melee does not have use the names
+# libraries in the same way: an object is NonMatching until its compiled code,
+# data and relocations are byte-identical, and then it is linked from src/.
+# Source adapted from doldecomp/melee carries a header comment naming the file;
+# the rest was written from the disassembly, and the fdlibm files from the
+# public fdlibm 5.3 source. Paths follow doldecomp/melee (MetroTRK/...,
+# Runtime/..., MSL/...) where Melee has the file. Units Melee does not have use the names
 # of the later MetroTRK/MSL/runtime source trees: MetroTRK/targsupp.s,
 # target_options.c, Runtime/NMWException.cp, GCN_mem_alloc.c and the MSL
 # fdlibm math files (e_*.c, k_*.c, s_*.c, w_*.c). MetroTRK/mslsupp.c and
@@ -471,6 +474,14 @@ config.warn_missing_source = False
 #   with those two flags (mangled names such as __dt__Q23std9exceptionFv and
 #   __vt__Q23std9exception match the symbols too). Other units keep the base
 #   -Cpp_exceptions off -RTTI off (their functions have no exception tables).
+# - Runtime/NMWException.cp also uses -inline noauto: with auto inlining the
+#   deleting destructor of std::exception inlines operator delete, which the
+#   original does not do (operator delete is the first function of the unit).
+#   Its sdata still differs: the original has the RTTI record before the two
+#   handler pointers, the compiler emits it after them.
+# - Runtime/global_destructor_chain.c keeps __register_global_object under
+#   #pragma force_active: nothing in the DOL references it, yet the original
+#   link kept it. A force_active entry in config.yml would do the same.
 config.libs = [
     DolphinLib(
         "os",
