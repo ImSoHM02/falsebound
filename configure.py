@@ -451,10 +451,10 @@ config.warn_missing_source = False
 # or auto,level=1, -O4,s, -str pool, -sdata 0 -sdata2 0, -schedule off and
 # -pragma "peephole off" on every one of the units (335 of 518 functions are
 # exact or differ only in the assert line number, against 327 for
-# -fp_contract off and 309 for -use_lmw_stmw on). The one known oddity is
-# pobj.c's drawShapeAnim (0x80074440), which keeps its three get_shape_*_xyz
-# helpers out of line although -inline auto would inline them; that needs a
-# source-level fix, not a flag.
+# -fp_contract off and 309 for -use_lmw_stmw on). pobj.c's drawShapeAnim
+# (0x80074440) keeps its three get_shape_*_xyz helpers out of line because
+# GC/1.3.2 -inline auto won't inline a function with a for loop inside a
+# switch case; the helpers are written that way in pobj.c, no pragma needed.
 #
 # Per-object overrides, each backed by a measurement (the SDK ones against
 # Melee's SDK source; docs/compiler-id.md section 3.3 covers the library-wide
