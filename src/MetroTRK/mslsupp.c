@@ -13,6 +13,7 @@ int __read_console(__file_handle handle, u8* buffer, size_t* count,
                    __idle_proc idle_proc)
 {
     size_t n;
+    unsigned long ioresult;
     u8 result;
 
     if (GetUseSerialIO() == 0) {
@@ -24,7 +25,8 @@ int __read_console(__file_handle handle, u8* buffer, size_t* count,
     }
 
     n = *count;
-    result = TRKAccessFile(kDSReadFile, 0, &n, buffer);
+    ioresult = TRKAccessFile(kDSReadFile, 0, &n, buffer);
+    result = ioresult;
     *count = n;
 
     switch (result) {
@@ -42,6 +44,7 @@ int __TRK_write_console(__file_handle handle, u8* buffer, size_t* count,
                         __idle_proc idle_proc)
 {
     size_t n;
+    unsigned long ioresult;
     u8 result;
 
     if (GetUseSerialIO() == 0) {
@@ -53,7 +56,8 @@ int __TRK_write_console(__file_handle handle, u8* buffer, size_t* count,
     }
 
     n = *count;
-    result = TRKAccessFile(kDSWriteFile, 1, &n, buffer);
+    ioresult = TRKAccessFile(kDSWriteFile, 1, &n, buffer);
+    result = ioresult;
     *count = n;
 
     switch (result) {

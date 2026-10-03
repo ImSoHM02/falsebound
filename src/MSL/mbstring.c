@@ -55,7 +55,7 @@ size_t wcstombs(char* dest, const wchar_t* src, size_t max)
             dest[chars_written] = 0;
             break;
         } else {
-            result = wctomb(tmp, *source++);
+            result = (0, wctomb(tmp, *source++));
             if (chars_written + result <= max) {
                 strncpy(dest + chars_written, tmp, result);
                 chars_written += result;

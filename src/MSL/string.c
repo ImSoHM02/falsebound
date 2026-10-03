@@ -33,6 +33,7 @@ char* strcpy(char* dst, const char* src)
     register unsigned char *destb, *fromb;
     register unsigned int w, t, align;
     register unsigned int k1;
+    unsigned int new_var;
     register unsigned int k2;
 
     fromb = (unsigned char*) src;
@@ -113,7 +114,8 @@ char* strcpy(char* dst, const char* src)
 
         /*	Load a word and increment source for testing. */
         fromb += sizeof(int);
-        w = *((unsigned int*) fromb);
+        new_var = *((unsigned int*) fromb);
+        w = new_var;
 
         t = w + k2;
         t & w;
