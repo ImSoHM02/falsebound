@@ -22,8 +22,32 @@
 HSD_ObjAllocData robj_alloc_data;   // robj_alloc_data
 HSD_ObjAllocData rvalue_alloc_data; // rvalue_alloc_data
 
-static float* arg_buf;
 static u32 arg_buf_size;
+static float* arg_buf;
+
+/* HSD_JObjMtxIsDirty and HSD_JObjSetupMatrix written with a result variable.
+   jobj.h has the return-expression form instead (jobj.c needs that one), and
+   it changes how the matrix setup that HSD_RObjGetGlobalPosition inlines is
+   scheduled in resolveCnsDirUp. The assert names jobj.h because that is the
+   file these inlines come from. */
+static inline bool RObjMtxIsDirty(HSD_JObj* jobj)
+{
+    bool result;
+    (jobj) ? ((void) 0) : __assert("jobj.h", 562, "jobj");
+    result = false;
+    if (!(jobj->flags & JOBJ_USER_DEF_MTX) && (jobj->flags & JOBJ_MTX_DIRTY)) {
+        result = true;
+    }
+    return result;
+}
+
+static inline void RObjSetupMatrix(HSD_JObj* jobj)
+{
+    if (!jobj || !RObjMtxIsDirty(jobj)) {
+        return;
+    }
+    HSD_JObjSetupMatrixSub(jobj);
+}
 
 void HSD_RObjInitAllocData(void)
 {
@@ -209,6 +233,21 @@ static u32 HSD_RObjGetConstraintType(HSD_RObj* robj)
     return robj->flags & 0x0FFFFFFF;
 }
 
+/* Defined before HSD_RObjGetGlobalPosition on purpose: the call below is then
+   not expanded while this function is compiled, but only when it is expanded
+   into HSD_RObjUpdateAll, after resolveCnsOrientation. That order decides the
+   stack slots of the Vec3 locals in HSD_RObjUpdateAll. */
+static void resolveCnsPosition(HSD_RObj* robj, void* obj,
+                               HSD_ObjUpdateFunc update_func)
+{
+    Vec3 vec;
+
+    if (HSD_RObjGetGlobalPosition(robj, 1, &vec) != 0) {
+        update_func(obj, 0x35, (HSD_ObjData*) &vec);
+        update_func(obj, 0x38, NULL);
+    }
+}
+
 int HSD_RObjGetGlobalPosition(HSD_RObj* robj, int type, Vec3* p)
 {
     Vec3 v = { 0, 0, 0 };
@@ -224,7 +263,7 @@ int HSD_RObjGetGlobalPosition(HSD_RObj* robj, int type, Vec3* p)
                 (unsigned) type == HSD_RObjGetConstraintType(rp))
             {
                 HSD_ASSERT(498, rp->u.jobj);
-                HSD_JObjSetupMatrix(rp->u.jobj);
+                RObjSetupMatrix(rp->u.jobj);
                 n += 1;
                 v.x += rp->u.jobj->mtx[0][3];
                 v.y += rp->u.jobj->mtx[1][3];
@@ -241,7 +280,7 @@ int HSD_RObjGetGlobalPosition(HSD_RObj* robj, int type, Vec3* p)
     return n;
 }
 
-static inline void set_dirup_matrix(Vec3* dir_ptr, Vec3* uv_ptr, Vec3* scale_ptr,
+static void set_dirup_matrix(Vec3* dir_ptr, Vec3* uv_ptr, Vec3* scale_ptr,
                              void* obj, HSD_ObjUpdateFunc update_func)
 {
     Vec3 z_vec;
@@ -289,7 +328,7 @@ static void resolveCnsDirUp(HSD_RObj* robj, void* obj,
             PSVECSubtract(&up, &dir, &up);
         } else {
             k = 1.0f - PSVECDotProduct(&this_pos, &up);
-            if (fabs(k) < 1.00000001335e-10) {
+            if (fabs(k) < 1.00000001335e-10f) {
                 up.x = 0.0f;
                 up.y = 0.0f;
                 up.z = 1.0;
@@ -303,44 +342,7 @@ static void resolveCnsDirUp(HSD_RObj* robj, void* obj,
     }
 }
 
-static inline HSD_JObj* jobj_parent(HSD_JObj* jobj)
-{
-    if (jobj == NULL) {
-        return NULL;
-    }
-    return jobj->parent;
-}
-
 static int HSD_RObj_80406E74[3] = { 0x32, 0x33, 0x34 };
-
-static inline HSD_RObj* inlined_HSD_RObjGetByType(HSD_RObj* robj, u32 type,
-                                                  u32 subtype)
-{
-    bool has_type;
-    HSD_RObj* curr;
-
-    if (robj == NULL) {
-        return NULL;
-    }
-
-    for (curr = robj; curr != NULL; curr = curr->next) {
-        if (curr->flags & 0x80000000) {
-            has_type = true;
-        } else {
-            has_type = false;
-        }
-
-        if (has_type) {
-            if ((curr->flags & ROBJ_TYPE_MASK) == type &&
-                (!subtype || subtype == (curr->flags & 0xFFFFFFF)))
-            {
-                return curr;
-            }
-        }
-    }
-
-    return NULL;
-}
 
 static inline void resolveCnsOrientation(HSD_RObj* robj, void* obj,
                                          void (*update_func)(void*, int,
@@ -355,7 +357,7 @@ static inline void resolveCnsOrientation(HSD_RObj* robj, void* obj,
 
     HSD_ASSERT(0x276, obj);
 
-    robj = inlined_HSD_RObjGetByType(robj, 0x10000000, 4);
+    robj = HSD_RObjGetByType(robj, 0x10000000, 4);
     if (robj == NULL) {
         return;
     }
@@ -488,13 +490,9 @@ void HSD_RObjUpdateAll(HSD_RObj* robj, void* obj,
                        HSD_ObjUpdateFunc update_func)
 {
     HSD_RObj* rp;
-    Vec3 vec;
 
     if (robj != NULL) {
-        if (HSD_RObjGetGlobalPosition(robj, 1, &vec) != 0) {
-            update_func(obj, 0x35, (HSD_ObjData*) &vec);
-            update_func(obj, 0x38, NULL);
-        }
+        resolveCnsPosition(robj, obj, update_func);
         resolveCnsDirUp(robj, obj, update_func);
         resolveCnsOrientation(robj, obj, update_func);
         resolveLimits(robj, obj, update_func);
