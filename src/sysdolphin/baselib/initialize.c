@@ -29,8 +29,8 @@ static void HSD_GXInit(void);
 static void HSD_OSInit(void);
 static void HSD_ObjInit(void);
 
-static void* FrameBuffer[HSD_VI_XFB_MAX];
 static HSD_MemReport memReport;
+static void* FrameBuffer[HSD_VI_XFB_MAX];
 static HSD_RenderPass current_render_pass;
 int invalidate_flags;
 s32 shown;
@@ -51,6 +51,13 @@ int iparam_xfb_max_num = HSD_DEFAULT_XFB_MAX_NUM;
 int iparam_heap_max_num = 4;
 u32 iparam_audio_heap_size = HSD_DEFAULT_AUDIO_SIZE;
 static GXColor HSD_Init_804D5E1C = { 0 };
+
+/* Not present in the DOL (dead-stripped). It is the first reference to
+ * FrameBuffer in the unit, which puts FrameBuffer ahead of memReport in .bss. */
+void** HSD_GetFrameBuffers(void)
+{
+    return FrameBuffer;
+}
 
 void HSD_InitComponent(void)
 {
@@ -175,6 +182,7 @@ void HSD_OSInit(void)
     uintptr_t arena_lo;
     uintptr_t arena_hi;
     uintptr_t audio_hi;
+    uintptr_t audio_end;
     u32 audio_size;
     uintptr_t heap_lo;
     uintptr_t heap_hi;
@@ -198,9 +206,9 @@ void HSD_OSInit(void)
     if (audio_hi < arena_hi) {
         arena_hi = audio_hi;
     }
-    arena_hi = OSRoundDown32B(arena_hi);
-    HSD_Synth_804D6018 = OSCreateHeap((void*) arena_lo, (void*) arena_hi);
-    OSSetArenaLo((void*) arena_hi);
+    audio_end = OSRoundDown32B(arena_hi);
+    HSD_Synth_804D6018 = OSCreateHeap((void*) arena_lo, (void*) audio_end);
+    OSSetArenaLo((void*) audio_end);
 
     if (preset_heap_lo != NULL && preset_heap_hi != NULL) {
         hsd_heap_next_arena_lo = preset_heap_lo;
