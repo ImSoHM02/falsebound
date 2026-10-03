@@ -226,6 +226,16 @@ BOOL OSLink(OSModuleInfo* newModule, void* bss)
 
     moduleHeader = (OSModuleHeader*) newModule;
 
+    if (OS_MODULE_VERSION < newModule->version ||
+        (2 <= newModule->version &&
+         ((moduleHeader->align != 0 &&
+           (u32) newModule % moduleHeader->align != 0) ||
+          (moduleHeader->bssAlign != 0 &&
+           (u32) bss % moduleHeader->bssAlign != 0))))
+    {
+        return FALSE;
+    }
+
     ENQUEUE_INFO(&__OSModuleInfoList, newModule, link);
 
     memset(bss, 0, moduleHeader->bssSize);
