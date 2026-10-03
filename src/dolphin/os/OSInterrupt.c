@@ -97,7 +97,7 @@ _disable:
     rlwinm  r5, r4, 0, 17, 15
 _restore:
     mtmsr   r5
-    rlwinm  r4, r4, 17, 31, 31
+    rlwinm  r3, r4, 17, 31, 31
     blr
     // clang-format on
 }
@@ -550,6 +550,7 @@ static asm void ExternalInterruptHandler(register __OSException exception,
   nofralloc 
   OS_EXCEPTION_SAVE_GPRS(context)
 
+  stwu r1, -8(r1)
   b __OSDispatchInterrupt
     // clang-format on
 }
