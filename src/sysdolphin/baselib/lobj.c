@@ -106,7 +106,7 @@ HSD_LObj* HSD_LObjGetActiveByID(GXLightID id)
     }
 }
 
-HSD_LObj* HSD_LObjGetActiveByIndex(s32 idx)
+HSD_LObj* HSD_LObjGetActiveByIndex(int idx)
 {
     if (0 <= idx && idx < MAX_GXLIGHT - 1) {
         return active_lights[idx];
@@ -353,7 +353,7 @@ static void setup_diffuse_lightobj(HSD_LObj* lobj)
     case LOBJ_INFINITE:
         break;
     default:
-        HSD_ASSERT(642, 0);
+        HSD_ASSERT(643, 0);
     }
 
     if (lobj->flags & LOBJ_DIFFUSE) {
@@ -395,7 +395,7 @@ static void setup_spec_lightobj(HSD_LObj* lobj, Mtx mtx, s32 spec_id)
             VECNormalize(&lobj->lvec, &lobj->lvec);
             break;
         default:
-            HSD_ASSERT(680, 0);
+            HSD_ASSERT(683, 0);
         }
         lobj->flags |= 0x100;
         lightmask_specular |= spec_id;
