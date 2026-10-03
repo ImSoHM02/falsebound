@@ -51,11 +51,11 @@ static const double two54 = 1.80143985094819840000e+16, /* 0x43500000, 0x0000000
 static inline double scalbn(double x, int n)
 {
     int k, hx, lx;
-    hx = __HI(x);
-    lx = __LO(x);
     if (!isfinite(x) || x == 0.0) {
         return x;
     }
+    hx = __HI(x);
+    lx = __LO(x);
     k = (hx & 0x7ff00000) >> 20; /* extract exponent */
     if (k == 0) {                /* 0 or subnormal x */
         if ((lx | (hx & 0x7fffffff)) == 0) {
