@@ -203,6 +203,7 @@ struct AX_AUX_DATA_DPL2 {
 
 #define AX_DSP_SLAVE_LENGTH 3984
 #define AX_MAX_VOICES 64
+#define AX_COMPRESSOR_TABLE_LENGTH 3360
 
 #define AX_SRC_TYPE_NONE 0
 #define AX_SRC_TYPE_LINEAR 1
@@ -262,6 +263,7 @@ void AXRegisterAuxBCallback(void (*callback)(void*, void*), void* context);
 // AXCL.c
 void AXSetMode(u32 mode);
 u32 AXGetMode(void);
+void AXSetCompressor(u32 compressor);
 
 // AXOut.c
 extern AXPROFILE __AXLocalProfile;
@@ -303,5 +305,6 @@ u32 AXGetDspCycles(void);
 // DSPCode.c
 extern u16 axDspSlaveLength;
 extern u16 axDspSlave[AX_DSP_SLAVE_LENGTH];
+extern u16 __AXCompressorTable[AX_COMPRESSOR_TABLE_LENGTH];
 
 #endif // _DOLPHIN_AX_H_

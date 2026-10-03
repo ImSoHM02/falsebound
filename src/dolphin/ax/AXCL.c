@@ -1,16 +1,20 @@
 // Adapted from doldecomp/melee libs/dolphin/src/dolphin/ax/AXCL.c @ 3a2a8c0
+// Reworked for this game's AX revision: modes 0..2 (stereo, surround, Dolby
+// Pro Logic II), an optional compressor and no HRTF history.
 #include <dolphin.h>
 
 #include "__ax.h"
 #include <dolphin/ax.h>
 
-static u16 __AXHRTFHistory[128];
 static u16 __AXCommandList[2][384];
 
 static u32 __AXCommandListPosition;
 static u16* __AXClWrite;
 static u32 __AXCommandListCycles;
+static u32 __AXCompressor;
 u32 __AXClMode;
+
+static void __AXWriteToCommandList(u16 data);
 
 u32 __AXGetCommandListCycles(void)
 {
@@ -28,7 +32,7 @@ u32 __AXGetCommandListAddress(void)
     return address;
 }
 
-void __AXWriteToCommandList(u16 data)
+static void __AXWriteToCommandList(u16 data)
 {
     *__AXClWrite = data;
     __AXClWrite++;
@@ -54,14 +58,12 @@ void __AXNextFrame(void* sbuffer, void* buffer)
         __AXCommandListCycles += 0x546;
         break;
     case 1:
-    case 4:
         __AXWriteToCommandList(0x11);
         __AXWriteToCommandList((u16) ((u32) sbuffer >> 0x10));
         __AXWriteToCommandList((u32) sbuffer);
         __AXCommandListCycles += 0x5E6;
         break;
     case 2:
-    case 3:
         break;
     default:
         ASSERTMSGLINE(193, 0, "Unknown AX mode!");
@@ -71,30 +73,66 @@ void __AXNextFrame(void* sbuffer, void* buffer)
     __AXWriteToCommandList((u16) (data >> 0x10U));
     __AXWriteToCommandList((u16) data);
     __AXWriteToCommandList(3U);
-    __AXGetAuxAInput(&data);
-    if (data != 0) {
-        __AXWriteToCommandList(4U);
+    if ((u32) __AXClMode == 2U) {
+        __AXGetAuxAInput(&data);
+        if (data != 0) {
+            __AXWriteToCommandList(0x13U);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+            __AXGetAuxAInputRs(&data);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+            __AXGetAuxAOutput(&data);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+            __AXGetAuxAOutputR(&data);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+            __AXGetAuxAOutputLs(&data);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+            __AXGetAuxAOutputRs(&data);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+            __AXCommandListCycles += 0xDED;
+        }
+        __AXWriteToCommandList(0x10U);
+        __AXGetAuxBInputDpl2(&data);
         __AXWriteToCommandList((u16) (data >> 0x10U));
         __AXWriteToCommandList((u16) data);
-        __AXGetAuxAOutput(&data);
+        __AXGetAuxBOutputDpl2(&data);
         __AXWriteToCommandList((u16) (data >> 0x10U));
         __AXWriteToCommandList((u16) data);
         __AXCommandListCycles += 0xDED;
-    }
-    __AXGetAuxBInput(&data);
-    if (data != 0) {
-        if ((u32) __AXClMode == 4U) {
-            __AXWriteToCommandList(0x10U);
-            __AXCommandListCycles += 0xDED;
-        } else {
-            __AXWriteToCommandList(5U);
+    } else {
+        __AXGetAuxAInput(&data);
+        if (data != 0) {
+            __AXWriteToCommandList(4U);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+            __AXGetAuxAOutput(&data);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
             __AXCommandListCycles += 0xDED;
         }
-        __AXWriteToCommandList((u16) (data >> 0x10U));
-        __AXWriteToCommandList((u16) data);
-        __AXGetAuxBOutput(&data);
-        __AXWriteToCommandList((u16) (data >> 0x10U));
-        __AXWriteToCommandList((u16) data);
+        __AXGetAuxBInput(&data);
+        if (data != 0) {
+            __AXWriteToCommandList(5U);
+            __AXCommandListCycles += 0xDED;
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+            __AXGetAuxBOutput(&data);
+            __AXWriteToCommandList((u16) (data >> 0x10U));
+            __AXWriteToCommandList((u16) data);
+        }
+    }
+    if (__AXCompressor != 0) {
+        __AXWriteToCommandList(0x12);
+        __AXWriteToCommandList(0x8000);
+        __AXWriteToCommandList(0xA);
+        __AXWriteToCommandList((u16) ((u32) __AXCompressorTable >> 0x10U));
+        __AXWriteToCommandList((u16) (u32) __AXCompressorTable);
+        __AXCommandListCycles += 0xBB8;
     }
     __AXWriteToCommandList(0xEU);
     __AXWriteToCommandList((u16) ((u32) sbuffer >> 0x10U));
@@ -117,6 +155,7 @@ void __AXClInit(void)
     __AXClMode = 0;
     __AXCommandListPosition = 0;
     __AXClWrite = (void*) &__AXCommandList;
+    __AXCompressor = 1;
 }
 
 void __AXClQuit(void)
@@ -129,9 +168,6 @@ void __AXClQuit(void)
 void AXSetMode(u32 mode)
 {
     if (__AXClMode != mode) {
-        if (mode == 1) {
-            memset(&__AXHRTFHistory, 0, 0x100);
-        }
         __AXClMode = mode;
     }
 }
@@ -139,4 +175,9 @@ void AXSetMode(u32 mode)
 u32 AXGetMode(void)
 {
     return __AXClMode;
+}
+
+void AXSetCompressor(u32 compressor)
+{
+    __AXCompressor = compressor;
 }

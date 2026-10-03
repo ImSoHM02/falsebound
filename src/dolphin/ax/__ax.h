@@ -38,7 +38,6 @@ extern u32 __AXClMode;
 
 u32 __AXGetCommandListCycles(void);
 u32 __AXGetCommandListAddress(void);
-void __AXWriteToCommandList(u16 data);
 void __AXNextFrame(void* sbuffer, void* buffer);
 void __AXClInit(void);
 void __AXClQuit(void);
