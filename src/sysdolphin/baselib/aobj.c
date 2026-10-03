@@ -19,6 +19,8 @@
 #include "tobj.h"
 #include "wobj.h"
 
+double fmod(double, double);
+
 HSD_ObjAllocData aobj_alloc_data;
 
 static HSD_SList* endcallback_list;
@@ -119,7 +121,7 @@ static inline f32 getLoopedFrame(HSD_AObj* aobj)
 {
     f32 y = aobj->end_frame - aobj->rewind_frame;
     f32 x = aobj->curr_frame - aobj->rewind_frame;
-    return fmodf(x, y) + aobj->rewind_frame;
+    return aobj->rewind_frame + fmod(x, y);
 }
 
 void HSD_AObjInterpretAnim(HSD_AObj* aobj, void* obj,
@@ -173,13 +175,13 @@ void HSD_AObjInterpretAnim(HSD_AObj* aobj, void* obj,
 HSD_AObj* HSD_AObjLoadDesc(HSD_AObjDesc* aobjdesc)
 {
     HSD_FObjDesc* fobjdesc;
+    HSD_Obj* obj;
     HSD_AObj* aobj;
 
     u8 _[4];
 
     HSD_FObj* fobj;
     HSD_IDKey id;
-    HSD_Obj* phi_r30;
 
     if (aobjdesc != NULL) {
         aobj = HSD_AObjAlloc();
@@ -191,18 +193,17 @@ HSD_AObj* HSD_AObjLoadDesc(HSD_AObjDesc* aobjdesc)
         HSD_AObjSetFObj(aobj, fobj);
         id = (HSD_IDKey) aobjdesc->obj_id;
         if (id != 0U) {
-            HSD_Obj* hsd_obj = HSD_IDGetDataFromTable(0, id, 0);
-            phi_r30 = hsd_obj;
-            if (hsd_obj != NULL) {
-                ref_INC(hsd_obj);
+            obj = HSD_IDGetDataFromTable(0, id, 0);
+            if (obj != NULL) {
+                ref_INC(obj);
             } else {
-                phi_r30 = (HSD_Obj*) HSD_JObjLoadJoint(aobjdesc->obj_id);
+                obj = (HSD_Obj*) HSD_JObjLoadJoint(aobjdesc->obj_id);
             }
             if (aobj != NULL) {
                 if (aobj->hsd_obj != NULL) {
                     HSD_JObjUnref((HSD_JObj*) aobj->hsd_obj);
                 }
-                aobj->hsd_obj = phi_r30;
+                aobj->hsd_obj = obj;
             }
         }
         return aobj;

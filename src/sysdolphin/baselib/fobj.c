@@ -39,17 +39,18 @@ void HSD_FObjRemoveAll(HSD_FObj* fobj)
 u32 HSD_FObjSetState(HSD_FObj* fobj, u32 state)
 {
     if (fobj) {
-        fobj->flags = (state & 0xF) | (fobj->flags & 0xF0);
+        fobj->flags = (fobj->flags & 0xF0) | (state & 0xF);
     }
     return state;
 }
 
 u32 HSD_FObjGetState(HSD_FObj* fobj)
 {
-    if (!fobj) {
+    if (fobj == NULL) {
         return 0;
+    } else {
+        return fobj->flags & 0xF;
     }
-    return fobj->flags & 0xF;
 }
 
 static inline void HSD_FObjReqAnim(HSD_FObj* fobj, f32 startframe)
@@ -336,7 +337,8 @@ static inline u32 FObjLoadData(HSD_FObj* fobj)
     }
 }
 
-void FObjUpdateAnim(HSD_FObj* fobj, void* obj, HSD_ObjUpdateFunc obj_update)
+inline void FObjUpdateAnim(HSD_FObj* fobj, void* obj,
+                           HSD_ObjUpdateFunc obj_update)
 {
     f32 phi_f0;
     HSD_ObjData fobjdata;
@@ -421,34 +423,17 @@ void HSD_FObjInterpretAnim(HSD_FObj* fobj, void* obj,
             }
             case 4: {
                 if (fobj->fterm <= fobj->time) {
-                    u8 _[8];
-                    state =
-#ifdef MUST_MATCH
-                        state =
-#endif
-                            3;
-
                     fterm = fobj->fterm;
                     fobj->time -= fobj->fterm;
-                    HSD_FObjSetState(fobj, state);
+                    HSD_FObjSetState(fobj, state = 3);
                     break;
                 }
                 FObjUpdateAnim(fobj, obj, obj_update);
-                state =
-#ifdef MUST_MATCH
-                    state =
-#endif
-                        5;
-                HSD_FObjSetState(fobj, state);
+                HSD_FObjSetState(fobj, 5);
                 return;
             }
             case 5: {
-                state =
-#ifdef MUST_MATCH
-                    state =
-#endif
-                        4;
-                HSD_FObjSetState(fobj, state);
+                HSD_FObjSetState(fobj, state = 4);
                 break;
             }
             case 0:

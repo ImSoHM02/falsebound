@@ -85,6 +85,7 @@ void HSD_FObjStopAnim(HSD_FObj* fobj, void* obj, HSD_ObjUpdateFunc obj_update,
                       f32 rate);
 void HSD_FObjStopAnimAll(HSD_FObj* fobj, void* obj,
                          HSD_ObjUpdateFunc obj_update, f32 rate);
+
 void FObjUpdateAnim(HSD_FObj* fobj, void* obj, HSD_ObjUpdateFunc update_func);
 void HSD_FObjInterpretAnim(HSD_FObj* fobj, void* obj,
                            HSD_ObjUpdateFunc obj_update, f32 rate);
