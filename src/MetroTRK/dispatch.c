@@ -53,13 +53,16 @@ DSError TRKInitializeDispatcher(void)
 DSError TRKDispatchMessage(MessageBuffer* buffer)
 {
     DSError result = kDispatchError;
+    char c;
     u8 command;
+    u8 n;
 
     TRKSetBufferPosition(buffer, 0);
     TRKReadBuffer1_ui8(buffer, &command);
+    c = command;
 
-    if (command < gTRKDispatchTableSize) {
-        result = gTRKDispatchTable[command](buffer);
+    if ((n = c) < gTRKDispatchTableSize) {
+        result = gTRKDispatchTable[n](buffer);
     }
 
     return result;

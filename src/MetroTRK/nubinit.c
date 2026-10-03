@@ -11,6 +11,11 @@
 
 bool gTRKBigEndian;
 
+static inline int TRKNubStepOk(int err, int ok)
+{
+    return err == ok;
+}
+
 DSError TRKInitializeNub(void)
 {
     DSError result;
@@ -18,11 +23,11 @@ DSError TRKInitializeNub(void)
 
     result = TRKInitializeEndian();
 
-    if (result == kNoError) {
+    if (TRKNubStepOk(result, kNoError)) {
         usr_put_initialize();
     }
 
-    if (result == kNoError) {
+    if (TRKNubStepOk(result, kNoError)) {
         result = TRKInitializeEventQueue();
     }
 
@@ -35,7 +40,7 @@ DSError TRKInitializeNub(void)
         result = TRKInitializeDispatcher();
     }
 
-    if (result == kNoError) {
+    if (TRKNubStepOk(result, kNoError)) {
         // 0xE100 only on v0.1
         resultTemp =
             TRKInitializeIntDrivenUART(0xE100, 1, 0, &gTRKInputPendingPtr);
@@ -45,11 +50,11 @@ DSError TRKInitializeNub(void)
         }
     }
 
-    if (result == kNoError) {
+    if (TRKNubStepOk(result, kNoError)) {
         result = TRKInitializeSerialHandler();
     }
 
-    if (result == kNoError) {
+    if (TRKNubStepOk(result, kNoError)) {
         result = TRKInitializeTarget();
     }
 

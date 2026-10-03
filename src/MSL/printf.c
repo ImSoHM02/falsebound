@@ -289,7 +289,7 @@ static const char* parse_format(const char* format_string, va_list* arg,
     return (s + 1);
 }
 
-static char* long2str(s32 num, char* buff, print_format* format)
+static char* long2str(s32 num, char* buff, print_format format)
 {
     u32 unsigned_num, base;
     char* p;
@@ -302,13 +302,13 @@ static char* long2str(s32 num, char* buff, print_format* format)
     *--p = 0;
     digits = 0;
 
-    if (!num && !format->precision &&
-        !(format->alternate_form && format->conversion_char == 'o'))
+    if (!num && !format.precision &&
+        !(format.alternate_form && format.conversion_char == 'o'))
     {
         return p;
     }
 
-    switch (format->conversion_char) {
+    switch (format.conversion_char) {
     case 'd':
     case 'i':
         base = 10;
@@ -321,18 +321,18 @@ static char* long2str(s32 num, char* buff, print_format* format)
 
     case 'o':
         base = 8;
-        format->sign_options = only_minus;
+        format.sign_options = only_minus;
         break;
 
     case 'u':
         base = 10;
-        format->sign_options = only_minus;
+        format.sign_options = only_minus;
         break;
 
     case 'x':
     case 'X':
         base = 16;
-        format->sign_options = only_minus;
+        format.sign_options = only_minus;
         break;
     }
 
@@ -345,7 +345,7 @@ static char* long2str(s32 num, char* buff, print_format* format)
         } else {
             n -= 10;
 
-            if (format->conversion_char == 'x') {
+            if (format.conversion_char == 'x') {
                 n += 'a';
             } else {
                 n += 'A';
@@ -356,49 +356,49 @@ static char* long2str(s32 num, char* buff, print_format* format)
         ++digits;
     } while (unsigned_num != 0);
 
-    if (base == 8 && format->alternate_form && *p != '0') {
+    if (base == 8 && format.alternate_form && *p != '0') {
         *--p = '0';
         ++digits;
     }
 
-    if (format->justification_options == zero_fill) {
-        format->precision = format->field_width;
+    if (format.justification_options == zero_fill) {
+        format.precision = format.field_width;
 
-        if (minus || format->sign_options != only_minus) {
-            --format->precision;
+        if (minus || format.sign_options != only_minus) {
+            --format.precision;
         }
 
-        if (base == 16 && format->alternate_form) {
-            format->precision -= 2;
+        if (base == 16 && format.alternate_form) {
+            format.precision -= 2;
         }
     }
 
-    if (buff - p + format->precision > 509) {
+    if (buff - p + format.precision > 509) {
         return 0;
     }
 
-    while (digits < format->precision) {
+    while (digits < format.precision) {
         *--p = '0';
         ++digits;
     }
 
-    if (base == 16 && format->alternate_form) {
-        *--p = format->conversion_char;
+    if (base == 16 && format.alternate_form) {
+        *--p = format.conversion_char;
         *--p = '0';
     }
 
     if (minus) {
         *--p = '-';
-    } else if (format->sign_options == sign_always) {
+    } else if (format.sign_options == sign_always) {
         *--p = '+';
-    } else if (format->sign_options == space_holder) {
+    } else if (format.sign_options == space_holder) {
         *--p = ' ';
     }
 
     return p;
 }
 
-static char* longlong2str(s64 num, char* pBuf, print_format* format)
+static char* longlong2str(s64 num, char* pBuf, print_format format)
 {
     u64 unsigned_num, base;
     char* p;
@@ -410,13 +410,13 @@ static char* longlong2str(s64 num, char* pBuf, print_format* format)
     *--p = 0;
     digits = 0;
 
-    if (!num && !format->precision &&
-        !(format->alternate_form && format->conversion_char == 'o'))
+    if (!num && !format.precision &&
+        !(format.alternate_form && format.conversion_char == 'o'))
     {
         return p;
     }
 
-    switch (format->conversion_char) {
+    switch (format.conversion_char) {
     case 'd':
     case 'i':
         base = 10;
@@ -428,16 +428,16 @@ static char* longlong2str(s64 num, char* pBuf, print_format* format)
         break;
     case 'o':
         base = 8;
-        format->sign_options = only_minus;
+        format.sign_options = only_minus;
         break;
     case 'u':
         base = 10;
-        format->sign_options = only_minus;
+        format.sign_options = only_minus;
         break;
     case 'x':
     case 'X':
         base = 16;
-        format->sign_options = only_minus;
+        format.sign_options = only_minus;
         break;
     }
 
@@ -449,7 +449,7 @@ static char* longlong2str(s64 num, char* pBuf, print_format* format)
             n += '0';
         } else {
             n -= 10;
-            if (format->conversion_char == 'x') {
+            if (format.conversion_char == 'x') {
                 n += 'a';
             } else {
                 n += 'A';
@@ -460,42 +460,153 @@ static char* longlong2str(s64 num, char* pBuf, print_format* format)
         ++digits;
     } while (unsigned_num != 0);
 
-    if (base == 8 && format->alternate_form && *p != '0') {
+    if (base == 8 && format.alternate_form && *p != '0') {
         *--p = '0';
         ++digits;
     }
 
-    if (format->justification_options == zero_fill) {
-        format->precision = format->field_width;
+    if (format.justification_options == zero_fill) {
+        format.precision = format.field_width;
 
-        if (minus || format->sign_options != only_minus) {
-            --format->precision;
+        if (minus || format.sign_options != only_minus) {
+            --format.precision;
         }
 
-        if (base == 16 && format->alternate_form) {
-            format->precision -= 2;
+        if (base == 16 && format.alternate_form) {
+            format.precision -= 2;
         }
     }
 
-    if (pBuf - p + format->precision > 509) {
+    if (pBuf - p + format.precision > 509) {
         return 0;
     }
 
-    while (digits < format->precision) {
+    while (digits < format.precision) {
         *--p = '0';
         ++digits;
     }
 
-    if (base == 16 && format->alternate_form) {
-        *--p = format->conversion_char;
+    if (base == 16 && format.alternate_form) {
+        *--p = format.conversion_char;
         *--p = '0';
     }
 
     if (minus) {
         *--p = '-';
-    } else if (format->sign_options == sign_always) {
+    } else if (format.sign_options == sign_always) {
         *--p = '+';
-    } else if (format->sign_options == space_holder) {
+    } else if (format.sign_options == space_holder) {
+        *--p = ' ';
+    }
+
+    return p;
+}
+
+static char* double2hex(double num, char* buff, print_format format)
+{
+    char* p;
+    decimal dec;
+    decform form;
+    print_format exp_format;
+    short exp;
+    int i;
+    double x;
+
+    x = num;
+    if (format.precision > 509) {
+        return 0;
+    }
+
+    form.style = 0;
+    form.digits = 0x20;
+    __num2dec(&form, num, &dec);
+    if (*dec.sig.text == 'I') {
+        if (((short*) &x)[0] & 0x8000) {
+            p = buff - 5;
+            if (format.conversion_char == 'A') {
+                strcpy(p, "-INF");
+            } else {
+                strcpy(p, "-inf");
+            }
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == 'A') {
+                strcpy(p, "INF");
+            } else {
+                strcpy(p, "inf");
+            }
+        }
+        return p;
+    }
+    if (*dec.sig.text == 'N') {
+        if (((unsigned char*) &num)[0] & 0x80) {
+            p = buff - 5;
+            if (format.conversion_char == 'A') {
+                strcpy(p, "-NAN");
+            } else {
+                strcpy(p, "-nan");
+            }
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == 'A') {
+                strcpy(p, "NAN");
+            } else {
+                strcpy(p, "nan");
+            }
+        }
+        return p;
+    }
+
+    exp = ((((short*) &x)[0]) >> 4) & 0x7FF;
+    exp_format.justification_options = right_justification;
+    exp_format.sign_options = sign_always;
+    exp_format.precision_specified = 0;
+    exp_format.alternate_form = 0;
+    exp_format.argument_options = normal_argument;
+    exp_format.conversion_char = 'd';
+    exp_format.field_width = 0;
+    exp_format.precision = 1;
+    p = long2str(exp - 0x3FF, buff, exp_format);
+    if (format.conversion_char == 'a') {
+        *--p = 'p';
+    } else {
+        *--p = 'P';
+    }
+
+    for (i = format.precision; i >= 1; i--) {
+        unsigned char b = ((unsigned char*) &num)[i / 2 + 1];
+        char c;
+        if (i % 2) {
+            c = b & 0xF;
+        } else {
+            c = (b >> 4) & 0xF;
+        }
+        if (c < 10) {
+            c += '0';
+        } else if (format.conversion_char == 'a') {
+            c += 'a' - 10;
+        } else {
+            c += 'A' - 10;
+        }
+        *--p = c;
+    }
+
+    if (format.precision || format.alternate_form) {
+        *--p = '.';
+    }
+    *--p = '1';
+    if (format.conversion_char == 'a') {
+        *--p = 'x';
+    } else {
+        *--p = 'X';
+    }
+    *--p = '0';
+
+    if (((short*) &x)[0] & 0x8000) {
+        *--p = '-';
+    } else if (format.sign_options == sign_always) {
+        *--p = '+';
+    } else if (format.sign_options == space_holder) {
         *--p = ' ';
     }
 
@@ -555,8 +666,7 @@ static void round_decimal(decimal* dec, int new_length)
     dec->sig.length = new_length;
 }
 
-static char* float2str(va_list arg, char* buff, print_format* format,
-                       int unused)
+static char* float2str(double num, char* buff, print_format format)
 {
     decimal dec;
     decform form;
@@ -564,15 +674,8 @@ static char* float2str(va_list arg, char* buff, print_format* format,
     char* q;
     int n, digits, sign;
     int int_digits, frac_digits;
-    double num;
 
-    if (format->argument_options == long_double_argument) {
-        num = va_arg(arg, long double);
-    } else {
-        num = va_arg(arg, double);
-    }
-
-    if (format->precision > 509) {
+    if (format.precision > 509) {
         return 0;
     }
 
@@ -593,17 +696,38 @@ static char* float2str(va_list arg, char* buff, print_format* format,
     case 'I':
         if (num < 0) {
             p = buff - 5;
-            strcpy(p, "-Inf");
+            if (isupper(format.conversion_char)) {
+                strcpy(p, "-INF");
+            } else {
+                strcpy(p, "-inf");
+            }
         } else {
             p = buff - 4;
-            strcpy(p, "Inf");
+            if (isupper(format.conversion_char)) {
+                strcpy(p, "INF");
+            } else {
+                strcpy(p, "inf");
+            }
         }
 
         return p;
 
     case 'N':
-        p = buff - 4;
-        strcpy(p, "NaN");
+        if (dec.sign) {
+            p = buff - 5;
+            if (isupper(format.conversion_char)) {
+                strcpy(p, "-NAN");
+            } else {
+                strcpy(p, "-nan");
+            }
+        } else {
+            p = buff - 4;
+            if (isupper(format.conversion_char)) {
+                strcpy(p, "NAN");
+            } else {
+                strcpy(p, "nan");
+            }
+        }
 
         return p;
     }
@@ -612,35 +736,35 @@ static char* float2str(va_list arg, char* buff, print_format* format,
     p = buff;
     *--p = 0;
 
-    switch (format->conversion_char) {
+    switch (format.conversion_char) {
     case 'g':
     case 'G':
 
-        if (dec.sig.length > format->precision) {
-            round_decimal(&dec, format->precision);
+        if (dec.sig.length > format.precision) {
+            round_decimal(&dec, format.precision);
         }
 
-        if (dec.exp < -4 || dec.exp >= format->precision) {
-            if (format->alternate_form) {
-                --format->precision;
+        if (dec.exp < -4 || dec.exp >= format.precision) {
+            if (format.alternate_form) {
+                --format.precision;
             } else {
-                format->precision = dec.sig.length - 1;
+                format.precision = dec.sig.length - 1;
             }
 
-            if (format->conversion_char == 'g') {
-                format->conversion_char = 'e';
+            if (format.conversion_char == 'g') {
+                format.conversion_char = 'e';
             } else {
-                format->conversion_char = 'E';
+                format.conversion_char = 'E';
             }
 
             goto e_format;
         }
 
-        if (format->alternate_form) {
-            format->precision -= dec.exp + 1;
+        if (format.alternate_form) {
+            format.precision -= dec.exp + 1;
         } else {
-            if ((format->precision = dec.sig.length - (dec.exp + 1)) < 0) {
-                format->precision = 0;
+            if ((format.precision = dec.sig.length - (dec.exp + 1)) < 0) {
+                format.precision = 0;
             }
         }
 
@@ -650,8 +774,8 @@ static char* float2str(va_list arg, char* buff, print_format* format,
     case 'E':
     e_format:
 
-        if (dec.sig.length > format->precision + 1) {
-            round_decimal(&dec, format->precision + 1);
+        if (dec.sig.length > format.precision + 1) {
+            round_decimal(&dec, format.precision + 1);
         }
 
         n = dec.exp;
@@ -668,14 +792,14 @@ static char* float2str(va_list arg, char* buff, print_format* format,
         }
 
         *--p = sign;
-        *--p = format->conversion_char;
+        *--p = format.conversion_char;
 
-        if (buff - p + format->precision > 509) {
+        if (buff - p + format.precision > 509) {
             return 0;
         }
 
-        if (dec.sig.length < format->precision + 1) {
-            for (n = format->precision + 1 - dec.sig.length + 1; --n;) {
+        if (dec.sig.length < format.precision + 1) {
+            for (n = format.precision + 1 - dec.sig.length + 1; --n;) {
                 *--p = '0';
             }
         }
@@ -686,7 +810,7 @@ static char* float2str(va_list arg, char* buff, print_format* format,
             *--p = *--q;
         }
 
-        if (format->precision || format->alternate_form) {
+        if (format.precision || format.alternate_form) {
             *--p = '.';
         }
 
@@ -694,24 +818,25 @@ static char* float2str(va_list arg, char* buff, print_format* format,
 
         if (dec.sign) {
             *--p = '-';
-        } else if (format->sign_options == sign_always) {
+        } else if (format.sign_options == sign_always) {
             *--p = '+';
-        } else if (format->sign_options == space_holder) {
+        } else if (format.sign_options == space_holder) {
             *--p = ' ';
         }
 
         break;
 
     case 'f':
+    case 'F':
     f_format:
 
         if ((frac_digits = -dec.exp + dec.sig.length - 1) < 0) {
             frac_digits = 0;
         }
 
-        if (frac_digits > format->precision) {
+        if (frac_digits > format.precision) {
             round_decimal(&dec,
-                          dec.sig.length - (frac_digits - format->precision));
+                          dec.sig.length - (frac_digits - format.precision));
 
             if ((frac_digits = -dec.exp + dec.sig.length - 1) < 0) {
                 frac_digits = 0;
@@ -728,7 +853,7 @@ static char* float2str(va_list arg, char* buff, print_format* format,
 
         q = (char*) dec.sig.text + dec.sig.length;
 
-        for (digits = 0; digits < (format->precision - frac_digits); ++digits)
+        for (digits = 0; digits < (format.precision - frac_digits); ++digits)
         {
             *--p = '0';
         }
@@ -743,7 +868,7 @@ static char* float2str(va_list arg, char* buff, print_format* format,
             *--p = '0';
         }
 
-        if (format->precision || format->alternate_form) {
+        if (format.precision || format.alternate_form) {
             *--p = '.';
         }
 
@@ -761,9 +886,9 @@ static char* float2str(va_list arg, char* buff, print_format* format,
 
         if (dec.sign) {
             *--p = '-';
-        } else if (format->sign_options == sign_always) {
+        } else if (format.sign_options == sign_always) {
             *--p = '+';
-        } else if (format->sign_options == space_holder) {
+        } else if (format.sign_options == space_holder) {
             *--p = ' ';
         }
 
@@ -836,12 +961,12 @@ static int __pformatter(void* (*WriteProc)(void*, const char*, size_t),
 
             if (format.argument_options == long_long_argument) {
                 if (!(buff_ptr =
-                          longlong2str(long_long_num, buff + 512, &format)))
+                          longlong2str(long_long_num, buff + 512, format)))
                 {
                     goto conversion_error;
                 }
             } else {
-                if (!(buff_ptr = long2str(long_num, buff + 512, &format))) {
+                if (!(buff_ptr = long2str(long_num, buff + 512, format))) {
                     goto conversion_error;
                 }
             }
@@ -871,12 +996,12 @@ static int __pformatter(void* (*WriteProc)(void*, const char*, size_t),
 
             if (format.argument_options == long_long_argument) {
                 if (!(buff_ptr =
-                          longlong2str(long_long_num, buff + 512, &format)))
+                          longlong2str(long_long_num, buff + 512, format)))
                 {
                     goto conversion_error;
                 }
             } else {
-                if (!(buff_ptr = long2str(long_num, buff + 512, &format))) {
+                if (!(buff_ptr = long2str(long_num, buff + 512, format))) {
                     goto conversion_error;
                 }
             }
@@ -885,16 +1010,44 @@ static int __pformatter(void* (*WriteProc)(void*, const char*, size_t),
             break;
 
         case 'f':
+        case 'F':
         case 'e':
         case 'E':
         case 'g':
-        case 'G':
-            if (!(buff_ptr = float2str(arg, buff + 512, &format, 0))) {
+        case 'G': {
+            double num;
+
+            if (format.argument_options == long_double_argument) {
+                num = va_arg(arg, long double);
+            } else {
+                num = va_arg(arg, double);
+            }
+
+            if (!(buff_ptr = float2str(num, buff + 512, format))) {
                 goto conversion_error;
             }
 
             num_chars = buff + 512 - 1 - buff_ptr;
             break;
+        }
+
+        case 'a':
+        case 'A': {
+            double num;
+
+            if (format.argument_options == long_double_argument) {
+                num = va_arg(arg, long double);
+            } else {
+                num = va_arg(arg, double);
+            }
+
+            if (!(buff_ptr = double2hex(num, buff + 512, format))) {
+                goto conversion_error;
+            }
+
+            num_chars = buff + 512 - 1 - buff_ptr;
+            break;
+        }
 
         case 's':
             if (format.argument_options == wchar_argument) {
@@ -992,7 +1145,7 @@ static int __pformatter(void* (*WriteProc)(void*, const char*, size_t),
             fill_char =
                 (format.justification_options == zero_fill) ? '0' : ' ';
 
-            if (((*buff_ptr == '+') || (*buff_ptr == '-')) &&
+            if (((*buff_ptr == '+') || (*buff_ptr == '-') || (*buff_ptr == ' ')) &&
                 (fill_char == '0'))
             {
                 if ((*WriteProc)(WriteProcArg, buff_ptr, 1) == 0) {
