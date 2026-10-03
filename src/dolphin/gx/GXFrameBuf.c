@@ -507,11 +507,11 @@ u32 GXSetDispCopyYScale(f32 vscale)
 {
     u8 enable;
     u32 iScale;
-    u32 tmp;
     u32 iht;
     u32 ht;
     u32 newHt;
     u32 reg;
+    u32 tmp;
 
     CHECK_GXBEGIN(0x49B, "GXSetDispCopyYScale");
 
