@@ -28,6 +28,7 @@ DSError TRKDoUnsupported(MessageBuffer*);
 DSError TRKDoCPUType(MessageBuffer*);
 DSError TRKDoFlushCache(MessageBuffer*);
 bool GetTRKConnected(void);
+void SetTRKConnected(bool);
 DSError TRKDoConnect(MessageBuffer* buf);
 DSError TRKDoDisconnect(MessageBuffer* buf);
 DSError TRKDoReset(MessageBuffer* buf);

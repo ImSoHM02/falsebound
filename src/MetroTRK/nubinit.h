@@ -9,7 +9,7 @@
 DSError TRKInitializeNub(void);
 DSError TRKTerminateNub(void);
 void TRKNubWelcome(void);
-bool TRKInitializeEndian(void);
+DSError TRKInitializeEndian(void);
 
 extern bool gTRKBigEndian;
 

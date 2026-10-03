@@ -13,7 +13,7 @@ typedef __va_list va_list;
 
 extern void __builtin_va_info(void*);
 
-void* __va_arg(va_list v_list, unsigned char type);
+void* __va_arg(va_list v_list, int type);
 
 #ifndef __MWERKS__
 #define _var_arg_typeof(e) 0
