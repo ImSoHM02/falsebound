@@ -20,6 +20,10 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 
 - **An early `asm` function changes codegen for the rest of the file (GC/1.2.5n).** In `OS.c`, removing the dead `static asm void __OSInitFPRs` that precedes `OSGetConsoleType` switched the whole file to different output (`addi rX,rY,0` instead of `mr`, `bnelr` instead of `bne`+`b`, different scheduling). Keep the original's `asm` functions in place even if the linker strips them. This may explain other units where Melee-era asm functions were removed.
 
+- **Register-only diff with identical instruction order** points at value-creation order, not control flow. Check whether the original used a parameter directly as the loop cursor instead of copying it to a local (`texp.c`'s `HSD_TExpSetReg`).
+- **Assert strings reveal original identifiers.** The expression text in `.data` (for example `"clist->type == HSD_TE_CNST"`) gives the original variable names; a wrong name shows up as a small `.data` size diff.
+- Test harnesses that compile a copy of a file must keep the same file-name length: `__FILE__` lands in `.data`/`.sdata` and shifts offsets.
+
 ## Inlining
 
 - `-inline auto` on GC/1.3.2 won't inline a function that has a `for` loop inside a `switch` case. That's why `pobj.c`'s `get_shape_*_xyz` helpers stay out of line, with no pragma needed.
@@ -53,5 +57,5 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 - Shared helpers are in the main checkout's gitignored `build/cw/sdk_tools/`: `retry.py`/`flip.py`, `odiff.py`/`check_all.py`, `fdis.py`, `doldiff.py`/`symshift.py`.
 - Keep your own scripts in your worktree's gitignored `build/`, not the shared session scratchpad. Parallel workers overwrite each other there.
 - Copy tool directories into a worktree. **Never junction or symlink them to the main checkout.** Removing a worktree followed a junction once and emptied the main checkout's compilers.
-- decomp-permuter: clone it into your worktree's `build/` and run it with at most 2 threads. Only stop your own permuter processes, never every `permuter.py` on the machine.
+- decomp-permuter: clone it into your worktree's `build/` and run it with at most 2 threads. On Windows it works with: preprocessing via `mwcceppc -EP`, `objdump_command` set to the repo's `powerpc-eabi-objdump.exe`, a `target.s` from the dtk asm with data offsets hand-patched so the score can reach zero, and the source reduced first (`strip_other_fns.py` fails on multi-line signatures). Only stop your own permuter processes, never every `permuter.py` on the machine.
 - `decompctx.py` loops forever on `pobj.c`, because the HSD headers include each other in a cycle.
