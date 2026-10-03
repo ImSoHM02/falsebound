@@ -89,7 +89,7 @@ static void WObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val)
 void HSD_WObjInterpretAnim(HSD_WObj* wobj)
 {
     if (wobj != NULL) {
-        HSD_AObjInterpretAnim(wobj->aobj, wobj, &WObjUpdateFunc);
+        HSD_AObjInterpretAnim(wobj->aobj, wobj, HSD_WOBJ_METHOD(wobj)->update);
         HSD_RObjAnimAll(wobj->robj);
     }
 }
@@ -263,4 +263,5 @@ static void WObjInfoInit(void)
     HSD_CLASS_INFO(&hsdWObj)->release = WObjRelease;
     HSD_CLASS_INFO(&hsdWObj)->amnesia = WObjAmnesia;
     HSD_WOBJ_INFO(&hsdWObj)->load = WObjLoad;
+    HSD_WOBJ_INFO(&hsdWObj)->update = WObjUpdateFunc;
 }

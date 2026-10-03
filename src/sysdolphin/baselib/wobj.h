@@ -27,6 +27,7 @@ struct HSD_WObjDesc {
 struct HSD_WObjInfo {
     HSD_ObjInfo parent;
     int (*load)(HSD_WObj* wobj, HSD_WObjDesc* desc);
+    HSD_ObjUpdateFunc update;
 };
 
 struct HSD_WObjAnim {
