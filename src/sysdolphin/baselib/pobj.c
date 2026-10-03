@@ -192,7 +192,7 @@ static void HSD_EnvelopeListFree(HSD_SList* list)
     }
 }
 
-static inline HSD_SList* loadEnvelopeDesc(HSD_EnvelopeDesc** edesc_p)
+static HSD_SList* loadEnvelopeDesc(HSD_EnvelopeDesc** edesc_p)
 {
     HSD_SList* list = NULL;
     HSD_SList** list_p = &list;
@@ -203,8 +203,8 @@ static inline HSD_SList* loadEnvelopeDesc(HSD_EnvelopeDesc** edesc_p)
 
     while (*edesc_p) {
         HSD_Envelope* envelope = NULL;
-        HSD_EnvelopeDesc* edesc = *edesc_p;
         HSD_Envelope** env_p = &envelope;
+        HSD_EnvelopeDesc* edesc = *edesc_p;
 
         while (edesc->joint) {
             *env_p = HSD_EnvelopeAlloc();
@@ -242,12 +242,20 @@ static void HSD_ShapeSetRemove(HSD_ShapeSet* shape_set)
     HSD_ShapeSetFree(shape_set);
 }
 
-static inline HSD_ShapeSet* loadShapeSetDesc(HSD_ShapeSetDesc* sdesc)
+/* Kept as its own function (inlined into loadShapeSetDesc): the extra inline
+ * level gives PObjLoad the original's register assignment. */
+static HSD_ShapeSet* HSD_ShapeSetAlloc(void)
+{
+    HSD_ShapeSet* shape_set = hsdAllocMemPiece(sizeof(HSD_ShapeSet));
+    HSD_ASSERT(482, shape_set);
+    return shape_set;
+}
+
+static HSD_ShapeSet* loadShapeSetDesc(HSD_ShapeSetDesc* sdesc)
 {
     int i;
 
-    HSD_ShapeSet* shape_set = hsdAllocMemPiece(sizeof(HSD_ShapeSet));
-    HSD_ASSERT(482, shape_set);
+    HSD_ShapeSet* shape_set = HSD_ShapeSetAlloc();
     memset(shape_set, 0, sizeof(HSD_ShapeSet));
     shape_set->flags = sdesc->flags;
     shape_set->nb_shape = sdesc->nb_shape;
@@ -519,43 +527,14 @@ static void setupShapeAnimVtxDesc(HSD_PObj* pobj)
     prev_vtxdesc = NULL;
 }
 
-static inline void decode_u8_xyz(void* src_base, f32 dst[3], int scale)
-{
-    u8* src = src_base;
-    dst[0] = (f32) src[0] / scale;
-    dst[1] = (f32) src[1] / scale;
-    dst[2] = (f32) src[2] / scale;
-}
-
-static inline void decode_s8_xyz(void* src_base, f32 dst[3], int scale)
-{
-    s8* src = src_base;
-    dst[0] = (f32) src[0] / scale;
-    dst[1] = (f32) src[1] / scale;
-    dst[2] = (f32) src[2] / scale;
-}
-
-static inline void decode_u16_xyz(void* src_base, f32 dst[3], int scale)
-{
-    u16* src = src_base;
-    dst[0] = (f32) src[0] / scale;
-    dst[1] = (f32) src[1] / scale;
-    dst[2] = (f32) src[2] / scale;
-}
-
-static inline void decode_s16_xyz(void* src_base, f32 dst[3], int scale)
-{
-    s16* src = src_base;
-    dst[0] = (f32) src[0] / scale;
-    dst[1] = (f32) src[1] / scale;
-    dst[2] = (f32) src[2] / scale;
-}
-
+/* The three get_shape_*_xyz helpers decode with for loops inside the switch.
+ * That keeps CW's -inline auto from expanding them into drawShapeAnim, which
+ * calls all of them out of line in the original. */
 static void get_shape_vertex_xyz(HSD_ShapeSet* shape_set, int shape_id,
                                  int arrayidx, f32 dst[3])
 {
     u8* index_array = shape_set->vertex_idx_list[shape_id];
-    int idx;
+    int i, idx;
     void* src_base;
 
     if (shape_set->vertex_desc->attr_type == GX_INDEX16) {
@@ -575,19 +554,27 @@ static void get_shape_vertex_xyz(HSD_ShapeSet* shape_set, int shape_id,
         int decimal_point = 1 << shape_set->vertex_desc->frac;
         switch (shape_set->vertex_desc->comp_type) {
         case GX_U8:
-            decode_u8_xyz(src_base, dst, decimal_point);
+            for (i = 0; i < 3; i++) {
+                dst[i] = (float) ((u8*) src_base)[i] / decimal_point;
+            }
             break;
 
         case GX_S8:
-            decode_s8_xyz(src_base, dst, decimal_point);
+            for (i = 0; i < 3; i++) {
+                dst[i] = (float) ((s8*) src_base)[i] / decimal_point;
+            }
             break;
 
         case GX_U16:
-            decode_u16_xyz(src_base, dst, decimal_point);
+            for (i = 0; i < 3; i++) {
+                dst[i] = (float) ((u16*) src_base)[i] / decimal_point;
+            }
             break;
 
         case GX_S16:
-            decode_s16_xyz(src_base, dst, decimal_point);
+            for (i = 0; i < 3; i++) {
+                dst[i] = (float) ((s16*) src_base)[i] / decimal_point;
+            }
             break;
 
         default:
@@ -600,7 +587,7 @@ static void get_shape_normal_xyz(HSD_ShapeSet* shape_set, int shape_id,
                                  int arrayidx, float dst[3])
 {
     u8* index_array = shape_set->normal_idx_list[shape_id];
-    int idx;
+    int i, idx;
     void* src_base;
 
     if (shape_set->normal_desc->attr_type == GX_INDEX16) {
@@ -620,16 +607,24 @@ static void get_shape_normal_xyz(HSD_ShapeSet* shape_set, int shape_id,
         int decimal_point = 1 << shape_set->normal_desc->frac;
         switch (shape_set->normal_desc->comp_type) {
         case GX_U8:
-            decode_u8_xyz(src_base, dst, decimal_point);
+            for (i = 0; i < 3; i++) {
+                dst[i] = (float) ((u8*) src_base)[i] / decimal_point;
+            }
             break;
         case GX_S8:
-            decode_s8_xyz(src_base, dst, decimal_point);
+            for (i = 0; i < 3; i++) {
+                dst[i] = (float) ((s8*) src_base)[i] / decimal_point;
+            }
             break;
         case GX_U16:
-            decode_u16_xyz(src_base, dst, decimal_point);
+            for (i = 0; i < 3; i++) {
+                dst[i] = (float) ((u16*) src_base)[i] / decimal_point;
+            }
             break;
         case GX_S16:
-            decode_s16_xyz(src_base, dst, decimal_point);
+            for (i = 0; i < 3; i++) {
+                dst[i] = (float) ((s16*) src_base)[i] / decimal_point;
+            }
             break;
         default:
             HSD_Panic(__FILE__, 1188, "unexpected normal type.");
@@ -816,9 +811,6 @@ static void interpretShapeAnimDisplayList(HSD_PObj* pobj, float (*vertex)[3],
 
 #define pobj_min(x, y) (x < y ? x : y)
 
-/* The original keeps the get_shape_*_xyz helpers out of line here (see the
- * 14 calls in the DOL); default auto-inlining would expand them. */
-#pragma dont_inline on
 static void drawShapeAnim(HSD_PObj* pobj)
 {
     HSD_ShapeSet* shape_set = pobj->u.shape_set;
@@ -942,7 +934,6 @@ static void drawShapeAnim(HSD_PObj* pobj)
     }
     interpretShapeAnimDisplayList(pobj, vertex_buffer, normal_buffer);
 }
-#pragma dont_inline reset
 
 void HSD_PObjClearMtxMark(void* obj, u32 mark)
 {
