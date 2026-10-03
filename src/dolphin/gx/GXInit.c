@@ -86,7 +86,8 @@ GXFifoObj* GXInit(void* base, u32 size)
     __GXinBegin = FALSE;
 #endif
     gx->tcsManEnab = FALSE;
-    gx->vNum = 0;
+    gx->tevTcEnab = FALSE;
+    GXSetMisc(1, 0);
     __piReg = OSPhysicalToUncached(0xC003000);
     __cpReg = OSPhysicalToUncached(0xC000000);
     __peReg = OSPhysicalToUncached(0xC001000);
@@ -239,6 +240,9 @@ void __GXInitGX(void)
     case VI_PAL:
         rmode = &GXPal528IntDf;
         break;
+    case VI_EURGB60:
+        rmode = &GXEurgb60Hz480IntDf;
+        break;
     case VI_MPAL:
         rmode = &GXMpal480IntDf;
         break;
@@ -259,6 +263,9 @@ void __GXInitGX(void)
     GXSetNumTexGens(1);
     GXClearVtxDesc();
     GXInvalidateVtxCache();
+    for (i = GX_VA_POS; i <= GX_LIGHT_ARRAY; i++) {
+        GXSetArray((GXAttr) i, gx, 0);
+    }
     GXSetLineWidth(6, 0);
     GXSetPointSize(6, 0);
     GXEnableTexOffsets(0, 0, 0);

@@ -23,6 +23,9 @@ void __GXSetDirtyState(void)
     if (gx->dirtyState & 0x10) {
         __GXSetVAT();
     }
+    if (gx->dirtyState & 0x18) {
+        __GXCalculateVLim();
+    }
     gx->dirtyState = 0;
 }
 

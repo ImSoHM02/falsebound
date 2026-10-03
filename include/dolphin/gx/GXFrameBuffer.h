@@ -27,6 +27,7 @@ extern GXRenderModeObj GXMpal240IntAa;
 extern GXRenderModeObj GXMpal480IntDf;
 extern GXRenderModeObj GXMpal480Int;
 extern GXRenderModeObj GXMpal480IntAa;
+extern GXRenderModeObj GXEurgb60Hz480IntDf;
 extern GXRenderModeObj GXPal264Ds;
 extern GXRenderModeObj GXPal264DsAa;
 extern GXRenderModeObj GXPal264Int;

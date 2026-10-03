@@ -171,6 +171,13 @@ void GXSetVtxDescv(const GXVtxDescList* attrPtr)
 
 void __GXSetVCD(void)
 {
+    GX_WRITE_SOME_REG4(8, 0x50, gx->vcdLo, -12);
+    GX_WRITE_SOME_REG4(8, 0x60, gx->vcdHi, -12);
+    __GXXfVtxSpecs();
+}
+
+void __GXCalculateVLim(void)
+{
     static u8 tbl1[] = { 0, 4, 1, 2 };
     static u8 tbl2[] = { 0, 8, 1, 2 };
     static u8 tbl3[] = { 0, 12, 1, 2 };
@@ -179,9 +186,6 @@ void __GXSetVCD(void)
     unsigned long vl;
     unsigned long vh;
 
-    GX_WRITE_SOME_REG4(8, 0x50, gx->vcdLo, -12);
-    GX_WRITE_SOME_REG4(8, 0x60, gx->vcdHi, -12);
-    __GXXfVtxSpecs();
     if (gx->vNum != 0) {
         vl = gx->vcdLo;
         vh = gx->vcdHi;
@@ -195,7 +199,7 @@ void __GXSetVCD(void)
         vlm += (u8) GET_REG_FIELD(vl, 1, 7);
         vlm += (u8) GET_REG_FIELD(vl, 1, 8);
         vlm += tbl3[(u8) GET_REG_FIELD(vl, 2, 9)];
-        b = (gx->hasBiNrms << 1) + 1;
+        b = (GET_REG_FIELD(gx->vatA[0], 1, 9) == 1) ? 3 : 1;
         vlm += tbl3[(u8) GET_REG_FIELD(vl, 2, 11)] * b;
         vlm += tbl1[(u8) GET_REG_FIELD(vl, 2, 13)];
         vlm += tbl1[(u8) GET_REG_FIELD(vl, 2, 15)];

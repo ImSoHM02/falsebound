@@ -336,6 +336,20 @@ GXRenderModeObj GXPal524IntAa = { 4,
                                   { 3, 2, 9, 6, 3, 10, 3, 2, 9, 6, 3, 10,
                                     9, 2, 3, 6, 9, 10, 9, 2, 3, 6, 9, 10 },
                                   { 4, 8, 12, 16, 12, 8, 4 } };
+GXRenderModeObj GXEurgb60Hz480IntDf = { VI_TVMODE_EURGB60_INT,
+                                       640,
+                                       480,
+                                       480,
+                                       40,
+                                       0,
+                                       640,
+                                       480,
+                                       1,
+                                       0,
+                                       0,
+                                       { 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+                                         6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 },
+                                       { 8, 8, 10, 12, 10, 8, 8 } };
 GXRenderModeObj GXRmHW = { 1,
                            320,
                            240,
@@ -493,8 +507,10 @@ u32 GXSetDispCopyYScale(f32 vscale)
 {
     u8 enable;
     u32 iScale;
-    f32 fScale;
+    u32 tmp;
+    u32 iht;
     u32 ht;
+    u32 newHt;
     u32 reg;
 
     CHECK_GXBEGIN(0x49B, "GXSetDispCopyYScale");
@@ -503,8 +519,8 @@ u32 GXSetDispCopyYScale(f32 vscale)
                   "GXSetDispCopyYScale: Vertical scale must be >= 1.0");
 
     iScale = (u32) (256.0f / vscale) & 0x1FF;
-    fScale = 256.0f / (f32) iScale;
     enable = (iScale != 256);
+    tmp = iScale;
 
     reg = 0;
     SET_REG_FIELD(0x4A6, reg, 9, 0, iScale);
@@ -512,8 +528,21 @@ u32 GXSetDispCopyYScale(f32 vscale)
     GX_WRITE_RAS_REG(reg);
     gx->bpSent = 0;
     SET_REG_FIELD(0x4AB, gx->cpDisp, 1, 10, enable);
-    ht = GET_REG_FIELD(gx->cpDispSize, 10, 10) + 1;
-    return ht * fScale;
+    iht = GET_REG_FIELD(gx->cpDispSize, 10, 10);
+    ht = iht + 1;
+    newHt = ((iht * 256) / iScale) + 1;
+    if (iScale > 128 && iScale < 256) {
+        while ((tmp & 1) == 0) {
+            tmp >>= 1;
+        }
+        if (ht % tmp == 0) {
+            newHt++;
+        }
+    }
+    if (newHt > 1024) {
+        newHt = 1024;
+    }
+    return newHt;
 }
 
 void GXSetCopyClear(GXColor clear_clr, u32 clear_z)

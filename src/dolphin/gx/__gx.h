@@ -154,6 +154,7 @@
 /* GXAttr.c */
 
 void __GXSetVCD(void);
+void __GXCalculateVLim(void);
 void __GXSetVAT(void);
 
 /* GXBump.c */
@@ -263,14 +264,15 @@ struct __GXData_struct {
     unsigned long tMode0[8];     // offset 0x47C, size 0x20
     unsigned long texmapId[16];  // offset 0x49C, size 0x40
     unsigned long tcsManEnab;    // offset 0x4DC, size 0x4
-    GXPerf0 perf0;               // offset 0x4E0, size 0x4
-    GXPerf1 perf1;               // offset 0x4E4, size 0x4
-    unsigned long perfSel;       // offset 0x4E8, size 0x4
-    unsigned char inDispList;    // offset 0x4EC, size 0x1
-    unsigned char dlSaveContext; // offset 0x4ED, size 0x1
-    unsigned char dirtyVAT;      // offset 0x4EE, size 0x1
-    unsigned long dirtyState;    // offset 0x4F0, size 0x4
-}; // size = 0x4F4
+    unsigned long tevTcEnab;     // offset 0x4E0, size 0x4
+    GXPerf0 perf0;               // offset 0x4E4, size 0x4
+    GXPerf1 perf1;               // offset 0x4E8, size 0x4
+    unsigned long perfSel;       // offset 0x4EC, size 0x4
+    unsigned char inDispList;    // offset 0x4F0, size 0x1
+    unsigned char dlSaveContext; // offset 0x4F1, size 0x1
+    unsigned char dirtyVAT;      // offset 0x4F2, size 0x1
+    unsigned long dirtyState;    // offset 0x4F4, size 0x4
+}; // size = 0x4F8
 
 extern struct __GXData_struct* gx;
 extern u16* __memReg;
