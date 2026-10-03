@@ -1,6 +1,5 @@
 // Adapted from doldecomp/melee libs/dolphin/src/dolphin/card/CARDUnlock.c @ 3a2a8c0
 #include <dolphin.h>
-#include <stdlib.h>
 
 #include "__card.h"
 #include <dolphin/card.h>
@@ -37,6 +36,20 @@ static u8 CardData[352] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00,
 };
+
+// the SDK carries its own copy of the C library's LCG
+static volatile u32 next = 1;
+
+static inline void srand(u32 seed)
+{
+    next = seed;
+}
+
+static inline int rand(void)
+{
+    next = next * 1103515245 + 12345;
+    return (u32) (next / 65536) % 32768;
+}
 
 // functions
 static u32 exnor_1st(u32 data, u32 rshift);

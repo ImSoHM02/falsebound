@@ -5,7 +5,6 @@
 #include "os/__os.h"
 #include <dolphin/card.h>
 
-#define formatStep mountStep // huh?
 
 // functions
 static void FormatCallback(s32 chan, s32 result);

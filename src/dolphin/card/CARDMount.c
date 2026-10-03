@@ -24,6 +24,45 @@ static u32 LatencyTable[8] = {
 static s32 DoMount(s32 chan);
 static void DoUnmount(s32 chan, s32 result);
 
+static BOOL IsCard(u32 id)
+{
+    u32 size;
+    s32 sectorSize;
+
+    if (id & 0xFFFF0000) {
+        if (id != 0x80000004 || __CARDVendorID == 0xFFFF) {
+            return FALSE;
+        }
+    }
+
+    if (id & 3) {
+        return FALSE;
+    }
+
+    size = id & 0xFC;
+    switch (size) {
+    case 4:
+    case 8:
+    case 16:
+    case 32:
+    case 64:
+    case 128:
+        break;
+    default:
+        return FALSE;
+    }
+
+    sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
+    if (sectorSize == 0) {
+        return FALSE;
+    }
+
+    if ((size * 1024 * 1024 / 8) / sectorSize < 8) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
 BOOL CARDProbe(long chan)
 {
     if (GameChoice & 0x80) {
@@ -72,9 +111,7 @@ s32 CARDProbeEx(s32 chan, s32* memSize, s32* sectorSize)
         result = CARD_RESULT_WRONGDEVICE;
     } else if (!EXIGetID(chan, 0, &id)) {
         result = CARD_RESULT_BUSY;
-    } else if ((id == 0x80000004 && __CARDVendorID != 0xFFFF) ||
-               !(id & 0xFFFF0000) && !(id & 3))
-    {
+    } else if (IsCard(id)) {
         if (memSize) {
             *memSize = (s32) (id & 0xfc);
         }
@@ -107,9 +144,7 @@ static s32 DoMount(s32 chan)
     if (card->mountStep == 0) {
         if (EXIGetID(chan, 0, &id) == 0) {
             result = CARD_RESULT_NOCARD;
-        } else if ((id == 0x80000004 && __CARDVendorID != 0xFFFF) ||
-                   (!(id & 0xFFFF0000) && !(id & 3)))
-        {
+        } else if (IsCard(id)) {
             result = CARD_RESULT_READY;
         } else {
             result = CARD_RESULT_WRONGDEVICE;
@@ -127,10 +162,6 @@ static s32 DoMount(s32 chan)
             (u16) ((card->size * 1024 * 1024 / 8) / card->sectorSize);
         card->latency = LatencyTable[(id & 0x00000700) >> 8];
 
-        if (card->sectorSize == 0 || card->cBlock < 8) {
-            result = -2;
-            goto error;
-        }
         result = __CARDClearStatus(chan);
         if (result < 0) {
             goto error;
