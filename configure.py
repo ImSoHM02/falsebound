@@ -467,18 +467,26 @@ config.warn_missing_source = False
 #   emits its functions in the reverse of source order, which is what deferred
 #   inlining does (plain -inline auto keeps source order). Function bodies are
 #   identical either way.
-# - Runtime/NMWException.cp and Runtime/Gecko_ExceptionPPC.cp use
-#   -Cpp_exceptions on -RTTI on: the original has exception tables (extab and
-#   extabindex) for their functions and an 8-byte RTTI record for std::exception
-#   in .sdata. A small std::exception test compiled with GC/1.3 emits both only
-#   with those two flags (mangled names such as __dt__Q23std9exceptionFv and
-#   __vt__Q23std9exception match the symbols too). Other units keep the base
-#   -Cpp_exceptions off -RTTI off (their functions have no exception tables).
-# - Runtime/NMWException.cp also uses -inline noauto: with auto inlining the
-#   deleting destructor of std::exception inlines operator delete, which the
-#   original does not do (operator delete is the first function of the unit).
-#   Its sdata still differs: the original has the RTTI record before the two
-#   handler pointers, the compiler emits it after them.
+# - Runtime/New.cp, Runtime/exception.cp, Runtime/NMWException.cp and
+#   Runtime/Gecko_ExceptionPPC.cp use -Cpp_exceptions on -RTTI on: the original
+#   has exception tables (extab and extabindex) for their functions and an
+#   8-byte RTTI record for std::exception in .sdata. A small std::exception
+#   test compiled with GC/1.3 emits both only with those two flags (mangled
+#   names such as __dt__Q23std9exceptionFv and __vt__Q23std9exception match
+#   the symbols too). Other units keep the base -Cpp_exceptions off -RTTI off
+#   (their functions have no exception tables).
+# - The first eight functions after global_destructor_chain.c are three units,
+#   not one NMWException.cp: New.cp (operator delete only), exception.cp
+#   (std::exception's destructor and what(), with its vtable, RTTI record and
+#   name strings) and NMWException.cp proper (__throw_catch_compare and the
+#   terminate/unexpected handlers). As one unit the .sdata order could not be
+#   reproduced: the original has the RTTI record before the two handler
+#   pointers and MWCC always emits RTTI after every static of the translation
+#   unit (only a typeid or dynamic_cast earlier in the file moves it, and no
+#   code in the unit does either). The split also removes the need for
+#   -inline noauto, which the single unit had because the deleting destructor
+#   inlined operator delete; across units there is nothing to inline. The names
+#   New.cp and exception.cp are provisional, the boundaries are inferred.
 # - Runtime/global_destructor_chain.c keeps __register_global_object under
 #   #pragma force_active: nothing in the DOL references it, yet the original
 #   link kept it. A force_active entry in config.yml would do the same.
@@ -676,7 +684,9 @@ config.libs = [
         [
             Object(Matching, "Runtime/__va_arg.c"),
             Object(Matching, "Runtime/global_destructor_chain.c"),
-            Object(NonMatching, "Runtime/NMWException.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on", "-inline noauto"]),
+            Object(Matching, "Runtime/New.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
+            Object(Matching, "Runtime/exception.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
+            Object(Matching, "Runtime/NMWException.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
             Object(Matching, "Runtime/runtime.c"),
             Object(Matching, "Runtime/__init_cpp_exceptions.cpp"),
             Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
