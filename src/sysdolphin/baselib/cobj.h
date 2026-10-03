@@ -223,7 +223,10 @@ void HSD_CObjInit(HSD_CObj* cobj, HSD_CObjDesc* desc);
 HSD_CObj* HSD_CObjLoadDesc(HSD_CObjDesc* desc);
 void HSD_CObjSetDefaultClass(HSD_ClassInfo* info);
 
-static inline MtxPtr HSD_CObjGetViewingMtxPtrDirect(HSD_CObj* cobj)
+#if !defined(__MWERKS__)
+static
+#endif
+    inline MtxPtr HSD_CObjGetViewingMtxPtrDirect(HSD_CObj* cobj)
 {
     return cobj->view_mtx;
 }

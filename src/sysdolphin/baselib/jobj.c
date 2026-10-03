@@ -26,12 +26,12 @@ double acos(double);
 void JObjInfoInit(void);
 HSD_JObjInfo hsdJObj = { JObjInfoInit };
 
-static HSD_ClassInfo* default_class;
-static HSD_SList* ufc_callbacks;
-static void (*dptcl_callback)(int, int lo, int hi, HSD_JObj* jobj);
-static void (*jsound_callback)(s32);
-static void (*ptcltgt_callback)(HSD_JObj*, s32);
 static HSD_JObj* current_jobj;
+static void (*ptcltgt_callback)(HSD_JObj*, s32);
+static void (*jsound_callback)(s32);
+static void (*dptcl_callback)(int, int lo, int hi, HSD_JObj* jobj);
+static HSD_SList* ufc_callbacks;
+static HSD_ClassInfo* default_class;
 
 void HSD_JObjCheckDepend(HSD_JObj* jobj)
 {
@@ -56,14 +56,6 @@ void HSD_JObjCheckDepend(HSD_JObj* jobj)
         }
 }
 
-void(HSD_JObjSetMtxDirty)(HSD_JObj* jobj)
-{
-    if (!jobj || HSD_JObjMtxIsDirty(jobj)) {
-        return;
-    }
-    HSD_JObjSetMtxDirtySub(jobj);
-}
-
 void JObjResetRST(HSD_JObj* jobj, HSD_Joint* joint)
 {
     if (jobj == NULL || joint == NULL) {
@@ -75,7 +67,9 @@ void JObjResetRST(HSD_JObj* jobj, HSD_Joint* joint)
     jobj->scale = joint->scale;
     jobj->translate = joint->position;
     if (!(jobj->flags & JOBJ_MTX_INDEP_SRT)) {
-        HSD_JObjSetMtxDirty(jobj);
+        if (jobj != NULL && !HSD_JObjMtxIsDirty(jobj)) {
+            HSD_JObjSetMtxDirtySub(jobj);
+        }
     }
 }
 
@@ -134,6 +128,14 @@ void HSD_JObjWalkTree(HSD_JObj* jobj, HSD_JObjWalkTreeCallback cb,
             child = child->next;
         }
     }
+}
+
+void(HSD_JObjSetMtxDirty)(HSD_JObj* jobj)
+{
+    if (!jobj || HSD_JObjMtxIsDirty(jobj)) {
+        return;
+    }
+    HSD_JObjSetMtxDirtySub(jobj);
 }
 
 static inline bool has_scl(HSD_JObj* jobj)
@@ -582,7 +584,8 @@ static void JObjMakeInstanceMtx(Mtx vmtx, HSD_JObj* jobj, Mtx mtx)
     }
 }
 
-void HSD_JObjDispAll(HSD_JObj* jobj, Mtx vmtx, u32 flags, u32 rendermode)
+void HSD_JObjDispAll(HSD_JObj* jobj, Mtx vmtx, HSD_TrspMask flags,
+                     u32 rendermode)
 {
     if (jobj != NULL) {
         if (jobj->flags & JOBJ_INSTANCE) {
@@ -597,10 +600,8 @@ void HSD_JObjDispAll(HSD_JObj* jobj, Mtx vmtx, u32 flags, u32 rendermode)
                 HSD_JObjDisp(jobj, vmtx, flags, rendermode);
             }
             if (jobj->flags & (flags << 0x1C)) {
-                HSD_JObj* child = jobj->child;
-                while (child != NULL) {
-                    HSD_JObjDispAll(child, vmtx, flags, rendermode);
-                    child = child->next;
+                for (jobj = jobj->child; jobj != NULL; jobj = jobj->next) {
+                    HSD_JObjDispAll(jobj, vmtx, flags, rendermode);
                 }
             }
         }
@@ -679,13 +680,13 @@ HSD_JObj* HSD_JObjLoadJoint(HSD_Joint* arg0)
     return jobj;
 }
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static char unused1[] = "jobj_root";
-static char unused2[] = "jobj_root == NULL";
-#pragma pop
-#endif
+/* Not in the DOL (the linker strips it); only its string literals survive in
+ * .data. Kept so those strings stay in their original place. */
+void HSD_JObjCheckRoot_unused(HSD_JObj* jobj_root)
+{
+    HSD_ASSERT(0, jobj_root);
+    HSD_ASSERT(0, jobj_root == NULL);
+}
 
 void HSD_JObjResolveRefs(HSD_JObj* jobj, HSD_Joint* joint)
 {
@@ -1545,22 +1546,30 @@ void JObjAmnesia(HSD_ClassInfo* info)
     HSD_OBJECT_PARENT_INFO(&hsdJObj)->amnesia(info);
 }
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static char unused3[] = "jobj[%d,%d]";
-static char unused4[] = "SKELETON_ROOT ";
-static char unused5[] = "SKELETON ";
-static char unused6[] = "ENVELOPE_MODEL ";
-static char unused7[] = "EFFECTOR ";
-static char unused8[] = "  rot(L): ";
-static char unused9[] = "  sca(L): ";
-static char unused10[] = "  tra(L): ";
-static char unused11[] = "  rot(G): ";
-static char unused12[] = "  sca(G): ";
-static char unused13[] = "  tra(G): ";
-#pragma pop
-#endif
+/* Not in the DOL (the linker strips it); only its string literals survive in
+ * .data. Kept so those strings stay in their original place. */
+void HSD_JObjPrintInfo_unused(HSD_JObj* jobj, int depth, int index)
+{
+    OSReport("jobj[%d,%d]", depth, index);
+    if (jobj->flags & JOBJ_SKELETON_ROOT) {
+        OSReport("SKELETON_ROOT ");
+    }
+    if (jobj->flags & JOBJ_SKELETON) {
+        OSReport("SKELETON ");
+    }
+    if (jobj->flags & JOBJ_ENVELOPE_MODEL) {
+        OSReport("ENVELOPE_MODEL ");
+    }
+    if (jobj->flags & JOBJ_EFFECTOR) {
+        OSReport("EFFECTOR ");
+    }
+    OSReport("  rot(L): ");
+    OSReport("  sca(L): ");
+    OSReport("  tra(L): ");
+    OSReport("  rot(G): ");
+    OSReport("  sca(G): ");
+    OSReport("  tra(G): ");
+}
 
 void JObjInfoInit(void)
 {
@@ -1578,9 +1587,3 @@ void JObjInfoInit(void)
     HSD_JOBJ_INFO(&hsdJObj)->update = (HSD_ObjUpdateFunc) JObjUpdateFunc;
 }
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static u32 unused14[6] = { 0 };
-#pragma pop
-#endif
