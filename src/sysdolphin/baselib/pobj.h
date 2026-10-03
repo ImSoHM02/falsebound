@@ -30,6 +30,7 @@ struct HSD_PObj {
         HSD_ShapeSet* shape_set;
         HSD_SList* envelope_list;
     } u;
+    HSD_AObj* aobj;
 };
 
 /// Envelopes of one vertex matrix, up to one with a null joint.
@@ -89,7 +90,6 @@ struct HSD_ShapeSet {
         f32* bp;
         f32 bl;
     } blend;
-    HSD_AObj* aobj;
 };
 
 struct HSD_ShapeSetDesc {
@@ -119,6 +119,7 @@ struct HSD_PObjInfo {
     void (*disp)(HSD_PObj* pobj, Mtx vmtx, Mtx pmtx, u32 rendermode);
     void (*setup_mtx)(HSD_PObj* pobj, Mtx vmtx, Mtx pmtx, u32 rendermode);
     s32 (*load)(HSD_PObj* pobj, HSD_PObjDesc* desc);
+    HSD_ObjUpdateFunc update;
 };
 
 extern HSD_PObjInfo hsdPObj;
@@ -132,7 +133,7 @@ void HSD_PObjSetDefaultClass(HSD_PObjInfo* info);
 HSD_PObj* HSD_PObjAlloc(void);
 void HSD_PObjFree(HSD_PObj*);
 
-u32 HSD_PObjGetFlags(HSD_PObj* pobj);
+void HSD_PObjSetFlags(HSD_PObj* pobj, u32 flags);
 void HSD_PObjRemoveAnimAllByFlags(HSD_PObj* pobj, u32 flags);
 void HSD_PObjReqAnimByFlags(HSD_PObj* pobj, f32 startframe, u32 flags);
 void HSD_PObjReqAnimAllByFlags(HSD_PObj* pobj, f32 startframe, u32 flags);

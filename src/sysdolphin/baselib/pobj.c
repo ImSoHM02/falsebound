@@ -10,6 +10,7 @@
 #include "displayfunc.h"
 #include "forward.h"
 #include "id.h"
+#include "initialize.h"
 #include "jobj.h"
 #include "memory.h"
 #include "mtx.h"
@@ -40,12 +41,11 @@ static struct mtx_mark_t {
     u32 mark;
 } mtx_mark[2];
 
-u32 HSD_PObjGetFlags(HSD_PObj* pobj)
+void HSD_PObjSetFlags(HSD_PObj* pobj, u32 flags)
 {
     if (pobj != NULL) {
-        return pobj->flags;
+        pobj->flags |= flags;
     }
-    return 0;
 }
 
 void HSD_PObjRemoveAnimByFlags(HSD_PObj* pobj, u32 flags)
@@ -54,10 +54,9 @@ void HSD_PObjRemoveAnimByFlags(HSD_PObj* pobj, u32 flags)
         return;
     }
 
-    if (flags & POBJ_ANIM && pobj_type(pobj) == POBJ_SHAPEANIM) {
-        HSD_ShapeSet* shape_set = pobj->u.shape_set;
-        HSD_AObjRemove(shape_set->aobj);
-        shape_set->aobj = NULL;
+    if (flags & POBJ_ANIM) {
+        HSD_AObjRemove(pobj->aobj);
+        pobj->aobj = NULL;
     }
 }
 
@@ -76,20 +75,13 @@ void HSD_PObjRemoveAnimAllByFlags(HSD_PObj* pobj, u32 flags)
 
 void HSD_PObjAddAnim(HSD_PObj* pobj, HSD_ShapeAnim* shapeanim)
 {
-    HSD_ShapeSet* st;
     if (pobj == NULL) {
         return;
     }
-    HSD_ASSERT(247, pobj_type(pobj) == POBJ_SHAPEANIM && pobj->u.shape_set);
-    if (shapeanim == NULL) {
-        return;
+    if (pobj->aobj != NULL) {
+        HSD_AObjRemove(pobj->aobj);
     }
-
-    st = pobj->u.shape_set;
-    if (st->aobj) {
-        HSD_AObjRemove(st->aobj);
-    }
-    st->aobj = HSD_AObjLoadDesc(shapeanim->aobjdesc);
+    pobj->aobj = HSD_AObjLoadDesc(shapeanim->aobjdesc);
 }
 
 void HSD_PObjAddAnimAll(HSD_PObj* pobj, HSD_ShapeAnim* shapeanim)
@@ -113,8 +105,8 @@ void HSD_PObjReqAnimByFlags(HSD_PObj* pobj, f32 startframe, u32 flags)
         return;
     }
 
-    if (flags & POBJ_ANIM && pobj_type(pobj) == POBJ_SHAPEANIM) {
-        HSD_AObjReqAnim(pobj->u.shape_set->aobj, startframe);
+    if (flags & POBJ_ANIM) {
+        HSD_AObjReqAnim(pobj->aobj, startframe);
     }
 }
 
@@ -155,8 +147,8 @@ static void PObjUpdateFunc(void* obj, int type, HSD_ObjData* val)
 
 void HSD_PObjAnim(HSD_PObj* pobj)
 {
-    if (pobj != NULL && pobj_type(pobj) == POBJ_SHAPEANIM) {
-        HSD_AObjInterpretAnim(pobj->u.shape_set->aobj, pobj, PObjUpdateFunc);
+    if (pobj != NULL) {
+        HSD_AObjInterpretAnim(pobj->aobj, pobj, HSD_POBJ_METHOD(pobj)->update);
     }
 }
 
@@ -247,7 +239,6 @@ static void HSD_ShapeSetRemove(HSD_ShapeSet* shape_set)
         HSD_Free(shape_set->blend.bp);
     }
 
-    HSD_AObjRemove(shape_set->aobj);
     HSD_ShapeSetFree(shape_set);
 }
 
@@ -274,7 +265,6 @@ static HSD_ShapeSet* loadShapeSetDesc(HSD_ShapeSetDesc* sdesc)
     } else {
         shape_set->blend.bl = 0.0f;
     }
-    shape_set->aobj = NULL;
     return shape_set;
 }
 
@@ -1261,6 +1251,9 @@ static void PObjRelease(HSD_Class* o)
 {
     HSD_PObj* pobj = HSD_POBJ(o);
 
+    if (pobj->aobj != NULL) {
+        HSD_AObjRemove(pobj->aobj);
+    }
     switch (pobj_type(pobj)) {
     case POBJ_SHAPEANIM:
         HSD_ShapeSetRemove(pobj->u.shape_set);
@@ -1283,10 +1276,17 @@ static void PObjAmnesia(HSD_ClassInfo* info)
         default_class = NULL;
     }
     if (info == HSD_CLASS_INFO(&hsdPObj)) {
-        vertex_buffer = NULL;
-        vertex_buffer_size = 0;
-        normal_buffer = NULL;
-        normal_buffer_size = 0;
+        void* lo;
+        void* hi;
+        HSD_GetNextArena(&lo, &hi);
+        if (lo <= (void*) vertex_buffer && (void*) vertex_buffer < hi) {
+            vertex_buffer = NULL;
+            vertex_buffer_size = 0;
+        }
+        if (lo <= (void*) vertex_buffer && (void*) vertex_buffer < hi) {
+            normal_buffer = NULL;
+            normal_buffer_size = 0;
+        }
         prev_vtxdesclist_array = NULL;
         prev_vtxdesc = NULL;
     }
@@ -1303,4 +1303,5 @@ static void PObjInfoInit(void)
     HSD_POBJ_INFO(&hsdPObj)->disp = HSD_PObjDisp;
     HSD_POBJ_INFO(&hsdPObj)->setup_mtx = PObjSetupMtx;
     HSD_POBJ_INFO(&hsdPObj)->load = PObjLoad;
+    HSD_POBJ_INFO(&hsdPObj)->update = PObjUpdateFunc;
 }

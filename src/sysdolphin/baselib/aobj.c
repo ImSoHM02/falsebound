@@ -23,10 +23,10 @@ double fmod(double, double);
 
 HSD_ObjAllocData aobj_alloc_data;
 
-static HSD_SList* endcallback_list;
-
 static s32 HSD_AObj_804D762C;
 static s32 HSD_AObj_804D7630;
+
+static HSD_SList* endcallback_list;
 
 void HSD_AObjInitAllocData(void)
 {
@@ -373,12 +373,11 @@ static void LObjForeachAnim(HSD_LObj* lobj, HSD_TypeMask mask, Event func,
 static void PObjForeachAnim(HSD_PObj* pobj, HSD_TypeMask mask, Event func,
                             AObj_Arg_Type arg_type, callbackArg* arg)
 {
-    if (mask & POBJ_MASK && pobj != NULL &&
-        pobj_type(pobj) == POBJ_SHAPEANIM && pobj->u.shape_set != NULL &&
-        pobj->u.shape_set->aobj != NULL)
-    {
-        callbackForeachFunc(pobj->u.shape_set->aobj, pobj, POBJ_TYPE, func,
-                            arg_type, arg);
+    for (; pobj != NULL; pobj = pobj->next) {
+        if (mask & POBJ_MASK && pobj->aobj != NULL) {
+            callbackForeachFunc(pobj->aobj, pobj, POBJ_TYPE, func, arg_type,
+                                arg);
+        }
     }
 }
 
