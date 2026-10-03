@@ -647,7 +647,7 @@ config.libs = [
             Object(Matching, "MetroTRK/mainloop.c"),
             Object(Matching, "MetroTRK/nubevent.c"),
             Object(Matching, "MetroTRK/nubinit.c"),
-            Object(NonMatching, "MetroTRK/msg.c"),
+            Object(Matching, "MetroTRK/msg.c"),
             Object(Matching, "MetroTRK/msgbuf.c"),
             Object(Matching, "MetroTRK/serpoll.c"),
             Object(Matching, "MetroTRK/usr_put.c"),

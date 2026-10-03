@@ -12,6 +12,7 @@ DSError TRKMessageSend(MessageBuffer* msg)
     int len;
     int err;
     u8 c;
+    u8 c2;
 
     len = msg->fLength;
     for (i = 0; i < len; i++) {
@@ -37,13 +38,19 @@ DSError TRKMessageSend(MessageBuffer* msg)
         }
     }
     if (err == 0) {
-        c = checksum & 0xFFFFFFFFFFFFFFFFu;
-        if (c == 0x7E || c == 0x7D) {
-            err = TRK_WriteUART1(0x7D);
-            c ^= 0x20;
-        }
-        if (err == 0) {
-            err = TRK_WriteUART1(c);
+        for (j = 0; j < 1; j++) {
+            c2 = (u8) checksum;
+            if (c2 == 0x7E || c2 == 0x7D) {
+                err = TRK_WriteUART1(0x7D);
+                c2 ^= 0x20;
+                if (err != 0) {
+                    break;
+                }
+            }
+            err = TRK_WriteUART1(c2);
+            if (err != 0) {
+                break;
+            }
         }
     }
     if (err == 0) {
