@@ -20,14 +20,14 @@ HSD_LObjInfo hsdLObj = { LObjInfoInit };
 
 static HSD_LObjInfo* default_class = NULL;
 
-static HSD_SList* current_lights;
+static HSD_SList* current_lights = NULL;
 static HSD_LObj* active_lights[MAX_GXLIGHT];
 static s32 nb_active_lights = 0;
 
-static s32 lightmask_diffuse;
-static s32 lightmask_specular;
-static s32 lightmask_attnfunc;
-static s32 lightmask_alpha;
+static s32 lightmask_diffuse = 0;
+static s32 lightmask_specular = 0;
+static s32 lightmask_attnfunc = 0;
+static s32 lightmask_alpha = 0;
 
 u32 HSD_LObjGetFlags(HSD_LObj* lobj)
 {
@@ -106,6 +106,8 @@ HSD_LObj* HSD_LObjGetActiveByID(GXLightID id)
     }
 }
 
+/// `int`, not `s32` (= long under MWCC): with a `long` index the address of
+/// `active_lights` is not shared with the clear loop in HSD_LObjSetupInit.
 HSD_LObj* HSD_LObjGetActiveByIndex(int idx)
 {
     if (0 <= idx && idx < MAX_GXLIGHT - 1) {
@@ -464,8 +466,8 @@ static void setup_spot_lightobj(HSD_LObj* lobj, Mtx mtx)
         f32 ref_br = lobj->u.point.ref_br;
         f32 ref_dist = lobj->u.point.ref_dist;
         f32 cutoff = lobj->u.point.cutoff;
-        s32 spot_func = lobj->u.spot.spot_func;
-        s32 dist_func = lobj->u.spot.dist_func;
+        GXSpotFn spot_func = lobj->u.spot.spot_func;
+        GXDistAttnFn dist_func = lobj->u.spot.dist_func;
 
         GXInitLightDistAttn(&lobj->lightobj, ref_dist, ref_br, dist_func);
         GXInitLightDistAttn(&lobj->spec_lightobj, ref_dist, ref_br, dist_func);
@@ -476,7 +478,7 @@ static void setup_spot_lightobj(HSD_LObj* lobj, Mtx mtx)
 void HSD_LObjSetupInit(HSD_CObj* cobj)
 {
     MtxPtr vmtx;
-    int i, num, idx;
+    int i, idx;
     HSD_SList* list;
 
     idx = 0;
@@ -485,7 +487,7 @@ void HSD_LObjSetupInit(HSD_CObj* cobj)
     lightmask_specular = GX_LIGHT_NULL;
     lightmask_attnfunc = GX_LIGHT_NULL;
     lightmask_alpha = GX_LIGHT_NULL;
-    vmtx = cobj->view_mtx;
+    vmtx = HSD_CObjGetViewingMtxPtrDirect(cobj);
 
     for (i = 0; i < MAX_GXLIGHT; i++) {
         active_lights[i] = NULL;
@@ -555,22 +557,27 @@ void HSD_LObjSetupInit(HSD_CObj* cobj)
         }
     }
 
-    num = HSD_LObjGetNbActive();
-    for (i = 0; idx < MAX_GXLIGHT - 1 && i < num; i++) {
-        HSD_LObj* lobj = HSD_LObjGetActiveByIndex(i);
+    /* `num` is block-scoped: this decides the register order of the loop
+     * variables below. */
+    {
+        s32 num = HSD_LObjGetNbActive();
 
-        if (lobj != NULL && (lobj->flags & LOBJ_SPECULAR) &&
-            (lobj->flags & (LOBJ_DIFFUSE | LOBJ_ALPHA)))
-        {
-            setup_spec_lightobj(lobj, vmtx, HSD_Index2LightID(idx++));
+        for (i = 0; idx < MAX_GXLIGHT - 1 && i < num; i++) {
+            HSD_LObj* lobj = HSD_LObjGetActiveByIndex(i);
+
+            if (lobj != NULL && (lobj->flags & LOBJ_SPECULAR) &&
+                (lobj->flags & (LOBJ_DIFFUSE | LOBJ_ALPHA)))
+            {
+                setup_spec_lightobj(lobj, vmtx, HSD_Index2LightID(idx++));
+            }
         }
-    }
 
-    for (i = 0; i < num; i++) {
-        HSD_LObj* lobj = HSD_LObjGetActiveByIndex(i);
+        for (i = 0; i < num; i++) {
+            HSD_LObj* lobj = HSD_LObjGetActiveByIndex(i);
 
-        if (lobj != NULL) {
-            HSD_LObjSetup(lobj, lobj->color, lobj->shininess);
+            if (lobj != NULL) {
+                HSD_LObjSetup(lobj, lobj->color, lobj->shininess);
+            }
         }
     }
 }
