@@ -3777,6 +3777,7 @@ lbl_80195DC4 = .bss:0x80195DC4; // type:object size:0x4 data:4byte
 lbl_80195DC8 = .bss:0x80195DC8; // type:object size:0x1B4 data:4byte
 lbl_80195F7C = .bss:0x80195F7C; // type:object size:0x104 data:4byte
 DriveInfo = .bss:0x80196080; // type:object size:0x20 scope:local
+DriveBlock = .bss:0x801960A0; // type:object size:0x30 scope:local
 OSErrorTable = .bss:0x801960D0; // type:object size:0x40 scope:global
 lbl_80196120 = .bss:0x80196120; // type:object size:0x20
 Scb = .bss:0x80196140; // type:object size:0x54 scope:local data:4byte

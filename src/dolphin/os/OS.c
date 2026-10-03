@@ -50,12 +50,18 @@ void __OSDBJUMPEND(void);
 #define NOP 0x60000000
 
 u64 __OSStartTime;
+BOOL __OSInIPL;
+u32 __OSSavedRegionStart;
+u32 __OSSavedRegionEnd;
 static struct OSBootInfo_s* BootInfo;
 static unsigned long* BI2DebugFlag;
 static u32 BI2DebugFlagHolder;
+BOOL __OSIsGcam = FALSE;
 static double ZeroF;
 static int AreWeInitialized;
 static void (**OSExceptionTable)(unsigned char, struct OSContext*);
+static DVDDriveInfo DriveInfo ATTRIBUTE_ALIGN(32);
+static DVDCommandBlock DriveBlock;
 
 // functions
 static asm void __OSInitFPRs(void);
@@ -119,28 +125,48 @@ unsigned long OSGetConsoleType() {
 
 static void ClearArena(void)
 {
-    if (OSGetResetCode() != 0x80000000) {
-        memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
-    } else {
-        u32 boot_region_start = BOOT_REGION_START;
-        u32 boot_region_end = BOOT_REGION_END;
+    u32 end, start;
 
-        if (boot_region_start == 0) {
+    if (OSGetResetCode() != 0x80000000) {
+        __OSSavedRegionStart = 0;
+        __OSSavedRegionEnd = 0;
+        memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
+        return;
+    }
+
+    start = BOOT_REGION_START;
+    end = BOOT_REGION_END;
+    __OSSavedRegionStart = start;
+    __OSSavedRegionEnd = end;
+
+    if (start == 0) {
+        memset(OSGetArenaLo(), 0, (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
+        return;
+    }
+
+    if ((u32) OSGetArenaLo() < __OSSavedRegionStart) {
+        if ((u32) OSGetArenaHi() <= __OSSavedRegionStart) {
             memset(OSGetArenaLo(), 0,
                    (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
-        } else if ((u32) OSGetArenaLo() < boot_region_start) {
-            if ((u32) OSGetArenaHi() <= boot_region_start) {
-                memset(OSGetArenaLo(), 0,
-                       (u32) OSGetArenaHi() - (u32) OSGetArenaLo());
-            } else {
-                memset(OSGetArenaLo(), 0,
-                       boot_region_start - (u32) OSGetArenaLo());
-                if ((u32) OSGetArenaHi() > boot_region_end) {
-                    memset((void*) boot_region_end, 0,
-                           (u32) OSGetArenaHi() - boot_region_end);
-                }
-            }
+            return;
         }
+        memset(OSGetArenaLo(), 0, __OSSavedRegionStart - (u32) OSGetArenaLo());
+        if ((u32) OSGetArenaHi() > __OSSavedRegionEnd) {
+            memset((void*) __OSSavedRegionEnd, 0,
+                   (u32) OSGetArenaHi() - __OSSavedRegionEnd);
+        }
+    }
+}
+
+static void InquiryCallback(s32 result, DVDCommandBlock* block)
+{
+    switch (block->state) {
+    case 0:
+        *(u16*) OS_DVD_DEVICECODE = 0x8000 | DriveInfo.deviceCode;
+        break;
+    default:
+        *(u16*) OS_DVD_DEVICECODE = 1;
+        break;
     }
 }
 
@@ -152,6 +178,8 @@ void OSInit() {
         AreWeInitialized = 1;
         __OSStartTime = __OSGetSystemTime();
         OSDisableInterrupts();
+        PPCDisableSpeculation();
+        PPCSetFpNonIEEEMode();
         BootInfo = (struct OSBootInfo_s *)OSPhysicalToCached(0);
         BI2DebugFlag = NULL;
         __DVDLongFileNameFlag = 0;
@@ -197,12 +225,14 @@ void OSInit() {
             BootInfo->consoleType = OS_CONSOLE_RETAIL1;
         }
         BootInfo->consoleType += (__PIRegs[11] & 0xF0000000) >> 28;
-        __OSInitMemoryProtection();
-        OSReport("\nDolphin OS $Revision: 47 $.\n");
+        if (!__OSInIPL) {
+            __OSInitMemoryProtection();
+        }
+        OSReport("\nDolphin OS $Revision: 54 $.\n");
 #if DEBUG
         OSReport("Kernel built : %s %s\n", "May 22 2001", "01:47:06");
 #else
-        OSReport("Kernel built : %s %s\n", "Nov 12 2001", "01:46:17");
+        OSReport("Kernel built : %s %s\n", "Jun  5 2002", "02:09:12");
 #endif
         OSReport("Console Type : ");
 
@@ -241,6 +271,16 @@ void OSInit() {
 
         ClearArena();
         OSEnableInterrupts();
+
+        if (!__OSInIPL) {
+            DVDInit();
+            if (__OSIsGcam) {
+                *(u16*) OS_DVD_DEVICECODE = 0x9000;
+            } else {
+                DCInvalidateRange(&DriveInfo, sizeof(DriveInfo));
+                DVDInquiryAsync(&DriveBlock, &DriveInfo, InquiryCallback);
+            }
+        }
     }
 }
 
@@ -295,10 +335,10 @@ static void OSExceptionInit(void) {
     if (*(u32*)destAddr == 0) // Lomem should be zero cleared only once by BS2
     {
         DBPrintf("Installing OSDBIntegrator\n");
-        memcpy(destAddr, (void*)__OSDBINTSTART, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
-        DCFlushRangeNoSync(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+        memcpy(destAddr, (void*)__OSDBINTSTART, (u32)__OSDBJUMPSTART - (u32)__OSDBINTSTART);
+        DCFlushRangeNoSync(destAddr, (u32)__OSDBJUMPSTART - (u32)__OSDBINTSTART);
         __sync();
-        ICInvalidateRange(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
+        ICInvalidateRange(destAddr, (u32)__OSDBJUMPSTART - (u32)__OSDBINTSTART);
     }
     
     // Copy the right vector into the table
