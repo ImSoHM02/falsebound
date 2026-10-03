@@ -65,6 +65,21 @@ void* memchr(const void* str, int c, size_t len)
     return NULL;
 }
 
+void* __memrchr(const void* str, int c, size_t len)
+{
+    u8 val = (u8) c;
+    u8* p = ((u8*) str) + len;
+    len++;
+
+    while (--len > 0) {
+        if (*--p == val) {
+            return p;
+        }
+    }
+
+    return NULL;
+}
+
 int memcmp(const void* str1, const void* str2, size_t len)
 {
     const u8* s1 = ((const u8*) str1) - 1;

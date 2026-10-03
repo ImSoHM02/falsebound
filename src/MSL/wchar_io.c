@@ -6,7 +6,7 @@ int fwide(FILE* stream, int mode)
 {
     int orientation;
 
-    if (stream->mode.file_kind == __closed_file) {
+    if (stream == NULL || stream->mode.file_kind == __closed_file) {
         return 0;
     }
 

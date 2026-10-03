@@ -2,9 +2,9 @@
 #ifndef MSL_CTYPE_H
 #define MSL_CTYPE_H
 
-extern const unsigned char __ctype_map[];
-extern const unsigned char __lower_map[];
-extern const unsigned char __upper_map[];
+extern unsigned char __ctype_map[];
+extern unsigned char __lower_map[];
+extern unsigned char __upper_map[];
 
 #define EOF -1L
 #define __control_char 0x01

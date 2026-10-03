@@ -8,8 +8,8 @@
 #pragma ANSI_strict off
 #endif
 
-static unsigned int K1 = 0x80808080L; // = K1
-static unsigned int K2 = 0xfefefeffL; // = K2
+#define K1 0x80808080L
+#define K2 0xfefefeffL
 
 size_t(strlen)(const char* s)
 {
@@ -153,6 +153,22 @@ char* strncpy(char* dst, const char* src, size_t n)
     return dst;
 }
 
+char* strcat(char* dst, const char* src)
+{
+    const unsigned char* p = (const unsigned char*) src - 1;
+    unsigned char* q = (unsigned char*) dst - 1;
+
+    while (*++q) {
+    }
+
+    q--;
+
+    while (*++q = *++p) {
+    }
+
+    return dst;
+}
+
 int strcmp(const char* str1, const char* str2)
 {
     /*
@@ -171,7 +187,7 @@ int strcmp(const char* str1, const char* str2)
     r1 = *right;
     result = (int) l1 - (int) r1;
     if (result) {
-        return l1 - r1;
+        return result;
     }
 
     /*

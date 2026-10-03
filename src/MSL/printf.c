@@ -194,6 +194,7 @@ static const char* parse_format(const char* format_string, va_list* arg,
         break;
 
     case 'f':
+    case 'F':
         if (f.argument_options == short_argument ||
             f.argument_options == long_long_argument)
         {
@@ -203,6 +204,21 @@ static const char* parse_format(const char* format_string, va_list* arg,
 
         if (!f.precision_specified) {
             f.precision = 6;
+        }
+        break;
+
+    case 'a':
+    case 'A':
+        if (!f.precision_specified) {
+            f.precision = 0xD;
+        }
+
+        if (f.argument_options == short_argument ||
+            f.argument_options == long_long_argument ||
+            f.argument_options == char_argument)
+        {
+            f.conversion_char = 0xFF;
+            break;
         }
         break;
 
@@ -494,7 +510,6 @@ static void round_decimal(decimal* dec, int new_length)
 
     if (new_length < 0) {
     return_zero:
-        dec->sign = 0;
         dec->exp = 0;
         dec->sig.length = 1;
         *dec->sig.text = '0';
@@ -1029,14 +1044,13 @@ static void* __StringWrite(void* pCtrl, const char* pBuffer, size_t char_num)
 {
     size_t chars;
     __OutStrCtrl* ctrl = (__OutStrCtrl*) pCtrl;
-    void* res;
 
     chars = ((ctrl->CharsWritten + char_num) <= ctrl->MaxCharCount)
                 ? char_num
                 : ctrl->MaxCharCount - ctrl->CharsWritten;
-    res = memcpy(ctrl->CharStr + ctrl->CharsWritten, pBuffer, chars);
+    memcpy(ctrl->CharStr + ctrl->CharsWritten, pBuffer, chars);
     ctrl->CharsWritten += chars;
-    return res;
+    return (void*) 1;
 }
 
 int printf(const char* format, ...)
@@ -1074,13 +1088,17 @@ int vsnprintf(char* s, size_t n, const char* format, va_list arg)
     osc.CharsWritten = 0;
 
     end = __pformatter(&__StringWrite, &osc, format, arg);
-    s[(end < n) ? end : n - 1] = '\0';
+    if (s) {
+        s[(end < n) ? end : n - 1] = 0;
+    }
     return end;
 }
 
-int vsprintf(char* s, const char* format, va_list arg)
+int snprintf(char* s, size_t n, const char* format, ...)
 {
-    return vsnprintf(s, ULONG_MAX, format, arg);
+    va_list args;
+    va_start(args, format);
+    return vsnprintf(s, n, format, args);
 }
 
 int sprintf(char* s, const char* format, ...)

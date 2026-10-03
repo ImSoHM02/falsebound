@@ -5,9 +5,21 @@
 #include "wchar.h"
 
 extern void __stdio_atexit(void);
+extern int fseek(FILE*, long, int);
+extern void* __memrchr(const void*, int, size_t);
 
+size_t __fwrite(const void* buffer, size_t memb_size, size_t num_memb,
+                FILE* file);
+
+// -inline deferred emits functions in reverse source order.
 size_t fwrite(const void* buffer, size_t memb_size, size_t num_memb,
               FILE* file)
+{
+    return __fwrite(buffer, memb_size, num_memb, file);
+}
+
+size_t __fwrite(const void* buffer, size_t memb_size, size_t num_memb,
+                FILE* file)
 {
     unsigned char* cur_ptr;
     size_t num_bytes, rem_bytes, bytes_written;
@@ -25,17 +37,22 @@ size_t fwrite(const void* buffer, size_t memb_size, size_t num_memb,
         return 0;
     }
 
-    if ((int) file->mode.file_kind == __console_file) {
+    if (file->mode.file_kind == __console_file) {
         __stdio_atexit();
     }
 
-    buff = (!file->mode.binary_io ||
-            (int) file->mode.file_kind == __unavailable_file ||
-            file->mode.buffer_mode == 2 || file->mode.buffer_mode == 1);
+    buff = (!file->mode.binary_io || file->mode.buffer_mode == _IOFBF ||
+            file->mode.buffer_mode == _IOLBF);
 
-    if (file->state.io_state == __neutral && file->mode.io_mode & 2) {
-        file->state.io_state = __writing;
-        __prep_buffer(file);
+    if (file->state.io_state == __neutral) {
+        if (file->mode.io_mode & __write) {
+            if (file->mode.io_mode & __append && fseek(file, 0, SEEK_END)) {
+                return 0;
+            }
+
+            file->state.io_state = __writing;
+            __prep_buffer(file);
+        }
     }
 
     if (file->state.io_state != __writing) {
@@ -52,11 +69,19 @@ size_t fwrite(const void* buffer, size_t memb_size, size_t num_memb,
             file->buffer_size - (file->buffer_ptr - file->buffer);
 
         do {
-            unsigned char* nw = 0;
+            unsigned char* newline = 0;
             num_bytes = file->buffer_len;
 
             if (num_bytes > rem_bytes) {
                 num_bytes = rem_bytes;
+            }
+
+            if (file->mode.buffer_mode == _IOLBF && num_bytes != 0) {
+                if ((newline = (unsigned char*) __memrchr(cur_ptr, '\n',
+                                                          num_bytes)) != NULL)
+                {
+                    num_bytes = newline + 1 - cur_ptr;
+                }
             }
 
             if (num_bytes != 0) {
@@ -68,14 +93,10 @@ size_t fwrite(const void* buffer, size_t memb_size, size_t num_memb,
                 file->buffer_len -= num_bytes;
             }
 
-            if (file->buffer_len == 0 &&
-                (int) file->mode.file_kind == __unavailable_file)
+            if (file->buffer_len == 0 || newline != NULL ||
+                file->mode.buffer_mode == _IONBF)
             {
-                bytes_written += rem_bytes;
-                break;
-            }
-            if (file->buffer_len == 0 || (int) file->mode.buffer_mode == 0) {
-                res = __flush_buffer(file, 0);
+                res = __flush_buffer(file, NULL);
 
                 if (res != 0) {
                     file->state.error = 1;
@@ -84,11 +105,10 @@ size_t fwrite(const void* buffer, size_t memb_size, size_t num_memb,
                     break;
                 }
             }
-
         } while (rem_bytes && buff);
     }
 
-    if (rem_bytes && buff == 0) {
+    if (rem_bytes && !buff) {
         unsigned char* save_buf = file->buffer;
         size_t save_size = file->buffer_size;
 
@@ -109,7 +129,7 @@ size_t fwrite(const void* buffer, size_t memb_size, size_t num_memb,
         file->buffer_len = 0;
     }
 
-    if (file->mode.buffer_mode != 2) {
+    if (file->mode.buffer_mode != _IOFBF) {
         file->buffer_len = 0;
     }
 
