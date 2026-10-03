@@ -9,6 +9,7 @@
 #include "debug.h"
 #include "jobj.h"
 #include "list.h"
+#include "lobj.h"
 #include "memory.h"
 #include "mobj.h"
 #include "mtx.h"
@@ -23,6 +24,8 @@
 #include <dolphin/mtx.h>
 
 HSD_ObjAllocData shadow_alloc_data;
+
+double atan2(double, double);
 
 static void makeMatrix(HSD_Shadow* shadow);
 
@@ -278,6 +281,35 @@ void HSD_ShadowEndRender(HSD_Shadow* shadow)
     makeMatrix(shadow);
 }
 
+void HSD_ShadowSetLightPosition(HSD_Shadow* shadow, HSD_LObj* lobj,
+                                float distance)
+{
+    Vec3 eye;
+    Vec3 interest;
+    Vec3 pos;
+
+    HSD_ASSERT(537, shadow);
+    HSD_ASSERT(538, lobj);
+
+    switch (lobj->flags & 3) {
+    case LOBJ_INFINITE:
+        HSD_ASSERT(542, distance > 0.0F);
+        HSD_CObjGetInterest(shadow->camera, &interest);
+        HSD_LObjGetPosition(lobj, &pos);
+        PSVECScale(&pos, &pos, distance / PSVECMag(&pos));
+        PSVECAdd(&interest, &pos, &eye);
+        HSD_CObjSetEyePosition(shadow->camera, &eye);
+        break;
+    case LOBJ_POINT:
+    case LOBJ_SPOT:
+        HSD_LObjGetPosition(lobj, &eye);
+        HSD_CObjSetEyePosition(shadow->camera, &eye);
+        break;
+    default:
+        HSD_ASSERT(558, 0);
+    }
+}
+
 void HSD_ShadowSetActive(HSD_Shadow* shadow, int active)
 {
     HSD_ImageDesc* idesc;
@@ -300,8 +332,6 @@ void HSD_ShadowSetActive(HSD_Shadow* shadow, int active)
         HSD_MObjDeleteShadowTexture(shadow->texture);
     }
 }
-
-static char distAssert[16] = "distance > 0.0F";
 
 void HSD_ShadowAddObject(HSD_Shadow* shadow, HSD_JObj* jobj)
 {
@@ -381,9 +411,6 @@ static void makeMatrix(HSD_Shadow* shadow)
               shadow->texture->mtx);
 }
 
-#define HSD_ASSERT2(line, text, cond)                                         \
-    ((cond) ? ((void) 0) : __assert(__FILE__, line, text))
-
 void HSD_ShadowSetViewingRect(HSD_Shadow* shadow, float top, float bottom,
                               float left, float right)
 {
@@ -394,24 +421,24 @@ void HSD_ShadowSetViewingRect(HSD_Shadow* shadow, float top, float bottom,
 
     cobj = shadow->camera;
     distance = HSD_CObjGetEyeDistance(cobj);
-    HSD_ASSERT2(725, distAssert, distance > 0.0F);
+    HSD_ASSERT(725, distance > 0.0F);
 
     switch (HSD_CObjGetProjectionType(cobj)) {
     case PROJ_PERSPECTIVE: {
         float width, height;
 
-        if (fabsf_bitwise(top) > fabsf_bitwise(bottom)) {
-            width = fabsf_bitwise(top);
+        if (fabs(top) > fabs(bottom)) {
+            width = fabs(top);
         } else {
-            width = fabsf_bitwise(bottom);
+            width = fabs(bottom);
         }
-        if (fabsf_bitwise(left) > fabsf_bitwise(right)) {
-            height = fabsf_bitwise(left);
+        if (fabs(left) > fabs(right)) {
+            height = fabs(left);
         } else {
-            height = fabsf_bitwise(right);
+            height = fabs(right);
         }
         HSD_CObjSetAspect(cobj, height / width);
-        HSD_CObjSetFov(cobj, atan2f(height, distance));
+        HSD_CObjSetFov(cobj, atan2(height, distance));
     } break;
 
     case PROJ_ORTHO:
@@ -453,6 +480,65 @@ int HSD_ViewingRectCheck(HSD_ViewingRect* rect)
 {
     HSD_ASSERT(818, rect);
     return rect->top > rect->bottom && rect->right > rect->left;
+}
+
+void HSD_ViewingRectAddSphere(HSD_ViewingRect* rect, Vec3* position,
+                              float radius)
+{
+    float x, y, dot, scale;
+    Vec3 o2p, e2p, tmp;
+
+    HSD_ASSERT(922, rect);
+    HSD_ASSERT(923, position);
+    HSD_ASSERT(924, radius > 0.0F);
+
+    VECSubtract(position, &rect->origin, &o2p);
+    dot = VECDotProduct(&o2p, &rect->eye_vn);
+    if (rect->perspective) {
+        float a, d2, b, e2, len;
+
+        if (dot <= 0.0F) {
+            return;
+        }
+        scale = rect->distance / dot;
+        radius *= scale;
+        if (rect->distance <= radius) {
+            return;
+        }
+        VECScale(&o2p, &o2p, scale);
+        VECSubtract(&o2p, &rect->eye_v, &e2p);
+        x = VECDotProduct(&rect->right_v, &e2p);
+        y = VECDotProduct(&rect->up_v, &e2p);
+        if (radius > 0.0F) {
+            radius = radius * radius;
+            d2 = rect->distance * rect->distance;
+            e2 = VECDotProduct(&e2p, &e2p);
+            a = d2 - radius;
+            len = sqrtf(e2);
+            b = radius * len;
+            radius = radius * (d2 + e2);
+            HSD_ASSERT(949, a > 0.0F);
+            radius = (b + sqrtf(b * b + a * radius)) / a;
+        }
+    } else {
+        VECScale(&rect->eye_vn, &tmp, dot);
+        VECSubtract(&o2p, &tmp, &e2p);
+        x = VECDotProduct(&rect->right_v, &e2p);
+        y = VECDotProduct(&rect->up_v, &e2p);
+    }
+
+    if (x + radius > rect->right) {
+        rect->right = x + radius;
+    }
+    if (x - radius < rect->left) {
+        rect->left = x - radius;
+    }
+    if (y + radius > rect->top) {
+        rect->top = y + radius;
+    }
+    if (y - radius < rect->bottom) {
+        rect->bottom = y - radius;
+    }
 }
 
 void HSD_ViewingRectAddRect(HSD_ViewingRect* rect, Vec3* position, float top,
@@ -501,6 +587,3 @@ void HSD_ViewingRectAddRect(HSD_ViewingRect* rect, Vec3* position, float top,
         rect->bottom = y + bottom;
     }
 }
-
-static char radiusAssert[14] = "radius > 0.0F";
-static char aAssert[9] = "a > 0.0F";

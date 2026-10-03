@@ -46,6 +46,8 @@ void HSD_ShadowDeleteObject(HSD_Shadow* shadow, HSD_JObj* jobj);
 
 void HSD_ShadowStartRender(HSD_Shadow* shadow);
 void HSD_ShadowEndRender(HSD_Shadow* shadow);
+void HSD_ShadowSetLightPosition(HSD_Shadow* shadow, HSD_LObj* lobj,
+                                float distance);
 void HSD_ShadowSetActive(HSD_Shadow* shadow, int active);
 
 HSD_TObj* makeShadowTObj(void);
@@ -58,6 +60,8 @@ void HSD_ShadowSetViewingRect(HSD_Shadow* shadow, float top, float bottom,
 void HSD_ViewingRectInit(HSD_ViewingRect* rect, Vec3* position, Vec3* interest,
                          Vec3* upvector, int perspective);
 int HSD_ViewingRectCheck(HSD_ViewingRect* rect);
+void HSD_ViewingRectAddSphere(HSD_ViewingRect* rect, Vec3* position,
+                              float radius);
 void HSD_ViewingRectAddRect(HSD_ViewingRect* rect, Vec3* position, float top,
                             float bottom, float left, float right);
 
