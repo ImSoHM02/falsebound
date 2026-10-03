@@ -203,8 +203,8 @@ static HSD_SList* loadEnvelopeDesc(HSD_EnvelopeDesc** edesc_p)
 
     while (*edesc_p) {
         HSD_Envelope* envelope = NULL;
-        HSD_EnvelopeDesc* edesc = *edesc_p;
         HSD_Envelope** env_p = &envelope;
+        HSD_EnvelopeDesc* edesc = *edesc_p;
 
         while (edesc->joint) {
             *env_p = HSD_EnvelopeAlloc();
@@ -242,12 +242,20 @@ static void HSD_ShapeSetRemove(HSD_ShapeSet* shape_set)
     HSD_ShapeSetFree(shape_set);
 }
 
+/* Kept as its own function (inlined into loadShapeSetDesc): the extra inline
+ * level gives PObjLoad the original's register assignment. */
+static HSD_ShapeSet* HSD_ShapeSetAlloc(void)
+{
+    HSD_ShapeSet* shape_set = hsdAllocMemPiece(sizeof(HSD_ShapeSet));
+    HSD_ASSERT(482, shape_set);
+    return shape_set;
+}
+
 static HSD_ShapeSet* loadShapeSetDesc(HSD_ShapeSetDesc* sdesc)
 {
     int i;
 
-    HSD_ShapeSet* shape_set = hsdAllocMemPiece(sizeof(HSD_ShapeSet));
-    HSD_ASSERT(482, shape_set);
+    HSD_ShapeSet* shape_set = HSD_ShapeSetAlloc();
     memset(shape_set, 0, sizeof(HSD_ShapeSet));
     shape_set->flags = sdesc->flags;
     shape_set->nb_shape = sdesc->nb_shape;
@@ -519,6 +527,9 @@ static void setupShapeAnimVtxDesc(HSD_PObj* pobj)
     prev_vtxdesc = NULL;
 }
 
+/* The three get_shape_*_xyz helpers decode with for loops inside the switch.
+ * That keeps CW's -inline auto from expanding them into drawShapeAnim, which
+ * calls all of them out of line in the original. */
 static void get_shape_vertex_xyz(HSD_ShapeSet* shape_set, int shape_id,
                                  int arrayidx, f32 dst[3])
 {
