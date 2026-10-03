@@ -26,14 +26,14 @@ HSD_TExpType HSD_TExpGetType(HSD_TExp* texp)
 static HSD_TExp* TevAlloc(void)
 {
     HSD_TExp* texp = hsdAllocMemPiece(sizeof(HSD_TETev));
-    HSD_ASSERT(62, texp);
+    HSD_ASSERT(63, texp);
     return texp;
 }
 
 static HSD_TExp* CnstAlloc(void)
 {
     HSD_TExp* texp = hsdAllocMemPiece(sizeof(HSD_TECnst));
-    HSD_ASSERT(70, texp);
+    HSD_ASSERT(71, texp);
     return texp;
 }
 
@@ -75,32 +75,30 @@ void HSD_TExpRef(HSD_TExp* texp, u8 sel)
 void HSD_TExpUnref(HSD_TExp* texp, u8 sel)
 {
     s32 i;
-    HSD_TExpType type = HSD_TExpGetType(texp);
 
-    if (type != HSD_TE_CNST) {
-        if (type >= HSD_TE_CNST || type != HSD_TE_TEV) {
-            return;
-        }
-        if (sel == true) {
+    switch (HSD_TExpGetType(texp)) {
+    case HSD_TE_TEV:
+        if (sel == 1) {
             if (texp->tev.c_ref != 0) {
                 texp->tev.c_ref -= 1;
             }
-        } else if (texp->tev.a_ref != 0) {
-            texp->tev.a_ref -= 1;
+        } else {
+            if (texp->tev.a_ref != 0) {
+                texp->tev.a_ref -= 1;
+            }
         }
-
         if (texp->tev.c_ref == 0 && texp->tev.a_ref == 0) {
             for (i = 0; i < 4; i++) {
                 HSD_TExpUnref(texp->tev.c_in[i].exp, texp->tev.c_in[i].sel);
                 HSD_TExpUnref(texp->tev.a_in[i].exp, texp->tev.a_in[i].sel);
             }
         }
-        return;
-    }
-
-    if (texp->cnst.ref != 0) {
-        texp->cnst.ref -= 1;
-        return;
+        break;
+    case HSD_TE_CNST:
+        if (texp->cnst.ref != 0) {
+            texp->cnst.ref -= 1;
+        }
+        break;
     }
 }
 
@@ -205,7 +203,7 @@ HSD_TExp* HSD_TExpCnst(void* val, HSD_TEInput comp, HSD_TEType type,
 {
     HSD_TExp* texp;
 
-    HSD_ASSERT(361, texp_list);
+    HSD_ASSERT(362, texp_list);
 
     texp = *texp_list;
     do {
@@ -213,7 +211,7 @@ HSD_TExp* HSD_TExpCnst(void* val, HSD_TEInput comp, HSD_TEType type,
             if (texp->type == HSD_TE_CNST && texp->cnst.val == val &&
                 texp->cnst.comp == comp)
             {
-                HSD_ASSERT(368, texp->cnst.ctype == type);
+                HSD_ASSERT(369, texp->cnst.ctype == type);
                 return texp;
             }
             texp = texp->cnst.next;
@@ -232,6 +230,7 @@ HSD_TExp* HSD_TExpCnst(void* val, HSD_TEInput comp, HSD_TEType type,
         texp->cnst.ctype = type;
         texp->cnst.reg = 0xFF;
         texp->cnst.idx = 0xFF;
+        texp->cnst.range = 0;
         return texp;
     } while (true);
 
@@ -241,12 +240,12 @@ HSD_TExp* HSD_TExpCnst(void* val, HSD_TEInput comp, HSD_TEType type,
 void HSD_TExpColorOp(HSD_TExp* texp, GXTevOp op, GXTevBias bias,
                      GXTevScale scale, u8 clamp)
 {
-    HSD_ASSERT(408, texp);
-    HSD_ASSERT(409, HSD_TExpGetType(texp) == HSD_TE_TEV);
+    HSD_ASSERT(410, texp);
+    HSD_ASSERT(411, HSD_TExpGetType(texp) == HSD_TE_TEV);
 
     texp->tev.c_op = op;
     texp->tev.c_clamp = (clamp ? GX_ENABLE : GX_DISABLE);
-    if ((u32) op <= GX_TEV_SUB) {
+    if (op == GX_TEV_ADD || op == GX_TEV_SUB) {
         texp->tev.c_bias = bias;
         texp->tev.c_scale = scale;
     } else {
@@ -258,12 +257,12 @@ void HSD_TExpColorOp(HSD_TExp* texp, GXTevOp op, GXTevBias bias,
 void HSD_TExpAlphaOp(HSD_TExp* texp, GXTevOp op, GXTevBias bias,
                      GXTevScale scale, u8 clamp)
 {
-    HSD_ASSERT(434, texp);
-    HSD_ASSERT(435, HSD_TExpGetType(texp) == HSD_TE_TEV);
+    HSD_ASSERT(436, texp);
+    HSD_ASSERT(437, HSD_TExpGetType(texp) == HSD_TE_TEV);
 
     texp->tev.a_op = op;
     texp->tev.a_clamp = (clamp ? GX_ENABLE : GX_DISABLE);
-    if ((u32) op <= GX_TEV_SUB) {
+    if (op == GX_TEV_ADD || op == GX_TEV_SUB) {
         texp->tev.a_bias = bias;
         texp->tev.a_scale = scale;
     } else {
@@ -829,7 +828,7 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
                 if (tev->c_in[i].type == HSD_TE_CNST) {
                     val = AssignColorReg(tev, i, res);
                     if (val < 0) {
-                        HSD_ASSERT(0x47B, val >= 0);
+                        HSD_ASSERT(0x47D, val >= 0);
                         return val;
                     }
                 }
@@ -837,10 +836,10 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
         } else if (IsThroughColor((HSD_TExp*) tev) &&
                    tev->c_in[3].type == HSD_TE_CNST)
         {
-            if (AssignColorKonst(tev, 3, res) < 0) {
-                val = AssignColorReg(tev, 3, res);
+            if (AssignColorReg(tev, 3, res) < 0) {
+                val = AssignColorKonst(tev, 3, res);
                 if (val < 0) {
-                    HSD_ASSERT(0x488, val >= 0);
+                    HSD_ASSERT(0x489, val >= 0);
                     return val;
                 }
             }
@@ -850,7 +849,7 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
                     if (AssignColorKonst(tev, i, res) < 0) {
                         val = AssignColorReg(tev, i, res);
                         if (val < 0) {
-                            HSD_ASSERT(0x49D, val >= 0);
+                            HSD_ASSERT(0x496, val >= 0);
                             return val;
                         }
                     }
@@ -860,7 +859,7 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
                 if (tev->c_in[i].type == HSD_TE_CNST) {
                     val = AssignColorReg(tev, i, res);
                     if (val < 0) {
-                        HSD_ASSERT(0x4A6, val >= 0);
+                        HSD_ASSERT(0x49F, val >= 0);
                         return val;
                     }
                 }
@@ -874,7 +873,7 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
                 if (tev->a_in[i].type == HSD_TE_CNST) {
                     val = AssignAlphaReg(tev, i, res);
                     if (val < 0) {
-                        HSD_ASSERT(0x4B6, val >= 0);
+                        HSD_ASSERT(0x4AF, val >= 0);
                         return val;
                     }
                 }
@@ -886,7 +885,7 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
                 if (AssignAlphaReg(tev, 3, res) < 0) {
                     val = AssignAlphaKonst(tev, 3, res);
                     if (val < 0) {
-                        HSD_ASSERT(0x4C2, val >= 0);
+                        HSD_ASSERT(0x4BB, val >= 0);
                         return val;
                     }
                 }
@@ -896,7 +895,7 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
                         if (AssignAlphaKonst(tev, i, res) < 0) {
                             val = AssignAlphaReg(tev, i, res);
                             if (val < 0) {
-                                HSD_ASSERT(0x4CF, val >= 0);
+                                HSD_ASSERT(0x4C8, val >= 0);
                                 return val;
                             }
                         }
@@ -906,7 +905,7 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
                     if (tev->a_in[i].type == HSD_TE_CNST) {
                         val = AssignAlphaReg(tev, i, res);
                         if (val < 0) {
-                            HSD_ASSERT(0x4D8, val >= 0);
+                            HSD_ASSERT(0x4D1, val >= 0);
                             return val;
                         }
                     }
@@ -915,6 +914,15 @@ static int TExpAssignReg(HSD_TExp* texp, HSD_TExpRes* res)
         }
     }
     return 0;
+}
+
+static inline u32 undef_or(u32 x, u32 d)
+{
+    u32 r = x;
+    if (r == HSD_TE_UNDEF) {
+        r = d;
+    }
+    return r;
 }
 
 static void TExp2TevDesc(HSD_TExp* texp, HSD_TExpTevDesc* desc,
@@ -926,9 +934,9 @@ static void TExp2TevDesc(HSD_TExp* texp, HSD_TExpTevDesc* desc,
     HSD_TETev* tev;
     HSD_TevDesc* tevdesc;
 
-    HSD_ASSERT(1296, texp);
-    HSD_ASSERT(1297, desc);
-    HSD_ASSERT(1298, HSD_TExpGetType(texp) == HSD_TE_TEV);
+    HSD_ASSERT(1289, texp);
+    HSD_ASSERT(1290, desc);
+    HSD_ASSERT(1291, HSD_TExpGetType(texp) == HSD_TE_TEV);
 
     tev = &texp->tev;
     tevdesc = &desc->desc;
@@ -940,13 +948,11 @@ static void TExp2TevDesc(HSD_TExp* texp, HSD_TExpTevDesc* desc,
         tevdesc->coord = HSD_TE_UNDEF;
         tevdesc->map = HSD_TE_UNDEF;
     }
-    tevdesc->color = tev->chan == HSD_TE_UNDEF ? HSD_TE_UNDEF : tev->chan;
-    tevdesc->u.tevconf.ras_swap =
-        tev->ras_swap == HSD_TE_UNDEF ? 0 : tev->ras_swap;
-    tevdesc->u.tevconf.tex_swap =
-        tev->tex_swap == HSD_TE_UNDEF ? 0 : tev->tex_swap;
-    tevdesc->u.tevconf.kcsel = tev->kcsel == HSD_TE_UNDEF ? 0 : tev->kcsel;
-    tevdesc->u.tevconf.kasel = tev->kasel == HSD_TE_UNDEF ? 0 : tev->kasel;
+    tevdesc->color = undef_or(tev->chan, HSD_TE_UNDEF);
+    tevdesc->u.tevconf.ras_swap = undef_or(tev->ras_swap, 0);
+    tevdesc->u.tevconf.tex_swap = undef_or(tev->tex_swap, 0);
+    tevdesc->u.tevconf.kcsel = undef_or(tev->kcsel, 0);
+    tevdesc->u.tevconf.kasel = undef_or(tev->kasel, 0);
 
     if ((tev->c_op == HSD_TE_UNDEF) ||
         (tev->c_ref == 0 && tev->a_op != 8 && tev->a_op != 9 &&
@@ -969,21 +975,15 @@ static void TExp2TevDesc(HSD_TExp* texp, HSD_TExpTevDesc* desc,
         tevdesc->u.tevconf.clr_out_reg = 0;
     } else {
         tevdesc->u.tevconf.clr_op = tev->c_op;
-        tevdesc->u.tevconf.clr_a =
-            tev->c_in[0].arg == HSD_TE_UNDEF ? GX_CC_ZERO : tev->c_in[0].arg;
-        tevdesc->u.tevconf.clr_b =
-            tev->c_in[1].arg == HSD_TE_UNDEF ? GX_CC_ZERO : tev->c_in[1].arg;
-        tevdesc->u.tevconf.clr_c =
-            tev->c_in[2].arg == HSD_TE_UNDEF ? GX_CC_ZERO : tev->c_in[2].arg;
-        tevdesc->u.tevconf.clr_d =
-            tev->c_in[3].arg == HSD_TE_UNDEF ? GX_CC_ZERO : tev->c_in[3].arg;
-        tevdesc->u.tevconf.clr_scale =
-            tev->c_scale == HSD_TE_UNDEF ? 0 : tev->c_scale;
-        tevdesc->u.tevconf.clr_bias =
-            tev->c_bias == HSD_TE_UNDEF ? 0 : tev->c_bias;
+        tevdesc->u.tevconf.clr_a = undef_or(tev->c_in[0].arg, GX_CC_ZERO);
+        tevdesc->u.tevconf.clr_b = undef_or(tev->c_in[1].arg, GX_CC_ZERO);
+        tevdesc->u.tevconf.clr_c = undef_or(tev->c_in[2].arg, GX_CC_ZERO);
+        tevdesc->u.tevconf.clr_d = undef_or(tev->c_in[3].arg, GX_CC_ZERO);
+        tevdesc->u.tevconf.clr_scale = undef_or(tev->c_scale, 0);
+        tevdesc->u.tevconf.clr_bias = undef_or(tev->c_bias, 0);
         tevdesc->u.tevconf.clr_clamp = tev->c_clamp != 0 ? GX_TRUE : GX_FALSE;
 
-        HSD_ASSERT(1361, tev->c_dst != HSD_TE_UNDEF);
+        HSD_ASSERT(1354, tev->c_dst != HSD_TE_UNDEF);
         tevdesc->u.tevconf.clr_out_reg = dst[tev->c_dst];
         if (tevdesc->u.tevconf.clr_out_reg == 0) {
             *init_cprev = 0;
@@ -1007,22 +1007,16 @@ static void TExp2TevDesc(HSD_TExp* texp, HSD_TExpTevDesc* desc,
         tevdesc->u.tevconf.alpha_out_reg = 0;
     } else {
         tevdesc->u.tevconf.alpha_op = tev->a_op;
-        tevdesc->u.tevconf.alpha_a =
-            tev->a_in[0].arg == HSD_TE_UNDEF ? GX_CA_ZERO : tev->a_in[0].arg;
-        tevdesc->u.tevconf.alpha_b =
-            tev->a_in[1].arg == HSD_TE_UNDEF ? GX_CA_ZERO : tev->a_in[1].arg;
-        tevdesc->u.tevconf.alpha_c =
-            tev->a_in[2].arg == HSD_TE_UNDEF ? GX_CA_ZERO : tev->a_in[2].arg;
-        tevdesc->u.tevconf.alpha_d =
-            tev->a_in[3].arg == HSD_TE_UNDEF ? GX_CA_ZERO : tev->a_in[3].arg;
-        tevdesc->u.tevconf.alpha_scale =
-            tev->a_scale == HSD_TE_UNDEF ? 0 : tev->a_scale;
-        tevdesc->u.tevconf.alpha_bias =
-            tev->a_bias == HSD_TE_UNDEF ? 0 : tev->a_bias;
+        tevdesc->u.tevconf.alpha_a = undef_or(tev->a_in[0].arg, GX_CA_ZERO);
+        tevdesc->u.tevconf.alpha_b = undef_or(tev->a_in[1].arg, GX_CA_ZERO);
+        tevdesc->u.tevconf.alpha_c = undef_or(tev->a_in[2].arg, GX_CA_ZERO);
+        tevdesc->u.tevconf.alpha_d = undef_or(tev->a_in[3].arg, GX_CA_ZERO);
+        tevdesc->u.tevconf.alpha_scale = undef_or(tev->a_scale, 0);
+        tevdesc->u.tevconf.alpha_bias = undef_or(tev->a_bias, 0);
         tevdesc->u.tevconf.alpha_clamp =
             tev->a_clamp != 0 ? GX_TRUE : GX_FALSE;
 
-        HSD_ASSERT(1397, tev->a_dst != HSD_TE_UNDEF);
+        HSD_ASSERT(1390, tev->a_dst != HSD_TE_UNDEF);
         tevdesc->u.tevconf.alpha_out_reg = dst[tev->a_dst];
         if (tevdesc->u.tevconf.alpha_out_reg == 0) {
             *init_aprev = 0;
@@ -1046,7 +1040,7 @@ void HSD_TExpSetReg(HSD_TExp* texp)
     changed = 0;
 
     while (clist != NULL) {
-        HSD_ASSERT(0x591, clist->type == HSD_TE_CNST);
+        HSD_ASSERT(0x586, clist->type == HSD_TE_CNST);
         if (clist->reg < 8) {
             changed |= 1 << clist->reg;
             if (clist->comp == HSD_TE_RGB) {
