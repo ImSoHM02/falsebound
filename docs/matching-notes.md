@@ -26,6 +26,9 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 
 ## Inlining
 
+- **If the original has far fewer functions than Melee's version of a file, the missing helpers were probably inlined.** In `ar.c`, plain `static` DMA helpers were inlined by `-inline auto` with no `inline` keyword. Many callee-saved registers (`stmw r14`) and repeated base-register offsets in a big function are the sign.
+- Where a constant assignment sits in the source matters: `ARAM_mode = 3` placed one statement too early moved a `li` and gave a scheduling diff.
+
 - `-inline auto` on GC/1.3.2 won't inline a function that has a `for` loop inside a `switch` case. That's why `pobj.c`'s `get_shape_*_xyz` helpers stay out of line, with no pragma needed.
 - Stack slots for an inlined callee's locals are laid out in expansion order. A call to a function not yet defined when the caller is compiled is expanded later. Adding a small static wrapper defined earlier can reorder stack slots (`robj.c`'s `resolveCnsPosition`).
 - An extra inline level (a tiny static allocation helper) can change register order (`pobj.c`'s `HSD_ShapeSetAlloc`).
