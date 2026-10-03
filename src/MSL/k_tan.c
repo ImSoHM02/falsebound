@@ -60,14 +60,11 @@ static const double xxx[] = {
 		 7.81794442939557092300e-05,	/* 3F147E88, A03792A6 */
 		 7.14072491382608190305e-05,	/* 3F12B80F, 32F0A7E9 */
 		-1.85586374855275456654e-05,	/* BEF375CB, DB605373 */
-		 2.59073051863633712884e-05,	/* 3EFB2A70, 74BF7AD4 */
-/* one */	 1.00000000000000000000e+00,	/* 3FF00000, 00000000 */
-/* pio4 */	 7.85398163397448278999e-01,	/* 3FE921FB, 54442D18 */
-/* pio4lo */	 3.06161699786838301793e-17	/* 3C81A626, 33145C07 */
+		 2.59073051863633712884e-05	/* 3EFB2A70, 74BF7AD4 */
 };
-#define	one	xxx[13]
-#define	pio4	xxx[14]
-#define	pio4lo	xxx[15]
+static const double one = 1.00000000000000000000e+00,	/* 3FF00000, 00000000 */
+pio4 = 7.85398163397448278999e-01,	/* 3FE921FB, 54442D18 */
+pio4lo = 3.06161699786838301793e-17;	/* 3C81A626, 33145C07 */
 #define	T	xxx
 /* INDENT ON */
 
@@ -85,17 +82,8 @@ __kernel_tan(double x, double y, int iy) {
 			else {
 				if (iy == 1)
 					return x;
-				else {	/* compute -1 / (x+y) carefully */
-					double a, t;
-
-					z = w = x + y;
-					__LO(z) = 0;
-					v = y - (z - x);
-					t = a = -one / w;
-					__LO(t) = 0;
-					s = one + t * z;
-					return t + a * (s + t * v);
-				}
+				else
+					return -one / x;
 			}
 		}
 	}

@@ -19,6 +19,38 @@
 
 extern int signgam;
 
+extern int __float_nan[];
+extern int __float_huge[];
+#define NAN (*(float*) __float_nan)
+#define INFINITY (*(float*) __float_huge)
+
+// fabs is the compiler intrinsic (fabs instruction).
+double __fabs(double);
+float __fabsf(float);
+static inline double fabs(double f)
+{
+    return __fabs(f);
+}
+
+// sqrt is expanded inline with the frsqrte estimate and Newton iterations.
+double __frsqrte(double);
+static inline double sqrt(double x)
+{
+    if (x > 0.0) {
+        double guess = __frsqrte(x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        return x * guess;
+    } else if (x == 0.0) {
+        return 0.0;
+    } else if (x) {
+        return NAN;
+    }
+    return INFINITY;
+}
+
 double acos(double);
 double asin(double);
 double atan(double);
@@ -32,8 +64,6 @@ double ldexp(double, int);
 double log(double);
 double modf(double, double*);
 double pow(double, double);
-double sqrt(double);
-double fabs(double);
 double floor(double);
 double fmod(double, double);
 double copysign(double, double);
