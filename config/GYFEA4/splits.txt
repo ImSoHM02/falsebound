@@ -19,7 +19,7 @@ dolphin/base/PPCArch.c:
 dolphin/os/OS.c:
 	.text       start:0x8003024C end:0x80030BA8
 	.data       start:0x801823A8 end:0x80182568
-	.bss        start:0x80196080 end:0x801960A0
+	.bss        start:0x80196080 end:0x801960D0
 	.sbss       start:0x80284A40 end:0x80284A70
 
 dolphin/os/OSAlarm.c:
