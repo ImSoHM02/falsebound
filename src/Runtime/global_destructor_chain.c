@@ -20,6 +20,9 @@ void __destroy_global_chain(void)
     }
 }
 
+// Nothing in the DOL references this, the compiler emits calls to it for global C++ objects with destructors. It is still
+// in the final link, so it was kept alive some other way (here via the pragma, or alternatively config.yml force_active).
+#pragma force_active on
 void* __register_global_object(void* object, void* destructor, void* regmem)
 {
     ((DestructorChain*) regmem)->next = __global_destructor_chain;
@@ -28,6 +31,7 @@ void* __register_global_object(void* object, void* destructor, void* regmem)
     __global_destructor_chain = (DestructorChain*) regmem;
     return object;
 }
+#pragma force_active reset
 
 SECTION_DTORS static void* const __destroy_global_chain_reference =
     __destroy_global_chain;

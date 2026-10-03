@@ -664,7 +664,7 @@ config.libs = [
         cflags_runtime,
         [
             Object(Matching, "Runtime/__va_arg.c"),
-            Object(NonMatching, "Runtime/global_destructor_chain.c"),
+            Object(Matching, "Runtime/global_destructor_chain.c"),
             Object(NonMatching, "Runtime/NMWException.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on", "-inline noauto"]),
             Object(Matching, "Runtime/runtime.c"),
             Object(Matching, "Runtime/__init_cpp_exceptions.cpp"),
