@@ -295,7 +295,7 @@ ivln2_l  =  1.92596299112661746887e-08; /* 0x3E54AE0B, 0xF85DDF44 =1/ln2 tail*/
 	z  = one-(r-z);
 	j  = __HI(z);
 	j += (n<<20);
-	if((j>>20)<=0) z = scalbn(z,n);	/* subnormal output */
+	if((j>>20)<=0) z = ldexp(z,n);	/* subnormal output */
 	else __HI(z) += (n<<20);
 	return s*z;
 }

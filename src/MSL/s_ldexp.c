@@ -48,7 +48,7 @@ static const double two54 = 1.80143985094819840000e+16, /* 0x43500000, 0x0000000
     twom54 = 5.55111512312578270212e-17, /* 0x3C900000, 0x00000000 */
     huge = 1.0e+300, tiny = 1.0e-300;
 
-static inline double scalbn(double x, int n)
+double ldexp(double x, int n)
 {
     int k, hx, lx;
     if (!isfinite(x) || x == 0.0) {
@@ -89,9 +89,4 @@ static inline double scalbn(double x, int n)
     k += 54; /* subnormal result */
     __HI(x) = (hx & 0x800fffff) | (k << 20);
     return x * twom54;
-}
-
-double ldexp(double value, int exp)
-{
-    return scalbn(value, exp);
 }

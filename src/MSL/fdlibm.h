@@ -67,7 +67,6 @@ double pow(double, double);
 double floor(double);
 double fmod(double, double);
 double copysign(double, double);
-double scalbn(double, int);
 
 double __ieee754_sqrt(double);
 double __ieee754_acos(double);

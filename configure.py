@@ -716,7 +716,7 @@ config.libs = [
             Object(Matching, "MSL/s_cos.c"),
             Object(Matching, "MSL/s_floor.c"),
             Object(Matching, "MSL/s_frexp.c"),
-            Object(NonMatching, "MSL/s_ldexp.c"),
+            Object(Matching, "MSL/s_ldexp.c"),
             Object(Matching, "MSL/s_modf.c"),
             Object(Matching, "MSL/s_sin.c"),
             Object(Matching, "MSL/s_tan.c"),
