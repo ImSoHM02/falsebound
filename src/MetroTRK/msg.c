@@ -9,7 +9,7 @@ DSError TRKMessageSend(MessageBuffer* msg)
     u8 checksum;
     unsigned int i;
     unsigned int j;
-    unsigned int len;
+    int len;
     int err;
     u8 c;
 
@@ -37,7 +37,7 @@ DSError TRKMessageSend(MessageBuffer* msg)
         }
     }
     if (err == 0) {
-        c = checksum;
+        c = checksum & 0xFFFFFFFFFFFFFFFFu;
         if (c == 0x7E || c == 0x7D) {
             err = TRK_WriteUART1(0x7D);
             c ^= 0x20;
