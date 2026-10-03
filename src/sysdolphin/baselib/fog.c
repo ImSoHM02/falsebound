@@ -6,6 +6,7 @@
 #include "cobj.h"
 #include "debug.h"
 #include "object.h"
+#include <string.h>
 #include <dolphin/gx/GXPixel.h>
 #include <dolphin/mtx.h>
 
@@ -15,88 +16,96 @@ static void FogAdjInfoInit(void);
 HSD_FogInfo hsdFog = { FogInfoInit };
 HSD_ClassInfo hsdFogAdj = { FogAdjInfoInit };
 
-const GXColor HSD_Fog_804DE6F0 = { 0 };
-
-struct HSD_FogSet_proj {
-    f32 x0;
-    f32 v[6];
-};
+static inline HSD_FogAdj* HSD_FogGetFogAdj(HSD_Fog* fog)
+{
+    return fog != NULL ? fog->fog_adj : NULL;
+}
 
 void HSD_FogSet(HSD_Fog* fog)
 {
+    Mtx44 mtx;
     GXFogAdjTable tbl;
-    f32 v[6];
+    f32 vp[6];
+    f32 proj[7];
+    HSD_FogAdj* adj;
     HSD_CObj* cobj;
-    s32 range;
-    struct HSD_FogSet_proj proj;
+    u32 flags;
+    int x;
+    int w;
+    Mtx44* mp;
 
     if (fog == NULL) {
-        GXSetFog(0, 0.0F, 0.0F, 0.0F, 0.0F, HSD_Fog_804DE6F0);
+        GXColor black = { 0, 0, 0, 0 };
+        GXSetFog(0, 0.0F, 0.0F, 0.0F, 0.0F, black);
         return;
     }
     cobj = HSD_CObjGetCurrent();
     if (cobj == NULL) {
-        HSD_Panic(__FILE__, 0x4D, "You must specify CObj first.\n");
+        HSD_Panic(__FILE__, 0x57, "You must specify CObj first.\n");
     }
     GXSetFog(fog->type, fog->start, fog->end, HSD_CObjGetNear(cobj),
              HSD_CObjGetFar(cobj), fog->color);
 
-    if (fog->fog_adj != NULL) {
-        GXGetViewportv(v);
-        range = v[0] + v[2] * (fog->fog_adj->center + 320) / 640.0F;
-        if (range < 0) {
-            range = 0;
-        }
-        if (range > 640) {
-            range = 640;
-        }
-        if (fog->fog_adj->width != 0) {
-            GXInitFogAdjTable(&tbl, fog->fog_adj->width, fog->fog_adj->mtx);
+    adj = HSD_FogGetFogAdj(fog);
+    flags = HSD_FogAdjGetFlags(adj);
+    if (adj != NULL && (flags & 7) != 0) {
+        GXGetViewportv(vp);
+        if (flags & 1) {
+            int center = adj != NULL ? adj->center : -1;
+            x = vp[0] + vp[2] * (center + 320) / 640.0F;
         } else {
-            Mtx44 mtx = { 0 };
-
-            /// @todo Eliminate cast
-            GXGetProjectionv((f32*) &proj);
-
-            switch ((s32) proj.x0) {
+            x = vp[0] + vp[2] / 2;
+        }
+        if (flags & 2) {
+            w = adj != NULL ? adj->width : -1;
+        } else {
+            w = vp[2];
+        }
+        if (flags & 4) {
+            mp = adj != NULL ? &adj->mtx : NULL;
+        } else {
+            mp = &mtx;
+            memset(mp, 0, sizeof(Mtx44));
+            GXGetProjectionv(proj);
+            switch ((s32) proj[0]) {
             case 0:
-                mtx[0][0] = proj.v[0];
-                mtx[0][2] = proj.v[1];
-                mtx[1][1] = proj.v[2];
-                mtx[1][2] = proj.v[3];
-                mtx[2][2] = proj.v[4];
-                mtx[2][3] = proj.v[5];
+                mtx[0][0] = proj[1];
+                mtx[0][2] = proj[2];
+                mtx[1][1] = proj[3];
+                mtx[1][2] = proj[4];
+                mtx[2][2] = proj[5];
+                mtx[2][3] = proj[6];
                 mtx[3][2] = -1.0F;
                 break;
-            case 1:
-                mtx[0][0] = proj.v[0];
-                mtx[0][3] = proj.v[1];
-                mtx[1][1] = proj.v[2];
-                mtx[1][3] = proj.v[3];
-                mtx[2][2] = proj.v[4];
-                mtx[2][3] = proj.v[5];
+            default:
+                mtx[0][0] = proj[1];
+                mtx[0][3] = proj[2];
+                mtx[1][1] = proj[3];
+                mtx[1][3] = proj[4];
+                mtx[2][2] = proj[5];
+                mtx[2][3] = proj[6];
                 mtx[3][3] = 1.0F;
                 break;
             }
-            GXInitFogAdjTable(&tbl, v[2], mtx);
         }
-        GXSetFogRangeAdj(1, range, &tbl);
-        return;
+        GXInitFogAdjTable(&tbl, w, *mp);
+        GXSetFogRangeAdj(1, x, &tbl);
+    } else {
+        GXSetFogRangeAdj(0, 0, NULL);
     }
-    GXSetFogRangeAdj(0, 0, NULL);
 }
 
 HSD_Fog* HSD_FogAlloc(void)
 {
     HSD_Fog* fog = hsdNew(HSD_OBJECT_INFO(&hsdFog));
-    HSD_ASSERT(0x8C, fog);
+    HSD_ASSERT(0xA0, fog);
     return fog;
 }
 
 HSD_Fog* HSD_FogLoadDesc(HSD_FogDesc* desc)
 {
     HSD_Fog* fog = HSD_FogAlloc();
-    HSD_ASSERT(0x99, fog);
+    HSD_ASSERT(0xAD, fog);
     HSD_FogInit(fog, desc);
     if (desc->fogadjdesc != NULL) {
         fog->fog_adj = HSD_FogAdjLoadDesc(desc->fogadjdesc);
@@ -129,14 +138,14 @@ void HSD_FogInit(HSD_Fog* fog, HSD_FogDesc* desc)
 HSD_FogAdj* HSD_FogAdjAlloc(void)
 {
     HSD_FogAdj* adj = hsdNew(&hsdFogAdj);
-    HSD_ASSERT(0xD6, adj);
+    HSD_ASSERT(0xEA, adj);
     return adj;
 }
 
 HSD_FogAdj* HSD_FogAdjLoadDesc(HSD_FogAdjDesc* desc)
 {
     HSD_FogAdj* adj = HSD_FogAdjAlloc();
-    HSD_ASSERT(0xE6, adj);
+    HSD_ASSERT(0xFA, adj);
     HSD_FogAdjInit(adj, desc);
     return adj;
 }
@@ -145,21 +154,22 @@ void HSD_FogAdjInit(HSD_FogAdj* adj, HSD_FogAdjDesc* desc)
 {
     if (adj != NULL) {
         if (desc != NULL) {
+            adj->flags = desc->flags;
             adj->width = desc->width;
             adj->center = desc->center;
-            PSMTXCopy(desc->mtx, adj->mtx);
+            memcpy(adj->mtx, desc->mtx, sizeof(Mtx44));
         } else {
-            f32 v[6];
-            GXGetViewportv(v);
-            adj->width = v[2];
-            adj->center = adj->width / 2;
-            PSMTXIdentity(adj->mtx);
-            adj->mtx[3][0] = 0.0F;
-            adj->mtx[3][1] = 0.0F;
-            adj->mtx[3][2] = 0.0F;
-            adj->mtx[3][3] = 1.0F;
+            adj->flags = 0;
+            adj->width = 0;
+            adj->center = 0;
+            memset(adj->mtx, 0, sizeof(Mtx44));
         }
     }
+}
+
+u32 HSD_FogAdjGetFlags(HSD_FogAdj* adj)
+{
+    return adj != NULL ? adj->flags : 0;
 }
 
 /// HSD_FogAddAnim ?
@@ -200,27 +210,48 @@ void FogUpdateFunc(void* obj, enum_t type, HSD_ObjData* val)
         switch (type) {
         case 1:
             fog->start = val->fv;
-            return;
+            break;
         case 2:
             fog->end = val->fv;
-            return;
+            break;
         case 5:
             fog->color.r = 255.0F * val->fv;
-            return;
+            break;
         case 6:
             fog->color.g = 255.0F * val->fv;
-            return;
+            break;
         case 7:
             fog->color.b = 255.0F * val->fv;
-            return;
+            break;
         case 8:
             fog->color.a = 255.0F * val->fv;
-            return;
-        case 20:
-            if (fog->fog_adj != NULL) {
-                fog->fog_adj->center = val->fv;
-            }
             break;
+        case 20: {
+            int n = val->fv;
+            HSD_FogAdj* adj = HSD_FogGetFogAdj(fog);
+            if (adj != NULL) {
+                if (n <= -320) {
+                    adj->center = -320;
+                } else if (n >= 320) {
+                    adj->center = 320;
+                } else {
+                    adj->center = n;
+                }
+            }
+        } break;
+        case 21: {
+            int n = val->fv;
+            HSD_FogAdj* adj = HSD_FogGetFogAdj(fog);
+            if (adj != NULL) {
+                if (n <= 0) {
+                    adj->width = 0;
+                } else if (n >= 640) {
+                    adj->width = 640;
+                } else {
+                    adj->width = n;
+                }
+            }
+        } break;
         }
     }
 }
@@ -246,6 +277,7 @@ static void FogInfoInit(void)
                      "sysdolphin_base_library", "hsd_fog", sizeof(HSD_FogInfo),
                      sizeof(HSD_Fog));
     HSD_CLASS_INFO(&hsdFog)->release = (void*) FogRelease;
+    hsdFog.update = FogUpdateFunc;
 }
 
 static void FogAdjInfoInit(void)

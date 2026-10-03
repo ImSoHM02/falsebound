@@ -10,12 +10,14 @@
 #include <dolphin/mtx.h>
 #include <sysdolphin/baselib/object.h>
 
+/// Bits of HSD_FogAdj::flags: 1 = center, 2 = width, 4 = matrix are set.
 struct HSD_FogAdj {
     /* 0x00 */ HSD_Obj parent;
-    /* 0x08 */ s16 center;
-    /* 0x0A */ u16 width;
-    /* 0x0C */ Mtx44 mtx;
-    /* 0x3C */ HSD_AObj* aobj;
+    /* 0x08 */ u32 flags;
+    /* 0x0C */ s16 center;
+    /* 0x0E */ u16 width;
+    /* 0x10 */ Mtx44 mtx;
+    /* 0x50 */ HSD_AObj* aobj;
 };
 
 struct HSD_Fog {
@@ -29,13 +31,15 @@ struct HSD_Fog {
 };
 
 struct HSD_FogAdjDesc {
-    /* 0x00 */ u16 center;
-    /* 0x02 */ u16 width;
-    /* 0x04 */ Mtx44 mtx;
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ u16 center;
+    /* 0x06 */ u16 width;
+    /* 0x08 */ Mtx44 mtx;
 };
 
 struct HSD_FogInfo {
     HSD_ObjInfo parent;
+    HSD_ObjUpdateFunc update;
 };
 
 struct HSD_FogAdjInfo {
@@ -54,6 +58,7 @@ void HSD_FogSet(HSD_Fog*);
 HSD_FogAdj* HSD_FogAdjLoadDesc(HSD_FogAdjDesc*);
 void HSD_FogInit(HSD_Fog*, HSD_FogDesc*);
 void HSD_FogAdjInit(HSD_FogAdj*, HSD_FogAdjDesc*);
+u32 HSD_FogAdjGetFlags(HSD_FogAdj* adj);
 void HSD_FogReqAnimByFlags(HSD_Fog*, u32 flags, f32 frame);
 void FogUpdateFunc(void* obj, enum_t type, HSD_ObjData* fval);
 HSD_Fog* HSD_FogLoadDesc(HSD_FogDesc* desc);
