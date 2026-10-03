@@ -136,7 +136,7 @@ s32 HSD_LObjGetLightMaskSpecular(void);
 void HSD_LObjSetActive(HSD_LObj* lobj);
 s32 HSD_LObjGetNbActive(void);
 HSD_LObj* HSD_LObjGetActiveByID(GXLightID id);
-HSD_LObj* HSD_LObjGetActiveByIndex(s32 idx);
+HSD_LObj* HSD_LObjGetActiveByIndex(int idx);
 void HSD_LObjClearActive(void);
 
 void LObjUpdateFunc(void* obj, enum_t type, HSD_ObjData* val);
