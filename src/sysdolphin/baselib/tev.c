@@ -12,10 +12,10 @@ static struct TevReg_t {
 } TevReg[4] = { 0 };
 
 static HSD_Chan prev_ch[4] = {
-    { NULL, 0, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
-    { NULL, 1, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
-    { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
-    { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
+    { NULL, 0, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0xFF, 0, 0, 0, 0, 2, NULL },
+    { NULL, 1, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0xFF, 0, 0, 0, 0, 2, NULL },
+    { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0xFF, 0, 0, 0, 0, 2, NULL },
+    { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0xFF, 0, 0, 0, 0, 2, NULL },
 };
 
 HSD_ObjAllocData render_alloc_data;
@@ -23,11 +23,10 @@ HSD_ObjAllocData tevreg_alloc_data;
 HSD_ObjAllocData chan_alloc_data;
 
 static int current_tev;
-static int num_tex_gens;
-static int prev_num_chans;
-
-int prev_mat_invalid[2];
 int prev_amb_invalid[2];
+int prev_mat_invalid[2];
+static int prev_num_chans;
+static int num_tex_gens;
 
 void HSD_RenderInitAllocData(void)
 {
@@ -155,10 +154,54 @@ void HSD_SetupChannel(HSD_Chan* ch)
     }
 }
 
+void HSD_StateDisableChannel(int chan)
+{
+    int idx = chan & 3;
+
+    switch (chan) {
+    case GX_COLOR0A0:
+    case GX_COLOR1A1:
+        if (prev_ch[idx].enable != GX_DISABLE ||
+            prev_ch[idx + 2].enable != GX_DISABLE)
+        {
+            GXColorSrc amb_src;
+            GXColorSrc mat_src;
+            GXDiffuseFn diff_fn;
+            GXAttnFn attn_fn;
+
+            prev_ch[idx + 2].enable = GX_DISABLE;
+            prev_ch[idx].enable = GX_DISABLE;
+            prev_ch[idx + 2].light_mask = GX_LIGHT_NULL;
+            prev_ch[idx].light_mask = GX_LIGHT_NULL;
+            amb_src = prev_ch[idx].amb_src;
+            mat_src = prev_ch[idx].mat_src;
+            diff_fn = prev_ch[idx].diff_fn;
+            attn_fn = prev_ch[idx].attn_fn;
+            prev_ch[idx + 2].amb_src = amb_src;
+            prev_ch[idx + 2].mat_src = mat_src;
+            prev_ch[idx + 2].diff_fn = diff_fn;
+            prev_ch[idx + 2].attn_fn = attn_fn;
+            GXSetChanCtrl(chan, GX_DISABLE, amb_src, mat_src, GX_LIGHT_NULL,
+                          diff_fn, attn_fn);
+        }
+        break;
+    default:
+        if (prev_ch[idx].enable != GX_DISABLE) {
+            prev_ch[idx].enable = GX_DISABLE;
+            prev_ch[idx].light_mask = GX_LIGHT_NULL;
+            GXSetChanCtrl(chan, GX_DISABLE, prev_ch[idx].amb_src,
+                          prev_ch[idx].mat_src, GX_LIGHT_NULL,
+                          prev_ch[idx].diff_fn, prev_ch[idx].attn_fn);
+        }
+        break;
+    }
+}
+
 void HSD_StateSetNumChans(int num)
 {
     if (prev_num_chans != num) {
         GXSetNumChans(num);
+        prev_num_chans = num;
     }
 }
 
@@ -279,7 +322,7 @@ int HSD_Channel2Num(int chan)
     case 0xFF:
         return 0;
     default:
-        HSD_ASSERT(656, 0);
+        HSD_ASSERT(721, 0);
         return 0;
     }
 }
@@ -320,15 +363,11 @@ int HSD_Index2TevStage(int idx)
     case 15:
         return 15;
     default:
-        HSD_ASSERT(709, 0);
+        HSD_ASSERT(774, 0);
         return 15;
     }
 }
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-#endif
 int HSD_TevStage2Index(int stage)
 {
     switch (stage) {
@@ -369,9 +408,6 @@ int HSD_TevStage2Index(int stage)
         return 0;
     }
 }
-#ifdef MUST_MATCH
-#pragma pop
-#endif
 
 int HSD_TevStage2Num(int stage)
 {
@@ -409,8 +445,24 @@ int HSD_TevStage2Num(int stage)
     case 15:
         return 16;
     default:
-        HSD_ASSERT(793, 0);
+        HSD_ASSERT(858, 0);
         return 0;
+    }
+}
+
+static inline int TevRegID(int i)
+{
+    switch (i) {
+    case 0:
+        return 1;
+    case 1:
+        return 2;
+    case 2:
+        return 3;
+    case 3:
+        return 0;
+    default:
+        return 1;
     }
 }
 
@@ -419,25 +471,7 @@ void HSD_SetTevRegAll(void)
     u32 i;
     for (i = 0; i < 4; i++) {
         if (TevReg[i].c != 0) {
-            int reg;
-            switch (i) {
-            case 0:
-                reg = 1;
-                break;
-            case 1:
-                reg = 2;
-                break;
-            case 2:
-                reg = 3;
-                break;
-            case 3:
-                reg = 0;
-                break;
-            default:
-                reg = 1;
-                break;
-            }
-            GXSetTevColorS10(reg, TevReg[i].a);
+            GXSetTevColorS10(TevRegID(i), TevReg[i].a);
             TevReg[i].c = 0;
         }
     }
@@ -465,15 +499,11 @@ int HSD_TexCoordID2Num(int id)
     case 0xFF:
         return 0;
     default:
-        HSD_ASSERT(1010, 0);
+        HSD_ASSERT(1075, 0);
         return 0;
     }
 }
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-#endif
 void ChanUpdateFunc(HSD_Chan* chan, int arg1, const f32* arg2)
 {
     if (chan != NULL) {
@@ -505,15 +535,12 @@ void ChanUpdateFunc(HSD_Chan* chan, int arg1, const f32* arg2)
         }
     }
 }
-#ifdef MUST_MATCH
-#pragma pop
-#endif
 
 static HSD_Chan invalid_prev_ch[4] = {
-    { NULL, 0, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
-    { NULL, 1, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
-    { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
-    { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
+    { NULL, 0, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0xFF, 0, 0, 0, 0, 2, NULL },
+    { NULL, 1, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0xFF, 0, 0, 0, 0, 2, NULL },
+    { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0xFF, 0, 0, 0, 0, 2, NULL },
+    { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0xFF, 0, 0, 0, 0, 2, NULL },
 };
 
 void _HSD_StateInvalidateColorChannel(void)

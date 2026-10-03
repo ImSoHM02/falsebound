@@ -14,6 +14,7 @@ HSD_ObjAllocData* HSD_TevRegGetAllocData(void);
 HSD_ObjAllocData* HSD_ChanGetAllocData(void);
 void HSD_SetupChannel(HSD_Chan*);
 void HSD_StateDisableChannel(int chan);
+void HSD_StateDisableChannel(int chan);
 void HSD_StateSetNumChans(int num);
 void HSD_SetupChannelAll(HSD_Chan*);
 void HSD_StateRegisterTexGen(int);
