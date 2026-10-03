@@ -22,7 +22,7 @@ typedef struct _HSD_HashClass {
 
 typedef struct _HSD_HashClassInfo {
     HSD_ClassInfo parent;
-    int (*getidx)(HSD_Hash* hash);
+    int (*getidx)(HSD_Hash* hash, void* key);
     bool (*keycheck)(HSD_Hash* hash, void* table_key, void* key);
 } HSD_HashClassInfo;
 
@@ -32,7 +32,6 @@ struct HSD_Hash {
     u32 table_size;
 };
 
-HSD_HashEntry* HashSearchEntry(HSD_Hash*, int, void*, HSD_HashEntry**);
 void* HSD_HashSearch(HSD_Hash*, void*, int*);
 
 #endif

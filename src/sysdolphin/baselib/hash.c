@@ -3,8 +3,8 @@
 
 #include "debug.h"
 
-HSD_HashEntry* HashSearchEntry(HSD_Hash* hash, int idx, void* key,
-                               HSD_HashEntry** ptr)
+static inline HSD_HashEntry* HashSearchEntry(HSD_Hash* hash, int idx, void* key,
+                                             HSD_HashEntry** ptr)
 {
     if (hash->table[idx] == NULL) {
         return NULL;
@@ -38,7 +38,7 @@ void* HSD_HashSearch(HSD_Hash* hash, void* key, int* success)
     HSD_HashEntry* entry;
     u32 idx;
 
-    idx = hash->parent.class_info->getidx(hash);
+    idx = hash->parent.class_info->getidx(hash, key);
     HSD_ASSERT(113, idx < hash->table_size);
     entry = HashSearchEntry(hash, idx, key, NULL);
     if (success != NULL) {
