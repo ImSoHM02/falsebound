@@ -293,7 +293,8 @@ BOOL SIUnregisterPollingHandler(__OSInterruptHandler handler)
 void SIInit()
 {
     Packet[0].chan = Packet[1].chan = Packet[2].chan = Packet[3].chan = -1;
-    __SIRegs[0x30 / 4] = 0;
+    Si.poll = 0;
+    SISetSamplingRate(0);
     do {
     } while (__SIRegs[SI_COMCSR_IDX] & SI_COMCSR_TSTART_MASK);
     __SIRegs[SI_COMCSR_IDX] = SI_COMCSR_TCINT_MASK;
@@ -449,6 +450,7 @@ unsigned long SISetXY(unsigned long x, unsigned long y)
     Si.poll &= 0xFC0000FF;
     Si.poll |= poll;
     poll = Si.poll;
+    __SIRegs[0x30 / 4] = poll;
     OSRestoreInterrupts(enabled);
     return poll;
 }
@@ -751,4 +753,5 @@ static void dummy()
     OSReport("Wireless receiver");
     OSReport("WaveBird controller");
     OSReport("Keyboard");
+    OSReport("Steering");
 }

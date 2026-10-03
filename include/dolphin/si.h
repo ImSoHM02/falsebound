@@ -58,6 +58,8 @@ BOOL SITransfer(s32 chan, void* output, u32 outputBytes, void* input,
 u32 SIGetCommand(long chan);
 u32 SIEnablePolling(u32 poll);
 u32 SIDisablePolling(u32 poll);
+void SISetSamplingRate(u32 msec);
+void SIRefreshSamplingRate(void);
 u32 SISetXY(u32 x, u32 y);
 void SITransferCommands(void);
 BOOL SIBusy(void);

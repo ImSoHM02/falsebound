@@ -237,7 +237,10 @@ int EXISync(long chan)
                 CompleteTransfer(chan);
                 if (__OSGetDIConfig() != 0xff || exi->immLen != 4 ||
                     (EXIREG(chan, 0) & 0x00000070) != (EXI_FREQ_1M << 4) ||
-                    (EXIREG(chan, 4) != EXI_USB_ADAPTER))
+                    (EXIREG(chan, 4) != EXI_USB_ADAPTER &&
+                     EXIREG(chan, 4) != 0x05070000 &&
+                     EXIREG(chan, 4) != 0x04220001) ||
+                    *(u16*) 0x800030E6 == 0x8200)
                 {
                     rc = TRUE;
                 }

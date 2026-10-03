@@ -54,7 +54,6 @@ BOOL PADRecalibrate(u32 mask);
 BOOL PADInit();
 static void PADReceiveCheckCallback(s32 chan, unsigned long error);
 void PADSetSamplingRate(unsigned long msec);
-void __PADTestSamplingRate(unsigned long tvmode);
 void PADControlAllMotors(const u32* commandArray);
 void PADControlMotor(s32 chan, u32 command);
 void PADSetSpec(u32 spec);
@@ -71,8 +70,6 @@ static BOOL OnReset(BOOL f);
 
 static void (*MakeStatus)(long, struct PADStatus*, unsigned long*) =
     SPEC2_MakeStatus; // size: 0x4, address: 0xC
-
-static int SamplingRate;
 
 static PADCallback SamplingCallback;
 
@@ -522,6 +519,8 @@ BOOL PADInit()
         PADSetSpec(__PADSpec);
     }
 
+    Initialized = TRUE;
+
     if (__PADFixBits != 0) {
         OSTime time = OSGetTime();
         __OSWirelessPadFixMode =
@@ -536,9 +535,7 @@ BOOL PADInit()
     WirelessUnk[2] = __OSWirelessPadFixMode << 8 & 0x3FFF00 | 0x4D800000;
     WirelessUnk[3] = __OSWirelessPadFixMode << 8 & 0x3FFF00 | 0x4DC00000;
 
-    Initialized = TRUE;
-
-    PADSetSamplingRate(0);
+    SIRefreshSamplingRate();
     OSRegisterResetFunction(&ResetFunctionInfo);
 
     return PADReset(PAD_CHAN0_BIT | PAD_CHAN1_BIT | PAD_CHAN2_BIT |
@@ -619,117 +616,10 @@ u32 PADRead(struct PADStatus* status)
     return result;
 }
 
-typedef struct XY {
-    /* 0x00 */ u16 line;
-    /* 0x01 */ u8 count;
-    u8 pad;
-} XY;
-
-static XY XYNTSC[12] = { { 0xF6, 0x02 }, { 0x0E, 0x13 }, { 0x1E, 0x09 },
-                         { 0x25, 0x07 }, { 0x34, 0x05 }, { 0x41, 0x04 },
-                         { 0x57, 0x03 }, { 0x57, 0x03 }, { 0x57, 0x03 },
-                         { 0x83, 0x02 }, { 0x83, 0x02 }, { 0x83, 0x02 } };
-
-static XY XYPAL[12] = { { 0x128, 0x02 }, { 0x0D, 0x18 }, { 0x1A, 0x0C },
-                        { 0x27, 0x08 },  { 0x34, 0x06 }, { 0x3E, 0x05 },
-                        { 0x4E, 0x04 },  { 0x68, 0x03 }, { 0x68, 0x03 },
-                        { 0x68, 0x03 },  { 0x68, 0x03 }, { 0x9C, 0x02 } };
-
 void PADSetSamplingRate(unsigned long msec)
 {
-    unsigned long tv;
-    XY* xy;
-    int var_r5;
-    int enabled;
-
-    ASSERTMSGLINE(0x4CE, (msec <= 0xB),
-                  "PADSetSamplingRate(): out of rage (0 <= msec <= 11)");
-
-    if (msec > 0xB) {
-        msec = 0xB;
-    }
-    enabled = OSDisableInterrupts();
-    SamplingRate = msec;
-
-    tv = VIGetTvFormat();
-    switch (tv) {
-    case VI_NTSC:
-    case VI_MPAL:
-        xy = XYNTSC;
-        break;
-    case VI_PAL:
-        xy = XYPAL;
-        break;
-    default:
-        OSPanic("Pad.c", 0x496, "PADSetSamplingRate: unknown TV format");
-    }
-    if (__VIRegs[54] & 1) {
-        var_r5 = 2;
-    } else {
-        var_r5 = 1;
-    }
-    SISetXY(var_r5 * xy[msec].line, xy[msec].count);
-    SIEnablePolling(EnabledBits);
-
-    OSRestoreInterrupts(enabled);
+    SISetSamplingRate(msec);
 }
-
-void SIRefreshSamplingRate(void)
-{
-    PADSetSamplingRate(SamplingRate);
-}
-
-#if DEBUG
-void __PADTestSamplingRate(unsigned long tvmode)
-{
-    unsigned long msec;
-    unsigned long line;
-    unsigned long count;
-    struct XY* xy;
-
-    switch (tvmode) {
-    case VI_NTSC:
-    case VI_MPAL:
-        xy = XYNTSC;
-        for (msec = 0; msec <= 0xB; msec++) {
-            line = xy[msec].line;
-            count = xy[msec].count;
-            OSReport("%2d[msec]: count %3d, line %3d, last %3d, diff0 "
-                     "%2d.%03d, diff1 %2d.%03d\n",
-                     msec, count, line, (line * (count - 1)) + LATENCY,
-                     (line * 636) / 10000, (line * 636) % 10000,
-                     636 * (263 - line * (count - 1)) / 10000,
-                     636 * (263 - line * (count - 1)) % 10000);
-            ASSERTLINE(0x505, line * (count - 1) + LATENCY < 263);
-            if (msec != 0) {
-                ASSERTLINE(0x508, 636 * line < msec * 10000);
-                ASSERTLINE(0x509,
-                           636 * (263 - line * (count - 1)) < msec * 10000);
-            }
-        }
-        break;
-    case VI_PAL:
-        xy = XYPAL;
-        for (msec = 0; msec <= 0xB; msec++) {
-            line = xy[msec].line;
-            count = xy[msec].count;
-            OSReport("%2d[msec]: count %3d, line %3d, last %3d, diff0 "
-                     "%2d.%03d, diff1 %2d.%03d\n",
-                     msec, count, line, (line * (count - 1)) + LATENCY,
-                     (line * 640) / 10000, (line * 640) % 10000,
-                     640 * (313 - line * (count - 1)) / 10000,
-                     640 * (313 - line * (count - 1)) % 10000);
-            ASSERTLINE(0x51D, line * (count - 1) + LATENCY < 313);
-            if (msec != 0) {
-                ASSERTLINE(0x520, 640 * line < msec * 10000);
-                ASSERTLINE(0x521,
-                           640 * (313 - line * (count - 1)) < msec * 10000);
-            }
-        }
-        break;
-    }
-}
-#endif
 
 void PADControlAllMotors(const u32* commandArray)
 {

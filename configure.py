@@ -483,9 +483,9 @@ config.libs = [
             Object(Matching, "dolphin/os/OSThread.c"),
             Object(Matching, "dolphin/os/OSTime.c"),
             Object(Matching, "dolphin/os/init/__ppc_eabi_init.c"),
-            Object(NonMatching, "dolphin/os/OSSerial.c"),
-            Object(NonMatching, "dolphin/os/OSExi.c"),
-            Object(NonMatching, "dolphin/os/OSUartExi.c"),
+            Object(Matching, "dolphin/os/OSSerial.c"),
+            Object(Matching, "dolphin/os/OSExi.c"),
+            Object(Matching, "dolphin/os/OSUartExi.c"),
         ],
     ),
     DolphinLib(
@@ -530,7 +530,7 @@ config.libs = [
         "pad",
         [
             Object(Matching, "dolphin/pad/PadClamp.c"),
-            Object(NonMatching, "dolphin/pad/pad.c"),
+            Object(Matching, "dolphin/pad/pad.c"),
         ],
     ),
     DolphinLib(
@@ -775,7 +775,7 @@ config.libs = [
     DolphinLib(
         "si",
         [
-            Object(NonMatching, "dolphin/si/SISamplingRate.c"),
+            Object(Matching, "dolphin/si/SISamplingRate.c"),
         ],
     ),
 ]
