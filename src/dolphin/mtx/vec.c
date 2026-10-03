@@ -301,7 +301,28 @@ asm f32 PSVECSquareDistance(register Vec* vec1, register Vec* vec2){
     // clang-format on
 }
 
-f32 VECDistance(Vec* a, Vec* b)
+asm f32 PSVECDistance(register Vec* a, register Vec* b)
 {
-    return sqrtf(VECSquareDistance(a, b));
+    // clang-format off
+    nofralloc
+    psq_l f0, Vec.y(a), 0, qr0
+    psq_l f1, Vec.y(b), 0, qr0
+    ps_sub f2, f0, f1
+    psq_l f0, Vec.x(a), 0, qr0
+    psq_l f1, Vec.x(b), 0, qr0
+    ps_mul f2, f2, f2
+    ps_sub f0, f0, f1
+    lfs f3, 0.5F
+    ps_madd f0, f0, f0, f2
+    ps_sum0 f0, f0, f2, f2
+    lfs f4, 3.0F
+    frsqrte f1, f0
+    fmuls f2, f1, f1
+    fmuls f1, f1, f3
+    fnmsubs f2, f2, f0, f4
+    fmuls f1, f2, f1
+    fsel f1, f1, f1, f0
+    fmuls f1, f0, f1
+    blr
+    // clang-format on
 }

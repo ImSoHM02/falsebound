@@ -458,28 +458,25 @@ asm u32 PSMTXInvXpose(register Mtx src, register Mtx invX)
 	li r3, 0
 	blr
 skip_return:
-	ps_res f0, f7
+	fres f0, f7
 	psq_st f1, 12(invX), 1, qr0
 	ps_add f6, f0, f0
 	ps_mul f5, f0, f0
-	ps_nmsub f0, f7, f5, f6
 	psq_st f1, 28(invX), 1, qr0
-	ps_add f6, f0, f0
-	ps_mul f5, f0, f0
 	ps_nmsub f0, f7, f5, f6
 	psq_st f1, 44(invX), 1, qr0
 	ps_muls0 f13, f13, f0
 	ps_muls0 f12, f12, f0
-	psq_st f13, 0(invX), 0, qr0
 	ps_muls0 f11, f11, f0
+	psq_st f13, 0(invX), 0, qr0
 	psq_st f12, 16(invX), 0, qr0
 	ps_muls0 f10, f10, f0
-	psq_st f11, 32(invX), 0, qr0
 	ps_muls0 f9, f9, f0
+	psq_st f11, 32(invX), 0, qr0
 	psq_st f10, 8(invX), 1, qr0
 	ps_muls0 f8, f8, f0
-	psq_st f9, 24(invX), 1, qr0
 	li r3, 1
+	psq_st f9, 24(invX), 1, qr0
 	psq_st f8, 40(invX), 1, qr0
     // clang-format on
 }
@@ -724,6 +721,30 @@ void PSMTXTrans(register Mtx m, register f32 xT, register f32 yT,
     m[0][0] = c1;
 }
 
+asm void PSMTXTransApply(register Mtx src, register Mtx dst, register f32 xT,
+                         register f32 yT, register f32 zT)
+{
+    // clang-format off
+    nofralloc
+    psq_l f4, 0(src), 0, qr0
+    psq_l f5, 8(src), 0, qr0
+    psq_l f7, 24(src), 0, qr0
+    psq_l f8, 40(src), 0, qr0
+    ps_sum1 f5, xT, f5, f5
+    psq_l f6, 16(src), 0, qr0
+    ps_sum1 f7, yT, f7, f7
+    psq_l f9, 32(src), 0, qr0
+    ps_sum1 f8, zT, f8, f8
+    psq_st f4, 0(dst), 0, qr0
+    psq_st f5, 8(dst), 0, qr0
+    psq_st f6, 16(dst), 0, qr0
+    psq_st f7, 24(dst), 0, qr0
+    psq_st f9, 32(dst), 0, qr0
+    psq_st f8, 40(dst), 0, qr0
+    blr
+    // clang-format on
+}
+
 void MTXTransApply(Mtx src, Mtx dst, f32 xT, f32 yT, f32 zT)
 {
     ASSERTMSGLINE(0x567, src, "MTXTransApply(): NULL MtxPtr 'src' ");
@@ -780,6 +801,33 @@ void C_MTXScale(Mtx m, f32 xS, f32 yS, f32 zS)
     m[2][1] = 0;
     m[2][2] = zS;
     m[2][3] = 0;
+}
+
+asm void PSMTXScaleApply(register Mtx src, register Mtx dst, register f32 xS,
+                         register f32 yS, register f32 zS)
+{
+    // clang-format off
+    nofralloc
+    psq_l f4, 0(src), 0, qr0
+    psq_l f5, 8(src), 0, qr0
+    ps_muls0 f4, f4, xS
+    psq_l f6, 16(src), 0, qr0
+    ps_muls0 f5, f5, xS
+    psq_l f7, 24(src), 0, qr0
+    ps_muls0 f6, f6, yS
+    psq_l f8, 32(src), 0, qr0
+    psq_st f4, 0(dst), 0, qr0
+    ps_muls0 f7, f7, yS
+    psq_l f2, 40(src), 0, qr0
+    psq_st f5, 8(dst), 0, qr0
+    ps_muls0 f8, f8, zS
+    psq_st f6, 16(dst), 0, qr0
+    ps_muls0 f2, f2, zS
+    psq_st f7, 24(dst), 0, qr0
+    psq_st f8, 32(dst), 0, qr0
+    psq_st f2, 40(dst), 0, qr0
+    blr
+    // clang-format on
 }
 
 void MTXScaleApply(Mtx src, Mtx dst, f32 xS, f32 yS, f32 zS)

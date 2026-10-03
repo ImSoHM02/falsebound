@@ -52,32 +52,6 @@ asm void PSMTXMultVec(register Mtx44 m, register Vec* src, register Vec* dst)
     // clang-format on
 }
 
-asm void PSMTXMultVecSR(register Mtx44 m, register Vec* src, register Vec* dst)
-{
-    // clang-format off
-    psq_l   f0, 0x0(m), 0, qr0
-    psq_l   f6, Vec.x(src), 0, qr0
-    psq_l   f2, 0x10(m), 0, qr0
-    ps_mul  f8, f0, f6
-    psq_l   f4, 0x20(m), 0, qr0
-    ps_mul  f10, f2, f6
-    psq_l   f7, Vec.z(src), 1, qr0
-    ps_mul  f12, f4, f6
-    psq_l   f3, 0x18(m), 0, qr0
-    ps_sum0 f8, f8, f8, f8
-    psq_l   f5, 0x28(m), 0, qr0
-    ps_sum0 f10, f10, f10, f10
-    psq_l   f1, 0x8(m), 0, qr0
-    ps_sum0 f12, f12, f12, f12
-    ps_madd f9, f1, f7, f8
-    psq_st  f9, Vec.x(dst), 1, qr0
-    ps_madd f11, f3, f7, f10
-    psq_st  f11, Vec.y(dst), 1, qr0
-    ps_madd f13, f5, f7, f12
-    psq_st  f13, Vec.z(dst), 1, qr0
-    // clang-format on
-}
-
 void C_MTXMultVecArray(Mtx m, Vec* srcBase, Vec* dstBase, u32 count)
 {
     u32 i;
@@ -106,49 +80,41 @@ asm void PSMTXMultVecArray(register Mtx m, register Vec* srcBase,
                            register Vec* dstBase, register u32 count)
 {
     // clang-format off
-	psq_l f0, 0(m), 0, qr0
+	psq_l f13, 0(m), 0, qr0
+	psq_l f12, 16(m), 0, qr0
 	subi count, count, 1
-	psq_l f6, Vec.x(srcBase), 0, qr0
-	mtctr count
-	psq_l f7, Vec.z(srcBase), 1, qr0
-	psq_l f1, 8(m), 0, qr0
-	addi srcBase, srcBase, 8
-	psq_l f2, 16(m), 0, qr0
+	psq_l f11, 8(m), 0, qr0
+	ps_merge00 f0, f13, f12
 	subi dstBase, dstBase, 4
-    
-	psq_l f3, 24(m), 0, qr0
-	ps_mul f8, f0, f6
+	psq_l f10, 24(m), 0, qr0
+	ps_merge11 f1, f13, f12
+	mtctr count
 	psq_l f4, 32(m), 0, qr0
-	ps_mul f10, f2, f6
+	ps_merge00 f2, f11, f10
 	psq_l f5, 40(m), 0, qr0
-	ps_mul f12, f4, f6
-	psq_lu f6, Vec.y(srcBase), 0, qr0
-	ps_madd f8, f1, f7, f8
-	ps_madd f10, f3, f7, f10
-	ps_madd f12, f5, f7, f12
+	ps_merge11 f3, f11, f10
+	psq_l f6, Vec.x(srcBase), 0, qr0
 	psq_lu f7, Vec.z(srcBase), 1, qr0
-	ps_sum0 f9, f8, f8, f8
+	ps_madds0 f8, f0, f6, f3
+	ps_mul f9, f4, f6
+	ps_madds1 f8, f1, f6, f8
+	ps_madd f10, f5, f7, f9
 loop:
-	ps_sum0 f11, f10, f10, f10
-	ps_mul f8, f0, f6
-	ps_sum0 f13, f12, f12, f12
-	ps_mul f10, f2, f6
-	psq_stu f9, Vec.y(dstBase), 1, qr0
-	ps_mul f12, f4, f6
-	psq_stu f11, Vec.y(dstBase), 1, qr0
-	ps_madd f8, f1, f7, f8
-	psq_stu f13, Vec.y(dstBase), 1, qr0
-	ps_madd f10, f3, f7, f10
 	psq_lu f6, Vec.y(srcBase), 0, qr0
-	ps_madd f12, f5, f7, f12
+	ps_madds0 f12, f2, f7, f8
 	psq_lu f7, Vec.z(srcBase), 1, qr0
-	ps_sum0 f9, f8, f8, f8
+	ps_sum0 f13, f10, f9, f10
+	ps_madds0 f8, f0, f6, f3
+	ps_mul f9, f4, f6
+	psq_stu f12, Vec.y(dstBase), 0, qr0
+	ps_madds1 f8, f1, f6, f8
+	psq_stu f13, Vec.z(dstBase), 1, qr0
+	ps_madd f10, f5, f7, f9
 	bdnz loop
-	ps_sum0 f11, f10, f10, f10
-	ps_sum0 f13, f12, f12, f12
-	psq_stu f9, Vec.y(dstBase), 1, qr0
-	psq_stu f11, Vec.y(dstBase), 1, qr0
-	psq_stu f13, Vec.y(dstBase), 1, qr0
+	ps_madds0 f12, f2, f7, f8
+	ps_sum0 f13, f10, f9, f10
+	psq_stu f12, Vec.y(dstBase), 0, qr0
+	psq_stu f13, Vec.z(dstBase), 1, qr0
     // clang-format on
 }
 
@@ -165,6 +131,32 @@ void C_MTXMultVecSR(Mtx44 m, Vec* src, Vec* dst)
     dst->x = vTmp.x;
     dst->y = vTmp.y;
     dst->z = vTmp.z;
+}
+
+asm void PSMTXMultVecSR(register Mtx44 m, register Vec* src, register Vec* dst)
+{
+    // clang-format off
+    psq_l   f0, 0x0(m), 0, qr0
+    psq_l   f6, Vec.x(src), 0, qr0
+    psq_l   f2, 0x10(m), 0, qr0
+    ps_mul  f8, f0, f6
+    psq_l   f4, 0x20(m), 0, qr0
+    ps_mul  f10, f2, f6
+    psq_l   f7, Vec.z(src), 1, qr0
+    ps_mul  f12, f4, f6
+    psq_l   f3, 0x18(m), 0, qr0
+    ps_sum0 f8, f8, f8, f8
+    psq_l   f5, 0x28(m), 0, qr0
+    ps_sum0 f10, f10, f10, f10
+    psq_l   f1, 0x8(m), 0, qr0
+    ps_sum0 f12, f12, f12, f12
+    ps_madd f9, f1, f7, f8
+    psq_st  f9, Vec.x(dst), 1, qr0
+    ps_madd f11, f3, f7, f10
+    psq_st  f11, Vec.y(dst), 1, qr0
+    ps_madd f13, f5, f7, f12
+    psq_st  f13, Vec.z(dst), 1, qr0
+    // clang-format on
 }
 
 void MTXMultVecArraySR(Mtx44 m, Vec* srcBase, Vec* dstBase, u32 count)

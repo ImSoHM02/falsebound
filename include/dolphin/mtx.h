@@ -96,6 +96,7 @@ void C_MTXLookAt(Mtx m, Point3dPtr camPos, VecPtr camUp, Point3dPtr target);
 #define VECMag PSVECMag
 #define VECDotProduct PSVECDotProduct
 #define VECSquareDistance PSVECSquareDistance
+#define VECDistance PSVECDistance
 #define VECCrossProduct PSVECCrossProduct
 #define VECScale PSVECScale
 #define MTXMultVec PSMTXMultVec
@@ -125,7 +126,9 @@ void C_MTXLookAt(Mtx m, Point3dPtr camPos, VecPtr camUp, Point3dPtr target);
 void MTXRotRad(Mtx m, char axis, f32 rad);
 void MTXTrans(Mtx m, f32 xT, f32 yT, f32 zT);
 void MTXTransApply(Mtx src, Mtx dst, f32 xT, f32 yT, f32 zT);
+void PSMTXTransApply(Mtx src, Mtx dst, f32 xT, f32 yT, f32 zT);
 void MTXScaleApply(Mtx src, Mtx dst, f32 xS, f32 yS, f32 zS);
+void PSMTXScaleApply(Mtx src, Mtx dst, f32 xS, f32 yS, f32 zS);
 void MTXReflect(Mtx m, Vec* p, Vec* n);
 void MTXLookAt(Mtx m, Vec* camPos, Vec* camUp, Vec* target);
 void MTXLightFrustum(Mtx m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 scaleS,
@@ -201,6 +204,7 @@ f32 C_VECMag(Vec* v);
 f32 PSVECMag(Vec* v);
 void VECHalfAngle(Vec* a, Vec* b, Vec* half);
 void VECReflect(Vec* src, Vec* normal, Vec* dst);
+f32 PSVECDistance(Vec* a, Vec* b);
 f32 VECDistance(Vec* a, Vec* b);
 
 // C functions
