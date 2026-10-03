@@ -369,8 +369,8 @@ void HSD_JObjDispDObj(HSD_JObj* jobj, MtxPtr vmtx, HSD_TrspMask trsp_mask,
 
 static HSD_ZList* zlist_sort(HSD_ZList* list, s32 nb, s32 offset)
 {
-    HSD_ZList *fore, *hind, **ptr;
     int nb_fore, nb_hind;
+    HSD_ZList *fore, *hind, **ptr;
     int i;
 
     if (nb <= 1) {
