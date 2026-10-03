@@ -639,7 +639,7 @@ config.libs = [
             Object(NonMatching, "MetroTRK/msg.c"),
             Object(Matching, "MetroTRK/msgbuf.c"),
             Object(Matching, "MetroTRK/serpoll.c"),
-            Object(NonMatching, "MetroTRK/usr_put.c"),
+            Object(Matching, "MetroTRK/usr_put.c"),
             Object(Matching, "MetroTRK/dispatch.c"),
             Object(Matching, "MetroTRK/msghndlr.c"),
             Object(Matching, "MetroTRK/support.c"),
