@@ -224,18 +224,15 @@ void HSD_PadRumbleInterpret(void)
 
     int i;
     for (i = 0; i < 4; i++, r30++) {
-        r30->status = 0;
-        if (r31->unk2 == 0) {
-            r30->status = r30->direct_status;
-            r29 = r30->listdatap;
-            while (r29 != NULL) {
-                r28 = r29->next;
+        r30->status = r30->direct_status;
+        r29 = r30->listdatap;
+        while (r29 != NULL) {
+            r28 = r29->next;
 
-                if (HSD_PadRumbleInterpret1(r29, &r30->status) != 0) {
-                    HSD_PadRumbleFree(r30, r29);
-                }
-                r29 = r28;
+            if (HSD_PadRumbleInterpret1(r29, &r30->status) != 0) {
+                HSD_PadRumbleFree(r30, r29);
             }
+            r29 = r28;
         }
         if (r30->status != r30->last_status) {
             switch (r30->status) {
@@ -261,7 +258,6 @@ void HSD_PadRumbleInit(u16 a, void* b)
     struct RumbleInfo* r6 = &HSD_PadLibData.rumble_info;
     int i;
 
-    r6->unk2 = 0;
     r6->max_list = a;
     r6->listdatap = b;
     if (a != 0) {
