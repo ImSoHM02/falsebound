@@ -89,6 +89,13 @@ static inline void ref_INC(void* o)
     }
 }
 
+/* ref_INC without the NULL test (HSD_JObjRef tests the pointer itself). */
+static inline void ref_INC_nonnull(void* o)
+{
+    HSD_OBJ(o)->ref_count++;
+    HSD_ASSERT(93, HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF);
+}
+
 static inline int ref_CNT(void* o)
 {
     if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {

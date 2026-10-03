@@ -152,6 +152,7 @@ typedef struct HSD_JObjInfo {
     void (*disp)(HSD_JObj* jobj, Mtx vmtx, Mtx pmtx, HSD_TrspMask trsp_mask,
                  u32 rendermode);
     void (*release_child)(HSD_JObj* jobj);
+    HSD_ObjUpdateFunc update;
 } HSD_JObjInfo;
 
 extern HSD_JObjInfo hsdJObj;
@@ -713,7 +714,9 @@ static inline void HSD_JObjCopyMtx(HSD_JObj* jobj, Mtx mtx)
 
 static inline void HSD_JObjRef(HSD_JObj* jobj)
 {
-    ref_INC(jobj);
+    if (jobj != NULL) {
+        ref_INC_nonnull(jobj);
+    }
 }
 
 static inline void HSD_JObjRefThis(HSD_JObj* jobj)
@@ -735,6 +738,7 @@ void resolveIKJoint1(HSD_JObj* jobj);
 void resolveIKJoint2(HSD_JObj* jobj);
 void HSD_JObjRemoveAnimByFlags(HSD_JObj* jobj, u32 flags);
 void HSD_JObjSetDPtclCallback(DPCtlCallback cb);
+void HSD_JObjSetPtclTgtCallback(void (*cb)(HSD_JObj*, s32));
 int JObjInit(HSD_Class* o);
 void JObjReleaseChild(HSD_JObj* jobj);
 void JObjRelease(HSD_Class* o);

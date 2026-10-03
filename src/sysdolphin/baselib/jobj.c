@@ -18,6 +18,9 @@
 #include "spline.h"
 #include <dolphin/mtx.h>
 
+/* In this HSD revision HSD_JObjSetMtxDirty is an ordinary function. */
+#undef HSD_JObjSetMtxDirty
+
 void JObjInfoInit(void);
 HSD_JObjInfo hsdJObj = { JObjInfoInit };
 
@@ -30,12 +33,10 @@ static HSD_JObj* current_jobj;
 
 void HSD_JObjCheckDepend(HSD_JObj* jobj)
 {
-    if (jobj == NULL) {
+    if (jobj == NULL || HSD_JObjMtxIsDirty(jobj)) {
         return;
     }
 
-    switch (HSD_JObjMtxIsDirty(jobj)) {
-    case false:
         if ((jobj->flags & JOBJ_USER_DEF_MTX)) {
             if (!(jobj->flags & JOBJ_MTX_INDEP_PARENT) &&
                 jobj->parent != NULL && HSD_JObjMtxIsDirty(jobj->parent))
@@ -51,8 +52,14 @@ void HSD_JObjCheckDepend(HSD_JObj* jobj)
         {
             jobj->flags |= JOBJ_MTX_DIRTY;
         }
-        break;
+}
+
+void(HSD_JObjSetMtxDirty)(HSD_JObj* jobj)
+{
+    if (!jobj || HSD_JObjMtxIsDirty(jobj)) {
+        return;
     }
+    HSD_JObjSetMtxDirtySub(jobj);
 }
 
 void JObjResetRST(HSD_JObj* jobj, HSD_Joint* joint)
@@ -533,7 +540,7 @@ void HSD_JObjAnim(HSD_JObj* jobj)
 {
     if (jobj != NULL) {
         HSD_JObjCheckDepend(jobj);
-        HSD_AObjInterpretAnim(jobj->aobj, jobj, JObjUpdateFunc);
+        HSD_AObjInterpretAnim(jobj->aobj, jobj, HSD_JOBJ_METHOD(jobj)->update);
         HSD_RObjAnimAll(jobj->robj);
         if (union_type_dobj(jobj)) {
             HSD_DObjAnimAll(jobj->u.dobj);
@@ -565,6 +572,23 @@ void HSD_JObjAnimAll(HSD_JObj* jobj)
     }
 }
 
+static void JObjMakeInstanceMtx(Mtx vmtx, HSD_JObj* jobj, Mtx mtx)
+{
+    HSD_CObj* cobj;
+    HSD_JObjSetupMatrix(jobj);
+    HSD_JObjSetupMatrix(jobj->child);
+    PSMTXInverse(jobj->child->mtx, mtx);
+    PSMTXConcat(jobj->mtx, mtx, mtx);
+    if (vmtx != NULL) {
+        PSMTXConcat(vmtx, mtx, mtx);
+    } else {
+        cobj = HSD_CObjGetCurrent();
+        if (cobj != NULL) {
+            PSMTXConcat(HSD_CObjGetViewingMtxPtrDirect(cobj), mtx, mtx);
+        }
+    }
+}
+
 void HSD_JObjDispAll(HSD_JObj* jobj, Mtx vmtx, u32 flags, u32 rendermode)
 {
     MtxPtr new_var = vmtx;
@@ -573,16 +597,7 @@ void HSD_JObjDispAll(HSD_JObj* jobj, Mtx vmtx, u32 flags, u32 rendermode)
             if (!(jobj->flags & JOBJ_HIDDEN)) {
                 Mtx mtx;
 
-                u8 _[8];
-
-                HSD_CObj* cobj;
-                HSD_JObjSetupMatrix(jobj);
-                HSD_JObjSetupMatrix(jobj->child);
-                PSMTXInverse(jobj->child->mtx, mtx);
-                PSMTXConcat(jobj->mtx, mtx, mtx);
-                cobj = HSD_CObjGetCurrent();
-                HSD_ASSERT(0x355, cobj);
-                PSMTXConcat(HSD_CObjGetViewingMtxPtrDirect(cobj), mtx, mtx);
+                JObjMakeInstanceMtx(vmtx, jobj, mtx);
                 HSD_JObjDispAll(jobj->child, mtx, flags, rendermode);
             }
         } else {
@@ -621,7 +636,7 @@ static inline HSD_JObj* JObjLoadJointSub(HSD_Joint* joint, HSD_JObj* parent)
         jobj = HSD_JObjAlloc();
     } else {
         jobj = hsdNew(info);
-        HSD_ASSERT(972, jobj);
+        HSD_ASSERT(981, jobj);
     }
     HSD_JOBJ_METHOD(jobj)->load(jobj, joint, parent);
     return jobj;
@@ -691,8 +706,7 @@ void HSD_JObjResolveRefs(HSD_JObj* jobj, HSD_Joint* joint)
     HSD_RObjResolveRefsAll(jobj->robj, joint->robjdesc);
     if (!!(jobj->flags & JOBJ_INSTANCE)) {
         HSD_JObjUnref(jobj->child);
-        jobj->child =
-            HSD_IDGetDataFromTable(NULL, (HSD_IDKey) joint->child, NULL);
+        jobj->child = HSD_IDGetData((HSD_IDKey) joint->child, NULL);
         HSD_ASSERT(1106, jobj->child);
         HSD_JObjRef(jobj->child);
     }
@@ -865,7 +879,7 @@ HSD_JObj* HSD_JObjReparent(HSD_JObj* jobj, HSD_JObj* parent)
             jobj->parent->child = next;
         } else {
             HSD_JObj* prev = HSD_JObjGetPrev(jobj);
-            HSD_ASSERT(0x56F, prev);
+            HSD_ASSERT(0x565, prev);
             prev->next = next;
         }
         RecalcParentTrspBits(jobj->parent);
@@ -924,7 +938,7 @@ HSD_JObj* HSD_JObjGetPrev(HSD_JObj* jobj)
         }
         cur = cur->next;
     }
-    HSD_Panic(__FILE__, 1516,
+    HSD_Panic(__FILE__, 1506,
               "can not find specified jobj. maybe jobj tree is broken.\n");
     return NULL;
 }
@@ -995,10 +1009,7 @@ void HSD_JObjSetFlags(HSD_JObj* jobj, u32 flags)
 {
     if (jobj != NULL) {
         if ((jobj->flags ^ flags) & JOBJ_CLASSICAL_SCALE) {
-            // manually inlined HSD_JObjSetMtxDirty
-            if (jobj != NULL && !HSD_JObjMtxIsDirty(jobj)) {
-                HSD_JObjSetMtxDirtySub(jobj);
-            }
+            HSD_JObjSetMtxDirty(jobj);
         }
         jobj->flags |= flags;
     }
@@ -1021,10 +1032,7 @@ void HSD_JObjClearFlags(HSD_JObj* jobj, u32 arg1)
 {
     if (jobj != NULL) {
         if ((jobj->flags ^ arg1) & JOBJ_CLASSICAL_SCALE) {
-            // manually inlined HSD_JObjSetMtxDirty
-            if (jobj != NULL && !HSD_JObjMtxIsDirty(jobj)) {
-                HSD_JObjSetMtxDirtySub(jobj);
-            }
+            HSD_JObjSetMtxDirty(jobj);
         }
         jobj->flags &= ~arg1;
     }
@@ -1431,7 +1439,8 @@ void HSD_JObjSetupMatrixSub(HSD_JObj* jobj)
             break;
         default:
             if (jobj->robj != NULL && jobj != NULL && jobj->robj != NULL) {
-                HSD_RObjUpdateAll(jobj->robj, jobj, JObjUpdateFunc);
+                HSD_RObjUpdateAll(jobj->robj, jobj,
+                                  HSD_JOBJ_METHOD(jobj)->update);
                 if (HSD_JObjMtxIsDirty(jobj)) {
                     HSD_JOBJ_METHOD(jobj)->make_mtx(jobj);
                     jobj->flags &= ~JOBJ_MTX_DIRTY;
@@ -1462,6 +1471,11 @@ void HSD_JObjSetMtxDirtySub(HSD_JObj* jobj)
 void HSD_JObjSetDPtclCallback(DPCtlCallback cb)
 {
     dptcl_callback = cb;
+}
+
+void HSD_JObjSetPtclTgtCallback(void (*cb)(HSD_JObj*, s32))
+{
+    ptcltgt_callback = cb;
 }
 
 int JObjInit(HSD_Class* o)
@@ -1569,6 +1583,7 @@ void JObjInfoInit(void)
     HSD_JOBJ_INFO(&hsdJObj)->disp = HSD_JObjDispSub;
     HSD_JOBJ_INFO(&hsdJObj)->load = JObjLoad;
     HSD_JOBJ_INFO(&hsdJObj)->release_child = JObjReleaseChild;
+    HSD_JOBJ_INFO(&hsdJObj)->update = JObjUpdateFunc;
 }
 
 #ifdef MUST_MATCH
