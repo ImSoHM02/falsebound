@@ -470,7 +470,7 @@ config.libs = [
             Object(Matching, "dolphin/os/OSCache.c"),
             Object(NonMatching, "dolphin/os/OSContext.c"),
             Object(NonMatching, "dolphin/os/OSError.c"),
-            Object(NonMatching, "dolphin/os/OSFont.c"),
+            Object(Matching, "dolphin/os/OSFont.c"),
             Object(NonMatching, "dolphin/os/OSInterrupt.c"),
             Object(NonMatching, "dolphin/os/OSLink.c"),
             Object(NonMatching, "dolphin/os/OSMemory.c"),
@@ -481,7 +481,7 @@ config.libs = [
             Object(NonMatching, "dolphin/os/OSRtc.c"),
             Object(Matching, "dolphin/os/OSSync.c"),
             Object(NonMatching, "dolphin/os/OSThread.c"),
-            Object(NonMatching, "dolphin/os/OSTime.c"),
+            Object(Matching, "dolphin/os/OSTime.c"),
             Object(Matching, "dolphin/os/init/__ppc_eabi_init.c"),
             Object(NonMatching, "dolphin/os/OSSerial.c"),
             Object(NonMatching, "dolphin/os/OSExi.c"),
@@ -497,7 +497,7 @@ config.libs = [
     DolphinLib(
         "db",
         [
-            Object(NonMatching, "dolphin/db/db.c"),
+            Object(Matching, "dolphin/db/db.c"),
         ],
     ),
     DolphinLib(
@@ -536,14 +536,14 @@ config.libs = [
     DolphinLib(
         "ai",
         [
-            Object(NonMatching, "dolphin/ai/ai.c"),
+            Object(Matching, "dolphin/ai/ai.c"),
         ],
     ),
     DolphinLib(
         "ar",
         [
             Object(NonMatching, "dolphin/ar/ar.c"),
-            Object(NonMatching, "dolphin/ar/arq.c"),
+            Object(Matching, "dolphin/ar/arq.c"),
         ],
     ),
     DolphinLib(
@@ -563,8 +563,8 @@ config.libs = [
     DolphinLib(
         "axfx",
         [
-            Object(NonMatching, "dolphin/axfx/reverb_std.c"),
-            Object(NonMatching, "dolphin/axfx/axfx.c"),
+            Object(Matching, "dolphin/axfx/reverb_std.c"),
+            Object(Matching, "dolphin/axfx/axfx.c"),
         ],
     ),
     DolphinLib(
@@ -610,7 +610,7 @@ config.libs = [
             Object(NonMatching, "dolphin/gx/GXPixel.c"),
             Object(Matching, "dolphin/gx/GXStubs.c"),
             Object(NonMatching, "dolphin/gx/GXDisplayList.c"),
-            Object(NonMatching, "dolphin/gx/GXTransform.c"),
+            Object(Matching, "dolphin/gx/GXTransform.c"),
             Object(NonMatching, "dolphin/gx/GXPerf.c"),
         ],
     ),
