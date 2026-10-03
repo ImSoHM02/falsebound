@@ -242,13 +242,10 @@ void HSD_LObjReqAnimAll(HSD_LObj* lobj, f32 startframe)
     }
 }
 
-Vec3 const HSD_LObj_803B94A0 = { 0.0F, 0.0F, 0.0F };
-Vec3 const HSD_LObj_803B94AC = { 0.0F, 0.0F, 0.0F };
-
 void HSD_LObjGetLightVector(HSD_LObj* lobj, Vec3* dir)
 {
-    Vec3 position = HSD_LObj_803B94A0;
-    Vec3 interest = HSD_LObj_803B94AC;
+    Vec3 position = { 0.0F, 0.0F, 0.0F };
+    Vec3 interest = { 0.0F, 0.0F, 0.0F };
 
     if (lobj == NULL) {
         return;
@@ -348,8 +345,6 @@ static void setup_diffuse_lightobj(HSD_LObj* lobj)
     GXInitLightColor(&lobj->lightobj, lobj->color);
     lobj->hw_color = lobj->color;
     lobj->flags |= LOBJ_DIFF_DIRTY;
-    lightmask_diffuse |= lobj->id;
-
     switch (HSD_LObjGetType(lobj)) {
     case LOBJ_SPOT:
     case LOBJ_POINT:
@@ -359,6 +354,10 @@ static void setup_diffuse_lightobj(HSD_LObj* lobj)
         break;
     default:
         HSD_ASSERT(642, 0);
+    }
+
+    if (lobj->flags & LOBJ_DIFFUSE) {
+        lightmask_diffuse |= lobj->id;
     }
 
     if (lobj->flags & LOBJ_ALPHA) {
@@ -481,7 +480,6 @@ void HSD_LObjSetupInit(HSD_CObj* cobj)
     HSD_SList* list;
 
     idx = 0;
-    num = 0;
 
     lightmask_diffuse = GX_LIGHT_NULL;
     lightmask_specular = GX_LIGHT_NULL;
@@ -489,7 +487,10 @@ void HSD_LObjSetupInit(HSD_CObj* cobj)
     lightmask_alpha = GX_LIGHT_NULL;
     vmtx = cobj->view_mtx;
 
-    HSD_LObjClearActive();
+    for (i = 0; i < MAX_GXLIGHT; i++) {
+        active_lights[i] = NULL;
+    }
+    nb_active_lights = 0;
 
     for (list = current_lights; idx < MAX_GXLIGHT - 1 && list;
          list = list->next)
@@ -499,29 +500,19 @@ void HSD_LObjSetupInit(HSD_CObj* cobj)
         u32 type;
         int ref_type;
 
-        HSD_ASSERT(0x334, lobj);
+        if (lobj == NULL) {
+            continue;
+        }
         flags = lobj->flags;
 
         if (flags & LOBJ_HIDDEN) {
             continue;
         }
 
+        ref_type = flags & (LOBJ_DIFFUSE | LOBJ_SPECULAR | LOBJ_ALPHA);
         type = HSD_LObjGetType(lobj);
-        ref_type = flags & (LOBJ_DIFFUSE | LOBJ_SPECULAR);
-
-        if (type != 0) {
-            switch (ref_type) {
-            case 8:
-                if (num >= 8) {
-                    continue;
-                }
-                break;
-            case 4:
-            case 12:
-                break;
-            default:
-                continue;
-            }
+        if (ref_type == 0) {
+            continue;
         }
 
         HSD_LObjSetActive(lobj);
@@ -543,25 +534,20 @@ void HSD_LObjSetupInit(HSD_CObj* cobj)
             continue;
         }
 
-        switch (ref_type) {
-        case LOBJ_DIFFUSE | LOBJ_SPECULAR:
-        case LOBJ_DIFFUSE:
+        if (ref_type & (LOBJ_DIFFUSE | LOBJ_ALPHA)) {
             setup_diffuse_lightobj(lobj);
-            break;
-        case LOBJ_SPECULAR:
+        } else if (ref_type & LOBJ_SPECULAR) {
             setup_spec_lightobj(lobj, vmtx, lobj->id);
-            num++;
-            break;
         }
     }
 
     if (!HSD_LObjGetActiveByID(256)) {
         for (; list; list = list->next) {
             HSD_LObj* lobj = list->data;
-            HSD_ASSERT(0x372, lobj);
 
-            if (HSD_LObjGetType(lobj) == LOBJ_AMBIENT &&
-                !(lobj->flags & LOBJ_HIDDEN))
+            if (lobj != NULL && !(lobj->flags & LOBJ_HIDDEN) &&
+                HSD_LObjGetType(lobj) == LOBJ_AMBIENT &&
+                (lobj->flags & (LOBJ_DIFFUSE | LOBJ_ALPHA)))
             {
                 HSD_LObjSetActive(lobj);
                 break;
@@ -569,27 +555,23 @@ void HSD_LObjSetupInit(HSD_CObj* cobj)
         }
     }
 
-    for (list = current_lights;
-         list != NULL && num < MAX_GXLIGHT - 1 && idx < MAX_GXLIGHT - 1;
-         list = list->next)
-    {
-        HSD_LObj* lobj = list->data;
-        u32 flags = lobj->flags;
+    num = HSD_LObjGetNbActive();
+    for (i = 0; idx < MAX_GXLIGHT - 1 && i < num; i++) {
+        HSD_LObj* lobj = HSD_LObjGetActiveByIndex(i);
 
-        if ((flags & 0x2C) != (LOBJ_SPECULAR | LOBJ_DIFFUSE)) {
-            continue;
+        if (lobj != NULL && (lobj->flags & LOBJ_SPECULAR) &&
+            (lobj->flags & (LOBJ_DIFFUSE | LOBJ_ALPHA)))
+        {
+            setup_spec_lightobj(lobj, vmtx, HSD_Index2LightID(idx++));
         }
-        setup_spec_lightobj(lobj, vmtx, HSD_Index2LightID(idx++));
-        num++;
     }
 
-    for (i = 0; i < MAX_GXLIGHT - 1; i++) {
-        HSD_LObj* lobj;
+    for (i = 0; i < num; i++) {
+        HSD_LObj* lobj = HSD_LObjGetActiveByIndex(i);
 
-        if (!(lobj = HSD_LObjGetActiveByIndex(i))) {
-            return;
+        if (lobj != NULL) {
+            HSD_LObjSetup(lobj, lobj->color, lobj->shininess);
         }
-        HSD_LObjSetup(lobj, lobj->color, lobj->shininess);
     }
 }
 

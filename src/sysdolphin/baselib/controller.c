@@ -236,7 +236,11 @@ static void HSD_PadADConvertCheck1(HSD_PadStatus* mp, s8 x, s8 y, u32 up,
     r = vec2Dlen(x, y);
 
     if (x == 0.0f) {
-        a = y >= 0.0f ? 1.5707964F : -1.5707964F;
+        if (y >= 0.0f) {
+            a = 1.5707964F;
+        } else {
+            a = -1.5707964F;
+        }
     } else {
         a = atan2(y, x);
     }
