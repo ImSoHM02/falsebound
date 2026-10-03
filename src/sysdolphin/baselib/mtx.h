@@ -16,7 +16,7 @@ typedef Vec3 VecMtx[4];
 typedef Vec3* VecMtxPtr;
 
 void HSD_MtxInverse(Mtx src, Mtx dest);
-void HSD_MtxInverseConcat(Mtx inv, Mtx src, Mtx dest);
+int HSD_MtxInverseConcat(Mtx inv, Mtx src, Mtx dest);
 void HSD_MtxInverseTranspose(Mtx src, Mtx dest);
 void HSD_MtxGetRotation(Mtx m, Vec3* vec);
 void HSD_MtxGetTranslate(Mtx mat, Vec3* vec);
