@@ -7,14 +7,23 @@
 static unsigned long __AXSrcCycles[5] = { 0x00000DF8, 0x00000F78, 0x000014B8,
                                           0x000019F8, 0x000019F8 };
 
-static unsigned long __AXMixCycles[32] = {
-    0x000005BE, 0x00000B7C, 0x00000B7C, 0x0000113A, 0x000008B6, 0x0000116C,
-    0x0000116C, 0x00001A22, 0x000009A6, 0x0000134C, 0x0000134C, 0x00001CF2,
-    0x00000E97, 0x00001D2E, 0x00001D2E, 0x00002BC5, 0x00000B7C, 0x00001432,
-    0x00000B7C, 0x00001432, 0x00000B7C, 0x00000B7C, 0x00000B7C, 0x00000B7C,
-    0x0000134C, 0x000021E3, 0x0000134C, 0x000021E3, 0x0000134C, 0x000021E3,
-    0x0000134C, 0x000021E3
+// DSP cycles of the mixer, selected by mixerCtrl. Bits 0..3 (L, R, S, delta)
+// index entries 0..15; the Aux A field (bits 4..8) and the Aux B field
+// (bits 9..13) each index entries 16..47 (L, R, delta, S, delta S).
+static unsigned long __AXMixCycles[48] = {
+    0x00000000, 0x000002F8, 0x000002F8, 0x000005BE, 0x000002F8, 0x000005F0,
+    0x000005F0, 0x000008B6, 0x00000000, 0x000004F1, 0x000004F1, 0x000009A6,
+    0x000004F1, 0x000009E2, 0x000009E2, 0x00000E97, 0x00000000, 0x000002F8,
+    0x000002F8, 0x000005BE, 0x00000000, 0x000004F1, 0x000004F1, 0x000009A6,
+    0x000002F8, 0x000005F0, 0x000005F0, 0x000008B6, 0x000002F8, 0x000007E9,
+    0x000007E9, 0x00000C9E, 0x00000000, 0x000002F8, 0x000002F8, 0x000005BE,
+    0x00000000, 0x000004F1, 0x000004F1, 0x000009A6, 0x000004F1, 0x000007E9,
+    0x000007E9, 0x00000AAF, 0x000004F1, 0x000009E2, 0x000009E2, 0x00000E97
 };
+
+// Zero-filled table that follows __AXMixCycles in .data; nothing that
+// survives in the game reads it.
+static unsigned long __AXUnusedCycles[5] = { 0, 0, 0, 0, 0 };
 
 static AXPB __AXPB[AX_MAX_VOICES] ATTRIBUTE_ALIGN(32);
 static AXPBITDBUFFER __AXITD[AX_MAX_VOICES] ATTRIBUTE_ALIGN(32);
@@ -50,12 +59,24 @@ void __AXServiceVPB(AXVPB* pvpb)
         return;
     }
     if (sync & AX_SYNC_FLAG_COPYALL) {
-        // copy the whole PB struct. (size: 0xF4)
+        // copy the CPU-owned part of the PB struct. (size: 0xD0)
         u32* src;
         u32* dst;
         src = (void*) ppbUser;
         dst = (void*) ppbDsp;
 
+        *(dst) = *(src);
+        dst += 1;
+        src += 1;
+        *(dst) = *(src);
+        dst += 1;
+        src += 1;
+        *(dst) = *(src);
+        dst += 1;
+        src += 1;
+        *(dst) = *(src);
+        dst += 1;
+        src += 1;
         *(dst) = *(src);
         dst += 1;
         src += 1;
@@ -604,8 +625,13 @@ void __AXSyncPBs(u32 lessDspCycles)
                 __AXDepopVoice(&__AXPB[pvpb->index]);
             }
             if ((pvpb->pb.state == 1) || (pvpb->updateCounter != 0U)) {
-                cycles = __AXSrcCycles[pvpb->pb.src.ratioHi] +
-                         __AXMixCycles[pvpb->pb.mixerCtrl] + 0x8C + cycles;
+                if (pvpb->pb.srcSelect != 2) {
+                    cycles += __AXSrcCycles[pvpb->pb.src.ratioHi];
+                }
+                cycles = __AXMixCycles[pvpb->pb.mixerCtrl & 0xF] +
+                         __AXMixCycles[16 + ((pvpb->pb.mixerCtrl >> 4) & 0x1F)] +
+                         __AXMixCycles[16 + ((pvpb->pb.mixerCtrl >> 9) & 0x1F)] +
+                         0x8C + cycles;
                 if (__AXMaxDspCycles > cycles) {
                     __AXServiceVPB(pvpb);
                 } else {
@@ -677,9 +703,9 @@ void __AXVPBInit(void)
         }                                                                     \
     }
 
-    BUFFER_MEMSET(__AXPB, 0xC00);
+    BUFFER_MEMSET(__AXPB, 0xEC0);
     BUFFER_MEMSET(__AXITD, 0x400);
-    BUFFER_MEMSET(__AXVPB, 0x1F80);
+    BUFFER_MEMSET(__AXVPB, 0x2240);
 
     for (i = 0; i < AX_MAX_VOICES; i++) {
         ppb = &__AXPB[i];
@@ -696,10 +722,10 @@ void __AXVPBInit(void)
         if (i == 0x3F) {
             pvpb->pb.nextHi = pvpb->pb.nextLo = ppb->nextHi = ppb->nextLo = 0;
         } else {
-            pvpb->pb.nextHi = (u16) ((u32) ((char*) ppb + 0xC0) >> 16);
-            pvpb->pb.nextLo = (u16) ((u32) ((char*) ppb + 0xC0));
-            ppb->nextHi = (u16) ((u32) ((char*) ppb + 0xC0) >> 16);
-            ppb->nextLo = (u16) ((u32) ((char*) ppb + 0xC0));
+            pvpb->pb.nextHi = (u16) ((u32) ((char*) ppb + sizeof(AXPB)) >> 16);
+            pvpb->pb.nextLo = (u16) ((u32) ((char*) ppb + sizeof(AXPB)));
+            ppb->nextHi = (u16) ((u32) ((char*) ppb + sizeof(AXPB)) >> 16);
+            ppb->nextLo = (u16) ((u32) ((char*) ppb + sizeof(AXPB)));
         }
         pvpb->pb.currHi = (u16) (((u32) ppb) >> 16);
         pvpb->pb.currLo = (u16) ((u32) ppb);
@@ -790,100 +816,68 @@ void AXSetVoiceMix(AXVPB* p, AXPBMIX* mix)
     u16* dst;
     u16* src;
 
+    // Copies the 18 mix words and accumulates mixerCtrl: bit 0 L, 1 R, 2 S,
+    // 3 main delta; 4 AuxA L, 5 AuxA R, 6 AuxA delta, 7 AuxA S, 8 AuxA delta S;
+    // 9 AuxB L, 10 AuxB R, 11 AuxB delta, 12 AuxB S, 13 AuxB delta S.
+    mixerCtrl = 0;
     src = (u16*) mix;
     dst = (u16*) &p->pb.mix;
 
     old = OSDisableInterrupts();
 
-    {
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
-        *(dst) = *(src);
-        dst += 1;
-        src += 1;
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x1;
     }
-    mixerCtrl = 0;
-    if (__AXClMode == 4) {
-        if ((mix->vAuxAL != 0) || (mix->vAuxAR != 0)) {
-            mixerCtrl |= 1;
-        }
-        if ((mix->vAuxBL != 0) || (mix->vAuxBR != 0)) {
-            mixerCtrl |= 16;
-        }
-        if ((mix->vDeltaL != 0) || (mix->vDeltaR != 0) ||
-            (mix->vDeltaAuxAL != 0) || (mix->vDeltaAuxAR != 0) ||
-            (mix->vDeltaAuxAS != 0) || (mix->vDeltaAuxBL != 0) ||
-            (mix->vDeltaAuxBR != 0))
-        {
-            mixerCtrl |= 8;
-        }
-    } else {
-        if ((mix->vAuxAL != 0) || (mix->vAuxAR != 0)) {
-            mixerCtrl |= 1;
-        }
-        if ((mix->vAuxBL != 0) || (mix->vAuxBR != 0)) {
-            mixerCtrl |= 2;
-        }
-        if ((mix->vS != 0) || (mix->vAuxAS != 0) || (mix->vAuxBS != 0)) {
-            mixerCtrl |= 4;
-        }
-        if ((mix->vDeltaL != 0) || (mix->vDeltaR != 0) ||
-            (mix->vDeltaS != 0) || (mix->vDeltaAuxAL != 0) ||
-            (mix->vDeltaAuxAR != 0) || (mix->vDeltaAuxAS != 0) ||
-            (mix->vDeltaAuxBL != 0) || (mix->vDeltaAuxBR != 0) ||
-            (mix->vDeltaAuxBS != 0))
-        {
-            mixerCtrl |= 8;
-        }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x8;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x2;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x8;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x10;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x40;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x20;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x40;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x200;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x800;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x400;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x800;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x1000;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x2000;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x4;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x8;
+    }
+    if ((*(dst++) = *(src++)) != 0) {
+        mixerCtrl |= 0x80;
+    }
+    if ((*(dst) = *(src)) != 0) {
+        mixerCtrl |= 0x100;
     }
     p->pb.mixerCtrl = mixerCtrl;
     p->sync |= (AX_SYNC_FLAG_COPYAXPBMIX | AX_SYNC_FLAG_COPYMXRCTRL);

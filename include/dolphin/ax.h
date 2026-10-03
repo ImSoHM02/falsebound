@@ -117,8 +117,9 @@ typedef struct _AXPB {
     /* 0x7E */ AXPBADPCM adpcm;
     /* 0xA6 */ AXPBSRC src;
     /* 0xB4 */ AXPBADPCMLOOP adpcmLoop;
-    /* 0xBA */ u16 pad[3];
-} AXPB;
+    /* 0xBA */ u16 ext[11]; // copied to the DSP with the rest of the PB
+    /* 0xD0 */ u16 dspState[14]; // DSP-owned, not copied by the CPU
+} AXPB; // size 0xEC
 
 typedef struct _AXVPB {
     /* 0x000 */ struct _AXVPB* next;
