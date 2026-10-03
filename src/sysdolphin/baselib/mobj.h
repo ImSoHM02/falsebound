@@ -178,6 +178,7 @@ void MObjSetupTev(HSD_MObj* mobj, HSD_TObj* tobj, u32 arg2);
 
 void HSD_MObjSetup(HSD_MObj* mobj, u32 rendermode);
 void HSD_MObjUnset(HSD_MObj* mobj, u32 rendermode);
+void HSD_MObjSetToonTextureImage(HSD_ImageDesc* imagedesc);
 void HSD_MObjAddTObj(HSD_MObj* mobj, HSD_TObj* tobj);
 void HSD_MObjSetDefaultClass(HSD_ClassInfo* info);
 HSD_ClassInfo* HSD_MObjGetDefaultClass(void);

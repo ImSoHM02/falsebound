@@ -166,7 +166,7 @@ void HSD_PObjAnimAll(HSD_PObj* pobj)
 static HSD_Envelope* HSD_EnvelopeAlloc(void)
 {
     HSD_Envelope* envelope = hsdAllocMemPiece(sizeof(HSD_Envelope));
-    HSD_ASSERT(441, envelope);
+    HSD_ASSERT(425, envelope);
     memset(envelope, 0, sizeof(HSD_Envelope));
     return envelope;
 }
@@ -247,7 +247,7 @@ static HSD_ShapeSet* loadShapeSetDesc(HSD_ShapeSetDesc* sdesc)
     int i;
 
     HSD_ShapeSet* shape_set = hsdAllocMemPiece(sizeof(HSD_ShapeSet));
-    HSD_ASSERT(498, shape_set);
+    HSD_ASSERT(482, shape_set);
     memset(shape_set, 0, sizeof(HSD_ShapeSet));
     shape_set->flags = sdesc->flags;
     shape_set->nb_shape = sdesc->nb_shape;
@@ -288,11 +288,10 @@ static s32 PObjLoad(HSD_PObj* pobj, HSD_PObjDesc* desc)
         break;
 
     default:
-        HSD_Panic(__FILE__, 580, "pobj: unexected type.\n");
+        HSD_Panic(__FILE__, 554, "pobj: unexected type.\n");
     }
 
-    // _HSD_NeedCacheInvalidate(HSD_CACHE_VTX); // NOTE: This does not exist in
-    // Melee's sysdolphin, but is a potential optimization
+    HSD_RequestGXInvalidate(1);
 
     return 0;
 }
@@ -374,7 +373,7 @@ static void resolveEnvelope(HSD_SList* list, HSD_EnvelopeDesc** edesc_p)
         while (env && edesc->joint) {
             HSD_JObjUnrefThis(env->jobj);
             env->jobj = HSD_IDGetData((HSD_IDKey) edesc->joint, NULL);
-            HSD_ASSERT(736, env->jobj);
+            HSD_ASSERT(714, env->jobj);
             HSD_JObjRefThis(env->jobj);
             env = env->next;
             edesc++;
@@ -398,7 +397,7 @@ void HSD_PObjResolveRefs(HSD_PObj* pobj, HSD_PObjDesc* pdesc)
         pobj->u.jobj = NULL;
         if (pdesc->u.joint != NULL) {
             pobj->u.jobj = HSD_IDGetData((HSD_IDKey) pdesc->u.joint, NULL);
-            HSD_ASSERT(0x2FB, pobj->u.jobj);
+            HSD_ASSERT(0x2E5, pobj->u.jobj);
             HSD_JObjRefThis(pobj->u.jobj);
         }
         break;
@@ -1219,7 +1218,7 @@ static void PObjDispShapeAnim(HSD_PObj* pobj, u32 rendermode)
     setupShapeAnimArrayDesc(pobj->verts);
     setupShapeAnimVtxDesc(pobj);
 
-    HSD_ASSERT(0x7B1, pobj->u.shape_set);
+    HSD_ASSERT(0x77A, pobj->u.shape_set);
     drawShapeAnim(pobj);
 }
 
