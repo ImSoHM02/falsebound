@@ -3,5 +3,6 @@
 #define RUNTIME_GLOBAL_DESTRUCTOR_CHAIN_H
 
 void __destroy_global_chain(void);
+void* __register_global_object(void* object, void* destructor, void* regmem);
 
 #endif

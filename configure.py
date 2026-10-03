@@ -328,7 +328,8 @@ cflags_trk = [
 # PPC EABI/C++ runtime (__mem.c, __va_arg.c, runtime.c, global_destructor_chain
 # .c, __init_cpp_exceptions.cpp, Gecko_ExceptionPPC.cp, ...): Melee's runtime
 # flags. Functions are emitted in source order (-inline auto) and small data is
-# on (-sdata 0 loses 3 of 12 matches).
+# on (-sdata 0 loses 3 of 12 matches). -char signed: __va_arg reads the
+# va_list's char gpr/fpr fields with lbz + extsb.
 cflags_runtime = [
     *without(cflags_base, "-inline", "-str "),
     "-nowraplines",
@@ -337,6 +338,7 @@ cflags_runtime = [
     "-use_lmw_stmw on",
     "-str reuse,pool,readonly",
     "-common off",
+    "-char signed",
 ]
 
 
@@ -661,14 +663,14 @@ config.libs = [
         "Gekko runtime",
         cflags_runtime,
         [
-            Object(NonMatching, "Runtime/__va_arg.c"),
-            Object(NonMatching, "Runtime/global_destructor_chain.c"),
+            Object(Matching, "Runtime/__va_arg.c"),
+            Object(Matching, "Runtime/global_destructor_chain.c"),
             Object(NonMatching, "Runtime/NMWException.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
-            Object(NonMatching, "Runtime/runtime.c"),
+            Object(Matching, "Runtime/runtime.c"),
             Object(Matching, "Runtime/__init_cpp_exceptions.cpp"),
             Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
-            Object(NonMatching, "Runtime/GCN_mem_alloc.c"),
-            Object(NonMatching, "Runtime/__mem.c"),
+            Object(Matching, "Runtime/GCN_mem_alloc.c", extra_cflags=["-str nopool"]),
+            Object(Matching, "Runtime/__mem.c"),
         ],
     ),
     MetrowerksLib(

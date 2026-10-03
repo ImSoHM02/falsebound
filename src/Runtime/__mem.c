@@ -58,7 +58,7 @@ SECTION_INIT static void __fill_mem(void* dst, int val, size_t n)
         }
 
         cp = (u8*) (wp + 1) - 1;
-        n &= 3;
+        n = n & 3;
     }
 
     if (n) {

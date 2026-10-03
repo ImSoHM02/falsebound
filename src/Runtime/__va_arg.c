@@ -8,7 +8,7 @@
     ((char*) (((uintptr_t) (addr) + ((size) - 1)) & ~((size) - 1)))
 #endif
 
-void* __va_arg(va_list v_list, unsigned char type)
+void* __va_arg(va_list v_list, int type)
 {
 #ifdef MWERKS_GEKKO
     char* addr;
@@ -21,11 +21,6 @@ void* __va_arg(va_list v_list, unsigned char type)
     int fpr_offset = 0;
     int regsize = 4;
 
-    if (type == 4) {
-        addr = ALIGN(v_list->input_arg_area, 16);
-        v_list->input_arg_area = addr + 16;
-        return addr;
-    }
     if (type == 3) {
         reg = &v_list->fpr;
         g_reg = v_list->fpr;
