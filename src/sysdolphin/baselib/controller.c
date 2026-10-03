@@ -7,6 +7,8 @@
 #include <dolphin/os.h>
 #include <dolphin/pad.h>
 
+double atan2(double, double);
+
 HSD_PadStatus default_status_data = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                                       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
 PadLibData default_libinfo_data = { 0,    0,    0, 0,    0, 0,    0x2D, 8,
@@ -53,7 +55,7 @@ static void HSD_PadRawMerge(PADStatus* src1, PADStatus* src2, PADStatus* dst)
     }
 }
 
-void HSD_PadRenewRawStatus(bool err_check)
+void HSD_PadRenewRawStatus(void)
 {
     int i;
     u32 mask;
@@ -63,17 +65,7 @@ void HSD_PadRenewRawStatus(bool err_check)
     HSD_PadData now;
 
     HSD_PadRumbleInterpret();
-    PADRead(now.stat);
-    if (err_check) {
-        for (i = 0; i < 4; i++) {
-            if (!now.stat[i].err) {
-                break;
-            }
-        }
-        if (i == 4) {
-            return;
-        }
-    }
+    now.ret = PADRead(now.stat);
 
     qwrite = &p->queue[p->qwrite];
     if (p->qcount == p->qnum) {
@@ -206,7 +198,7 @@ static void HSD_PadClamp(HSD_PadStatus* mp)
     default:
         break;
     }
-    HSD_PadClampCheck1(&mp->analogL, HSD_PadLibData.clamp_analogLRShift,
+    HSD_PadClampCheck1(&mp->analogL, p->clamp_analogLRShift,
                        p->clamp_analogLRMin, p->clamp_analogLRMax);
     HSD_PadClampCheck1(&mp->analogR, p->clamp_analogLRShift,
                        p->clamp_analogLRMin, p->clamp_analogLRMax);
@@ -241,13 +233,12 @@ static void HSD_PadADConvertCheck1(HSD_PadStatus* mp, s8 x, s8 y, u32 up,
     f32 a;
     f32 ha;
 
-    r = sq(x);
     r = vec2Dlen(x, y);
 
-    if (fabs(x) == 0.0f) {
-        a = y >= 0 ? 1.5707963267948966 : -1.5707963267948966;
+    if (x == 0.0f) {
+        a = y >= 0.0f ? 1.5707964F : -1.5707964F;
     } else {
-        a = (f32) atan2f(y, x);
+        a = atan2(y, x);
     }
 
     ha = 0.5F * p->adc_angle;
@@ -350,6 +341,7 @@ void HSD_PadRenewMasterStatus(void)
     PadLibData* p;
     HSD_PadStatus* mp;
     PADStatus* qread;
+    u32 ret;
     int i;
 
     bool intr;
@@ -357,14 +349,16 @@ void HSD_PadRenewMasterStatus(void)
     p = &HSD_PadLibData;
     mp = &HSD_PadMasterStatus[0];
     intr = OSDisableInterrupts();
-    if (p->qcount != 0) {
-        qread = &p->queue->stat[p->qread * 4];
+    if (HSD_PadLibData.qcount != 0) {
+        qread = p->queue[p->qread].stat;
+        ret = ((HSD_PadData*) qread)->ret;
         HSD_PadRawQueueShift(p->qnum, &p->qread);
         p->qcount -= 1;
 
         for (i = 0; i < 4; i++, mp += 1, qread += 1) {
             mp->last_button = mp->button;
             mp->err = qread->err;
+            mp->connected = (ret & pad_bit[i]) != 0;
             if (mp->err == 0) {
                 mp->button = qread->button;
                 mp->stickX = qread->stickX;
@@ -474,11 +468,12 @@ void HSD_PadRenewCopyStatus(void)
 
     p = &HSD_PadLibData;
     for (i = 0; i < 4; i++) {
-        mp = &HSD_PadMasterStatus[i];
         cp = &HSD_PadCopyStatus[i];
+        mp = &HSD_PadMasterStatus[i];
 
         cp->last_button = cp->button;
         cp->err = mp->err;
+        cp->connected = mp->connected;
         if (cp->err == 0) {
             HSD_PadCopyStatusFields(cp, mp);
         } else {
@@ -544,10 +539,9 @@ void HSD_PadRenewGameStatus(void)
 
 void HSD_PadRenewStatus(void)
 {
-    HSD_PadRenewRawStatus(0);
+    HSD_PadRenewRawStatus();
     HSD_PadRenewMasterStatus();
     HSD_PadRenewCopyStatus();
-    HSD_PadRenewGameStatus();
 }
 
 void HSD_PadReset(void)
@@ -585,7 +579,6 @@ void HSD_PadInit(u8 qnum, HSD_PadData* queue, u16 nb_list,
     for (i = 0; i < 4; i++) {
         HSD_PadMasterStatus[i] = default_status_data;
         HSD_PadCopyStatus[i] = default_status_data;
-        HSD_PadGameStatus[i] = default_status_data;
     }
     PADInit();
 }

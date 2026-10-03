@@ -45,6 +45,7 @@ typedef enum _HSD_FlushType {
 
 struct HSD_PadData {
     PADStatus stat[4];
+    u32 ret;
 };
 
 struct HSD_PadStatus {
@@ -71,6 +72,7 @@ struct HSD_PadStatus {
     f32 nml_analogA;
     f32 nml_analogB;
     u8 cross_dir;
+    u8 connected;
     s8 err;
 };
 
@@ -122,7 +124,7 @@ static inline float HSD_PadGetNmlSubStickY(u8 slot)
 void HSD_PadFlushQueue(HSD_FlushType);
 u8 HSD_PadGetRawQueueCount(void);
 s32 HSD_PadGetResetSwitch(void);
-void HSD_PadRenewRawStatus(bool);
+void HSD_PadRenewRawStatus(void);
 void HSD_PadRenewMasterStatus(void);
 void HSD_PadRenewCopyStatus(void);
 void HSD_PadRenewGameStatus(void);
