@@ -299,7 +299,7 @@ static u32 FObjAnimKey(HSD_FObj* fobj)
     return HSD_FObjSetState(fobj, st == FOBJ_LOAD_DATA0 ? 3 : 4);
 }
 
-static inline u32 FObjLoadData(HSD_FObj* fobj)
+static u32 FObjLoadData(HSD_FObj* fobj)
 {
     if ((unsigned) (fobj->ad - fobj->ad_head) >= fobj->length) {
         return 6;
@@ -337,8 +337,8 @@ static inline u32 FObjLoadData(HSD_FObj* fobj)
     }
 }
 
-inline void FObjUpdateAnim(HSD_FObj* fobj, void* obj,
-                           HSD_ObjUpdateFunc obj_update)
+static inline void FObjUpdateAnimInline(HSD_FObj* fobj, void* obj,
+                                        HSD_ObjUpdateFunc obj_update)
 {
     f32 phi_f0;
     HSD_ObjData fobjdata;
@@ -392,6 +392,13 @@ inline void FObjUpdateAnim(HSD_FObj* fobj, void* obj,
     obj_update(obj, fobj->obj_type, &fobjdata);
 }
 
+/* Out-of-line copy: not present in the DOL (dead-stripped), but it is the
+ * first user of the 1.0 double constant, which fixes the .sdata2 pool order. */
+void FObjUpdateAnim(HSD_FObj* fobj, void* obj, HSD_ObjUpdateFunc obj_update)
+{
+    FObjUpdateAnimInline(fobj, obj, obj_update);
+}
+
 void HSD_FObjInterpretAnim(HSD_FObj* fobj, void* obj,
                            HSD_ObjUpdateFunc obj_update, f32 rate)
 {
@@ -406,7 +413,7 @@ void HSD_FObjInterpretAnim(HSD_FObj* fobj, void* obj,
             case 6: {
                 fobj->time += fterm;
                 FObjLaunchKeyData(fobj);
-                FObjUpdateAnim(fobj, obj, obj_update);
+                FObjUpdateAnimInline(fobj, obj, obj_update);
                 return;
             }
             case 1:
@@ -416,7 +423,7 @@ void HSD_FObjInterpretAnim(HSD_FObj* fobj, void* obj,
             }
             case 3: {
                 if ((fobj->flags & 0x80) != 0) {
-                    FObjUpdateAnim(fobj, obj, obj_update);
+                    FObjUpdateAnimInline(fobj, obj, obj_update);
                 }
                 state = FObjLoadWait(fobj);
                 break;
@@ -428,7 +435,7 @@ void HSD_FObjInterpretAnim(HSD_FObj* fobj, void* obj,
                     HSD_FObjSetState(fobj, state = 3);
                     break;
                 }
-                FObjUpdateAnim(fobj, obj, obj_update);
+                FObjUpdateAnimInline(fobj, obj, obj_update);
                 HSD_FObjSetState(fobj, 5);
                 return;
             }
