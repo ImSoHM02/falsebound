@@ -189,8 +189,16 @@ typedef struct _AXPROFILE {
 
 struct AX_AUX_DATA {
     /* 0x00 */ long* l;
-    /* 0x00 */ long* r;
-    /* 0x00 */ long* s;
+    /* 0x04 */ long* r;
+    /* 0x08 */ long* s;
+};
+
+// Aux data passed to the AuxA callback in Dolby Pro Logic II mode.
+struct AX_AUX_DATA_DPL2 {
+    /* 0x00 */ long* l;
+    /* 0x04 */ long* r;
+    /* 0x08 */ long* ls;
+    /* 0x0C */ long* rs;
 };
 
 #define AX_DSP_SLAVE_LENGTH 3984
