@@ -1,24 +1,23 @@
 // MSL qsort (heap sort). Written for this game's MSL revision.
 #include <stdlib.h>
 
-static inline void swap_bytes(char* a, char* b, size_t size)
-{
-    int t;
-    char* pa = a - 1;
-    char* pb = b - 1;
-
-    size++;
-    while (--size) {
-        t = *++pb;
-        *pb = *++pa;
-        *pa = t;
-    }
-}
+#define SWAP_BYTES(a_, b_, size_)                                                                                      \
+    do {                                                                                                               \
+        char* pa = (a_) - 1;                                                                                           \
+        char* pb = (b_) - 1;                                                                                           \
+        size_t n = (size_) + 1;                                                                                        \
+        int t;                                                                                                         \
+        while (--n) {                                                                                                  \
+            t = *++pb;                                                                                                 \
+            *pb = *++pa;                                                                                               \
+            *pa = t;                                                                                                   \
+        }                                                                                                              \
+    } while (0)
 
 void qsort(void* base, size_t nmemb, size_t size, _compare_function compare)
 {
     size_t l, r, i;
-    char *l_ptr, *r_ptr, *i_ptr, *j_ptr, *tmp;
+    char *l_ptr, *r_ptr, *tmp, *i_ptr, *j_ptr;
 
     if (nmemb >= 2) {
         l = (nmemb >> 1) + 1;
@@ -31,7 +30,7 @@ void qsort(void* base, size_t nmemb, size_t size, _compare_function compare)
                 l--;
                 l_ptr -= size;
             } else {
-                swap_bytes(r_ptr, l_ptr, size);
+                SWAP_BYTES(r_ptr, l_ptr, size);
                 r--;
                 if (r == 1) {
                     break;
@@ -56,7 +55,7 @@ void qsort(void* base, size_t nmemb, size_t size, _compare_function compare)
                 }
 
                 if (compare(tmp, i_ptr) < 0) {
-                    swap_bytes(i_ptr, tmp, size);
+                    SWAP_BYTES(i_ptr, tmp, size);
                 } else {
                     break;
                 }
