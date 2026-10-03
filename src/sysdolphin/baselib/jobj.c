@@ -18,6 +18,8 @@
 #include "spline.h"
 #include <dolphin/mtx.h>
 
+double acos(double);
+
 /* In this HSD revision HSD_JObjSetMtxDirty is an ordinary function. */
 #undef HSD_JObjSetMtxDirty
 
@@ -579,7 +581,7 @@ static void JObjMakeInstanceMtx(Mtx vmtx, HSD_JObj* jobj, Mtx mtx)
     HSD_JObjSetupMatrix(jobj->child);
     PSMTXInverse(jobj->child->mtx, mtx);
     PSMTXConcat(jobj->mtx, mtx, mtx);
-    if (vmtx != NULL) {
+    if (vmtx) {
         PSMTXConcat(vmtx, mtx, mtx);
     } else {
         cobj = HSD_CObjGetCurrent();
@@ -591,7 +593,6 @@ static void JObjMakeInstanceMtx(Mtx vmtx, HSD_JObj* jobj, Mtx mtx)
 
 void HSD_JObjDispAll(HSD_JObj* jobj, Mtx vmtx, u32 flags, u32 rendermode)
 {
-    MtxPtr new_var = vmtx;
     if (jobj != NULL) {
         if (jobj->flags & JOBJ_INSTANCE) {
             if (!(jobj->flags & JOBJ_HIDDEN)) {
@@ -602,12 +603,12 @@ void HSD_JObjDispAll(HSD_JObj* jobj, Mtx vmtx, u32 flags, u32 rendermode)
             }
         } else {
             if (jobj->flags & (flags << 0x12)) {
-                HSD_JObjDisp(jobj, new_var, flags, rendermode);
+                HSD_JObjDisp(jobj, vmtx, flags, rendermode);
             }
             if (jobj->flags & (flags << 0x1C)) {
                 HSD_JObj* child = jobj->child;
                 while (child != NULL) {
-                    HSD_JObjDispAll(child, new_var, flags, rendermode);
+                    HSD_JObjDispAll(child, vmtx, flags, rendermode);
                     child = child->next;
                 }
             }
@@ -1098,7 +1099,7 @@ static inline HSD_JObj* jobj_get_effector(HSD_JObj* jobj)
 HSD_JObj* jobj_get_effector_checked(HSD_JObj* eff)
 {
     eff = jobj_get_effector(eff);
-    HSD_ASSERT(2084, eff);
+    HSD_ASSERT(2071, eff);
     if (HSD_RObjGetByType(eff->robj, REFTYPE_JOBJ, 1) != NULL) {
         return eff;
     } else {
@@ -1106,7 +1107,6 @@ HSD_JObj* jobj_get_effector_checked(HSD_JObj* eff)
     }
 }
 
-extern const Vec3 HSD_JObj_803B94C4;
 
 /// @todo Variables @c var_f27 and @c var_f28 are used uninitialized
 ///       whenever 'if' condition is false.
@@ -1117,12 +1117,12 @@ void resolveIKJoint1(HSD_JObj* jobj)
     HSD_JObj* var_r31;
     Vec3* temp_r4;
     f32 temp_f1_7;
-    f32 temp_f1_8;
     f32 temp_f31;
     f32 temp_f30;
     f32 temp_f5;
     f32 temp_f5_2;
     Vec3 spBC = { 1.0F, 1.0F, 1.0F };
+    static const Vec3 zero_vec = { 0.0F, 0.0F, 0.0F };
     f32 var_f1;
     f32 var_f29;
     f32 var_f29_2;
@@ -1153,20 +1153,20 @@ void resolveIKJoint1(HSD_JObj* jobj)
     var_r30 = 0;
     var_f29 = 0.0F;
     var_r31 = jobj_get_joint2(jobj->child);
-    spB0 = HSD_JObj_803B94C4;
+    spB0 = zero_vec;
     temp_r4 = jobj->scl;
     var_f5 = 1e-8F;
     if (temp_r4 != NULL) {
         spBC = *temp_r4;
     }
     robj = HSD_RObjGetByType(jobj->robj, REFTYPE_IKHINT, 0);
-    HSD_ASSERT(0x853, robj);
+    HSD_ASSERT(0x846, robj);
     new_var = &robj->u.ik_hint;
     temp_f26 = new_var->rotate_x;
     temp_f30 = new_var->bone_length * spBC.x;
     if (var_r31 != NULL) {
         robj = HSD_RObjGetByType(var_r31->robj, REFTYPE_IKHINT, 0);
-        HSD_ASSERT(0x85E, robj);
+        HSD_ASSERT(0x851, robj);
         var_f29 = robj->u.ik_hint.bone_length * var_r31->scale.x * spBC.x;
         var_r30 = robj->flags & 4 ? 1 : 0;
         var_r28 = jobj_get_effector_checked(var_r31->child);
@@ -1178,7 +1178,8 @@ void resolveIKJoint1(HSD_JObj* jobj)
             (jobj != NULL))
         {
             if (jobj->robj != NULL) {
-                HSD_RObjUpdateAll(jobj->robj, jobj, JObjUpdateFunc);
+                HSD_RObjUpdateAll(jobj->robj, jobj,
+                                  HSD_JOBJ_METHOD(jobj)->update);
                 if (HSD_JObjMtxIsDirty(jobj)) {
                     HSD_JOBJ_METHOD(jobj)->make_mtx(jobj);
                     jobj->flags &= 0xFFFFFFBF;
@@ -1217,10 +1218,9 @@ void resolveIKJoint1(HSD_JObj* jobj)
             temp_f5 = temp_f30 * temp_f30;
             var_f28 = var_f29 * var_f29;
             temp_f1_7 = temp_f5 - var_f28;
-            temp_f1_8 = 0.25F * (((2.0F * (temp_f5 + var_f28)) - temp_f31) -
-                                 ((temp_f1_7 * temp_f1_7) / temp_f31));
-            var_f27 = temp_f1_8;
-            if (temp_f1_8 < 0.0F) {
+            var_f27 = 0.25F * (((2.0F * (temp_f5 + var_f28)) - temp_f31) -
+                               ((temp_f1_7 * temp_f1_7) / temp_f31));
+            if (var_f27 < 0.0F) {
                 var_f27 = 0.0F;
             }
             temp_f5_2 = (temp_f5 - var_f27) / temp_f31;
@@ -1260,7 +1260,6 @@ void resolveIKJoint1(HSD_JObj* jobj)
     }
 }
 
-const Vec3 HSD_JObj_803B94C4 = { 0.0F, 0.0F, 0.0F };
 const Vec3 HSD_JObj_803B94D0 = { 1.0F, 1.0F, 1.0F };
 
 void resolveIKJoint2(HSD_JObj* jobj)
@@ -1280,6 +1279,7 @@ void resolveIKJoint2(HSD_JObj* jobj)
     HSD_JObj* var_r29;
     f32 temp_f1_4;
     f32 var_f1_2;
+    f32 ang;
     f32 var_f31;
     f32 var_f4;
     f32 var_f4_2;
@@ -1316,7 +1316,7 @@ void resolveIKJoint2(HSD_JObj* jobj)
         var_f31 = jobj->parent->scl->x;
     }
     robj = HSD_RObjGetByType(jobj->parent->robj, REFTYPE_IKHINT, 0);
-    HSD_ASSERT(0x8FC, robj);
+    HSD_ASSERT(0x8EF, robj);
     VECScale(&sp7C, &sp7C, robj->u.ik_hint.bone_length * var_f31);
     VECAdd(&sp88, &sp7C, &sp94);
     VECSubtract(&var_r29->translate, &sp94, &sp7C);
@@ -1327,7 +1327,7 @@ void resolveIKJoint2(HSD_JObj* jobj)
     if ((temp_r28 != NULL) || (temp_r29 != NULL)) {
         var_r27 = 0;
         robj = HSD_RObjGetByType(jobj->robj, REFTYPE_IKHINT, 0);
-        HSD_ASSERT(0x91E, robj);
+        HSD_ASSERT(0x911, robj);
         var_r30 = robj->flags & 4 ? 1 : 0;
         {
             MtxPtr mtx = jobj->parent->mtx;
@@ -1338,14 +1338,15 @@ void resolveIKJoint2(HSD_JObj* jobj)
         VECNormalize(&sp28, &sp28);
         temp_f1_4 = VECDotProduct(&sp28, &sp7C);
         if (temp_f1_4 >= 1.0F) {
-            var_f1_2 = 0.0F;
+            ang = 0.0F;
         } else if (temp_f1_4 <= -1.0F) {
-            var_f1_2 = M_PI;
+            ang = M_PI;
         } else {
-            var_f1_2 = acosf(temp_f1_4);
+            ang = (f32) acos(temp_f1_4);
         }
+        var_f1_2 = ang;
         if (var_r30 == 0) {
-            var_f1_2 = -var_f1_2;
+            var_f1_2 = -ang;
         }
         if (temp_r28 != NULL && var_f1_2 < temp_r28->u.limit) {
             var_f1_2 = temp_r28->u.limit;

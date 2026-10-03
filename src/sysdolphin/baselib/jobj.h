@@ -228,13 +228,8 @@ static inline HSD_RObj* HSD_JObjGetRObj(HSD_JObj* jobj)
 
 static inline bool HSD_JObjMtxIsDirty(HSD_JObj* jobj)
 {
-    bool result;
     HSD_ASSERT(562, jobj);
-    result = false;
-    if (!(jobj->flags & JOBJ_USER_DEF_MTX) && (jobj->flags & JOBJ_MTX_DIRTY)) {
-        result = true;
-    }
-    return result;
+    return !(jobj->flags & JOBJ_USER_DEF_MTX) && (jobj->flags & JOBJ_MTX_DIRTY);
 }
 
 static inline void HSD_JObjSetMtxDirtyOutOfLineLeaf(HSD_JObj* jobj)
