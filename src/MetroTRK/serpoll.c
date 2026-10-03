@@ -6,8 +6,8 @@
 #include "msghndlr.h"
 #include "nubevent.h"
 
-void* gTRKInputPendingPtr;
 static FramingState gTRKFramingState;
+void* gTRKInputPendingPtr;
 
 MessageBufferID TRKTestForPacket(void)
 {
@@ -54,8 +54,9 @@ MessageBufferID TRKTestForPacket(void)
                 buf = gTRKFramingState.fBuffer;
                 if (buf->fLength < 2) {
                     TRKStandardACK(buf, kDSReplyNAK, kDSReplyPacketSizeError);
+                    ok = gTRKFramingState.fBufferID;
                     if (gTRKFramingState.fBufferID != -1) {
-                        TRKReleaseBuffer(gTRKFramingState.fBufferID);
+                        TRKReleaseBuffer(ok);
                         gTRKFramingState.fBufferID = -1;
                     }
                     ok = 0;
@@ -68,8 +69,8 @@ MessageBufferID TRKTestForPacket(void)
                 }
                 if (ok) {
                     id = gTRKFramingState.fBufferID;
-                    gTRKFramingState.fBuffer = NULL;
                     gTRKFramingState.fBufferID = -1;
+                    gTRKFramingState.fBuffer = NULL;
                     gTRKFramingState.fReceiveState = kWaitFlag;
                     return id;
                 }
@@ -79,7 +80,7 @@ MessageBufferID TRKTestForPacket(void)
             if (gTRKFramingState.fEscape != 0) {
                 inputByte ^= 0x20;
                 gTRKFramingState.fEscape = 0;
-            } else if ((s8) inputByte == 0x7D) {
+            } else if ((s8) (int) inputByte == 0x7D) {
                 gTRKFramingState.fEscape = 1;
                 break;
             }
