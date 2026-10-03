@@ -47,8 +47,11 @@ static inline void srand(u32 seed)
 
 static inline int rand(void)
 {
+    int tmp;
+
     next = next * 1103515245 + 12345;
-    return (u32) (next / 65536) % 32768;
+    tmp = (u32) (next / 65536) % 32768;
+    return tmp;
 }
 
 // functions
