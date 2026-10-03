@@ -241,7 +241,7 @@ int HSD_RObjGetGlobalPosition(HSD_RObj* robj, int type, Vec3* p)
     return n;
 }
 
-static void set_dirup_matrix(Vec3* dir_ptr, Vec3* uv_ptr, Vec3* scale_ptr,
+static inline void set_dirup_matrix(Vec3* dir_ptr, Vec3* uv_ptr, Vec3* scale_ptr,
                              void* obj, HSD_ObjUpdateFunc update_func)
 {
     Vec3 z_vec;
@@ -289,7 +289,7 @@ static void resolveCnsDirUp(HSD_RObj* robj, void* obj,
             PSVECSubtract(&up, &dir, &up);
         } else {
             k = 1.0f - PSVECDotProduct(&this_pos, &up);
-            if (fabsf_bitwise(k) < 1.00000001335e-10f) {
+            if (fabs(k) < 1.00000001335e-10) {
                 up.x = 0.0f;
                 up.y = 0.0f;
                 up.z = 1.0;
@@ -342,15 +342,14 @@ static inline HSD_RObj* inlined_HSD_RObjGetByType(HSD_RObj* robj, u32 type,
     return NULL;
 }
 
-static void resolveCnsOrientation(HSD_RObj* robj, void* obj,
-                                  void (*update_func)(void*, int,
-                                                      HSD_ObjData*))
+static inline void resolveCnsOrientation(HSD_RObj* robj, void* obj,
+                                         void (*update_func)(void*, int,
+                                                             HSD_ObjData*))
 {
     Mtx mtx0;
     float sval;
     u8 _[4];
     Vec3 v;
-    Mtx mtx1;
     HSD_JObj* jobj;
     int i;
 
@@ -360,80 +359,20 @@ static void resolveCnsOrientation(HSD_RObj* robj, void* obj,
     if (robj == NULL) {
         return;
     }
-    if (!(HSD_JObjGetFlags(robj->u.jobj) & 8) ||
-        jobj_parent(robj->u.jobj) == NULL)
-    {
-        PSMTXCopy(HSD_JObjGetMtxPtr(robj->u.jobj), mtx0);
-        jobj = obj;
+    PSMTXCopy(HSD_JObjGetMtxPtr(robj->u.jobj), mtx0);
+    jobj = obj;
 
-        for (i = 0; i < 3; i++) {
-            HSD_MtxColVec(mtx0, i, &v);
-            sval = VECMag(&v);
-            if (sval > 1e-10F) {
-                sval = 1.0F / sval;
-            }
-            sval *= HSD_MtxColMag(jobj->mtx, i);
-            v.x *= sval;
-            v.y *= sval;
-            v.z *= sval;
-            update_func(obj, HSD_RObj_80406E74[i], (HSD_ObjData*) &v);
+    for (i = 0; i < 3; i++) {
+        HSD_MtxColVec(mtx0, i, &v);
+        sval = VECMag(&v);
+        if (sval > 1e-10F) {
+            sval = 1.0F / sval;
         }
-    } else {
-        HSD_MtxInverseConcat(HSD_JObjGetMtxPtr(jobj_parent(robj->u.jobj)),
-                             HSD_JObjGetMtxPtr(robj->u.jobj), mtx1);
-        jobj = obj;
-
-        for (i = 0; i < 3; i++) {
-            v.x = mtx1[0][i];
-            v.y = mtx1[1][i];
-            v.z = mtx1[2][i];
-            sval = VECMag(&v);
-            if (sval > 1e-10F) {
-                sval = 1.0F / sval;
-            }
-            sval *= HSD_MtxColMag(jobj->mtx, i);
-            v.x *= sval;
-            v.y *= sval;
-            v.z *= sval;
-            mtx1[0][i] = v.x;
-            mtx1[1][i] = v.y;
-            mtx1[2][i] = v.z;
-        }
-
-        jobj = jobj_parent(robj->u.jobj);
-        while (jobj != NULL) {
-            if (jobj_parent(jobj) != NULL) {
-                HSD_MtxInverseConcat(HSD_JObjGetMtxPtr(jobj_parent(jobj)),
-                                     HSD_JObjGetMtxPtr(jobj), mtx0);
-            } else {
-                PSMTXCopy(HSD_JObjGetMtxPtr(jobj), mtx0);
-            }
-
-            for (i = 0; i < 3; i++) {
-                v.x = mtx0[0][i];
-                v.y = mtx0[1][i];
-                v.z = mtx0[2][i];
-                sval = VECMag(&v);
-                if (sval > 1e-10F) {
-                    sval = 1.0F / sval;
-                }
-                v.x *= sval;
-                v.y *= sval;
-                v.z *= sval;
-                mtx0[0][i] = v.x;
-                mtx0[1][i] = v.y;
-                mtx0[2][i] = v.z;
-            }
-            PSMTXConcat(mtx0, mtx1, mtx1);
-            jobj = jobj_parent(jobj);
-        }
-
-        for (i = 0; i < 3; i++) {
-            v.x = mtx1[0][i];
-            v.y = mtx1[1][i];
-            v.z = mtx1[2][i];
-            update_func(obj, HSD_RObj_80406E74[i], (HSD_ObjData*) &v);
-        }
+        sval *= HSD_MtxColMag(jobj->mtx, i);
+        v.x *= sval;
+        v.y *= sval;
+        v.z *= sval;
+        update_func(obj, HSD_RObj_80406E74[i], (HSD_ObjData*) &v);
     }
     update_func(obj, 0x37, NULL);
 }
@@ -445,7 +384,7 @@ static void resolveLimits(HSD_RObj* robj, void* obj,
     HSD_RObj* rp;
     bool update_mtx = false;
 
-    HSD_ASSERT(0x2E1, jobj);
+    HSD_ASSERT(0x29E, jobj);
 
     rp = robj;
     while (rp != NULL) {
@@ -576,7 +515,7 @@ void HSD_RObjResolveRefs(HSD_RObj* robj, HSD_RObjDesc* desc)
         case REFTYPE_JOBJ:
             HSD_JObjUnrefThis(robj->u.jobj);
             robj->u.jobj = HSD_IDGetData((HSD_IDKey) desc->u.joint, NULL);
-            HSD_ASSERT(883, robj->u.jobj);
+            HSD_ASSERT(816, robj->u.jobj);
             HSD_JObjRefThis(robj->u.jobj);
             break;
         case 0x0:
@@ -635,7 +574,7 @@ HSD_RObj* HSD_RObjLoadDesc(HSD_RObjDesc* robjdesc)
             robj->u.ik_hint.rotate_x = robjdesc->u.ik_hint->rotate_x;
             break;
         default:
-            HSD_Panic(__FILE__, 0x3C0, "unexpected type of robj.\n");
+            HSD_Panic(__FILE__, 0x37D, "unexpected type of robj.\n");
             break;
         }
         return robj;
@@ -689,16 +628,17 @@ static char HSD_RObj_80406F14[] = "(ptr && nitems) || !ptr";
 static void expEvaluate(HSD_Exp* exp, u32 type, void* obj,
                         HSD_ObjUpdateFunc update_func)
 {
-    HSD_Rvalue* rvalue;
-    HSD_JObj* jobj;
     Vec3 scale;
+    u8 _[4]; ///< @todo should HSD_ObjData be 4 bytes larger?
+    Vec3 sp2C;
+    u8 __[4];
+    HSD_ObjData sp1C;
     float temp_f31;
+    HSD_Rvalue* rvalue;
+    HSD_RObj* robj = (HSD_RObj*) obj;
     float* cur_arg;
     int cur_bit;
-    Vec3 sp2C;
-    u8 _[4]; ///< @todo should HSD_ObjData be 4 bytes larger?
-    HSD_ObjData sp1C;
-    HSD_RObj* robj = (HSD_RObj*) obj;
+    HSD_JObj* jobj;
 
     if (exp->nb_args == -1) {
         u32 nb_args = 0;
@@ -719,13 +659,13 @@ static void expEvaluate(HSD_Exp* exp, u32 type, void* obj,
             "Number of argment of expression exceeds the argument buffer\n"
             "size. (requested num of arg %d, allocated %d)\n",
             exp->nb_args, arg_buf_size);
-        HSD_Panic(__FILE__, 0x45E, "");
+        HSD_Panic(__FILE__, 0x41B, "");
     }
     cur_arg = arg_buf;
     temp_f31 = 57.29578F;
     for (rvalue = exp->rvalue; rvalue != NULL; rvalue = rvalue->next) {
         jobj = rvalue->jobj;
-        HSD_ASSERT(0x467, jobj);
+        HSD_ASSERT(0x424, jobj);
         HSD_JObjSetupMatrix(rvalue->jobj);
         for (cur_bit = 1; cur_bit && cur_bit <= rvalue->flags; cur_bit <<= 1) {
             switch (rvalue->flags & cur_bit) {
@@ -802,7 +742,7 @@ static void expEvaluate(HSD_Exp* exp, u32 type, void* obj,
     } else {
         sp1C.fv = exp->expr.func(arg_buf);
     }
-    if (type - 1 <= 2) {
+    if (type == 1 || type == 2 || type == 3) {
         sp1C.fv = sp1C.fv * 0.017453292F;
     }
     update_func(obj, type, &sp1C);
@@ -816,7 +756,7 @@ static f32 dummy_func(void* unused)
 HSD_Rvalue* HSD_RvalueAlloc(void)
 {
     HSD_Rvalue* rvalue = HSD_ObjAlloc(HSD_RvalueObjGetAllocData());
-    HSD_ASSERT(1224, rvalue);
+    HSD_ASSERT(1157, rvalue);
     memset(rvalue, 0, sizeof(HSD_Rvalue));
     return rvalue;
 }
@@ -892,7 +832,7 @@ void HSD_RvalueResolveRefs(HSD_Rvalue* rvalue, HSD_RvalueList* list)
     if (rvalue != NULL && list != NULL) {
         HSD_JObjUnrefThis(rvalue->jobj);
         rvalue->jobj = HSD_IDGetData((HSD_IDKey) list->joint, NULL);
-        HSD_ASSERT(1333, rvalue->jobj);
+        HSD_ASSERT(1266, rvalue->jobj);
         HSD_JObjRefThis(rvalue->jobj);
     }
 }
