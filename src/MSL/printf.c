@@ -509,6 +509,7 @@ static char* double2hex(double num, char* buff, print_format format)
     decform form;
     print_format exp_format;
     short exp;
+    int arg;
     unsigned char* q;
     unsigned char b;
     char c;
@@ -568,8 +569,9 @@ static char* double2hex(double num, char* buff, print_format format)
     exp_format.conversion_char = 'd';
     exp_format.field_width = 0;
     exp_format.precision = 1;
-    exp = ((((short*) &x)[0]) >> 4) & 0x7FF;
-    p = long2str(exp - 0x3FF, buff, exp_format);
+    exp = (((short*) &x)[0] & 0x7FF0) >> 4;
+    arg = exp - 0x3FF;
+    p = long2str(arg, buff, exp_format);
     if (format.conversion_char == 'a') {
         *--p = 'p';
     } else {

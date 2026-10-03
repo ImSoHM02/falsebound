@@ -702,7 +702,7 @@ config.libs = [
             Object(Matching, "MSL/mem.c"),
             Object(Matching, "MSL/mem_funcs.c"),
             Object(Matching, "MSL/misc_io.c"),
-            Object(NonMatching, "MSL/printf.c"),
+            Object(Matching, "MSL/printf.c"),
             Object(NonMatching, "MSL/qsort.c"),
             Object(Matching, "MSL/rand.c"),
             Object(Matching, "MSL/signal.c"),
