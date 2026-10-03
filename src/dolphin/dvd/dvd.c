@@ -6,7 +6,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>
 
-OSThreadQueue __DVDThreadQueue;
+extern OSThreadQueue __DVDThreadQueue;
 
 static unsigned char* tmpBuffer[32] ATTRIBUTE_ALIGN(32);
 static struct DVDCommandBlock DummyCommandBlock;
