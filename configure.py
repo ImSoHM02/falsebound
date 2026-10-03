@@ -775,7 +775,7 @@ config.libs = [
             Object(NonMatching, "sysdolphin/baselib/archive.c"),
             Object(Matching, "sysdolphin/baselib/random.c"),
             Object(NonMatching, "sysdolphin/baselib/bytecode.c"),
-            Object(NonMatching, "sysdolphin/baselib/class.c"),
+            Object(Matching, "sysdolphin/baselib/class.c"),
             Object(NonMatching, "sysdolphin/baselib/hash.c"),
             Object(NonMatching, "sysdolphin/baselib/texp.c"),
             Object(NonMatching, "sysdolphin/baselib/texpdag.c"),

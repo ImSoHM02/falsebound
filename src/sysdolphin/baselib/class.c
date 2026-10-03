@@ -12,23 +12,16 @@
 void _hsdClassInfoInit(void);
 HSD_ClassInfo hsdClass = { _hsdClassInfoInit };
 
-static HSD_MemoryEntry** memory_list;
-static s32 nb_memory_list;
 static HSD_Hash* current_hash;
+static s32 nb_memory_list;
+static HSD_MemoryEntry** memory_list;
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma dont_inline on
-#endif
 void ClassInfoInit(HSD_ClassInfo* info)
 {
     if ((info->head.flags & 1) == 0) {
         (*info->head.info_init)();
     }
 }
-#ifdef MUST_MATCH
-#pragma pop
-#endif
 
 void hsdInitClassInfo(HSD_ClassInfo* class_info, HSD_ClassInfo* parent_info,
                       char* base_class_library, char* type, s32 info_size,
@@ -67,15 +60,29 @@ void OSReport_PrintSpaces(s32 count)
     }
 }
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static char unused1[] = "entry %d <null>\n";
-static char unused2[] = "entry %d - %d <null>\n";
-static char unused3[] = "entry %d(%d)";
-static char unused4[] = "  nb_alloc %d nb_free %d\n";
-#pragma pop
-#endif
+// Not in the DOL (the linker strips it) but its strings are.
+void hsdDumpMemoryList(void)
+{
+    s32 i;
+    for (i = 0; i < nb_memory_list; i++) {
+        HSD_MemoryEntry* entry = memory_list[i];
+        if (entry == NULL) {
+            OSReport("entry %d <null>\n", i);
+        } else {
+            s32 j;
+            for (j = i + 1; j < nb_memory_list && memory_list[j] == NULL;
+                 j++)
+            {
+            }
+            if (j - i > 1) {
+                OSReport("entry %d - %d <null>\n", i, j - 1);
+            }
+            OSReport("entry %d(%d)", i, entry->size);
+            OSReport("  nb_alloc %d nb_free %d\n", entry->nb_alloc,
+                     entry->nb_free);
+        }
+    }
+}
 
 HSD_MemoryEntry* GetMemoryEntry(s32 idx)
 {
@@ -97,7 +104,7 @@ HSD_MemoryEntry* GetMemoryEntry(s32 idx)
         } else { // Resizes the array
             HSD_MemoryEntry** old_list;
             HSD_MemoryEntry** new_list;
-            s32 old_nb, new_nb;
+            s32 new_nb, old_nb;
 
             new_nb = nb_memory_list * 2;
             while (idx >= new_nb) {
@@ -479,12 +486,11 @@ HSD_ClassInfo* hsdSearchClassInfo(const char* class_name)
     return NULL;
 }
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static char unused5[] = "info_hash";
-#pragma pop
-#endif
+// Not in the DOL (the linker strips it) but its string is.
+void hsdCheckInfoHash(HSD_Hash* info_hash)
+{
+    HSD_ASSERT(0x1A2, info_hash);
+}
 
 void DumpClassStat(HSD_ClassInfo* info, s32 level)
 {
