@@ -569,6 +569,7 @@ config.libs = [
             Object(Matching, "dolphin/ax/AXSPB.c"),
             Object(NonMatching, "dolphin/ax/AXVPB.c"),
             Object(Matching, "dolphin/ax/AXProf.c"),
+            # DSP firmware blob: source deliberately not committed (original binary data).
             Object(NonMatching, "dolphin/ax/DSPCode.c"),
         ],
     ),
