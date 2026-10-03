@@ -705,7 +705,7 @@ config.libs = [
             Object(Matching, "MSL/e_exp.c"),
             Object(Matching, "MSL/e_fmod.c"),
             Object(Matching, "MSL/e_log.c"),
-            Object(NonMatching, "MSL/e_pow.c"),
+            Object(Matching, "MSL/e_pow.c"),
             Object(Matching, "MSL/e_rem_pio2.c"),
             Object(Matching, "MSL/k_cos.c"),
             Object(Matching, "MSL/k_rem_pio2.c"),

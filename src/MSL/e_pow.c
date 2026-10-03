@@ -99,7 +99,7 @@ double __ieee754_pow(double x, double y)
 {
     double z,ax,z_h,z_l,p_h,p_l;
     double y1,t1,t2,r,s,t,u,v,w;
-    int i0,i1,i,j,k,yisint,n,sgn;
+    int i0,i1,i,j,k,yisint,n;
     int hx,hy,ix,iy;
     unsigned lx,ly;
 
@@ -172,10 +172,9 @@ double __ieee754_pow(double x, double y)
 	    }
 	}
     
-	sgn = (hx>>31)+1;
 
     /* (x<0)**(non-int) is NaN */
-	if((sgn|yisint)==0) {
+	if(((((hx>>31)+1))|yisint)==0) {
 	    errno = EDOM;
 	    return NAN;
 	}
@@ -191,7 +190,7 @@ double __ieee754_pow(double x, double y)
 	    if(ix>0x3ff00000) return (hy>0)? huge*huge:tiny*tiny;
 	/* now |1-x| is tiny <= 2**-20, suffice to compute 
 	   log(x) by x-x^2/2+x^3/3-x^4/4 */
-	    t = ax-one;		/* t has 20 trailing zeros */
+	    t = x-one;		/* t has 20 trailing zeros */
 	    w = (t*t)*(0.5-t*(0.3333333333333333333333-t*0.25));
 	    u = ivln2_h*t;	/* ivln2_h has 21 sig. bits */
 	    v = t*ivln2_l-w*ivln2;
@@ -249,7 +248,7 @@ double __ieee754_pow(double x, double y)
 	}
 
 	s = one; /* s (sign of result -ve**odd) = -1 else = 1 */
-	if((sgn|(yisint-1))==0) s = -one;/* (-ve)**(odd int) */
+	if(((((hx>>31)+1))|(yisint-1))==0) s = -one;/* (-ve)**(odd int) */
 
     /* split up y into y1+y2 and compute (y1+y2)*(t1+t2) */
 	y1  = y;

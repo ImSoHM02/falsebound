@@ -1,7 +1,7 @@
 // MSL qsort (heap sort). Written for this game's MSL revision.
 #include <stdlib.h>
 
-static void swap_bytes(char* a, char* b, size_t size)
+static inline void swap_bytes(char* a, char* b, size_t size)
 {
     int t;
     char* pa = a - 1;
