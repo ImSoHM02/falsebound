@@ -26,7 +26,9 @@ typedef enum _HSD_InitParam {
     HSD_INIT_XFB_MAX_NUM,
     HSD_INIT_HEAP_MAX_NUM,
     HSD_INIT_AUDIO_HEAP_SIZE,
-    HSD_INIT_RENDER_MODE_OBJ
+    HSD_INIT_RENDER_MODE_OBJ,
+    HSD_INIT_HEAP_SIZE,
+    HSD_INIT_HEAP_ADDR
 } HSD_InitParam;
 
 void HSD_InitComponent(void);
@@ -40,6 +42,8 @@ OSHeapHandle HSD_CreateMainHeap(void* lo, void* hi);
 HSD_RenderPass HSD_GetCurrentRenderPass(void);
 void HSD_StartRender(HSD_RenderPass pass);
 void HSD_Init_803755A8(void);
+void HSD_RequestGXInvalidate(int flags);
+void HSD_SetPixelFmt(int pix_fmt, int z_fmt);
 void HSD_ObjDumpStat(void);
 bool HSD_SetInitParameter(HSD_InitParam param, ...);
 

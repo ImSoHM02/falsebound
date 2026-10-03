@@ -31,25 +31,37 @@ static void HSD_ObjInit(void);
 
 static void* FrameBuffer[HSD_VI_XFB_MAX];
 static HSD_MemReport memReport;
-static void* hsd_heap_next_arena_lo;
-static void* hsd_heap_next_arena_hi;
 static HSD_RenderPass current_render_pass;
-static GXFifoObj* DefaultFifoObj;
-static int current_pix_fmt;
-static s32 init_done;
-static s32 shown;
+int invalidate_flags;
+s32 shown;
+int iparam_heap_size;
+s32 init_done;
+int current_pix_fmt;
+GXFifoObj* DefaultFifoObj;
+void* preset_heap_hi;
+void* preset_heap_lo;
+static void* hsd_heap_next_arena_hi;
+static void* hsd_heap_next_arena_lo;
 
-static volatile OSHeapHandle current_heap = -1;
-static GXRenderModeObj* rmode = &GXNtsc480IntDf;
-static int current_z_fmt = GX_ZC_MID;
-static u32 iparam_fifo_size = HSD_DEFAULT_FIFO_SIZE;
-static int iparam_xfb_max_num = HSD_DEFAULT_XFB_MAX_NUM;
-static int iparam_heap_max_num = 4;
-static u32 iparam_audio_heap_size = HSD_DEFAULT_AUDIO_SIZE;
+static OSHeapHandle current_heap = -1;
+GXRenderModeObj* rmode = &GXNtsc480IntDf;
+int current_z_fmt = GX_ZC_MID;
+u32 iparam_fifo_size = HSD_DEFAULT_FIFO_SIZE;
+int iparam_xfb_max_num = HSD_DEFAULT_XFB_MAX_NUM;
+int iparam_heap_max_num = 4;
+u32 iparam_audio_heap_size = HSD_DEFAULT_AUDIO_SIZE;
 static GXColor HSD_Init_804D5E1C = { 0 };
 
 void HSD_InitComponent(void)
 {
+    GXFifoObj* fifo;
+
+    OSInit();
+    DVDInit();
+    HSD_AllocateXFB(iparam_xfb_max_num, rmode);
+    fifo = HSD_AllocateFifo(iparam_fifo_size);
+    DefaultFifoObj = GXInit(fifo, iparam_fifo_size);
+    memReport.gxfifo = iparam_fifo_size;
     HSD_OSInit();
     {
         HSD_VIStatus vi_status;
@@ -73,7 +85,6 @@ void HSD_InitComponent(void)
     HSD_IDSetup();
     VIWaitForRetrace();
     HSD_ObjInit();
-    HSD_LogInit();
     init_done = true;
 }
 
@@ -161,30 +172,70 @@ void HSD_GXInit(void)
 
 void HSD_OSInit(void)
 {
-    uintptr_t new_arena_lo;
-    uintptr_t new_arena_hi;
-    uintptr_t old_arena_lo = (uintptr_t) OSGetArenaLo();
-    uintptr_t old_arena_hi = (uintptr_t) OSGetArenaHi();
+    uintptr_t arena_lo;
+    uintptr_t arena_hi;
+    uintptr_t audio_hi;
+    u32 audio_size;
+    uintptr_t heap_lo;
+    uintptr_t heap_hi;
+    void* old_arena_lo = OSGetArenaLo();
+    void* old_arena_hi = OSGetArenaHi();
+
     memReport.total = OSGetPhysicalMemSize();
     memReport.system = memReport.total - (uintptr_t) OSGetArenaHi() +
                        (uintptr_t) OSGetArenaLo() - memReport.xfb -
                        memReport.gxfifo;
-    old_arena_lo = (uintptr_t) OSInitAlloc(
-        (void*) old_arena_lo, (void*) old_arena_hi, iparam_heap_max_num);
-    OSSetArenaLo((void*) old_arena_lo);
+    if (iparam_heap_max_num > 0) {
+        old_arena_lo = OSGetArenaLo();
+        OSSetArenaLo(OSInitAlloc(old_arena_lo, OSGetArenaHi(),
+                                 iparam_heap_max_num));
+    }
 
-    new_arena_lo = OSRoundUp32B(old_arena_lo);
-    new_arena_hi = OSRoundDown32B(old_arena_hi);
-    HSD_Synth_804D6018 = OSCreateHeap(
-        (void*) new_arena_lo, (void*) (new_arena_lo + iparam_audio_heap_size));
-    new_arena_lo += iparam_audio_heap_size;
-    hsd_heap_next_arena_lo = (void*) new_arena_lo;
-    hsd_heap_next_arena_hi = (void*) new_arena_hi;
-    current_heap = OSCreateHeap((void*) new_arena_lo, (void*) new_arena_hi);
+    audio_size = iparam_audio_heap_size;
+    arena_lo = OSRoundUp32B(OSGetArenaLo());
+    arena_hi = (uintptr_t) OSGetArenaHi();
+    audio_hi = arena_lo + audio_size;
+    if (audio_hi < arena_hi) {
+        arena_hi = audio_hi;
+    }
+    arena_hi = OSRoundDown32B(arena_hi);
+    HSD_Synth_804D6018 = OSCreateHeap((void*) arena_lo, (void*) arena_hi);
+    OSSetArenaLo((void*) arena_hi);
+
+    if (preset_heap_lo != NULL && preset_heap_hi != NULL) {
+        hsd_heap_next_arena_lo = preset_heap_lo;
+        hsd_heap_next_arena_hi = preset_heap_hi;
+        preset_heap_lo = NULL;
+        preset_heap_hi = NULL;
+        current_heap =
+            OSCreateHeap(hsd_heap_next_arena_lo, hsd_heap_next_arena_hi);
+        OSSetCurrentHeap(current_heap);
+        memReport.heap = (uintptr_t) hsd_heap_next_arena_hi -
+                         (uintptr_t) hsd_heap_next_arena_lo;
+        HSD_ObjSetHeap(memReport.heap, NULL);
+        return;
+    }
+
+    heap_lo = OSRoundUp32B(OSGetArenaLo());
+    heap_hi = (uintptr_t) OSGetArenaHi();
+    hsd_heap_next_arena_lo = (void*) heap_lo;
+    if (iparam_heap_size > 0) {
+        hsd_heap_next_arena_hi = (void*) (heap_lo + iparam_heap_size);
+        if ((uintptr_t) hsd_heap_next_arena_hi > heap_hi) {
+            hsd_heap_next_arena_hi = (void*) heap_hi;
+        }
+        hsd_heap_next_arena_hi =
+            (void*) OSRoundDown32B((uintptr_t) hsd_heap_next_arena_hi);
+    } else {
+        hsd_heap_next_arena_hi = (void*) OSRoundDown32B(heap_hi);
+    }
+    current_heap =
+        OSCreateHeap(hsd_heap_next_arena_lo, hsd_heap_next_arena_hi);
     OSSetCurrentHeap(current_heap);
-    memReport.heap = new_arena_hi - new_arena_lo;
-    HSD_ObjSetHeap(new_arena_hi - new_arena_lo, NULL);
-    OSSetArenaLo((void*) new_arena_hi);
+    memReport.heap = (uintptr_t) hsd_heap_next_arena_hi -
+                     (uintptr_t) hsd_heap_next_arena_lo;
+    HSD_ObjSetHeap(memReport.heap, NULL);
+    OSSetArenaLo(hsd_heap_next_arena_hi);
 }
 
 OSHeapHandle HSD_GetHeap(void)
@@ -199,8 +250,20 @@ void HSD_SetHeap(OSHeapHandle handle)
 
 void HSD_GetNextArena(void** lo, void** hi)
 {
-    *lo = hsd_heap_next_arena_lo;
-    *hi = hsd_heap_next_arena_hi;
+    if (lo != NULL) {
+        *lo = hsd_heap_next_arena_lo;
+    }
+    if (hi != NULL) {
+        *hi = hsd_heap_next_arena_hi;
+    }
+}
+
+// Not in the DOL (the linker strips it) but its string is.
+void HSD_CheckHeapArgs(void* lo, void* hi)
+{
+    if (lo == NULL || hi == NULL) {
+        HSD_Panic(__FILE__, 0x1F5, "missing argument.\n");
+    }
 }
 
 OSHeapHandle HSD_CreateMainHeap(void* lo, void* hi)
@@ -243,22 +306,42 @@ HSD_RenderPass HSD_GetCurrentRenderPass(void)
 
 void HSD_StartRender(HSD_RenderPass pass)
 {
-    GXRenderModeObj* rmode = HSD_VIGetRenderMode();
+    GXRenderModeObj* rm = HSD_VIGetRenderMode();
     current_render_pass = pass;
-    if (rmode->aa) {
+    if (rm->aa) {
         GXSetPixelFmt(GX_PF_RGB565_Z16, current_z_fmt);
     } else {
         GXSetPixelFmt(current_pix_fmt, GX_ZC_LINEAR);
     }
-    GXSetFieldMode(rmode->field_rendering, rmode->xfbHeight < rmode->viHeight);
+    GXSetFieldMode(rm->field_rendering, rm->xfbHeight < rm->viHeight);
+    if (invalidate_flags != 0) {
+        if (invalidate_flags & 1) {
+            GXInvalidateVtxCache();
+        }
+        if (invalidate_flags & 2) {
+            GXInvalidateTexAll();
+        }
+        invalidate_flags = 0;
+    }
 }
 
 void HSD_Init_803755A8(void)
 {
-    // Does nothing, but need to force a comparison to make this match
     if (current_render_pass == HSD_RP_OFFSCREEN) {
-        current_render_pass == 0;
+        return;
     }
+}
+
+void HSD_RequestGXInvalidate(int flags)
+{
+    invalidate_flags |= flags;
+}
+
+void HSD_SetPixelFmt(int pix_fmt, int z_fmt)
+{
+    HSD_ASSERT(0x2D7, pix_fmt != GX_PF_RGB565_Z16);
+    current_pix_fmt = pix_fmt;
+    current_z_fmt = z_fmt;
 }
 
 void HSD_ObjInit(void)
@@ -274,10 +357,6 @@ void HSD_ObjInit(void)
     HSD_ShadowInitAllocData();
     HSD_ZListInitAllocData();
 }
-
-#ifdef MUST_MATCH
-static char str_pix_fmt_neq_gx_pf_rgb565_z16[] = "pix_fmt != GX_PF_RGB565_Z16";
-#endif
 
 struct HSD_ObjDumpStat_types {
     HSD_ObjAllocData* (*func)(void);
@@ -345,11 +424,25 @@ bool HSD_SetInitParameter(HSD_InitParam param, ...)
     } break;
 
     case HSD_INIT_HEAP_MAX_NUM: {
+        u32 heap_max_num = va_arg(ap, u32);
+        iparam_heap_max_num = heap_max_num;
+        ok = true;
+    } break;
+
+    case HSD_INIT_HEAP_SIZE: {
         u32 heap_size = va_arg(ap, u32);
-        if (heap_size > 0) {
-            iparam_heap_max_num = heap_size;
+        if (heap_size < OSGetPhysicalMemSize()) {
+            iparam_heap_size = heap_size;
             ok = true;
         }
+    } break;
+
+    case HSD_INIT_HEAP_ADDR: {
+        void* heap_lo = va_arg(ap, void*);
+        void* heap_hi = va_arg(ap, void*);
+        preset_heap_lo = heap_lo;
+        preset_heap_hi = heap_hi;
+        ok = true;
     } break;
 
     case HSD_INIT_AUDIO_HEAP_SIZE: {
@@ -360,9 +453,13 @@ bool HSD_SetInitParameter(HSD_InitParam param, ...)
         }
     } break;
 
-    case HSD_INIT_RENDER_MODE_OBJ:
-        rmode = va_arg(ap, GXRenderModeObj*);
-        break;
+    case HSD_INIT_RENDER_MODE_OBJ: {
+        GXRenderModeObj* obj = va_arg(ap, GXRenderModeObj*);
+        if (obj != NULL) {
+            rmode = obj;
+            ok = true;
+        }
+    } break;
     }
     va_end(ap);
 
