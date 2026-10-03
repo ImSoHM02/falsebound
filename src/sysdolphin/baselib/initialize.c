@@ -109,7 +109,7 @@ void** HSD_AllocateXFB(s32 nbuffer, GXRenderModeObj* rm)
             arena_lo = OSRoundUp32B(arena_lo + fb_size);
         }
         if (arena_lo > arena_hi) {
-            HSD_Panic(__FILE__, 265, "No memory space remains for XFB.\n");
+            HSD_Panic(__FILE__, 244, "No memory space remains for XFB.\n");
         }
         OSSetArenaLo((void*) arena_lo);
     }
@@ -130,13 +130,13 @@ GXFifoObj* HSD_AllocateFifo(u32 size)
     if (arena_lo == 0 && arena_hi == 0) {
         fifo = OSAllocFromHeap(__OSCurrHeap, size);
         if (fifo == NULL) {
-            HSD_Panic(__FILE__, 295, "cannot allocate memory for gx fifo.\n");
+            HSD_Panic(__FILE__, 274, "cannot allocate memory for gx fifo.\n");
         }
     } else {
         fifo = (void*) arena_lo;
         arena_lo += size;
         if (arena_lo > (uintptr_t) OSGetArenaHi()) {
-            HSD_Panic(__FILE__, 302, "no space remains for gx fifo.\n");
+            HSD_Panic(__FILE__, 281, "no space remains for gx fifo.\n");
         }
         OSSetArenaLo((void*) arena_lo);
     }

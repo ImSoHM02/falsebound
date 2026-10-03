@@ -743,7 +743,7 @@ config.libs = [
     HSDLib(
         "sysdolphin (HAL base library)",
         [
-            Object(NonMatching, "sysdolphin/baselib/dobj.c"),
+            Object(Matching, "sysdolphin/baselib/dobj.c"),
             Object(NonMatching, "sysdolphin/baselib/tobj.c"),
             Object(NonMatching, "sysdolphin/baselib/state.c"),
             Object(NonMatching, "sysdolphin/baselib/tev.c"),

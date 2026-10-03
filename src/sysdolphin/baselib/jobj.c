@@ -693,7 +693,7 @@ void HSD_JObjResolveRefs(HSD_JObj* jobj, HSD_Joint* joint)
         HSD_JObjUnref(jobj->child);
         jobj->child =
             HSD_IDGetDataFromTable(NULL, (HSD_IDKey) joint->child, NULL);
-        HSD_ASSERT(1108, jobj->child);
+        HSD_ASSERT(1106, jobj->child);
         HSD_JObjRef(jobj->child);
     }
     if (union_type_dobj(jobj)) {
@@ -833,17 +833,17 @@ void HSD_JObjAddChild(HSD_JObj* jobj, HSD_JObj* child)
     if (jobj == NULL || child == NULL) {
         return;
     }
-    HSD_ASSERTREPORT(1350, child->parent == NULL,
+    HSD_ASSERTREPORT(1340, child->parent == NULL,
                      "child should be a orphan.\n");
-    HSD_ASSERTREPORT(1351, child->next == NULL,
+    HSD_ASSERTREPORT(1341, child->next == NULL,
                      "child should not have siblings");
     if (jobj->child == NULL) {
         jobj->child = child;
     } else {
-        HSD_ASSERT(1357, !(jobj->flags & JOBJ_INSTANCE));
+        HSD_ASSERT(1347, !(jobj->flags & JOBJ_INSTANCE));
         last = jobj->child;
         while (last->next != NULL) {
-            HSD_ASSERT(1360, last != child);
+            HSD_ASSERT(1350, last != child);
             last = last->next;
         }
         last->next = child;
@@ -1047,7 +1047,7 @@ HSD_JObj* HSD_JObjAlloc(void)
 {
     HSD_JObj* jobj =
         hsdNew(default_class != NULL ? default_class : &hsdJObj.parent.parent);
-    HSD_ASSERT(2003, jobj);
+    HSD_ASSERT(1993, jobj);
     return jobj;
 }
 

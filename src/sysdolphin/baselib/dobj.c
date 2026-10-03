@@ -81,19 +81,11 @@ void HSD_DObjRemoveAnimAllByFlags(HSD_DObj* dobj, u32 flags)
 void HSD_DObjAddAnim(HSD_DObj* dobj, HSD_MatAnim* mat_anim,
                      HSD_ShapeAnimDObj* sh_anim)
 {
-    HSD_ShapeAnim* shapeanim;
-
     if (dobj == NULL) {
         return;
     }
 
-    if (sh_anim != NULL) {
-        shapeanim = sh_anim->shapeanim;
-    } else {
-        shapeanim = NULL;
-    }
-
-    HSD_PObjAddAnimAll(dobj->pobj, shapeanim);
+    HSD_PObjAddAnimAll(dobj->pobj, sh_anim != NULL ? sh_anim->shapeanim : NULL);
     HSD_MObjAddAnim(dobj->mobj, mat_anim);
 }
 
@@ -157,6 +149,7 @@ void HSD_DObjAnim(HSD_DObj* dobj)
         return;
     }
 
+    HSD_AObjInterpretAnim(dobj->aobj, dobj, HSD_DOBJ_METHOD(dobj)->update);
     HSD_PObjAnimAll(dobj->pobj);
     HSD_MObjAnim(dobj->mobj);
 }
@@ -194,7 +187,7 @@ static int DObjLoad(HSD_DObj* dobj, HSD_DObjDesc* desc)
         default:
             OSReport("mobj has unexpected blending flags (0x%x).",
                      dobj->mobj->rendermode);
-            HSD_Panic(__FILE__, 312, "\0");
+            HSD_Panic(__FILE__, 319, "\0");
         }
     }
     return 0;
@@ -216,7 +209,7 @@ HSD_DObj* HSD_DObjLoadDesc(HSD_DObjDesc* desc)
     } else {
         dobj = HSD_DOBJ(hsdNew(info));
         if (dobj == NULL) {
-            __assert(__FILE__, 378, "dobj");
+            __assert(__FILE__, 385, "dobj");
         }
     }
     HSD_DOBJ_METHOD(dobj)->load(dobj, desc);
@@ -255,7 +248,7 @@ HSD_DObj* HSD_DObjAlloc(void)
 {
     HSD_DObj* dobj = hsdNew(default_class ? default_class : &hsdDObj.parent);
     if (dobj == NULL) {
-        __assert(__FILE__, 525, "dobj");
+        __assert(__FILE__, 532, "dobj");
     }
     return dobj;
 }

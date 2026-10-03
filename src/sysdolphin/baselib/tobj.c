@@ -288,7 +288,7 @@ HSD_TObj* HSD_TObjLoadDesc(HSD_TObjDesc* td)
             tobj = HSD_TObjAlloc();
         } else {
             tobj = hsdNew(info);
-            HSD_ASSERT(468, tobj);
+            HSD_ASSERT(478, tobj);
         }
         HSD_TOBJ_METHOD(tobj)->load(tobj, td);
         return tobj;
@@ -358,7 +358,7 @@ static u32 HSD_TexMapID2PTTexMtx(GXTexMapID id)
     case GX_TEXMAP7:
         return GX_PTTEXMTX7;
     default:
-        HSD_Panic(__FILE__, 574, "unexpected texmap id.\n");
+        HSD_Panic(__FILE__, 585, "unexpected texmap id.\n");
     }
     return 0;
 }
@@ -1170,8 +1170,8 @@ void HSD_TObjSetup(HSD_TObj* tobj)
         }
 
         TObjSetupMtx(tobj);
-        HSD_ASSERT(1578, imagedesc);
-        HSD_ASSERT(1579, imagedesc->image_ptr);
+        HSD_ASSERT(1589, imagedesc);
+        HSD_ASSERT(1590, imagedesc->image_ptr);
 
         lod = tobj->lod != NULL ? tobj->lod : &default_lod;
         min_filter = lod->minFilt;
@@ -1188,7 +1188,7 @@ void HSD_TObjSetup(HSD_TObj* tobj)
                 tlut = tobj->tlut;
             }
 
-            HSD_ASSERT(1595, tlut);
+            HSD_ASSERT(1606, tlut);
 
             for (i = 0; i < nb_tluts; i++) {
                 if (!DifferentTluts(tluts[i], tlut)) {
@@ -1268,7 +1268,7 @@ u32 HSD_TGTex2Index(GXTexGenSrc tgtex)
     case GX_TG_TEX7:
         return 7;
     default:
-        HSD_ASSERT(1701, 0);
+        HSD_ASSERT(1712, 0);
     }
     return GX_TG_TEX0;
 }
@@ -1292,7 +1292,7 @@ GXTexGenSrc HSD_TexCoordID2TexGenSrc(GXTexCoordID coord)
         return GX_TG_TEXCOORD6;
     case GX_TEXCOORD7:
     default:
-        HSD_ASSERT(1738, 0);
+        HSD_ASSERT(1749, 0);
     }
     return GX_TG_TEXCOORD0;
 }
@@ -1317,7 +1317,7 @@ u32 HSD_TexCoord2Index(GXTexCoordID coord_id)
     case GX_TEXCOORD7:
         return 7;
     default:
-        HSD_ASSERT(1776, 0);
+        HSD_ASSERT(1787, 0);
     }
     return GX_TEXCOORD0;
 }
@@ -1342,7 +1342,7 @@ GXTexCoordID HSD_Index2TexCoord(u32 index)
     case 7:
         return GX_TEXCOORD7;
     default:
-        HSD_ASSERT(1800, 0);
+        HSD_ASSERT(1811, 0);
     }
     return GX_TEXCOORD0;
 }
@@ -1373,7 +1373,7 @@ u32 HSD_TexMtx2Index(GXTexMtx texmtx)
     case GX_IDENTITY:
         return 10;
     default:
-        HSD_Panic(__FILE__, 1845, "specified texmtx id desn't exist.\n");
+        HSD_Panic(__FILE__, 1856, "specified texmtx id desn't exist.\n");
     }
     return (u32) -1;
 }
@@ -1405,7 +1405,7 @@ GXTexMtx HSD_Index2TexMtx(u32 index)
         return GX_IDENTITY;
     default:
         OSReport("texmtx index exceed hardware limit (%d).\n", index);
-        HSD_Panic(__FILE__, 1877, "");
+        HSD_Panic(__FILE__, 1888, "");
     }
     return GX_IDENTITY;
 }
@@ -1430,7 +1430,7 @@ GXTexMapID HSD_Index2TexMap(u32 index)
     case 7:
         return GX_TEXMAP7;
     default:
-        HSD_ASSERT(1915, 0);
+        HSD_ASSERT(1926, 0);
     }
     return GX_TEXMAP0;
 }
@@ -1455,7 +1455,7 @@ u32 HSD_TexMap2Index(GXTexMapID mapid)
     case GX_TEXMAP7:
         return 7;
     default:
-        HSD_ASSERT(1939, 0);
+        HSD_ASSERT(1950, 0);
     }
     return 0;
 }
@@ -1499,7 +1499,7 @@ HSD_TObjInfo* HSD_TObjGetDefaultClass(void)
 HSD_TObj* HSD_TObjAlloc(void)
 {
     HSD_TObj* new = hsdNew(&HSD_TObjGetDefaultClass()->parent);
-    HSD_ASSERT(2040, new);
+    HSD_ASSERT(2051, new);
     return new;
 }
 
@@ -1513,7 +1513,7 @@ void HSD_TObjFree(HSD_TObj* tobj)
 HSD_Tlut* HSD_TlutAlloc(void)
 {
     HSD_Tlut* tlut = hsdAllocMemPiece(sizeof(HSD_Tlut));
-    HSD_ASSERT(2069, tlut);
+    HSD_ASSERT(2080, tlut);
     memset(tlut, 0, sizeof(HSD_Tlut));
     return tlut;
 }
@@ -1533,7 +1533,7 @@ void HSD_TlutRemove(HSD_Tlut* tlut)
 HSD_TObjTev* HSD_TObjTevAlloc(void)
 {
     HSD_TObjTev* tev = hsdAllocMemPiece(sizeof(HSD_TObjTev));
-    HSD_ASSERT(2112, tev);
+    HSD_ASSERT(2123, tev);
     memset(tev, 0, sizeof(HSD_TObjTev));
     return tev;
 }
@@ -1553,7 +1553,7 @@ void HSD_TObjTevRemove(HSD_TObjTev* tev)
 HSD_ImageDesc* HSD_ImageDescAlloc(void)
 {
     HSD_ImageDesc* idesc = hsdAllocMemPiece(sizeof(HSD_ImageDesc));
-    HSD_ASSERT(2155, idesc);
+    HSD_ASSERT(2166, idesc);
     memset(idesc, 0, sizeof(HSD_ImageDesc));
     return idesc;
 }

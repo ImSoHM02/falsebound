@@ -148,7 +148,8 @@ struct HSD_MObjInfo {
                                      HSD_TExp** list);
     /* +48 */ void (*setup_tev)(HSD_MObj* mobj, HSD_TObj* tobj,
                                 u32 rendermode);
-    /* +4C */ void (*unset)(HSD_MObj* mobj, u32 rendermode);
+    /* +4C */ HSD_ObjUpdateFunc update;
+    /* +50 */ void (*unset)(HSD_MObj* mobj, u32 rendermode);
 };
 
 #define HSD_MOBJ(o) ((HSD_MObj*) (o))
@@ -177,7 +178,9 @@ void MObjSetupTev(HSD_MObj* mobj, HSD_TObj* tobj, u32 arg2);
 
 void HSD_MObjSetup(HSD_MObj* mobj, u32 rendermode);
 void HSD_MObjUnset(HSD_MObj* mobj, u32 rendermode);
-void HSD_MObjSetToonTextureImage(HSD_ImageDesc* imagedesc);
+void HSD_MObjAddTObj(HSD_MObj* mobj, HSD_TObj* tobj);
+void HSD_MObjSetDefaultClass(HSD_ClassInfo* info);
+HSD_ClassInfo* HSD_MObjGetDefaultClass(void);
 void HSD_MObjSetDiffuseColor(HSD_MObj* mobj, u8 r, u8 g, u8 b);
 void HSD_MObjSetAlpha(HSD_MObj* mobj, f32 alpha);
 void HSD_MObjAddShadowTexture(HSD_TObj* tobj);

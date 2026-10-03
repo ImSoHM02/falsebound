@@ -319,7 +319,7 @@ HSD_PObj* HSD_PObjLoadDesc(HSD_PObjDesc* pobjdesc)
             pobj = HSD_PObjAlloc();
         } else {
             pobj = hsdNew(info);
-            HSD_ASSERT(605, pobj);
+            HSD_ASSERT(583, pobj);
         }
         HSD_POBJ_METHOD(pobj)->load(pobj, pobjdesc);
         return pobj;
@@ -360,7 +360,7 @@ void HSD_PObjSetDefaultClass(HSD_PObjInfo* info)
 HSD_PObj* HSD_PObjAlloc(void)
 {
     HSD_PObj* pobj = hsdNew(&HSD_PObjGetDefaultClass()->parent);
-    HSD_ASSERT(703, pobj);
+    HSD_ASSERT(681, pobj);
     return pobj;
 }
 
@@ -576,7 +576,7 @@ static void get_shape_vertex_xyz(HSD_ShapeSet* shape_set, int shape_id,
         idx = index_array[arrayidx];
     }
 
-    HSD_ASSERT(1102, shape_set->vertex_desc->comp_cnt == GX_POS_XYZ);
+    HSD_ASSERT(1082, shape_set->vertex_desc->comp_cnt == GX_POS_XYZ);
     src_base = ((u8*) shape_set->vertex_desc->vertex) +
                idx * shape_set->vertex_desc->stride;
 
@@ -602,7 +602,7 @@ static void get_shape_vertex_xyz(HSD_ShapeSet* shape_set, int shape_id,
             break;
 
         default:
-            HSD_Panic(__FILE__, 1145, "unexpected vertex type.\n");
+            HSD_Panic(__FILE__, 1125, "unexpected vertex type.\n");
         }
     }
 }
@@ -621,7 +621,7 @@ static void get_shape_normal_xyz(HSD_ShapeSet* shape_set, int shape_id,
         idx = index_array[arrayidx];
     }
 
-    HSD_ASSERT(1165, shape_set->normal_desc->comp_cnt == GX_NRM_XYZ);
+    HSD_ASSERT(1145, shape_set->normal_desc->comp_cnt == GX_NRM_XYZ);
     src_base = ((u8*) shape_set->normal_desc->vertex) +
                idx * shape_set->normal_desc->stride;
 
@@ -643,7 +643,7 @@ static void get_shape_normal_xyz(HSD_ShapeSet* shape_set, int shape_id,
             decode_s16_xyz(src_base, dst, decimal_point);
             break;
         default:
-            HSD_Panic(__FILE__, 1208, "unexpected normal type.");
+            HSD_Panic(__FILE__, 1188, "unexpected normal type.");
         }
     }
 }
@@ -655,7 +655,7 @@ static void get_shape_nbt_xyz(HSD_ShapeSet* shape_set, int shape_id,
     int i, idx;
     void* src_base;
 
-    HSD_ASSERT(1221, shape_set->normal_desc->attr == GX_VA_NBT);
+    HSD_ASSERT(1201, shape_set->normal_desc->attr == GX_VA_NBT);
 
     if (shape_set->normal_desc->attr_type == GX_INDEX16) {
         idx = index_array[arrayidx * 2];
@@ -664,7 +664,7 @@ static void get_shape_nbt_xyz(HSD_ShapeSet* shape_set, int shape_id,
         idx = index_array[arrayidx];
     }
 
-    HSD_ASSERT(1230, shape_set->normal_desc->comp_cnt == GX_NRM_XYZ);
+    HSD_ASSERT(1210, shape_set->normal_desc->comp_cnt == GX_NRM_XYZ);
 
     src_base = ((u8*) shape_set->normal_desc->vertex) +
                idx * shape_set->normal_desc->stride;
@@ -695,7 +695,7 @@ static void get_shape_nbt_xyz(HSD_ShapeSet* shape_set, int shape_id,
             }
             break;
         default:
-            HSD_Panic(__FILE__, 1261, "unexpected normal type.");
+            HSD_Panic(__FILE__, 1241, "unexpected normal type.");
         }
     }
 }

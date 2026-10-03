@@ -333,7 +333,7 @@ void HSD_LObjSetupSpecularInit(Mtx pmtx)
             break;
 
         default:
-            HSD_ASSERT(617, 0);
+            HSD_ASSERT(619, 0);
         }
         PSVECNormalize(&half, &half);
         GXInitLightDir(&lobj->spec_lightobj, half.x, half.y, half.z);
@@ -750,7 +750,7 @@ u32 HSD_LightID2Index(GXLightID id)
         index = 8;
         break;
     default:
-        HSD_ASSERT(1170, 0);
+        HSD_ASSERT(1159, 0);
         break;
     }
     return index;
@@ -857,10 +857,10 @@ extern char lbl_80406190[10];
 
 void HSD_LObjSetPosition(HSD_LObj* lobj, Vec3* position)
 {
-    HSD_ASSERT(1369, lobj);
+    HSD_ASSERT(1358, lobj);
     if (lobj->position == NULL) {
         lobj->position = HSD_WObjAlloc();
-        HSD_ASSERT(1372, lobj->position);
+        HSD_ASSERT(1361, lobj->position);
     }
     HSD_WObjSetPosition(lobj->position, position);
 }
@@ -876,10 +876,10 @@ bool HSD_LObjGetPosition(HSD_LObj* lobj, Vec3* position)
 
 void HSD_LObjSetInterest(HSD_LObj* lobj, Vec3* interest)
 {
-    HSD_ASSERT(1405, lobj);
+    HSD_ASSERT(1394, lobj);
     if (lobj->interest == NULL) {
         lobj->interest = HSD_WObjAlloc();
-        HSD_ASSERT(1408, lobj->interest);
+        HSD_ASSERT(1397, lobj->interest);
     }
     HSD_WObjSetPosition(lobj->interest, interest);
 }
@@ -989,7 +989,7 @@ static int LObjLoad(HSD_LObj* lobj, HSD_LightDesc* ldesc)
         break;
     default:
         OSReport("unexpected lightdesc flags (%x)\n", ldesc->flags);
-        HSD_Panic(__FILE__, 1610, "");
+        HSD_Panic(__FILE__, 1599, "");
         break;
     }
     return 0;
@@ -1008,7 +1008,7 @@ HSD_LObj* HSD_LObjLoadDesc(HSD_LightDesc* ldesc)
             *p = HSD_LObjAlloc();
         } else {
             *p = hsdNew(info);
-            HSD_ASSERT(1644, *p);
+            HSD_ASSERT(1633, *p);
         }
         HSD_LOBJ_METHOD(*p)->load(*p, ldesc);
         p = &(*p)->next;

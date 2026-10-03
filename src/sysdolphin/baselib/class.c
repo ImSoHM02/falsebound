@@ -79,7 +79,7 @@ static char unused4[] = "  nb_alloc %d nb_free %d\n";
 
 HSD_MemoryEntry* GetMemoryEntry(s32 idx)
 {
-    HSD_ASSERT(171, idx >= 0);
+    HSD_ASSERT(173, idx >= 0);
 
     if (idx >= nb_memory_list) {
         if (nb_memory_list ==

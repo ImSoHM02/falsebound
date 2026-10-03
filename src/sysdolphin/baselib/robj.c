@@ -674,7 +674,7 @@ void HSD_RObjRemoveAll(HSD_RObj* robj)
 HSD_RObj* HSD_RObjAlloc(void)
 {
     HSD_RObj* new = HSD_ObjAlloc(HSD_RObjGetAllocData());
-    HSD_ASSERT(1032, new);
+    HSD_ASSERT(965, new);
     memset(new, 0, sizeof(*new));
     return new;
 }

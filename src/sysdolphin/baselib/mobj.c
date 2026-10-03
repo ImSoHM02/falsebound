@@ -146,7 +146,7 @@ void HSD_MObjAnim(HSD_MObj* mobj)
     if (mobj == NULL) {
         return;
     }
-    HSD_AObjInterpretAnim(mobj->aobj, mobj, MObjUpdateFunc);
+    HSD_AObjInterpretAnim(mobj->aobj, mobj, HSD_MOBJ_METHOD(mobj)->update);
     HSD_TObjAnimAll(mobj->tobj);
 }
 
@@ -165,6 +165,19 @@ static int MObjLoad(HSD_MObj* mobj, HSD_MObjDesc* desc)
     return 0;
 }
 
+void HSD_MObjSetDefaultClass(HSD_ClassInfo* info)
+{
+    if (info) {
+        HSD_ASSERT(310, hsdIsDescendantOf(info, &hsdMObj));
+    }
+    default_class = info;
+}
+
+HSD_ClassInfo* HSD_MObjGetDefaultClass(void)
+{
+    return default_class ? default_class : &hsdMObj.parent;
+}
+
 HSD_MObj* HSD_MObjLoadDesc(HSD_MObjDesc* mobjdesc)
 {
     if (mobjdesc) {
@@ -177,7 +190,7 @@ HSD_MObj* HSD_MObjLoadDesc(HSD_MObjDesc* mobjdesc)
             mobj = HSD_MObjAlloc();
         } else {
             mobj = hsdNew(info);
-            HSD_ASSERT(353, mobj);
+            HSD_ASSERT(349, mobj);
         }
 
         HSD_MOBJ_METHOD(mobj)->load(mobj, mobjdesc);
@@ -375,15 +388,9 @@ void HSD_MObjCompileTev(HSD_MObj* mobj)
     }
 }
 
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static char unused1[] = "hsdIsDescendantOf(info, &hsdMObj)";
-#endif
-
 void MObjSetupTev(HSD_MObj* mobj, HSD_TObj* tobj, u32 arg2)
 {
-    HSD_ASSERT(624, mobj->tevdesc);
+    HSD_ASSERT(774, mobj->tevdesc);
     HSD_TExpSetupTev(mobj->tevdesc, mobj->texp);
     HSD_TObjSetupVolatileTev(tobj, arg2);
 }
@@ -430,32 +437,16 @@ void HSD_MObjUnset(HSD_MObj* mobj, u32 rendermode)
     HSD_TObjSetup(NULL);
 }
 
-static HSD_TObjDesc tobj_toon_desc = { NULL,
-                                       NULL,
-                                       GX_TEXMAP7,
-                                       GX_TG_COLOR0,
-                                       { 0.0F, 0.0F, 0.0F },
-                                       { 0.0F, 0.0F, 0.0F },
-                                       { 0.0F, 0.0F, 0.0F },
-                                       GX_CLAMP,
-                                       GX_CLAMP,
-                                       0,
-                                       0,
-                                       TEX_COORD_TOON,
-                                       1.0F,
-                                       GX_LINEAR,
-                                       0,
-                                       NULL,
-                                       NULL };
-
-void HSD_MObjSetToonTextureImage(HSD_ImageDesc* imagedesc)
+void HSD_MObjAddTObj(HSD_MObj* mobj, HSD_TObj* tobj)
 {
-    if (tobj_toon == NULL) {
-        tobj_toon_desc.imagedesc = imagedesc;
-        tobj_toon = HSD_TObjLoadDesc(&tobj_toon_desc);
-        HSD_ASSERTREPORT(0x2F8, tobj_toon, "cannot allocate tobj for toon.");
+    if (mobj == NULL) {
+        return;
     }
-    tobj_toon->imagedesc = imagedesc;
+    if (tobj == NULL) {
+        return;
+    }
+    tobj->next = mobj->tobj;
+    mobj->tobj = tobj;
 }
 
 void HSD_MObjSetDiffuseColor(HSD_MObj* mobj, u8 r, u8 g, u8 b)
@@ -490,14 +481,14 @@ HSD_MObj* HSD_MObjAlloc(void)
 {
     HSD_MObj* mobj =
         hsdNew(default_class != NULL ? default_class : &hsdMObj.parent);
-    HSD_ASSERT(915, mobj);
+    HSD_ASSERT(1074, mobj);
     return mobj;
 }
 
 HSD_Material* HSD_MaterialAlloc(void)
 {
     HSD_Material* mat = hsdAllocMemPiece(sizeof(HSD_Material));
-    HSD_ASSERT(943, mat);
+    HSD_ASSERT(1102, mat);
     memset(mat, 0, sizeof(HSD_Material));
     mat->alpha = 1.0F;
     return mat;
@@ -506,7 +497,7 @@ HSD_Material* HSD_MaterialAlloc(void)
 void HSD_MObjAddShadowTexture(HSD_TObj* tobj)
 {
     HSD_TObj* cur;
-    HSD_ASSERT(990, tobj);
+    HSD_ASSERT(1149, tobj);
     for (cur = tobj_shadows; cur != NULL; cur = cur->next) {
         if (cur == tobj) {
             return;
@@ -515,13 +506,6 @@ void HSD_MObjAddShadowTexture(HSD_TObj* tobj)
     tobj->next = tobj_shadows;
     tobj_shadows = tobj;
 }
-
-#ifdef MUST_MATCH
-#pragma push
-#pragma force_active on
-static char unused2[] = "mobj->rendermode&RENDER_SPECULAR";
-#pragma pop
-#endif
 
 void HSD_MObjDeleteShadowTexture(HSD_TObj* tobj)
 {
@@ -589,4 +573,5 @@ static void MObjInfoInit(void)
     HSD_MOBJ_INFO(&hsdMObj)->load = MObjLoad;
     HSD_MOBJ_INFO(&hsdMObj)->make_texp = MObjMakeTExp;
     HSD_MOBJ_INFO(&hsdMObj)->setup_tev = MObjSetupTev;
+    HSD_MOBJ_INFO(&hsdMObj)->update = MObjUpdateFunc;
 }
