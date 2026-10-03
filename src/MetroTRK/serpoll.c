@@ -16,6 +16,7 @@ MessageBufferID TRKTestForPacket(void)
     int ok;
     MessageBufferID id;
     int pollErr;
+    MessageBuffer* buf;
 
     pollErr = TRK_ReadUARTPoll(&inputByte);
     while (pollErr == 0 && err == kNoError) {
@@ -50,9 +51,9 @@ MessageBufferID TRKTestForPacket(void)
                     gTRKFramingState.fReceiveState = kWaitFlag;
                     break;
                 }
-                if (gTRKFramingState.fBuffer->fLength < 2) {
-                    TRKStandardACK(gTRKFramingState.fBuffer, kDSReplyNAK,
-                                   kDSReplyPacketSizeError);
+                buf = gTRKFramingState.fBuffer;
+                if (buf->fLength < 2) {
+                    TRKStandardACK(buf, kDSReplyNAK, kDSReplyPacketSizeError);
                     if (gTRKFramingState.fBufferID != -1) {
                         TRKReleaseBuffer(gTRKFramingState.fBufferID);
                         gTRKFramingState.fBufferID = -1;
@@ -62,8 +63,8 @@ MessageBufferID TRKTestForPacket(void)
                     gTRKFramingState.fReceiveState = kWaitFlag;
                 } else {
                     ok = 1;
-                    gTRKFramingState.fBuffer->fPosition = 0;
-                    gTRKFramingState.fBuffer->fLength--;
+                    buf->fPosition = 0;
+                    buf->fLength--;
                 }
                 if (ok) {
                     id = gTRKFramingState.fBufferID;

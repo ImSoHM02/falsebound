@@ -8,19 +8,15 @@ extern void OSReport(const char*);
 // -inline deferred emits functions in reverse source order.
 void usr_puts_serial(const char* msg)
 {
-    char c;
+    signed char c;
     char buf[2];
     bool connected;
     int status = 0;
 
-    while (status == 0) {
-        c = *msg++;
-        if (c == '\0') {
-            break;
-        }
+    while (status == 0 && (c = *msg++) != 0) {
         connected = GetTRKConnected();
         buf[0] = c;
-        buf[1] = '\0';
+        buf[1] = 0;
         SetTRKConnected(false);
         OSReport(buf);
         SetTRKConnected(connected);

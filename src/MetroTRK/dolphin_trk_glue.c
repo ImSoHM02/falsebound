@@ -121,8 +121,8 @@ int TRK_WriteUARTFlush(void)
     int err = 0;
     int pos = gTRKUARTState.writePos;
 
-    for (; pos < 0x800; pos++) {
-        gTRKWriteBuf[pos] = 0;
+    while (pos < 0x800) {
+        gTRKWriteBuf[pos++] = 0;
     }
     gTRKUARTState.writePos = pos;
     if (pos != 0) {
