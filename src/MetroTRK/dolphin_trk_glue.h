@@ -33,7 +33,7 @@ void TRKUARTInterruptHandler(void);
 DSError TRK_InitializeIntDrivenUART(u32, u32, void*);
 void EnableEXI2Interrupts(void);
 int TRK_ReadUARTPoll(u8*);
-int TRK_WriteUART1(char);
+int TRK_WriteUART1(s8);
 int TRK_WriteUARTFlush(void);
 void ReserveEXI2Port(void);
 void UnreserveEXI2Port(void);

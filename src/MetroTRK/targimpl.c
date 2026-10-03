@@ -42,21 +42,21 @@ typedef struct TRKStepStatus {
     u32 rangeEnd;   // 0x10
 } TRKStepStatus;
 
+// bss objects are emitted in reverse order of definition.
+u8 TRKvalue128_temp[0x14];
+Default_PPC gTRKSaveState;
 ProcessorState_PPC gTRKCPUState;
+TRKState_PPC gTRKState;
 
 ProcessorRestoreFlags_PPC gTRKRestoreFlags = { false, false };
-
-TRKState_PPC gTRKState;
 
 static TRKExceptionStatus gTRKExceptionStatus = { { 0, 0, 0 }, true, false };
 
 static TRKStepStatus gTRKStepStatus = { 0, kDSStepIntoCount, 0, 0, 0 };
 
-u128 TRKvalue128_temp;
 static u16 TRK_saved_exceptionID = 0;
-Default_PPC gTRKSaveState;
 
-typedef void (*RegAccessFunc)(void* srcDestPtr, u128 val);
+typedef void (*RegAccessFunc)(void* srcDestPtr, void* val);
 
 #ifdef __MWERKS__
 static void TRKExceptionHandler(u16);
@@ -438,7 +438,7 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister,
 DSError TRKTargetVersions(DSVersions* version)
 {
     version->kernelMajor = 0;
-    version->kernelMinor = 8;
+    version->kernelMinor = 10;
     version->protocolMajor = 1;
     version->protocolMinor = 10;
     return kNoError;
@@ -826,10 +826,12 @@ DSError TRKTargetInterrupt(NubEvent* event)
 #define PREVIOUS_THREAD_ADDR 0xE0
 #define CURRENT_THREAD_ADDR 0xE4
 
-DSError TRKTargetAddStopInfo(MessageBuffer* arg0)
+void TRKTargetAddStopInfo(MessageBuffer* arg0)
 {
     DSError error;
     s32 data;
+    int j;
+    int i;
 
     error = TRKAppendBuffer1_ui32(arg0, gTRKCPUState.Default.PC);
 
@@ -846,7 +848,14 @@ DSError TRKTargetAddStopInfo(MessageBuffer* arg0)
             arg0, gTRKCPUState.Extended1.exceptionID & 0xFFFF);
     }
 
-    return error;
+    if (error == kNoError) {
+        for (i = 0; i < 32; i++) {
+            TRKAppendBuffer1_ui32(arg0, (u16) gTRKCPUState.Default.GPR[i]);
+        }
+        for (j = 0; j < 32; j++) {
+            TRKAppendBuffer1_ui64(arg0, (u16) gTRKCPUState.Float.FPR[j]);
+        }
+    }
 }
 
 void TRKTargetAddExceptionInfo(MessageBuffer* b)
@@ -876,7 +885,7 @@ static DSError TRKTargetEnableTrace(bool enable)
     if (enable) {
         gTRKCPUState.Extended1.MSR |= 0x400;
     } else {
-        gTRKCPUState.Extended1.MSR &= ~0x400;
+        gTRKCPUState.Extended1.MSR = gTRKCPUState.Extended1.MSR & ~MSR_SE;
     }
 
     return kNoError;
@@ -983,34 +992,72 @@ u32 TRKTargetGetPC(void)
 
 DSError TRKTargetSupportRequest(void)
 {
-    DSError err = kNoError;
-    size_t* length;
+    DSError err;
     NubEvent event;
     u8 io_result;
+    u32 position;
     u8 command;
+    size_t* length;
 
     command = (MessageCommandID) gTRKCPUState.Default.GPR[3];
 
-    if ((command != kDSReadFile) && (command != kDSWriteFile)) {
+    if (command != kDSReadFile && command != kDSWriteFile &&
+        command != kDSOpenFile && command != kDSCloseFile &&
+        command != kDSPositionFile)
+    {
         TRKConstructEvent(&event, kExceptionEvent);
         TRKPostEvent(&event);
-        return err;
+        return kNoError;
     }
 
-    length = (size_t*) gTRKCPUState.Default.GPR[5];
+    if (command == kDSOpenFile) {
+        err = HandleOpenFileSupportRequest(
+            (const char*) gTRKCPUState.Default.GPR[4],
+            (u8) gTRKCPUState.Default.GPR[5],
+            (u32*) gTRKCPUState.Default.GPR[6], &io_result);
 
-    err = TRKSuppAccessFile((u8) gTRKCPUState.Default.GPR[4],
-                            (u8*) gTRKCPUState.Default.GPR[6], length,
-                            &io_result, 1, (command == kDSReadFile));
+        if (io_result == kDSIONoError && err != kNoError) {
+            io_result = kDSIOError;
+        }
 
-    if ((io_result == kDSIONoError) && (err != kNoError)) {
-        io_result = kDSIOError;
-    }
+        gTRKCPUState.Default.GPR[3] = (DefaultType) io_result;
+    } else if (command == kDSCloseFile) {
+        err = HandleCloseFileSupportRequest(gTRKCPUState.Default.GPR[4],
+                                            &io_result);
 
-    gTRKCPUState.Default.GPR[3] = (DefaultType) io_result;
+        if (io_result == kDSIONoError && err != kNoError) {
+            io_result = kDSIOError;
+        }
 
-    if (command == kDSReadFile) {
-        TRK_flush_cache((u32) gTRKCPUState.Default.GPR[6], *length);
+        gTRKCPUState.Default.GPR[3] = (DefaultType) io_result;
+    } else if (command == kDSPositionFile) {
+        position = *(u32*) gTRKCPUState.Default.GPR[5];
+        err = HandlePositionFileSupportRequest(
+            gTRKCPUState.Default.GPR[4], &position,
+            (u8) gTRKCPUState.Default.GPR[6], &io_result);
+
+        if (io_result == kDSIONoError && err != kNoError) {
+            io_result = kDSIOError;
+        }
+
+        gTRKCPUState.Default.GPR[3] = (DefaultType) io_result;
+        *(u32*) gTRKCPUState.Default.GPR[5] = position;
+    } else {
+        length = (size_t*) gTRKCPUState.Default.GPR[5];
+
+        err = TRKSuppAccessFile((u8) gTRKCPUState.Default.GPR[4],
+                                (u8*) gTRKCPUState.Default.GPR[6], length,
+                                &io_result, 1, (command == kDSReadFile));
+
+        if (io_result == kDSIONoError && err != kNoError) {
+            io_result = kDSIOError;
+        }
+
+        gTRKCPUState.Default.GPR[3] = (DefaultType) io_result;
+
+        if (command == kDSReadFile) {
+            TRK_flush_cache((u32) gTRKCPUState.Default.GPR[6], *length);
+        }
     }
 
     gTRKCPUState.Default.PC += 4;
@@ -1046,8 +1093,10 @@ DSError TRKTargetStop(void)
 DSError TRKPPCAccessSPR(void* srcDestPtr, u32 spr, bool read)
 {
     // all nop by default
-    InstructionType instructionData[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
-                                          INSTR_NOP, INSTR_NOP };
+    InstructionType instructionData[10] = {
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+    };
 
     if (read) {
         instructionData[0] = INSTR_MFSPR(4, spr); // mfspr r4, spr
@@ -1063,8 +1112,10 @@ DSError TRKPPCAccessSPR(void* srcDestPtr, u32 spr, bool read)
 DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, bool read)
 {
     // all nop by default
-    InstructionType instructionData[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
-                                          INSTR_NOP, INSTR_NOP };
+    InstructionType instructionData[10] = {
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+    };
 
     if (read) {
         instructionData[0] =
@@ -1084,8 +1135,10 @@ DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
 {
     DSError error = kNoError;
     // all nop by default
-    InstructionType instructionData1[] = { INSTR_NOP, INSTR_NOP, INSTR_NOP,
-                                           INSTR_NOP, INSTR_NOP };
+    InstructionType instructionData1[10] = {
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+        INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+    };
 
     if (fpr < FP_FPSCR_ACCESS) {
         if (read) {
@@ -1096,19 +1149,6 @@ DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
 
         error = TRKPPCAccessSpecialReg(srcDestPtr, instructionData1, read);
     } else if (fpr == FP_FPSCR_ACCESS) {
-        if (read) {
-            instructionData1[0] = 0xD8240000;
-            instructionData1[1] = 0xFC20048E;
-            instructionData1[2] = 0xD8230000;
-            instructionData1[3] = 0xC8240000;
-        } else {
-            instructionData1[0] = 0xD8240000;
-            instructionData1[1] = 0xC8230000;
-            instructionData1[2] = 0xFDFE0D8E;
-            instructionData1[3] = 0xC8240000;
-        }
-
-        error = TRKPPCAccessSpecialReg(srcDestPtr, instructionData1, read);
         *(u64*) srcDestPtr &= 0xFFFFFFFF;
     } else if (fpr == FP_FPECR_ACCESS) {
         if (!read) {
@@ -1128,8 +1168,8 @@ DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, bool read)
 DSError TRKPPCAccessSpecialReg(void* srcDestPtr, u32* instructionData,
                                bool read)
 {
-    instructionData[4] = INSTR_BLR; // Set the last entry as blr
-    TRK_flush_cache((u32) instructionData, 0x14);
+    instructionData[9] = INSTR_BLR; // Set the last entry as blr
+    TRK_flush_cache((u32) instructionData, 0x28);
     // Call the instruction data array as code
     ((RegAccessFunc) instructionData)(srcDestPtr, TRKvalue128_temp);
     return kNoError;

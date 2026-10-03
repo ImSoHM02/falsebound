@@ -3,6 +3,7 @@
 
 #include "msg.h"
 #include "msgcmd.h"
+#include <string.h>
 #include "serpoll.h"
 
 DSError TRKSuppAccessFile(u32 file_handle, u8* data, size_t* count,
@@ -11,8 +12,8 @@ DSError TRKSuppAccessFile(u32 file_handle, u8* data, size_t* count,
     MessageBuffer* replyBuffer;
     int replyBufferId;
     u32 length;
-    MessageBuffer* buffer;
     int bufferId;
+    MessageBuffer* buffer;
     DSError error;
     u32 i;
     u16 replyLength;
@@ -58,10 +59,8 @@ DSError TRKSuppAccessFile(u32 file_handle, u8* data, size_t* count,
                 replyLength = 0;
                 replyIOResult = 0;
 
-                /// @todo fake match
-                error =
-                    (0, TRKRequestSend(buffer, &replyBufferId, read ? 5 : 5, 3,
-                                       !(read && file_handle == 0)));
+                error = TRKRequestSend(buffer, &replyBufferId, read ? 5 : 5, 3,
+                                       !(read && file_handle == 0));
 
                 if (error == kNoError) {
                     replyBuffer = TRKGetBuffer(replyBufferId);
@@ -121,8 +120,8 @@ DSError TRKRequestSend(MessageBuffer* msgBuf, int* bufferId, u32 p1, u32 p2,
     MessageBuffer* buffer;
     u32 timer;
     int tries;
-    u8 msg_error;
     u8 msg_command;
+    u8 msg_error;
     bool badReply = true;
 
     *bufferId = -1;
@@ -193,5 +192,148 @@ DSError TRKRequestSend(MessageBuffer* msgBuf, int* bufferId, u32 p1, u32 p2,
         error = kWaitACKError;
     }
 
+    return error;
+}
+
+DSError HandleOpenFileSupportRequest(const char* path, u8 mode, u32* handle,
+                                     u8* io_result)
+{
+    int replyBufferId;
+    int bufferId;
+    MessageBuffer* buffer;
+    MessageBuffer* replyBuffer;
+    DSError error;
+
+    *handle = 0;
+    error = TRKGetFreeBuffer(&bufferId, &buffer);
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui8(buffer, kDSOpenFile);
+    }
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui8(buffer, mode);
+    }
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui16(buffer, strlen(path) + 1);
+    }
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer_ui8(buffer, (const u8*) path, strlen(path) + 1);
+    }
+
+    if (error == kNoError) {
+        *io_result = kDSIONoError;
+        error = TRKRequestSend(buffer, &replyBufferId, 7, 3, 0);
+
+        if (error == kNoError) {
+            replyBuffer = TRKGetBuffer(replyBufferId);
+            TRKSetBufferPosition(replyBuffer, 2);
+        }
+
+        if (error == kNoError) {
+            error = TRKReadBuffer1_ui8(replyBuffer, io_result);
+        }
+
+        if (error == kNoError) {
+            error = TRKReadBuffer1_ui32(replyBuffer, handle);
+        }
+
+        TRKReleaseBuffer(replyBufferId);
+    }
+
+    TRKReleaseBuffer(bufferId);
+    return error;
+}
+
+DSError HandleCloseFileSupportRequest(int handle, u8* io_result)
+{
+    int replyBufferId;
+    int bufferId;
+    MessageBuffer* buffer;
+    DSError error;
+    MessageBuffer* replyBuffer;
+
+    error = TRKGetFreeBuffer(&bufferId, &buffer);
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui8(buffer, kDSCloseFile);
+    }
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui32(buffer, handle);
+    }
+
+    if (error == kNoError) {
+        *io_result = kDSIONoError;
+        error = TRKRequestSend(buffer, &replyBufferId, 3, 3, 0);
+
+        if (error == kNoError) {
+            replyBuffer = TRKGetBuffer(replyBufferId);
+            TRKSetBufferPosition(replyBuffer, 2);
+        }
+
+        if (error == kNoError) {
+            error = TRKReadBuffer1_ui8(replyBuffer, io_result);
+        }
+
+        TRKReleaseBuffer(replyBufferId);
+    }
+
+    TRKReleaseBuffer(bufferId);
+    return error;
+}
+
+DSError HandlePositionFileSupportRequest(u32 handle, u32* offset, u8 whence,
+                                         u8* io_result)
+{
+    int replyBufferId;
+    int bufferId;
+    MessageBuffer* buffer;
+    MessageBuffer* replyBuffer;
+    DSError error;
+
+    error = TRKGetFreeBuffer(&bufferId, &buffer);
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui8(buffer, kDSPositionFile);
+    }
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui32(buffer, handle);
+    }
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui32(buffer, *offset);
+    }
+
+    if (error == kNoError) {
+        error = TRKAppendBuffer1_ui8(buffer, whence);
+    }
+
+    if (error == kNoError) {
+        *io_result = kDSIONoError;
+        error = TRKRequestSend(buffer, &replyBufferId, 3, 3, 0);
+
+        if (error == kNoError) {
+            replyBuffer = TRKGetBuffer(replyBufferId);
+            TRKSetBufferPosition(replyBuffer, 2);
+        }
+
+        if (error == kNoError) {
+            error = TRKReadBuffer1_ui8(replyBuffer, io_result);
+        }
+
+        if (error == kNoError) {
+            error = TRKReadBuffer1_ui32(replyBuffer, offset);
+        } else {
+            *offset = -1;
+        }
+
+        TRKReleaseBuffer(replyBufferId);
+    }
+
+    TRKReleaseBuffer(bufferId);
     return error;
 }

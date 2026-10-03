@@ -5,10 +5,23 @@
 #include "msgbuf.h"
 #include "nubevent.h"
 #include "targcont.h"
+#include "target_options.h"
 #include "targimpl.h"
 
 extern void __TRK_copy_vectors(void);
 extern void __TRK_reset(void);
+
+static bool gTRKConnected;
+
+bool GetTRKConnected(void)
+{
+    return gTRKConnected;
+}
+
+void SetTRKConnected(bool connected)
+{
+    gTRKConnected = connected;
+}
 
 void TRKMessageIntoReply(MessageBuffer* b, MessageCommandID commandId,
                          DSReplyError replyError)
@@ -57,13 +70,17 @@ DSError TRKDoUnsupported(MessageBuffer* b)
 
 DSError TRKDoConnect(MessageBuffer* b)
 {
+    SetTRKConnected(true);
     return TRKStandardACK(b, kDSReplyACK, kDSReplyNoError);
 }
 
 DSError TRKDoDisconnect(MessageBuffer* b)
 {
-    DSError error = TRKStandardACK(b, kDSReplyACK, kDSReplyNoError);
     NubEvent event;
+    DSError error;
+
+    SetTRKConnected(false);
+    error = TRKStandardACK(b, kDSReplyACK, kDSReplyNoError);
 
     if (error == kNoError) {
         TRKConstructEvent(&event, 1);
@@ -199,12 +216,12 @@ DSError TRKDoCPUType(MessageBuffer* buf)
 
 DSError TRKDoReadMemory(MessageBuffer* buf)
 {
-    u8 buffer[0x800] ATTRIBUTE_ALIGN(32);
-    size_t sp10;
+    u8 buffer[0x800];
     u32 spC;
+    size_t sp10;
     u16 spA;
-    u8 sp9;
     u8 sp8;
+    u8 sp9;
     DSReplyError reply;
     DSError error;
 
@@ -283,12 +300,12 @@ DSError TRKDoReadMemory(MessageBuffer* buf)
 
 DSError TRKDoWriteMemory(MessageBuffer* b)
 {
-    u8 buffer[0x800] ATTRIBUTE_ALIGN(32);
-    size_t sp10;
+    u8 buffer[0x800];
     u32 spC;
+    size_t sp10;
     u16 spA;
-    u8 sp9;
     u8 sp8;
+    u8 sp9;
     DSReplyError reply;
     DSError error;
 
@@ -372,10 +389,10 @@ DSError TRKDoWriteMemory(MessageBuffer* b)
 DSError TRKDoReadRegisters(MessageBuffer* b)
 {
     size_t sp10;
-    u16 spC;
     u16 spA;
-    u8 sp9;
+    u16 spC;
     u8 sp8;
+    u8 sp9;
     DSError error;
     DSReplyError reply;
 
@@ -459,10 +476,10 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
 DSError TRKDoWriteRegisters(MessageBuffer* b)
 {
     size_t sp10;
-    u16 spC;
     u16 spA;
-    u8 sp9;
+    u16 spC;
     u8 sp8;
+    u8 sp9;
     DSError error;
     DSReplyError reply;
 
@@ -548,10 +565,10 @@ DSError TRKDoWriteRegisters(MessageBuffer* b)
 
 DSError TRKDoFlushCache(MessageBuffer* b)
 {
-    u32 sp10;
     u32 spC;
-    u8 sp9;
+    u32 sp10;
     u8 sp8;
+    u8 sp9;
     DSReplyError reply;
     DSError error;
 
@@ -622,11 +639,11 @@ DSError TRKDoContinue(MessageBuffer* b)
 DSError TRKDoStep(MessageBuffer* b)
 {
     DSError error;
-    u32 sp10;
     u32 spC;
-    u8 spA;
-    u8 sp9;
+    u32 sp10;
     u8 sp8;
+    u8 sp9;
+    u8 spA;
     u32 pc;
 
     if (b->fLength < 3) {
@@ -723,4 +740,31 @@ DSError TRKDoStop(MessageBuffer* b)
     }
 
     return TRKStandardACK(b, kDSReplyACK, reply);
+}
+
+DSError TRKDoSetOption(MessageBuffer* b)
+{
+    u8 command = 0;
+    u8 option = 0;
+    u8 value = 0;
+    DSError error;
+
+    TRKSetBufferPosition(b, 0);
+    error = TRKReadBuffer1_ui8(b, &command);
+
+    if (error == kNoError) {
+        error = TRKReadBuffer1_ui8(b, &option);
+    }
+
+    if (error == kNoError) {
+        error = TRKReadBuffer1_ui8(b, &value);
+    }
+
+    if (error != kNoError) {
+        TRKStandardACK(b, kDSReplyACK, kDSReplyError);
+    } else if (option == 1) {
+        SetUseSerialIO(value);
+    }
+
+    return TRKStandardACK(b, kDSReplyACK, kDSReplyNoError);
 }

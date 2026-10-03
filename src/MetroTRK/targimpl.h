@@ -55,7 +55,7 @@ DSError TRKTargetSupportMask(DSSupportMask*);
 DSError TRKTargetCheckException(void);
 void TRKSwapAndGo(void);
 DSError TRKTargetInterrupt(NubEvent*);
-DSError TRKTargetAddStopInfo(MessageBuffer*);
+void TRKTargetAddStopInfo(MessageBuffer*);
 void TRKTargetAddExceptionInfo(MessageBuffer*);
 DSError TRKTargetSingleStep(u32, bool);
 DSError TRKTargetStepOutOfRange(u32, u32, bool);

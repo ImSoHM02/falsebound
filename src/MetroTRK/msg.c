@@ -5,32 +5,37 @@
 
 DSError TRKMessageSend(MessageBuffer* msg)
 {
-    u8 checksum = 0;
-    u32 i;
+    u8 sum = 0;
+    u8 checksum;
+    unsigned int i;
+    unsigned int j;
+    unsigned int len;
     int err;
     u8 c;
 
-    for (i = 0; i < msg->fLength; i++) {
-        checksum += msg->fData[i];
+    len = msg->fLength;
+    for (i = 0; i < len; i++) {
+        sum = sum + msg->fData[i];
     }
-    checksum = ~checksum;
+    checksum = sum ^ 0xFF;
 
     err = TRK_WriteUART1(0x7E);
-    for (i = 0; err == 0 && i < msg->fLength; i++) {
-        c = msg->fData[i];
-        if (c == 0x7E || c == 0x7D) {
-            err = TRK_WriteUART1(0x7D);
-            c ^= 0x20;
-        }
-        if (err != 0) {
-            break;
-        }
-        err = TRK_WriteUART1(c);
-        if (err != 0) {
-            break;
+    if (err == 0) {
+        for (j = 0; j < msg->fLength; j++) {
+            c = msg->fData[j];
+            if (c == 0x7E || c == 0x7D) {
+                err = TRK_WriteUART1(0x7D);
+                c ^= 0x20;
+                if (err != 0) {
+                    break;
+                }
+            }
+            err = TRK_WriteUART1(c);
+            if (err != 0) {
+                break;
+            }
         }
     }
-
     if (err == 0) {
         c = checksum;
         if (c == 0x7E || c == 0x7D) {
@@ -41,7 +46,6 @@ DSError TRKMessageSend(MessageBuffer* msg)
             err = TRK_WriteUART1(c);
         }
     }
-
     if (err == 0) {
         err = TRK_WriteUART1(0x7E);
     }

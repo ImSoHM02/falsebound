@@ -133,7 +133,7 @@ int TRK_WriteUARTFlush(void)
     return err;
 }
 
-int TRK_WriteUART1(char c)
+int TRK_WriteUART1(s8 c)
 {
     gTRKWriteBuf[gTRKUARTState.writePos++] = c;
     return 0;

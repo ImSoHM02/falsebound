@@ -5,55 +5,20 @@
 
 s32 InitializeUART(u32);
 int WriteUARTN(const void*, u32);
-s32 ReadUARTN(u8*, u32);
+int __TRK_write_console(__file_handle, u8* buf, size_t* n, __idle_proc f);
 
-bool MSL_ConsoleIo_804D7080;
+// In this revision the read and close hooks live in MetroTRK/mslsupp.c.
+static bool initialized;
 
-int __read_console(__file_handle arg0, u8* buf, size_t* n, __idle_proc unused)
+int __write_console(__file_handle handle, u8* buf, size_t* n,
+                    __idle_proc idle_proc)
 {
-    u8 _[8];
-
-    s32 init_status = 0;
-    s32 read_status;
-    u8 return_status;
-    size_t bytes_to_read;
-
-    if (MSL_ConsoleIo_804D7080 == false) {
-        init_status = InitializeUART(0xE100);
-        if (init_status == 0) {
-            MSL_ConsoleIo_804D7080 = true;
-        }
-    }
-    if (init_status != 0) {
-        return 1;
-    }
-    bytes_to_read = *n;
-    read_status = 0;
-    *n = 0;
-    while (*n <= bytes_to_read && read_status == 0) {
-        read_status = ReadUARTN(buf, 1);
-        *n += 1;
-        if (*buf == '\r') {
-            break;
-        }
-        buf++;
-    }
-    if (read_status == 0) {
-        return_status = 0;
-    } else {
-        return_status = 1;
-    }
-    return return_status;
-}
-
-int __write_console(__file_handle arg0, u8* buf, size_t* n, __idle_proc unused)
-{
-    u8 _[8];
     s32 uart_status = 0;
-    if (!MSL_ConsoleIo_804D7080) {
+
+    if (!initialized) {
         uart_status = InitializeUART(0xE100);
         if (uart_status == 0) {
-            MSL_ConsoleIo_804D7080 = true;
+            initialized = true;
         }
     }
     if (uart_status != 0) {
@@ -63,10 +28,6 @@ int __write_console(__file_handle arg0, u8* buf, size_t* n, __idle_proc unused)
         *n = 0;
         return 1;
     }
-    return 0;
-}
-
-int __close_console(__file_handle unused)
-{
+    __TRK_write_console(handle, buf, n, idle_proc);
     return 0;
 }
