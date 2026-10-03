@@ -192,7 +192,7 @@ static void HSD_EnvelopeListFree(HSD_SList* list)
     }
 }
 
-static HSD_SList* loadEnvelopeDesc(HSD_EnvelopeDesc** edesc_p)
+static inline HSD_SList* loadEnvelopeDesc(HSD_EnvelopeDesc** edesc_p)
 {
     HSD_SList* list = NULL;
     HSD_SList** list_p = &list;
@@ -203,8 +203,8 @@ static HSD_SList* loadEnvelopeDesc(HSD_EnvelopeDesc** edesc_p)
 
     while (*edesc_p) {
         HSD_Envelope* envelope = NULL;
-        HSD_Envelope** env_p = &envelope;
         HSD_EnvelopeDesc* edesc = *edesc_p;
+        HSD_Envelope** env_p = &envelope;
 
         while (edesc->joint) {
             *env_p = HSD_EnvelopeAlloc();
@@ -242,7 +242,7 @@ static void HSD_ShapeSetRemove(HSD_ShapeSet* shape_set)
     HSD_ShapeSetFree(shape_set);
 }
 
-static HSD_ShapeSet* loadShapeSetDesc(HSD_ShapeSetDesc* sdesc)
+static inline HSD_ShapeSet* loadShapeSetDesc(HSD_ShapeSetDesc* sdesc)
 {
     int i;
 
@@ -816,6 +816,9 @@ static void interpretShapeAnimDisplayList(HSD_PObj* pobj, float (*vertex)[3],
 
 #define pobj_min(x, y) (x < y ? x : y)
 
+/* The original keeps the get_shape_*_xyz helpers out of line here (see the
+ * 14 calls in the DOL); default auto-inlining would expand them. */
+#pragma dont_inline on
 static void drawShapeAnim(HSD_PObj* pobj)
 {
     HSD_ShapeSet* shape_set = pobj->u.shape_set;
@@ -827,7 +830,7 @@ static void drawShapeAnim(HSD_PObj* pobj)
         vertex_buffer_size = HSD_DEFAULT_MAX_SHAPE_VERTICES;
         vertex_buffer = HSD_MemAlloc(vertex_buffer_size * sizeof(f32[3]));
     }
-    HSD_ASSERT(1407, vertex_buffer_size >= shape_set->nb_vertex_index);
+    HSD_ASSERT(1387, vertex_buffer_size >= shape_set->nb_vertex_index);
     if (shape_set->normal_desc && normal_buffer_size == 0) {
         normal_buffer_size = HSD_DEFAULT_MAX_SHAPE_NORMALS;
         normal_buffer = HSD_MemAlloc(normal_buffer_size * sizeof(f32[3]));
@@ -835,10 +838,10 @@ static void drawShapeAnim(HSD_PObj* pobj)
 
     if (shape_set->normal_desc) {
         if (shape_set->normal_desc->attr == GX_VA_NRM) {
-            HSD_ASSERT(1416, normal_buffer_size >= shape_set->nb_normal_index);
+            HSD_ASSERT(1396, normal_buffer_size >= shape_set->nb_normal_index);
             blend_nbt = 0;
         } else {
-            HSD_ASSERT(1419, normal_buffer_size >= shape_set->nb_normal_index * 3);
+            HSD_ASSERT(1399, normal_buffer_size >= shape_set->nb_normal_index * 3);
             blend_nbt = 1;
         }
     }
@@ -939,6 +942,7 @@ static void drawShapeAnim(HSD_PObj* pobj)
     }
     interpretShapeAnimDisplayList(pobj, vertex_buffer, normal_buffer);
 }
+#pragma dont_inline reset
 
 void HSD_PObjClearMtxMark(void* obj, u32 mark)
 {
@@ -977,21 +981,26 @@ void HSD_PObjGetMtxMark(int idx, void** obj, u32* mark)
     }
 }
 
-static PObjSetupFlag GetSetupFlags(HSD_JObj* jobj, u32 rendermode)
+static inline void PObjMtxInvXpose(Mtx src, Mtx dst)
+{
+    if (PSMTXInvXpose(src, dst) == 0) {
+        PSMTXCopy(src, dst);
+    }
+}
+
+static inline PObjSetupFlag GetSetupFlags(HSD_JObj* jobj, u32 rendermode)
 {
     PObjSetupFlag flags = SETUP_NONE;
-    if (!(rendermode & 0x4000000)) {
-        if (jobj->flags & JOBJ_LIGHTING) {
-            flags |= SETUP_NORMAL;
-        }
+    if (jobj->flags & JOBJ_LIGHTING) {
+        flags |= SETUP_NORMAL;
+    }
 
-        if (_HSD_TObjGetCurrentByType(NULL, TEX_COORD_REFLECTION)) {
-            flags |= SETUP_NORMAL | SETUP_REFLECTION;
-        }
+    if (_HSD_TObjGetCurrentByType(NULL, TEX_COORD_REFLECTION)) {
+        flags |= SETUP_NORMAL | SETUP_REFLECTION;
+    }
 
-        if (_HSD_TObjGetCurrentByType(NULL, TEX_COORD_HILIGHT)) {
-            flags |= SETUP_NORMAL | SETUP_HIGHLIGHT;
-        }
+    if (_HSD_TObjGetCurrentByType(NULL, TEX_COORD_HILIGHT)) {
+        flags |= SETUP_NORMAL | SETUP_HIGHLIGHT;
     }
 
     return flags;
@@ -1024,7 +1033,7 @@ static void SetupRigidModelMtx(HSD_PObj* pobj, Mtx vmtx, Mtx pmtx,
     flags = GetSetupFlags(jobj, rendermode);
 
     if (flags & SETUP_NORMAL) {
-        HSD_MtxInverseTranspose(pmtx, n);
+        PObjMtxInvXpose(pmtx, n);
         if (jobj->flags & JOBJ_LIGHTING) {
             GXLoadNrmMtxImm(n, GX_PNMTX0);
             HSD_PerfCountMtxLoad();
@@ -1074,7 +1083,7 @@ static void SetupSharedVtxModelMtx(HSD_PObj* pobj, Mtx vmtx, Mtx pmtx,
         HSD_PerfCountMtxLoad();
 
         if (flags & SETUP_NORMAL) {
-            HSD_MtxInverseTranspose(pmtx, n0);
+            PObjMtxInvXpose(pmtx, n0);
             if (jobj->flags & 0x80) {
                 GXLoadNrmMtxImm(n0, GX_PNMTX0);
                 HSD_PerfCountMtxLoad();
@@ -1097,7 +1106,7 @@ static void SetupSharedVtxModelMtx(HSD_PObj* pobj, Mtx vmtx, Mtx pmtx,
         HSD_PerfCountMtxLoad();
 
         if (flags & SETUP_NORMAL) {
-            HSD_MtxInverseTranspose(m, n1);
+            PObjMtxInvXpose(m, n1);
             if (jobj->flags & 0x80) {
                 GXLoadNrmMtxImm(n1, GX_PNMTX1);
                 HSD_PerfCountMtxLoad();
@@ -1134,7 +1143,7 @@ static void SetupEnvelopeModelMtx(HSD_PObj* pobj, Mtx vmtx, Mtx pmtx,
         s32 mtx_no = HSD_Index2PosNrmMtx(MtxIdx);
         int perf = 0;
 
-        HSD_ASSERT(1872, envelope);
+        HSD_ASSERT(1817, envelope);
         if (envelope->weight >= (1.0f - FLT_EPSILON)) {
             HSD_JObjSetupMatrix(envelope->jobj);
             if (right) {
@@ -1151,11 +1160,11 @@ static void SetupEnvelopeModelMtx(HSD_PObj* pobj, Mtx vmtx, Mtx pmtx,
             while (envelope) {
                 HSD_JObj* jp;
 
-                HSD_ASSERT(1892, envelope->jobj);
+                HSD_ASSERT(1837, envelope->jobj);
                 jp = envelope->jobj;
                 HSD_JObjSetupMatrix(jp);
-                HSD_ASSERT(1895, jp->mtx);
-                HSD_ASSERT(1896, jp->envelopemtx);
+                HSD_ASSERT(1840, jp->mtx);
+                HSD_ASSERT(1841, jp->envelopemtx);
 
                 MTXConcat(jp->mtx, jp->envelopemtx, tmp);
                 HSD_MtxScaledAdd(tmp, mtx, mtx, envelope->weight);
@@ -1173,7 +1182,7 @@ static void SetupEnvelopeModelMtx(HSD_PObj* pobj, Mtx vmtx, Mtx pmtx,
         HSD_PerfCountMtxLoad();
 
         if (flags & SETUP_NORMAL) {
-            HSD_MtxInverseTranspose(tmp, mtx);
+            PObjMtxInvXpose(tmp, mtx);
             if (jobj->flags & JOBJ_LIGHTING) {
                 GXLoadNrmMtxImm(mtx, mtx_no);
                 HSD_PerfCountMtxLoad();
