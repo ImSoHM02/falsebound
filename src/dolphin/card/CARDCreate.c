@@ -53,8 +53,6 @@ static void CreateCallbackFat(long chan, long result)
     }
 }
 
-#pragma push
-#pragma force_active on
 s32 CARDCreateAsync(s32 chan, const char* fileName, u32 size,
                     CARDFileInfo* fileInfo, CARDCallback callback)
 {
@@ -127,7 +125,6 @@ s32 CARDCreateAsync(s32 chan, const char* fileName, u32 size,
     }
     return result;
 }
-#pragma pop
 
 long CARDCreate(long chan, char* fileName, unsigned long size,
                 struct CARDFileInfo* fileInfo)
