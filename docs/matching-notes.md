@@ -1,0 +1,51 @@
+# Matching notes
+
+Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2026). Read this before starting matching work. The compilers and flags per library are in `docs/compiler-id.md`.
+
+## The gate
+
+- A unit counts as matched only when it is `Matching` in `configure.py` and `ninja` itself prints `build/GYFEA4/main.dol: OK`. Don't rely on a `sha1sum` of a DOL that might be left over from an earlier build.
+- objdiff will show "extra" functions and a low data percentage on units that do match. The CodeWarrior linker dead-strips unreferenced functions, so the original objects don't have them, but the source still does. That's expected.
+- Don't prune unreferenced functions from imported source unless the SHA check proves it's safe. Pruning can break inlining decisions and drop data (strings, constants) that the original keeps.
+- `check_all.py` doesn't compare NOBITS sections (`.bss`, `.sbss`). A unit can be "FULL" per object and still break the SHA through `.sbss` order.
+
+## Register allocation (GC/1.3.2 and 1.2.5n)
+
+- Register assignment follows the order in which values are created during code generation, not the order of declarations. Reordering declarations alone rarely helps.
+- Values produced by an inlined callee that takes a parameter, such as an accessor from a header, are created late and land in the highest registers.
+- A block-scoped variable (`{ s32 num = ...; }`) can change the order of loop variables.
+- Pointer-increment loops and indexed loops allocate differently. In `controller.c`, only the pointer-increment form with the declaration order `p, mp, cp` gave r3, r4, r5.
+- `s32` is `long` under MWCC. `int` and `long` values are treated differently by common-subexpression elimination and loop strength reduction. In `lobj.c`, changing a parameter from `s32` to `int` let a base address be shared across loops.
+- Use the real enum types (for example `GXSpotFn`, `GXDistAttnFn`) rather than `s32`/`u32`. The type changes register order.
+
+## Inlining
+
+- `-inline auto` on GC/1.3.2 won't inline a function that has a `for` loop inside a `switch` case. That's why `pobj.c`'s `get_shape_*_xyz` helpers stay out of line, with no pragma needed.
+- Stack slots for an inlined callee's locals are laid out in expansion order. A call to a function not yet defined when the caller is compiled is expanded later. Adding a small static wrapper defined earlier can reorder stack slots (`robj.c`'s `resolveCnsPosition`).
+- An extra inline level (a tiny static allocation helper) can change register order (`pobj.c`'s `HSD_ShapeSetAlloc`).
+- `static inline` helpers are needed when the original has no standalone copy. A plain `static` helper gets emitted as its own function and grows `.text`.
+
+## Source shape differs from Melee
+
+- This game's HSD and SDK are different revisions from Melee's. Melee's source is a starting point, not the answer.
+- `mtx.c`'s `HSD_MtxInverseConcat` only matched with the determinant written inline instead of calling the helper, plus cofactors in row-major order. 5,000 statement-order variations of Melee's form all stalled at 14 diff words.
+- A near-miss diff count can hide the right form when it spills one extra register and shifts the stack frame. Score candidates with the prologue and epilogue stripped.
+
+## Data layout
+
+- `.sdata2` constant pool order follows first use in the unit, including uses in functions that later get dead-stripped. Function definition order and whether a helper is `static` or `static inline` change it. Float literals need the `f` suffix where the original is single precision.
+- `.sbss`/`.sdata` order of statics depends on declaration order and on whether they are explicitly initialised. Zero-initialising them explicitly (`= 0`, `= NULL`) restored the original order in `lobj.c`.
+- Data symbols that game code or other units reference need real names in `symbols.txt` before a unit can link from source.
+- A unit's last `.data`/`.bss` object may need an `align:` hint on the next split object so a Matching neighbour doesn't shift it.
+
+## Assert line numbers
+
+- Under `MUST_MATCH`, HSD's `HSD_ASSERT(line, cond)` takes an explicit line number. This HSD revision's line numbers differ from Melee's in every file.
+
+## Tools and workspace
+
+- Shared helpers are in the main checkout's gitignored `build/cw/sdk_tools/`: `retry.py`/`flip.py`, `odiff.py`/`check_all.py`, `fdis.py`, `doldiff.py`/`symshift.py`.
+- Keep your own scripts in your worktree's gitignored `build/`, not the shared session scratchpad. Parallel workers overwrite each other there.
+- Copy tool directories into a worktree. **Never junction or symlink them to the main checkout.** Removing a worktree followed a junction once and emptied the main checkout's compilers.
+- decomp-permuter: clone it into your worktree's `build/` and run it with at most 2 threads. Only stop your own permuter processes, never every `permuter.py` on the machine.
+- `decompctx.py` loops forever on `pobj.c`, because the HSD headers include each other in a cycle.
