@@ -30,8 +30,7 @@ s32 HSD_ArchiveParse(HSD_Archive* archive, u8* src, size_t file_size)
 
     if (archive->header.file_size != file_size) {
         OSReport("HSD_ArchiveParse: byte-order mismatch! Please check data "
-                 "format %x %x\n",
-                 archive->header.file_size, file_size);
+                 "format\n");
         return -1;
     }
 
