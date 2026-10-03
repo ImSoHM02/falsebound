@@ -473,13 +473,24 @@ Runtime/global_destructor_chain.c:
 	.dtors      start:0x800EAD08 end:0x800EAD0C
 	.sbss       start:0x80284DE8 end:0x80284DF0
 
-Runtime/NMWException.cp:
-	extab       start:0x80005620 end:0x80005670
-	extabindex  start:0x80005880 end:0x800058C8
-	.text       start:0x80058FEC end:0x80059350
+Runtime/New.cp:
+	extab       start:0x80005620 end:0x80005648
+	extabindex  start:0x80005880 end:0x8000588C
+	.text       start:0x80058FEC end:0x80059038
+
+Runtime/exception.cp:
+	extab       start:0x80005648 end:0x80005650
+	extabindex  start:0x8000588C end:0x80005898
+	.text       start:0x80059038 end:0x8005908C
 	.rodata     start:0x800EB850 end:0x800EB870
 	.data       start:0x80187B60 end:0x80187B70
-	.sdata      start:0x802846D0 end:0x802846E0
+	.sdata      start:0x802846D0 end:0x802846D8
+
+Runtime/NMWException.cp:
+	extab       start:0x80005650 end:0x80005670
+	extabindex  start:0x80005898 end:0x800058C8
+	.text       start:0x8005908C end:0x80059350
+	.sdata      start:0x802846D8 end:0x802846E0
 
 Runtime/runtime.c:
 	.text       start:0x80059350 end:0x80059920

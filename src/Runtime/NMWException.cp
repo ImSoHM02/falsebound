@@ -2,39 +2,15 @@
 // clash with C++ keywords.
 
 extern "C" {
-void free(void*);
 void abort(void);
 }
 
 namespace std {
-class exception {
-public:
-    exception() throw() {}
-    virtual ~exception() throw();
-    virtual const char* what() const throw();
-};
-
 typedef void (*unexpected_handler)();
 typedef void (*terminate_handler)();
 
 void terminate();
 void unexpected();
-} // namespace std
-
-void operator delete(void* ptr) throw()
-{
-    if (ptr) {
-        free(ptr);
-    }
-}
-
-namespace std {
-exception::~exception() throw() {}
-
-const char* exception::what() const throw()
-{
-    return "exception";
-}
 } // namespace std
 
 static void dthandler();
