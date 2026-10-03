@@ -210,12 +210,12 @@ dolphin/ax/AXAux.c:
 dolphin/ax/AXCL.c:
 	.text       start:0x80040DC8 end:0x800414F8
 	.bss        start:0x80199D60 end:0x8019A360
-	.sbss       start:0x80284D00 end:0x80284D10
+	.sbss       start:0x80284D00 end:0x80284D18
 
 dolphin/ax/AXOut.c:
 	.text       start:0x800414F8 end:0x80041BB8
 	.bss        start:0x8019A360 end:0x8019EB80
-	.sbss       start:0x80284D10 end:0x80284D38
+	.sbss       start:0x80284D18 end:0x80284D38
 
 dolphin/ax/AXSPB.c:
 	.text       start:0x80041BB8 end:0x80042080

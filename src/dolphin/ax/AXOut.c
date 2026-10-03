@@ -17,6 +17,7 @@ volatile static long long __AXOsTime;
 static void (*__AXUserFrameCallback)();
 volatile static int __AXDSPInitFlag;
 static int __AXDSPDoneFlag;
+volatile static u32 __AXOutFrameCounter;
 
 // functions
 static void __AXDSPInitCallback(void* task);
@@ -159,6 +160,7 @@ void __AXOutInit(void)
     ASSERTLINE(0x13C, ((u32) &__AXOutBuffer[1][0] & 0x1F) == 0);
     ASSERTLINE(0x13D, ((u32) &__AXOutSBuffer[0] & 0x1F) == 0);
     __AXOutFrame = 0;
+    __AXOutFrameCounter = 0;
 
     BUFFER_MEMSET(__AXOutBuffer, 0x140);
     DCFlushRange(__AXOutBuffer, sizeof(__AXOutBuffer));

@@ -117,8 +117,9 @@ typedef struct _AXPB {
     /* 0x7E */ AXPBADPCM adpcm;
     /* 0xA6 */ AXPBSRC src;
     /* 0xB4 */ AXPBADPCMLOOP adpcmLoop;
-    /* 0xBA */ u16 pad[3];
-} AXPB;
+    /* 0xBA */ u16 ext[11]; // copied to the DSP with the rest of the PB
+    /* 0xD0 */ u16 dspState[14]; // DSP-owned, not copied by the CPU
+} AXPB; // size 0xEC
 
 typedef struct _AXVPB {
     /* 0x000 */ struct _AXVPB* next;
@@ -189,12 +190,21 @@ typedef struct _AXPROFILE {
 
 struct AX_AUX_DATA {
     /* 0x00 */ long* l;
-    /* 0x00 */ long* r;
-    /* 0x00 */ long* s;
+    /* 0x04 */ long* r;
+    /* 0x08 */ long* s;
 };
 
-#define AX_DSP_SLAVE_LENGTH 3312
+// Aux data passed to the AuxA callback in Dolby Pro Logic II mode.
+struct AX_AUX_DATA_DPL2 {
+    /* 0x00 */ long* l;
+    /* 0x04 */ long* r;
+    /* 0x08 */ long* ls;
+    /* 0x0C */ long* rs;
+};
+
+#define AX_DSP_SLAVE_LENGTH 3984
 #define AX_MAX_VOICES 64
+#define AX_COMPRESSOR_TABLE_LENGTH 3360
 
 #define AX_SRC_TYPE_NONE 0
 #define AX_SRC_TYPE_LINEAR 1
@@ -254,6 +264,7 @@ void AXRegisterAuxBCallback(void (*callback)(void*, void*), void* context);
 // AXCL.c
 void AXSetMode(u32 mode);
 u32 AXGetMode(void);
+void AXSetCompressor(u32 compressor);
 
 // AXOut.c
 extern AXPROFILE __AXLocalProfile;
@@ -295,5 +306,6 @@ u32 AXGetDspCycles(void);
 // DSPCode.c
 extern u16 axDspSlaveLength;
 extern u16 axDspSlave[AX_DSP_SLAVE_LENGTH];
+extern u16 __AXCompressorTable[AX_COMPRESSOR_TABLE_LENGTH];
 
 #endif // _DOLPHIN_AX_H_

@@ -1,4 +1,6 @@
 // Adapted from doldecomp/melee libs/dolphin/src/dolphin/ax/AXAux.c @ 3a2a8c0
+// Reworked for this game's AX revision: Dolby Pro Logic II (mode 2) uses
+// four-channel AuxA data and a separate two-slot AuxB ring.
 #include <dolphin.h>
 
 #include "__ax.h"
@@ -17,6 +19,8 @@ static long* __AXAuxBDspWrite;
 static long* __AXAuxBDspRead;
 static unsigned long __AXAuxDspWritePosition;
 static unsigned long __AXAuxDspReadPosition;
+static unsigned long __AXAuxDpl2WritePosition;
+static unsigned long __AXAuxDpl2ReadPosition;
 static unsigned long __AXAuxCpuReadWritePosition;
 
 void __AXAuxInit(void)
@@ -34,6 +38,8 @@ void __AXAuxInit(void)
     __AXContextAuxB = 0;
     __AXAuxDspWritePosition = 0;
     __AXAuxDspReadPosition = 1;
+    __AXAuxDpl2WritePosition = 0;
+    __AXAuxDpl2ReadPosition = 1;
     __AXAuxCpuReadWritePosition = 2;
     pA = (long*) &__AXBufferAuxA;
     pB = (long*) &__AXBufferAuxB;
@@ -63,14 +69,34 @@ void __AXGetAuxAInput(u32* p)
     }
 }
 
+void __AXGetAuxAInputRs(u32* p)
+{
+    *p = (u32) &__AXBufferAuxB[__AXAuxDspWritePosition][320];
+}
+
 void __AXGetAuxAOutput(u32* p)
 {
     *p = (u32) &__AXBufferAuxA[__AXAuxDspReadPosition][0];
 }
 
+void __AXGetAuxAOutputR(u32* p)
+{
+    *p = (u32) &__AXBufferAuxA[__AXAuxDspReadPosition][160];
+}
+
+void __AXGetAuxAOutputLs(u32* p)
+{
+    *p = (u32) &__AXBufferAuxA[__AXAuxDspReadPosition][320];
+}
+
+void __AXGetAuxAOutputRs(u32* p)
+{
+    *p = (u32) &__AXBufferAuxB[__AXAuxDspReadPosition][320];
+}
+
 void __AXGetAuxBInput(u32* p)
 {
-    if (__AXCallbackAuxA != NULL) {
+    if (__AXCallbackAuxB != NULL) {
         *p = (u32) &__AXBufferAuxB[__AXAuxDspWritePosition][0];
     } else {
         *p = 0;
@@ -82,23 +108,49 @@ void __AXGetAuxBOutput(u32* p)
     *p = (u32) &__AXBufferAuxB[__AXAuxDspReadPosition][0];
 }
 
+void __AXGetAuxBInputDpl2(u32* p)
+{
+    *p = (u32) &__AXBufferAuxB[__AXAuxDpl2WritePosition][0];
+}
+
+void __AXGetAuxBOutputDpl2(u32* p)
+{
+    *p = (u32) &__AXBufferAuxB[__AXAuxDpl2ReadPosition][0];
+}
+
 void __AXProcessAux(void)
 {
-    struct AX_AUX_DATA auxData;
-
     __AXAuxADspWrite = &__AXBufferAuxA[__AXAuxDspWritePosition][0];
     __AXAuxADspRead = &__AXBufferAuxA[__AXAuxDspReadPosition][0];
     __AXAuxBDspWrite = &__AXBufferAuxB[__AXAuxDspWritePosition][0];
     __AXAuxBDspRead = &__AXBufferAuxB[__AXAuxDspReadPosition][0];
     if (__AXCallbackAuxA) {
-        auxData.l = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][0];
-        auxData.r = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][160];
-        auxData.s = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][320];
-        DCInvalidateRange(auxData.l, 0x780);
-        __AXCallbackAuxA(&auxData.l, __AXContextAuxA);
-        DCFlushRangeNoSync(auxData.l, 0x780);
+        if (__AXClMode == 2) {
+            struct AX_AUX_DATA_DPL2 auxData;
+
+            auxData.l = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][0];
+            auxData.r = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][160];
+            auxData.ls = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][320];
+            auxData.rs = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][320];
+            DCInvalidateRange(auxData.l, 0x780);
+            DCInvalidateRange(auxData.rs, 0x280);
+            __AXCallbackAuxA(&auxData.l, __AXContextAuxA);
+            DCFlushRangeNoSync(auxData.l, 0x780);
+            DCFlushRangeNoSync(auxData.rs, 0x280);
+        } else {
+            struct AX_AUX_DATA auxData;
+
+            auxData.l = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][0];
+            auxData.r = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][160];
+            auxData.s = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][320];
+            DCInvalidateRange(auxData.l, 0x780);
+            __AXCallbackAuxA(&auxData.l, __AXContextAuxA);
+            DCFlushRangeNoSync(auxData.l, 0x780);
+        }
     }
-    if (__AXCallbackAuxB && __AXClMode != 4) {
+    if (__AXCallbackAuxB && __AXClMode != 2) {
+        struct AX_AUX_DATA auxData;
+
         auxData.l = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][0];
         auxData.r = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][160];
         auxData.s = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][320];
@@ -110,6 +162,10 @@ void __AXProcessAux(void)
     __AXAuxDspWritePosition %= 3;
     __AXAuxDspReadPosition += 1;
     __AXAuxDspReadPosition %= 3;
+    __AXAuxDpl2WritePosition += 1;
+    __AXAuxDpl2WritePosition %= 2;
+    __AXAuxDpl2ReadPosition += 1;
+    __AXAuxDpl2ReadPosition %= 2;
     __AXAuxCpuReadWritePosition += 1;
     __AXAuxCpuReadWritePosition %= 3;
 }
