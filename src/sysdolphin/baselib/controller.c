@@ -17,23 +17,12 @@ PadLibData default_libinfo_data = { 0,    0,    0, 0,    0, 0,    0x2D, 8,
 PadLibData HSD_PadLibData;
 HSD_PadStatus HSD_PadMasterStatus[4];
 HSD_PadStatus HSD_PadCopyStatus[4];
-HSD_PadStatus HSD_PadGameStatus[4];
 const u32 pad_bit[4] = { PAD_CHAN0_BIT, PAD_CHAN1_BIT, PAD_CHAN2_BIT,
                          PAD_CHAN3_BIT };
 
-u8 HSD_PadGetRawQueueCount(void)
-{
-    u8 queue_count;
-    u32 intr;
-    PadLibData* p;
-
-    p = &HSD_PadLibData;
-    intr = OSDisableInterrupts();
-    queue_count = p->qcount;
-    OSRestoreInterrupts(intr);
-
-    return queue_count;
-}
+/* This game's HSD revision predates HSD_PadGetRawQueueCount,
+ * HSD_PadFlushQueue, HSD_PadRenewGameStatus, HSD_PadReset and
+ * HSD_PadGameStatus (Melee's later additions); none of them is in the binary. */
 
 s32 HSD_PadGetResetSwitch(void)
 {
@@ -42,12 +31,12 @@ s32 HSD_PadGetResetSwitch(void)
     return (p->reset_switch != 0) ? true : false;
 }
 
-static void HSD_PadRawQueueShift(u8 qnum, u8* qptr)
+static inline void HSD_PadRawQueueShift(u8 qnum, u8* qptr)
 {
     *qptr = (*qptr + 1) % qnum;
 }
 
-static void HSD_PadRawMerge(PADStatus* src1, PADStatus* src2, PADStatus* dst)
+static inline void HSD_PadRawMerge(PADStatus* src1, PADStatus* src2, PADStatus* dst)
 {
     int i;
     for (i = 0; i < 4; i++) {
@@ -112,41 +101,7 @@ skip:
     }
 }
 
-void HSD_PadFlushQueue(HSD_FlushType ftype)
-{
-    PadLibData* p;
-    PADStatus* qdst;
-    PADStatus* qread;
-    bool intr;
-
-    p = &HSD_PadLibData;
-    intr = OSDisableInterrupts();
-    switch (ftype) {
-    case HSD_PAD_FLUSH_QUEUE_MERGE:
-        for (; p->qcount > 1; p->qcount -= 1) {
-            qread = &p->queue->stat[p->qread * 4];
-            HSD_PadRawQueueShift(p->qnum, &p->qread);
-            qdst = &p->queue->stat[p->qread * 4];
-            HSD_PadRawMerge(qread, qdst, qdst);
-        }
-        break;
-    case HSD_PAD_FLUSH_QUEUE_THROWAWAY:
-        p->qread = p->qwrite;
-        p->qcount = 0;
-        break;
-    case HSD_PAD_FLUSH_QUEUE_LEAVE1:
-        if (p->qcount > 1) {
-            p->qread = p->qwrite != 0 ? p->qwrite - 1 : p->qnum - 1;
-            p->qcount = 1;
-        }
-        break;
-    default:
-        break;
-    }
-    OSRestoreInterrupts(intr);
-}
-
-static void HSD_PadClampCheck1(u8* val, u8 shift, u8 min, u8 max)
+static inline void HSD_PadClampCheck1(u8* val, u8 shift, u8 min, u8 max)
 {
     if (*val < min) {
         *val = 0;
@@ -161,7 +116,7 @@ static void HSD_PadClampCheck1(u8* val, u8 shift, u8 min, u8 max)
     *val = *val - min;
 }
 
-static void HSD_PadClampCheck3(s8* x, s8* y, u8 shift, s8 min, s8 max)
+static inline void HSD_PadClampCheck3(s8* x, s8* y, u8 shift, s8 min, s8 max)
 {
     f32 r;
 
@@ -225,7 +180,7 @@ static inline f32 vec2Dlen(s8 x, s8 y)
     return sqrtf(vec2DSqDist(x, y));
 }
 
-static void HSD_PadADConvertCheck1(HSD_PadStatus* mp, s8 x, s8 y, u32 up,
+static inline void HSD_PadADConvertCheck1(HSD_PadStatus* mp, s8 x, s8 y, u32 up,
                                    u32 down, u32 left, u32 right)
 {
     PadLibData* p = &HSD_PadLibData;
@@ -283,7 +238,7 @@ static void HSD_PadADConvert(HSD_PadStatus* mp)
     }
 }
 
-static void HSD_PadScale(HSD_PadStatus* mp)
+static inline void HSD_PadScale(HSD_PadStatus* mp)
 {
     PadLibData* p = &HSD_PadLibData;
 
@@ -297,7 +252,7 @@ static void HSD_PadScale(HSD_PadStatus* mp)
     mp->nml_analogB = (f32) mp->analogB / (f32) p->scale_analogAB;
 }
 
-static void HSD_PadCrossDir(HSD_PadStatus* mp)
+static inline void HSD_PadCrossDir(HSD_PadStatus* mp)
 {
     switch (HSD_PadLibData.cross_dir) {
     case 0:
@@ -464,17 +419,16 @@ static inline void HSD_PadClearStatusFields(HSD_PadStatus* dst)
 void HSD_PadRenewCopyStatus(void)
 {
     int iVar1;
+    PadLibData* p;
     HSD_PadStatus* mp;
     HSD_PadStatus* cp;
-    PadLibData* p;
 
     int i;
 
     p = &HSD_PadLibData;
-    for (i = 0; i < 4; i++) {
-        cp = &HSD_PadCopyStatus[i];
-        mp = &HSD_PadMasterStatus[i];
-
+    mp = &HSD_PadMasterStatus[0];
+    cp = &HSD_PadCopyStatus[0];
+    for (i = 0; i < 4; i++, mp += 1, cp += 1) {
         cp->last_button = cp->button;
         cp->err = mp->err;
         cp->connected = mp->connected;
@@ -501,73 +455,11 @@ void HSD_PadRenewCopyStatus(void)
     }
 }
 
-void HSD_PadRenewGameStatus(void)
-{
-    int iVar1;
-    HSD_PadStatus* mp;
-    HSD_PadStatus* gs;
-    PadLibData* p;
-
-    int i;
-
-    p = &HSD_PadLibData;
-    for (i = 0; i < 4; i++) {
-        mp = &HSD_PadMasterStatus[i];
-        gs = &HSD_PadGameStatus[i];
-
-        gs->last_button = gs->button;
-        gs->err = mp->err;
-        if (gs->err == 0) {
-            HSD_PadCopyStatusFields(gs, mp);
-        } else {
-            HSD_PadClearStatusFields(gs);
-        }
-        gs->trigger = gs->button & (gs->last_button ^ gs->button);
-        gs->release = gs->last_button & (gs->last_button ^ gs->button);
-        if (gs->last_button ^ gs->button) {
-            gs->repeat = gs->trigger;
-            gs->repeat_count = p->repeat_start;
-        } else {
-            iVar1 = gs->repeat_count - 1;
-            gs->repeat_count = iVar1;
-            if (iVar1 != 0) {
-                gs->repeat = 0;
-            } else {
-                gs->repeat = gs->button;
-                gs->repeat_count = p->repeat_interval;
-            }
-        }
-    };
-    return;
-}
-
 void HSD_PadRenewStatus(void)
 {
     HSD_PadRenewRawStatus();
     HSD_PadRenewMasterStatus();
     HSD_PadRenewCopyStatus();
-}
-
-void HSD_PadReset(void)
-{
-    PadLibData* p;
-    bool intr;
-    int i;
-
-    p = &HSD_PadLibData;
-    intr = OSDisableInterrupts();
-
-    HSD_PadRumbleRemoveAll();
-
-    for (i = 0; i < 4; ++i) {
-        HSD_PadRumbleOffN(i);
-    }
-
-    HSD_PadFlushQueue(HSD_PAD_FLUSH_QUEUE_THROWAWAY);
-    PADRecalibrate(0xF0000000);
-    p->reset_switch = 0;
-
-    OSRestoreInterrupts(intr);
 }
 
 void HSD_PadInit(u8 qnum, HSD_PadData* queue, u16 nb_list,
