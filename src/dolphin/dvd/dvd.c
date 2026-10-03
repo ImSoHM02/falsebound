@@ -6,7 +6,7 @@
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>
 
-extern OSThreadQueue __DVDThreadQueue;
+OSThreadQueue __DVDThreadQueue;
 
 static unsigned char* tmpBuffer[32] ATTRIBUTE_ALIGN(32);
 static struct DVDCommandBlock DummyCommandBlock;
@@ -1438,16 +1438,17 @@ int DVDResetRequired()
 
 long DVDGetCommandBlockStatus(struct DVDCommandBlock* block)
 {
-    ASSERTMSGLINE(0xAF9, block,
-                  "DVDGetCommandBlockStatus(): null pointer is specified to "
-                  "command block address.");
-    if (block->state == DVD_STATE_END ||
-        block->state == DVD_STATE_FATAL_ERROR ||
-        block->state == DVD_STATE_CANCELED)
-    {
-        return block->state;
+    BOOL enabled;
+    long retVal;
+
+    enabled = OSDisableInterrupts();
+    if (block->state == DVD_STATE_COVER_CLOSED) {
+        retVal = DVD_STATE_BUSY;
+    } else {
+        retVal = block->state;
     }
-    return block->state;
+    OSRestoreInterrupts(enabled);
+    return retVal;
 }
 
 long DVDGetDriveStatus()

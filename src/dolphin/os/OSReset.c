@@ -207,6 +207,7 @@ void OSResetSystem(int reset, unsigned long resetCode, int forceMenu)
     memset((void*) 0x800000F4, 0, 4);
     memset((void*) 0x80003000, 0, 0xC0);
     memset((void*) 0x800030C8, 0, 0xC);
+    memset((void*) 0x800030E2, 0, 1);
 
     __PADDisableRecalibration(padcal);
 }

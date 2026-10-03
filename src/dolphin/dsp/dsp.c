@@ -5,11 +5,11 @@
 #include "__dsp.h"
 #include <dolphin/hw_regs.h>
 
-#define BUILD_DATE "Sep  8 2001"
+#define BUILD_DATE "Dec 17 2001"
 #if DEBUG
 #define BUILD_TIME "01:48:51"
 #else
-#define BUILD_TIME "01:51:48"
+#define BUILD_TIME "18:25:00"
 #endif
 
 u32 DSPCheckMailToDSP(void)

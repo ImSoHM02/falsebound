@@ -91,7 +91,7 @@ void __OSReboot(u32 resetCode, u32 bootDol)
 
     OSDisableInterrupts();
 
-    UNK_817FFFFC = resetCode;
+    UNK_817FFFFC = 0;
     UNK_817FFFF8 = 0;
     OS_REBOOT_BOOL = TRUE;
     BOOT_REGION_START = SaveStart;

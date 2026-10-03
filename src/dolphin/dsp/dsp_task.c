@@ -6,7 +6,6 @@
 #include <dolphin/dsp.h>
 #include <dolphin/hw_regs.h>
 
-static u32 t0, t1, t2; // unused
 
 DSPTaskInfo* __DSP_curr_task;
 DSPTaskInfo* __DSP_first_task;
