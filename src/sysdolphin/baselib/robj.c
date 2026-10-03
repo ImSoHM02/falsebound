@@ -629,9 +629,10 @@ static void expEvaluate(HSD_Exp* exp, u32 type, void* obj,
                         HSD_ObjUpdateFunc update_func)
 {
     Vec3 scale;
-    u8 _[4]; ///< @todo should HSD_ObjData be 4 bytes larger?
-    Vec3 sp2C;
-    u8 __[4];
+    struct {
+        Vec3 v;
+        f32 pad;
+    } sp2C16;
     HSD_ObjData sp1C;
     float temp_f31;
     HSD_Rvalue* rvalue;
@@ -702,16 +703,16 @@ static void expEvaluate(HSD_Exp* exp, u32 type, void* obj,
             case 0x800:
                 break;
             case 0x10000:
-                HSD_MtxGetRotation(jobj->mtx, &sp2C);
-                *cur_arg++ = temp_f31 * sp2C.x;
+                HSD_MtxGetRotation(jobj->mtx, &sp2C16.v);
+                *cur_arg++ = temp_f31 * sp2C16.v.x;
                 break;
             case 0x20000:
-                HSD_MtxGetRotation(jobj->mtx, &sp2C);
-                *cur_arg++ = temp_f31 * sp2C.y;
+                HSD_MtxGetRotation(jobj->mtx, &sp2C16.v);
+                *cur_arg++ = temp_f31 * sp2C16.v.y;
                 break;
             case 0x40000:
-                HSD_MtxGetRotation(jobj->mtx, &sp2C);
-                *cur_arg++ = temp_f31 * sp2C.z;
+                HSD_MtxGetRotation(jobj->mtx, &sp2C16.v);
+                *cur_arg++ = temp_f31 * sp2C16.v.z;
                 break;
             case 0x100000:
                 *cur_arg++ = jobj->mtx[0][3];
