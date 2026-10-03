@@ -4,7 +4,14 @@
 
 #include <Runtime/platform.h>
 
+#include <math.h>
 #include <stdlib.h>
+
+#undef fabsf
+inline float fabsf(float x)
+{
+    return __fabsf(x);
+}
 
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
@@ -28,8 +35,8 @@ static inline int vec_normalize_check(Vec3* src, Vec3* dst)
     if (!src || !dst) {
         return -1;
     }
-    if (fabsf_bitwise(src->x) <= FLT_MIN && fabsf_bitwise(src->y) <= FLT_MIN &&
-        fabsf_bitwise(src->z) <= FLT_MIN)
+    if (fabsf(src->x) <= (double) FLT_MIN && fabsf(src->y) <= (double) FLT_MIN &&
+        fabsf(src->z) <= (double) FLT_MIN)
     {
         return -1;
     }

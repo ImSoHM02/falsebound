@@ -18,10 +18,21 @@
 #include <dolphin/mtx.h>
 #include <dolphin/vi.h> // IWYU pragma: keep
 
-static HSD_ClassInfo* default_class;
 static HSD_CObj* current;
+static HSD_ClassInfo* default_class;
+
+static int ref_width = 640;
+static int ref_height = 480;
 
 #define DegToRad(a) ((a) * 0.01745329252F)
+
+double tan(double);
+
+static inline f32 tan_f(f32 x)
+{
+    return tan(x);
+}
+double atan2(double, double);
 
 static int CObjInit(HSD_Class* o);
 static int CObjLoad(HSD_CObj* cobj, HSD_CObjDesc* cobjdesc);
@@ -37,6 +48,8 @@ void HSD_CObjEraseScreen(HSD_CObj* cobj, s32 enable_color, s32 enable_alpha,
 {
     float m_val, z_val, left_res, right_res, top_res, bottom_res;
 
+    HSD_ASSERT(145, ref_width > 0);
+    HSD_ASSERT(146, ref_height > 0);
     if (cobj == NULL ||
         (enable_color == 0 && enable_alpha == 0 && enable_depth == 0))
     {
@@ -177,7 +190,7 @@ void HSD_CObjAnim(HSD_CObj* cobj)
         return;
     }
 
-    HSD_AObjInterpretAnim(cobj->aobj, cobj, CObjUpdateFunc);
+    HSD_AObjInterpretAnim(cobj->aobj, cobj, HSD_COBJ_METHOD(cobj)->update);
     HSD_WObjInterpretAnim(cobj->eyepos);
     HSD_WObjInterpretAnim(cobj->interest);
 }
@@ -245,8 +258,8 @@ static bool setupNormalCamera(HSD_CObj* cobj)
     GXProjectionType projection_type;
     Mtx44 p;
 
-    f32 x_scale;
-    f32 y_scale;
+    f64 x_scale;
+    f64 y_scale;
 
     f32 top;
     f32 bottom;
@@ -258,8 +271,8 @@ static bool setupNormalCamera(HSD_CObj* cobj)
 
     GXRenderModeObj* rmode = HSD_VIGetRenderMode();
 
-    x_scale = (f32) rmode->fbWidth / (f32) rmode->viWidth;
-    y_scale = (f32) rmode->efbHeight / (f32) rmode->viHeight;
+    x_scale = (f64) rmode->fbWidth / (f64) ref_width;
+    y_scale = (f64) rmode->efbHeight / (f64) ref_height;
 
     left = cobj->viewport.xmin * x_scale;
     right = cobj->viewport.xmax * x_scale;
@@ -316,12 +329,12 @@ static bool setupTopHalfCamera(HSD_CObj* cobj)
     left = cobj->viewport.xmin;
     right = cobj->viewport.xmax;
     top = cobj->viewport.ymin;
-    bottom =
-#ifdef MUST_MATCH
-        bottom =
-#endif
-            cobj->viewport.ymax;
-    bottom = bottom < rmode->efbHeight ? bottom : rmode->efbHeight;
+    bottom = cobj->viewport.ymax;
+    if (bottom < rmode->efbHeight) {
+        bottom = cobj->viewport.ymax;
+    } else {
+        bottom = rmode->efbHeight;
+    }
     width = right - left;
     height = bottom - top;
     GXSetScissor(left, top, width, height);
@@ -342,7 +355,7 @@ static bool setupTopHalfCamera(HSD_CObj* cobj)
         case PROJ_PERSPECTIVE:
             projection_type = GX_PERSPECTIVE;
             t = cobj->near *
-                tanf(DegToRad(0.5 * cobj->projection_param.perspective.fov));
+                tan_f(DegToRad(0.5 * cobj->projection_param.perspective.fov));
             w = t * cobj->projection_param.perspective.aspect;
             b = t * -(2.0f * h_scale - 1.0f);
             MTXFrustum(p, t, b, -w, w, cobj->near, cobj->far);
@@ -427,7 +440,7 @@ static bool setupBottomHalfCamera(HSD_CObj* cobj)
         case PROJ_PERSPECTIVE:
             projection_type = GX_PERSPECTIVE;
             b = cobj->near *
-                tanf(DegToRad(0.5 * cobj->projection_param.perspective.fov));
+                tan_f(DegToRad(0.5 * cobj->projection_param.perspective.fov));
             w = b * cobj->projection_param.perspective.aspect;
             t = b * (2.0f * hscale + -1.0f);
             MTXFrustum(p, t, -b, -w, w, cobj->near, cobj->far);
@@ -469,9 +482,13 @@ void HSD_CObjSetupViewingMtx(HSD_CObj* cobj)
 
     if (!(cobj->flags & 2) && HSD_CObjMtxIsDirty(cobj)) {
         HSD_CObjGetEyePosition(cobj, &eyepos);
-        HSD_CObjGetUpVector(cobj, &up_vec);
+        if (!HSD_CObjGetUpVector(cobj, &up_vec)) {
+            up_vec.x = 0.0f;
+            up_vec.y = 1.0f;
+            up_vec.z = 0.0f;
+        }
         HSD_CObjGetInterest(cobj, &interest);
-        C_MTXLookAt(cobj->view_mtx, &eyepos, &up_vec, &interest);
+        MTXLookAt(cobj->view_mtx, &eyepos, &up_vec, &interest);
         HSD_WObjClearFlags(cobj->eyepos, 2);
         HSD_WObjClearFlags(cobj->interest, 2);
         HSD_CObjClearFlags(cobj, 0x40000000);
@@ -504,7 +521,7 @@ bool HSD_CObjSetCurrent(HSD_CObj* cobj)
         result = setupBottomHalfCamera(cobj);
         break;
     default:
-        HSD_Panic(__FILE__, 624, "unkown type of render pass.\n");
+        HSD_Panic(__FILE__, 663, "unkown type of render pass.\n");
         return false;
     }
     if (!result) {
@@ -574,20 +591,13 @@ int HSD_CObjGetEyeVector(HSD_CObj* cobj, Vec3* eye)
     Vec3 eyepos;
     Vec3 interest;
 
-    if (cobj && cobj->eyepos && cobj->interest && eye) {
-        HSD_CObjGetEyePosition(cobj, &eyepos);
-        HSD_CObjGetInterest(cobj, &interest);
-        VECSubtract(&interest, &eyepos, eye);
-        if (vec_normalize_check(eye, eye) == 0) {
-            return 0;
-        }
+    if (!(cobj && cobj->eyepos && cobj->interest)) {
+        return 0;
     }
-    if (eye) {
-        eye->x = 0.0f;
-        eye->y = 0.0f;
-        eye->z = -1.0f;
-    }
-    return -1;
+    HSD_CObjGetEyePosition(cobj, &eyepos);
+    HSD_CObjGetInterest(cobj, &interest);
+    PSVECSubtract(&interest, &eyepos, eye);
+    return vec_normalize_check(eye, eye) == 0;
 }
 
 float HSD_CObjGetEyeDistance(HSD_CObj* cobj)
@@ -609,7 +619,6 @@ float HSD_CObjGetEyeDistance(HSD_CObj* cobj)
 
 static Vec3 orig = { 0.0F, 0.0F, 0.0F };
 static Vec3 uy = { 0.0F, 1.0F, 0.0F };
-static Vec3 uy2 = { 0.0F, 1.0F, 0.0F };
 
 static float upvec2roll(HSD_CObj* cobj, Vec3* up)
 {
@@ -618,20 +627,23 @@ static float upvec2roll(HSD_CObj* cobj, Vec3* up)
     Mtx vmtx;
     f32 dot;
 
-    if (HSD_CObjGetEyeVector(cobj, &eye) != 0) {
+    if (!HSD_CObjGetEyeVector(cobj, &eye)) {
         dot = 0.0f;
     } else {
-        dot = fabsf(VECDotProduct(up, &eye));
-        dot = 1.0f - dot;
+        dot = 1.0f - (f32) fabs(PSVECDotProduct(up, &eye));
         if (dot < FLT_MIN) {
             dot = 0.0f;
         } else {
-            C_MTXLookAt(vmtx, &orig, &uy, &eye);
+            MTXLookAt(vmtx, &orig, &uy, &eye);
             PSMTXMultVecSR(vmtx, up, &v);
-            if (fabsf_bitwise(v.y) == 0.0f) {
-                dot = -v.x >= 0.0f ? 1.5707963267948966 : -1.5707963267948966;
-            } else {
-                dot = atan2f(-v.x, v.y);
+            {
+                f32 ny = v.y;
+                f32 nx = -v.x;
+                if (ny == 0.0f) {
+                    dot = nx >= 0.0f ? 1.5707964F : -1.5707964F;
+                } else {
+                    dot = atan2(nx, ny);
+                }
             }
         }
     }
@@ -645,20 +657,18 @@ static inline f32 vec_get_x(Vec3* v)
 
 static inline f64 vec_get_abs_y(Vec3* v)
 {
-    return fabsf(v->y);
+    return (f32) fabs(v->y);
 }
 
 static int roll2upvec(HSD_CObj* cobj, Vec3* up, float roll)
 {
-    int res;
     Vec3 eye;
     Vec3 v0;
     Vec3 v1;
     Mtx m;
 
-    res = HSD_CObjGetEyeVector(cobj, &eye);
-    if (res != 0) {
-        return res;
+    if (!HSD_CObjGetEyeVector(cobj, &eye)) {
+        return 0;
     }
     if (1.0 - vec_get_abs_y(&eye) < 0.0001) {
         v0.x = sqrtf(eye.y * eye.y + eye.z * eye.z);
@@ -671,8 +681,8 @@ static int roll2upvec(HSD_CObj* cobj, Vec3* up, float roll)
     }
     PSMTXRotAxisRad(m, &eye, -roll);
     PSMTXMultVecSR(m, &v0, &v1);
-    VECNormalize(&v1, up);
-    return 0;
+    PSVECNormalize(&v1, up);
+    return 1;
 }
 
 static inline f32 cobj_get_up_x(Vec3* up)
@@ -682,21 +692,14 @@ static inline f32 cobj_get_up_x(Vec3* up)
 
 int HSD_CObjGetUpVector(HSD_CObj* cobj, Vec3* up)
 {
-    if (cobj != NULL && up != NULL) {
-        if ((cobj->flags & 1) != 0) {
-            *up = cobj->u.up;
-            return 0;
-        }
-        if (roll2upvec(cobj, up, cobj->u.roll) == 0) {
-            return 0;
-        }
+    if (cobj == NULL || up == NULL) {
+        return 0;
     }
-    if (up) {
-        up->x = 0.0f;
-        up->y = 1.0f;
-        up->z = 0.0f;
+    if ((cobj->flags & 1) != 0) {
+        *up = cobj->u.up;
+        return 1;
     }
-    return -1;
+    return roll2upvec(cobj, up, cobj->u.roll);
 }
 
 void HSD_CObjSetUpVector(HSD_CObj* cobj, Vec3* up)
@@ -707,17 +710,15 @@ void HSD_CObjSetUpVector(HSD_CObj* cobj, Vec3* up)
     }
     if ((cobj->flags & 1) != 0) {
         if (vec_normalize_check(up, &v)) {
-            up = &uy2;
-        } else {
-            up = &v;
+            OSReport("illegal up vector.");
+            HSD_ASSERT(976, 0);
         }
 
-        if (cobj->u.up.x != cobj_get_up_x(up) || cobj->u.up.y != up->y ||
-            cobj->u.up.z != up->z)
+        if (cobj->u.up.x != v.x || cobj->u.up.y != v.y || cobj->u.up.z != v.z)
         {
             HSD_CObjSetMtxDirty(cobj);
+            cobj->u.up = v;
         }
-        cobj->u.up = *up;
     } else {
         HSD_CObjSetRoll(cobj, upvec2roll(cobj, up));
     }
@@ -787,41 +788,13 @@ MtxPtr HSD_CObjGetInvViewingMtxPtrDirect(HSD_CObj* cobj)
 
 MtxPtr HSD_CObjGetViewingMtxPtr(HSD_CObj* cobj)
 {
-    Vec3 interest;
-    Vec3 up_vec;
-    Vec3 eyepos;
-    PAD_STACK(24);
-
-    if (!(cobj->flags & 2) && HSD_CObjMtxIsDirty(cobj)) {
-        HSD_CObjGetEyePosition(cobj, &eyepos);
-        get_up_vector_for_viewing_mtx(cobj, &up_vec);
-        HSD_CObjGetInterest(cobj, &interest);
-        C_MTXLookAt(cobj->view_mtx, &eyepos, &up_vec, &interest);
-        HSD_WObjClearFlags(cobj->eyepos, 2);
-        HSD_WObjClearFlags(cobj->interest, 2);
-        HSD_CObjClearFlags(cobj, 0x40000000);
-        HSD_CObjSetFlags(cobj, 0x80000000);
-    }
+    HSD_CObjSetupViewingMtx(cobj);
     return HSD_CObjGetViewingMtxPtrDirect(cobj);
 }
 
 MtxPtr HSD_CObjGetInvViewingMtxPtr(HSD_CObj* cobj)
 {
-    Vec3 interest;
-    Vec3 up_vec;
-    Vec3 eyepos;
-    PAD_STACK(24);
-
-    if (!(cobj->flags & 2) && HSD_CObjMtxIsDirty(cobj)) {
-        HSD_CObjGetEyePosition(cobj, &eyepos);
-        get_up_vector_for_viewing_mtx(cobj, &up_vec);
-        HSD_CObjGetInterest(cobj, &interest);
-        C_MTXLookAt(cobj->view_mtx, &eyepos, &up_vec, &interest);
-        HSD_WObjClearFlags(cobj->eyepos, 2);
-        HSD_WObjClearFlags(cobj->interest, 2);
-        HSD_CObjClearFlags(cobj, 0x40000000);
-        HSD_CObjSetFlags(cobj, 0x80000000);
-    }
+    HSD_CObjSetupViewingMtx(cobj);
     return HSD_CObjGetInvViewingMtxPtrDirect(cobj);
 }
 
@@ -838,7 +811,7 @@ void HSD_CObjSetRoll(HSD_CObj* cobj, float roll)
         HSD_CObjSetUpVector(cobj, &up);
     } else {
         if (cobj->u.roll != roll) {
-            cobj->flags |= 0xC0000000;
+            HSD_CObjSetMtxDirty(cobj);
         }
         cobj->u.roll = roll;
     }
@@ -886,7 +859,7 @@ float HSD_CObjGetTop(HSD_CObj* cobj)
     switch (cobj->projection_type) {
     case PROJ_PERSPECTIVE:
         result = cobj->near *
-                 tanf(0.5F * DegToRad(cobj->projection_param.perspective.fov));
+                 (f32) tan(0.5F * DegToRad(cobj->projection_param.perspective.fov));
         break;
     case PROJ_FRUSTUM:
         result = cobj->projection_param.perspective.fov;
@@ -926,7 +899,7 @@ float HSD_CObjGetBottom(HSD_CObj* cobj)
     switch (cobj->projection_type) {
     case PROJ_PERSPECTIVE:
         return -cobj->near *
-               tanf(0.5F * DegToRad(cobj->projection_param.perspective.fov));
+               (f32) tan(0.5F * DegToRad(cobj->projection_param.perspective.fov));
     case PROJ_FRUSTUM:
         return cobj->projection_param.frustum.bottom;
     case PROJ_ORTHO:
@@ -960,9 +933,10 @@ float HSD_CObjGetLeft(HSD_CObj* cobj)
     }
     switch (cobj->projection_type) {
     case PROJ_PERSPECTIVE:
-        return cobj->projection_param.perspective.aspect *
-               (-cobj->near *
-                tanf(0.5F * DegToRad(cobj->projection_param.perspective.fov)));
+        {
+            f32 t = (f32) tan(0.5F * DegToRad(cobj->projection_param.perspective.fov));
+            return cobj->projection_param.perspective.aspect * (-cobj->near * t);
+        }
     case PROJ_FRUSTUM:
         return cobj->projection_param.frustum.left;
     case PROJ_ORTHO:
@@ -996,9 +970,10 @@ float HSD_CObjGetRight(HSD_CObj* cobj)
     }
     switch (cobj->projection_type) {
     case PROJ_PERSPECTIVE:
-        return cobj->projection_param.perspective.aspect *
-               (cobj->near *
-                tanf(0.5F * DegToRad(cobj->projection_param.perspective.fov)));
+        {
+            f32 t = (f32) tan(0.5F * DegToRad(cobj->projection_param.perspective.fov));
+            return cobj->projection_param.perspective.aspect * (cobj->near * t);
+        }
     case PROJ_FRUSTUM:
         return cobj->projection_param.frustum.right;
     case PROJ_ORTHO:
@@ -1254,7 +1229,7 @@ HSD_CObj* HSD_CObjAlloc(void)
     return cobj;
 }
 
-static inline void CObjResetFlags(HSD_CObj* cobj, u32 flags)
+static inline void CObjResetFlags(HSD_CObj* cobj, u16 flags)
 {
     if (cobj == NULL) {
         return;
@@ -1296,7 +1271,7 @@ static int CObjLoad(HSD_CObj* cobj, HSD_CObjDesc* desc)
                            desc->frustum.left, desc->frustum.right);
         break;
     default:
-        HSD_ASSERT(0x7D0, 0);
+        HSD_ASSERT(0x7BE, 0);
         break;
     }
     return 0;
@@ -1322,7 +1297,7 @@ HSD_CObj* HSD_CObjLoadDesc(HSD_CObjDesc* desc)
             cobj = HSD_CObjAlloc();
         } else {
             cobj = hsdNew(info);
-            HSD_ASSERT(0x7F7, cobj);
+            HSD_ASSERT(0x7E5, cobj);
         }
         HSD_COBJ_METHOD(cobj)->load(cobj, desc);
         return cobj;
@@ -1384,4 +1359,5 @@ static void CObjInfoInit(void)
     HSD_CLASS_INFO(&hsdCObj)->release = CObjRelease;
     HSD_CLASS_INFO(&hsdCObj)->amnesia = CObjAmnesia;
     hsdCObj.load = CObjLoad;
+    hsdCObj.update = CObjUpdateFunc;
 }
