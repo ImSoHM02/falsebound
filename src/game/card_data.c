@@ -1533,7 +1533,6 @@ void fn_800A7F74(int flags)
 {
     GameData* g = &lbl_801BCA80;
     int story = fn_800A7218();
-    const UnitSetup* u;
     MarshalRec* m;
     MonsterRoster* roster;
     const SkillDef* sk;
@@ -1548,10 +1547,8 @@ void fn_800A7F74(int flags)
                 roster = fn_800A6C94(0, i);
                 fn_800A6648(level, fn_800A58D4(i), roster);
             }
-            u = lbl_8015B000[story];
-            m = g->player.marshals[story];
-            for (i = 0; i < MARSHAL_SLOTS; i++, u++, m++) {
-                fn_800A5B7C(level, fn_800A568C(u->marshal), m);
+            for (i = 0; i < MARSHAL_SLOTS; i++) {
+                fn_800A5B7C(level, fn_800A568C(lbl_8015B000[story][i].marshal), &g->player.marshals[story][i]);
             }
             return;
         }
@@ -1568,18 +1565,17 @@ void fn_800A7F74(int flags)
                 fn_800A7770(0, i, 1);
             }
         }
-        u = lbl_8015B000[story];
-        m = g->player.marshals[story];
-        for (i = 0; i < MARSHAL_SLOTS; i++, u++, m++) {
-            fn_800A5C28(level, fn_800A568C(u->marshal), m);
-            if (u->marshal < MARSHAL_COUNT) {
+        for (i = 0; i < MARSHAL_SLOTS; i++) {
+            m = &g->player.marshals[story][i];
+            fn_800A5C28(level, fn_800A568C(lbl_8015B000[story][i].marshal), m);
+            if (lbl_8015B000[story][i].marshal < MARSHAL_COUNT) {
                 m->unlocked = 1;
                 m->seen = 1;
-                fn_800A6AE8(0, i, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+                fn_800A6AE8(0, i, lbl_8015B000[story][i].marshal, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
             }
         }
         for (i = 0; i < SKILL_CARD_SLOTS; i++) {
-            fn_800A6F10(i, -1);
+            fn_800A6F10(i, SKILL_NONE);
         }
         for (i = 0; i < SKILL_COUNT; i++) {
             sk = fn_800A5660(i);
@@ -1598,10 +1594,9 @@ void fn_800A7F74(int flags)
     for (i = 0; i < ROSTER_COUNT; i++) {
         fn_800A73AC(0, i, ROSTER_UNASSIGNED);
     }
-    u = lbl_8015B000[story];
-    for (i = 0; i < MARSHAL_SLOTS; i++, u++) {
-        if (u->marshal < MARSHAL_COUNT && fn_800A76B8(0, i)) {
-            fn_800A6AE8(0, i, u->marshal, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        if (lbl_8015B000[story][i].marshal < MARSHAL_COUNT && fn_800A76B8(0, i)) {
+            fn_800A6AE8(0, i, lbl_8015B000[story][i].marshal, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
         }
     }
 }
@@ -1684,7 +1679,7 @@ void fn_800A8428(void)
         fn_800A6D50(fn_800DB028());
     }
     for (i = 0; i < SKILL_CARD_SLOTS; i++) {
-        fn_800A6F10(i, -1);
+        fn_800A6F10(i, SKILL_NONE);
     }
     for (i = 0; i < SIDE_COUNT; i++) {
         for (j = 0; j < ROSTER_COUNT; j++) {
