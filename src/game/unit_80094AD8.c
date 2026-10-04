@@ -71,7 +71,7 @@ int fn_80094BD4(int slot)
 
 void fn_80094C24(int blend, GXColor* color, u32 priority)
 {
-    const f32* rect = fade_rect;
+    const f32* rect = (const f32*) fade_rect; /* the cast keeps the address in a register across the calls, as the original does */
     DrawRect r;
     f32 depth = fn_80093064(priority);
 

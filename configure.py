@@ -936,7 +936,7 @@ config.libs = [
             Object(Matching, "game/dvd_file.c"),
             Object(Matching, "game/pad.c"),
             Object(Matching, "game/camera.c"),
-            Object(NonMatching, "game/unit_80094AD8.c"),
+            Object(Matching, "game/unit_80094AD8.c"),
             Object(NonMatching, "game/model.c"),
             Object(NonMatching, "game/unit_8009C110.c"),
             Object(NonMatching, "game/gxstate.c"),
