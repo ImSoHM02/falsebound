@@ -81,6 +81,14 @@ typedef struct MovieBuf {
     /* 0x8 */ u32 filled; /* 1 once the read finished, until the frame is decoded */
 } MovieBuf;
 
+/* The three planes THPVideoDecode writes and the number of the frame they hold. */
+typedef struct MoviePlanes {
+    /* 0x0 */ u8* y;
+    /* 0x4 */ u8* u;
+    /* 0x8 */ u8* v;
+    /* 0xC */ s32 cur_frame; /* -1 before the first frame is decoded */
+} MoviePlanes; /* size 0x10 */
+
 /* One slot of the audio ring: decoded 16 bit stereo samples waiting for the mixer. */
 typedef struct MovieAudioBuf {
     /* 0x0 */ s16* base;
@@ -96,10 +104,7 @@ typedef struct MovieState {
     /* 0x04C */ MovieAudioInfo audio;
     /* 0x058 */ MovieBuf rbuf[MOVIE_READ_BUFS];
     /* 0x148 */ MovieAudioBuf abuf[MOVIE_AUDIO_BUFS];
-    /* 0x190 */ u8* tile_y;
-    /* 0x194 */ u8* tile_u;
-    /* 0x198 */ u8* tile_v;
-    /* 0x19C */ s32 cur_frame; /* number of the frame in the planes, -1 before the first */
+    /* 0x190 */ MoviePlanes planes;
     /* 0x1A0 */ char path[0x80];
     /* 0x220 */ u8* buf_base; /* start of the memory the frame/audio buffers are carved from */
     /* 0x224 */ u8* work;     /* THPVideoDecode work area (right behind them) */
@@ -108,7 +113,7 @@ typedef struct MovieState {
     /* 0x230 */ f32 vol_step; /* added per sample while fade_left != 0 */
     /* 0x234 */ u32 next_off;  /* file offset of the next frame to read */
     /* 0x238 */ u32 next_size; /* its size (taken from the previous frame's header) */
-    /* 0x23C */ u32 fade_left; /* samples of the volume fade left */
+    /* 0x23C */ s32 fade_left; /* samples of the volume fade left */
     /* 0x240 */ u32 read_frame; /* next frame number to read */
     /* 0x244 */ u8 read_idx;    /* ring slot the next read goes to */
     /* 0x245 */ u8 disp_idx;    /* ring slot the next decode takes */

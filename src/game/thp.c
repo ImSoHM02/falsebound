@@ -260,7 +260,7 @@ int fn_800CC64C(char* path, int loop)
     fn_80090918(s, 0, sizeof(MovieState));
     strcpy(s->path, path);
     s->buf_base = (u8*) (((u32) p + sizeof(MoviePlayer) + 31) & ~31);
-    s->cur_frame = -1;
+    s->planes.cur_frame = -1;
     s->vol_cur = 127.0f;
     s->vol_target = 127.0f;
     s->vol_step = 0.0f;
@@ -284,11 +284,12 @@ void* fn_800CC614(void* arg)
 int fn_800CC590(void)
 {
     MoviePlayer* p = MOVIE();
+    MovieState* s = &p->st;
 
     if (lbl_801D1078 == 0) {
         return 0;
     }
-    if (p->st.error) {
+    if (s->error) {
         return 0;
     }
     if (OSGetCurrentThread() == &p->thread) {
@@ -387,13 +388,13 @@ int fn_800CC0B4(void)
         int i;
 
         DCInvalidateRange(cur, ysize);
-        s->tile_y = cur;
+        s->planes.y = cur;
         cur += ysize;
         DCInvalidateRange(cur, uvsize);
-        s->tile_u = cur;
+        s->planes.u = cur;
         cur += uvsize;
         DCInvalidateRange(cur, uvsize);
-        s->tile_v = cur;
+        s->planes.v = cur;
         cur += uvsize;
         for (i = 0; i < MOVIE_READ_BUFS; i++) {
             s->rbuf[i].filled = 0;
@@ -679,10 +680,10 @@ int fn_800CB830(void* data)
 {
     MovieState* s = &MOVIE()->st;
 
-    if (THPVideoDecode(data, s->tile_y, s->tile_u, s->tile_v, s->work) != 0) {
+    if ((s32) THPVideoDecode(data, s->planes.y, s->planes.u, s->planes.v, s->work) != 0) {
         return 0;
     }
-    s->cur_frame = s->rbuf[s->disp_idx].frame;
+    s->planes.cur_frame = s->rbuf[s->disp_idx].frame;
     return 1;
 }
 
@@ -706,6 +707,7 @@ int fn_800CB77C(u8* frame)
 int fn_800CB738(void)
 {
     MoviePlayer* p = MOVIE();
+    MoviePlanes* pl = &p->st.planes;
 
     if (lbl_801D1078 == 0) {
         return -1;
@@ -713,7 +715,7 @@ int fn_800CB738(void)
     if (p->st.stage != MOVIE_STAGE_PLAYING) {
         return -1;
     }
-    return p->st.cur_frame;
+    return pl->cur_frame;
 }
 
 int fn_800CB6F4(void)
@@ -751,7 +753,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     if (p->st.stage != MOVIE_STAGE_PLAYING) {
         return 0;
     }
-    if (p->st.cur_frame < 0) {
+    if (p->st.planes.cur_frame < 0) {
         return 0;
     }
     tw = p->st.video.width;
@@ -818,17 +820,17 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     GXSetTevKColor(GX_KCOLOR2, k2);
     GXInvalidateTexAll();
 
-    GXInitTexObj(&tex_y, p->st.tile_y, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&tex_y, p->st.planes.y, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&tex_y, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tex_y, GX_TEXMAP0);
 
     tw = tw >> 1;
     th = th >> 1;
-    GXInitTexObj(&tex_u, p->st.tile_u, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&tex_u, p->st.planes.u, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&tex_u, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tex_u, GX_TEXMAP1);
 
-    GXInitTexObj(&tex_v, p->st.tile_v, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&tex_v, p->st.planes.v, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&tex_v, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tex_v, GX_TEXMAP2);
 
