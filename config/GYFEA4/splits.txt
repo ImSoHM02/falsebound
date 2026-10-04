@@ -981,6 +981,139 @@ sysdolphin/baselib/psappsrt.c:
 	.sbss       start:0x80284FE0 end:0x80284FF0
 	.sdata2     start:0x80285C28 end:0x80285C30
 
+game/sys_init.c:
+	.text       start:0x8008F5A8 end:0x8008F8D4
+	.rodata     start:0x800EBE78 end:0x800EBE80
+	.bss        start:0x801B7468 end:0x801B7478
+
+game/asset_path.c:
+	.text       start:0x8008F8D4 end:0x80090BC4
+	.rodata     start:0x800EBE80 end:0x800EC100
+	.data       start:0x8018AD90 end:0x8018AE98
+	.bss        start:0x801B7478 end:0x801B74A0
+
+game/text.c:
+	.text       start:0x80090BC4 end:0x80091BF4
+	.rodata     start:0x800EC100 end:0x800EC288
+	.bss        start:0x801B74A0 end:0x801B7500
+
+game/dvd_file.c:
+	.text       start:0x80091BF4 end:0x80092A08
+	.rodata     start:0x800EC288 end:0x800EC298
+	.bss        start:0x801B7500 end:0x801B99E8
+
+game/pad.c:
+	.text       start:0x80092A08 end:0x80093064
+	.bss        start:0x801B99E8 end:0x801B9AF0
+
+game/camera.c:
+	.text       start:0x80093064 end:0x80094AD8
+	.rodata     start:0x800EC298 end:0x800EC430
+	.data       start:0x8018AE98 end:0x8018AEA0
+	.bss        start:0x801B9AF0 end:0x801BA990
+
+game/unit_80094AD8.c:
+	.text       start:0x80094AD8 end:0x80094F68
+	.rodata     start:0x800EC430 end:0x800EC440
+	.bss        start:0x801BA990 end:0x801BA9A8
+
+game/model.c:
+	.text       start:0x80094F68 end:0x8009C110
+	.rodata     start:0x800EC440 end:0x800EC640
+	.data       start:0x8018AEA0 end:0x8018C140
+	.bss        start:0x801BA9A8 end:0x801BBC68
+
+game/unit_8009C110.c:
+	.text       start:0x8009C110 end:0x8009F10C
+	.rodata     start:0x800EC640 end:0x800EC928
+	.data       start:0x8018C140 end:0x8018C338
+	.bss        start:0x801BBC68 end:0x801BBD38
+
+game/gxstate.c:
+	.text       start:0x8009F10C end:0x800A1FB8
+	.rodata     start:0x800EC928 end:0x800ECA08
+	.data       start:0x8018C338 end:0x8018C340
+	.bss        start:0x801BBD38 end:0x801BC098
+
+game/math.c:
+	.text       start:0x800A1FB8 end:0x800A2BA8
+	.rodata     start:0x800ECA08 end:0x800ECAA0
+
+game/unit_800A2BA8.c:
+	.text       start:0x800A2BA8 end:0x800A2C24
+	.bss        start:0x801BC098 end:0x801BC6B8
+
+game/light.c:
+	.text       start:0x800A2C24 end:0x800A4CB0
+	.rodata     start:0x80158F40 end:0x80159100
+	.data       start:0x8018C340 end:0x8018C380
+	.bss        start:0x801BC6B8 end:0x801BCA00
+
+game/fog.c:
+	.text       start:0x800A4CB0 end:0x800A4F74
+	.rodata     start:0x80159100 end:0x80159118
+	.bss        start:0x801BCA00 end:0x801BCA80
+
+game/item.c:
+	.text       start:0x800A4F74 end:0x800A8684
+	.rodata     start:0x80159118 end:0x80179210
+	.data       start:0x8018C380 end:0x8018C3E8
+	.bss        start:0x801BCA80 end:0x801BF220
+
+game/effect_module.c:
+	.text       start:0x800A8684 end:0x800A99F4
+	.rodata     start:0x80179210 end:0x80179260
+	.bss        start:0x801BF220 end:0x801BF3E8
+
+game/unit_800A99F4.c:
+	.text       start:0x800A99F4 end:0x800A9AB8
+	.rodata     start:0x80179260 end:0x8017A288
+
+game/unit_800A9AB8.c:
+	.text       start:0x800A9AB8 end:0x800ACDB8
+	.rodata     start:0x8017A288 end:0x8017A6C0
+	.bss        start:0x801BF3E8 end:0x801BF6F0
+
+game/effect.c:
+	.text       start:0x800ACDB8 end:0x800C204C
+	.rodata     start:0x8017A6C0 end:0x8017A9E8
+	.data       start:0x8018C3E8 end:0x8018C950
+	.bss        start:0x801BF6F0 end:0x801BFC00
+
+game/unit_800C204C.c:
+	.text       start:0x800C204C end:0x800CA3C4
+	.rodata     start:0x8017A9E8 end:0x8017ACE8
+	.data       start:0x8018C950 end:0x8018CBA0
+	.bss        start:0x801BFC00 end:0x801C1060
+
+game/sound.c:
+	.text       start:0x800CA3C4 end:0x800CAF74
+	.rodata     start:0x8017ACE8 end:0x8017AD20
+	.data       start:0x8018CBA0 end:0x8018CBB0
+	.bss        start:0x801C1060 end:0x801D1078
+
+game/thp.c:
+	.text       start:0x800CAF74 end:0x800CCF1C
+	.rodata     start:0x8017AD20 end:0x8017AD78
+	.data       start:0x8018CBB0 end:0x8018CCE8
+	.bss        start:0x801D1078 end:0x801D1080
+
+game/unit_800CCF1C.c:
+	.text       start:0x800CCF1C end:0x800CFFBC
+	.rodata     start:0x8017AD78 end:0x801810B8
+	.data       start:0x8018CCE8 end:0x8018CD40
+	.bss        start:0x801D1080 end:0x801D10B8
+
+game/unit_800CFFBC.c:
+	.text       start:0x800CFFBC end:0x800D380C
+	.rodata     start:0x801810B8 end:0x80181338
+	.data       start:0x8018CD40 end:0x8018CE48
+	.bss        start:0x801D10B8 end:0x801D1290
+
+game/save.c:
+	.text       start:0x800D380C end:0x800D7C10
+	.rodata     start:0x80181338 end:0x80181438
+
 dolphin/os/OSSerial.c:
 	.text       start:0x800D7C10 end:0x800D92F0
 	.data       start:0x8018CE48 end:0x8018CF18
