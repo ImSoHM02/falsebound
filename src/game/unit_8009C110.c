@@ -265,8 +265,6 @@ void fn_8009EEB4(void)
     s->flag_paused = 0;
     s->flag_fatal_error = 0;
     s->flag_fade_enabled = 0;
-    s->flag_fade_color = 0;
-    s->started = 0;
     s->debug_max[0] = 0x14;
     s->debug_digits[0] = 2;
     s->debug_max[1] = 2;
@@ -308,6 +306,8 @@ void fn_8009EEB4(void)
     s->cur_scene = -3;
     s->next_scene = -3;
     s->scene_stack[0] = -3;
+    s->flag_fade_color = 0;
+    s->started = 0;
     s->fade_level = 0;
     s->save_busy = 0;
     HSD_VISetUserPostRetraceCallback(fn_8009D970);
