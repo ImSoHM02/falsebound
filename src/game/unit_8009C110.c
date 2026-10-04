@@ -352,18 +352,20 @@ void fn_8009ED44(void)
 
 void fn_8009EC5C(int index, int size, char* buf)
 {
-    switch (g_sys.debug_base[index]) {
+    GameSysState* s = &g_sys;
+
+    switch (s->debug_base[index]) {
     case 8:
-        snprintf(buf, size, "%0*o", g_sys.debug_digits[index], g_sys.debug_var[index]);
+        snprintf(buf, size, "%0*o", s->debug_digits[index], s->debug_var[index]);
         break;
     case 10:
-        snprintf(buf, size, "%0*d", g_sys.debug_digits[index], g_sys.debug_var[index]);
+        snprintf(buf, size, "%0*d", s->debug_digits[index], s->debug_var[index]);
         break;
     case 16:
-        snprintf(buf, size, "%0*X", g_sys.debug_digits[index], g_sys.debug_var[index]);
+        snprintf(buf, size, "%0*X", s->debug_digits[index], s->debug_var[index]);
         break;
     default:
-        snprintf(buf, size, "?%0*d?", g_sys.debug_digits[index], g_sys.debug_var[index]);
+        snprintf(buf, size, "?%0*d?", s->debug_digits[index], s->debug_var[index]);
         break;
     }
 }
