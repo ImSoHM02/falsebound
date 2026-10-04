@@ -62,8 +62,10 @@ int fn_800D380C(void)
 void fn_800D3834(void)
 {
     SaveCtx* ctx = fn_8002B7EC();
-    int msg = ctx->shown_message;
     u32 anim = (fn_8009D960() / 10) % 3;
+    int msg = ctx->shown_message;
+    int count;
+    int arrow = 0;
     u16 buf[0x12C];
     f32 text_w;
     f32 text_h;
@@ -74,103 +76,90 @@ void fn_800D3834(void)
     f32 half_h = 0.0f;
     f32 extra_w = 0.0f;
     f32 extra_h = 0.0f;
-    f32 x0;
+    f32 min_h;
     f32 right;
     f32 lx;
     f32 lx2;
-    f32 rx;
-    f32 ly;
-    int count;
-    int arrow = 0;
 
     count = fn_800911B8(0x12C, buf, msg);
     fn_80091250(count, buf, &text_w, &text_h, 24.0f, 24.0f, 0.0f);
-    if (96.0f < text_h) {
-        extra_h = text_h - 96.0f;
-        half_h = extra_h * 0.5f;
+    if (ctx->choice == -1 || ctx->choice == 1) {
+        min_h = 96.0f;
+    } else {
+        min_h = 96.0f;
+    }
+    if (min_h < text_h) {
+        extra_h = text_h - min_h;
+        half_h = extra_h / 2.0f;
     }
     if (504.0f < text_w) {
         extra_w = text_w - 504.0f;
-        half_w = extra_w * 0.5f;
+        half_w = extra_w / 2.0f;
     }
-    x0 = 64.0f - half_w;
-    fn_800ACB0C(1, 0x80, x0, 128.0f - half_h, 536.0f + extra_w, 200.0f + extra_h);
+    fn_800ACB0C(1, 0x80, 64.0f - half_w, 128.0f - half_h, 536.0f + extra_w, 200.0f + extra_h);
     fn_80091894(&shadow, count, buf, 2.0f + (80.0f - half_w), 2.0f + (144.0f - half_h));
     fn_800918E0(0x80, count, buf, 80.0f - half_w, 144.0f - half_h);
 
     if (ctx->choice == -1 || ctx->choice == 1) {
-        right = 536.0f + x0 + extra_w;
+        right = 536.0f + (64.0f - half_w) + extra_w;
         if (ctx->state == 0x14) {
             fn_80091250(fn_800911B8(0x12C, buf, 0x5A8), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
-            lx = 198.0f - label1_w * 0.5f;
-            if (lx < 24.0f + x0) {
-                lx = 24.0f + x0;
+            lx = 198.0f - label1_w / 2.0f;
+            if (lx < 24.0f + (64.0f - half_w)) {
+                lx = 24.0f + (64.0f - half_w);
             }
-            rx = lx - half_w;
-            ly = 256.0f + half_h;
-            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
-            fn_80091A30(0x80, 0x5A8, rx, ly);
+            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            fn_80091A30(0x80, 0x5A8, (lx - half_w), (256.0f + half_h));
             fn_80091250(fn_800911B8(0x12C, buf, 0x5A9), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
-            lx2 = 466.0f - label2_w * 0.5f;
+            lx2 = 466.0f - label2_w / 2.0f;
             if (right - 24.0f < lx2 + label2_w) {
                 lx2 = (right - 24.0f) - label2_w;
             }
-            rx = lx2 + half_w;
-            fn_800919F0(&shadow, 0x5A3, 2.0f + rx, 2.0f + ly);
-            fn_80091A30(0x80, 0x5A9, rx, ly);
+            fn_800919F0(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
+            fn_80091A30(0x80, 0x5A9, (lx2 + half_w), (256.0f + half_h));
         } else if (ctx->state == 0x28) {
             fn_80091250(fn_800911B8(0x12C, buf, 0x5AA), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
-            lx = 198.0f - label1_w * 0.5f;
-            if (lx < 24.0f + x0) {
-                lx = 24.0f + x0;
+            lx = 198.0f - label1_w / 2.0f;
+            if (lx < 24.0f + (64.0f - half_w)) {
+                lx = 24.0f + (64.0f - half_w);
             }
-            rx = lx - half_w;
-            ly = 256.0f + half_h;
-            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
-            fn_80091A30(0x80, 0x5AA, rx, ly);
+            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            fn_80091A30(0x80, 0x5AA, (lx - half_w), (256.0f + half_h));
             fn_80091250(fn_800911B8(0x12C, buf, 0x5AB), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
-            lx2 = 466.0f - label2_w * 0.5f;
+            lx2 = 466.0f - label2_w / 2.0f;
             if (right - 24.0f < lx2 + label2_w) {
                 lx2 = (right - 24.0f) - label2_w;
             }
-            rx = lx2 + half_w;
-            fn_800919F0(&shadow, 0x5A3, 2.0f + rx, 2.0f + ly);
-            fn_80091A30(0x80, 0x5AB, rx, ly);
+            fn_800919F0(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
+            fn_80091A30(0x80, 0x5AB, (lx2 + half_w), (256.0f + half_h));
         } else {
             fn_80091250(fn_800911B8(0x12C, buf, 0x5A2), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
-            lx = 198.0f - label1_w * 0.5f;
-            if (lx < 24.0f + x0) {
-                lx = 24.0f + x0;
+            lx = 198.0f - label1_w / 2.0f;
+            if (lx < 24.0f + (64.0f - half_w)) {
+                lx = 24.0f + (64.0f - half_w);
             }
-            rx = lx - half_w;
-            ly = 256.0f + half_h;
-            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
-            fn_80091A30(0x80, 0x5A2, rx, ly);
+            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            fn_80091A30(0x80, 0x5A2, (lx - half_w), (256.0f + half_h));
             fn_80091250(fn_800911B8(0x12C, buf, 0x5A3), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
-            lx2 = 466.0f - label2_w * 0.5f;
+            lx2 = 466.0f - label2_w / 2.0f;
             if (right - 24.0f < lx2 + label2_w) {
                 lx2 = (right - 24.0f) - label2_w;
             }
-            rx = lx2 + half_w;
-            fn_800919F0(&shadow, 0x5A3, 2.0f + rx, 2.0f + ly);
-            fn_80091A30(0x80, 0x5A3, rx, ly);
+            fn_800919F0(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
+            fn_80091A30(0x80, 0x5A3, (lx2 + half_w), (256.0f + half_h));
         }
     }
     if (ctx->state == 0x17) {
         if (ctx->mode == 2) {
             fn_80091250(fn_800911B8(0x12C, buf, 0x5AB), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
-            lx = 332.0f - label1_w * 0.5f;
-            ly = 256.0f + half_h;
-            rx = lx - half_w;
-            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
-            fn_80091A30(0x80, 0x5AB, rx, ly);
+            lx = 332.0f - label1_w / 2.0f;
+            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            fn_80091A30(0x80, 0x5AB, (lx - half_w), (256.0f + half_h));
         } else {
             fn_80091250(fn_800911B8(0x12C, buf, 0x5A9), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
-            lx = 332.0f - label1_w * 0.5f;
-            ly = 256.0f + half_h;
-            rx = lx - half_w;
-            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
-            fn_80091A30(0x80, 0x5A9, rx, ly);
+            lx = 332.0f - label1_w / 2.0f;
+            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            fn_80091A30(0x80, 0x5A9, (lx - half_w), (256.0f + half_h));
         }
         fn_800A9AB8((int)((lx - 8.0f) - half_w), (int)(252.0f + half_h), (int)(16.0f + label1_w), 0x20, 0x80800080);
     }
