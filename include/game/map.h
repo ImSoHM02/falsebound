@@ -57,27 +57,42 @@
 #define MAPMODE_DEBUG 0x3E7
 
 /*
- * A base ("node": town, fort, camp), the 0x34 byte record of the mission
- * layout (loaded from the mission script) that MapUnit.node points to for the
- * bases of group 2. Positions are in map units. Read by fn_8001A27C.
+ * A base ("node": town, fort or camp), the 0x34 byte record built by
+ * fn_8001AAF0 for each of the 8 bases of the mission: geometry comes from the
+ * static stage table at 0x80181540 (25 stages x 8 x 0x10 bytes in .data), the
+ * rest from the mission script (.lsc) node records (0x11 bytes each, starting
+ * at script offset 0x11). MapUnit.data points here for the bases of group 2.
  */
 typedef struct MapNode {
-    /* 0x00 */ f32 x;              /* converted with a scale factor into MapUnit.x */
+    /* 0x00 */ f32 x;              /* 2.0 * stage geometry x */
     /* 0x04 */ f32 y;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ u16 unkC;           /* divided into a scale, MapUnit +0x3C */
-    /* 0x0E */ u8 radius;          /* base radius index, MapUnit.radius = unit_scale * (radius - c) */
+    /* 0x08 */ f32 z;              /* 2.0 * stage geometry z */
+    /* 0x0C */ s16 unkC;           /* divided into a scale, MapUnit +0x3C */
+    /* 0x0E */ u8 radius;          /* base radius index (MapUnit.radius) */
     /* 0x0F */ u8 type;            /* 0xFF = node unused, otherwise terrain/arena type (switch in fn_80017B94) */
-    /* 0x10 */ u8 owner;           /* side that owns the base (0 player, 1 enemy) */
-    /* 0x11 */ u8 unk11[2];
+    /* 0x10 */ u8 owner;           /* side that owns the base (0 player, 1 enemy), script byte 0x11 */
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ u8 kind : 4;        /* high nibble: base kind from the script, 1 = headquarters (MapScene.hq_player/hq_enemy) */
+    /* 0x12 */ u8 event : 4;       /* low nibble: 1 if a random roll (script chance) succeeded or facility 6 */
     /* 0x13 */ u8 garrison_count;  /* number of units inside */
-    /* 0x14 */ u8 garrison[8];     /* indices of the garrisoned units */
-    /* 0x1C */ u8 unk1C;           /* 3 is a special case in fn_80017B94 */
-    /* 0x1D */ u8 unk1D;
-    /* 0x1E */ u8 unk1E[0x16];
+    /* 0x14 */ u8 garrison[8];     /* indices of the garrisoned units, 0xFF = empty */
+    /* 0x1C */ u8 facility_a;      /* facility kinds from the script; 1 and 2 reset unk1E; 3 and 6 are special cases */
+    /* 0x1D */ u8 facility_b;
+    /* 0x1E */ u8 unk1E[4];
+    /* 0x22 */ s16 value;          /* script byte * 10 */
+    /* 0x24 */ u8 unk24;
+    /* 0x25 */ u8 chance;          /* percent chance used for the event roll */
+    /* 0x26 */ struct {
+        u8 skill;                  /* SkillDef id for sale, SKILL_NONE if empty */
+        u8 state;                  /* 0xFF at init */
+        s16 price;                 /* SkillDef.price & 0x7FFF */
+    } shop[3];
+    /* 0x32 */ u8 unk32[2];
 } MapNode;                         /* size 0x34 */
 GAME_STATIC_ASSERT(assert_sizeof_MapNode, sizeof(MapNode) == 0x34);
 GAME_STATIC_ASSERT(assert_MapNode_garrison, GAME_OFFSETOF(MapNode, garrison) == 0x14);
+GAME_STATIC_ASSERT(assert_MapNode_value, GAME_OFFSETOF(MapNode, value) == 0x22);
+GAME_STATIC_ASSERT(assert_MapNode_shop, GAME_OFFSETOF(MapNode, shop) == 0x26);
 
 /*
  * A map object: a unit (groups 0 and 1) or a base (group 2). 0x320 bytes,
@@ -162,7 +177,7 @@ typedef struct MapScene {
     /* 0x000 */ u32 flags;
     /* 0x004 */ u32 unk4;
     /* 0x008 */ u32 unk8;
-    /* 0x00C */ u32 unkC;
+    /* 0x00C */ u32 player_node_mask; /* bit n set when base n is owned by the player (fn_8001AAF0) */
     /* 0x010 */ s32 gold;          /* mirrors GameData.gold */
     /* 0x014 */ s32 mode;          /* MAPMODE_* */
     /* 0x018 */ s32 phase;
@@ -185,8 +200,8 @@ typedef struct MapScene {
     /* 0x076 */ u8 sel_enemy;      /* group 1 */
     /* 0x077 */ u8 sel_node;       /* base where the engagement happens */
     /* 0x078 */ u8 unk78;
-    /* 0x079 */ u8 unk79;
-    /* 0x07A */ u8 unk7A;
+    /* 0x079 */ u8 hq_player;      /* index of the player's headquarters base, 0xFF = none */
+    /* 0x07A */ u8 hq_enemy;
     /* 0x07B */ u8 unk7B;
     /* 0x07C */ u32 flags2;        /* bit 0: test/debug start */
     /* 0x080 */ s32 time_total;    /* updates between the mission start and end times */

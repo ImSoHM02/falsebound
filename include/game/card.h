@@ -103,9 +103,9 @@ typedef struct SkillDef {
     /* 0x03 */ u8 sub_effect;      /* 4 = grants +1 speed and +10 to unk3 in fn_800A5CFC */
     /* 0x04 */ u16 value;          /* percentage / stat amount */
     /* 0x06 */ u16 value2;
-    /* 0x08 */ u16 unk8;
-    /* 0x0A */ u16 price : 13;     /* high 13 bits of the halfword at +0x0A */
-    /* 0x0A */ u16 max_uses : 3;   /* low 3 bits: charges per mission, also the count stored in MonsterRoster.skill[].uses */
+    /* 0x08 */ u16 price;          /* low 15 bits: shop price (base nodes copy it, fn_8001AAF0); bit 15 is a flag */
+    /* 0x0A */ u16 refill_price : 13; /* high 13 bits of the halfword at +0x0A: price per use to recharge (fn_80008E58) */
+    /* 0x0A */ u16 max_uses : 3;   /* low 3 bits: charges, also the count stored in MonsterRoster.skill[].uses */
     /* 0x0C */ u16 unkC;
 } SkillDef;                        /* size 0xE */
 GAME_STATIC_ASSERT(assert_sizeof_SkillDef, sizeof(SkillDef) == 0xE);
