@@ -181,7 +181,7 @@ int HSD_TExpMakeDag(HSD_TExp* root, HSD_TExpDag* list)
 
     base = sp94;
     n = 0;
-    base[n++] = root;
+    sp94[n++] = root;
     for (j = 0; j < n; j++) {
         HSD_TExp* tmp;
         HSD_ASSERT(0xF6, j<HSD_TEXP_MAX_NUM);
@@ -189,7 +189,7 @@ int HSD_TExpMakeDag(HSD_TExp* root, HSD_TExpDag* list)
         for (i = 0; i < 4; i++) {
             if (tmp->tev.c_in[i].type == HSD_TE_TEV) {
                 for (k = 0; k < n; k++) {
-                    if (base[k] == tmp->tev.c_in[i].exp) {
+                    if (sp94[k] == tmp->tev.c_in[i].exp) {
                         break;
                     }
                 }
@@ -219,19 +219,19 @@ int HSD_TExpMakeDag(HSD_TExp* root, HSD_TExpDag* list)
     }
 
     CalcDistance(&sp94[0], &sp14[0], sp94[0], num, 0);
-    for (idx = 0; idx < num; idx++) {
-        for (j = idx + 1; j < num; j++) {
-            if (sp14[j - 1] > sp14[j]) {
+    for (i = 0; i < num; i++) {
+        for (idx = i + 1; idx < num; idx++) {
+            if (sp14[idx - 1] > sp14[idx]) {
                 {
-                    HSD_TExp* tmp = sp94[j - 1];
-                    sp94[j - 1] = sp94[j];
-                    sp94[j] = tmp;
+                    HSD_TExp* tmp = sp94[idx - 1];
+                    sp94[idx - 1] = sp94[idx];
+                    sp94[idx] = tmp;
                 }
 
                 {
-                    int tmp = sp14[j - 1];
-                    sp14[j - 1] = sp14[j];
-                    sp14[j] = tmp;
+                    int tmp = sp14[idx - 1];
+                    sp14[idx - 1] = sp14[idx];
+                    sp14[idx] = tmp;
                 }
             }
         }
