@@ -399,7 +399,11 @@ s32 fn_8009F9EC(GfxPrim* prim, GameBlend* blend)
     u32 count = prim->count_m1 + 1;
     int hc = (flags >> 7) & 1;
     u32 off;
-    off = count * 12 + (hc ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8;
+    u32 tex_count;
+
+    tex_count = ((flags >> 11) & 1) ? count : 0;
+    off = (hc ? count : 1) * 4 + count * 12;
+    off = off + tex_count * 8;
     if ((flags & 0xF) == 0xF) {
         return 0;
     }

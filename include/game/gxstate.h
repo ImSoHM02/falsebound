@@ -193,12 +193,83 @@ typedef struct GfxState {
     /* 0x304 */ s32 in_3d; /* non-zero while HSD state code ran since the last 2D draw */
 } GfxState;               /* size 0x308 */
 
+/* Shadow-cached GX setters (the cache lives in 0x801BBD38..0x801BBD74): a negative argument restores the default. */
+void fn_8009FEF0(s32 mode);               /* fn_8009FF10 */
+void fn_8009FF10(s32 mode);               /* depth mode: bit 0 update, bit 1 no test */
+void fn_8009FF78(s32 enable, s32 alpha);  /* GXSetDstAlpha */
+void fn_800A0000(s32 dither);             /* fn_800A0020 */
+void fn_800A0020(s32 dither);
+void fn_800A0074(s32 size, s32 offs);     /* GXSetPointSize */
+void fn_800A00FC(s32 width, s32 offs);    /* fn_800A011C */
+void fn_800A011C(s32 width, s32 offs);    /* GXSetLineWidth */
+void fn_800A0300(u32 alpha);              /* fn_800A0320 */
+void fn_800A0320(s32 alpha);              /* GXSetAlphaUpdate */
+void fn_800A0480(u32 color);              /* fn_800A04A0 */
+void fn_800A04A0(s32 color);              /* GXSetColorUpdate */
+void fn_800A0600(s32 stage, s32 ras, s32 tex); /* GXSetTevSwapMode */
+void fn_800A06A8(s32 table, GameSwap* sel);    /* GXSetTevSwapModeTable, NULL = identity */
+void fn_800A124C(GameBlend* blend);       /* GXSetBlendMode, NULL = entry 1 of the blend table */
+void fn_800A130C(s32 mode);               /* bit 0 alpha test (> 0), bit 1 early z off */
+void fn_800A1388(s32 stage, s32 coord, s32 map); /* TEV order + tex coord gen, -1 = none */
+void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
+void fn_800A14A4(s32 stage, GameTevIn* in);      /* TEV stage inputs, NULL = vertex colour only */
+void fn_800A15B8(s32 count);              /* number of textures: tex coord vtx descs, TEV stages, tex gens */
+void fn_800A166C(s32 mtx);                /* GXSetCurrentMtx via the pos matrix id table */
+void fn_800A16CC(GXColor* color);         /* GXSetChanMatColor, NULL = default */
+void fn_800A1774(s32 vtxColor);           /* vertex colour on/off (vtx desc and channel control) */
+
+/* Command buffer / ordering table (record and replay). */
+u8* fn_800A01D4(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio);
+void fn_800A0298(s16 width, s16 offs, GfxOT* ot, u32 prio);
+u8* fn_800A0374(u8* cursor, u32 alpha, GfxOT* ot, u32 prio);
+void fn_800A0428(u32 alpha, GfxOT* ot, u32 prio);
+u8* fn_800A04F4(u8* cursor, u32 color, GfxOT* ot, u32 prio);
+void fn_800A05A8(u32 color, GfxOT* ot, u32 prio);
+u8* fn_800A077C(u8* cursor, s32 slot, GfxOT* ot, u32 prio);
+void fn_800A0848(s32 slot, GfxOT* ot, u32 prio);
+u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
+void fn_800A0958(GfxPrim* prim, GfxOT* ot, u32 prio);
+u8* fn_800A09B0(u8* cursor);
+u8* fn_800A0A24(void);
+u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio); /* copy a prim into the buffer at cursor and link it into ot; returns the new cursor */
+void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio);            /* the usual submit call */
+void fn_800A0C3C(GfxPrim* prim);                                  /* draw one prim */
+void fn_800A181C(GfxPrim* node);                                  /* replay one list node */
+void fn_800A1940(GfxOT* ot);
+GfxOT* fn_800A1998(void);                                         /* &lbl_801BC08C */
+void fn_800A19A4(GfxOT* ot, GfxBucket* table, s32 shift);
+void fn_800A1A44(s32 flush);
+void fn_800A1A78(void);                                           /* HSD_StateInvalidate(-1) */
+void fn_800A1A9C(void);                                           /* put the 2D GX state in place */
+void fn_800A1E80(s32 init);                                       /* frame begin; init != 0 also (re)creates the buffer and ordering table */
+s32 fn_800A1CA8(s32 i, Mtx m, s32 load);                          /* shadow texture matrix i */
+s32 fn_800A1DF0(s32 i, Mtx m, s32 load);                          /* shadow position matrix i */
+
+GameTevIn fn_8009F10C(s32 mode, s32 a, s32 b);
+GameBlend fn_8009F234(s32 mode);
+void fn_8009F260(GameTexBuf* buf, u8 clear, u8 sync);
+void fn_8009F330(GameTexBuf* buf);
+GameTexBuf* fn_8009F350(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d);
+GameTexBuf* fn_8009F404(u32 format);
 s32 fn_8009F43C(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d);
 s32 fn_8009F4A0(GfxPrim* prim, s32 slot, u32 arg);
 GameTexBuf* fn_8009F4EC(s32 slot);
+s32 fn_8009F518(s32 slot, u8 clear, u8 sync);
+void fn_8009F570(void);
+s32 fn_8009F5F4(void);
 s32 fn_8009F69C(GfxPrim* prim, u32 arg);
+GameTexBuf* fn_8009F6CC(void);
+s32 fn_8009F6DC(u8 clear, u8 sync);
+s32 fn_8009F728(u32 format);
 s32 fn_8009F774(GfxPrim* prim, s32 n);
 s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u32 d);
-s32 fn_8009F914(GfxPrim* prim, GameTexBuf* tex, u32 arg);
+s32 fn_8009F914(GfxPrim* prim, GameTexBuf* tex, u32 mode);
+s32 fn_8009F9EC(GfxPrim* prim, GameBlend* blend);
+s32 fn_8009FA6C(GfxPrim* prim, s32 mode);
+s32 fn_8009FAD4(GfxPrim* prim, s32 mtx);
+s32 fn_8009FB34(GfxPrim* prim, s32 bits);
+s32 fn_8009FB84(GXColor* color, f32 x, f32 y);
+s32 fn_8009FCE8(s32 blend, GXColor* color);
+void fn_8009FE20(void);
 
 #endif /* GAME_GXSTATE_H */
