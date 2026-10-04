@@ -223,6 +223,7 @@ int fn_800A3B1C(int slot, int flags)
 
 int fn_800A3BB0(int slot, GameLight* src)
 {
+    GameLight* light;
     int flags;
 
     if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
@@ -231,9 +232,13 @@ int fn_800A3BB0(int slot, GameLight* src)
     if (src == NULL) {
         return 0;
     }
-    flags = (src->desc.flags & LOBJ_SPECULAR) | (src->desc.flags & LOBJ_DIFFUSE) | (src->desc.flags & LOBJ_ALPHA) |
-            (src->desc.flags & 0x8000);
-    if (src->type == g_lights[slot].type) {
+    flags = 0;
+    flags |= src->desc.flags & LOBJ_DIFFUSE;
+    flags |= src->desc.flags & LOBJ_SPECULAR;
+    flags |= src->desc.flags & LOBJ_ALPHA;
+    flags |= src->desc.flags & 0x8000;
+    light = &g_lights[slot];
+    if (src->type == light->type) {
         switch (src->type) {
         case GAMELIGHT_NONE:
             break;
@@ -275,6 +280,7 @@ int fn_800A3BB0(int slot, GameLight* src)
         default:
             return 0;
         }
+        return 1;
     } else {
         switch (src->type) {
         case GAMELIGHT_NONE:
@@ -301,8 +307,8 @@ int fn_800A3BB0(int slot, GameLight* src)
         default:
             return 0;
         }
+        return 1;
     }
-    return 1;
 }
 
 GameLight* fn_800A3E1C(int slot)
