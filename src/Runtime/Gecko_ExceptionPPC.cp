@@ -996,8 +996,8 @@ static inline int ExPPC_FindExceptionFragment(char* returnaddr, FragmentInfo* fr
 
 static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
 {
-    FragmentInfo fragmentarray[1];
-    FragmentInfo& fragment = fragmentarray[0];
+    FragmentInfo frag;
+    FragmentInfo* fragment = &frag;
     ExceptionTableIndex* exceptionindex;
     long i;
     long k;
@@ -1008,16 +1008,16 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
     info->exception_record = 0;
     info->action_pointer = 0;
 
-    if (!ExPPC_FindExceptionFragment(returnaddr, &fragment)) {
+    if (!ExPPC_FindExceptionFragment(returnaddr, fragment)) {
         return;
     }
 
-    info->code_section = fragment.code_start;
-    info->data_section = fragment.data_start;
-    exceptionindex = fragment.exception_start;
-    info->TOC = fragment.TOC;
-    j = fragment.exception_end - fragment.exception_start;
-    returnoffset = returnaddr - fragment.code_start;
+    info->code_section = fragment->code_start;
+    info->data_section = fragment->data_start;
+    exceptionindex = fragment->exception_start;
+    info->TOC = fragment->TOC;
+    j = fragment->exception_end - fragment->exception_start;
+    returnoffset = returnaddr - fragment->code_start;
 
     i = 0;
     for (;;) {
@@ -1032,18 +1032,15 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
             i = k + 1;
         } else {
             ExceptionTableSmall* record;
-            info->current_function = fragment.code_start + p->function_offset;
-            if (p->function_size >> 31) {
-                info->exception_record = (ExceptionTableSmall*)&p->exception_table;
-            } else {
-                info->exception_record = (ExceptionTableSmall*)(fragment.data_start + p->exception_table);
-            }
+            info->current_function = frag.code_start + p->function_offset;
+            info->exception_record = (p->function_size >> 31) ? (ExceptionTableSmall*)&p->exception_table : (ExceptionTableSmall*)(frag.data_start + p->exception_table);
             record = info->exception_record;
             returnoffset -= p->function_offset;
             if (EXFLAGS_LARGE(record->flags)) {
                 ex_pcaction_large* pc;
                 for (pc = ((ExceptionTableLarge*)record)->actions; pc->start; ++pc) {
-                    if (pc->start <= returnoffset && pc->start + pc->length * 4 >= returnoffset) {
+                    unsigned long end = pc->start + pc->length * 4;
+                    if (pc->start <= returnoffset && end >= returnoffset) {
                         info->action_pointer = (char*)record + pc->action;
                         return;
                     }
