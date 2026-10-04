@@ -26,7 +26,13 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 
 - **One basic block with scheduling or register differences and identical instructions?** Run the permuter early. MWCC's copy propagation and CSE normalize away most hand edits (statement order, casts, locals). In `GXAttr.c` about 19,000 hand variants failed; the permuter found a fix in about 320 iterations. Record fakematches in `docs/hard-functions.md`.
 
+- **Melee saves f30/f31 but the target doesn't?** Check whether the original calls the double libm functions (`sin`, `atan2`, `fmod`, ...) with explicit `(f32)` rounding instead of the `*f` wrappers (`bytecode.c`).
+- MWCC emits `rlwimi` for `(x << 8) | *p++` but not for `(x << 8) | *p; p++;`. Fold the post-increment into the expression.
+- `x = (a && b)` compiles to a branchy `li 0`/`li 1` form; Melee's `int val = 0; if (...) val = 1;` temporaries (a 1.2.5n-era style) allocate differently.
+
 ## Inlining
+
+- **Two instructions swapped and nothing else?** The original may have wrapped that logic in a `static inline` helper. Operand order, ternary vs if/else and result variables didn't change scheduling in `bytecode.c`'s atan2 case; an inline helper did.
 
 - **If the original has far fewer functions than Melee's version of a file, the missing helpers were probably inlined.** In `ar.c`, plain `static` DMA helpers were inlined by `-inline auto` with no `inline` keyword. Many callee-saved registers (`stmw r14`) and repeated base-register offsets in a big function are the sign.
 - Where a constant assignment sits in the source matters: `ARAM_mode = 3` placed one statement too early moved a `li` and gave a scheduling diff.
