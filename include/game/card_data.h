@@ -41,6 +41,24 @@ typedef struct BattleSetup {
 } BattleSetup;             /* size 0x13 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSetup, sizeof(BattleSetup) == 0x13);
 
+/*
+ * The static tables (src/game/card_tables.c, .rodata 0x8015B230-0x80179210). In the original build they are
+ * translation units of their own that follow this one, which is why the functions here reach them through
+ * their own symbols.
+ */
+extern const u32 lbl_8015B230[];                  /* ArenaDef[20], 0x990 bytes each (fn_800A592C); layout not recovered */
+extern const u32 lbl_80167170[];                  /* stage records, 0x7A0 bytes each (fn_800A5900); layout not recovered */
+extern const MonsterDef lbl_80175540[MONSTER_COUNT];
+extern const MarshalDef lbl_80177F9E[MARSHAL_COUNT];
+extern const u16 lbl_801781D8[100];               /* experience needed per level */
+extern const GrowthRec lbl_801782A0[12 * 20];     /* monster growth */
+extern const u8 lbl_80178750[10][3];              /* marshal stat growth periods */
+extern const u16 lbl_8017876E[3][11][5];          /* affinity bonuses */
+extern const u8 lbl_801788B8[5];                  /* affinity difference thresholds */
+extern const SkillDef lbl_801788BE[SKILL_COUNT];
+extern const char* const lbl_80178C14[SKILL_COUNT]; /* names of the skill cards */
+extern const u16 lbl_80179092[0xBC];              /* monster id -> card number */
+
 /* 0x800A4F74: ranking entry i (0..4) or NULL. */
 RankEntry* fn_800A4F74(int rank);
 /* 0x800A4FA0: inserts a record by score into the ranking; returns its place (0..4) or -1 when it did not make it. */

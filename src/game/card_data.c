@@ -29,19 +29,6 @@ int HSD_Rand(void);
         (id) -= 0x13; \
     }
 
-/* Static tables, defined in card_data_tables.inc at the end of the file (so they land after the float literals in .rodata). */
-extern const u32 lbl_8015B230[]; /* ArenaDef[20] */
-extern const u32 lbl_80167170[]; /* StageDef[30] */
-extern const MonsterDef lbl_80175540[MONSTER_COUNT];
-extern const MarshalDef lbl_80177F9E[MARSHAL_COUNT];
-extern const u16 lbl_801781D8[100];
-extern const GrowthRec lbl_801782A0[12 * 20];
-extern const u8 lbl_80178750[10][3];
-extern const u16 lbl_8017876E[3][11][5];
-extern const u8 lbl_801788B8[5];
-extern const SkillDef lbl_801788BE[SKILL_COUNT];
-extern const u16 lbl_80179092[0xBC];
-
 GameData lbl_801BCA80;
 
 /* Mission and unit tables: they come first in .rodata, before the first float literal. */
@@ -1719,5 +1706,3 @@ void fn_800A8428(void)
         us += MARSHAL_SLOTS;
     }
 }
-
-#include "game/card_data_tables.inc"
