@@ -1382,4 +1382,390 @@ void fn_8009E440(int mode)
     fn_800AA4B0();
     fn_800D797C();
 }
+
+void fn_8009E4CC(void)
+{
+    GameSysState* s = &g_sys;
+    u32 held;
+    u32 pressed;
+    u32 repeat;
+    int id;
+    int i;
+    int j;
+    int found;
+    int value;
+    u16 mask;
+    u32 max;
+    int base;
+    int digits;
+    u32 mul;
+    int n;
+    int top;
+    int digit;
+    int nd;
+    u32 cur;
+    u32 rest;
+    int dir;
+    int wrap;
+    int old;
+    int idx;
+
+    id = debug_menu[s->debug_row + s->debug_page * 0x14].id;
+    held = fn_80092C18(5, 0, -1);
+    pressed = fn_80092C18(5, 1, -1);
+    repeat = fn_80092C18(5, 2, -1);
+    if (fn_8009E2AC() >= 1) {
+        return;
+    }
+    if (fn_80094B3C(0) == 0) {
+        if (fn_80092554() == 0) {
+            fn_8009D51C(s->next_scene, s->next_op);
+            fn_80094BD4(0);
+            fn_80094E8C(1);
+            fn_80094EB4(1, 0, 0, 0, 0x3C, 0);
+            fn_80094BD4(1);
+            fn_80094B88(1, 1);
+        }
+        return;
+    }
+    if (repeat & 0x3000C) {
+        dir = 1;
+        wrap = 16;
+        old = s->debug_row;
+        if (repeat & 0x10008) {
+            dir = -1;
+        }
+        if (s->debug_page + 1 < 1) {
+            wrap = 16;
+        }
+        s->debug_row = (old + (wrap + dir)) % wrap;
+        if (s->debug_row != old) {
+            idx = s->debug_row + s->debug_page * 0x14;
+            if (idx >= 0x10) {
+                s->debug_row = 0;
+                idx = s->debug_page * 0x14;
+            }
+            id = debug_menu[idx].id;
+            if (s->debug_max[id] != 0 && s->debug_digit_sel >= s->debug_digits[id]) {
+                s->debug_digit_sel = s->debug_digits[id] - 1;
+            }
+            fn_800CA714(0x9006);
+        }
+    } else if (repeat & 0xC0000) {
+        old = s->debug_page;
+        s->debug_page = 0;
+        if (old != 0) {
+            fn_800CA714(0x9003);
+        }
+    } else if (s->debug_max[id] != 0) {
+        max = s->debug_max[id];
+        if (repeat & 3) {
+            digits = s->debug_digits[id];
+            old = s->debug_digit_sel;
+            dir = 1;
+            if (repeat & 1) {
+                dir = -1;
+            }
+            s->debug_digit_sel = (old + (digits + dir)) % digits;
+            if (s->debug_digit_sel != old) {
+                fn_800CA714(0x9006);
+            }
+        } else if (repeat & 0xC00000) {
+            cur = s->debug_var[id];
+            dir = 1;
+            if (repeat & 0x400000) {
+                dir = -1;
+            }
+            s->debug_var[id] = (cur + (max + dir)) % max;
+            if (s->debug_var[id] != cur) {
+                fn_800CA714(0x9006);
+            }
+        } else if (repeat & 0x300000) {
+            base = s->debug_base[id];
+            digits = s->debug_digits[id];
+            cur = s->debug_var[id];
+            mul = 1;
+            n = digits - s->debug_digit_sel;
+            while (--n != 0) {
+                mul *= base;
+            }
+            top = ((max - 1) / mul) % base;
+            if (top == 0) {
+                if (max < mul * base) {
+                    goto done;
+                }
+                top = base - 1;
+            }
+            digit = (cur / mul) % base;
+            rest = cur - digit * mul;
+            if (repeat & 0x100000) {
+                nd = (digit + (base + 1)) % base;
+            } else {
+                nd = (digit + (base - 1)) % base;
+                if (rest + nd * mul >= max) {
+                    nd = top;
+                }
+            }
+            if (rest + nd * mul >= max) {
+                nd = 0;
+            }
+            rest += nd * mul;
+            if (cur != rest) {
+                fn_800CA714(0x9006);
+            }
+            s->debug_var[id] = rest;
+        }
+    }
+done:
+    switch (id) {
+    case 3:
+        value = s->debug_var[id];
+        if (pressed & 0x100) {
+            fn_8009D6D4(id, 0);
+            fn_800CA714(0x9002);
+        }
+        if (pressed & 0x800) {
+            fn_800AE710(0, value);
+            fn_800CA714(0x9000);
+        }
+        if (pressed & 0x400) {
+            fn_800AE710(1, value);
+            fn_800CA714(0x9000);
+        }
+        break;
+    case 4:
+        fn_800A71EC(s->debug_var[id]);
+        if (pressed & 0x100) {
+            found = 0;
+            fn_800A7124(7);
+            fn_800A70B8(7);
+            fn_800A7050(0);
+            fn_800A6D98(0);
+            for (i = 0; i < 10; i++) {
+                fn_800A75D8(0, i, 0);
+                fn_800A6AE8(0, i, 0x39, 0xBB, 0xBB, 0xBB);
+            }
+            mask = fn_800A5348();
+            if ((held & 0x20) || mask == 0) {
+                mask = 0xFFFF;
+            }
+            for (j = 0; j < 10; j++) {
+                if (mask & (1 << j)) {
+                    fn_800A7DD8(j);
+                    fn_800A7228(0, j, found);
+                    fn_800A69F4(0, found, j, 1);
+                    found++;
+                }
+            }
+            while (found < 8) {
+                fn_800A69F4(0, found, 10, 1);
+                found++;
+            }
+            fn_800A7B1C();
+            fn_800CA714(0x9000);
+        }
+        break;
+    case 5:
+        fn_800A715C(s->debug_var[id]);
+        /* fall through */
+    case 6:
+        if (pressed & 0x100) {
+            found = 0;
+            fn_800A7124(7);
+            fn_800A70B8(7);
+            fn_800A7050(0);
+            fn_800A6D98(0);
+            for (i = 0; i < 10; i++) {
+                fn_800A75D8(0, i, 0);
+                fn_800A6AE8(0, i, 0x39, 0xBB, 0xBB, 0xBB);
+            }
+            mask = fn_800A5348();
+            if ((held & 0x20) || mask == 0) {
+                mask = 0xFFFF;
+            }
+            for (j = 0; j < 10; j++) {
+                if (mask & (1 << j)) {
+                    fn_800A7DD8(j);
+                    fn_800A7228(0, j, found);
+                    fn_800A69F4(0, found, j, 1);
+                    found++;
+                }
+            }
+            while (found < 8) {
+                fn_800A69F4(0, found, 10, 1);
+                found++;
+            }
+            fn_800A7B1C();
+            fn_8009D6D4(id, 0);
+            fn_800CA714(0x9002);
+        }
+        break;
+    case 7:
+        fn_800A7050(s->debug_var[id]);
+        break;
+    case 9:
+        if (fn_800D02FC() == 0 && (pressed & 0x100)) {
+            fn_800D34AC(s->debug_var[id]);
+            fn_800CA714(0x9002);
+        }
+        break;
+    case 11:
+    case 12:
+        break;
+    case 13:
+        if (pressed & 0x800) {
+            fn_800CAB1C(0, 0xBC, 1);
+        }
+        if (pressed & 0x100) {
+            fn_800CA714((u16)s->debug_var[id]);
+        }
+        if (pressed & 0x200) {
+            fn_800CA714(0x1000);
+        }
+        break;
+    case 14:
+        if (pressed & 0x100) {
+            fn_8009E440(2);
+            fn_800CA714(0x9002);
+        }
+        break;
+    case 15:
+        if (pressed & 0x100) {
+            fn_8009E440(3);
+            fn_800CA714(0x9002);
+        }
+        break;
+    default:
+        if (pressed & 0x100) {
+            fn_8009D6D4(id, 0);
+            fn_800CA714(0x9002);
+        }
+        break;
+    }
+}
+
+void fn_8009EC5C(int index, int size, char* buf)
+{
+    switch (g_sys.debug_base[index]) {
+    case 8:
+        snprintf(buf, size, "%0*o", g_sys.debug_digits[index], g_sys.debug_var[index]);
+        break;
+    case 10:
+        snprintf(buf, size, "%0*d", g_sys.debug_digits[index], g_sys.debug_var[index]);
+        break;
+    case 16:
+        snprintf(buf, size, "%0*X", g_sys.debug_digits[index], g_sys.debug_var[index]);
+        break;
+    default:
+        snprintf(buf, size, "?%0*d?", g_sys.debug_digits[index], g_sys.debug_var[index]);
+        break;
+    }
+}
+
+void fn_8009ED44(void)
+{
+    GameSysState* s = &g_sys;
+    u16 buf[0x100];
+    char str[0x100];
+    int row;
+    int id;
+    int n;
+    int y;
+    int page;
+
+    page = s->debug_page * 0x14;
+    for (row = 0; row < 0x14; row++) {
+        if (page + row >= 0x10) {
+            break;
+        }
+        id = debug_menu[page + row].id;
+        n = fn_800911B8(0x100, buf, id + 5);
+        if (n != 0) {
+            y = (row + 1) * 24;
+            if (s->debug_row == row) {
+                fn_80090BC4(0, y, n * 24, 24, NULL);
+                if (s->debug_max[id] != 0) {
+                    fn_80090BC4(s->debug_digit_sel * 24 + 320, y, 24, 24, NULL);
+                }
+            }
+            fn_800918E0(0x80, n, buf, 0.0f, (f32)y);
+            if (s->debug_max[id] != 0) {
+                fn_8009EC5C(id, 0x100, str);
+                fn_80090FE8(0x80, 1, str, 320.0f, (f32)y);
+            }
+        }
+    }
+    fn_8009E26C();
+    fn_800AA010(-1);
+}
+
+void fn_8009EEB4(void)
+{
+    GameSysState* s = &g_sys;
+    int i;
+
+    fn_80090918(s, 0, sizeof(GameSysState));
+    g_sys.min_retraces = 2;
+    g_sys.frame_retraces = 2;
+    for (i = 0; i < 16; i++) {
+        s->debug_var[i] = 0;
+        s->debug_max[i] = 0;
+        s->debug_digits[i] = 0;
+        s->debug_base[i] = 10;
+    }
+    s->flag_unk80 = 1;
+    s->flag_lockstep = 0;
+    s->flag_step = 1;
+    s->flag_disc_error = 0;
+    s->flag_paused = 0;
+    s->flag_fatal_error = 0;
+    s->flag_fade_enabled = 0;
+    s->flag_fade_color = 0;
+    s->started = 0;
+    s->debug_max[0] = 0x14;
+    s->debug_digits[0] = 2;
+    s->debug_max[1] = 2;
+    s->debug_digits[1] = 1;
+    s->debug_max[2] = 6;
+    s->debug_digits[2] = 1;
+    s->debug_max[3] = 0x14;
+    s->debug_digits[3] = 2;
+    s->debug_max[4] = 3;
+    s->debug_digits[4] = 1;
+    s->debug_max[5] = 0x17;
+    s->debug_digits[5] = 2;
+    s->debug_max[6] = 0x1E;
+    s->debug_digits[6] = 2;
+    s->debug_max[7] = 4;
+    s->debug_digits[7] = 1;
+    s->debug_var[8] = 1;
+    s->debug_max[8] = 2;
+    s->debug_digits[8] = 1;
+    s->debug_max[9] = 0x64;
+    s->debug_digits[9] = 2;
+    s->debug_max[10] = 3;
+    s->debug_digits[10] = 1;
+    s->debug_max[11] = 7;
+    s->debug_digits[11] = 1;
+    s->debug_max[12] = 2;
+    s->debug_digits[12] = 1;
+    s->debug_var[13] = 0x9000;
+    s->debug_max[13] = 0x10000;
+    s->debug_digits[13] = 4;
+    s->debug_base[13] = 16;
+    s->debug_max[14] = 0x64;
+    s->debug_digits[14] = 2;
+    s->debug_max[15] = 0x64;
+    s->debug_digits[15] = 2;
+    s->debug_digit_sel = 0;
+    s->debug_row = 0;
+    s->prev_scene = -3;
+    s->cur_scene = -3;
+    s->next_scene = -3;
+    s->scene_stack[0] = -3;
+    s->fade_level = 0;
+    s->save_busy = 0;
+    HSD_VISetUserPostRetraceCallback(fn_8009D970);
+    VIWaitForRetrace();
+}
 /* @@END */
