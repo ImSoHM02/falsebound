@@ -333,10 +333,11 @@ DvdRequest* fn_8009262C(void)
 {
     DvdLoader* g = &game_dvd;
     DvdRequest* req;
-    DvdRequest* last = NULL;
+    DvdRequest* last;
     DvdRequest* cur;
 
     req = game_alloc(sizeof(DvdRequest));
+    last = NULL;
     if (req == NULL) {
         return NULL;
     }
@@ -437,11 +438,10 @@ void fn_800928E8(void)
 int fn_80092944(void)
 {
     DvdLoader* g = &game_dvd;
-    DvdGroup* group;
+    DvdGroup* group = g->groups;
     int i;
 
     fn_80090918(g, 0, sizeof(DvdLoader));
-    group = g->groups;
     for (i = 0; i < DVD_GROUP_COUNT; i++, group++) {
         group->id = -1;
     }
