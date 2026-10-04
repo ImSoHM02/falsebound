@@ -95,6 +95,8 @@ typedef struct QuadTexTemplate {
     GfxUV uv[4];
 } QuadTexTemplate;
 
+static inline Vec rotation_y(f32 angle);
+
 /* Functions of this unit (see also game/unit_8009C110.h). */
 void fn_8009C148(int scene);
 void fn_8009C208(int scene, int unused);
@@ -1389,15 +1391,15 @@ void fn_8009CB8C(int arg)
 
 void fn_8009C72C(void)
 {
-    int scene;
     int i;
-    int j;
-    int k;
-    int slot;
+    GfxOT* ot;
     int angle;
+    int j;
+    int scene;
+    int slot;
+    int k;
     int a;
     int b;
-    GfxOT* ot;
     Mtx mtx;
 
     scene = fn_8009C110(1);
@@ -1498,10 +1500,7 @@ void fn_8009C72C(void)
                     p.v[2].uv = uv2;
                     p.v[3].uv = uv3;
                     for (j = 0; j < 4; j++) {
-                        Vec rot = { 0.0f, 0.0f, 0.0f };
-
-                        rot.y = 3.1415927f * (f32)angle / 32768.0f;
-                        fn_800A28F4(mtx, rot);
+                        fn_800A28F4(mtx, rotation_y(3.1415927f * (f32)angle / 32768.0f));
                         for (k = 0; k < 3; k++) {
                             PSMTXMultVec(mtx, (Vec*)&tab[k][0], &p.v[0].pos);
                             PSMTXMultVec(mtx, (Vec*)&tab[k][1], &p.v[1].pos);
@@ -1536,6 +1535,15 @@ void fn_8009C6E0(void)
             }
         }
     }
+}
+
+/* Euler rotation vector (radians) for fn_800A28F4 that turns about the Y axis only. */
+static inline Vec rotation_y(f32 angle)
+{
+    Vec v = { 0.0f, 0.0f, 0.0f };
+
+    v.y = angle;
+    return v;
 }
 
 void fn_8009C598(void)
