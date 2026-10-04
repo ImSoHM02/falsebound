@@ -21,6 +21,7 @@ int HSD_Rand(void);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define ABS(x) ((x) >= 0 ? (x) : -(x))
 
 /* Ids 0xB4..0xB6 are aliases of 0xA1..0xA3. */
 #define ROSTER_ALIAS(id) \
@@ -395,6 +396,223 @@ int fn_800A5C28(int level, const MarshalDef* def, MarshalRec* rec)
     rec->aff[2] = def->aff[2];
     rec->exp = 0;
     fn_800A5A08(fn_800A5460(level), def, rec);
+    return 1;
+}
+
+int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mrec, const u8* mlevel,
+                const MonsterDef* def, const MonsterRoster* roster, MonsterStats* out)
+{
+    int terrain;
+    int level;
+    const MonsterDef* t;
+    int unk4;
+    int move_kind;
+    int unk2;
+    int energy;
+    int hp;
+    int atk;
+    int df;
+    int speed;
+    int i;
+    int bonus;
+    int bonus_side;
+    int bonus_extra;
+    int d0;
+    int d1;
+    int d2;
+    int b0;
+    int b1;
+    int b2;
+
+    terrain = fn_800A714C();
+    if (def == NULL || roster == NULL || out == NULL) {
+        if (out != NULL) {
+            fn_80090918(out, 0, sizeof(MonsterStats));
+        }
+        return 0;
+    }
+    level = fn_800A54A8(roster->exp);
+    t = def;
+    unk4 = def->unk4;
+    move_kind = def->move_kind;
+    unk2 = roster->unk2;
+    energy = roster->energy;
+    hp = roster->hp;
+    speed = def->speed;
+    atk = roster->atk;
+    df = roster->def;
+    for (i = 0; i < 3; i++, t = (const MonsterDef*) ((const u8*) t + 4)) {
+        if (t->trait[0].req_level != 0 && t->trait[0].req_level <= level) {
+            switch (t->trait[0].kind) {
+            case 0:
+                speed--;
+                break;
+            case 4:
+                move_kind = 0;
+                break;
+            case 5:
+                continue;
+            case 6:
+                if (terrain == 5) {
+                    continue;
+                }
+                break;
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+                if (terrain != 7 && terrain == t->trait[0].kind - 7) {
+                    unk2 -= 10;
+                    atk += 500;
+                    df += 500;
+                    energy++;
+                }
+                break;
+            case 14:
+                if (fn_800A7094() == 2) {
+                    unk2 -= 5;
+                    atk += 100;
+                    df += 100;
+                    energy++;
+                }
+                break;
+            case 15:
+                unk4 += 10;
+                break;
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+                break;
+            }
+        }
+    }
+
+    if (terrain == 6) {
+        bonus = fn_800A7114();
+        bonus_side = (bonus >> 4) & 1;
+        bonus_extra = (bonus >> 5) & 1;
+        if (bonus_side == side) {
+            switch (bonus & 0xF) {
+            case 0:
+                unk2 -= 20;
+                atk += 500;
+                df += 500;
+                break;
+            case 1:
+                unk2 -= 10;
+                atk += 400;
+                df += 400;
+                break;
+            case 2:
+                unk2 -= 5;
+                atk += 200;
+                df += 200;
+                break;
+            case 3:
+                atk += 100;
+                df += 100;
+                break;
+            case 4:
+                unk2 -= 5;
+                atk += 200;
+                df += 200;
+                break;
+            case 5:
+            case 6:
+                break;
+            }
+            if (bonus_extra) {
+                atk += 500;
+                df += 500;
+            }
+        }
+    }
+    if (mdef != NULL && mrec != NULL && mlevel != NULL) {
+        d0 = ABS(mrec->aff[0] - roster->aff[0]);
+        d1 = ABS(mrec->aff[1] - roster->aff[1]);
+        d2 = ABS(mrec->aff[2] - roster->aff[2]);
+        for (b0 = 4; b0 >= 0; b0--) {
+            if (d0 >= lbl_801788B8[b0]) {
+                break;
+            }
+        }
+        for (b1 = 4; b1 >= 0; b1--) {
+            if (d1 >= lbl_801788B8[b1]) {
+                break;
+            }
+        }
+        for (b2 = 4; b2 >= 0; b2--) {
+            if (d2 >= lbl_801788B8[b2]) {
+                break;
+            }
+        }
+        atk += lbl_8017876E[0][mrec->stat_a][b0];
+        df += lbl_8017876E[0][mrec->stat_a][b0];
+        hp += lbl_8017876E[1][mrec->stat_b][b1];
+        energy += lbl_8017876E[2][mrec->stat_c][b2];
+        if (mdef->ability_level != 0 && mdef->ability_level <= *mlevel) {
+            switch (mdef->ability) {
+            case 0:
+                if (move_kind == 2) {
+                    speed -= 2;
+                }
+                break;
+            case 1:
+            case 2:
+                break;
+            case 3:
+                break;
+            default:
+                break;
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        const SkillDef* sk = fn_800A5660(roster->skill[i].id);
+
+        if (sk != NULL && sk->category == 0) {
+            atk += sk->value;
+            switch (sk->sub_effect) {
+            case 4:
+                energy++;
+                unk4 += 10;
+                break;
+            }
+        }
+    }
+    out->level = level;
+    out->energy_max = MIN(MAX(energy, 1), 12);
+    out->move_kind = move_kind;
+    out->speed = MIN(MAX(speed, 0), 4);
+    out->unk3 = MIN(MAX(unk4, 0), 99);
+    out->unk4 = MIN(MAX(unk2, 1), 255);
+    out->aff[0] = roster->aff[0];
+    out->aff[1] = roster->aff[1];
+    out->aff[2] = roster->aff[2];
+    out->hp_max = MIN(MAX(hp, 0), 9999);
+    out->atk = MIN(MAX(atk, 0), 9999);
+    out->def = MIN(MAX(df, 0), 9999);
+    if (init) {
+        out->exp = roster->exp;
+        out->hp = out->hp_max;
+        out->skill[0].id = roster->skill[0].id;
+        out->skill[0].uses = roster->skill[0].uses;
+        out->skill[1].id = roster->skill[1].id;
+        out->skill[1].uses = roster->skill[1].uses;
+        out->skill[2].id = roster->skill[2].id;
+        out->skill[2].uses = roster->skill[2].uses;
+    } else {
+        if (out->hp > out->hp_max) {
+            out->hp = out->hp_max;
+        }
+    }
+    out->rating = (((roster->atk + roster->def) / 50) * (out->level * 8 + 100)) / 100;
     return 1;
 }
 
