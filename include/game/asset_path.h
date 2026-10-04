@@ -30,15 +30,19 @@
 /* Number of texture-map slots the auto allocator hands out (GX_TEXMAP0..7). */
 #define ASSET_TEXMAP_COUNT 8
 
-/* Asset kinds, the first argument of fn_8008FC84 / fn_8009005C / fn_80090AA8. */
+/*
+ * Asset kinds, the first argument of fn_8008FC84 / fn_8009005C / fn_80090AA8. A kind owns one directory
+ * of loose files and one archive (see AssetTables); (kind, sub) is the registry key and `id` of
+ * fn_8009005C is the file number inside the kind.
+ */
 typedef enum AssetKind {
-    ASSET_SYSTEM = 0,  /* Texture/0_system, sys%03d.tpl or SYSTEM.MRG: 7 named images */
-    ASSET_PICTURE = 1, /* Texture/1_picture, m%03d.tpl or PICTURE.MRG: monster and card pictures */
-    ASSET_MINIMAP = 2, /* Texture/2_minimap, map%03d.tpl or MINIMAP.MRG: 23 maps */
-    ASSET_EVENT = 3,   /* Texture/3_event, p%03d.tpl or EVENT.MRG: event pictures */
-    ASSET_EFFECT = 4,  /* Texture/4_effect (battle_effect.tpl) or EFFECT.MRG */
-    ASSET_GENERAL = 5, /* Texture/5_general, c%03d.tpl or GENERAL.MRG: 57 images */
-    ASSET_BASE = 6,    /* Texture/6_base, b%03d.tpl / s%03d.tpl or BASE.MRG */
+    ASSET_SYSTEM = 0,  /* Texture/0_system/<name>.tpl or SYSTEM.MRG: sub 0..6 = icon, loc_eff, worldmap, build, loading, title, demo */
+    ASSET_PICTURE = 1, /* Texture/1_picture/m%03d.tpl or PICTURE.MRG: id 0..9998 (monster and card pictures, 0x1240 bytes each) */
+    ASSET_MINIMAP = 2, /* Texture/2_minimap/map%03d.tpl or MINIMAP.MRG: id 0..22 (0x1240 bytes each) */
+    ASSET_EVENT = 3,   /* Texture/3_event/p%03d.tpl or EVENT.MRG: ids 0x17, 0x19, 0x65, 0xCA..0xCE, 0x190 are its nine members */
+    ASSET_EFFECT = 4,  /* Texture/4_battle/battle_effect.tpl or EFFECT.MRG: sub 0 only */
+    ASSET_GENERAL = 5, /* Texture/5_general/c%03d.tpl or GENERAL.MRG: id 0..56 (0x1840 bytes each) */
+    ASSET_BASE = 6,    /* Texture/6_base/b%03d.tpl (sub < 10, id 0..9) and s%03d.tpl (sub >= 10, id 0..7), or BASE.MRG (0x1840 bytes each) */
     ASSET_MEMORY7 = 7, /* no path of its own, only registered from memory */
     ASSET_MEMORY8 = 8  /* the text glyph pages (text.c registers a table at kind 8) */
 } AssetKind;
@@ -183,16 +187,23 @@ void fn_8008FE98(DvdRequest* req, int ok);
 int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset);
 
 /*
- * 0x8009005C: resolves the file name or the archive range of an asset (see the
- * AssetKind comments) and calls fn_8008FF08. id is the file number for the
- * numbered kinds. Returns 0 for an unknown kind, sub or id.
+ * 0x8009005C: resolves the file name or the archive range of asset (kind, sub) (see AssetKind
+ * for what sub and id mean per kind) and calls fn_8008FF08 with dest = NULL. With
+ * lbl_8018AD90.mode set the file is the kind's .MRG archive and the range is the member's offset
+ * and size (system, event and effect members come from the offset tables, the numbered kinds
+ * from id * 0x1240 / 0x1840, picture ids go through fn_800A55C0); with mode clear it is a loose
+ * file built with snprintf. Returns 0 for an unknown kind, sub or id, else fn_8008FF08's result.
  */
 s32 fn_8009005C(u8 kind, u8 sub, int id);
 
 /* 0x80090654: load callback of the PICTURE archive (fn_80090724): registers its 178 images as ASSET_PICTURE subs 0..177. */
 void fn_80090654(DvdRequest* req, int ok);
 
-/* 0x80090724: reads the whole PICTURE archive into dest (kind must be 0). Returns 1 when queued. */
+/*
+ * 0x80090724: reads the whole PICTURE.MRG into dest; fn_80090654 then registers its images. Only
+ * kind == 0 does anything (the value travels to the callback as the request's user word). Returns 1
+ * when queued.
+ */
 int fn_80090724(u8 kind, void* dest);
 
 /* 0x80090790: unlinks and frees an asset entry (and its buffer when the entry owns it). Returns 1 on success. */
