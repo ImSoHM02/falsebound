@@ -15,6 +15,8 @@
 
 #include <dolphin/types.h>
 #include <game/card.h>
+#include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/wobj.h>
 
 struct HSD_JObj;
 struct HSD_CObj;
@@ -94,18 +96,19 @@ GAME_STATIC_ASSERT(assert_ModelSlot_unk118, GAME_OFFSETOF(ModelSlot, unk118) == 
 GAME_STATIC_ASSERT(assert_ModelSlot_state, GAME_OFFSETOF(ModelSlot, state) == 0x208);
 
 /*
- * Camera slot, 0x6C bytes, two of them at 0x801BA8B4: [0] the 3D scene camera,
- * [1] the orthographic HUD camera. The first 0x40 bytes are a private copy of
- * an HSD_CObjDesc (static template at 0x800EC328 for [0], 0x800EC408 for [1]),
- * followed by the eye and interest WObj descriptors it points to.
+ * Camera slot, 0x6C bytes, two of them at 0x801BA8B4: [0] the 3D scene camera
+ * (frustum projection), [1] the orthographic HUD camera. The first 0x40 bytes
+ * are a private copy of an HSD_CObjDesc (built from a const template in
+ * .rodata by fn_800947E4 for [0] and fn_80094584 for [1]), followed by the eye
+ * and interest WObj descriptors that the copy points to (+0x18 and +0x1C).
  * fn_80094460(n) selects slot n and makes its camera current (returns 0 if none).
  */
 typedef struct CamSlot {
-    /* 0x00 */ u8 cobj_desc[0x40];       /* HSD_CObjDesc */
-    /* 0x40 */ u8 eye_wobj_desc[0x14];   /* HSD_WObjDesc: class name, x, y, z, robj */
-    /* 0x54 */ u8 interest_wobj_desc[0x14];
+    /* 0x00 */ HSD_CObjDesc cobj_desc;
+    /* 0x40 */ HSD_WObjDesc eye_wobj_desc;      /* class name, x, y, z, robj */
+    /* 0x54 */ HSD_WObjDesc interest_wobj_desc;
     /* 0x68 */ struct HSD_CObj* cobj;
-} CamSlot;                               /* size 0x6C */
+} CamSlot;                                      /* size 0x6C */
 GAME_STATIC_ASSERT(assert_sizeof_CamSlot, sizeof(CamSlot) == 0x6C);
 
 /*
