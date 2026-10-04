@@ -75,8 +75,6 @@ int fn_8009FAD4(Draw2DQuad* quad, int count);
 void fn_800A0C3C(Draw2DQuad* quad);
 int fn_800A2768(Vec3* position, MtxPtr view, Vec3* out, f32* depth);
 
-static void fn_800A3FB0(HSD_Shadow* shadow, u8 intensity);
-
 static f32 lbl_801BC6B8 = 0;
 static s32 lbl_801BC6BC = 0;
 static GameLight g_lights[LIGHT_SLOT_COUNT];
@@ -378,6 +376,14 @@ HSD_Shadow* fn_800A4004(int active, int ortho, u8* rgb)
     return fn_800A3E58(active, ortho, rgb, 0x200, 0x200);
 }
 
+static void fn_800A3FB0(HSD_Shadow* shadow, u8 intensity)
+{
+    if (shadow == NULL) {
+        __assert("shadow.h", 99, "shadow");
+    }
+    shadow->intensity = intensity;
+}
+
 HSD_Shadow* fn_800A3E58(int active, int ortho, u8* rgb, u16 width, u16 height)
 {
     HSD_Shadow* shadow;
@@ -402,14 +408,6 @@ HSD_Shadow* fn_800A3E58(int active, int ortho, u8* rgb, u16 width, u16 height)
         }
     }
     return shadow;
-}
-
-static void fn_800A3FB0(HSD_Shadow* shadow, u8 intensity)
-{
-    if (shadow == NULL) {
-        __assert("shadow.h", 99, "shadow");
-    }
-    shadow->intensity = intensity;
 }
 
 GameLight* fn_800A3E1C(int slot)
