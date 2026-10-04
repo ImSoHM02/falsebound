@@ -23,6 +23,18 @@ Status: **approved by the user (2026-10-04).** Start with step 1 (calibration), 
    5. Gameplay: region A mode units, `game/card_data.c`, `game/effect.c`, the remaining `unit_*` files, and the sound driver.
 4. **Fallback.** A function that misses the attempt cap stays `NonMatching`, but its C must be functionally equivalent so the PC port can still use it. Record it in `docs/hard-functions.md`.
 
+## Early port spike (user decision, 2026-10-05)
+
+The port does not wait for a 100% match. Functionally equivalent C is enough for the PC build, so a port spike runs early, in parallel with matching, to surface blockers while they can still change how the remaining decomp code is written.
+
+- **When:** after the in-flight branches (`light.c`, `text.c`, `save.c`, `gxstate.c` batch 2) are merged and `model.c` has functionally equivalent C for every function. The core units the spike needs (`main.c`, `sys_init.c`, `pad.c`, `camera.c`, `fog.c`, `dvd_file.c`, `gxstate.c`, `model.c`) will be done or nearly done by then. Run it as one `port-worker` alongside the matching workers, inside the 4-5 worker limit.
+- **Goals:**
+  1. Build the matched and equivalent game units plus HSD for PC against Aurora (the SDK is replaced by Aurora; Aurora's GX runs on WebGPU/Dawn, which provides the Vulkan, Direct3D 12 and Metal backends, so there's no Vulkan renderer to write).
+  2. Load one HSD `.dat` archive on PC and decide how to handle 32-bit pointers in relocated archive data (build a 32-bit executable, or rewrite the loaders for 64-bit).
+  3. Decide how to handle big-endian game data (byte-swapping at load time versus in accessors).
+  4. List what else blocks booting: REL effect modules to link statically, SDK calls Aurora lacks, EFB copies and render-to-texture.
+- **Output:** a short report with the decisions for the user to approve, plus any rules the decomp workers should follow from then on (for example, avoiding assumptions that break on 64-bit). Port-layer code is reviewed by the user before merge (`CLAUDE.md`).
+
 ## Inputs for workers
 
 - `include/game/*.h` and `docs/game-structs.md`: recovered types, globals and scene roles.
