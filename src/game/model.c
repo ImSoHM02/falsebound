@@ -2786,11 +2786,108 @@ void fn_8009A924(HSD_JObj* jobj, HSD_TObjDesc* desc)
     }
 }
 
+/*
+ * The game's two HSD MObj subclasses ("custom_hsd_mobj0", "custom_hsd_mobj1", registered in the
+ * "custom_class_library"): an HSD_MObj with the owning ModelSlot stored behind it. mobj0 records the slot that
+ * fn_8009AF68 is building (lbl_801BA9A8) when the MObj is loaded, mobj1 additionally builds the colour/blend effect
+ * of the slot (blend_b_cur, color_b_cur) into the MObj's TEV expression.
+ */
+typedef struct ModelMObj {
+    /* 0x00 */ HSD_MObj parent;
+    /* 0x20 */ ModelSlot* slot;
+} ModelMObj; /* size 0x24 */
+
+/* make_texp of "custom_hsd_mobj1": the parent's expression combined with the slot's colour (blend_b_cur: 0 modulate, 1 add, 2 subtract, 3 reverse subtract, 4 none). */
+HSD_TExp* fn_8009AA04(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list)
+{
+    HSD_TExp* orig;
+    HSD_TExp* texp;
+    ModelSlot* slot;
+    s32 blend;
+    HSD_TExp* cnst;
+
+    texp = hsdMObj.make_texp(mobj, tobj_top, list);
+    orig = texp;
+    slot = ((ModelMObj*) mobj)->slot;
+    if (slot != NULL) {
+        blend = slot->blend_b_cur;
+        if (blend != 4) {
+            cnst = HSD_TExpCnst(&slot->color_b_cur, HSD_TE_RGB, HSD_TE_U8, list);
+            texp = HSD_TExpTev(list);
+            switch (blend) {
+            case 0:
+                HSD_TExpColorOp(texp, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpAlphaOp(texp, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpColorIn(texp, HSD_TE_0, NULL, HSD_TE_RGB, orig, HSD_TE_RGB, cnst, HSD_TE_0, NULL);
+                HSD_TExpAlphaIn(texp, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_A, orig);
+                break;
+            case 1:
+                HSD_TExpColorOp(texp, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpAlphaOp(texp, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpColorIn(texp, HSD_TE_RGB, orig, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_RGB, cnst);
+                HSD_TExpAlphaIn(texp, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_A, orig);
+                break;
+            case 2:
+                HSD_TExpColorOp(texp, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpAlphaOp(texp, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpColorIn(texp, HSD_TE_RGB, cnst, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_RGB, orig);
+                HSD_TExpAlphaIn(texp, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_A, orig);
+                break;
+            case 3:
+                HSD_TExpColorOp(texp, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpAlphaOp(texp, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpColorIn(texp, HSD_TE_RGB, orig, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_RGB, cnst);
+                HSD_TExpAlphaIn(texp, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_A, orig);
+                break;
+            default:
+                HSD_TExpColorOp(texp, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpAlphaOp(texp, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1);
+                HSD_TExpColorIn(texp, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_RGB, orig);
+                HSD_TExpAlphaIn(texp, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_0, NULL, HSD_TE_A, orig);
+                break;
+            }
+        }
+    }
+    return texp;
+}
+
+extern HSD_MObjInfo lbl_8018AEA0; /* "custom_hsd_mobj0" */
+extern HSD_MObjInfo lbl_8018AEF4; /* "custom_hsd_mobj1" */
+
+/* Class init of "custom_hsd_mobj1" (child of mobj0): overrides make_texp. */
+void fn_8009AD58(void)
+{
+    hsdInitClassInfo(&lbl_8018AEF4.parent, &lbl_8018AEA0.parent, "custom_class_library", "custom_hsd_mobj1", 0x54, 0x24);
+    lbl_8018AEF4.make_texp = fn_8009AA04;
+}
+
+/* load of "custom_hsd_mobj0": the parent's load, then remember the slot that is being built. */
+int fn_8009ADB4(HSD_MObj* mobj, HSD_MObjDesc* desc)
+{
+    int result = hsdMObj.load(mobj, desc);
+
+    if (result != 0) {
+        return result;
+    }
+    ((ModelMObj*) mobj)->slot = lbl_801BA9A8;
+    return 0;
+}
+
+/* Class init of "custom_hsd_mobj0" (child of hsdMObj): overrides load. */
+void fn_8009AE0C(void)
+{
+    hsdInitClassInfo(&lbl_8018AEA0.parent, &hsdMObj.parent, "custom_class_library", "custom_hsd_mobj0", 0x54, 0x24);
+    lbl_8018AEA0.load = fn_8009ADB4;
+}
+
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
 ModelAux g_model_aux[MODEL_AUX_COUNT];
 Vec lbl_801BA9B0[2];
 s32 lbl_801BA9AC;
 ModelSlot* lbl_801BA9A8;
+
+HSD_MObjInfo lbl_8018AEA0 = { { { fn_8009AE0C } } };
+HSD_MObjInfo lbl_8018AEF4 = { { { fn_8009AD58 } } };
 
 GXColor lbl_8018C13C = { 0x80, 0x80, 0x80, 0x80 };

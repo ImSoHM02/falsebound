@@ -407,6 +407,8 @@ void fn_8009A59C(HSD_MatAnimJoint* joint, f32* max);   /* the same for a materia
 void fn_8009A758(HSD_AnimJoint* joint, f32* max);      /* the same for a joint animation tree */
 void fn_8009A7E8(HSD_Joint* joint);                    /* give every material of the (still unlinked) joint tree a pixel engine descriptor (default table lbl_8018AF4C) */
 void fn_8009A924(HSD_JObj* jobj, struct _HSD_TObjDesc* desc);  /* add a TObj made from desc to every material of the tree (after recompiling its TEV) */
+void fn_8009AD58(void);                                /* class init of "custom_hsd_mobj1" (HSD_MObjInfo lbl_8018AEF4): make_texp = fn_8009AA04 */
+void fn_8009AE0C(void);                                /* class init of "custom_hsd_mobj0" (lbl_8018AEA0): load = fn_8009ADB4 */
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep); /* draw one model now; 1 = drawn (or nothing to do), 0 = pass unavailable */
 void fn_800996B8(u32 req);                         /* GfxCmd callback: replay the queued ModelDrawReq (as u32) and free it */
