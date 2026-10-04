@@ -16,3 +16,5 @@ force_active:
   - fn_8009312C # camera.c
   - fn_800933BC # camera.c
   - fn_80093470 # camera.c
+  - fn_80095D6C # model.c, called only from effect modules
+  - fn_8009786C # model.c

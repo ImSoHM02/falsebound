@@ -148,17 +148,17 @@ s32 fn_8009BE24(s32 slot)
     }
     m->blend_a = 0;
     m->blend_b = 4;
-    m->load_requested = 0;
+    m->released = 0;
     m->loading = 0;
     m->visible = 0;
-    m->f211_04 = 1;
-    m->f211_02 = 1;
-    m->f211_01 = 0;
-    m->f212_80 = 0;
-    m->f212_40 = 0;
-    m->f212_20 = 1;
-    m->f212_10 = 0;
-    m->f212_08 = 0;
+    m->track_bounds = 1;
+    m->cull = 1;
+    m->blob_shadow = 0;
+    m->user_flag = 0;
+    m->shadow_pass = 0;
+    m->fog = 1;
+    m->paused = 0;
+    m->has_mask = 0;
     fn_8009BD44(m);
     fn_80096C5C(&m->anim);
     return 1;
@@ -173,15 +173,15 @@ void fn_8009BD44(ModelSlot* m)
         m->anim_length[i] = 0;
     }
     m->joint_count = -1;
-    m->unk80 = -1;
+    m->pobj_count = -1;
     m->cur_set = -1;
-    m->f212_04 = 1;
-    m->f212_02 = 1;
-    m->f212_01 = 0;
-    m->f213_80 = 1;
+    m->no_anim = 1;
+    m->pose_overridden = 1;
+    m->stepping = 0;
+    m->bounds_dirty = 1;
     m->bounds_valid = 0;
     for (i = 0; i < 16; i++) {
-        m->unkF8[i] = 0x7FFF;
+        m->attach_joint[i] = 0x7FFF;
     }
     {
         GXColor zero = { 0, 0, 0, 0 };
@@ -215,7 +215,7 @@ s32 fn_8009BC54(s32 slot, s32 model_id)
     }
     fn_8009A2DC(m);
     m->state = -1;
-    m->load_requested = 1;
+    m->released = 1;
     m->model_id = model_id;
     m->model_index = fn_800A55C0(model_id);
     return 1;
@@ -266,8 +266,8 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                     slot = i + 0x14;
                     m = g_model_slots[slot];
                     if (m != NULL) {
-                        m->load_requested = 0;
-                        m->f211_40 = 0;
+                        m->released = 0;
+                        m->owns_file = 0;
                         m->loading = 1;
                     }
                 }
@@ -303,8 +303,8 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                     slot = i + 0x14;
                     m = g_model_slots[slot];
                     if (m != NULL) {
-                        m->load_requested = 0;
-                        m->f211_40 = 0;
+                        m->released = 0;
+                        m->owns_file = 0;
                         m->loading = 1;
                     }
                 }
@@ -479,13 +479,13 @@ s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset)
     }
     fn_8009A2DC(m);
     m->state = -1;
-    m->load_requested = 0;
+    m->released = 0;
     prev = fn_80092404(1);
     if (fn_80092740(slot, 0, path, dest, size, offset, fn_8009B20C, (void*) slot) == NULL) {
         fn_80092404(prev);
         return 0;
     }
-    m->f211_40 = !dest;
+    m->owns_file = !dest;
     m->loading = 1;
     fn_80092404(prev);
     return 1;
@@ -578,8 +578,8 @@ s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
     m->jobj = fn_8009AE68(m->scene_data);
     m->joint_count = 0;
     fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, -1, &m->joint_count, NULL);
-    m->unk80 = 0;
-    fn_8009514C(m->jobj != NULL ? m->jobj->child : NULL, NULL, &m->unk80, fn_80095318);
+    m->pobj_count = 0;
+    fn_8009514C(m->jobj != NULL ? m->jobj->child : NULL, NULL, &m->pobj_count, fn_80095318);
     for (i = 0; i < 9; i++) {
         if (m->anim_length[i] != 0) {
             m->anim.set[0] = i;
@@ -587,7 +587,7 @@ s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
         }
     }
     if (m->anim_length[m->anim.set[0]] != 0) {
-        m->f212_04 = 0;
+        m->no_anim = 0;
     }
     return 1;
 }
@@ -905,7 +905,7 @@ HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, H
 /* Drops everything the slot holds (archive buffer, camera, lights, joint tree). 1 = it had been loaded. */
 s32 fn_8009A2DC(ModelSlot* m)
 {
-    if (m->f211_40 && (u32) m->file >= (u32) (game_arena_base + 0xD38000)) {
+    if (m->owns_file && (u32) m->file >= (u32) (game_arena_base + 0xD38000)) {
         game_free(m->file);
     }
     m->file = NULL;
@@ -990,24 +990,24 @@ s32 fn_80099DB4(s32 slot)
     if (m->jobj != NULL) {
         a = &m->anim;
         xf = &m->xform;
-        if (m->f212_02) {
+        if (m->pose_overridden) {
             fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
             fn_80098130(m);
-            m->f212_02 = 0;
-            m->f213_80 = 1;
+            m->pose_overridden = 0;
+            m->bounds_dirty = 1;
         }
-        if (!m->f212_10) {
-            fn_800986C0(m, a, m->f212_01);
+        if (!m->paused) {
+            fn_800986C0(m, a, m->stepping);
             if (a->dir == 1) {
-                m->f212_01 = 1;
+                m->stepping = 1;
             }
         }
-        if (m->f213_80) {
+        if (m->bounds_dirty) {
             m->bounds_valid = 0;
             for (k = 0; k < 16; k++) {
-                m->unkF8[k] &= 0x7FFF;
+                m->attach_joint[k] &= 0x7FFF;
             }
-            m->f213_80 = 0;
+            m->bounds_dirty = 0;
         }
         HSD_JObjSetScale(m->jobj, &xf->scale);
         HSD_JObjSetRotation(m->jobj, (Quaternion*) &xf->rot);
@@ -1019,32 +1019,32 @@ s32 fn_80099DB4(s32 slot)
         }
         small = least >= 0.0f ? least : -least;
         if (small > 0.000001f) {
-            if (fn_8009562C(slot, 1, &m->unk1D8) != 0) {
-                if (m->f211_04) {
+            if (fn_8009562C(slot, 1, &m->center) != 0) {
+                if (m->track_bounds) {
                     counter = 0;
-                    lbl_801BA9B0[0] = m->unk1D8;
-                    lbl_801BA9B0[1] = m->unk1D8;
+                    lbl_801BA9B0[0] = m->center;
+                    lbl_801BA9B0[1] = m->center;
                     fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, -1, &counter, fn_80099090);
-                    m->unk1E4[0] = lbl_801BA9B0[0];
-                    m->unk1E4[1] = lbl_801BA9B0[1];
+                    m->bounds[0] = lbl_801BA9B0[0];
+                    m->bounds[1] = lbl_801BA9B0[1];
                 }
                 m->bounds_valid = 1;
             } else {
                 m->bounds_valid = 0;
             }
             for (i = 0; i < 16; i++) {
-                if ((m->unkF8[i] & 0x7FFF) < 0x7FFF) {
-                    if (fn_8009562C(slot, m->unkF8[i] & 0x7FFF, &m->unk118[i]) != 0) {
-                        m->unkF8[i] |= 0x8000;
+                if ((m->attach_joint[i] & 0x7FFF) < 0x7FFF) {
+                    if (fn_8009562C(slot, m->attach_joint[i] & 0x7FFF, &m->attach_pos[i]) != 0) {
+                        m->attach_joint[i] |= 0x8000;
                     } else {
-                        m->unkF8[i] &= 0x7FFF;
+                        m->attach_joint[i] &= 0x7FFF;
                     }
                 }
             }
         } else {
             m->bounds_valid = 0;
             for (k = 0; k < 16; k++) {
-                m->unkF8[k] &= 0x7FFF;
+                m->attach_joint[k] &= 0x7FFF;
             }
         }
     }
@@ -1125,8 +1125,8 @@ s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXCol
     if (mask != NULL) {
         fn_80095500(req.mask, mask, 0x20);
         req.has_mask = 1;
-    } else if (m->f212_08) {
-        fn_80095500(req.mask, m->unkD8, 0x20);
+    } else if (m->has_mask) {
+        fn_80095500(req.mask, m->mask, 0x20);
         req.has_mask = 1;
     } else {
         req.has_mask = 0;
@@ -1198,7 +1198,7 @@ s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
     if (sorted != 0) {
         if (pos == NULL) {
             if (m->bounds_valid) {
-                center = m->unk1D8;
+                center = m->center;
                 pos = &center;
                 center.x += copy->xform.pos.x - m->xform.pos.x;
                 center.y += copy->xform.pos.y - m->xform.pos.y;
@@ -1266,7 +1266,7 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
     Vec joint;
     Vec* at;
 
-    if (m->f212_40 && fn_800A2C24() != 0) {
+    if (m->shadow_pass && fn_800A2C24() != 0) {
         shadow = 1;
     }
     shadow = shadow != 0;
@@ -1312,27 +1312,27 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
         fn_80098C28(1);
         fn_80098C0C();
     }
-    if (!m->f212_04) {
+    if (!m->no_anim) {
         if (anim != NULL) {
             fn_80098618(m, anim->set[0], anim->chan[0].frame, 0.0f);
             fn_80098130(m);
             fn_800986C0(m, anim, 0);
-            m->f212_02 = 1;
-        } else if (m->f212_02) {
+            m->pose_overridden = 1;
+        } else if (m->pose_overridden) {
             fn_80098618(m, m->anim.set[0], m->anim.chan[0].frame, 0.0f);
             fn_80098130(m);
             fn_800986C0(m, &m->anim, 0);
-            m->f212_02 = 0;
-            m->f213_80 = 1;
+            m->pose_overridden = 0;
+            m->bounds_dirty = 1;
         }
     }
     if (capture != 0) {
         fn_80098F84(cb, keep);
     }
-    if (mask == NULL && m->f212_08) {
-        mask = m->unkD8;
+    if (mask == NULL && m->has_mask) {
+        mask = m->mask;
     }
-    if (m->f212_20) {
+    if (m->fog) {
         fn_800A4CD8();
     }
     if (mask != NULL) {
@@ -1358,7 +1358,7 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
     if (mask != NULL) {
         fn_80095398(slot, NULL, 0);
     }
-    if (m->f212_20) {
+    if (m->fog) {
         fn_800A4CB0();
     }
     if (capture != 0) {
@@ -1979,7 +1979,7 @@ s32 fn_800979D0(s32 slot)
     if (fn_800970D0(slot) == 0) {
         return 0;
     }
-    if (!m->f211_01) {
+    if (!m->blob_shadow) {
         return 0;
     }
     if (fn_800961AC(slot, bounds) != 0) {
@@ -2107,7 +2107,7 @@ s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* col
         }
         center = (Vec*) xform;
         if (m->bounds_valid) {
-            center = &m->unk1D8;
+            center = &m->center;
         }
         aux->center = *center;
         aux->xform = *xform;
@@ -2225,7 +2225,7 @@ s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
     if (m->category != 0) {
         return 1;
     }
-    if (!m->f211_02) {
+    if (!m->cull) {
         return 1;
     }
     if (fn_80095CF8(slot, &pos) != 0) {
@@ -2343,7 +2343,7 @@ s32 fn_80096F14(s32 slot, s32 on)
     if (m == NULL) {
         return 0;
     }
-    m->f211_04 = on != 0;
+    m->track_bounds = on != 0;
     return 1;
 }
 
@@ -2358,7 +2358,7 @@ s32 fn_80096EC0(s32 slot, s32 on)
     if (m == NULL) {
         return 0;
     }
-    m->f211_02 = on != 0;
+    m->cull = on != 0;
     return 1;
 }
 
@@ -2373,7 +2373,7 @@ s32 fn_80096E6C(s32 slot, s32 on)
     if (m == NULL) {
         return 0;
     }
-    m->f211_01 = on != 0;
+    m->blob_shadow = on != 0;
     return 1;
 }
 
@@ -2388,7 +2388,7 @@ s32 fn_80096E18(s32 slot, s32 on)
     if (m == NULL) {
         return 0;
     }
-    m->f212_80 = on != 0;
+    m->user_flag = on != 0;
     return 1;
 }
 
@@ -2403,7 +2403,7 @@ s32 fn_80096DC8(s32 slot)
     if (m == NULL) {
         return 0;
     }
-    return m->f212_80 != 0;
+    return m->user_flag != 0;
 }
 
 s32 fn_80096D74(s32 slot, s32 on)
@@ -2417,7 +2417,7 @@ s32 fn_80096D74(s32 slot, s32 on)
     if (m == NULL) {
         return 0;
     }
-    m->f212_40 = on != 0;
+    m->shadow_pass = on != 0;
     return 1;
 }
 
@@ -2432,7 +2432,7 @@ s32 fn_80096D20(s32 slot, s32 on)
     if (m == NULL) {
         return 0;
     }
-    m->f212_20 = on != 0;
+    m->fog = on != 0;
     return 1;
 }
 
@@ -2447,7 +2447,7 @@ s32 fn_80096CCC(s32 slot, s32 on)
     if (m == NULL) {
         return 0;
     }
-    m->f212_10 = on != 0;
+    m->paused = on != 0;
     return 1;
 }
 
@@ -2541,7 +2541,7 @@ s32 fn_8009699C(s32 slot, s32 set, s32 duration)
     if (m == NULL) {
         return 0;
     }
-    if (m->f212_04) {
+    if (m->no_anim) {
         return 0;
     }
     a = &m->anim;
@@ -2565,8 +2565,8 @@ s32 fn_8009699C(s32 slot, s32 set, s32 duration)
         a->fade_len = duration;
         a->fade_pos = 0;
         a->unk1E = 0;
-        m->f212_02 = 1;
-        m->f212_01 = 0;
+        m->pose_overridden = 1;
+        m->stepping = 0;
     } else {
         return 0;
     }
@@ -2595,7 +2595,7 @@ s32 fn_80096804(s32 slot, s32 duration)
     if (m == NULL) {
         return 0;
     }
-    if (m->f212_04) {
+    if (m->no_anim) {
         return 0;
     }
     a = &m->anim;
@@ -2612,8 +2612,8 @@ s32 fn_80096804(s32 slot, s32 duration)
         a->fade_len = duration;
         a->fade_pos = a->fade_len - a->fade_pos;
         a->unk1E = 0;
-        m->f212_02 = 1;
-        m->f212_01 = 0;
+        m->pose_overridden = 1;
+        m->stepping = 0;
     } else {
         return 0;
     }
@@ -2639,7 +2639,7 @@ s32 fn_800966B8(s32 slot, s32 set)
     if (m == NULL) {
         return 0;
     }
-    if (m->f212_04) {
+    if (m->no_anim) {
         return 0;
     }
     a = &m->anim;
@@ -2658,8 +2658,8 @@ s32 fn_800966B8(s32 slot, s32 set)
         }
         a->chan[0].weight = 1.0f;
         a->unk1E = 0;
-        m->f212_02 = 1;
-        m->f212_01 = 0;
+        m->pose_overridden = 1;
+        m->stepping = 0;
     } else {
         return 0;
     }
@@ -2790,7 +2790,7 @@ s32 fn_800962FC(s32 slot, s32 channel, f32 frame)
     if (m == NULL) {
         return 0;
     }
-    if (m->f212_04) {
+    if (m->no_anim) {
         return 0;
     }
     set = m->anim.set[channel];
@@ -2807,8 +2807,8 @@ s32 fn_800962FC(s32 slot, s32 channel, f32 frame)
         }
         m->anim.chan[channel].frame = frame;
         if (channel == 0) {
-            m->f212_02 = 1;
-            m->f212_01 = 0;
+            m->pose_overridden = 1;
+            m->stepping = 0;
         }
     } else {
         return 0;
@@ -2844,9 +2844,9 @@ s32 fn_800961AC(s32 slot, Vec* out)
     if (m == NULL) {
         return 0;
     }
-    if (m->f211_04 && m->bounds_valid) {
-        out[0] = m->unk1E4[0];
-        out[1] = m->unk1E4[1];
+    if (m->track_bounds && m->bounds_valid) {
+        out[0] = m->bounds[0];
+        out[1] = m->bounds[1];
         return 1;
     }
     return fn_80096068(slot, out);
@@ -2896,14 +2896,14 @@ f32 fn_80095ED0(s32 slot)
     if (m == NULL) {
         return -1.0f;
     }
-    if (m->f211_04 && m->bounds_valid) {
+    if (m->track_bounds && m->bounds_valid) {
         radius = 1.0f;
-        a = ((m->unk1E4[0].x - m->unk1D8.x) >= 0.0f) ? (m->unk1E4[0].x - m->unk1D8.x) : -(m->unk1E4[0].x - m->unk1D8.x);
-        b = ((m->unk1E4[0].y - m->unk1D8.y) >= 0.0f) ? (m->unk1E4[0].y - m->unk1D8.y) : -(m->unk1E4[0].y - m->unk1D8.y);
-        c = ((m->unk1E4[0].z - m->unk1D8.z) >= 0.0f) ? (m->unk1E4[0].z - m->unk1D8.z) : -(m->unk1E4[0].z - m->unk1D8.z);
-        d = ((m->unk1E4[1].x - m->unk1D8.x) >= 0.0f) ? (m->unk1E4[1].x - m->unk1D8.x) : -(m->unk1E4[1].x - m->unk1D8.x);
-        e = ((m->unk1E4[1].y - m->unk1D8.y) >= 0.0f) ? (m->unk1E4[1].y - m->unk1D8.y) : -(m->unk1E4[1].y - m->unk1D8.y);
-        f = ((m->unk1E4[1].z - m->unk1D8.z) >= 0.0f) ? (m->unk1E4[1].z - m->unk1D8.z) : -(m->unk1E4[1].z - m->unk1D8.z);
+        a = ((m->bounds[0].x - m->center.x) >= 0.0f) ? (m->bounds[0].x - m->center.x) : -(m->bounds[0].x - m->center.x);
+        b = ((m->bounds[0].y - m->center.y) >= 0.0f) ? (m->bounds[0].y - m->center.y) : -(m->bounds[0].y - m->center.y);
+        c = ((m->bounds[0].z - m->center.z) >= 0.0f) ? (m->bounds[0].z - m->center.z) : -(m->bounds[0].z - m->center.z);
+        d = ((m->bounds[1].x - m->center.x) >= 0.0f) ? (m->bounds[1].x - m->center.x) : -(m->bounds[1].x - m->center.x);
+        e = ((m->bounds[1].y - m->center.y) >= 0.0f) ? (m->bounds[1].y - m->center.y) : -(m->bounds[1].y - m->center.y);
+        f = ((m->bounds[1].z - m->center.z) >= 0.0f) ? (m->bounds[1].z - m->center.z) : -(m->bounds[1].z - m->center.z);
         if (radius < a) {
             radius = a;
         }
@@ -3014,7 +3014,7 @@ s32 fn_80095CF8(s32 slot, Vec* out)
         return 0;
     }
     if (out != NULL) {
-        *out = m->unk1D8;
+        *out = m->center;
     }
     return 1;
 }
@@ -3211,7 +3211,7 @@ s32 fn_80095844(s32 slot, s32 index, s32 value)
     if (fn_800970D0(slot) == 0) {
         return 0;
     }
-    m->unkF8[index] = value;
+    m->attach_joint[index] = value;
     return 1;
 }
 
@@ -3232,11 +3232,11 @@ s32 fn_8009575C(s32 slot, s32 index, Vec* out)
     if (fn_800970D0(slot) == 0) {
         return 0;
     }
-    if (!(m->unkF8[index] & 0x8000)) {
+    if (!(m->attach_joint[index] & 0x8000)) {
         return 0;
     }
     if (out != NULL) {
-        *out = m->unk118[index];
+        *out = m->attach_pos[index];
     }
     return 1;
 }
@@ -3290,11 +3290,11 @@ s32 fn_80095584(s32 slot, u8* mask)
         return 0;
     }
     if (mask != NULL) {
-        fn_80095500(m->unkD8, mask, 0x20);
-        m->f212_08 = 1;
+        fn_80095500(m->mask, mask, 0x20);
+        m->has_mask = 1;
     } else {
-        fn_80090918(m->unkD8, 0, 0x20);
-        m->f212_08 = 0;
+        fn_80090918(m->mask, 0, 0x20);
+        m->has_mask = 0;
     }
     return 1;
 }
@@ -3322,9 +3322,9 @@ s32 fn_80095478(s32 slot, u8* out)
         return 0;
     }
     if (out != NULL) {
-        fn_80095500(out, m->unkD8, 0x20);
+        fn_80095500(out, m->mask, 0x20);
     }
-    return m->f212_08 != 0;
+    return m->has_mask != 0;
 }
 
 s32 fn_80095398(s32 slot, u8* mask, s32 set_flags)
