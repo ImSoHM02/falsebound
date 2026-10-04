@@ -1330,16 +1330,16 @@ int fn_800A7814(int side, int id)
 
 int fn_800A789C(int set, int index)
 {
-    const BattleSetup* b;
-    const UnitSetup* u;
-    const UnitSetupMonster* mon;
-    MarshalRec* mr;
-    MonsterRoster* roster;
-    const MonsterDef* def;
-    const SkillDef* sk;
-    int i;
     int k;
+    int j;
+    const BattleSetup* b;
+    const SkillDef* sk;
+    const UnitSetup* u;
+    MonsterRoster* roster;
+    int i;
     int s;
+    const MonsterDef* def;
+    const UnitSetupMonster* mon;
     int id;
     int sid;
 
@@ -1355,9 +1355,9 @@ int fn_800A789C(int set, int index)
     for (i = 0; i < ROSTER_COUNT; i++) {
         fn_800A66F4(1, fn_800A58D4(i), fn_800A6C94(1, i));
     }
-    for (i = 0; i < MARSHAL_SLOTS; i++) {
-        fn_800A75D8(1, i, 0);
-        fn_800A6AE8(1, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+    for (j = 0; j < MARSHAL_SLOTS; j++) {
+        fn_800A75D8(1, j, 0);
+        fn_800A6AE8(1, j, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
     }
     b = &lbl_8015AE80[set][index];
     u = &b->foe;
@@ -1586,14 +1586,15 @@ void fn_800A7F74(int flags)
 void fn_800A8280(void)
 {
     int story = fn_800A7218();
+    int j;
     u8 clear = fn_800A6D1C();
-    int cleared = 0;
-    int i;
-    int k;
-    int id;
-    int bonus;
     const UnitSetup* u;
+    int bonus;
+    int k;
+    int i;
     const UnitSetupMonster* mon;
+    int id;
+    int cleared = 0;
 
     for (i = 0; i < STORY_COUNT; i++) {
         if (clear & (1 << i)) {
@@ -1618,13 +1619,13 @@ void fn_800A8280(void)
             }
         }
     }
-    for (i = 0; i < MARSHAL_SLOTS; i++) {
-        fn_800A75D8(0, i, 0);
-        fn_800A7228(0, i, MARSHAL_UNDEPLOYED);
+    for (j = 0; j < MARSHAL_SLOTS; j++) {
+        fn_800A75D8(0, j, 0);
+        fn_800A7228(0, j, MARSHAL_UNDEPLOYED);
     }
-    for (i = 0; i < ROSTER_COUNT; i++) {
-        fn_800A6C94(0, i);
-        fn_800A73AC(0, i, ROSTER_UNASSIGNED);
+    for (j = 0; j < ROSTER_COUNT; j++) {
+        fn_800A6C94(0, j);
+        fn_800A73AC(0, j, ROSTER_UNASSIGNED);
     }
     fn_800A6E80();
 }
