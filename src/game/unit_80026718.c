@@ -12,7 +12,7 @@ void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
 void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, int alpha);
 void fn_800ACAE4(int a, GXColor* color, f32 x, f32 y, f32 w, f32 h, f32 ih, f32 iw, f32 iy, f32 ix);
 u32 fn_8009D960(void);
-GfxOT* fn_800A1998(void);
+SkillDef* fn_800A5660(int id);
 
 /*@@ TestBit */
 int TestBit(u32 flags, int bit)
@@ -306,6 +306,90 @@ int fn_8002CB6C(f32* p, f32 limit, f32 step)
     }
     *p = limit;
     return 0;
+}
+
+/*@@ fn_8002B888 */
+void* fn_8002B888(void)
+{
+    return game_arena_base + 0x148000;
+}
+
+/*@@ fn_8002B86C */
+void* fn_8002B86C(void)
+{
+    return (void*) (((u32) game_arena_base + 0x15213F) & ~0x1F);
+}
+
+/*@@ fn_8002B848 */
+MissionScript* fn_8002B848(void)
+{
+    return (MissionScript*) ((((u32) game_arena_base + 0x15213F) & ~0x1F) + 0x61F & ~0x1F);
+}
+
+/*@@ fn_8002B818 */
+ScriptCmd* fn_8002B818(int index)
+{
+    return (ScriptCmd*) ((u32) fn_8002B848() + 0x130 + index * 0x10);
+}
+
+/*@@ fn_8002B7EC */
+void* fn_8002B7EC(void)
+{
+    return (void*) (((((((u32) game_arena_base + 0x15213F) & ~0x1F) + 0x61F) & ~0x1F) + 0x414F) & ~0x1F);
+}
+
+/*@@ fn_8002B7DC */
+u16 fn_8002B7DC(int index)
+{
+    return index * 16 + 0x130;
+}
+
+/*@@ fn_8002B7C8 */
+int fn_8002B7C8(u16 offset)
+{
+    return (offset - 0x130) / 16;
+}
+
+/*@@ fn_8002B758 */
+int fn_8002B758(MapScriptCtx* s)
+{
+    u8 kind;
+
+    s->cmd = (ScriptCmd*) ((u32) fn_8002B848() + 0x130 + s->pc * 0x10);
+    kind = s->cmd->kind;
+    if (kind == 0x4C) {
+        return 0x4C6B;
+    }
+    if (kind == 0) {
+        return s->cmd->op;
+    }
+    return kind == 0xFF ? -1 : 0;
+}
+
+/*@@ fn_8002B6D0 */
+int fn_8002B6D0(u8 id)
+{
+    if (id < 0x3D) {
+        switch (fn_800A5660(id)->category) {
+        case 0:
+            return 0x36;
+        case 1:
+        case 2:
+        case 3:
+            return 0x41;
+        case 4:
+            return 0x42;
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            return 0x43;
+        default:
+            return 0x41;
+        }
+    }
+    return 0x41;
 }
 
 /*@@ fn_80026D88 */

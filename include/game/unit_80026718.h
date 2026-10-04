@@ -26,8 +26,10 @@
 #include <game/card.h>
 #include <game/gxstate.h>
 #include <game/hud.h>
+#include <game/map.h>
 #include <game/marshal.h>
 #include <game/math.h>
+#include <game/sys_init.h>
 #include <game/text.h>
 
 /* A record whose only used field is a message id (u16 at +8): the caption box of fn_800269FC. */
@@ -79,6 +81,15 @@ void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor*
 void fn_8002B1D4(Sprite2D* s);
 void fn_8002C2B0(int x, int y, int a, int b, int c, GXColor* color, u16 msg);
 void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha);
+int fn_8002B6D0(u8 id);
+int fn_8002B758(MapScriptCtx* s);
+int fn_8002B7C8(u16 offset);
+u16 fn_8002B7DC(int index);
+void* fn_8002B7EC(void);
+ScriptCmd* fn_8002B818(int index);
+MissionScript* fn_8002B848(void);
+void* fn_8002B86C(void);
+void* fn_8002B888(void);
 int fn_8002CB6C(f32* p, f32 limit, f32 step);
 int fn_8002CB9C(s32* p, s32 limit, s32 step);
 int fn_8002CBC8(u8* p, u8 limit, u8 step);
