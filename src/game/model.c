@@ -1059,4 +1059,200 @@ s32 fn_80096C5C(ModelAnim* anim)
     return 1;
 }
 
+s32 fn_80096CCC(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f212_10 = on != 0;
+    return 1;
+}
+
+s32 fn_80096D20(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f212_20 = on != 0;
+    return 1;
+}
+
+s32 fn_80096D74(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f212_40 = on != 0;
+    return 1;
+}
+
+s32 fn_80096DC8(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    return m->f212_80 != 0;
+}
+
+s32 fn_80096E18(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f212_80 = on != 0;
+    return 1;
+}
+
+s32 fn_80096E6C(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f211_01 = on != 0;
+    return 1;
+}
+
+s32 fn_80096EC0(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f211_02 = on != 0;
+    return 1;
+}
+
+s32 fn_80096F14(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f211_04 = on != 0;
+    return 1;
+}
+
+s32 fn_80096F68(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    return m->visible != 0;
+}
+
+s32 fn_80096FB8(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->visible = on != 0;
+    return 1;
+}
+
+s32 fn_8009700C(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->state < 0) {
+        return 0;
+    }
+    if (m->loading) {
+        return 0;
+    }
+    return m->visible != 0;
+}
+
+s32 fn_80097080(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    return m->loading != 0;
+}
+
+s32 fn_800970D0(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    return m->state >= 0;
+}
+
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
