@@ -213,7 +213,13 @@ void fn_800B3080(void);
 void fn_800B3760(void);
 void fn_800BF650(void);
 void fn_800C0590(void);
-void fn_800C1D08(s32 a, s32 b, s32 c);
+/* Kind of battle that fn_800C1D08 sets up (the first argument). */
+typedef enum BattleKind {
+    BATTLE_FROM_MAP = 0xC,
+    BATTLE_FROM_MENU = 0xD,
+    BATTLE_DEBUG = 0x11
+} BattleKind;
+void fn_800C1D08(BattleKind kind, s32 b, s32 c);
 void fn_800C6714(void);
 void fn_800C6D3C(void);
 void fn_800C8664(void);
@@ -1140,6 +1146,7 @@ void fn_8009D3B0(void)
 
 void fn_8009D180(int scene)
 {
+    GameSysState* s = &g_sys;
     int prev;
     int found;
     int i;
@@ -1148,33 +1155,38 @@ void fn_8009D180(int scene)
     fn_8009D048(scene);
     switch (scene) {
     case -1:
-        g_sys.flag_fatal_error = 1;
+        s->flag_fatal_error = 1;
         break;
     case 0:
-        fn_800C1D08(0x11, g_sys.debug_var[0], (u32)g_sys.debug_var[7] % 3);
+        fn_800C1D08(BATTLE_DEBUG, s->debug_var[0], (u32)s->debug_var[7] % 3);
         break;
     case 1:
-        fn_800CA068(g_sys.debug_var[1]);
+        fn_800CA068(s->debug_var[1]);
         break;
     case 2:
         fn_800CA068(prev == 3 ? -1 : 0x80);
         break;
     case 3:
-        if (prev == 6 || prev == 2) {
-            fn_800C1D08(0xC, g_sys.debug_var[3], (u32)g_sys.debug_var[7] % 3);
-        } else {
-            fn_800C1D08(0xD, g_sys.debug_var[3], (u32)g_sys.debug_var[7] % 3);
+        {
+            s32 arena = s->debug_var[3];
+            u32 story = (u32)s->debug_var[7] % 3;
+            BattleKind kind = BATTLE_FROM_MENU;
+
+            if (prev == 6 || prev == 2) {
+                kind = BATTLE_FROM_MAP;
+            }
+            fn_800C1D08(kind, arena, story);
         }
         break;
     case 5:
-        fn_8002FDAC(g_sys.debug_var[5]);
+        fn_8002FDAC(s->debug_var[5]);
         break;
     case 6:
-        fn_8009CB8C(g_sys.debug_var[6]);
+        fn_8009CB8C(s->debug_var[6]);
         fn_80025724(prev == 3);
         break;
     case 8: {
-        int v = g_sys.debug_var[8];
+        int v = s->debug_var[8];
         int arg = v & 1;
 
         if (!(v & 2)) {
@@ -1185,7 +1197,7 @@ void fn_8009D180(int scene)
             }
         }
         fn_800CFD84(arg);
-        g_sys.debug_var[8] = g_sys.debug_var[8] & 1;
+        s->debug_var[8] = s->debug_var[8] & 1;
         break;
     }
     case 10: {
@@ -1201,7 +1213,7 @@ void fn_8009D180(int scene)
             fn_8009BC54(i, MODEL_ID_NONE);
         }
         fn_800CCD4C(found);
-        fn_800CC74C(g_sys.debug_var[scene], 1);
+        fn_800CC74C(s->debug_var[scene], 1);
         fn_80094100(-1, &eye, &interest);
         break;
     }
@@ -1237,15 +1249,13 @@ void fn_8009D048(int scene)
             for (j = 0; j < ARMY_SLOTS; j++) {
                 ArmySlot* a = fn_800A67E8(side, j);
                 Formation* f = fn_800A6A88(side, a->id & 0xF);
-                ArmySlotMonster* m;
 
                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                     fn_8009005C(5, f->marshal, f->marshal);
                 }
-                m = a->monster;
-                for (k = 0; k < ARMY_MONSTERS; k++, m++) {
-                    if (m->id < ROSTER_COUNT) {
-                        fn_8009005C(1, m->id, fn_800A5580(m->id));
+                for (k = 0; k < ARMY_MONSTERS; k++) {
+                    if (a->monster[k].id < ROSTER_COUNT) {
+                        fn_8009005C(1, a->monster[k].id, fn_800A5580(a->monster[k].id));
                     }
                 }
             }
