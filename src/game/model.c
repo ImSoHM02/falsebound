@@ -3,26 +3,15 @@
 #include <game/model.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/dobj.h>
-/*
- * HSD_JObjSetupMatrix and HSD_JObjMtxIsDirty are ordinary out-of-line functions of
- * the HSD library. jobj.h defines them as plain `inline` functions for the HSD
- * units, which would emit copies into this unit, so rename those definitions and
- * declare the real functions.
- */
-#define HSD_JObjSetupMatrix HSD_JObjSetupMatrix_inline
-#define HSD_JObjMtxIsDirty HSD_JObjMtxIsDirty_inline
-#include <sysdolphin/baselib/jobj.h>
-#undef HSD_JObjSetupMatrix
-#undef HSD_JObjMtxIsDirty
+#include <game/hsd/jobj.h>
 #include <sysdolphin/baselib/mtx.h>
-
-void HSD_JObjSetupMatrix(HSD_JObj* jobj);
 #include <sysdolphin/baselib/pobj.h>
 
 /* Functions of units that are not matched yet; move to their headers later. */
 void fn_80090918(void* dst, u8 value, u32 size);
 s32 fn_800A5828(s32 model_index, Vec* out);
 s32 fn_800A2768(Vec* pos, Mtx view, Vec* cam, f32* depth);
+s32 fn_800A56B8(s32 model_index, s32 kind);
 void* fn_8009F4EC(s32 index);
 void fn_800A1A78(void);
 void fn_800A1A9C(void);
@@ -41,6 +30,8 @@ s32 fn_800970D0(s32 slot);
 void fn_80095500(void* dst, void* src, u32 size);
 HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*));
 s32 fn_80097C08(ModelSlot* m, s32 set);
+f32 fn_80098058(f32 a, f32 wa, f32 b, f32 wb);
+f32 fn_80098124(f32 a, f32 wa, f32 b, f32 wb);
 s32 fn_80096C38(s32 slot);
 HSD_JObj* fn_80095694(s32 slot, s32 index);
 
@@ -1496,6 +1487,79 @@ void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 arg4, s32 ar
 void* fn_80097990(s32 slot, s32 flag)
 {
     return fn_8009788C(slot, NULL, NULL, 4, 0, NULL, NULL, 0, flag);
+}
+
+s32 fn_80097C08(ModelSlot* m, s32 set)
+{
+    if (set == 3 && fn_800A56B8(m->model_index, 1) == 0) {
+        set = 1;
+    }
+    if (set == 4 && fn_800A56B8(m->model_index, 0) == 0) {
+        set = 0;
+    }
+    return set;
+}
+
+/* Blends the local transforms of two joint trees into the first one: a = a * wa + b * wb. */
+void fn_80097C80(HSD_JObj* a, HSD_JObj* b, f32 wa, f32 wb)
+{
+    Vec trans;
+    Vec rot;
+    Vec scale;
+
+    if (a == NULL || b == NULL) {
+        return;
+    }
+    scale.x = fn_80098124(a->scale.x, wa, b->scale.x, wb);
+    scale.y = fn_80098124(a->scale.y, wa, b->scale.y, wb);
+    scale.z = fn_80098124(a->scale.z, wa, b->scale.z, wb);
+    rot.x = fn_80098058(a->rotate.x, wa, b->rotate.x, wb);
+    rot.y = fn_80098058(a->rotate.y, wa, b->rotate.y, wb);
+    rot.z = fn_80098058(a->rotate.z, wa, b->rotate.z, wb);
+    trans.x = fn_80098124(a->translate.x, wa, b->translate.x, wb);
+    trans.y = fn_80098124(a->translate.y, wa, b->translate.y, wb);
+    trans.z = fn_80098124(a->translate.z, wa, b->translate.z, wb);
+    HSD_JObjSetScale(a, &scale);
+    HSD_JObjSetRotation(a, (Quaternion*) &rot);
+    HSD_JObjSetTranslate(a, &trans);
+    if ((a->flags & JOBJ_INSTANCE) || (b->flags & JOBJ_INSTANCE)) {
+        return;
+    }
+    a = a != NULL ? a->child : NULL;
+    b = b != NULL ? b->child : NULL;
+    while (a != NULL && b != NULL) {
+        fn_80097C80(a, b, wa, wb);
+        a = a != NULL ? a->next : NULL;
+        b = b != NULL ? b->next : NULL;
+    }
+}
+
+f32 fn_80098058(f32 a, f32 wa, f32 b, f32 wb)
+{
+    s32 ai;
+    s32 bi;
+    s32 diff;
+
+    ai = (u16) (s32) (32768.0f * a / 3.1415927f);
+    bi = (u16) (s32) (32768.0f * b / 3.1415927f);
+    diff = bi - ai;
+    if (diff > 0x8000) {
+        bi -= 0x10000;
+    } else if (diff < -0x8000) {
+        bi += 0x10000;
+    }
+    return 3.1415927f * ((f32) ai * wa + (f32) bi * wb) / 32768.0f;
+}
+
+f32 fn_80098124(f32 a, f32 wa, f32 b, f32 wb)
+{
+    return a * wa + b * wb;
+}
+
+s32 fn_80098130(ModelSlot* m)
+{
+    HSD_JObjAnimAll(m->jobj);
+    return 1;
 }
 
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
