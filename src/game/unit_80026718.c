@@ -1,0 +1,592 @@
+/*
+ * HUD helper library of region A (0x80026718-0x8002D674). See
+ * include/game/unit_80026718.h for the structures.
+ */
+#include <math.h>
+#include <game/pad.h>
+#include <game/unit_80026718.h>
+
+/* Functions of other units (not matched yet). */
+GameTexImage** fn_8008FC84(u8 group, u8 index, int sub);
+void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
+void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, int alpha);
+void fn_800ACAE4(int a, GXColor* color, f32 x, f32 y, f32 w, f32 h, f32 ih, f32 iw, f32 iy, f32 ix);
+u32 fn_8009D960(void);
+GfxOT* fn_800A1998(void);
+
+/*@@ TestBit */
+int TestBit(u32 flags, int bit)
+{
+    return (flags & (1 << bit)) != 0;
+}
+
+/*@@ fn_8002D298 */
+void fn_8002D298(int a, int b, u32 flags)
+{
+    char bits[32];
+    char text[40];
+    int i;
+    int j;
+
+    for (i = 0; i < 32; i++) {
+        if (flags & (1 << i)) {
+            bits[i] = 'O';
+        } else {
+            bits[i] = 'X';
+        }
+    }
+    for (j = 0; j < 10; j++) {
+        if (j == 9) {
+            text[j] = 0;
+        } else if (j == 4) {
+            text[j] = ' ';
+        } else if (j < 4) {
+            text[j] = bits[0x1F - j];
+        } else {
+            text[j] = bits[0x20 - j];
+        }
+    }
+    for (j = 0; j < 10; j++) {
+        if (j == 9) {
+            text[10 + j] = 0;
+        } else if (j == 4) {
+            text[10 + j] = ' ';
+        } else if (j < 4) {
+            text[10 + j] = bits[0x17 - j];
+        } else {
+            text[10 + j] = bits[0x18 - j];
+        }
+    }
+    for (j = 0; j < 10; j++) {
+        if (j == 9) {
+            text[20 + j] = 0;
+        } else if (j == 4) {
+            text[20 + j] = ' ';
+        } else if (j < 4) {
+            text[20 + j] = bits[0xF - j];
+        } else {
+            text[20 + j] = bits[0x10 - j];
+        }
+    }
+    for (j = 0; j < 10; j++) {
+        if (j == 9) {
+            text[30 + j] = 0;
+        } else if (j == 4) {
+            text[30 + j] = ' ';
+        } else if (j < 4) {
+            text[30 + j] = bits[7 - j];
+        } else {
+            text[30 + j] = bits[8 - j];
+        }
+    }
+}
+
+/*@@ fn_8002D260 */
+void fn_8002D260(HudXform* t)
+{
+    t->scale.x = t->scale.y = t->scale.z = 1.0f;
+    t->rot.x = t->rot.y = t->rot.z = 0.0f;
+    t->pos.x = t->pos.y = t->pos.z = 0.0f;
+}
+
+/*@@ fn_8002D210 */
+void fn_8002D210(HudXform* t)
+{
+    Mtx tmp;
+
+    fn_80093340(t->m);
+    fn_800A27F8(tmp, &t->scale, &t->rot, &t->pos);
+    PSMTXConcat(t->m, tmp, t->m);
+}
+
+/*@@ fn_8002D188 */
+f32 fn_8002D188(Vec* world, Vec* out)
+{
+    Mtx view;
+    f32 depth;
+
+    fn_80093374(0, view);
+    fn_800A2768(world, view, out, &depth);
+    out->x *= 633.0f / depth;
+    out->y *= 633.0f / depth;
+    return depth;
+}
+
+/*@@ fn_8002D0E4 */
+f32 fn_8002D0E4(Vec* a, Vec* b)
+{
+    f32 dx = b->x - a->x;
+    f32 dy = b->y - a->y;
+    f32 dz = b->z - a->z;
+
+    return sqrtf(dx * dx + dy * dy + dz * dz);
+}
+
+/*@@ fn_8002D088 */
+void fn_8002D088(Vec* a, Vec* b, Vec* out)
+{
+    out->x = a->x + (b->x - a->x) * 0.5f;
+    out->y = a->y + (b->y - a->y) * 0.5f;
+    out->z = a->z + (b->z - a->z) * 0.5f;
+}
+
+/*@@ fn_8002CFE0 */
+int fn_8002CFE0(Vec* a, Vec* b, f32 r1, f32 r2)
+{
+    f32 dz = b->z - a->z;
+    f32 dx = b->x - a->x;
+    f32 d = sqrtf(dz * dz + dx * dx);
+
+    if (d < r1 + r2) {
+        return 1;
+    }
+    return 0;
+}
+
+/*@@ fn_8002CF28 */
+void fn_8002CF28(Vec* a, Vec* b, Vec* out, f32 dist)
+{
+    f32 dz = a->z - b->z;
+    f32 dx = a->x - b->x;
+    f32 d = sqrtf(dx * dx + dz * dz);
+
+    if (d != 0.0f) {
+        out->x = dist * (dx / d) + b->x;
+        out->z = dist * (dz / d) + b->z;
+    }
+}
+
+/*@@ fn_8002CD8C */
+int fn_8002CD8C(Vec* center, f32 radius)
+{
+    Vec pts[6];
+    Mtx view;
+    Vec out;
+    f32 depth;
+    int hit;
+    int i;
+    Vec* p;
+
+    pts[0].x = center->x;
+    pts[0].y = center->y;
+    pts[0].z = center->z;
+    pts[1].x = center->x;
+    pts[1].y = center->y;
+    pts[1].z = center->z;
+    pts[2].x = center->x;
+    pts[2].y = center->y;
+    pts[2].z = center->z;
+    pts[3].x = center->x;
+    pts[3].y = center->y;
+    pts[3].z = center->z;
+    pts[4].x = center->x;
+    pts[4].y = center->y;
+    pts[4].z = center->z;
+    pts[5].x = center->x;
+    pts[5].y = center->y;
+    pts[5].z = center->z;
+    pts[1].x -= radius;
+    pts[2].x += radius;
+    pts[3].z -= radius;
+    pts[4].z += radius;
+    pts[5].y += radius;
+    fn_80093340(view);
+    hit = 0;
+    p = pts;
+    i = 0;
+    do {
+        f32 scale;
+
+        fn_800A2768(p, view, &out, &depth);
+        scale = 633.0f / depth;
+        out.x = out.x * scale;
+        out.y = out.y * scale;
+        if (out.x > -320.0f && out.x < 320.0f && out.y > -240.0f && out.y < 240.0f) {
+            hit = 1;
+            break;
+        }
+        i++;
+        p++;
+    } while (i < 6);
+    if (hit != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+/*@@ fn_8002CD64 */
+int fn_8002CD64(int x)
+{
+    if (x == 0) {
+        return 1;
+    }
+    if (x == 1) {
+        return 0;
+    }
+    return x;
+}
+
+/*@@ fn_8002CC8C */
+int fn_8002CC8C(Vec* a, Vec* b, s32* n)
+{
+    if (*n != 0) {
+        a->x = a->x + (b->x - a->x) / (f32) *n;
+        a->y = a->y + (b->y - a->y) / (f32) *n;
+        a->z = a->z + (b->z - a->z) / (f32) *n;
+        *n = *n - 1;
+        return 1;
+    }
+    a->x = b->x;
+    a->y = b->y;
+    a->z = b->z;
+    return 0;
+}
+
+/*@@ fn_8002CC58 */
+int fn_8002CC58(u8* p, u8 limit, u8 step)
+{
+    if (*p <= limit - step) {
+        *p += step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+/*@@ fn_8002CC2C */
+int fn_8002CC2C(s32* p, s32 limit, s32 step)
+{
+    if (*p <= limit - step) {
+        *p = *p + step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+/*@@ fn_8002CBFC */
+int fn_8002CBFC(f32* p, f32 limit, f32 step)
+{
+    if (*p <= limit - step) {
+        *p = *p + step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+/*@@ fn_8002CBC8 */
+int fn_8002CBC8(u8* p, u8 limit, u8 step)
+{
+    if (*p >= limit + step) {
+        *p -= step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+/*@@ fn_8002CB9C */
+int fn_8002CB9C(s32* p, s32 limit, s32 step)
+{
+    if (*p >= limit + step) {
+        *p = *p - step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+/*@@ fn_8002CB6C */
+int fn_8002CB6C(f32* p, f32 limit, f32 step)
+{
+    if (*p >= limit + step) {
+        *p = *p - step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+/*@@ fn_80026D88 */
+void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
+{
+    HudQuad4 q;
+    int size;
+    int half;
+    GameTexImage** img;
+    f32 ua;
+    f32 va;
+    f32 ub;
+    f32 vb;
+    f32 left;
+    f32 right;
+    f32 top;
+    f32 bottom;
+    int i;
+
+    fn_800A1998();
+    size = 0x10;
+    if (fn_8009D960() % 20 > 12) {
+        size = 0x12;
+    }
+    half = size / 2;
+    img = fn_8008FC84(0, 0, 7);
+    ua = 144.0f / (f32) (*img)->width;
+    ub = 160.0f / (f32) (*img)->width;
+    va = 48.0f / (f32) (*img)->height;
+    vb = 64.0f / (f32) (*img)->height;
+    q.flags = 0x806;
+    q.tag = 0x70;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0xD9D9D9DB;
+    q.unk8 = 9;
+    q.unk4 = 0;
+    q.flags |= 0x40000;
+    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) img, 0, 0, 0, 1, 1);
+    fn_8009FA6C((GfxPrim*) &q, 0);
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    left = -320.0f + (f32) (x + w / 2 - half);
+    right = -320.0f + (f32) (size + (x + w / 2 - half));
+    bottom = -240.0f + (f32) (size + (y + h / 2 - half));
+    top = -240.0f + (f32) (y + h / 2 - half);
+    q.color.r = 0x80;
+    q.color.g = 0x80;
+    q.color.b = 0x80;
+    q.color.a = alpha;
+    for (i = 0; i < 2; i++) {
+        if (mode == 0) {
+            if (i == 0) {
+                q.v[0].uv.u = ua;
+                q.v[0].uv.v = va;
+                q.v[1].uv.u = ub;
+                q.v[1].uv.v = va;
+                q.v[2].uv.u = ub;
+                q.v[2].uv.v = vb;
+                q.v[3].uv.u = ua;
+                q.v[3].uv.v = vb;
+            } else {
+                q.v[0].uv.u = ua;
+                q.v[0].uv.v = vb;
+                q.v[1].uv.u = ub;
+                q.v[1].uv.v = vb;
+                q.v[2].uv.u = ub;
+                q.v[2].uv.v = va;
+                q.v[3].uv.u = ua;
+                q.v[3].uv.v = va;
+            }
+            q.v[0].pos.x = left;
+            q.v[0].pos.y = -240.0f + (f32) (y - size + (i * h + i * size));
+            q.v[0].pos.z = 633.0f;
+            q.v[1].pos.x = right;
+            q.v[1].pos.y = q.v[0].pos.y;
+            q.v[1].pos.z = 633.0f;
+            q.v[2].pos.x = right;
+            q.v[2].pos.y = -240.0f + (f32) (y + (i * h + i * size));
+            q.v[2].pos.z = 633.0f;
+            q.v[3].pos.x = left;
+            q.v[3].pos.y = q.v[2].pos.y;
+            q.v[3].pos.z = 633.0f;
+        } else if (mode == 1) {
+            if (i == 0) {
+                q.v[0].uv.u = ub;
+                q.v[0].uv.v = va;
+                q.v[1].uv.u = ub;
+                q.v[1].uv.v = vb;
+                q.v[2].uv.u = ua;
+                q.v[2].uv.v = vb;
+                q.v[3].uv.u = ua;
+                q.v[3].uv.v = va;
+            } else {
+                q.v[0].uv.u = ub;
+                q.v[0].uv.v = vb;
+                q.v[1].uv.u = ub;
+                q.v[1].uv.v = va;
+                q.v[2].uv.u = ua;
+                q.v[2].uv.v = va;
+                q.v[3].uv.u = ua;
+                q.v[3].uv.v = vb;
+            }
+            q.v[0].pos.x = -320.0f + (f32) (x - size + (i * w + i * size));
+            q.v[0].pos.y = bottom;
+            q.v[0].pos.z = 633.0f;
+            q.v[1].pos.x = q.v[0].pos.x;
+            q.v[1].pos.y = top;
+            q.v[1].pos.z = 633.0f;
+            q.v[2].pos.x = -320.0f + (f32) (x + (i * w + i * size));
+            q.v[2].pos.y = top;
+            q.v[2].pos.z = 633.0f;
+            q.v[3].pos.x = q.v[2].pos.x;
+            q.v[3].pos.y = bottom;
+            q.v[3].pos.z = 633.0f;
+        }
+        fn_800A0C3C((GfxPrim*) &q);
+    }
+}
+
+/*@@ fn_80026BBC */
+void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color)
+{
+    Sprite2D s;
+
+    s.flags = 0x88000;
+    s.draw_count = 0;
+    s.blend = 0;
+    s.image = fn_8008FC84(group, index, 0);
+    s.u0 = 0.0f;
+    s.v0 = 0.0f;
+    s.u1 = 1.0f;
+    s.v1 = 1.0f;
+    s.color[0] = color->r;
+    s.color[1] = color->g;
+    s.color[2] = color->b;
+    s.color[3] = color->a;
+    s.x = -320.0f + (f32) (x + 4);
+    s.y = -240.0f + (f32) (y + 4);
+    s.w = (f32) (w - 8);
+    s.h = (f32) (h - 8);
+    fn_800ACAE4(a, color, (f32) x, (f32) y, (f32) w, (f32) h, s.h, s.w, s.y, s.x);
+    if ((group == 5 && index != 0x39) || (group == 1 && index != 0xBB)) {
+        fn_8002B1D4(&s);
+    }
+}
+
+/*@@ fn_80026A70 */
+void fn_80026A70(int x, int y, u8 alpha)
+{
+    Sprite2D s;
+    GameTexImage** img;
+    f32 w;
+    f32 h;
+
+    s.flags = 0x80000;
+    s.draw_count = 0;
+    s.blend = 0;
+    img = fn_8008FC84(0, 0, 7);
+    s.image = img;
+    w = (f32) (*img)->width;
+    h = (f32) (*img)->height;
+    s.u0 = 144.0f / w;
+    s.v0 = 224.0f / h;
+    s.u1 = 96.0f / w;
+    s.v1 = 256.0f / h;
+    s.color[0] = 0x80;
+    s.color[1] = 0x80;
+    s.color[2] = 0x80;
+    s.color[3] = alpha;
+    s.x = -320.0f + (f32) x;
+    s.y = -240.0f + (f32) y;
+    s.w = 48.0f;
+    s.h = 32.0f;
+    fn_8002B1D4(&s);
+}
+
+/*@@ fn_800269FC */
+void fn_800269FC(HudMsgRef* w)
+{
+    GXColor color = { 0x80, 0x80, 0x80, 0x80 };
+
+    fn_800ACB0C(1, 75.0f, 197.0f, 490.0f, 85.0f, color.a);
+    fn_8002C2B0(0x50, 0xCA, 3, 0x14, 0x18, &color, w->msg);
+}
+
+/*@@ fn_80026718 */
+int fn_80026718(u8* state)
+{
+    u32 held;
+
+    held = fn_80092C84(0, 1, 8);
+    held |= fn_80092C84(0, 1, 4);
+    held |= fn_80092C84(0, 1, 1);
+    held |= fn_80092C84(0, 1, 2);
+    held |= fn_80092C84(0, 1, 0x100);
+    held |= fn_80092C84(0, 1, 0x200);
+    held |= fn_80092C84(0, 1, 0x400);
+    held |= fn_80092C84(0, 1, 0x800);
+    held |= fn_80092C84(0, 1, 0x10);
+    held |= fn_80092C84(0, 1, 0x40);
+    held |= fn_80092C84(0, 1, 0x20);
+    held |= fn_80092C84(0, 1, 0x1000);
+    if (held != 0) {
+        switch (*state) {
+        case 0:
+            if (held == 8) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 1:
+            if (held == 8) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 2:
+            if (held == 4) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 3:
+            if (held == 4) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 4:
+            if (held == 1) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 5:
+            if (held == 2) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 6:
+            if (held == 1) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 7:
+            if (held == 2) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 8:
+            if (held == 0x200) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 9:
+            if (held == 0x100) {
+                *state = 0xFF;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 0xFF:
+            if (held != 0) {
+                *state = 0;
+            }
+            break;
+        }
+    }
+    return *state == 0xFF;
+}
+

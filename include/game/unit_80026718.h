@@ -1,0 +1,101 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * HUD helper library of region A (src/game/unit_80026718.c,
+ * 0x80026718-0x8002D674): sprite, window and text-box drawing, the status
+ * windows of the map scene (monster and marshal pages), line/trail widgets,
+ * step-toward-limit counters, small vector helpers, the script arena
+ * accessors and TestBit. Most of it is called from the map scene
+ * (unit_800060C8.c), the hub (unit_8002D674.c) and region D (save.c).
+ *
+ * All coordinates are the virtual 640 x 480 screen of the HUD camera
+ * (hud.h); the "centre origin" positions add -320 / -240 to the top-left
+ * pixel coordinates the callers pass in.
+ */
+#ifndef GAME_UNIT_80026718_H
+#define GAME_UNIT_80026718_H
+
+#include <dolphin/types.h>
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/mtx.h>
+#include <game/camera.h>
+#include <game/card.h>
+#include <game/gxstate.h>
+#include <game/hud.h>
+#include <game/marshal.h>
+#include <game/math.h>
+#include <game/text.h>
+
+/* A record whose only used field is a message id (u16 at +8): the caption box of fn_800269FC. */
+typedef struct HudMsgRef {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u16 msg;
+} HudMsgRef;
+
+/* One vertex of a textured prim: texture coordinate then position (vtx_prog nibbles 0xD, 0x9). */
+typedef struct HudVtx {
+    /* 0x00 */ GfxUV uv;
+    /* 0x08 */ GfxPos pos;
+} HudVtx; /* size 0x14 */
+
+/*
+ * Textured quad of four vertices as the HUD builds it on the stack (flags low
+ * nibble 6, vtx_prog 0xD9D9D9DB): header, one colour, four (uv, position)
+ * vertices, then the 0xC byte texture block that fn_8009F7DC fills in.
+ */
+typedef struct HudQuad4 {
+    /* 0x00 */ u32 tag : 8;     /* 0x70 */
+    /* 0x00 */ u32 layers : 2;  /* 3: vertex count - 1 */
+    /* 0x00 */ u32 extra : 2;   /* 0 */
+    /* 0x00 */ u32 flags : 20;
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ GXColor color;
+    /* 0x14 */ HudVtx v[4];
+    /* 0x64 */ u8 tex[0xC];
+} ATTRIBUTE_ALIGN(8) HudQuad4; /* size 0x70 */
+GAME_STATIC_ASSERT(assert_sizeof_HudQuad4, sizeof(HudQuad4) == 0x70);
+
+/* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from (fn_8002D210 / fn_8002D260). */
+typedef struct HudXform {
+    /* 0x00 */ Mtx m;
+    /* 0x30 */ Vec scale;
+    /* 0x3C */ Vec rot;
+    /* 0x48 */ Vec pos;
+} HudXform; /* size 0x54 */
+GAME_STATIC_ASSERT(assert_sizeof_HudXform, sizeof(HudXform) == 0x54);
+
+/* Prototypes of this unit (names are the symbols.txt names). */
+int fn_80026718(u8* state);
+void fn_800269FC(HudMsgRef* w);
+void fn_80026A70(int x, int y, u8 alpha);
+void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color);
+void fn_8002B1D4(Sprite2D* s);
+void fn_8002C2B0(int x, int y, int a, int b, int c, GXColor* color, u16 msg);
+void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha);
+int fn_8002CB6C(f32* p, f32 limit, f32 step);
+int fn_8002CB9C(s32* p, s32 limit, s32 step);
+int fn_8002CBC8(u8* p, u8 limit, u8 step);
+int fn_8002CBFC(f32* p, f32 limit, f32 step);
+int fn_8002CC2C(s32* p, s32 limit, s32 step);
+int fn_8002CC58(u8* p, u8 limit, u8 step);
+int fn_8002CC8C(Vec* a, Vec* b, s32* n);
+int fn_8002CD64(int x);
+int fn_8002CD8C(Vec* center, f32 radius);
+void fn_8002CF28(Vec* a, Vec* b, Vec* out, f32 dist);
+int fn_8002CFE0(Vec* a, Vec* b, f32 r1, f32 r2);
+void fn_8002D088(Vec* a, Vec* b, Vec* out);
+f32 fn_8002D0E4(Vec* a, Vec* b);
+f32 fn_8002D188(Vec* world, Vec* out);
+void fn_8002D210(HudXform* t);
+void fn_8002D260(HudXform* t);
+void fn_8002D298(int a, int b, u32 flags);
+int TestBit(u32 flags, int bit);
+
+#endif /* GAME_UNIT_80026718_H */
