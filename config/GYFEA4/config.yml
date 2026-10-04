@@ -16,3 +16,5 @@ force_active:
   - fn_8009312C # camera.c
   - fn_800933BC # camera.c
   - fn_80093470 # camera.c
+  - fn_800A2894 # math.c, called only from B_MODULE / Z_MODULE
+  - fn_800A2A30 # math.c

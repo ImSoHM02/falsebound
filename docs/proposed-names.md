@@ -184,3 +184,18 @@ Proposed unit name: `game/fade.c` (its own module: own state, own init as the la
 | `fn_80094B88` / `fn_80094BD4` | `Fade_SetPaused` / `Fade_SetAutoIdle` (both return `int`) |
 | `fn_80094C24` / `fn_80094D1C` / `fn_80094E50` | `Fade_DrawRect` / `Fade_UpdateSlot` / `Fade_Draw` |
 | `fn_80094E8C` / `fn_80094EB4` / `fn_80094F40` | `Fade_Clear` / `Fade_Start` (returns `int`; `sys_init.c` declares it `void`) / `Fade_Init` |
+
+## math.c and unit_800A2BA8.c
+
+`unit_800A2BA8.c` is the particle-system init (`particle_init`); the evidence favours keeping it as its own unit.
+
+| Symbol | Proposed |
+|---|---|
+| `fn_800A1FB8` / `fn_800A2080` / `fn_800A20F4` | `math_plane_intersect_line` / `math_plane_distance` / `math_plane_from_points` |
+| `fn_800A222C` / `fn_800A2310` | `math_segment_intersect_2d` / `math_centroid` |
+| `fn_800A24CC` / `fn_800A2514` / `fn_800A2570` | `math_view_depth` / `math_cam_to_world` / `math_image_plane_to_world` |
+| `fn_800A2598` / `fn_800A2768` | `math_prim_to_view` / `math_world_to_view` |
+| `fn_800A27F8` / `fn_800A2894` / `fn_800A28C8` / `fn_800A28F4` | `math_build_srt` / `math_mtx_translate_apply` (REL-only, in `force_active`) / `math_mtx_translate` / `math_mtx_euler` |
+| `fn_800A2A30` / `fn_800A2A64` | `math_mtx_scale_apply` (REL-only, in `force_active`) / `math_mtx_scale` |
+| `fn_800A2A90` / `fn_800A2ACC` / `fn_800A2B58` | `math_mtx_look_dir` / `math_dir_to_euler` / `math_atan2` |
+| `fn_800A2BA8` / `lbl_801BC098` | `particle_init` / `particle_work` (`u8[0x620]`) |
