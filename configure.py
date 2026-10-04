@@ -864,10 +864,14 @@ config.libs = [
             Object(Matching, "dolphin/si/SISamplingRate.c"),
         ],
     ),
-    # Game code region A (0x80005BA0-0x800301B0): filled by the region A split.
+    # Game code region A (0x80005BA0-0x800301B0), see docs/game-splits-a.md.
     GameLib(
         "game_a",
         [
+            Object(NonMatching, "game/main.c"),
+            Object(NonMatching, "game/unit_800060C8.c"),
+            Object(NonMatching, "game/unit_80026718.c"),
+            Object(NonMatching, "game/unit_8002D674.c"),
         ],
     ),
     # Game code region D (0x8008F5A8-0x800D7C10): filled by the region D split.
