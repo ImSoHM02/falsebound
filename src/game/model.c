@@ -1795,7 +1795,8 @@ s32 fn_80098308(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 r
     if (jobj != NULL && scene_data->models != NULL) {
         cur = jobj != NULL ? jobj->child : NULL;
         found = 0;
-        for (i = 0; (desc = scene_data->models[i]) != NULL; i++) {
+        for (i = 0; scene_data->models[i] != NULL; i++) {
+            desc = scene_data->models[i];
             anim_count = 0;
             mat_count = 0;
             shape_count = 0;
