@@ -17,32 +17,20 @@ extern u8 lbl_80148EBC[];
 
 TextState text_state;
 
-static const u8 sjis_table[96][2] = {
-    { 0x81, 0x40 }, { 0x81, 0x49 }, { 0x81, 0x68 }, { 0x81, 0x94 },
-    { 0x81, 0x90 }, { 0x81, 0x93 }, { 0x81, 0x95 }, { 0x81, 0x66 },
-    { 0x81, 0x69 }, { 0x81, 0x6A }, { 0x81, 0x96 }, { 0x81, 0x7B },
-    { 0x81, 0x43 }, { 0x81, 0x7C }, { 0x81, 0x44 }, { 0x81, 0x5E },
-    { 0x82, 0x4F }, { 0x82, 0x50 }, { 0x82, 0x51 }, { 0x82, 0x52 },
-    { 0x82, 0x53 }, { 0x82, 0x54 }, { 0x82, 0x55 }, { 0x82, 0x56 },
-    { 0x82, 0x57 }, { 0x82, 0x58 }, { 0x81, 0x46 }, { 0x81, 0x47 },
-    { 0x81, 0x83 }, { 0x81, 0x81 }, { 0x81, 0x84 }, { 0x81, 0x48 },
-    { 0x81, 0x97 }, { 0x82, 0x60 }, { 0x82, 0x61 }, { 0x82, 0x62 },
-    { 0x82, 0x63 }, { 0x82, 0x64 }, { 0x82, 0x65 }, { 0x82, 0x66 },
-    { 0x82, 0x67 }, { 0x82, 0x68 }, { 0x82, 0x69 }, { 0x82, 0x6A },
-    { 0x82, 0x6B }, { 0x82, 0x6C }, { 0x82, 0x6D }, { 0x82, 0x6E },
-    { 0x82, 0x6F }, { 0x82, 0x70 }, { 0x82, 0x71 }, { 0x82, 0x72 },
-    { 0x82, 0x73 }, { 0x82, 0x74 }, { 0x82, 0x75 }, { 0x82, 0x76 },
-    { 0x82, 0x77 }, { 0x82, 0x78 }, { 0x82, 0x79 }, { 0x81, 0x6D },
-    { 0x81, 0x8F }, { 0x81, 0x6E }, { 0x81, 0x4F }, { 0x81, 0x51 },
-    { 0x81, 0x65 }, { 0x82, 0x81 }, { 0x82, 0x82 }, { 0x82, 0x83 },
-    { 0x82, 0x84 }, { 0x82, 0x85 }, { 0x82, 0x86 }, { 0x82, 0x87 },
-    { 0x82, 0x88 }, { 0x82, 0x89 }, { 0x82, 0x8A }, { 0x82, 0x8B },
-    { 0x82, 0x8C }, { 0x82, 0x8D }, { 0x82, 0x8E }, { 0x82, 0x8F },
-    { 0x82, 0x90 }, { 0x82, 0x91 }, { 0x82, 0x92 }, { 0x82, 0x93 },
-    { 0x82, 0x94 }, { 0x82, 0x95 }, { 0x82, 0x96 }, { 0x82, 0x97 },
-    { 0x82, 0x98 }, { 0x82, 0x99 }, { 0x82, 0x9A }, { 0x81, 0x6F },
-    { 0x81, 0x62 }, { 0x81, 0x70 }, { 0x81, 0x60 }, { 0x00, 0x00 },
-};
+/* Shift-JIS full-width forms of ASCII 0x20..0x7E, two bytes each (190 bytes + NUL). */
+static const u8 sjis_ascii[] =
+    "\x81\x40\x81\x49\x81\x68\x81\x94\x81\x90\x81\x93\x81\x95\x81\x66"
+    "\x81\x69\x81\x6A\x81\x96\x81\x7B\x81\x43\x81\x7C\x81\x44\x81\x5E"
+    "\x82\x4F\x82\x50\x82\x51\x82\x52\x82\x53\x82\x54\x82\x55\x82\x56"
+    "\x82\x57\x82\x58\x81\x46\x81\x47\x81\x83\x81\x81\x81\x84\x81\x48"
+    "\x81\x97\x82\x60\x82\x61\x82\x62\x82\x63\x82\x64\x82\x65\x82\x66"
+    "\x82\x67\x82\x68\x82\x69\x82\x6A\x82\x6B\x82\x6C\x82\x6D\x82\x6E"
+    "\x82\x6F\x82\x70\x82\x71\x82\x72\x82\x73\x82\x74\x82\x75\x82\x76"
+    "\x82\x77\x82\x78\x82\x79\x81\x6D\x81\x8F\x81\x6E\x81\x4F\x81\x51"
+    "\x81\x65\x82\x81\x82\x82\x82\x83\x82\x84\x82\x85\x82\x86\x82\x87"
+    "\x82\x88\x82\x89\x82\x8A\x82\x8B\x82\x8C\x82\x8D\x82\x8E\x82\x8F"
+    "\x82\x90\x82\x91\x82\x92\x82\x93\x82\x94\x82\x95\x82\x96\x82\x97"
+    "\x82\x98\x82\x99\x82\x9A\x81\x6F\x81\x62\x81\x70\x81\x60";
 
 static const GXColor col_c0 = { 0x80, 0x80, 0x80, 0x80 };
 static const u8 zeros_c4[0x80] = { 0 };
@@ -54,6 +42,7 @@ static const GXColor col_default = { 0x40, 0x20, 0x20, 0x80 };
 
 int fn_80090BC4(int x, int y, int w, int h, GXColor* color)
 {
+    TextState* ts = &text_state;
     DrawRect r;
 
     if (color == NULL) {
@@ -71,26 +60,30 @@ int fn_80090BC4(int x, int y, int w, int h, GXColor* color)
     r.color = *color;
     r.x0 = (f32) x - 320.0f;
     r.y0 = (f32) y - 240.0f;
-    r.z0 = text_state.depth;
+    r.z0 = ts->depth;
     r.x1 = (f32) (x + w) - 320.0f;
     r.y1 = (f32) (y + h) - 240.0f;
-    r.z1 = text_state.depth;
+    r.z1 = ts->depth;
     fn_800A0C3C((DrawQuad*) &r);
     return 1;
 }
 
 int fn_80090D1C(int max, u16* out, int style, const char* fmt, ...)
 {
+    int base_a = (lbl_800F157C[lbl_800ECAA0[2]] & 0x1FFF) | 0x2000;
+    int base_b = lbl_800F157C[lbl_800ECAA0[3]] & 0x1FFF;
     char buf[0x100];
     va_list args;
-    int n;
+    int n = 0;
     int len;
+    u8 c;
     int i;
+    u8* p;
+    int size;
+    int code;
+    const u8* tp;
     int j;
-    u16 base_a = (lbl_800F157C[lbl_800ECAA0[2]] & 0x1FFF) | 0x2000;
-    u16 base_b = lbl_800F157C[lbl_800ECAA0[3]] & 0x1FFF;
 
-    n = 0;
     if (fmt == NULL) {
         return 0;
     }
@@ -98,10 +91,10 @@ int fn_80090D1C(int max, u16* out, int style, const char* fmt, ...)
     vsnprintf(buf, 0x100, fmt, args);
     len = strlen(buf);
     for (i = 0; i < len && n < max;) {
-        int size = 0;
-        int code = -1;
-        u8* p = (u8*) buf + i;
-        u8 c = p[0];
+        size = 0;
+        code = -1;
+        p = (u8*) buf + i;
+        c = p[0];
 
         if (c >= 0x20 && c <= 0x7E) {
             size = 1;
@@ -119,12 +112,13 @@ int fn_80090D1C(int max, u16* out, int style, const char* fmt, ...)
         if (size == 1) {
             code = c - 0x20;
         } else {
-            for (j = 0; j < 0xC0; j += 2) {
-                if (c == sjis_table[0][j] && p[1] == sjis_table[0][j + 1]) {
+            tp = sjis_ascii;
+            for (j = 0; j < sizeof(sjis_ascii); j += 2, tp += 2) {
+                if (c == tp[0] && p[1] == tp[1]) {
                     break;
                 }
             }
-            if (j >= 0 && j < 0xBF) {
+            if (j >= 0 && j < sizeof(sjis_ascii)) {
                 code = j / 2;
             }
         }
@@ -198,6 +192,7 @@ int fn_800911B8(int max, u16* out, int index)
 
 int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing)
 {
+    TextState* ts = &text_state;
     f32 cx = 0.0f;
     f32 maxw = 0.0f;
     f32 height = 0.0f;
@@ -216,25 +211,27 @@ int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spaci
         return 0;
     }
     for (i = 0; i < count; i++) {
-        u16 code = *codes++;
+        int code = *codes++;
         int gw = 24;
         f32 cw;
         f32 ch;
+        f32 unit;
 
         if (code & 0x2000) {
             gw = 12;
         }
         code &= 0x1FFF;
         cw = (f32) gw;
+        unit = cw / 24.0f;
         if (sx >= 0.0f) {
-            cw = sx * (cw / 24.0f);
+            cw = sx * unit;
         }
         if (sy >= 0.0f) {
             ch = sy;
         } else {
             ch = 24.0f;
         }
-        if (code == text_state.newline_code) {
+        if (code == ts->newline_code) {
             height += ch;
             cx = 0.0f;
         } else {
@@ -264,9 +261,8 @@ int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spaci
 
 int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
+    TextState* ts = &text_state;
     DrawQuad q;
-    f32 ox;
-    f32 oy;
     f32 cx = 0.0f;
     f32 cy = 0.0f;
     f32 maxw = 0.0f;
@@ -283,27 +279,29 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
     q.unk8 = 0;
     q.unk4 = 0;
     q.flags |= 0x40000;
-    ox = x - 320.0f;
-    oy = y - 240.0f;
+    x -= 320.0f;
+    y -= 240.0f;
     fn_8009FA6C(&q, layer);
     fn_8009FAD4(&q, 2);
     q.tex0.color = *color;
     q.z0 = 633.0f;
     q.z1 = 633.0f;
     for (i = 0; i < count; i++) {
-        u16 code = *codes++;
+        u16 raw = *codes++;
+        u16 code = raw & 0x1FFF;
         int gw = 24;
         f32 fgw;
+        f32 unit;
         f32 cw;
         f32 ch;
 
-        if (code & 0x2000) {
+        if (raw & 0x2000) {
             gw = 12;
         }
-        code &= 0x1FFF;
         fgw = (f32) gw;
+        unit = fgw / 24.0f;
         if (sx >= 0.0f) {
-            cw = sx * (fgw / 24.0f);
+            cw = sx * unit;
         } else {
             cw = fgw;
         }
@@ -312,7 +310,7 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
         } else {
             ch = 24.0f;
         }
-        if (code == text_state.newline_code) {
+        if (code == ts->newline_code) {
             cy += ch;
             cx = 0.0f;
         } else {
@@ -323,8 +321,8 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
             f32 th = (f32) (*image)[0];
 
             fn_8009F914(&q, image, 0);
-            q.x0 = ox + cx;
-            q.y0 = oy + cy;
+            q.x0 = x + cx;
+            q.y0 = y + cy;
             q.tex0.u = (f32) col / tw;
             q.tex0.v = (f32) row / th;
             q.uv1.u = ((f32) col + fgw) / tw;
