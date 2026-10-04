@@ -26,8 +26,11 @@ extern GXColor lbl_8018C13C;
 void fn_80098C28(s32 arg);
 void fn_80098C0C(void);
 void fn_800981DC(HSD_AObj* aobj, f32* args);
-HSD_CObj* fn_8009AF34(ModelSetDesc** scene_data);
-void fn_80098520(HSD_CObj* cobj, ModelSetDesc** scene_data, s32 set, f32 frame, f32 rate);
+void fn_80098158(HSD_Type type, void* obj, f32 rewind, f32 end, f32 frame, f32 rate);
+void fn_800981B0(ModelSlot* m, f32 rewind, f32 end, f32 frame, f32 rate);
+s32 fn_80098308(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 rate);
+HSD_CObj* fn_8009AF34(SceneData* scene_data);
+s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 rate);
 s32 fn_800970D0(s32 slot);
 void fn_80095500(void* dst, void* src, u32 size);
 HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*));
@@ -1616,6 +1619,96 @@ void fn_80098298(HSD_Type type, void* obj, f32 rate)
 void fn_800982DC(ModelSlot* m, f32 rate)
 {
     fn_80098298(JOBJ_TYPE, m->jobj, rate);
+}
+
+/* Attaches animation set `set` of every model set of scene_data to the joint tree under jobj, then starts it. */
+s32 fn_80098308(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 rate)
+{
+    HSD_JObj* cur;
+    ModelSetDesc* desc;
+    s32 i;
+    s32 found;
+    s32 anim_count;
+    s32 mat_count;
+    s32 shape_count;
+
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    if (jobj != NULL && scene_data->models != NULL) {
+        cur = jobj != NULL ? jobj->child : NULL;
+        found = 0;
+        for (i = 0; (desc = scene_data->models[i]) != NULL; i++) {
+            anim_count = 0;
+            mat_count = 0;
+            shape_count = 0;
+            if (desc->anim != NULL) {
+                for (; anim_count <= set && desc->anim[anim_count] != NULL; anim_count++) {
+                }
+            }
+            if (desc->matanim != NULL) {
+                for (; mat_count <= set && desc->matanim[mat_count] != NULL; mat_count++) {
+                }
+            }
+            if (desc->shapeanim != NULL) {
+                for (; shape_count <= set && desc->shapeanim[shape_count] != NULL; shape_count++) {
+                }
+            }
+            if (anim_count > set || mat_count > set || shape_count > set) {
+                HSD_JObjAddAnimAll(cur, anim_count > set ? desc->anim[set] : NULL, mat_count > set ? desc->matanim[set] : NULL,
+                                   shape_count > set ? desc->shapeanim[set] : NULL);
+                found = 1;
+            }
+            cur = cur != NULL ? cur->child : NULL;
+        }
+        if (found) {
+            fn_80098158(JOBJ_TYPE, jobj, 0.0f, -1.0f, frame, rate);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Adds animation set `set` of the scene's camera to cobj and starts it. */
+s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 rate)
+{
+    HSD_CameraAnim** anim;
+    s32 count;
+
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    if (cobj != NULL && scene_data->camera != NULL) {
+        anim = (HSD_CameraAnim**) scene_data->camera->anim;
+        count = 0;
+        if (anim != NULL) {
+            for (; count <= set && anim[count] != NULL; count++) {
+            }
+        }
+        if (count > set) {
+            HSD_CObjAddAnim(cobj, anim[set]);
+            fn_80098158(COBJ_TYPE, cobj, 0.0f, -1.0f, frame, rate);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 fn_80098618(ModelSlot* m, s32 set, f32 frame, f32 rate)
+{
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    if (m->anim_length[set] == 0) {
+        return 0;
+    }
+    if (m->cur_set == set) {
+        fn_800981B0(m, -1.0f, -1.0f, frame, rate);
+    } else {
+        fn_80098308(m->jobj, m->scene_data, set, frame, rate);
+        m->cur_set = set;
+    }
+    return 1;
 }
 
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];

@@ -30,13 +30,19 @@
 #define MODEL_SLOT_COUNT 0x28
 #define MODEL_ID_NONE 0x270F /* "no model" id (also the invalid card number) */
 
-/* An entry of the "scene_data" public symbol of a model archive (NULL terminated list). */
+/* One set of the "scene_data" public symbol of a model archive: joint tree plus its animation lists. */
 typedef struct ModelSetDesc {
     /* 0x00 */ HSD_Joint* joint;
     /* 0x04 */ HSD_AnimJoint** anim;           /* NULL terminated, one per animation set */
     /* 0x08 */ HSD_MatAnimJoint** matanim;
     /* 0x0C */ HSD_ShapeAnimJoint** shapeanim;
 } ModelSetDesc;
+
+/* The "scene_data" public symbol of a model archive (HSD_ArchiveGetPublicAddress(archive, "scene_data")). */
+typedef struct SceneData {
+    /* 0x00 */ ModelSetDesc** models; /* NULL terminated, one entry per joint tree set */
+    /* 0x04 */ ModelSetDesc* camera;  /* only `anim` is used (fn_80098520) */
+} SceneData;
 
 /* Playback state of one animation channel of a model (two per slot). */
 typedef struct ModelAnimChan {
@@ -79,14 +85,15 @@ typedef struct ModelXform {
 typedef struct ModelSlot {
     /* 0x000 */ u32* file;               /* loaded archive buffer, word 0 = size */
     /* 0x004 */ HSD_Archive archive;     /* filled by HSD_ArchiveParse */
-    /* 0x048 */ ModelSetDesc** scene_data; /* HSD_ArchiveGetPublicAddress(archive, "scene_data") */
+    /* 0x048 */ SceneData* scene_data;       /* HSD_ArchiveGetPublicAddress(archive, "scene_data") */
     /* 0x04C */ HSD_CObj* cobj;          /* camera of the archive, if any (fn_80094FF8) */
     /* 0x050 */ u32 unk50;
     /* 0x054 */ HSD_JObj* jobj;          /* root joint tree built by fn_8009AE68 */
     /* 0x058 */ u32 anim_length[9];      /* longest frame count of animation set i (fn_8009AF68) */
     /* 0x07C */ s32 joint_count;         /* number of joints; bound of the joint index (fn_80095694) */
-    /* 0x080 */ void* dobj_table;
-    /* 0x084 */ s32 unk84;
+    /* 0x080 */ s32 unk80;               /* -1 when empty (fn_8009BD44) */
+    /* 0x084 */ s8 cur_set;              /* animation set the joint tree currently has attached (fn_80098618), -1 = none */
+    /* 0x085 */ u8 pad85[3];
     /* 0x088 */ ModelAnim anim;          /* initialised by fn_80096C5C */
     /* 0x0A8 */ ModelXform xform;
     /* 0x0D8 */ u8 unkD8[0x20];          /* copied by fn_80095478/fn_80095584 (bit mask of 0x100 pobjs) */
