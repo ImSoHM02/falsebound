@@ -26,6 +26,12 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 
 - **One basic block with scheduling or register differences and identical instructions?** Run the permuter early. MWCC's copy propagation and CSE normalize away most hand edits (statement order, casts, locals). In `GXAttr.c` about 19,000 hand variants failed; the permuter found a fix in about 320 iterations. Record fakematches in `docs/hard-functions.md`.
 
+- **The scheduler runs before register allocation.** `#pragma scheduling off` (diagnostic only, never commit it) shows the unscheduled IR order with the final register choices; compare it with the scheduled output to see which instruction moved. `r0` is handed out to short temporaries only when the temporary's live range is contiguous in the scheduled order, so `slwi r5,r0,2` versus `slwi r0,r0,2` is a scheduling difference, not an allocation one. Other `#pragma opt_*` toggles are a quick way to learn what a pass did, but they never reproduced a target.
+- **Pointer-increment loops get coalesced with their start variable; indexed loops don't.** A `for (i = ...; i < 32; ++i, ++k)` loop with `src[k]` (or `base + k`) keeps `src = start` as a separate register and emits the extra `mr` the target has, where `*src++` reuses the start register (`Gecko_ExceptionPPC.cp`'s `ExPPC_PopStackFrame`: 135 diff words became 5).
+- **A local aggregate read through two different access paths is not CSE'd.** In `ExPPC_FindExceptionRecord` the fragment struct is filled by an inlined helper through a pointer variable. Reading the same field later through the struct name (`frag.code_start` instead of `fragment->code_start`) makes the compiler reload from the stack, as the original does, and frees the register for the loop variables. A pointer variable that holds the struct's address also stops struct scalar replacement (a plain `&local` argument to an inline function does not).
+- **If/else stores to the same lvalue followed by a read are tail-duplicated; a ternary store is not.** `info->x = c ? a : b;` gives one store after the join, two `info->x = ...` assignments give a store per branch.
+- **Declaration order can matter.** Moving a block-scope pointer (`p`) to function scope, between the other loop variables, fixed three register numbers in `ExPPC_FindExceptionRecord`. Brute-forcing all orderings of the loop variables (5 to 6 names, about 700 compiles) is quick and worth doing.
+
 ## Inlining
 
 - **If the original has far fewer functions than Melee's version of a file, the missing helpers were probably inlined.** In `ar.c`, plain `static` DMA helpers were inlined by `-inline auto` with no `inline` keyword. Many callee-saved registers (`stmw r14`) and repeated base-register offsets in a big function are the sign.
@@ -35,6 +41,16 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 - Stack slots for an inlined callee's locals are laid out in expansion order. A call to a function not yet defined when the caller is compiled is expanded later. Adding a small static wrapper defined earlier can reorder stack slots (`robj.c`'s `resolveCnsPosition`).
 - An extra inline level (a tiny static allocation helper) can change register order (`pobj.c`'s `HSD_ShapeSetAlloc`).
 - `static inline` helpers are needed when the original has no standalone copy. A plain `static` helper gets emitted as its own function and grows `.text`.
+
+## C++ exception unwinder (`Runtime/Gecko_ExceptionPPC.cp`)
+
+- The compiler has two hidden pragmas, found by disassembling `mwcceppc.exe`: `#pragma exception_terminate` (the rest of the enclosing block runs inside a TERMINATE exception region, effective only inside a function body) and `#pragma exception_magic` (inside a function body before a `try`, it exposes `__exception_magic`, the compiler's hidden `CatchInfo` for the active catch). `__unexpected` and `ExPPC_ThrowHandler`/`ExPPC_UnwindStack` need them for the extab entries to match.
+- The unit's functions form a closed cycle that nothing outside references, so the linker dead-strips the whole unit. `#pragma force_active on` (before `ExPPC_LongJump`, reset before `__unregister_fragment`) keeps it, the same way the original must have.
+- `extab` padding differs from what `-Cpp_exceptions on` emits by itself: `extab_padding=[0x25, 0x00]` in `configure.py` supplies the trailing bytes.
+- A class whose first non-inline virtual is only declared (`std::exception::what`) is a key-function class: its vtable stays extern. Defining it inline emits a weak duplicate vtable, and MWLD drops the duplicate function but leaves a hole for duplicate weak data.
+- The literal in `std::bad_exception::what` is `"bad_exception\0\0\0exception"` so the string pool matches the original's rodata size.
+- `-str nopool` gives 4-aligned adjacent literals with a hoisted base register; an offset-0 literal use becomes `mr rX,base`.
+- `asm` functions in this unit (`ExPPC_LongJump`, `__throw`) are hand-written assembly in the original, so they are `asm` in source.
 
 ## Source shape differs from Melee
 

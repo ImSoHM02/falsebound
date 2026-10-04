@@ -487,6 +487,12 @@ config.warn_missing_source = False
 #   -inline noauto, which the single unit had because the deleting destructor
 #   inlined operator delete; across units there is nothing to inline. The names
 #   New.cp and exception.cp are provisional, the boundaries are inferred.
+# - Runtime/Gecko_ExceptionPPC.cp (the C++ exception unwinder) also needs
+#   -str nopool (4-aligned adjacent literals) and extab_padding=[0x25, 0x00]
+#   for the trailing bytes of its extab; its source keeps the unit alive with
+#   #pragma force_active (its functions only reference each other). 11 of its
+#   13 functions match; ExPPC_PopStackFrame (5 words) and __unexpected (1
+#   instruction) are in docs/hard-functions.md, so the unit stays NonMatching.
 # - Runtime/global_destructor_chain.c keeps __register_global_object under
 #   #pragma force_active: nothing in the DOL references it, yet the original
 #   link kept it. A force_active entry in config.yml would do the same.
