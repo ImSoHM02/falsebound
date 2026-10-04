@@ -135,7 +135,27 @@ typedef struct MapUnit {
     /* 0x05C */ f32 vel_x;
     /* 0x060 */ f32 vel_y;
     /* 0x064 */ f32 vel_z;
-    /* 0x068 */ u8 unk68[0x258];
+    /* 0x068 */ u8 unk68[0x54];
+    /* 0x0BC */ u32 unkBC;
+    /* 0x0C0 */ u32 unkC0;
+    /* 0x0C4 */ u8 unkC4;
+    /* 0x0C5 */ u8 unkC5;
+    /* 0x0C6 */ u8 unkC6[2];
+    /* 0x0C8 */ u32 unkC8;
+    /* 0x0CC */ u8 unkCC[0x20];
+    /* 0x0EC */ u16 unkEC;
+    /* 0x0EE */ u16 unkEE;
+    /* 0x0F0 */ u8 unkF0[0x15C];
+    /* 0x24C */ f32 unk24C;
+    /* 0x250 */ f32 unk250;
+    /* 0x254 */ u8 unk254[0x34];
+    /* 0x288 */ s32 unk288;
+    /* 0x28C */ u8 unk28C[0x20];
+    /* 0x2AC */ f32 unk2AC;
+    /* 0x2B0 */ u8 unk2B0[4];
+    /* 0x2B4 */ f32 unk2B4;
+    /* 0x2B8 */ u8 unk2B8[4];
+    /* 0x2BC */ f32 unk2BC;
     /* 0x2C0 */ u8 unk2C0[0x50];
     /* 0x310 */ f32 push_x;        /* collision push-out target (fn_800060C8) */
     /* 0x314 */ f32 unk314;
@@ -194,7 +214,7 @@ typedef struct MapScene {
     /* 0x044 */ u8 unk44;
     /* 0x045 */ u8 unk45[3];
     /* 0x048 */ f32 unk48[3];
-    /* 0x054 */ u8 unk54[0x20];
+    /* 0x054 */ u32 unk54[8];
     /* 0x074 */ u8 unk74;
     /* 0x075 */ u8 sel_player;     /* selected/engaged unit of group 0, 0xFF = none */
     /* 0x076 */ u8 sel_enemy;      /* group 1 */
