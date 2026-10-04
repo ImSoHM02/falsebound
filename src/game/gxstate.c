@@ -39,20 +39,20 @@ void fn_800A04A0(s32 color);
 u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
 u8* fn_800A0B60(u8* dst, u8* src, u32 halfwords);
 
-/* Shadow copies of GX state (initialised, so they come first in .bss / .data, in declaration order). */
-u8 lbl_801BBD38 = 0;
-u8 lbl_801BBD39 = 0;
-u8 lbl_801BBD3A = 0;
-u8 lbl_801BBD3B = 0;
-u8 lbl_801BBD3C = 0;
-u8 lbl_801BBD3D = 0;
-u8 lbl_801BBD3E = 0;
-u8 lbl_801BBD3F = 0;
-u8 lbl_801BBD40 = 0;
-u8 lbl_801BBD41 = 0;
-u8 lbl_801BBD42 = 0;
-u8 lbl_801BBD43 = 0;
-u16 lbl_801BBD44 = 0;
+/* Shadow copies of GX state. */
+u8 lbl_801BBD38;
+u8 lbl_801BBD39;
+u8 lbl_801BBD3A;
+u8 lbl_801BBD3B;
+u8 lbl_801BBD3C;
+u8 lbl_801BBD3D;
+u8 lbl_801BBD3E;
+u8 lbl_801BBD3F;
+u8 lbl_801BBD40;
+u8 lbl_801BBD41;
+u8 lbl_801BBD42;
+u8 lbl_801BBD43;
+u16 lbl_801BBD44;
 u8 lbl_801BBD48[4];
 u8 lbl_801BBD4C[4];
 GameSwap lbl_801BBD50[4];
@@ -63,6 +63,33 @@ u8 lbl_8018C339 = 5;
 
 /* Bss of the unit. */
 GameTexBuf* lbl_801BC07C[4];
+
+/*
+ * The original unit has an earlier function that the linker stripped: it
+ * references the state caches in address order, which is what lays out .bss
+ * (objects are placed in order of first use). Kept here so the layout matches.
+ * Extend it with every further cache object of the unit (lbl_801BBD58 ..
+ * lbl_801BBD74) before lbl_801BC07C is first used.
+ */
+void gxstate_bss_order(void)
+{
+    lbl_801BBD38 = 0;
+    lbl_801BBD39 = 0;
+    lbl_801BBD3A = 0;
+    lbl_801BBD3B = 0;
+    lbl_801BBD3C = 0;
+    lbl_801BBD3D = 0;
+    lbl_801BBD3E = 0;
+    lbl_801BBD3F = 0;
+    lbl_801BBD40 = 0;
+    lbl_801BBD41 = 0;
+    lbl_801BBD42 = 0;
+    lbl_801BBD43 = 0;
+    lbl_801BBD44 = 0;
+    lbl_801BBD48[0] = 0;
+    lbl_801BBD4C[0] = 0;
+    lbl_801BBD50[0].r = 0;
+}
 
 GameTevIn fn_8009F10C(s32 mode, s32 a, s32 b)
 {
