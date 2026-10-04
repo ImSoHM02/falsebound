@@ -18,7 +18,9 @@ int assign_reg(int num, UNUSED u32* arg1, HSD_TExpDag* list, const int* order)
     int i;
     int min_color_reg = 4;
     int min_alpha_reg = 4;
-    int alpha_ref_count;
+    int ref_count;
+    int j;
+    HSD_TETev* tev2;
     PAD_STACK(4);
 
     for (idx = num - 1; idx >= 0; idx--) {
@@ -38,27 +40,28 @@ int assign_reg(int num, UNUSED u32* arg1, HSD_TExpDag* list, const int* order)
             }
         }
 
-        tev = dag_entry->tev;
-        if (tev->c_ref > 0) {
-            for (i = 3; i >= 0; i--) {
-                if (color_refs[i] == 0) {
-                    color_refs[i] = tev->c_ref;
-                    tev->c_dst = i;
-                    if (min_color_reg > i) {
-                        min_color_reg = i;
+        tev2 = dag_entry->tev;
+        ref_count = tev2->c_ref;
+        if (ref_count > 0) {
+            for (j = 3; j >= 0; j--) {
+                if (color_refs[j] == 0) {
+                    color_refs[j] = ref_count;
+                    tev2->c_dst = j;
+                    if (min_color_reg > j) {
+                        min_color_reg = j;
                     }
                     break;
                 }
             }
         }
-        alpha_ref_count = tev->a_ref;
-        if (alpha_ref_count > 0) {
-            for (i = 3; i >= 0; i--) {
-                if (alpha_refs[i] == 0) {
-                    alpha_refs[i] = alpha_ref_count;
-                    tev->a_dst = i;
-                    if (min_alpha_reg > i) {
-                        min_alpha_reg = i;
+        ref_count = tev2->a_ref;
+        if (ref_count > 0) {
+            for (j = 3; j >= 0; j--) {
+                if (alpha_refs[j] == 0) {
+                    alpha_refs[j] = ref_count;
+                    tev2->a_dst = j;
+                    if (min_alpha_reg > j) {
+                        min_alpha_reg = j;
                     }
                     break;
                 }
@@ -76,7 +79,7 @@ void order_dag(int num, u32* dep, u32* full_dep, HSD_TExpDag* list, int depth,
     int* spC;
     int* sp10;
     HSD_TExpDag* dag;
-    u32 dep_bits;
+    int dep_bits;
     u32 blocked;
     u32 full_bits;
     int score;
@@ -178,7 +181,7 @@ int HSD_TExpMakeDag(HSD_TExp* root, HSD_TExpDag* list)
 
     base = sp94;
     n = 0;
-    base[n++] = root;
+    sp94[n++] = root;
     for (j = 0; j < n; j++) {
         HSD_TExp* tmp;
         HSD_ASSERT(0xF6, j<HSD_TEXP_MAX_NUM);
@@ -186,12 +189,12 @@ int HSD_TExpMakeDag(HSD_TExp* root, HSD_TExpDag* list)
         for (i = 0; i < 4; i++) {
             if (tmp->tev.c_in[i].type == HSD_TE_TEV) {
                 for (k = 0; k < n; k++) {
-                    if (base[k] == tmp->tev.c_in[i].exp) {
+                    if (sp94[k] == tmp->tev.c_in[i].exp) {
                         break;
                     }
                 }
                 if (k >= n) {
-                    base[n++] = tmp->tev.c_in[i].exp;
+                    sp94[n++] = tmp->tev.c_in[i].exp;
                 }
             }
         }
@@ -204,7 +207,7 @@ int HSD_TExpMakeDag(HSD_TExp* root, HSD_TExpDag* list)
                     }
                 }
                 if (k >= n) {
-                    base[n++] = tmp->tev.a_in[i].exp;
+                    sp94[n++] = tmp->tev.a_in[i].exp;
                 }
             }
         }
@@ -216,19 +219,19 @@ int HSD_TExpMakeDag(HSD_TExp* root, HSD_TExpDag* list)
     }
 
     CalcDistance(&sp94[0], &sp14[0], sp94[0], num, 0);
-    for (idx = 0; idx < num; idx++) {
-        for (j = idx + 1; j < num; j++) {
-            if (sp14[j - 1] > sp14[j]) {
+    for (i = 0; i < num; i++) {
+        for (idx = i + 1; idx < num; idx++) {
+            if (sp14[idx - 1] > sp14[idx]) {
                 {
-                    HSD_TExp* tmp = sp94[j - 1];
-                    sp94[j - 1] = sp94[j];
-                    sp94[j] = tmp;
+                    HSD_TExp* tmp = sp94[idx - 1];
+                    sp94[idx - 1] = sp94[idx];
+                    sp94[idx] = tmp;
                 }
 
                 {
-                    int tmp = sp14[j - 1];
-                    sp14[j - 1] = sp14[j];
-                    sp14[j] = tmp;
+                    int tmp = sp14[idx - 1];
+                    sp14[idx - 1] = sp14[idx];
+                    sp14[idx] = tmp;
                 }
             }
         }
@@ -421,16 +424,24 @@ int SimplifySrc(HSD_TExp* arg0)
                         src->tev.c_bias == 0 && src->tev.c_scale == 0)
                     {
                         switch (src->tev.c_in[3].type) {
+                        case HSD_TE_IMM:
+                            arg0->tev.c_in[i] = src->tev.c_in[3];
+                            HSD_TExpRef(arg0->tev.c_in[i].exp,
+                                        arg0->tev.c_in[i].sel);
+                            HSD_TExpUnref(src, sel);
+                            result = true;
+                            break;
                         case HSD_TE_TEV:
-                            if (src->tev.c_in[3].exp->tev.c_clamp != 0 ||
-                                src->tev.c_clamp == 0)
+                            if (i == 3 && src->tev.c_clamp != 0 &&
+                                src->tev.c_range == 1)
                             {
-                                arg0->tev.c_in[i] = src->tev.c_in[3];
-                                HSD_TExpRef(arg0->tev.c_in[i].exp,
-                                            arg0->tev.c_in[i].sel);
-                                HSD_TExpUnref(src, sel);
-                                result = true;
+                                break;
                             }
+                            arg0->tev.c_in[i] = src->tev.c_in[3];
+                            HSD_TExpRef(arg0->tev.c_in[i].exp,
+                                        arg0->tev.c_in[i].sel);
+                            HSD_TExpUnref(src, sel);
+                            result = true;
                             break;
                         case HSD_TE_TEX:
                             if ((arg0->tev.tex == NULL ||
@@ -453,12 +464,12 @@ int SimplifySrc(HSD_TExp* arg0)
                                  arg0->tev.chan == src->tev.chan) &&
                                 (arg0->tev.ras_swap == 0xFF ||
                                  src->tev.ras_swap == 0xFF ||
-                                 arg0->tev.ras_swap == src->tev.tex_swap))
+                                 arg0->tev.ras_swap == src->tev.ras_swap))
                             {
                                 arg0->tev.c_in[i] = src->tev.c_in[3];
                                 arg0->tev.chan = src->tev.chan;
-                                if (arg0->tev.tex_swap == 0xFF) {
-                                    arg0->tev.tex_swap = src->tev.tex_swap;
+                                if (arg0->tev.ras_swap == 0xFF) {
+                                    arg0->tev.ras_swap = src->tev.ras_swap;
                                 }
                                 HSD_TExpUnref(src, sel);
                                 result = true;
@@ -499,7 +510,18 @@ int SimplifySrc(HSD_TExp* arg0)
                     src->tev.a_scale == 0)
                 {
                     switch (src->tev.a_in[3].type) {
+                    case HSD_TE_IMM:
+                        arg0->tev.a_in[i] = src->tev.a_in[3];
+                        HSD_TExpRef(arg0->tev.a_in[i].exp,
+                                    arg0->tev.a_in[i].sel);
+                        HSD_TExpUnref(src, sel);
+                        result = true;
                     case HSD_TE_TEV:
+                        if (i == 3 && src->tev.a_clamp != 0 &&
+                            src->tev.a_range == 1)
+                        {
+                            break;
+                        }
                         arg0->tev.a_in[i] = src->tev.a_in[3];
                         HSD_TExpRef(arg0->tev.a_in[i].exp,
                                     arg0->tev.a_in[i].sel);
@@ -540,16 +562,9 @@ int SimplifySrc(HSD_TExp* arg0)
         (arg) = HSD_TExpDag_804D5FF8;                                         \
     } while (0)
 
-#define BIAS_TO_INT(bias) ((bias) == 1 ? 1 : ((bias) == 2 ? -1 : 0))
-#define INT_TO_BIAS(v) ((v) == 1 ? 1 : ((v) == -1 ? 2 : 0))
-#define RESOURCE_CONFLICT(tex_obj, chan_id, src_exp)                          \
-    ((((tex_obj) != NULL) && ((src_exp)->tev.tex != NULL) &&                  \
-      ((tex_obj) != (src_exp)->tev.tex)) ||                                   \
-     (((chan_id) != 0xFF) && ((src_exp)->tev.chan != 0xFF) &&                 \
-      ((chan_id) != (src_exp)->tev.chan)))
-
 int SimplifyThis(HSD_TExp* arg0)
 {
+    int i;
     int color_tex;
     int alpha_tex;
     int color_ras;
@@ -557,7 +572,6 @@ int SimplifyThis(HSD_TExp* arg0)
     int result;
     int changed;
     int op;
-    int i;
 
     result = 0;
     do {
@@ -596,7 +610,7 @@ int SimplifyThis(HSD_TExp* arg0)
 
         changed = 0;
         if (arg0->tev.a_op == 0xFF || arg0->tev.a_op == 0xE ||
-            arg0->tev.a_op == 0xF || arg0->tev.a_op <= 1)
+            arg0->tev.a_op == 0xF || arg0->tev.a_op == 0 || arg0->tev.a_op == 1)
         {
             if (arg0->tev.c_op != 0xFF && arg0->tev.c_ref == 0) {
                 arg0->tev.c_op = 0xFF;
@@ -642,6 +656,14 @@ int SimplifyThis(HSD_TExp* arg0)
                         CLEAR_ARG(arg0->tev.c_in[1]);
                         CLEAR_ARG(arg0->tev.c_in[2]);
                     }
+                }
+                if (arg0->tev.c_in[0].sel == HSD_TE_0 &&
+                    arg0->tev.c_in[1].sel == HSD_TE_1)
+                {
+                    changed = 1;
+                    arg0->tev.c_in[0] = arg0->tev.c_in[2];
+                    CLEAR_ARG(arg0->tev.c_in[1]);
+                    CLEAR_ARG(arg0->tev.c_in[2]);
                 }
                 if (arg0->tev.c_in[0].sel == HSD_TE_0 &&
                     arg0->tev.c_in[1].sel == HSD_TE_0 &&
@@ -812,426 +834,607 @@ int SimplifyThis(HSD_TExp* arg0)
     return result;
 }
 
+#define MERGE_RESOURCES(dst, src)                                             \
+    do {                                                                      \
+        if ((dst)->tev.tex == NULL) {                                         \
+            (dst)->tev.tex = (src)->tev.tex;                                  \
+        }                                                                     \
+        if ((dst)->tev.chan == 0xFF) {                                        \
+            (dst)->tev.chan = (src)->tev.chan;                                \
+        }                                                                     \
+        if ((dst)->tev.tex_swap == 0xFF) {                                    \
+            (dst)->tev.tex_swap = (src)->tev.tex_swap;                        \
+        }                                                                     \
+        if ((dst)->tev.ras_swap == 0xFF) {                                    \
+            (dst)->tev.ras_swap = (src)->tev.ras_swap;                        \
+        }                                                                     \
+    } while (0)
+
+static inline bool HasConflict(HSD_TExp* a, HSD_TExp* b)
+{
+    if (a->tev.tex != NULL && b->tev.tex != NULL && a->tev.tex != b->tev.tex) {
+        return true;
+    }
+    if (a->tev.chan != 0xFF && b->tev.chan != 0xFF &&
+        a->tev.chan != b->tev.chan)
+    {
+        return true;
+    }
+    return false;
+}
+
+static inline bool HasCnstColor(HSD_TExp* e)
+{
+    return e->tev.c_in[0].type == HSD_TE_CNST ||
+           e->tev.c_in[1].type == HSD_TE_CNST ||
+           e->tev.c_in[2].type == HSD_TE_CNST ||
+           e->tev.c_in[3].type == HSD_TE_CNST;
+}
+
+static inline bool HasCnstAlpha(HSD_TExp* e)
+{
+    return e->tev.a_in[0].type == HSD_TE_CNST ||
+           e->tev.a_in[1].type == HSD_TE_CNST ||
+           e->tev.a_in[2].type == HSD_TE_CNST ||
+           e->tev.a_in[3].type == HSD_TE_CNST;
+}
+
+static inline int ScaleMul(int scale)
+{
+    int mul;
+    switch (scale) {
+    case 0:
+        mul = 2;
+        break;
+    case 1:
+        mul = 4;
+        break;
+    case 2:
+        mul = 8;
+        break;
+    case 3:
+        mul = 1;
+        break;
+    default:
+        mul = 2;
+        break;
+    }
+    return mul;
+}
+
+static inline bool MulToScale(int mul, u8* scale)
+{
+    switch (mul) {
+    case 1:
+        *scale = 3;
+        break;
+    case 2:
+        *scale = 0;
+        break;
+    case 4:
+        *scale = 1;
+        break;
+    case 8:
+        *scale = 2;
+        break;
+    default:
+        return false;
+    }
+    return true;
+}
+
+static inline bool IntToBias(int v, u8* bias)
+{
+    switch (v) {
+    case 0:
+        *bias = 0;
+        return true;
+    case 1:
+        *bias = 1;
+        return true;
+    case -1:
+        *bias = 2;
+        return true;
+    default:
+        return false;
+    }
+}
+
+static inline bool CalcScale(u8 s1, u8 s2, u8* out)
+{
+    return MulToScale(ScaleMul(s1) * ScaleMul(s2) / 2, out);
+}
+
 int SimplifyByMerge(HSD_TExp* arg0)
 {
     HSD_TExp* child;
-    int bias;
     int result;
     int merged;
     int i;
     int conflict;
-    u8 type;
+    int v;
+    u8 type3;
+    u8 sel3;
     u8 child_sel;
-    u8 new_op;
-    HSD_TEArg tmp_arg;
+    u8 new_bias;
+    u8 new_scale;
+    HSD_TEArg tmp_c;
+    HSD_TEArg tmp_a;
 
     result = 0;
     do {
         merged = 0;
 
-        if (arg0->tev.a_op == 0xFF || arg0->tev.a_op == 0xE ||
-            arg0->tev.a_op == 0xF || arg0->tev.a_op <= 1)
+        /* color, A input */
+        if ((arg0->tev.c_op == GX_TEV_ADD || arg0->tev.c_op == GX_TEV_SUB) &&
+            arg0->tev.c_in[2].sel == HSD_TE_0)
         {
-            if ((arg0->tev.c_op == 0 || arg0->tev.c_op == 1) &&
-                arg0->tev.c_in[1].sel == HSD_TE_0 &&
-                arg0->tev.c_in[2].sel == HSD_TE_0 &&
-                HSD_TExpGetType(arg0->tev.c_in[0].exp) != HSD_TE_CNST &&
-                HSD_TExpGetType(arg0->tev.c_in[3].exp) != HSD_TE_CNST)
+            child = arg0->tev.c_in[0].exp;
+            child_sel = arg0->tev.c_in[0].sel;
+            if (arg0->tev.c_in[0].type == HSD_TE_TEV &&
+                arg0->tev.c_in[0].sel == HSD_TE_RGB &&
+                child->tev.c_range == 0 && child->tev.c_in[3].sel == HSD_TE_0)
             {
-                if (arg0->tev.c_op == 0 &&
-                    arg0->tev.c_in[3].type == HSD_TE_TEV &&
-                    ((arg0->tev.c_in[3].sel == HSD_TE_RGB &&
-                      arg0->tev.c_in[3].exp->tev.c_clamp != 0) ||
-                     (arg0->tev.c_in[3].sel == HSD_TE_A &&
-                      arg0->tev.c_in[3].exp->tev.a_clamp != 0)))
-                {
-                    type = arg0->tev.c_in[0].type;
-                    switch (type) {
-                    case HSD_TE_TEX:
-                    case HSD_TE_RAS:
-                        tmp_arg = arg0->tev.c_in[0];
-                        arg0->tev.c_in[0] = arg0->tev.c_in[3];
-                        arg0->tev.c_in[3] = tmp_arg;
-                        break;
+                conflict = HasConflict(arg0, child);
+                if (conflict == 0) {
+                    if (!(HasCnstColor(arg0) && HasCnstColor(child))) {
+                        goto merge_ca;
                     }
-                }
-
-                switch (arg0->tev.c_in[0].type) {
-                case HSD_TE_TEV:
-                    if (arg0->tev.c_in[0].sel == HSD_TE_RGB) {
-                        child = arg0->tev.c_in[0].exp;
-                        child_sel = arg0->tev.c_in[0].sel;
-                        if ((child->tev.c_op == 0 || child->tev.c_op == 1) &&
-                            child->tev.c_in[3].sel == HSD_TE_0 &&
-                            child->tev.c_scale == 0)
-                        {
-                            if (arg0->tev.tex != NULL &&
-                                child->tev.tex != NULL &&
-                                arg0->tev.tex != child->tev.tex)
-                            {
-                                conflict = 1;
-                            } else if (arg0->tev.chan != 0xFF &&
-                                       child->tev.chan != 0xFF &&
-                                       arg0->tev.chan != child->tev.chan)
-                            {
-                                conflict = 1;
-                            } else {
-                                conflict = 0;
-                            }
-                            if (conflict == 0) {
-                                switch ((s32) child->tev.c_bias) {
-                                case 1:
-                                    bias = 1;
-                                    break;
-                                case 2:
-                                    bias = -1;
-                                    break;
-                                default:
-                                    bias = 0;
-                                    break;
-                                }
-                                if (child->tev.c_op == 1) {
-                                    bias = -bias;
-                                }
-                                switch ((s32) arg0->tev.c_bias) {
-                                case 1:
-                                    bias += 1;
-                                    break;
-                                case 2:
-                                    bias -= 1;
-                                    break;
-                                }
-                                switch (bias) {
-                                case 0:
-                                    arg0->tev.c_bias = 0;
-                                    merged = 1;
-                                    break;
-                                case 1:
-                                    arg0->tev.c_bias = 1;
-                                    merged = 1;
-                                    break;
-                                case -1:
-                                    arg0->tev.c_bias = 2;
-                                    merged = 1;
-                                    break;
-                                default:
-                                    merged = 0;
-                                    break;
-                                }
-                                if (merged != 0) {
-                                    if (child->tev.c_op == 1) {
-                                        if (arg0->tev.c_op == 0) {
-                                            new_op = 1;
-                                        } else {
-                                            new_op = 0;
-                                        }
-                                        arg0->tev.c_op = new_op;
-                                    }
-                                    for (i = 0; i < 3; i++) {
-                                        arg0->tev.c_in[i] = child->tev.c_in[i];
-                                        HSD_TExpRef(arg0->tev.c_in[i].exp,
-                                                    arg0->tev.c_in[i].sel);
-                                    }
-                                    if (arg0->tev.tex == NULL) {
-                                        arg0->tev.tex = child->tev.tex;
-                                    }
-                                    if (arg0->tev.chan == 0xFF) {
-                                        arg0->tev.chan = child->tev.chan;
-                                    }
-                                    if (arg0->tev.tex_swap == 0xFF) {
-                                        arg0->tev.tex_swap =
-                                            child->tev.tex_swap;
-                                    }
-                                    if (arg0->tev.ras_swap == 0xFF) {
-                                        arg0->tev.ras_swap =
-                                            child->tev.ras_swap;
-                                    }
-                                    HSD_TExpUnref(child, child_sel);
-                                }
-                            }
-                        }
-                    }
-                    break;
-                case HSD_TE_ZERO:
-                    if (arg0->tev.c_in[3].type == HSD_TE_TEV) {
-                        child_sel = arg0->tev.c_in[3].sel;
-                        if (child_sel == HSD_TE_RGB) {
-                            child = arg0->tev.c_in[3].exp;
-                            if (child->tev.c_scale == 0 &&
-                                (arg0->tev.c_bias == 0 ||
-                                 arg0->tev.c_bias != child->tev.c_bias))
-                            {
-                                if (arg0->tev.tex != NULL &&
-                                    child->tev.tex != NULL &&
-                                    arg0->tev.tex != child->tev.tex)
-                                {
-                                    conflict = 1;
-                                } else if (arg0->tev.chan != 0xFF &&
-                                           child->tev.chan != 0xFF &&
-                                           arg0->tev.chan != child->tev.chan)
-                                {
-                                    conflict = 1;
-                                } else {
-                                    conflict = 0;
-                                }
-                                if (conflict == 0) {
-                                    merged = 1;
-                                    for (i = 0; i < 4; i++) {
-                                        arg0->tev.c_in[i] = child->tev.c_in[i];
-                                        HSD_TExpRef(arg0->tev.c_in[i].exp,
-                                                    arg0->tev.c_in[i].sel);
-                                    }
-                                    arg0->tev.c_op = child->tev.c_op;
-                                    switch ((s32) child->tev.c_bias) {
-                                    case 1:
-                                        bias = 1;
-                                        break;
-                                    case 2:
-                                        bias = -1;
-                                        break;
-                                    default:
-                                        bias = 0;
-                                        break;
-                                    }
-                                    if (child->tev.c_op == 1) {
-                                        bias = -bias;
-                                    }
-                                    switch ((s32) arg0->tev.c_bias) {
-                                    case 1:
-                                        bias += 1;
-                                        break;
-                                    case 2:
-                                        bias -= 1;
-                                        break;
-                                    }
-                                    switch (bias) {
-                                    case 1:
-                                        arg0->tev.c_bias = 1;
-                                        break;
-                                    case -1:
-                                        arg0->tev.c_bias = 2;
-                                        break;
-                                    default:
-                                    case 0:
-                                        arg0->tev.c_bias = 0;
-                                        break;
-                                    }
-                                    if (arg0->tev.c_clamp == 0xFF ||
-                                        arg0->tev.c_clamp == 0)
-                                    {
-                                        arg0->tev.c_clamp = child->tev.c_clamp;
-                                    }
-                                    if (arg0->tev.tex == NULL) {
-                                        arg0->tev.tex = child->tev.tex;
-                                    }
-                                    if (arg0->tev.chan == 0xFF) {
-                                        arg0->tev.chan = child->tev.chan;
-                                    }
-                                    if (arg0->tev.tex_swap == 0xFF) {
-                                        arg0->tev.tex_swap =
-                                            child->tev.tex_swap;
-                                    }
-                                    if (arg0->tev.ras_swap == 0xFF) {
-                                        arg0->tev.ras_swap =
-                                            child->tev.ras_swap;
-                                    }
-                                    HSD_TExpUnref(child, child_sel);
-                                }
-                            }
-                        }
-                    }
-                    break;
                 }
             }
-
-            if ((arg0->tev.a_op == 0 || arg0->tev.a_op == 1) &&
-                arg0->tev.a_in[1].sel == HSD_TE_0 &&
-                arg0->tev.a_in[2].sel == HSD_TE_0 &&
-                HSD_TExpGetType(arg0->tev.a_in[0].exp) != HSD_TE_CNST &&
-                HSD_TExpGetType(arg0->tev.a_in[3].exp) != HSD_TE_CNST)
-            {
-                if (arg0->tev.a_op == 0 &&
-                    arg0->tev.a_in[3].type == HSD_TE_TEV &&
-                    arg0->tev.a_in[3].exp->tev.a_clamp != 0)
+            sel3 = arg0->tev.c_in[3].sel;
+            child = arg0->tev.c_in[3].exp;
+            child_sel = sel3;
+            if (arg0->tev.c_op != GX_TEV_ADD) {
+                goto end_ca;
+            }
+            if (arg0->tev.c_in[3].type != HSD_TE_TEV) {
+                goto end_ca;
+            }
+            if (sel3 != HSD_TE_RGB) {
+                goto end_ca;
+            }
+            if (child->tev.c_range != 0 || child->tev.c_in[3].sel != HSD_TE_0) {
+                goto end_ca;
+            }
+            conflict = HasConflict(arg0, child);
+            if (conflict != 0) {
+                goto end_ca;
+            }
+            if (HasCnstColor(arg0) && HasCnstColor(child)) {
+                goto end_ca;
+            }
+            if (arg0->tev.c_in[0].type == HSD_TE_TEV) {
+                if (arg0->tev.c_in[0].sel == HSD_TE_RGB) {
+                    if (arg0->tev.c_in[0].exp->tev.c_range != 0 &&
+                        arg0->tev.c_in[0].exp->tev.c_clamp != 1)
+                    {
+                        goto end_ca;
+                    }
+                } else {
+                    if (arg0->tev.c_in[0].exp->tev.a_range != 0 &&
+                        arg0->tev.c_in[0].exp->tev.a_clamp != 1)
+                    {
+                        goto end_ca;
+                    }
+                }
+            }
+            tmp_c = arg0->tev.c_in[0];
+            arg0->tev.c_in[0] = arg0->tev.c_in[3];
+            arg0->tev.c_in[3] = tmp_c;
+merge_ca:
+            if (child->tev.c_scale == 0) {
                 {
-                    type = arg0->tev.a_in[0].type;
-                    switch ((s32) type) {
-                    case HSD_TE_TEX:
-                    case HSD_TE_RAS:
-                        tmp_arg = arg0->tev.a_in[0];
-                        arg0->tev.a_in[0] = arg0->tev.a_in[3];
-                        arg0->tev.a_in[3] = tmp_arg;
+                    int cb;
+                    int op;
+                    int ab;
+                    cb = child->tev.c_bias;
+                    ab = arg0->tev.c_bias;
+                    op = arg0->tev.c_op;
+                    switch (cb) {
+                    case 1:
+                        v = 1;
+                        break;
+                    case 2:
+                        v = -1;
+                        break;
+                    default:
+                        v = 0;
                         break;
                     }
+                    if (op == GX_TEV_SUB) {
+                        v = -v;
+                    }
+                    switch (ab) {
+                    case 1:
+                        v += 1;
+                        break;
+                    case 2:
+                        v -= 1;
+                        break;
+                    }
+                    if (!IntToBias(v, &new_bias)) {
+                        goto end_ca;
+                    }
                 }
+                new_scale = arg0->tev.c_scale;
+            } else {
+                if (arg0->tev.c_in[3].sel != HSD_TE_0 ||
+                    arg0->tev.c_bias != 0)
+                {
+                    goto end_ca;
+                }
+                if (!CalcScale(arg0->tev.c_scale, child->tev.c_scale,
+                               &new_scale))
+                {
+                    goto end_ca;
+                }
+                new_bias = child->tev.c_bias;
+            }
+            if (arg0->tev.c_op == GX_TEV_SUB) {
+                arg0->tev.c_op = child->tev.c_op == 0;
+            } else {
+                arg0->tev.c_op = child->tev.c_op;
+            }
+            for (i = 0; i < 3; i++) {
+                arg0->tev.c_in[i] = child->tev.c_in[i];
+                HSD_TExpRef(arg0->tev.c_in[i].exp, arg0->tev.c_in[i].sel);
+            }
+            arg0->tev.c_bias = new_bias;
+            arg0->tev.c_scale = new_scale;
+            HSD_TExpUnref(child, child_sel);
+            MERGE_RESOURCES(arg0, child);
+            merged = 1;
+        }
+end_ca:
 
-                switch (arg0->tev.a_in[0].type) {
-                case HSD_TE_TEV:
-                    child = arg0->tev.a_in[0].exp;
-                    child_sel = arg0->tev.a_in[0].sel;
-                    if ((child->tev.a_op == 0 || child->tev.a_op == 1) &&
-                        child->tev.a_in[3].sel == HSD_TE_0 &&
-                        child->tev.a_scale == 0)
-                    {
-                        if (arg0->tev.tex != NULL && child->tev.tex != NULL &&
-                            arg0->tev.tex != child->tev.tex)
-                        {
-                            conflict = 1;
-                        } else if (arg0->tev.chan != 0xFF &&
-                                   child->tev.chan != 0xFF &&
-                                   arg0->tev.chan != child->tev.chan)
-                        {
-                            conflict = 1;
-                        } else {
-                            conflict = 0;
-                        }
-                        if (conflict == 0) {
-                            switch ((s32) child->tev.a_bias) {
-                            case 1:
-                                bias = 1;
-                                break;
-                            case 2:
-                                bias = -1;
-                                break;
-                            default:
-                                bias = 0;
-                                break;
-                            }
-                            if (child->tev.a_op == 1) {
-                                bias = -bias;
-                            }
-                            switch ((s32) arg0->tev.a_bias) {
-                            case 1:
-                                bias += 1;
-                                break;
-                            case 2:
-                                bias -= 1;
-                                break;
-                            }
-                            switch (bias) {
-                            case 0:
-                                arg0->tev.a_bias = 0;
-                                merged = 1;
-                                break;
-                            case 1:
-                                arg0->tev.a_bias = 1;
-                                merged = 1;
-                                break;
-                            case -1:
-                                arg0->tev.a_bias = 2;
-                                merged = 1;
-                                break;
-                            default:
-                                merged = 0;
-                                break;
-                            }
-                            if (merged != 0) {
-                                if (child->tev.a_op == 1) {
-                                    if (arg0->tev.a_op == 0) {
-                                        new_op = 1;
-                                    } else {
-                                        new_op = 0;
-                                    }
-                                    arg0->tev.a_op = new_op;
-                                }
-                                for (i = 0; i < 3; i++) {
-                                    arg0->tev.a_in[i] = child->tev.a_in[i];
-                                    HSD_TExpRef(arg0->tev.a_in[i].exp,
-                                                arg0->tev.a_in[i].sel);
-                                }
-                                if (arg0->tev.tex == NULL) {
-                                    arg0->tev.tex = child->tev.tex;
-                                }
-                                if (arg0->tev.chan == 0xFF) {
-                                    arg0->tev.chan = child->tev.chan;
-                                }
-                                HSD_TExpUnref(child, child_sel);
-                            }
-                        }
-                    }
-                    break;
-                case HSD_TE_ZERO:
-                    if (arg0->tev.a_in[3].type == HSD_TE_TEV) {
-                        child = arg0->tev.a_in[3].exp;
-                        child_sel = arg0->tev.a_in[3].sel;
-                        if (child->tev.a_scale == 0 &&
-                            (arg0->tev.a_bias == 0 ||
-                             arg0->tev.a_bias != child->tev.a_bias))
-                        {
-                            if (arg0->tev.tex != NULL &&
-                                child->tev.tex != NULL &&
-                                arg0->tev.tex != child->tev.tex)
-                            {
-                                conflict = 1;
-                            } else if (arg0->tev.chan != 0xFF &&
-                                       child->tev.chan != 0xFF &&
-                                       arg0->tev.chan != child->tev.chan)
-                            {
-                                conflict = 1;
-                            } else {
-                                conflict = 0;
-                            }
-                            if (conflict == 0) {
-                                merged = 1;
-                                for (i = 0; i < 4; i++) {
-                                    arg0->tev.a_in[i] = child->tev.a_in[i];
-                                    HSD_TExpRef(arg0->tev.a_in[i].exp,
-                                                arg0->tev.a_in[i].sel);
-                                }
-                                arg0->tev.a_op = child->tev.a_op;
-                                switch ((s32) child->tev.a_bias) {
-                                case 1:
-                                    bias = 1;
-                                    break;
-                                case 2:
-                                    bias = -1;
-                                    break;
-                                default:
-                                    bias = 0;
-                                    break;
-                                }
-                                if (child->tev.a_op == 1) {
-                                    bias = -bias;
-                                }
-                                switch ((s32) arg0->tev.a_bias) {
-                                case 1:
-                                    bias += 1;
-                                    break;
-                                case 2:
-                                    bias -= 1;
-                                    break;
-                                }
-                                switch (bias) {
-                                case 1:
-                                    arg0->tev.a_bias = 1;
-                                    break;
-                                case -1:
-                                    arg0->tev.a_bias = 2;
-                                    break;
-                                default:
-                                case 0:
-                                    arg0->tev.a_bias = 0;
-                                    break;
-                                }
-                                if (arg0->tev.a_clamp == 0xFF ||
-                                    arg0->tev.a_clamp == 0)
-                                {
-                                    arg0->tev.a_clamp = child->tev.a_clamp;
-                                }
-                                if (arg0->tev.tex == NULL) {
-                                    arg0->tev.tex = child->tev.tex;
-                                }
-                                if (arg0->tev.chan == 0xFF) {
-                                    arg0->tev.chan = child->tev.chan;
-                                }
-                                HSD_TExpUnref(child, child_sel);
-                            }
-                        }
-                    }
-                    break;
-                }
+        /* color, D input */
+        type3 = arg0->tev.c_in[3].type;
+        child = arg0->tev.c_in[3].exp;
+        child_sel = arg0->tev.c_in[3].sel;
+        if (type3 != HSD_TE_TEV) {
+            goto end_cd;
+        }
+        if (child_sel != HSD_TE_RGB) {
+            goto end_cd;
+        }
+        conflict = HasConflict(arg0, child);
+        if (conflict != 0) {
+            goto end_cd;
+        }
+        if (HasCnstColor(arg0) && HasCnstColor(child)) {
+            goto end_cd;
+        }
+        if (child->tev.c_range != 0 && child->tev.c_clamp == 1) {
+            if (arg0->tev.c_in[0].sel != HSD_TE_0 ||
+                arg0->tev.c_in[2].sel != HSD_TE_0 || arg0->tev.c_bias != 0 ||
+                arg0->tev.c_scale == 3)
+            {
+                goto end_cd;
+            }
+            if (!CalcScale(arg0->tev.c_scale, child->tev.c_scale, &new_scale))
+            {
+                goto end_cd;
+            }
+            merged = 1;
+            arg0->tev.c_bias = child->tev.c_bias;
+            arg0->tev.c_scale = new_scale;
+            if (arg0->tev.c_clamp != 1) {
+                arg0->tev.c_clamp = child->tev.c_clamp;
+            }
+            MERGE_RESOURCES(arg0, child);
+            for (i = 0; i < 4; i++) {
+                HSD_TExp* old_exp = arg0->tev.c_in[i].exp;
+                u8 old_sel = arg0->tev.c_in[i].sel;
+                arg0->tev.c_in[i] = child->tev.c_in[i];
+                HSD_TExpRef(arg0->tev.c_in[i].exp, arg0->tev.c_in[i].sel);
+                HSD_TExpUnref(old_exp, old_sel);
+            }
+            goto end_cd;
+        }
+        if (!(arg0->tev.a_op == 0xFF || arg0->tev.a_op == 0xE ||
+              arg0->tev.a_op == 0xF || arg0->tev.a_op <= 1))
+        {
+            if (child->tev.c_in[0].sel != HSD_TE_0 ||
+                child->tev.c_in[1].sel != HSD_TE_0 ||
+                child->tev.c_in[2].sel != HSD_TE_0)
+            {
+                goto end_cd;
             }
         }
+        if (child->tev.c_scale == 0) {
+            if (!((arg0->tev.c_in[0].sel == HSD_TE_0 &&
+                   arg0->tev.c_in[2].sel == HSD_TE_0) ||
+                  (child->tev.c_in[0].sel == HSD_TE_0 &&
+                   child->tev.c_in[2].sel == HSD_TE_0)))
+            {
+                goto end_cd;
+            }
+            {
+                int cb;
+                int ab;
+                cb = child->tev.c_bias;
+                ab = arg0->tev.c_bias;
+                switch (cb) {
+                case 1:
+                    v = 1;
+                    break;
+                case 2:
+                    v = -1;
+                    break;
+                default:
+                    v = 0;
+                    break;
+                }
+                switch (ab) {
+                case 1:
+                    v += 1;
+                    break;
+                case 2:
+                    v -= 1;
+                    break;
+                }
+                if (!IntToBias(v, &new_bias)) {
+                    goto end_cd;
+                }
+            }
+            new_scale = arg0->tev.c_scale;
+        } else {
+            if (arg0->tev.c_in[0].sel != HSD_TE_0 ||
+                arg0->tev.c_in[1].sel != HSD_TE_0 ||
+                arg0->tev.c_in[2].sel != HSD_TE_0 || arg0->tev.c_bias != 0)
+            {
+                goto end_cd;
+            }
+            if (!CalcScale(arg0->tev.c_scale, child->tev.c_scale, &new_scale))
+            {
+                goto end_cd;
+            }
+            new_bias = child->tev.c_bias;
+        }
+        arg0->tev.c_in[3] = child->tev.c_in[3];
+        merged = 1;
+        HSD_TExpRef(arg0->tev.c_in[3].exp, arg0->tev.c_in[3].sel);
+        arg0->tev.c_bias = new_bias;
+        arg0->tev.c_scale = new_scale;
+        MERGE_RESOURCES(arg0, child);
+        if (!(child->tev.c_in[0].sel == HSD_TE_0 &&
+              child->tev.c_in[1].sel == HSD_TE_0 &&
+              child->tev.c_in[2].sel == HSD_TE_0))
+        {
+            for (i = 0; i < 3; i++) {
+                HSD_TExp* old_exp = arg0->tev.c_in[i].exp;
+                u8 old_sel = arg0->tev.c_in[i].sel;
+                arg0->tev.c_in[i] = child->tev.c_in[i];
+                HSD_TExpRef(arg0->tev.c_in[i].exp, arg0->tev.c_in[i].sel);
+                HSD_TExpUnref(old_exp, old_sel);
+            }
+        }
+        HSD_TExpUnref(child, child_sel);
+end_cd:
+
+        /* alpha, A input */
+        if ((arg0->tev.a_op == GX_TEV_ADD || arg0->tev.a_op == GX_TEV_SUB) &&
+            arg0->tev.a_in[2].sel == HSD_TE_0)
+        {
+            child_sel = arg0->tev.a_in[0].sel;
+            child = arg0->tev.a_in[0].exp;
+            if (arg0->tev.a_in[0].type == HSD_TE_TEV &&
+                child->tev.a_range == 0 &&
+                child->tev.a_in[3].sel == HSD_TE_0)
+            {
+                conflict = HasConflict(arg0, child);
+                if (conflict == 0) {
+                    if (!(HasCnstAlpha(arg0) && HasCnstAlpha(child))) {
+                        goto merge_aa;
+                    }
+                }
+            }
+            child = arg0->tev.a_in[3].exp;
+            child_sel = arg0->tev.a_in[3].sel;
+            if (arg0->tev.a_op != GX_TEV_ADD) {
+                goto end_aa;
+            }
+            if (arg0->tev.a_in[3].type != HSD_TE_TEV) {
+                goto end_aa;
+            }
+            if (child->tev.a_range != 0 || child->tev.a_in[3].sel != HSD_TE_0) {
+                goto end_aa;
+            }
+            conflict = HasConflict(arg0, child);
+            if (conflict != 0) {
+                goto end_aa;
+            }
+            if (HasCnstAlpha(child) && HasCnstAlpha(child)) {
+                goto end_aa;
+            }
+            if (arg0->tev.a_in[0].type == HSD_TE_TEV) {
+                if (arg0->tev.a_in[0].exp->tev.a_range != 0 &&
+                    arg0->tev.a_in[0].exp->tev.a_clamp != 1)
+                {
+                    goto end_aa;
+                }
+            }
+            tmp_a = arg0->tev.a_in[0];
+            arg0->tev.a_in[0] = arg0->tev.a_in[3];
+            arg0->tev.a_in[3] = tmp_a;
+merge_aa:
+            if (child->tev.a_scale == 0) {
+                {
+                    int cb;
+                    int op;
+                    int ab;
+                    cb = child->tev.a_bias;
+                    ab = arg0->tev.a_bias;
+                    op = arg0->tev.a_op;
+                    switch (cb) {
+                    case 1:
+                        v = 1;
+                        break;
+                    case 2:
+                        v = -1;
+                        break;
+                    default:
+                        v = 0;
+                        break;
+                    }
+                    if (op == GX_TEV_SUB) {
+                        v = -v;
+                    }
+                    switch (ab) {
+                    case 1:
+                        v += 1;
+                        break;
+                    case 2:
+                        v -= 1;
+                        break;
+                    }
+                    if (!IntToBias(v, &new_bias)) {
+                        goto end_aa;
+                    }
+                }
+                new_scale = arg0->tev.a_scale;
+            } else {
+                if (arg0->tev.a_in[3].sel != HSD_TE_0 ||
+                    arg0->tev.a_bias != 0)
+                {
+                    goto end_aa;
+                }
+                if (!CalcScale(arg0->tev.a_scale, child->tev.a_scale,
+                               &new_scale))
+                {
+                    goto end_aa;
+                }
+                new_bias = child->tev.a_bias;
+            }
+            if (arg0->tev.a_op == GX_TEV_SUB) {
+                arg0->tev.a_op = child->tev.a_op == 0;
+            } else {
+                arg0->tev.a_op = child->tev.a_op;
+            }
+            for (i = 0; i < 3; i++) {
+                arg0->tev.a_in[i] = child->tev.a_in[i];
+                HSD_TExpRef(arg0->tev.a_in[i].exp, arg0->tev.a_in[i].sel);
+            }
+            arg0->tev.a_bias = new_bias;
+            arg0->tev.a_scale = new_scale;
+            HSD_TExpUnref(child, child_sel);
+            MERGE_RESOURCES(arg0, child);
+            merged = 1;
+        }
+end_aa:
+
+        /* alpha, D input */
+        type3 = arg0->tev.a_in[3].type;
+        child = arg0->tev.a_in[3].exp;
+        child_sel = arg0->tev.a_in[3].sel;
+        if (type3 != HSD_TE_TEV) {
+            goto end_ad;
+        }
+        conflict = HasConflict(arg0, child);
+        if (conflict != 0) {
+            goto end_ad;
+        }
+        if (HasCnstAlpha(arg0) && HasCnstAlpha(child)) {
+            goto end_ad;
+        }
+        if (child->tev.a_range != 0 && child->tev.a_clamp == 1) {
+            if (arg0->tev.a_in[0].sel != HSD_TE_0 ||
+                arg0->tev.a_in[2].sel != HSD_TE_0 || arg0->tev.a_bias != 0 ||
+                arg0->tev.a_scale == 3)
+            {
+                goto end_ad;
+            }
+            if (!CalcScale(arg0->tev.a_scale, child->tev.a_scale, &new_scale))
+            {
+                goto end_ad;
+            }
+            merged = 1;
+            arg0->tev.a_bias = child->tev.a_bias;
+            arg0->tev.a_scale = new_scale;
+            if (arg0->tev.a_clamp != 1) {
+                arg0->tev.a_clamp = child->tev.a_clamp;
+            }
+            MERGE_RESOURCES(arg0, child);
+            for (i = 0; i < 4; i++) {
+                HSD_TExp* old_exp = arg0->tev.a_in[i].exp;
+                u8 old_sel = arg0->tev.a_in[i].sel;
+                arg0->tev.a_in[i] = child->tev.a_in[i];
+                HSD_TExpRef(arg0->tev.a_in[i].exp, arg0->tev.a_in[i].sel);
+                HSD_TExpUnref(old_exp, old_sel);
+            }
+            goto end_ad;
+        }
+        if (child->tev.a_scale == 0) {
+            if (!((arg0->tev.a_in[0].sel == HSD_TE_0 &&
+                   arg0->tev.a_in[2].sel == HSD_TE_0) ||
+                  (child->tev.a_in[0].sel == HSD_TE_0 &&
+                   child->tev.a_in[2].sel == HSD_TE_0)))
+            {
+                goto end_ad;
+            }
+            {
+                int cb;
+                int ab;
+                cb = child->tev.a_bias;
+                ab = arg0->tev.a_bias;
+                switch (cb) {
+                case 1:
+                    v = 1;
+                    break;
+                case 2:
+                    v = -1;
+                    break;
+                default:
+                    v = 0;
+                    break;
+                }
+                switch (ab) {
+                case 1:
+                    v += 1;
+                    break;
+                case 2:
+                    v -= 1;
+                    break;
+                }
+                if (!IntToBias(v, &new_bias)) {
+                    goto end_ad;
+                }
+            }
+            new_scale = arg0->tev.a_scale;
+        } else {
+            if (arg0->tev.a_in[0].sel != HSD_TE_0 ||
+                arg0->tev.a_in[1].sel != HSD_TE_0 ||
+                arg0->tev.a_in[2].sel != HSD_TE_0 || arg0->tev.a_bias != 0)
+            {
+                goto end_ad;
+            }
+            if (!CalcScale(arg0->tev.a_scale, child->tev.a_scale, &new_scale))
+            {
+                goto end_ad;
+            }
+            new_bias = child->tev.a_bias;
+        }
+        arg0->tev.a_in[3] = child->tev.a_in[3];
+        merged = 1;
+        HSD_TExpRef(arg0->tev.a_in[3].exp, arg0->tev.a_in[3].sel);
+        arg0->tev.a_bias = new_bias;
+        arg0->tev.a_scale = new_scale;
+        MERGE_RESOURCES(arg0, child);
+        if (!(child->tev.a_in[0].sel == HSD_TE_0 &&
+              child->tev.a_in[1].sel == HSD_TE_0 &&
+              child->tev.a_in[2].sel == HSD_TE_0))
+        {
+            for (i = 0; i < 3; i++) {
+                HSD_TExp* old_exp = arg0->tev.a_in[i].exp;
+                u8 old_sel = arg0->tev.a_in[i].sel;
+                arg0->tev.a_in[i] = child->tev.a_in[i];
+                HSD_TExpRef(arg0->tev.a_in[i].exp, arg0->tev.a_in[i].sel);
+                HSD_TExpUnref(old_exp, old_sel);
+            }
+        }
+        HSD_TExpUnref(child, child_sel);
+end_ad:
 
         if (merged != 0) {
             result = 1;
@@ -1241,9 +1444,120 @@ int SimplifyByMerge(HSD_TExp* arg0)
     return result;
 }
 
-int HSD_TExpSimplify(HSD_TExp* texp_)
+void CalcRange(HSD_TExp* texp)
 {
-    HSD_TExp* texp = texp_;
+    int range = 0;
+    int i;
+
+    if (texp->tev.c_in[3].sel != HSD_TE_0) {
+        switch (HSD_TExpGetType(texp->tev.c_in[3].exp)) {
+        case HSD_TE_TEV:
+            if (texp->tev.c_in[3].sel == HSD_TE_RGB) {
+                if (texp->tev.c_in[3].exp->tev.c_clamp != 1 &&
+                    texp->tev.c_in[3].exp->tev.c_range == 1)
+                {
+                    texp->tev.c_range = 1;
+                    goto alpha;
+                }
+                range = 0x100;
+            } else {
+                if (texp->tev.c_in[3].exp->tev.a_clamp != 1 &&
+                    texp->tev.c_in[3].exp->tev.a_range == 1)
+                {
+                    texp->tev.c_range = 1;
+                    goto alpha;
+                }
+                range = 0x100;
+            }
+            break;
+        default:
+            range = 0x100;
+            break;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if (texp->tev.c_in[i].sel != HSD_TE_0) {
+            if (texp->tev.c_op == GX_TEV_SUB) {
+                texp->tev.c_range = 1;
+                goto alpha;
+            }
+            range += 0x100;
+            break;
+        }
+    }
+    switch (texp->tev.c_bias) {
+    case 1:
+        range += 0x80;
+        break;
+    case 2:
+        texp->tev.c_range = 1;
+        goto alpha;
+    }
+    switch (texp->tev.c_scale) {
+    case 1:
+        range <<= 1;
+        break;
+    case 2:
+        range <<= 2;
+        break;
+    case 3:
+        range /= 2;
+        break;
+    }
+    texp->tev.c_range = range > 0x100;
+alpha:
+    range = 0;
+    if (texp->tev.a_in[3].sel != HSD_TE_0) {
+        switch (HSD_TExpGetType(texp->tev.a_in[3].exp)) {
+        case HSD_TE_TEV:
+            if (texp->tev.a_in[3].exp->tev.a_clamp != 1 &&
+                texp->tev.a_in[3].exp->tev.a_range == 1)
+            {
+                texp->tev.a_range = 1;
+                return;
+            }
+            range = 0x100;
+            break;
+        default:
+            range = 0x100;
+            break;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if (texp->tev.a_in[i].sel != HSD_TE_0) {
+            if (texp->tev.a_op == GX_TEV_SUB) {
+                texp->tev.a_range = 1;
+                return;
+            }
+            range += 0x100;
+            break;
+        }
+    }
+    switch (texp->tev.a_bias) {
+    case 1:
+        range += 0x80;
+        break;
+    case 2:
+        texp->tev.a_range = 1;
+        return;
+    }
+    switch (texp->tev.a_scale) {
+    case 1:
+        range <<= 1;
+        break;
+    case 2:
+        range <<= 2;
+        break;
+    case 3:
+        range /= 2;
+        break;
+    }
+    texp->tev.a_range = range > 0x100;
+}
+
+int HSD_TExpSimplify(HSD_TExp* texp)
+{
+    HSD_TExp* cur;
     int res = false;
     if (HSD_TExpGetType(texp) != HSD_TE_TEV) {
         return false;
@@ -1254,9 +1568,10 @@ int HSD_TExpSimplify(HSD_TExp* texp_)
     if (SimplifyThis(texp) != 0) {
         res = true;
     }
-    if (SimplifyByMerge(texp) != 0) {
+    if (SimplifyByMerge(cur = texp) != 0) {
         res = true;
     }
+    CalcRange(cur);
     return res;
 }
 
