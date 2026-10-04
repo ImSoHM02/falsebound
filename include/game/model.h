@@ -97,7 +97,7 @@ typedef struct ModelSlot {
     /* 0x004 */ HSD_Archive archive;     /* filled by HSD_ArchiveParse */
     /* 0x048 */ SceneData* scene_data;       /* HSD_ArchiveGetPublicAddress(archive, "scene_data") */
     /* 0x04C */ HSD_CObj* cobj;          /* camera of the archive, if any (fn_80094FF8) */
-    /* 0x050 */ u32 unk50;
+    /* 0x050 */ HSD_LObj* lobj;          /* lights of the archive, removed with HSD_LObjRemoveAll by fn_8009A2DC */
     /* 0x054 */ HSD_JObj* jobj;          /* root joint tree built by fn_8009AE68 */
     /* 0x058 */ u32 anim_length[9];      /* longest frame count of animation set i (fn_8009AF68) */
     /* 0x07C */ s32 joint_count;         /* number of joints; bound of the joint index (fn_80095694) */
@@ -400,6 +400,7 @@ void fn_80098F84(void (*cb)(void), s32 keep);      /* copy the EFB to texture 1 
 s32 fn_8009903C(void);                             /* 1 when the capture pass is (now) active */
 void fn_80099090(s32 depth, HSD_JObj* jobj);       /* grow the lbl_801BA9B0 bounds box by the joint's world position */
 void fn_80099190(HSD_JObj* jobj, s32 on);          /* set or clear RENDER_SHADOW on every mobj of the tree */
+HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*)); /* joint number `index` of the tree (cb on each joint when index == -1) */
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep); /* draw one model now; 1 = drawn (or nothing to do), 0 = pass unavailable */
 void fn_800996B8(u32 req);                         /* GfxCmd callback: replay the queued ModelDrawReq (as u32) and free it */

@@ -1,5 +1,6 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <game/camera.h>
 #include <game/fog.h>
 #include <game/gxstate.h>
 #include <game/hsd/jobj.h>
@@ -9,6 +10,7 @@
 #include <sysdolphin/baselib/aobj.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/dobj.h>
+#include <sysdolphin/baselib/lobj.h>
 #include <sysdolphin/baselib/mtx.h>
 #include <sysdolphin/baselib/pobj.h>
 
@@ -23,7 +25,6 @@ s32 fn_8009D914(void); /* retraces per logic frame */
 
 /* Functions of this unit that are not written yet. */
 HSD_CObj* fn_8009AF34(SceneData* scene_data);
-HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*));
 HSD_JObj* fn_8009AE68(SceneData* scene_data);
 void fn_8009A924(HSD_JObj* jobj, s32 arg);
 
@@ -2515,7 +2516,7 @@ s32 fn_80099DB4(s32 slot)
                     counter = 0;
                     lbl_801BA9B0[0] = m->unk1D8;
                     lbl_801BA9B0[1] = m->unk1D8;
-                    fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, -1, &counter, (void (*)(s32, HSD_JObj*)) fn_80099090);
+                    fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, -1, &counter, fn_80099090);
                     m->unk1E4[0] = lbl_801BA9B0[0];
                     m->unk1E4[1] = lbl_801BA9B0[1];
                 }
@@ -2540,6 +2541,94 @@ s32 fn_80099DB4(s32 slot)
         }
     }
     return 1;
+}
+
+/* Index of the slot's model in the card-number table, -1 when there is no model. */
+s32 fn_8009A25C(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->model_index;
+}
+
+/* The slot's model id, -1 when there is no model. */
+s32 fn_8009A29C(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->model_id;
+}
+
+/* Drops everything the slot holds (archive buffer, camera, lights, joint tree). 1 = it had been loaded. */
+s32 fn_8009A2DC(ModelSlot* m)
+{
+    if (m->f211_40 && (u32) m->file >= (u32) (game_arena_base + 0xD38000)) {
+        game_free(m->file);
+    }
+    m->file = NULL;
+    if (m->state < 0) {
+        return 0;
+    }
+    if (m->cobj != NULL) {
+        fn_80094718(m->cobj);
+        m->cobj = NULL;
+    }
+    if (m->lobj != NULL) {
+        HSD_LObjRemoveAll(m->lobj);
+        m->lobj = NULL;
+    }
+    if (m->jobj != NULL) {
+        HSD_JObjUnref(m->jobj);
+        m->jobj = NULL;
+    }
+    return 1;
+}
+
+/*
+ * Walks the joint tree in traversal order (the count is kept in *counter). index >= 0 returns the joint with that number
+ * (calling cb(index, jobj) on it); index == -1 calls cb for every joint and returns NULL.
+ */
+HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*))
+{
+    HSD_JObj* found;
+
+    if (jobj == NULL) {
+        return NULL;
+    }
+    if (index >= 0 && index == *counter) {
+        if (cb != NULL) {
+            cb(*counter, jobj);
+        }
+        return jobj;
+    }
+    if (index == -1 && cb != NULL) {
+        cb(*counter, jobj);
+    }
+    (*counter)++;
+    if (jobj->flags & JOBJ_INSTANCE) {
+        return NULL;
+    }
+    for (jobj = jobj != NULL ? jobj->child : NULL; jobj != NULL; jobj = jobj != NULL ? jobj->next : NULL) {
+        found = fn_8009A39C(jobj, index, counter, cb);
+        if (found != NULL) {
+            return found;
+        }
+    }
+    return NULL;
 }
 
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
