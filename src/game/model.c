@@ -5,6 +5,7 @@
 #include <game/hsd/jobj.h>
 #include <game/light.h>
 #include <game/model.h>
+#include <game/sys_init.h>
 #include <sysdolphin/baselib/aobj.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/dobj.h>
@@ -2030,6 +2031,415 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
         }
         fn_800A1A78();
     }
+}
+
+/* Copies the frame into EFB copy texture 1 (and 2 unless `keep`) with the 2D state set up, then calls cb. */
+void fn_80098F84(void (*cb)(void), s32 keep)
+{
+    if (lbl_801BA9AC != 0) {
+        fn_800A1A9C();
+        fn_800A0480(1);
+        fn_800A0300(1);
+        fn_8009FEF0(3);
+        fn_8009F518(1, 1, 1);
+        if (keep == 0) {
+            fn_8009F518(2, 0, 1);
+        }
+        fn_8009FEF0(-1);
+        fn_800A0300(-1);
+        fn_800A0480(-1);
+        if (cb != NULL) {
+            cb();
+        }
+        fn_800A1A78();
+    }
+}
+
+s32 fn_8009903C(void)
+{
+    if (lbl_801BA9AC == 0 && fn_8009F4EC(1) != NULL) {
+        lbl_801BA9AC = 1;
+    }
+    return lbl_801BA9AC;
+}
+
+/* Grows the bounds box lbl_801BA9B0 by the world position of a joint (depth >= 1, not a spline/particle joint, not hidden). */
+void fn_80099090(s32 depth, HSD_JObj* jobj)
+{
+    Vec pos;
+
+    if (depth < 1 || jobj == NULL) {
+        return;
+    }
+    if ((jobj->flags & (JOBJ_JOINT1 | JOBJ_JOINT2)) || (jobj->flags & JOBJ_HIDDEN)) {
+        return;
+    }
+    HSD_JObjSetupMatrix(jobj);
+    HSD_MtxGetTranslate(jobj->mtx, &pos);
+    if (lbl_801BA9B0[0].x > pos.x) {
+        lbl_801BA9B0[0].x = pos.x;
+    }
+    if (lbl_801BA9B0[0].y > pos.y) {
+        lbl_801BA9B0[0].y = pos.y;
+    }
+    if (lbl_801BA9B0[0].z > pos.z) {
+        lbl_801BA9B0[0].z = pos.z;
+    }
+    if (lbl_801BA9B0[1].x < pos.x) {
+        lbl_801BA9B0[1].x = pos.x;
+    }
+    if (lbl_801BA9B0[1].y < pos.y) {
+        lbl_801BA9B0[1].y = pos.y;
+    }
+    if (lbl_801BA9B0[1].z < pos.z) {
+        lbl_801BA9B0[1].z = pos.z;
+    }
+}
+
+/* Sets or clears RENDER_SHADOW on every mobj under jobj. */
+void fn_80099190(HSD_JObj* jobj, s32 on)
+{
+    HSD_MObj* mobj;
+    HSD_DObj* dobj;
+
+    if (jobj == NULL) {
+        return;
+    }
+    if (union_type_dobj(jobj)) {
+        for (dobj = jobj->u.dobj; dobj != NULL; dobj = dobj != NULL ? dobj->next : NULL) {
+            mobj = dobj->mobj;
+            if (mobj != NULL) {
+                if (on != 0) {
+                    mobj->rendermode |= RENDER_SHADOW;
+                } else {
+                    mobj->rendermode &= ~RENDER_SHADOW;
+                }
+            }
+        }
+    }
+    if (jobj->flags & JOBJ_INSTANCE) {
+        return;
+    }
+    for (jobj = jobj != NULL ? jobj->child : NULL; jobj != NULL; jobj = jobj != NULL ? jobj->next : NULL) {
+        fn_80099190(jobj, on);
+    }
+}
+
+/*
+ * Draws one model now. blend_a/color_a and blend_b/color_b (NULL/-1 = the slot's own) are the two colour effects; when either
+ * is active the model is drawn into the capture pass (fn_8009903C) and composited back by fn_80098D90. anim and xform
+ * (NULL = the slot's own) override the pose, mask the culling flags of the pobjs, cb runs after the capture copy, cb2
+ * before the composite. center != 0 sizes the composite quad to the model's sphere, keep is passed on to fn_80098F84.
+ */
+s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
+                u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep)
+{
+    s32 slot = m->state;
+    s32 shadow = 0;
+    s32 capture;
+    f32 scale;
+    f32 least;
+    f32 small;
+    Vec joint;
+    Vec* at;
+
+    if (m->f212_40 && fn_800A2C24() != 0) {
+        shadow = 1;
+    }
+    shadow = shadow != 0;
+    capture = 0;
+    if (m->jobj == NULL) {
+        return 0;
+    }
+    if (xform == NULL) {
+        xform = &m->xform;
+    }
+    scale = xform->scale.x < xform->scale.y ? xform->scale.x : xform->scale.y;
+    least = scale;
+    if (scale > xform->scale.z) {
+        least = xform->scale.z;
+    }
+    small = least >= 0.0f ? least : -least;
+    if (small <= 0.000001f) {
+        return 1;
+    }
+    if (color_a == NULL) {
+        color_a = &m->color_a;
+    }
+    if (color_a->a == 0) {
+        return 1;
+    }
+    if (blend_a < 0) {
+        blend_a = m->blend_a;
+    }
+    if (color_b == NULL) {
+        color_b = &m->color_b;
+    }
+    if (blend_b < 0) {
+        blend_b = m->blend_b;
+    }
+    if (blend_a != 0 || color_a->r != 0x80 || color_a->g != 0x80 || color_a->b != 0x80 || color_a->a != 0x80 || cb != NULL ||
+        cb2 != NULL) {
+        if (fn_8009903C() != 0) {
+            capture = 1;
+        } else {
+            return 0;
+        }
+    } else {
+        fn_80098C28(1);
+        fn_80098C0C();
+    }
+    if (!m->f212_04) {
+        if (anim != NULL) {
+            fn_80098618(m, anim->set[0], anim->chan[0].frame, 0.0f);
+            fn_80098130(m);
+            fn_800986C0(m, anim, 0);
+            m->f212_02 = 1;
+        } else if (m->f212_02) {
+            fn_80098618(m, m->anim.set[0], m->anim.chan[0].frame, 0.0f);
+            fn_80098130(m);
+            fn_800986C0(m, &m->anim, 0);
+            m->f212_02 = 0;
+            m->f213_80 = 1;
+        }
+    }
+    if (capture != 0) {
+        fn_80098F84(cb, keep);
+    }
+    if (mask == NULL && m->f212_08) {
+        mask = m->unkD8;
+    }
+    if (m->f212_20) {
+        fn_800A4CD8();
+    }
+    if (mask != NULL) {
+        fn_80095398(slot, mask, 1);
+    }
+    if (shadow != 0) {
+        fn_80099190(m->jobj, 1);
+    }
+    if (m->blend_b_cur != blend_b || m->color_b_cur.r != color_b->r || m->color_b_cur.g != color_b->g ||
+        m->color_b_cur.b != color_b->b || m->color_b_cur.a != color_b->a) {
+        m->blend_b_cur = blend_b;
+        m->color_b_cur = *color_b;
+        fn_8009A924(m->jobj, 0);
+    }
+    HSD_JObjSetScale(m->jobj, &xform->scale);
+    HSD_JObjSetRotation(m->jobj, (Quaternion*) &xform->rot);
+    HSD_JObjSetTranslate(m->jobj, &xform->pos);
+    HSD_JObjDispAll(m->jobj, NULL, 5, 0);
+    HSD_JObjDispAll(m->jobj, NULL, 2, 0);
+    if (shadow != 0) {
+        fn_80099190(m->jobj, 0);
+    }
+    if (mask != NULL) {
+        fn_80095398(slot, NULL, 0);
+    }
+    if (m->f212_20) {
+        fn_800A4CB0();
+    }
+    if (capture != 0) {
+        at = NULL;
+        if (center != 0 && blend_a < 4) {
+            at = &xform->pos;
+            if (fn_8009562C(slot, 1, &joint) != 0) {
+                at = &joint;
+            }
+        }
+        fn_80098D90(blend_a, color_a, blend_b, color_b, cb2, at);
+    }
+    return 1;
+}
+
+/* Replays a queued draw request (fn_800997A4 made it) and frees it. */
+void fn_800996B8(u32 arg)
+{
+    ModelDrawReq* req = (ModelDrawReq*) arg;
+    ModelSlot* m = req->slot;
+    ModelAnim* anim = NULL;
+    u8* mask = NULL;
+    GXColor* color_a = NULL;
+    GXColor* color_b = NULL;
+    s32 blend_a = -1;
+    s32 blend_b = -1;
+
+    if (req->has_anim) {
+        anim = &req->anim;
+    } else {
+        fn_80097338(m->state);
+    }
+    if (req->has_mask) {
+        mask = req->mask;
+    }
+    if (req->has_color_a) {
+        color_a = &req->color_a;
+        blend_a = req->blend_a;
+    }
+    if (req->has_color_b) {
+        color_b = &req->color_b;
+        blend_b = req->blend_b;
+    }
+    fn_8009927C(m, anim, &req->xform, blend_a, color_a, blend_b, color_b, mask, req->cb, req->cb2, 1, 0);
+    fn_80098C0C();
+    game_free(req);
+}
+
+/*
+ * Queues a copy of req as a deferred call of fn_800996B8 in the ordering table. With `sorted` the priority is the
+ * depth of pos (the bounds centre moved along with the model when pos is NULL) times 4, else the command is flagged
+ * (0x20000) and goes to the last bucket.
+ */
+s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
+{
+    GfxCmd cmd;
+    ModelDrawReq* copy;
+    ModelSlot* m;
+    u32 prio;
+    Vec center;
+
+    copy = game_alloc(sizeof(ModelDrawReq));
+    m = req->slot;
+    prio = -1;
+    if (copy == NULL) {
+        return 0;
+    }
+    *copy = *req;
+    cmd.hdr.flags = 8;
+    cmd.hdr.tag = 0x18;
+    cmd.hdr.count_m1 = 0;
+    cmd.hdr.tex_layers = 0;
+    cmd.hdr.vtx_prog = 0;
+    cmd.hdr.next = NULL;
+    cmd.fn = fn_800996B8;
+    cmd.arg = (u32) copy;
+    if (sorted != 0) {
+        if (pos == NULL) {
+            if (m->bounds_valid) {
+                center = m->unk1D8;
+                pos = &center;
+                center.x += copy->xform.pos.x - m->xform.pos.x;
+                center.y += copy->xform.pos.y - m->xform.pos.y;
+                center.z += copy->xform.pos.z - m->xform.pos.z;
+            } else {
+                pos = &copy->xform.pos;
+            }
+        }
+        prio = 4.0f * fn_800A24CC(0, pos);
+    } else {
+        cmd.hdr.flags |= 0x20000;
+    }
+    fn_800A0BE4(&cmd.hdr, fn_800A1998(), prio);
+    return 1;
+}
+
+/*
+ * Queues a draw of the model for the ordering table instead of drawing it now: culls what is not visible, packs the
+ * arguments that differ from the slot's own into a ModelDrawReq and hands it to fn_800997A4.
+ */
+s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
+                u8* mask, void (*cb)(void), void (*cb2)(void), s32 sorted, Vec* pos)
+{
+    ModelDrawReq req;
+    ModelSlot* m;
+    s32 skip = 0;
+    f32 scale;
+    f32 least;
+    f32 small;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->state < 0) {
+        return 0;
+    }
+    if (m->loading) {
+        return 0;
+    }
+    if (!m->visible) {
+        return 0;
+    }
+    if (xform == NULL) {
+        xform = &m->xform;
+    }
+    scale = xform->scale.x < xform->scale.y ? xform->scale.x : xform->scale.y;
+    least = scale;
+    if (scale > xform->scale.z) {
+        least = xform->scale.z;
+    }
+    small = least >= 0.0f ? least : -least;
+    if (small <= 0.000001f) {
+        skip = 1;
+    }
+    if (color_a != NULL) {
+        if (color_a->a == 0) {
+            skip = 1;
+        }
+    } else if (m->color_a.a == 0) {
+        skip = 1;
+    }
+    if (fn_80097118(slot, NULL, NULL, 0.0f) == 0) {
+        skip = 1;
+    }
+    if (skip != 0) {
+        if (anim == NULL) {
+            fn_80097338(slot);
+        }
+        return 1;
+    }
+    req.xform = *xform;
+    if (anim != NULL) {
+        req.anim = *anim;
+        req.has_anim = 1;
+    } else {
+        req.has_anim = 0;
+    }
+    if (mask != NULL) {
+        fn_80095500(req.mask, mask, 0x20);
+        req.has_mask = 1;
+    } else if (m->f212_08) {
+        fn_80095500(req.mask, m->unkD8, 0x20);
+        req.has_mask = 1;
+    } else {
+        req.has_mask = 0;
+    }
+    if (color_a != NULL || (blend_a >= 0 && m->blend_a != blend_a)) {
+        if (color_a != NULL) {
+            req.color_a = *color_a;
+        } else {
+            req.color_a = m->color_a;
+        }
+        if (blend_a >= 0) {
+            req.blend_a = blend_a;
+        } else {
+            req.blend_a = m->blend_a;
+        }
+        req.has_color_a = 1;
+    } else {
+        req.has_color_a = 0;
+    }
+    if (color_b != NULL || (blend_b >= 0 && m->blend_b != blend_b)) {
+        if (color_b != NULL) {
+            req.color_b = *color_b;
+        } else {
+            req.color_b = m->color_b;
+        }
+        if (blend_b >= 0) {
+            req.blend_b = blend_b;
+        } else {
+            req.blend_b = m->blend_b;
+        }
+        req.has_color_b = 1;
+    } else {
+        req.has_color_b = 0;
+    }
+    req.cb = cb;
+    req.cb2 = cb2;
+    req.slot = m;
+    return fn_800997A4(&req, sorted, pos);
 }
 
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */

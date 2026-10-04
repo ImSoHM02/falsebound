@@ -402,7 +402,7 @@ void fn_80099090(s32 depth, HSD_JObj* jobj);       /* grow the lbl_801BA9B0 boun
 void fn_80099190(HSD_JObj* jobj, s32 on);          /* set or clear RENDER_SHADOW on every mobj of the tree */
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep); /* draw one model now; 1 = drawn (or nothing to do), 0 = pass unavailable */
-void fn_800996B8(ModelDrawReq* req);               /* replay a queued request and free it */
+void fn_800996B8(u32 req);                         /* GfxCmd callback: replay the queued ModelDrawReq (as u32) and free it */
 s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos); /* queue a copy of req (sorted by the depth of pos), 0 on allocation failure */
 s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 sorted, Vec* pos); /* queue a draw of the model for the ordering table */
