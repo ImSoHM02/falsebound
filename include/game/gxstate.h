@@ -5,16 +5,285 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Callees from game/gxstate.c (0x8009F10C-0x800A1FB8): the 2D render layer,
- * a shadow of the GX state plus the "quad" draw primitive fn_800A0C3C.
+ * The 2D / immediate-mode render layer (src/game/gxstate.c): EFB copy
+ * textures, the packed "prim" descriptors the HUD code builds on the stack and
+ * hands to fn_800A0C3C, and the shadow copy of the GX state that avoids
+ * redundant GX calls.
  */
 #ifndef GAME_GXSTATE_H
 #define GAME_GXSTATE_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
+#include <dolphin/mtx.h>
 #include <game/card.h>
 
+/*
+ * TEV combiner inputs of one stage (colour a..d, alpha a..d) packed in 32
+ * bits, the layout of the entries of the table at 0x800EC934. Colour inputs
+ * are GXTevColorArg (0xA = GX_CC_RASC), alpha inputs GXTevAlphaArg
+ * (5 = GX_CA_RASA). Returned by value in r3.
+ */
+typedef struct GameTevIn {
+    u32 c_op : 2; /* GXTevOp of the colour stage */
+    u32 c_a : 4;
+    u32 c_b : 4;
+    u32 c_c : 4;
+    u32 c_d : 4;
+    u32 a_op : 2; /* GXTevOp of the alpha stage */
+    u32 a_a : 3;
+    u32 a_b : 3;
+    u32 a_c : 3;
+    u32 a_d : 3;
+} GameTevIn; /* size 4 */
+
+/* Packed blend mode (GXSetBlendMode inputs), the entries of the table at 0x800EC928. */
+typedef struct GameBlend {
+    u8 type : 4; /* GXBlendMode */
+    u8 src : 4;  /* GXBlendFactor */
+    u8 dst : 4;  /* GXBlendFactor */
+    u8 op : 4;   /* GXLogicOp */
+} GameBlend;     /* size 2 */
+
+/*
+ * Header of an EFB copy texture buffer. The pixel data follows at +0x40.
+ * Allocated by fn_8009F350 (game_alloc); the HUD keeps four of them in
+ * lbl_801BC07C: [0] the main copy target, [1..3] scratch targets (RGB565,
+ * Z16 and RGB5A3, all 640x480 when created with fn_8009F404).
+ */
+typedef struct GameTexImage {
+    /* 0x00 */ u16 height;
+    /* 0x02 */ u16 width;
+    /* 0x04 */ u32 format; /* GXTexFmt */
+    /* 0x08 */ void* pixels;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ u32 unk10;
+    /* 0x14 */ u32 unk14;
+    /* 0x18 */ u32 unk18;
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ u8 unk20;
+    /* 0x21 */ u8 mip_lo; /* GXSetTexCopyDst mipmap flag is (mip_lo != mip_hi) */
+    /* 0x22 */ u8 mip_hi;
+} GameTexImage;
+
+typedef struct GameTexBuf {
+    /* 0x00 */ GameTexImage* image; /* &this->img */
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ GameTexImage img;
+} GameTexBuf; /* size 0x40 + pixel data */
+
+/*
+ * Immediate-mode primitive descriptor ("prim"): the HUD builds one on the
+ * stack (header plus a data area that grows with the vertex count) and
+ * hands it to fn_800A0C3C, which sets up the GX state from the flag bits and
+ * emits the vertices. All the flag bits live in a 20 bit field.
+ *
+ * flags (bit numbers are LSB = 0):
+ *   0..3   primitive type: index into the GX primitive table (0 points,
+ *          1 lines, 2 line strip, 3 triangles, 4 strip, 5 fan, 6 quads),
+ *          7 = axis-aligned rectangle (two corners), 0xF = empty/invalid
+ *   4..6   position matrix index (fn_8009FAD4)
+ *   7      one colour per vertex (otherwise a single colour)
+ *   8..10  TEV stage mode id (fn_8009F7DC, bits 0x2700 are rewritten there)
+ *   11     textured
+ *   12     blend mode present (fn_8009F9EC)
+ *   13     texture bound (set by fn_8009F7DC)
+ *   14     copy the EFB into texture slot 3 before drawing
+ *   15     extra texture layers present (see tex_layers)
+ *   16, 18 depth mode bits (fn_8009FF10)
+ * Data area at +0x10: positions (12 bytes each), colours (4 bytes, one or
+ * one per vertex), texture coordinates (8 bytes each, when textured), then
+ * the GfxPrimTex block. vtx_prog is a stream of nibbles, lowest first:
+ * 0xB colour, 0xD texture coordinate, 0x9 position (emits a vertex), 0 ends.
+ */
+typedef struct GfxPrim {
+    /* 0x00 */ u32 tag : 8; /* size of the whole prim in bytes (header + data) */
+    u32 count_m1 : 2;       /* vertex count - 1 */
+    u32 tex_layers : 2;     /* extra texture layers (0..2) */
+    u32 flags : 20;
+    /* 0x04 */ struct GfxPrim* next; /* next prim of the same ordering table bucket */
+    /* 0x08 */ u64 vtx_prog;
+} GfxPrim; /* size 0x10, the data area follows */
+
+#define GFX_PRIM_DATA(p) ((u8*)((p) + 1))
+
+typedef struct GfxUV {
+    f32 u, v;
+} GfxUV;
+
+typedef struct GfxPos {
+    f32 x, y, z;
+} GfxPos;
+
+/* Default colour and texture coordinates the HUD helpers fall back to (read-only objects in .rodata). */
+typedef struct GfxDefaults {
+    GXColor color;
+    GfxUV uv0;
+    GfxUV uv1;
+} GfxDefaults; /* size 0x14 */
+
+/* A textured rectangle prim as the helpers build it: header, colour, then (uv, corner) twice. */
+typedef struct GfxQuadPrim {
+    GfxPrim hdr;
+    GXColor color;
+    GfxUV uv0;
+    GfxPos p0;
+    GfxUV uv1;
+    GfxPos p1;
+} GfxQuadPrim; /* size 0x40 */
+
+/* An untextured rectangle prim: header, colour, two corners. */
+typedef struct GfxRectPrim {
+    GfxPrim hdr;
+    GXColor color;
+    GfxPos p0;
+    GfxPos p1;
+} GfxRectPrim; /* size 0x30 */
+
+typedef struct GameSwap {
+    u8 r : 4;
+    u8 g : 4;
+    u8 b : 4;
+    u8 a : 4;
+} GameSwap; /* TEV swap table entry (GXSetTevSwapModeTable channels), size 2 */
+
+typedef struct GfxNib {
+    u8 hi : 4;
+    u8 lo : 4;
+} GfxNib;
+
+/* Block that follows the texture coordinates inside GfxPrim.data. */
+typedef struct GfxPrimTex {
+    /* 0x00 */ GameBlend blend;
+    /* 0x02 */ GfxNib nib0;
+    /* 0x03 */ GfxNib nib1;
+    /* 0x04 */ GameTexBuf* tex;
+} GfxPrimTex;
+
+/*
+ * Ordering table the HUD submits prims to: 1 << shift buckets of 8 bytes.
+ * Every bucket starts like an empty prim (header word with type 0xF, then
+ * the next pointer); the buckets are chained from the highest index down to
+ * index 0 and a sentinel (next = -1) sits in front of bucket 0, so a walk
+ * from the last bucket visits the prims of the highest bucket first.
+ */
+typedef struct GfxBucket {
+    u32 hdr;
+    GfxPrim* next;
+} GfxBucket;
+
+typedef struct GfxOT {
+    /* 0x00 */ GfxBucket* buckets;
+    /* 0x04 */ s32 shift;
+    /* 0x08 */ u32 unk8;
+} GfxOT; /* size 0xC, one instance at 0x801BC08C */
+
+/* A deferred call recorded in the command list (prim type 9): fn(arg) runs when the list is flushed. */
+typedef struct GfxCmd {
+    GfxPrim hdr;
+    void (*fn)(u32);
+    u32 arg;
+} GfxCmd; /* size 0x18 */
+
+/* The matrices the HUD layer shadows (0x801BBD74, 0x308 bytes). */
+typedef struct GfxState {
+    /* 0x000 */ Mtx pos[8];
+    /* 0x180 */ Mtx tex[8];
+    /* 0x300 */ u8 pos_mode;
+    /* 0x301 */ u8 tex_mode;
+    /* 0x304 */ s32 in_3d; /* non-zero while HSD state code ran since the last 2D draw */
+} GfxState;               /* size 0x308 */
+
+/* Shadow-cached GX setters (the cache lives in 0x801BBD38..0x801BBD74): a negative argument restores the default. */
+void fn_8009FEF0(s32 mode);               /* fn_8009FF10 */
+void fn_8009FF10(s32 mode);               /* depth mode: bit 0 update, bit 1 no test */
+void fn_8009FF78(s32 enable, s32 alpha);  /* GXSetDstAlpha */
+void fn_800A0000(s32 dither);             /* fn_800A0020 */
+void fn_800A0020(s32 dither);
+void fn_800A0074(s32 size, s32 offs);     /* GXSetPointSize */
+void fn_800A00FC(s32 width, s32 offs);    /* fn_800A011C */
+void fn_800A011C(s32 width, s32 offs);    /* GXSetLineWidth */
+void fn_800A0300(u32 alpha);              /* fn_800A0320 */
+void fn_800A0320(s32 alpha);              /* GXSetAlphaUpdate */
+void fn_800A0480(u32 color);              /* fn_800A04A0 */
+void fn_800A04A0(s32 color);              /* GXSetColorUpdate */
+void fn_800A0600(s32 stage, s32 ras, s32 tex); /* GXSetTevSwapMode */
+void fn_800A06A8(s32 table, GameSwap* sel);    /* GXSetTevSwapModeTable, NULL = identity */
+void fn_800A124C(GameBlend* blend);       /* GXSetBlendMode, NULL = entry 1 of the blend table */
+void fn_800A130C(s32 mode);               /* bit 0 alpha test (> 0), bit 1 early z off */
+void fn_800A1388(s32 stage, s32 coord, s32 map); /* TEV order + tex coord gen, -1 = none */
+void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
+void fn_800A14A4(s32 stage, GameTevIn* in);      /* TEV stage inputs, NULL = vertex colour only */
+void fn_800A15B8(s32 count);              /* number of textures: tex coord vtx descs, TEV stages, tex gens */
+void fn_800A166C(s32 mtx);                /* GXSetCurrentMtx via the pos matrix id table */
+void fn_800A16CC(GXColor* color);         /* GXSetChanMatColor, NULL = default */
+void fn_800A1774(s32 vtxColor);           /* vertex colour on/off (vtx desc and channel control) */
+
+/* Command buffer / ordering table (record and replay). */
+u8* fn_800A01D4(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio);
+void fn_800A0298(s16 width, s16 offs, GfxOT* ot, u32 prio);
+u8* fn_800A0374(u8* cursor, u32 alpha, GfxOT* ot, u32 prio);
+void fn_800A0428(u32 alpha, GfxOT* ot, u32 prio);
+u8* fn_800A04F4(u8* cursor, u32 color, GfxOT* ot, u32 prio);
+void fn_800A05A8(u32 color, GfxOT* ot, u32 prio);
+u8* fn_800A077C(u8* cursor, s32 slot, GfxOT* ot, u32 prio);
+void fn_800A0848(s32 slot, GfxOT* ot, u32 prio);
+u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
+void fn_800A0958(GfxPrim* prim, GfxOT* ot, u32 prio);
+u8* fn_800A09B0(u8* cursor);
+u8* fn_800A0A24(void);
+u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio); /* copy a prim into the buffer at cursor and link it into ot; returns the new cursor */
+void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio);            /* the usual submit call */
+void fn_800A0C3C(GfxPrim* prim);                                  /* draw one prim */
+void fn_800A181C(GfxPrim* node);                                  /* replay one list node */
+void fn_800A1940(GfxOT* ot);
+GfxOT* fn_800A1998(void);                                         /* &lbl_801BC08C */
+void fn_800A19A4(GfxOT* ot, GfxBucket* table, s32 shift);
+void fn_800A1A44(s32 flush);
+void fn_800A1A78(void);                                           /* HSD_StateInvalidate(-1) */
+void fn_800A1A9C(void);                                           /* put the 2D GX state in place */
+void fn_800A1E80(s32 init);                                       /* frame begin; init != 0 also (re)creates the buffer and ordering table */
+s32 fn_800A1CA8(s32 i, Mtx m, s32 load);                          /* shadow texture matrix i */
+s32 fn_800A1DF0(s32 i, Mtx m, s32 load);                          /* shadow position matrix i */
+
+GameTevIn fn_8009F10C(s32 mode, s32 a, s32 b);
+GameBlend fn_8009F234(s32 mode);
+void fn_8009F260(GameTexBuf* buf, u8 clear, u8 sync);
+void fn_8009F330(GameTexBuf* buf);
+GameTexBuf* fn_8009F350(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d);
+GameTexBuf* fn_8009F404(u32 format);
+s32 fn_8009F43C(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d);
+s32 fn_8009F4A0(GfxPrim* prim, s32 slot, u32 arg);
+GameTexBuf* fn_8009F4EC(s32 slot);
+s32 fn_8009F518(s32 slot, u8 clear, u8 sync);
+void fn_8009F570(void);
+s32 fn_8009F5F4(void);
+s32 fn_8009F69C(GfxPrim* prim, u32 arg);
+GameTexBuf* fn_8009F6CC(void);
+s32 fn_8009F6DC(u8 clear, u8 sync);
+s32 fn_8009F728(u32 format);
+s32 fn_8009F774(GfxPrim* prim, s32 n);
+s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u32 d);
+s32 fn_8009F914(GfxPrim* prim, GameTexBuf* tex, u32 mode);
+s32 fn_8009F9EC(GfxPrim* prim, GameBlend* blend);
+s32 fn_8009FA6C(GfxPrim* prim, s32 mode);
+s32 fn_8009FAD4(GfxPrim* prim, s32 mtx);
+s32 fn_8009FB34(GfxPrim* prim, s32 bits);
+s32 fn_8009FB84(GXColor* color, f32 x, f32 y);
+/*
+ * Defined as s32 fn_8009FCE8(s32 blend, GXColor* color) (NULL selects the default
+ * colour). Declared without a parameter list because main() passes the colour
+ * by value (the caller copies it to a stack temp and passes its address, which
+ * is the same calling convention) and only matches that way.
+ */
+s32 fn_8009FCE8();
+void fn_8009FE20(void);
+
+/*
+ * main.c's view of the textured rectangle prim (the same record as GfxQuadPrim,
+ * with u32 halves of vtx_prog and the 8-aligned 0x48-byte stack slot main uses).
+ * Kept because main() only matches with these field types.
+ */
 /* Colour of a quad vertex layer followed by its texture coordinate (0x0C bytes). */
 typedef struct DrawQuadTex {
     /* 0x00 */ GXColor color; /* 0x80 per channel is neutral */
@@ -63,22 +332,5 @@ GAME_STATIC_ASSERT(assert_DrawQuad_tex0, GAME_OFFSETOF(DrawQuad, tex0) == 0x10);
 GAME_STATIC_ASSERT(assert_DrawQuad_x0, GAME_OFFSETOF(DrawQuad, x0) == 0x1C);
 GAME_STATIC_ASSERT(assert_DrawQuad_uv1, GAME_OFFSETOF(DrawQuad, uv1) == 0x28);
 GAME_STATIC_ASSERT(assert_DrawQuad_x1, GAME_OFFSETOF(DrawQuad, x1) == 0x30);
-
-/* 0x8009F69C: binds the snapshot texture (global at 0x801BC07C, see fn_8009F6CC) to the quad. */
-void fn_8009F69C(DrawQuad* quad, int arg);
-/* 0x8009F6CC: the snapshot texture object, NULL until one was allocated. */
-void* fn_8009F6CC(void);
-/* 0x8009F6DC: copies the frame buffer into the snapshot texture (GXCopyTex); returns 0 when there is no snapshot texture, else 1. */
-int fn_8009F6DC(int arg0, int arg1);
-/* 0x8009FAD4: sets the 3-bit field at bits 4..6 of quad->flags (0..7, the blend mode); returns 0 for an invalid quad or value. */
-void fn_8009FAD4(DrawQuad* quad, int mode);
-/* 0x8009FB84: draws a rectangle (a debug option); a NULL color uses the default colour. */
-int fn_8009FB84(GXColor* color, f32 arg1, f32 arg2);
-/* 0x8009FCE8: draws a full-screen quad of the given colour (the debug overlay); arg0 is passed on to fn_8009FA6C. */
-int fn_8009FCE8(int arg0, GXColor color);
-/* 0x800A0C3C: the quad draw primitive: reads quad->flags to pick the layout and calls the GX vertex writers. */
-void fn_800A0C3C(DrawQuad* quad);
-void fn_800A1A44(int arg); /* ends a 2D layer pass; a non-zero argument first runs fn_800A1940 on the pass state (0x801BC08C) */
-void fn_800A1E80(int arg); /* begins a 2D layer pass; a non-zero argument first rewinds the command buffer (game_arena_base + 0xC0000) */
 
 #endif /* GAME_GXSTATE_H */

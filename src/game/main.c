@@ -48,8 +48,8 @@ static inline void draw_snapshot_quad(void) {
     q.unk8 = 0;
     q.unk4 = 0;
     q.flags |= 0x40000;
-    fn_8009F69C(&q, 0);
-    fn_8009FAD4(&q, 2);
+    fn_8009F69C((GfxPrim*)&q, 0);
+    fn_8009FAD4((GfxPrim*)&q, 2);
     q.tex0 = snapshot_tex0;
     q.x0 = -320.0f;
     q.y0 = -240.0f;
@@ -58,7 +58,7 @@ static inline void draw_snapshot_quad(void) {
     q.x1 = 320.0f;
     q.y1 = 240.0f;
     q.z1 = 633.0f;
-    fn_800A0C3C(&q);
+    fn_800A0C3C((GfxPrim*)&q);
 }
 
 void main(void) {
