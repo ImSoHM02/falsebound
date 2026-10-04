@@ -74,6 +74,19 @@ GAME_STATIC_ASSERT(assert_sizeof_MonsterDef, sizeof(MonsterDef) == 0x3A);
 GAME_STATIC_ASSERT(assert_MonsterDef_trait, GAME_OFFSETOF(MonsterDef, trait) == 0x2E);
 
 /*
+ * One entry of the monster level-up table (12 growth classes x 20 level groups of 5 levels, 0x801782A0, 0x4B0
+ * bytes): per level reached in the group, atk and def grow by a random value in [min, max], hp by hp + a random
+ * value in [min, max], and every 5th level energy by energy (fn_800A63AC). Confidence: high.
+ */
+typedef struct GrowthRec {
+    /* 0x00 */ u8 min;
+    /* 0x01 */ u8 max;
+    /* 0x02 */ u8 hp;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 energy;
+} GrowthRec; /* size 5 */
+
+/*
  * Marshal ("leader") static table, 0x39 entries at 0x80177F9E (0x23A bytes).
  * Read with fn_800A568C(id). Confidence: medium.
  */
