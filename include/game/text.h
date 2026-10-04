@@ -1,0 +1,136 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * Text layer (src/game/text.c, 0x80090BC4-0x80091BF4): printf-style text to
+ * glyph codes, the glyph-quad drawing routines of the 2D layer and the
+ * message table decoder.
+ *
+ * Glyph codes: a text is an array of u16 glyph codes. The low 13 bits select
+ * a 24x24 cell in the font textures (page = code / 100, column = code % 10,
+ * row = code / 10 % 10, 10 x 10 cells per page, fetched with fn_8008FC84(8, 0,
+ * page)); bit 0x2000 marks a half-width glyph (12 px instead of 24 px). The
+ * code recorded by fn_80091B80 as TextState.newline_code ends a line.
+ *
+ * Messages: lbl_800ECAA0 is a table of u32 indices (in u16 units) into the
+ * u16 text blob lbl_800F157C (blob and table are rodata of a data-only unit
+ * that sits between math and light). A message is a run of 16-bit nodes:
+ *   bit 15 (0x8000)  last node of the message / of the sub-run
+ *   bit 14 (0x4000)  reference node: bits 0..5 = number of u16 to expand,
+ *                    bits 6..12 = start offset (in u16) inside the target,
+ *                    next u16 (bits 0..13) = index of the target message;
+ *                    the target is expanded recursively (fn_800910E0)
+ *   otherwise        glyph node, bits 0..13 = the glyph code
+ * Messages 0 to 3 are special: the first glyph of 0 and 1 are the codes kept
+ * in TextState, the first glyph of 2 and 3 are the base glyph codes for
+ * ASCII and Shift-JIS text converted by fn_80090D1C.
+ */
+#ifndef GAME_TEXT_H
+#define GAME_TEXT_H
+
+#include <dolphin/types.h>
+#include <dolphin/gx/GXStruct.h>
+#include <game/gxstate.h>
+
+/*
+ * Flat coloured rectangle record of the 2D layer (fn_800A0C3C with the
+ * variant flags 7; a DrawQuad is the textured variant). Built on the stack
+ * by fn_80090BC4 and passed to fn_8009FA6C / fn_8009FAD4 / fn_800A0C3C. The
+ * first word is the same bit field as DrawQuad.
+ */
+typedef struct DrawRect {
+    /* 0x00 */ u32 tag : 8;     /* 0x30 */
+    /* 0x00 */ u32 layers : 2;  /* 1 */
+    /* 0x00 */ u32 extra : 2;   /* 0 */
+    /* 0x00 */ u32 flags : 20;  /* 7: flat rectangle */
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;        /* 0x99B */
+    /* 0x10 */ GXColor color;
+    /* 0x14 */ f32 x0;          /* top-left, HUD space (640 x 480 centred on the origin) */
+    /* 0x18 */ f32 y0;
+    /* 0x1C */ f32 z0;
+    /* 0x20 */ f32 x1;          /* bottom-right */
+    /* 0x24 */ f32 y1;
+    /* 0x28 */ f32 z1;
+} ATTRIBUTE_ALIGN(8) DrawRect;  /* size 0x30 */
+
+/*
+ * State of the text layer, one instance at 0x801B74A0 (.bss, 0x60 bytes).
+ * Only the fields below are touched by the unit; the rest is never accessed
+ * (confidence: high for the offsets, the first 0x38 bytes and the tail are
+ * unused).
+ */
+typedef struct TextState {
+    /* 0x00 */ u8 unused0[0x38];
+    /* 0x38 */ u16 screen_w;      /* fn_80091ADC: screen width rounded up to 32 (640) */
+    /* 0x3A */ u16 screen_h;      /* screen height rounded up to 32 (480) */
+    /* 0x3C */ u16 newline_code;  /* glyph code that ends a line (first glyph of message 0) */
+    /* 0x3E */ u16 space_code;    /* first glyph of message 1 */
+    /* 0x40 */ f32 depth;         /* fn_80093064(0), see fn_80091B00 */
+    /* 0x44 */ u8 unused44[0x1C];
+} TextState;                      /* size 0x60 */
+
+extern TextState text_state;
+
+/* 0x80090BC4: draws a filled rectangle at (x, y) of size (w, h) in screen pixels; a NULL colour uses the default dark colour. Returns 1. */
+int fn_80090BC4(int x, int y, int w, int h, GXColor* color);
+
+/*
+ * 0x80090D1C: printf-style formatting into glyph codes. Formats (fmt, ...)
+ * into a 256 byte buffer, then converts it (ASCII and Shift-JIS, a Shift-JIS
+ * full-width Latin letter maps to the glyph of the ASCII letter) into at most
+ * max codes in out. style 0 selects the base glyph of message 2 (half-width
+ * bit set), anything else that of message 3. Returns the number of codes, or
+ * 0 for a NULL format.
+ */
+int fn_80090D1C(int max, u16* out, int style, const char* fmt, ...);
+
+/* 0x80090FE8: formats (fmt, ...), converts it with fn_80090D1C(0x100, ..., style, ...) and draws it with fn_800918E0 at (x, y) with alpha. Returns 0 for a NULL format. */
+int fn_80090FE8(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...);
+
+/* 0x800910E0: expands one node of a message into glyph codes (see the format above); returns the number of u16 the node occupies. */
+int fn_800910E0(u16* node, int max, int* count, u16* out);
+
+/* 0x800911B8: expands message index into at most max glyph codes; returns the number written. */
+int fn_800911B8(int max, u16* out, int index);
+
+/* 0x80091250: measures count glyphs. sx / sy are the glyph size scale (negative: natural size, 24 px high); spacing is subtracted from every advance. Returns 0 if nothing to measure, else 1 and the extent in *w / *h. */
+int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing);
+
+/* 0x800913E0: draws count glyph codes at (x, y) (screen pixels, origin top-left); layer is passed on to fn_8009FA6C. Returns 0 if color, count or codes is empty, else 1. */
+int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
+
+int fn_80091810(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing); /* fn_800913E0 on layer 0 */
+int fn_80091848(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);        /* same with a white colour of the given alpha */
+int fn_80091894(GXColor* color, int count, u16* codes, f32 x, f32 y);                              /* natural glyph size, no spacing */
+int fn_800918E0(u8 alpha, int count, u16* codes, f32 x, f32 y);                                    /* white, natural glyph size, no spacing */
+
+/* 0x80091938: draws message msg (decoded with fn_800911B8). */
+int fn_80091938(int layer, GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
+int fn_800919C4(GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
+int fn_800919F0(GXColor* color, int msg, f32 x, f32 y);
+int fn_80091A30(u8 alpha, int msg, f32 x, f32 y);
+
+/* 0x80091A84: fills count words at dst with value. */
+void fn_80091A84(u32* dst, u32 value, u32 count);
+
+/* 0x80091ADC: sets the screen size used by the text layer, rounded up to a multiple of 32. */
+void fn_80091ADC(int w, int h);
+
+/* 0x80091B00: stores fn_80093064(arg) as the depth of the text quads. */
+void fn_80091B00(int arg);
+
+/* 0x80091B2C: registers the message/text asset table (fn_80090AA8(8, 0, 0, lbl_80148EBC)). */
+void fn_80091B2C(void);
+
+u16 fn_80091B60(void); /* TextState.space_code */
+u16 fn_80091B70(void); /* TextState.newline_code */
+
+/* 0x80091B80: text layer init (returns 0): depth of camera 0, screen 640 x 480, the two special glyph codes from messages 0 and 1. */
+int fn_80091B80(void);
+
+#endif /* GAME_TEXT_H */
