@@ -17,21 +17,22 @@
 #include <sysdolphin/baselib/fog.h>
 
 /*
- * The fog the game is currently using, one instance at 0x801BCA00 (.bss; the
- * unit's .bss range is 0x80 bytes: fn_800A4F40 clears only the first 0x64 and no
- * code reads past 0x64, and the next unit's .bss (card_data) starts at 0x801BCA80,
- * so the tail is explicit padding to keep that address; an `align:32` hint on
- * card_data's .bss in splits.txt would be the other way to get the same layout). The first member is the descriptor HSD_FogLoadDesc reads, the
- * second the optional screen-space adjustment it points at. Confidence: high
- * (every field is written by fn_800A4D38 and read by fn_800A4CD8).
+ * The fog the game is currently using, one instance at 0x801BCA00 (.bss). The
+ * first member is the descriptor HSD_FogLoadDesc reads, the second the optional
+ * screen-space range adjustment it points at. fn_800A4F40 clears the first 0x64
+ * bytes at boot; the unit's .bss range is 0x80 bytes and the next unit's .bss
+ * (card_data) starts at 0x801BCA80, so the tail is explicit padding that keeps
+ * that address (an `align:32` hint on card_data's .bss in splits.txt would give
+ * the same layout). Confidence: high (every field is written by fn_800A4D38 and
+ * read by fn_800A4CD8).
  */
 typedef struct GameFogState {
     /* 0x00 */ HSD_FogDesc desc;      /* type (GXFogType, mapped from the stage's 0..5), adj pointer or NULL, start, end, colour */
-    /* 0x14 */ HSD_FogAdjDesc adj;    /* flags stay 0 (see fn_800A4F40); center/width and the projection are filled when given */
+    /* 0x14 */ HSD_FogAdjDesc adj;    /* flags are never set (cleared by fn_800A4F40), so HSD_FogSet ignores the adjustment; center/width/projection are filled only when a caller passes a center or width >= 0, which none does */
     /* 0x5C */ u8 stage_type;         /* the type as passed in (0..5), before the GXFogType mapping */
     /* 0x5D */ u8 pad[3];
     /* 0x60 */ HSD_Fog* fog;          /* the HSD fog object built from desc, NULL when fog is off */
-    /* 0x64 */ u8 unused[0x1C];       /* nothing touches it; pads the object to the unit's 0x80-byte .bss range, see below */
+    /* 0x64 */ u8 unused[0x1C];       /* nothing touches it; pads the object to the unit's 0x80-byte .bss range */
 } GameFogState;                       /* size 0x80 */
 
 extern GameFogState game_fog;
@@ -48,10 +49,12 @@ int fn_800A4CD8(void);
 
 /*
  * 0x800A4D38: replaces the current fog. type is the stage's fog type 0..5
- * (0 = off; 1..5 map to GX fog types 2, 4, 5, 6, 7); anything else returns 0,
- * as does a NULL colour. The previous HSD fog object is released first. A
- * non-negative center or width (both are used) adds a screen-space adjustment
- * taken from the current projection. Returns 1.
+ * (0 = off; 1..5 map to GX_FOG_LIN, EXP, EXP2, REVEXP, REVEXP2); anything else
+ * returns 0, as does a NULL colour. The previous HSD fog object is released
+ * first. When center or width is non-negative both are stored and the current
+ * GX projection is captured as the adjustment's matrix. start/end are the fog
+ * range in view-space units (HSD_FogSet passes them to GXSetFog together with
+ * the current camera's near and far plane). Returns 1.
  */
 int fn_800A4D38(int type, GXColor* color, int center, int width, f32 start, f32 end);
 
