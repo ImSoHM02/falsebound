@@ -1,4 +1,7 @@
 // Adapted from doldecomp/melee src/sysdolphin/baselib/psstructs.h @ 3a2a8c0
+// Types only: the function prototypes of Melee's full particle system (psdisp
+// and friends) are not part of this game's reduced HSD revision; the ones
+// that exist are declared in particle.h, generator.h and psappsrt.h.
 #ifndef SYSDOLPHIN_BASELIB_PSSTRUCTS_H
 #define SYSDOLPHIN_BASELIB_PSSTRUCTS_H
 
@@ -276,86 +279,5 @@ struct HSD_Generator {
         auxSphere sphere;
     } aux; // 0x60
 };
-
-#define PS_TEXDIRECTION
-#ifdef PS_TEXDIRECTION
-extern int texc[4][4];
-extern int td;
-#endif
-
-#ifndef _NFUNCPROTO
-void psSetFog(struct HSD_Fog* fog);
-
-void psRemoveFog(void);
-#endif
-
-static inline void setBlendMode(int blendmode);
-
-static inline void setupChanCtrl(HSD_Particle* pp);
-static inline void setupChanReg(HSD_Particle* pp);
-static inline void getClrTrail(HSD_Particle* pp, GXColor* col);
-static inline void setupTevReg(HSD_Particle* pp);
-static inline void psSetCurrentMtx(GXPosNrmMtx idx);
-static inline HSD_Particle* psDispSubPoint(HSD_Particle* pp);
-static inline HSD_Particle* psDispSubPointTrail(HSD_Particle* pp);
-static inline void psDispSubMakePolygon(HSD_Particle* pp, u8* texform, f32 x,
-                                        f32 y, f32 z, f32 x0, f32 y0, f32 z0,
-                                        f32 x1, f32 y1, f32 z1, GXColor* color,
-                                        f32* prev_x, f32* prev_y, f32* prev_z);
-
-static inline void psDispSub(HSD_Particle* pp, u8* texform);
-
-#define PS_APPSRT
-#ifdef PS_APPSRT
-static inline void psDispSubAppSRT(HSD_Particle* pp, u8* texform);
-static inline void psDispSubAPPSRTPoint(HSD_Particle* pp);
-#endif
-
-void psInitDataBank(int bank, int* cmdBank, int* texBank, u32* ref,
-                    int* formBank);
-
-void psInitParticle(int num);
-
-void psRemoveParticle(void);
-
-HSD_Particle* psGenerateParticleID0(HSD_Particle* p, int linkNo, int bank,
-                                    int id, int flgInterpret);
-
-HSD_Particle* psGenerateParticle(int linkNo, int bank, u32 kind, u16 texGroup,
-                                 u8* list, int life, float x, float y, float z,
-                                 float vx, float vy, float vz, float size,
-                                 float grav, float fric, int palflag,
-                                 HSD_Generator* gp);
-
-HSD_Particle* psGenerateParticleIDPV(int linkNo, int bank, int id, float px,
-                                     float py, float pz, float vx, float vy,
-                                     float vz);
-
-HSD_Particle* psGenerateParticleID(int linkNo, int bank, int id);
-HSD_Particle* psGenerateParticleIDN(int linkNo, int bank, int id);
-
-void psKillParticle(HSD_Particle* pp);
-void psKillAllParticle(void);
-
-void psSetPointJObj(int no, HSD_JObj* jobj);
-void psSetPointJObjNodup(HSD_JObj* jobj, int no);
-
-void psClearPointJObj(void);
-
-void psDeletePntJObjwithParticle(HSD_Particle* pp);
-
-void psKillFamily(u16 idnum, int linkNo);
-void psKillGeneratorChild(HSD_Generator* gp);
-
-void psAddOffsetAll(float xofs, float yofs, float zofs);
-
-void psPauseFamily(u16 idnum, int linkNo);
-void psRestartFamily(u16 idnum, int linkNo);
-
-void psSetCallback(int (**callback)(HSD_Particle* part));
-
-void psSetUserFunc(HSD_Generator* gp, HSD_PSUserFunc* userfunc);
-
-static inline void psRemoveBillboardCamera(void);
 
 #endif
