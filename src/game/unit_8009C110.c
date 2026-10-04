@@ -991,14 +991,18 @@ u32 fn_8009D960(void)
     return g_sys.frame_count;
 }
 
-void fn_8009D948(void)
+u32 fn_8009D948(void)
 {
-    g_sys.frame_count++;
+    return ++g_sys.frame_count;
 }
 
-void fn_8009D924(int elapsed)
+int fn_8009D924(int elapsed)
 {
-    g_sys.frame_retraces = MAX(elapsed, g_sys.min_retraces);
+    GameSysState* s = &g_sys;
+    int v = MAX(elapsed, s->min_retraces);
+
+    s->frame_retraces = v;
+    return v;
 }
 
 s32 fn_8009D914(void)
