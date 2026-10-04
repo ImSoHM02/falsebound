@@ -378,6 +378,45 @@ def HSDLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
+# Konami game code (regions A and D): GC/1.3.2, no small data, lmw/stmw on
+# (docs/compiler-id.md section 1). -inline and -str are carried over from HSD
+# and are not yet confirmed for game code.
+cflags_game = [
+    *cflags_base,
+    "-use_lmw_stmw on",
+    "-sdata 0",
+    "-sdata2 0",
+]
+
+
+def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.3.2",
+        "cflags": cflags_game,
+        "progress_category": "game",
+        "objects": objects,
+    }
+
+
+# Konami C++ sound driver (region F): provisional, low confidence
+# (docs/compiler-id.md): GC/1.3.2 with C++ exceptions, small data on.
+cflags_sound = [
+    *without(cflags_base, "-Cpp_exceptions off"),
+    "-Cpp_exceptions on",
+]
+
+
+def SoundLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": "GC/1.3.2",
+        "cflags": cflags_sound,
+        "progress_category": "sound",
+        "objects": objects,
+    }
+
+
 Matching = True                   # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
@@ -823,6 +862,24 @@ config.libs = [
         "si",
         [
             Object(Matching, "dolphin/si/SISamplingRate.c"),
+        ],
+    ),
+    # Game code region A (0x80005BA0-0x800301B0): filled by the region A split.
+    GameLib(
+        "game_a",
+        [
+        ],
+    ),
+    # Game code region D (0x8008F5A8-0x800D7C10): filled by the region D split.
+    GameLib(
+        "game_d",
+        [
+        ],
+    ),
+    # C++ sound driver (region F, 0x800DAF34-0x800EAD00): filled by the sound split.
+    SoundLib(
+        "sound",
+        [
         ],
     ),
 ]
