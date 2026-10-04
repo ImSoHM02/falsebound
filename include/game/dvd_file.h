@@ -23,7 +23,15 @@
 /*
  * Request ids: the top nibble is a category (fn_80092554 polls categories 0 to
  * 5; category 5 is the movie stream and gets DVD priority 0 instead of 2), the
- * rest identifies the user.
+ * rest identifies the user. Seen in callers: 0 model.c (the id is the model
+ * slot index, 0 to 0x27), 1 effect REL modules (effect_module.c), 2 sound
+ * files (sound_if.c), 3 asset_path.c, 4 save.c, 5 THP (thp.c). A negative key
+ * is a wildcard in fn_80091DAC and fn_80092488.
+ *
+ * model.c also drains the queue synchronously: with the loader paused
+ * (fn_80092404(1)) and interrupts enabled it calls fn_80092264 in a loop until
+ * the model's loading flag clears, relying on the DVD read callback
+ * (fn_80091EF8) to run from the DVD interrupt in the meantime.
  */
 #define DVD_ID_CATEGORY(id) ((s32)(id) >> 28)
 #define DVD_ID_CATEGORY_STREAM 5
