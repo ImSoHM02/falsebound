@@ -144,3 +144,31 @@ Source already uses the `g_*` data names, so renaming them raises camera.c's obj
 | `lbl_801BC07C` / `lbl_801BC08C` / `lbl_801BBD74` | `g_efb_tex_slots` / `g_gfx_ot` / `g_gfx_state` |
 | `lbl_801BBD38`..`lbl_801BBD70` | `g_gxcache_*` |
 | `lbl_800EC928` / `lbl_800EC934` / `lbl_800EC950` / `lbl_800EC96C` / `lbl_800EC98C` | `s_blend_modes` / `s_tev_stage_inputs` / `s_gx_prim_types` / `s_gx_pos_mtx_ids` / `s_gx_tex_mtx_ids` |
+
+## model.c (batch 1)
+
+The header already aliases `g_model_slots` and `g_model_aux` to the `lbl_` names with `#define`s; drop those when renaming.
+
+| Symbol | Proposed |
+|---|---|
+| `lbl_801BBBC8` / `lbl_801BA9C8` | `g_model_slots` / `g_model_afterimages` |
+| `lbl_801BA9A8` / `lbl_801BA9AC` | `g_model_build_flag` / `g_model_draw_pending` |
+| `lbl_8018C13C` | `g_model_default_color` (`.data`, 0x80808080) |
+| `fn_80094F68` / `fn_80094FF8` / `fn_80095060` | `Model_StopCamAnim` / `Model_GetCObj` / `Model_StartCamAnim` |
+| `fn_8009514C` / `fn_80095398` | `Model_ForEachPObj` / `Model_SetCullFlags` |
+| `fn_80095478` / `fn_80095584` | `Model_GetPObjMask` / `Model_SetPObjMask` |
+| `fn_8009562C` / `fn_80095694` | `Model_GetJointPos` / `Model_GetJoint` |
+| `fn_8009590C` / `fn_80095A0C` / `fn_80095988` / `fn_800959CC` | `Model_SetColorB` / `Model_SetColorA` / `Model_SetAlpha` / `Model_GetAlpha` |
+| `fn_80095A88` / `fn_80095B0C` / `fn_80095B90` / `fn_80095C74` | `Model_SetScale` / `Model_SetUnkC0` / `Model_SetRot` / `Model_SetPos` |
+| `fn_80095C14` / `fn_80095D6C` / `fn_80095CF8` | `Model_GetRot` / `Model_GetPos` / `Model_GetCenter` |
+| `fn_80095DCC` / `fn_80095ED0` | `Model_GetRadius` / `Model_GetRadiusBounds` |
+| `fn_80096068` / `fn_800961AC` / `fn_80096254` | `Model_GetBounds` / `Model_GetBoundsRecorded` / `Model_GetXform` |
+| `fn_800962FC` / `fn_8009643C` / `fn_800964E8` / `fn_80096578` | `Model_SetFrame` / `Model_GetFrame` / `Model_GetAnimLength` / `Model_SetSpeed` |
+| `fn_80096630` / `fn_80096674` | `Model_SetDir` / `Model_GetDir` |
+| `fn_800966B8` / `fn_80096804` / `fn_8009699C` | `Model_PlayAnim` / `Model_SwapAnim` / `Model_CrossFade` |
+| `fn_80096B38` / `fn_80096BD8` / `fn_80096C5C` | `Model_SetDefaultSet` / `Model_GetSet` / `ModelAnim_Init` |
+| `fn_8009700C` / `fn_80097080` / `fn_800970D0` / `fn_80097118` | `Model_IsVisible` / `Model_IsLoading` / `Model_IsLoaded` / `Model_IsInView` |
+| `fn_80097338` / `fn_80097550` | `Model_DrawAfterimages` / `Model_SpawnAfterimage` |
+| `fn_80097C08` / `fn_80097C80` | `Model_ResolveSet` / `JObj_BlendTree` |
+| `fn_80098058` / `fn_80098124` / `fn_80098158` / `fn_80098298` | `BlendAngle` / `Lerp2` / `Anim_SetFrames` / `Anim_SetRate` |
+| `fn_80098308` / `fn_80098520` / `fn_80098618` / `fn_800986C0` | `Model_AttachAnim` / `Model_AttachCamAnim` / `Model_SelectAnim` / `Model_TickAnim` |

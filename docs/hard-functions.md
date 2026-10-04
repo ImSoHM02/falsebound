@@ -12,6 +12,7 @@ Functions that agents couldn't match within the attempt cap. Each one needs a hu
 | `game/gxstate.c` | `fn_8009F7DC`, `fn_8009F914` | 5 words each, registers only (`flags` and `tm` swap r29/r31, r9/r11 in F914) | Thousands of generated variants; about 40,000 permuter iterations shared across the four gxstate near-misses. `int hc = (flags >> 7) & 1;` took them from 14 to 5 | Prelude shared with `fn_8009F9EC`. Instruction streams and relocations are correct. |
 | `game/gxstate.c` | `fn_8009F9EC` | 2 words, registers only (intermediate sum in r6 instead of r5) | Same search; a separate temp for the texture-count operand (permuter hint) took it from 16 to 2 | |
 | `game/gxstate.c` | `fn_800A0A5C` | 18 words, the three parameters are saved in r29..r31 in reverse order (target: cursor r31, prio r30, ot r29) | Same search; a `dst` copy of `cursor` matches the structure but adds moves | Permuter setup scripts were in the batch 1 worker's `build/w` (removed with the worktree). |
+| `game/model.c` | `fn_80098308` | 14 words, volatile registers only (target: `desc` in r5, found-flag in r6; ours r6 and r8) | Loop forms, declaration permutations, scoping, `found` variants | 134 instructions; permuter candidate. Structurally right. |
 
 ## Fakematches
 

@@ -305,6 +305,26 @@ comment strings live at `0x80181338`/`0x80181358`. The work context
   archive's `HSD_CObj` (+0x4C) and the root `HSD_JObj` (+0x54); transform
   vectors +0xA8/+0xB4/+0xCC; flags +0x210..+0x213. Slots 0..0x13 and 0x14..0x27
   are two categories. Category 1 slots are filled from `ModelPlacement` lists.
+  Confirmed and corrected by the matched part of `model.c` (see `model.h`):
+  `scene_data` is a `SceneData*` (`{ ModelSetDesc** models; ModelSetDesc*
+  camera; }`, models NULL-terminated); +0x7C is an `s32` joint count, +0x80 an
+  `s32` (init -1), +0x84 `s8 cur_set` (init -1); +0x88 `ModelAnim` (0x20:
+  `chan[2]` of {speed, frame, weight}, `set[3]` with -1 = none and [2] the
+  default, `s8 dir` 1/-1/0, fade length and position); +0xA8 `ModelXform`
+  (0x30); +0xF8 `u16[16]` (0x8000 = valid) and +0x118 `Vec[16]`; +0x1D8 the
+  bounds centre and +0x1E4 two corners; `color_a`/`color_b` are `GXColor`.
+  +0x210..+0x211 is one u16 bit-field group (`blend_a:3, blend_b:3, 3 bits,
+  then seven single bits`). Animation steps by `chan.speed * frame_retraces`
+  per tick (`fn_800986C0`; default speed 0.5, so 1 HSD frame per 30 Hz tick);
+  backward playback sets the frame directly instead of using the AObj rate.
+  Cross fades rebuild a temporary joint tree every tick while they run.
+* Model afterimages (`g_model_aux` at `0x801BA9C8`, confidence high): 32 x
+  `ModelAux` (0x90): a snapshot of a slot's animation, transform, bounds
+  centre and pobj mask, two colours blended over `life`/`age`, the slot index
+  (-1 = free). `fn_80097550` spawns one, `fn_80097338` draws and ages them.
+* Game code that uses the HSD JObj inline setters includes
+  `include/game/hsd/jobj.h`, a wrapper that redefines them with this game's
+  HSD assert line numbers (Melee's are 2 higher).
 * `CamSlot` (0x6C) x2 at `0x801BA8B4` (confirmed by the matched `camera.c`):
   each embeds an `HSD_CObjDesc` and two `HSD_WObjDesc` (eye, interest).
   `0x800EC298` holds the four default `HSD_WObjDesc` (0x14 each): slot 0 eye
