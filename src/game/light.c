@@ -723,19 +723,19 @@ int fn_800A2C40(void)
     Vec3 view;
     Draw2DTex* texlist[2];
     int positional;
+    int j;
     GameLight* light;
-    int count;
-    int i;
-    MtxPtr shadow_mtx;
+    int k;
     MtxPtr camera_mtx;
     int result;
-    int j;
-    int m;
-    HSD_CObj* camera;
-    f32 depth;
     int n;
+    int count;
+    int m;
+    int i;
+    f32 depth;
     GameLight* lp = g_lights;
-    int k;
+    MtxPtr shadow_mtx;
+    HSD_CObj* camera;
 
     camera = fn_800944B4(0);
     camera_mtx = HSD_CObjGetViewingMtxPtr(camera);
@@ -782,7 +782,7 @@ int fn_800A2C40(void)
                 PSVECSubtract(&lightpos, &pos[j], &dir);
                 PSVECNormalize(&dir, &dir);
             }
-            if (dir.y != 0.0f) {
+            if (dir.y) {
                 t = pos[j].y / dir.y;
             }
             shadow_vec.x = -(dir.x * t);
