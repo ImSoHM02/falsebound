@@ -31,6 +31,7 @@ const GXColor lbl_800EC9DC = { 0, 0, 0, 0 };
 /* Functions of units that are not matched yet. */
 f32 fn_80093064(u32 layer);
 void fn_8008FC38(void);
+s32 fn_8008F8D4(GameTexBuf* tex, s32 map, GfxNib* nib);
 void fn_800A0C3C(GfxPrim* prim);
 
 /* Functions of this unit used before their definition. */
@@ -916,10 +917,200 @@ void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio)
 }
 
 /*
- * TODO (next batch): fn_800A0C3C (Gfx_DrawPrim, 0x5D0 bytes) goes here, followed by the
- * out-of-line copies of the SDK's GXColor4u8, GXEnd, GXPosition2f32 and GXPosition3f32
- * (fn_800A120C, fn_800A1224, fn_800A1228, fn_800A1238) that the compiler emits after it.
+ * Draw one prim. The compiler emits the out-of-line copies of the SDK's GXColor4u8,
+ * GXEnd, GXTexCoord2f32 and GXPosition3f32 (fn_800A120C, fn_800A1224, fn_800A1228,
+ * fn_800A1238) right after it.
  */
+void fn_800A0C3C(GfxPrim* prim)
+{
+    u8* data = GFX_PRIM_DATA(prim);
+    u8* extra = NULL;
+    u32 stride = 0;
+    s32 layers = 0;
+    u8* col = NULL;
+    u8* uv = NULL;
+    u32 flags = prim->flags;
+    u32 type = flags & 0xF;
+    u64 prog = prim->vtx_prog;
+    s32 zfmt = 0;
+    u32 count = prim->count_m1 + 1;
+    int hc = (flags >> 7) & 1;
+    int tm = (flags >> 11) & 1;
+    int ext = (flags >> 15) & 1;
+
+    if (type != 0xF) {
+        if (flags & 0x4000) {
+            fn_8009F518(3, 0, 1);
+        }
+        if (hc) {
+            fn_800A1774(1);
+        } else {
+            fn_800A1774(0);
+            fn_800A16CC((GXColor*)data);
+        }
+        fn_800A166C((flags >> 4) & 7);
+        fn_8009FF10(((flags & 0x40000) ? 2 : 0) | ((flags >> 16) & 1));
+        if (tm) {
+            u8* q = data + count * 12 + (hc ? count : 1) * 4 + (tm ? count : 0) * 8 + 2;
+            GfxNib* nib = (GfxNib*)q;
+            u8* p = (u8*)(nib + 2);
+            GameTexBuf* tex = *(GameTexBuf**)p;
+            GameTexImage* img = tex->image;
+            int mtx = (flags >> 8) & 7;
+            int ntex;
+            int tidx;
+            GameTevIn* tev;
+            int i;
+            u8* cur;
+
+            if (!(flags & 0x2000)) {
+                nib = NULL;
+            }
+            if (img->format & 0x10) {
+                zfmt = 1;
+            }
+            tidx = 0;
+            if (zfmt) {
+                tidx = 4;
+            }
+            tev = (GameTevIn*)&lbl_800EC934[tidx];
+            ntex = 1;
+            if (ext) {
+                layers = prim->tex_layers;
+                if (layers > 0) {
+                    extra = p + 4;
+                    stride = lbl_800EC948[count];
+                    ntex = layers + 1;
+                }
+            }
+            fn_800A15B8(ntex);
+            fn_8008F8D4(tex, 0, nib);
+            fn_800A14A4(0, tev);
+            fn_800A1388(0, mtx, 0);
+            cur = extra;
+            for (i = 1; i < ntex; i++) {
+                fn_8008F8D4(*(GameTexBuf**)cur, i, nib);
+                fn_800A14A4(i, (GameTevIn*)(cur + 4));
+                fn_800A1388(i, mtx, i);
+                cur += stride;
+            }
+        } else {
+            fn_800A15B8(0);
+            fn_800A14A4(0, (GameTevIn*)&lbl_800EC934[4]);
+            fn_800A1388(0, 0xFF, 0xFF);
+        }
+        if (flags & 0x1000) {
+            u32 cb = tm ? count : 0;
+            u32 ca = hc ? count : 1;
+
+            fn_800A130C(3);
+            fn_800A124C((GameBlend*)(data + count * 12 + ca * 4 + cb * 8));
+        } else {
+            fn_800A130C(zfmt ? 2 : 0);
+            fn_800A124C((GameBlend*)&lbl_800EC928[4]);
+        }
+        if (type == 7) {
+            if (tm) {
+                GfxQuadPrim* r = (GfxQuadPrim*)prim;
+                GfxRectLayer* base = (extra != NULL) ? (GfxRectLayer*)extra : NULL;
+
+                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+                GXPosition3f32(r->p0.x, r->p0.y, r->p0.z);
+                GXTexCoord2f32(r->uv0.u, r->uv0.v);
+                {
+                    GfxRectLayer* l = base;
+                    int k;
+
+                    for (k = 0; k < layers; l++, k++) {
+                        GXTexCoord2f32(l->uv0.u, l->uv0.v);
+                    }
+                }
+                GXPosition3f32(r->p1.x, r->p0.y, r->p1.z);
+                GXTexCoord2f32(r->uv1.u, r->uv0.v);
+                {
+                    GfxRectLayer* l = base;
+                    int k;
+
+                    for (k = 0; k < layers; l++, k++) {
+                        GXTexCoord2f32(l->uv1.u, l->uv0.v);
+                    }
+                }
+                GXPosition3f32(r->p1.x, r->p1.y, r->p1.z);
+                GXTexCoord2f32(r->uv1.u, r->uv1.v);
+                {
+                    GfxRectLayer* l = base;
+                    int k;
+
+                    for (k = 0; k < layers; l++, k++) {
+                        GXTexCoord2f32(l->uv1.u, l->uv1.v);
+                    }
+                }
+                GXPosition3f32(r->p0.x, r->p1.y, r->p1.z);
+                GXTexCoord2f32(r->uv0.u, r->uv1.v);
+                {
+                    GfxRectLayer* l = base;
+                    int k;
+
+                    for (k = 0; k < layers; l++, k++) {
+                        GXTexCoord2f32(l->uv0.u, l->uv1.v);
+                    }
+                }
+                GXEnd();
+            } else {
+                GfxRectPrim* r = (GfxRectPrim*)prim;
+
+                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+                GXPosition3f32(r->p0.x, r->p0.y, r->p0.z);
+                GXPosition3f32(r->p1.x, r->p0.y, r->p1.z);
+                GXPosition3f32(r->p1.x, r->p1.y, r->p1.z);
+                GXPosition3f32(r->p0.x, r->p1.y, r->p1.z);
+                GXEnd();
+            }
+            return;
+        }
+        {
+            u32 off = 0;
+
+            GXBegin(lbl_800EC950[type], GX_VTXFMT0, count);
+            while ((prog & 0xF) != 0) {
+                switch (prog & 0xF) {
+                case 9: {
+                    GfxPos* pos = (GfxPos*)data;
+                    GXPosition3f32(pos->x, pos->y, pos->z);
+                    if (hc) {
+                        GXColor4u8(col[0], col[1], col[2], col[3]);
+                    }
+                    if (tm) {
+                        GXTexCoord2f32(((GfxUV*)uv)->u, ((GfxUV*)uv)->v);
+                        if (extra != NULL) {
+                            u8* t = extra + 8 + off;
+                            int i;
+
+                            off += 8;
+                            for (i = 0; i < layers; i++) {
+                                GXTexCoord2f32(((GfxUV*)t)->u, ((GfxUV*)t)->v);
+                                t += stride;
+                            }
+                        }
+                    }
+                    data += 12;
+                    break;
+                }
+                case 0xB:
+                    col = data;
+                    data += 4;
+                    break;
+                case 0xD:
+                    uv = data;
+                    data += 8;
+                    break;
+                }
+                prog >>= 4;
+            }
+            GXEnd();
+        }
+    }
+}
 
 void fn_800A124C(GameBlend* blend)
 {
