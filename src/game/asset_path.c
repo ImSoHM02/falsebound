@@ -429,10 +429,13 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
             size = lbl_8018AE28[sub + 1] - offset;
             path = (char*)lbl_8018ADBC[kind];
         } else {
-            if (sub != 0) {
+            switch (sub) {
+            case 0:
+                path = "Texture/4_battle/battle_effect.tpl";
+                break;
+            default:
                 return 0;
             }
-            path = "Texture/4_battle/battle_effect.tpl";
         }
         break;
     case 5:
@@ -489,10 +492,10 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         path = buf;
         break;
     }
-    if (path == NULL) {
-        return 0;
+    if (path != NULL) {
+        return fn_8008FF08(kind, sub, path, NULL, size, offset);
     }
-    return fn_8008FF08(kind, sub, path, NULL, size, offset);
+    return 0;
 }
 
 void fn_80090654(DvdRequest* req, int ok)
