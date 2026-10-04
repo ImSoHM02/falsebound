@@ -167,9 +167,10 @@ int fn_800CA814(int group)
 
 SndCue* fn_800CA88C(int kind, int index)
 {
+    SndIfState* s = &lbl_801C1060;
     int slot = -1;
 
-    if (!(lbl_801C1060.active && lbl_801C1060.loaded)) {
+    if (!(s->active && s->loaded)) {
         return NULL;
     }
     switch (kind) {
@@ -192,17 +193,18 @@ SndCue* fn_800CA88C(int kind, int index)
     if (slot < 0 || slot >= SND_SLOT_COUNT) {
         return NULL;
     }
-    return lbl_801C1060.cues[slot];
+    return s->cues[slot];
 }
 
 int fn_800CA944(int kind, int index, int unused)
 {
+    SndIfState* s = &lbl_801C1060;
     char path[DVD_PATH_MAX];
     int slot = -1;
     int size = 0x100;
     int offset = 0;
 
-    if (!(lbl_801C1060.active && lbl_801C1060.loaded)) {
+    if (!(s->active && s->loaded)) {
         return 0;
     }
     switch (kind) {
@@ -241,7 +243,7 @@ int fn_800CA944(int kind, int index, int unused)
         snprintf(path, DVD_PATH_MAX, "%sSECTL.MRG", "sd_intr/");
         break;
     }
-    return fn_80092740(0x20000000, 0, path, lbl_801C1060.cues[slot], size, offset, NULL, NULL) != NULL;
+    return fn_80092740(0x20000000, 0, path, s->cues[slot], size, offset, NULL, NULL) != NULL;
 }
 
 int fn_800CAAFC(int group, int bank)
@@ -278,31 +280,33 @@ int fn_800CABE8(void)
 
 void fn_800CAC0C(void)
 {
-    if (lbl_801C1060.active) {
+    SndIfState* s = &lbl_801C1060;
+    if (s->active) {
         fn_800DD3A0();
-        lbl_801C1060.active = 0;
-        lbl_801C1060.loaded = 0;
-        lbl_801C1060.ready = 0;
-        lbl_801C1060.paused = 0;
+        s->active = 0;
+        s->loaded = 0;
+        s->ready = 0;
+        s->paused = 0;
     }
 }
 
 int fn_800CAC84(void)
 {
+    SndIfState* s = &lbl_801C1060;
     int i;
 
-    if (!lbl_801C1060.active) {
+    if (!s->active) {
         return 0;
     }
-    if (lbl_801C1060.loaded && lbl_801C1060.ready) {
+    if (s->loaded && s->ready) {
         return 1;
     }
-    if (lbl_801C1060.loaded) {
+    if (s->loaded) {
         if (fn_800CA814(0)) {
-            lbl_801C1060.ready = 1;
+            s->ready = 1;
         }
     } else if (fn_800E2758()) {
-        lbl_801C1060.loaded = 1;
+        s->loaded = 1;
         fn_800CAB1C(0, 0xBC, 0);
         fn_800CAB1C(7, 0, 0);
         if (lbl_8018AD90.mode != 0) {
@@ -318,27 +322,29 @@ int fn_800CAC84(void)
 
 void fn_800CAD98(void)
 {
-    if (!lbl_801C1060.active) {
+    SndIfState* s = &lbl_801C1060;
+    if (!s->active) {
         fn_800E2790();
-        lbl_801C1060.active = 1;
-        lbl_801C1060.loaded = 0;
-        lbl_801C1060.ready = 0;
-        lbl_801C1060.paused = 0;
+        s->active = 1;
+        s->loaded = 0;
+        s->ready = 0;
+        s->paused = 0;
     }
 }
 
 void fn_800CAE14(void)
 {
+    SndIfState* s = &lbl_801C1060;
     int i;
     int j;
 
-    fn_80090918(&lbl_801C1060, 0, sizeof(SndIfState));
+    fn_80090918(s, 0, sizeof(SndIfState));
     for (i = 0; i < SND_SLOT_COUNT; i++) {
         for (j = 0; j < SND_CUES_PER_SLOT; j++) {
-            lbl_801C1060.cues[i][j].type = 0xF;
+            s->cues[i][j].type = 0xF;
         }
     }
     for (i = 0; i < SND_GROUP_COUNT; i++) {
-        lbl_801C1060.group_bank[i] = 0xFFFF;
+        s->group_bank[i] = 0xFFFF;
     }
 }
