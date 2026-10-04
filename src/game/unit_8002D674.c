@@ -260,8 +260,8 @@ void fn_8002F4F4(void)
             }
         }
         hub_panel_cur = 1 - hub_panel_cur;
-        hub_panel[hub_panel_cur].flags &= 0x7FFFFFFF;
-        hub_panel[hub_panel_cur].flags |= 1;
+        ((HudPanel*)((u8*)hub_panel + hub_panel_cur * 0x58))->flags &= 0x7FFFFFFF;
+        ((HudPanel*)((u8*)hub_panel + hub_panel_cur * 0x58))->flags |= 1;
     }
     if (!fn_8002CC58(&hub_panel[hub_panel_cur].alpha, 0x80, 0x10)) {
         hub_panel[hub_panel_cur].flags &= ~0x100000;
