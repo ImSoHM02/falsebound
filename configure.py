@@ -399,17 +399,23 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
-# Konami sound driver (region F, docs/sound-splits.md): 17 hand-reconstructed
-# functions (random numbers, accessors, callbacks, loops, a sprintf wrapper, a
-# table lookup) compile byte-identically with GC/1.3 to 2.7 and not with
-# 1.2.5/1.2.5n. The flags that reproduce the original: extab entries for every
-# function with a frame (-Cpp_exceptions on, also for C), no small data (the
-# globals sit in .bss and are reached with lis/addi), strings in .rodata (-str
-# readonly) and functions emitted in reverse source order with callees inlined
-# (-inline deferred). stmw/lmw is the compiler default. GC/1.3.2 is chosen for
-# consistency with the rest of the game.
-# The language is unknown (the code is C-like: no vtables, ctors or runtime
-# calls), so the placeholders are .cpp.
+# Konami sound driver (region F, docs/sound-splits.md): 18 functions
+# reconstructed from the disassembly (random numbers, accessors, callbacks, copy
+# and fill loops, a sprintf wrapper, a table lookup, a flag command) compile
+# byte-identically with GC/1.3.2 to 2.7, 17 of 18 with GC/1.3 (it lacks the
+# folded rlwinm mask) and 5 of 18 with 1.2.5/1.2.5n. The flags that reproduce
+# the original:
+#   -Cpp_exceptions on  extab entries for every function with a frame (C code
+#                       gets them too, so this says nothing about the language)
+#   -sdata 0 -sdata2 0  the globals sit in .bss and are reached with lis/addi
+#   -str readonly       literals are in .rodata, not .data
+#   -inline deferred    functions come out in reverse source order, callbacks
+#                       and wrappers show it, and callees defined later inline
+# stmw/lmw is the compiler default. GC/1.3.2 is chosen for consistency with the
+# rest of the game. A whole unit (src/sound/unit_800E2494.cpp, three loops) built
+# with exactly these flags matches 100 percent, see docs/sound-splits.md.
+# The language is unknown (no vtables, ctors or runtime calls), so the
+# placeholders are .cpp.
 cflags_sound = [
     *without(cflags_base, "-Cpp_exceptions", "-inline", "-str "),
     "-Cpp_exceptions on",
