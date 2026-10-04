@@ -554,12 +554,15 @@ int fn_800A95EC(int kind, int id)
 EffectModule* fn_800A9700(int kind, int id, int state)
 {
     BOOL level;
-    EffectModule* best = NULL;
-    int best_prio = 0x100;
-    EffectModule* m = lbl_801BF220.modules;
+    EffectModule* best;
+    EffectModule* m;
+    int best_prio;
     int i;
 
     level = OSDisableInterrupts();
+    best = NULL;
+    best_prio = 0x100;
+    m = lbl_801BF220.modules;
     for (i = 0; i < EFFECT_MODULE_COUNT; i++, m++) {
         if (kind >= 0 && m->kind != kind) {
             continue;
