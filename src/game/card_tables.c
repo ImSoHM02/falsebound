@@ -1,7 +1,8 @@
 /*
- * Static card, monster, marshal, skill and stage tables (.rodata 0x8015B230-0x80179210). Data only: the original
- * build compiled them separately from the accessors in card_data.c (the compiler lays a unit's objects out in
- * source order, and these follow that unit's float literals). Types are in game/card.h and game/card_data.h.
+ * Static card, monster, marshal, skill and stage tables (.rodata 0x8015B230-0x80179210). Data only: a
+ * translation unit of its own that follows card_data.c in the original build, compiled without optimisation
+ * (-O0: objects are laid out back to back at their natural alignment, which is what the DOL has; at -O4,p
+ * the compiler pads them to 4 or 8 bytes). Types are in game/card.h and game/card_data.h.
  */
 #include <game/card_data.h>
 
@@ -4001,68 +4002,213 @@ const SkillDef lbl_801788BE[SKILL_COUNT] = {
     { 1, 4, 2, 0, 0xFF, 0, 0, 0, 0x9C4, 0, 1, 0xFFF0 },
 };
 
-/* names of the skill cards (not referenced by any code in main.dol) */
+/* names of the skill cards (not referenced by any code in main.dll's own functions); the strings follow the table */
+extern const char lbl_80178D08[];
+extern const char lbl_80178D18[];
+extern const char lbl_80178D24[];
+extern const char lbl_80178D30[];
+extern const char lbl_80178D43[];
+extern const char lbl_80178D58[];
+extern const char lbl_80178D68[];
+extern const char lbl_80178D75[];
+extern const char lbl_80178D84[];
+extern const char lbl_80178D98[];
+extern const char lbl_80178DA6[];
+extern const char lbl_80178DB2[];
+extern const char lbl_80178DBE[];
+extern const char lbl_80178DD1[];
+extern const char lbl_80178DE1[];
+extern const char lbl_80178DF4[];
+extern const char lbl_80178DFB[];
+extern const char lbl_80178E03[];
+extern const char lbl_80178E11[];
+extern const char lbl_80178E1E[];
+extern const char lbl_80178E35[];
+extern const char lbl_80178E3C[];
+extern const char lbl_80178E45[];
+extern const char lbl_80178E51[];
+extern const char lbl_80178E6B[];
+extern const char lbl_80178E7F[];
+extern const char lbl_80178E8A[];
+extern const char lbl_80178E9E[];
+extern const char lbl_80178EAD[];
+extern const char lbl_80178EB2[];
+extern const char lbl_80178EBF[];
+extern const char lbl_80178ECC[];
+extern const char lbl_80178EDE[];
+extern const char lbl_80178EF7[];
+extern const char lbl_80178F11[];
+extern const char lbl_80178F28[];
+extern const char lbl_80178F3A[];
+extern const char lbl_80178F47[];
+extern const char lbl_80178F58[];
+extern const char lbl_80178F65[];
+extern const char lbl_80178F72[];
+extern const char lbl_80178F7E[];
+extern const char lbl_80178F8B[];
+extern const char lbl_80178F9A[];
+extern const char lbl_80178FA2[];
+extern const char lbl_80178FB2[];
+extern const char lbl_80178FC5[];
+extern const char lbl_80178FD0[];
+extern const char lbl_80178FDE[];
+extern const char lbl_80178FEE[];
+extern const char lbl_80179000[];
+extern const char lbl_8017900D[];
+extern const char lbl_80179018[];
+extern const char lbl_80179027[];
+extern const char lbl_80179030[];
+extern const char lbl_8017903D[];
+extern const char lbl_8017904D[];
+extern const char lbl_80179057[];
+extern const char lbl_80179063[];
+extern const char lbl_80179070[];
+extern const char lbl_8017907D[];
 const char* const lbl_80178C14[SKILL_COUNT] = {
-    "Legendary Sword",
-    "Dark Energy",
-    "Beast Fangs",
-    "Laser Cannon Armor",
-    "Silver Bow and Arrow",
-    "Dragon Treasure",
-    "Cyber Shield",
-    "Violet Crystal",
-    "Book of Secret Arts",
-    "Black Pendant",
-    "Chaos Blaze",
-    "Solar Shine",
-    "Bless of Moonlight",
-    "Power of Nature",
-    "Dragon Capture Jar",
-    "Raimei",
-    "Raigeki",
-    "Blue Medicine",
-    "Red Medicine",
-    "Goblin's Secret Remedy",
-    "Sparks",
-    "Hinotama",
-    "Final Flame",
-    "Swords of Revealing Light",
-    "Spellbinding Circle",
-    "Metalmorph",
-    "Black Luster Ritual",
-    "Monster Reborn",
-    "Yami",
-    "Magic Jammer",
-    "Black Shield",
-    "Call of the Grave",
-    "Gift of The Mystical Elf",
-    "Dian Keto the Cure Master",
-    "Sword of Dragon's Soul",
-    "Enchanted Javelin",
-    "Shadow Spell",
-    "Mesmeric Control",
-    "Gravity Bind",
-    "Mirror Force",
-    "Mirror Wall",
-    "Quick Attack",
-    "Polymerization",
-    "Riryoku",
-    "Dragonic Attack",
-    "Super Rejuvenation",
-    "Snake Fang",
-    "Dragonic Fury",
-    "Deal of Phantom",
-    "Destruction Punch",
-    "Electro-Whip",
-    "Mage Power",
-    "Germ Infection",
-    "Multiply",
-    "Slifer's Orb",
-    "Soul of Obelisk",
-    "Eye of Ra",
-    "Shock Shell",
-    "ワームホール",
-    "こだいのつぼ",
-    "Cocoon of Evolution",
+    lbl_80178D08,
+    lbl_80178D18,
+    lbl_80178D24,
+    lbl_80178D30,
+    lbl_80178D43,
+    lbl_80178D58,
+    lbl_80178D68,
+    lbl_80178D75,
+    lbl_80178D84,
+    lbl_80178D98,
+    lbl_80178DA6,
+    lbl_80178DB2,
+    lbl_80178DBE,
+    lbl_80178DD1,
+    lbl_80178DE1,
+    lbl_80178DF4,
+    lbl_80178DFB,
+    lbl_80178E03,
+    lbl_80178E11,
+    lbl_80178E1E,
+    lbl_80178E35,
+    lbl_80178E3C,
+    lbl_80178E45,
+    lbl_80178E51,
+    lbl_80178E6B,
+    lbl_80178E7F,
+    lbl_80178E8A,
+    lbl_80178E9E,
+    lbl_80178EAD,
+    lbl_80178EB2,
+    lbl_80178EBF,
+    lbl_80178ECC,
+    lbl_80178EDE,
+    lbl_80178EF7,
+    lbl_80178F11,
+    lbl_80178F28,
+    lbl_80178F3A,
+    lbl_80178F47,
+    lbl_80178F58,
+    lbl_80178F65,
+    lbl_80178F72,
+    lbl_80178F7E,
+    lbl_80178F8B,
+    lbl_80178F9A,
+    lbl_80178FA2,
+    lbl_80178FB2,
+    lbl_80178FC5,
+    lbl_80178FD0,
+    lbl_80178FDE,
+    lbl_80178FEE,
+    lbl_80179000,
+    lbl_8017900D,
+    lbl_80179018,
+    lbl_80179027,
+    lbl_80179030,
+    lbl_8017903D,
+    lbl_8017904D,
+    lbl_80179057,
+    lbl_80179063,
+    lbl_80179070,
+    lbl_8017907D,
 };
 
+const char lbl_80178D08[] = "Legendary Sword";
+const char lbl_80178D18[] = "Dark Energy";
+const char lbl_80178D24[] = "Beast Fangs";
+const char lbl_80178D30[] = "Laser Cannon Armor";
+const char lbl_80178D43[] = "Silver Bow and Arrow";
+const char lbl_80178D58[] = "Dragon Treasure";
+const char lbl_80178D68[] = "Cyber Shield";
+const char lbl_80178D75[] = "Violet Crystal";
+const char lbl_80178D84[] = "Book of Secret Arts";
+const char lbl_80178D98[] = "Black Pendant";
+const char lbl_80178DA6[] = "Chaos Blaze";
+const char lbl_80178DB2[] = "Solar Shine";
+const char lbl_80178DBE[] = "Bless of Moonlight";
+const char lbl_80178DD1[] = "Power of Nature";
+const char lbl_80178DE1[] = "Dragon Capture Jar";
+const char lbl_80178DF4[] = "Raimei";
+const char lbl_80178DFB[] = "Raigeki";
+const char lbl_80178E03[] = "Blue Medicine";
+const char lbl_80178E11[] = "Red Medicine";
+const char lbl_80178E1E[] = "Goblin's Secret Remedy";
+const char lbl_80178E35[] = "Sparks";
+const char lbl_80178E3C[] = "Hinotama";
+const char lbl_80178E45[] = "Final Flame";
+const char lbl_80178E51[] = "Swords of Revealing Light";
+const char lbl_80178E6B[] = "Spellbinding Circle";
+const char lbl_80178E7F[] = "Metalmorph";
+const char lbl_80178E8A[] = "Black Luster Ritual";
+const char lbl_80178E9E[] = "Monster Reborn";
+const char lbl_80178EAD[] = "Yami";
+const char lbl_80178EB2[] = "Magic Jammer";
+const char lbl_80178EBF[] = "Black Shield";
+const char lbl_80178ECC[] = "Call of the Grave";
+const char lbl_80178EDE[] = "Gift of The Mystical Elf";
+const char lbl_80178EF7[] = "Dian Keto the Cure Master";
+const char lbl_80178F11[] = "Sword of Dragon's Soul";
+const char lbl_80178F28[] = "Enchanted Javelin";
+const char lbl_80178F3A[] = "Shadow Spell";
+const char lbl_80178F47[] = "Mesmeric Control";
+const char lbl_80178F58[] = "Gravity Bind";
+const char lbl_80178F65[] = "Mirror Force";
+const char lbl_80178F72[] = "Mirror Wall";
+const char lbl_80178F7E[] = "Quick Attack";
+const char lbl_80178F8B[] = "Polymerization";
+const char lbl_80178F9A[] = "Riryoku";
+const char lbl_80178FA2[] = "Dragonic Attack";
+const char lbl_80178FB2[] = "Super Rejuvenation";
+const char lbl_80178FC5[] = "Snake Fang";
+const char lbl_80178FD0[] = "Dragonic Fury";
+const char lbl_80178FDE[] = "Deal of Phantom";
+const char lbl_80178FEE[] = "Destruction Punch";
+const char lbl_80179000[] = "Electro-Whip";
+const char lbl_8017900D[] = "Mage Power";
+const char lbl_80179018[] = "Germ Infection";
+const char lbl_80179027[] = "Multiply";
+const char lbl_80179030[] = "Slifer's Orb";
+const char lbl_8017903D[] = "Soul of Obelisk";
+const char lbl_8017904D[] = "Eye of Ra";
+const char lbl_80179057[] = "Shock Shell";
+const char lbl_80179063[] = "ワームホール";
+const char lbl_80179070[] = "こだいのつぼ";
+const char lbl_8017907D[] = "Cocoon of Evolution";
+
+/* card number of each monster id (fn_800A5580), 0 after the last entry */
+const u16 lbl_80179092[0xBC] = {
+    0, 0x165, 0x17B, 0x1AA, 9, 0x26, 0x51, 0xD8, 0x2C1, 0x2C8,
+    0x5D, 0x2C7, 3, 6, 0x24, 0x44, 0x17E, 0x181, 1, 0xF,
+    0x2B, 0x16A, 0x1AB, 0x21, 0x22, 0x29, 0xB2, 0x2C2, 0x2C3, 0x2D1,
+    0x226, 0x2E8, 0x2E7, 0x2F6, 0x306, 0x11B, 0x173, 0xD4, 8, 0x1D,
+    0x23, 0x5F, 0x60, 0x62, 0x16F, 0x253, 0x184, 0x16B, 0x175, 0x179,
+    0xE, 0xB, 0x20, 0x25, 0x28, 0x4D, 0x5C, 0x7E, 0x15F, 0x161,
+    0x177, 0x18E, 0x229, 0x43, 2, 0x19, 0x1A, 0x1C, 0x3F, 0x5B,
+    0x2BE, 0x2EA, 0x17F, 0x40, 0x5A, 0x21C, 0x2EC, 0x2EF, 0x1D2, 0x10F,
+    0x1CF, 5, 0x15, 0x18, 0x39, 0x52, 0x53, 0x54, 0x56, 0xA8,
+    0xDD, 0x178, 0x180, 0x186, 0x1F3, 0x20D, 0x2EB, 0x2F9, 0x59, 0x7D,
+    0x245, 0x18A, 0x30, 0x31, 0x33, 0x37, 0x42, 0x176, 0x1F4, 0x265,
+    0x1F, 0x4E, 0x4F, 0x32, 0xFA, 0x2CD, 0x48, 0x1B9, 0x1BA, 0x1BF,
+    0x171, 0x187, 0x19C, 0x1A4, 0x21F, 0x2E2, 0x2E3, 0x2D2, 0x185, 0x2FE,
+    0x196, 0x197, 0x1FB, 0x172, 0x1A8, 0x264, 0x45, 0x46, 0x82, 0x101,
+    0x174, 0x1B2, 0x1BE, 0x1C2, 0x1C3, 0x259, 0x27, 0x210, 0x49, 0x1C4,
+    0x7A, 0x27D, 0x355, 0x356, 0x357, 0x358, 0x359, 0x35A, 0x35B, 0x35C,
+    0x35F, 0x360, 0x361, 0x362, 0x363, 0x365, 0x366, 0x367, 0x368, 0x369,
+    0x36A, 0x36B, 0x36C, 0x36D, 0x36E, 0x371, 0x2EE, 0x372, 0x373, 0x374,
+    0x375, 0x376, 0x377, 0x379, 0x37A, 0x37B, 0x37C, 0x378,
+};

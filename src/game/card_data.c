@@ -401,6 +401,7 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
     int df;
     int speed;
     int i;
+    int j;
     int bonus;
     int bonus_side;
     int bonus_extra;
@@ -560,8 +561,8 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
             }
         }
     }
-    for (i = 0; i < 3; i++) {
-        const SkillDef* sk = fn_800A5660(roster->skill[i].id);
+    for (j = 0; j < 3; j++) {
+        const SkillDef* sk = fn_800A5660(roster->skill[j].id);
 
         if (sk != NULL && sk->category == 0) {
             atk += sk->value;
