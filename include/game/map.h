@@ -184,8 +184,16 @@ typedef struct MapCamera {
     /* 0x78 */ f32 distance;
     /* 0x7C */ f32 yaw;
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
-    /* 0x81 */ u8 unk81[0x13];
+    /* 0x81 */ u8 unk81[0xB];
+    /* 0x8C */ s8 stick_x;         /* input snapshot of pad 0 taken by the map input code (fn_8001CFEC): */
+    /* 0x8D */ s8 stick_y;         /* fn_80092B08(0, axis 0..3) and fn_80092A08(0, 2/3) */
+    /* 0x8E */ s8 cstick_x;
+    /* 0x8F */ s8 cstick_y;
+    /* 0x90 */ u8 analog_l;
+    /* 0x91 */ u8 analog_r;
+    /* 0x92 */ u8 unk92[2];
 } MapCamera;                       /* size 0x94 */
+GAME_STATIC_ASSERT(assert_MapCamera_stick, GAME_OFFSETOF(MapCamera, stick_x) == 0x8C);
 GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x94);
 
 /*

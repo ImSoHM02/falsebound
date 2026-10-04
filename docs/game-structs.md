@@ -317,8 +317,9 @@ comment strings live at `0x80181338`/`0x80181358`. The work context
 
 | Function | Proposed name | Notes |
 |---|---|---|
-| `fn_80092C84(port, kind, mask)` | `Pad_Query` | kind 0 held, 1 trigger, 2 repeat, 3 release of `HSD_PadStatus`; mask in HSD_PAD bits plus analog-as-digital bits above 0x10000 (e.g. 0x1000 = START, 0x100/0x200 = A/B) |
-| `fn_80092A08`, `fn_80092B08` | `Pad_Analog`, `Pad_Stick` | per-axis values (`HSD_PadCopyStatus`, stride 0x44) |
+| `fn_80092C84(port, kind, mask)` | `Pad_Query` | kind 0 held, 1 trigger, 2 repeat, 3 release of `HSD_PadStatus`; mask in HSD_PAD bits (dpad 1/2/4/8 = left/right/down/up, 0x10 Z, 0x20 R, 0x40 L, 0x100 A, 0x200 B, 0x400 X, 0x800 Y, 0x1000 START) plus stick-as-digital bits: 0x10000/0x20000/0x40000/0x80000 = main stick up/down/left/right, 0x100000..0x800000 the C-stick (seen in battle and map code); only pad port 0 is read by the map and battle |
+| `fn_80092B08(port, axis)` | `Pad_Stick` | s8: axis 0/1 main stick X/Y (`HSD_PadStatus` +0x18/+0x19), 2/3 C-stick X/Y (+0x1A/+0x1B) |
+| `fn_80092A08(port, which)` | `Pad_Analog` | u8: 0 analog A (+0x1E), 1 analog B (+0x1F), 2 analog L (+0x1C), 3 analog R (+0x1D) |
 | `fn_80092884(flags, path, dst, size, cb)` | `File_LoadAsync` | queue of 6 requests at `0x801B7500` (0x24E8); `fn_80092554` = any pending |
 | `fn_800911B8(maxw, out, id)` | `Msg_Get` | text from the u16 stream, returns length |
 | `fn_8008F83C` / `fn_8008F7F8` | `Game_Alloc` / `Game_Free` | `OSDisableInterrupts` + `HSD_MemAlloc/Free` |
@@ -329,6 +330,17 @@ comment strings live at `0x80181338`/`0x80181358`. The work context
 | `fn_800ABB84(id, a, x, y, sx, sy)`, `fn_800AC2F0`, `fn_800ACB0C` | HUD sprite, number and window draw | virtual 640x480 coordinates |
 | `fn_800A99F4(angle)` | `Math_Sin16` | 16-bit angle (0x4000 = 90 deg), cos = sin(a + 0x4000) |
 | `fn_8002D658(flags, bit)` | `Bit_Test` | |
+
+Input consumers (all call `Pad_Query` with port 0; useful hook points for mouse
+and keyboard): map input/command state machine `fn_8001CFEC` (also the only
+user of `Pad_Analog`; fills the snapshot at `MapCamera` +0x8C), map update
+`fn_800240F4`, `fn_80026718`; hub `fn_8002E1C4`, `fn_8002F200`; battle input
+`fn_800BC070` (0x35E0, also `Pad_Stick`) and `fn_800BF650`; card menu
+`fn_800C8664` (with `Pad_Stick`), `fn_800C3AC8`, `fn_800C4E98`; title
+`fn_800CE854`; save UI `fn_800D5B54`, `fn_800D68E8`, `fn_800D6FD8`, `fn_800D2AD4`;
+debug menu `fn_8009E4CC` via the all-ports wrapper `fn_80092C18`; main
+(START/reset) and `fn_8009C268`. The map command mode is `MapScene.phase`
+(+0x18; tentative: 0 cursor/idle, 0xB L/R unit cycling, 0xC and 0x15 d-pad menus).
 
 ### 4.10 Memory map of the game arena
 
