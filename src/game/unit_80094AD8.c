@@ -1,3 +1,8 @@
+/*
+ * Screen fade overlay: two layers of a full-screen translucent rectangle that
+ * the scene switcher arms (fn_80094EB4) and the HUD pass draws and advances
+ * once per frame (fn_80094E50). See unit_80094AD8.h.
+ */
 #include <game/unit_80094AD8.h>
 
 #include <game/camera.h>
@@ -7,7 +12,7 @@
 /* From game/unit_8009C110.c, not matched yet; move to its header later. */
 s32 fn_8009D914(void); /* frame_retraces (retraces the previous frame took) */
 
-/* The rectangle of the whole HUD screen (HUD camera: 640 x 480 centred on the origin): x0, y0, x1, y1. */
+/* The whole HUD screen (HUD camera: 640 x 480, origin in the middle): x0, y0, x1, y1. */
 static const f32 fade_rect[4] = { -320.0f, -240.0f, 320.0f, 240.0f };
 
 FadeSlot g_fade[FADE_SLOT_COUNT];

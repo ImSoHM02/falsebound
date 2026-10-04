@@ -14,28 +14,34 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
+#include <game/card.h>
 
 #define FADE_SLOT_COUNT 2
 
 /*
- * One fade layer, 0xC bytes, two of them at 0x801BA990. The overlay colour is
- * `color` with its alpha scaled by the progress: `cur` counts from 0 to `max`
- * in steps of `speed` frames per tick (0 = the retrace count of the previous
- * frame, fn_8009D914), and the alpha drawn is
- *   mode == 0:  color.a * (max - cur) / max   (fade in: the screen reveals)
- *   mode != 0:  color.a * cur / max           (fade out: the screen covers)
+ * One fade layer, 0xC bytes, two of them at 0x801BA990 (g_fade). The overlay
+ * colour is `color` with its alpha scaled by the progress: `cur` counts from 0
+ * up to `max`, advancing by `speed` per tick (0 = the retrace count of the
+ * previous frame, fn_8009D914), and the alpha that is drawn is
+ *   mode == 0:  color.a * (max - cur) / max   (fade in: the cover clears)
+ *   mode != 0:  color.a * cur / max           (fade out: the screen is covered)
+ * Slot 0 is the scene switcher's fade out (mode 1), slot 1 its fade in
+ * (mode 0); both start black and last 60 (or at start-up 90) retrace units.
  */
 typedef struct FadeSlot {
-    /* 0x00 */ GXColor color; /* overlay colour; a is the peak alpha */
-    /* 0x04 */ u8 mode;       /* 0 = alpha counts down, else up */
-    /* 0x05 */ u8 speed;      /* frames per update, 0 = frame_retraces */
-    /* 0x06 */ u8 cur;        /* progress, 0..max */
-    /* 0x07 */ u8 max;        /* length of the fade; the slot's alpha divides by it */
-    /* 0x08 */ u8 idle : 1;   /* slot unused: nothing is drawn or updated */
-    /* 0x08 */ u8 auto_idle : 1; /* when cur has reached max, make the slot idle after one more draw (otherwise it stays drawn at max) */
-    /* 0x08 */ u8 paused : 1; /* progress frozen, the slot is still drawn */
+    /* 0x00 */ GXColor color;    /* overlay colour; a is the peak alpha */
+    /* 0x04 */ u8 mode;          /* 0 = alpha counts down, else up */
+    /* 0x05 */ u8 speed;         /* progress per tick, 0 = frame_retraces */
+    /* 0x06 */ u8 cur;           /* progress, 0..max */
+    /* 0x07 */ u8 max;           /* length of the fade; the alpha divides by it */
+    /* 0x08 */ u8 idle : 1;      /* slot unused: nothing is drawn or advanced */
+    /* 0x08 */ u8 auto_idle : 1; /* the tick that finds cur >= max draws a last frame and makes the slot idle */
+    /* 0x08 */ u8 paused : 1;    /* progress frozen, the slot is still drawn */
     /* 0x09 */ u8 pad[3];
-} FadeSlot;                   /* size 0xC */
+} FadeSlot;                      /* size 0xC */
+GAME_STATIC_ASSERT(assert_sizeof_FadeSlot, sizeof(FadeSlot) == 0xC);
+
+extern FadeSlot g_fade[FADE_SLOT_COUNT];
 
 /*
  * 0x80094AD8: 1 when some slot is running (fn_80094B3C(slot) >= 0), or, with
