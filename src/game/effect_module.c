@@ -285,19 +285,20 @@ void fn_800A8D9C(int kind, int id)
     int j;
 
     for (j = 0; j < EFFECT_SLOT_COUNT; j++, s++) {
+        u8* work = (u8*)((int)game_arena_base + 0x150000 + (j << 15) - 0x8000);
         int cmd = -1;
-        u8* work = game_arena_base + 0x148000 + j * 0x8000;
 
         if (s->state == EFFECT_SLOT_RUNNING && (kind < 0 || s->kind == kind) && (id < 0 || s->id == id)) {
             EffectModule* m = fn_800A9700(s->kind, s->id, EFFECT_MODULE_LINKED);
 
             if (m != NULL) {
                 u8* base = game_arena_base + 0xD0000;
-                OSModuleHeader* image = (OSModuleHeader*)(base + ((m - g->modules) << 15) - 0x8000);
+                OSModuleHeader* image = (OSModuleHeader*)(base + ((m - g->modules) << 15));
 
                 if (s->delay != 0) {
                     s->delay--;
                 } else {
+                    image = (OSModuleHeader*)((u8*)image - 0x8000);
                     if (s->pause_req) {
                         cmd = EFFECT_CMD_PAUSE;
                     }
