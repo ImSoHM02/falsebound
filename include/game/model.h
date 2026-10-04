@@ -60,7 +60,7 @@ typedef struct ModelSlot {
     /* 0x07C */ void* jobj_table;        /* array of joints, -1 sentinel handling in fn_8009BD44 */
     /* 0x080 */ void* dobj_table;
     /* 0x084 */ s32 unk84;
-    /* 0x088 */ u8 anim_state[0x18];     /* cleared by fn_80096C5C */
+    /* 0x088 */ u32 anim_state[6];       /* cleared by fn_80096C5C */
     /* 0x0A0 */ s8 anim_set;             /* default animation set (first non-empty anim_length) */
     /* 0x0A1 */ u8 unkA1[7];
     /* 0x0A8 */ f32 pos[3];              /* fn_80095C74 */
@@ -69,13 +69,13 @@ typedef struct ModelSlot {
     /* 0x0CC */ f32 scale[3];            /* fn_80095A88, default 1.0 */
     /* 0x0D8 */ u8 unkD8[0x20];
     /* 0x0F8 */ u16 unkF8[16];           /* 0x7FFF = unset */
-    /* 0x118 */ u16 unk118[3];
-    /* 0x11E */ u8 unk11E[0xBA];
+    /* 0x118 */ u32 unk118[3];           /* each word also accessed as two u16 (0x7FFF = unset) */
+    /* 0x124 */ u8 unk124[0xB4];
     /* 0x1D8 */ f32 unk1D8[3];           /* read by fn_80095CF8 when flags bit says valid */
     /* 0x1E4 */ f32 unk1E4[6];
-    /* 0x1FC */ u32 color_a;             /* GXColor RGBA, default 0x80808080 (fn_80095A0C) */
-    /* 0x200 */ u32 color_b;             /* default 0 (fn_8009590C) */
-    /* 0x204 */ u32 unk204;
+    /* 0x1FC */ u8 color_a[4];           /* GXColor RGBA, default 0x80808080 (fn_80095A0C), also accessed as one word */
+    /* 0x200 */ u8 color_b[4];           /* default 0 (fn_8009590C) */
+    /* 0x204 */ u8 unk204[4];
     /* 0x208 */ s16 state;               /* < 0 = slot unused / model not loaded */
     /* 0x20A */ s16 category;            /* 0 or 1, from the table at 0x8018AF48 */
     /* 0x20C */ s16 model_id;            /* MODEL_ID_NONE when empty */
@@ -90,6 +90,7 @@ GAME_STATIC_ASSERT(assert_sizeof_ModelSlot, sizeof(ModelSlot) == 0x214);
 GAME_STATIC_ASSERT(assert_ModelSlot_pos, GAME_OFFSETOF(ModelSlot, pos) == 0xA8);
 GAME_STATIC_ASSERT(assert_ModelSlot_scale, GAME_OFFSETOF(ModelSlot, scale) == 0xCC);
 GAME_STATIC_ASSERT(assert_ModelSlot_color_a, GAME_OFFSETOF(ModelSlot, color_a) == 0x1FC);
+GAME_STATIC_ASSERT(assert_ModelSlot_unk118, GAME_OFFSETOF(ModelSlot, unk118) == 0x118);
 GAME_STATIC_ASSERT(assert_ModelSlot_state, GAME_OFFSETOF(ModelSlot, state) == 0x208);
 
 /*

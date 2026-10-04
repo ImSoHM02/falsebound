@@ -117,7 +117,8 @@ GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);
 typedef struct BattleState {
     /* 0x000 */ BattleSide side[BATTLE_SIDES];
     /* 0x228 */ BattlePopup popup[BATTLE_POPUPS];
-    /* 0x324 */ u8 unk324[0x88];      /* five words at 0x324..0x337 are camera/target vectors; the rest is unidentified */
+    /* 0x324 */ u32 unk324[5];        /* words at 0x324..0x337, camera/target vectors (f32 users in fn_800BF650) */
+    /* 0x338 */ u8 unk338[0x74];
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (fn_800B899C) */
     /* 0x3B2 */ u8 unk3B2[2];
     /* 0x3B4 */ u32 unk3B4[4];
