@@ -111,20 +111,23 @@ typedef struct ModelSlot {
     /* 0x20E */ s16 model_index;         /* index of model_id in the card-number table (fn_800A55C0) */
     /*
      * Flag bits 0x210..0x213, named after their byte and mask until their role is
-     * known. The first declared member takes the most significant bits (MWCC).
+     * known. The first declared member takes the most significant bits (MWCC). The
+     * halfword at 0x210 is one u16 bit field group: MWCC narrows the access of a
+     * field that sits inside one byte to lbz/stb (blend_a, loading, ...) and uses
+     * lhz/sth only for unk210_380, which straddles the two bytes. u8 fields after a
+     * u16 field would start a new storage unit at 0x212, which is what the byte
+     * group below relies on.
      */
-    /* 0x210 */ u8 blend_a : 3;          /* mode set by fn_80095A0C (0..3) */
-                u8 blend_b : 3;          /* mode set by fn_8009590C (0..4) */
-                u8 f210_02 : 1;
-                u8 f210_01 : 1;
-    /* 0x211 */ u8 f211_80 : 1;
-                u8 f211_40 : 1;
-                u8 load_requested : 1;   /* 0x20 */
-                u8 loading : 1;          /* 0x10: archive not ready yet */
-                u8 visible : 1;          /* 0x08 (fn_80096FB8) */
-                u8 f211_04 : 1;
-                u8 f211_02 : 1;
-                u8 f211_01 : 1;
+    /* 0x210 */ u16 blend_a : 3;        /* mode set by fn_80095A0C (0..3) */
+                u16 blend_b : 3;        /* mode set by fn_8009590C (0..4) */
+                u16 unk210_380 : 3;     /* spans both bytes: set to 4 by fn_8009BD44 (accessed as a halfword) */
+                u16 f211_40 : 1;
+                u16 load_requested : 1; /* 0x20 */
+                u16 loading : 1;        /* 0x10: archive not ready yet */
+                u16 visible : 1;        /* 0x08 (fn_80096FB8) */
+                u16 f211_04 : 1;
+                u16 f211_02 : 1;
+                u16 f211_01 : 1;
     /* 0x212 */ u8 f212_80 : 1;
                 u8 f212_40 : 1;
                 u8 f212_20 : 1;
