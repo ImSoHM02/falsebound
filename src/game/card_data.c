@@ -619,10 +619,10 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
 int fn_800A63AC(u16 exp, const MonsterDef* def, MonsterRoster* roster)
 {
     int ret = 0;
-    int level;
     int top;
-    const GrowthRec* g;
     int diff;
+    int level;
+    const GrowthRec* g;
     int roll_a;
     int roll_b;
 
@@ -643,8 +643,7 @@ int fn_800A63AC(u16 exp, const MonsterDef* def, MonsterRoster* roster)
         }
         if (diff > 0) {
             roll_a = g->hp + (int) (diff * ((f32) HSD_Rand() / 65536.0f));
-            roll_a = roster->hp + roll_a;
-            roster->hp = MIN(roll_a, 9999);
+            roster->hp = MIN(roster->hp + roll_a, 9999);
         }
         if ((level + 1) % 5 == 0) {
             roster->energy = MIN(roster->energy + g->energy, 12);
@@ -1123,6 +1122,607 @@ int fn_800A71EC(int story)
 int fn_800A7218(void)
 {
     return lbl_801BCA80.story;
+}
+
+int fn_800A7228(int side, int slot, int army_slot)
+{
+    GameData* g = &lbl_801BCA80;
+    int story = fn_800A7218();
+    MarshalRec* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return 0;
+    }
+    if (slot < 0 || slot >= MARSHAL_SLOTS) {
+        return 0;
+    }
+    if (army_slot < 0 || army_slot > MARSHAL_UNDEPLOYED) {
+        army_slot = MARSHAL_UNDEPLOYED;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.marshals[story][slot];
+    } else {
+        r = &g->opponent.marshals[slot];
+    }
+    r->army_slot = army_slot;
+    return 1;
+}
+
+int fn_800A7300(int side, int slot)
+{
+    GameData* g = &lbl_801BCA80;
+    int story = fn_800A7218();
+    MarshalRec* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return -1;
+    }
+    if (slot < 0 || slot >= MARSHAL_SLOTS) {
+        return -1;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.marshals[story][slot];
+    } else {
+        r = &g->opponent.marshals[slot];
+    }
+    return r->army_slot;
+}
+
+int fn_800A73AC(int side, int id, int formation)
+{
+    GameData* g = &lbl_801BCA80;
+    MonsterRoster* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return 0;
+    }
+    ROSTER_ALIAS(id);
+    if (id < 0 || id >= ROSTER_COUNT) {
+        return 0;
+    }
+    if (formation < 0 || formation > ROSTER_UNASSIGNED) {
+        formation = ROSTER_UNASSIGNED;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.roster[id];
+    } else {
+        r = &g->opponent.roster[id];
+    }
+    r->formation = formation;
+    return 1;
+}
+
+int fn_800A7448(int side, int id)
+{
+    GameData* g = &lbl_801BCA80;
+    MonsterRoster* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return -1;
+    }
+    ROSTER_ALIAS(id);
+    if (id < 0 || id >= ROSTER_COUNT) {
+        return -1;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.roster[id];
+    } else {
+        r = &g->opponent.roster[id];
+    }
+    return r->formation;
+}
+
+int fn_800A74C4(int side, int id, int on)
+{
+    GameData* g = &lbl_801BCA80;
+    MonsterRoster* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return 0;
+    }
+    ROSTER_ALIAS(id);
+    if (id < 0 || id >= ROSTER_COUNT) {
+        return 0;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.roster[id];
+    } else {
+        r = &g->opponent.roster[id];
+    }
+    r->flag6 = on ? 1 : 0;
+    return 1;
+}
+
+int fn_800A7550(int side, int id)
+{
+    GameData* g = &lbl_801BCA80;
+    MonsterRoster* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return 0;
+    }
+    ROSTER_ALIAS(id);
+    if (id < 0 || id >= ROSTER_COUNT) {
+        return 0;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.roster[id];
+    } else {
+        r = &g->opponent.roster[id];
+    }
+    return r->flag6 != 0;
+}
+
+int fn_800A75D8(int side, int slot, int on)
+{
+    GameData* g = &lbl_801BCA80;
+    int story = fn_800A7218();
+    MarshalRec* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return 0;
+    }
+    if (slot < 0 || slot >= MARSHAL_SLOTS) {
+        return 0;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.marshals[story][slot];
+    } else {
+        r = &g->opponent.marshals[slot];
+    }
+    r->unlocked = on != 0;
+    if (on) {
+        r->seen = 1;
+    }
+    return 1;
+}
+
+int fn_800A76B8(int side, int slot)
+{
+    GameData* g = &lbl_801BCA80;
+    int story = fn_800A7218();
+    MarshalRec* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return 0;
+    }
+    if (slot < 0 || slot >= MARSHAL_SLOTS) {
+        return 0;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.marshals[story][slot];
+    } else {
+        r = &g->opponent.marshals[slot];
+    }
+    return r->unlocked != 0;
+}
+
+int fn_800A7770(int side, int id, int on)
+{
+    GameData* g = &lbl_801BCA80;
+    MonsterRoster* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return 0;
+    }
+    ROSTER_ALIAS(id);
+    if (id < 0 || id >= ROSTER_COUNT) {
+        return 0;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.roster[id];
+    } else {
+        r = &g->opponent.roster[id];
+    }
+    r->flag7 = on != 0;
+    if (on) {
+        r->flag6 = 1;
+    }
+    return 1;
+}
+
+int fn_800A7814(int side, int id)
+{
+    GameData* g = &lbl_801BCA80;
+    MonsterRoster* r;
+
+    if (side < 0 || side >= SIDE_COUNT) {
+        return 0;
+    }
+    ROSTER_ALIAS(id);
+    if (id < 0 || id >= ROSTER_COUNT) {
+        return 0;
+    }
+    if (side == SIDE_PLAYER) {
+        r = &g->player.roster[id];
+    } else {
+        r = &g->opponent.roster[id];
+    }
+    return r->flag7 != 0;
+}
+
+int fn_800A789C(int set, int index)
+{
+    const BattleSetup* b;
+    const UnitSetup* u;
+    const UnitSetupMonster* mon;
+    MarshalRec* mr;
+    MonsterRoster* roster;
+    const MonsterDef* def;
+    const SkillDef* sk;
+    int i;
+    int k;
+    int s;
+    int id;
+    int sid;
+
+    if (set < 0 || set >= 2) {
+        return 0;
+    }
+    if (index < 0) {
+        return 0;
+    }
+    if ((set == 0 && index >= 7) || (set == 1 && index >= 10)) {
+        return 0;
+    }
+    for (i = 0; i < ROSTER_COUNT; i++) {
+        roster = fn_800A6C94(1, i);
+        fn_800A66F4(1, fn_800A58D4(i), roster);
+    }
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        fn_800A75D8(1, i, 0);
+        fn_800A6AE8(1, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+    }
+    b = &lbl_8015AE80[set][index];
+    u = &b->foe;
+    mr = fn_800A6BF0(1, 0);
+    fn_800A5C28(u->marshal_exp, fn_800A568C(u->marshal), mr);
+    if (u->marshal >= MARSHAL_COUNT) {
+        return 0;
+    }
+    for (k = 0; k < ARMY_MONSTERS; k++) {
+        mon = &u->monster[k];
+        id = u->monster[k].id;
+        def = fn_800A58D4(id);
+        roster = fn_800A6C94(1, id);
+        fn_800A66F4(mon->exp, def, roster);
+        if (roster != NULL) {
+            for (s = 0; s < 3; s++) {
+                sid = mon->skill[s];
+                sk = fn_800A5660(sid);
+                if (sk != NULL) {
+                    roster->skill[s].id = sid;
+                    roster->skill[s].uses = sk->max_uses;
+                }
+            }
+        }
+    }
+    fn_800A6AE8(1, 0, u->marshal, u->monster[0].id, u->monster[1].id, u->monster[2].id);
+    fn_800A75D8(1, 0, 1);
+    for (k = 0; k < ARMY_MONSTERS; k++) {
+        fn_800A7770(1, u->monster[k].id, 1);
+        fn_800A73AC(1, u->monster[k].id, 0);
+    }
+    fn_8009E1F8(3, b->scene_arg);
+    fn_800A7050(b->variant);
+    fn_800A69F4(1, 0, 0, 1);
+    fn_800AE710(0, 0);
+    fn_800AE710(1, 0);
+    return 1;
+}
+
+int fn_800A7B1C(void)
+{
+    int story = fn_800A7218();
+    int mission = fn_800A71DC();
+    u8 clear = fn_800A6D1C();
+    int cleared = 0;
+    int bonus;
+    int i;
+    int k;
+    int s;
+    int id;
+    int sid;
+    const UnitSetup* u;
+    MarshalRec* mr;
+    MonsterRoster* roster;
+    const MonsterDef* def;
+    const SkillDef* sk;
+
+    if (story < 0 || story >= STORY_COUNT) {
+        return 0;
+    }
+    if (mission < 0 || mission >= lbl_8015AFFC[story]) {
+        return 0;
+    }
+    for (i = 0; i < STORY_COUNT; i++) {
+        if (clear & (1 << i)) {
+            cleared++;
+        }
+    }
+    bonus = cleared * 30;
+    for (i = 0; i < ROSTER_COUNT; i++) {
+        roster = fn_800A6C94(1, i);
+        fn_800A66F4(1, fn_800A58D4(i), roster);
+    }
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        fn_800A75D8(1, i, 0);
+        fn_800A6AE8(1, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+    }
+    u = lbl_8018C380[story][mission].enemy;
+    for (i = 0; i < ARMY_SLOTS; i++, u++) {
+        mr = fn_800A6BF0(1, i);
+        fn_800A5C28(u->marshal_exp + bonus, fn_800A568C(u->marshal), mr);
+        if (u->marshal < MARSHAL_COUNT) {
+            for (k = 0; k < ARMY_MONSTERS; k++) {
+                id = u->monster[k].id;
+                def = fn_800A58D4(id);
+                roster = fn_800A6C94(1, id);
+                fn_800A66F4(u->monster[k].exp + bonus, def, roster);
+                if (roster != NULL) {
+                    for (s = 0; s < 3; s++) {
+                        sid = u->monster[k].skill[s];
+                        sk = fn_800A5660(sid);
+                        if (sk != NULL) {
+                            roster->skill[s].id = sid;
+                            roster->skill[s].uses = sk->max_uses;
+                        }
+                    }
+                }
+            }
+            fn_800A6AE8(1, i, u->marshal, u->monster[0].id, u->monster[1].id, u->monster[2].id);
+            fn_800A75D8(1, i, 1);
+            for (k = 0; k < ARMY_MONSTERS; k++) {
+                fn_800A7770(1, u->monster[k].id, 1);
+                fn_800A73AC(1, u->monster[k].id, i);
+            }
+        }
+    }
+    for (i = 0; i < ARMY_SLOTS; i++) {
+        fn_800A69F4(1, i, i, 1);
+    }
+    return 1;
+}
+
+int fn_800A7DD8(int slot)
+{
+    int story = fn_800A7218();
+    const UnitSetup* u;
+    int k;
+
+    if (slot < 0 || slot >= MARSHAL_SLOTS) {
+        return 0;
+    }
+    u = &lbl_8015B000[story][slot];
+    if (u->marshal >= MARSHAL_COUNT) {
+        return 0;
+    }
+    fn_800A6AE8(0, slot, u->marshal, u->monster[0].id, u->monster[1].id, u->monster[2].id);
+    fn_800A75D8(0, slot, 1);
+    for (k = 0; k < ARMY_MONSTERS; k++) {
+        fn_800A7770(0, u->monster[k].id, 1);
+        fn_800A73AC(0, u->monster[k].id, slot);
+    }
+    return 1;
+}
+
+int fn_800A7EB8(void)
+{
+    int story = fn_800A7218();
+    int mission = fn_800A71DC();
+    int n = 0;
+    int i;
+
+    if (mission >= lbl_8015AFFC[story]) {
+        return 0;
+    }
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        if (fn_800A7300(0, i) < MARSHAL_UNDEPLOYED) {
+            fn_800A69F4(0, n, i, 1);
+            n++;
+        }
+    }
+    while (n < ARMY_SLOTS) {
+        fn_800A69F4(0, n, 10, 1);
+        n++;
+    }
+    return 1;
+}
+
+void fn_800A7F74(int flags)
+{
+    GameData* g = &lbl_801BCA80;
+    int story = fn_800A7218();
+    const UnitSetup* u;
+    MarshalRec* m;
+    MonsterRoster* roster;
+    const SkillDef* sk;
+    int level;
+    int i;
+    int k;
+
+    if (flags >= 0) {
+        if (flags & 0x80) {
+            level = flags & 0x7F;
+            for (i = 0; i < ROSTER_COUNT; i++) {
+                roster = fn_800A6C94(0, i);
+                fn_800A6648(level, fn_800A58D4(i), roster);
+            }
+            u = lbl_8015B000[story];
+            m = g->player.marshals[story];
+            for (i = 0; i < MARSHAL_SLOTS; i++, u++, m++) {
+                fn_800A5B7C(level, fn_800A568C(u->marshal), m);
+            }
+            return;
+        }
+        for (i = 0; i < MARSHAL_SLOTS; i++) {
+            fn_800A6AE8(0, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+        }
+        level = flags & 0x7F;
+        for (i = 0; i < ROSTER_COUNT; i++) {
+            roster = fn_800A6C94(0, i);
+            fn_800A66F4(level, fn_800A58D4(i), roster);
+        }
+        for (i = 0; i < ROSTER_COUNT; i++) {
+            if (fn_800A56B8(i, 2)) {
+                fn_800A7770(0, i, 1);
+            }
+        }
+        u = lbl_8015B000[story];
+        m = g->player.marshals[story];
+        for (i = 0; i < MARSHAL_SLOTS; i++, u++, m++) {
+            fn_800A5C28(level, fn_800A568C(u->marshal), m);
+            if (u->marshal < MARSHAL_COUNT) {
+                m->unlocked = 1;
+                m->seen = 1;
+                fn_800A6AE8(0, i, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+            }
+        }
+        for (i = 0; i < SKILL_CARD_SLOTS; i++) {
+            fn_800A6F10(i, -1);
+        }
+        for (i = 0; i < SKILL_COUNT; i++) {
+            sk = fn_800A5660(i);
+            if (sk != NULL && sk->start_stock) {
+                for (k = 0; k < 3; k++) {
+                    fn_800A6EBC(i);
+                }
+            }
+        }
+        fn_800A6E80();
+        return;
+    }
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        fn_800A6AE8(0, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+    }
+    for (i = 0; i < ROSTER_COUNT; i++) {
+        fn_800A73AC(0, i, ROSTER_UNASSIGNED);
+    }
+    u = lbl_8015B000[story];
+    for (i = 0; i < MARSHAL_SLOTS; i++, u++) {
+        if (u->marshal < MARSHAL_COUNT && fn_800A76B8(0, i)) {
+            fn_800A6AE8(0, i, u->marshal, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+        }
+    }
+}
+
+void fn_800A8280(void)
+{
+    int story = fn_800A7218();
+    u8 clear = fn_800A6D1C();
+    int cleared = 0;
+    int i;
+    int k;
+    int id;
+    int bonus;
+    const UnitSetup* u;
+    MonsterRoster* roster;
+
+    for (i = 0; i < STORY_COUNT; i++) {
+        if (clear & (1 << i)) {
+            cleared++;
+        }
+    }
+    bonus = cleared * 30;
+    fn_800A715C(0);
+    fn_800A6D98(0);
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        fn_800A6AE8(0, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+    }
+    u = lbl_8015B000[story];
+    for (i = 0; i < MARSHAL_SLOTS; i++, u++) {
+        if (u->marshal < MARSHAL_COUNT) {
+            for (k = 0; k < ARMY_MONSTERS; k++) {
+                id = u->monster[k].id;
+                if (!fn_800A7814(0, id)) {
+                    roster = fn_800A6C94(0, id);
+                    fn_800A6648(u->monster[k].exp + bonus, fn_800A58D4(id), roster);
+                }
+            }
+        }
+    }
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        fn_800A75D8(0, i, 0);
+        fn_800A7228(0, i, MARSHAL_UNDEPLOYED);
+    }
+    for (i = 0; i < ROSTER_COUNT; i++) {
+        fn_800A6C94(0, i);
+        fn_800A73AC(0, i, ROSTER_UNASSIGNED);
+    }
+    fn_800A6E80();
+}
+
+void fn_800A8428(void)
+{
+    GameData* g = &lbl_801BCA80;
+    MonsterRoster* roster;
+    const MonsterDef* def;
+    const SkillDef* sk;
+    const UnitSetup* us;
+    const UnitSetup* um;
+    MarshalRec* m;
+    int i;
+    int j;
+    int k;
+    int s;
+    int id;
+    int sid;
+
+    fn_80090918(g->skill_cards, 0, 0x210);
+    fn_80090918(&g->player, 0, sizeof(PlayerData));
+    fn_80090918(&g->opponent, 0, sizeof(OpponentData));
+    fn_800A702C(1000);
+    fn_800A6D98(0);
+    fn_800A6D08(0);
+    fn_800A71EC(0);
+    fn_800A715C(0);
+    fn_800A7124(7);
+    fn_800A70B8(7);
+    fn_800A7050(0);
+    if (fn_800CABE8()) {
+        fn_800A6D74(fn_800DB040());
+        fn_800A6D50(fn_800DB028());
+    }
+    for (i = 0; i < SKILL_CARD_SLOTS; i++) {
+        fn_800A6F10(i, -1);
+    }
+    for (i = 0; i < SIDE_COUNT; i++) {
+        for (j = 0; j < ROSTER_COUNT; j++) {
+            roster = fn_800A6C94(i, j);
+            fn_800A66F4(1, fn_800A58D4(j), roster);
+        }
+    }
+    us = lbl_8015B000[0];
+    for (i = 0; i < STORY_COUNT; i++) {
+        um = us;
+        m = g->player.marshals[i];
+        for (j = 0; j < MARSHAL_SLOTS; j++, um++, m++) {
+            fn_800A5C28(um->marshal_exp, fn_800A568C(um->marshal), m);
+            if (um->marshal < MARSHAL_COUNT) {
+                if (j == 0) {
+                    m->unlocked = 1;
+                    m->seen = 1;
+                }
+                for (k = 0; k < ARMY_MONSTERS; k++) {
+                    id = um->monster[k].id;
+                    def = fn_800A58D4(id);
+                    roster = fn_800A6C94(0, id);
+                    fn_800A66F4(um->monster[k].exp, def, roster);
+                    if (roster != NULL) {
+                        for (s = 0; s < 3; s++) {
+                            sid = um->monster[k].skill[s];
+                            sk = fn_800A5660(sid);
+                            if (sk != NULL) {
+                                roster->skill[s].id = sid;
+                                roster->skill[s].uses = sk->max_uses;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        us += MARSHAL_SLOTS;
+    }
 }
 
 #include "game/card_data_tables.inc"
