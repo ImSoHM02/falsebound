@@ -113,8 +113,8 @@ typedef struct ModelSlot {
     /* 0x1E4 */ Vec unk1E4[2];           /* corners relative to unk1D8 (fn_80095ED0) */
     /* 0x1FC */ GXColor color_a;         /* default 0x80808080 (fn_80095A0C), alpha at +0x1FF (fn_80095988) */
     /* 0x200 */ GXColor color_b;         /* default 0 (fn_8009590C) */
-    /* 0x204 */ u8 unk204[4];
-    /* 0x208 */ s16 state;               /* < 0 = slot unused / model not loaded */
+    /* 0x204 */ GXColor color_b_cur;     /* color_b last pushed to the MObjs (compared and copied by fn_8009927C) */
+    /* 0x208 */ s16 state;               /* the slot's own index in g_model_slots (passed on by fn_8009927C), < 0 = slot unused / model not loaded */
     /* 0x20A */ s16 category;            /* 0 or 1, from the table at 0x8018AF48 */
     /* 0x20C */ s16 model_id;            /* MODEL_ID_NONE when empty */
     /* 0x20E */ s16 model_index;         /* index of model_id in the card-number table (fn_800A55C0) */
@@ -123,13 +123,13 @@ typedef struct ModelSlot {
      * known. The first declared member takes the most significant bits (MWCC). The
      * halfword at 0x210 is one u16 bit field group: MWCC narrows the access of a
      * field that sits inside one byte to lbz/stb (blend_a, loading, ...) and uses
-     * lhz/sth only for unk210_380, which straddles the two bytes. u8 fields after a
+     * lhz/sth only for blend_b_cur, which straddles the two bytes. u8 fields after a
      * u16 field would start a new storage unit at 0x212, which is what the byte
      * group below relies on.
      */
     /* 0x210 */ u16 blend_a : 3;        /* mode set by fn_80095A0C (0..3) */
                 u16 blend_b : 3;        /* mode set by fn_8009590C (0..4) */
-                u16 unk210_380 : 3;     /* spans both bytes: set to 4 by fn_8009BD44 (accessed as a halfword) */
+                u16 blend_b_cur : 3;    /* spans both bytes: blend_b last pushed to the MObjs, 4 after fn_8009BD44 (accessed as a halfword) */
                 u16 f211_40 : 1;
                 u16 load_requested : 1; /* 0x20 */
                 u16 loading : 1;        /* 0x10: archive not ready yet */
@@ -191,6 +191,33 @@ GAME_STATIC_ASSERT(assert_sizeof_ModelAux, sizeof(ModelAux) == 0x90);
 GAME_STATIC_ASSERT(assert_ModelAux_mask, GAME_OFFSETOF(ModelAux, mask) == 0x50);
 GAME_STATIC_ASSERT(assert_ModelAux_center, GAME_OFFSETOF(ModelAux, center) == 0x70);
 GAME_STATIC_ASSERT(assert_ModelAux_slot, GAME_OFFSETOF(ModelAux, slot) == 0x88);
+
+/*
+ * A queued draw request (fn_80099958 builds one on its stack, fn_800997A4 copies
+ * it into a game_alloc block and queues it as a type-8 GfxCmd, fn_800996B8
+ * replays it through fn_8009927C and frees it). It holds everything
+ * fn_8009927C takes; the has_* bits say which optional argument was given.
+ */
+typedef struct ModelDrawReq {
+    /* 0x00 */ ModelAnim anim;     /* valid when has_anim */
+    /* 0x20 */ ModelXform xform;
+    /* 0x50 */ u8 mask[0x20];      /* valid when has_mask */
+    /* 0x70 */ GXColor color_a;    /* valid when has_color_a */
+    /* 0x74 */ GXColor color_b;    /* valid when has_color_b */
+    /* 0x78 */ void (*cb)(void);   /* called after the draw (passed to fn_80098F84) */
+    /* 0x7C */ void (*cb2)(void);  /* called before the draw (passed to fn_80098D90) */
+    /* 0x80 */ ModelSlot* slot;
+    /* 0x84 */ u8 blend_a : 3;
+               u8 blend_b : 3;
+               u8 has_anim : 1;
+               u8 has_color_a : 1;
+    /* 0x85 */ u8 has_color_b : 1;
+               u8 has_mask : 1;
+               u8 pad85 : 6;
+    /* 0x86 */ u8 pad86[2];
+} ModelDrawReq;                    /* size 0x88 */
+GAME_STATIC_ASSERT(assert_sizeof_ModelDrawReq, sizeof(ModelDrawReq) == 0x88);
+GAME_STATIC_ASSERT(assert_ModelDrawReq_slot, GAME_OFFSETOF(ModelDrawReq, slot) == 0x80);
 
 #define MODEL_AUX_COUNT 32
 
@@ -340,8 +367,10 @@ void fn_80097338(s32 slot); /* draw and age the afterimages of `slot` (< 0: all 
 s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* mask, s32 flag); /* start an afterimage */
 void fn_8009784C(void);       /* fn_80098C0C */
 void* fn_8009786C(s32 index); /* fn_8009F4EC */
-void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 arg4, s32 arg5, u8* mask, void* cb, s32 cb_data, s32 flag); /* draw one model now */
+void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, GXColor* color_b, u8* mask, void (*cb)(void),
+                  void (*cb2)(void), s32 flag); /* draw one model now */
 void* fn_80097990(s32 slot, s32 flag);
+s32 fn_800979D0(s32 slot);     /* ground blob shadow under the model (32 step triangle fan in the XZ plane) */
 
 /* Animation blending and playback */
 s32 fn_80097C08(ModelSlot* m, s32 set);                   /* set 3/4 fall back to 1/0 when the model lacks them */
@@ -359,5 +388,23 @@ s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 r
 s32 fn_80098618(ModelSlot* m, s32 set, f32 frame, f32 rate); /* switch the model to animation set (restarts it unless it is current) */
 void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance);   /* per tick animation update, step scaled by retraces per frame */
 void fn_80098C0C(void);                                      /* clear lbl_801BA9AC */
+
+/*
+ * Draw path (second batch). lbl_801BA9AC is set while the colour/blend pass has
+ * captured the frame (fn_8009903C starts it when EFB copy texture 1 exists,
+ * fn_80098C0C ends it).
+ */
+void fn_80098C28(s32 restore);                     /* full-screen quad with Z texture (clears the captured pass), restore = also restore the GX state around it */
+void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, void (*cb2)(void), Vec* center); /* composite the pass over the frame */
+void fn_80098F84(void (*cb)(void), s32 keep);      /* copy the EFB to texture 1 (and 2 unless keep), then call cb */
+s32 fn_8009903C(void);                             /* 1 when the capture pass is (now) active */
+void fn_80099090(s32 depth, HSD_JObj* jobj);       /* grow the lbl_801BA9B0 bounds box by the joint's world position */
+void fn_80099190(HSD_JObj* jobj, s32 on);          /* set or clear RENDER_SHADOW on every mobj of the tree */
+s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
+                u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep); /* draw one model now; 1 = drawn (or nothing to do), 0 = pass unavailable */
+void fn_800996B8(ModelDrawReq* req);               /* replay a queued request and free it */
+s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos); /* queue a copy of req (sorted by the depth of pos), 0 on allocation failure */
+s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
+                u8* mask, void (*cb)(void), void (*cb2)(void), s32 sorted, Vec* pos); /* queue a draw of the model for the ordering table */
 
 #endif /* GAME_MODEL_H */

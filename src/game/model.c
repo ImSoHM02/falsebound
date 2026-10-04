@@ -1,6 +1,9 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <game/fog.h>
+#include <game/gxstate.h>
 #include <game/hsd/jobj.h>
+#include <game/light.h>
 #include <game/model.h>
 #include <sysdolphin/baselib/aobj.h>
 #include <sysdolphin/baselib/cobj.h>
@@ -10,26 +13,27 @@
 
 /* Functions of units that are not matched yet; move to their headers later. */
 void fn_80090918(void* dst, u8 value, u32 size);
+f32 fn_800A99F4(s32 angle); /* sine of a 16 bit angle */
+f32 fn_800A24CC(u32 mode, Vec* pos); /* depth of a world position */
 s32 fn_800A5828(s32 model_index, Vec* out);
 s32 fn_800A2768(Vec* pos, Mtx view, Vec* cam, f32* depth);
 s32 fn_800A56B8(s32 model_index, s32 kind);
-void* fn_8009F4EC(s32 index);
-void fn_800A1A78(void);
-void fn_800A1A9C(void);
 s32 fn_8009D914(void); /* retraces per logic frame */
 
-/* Functions of this unit that are not matched yet. */
+/* Functions of this unit that are not written yet. */
 HSD_CObj* fn_8009AF34(SceneData* scene_data);
 HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*));
 HSD_JObj* fn_8009AE68(SceneData* scene_data);
-s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
-                void* cb, s32 cb_data, s32 arg11, void* arg12);
-s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
-                void* cb, s32 cb_data, s32 arg11, s32 arg12);
-void fn_80098C28(s32 arg);
+void fn_8009A924(HSD_JObj* jobj, s32 arg);
 
-extern s32 lbl_801BA9A8;
+static const DrawQuadTex model_quad_tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
+static const DrawQuadUV model_quad_uv1 = { 1.0f, 1.0f };
+static const DrawQuadTex model_quad_tex1 = { { 0x7F, 0x7F, 0x7F, 0x80 }, 0.0f, 0.0f };
+static const DrawQuadUV model_quad_uv1b = { 1.0f, 1.0f };
+
+extern ModelSlot* lbl_801BA9A8;
 extern s32 lbl_801BA9AC;
+extern Vec lbl_801BA9B0[2];
 extern GXColor lbl_8018C13C;
 
 s32 fn_80094F68(s32 slot)
@@ -1453,7 +1457,8 @@ void* fn_8009786C(s32 index)
     return fn_8009F4EC(index);
 }
 
-void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 arg4, s32 arg5, u8* mask, void* cb, s32 cb_data, s32 flag)
+void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, GXColor* color_b, u8* mask, void (*cb)(void),
+                  void (*cb2)(void), s32 flag)
 {
     ModelSlot* m;
     s32 blend = -1;
@@ -1473,7 +1478,7 @@ void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 arg4, s32 ar
         blend = 4;
     }
     fn_800A1A78();
-    drawn = fn_8009927C(m, anim, xform, blend, &lbl_8018C13C, arg4, arg5, mask, cb, cb_data, 1, 0);
+    drawn = fn_8009927C(m, anim, xform, blend, &lbl_8018C13C, blend_b, color_b, mask, cb, cb2, 1, 0);
     fn_800A1A9C();
     if (drawn != 0) {
         return fn_8009F4EC(3);
@@ -1484,6 +1489,80 @@ void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 arg4, s32 ar
 void* fn_80097990(s32 slot, s32 flag)
 {
     return fn_8009788C(slot, NULL, NULL, 4, 0, NULL, NULL, 0, flag);
+}
+
+/* One vertex of the blob shadow: colour first, then position (vtx_prog 0x9B9B9B). */
+typedef struct ModelBlobVert {
+    GXColor color;
+    Vec pos;
+} ModelBlobVert;
+
+/* Ground blob shadow: a 32 step triangle fan in the XZ plane under the model's bounds, black in the middle, transparent at the rim. */
+s32 fn_800979D0(s32 slot)
+{
+    struct {
+        GfxPrim hdr;
+        ModelBlobVert v[3];
+        u8 tail[0x10];
+    } p;
+    Vec bounds[2];
+    ModelSlot* m;
+    GfxOT* ot;
+    f32 rx;
+    f32 rz;
+    s32 angle;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return 0;
+    }
+    if (!m->f211_01) {
+        return 0;
+    }
+    if (fn_800961AC(slot, bounds) != 0) {
+        ot = fn_800A1998();
+        rx = (bounds[1].x - bounds[0].x) / 2.0f;
+        rz = (bounds[1].z - bounds[0].z) / 2.0f;
+        p.hdr.flags = 0x83;
+        p.hdr.tag = 0x48;
+        p.hdr.count_m1 = 2;
+        p.hdr.tex_layers = 0;
+        p.hdr.vtx_prog = 0x9B9B9B;
+        p.hdr.next = NULL;
+        p.hdr.flags |= 0x40000;
+        fn_8009FA6C(&p.hdr, 0);
+        {
+            GXColor c = { 0, 0, 0, 0x80 };
+            p.v[0].color = c;
+        }
+        p.v[0].pos.x = (bounds[0].x + bounds[1].x) / 2.0f;
+        p.v[0].pos.y = 0.0f;
+        p.v[0].pos.z = (bounds[0].z + bounds[1].z) / 2.0f;
+        {
+            GXColor c = { 0, 0, 0, 0 };
+            p.v[1].color = c;
+        }
+        {
+            GXColor c = { 0, 0, 0, 0 };
+            p.v[2].color = c;
+        }
+        p.v[2].pos.x = p.v[0].pos.x + rx;
+        p.v[2].pos.y = 0.0f;
+        p.v[2].pos.z = p.v[0].pos.z;
+        for (angle = 0x800; angle <= 0x10000; angle += 0x800) {
+            p.v[1].pos = p.v[2].pos;
+            p.v[2].pos.x = p.v[0].pos.x + rx * fn_800A99F4(angle + 0x4000);
+            p.v[2].pos.z = p.v[0].pos.z + rz * fn_800A99F4(angle);
+            fn_800A0BE4(&p.hdr, ot, -1);
+        }
+    }
+    return 1;
 }
 
 s32 fn_80097C08(ModelSlot* m, s32 set)
@@ -1735,7 +1814,7 @@ void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
             if (a->dir != 0) {
                 switch (a->set[0]) {
                 case 7:
-                    if (a->chan[0].frame >= 4.0f) {
+                    if (a->chan[0].frame >= 10.0f) {
                         if (a->unk1E < 15) {
                             step = 0.0f;
                             a->unk1E++;
@@ -1826,7 +1905,7 @@ void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
                 a->chan[1].weight = 1.0f - a->chan[0].weight;
             }
             if (a->set[1] >= 0) {
-                lbl_801BA9A8 = 0;
+                lbl_801BA9A8 = NULL;
                 tmp = fn_8009AE68(m->scene_data);
                 if (tmp != NULL) {
                     fn_80098308(tmp, m->scene_data, a->set[1], a->chan[1].frame, 0.0f);
@@ -1847,10 +1926,117 @@ void fn_80098C0C(void)
     }
 }
 
+/* Quad that covers the screen (Z texture on, colour update off): the capture pass is cleared with it. */
+void fn_80098C28(s32 restore)
+{
+    DrawQuad q;
+    f32 w = 8282.59f;
+    f32 h = 6211.943f;
+    f32 z = 16383.999f;
+
+    if (lbl_801BA9AC != 0) {
+        if (restore != 0) {
+            fn_800A1A9C();
+        }
+        q.flags = 0x807;
+        q.tag = 0x48;
+        q.layers = 1;
+        q.extra = 0;
+        q.unkC = 0x9D9DB;
+        q.unk8 = 0;
+        q.unk4 = 0;
+        q.flags |= 0x50000;
+        fn_8009F4A0((GfxPrim*) &q, 2, 0);
+        fn_8009FAD4((GfxPrim*) &q, 2);
+        q.tex0 = model_quad_tex0;
+        q.x0 = -w;
+        q.y0 = -h;
+        q.z0 = z;
+        q.uv1 = model_quad_uv1;
+        q.x1 = w;
+        q.y1 = h;
+        q.z1 = z;
+        fn_800A0480(0);
+        GXSetZTexture(GX_ZT_REPLACE, GX_TF_Z24X8, 0);
+        fn_800A0C3C((GfxPrim*) &q);
+        GXSetZTexture(GX_ZT_DISABLE, GX_TF_Z24X8, 0);
+        fn_800A0480(-1);
+        if (restore != 0) {
+            fn_800A1A78();
+        }
+    }
+}
+
+/* Composites the captured pass over the frame: a full-screen quad (or one the size of the model's sphere when `center` is given). */
+void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, void (*cb2)(void), Vec* center)
+{
+    DrawQuad q;
+    f32 w = 8282.59f;
+    f32 h = 6211.943f;
+    f32 z = 16383.999f;
+
+    if (lbl_801BA9AC != 0) {
+        fn_800A1A9C();
+        if (cb2 != NULL) {
+            cb2();
+        }
+        fn_8009F518(3, 0, 1);
+        q.flags = 0x807;
+        q.tag = 0x48;
+        q.layers = 1;
+        q.extra = 0;
+        q.unkC = 0x9D9DB;
+        q.unk8 = 0;
+        q.unk4 = 0;
+        q.flags |= 0x40000;
+        fn_8009F4A0((GfxPrim*) &q, 1, 0);
+        fn_8009FAD4((GfxPrim*) &q, 2);
+        q.tex0 = model_quad_tex1;
+        q.x0 = -w;
+        q.y0 = -h;
+        q.z0 = z;
+        q.uv1 = model_quad_uv1b;
+        q.x1 = w;
+        q.y1 = h;
+        q.z1 = z;
+        fn_800A0000(0);
+        fn_800A0C3C((GfxPrim*) &q);
+        fn_800A0000(-1);
+        if (blend_a < 4) {
+            if (center != NULL) {
+                f32 depth;
+                f32 scale;
+                f32 hw;
+                f32 hh;
+
+                fn_80098C28(0);
+                depth = fn_800A24CC(0, center);
+                scale = depth / 633.0f;
+                q.z0 = depth;
+                q.z1 = depth;
+                hw = 320.0f * scale;
+                hh = 240.0f * scale;
+                q.x1 = hw;
+                q.y1 = hh;
+                q.x0 = -hw;
+                q.y0 = -hh;
+            }
+            fn_8009FA6C((GfxPrim*) &q, blend_a);
+            fn_8009F4A0((GfxPrim*) &q, 3, 0);
+            q.tex0.color = *color_a;
+            fn_800A0C3C((GfxPrim*) &q);
+        } else {
+            fn_80098C28(0);
+        }
+        fn_800A1A78();
+    }
+}
+
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
 ModelAux g_model_aux[MODEL_AUX_COUNT];
+Vec lbl_801BA9B0[2];
 s32 lbl_801BA9AC;
-s32 lbl_801BA9A8;
+ModelSlot* lbl_801BA9A8;
 
 GXColor lbl_8018C13C = { 0x80, 0x80, 0x80, 0x80 };
