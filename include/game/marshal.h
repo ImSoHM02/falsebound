@@ -37,8 +37,10 @@ typedef struct MarshalRec {
     /* 0x00 */ u8 unlocked : 1;
     /* 0x00 */ u8 seen : 1;       /* set together with unlocked */
     /* 0x00 */ u8 army_slot : 6;  /* ArmySlot index 0..7 this marshal is deployed in, MARSHAL_UNDEPLOYED = none (fn_800A7228) */
-    /* 0x01 */ u8 stat_a;         /* low nibble 0..10, grows with level */
-    /* 0x02 */ u8 stat_bc;        /* high nibble stat b, low nibble stat c, each 0..10 */
+    /* 0x01 */ u8 unk1_hi : 4;    /* never written */
+    /* 0x01 */ u8 stat_a : 4;     /* 0..10, grows with level (fn_800A5A08) */
+    /* 0x02 */ u8 stat_b : 4;     /* 0..10 */
+    /* 0x02 */ u8 stat_c : 4;     /* 0..10 */
     /* 0x03 */ u8 aff[3];         /* three affinity values copied from MarshalDef */
     /* 0x06 */ u16 exp;           /* level = fn_800A54A8(exp) */
 } MarshalRec;                     /* size 8 */
@@ -53,8 +55,10 @@ typedef struct Formation {
 /* Computed monster stats, ArmySlotMonster + 8, 0x1A bytes (fn_800A5CFC output). */
 typedef struct MonsterStats {
     /* 0x00 */ u8 level;
-    /* 0x01 */ u8 energy_max;     /* low nibble 1..12; BattleMonster energy starts here */
-    /* 0x02 */ u8 move;           /* high nibble: movement kind (MapUnit.move_kind), low nibble: speed class 0..4 (MapUnit.speed_class) */
+    /* 0x01 */ u8 unk1_hi : 4;
+    /* 0x01 */ u8 energy_max : 4; /* 1..12; BattleMonster energy starts here */
+    /* 0x02 */ u8 move_kind : 4;  /* movement kind (MapUnit.move_kind) */
+    /* 0x02 */ u8 speed : 4;      /* speed class 0..4 (MapUnit.speed_class) */
     /* 0x03 */ u8 unk3;           /* 0..99 */
     /* 0x04 */ u8 unk4;           /* 1..255, lowered by matching terrain traits */
     /* 0x05 */ u8 aff[3];         /* from MonsterRoster.aff */

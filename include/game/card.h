@@ -42,9 +42,12 @@
  * rest is mostly zero, with sparse values at +0x20..+0x39).
  */
 typedef struct MonsterDef {
-    /* 0x00 */ u8 unk0;           /* low nibble: growth class = row of the level-up table at 0x801782A0 (fn_800A63AC) */
-    /* 0x01 */ u8 energy;         /* low nibble: initial MonsterRoster.energy */
-    /* 0x02 */ u8 move;           /* high nibble: movement kind, low nibble: map speed class 0..4 (copied to MonsterStats.move) */
+    /* 0x00 */ u8 unk0_hi : 4;    /* never read */
+    /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (fn_800A63AC) */
+    /* 0x01 */ u8 slot_mask : 4;  /* bit n set: usable in unit slot n (fn_800A56B8); fn_800A7F74 unlocks the monsters with bit 2 */
+    /* 0x01 */ u8 energy : 4;     /* initial MonsterRoster.energy */
+    /* 0x02 */ u8 move_kind : 4;  /* movement kind (MonsterStats.move_kind) */
+    /* 0x02 */ u8 speed : 4;      /* map speed class 0..4 (MonsterStats.speed) */
     /* 0x03 */ u8 size_class;     /* high nibble * unit scale = map unit radius (fn_8001A27C) */
     /* 0x04 */ u8 unk4;           /* -> MonsterStats.unk3 (clamped 0..99) */
     /* 0x05 */ u8 unk5;           /* -> MonsterRoster.unk2 */
@@ -56,9 +59,9 @@ typedef struct MonsterDef {
     /* 0x0E */ u16 base_hp;       /* initial MonsterRoster.hp */
     /* 0x10 */ u16 base_atk;      /* initial MonsterRoster.atk */
     /* 0x12 */ u16 base_def;      /* initial MonsterRoster.def */
-    /* 0x14 */ u16 unk14;         /* read by fn_800AD378 (model/portrait lookup) */
-    /* 0x16 */ u16 unk16;
-    /* 0x18 */ u16 unk18;
+    /* 0x14 */ u16 size_x;        /* model size in tenths of a unit (fn_800A5828 divides by 10): width */
+    /* 0x16 */ u16 size_y;        /* height */
+    /* 0x18 */ u16 size_z;        /* depth */
     /* 0x1A */ u8 unk1A[0x14];
     /* 0x2E */ struct {
         u8 req_level;             /* trait is active once the monster has reached this level, 0 = none */
@@ -121,7 +124,8 @@ typedef struct MonsterRoster {
     /* 0x00 */ u8 flag7 : 1;
     /* 0x00 */ u8 flag6 : 1;       /* "seen/owned" flag read by fn_800A7550, set by fn_800A7770 */
     /* 0x00 */ u8 formation : 6;   /* formation (0..9) the monster is assigned to, ROSTER_UNASSIGNED = none; set by fn_800A73AC */
-    /* 0x01 */ u8 energy;          /* low nibble only (0..12), +table value every 5th level; MonsterStats.energy_max */
+    /* 0x01 */ u8 unk1_hi : 4;     /* never written */
+    /* 0x01 */ u8 energy : 4;      /* 0..12, +table value every 5th level; MonsterStats.energy_max */
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 aff[3];          /* three affinity values (0x03..0x05) */
     /* 0x06 */ u16 hp;             /* grows with level, clamp 9999 */
