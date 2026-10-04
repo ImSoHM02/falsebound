@@ -564,13 +564,13 @@ f32 fn_80095DCC(s32 slot)
         return -1.0f;
     }
     if (fn_800A5828(m->model_index, &size) != 0) {
+        radius = 1.0f;
         size.x *= 0.5f;
         size.y *= 0.5f;
         size.z *= 0.5f;
         size.x *= m->xform.scale.x;
         size.y *= m->xform.scale.y;
         size.z *= m->xform.scale.z;
-        radius = 1.0f;
         if (radius < size.x) {
             radius = size.x;
         }
@@ -1299,9 +1299,9 @@ s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
                 return 0;
             }
             depth = (depth >= 0.0f) ? depth : -depth;
-            x = (632.0f * cam.x) / depth;
-            y = (632.0f * cam.y) / depth;
-            radius *= 632.0f / depth;
+            x = (633.0f * cam.x) / depth;
+            y = (633.0f * cam.y) / depth;
+            radius *= 633.0f / depth;
             if (x + radius < -320.0f || x - radius > 320.0f || y + radius < -240.0f || y - radius > 240.0f) {
                 return 0;
             }
