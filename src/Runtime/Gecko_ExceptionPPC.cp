@@ -26,14 +26,14 @@ class exception {
 public:
     exception() throw() {}
     virtual ~exception() throw() {}
-    virtual const char* what() const throw() { return "exception"; }
+    virtual const char* what() const throw();
 };
 
 class bad_exception : public exception {
 public:
     bad_exception() throw() {}
     virtual ~bad_exception() throw() {}
-    virtual const char* what() const throw() { return "bad_exception"; }
+    virtual const char* what() const throw() { return "bad_exception\0\0\0exception"; }
 };
 } // namespace std
 
@@ -281,6 +281,10 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
 static char* ExPPC_PopStackFrame(ThrowContext* context, ExceptionInfo* info);
 static unsigned char ExPPC_NextAction(ActionCursor* cursor);
 static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info);
+
+// The original link kept every function of this unit although nothing in the DOL references them (the C++ unwinder
+// is only reached through compiler-generated calls and extab entries), so they are kept alive explicitly.
+#pragma force_active on
 
 static asm void ExPPC_LongJump(register ThrowContext* context, register void* newRTOC, register void* newPC)
 {
@@ -1052,6 +1056,8 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
         }
     }
 }
+
+#pragma force_active reset
 
 #pragma peephole off
 
