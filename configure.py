@@ -950,7 +950,8 @@ config.libs = [
         [
             # Compiled with plain GC/1.2.5: the 1.2.5n scheduler fix changes the
             # epilogue order of __THPReadQuantizationTable and friends.
-            Object(NonMatching, "dolphin/thp/THPDec.c", mw_version="GC/1.2.5"),
+            Object(Matching, "dolphin/thp/THPDec.c", mw_version="GC/1.2.5"),
+            Object(NonMatching, "dolphin/thp/THPAudio.c", mw_version="GC/1.2.5"),
         ],
     ),
 ]

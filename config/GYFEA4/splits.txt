@@ -1199,11 +1199,14 @@ sound/unit_800E2CC0.cpp:
 	.data       start:0x8018E230 end:0x8018E274
 
 dolphin/thp/THPDec.c:
-	.text       start:0x800E3264 end:0x800EACD4
+	.text       start:0x800E3264 end:0x800EA7A4
 	.rodata     start:0x80181498 end:0x80181528
 	.bss        start:0x802844A0 end:0x802845D0
 	.sbss       start:0x80285020 end:0x80285138
 	.sdata2     start:0x80285C30 end:0x80285C4C
+
+dolphin/thp/THPAudio.c:
+	.text       start:0x800EA7A4 end:0x800EACD4
 
 Runtime/__mem.c:
 	.init       start:0x80005434 end:0x8000556C

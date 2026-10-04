@@ -163,3 +163,7 @@ Unit 7: `E2CC0` reverb init (`AXFXReverbStdInit`, `AXRegisterAuxACallback`), `E2
 3. Who defines the event tables (`0x8018D168`-`0x8018E230`) and the global buffers: unit 6 is the best guess but a data-only unit anywhere between units 4 and 7 is equally consistent.
 4. Exact compiler version above 1.3.2 (no discriminating construct found).
 5. The `extab` padding for matching units (`dtk extab clean --padding`) was not tested since no unit with extab entries has source yet.
+
+## Update: THP split (2026-10-04)
+
+The THP code is two SDK units, not one: `dolphin/thp/THPDec.c` (`0x800E3264`-`0x800EA7A4`, Matching, adapted from Melee) and `dolphin/thp/THPAudio.c` (`0x800EA7A4`-`0x800EACD4`: `THPAudioDecode`, `__THPAudioGetNewSample`, `__THPAudioInitialize`; original work, 2 of 3 functions exact). Both build with GC/1.2.5, not 1.2.5n: 1.2.5n changes epilogue scheduling in three functions.
