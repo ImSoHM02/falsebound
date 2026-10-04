@@ -229,3 +229,18 @@ Proposed unit name: `game/fade.c` (its own module: own state, own init as the la
 | `fn_800CAAFC` / `fn_800CAB1C` / `fn_800CABE8` | `Snd_LoadBank` / `Snd_SetGroupBank` / `Snd_IsActive` |
 | `fn_800CAC0C` / `fn_800CAC84` / `fn_800CAD98` / `fn_800CAE14` | `Snd_Shutdown` / `Snd_Poll` / `Snd_Init` / `Snd_ResetState` |
 | `lbl_801C1060` / `lbl_8018CBA0` | `snd_if` / `snd_cue_stems` |
+
+## unit_8002D674.c (mission hub scene)
+
+Proposed unit name: `game/hub.c`. Replace dtk's two `.bss` symbols (`0x80195DC8` size 0x1B4 and the 0x104 one) with the five objects listed in `docs/game-structs.md` 4.15.
+
+| Symbol | Proposed |
+|---|---|
+| `fn_8002D674` / `fn_8002D8F8` / `fn_8002E050` | `Hub_DrawIntroText` / `Hub_DrawOptions` / `Hub_InitOptions` |
+| `fn_8002E1C4` / `fn_8002E738` / `fn_8002F0EC` | `Hub_UpdateMenu` / `Hub_ScriptStep` / `Hub_OnScriptLoaded` |
+| `fn_8002F1CC` / `fn_8002F1D8` / `fn_8002F200` | `Hub_GetScript` / `Hub_Exit` / `Hub_Update` |
+| `fn_8002F4F4` / `fn_8002FDA8` / `fn_8002FDAC` | `Hub_DrawHud` / `Hub_Draw3D` (empty) / `Hub_Enter` |
+| `0x80195DC8` / `0x80195F7C` / `0x80195FB8` / `0x80196068` / `0x8019606C` | `g_hub` / `g_hub_script` / `hub_panel` / `hub_panel_cur` / `hub_icon_state` |
+| `0x80182330` | `g_hub_icons` |
+
+Prototype notes: `fn_800ACB0C(style, x, y, w, h, alpha)` and `fn_800ABB84(id, x, y, sx, sy, alpha)` take alpha last (`save.c` declares alpha second; same code only because it passes a constant: unify). `fn_8002CC58`/`fn_8002CBC8` are `(u8* p, u8 limit, u8 step)`.
