@@ -7,4 +7,12 @@ splits: config/GYFEA4/splits.txt
 # Provisional: matches the provisional linker version in configure.py (GC/1.3.2 -> 10).
 # Update together with config.linker_version once the compiler is identified.
 mw_comment_version: 10
-# There are no RELs in this game, so there is no `modules` list.
+# The game has REL modules inside effect/*_MODULE.MRG (docs/recon.md), loaded with
+# OSLink. They are not extracted or configured yet, so there is no `modules` list.
+# Until they are, functions that only the RELs call are kept alive here, as the
+# original link did for the RELs' imports (dtk emits these into FORCEACTIVE).
+force_active:
+  - fn_800930D8 # camera.c, called only from B_MODULE / Z_MODULE
+  - fn_8009312C # camera.c
+  - fn_800933BC # camera.c
+  - fn_80093470 # camera.c

@@ -305,16 +305,33 @@ comment strings live at `0x80181338`/`0x80181358`. The work context
   archive's `HSD_CObj` (+0x4C) and the root `HSD_JObj` (+0x54); transform
   vectors +0xA8/+0xB4/+0xCC; flags +0x210..+0x213. Slots 0..0x13 and 0x14..0x27
   are two categories. Category 1 slots are filled from `ModelPlacement` lists.
-* `CamSlot` (0x6C) x2 at `0x801BA8B4`: slot 0 is the 3D frustum camera
-  (template `0x800EC298`, projection frustum, top 0.0379147 at `0x800EC428`,
-  right 0.0505529 at `0x800EC42C`, i.e. 4:3), slot 1 is the HUD orthographic
-  camera (template `0x800EC328`: viewport 640x480, near 0.1, far 16384, bounds
-  left -320, right 320, top 240, bottom -240). Both embed an `HSD_CObjDesc` copy.
-  `fn_80094460(n)` selects one.
+* `CamSlot` (0x6C) x2 at `0x801BA8B4` (confirmed by the matched `camera.c`):
+  each embeds an `HSD_CObjDesc` and two `HSD_WObjDesc` (eye, interest).
+  `0x800EC298` holds the four default `HSD_WObjDesc` (0x14 each): slot 0 eye
+  (150, 15, 0) and interest (0, 15, 0), slot 1 eye (0, 0, 0.1) and interest
+  (0, 0, 16384). Slot 0 is the 3D frustum camera, `HSD_CObjDesc` at
+  `0x800EC2E8`: 640x480 viewport and scissor, near 0.1, far 16384, bounds 0 in
+  the template and filled in by `fn_800947E4` as top +-0.037914693 and
+  left/right +-0.050552927 (4:3, from float literals at `0x800EC428`/`0x800EC42C`).
+  Slot 1 is the HUD orthographic camera, `HSD_CObjDesc` at `0x800EC328`: bounds
+  left -320, right 320, top 240, bottom -240. `Cam_Init` (`fn_800949A8`, from
+  `game_init`) builds both once. `fn_80094460(n)` selects one.
+* Camera effects (`camera.c`): 8 timed moves of 0x20 bytes at `0x801B9AF4`
+  (flags byte: active, paused, mode 0..3, slot; tag; duration and elapsed in
+  retraces; start and end vectors), advanced by `frame_retraces` in
+  `fn_800939B8` with sine easing. Camera stack: depth 4 at `0x801B9BF4`, 0x330
+  bytes per level (eye, interest, scissor, viewport, 8 saved lights).
+  `fn_8009D914` returns `frame_retraces` (callers treat it as `s32`).
 * HSD functions used directly by game code: `HSD_JObj*`, `HSD_CObj*`,
   `HSD_LObj*`, `HSD_Fog*`, `HSD_Shadow*`, `HSD_Archive*`, `HSD_Pad*`, `HSD_VI*`.
   Lights (`0x801BC6C0`, 0x340), fog (`0x801BCA00`, 0x80) and the GX state shadow
   (`0x801BBD74`, 0x308) are game-side wrappers.
+* Fog (`GameFogState` at `0x801BCA00`, confirmed by the matched `fog.c`):
+  +0x00 `HSD_FogDesc`, +0x14 `HSD_FogAdjDesc`, +0x5C stage fog type byte,
+  +0x60 `HSD_Fog*`, +0x64..+0x7F unused. Stage types 0..5 map to GX none, LIN,
+  EXP, EXP2, REVEXP, REVEXP2. The range adjustment is never enabled (adj flags
+  stay 0), so it is dead in practice. Fog goes through `HSD_FogSet`, which uses
+  the current CObj's near/far planes.
 * `Sprite2D`: the HUD quad consumed by `fn_8002B1D4`; widgets embed it.
 
 ### 4.9 Platform services (call signatures as found)

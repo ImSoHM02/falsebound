@@ -62,9 +62,9 @@ f32 cam_dead_depth_unit(f32 z)
 
 /*
  * Only the effect modules (REL files, loaded with OSLink) call fn_800930D8, fn_8009312C, fn_800933BC and
- * fn_80093470, so nothing in main.dol references them and the linker would drop them.
+ * fn_80093470, so nothing in main.dol references them. They are kept alive by the force_active list in
+ * config/GYFEA4/config.yml (the original link kept them for the RELs' imports).
  */
-#pragma force_active on
 int fn_800930D8(Mtx out)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
@@ -90,8 +90,6 @@ int fn_8009312C(Vec* out)
     fn_800A2ACC(&eye, out);
     return 1;
 }
-
-#pragma force_active reset
 
 void fn_80093180(Mtx44 out)
 {
@@ -161,7 +159,6 @@ int fn_80093374(s32 slot, Mtx out)
     return 1;
 }
 
-#pragma force_active on
 f32 fn_800933BC(s32 slot)
 {
     HSD_CObj* cobj = fn_800944B4(slot);
@@ -206,8 +203,6 @@ f32 fn_80093470(s32 slot)
     }
     return focal;
 }
-
-#pragma force_active reset
 
 f32 fn_80093548(s32 slot, Vec* eye_vector)
 {
