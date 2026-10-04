@@ -144,7 +144,7 @@ void fn_800CC82C(s16* dst, s16* src, u32 n)
     int stereo;
     u32 m;
     u32 i;
-    int vol;
+    u16 vol;
     int l;
     int r;
 
@@ -152,59 +152,59 @@ void fn_800CC82C(s16* dst, s16* src, u32 n)
         stereo = fn_800CA634();
         while (n != 0) {
             ab = &s->abuf[s->audio_rd];
-            if (ab->remain == 0) {
+            if (ab->remain != 0) {
+                m = n < ab->remain ? n : ab->remain;
+                cur = ab->cur;
+                for (i = 0; i < m; i++) {
+                    if (s->fade_left != 0) {
+                        s->fade_left--;
+                        s->vol_cur = s->vol_cur + s->vol_step;
+                        s->vol_cur = ((s->vol_cur > 0.0f ? s->vol_cur : 0.0f) < 127.0f) ? (s->vol_cur > 0.0f ? s->vol_cur : 0.0f) : 127.0f;
+                    } else {
+                        s->vol_cur = s->vol_target;
+                    }
+                    vol = lbl_8018CBB0[(int) s->vol_cur];
+                    if (stereo) {
+                        l = (vol * cur[0]) >> 15;
+                        if (src != NULL) {
+                            l += *src++;
+                        }
+                        dst[0] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
+                        r = (vol * cur[1]) >> 15;
+                        cur += 2;
+                        if (src != NULL) {
+                            r += *src++;
+                        }
+                        dst[1] = ((r > -0x8000 ? r : -0x8000) < 0x7FFF) ? (r > -0x8000 ? r : -0x8000) : 0x7FFF;
+                        dst += 2;
+                    } else {
+                        l = (vol * cur[0]) >> 15;
+                        if (src != NULL) {
+                            l += *src++;
+                        }
+                        r = (vol * cur[1]) >> 15;
+                        cur += 2;
+                        if (src != NULL) {
+                            r += *src++;
+                        }
+                        l = (l + r) / 2;
+                        dst[0] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
+                        dst[1] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
+                        dst += 2;
+                    }
+                }
+                ab->cur = cur;
+                n -= m;
+                if ((ab->remain -= m) == 0) {
+                    s->audio_rd = (s->audio_rd + 1) % MOVIE_AUDIO_BUFS;
+                }
+            } else {
                 if (src != NULL) {
                     fn_800A1D40((u8*) dst, (u8*) src, n);
                 } else {
                     fn_80091A84((u32*) dst, 0, n);
                 }
-                break;
-            }
-            m = n < ab->remain ? n : ab->remain;
-            cur = ab->cur;
-            for (i = 0; i < m; i++) {
-                if (s->fade_left != 0) {
-                    s->fade_left--;
-                    s->vol_cur = s->vol_cur + s->vol_step;
-                    s->vol_cur = ((s->vol_cur > 0.0f ? s->vol_cur : 0.0f) < 127.0f) ? (s->vol_cur > 0.0f ? s->vol_cur : 0.0f) : 127.0f;
-                } else {
-                    s->vol_cur = s->vol_target;
-                }
-                vol = lbl_8018CBB0[(int) s->vol_cur];
-                if (stereo) {
-                    l = (vol * cur[0]) >> 15;
-                    if (src != NULL) {
-                        l += *src++;
-                    }
-                    dst[0] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
-                    r = (vol * cur[1]) >> 15;
-                    cur += 2;
-                    if (src != NULL) {
-                        r += *src++;
-                    }
-                    dst[1] = ((r > -0x8000 ? r : -0x8000) < 0x7FFF) ? (r > -0x8000 ? r : -0x8000) : 0x7FFF;
-                    dst += 2;
-                } else {
-                    l = (vol * cur[0]) >> 15;
-                    if (src != NULL) {
-                        l += *src++;
-                    }
-                    r = (vol * cur[1]) >> 15;
-                    cur += 2;
-                    if (src != NULL) {
-                        r += *src++;
-                    }
-                    l = (l + r) / 2;
-                    dst[0] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
-                    dst[1] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
-                    dst += 2;
-                }
-            }
-            ab->cur = cur;
-            n -= m;
-            ab->remain -= m;
-            if (ab->remain == 0) {
-                s->audio_rd = (s->audio_rd + 1) % MOVIE_AUDIO_BUFS;
+                return;
             }
         }
     } else {
