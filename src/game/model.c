@@ -857,6 +857,7 @@ s32 fn_800966B8(s32 slot, s32 set)
     s8* set0;
     s8* set1;
     u32 length;
+    f32 frames;
 
     if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
         return 0;
@@ -877,10 +878,11 @@ s32 fn_800966B8(s32 slot, s32 set)
     set = fn_80097C08(m, set);
     length = m->anim_length[set];
     if (length != 0) {
+        frames = length;
         *set1 = -1;
         *set0 = set;
         if (a->dir == -1) {
-            a->chan[0].frame = length;
+            a->chan[0].frame = frames;
         } else {
             a->chan[0].frame = 0.0f;
         }
@@ -949,6 +951,7 @@ s32 fn_8009699C(s32 slot, s32 set, s32 duration)
     s8* set0;
     s8* set1;
     u32 length;
+    f32 frames;
 
     if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
         return 0;
@@ -970,11 +973,12 @@ s32 fn_8009699C(s32 slot, s32 set, s32 duration)
     set = fn_80097C08(m, set);
     length = m->anim_length[set];
     if (length != 0) {
+        frames = length;
         *back = a->chan[0];
         *set1 = *set0;
         *set0 = set;
         if (a->dir == -1) {
-            a->chan[0].frame = length;
+            a->chan[0].frame = frames;
         } else {
             a->chan[0].frame = 0.0f;
         }
