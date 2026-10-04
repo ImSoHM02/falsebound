@@ -597,19 +597,13 @@ f32 fn_80095ED0(s32 slot)
         return -1.0f;
     }
     if (m->f211_04 && m->bounds_valid) {
-        a = m->unk1E4[0].x - m->unk1D8.x;
-        a = a >= 0.0f ? a : -a;
-        b = m->unk1E4[0].y - m->unk1D8.y;
-        b = b >= 0.0f ? b : -b;
-        c = m->unk1E4[0].z - m->unk1D8.z;
-        c = c >= 0.0f ? c : -c;
-        d = m->unk1E4[1].x - m->unk1D8.x;
-        d = d >= 0.0f ? d : -d;
-        e = m->unk1E4[1].y - m->unk1D8.y;
-        e = e >= 0.0f ? e : -e;
-        f = m->unk1E4[1].z - m->unk1D8.z;
-        f = f >= 0.0f ? f : -f;
         radius = 1.0f;
+        a = ((m->unk1E4[0].x - m->unk1D8.x) >= 0.0f) ? (m->unk1E4[0].x - m->unk1D8.x) : -(m->unk1E4[0].x - m->unk1D8.x);
+        b = ((m->unk1E4[0].y - m->unk1D8.y) >= 0.0f) ? (m->unk1E4[0].y - m->unk1D8.y) : -(m->unk1E4[0].y - m->unk1D8.y);
+        c = ((m->unk1E4[0].z - m->unk1D8.z) >= 0.0f) ? (m->unk1E4[0].z - m->unk1D8.z) : -(m->unk1E4[0].z - m->unk1D8.z);
+        d = ((m->unk1E4[1].x - m->unk1D8.x) >= 0.0f) ? (m->unk1E4[1].x - m->unk1D8.x) : -(m->unk1E4[1].x - m->unk1D8.x);
+        e = ((m->unk1E4[1].y - m->unk1D8.y) >= 0.0f) ? (m->unk1E4[1].y - m->unk1D8.y) : -(m->unk1E4[1].y - m->unk1D8.y);
+        f = ((m->unk1E4[1].z - m->unk1D8.z) >= 0.0f) ? (m->unk1E4[1].z - m->unk1D8.z) : -(m->unk1E4[1].z - m->unk1D8.z);
         if (radius < a) {
             radius = a;
         }
