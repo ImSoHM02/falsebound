@@ -927,9 +927,8 @@ config.libs = [
             Object(NonMatching, "game/save.c"),
         ],
     ),
-    # Konami sound driver (region F, 0x800DAF34-0x800E3264) followed by the Dolphin
-    # SDK's THP movie decoder (0x800E3264-0x800EACD4). See docs/sound-splits.md for
-    # the evidence behind every unit boundary.
+    # Konami sound driver (region F, 0x800DAF34-0x800E3264). See docs/sound-splits.md
+    # for the evidence behind every unit boundary.
     SoundLib(
         "sound",
         [
@@ -940,15 +939,18 @@ config.libs = [
             Object(NonMatching, "sound/unit_800E2494.cpp"),
             Object(NonMatching, "sound/unit_800E25F4.cpp"),
             Object(NonMatching, "sound/unit_800E2CC0.cpp"),
-            # SDK THP decoder: old-style (mflr first) prologues and a 1.2.5n-like
-            # register allocation, so it takes the SDK compiler and flags.
-            Object(
-                NonMatching,
-                "dolphin/thp/THPDec.c",
-                mw_version="GC/1.2.5n",
-                cflags=cflags_sdk,
-                progress_category="sdk",
-            ),
+        ],
+    ),
+    # Dolphin SDK THP movie decoder (0x800E3264-0x800EACD4), directly after the sound
+    # driver. An older revision than Melee's. Its tail (0x800EA7A4-0x800EACD4) is the
+    # ADPCM audio decoder, probably THPAudio.c in the SDK; splitting it off lets the
+    # rest of THPDec.c flip to Matching (see the report).
+    DolphinLib(
+        "thp",
+        [
+            # Compiled with plain GC/1.2.5: the 1.2.5n scheduler fix changes the
+            # epilogue order of __THPReadQuantizationTable and friends.
+            Object(NonMatching, "dolphin/thp/THPDec.c", mw_version="GC/1.2.5"),
         ],
     ),
 ]
