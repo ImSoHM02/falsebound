@@ -829,7 +829,8 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             if (catchaction == ptr) {
                 return;
             }
-            info->action_pointer = (char*)((ex_specification*)ptr)->spec + ((ex_specification*)ptr)->specs * sizeof(char*);
+            info->action_pointer += ((ex_specification*)ptr)->specs * sizeof(char*) +
+                                    (sizeof(ex_specification) - sizeof(char*));
             break;
         case EXACTION_TERMINATE:
         default:
@@ -938,8 +939,9 @@ static unsigned char ExPPC_NextAction(ActionCursor* cursor)
                 cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_activecatchblock);
                 break;
             case EXACTION_SPECIFICATION:
-                cursor->info.action_pointer = (char*)((ex_specification*)cursor->info.action_pointer)->spec +
-                                              ((ex_specification*)cursor->info.action_pointer)->specs * sizeof(char*);
+                cursor->info.action_pointer +=
+                    ((ex_specification*)cursor->info.action_pointer)->specs * sizeof(char*) +
+                    (sizeof(ex_specification) - sizeof(char*));
                 break;
             default:
                 std::terminate();
