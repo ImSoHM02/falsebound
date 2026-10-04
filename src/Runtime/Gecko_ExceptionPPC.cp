@@ -542,25 +542,39 @@ static void ExPPC_ThrowHandler(ThrowContext* context)
                 goto found_handler;
             }
             break;
-        case EXACTION_SPECIFICATION: {
-            ex_specification* spec = (ex_specification*)cursor.info.action_pointer;
-            if (!ExPPC_SpecMatches(context->throwtype, spec)) {
+        case EXACTION_SPECIFICATION:
+            if (!ExPPC_SpecMatches(context->throwtype, (ex_specification*)cursor.info.action_pointer)) {
+                ex_specification* spec = (ex_specification*)cursor.info.action_pointer;
 #pragma exception_terminate
                 ExPPC_UnwindStack(context, &info, (char*)spec);
                 {
-                    char* frame = context->FP + spec->cinfo_ref;
-                    ((CatchInfo*)frame)->location = context->location;
-                    ((CatchInfo*)frame)->typeinfo = context->throwtype;
-                    ((CatchInfo*)frame)->dtor = context->dtor;
-                    ((CatchInfo*)frame)->stacktop = spec;
+                    CatchInfo* catchinfo = (CatchInfo*)(context->FP + spec->cinfo_ref);
+                    catchinfo->location = context->location;
+                    catchinfo->typeinfo = context->throwtype;
+                    catchinfo->dtor = context->dtor;
+                    catchinfo->stacktop = spec;
                 }
                 ExPPC_LongJump(context, info.TOC, info.current_function + spec->pcoffset);
             }
             break;
-        }
+        case EXACTION_BRANCH:
+        case EXACTION_TERMINATE:
         default:
             std::terminate();
             goto found_handler;
+        case EXACTION_ENDOFLIST:
+        case EXACTION_DESTROYLOCAL:
+        case EXACTION_DESTROYLOCALCOND:
+        case EXACTION_DESTROYLOCALPOINTER:
+        case EXACTION_DESTROYLOCALARRAY:
+        case EXACTION_DESTROYBASE:
+        case EXACTION_DESTROYMEMBER:
+        case EXACTION_DESTROYMEMBERCOND:
+        case EXACTION_DESTROYMEMBERARRAY:
+        case EXACTION_DELETEPOINTER:
+        case EXACTION_DELETEPOINTERCOND:
+        case EXACTION_ACTIVECATCHBLOCK:
+            break;
         }
         action = ExPPC_NextAction(&cursor);
     }
@@ -949,8 +963,13 @@ static inline int ExPPC_FindExceptionFragment(char* returnaddr, FragmentInfo* fr
     for (i = 0, f = fragmentinfo; i < 1; ++i, ++f) {
         if (f->active) {
             __eti_init_info* eti_info;
-            for (eti_info = f->exception_info; eti_info->code_size; ++eti_info) {
-                char* start = (char*)eti_info->code_start;
+            eti_info = f->exception_info;
+            for (;;) {
+                char* start;
+                if (!eti_info->code_size) {
+                    break;
+                }
+                start = (char*)eti_info->code_start;
                 if (returnaddr >= start && returnaddr < start + eti_info->code_size) {
                     frag->exception_start = (ExceptionTableIndex*)eti_info->eti_start;
                     frag->exception_end = (ExceptionTableIndex*)eti_info->eti_end;
@@ -962,6 +981,7 @@ static inline int ExPPC_FindExceptionFragment(char* returnaddr, FragmentInfo* fr
                     frag->active = f->active;
                     return 1;
                 }
+                ++eti_info;
             }
         }
     }
@@ -970,7 +990,8 @@ static inline int ExPPC_FindExceptionFragment(char* returnaddr, FragmentInfo* fr
 
 static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
 {
-    FragmentInfo fragment;
+    FragmentInfo fragmentarray[1];
+    FragmentInfo& fragment = fragmentarray[0];
     ExceptionTableIndex* exceptionindex;
     unsigned long returnoffset;
     long i, j, k;
@@ -989,9 +1010,12 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
     info->TOC = fragment.TOC;
 
     i = 0;
-    j = ((char*)fragment.exception_end - (char*)fragment.exception_start) / sizeof(ExceptionTableIndex);
-    while (i <= j) {
+    j = fragment.exception_end - fragment.exception_start;
+    for (;;) {
         ExceptionTableIndex* p;
+        if (i > j) {
+            return;
+        }
         k = (i + j) / 2;
         p = exceptionindex + k;
         if (returnoffset < p->function_offset) {
@@ -1011,7 +1035,7 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
             if (EXFLAGS_LARGE(record->flags)) {
                 ex_pcaction_large* pc;
                 for (pc = ((ExceptionTableLarge*)record)->actions; pc->start; ++pc) {
-                    if (returnoffset >= pc->start && returnoffset <= pc->start + pc->length * 4) {
+                    if (pc->start <= returnoffset && pc->start + pc->length * 4 >= returnoffset) {
                         info->action_pointer = (char*)record + pc->action;
                         return;
                     }
@@ -1019,7 +1043,7 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
             } else {
                 ex_pcaction_small* pc;
                 for (pc = record->actions; pc->start; ++pc) {
-                    if (returnoffset >= pc->start && returnoffset <= pc->end) {
+                    if (pc->start <= returnoffset && pc->end >= returnoffset) {
                         info->action_pointer = (char*)record + pc->action;
                         return;
                     }
