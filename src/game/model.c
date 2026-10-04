@@ -45,7 +45,6 @@ StageDef* fn_800A5900(s32 stage);
 extern u32* lbl_8018B69C[20]; /* offsets of the 20 scenery models inside Model/BATTLE%02d.MRG, per arena (21 words each) */
 extern u32* lbl_8018C0C4[30]; /* the same for Model/LOCAL%02d.MRG, per stage */
 s32 fn_8009BC54(s32 slot, s32 model_id);
-void fn_8009BD44(ModelSlot* m);
 extern s32 lbl_801BA9AC;
 extern Vec lbl_801BA9B0[2];
 extern GXColor lbl_8018C13C;
@@ -3216,6 +3215,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
     ModelPlacement* p;
     ModelSlot* m;
     s32 i;
+    s32 slot;
     s32 prev;
 
     switch (category) {
@@ -3232,19 +3232,19 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                 }
             }
             if (force != 0) {
-                p = adef->place;
-                for (i = 0; i < 0x14; i++, p++) {
-                    fn_8009BC54(i + 0x14, p->model_id);
+                for (i = 0; i < 0x14; i++) {
+                    fn_8009BC54(i + 0x14, adef->place[i].model_id);
                 }
                 snprintf(name, sizeof(name), "Model/BATTLE%02d.MRG", index);
                 prev = fn_80092404(1);
                 if (fn_80092740((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
                                 (void*) ((category << 16) | index)) == NULL) {
                     fn_80092404(prev);
-                    return 0;
+                    break;
                 }
                 for (i = 0; i < 0x14; i++) {
-                    m = g_model_slots[i + 0x14];
+                    slot = i + 0x14;
+                    m = g_model_slots[slot];
                     if (m != NULL) {
                         m->load_requested = 0;
                         m->f211_40 = 0;
@@ -3255,7 +3255,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                 return 1;
             }
         }
-        return 0;
+        break;
     case 1:
         sdef = fn_800A5900(index);
         if (sdef != NULL) {
@@ -3269,19 +3269,19 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                 }
             }
             if (force != 0) {
-                p = sdef->place;
-                for (i = 0; i < 0x14; i++, p++) {
-                    fn_8009BC54(i + 0x14, p->model_id);
+                for (i = 0; i < 0x14; i++) {
+                    fn_8009BC54(i + 0x14, sdef->place[i].model_id);
                 }
                 snprintf(name, sizeof(name), "Model/LOCAL%02d.MRG", index);
                 prev = fn_80092404(1);
                 if (fn_80092740((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
                                 (void*) ((category << 16) | index)) == NULL) {
                     fn_80092404(prev);
-                    return 0;
+                    break;
                 }
                 for (i = 0; i < 0x14; i++) {
-                    m = g_model_slots[i + 0x14];
+                    slot = i + 0x14;
+                    m = g_model_slots[slot];
                     if (m != NULL) {
                         m->load_requested = 0;
                         m->f211_40 = 0;
@@ -3292,10 +3292,9 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                 return 1;
             }
         }
-        return 0;
-    default:
-        return 0;
+        break;
     }
+    return 0;
 }
 
 /* Empties the slot (waits for a running load first) and records model_id as the model it is meant to hold. */
@@ -3326,6 +3325,107 @@ s32 fn_8009BC54(s32 slot, s32 model_id)
     m->load_requested = 1;
     m->model_id = model_id;
     m->model_index = fn_800A55C0(model_id);
+    return 1;
+}
+
+/* Resets the state of a slot for a freshly parsed archive (fn_8009AF68 / fn_8009B20C call it first). */
+void fn_8009BD44(ModelSlot* m)
+{
+    u32 i;
+
+    for (i = 0; i < 9; i++) {
+        m->anim_length[i] = 0;
+    }
+    m->joint_count = -1;
+    m->unk80 = -1;
+    m->cur_set = -1;
+    m->f212_04 = 1;
+    m->f212_02 = 1;
+    m->f212_01 = 0;
+    m->f213_80 = 1;
+    m->bounds_valid = 0;
+    for (i = 0; i < 16; i++) {
+        m->unkF8[i] = 0x7FFF;
+    }
+    {
+        GXColor zero = { 0, 0, 0, 0 };
+        m->color_b_cur = zero;
+    }
+    m->blend_b_cur = 4;
+}
+
+/* Table of the first slot index of each category (0: 0x00..0x13, 1: 0x14..0x27), see ModelSlot.category. */
+extern u8 lbl_8018AF48[4];
+
+/* Creates the model slot with the given index (0..0x27): allocates and clears it, picks its category, sets the defaults. 1 = created. */
+s32 fn_8009BE24(s32 slot)
+{
+    ModelSlot* m;
+    s32 category;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (g_model_slots[slot] != NULL) {
+        return 0;
+    }
+    m = game_alloc(sizeof(ModelSlot));
+    if (m == NULL) {
+        return 0;
+    }
+    g_model_slots[slot] = m;
+    fn_80090918(m, 0, sizeof(ModelSlot));
+    category = 0;
+    while (slot >= lbl_8018AF48[category]) {
+        if (slot < lbl_8018AF48[category + 1]) {
+            break;
+        }
+        category++;
+    }
+    m->category = category;
+    m->model_id = -1;
+    m->model_index = -1;
+    m->state = -1;
+    m->xform.scale.x = 1.0f;
+    m->xform.scale.y = 1.0f;
+    m->xform.scale.z = 1.0f;
+    {
+        GXColor white = { 0x80, 0x80, 0x80, 0x80 };
+        m->color_a = white;
+    }
+    {
+        GXColor black = { 0, 0, 0, 0 };
+        m->color_b = black;
+    }
+    m->blend_a = 0;
+    m->blend_b = 4;
+    m->load_requested = 0;
+    m->loading = 0;
+    m->visible = 0;
+    m->f211_04 = 1;
+    m->f211_02 = 1;
+    m->f211_01 = 0;
+    m->f212_80 = 0;
+    m->f212_40 = 0;
+    m->f212_20 = 1;
+    m->f212_10 = 0;
+    m->f212_08 = 0;
+    fn_8009BD44(m);
+    fn_80096C5C(&m->anim);
+    return 1;
+}
+
+/* Clears the slot table and frees all afterimages. */
+s32 fn_8009BFD0(void)
+{
+    u32 i;
+
+    for (i = 0; i < MODEL_SLOT_COUNT; i++) {
+        g_model_slots[i] = NULL;
+    }
+    for (i = 0; i < MODEL_AUX_COUNT; i++) {
+        g_model_aux[i].slot = -1;
+    }
     return 1;
 }
 

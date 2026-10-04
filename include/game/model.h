@@ -418,6 +418,9 @@ void fn_8009AE0C(void);                                /* class init of "custom_
 HSD_JObj* fn_8009AE68(SceneData* scene_data);            /* build the joint tree of the archive (mobj1 class while a slot is being built) */
 HSD_CObj* fn_8009AF34(SceneData* scene_data);            /* load the archive's camera, NULL if it has none */
 s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size);      /* parse the archive in file: scene data, animation lengths, joint tree */
+void fn_8009BD44(ModelSlot* m);                         /* reset a slot's state for a freshly parsed archive */
+s32 fn_8009BE24(s32 slot);                              /* create slot `slot` (0..0x27), 1 = created */
+s32 fn_8009BFD0(void);                                  /* clear the slot table and mark all afterimages free */
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep); /* draw one model now; 1 = drawn (or nothing to do), 0 = pass unavailable */
 void fn_800996B8(u32 req);                         /* GfxCmd callback: replay the queued ModelDrawReq (as u32) and free it */
