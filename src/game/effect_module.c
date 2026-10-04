@@ -18,6 +18,10 @@ int snprintf(char* s, size_t n, const char* format, ...);
 /* The letter of each module kind in the archive's file name (effect/<letter>_MODULE.MRG). */
 static const char effect_kind_char[] = "bze";
 
+typedef struct ArenaSlot {
+    u8 bytes[0x8000];
+} ArenaSlot;
+
 EffectModuleState lbl_801BF220;
 
 s32 fn_800A8684(void)
@@ -187,7 +191,8 @@ int fn_800A8A7C(int slot)
 {
     BOOL level;
     EffectModule* m;
-    EffectSlot* s = &lbl_801BF220.slots[slot];
+    EffectModuleState* g = &lbl_801BF220;
+    EffectSlot* s = &g->slots[slot];
 
     if (slot < 0 || slot >= EFFECT_SLOT_COUNT) {
         return 0;
@@ -203,8 +208,10 @@ int fn_800A8A7C(int slot)
     s->state = EFFECT_SLOT_FREE;
     m = fn_800A9700(s->kind, s->id, EFFECT_MODULE_LINKED);
     if (m != NULL && fn_800A87E4(s->kind, s->id) == 0) {
-        OSModuleHeader* image = (OSModuleHeader*)(game_arena_base + 0xC8000 + (m - lbl_801BF220.modules) * 0x8000);
+        u8* base = game_arena_base + 0xD0000;
+        OSModuleHeader* image = (OSModuleHeader*)(base + ((m - g->modules) << 15));
 
+        image = (OSModuleHeader*)((u8*)image - 0x8000);
         ((void (*)(void))image->epilog)();
         m->state = EFFECT_MODULE_IDLE;
     }
@@ -231,7 +238,7 @@ int fn_800A8BA8(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback 
     if (m == NULL) {
         return -1;
     }
-    image = (OSModuleHeader*)(game_arena_base + 0xC8000 + (m - g->modules) * 0x8000);
+    image = (OSModuleHeader*)(game_arena_base + 0xD0000 + (m - g->modules) * 0x8000 - 0x8000);
     for (j = EFFECT_SLOT_COUNT - 1; j >= 0; j--, s--) {
         u8* work = game_arena_base + 0x148000 + j * 0x8000;
 
@@ -285,7 +292,8 @@ void fn_800A8D9C(int kind, int id)
             EffectModule* m = fn_800A9700(s->kind, s->id, EFFECT_MODULE_LINKED);
 
             if (m != NULL) {
-                OSModuleHeader* image = (OSModuleHeader*)(game_arena_base + 0xC8000 + (m - g->modules) * 0x8000);
+                u8* base = game_arena_base + 0xD0000;
+                OSModuleHeader* image = (OSModuleHeader*)(base + ((m - g->modules) << 15) - 0x8000);
 
                 if (s->delay != 0) {
                     s->delay--;
