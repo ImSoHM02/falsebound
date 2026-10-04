@@ -402,11 +402,30 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
-# Konami C++ sound driver (region F): provisional, low confidence
-# (docs/compiler-id.md): GC/1.3.2 with C++ exceptions, small data on.
+# Konami sound driver (region F, docs/sound-splits.md): 18 functions
+# reconstructed from the disassembly (random numbers, accessors, callbacks, copy
+# and fill loops, a sprintf wrapper, a table lookup, a flag command) compile
+# byte-identically with GC/1.3.2 to 2.7, 17 of 18 with GC/1.3 (it lacks the
+# folded rlwinm mask) and 5 of 18 with 1.2.5/1.2.5n. The flags that reproduce
+# the original:
+#   -Cpp_exceptions on  extab entries for every function with a frame (C code
+#                       gets them too, so this says nothing about the language)
+#   -sdata 0 -sdata2 0  the globals sit in .bss and are reached with lis/addi
+#   -str readonly       literals are in .rodata, not .data
+#   -inline deferred    functions come out in reverse source order, callbacks
+#                       and wrappers show it, and callees defined later inline
+# stmw/lmw is the compiler default. GC/1.3.2 is chosen for consistency with the
+# rest of the game. A whole unit (src/sound/unit_800E2494.cpp, three loops) built
+# with exactly these flags matches 100 percent, see docs/sound-splits.md.
+# The language is unknown (no vtables, ctors or runtime calls), so the
+# placeholders are .cpp.
 cflags_sound = [
-    *without(cflags_base, "-Cpp_exceptions off"),
+    *without(cflags_base, "-Cpp_exceptions", "-inline", "-str "),
     "-Cpp_exceptions on",
+    "-inline deferred,auto",
+    "-str reuse,readonly",
+    "-sdata 0",
+    "-sdata2 0",
 ]
 
 
@@ -908,10 +927,28 @@ config.libs = [
             Object(NonMatching, "game/save.c"),
         ],
     ),
-    # C++ sound driver (region F, 0x800DAF34-0x800EAD00): filled by the sound split.
+    # Konami sound driver (region F, 0x800DAF34-0x800E3264) followed by the Dolphin
+    # SDK's THP movie decoder (0x800E3264-0x800EACD4). See docs/sound-splits.md for
+    # the evidence behind every unit boundary.
     SoundLib(
         "sound",
         [
+            Object(NonMatching, "sound/unit_800DAF34.cpp"),
+            Object(NonMatching, "sound/unit_800DDB3C.cpp"),
+            Object(NonMatching, "sound/unit_800E00AC.cpp"),
+            Object(NonMatching, "sound/unit_800E16C0.cpp"),
+            Object(NonMatching, "sound/unit_800E2494.cpp"),
+            Object(NonMatching, "sound/unit_800E25F4.cpp"),
+            Object(NonMatching, "sound/unit_800E2CC0.cpp"),
+            # SDK THP decoder: old-style (mflr first) prologues and a 1.2.5n-like
+            # register allocation, so it takes the SDK compiler and flags.
+            Object(
+                NonMatching,
+                "dolphin/thp/THPDec.c",
+                mw_version="GC/1.2.5n",
+                cflags=cflags_sdk,
+                progress_category="sdk",
+            ),
         ],
     ),
 ]

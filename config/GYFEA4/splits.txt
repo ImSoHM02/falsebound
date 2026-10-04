@@ -1155,5 +1155,55 @@ dolphin/os/OSUartExi.c:
 	.text       start:0x800DACC4 end:0x800DAF34
 	.sbss       start:0x80285008 end:0x80285020
 
+sound/unit_800DAF34.cpp:
+	extab       start:0x800056E4 end:0x80005764
+	extabindex  start:0x8000591C end:0x800059DC
+	.text       start:0x800DAF34 end:0x800DDB3C
+	.rodata     start:0x80181438 end:0x80181440
+
+sound/unit_800DDB3C.cpp:
+	extab       start:0x80005764 end:0x800057BC
+	extabindex  start:0x800059DC end:0x80005A60
+	.text       start:0x800DDB3C end:0x800E00AC
+	.rodata     start:0x80181440 end:0x80181458
+	.data       start:0x8018CFB0 end:0x8018D040
+
+sound/unit_800E00AC.cpp:
+	extab       start:0x800057BC end:0x80005834
+	extabindex  start:0x80005A60 end:0x80005B14
+	.text       start:0x800E00AC end:0x800E16C0
+	.rodata     start:0x80181458 end:0x80181470
+
+sound/unit_800E16C0.cpp:
+	extab       start:0x80005834 end:0x80005854
+	extabindex  start:0x80005B14 end:0x80005B44
+	.text       start:0x800E16C0 end:0x800E2494
+	.rodata     start:0x80181470 end:0x80181498
+	.data       start:0x8018D040 end:0x8018D168
+	.bss        start:0x801D1550 end:0x801D15A0
+
+sound/unit_800E2494.cpp:
+	.text       start:0x800E2494 end:0x800E25F4
+
+sound/unit_800E25F4.cpp:
+	extab       start:0x80005854 end:0x80005864
+	extabindex  start:0x80005B44 end:0x80005B5C
+	.text       start:0x800E25F4 end:0x800E2CC0
+	.data       start:0x8018D168 end:0x8018E230
+	.bss        start:0x801D15A0 end:0x802844A0
+
+sound/unit_800E2CC0.cpp:
+	extab       start:0x80005864 end:0x8000587C
+	extabindex  start:0x80005B5C end:0x80005B80
+	.text       start:0x800E2CC0 end:0x800E3264
+	.data       start:0x8018E230 end:0x8018E274
+
+dolphin/thp/THPDec.c:
+	.text       start:0x800E3264 end:0x800EACD4
+	.rodata     start:0x80181498 end:0x80181528
+	.bss        start:0x802844A0 end:0x802845D0
+	.sbss       start:0x80285020 end:0x80285138
+	.sdata2     start:0x80285C30 end:0x80285C4C
+
 Runtime/__mem.c:
 	.init       start:0x80005434 end:0x8000556C
