@@ -1,6 +1,15 @@
 /*
- * Mission hub scene (SCENE_HUB = 5). See include/game/unit_8002D674.h and
- * docs/game-structs.md.
+ * Mission hub scene (SCENE_HUB = 5): the story map between two missions. See
+ * include/game/unit_8002D674.h for the structures and docs/game-structs.md.
+ *
+ * Build notes (docs/matching-notes.md, "game/unit_8002D674.c"):
+ *  - This unit only matches with `-inline deferred,auto`, which emits the functions
+ *    and the data in reverse source order. The functions are therefore written in
+ *    reverse address order, and the .bss objects in reverse order of their addresses.
+ *  - The `static` helpers (hub_draw_*, hub_init_icons) are inlined into their callers
+ *    but the compiler also emits them as functions; the linker strips those copies.
+ *    The copies still matter: they are why the .rodata pool has the unsigned
+ *    int-to-float constant and 1.0f ahead of fn_8002F4F4's own literals.
  */
 #include <stdio.h>
 #include <game/card.h>
@@ -11,10 +20,14 @@
 #include <game/text.h>
 #include <game/unit_8002D674.h>
 
+/* symbols.txt still calls these lbl_80195DC8 / lbl_80195F7C (proposed names: g_hub, g_hub_script). */
 #define g_hub lbl_80195DC8
 #define g_script lbl_80195F7C
 
-/* Functions of other units (not matched yet). */
+/*
+ * Functions of other units (not matched yet). fn_800ACB0C and fn_800ABB84 take the
+ * alpha last: the call sites only match when the alpha is evaluated after the floats.
+ */
 int TestBit(u32 flags, int bit);
 int fn_8002CC58(u8* p, u8 limit, u8 step);
 int fn_8002CBC8(u8* p, u8 limit, u8 step);
@@ -91,9 +104,12 @@ static void hub_draw_bg(HubScene* hh);
 static void hub_draw_info(HubScene* hw);
 static void hub_init_icons(HubScene* p);
 
-/* .bss: the compiler lays the objects out in reverse order of definition (-inline deferred). */
+/*
+ * .bss: -inline deferred lays the objects out in reverse order of definition.
+ * hub_icon_state (0x8019606C, 0x14 bytes, the end of the unit's .bss) has no user here.
+ */
 u8 hub_icon_state[HUB_ICON_COUNT];
-static int hub_panel_cur;
+static int hub_panel_cur;      /* index of the panel that is shown; the other one slides out */
 static HudPanel hub_panel[2];
 HubScript g_script;
 HubScene g_hub;
@@ -198,12 +214,12 @@ void fn_8002FDA8(void)
 void fn_8002F4F4(void)
 {
     HubScene* h = &g_hub;
-    MissionScript* script = fn_8002B848();
+    MissionScript* script = fn_8002B848(); /* unused, but the calls are in the original code */
     u32 frame = fn_8009D960();
     GXColor col = { 0x80, 0x80, 0x80, 0x00 };
     int i;
-    HubScene* q;
-    HubScene* w;
+    HubScene* q; /* separate pointer variables, assigned in the call, give the helpers' parameters */
+    HubScene* w; /* the register order the original has */
 
     h->bg.image = fn_8008FC84(h->bg.group, h->bg.index, h->bg.sub);
     hub_draw_bg(h);
@@ -510,6 +526,11 @@ void fn_8002F0EC(DvdRequest* req, int ok)
     }
 }
 
+/*
+ * One step of the story script interpreter. GameData.flags (fn_800A6DAC / fn_800A6D98) are
+ * used as the interpreter's own state: bit 7 (0x80) a command is in progress, bit 10 (0x400)
+ * the interpreter yields for this frame (fn_8002F200 loops until it is set).
+ */
 void fn_8002E738(void)
 {
     HubScene* h = &g_hub;
@@ -521,11 +542,11 @@ void fn_8002E738(void)
     fn_8002D298(0x19, 0xC, fn_800A6DAC());
     g_hub.flags2 &= ~1;
     switch (op) {
-    case 0x4C6B:
+    case 0x4C6B: /* end-of-script marker: remembers the mode in the command and steps on */
         g_script.mode = g_script.cmd->arg.w[0];
         g_script.pc++;
         break;
-    case 12: {
+    case 12: { /* play the movie at disc offset w[1] + w[0] * 10000 and wait for it to end */
         HubCmd* c = g_script.cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             fn_800D378C(c->arg.w[1] + c->arg.w[0] * 0x2710);
@@ -539,7 +560,7 @@ void fn_8002E738(void)
         }
         break;
     }
-    case 13: {
+    case 13: { /* b[0] 0: fade to black, 1: fade back in; b[1] frames (step 0x80 / b[1]) */
         HubCmd* c = g_script.cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
@@ -558,7 +579,7 @@ void fn_8002E738(void)
         fn_800A6D98(fn_800A6DAC() | 0x400);
         break;
     }
-    case 14: {
+    case 14: { /* the same fade to white */
         HubCmd* c = g_script.cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0x80;
@@ -577,7 +598,7 @@ void fn_8002E738(void)
         fn_800A6D98(fn_800A6DAC() | 0x400);
         break;
     }
-    case 22: {
+    case 22: { /* dialogue window: message w[0], style b[3], waits until it is closed */
         HubCmd* c = g_script.cmd;
         int v;
         if (!(fn_800A6DAC() & 0x80)) {
@@ -597,7 +618,7 @@ void fn_8002E738(void)
         }
         break;
     }
-    case 25: {
+    case 25: { /* w[0] == 0: wait for the loading to finish, else wait w[0] frames */
         HubCmd* c = g_script.cmd;
         if (c->arg.w[0] == 0) {
             if (fn_80092488(3, 1) == 0) {
@@ -618,24 +639,24 @@ void fn_8002E738(void)
         fn_800A6D98(fn_800A6DAC() | 0x400);
         break;
     }
-    case 27:
+    case 27: /* jump to the command at offset w[0] */
         g_script.pc = fn_8002B7C8(g_script.cmd->arg.w[0]);
         break;
-    case 28:
+    case 28: /* script flag b[0] = b[1] */
         g_script.flag[g_script.cmd->arg.b[0]] = g_script.cmd->arg.b[1];
         g_script.pc++;
         break;
-    case 30:
+    case 30: /* return from a subroutine */
         if (g_script.sp != 0) {
             g_script.sp--;
         }
         g_script.pc = fn_8002B7C8(g_script.stack[g_script.sp]);
         break;
-    case 31:
+    case 31: /* restart at the first return-stack entry */
         g_script.sp = 0;
         g_script.pc = fn_8002B7C8(g_script.stack[g_script.sp]);
         break;
-    case 35: {
+    case 35: { /* b[2] 0: create monster w[0] (level b[3]) in the roster and mark it seen, 1 and 2: other roster changes */
         HubCmd* c = g_script.cmd;
         if (c->arg.b[2] == 0) {
             fn_800A66F4(c->arg.b[3], fn_800A58D4(c->arg.w[0]), fn_800A6C94(0, c->arg.w[0]));
@@ -648,7 +669,7 @@ void fn_8002E738(void)
         g_script.pc++;
         break;
     }
-    case 36: {
+    case 36: { /* b[0] 0: take marshal b[1] out of the army and lock it; else take monster b[1] out of every formation and clear its owned flag */
         HubCmd* c = g_script.cmd;
         int i;
         Formation* f;
@@ -674,11 +695,11 @@ void fn_8002E738(void)
         g_script.pc++;
         break;
     }
-    case 37:
+    case 37: /* show location icon b[0] */
         h->icon_mask |= 1 << g_script.cmd->arg.b[0];
         g_script.pc++;
         break;
-    case 38:
+    case 38: /* hide location icon b[0] */
         h->icon_mask &= ~(1 << g_script.cmd->arg.b[0]);
         g_script.pc++;
         break;
@@ -700,19 +721,19 @@ void fn_8002E738(void)
         g_script.pc++;
         break;
     }
-    case 64:
+    case 64: /* play sound w[0] */
         fn_800CA714(g_script.cmd->arg.w[0]);
         g_script.pc++;
         break;
-    case -1:
+    case -1: /* end of the script: after the last mission of a story save and play the ending, else open the card menu once */
         story = fn_800A7218();
         mission = fn_800A71DC();
         if ((story == 0 && mission == 0x16) || (story == 1 && mission == 0x15) || (story == 2 && mission == 0xA)) {
             if (g_script.mode == 2) {
                 h->mode = 1;
                 fn_800A6D08((1 << story) | fn_800A6D1C());
-                h->flags |= 0x80000;
-                h->flags |= 0x80000000;
+                h->flags |= HUBFLAG_SAVE_B;
+                h->flags |= HUBFLAG_ENDING;
                 fn_800A6D98(fn_800A6DAC() | 0x400);
                 return;
             }
@@ -720,7 +741,7 @@ void fn_8002E738(void)
         } else if (g_script.mode == 2) {
             if (!(fn_800A6DAC() & 8)) {
                 fn_800A6D98(fn_800A6DAC() | 8);
-                h->flags |= 0x400;
+                h->flags |= HUBFLAG_OPEN_CARDS;
             }
             if (!(fn_800A6DAC() & 2)) {
                 fn_800A6D98(fn_800A6DAC() | 2);
@@ -776,7 +797,7 @@ void fn_8002E1C4(void)
                 h->info_flags |= 0x8000;
             } else {
                 fn_800CA714(0x9002);
-                h->flags |= 0x400;
+                h->flags |= HUBFLAG_OPEN_CARDS;
             }
         }
         if (fn_80092C84(0, 1, 0x800) && !TestBit(h->info_flags, 0)) {
@@ -791,13 +812,13 @@ void fn_8002E1C4(void)
         if (fn_80092C84(0, 1, 0x10) && !TestBit(h->info_flags, 0)) {
             fn_800CA714(0x9002);
             h->mode = 1;
-            h->flags |= 0x40000;
+            h->flags |= HUBFLAG_SAVE_A;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
         if (fn_80092C84(0, 1, 0x1000)) {
             if (hub_army_ready()) {
                 fn_800CA714(0x9002);
-                h->flags |= 1;
+                h->flags |= HUBFLAG_START_MISSION;
             } else {
                 fn_800CA714(0x900A);
                 h->info_flags |= 1;
@@ -946,7 +967,7 @@ void fn_8002D8F8(void)
 {
     HubScene* h = &g_hub;
     GXColor color = { 0x80, 0x80, 0x80, 0x00 };
-    GXColor sel = { 0x80, 0x80, 0x10, 0x00 };
+    GXColor sel = { 0x80, 0x80, 0x10, 0x00 };  /* unused: kept for the two .rodata templates the original has */
     GXColor norm = { 0x80, 0x80, 0x80, 0x00 };
     int vol_b;
     int vol_a;
