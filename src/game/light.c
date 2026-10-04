@@ -122,14 +122,17 @@ int fn_800A48BC(int slot, int flags, GXColor* color, Vec3* position)
     }
     {
         HSD_WObjDesc pdesc = { 0 };
-        HSD_LightDesc ldesc = { 0 };
 
         pdesc.pos = *position;
         light->position = pdesc;
-        ldesc.flags = flags | LOBJ_INFINITE;
-        ldesc.color = *color;
-        ldesc.position = &light->position;
-        light->desc = ldesc;
+        {
+            HSD_LightDesc ldesc = { 0 };
+
+            ldesc.flags = flags | LOBJ_INFINITE;
+            ldesc.color = *color;
+            ldesc.position = &light->position;
+            light->desc = ldesc;
+        }
     }
     light->type = GAMELIGHT_INFINITE;
     light->lobj = HSD_LObjLoadDesc(&light->desc);
@@ -158,18 +161,19 @@ int fn_800A46E4(int slot, int flags, GXColor* color, Vec3* position, HSD_LightPo
     }
     {
         HSD_WObjDesc pdesc = { 0 };
-        HSD_LightDesc ldesc = { 0 };
 
         pdesc.pos = *position;
         light->position = pdesc;
-        light->attn.a0 = point->ref_br;
-        light->attn.a1 = point->ref_dist;
-        light->attn.a2 = (f32) point->dist_func;
-        ldesc.flags = flags | LOBJ_POINT;
-        ldesc.color = *color;
-        ldesc.position = &light->position;
-        ldesc.u.attn = &light->attn;
-        light->desc = ldesc;
+        light->u.point = *point;
+        {
+            HSD_LightDesc ldesc = { 0 };
+
+            ldesc.flags = flags | LOBJ_POINT;
+            ldesc.color = *color;
+            ldesc.position = &light->position;
+            ldesc.u.point = &light->u.point;
+            light->desc = ldesc;
+        }
     }
     light->type = GAMELIGHT_POINT;
     light->lobj = HSD_LObjLoadDesc(&light->desc);
@@ -198,18 +202,19 @@ int fn_800A44F4(int slot, int flags, GXColor* color, Vec3* position, HSD_LightAt
     }
     {
         HSD_WObjDesc pdesc = { 0 };
-        HSD_LightDesc ldesc = { 0, 0, 0, LOBJ_LIGHT_ATTN };
-
 
         pdesc.pos = *position;
-        ldesc.flags = flags | LOBJ_POINT;
-        ldesc.color = *color;
-        ldesc.position = &light->position;
-        ldesc.u.attn = &light->attn;
-        light->desc = ldesc;
         light->position = pdesc;
-        light->attn = *attn;
+        light->u.attn = *attn;
+        {
+            HSD_LightDesc ldesc = { 0, 0, 0, LOBJ_LIGHT_ATTN };
 
+            ldesc.flags = flags | LOBJ_POINT;
+            ldesc.color = *color;
+            ldesc.position = &light->position;
+            ldesc.u.attn = &light->u.attn;
+            light->desc = ldesc;
+        }
     }
     light->type = GAMELIGHT_POINT_ATTN;
     light->lobj = HSD_LObjLoadDesc(&light->desc);
@@ -217,7 +222,7 @@ int fn_800A44F4(int slot, int flags, GXColor* color, Vec3* position, HSD_LightAt
     return 1;
 }
 
-int fn_800A4294(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn)
+int fn_800A4294(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightSpotDesc* spot)
 {
     int has_shadow = (flags >> 15) & 1;
     GameLight* light;
@@ -225,7 +230,7 @@ int fn_800A4294(int slot, int flags, GXColor* color, Vec3* position, Vec3* inter
     if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
         return 0;
     }
-    if (color == NULL || position == NULL || interest == NULL || attn == NULL) {
+    if (color == NULL || position == NULL || interest == NULL || spot == NULL) {
         return 0;
     }
     light = &g_lights[slot];
@@ -238,20 +243,26 @@ int fn_800A4294(int slot, int flags, GXColor* color, Vec3* position, Vec3* inter
     }
     {
         HSD_WObjDesc pdesc = { 0 };
-        HSD_WObjDesc idesc = { 0 };
-        HSD_LightDesc ldesc = { 0 };
 
-        ldesc.flags = flags | LOBJ_TYPE_MASK;
-        ldesc.color = *color;
-        ldesc.position = &light->position;
-        ldesc.interest = &light->interest;
-        ldesc.u.attn = &light->attn;
         pdesc.pos = *position;
-        idesc.pos = *interest;
         light->position = pdesc;
-        light->interest = idesc;
-        light->attn = *attn;
-        light->desc = ldesc;
+        {
+            HSD_WObjDesc idesc = { 0 };
+
+            idesc.pos = *interest;
+            light->interest = idesc;
+            light->u.spot = *spot;
+            {
+                HSD_LightDesc ldesc = { 0 };
+
+                ldesc.flags = flags | LOBJ_SPOT;
+                ldesc.color = *color;
+                ldesc.position = &light->position;
+                ldesc.interest = &light->interest;
+                ldesc.u.spot = &light->u.spot;
+                light->desc = ldesc;
+            }
+        }
     }
     light->type = GAMELIGHT_SPOT;
     light->lobj = HSD_LObjLoadDesc(&light->desc);
@@ -280,20 +291,26 @@ int fn_800A402C(int slot, int flags, GXColor* color, Vec3* position, Vec3* inter
     }
     {
         HSD_WObjDesc pdesc = { 0 };
-        HSD_WObjDesc idesc = { 0 };
-        HSD_LightDesc ldesc = { 0, 0, 0, LOBJ_LIGHT_ATTN };
 
-        ldesc.flags = flags | LOBJ_TYPE_MASK;
-        ldesc.color = *color;
-        ldesc.position = &light->position;
-        ldesc.interest = &light->interest;
-        ldesc.u.attn = &light->attn;
         pdesc.pos = *position;
-        idesc.pos = *interest;
         light->position = pdesc;
-        light->interest = idesc;
-        light->attn = *attn;
-        light->desc = ldesc;
+        {
+            HSD_WObjDesc idesc = { 0 };
+
+            idesc.pos = *interest;
+            light->interest = idesc;
+            light->u.attn = *attn;
+            {
+                HSD_LightDesc ldesc = { 0, 0, 0, LOBJ_LIGHT_ATTN };
+
+                ldesc.flags = flags | LOBJ_SPOT;
+                ldesc.color = *color;
+                ldesc.position = &light->position;
+                ldesc.interest = &light->interest;
+                ldesc.u.attn = &light->u.attn;
+                light->desc = ldesc;
+            }
+        }
     }
     light->type = GAMELIGHT_SPOT_ATTN;
     light->lobj = HSD_LObjLoadDesc(&light->desc);
@@ -388,27 +405,27 @@ int fn_800A3BB0(int slot, GameLight* src)
             fn_800A3B1C(slot, flags);
             fn_800A3A9C(slot, &src->desc.color);
             fn_800A3A20(slot, &src->position.pos);
-            fn_800A3924(slot, (HSD_LightPointDesc*) &src->attn);
+            fn_800A3924(slot, &src->u.point);
             break;
         case GAMELIGHT_POINT_ATTN:
             fn_800A3B1C(slot, flags);
             fn_800A3A9C(slot, &src->desc.color);
             fn_800A3A20(slot, &src->position.pos);
-            fn_800A37EC(slot, (f32*) &src->attn);
+            fn_800A37EC(slot, (f32*) &src->u.attn);
             break;
         case GAMELIGHT_SPOT:
             fn_800A3B1C(slot, flags);
             fn_800A3A9C(slot, &src->desc.color);
             fn_800A3A20(slot, &src->position.pos);
             fn_800A39A4(slot, &src->interest.pos);
-            fn_800A3880(slot, (HSD_LightSpotDesc*) &src->attn);
+            fn_800A3880(slot, &src->u.spot);
             break;
         case GAMELIGHT_SPOT_ATTN:
             fn_800A3B1C(slot, flags);
             fn_800A3A9C(slot, &src->desc.color);
             fn_800A3A20(slot, &src->position.pos);
             fn_800A39A4(slot, &src->interest.pos);
-            fn_800A37EC(slot, (f32*) &src->attn);
+            fn_800A37EC(slot, (f32*) &src->u.attn);
             break;
         default:
             return 0;
@@ -426,16 +443,16 @@ int fn_800A3BB0(int slot, GameLight* src)
             fn_800A48BC(slot, flags, &src->desc.color, &src->position.pos);
             break;
         case GAMELIGHT_POINT:
-            fn_800A46E4(slot, flags, &src->desc.color, &src->position.pos, (HSD_LightPointDesc*) &src->attn);
+            fn_800A46E4(slot, flags, &src->desc.color, &src->position.pos, &src->u.point);
             break;
         case GAMELIGHT_POINT_ATTN:
-            fn_800A44F4(slot, flags, &src->desc.color, &src->position.pos, &src->attn);
+            fn_800A44F4(slot, flags, &src->desc.color, &src->position.pos, &src->u.attn);
             break;
         case GAMELIGHT_SPOT:
-            fn_800A4294(slot, flags, &src->desc.color, &src->position.pos, &src->interest.pos, &src->attn);
+            fn_800A4294(slot, flags, &src->desc.color, &src->position.pos, &src->interest.pos, &src->u.spot);
             break;
         case GAMELIGHT_SPOT_ATTN:
-            fn_800A402C(slot, flags, &src->desc.color, &src->position.pos, &src->interest.pos, &src->attn);
+            fn_800A402C(slot, flags, &src->desc.color, &src->position.pos, &src->interest.pos, &src->u.attn);
             break;
         default:
             return 0;

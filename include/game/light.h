@@ -40,16 +40,22 @@ typedef enum GameLightType {
 /*
  * One light slot, 0x68 bytes. The first 0x5C bytes are the descriptor that
  * HSD_LObjLoadDesc reads: desc.position / desc.interest point at the embedded
- * WObj descriptors and desc.u points at attn (HSD_LightPointDesc,
- * HSD_LightSpotDesc and HSD_LightAttn all fit in it). fn_800A3BB0 also takes a
- * GameLight as its source description, using flags, color, position, interest,
- * attn and type.
+ * WObj descriptors and desc.u points at u (HSD_LightPointDesc,
+ * HSD_LightSpotDesc or HSD_LightAttn, depending on the type). fn_800A3BB0 also
+ * takes a GameLight as its source description, using flags, color, position,
+ * interest, u and type.
  */
+typedef union GameLightParams {
+    HSD_LightPointDesc point; /* type 3 */
+    HSD_LightSpotDesc spot;   /* type 5 */
+    HSD_LightAttn attn;       /* types 4 and 6 */
+} GameLightParams;            /* size 0x18 */
+
 typedef struct GameLight {
     /* 0x00 */ HSD_LightDesc desc;
     /* 0x1C */ HSD_WObjDesc position;
     /* 0x30 */ HSD_WObjDesc interest;
-    /* 0x44 */ HSD_LightAttn attn;
+    /* 0x44 */ GameLightParams u;
     /* 0x5C */ u8 type; /* GameLightType */
     /* 0x60 */ HSD_Shadow* shadow;
     /* 0x64 */ HSD_LObj* lobj;
@@ -76,7 +82,7 @@ GameLight* fn_800A3E1C(int slot);                      /* the slot when it is in
 HSD_Shadow* fn_800A3E58(int active, int ortho, u8* rgb, u16 width, u16 height); /* allocate a shadow map */
 HSD_Shadow* fn_800A4004(int active, int ortho, u8* rgb);                        /* same, 512 x 512 */
 int fn_800A402C(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn); /* type 6 */
-int fn_800A4294(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn); /* type 5 */
+int fn_800A4294(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightSpotDesc* spot); /* type 5 */
 int fn_800A44F4(int slot, int flags, GXColor* color, Vec3* position, HSD_LightAttn* attn);                 /* type 4 */
 int fn_800A46E4(int slot, int flags, GXColor* color, Vec3* position, HSD_LightPointDesc* point);           /* type 3 */
 int fn_800A48BC(int slot, int flags, GXColor* color, Vec3* position);                                      /* type 2 */
