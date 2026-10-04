@@ -1257,9 +1257,9 @@ s32 fn_800A1DF0(s32 i, Mtx m, s32 load)
 
 void fn_800A1E80(s32 init)
 {
-    Mtx cam;
-    Mtx flip;
     Mtx ident;
+    Mtx flip;
+    Mtx cam;
     s32 i;
     GfxState* st = &lbl_801BBD74;
 
@@ -1268,6 +1268,7 @@ void fn_800A1E80(s32 init)
         fn_800A19A4(&lbl_801BC08C, (GfxBucket*)(game_arena_base + 0xC0000), 12);
     }
     fn_8008FC38();
+    i = 3;
     PSMTXIdentity(ident);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), cam);
     PSMTXIdentity(flip);
@@ -1276,7 +1277,7 @@ void fn_800A1E80(s32 init)
     fn_800A1DF0(0, cam, 0);
     fn_800A1DF0(1, ident, 0);
     fn_800A1DF0(2, flip, 0);
-    for (i = 3; i < 8; i++) {
+    for (; i < 8; i++) {
         fn_800A1DF0(i, ident, 0);
     }
     st->pos_mode = 3;
