@@ -1,3 +1,5 @@
+> **Superseded (2026-10-05):** `model.c` is now fully written (124 of 125 match); the code, `include/game/model.h` and `docs/game-structs.md` 4.16 are authoritative. Some layouts below were corrected there (the animation-length walkers are Melee's layouts; the blob shadow's `vtx_prog` is 0x9B9B9B).
+
 # model.c: groundwork for the remaining functions
 
 Recovered from the asm by the batch 2 worker (2026-10-05), which stopped before writing code. The next `model.c` worker starts at `fn_80098C28`, then the draw functions in address order, then the loaders; `fn_800979D0` and `fn_80098308` are also open. Batch 1's scorer and helpers are in `build/cw/model_tools/` (main checkout).

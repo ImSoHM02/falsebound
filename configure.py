@@ -418,6 +418,26 @@ cflags_game_deferred = [
     "-inline deferred",
 ]
 
+# game/unit_8002D674.c (region A) matches all 12 functions only with
+# -inline deferred,auto and its source in reverse address order (2026-10-05;
+# every other mode fails the .rodata pool and .bss order). main.c matches
+# under this mode too, so region A as a whole may be deferred,auto; decide when
+# the other region A units are tested.
+cflags_game_deferred_auto = [
+    *without(cflags_game, "-inline"),
+    "-inline deferred,auto",
+]
+
+# game/model.c: -inline off,deferred with its source in reverse address order
+# (2026-10-05). deferred emits functions in reverse source order and creates
+# local aggregate templates in source order (start of .rodata, reverse function
+# order); off keeps the three HSD JObj accessor copies out of line. .rodata is
+# 100% only this way (deferred alone 96.1%, off alone 28.9%).
+cflags_game_off_deferred = [
+    *without(cflags_game, "-inline"),
+    "-inline off,deferred",
+]
+
 
 def GameLib(
     lib_name: str, objects: List[Object], cflags: List[str] = cflags_game
@@ -922,7 +942,7 @@ config.libs = [
             Object(Matching, "game/main.c"),
             Object(NonMatching, "game/unit_800060C8.c"),
             Object(NonMatching, "game/unit_80026718.c"),
-            Object(NonMatching, "game/unit_8002D674.c"),
+            Object(Matching, "game/unit_8002D674.c", cflags=cflags_game_deferred_auto),
         ],
         cflags=cflags_game_a,
     ),
@@ -937,8 +957,8 @@ config.libs = [
             Object(Matching, "game/pad.c"),
             Object(Matching, "game/camera.c"),
             Object(Matching, "game/unit_80094AD8.c"),
-            Object(NonMatching, "game/model.c"),
-            Object(NonMatching, "game/unit_8009C110.c"),
+            Object(NonMatching, "game/model.c", cflags=cflags_game_off_deferred),
+            Object(NonMatching, "game/unit_8009C110.c", cflags=cflags_game_deferred),
             Object(NonMatching, "game/gxstate.c"),
             Object(Matching, "game/math.c"),
             Object(Matching, "game/unit_800A2BA8.c"),
