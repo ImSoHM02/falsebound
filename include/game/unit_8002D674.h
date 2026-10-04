@@ -1,0 +1,221 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * Mission hub scene (SCENE_HUB = 5, src/game/unit_8002D674.c,
+ * 0x8002D674-0x800301B0). The hub is the story map shown between missions: a
+ * background picture with up to 20 location icons that the story script
+ * switches on and off, dialogue and movies run by a small script interpreter,
+ * a START/A/Y/Z menu (start the mission, open the card menu, sound options,
+ * save) and the sound options window. Its state is one 0x2B8 byte block at
+ * 0x80195DC8 made of four objects: the scene state (HubScene), the script
+ * context (HubScript, 0x80195F7C), two menu panels and a panel selector.
+ */
+#ifndef GAME_UNIT_8002D674_H
+#define GAME_UNIT_8002D674_H
+
+#include <dolphin/types.h>
+#include <dolphin/gx/GXStruct.h>
+#include <game/card.h>
+#include <game/dvd_file.h>
+#include <game/gxstate.h>
+
+/* Bits of HubScene.flags (tested with TestBit). */
+#define HUBFLAG_START_MISSION 0x00000001 /* bit 0: push the map scene for the selected mission */
+#define HUBFLAG_OPEN_CARDS 0x00000400    /* bit 10: push the card menu (scene 1) */
+#define HUBFLAG_TO_TITLE 0x00000800      /* bit 11: replace with the title scene (scene 8) */
+#define HUBFLAG_SAVE_A 0x00040000        /* bit 18: start the memory card save screen, mode 0 */
+#define HUBFLAG_SAVE_B 0x00080000        /* bit 19: start the memory card save screen, mode 1 */
+#define HUBFLAG_AFTER_FADE 0x80000000    /* bit 31: set together with the save flags */
+
+/* Widgets switched on by flag bits 0 (panel/window active), 14 (fade out) and 15 (fade in). */
+#define HUBWIN_ACTIVE 0x00000001
+#define HUBWIN_OPENING 0x00004000 /* bit 14 */
+#define HUBWIN_CLOSING 0x00008000 /* bit 15 */
+#define HUBWIN_OPEN_SOUND 0x00000002 /* bit 1: options window opened, snapshot the settings */
+#define HUBWIN_CANCEL_SOUND 0x00000004 /* bit 2: options window cancelled, restore the settings */
+
+/* Full-screen fade overlay drawn by fn_8002ACF0. */
+typedef struct HubFade {
+    /* 0x00 */ u32 flags; /* bit 0 active, bit 14 fading in (alpha counts down), bit 15 fading out (counts up) */
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u8 rgb[3]; /* colour */
+    /* 0x0B */ u8 alpha;  /* current alpha 0..0x80 */
+    /* 0x0C */ u8 step;   /* alpha change per frame */
+    /* 0x0D */ u8 pad[3];
+} HubFade;                /* size 0x10 */
+
+/*
+ * Sprite2D (hud.h) with the three byte fields at +0xE..+0x13 named: the
+ * arguments of the image lookup fn_8008FC84(group, index, sub).
+ */
+typedef struct HubSprite {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ u32 draw_count;
+    /* 0x08 */ GameTexImage** image;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 blend;
+    /* 0x0E */ u8 group;
+    /* 0x0F */ u8 index;
+    /* 0x10 */ s32 sub;
+    /* 0x14 */ f32 u0;
+    /* 0x18 */ f32 v0;
+    /* 0x1C */ f32 u1;
+    /* 0x20 */ f32 v1;
+    /* 0x24 */ u8 color[4];
+    /* 0x28 */ f32 x;
+    /* 0x2C */ f32 y;
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ f32 w;
+    /* 0x38 */ f32 h;
+} HubSprite; /* size 0x3C */
+
+/* Gradient bar of the sound options window: four coloured vertices (the volume gauge). */
+typedef struct HubBar {
+    /* 0x00 */ u32 flags; /* 0x180000 */
+    /* 0x04 */ u32 draw_count;
+    /* 0x08 */ u8 blend;
+    /* 0x09 */ u8 c[4][4]; /* vertex colours RGBA, packed from +9 */
+    /* 0x19 */ u8 pad19[3];
+    /* 0x1C */ struct {
+        f32 x, y, z;
+    } v[4];
+} HubBar; /* size 0x4C */
+
+/*
+ * Menu panel with up to six rows (an icon, a message and its glyph count),
+ * drawn by fn_8002B8A0, built by fn_8002BC50 / fn_8002BBE4. The hub keeps two
+ * and flips between them (HubScene hub_panel_cur) so the old one can slide out.
+ */
+typedef struct HudPanel {
+    /* 0x00 */ u32 flags; /* bit 0 draw, bits 20..24 row i fully slid in, bit 31 restart the slide */
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 y;
+    /* 0x10 */ u32 unk10;
+    /* 0x14 */ u32 unk14;
+    /* 0x18 */ u8 rgb[3];
+    /* 0x1B */ u8 alpha;
+    /* 0x1C */ s32 icon[6];
+    /* 0x34 */ s32 len[6]; /* glyph count of msg[i], 0 = row unused */
+    /* 0x4C */ u16 msg[6];
+} HudPanel; /* size 0x58 */
+GAME_STATIC_ASSERT(assert_sizeof_HudPanel, sizeof(HudPanel) == 0x58);
+
+/* One command of a script (ScriptCmd of map.h) seen as the hub interpreter reads it. */
+typedef struct HubCmd {
+    /* 0x00 */ u8 kind;
+    /* 0x01 */ u8 op;
+    /* 0x02 */ union {
+        u16 w[7];
+        u8 b[14];
+    } arg;
+} HubCmd; /* size 0x10 */
+
+/* Script interpreter context (MapScriptCtx of map.h): the same object is used by the map scene. */
+typedef struct HubScript {
+    /* 0x00 */ u32 wait;       /* frames left for the wait opcode */
+    /* 0x04 */ s32 mode;       /* 2 while a story event runs */
+    /* 0x08 */ u32 pc;         /* index of the current command */
+    /* 0x0C */ s32 sp;         /* depth of the return stack */
+    /* 0x10 */ HubCmd* cmd;    /* current command */
+    /* 0x14 */ u16 stack[4];   /* return stack, command offsets */
+    /* 0x1C */ u8 flag[16];
+    /* 0x2C */ s32 entry_a;    /* command index of the first entry point of the script header */
+    /* 0x30 */ s32 entry_b;
+    /* 0x34 */ u8 pad34[8];
+} HubScript;                   /* size 0x3C */
+GAME_STATIC_ASSERT(assert_sizeof_HubScript, sizeof(HubScript) == 0x3C);
+GAME_STATIC_ASSERT(assert_HubScript_cmd, GAME_OFFSETOF(HubScript, cmd) == 0x10);
+GAME_STATIC_ASSERT(assert_HubScript_flag, GAME_OFFSETOF(HubScript, flag) == 0x1C);
+
+/* The mission hub scene state, 0x80195DC8 (first object of the unit's .bss). */
+typedef struct HubScene {
+    /* 0x000 */ u32 flags;      /* HUBFLAG_* */
+    /* 0x004 */ u32 unk4;
+    /* 0x008 */ u32 timer;      /* frames since the intro text appeared */
+    /* 0x00C */ u32 unkC;
+    /* 0x010 */ s32 mode;       /* 0 menu, 1 saving, 2 options, 4 intro text, 7 and 9 loading a movie */
+    /* 0x014 */ s32 unk14;
+    /* 0x018 */ s32 story;      /* GameData.story 0..2 */
+    /* 0x01C */ s32 mission;    /* GameData.mission */
+    /* 0x020 */ u16 stage;      /* stage number of the current mission (fn_800A523C) */
+    /* 0x022 */ u8 ui_alpha;    /* fade level of the screen frame and labels */
+    /* 0x023 */ u8 text_alpha;  /* fade level of the intro text */
+    /* 0x024 */ HubFade fade;
+    /* 0x034 */ HubSprite bg;   /* background picture */
+    /* 0x070 */ u8 pad70[4];
+    /* 0x074 */ s32 unk74;
+    /* 0x078 */ s32 unk78;
+    /* 0x07C */ u32 icon_mask;  /* which of the 20 location icons are shown (script opcodes 37 and 38) */
+    /* 0x080 */ u8 blink;       /* alpha of the location icons, pulses with the frame counter */
+    /* 0x081 */ u8 pad81[3];
+    /* 0x084 */ HubSprite icon; /* the sprite drawn once for every shown location icon */
+    /* 0x0C0 */ u8 padC0[4];
+    /* 0x0C4 */ u32 info_flags; /* info window (message 0x583) */
+    /* 0x0C8 */ u32 unkC8;
+    /* 0x0CC */ s32 info_x;
+    /* 0x0D0 */ s32 info_y;
+    /* 0x0D4 */ s32 info_w;
+    /* 0x0D8 */ s32 info_h;
+    /* 0x0DC */ u8 padDC;
+    /* 0x0DD */ u8 info_alpha;
+    /* 0x0DE */ u16 info_msg;
+    /* 0x0E0 */ u32 opt_flags;  /* sound options window, HUBWIN_* */
+    /* 0x0E4 */ u32 unkE4;
+    /* 0x0E8 */ s32 opt_x;
+    /* 0x0EC */ s32 opt_y;
+    /* 0x0F0 */ s32 opt_w;
+    /* 0x0F4 */ s32 opt_h;
+    /* 0x0F8 */ s32 saved_se_vol;
+    /* 0x0FC */ s32 saved_bgm_vol;
+    /* 0x100 */ s32 saved_stereo;
+    /* 0x104 */ u8 opt_row;     /* selected row 0..3: stereo/mono, BGM volume, SE volume, subtitles */
+    /* 0x105 */ u8 opt_stereo;  /* 1 - GameData stereo setting */
+    /* 0x106 */ u8 opt_alpha;
+    /* 0x107 */ u8 opt_sub;
+    /* 0x108 */ u8 saved_sub;
+    /* 0x109 */ u8 pad109[3];
+    /* 0x10C */ HubBar bar[2];  /* the two volume bars */
+    /* 0x1A4 */ u32 flags2;
+    /* 0x1A8 */ u8 pad1A8[0xC];
+} HubScene;                     /* size 0x1B4 */
+GAME_STATIC_ASSERT(assert_sizeof_HubScene, sizeof(HubScene) == 0x1B4);
+GAME_STATIC_ASSERT(assert_HubScene_bg, GAME_OFFSETOF(HubScene, bg) == 0x34);
+GAME_STATIC_ASSERT(assert_HubScene_icon, GAME_OFFSETOF(HubScene, icon) == 0x84);
+GAME_STATIC_ASSERT(assert_HubScene_info_flags, GAME_OFFSETOF(HubScene, info_flags) == 0xC4);
+GAME_STATIC_ASSERT(assert_HubScene_opt_flags, GAME_OFFSETOF(HubScene, opt_flags) == 0xE0);
+GAME_STATIC_ASSERT(assert_HubScene_opt_row, GAME_OFFSETOF(HubScene, opt_row) == 0x104);
+GAME_STATIC_ASSERT(assert_HubScene_bar, GAME_OFFSETOF(HubScene, bar) == 0x10C);
+GAME_STATIC_ASSERT(assert_HubScene_flags2, GAME_OFFSETOF(HubScene, flags2) == 0x1A4);
+
+/* The 20 location icons of the hub picture (the .data table at 0x80182330). */
+typedef struct HubIcon {
+    /* 0x00 */ u16 x;
+    /* 0x02 */ u16 y;
+    /* 0x04 */ u8 image; /* image index in group 0, category 2 */
+    /* 0x05 */ u8 pad;
+} HubIcon;               /* size 6 */
+#define HUB_ICON_COUNT 20
+
+extern HubScene lbl_80195DC8;
+extern HubScript lbl_80195F7C;
+
+/* Prototypes of this unit. */
+void fn_8002D674(void);  /* the intro text with a drop shadow */
+void fn_8002D8F8(void);  /* sound options window */
+void fn_8002E050(void);  /* options window init */
+void fn_8002E1C4(void);  /* pad input of the menu and the options window */
+void fn_8002E738(void);  /* script interpreter, one command */
+void fn_8002F0EC(DvdRequest* req, int ok); /* script file loaded callback */
+HubScript* fn_8002F1CC(void); /* script context accessor (used by the map scene) */
+void fn_8002F1D8(void);  /* scene exit */
+void fn_8002F200(void);  /* scene update */
+void fn_8002F4F4(void);  /* scene HUD pass */
+void fn_8002FDA8(void);  /* scene 3D pass, empty */
+void fn_8002FDAC(void);  /* scene enter */
+
+#endif /* GAME_UNIT_8002D674_H */
