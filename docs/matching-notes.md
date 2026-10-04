@@ -233,3 +233,12 @@ Lessons from `game/save.c` (20 functions, 19 match, 2026-10-05):
 - **`x / 2.0f` for the half-extents.** It gives the 0.5 constant in the pool before the first `504.0f` and the `fmuls f27, f23, f0` operand order; `x * 0.5f` does not.
 - **FP temps shared by three copies of a block.** Named function-scope temps (`ly`, `rx`) merge into one web with one register; writing the repeated sub-expressions inline (CSE temps) gave the target's per-branch register choices (`fn_800D3834`: 509 diff words to 27). Inline `64.0f - half_w` (CSE temp) rather than a named local gave f29 for it.
 - **Two identical `lfs` in an if/else on `choice` are real:** `if (c == -1 || c == 1) min_h = 96.0f; else min_h = 96.0f;` produces the duplicated load.
+
+### `game/light.c` lessons (2026-10-05)
+
+- **This unit is `-inline deferred` with the source in reverse address order.** The `.rodata` layout proves it: auto-struct templates (`HSD_LightDesc d = {0}` etc., copied from rodata) come first in reverse function order, then the float/string pool in forward function order, and `.text` forward. `-inline deferred` emits functions (and templates) in reverse source order; a unit written bottom-up (init first, creators type 0..6, then setters, then the render pass last) reproduces all of it. It needs `extra_cflags=["-inline deferred"]` on the object. A helper that is emitted after its user in `.text` must be defined *before* the user in the source, and must be a plain (non-`inline`) function, or `deferred` inlines it.
+- **Struct locals initialised from constants are copied at the point of declaration.** Put them in nested blocks in the order the original copies them (`{ HSD_WObjDesc p = {0}; ...; { HSD_LightDesc l = ...; } }`); the dead stack stores and register order of the seven light creators then match first try.
+- **`if (f)` is not `if (f != 0.0f)`** for a float: the former compiles to `fcmpu f1,f0` (value first), the latter constant first.
+- **An enum-typed ternary (`c ? ENUM_A : ENUM_B`) compiles to a branch; an int ternary of constants 2/3 compiles to neg/or/srawi/addi.**
+- **A struct with an `f64` member gets 8-byte stack alignment**, which is how the 2D quad command (0x48 bytes, aligned 8) was found.
+- **Register allocation of loop temporaries depends on variable reuse.** Merging `positional` into the fill-loop counter `i` took `fn_800A2C40` from 70 to 55 differing words, and a random search over which logical variable each live range uses reached 37. The original reused a few generic `int` locals across loops.
