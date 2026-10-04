@@ -16,7 +16,7 @@ int snprintf(char* s, size_t n, const char* format, ...);
 /* From game/card_data.c (not matched yet). */
 int fn_800A55C0(int id);
 
-int lbl_8018AD90 = 2;
+AssetLoadMode lbl_8018AD90 = { 2, 0 };
 
 /* printf formats of the loose files, by kind. */
 const char* lbl_8018AD98[9] = {
@@ -279,7 +279,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
 
     switch (kind) {
     case 0:
-        if (lbl_8018AD90 != 0) {
+        if (lbl_8018AD90.mode != 0) {
             if (sub >= 7) {
                 return 0;
             }
@@ -350,7 +350,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
             id = 0x362;
             break;
         }
-        if (lbl_8018AD90 != 0) {
+        if (lbl_8018AD90.mode != 0) {
             int index = fn_800A55C0(id);
 
             if (index > 0xBB) {
@@ -368,7 +368,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         if (id < 0 || id >= 0x17) {
             return 0;
         }
-        if (lbl_8018AD90 != 0) {
+        if (lbl_8018AD90.mode != 0) {
             size = 0x1240;
             offset = id * 0x1240;
             path = (char*)lbl_8018ADBC[kind];
@@ -378,7 +378,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         }
         break;
     case 3:
-        if (lbl_8018AD90 != 0) {
+        if (lbl_8018AD90.mode != 0) {
             int index;
 
             switch (id) {
@@ -421,7 +421,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         }
         break;
     case 4:
-        if (lbl_8018AD90 != 0) {
+        if (lbl_8018AD90.mode != 0) {
             if (sub >= 1) {
                 return 0;
             }
@@ -442,7 +442,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         if (id < 0 || id >= 0x39) {
             return 0;
         }
-        if (lbl_8018AD90 != 0) {
+        if (lbl_8018AD90.mode != 0) {
             size = 0x1840;
             offset = id * 0x1840;
             path = (char*)lbl_8018ADBC[kind];
@@ -452,7 +452,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         }
         break;
     case 6:
-        if (lbl_8018AD90 != 0) {
+        if (lbl_8018AD90.mode != 0) {
             size = 0x1840;
             if (sub >= 10) {
                 if (id < 0 || id >= 8) {

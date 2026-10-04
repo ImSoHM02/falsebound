@@ -113,13 +113,19 @@ typedef struct AssetState {
 extern AssetState lbl_801B7478;
 
 /*
- * The loader mode at 0x8018AD90 (.data, initial value 2). Nonzero: the assets
- * are read out of the big archive files (Texture/*.MRG, Model/MONSTER.MRG) at
- * fixed offsets, which is how the retail disc is laid out. Zero: every asset
- * is a loose file (Texture/<dir>/<name>.tpl, m%03d.dat), which is how the
- * original development build worked. model.c reads it too.
+ * The loader mode at 0x8018AD90 (.data, 8 bytes, initial value {2, 0}). mode nonzero:
+ * the assets are read out of the big archive files (Texture/*.MRG, Model/MONSTER.MRG) at
+ * fixed offsets, which is how the retail disc is laid out. mode zero: every asset is a
+ * loose file (Texture/<dir>/<name>.tpl, m%03d.dat), which is how the original
+ * development build worked. model.c and the effect code read it too (as a plain int at
+ * this address). Nothing reads the second word; it only keeps the next table 8-aligned.
  */
-extern int lbl_8018AD90;
+typedef struct AssetLoadMode {
+    /* 0x0 */ int mode;
+    /* 0x4 */ int reserved;
+} AssetLoadMode;
+
+extern AssetLoadMode lbl_8018AD90;
 
 /* Wrap and filter modes of a texture packed as four nibbles (two bytes), the optional override of fn_8008F8D4. */
 typedef struct AssetTexMode {
