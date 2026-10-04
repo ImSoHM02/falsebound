@@ -1,5 +1,5 @@
 # User-supplied game data (never commit)
-game/
+/game/
 *.iso
 *.dol
 *.rel
