@@ -16,10 +16,11 @@ int assign_reg(int num, UNUSED u32* arg1, HSD_TExpDag* list, const int* order)
     HSD_TExpDag* dag_entry;
     int idx;
     int i;
-    int j;
     int min_color_reg = 4;
     int min_alpha_reg = 4;
     int ref_count;
+    int j;
+    HSD_TETev* tev2;
     PAD_STACK(4);
 
     for (idx = num - 1; idx >= 0; idx--) {
@@ -39,13 +40,13 @@ int assign_reg(int num, UNUSED u32* arg1, HSD_TExpDag* list, const int* order)
             }
         }
 
-        tev = dag_entry->tev;
-        ref_count = tev->c_ref;
+        tev2 = dag_entry->tev;
+        ref_count = tev2->c_ref;
         if (ref_count > 0) {
             for (j = 3; j >= 0; j--) {
                 if (color_refs[j] == 0) {
                     color_refs[j] = ref_count;
-                    tev->c_dst = j;
+                    tev2->c_dst = j;
                     if (min_color_reg > j) {
                         min_color_reg = j;
                     }
@@ -53,12 +54,12 @@ int assign_reg(int num, UNUSED u32* arg1, HSD_TExpDag* list, const int* order)
                 }
             }
         }
-        ref_count = tev->a_ref;
+        ref_count = tev2->a_ref;
         if (ref_count > 0) {
             for (j = 3; j >= 0; j--) {
                 if (alpha_refs[j] == 0) {
                     alpha_refs[j] = ref_count;
-                    tev->a_dst = j;
+                    tev2->a_dst = j;
                     if (min_alpha_reg > j) {
                         min_alpha_reg = j;
                     }
@@ -945,23 +946,6 @@ static inline bool MulToScale(int mul, u8* scale)
     return true;
 }
 
-static inline int BiasToInt(int bias)
-{
-    int v;
-    switch (bias) {
-    case 1:
-        v = 1;
-        break;
-    case 2:
-        v = -1;
-        break;
-    default:
-        v = 0;
-        break;
-    }
-    return v;
-}
-
 static inline bool IntToBias(int v, u8* bias)
 {
     switch (v) {
@@ -984,23 +968,6 @@ static inline bool CalcScale(u8 s1, u8 s2, u8* out)
     return MulToScale(ScaleMul(s1) * ScaleMul(s2) / 2, out);
 }
 
-static inline bool CalcBias(u8 child_bias, u8 bias, int op, u8* out)
-{
-    int v = BiasToInt(child_bias);
-    if (op == GX_TEV_SUB) {
-        v = -v;
-    }
-    switch (bias) {
-    case 1:
-        v += 1;
-        break;
-    case 2:
-        v -= 1;
-        break;
-    }
-    return IntToBias(v, out);
-}
-
 int SimplifyByMerge(HSD_TExp* arg0)
 {
     HSD_TExp* child;
@@ -1008,6 +975,7 @@ int SimplifyByMerge(HSD_TExp* arg0)
     int merged;
     int i;
     int conflict;
+    int v;
     u8 type3;
     u8 type0;
     u8 sel0;
@@ -1077,10 +1045,38 @@ int SimplifyByMerge(HSD_TExp* arg0)
             arg0->tev.c_in[3] = tmp_c;
 merge_ca:
             if (child->tev.c_scale == 0) {
-                if (!CalcBias(child->tev.c_bias, arg0->tev.c_bias,
-                              arg0->tev.c_op, &new_bias))
                 {
-                    goto end_ca;
+                    int cb;
+                    int op;
+                    int ab;
+                    cb = child->tev.c_bias;
+                    ab = arg0->tev.c_bias;
+                    op = arg0->tev.c_op;
+                    switch (cb) {
+                    case 1:
+                        v = 1;
+                        break;
+                    case 2:
+                        v = -1;
+                        break;
+                    default:
+                        v = 0;
+                        break;
+                    }
+                    if (op == GX_TEV_SUB) {
+                        v = -v;
+                    }
+                    switch (ab) {
+                    case 1:
+                        v += 1;
+                        break;
+                    case 2:
+                        v -= 1;
+                        break;
+                    }
+                    if (!IntToBias(v, &new_bias)) {
+                        goto end_ca;
+                    }
                 }
                 new_scale = arg0->tev.c_scale;
             } else {
@@ -1174,8 +1170,33 @@ end_ca:
             {
                 goto end_cd;
             }
-            if (!CalcBias(child->tev.c_bias, arg0->tev.c_bias, 0, &new_bias)) {
-                goto end_cd;
+            {
+                int cb;
+                int ab;
+                cb = child->tev.c_bias;
+                ab = arg0->tev.c_bias;
+                switch (cb) {
+                case 1:
+                    v = 1;
+                    break;
+                case 2:
+                    v = -1;
+                    break;
+                default:
+                    v = 0;
+                    break;
+                }
+                switch (ab) {
+                case 1:
+                    v += 1;
+                    break;
+                case 2:
+                    v -= 1;
+                    break;
+                }
+                if (!IntToBias(v, &new_bias)) {
+                    goto end_cd;
+                }
             }
             new_scale = arg0->tev.c_scale;
         } else {
@@ -1256,10 +1277,38 @@ end_cd:
             arg0->tev.a_in[3] = tmp_a;
 merge_aa:
             if (child->tev.a_scale == 0) {
-                if (!CalcBias(child->tev.a_bias, arg0->tev.a_bias,
-                              arg0->tev.a_op, &new_bias))
                 {
-                    goto end_aa;
+                    int cb;
+                    int op;
+                    int ab;
+                    cb = child->tev.a_bias;
+                    ab = arg0->tev.a_bias;
+                    op = arg0->tev.a_op;
+                    switch (cb) {
+                    case 1:
+                        v = 1;
+                        break;
+                    case 2:
+                        v = -1;
+                        break;
+                    default:
+                        v = 0;
+                        break;
+                    }
+                    if (op == GX_TEV_SUB) {
+                        v = -v;
+                    }
+                    switch (ab) {
+                    case 1:
+                        v += 1;
+                        break;
+                    case 2:
+                        v -= 1;
+                        break;
+                    }
+                    if (!IntToBias(v, &new_bias)) {
+                        goto end_aa;
+                    }
                 }
                 new_scale = arg0->tev.a_scale;
             } else {
@@ -1340,8 +1389,33 @@ end_aa:
             {
                 goto end_ad;
             }
-            if (!CalcBias(child->tev.a_bias, arg0->tev.a_bias, 0, &new_bias)) {
-                goto end_ad;
+            {
+                int cb;
+                int ab;
+                cb = child->tev.a_bias;
+                ab = arg0->tev.a_bias;
+                switch (cb) {
+                case 1:
+                    v = 1;
+                    break;
+                case 2:
+                    v = -1;
+                    break;
+                default:
+                    v = 0;
+                    break;
+                }
+                switch (ab) {
+                case 1:
+                    v += 1;
+                    break;
+                case 2:
+                    v -= 1;
+                    break;
+                }
+                if (!IntToBias(v, &new_bias)) {
+                    goto end_ad;
+                }
             }
             new_scale = arg0->tev.a_scale;
         } else {
@@ -1499,6 +1573,7 @@ alpha:
 
 int HSD_TExpSimplify(HSD_TExp* texp)
 {
+    HSD_TExp* cur;
     int res = false;
     if (HSD_TExpGetType(texp) != HSD_TE_TEV) {
         return false;
@@ -1509,10 +1584,10 @@ int HSD_TExpSimplify(HSD_TExp* texp)
     if (SimplifyThis(texp) != 0) {
         res = true;
     }
-    if (SimplifyByMerge(texp) != 0) {
+    if (SimplifyByMerge(cur = texp) != 0) {
         res = true;
     }
-    fn_8008E014(texp);
+    fn_8008E014(cur);
     return res;
 }
 
