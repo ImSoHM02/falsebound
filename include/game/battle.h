@@ -66,8 +66,7 @@ typedef struct BattleSide {
     /* 0x0E0 */ MonsterStats stats_tmp;  /* scratch result of fn_800A5CFC (battle AI / preview) */
     /* 0x0FA */ u8 unkFA;
     /* 0x0FB */ u8 unkFB;
-    /* 0x0FC */ u32 unkFC;
-    /* 0x100 */ u32 unk100;
+    /* 0x0FC */ MarshalRec marshal;     /* copy of the leading marshal's record, drawn by fn_800B1C28 */
     /* 0x104 */ u32 unk104;
     /* 0x108 */ u32 unk108;
     /* 0x10C */ u16 unk10C;
@@ -76,6 +75,7 @@ typedef struct BattleSide {
     /* 0x111 */ u8 unk111[3];
 } BattleSide;                          /* size 0x114 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
+GAME_STATIC_ASSERT(assert_BattleSide_marshal, GAME_OFFSETOF(BattleSide, marshal) == 0xFC);
 GAME_STATIC_ASSERT(assert_BattleSide_stats_tmp, GAME_OFFSETOF(BattleSide, stats_tmp) == 0xE0);
 GAME_STATIC_ASSERT(assert_BattleSide_model_slot, GAME_OFFSETOF(BattleSide, model_slot) == 0xD2);
 GAME_STATIC_ASSERT(assert_BattleSide_flags110, GAME_OFFSETOF(BattleSide, flags110) == 0x110);

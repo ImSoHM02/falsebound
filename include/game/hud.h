@@ -1,0 +1,58 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * The 2D (HUD) drawing layer. Every screen builds its HUD from sprites that
+ * are drawn by fn_8002B1D4 and fn_800A0C3C. This is the place to hook for
+ * widescreen anchoring: all HUD placement goes through these coordinates.
+ */
+#ifndef GAME_HUD_H
+#define GAME_HUD_H
+
+#include <dolphin/types.h>
+#include <game/card.h>
+
+/*
+ * The HUD camera is slot 1 of the camera table (CamSlot at 0x801BA8B4 + 0x6C).
+ * Its descriptor template (0x800EC328) is an orthographic camera with
+ * viewport and scissor 640 x 480, near 0.1, far 16384 and bounds
+ * left -320, right 320, top 240, bottom -240, i.e. the 4:3 screen is fixed at
+ * build time. The bounds live at CamSlot[1] + 0x30 (top), +0x34 (bottom),
+ * +0x38 (left) and +0x3C (right) as f32 after initialisation by fn_80094584.
+ */
+#define HUD_WIDTH 640
+#define HUD_HEIGHT 480
+
+/*
+ * Textured quad of the HUD (the "sprite" the game builds on the stack or keeps
+ * inside widgets), read by fn_8002B1D4 which sets up the GX state and then
+ * calls the draw primitive fn_800A0C3C. Only the fields read by the draw
+ * function are listed. Widgets embed it at the start (their first word, bit 0,
+ * is tested as "active" everywhere) and add their own state after +0x3C.
+ * Confidence: medium (field meaning inferred from the single consumer).
+ */
+typedef struct Sprite2D {
+    /* 0x00 */ u32 flags;          /* 0x80000: drawn through fn_800A0C3C; bit 15: second argument of fn_8009F7DC; bit 0 on widgets: active */
+    /* 0x04 */ u32 draw_count;     /* incremented every time the sprite is drawn */
+    /* 0x08 */ void* image;        /* image descriptor from fn_8008FC84(group, index, ...), width/height u16 at +0/+2 of the pointee */
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 blend;           /* blend mode id for fn_8009FA6C */
+    /* 0x0E */ u8 unkE[6];
+    /* 0x14 */ f32 u0;             /* texture coordinates */
+    /* 0x18 */ f32 v0;
+    /* 0x1C */ f32 u1;
+    /* 0x20 */ f32 v1;
+    /* 0x24 */ u8 color[4];        /* RGBA, 0x80 = neutral */
+    /* 0x28 */ f32 x;              /* top-left corner */
+    /* 0x2C */ f32 y;
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ f32 w;
+    /* 0x38 */ f32 h;
+} Sprite2D;
+GAME_STATIC_ASSERT(assert_Sprite2D_color, GAME_OFFSETOF(Sprite2D, color) == 0x24);
+GAME_STATIC_ASSERT(assert_Sprite2D_w, GAME_OFFSETOF(Sprite2D, w) == 0x34);
+
+#endif /* GAME_HUD_H */
