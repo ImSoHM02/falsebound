@@ -1054,7 +1054,7 @@ game/fog.c:
 	.rodata     start:0x80159100 end:0x80159118
 	.bss        start:0x801BCA00 end:0x801BCA80
 
-game/item.c:
+game/card_data.c:
 	.text       start:0x800A4F74 end:0x800A8684
 	.rodata     start:0x80159118 end:0x80179210
 	.data       start:0x8018C380 end:0x8018C3E8
@@ -1086,7 +1086,7 @@ game/unit_800C204C.c:
 	.data       start:0x8018C950 end:0x8018CBA0
 	.bss        start:0x801BFC00 end:0x801C1060
 
-game/sound.c:
+game/sound_if.c:
 	.text       start:0x800CA3C4 end:0x800CAF74
 	.rodata     start:0x8017ACE8 end:0x8017AD20
 	.data       start:0x8018CBA0 end:0x8018CBB0
