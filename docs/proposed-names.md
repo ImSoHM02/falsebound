@@ -199,3 +199,89 @@ Proposed unit name: `game/fade.c` (its own module: own state, own init as the la
 | `fn_800A2A30` / `fn_800A2A64` | `math_mtx_scale_apply` (REL-only, in `force_active`) / `math_mtx_scale` |
 | `fn_800A2A90` / `fn_800A2ACC` / `fn_800A2B58` | `math_mtx_look_dir` / `math_dir_to_euler` / `math_atan2` |
 | `fn_800A2BA8` / `lbl_801BC098` | `particle_init` / `particle_work` (`u8[0x620]`) |
+
+## asset_path.c (TPL texture registry)
+
+| Symbol | Proposed |
+|---|---|
+| `fn_8008F8D4` / `fn_8008FB24` / `fn_8008FC38` | `Asset_BindTexture` / `Asset_AllocTexMap` / `Asset_ResetTexMaps` |
+| `fn_8008FC84` / `fn_8008FD14` / `fn_8008FDBC` | `Asset_GetImage` / `Asset_Release` / `Tpl_Unpack` |
+| `fn_8008FE98` / `fn_8008FF08` / `fn_8009005C` | `Asset_OnLoaded` / `Asset_LoadFile` / `Asset_Load` |
+| `fn_80090654` / `fn_80090724` | `Asset_OnPictureArchiveLoaded` / `Asset_LoadPictureArchive` |
+| `fn_80090790` / `fn_8009087C` / `fn_80090918` | `Asset_Free` / `Asset_NewEntry` / `Game_Memset` |
+| `fn_80090970` / `fn_800909F0` / `fn_80090AA8` / `fn_80090B94` | `Asset_FindLoaded` / `Asset_Find` / `Asset_Register` / `Asset_Init` |
+| `lbl_801B7478` / `lbl_8018AD90` | `asset_state` / `asset_load_mode` |
+| `lbl_8018AD98` / `lbl_8018ADBC` | `asset_path_formats` / `asset_archive_names` |
+| `lbl_8018ADE0` / `lbl_8018AE00` / `lbl_8018AE28` | `asset_system_offsets` / `asset_event_offsets` / `asset_effect_offsets` |
+| `lbl_800EBFE0` | `float_magic_2p52` (8 bytes; `symbols.txt` wrongly sizes it 0x118, the rest is nine path strings from `0x800EBFE8`) |
+
+## sound_if.c
+
+| Symbol | Proposed |
+|---|---|
+| `fn_800CA3C4` / `fn_800CA43C` | `Snd_Resume` / `Snd_Pause` |
+| `fn_800CA4B4` / `fn_800CA4F4` | `Snd_GetVolA` / `Snd_SetVolA` (0x9nbb family, probably the SE slider) |
+| `fn_800CA574` / `fn_800CA5B4` | `Snd_GetVolB` / `Snd_SetVolB` (0x8nbb family) |
+| `fn_800CA634` / `fn_800CA674` | `Snd_GetStereo` / `Snd_SetStereo` |
+| `fn_800CA6C4` / `fn_800CA714` / `fn_800CA764` | `Snd_Fade` / `Snd_Play` / `Snd_IsDone` |
+| `fn_800CA7BC` / `fn_800CA814` | `Snd_PlayInGroup` / `Snd_GroupLoaded` |
+| `fn_800CA88C` / `fn_800CA944` | `Snd_GetCues` / `Snd_LoadCues` |
+| `fn_800CAAFC` / `fn_800CAB1C` / `fn_800CABE8` | `Snd_LoadBank` / `Snd_SetGroupBank` / `Snd_IsActive` |
+| `fn_800CAC0C` / `fn_800CAC84` / `fn_800CAD98` / `fn_800CAE14` | `Snd_Shutdown` / `Snd_Poll` / `Snd_Init` / `Snd_ResetState` |
+| `lbl_801C1060` / `lbl_8018CBA0` | `snd_if` / `snd_cue_stems` |
+
+## unit_8002D674.c (mission hub scene)
+
+Proposed unit name: `game/hub.c`. Replace dtk's two `.bss` symbols (`0x80195DC8` size 0x1B4 and the 0x104 one) with the five objects listed in `docs/game-structs.md` 4.15.
+
+| Symbol | Proposed |
+|---|---|
+| `fn_8002D674` / `fn_8002D8F8` / `fn_8002E050` | `Hub_DrawIntroText` / `Hub_DrawOptions` / `Hub_InitOptions` |
+| `fn_8002E1C4` / `fn_8002E738` / `fn_8002F0EC` | `Hub_UpdateMenu` / `Hub_ScriptStep` / `Hub_OnScriptLoaded` |
+| `fn_8002F1CC` / `fn_8002F1D8` / `fn_8002F200` | `Hub_GetScript` / `Hub_Exit` / `Hub_Update` |
+| `fn_8002F4F4` / `fn_8002FDA8` / `fn_8002FDAC` | `Hub_DrawHud` / `Hub_Draw3D` (empty) / `Hub_Enter` |
+| `0x80195DC8` / `0x80195F7C` / `0x80195FB8` / `0x80196068` / `0x8019606C` | `g_hub` / `g_hub_script` / `hub_panel` / `hub_panel_cur` / `hub_icon_state` |
+| `0x80182330` | `g_hub_icons` |
+
+Prototype notes: `fn_800ACB0C(style, x, y, w, h, alpha)` and `fn_800ABB84(id, x, y, sx, sy, alpha)` take alpha last (`save.c` declares alpha second; same code only because it passes a constant: unify). `fn_8002CC58`/`fn_8002CBC8` are `(u8* p, u8 limit, u8 step)`.
+
+## unit_8009C110.c (scene and frame core)
+
+`lbl_801BBC70` is `g_sys` (`GameSysState`; `game.h` already `#define`s it). dtk's `lbl_801BBC68` is two 4-byte statics (`dbg_x`, `dbg_y`); `.data` `lbl_8018C140`/`144` are `dbg_vx`/`dbg_vy`. These names refine the `main.c` section above.
+
+| Symbol | Proposed |
+|---|---|
+| `fn_8009C110` / `fn_8009C148` / `fn_8009C208` | `sys_scene_get` / `scene_exit` / `scene_exit_sound` |
+| `fn_8009C268` / `fn_8009C598` / `fn_8009C6E0` / `fn_8009C72C` | `scene_update` / `scene_draw_hud` / `scene_draw_3d_hudcam` / `scene_draw_3d` |
+| `fn_8009CB8C` / `fn_8009CFD0` / `fn_8009D048` | `map_stage_setup` / `scene_unload_assets` / `scene_register_assets` |
+| `fn_8009D180` / `fn_8009D3B0` / `fn_8009D51C` | `scene_enter` / `scene_reset_common` / `scene_switch` |
+| `fn_8009D660` / `fn_8009D6D4` / `fn_8009D764` | `scene_request_pop` / `scene_request_push` / `scene_request_replace` |
+| `fn_8009D7F4`..`fn_8009D8F4` | `sys_paused_get/set`, `sys_disc_error_get/set`, `sys_step_get/set`, `sys_lockstep_get/set`, `sys_flag80_get` |
+| `fn_8009D914` / `fn_8009D924` / `fn_8009D948` / `fn_8009D960` | `sys_frame_retraces_get` / `_set` / `sys_frame_count_inc` / `_get` |
+| `fn_8009D970` / `fn_8009E094` | `vi_retrace_callback` / `vi_wait_frame` |
+| `fn_8009E100` / `fn_8009E130` / `fn_8009E150` | `frame_end_xfb` / `frame_end_hsd` / `frame_begin` |
+| `fn_8009D9A8` / `fn_8009DB5C` / `fn_8009DD88` / `fn_8009E018` | `fade_screen_text` / `pause_overlay_draw` / `disc_error_draw` / `disc_status_map` |
+| `fn_8009E1A8` / `fn_8009E1C4` / `fn_8009E1E8` / `fn_8009E1F8` / `fn_8009E22C` | `dbg_rect_enabled` / `dbg_overlay_set` / `dbg_overlay_get` / `dbg_var_set` / `dbg_var_get` |
+| `fn_8009E25C` / `fn_8009E26C` / `fn_8009E2AC` / `fn_8009E440` | `sys_save_busy` / `card_screen_draw` / `card_screen_step` / `card_screen_start` |
+| `fn_8009E4CC` / `fn_8009EC5C` / `fn_8009ED44` / `fn_8009EEB4` | `scene_neg_update` / `dbg_format_value` / `dbg_menu_draw` / `sys_init` |
+
+## model.c (batch 2)
+
+Refines the batch 1 table above where they overlap.
+
+| Symbol | Proposed |
+|---|---|
+| `fn_800979D0` | `model_blob_shadow` |
+| `fn_80098C0C` / `fn_80098C28` / `fn_80098D90` / `fn_80098F84` / `fn_8009903C` | `model_pass_end` / `model_pass_clear_quad` / `model_pass_composite` / `model_pass_capture` / `model_pass_begin` |
+| `fn_80099090` / `fn_80099190` | `model_bounds_joint_cb` / `model_set_shadow_flag` |
+| `fn_8009927C` / `fn_800996B8` / `fn_800997A4` / `fn_80099958` / `fn_80099D64` | `model_draw` / `model_draw_queued_cb` / `model_draw_queue` / `model_draw_request` / `model_draw_request_default` |
+| `fn_80099DB4` / `fn_8009A25C` / `fn_8009A29C` / `fn_8009A2DC` / `fn_8009A39C` | `model_update` / `model_get_index` / `model_get_id` / `model_release_resources` / `model_find_joint` |
+| `fn_8009A4C4` / `fn_8009A59C` / `fn_8009A758` | `model_shapeanim_length` / `model_matanim_length` / `model_anim_length` |
+| `fn_8009A7E8` / `fn_8009A924` | `model_joint_pe_defaults` / `model_retev_tree` |
+| `fn_8009AA04` / `fn_8009AD58` / `fn_8009ADB4` / `fn_8009AE0C` | `model_mobj1_make_texp` / `model_mobj1_init` / `model_mobj0_load` / `model_mobj0_init` |
+| `fn_8009AE68` / `fn_8009AF34` / `fn_8009AF68` / `fn_8009B20C` / `fn_8009B2C8` | `model_build_joints` / `model_load_camera` / `model_parse_archive` / `model_load_done` / `model_request_load` |
+| `fn_8009B414` / `fn_8009B610` / `fn_8009B7FC` / `fn_8009BC54` | `model_load` / `model_scene_load_done` / `model_load_scene` / `model_empty` |
+| `fn_8009BD44` / `fn_8009BE24` / `fn_8009BFD0` | `model_reset_state` / `model_create` / `model_init_all` |
+| `lbl_8018AEA0` / `lbl_8018AEF4` / `lbl_8018AF48` / `lbl_8018AF4C` | `g_mobj0_info` / `g_mobj1_info` / `g_model_category_starts` (one array `{0,0x14,0x28,0}`) / `g_pe_default_table` |
+| `lbl_8018B69C` / `lbl_8018C0C4` / `lbl_8018C13C` | `g_arena_scene_offsets` / `g_stage_scene_offsets` / `g_model_gray` |
+| `lbl_801BA9A8` / `lbl_801BA9AC` / `lbl_801BA9B0` | `g_model_building` / `g_model_pass_active` / `g_model_bounds_box` |
