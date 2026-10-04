@@ -1,6 +1,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include <game/model.h>
+#include <sysdolphin/baselib/aobj.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/dobj.h>
 #include <game/hsd/jobj.h>
@@ -24,6 +25,7 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend, GXC
 extern GXColor lbl_8018C13C;
 void fn_80098C28(s32 arg);
 void fn_80098C0C(void);
+void fn_800981DC(HSD_AObj* aobj, f32* args);
 HSD_CObj* fn_8009AF34(ModelSetDesc** scene_data);
 void fn_80098520(HSD_CObj* cobj, ModelSetDesc** scene_data, s32 set, f32 frame, f32 rate);
 s32 fn_800970D0(s32 slot);
@@ -1560,6 +1562,60 @@ s32 fn_80098130(ModelSlot* m)
 {
     HSD_JObjAnimAll(m->jobj);
     return 1;
+}
+
+/* Calls fn_800981DC(aobj, args) for every animation object under obj; args[i] < 0 leaves a value alone. */
+void fn_80098158(HSD_Type type, void* obj, f32 rewind, f32 end, f32 frame, f32 rate)
+{
+    f32 args[4];
+
+    args[0] = rewind;
+    args[1] = end;
+    args[2] = frame;
+    args[3] = rate;
+    HSD_ForeachAnim(obj, type, ALL_TYPE_MASK, fn_800981DC, AOBJ_ARG_AV, args);
+}
+
+void fn_800981B0(ModelSlot* m, f32 rewind, f32 end, f32 frame, f32 rate)
+{
+    fn_80098158(JOBJ_TYPE, m->jobj, rewind, end, frame, rate);
+}
+
+void fn_800981DC(HSD_AObj* aobj, f32* args)
+{
+    f32 value;
+
+    if (aobj != NULL) {
+        value = args[0];
+        if (value >= 0.0f) {
+            aobj->rewind_frame = value;
+        }
+        value = args[1];
+        if (value >= 0.0f) {
+            aobj->end_frame = value;
+        }
+        value = args[2];
+        if (value >= 0.0f) {
+            if (value > aobj->end_frame) {
+                value = aobj->end_frame;
+            }
+            HSD_AObjReqAnim(aobj, value);
+        }
+        value = args[3];
+        if (value >= 0.0f) {
+            aobj->framerate = value;
+        }
+    }
+}
+
+void fn_80098298(HSD_Type type, void* obj, f32 rate)
+{
+    HSD_ForeachAnim(obj, type, ALL_TYPE_MASK, HSD_AObjSetRate, AOBJ_ARG_AF, rate);
+}
+
+void fn_800982DC(ModelSlot* m, f32 rate)
+{
+    fn_80098298(JOBJ_TYPE, m->jobj, rate);
 }
 
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
