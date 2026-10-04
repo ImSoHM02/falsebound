@@ -46,14 +46,23 @@
 #define MAP_UPDATES_PER_GAME_DAY 43200
 
 /* Bits of MapScene.flags tested with fn_8002D658(flags, bit). */
-#define MAPFLAG_ACTIVE 0x00000001   /* bit 0: a battle/event is pending or the map is frozen (clock stops) */
+#define MAPFLAG_ACTIVE 0x00000001   /* bit 0: an engagement/event is in progress, the game clock stops (fn_80024008) */
 #define MAPFLAG_BATTLE_NEXT 0x00000400 /* bit 10: next update pushes SCENE_BATTLE (fn_800240F4) */
 #define MAPFLAG_END_MISSION 0x00001000 /* bit 12: mission finished, return to the hub */
-#define MAPFLAG_RESULT 0x20000000   /* bit 29 */
+#define MAPFLAG_CLEARED 0x20000000  /* bit 29: mission cleared, fn_800240F4 advances GameData.mission and pops the scene */
 
-/* Map mode (MapScene.mode, +0x14). 3, 4, 9 and 0x3E7 disable the AI/camera updates in fn_800240F4. */
-#define MAPMODE_NORMAL 3
-#define MAPMODE_BATTLE_TRANSITION 9
+/*
+ * Map mode (MapScene.mode, +0x14). 0 is normal play; 3 is set when the map is
+ * entered (fn_80025724) and again after some script commands, 4 by script
+ * opcode 39 (end of mission), 9 while an engagement is staged before the
+ * battle (fn_80017B94, fn_800079D4), 0x3E7 for the debug start. In 3, 4, 9 and
+ * 0x3E7 the interactive AI/camera/HUD updates of fn_800240F4 are skipped.
+ * Modes 1 and 2 are set by script commands.
+ */
+#define MAPMODE_PLAY 0
+#define MAPMODE_INTRO 3
+#define MAPMODE_END 4
+#define MAPMODE_ENGAGE 9
 #define MAPMODE_DEBUG 0x3E7
 
 /*
@@ -113,7 +122,7 @@ typedef struct MapUnit {
     /* 0x013 */ u8 base;           /* units: index of the base the unit is in/heads to, 0xFF = none (set by fn_8001A27C) */
     /* 0x014 */ u8 unk14;          /* passed to fn_80019638 with the group/unit index */
     /* 0x015 */ u8 unk15;
-    /* 0x016 */ u8 timer;          /* frames remaining of a pause; the HUD shows timer / 30 seconds (fn_8002478C) */
+    /* 0x016 */ u8 timer;          /* countdown in frames (set to 0x96 = 5 s by fn_800060C8); the HUD shows timer / 30 seconds (fn_8002478C) */
     /* 0x017 */ u8 unk17[3];
     /* 0x01A */ u8 unk1A;          /* result of fn_8001B768(&x), a position derived value */
     /* 0x01B */ u8 move_kind;      /* high nibble of the first monster's MonsterStats.move */
@@ -257,5 +266,83 @@ GAME_STATIC_ASSERT(assert_MapScene_stage, GAME_OFFSETOF(MapScene, stage) == 0x26
 GAME_STATIC_ASSERT(assert_MapScene_sel, GAME_OFFSETOF(MapScene, sel_player) == 0x75);
 GAME_STATIC_ASSERT(assert_MapScene_day, GAME_OFFSETOF(MapScene, day) == 0x88);
 GAME_STATIC_ASSERT(assert_MapScene_engage_state, GAME_OFFSETOF(MapScene, engage_state) == 0x98);
+
+/*
+ * Mission script file (y%02d.lsc, s%02d.lsc, j%02d.lsc, dbg.lsc), exactly
+ * 0x4130 bytes, loaded into the arena (fn_8002B848 returns its address).
+ * Header, eight node records, sixteen unit placements and 0x400 commands.
+ * Read by fn_80025724 (header), fn_8001AAF0 (nodes), fn_8001A27C (placements)
+ * and fn_8002066C (commands). Confidence: high for the offsets listed.
+ */
+typedef struct ScriptHeader {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ u8 start_day;        /* initial game clock (MapScene.day/hour/minute) */
+    /* 0x03 */ u8 start_hour;
+    /* 0x04 */ u8 start_minute;
+    /* 0x05 */ u8 end_day;          /* mission end time (MapScene.end_*) */
+    /* 0x06 */ u8 end_hour;
+    /* 0x07 */ u8 end_minute;
+    /* 0x08 */ u8 unk8;
+    /* 0x09 */ u8 value10[7];       /* multiplied by 10 into MapScene.unk36[7] */
+    /* 0x10 */ u8 unk10;
+} ScriptHeader;                     /* size 0x11 */
+
+typedef struct ScriptNode {
+    /* 0x00 */ u8 owner;            /* MapNode.owner; 0 = player, also sets MapScene.player_node_mask */
+    /* 0x01 */ u8 unk1;             /* MapNode.unk11 */
+    /* 0x02 */ u8 kind;             /* MapNode.kind (high nibble of MapNode +0x12) */
+    /* 0x03 */ u8 facility_a;
+    /* 0x04 */ u8 facility_b;
+    /* 0x05 */ u8 value10;          /* MapNode.value = value10 * 10 */
+    /* 0x06 */ u8 unk6;             /* MapNode.unk24 */
+    /* 0x07 */ u8 chance;           /* percent, MapNode.chance */
+    /* 0x08 */ u8 shop[3];          /* SkillDef ids for sale */
+    /* 0x0B */ u8 unkB[6];
+} ScriptNode;                       /* size 0x11 */
+
+typedef struct ScriptPlacement {
+    /* 0x00 */ u8 unk0[2];
+    /* 0x02 */ u8 mode;             /* 0: starts garrisoned in `base`, 1: starts on the map at (x, z), other: slot unused */
+    /* 0x03 */ u8 base;
+    /* 0x04 */ s16 x;
+    /* 0x06 */ s16 z;
+} ScriptPlacement;                  /* size 8, index = side * 8 + unit */
+
+/* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = end of script, 0xFF = skip. */
+typedef struct ScriptCmd {
+    /* 0x00 */ u8 kind;
+    /* 0x01 */ u8 op;               /* switch in fn_8002066C, about 54 opcodes (12..), e.g. 39 = end of mission */
+    /* 0x02 */ u8 arg[14];
+} ScriptCmd;                        /* size 0x10 */
+
+typedef struct MissionScript {
+    /* 0x000 */ ScriptHeader header;
+    /* 0x011 */ ScriptNode node[MAP_NODE_COUNT];
+    /* 0x099 */ u8 pad99[0xF];
+    /* 0x0A8 */ ScriptPlacement placement[MAP_SIDES * MAP_UNITS_PER_SIDE];
+    /* 0x128 */ u8 pad128[8];
+    /* 0x130 */ ScriptCmd cmd[0x400];
+} MissionScript;                    /* size 0x4130 */
+GAME_STATIC_ASSERT(assert_sizeof_ScriptNode, sizeof(ScriptNode) == 0x11);
+GAME_STATIC_ASSERT(assert_MissionScript_node, GAME_OFFSETOF(MissionScript, node) == 0x11);
+GAME_STATIC_ASSERT(assert_MissionScript_placement, GAME_OFFSETOF(MissionScript, placement) == 0xA8);
+GAME_STATIC_ASSERT(assert_MissionScript_cmd, GAME_OFFSETOF(MissionScript, cmd) == 0x130);
+GAME_STATIC_ASSERT(assert_sizeof_MissionScript, sizeof(MissionScript) == 0x4130);
+
+/*
+ * Script execution context, at 0x80195F7C while the map scene runs (it
+ * overlays the lower part of the hub scene state, fn_8002F1CC returns it).
+ * fn_8002B758 fetches the opcode of the command at `pc`.
+ */
+typedef struct MapScriptCtx {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u32 pc;              /* index of the current command */
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ ScriptCmd* cmd;      /* current command pointer */
+    /* 0x14 */ u8 unk14[8];
+    /* 0x1C */ u8 flag[16];         /* script flags, cleared by fn_800240F4 when a mission part ends */
+} MapScriptCtx;
+GAME_STATIC_ASSERT(assert_MapScriptCtx_cmd, GAME_OFFSETOF(MapScriptCtx, cmd) == 0x10);
+GAME_STATIC_ASSERT(assert_MapScriptCtx_flag, GAME_OFFSETOF(MapScriptCtx, flag) == 0x1C);
 
 #endif /* GAME_MAP_H */

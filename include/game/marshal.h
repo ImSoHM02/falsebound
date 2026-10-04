@@ -25,6 +25,7 @@
 #define MARSHAL_SLOTS 10      /* formations / marshal records per side */
 #define ARMY_SLOTS 8          /* runtime ArmySlots per side */
 #define ARMY_MONSTERS 3       /* monsters led by one marshal */
+#define MARSHAL_UNDEPLOYED 8  /* MarshalRec.army_slot of a marshal not in any slot */
 #define STORY_COUNT 3         /* Yugi, Seto, Joey campaigns (y/s/j%02d.lsc) */
 
 /*
@@ -35,7 +36,7 @@
 typedef struct MarshalRec {
     /* 0x00 */ u8 unlocked : 1;
     /* 0x00 */ u8 seen : 1;       /* set together with unlocked */
-    /* 0x00 */ u8 cond : 6;       /* 0..8, initial 8 (like MonsterRoster.cond) */
+    /* 0x00 */ u8 army_slot : 6;  /* ArmySlot index 0..7 this marshal is deployed in, MARSHAL_UNDEPLOYED = none (fn_800A7228) */
     /* 0x01 */ u8 stat_a;         /* low nibble 0..10, grows with level */
     /* 0x02 */ u8 stat_bc;        /* high nibble stat b, low nibble stat c, each 0..10 */
     /* 0x03 */ u8 aff[3];         /* three affinity values copied from MarshalDef */

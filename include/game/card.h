@@ -32,6 +32,7 @@
 #define SKILL_COUNT 0x3D   /* skill/magic card types 0..0x3C */
 #define SKILL_NONE 0xFF
 #define MAX_LEVEL 99
+#define ROSTER_UNASSIGNED 0xA /* MonsterRoster.formation of a monster that belongs to no unit */
 
 /*
  * One entry of the static monster table, 0xBB entries at 0x80175540
@@ -118,8 +119,8 @@ GAME_STATIC_ASSERT(assert_sizeof_SkillDef, sizeof(SkillDef) == 0xE);
  */
 typedef struct MonsterRoster {
     /* 0x00 */ u8 flag7 : 1;
-    /* 0x00 */ u8 flag6 : 1;       /* "seen/owned" flag read by fn_800A7550 */
-    /* 0x00 */ u8 cond : 6;        /* 0..10, initial 10, set by fn_800A73AC */
+    /* 0x00 */ u8 flag6 : 1;       /* "seen/owned" flag read by fn_800A7550, set by fn_800A7770 */
+    /* 0x00 */ u8 formation : 6;   /* formation (0..9) the monster is assigned to, ROSTER_UNASSIGNED = none; set by fn_800A73AC */
     /* 0x01 */ u8 energy;          /* low nibble only (0..12), +table value every 5th level; MonsterStats.energy_max */
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 aff[3];          /* three affinity values (0x03..0x05) */

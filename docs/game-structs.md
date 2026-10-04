@@ -195,7 +195,7 @@ Users: `fn_800A4F74`..`fn_800A8428` (all accessors, each range-checked),
 
 ### 4.3 Roster and army structures (`card.h`, `marshal.h`), high
 
-`MonsterRoster` (0x14): condition 0..10 (6 bits) plus two flags, `energy`
+`MonsterRoster` (0x14): assigned formation 0..9 (10 = none, 6 bits) plus two flags (bit 6 "seen/owned"), `energy`
 nibble, three affinity bytes, three u16 stats (`hp`, `atk`, `def` in
 `MonsterStats` after bonuses), `exp` (level from `fn_800A54A8`, threshold table
 `0x801781D8`, 100 u16), three equipped skills (`id`, `uses`). Created by
@@ -203,7 +203,7 @@ nibble, three affinity bytes, three u16 stats (`hp`, `atk`, `def` in
 level with `HSD_Rand`, growth table `0x801782A0` = 12 classes x 20 level
 groups x 5 bytes).
 
-`MarshalRec` (8): flags + condition, three level-grown stats (nibbles 0..10),
+`MarshalRec` (8): flags + deployed ArmySlot index (8 = none), three level-grown stats (nibbles 0..10),
 three affinity bytes, exp. `Formation` (4): marshal type and three monster
 ids; 10 per side.
 
@@ -241,10 +241,13 @@ Affinity: the three affinity bytes of a monster and its marshal are compared
 
 Disc formats seen: `Model/MONSTER.MRG` is 187 records of 0x80000 bytes (record =
 `fn_800A55C0(card number)`), loaded into slot buffers at arena+0x170000+(slot<<19)-0x8000;
-`y/s/j%02d.lsc` mission scripts: header with start day/hour/minute at +2..+4, end
-time +5..+7, node records of 0x11 bytes starting at +0x11 (8 nodes), unit
-placements of 8 bytes at +0xA8 (mode at +0xAA: 0 starts in the base given at
-+0xAB, 1 starts at the s16 position at +0xAC/+0xAE active, other = unused).
+`y/s/j%02d.lsc` mission scripts (`MissionScript`, exactly 0x4130 bytes): header with start
+day/hour/minute at +2..+4 and end time +5..+7, eight 0x11-byte node records from +0x11,
+sixteen 8-byte unit placements from +0xA8 (mode 0 garrisoned in a base, 1 on the map at an s16 position),
+then 0x400 commands of 0x10 bytes from +0x130 run by the interpreter `fn_8002066C`
+(opcode = byte 1 of a kind-0 command, about 54 opcodes; kind 0x4C ends, 0xFF skips).
+The execution context is at `0x80195F7C` while the map runs (`MapScriptCtx`:
+pc +0x08, current command +0x10, 16 flag bytes +0x1C).
 
 ### 4.5 Map scene (`map.h`), medium to high
 
