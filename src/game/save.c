@@ -1,0 +1,443 @@
+/*
+ * Memory card save and load: the message window (fn_800D3834), the file image
+ * (checksum, write, read), one helper per CARD API call that the three menu
+ * flows (save fn_800D5B54, load fn_800D68E8, card check fn_800D6FD8) drive, and
+ * the work context set-up. Types and the file layout are in game/save.h.
+ */
+#include <dolphin/card.h>
+#include <dolphin/gx/GXStruct.h>
+#include <game/dvd_file.h>
+#include <game/game.h>
+#include <game/pad.h>
+#include <game/save.h>
+#include <game/sound_if.h>
+#include <string.h>
+
+/* From game/text.c (matched by another worker); move to text.h when that header lands. */
+s32 fn_800911B8(s32 max_chars, u16* buf, s32 msg);
+s32 fn_80091250(s32 count, u16* buf, f32* width, f32* height, f32 scale_x, f32 scale_y, f32 spacing);
+void fn_80091894(GXColor* color, s32 count, u16* buf, f32 x, f32 y);
+void fn_800918E0(u8 alpha, s32 count, u16* buf, f32 x, f32 y);
+void fn_800919F0(GXColor* color, s32 msg, f32 x, f32 y);
+void fn_80091A30(u8 alpha, s32 msg, f32 x, f32 y);
+
+/* Other callees (units not matched yet). */
+u32 fn_8009D960(void);                                                 /* GameSysState.frame_count */
+void fn_800ABB84(int id, int alpha, f32 x, f32 y, f32 sx, f32 sy);    /* sprite */
+void fn_800ACB0C(int style, int alpha, f32 x, f32 y, f32 w, f32 h);   /* message window frame */
+void fn_800A9AB8(int x, int y, int w, int h, u32 color);              /* filled rectangle */
+void* fn_8002B7EC(void);                                              /* SaveCtx of the arena */
+void* fn_800A520C(u32* size);                                         /* GameData* and the size to save */
+int fn_800A7218(void);                                                 /* GameData.story */
+void fn_800CA714(int id);                                             /* sound effect */
+
+void fn_800D4860(DvdRequest* req, int ok);
+void fn_800D7B68(s32 chan, s32 result);
+void fn_800D7BBC(s32 chan, s32 result);
+
+#define SE_CANCEL 0x9001
+#define SE_DECIDE 0x9002
+#define SE_DONE 0x9005
+#define SE_CURSOR 0x9006
+#define SE_ERROR 0x900A
+
+#define TRIGGER(bits) fn_80092C84(0, PAD_Q_TRIGGER, (bits))
+
+int fn_800D380C(void)
+{
+    SaveCtx* ctx = fn_8002B7EC();
+    return ctx->writing;
+}
+
+void fn_800D3834(void)
+{
+    SaveCtx* ctx = fn_8002B7EC();
+    int msg = ctx->shown_message;
+    u32 anim = (fn_8009D960() / 10) % 3;
+    u16 buf[0x12C];
+    f32 text_w;
+    f32 text_h;
+    f32 label1_w;
+    f32 label2_w;
+    GXColor shadow = { 0, 0, 0, 0x80 };
+    f32 half_w = 0.0f;
+    f32 half_h = 0.0f;
+    f32 extra_w = 0.0f;
+    f32 extra_h = 0.0f;
+    f32 x0;
+    f32 tx;
+    f32 ty;
+    f32 right;
+    f32 lx;
+    f32 rx;
+    f32 ly;
+    int count;
+    int arrow = 0;
+
+    count = fn_800911B8(0x12C, buf, msg);
+    fn_80091250(count, buf, &text_w, &text_h, 24.0f, 24.0f, 0.0f);
+    if (96.0f < text_h) {
+        extra_h = text_h - 96.0f;
+        half_h = extra_h * 0.5f;
+    }
+    if (504.0f < text_w) {
+        extra_w = text_w - 504.0f;
+        half_w = extra_w * 0.5f;
+    }
+    x0 = 64.0f - half_w;
+    fn_800ACB0C(1, 0x80, x0, 128.0f - half_h, 536.0f + extra_w, 200.0f + extra_h);
+    tx = 80.0f - half_w;
+    ty = 144.0f - half_h;
+    fn_80091894(&shadow, count, buf, 2.0f + tx, 2.0f + ty);
+    fn_800918E0(0x80, count, buf, tx, ty);
+
+    if (ctx->choice == -1 || ctx->choice == 1) {
+        right = 536.0f + x0 + extra_w;
+        if (ctx->state == 0x14) {
+            fn_80091250(fn_800911B8(0x12C, buf, 0x5A8), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            lx = 198.0f - label1_w * 0.5f;
+            if (lx < 24.0f + x0) {
+                lx = 24.0f + x0;
+            }
+            rx = lx - half_w;
+            ly = 256.0f + half_h;
+            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
+            fn_80091A30(0x80, 0x5A8, rx, ly);
+        }
+    }
+}
+
+int fn_800D40E4(SaveCtx* ctx)
+{
+    u8* image;
+    u8* area;
+    u16* header;
+    int sum;
+    u16 i;
+    u16 old;
+    u16* p;
+    int n;
+    image = (u8*)(((u32)(ctx + 1) + 0x1F) & ~0x1F);
+    area = image + ctx->icon_area_size;
+    header = (u16*)(((u32)area + 0x1F) & ~0x1F);
+    p = (u16*)(area + 0x200);
+    n = ctx->data_size >> 1;
+    sum = 0;
+    old = *header;
+    *header = 0;
+    for (i = 0; i < n; i++) {
+        sum ^= *p;
+        p++;
+    }
+    *header = sum ^ SAVEFILE_CHECKSUM_KEY;
+    return (u16)(sum ^ SAVEFILE_CHECKSUM_KEY) == old;
+}
+
+int fn_800D41C4(SaveCtx* ctx)
+{
+    int ret = 0;
+    u8* image;
+    u8* comment2;
+    u8* banner;
+    u8* area;
+    u8* header;
+    u8* data;
+    int prev;
+    int story;
+    u32 size;
+    DvdRequest* req;
+
+    image = (u8*)(((u32)(ctx + 1) + 0x1F) & ~0x1F);
+    comment2 = (u8*)(((u32)image + 0x20 + 0x1F) & ~0x1F);
+    banner = (u8*)(((u32)image + 0x40 + 0x1F) & ~0x1F);
+    area = image + ctx->icon_area_size;
+    header = (u8*)(((u32)area + 0x1F) & ~0x1F);
+    data = area + 0x200;
+    ctx->message = 0x646;
+    if (ctx->step == 0 && ctx->substep == 0) {
+        prev = fn_80092404(1);
+        story = fn_800A7218();
+        if (story == 0) {
+            req = fn_80092884(0x40000000, "icon/card_y.bin", banner, -1, fn_800D4860, NULL);
+        } else if (story == 1) {
+            req = fn_80092884(0x40000000, "icon/card_s.bin", banner, -1, fn_800D4860, NULL);
+        } else {
+            req = fn_80092884(0x40000000, "icon/card_j.bin", banner, -1, fn_800D4860, NULL);
+        }
+        if (req != NULL) {
+            ctx->substep = 1;
+        }
+        fn_80092404(prev);
+    }
+    if (ctx->step == 1) {
+        ctx->card_result = CARDGetStatus(ctx->chan, ctx->file.fileNo, &ctx->stat);
+        switch (ctx->card_result) {
+        case CARD_RESULT_FATAL_ERROR:
+            ctx->message = 0x5EF;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOCARD:
+            ctx->message = 0x639;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOFILE:
+            ctx->message = 0x64D;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOPERM:
+            ctx->message = 0x648;
+            ret = 2;
+            break;
+        case CARD_RESULT_READY:
+            ctx->step = 2;
+            ctx->substep = 0;
+            break;
+        case CARD_RESULT_BUSY:
+            break;
+        }
+    }
+    if (ctx->step == 2) {
+        CARDSetCommentAddr(&ctx->stat, 0);
+        CARDSetIconAddr(&ctx->stat, 0x40);
+        CARDSetBannerFormat(&ctx->stat, CARD_STAT_BANNER_RGB5A3);
+        CARDSetIconFormat(&ctx->stat, 0, CARD_STAT_ICON_RGB5A3);
+        CARDSetIconFormat(&ctx->stat, 1, CARD_STAT_ICON_RGB5A3);
+        CARDSetIconFormat(&ctx->stat, 2, CARD_STAT_ICON_RGB5A3);
+        CARDSetIconFormat(&ctx->stat, 3, CARD_STAT_ICON_RGB5A3);
+        CARDSetIconFormat(&ctx->stat, 4, CARD_STAT_ICON_RGB5A3);
+        CARDSetIconFormat(&ctx->stat, 5, CARD_STAT_ICON_NONE);
+        CARDSetIconSpeed(&ctx->stat, 0, CARD_STAT_SPEED_SLOW);
+        CARDSetIconSpeed(&ctx->stat, 1, CARD_STAT_SPEED_MIDDLE);
+        CARDSetIconSpeed(&ctx->stat, 2, CARD_STAT_SPEED_SLOW);
+        CARDSetIconSpeed(&ctx->stat, 3, CARD_STAT_SPEED_SLOW);
+        CARDSetIconSpeed(&ctx->stat, 4, CARD_STAT_SPEED_SLOW);
+        CARDSetIconSpeed(&ctx->stat, 5, CARD_STAT_SPEED_END);
+        CARDSetIconAnim(&ctx->stat, CARD_STAT_ANIM_LOOP);
+        ctx->step = 3;
+    }
+    if (ctx->step == 3) {
+        ctx->card_result = CARDGetSectorSize(ctx->chan, &ctx->sector_size);
+        switch (ctx->card_result) {
+        case CARD_RESULT_FATAL_ERROR:
+            ctx->message = 0x5EF;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOCARD:
+            ctx->message = 0x639;
+            ret = 2;
+            break;
+        case CARD_RESULT_WRONGDEVICE:
+            break;
+        case CARD_RESULT_READY:
+            ctx->step = 4;
+            break;
+        }
+    }
+    if (ctx->step == 4) {
+        if (ctx->substep == 0) {
+            strcpy((char*)image, ctx->comment1);
+            strcpy((char*)comment2, ctx->comment2);
+            memcpy(data, ctx->data, ctx->data_size);
+            fn_800D40E4(ctx);
+            ((SaveFileHeader*)header)->version = SAVEFILE_VERSION;
+            size = (ctx->file_size + (ctx->sector_size - 1)) & ~(ctx->sector_size - 1);
+            ctx->attach_fired = 0;
+            ctx->callback_fired = 0;
+            ctx->async_result = CARDWriteAsync(&ctx->file, image, size, 0, fn_800D7B68);
+            if (ctx->async_result == 0) {
+                ctx->substep = 1;
+            } else if (ctx->async_result != CARD_RESULT_BUSY) {
+                ctx->substep = 1;
+                ctx->card_result = ctx->async_result;
+                ctx->callback_fired = 1;
+            }
+        }
+        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+            switch (ctx->card_result) {
+            case CARD_RESULT_FATAL_ERROR:
+                ctx->message = 0x5EF;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOCARD:
+                ctx->message = 0x639;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOFILE:
+                ctx->message = 0x648;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOPERM:
+                ctx->message = 0x648;
+                ret = 2;
+                break;
+            case CARD_RESULT_IOERROR:
+                ctx->message = 0x63C;
+                ret = 2;
+                break;
+            case CARD_RESULT_LIMIT:
+                ctx->message = 0x648;
+                ret = 2;
+                break;
+            case CARD_RESULT_CANCELED:
+                ctx->message = 0x648;
+                ret = 2;
+                break;
+            case CARD_RESULT_READY:
+                ctx->step = 5;
+                ctx->substep = 0;
+                break;
+            case CARD_RESULT_BUSY:
+                break;
+            }
+        }
+    }
+    if (ctx->step == 5) {
+        if (ctx->substep == 0) {
+            ctx->attach_fired = 0;
+            ctx->callback_fired = 0;
+            ctx->async_result = CARDSetStatusAsync(ctx->chan, ctx->file.fileNo, &ctx->stat, fn_800D7B68);
+            if (ctx->async_result == 0) {
+                ctx->substep = 1;
+            } else if (ctx->async_result != CARD_RESULT_BUSY) {
+                ctx->substep = 1;
+                ctx->card_result = ctx->async_result;
+                ctx->callback_fired = 1;
+            }
+        }
+        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+            switch (ctx->card_result) {
+            case CARD_RESULT_FATAL_ERROR:
+                ctx->message = 0x5EF;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOCARD:
+                ctx->message = 0x639;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOFILE:
+                ctx->message = 0x64D;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOPERM:
+                ctx->message = 0x648;
+                ret = 2;
+                break;
+            case CARD_RESULT_IOERROR:
+                ctx->message = 0x63C;
+                ret = 2;
+                break;
+            case CARD_RESULT_READY:
+                ctx->message = 0x647;
+                ret = 1;
+                ctx->step = 0;
+                ctx->substep = 0;
+                break;
+            case CARD_RESULT_BUSY:
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+void fn_800D4860(DvdRequest* req, int ok)
+{
+    SaveCtx* ctx = fn_8002B7EC();
+    if (ok) {
+        ctx->step = 1;
+        ctx->substep = 0;
+    } else {
+        ctx->step = 0;
+        ctx->substep = 0;
+    }
+}
+
+int fn_800D48BC(SaveCtx* ctx)
+{
+    int ret = 0;
+    if (ctx->step == 0) {
+        if (ctx->file_open != 0) {
+            ctx->card_result = CARDClose(&ctx->file);
+            switch (ctx->card_result) {
+            case CARD_RESULT_FATAL_ERROR:
+                ctx->message = 0x5EF;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOCARD:
+                ctx->message = 0x639;
+                ret = 2;
+                break;
+            case CARD_RESULT_WRONGDEVICE:
+                break;
+            case CARD_RESULT_READY:
+                ctx->step = 1;
+                break;
+            }
+        } else {
+            ctx->step = 1;
+        }
+    }
+    if (ctx->step == 1) {
+        ctx->card_result = CARDUnmount(ctx->chan);
+        switch (ctx->card_result) {
+        case CARD_RESULT_FATAL_ERROR:
+            ctx->message = 0x5EF;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOCARD:
+            ctx->step = 0;
+            ret = 1;
+            break;
+        case CARD_RESULT_WRONGDEVICE:
+            break;
+        case CARD_RESULT_READY:
+            ctx->step = 0;
+            ret = 1;
+            break;
+        }
+    }
+    return ret;
+}
+
+int fn_800D4A08(SaveCtx* ctx)
+{
+    int ret = 0;
+    ctx->message = 0x655;
+    if (ctx->substep == 0) {
+        ctx->attach_fired = 0;
+        ctx->callback_fired = 0;
+        ctx->async_result = CARDDeleteAsync(ctx->chan, ctx->file_name, fn_800D7B68);
+        if (ctx->async_result == 0) {
+            ctx->substep = 1;
+        } else if (ctx->async_result != CARD_RESULT_BUSY) {
+            ctx->substep = 1;
+            ctx->card_result = ctx->async_result;
+            ctx->callback_fired = 1;
+        }
+    }
+    if (ctx->substep == 1 && ctx->callback_fired != 0) {
+        switch (ctx->card_result) {
+        case CARD_RESULT_FATAL_ERROR:
+            ctx->message = 0x5EF;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOCARD:
+            ctx->message = 0x639;
+            ret = 2;
+            break;
+        case CARD_RESULT_IOERROR:
+            ctx->message = 0x63C;
+            ret = 2;
+            break;
+        case CARD_RESULT_READY:
+            ctx->message = 0x656;
+            ret = 1;
+            ctx->step = 0;
+            ctx->substep = 0;
+            break;
+        case CARD_RESULT_WRONGDEVICE:
+            break;
+        }
+    }
+    return ret;
+}

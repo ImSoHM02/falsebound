@@ -135,51 +135,75 @@ typedef struct SaveFileHeader {
 
 /*
  * Save/load work context (fn_8002B7EC returns its address inside the arena),
- * driven as a state machine by fn_800D41C4/fn_800D4FE4/fn_800D5B54/fn_800D68E8/
- * fn_800D6FD8. The file image buffer follows the structure (32-byte aligned
- * after offset 0xA167). Offsets are from the start of the context.
+ * driven as a state machine by fn_800D5B54 (save), fn_800D68E8 (load) and
+ * fn_800D6FD8 (card check). The file image buffer follows the structure (32-byte
+ * aligned after offset 0xA148). Offsets are from the start of the context.
+ *
+ * The async CARD calls report through callbacks (fn_800D7B68, fn_800D7BBC) that
+ * set the *_fired flags; the helpers (fn_800D48BC ... fn_800D5764) return 0
+ * while pending, 1 when done and 2 on an error, with the error's text id in
+ * message.
  */
 typedef struct SaveCtx {
-    /* 0x0000 */ u8 card_work_area[0xA000]; /* CARDMountAsync work area (CARD_WORKAREA_SIZE) */
-    /* 0xA000 */ CARDFileInfo file;         /* chan 0xA000, fileNo 0xA004 */
+    /* 0x0000 */ u8 card_work_area[CARD_WORKAREA_SIZE]; /* CARDMountAsync work area */
+    /* 0xA000 */ CARDFileInfo file;
     /* 0xA014 */ CARDStat stat;             /* 0x6C bytes */
     /* 0xA080 */ char file_name[0x20];
     /* 0xA0A0 */ char comment1[0x20];
     /* 0xA0C0 */ char comment2[0x20];
-    /* 0xA0E0 */ s32 chan;
-    /* 0xA0E4 */ s32 unkA0E4;
-    /* 0xA0E8 */ s32 sector_size;
+    /* 0xA0E0 */ s32 chan;                  /* memory card slot, always 0 */
+    /* 0xA0E4 */ s32 mem_size;              /* CARDProbeEx */
+    /* 0xA0E8 */ u32 sector_size;           /* CARDProbeEx; only 0x2000 is accepted */
     /* 0xA0EC */ void* data;                /* payload source/destination (&GameData) */
-    /* 0xA0F0 */ s32 data_size_aligned;     /* 0x1200 */
-    /* 0xA0F4 */ s32 data_size;             /* 0x1160 */
-    /* 0xA0F8 */ s32 icon_area_size;        /* 0x4200 */
-    /* 0xA0FC */ s32 file_size;             /* 0x5600 before rounding to the sector size */
-    /* 0xA100 */ s32 unkA100;
-    /* 0xA104 */ s32 unkA104;
-    /* 0xA108 */ s32 async_result;
-    /* 0xA10C */ s32 unkA10C;
+    /* 0xA0F0 */ s32 data_size_aligned;     /* data_size rounded up to 0x200 (0x1200) */
+    /* 0xA0F4 */ u32 data_size;             /* 0x1160 (fn_800A520C) */
+    /* 0xA0F8 */ s32 icon_area_size;        /* banner and icon area, 0x4040 rounded up to 0x200 = 0x4200 */
+    /* 0xA0FC */ s32 file_size;             /* icon_area_size + 0x200 + data_size_aligned = 0x5600, rounded up to sector_size at create time */
+    /* 0xA100 */ s32 free_bytes;            /* CARDFreeBlocks */
+    /* 0xA104 */ s32 free_files;
+    /* 0xA108 */ s32 async_result;          /* return value of the last async call */
+    /* 0xA10C */ s32 attach_result;         /* result delivered to fn_800D7BBC (mount/attach callback) */
     /* 0xA110 */ s32 card_result;           /* last CARD_RESULT_* */
-    /* 0xA114 */ s32 op;                    /* current operation (0x14, 0x17, 0x28 ... see fn_800D3834) */
-    /* 0xA118 */ s32 unkA118;
-    /* 0xA11C */ s32 step;                  /* state machine step */
-    /* 0xA120 */ s32 substep;
-    /* 0xA124 */ s32 unkA124;
-    /* 0xA128 */ s32 message;               /* message id shown for the current state */
-    /* 0xA12C */ s32 async_done;
-    /* 0xA130 */ s32 async_has_result;
-    /* 0xA134 */ s32 shown_message;
-    /* 0xA138 */ s32 unkA138;
-    /* 0xA13C */ s32 unkA13C;
-    /* 0xA140 */ s32 unkA140;
-    /* 0xA144 */ s16 unkA144;
+    /* 0xA114 */ s32 state;                 /* menu state (SaveState) */
+    /* 0xA118 */ s32 sub;                   /* sub state inside a dialog state */
+    /* 0xA11C */ s32 step;                  /* step of the current helper */
+    /* 0xA120 */ s32 substep;               /* 0 = call not yet issued, 1 = issued, wait for the callback */
+    /* 0xA124 */ s32 file_open;
+    /* 0xA128 */ s32 message;               /* text id the last helper wants shown */
+    /* 0xA12C */ s32 attach_fired;          /* fn_800D7BBC has run */
+    /* 0xA130 */ s32 callback_fired;        /* the async call finished (fn_800D7B68 or an immediate error) */
+    /* 0xA134 */ s32 shown_message;         /* text id on screen (drawn by fn_800D3834) */
+    /* 0xA138 */ s32 choice;                /* highlighted button: 1 left, -1 right, 0 none */
+    /* 0xA13C */ s32 writing;               /* set while the card is being created/written: blocks the soft reset */
+    /* 0xA140 */ s32 retry;                 /* 1 after a card error was shown, 2 after the card was swapped */
+    /* 0xA144 */ s16 mode;                  /* 1 save, 2 load, 0 card check; selects the OK button text */
 } SaveCtx;
+GAME_STATIC_ASSERT(assert_SaveCtx_file, GAME_OFFSETOF(SaveCtx, file) == 0xA000);
 GAME_STATIC_ASSERT(assert_SaveCtx_stat, GAME_OFFSETOF(SaveCtx, stat) == 0xA014);
+GAME_STATIC_ASSERT(assert_SaveCtx_file_name, GAME_OFFSETOF(SaveCtx, file_name) == 0xA080);
 GAME_STATIC_ASSERT(assert_SaveCtx_chan, GAME_OFFSETOF(SaveCtx, chan) == 0xA0E0);
 GAME_STATIC_ASSERT(assert_SaveCtx_data, GAME_OFFSETOF(SaveCtx, data) == 0xA0EC);
+GAME_STATIC_ASSERT(assert_SaveCtx_state, GAME_OFFSETOF(SaveCtx, state) == 0xA114);
 GAME_STATIC_ASSERT(assert_SaveCtx_step, GAME_OFFSETOF(SaveCtx, step) == 0xA11C);
+GAME_STATIC_ASSERT(assert_SaveCtx_mode, GAME_OFFSETOF(SaveCtx, mode) == 0xA144);
+GAME_STATIC_ASSERT(assert_sizeof_SaveCtx, sizeof(SaveCtx) == 0xA148);
+
+/* CARD_STAT setters of the SDK's card.h that the game uses (not in this card.h revision). */
+#define CARD_STAT_ANIM_MASK 4
+#define CARD_STAT_ANIM_LOOP 0
+#define CARDSetBannerFormat(stat, format) \
+    ((stat)->bannerFormat = (u8)(((stat)->bannerFormat & ~CARD_STAT_BANNER_MASK) | (format)))
+#define CARDSetIconAnim(stat, anim) \
+    ((stat)->bannerFormat = (u8)(((stat)->bannerFormat & ~CARD_STAT_ANIM_MASK) | (anim)))
+#define CARDSetIconAddr(stat, addr) ((stat)->iconAddr = (u32)(addr))
+#define CARDSetCommentAddr(stat, addr) ((stat)->commentAddr = (u32)(addr))
+#define CARDSetIconFormat(stat, n, format) \
+    ((stat)->iconFormat = (u16)(((stat)->iconFormat & ~(CARD_STAT_ICON_MASK << (2 * (n)))) | ((format) << (2 * (n)))))
+#define CARDSetIconSpeed(stat, n, speed) \
+    ((stat)->iconSpeed = (u16)(((stat)->iconSpeed & ~(CARD_STAT_SPEED_MASK << (2 * (n)))) | ((speed) << (2 * (n)))))
 
 /*
- * 0x800D380C: reads the word at +0xA13C (SaveCtx.unkA13C) of the save context
+ * 0x800D380C: reads the word at +0xA13C (SaveCtx.writing) of the save context
  * that fn_8002B7EC returns. main asks it while GameSysState.save_busy is set;
  * a non-zero answer, together with save_busy, blocks the soft reset.
  */
