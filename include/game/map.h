@@ -1,0 +1,217 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * The real-time map ("RTS layer", scene SCENE_MAP = 6, code in region A).
+ * One large state object at 0x8018E280 (MapScene, 0x7B48 bytes up to the hub
+ * state at 0x80195DC8) holds the map flags, game clock, HUD widgets and the
+ * unit array. Units are marshal-led groups (an ArmySlot each) that move
+ * between bases (towns/forts, "nodes"); when a unit reaches an enemy base the
+ * battle scene (SCENE_BATTLE) is pushed.
+ *
+ * The addresses of the sub-objects relative to the start of MapScene are what
+ * the compiled code uses (lbl_8018E280 + 0x2B28 is the unit array), so they
+ * are listed as constants; the structure below only spells out the regions
+ * that were identified. Confidence: layout of MapUnit/MapNode/MapCamera
+ * medium to high, MapScene medium, HUD widgets low (offsets only).
+ */
+#ifndef GAME_MAP_H
+#define GAME_MAP_H
+
+#include <dolphin/types.h>
+#include <game/card.h>
+#include <game/marshal.h>
+
+#define MAP_UNITS_PER_SIDE 8
+#define MAP_SIDES 2        /* group 0 = player units, group 1 = enemy units; group 2 = bases */
+#define MAP_GROUP_STRIDE 0x1900
+#define MAP_UNIT_SIZE 0x320
+#define MAP_NODE_COUNT 8
+#define MAP_NODE_SIZE 0x34
+
+/* Offsets of the sub-objects inside the map scene state (base 0x8018E280). */
+#define MAPSCENE_OFS_HUD_GAUGES 0x2A74  /* two 0x58 byte widgets (fn_8002BC50) at +0x2A74 and +0x2ACC */
+#define MAPSCENE_OFS_UNITS 0x2B28       /* MapUnit[3][8], 0x4B00 bytes = 0x80190DA8 */
+#define MAPSCENE_OFS_NODES 0x7628       /* MapNode[], 0x484 bytes = 0x801958A8 (script layout) */
+#define MAPSCENE_OFS_CAMERA 0x7AAC      /* MapCamera, 0x94 bytes = 0x80195D2C */
+#define MAPSCENE_SIZE 0x7B48
+
+/* Clock: the map clock advances 2 game seconds per update (second += 2). */
+#define MAP_CLOCK_SECONDS_PER_UPDATE 2
+#define MAP_UPDATES_PER_GAME_MINUTE 30
+#define MAP_UPDATES_PER_GAME_HOUR 1800
+#define MAP_UPDATES_PER_GAME_DAY 43200
+
+/* Bits of MapScene.flags tested with fn_8002D658(flags, bit). */
+#define MAPFLAG_ACTIVE 0x00000001   /* bit 0: a battle/event is pending or the map is frozen (clock stops) */
+#define MAPFLAG_BATTLE_NEXT 0x00000400 /* bit 10: next update pushes SCENE_BATTLE (fn_800240F4) */
+#define MAPFLAG_END_MISSION 0x00001000 /* bit 12: mission finished, return to the hub */
+#define MAPFLAG_RESULT 0x20000000   /* bit 29 */
+
+/* Map mode (MapScene.mode, +0x14). 3, 4, 9 and 0x3E7 disable the AI/camera updates in fn_800240F4. */
+#define MAPMODE_NORMAL 3
+#define MAPMODE_BATTLE_TRANSITION 9
+#define MAPMODE_DEBUG 0x3E7
+
+/*
+ * A base ("node": town, fort, camp), the 0x34 byte record of the mission
+ * layout (loaded from the mission script) that MapUnit.node points to for the
+ * bases of group 2. Positions are in map units. Read by fn_8001A27C.
+ */
+typedef struct MapNode {
+    /* 0x00 */ f32 x;              /* converted with a scale factor into MapUnit.x */
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
+    /* 0x0C */ u16 unkC;           /* divided into a scale, MapUnit +0x3C */
+    /* 0x0E */ u8 radius;          /* base radius index, MapUnit.radius = unit_scale * (radius - c) */
+    /* 0x0F */ u8 type;            /* 0xFF = node unused, otherwise terrain/arena type (switch in fn_80017B94) */
+    /* 0x10 */ u8 owner;           /* side that owns the base (0 player, 1 enemy) */
+    /* 0x11 */ u8 unk11[2];
+    /* 0x13 */ u8 garrison_count;  /* number of units inside */
+    /* 0x14 */ u8 garrison[8];     /* indices of the garrisoned units */
+    /* 0x1C */ u8 unk1C;           /* 3 is a special case in fn_80017B94 */
+    /* 0x1D */ u8 unk1D;
+    /* 0x1E */ u8 unk1E[0x16];
+} MapNode;                         /* size 0x34 */
+GAME_STATIC_ASSERT(assert_sizeof_MapNode, sizeof(MapNode) == 0x34);
+GAME_STATIC_ASSERT(assert_MapNode_garrison, GAME_OFFSETOF(MapNode, garrison) == 0x14);
+
+/*
+ * A map object: a unit (groups 0 and 1) or a base (group 2). 0x320 bytes,
+ * 24 of them at 0x80190DA8 (3 groups of 8, MAP_GROUP_STRIDE apart).
+ * The position block (+0x24..+0x64) is shared by both kinds. Only fields with
+ * evidence are named; the large rest of the struct (path and animation data,
+ * +0x68..+0x30F) is unknown. Confidence: medium.
+ */
+typedef struct MapUnit {
+    /* 0x000 */ u32 flags;         /* bit 0 active, bit 1 ..., bit 4 defeated, bit 5 ..., bit 10 (0x400) cursor highlight */
+    /* 0x004 */ u32 flags2;
+    /* 0x008 */ u32 unk8;          /* 0x2328 is stored when the unit is eliminated */
+    /* 0x00C */ void* data;        /* ArmySlot* for units, MapNode* for bases */
+    /* 0x010 */ u8 id;             /* units: marshal type; bases: owner side */
+    /* 0x011 */ u8 unk11;
+    /* 0x012 */ u8 unk12;
+    /* 0x013 */ u8 base;           /* units: index of the base the unit is in/heads to, 0xFF = none (set by fn_8001A27C) */
+    /* 0x014 */ u8 unk14;          /* passed to fn_80019638 with the group/unit index */
+    /* 0x015 */ u8 unk15;
+    /* 0x016 */ u8 timer;          /* frames remaining of a pause; the HUD shows timer / 30 seconds (fn_8002478C) */
+    /* 0x017 */ u8 unk17[3];
+    /* 0x01A */ u8 unk1A;
+    /* 0x01B */ u8 order_a;        /* (high nibble of ArmySlotMonster.stats.unk2) */
+    /* 0x01C */ u8 order_b;
+    /* 0x01D */ u8 unk1D;
+    /* 0x01E */ u8 unk1E[2];
+    /* 0x020 */ f32 unk20;
+    /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (fn_8001A27C) */
+    /* 0x028 */ f32 unk28;
+    /* 0x02C */ f32 x;             /* position, map units */
+    /* 0x030 */ f32 y;
+    /* 0x034 */ f32 z;
+    /* 0x038 */ f32 unk38;
+    /* 0x03C */ f32 heading;       /* atan2(velocity), fn_80025724 */
+    /* 0x040 */ u8 unk40[0x10];
+    /* 0x050 */ f32 target_x;      /* where the unit is heading */
+    /* 0x054 */ f32 target_y;
+    /* 0x058 */ f32 target_z;
+    /* 0x05C */ f32 vel_x;
+    /* 0x060 */ f32 vel_y;
+    /* 0x064 */ f32 vel_z;
+    /* 0x068 */ u8 unk68[0x258];
+    /* 0x2C0 */ u8 unk2C0[0x50];
+    /* 0x310 */ f32 push_x;        /* collision push-out target (fn_800060C8) */
+    /* 0x314 */ f32 unk314;
+    /* 0x318 */ f32 push_z;
+    /* 0x31C */ u32 push_timer;    /* set to 10 when a push-out starts */
+} MapUnit;                         /* size 0x320 */
+GAME_STATIC_ASSERT(assert_sizeof_MapUnit, sizeof(MapUnit) == 0x320);
+GAME_STATIC_ASSERT(assert_MapUnit_radius, GAME_OFFSETOF(MapUnit, radius) == 0x24);
+GAME_STATIC_ASSERT(assert_MapUnit_x, GAME_OFFSETOF(MapUnit, x) == 0x2C);
+GAME_STATIC_ASSERT(assert_MapUnit_target, GAME_OFFSETOF(MapUnit, target_x) == 0x50);
+GAME_STATIC_ASSERT(assert_MapUnit_push, GAME_OFFSETOF(MapUnit, push_x) == 0x310);
+
+/*
+ * Map camera, 0x94 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
+ * fn_8001C74C and fn_8001C97C and pushed to the HSD camera with
+ * fn_8009421C (interest) and fn_8009436C (eye).
+ */
+typedef struct MapCamera {
+    /* 0x00 */ u32 flags;          /* bit 10 and 11: cycle to previous/next unit */
+    /* 0x04 */ u32 timer;          /* frames left of a camera move */
+    /* 0x08 */ u8 unk8[0x48];
+    /* 0x50 */ f32 focus[3];       /* point the camera looks at (x, y, z) */
+    /* 0x5C */ f32 eye[3];         /* camera position */
+    /* 0x68 */ f32 offset[3];      /* offset from focus */
+    /* 0x74 */ f32 pitch;          /* fed to fn_800A28F4 as a rotation, with unk7C */
+    /* 0x78 */ f32 distance;
+    /* 0x7C */ f32 yaw;
+    /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
+    /* 0x81 */ u8 unk81[0x13];
+} MapCamera;                       /* size 0x94 */
+GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x94);
+
+/*
+ * Core of the map scene state (the identified head of the object at
+ * 0x8018E280). Fields past 0x100 are HUD widgets and scratch data, see the
+ * MAPSCENE_OFS_* constants and docs/game-structs.md.
+ */
+typedef struct MapScene {
+    /* 0x000 */ u32 flags;
+    /* 0x004 */ u32 unk4;
+    /* 0x008 */ u32 unk8;
+    /* 0x00C */ u32 unkC;
+    /* 0x010 */ s32 gold;          /* mirrors GameData.gold */
+    /* 0x014 */ s32 mode;          /* MAPMODE_* */
+    /* 0x018 */ s32 phase;
+    /* 0x01C */ s32 story;         /* GameData.story at mission start */
+    /* 0x020 */ s32 mission;       /* GameData.mission */
+    /* 0x024 */ u16 unk24;         /* fn_800A523C result */
+    /* 0x026 */ u8 stage;          /* stage number from the debug variable of SCENE_MAP */
+    /* 0x027 */ u8 player_units;   /* number of live slots in group 0 */
+    /* 0x028 */ u8 enemy_units;    /* group 1 */
+    /* 0x029 */ u8 node_count;     /* bases in group 2 */
+    /* 0x02A */ u8 unk2A[6];
+    /* 0x030 */ u8 unk30[6];
+    /* 0x036 */ s16 unk36[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF) */
+    /* 0x044 */ u8 unk44;
+    /* 0x045 */ u8 unk45[3];
+    /* 0x048 */ f32 unk48[3];
+    /* 0x054 */ u8 unk54[0x20];
+    /* 0x074 */ u8 unk74;
+    /* 0x075 */ u8 sel_player;     /* selected/engaged unit of group 0, 0xFF = none */
+    /* 0x076 */ u8 sel_enemy;      /* group 1 */
+    /* 0x077 */ u8 sel_node;       /* base where the engagement happens */
+    /* 0x078 */ u8 unk78;
+    /* 0x079 */ u8 unk79;
+    /* 0x07A */ u8 unk7A;
+    /* 0x07B */ u8 unk7B;
+    /* 0x07C */ u32 flags2;        /* bit 0: test/debug start */
+    /* 0x080 */ s32 time_total;    /* updates between the mission start and end times */
+    /* 0x084 */ s32 time_left;     /* counted down once per update */
+    /* 0x088 */ u8 day;            /* game clock */
+    /* 0x089 */ u8 hour;
+    /* 0x08A */ u8 minute;
+    /* 0x08B */ u8 second;         /* += 2 per update */
+    /* 0x08C */ u8 end_day;        /* mission end time from the script header */
+    /* 0x08D */ u8 end_hour;
+    /* 0x08E */ u8 end_minute;
+    /* 0x08F */ u8 unk8F;
+    /* 0x090 */ u32 unk90;
+    /* 0x094 */ u32 unk94;
+    /* 0x098 */ s32 engage_state;  /* state of the battle trigger sequence (fn_80016B04 switch) */
+    /* 0x09C */ f32 engage_pos[3]; /* camera focus for the engagement */
+    /* 0x0A8 */ u8 engage_unit;    /* unit that triggered it */
+    /* 0x0A9 */ u8 engage_slot;    /* marshal slot / monster index */
+    /* 0x0AA */ u8 unkAA;
+    /* 0x0AB */ u8 engage_side;
+    /* 0x0AC */ u8 engage_target;
+} MapScene;
+GAME_STATIC_ASSERT(assert_MapScene_gold, GAME_OFFSETOF(MapScene, gold) == 0x10);
+GAME_STATIC_ASSERT(assert_MapScene_stage, GAME_OFFSETOF(MapScene, stage) == 0x26);
+GAME_STATIC_ASSERT(assert_MapScene_sel, GAME_OFFSETOF(MapScene, sel_player) == 0x75);
+GAME_STATIC_ASSERT(assert_MapScene_day, GAME_OFFSETOF(MapScene, day) == 0x88);
+GAME_STATIC_ASSERT(assert_MapScene_engage_state, GAME_OFFSETOF(MapScene, engage_state) == 0x98);
+
+#endif /* GAME_MAP_H */

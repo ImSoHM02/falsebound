@@ -1,0 +1,120 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * The real-time arena battle (scenes SCENE_BATTLE = 3 and SCENE_BATTLE_DEBUG = 0,
+ * code in region D, 0x800ACDB8..0x800C1D08). Two sides of up to three monsters
+ * fight in a 3D arena (Model/BATTLE%02d.MRG). State lives in one object at
+ * 0x801BF7E0 (BattleState, 0x420 bytes). It is set up by fn_800C1D08 from the
+ * ArmySlots of GameData (fn_800A69F4 returns the slot of a side), and the
+ * monsters are referenced, not copied: BattleMonster.slot points into
+ * GameData, so damage and healing persist after the battle.
+ *
+ * Confidence: layouts of BattleMonster and the head of BattleSide high,
+ * BattleState control fields medium, everything marked unk is unidentified.
+ */
+#ifndef GAME_BATTLE_H
+#define GAME_BATTLE_H
+
+#include <dolphin/types.h>
+#include <game/card.h>
+#include <game/marshal.h>
+
+#define BATTLE_SIDES 2        /* 0 = attacker/player side as passed to fn_800A69F4, 1 = defender */
+#define BATTLE_MONSTERS 3
+#define BATTLE_SIDE_SIZE 0x114
+#define BATTLE_STATE_SIZE 0x420
+#define BATTLE_ENERGY_MAX 12  /* BattleMonster.energy cap (skill effect 6, fn_800B44E4) */
+#define BATTLE_STATUS_COUNT 8 /* status effects handled by fn_800B8758 */
+
+/*
+ * One monster in a battle, 0x30 bytes, BattleSide.monster[3]. Initialised by
+ * fn_800C0B00 / fn_800C0A0C from an ArmySlotMonster.
+ */
+typedef struct BattleMonster {
+    /* 0x00 */ ArmySlotMonster* slot; /* NULL if the side has fewer monsters; hp is slot->stats.hp (0 = defeated, fn_800B799C) */
+    /* 0x04 */ u8 unk4[0x20];
+    /* 0x24 */ u16 power;             /* added to the skill value of attack skills (categories 5..9) in fn_800B4A40 */
+    /* 0x26 */ u16 hp_shown;          /* copy of slot->stats.hp taken at battle start */
+    /* 0x28 */ u8 energy;             /* 0..12, starts at stats.energy_max; skills spend or restore it */
+    /* 0x29 */ u8 flags29;            /* bits 7,6,4,5 set at init; bit 3 = damage is halved (fn_800B4A40) */
+    /* 0x2A */ u8 status_a;           /* high nibble: status 0 timer; bits 3,2,1: statuses 1..3 (fn_800B8758) */
+    /* 0x2B */ u8 status_b;           /* high nibble: status 4 timer; bits 3,2,1: statuses 5..7; bit 1 also boosts hit chance */
+    /* 0x2C */ u8 flags2C;            /* bits 7 and 6 cleared at init */
+    /* 0x2D */ u8 unk2D[3];
+} BattleMonster;                      /* size 0x30 */
+GAME_STATIC_ASSERT(assert_sizeof_BattleMonster, sizeof(BattleMonster) == 0x30);
+GAME_STATIC_ASSERT(assert_BattleMonster_power, GAME_OFFSETOF(BattleMonster, power) == 0x24);
+GAME_STATIC_ASSERT(assert_BattleMonster_energy, GAME_OFFSETOF(BattleMonster, energy) == 0x28);
+
+/* One side of the battle, 0x114 bytes, BattleState.side[2]. */
+typedef struct BattleSide {
+    /* 0x000 */ BattleMonster monster[BATTLE_MONSTERS];
+    /* 0x090 */ u8 unk90[0x42];
+    /* 0x0D2 */ s8 model_slot[BATTLE_MONSTERS]; /* ModelSlot index of each monster (fn_800AE52C), -1 = none */
+    /* 0x0D5 */ u8 unkD5;
+    /* 0x0D6 */ u8 unkD6;
+    /* 0x0D7 */ u8 unkD7;
+    /* 0x0D8 */ u32 unkD8;
+    /* 0x0DC */ u32 unkDC;
+    /* 0x0E0 */ u8 unkE0[0x30];
+    /* 0x110 */ u8 flags110;           /* bits 7..3: GameData army slot index; bit 1: marshal ability active (fn_800C096C) */
+    /* 0x111 */ u8 unk111[3];
+} BattleSide;                          /* size 0x114 */
+GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
+GAME_STATIC_ASSERT(assert_BattleSide_model_slot, GAME_OFFSETOF(BattleSide, model_slot) == 0xD2);
+GAME_STATIC_ASSERT(assert_BattleSide_flags110, GAME_OFFSETOF(BattleSide, flags110) == 0x110);
+
+/* Values of BattleState.phase (+0x403), the state machine of fn_800BF650. */
+#define BATTLE_PHASE_INIT 0x00
+#define BATTLE_PHASE_ENTER 0x01
+#define BATTLE_PHASE_ACTION_FIRST 0x02 /* 2..5: an action is being performed */
+#define BATTLE_PHASE_ACTION_LAST 0x05
+#define BATTLE_PHASE_RESULT 0x7F       /* battle over, results/score and exit */
+
+/*
+ * Battle state, one instance at 0x801BF7E0 (.bss, 0x420 bytes).
+ * side[] covers 0x000..0x227; the identified control fields follow after an
+ * unidentified block.
+ */
+typedef struct BattleState {
+    /* 0x000 */ BattleSide side[BATTLE_SIDES];
+    /* 0x228 */ u8 unk228[0x184];     /* per monster tables (0x235 + n*0xE = 0xE after init), cursors, skill ranges */
+    /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (fn_800B899C) */
+    /* 0x3B2 */ u8 unk3B2[2];
+    /* 0x3B4 */ u32 unk3B4[4];
+    /* 0x3C4 */ u32 unk3C4[3];
+    /* 0x3D0 */ s32 acting;           /* bit mask side*8 + monster of the monster(s) acting now */
+    /* 0x3D4 */ s32 acting_latch;
+    /* 0x3D8 */ s32 unk3D8;
+    /* 0x3DC */ s32 unk3DC;
+    /* 0x3E0 */ s32 unk3E0;
+    /* 0x3E4 */ s32 skill_slot;       /* which of the acting monster's three skills is used (index * 2 into its skill pairs) */
+    /* 0x3E8 */ s32 unk3E8;
+    /* 0x3EC */ s32 unk3EC;
+    /* 0x3F0 */ s32 unk3F0;           /* -1 at init */
+    /* 0x3F4 */ s32 unk3F4;
+    /* 0x3F8 */ s32 unk3F8;
+    /* 0x3FC */ u8 unk3FC;
+    /* 0x3FD */ u8 unk3FD;
+    /* 0x3FE */ u8 arena;             /* Model/BATTLE%02d.MRG index, argument 1 of fn_800C1D08 */
+    /* 0x3FF */ u8 story;             /* 0..2, argument 2 of fn_800C1D08 */
+    /* 0x400 */ u8 order_head;
+    /* 0x401 */ u8 order_pos;
+    /* 0x402 */ u8 timer;
+    /* 0x403 */ u8 phase;             /* BATTLE_PHASE_* */
+    /* 0x404 */ u8 unk404[0x18];      /* HUD fade levels (0..0x80) and counters */
+    /* 0x41C */ u8 flags;             /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads (fn_800BF650) */
+    /* 0x41D */ u8 unk41D[3];
+} BattleState;                        /* size 0x420 */
+GAME_STATIC_ASSERT(assert_BattleState_order, GAME_OFFSETOF(BattleState, order) == 0x3AC);
+GAME_STATIC_ASSERT(assert_BattleState_acting, GAME_OFFSETOF(BattleState, acting) == 0x3D0);
+GAME_STATIC_ASSERT(assert_BattleState_arena, GAME_OFFSETOF(BattleState, arena) == 0x3FE);
+GAME_STATIC_ASSERT(assert_BattleState_phase, GAME_OFFSETOF(BattleState, phase) == 0x403);
+GAME_STATIC_ASSERT(assert_BattleState_flags, GAME_OFFSETOF(BattleState, flags) == 0x41C);
+GAME_STATIC_ASSERT(assert_sizeof_BattleState, sizeof(BattleState) == BATTLE_STATE_SIZE);
+
+#endif /* GAME_BATTLE_H */
