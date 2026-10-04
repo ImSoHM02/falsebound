@@ -23,12 +23,12 @@
  * (5 = GX_CA_RASA). Returned by value in r3.
  */
 typedef struct GameTevIn {
-    u32 pad0 : 2;
+    u32 c_op : 2; /* GXTevOp of the colour stage */
     u32 c_a : 4;
     u32 c_b : 4;
     u32 c_c : 4;
     u32 c_d : 4;
-    u32 pad1 : 2;
+    u32 a_op : 2; /* GXTevOp of the alpha stage */
     u32 a_a : 3;
     u32 a_b : 3;
     u32 a_c : 3;
@@ -37,8 +37,11 @@ typedef struct GameTevIn {
 
 /* Packed blend mode (GXSetBlendMode inputs), the entries of the table at 0x800EC928. */
 typedef struct GameBlend {
-    u16 bits;
-} GameBlend; /* size 2 */
+    u8 type : 4; /* GXBlendMode */
+    u8 src : 4;  /* GXBlendFactor */
+    u8 dst : 4;  /* GXBlendFactor */
+    u8 op : 4;   /* GXLogicOp */
+} GameBlend;     /* size 2 */
 
 /*
  * Header of an EFB copy texture buffer. The pixel data follows at +0x40.

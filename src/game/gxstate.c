@@ -3,7 +3,7 @@
 #include <game/sys_init.h>
 
 /* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
-const GameBlend lbl_800EC928[5] = { { 0x1450 }, { 0x1410 }, { 0x3110 }, { 0x1300 }, { 0 } };
+const GameBlend lbl_800EC928[5] = { { 1, 4, 5, 0 }, { 1, 4, 1, 0 }, { 3, 1, 1, 0 }, { 1, 3, 0, 0 }, { 0, 0, 0, 0 } };
 const GameTevIn lbl_800EC934[5] = {
     { 0, 15, 8, 10, 15, 0, 7, 4, 5, 7 },
     { 0, 10, 8, 9, 15, 0, 7, 7, 7, 5 },
@@ -36,6 +36,7 @@ void fn_800A0020(s32 dither);
 void fn_800A011C(s32 width, s32 offs);
 void fn_800A0320(s32 alpha);
 void fn_800A04A0(s32 color);
+void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
 u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
 u8* fn_800A0B60(u8* dst, u8* src, u32 halfwords);
 
@@ -52,10 +53,14 @@ u8 lbl_801BBD40;
 u8 lbl_801BBD41;
 u8 lbl_801BBD42;
 u8 lbl_801BBD43;
-u16 lbl_801BBD44;
+GameBlend lbl_801BBD44;
 u8 lbl_801BBD48[4];
 u8 lbl_801BBD4C[4];
 GameSwap lbl_801BBD50[4];
+u8 lbl_801BBD58[4];
+u8 lbl_801BBD5C[4];
+GameTevIn lbl_801BBD60[4];
+GXColor lbl_801BBD70;
 
 /* Initialised data. */
 u8 lbl_8018C338 = 5;
@@ -85,10 +90,14 @@ void gxstate_bss_order(void)
     lbl_801BBD41 = 0;
     lbl_801BBD42 = 0;
     lbl_801BBD43 = 0;
-    lbl_801BBD44 = 0;
+    lbl_801BBD44.type = 0;
     lbl_801BBD48[0] = 0;
     lbl_801BBD4C[0] = 0;
     lbl_801BBD50[0].r = 0;
+    lbl_801BBD58[0] = 0;
+    lbl_801BBD5C[0] = 0;
+    lbl_801BBD60[0].c_op = 0;
+    lbl_801BBD70.r = 0;
 }
 
 GameTevIn fn_8009F10C(s32 mode, s32 a, s32 b)
@@ -889,4 +898,143 @@ u8* fn_800A0B60(u8* dst, u8* src, u32 n)
 void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio)
 {
     fn_8008F760(fn_800A0A5C(fn_8008F79C(), prim, ot, prio));
+}
+
+/*
+ * TODO (next batch): fn_800A0C3C (Gfx_DrawPrim, 0x5D0 bytes) goes here, followed by the
+ * out-of-line copies of the SDK's GXColor4u8, GXEnd, GXPosition2f32 and GXPosition3f32
+ * (fn_800A120C, fn_800A1224, fn_800A1228, fn_800A1238) that the compiler emits after it.
+ */
+
+void fn_800A124C(GameBlend* blend)
+{
+    if (blend != NULL) {
+        if (lbl_801BBD44.type == blend->type && lbl_801BBD44.src == blend->src && lbl_801BBD44.dst == blend->dst && lbl_801BBD44.op == blend->op) {
+            return;
+        }
+        lbl_801BBD44 = *blend;
+    } else {
+        lbl_801BBD44 = lbl_800EC928[1];
+    }
+    GXSetBlendMode(lbl_801BBD44.type, lbl_801BBD44.src, lbl_801BBD44.dst, lbl_801BBD44.op);
+}
+
+void fn_800A130C(s32 mode)
+{
+    if (lbl_801BBD41 != mode) {
+        u8 zloc;
+
+        if (mode < 0) {
+            mode = 0;
+        }
+        zloc = (mode >> 1) & 1;
+        zloc ^= 1;
+        GXSetZCompLoc(zloc);
+        GXSetAlphaCompare((mode & 1) ? GX_GREATER : GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        lbl_801BBD41 = mode;
+    }
+}
+
+void fn_800A1388(s32 stage, s32 coord, s32 map)
+{
+    if (lbl_801BBD5C[stage] != coord || lbl_801BBD58[stage] != map) {
+        if (coord < 0) {
+            coord = 0xFF;
+        }
+        if (map < 0) {
+            map = 0xFF;
+        }
+        if (coord < 0xFF && map < 0xFF) {
+            fn_800A147C(stage, GX_TG_MTX2x4, GX_TG_TEX0 + stage, lbl_800EC98C[coord]);
+            GXSetTevOrder(stage, stage, map, GX_COLOR0A0);
+        } else {
+            GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        }
+        lbl_801BBD5C[stage] = coord;
+        lbl_801BBD58[stage] = map;
+    }
+}
+
+void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx)
+{
+    GXSetTexCoordGen2(coord, type, src, mtx, 0, 0x7D);
+}
+
+void fn_800A14A4(s32 stage, GameTevIn* in)
+{
+    GameTevIn* cache = &lbl_801BBD60[stage];
+    s32 scale = 1;
+
+    if (in != NULL) {
+        if (*(u32*)cache == *(u32*)in) {
+            return;
+        }
+        *cache = *in;
+    } else {
+        *cache = lbl_800EC934[4];
+    }
+    if (stage != 0) {
+        scale = 0;
+    }
+    GXSetTevColorOp(stage, cache->c_op, 0, scale, 1, 0);
+    GXSetTevAlphaOp(stage, cache->a_op, 0, scale, 1, 0);
+    GXSetTevColorIn(stage, cache->c_a, cache->c_b, cache->c_c, cache->c_d);
+    GXSetTevAlphaIn(stage, cache->a_a, cache->a_b, cache->a_c, cache->a_d);
+}
+
+void fn_800A15B8(s32 count)
+{
+    if (lbl_801BBD3A != count) {
+        s32 i;
+
+        if (count < 0) {
+            count = 0;
+        }
+        for (i = 0; i < count; i++) {
+            GXSetVtxDesc(GX_VA_TEX0 + i, GX_DIRECT);
+        }
+        for (i = count; i < 4; i++) {
+            GXSetVtxDesc(GX_VA_TEX0 + i, GX_NONE);
+        }
+        GXSetNumTevStages((count > 1) ? count : 1);
+        GXSetNumTexGens(count);
+        lbl_801BBD3A = count;
+    }
+}
+
+void fn_800A166C(s32 mtx)
+{
+    if (lbl_801BBD39 != mtx) {
+        if (mtx < 0) {
+            mtx = 0;
+        }
+        GXSetCurrentMtx(lbl_800EC96C[mtx]);
+        lbl_801BBD39 = mtx;
+    }
+}
+
+void fn_800A16CC(GXColor* color)
+{
+    if (color != NULL) {
+        if (color->r == lbl_801BBD70.r && color->g == lbl_801BBD70.g && color->b == lbl_801BBD70.b && color->a == lbl_801BBD70.a) {
+            return;
+        }
+        lbl_801BBD70 = *color;
+    } else {
+        lbl_801BBD70 = lbl_800EC9AC;
+    }
+    GXSetChanMatColor(GX_COLOR0A0, lbl_801BBD70);
+}
+
+void fn_800A1774(s32 vtxColor)
+{
+    if (lbl_801BBD38 != vtxColor) {
+        if (vtxColor < 0) {
+            vtxColor = 0;
+        }
+        GXSetVtxDesc(GX_VA_CLR0, vtxColor != 0);
+        GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, vtxColor != 0, 0, GX_DF_NONE, GX_AF_NONE);
+        GXSetChanCtrl(GX_COLOR1A1, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_NONE, GX_AF_NONE);
+        lbl_801BBD38 = vtxColor;
+    }
 }
