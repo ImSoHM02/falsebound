@@ -452,12 +452,13 @@ void fn_800CC020(DvdRequest* req, int ok)
 int fn_800CBF2C(int n)
 {
     MoviePlayer* p = MOVIE();
-    MovieState* s = &p->st;
+    MovieState* s;
     MovieBuf* rb;
     u32 id;
     int intr;
 
     intr = OSDisableInterrupts();
+    s = &p->st;
     rb = &s->rbuf[s->read_idx];
     if (s->read_frame >= s->hdr.num_frames) {
         OSRestoreInterrupts(intr);
@@ -485,6 +486,7 @@ void fn_800CBE04(DvdRequest* req, int ok)
     MovieState* s = &MOVIE()->st;
     MovieBuf* rb = &s->rbuf[s->read_idx];
 
+
     if (!ok) {
         s->error = 1;
         return;
@@ -494,8 +496,8 @@ void fn_800CBE04(DvdRequest* req, int ok)
     s->next_off += s->next_size;
     s->next_size = *(u32*) rb->data;
     s->read_idx = (s->read_idx + 1) % MOVIE_READ_BUFS;
-    s->read_frame++;
-    if (s->read_frame >= s->hdr.num_frames) {
+
+    if (++s->read_frame >= s->hdr.num_frames) {
         if (s->loop) {
             s->read_frame = 0;
             s->next_off = s->hdr.first_frame_offset;
@@ -620,9 +622,9 @@ int fn_800CBA78(int fade, f32 volume)
 int fn_800CB8A4(void)
 {
     MovieState* s = &MOVIE()->st;
-    MovieBuf* rb;
     MovieAudioBuf* wa;
     MovieCompInfo* comp;
+    MovieBuf* rb;
     u8* data;
     u32* sizes;
     u32 i;
@@ -636,44 +638,46 @@ int fn_800CB8A4(void)
     if (s->paused) {
         return 0;
     }
-    if (s->stage != MOVIE_STAGE_PLAYING) {
-        fn_800CC590();
-        return 0;
-    }
-    comp = &s->comp;
-    rb = &s->rbuf[s->disp_idx];
-    wa = &s->abuf[s->audio_wr];
-    data = rb->data + 8 + comp->num_components * 4;
-    sizes = (u32*) (rb->data + 8);
-    if (rb->filled == 0) {
-        return 0;
-    }
-    if (s->has_audio && wa->remain != 0) {
-        return 0;
-    }
-    for (i = 0; i < comp->num_components; i++) {
-        switch (comp->frame_comp[i]) {
-        case 0:
-            if (!fn_800CB830(data)) {
-                s->error = 1;
-                return 0;
-            }
-            break;
-        case 1:
-            if (s->has_audio) {
-                if (!fn_800CB77C(data)) {
+    if (s->stage == MOVIE_STAGE_PLAYING) {
+        comp = &s->comp;
+        rb = &s->rbuf[s->disp_idx];
+        wa = &s->abuf[s->audio_wr];
+        sizes = (u32*) (rb->data + 8);
+        data = rb->data + 8 + comp->num_components * 4;
+        if (rb->filled == 0) {
+            return 0;
+        }
+        if (s->has_audio && wa->remain != 0) {
+            return 0;
+        }
+        for (i = 0; i < comp->num_components; i++) {
+            switch (comp->frame_comp[i]) {
+            case 0:
+                if (!fn_800CB830(data)) {
                     s->error = 1;
                     return 0;
                 }
+                break;
+            case 1:
+                if (s->has_audio) {
+                    if (!fn_800CB77C(data)) {
+                        s->error = 1;
+                        return 0;
+                    }
+                }
+                break;
             }
-            break;
+            data += *sizes;
+            sizes++;
         }
-        data += *sizes++;
+        rb->filled = 0;
+        s->disp_idx = (s->disp_idx + 1) % MOVIE_READ_BUFS;
+        fn_800CBF2C(0);
+        return 1;
+    } else {
+        fn_800CC590();
+        return 0;
     }
-    rb->filled = 0;
-    s->disp_idx = (s->disp_idx + 1) % MOVIE_READ_BUFS;
-    fn_800CBF2C(0);
-    return 1;
 }
 
 int fn_800CB830(void* data)

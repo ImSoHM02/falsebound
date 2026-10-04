@@ -78,7 +78,7 @@ typedef struct MovieAudioInfo {
 typedef struct MovieBuf {
     /* 0x0 */ u8* data;
     /* 0x4 */ u32 frame;  /* number of the frame held */
-    /* 0x8 */ u32 filled; /* 1 once the read finished, until the frame is decoded */
+    /* 0x8 */ s32 filled; /* 1 once the read finished, until the frame is decoded */
 } MovieBuf;
 
 /* The three planes THPVideoDecode writes and the number of the frame they hold. */
