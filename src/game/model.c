@@ -40,7 +40,11 @@ int snprintf(char* s, size_t n, const char* format, ...); /* not declared by MSL
 extern ModelSlot* lbl_801BA9A8;
 extern s32 lbl_8018AD90; /* loader mode of fn_8009B414 / fn_8009B7FC (0 = one file per model, 1 and 2 = bundled) */
 s32 fn_800A55C0(s32 model_id);
-void fn_8009BC54(s32 slot, s32 model_id);
+ArenaDef* fn_800A592C(s32 arena);
+StageDef* fn_800A5900(s32 stage);
+extern u32* lbl_8018B69C[20]; /* offsets of the 20 scenery models inside Model/BATTLE%02d.MRG, per arena (21 words each) */
+extern u32* lbl_8018C0C4[30]; /* the same for Model/LOCAL%02d.MRG, per stage */
+s32 fn_8009BC54(s32 slot, s32 model_id);
 void fn_8009BD44(ModelSlot* m);
 extern s32 lbl_801BA9AC;
 extern Vec lbl_801BA9B0[2];
@@ -3135,6 +3139,194 @@ s32 fn_8009B414(s32 slot, s32 model_id)
         return 0;
     }
     return fn_8009B2C8(slot, name, dest, size, offset);
+}
+
+/*
+ * Completion callback of the scene archive read (req->user = category << 16 | scene index): cuts the archive into the
+ * 20 scenery models (offsets from the table of the scene) and parses each into slots 0x14..0x27. After a failed read the
+ * slots are just marked as not loading.
+ */
+void fn_8009B610(DvdRequest* req, int ok)
+{
+    s32 user = (s32) req->user;
+    s32 category = user >> 16;
+    s32 index = user & 0xFFFF;
+    u32* p;
+    u32 size;
+    u32* offsets;
+    s32 i;
+    ModelSlot* m;
+    u32 start;
+    s32 slot;
+    u32* buf;
+
+    if (ok != 0 && (u32) req->size < 0x20) {
+        ok = 0;
+    }
+    if (ok != 0) {
+        if (category >= 2 || category < 0) {
+            return;
+        }
+        offsets = lbl_8018B69C[index];
+        if (category == 1) {
+            offsets = lbl_8018C0C4[index];
+        }
+        p = offsets;
+        for (i = 0; i < 0x14; i++, p++) {
+            slot = i + 0x14;
+            m = g_model_slots[slot];
+            if (m != NULL) {
+                start = p[0];
+                size = p[1] - start;
+                buf = (u32*) ((u8*) req->dest + start);
+                if ((p[1] - start) >= 0x20) {
+                    fn_8009BD44(m);
+                    if (fn_8009AF68(m, buf, size) != 0) {
+                        m->state = slot;
+                    }
+                }
+                m->loading = 0;
+            }
+        }
+    } else {
+        if (category >= 2 || category < 0) {
+            return;
+        }
+        for (i = 0; i < 0x14; i++) {
+            slot = i + 0x14;
+            m = g_model_slots[slot];
+            if (m != NULL) {
+                m->loading = 0;
+            }
+        }
+    }
+}
+
+/*
+ * Loads the scenery of a scene into slots 0x14..0x27: category 0 = battle arena (Model/BATTLE%02d.MRG), 1 = map
+ * stage (Model/LOCAL%02d.MRG). The slots are only reloaded when their models differ from the scene's placements
+ * (or force != 0); the old ones are released first. The archive goes into the arena at +0xB70000 - 0x8000 and
+ * fn_8009B610 splits it. 1 = request queued.
+ */
+s32 fn_8009B7FC(s32 category, s32 index, s32 force)
+{
+    char name[0x80];
+    ArenaDef* adef;
+    StageDef* sdef;
+    ModelPlacement* p;
+    ModelSlot* m;
+    s32 i;
+    s32 prev;
+
+    switch (category) {
+    case 0:
+        adef = fn_800A592C(index);
+        if (adef != NULL) {
+            p = adef->place;
+            if (force == 0) {
+                for (i = 0; i < 0x14; i++, p++) {
+                    if (p->model_id != fn_8009A29C(i + 0x14)) {
+                        force = 1;
+                        break;
+                    }
+                }
+            }
+            if (force != 0) {
+                p = adef->place;
+                for (i = 0; i < 0x14; i++, p++) {
+                    fn_8009BC54(i + 0x14, p->model_id);
+                }
+                snprintf(name, sizeof(name), "Model/BATTLE%02d.MRG", index);
+                prev = fn_80092404(1);
+                if (fn_80092740((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
+                                (void*) ((category << 16) | index)) == NULL) {
+                    fn_80092404(prev);
+                    return 0;
+                }
+                for (i = 0; i < 0x14; i++) {
+                    m = g_model_slots[i + 0x14];
+                    if (m != NULL) {
+                        m->load_requested = 0;
+                        m->f211_40 = 0;
+                        m->loading = 1;
+                    }
+                }
+                fn_80092404(prev);
+                return 1;
+            }
+        }
+        return 0;
+    case 1:
+        sdef = fn_800A5900(index);
+        if (sdef != NULL) {
+            p = sdef->place;
+            if (force == 0) {
+                for (i = 0; i < 0x14; i++, p++) {
+                    if (p->model_id != fn_8009A29C(i + 0x14)) {
+                        force = 1;
+                        break;
+                    }
+                }
+            }
+            if (force != 0) {
+                p = sdef->place;
+                for (i = 0; i < 0x14; i++, p++) {
+                    fn_8009BC54(i + 0x14, p->model_id);
+                }
+                snprintf(name, sizeof(name), "Model/LOCAL%02d.MRG", index);
+                prev = fn_80092404(1);
+                if (fn_80092740((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
+                                (void*) ((category << 16) | index)) == NULL) {
+                    fn_80092404(prev);
+                    return 0;
+                }
+                for (i = 0; i < 0x14; i++) {
+                    m = g_model_slots[i + 0x14];
+                    if (m != NULL) {
+                        m->load_requested = 0;
+                        m->f211_40 = 0;
+                        m->loading = 1;
+                    }
+                }
+                fn_80092404(prev);
+                return 1;
+            }
+        }
+        return 0;
+    default:
+        return 0;
+    }
+}
+
+/* Empties the slot (waits for a running load first) and records model_id as the model it is meant to hold. */
+s32 fn_8009BC54(s32 slot, s32 model_id)
+{
+    ModelSlot* m;
+    s32 irq;
+    s32 paused;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->loading) {
+        irq = OSEnableInterrupts();
+        paused = fn_80092404(1);
+        do {
+            fn_80092264();
+        } while (m->loading);
+        fn_80092404(paused);
+        OSRestoreInterrupts(irq);
+    }
+    fn_8009A2DC(m);
+    m->state = -1;
+    m->load_requested = 1;
+    m->model_id = model_id;
+    m->model_index = fn_800A55C0(model_id);
+    return 1;
 }
 
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
