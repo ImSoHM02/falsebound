@@ -161,6 +161,19 @@ typedef struct GfxPrimTex {
 } GfxPrimTex;
 
 /*
+ * One extra texture layer of a prim: the texture, its TEV stage inputs and the
+ * texture coordinates of the two corners (rectangle prims, 0x18 bytes). Prims
+ * with more than two vertices lay the layers out with a stride of
+ * 8 + 8 * vertex count (table at 0x800EC948) and one (u, v) per vertex.
+ */
+typedef struct GfxRectLayer {
+    /* 0x00 */ GameTexBuf* tex;
+    /* 0x04 */ GameTevIn in;
+    /* 0x08 */ GfxUV uv0;
+    /* 0x10 */ GfxUV uv1;
+} GfxRectLayer; /* size 0x18 */
+
+/*
  * Ordering table the HUD submits prims to: 1 << shift buckets of 8 bytes.
  * Every bucket starts like an empty prim (header word with type 0xF, then
  * the next pointer); the buckets are chained from the highest index down to
