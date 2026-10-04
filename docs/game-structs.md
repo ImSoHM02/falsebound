@@ -506,3 +506,13 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `fn_8008F5A8`
   mode), 5 (hub), 3 (battle arena), 11 (overlay level).
 * The unit/battle "terrain trait" kinds 7..13 of `MonsterDef.trait[].kind`
   match terrain ids 0..6 (`fn_800A5CFC`); the exact names are unknown.
+
+### 4.10 Memory card save file (from `save.c`, branch `worktree-agent-ad170c7d8371ab169`)
+
+* One file `Yu_Gi_Oh_FK`, 0x5600 bytes rounded up to the sector size, which must be 0x2000 (other sizes are refused with message 0x63F). `CARDFreeBlocks` must report at least 0x6000 bytes and 1 file.
+* Layout: +0x00 comment line 1 `Yu-Gi-Oh!`, +0x20 line 2 `The Falsebound Kingdom`, +0x40 banner and icons (0x4000 bytes, read from disc `icon/card_y.bin`, `card_s.bin` or `card_j.bin` by story, `fn_800A7218`), +0x4200 header (`u16` checksum, `u16` version 1), +0x4400 `GameData[0..0x1160)` (from `fn_800A520C`).
+* `CARDStat`: comment address 0, icon address 0x40, RGB5A3 banner, five RGB5A3 icons (speeds slow, middle, slow, slow, slow), looping animation.
+* Checksum: XOR of the payload halfwords from +0x4400 (`data_size / 2` of them), then XOR 0x4C6B.
+* `SaveCtx` is 0xA148 bytes; the file image buffer is `(ctx + 0xA148 + 0x1F) & ~0x1F`. Menus `fn_800D5B54` (save), `fn_800D68E8` (load), `fn_800D6FD8` (card check) return 0 running, 0x100 done, 0x200 cancelled, 0x300 card erased (load only). `GameSysState.save_busy` 1 = card check, 2 = load, 3..5 = save with mode `save_busy - 3`; `main` polls `Save_IsBusy` (`fn_800D380C`) while it is set.
+* For the port, map these CARD calls to host files: `CARDProbeEx`, `CARDMountAsync` + `CARDCheckAsync`, `CARDOpen`, `CARDFreeBlocks`, `CARDCreateAsync`, `CARDFormatAsync`, `CARDDeleteAsync`, `CARDGetStatus`, `CARDSetStatusAsync`, `CARDWriteAsync`, `CARDReadAsync`.
+
