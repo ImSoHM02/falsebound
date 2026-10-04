@@ -35,21 +35,21 @@
 #define SND_KIND_MONSTER 0
 #define SND_KIND_ITEM 1
 #define SND_KIND_ETC 2
-#define SND_KIND_ALL 3 /* fn_800CA944 only: the whole table from the archive */
+/* fn_800CA944 only: read the whole archive sd_intr/SECTL.MRG (0xF800 bytes = the 0xF8 monster and item slots; the 8 etc slots stay empty) in one request. */
+#define SND_KIND_ALL 3
 
 /*
  * One cue, 4 bytes. A slot is read until the first cue whose type is 0xF (the
  * value fn_800CAE14 fills every cue with; the files overwrite it). The battle
  * and map code (fn_800B99B0, fn_800B9A90, fn_800D1BE4) walk a slot and, for each
  * cue whose animation matches the one that just started, call fn_800CA7BC with
- * the cue's sound byte (an index into the monster's bank).
+ * the cue's sound (its low byte indexes the monster's bank).
  */
 typedef struct SndCue {
-    /* 0x0 */ u16 type : 4;  /* which actor or event the cue is for, 0xF = unused */
+    /* 0x0 */ u16 type : 4;  /* trigger the cue belongs to (matched against fn_800B9A90's first argument; the files use 1 and 3), 0xF = unused */
     /* 0x0 */ u16 mode : 2;  /* 1 / 2 restrict the cue to one value of a battle flag; 0 and 3 always fire */
     /* 0x0 */ u16 anim : 10; /* animation (motion) id */
-    /* 0x2 */ u8 sound;      /* argument of fn_800CA7BC */
-    /* 0x3 */ u8 pad;
+    /* 0x2 */ u16 sound;     /* 0x9000 | index of the sound in the actor's bank (the files hold 0x9000 to 0x9004); argument of fn_800CA7BC */
 } SndCue;                    /* size 4 */
 
 /* State of the interface layer, one instance at 0x801C1060 (.bss, 0x10018 bytes with the alignment padding). */
@@ -91,8 +91,8 @@ int fn_800CA6C4(int id, int time, int volume, int flags);
 /* 0x800CA764: 1 when sound `id` is finished (or the driver is not ready), else 0. */
 int fn_800CA764(int id);
 
-/* 0x800CA7BC: play sound `index` of the bank held by `group` (fn_800E0F68); 0 when the group is not loaded. */
-int fn_800CA7BC(int group, int index);
+/* 0x800CA7BC: play sound `sound` (only its low byte counts) of the bank held by `group` (fn_800E0F68); 0 when the group is not loaded. */
+int fn_800CA7BC(int group, int sound);
 
 /* 0x800CA814: is the group loaded (the driver is ready and group < 8)? */
 int fn_800CA814(int group);
