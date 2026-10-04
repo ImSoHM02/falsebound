@@ -938,7 +938,7 @@ config.libs = [
             Object(Matching, "game/camera.c"),
             Object(NonMatching, "game/unit_80094AD8.c"),
             Object(NonMatching, "game/model.c"),
-            Object(NonMatching, "game/unit_8009C110.c"),
+            Object(NonMatching, "game/unit_8009C110.c", cflags=cflags_game_deferred),
             Object(NonMatching, "game/gxstate.c"),
             Object(NonMatching, "game/math.c"),
             Object(NonMatching, "game/unit_800A2BA8.c"),

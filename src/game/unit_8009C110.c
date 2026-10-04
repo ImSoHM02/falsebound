@@ -398,7 +398,6 @@ void fn_8009E4CC(void)
     int dir;
     int old;
     int wrap;
-    int idx;
 
     id = debug_menu[s->debug_row + s->debug_page * 0x14].id;
     held = fn_80092C18(5, 0, -1);
@@ -430,12 +429,12 @@ void fn_8009E4CC(void)
         }
         s->debug_row = (old + wrap + dir) % wrap;
         if (s->debug_row != old) {
-            idx = s->debug_row + s->debug_page * 0x14;
-            if (idx >= 0x10) {
+            old = s->debug_row + s->debug_page * 0x14;
+            if (old >= 0x10) {
                 s->debug_row = 0;
-                idx = s->debug_page * 0x14;
+                old = s->debug_page * 0x14;
             }
-            id = debug_menu[idx].id;
+            id = debug_menu[old].id;
             if (s->debug_max[id] != 0 && s->debug_digit_sel >= s->debug_digits[id]) {
                 s->debug_digit_sel = s->debug_digits[id] - 1;
             }
