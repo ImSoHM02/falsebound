@@ -136,7 +136,7 @@ void fn_80094EB4(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 void fn_8009BC54(s32 slot, s32 id);
 s32 fn_8009A29C(int slot);
 void fn_8009B414(s32 slot, s32 id);
-void fn_8009B7FC(s32 a, s32 stage, s32 c);
+void fn_8009B7FC(int a, int stage, int c);
 void fn_800979D0(s32 slot);
 void fn_80099D64(s32 slot, s32 on);
 void fn_80099DB4(s32 slot);
@@ -145,7 +145,7 @@ void fn_800A89F4(s32 a, s32 b);
 void fn_800A93E0(s32 a, s32 b);
 void fn_800A95EC(s32 a, s32 b);
 void fn_800A28F4(Mtx m, Vec rot); /* the Vec is passed by value (a pointer to a caller-made copy) */
-StageDef* fn_800A5900(s32 stage);
+StageDef* fn_800A5900(int stage);
 s32 fn_800A5580(s32 monster);
 ArmySlot* fn_800A67E8(s32 side, s32 index);
 Formation* fn_800A6A88(s32 side, s32 index);
