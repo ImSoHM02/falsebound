@@ -430,11 +430,16 @@ config.warn_missing_source = False
 # file set it has no quatlib.c, leak.c, synth.c, gobj*.c or psdisp*.c, and
 # after texpdag.c comes debug.c (__assert, HSD_Panic) followed by a reduced,
 # early revision of the particle system: particle.c, generator.c and
-# psappsrt.c. The names and boundaries of those last three units are
-# provisional; they are inferred from data (two separate copies of the
-# object.h assert strings, one set of u16 counters shared by all three,
-# generator.c's 0x100 id counter in .sdata, and function bodies that resemble
-# Melee's hsd_8039EFAC/F05C/F6CC) and their functions are still fn_*. Other
+# psappsrt.c. Those three are original decompilation (src/sysdolphin/baselib):
+# the file names follow Melee's, and their boundaries are confirmed by the
+# source linking byte-identical (two separate copies of the object.h assert
+# strings, one set of u16 counters defined in particle.c and shared by all
+# three, generator.c's 0x100 id counter in .sdata, a separate 0.0/1.0 constant
+# pool in generator.c and psappsrt.c). The original objects held more
+# functions than survive in the DOL (the data bank loader, the generator
+# emission code), which the linker stripped; psInitDataBankLoad and
+# psGeneratorEmit are kept, unlinked, because their first uses fix the .bss
+# and .sdata2 order. Other
 # boundaries come from Melee-source matches, call targets and data: every
 # unit's .data/.sdata/.sbss/.bss/.sdata2/.rodata range is contiguous and in
 # link order, with no function referring only to another unit's data. 8 bytes
@@ -803,9 +808,9 @@ config.libs = [
             Object(Matching, "sysdolphin/baselib/texp.c"),
             Object(NonMatching, "sysdolphin/baselib/texpdag.c"),
             Object(Matching, "sysdolphin/baselib/debug.c"),
-            Object(NonMatching, "sysdolphin/baselib/particle.c"),
-            Object(NonMatching, "sysdolphin/baselib/generator.c"),
-            Object(NonMatching, "sysdolphin/baselib/psappsrt.c"),
+            Object(Matching, "sysdolphin/baselib/particle.c"),
+            Object(Matching, "sysdolphin/baselib/generator.c"),
+            Object(Matching, "sysdolphin/baselib/psappsrt.c"),
         ],
     ),
     DolphinLib(
