@@ -787,10 +787,12 @@ u32 fn_8009E094(u32 start)
 
 int fn_8009E018(void)
 {
+    int status;
     int r;
 
+    status = fn_800928C8();
     r = -1;
-    switch (fn_800928C8()) {
+    switch (status) {
     case -1:
         r = 0;
         break;
