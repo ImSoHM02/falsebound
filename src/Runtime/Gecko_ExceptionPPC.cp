@@ -970,12 +970,10 @@ static inline int ExPPC_FindExceptionFragment(char* returnaddr, FragmentInfo* fr
             __eti_init_info* eti_info;
             eti_info = f->exception_info;
             for (;;) {
-                char* start;
                 if (!eti_info->code_size) {
                     break;
                 }
-                start = (char*)eti_info->code_start;
-                if (returnaddr >= start && returnaddr < start + eti_info->code_size) {
+                if (returnaddr >= (char*)eti_info->code_start && returnaddr < (char*)eti_info->code_start + eti_info->code_size) {
                     frag->exception_start = (ExceptionTableIndex*)eti_info->eti_start;
                     frag->exception_end = (ExceptionTableIndex*)eti_info->eti_end;
                     frag->code_start = 0;
