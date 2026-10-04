@@ -30,6 +30,7 @@ struct HSD_MatAnimJoint;
 struct HSD_ShapeAnimJoint;
 struct HSD_JObjDesc;
 struct _HSD_TObjDesc;
+struct DvdRequest;
 
 /*
  * Number of model slots. Slots 0x00..0x13 are one category (category index 0 in
@@ -427,5 +428,18 @@ void fn_800996B8(u32 req);                         /* GfxCmd callback: replay th
 s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos); /* queue a copy of req (sorted by the depth of pos), 0 on allocation failure */
 s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 sorted, Vec* pos); /* queue a draw of the model for the ordering table */
+
+/* Slot management and loading (second batch) */
+s32 fn_8009A2DC(ModelSlot* m);                          /* drop everything the slot holds (archive buffer, camera, lights, joint tree), 1 = it had been loaded */
+s32 fn_8009BC54(s32 slot, s32 model_id);                /* empty the slot and record model_id as the model it is meant to hold */
+s32 fn_80099D64(s32 slot, s32 sorted);                  /* fn_80099958 with default arguments */
+s32 fn_80099DB4(s32 slot);                              /* per frame update: pose, animation step, bounds, attachment points */
+s32 fn_8009A25C(s32 slot);                              /* index of the slot's model id in the card-number table, -1 = none */
+s32 fn_8009A29C(s32 slot);                              /* the slot's model id, -1 = none */
+void fn_8009B20C(struct DvdRequest* req, int ok);       /* read callback of fn_8009B2C8: parse the archive, mark the slot loaded */
+s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset); /* start loading an archive into the slot */
+void fn_8009B610(struct DvdRequest* req, int ok);       /* read callback of fn_8009B7FC: split the scene archive into slots 0x14..0x27 */
+s32 fn_8009B414(s32 slot, s32 model_id);                /* load model `model_id` (< 0: the slot's own) into the slot */
+s32 fn_8009B7FC(s32 category, s32 index, s32 force);    /* load the scenery of an arena (0) or stage (1) into slots 0x14..0x27 */
 
 #endif /* GAME_MODEL_H */
