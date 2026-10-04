@@ -40,9 +40,9 @@ s32 fn_800A222C(Vec2* p0, Vec2* p1, Vec2* q0, Vec2* q1, Vec2* out);
 s32 fn_800A2310(s32 count, Vec* points, Vec* out);
 /* Depth of v in view space (-z of the transformed point); view NULL = current camera. */
 f32 fn_800A24CC(MtxPtr view, Vec* v);
-/* out = (x, y, z) taken through the current camera's inverse view matrix; 0 when out is NULL. */
+/* out = the camera-space point (x, y, z) in world space (current camera's inverse view matrix); 0 when out is NULL. */
 s32 fn_800A2514(Vec* out, f32 x, f32 y, f32 z);
-/* The same with z = -633 (the focal length of a 640 x 480 screen, see fn_80093470). */
+/* The same for a point (x, y) on the image plane, z = -633 (the focal length of a 640 x 480 screen, see fn_80093470). */
 s32 fn_800A2570(Vec* out, f32 x, f32 y);
 /*
  * Takes count_m1 + 1 vertices from src through view, writes them over the
@@ -59,7 +59,7 @@ void fn_800A27F8(Mtx out, Vec* scale, Vec* rot, Vec* trans);
 void fn_800A2894(Mtx m, Vec* t);
 /* m = translate(t). */
 void fn_800A28C8(Mtx m, Vec* t);
-/* m = rotation from the angles rot (x, y, z), XYZ order. */
+/* m = Rz(rot.z) * Ry(rot.y) * Rx(rot.x), no translation. */
 void fn_800A28F4(Mtx m, Vec* rot);
 /* m = scale(s) * m. */
 void fn_800A2A30(Mtx m, Vec* s);

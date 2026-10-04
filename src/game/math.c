@@ -92,7 +92,7 @@ f32 fn_800A2080(GamePlane* plane, Vec* p)
     if (((len >= 0.0f) ? len : -len) < 0.000001f) {
         return 0.0f;
     }
-    return (plane->d + (plane->normal.z * p->z + (plane->normal.x * p->x + plane->normal.y * p->y))) / len;
+    return (plane->d + (plane->normal.x * p->x + plane->normal.y * p->y + plane->normal.z * p->z)) / len;
 }
 
 void fn_800A20F4(Vec* a, Vec* b, Vec* c, GamePlane* out)
