@@ -22,6 +22,7 @@ void HSD_JObjSetupMatrix(HSD_JObj* jobj);
 /* Functions of units that are not matched yet; move to their headers later. */
 void fn_80090918(void* dst, u8 value, u32 size);
 s32 fn_800A5828(s32 model_index, Vec* out);
+s32 fn_800A2768(Vec* pos, Mtx view, Vec* cam, f32* depth);
 
 /* Functions of this unit that are called before their definition. */
 HSD_CObj* fn_8009AF34(ModelSetDesc** scene_data);
@@ -1253,6 +1254,59 @@ s32 fn_800970D0(s32 slot)
         return 0;
     }
     return m->state >= 0;
+}
+
+s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
+{
+    ModelSlot* m;
+    Vec pos;
+    Vec cam;
+    f32 depth;
+    f32 radius;
+    f32 x;
+    f32 y;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (fn_8009700C(slot) == 0) {
+        return 0;
+    }
+    if (m->category != 0) {
+        return 1;
+    }
+    if (!m->f211_02) {
+        return 1;
+    }
+    if (fn_80095CF8(slot, &pos) != 0) {
+        radius = fn_80095ED0(slot);
+        if (radius > 0.0f) {
+            if (scale) {
+                radius /= (scale >= 0.0f) ? scale : -scale;
+            }
+            if (offset != NULL) {
+                pos.x += offset->x;
+                pos.y += offset->y;
+                pos.z += offset->z;
+            }
+            fn_800A2768(&pos, view, &cam, &depth);
+            if (depth + radius < 0.1f || depth - radius > 16383.999f) {
+                return 0;
+            }
+            depth = (depth >= 0.0f) ? depth : -depth;
+            x = (632.0f * cam.x) / depth;
+            y = (632.0f * cam.y) / depth;
+            radius *= 632.0f / depth;
+            if (x + radius < -320.0f || x - radius > 320.0f || y + radius < -240.0f || y - radius > 240.0f) {
+                return 0;
+            }
+        }
+    }
+    return 1;
 }
 
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
