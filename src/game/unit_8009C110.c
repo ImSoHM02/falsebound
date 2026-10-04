@@ -316,6 +316,7 @@ void fn_8009EEB4(void)
 
 void fn_8009ED44(void)
 {
+    int width;
     GameSysState* s = &g_sys;
     u16 buf[0x100];
     char str[0x100];
@@ -334,8 +335,9 @@ void fn_8009ED44(void)
         if (n != 0) {
             int y = (row + 1) * 24;
 
+            width = n * 24;
             if (s->debug_row == row) {
-                fn_80090BC4(0, y, n * 24, 24, NULL);
+                fn_80090BC4(0, y, width, 24, NULL);
                 if (s->debug_max[id] != 0) {
                     fn_80090BC4(s->debug_digit_sel * 24 + 320, y, 24, 24, NULL);
                 }
