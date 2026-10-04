@@ -225,8 +225,10 @@ int fn_800A8BA8(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback 
     EffectSlot* s = &g->slots[EFFECT_SLOT_COUNT - 1];
     EffectModule* m;
     OSModuleHeader* image;
+    u8* base;
     int j;
     int result;
+    u32 base2;
 
     if (kind < 0 || kind >= EFFECT_KIND_COUNT) {
         return -1;
@@ -238,9 +240,12 @@ int fn_800A8BA8(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback 
     if (m == NULL) {
         return -1;
     }
-    image = (OSModuleHeader*)(game_arena_base + 0xD0000 + (m - g->modules) * 0x8000 - 0x8000);
+    base = game_arena_base + 0xD0000;
+    image = (OSModuleHeader*)(base + ((m - g->modules) << 15));
+    image = (OSModuleHeader*)((u8*)image - 0x8000);
+    base2 = (u32)game_arena_base + 0x148000;
     for (j = EFFECT_SLOT_COUNT - 1; j >= 0; j--, s--) {
-        u8* work = game_arena_base + 0x148000 + j * 0x8000;
+        u8* work = (u8*)(base2 + (j << 15));
 
         if (s->state != EFFECT_SLOT_FREE) {
             continue;
