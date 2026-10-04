@@ -33,6 +33,7 @@ The port does not wait for a 100% match. Functionally equivalent C is enough for
   2. Load one HSD `.dat` archive on PC and decide how to handle 32-bit pointers in relocated archive data (build a 32-bit executable, or rewrite the loaders for 64-bit).
   3. Decide how to handle big-endian game data (byte-swapping at load time versus in accessors).
   4. List what else blocks booting: REL effect modules to link statically, SDK calls Aurora lacks, EFB copies and render-to-texture.
+- **Where:** all spike code goes under `port/` (the decomp and the port become separate repos later; see the repo rules in `CLAUDE.md`).
 - **Output:** a short report with the decisions for the user to approve, plus any rules the decomp workers should follow from then on (for example, avoiding assumptions that break on 64-bit). Port-layer code is reviewed by the user before merge (`CLAUDE.md`).
 
 ## Inputs for workers
