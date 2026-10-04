@@ -263,9 +263,11 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
 {
     TextState* ts = &text_state;
     DrawQuad q;
+    f32 cw;
+    f32 ch;
     f32 cx = 0.0f;
-    f32 cy = 0.0f;
     f32 maxw = 0.0f;
+    f32 cy = 0.0f;
     int i;
 
     if (color == NULL || count == 0 || codes == NULL) {
@@ -292,8 +294,6 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
         int gw = 24;
         f32 fgw;
         f32 unit;
-        f32 cw;
-        f32 ch;
 
         if (raw & 0x2000) {
             gw = 12;
