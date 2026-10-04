@@ -23,12 +23,16 @@ void HSD_JObjSetupMatrix(HSD_JObj* jobj);
 void fn_80090918(void* dst, u8 value, u32 size);
 s32 fn_800A5828(s32 model_index, Vec* out);
 s32 fn_800A2768(Vec* pos, Mtx view, Vec* cam, f32* depth);
+void* fn_8009F4EC(s32 index);
+void fn_800A1A78(void);
+void fn_800A1A9C(void);
 
 /* Functions of this unit that are called before their definition. */
-s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, void* arg7, u8* mask,
-                void* cb, s32 arg10, s32 arg11, void* arg12);
-s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, void* arg7, u8* mask,
-                void* cb, s32 arg10, s32 arg11, s32 arg12);
+s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
+                void* cb, s32 cb_data, s32 arg11, void* arg12);
+s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
+                void* cb, s32 cb_data, s32 arg11, s32 arg12);
+extern GXColor lbl_8018C13C;
 void fn_80098C28(s32 arg);
 void fn_80098C0C(void);
 HSD_CObj* fn_8009AF34(ModelSetDesc** scene_data);
@@ -1356,9 +1360,9 @@ void fn_80097338(s32 slot)
                 mask = aux->mask;
             }
             if (aux->flag10) {
-                fn_80099958(aux->slot, &aux->anim, NULL, aux->blend, &color, -1, NULL, mask, NULL, 0, 1, &aux->center);
+                fn_80099958(aux->slot, &aux->anim, NULL, aux->blend, &color, -1, 0, mask, NULL, 0, 1, &aux->center);
             } else if (g_model_slots[aux->slot] != NULL) {
-                fn_8009927C(g_model_slots[aux->slot], &aux->anim, &aux->xform, aux->blend, &color, -1, NULL, mask, NULL, 0, 0,
+                fn_8009927C(g_model_slots[aux->slot], &aux->anim, &aux->xform, aux->blend, &color, -1, 0, mask, NULL, 0, 0,
                             drawn);
                 drawn = 1;
             }
@@ -1451,4 +1455,48 @@ s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* col
     return 0;
 }
 
+void fn_8009784C(void)
+{
+    fn_80098C0C();
+}
+
+void* fn_8009786C(s32 index)
+{
+    return fn_8009F4EC(index);
+}
+
+void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 arg4, s32 arg5, u8* mask, void* cb, s32 cb_data, s32 flag)
+{
+    ModelSlot* m;
+    s32 blend = -1;
+    s32 drawn;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return NULL;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return NULL;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return NULL;
+    }
+    if (flag != 0) {
+        blend = 4;
+    }
+    fn_800A1A78();
+    drawn = fn_8009927C(m, anim, xform, blend, &lbl_8018C13C, arg4, arg5, mask, cb, cb_data, 1, 0);
+    fn_800A1A9C();
+    if (drawn != 0) {
+        return fn_8009F4EC(3);
+    }
+    return NULL;
+}
+
+void* fn_80097990(s32 slot, s32 flag)
+{
+    return fn_8009788C(slot, NULL, NULL, 4, 0, NULL, NULL, 0, flag);
+}
+
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
+GXColor lbl_8018C13C = { 0x80, 0x80, 0x80, 0x80 };
