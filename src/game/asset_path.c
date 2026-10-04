@@ -69,7 +69,7 @@ s32 fn_8008F8D4(TplDescriptor* desc, s32 map, AssetTexMode* mode)
     GXTexObj tex;
     GXTlutObj tlut;
     AssetTexMode local[1];
-    int mipmap = 1;
+    u8 mipmap = 1;
 
     if (desc == NULL) {
         return -1;
@@ -234,8 +234,8 @@ void fn_8008FE98(DvdRequest* req, int ok)
 int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
 {
     BOOL enabled;
-    AssetEntry* entry;
     int paused;
+    AssetEntry* entry;
 
     if (kind >= ASSET_KIND_COUNT) {
         return 0;
@@ -264,7 +264,7 @@ int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
     entry->palette = ASSET_LOADING;
     entry->kind = kind;
     entry->sub = sub;
-    entry->owns_buffer = (dest == NULL);
+    entry->owns_buffer = !dest;
     fn_80092404(paused);
     OSRestoreInterrupts(enabled);
     return 1;
@@ -497,13 +497,13 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
 
 void fn_80090654(DvdRequest* req, int ok)
 {
-    u8 kind;
+    u8 kind = (u8)(u32)req->user;
     int i;
     TplPalette* tpl;
 
     if (ok != 0) {
-        kind = (u8)(u32)req->user;
-        if (kind == 0) {
+        switch (kind) {
+        case 0:
             for (i = 0; i < 0xB1; i++) {
                 tpl = (TplPalette*)((u8*)req->dest + i * 0x1240);
                 if (fn_8008FDBC(tpl) != 0) {
@@ -514,17 +514,20 @@ void fn_80090654(DvdRequest* req, int ok)
             if (fn_8008FDBC(tpl) != 0) {
                 fn_80090AA8(1, 0xB1, NULL, tpl);
             }
+            break;
         }
     }
 }
 
 int fn_80090724(u8 kind, void* dest)
 {
-    if (kind == 0) {
+    switch (kind) {
+    case 0:
         if (fn_80092740(kind | 0x30000000 | 0x8000, 0, (char*)lbl_8018ADBC[1], dest, -1, 0, fn_80090654,
                         (void*)kind) != NULL) {
             return 1;
         }
+        break;
     }
     return 0;
 }
