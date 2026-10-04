@@ -852,6 +852,85 @@ void fn_8002B1D4(Sprite2D* s)
     s->draw_count++;
 }
 
+/*@@ fn_8002AE84 */
+void fn_8002AE84(HudRotSprite* r)
+{
+    HudQuad4 q;
+    Mtx m;
+    Vec rot;
+    Vec c;
+    GfxOT* ot;
+    f32 hw;
+    f32 hh;
+
+    ot = fn_800A1998();
+    hw = r->s.w / 2.0f;
+    hh = r->s.h / 2.0f;
+    q.flags = 0x806;
+    q.tag = 0x70;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0xD9D9D9DB;
+    q.unk8 = 9;
+    q.unk4 = 0;
+    if (r->s.image != NULL) {
+        q.flags |= 0x40000;
+        fn_8009F7DC((GfxPrim*) &q, r->s.image, 0, 0, 0, (r->s.flags >> 15) & 1, (r->s.flags >> 15) & 1);
+        fn_8009FA6C((GfxPrim*) &q, r->s.blend);
+    }
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    q.color.r = r->s.color[0];
+    q.color.g = r->s.color[1];
+    q.color.b = r->s.color[2];
+    q.color.a = r->s.color[3];
+    rot.y = 0.0f;
+    rot.x = 0.0f;
+    rot.z = r->angle;
+    fn_800A28F4(m, &rot);
+    c.z = 633.0f;
+    c.x = -hw;
+    c.y = -hh;
+    PSMTXMultVec(m, &c, &c);
+    c.x += r->s.x;
+    c.y += r->s.y;
+    q.v[0].pos = c;
+    c.x = hw;
+    c.y = -hh;
+    c.z = 633.0f;
+    PSMTXMultVec(m, &c, &c);
+    c.x += r->s.x;
+    c.y += r->s.y;
+    q.v[1].pos = c;
+    c.x = hw;
+    c.y = hh;
+    c.z = 633.0f;
+    PSMTXMultVec(m, &c, &c);
+    c.x += r->s.x;
+    c.y += r->s.y;
+    q.v[2].pos = c;
+    c.x = -hw;
+    c.y = hh;
+    c.z = 633.0f;
+    PSMTXMultVec(m, &c, &c);
+    c.x += r->s.x;
+    c.y += r->s.y;
+    q.v[3].pos = c;
+    q.v[0].uv.u = r->s.u0;
+    q.v[0].uv.v = r->s.v0;
+    q.v[1].uv.u = r->s.u1;
+    q.v[1].uv.v = r->s.v0;
+    q.v[2].uv.u = r->s.u1;
+    q.v[2].uv.v = r->s.v1;
+    q.v[3].uv.u = r->s.u0;
+    q.v[3].uv.v = r->s.v1;
+    if (r->s.flags & 0x80000) {
+        fn_800A0C3C((GfxPrim*) &q);
+    } else {
+        fn_800A0BE4((GfxPrim*) &q, ot, 0);
+    }
+    r->s.draw_count++;
+}
+
 /*@@ fn_8002ACF0 */
 void fn_8002ACF0(HubFade* fade)
 {
@@ -944,6 +1023,83 @@ void fn_8002AB14(GXColor* color)
     q.z1 = 633.0f;
     fn_8009FA6C((GfxPrim*) &q, 0);
     fn_800A0C3C((GfxPrim*) &q);
+}
+
+/*@@ fn_8002A7B0 */
+void fn_8002A7B0(HudSparks* w, MtxPtr view)
+{
+    HudQuad2 q;
+    Mtx m;
+    Vec tmp;
+    f32 depth;
+    GfxOT* ot;
+    int i;
+    f32 scale;
+    f32 dx;
+    f32 dy;
+    HudParticle* p;
+
+    ot = fn_800A1998();
+    q.flags = 0x807;
+    q.tag = 0x48;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_8009FAD4((GfxPrim*) &q, 1);
+    fn_8009FA6C((GfxPrim*) &q, w->blend);
+    *(u32*) &q.color = *(u32*) &w->color;
+    q.v[0].uv = w->uv0;
+    q.v[1].uv = w->uv1;
+    fn_8009F7DC((GfxPrim*) &q, w->tex, 0, 0, 0, 0, 0);
+    if (w->flags & 0x10000000) {
+        fn_800A28F4(m, &w->rot);
+        for (i = 0; i < w->count; i++) {
+            tmp.x = w->parts[i].pos.x;
+            tmp.y = w->parts[i].pos.y;
+            tmp.z = w->parts[i].pos.z;
+            PSMTXMultVec(m, &tmp, &tmp);
+            w->parts[i].pos.x = tmp.x;
+            w->parts[i].pos.y = tmp.y;
+            w->parts[i].pos.z = tmp.z;
+        }
+    }
+    scale = 0.1f;
+    for (i = 0; i < w->count; i++) {
+        p = &w->parts[i];
+        if (p->alpha < w->color.a) {
+            q.color.a = p->alpha;
+        } else {
+            q.color.a = w->color.a;
+        }
+        dx = scale * w->sx;
+        dy = scale * w->sy;
+        if (p->age >= 0) {
+            if (fn_800A2768(&p->pos, view, &q.v[0].pos, &depth)) {
+                w->flags |= 0x100000;
+            }
+            if (w->flags & 0x8000000) {
+                dx += 0.01f * (w->sx * w->grow * (f32) p->age);
+                dy += 0.01f * (w->sy * w->grow * (f32) p->age);
+            }
+            q.v[1].pos.z = q.v[0].pos.z;
+            q.v[1].pos.x = q.v[0].pos.x + dx;
+            q.v[1].pos.y = q.v[0].pos.y - dy;
+            q.v[0].pos.x -= dx;
+            q.v[0].pos.y += dy;
+            if ((w->flags & 0x100000) && w->parts[i].age >= 0) {
+                fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth));
+            }
+            w->flags &= ~0x100000;
+        }
+        if (!(w->flags & 0x20000000)) {
+            w->parts[i].age++;
+        }
+    }
+    if (!(w->flags & 0x20000000)) {
+        w->draw_count++;
+    }
 }
 
 /*@@ fn_8002A63C */
@@ -1135,6 +1291,52 @@ void fn_8002A048(HudTrail* t)
     fn_800A0958((GfxPrim*) cursor, ot, -1);
 }
 
+/*@@ fn_80029EA4 */
+void fn_80029EA4(HudBillboards* w, MtxPtr view)
+{
+    HudQuadCT q;
+    Vec pts[4];
+    Mtx m;
+    f32 depth[4];
+    int off;
+    GfxOT* ot;
+    int i;
+    int k;
+
+    ot = fn_800A1998();
+    q.flags = 0x886;
+    q.tag = 0x78;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0xDB9DB9DB;
+    q.unk8 = 0x9DB9;
+    q.unk4 = 0;
+    fn_8009FAD4((GfxPrim*) &q, 1);
+    fn_8009F7DC((GfxPrim*) &q, w->tex, 0, 0, 0, 1, 1);
+    fn_8009FA6C((GfxPrim*) &q, 1);
+    i = 0;
+    off = 0;
+    *(u32*) &q.v[0].color = *(u32*) &q.v[1].color = *(u32*) &q.v[2].color = *(u32*) &q.v[3].color = w->color;
+    q.v[0].uv.u = w->u0;
+    q.v[0].uv.v = w->v0;
+    q.v[1].uv.u = w->u1;
+    q.v[1].uv.v = w->v0;
+    q.v[2].uv.u = w->u1;
+    q.v[2].uv.v = w->v1;
+    q.v[3].uv.u = w->u0;
+    q.v[3].uv.v = w->v1;
+    for (; i < w->count; i++) {
+        fn_800A28F4(m, (Vec*) ((u8*) w->rots + off));
+        for (k = 0; k < 4; k++) {
+            PSMTXMultVec(m, &w->corners[k], &pts[k]);
+        }
+        if (fn_800A2598(pts, view, (GfxPrim*) &q, depth)) {
+            fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
+        }
+        off += 0xC;
+    }
+}
+
 /*@@ fn_80029CB4 */
 void fn_80029CB4(HudFrame* f, int x, int y, int w, int h)
 {
@@ -1150,8 +1352,8 @@ void fn_80029CB4(HudFrame* f, int x, int y, int w, int h)
     f->ih = f->jh = h;
     f->trail.flags = 0x10000000;
     f->trail.draw_count = 0;
-    f->trail.width = 0x30;
     f->trail.blend = 0;
+    f->trail.width = 0x30;
     f->trail.count = 5;
     f->trail.group = 0;
     f->trail.index = 1;

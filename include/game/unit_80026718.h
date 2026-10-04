@@ -43,7 +43,7 @@ typedef struct HudMsgRef {
 /* One vertex of a textured prim: texture coordinate then position (vtx_prog nibbles 0xD, 0x9). */
 typedef struct HudVtx {
     /* 0x00 */ GfxUV uv;
-    /* 0x08 */ GfxPos pos;
+    /* 0x08 */ Vec pos;
 } HudVtx; /* size 0x14 */
 
 /*
@@ -91,7 +91,7 @@ typedef struct HudQuadC {
     /* 0x0C */ u32 unkC;
     /* 0x10 */ struct {
         GXColor color;
-        GfxPos pos;
+        Vec pos;
     } v[4];
     /* 0x50 */ u8 tail[8];
 } ATTRIBUTE_ALIGN(8) HudQuadC; /* size 0x58 */
@@ -107,7 +107,7 @@ typedef struct HudLineQ {
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
     /* 0x10 */ GXColor color;
-    /* 0x14 */ GfxPos p[2];
+    /* 0x14 */ Vec p[2];
 } ATTRIBUTE_ALIGN(8) HudLineQ; /* size 0x30 */
 GAME_STATIC_ASSERT(assert_sizeof_HudLineQ, sizeof(HudLineQ) == 0x30);
 
@@ -133,7 +133,7 @@ typedef struct HudLineC {
     /* 0x0C */ u32 unkC;
     /* 0x10 */ struct {
         GXColor color;
-        GfxPos pos;
+        Vec pos;
     } v[2];
     /* 0x30 */ u8 tail[8];
 } ATTRIBUTE_ALIGN(8) HudLineC; /* size 0x38 */
@@ -196,6 +196,75 @@ typedef struct HudFrame {
 GAME_STATIC_ASSERT(assert_HudFrame_trail, GAME_OFFSETOF(HudFrame, trail) == 0x38);
 GAME_STATIC_ASSERT(assert_HudFrame_pts, GAME_OFFSETOF(HudFrame, pts) == 0x70);
 
+/* Four-vertex quad with colour, texture coordinate and position per vertex (flags 0x886); size 0x78. */
+typedef struct HudQuadCT {
+    /* 0x00 */ u32 tag : 8;     /* 0x78 */
+    /* 0x00 */ u32 layers : 2;  /* 3 */
+    /* 0x00 */ u32 extra : 2;   /* 0 */
+    /* 0x00 */ u32 flags : 20;
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ struct {
+        GXColor color;
+        GfxUV uv;
+        Vec pos;
+    } v[4];
+    /* 0x70 */ u8 tail[8];
+} ATTRIBUTE_ALIGN(8) HudQuadCT; /* size 0x78 */
+GAME_STATIC_ASSERT(assert_sizeof_HudQuadCT, sizeof(HudQuadCT) == 0x78);
+
+/* A batch of count textured quads that share a colour, texture rectangle and corner offsets, each rotated by its own Euler angles (fn_80029EA4). */
+typedef struct HudBillboards {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ u32 draw_count;
+    /* 0x08 */ GameTexBuf* tex;
+    /* 0x0C */ int count;
+    /* 0x10 */ u8 pad10[8];
+    /* 0x18 */ u32 color;
+    /* 0x1C */ f32 u0;
+    /* 0x20 */ f32 v0;
+    /* 0x24 */ f32 u1;
+    /* 0x28 */ f32 v1;
+    /* 0x2C */ Vec corners[4];
+    /* 0x5C */ Vec* rots;
+} HudBillboards;
+
+/* One particle of a HudSparks: position, fade alpha and age in frames (negative = not started). */
+typedef struct HudParticle {
+    /* 0x00 */ Vec pos;
+    /* 0x0C */ u8 alpha;
+    /* 0x0D */ u8 padD;
+    /* 0x0E */ s16 age;
+} HudParticle; /* size 0x10 */
+
+/*
+ * A particle emitter: count sprites of one texture rectangle, drawn as screen-facing quads of size
+ * (sx, sy) * 0.1 that grow with age when bit 27 of flags is set (fn_8002A7B0).
+ */
+typedef struct HudSparks {
+    /* 0x00 */ u32 flags;          /* bit 28: rotate the particles once by rot, bit 29: frozen, bit 27: grow */
+    /* 0x04 */ u32 draw_count;
+    /* 0x08 */ GameTexBuf* tex;
+    /* 0x0C */ u8 count;
+    /* 0x0D */ u8 blend;
+    /* 0x0E */ u8 padE[6];
+    /* 0x14 */ f32 sx;
+    /* 0x18 */ f32 sy;
+    /* 0x1C */ f32 grow;
+    /* 0x20 */ GfxUV uv0;
+    /* 0x28 */ GfxUV uv1;
+    /* 0x30 */ GXColor color;
+    /* 0x34 */ Vec rot;
+    /* 0x40 */ HudParticle* parts;
+} HudSparks;
+
+/* A Sprite2D that is drawn rotated by angle (radians) around its (x, y), w and h being the full size (fn_8002AE84). */
+typedef struct HudRotSprite {
+    /* 0x00 */ Sprite2D s;
+    /* 0x3C */ f32 angle;
+} HudRotSprite;
+
 /* One wrapped line of a text box: start index and glyph count (fn_8002C2B0). */
 typedef struct HudLine {
     /* 0x00 */ int start;
@@ -227,6 +296,9 @@ ScriptCmd* fn_8002B818(int index);
 MissionScript* fn_8002B848(void);
 void* fn_8002B86C(void);
 void* fn_8002B888(void);
+void fn_80029EA4(HudBillboards* w, MtxPtr view);
+void fn_8002A7B0(HudSparks* w, MtxPtr view);
+void fn_8002AE84(HudRotSprite* r);
 void fn_80029C1C(HudFrame* f);
 void fn_80029CB4(HudFrame* f, int x, int y, int w, int h);
 void fn_8002A048(HudTrail* t);
