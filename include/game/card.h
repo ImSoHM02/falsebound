@@ -17,7 +17,9 @@
 
 #include <dolphin/types.h>
 
+#ifndef GAME_STATIC_ASSERT
 #define GAME_STATIC_ASSERT(name, cond) typedef char name[(cond) ? 1 : -1]
+#endif
 #define GAME_OFFSETOF(type, member) ((u32) & ((type*) 0)->member)
 
 /* Number of monsters in the static table (ids 0..0xBA); MONSTER_NONE marks an empty slot. */
