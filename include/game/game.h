@@ -11,6 +11,7 @@
 #define GAME_GAME_H
 
 #include <dolphin/types.h>
+#include <game/card.h> /* GAME_STATIC_ASSERT, GAME_OFFSETOF */
 
 /*
  * Scenes. The scene id is a signed byte stored in GameSysState. Each scene has
@@ -77,7 +78,7 @@ typedef struct GameSysState {
     /* 0x88 */ u8 debug_base[16];  /* number base used when editing debug_var[i] digit by digit */
     /* 0x98 */ u8 debug_digits[16];/* number of digits of debug_var[i] */
     /* 0xA8 */ s8 scene_stack[SCENE_STACK_MAX];     /* scene id per stack level */
-    /* 0xB0 */ s8 scene_stack_arg[SCENE_STACK_MAX]; /* per level argument (return value / debug-menu page) */
+    /* 0xB0 */ u8 scene_stack_arg[SCENE_STACK_MAX]; /* per level argument (return value / debug-menu page) */
     /* 0xB8 */ s8 prev_scene;      /* scene that was left by the last switch (read by fn_8009C110(-1)) */
     /* 0xB9 */ s8 cur_scene;       /* scene being updated this frame (fn_8009C110(0)); -2 while a switch is pending */
     /* 0xBA */ s8 next_scene;      /* target of the pending switch */
@@ -91,10 +92,35 @@ typedef struct GameSysState {
     /* 0xC2 */ u8 debug_page;      /* debug menu page (selects 16 rows out of a 0x14 stride table) */
     /* 0xC3 */ u8 save_busy;       /* non-zero while the memory card screen (fn_800D3834) is active; blocks soft reset */
     /* 0xC4 */ u8 fade_level;      /* 0..0x80, stepped by 8 per frame */
-    /* 0xC5 */ u8 flags;           /* SYSFLAG_* */
-    /* 0xC6 */ u8 flags2;          /* bit 7: the first scene has started; until then the first fade waits for frame_count >= 0x3C */
+    /*
+     * 0xC5: one byte of flags (SYSFLAG_* are the masks). Accessed as bit fields
+     * (extrwi/rlwimi), most significant bit first, so each flag is a separate
+     * read-modify-write in the compiled code.
+     */
+    /* 0xC5 */ u8 flag_unk80 : 1;       /* SYSFLAG_UNK80 0x80: set at boot, copied into flag_lockstep at the end of every frame (main) */
+               u8 flag_lockstep : 1;    /* SYSFLAG_LOCKSTEP 0x40 */
+               u8 flag_step : 1;        /* SYSFLAG_STEP 0x20 */
+               u8 flag_disc_error : 1;  /* SYSFLAG_DISC_ERROR 0x10 */
+               u8 flag_paused : 1;      /* SYSFLAG_PAUSED 0x08 */
+               u8 flag_fatal_error : 1; /* SYSFLAG_FATAL_ERROR 0x04 */
+               u8 flag_fade_enabled : 1;/* SYSFLAG_FADE_ENABLED 0x02 */
+               u8 flag_fade_color : 1;  /* SYSFLAG_FADE_COLOR_BIT0 0x01 */
+    /* 0xC6 */ u8 started : 1;     /* the first scene has started; until then the first fade waits for frame_count >= 0x3C */
+               u8 unk_C6 : 7;
     /* 0xC7 */ u8 unk_C7;
 } GameSysState;                    /* size 0xC8 */
+GAME_STATIC_ASSERT(assert_sizeof_GameSysState, sizeof(GameSysState) == 0xC8);
+GAME_STATIC_ASSERT(assert_GameSysState_debug_var, GAME_OFFSETOF(GameSysState, debug_var) == 0x48);
+GAME_STATIC_ASSERT(assert_GameSysState_scene_stack, GAME_OFFSETOF(GameSysState, scene_stack) == 0xA8);
+GAME_STATIC_ASSERT(assert_GameSysState_min_retraces, GAME_OFFSETOF(GameSysState, min_retraces) == 0xBF);
+GAME_STATIC_ASSERT(assert_GameSysState_fade_level, GAME_OFFSETOF(GameSysState, fade_level) == 0xC4);
+
+/*
+ * The system state (0x801BBC70). Still named lbl_801BBC70 in symbols.txt; g_sys is
+ * the proposed name. Defined in game/unit_8009C110.c.
+ */
+extern GameSysState lbl_801BBC70;
+#define g_sys lbl_801BBC70
 
 /*
  * Pad query used throughout the game (fn_80092C84). kind selects which
