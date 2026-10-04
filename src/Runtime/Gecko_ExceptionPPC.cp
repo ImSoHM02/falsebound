@@ -880,8 +880,7 @@ static char* ExPPC_PopStackFrame(ThrowContext* context, ExceptionInfo* info)
 static unsigned char ExPPC_NextAction(ActionCursor* cursor)
 {
     for (;;) {
-        char* action = cursor->info.action_pointer;
-        if (action == 0 || (*(unsigned char*)action & EXACTION_ENDBIT)) {
+        if (cursor->info.action_pointer == 0 || (*(unsigned char*)cursor->info.action_pointer & EXACTION_ENDBIT)) {
             char* newSP = *(char**)cursor->SP;
             if (EXFLAGS_GPRS(cursor->info.exception_record->flags)) {
                 cursor->r31 = *(unsigned long*)(newSP - EXFLAGS_FPRS(cursor->info.exception_record->flags) * 8 - 4);
@@ -896,47 +895,47 @@ static unsigned char ExPPC_NextAction(ActionCursor* cursor)
                 continue;
             }
         } else {
-            switch (*(unsigned char*)action) {
+            switch (*(unsigned char*)cursor->info.action_pointer) {
             case EXACTION_DESTROYLOCAL:
-                cursor->info.action_pointer = action + sizeof(ex_destroylocal);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_destroylocal);
                 break;
             case EXACTION_DESTROYLOCALCOND:
-                cursor->info.action_pointer = action + sizeof(ex_destroylocalcond);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_destroylocalcond);
                 break;
             case EXACTION_DESTROYLOCALPOINTER:
-                cursor->info.action_pointer = action + sizeof(ex_destroylocalpointer);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_destroylocalpointer);
                 break;
             case EXACTION_DESTROYLOCALARRAY:
-                cursor->info.action_pointer = action + sizeof(ex_destroylocalarray);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_destroylocalarray);
                 break;
             case EXACTION_DESTROYBASE:
             case EXACTION_DESTROYMEMBER:
                 cursor->info.action_pointer += sizeof(ex_destroybase);
                 break;
             case EXACTION_DESTROYMEMBERCOND:
-                cursor->info.action_pointer = action + sizeof(ex_destroymembercond);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_destroymembercond);
                 break;
             case EXACTION_DESTROYMEMBERARRAY:
-                cursor->info.action_pointer = action + sizeof(ex_destroymemberarray);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_destroymemberarray);
                 break;
             case EXACTION_DELETEPOINTER:
-                cursor->info.action_pointer = action + sizeof(ex_deletepointer);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_deletepointer);
                 break;
             case EXACTION_DELETEPOINTERCOND:
-                cursor->info.action_pointer = action + sizeof(ex_deletepointercond);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_deletepointercond);
                 break;
             case EXACTION_CATCHBLOCK:
-                cursor->info.action_pointer = action + sizeof(ex_catchblock);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_catchblock);
                 break;
             case EXACTION_CATCHBLOCK_32:
-                cursor->info.action_pointer = action + sizeof(ex_catchblock_32);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_catchblock_32);
                 break;
             case EXACTION_ACTIVECATCHBLOCK:
-                cursor->info.action_pointer = action + sizeof(ex_activecatchblock);
+                cursor->info.action_pointer = cursor->info.action_pointer + sizeof(ex_activecatchblock);
                 break;
             case EXACTION_SPECIFICATION:
-                cursor->info.action_pointer = action + sizeof(ex_specification) - sizeof(char*) +
-                                              ((ex_specification*)action)->specs * sizeof(char*);
+                cursor->info.action_pointer = (char*)((ex_specification*)cursor->info.action_pointer)->spec +
+                                              ((ex_specification*)cursor->info.action_pointer)->specs * sizeof(char*);
                 break;
             default:
                 std::terminate();
@@ -944,11 +943,11 @@ static unsigned char ExPPC_NextAction(ActionCursor* cursor)
             }
         }
         {
-            unsigned char type = *(unsigned char*)cursor->info.action_pointer & EXACTION_TYPEMASK;
+            char* ap = cursor->info.action_pointer;
+            unsigned char type = *(unsigned char*)ap & EXACTION_TYPEMASK;
             if (type == EXACTION_BRANCH) {
-                cursor->info.action_pointer =
-                    (char*)cursor->info.exception_record + ((ex_branch*)cursor->info.action_pointer)->target;
-                type = *(unsigned char*)cursor->info.action_pointer & EXACTION_TYPEMASK;
+                cursor->info.action_pointer = (char*)cursor->info.exception_record + ((ex_branch*)ap)->target;
+                return *(unsigned char*)cursor->info.action_pointer & EXACTION_TYPEMASK;
             }
             return type;
         }
