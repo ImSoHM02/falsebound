@@ -189,8 +189,8 @@ void fn_800A69F4(s32 a, s32 b, s32 c, s32 d);
 void fn_800A7B1C(void);
 s32 fn_800A6D64(void);
 s32 fn_800A6D88(void);
-void fn_800CA5B4(s32 a);
-void fn_800CA4F4(s32 a);
+void fn_800CA5B4(u8 a);
+void fn_800CA4F4(u8 a);
 s32 fn_800A7218(void);
 s32 fn_800A71DC(void);
 s32 fn_800D6FD8(s32 a);
@@ -642,53 +642,52 @@ void fn_8009E440(int mode)
 
 int fn_8009E2AC(void)
 {
-    int r;
+    GameSysState* s = &g_sys;
 
     fn_800AA484();
     switch (g_sys.save_busy) {
     case 1:
-        r = fn_800D6FD8(0);
-        if (r == 0x100) {
-            g_sys.save_busy = 0;
+        switch (fn_800D6FD8(0)) {
+        case 0x100:
+            s->save_busy = 0;
             return 2;
-        }
-        if (r == 0x200) {
-            g_sys.save_busy = 0;
+        case 0x200:
+            s->save_busy = 0;
             return 3;
+        default:
+            return 1;
         }
-        return 1;
     case 2:
-        r = fn_800D68E8(0);
-        if (r == 0x100) {
+        switch (fn_800D68E8(0)) {
+        case 0x100:
             fn_800CA5B4(fn_800A6D88());
             fn_800CA4F4(fn_800A6D64());
             fn_8009E1F8(4, fn_800A7218());
             fn_8009E1F8(5, fn_800A71DC());
-            g_sys.save_busy = 0;
+            s->save_busy = 0;
             return 2;
-        }
-        if (r == 0x200) {
-            g_sys.save_busy = 0;
-            return 3;
-        }
-        if (r == 0x300) {
-            g_sys.save_busy = 0;
+        case 0x300:
+            s->save_busy = 0;
             return 4;
+        case 0x200:
+            s->save_busy = 0;
+            return 3;
+        default:
+            return 1;
         }
-        return 1;
     case 3:
     case 4:
     case 5:
-        r = fn_800D5B54(g_sys.save_busy - 3);
-        if (r == 0x100) {
-            g_sys.save_busy = 0;
+        switch (fn_800D5B54(s->save_busy - 3)) {
+        case 0x100:
+            s->save_busy = 0;
             return 2;
-        }
-        if (r == 0x200) {
-            g_sys.save_busy = 0;
+        case 0x200:
+            s->save_busy = 0;
             return 3;
+        default:
+            return 1;
         }
-        return 1;
     default:
         return 0;
     }
