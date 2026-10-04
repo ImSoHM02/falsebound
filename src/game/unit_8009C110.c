@@ -822,23 +822,26 @@ void fn_8009DD88(int disc)
     u16 saved_a[4];
     u16 saved_b[3];
     GfxRectPrim q;
+    f32 x;
+    f32 y;
     f32 sx;
     f32 sy;
     f32 spacing;
-    f32 x;
-    f32 y;
     f32 w;
     f32 h;
     int n;
 
-    if (disc >= 0 && disc < 7 && disc != 1 && disc != 5) {
+    if (disc < 0 || disc >= 7) {
+        return;
+    }
+    if (disc != 1 && disc != 5) {
         n = fn_800911B8(0x100, buf, disc + 0x2E);
+        h = 24.0f;
         sx = 24.0f;
         sy = -1.0f;
-        spacing = 0.0f;
         x = 320.0f;
         y = 240.0f;
-        h = 24.0f;
+        spacing = 0.0f;
         w = (f32)(n * 20 + 4);
         fn_800ACB4C(1, &saved_a[0], &saved_a[1], &saved_a[2], &saved_a[3]);
         fn_800ACC30(1, -1, -1, -1, -1);
@@ -873,8 +876,8 @@ void fn_8009DD88(int disc)
         }
         w += 16.0f;
         h += 8.0f;
-        x -= w * 0.5f;
-        y -= h * 0.5f;
+        x -= w / 2.0f;
+        y -= h / 2.0f;
         fn_800ACB0C(1, 0x80, x, y, w, h);
         fn_80091848(0x80, n, buf, 8.0f + x, 4.0f + y, sx, -1.0f, spacing);
         fn_800ACC30(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
