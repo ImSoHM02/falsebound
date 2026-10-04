@@ -1008,14 +1008,14 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
         return;
     }
 
-    exceptionindex = fragment.exception_start;
-    returnoffset = returnaddr - fragment.code_start;
     info->code_section = fragment.code_start;
     info->data_section = fragment.data_start;
+    exceptionindex = fragment.exception_start;
     info->TOC = fragment.TOC;
+    j = fragment.exception_end - fragment.exception_start;
+    returnoffset = returnaddr - fragment.code_start;
 
     i = 0;
-    j = fragment.exception_end - fragment.exception_start;
     for (;;) {
         ExceptionTableIndex* p;
         if (i > j) {
