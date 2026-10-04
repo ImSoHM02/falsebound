@@ -84,7 +84,7 @@ typedef struct ex_destroylocal {
 
 typedef struct ex_destroylocalcond {
     unsigned char action;
-    unsigned char cond_in_reg : 1;
+    unsigned char flags;
     short cond;
     short local;
     void* dtor;
@@ -92,7 +92,7 @@ typedef struct ex_destroylocalcond {
 
 typedef struct ex_destroylocalpointer {
     unsigned char action;
-    unsigned char pointer_in_reg : 1;
+    unsigned char flags;
     short local;
     void* dtor;
 } ex_destroylocalpointer;
@@ -108,7 +108,7 @@ typedef struct ex_destroylocalarray {
 
 typedef struct ex_destroybase {
     unsigned char action;
-    unsigned char object_in_reg : 1;
+    unsigned char flags;
     short objectptr;
     long offset;
     void* dtor;
@@ -116,8 +116,7 @@ typedef struct ex_destroybase {
 
 typedef struct ex_destroymembercond {
     unsigned char action;
-    unsigned char cond_in_reg : 1;
-    unsigned char object_in_reg : 1;
+    unsigned char flags;
     short cond;
     short objectptr;
     long offset;
@@ -126,7 +125,7 @@ typedef struct ex_destroymembercond {
 
 typedef struct ex_destroymemberarray {
     unsigned char action;
-    unsigned char object_in_reg : 1;
+    unsigned char flags;
     short objectptr;
     long offset;
     long elements;
@@ -136,15 +135,14 @@ typedef struct ex_destroymemberarray {
 
 typedef struct ex_deletepointer {
     unsigned char action;
-    unsigned char object_in_reg : 1;
+    unsigned char flags;
     short objectptr;
     void* deletefunc;
 } ex_deletepointer;
 
 typedef struct ex_deletepointercond {
     unsigned char action;
-    unsigned char cond_in_reg : 1;
-    unsigned char object_in_reg : 1;
+    unsigned char flags;
     short cond;
     short objectptr;
     void* deletefunc;
@@ -206,6 +204,8 @@ typedef struct ExceptionTableLarge {
     ex_pcaction_large actions[1];
 } ExceptionTableLarge;
 
+#define EXA_BIT7(f) ((f) >> 7)
+#define EXA_BIT6(f) (((f) >> 6) & 1)
 #define EXFLAGS_GPRS(f) ((f) >> 11)
 #define EXFLAGS_FPRS(f) (((f) >> 6) & 0x1F)
 #define EXFLAGS_HASFP(f) (((f) >> 4) & 1)
@@ -638,15 +638,15 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             info->action_pointer = (char*)info->exception_record + ((ex_branch*)ptr)->target;
             break;
         case EXACTION_DESTROYLOCAL: {
-            ex_destroylocal* ex = (ex_destroylocal*)ptr;
+            ex_destroylocal* ex = (ex_destroylocal*)info->action_pointer;
             ((DtorFn)ex->dtor)(context->FP + ex->local, -1);
             info->action_pointer += sizeof(ex_destroylocal);
             break;
         }
         case EXACTION_DESTROYLOCALCOND: {
-            ex_destroylocalcond* ex = (ex_destroylocalcond*)ptr;
+            ex_destroylocalcond* ex = (ex_destroylocalcond*)info->action_pointer;
             char cond;
-            if (ex->cond_in_reg) {
+            if (EXA_BIT7(ex->flags)) {
                 cond = (char)context->GPR[ex->cond];
             } else {
                 cond = *(char*)(context->FP + ex->cond);
@@ -658,9 +658,9 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             break;
         }
         case EXACTION_DESTROYLOCALPOINTER: {
-            ex_destroylocalpointer* ex = (ex_destroylocalpointer*)ptr;
+            ex_destroylocalpointer* ex = (ex_destroylocalpointer*)info->action_pointer;
             void* object;
-            if (ex->pointer_in_reg) {
+            if (EXA_BIT7(ex->flags)) {
                 object = (void*)context->GPR[ex->local];
             } else {
                 object = *(void**)(context->FP + ex->local);
@@ -670,12 +670,15 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             break;
         }
         case EXACTION_DESTROYLOCALARRAY: {
-            ex_destroylocalarray* ex = (ex_destroylocalarray*)ptr;
+            ex_destroylocalarray* ex = (ex_destroylocalarray*)info->action_pointer;
+            long size;
             long i;
-            long n = ex->elements;
-            long size = ex->element_size;
-            char* p = context->FP + ex->localarray + n * size;
-            for (i = n; i > 0; i--) {
+            char* p;
+            i = ex->elements;
+            size = ex->element_size;
+            p = context->FP + ex->localarray;
+            p += size * i;
+            for (; i > 0; i--) {
                 p -= size;
                 ((DtorFn)ex->dtor)(p, -1);
             }
@@ -683,9 +686,9 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             break;
         }
         case EXACTION_DESTROYBASE: {
-            ex_destroybase* ex = (ex_destroybase*)ptr;
+            ex_destroybase* ex = (ex_destroybase*)info->action_pointer;
             char* object;
-            if (ex->object_in_reg) {
+            if (EXA_BIT7(ex->flags)) {
                 object = (char*)context->GPR[ex->objectptr];
             } else {
                 object = *(char**)(context->FP + ex->objectptr);
@@ -695,9 +698,9 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             break;
         }
         case EXACTION_DESTROYMEMBER: {
-            ex_destroybase* ex = (ex_destroybase*)ptr;
+            ex_destroybase* ex = (ex_destroybase*)info->action_pointer;
             char* object;
-            if (ex->object_in_reg) {
+            if (EXA_BIT7(ex->flags)) {
                 object = (char*)context->GPR[ex->objectptr];
             } else {
                 object = *(char**)(context->FP + ex->objectptr);
@@ -707,15 +710,15 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             break;
         }
         case EXACTION_DESTROYMEMBERCOND: {
-            ex_destroymembercond* ex = (ex_destroymembercond*)ptr;
+            ex_destroymembercond* ex = (ex_destroymembercond*)info->action_pointer;
             char* object;
             short cond;
-            if (ex->object_in_reg) {
+            if (EXA_BIT6(ex->flags)) {
                 object = (char*)context->GPR[ex->objectptr];
             } else {
                 object = *(char**)(context->FP + ex->objectptr);
             }
-            if (ex->cond_in_reg) {
+            if (EXA_BIT7(ex->flags)) {
                 cond = (short)context->GPR[ex->cond];
             } else {
                 cond = *(short*)(context->FP + ex->cond);
@@ -727,20 +730,20 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             break;
         }
         case EXACTION_DESTROYMEMBERARRAY: {
-            ex_destroymemberarray* ex = (ex_destroymemberarray*)ptr;
-            char* object;
-            long i;
-            long n;
+            ex_destroymemberarray* ex = (ex_destroymemberarray*)info->action_pointer;
             long size;
-            if (ex->object_in_reg) {
+            long i;
+            char* object;
+            if (EXA_BIT7(ex->flags)) {
                 object = (char*)context->GPR[ex->objectptr];
             } else {
                 object = *(char**)(context->FP + ex->objectptr);
             }
-            n = ex->elements;
+            i = ex->elements;
             size = ex->element_size;
-            object += ex->offset + n * size;
-            for (i = n; i > 0; i--) {
+            object += ex->offset;
+            object += size * i;
+            for (; i > 0; i--) {
                 object -= size;
                 ((DtorFn)ex->dtor)(object, -1);
             }
@@ -748,9 +751,9 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             break;
         }
         case EXACTION_DELETEPOINTER: {
-            ex_deletepointer* ex = (ex_deletepointer*)ptr;
+            ex_deletepointer* ex = (ex_deletepointer*)info->action_pointer;
             void* object;
-            if (ex->object_in_reg) {
+            if (EXA_BIT7(ex->flags)) {
                 object = (void*)context->GPR[ex->objectptr];
             } else {
                 object = *(void**)(context->FP + ex->objectptr);
@@ -760,15 +763,15 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             break;
         }
         case EXACTION_DELETEPOINTERCOND: {
-            ex_deletepointercond* ex = (ex_deletepointercond*)ptr;
+            ex_deletepointercond* ex = (ex_deletepointercond*)info->action_pointer;
             void* object;
             char cond;
-            if (ex->object_in_reg) {
+            if (EXA_BIT6(ex->flags)) {
                 object = (void*)context->GPR[ex->objectptr];
             } else {
                 object = *(void**)(context->FP + ex->objectptr);
             }
-            if (ex->cond_in_reg) {
+            if (EXA_BIT7(ex->flags)) {
                 cond = (char)context->GPR[ex->cond];
             } else {
                 cond = *(char*)(context->FP + ex->cond);
@@ -792,7 +795,7 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             info->action_pointer = ptr + sizeof(ex_catchblock_32);
             break;
         case EXACTION_ACTIVECATCHBLOCK: {
-            ex_activecatchblock* ex = (ex_activecatchblock*)ptr;
+            ex_activecatchblock* ex = (ex_activecatchblock*)info->action_pointer;
             CatchInfo* catchinfo = (CatchInfo*)(context->FP + ex->cinfo_ref);
             if (catchinfo->dtor) {
                 if (context->location == catchinfo->location) {
@@ -808,8 +811,7 @@ static void ExPPC_UnwindStack(ThrowContext* context, ExceptionInfo* info, char* 
             if (catchaction == ptr) {
                 return;
             }
-            info->action_pointer = ptr + sizeof(ex_specification) - sizeof(char*) +
-                                   ((ex_specification*)ptr)->specs * sizeof(char*);
+            info->action_pointer = (char*)((ex_specification*)ptr)->spec + ((ex_specification*)ptr)->specs * sizeof(char*);
             break;
         case EXACTION_TERMINATE:
         default:
@@ -882,29 +884,41 @@ static unsigned char ExPPC_NextAction(ActionCursor* cursor)
         } else {
             switch (*(unsigned char*)action) {
             case EXACTION_DESTROYLOCAL:
-            case EXACTION_DESTROYLOCALPOINTER:
-            case EXACTION_DELETEPOINTER:
-                cursor->info.action_pointer = action + 8;
+                cursor->info.action_pointer = action + sizeof(ex_destroylocal);
                 break;
             case EXACTION_DESTROYLOCALCOND:
+                cursor->info.action_pointer = action + sizeof(ex_destroylocalcond);
+                break;
+            case EXACTION_DESTROYLOCALPOINTER:
+                cursor->info.action_pointer = action + sizeof(ex_destroylocalpointer);
+                break;
             case EXACTION_DESTROYLOCALARRAY:
-            case EXACTION_DELETEPOINTERCOND:
-            case EXACTION_CATCHBLOCK:
-                cursor->info.action_pointer = action + 12;
+                cursor->info.action_pointer = action + sizeof(ex_destroylocalarray);
                 break;
             case EXACTION_DESTROYBASE:
             case EXACTION_DESTROYMEMBER:
-                cursor->info.action_pointer += 12;
+                cursor->info.action_pointer += sizeof(ex_destroybase);
                 break;
             case EXACTION_DESTROYMEMBERCOND:
-            case EXACTION_CATCHBLOCK_32:
-                cursor->info.action_pointer = action + 16;
+                cursor->info.action_pointer = action + sizeof(ex_destroymembercond);
                 break;
             case EXACTION_DESTROYMEMBERARRAY:
-                cursor->info.action_pointer = action + 20;
+                cursor->info.action_pointer = action + sizeof(ex_destroymemberarray);
+                break;
+            case EXACTION_DELETEPOINTER:
+                cursor->info.action_pointer = action + sizeof(ex_deletepointer);
+                break;
+            case EXACTION_DELETEPOINTERCOND:
+                cursor->info.action_pointer = action + sizeof(ex_deletepointercond);
+                break;
+            case EXACTION_CATCHBLOCK:
+                cursor->info.action_pointer = action + sizeof(ex_catchblock);
+                break;
+            case EXACTION_CATCHBLOCK_32:
+                cursor->info.action_pointer = action + sizeof(ex_catchblock_32);
                 break;
             case EXACTION_ACTIVECATCHBLOCK:
-                cursor->info.action_pointer = action + 4;
+                cursor->info.action_pointer = action + sizeof(ex_activecatchblock);
                 break;
             case EXACTION_SPECIFICATION:
                 cursor->info.action_pointer = action + sizeof(ex_specification) - sizeof(char*) +

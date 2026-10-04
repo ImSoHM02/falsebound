@@ -689,7 +689,7 @@ config.libs = [
             Object(Matching, "Runtime/NMWException.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
             Object(Matching, "Runtime/runtime.c"),
             Object(Matching, "Runtime/__init_cpp_exceptions.cpp"),
-            Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
+            Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on", "-str nopool"]),
             Object(Matching, "Runtime/GCN_mem_alloc.c", extra_cflags=["-str nopool"]),
             Object(Matching, "Runtime/__mem.c"),
         ],
