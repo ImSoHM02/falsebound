@@ -55,7 +55,8 @@ typedef struct Draw2DQuad {
     /* 0x30 */ f32 x1;
     /* 0x34 */ f32 y1;
     /* 0x38 */ f32 z1;
-} Draw2DQuad; /* size 0x3C */
+    /* 0x40 */ f64 unk40;
+} Draw2DQuad; /* size 0x48 */
 
 /* Functions of units that are not matched yet; move to their headers later. */
 HSD_CObj* fn_800944B4(int slot);
@@ -721,27 +722,28 @@ int fn_800A2C40(void)
     Vec3 candidate;
     Vec3 view;
     Draw2DTex* texlist[2];
-    f32 depth;
-    int i;
-    int count;
-    int result;
-    int k;
-    int j;
-    int m;
-    int n;
     int positional;
     GameLight* light;
-    HSD_CObj* camera;
-    MtxPtr camera_mtx;
+    int count;
+    int i;
     MtxPtr shadow_mtx;
+    MtxPtr camera_mtx;
+    int result;
+    int j;
+    int m;
+    HSD_CObj* camera;
+    f32 depth;
+    int n;
+    GameLight* lp = g_lights;
+    int k;
 
     camera = fn_800944B4(0);
     camera_mtx = HSD_CObjGetViewingMtxPtr(camera);
     lbl_801BC6BC = 0;
     count = 0;
     result = 0;
-    for (i = 0; i < LIGHT_SLOT_COUNT; i++) {
-        if (g_lights[i].lobj != NULL && g_lights[i].shadow != NULL) {
+    for (i = 0; i < LIGHT_SLOT_COUNT; i++, lp++) {
+        if (lp->lobj != NULL && lp->shadow != NULL) {
             count++;
         }
     }
@@ -893,21 +895,19 @@ int fn_800A2C40(void)
             quad.kind = 0x48;
             quad.vtx_a = 1;
             quad.vtx_b = 0;
-            quad.unk4 = 0;
-            quad.unk8 = 0;
             quad.unkC = 0x9D9DB;
+            quad.unk8 = 0;
+            quad.unk4 = 0;
             quad.flags |= 0x40000;
             fn_8009FA6C(&quad, 0);
             fn_8009F914(&quad, texlist, 0);
             fn_8009FAD4(&quad, 1);
             quad.color = (GXColor) { 0x80, 0x80, 0x80, 0x08 };
             for (m = 0; m < 40; m++) {
-                f32 scale;
-                f32 step;
                 f32 half;
+                f32 step;
+                f32 scale;
                 f32 prev;
-                f32 cx;
-                f32 cy;
 
                 if (!(flags[m] & 4)) {
                     continue;
@@ -915,11 +915,11 @@ int fn_800A2C40(void)
                 if (fn_800A2768(&pos[m], shadow_mtx, &view, &depth) == 0) {
                     continue;
                 }
+                half = radius[m];
                 step = MAX(512.0f / width, 512.0f / height);
                 if (step > 1.0f) {
                     step = 1.0f;
                 }
-                half = radius[m];
                 scale = eye_dist / depth;
                 view.x *= scale;
                 view.y *= scale;
@@ -942,12 +942,10 @@ int fn_800A2C40(void)
                     if (half <= 0.0f) {
                         break;
                     }
-                    cx = view.x;
-                    cy = view.y;
-                    quad.x0 = cx - prev;
-                    quad.y0 = cy + prev;
-                    quad.x1 = cx + half;
-                    quad.y1 = cy - half;
+                    quad.x0 = view.x - prev;
+                    quad.y0 = view.y + prev;
+                    quad.x1 = view.x + half;
+                    quad.y1 = view.y - half;
                     fn_800A0C3C(&quad);
                     quad.x0 = view.x - half;
                     quad.y0 = view.y + prev;
