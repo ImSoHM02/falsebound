@@ -13,9 +13,19 @@
 
 int snprintf(char* s, size_t n, const char* format, ...);
 
-/* From game/card_data.c (not matched yet). */
+/* From game/card_data.c (not matched yet): picture id to archive member index (0xBB when unknown). */
 int fn_800A55C0(int id);
 
+/*
+ * Status: 17 of 18 functions match. fn_8009005C matches too (verified by a full link, `main.dol: OK`) once the
+ * six objects below are NOT addressed through the .data pool: the compiler's `pool_data` pass puts a function
+ * that references three or more objects already defined in this unit behind one `...data.0` base register, and
+ * the original addresses every table by its own symbol (`lis`/`addi lbl_8018ADE0`, `lwzx`). Putting the
+ * definitions after the functions gives the symbol form (but moves the table strings and the .data objects
+ * behind the code's .rodata and jump tables, which does not match the unit's layout), and so does marking the
+ * six definitions `__declspec(weak)` (layout stays right, full link matches; rejected as a hack). What makes
+ * the original compile leave them out of the pool is unknown (docs/matching-notes.md, "asset_path.c").
+ */
 AssetLoadMode lbl_8018AD90 = { 2, 0 };
 
 /* printf formats of the loose files, by kind. */
