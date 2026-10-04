@@ -214,3 +214,18 @@ Proposed unit name: `game/fade.c` (its own module: own state, own init as the la
 | `lbl_8018AD98` / `lbl_8018ADBC` | `asset_path_formats` / `asset_archive_names` |
 | `lbl_8018ADE0` / `lbl_8018AE00` / `lbl_8018AE28` | `asset_system_offsets` / `asset_event_offsets` / `asset_effect_offsets` |
 | `lbl_800EBFE0` | `float_magic_2p52` (8 bytes; `symbols.txt` wrongly sizes it 0x118, the rest is nine path strings from `0x800EBFE8`) |
+
+## sound_if.c
+
+| Symbol | Proposed |
+|---|---|
+| `fn_800CA3C4` / `fn_800CA43C` | `Snd_Resume` / `Snd_Pause` |
+| `fn_800CA4B4` / `fn_800CA4F4` | `Snd_GetVolA` / `Snd_SetVolA` (0x9nbb family, probably the SE slider) |
+| `fn_800CA574` / `fn_800CA5B4` | `Snd_GetVolB` / `Snd_SetVolB` (0x8nbb family) |
+| `fn_800CA634` / `fn_800CA674` | `Snd_GetStereo` / `Snd_SetStereo` |
+| `fn_800CA6C4` / `fn_800CA714` / `fn_800CA764` | `Snd_Fade` / `Snd_Play` / `Snd_IsDone` |
+| `fn_800CA7BC` / `fn_800CA814` | `Snd_PlayInGroup` / `Snd_GroupLoaded` |
+| `fn_800CA88C` / `fn_800CA944` | `Snd_GetCues` / `Snd_LoadCues` |
+| `fn_800CAAFC` / `fn_800CAB1C` / `fn_800CABE8` | `Snd_LoadBank` / `Snd_SetGroupBank` / `Snd_IsActive` |
+| `fn_800CAC0C` / `fn_800CAC84` / `fn_800CAD98` / `fn_800CAE14` | `Snd_Shutdown` / `Snd_Poll` / `Snd_Init` / `Snd_ResetState` |
+| `lbl_801C1060` / `lbl_8018CBA0` | `snd_if` / `snd_cue_stems` |

@@ -29,7 +29,6 @@ void fn_800A9AB8(int x, int y, int w, int h, u32 color);              /* filled 
 void* fn_8002B7EC(void);                                              /* SaveCtx of the arena */
 void* fn_800A520C(u32* size);                                         /* GameData* and the size to save */
 int fn_800A7218(void);                                                 /* GameData.story */
-void fn_800CA714(int id);                                             /* sound effect */
 
 void fn_800D4860(DvdRequest* req, int ok);
 void fn_800D7B68(s32 chan, s32 result);

@@ -950,7 +950,7 @@ config.libs = [
             Object(NonMatching, "game/unit_800A9AB8.c"),
             Object(NonMatching, "game/effect.c"),
             Object(NonMatching, "game/unit_800C204C.c"),
-            Object(NonMatching, "game/sound_if.c"),
+            Object(Matching, "game/sound_if.c"),
             Object(NonMatching, "game/thp.c"),
             Object(NonMatching, "game/unit_800CCF1C.c"),
             Object(NonMatching, "game/unit_800CFFBC.c"),
