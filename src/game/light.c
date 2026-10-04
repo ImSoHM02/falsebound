@@ -16,9 +16,63 @@ typedef enum ShadowProjection {
     SHADOW_PROJ_ORTHO = PROJ_ORTHO
 } ShadowProjection;
 
+/*
+ * Texture descriptor and quad command of the 2D draw layer (game/gxstate.c,
+ * not matched yet). fn_800A2C40 fills a Draw2DTex from the shadow map's
+ * HSD_ImageDesc and draws it back over itself as blurred quads.
+ */
+typedef struct Draw2DTex {
+    /* 0x00 */ u16 height;
+    /* 0x02 */ u16 width;
+    /* 0x04 */ u32 format;
+    /* 0x08 */ void* data;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ u32 unk10;
+    /* 0x14 */ u32 unk14;
+    /* 0x18 */ u32 unk18;
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ u8 unk20;
+    /* 0x21 */ u8 unk21;
+    /* 0x22 */ u8 unk22;
+} Draw2DTex; /* size 0x24 */
+
+typedef struct Draw2DQuad {
+    /* 0x00 */ u32 kind : 8;
+    /* 0x00 */ u32 vtx_a : 2;
+    /* 0x00 */ u32 vtx_b : 2;
+    /* 0x00 */ u32 flags : 20;
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ GXColor color;
+    /* 0x14 */ f32 u0;
+    /* 0x18 */ f32 v0;
+    /* 0x1C */ f32 x0;
+    /* 0x20 */ f32 y0;
+    /* 0x24 */ f32 z0;
+    /* 0x28 */ f32 u1;
+    /* 0x2C */ f32 v1;
+    /* 0x30 */ f32 x1;
+    /* 0x34 */ f32 y1;
+    /* 0x38 */ f32 z1;
+} Draw2DQuad; /* size 0x3C */
+
 /* Functions of units that are not matched yet; move to their headers later. */
 HSD_CObj* fn_800944B4(int slot);
 void fn_80090918(void* ptr, int value, int size);
+int fn_80096DC8(int model);
+int fn_80095CF8(int model, Vec3* position);
+HSD_JObj* fn_80095694(int model, int index);
+int fn_800959CC(int model);
+f32 fn_80095ED0(int model);
+int fn_80097118(int model, Vec3* offset, MtxPtr view, f32 scale);
+void fn_800A1E80(int init);
+void fn_800A1A44(int release);
+int fn_8009FA6C(Draw2DQuad* quad, int mode);
+int fn_8009F914(Draw2DQuad* quad, Draw2DTex** textures, int index);
+int fn_8009FAD4(Draw2DQuad* quad, int count);
+void fn_800A0C3C(Draw2DQuad* quad);
+int fn_800A2768(Vec3* position, MtxPtr view, Vec3* out, f32* depth);
 
 static void fn_800A3FB0(HSD_Shadow* shadow, u8 intensity);
 
@@ -653,7 +707,274 @@ void fn_800A35EC(f32 strength)
 
 int fn_800A2C40(void)
 {
-    return 0;
+    Vec3 pos[40];
+    f32 radius[40];
+    HSD_ViewingRect rect;
+    Draw2DQuad quad;
+    u8 flags[40];
+    Draw2DTex tex;
+    Vec3 eye;
+    Vec3 center;
+    Vec3 lightpos;
+    Vec3 dir;
+    Vec3 shadow_vec;
+    Vec3 candidate;
+    Vec3 view;
+    Draw2DTex* texlist[2];
+    f32 depth;
+    int i;
+    int count;
+    int result;
+    int k;
+    int j;
+    int m;
+    int n;
+    int positional;
+    GameLight* light;
+    HSD_CObj* camera;
+    MtxPtr camera_mtx;
+    MtxPtr shadow_mtx;
+
+    camera = fn_800944B4(0);
+    camera_mtx = HSD_CObjGetViewingMtxPtr(camera);
+    lbl_801BC6BC = 0;
+    count = 0;
+    result = 0;
+    for (i = 0; i < LIGHT_SLOT_COUNT; i++) {
+        if (g_lights[i].lobj != NULL && g_lights[i].shadow != NULL) {
+            count++;
+        }
+    }
+    if (count == 0) {
+        return 0;
+    }
+    for (i = 0; i < 40; i++) {
+        flags[i] = 0;
+        if (fn_80096DC8(i) != 0 && fn_80095CF8(i, &pos[i]) != 0) {
+            count++;
+            flags[i] |= 1;
+        }
+    }
+    if (count == 0) {
+        return 0;
+    }
+    HSD_CObjGetEyePosition(camera, &eye);
+    light = g_lights;
+    for (k = 0; k < LIGHT_SLOT_COUNT; k++, light++) {
+        if (light->lobj == NULL || light->shadow == NULL) {
+            continue;
+        }
+        positional = (light->type != GAMELIGHT_INFINITE);
+        center = (Vec3) { 0 };
+        HSD_LObjGetPosition(light->lobj, &lightpos);
+        PSVECNormalize(&lightpos, &dir);
+        n = 0;
+        for (j = 0; j < 40; j++) {
+            f32 t;
+
+            if (!(flags[j] & 1)) {
+                continue;
+            }
+            t = 0.0f;
+            if (positional) {
+                PSVECSubtract(&lightpos, &pos[j], &dir);
+                PSVECNormalize(&dir, &dir);
+            }
+            if (dir.y != 0.0f) {
+                t = pos[j].y / dir.y;
+            }
+            shadow_vec.x = -(dir.x * t);
+            shadow_vec.y = -pos[j].y;
+            shadow_vec.z = -(dir.z * t);
+            if (lbl_801BC6B8 > 0.0f) {
+                f32 d1;
+                f32 d2;
+
+                d1 = PSVECDistance(&eye, &pos[j]);
+                candidate.x = shadow_vec.x + pos[j].x;
+                candidate.y = shadow_vec.y + pos[j].y;
+                candidate.z = shadow_vec.z + pos[j].z;
+                d2 = PSVECDistance(&eye, &candidate);
+                if (d1 > lbl_801BC6B8 && d2 > lbl_801BC6B8) {
+                    continue;
+                }
+            }
+            if (fn_80097118(j, NULL, camera_mtx, 1.0f) == 0 && fn_80097118(j, &shadow_vec, camera_mtx, dir.y) == 0) {
+                continue;
+            }
+            n++;
+            flags[j] |= 2;
+            center.x += pos[j].x;
+            center.z += pos[j].z;
+        }
+        if (n == 0) {
+            continue;
+        }
+        center.x /= n;
+        center.z /= n;
+        HSD_CObjSetInterest(light->shadow->camera, &center);
+        HSD_ShadowSetLightPosition(light->shadow, light->lobj, 10000.0f);
+        HSD_CObjGetEyePosition(light->shadow->camera, &lightpos);
+        HSD_CObjGetUpVector(light->shadow->camera, &dir);
+        HSD_ViewingRectInit(&rect, &lightpos, &center, &dir, positional);
+        HSD_ViewingRectAddSphere(&rect, &center, 16.0f);
+        HSD_ShadowDeleteObject(light->shadow, NULL);
+        shadow_mtx = HSD_CObjGetViewingMtxPtr(light->shadow->camera);
+        n = 0;
+        for (m = 0; m < 40; m++) {
+            HSD_JObj* jobj;
+            f32 r;
+
+            if (!(flags[m] & 2)) {
+                continue;
+            }
+            jobj = fn_80095694(m, 0);
+            if (jobj == NULL || fn_800959CC(m) <= 0) {
+                continue;
+            }
+            r = fn_80095ED0(m);
+            if (r > 0.0f) {
+                if (!positional) {
+                    r *= 1.2f;
+                }
+                HSD_ViewingRectAddSphere(&rect, &pos[m], r);
+                HSD_ShadowAddObject(light->shadow, jobj);
+                n++;
+                radius[m] = r;
+                flags[m] |= 4;
+            }
+        }
+        if (n == 0) {
+            continue;
+        }
+        if (HSD_ViewingRectCheck(&rect) == 0) {
+            rect.top = 256.0f;
+            rect.bottom = -256.0f;
+            rect.left = -256.0f;
+            rect.right = 256.0f;
+        }
+        HSD_ShadowSetViewingRect(light->shadow, rect.top, rect.bottom, rect.left, rect.right);
+        HSD_StartRender(3);
+        HSD_ShadowInit(light->shadow);
+        HSD_ShadowStartRender(light->shadow);
+        HSD_CObjSetCurrent(light->shadow->camera);
+        if (light->shadow->objects != NULL) {
+            HSD_SList* node;
+
+            for (node = light->shadow->objects; node != NULL; node = node->next) {
+                HSD_JObjDispAll(node->data, NULL, HSD_TRSP_XLU, 0x04000000);
+            }
+        }
+        if (lbl_8018C340 > 0 && lbl_8018C344 > 0.0f) {
+            HSD_ImageDesc* image = light->shadow->texture->imagedesc;
+            f32 eye_dist = HSD_CObjGetEyeDistance(light->shadow->camera);
+            f32 width = rect.right - rect.left;
+            f32 height = rect.top - rect.bottom;
+
+            GXCopyTex(image->image_ptr, 0);
+            GXPixModeSync();
+            GXInvalidateTexAll();
+            tex.width = image->width;
+            tex.height = image->height;
+            tex.format = image->format;
+            tex.data = image->image_ptr;
+            tex.unkC = 0;
+            tex.unk10 = 0;
+            tex.unk14 = 1;
+            tex.unk18 = 1;
+            tex.unk1C = 0.0f;
+            tex.unk20 = 0;
+            tex.unk21 = 0;
+            tex.unk22 = 0;
+            texlist[0] = &tex;
+            texlist[1] = NULL;
+            fn_800A1E80(0);
+            quad.flags = 0x807;
+            quad.kind = 0x48;
+            quad.vtx_a = 1;
+            quad.vtx_b = 0;
+            quad.unk4 = 0;
+            quad.unk8 = 0;
+            quad.unkC = 0x9D9DB;
+            quad.flags |= 0x40000;
+            fn_8009FA6C(&quad, 0);
+            fn_8009F914(&quad, texlist, 0);
+            fn_8009FAD4(&quad, 1);
+            quad.color = (GXColor) { 0x80, 0x80, 0x80, 0x08 };
+            for (m = 0; m < 40; m++) {
+                f32 scale;
+                f32 step;
+                f32 half;
+                f32 prev;
+                f32 cx;
+                f32 cy;
+
+                if (!(flags[m] & 4)) {
+                    continue;
+                }
+                if (fn_800A2768(&pos[m], shadow_mtx, &view, &depth) == 0) {
+                    continue;
+                }
+                step = MAX(512.0f / width, 512.0f / height);
+                if (step > 1.0f) {
+                    step = 1.0f;
+                }
+                half = radius[m];
+                scale = eye_dist / depth;
+                view.x *= scale;
+                view.y *= scale;
+                half *= scale;
+                depth = scale;
+                quad.x0 = view.x - half;
+                quad.y0 = view.y + half;
+                quad.z0 = -eye_dist;
+                quad.x1 = view.x + half;
+                quad.y1 = view.y - half;
+                quad.z1 = -eye_dist;
+                quad.u0 = (quad.x0 - rect.left) / width;
+                quad.v0 = 1.0f - (quad.y0 - rect.bottom) / height;
+                quad.u1 = (quad.x1 - rect.left) / width;
+                quad.v1 = 1.0f - (quad.y1 - rect.bottom) / height;
+                step *= lbl_8018C344;
+                for (j = 0; j < lbl_8018C340; j++) {
+                    prev = half;
+                    half -= step;
+                    if (half <= 0.0f) {
+                        break;
+                    }
+                    cx = view.x;
+                    cy = view.y;
+                    quad.x0 = cx - prev;
+                    quad.y0 = cy + prev;
+                    quad.x1 = cx + half;
+                    quad.y1 = cy - half;
+                    fn_800A0C3C(&quad);
+                    quad.x0 = view.x - half;
+                    quad.y0 = view.y + prev;
+                    quad.x1 = view.x + prev;
+                    quad.y1 = view.y - half;
+                    fn_800A0C3C(&quad);
+                    quad.x0 = view.x - half;
+                    quad.y0 = view.y + half;
+                    quad.x1 = view.x + prev;
+                    quad.y1 = view.y - prev;
+                    fn_800A0C3C(&quad);
+                    quad.x0 = view.x - prev;
+                    quad.y0 = view.y + half;
+                    quad.x1 = view.x + half;
+                    quad.y1 = view.y - prev;
+                    fn_800A0C3C(&quad);
+                }
+            }
+            fn_800A1A44(0);
+        }
+        HSD_CObjEndCurrent();
+        HSD_ShadowEndRender(light->shadow);
+        HSD_Init_803755A8();
+        result = 1;
+    }
+    lbl_801BC6BC = result;
+    return result;
 }
 
 int fn_800A2C24(void)
