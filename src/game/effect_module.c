@@ -329,15 +329,16 @@ void fn_800A8D9C(int kind, int id)
 
 void fn_800A8F48(DvdRequest* req, int ok)
 {
-    u8* image = req->dest;
     EffectModule* m = req->user;
+    u8* image = req->dest;
 
     if (ok) {
         u8 any = 0;
+        u8* p = (u8*)req->dest;
         int i;
 
         for (i = 0; i < sizeof(OSModuleHeader); i++) {
-            any |= image[i];
+            any |= *p++;
         }
         if (any == 0) {
             ok = 0;
