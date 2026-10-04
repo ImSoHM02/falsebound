@@ -377,8 +377,9 @@ s32 fn_8009F9EC(GfxPrim* prim, GameBlend* blend)
     u8* data = GFX_PRIM_DATA(prim);
     u32 flags = prim->flags;
     u32 count = prim->count_m1 + 1;
+    int hc = (flags >> 7) & 1;
     u32 off;
-    off = count * 12 + (((flags >> 7) & 1) ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8;
+    off = count * 12 + (hc ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8;
     if ((flags & 0xF) == 0xF) {
         return 0;
     }
