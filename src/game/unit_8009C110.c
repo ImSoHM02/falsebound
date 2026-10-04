@@ -30,6 +30,21 @@
 int rand(void);
 int snprintf(char* s, u32 n, const char* fmt, ...);
 
+GameSysState lbl_801BBC70;
+
+/*
+ * Colour of the full-screen overlay that the debug options draw over the HUD
+ * (alpha = level * 8 + 0x30). main() builds the same colour with the same
+ * helper (game/main.c); this unit is built with -inline deferred, so the
+ * helper is expanded in place.
+ */
+static inline GXColor overlay_color_for(int level)
+{
+    GXColor color = { 0x80, 0x80, 0x80, 0 };
+    color.a = level * 8 + 0x30;
+    return color;
+}
+
 /* Functions of this unit (see also game/unit_8009C110.h). */
 void fn_8009C148(int scene);
 void fn_8009C208(int scene, int unused);
@@ -145,7 +160,7 @@ s32 fn_800CABE8(void);
 void fn_800CCD4C(s32 arg);
 void fn_800CC74C(s32 a, s32 b);
 
-s8 fn_8009C110(int which)
+int fn_8009C110(int which)
 {
     GameSysState* s = &g_sys;
     u8 scene;
@@ -157,7 +172,7 @@ s8 fn_8009C110(int which)
     } else {
         scene = s->cur_scene;
     }
-    return scene;
+    return (s8)scene;
 }
 
 void fn_8009C148(int scene)
@@ -216,6 +231,183 @@ void fn_8009C208(int scene, int unused)
         break;
     case 10:
         break;
+    }
+}
+
+void fn_8009C268(void)
+{
+    GameSysState* s = &g_sys;
+    int scene;
+    int i;
+    int ready;
+
+    scene = fn_8009C110(0);
+    switch (g_sys.fade_state) {
+    case 2:
+        ready = 1;
+        if (s->flag_fade_enabled && s->fade_level < 0x80) {
+            ready = 0;
+            s->fade_level += 8;
+        }
+        if (!s->started && fn_8009D960() < 0x3C) {
+            ready = 0;
+        }
+        if (fn_800CAC84() == 0) {
+            ready = 0;
+        }
+        if (fn_80092554() != 0) {
+            ready = 0;
+        }
+        if (ready == 0) {
+            return;
+        }
+        s->fade_state--;
+        /* fall through */
+    case 1:
+        ready = 1;
+        if (s->flag_fade_enabled && s->fade_level != 0) {
+            ready = 0;
+            s->fade_level -= 8;
+        }
+        if (ready == 0) {
+            return;
+        }
+        fn_80094B88(1, 0);
+        s->fade_state--;
+        break;
+    default:
+        s->started = 1;
+        break;
+    }
+    fn_800A93E0(-1, -1);
+    if (fn_800D02FC() != 0) {
+        if (fn_800D33C8() != 0) {
+            fn_800D1CEC();
+            if (fn_800D02CC() != 0) {
+                return;
+            }
+        } else {
+            fn_800D3480();
+        }
+    }
+    if (fn_80094AD8(1) == 0) {
+        switch (scene) {
+        case -3:
+            break;
+        case -2:
+        case -1:
+            fn_8009E4CC();
+            break;
+        case 1:
+        case 2:
+            fn_800C8664();
+            break;
+        case 3:
+            fn_800BF650();
+            break;
+        case 5:
+            fn_8002F200();
+            break;
+        case 6:
+            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x1000) != 0) {
+                fn_8009D814(1);
+                fn_8009D854(1);
+            }
+            fn_800240F4();
+            break;
+        case 8:
+            fn_800CE854();
+            break;
+        case 10:
+            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x1000) != 0) {
+                fn_8009D660();
+            }
+            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x100) != 0) {
+                fn_800CBD28();
+            }
+            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x200) != 0) {
+                fn_800CBD9C();
+            }
+            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x800) != 0) {
+                fn_800CBC88(1);
+            }
+            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x400) != 0) {
+                fn_800CBC88(0);
+            }
+            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x10) != 0) {
+                Vec eye = { 0.0f, 0.0f, 632.0f };
+                Vec interest = { 0.0f, 0.0f, 0.0f };
+                fn_80094100(-1, &eye, &interest);
+            }
+            fn_800CB8A4();
+            break;
+        }
+    }
+    for (i = 0; i < MODEL_SLOT_COUNT; i++) {
+        if (fn_8009700C(i) != 0) {
+            fn_80099DB4(i);
+        }
+    }
+}
+
+void fn_8009C598(void)
+{
+    int scene;
+    int level;
+
+    scene = fn_8009C110(1);
+    if (g_sys.fade_state == 0) {
+        if (fn_800D02CC() == 0 || fn_800D0F5C() == 0) {
+            switch (scene) {
+            case -1:
+                fn_8009ED44();
+                break;
+            case 0:
+                level = fn_8009E1E8();
+                if (level > 0) {
+                    fn_8009FCE8(0, overlay_color_for(level));
+                }
+                fn_8009F6DC(0, 1);
+                break;
+            case 1:
+            case 2:
+                fn_800C6714();
+                break;
+            case 3:
+                level = fn_8009E1E8();
+                if (level > 0) {
+                    fn_8009FCE8(0, overlay_color_for(level));
+                }
+                fn_8009F6DC(0, 1);
+                fn_800ADE38();
+                fn_800B3080();
+                break;
+            case 5:
+                fn_8002F4F4();
+                break;
+            case 6:
+                fn_8002478C();
+                break;
+            case 8:
+                fn_800CD904();
+                break;
+            case 10:
+                break;
+            }
+            fn_800D0F5C();
+        }
+    }
+}
+
+void fn_8009C6E0(void)
+{
+    fn_8009C110(1);
+    if (g_sys.fade_state == 0) {
+        if (fn_800D02FC() != 0) {
+            if (fn_800D02CC() != 0) {
+                return;
+            }
+        }
     }
 }
 /* @@END */
