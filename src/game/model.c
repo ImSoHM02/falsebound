@@ -1,6 +1,9 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <dolphin/os.h>
+#include <stdio.h>
 #include <game/camera.h>
+#include <game/dvd_file.h>
 #include <game/fog.h>
 #include <game/gxstate.h>
 #include <game/hsd/jobj.h>
@@ -32,7 +35,13 @@ static const DrawQuadUV model_quad_uv1 = { 1.0f, 1.0f };
 static const DrawQuadTex model_quad_tex1 = { { 0x7F, 0x7F, 0x7F, 0x80 }, 0.0f, 0.0f };
 static const DrawQuadUV model_quad_uv1b = { 1.0f, 1.0f };
 
+int snprintf(char* s, size_t n, const char* format, ...); /* not declared by MSL's stdio.h; the call sites need the prototype for the crclr */
+
 extern ModelSlot* lbl_801BA9A8;
+extern s32 lbl_8018AD90; /* loader mode of fn_8009B414 / fn_8009B7FC (0 = one file per model, 1 and 2 = bundled) */
+s32 fn_800A55C0(s32 model_id);
+void fn_8009BC54(s32 slot, s32 model_id);
+void fn_8009BD44(ModelSlot* m);
 extern s32 lbl_801BA9AC;
 extern Vec lbl_801BA9B0[2];
 extern GXColor lbl_8018C13C;
@@ -2988,6 +2997,144 @@ s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
         m->f212_04 = 0;
     }
     return 1;
+}
+
+/* Completion callback of the archive read (req->user is the slot index): parses the archive and marks the slot loaded. */
+void fn_8009B20C(DvdRequest* req, int ok)
+{
+    s32 slot = (s32) req->user;
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return;
+    }
+    if (ok != 0 && (u32) req->size < 0x20) {
+        ok = 0;
+    }
+    if (ok != 0) {
+        fn_8009BD44(m);
+        if (fn_8009AF68(m, (u32*) req->dest, req->size) != 0) {
+            m->state = slot;
+        }
+    }
+    m->loading = 0;
+}
+
+/*
+ * Starts loading the archive `path` (offset/size select a part of it, dest == NULL lets the loader allocate the buffer)
+ * for the slot. A load that is still running is waited for first (the loader is drained by hand). 1 = queued.
+ */
+s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset)
+{
+    ModelSlot* m;
+    s32 irq;
+    s32 prev;
+    s32 paused;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->loading) {
+        irq = OSEnableInterrupts();
+        paused = fn_80092404(1);
+        do {
+            fn_80092264();
+        } while (m->loading);
+        fn_80092404(paused);
+        OSRestoreInterrupts(irq);
+    }
+    fn_8009A2DC(m);
+    m->state = -1;
+    m->load_requested = 0;
+    prev = fn_80092404(1);
+    if (fn_80092740(slot, 0, path, dest, size, offset, fn_8009B20C, (void*) slot) == NULL) {
+        fn_80092404(prev);
+        return 0;
+    }
+    m->f211_40 = !dest;
+    m->loading = 1;
+    fn_80092404(prev);
+    return 1;
+}
+
+/*
+ * Loads model `model_id` into the slot (< 0: reload the slot's current id). Category 0 slots read "m%03d.dat" (or
+ * their 512 KB part of Model/MONSTER.MRG in the bundled load modes 1 and 2), category 1 slots "stage%04d.dat";
+ * ids from 0x270F on (and unusable combinations) just release the slot. 1 = load started.
+ */
+s32 fn_8009B414(s32 slot, s32 model_id)
+{
+    char name[0x80];
+    ModelSlot* m;
+    s32 size = -1;
+    s32 offset = 0;
+    void* dest = NULL;
+    s32 index;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (model_id >= 0) {
+        m->model_id = model_id;
+        m->model_index = fn_800A55C0(model_id);
+    } else {
+        model_id = m->model_id;
+    }
+    if (model_id >= MODEL_ID_NONE) {
+        fn_8009BC54(slot, model_id);
+        return 0;
+    }
+    switch (m->category) {
+    case 0:
+        dest = (void*) ((u32) game_arena_base + 0x170000 + (slot << 19) - 0x8000);
+        switch (lbl_8018AD90) {
+        case 0:
+            snprintf(name, sizeof(name), "m%03d.dat", model_id);
+            break;
+        case 1:
+        case 2:
+            index = fn_800A55C0(model_id);
+            if (index >= 0xBB) {
+                fn_8009BC54(slot, model_id);
+                return 0;
+            }
+            offset = index << 19;
+            size = 0x80000;
+            snprintf(name, sizeof(name), "Model/MONSTER.MRG");
+            break;
+        }
+        break;
+    case 1:
+        switch (lbl_8018AD90) {
+        case 1:
+            fn_8009BC54(slot, MODEL_ID_NONE);
+            return 0;
+        case 2:
+            fn_8009BC54(slot, MODEL_ID_NONE);
+            return 0;
+        case 0:
+        default:
+            snprintf(name, sizeof(name), "stage%04d.dat", model_id);
+            break;
+        }
+        break;
+    default:
+        fn_8009BC54(slot, MODEL_ID_NONE);
+        return 0;
+    }
+    return fn_8009B2C8(slot, name, dest, size, offset);
 }
 
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
