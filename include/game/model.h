@@ -29,6 +29,7 @@ struct HSD_AnimJoint;
 struct HSD_MatAnimJoint;
 struct HSD_ShapeAnimJoint;
 struct HSD_JObjDesc;
+struct _HSD_TObjDesc;
 
 /*
  * Number of model slots. Slots 0x00..0x13 are one category (category index 0 in
@@ -404,6 +405,8 @@ HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, H
 void fn_8009A4C4(HSD_ShapeAnimJoint* joint, f32* max); /* raise *max to the longest end frame of a shape animation tree */
 void fn_8009A59C(HSD_MatAnimJoint* joint, f32* max);   /* the same for a material animation tree (material, texture, render animations) */
 void fn_8009A758(HSD_AnimJoint* joint, f32* max);      /* the same for a joint animation tree */
+void fn_8009A7E8(HSD_Joint* joint);                    /* give every material of the (still unlinked) joint tree a pixel engine descriptor (default table lbl_8018AF4C) */
+void fn_8009A924(HSD_JObj* jobj, struct _HSD_TObjDesc* desc);  /* add a TObj made from desc to every material of the tree (after recompiling its TEV) */
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep); /* draw one model now; 1 = drawn (or nothing to do), 0 = pass unavailable */
 void fn_800996B8(u32 req);                         /* GfxCmd callback: replay the queued ModelDrawReq (as u32) and free it */

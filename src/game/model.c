@@ -28,7 +28,6 @@ s32 fn_8009D914(void); /* retraces per logic frame */
 /* Functions of this unit that are not written yet. */
 HSD_CObj* fn_8009AF34(SceneData* scene_data);
 HSD_JObj* fn_8009AE68(SceneData* scene_data);
-void fn_8009A924(HSD_JObj* jobj, s32 arg);
 
 static const DrawQuadTex model_quad_tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
 static const DrawQuadUV model_quad_uv1 = { 1.0f, 1.0f };
@@ -2710,6 +2709,80 @@ void fn_8009A758(HSD_AnimJoint* joint, f32* max)
     }
     for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
         fn_8009A758(joint, max);
+    }
+}
+
+/* Table of pixel engine descriptors indexed by the rendermode bits (vertex colour, XLU, z always, no z update). */
+extern HSD_PEDesc lbl_8018AF4C[16];
+
+/* Gives every material of the joint description tree a pixel engine descriptor: the file's own one is made opaque-safe, a missing one is taken from lbl_8018AF4C. */
+void fn_8009A7E8(HSD_Joint* joint)
+{
+    HSD_MObjDesc* mobj;
+    HSD_DObjDesc* dobj;
+    HSD_PEDesc* pe;
+    u32 rendermode;
+    s32 bits;
+    s32 index;
+
+    if (joint != NULL) {
+        if (union_type_dobj(joint)) {
+            for (dobj = joint->u.dobjdesc; dobj != NULL; dobj = dobj != NULL ? dobj->next : NULL) {
+                mobj = dobj->mobjdesc;
+                if (mobj != NULL) {
+                    pe = mobj->pedesc;
+                    rendermode = mobj->rendermode;
+                    if (pe != NULL) {
+                        bits = 0x46;
+                        if (rendermode & RENDER_VERTEX) {
+                            bits &= ~4;
+                        }
+                        pe->flags |= bits;
+                        mobj->pedesc->dst_alpha = 0xFF;
+                    } else {
+                        index = 0;
+                        if (rendermode & RENDER_VERTEX) {
+                            index |= 1;
+                        }
+                        if (rendermode & RENDER_XLU) {
+                            index |= 2;
+                        }
+                        if (rendermode & RENDER_ZMODE_ALWAYS) {
+                            index |= 4;
+                        }
+                        if (rendermode & RENDER_NO_ZUPDATE) {
+                            index |= 8;
+                        }
+                        mobj->pedesc = &lbl_8018AF4C[index];
+                    }
+                }
+            }
+        }
+        if (!(joint->flags & JOBJ_INSTANCE)) {
+            for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
+                fn_8009A7E8(joint);
+            }
+        }
+    }
+}
+
+/* Recompiles the TEV of every material of the tree and adds a TObj made from desc to it. */
+void fn_8009A924(HSD_JObj* jobj, HSD_TObjDesc* desc)
+{
+    HSD_DObj* dobj;
+
+    if (jobj != NULL) {
+        if (union_type_dobj(jobj)) {
+            for (dobj = jobj->u.dobj; dobj != NULL; dobj = dobj != NULL ? dobj->next : NULL) {
+                HSD_MObjCompileTev(dobj->mobj);
+                HSD_MObjAddTObj(dobj->mobj, HSD_TObjLoadDesc(desc));
+            }
+        }
+        if (!(jobj->flags & JOBJ_INSTANCE)) {
+            for (jobj = jobj != NULL ? jobj->child : NULL; jobj != NULL; jobj = jobj != NULL ? jobj->next : NULL) {
+                fn_8009A924(jobj, desc);
+            }
+        }
     }
 }
 
