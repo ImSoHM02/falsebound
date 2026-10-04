@@ -127,6 +127,14 @@ typedef struct GfxQuadPrim {
     GfxPos p1;
 } GfxQuadPrim; /* size 0x40 */
 
+/* An untextured rectangle prim: header, colour, two corners. */
+typedef struct GfxRectPrim {
+    GfxPrim hdr;
+    GXColor color;
+    GfxPos p0;
+    GfxPos p1;
+} GfxRectPrim; /* size 0x30 */
+
 typedef struct GfxNib {
     u8 hi : 4;
     u8 lo : 4;

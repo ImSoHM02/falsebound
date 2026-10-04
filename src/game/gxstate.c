@@ -12,6 +12,24 @@ const GameTevIn lbl_800EC934[5] = {
     { 0, 15, 15, 15, 10, 0, 7, 7, 7, 5 },
 };
 
+const u8 lbl_800EC948[5] = { 0x08, 0x10, 0x18, 0x20, 0x28 };
+const u32 lbl_800EC950[7] = { 0xB8, 0xA8, 0xB0, 0x90, 0x98, 0xA0, 0x80 };
+const u32 lbl_800EC96C[8] = { 0, 3, 6, 9, 12, 15, 18, 21 };
+const u32 lbl_800EC98C[8] = { 30, 33, 36, 39, 42, 45, 48, 51 };
+const GXColor lbl_800EC9AC = { 0, 0, 0, 0 };
+const GXColor lbl_800EC9B0 = { 0, 0, 0, 0 };
+const GXColor lbl_800EC9B4 = { 0x80, 0x80, 0x80, 0x40 };
+const GfxUV lbl_800EC9B8 = { 0.0f, 0.0f };
+const GfxUV lbl_800EC9C0 = { 1.0f, 1.0f };
+const GXColor lbl_800EC9C8 = { 0x80, 0x80, 0x80, 0x40 };
+const GfxUV lbl_800EC9CC = { 0.0f, 0.0f };
+const GfxUV lbl_800EC9D4 = { 1.0f, 1.0f };
+const GXColor lbl_800EC9DC = { 0, 0, 0, 0 };
+
+/* Functions of units that are not matched yet. */
+f32 fn_80093064(u32 layer);
+void fn_800A0C3C(GfxPrim* prim);
+
 /* Bss of the unit. */
 GameTexBuf* lbl_801BC07C[4];
 
@@ -77,10 +95,7 @@ void fn_8009F260(GameTexBuf* buf, u8 clear, u8 sync)
     if (img->mip_lo == img->mip_hi) {
         mipmap = 0;
     }
-    {
-        GXColor c = { 0, 0, 0, 0 };
-        GXSetCopyClear(c, 0xFFFFFF);
-    }
+    GXSetCopyClear(lbl_800EC9DC, 0xFFFFFF);
     GXSetCopyFilter(0, NULL, 0, NULL);
     GXSetTexCopySrc(0, 0, width, height);
     GXSetTexCopyDst(width, height, format, mipmap);
@@ -351,4 +366,100 @@ s32 fn_8009FB34(GfxPrim* prim, s32 bits)
         prim->flags |= bits;
     }
     return 1;
+}
+
+s32 fn_8009FB84(GXColor* color, f32 x, f32 y)
+{
+    struct {
+        GfxQuadPrim q;
+        u8 tail[0x10];
+    } w;
+
+    if (color == NULL) {
+        color = (GXColor*)&lbl_800EC9C8;
+    }
+    w.q.hdr.flags = 0x807;
+    w.q.hdr.tag = 0x48;
+    w.q.hdr.count_m1 = 1;
+    w.q.hdr.tex_layers = 0;
+    w.q.hdr.vtx_prog = 0x9D9DB;
+    w.q.hdr.unk4 = 0;
+    w.q.hdr.flags |= 0x4000;
+    fn_8009FA6C(&w.q.hdr, 0);
+    fn_8009F4A0(&w.q.hdr, 3, 0);
+    fn_8009FAD4(&w.q.hdr, 2);
+    {
+        f32 z = fn_80093064(0);
+        w.q.color = *color;
+        w.q.uv0 = lbl_800EC9CC;
+        w.q.p0.x = -320.0f + x;
+        w.q.p0.y = -240.0f + y;
+        w.q.p0.z = z;
+        w.q.uv1 = lbl_800EC9D4;
+        w.q.p1.x = 320.0f + x;
+        w.q.p1.y = 240.0f + y;
+        w.q.p1.z = z;
+    }
+    fn_800A0C3C(&w.q.hdr);
+    return 1;
+}
+
+s32 fn_8009FCE8(s32 blend, GXColor* color)
+{
+    GfxQuadPrim q;
+
+    if (fn_8009F6CC() == NULL) {
+        return 0;
+    }
+    if (color == NULL) {
+        color = (GXColor*)&lbl_800EC9B4;
+    }
+    q.hdr.flags = 0x807;
+    q.hdr.tag = 0x48;
+    q.hdr.count_m1 = 1;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9DB;
+    q.hdr.unk4 = 0;
+    fn_8009FA6C(&q.hdr, blend);
+    fn_8009F69C(&q.hdr, 0);
+    fn_8009FAD4(&q.hdr, 2);
+    {
+        f32 z = fn_80093064(8);
+        q.color = *color;
+        q.uv0 = lbl_800EC9B8;
+        q.p0.x = -320.0f;
+        q.p0.y = -240.0f;
+        q.p0.z = z;
+        q.uv1 = lbl_800EC9C0;
+        q.p1.x = 320.0f;
+        q.p1.y = 240.0f;
+        q.p1.z = z;
+    }
+    fn_800A0C3C(&q.hdr);
+    return 1;
+}
+
+void fn_8009FE20(void)
+{
+    GfxRectPrim q;
+    f32 w = 8282.59f;
+    f32 h = 6211.943f;
+    f32 z = 16383.999f;
+
+    q.hdr.flags = 7;
+    q.hdr.tag = 0x30;
+    q.hdr.count_m1 = 1;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x99B;
+    q.hdr.flags |= 0x50000;
+    q.hdr.unk4 = 0;
+    fn_8009FAD4(&q.hdr, 2);
+    q.color = lbl_800EC9B0;
+    q.p0.x = -w;
+    q.p0.y = -h;
+    q.p0.z = z;
+    q.p1.x = w;
+    q.p1.y = h;
+    q.p1.z = z;
+    fn_800A0C3C(&q.hdr);
 }
