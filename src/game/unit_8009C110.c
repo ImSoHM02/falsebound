@@ -1330,7 +1330,7 @@ void fn_8009CB8C(int arg)
     int j;
     int k;
     int b;
-    int side;
+    int n;
     int model;
     f32 pi = 3.1415927f;
     f32 deg = 180.0f;
@@ -1390,17 +1390,17 @@ void fn_8009CB8C(int arg)
         fn_8009B7FC(1, stage, 0);
     }
     if (skip_units == 0) {
-        for (i = 0; i < MODEL_PLACEMENTS; i++) {
+        for (n = 0; n < MODEL_PLACEMENTS; n++) {
             if (flag_a != 0) {
-                fn_80096D20(i, 1);
+                fn_80096D20(n, 1);
             }
             if (flag_b != 0) {
-                fn_80096E18(i, 1);
+                fn_80096E18(n, 1);
             }
         }
-        for (side = 0; side < 2; side++) {
+        for (i = 0; i < 2; i++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
-                ArmySlot* a = fn_800A67E8(side, j);
+                ArmySlot* a = fn_800A67E8(i, j);
 
                 if ((a->id & 0xF) < 10) {
                     for (k = 0; k < ARMY_MONSTERS; k++) {
@@ -1408,9 +1408,9 @@ void fn_8009CB8C(int arg)
 
                         if (id < ROSTER_COUNT) {
                             model = fn_800A5580(id);
-                            fn_80096FB8(side * 8 + j, 1);
-                            if (model != fn_8009A29C(side * 8 + j)) {
-                                fn_8009B414(side * 8 + j, model);
+                            fn_80096FB8(i * 8 + j, 1);
+                            if (model != fn_8009A29C(i * 8 + j)) {
+                                fn_8009B414(i * 8 + j, model);
                             }
                             break;
                         }
