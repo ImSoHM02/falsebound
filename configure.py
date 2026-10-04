@@ -408,6 +408,16 @@ cflags_game_a = [
     "-inline auto",
 ]
 
+# Per-file exception in region D: game/light.c reproduces its .rodata order
+# only with -inline deferred and its source in reverse address order (the
+# light.c worker's finding, 2026-10-05; checked with objdiff). Re-check when
+# the unit links. extra_cflags can't override -inline (the first one wins),
+# hence a full flag list.
+cflags_game_deferred = [
+    *without(cflags_game, "-inline"),
+    "-inline deferred",
+]
+
 
 def GameLib(
     lib_name: str, objects: List[Object], cflags: List[str] = cflags_game
@@ -932,7 +942,7 @@ config.libs = [
             Object(NonMatching, "game/gxstate.c"),
             Object(NonMatching, "game/math.c"),
             Object(NonMatching, "game/unit_800A2BA8.c"),
-            Object(NonMatching, "game/light.c"),
+            Object(NonMatching, "game/light.c", cflags=cflags_game_deferred),
             Object(Matching, "game/fog.c"),
             Object(NonMatching, "game/card_data.c"),
             Object(NonMatching, "game/effect_module.c"),

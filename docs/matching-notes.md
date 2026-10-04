@@ -242,3 +242,6 @@ Lessons from `game/save.c` (20 functions, 19 match, 2026-10-05):
 - **An enum-typed ternary (`c ? ENUM_A : ENUM_B`) compiles to a branch; an int ternary of constants 2/3 compiles to neg/or/srawi/addi.**
 - **A struct with an `f64` member gets 8-byte stack alignment**, which is how the 2D quad command (0x48 bytes, aligned 8) was found.
 - **Register allocation of loop temporaries depends on variable reuse.** Merging `positional` into the fill-loop counter `i` took `fn_800A2C40` from 70 to 55 differing words, and a random search over which logical variable each live range uses reached 37. The original reused a few generic `int` locals across loops.
+
+- **Inline mode can differ per file** (2026-10-05). If a unit's `.rodata`/function order won't come out under its library's `-inline` setting, try `-inline deferred` with the source in reverse address order (as `light.c` needs), and the other modes. Report the evidence (objdiff section percentages under each mode) so the orchestrator can set a per-object flag list in `configure.py`.
+

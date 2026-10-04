@@ -769,3 +769,8 @@ Consequences for matching:
 - Callee-before-caller or caller-before-callee order in the unit no longer matters for inlining, only for the order of the emitted functions (source order, with the `static inline` helpers after their first user).
 
 Open: regions A and D may not share a setting. Region A (`game/unit_800060C8.c`, `unit_80026718.c`, `unit_8002D674.c`, `main.c`) contains no function smaller than 0x6C bytes that is called from inside its own unit (`docs/game-splits-a.md`), which is what `-inline auto` with static helpers produces, but is equally what a file without small helpers produces. Nothing in region A has been compiled yet. If a region A unit needs `auto`, give that object `extra_cflags=["-inline auto"]` in `configure.py`; `-inline off` is the default for all game code until then.
+
+## Addendum: per-file inline settings in region D (2026-10-05)
+
+`game/light.c` does not use region D's `-inline off`. With its source in reverse address order and `-inline deferred` (which emits functions in reverse source order), objdiff gives 28 of 29 functions and `.rodata` 100%; under `-inline off` the same source gives 27 of 29 and `.rodata` 85.6%. `pad.c`, `sys_init.c` and `gxstate.c` are confirmed `off` (linked matches, and `gxstate.c`'s out-of-line GX helpers). So the inline mode was set per file in the original build. `configure.py` has `cflags_game_deferred` for such units; `extra_cflags` cannot override `-inline` because the first `-inline` option wins.
+
