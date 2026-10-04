@@ -27,6 +27,7 @@
 
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define ABS_POS(x) (((x) >= 0) ? (x) : -(x))
 
 int rand(void);
 int snprintf(char* s, u32 n, const char* fmt, ...);
@@ -59,8 +60,8 @@ static const DebugMenuEntry debug_menu[16] = {
 GameSysState lbl_801BBC70;
 
 /* Position and velocity of the bouncing fade-screen logo (fn_8009D9A8). */
-static s32 dbg_x;
 static s32 dbg_y;
+static s32 dbg_x;
 static s32 dbg_vx = 16;
 static s32 dbg_vy = 16;
 
@@ -943,11 +944,11 @@ void fn_8009D9A8(void)
             fn_800AB618(fn_8009D960() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
             dbg_x += dbg_vx;
             dbg_y += dbg_vy;
-            if (ABS(dbg_x) > 240) {
+            if (ABS_POS(dbg_x) > 240) {
                 dbg_x = MIN(MAX(dbg_x, -240), 240);
                 dbg_vx *= -1;
             }
-            if (ABS(dbg_y) > 160) {
+            if (ABS_POS(dbg_y) > 160) {
                 dbg_y = MIN(MAX(dbg_y, -160), 160);
                 dbg_vy *= -1;
             }
