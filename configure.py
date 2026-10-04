@@ -923,7 +923,7 @@ config.libs = [
             Object(Matching, "game/sys_init.c"),
             Object(NonMatching, "game/asset_path.c"),
             Object(NonMatching, "game/text.c"),
-            Object(NonMatching, "game/dvd_file.c"),
+            Object(Matching, "game/dvd_file.c"),
             Object(Matching, "game/pad.c"),
             Object(Matching, "game/camera.c"),
             Object(NonMatching, "game/unit_80094AD8.c"),

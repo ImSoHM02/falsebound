@@ -1,3 +1,8 @@
+/*
+ * The asynchronous file loader (types and the request/queue API are in
+ * game/dvd_file.h). The loader thread only starts reads; the DVD read callback
+ * (fn_80091EF8) finishes the request, which runs the request's callback.
+ */
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>
 #include <game/dvd_file.h>
@@ -50,6 +55,8 @@ DvdGroup* fn_80091DAC(s32 key, int by_category)
     level = OSDisableInterrupts();
     g = game_dvd.groups;
     shift = by_category ? 28 : 0;
+    /* The counting-down index (31 to 0) with the pointer bumped first is the loop shape the
+       original compiled from: the dead index update (subi r5,r5,3) survives in the unrolled body. */
     for (i = DVD_GROUP_COUNT - 1; i >= 0; g++, i--) {
         if (g->id >= 0 && (key < 0 || key == (g->id >> shift))) {
             OSRestoreInterrupts(level);
@@ -92,6 +99,9 @@ void fn_80091F50(DvdRequest* req, int ok)
         DVDClose(&g->file);
         req->entry = -1;
     }
+    /* A buffer the loader allocated is released on failure only when it came from the heap, which
+       starts where the reserved game arena (game_arena_base, 0xD38000 bytes) ends. On success the
+       callback owns it. */
     if (ok == 0 && req->owns_dest) {
         if ((u8*)req->dest >= game_arena_base + 0xD38000) {
             game_free(req->dest);
@@ -112,7 +122,7 @@ void fn_80091F50(DvdRequest* req, int ok)
 
 DvdRequest* fn_80092058(void)
 {
-    s32 best_priority = 0x80000000;
+    s32 best_priority = 0x80000000; /* INT_MIN */
     DvdRequest* best = NULL;
     DvdRequest* r;
 
@@ -125,6 +135,9 @@ DvdRequest* fn_80092058(void)
     return best;
 }
 
+/* Starts req unless a read is in flight. Returns 1 when the loader can sleep, 0 when the request
+   failed at once (its callback has run) and the next one should be tried. The order of the locals
+   decides which callee-saved registers they get. */
 int fn_8009209C(int busy, DvdRequest* req)
 {
     u32 alloc_size;
@@ -162,7 +175,7 @@ int fn_8009209C(int busy, DvdRequest* req)
     if (size + req->offset > length) {
         size = length - req->offset;
     }
-    alloc_size = (size + 31) & ~31;
+    alloc_size = (size + 31) & ~31; /* DVD reads are 32 byte granular: dest needs this much room */
     if (alloc_size != 0 && req->dest == NULL) {
         buf = game_alloc(alloc_size);
         req->dest = buf;
