@@ -41,6 +41,16 @@ void fn_800D7BBC(s32 chan, s32 result);
 #define SE_CURSOR 0x9006
 #define SE_ERROR 0x900A
 
+/* Fixed strings of the memory card file; D797C copies them to the stack before strcpy. */
+typedef struct SaveName {
+    char s[0x20];
+} SaveName;
+typedef struct SaveComments {
+    char s[2][0x20];
+} SaveComments;
+static const SaveName save_name = { "Yu_Gi_Oh_FK" };
+static const SaveComments save_comments = { { "Yu-Gi-Oh!", "The Falsebound Kingdom" } };
+
 #define TRIGGER(bits) fn_80092C84(0, PAD_Q_TRIGGER, (bits))
 
 int fn_800D380C(void)
@@ -65,10 +75,9 @@ void fn_800D3834(void)
     f32 extra_w = 0.0f;
     f32 extra_h = 0.0f;
     f32 x0;
-    f32 tx;
-    f32 ty;
     f32 right;
     f32 lx;
+    f32 lx2;
     f32 rx;
     f32 ly;
     int count;
@@ -86,10 +95,8 @@ void fn_800D3834(void)
     }
     x0 = 64.0f - half_w;
     fn_800ACB0C(1, 0x80, x0, 128.0f - half_h, 536.0f + extra_w, 200.0f + extra_h);
-    tx = 80.0f - half_w;
-    ty = 144.0f - half_h;
-    fn_80091894(&shadow, count, buf, 2.0f + tx, 2.0f + ty);
-    fn_800918E0(0x80, count, buf, tx, ty);
+    fn_80091894(&shadow, count, buf, 2.0f + (80.0f - half_w), 2.0f + (144.0f - half_h));
+    fn_800918E0(0x80, count, buf, 80.0f - half_w, 144.0f - half_h);
 
     if (ctx->choice == -1 || ctx->choice == 1) {
         right = 536.0f + x0 + extra_w;
@@ -103,7 +110,109 @@ void fn_800D3834(void)
             ly = 256.0f + half_h;
             fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
             fn_80091A30(0x80, 0x5A8, rx, ly);
+            fn_80091250(fn_800911B8(0x12C, buf, 0x5A9), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
+            lx2 = 466.0f - label2_w * 0.5f;
+            if (right - 24.0f < lx2 + label2_w) {
+                lx2 = (right - 24.0f) - label2_w;
+            }
+            rx = lx2 + half_w;
+            fn_800919F0(&shadow, 0x5A3, 2.0f + rx, 2.0f + ly);
+            fn_80091A30(0x80, 0x5A9, rx, ly);
+        } else if (ctx->state == 0x28) {
+            fn_80091250(fn_800911B8(0x12C, buf, 0x5AA), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            lx = 198.0f - label1_w * 0.5f;
+            if (lx < 24.0f + x0) {
+                lx = 24.0f + x0;
+            }
+            rx = lx - half_w;
+            ly = 256.0f + half_h;
+            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
+            fn_80091A30(0x80, 0x5AA, rx, ly);
+            fn_80091250(fn_800911B8(0x12C, buf, 0x5AB), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
+            lx2 = 466.0f - label2_w * 0.5f;
+            if (right - 24.0f < lx2 + label2_w) {
+                lx2 = (right - 24.0f) - label2_w;
+            }
+            rx = lx2 + half_w;
+            fn_800919F0(&shadow, 0x5A3, 2.0f + rx, 2.0f + ly);
+            fn_80091A30(0x80, 0x5AB, rx, ly);
+        } else {
+            fn_80091250(fn_800911B8(0x12C, buf, 0x5A2), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            lx = 198.0f - label1_w * 0.5f;
+            if (lx < 24.0f + x0) {
+                lx = 24.0f + x0;
+            }
+            rx = lx - half_w;
+            ly = 256.0f + half_h;
+            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
+            fn_80091A30(0x80, 0x5A2, rx, ly);
+            fn_80091250(fn_800911B8(0x12C, buf, 0x5A3), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
+            lx2 = 466.0f - label2_w * 0.5f;
+            if (right - 24.0f < lx2 + label2_w) {
+                lx2 = (right - 24.0f) - label2_w;
+            }
+            rx = lx2 + half_w;
+            fn_800919F0(&shadow, 0x5A3, 2.0f + rx, 2.0f + ly);
+            fn_80091A30(0x80, 0x5A3, rx, ly);
         }
+    }
+    if (ctx->state == 0x17) {
+        if (ctx->mode == 2) {
+            fn_80091250(fn_800911B8(0x12C, buf, 0x5AB), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            lx = 332.0f - label1_w * 0.5f;
+            ly = 256.0f + half_h;
+            rx = lx - half_w;
+            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
+            fn_80091A30(0x80, 0x5AB, rx, ly);
+        } else {
+            fn_80091250(fn_800911B8(0x12C, buf, 0x5A9), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            lx = 332.0f - label1_w * 0.5f;
+            ly = 256.0f + half_h;
+            rx = lx - half_w;
+            fn_800919F0(&shadow, 0x5A2, 2.0f + rx, 2.0f + ly);
+            fn_80091A30(0x80, 0x5A9, rx, ly);
+        }
+        fn_800A9AB8((int)((lx - 8.0f) - half_w), (int)(252.0f + half_h), (int)(16.0f + label1_w), 0x20, 0x80800080);
+    }
+    if (ctx->choice == 1) {
+        fn_800A9AB8((int)((lx - 8.0f) - half_w), (int)(252.0f + half_h), (int)(16.0f + label1_w), 0x20, 0x80800080);
+    }
+    if (ctx->choice == -1) {
+        fn_800A9AB8((int)((lx2 - 8.0f) + half_w), (int)(252.0f + half_h), (int)(16.0f + label2_w), 0x20, 0x80800080);
+    }
+    switch (ctx->shown_message) {
+    case 0x63D:
+    case 0x645:
+    case 0x654:
+        fn_800ABB84(0, 0x80, 6.0f + (108.0f + (12.0f + (80.0f - half_w))), 12.0f + (144.0f - half_h), -1.0f, -1.0f);
+        break;
+    }
+    switch (ctx->state) {
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x18:
+    case 0x19:
+    case 0x1A:
+        arrow = 1;
+        break;
+    case 6:
+        if (ctx->sub == 0) {
+            arrow = 1;
+        }
+        break;
+    case 5:
+        if (ctx->sub == 1) {
+            arrow = 1;
+        }
+        break;
+    case 0x28:
+        arrow = 1;
+        break;
+    }
+    if (arrow) {
+        fn_800ABB84(anim + 0x4A, 0x80, (600.0f + half_w) - 32.0f, (328.0f + half_h) - 24.0f, -1.0f, -1.0f);
     }
 }
 
@@ -1905,8 +2014,8 @@ int fn_800D6FD8(int unused)
 int fn_800D797C(void)
 {
     SaveCtx* ctx = fn_8002B7EC();
-    char file_name[0x20] = "Yu_Gi_Oh_FK";
-    char comments[2][0x20] = { "Yu-Gi-Oh!", "The Falsebound Kingdom" };
+    SaveName name = save_name;
+    SaveComments comments = save_comments;
 
     ctx->chan = 0;
     ctx->mem_size = 0;
@@ -1933,9 +2042,9 @@ int fn_800D797C(void)
     ctx->retry = 0;
     ctx->detach_fired = 0;
     ctx->callback_fired = 0;
-    strcpy(ctx->file_name, file_name);
-    strcpy(ctx->comment1, comments[0]);
-    strcpy(ctx->comment2, comments[1]);
+    strcpy(ctx->file_name, name.s);
+    strcpy(ctx->comment1, comments.s[0]);
+    strcpy(ctx->comment2, comments.s[1]);
     ctx->mode = 0;
     return 0;
 }
