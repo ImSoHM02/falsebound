@@ -269,6 +269,8 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
     f32 maxw = 0.0f;
     f32 cy = 0.0f;
     int i;
+    f32 px;
+    f32 py;
 
     if (color == NULL || count == 0 || codes == NULL) {
         return 0;
@@ -321,15 +323,17 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
             f32 th = (f32) (*image)[0];
 
             fn_8009F914(&q, image, 0);
-            q.x0 = x + cx;
-            q.y0 = y + cy;
+            px = x + cx;
+            py = y + cy;
+            q.x0 = px;
+            q.y0 = py;
             q.tex0.u = (f32) col / tw;
             q.tex0.v = (f32) row / th;
             q.uv1.u = ((f32) col + fgw) / tw;
             q.uv1.v = ((f32) row + 24.0f) / th;
             q.tex0.v = q.tex0.v + 1.0f / th;
-            q.x1 = q.x0 + cw;
-            q.y1 = q.y0 + ch;
+            q.x1 = cw + px;
+            q.y1 = ch + py;
             fn_800A0C3C(&q);
             cx += cw - spacing;
             if (maxw < cx) {
