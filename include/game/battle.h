@@ -53,20 +53,54 @@ GAME_STATIC_ASSERT(assert_BattleMonster_energy, GAME_OFFSETOF(BattleMonster, ene
 /* One side of the battle, 0x114 bytes, BattleState.side[2]. */
 typedef struct BattleSide {
     /* 0x000 */ BattleMonster monster[BATTLE_MONSTERS];
-    /* 0x090 */ u8 unk90[0x42];
+    /* 0x090 */ u32 unk90[5];          /* cleared by fn_800BF650 */
+    /* 0x0A4 */ u8 unkA4[0x28];
+    /* 0x0CC */ u16 unkCC;
+    /* 0x0CE */ u8 unkCE[4];
     /* 0x0D2 */ s8 model_slot[BATTLE_MONSTERS]; /* ModelSlot index of each monster (fn_800AE52C), -1 = none */
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ u8 unkD6;
     /* 0x0D7 */ u8 unkD7;
     /* 0x0D8 */ u32 unkD8;
     /* 0x0DC */ u32 unkDC;
-    /* 0x0E0 */ u8 unkE0[0x30];
+    /* 0x0E0 */ MonsterStats stats_tmp;  /* scratch result of fn_800A5CFC (battle AI / preview) */
+    /* 0x0FA */ u8 unkFA;
+    /* 0x0FB */ u8 unkFB;
+    /* 0x0FC */ u32 unkFC;
+    /* 0x100 */ u32 unk100;
+    /* 0x104 */ u32 unk104;
+    /* 0x108 */ u32 unk108;
+    /* 0x10C */ u16 unk10C;
+    /* 0x10E */ u16 unk10E;
     /* 0x110 */ u8 flags110;           /* bits 7..3: GameData army slot index; bit 1: marshal ability active (fn_800C096C) */
     /* 0x111 */ u8 unk111[3];
 } BattleSide;                          /* size 0x114 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
+GAME_STATIC_ASSERT(assert_BattleSide_stats_tmp, GAME_OFFSETOF(BattleSide, stats_tmp) == 0xE0);
 GAME_STATIC_ASSERT(assert_BattleSide_model_slot, GAME_OFFSETOF(BattleSide, model_slot) == 0xD2);
 GAME_STATIC_ASSERT(assert_BattleSide_flags110, GAME_OFFSETOF(BattleSide, flags110) == 0x110);
+
+/*
+ * Floating number popup (damage / healing counting up above a model), 0xE bytes,
+ * BattleState.popup[18]. fn_800AE1F0 allocates one (kind < 0xE), fn_800AE080
+ * advances all of them every frame; kind 0xE marks a free entry.
+ */
+typedef struct BattlePopup {
+    /* 0x00 */ u16 shown;           /* value displayed so far, counts up to target */
+    /* 0x02 */ u16 target;          /* final value */
+    /* 0x04 */ u16 step;            /* increment per frame: ceil(target / duration) */
+    /* 0x06 */ u8 age;              /* frames since spawn, up to age_max */
+    /* 0x07 */ u8 age_max;
+    /* 0x08 */ u8 hold;             /* frames the finished number stays visible */
+    /* 0x09 */ u8 hold_initial;
+    /* 0x0A */ u8 delay;            /* frames before the fade starts */
+    /* 0x0B */ u8 row;              /* vertical stacking index among popups of the same model */
+    /* 0x0C */ s8 model_slot;       /* ModelSlot the number follows */
+    /* 0x0D */ u8 kind;             /* 0..0xD, 0xE = unused entry */
+} BattlePopup;                      /* size 0xE */
+GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);
+#define BATTLE_POPUPS 18
+#define BATTLE_POPUP_FREE 0xE
 
 /* Values of BattleState.phase (+0x403), the state machine of fn_800BF650. */
 #define BATTLE_PHASE_INIT 0x00
@@ -82,7 +116,8 @@ GAME_STATIC_ASSERT(assert_BattleSide_flags110, GAME_OFFSETOF(BattleSide, flags11
  */
 typedef struct BattleState {
     /* 0x000 */ BattleSide side[BATTLE_SIDES];
-    /* 0x228 */ u8 unk228[0x184];     /* per monster tables (0x235 + n*0xE = 0xE after init), cursors, skill ranges */
+    /* 0x228 */ BattlePopup popup[BATTLE_POPUPS];
+    /* 0x324 */ u8 unk324[0x88];      /* five words at 0x324..0x337 are camera/target vectors; the rest is unidentified */
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (fn_800B899C) */
     /* 0x3B2 */ u8 unk3B2[2];
     /* 0x3B4 */ u32 unk3B4[4];

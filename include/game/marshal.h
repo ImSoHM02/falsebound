@@ -53,7 +53,7 @@ typedef struct Formation {
 typedef struct MonsterStats {
     /* 0x00 */ u8 level;
     /* 0x01 */ u8 energy_max;     /* low nibble 1..12; BattleMonster energy starts here */
-    /* 0x02 */ u8 unk2;           /* high nibble: MonsterDef.unk2 high; low nibble clamp 0..4 */
+    /* 0x02 */ u8 move;           /* high nibble: movement kind (MapUnit.move_kind), low nibble: speed class 0..4 (MapUnit.speed_class) */
     /* 0x03 */ u8 unk3;           /* 0..99 */
     /* 0x04 */ u8 unk4;           /* 1..255, lowered by matching terrain traits */
     /* 0x05 */ u8 aff[3];         /* from MonsterRoster.aff */

@@ -43,7 +43,7 @@
 typedef struct MonsterDef {
     /* 0x00 */ u8 unk0;           /* low nibble: growth class = row of the level-up table at 0x801782A0 (fn_800A63AC) */
     /* 0x01 */ u8 energy;         /* low nibble: initial MonsterRoster.energy */
-    /* 0x02 */ u8 unk2;           /* high nibble -> MonsterStats.unk2 high nibble, low nibble -> low nibble */
+    /* 0x02 */ u8 move;           /* high nibble: movement kind, low nibble: map speed class 0..4 (copied to MonsterStats.move) */
     /* 0x03 */ u8 size_class;     /* high nibble * unit scale = map unit radius (fn_8001A27C) */
     /* 0x04 */ u8 unk4;           /* -> MonsterStats.unk3 (clamped 0..99) */
     /* 0x05 */ u8 unk5;           /* -> MonsterRoster.unk2 */

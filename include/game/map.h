@@ -87,7 +87,8 @@ GAME_STATIC_ASSERT(assert_MapNode_garrison, GAME_OFFSETOF(MapNode, garrison) == 
  * +0x68..+0x30F) is unknown. Confidence: medium.
  */
 typedef struct MapUnit {
-    /* 0x000 */ u32 flags;         /* bit 0 active, bit 1 ..., bit 4 defeated, bit 5 ..., bit 10 (0x400) cursor highlight */
+    /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: enemy side,
+                                    * bit 4: defeated, bit 10 (0x400): cursor highlight */
     /* 0x004 */ u32 flags2;
     /* 0x008 */ u32 unk8;          /* 0x2328 is stored when the unit is eliminated */
     /* 0x00C */ void* data;        /* ArmySlot* for units, MapNode* for bases */
@@ -99,9 +100,9 @@ typedef struct MapUnit {
     /* 0x015 */ u8 unk15;
     /* 0x016 */ u8 timer;          /* frames remaining of a pause; the HUD shows timer / 30 seconds (fn_8002478C) */
     /* 0x017 */ u8 unk17[3];
-    /* 0x01A */ u8 unk1A;
-    /* 0x01B */ u8 order_a;        /* (high nibble of ArmySlotMonster.stats.unk2) */
-    /* 0x01C */ u8 order_b;
+    /* 0x01A */ u8 unk1A;          /* result of fn_8001B768(&x), a position derived value */
+    /* 0x01B */ u8 move_kind;      /* high nibble of the first monster's MonsterStats.move */
+    /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats in the constant pool) */
     /* 0x01D */ u8 unk1D;
     /* 0x01E */ u8 unk1E[2];
     /* 0x020 */ f32 unk20;
