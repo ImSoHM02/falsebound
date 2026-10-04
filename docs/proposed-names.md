@@ -118,3 +118,29 @@ Source already uses the `g_*` data names, so renaming them raises camera.c's obj
 | `fn_800926BC` | `dvd_path_normalize` |
 | `fn_80092740` / `fn_80092884` | `dvd_request_queue` / `dvd_request_queue_simple` |
 | `fn_800928C8` / `fn_800928E8` / `fn_80092944` | `dvd_drive_status` / `dvd_loader_shutdown` / `dvd_loader_init` (returns `int`; `sys_init.c` declares it `void` locally) |
+
+## gxstate.c (batch 1)
+
+| Symbol | Proposed |
+|---|---|
+| `fn_8009F10C` / `fn_8009F234` | `GameTev_GetStage` / `GameBlend_Get` |
+| `fn_8009F260` / `fn_8009F330` / `fn_8009F350` / `fn_8009F404` | `EfbTex_Capture` / `TexBuf_Free` / `TexBuf_Alloc` / `TexBuf_AllocScreen` |
+| `fn_8009F4EC` / `fn_8009F518` / `fn_8009F570` / `fn_8009F5F4` | `TexSlot_Get` / `TexSlot_Capture` / `TexSlots_FreeScratch` / `TexSlots_InitScratch` |
+| `fn_8009F6CC` / `fn_8009F728` | `TexSlotMain_Get` (main's `Snapshot_Get`) / `TexSlotMain_Init` |
+| `fn_8009F774` / `fn_8009F7DC` / `fn_8009F914` | `Prim_SetLayers` / `Prim_SetTex` / `Prim_SetTexKeepMode` |
+| `fn_8009F9EC` / `fn_8009FA6C` / `fn_8009FAD4` / `fn_8009FB34` | `Prim_SetBlend` / `Prim_SetBlendMode` / `Prim_SetMtx` / `Prim_SetFlagBits` |
+| `fn_8009FB84` / `fn_8009FCE8` / `fn_8009FE20` | `Gfx_DrawScreenCopy` / `Gfx_DrawMainTexFullscreen` / `Gfx_FillBackdrop` |
+| `fn_8009FEF0` / `fn_8009FF10` | `Gfx_SetZMode` / `GxCache_ZMode` |
+| `fn_8009FF78` / `fn_800A0020` / `fn_800A0074` / `fn_800A011C` | `GxCache_DstAlpha` / `GxCache_Dither` / `GxCache_PointSize` / `GxCache_LineWidth` |
+| `fn_800A0320` / `fn_800A04A0` / `fn_800A0600` / `fn_800A06A8` | `GxCache_AlphaUpdate` / `GxCache_ColorUpdate` / `GxCache_TevSwapMode` / `GxCache_TevSwapTable` |
+| `fn_800A124C` / `fn_800A130C` / `fn_800A1388` / `fn_800A14A4` | `GxCache_BlendMode` / `GxCache_AlphaCompare` / `GxCache_TevOrder` / `GxCache_TevStage` |
+| `fn_800A15B8` / `fn_800A166C` / `fn_800A16CC` / `fn_800A1774` | `GxCache_TexCount` / `GxCache_CurrentMtx` / `GxCache_ChanMatColor` / `GxCache_VtxColor` |
+| `fn_800A01D4` / `0374` / `04F4` / `077C` | `GxCmd_*_Record` (deferred call records, prim type 9) |
+| `fn_800A0298` / `0428` / `05A8` / `0848` | `Gfx_Queue*` |
+| `fn_800A0A5C` / `fn_800A0BE4` / `fn_800A0B60` | `Gfx_SubmitAt` / `Gfx_Submit` / `Mem_CopyHalfwords` |
+| `fn_800A0C3C` | `Gfx_DrawPrim` (main's `Quad_Draw`) |
+| `fn_800A181C` / `fn_800A1940` / `fn_800A19A4` | `Gfx_ReplayNode` / `Gfx_ReplayOT` / `GfxOT_Init` |
+| `fn_800A1A9C` / `fn_800A1E80` | `Gfx_Set2DState` / `Gfx_BeginFrame` |
+| `lbl_801BC07C` / `lbl_801BC08C` / `lbl_801BBD74` | `g_efb_tex_slots` / `g_gfx_ot` / `g_gfx_state` |
+| `lbl_801BBD38`..`lbl_801BBD70` | `g_gxcache_*` |
+| `lbl_800EC928` / `lbl_800EC934` / `lbl_800EC950` / `lbl_800EC96C` / `lbl_800EC98C` | `s_blend_modes` / `s_tev_stage_inputs` / `s_gx_prim_types` / `s_gx_pos_mtx_ids` / `s_gx_tex_mtx_ids` |

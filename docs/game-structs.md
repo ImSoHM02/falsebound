@@ -333,6 +333,24 @@ comment strings live at `0x80181338`/`0x80181358`. The work context
   stay 0), so it is dead in practice. Fog goes through `HSD_FogSet`, which uses
   the current CObj's near/far planes.
 * `Sprite2D`: the HUD quad consumed by `fn_8002B1D4`; widgets embed it.
+* 2D render layer (`gxstate.c`, 75 of 84 functions matched): the HUD is
+  record-and-replay. Callers build a `GfxPrim` (0x10-byte header: tag = size,
+  vertex count, texture layers, 20 flag bits; `next`; a u64 nibble program,
+  0xB colour, 0xD texcoord, 0x9 position, 0 end) plus its data on the stack;
+  `fn_800A0A5C`/`fn_800A0BE4` copy it into the 0xC0000-byte command buffer at
+  `game_arena_base` and link it into an ordering table (`0x801BC08C`, 1<<12
+  buckets of 8 bytes, made by `fn_800A1E80(1)`); `fn_800A1940` replays it
+  highest bucket first. Prim type 0xF empty, 0xA nested list, 8 calls fn(arg)
+  after invalidating HSD state, 9 calls fn(arg) under the 2D GX state, others
+  draw through `fn_800A0C3C`. `main.c`'s `DrawQuad` is the textured-rectangle
+  form of the same record. The unit keeps shadow caches of most GX state
+  (Z mode, blend, alpha compare, TEV order/stages/swap, current matrix, channel
+  colours) and `g_gfx_state` (`0x801BBD74`: 8 position and 8 texture
+  matrices). Four 640x480 EFB copy textures live in `0x801BC07C` (slot 0 main
+  target; scratch RGB565, Z16, RGB5A3); prim flag bit 14 captures the EFB into
+  slot 3 before drawing. Full-screen quads are hard-coded -320..320 x
+  -240..240; the backdrop `fn_8009FE20` is +-8282.59 x +-6211.94 at z 16383.999
+  (the 4:3 frustum at the far plane), so it needs aspect scaling for widescreen.
 
 ### 4.9 Platform services (call signatures as found)
 
