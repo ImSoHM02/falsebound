@@ -382,7 +382,10 @@ def HSDLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 # (docs/compiler-id.md section 1). -inline and -str are carried over from HSD
 # and are not yet confirmed for game code.
 cflags_game = [
-    *cflags_base,
+    # Strings sit in .rodata interleaved with float literals in first-use
+    # order, which -str reuse,readonly reproduces (docs/game-splits-a.md).
+    *without(cflags_base, "-str"),
+    "-str reuse,readonly",
     "-use_lmw_stmw on",
     "-sdata 0",
     "-sdata2 0",
