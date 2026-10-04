@@ -42,7 +42,7 @@
  * value fn_800CAE14 fills every cue with; the files overwrite it). The battle
  * and map code (fn_800B99B0, fn_800B9A90, fn_800D1BE4) walk a slot and, for each
  * cue whose animation matches the one that just started, call fn_800CA7BC with
- * the cue's sound byte.
+ * the cue's sound byte (an index into the monster's bank).
  */
 typedef struct SndCue {
     /* 0x0 */ u16 type : 4;  /* which actor or event the cue is for, 0xF = unused */
@@ -56,9 +56,9 @@ typedef struct SndCue {
 typedef struct SndIfState {
     /* 0x00000 */ SndCue cues[SND_SLOT_COUNT][SND_CUES_PER_SLOT];
     /* 0x10000 */ u16 group_bank[SND_GROUP_COUNT]; /* bank held by each group, 0xFFFF = none */
-    /* 0x10010 */ u8 active : 1;                   /* fn_800CAD98 ran (driver initialised) */
-    /* 0x10010 */ u8 loaded : 1;                   /* pack headers read, first loads queued by fn_800CAC84 */
-    /* 0x10010 */ u8 ready : 1;                    /* group 0 is loaded: sounds can play */
+    /* 0x10010 */ u8 active : 1;                   /* fn_800CAD98 ran: the driver is initialised */
+    /* 0x10010 */ u8 loaded : 1;                   /* the driver has read its pack headers; fn_800CAC84 queued the first loads. Sounds can be played */
+    /* 0x10010 */ u8 ready : 1;                    /* group 0 (the common bank 0xBC) finished loading: fn_800CAC84 returns 1 from now on */
     /* 0x10010 */ u8 paused : 1;                   /* fn_800CA43C paused the driver */
     /* 0x10011 */ u8 pad_10011;
     /* 0x10012 */ u8 pad_10012[6]; /* the object is 8-aligned: the linker leaves these six bytes, fn_800CAE14 does not clear them */
@@ -85,14 +85,14 @@ int fn_800CA5B4(int volume);
 int fn_800CA634(void);
 int fn_800CA674(int stereo);
 
-/* 0x800CA6C4: fade a playing sound (fn_800E0A5C); only while the driver is ready. */
+/* 0x800CA6C4: fade a sound started by an 0x8nbb / 0x9nbb id to `volume` over `time`, `flags` 0x8000 stops it at the end (fn_800E0A5C). */
 int fn_800CA6C4(int id, int time, int volume, int flags);
 
 /* 0x800CA764: 1 when sound `id` is finished (or the driver is not ready), else 0. */
 int fn_800CA764(int id);
 
-/* 0x800CA7BC: set the volume of a group's stream (the cue's sound byte); needs the group to be loaded. */
-int fn_800CA7BC(int group, int volume);
+/* 0x800CA7BC: play sound `index` of the bank held by `group` (fn_800E0F68); 0 when the group is not loaded. */
+int fn_800CA7BC(int group, int index);
 
 /* 0x800CA814: is the group loaded (the driver is ready and group < 8)? */
 int fn_800CA814(int group);

@@ -142,12 +142,12 @@ int fn_800CA764(int id)
     return fn_800DDD20(id) != 0;
 }
 
-int fn_800CA7BC(int group, int volume)
+int fn_800CA7BC(int group, int index)
 {
     if (!fn_800CA814(group)) {
         return 0;
     }
-    fn_800E0F68(group, volume);
+    fn_800E0F68(group, index);
     return 1;
 }
 

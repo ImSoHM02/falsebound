@@ -41,20 +41,25 @@ int fn_800DDD20(u16 id);
  * "sd_intr/grp.pac"): starts the DVD read; returns 1 on success, 0 when the pack is not open.
  */
 int fn_800E00AC(int group, int bank);
-/* 0x800E0224: is a bank loaded in this group (state at +0x544 of the group, != 0)? */
+/* 0x800E0224: does this group hold a bank (the sound count at +0x544 of the group is != 0)? */
 int fn_800E0224(int group);
 /* 0x800E0248: stop every voice of the group and reset its state (a no-op for group >= 8). */
 void fn_800E0248(int group);
 /*
- * 0x800E0A5C: change the voice(s) of sound id `id` (> 0x7FFF): `time` is the duration (at least 5), `volume`
- * is clamped to 0..0x7F, `flags` & 0x9000 selects the kind of change.
+ * 0x800E0A5C: fade the voices started by sound `id` (an 0x8nbb or 0x9nbb id: group n, sound bb): over `time` (at
+ * least 5) the volume moves to `volume` (clamped to 0..0x7F). `flags` 0x8000 stops the voice when the fade ends,
+ * 0x1000 only clears its "fading" state; returns 1 when a matching voice was found.
  */
 int fn_800E0A5C(u16 id, int time, int volume, int flags);
-/* 0x800E0F68: set the volume (u8) of the voice stream that belongs to a group slot. */
-void fn_800E0F68(int slot, int volume);
+/*
+ * 0x800E0F68: play sound `index` (a u8, below the bank's sound count) of the bank held by `group`, unless it is
+ * already playing; the voice's volume is the group's volume scaled by the volume at +0x325B8. Returns 1 when the
+ * sound plays. This is the one-shot (0x9nbb ids) path; fn_800E0E14 is its twin for the 0x8nbb ids (volume at +0x325B4).
+ */
+int fn_800E0F68(int group, int index);
 /* 0x800E25F4: the command dispatcher: switch on (cmd & 0xF000), plays or controls sound `id`. */
 void fn_800E25F4(u16 id);
-/* 0x800E2758: have the pack headers (grp.pac, str.pac) been read yet? */
+/* 0x800E2758: have both pack headers (sd_intr/grp.pac, sd_strm/str.pac) been read yet? */
 int fn_800E2758(void);
 /* 0x800E2790: initialise the driver: AIInit, ARInit, ARQInit, AXInit, clear the buffers, set up the voice tables. */
 void fn_800E2790(void);
