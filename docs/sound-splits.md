@@ -19,9 +19,9 @@ The exception tables are the trivial 8-byte form for all 51 functions with a sta
 
 | Unit | `.text` | Fns | Data pieces | Confidence |
 |---|---|---|---|---|
-| `sound/unit_800DAF34.cpp` | `0x800DAF34`-`0x800DDB3C` (0x2C08) | 25 | `.rodata` `0x80181438`-`0x80181440` (`"%s%s"`) | core `DB058`-`DC5FC` medium-high; ends and the `DAF34`-`DB040` head medium-low |
-| `sound/unit_800DDB3C.cpp` | `0x800DDB3C`-`0x800E00AC` (0x2570) | 15 | `.rodata` `0x80181440`-`0x80181458` (`"/sd_strm/"`, `"str.pac"`), `.data` `0x8018CFB0`-`0x8018D040` (jump table of `DEC70`) | core `DDEF0`-`DEC70` medium-high; start and end medium-low |
-| `sound/unit_800E00AC.cpp` | `0x800E00AC`-`0x800E16C0` (0x1614) | 16 | `.rodata` `0x80181458`-`0x80181470` (`"/sd_intr/"`, `"grp.pac"`) | core `E0A5C`-`E164C` medium-high; start (`E00AC`-`E09D8`) medium-low; end high |
+| `sound/unit_800DAF34.cpp` | `0x800DAF34`-`0x800DDB3C` (0x2C08) | 25 | `.rodata` `0x80181438`-`0x80181440` (`"%s%s"`) | core `DB058`-`DC5FC` medium-high; the end (`DD1F0`-`DD9F4` may belong to the next unit) and the `DAF34`-`DB040` head medium-low |
+| `sound/unit_800DDB3C.cpp` | `0x800DDB3C`-`0x800E00AC` (0x2570) | 15 | `.rodata` `0x80181440`-`0x80181458` (`"/sd_strm/"`, `"str.pac"`), `.data` `0x8018CFB0`-`0x8018D040` (jump table of `DEC70`) | medium-low: only the string/data section fixes `DEC70` between unit 1 and unit 3, and `DE948` is forced out of unit 1; may be two units (`DDB3C`-`DE948` and `DEBDC`-`DFEC8`) |
+| `sound/unit_800E00AC.cpp` | `0x800E00AC`-`0x800E16C0` (0x1614) | 16 | `.rodata` `0x80181458`-`0x80181470` (`"/sd_intr/"`, `"grp.pac"`) | `E0248`-`E09D8` and `E0A5C`-`E164C` each medium-high (may be two units); `E00AC`/`E0224` head medium-low; end high |
 | `sound/unit_800E16C0.cpp` | `0x800E16C0`-`0x800E2494` (0xDD4) | 11 | `.rodata` `0x80181470`-`0x80181498` (four strings), `.data` `0x8018D040`-`0x8018D168` (u16 table, jump table of `E1714`), `.bss` `0x801D1550`-`0x801D15A0` | start high; `E2380` group (`E2380`/`E245C`/`E2478`) medium-low, may be its own unit; `E16C0` may be its own unit |
 | `sound/unit_800E2494.cpp` | `0x800E2494`-`0x800E25F4` (0x160) | 3 | none | high (validated, see below) |
 | `sound/unit_800E25F4.cpp` | `0x800E25F4`-`0x800E2CC0` (0x6CC) | 3 | `.data` `0x8018D168`-`0x8018E230` (sound event tables), `.bss` `0x801D15A0`-`0x802844A0` (all global buffers) | functions high; data and bss ownership medium-low |
@@ -99,14 +99,15 @@ Symbols named in `symbols.txt` (high confidence unless noted): `THPVideoDecode` 
 
 No symbol or string names a file, so the evidence is structural. In decreasing strength:
 
-1. **Inlined copies mark a shared unit.** A global function is also emitted out of line, so a function whose body appears inside others, while its other callers call it normally, tells which functions share a translation unit. Six verified cases (identical immediates, identical instruction runs):
-   - `DB8A0` (volume scaling, 54 instructions) inlined in `DB058`, `DB23C`, `DB420` and six times in `DC5FC`; `DE948` calls it out of line. Unit 1 contains `DB058`-`DC5FC`, `DE948` is outside.
-   - `DBDB0` (free a voice) inlined in `DBBA4` and `DC1E8`; `DF6F8` and `E1430` call it. Unit 1 contains `DBBA4`-`DC1E8`.
-   - `DDEF0` (86-instruction tail) inlined in `DE348` and `DEC70`; `DAF34` calls it. Unit 2 contains `DDEF0`-`DEC70`.
-   - `E164C` (flag command) inlined in `E0A5C` and `E0C4C`; `DC5FC` calls it. Unit 3 contains `E0A5C`-`E164C`, `E16C0` right after it must be outside.
+1. **Inlined copies mark a shared unit.** A global function is also emitted out of line, so a function whose whole body appears inside others, while its other callers call it normally, tells which functions share a translation unit. Cases where the complete body is present (identical immediates and instruction stream, coverage 0.84 to 0.96 of the callee's instructions):
+   - `DB8A0` (volume scaling, 51 instructions) inlined in `DB058`, `DB23C`, `DB420` and six times in `DC5FC`; `DE948` calls it out of line. One unit contains `DB058`-`DC5FC` and `DE948` is outside.
+   - `DBDB0` (free a voice, 33 instructions) inlined in `DBBA4` and `DC1E8`; `DF6F8` and `E1430` call it. Same unit for `DBBA4`-`DC1E8`.
+   - `E09D8` (stop all voices of a group) inlined in `E0248`; `DB604` calls it. Same unit for `E0248`-`E09D8`.
+   - `E164C` (flag command) inlined in `E0A5C` and `E0C4C`; `DC5FC` calls it. Same unit for `E0A5C`-`E164C`, and `E16C0` right after it must be outside.
    - `E10BC` inlined in `E0E14` and `E0F68`; `E2DA4` and `E2F58` call it.
-   - `DC190` inlined in `DC138`; `DE190` partly inlined in `DE6C8`/`DE948`.
-   Units are contiguous, so each case fixes a span.
+   - `DC190` (`rand`) inlined in `DC138` (`rand_range`).
+   In every case the out-of-line callers lie outside the span that holds the inlined copies. Units are contiguous, so each case fixes a span.
+   Near misses that are *not* evidence: `DDEF0`, `DDB3C`, `DE190`, `DE348` and a block inside `DEC70` share 60 to 86 instruction runs (voice-mask operations with the same second and third loop), `E059C`/`E07A8` and `E0E14`/`E0F68`/`E0A5C`/`E0C4C` are twins. In the mask family the first loop differs between copies (different flag bits) and `DDEF0` is 168 instructions, far too big for automatic inlining (a 0x148-byte function was not inlined in a test), so this is a shared macro or copy and paste, not inlining.
 2. **Small functions called out of line must be in another unit.** With deferred auto inlining, every small function in these tests was inlined into a same-unit caller (`sprintf` wrapper, 26-instruction function with a call, loops, getters). The converse constraints gave forced cuts: `E16C0` (9 callers spread over all units) opens a unit; `E2494` sits between `E1B44` and `E2790`, so those two are in different units; `E2CC0` is outside the `E2790` unit; the `rand` functions and `E10BC` are outside the `E2DA4`/`E2F58` unit. The 0x148-byte `DD9F4` was reconstructed and is *not* inlined, so it may stay in unit 1.
 3. **String sections.** Strings are 4-aligned inside a unit and each unit's `.rodata` starts 8-aligned. `str.pac` ends at `0x80181454` but the next string starts at `0x80181458` (4 zero bytes), so the `"/sd_strm/"` group (`DEC70`) and the `"/sd_intr/"` group (`E00AC`) are different units, and the third copy of all four strings at `0x80181470` (`E2380`) is a third. With `-str reuse` identical strings in one unit would be shared, which also separates `E2380` from both.
 4. **`.data` order.** Per unit the compiler emits declared data first and jump tables afterwards, in emission order. The layout is `[jump table of DEC70] [u16 table, jump table of E1714] [event tables] [reverb table] [event arrays]` with an 8-aligned start (4 pad bytes) before the u16 table. That puts `DEC70` in an earlier unit than `E16C0`/`E1714`, the event tables after them, and the reverb table and the arrays last.
@@ -114,7 +115,9 @@ No symbol or string names a file, so the evidence is structural. In decreasing s
 6. **Wrapper and helper placement.** With reverse emission, a unit's last function is usually a private helper and its first an API function. Unit 1 ends with `DD9F4` (called only from inside), unit 3 with `E164C`, unit 4 with the callbacks, unit 5 with `E2570`. This chose the cut `DD9F4`|`DDB3C` and the cut `DFEC8`|`E00AC` (`DFEC8` is a helper of `DEC70`).
 7. **Merging when unsure.** Where evidence allows a cut between two units but does not require one, they are merged (a wrong split breaks inlining and data layout, a wrong merge only makes the unit bigger).
 
-Possible further splits (not forced): between `DB040` and `DB058`; between `DC5FC` and `DD1F0`; between `DD3A0` and `DD9F4`; between `E09D8` and `E0A5C`; `E16C0` alone; the `E2380` group alone; `E2CC0` alone. Unit 1 (25 functions) and unit 2 are the likeliest to turn out to be two files each.
+Possible further splits (not forced): between `DB040` and `DB058`; between `DC5FC` and `DD1F0`; between `DD3A0` and `DD9F4`; between `DE948` and `DEBDC` (the callers `DEC70`, `DF6F8`, `DFD28`, `DFEC8` all call the helpers `DE348`, `DE6C8`, `DE948` at lower addresses, i.e. defined later in the source, while inside units 3 and 4 every call goes to a higher address, so unit 2 may be two files); between `E09D8` and `E0A5C`; `E16C0` alone; the `E2380` group alone; `E2CC0` alone. Units 1, 2 and 3 are the likeliest to turn out to be two files each.
+
+Cut positions that are forced to lie in a range but not at a single place: between unit 1 core and `DE948` anywhere in `DC5FC`-`DDEF0` (chosen after `DD9F4`), between `DEC70` and `E00AC` (chosen after `DFEC8`), between `E1B44` and `E2494` (chosen after `E2478`), between `E2478` and `E25F4` (chosen before the three copy and fill loops, which are one family).
 
 ## Data layout details
 
