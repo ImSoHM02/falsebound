@@ -738,3 +738,9 @@ Found while defining the SDK translation units (see `configure.py` and `config/G
 - No per-object overrides are needed. The base flags tie or beat 11 variants on every unit.
 - Source reuse (scratch only, supersedes section 3.1's counts): of 518 functions, 251 match Melee's source exactly, 84 differ only in an assert line number, 26 are 99%+, 57 are 90-99%, 63 are lower, and 37 have no Melee counterpart. So 335 (65%) match unchanged or with only the assert line changed. `drawShapeAnim` still needs a source-level fix (see section 7).
 - Game code region D is exactly `0x8008F5A8`-`0x800D7C10`.
+
+## Addendum: game code findings from the splits (2026-10-04)
+
+- Game strings live in `.rodata`, interleaved with float literals in first-use order: `-str reuse,readonly` (now in `cflags_game`).
+- With `-sdata 0 -sdata2 0`, a function that uses three or more objects of a section reaches them through one base register at its unit's own pool start. This is how the region A and D splits found unit boundaries.
+- **Open: `-inline` for game code.** The region A split saw no small function with a caller inside its own unit, which fits `-inline auto`. The region D split found 49 `bl` calls to tiny leaf getters (0x10-0x28 bytes) defined earlier in the same unit. A test compile shows `-inline auto` would inline those and `-inline noauto` keeps the call. Either `-inline` differs per unit, or some region D boundaries are wrong. `cflags_game` keeps `-inline auto` until the first matched game functions settle it. Check this first when matching starts.
