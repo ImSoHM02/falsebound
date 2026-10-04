@@ -379,12 +379,19 @@ def HSDLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 
 
 # Konami game code (regions A and D): GC/1.3.2, no small data, lmw/stmw on
-# (docs/compiler-id.md section 1). -inline and -str are carried over from HSD
-# and are not yet confirmed for game code.
+# (docs/compiler-id.md section 1). -inline off: confirmed by matched units
+# (docs/compiler-id.md, "Game code -inline"). Small functions defined earlier in
+# the same unit are called, not inlined (pad.c's pad init calls two tiny
+# earlier functions, which -inline auto inlines), and the SDK's `static inline`
+# vertex writers (GXPosition3f32, GXTexCoord2f32, GXColor4u8, GXEnd) are
+# separate functions that the draw code calls with bl, which noauto, on and
+# deferred would expand in place. Only `off` leaves them out of line, emitted
+# after their first user in reverse order of first use as in the original.
 cflags_game = [
     # Strings sit in .rodata interleaved with float literals in first-use
     # order, which -str reuse,readonly reproduces (docs/game-splits-a.md).
-    *without(cflags_base, "-str"),
+    *without(cflags_base, "-str", "-inline"),
+    "-inline off",
     "-str reuse,readonly",
     "-use_lmw_stmw on",
     "-sdata 0",
@@ -900,11 +907,11 @@ config.libs = [
     GameLib(
         "game_d",
         [
-            Object(NonMatching, "game/sys_init.c"),
+            Object(Matching, "game/sys_init.c"),
             Object(NonMatching, "game/asset_path.c"),
             Object(NonMatching, "game/text.c"),
             Object(NonMatching, "game/dvd_file.c"),
-            Object(NonMatching, "game/pad.c"),
+            Object(Matching, "game/pad.c"),
             Object(NonMatching, "game/camera.c"),
             Object(NonMatching, "game/unit_80094AD8.c"),
             Object(NonMatching, "game/model.c"),
@@ -936,7 +943,7 @@ config.libs = [
             Object(NonMatching, "sound/unit_800DDB3C.cpp"),
             Object(NonMatching, "sound/unit_800E00AC.cpp"),
             Object(NonMatching, "sound/unit_800E16C0.cpp"),
-            Object(NonMatching, "sound/unit_800E2494.cpp"),
+            Object(Matching, "sound/unit_800E2494.cpp"),
             Object(NonMatching, "sound/unit_800E25F4.cpp"),
             Object(NonMatching, "sound/unit_800E2CC0.cpp"),
         ],
