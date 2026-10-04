@@ -25,6 +25,12 @@ s32 fn_800A5828(s32 model_index, Vec* out);
 s32 fn_800A2768(Vec* pos, Mtx view, Vec* cam, f32* depth);
 
 /* Functions of this unit that are called before their definition. */
+s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, void* arg7, u8* mask,
+                void* cb, s32 arg10, s32 arg11, void* arg12);
+s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, void* arg7, u8* mask,
+                void* cb, s32 arg10, s32 arg11, s32 arg12);
+void fn_80098C28(s32 arg);
+void fn_80098C0C(void);
 HSD_CObj* fn_8009AF34(ModelSetDesc** scene_data);
 void fn_80098520(HSD_CObj* cobj, ModelSetDesc** scene_data, s32 set, f32 frame, f32 rate);
 s32 fn_800970D0(s32 slot);
@@ -1307,6 +1313,67 @@ s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
         }
     }
     return 1;
+}
+
+void fn_80097338(s32 slot)
+{
+    ModelAux* aux;
+    s32 drawn = 0;
+    s32 i;
+    s32 cur;
+    GXColor color;
+    u8* mask;
+    u16 age;
+    u16 life;
+    u16 rest;
+
+    aux = &g_model_aux[MODEL_AUX_COUNT - 1];
+    for (i = MODEL_AUX_COUNT - 1; i >= 0; i--, aux--) {
+        cur = aux->slot;
+        if (cur < 0) {
+            continue;
+        }
+        if (slot < 0) {
+            if (!aux->flag10) {
+                continue;
+            }
+        } else if (aux->flag10) {
+            continue;
+        }
+        if (slot >= 0 && cur != slot) {
+            continue;
+        }
+        {
+            if (fn_80097118(cur, NULL, NULL, 0.0f) != 0) {
+                age = aux->age;
+                life = aux->life;
+                rest = life - age;
+                color.r = (aux->color_from.r * rest + aux->color_to.r * age) / life;
+                color.g = (aux->color_from.g * rest + aux->color_to.g * age) / life;
+                color.b = (aux->color_from.b * rest + aux->color_to.b * age) / life;
+                color.a = (aux->color_from.a * rest + aux->color_to.a * age) / life;
+                mask = NULL;
+                if (aux->has_mask) {
+                    mask = aux->mask;
+                }
+                if (aux->flag10) {
+                    fn_80099958(aux->slot, &aux->anim, NULL, aux->blend, &color, -1, NULL, mask, NULL, 0, 1, &aux->center);
+                } else if (g_model_slots[aux->slot] != NULL) {
+                    fn_8009927C(g_model_slots[aux->slot], &aux->anim, &aux->xform, aux->blend, &color, -1, NULL, mask, NULL, 0,
+                                0, drawn);
+                    drawn = 1;
+                }
+            }
+            if (++aux->age >= aux->life) {
+                aux->slot = -1;
+            }
+        }
+
+    }
+    if (drawn != 0) {
+        fn_80098C28(1);
+        fn_80098C0C();
+    }
 }
 
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];

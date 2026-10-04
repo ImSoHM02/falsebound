@@ -146,6 +146,42 @@ GAME_STATIC_ASSERT(assert_ModelSlot_color_a, GAME_OFFSETOF(ModelSlot, color_a) =
 GAME_STATIC_ASSERT(assert_ModelSlot_state, GAME_OFFSETOF(ModelSlot, state) == 0x208);
 
 /*
+ * Temporary "afterimage" of a model (fn_80097550 starts one, fn_80097338 draws
+ * and ages all of them), 0x90 bytes, 32 of them at 0x801BA9C8 (.bss, 0x1200
+ * bytes). It holds a snapshot of the slot's animation state, transform and
+ * bounds centre plus two colours that are blended over its lifetime.
+ */
+typedef struct ModelAux {
+    /* 0x00 */ ModelAnim anim;       /* copy of ModelSlot.anim */
+    /* 0x20 */ ModelXform xform;     /* copy of ModelSlot.xform */
+    /* 0x50 */ u8 mask[0x20];        /* copy of the pobj mask (fn_80095500), valid when has_mask */
+    /* 0x70 */ Vec center;           /* ModelSlot.unk1D8 when the bounds are valid, else the position */
+    /* 0x7C */ GXColor color_from;   /* colour at age 0; default is color_a of the slot with alpha 0x80 */
+    /* 0x80 */ GXColor color_to;     /* colour at the end of the life; default is color_a with alpha 0 */
+    /* 0x84 */ u16 life;             /* length in frames (at least 1) */
+    /* 0x86 */ u16 age;
+    /* 0x88 */ s32 slot;             /* model slot, -1 = entry free */
+    /* 0x8C */ u8 blend : 3;         /* 0xE0 */
+               u8 flag10 : 1;        /* 0x10: selects the fn_80099958 draw path in fn_80097338 */
+               u8 has_mask : 1;      /* 0x08 */
+               u8 unk8C_07 : 3;
+    /* 0x8D */ u8 pad8D[3];
+} ModelAux;                          /* size 0x90 */
+GAME_STATIC_ASSERT(assert_sizeof_ModelAux, sizeof(ModelAux) == 0x90);
+GAME_STATIC_ASSERT(assert_ModelAux_mask, GAME_OFFSETOF(ModelAux, mask) == 0x50);
+GAME_STATIC_ASSERT(assert_ModelAux_center, GAME_OFFSETOF(ModelAux, center) == 0x70);
+GAME_STATIC_ASSERT(assert_ModelAux_slot, GAME_OFFSETOF(ModelAux, slot) == 0x88);
+
+#define MODEL_AUX_COUNT 32
+
+/*
+ * The 32 model afterimages at 0x801BA9C8 (.bss, 0x1200 bytes), in the original
+ * still lbl_801BA9C8; g_model_aux is the proposed name.
+ */
+extern ModelAux lbl_801BA9C8[MODEL_AUX_COUNT];
+#define g_model_aux lbl_801BA9C8
+
+/*
  * The 40 model slots at 0x801BBBC8 (.bss, 0xA0 bytes), NULL = free. Still named
  * lbl_801BBBC8 in symbols.txt; g_model_slots is the proposed name.
  */
