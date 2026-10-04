@@ -27,7 +27,6 @@
 
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
-#define ABS_POS(x) (((x) >= 0) ? (x) : -(x))
 
 int rand(void);
 int snprintf(char* s, u32 n, const char* fmt, ...);
@@ -135,7 +134,7 @@ s32 fn_80094B3C(s32 a);
 void fn_80094BD4(s32 a);
 void fn_80094EB4(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 void fn_8009BC54(s32 slot, s32 id);
-s32 fn_8009A29C(s32 slot);
+s32 fn_8009A29C(int slot);
 void fn_8009B414(s32 slot, s32 id);
 void fn_8009B7FC(s32 a, s32 stage, s32 c);
 void fn_800979D0(s32 slot);
@@ -948,12 +947,14 @@ void fn_8009D9A8(void)
         if (s->flag_fade_color) {
             fn_800AB618(fn_8009D960() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
             dbg_x += dbg_vx;
+            x = dbg_x;
             dbg_y += dbg_vy;
-            if (ABS_POS(dbg_x) > 240) {
+            if (((dbg_x >= 0) ? dbg_x : -x) > 240) {
                 dbg_x = MIN(MAX(dbg_x, -240), 240);
                 dbg_vx *= -1;
             }
-            if (ABS_POS(dbg_y) > 160) {
+            y = dbg_y;
+            if (((dbg_y >= 0) ? dbg_y : -y) > 160) {
                 dbg_y = MIN(MAX(dbg_y, -160), 160);
                 dbg_vy *= -1;
             }
