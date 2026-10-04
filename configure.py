@@ -920,7 +920,7 @@ config.libs = [
             Object(NonMatching, "game/math.c"),
             Object(NonMatching, "game/unit_800A2BA8.c"),
             Object(NonMatching, "game/light.c"),
-            Object(NonMatching, "game/fog.c"),
+            Object(Matching, "game/fog.c"),
             Object(NonMatching, "game/card_data.c"),
             Object(NonMatching, "game/effect_module.c"),
             Object(NonMatching, "game/unit_800A99F4.c"),
