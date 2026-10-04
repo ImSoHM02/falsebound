@@ -107,4 +107,35 @@ typedef struct CamSlot {
 } CamSlot;                               /* size 0x6C */
 GAME_STATIC_ASSERT(assert_sizeof_CamSlot, sizeof(CamSlot) == 0x6C);
 
+/*
+ * Static scenery object of a stage or arena, 0x1C bytes. StageDef and ArenaDef
+ * both start with 20 of these (0x230 bytes); entry i is loaded into model slot
+ * 0x14 + i (fn_8009CB8C for stages, fn_8009B7FC / fn_800C159C for arenas).
+ */
+typedef struct ModelPlacement {
+    /* 0x00 */ u16 model_id;       /* MODEL_ID_NONE = unused */
+    /* 0x02 */ s16 pos[3];         /* converted to f32 and stored with fn_80095C74 */
+    /* 0x08 */ s16 rot_deg[3];     /* degrees, radians = deg * PI / 180 (fn_80095B90) */
+    /* 0x0E */ u8 flags_e;         /* bit 1: visible */
+    /* 0x0F */ u8 flags_f;         /* bit 6 and bit 3: extra render flags (fn_80096D20 / fn_80096D74) */
+    /* 0x10 */ u32 joint_mask;     /* bit per joint, handed to fn_80095584 */
+    /* 0x14 */ u8 unk14[8];
+} ModelPlacement;                  /* size 0x1C */
+GAME_STATIC_ASSERT(assert_sizeof_ModelPlacement, sizeof(ModelPlacement) == 0x1C);
+#define MODEL_PLACEMENTS 20
+
+/* Static table of stages, 30 entries at 0x80167170 (.rodata, 0x7A0 bytes each); fn_800A5900(stage). */
+typedef struct StageDef {
+    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* place[0].model_id is the LOCAL%02d.MRG archive number */
+    /* 0x230 */ u8 env[0x570];          /* time-of-day light presets (read by fn_8001B968), fog, shadow */
+} StageDef;                             /* size 0x7A0 */
+GAME_STATIC_ASSERT(assert_sizeof_StageDef, sizeof(StageDef) == 0x7A0);
+
+/* Static table of battle arenas, 20 entries at 0x8015B230 (.rodata, 0x990 bytes each); fn_800A592C(arena). */
+typedef struct ArenaDef {
+    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* place[0].model_id is the BATTLE%02d.MRG archive number */
+    /* 0x230 */ u8 env[0x760];          /* lights (fn_800A402C..fn_800A4B94), fog (fn_800A4D38), shadow, camera paths */
+} ArenaDef;                             /* size 0x990 */
+GAME_STATIC_ASSERT(assert_sizeof_ArenaDef, sizeof(ArenaDef) == 0x990);
+
 #endif /* GAME_MODEL_H */

@@ -105,4 +105,39 @@ GAME_STATIC_ASSERT(assert_sizeof_ArmySlot, sizeof(ArmySlot) == 0x80);
 GAME_STATIC_ASSERT(assert_ArmySlot_monster, GAME_OFFSETOF(ArmySlot, monster) == 0x10);
 GAME_STATIC_ASSERT(assert_ArmySlot_id, GAME_OFFSETOF(ArmySlot, id) == 0x7C);
 
+/*
+ * Static description of one unit (marshal and three monsters): 0x11 bytes.
+ * Used for the player's starting units (3 stories x 10 entries at 0x8015B000,
+ * fn_800A8428) and for the enemy units of a mission (MissionDef.enemy[8],
+ * fn_800A7B1C). The exp values are passed to fn_800A5C28/fn_800A66F4 after
+ * adding 0x1E per cleared story for enemies.
+ */
+typedef struct UnitSetupMonster {
+    /* 0x00 */ u8 exp;
+    /* 0x01 */ u8 id;            /* monster id */
+    /* 0x02 */ u8 skill[3];      /* equipped skill ids, SKILL_NONE (0xFF) = none */
+} UnitSetupMonster;              /* size 5 */
+
+typedef struct UnitSetup {
+    /* 0x00 */ u8 marshal_exp;
+    /* 0x01 */ u8 marshal;       /* MarshalDef index, >= MARSHAL_COUNT = no unit */
+    /* 0x02 */ UnitSetupMonster monster[ARMY_MONSTERS];
+} UnitSetup;                     /* size 0x11 */
+GAME_STATIC_ASSERT(assert_sizeof_UnitSetup, sizeof(UnitSetup) == 0x11);
+
+/*
+ * One mission of a story, 0x8E bytes. The three arrays (22, 21 and 10
+ * entries; counts in u8[3] at 0x8015AFFC) are at 0x80159118, 0x80159D4C and
+ * 0x8015A8F4, reached through the pointer table at 0x8018C380 (.data).
+ * fn_800A523C returns the stage number of the current mission.
+ */
+typedef struct MissionDef {
+    /* 0x00 */ u8 stage;         /* map stage number: map%03d_map_%03d.dat, y/s/j%02d.lsc */
+    /* 0x01 */ u8 unk1;          /* fn_800A52C0 */
+    /* 0x02 */ u16 unk2;         /* fn_800A53D0, 0xFFFF when out of range */
+    /* 0x04 */ u16 unk4;         /* fn_800A5348 */
+    /* 0x06 */ UnitSetup enemy[ARMY_SLOTS];
+} MissionDef;                    /* size 0x8E */
+GAME_STATIC_ASSERT(assert_sizeof_MissionDef, sizeof(MissionDef) == 0x8E);
+
 #endif /* GAME_MARSHAL_H */
