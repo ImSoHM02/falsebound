@@ -162,7 +162,7 @@ typedef struct SaveCtx {
     /* 0xA100 */ s32 free_bytes;            /* CARDFreeBlocks */
     /* 0xA104 */ s32 free_files;
     /* 0xA108 */ s32 async_result;          /* return value of the last async call */
-    /* 0xA10C */ s32 attach_result;         /* result delivered to fn_800D7BBC (mount/attach callback) */
+    /* 0xA10C */ s32 detach_result;         /* result delivered to fn_800D7BBC (the detach callback of CARDMountAsync) */
     /* 0xA110 */ s32 card_result;           /* last CARD_RESULT_* */
     /* 0xA114 */ s32 state;                 /* menu state (SaveState) */
     /* 0xA118 */ s32 sub;                   /* sub state inside a dialog state */
@@ -170,7 +170,7 @@ typedef struct SaveCtx {
     /* 0xA120 */ s32 substep;               /* 0 = call not yet issued, 1 = issued, wait for the callback */
     /* 0xA124 */ s32 file_open;
     /* 0xA128 */ s32 message;               /* text id the last helper wants shown */
-    /* 0xA12C */ s32 attach_fired;          /* fn_800D7BBC has run */
+    /* 0xA12C */ s32 detach_fired;          /* fn_800D7BBC (detach callback) has run */
     /* 0xA130 */ s32 callback_fired;        /* the async call finished (fn_800D7B68 or an immediate error) */
     /* 0xA134 */ s32 shown_message;         /* text id on screen (drawn by fn_800D3834) */
     /* 0xA138 */ s32 choice;                /* highlighted button: 1 left, -1 right, 0 none */

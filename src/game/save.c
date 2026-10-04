@@ -241,7 +241,7 @@ int fn_800D41C4(SaveCtx* ctx)
             fn_800D40E4(ctx);
             ((SaveFileHeader*)header)->version = SAVEFILE_VERSION;
             size = (ctx->file_size + (ctx->sector_size - 1)) & ~(ctx->sector_size - 1);
-            ctx->attach_fired = 0;
+            ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->async_result = CARDWriteAsync(&ctx->file, image, size, 0, fn_800D7B68);
             if (ctx->async_result == 0) {
@@ -293,7 +293,7 @@ int fn_800D41C4(SaveCtx* ctx)
     }
     if (ctx->step == 5) {
         if (ctx->substep == 0) {
-            ctx->attach_fired = 0;
+            ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->async_result = CARDSetStatusAsync(ctx->chan, ctx->file.fileNo, &ctx->stat, fn_800D7B68);
             if (ctx->async_result == 0) {
@@ -404,7 +404,7 @@ int fn_800D4A08(SaveCtx* ctx)
     int ret = 0;
     ctx->message = 0x655;
     if (ctx->substep == 0) {
-        ctx->attach_fired = 0;
+        ctx->detach_fired = 0;
         ctx->callback_fired = 0;
         ctx->async_result = CARDDeleteAsync(ctx->chan, ctx->file_name, fn_800D7B68);
         if (ctx->async_result == 0) {
@@ -440,4 +440,611 @@ int fn_800D4A08(SaveCtx* ctx)
         }
     }
     return ret;
+}
+
+int fn_800D4B50(SaveCtx* ctx)
+{
+    int ret = 0;
+    u32 size;
+    ctx->message = 0x646;
+    if (ctx->step == 0) {
+        ctx->card_result = CARDGetSectorSize(ctx->chan, &ctx->sector_size);
+        switch (ctx->card_result) {
+        case CARD_RESULT_FATAL_ERROR:
+            ctx->message = 0x5EF;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOCARD:
+            ctx->message = 0x639;
+            ret = 2;
+            break;
+        case CARD_RESULT_WRONGDEVICE:
+            break;
+        case CARD_RESULT_READY:
+            ctx->step = 1;
+            break;
+        }
+    }
+    if (ctx->step == 1) {
+        if (ctx->substep == 0) {
+            size = (ctx->file_size + (ctx->sector_size - 1)) & ~(ctx->sector_size - 1);
+            ctx->detach_fired = 0;
+            ctx->callback_fired = 0;
+            ctx->async_result = CARDCreateAsync(ctx->chan, ctx->file_name, size, &ctx->file, fn_800D7B68);
+            if (ctx->async_result == 0) {
+                ctx->substep = 1;
+            } else if (ctx->async_result != CARD_RESULT_BUSY) {
+                ctx->substep = 1;
+                ctx->card_result = ctx->async_result;
+                ctx->callback_fired = 1;
+            }
+        }
+        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+            switch (ctx->card_result) {
+            case CARD_RESULT_FATAL_ERROR:
+                ctx->message = 0x5EF;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOCARD:
+                ctx->message = 0x639;
+                ret = 2;
+                break;
+            case CARD_RESULT_EXIST:
+                ctx->message = 0x648;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOENT:
+                ctx->message = 0x641;
+                ret = 2;
+                break;
+            case CARD_RESULT_INSSPACE:
+                ctx->message = 0x641;
+                ret = 2;
+                break;
+            case CARD_RESULT_NAMETOOLONG:
+                ctx->message = 0x648;
+                ret = 2;
+                break;
+            case CARD_RESULT_IOERROR:
+                ctx->message = 0x63C;
+                ret = 2;
+                break;
+            case CARD_RESULT_READY:
+                ret = 1;
+                ctx->step = 0;
+                ctx->substep = 0;
+                break;
+            case CARD_RESULT_BROKEN:
+            case CARD_RESULT_NOFILE:
+            case CARD_RESULT_WRONGDEVICE:
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+int fn_800D4DA8(SaveCtx* ctx)
+{
+    int ret = 0;
+    ctx->message = 0x63E;
+    if (ctx->substep == 0) {
+        ctx->detach_fired = 0;
+        ctx->callback_fired = 0;
+        ctx->async_result = CARDFormatAsync(ctx->chan, fn_800D7B68);
+        if (ctx->async_result == 0) {
+            ctx->substep = 1;
+        } else if (ctx->async_result != CARD_RESULT_BUSY) {
+            ctx->substep = 1;
+            ctx->card_result = ctx->async_result;
+            ctx->callback_fired = 1;
+        }
+    }
+    if (ctx->substep == 1 && ctx->callback_fired != 0) {
+        switch (ctx->card_result) {
+        case CARD_RESULT_FATAL_ERROR:
+            ctx->message = 0x5EF;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOCARD:
+            ctx->message = 0x639;
+            ret = 2;
+            break;
+        case CARD_RESULT_IOERROR:
+            ctx->message = 0x63C;
+            ret = 2;
+            break;
+        case CARD_RESULT_READY:
+            ctx->message = 0x64C;
+            ret = 1;
+            ctx->step = 0;
+            ctx->substep = 0;
+            break;
+        case CARD_RESULT_WRONGDEVICE:
+            break;
+        }
+    }
+    return ret;
+}
+
+int fn_800D4EEC(SaveCtx* ctx)
+{
+    int ret = 0;
+    ctx->message = 0x64A;
+    ctx->card_result = CARDFreeBlocks(ctx->chan, &ctx->free_bytes, &ctx->free_files);
+    switch (ctx->card_result) {
+    case CARD_RESULT_FATAL_ERROR:
+        ctx->message = 0x5EF;
+        ret = 2;
+        break;
+    case CARD_RESULT_NOCARD:
+        ctx->message = 0x639;
+        ret = 2;
+        break;
+    case CARD_RESULT_READY:
+        if (ctx->free_bytes >= 0x6000 && ctx->free_files >= 1) {
+            ret = 1;
+        } else {
+            ctx->message = 0x641;
+            ret = 2;
+        }
+        break;
+    case CARD_RESULT_BROKEN:
+        ctx->message = 0x63B;
+        ret = 2;
+        break;
+    case CARD_RESULT_WRONGDEVICE:
+        break;
+    }
+    return ret;
+}
+
+int fn_800D4FE4(SaveCtx* ctx)
+{
+    int ret = 0;
+    u8* image;
+    u8* area;
+    u8* header;
+    u8* data;
+
+    image = (u8*)(((u32)(ctx + 1) + 0x1F) & ~0x1F);
+    area = image + ctx->icon_area_size;
+    header = (u8*)(((u32)area + 0x1F) & ~0x1F);
+    data = area + 0x200;
+    ctx->message = 0x64B;
+    if (ctx->step == 0) {
+        if (ctx->substep == 0) {
+            ctx->detach_fired = 0;
+            ctx->callback_fired = 0;
+            ctx->async_result = CARDReadAsync(&ctx->file, header, ctx->data_size_aligned + 0x200,
+                                              ctx->icon_area_size, fn_800D7B68);
+            if (ctx->async_result == 0) {
+                ctx->substep = 1;
+            } else if (ctx->async_result != CARD_RESULT_BUSY) {
+                ctx->substep = 1;
+                ctx->card_result = ctx->async_result;
+                ctx->callback_fired = 1;
+            }
+        }
+        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+            switch (ctx->card_result) {
+            case CARD_RESULT_FATAL_ERROR:
+                ctx->message = 0x5EF;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOCARD:
+                ctx->message = 0x639;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOFILE:
+                ctx->message = 0x64D;
+                break;
+            case CARD_RESULT_NOPERM:
+                ctx->message = 0x64F;
+                ret = 2;
+                break;
+            case CARD_RESULT_LIMIT:
+                ctx->message = 0x64F;
+                ret = 2;
+                break;
+            case CARD_RESULT_CANCELED:
+                ctx->message = 0x64F;
+                ret = 2;
+                break;
+            case CARD_RESULT_READY:
+                ctx->message = 0x64E;
+                ret = 1;
+                ctx->step = 0;
+                ctx->substep = 0;
+                if (fn_800D40E4(ctx)) {
+                    if (((SaveFileHeader*)header)->version == SAVEFILE_VERSION) {
+                        memcpy(ctx->data, data, ctx->data_size);
+                    } else {
+                        ctx->message = 0x651;
+                        ret = 2;
+                    }
+                } else {
+                    ctx->message = 0x651;
+                    ret = 2;
+                }
+                break;
+            case CARD_RESULT_WRONGDEVICE:
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+int fn_800D5218(SaveCtx* ctx)
+{
+    int ret = 0;
+    ctx->message = 0x64A;
+    ctx->card_result = CARDOpen(ctx->chan, ctx->file_name, &ctx->file);
+    switch (ctx->card_result) {
+    case CARD_RESULT_FATAL_ERROR:
+        ctx->message = 0x5EF;
+        ret = 2;
+        break;
+    case CARD_RESULT_NOCARD:
+        ctx->message = 0x639;
+        ret = 2;
+        break;
+    case CARD_RESULT_NOFILE:
+        ctx->message = 0x64D;
+        ret = 2;
+        break;
+    case CARD_RESULT_NOPERM:
+        ctx->message = 0x64F;
+        ret = 2;
+        break;
+    case CARD_RESULT_BROKEN:
+        ctx->message = 0x63B;
+        ret = 2;
+        break;
+    case CARD_RESULT_READY:
+        ret = 1;
+        ctx->file_open = 1;
+        break;
+    case CARD_RESULT_IOERROR:
+    case CARD_RESULT_BUSY:
+        break;
+    }
+    return ret;
+}
+
+int fn_800D5330(SaveCtx* ctx)
+{
+    int ret = 0;
+    if (ctx->step == 0) {
+        ctx->card_result = CARDProbeEx(ctx->chan, &ctx->mem_size, (s32*)&ctx->sector_size);
+        switch (ctx->card_result) {
+        case CARD_RESULT_FATAL_ERROR:
+            ctx->message = 0x5EF;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOCARD:
+            ctx->message = 0x639;
+            ret = 2;
+            ctx->retry = 1;
+            break;
+        case CARD_RESULT_WRONGDEVICE:
+            ctx->message = 0x653;
+            ret = 2;
+            break;
+        case CARD_RESULT_READY:
+            if (ctx->sector_size == 0x2000) {
+                if (ctx->retry == 1) {
+                    ctx->retry = 2;
+                    ret = 1;
+                    ctx->step = 0;
+                    ctx->substep = 0;
+                } else {
+                    ctx->step = 1;
+                    ctx->substep = 0;
+                }
+            } else {
+                ctx->message = 0x63F;
+                ret = 2;
+            }
+            break;
+        }
+    }
+    if (ctx->step == 1) {
+        if (ctx->substep == 0) {
+            ctx->detach_fired = 0;
+            ctx->callback_fired = 0;
+            ctx->detach_result = 0;
+            ctx->async_result = CARDMountAsync(ctx->chan, ctx, fn_800D7BBC, fn_800D7B68);
+            if (ctx->async_result == 0) {
+                ctx->substep = 1;
+            } else if (ctx->async_result != CARD_RESULT_BUSY) {
+                ctx->substep = 1;
+                ctx->card_result = ctx->async_result;
+                ctx->callback_fired = 1;
+            }
+        }
+        if (ctx->substep == 1) {
+            if (ctx->detach_fired != 0 && ctx->detach_result == CARD_RESULT_NOCARD) {
+                ctx->retry = 1;
+                ctx->card_result = ctx->detach_result;
+                ctx->message = 0x639;
+                ret = 2;
+                ctx->step = 0;
+                ctx->substep = 0;
+            } else if (ctx->callback_fired != 0) {
+                switch (ctx->card_result) {
+                case CARD_RESULT_FATAL_ERROR:
+                    ctx->message = 0x5EF;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_WRONGDEVICE:
+                    ctx->message = 0x653;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_NOCARD:
+                    ctx->message = 0x639;
+                    ctx->retry = 1;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_IOERROR:
+                    ctx->message = 0x63C;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_BROKEN:
+                    ctx->step = 2;
+                    ctx->substep = 0;
+                    break;
+                case CARD_RESULT_ENCODING:
+                    ret = 2;
+                    break;
+                case CARD_RESULT_READY:
+                    ctx->step = 2;
+                    ctx->substep = 0;
+                    break;
+                case CARD_RESULT_BUSY:
+                    break;
+                }
+            }
+        }
+    }
+    if (ctx->step == 2) {
+        if (ctx->substep == 0) {
+            ctx->detach_fired = 0;
+            ctx->callback_fired = 0;
+            ctx->async_result = CARDCheckAsync(ctx->chan, fn_800D7B68);
+            if (ctx->async_result == 0) {
+                ctx->substep = 1;
+            } else if (ctx->async_result != CARD_RESULT_BUSY) {
+                ctx->substep = 1;
+                ctx->card_result = ctx->async_result;
+                ctx->callback_fired = 1;
+            }
+        }
+        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+            switch (ctx->card_result) {
+            case CARD_RESULT_FATAL_ERROR:
+                ctx->message = 0x5EF;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOCARD:
+                ctx->message = 0x639;
+                ctx->retry = 1;
+                ret = 2;
+                break;
+            case CARD_RESULT_BROKEN:
+                ret = 2;
+                break;
+            case CARD_RESULT_ENCODING:
+                ret = 2;
+                break;
+            case CARD_RESULT_IOERROR:
+                ctx->message = 0x63C;
+                ret = 2;
+                break;
+            case CARD_RESULT_READY:
+                if (ctx->retry == 1) {
+                    ctx->retry = 2;
+                }
+                ctx->step = 0;
+                ret = 1;
+                ctx->substep = 0;
+                break;
+            case CARD_RESULT_BUSY:
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+int fn_800D5764(SaveCtx* ctx)
+{
+    int ret = 0;
+    ctx->message = 0x64A;
+    if (ctx->step == 0) {
+        ctx->card_result = CARDProbeEx(ctx->chan, &ctx->mem_size, (s32*)&ctx->sector_size);
+        switch (ctx->card_result) {
+        case CARD_RESULT_FATAL_ERROR:
+            ctx->message = 0x5EF;
+            ret = 2;
+            break;
+        case CARD_RESULT_NOCARD:
+            ctx->message = 0x639;
+            ret = 2;
+            break;
+        case CARD_RESULT_WRONGDEVICE:
+            ctx->message = 0x653;
+            ret = 2;
+            break;
+        case CARD_RESULT_READY:
+            if (ctx->sector_size == 0x2000) {
+                ctx->step = 1;
+                ctx->substep = 0;
+            } else {
+                ctx->message = 0x63F;
+                ret = 2;
+            }
+            break;
+        }
+    }
+    if (ctx->step == 1) {
+        if (ctx->substep == 0) {
+            ctx->detach_fired = 0;
+            ctx->callback_fired = 0;
+            ctx->detach_result = 0;
+            ctx->async_result = CARDMountAsync(ctx->chan, ctx, fn_800D7BBC, fn_800D7B68);
+            if (ctx->async_result == 0) {
+                ctx->substep = 1;
+            } else if (ctx->async_result != CARD_RESULT_BUSY) {
+                ctx->substep = 1;
+                ctx->card_result = ctx->async_result;
+                ctx->callback_fired = 1;
+            }
+        }
+        if (ctx->substep == 1) {
+            if (ctx->detach_fired != 0 && ctx->detach_result == CARD_RESULT_NOCARD) {
+                ctx->card_result = ctx->detach_result;
+                ctx->message = 0x639;
+                ctx->step = 0;
+                ctx->substep = 0;
+                ret = 2;
+            } else if (ctx->callback_fired != 0) {
+                switch (ctx->card_result) {
+                case CARD_RESULT_FATAL_ERROR:
+                    ctx->message = 0x5EF;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_WRONGDEVICE:
+                    ctx->message = 0x653;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_NOCARD:
+                    ctx->message = 0x639;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_IOERROR:
+                    ctx->message = 0x63C;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_BROKEN:
+                    ctx->step = 2;
+                    ctx->substep = 0;
+                    break;
+                case CARD_RESULT_ENCODING:
+                    ctx->message = 0x63B;
+                    ret = 2;
+                    break;
+                case CARD_RESULT_READY:
+                    ctx->step = 2;
+                    ctx->substep = 0;
+                    break;
+                case CARD_RESULT_BUSY:
+                    break;
+                }
+            }
+        }
+    }
+    if (ctx->step == 2) {
+        if (ctx->substep == 0) {
+            ctx->detach_fired = 0;
+            ctx->callback_fired = 0;
+            ctx->async_result = CARDCheckAsync(ctx->chan, fn_800D7B68);
+            if (ctx->async_result == 0) {
+                ctx->substep = 1;
+            } else if (ctx->async_result != CARD_RESULT_BUSY) {
+                ctx->substep = 1;
+                ctx->card_result = ctx->async_result;
+                ctx->callback_fired = 1;
+            }
+        }
+        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+            switch (ctx->card_result) {
+            case CARD_RESULT_FATAL_ERROR:
+                ctx->message = 0x5EF;
+                ret = 2;
+                break;
+            case CARD_RESULT_NOCARD:
+                ctx->message = 0x639;
+                ret = 2;
+                break;
+            case CARD_RESULT_BROKEN:
+                ctx->message = 0x63B;
+                ret = 2;
+                break;
+            case CARD_RESULT_ENCODING:
+                ctx->message = 0x63B;
+                ret = 2;
+                break;
+            case CARD_RESULT_IOERROR:
+                ctx->message = 0x63C;
+                ret = 2;
+                break;
+            case CARD_RESULT_READY:
+                ctx->step = 0;
+                ret = 1;
+                ctx->substep = 0;
+                break;
+            case CARD_RESULT_BUSY:
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+int fn_800D797C(void)
+{
+    SaveCtx* ctx = fn_8002B7EC();
+    char file_name[0x20] = "Yu_Gi_Oh_FK";
+    char comments[2][0x20] = { "Yu-Gi-Oh!", "The Falsebound Kingdom" };
+
+    ctx->chan = 0;
+    ctx->mem_size = 0;
+    ctx->sector_size = 0;
+    ctx->icon_area_size = 0x4040;
+    ctx->icon_area_size = (ctx->icon_area_size + 0x1FF) & ~0x1FF;
+    ctx->data = fn_800A520C(&ctx->data_size);
+    ctx->data_size_aligned = (ctx->data_size + 0x1FF) & ~0x1FF;
+    ctx->file_size = ctx->data_size_aligned + 0x200 + ctx->icon_area_size;
+    ctx->free_bytes = 0;
+    ctx->free_files = 0;
+    ctx->detach_result = 0;
+    ctx->async_result = 0;
+    ctx->card_result = 0;
+    ctx->state = 0;
+    ctx->sub = 0;
+    ctx->step = 0;
+    ctx->substep = 0;
+    ctx->file_open = 0;
+    ctx->message = 0x64A;
+    ctx->shown_message = ctx->message;
+    ctx->choice = 0;
+    ctx->writing = 0;
+    ctx->retry = 0;
+    ctx->detach_fired = 0;
+    ctx->callback_fired = 0;
+    strcpy(ctx->file_name, file_name);
+    strcpy(ctx->comment1, comments[0]);
+    strcpy(ctx->comment2, comments[1]);
+    ctx->mode = 0;
+    return 0;
+}
+
+void fn_800D7B68(s32 chan, s32 result)
+{
+    SaveCtx* ctx = fn_8002B7EC();
+    ctx->callback_fired = 1;
+    if (chan == ctx->chan) {
+        ctx->card_result = result;
+    }
+}
+
+void fn_800D7BBC(s32 chan, s32 result)
+{
+    SaveCtx* ctx = fn_8002B7EC();
+    ctx->detach_fired = 1;
+    if (chan == ctx->chan) {
+        ctx->detach_result = result;
+    }
 }
