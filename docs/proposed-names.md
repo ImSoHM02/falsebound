@@ -172,3 +172,15 @@ The header already aliases `g_model_slots` and `g_model_aux` to the `lbl_` names
 | `fn_80097C08` / `fn_80097C80` | `Model_ResolveSet` / `JObj_BlendTree` |
 | `fn_80098058` / `fn_80098124` / `fn_80098158` / `fn_80098298` | `BlendAngle` / `Lerp2` / `Anim_SetFrames` / `Anim_SetRate` |
 | `fn_80098308` / `fn_80098520` / `fn_80098618` / `fn_800986C0` | `Model_AttachAnim` / `Model_AttachCamAnim` / `Model_SelectAnim` / `Model_TickAnim` |
+
+## unit_80094AD8.c (screen fade)
+
+Proposed unit name: `game/fade.c` (its own module: own state, own init as the last function, separate from `Cam_Init` in `game_init`). Renaming the unit means changing `splits.txt`, `configure.py` and the source/header file names together.
+
+| Symbol | Proposed |
+|---|---|
+| `lbl_801BA990` / `lbl_800EC430` | `g_fade` (`FadeSlot[2]`) / `fade_screen_rect` |
+| `fn_80094AD8` / `fn_80094B3C` | `Fade_IsActive` / `Fade_FramesLeft` |
+| `fn_80094B88` / `fn_80094BD4` | `Fade_SetPaused` / `Fade_SetAutoIdle` (both return `int`) |
+| `fn_80094C24` / `fn_80094D1C` / `fn_80094E50` | `Fade_DrawRect` / `Fade_UpdateSlot` / `Fade_Draw` |
+| `fn_80094E8C` / `fn_80094EB4` / `fn_80094F40` | `Fade_Clear` / `Fade_Start` (returns `int`; `sys_init.c` declares it `void`) / `Fade_Init` |
