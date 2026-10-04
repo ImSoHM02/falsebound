@@ -100,7 +100,7 @@ Checks on the final partition: the first-use order of the 360 pool literals is m
 ## Compiler flags
 
 - `-str readonly,reuse` (strings in `.rodata`, interleaved with float literals in first-use order). Reproduced with test compiles; it matches the `cflags_game` update on main.
-- `-inline`: the evidence points away from `auto`. 49 calls go by `bl` to leaf functions of 0x28 bytes or less (mostly 0x10-byte getters) defined earlier in the same unit, and a test compile shows GC/1.3.2 `-inline auto` inlines such functions while `-inline noauto` keeps the `bl`. So `-inline noauto` (or `off`) fits better than `auto` for the game code. Not confirmed by a matched function yet.
+- `-inline`: the evidence points away from `auto`. 49 calls go by `bl` to leaf functions of 0x28 bytes or less (mostly 0x10-byte getters) defined earlier in the same unit, and a test compile shows GC/1.3.2 `-inline auto` inlines such functions while `-inline noauto` keeps the `bl`. So `-inline noauto` (or `off`) fits better than `auto` for the game code. **Settled (2026-10-04): `-inline off`**, confirmed by the matched `pad.c` and `sys_init.c` and by the out-of-line SDK `static inline` GX vertex writers in `gxstate.c` and `thp.c` (see the last addendum of `docs/compiler-id.md`).
 - No `.sdata`/`.sbss`/`.sdata2` in D confirms `-sdata 0 -sdata2 0`.
 - Zero-initialized (`= 0`) statics are laid out in `.bss` before the uninitialized ones, in declaration order; uninitialized ones follow in first-use order (test compile). The `0x801B7468`/`801B746C` order in `sys_init` follows from this.
 
