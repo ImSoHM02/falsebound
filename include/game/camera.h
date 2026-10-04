@@ -40,7 +40,8 @@ typedef enum CamEffectMode {
  * One timed camera move, 0x20 bytes, eight of them at 0x801B9AF4
  * (g_cam_effects). fn_80093C50 starts one, fn_800939B8 advances all of them
  * once per frame by the number of retraces the previous frame took
- * (fn_8009D914), eased with the sine table of fn_800A99F4.
+ * (fn_8009D914), eased with the sine table of fn_800A99F4 (sine ease-out from
+ * start to end).
  */
 typedef struct CamEffect {
     /* 0x00 */ u8 active : 1;
@@ -82,7 +83,7 @@ extern CamEffect g_cam_effects[CAM_EFFECT_COUNT];
 extern CamSave g_cam_stack[CAM_STACK_DEPTH];
 extern CamSlot g_cam_slots[CAM_SLOT_COUNT];
 
-f32 fn_80093064(u32 priority);                /* HUD depth for a layer: near + (far - near) * priority / 0xFFFFFFFF, clamped to [0, 1] */
+f32 fn_80093064(u32 priority);                /* HUD depth for a layer: 0.1 + 16383.899 * clamp(priority / 0xFFFFFFFF, 0, 1) */
 int fn_800930D8(Mtx out);                     /* rotation matrix that faces the current camera's eye vector; 0 if out is NULL */
 int fn_8009312C(Vec* out);                    /* pitch/yaw/0 of the current camera's eye vector; 0 if out is NULL */
 void fn_80093180(Mtx44 out);                  /* current GX projection as a Mtx44 */

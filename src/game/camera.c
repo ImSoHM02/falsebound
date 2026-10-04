@@ -31,17 +31,24 @@ static const HSD_CameraDescFrustum cam_desc_3d = { NULL, 0, PROJ_FRUSTUM, { 0, 6
 static const HSD_CameraDescFrustum cam_desc_hud = { NULL, 0, PROJ_ORTHO, { 0, 640, 0, 480 }, { 0, 640, 0, 480 },
                                                     NULL, NULL, 0.0f, NULL, 0.1f, 16384.0f, 240.0f, -240.0f, -320.0f, 320.0f };
 
+/*
+ * Three more "up" vectors that nothing in the retail binary reads; their users were dropped by the linker.
+ * The compiler keeps unreferenced static const objects, which the original .rodata layout needs.
+ */
 static const Vec cam_up_a = { 0.0f, 1.0f, 0.0f };
 static const Vec cam_up_b = { 0.0f, 1.0f, 0.0f };
 static const Vec cam_up_c = { 0.0f, 1.0f, 0.0f };
 
 #define FABS(x) ((x) >= 0.0f ? (x) : -(x))
+#define MAXD(a, b) ((a) > (b) ? (a) : (b))
+#define MIND(a, b) ((a) < (b) ? (a) : (b))
 
+/* z for a layer: near (0.1) + 16383.899 * priority / 0xFFFFFFFF, so the farthest layer stays just inside far (16384). */
 f32 fn_80093064(u32 priority)
 {
     f64 t = (f64) priority / 4294967295.0;
 
-    return 0.1f + (f32) (16383.899f * ((t > 0.0 ? t : 0.0) < 1.0 ? (t > 0.0 ? t : 0.0) : 1.0));
+    return 0.1f + (f32) (16383.899f * MIND(MAXD(t, 0.0), 1.0));
 }
 
 /*
@@ -806,6 +813,6 @@ int fn_800949A8(void)
 s32 g_cur_model_cam = -1;
 s32 g_cur_cam_slot = -1;
 u8 g_cam_stack_depth = 0;
-CamEffect g_cam_effects[CAM_EFFECT_COUNT];
-CamSave g_cam_stack[CAM_STACK_DEPTH];
 CamSlot g_cam_slots[CAM_SLOT_COUNT];
+CamSave g_cam_stack[CAM_STACK_DEPTH];
+CamEffect g_cam_effects[CAM_EFFECT_COUNT];
