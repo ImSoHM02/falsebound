@@ -861,21 +861,24 @@ static char* ExPPC_PopStackFrame(ThrowContext* context, ExceptionInfo* info)
     }
 
     if (vectors) {
-        Reg16* src = (Reg16*)fprs;
-        for (i = 32 - nfprs; i < 32; ++i) {
-            context->FPR[i] = *src++;
+        int k = 0;
+        for (i = 32 - nfprs; i < 32; ++i, ++k) {
+            Reg16* src = (Reg16*)fprs + k;
+            context->FPR[i].f0 = src->f0;
+            context->FPR[i].f1 = src->f1;
+            context->FPR[i].d = src->d;
         }
     } else {
-        double* src = (double*)gprs;
-        for (i = 32 - nfprs; i < 32; ++i) {
-            context->FPR[i].d = *src++;
+        int k = 0;
+        for (i = 32 - nfprs; i < 32; ++i, ++k) {
+            context->FPR[i].d = ((double*)gprs)[k];
         }
     }
     {
         int ngprs = EXFLAGS_GPRS(info->exception_record->flags);
-        unsigned long* src = (unsigned long*)gprs - ngprs;
-        for (i = 32 - ngprs; i < 32; ++i) {
-            context->GPR[i] = *src++;
+        int k = 0;
+        for (i = 32 - ngprs; i < 32; ++i, ++k) {
+            context->GPR[i] = ((unsigned long*)gprs - ngprs)[k];
         }
     }
     context->SP = newSP;
