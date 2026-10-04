@@ -4,15 +4,69 @@
 
 /*
  * The game calls these libm functions through plain externs. <math.h> would
- * pull in an inline sqrtf (math_ppc.h), which the original does not have, so
- * they are declared here, together with the camera functions from camera.c.
+ * pull in an inline sqrtf (math_ppc.h) that is C++-mangled, which the original
+ * does not have, so they are declared here, together with the camera functions
+ * from camera.c.
  */
-float sqrtf(float x);
 float sinf(float x);
 float cosf(float x);
 float atan2f(float y, float x);
+double __frsqrte(double x);
 MtxPtr fn_8009331C(void);
 void fn_800932B4(Mtx out);
+
+/*
+ * The original unit had an `extern inline float sqrtf` in scope (plain C, so
+ * the symbol is not mangled). With -inline off every call stays a bl and the
+ * compiler emits the body as a weak function right after the first caller
+ * (fn_800A20F4); the linker keeps MSL's strong sqrtf and drops this copy. Its
+ * only trace in the retail binary is the pair of double literals 0.5 and 3.0
+ * in this unit's .rodata, which this definition reproduces.
+ */
+extern inline float sqrtf(float x)
+{
+    volatile float y;
+
+    if (x > 0.0f) {
+        double guess = __frsqrte((double) x);
+
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (float) (x * guess);
+        return y;
+    }
+    return x;
+}
+
+/*
+ * Not referenced by the retail binary (the linker dropped them). The unit's .rodata starts
+ * with a zeroed 0x30-byte aggregate and the literals 0.0, the signed int-to-float constant,
+ * 320, 10, 633, 0.1, 16383.999 and the unsigned int-to-float constant before any of the
+ * functions below loads a literal, so the original file had unreferenced code in front of
+ * them. These stand-ins only recreate those literals in that order (the compiler puts the
+ * conversion constants of a function after its other literals, hence two functions).
+ */
+f32 math_dead_a(int n, Mtx out)
+{
+    Mtx m = { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } };
+
+    PSMTXCopy(m, out);
+    out[0][3] = 0.0f;
+    return (f32) n;
+}
+
+f32 math_dead_b(u32 u, f32 depth)
+{
+    depth = depth * 320.0f;
+    depth = depth + 10.0f;
+    depth = depth / 633.0f;
+    if (depth < 0.1f) {
+        depth = 0.1f;
+    }
+    depth = depth * 16383.999f;
+    return depth + (f32) u;
+}
 
 s32 fn_800A1FB8(GamePlane* plane, Vec* a, Vec* b, Vec* out)
 {
@@ -296,4 +350,20 @@ f32 fn_800A2B58(f32 y, f32 x)
         return -1.5707964f;
     }
     return atan2f(y, x);
+}
+
+/*
+ * Not referenced by the retail binary (the linker dropped it). Recreates the literals pi,
+ * 32768.0 and the double 0.0 that end the unit's .rodata after the last function.
+ */
+s32 math_dead_angle(f32 a)
+{
+    f64 zero = 0.0;
+    f32 r = a / 3.1415927f;
+
+    r = r * 32768.0f;
+    if (r < zero) {
+        return 0;
+    }
+    return (s32) r;
 }
