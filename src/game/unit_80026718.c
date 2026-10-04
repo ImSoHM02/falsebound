@@ -308,6 +308,325 @@ int fn_8002CB6C(f32* p, f32 limit, f32 step)
     return 0;
 }
 
+/*@@ fn_8002C2B0 */
+void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int msg)
+{
+    u16 buf[0x100];
+    HudLine lines[10];
+    u16 dead1[2];
+    u16 dead0[2];
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    int nl;
+    int len;
+    int n;
+    int sp;
+    int i;
+    int word;
+    int width;
+    int limit;
+    int lim1;
+    HudLine* ln;
+    f32 fh;
+    f32 base;
+    f32 off;
+    f32 pitch;
+    f32 scale;
+    int j;
+
+    nl = fn_80091B70();
+    sp = fn_80091B60();
+    shadow.a = color->a;
+    ln = lines;
+    word = width = n = i = 0;
+    for (j = 0; j < 10; j++) {
+        lines[j].start = 0;
+        lines[j].count = 0;
+    }
+    lines[0].start = 0;
+    fn_800911B8(2, dead0, 4);
+    fn_80090D1C(2, dead1, 1, "!?");
+    len = fn_800911B8(0x100, buf, msg);
+    limit = w * 2;
+    lim1 = limit - 1;
+    while (i < len) {
+        int c = buf[i] & 0x1FFF;
+
+        if (nl == c) {
+            lines[n].count = width;
+            i++;
+            n++;
+            width = 0;
+            lines[n].start = i;
+            word = 0;
+        } else if (sp == c) {
+            if (width > limit) {
+                i -= word;
+                lines[n].count = width - word;
+                n++;
+                width = 0;
+                word = 0;
+                lines[n].start = i;
+            } else if (width == limit) {
+                lines[n].count = width;
+                i++;
+                n++;
+                width = 0;
+                lines[n].start = i;
+                word = 0;
+            } else if (width == lim1) {
+                lines[n].count = width;
+                i++;
+                n++;
+                width = 0;
+                lines[n].start = i;
+                word = 0;
+            } else {
+                word = 0;
+                i++;
+                width++;
+            }
+        } else {
+            width++;
+            word++;
+            i++;
+        }
+        if (i == len && width > limit) {
+            i -= word;
+            lines[n].count = width - word;
+            n++;
+            width = 0;
+            word = 0;
+            lines[n].start = i;
+        }
+    }
+    lines[n].count = width;
+    if (n + 1 > maxlines) {
+        scale = (f32) (h * maxlines / (n + 1));
+    } else {
+        scale = (f32) h;
+    }
+    pitch = 1.0f + scale;
+    base = 2.0f + (f32) y;
+    fh = (f32) h;
+    for (j = 0; j < n + 1; j++, ln++) {
+        off = pitch * (f32) j;
+        fn_80091810(&shadow, ln->count, &buf[ln->start], (f32) (x + 2), base + off, fh, scale, 0.0f);
+        fn_80091810(color, ln->count, &buf[ln->start], (f32) x, (f32) y + off, fh, scale, 0.0f);
+    }
+}
+
+/*@@ fn_8002BE78 */
+void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2)
+{
+    u16 buf[0x100];
+    HudLine lines[10];
+    u16 dead1[2];
+    u16 dead0[2];
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    int nl;
+    int sp;
+    int len;
+    int i;
+    int n;
+    int word;
+    int width;
+    int limit;
+    int lim1;
+    HudLine* ln;
+    f32 scale;
+    f32 pitch;
+    f32 base;
+    f32 fh;
+    f32 off;
+    int j;
+
+    nl = fn_80091B70();
+    sp = fn_80091B60();
+    shadow.a = color->a;
+    ln = lines;
+    word = width = n = i = 0;
+    for (j = 0; j < 10; j++) {
+        lines[j].start = 0;
+        lines[j].count = 0;
+    }
+    lines[0].start = 0;
+    fn_800911B8(2, dead0, 4);
+    fn_80090D1C(2, dead1, 1, "!?");
+    len = fn_800911B8(0x100, buf, msg1);
+    len += fn_800911B8(0x100 - len, &buf[len], msg2);
+    limit = w * 2;
+    lim1 = limit - 1;
+    while (i < len) {
+        int c = buf[i] & 0x1FFF;
+
+        if (nl == c) {
+            lines[n].count = width;
+            i++;
+            n++;
+            width = 0;
+            lines[n].start = i;
+            word = 0;
+        } else if (sp == c) {
+            if (width > limit) {
+                i -= word;
+                lines[n].count = width - word;
+                n++;
+                width = 0;
+                word = 0;
+                lines[n].start = i;
+            } else if (width == limit) {
+                lines[n].count = width;
+                i++;
+                n++;
+                width = 0;
+                lines[n].start = i;
+                word = 0;
+            } else if (width == lim1) {
+                lines[n].count = width;
+                i++;
+                n++;
+                width = 0;
+                lines[n].start = i;
+                word = 0;
+            } else {
+                word = 0;
+                i++;
+                width++;
+            }
+        } else {
+            width++;
+            word++;
+            i++;
+        }
+        if (i == len && width > limit) {
+            i -= word;
+            lines[n].count = width - word;
+            n++;
+            width = 0;
+            word = 0;
+            lines[n].start = i;
+        }
+    }
+    lines[n].count = width;
+    if (n + 1 > maxlines) {
+        scale = (f32) (h * maxlines / (n + 1));
+    } else {
+        scale = (f32) h;
+    }
+    pitch = 1.0f + scale;
+    base = 2.0f + (f32) y;
+    fh = (f32) h;
+    for (j = 0; j < n + 1; j++, ln++) {
+        off = pitch * (f32) j;
+        fn_80091810(&shadow, ln->count, &buf[ln->start], (f32) (x + 2), base + off, fh, scale, 0.0f);
+        fn_80091810(color, ln->count, &buf[ln->start], (f32) x, (f32) y + off, fh, scale, 0.0f);
+    }
+}
+
+/*@@ fn_8002C8CC */
+void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    u16 buf[0x64];
+    u16 to;
+    u16 from;
+    int len;
+    int i;
+    f32 scale;
+
+    shadow.a = color->a;
+    len = fn_800911B8(0x64, buf, msg);
+    fn_800911B8(1, &from, 0);
+    fn_800911B8(1, &to, 1);
+    for (i = 0; i < 0x64; i++) {
+        if (from == buf[i]) {
+            buf[i] = to;
+        }
+    }
+    if (len > half * 2) {
+        scale = (f32) (h * half * 2) / (f32) len;
+    } else {
+        scale = (f32) h;
+    }
+    fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), scale, (f32) h, 0.0f);
+    fn_80091810(color, len, buf, (f32) x, (f32) y, scale, (f32) h, 0.0f);
+}
+
+/*@@ fn_8002C6C4 */
+f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    u16 buf[0x28];
+    int len;
+    f32 scale;
+    f32 off;
+
+    shadow.a = color->a;
+    len = fn_800911B8(0x28, buf, msg);
+    if (len > a * 2) {
+        scale = (f32) (a * b * 2) / (f32) len;
+        off = (f32) (a * b) * 0.5f;
+    } else {
+        scale = (f32) b;
+        off = (f32) b * 0.5f * (f32) len * 0.5f;
+    }
+    fn_80091810(&shadow, len, buf, (f32) (x + 2) - off, (f32) (y + 2), scale, (f32) b, 0.0f);
+    fn_80091810(color, len, buf, (f32) x - off, (f32) y, scale, (f32) b, 0.0f);
+    return off;
+}
+
+/*@@ fn_8002BCCC */
+void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, int msg2)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    u16 buf[0x64];
+    u16 space;
+    int len;
+
+    space = fn_80091B60();
+    shadow.a = color->a;
+    len = fn_800911B8(0x64, buf, msg1);
+    if (len == 1 && (buf[0] & 0x1FFF) == space) {
+        len = 0;
+    }
+    len += fn_80090D1C(0x64, &buf[len], 0, "%d", value);
+    len += fn_800911B8(0x64 - len, &buf[len], msg2);
+    fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), (f32) size, (f32) size, 0.0f);
+    fn_80091810(color, len, buf, (f32) x, (f32) y, (f32) size, (f32) size, 0.0f);
+}
+
+/*@@ fn_8002BC50 */
+void fn_8002BC50(HudPanel* panel, int x, int y, int alpha)
+{
+    int i;
+
+    panel->flags = 0;
+    panel->unk4 = 0;
+    panel->x = x;
+    panel->y = y;
+    panel->unk10 = 0;
+    panel->unk14 = 0;
+    panel->rgb[0] = 0x80;
+    panel->rgb[1] = 0x80;
+    panel->rgb[2] = 0x80;
+    panel->alpha = alpha;
+    for (i = 0; i < 6; i++) {
+        panel->icon[i] = 0;
+        panel->len[i] = 0;
+        panel->msg[i] = 0;
+    }
+}
+
+/*@@ fn_8002BBE4 */
+void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg)
+{
+    u16 buf[0x14];
+
+    panel->msg[row] = msg;
+    panel->len[row] = fn_800911B8(0x14, buf, msg);
+    panel->icon[row] = icon;
+}
+
 /*@@ fn_8002B888 */
 void* fn_8002B888(void)
 {

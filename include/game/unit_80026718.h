@@ -31,6 +31,7 @@
 #include <game/math.h>
 #include <game/sys_init.h>
 #include <game/text.h>
+#include <game/unit_8002D674.h>
 
 /* A record whose only used field is a message id (u16 at +8): the caption box of fn_800269FC. */
 typedef struct HudMsgRef {
@@ -64,6 +65,12 @@ typedef struct HudQuad4 {
 } ATTRIBUTE_ALIGN(8) HudQuad4; /* size 0x70 */
 GAME_STATIC_ASSERT(assert_sizeof_HudQuad4, sizeof(HudQuad4) == 0x70);
 
+/* One wrapped line of a text box: start index and glyph count (fn_8002C2B0). */
+typedef struct HudLine {
+    /* 0x00 */ int start;
+    /* 0x04 */ int count;
+} HudLine; /* size 8 */
+
 /* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from (fn_8002D210 / fn_8002D260). */
 typedef struct HudXform {
     /* 0x00 */ Mtx m;
@@ -79,7 +86,6 @@ void fn_800269FC(HudMsgRef* w);
 void fn_80026A70(int x, int y, u8 alpha);
 void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color);
 void fn_8002B1D4(Sprite2D* s);
-void fn_8002C2B0(int x, int y, int a, int b, int c, GXColor* color, u16 msg);
 void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha);
 int fn_8002B6D0(u8 id);
 int fn_8002B758(MapScriptCtx* s);
@@ -90,6 +96,13 @@ ScriptCmd* fn_8002B818(int index);
 MissionScript* fn_8002B848(void);
 void* fn_8002B86C(void);
 void* fn_8002B888(void);
+void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg);
+void fn_8002BC50(HudPanel* panel, int x, int y, int alpha);
+void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2);
+void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int msg);
+void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, int msg2);
+f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg);
+void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg);
 int fn_8002CB6C(f32* p, f32 limit, f32 step);
 int fn_8002CB9C(s32* p, s32 limit, s32 step);
 int fn_8002CBC8(u8* p, u8 limit, u8 step);
