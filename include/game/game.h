@@ -92,7 +92,7 @@ typedef struct GameSysState {
     /* 0xC3 */ u8 save_busy;       /* non-zero while the memory card screen (fn_800D3834) is active; blocks soft reset */
     /* 0xC4 */ u8 fade_level;      /* 0..0x80, stepped by 8 per frame */
     /* 0xC5 */ u8 flags;           /* SYSFLAG_* */
-    /* 0xC6 */ u8 flags2;          /* bit 7: scene switched to without waiting 0x3C frames */
+    /* 0xC6 */ u8 flags2;          /* bit 7: the first scene has started; until then the first fade waits for frame_count >= 0x3C */
     /* 0xC7 */ u8 unk_C7;
 } GameSysState;                    /* size 0xC8 */
 

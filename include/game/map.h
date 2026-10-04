@@ -48,8 +48,8 @@
 /* Bits of MapScene.flags tested with fn_8002D658(flags, bit). */
 #define MAPFLAG_ACTIVE 0x00000001   /* bit 0: an engagement/event is in progress, the game clock stops (fn_80024008) */
 #define MAPFLAG_BATTLE_NEXT 0x00000400 /* bit 10: next update pushes SCENE_BATTLE (fn_800240F4) */
-#define MAPFLAG_END_MISSION 0x00001000 /* bit 12: mission finished, return to the hub */
-#define MAPFLAG_CLEARED 0x20000000  /* bit 29: mission cleared, fn_800240F4 advances GameData.mission and pops the scene */
+#define MAPFLAG_END_MISSION 0x00001000 /* bit 12: mission over, fn_800240F4 pops back to the hub */
+#define MAPFLAG_CLEARED 0x20000000  /* bit 29: with END_MISSION, the mission was cleared: fn_800240F4 advances GameData.mission */
 
 /*
  * Map mode (MapScene.mode, +0x14). 0 is normal play; 3 is set when the map is

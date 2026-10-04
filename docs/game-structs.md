@@ -82,7 +82,8 @@ loop:
   disc   = fn_8009E018()           // DVDGetDriveStatus mapped: -1 ok, 1 busy ok, 0 fatal, 2..6 errors
   paused = SYSFLAG_PAUSED bit
   vi0    = VIGetRetraceCount()
-  if reset requested and not save_busy: shut down and OSResetSystem
+  reset  = fn_80092FC0()           // polls the pads (HSD_PadRenewStatus) and returns the reset switch
+  if reset and not save_busy: shut down (fn_8008F5A8) and OSResetSystem
   if disc error:   draw the disc error screen (fn_8009DD88) and skip game logic
   elif paused:     draw pause overlay (fn_8009DB5C), START unpauses
   else:
@@ -224,7 +225,7 @@ Affinity: the three affinity bytes of a monster and its marshal are compared
 
 | Address | Count x size | Struct | Getter |
 |---|---|---|---|
-| `0x80175540` | 0xBB x 0x3A | `MonsterDef` (USA monster table; PAL has it near `0x80186280`) | `fn_800A58D4` |
+| `0x80175540` | 0xBB x 0x3A | `MonsterDef` (the USA monster/card table; presumably the one PAL cheat codes address near `0x80186280`) | `fn_800A58D4` |
 | `0x80179092` | 0xBB x u16 | monster id -> card number (9999 = none), inverse `fn_800A55C0` | `fn_800A5580` |
 | `0x80177F9E` | 0x39 x 0xA | `MarshalDef` | `fn_800A568C` |
 | `0x801788BE` | 0x3D x 0xE | `SkillDef` | `fn_800A5660` |
