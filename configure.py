@@ -803,9 +803,9 @@ config.libs = [
             Object(Matching, "sysdolphin/baselib/texp.c"),
             Object(NonMatching, "sysdolphin/baselib/texpdag.c"),
             Object(Matching, "sysdolphin/baselib/debug.c"),
-            Object(NonMatching, "sysdolphin/baselib/particle.c"),
-            Object(NonMatching, "sysdolphin/baselib/generator.c"),
-            Object(NonMatching, "sysdolphin/baselib/psappsrt.c"),
+            Object(Matching, "sysdolphin/baselib/particle.c"),
+            Object(Matching, "sysdolphin/baselib/generator.c"),
+            Object(Matching, "sysdolphin/baselib/psappsrt.c"),
         ],
     ),
     DolphinLib(

@@ -21,6 +21,10 @@
 void psInitParticle(int num);
 void psSetPointJObjNodup(HSD_JObj* jobj, int no);
 
+/// Not linked in this game (see particle.c).
+void psInitDataBankLoad(int bank, const int* cmdBank, const int* texBank,
+                        const u32* ref, const int* formBank);
+
 // Per-bank tables, defined in particle.c. A bank is a loaded particle data
 // archive; psCmdListTable[bank][i] is the i'th generator command list in it.
 extern u32* psRefArray[PS_NUM_BANKS];

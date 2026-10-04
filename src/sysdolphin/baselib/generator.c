@@ -18,13 +18,13 @@ double fabs(double);
 
 static u16 psGeneratorIdNum = 0x100;
 
-static HSD_SList* psTrackedList;
-static HSD_Generator* psGeneratorCursor;
-static HSD_Generator* psGeneratorHead;
-static HSD_Generator* psGeneratorFree;
-static HSD_CObj* psCamera;
-static void (*psUnkHook)(HSD_Generator*);
-static u32 psUnk;
+static HSD_SList* psTrackedList = NULL;
+static HSD_Generator* psGeneratorCursor = NULL;
+static HSD_Generator* psGeneratorHead = NULL;
+static HSD_Generator* psGeneratorFree = NULL;
+static HSD_CObj* psCamera = NULL;
+static void (*psTypeSetupHook)(HSD_Generator*) = NULL;
+static void (*psEmitHook)(HSD_Generator*, Mtx) = NULL;
 
 void psInitGenerator(int num)
 {
@@ -46,9 +46,42 @@ void psInitGenerator(int num)
     psPeakGenerator = 0;
     psTrackedList = NULL;
     psCamera = NULL;
-    psUnk = 0;
-    psUnkHook = NULL;
+    psEmitHook = NULL;
+    psTypeSetupHook = NULL;
     psGeneratorCursor = NULL;
+}
+
+// Not linked in this game: the linker stripped the generator emission code
+// that sat here. Only the order of its float constants survives, in the
+// .sdata2 pool (0.0, 1.0, sqrtf's 0.5 and 3.0, 1.19e-7, FLT_MIN, +-pi/2, and
+// only then the ones psAddGenerator creates), so this keeps the opening of
+// Melee's later version of that function, which creates them in that order.
+f32 psGeneratorEmit(HSD_Generator* gen)
+{
+    f32 angle1;
+    f32 angle3;
+    f32 speed;
+    f32 azimuth;
+
+    angle3 = angle1 = 0.0F;
+    if (gen->count < 1.0F) {
+        return gen->count;
+    }
+    speed = sqrtf(gen->vel.z * gen->vel.z +
+                  (gen->vel.x * gen->vel.x + gen->vel.y * gen->vel.y));
+    if ((gen->type & 0xF) != 1 && speed > 1.1920929e-7F) {
+        if (fabs(gen->vel.z) < 1.1754944e-38F) {
+            if (gen->vel.y >= 0.0F) {
+                azimuth = 1.5707964F;
+            } else {
+                azimuth = -1.5707964F;
+            }
+        } else {
+            azimuth = atan2(gen->vel.y, gen->vel.z);
+        }
+        angle1 = azimuth;
+    }
+    return angle1 + angle3;
 }
 
 static inline HSD_Generator* allocGenerator(void)
@@ -271,8 +304,8 @@ HSD_Generator* psAddGenerator(s32 linkNo, s32 bank, s32 id)
             break;
         }
         default:
-            if (psUnkHook != NULL) {
-                psUnkHook(gen);
+            if (psTypeSetupHook != NULL) {
+                psTypeSetupHook(gen);
             }
             break;
         }

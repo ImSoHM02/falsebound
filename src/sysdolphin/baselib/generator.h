@@ -26,4 +26,7 @@ HSD_Generator* psAddGeneratorJObjTracked(s32 linkNo, s32 bank, s32 id,
 /// Replace the camera the particle system uses.
 void psSetCamera(HSD_CObj* cobj);
 
+/// Not linked in this game (see generator.c).
+f32 psGeneratorEmit(HSD_Generator* gen);
+
 #endif

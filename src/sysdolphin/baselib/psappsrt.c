@@ -9,9 +9,9 @@
 #include "particle.h"
 #include "psstructs.h"
 
-static u16 appSrtSize;
-static HSD_psAppSRT* appSrtFree;
-static HSD_Particle* particleFree;
+static u16 appSrtSize = 0;
+static HSD_psAppSRT* appSrtFree = NULL;
+static HSD_Particle* particleFree = NULL;
 
 int psInitAppSRT(int num, int size)
 {
@@ -73,9 +73,9 @@ HSD_psAppSRT* psAddGeneratorAppSRT_begin(HSD_Generator* gp, s32 status)
     return gp->appsrt = srt;
 }
 
-HSD_Particle* psParticleHead0[16];
-HSD_Particle* psParticleHead1[16];
-HSD_Particle* psParticleHead2[16];
+static HSD_Particle* psParticleHead0[16];
+static HSD_Particle* psParticleHead1[16];
+static HSD_Particle* psParticleHead2[16];
 
 int psInitParticleAlloc(int num)
 {
