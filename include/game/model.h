@@ -291,7 +291,7 @@ typedef struct ArenaDef {
 GAME_STATIC_ASSERT(assert_sizeof_ArenaDef, sizeof(ArenaDef) == 0x990);
 
 /*
- * Model slot API (src/game/model.c, first batch up to fn_80098C0C). Every function
+ * Model slot API (src/game/model.c, the whole unit, 0x80094F68-0x8009C110). Every function
  * takes the slot index first and returns 0 (or -1 / NULL for getters) when the
  * slot is out of range or empty; the setters also fail while the model is not
  * loaded yet (state < 0).
@@ -398,7 +398,7 @@ void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance);   /* per tick animati
 void fn_80098C0C(void);                                      /* clear lbl_801BA9AC */
 
 /*
- * Draw path (second batch). lbl_801BA9AC is set while the colour/blend pass has
+ * Draw path. lbl_801BA9AC is set while the colour/blend pass has
  * captured the frame (fn_8009903C starts it when EFB copy texture 1 exists,
  * fn_80098C0C ends it).
  */
@@ -429,7 +429,7 @@ s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos); /* queue a copy of req
 s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 sorted, Vec* pos); /* queue a draw of the model for the ordering table */
 
-/* Slot management and loading (second batch) */
+/* Slot management and loading */
 s32 fn_8009A2DC(ModelSlot* m);                          /* drop everything the slot holds (archive buffer, camera, lights, joint tree), 1 = it had been loaded */
 s32 fn_8009BC54(s32 slot, s32 model_id);                /* empty the slot and record model_id as the model it is meant to hold */
 s32 fn_80099D64(s32 slot, s32 sorted);                  /* fn_80099958 with default arguments */

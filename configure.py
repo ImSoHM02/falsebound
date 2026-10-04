@@ -418,14 +418,6 @@ cflags_game_deferred = [
     "-inline deferred",
 ]
 
-# game/model.c (2026-10-05): source in reverse address order, -inline off,deferred
-# (deferred creates the aggregate templates in source order and emits the functions in
-# reverse source order; off keeps the HSD accessor copies out of line).
-cflags_game_off_deferred = [
-    *without(cflags_game, "-inline"),
-    "-inline off,deferred",
-]
-
 
 def GameLib(
     lib_name: str, objects: List[Object], cflags: List[str] = cflags_game
@@ -945,7 +937,7 @@ config.libs = [
             Object(Matching, "game/pad.c"),
             Object(Matching, "game/camera.c"),
             Object(NonMatching, "game/unit_80094AD8.c"),
-            Object(Matching, "game/model.c", cflags=cflags_game_off_deferred),
+            Object(NonMatching, "game/model.c"),
             Object(NonMatching, "game/unit_8009C110.c"),
             Object(NonMatching, "game/gxstate.c"),
             Object(NonMatching, "game/math.c"),
