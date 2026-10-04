@@ -1037,7 +1037,6 @@ void fn_8002A7B0(HudSparks* w, MtxPtr view)
     f32 scale;
     f32 dx;
     f32 dy;
-    HudParticle* p;
 
     ot = fn_800A1998();
     q.flags = 0x807;
@@ -1067,25 +1066,24 @@ void fn_8002A7B0(HudSparks* w, MtxPtr view)
     }
     scale = 0.1f;
     for (i = 0; i < w->count; i++) {
-        p = &w->parts[i];
-        if (p->alpha < w->color.a) {
-            q.color.a = p->alpha;
+        if (w->parts[i].alpha < w->color.a) {
+            q.color.a = w->parts[i].alpha;
         } else {
             q.color.a = w->color.a;
         }
         dx = scale * w->sx;
         dy = scale * w->sy;
-        if (p->age >= 0) {
-            if (fn_800A2768(&p->pos, view, &q.v[0].pos, &depth)) {
+        if (w->parts[i].age >= 0) {
+            if (fn_800A2768(&w->parts[i].pos, view, &q.v[0].pos, &depth)) {
                 w->flags |= 0x100000;
             }
             if (w->flags & 0x8000000) {
-                dx += 0.01f * (w->sx * w->grow * (f32) p->age);
-                dy += 0.01f * (w->sy * w->grow * (f32) p->age);
+                dx += 0.01f * (w->sx * w->grow * (f32) w->parts[i].age);
+                dy += 0.01f * (w->sy * w->grow * (f32) w->parts[i].age);
             }
-            q.v[1].pos.z = q.v[0].pos.z;
             q.v[1].pos.x = q.v[0].pos.x + dx;
             q.v[1].pos.y = q.v[0].pos.y - dy;
+            q.v[1].pos.z = q.v[0].pos.z;
             q.v[0].pos.x -= dx;
             q.v[0].pos.y += dy;
             if ((w->flags & 0x100000) && w->parts[i].age >= 0) {
