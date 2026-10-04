@@ -690,9 +690,9 @@ int fn_800CB830(void* data)
 int fn_800CB77C(u8* frame)
 {
     MoviePlayer* p = MOVIE();
+    int intr;
     MovieState* s;
     MovieAudioBuf* ab;
-    int intr;
 
     intr = OSDisableInterrupts();
     s = &p->st;
@@ -852,8 +852,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
 
 int fn_800CAF74(s32 slot)
 {
-    int ret;
-
+    u8 ret;
     if (!fn_800CB014(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
         return 0;
     }
