@@ -1,0 +1,671 @@
+/*
+ * The texture asset registry: TPL images registered by (kind, sub), loaded
+ * from loose files or from offsets inside the Texture/*.MRG archives, and the
+ * texture-map allocator that binds them for drawing. Types are in
+ * game/asset_path.h.
+ */
+#include <dolphin/gx.h>
+#include <dolphin/os.h>
+#include <game/asset_path.h>
+#include <game/dvd_file.h>
+#include <game/sys_init.h>
+#include <string.h>
+
+int snprintf(char* s, size_t n, const char* format, ...);
+
+/* From game/card_data.c (not matched yet). */
+int fn_800A55C0(int id);
+
+int lbl_8018AD90 = 2;
+
+/* printf formats of the loose files, by kind. */
+const char* lbl_8018AD98[9] = {
+    "Texture/0_system/sys%03d.tpl",
+    "Texture/1_picture/m%03d.tpl",
+    "Texture/2_minimap/map%03d.tpl",
+    "Texture/3_event/p%03d.tpl",
+    "Texture/4_effect/eff%03d.tpl",
+    "Texture/5_general/c%03d.tpl",
+    "Texture/6_base/b%03d.tpl",
+    NULL,
+    NULL,
+};
+
+/* The archive each kind lives in. */
+const char* lbl_8018ADBC[9] = {
+    "Texture/SYSTEM.MRG",
+    "Texture/PICTURE.MRG",
+    "Texture/MINIMAP.MRG",
+    "Texture/EVENT.MRG",
+    "Texture/EFFECT.MRG",
+    "Texture/GENERAL.MRG",
+    "Texture/BASE.MRG",
+    NULL,
+    NULL,
+};
+
+/* Byte offsets of the members of SYSTEM.MRG (the last entry is the file size). */
+u32 lbl_8018ADE0[8] = {
+    0x00000000, 0x00020BA0, 0x00025FA0, 0x00062A00, 0x00066240, 0x00080CE0, 0x000F3520, 0x000F6260,
+};
+
+/* Byte offsets of the members of EVENT.MRG. */
+u32 lbl_8018AE00[10] = {
+    0x00000000, 0x00025840, 0x0004B080, 0x000708C0, 0x00096100,
+    0x000BB940, 0x000E1180, 0x001069C0, 0x0012C200, 0x001D5140,
+};
+
+/* Byte offsets of the members of EFFECT.MRG. */
+u32 lbl_8018AE28[2] = {
+    0x00000000,
+    0x00033F80,
+};
+
+AssetState lbl_801B7478;
+
+s32 fn_8008F8D4(TplDescriptor* desc, s32 map, AssetTexMode* mode)
+{
+    GXTexObj tex_ci;
+    GXTexObj tex;
+    GXTlutObj tlut;
+    AssetTexMode local[1];
+    int mipmap = 1;
+
+    if (desc == NULL) {
+        return -1;
+    }
+    if (desc->image == NULL) {
+        return -1;
+    }
+    if (map < 0) {
+        map = fn_8008FB24(desc);
+    }
+    if (desc->image->min_lod == desc->image->max_lod) {
+        mipmap = 0;
+    }
+    if (mode == NULL) {
+        mode = local;
+        local[0].wrap_s = desc->image->wrap_s;
+        local[0].wrap_t = desc->image->wrap_t;
+        local[0].min_filter = desc->image->min_filter;
+        local[0].mag_filter = desc->image->mag_filter;
+    }
+    if (desc->clut != NULL) {
+        GXInitTlutObj(&tlut, desc->clut->data, desc->clut->format, desc->clut->entries);
+        GXInitTexObjCI(&tex_ci, desc->image->data, desc->image->width, desc->image->height, desc->image->format,
+                       mode->wrap_s, mode->wrap_t, mipmap, map);
+        GXInitTexObjLOD(&tex_ci, mode->min_filter, mode->mag_filter, desc->image->min_lod, desc->image->max_lod,
+                        desc->image->lod_bias, 0, desc->image->edge_lod, 0);
+        GXLoadTlut(&tlut, map);
+        GXLoadTexObj(&tex_ci, map);
+    } else {
+        GXInitTexObj(&tex, desc->image->data, desc->image->width, desc->image->height, desc->image->format,
+                     mode->wrap_s, mode->wrap_t, mipmap);
+        GXInitTexObjLOD(&tex, mode->min_filter, mode->mag_filter, desc->image->min_lod, desc->image->max_lod,
+                        desc->image->lod_bias, 0, desc->image->edge_lod, 0);
+        GXLoadTexObj(&tex, map);
+    }
+    return map;
+}
+
+s32 fn_8008FB24(TplDescriptor* desc)
+{
+    AssetState* st = &lbl_801B7478;
+    int i;
+
+    for (i = 0; i < ASSET_TEXMAP_COUNT; i++) {
+        if (st->texmap[i] == desc) {
+            return i;
+        }
+    }
+    for (i = 0; i < ASSET_TEXMAP_COUNT; i++) {
+        if (st->texmap[i] == NULL) {
+            st->texmap[i] = desc;
+            return i;
+        }
+    }
+    st->next_victim = (st->next_victim + 1) % ASSET_TEXMAP_COUNT;
+    st->texmap[st->next_victim] = desc;
+    return st->next_victim;
+}
+
+void fn_8008FC38(void)
+{
+    AssetState* st = &lbl_801B7478;
+    int i;
+
+    for (i = 0; i < ASSET_TEXMAP_COUNT; i++) {
+        st->texmap[i] = NULL;
+    }
+    st->next_victim = 0;
+    GXInvalidateTexAll();
+}
+
+TplDescriptor* fn_8008FC84(u8 kind, u8 sub, int index)
+{
+    AssetEntry* entry;
+
+    if (kind >= ASSET_KIND_COUNT) {
+        return NULL;
+    }
+    if (sub >= 0xFF) {
+        return NULL;
+    }
+    entry = fn_80090970(kind, sub);
+    if (entry == NULL) {
+        return NULL;
+    }
+    if (index < 0 || (u32)index >= entry->palette->count) {
+        return NULL;
+    }
+    return &entry->palette->descriptors[index];
+}
+
+int fn_8008FD14(u8 kind, u8 sub)
+{
+    BOOL enabled;
+    int removed;
+    AssetEntry* entry;
+    AssetEntry* next;
+
+    enabled = OSDisableInterrupts();
+    removed = 0;
+    for (entry = lbl_801B7478.head; entry != NULL; entry = next) {
+        next = entry->next;
+        if ((kind == ASSET_ANY || entry->kind == kind) && (sub == ASSET_ANY || entry->sub == sub)) {
+            if (fn_80090790(entry) != 0) {
+                removed = 1;
+            }
+        }
+    }
+    OSRestoreInterrupts(enabled);
+    return removed;
+}
+
+int fn_8008FDBC(TplPalette* tpl)
+{
+    u32 i;
+
+    if (tpl == NULL) {
+        return 0;
+    }
+    if (tpl->magic != TPL_MAGIC) {
+        return 0;
+    }
+    tpl->descriptors = (TplDescriptor*)((u32)tpl->descriptors + (u32)tpl);
+    for (i = 0; i < tpl->count; i++) {
+        TplDescriptor* d = &tpl->descriptors[i];
+
+        if (d->image != NULL) {
+            d->image = (TplImage*)((u32)d->image + (u32)tpl);
+            if (d->image->unpacked == 0) {
+                d->image->data = (void*)((u32)d->image->data + (u32)tpl);
+                d->image->unpacked = 1;
+            }
+        }
+        if (d->clut != NULL) {
+            d->clut = (TplClut*)((u32)d->clut + (u32)tpl);
+            if (d->clut->unpacked == 0) {
+                d->clut->data = (void*)((u32)d->clut->data + (u32)tpl);
+                d->clut->unpacked = 1;
+            }
+        }
+    }
+    return 1;
+}
+
+void fn_8008FE98(DvdRequest* req, int ok)
+{
+    AssetEntry* entry = (AssetEntry*)req->user;
+
+    if (ok != 0) {
+        entry->palette = (TplPalette*)req->dest;
+        if (fn_8008FDBC(entry->palette) == 0) {
+            ok = 0;
+        }
+    } else {
+        entry->palette = NULL;
+    }
+    if (ok == 0) {
+        fn_80090790(entry);
+    }
+}
+
+int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
+{
+    BOOL enabled;
+    AssetEntry* entry;
+    int paused;
+
+    if (kind >= ASSET_KIND_COUNT) {
+        return 0;
+    }
+    if (sub >= 0xFF) {
+        return 0;
+    }
+    enabled = OSDisableInterrupts();
+    if (fn_800909F0(kind, sub) != NULL) {
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    entry = fn_8009087C();
+    if (entry == NULL) {
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    paused = fn_80092404(1);
+    if (fn_80092740(kind | 0x30000000, 0, path, dest, size, offset, fn_8008FE98, entry) == NULL) {
+        fn_80090790(entry);
+        fn_80092404(paused);
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    strcpy(entry->name, path);
+    entry->palette = ASSET_LOADING;
+    entry->kind = kind;
+    entry->sub = sub;
+    entry->owns_buffer = (dest == NULL);
+    fn_80092404(paused);
+    OSRestoreInterrupts(enabled);
+    return 1;
+}
+
+s32 fn_8009005C(u8 kind, u8 sub, int id)
+{
+    s32 size = -1;
+    u32 offset = 0;
+    char buf[0x80];
+    char* path;
+
+    switch (kind) {
+    case 0:
+        if (lbl_8018AD90 != 0) {
+            if (sub >= 7) {
+                return 0;
+            }
+            offset = lbl_8018ADE0[sub];
+            size = lbl_8018ADE0[sub + 1] - offset;
+            path = (char*)lbl_8018ADBC[kind];
+        } else {
+            switch (sub) {
+            case 0:
+                path = "Texture/0_system/icon.tpl";
+                break;
+            case 1:
+                path = "Texture/0_system/loc_eff.tpl";
+                break;
+            case 2:
+                path = "Texture/0_system/worldmap.tpl";
+                break;
+            case 3:
+                path = "Texture/0_system/build.tpl";
+                break;
+            case 4:
+                path = "Texture/0_system/loading.tpl";
+                break;
+            case 5:
+                path = "Texture/0_system/title.tpl";
+                break;
+            case 6:
+                path = "Texture/0_system/demo.tpl";
+                break;
+            default:
+                return 0;
+            }
+        }
+        break;
+    case 1:
+        if (id < 0 || id >= 9999) {
+            return 0;
+        }
+        switch (id) {
+        case 0x372:
+            id = 0x360;
+            break;
+        case 0x373:
+            id = 0x361;
+            break;
+        case 0x374:
+            id = 0x362;
+            break;
+        case 0x375:
+            id = 0x360;
+            break;
+        case 0x376:
+            id = 0x361;
+            break;
+        case 0x377:
+            id = 0x362;
+            break;
+        case 0x379:
+            id = 0x362;
+            break;
+        case 0x37A:
+            id = 0x360;
+            break;
+        case 0x37B:
+            id = 0x361;
+            break;
+        case 0x37C:
+            id = 0x362;
+            break;
+        }
+        if (lbl_8018AD90 != 0) {
+            int index = fn_800A55C0(id);
+
+            if (index > 0xBB) {
+                return 0;
+            }
+            size = 0x1240;
+            offset = index * 0x1240;
+            path = (char*)lbl_8018ADBC[kind];
+        } else {
+            snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            path = buf;
+        }
+        break;
+    case 2:
+        if (id < 0 || id >= 0x17) {
+            return 0;
+        }
+        if (lbl_8018AD90 != 0) {
+            size = 0x1240;
+            offset = id * 0x1240;
+            path = (char*)lbl_8018ADBC[kind];
+        } else {
+            snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            path = buf;
+        }
+        break;
+    case 3:
+        if (lbl_8018AD90 != 0) {
+            int index;
+
+            switch (id) {
+            case 0x17:
+                index = 0;
+                break;
+            case 0x19:
+                index = 1;
+                break;
+            case 0x65:
+                index = 2;
+                break;
+            case 0xCA:
+                index = 3;
+                break;
+            case 0xCB:
+                index = 4;
+                break;
+            case 0xCC:
+                index = 5;
+                break;
+            case 0xCD:
+                index = 6;
+                break;
+            case 0xCE:
+                index = 7;
+                break;
+            case 0x190:
+                index = 8;
+                break;
+            default:
+                return 0;
+            }
+            offset = lbl_8018AE00[index];
+            size = lbl_8018AE00[index + 1] - offset;
+            path = (char*)lbl_8018ADBC[kind];
+        } else {
+            snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            path = buf;
+        }
+        break;
+    case 4:
+        if (lbl_8018AD90 != 0) {
+            if (sub >= 1) {
+                return 0;
+            }
+            offset = lbl_8018AE28[sub];
+            size = lbl_8018AE28[sub + 1] - offset;
+            path = (char*)lbl_8018ADBC[kind];
+        } else {
+            if (sub != 0) {
+                return 0;
+            }
+            path = "Texture/4_battle/battle_effect.tpl";
+        }
+        break;
+    case 5:
+        if (id < 0 || id >= 0x39) {
+            return 0;
+        }
+        if (lbl_8018AD90 != 0) {
+            size = 0x1840;
+            offset = id * 0x1840;
+            path = (char*)lbl_8018ADBC[kind];
+        } else {
+            snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            path = buf;
+        }
+        break;
+    case 6:
+        if (lbl_8018AD90 != 0) {
+            size = 0x1840;
+            if (sub >= 10) {
+                if (id < 0 || id >= 8) {
+                    return 0;
+                }
+                offset = (id + 10) * 0x1840;
+            } else {
+                if (id < 0 || id >= 10) {
+                    return 0;
+                }
+                offset = id * 0x1840;
+            }
+            path = (char*)lbl_8018ADBC[kind];
+        } else {
+            if (sub >= 10) {
+                if (id < 0 || id >= 8) {
+                    return 0;
+                }
+                snprintf(buf, 0x80, "Texture/6_base/s%03d.tpl", id);
+            } else {
+                if (id < 0 || id >= 10) {
+                    return 0;
+                }
+                snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            }
+            path = buf;
+        }
+        break;
+    default:
+        if (kind >= ASSET_KIND_COUNT) {
+            return 0;
+        }
+        if (lbl_8018AD98[kind] == NULL) {
+            return 0;
+        }
+        snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+        path = buf;
+        break;
+    }
+    if (path == NULL) {
+        return 0;
+    }
+    return fn_8008FF08(kind, sub, path, NULL, size, offset);
+}
+
+void fn_80090654(DvdRequest* req, int ok)
+{
+    u8 kind;
+    int i;
+    TplPalette* tpl;
+
+    if (ok != 0) {
+        kind = (u8)(u32)req->user;
+        if (kind == 0) {
+            for (i = 0; i < 0xB1; i++) {
+                tpl = (TplPalette*)((u8*)req->dest + i * 0x1240);
+                if (fn_8008FDBC(tpl) != 0) {
+                    fn_80090AA8(1, i, NULL, tpl);
+                }
+            }
+            tpl = (TplPalette*)((u8*)req->dest + 0xD54C0);
+            if (fn_8008FDBC(tpl) != 0) {
+                fn_80090AA8(1, 0xB1, NULL, tpl);
+            }
+        }
+    }
+}
+
+int fn_80090724(u8 kind, void* dest)
+{
+    if (kind == 0) {
+        if (fn_80092740(kind | 0x30000000 | 0x8000, 0, (char*)lbl_8018ADBC[1], dest, -1, 0, fn_80090654,
+                        (void*)kind) != NULL) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int fn_80090790(AssetEntry* entry)
+{
+    AssetState* st = &lbl_801B7478;
+    AssetEntry* prev = NULL;
+    AssetEntry* cur;
+
+    if (entry == NULL) {
+        return 0;
+    }
+    for (cur = st->head; cur != NULL; prev = cur, cur = cur->next) {
+        if (cur == entry) {
+            if (cur->palette != NULL) {
+                if (cur->palette == ASSET_LOADING) {
+                    return 0;
+                }
+                if (cur->owns_buffer && (u8*)cur->palette >= game_arena_base + 0xD38000) {
+                    game_free(cur->palette);
+                }
+            }
+            if (prev != NULL) {
+                prev->next = cur->next;
+            } else {
+                st->head = cur->next;
+            }
+            game_free(cur);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+AssetEntry* fn_8009087C(void)
+{
+    AssetState* st = &lbl_801B7478;
+    AssetEntry* entry;
+    AssetEntry* last;
+    AssetEntry* cur;
+
+    entry = game_alloc(sizeof(AssetEntry));
+    last = NULL;
+    if (entry == NULL) {
+        return NULL;
+    }
+    for (cur = st->head; cur != NULL; cur = cur->next) {
+        last = cur;
+    }
+    if (last != NULL) {
+        last->next = entry;
+    } else {
+        st->head = entry;
+    }
+    fn_80090918(entry, 0, sizeof(AssetEntry));
+    entry->kind = 0xFF;
+    entry->sub = 0xFF;
+    return entry;
+}
+
+void fn_80090918(void* dst, u8 value, u32 size)
+{
+    u8* p = dst;
+
+    while (size--) {
+        *p++ = value;
+    }
+}
+
+AssetEntry* fn_80090970(u8 kind, u8 sub)
+{
+    BOOL enabled;
+    AssetEntry* entry;
+
+    enabled = OSDisableInterrupts();
+    entry = fn_800909F0(kind, sub);
+    if (entry != NULL && entry->palette != ASSET_LOADING) {
+        OSRestoreInterrupts(enabled);
+        return entry;
+    }
+    OSRestoreInterrupts(enabled);
+    return NULL;
+}
+
+AssetEntry* fn_800909F0(u8 kind, u8 sub)
+{
+    AssetState* st = &lbl_801B7478;
+    BOOL enabled;
+    AssetEntry* entry;
+
+    if (kind >= ASSET_KIND_COUNT) {
+        return NULL;
+    }
+    if (sub >= 0xFF) {
+        return NULL;
+    }
+    enabled = OSDisableInterrupts();
+    for (entry = st->head; entry != NULL; entry = entry->next) {
+        if (entry->kind == kind && entry->sub == sub) {
+            OSRestoreInterrupts(enabled);
+            return entry;
+        }
+    }
+    OSRestoreInterrupts(enabled);
+    return NULL;
+}
+
+int fn_80090AA8(u8 kind, u8 sub, char* name, TplPalette* table)
+{
+    BOOL enabled;
+    AssetEntry* entry;
+
+    if (kind >= ASSET_KIND_COUNT) {
+        return 0;
+    }
+    if (sub >= 0xFF) {
+        return 0;
+    }
+    if (table == NULL) {
+        return 0;
+    }
+    enabled = OSDisableInterrupts();
+    if (fn_800909F0(kind, sub) != NULL) {
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    entry = fn_8009087C();
+    if (entry == NULL) {
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    strcpy(entry->name, name != NULL ? name : "UNKNOWN");
+    entry->palette = table;
+    entry->kind = kind;
+    entry->sub = sub;
+    OSRestoreInterrupts(enabled);
+    return 1;
+}
+
+void fn_80090B94(void)
+{
+    fn_80090918(&lbl_801B7478, 0, sizeof(AssetState));
+}
