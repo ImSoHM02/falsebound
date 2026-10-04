@@ -1287,10 +1287,9 @@ void fn_8009CFD0(int scene)
 
 void fn_8009CB8C(int arg)
 {
-    StageDef* stage_def;
-    ModelPlacement* p;
-    int stage;
     int skip_units;
+    int stage;
+    ModelPlacement* p;
     int reload;
     int flag_a;
     int flag_b;
@@ -1299,9 +1298,7 @@ void fn_8009CB8C(int arg)
     int k;
     int b;
     int side;
-    int slot;
     int model;
-    u16 model_id;
     f32 pi = 3.1415927f;
     f32 deg = 180.0f;
     Vec pos;
@@ -1310,22 +1307,24 @@ void fn_8009CB8C(int arg)
 
     stage = arg & 0x7FFF;
     skip_units = (arg >> 15) & 1;
-    stage_def = fn_800A5900(stage);
+    p = fn_800A5900(stage)->place;
     reload = 0;
     flag_a = 0;
     flag_b = 0;
-    p = stage_def->place;
     for (i = 0; i < MODEL_PLACEMENTS; i++, p++) {
+        int slot;
+        u16 model_id;
+
         slot = i + 0x14;
         model_id = p->model_id;
-        if (p->flags_e & 2) {
+        if ((p->flags_e >> 1) & 1) {
             fn_80096FB8(slot, 1);
         }
-        if (*(u16*)&p->flags_e & 0x40) {
+        if ((*(u16*)&p->flags_e >> 6) & 1) {
             fn_80096D20(slot, 1);
             flag_a = 1;
         }
-        if (p->flags_f & 8) {
+        if ((p->flags_f >> 3) & 1) {
             fn_80096D74(slot, 1);
             flag_b = 1;
         }
@@ -1369,13 +1368,13 @@ void fn_8009CB8C(int arg)
         for (side = 0; side < 2; side++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
                 ArmySlot* a = fn_800A67E8(side, j);
-                ArmySlotMonster* m;
 
                 if ((a->id & 0xF) < 10) {
-                    m = a->monster;
-                    for (k = 0; k < ARMY_MONSTERS; k++, m++) {
-                        if (m->id < ROSTER_COUNT) {
-                            model = fn_800A5580(m->id);
+                    for (k = 0; k < ARMY_MONSTERS; k++) {
+                        int id = a->monster[k].id;
+
+                        if (id < ROSTER_COUNT) {
+                            model = fn_800A5580(id);
                             fn_80096FB8(side * 8 + j, 1);
                             if (model != fn_8009A29C(side * 8 + j)) {
                                 fn_8009B414(side * 8 + j, model);
@@ -1487,8 +1486,8 @@ void fn_8009C72C(void)
                     ot = fn_800A1998();
                     angle = 0;
                     p.hdr.flags = 0x806;
-                    p.hdr.count_m1 = 3;
                     p.hdr.tag = 0x70;
+                    p.hdr.count_m1 = 3;
                     p.hdr.tex_layers = 0;
                     p.hdr.vtx_prog = 0x9D9D9D9DBULL;
                     p.hdr.next = NULL;
