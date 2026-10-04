@@ -423,21 +423,21 @@ void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     u16 dead1[2];
     u16 dead0[2];
     GXColor shadow = { 0, 0, 0x30, 0 };
-    int nl;
-    int sp;
-    int len;
-    int i;
-    int n;
     int word;
+    int nl;
     int width;
     int limit;
     int lim1;
+    int len;
+    int i;
+    int n;
+    int sp;
     HudLine* ln;
-    f32 scale;
-    f32 pitch;
-    f32 base;
     f32 fh;
+    f32 base;
     f32 off;
+    f32 pitch;
+    f32 scale;
     int j;
 
     nl = fn_80091B70();
@@ -709,6 +709,142 @@ int fn_8002B6D0(u8 id)
         }
     }
     return 0x41;
+}
+
+/*@@ fn_8002B59C */
+void fn_8002B59C(HudLineStrip* ls, MtxPtr view)
+{
+    HudLineQ q;
+    u8* cursor;
+    GfxOT* ot;
+    f32 depth;
+    int i;
+
+    cursor = fn_800A0A24();
+    ot = fn_800A1998();
+    q.flags = 2;
+    q.tag = 0x30;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x99B;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_800A0298(ls->width, 5, NULL, 0);
+    fn_8009FA6C((GfxPrim*) &q, ls->blend);
+    fn_8009FAD4((GfxPrim*) &q, 1);
+    q.color.r = ls->color.r;
+    q.color.g = ls->color.g;
+    q.color.b = ls->color.b;
+    q.color.a = ls->color.a;
+    for (i = 0; i < 0x1F; i++) {
+        if (fn_800A2598(&ls->pt[i], view, (GfxPrim*) &q, &depth)) {
+            fn_800A0BE4((GfxPrim*) &q, NULL, 0);
+        }
+    }
+    fn_800A0298(-1, 5, NULL, 0);
+    fn_800A0958((GfxPrim*) cursor, ot, -1);
+}
+
+/*@@ fn_8002B388 */
+void fn_8002B388(HubBar* bar, MtxPtr view)
+{
+    HudQuadC q;
+    GfxOT* ot;
+    f32 depth[3];
+
+    ot = fn_800A1998();
+    q.flags = 0x86;
+    q.tag = 0x58;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0x9B9B9B9B;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_8009FA6C((GfxPrim*) &q, bar->blend);
+    q.v[0].color = *(GXColor*) bar->c[0];
+    q.v[1].color = *(GXColor*) bar->c[1];
+    q.v[2].color = *(GXColor*) bar->c[2];
+    q.v[3].color = *(GXColor*) bar->c[3];
+    if (bar->flags & 0x80000) {
+        fn_8009FAD4((GfxPrim*) &q, 2);
+        q.v[0].pos.x = bar->v[0].x;
+        q.v[0].pos.y = bar->v[0].y;
+        q.v[0].pos.z = 633.0f;
+        q.v[1].pos.x = bar->v[1].x;
+        q.v[1].pos.y = bar->v[1].y;
+        q.v[1].pos.z = 633.0f;
+        q.v[2].pos.x = bar->v[2].x;
+        q.v[2].pos.y = bar->v[2].y;
+        q.v[2].pos.z = 633.0f;
+        q.v[3].pos.x = bar->v[3].x;
+        q.v[3].pos.y = bar->v[3].y;
+        q.v[3].pos.z = 633.0f;
+        fn_800A0C3C((GfxPrim*) &q);
+        if (bar->flags & 0x100000) {
+            q.v[0].pos.x = bar->v[0].x;
+            q.v[0].pos.y = bar->v[3].y + (bar->v[3].y - bar->v[0].y);
+            q.v[0].pos.z = 633.0f;
+            q.v[1].pos.x = bar->v[1].x;
+            q.v[1].pos.y = bar->v[2].y + (bar->v[2].y - bar->v[1].y);
+            q.v[1].pos.z = 633.0f;
+            q.v[2].pos.x = bar->v[2].x;
+            q.v[2].pos.y = bar->v[2].y;
+            q.v[2].pos.z = 633.0f;
+            q.v[3].pos.x = bar->v[3].x;
+            q.v[3].pos.y = bar->v[3].y;
+            q.v[3].pos.z = 633.0f;
+            fn_800A0C3C((GfxPrim*) &q);
+        }
+    } else {
+        fn_8009FAD4((GfxPrim*) &q, 1);
+        if (fn_800A2598((Vec*) &bar->v[0], view, (GfxPrim*) &q, depth)) {
+            fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
+        }
+    }
+    bar->draw_count++;
+}
+
+/*@@ fn_8002B1D4 */
+void fn_8002B1D4(Sprite2D* s)
+{
+    HudQuad2 q;
+    GfxOT* ot;
+
+    ot = fn_800A1998();
+    q.flags = 0x807;
+    q.tag = 0x48;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    if (s->image != NULL) {
+        q.flags |= 0x40000;
+        fn_8009F7DC((GfxPrim*) &q, s->image, 0, 0, 0, (s->flags >> 15) & 1, (s->flags >> 15) & 1);
+    } else {
+        q.flags |= 0x40000 | 0x4000;
+        fn_8009F4A0((GfxPrim*) &q, 1, 0);
+    }
+    fn_8009FA6C((GfxPrim*) &q, s->blend);
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    q.color.r = s->color[0];
+    q.color.g = s->color[1];
+    q.color.b = s->color[2];
+    q.color.a = s->color[3];
+    q.v[0].uv = *(GfxUV*) &s->u0;
+    q.v[0].pos.x = s->x;
+    q.v[0].pos.y = s->y;
+    q.v[0].pos.z = 633.0f;
+    q.v[1].uv = *(GfxUV*) &s->u1;
+    q.v[1].pos.x = s->x + s->w;
+    q.v[1].pos.y = s->y + s->h;
+    q.v[1].pos.z = 633.0f;
+    if (s->flags & 0x80000) {
+        fn_800A0C3C((GfxPrim*) &q);
+    } else {
+        fn_800A0BE4((GfxPrim*) &q, ot, 0);
+    }
+    s->draw_count++;
 }
 
 /*@@ fn_80026D88 */

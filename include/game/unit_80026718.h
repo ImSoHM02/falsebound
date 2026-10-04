@@ -65,6 +65,63 @@ typedef struct HudQuad4 {
 } ATTRIBUTE_ALIGN(8) HudQuad4; /* size 0x70 */
 GAME_STATIC_ASSERT(assert_sizeof_HudQuad4, sizeof(HudQuad4) == 0x70);
 
+/* Textured quad of two vertices (flags low nibble 7, vtx_prog 0x9D9DB), the sprite prim of fn_8002B1D4; size 0x48 like DrawQuad. */
+typedef struct HudQuad2 {
+    /* 0x00 */ u32 tag : 8;     /* 0x48 */
+    /* 0x00 */ u32 layers : 2;  /* 1 */
+    /* 0x00 */ u32 extra : 2;   /* 0 */
+    /* 0x00 */ u32 flags : 20;
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ GXColor color;
+    /* 0x14 */ HudVtx v[2];
+    /* 0x3C */ u8 tex[0xC];
+} ATTRIBUTE_ALIGN(8) HudQuad2; /* size 0x48 */
+GAME_STATIC_ASSERT(assert_sizeof_HudQuad2, sizeof(HudQuad2) == 0x48);
+
+/* Four-vertex quad with one colour per vertex (flags 0x86, vtx_prog 0x9B9B9B9B), the gradient bar prim; size 0x58. */
+typedef struct HudQuadC {
+    /* 0x00 */ u32 tag : 8;     /* 0x58 */
+    /* 0x00 */ u32 layers : 2;  /* 3 */
+    /* 0x00 */ u32 extra : 2;   /* 0 */
+    /* 0x00 */ u32 flags : 20;
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ struct {
+        GXColor color;
+        GfxPos pos;
+    } v[4];
+    /* 0x50 */ u8 tail[8];
+} ATTRIBUTE_ALIGN(8) HudQuadC; /* size 0x58 */
+GAME_STATIC_ASSERT(assert_sizeof_HudQuadC, sizeof(HudQuadC) == 0x58);
+
+/* Line strip of two vertices with one colour (flags 2, vtx_prog 0x99B); size 0x30. */
+typedef struct HudLineQ {
+    /* 0x00 */ u32 tag : 8;     /* 0x30 */
+    /* 0x00 */ u32 layers : 2;  /* 1 */
+    /* 0x00 */ u32 extra : 2;   /* 0 */
+    /* 0x00 */ u32 flags : 20;
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u32 unk8;
+    /* 0x0C */ u32 unkC;
+    /* 0x10 */ GXColor color;
+    /* 0x14 */ GfxPos p[2];
+} ATTRIBUTE_ALIGN(8) HudLineQ; /* size 0x30 */
+GAME_STATIC_ASSERT(assert_sizeof_HudLineQ, sizeof(HudLineQ) == 0x30);
+
+/* A polyline of 32 points drawn as 31 segments of one colour and width (fn_8002B59C). */
+typedef struct HudLineStrip {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ u32 draw_count;
+    /* 0x08 */ u8 blend;
+    /* 0x09 */ u8 width;
+    /* 0x0A */ u8 padA[2];
+    /* 0x0C */ GXColor color;
+    /* 0x10 */ Vec pt[32];
+} HudLineStrip; /* size 0x190 */
+
 /* One wrapped line of a text box: start index and glyph count (fn_8002C2B0). */
 typedef struct HudLine {
     /* 0x00 */ int start;
@@ -96,6 +153,8 @@ ScriptCmd* fn_8002B818(int index);
 MissionScript* fn_8002B848(void);
 void* fn_8002B86C(void);
 void* fn_8002B888(void);
+void fn_8002B388(HubBar* bar, MtxPtr view);
+void fn_8002B59C(HudLineStrip* ls, MtxPtr view);
 void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg);
 void fn_8002BC50(HudPanel* panel, int x, int y, int alpha);
 void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2);
