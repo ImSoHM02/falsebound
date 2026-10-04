@@ -319,11 +319,10 @@ void fn_8009ED44(void)
     GameSysState* s = &g_sys;
     u16 buf[0x100];
     char str[0x100];
-    int row;
-    int id;
-    int n;
-    int y;
     int page;
+    int id;
+    int row;
+    int n;
 
     page = s->debug_page * 0x14;
     for (row = 0; row < 0x14; row++) {
@@ -333,7 +332,8 @@ void fn_8009ED44(void)
         id = debug_menu[page + row].id;
         n = fn_800911B8(0x100, buf, id + 5);
         if (n != 0) {
-            y = (row + 1) * 24;
+            int y = (row + 1) * 24;
+
             if (s->debug_row == row) {
                 fn_80090BC4(0, y, n * 24, 24, NULL);
                 if (s->debug_max[id] != 0) {
@@ -391,11 +391,12 @@ void fn_8009E4CC(void)
     int top;
     int digit;
     int nd;
+    int q;
     u32 cur;
     u32 rest;
     int dir;
-    int wrap;
     int old;
+    int wrap;
     int idx;
 
     id = debug_menu[s->debug_row + s->debug_page * 0x14].id;
@@ -426,7 +427,7 @@ void fn_8009E4CC(void)
         if (s->debug_page + 1 < 1) {
             wrap = 16;
         }
-        s->debug_row = (old + (wrap + dir)) % wrap;
+        s->debug_row = (old + wrap + dir) % wrap;
         if (s->debug_row != old) {
             idx = s->debug_row + s->debug_page * 0x14;
             if (idx >= 0x10) {
@@ -442,7 +443,7 @@ void fn_8009E4CC(void)
     } else if (repeat & 0xC0000) {
         old = s->debug_page;
         s->debug_page = 0;
-        if (old != 0) {
+        if (s->debug_page != old) {
             fn_800CA714(0x9003);
         }
     } else if (s->debug_max[id] != 0) {
@@ -454,7 +455,7 @@ void fn_8009E4CC(void)
             if (repeat & 1) {
                 dir = -1;
             }
-            s->debug_digit_sel = (old + (digits + dir)) % digits;
+            s->debug_digit_sel = (old + digits + dir) % digits;
             if (s->debug_digit_sel != old) {
                 fn_800CA714(0x9006);
             }
@@ -464,7 +465,7 @@ void fn_8009E4CC(void)
             if (repeat & 0x400000) {
                 dir = -1;
             }
-            s->debug_var[id] = (cur + (max + dir)) % max;
+            s->debug_var[id] = (cur + max + dir) % max;
             if (s->debug_var[id] != cur) {
                 fn_800CA714(0x9006);
             }
@@ -477,19 +478,21 @@ void fn_8009E4CC(void)
             while (--n != 0) {
                 mul *= base;
             }
-            top = ((max - 1) / mul) % base;
+            q = (max - 1) / mul;
+            top = q % base;
             if (top == 0) {
                 if (max < mul * base) {
                     goto done;
                 }
                 top = base - 1;
             }
-            digit = (cur / mul) % base;
+            q = cur / mul;
+            digit = q % base;
             rest = cur - digit * mul;
             if (repeat & 0x100000) {
-                nd = (digit + (base + 1)) % base;
+                nd = (digit + base + 1) % base;
             } else {
-                nd = (digit + (base - 1)) % base;
+                nd = (digit + base - 1) % base;
                 if (rest + nd * mul >= max) {
                     nd = top;
                 }
