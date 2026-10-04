@@ -2442,6 +2442,106 @@ s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXCol
     return fn_800997A4(&req, sorted, pos);
 }
 
+/* Queues the model with default arguments (fn_80099958). */
+s32 fn_80099D64(s32 slot, s32 sorted)
+{
+    return fn_80099958(slot, NULL, NULL, -1, NULL, -1, NULL, NULL, NULL, NULL, sorted, NULL);
+}
+
+/*
+ * Per frame update of a model that is not drawn through fn_8009927C: settles a pending pose change, steps the
+ * animation, pushes the transform into the joint tree and refreshes the derived data (bounds centre and corners,
+ * attachment point positions).
+ */
+s32 fn_80099DB4(s32 slot)
+{
+    ModelSlot* m;
+    ModelAnim* a;
+    ModelXform* xf;
+    f32 scale;
+    f32 least;
+    f32 small;
+    s32 counter;
+    s32 i;
+    u32 k;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->state < 0) {
+        return 0;
+    }
+    if (m->loading) {
+        return 0;
+    }
+    if (m->jobj != NULL) {
+        a = &m->anim;
+        xf = &m->xform;
+        if (m->f212_02) {
+            fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
+            fn_80098130(m);
+            m->f212_02 = 0;
+            m->f213_80 = 1;
+        }
+        if (!m->f212_10) {
+            fn_800986C0(m, a, m->f212_01);
+            if (a->dir == 1) {
+                m->f212_01 = 1;
+            }
+        }
+        if (m->f213_80) {
+            m->bounds_valid = 0;
+            for (k = 0; k < 16; k++) {
+                m->unkF8[k] &= 0x7FFF;
+            }
+            m->f213_80 = 0;
+        }
+        HSD_JObjSetScale(m->jobj, &xf->scale);
+        HSD_JObjSetRotation(m->jobj, (Quaternion*) &xf->rot);
+        HSD_JObjSetTranslate(m->jobj, &xf->pos);
+        scale = xf->scale.x < xf->scale.y ? xf->scale.x : xf->scale.y;
+        least = scale;
+        if (scale > xf->scale.z) {
+            least = xf->scale.z;
+        }
+        small = least >= 0.0f ? least : -least;
+        if (small > 0.000001f) {
+            if (fn_8009562C(slot, 1, &m->unk1D8) != 0) {
+                if (m->f211_04) {
+                    counter = 0;
+                    lbl_801BA9B0[0] = m->unk1D8;
+                    lbl_801BA9B0[1] = m->unk1D8;
+                    fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, -1, &counter, (void (*)(s32, HSD_JObj*)) fn_80099090);
+                    m->unk1E4[0] = lbl_801BA9B0[0];
+                    m->unk1E4[1] = lbl_801BA9B0[1];
+                }
+                m->bounds_valid = 1;
+            } else {
+                m->bounds_valid = 0;
+            }
+            for (i = 0; i < 16; i++) {
+                if ((m->unkF8[i] & 0x7FFF) < 0x7FFF) {
+                    if (fn_8009562C(slot, m->unkF8[i] & 0x7FFF, &m->unk118[i]) != 0) {
+                        m->unkF8[i] |= 0x8000;
+                    } else {
+                        m->unkF8[i] &= 0x7FFF;
+                    }
+                }
+            }
+        } else {
+            m->bounds_valid = 0;
+            for (k = 0; k < 16; k++) {
+                m->unkF8[k] &= 0x7FFF;
+            }
+        }
+    }
+    return 1;
+}
+
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
 ModelAux g_model_aux[MODEL_AUX_COUNT];
