@@ -1,0 +1,186 @@
+#include <game/unit_80094AD8.h>
+
+#include <game/camera.h>
+#include <game/gxstate.h>
+#include <game/text.h>
+
+/* From game/unit_8009C110.c, not matched yet; move to its header later. */
+s32 fn_8009D914(void); /* frame_retraces (retraces the previous frame took) */
+
+/* The rectangle of the whole HUD screen (HUD camera: 640 x 480 centred on the origin): x0, y0, x1, y1. */
+static const f32 fade_rect[4] = { -320.0f, -240.0f, 320.0f, 240.0f };
+
+FadeSlot g_fade[FADE_SLOT_COUNT];
+
+int fn_80094AD8(int unfinished)
+{
+    int want = unfinished != 0;
+    int i;
+
+    for (i = 0; i < FADE_SLOT_COUNT; i++) {
+        if (fn_80094B3C(i) >= want) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int fn_80094B3C(int slot)
+{
+    FadeSlot* f;
+
+    if (slot < 0 || slot >= FADE_SLOT_COUNT) {
+        return -1;
+    }
+    f = &g_fade[slot];
+    if (f->idle) {
+        return -1;
+    }
+    return f->max - f->cur;
+}
+
+int fn_80094B88(int slot, int pause)
+{
+    FadeSlot* f;
+
+    if (slot < 0 || slot >= FADE_SLOT_COUNT) {
+        return 0;
+    }
+    f = &g_fade[slot];
+    if (f->idle) {
+        return 0;
+    }
+    f->paused = pause;
+    return 1;
+}
+
+int fn_80094BD4(int slot)
+{
+    FadeSlot* f;
+
+    if (slot < 0 || slot >= FADE_SLOT_COUNT) {
+        return 0;
+    }
+    f = &g_fade[slot];
+    if (f->idle) {
+        return 0;
+    }
+    f->auto_idle = 1;
+    return 1;
+}
+
+void fn_80094C24(int blend, GXColor* color, u32 priority)
+{
+    const f32* rect = fade_rect;
+    DrawRect r;
+    f32 depth = fn_80093064(priority);
+
+    r.flags = 7;
+    r.tag = 0x30;
+    r.layers = 1;
+    r.extra = 0;
+    r.unkC = 0x99B;
+    r.unk8 = 0;
+    r.unk4 = 0;
+    fn_8009FA6C((GfxPrim*) &r, blend);
+    fn_8009FAD4((GfxPrim*) &r, 2);
+    r.color = *color;
+    r.x0 = rect[0];
+    r.y0 = rect[1];
+    r.z0 = depth;
+    r.x1 = rect[2];
+    r.y1 = rect[3];
+    r.z1 = depth;
+    fn_800A0C3C((GfxPrim*) &r);
+}
+
+int fn_80094D1C(int slot)
+{
+    FadeSlot* f;
+    GXColor c;
+    u8 t;
+
+    if (slot < 0 || slot >= FADE_SLOT_COUNT) {
+        return 0;
+    }
+    f = &g_fade[slot];
+    if (f->idle) {
+        return 0;
+    }
+    t = f->cur;
+    if (f->mode == 0) {
+        t = f->max - t;
+    }
+    c.r = f->color.r;
+    c.g = f->color.g;
+    c.b = f->color.b;
+    c.a = (f->color.a * t) / f->max;
+    fn_80094C24(0, &c, 0);
+    if (f->cur >= f->max) {
+        if (f->auto_idle) {
+            f->idle = 1;
+        }
+    } else if (!f->paused) {
+        u8 step = f->speed;
+        if (step == 0) {
+            step = fn_8009D914();
+        }
+        if (f->cur + step > f->max) {
+            f->cur = f->max;
+        } else {
+            f->cur += step;
+        }
+    }
+    return 1;
+}
+
+void fn_80094E50(void)
+{
+    int i = 0;
+
+    do {
+        fn_80094D1C(i);
+        i++;
+    } while (i < FADE_SLOT_COUNT);
+}
+
+int fn_80094E8C(int slot)
+{
+    g_fade[slot].idle = 1;
+    return 1;
+}
+
+int fn_80094EB4(int slot, int mode, int speed, int cur, int max, GXColor* color)
+{
+    FadeSlot* f = &g_fade[slot];
+
+    if (!f->idle) {
+        return 0;
+    }
+    f->mode = mode;
+    f->speed = speed;
+    f->cur = cur;
+    f->max = max;
+    f->idle = 0;
+    f->auto_idle = 0;
+    f->paused = 0;
+    if (color != NULL) {
+        f->color = *color;
+    } else {
+        f->color.r = 0;
+        f->color.g = 0;
+        f->color.b = 0;
+        f->color.a = 0xFF;
+    }
+    return 1;
+}
+
+void fn_80094F40(void)
+{
+    FadeSlot* f = g_fade;
+    int i;
+
+    for (i = 0; i < FADE_SLOT_COUNT; i++, f++) {
+        f->idle = 1;
+    }
+}
