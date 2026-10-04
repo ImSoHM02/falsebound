@@ -562,14 +562,6 @@ int SimplifySrc(HSD_TExp* arg0)
         (arg) = HSD_TExpDag_804D5FF8;                                         \
     } while (0)
 
-#define BIAS_TO_INT(bias) ((bias) == 1 ? 1 : ((bias) == 2 ? -1 : 0))
-#define INT_TO_BIAS(v) ((v) == 1 ? 1 : ((v) == -1 ? 2 : 0))
-#define RESOURCE_CONFLICT(tex_obj, chan_id, src_exp)                          \
-    ((((tex_obj) != NULL) && ((src_exp)->tev.tex != NULL) &&                  \
-      ((tex_obj) != (src_exp)->tev.tex)) ||                                   \
-     (((chan_id) != 0xFF) && ((src_exp)->tev.chan != 0xFF) &&                 \
-      ((chan_id) != (src_exp)->tev.chan)))
-
 int SimplifyThis(HSD_TExp* arg0)
 {
     int i;
@@ -858,21 +850,6 @@ int SimplifyThis(HSD_TExp* arg0)
         }                                                                     \
     } while (0)
 
-#define CALC_CONFLICT(conflict, dst, src)                                     \
-    do {                                                                      \
-        if ((dst)->tev.tex != NULL && (src)->tev.tex != NULL &&               \
-            (dst)->tev.tex != (src)->tev.tex)                                 \
-        {                                                                     \
-            conflict = 1;                                                     \
-        } else if ((dst)->tev.chan != 0xFF && (src)->tev.chan != 0xFF &&      \
-                   (dst)->tev.chan != (src)->tev.chan)                        \
-        {                                                                     \
-            conflict = 1;                                                     \
-        } else {                                                              \
-            conflict = 0;                                                     \
-        }                                                                     \
-    } while (0)
-
 static inline bool HasConflict(HSD_TExp* a, HSD_TExp* b)
 {
     if (a->tev.tex != NULL && b->tev.tex != NULL && a->tev.tex != b->tev.tex) {
@@ -977,9 +954,6 @@ int SimplifyByMerge(HSD_TExp* arg0)
     int conflict;
     int v;
     u8 type3;
-    u8 type0;
-    u8 sel0;
-    HSD_TExp* exp0;
     u8 sel3;
     u8 child_sel;
     u8 new_bias;
@@ -997,7 +971,8 @@ int SimplifyByMerge(HSD_TExp* arg0)
         {
             child = arg0->tev.c_in[0].exp;
             child_sel = arg0->tev.c_in[0].sel;
-            if (arg0->tev.c_in[0].type == HSD_TE_TEV && arg0->tev.c_in[0].sel == HSD_TE_RGB &&
+            if (arg0->tev.c_in[0].type == HSD_TE_TEV &&
+                arg0->tev.c_in[0].sel == HSD_TE_RGB &&
                 child->tev.c_range == 0 && child->tev.c_in[3].sel == HSD_TE_0)
             {
                 conflict = HasConflict(arg0, child);
@@ -1031,11 +1006,15 @@ int SimplifyByMerge(HSD_TExp* arg0)
             }
             if (arg0->tev.c_in[0].type == HSD_TE_TEV) {
                 if (arg0->tev.c_in[0].sel == HSD_TE_RGB) {
-                    if (arg0->tev.c_in[0].exp->tev.c_range != 0 && arg0->tev.c_in[0].exp->tev.c_clamp != 1) {
+                    if (arg0->tev.c_in[0].exp->tev.c_range != 0 &&
+                        arg0->tev.c_in[0].exp->tev.c_clamp != 1)
+                    {
                         goto end_ca;
                     }
                 } else {
-                    if (arg0->tev.c_in[0].exp->tev.a_range != 0 && arg0->tev.c_in[0].exp->tev.a_clamp != 1) {
+                    if (arg0->tev.c_in[0].exp->tev.a_range != 0 &&
+                        arg0->tev.c_in[0].exp->tev.a_clamp != 1)
+                    {
                         goto end_ca;
                     }
                 }
@@ -1085,7 +1064,8 @@ merge_ca:
                 {
                     goto end_ca;
                 }
-                if (!CalcScale(arg0->tev.c_scale, child->tev.c_scale, &new_scale))
+                if (!CalcScale(arg0->tev.c_scale, child->tev.c_scale,
+                               &new_scale))
                 {
                     goto end_ca;
                 }
@@ -1239,7 +1219,8 @@ end_cd:
         {
             child_sel = arg0->tev.a_in[0].sel;
             child = arg0->tev.a_in[0].exp;
-            if (arg0->tev.a_in[0].type == HSD_TE_TEV && child->tev.a_range == 0 &&
+            if (arg0->tev.a_in[0].type == HSD_TE_TEV &&
+                child->tev.a_range == 0 &&
                 child->tev.a_in[3].sel == HSD_TE_0)
             {
                 conflict = HasConflict(arg0, child);
@@ -1268,7 +1249,9 @@ end_cd:
                 goto end_aa;
             }
             if (arg0->tev.a_in[0].type == HSD_TE_TEV) {
-                if (arg0->tev.a_in[0].exp->tev.a_range != 0 && arg0->tev.a_in[0].exp->tev.a_clamp != 1) {
+                if (arg0->tev.a_in[0].exp->tev.a_range != 0 &&
+                    arg0->tev.a_in[0].exp->tev.a_clamp != 1)
+                {
                     goto end_aa;
                 }
             }
@@ -1317,7 +1300,8 @@ merge_aa:
                 {
                     goto end_aa;
                 }
-                if (!CalcScale(arg0->tev.a_scale, child->tev.a_scale, &new_scale))
+                if (!CalcScale(arg0->tev.a_scale, child->tev.a_scale,
+                               &new_scale))
                 {
                     goto end_aa;
                 }
