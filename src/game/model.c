@@ -1,10 +1,10 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include <game/hsd/jobj.h>
 #include <game/model.h>
 #include <sysdolphin/baselib/aobj.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/dobj.h>
-#include <game/hsd/jobj.h>
 #include <sysdolphin/baselib/mtx.h>
 #include <sysdolphin/baselib/pobj.h>
 
@@ -16,35 +16,21 @@ s32 fn_800A56B8(s32 model_index, s32 kind);
 void* fn_8009F4EC(s32 index);
 void fn_800A1A78(void);
 void fn_800A1A9C(void);
+s32 fn_8009D914(void); /* retraces per logic frame */
 
-/* Functions of this unit that are called before their definition. */
-s32 fn_8009D914(void);
+/* Functions of this unit that are not matched yet. */
+HSD_CObj* fn_8009AF34(SceneData* scene_data);
+HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*));
 HSD_JObj* fn_8009AE68(SceneData* scene_data);
-s32 fn_80098618(ModelSlot* m, s32 set, f32 frame, f32 rate);
-void fn_800982DC(ModelSlot* m, f32 rate);
-s32 fn_80098130(ModelSlot* m);
-extern s32 lbl_801BA9A8;
 s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
                 void* cb, s32 cb_data, s32 arg11, void* arg12);
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
                 void* cb, s32 cb_data, s32 arg11, s32 arg12);
-extern GXColor lbl_8018C13C;
 void fn_80098C28(s32 arg);
-void fn_80098C0C(void);
-void fn_800981DC(HSD_AObj* aobj, f32* args);
-void fn_80098158(HSD_Type type, void* obj, f32 rewind, f32 end, f32 frame, f32 rate);
-void fn_800981B0(ModelSlot* m, f32 rewind, f32 end, f32 frame, f32 rate);
-s32 fn_80098308(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 rate);
-HSD_CObj* fn_8009AF34(SceneData* scene_data);
-s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 rate);
-s32 fn_800970D0(s32 slot);
-void fn_80095500(void* dst, void* src, u32 size);
-HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*));
-s32 fn_80097C08(ModelSlot* m, s32 set);
-f32 fn_80098058(f32 a, f32 wa, f32 b, f32 wb);
-f32 fn_80098124(f32 a, f32 wa, f32 b, f32 wb);
-s32 fn_80096C38(s32 slot);
-HSD_JObj* fn_80095694(s32 slot, s32 index);
+
+extern s32 lbl_801BA9A8;
+extern s32 lbl_801BA9AC;
+extern GXColor lbl_8018C13C;
 
 s32 fn_80094F68(s32 slot)
 {
@@ -1854,7 +1840,17 @@ void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
     }
 }
 
+void fn_80098C0C(void)
+{
+    if (lbl_801BA9AC != 0) {
+        lbl_801BA9AC = 0;
+    }
+}
+
+/* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
 ModelAux g_model_aux[MODEL_AUX_COUNT];
-GXColor lbl_8018C13C = { 0x80, 0x80, 0x80, 0x80 };
+s32 lbl_801BA9AC;
 s32 lbl_801BA9A8;
+
+GXColor lbl_8018C13C = { 0x80, 0x80, 0x80, 0x80 };
