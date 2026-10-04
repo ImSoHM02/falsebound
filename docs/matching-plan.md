@@ -1,6 +1,6 @@
 # Game code matching plan
 
-Status: **proposed, waiting for the user's approval** (2026-10-04). Don't start matching game code until the user approves it or changes it.
+Status: **approved by the user (2026-10-04).** Start with step 1 (calibration), then follow the order below.
 
 ## Scope
 
