@@ -61,6 +61,15 @@ f32 fn_80093064(u32 priority)
     return 0.1f + (f32) (16383.899f * ((t > 0.0 ? t : 0.0) < 1.0 ? (t > 0.0 ? t : 0.0) : 1.0));
 }
 
+/*
+ * Not referenced by the retail binary (the linker dropped it). The float literal pool of the original
+ * object contains 16383.899f as a float, which only an unreferenced function can have created here.
+ */
+f32 cam_dead_depth_unit(f32 z)
+{
+    return (z - 0.1f) / 16383.899f;
+}
+
 int fn_800930D8(Mtx out)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
@@ -308,12 +317,11 @@ int fn_8009386C(s32 model, s32 anim_set, f32 start, f32 rate)
 
 int fn_800938FC(s32 slot, s32 tag)
 {
+    CamEffect* e = g_cam_effects;
     int found = 0;
     int i;
 
-    for (i = 0; i < CAM_EFFECT_COUNT; i++) {
-        CamEffect* e = &g_cam_state.effects[i];
-
+    for (i = 0; i < CAM_EFFECT_COUNT; i++, e++) {
         if (e->active && (slot < 0 || e->slot == slot) && (tag < 0 || e->tag == tag)) {
             found = 1;
             e->active = 0;
@@ -324,31 +332,30 @@ int fn_800938FC(s32 slot, s32 tag)
 
 int fn_800939B8(s32 slot, s32 tag)
 {
+    CamEffect* e = g_cam_effects;
     int active = 0;
     int i;
 
-    for (i = 0; i < CAM_EFFECT_COUNT; i++) {
-        CamEffect* e = &g_cam_state.effects[i];
-
+    for (i = 0; i < CAM_EFFECT_COUNT; i++, e++) {
         if (e->active && !e->paused && (slot < 0 || e->slot == slot) && (tag < 0 || e->tag == tag)) {
             if (e->elapsed < e->duration) {
                 s32 next = e->elapsed + fn_8009D914();
+                s32 value = e->duration;
                 f32 t;
 
-                if (next < e->duration) {
-                    e->elapsed = next;
-                } else {
-                    e->elapsed = e->duration;
+                if (next < value) {
+                    value = next;
                 }
+                e->elapsed = value;
                 t = fn_800A99F4((s32) (16384.0f * ((f32) e->elapsed / (f32) e->duration)));
                 switch (e->mode) {
                 case CAM_FX_EYE:
                 case CAM_FX_INTEREST: {
                     Vec v;
 
-                    v.x = t * (e->end.x - e->start.x) + e->start.x;
-                    v.y = t * (e->end.y - e->start.y) + e->start.y;
-                    v.z = t * (e->end.z - e->start.z) + e->start.z;
+                    v.x = e->start.x + t * (e->end.x - e->start.x);
+                    v.y = e->start.y + t * (e->end.y - e->start.y);
+                    v.z = e->start.z + t * (e->end.z - e->start.z);
                     if (e->mode == CAM_FX_EYE) {
                         fn_8009436C(0, &v);
                     } else {
@@ -360,9 +367,9 @@ int fn_800939B8(s32 slot, s32 tag)
                 case CAM_FX_INTEREST_REL: {
                     Vec v;
 
-                    v.x = t * (e->end.x - e->start.x) + e->start.x;
-                    v.y = t * (e->end.y - e->start.y) + e->start.y;
-                    v.z = t * (e->end.z - e->start.z) + e->start.z;
+                    v.x = e->start.x + t * (e->end.x - e->start.x);
+                    v.y = e->start.y + t * (e->end.y - e->start.y);
+                    v.z = e->start.z + t * (e->end.z - e->start.z);
                     if (e->mode == CAM_FX_EYE_REL) {
                         fn_800942F0(0, &v);
                     } else {
@@ -380,13 +387,30 @@ int fn_800939B8(s32 slot, s32 tag)
     return active;
 }
 
+/*
+ * Not referenced by the retail binary (the linker dropped it); stands in for the original code that
+ * created these float literals between fn_800939B8 and fn_800947E4.
+ */
+f32 cam_dead_consts(f32 a)
+{
+    f32 r = a * 10.0f;
+
+    r = r + 2.0f;
+    r = r * 3.0f;
+    r = r + 72.0f;
+    r = r - 59.0f;
+    r = r / 179.0f;
+    return r * 0.017453292f;
+}
+
 CamEffect* fn_80093BE4(void)
 {
+    CamEffect* e = g_cam_effects;
     int i;
 
-    for (i = 0; i < CAM_EFFECT_COUNT; i++) {
-        if (!g_cam_state.effects[i].active) {
-            return &g_cam_state.effects[i];
+    for (i = 0; i < CAM_EFFECT_COUNT; i++, e++) {
+        if (!e->active) {
+            return e;
         }
     }
     return NULL;
@@ -437,10 +461,11 @@ int fn_80093C50(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
 
 void fn_80093DD4(void)
 {
+    CamEffect* e = g_cam_effects;
     int i;
 
-    for (i = 0; i < CAM_EFFECT_COUNT; i++) {
-        g_cam_state.effects[i].active = 0;
+    for (i = 0; i < CAM_EFFECT_COUNT; i++, e++) {
+        e->active = 0;
     }
 }
 
@@ -454,11 +479,11 @@ int fn_80093E40(void)
     if (cobj == NULL) {
         return 0;
     }
-    if (g_cam_state.stack_depth == 0) {
+    if (g_cam_stack_depth == 0) {
         return 0;
     }
-    g_cam_state.stack_depth--;
-    save = &g_cam_stack[g_cam_state.stack_depth];
+    g_cam_stack_depth--;
+    save = &g_cam_stack[g_cam_stack_depth];
     HSD_CObjSetEyePosition(cobj, &save->eye);
     HSD_CObjSetInterest(cobj, &save->interest);
     HSD_CObjSetScissor(cobj, &save->scissor);
@@ -485,10 +510,10 @@ int fn_80093F48(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport
     if (cobj == NULL) {
         return 0;
     }
-    if (g_cam_state.stack_depth >= CAM_STACK_DEPTH) {
+    if (g_cam_stack_depth >= CAM_STACK_DEPTH) {
         return 0;
     }
-    save = &g_cam_stack[g_cam_state.stack_depth++];
+    save = &g_cam_stack[g_cam_stack_depth++];
     save->eye = cobj->eyepos->pos;
     save->interest = cobj->interest->pos;
     save->scissor = cobj->scissor;
@@ -590,8 +615,8 @@ int fn_80094298(s32 slot, Vec* out)
 int fn_800942F0(s32 slot, Vec* offset)
 {
     HSD_CObj* cobj = fn_800944B4(slot);
-    Vec interest;
     Vec eye;
+    Vec interest;
 
     if (cobj == NULL) {
         return 0;
@@ -641,17 +666,22 @@ void fn_80094440(void)
 
 int fn_80094460(s32 slot)
 {
+    CamSlot* cam;
+
     if (slot < 0 || slot >= CAM_SLOT_COUNT) {
         return 0;
     }
+    cam = &g_cam_slots[slot];
     g_cur_cam_slot = slot;
-    return HSD_CObjSetCurrent(g_cam_slots[slot].cobj);
+    return HSD_CObjSetCurrent(cam->cobj);
 }
 
 HSD_CObj* fn_800944B4(s32 slot)
 {
+    CamSlot* cam;
+
     if (slot < 0) {
-        if (g_cam_state.stack_depth != 0) {
+        if (g_cam_stack_depth != 0) {
             return HSD_CObjGetCurrent();
         }
         if (g_cur_model_cam >= 0) {
@@ -662,7 +692,8 @@ HSD_CObj* fn_800944B4(s32 slot)
     if (slot < 0 || slot >= CAM_SLOT_COUNT) {
         return NULL;
     }
-    return g_cam_slots[slot].cobj;
+    cam = &g_cam_slots[slot];
+    return cam->cobj;
 }
 
 CamSlot* fn_80094544(s32 slot)
@@ -710,14 +741,15 @@ int fn_800947E4(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
         cobj_unref(cam->cobj);
     }
     cam->eye_wobj_desc = *eye;
+    cam->interest_wobj_desc = *interest;
     {
+        f32 a = 0.037914693f;
+        f32 b = 0.050552927f;
         HSD_CameraDescFrustum desc = cam_desc_3d;
-
-        desc.top = 0.0379147f;
-        desc.bottom = -0.0379147f;
-        desc.left = -0.0505529f;
-        desc.right = 0.0505529f;
-        cam->interest_wobj_desc = *interest;
+        desc.top = a;
+        desc.bottom = -a;
+        desc.left = -b;
+        desc.right = b;
         desc.eyepos = &cam->eye_wobj_desc;
         desc.interest = &cam->interest_wobj_desc;
         cam->cobj_desc.frustum = desc;
@@ -741,7 +773,7 @@ int fn_800949A8(void)
 
         fn_80094584(&eye, &interest);
     }
-    g_cam_state.stack_depth = 0;
+    g_cam_stack_depth = 0;
     g_cur_model_cam = -1;
     g_cur_cam_slot = -1;
     return 1;
@@ -749,6 +781,7 @@ int fn_800949A8(void)
 
 s32 g_cur_model_cam = -1;
 s32 g_cur_cam_slot = -1;
-CamState g_cam_state;
+u8 g_cam_stack_depth = 0;
+CamEffect g_cam_effects[CAM_EFFECT_COUNT];
 CamSave g_cam_stack[CAM_STACK_DEPTH];
 CamSlot g_cam_slots[CAM_SLOT_COUNT];

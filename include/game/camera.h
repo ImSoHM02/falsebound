@@ -37,8 +37,8 @@ typedef enum CamEffectMode {
 } CamEffectMode;
 
 /*
- * One timed camera move, 0x20 bytes, eight of them at 0x801B9AF8
- * (CamState.effects). fn_80093C50 starts one, fn_800939B8 advances all of them
+ * One timed camera move, 0x20 bytes, eight of them at 0x801B9AF4
+ * (g_cam_effects). fn_80093C50 starts one, fn_800939B8 advances all of them
  * once per frame by the number of retraces the previous frame took
  * (fn_8009D914), eased with the sine table of fn_800A99F4.
  */
@@ -74,17 +74,11 @@ typedef struct CamSave {
 } CamSave;                    /* size 0x330 */
 GAME_STATIC_ASSERT(assert_sizeof_CamSave, sizeof(CamSave) == 0x330);
 
-/* Stack depth and the effect table, one object at 0x801B9AF0 (0x104 bytes). */
-typedef struct CamState {
-    /* 0x000 */ u8 stack_depth;
-    /* 0x004 */ CamEffect effects[CAM_EFFECT_COUNT];
-} CamState;                  /* size 0x104 */
-GAME_STATIC_ASSERT(assert_sizeof_CamState, sizeof(CamState) == 0x104);
-
 /* The model-archive camera in use (0..0x27, -1 = none) and the selected slot (-1 = none). */
 extern s32 g_cur_model_cam;
 extern s32 g_cur_cam_slot;
-extern CamState g_cam_state;
+extern u8 g_cam_stack_depth;
+extern CamEffect g_cam_effects[CAM_EFFECT_COUNT];
 extern CamSave g_cam_stack[CAM_STACK_DEPTH];
 extern CamSlot g_cam_slots[CAM_SLOT_COUNT];
 
