@@ -439,6 +439,17 @@ int fn_800A90AC(int kind, int id, int priority, int force)
     return 1;
 }
 
+/*
+ * Stand-in for a function the linker stripped (fakematch class, docs/hard-functions.md): the original
+ * unit's .rodata has the string "%sduel2.str" between the strings of fn_800A90AC and fn_800A9830.
+ * Nothing in main.dol uses it and the file is not on the disc (a development-time loose file name
+ * built like the loose-file path above), so the compiler needs a first user here to place it.
+ */
+int effect_module_dead_str(char* buf)
+{
+    return snprintf(buf, DVD_PATH_MAX, "%sduel2.str", lbl_801BF220.dir);
+}
+
 int fn_800A93E0(int kind, int id)
 {
     BOOL level;
