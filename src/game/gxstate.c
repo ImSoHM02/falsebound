@@ -1,6 +1,8 @@
 #include <dolphin/gx.h>
 #include <game/gxstate.h>
 #include <game/sys_init.h>
+#include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/state.h>
 
 /* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
 const GameBlend lbl_800EC928[5] = { { 1, 4, 5, 0 }, { 1, 4, 1, 0 }, { 3, 1, 1, 0 }, { 1, 3, 0, 0 }, { 0, 0, 0, 0 } };
@@ -28,6 +30,7 @@ const GXColor lbl_800EC9DC = { 0, 0, 0, 0 };
 
 /* Functions of units that are not matched yet. */
 f32 fn_80093064(u32 layer);
+void fn_8008FC38(void);
 void fn_800A0C3C(GfxPrim* prim);
 
 /* Functions of this unit used before their definition. */
@@ -39,6 +42,11 @@ void fn_800A04A0(s32 color);
 void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
 u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
 u8* fn_800A0B60(u8* dst, u8* src, u32 halfwords);
+void fn_800A1A78(void);
+void fn_800A1A9C(void);
+f32 (*fn_800A1C78(s32 i))[4];
+u8* fn_800A1D40(u8* dst, u8* src, u32 words);
+f32 (*fn_800A1DC4(s32 i))[4];
 
 /* Shadow copies of GX state. */
 u8 lbl_801BBD38;
@@ -61,6 +69,7 @@ u8 lbl_801BBD58[4];
 u8 lbl_801BBD5C[4];
 GameTevIn lbl_801BBD60[4];
 GXColor lbl_801BBD70;
+GfxState lbl_801BBD74;
 
 /* Initialised data. */
 u8 lbl_8018C338 = 5;
@@ -68,6 +77,7 @@ u8 lbl_8018C339 = 5;
 
 /* Bss of the unit. */
 GameTexBuf* lbl_801BC07C[4];
+GfxOT lbl_801BC08C;
 
 /*
  * The original unit has an earlier function that the linker stripped: it
@@ -98,6 +108,7 @@ void gxstate_bss_order(void)
     lbl_801BBD5C[0] = 0;
     lbl_801BBD60[0].c_op = 0;
     lbl_801BBD70.r = 0;
+    lbl_801BBD74.pos_mode = 0;
 }
 
 GameTevIn fn_8009F10C(s32 mode, s32 a, s32 b)
@@ -1037,4 +1048,242 @@ void fn_800A1774(s32 vtxColor)
         GXSetChanCtrl(GX_COLOR1A1, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_NONE, GX_AF_NONE);
         lbl_801BBD38 = vtxColor;
     }
+}
+
+void fn_800A181C(GfxPrim* node)
+{
+    GfxState* st = &lbl_801BBD74;
+    GfxCmd* cmd;
+
+    switch (node->flags & 0xF) {
+    case 0xA: {
+        GfxPrim* p = (GfxPrim*)GFX_PRIM_DATA(node);
+
+        while (p->flags != 0xF) {
+            fn_800A181C(p);
+            p = (GfxPrim*)((u8*)p + p->tag);
+        }
+        break;
+    }
+    case 8:
+        cmd = (GfxCmd*)node;
+        if (cmd->fn != NULL) {
+            if (st->in_3d == 0) {
+                fn_800A1A78();
+                st->in_3d = 1;
+            }
+            cmd->fn(cmd->arg);
+        }
+        break;
+    case 9:
+        cmd = (GfxCmd*)node;
+        if (cmd->fn != NULL) {
+            if (st->in_3d != 0) {
+                fn_800A1A9C();
+                st->in_3d = 0;
+            }
+            cmd->fn(cmd->arg);
+        }
+        break;
+    case 0xF:
+        break;
+    default:
+        if (st->in_3d != 0) {
+            fn_800A1A9C();
+            st->in_3d = 0;
+        }
+        fn_800A0C3C(node);
+        break;
+    }
+}
+
+void fn_800A1940(GfxOT* ot)
+{
+    GfxPrim* node = (GfxPrim*)((u8*)ot->buckets + (((1 << ot->shift) - 1) << 3));
+    GfxPrim* next;
+
+    do {
+        next = node->next;
+        fn_800A181C(node);
+        node = next;
+    } while (next != (GfxPrim*)-1);
+}
+
+GfxOT* fn_800A1998(void)
+{
+    return &lbl_801BC08C;
+}
+
+void fn_800A19A4(GfxOT* ot, GfxBucket* table, s32 shift)
+{
+    s32 n = 1 << shift;
+    u8* b;
+    GfxPrim* p;
+
+    ot->shift = shift;
+    ot->buckets = table;
+    b = (u8*)table + ((n - 1) << 3);
+    while (--n != 0) {
+        p = (GfxPrim*)b;
+        p->flags = 0xF;
+        p->tag = 0;
+        p->count_m1 = 0;
+        p->tex_layers = 0;
+        p->next = (GfxPrim*)(b - 8);
+        b -= 8;
+    }
+    p = (GfxPrim*)b;
+    p->flags = 0xF;
+    p->tag = 0;
+    p->count_m1 = 0;
+    p->tex_layers = 0;
+    p->next = (GfxPrim*)-1;
+}
+
+void fn_800A1A44(s32 flush)
+{
+    if (flush != 0) {
+        fn_800A1940(&lbl_801BC08C);
+    }
+    fn_800A1A78();
+}
+
+void fn_800A1A78(void)
+{
+    HSD_StateInvalidate(-1);
+}
+
+void fn_800A1A9C(void)
+{
+    s32 i;
+
+    GXSetCullMode(GX_CULL_NONE);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    for (i = 0; i < 4; i++) {
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0 + i, GX_TEX_ST, GX_F32, 0);
+    }
+    GXSetNumChans(1);
+    fn_800A1774(-1);
+    fn_800A16CC(NULL);
+    for (i = 0; i < 8; i++) {
+        GXLoadPosMtxImm(fn_800A1DC4(i), lbl_800EC96C[i]);
+    }
+    for (i = 0; i < 8; i++) {
+        GXLoadTexMtxImm(fn_800A1C78(i), lbl_800EC98C[i], GX_MTX2x4);
+    }
+    fn_800A166C(-1);
+    fn_800A15B8(-1);
+    for (i = 0; i < 4; i++) {
+        fn_800A14A4(i, NULL);
+        fn_800A1388(i, -1, -1);
+        fn_800A06A8(i, NULL);
+    }
+    for (i = 0; i < 4; i++) {
+        fn_800A0600(i, -1, -1);
+    }
+    fn_800A04A0(-1);
+    fn_800A0320(-1);
+    fn_800A0020(-1);
+    fn_8009FF78(-1, -1);
+    fn_8009FF10(-1);
+    fn_800A130C(-1);
+    fn_800A124C(NULL);
+    GXEnableTexOffsets(GX_TEXCOORD0, 1, 1);
+    fn_800A011C(-1, -1);
+    fn_800A0074(-1, -1);
+}
+
+f32 (*fn_800A1C78(s32 i))[4]
+{
+    GfxState* st = &lbl_801BBD74;
+
+    if (i < 0 || i >= 8) {
+        return NULL;
+    }
+    return st->tex[i];
+}
+
+s32 fn_800A1CA8(s32 i, Mtx m, s32 load)
+{
+    GfxState* st = &lbl_801BBD74;
+
+    if (i < 0 || i >= 8) {
+        return 0;
+    }
+    if (load != 0) {
+        GXLoadTexMtxImm(m, lbl_800EC98C[i], GX_MTX2x4);
+    }
+    fn_800A1D40((u8*)st->tex[i], (u8*)m, 0xC);
+    return 1;
+}
+
+u8* fn_800A1D40(u8* dst, u8* src, u32 words)
+{
+    u32* d = (u32*)dst;
+    u32* s = (u32*)src;
+
+    while (words-- != 0) {
+        *d++ = *s++;
+    }
+    return (u8*)d;
+}
+
+f32 (*fn_800A1DC4(s32 i))[4]
+{
+    GfxState* st = &lbl_801BBD74;
+
+    if (i < 0 || i >= 8) {
+        return NULL;
+    }
+    return st->pos[i];
+}
+
+s32 fn_800A1DF0(s32 i, Mtx m, s32 load)
+{
+    GfxState* st = &lbl_801BBD74;
+
+    if (i < 0 || i >= 8) {
+        return 0;
+    }
+    if (load != 0) {
+        GXLoadPosMtxImm(m, lbl_800EC96C[i]);
+    }
+    fn_800A1D40((u8*)st->pos[i], (u8*)m, 0xC);
+    return 1;
+}
+
+void fn_800A1E80(s32 init)
+{
+    Mtx cam;
+    Mtx flip;
+    Mtx ident;
+    s32 i;
+    GfxState* st = &lbl_801BBD74;
+
+    if (init != 0) {
+        fn_8008F7AC(game_arena_base, game_arena_base + 0xC0000);
+        fn_800A19A4(&lbl_801BC08C, (GfxBucket*)(game_arena_base + 0xC0000), 12);
+    }
+    fn_8008FC38();
+    PSMTXIdentity(ident);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), cam);
+    PSMTXIdentity(flip);
+    flip[1][1] *= -1.0f;
+    flip[2][2] *= -1.0f;
+    fn_800A1DF0(0, cam, 0);
+    fn_800A1DF0(1, ident, 0);
+    fn_800A1DF0(2, flip, 0);
+    for (i = 3; i < 8; i++) {
+        fn_800A1DF0(i, ident, 0);
+    }
+    st->pos_mode = 3;
+    for (i = 0; i < 8; i++) {
+        fn_800A1CA8(i, ident, 0);
+    }
+    st->tex_mode = 1;
+    fn_800A1A9C();
+    st->in_3d = 0;
 }

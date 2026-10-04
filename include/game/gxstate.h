@@ -15,6 +15,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
+#include <dolphin/mtx.h>
 
 /*
  * TEV combiner inputs of one stage (colour a..d, alpha a..d) packed in 32
@@ -159,18 +160,22 @@ typedef struct GfxPrimTex {
 } GfxPrimTex;
 
 /*
- * Ordering table the HUD submits prims to: 1 << shift buckets of {tail, head}
- * pairs, drawn bucket by bucket when the frame is flushed.
+ * Ordering table the HUD submits prims to: 1 << shift buckets of 8 bytes.
+ * Every bucket starts like an empty prim (header word with type 0xF, then
+ * the next pointer); the buckets are chained from the highest index down to
+ * index 0 and a sentinel (next = -1) sits in front of bucket 0, so a walk
+ * from the last bucket visits the prims of the highest bucket first.
  */
 typedef struct GfxBucket {
-    GfxPrim* tail;
-    GfxPrim* head;
+    u32 hdr;
+    GfxPrim* next;
 } GfxBucket;
 
 typedef struct GfxOT {
     /* 0x00 */ GfxBucket* buckets;
     /* 0x04 */ s32 shift;
-} GfxOT;
+    /* 0x08 */ u32 unk8;
+} GfxOT; /* size 0xC, one instance at 0x801BC08C */
 
 /* A deferred call recorded in the command list (prim type 9): fn(arg) runs when the list is flushed. */
 typedef struct GfxCmd {
@@ -178,6 +183,15 @@ typedef struct GfxCmd {
     void (*fn)(u32);
     u32 arg;
 } GfxCmd; /* size 0x18 */
+
+/* The matrices the HUD layer shadows (0x801BBD74, 0x308 bytes). */
+typedef struct GfxState {
+    /* 0x000 */ Mtx pos[8];
+    /* 0x180 */ Mtx tex[8];
+    /* 0x300 */ u8 pos_mode;
+    /* 0x301 */ u8 tex_mode;
+    /* 0x304 */ s32 in_3d; /* non-zero while HSD state code ran since the last 2D draw */
+} GfxState;               /* size 0x308 */
 
 s32 fn_8009F43C(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d);
 s32 fn_8009F4A0(GfxPrim* prim, s32 slot, u32 arg);
