@@ -32,6 +32,7 @@ Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2
 
 ## Inlining
 
+- **Register-only swap from a loop-carried value that neither hand edits nor the permuter can move?** Try moving the tail of the function into a `static inline` helper that takes the live values as parameters. `GXFrameBuf.c`'s `GXSetDispCopyYScale` matched in one step this way (the later SDK's `GXGetNumXfbLines` sits in the same place), after about 150 hand variants and about 6,300 permuter iterations failed. The permuter has no gradient when the whole allocation must flip at once.
 - **Two instructions swapped and nothing else?** The original may have wrapped that logic in a `static inline` helper. Operand order, ternary vs if/else and result variables didn't change scheduling in `bytecode.c`'s atan2 case; an inline helper did.
 
 - **If the original has far fewer functions than Melee's version of a file, the missing helpers were probably inlined.** In `ar.c`, plain `static` DMA helpers were inlined by `-inline auto` with no `inline` keyword. Many callee-saved registers (`stmw r14`) and repeated base-register offsets in a big function are the sign.
