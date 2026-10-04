@@ -192,11 +192,17 @@ int fn_800911B8(int max, u16* out, int index)
 
 int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing)
 {
+    int gw;
+    u32 code;
+    int i;
+    u16 raw;
     TextState* ts = &text_state;
+    f32 cw;
+    f32 ch;
+    f32 unit;
     f32 cx = 0.0f;
     f32 maxw = 0.0f;
     f32 height = 0.0f;
-    int i;
 
     if (w == NULL && h == NULL) {
         return 0;
@@ -211,16 +217,12 @@ int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spaci
         return 0;
     }
     for (i = 0; i < count; i++) {
-        int code = *codes++;
-        int gw = 24;
-        f32 cw;
-        f32 ch;
-        f32 unit;
-
-        if (code & 0x2000) {
+        raw = *codes++;
+        code = raw & 0x1FFF;
+        gw = 24;
+        if (raw & 0x2000) {
             gw = 12;
         }
-        code &= 0x1FFF;
         cw = (f32) gw;
         unit = cw / 24.0f;
         if (sx >= 0.0f) {
@@ -245,10 +247,7 @@ int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spaci
         return 0;
     }
     maxw += spacing;
-    if (sy >= 0.0f) {
-    } else {
-        sy = 24.0f;
-    }
+    sy = (sy >= 0.0f) ? sy : 24.0f;
     height += sy;
     if (w != NULL) {
         *w = maxw;
