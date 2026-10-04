@@ -16,7 +16,7 @@ Date: 2026-10-02. Tools: decomp-toolkit (dtk) 1.8.4. Scratch analysis output liv
 The ISO does **not** match Redump's hash. The size is identical and the unused padding contains junk data rather than zeros, so this is most likely a different dumper or a conversion (for example NKit), not a damaged disc. The decomp only depends on `main.dol`, so its SHA-1 above is the build target. It would still be worth checking that hash against a Redump-verified dump.
 
 Disc contents (extracted to `orig/GYFEA4/`, gitignored): 184 files, about 559 MB.
-- **No REL modules.** All code is in a single `main.dol` (1.55 MiB).
+- **No separate REL files, but there are REL modules inside archives.** `main.dol` (1.55 MiB) holds the main program. Type recovery (2026-10-04) found that effect code is loaded at runtime from REL modules packed inside `effect/*_MODULE.MRG` (`B_MODULE.MRG` about 6 MB, `Z_MODULE.MRG` about 10 MB), via `OSLink` in the loader at `0x800A90AC`. That code is not yet extracted, split or counted in progress. See `docs/game-structs.md`.
 - `.MRG` archives (62), `.lsc` script files (56, e.g. `J01.lsc`; probably mission/level scripts), `.dat`/`.DAT` map data, `.tpl` textures, `.thp` movies, and `.pac` sound banks in `sd_intr/` and `sd_strm/`.
 
 ## main.dol layout
