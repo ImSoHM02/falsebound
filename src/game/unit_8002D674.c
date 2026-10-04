@@ -88,6 +88,7 @@ u32 fn_8009D960(void);
 
 static void hub_draw_icons(HubScene* hh);
 static void hub_draw_bg(HubScene* hh);
+static void hub_draw_info(HubScene* hw);
 static void hub_init_icons(HubScene* p);
 
 /* .bss: the compiler lays the objects out in reverse order of definition (-inline deferred). */
@@ -201,24 +202,24 @@ void fn_8002F4F4(void)
     u32 frame = fn_8009D960();
     GXColor col = { 0x80, 0x80, 0x80, 0x00 };
     int i;
+    HubScene* q;
+    HubScene* w;
 
     h->bg.image = fn_8008FC84(h->bg.group, h->bg.index, h->bg.sub);
     hub_draw_bg(h);
-    hub_draw_icons(h);
+    hub_draw_icons(q = &g_hub);
     if (TestBit(hub_panel[1 - hub_panel_cur].flags, 0x1F)) {
-        {
-            s32* pi = hub_panel[0].icon;
-            s32* pl = hub_panel[0].len;
-            u16* pm = hub_panel[0].msg;
-            int idx = 1 - hub_panel_cur;
-            for (i = 0; i < 6; i++) {
-                *(s32*)((u8*)pi + idx * 0x58 + i * 4) = 0;
-                *(s32*)((u8*)pl + idx * 0x58 + i * 4) = 0;
-                *(u16*)((u8*)pm + idx * 0x58 + i * 2) = 0;
-            }
+        s32* pi = hub_panel[0].icon;
+        s32* pl = hub_panel[0].len;
+        u16* pm = hub_panel[0].msg;
+        int idx = 1 - hub_panel_cur;
+        for (i = 0; i < 6; i++) {
+            *(s32*)((u8*)pi + idx * 0x58 + i * 4) = 0;
+            *(s32*)((u8*)pl + idx * 0x58 + i * 4) = 0;
+            *(u16*)((u8*)pm + idx * 0x58 + i * 2) = 0;
         }
         if (h->mode == 2) {
-            fn_8002BBE4(&hub_panel[1 - hub_panel_cur], 1, 0, 0xAA);
+            fn_8002BBE4(&hub_panel[idx], 1, 0, 0xAA);
             if (hub_panel[0].len[1] == hub_panel[1].len[1] && hub_panel[0].icon[1] == hub_panel[1].icon[1]
                 && hub_panel[0].msg[1] == hub_panel[1].msg[1]) {
                 hub_panel[0].flags |= 0x200000;
@@ -295,18 +296,7 @@ void fn_8002F4F4(void)
         fn_8002CBC8(&h->ui_alpha, 0, 0x10);
     }
     if (TestBit(h->info_flags, 0)) {
-        GXColor icol = { 0x80, 0x80, 0x80, 0x00 };
-        if (TestBit(h->info_flags, 14) && !fn_8002CC58(&h->info_alpha, 0x80, 0x10)) {
-            h->info_flags &= ~0x4000;
-        }
-        if (TestBit(h->info_flags, 15) && !fn_8002CBC8(&h->info_alpha, 0, 0x10)) {
-            h->info_flags &= ~0x8000;
-            h->info_flags &= ~1;
-        }
-        fn_800ACB0C(1, (f32)h->info_x, (f32)h->info_y, (f32)h->info_w, (f32)h->info_h, h->info_alpha);
-        icol.a = h->info_alpha;
-        icol.b = 0x10;
-        fn_8002C2B0(h->info_x + 8, h->info_y + 8, 3, 0x11, 0x18, &icol, 0x5C5);
+        hub_draw_info(w = &g_hub);
     }
     if (TestBit(h->opt_flags, 0)) {
         fn_8002D8F8();
@@ -320,6 +310,24 @@ void fn_8002F4F4(void)
     if (h->mode == 1) {
         fn_8009E26C();
     }
+}
+
+/* The info window (message 0x583 in a frame): fades in and out and draws itself. */
+static void hub_draw_info(HubScene* hw)
+{
+    GXColor icol = { 0x80, 0x80, 0x80, 0x00 };
+
+    if (TestBit(hw->info_flags, 14) && !fn_8002CC58(&hw->info_alpha, 0x80, 0x10)) {
+        hw->info_flags &= ~0x4000;
+    }
+    if (TestBit(hw->info_flags, 15) && !fn_8002CBC8(&hw->info_alpha, 0, 0x10)) {
+        hw->info_flags &= ~0x8000;
+        hw->info_flags &= ~1;
+    }
+    fn_800ACB0C(1, (f32)hw->info_x, (f32)hw->info_y, (f32)hw->info_w, (f32)hw->info_h, hw->info_alpha);
+    icol.a = hw->info_alpha;
+    icol.b = 0x10;
+    fn_8002C2B0(hw->info_x + 8, hw->info_y + 8, 3, 0x11, 0x18, &icol, 0x5C5);
 }
 
 /* Draws the background picture. */
@@ -354,8 +362,8 @@ static void hub_init_icons(HubScene* p)
 /* Pulses the location icons and draws the ones the story has switched on. */
 static void hub_draw_icons(HubScene* hh)
 {
-    int i;
     HubIcon* ic;
+    int i;
 
     if (fn_8009D960() % 30 < 15) {
         fn_8002CBC8(&hh->blink, 0, 8);
@@ -364,14 +372,15 @@ static void hub_draw_icons(HubScene* hh)
     }
     hh->icon.color[3] = hh->blink;
     ic = lbl_80182330;
-    for (i = 0; i < HUB_ICON_COUNT; i++, ic++) {
+    i = 0;
+    for (; i < HUB_ICON_COUNT; i++, ic++) {
         if (TestBit(hh->icon_mask, i)) {
             GameTexImage** img = fn_8008FC84(0, 2, ic->image);
             hh->icon.image = img;
-            hh->icon.x = -320.0f + (f32)ic->x;
-            hh->icon.y = -240.0f + (f32)ic->y;
             hh->icon.w = (f32)(*img)->width;
             hh->icon.h = (f32)(*img)->height;
+            hh->icon.x = -320.0f + (f32)ic->x;
+            hh->icon.y = -240.0f + (f32)ic->y;
             fn_8002B1D4(&hh->icon);
         }
     }
