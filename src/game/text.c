@@ -261,6 +261,7 @@ int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spaci
 int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     TextState* ts = &text_state;
+    f32 cell;
     DrawQuad q;
     f32 cw;
     f32 ch;
@@ -321,6 +322,7 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
             f32 tw = (f32) (*image)[1];
             f32 th = (f32) (*image)[0];
 
+            cell = 24.0f;
             fn_8009F914(&q, image, 0);
             px = x + cx;
             py = y + cy;
@@ -329,7 +331,7 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
             q.tex0.u = (f32) col / tw;
             q.tex0.v = (f32) row / th;
             q.uv1.u = ((f32) col + fgw) / tw;
-            q.uv1.v = ((f32) row + 24.0f) / th;
+            q.uv1.v = ((f32) row + cell) / th;
             q.tex0.v = q.tex0.v + 1.0f / th;
             q.x1 = cw + px;
             q.y1 = ch + py;
