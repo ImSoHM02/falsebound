@@ -503,32 +503,17 @@ void GXSetCopyClamp(GXFBClamp clamp)
     SET_REG_FIELD(0x485, gx->cpTex, 1, 1, clmpB);
 }
 
-u32 GXSetDispCopyYScale(f32 vscale)
+/* Number of XFB lines produced by a copy whose EFB height field is `iht`
+ * (height - 1) and whose vertical scale is `iScale` (256 / vscale). The
+ * original has no standalone copy of this; it is inlined into
+ * GXSetDispCopyYScale. */
+static inline u32 GetNumXfbLines(u32 iht, u32 iScale)
 {
-    u8 enable;
-    u32 iScale;
-    u32 iht;
     u32 ht;
     u32 newHt;
-    u32 reg;
     u32 tmp;
 
-    CHECK_GXBEGIN(0x49B, "GXSetDispCopyYScale");
-
-    ASSERTMSGLINE(0x49D, vscale >= 1.0f,
-                  "GXSetDispCopyYScale: Vertical scale must be >= 1.0");
-
-    iScale = (u32) (256.0f / vscale) & 0x1FF;
-    enable = (iScale != 256);
     tmp = iScale;
-
-    reg = 0;
-    SET_REG_FIELD(0x4A6, reg, 9, 0, iScale);
-    SET_REG_FIELD(0x4A7, reg, 8, 24, 0x4E);
-    GX_WRITE_RAS_REG(reg);
-    gx->bpSent = 0;
-    SET_REG_FIELD(0x4AB, gx->cpDisp, 1, 10, enable);
-    iht = GET_REG_FIELD(gx->cpDispSize, 10, 10);
     ht = iht + 1;
     newHt = ((iht * 256) / iScale) + 1;
     if (iScale > 128 && iScale < 256) {
@@ -543,6 +528,31 @@ u32 GXSetDispCopyYScale(f32 vscale)
         newHt = 1024;
     }
     return newHt;
+}
+
+u32 GXSetDispCopyYScale(f32 vscale)
+{
+    u8 enable;
+    u32 iScale;
+    u32 iht;
+    u32 reg;
+
+    CHECK_GXBEGIN(0x49B, "GXSetDispCopyYScale");
+
+    ASSERTMSGLINE(0x49D, vscale >= 1.0f,
+                  "GXSetDispCopyYScale: Vertical scale must be >= 1.0");
+
+    iScale = (u32) (256.0f / vscale) & 0x1FF;
+    enable = (iScale != 256);
+
+    reg = 0;
+    SET_REG_FIELD(0x4A6, reg, 9, 0, iScale);
+    SET_REG_FIELD(0x4A7, reg, 8, 24, 0x4E);
+    GX_WRITE_RAS_REG(reg);
+    gx->bpSent = 0;
+    SET_REG_FIELD(0x4AB, gx->cpDisp, 1, 10, enable);
+    iht = GET_REG_FIELD(gx->cpDispSize, 10, 10);
+    return GetNumXfbLines(iht, iScale);
 }
 
 void GXSetCopyClear(GXColor clear_clr, u32 clear_z)
