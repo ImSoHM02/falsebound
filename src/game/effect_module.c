@@ -357,13 +357,13 @@ void fn_800A8F48(DvdRequest* req, int ok)
 int fn_800A90AC(int kind, int id, int priority, int force)
 {
     EffectModuleState* g = &lbl_801BF220;
+    char path[DVD_PATH_MAX];
     BOOL level;
     EffectModule* m;
     int prio;
     u8* dest;
     s32 size = -1;
     s32 offset = 0;
-    char path[DVD_PATH_MAX];
     int paused;
 
     if (kind < 0 || kind >= EFFECT_KIND_COUNT) {
@@ -443,10 +443,12 @@ int fn_800A93E0(int kind, int id)
 {
     BOOL level;
     EffectModule* m;
-    int count = 0;
-    int i = 0;
+    int count;
+    int i;
 
     level = OSDisableInterrupts();
+    count = 0;
+    i = 0;
     m = lbl_801BF220.modules;
     for (; i < EFFECT_MODULE_COUNT; i++, m++) {
         if (kind >= 0 && m->kind != kind) {
@@ -468,10 +470,15 @@ int fn_800A9498(int kind, int id)
 {
     BOOL level;
     EffectModule* m;
-    int count = 0;
+    int count;
 
     level = OSDisableInterrupts();
-    while ((m = fn_800A9700(kind, id, EFFECT_MODULE_IDLE)) != NULL) {
+    count = 0;
+    for (;;) {
+        m = fn_800A9700(kind, id, EFFECT_MODULE_IDLE);
+        if (m == NULL) {
+            break;
+        }
         m->state = EFFECT_MODULE_LINKED;
         count++;
     }
