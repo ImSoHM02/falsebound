@@ -18,8 +18,10 @@
 
 /*
  * The fog the game is currently using, one instance at 0x801BCA00 (.bss; the
- * unit's range is 0x80 bytes, the struct is 0x64 and the rest is padding up to
- * the next unit). The first member is the descriptor HSD_FogLoadDesc reads, the
+ * unit's .bss range is 0x80 bytes: fn_800A4F40 clears only the first 0x64 and no
+ * code reads past 0x64, and the next unit's .bss (card_data) starts at 0x801BCA80,
+ * so the tail is explicit padding to keep that address; an `align:32` hint on
+ * card_data's .bss in splits.txt would be the other way to get the same layout). The first member is the descriptor HSD_FogLoadDesc reads, the
  * second the optional screen-space adjustment it points at. Confidence: high
  * (every field is written by fn_800A4D38 and read by fn_800A4CD8).
  */
@@ -29,7 +31,8 @@ typedef struct GameFogState {
     /* 0x5C */ u8 stage_type;         /* the type as passed in (0..5), before the GXFogType mapping */
     /* 0x5D */ u8 pad[3];
     /* 0x60 */ HSD_Fog* fog;          /* the HSD fog object built from desc, NULL when fog is off */
-} GameFogState;                       /* size 0x64 */
+    /* 0x64 */ u8 unused[0x1C];       /* nothing touches it; pads the object to the unit's 0x80-byte .bss range, see below */
+} GameFogState;                       /* size 0x80 */
 
 extern GameFogState game_fog;
 
