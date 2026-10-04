@@ -710,18 +710,22 @@ int fn_8009E25C(void)
 
 int fn_8009E22C(int index)
 {
+    GameSysState* s = &g_sys;
+
     if (index < 0 || index >= 16) {
         return -1;
     }
-    return g_sys.debug_var[index];
+    return s->debug_var[index];
 }
 
 int fn_8009E1F8(int index, int value)
 {
+    GameSysState* s = &g_sys;
+
     if (index < 0 || index >= 16) {
         return 0;
     }
-    g_sys.debug_var[index] = value;
+    s->debug_var[index] = value;
     return 1;
 }
 
@@ -732,8 +736,10 @@ int fn_8009E1E8(void)
 
 void fn_8009E1C4(int level)
 {
-    if (level >= 0 && level < g_sys.debug_max[11]) {
-        g_sys.debug_var[11] = level;
+    GameSysState* s = &g_sys;
+
+    if (level >= 0 && level < s->debug_max[11]) {
+        s->debug_var[11] = level;
     }
 }
 
@@ -841,8 +847,8 @@ void fn_8009DD88(int disc)
         q.hdr.count_m1 = 1;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x99B;
-        q.hdr.flags |= 0x40000;
         q.hdr.next = NULL;
+        q.hdr.flags |= 0x40000;
         fn_8009FA6C(&q.hdr, 0);
         fn_8009FAD4(&q.hdr, 2);
         {
@@ -896,8 +902,8 @@ void fn_8009DB5C(void)
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x99B;
-    q.hdr.flags |= 0x40000;
     q.hdr.next = NULL;
+    q.hdr.flags |= 0x40000;
     fn_8009FA6C(&q.hdr, 0);
     fn_8009FAD4(&q.hdr, 2);
     {
@@ -1091,20 +1097,20 @@ void fn_8009D51C(int scene, int op)
     }
     fade = 0;
     switch (scene) {
-    case 6:
-        fade = 1;
-        break;
-    case 7:
-        break;
     case 8:
         if (fn_800CA814(0) == 0) {
             fade = 1;
         }
         break;
+    case 7:
+        break;
+    case 6:
+        fade = 1;
+        break;
     }
-    s->flag_fade_enabled = fade;
     s->next_op = 0;
     s->fade_state = 2;
+    s->flag_fade_enabled = fade;
     s->flag_fade_color = fn_800ACD48(2, 0) != 0;
     s->fade_level = 0;
     fn_8009C208(scene, 1);

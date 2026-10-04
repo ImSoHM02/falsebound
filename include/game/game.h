@@ -78,7 +78,7 @@ typedef struct GameSysState {
     /* 0x88 */ u8 debug_base[16];  /* number base used when editing debug_var[i] digit by digit */
     /* 0x98 */ u8 debug_digits[16];/* number of digits of debug_var[i] */
     /* 0xA8 */ s8 scene_stack[SCENE_STACK_MAX];     /* scene id per stack level */
-    /* 0xB0 */ s8 scene_stack_arg[SCENE_STACK_MAX]; /* per level argument (return value / debug-menu page) */
+    /* 0xB0 */ u8 scene_stack_arg[SCENE_STACK_MAX]; /* per level argument (return value / debug-menu page) */
     /* 0xB8 */ s8 prev_scene;      /* scene that was left by the last switch (read by fn_8009C110(-1)) */
     /* 0xB9 */ s8 cur_scene;       /* scene being updated this frame (fn_8009C110(0)); -2 while a switch is pending */
     /* 0xBA */ s8 next_scene;      /* target of the pending switch */
