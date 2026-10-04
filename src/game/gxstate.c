@@ -30,6 +30,37 @@ const GXColor lbl_800EC9DC = { 0, 0, 0, 0 };
 f32 fn_80093064(u32 layer);
 void fn_800A0C3C(GfxPrim* prim);
 
+/* Functions of this unit used before their definition. */
+void fn_8009FF10(s32 mode);
+void fn_800A0020(s32 dither);
+void fn_800A011C(s32 width, s32 offs);
+void fn_800A0320(s32 alpha);
+void fn_800A04A0(s32 color);
+u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
+u8* fn_800A0B60(u8* dst, u8* src, u32 halfwords);
+
+/* Shadow copies of GX state (initialised, so they come first in .bss / .data, in declaration order). */
+u8 lbl_801BBD38 = 0;
+u8 lbl_801BBD39 = 0;
+u8 lbl_801BBD3A = 0;
+u8 lbl_801BBD3B = 0;
+u8 lbl_801BBD3C = 0;
+u8 lbl_801BBD3D = 0;
+u8 lbl_801BBD3E = 0;
+u8 lbl_801BBD3F = 0;
+u8 lbl_801BBD40 = 0;
+u8 lbl_801BBD41 = 0;
+u8 lbl_801BBD42 = 0;
+u8 lbl_801BBD43 = 0;
+u16 lbl_801BBD44 = 0;
+u8 lbl_801BBD48[4];
+u8 lbl_801BBD4C[4];
+GameSwap lbl_801BBD50[4];
+
+/* Initialised data. */
+u8 lbl_8018C338 = 5;
+u8 lbl_8018C339 = 5;
+
 /* Bss of the unit. */
 GameTexBuf* lbl_801BC07C[4];
 
@@ -383,7 +414,7 @@ s32 fn_8009FB84(GXColor* color, f32 x, f32 y)
     w.q.hdr.count_m1 = 1;
     w.q.hdr.tex_layers = 0;
     w.q.hdr.vtx_prog = 0x9D9DB;
-    w.q.hdr.unk4 = 0;
+    w.q.hdr.next = NULL;
     w.q.hdr.flags |= 0x4000;
     fn_8009FA6C(&w.q.hdr, 0);
     fn_8009F4A0(&w.q.hdr, 3, 0);
@@ -419,7 +450,7 @@ s32 fn_8009FCE8(s32 blend, GXColor* color)
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DB;
-    q.hdr.unk4 = 0;
+    q.hdr.next = NULL;
     fn_8009FA6C(&q.hdr, blend);
     fn_8009F69C(&q.hdr, 0);
     fn_8009FAD4(&q.hdr, 2);
@@ -452,7 +483,7 @@ void fn_8009FE20(void)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x99B;
     q.hdr.flags |= 0x50000;
-    q.hdr.unk4 = 0;
+    q.hdr.next = NULL;
     fn_8009FAD4(&q.hdr, 2);
     q.color = lbl_800EC9B0;
     q.p0.x = -w;
@@ -462,4 +493,372 @@ void fn_8009FE20(void)
     q.p1.y = h;
     q.p1.z = z;
     fn_800A0C3C(&q.hdr);
+}
+
+void fn_8009FEF0(s32 mode)
+{
+    fn_8009FF10(mode);
+}
+
+void fn_8009FF10(s32 mode)
+{
+    if (lbl_801BBD40 != mode) {
+        u32 update;
+
+        if (mode < 0) {
+            mode = 0;
+        }
+        update = mode & 1;
+        GXSetZMode(1, (mode & 2) ? GX_ALWAYS : GX_LEQUAL, update);
+        lbl_801BBD40 = mode;
+    }
+}
+
+void fn_8009FF78(s32 enable, s32 alpha)
+{
+    if (lbl_801BBD3E != enable || lbl_801BBD3F != alpha) {
+        if (enable < 0) {
+            enable = 0;
+        }
+        if (alpha < 0) {
+            alpha = 0;
+        }
+        GXSetDstAlpha(enable, alpha);
+        lbl_801BBD3E = enable;
+        lbl_801BBD3F = alpha;
+    }
+}
+
+void fn_800A0000(s32 dither)
+{
+    fn_800A0020(dither);
+}
+
+void fn_800A0020(s32 dither)
+{
+    if (lbl_801BBD3D != dither) {
+        if (dither < 0) {
+            dither = 1;
+        }
+        GXSetDither(dither);
+        lbl_801BBD3D = dither;
+    }
+}
+
+void fn_800A0074(s32 size, s32 offs)
+{
+    if (lbl_801BBD43 != size || lbl_8018C339 != offs) {
+        if (size < 0) {
+            size = 8;
+        }
+        if (offs < 0) {
+            offs = 5;
+        }
+        GXSetPointSize(size, offs);
+        lbl_801BBD43 = size;
+        lbl_8018C339 = offs;
+    }
+}
+
+void fn_800A00FC(s32 width, s32 offs)
+{
+    fn_800A011C(width, offs);
+}
+
+void fn_800A011C(s32 width, s32 offs)
+{
+    if (lbl_801BBD42 != width || lbl_8018C338 != offs) {
+        if (width < 0) {
+            width = 6;
+        }
+        if (offs < 0) {
+            offs = 5;
+        }
+        GXSetLineWidth(width, offs);
+        lbl_801BBD42 = width;
+        lbl_8018C338 = offs;
+    }
+}
+
+void fn_800A01A4(u32 packed)
+{
+    fn_800A011C((s16)(packed & 0xFFFF), (s16)(packed >> 16));
+}
+
+u8* fn_800A01D4(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio)
+{
+    GfxCmd cmd;
+
+    if (cursor + 0x18 > game_arena_base + 0xC0000) {
+        return cursor;
+    }
+    cmd.hdr.flags = 9;
+    cmd.hdr.tag = 0x18;
+    cmd.hdr.count_m1 = 0;
+    cmd.hdr.tex_layers = 0;
+    cmd.hdr.vtx_prog = 0;
+    cmd.hdr.next = NULL;
+    cmd.fn = fn_800A01A4;
+    cmd.arg = (offs << 16) | width;
+    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+}
+
+void fn_800A0298(s16 width, s16 offs, GfxOT* ot, u32 prio)
+{
+    fn_8008F760(fn_800A01D4(fn_8008F79C(), width, offs, ot, prio));
+}
+
+void fn_800A0300(u32 alpha)
+{
+    fn_800A0320(alpha);
+}
+
+void fn_800A0320(s32 alpha)
+{
+    if (lbl_801BBD3C != alpha) {
+        if (alpha < 0) {
+            alpha = 0;
+        }
+        GXSetAlphaUpdate(alpha);
+        lbl_801BBD3C = alpha;
+    }
+}
+
+u8* fn_800A0374(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
+{
+    GfxCmd cmd;
+
+    if (cursor + 0x18 > game_arena_base + 0xC0000) {
+        return cursor;
+    }
+    cmd.hdr.flags = 9;
+    cmd.hdr.count_m1 = 0;
+    cmd.hdr.tex_layers = 0;
+    cmd.hdr.tag = 0x18;
+    cmd.hdr.vtx_prog = 0;
+    cmd.hdr.next = NULL;
+    cmd.fn = fn_800A0300;
+    cmd.arg = alpha;
+    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+}
+
+void fn_800A0428(u32 alpha, GfxOT* ot, u32 prio)
+{
+    fn_8008F760(fn_800A0374(fn_8008F79C(), alpha, ot, prio));
+}
+
+void fn_800A0480(u32 color)
+{
+    fn_800A04A0(color);
+}
+
+void fn_800A04A0(s32 color)
+{
+    if (lbl_801BBD3B != color) {
+        if (color < 0) {
+            color = 1;
+        }
+        GXSetColorUpdate(color);
+        lbl_801BBD3B = color;
+    }
+}
+
+u8* fn_800A04F4(u8* cursor, u32 color, GfxOT* ot, u32 prio)
+{
+    GfxCmd cmd;
+
+    if (cursor + 0x18 > game_arena_base + 0xC0000) {
+        return cursor;
+    }
+    cmd.hdr.flags = 9;
+    cmd.hdr.count_m1 = 0;
+    cmd.hdr.tex_layers = 0;
+    cmd.hdr.tag = 0x18;
+    cmd.hdr.vtx_prog = 0;
+    cmd.hdr.next = NULL;
+    cmd.fn = fn_800A0480;
+    cmd.arg = color;
+    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+}
+
+void fn_800A05A8(u32 color, GfxOT* ot, u32 prio)
+{
+    fn_8008F760(fn_800A04F4(fn_8008F79C(), color, ot, prio));
+}
+
+void fn_800A0600(s32 stage, s32 ras, s32 tex)
+{
+    if (lbl_801BBD4C[stage] != ras || lbl_801BBD48[stage] != tex) {
+        if (ras < 0) {
+            ras = stage;
+        }
+        if (tex < 0) {
+            tex = stage;
+        }
+        GXSetTevSwapMode(stage, ras, tex);
+        lbl_801BBD4C[stage] = ras;
+        lbl_801BBD48[stage] = tex;
+    }
+}
+
+void fn_800A06A8(s32 table, GameSwap* sel)
+{
+    GameSwap* cache = &lbl_801BBD50[table];
+
+    if (sel != NULL) {
+        if (*(u32*)cache == *(u32*)sel) {
+            return;
+        }
+        *cache = *sel;
+    } else {
+        cache->r = 0;
+        cache->g = 1;
+        cache->b = 2;
+        cache->a = 3;
+    }
+    GXSetTevSwapModeTable(table, cache->r, cache->g, cache->b, cache->a);
+}
+
+void fn_800A0754(u32 slot)
+{
+    fn_8009F518(slot, 0, 1);
+}
+
+u8* fn_800A077C(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
+{
+    GfxCmd cmd;
+
+    if (slot < 0 || slot >= 4) {
+        return cursor;
+    }
+    if (cursor + 0x18 > game_arena_base + 0xC0000) {
+        return cursor;
+    }
+    cmd.hdr.flags = 9;
+    cmd.hdr.count_m1 = 0;
+    cmd.hdr.tex_layers = 0;
+    cmd.hdr.tag = 0x18;
+    cmd.hdr.vtx_prog = 0;
+    cmd.hdr.next = NULL;
+    cmd.fn = fn_800A0754;
+    cmd.arg = slot;
+    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+}
+
+void fn_800A0848(s32 slot, GfxOT* ot, u32 prio)
+{
+    fn_8008F760(fn_800A077C(fn_8008F79C(), slot, ot, prio));
+}
+
+u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
+{
+    GfxPrim* empty = (GfxPrim*)cursor;
+
+    if (cursor + 0x10 > game_arena_base + 0xC0000) {
+        return cursor;
+    }
+    if (ot != NULL) {
+        s32 n = 1 << ot->shift;
+        u32 off;
+
+        if (prio == 0xFFFFFFFF) {
+            prio = n - 3;
+        } else if (prio > n - 4) {
+            prio = n - 4;
+        }
+        off = prio * 8 + 4;
+        prim->next = *(GfxPrim**)((u8*)ot->buckets + off);
+        *(GfxPrim**)((u8*)ot->buckets + off) = prim;
+    }
+    empty->flags = 0xF;
+    empty->tag = 0;
+    empty->count_m1 = 0;
+    empty->tex_layers = 0;
+    empty->vtx_prog = 0;
+    empty->next = NULL;
+    return GFX_PRIM_DATA(empty);
+}
+
+void fn_800A0958(GfxPrim* prim, GfxOT* ot, u32 prio)
+{
+    fn_8008F760(fn_800A08A0(fn_8008F79C(), prim, ot, prio));
+}
+
+u8* fn_800A09B0(u8* cursor)
+{
+    GfxPrim* p = (GfxPrim*)cursor;
+
+    if (cursor + 0x20 > game_arena_base + 0xC0000) {
+        return cursor;
+    }
+    p->flags = 0xF;
+    p->tag = 0;
+    p->count_m1 = 0;
+    p->tex_layers = 0;
+    p->vtx_prog = 0;
+    p->next = NULL;
+    p->flags = 0xA;
+    return GFX_PRIM_DATA(p);
+}
+
+u8* fn_800A0A24(void)
+{
+    u8* cursor = fn_8008F79C();
+
+    fn_8008F760(fn_800A09B0(cursor));
+    return cursor;
+}
+
+u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
+{
+    u32 size;
+    u32 flags = prim->flags;
+    u8* end;
+    size = prim->tag;
+    if ((flags & 0xF) == 0xF) {
+        return cursor;
+    }
+    if (cursor + size > game_arena_base + 0xC0000) {
+        return cursor;
+    }
+    end = fn_800A0B60(cursor, (u8*)prim, (size & 0xFE) >> 1);
+    if (ot != NULL) {
+        {
+            s32 n = 1 << ot->shift;
+            if (flags & 0x20000) {
+                if (prio == 0xFFFFFFFF) {
+                prio = n - 1;
+            } else {
+                prio = n - 2;
+            }
+            } else {
+                if (prio == 0xFFFFFFFF) {
+                prio = n - 3;
+            } else if (prio > n - 4) {
+                prio = n - 4;
+            }
+            }
+        }
+        {
+        u32 off = prio * 8 + 4;
+            ((GfxPrim*)cursor)->next = *(GfxPrim**)((u8*)ot->buckets + off);
+            *(GfxPrim**)((u8*)ot->buckets + off) = (GfxPrim*)cursor;
+    }
+    }
+    return end;
+}
+
+u8* fn_800A0B60(u8* dst, u8* src, u32 n)
+{
+    u16* d = (u16*)dst;
+    u16* s = (u16*)src;
+    while (n--) {
+        *d++ = *s++;
+    }
+    return (u8*)d;
+}
+
+void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio)
+{
+    fn_8008F760(fn_800A0A5C(fn_8008F79C(), prim, ot, prio));
 }

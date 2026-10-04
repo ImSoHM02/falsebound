@@ -92,11 +92,11 @@ typedef struct GameTexBuf {
  * 0xB colour, 0xD texture coordinate, 0x9 position (emits a vertex), 0 ends.
  */
 typedef struct GfxPrim {
-    /* 0x00 */ u32 tag : 8;
-    u32 count_m1 : 2;   /* vertex count - 1 */
-    u32 tex_layers : 2; /* extra texture layers (0..2) */
+    /* 0x00 */ u32 tag : 8; /* size of the whole prim in bytes (header + data) */
+    u32 count_m1 : 2;       /* vertex count - 1 */
+    u32 tex_layers : 2;     /* extra texture layers (0..2) */
     u32 flags : 20;
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ struct GfxPrim* next; /* next prim of the same ordering table bucket */
     /* 0x08 */ u64 vtx_prog;
 } GfxPrim; /* size 0x10, the data area follows */
 
@@ -135,6 +135,13 @@ typedef struct GfxRectPrim {
     GfxPos p1;
 } GfxRectPrim; /* size 0x30 */
 
+typedef struct GameSwap {
+    u8 r : 4;
+    u8 g : 4;
+    u8 b : 4;
+    u8 a : 4;
+} GameSwap; /* TEV swap table entry (GXSetTevSwapModeTable channels), size 2 */
+
 typedef struct GfxNib {
     u8 hi : 4;
     u8 lo : 4;
@@ -147,6 +154,27 @@ typedef struct GfxPrimTex {
     /* 0x03 */ GfxNib nib1;
     /* 0x04 */ GameTexBuf* tex;
 } GfxPrimTex;
+
+/*
+ * Ordering table the HUD submits prims to: 1 << shift buckets of {tail, head}
+ * pairs, drawn bucket by bucket when the frame is flushed.
+ */
+typedef struct GfxBucket {
+    GfxPrim* tail;
+    GfxPrim* head;
+} GfxBucket;
+
+typedef struct GfxOT {
+    /* 0x00 */ GfxBucket* buckets;
+    /* 0x04 */ s32 shift;
+} GfxOT;
+
+/* A deferred call recorded in the command list (prim type 9): fn(arg) runs when the list is flushed. */
+typedef struct GfxCmd {
+    GfxPrim hdr;
+    void (*fn)(u32);
+    u32 arg;
+} GfxCmd; /* size 0x18 */
 
 s32 fn_8009F43C(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d);
 s32 fn_8009F4A0(GfxPrim* prim, s32 slot, u32 arg);
