@@ -6,8 +6,6 @@
 
 #include <sysdolphin/baselib/forward.h>
 
-#include <sysdolphin/baselib/cobj.h>
-
 /// Preallocate @a num generators and reset the generator state.
 void psInitGenerator(int num);
 

@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "cobj.h"
 #include "list.h"
 #include "memory.h"
 #include "object.h"
@@ -14,7 +15,6 @@
 #include "random.h"
 
 double atan2(double, double);
-double fabs(double);
 
 static u16 psGeneratorIdNum = 0x100;
 
@@ -52,18 +52,16 @@ void psInitGenerator(int num)
 }
 
 // Not linked in this game: the linker stripped the generator emission code
-// that sat here. Only the order of its float constants survives, in the
-// .sdata2 pool (0.0, 1.0, sqrtf's 0.5 and 3.0, 1.19e-7, FLT_MIN, +-pi/2, and
-// only then the ones psAddGenerator creates), so this keeps the opening of
-// Melee's later version of that function, which creates them in that order.
+// that sat here. What survives is the order of its float constants in the
+// .sdata2 pool: 0.0, 1.0, sqrtf's 0.5 and 3.0, 1.19e-7, FLT_MIN as a double,
+// +-pi/2, and only then the constants psAddGenerator creates. This keeps the
+// opening of Melee's later version of that function, which creates them in
+// that order.
 f32 psGeneratorEmit(HSD_Generator* gen)
 {
-    f32 angle1;
-    f32 angle3;
+    f32 yaw = 0.0F;
     f32 speed;
-    f32 azimuth;
 
-    angle3 = angle1 = 0.0F;
     if (gen->count < 1.0F) {
         return gen->count;
     }
@@ -72,16 +70,15 @@ f32 psGeneratorEmit(HSD_Generator* gen)
     if ((gen->type & 0xF) != 1 && speed > 1.1920929e-7F) {
         if (fabs(gen->vel.z) < 1.1754944e-38F) {
             if (gen->vel.y >= 0.0F) {
-                azimuth = 1.5707964F;
+                yaw = 1.5707964F;
             } else {
-                azimuth = -1.5707964F;
+                yaw = -1.5707964F;
             }
         } else {
-            azimuth = atan2(gen->vel.y, gen->vel.z);
+            yaw = atan2(gen->vel.y, gen->vel.z);
         }
-        angle1 = azimuth;
     }
-    return angle1 + angle3;
+    return yaw;
 }
 
 static inline HSD_Generator* allocGenerator(void)
