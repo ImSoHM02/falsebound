@@ -208,3 +208,16 @@ Source forms that fixed instruction-level diffs (registers still differ):
 - Rect path: four block-scoped layer loops, each with its own `l = base` and `k`, incremented `l++, k++`; `base = extra ? (GfxRectLayer*)extra : NULL`.
 - Target registers: `hc` r31, `tm` r30, `data` r29, `count` r28, `prog` r27/r26, `extra` r25, `tex` r24, `stride` r23, `layers` r22, `ntex` r21, `col` r20, `uv` r19. Random declaration orders reached 107 differing words at best. Next ideas: derive `hc`/`tm` first from `prim->flags`, keep `mtx` unnamed, permuter on the whole function.
 
+Lessons from `game/text.c` (22 functions, 18 match, 2026-10-05):
+
+- **A table scanned with `sizeof` explains an odd compare.** `fn_80090D1C` ends its Shift-JIS search with `cmplwi r11, 0xbf`: the unsigned `0xBF` is `sizeof` of a `static const u8 sjis_ascii[] = "\x81\x40..."` (95 two-byte chars plus NUL = 191), so the loop is `for (j = 0; j < sizeof(t); j += 2, tp += 2)` and the found test `j >= 0 && j < sizeof(t)`. Plain `char` is signed here (`extsb`), so tables are `u8`.
+- **Register assignment follows declaration order.** Volatile GPRs ascend in declaration order; callee-saved FPRs descend from `f31`, hoisted constants first. Parameters modified in place (`x -= 320.0f`) keep the lowest FPRs. Enumerating the declaration order of locals (function vs block scope) with a one-function scratch compile (0.12 s each) solved `fn_80090D1C` and `fn_80091250`.
+- **Separate `raw`/`code` variables** (`u16 raw; u32 code = raw & 0x1FFF;`) give the in-place mask after the `rlwinm.` bit test; `u16`/`int` code gives `mulhw` for `/ 10`, `u32` gives `mulhwu`.
+- **Ternary vs empty-then `if`:** `sy = (sy >= 0.0f) ? sy : 24.0f;` keeps the `bne; b; lfs` form, `if (c) {} else {..}` is simplified.
+- **Hoist a division out of its condition to hoist the constant:** `unit = cw / 24.0f; if (sx >= 0.0f) cw = sx * unit;` keeps 24.0 in a register.
+- **A temp for a literal fixes a final FPR swap** (permuter found it): `f32 cell; ... cell = 24.0f; ... (f32) row + cell`. `px = x + cx; py = y + cy;` locals fixed the `f0`/`f1` order of two sums.
+- **Fill loop:** `while (count--) *dst++ = v;` with `u32 count`.
+- **Varargs with named floats:** `fn(u8 a, int b, const char* fmt, f32 x, f32 y, ...)` with `va_start(args, y)`.
+- **Local pointer to the bss struct first** (`TextState* ts = &text_state;`) gives the early `lis/addi`.
+- **`fn_80091B80` returns 0** (`li r3, 0`), invisible in the m2c draft.
+- **Open: `fn_80091848`, `fn_800918E0`, `fn_80091A30`** copy a rodata `GXColor` to slot 8, set alpha, copy to slot 0xC, pass 0xC. `GXColor color; GXColor tmp = col; tmp.a = a; color = tmp;` reproduces both slots but the first instructions are scheduled differently (the target stores LR before `addi` and loads the colour after the two arg `mr`s); 8 source variants and ~1000 permuter iterations did not change it. `fn_800911B8` has the same kind of scheduling-only diff (10 words). The data section is 99.49 percent because dtk counts 4 bytes of alignment padding at the unit's `.rodata` end.
