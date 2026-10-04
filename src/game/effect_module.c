@@ -358,12 +358,12 @@ int fn_800A90AC(int kind, int id, int priority, int force)
 {
     EffectModuleState* g = &lbl_801BF220;
     char path[DVD_PATH_MAX];
-    BOOL level;
     EffectModule* m;
     int prio;
-    u8* dest;
     s32 size = -1;
     s32 offset = 0;
+    BOOL level;
+    u8* dest;
     int paused;
 
     if (kind < 0 || kind >= EFFECT_KIND_COUNT) {
