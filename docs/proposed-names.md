@@ -264,3 +264,24 @@ Prototype notes: `fn_800ACB0C(style, x, y, w, h, alpha)` and `fn_800ABB84(id, x,
 | `fn_8009E1A8` / `fn_8009E1C4` / `fn_8009E1E8` / `fn_8009E1F8` / `fn_8009E22C` | `dbg_rect_enabled` / `dbg_overlay_set` / `dbg_overlay_get` / `dbg_var_set` / `dbg_var_get` |
 | `fn_8009E25C` / `fn_8009E26C` / `fn_8009E2AC` / `fn_8009E440` | `sys_save_busy` / `card_screen_draw` / `card_screen_step` / `card_screen_start` |
 | `fn_8009E4CC` / `fn_8009EC5C` / `fn_8009ED44` / `fn_8009EEB4` | `scene_neg_update` / `dbg_format_value` / `dbg_menu_draw` / `sys_init` |
+
+## model.c (batch 2)
+
+Refines the batch 1 table above where they overlap.
+
+| Symbol | Proposed |
+|---|---|
+| `fn_800979D0` | `model_blob_shadow` |
+| `fn_80098C0C` / `fn_80098C28` / `fn_80098D90` / `fn_80098F84` / `fn_8009903C` | `model_pass_end` / `model_pass_clear_quad` / `model_pass_composite` / `model_pass_capture` / `model_pass_begin` |
+| `fn_80099090` / `fn_80099190` | `model_bounds_joint_cb` / `model_set_shadow_flag` |
+| `fn_8009927C` / `fn_800996B8` / `fn_800997A4` / `fn_80099958` / `fn_80099D64` | `model_draw` / `model_draw_queued_cb` / `model_draw_queue` / `model_draw_request` / `model_draw_request_default` |
+| `fn_80099DB4` / `fn_8009A25C` / `fn_8009A29C` / `fn_8009A2DC` / `fn_8009A39C` | `model_update` / `model_get_index` / `model_get_id` / `model_release_resources` / `model_find_joint` |
+| `fn_8009A4C4` / `fn_8009A59C` / `fn_8009A758` | `model_shapeanim_length` / `model_matanim_length` / `model_anim_length` |
+| `fn_8009A7E8` / `fn_8009A924` | `model_joint_pe_defaults` / `model_retev_tree` |
+| `fn_8009AA04` / `fn_8009AD58` / `fn_8009ADB4` / `fn_8009AE0C` | `model_mobj1_make_texp` / `model_mobj1_init` / `model_mobj0_load` / `model_mobj0_init` |
+| `fn_8009AE68` / `fn_8009AF34` / `fn_8009AF68` / `fn_8009B20C` / `fn_8009B2C8` | `model_build_joints` / `model_load_camera` / `model_parse_archive` / `model_load_done` / `model_request_load` |
+| `fn_8009B414` / `fn_8009B610` / `fn_8009B7FC` / `fn_8009BC54` | `model_load` / `model_scene_load_done` / `model_load_scene` / `model_empty` |
+| `fn_8009BD44` / `fn_8009BE24` / `fn_8009BFD0` | `model_reset_state` / `model_create` / `model_init_all` |
+| `lbl_8018AEA0` / `lbl_8018AEF4` / `lbl_8018AF48` / `lbl_8018AF4C` | `g_mobj0_info` / `g_mobj1_info` / `g_model_category_starts` (one array `{0,0x14,0x28,0}`) / `g_pe_default_table` |
+| `lbl_8018B69C` / `lbl_8018C0C4` / `lbl_8018C13C` | `g_arena_scene_offsets` / `g_stage_scene_offsets` / `g_model_gray` |
+| `lbl_801BA9A8` / `lbl_801BA9AC` / `lbl_801BA9B0` | `g_model_building` / `g_model_pass_active` / `g_model_bounds_box` |
