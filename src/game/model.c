@@ -26,8 +26,6 @@ s32 fn_800A56B8(s32 model_index, s32 kind);
 s32 fn_8009D914(void); /* retraces per logic frame */
 
 /* Functions of this unit that are not written yet. */
-HSD_CObj* fn_8009AF34(SceneData* scene_data);
-HSD_JObj* fn_8009AE68(SceneData* scene_data);
 
 static const DrawQuadTex model_quad_tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
 static const DrawQuadUV model_quad_uv1 = { 1.0f, 1.0f };
@@ -1753,7 +1751,7 @@ s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 r
         return 0;
     }
     if (cobj != NULL && scene_data->camera != NULL) {
-        anim = (HSD_CameraAnim**) scene_data->camera->anim;
+        anim = scene_data->camera->anim;
         count = 0;
         if (anim != NULL) {
             for (; count <= set && anim[count] != NULL; count++) {
@@ -2878,6 +2876,118 @@ void fn_8009AE0C(void)
 {
     hsdInitClassInfo(&lbl_8018AEA0.parent, &hsdMObj.parent, "custom_class_library", "custom_hsd_mobj0", 0x54, 0x24);
     lbl_8018AEA0.load = fn_8009ADB4;
+}
+
+/* Builds the joint tree of the archive: one root with the joint tree of every model set as children. */
+HSD_JObj* fn_8009AE68(SceneData* scene_data)
+{
+    HSD_JObj* root = NULL;
+    HSD_ClassInfo* saved;
+    s32 i;
+
+    if (scene_data->models != NULL) {
+        saved = NULL;
+        if (lbl_801BA9A8 != NULL) {
+            saved = HSD_MObjGetDefaultClass();
+            HSD_MObjSetDefaultClass(&lbl_8018AEF4.parent);
+        }
+        root = HSD_JObjAlloc();
+        if (root != NULL) {
+            for (i = 0; scene_data->models[i] != NULL; i++) {
+                HSD_JObjAddChild(root, HSD_JObjLoadJoint(scene_data->models[i]->joint));
+            }
+        }
+        if (saved != NULL) {
+            HSD_MObjSetDefaultClass(saved);
+        }
+    }
+    return root;
+}
+
+HSD_CObj* fn_8009AF34(SceneData* scene_data)
+{
+    HSD_CObj* cobj = NULL;
+
+    if (scene_data->camera != NULL) {
+        cobj = HSD_CObjLoadDesc(scene_data->camera->cobj);
+    }
+    return cobj;
+}
+
+/*
+ * Parses the archive that was loaded into file (size bytes, capped by the length word in front of it): finds the
+ * scene data, measures the animation sets (anim_length), builds the joint tree and numbers its joints and pobjs.
+ * 0 = the archive is bad.
+ */
+s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
+{
+    ModelSetDesc* desc;
+    f32 anim_len;
+    f32 mat_len;
+    f32 shape_len;
+    s32 i;
+    s32 j;
+    u32 frames;
+
+    m->file = file;
+    if (size > *file) {
+        size = *file;
+    }
+    if (HSD_ArchiveParse(&m->archive, (u8*) file, size) < 0) {
+        return 0;
+    }
+    m->scene_data = HSD_ArchiveGetPublicAddress(&m->archive, "scene_data");
+    if (m->scene_data->models != NULL) {
+        for (i = 0; (desc = m->scene_data->models[i]) != NULL; i++) {
+            fn_8009A7E8(desc->joint);
+            if (desc->anim != NULL) {
+                for (j = 0; desc->anim[j] != NULL; j++) {
+                    anim_len = 0.0f;
+                    fn_8009A758(desc->anim[j], &anim_len);
+                    frames = (u32) anim_len;
+                    if (m->anim_length[j] < frames) {
+                        m->anim_length[j] = frames;
+                    }
+                }
+            }
+            if (desc->matanim != NULL) {
+                for (j = 0; desc->matanim[j] != NULL; j++) {
+                    mat_len = 0.0f;
+                    fn_8009A59C(desc->matanim[j], &mat_len);
+                    frames = (u32) mat_len;
+                    if (m->anim_length[j] < frames) {
+                        m->anim_length[j] = frames;
+                    }
+                }
+            }
+            if (desc->shapeanim != NULL) {
+                for (j = 0; desc->shapeanim[j] != NULL; j++) {
+                    shape_len = 0.0f;
+                    fn_8009A4C4(desc->shapeanim[j], &shape_len);
+                    frames = (u32) shape_len;
+                    if (m->anim_length[j] < frames) {
+                        m->anim_length[j] = frames;
+                    }
+                }
+            }
+        }
+    }
+    lbl_801BA9A8 = m;
+    m->jobj = fn_8009AE68(m->scene_data);
+    m->joint_count = 0;
+    fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, -1, &m->joint_count, NULL);
+    m->unk80 = 0;
+    fn_8009514C(m->jobj != NULL ? m->jobj->child : NULL, NULL, &m->unk80, fn_80095318);
+    for (i = 0; i < 9; i++) {
+        if (m->anim_length[i] != 0) {
+            m->anim.set[0] = i;
+            break;
+        }
+    }
+    if (m->anim_length[m->anim.set[0]] != 0) {
+        m->f212_04 = 0;
+    }
+    return 1;
 }
 
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */

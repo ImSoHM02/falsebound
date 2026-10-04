@@ -49,10 +49,16 @@ typedef struct ModelSetDesc {
     /* 0x0C */ HSD_ShapeAnimJoint** shapeanim;
 } ModelSetDesc;
 
+/* The camera set of a model archive: the camera description and its animation sets. */
+typedef struct SceneCamera {
+    /* 0x00 */ HSD_CObjDesc* cobj;      /* loaded by fn_8009AF34 */
+    /* 0x04 */ HSD_CameraAnim** anim;   /* NULL terminated, one per animation set (fn_80098520) */
+} SceneCamera;
+
 /* The "scene_data" public symbol of a model archive (HSD_ArchiveGetPublicAddress(archive, "scene_data")). */
 typedef struct SceneData {
     /* 0x00 */ ModelSetDesc** models; /* NULL terminated, one entry per joint tree set */
-    /* 0x04 */ ModelSetDesc* camera;  /* only `anim` is used (fn_80098520) */
+    /* 0x04 */ SceneCamera* camera;   /* NULL when the archive has no camera */
 } SceneData;
 
 /* Playback state of one animation channel of a model (two per slot). */
@@ -409,6 +415,9 @@ void fn_8009A7E8(HSD_Joint* joint);                    /* give every material of
 void fn_8009A924(HSD_JObj* jobj, struct _HSD_TObjDesc* desc);  /* add a TObj made from desc to every material of the tree (after recompiling its TEV) */
 void fn_8009AD58(void);                                /* class init of "custom_hsd_mobj1" (HSD_MObjInfo lbl_8018AEF4): make_texp = fn_8009AA04 */
 void fn_8009AE0C(void);                                /* class init of "custom_hsd_mobj0" (lbl_8018AEA0): load = fn_8009ADB4 */
+HSD_JObj* fn_8009AE68(SceneData* scene_data);            /* build the joint tree of the archive (mobj1 class while a slot is being built) */
+HSD_CObj* fn_8009AF34(SceneData* scene_data);            /* load the archive's camera, NULL if it has none */
+s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size);      /* parse the archive in file: scene data, animation lengths, joint tree */
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep); /* draw one model now; 1 = drawn (or nothing to do), 0 = pass unavailable */
 void fn_800996B8(u32 req);                         /* GfxCmd callback: replay the queued ModelDrawReq (as u32) and free it */
