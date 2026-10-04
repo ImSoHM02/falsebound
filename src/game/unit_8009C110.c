@@ -27,11 +27,43 @@
 
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define ABS(x) (((x) < 0) ? -(x) : (x))
 
 int rand(void);
 int snprintf(char* s, u32 n, const char* fmt, ...);
 
+/* One row of the debug menu: the value slot it edits (also the scene id for rows 0..10) and its Shift-JIS name. */
+typedef struct DebugMenuEntry {
+    s32 id;
+    const char* name;
+} DebugMenuEntry;
+
+static const DebugMenuEntry debug_menu[16] = {
+    { 0, "\x83\x76\x83\x8C\x83\x72\x83\x85\x81\x5B" },
+    { 1, "\x83\x60\x81\x5B\x83\x80\x95\xD2\x90\xAC" },
+    { 2, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57" },
+    { 3, "\x83\x6F\x83\x67\x83\x8B" },
+    { 4, "\x83\x8B\x81\x5B\x83\x67" },
+    { 5, "\x83\x8F\x81\x5B\x83\x8B\x83\x68\x81\x45\x83\x7D\x83\x62\x83\x76" },
+    { 6, "\x83\x8D\x81\x5B\x83\x4A\x83\x8B\x81\x45\x83\x7D\x83\x62\x83\x76" },
+    { 7, "\x8E\x9E\x8A\xD4" },
+    { 8, "\x83\x5E\x83\x43\x83\x67\x83\x8B" },
+    { 9, "\x83\x43\x83\x78\x83\x93\x83\x67" },
+    { 10, "\x83\x80\x81\x5B\x83\x72\x81\x5B" },
+    { 11, "\x83\x49\x81\x5B\x83\x67\x81\x45\x83\x75\x83\x89\x81\x5B" },
+    { 12, "\x83\x5C\x83\x74\x83\x67\x81\x45\x83\x74\x83\x48\x81\x5B\x83\x4A\x83\x58" },
+    { 13, "\x83\x54\x83\x45\x83\x93\x83\x68" },
+    { 14, "\x83\x8D\x81\x5B\x83\x68" },
+    { 15, "\x83\x5A\x81\x5B\x83\x75" },
+};
+
 GameSysState lbl_801BBC70;
+
+/* Position and velocity of the bouncing fade-screen logo (fn_8009D9A8). */
+static s32 dbg_x;
+static s32 dbg_y;
+static s32 dbg_vx = 16;
+static s32 dbg_vy = 16;
 
 /*
  * Colour of the full-screen overlay that the debug options draw over the HUD
@@ -137,6 +169,29 @@ void fn_800D34AC(s32 a);
 void fn_800D3834(void);
 s32 fn_800D797C(void);
 void fn_800CA714(u32 id);
+void fn_800AE710(s32 a, s32 b);
+void fn_800A71EC(s32 a);
+void fn_800A715C(s32 a);
+void fn_800A7124(s32 a);
+void fn_800A70B8(s32 a);
+void fn_800A7050(s32 a);
+void fn_800A6D98(s32 a);
+void fn_800A75D8(s32 a, s32 b, s32 c);
+void fn_800A6AE8(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+u16 fn_800A5348(void);
+void fn_800A7DD8(s32 a);
+void fn_800A7228(s32 a, s32 b, s32 c);
+void fn_800A69F4(s32 a, s32 b, s32 c, s32 d);
+void fn_800A7B1C(void);
+s32 fn_800A6D64(void);
+s32 fn_800A6D88(void);
+void fn_800CA5B4(s32 a);
+void fn_800CA4F4(s32 a);
+s32 fn_800A7218(void);
+s32 fn_800A71DC(void);
+s32 fn_800D6FD8(s32 a);
+s32 fn_800D68E8(s32 a);
+s32 fn_800D5B54(s32 a);
 void fn_800CAB1C(s32 a, s32 b, s32 c);
 
 void fn_80025174(void);
@@ -1006,5 +1061,325 @@ void fn_8009D9A0(void)
 
 void fn_8009D9A4(void)
 {
+}
+
+void fn_8009D9A8(void)
+{
+    GameSysState* s = &g_sys;
+    int x;
+    int y;
+
+    fn_8009C110(1);
+    if (s->fade_state != 0 && s->flag_fade_enabled) {
+        if (s->flag_fade_color) {
+            fn_800AB618(fn_8009D960() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
+            dbg_x += dbg_vx;
+            dbg_y += dbg_vy;
+            if (ABS(dbg_x) > 240) {
+                dbg_x = MIN(MAX(dbg_x, -240), 240);
+                dbg_vx *= -1;
+            }
+            if (ABS(dbg_y) > 160) {
+                dbg_y = MIN(MAX(dbg_y, -160), 160);
+                dbg_vy *= -1;
+            }
+        } else {
+            u16 buf[0x100];
+            int n;
+
+            n = fn_800911B8(0x100, buf, s->started ? 0x69 : 0x6A);
+            fn_800918E0(s->fade_level, n, buf, 32.0f, 424.0f);
+        }
+    }
+}
+
+void fn_8009DB5C(void)
+{
+    u16 buf[0x100];
+    u16 saved_a[4];
+    u16 saved_b[3];
+    GfxRectPrim q;
+    int n;
+    int w;
+    int x;
+
+    n = fn_800911B8(0x100, buf, 0x68);
+    w = n * 0x18 + 0x10;
+    x = 320 - w / 2;
+    fn_800ACB4C(1, &saved_a[0], &saved_a[1], &saved_a[2], &saved_a[3]);
+    fn_800AC534(0, &saved_b[0], &saved_b[1], &saved_b[2]);
+    fn_800ACC30(1, -1, -1, -1, -1);
+    q.hdr.flags = 7;
+    q.hdr.tag = 0x30;
+    q.hdr.count_m1 = 1;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x99B;
+    q.hdr.flags |= 0x40000;
+    q.hdr.next = NULL;
+    fn_8009FA6C(&q.hdr, 0);
+    fn_8009FAD4(&q.hdr, 2);
+    {
+        GXColor dim = { 0, 0, 0, 0x40 };
+
+        q.color = dim;
+    }
+    q.p0.x = -320.0f;
+    q.p0.y = -240.0f;
+    q.p0.z = 633.0f;
+    q.p1.x = 320.0f;
+    q.p1.y = 240.0f;
+    q.p1.z = 633.0f;
+    fn_800A0C3C(&q.hdr);
+    fn_800ACB0C(1, 0x80, (f32)x, 224.0f, (f32)w, 32.0f);
+    fn_800AC5FC(0, -1, -1, 0xF800);
+    fn_80091848(0x80, n, buf, (f32)(x + 8), 228.0f, -1.0f, -1.0f, 0.0f);
+    fn_800ACC30(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
+    fn_800AC5FC(0, saved_b[0], saved_b[1], saved_b[2]);
+}
+
+void fn_8009DD88(int disc)
+{
+    u16 buf[0x100];
+    u16 saved_a[4];
+    u16 saved_b[3];
+    GfxRectPrim q;
+    f32 sx;
+    f32 sy;
+    f32 spacing;
+    f32 x;
+    f32 y;
+    f32 w;
+    f32 h;
+    int n;
+
+    if (disc >= 0 && disc < 7 && disc != 1 && disc != 5) {
+        n = fn_800911B8(0x100, buf, disc + 0x2E);
+        sx = 24.0f;
+        sy = -1.0f;
+        spacing = 0.0f;
+        x = 320.0f;
+        y = 240.0f;
+        h = 24.0f;
+        w = (f32)(n * 20 + 4);
+        fn_800ACB4C(1, &saved_a[0], &saved_a[1], &saved_a[2], &saved_a[3]);
+        fn_800ACC30(1, -1, -1, -1, -1);
+        q.hdr.flags = 7;
+        q.hdr.tag = 0x30;
+        q.hdr.count_m1 = 1;
+        q.hdr.tex_layers = 0;
+        q.hdr.vtx_prog = 0x99B;
+        q.hdr.flags |= 0x40000;
+        q.hdr.next = NULL;
+        fn_8009FA6C(&q.hdr, 0);
+        fn_8009FAD4(&q.hdr, 2);
+        {
+            GXColor dim = { 0, 0, 0, 0x40 };
+
+            q.color = dim;
+        }
+        q.p0.x = -320.0f;
+        q.p0.y = -240.0f;
+        q.p0.z = 633.0f;
+        q.p1.x = x;
+        q.p1.y = y;
+        q.p1.z = 633.0f;
+        fn_800A0C3C(&q.hdr);
+        fn_80091250(n, buf, &w, &h, sx, sy, spacing);
+        if (w > 576.0f) {
+            f32 scale = 576.0f / w;
+
+            w = 576.0f;
+            sx *= scale;
+            spacing *= scale;
+        }
+        w += 16.0f;
+        h += 8.0f;
+        x -= w * 0.5f;
+        y -= h * 0.5f;
+        fn_800ACB0C(1, 0x80, x, y, w, h);
+        fn_80091848(0x80, n, buf, 8.0f + x, 4.0f + y, sx, -1.0f, spacing);
+        fn_800ACC30(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
+    }
+}
+
+int fn_8009E018(void)
+{
+    int r;
+
+    r = -1;
+    switch (fn_800928C8()) {
+    case -1:
+        r = 0;
+        break;
+    case 1:
+        r = 1;
+        break;
+    case 4:
+        r = 2;
+        break;
+    case 5:
+        r = 3;
+        break;
+    case 6:
+        r = 4;
+        break;
+    case 8:
+        r = 5;
+        break;
+    case 11:
+        r = 6;
+        break;
+    }
+    return r;
+}
+
+u32 fn_8009E094(u32 start)
+{
+    u32 elapsed;
+
+    do {
+        VIWaitForRetrace();
+        elapsed = VIGetRetraceCount() - start;
+    } while (elapsed < g_sys.min_retraces || (g_sys.flag_lockstep && elapsed % g_sys.min_retraces != 0));
+    return elapsed;
+}
+
+void fn_8009E100(void)
+{
+    HSD_StateInvalidate(-1);
+    HSD_VICopyXFBAsync(0);
+    HSD_VIFinishXFBCopy();
+}
+
+void fn_8009E130(void)
+{
+    HSD_Init_803755A8();
+}
+
+void fn_8009E150(void)
+{
+    int run;
+
+    run = 1;
+    if (fn_800D02FC() != 0 && fn_800D02CC() != 0) {
+        run = 0;
+    }
+    if (run != 0) {
+        fn_800A2C40();
+    }
+    HSD_StartRender(0);
+}
+
+int fn_8009E1A8(void)
+{
+    return g_sys.debug_var[12] != 0;
+}
+
+void fn_8009E1C4(int level)
+{
+    if (level >= 0 && level < g_sys.debug_max[11]) {
+        g_sys.debug_var[11] = level;
+    }
+}
+
+int fn_8009E1E8(void)
+{
+    return g_sys.debug_var[11];
+}
+
+int fn_8009E1F8(int index, int value)
+{
+    if (index < 0 || index >= 16) {
+        return 0;
+    }
+    g_sys.debug_var[index] = value;
+    return 1;
+}
+
+int fn_8009E22C(int index)
+{
+    if (index < 0 || index >= 16) {
+        return -1;
+    }
+    return g_sys.debug_var[index];
+}
+
+int fn_8009E25C(void)
+{
+    return g_sys.save_busy;
+}
+
+int fn_8009E26C(void)
+{
+    if (g_sys.save_busy == 0) {
+        return 0;
+    }
+    fn_800D3834();
+    return 1;
+}
+
+int fn_8009E2AC(void)
+{
+    int r;
+
+    fn_800AA484();
+    switch (g_sys.save_busy) {
+    case 1:
+        r = fn_800D6FD8(0);
+        if (r == 0x100) {
+            g_sys.save_busy = 0;
+            return 2;
+        }
+        if (r == 0x200) {
+            g_sys.save_busy = 0;
+            return 3;
+        }
+        return 1;
+    case 2:
+        r = fn_800D68E8(0);
+        if (r == 0x100) {
+            fn_800CA5B4(fn_800A6D88());
+            fn_800CA4F4(fn_800A6D64());
+            fn_8009E1F8(4, fn_800A7218());
+            fn_8009E1F8(5, fn_800A71DC());
+            g_sys.save_busy = 0;
+            return 2;
+        }
+        if (r == 0x200) {
+            g_sys.save_busy = 0;
+            return 3;
+        }
+        if (r == 0x300) {
+            g_sys.save_busy = 0;
+            return 4;
+        }
+        return 1;
+    case 3:
+    case 4:
+    case 5:
+        r = fn_800D5B54(g_sys.save_busy - 3);
+        if (r == 0x100) {
+            g_sys.save_busy = 0;
+            return 2;
+        }
+        if (r == 0x200) {
+            g_sys.save_busy = 0;
+            return 3;
+        }
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+void fn_8009E440(int mode)
+{
+    g_sys.save_busy = mode;
+    fn_800ACC30(0, -1, -1, -1, -1);
+    fn_800ACC30(1, -1, -1, -1, -1);
+    fn_800ACC30(2, -1, -1, -1, -1);
+    fn_800AC5FC(0, -1, -1, -1);
+    fn_800AA4B0();
+    fn_800D797C();
 }
 /* @@END */
