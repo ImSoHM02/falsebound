@@ -1,0 +1,108 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * Marshals (army leaders) and their armies: the persistent per-marshal record,
+ * the unit formation and the runtime "army slot" that the map and battle
+ * scenes work with.
+ *
+ * Model. A side (GameData.army 0 = the player, 1 = the opponent) owns a
+ * roster of monsters and, per marshal slot (0..9), a MarshalRec and a Formation
+ * (one marshal type and three monster ids). fn_800A6848 turns one formation
+ * into an ArmySlot (a "unit" of one marshal and up to three monsters) with all
+ * stats computed by fn_800A5CFC. Both scenes keep pointers into the ArmySlot
+ * array that lives inside GameData (0x114C and 0x2398), not copies.
+ */
+#ifndef GAME_MARSHAL_H
+#define GAME_MARSHAL_H
+
+#include <dolphin/types.h>
+#include <game/card.h>
+
+#define MARSHAL_SLOTS 10      /* formations / marshal records per side */
+#define ARMY_SLOTS 8          /* runtime ArmySlots per side */
+#define ARMY_MONSTERS 3       /* monsters led by one marshal */
+#define STORY_COUNT 3         /* Yugi, Seto, Joey campaigns (y/s/j%02d.lsc) */
+
+/*
+ * Persistent record of one marshal (GameData marshal arrays), 8 bytes.
+ * Written by fn_800A5C28/fn_800A5B7C from MarshalDef, levelled by
+ * fn_800A5A08, accessors fn_800A7228 (set 0x3F field), fn_800A75D8 (unlock).
+ */
+typedef struct MarshalRec {
+    /* 0x00 */ u8 unlocked : 1;
+    /* 0x00 */ u8 seen : 1;       /* set together with unlocked */
+    /* 0x00 */ u8 cond : 6;       /* 0..8, initial 8 (like MonsterRoster.cond) */
+    /* 0x01 */ u8 stat_a;         /* low nibble 0..10, grows with level */
+    /* 0x02 */ u8 stat_bc;        /* high nibble stat b, low nibble stat c, each 0..10 */
+    /* 0x03 */ u8 aff[3];         /* three affinity values copied from MarshalDef */
+    /* 0x06 */ u16 exp;           /* level = fn_800A54A8(exp) */
+} MarshalRec;                     /* size 8 */
+GAME_STATIC_ASSERT(assert_sizeof_MarshalRec, sizeof(MarshalRec) == 8);
+
+/* One formation: which marshal leads which three monsters. 4 bytes, GameData formation[10]. */
+typedef struct Formation {
+    /* 0x00 */ u8 marshal;        /* MarshalDef index, >= MARSHAL_COUNT = empty */
+    /* 0x01 */ u8 monster[3];     /* monster ids (< ROSTER_COUNT) or MONSTER_NONE */
+} Formation;                      /* size 4 */
+
+/* Computed monster stats, ArmySlotMonster + 8, 0x1A bytes (fn_800A5CFC output). */
+typedef struct MonsterStats {
+    /* 0x00 */ u8 level;
+    /* 0x01 */ u8 energy_max;     /* low nibble 1..12; BattleMonster energy starts here */
+    /* 0x02 */ u8 unk2;           /* high nibble: MonsterDef.unk2 high; low nibble clamp 0..4 */
+    /* 0x03 */ u8 unk3;           /* 0..99 */
+    /* 0x04 */ u8 unk4;           /* 1..255, lowered by matching terrain traits */
+    /* 0x05 */ u8 aff[3];         /* from MonsterRoster.aff */
+    /* 0x08 */ u16 hp_max;
+    /* 0x0A */ u16 atk;           /* raised/lowered by buff/debuff skills in battle */
+    /* 0x0C */ u16 def;
+    /* 0x0E */ u16 exp;
+    /* 0x10 */ u16 hp;            /* current HP, 0 = defeated (fn_800B799C) */
+    /* 0x12 */ u16 rating;        /* ((atk_roster + def_roster) / 50) * (level * 8 + 100) / 100 */
+    /* 0x14 */ struct {
+        u8 id;
+        u8 uses;
+    } skill[ARMY_MONSTERS];
+} MonsterStats;                   /* size 0x1A */
+GAME_STATIC_ASSERT(assert_sizeof_MonsterStats, sizeof(MonsterStats) == 0x1A);
+
+/* One monster of an ArmySlot, 0x24 bytes. */
+typedef struct ArmySlotMonster {
+    /* 0x00 */ const MonsterDef* def;
+    /* 0x04 */ MonsterRoster* roster;   /* entry in GameData roster of the same side */
+    /* 0x08 */ MonsterStats stats;
+    /* 0x22 */ u8 id;                   /* MONSTER_NONE if empty */
+    /* 0x23 */ u8 pad;
+} ArmySlotMonster;                      /* size 0x24 */
+GAME_STATIC_ASSERT(assert_sizeof_ArmySlotMonster, sizeof(ArmySlotMonster) == 0x24);
+
+/* Marshal part of an ArmySlot (ArmySlot + 8), 6 bytes. */
+typedef struct MarshalStats {
+    /* 0x00 */ u8 level;
+    /* 0x01 */ u8 aff[3];
+    /* 0x04 */ u16 exp;
+} MarshalStats;
+
+/*
+ * Runtime unit definition: a marshal and up to three monsters. 0x80 bytes,
+ * GameData.army[side].slot[8]. Built by fn_800A6848(slot, side, formation, flag).
+ * Users: map scene (MapUnit.army), battle scene (BattleSide). Confidence: high.
+ */
+typedef struct ArmySlot {
+    /* 0x00 */ const MarshalDef* marshal_def;
+    /* 0x04 */ MarshalRec* marshal_rec;
+    /* 0x08 */ MarshalStats marshal;
+    /* 0x0E */ u8 unkE[2];
+    /* 0x10 */ ArmySlotMonster monster[ARMY_MONSTERS];
+    /* 0x7C */ u8 id;                   /* (side << 4) | formation index; formation >= 10 = empty slot */
+    /* 0x7D */ u8 unk7D[3];
+} ArmySlot;                             /* size 0x80 */
+GAME_STATIC_ASSERT(assert_sizeof_ArmySlot, sizeof(ArmySlot) == 0x80);
+GAME_STATIC_ASSERT(assert_ArmySlot_monster, GAME_OFFSETOF(ArmySlot, monster) == 0x10);
+GAME_STATIC_ASSERT(assert_ArmySlot_id, GAME_OFFSETOF(ArmySlot, id) == 0x7C);
+
+#endif /* GAME_MARSHAL_H */
