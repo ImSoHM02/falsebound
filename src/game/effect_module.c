@@ -517,13 +517,15 @@ int fn_800A95EC(int kind, int id)
 {
     BOOL level;
     EffectModule* m;
-    int ret = 0;
-    int i = 0;
-    int off = 0;
+    int ret;
+    int i;
+    OSModuleInfo* image;
 
     level = OSDisableInterrupts();
+    ret = 0;
+    i = 0;
     m = lbl_801BF220.modules;
-    for (; i < EFFECT_MODULE_COUNT; i++, m++, off += 0x8000) {
+    for (; i < EFFECT_MODULE_COUNT; i++, m++) {
         if (m->state != EFFECT_MODULE_FREE && m->state != EFFECT_MODULE_LOADING) {
             if (kind >= 0 && m->kind != kind) {
                 continue;
@@ -531,8 +533,9 @@ int fn_800A95EC(int kind, int id)
             if (id >= 0 && m->id != id) {
                 continue;
             }
+            image = (OSModuleInfo*)((u32)game_arena_base + 0xD0000 + (i << 15) - 0x8000);
             fn_800A89F4(m->kind, m->id);
-            OSUnlink((OSModuleInfo*)(game_arena_base + 0xC8000 + off));
+            OSUnlink(image);
             if (m->bss != NULL) {
                 game_free(m->bss);
                 m->bss = NULL;
