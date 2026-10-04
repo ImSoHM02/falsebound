@@ -399,11 +399,24 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     }
 
 
-# Konami C++ sound driver (region F): provisional, low confidence
-# (docs/compiler-id.md): GC/1.3.2 with C++ exceptions, small data on.
+# Konami sound driver (region F, docs/sound-splits.md): 17 hand-reconstructed
+# functions (random numbers, accessors, callbacks, loops, a sprintf wrapper, a
+# table lookup) compile byte-identically with GC/1.3 to 2.7 and not with
+# 1.2.5/1.2.5n. The flags that reproduce the original: extab entries for every
+# function with a frame (-Cpp_exceptions on, also for C), no small data (the
+# globals sit in .bss and are reached with lis/addi), strings in .rodata (-str
+# readonly) and functions emitted in reverse source order with callees inlined
+# (-inline deferred). stmw/lmw is the compiler default. GC/1.3.2 is chosen for
+# consistency with the rest of the game.
+# The language is unknown (the code is C-like: no vtables, ctors or runtime
+# calls), so the placeholders are .cpp.
 cflags_sound = [
-    *without(cflags_base, "-Cpp_exceptions off"),
+    *without(cflags_base, "-Cpp_exceptions", "-inline", "-str "),
     "-Cpp_exceptions on",
+    "-inline deferred,auto",
+    "-str reuse,readonly",
+    "-sdata 0",
+    "-sdata2 0",
 ]
 
 
@@ -876,10 +889,28 @@ config.libs = [
         [
         ],
     ),
-    # C++ sound driver (region F, 0x800DAF34-0x800EAD00): filled by the sound split.
+    # Konami sound driver (region F, 0x800DAF34-0x800E3264) followed by the Dolphin
+    # SDK's THP movie decoder (0x800E3264-0x800EACD4). See docs/sound-splits.md for
+    # the evidence behind every unit boundary.
     SoundLib(
         "sound",
         [
+            Object(NonMatching, "sound/unit_800DAF34.cpp"),
+            Object(NonMatching, "sound/unit_800DDB3C.cpp"),
+            Object(NonMatching, "sound/unit_800E00AC.cpp"),
+            Object(NonMatching, "sound/unit_800E16C0.cpp"),
+            Object(NonMatching, "sound/unit_800E2494.cpp"),
+            Object(NonMatching, "sound/unit_800E25F4.cpp"),
+            Object(NonMatching, "sound/unit_800E2CC0.cpp"),
+            # SDK THP decoder: old-style (mflr first) prologues and a 1.2.5n-like
+            # register allocation, so it takes the SDK compiler and flags.
+            Object(
+                NonMatching,
+                "dolphin/thp/THPDec.c",
+                mw_version="GC/1.2.5n",
+                cflags=cflags_sdk,
+                progress_category="sdk",
+            ),
         ],
     ),
 ]
