@@ -1,0 +1,453 @@
+# Game structures: type recovery notes
+
+Recovered from the game's own code (m2c output, disassembly and automated
+pointer-taint tracing across all 1,112 game functions of regions A and D). The
+headers are in `include/game/`:
+
+| Header | Contents |
+|---|---|
+| `game.h` | scene ids, `GameSysState`, frame timing, pad query kinds |
+| `card.h` | `MonsterDef`, `MarshalDef`, `SkillDef`, `MonsterRoster` (static tables and the per-player roster) |
+| `marshal.h` | `MarshalRec`, `Formation`, `MonsterStats`, `ArmySlot`, `UnitSetup`, `MissionDef` |
+| `save.h` | `GameData` (progress/save state), `RankEntry`, memory card file layout and checksum, `SaveCtx` |
+| `map.h` | `MapScene`, `MapUnit`, `MapNode`, `MapCamera` (the real-time map) |
+| `battle.h` | `BattleState`, `BattleSide`, `BattleMonster`, `BattlePopup` |
+| `model.h` | `ModelSlot`, `CamSlot`, `ModelPlacement`, `StageDef`, `ArenaDef` (HSD usage) |
+| `hud.h` | `Sprite2D` and the HUD coordinate space |
+
+All headers compile with the game flags (GC/1.3.2, `cflags_game`); every size
+and the offsets that matter are checked by `GAME_STATIC_ASSERT`. No table
+contents are recorded anywhere, only layouts.
+
+Confidence legend: **high** = offsets and widths seen in several independent
+functions and cross-checked (sizes also match symbol sizes or array bounds);
+**medium** = layout certain, meaning inferred from one or two users;
+**low** = offsets only. Field names are inferred, so treat them as proposals;
+the offsets are the fact.
+
+Method in one paragraph: m2c on every game function (with jump tables patched
+in), then a forward register-taint scanner over the disassembly that follows a
+pointer from where it is produced (global base, array index, getter return
+value, function parameter) and records every load/store offset and width,
+including through calls. Each header struct was then re-validated against the
+observed accesses (0 mismatches for `GameSysState`, `MonsterRoster`,
+`ArmySlot`, `GameData` head, `MapUnit`, `MapScene` head). The FKSE save editor
+was not consulted (no public description could be found); all save meanings
+come from the code.
+
+## 1. Where things are
+
+Game code is two blocks, the data is in `.rodata`, `.data` and `.bss` only
+(`-sdata 0 -sdata2 0`).
+
+| Range | Role |
+|---|---|
+| `0x80005BA0` `main` | main loop |
+| `0x800060C8`-`0x8002D650` | map scene (real-time map): update `0x800240F4`, HUD pass `0x8002478C`, 3D pass `0x80025174`, enter `0x80025724` |
+| `0x8002D658`-`0x8002F1CC` | small helpers (bit test `0x8002D658`, vector/anim helpers `0x8002CBC8..0x8002D298`, arena accessors `0x8002B7EC..0x8002B888`) |
+| `0x8002D674`-`0x80030000` | mission hub scene (scene 5): update `0x8002F200`, HUD `0x8002F4F4`, enter `0x8002FDAC` |
+| `0x8008F5A8`-`0x80092A00` | system: init/shutdown, memory wrappers, async file loader (`0x80091BF4..0x80092A00`), text (`0x800910E0..0x80091A84`) |
+| `0x80092A08`-`0x80093064` | pad wrappers |
+| `0x80093064`-`0x80094AD8` | camera slots, CObj wrappers |
+| `0x80094AD8`-`0x80094F68` | fade / screen overlay (`0x801BA990`) |
+| `0x80094F68`-`0x8009BFD0` | model slot manager (HSD JObj/CObj/archive, anim, visibility, loading) |
+| `0x8009C110`-`0x8009EEB4` | scene state machine, frame wait, system state accessors |
+| `0x8009F10C`-`0x800A2BA8` | 2D render layer: GX state shadow, draw primitives, matrices |
+| `0x800A2BA8`-`0x800A4F40` | particles init, render-to-texture pre-pass (`0x800A2C40`), lights, fog, shadow |
+| `0x800A4F74`-`0x800A8428` | `GameData` API: ranking, roster, marshals, formations, army slots, stats, mission setup |
+| `0x800A86C4`-`0x800A9830` | relocatable module (REL) loader, state at `0x801BF220` |
+| `0x800A99F4`-`0x800AC6F8` | HUD helpers: sin table, text, sprites, numbers |
+| `0x800ACDB8`-`0x800C1D08` | battle scene (scenes 3 and 0), state at `0x801BF7E0` |
+| `0x800C1D08`-`0x800C243C` | battle enter `0x800C1D08`, scene exit `0x800C0590` |
+| `0x800C243C`-`0x800CA068` | monster/card list menu (scenes 1 and 2), state at `0x801BFC00`, update `0x800C8664` |
+| `0x800CA3C4`-`0x800CAF74` | sound wrappers around the C++ driver (`0x801C1060`, 0x10018 bytes) |
+| `0x800CAF74`-`0x800CC82C` | movie (THP) player and DVD streaming (scene 10) |
+| `0x800CCF1C`-`0x800CFC70` | title menu (scene 8), update `0x800CE854`, enter `0x800CFD84` |
+| `0x800CFFBC`-`0x800D37B0` | message/overlay window state (`0x801D10B8`) |
+| `0x800D380C`-`0x800D7BBC` | memory card save/load (UI `0x800D3834`, file `0x800D41C4`/`0x800D4FE4`, flows `0x800D5B54`, `0x800D68E8`, `0x800D6FD8`) |
+
+The effect code is not in the DOL: `effect/B_MODULE.MRG` and `effect/Z_MODULE.MRG`
+hold relocatable modules that `0x800A90AC` loads with `OSLink` (format string
+`%s%c%03d.rel`, module slots of 0x8000 bytes at arena+0xD0000). The recon note
+"no REL modules" refers to separate `.rel` files only.
+
+## 2. Boot, main loop and timing
+
+`main` (0x80005BA0) calls `Game_Init` (`fn_8008F5FC`, which ends by switching to
+scene 8, the title) and then loops forever. One iteration is one displayed
+frame:
+
+```
+loop:
+  disc   = fn_8009E018()           // DVDGetDriveStatus mapped: -1 ok, 1 busy ok, 0 fatal, 2..6 errors
+  paused = SYSFLAG_PAUSED bit
+  vi0    = VIGetRetraceCount()
+  reset  = fn_80092FC0()           // polls the pads (HSD_PadRenewStatus) and returns the reset switch
+  if reset and not save_busy: shut down (fn_8008F5A8) and OSResetSystem
+  if disc error:   draw the disc error screen (fn_8009DD88) and skip game logic
+  elif paused:     draw pause overlay (fn_8009DB5C), START unpauses
+  else:
+      Scene_Update   fn_8009C268        // one logic tick (guarded by fn_80094460(0))
+      HSD_StartRender via fn_8009E150   // also runs the render-to-texture pre-pass fn_800A2C40
+      3D pass:  fn_8009360C (camera anim), Scene_Draw3D fn_8009C72C, fn_8009C6E0
+      HUD pass: Scene_Draw2D fn_8009C598 (+ debug overlay)
+  fn_8009E130 / fn_8009E100        // end of frame, XFB copy and flip
+  elapsed = fn_8009E094(vi0)       // VIWaitForRetrace until >= min_retraces since vi0
+  frame_retraces = max(elapsed, min_retraces)      // fn_8009D924
+  frame_count++                                    // fn_8009D948
+```
+
+Timing variables, all in `GameSysState` at `0x801BBC70`:
+
+| Field | Offset | Meaning |
+|---|---|---|
+| `min_retraces` | `+0xBF` | retraces per frame, initialised to 2, so logic and rendering run at 30 Hz (a 60 Hz VI) |
+| `frame_retraces` | `+0xC0` | retraces the previous frame took (>= `min_retraces`); read by `0x8009360C` (camera animation rate), `0x800939B8`, `0x80094D1C` (fade) and `0x800986C0` (model animation rate) |
+| `frame_count` | `+0x04` | incremented once per iteration, used for blinking and timeouts |
+| `flags & SYSFLAG_LOCKSTEP` | `+0xC5` bit 6 | wait until the elapsed retrace count is a multiple of `min_retraces` |
+
+`fn_8009D970` is the VI post-retrace callback: it stores the retrace count at
+`+0x00`, then advances both RNGs (`HSD_Rand` and libc `rand`) once per vertical
+retrace, so random outcomes depend on wall-clock retrace counts, not on logic
+ticks. A deterministic port has to either reproduce this or replace it
+consciously.
+
+Decoupling update from render (for uncapped FPS):
+
+* The logic tick is `fn_8009C268` (scene update) once per frame. It runs
+  before the render passes and is not interleaved with drawing.
+* The HUD pass (`fn_8009C598` -> `fn_8002478C` for the map) is **not** pure
+  drawing: it advances the map game clock (`fn_80024008`) and several HUD state
+  machines. The 3D pass (`fn_80025174`) and `fn_8009360C` also mutate state
+  (camera anim). So rendering extra frames needs those parts split or guarded.
+* Game logic counts frames (u8/u16 timers, `frame_count`), so a fixed 30 Hz
+  tick is the right unit. Model/camera animations are the exception: they advance
+  by `frame_retraces` HSD frames per tick, i.e. 60 Hz animation time; an
+  interpolating renderer should blend `ModelSlot` transforms (`pos/rot/scale`)
+  and the HSD animation frame, not re-run logic.
+
+## 3. Scene system (confidence: high)
+
+`GameSysState` holds a stack of 8 scene ids. `Scene_Switch` (`fn_8009D51C`) runs
+the exit function of the old scene, `fn_8009D3B0` (resets all 40 model slots),
+the enter function of the new one, then arms the fade state machine; the
+scene's update only starts when the fade is done. Push/replace/pop requests
+(`fn_8009D6D4`, `fn_8009D764`, `fn_8009D660`) go through the transition scene
+-2 (`fn_8009E4CC`), which calls `Scene_Switch` once files have finished loading.
+`debug_var[i]` (+0x48) is both the debug menu value table and the argument
+passed to scene `i` (for example `[6]` is the stage number of the map).
+
+| Id | Name | enter (`fn_8009D180`) | update (`fn_8009C268`) | 3D (`fn_8009C72C`) | HUD (`fn_8009C598`) | exit (`fn_8009C148`) |
+|---|---|---|---|---|---|---|
+| -2 | `SCENE_TRANSITION` | | `fn_8009E4CC` | | | |
+| -1 | `SCENE_DEBUG_MENU` | sets flag | `fn_8009E4CC` | | `fn_8009ED44` | |
+| 0 | `SCENE_BATTLE_DEBUG` | `fn_800C1D08(0x11, var[0], story)` | none | none | text only | `fn_800C0590` |
+| 1, 2 | `SCENE_CARD_MENU_A/B` | `fn_800CA068` | `fn_800C8664` | `fn_800C6D3C` | `fn_800C6714` | `fn_800C9AA4` |
+| 3 | `SCENE_BATTLE` | `fn_800C1D08(0xC/0xD, var[3], story)` | `fn_800BF650` | `fn_800B3760` | `fn_800ADE38`, `fn_800B3080` | `fn_800C0590` |
+| 5 | `SCENE_HUB` | `fn_8002FDAC` | `fn_8002F200` | `fn_8002FDA8` (empty) | `fn_8002F4F4` | `fn_8002F1D8` |
+| 6 | `SCENE_MAP` | `fn_8009CB8C`, `fn_80025724` | `fn_800240F4` | `fn_80025174` | `fn_8002478C` | `fn_800240F0` (empty) |
+| 8 | `SCENE_TITLE` | `fn_800CFD84` | `fn_800CE854` | `fn_800CE6E8` (empty) | `fn_800CD904` | `fn_800CFBC0` |
+| 10 | `SCENE_MOVIE` | opening movie init | `fn_800CB8A4` | | `fn_800CAF74` | `fn_800CC794` |
+
+Transitions seen in the code: boot -> 8; 8 replaces with 5 or pushes 2; 5
+replaces with 8, pushes 1 or pushes 6; 6 pushes 3 (battle) and pops; 3 pops.
+Scene 0 has no update or draw handler (never usable, enter code only).
+
+## 4. Structures
+
+### 4.1 `GameSysState`, 0xC8 bytes, `0x801BBC70`, high
+
+See `game.h`. Scene stack at +0xA8/+0xB0, depth +0xBC, pending switch
++0xB8..+0xBB, fade state +0xC1/+0xC4, flags +0xC5/+0xC6, save-in-progress
+flag +0xC3 (blocks the soft reset in `main`). The 16 entry tables at +0x08,
++0x48, +0x88, +0x98 drive the editable debug menu (`fn_8009E4CC`); indices
+11..15 are system debug options (11 = overlay level 0..6 drawn in `main`).
+Users: `fn_8009C110`, `fn_8009C268`, `fn_8009C598`, `fn_8009C72C`, `fn_8009D180`,
+`fn_8009D51C`, `fn_8009D660`..`fn_8009D9A8`, `fn_8009E094`..`fn_8009E4CC`,
+`fn_8009EEB4` (init).
+
+### 4.2 `GameData`, 0x27A0 bytes, `0x801BCA80`, high
+
+The progress state and the persistent save payload (bytes 0..0x114C).
+
+| Offset | Size | Field |
+|---|---|---|
+| 0x000 | 0x50 | `RankEntry ranking[5]` (best teams, descending by score) |
+| 0x050 | 0x200 | `u8 skill_cards[512]` owned skill/magic cards (SkillDef ids, 0xFF empty) |
+| 0x250 | 4 | `gold` |
+| 0x254 | 4 | `flags` (runtime bits, bit 1 replay, 0x400 script yielded) |
+| 0x259/0x25A | 1+1 | sound settings (from the sound driver getters at init) |
+| 0x25C | 1 | story clear bits (Yugi 1, Seto 2, Joey 4) |
+| 0x25D | 1 | current story 0..2 |
+| 0x25E | 1 | current mission within the story |
+| 0x260 | 0x12EC | `PlayerData` |
+| 0x154C | 0x124C | `OpponentData` |
+| 0x2798 | 1+1 | battle terrain 0..7 and terrain bonus (set by the battle enter) |
+
+`PlayerData`: `MonsterRoster roster[0xB1]` (0xDD4), `MarshalRec marshals[3][10]`
+(per story, 0xF0), `Formation formation[10]` (0x28), `ArmySlot slot[8]`
+(0x400). `OpponentData` is the same with a single marshal row.
+Monster ids index the roster directly; ids 0xB4..0xB6 are aliases of
+0xA1..0xA3 (`fn_800A6C94`), ids 0xB1..0xBA exist only in the static table.
+
+Users: `fn_800A4F74`..`fn_800A8428` (all accessors, each range-checked),
+`fn_800C8664` (ranking insert), `fn_800D41C4`/`fn_800D4FE4` (save/load),
+`fn_80025724`, `fn_800C1D08` (scene enter).
+
+### 4.3 Roster and army structures (`card.h`, `marshal.h`), high
+
+`MonsterRoster` (0x14): assigned formation 0..9 (10 = none, 6 bits) plus two flags (bit 6 "seen/owned"), `energy`
+nibble, three affinity bytes, three u16 stats (`hp`, `atk`, `def` in
+`MonsterStats` after bonuses), `exp` (level from `fn_800A54A8`, threshold table
+`0x801781D8`, 100 u16), three equipped skills (`id`, `uses`). Created by
+`fn_800A66F4` from `MonsterDef`, levelled by `fn_800A63AC` (random growth per
+level with `HSD_Rand`, growth table `0x801782A0` = 12 classes x 20 level
+groups x 5 bytes).
+
+`MarshalRec` (8): flags + deployed ArmySlot index (8 = none), three level-grown stats (nibbles 0..10),
+three affinity bytes, exp. `Formation` (4): marshal type and three monster
+ids; 10 per side.
+
+`ArmySlot` (0x80, runtime, built by `fn_800A6848`/`fn_800A69F4`): pointers to
+`MarshalDef`/`MarshalRec`, `MarshalStats` (level, affinity, exp), three
+`ArmySlotMonster` (0x24: `MonsterDef*`, `MonsterRoster*`, `MonsterStats`
+(0x1A, computed by `fn_800A5CFC`: level, energy cap, movement kind and speed
+class nibble, caps, hp/atk/def with terrain-trait and affinity bonuses,
+current hp, power rating, three skill pairs), id) and `id = side << 4 | formation`.
+Both scenes hold pointers into this array (`MapUnit.data`,
+`BattleMonster.slot`), so HP and buffs persist across battles.
+
+Affinity: the three affinity bytes of a monster and its marshal are compared
+(difference bucketed by the u8[5] thresholds at `0x801788B8`, bonus tables at
+`0x8017876E`, three 11x5 u16 tables) in `fn_800A5CFC`.
+
+### 4.4 Static tables (`.rodata`), high for strides/counts
+
+| Address | Count x size | Struct | Getter |
+|---|---|---|---|
+| `0x80175540` | 0xBB x 0x3A | `MonsterDef` (the USA monster/card table; presumably the one PAL cheat codes address near `0x80186280`) | `fn_800A58D4` |
+| `0x80179092` | 0xBB x u16 | monster id -> card number (9999 = none), inverse `fn_800A55C0` | `fn_800A5580` |
+| `0x80177F9E` | 0x39 x 0xA | `MarshalDef` | `fn_800A568C` |
+| `0x801788BE` | 0x3D x 0xE | `SkillDef` | `fn_800A5660` |
+| `0x801781D8` | 100 x u16 | exp thresholds per level | `fn_800A54A8`, `fn_800A5460` |
+| `0x801782A0` | 12 x 20 x 5 | monster growth | `fn_800A63AC` |
+| `0x80178750` | 10 x 3 | marshal growth periods | `fn_800A5A08` |
+| `0x8017876E` | 3 x 11 x 5 x u16 | affinity bonus tables | `fn_800A5CFC` |
+| `0x80159118`, `0x80159D4C`, `0x8015A8F4` | 22 / 21 / 10 x 0x8E | `MissionDef` per story (pointer table `0x8018C380`, counts `u8[3]` at `0x8015AFFC`) | `fn_800A523C` etc. |
+| `0x8015B000` | 3 x 10 x 0x11 | player's starting `UnitSetup` per story | `fn_800A8428` |
+| `0x80167170` | 0x1E x 0x7A0 | `StageDef` | `fn_800A5900` |
+| `0x8015B230` | 0x14 x 0x990 | `ArenaDef` | `fn_800A592C` |
+| `0x80181540` (.data) | 25 x 8 x 0x10 | per stage node geometry (x, y, z, radius, type) | `fn_8001AAF0` |
+| `0x800ECAA0` / `0x800F157C` | u32 index / u16 text | message offset table and text stream (`fn_800911B8(maxw, out, id)`) | |
+
+Disc formats seen: `Model/MONSTER.MRG` is 187 records of 0x80000 bytes (record =
+`fn_800A55C0(card number)`), loaded into slot buffers at arena+0x170000+(slot<<19)-0x8000;
+`y/s/j%02d.lsc` mission scripts (`MissionScript`, exactly 0x4130 bytes): header with start
+day/hour/minute at +2..+4 and end time +5..+7, eight 0x11-byte node records from +0x11,
+sixteen 8-byte unit placements from +0xA8 (mode 0 garrisoned in a base, 1 on the map at an s16 position),
+then 0x400 commands of 0x10 bytes from +0x130 run by the interpreter `fn_8002066C`
+(opcode = byte 1 of a kind-0 command, about 54 opcodes; kind 0x4C ends, 0xFF skips).
+The execution context is at `0x80195F7C` while the map runs (`MapScriptCtx`:
+pc +0x08, current command +0x10, 16 flag bytes +0x1C).
+
+### 4.5 Map scene (`map.h`), medium to high
+
+One object at `0x8018E280` (to `0x80195DC8`, 0x7B48 bytes): flags, mode,
+gold, game clock (`day/hour/minute/second` at +0x88, second += 2 per update so
+30 updates are one game minute), selection (`sel_player/sel_enemy/sel_node`
++0x75..+0x77), engagement state machine (+0x98 and +0x9C..+0xAC), 25+ HUD
+widgets (first word is a flag word with bit 0 = active; offsets +0x5F0,
++0x77C, +0x978, +0xA58, +0xC34, +0x1088, +0x1104.., +0x2A74 (two 0x58 gauges)),
+then `MapUnit units[3][8]` at +0x2B28 (0x80190DA8), `MapNode nodes[8]` plus
+mission layout at +0x7628 (0x801958A8), and the camera at +0x7AAC.
+
+* `MapUnit` (0x320): groups 0/1 are player/enemy units, group 2 are bases.
+  Position `x,y,z` +0x2C, radius +0x24, target +0x50, velocity +0x5C, home base
+  +0x13, `data` (+0x0C) = `ArmySlot*` for units and `MapNode*` for bases.
+* `MapNode` (0x34): built from the stage geometry table and the script: owner,
+  garrison list (+0x13/+0x14), facility kinds, three shop entries (skill id and
+  price).
+* `MapCamera` (0x94, `0x80195D2C`): focus point, eye, offset, pitch/yaw/distance,
+  unit cycling index; applied with `fn_8009421C`/`fn_8009436C`.
+* Engagement: when a unit reaches a base (`fn_80017B94`) it either garrisons or,
+  for an enemy base, sets `sel_*`, mode 9 and flag 0x400; `fn_800240F4` then
+  pushes scene 3.
+
+### 4.6 Battle (`battle.h`), medium
+
+`BattleState` (0x420, `0x801BF7E0`): two `BattleSide` (0x114) each with three
+`BattleMonster` (0x30: `ArmySlotMonster*`, attack power +0x24, energy +0x28
+(0..12), flags +0x29, two status words +0x2A/+0x2B), model slot ids +0xD2, a
+marshal copy at +0xFC, flags +0x110 (army slot index in bits 7..3); 18
+`BattlePopup` (0xE, damage counters) at +0x228; turn queue +0x3AC; arena
++0x3FE (index of `Model/BATTLE%02d.MRG` and `ArenaDef`), story +0x3FF; phase
++0x403 (0 init, 1 enter, 2..5 acting, 0x7F results); HUD fade levels +0x404..;
+flags +0x41C. Skill effects are in `fn_800B3DB8`..`fn_800B8D20` (damage
+`fn_800B4A40`, debuff `fn_800B4308`, buff/heal `fn_800B44E4`). There are no
+combo structures: each monster acts with one of three skill pairs.
+
+### 4.7 Save data (`save.h`), high
+
+Memory card file (one file, 3 blocks, 0x6000 bytes): comments at 0x00 and 0x20,
+banner+icon image at 0x40 (0x4000 bytes copied from `icon/card_{y,s,j}.bin`,
+story selects), header (`u16 checksum`, `u16 version = 1`) at 0x4200, payload
+at 0x4400 = `GameData[0..0x1160)` (0x1160 = 0x114C rounded up to 32). Checksum
+= XOR of every big-endian halfword of the payload XOR `0x4C6B`, computed with
+the checksum field zeroed (`fn_800D40E4`). Names: file name, game name and
+comment strings live at `0x80181338`/`0x80181358`. The work context
+(`SaveCtx`, 0xA148+ bytes, CARD work area first) is at
+`((((arena+0x15213F)&~0x1F)+0x61F)&~0x1F)+0x414F` aligned (`fn_8002B7EC`).
+
+### 4.8 HSD usage (`model.h`, `hud.h`)
+
+* `ModelSlot` (0x214): 40 slots (`ModelSlot*[0x28]` at `0x801BBBC8`), embeds an
+  `HSD_Archive` at +0x04, points to the `scene_data` public symbol (+0x48), the
+  archive's `HSD_CObj` (+0x4C) and the root `HSD_JObj` (+0x54); transform
+  vectors +0xA8/+0xB4/+0xCC; flags +0x210..+0x213. Slots 0..0x13 and 0x14..0x27
+  are two categories. Category 1 slots are filled from `ModelPlacement` lists.
+* `CamSlot` (0x6C) x2 at `0x801BA8B4`: slot 0 is the 3D frustum camera
+  (template `0x800EC298`, projection frustum, top 0.0379147 at `0x800EC428`,
+  right 0.0505529 at `0x800EC42C`, i.e. 4:3), slot 1 is the HUD orthographic
+  camera (template `0x800EC328`: viewport 640x480, near 0.1, far 16384, bounds
+  left -320, right 320, top 240, bottom -240). Both embed an `HSD_CObjDesc` copy.
+  `fn_80094460(n)` selects one.
+* HSD functions used directly by game code: `HSD_JObj*`, `HSD_CObj*`,
+  `HSD_LObj*`, `HSD_Fog*`, `HSD_Shadow*`, `HSD_Archive*`, `HSD_Pad*`, `HSD_VI*`.
+  Lights (`0x801BC6C0`, 0x340), fog (`0x801BCA00`, 0x80) and the GX state shadow
+  (`0x801BBD74`, 0x308) are game-side wrappers.
+* `Sprite2D`: the HUD quad consumed by `fn_8002B1D4`; widgets embed it.
+
+### 4.9 Platform services (call signatures as found)
+
+| Function | Proposed name | Notes |
+|---|---|---|
+| `fn_80092C84(port, kind, mask)` | `Pad_Query` | kind 0 held, 1 trigger, 2 repeat, 3 release of `HSD_PadStatus`; mask in HSD_PAD bits (dpad 1/2/4/8 = left/right/down/up, 0x10 Z, 0x20 R, 0x40 L, 0x100 A, 0x200 B, 0x400 X, 0x800 Y, 0x1000 START) plus stick-as-digital bits: 0x10000/0x20000/0x40000/0x80000 = main stick up/down/left/right, 0x100000..0x800000 the C-stick (seen in battle and map code); only pad port 0 is read by the map and battle |
+| `fn_80092B08(port, axis)` | `Pad_Stick` | s8: axis 0/1 main stick X/Y (`HSD_PadStatus` +0x18/+0x19), 2/3 C-stick X/Y (+0x1A/+0x1B) |
+| `fn_80092A08(port, which)` | `Pad_Analog` | u8: 0 analog A (+0x1E), 1 analog B (+0x1F), 2 analog L (+0x1C), 3 analog R (+0x1D) |
+| `fn_80092884(flags, path, dst, size, cb)` | `File_LoadAsync` | queue of 6 requests at `0x801B7500` (0x24E8); `fn_80092554` = any pending |
+| `fn_800911B8(maxw, out, id)` | `Msg_Get` | text from the u16 stream, returns length |
+| `fn_8008F83C` / `fn_8008F7F8` | `Game_Alloc` / `Game_Free` | `OSDisableInterrupts` + `HSD_MemAlloc/Free` |
+| `fn_80090918(p, v, n)` | `Game_Memset` | |
+| `fn_800CA714(id)` | `Snd_Play` | sound effect/music id (0x1000.., 0x9000..), driver state `0x801C1060` |
+| `fn_800A1E80(layer)` / `fn_800A1A44(layer)` | `Gfx_BeginLayer` / `Gfx_EndLayer` | 3D layer when 1, HUD when 0; resets the scratch bump allocator |
+| `fn_800A0C3C(prim)` | `Gfx_DrawPrim` | bitfield-described GX primitive |
+| `fn_800ABB84(id, a, x, y, sx, sy)`, `fn_800AC2F0`, `fn_800ACB0C` | HUD sprite, number and window draw | virtual 640x480 coordinates |
+| `fn_800A99F4(angle)` | `Math_Sin16` | 16-bit angle (0x4000 = 90 deg), cos = sin(a + 0x4000) |
+| `fn_8002D658(flags, bit)` | `Bit_Test` | |
+
+Input consumers (all call `Pad_Query` with port 0; useful hook points for mouse
+and keyboard): map input/command state machine `fn_8001CFEC` (also the only
+user of `Pad_Analog`; fills the snapshot at `MapCamera` +0x8C), map update
+`fn_800240F4`, `fn_80026718`; hub `fn_8002E1C4`, `fn_8002F200`; battle input
+`fn_800BC070` (0x35E0, also `Pad_Stick`) and `fn_800BF650`; card menu
+`fn_800C8664` (with `Pad_Stick`), `fn_800C3AC8`, `fn_800C4E98`; title
+`fn_800CE854`; save UI `fn_800D5B54`, `fn_800D68E8`, `fn_800D6FD8`, `fn_800D2AD4`;
+debug menu `fn_8009E4CC` via the all-ports wrapper `fn_80092C18`; main
+(START/reset) and `fn_8009C268`. The map command mode is `MapScene.phase`
+(+0x18; tentative: 0 cursor/idle, 0xB L/R unit cycling, 0xC and 0x15 d-pad menus).
+
+### 4.10 Memory map of the game arena
+
+`fn_8008F88C` reserves 0xD38000 bytes above `OSGetArenaLo()`; the base is
+`lbl_801B7468` (`g_arena`). Known regions (offsets from `g_arena`): 0..0xC0000
+transient scratch bump allocator (`0x801B746C`); 0xC0000.. audio streaming
+state; 0xD0000 + n*0x8000 relocatable modules; 0x148000 map data file; 0x15213F
+(aligned) world map file; script (`.lsc`) buffer after it; save context after
+that; 0x170000 + (slot << 19) - 0x8000 model file buffers (0x80000 each);
+0xB68000 battle/stage archive; end 0xD38000. A port should keep these as
+indices into one host allocation or replace them consciously.
+
+## 5. Proposed `symbols.txt` names
+
+Not applied (the split workers own `symbols.txt`). Confidence in parentheses.
+
+Globals:
+
+| Address | Name | Type / size |
+|---|---|---|
+| `0x801BBC70` | `g_sys` (high) | `GameSysState` 0xC8 |
+| `0x801BCA80` | `g_game_data` (high) | `GameData` 0x27A0 |
+| `0x801BF7E0` | `g_battle` (high) | `BattleState` 0x420 |
+| `0x8018E280` | `g_map` (high) | `MapScene` (0x2B28 identified head; to 0x80195DC8) |
+| `0x80190DA8` | `g_map_units` (high) | `MapUnit[3][8]`, 0x4B00 (inside `g_map`, +0x2B28) |
+| `0x801958A8` | `g_map_nodes` (medium) | `MapNode[8]` + layout, 0x484 (`g_map` +0x7628) |
+| `0x80195D2C` | `g_map_camera` (high) | `MapCamera` 0x94 |
+| `0x80195DC8` | `g_hub` (medium) | hub scene state, 0x2B8 |
+| `0x801BFC00` | `g_card_menu` (medium) | menu state, 0x1460 |
+| `0x801BBBC8` | `g_model_slots` (high) | `ModelSlot*[0x28]` |
+| `0x801BA9C8` | `g_model_aux` (low) | 32 x 0x90 |
+| `0x801BA8B4` | `g_cam_slots` (high) | `CamSlot[2]` |
+| `0x8018AE98` / `0x8018AE9C` | `g_cur_model_cam` / `g_cur_cam_slot` (high) | s32 |
+| `0x801BA990` | `g_fade` (medium) | 0x18 |
+| `0x801B99E8` | `g_pad_queue` (medium) | 0x108, +0x104 stick filter mode |
+| `0x801BBC68` | `g_loading_icon_pos` (medium) | 2 x s32 (velocity in `0x8018C140`) |
+| `0x801B7468` | `g_arena` (high) | u32 base pointer |
+| `0x801B746C` | `g_scratch_heap` (medium) | {base, end, cursor} |
+| `0x801B7500` | `g_file_queue` (medium) | 0x24E8 |
+| `0x801BF220` | `g_modules` (medium) | REL module table, 12-byte entries |
+| `0x801C1060` | `g_snd` (high) | sound driver state 0x10018 |
+| `0x801BBD74` | `g_gx_state` (medium) | GX state shadow 0x308 |
+| `0x801BC6C0` / `0x801BCA00` | `g_lights` / `g_fog` (medium) | 0x340 / 0x80 |
+| `0x80181540` | `g_stage_node_geom` (high) | 25 x 8 x 0x10, .data |
+| `0x8018C380` | `g_mission_tables` (high) | `MissionDef*[3]` |
+| `0x80175540` | `g_monster_defs` (high) | `MonsterDef[0xBB]` |
+| `0x80179092` | `g_monster_card_no` (high) | `u16[0xBB]` |
+| `0x80177F9E` | `g_marshal_defs` (high) | `MarshalDef[0x39]` |
+| `0x801788BE` | `g_skill_defs` (high) | `SkillDef[0x3D]` |
+| `0x801781D8` | `g_level_exp` (high) | `u16[100]` |
+| `0x801782A0` | `g_monster_growth` (medium) | 12 x 20 x 5 |
+| `0x80178750` | `g_marshal_growth` (medium) | 10 x 3 |
+| `0x8017876E` | `g_affinity_bonus` (medium) | 3 x 11 x 5 x u16 |
+| `0x801788B8` | `g_affinity_thresholds` (medium) | `u8[5]` |
+| `0x80167170` | `g_stage_defs` (high) | `StageDef[0x1E]` |
+| `0x8015B230` | `g_arena_defs` (high) | `ArenaDef[0x14]` |
+| `0x8015AFFC` | `g_mission_counts` (high) | `u8[3]` |
+| `0x8015B000` | `g_player_start_units` (high) | `UnitSetup[3][10]` |
+| `0x800ECAA0` / `0x800F157C` | `g_msg_index` / `g_msg_text` (high) | |
+
+Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `fn_8008F5A8`
+`Game_Shutdown`, `fn_8009C110` `Scene_GetId`, `fn_8009D51C` `Scene_Switch`,
+`fn_8009D6D4` `Scene_Push`, `fn_8009D764` `Scene_Replace`, `fn_8009D660`
+`Scene_Pop`, `fn_8009E1F8`/`fn_8009E22C` `Scene_SetVar`/`Scene_GetVar`,
+`fn_8009C268` `Scene_Update`, `fn_8009C598` `Scene_DrawHud`, `fn_8009C72C`
+`Scene_Draw3D`, `fn_8009C148` `Scene_Exit`, `fn_8009D180` `Scene_Enter`,
+`fn_8009E094` `Frame_Wait`, `fn_8009E018` `Disc_GetState`, `fn_8009EEB4`
+`Sys_Init`, `fn_8009D960` `Sys_GetFrameCount`, `fn_8009D924` `Sys_SetFrameRetraces`,
+`fn_8009D970` `VI_PostRetraceCallback`, `fn_800A58D4` `MonsterDef_Get`,
+`fn_800A568C` `MarshalDef_Get`, `fn_800A5660` `SkillDef_Get`, `fn_800A6C94`
+`Roster_Get`, `fn_800A67E8` `ArmySlot_Get`, `fn_800A6A88` `Formation_Get`,
+`fn_800A6BF0` `MarshalRec_Get`, `fn_800A6848` `ArmySlot_Build`, `fn_800A69F4`
+`ArmySlot_Refresh`, `fn_800A5CFC` `Stats_Compute`, `fn_800A66F4`
+`Roster_InitFromDef`, `fn_800A63AC` `Roster_LevelUp`, `fn_800A54A8`
+`Exp_ToLevel`, `fn_800A4FA0` `Rank_Insert`, `fn_800A8428` `GameData_Init`,
+`fn_800A7B1C` `Mission_SetupEnemy`, `fn_800A7EB8` `Mission_SetupPlayer`,
+`fn_800D40E4` `SaveFile_Checksum`, `fn_800D41C4` `SaveFile_Write`,
+`fn_800D4FE4` `SaveFile_Read`, `fn_800D797C` `SaveCtx_Init`, `fn_80025724`
+`Map_Enter`, `fn_800240F4` `Map_Update`, `fn_8002478C` `Map_DrawHud`,
+`fn_80025174` `Map_Draw3D`, `fn_80024008` `Map_AdvanceClock`, `fn_8001A27C`
+`Map_SpawnUnits`, `fn_8001AAF0` `Map_BuildNodes`, `fn_80017B94`
+`Map_UnitArrive`, `fn_8001C74C` `Map_UpdateCamera`, `fn_800C1D08`
+`Battle_Enter`, `fn_800BF650` `Battle_Update`, `fn_800B4A40`
+`Battle_ApplyDamage`, `fn_800B799C` `Battle_IsAlive`, `fn_800AE1F0`
+`Battle_SpawnPopup`, `fn_800AE080` `Battle_UpdatePopups`, `fn_8009BE24`
+`Model_AllocSlot`, `fn_80095C74` `Model_SetPos`, `fn_80095B90` `Model_SetRot`,
+`fn_80095A88` `Model_SetScale`, `fn_80096FB8` `Model_SetVisible`, `fn_8009B414`
+`Model_LoadById` (medium), `fn_80092C84` `Pad_Query`, `fn_80092884`
+`File_LoadAsync`, `fn_800911B8` `Msg_Get`, `fn_8002D658` `Bit_Test`.
+
+## 6. Open questions
+
+* `.gitignore` ignores any directory named `game/`, which also hides
+  `include/game/`. The headers were added with `git add -f`; the pattern
+  should be anchored (`/game/`).
+* `GameData.flags` (+0x254) and the `MapScene.flags` bit meanings are only
+  partially known (0, 10, 12, 13, 29 listed in `map.h`).
+* What the map HUD widgets contain (about 30 distinct regions, offsets in 4.5)
+  and the `MapUnit` region +0x68..+0x30F; `BattleState` +0x324..+0x3AB.
+* `MonsterDef` +0x1A..+0x2D, `ArenaDef`/`StageDef` environment blocks (lights, fog,
+  camera paths).
+* Scene 0 (`SCENE_BATTLE_DEBUG`) has no update handler; confirm it is dead.
+* The meaning of the 16 `debug_var` slots other than 6 (map stage), 7 (story /
+  mode), 5 (hub), 3 (battle arena), 11 (overlay level).
+* The unit/battle "terrain trait" kinds 7..13 of `MonsterDef.trait[].kind`
+  match terrain ids 0..6 (`fn_800A5CFC`); the exact names are unknown.
