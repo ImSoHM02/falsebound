@@ -178,4 +178,11 @@ GAME_STATIC_ASSERT(assert_SaveCtx_chan, GAME_OFFSETOF(SaveCtx, chan) == 0xA0E0);
 GAME_STATIC_ASSERT(assert_SaveCtx_data, GAME_OFFSETOF(SaveCtx, data) == 0xA0EC);
 GAME_STATIC_ASSERT(assert_SaveCtx_step, GAME_OFFSETOF(SaveCtx, step) == 0xA11C);
 
+/*
+ * 0x800D380C: reads the word at +0xA13C (SaveCtx.unkA13C) of the save context
+ * that fn_8002B7EC returns. main asks it while GameSysState.save_busy is set;
+ * a non-zero answer, together with save_busy, blocks the soft reset.
+ */
+int fn_800D380C(void);
+
 #endif /* GAME_SAVE_H */

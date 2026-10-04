@@ -751,7 +751,7 @@ void fn_80094758(void* obj)
     }
 }
 
-bool fn_800947A8(void* obj)
+int fn_800947A8(void* obj)
 {
     bool ret;
 
