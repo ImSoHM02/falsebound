@@ -1,0 +1,1856 @@
+#include <dolphin/gx.h>
+#include <dolphin/mtx.h>
+#include <game/hsd/jobj.h>
+#include <game/model.h>
+#include <sysdolphin/baselib/aobj.h>
+#include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/dobj.h>
+#include <sysdolphin/baselib/mtx.h>
+#include <sysdolphin/baselib/pobj.h>
+
+/* Functions of units that are not matched yet; move to their headers later. */
+void fn_80090918(void* dst, u8 value, u32 size);
+s32 fn_800A5828(s32 model_index, Vec* out);
+s32 fn_800A2768(Vec* pos, Mtx view, Vec* cam, f32* depth);
+s32 fn_800A56B8(s32 model_index, s32 kind);
+void* fn_8009F4EC(s32 index);
+void fn_800A1A78(void);
+void fn_800A1A9C(void);
+s32 fn_8009D914(void); /* retraces per logic frame */
+
+/* Functions of this unit that are not matched yet. */
+HSD_CObj* fn_8009AF34(SceneData* scene_data);
+HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*));
+HSD_JObj* fn_8009AE68(SceneData* scene_data);
+s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
+                void* cb, s32 cb_data, s32 arg11, void* arg12);
+s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
+                void* cb, s32 cb_data, s32 arg11, s32 arg12);
+void fn_80098C28(s32 arg);
+
+extern s32 lbl_801BA9A8;
+extern s32 lbl_801BA9AC;
+extern GXColor lbl_8018C13C;
+
+s32 fn_80094F68(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->state < 0) {
+        return 0;
+    }
+    if (m->loading) {
+        return 0;
+    }
+    if (m->cobj != NULL) {
+        HSD_CObjRemoveAnim(m->cobj);
+    }
+    return 1;
+}
+
+HSD_CObj* fn_80094FF8(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return NULL;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return NULL;
+    }
+    if (m->state < 0) {
+        return NULL;
+    }
+    if (m->loading) {
+        return NULL;
+    }
+    return m->cobj;
+}
+
+HSD_CObj* fn_80095060(s32 slot, s32 set, f32 frame, f32 rate)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return NULL;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return NULL;
+    }
+    if (m->state < 0) {
+        return NULL;
+    }
+    if (m->loading) {
+        return NULL;
+    }
+    if (m->cobj == NULL) {
+        m->cobj = fn_8009AF34(m->scene_data);
+    }
+    if (set >= 0 && set < 9) {
+        fn_80098520(m->cobj, m->scene_data, set, frame, rate);
+    }
+    return m->cobj;
+}
+
+/* Calls cb(index, pobj) for every pobj of the joint tree under jobj; mask (if given) selects pobjs by index. */
+s32 fn_8009514C(HSD_JObj* jobj, u8* mask, s32* index, void (*cb)(s32, HSD_PObj*))
+{
+    if (jobj == NULL) {
+        return 0;
+    }
+    if (*index >= 0x100) {
+        return 0;
+    }
+    if (union_type_dobj(jobj)) {
+        HSD_DObj* dobj;
+        for (dobj = jobj->u.dobj; dobj != NULL; dobj = dobj != NULL ? dobj->next : NULL) {
+            HSD_PObj* pobj;
+            for (pobj = dobj->pobj; pobj != NULL; pobj = pobj != NULL ? pobj->next : NULL) {
+                s32 i = *index;
+                s32 byte = i / 8;
+                s32 bit = i % 8;
+                if ((mask == NULL || (mask[byte] & (1 << bit))) && cb != NULL) {
+                    cb(i, pobj);
+                }
+                if (*index >= 0x100) {
+                    return 0;
+                }
+                (*index)++;
+            }
+        }
+    }
+    if (jobj->flags & JOBJ_INSTANCE) {
+        return 0;
+    }
+    for (jobj = jobj != NULL ? jobj->child : NULL; jobj != NULL; jobj = jobj != NULL ? jobj->next : NULL) {
+        fn_8009514C(jobj, mask, index, cb);
+    }
+    return 0;
+}
+
+/* Copies the two culling flag bits 0..1 to bits 14..15. */
+void fn_800952CC(s32 index, HSD_PObj* pobj)
+{
+    if (pobj == NULL) {
+        return;
+    }
+    if (pobj->flags & 1) {
+        pobj->flags |= 0x4000;
+    } else {
+        pobj->flags &= ~0x4000;
+    }
+    if (pobj->flags & 2) {
+        pobj->flags |= 0x8000;
+    } else {
+        pobj->flags &= ~0x8000;
+    }
+}
+
+/* Copies the culling flag bits 14..15 back to bits 0..1. */
+void fn_80095318(s32 index, HSD_PObj* pobj)
+{
+    if (pobj == NULL) {
+        return;
+    }
+    if (pobj->flags & 0x4000) {
+        pobj->flags |= 1;
+    } else {
+        pobj->flags &= ~1;
+    }
+    if (pobj->flags & 0x8000) {
+        pobj->flags |= 2;
+    } else {
+        pobj->flags &= ~2;
+    }
+}
+
+void fn_80095364(s32 index, HSD_PObj* pobj)
+{
+    if (pobj != NULL) {
+        HSD_PObjSetFlags(pobj, 0xC000);
+    }
+}
+
+s32 fn_80095398(s32 slot, u8* mask, s32 set_flags)
+{
+    ModelSlot* m;
+    void (*cb)(s32, HSD_PObj*) = fn_800952CC;
+    s32 index = 0;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return 0;
+    }
+    if (set_flags != 0) {
+        cb = fn_80095364;
+    }
+    return fn_8009514C(m->jobj != NULL ? m->jobj->child : NULL, mask, &index, cb);
+}
+
+s32 fn_80095478(s32 slot, u8* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (out != NULL) {
+        fn_80095500(out, m->unkD8, 0x20);
+    }
+    return m->f212_08 != 0;
+}
+
+void fn_80095500(void* dst, void* src, u32 size)
+{
+    u8* d = dst;
+    u8* s = src;
+
+    while (size != 0) {
+        *d++ = *s++;
+        size--;
+    }
+}
+
+s32 fn_80095584(s32 slot, u8* mask)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (mask != NULL) {
+        fn_80095500(m->unkD8, mask, 0x20);
+        m->f212_08 = 1;
+    } else {
+        fn_80090918(m->unkD8, 0, 0x20);
+        m->f212_08 = 0;
+    }
+    return 1;
+}
+
+s32 fn_8009562C(s32 slot, s32 index, Vec* out)
+{
+    HSD_JObj* jobj;
+
+    jobj = fn_80095694(slot, index);
+    if (jobj == NULL) {
+        return 0;
+    }
+    if (out == NULL) {
+        return 0;
+    }
+    HSD_JObjSetupMatrix(jobj);
+    HSD_MtxGetTranslate(jobj->mtx, out);
+    return 1;
+}
+
+HSD_JObj* fn_80095694(s32 slot, s32 index)
+{
+    ModelSlot* m;
+    s32 counter = 0;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return NULL;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return NULL;
+    }
+    if (index < 0 || index >= m->joint_count) {
+        return NULL;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return NULL;
+    }
+    return fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, index, &counter, NULL);
+}
+
+s32 fn_8009575C(s32 slot, s32 index, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (index < 0 || index >= 16) {
+        return 0;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return 0;
+    }
+    if (!(m->unkF8[index] & 0x8000)) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->unk118[index];
+    }
+    return 1;
+}
+
+s32 fn_80095844(s32 slot, s32 index, s32 value)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (index < 0 || index >= 16) {
+        return 0;
+    }
+    if (value < 0 || value >= 0x7FFF) {
+        return 0;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return 0;
+    }
+    m->unkF8[index] = value;
+    return 1;
+}
+
+s32 fn_8009590C(s32 slot, s32 blend, GXColor* color)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (blend >= 0 && blend <= 4) {
+        m->blend_b = blend;
+    }
+    if (color != NULL) {
+        m->color_b = *color;
+    } else {
+        GXColor zero = { 0, 0, 0, 0 };
+        m->color_b = zero;
+    }
+    return 1;
+}
+
+s32 fn_80095988(s32 slot, u8 alpha)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->color_a.a = alpha;
+    return 1;
+}
+
+s32 fn_800959CC(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->color_a.a;
+}
+
+s32 fn_80095A0C(s32 slot, s32 blend, GXColor* color)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (blend >= 0 && blend < 4) {
+        m->blend_a = blend;
+    }
+    if (color != NULL) {
+        m->color_a = *color;
+    } else {
+        GXColor gray = { 0x80, 0x80, 0x80, 0x80 };
+        m->color_a = gray;
+    }
+    return 1;
+}
+
+s32 fn_80095A88(s32 slot, Vec* scale)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (scale != NULL) {
+        m->xform.scale = *scale;
+    } else {
+        Vec one = { 1.0f, 1.0f, 1.0f };
+        m->xform.scale = one;
+    }
+    return 1;
+}
+
+s32 fn_80095B0C(s32 slot, Vec* v)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (v != NULL) {
+        m->xform.unkC0 = *v;
+    } else {
+        Vec zero = { 0.0f, 0.0f, 0.0f };
+        m->xform.unkC0 = zero;
+    }
+    return 1;
+}
+
+s32 fn_80095B90(s32 slot, Vec* rot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (rot != NULL) {
+        m->xform.rot = *rot;
+    } else {
+        Vec zero = { 0.0f, 0.0f, 0.0f };
+        m->xform.rot = zero;
+    }
+    return 1;
+}
+
+s32 fn_80095C14(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->xform.rot;
+    }
+    return 1;
+}
+
+s32 fn_80095C74(s32 slot, Vec* pos)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (pos != NULL) {
+        m->xform.pos = *pos;
+    } else {
+        Vec zero = { 0.0f, 0.0f, 0.0f };
+        m->xform.pos = zero;
+    }
+    return 1;
+}
+
+s32 fn_80095CF8(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (!m->bounds_valid) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->unk1D8;
+    }
+    return 1;
+}
+
+s32 fn_80095D6C(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->xform.pos;
+    }
+    return 1;
+}
+
+f32 fn_80095DCC(s32 slot)
+{
+    ModelSlot* m;
+    Vec size;
+    f32 radius;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1.0f;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1.0f;
+    }
+    if (fn_800A5828(m->model_index, &size) != 0) {
+        radius = 1.0f;
+        size.x *= 0.5f;
+        size.y *= 0.5f;
+        size.z *= 0.5f;
+        size.x *= m->xform.scale.x;
+        size.y *= m->xform.scale.y;
+        size.z *= m->xform.scale.z;
+        if (radius < size.x) {
+            radius = size.x;
+        }
+        if (radius < size.y) {
+            radius = size.y;
+        }
+        if (radius < size.z) {
+            radius = size.z;
+        }
+        return radius;
+    }
+    return -1.0f;
+}
+
+f32 fn_80095ED0(s32 slot)
+{
+    ModelSlot* m;
+    f32 a, b, c, d, e, f;
+    f32 radius;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1.0f;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1.0f;
+    }
+    if (m->f211_04 && m->bounds_valid) {
+        radius = 1.0f;
+        a = ((m->unk1E4[0].x - m->unk1D8.x) >= 0.0f) ? (m->unk1E4[0].x - m->unk1D8.x) : -(m->unk1E4[0].x - m->unk1D8.x);
+        b = ((m->unk1E4[0].y - m->unk1D8.y) >= 0.0f) ? (m->unk1E4[0].y - m->unk1D8.y) : -(m->unk1E4[0].y - m->unk1D8.y);
+        c = ((m->unk1E4[0].z - m->unk1D8.z) >= 0.0f) ? (m->unk1E4[0].z - m->unk1D8.z) : -(m->unk1E4[0].z - m->unk1D8.z);
+        d = ((m->unk1E4[1].x - m->unk1D8.x) >= 0.0f) ? (m->unk1E4[1].x - m->unk1D8.x) : -(m->unk1E4[1].x - m->unk1D8.x);
+        e = ((m->unk1E4[1].y - m->unk1D8.y) >= 0.0f) ? (m->unk1E4[1].y - m->unk1D8.y) : -(m->unk1E4[1].y - m->unk1D8.y);
+        f = ((m->unk1E4[1].z - m->unk1D8.z) >= 0.0f) ? (m->unk1E4[1].z - m->unk1D8.z) : -(m->unk1E4[1].z - m->unk1D8.z);
+        if (radius < a) {
+            radius = a;
+        }
+        if (radius < b) {
+            radius = b;
+        }
+        if (radius < c) {
+            radius = c;
+        }
+        if (radius < d) {
+            radius = d;
+        }
+        if (radius < e) {
+            radius = e;
+        }
+        if (radius < f) {
+            radius = f;
+        }
+        return radius;
+    }
+    return fn_80095DCC(slot);
+}
+
+s32 fn_80096068(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+    Vec half;
+    Vec center;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (fn_80095CF8(slot, &center) != 0 && fn_800A5828(m->model_index, &half) != 0) {
+        half.x *= 0.5f;
+        half.y *= 0.5f;
+        half.z *= 0.5f;
+        half.x *= m->xform.scale.x;
+        half.y *= m->xform.scale.y;
+        half.z *= m->xform.scale.z;
+        out[0].x = center.x - half.x;
+        out[0].y = center.y - half.y;
+        out[0].z = center.z - half.z;
+        out[1].x = center.x + half.x;
+        out[1].y = center.y + half.y;
+        out[1].z = center.z + half.z;
+        return 1;
+    }
+    return 0;
+}
+
+s32 fn_800961AC(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f211_04 && m->bounds_valid) {
+        out[0] = m->unk1E4[0];
+        out[1] = m->unk1E4[1];
+        return 1;
+    }
+    return fn_80096068(slot, out);
+}
+
+s32 fn_80096254(s32 slot, ModelXform* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->xform;
+    }
+    return 1;
+}
+
+s32 fn_800962FC(s32 slot, s32 channel, f32 frame)
+{
+    ModelSlot* m;
+    s32 set;
+    f32 last;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (channel < 0 || channel >= 2) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f212_04) {
+        return 0;
+    }
+    set = m->anim.set[channel];
+    if (set < 0) {
+        return 0;
+    }
+    if (m->anim_length[set] != 0) {
+        last = m->anim_length[set];
+        if (frame < 0.0f) {
+            frame = 0.0f;
+        }
+        if (frame > last) {
+            frame = last;
+        }
+        m->anim.chan[channel].frame = frame;
+        if (channel == 0) {
+            m->f212_02 = 1;
+            m->f212_01 = 0;
+        }
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
+s32 fn_80096418(s32 slot, f32 frame)
+{
+    return fn_800962FC(slot, 0, frame);
+}
+
+f32 fn_8009643C(s32 slot, s32 channel)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1.0f;
+    }
+    if (channel < 0 || channel >= 2) {
+        return -1.0f;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1.0f;
+    }
+    if (m->anim.set[channel] < 0) {
+        return -1.0f;
+    }
+    return m->anim.chan[channel].frame;
+}
+
+f32 fn_800964C4(s32 slot)
+{
+    return fn_8009643C(slot, 0);
+}
+
+s32 fn_800964E8(s32 slot, s32 set)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    if (set < 0) {
+        set = fn_80096C38(slot);
+    }
+    if (set < 0 || set >= 9) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->anim_length[set];
+}
+
+s32 fn_80096578(s32 slot, s32 channel, f32 speed)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (channel < 0 || channel >= 2) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->anim.set[channel] < 0) {
+        return 0;
+    }
+    if (speed < 0.0f) {
+        speed = 0.5f;
+    }
+    m->anim.chan[channel].speed = speed;
+    return 1;
+}
+
+s32 fn_8009660C(s32 slot, f32 speed)
+{
+    return fn_80096578(slot, 0, speed);
+}
+
+s32 fn_80096630(s32 slot, s32 dir)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->anim.dir = dir;
+    return 1;
+}
+
+s32 fn_80096674(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->anim.dir;
+}
+
+s32 fn_800966B8(s32 slot, s32 set)
+{
+    ModelSlot* m;
+    ModelAnim* a;
+    s8* set0;
+    s8* set1;
+    u32 length;
+    f32 frames;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f212_04) {
+        return 0;
+    }
+    a = &m->anim;
+    set0 = &a->set[0];
+    set1 = &a->set[1];
+    set = fn_80097C08(m, set);
+    length = m->anim_length[set];
+    if (length != 0) {
+        frames = length;
+        *set1 = -1;
+        *set0 = set;
+        if (a->dir == -1) {
+            a->chan[0].frame = frames;
+        } else {
+            a->chan[0].frame = 0.0f;
+        }
+        a->chan[0].weight = 1.0f;
+        a->unk1E = 0;
+        m->f212_02 = 1;
+        m->f212_01 = 0;
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
+s32 fn_80096804(s32 slot, s32 duration)
+{
+    ModelSlot* m;
+    ModelAnim* a;
+    ModelAnimChan tmp;
+    s8 set;
+    ModelAnimChan* back;
+    s8* set0;
+    s8* set1;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f212_04) {
+        return 0;
+    }
+    a = &m->anim;
+    set0 = &a->set[0];
+    back = &a->chan[1];
+    set1 = &a->set[1];
+    if (*set0 >= 0 && (set = *set1) >= 0) {
+        tmp = *back;
+        *back = a->chan[0];
+        a->chan[0] = tmp;
+        *set1 = *set0;
+        *set0 = set;
+        a->fade_pos = (u8) ((f32) (a->fade_pos * duration) / (f32) a->fade_len);
+        a->fade_len = duration;
+        a->fade_pos = a->fade_len - a->fade_pos;
+        a->unk1E = 0;
+        m->f212_02 = 1;
+        m->f212_01 = 0;
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
+s32 fn_80096978(s32 slot)
+{
+    return fn_80096804(slot, 10);
+}
+
+s32 fn_8009699C(s32 slot, s32 set, s32 duration)
+{
+    ModelSlot* m;
+    ModelAnim* a;
+    ModelAnimChan* back;
+    s8* set0;
+    s8* set1;
+    u32 length;
+    f32 frames;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f212_04) {
+        return 0;
+    }
+    a = &m->anim;
+    back = &a->chan[1];
+    set0 = &a->set[0];
+    set1 = &a->set[1];
+    set = fn_80097C08(m, set);
+    length = m->anim_length[set];
+    if (length != 0) {
+        frames = length;
+        *back = a->chan[0];
+        *set1 = *set0;
+        *set0 = set;
+        if (a->dir == -1) {
+            a->chan[0].frame = frames;
+        } else {
+            a->chan[0].frame = 0.0f;
+        }
+        a->chan[0].weight = 0.0f;
+        back->weight = 1.0f - a->chan[0].weight;
+        a->fade_len = duration;
+        a->fade_pos = 0;
+        a->unk1E = 0;
+        m->f212_02 = 1;
+        m->f212_01 = 0;
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
+s32 fn_80096B14(s32 slot, s32 set)
+{
+    return fn_8009699C(slot, set, 10);
+}
+
+s32 fn_80096B38(s32 slot, s32 set)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    set = fn_80097C08(m, set);
+    if (m->anim_length[set] == 0) {
+        return 0;
+    }
+    m->anim.set[2] = set;
+    return 1;
+}
+
+s32 fn_80096BD8(s32 slot, s32 channel)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    if (channel < 0 || channel >= 3) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->anim.set[channel];
+}
+
+s32 fn_80096C38(s32 slot)
+{
+    return fn_80096BD8(slot, 0);
+}
+
+s32 fn_80096C5C(ModelAnim* anim)
+{
+    if (anim == NULL) {
+        return 0;
+    }
+    anim->chan[0].speed = 0.5f;
+    anim->chan[0].frame = 0.0f;
+    anim->chan[0].weight = 1.0f;
+    anim->chan[1].speed = 0.5f;
+    anim->chan[1].frame = 0.0f;
+    anim->chan[1].weight = 0.0f;
+    anim->set[0] = 0;
+    anim->set[1] = -1;
+    anim->set[2] = 0;
+    anim->dir = 1;
+    anim->fade_len = 10;
+    anim->fade_pos = 0;
+    anim->unk1E = 0;
+    return 1;
+}
+
+s32 fn_80096CCC(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f212_10 = on != 0;
+    return 1;
+}
+
+s32 fn_80096D20(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f212_20 = on != 0;
+    return 1;
+}
+
+s32 fn_80096D74(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f212_40 = on != 0;
+    return 1;
+}
+
+s32 fn_80096DC8(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    return m->f212_80 != 0;
+}
+
+s32 fn_80096E18(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f212_80 = on != 0;
+    return 1;
+}
+
+s32 fn_80096E6C(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f211_01 = on != 0;
+    return 1;
+}
+
+s32 fn_80096EC0(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f211_02 = on != 0;
+    return 1;
+}
+
+s32 fn_80096F14(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->f211_04 = on != 0;
+    return 1;
+}
+
+s32 fn_80096F68(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    return m->visible != 0;
+}
+
+s32 fn_80096FB8(s32 slot, s32 on)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->visible = on != 0;
+    return 1;
+}
+
+s32 fn_8009700C(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->state < 0) {
+        return 0;
+    }
+    if (m->loading) {
+        return 0;
+    }
+    return m->visible != 0;
+}
+
+s32 fn_80097080(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    return m->loading != 0;
+}
+
+s32 fn_800970D0(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    return m->state >= 0;
+}
+
+s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
+{
+    ModelSlot* m;
+    Vec pos;
+    Vec cam;
+    f32 depth;
+    f32 radius;
+    f32 x;
+    f32 y;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (fn_8009700C(slot) == 0) {
+        return 0;
+    }
+    if (m->category != 0) {
+        return 1;
+    }
+    if (!m->f211_02) {
+        return 1;
+    }
+    if (fn_80095CF8(slot, &pos) != 0) {
+        radius = fn_80095ED0(slot);
+        if (radius > 0.0f) {
+            if (scale) {
+                radius /= (scale >= 0.0f) ? scale : -scale;
+            }
+            if (offset != NULL) {
+                pos.x += offset->x;
+                pos.y += offset->y;
+                pos.z += offset->z;
+            }
+            fn_800A2768(&pos, view, &cam, &depth);
+            if (depth + radius < 0.1f || depth - radius > 16383.999f) {
+                return 0;
+            }
+            depth = (depth >= 0.0f) ? depth : -depth;
+            x = (633.0f * cam.x) / depth;
+            y = (633.0f * cam.y) / depth;
+            radius *= 633.0f / depth;
+            if (x + radius < -320.0f || x - radius > 320.0f || y + radius < -240.0f || y - radius > 240.0f) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+void fn_80097338(s32 slot)
+{
+    ModelAux* aux;
+    s32 drawn = 0;
+    s32 i;
+    s32 cur;
+    GXColor color;
+    u8* mask;
+    u16 age;
+    u16 life;
+    u16 rest;
+
+    aux = &g_model_aux[MODEL_AUX_COUNT - 1];
+    for (i = MODEL_AUX_COUNT - 1; i >= 0; i--, aux--) {
+        cur = aux->slot;
+        if (cur < 0) {
+            continue;
+        }
+        if (slot < 0) {
+            if (!aux->flag10) {
+                continue;
+            }
+        } else if (aux->flag10) {
+            continue;
+        }
+        if (slot >= 0 && cur != slot) {
+            continue;
+        }
+        if (fn_80097118(cur, NULL, NULL, 0.0f) != 0) {
+            age = aux->age;
+            life = aux->life;
+            rest = life - age;
+            color.r = (aux->color_from.r * rest + aux->color_to.r * age) / life;
+            color.g = (aux->color_from.g * rest + aux->color_to.g * age) / life;
+            color.b = (aux->color_from.b * rest + aux->color_to.b * age) / life;
+            color.a = (aux->color_from.a * rest + aux->color_to.a * age) / life;
+            mask = NULL;
+            if (aux->has_mask) {
+                mask = aux->mask;
+            }
+            if (aux->flag10) {
+                fn_80099958(aux->slot, &aux->anim, NULL, aux->blend, &color, -1, 0, mask, NULL, 0, 1, &aux->center);
+            } else if (g_model_slots[aux->slot] != NULL) {
+                fn_8009927C(g_model_slots[aux->slot], &aux->anim, &aux->xform, aux->blend, &color, -1, 0, mask, NULL, 0, 0,
+                            drawn);
+                drawn = 1;
+            }
+        }
+        if (++aux->age >= aux->life) {
+            aux->slot = -1;
+        }
+    }
+    if (drawn != 0) {
+        fn_80098C28(1);
+        fn_80098C0C();
+    }
+}
+
+s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* mask, s32 flag)
+{
+    ModelAux* aux;
+    ModelSlot* m;
+    ModelXform* xform;
+    Vec* center;
+    f32 scale;
+    f32 least;
+    f32 small;
+    s32 i;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (fn_8009700C(slot) == 0) {
+        return 0;
+    }
+    if (m->category != 0) {
+        return 0;
+    }
+    xform = &m->xform;
+    scale = xform->scale.x < xform->scale.y ? xform->scale.x : xform->scale.y;
+    least = scale;
+    if (scale > xform->scale.z) {
+        least = xform->scale.z;
+    }
+    small = least >= 0.0f ? least : -least;
+    if (small <= 0.000001f) {
+        return 0;
+    }
+    for (i = 0; i < MODEL_AUX_COUNT; i++) {
+        aux = &g_model_aux[i];
+        if (aux->slot >= 0) {
+            continue;
+        }
+        center = (Vec*) xform;
+        if (m->bounds_valid) {
+            center = &m->unk1D8;
+        }
+        aux->center = *center;
+        aux->xform = *xform;
+        aux->anim = m->anim;
+        if (mask != NULL) {
+            fn_80095500(aux->mask, mask, 0x20);
+            aux->has_mask = 1;
+        } else {
+            aux->has_mask = 0;
+        }
+        if (color_from != NULL) {
+            aux->color_from = *color_from;
+        } else {
+            aux->color_from.r = m->color_a.r;
+            aux->color_from.g = m->color_a.g;
+            aux->color_from.b = m->color_a.b;
+            aux->color_from.a = 0x80;
+        }
+        if (color_to != NULL) {
+            aux->color_to = *color_to;
+        } else {
+            aux->color_to.r = m->color_a.r;
+            aux->color_to.g = m->color_a.g;
+            aux->color_to.b = m->color_a.b;
+            aux->color_to.a = 0;
+        }
+        aux->blend = blend >= 0 ? blend : m->blend_a;
+        aux->life = life > 1 ? life : 1;
+        aux->age = 0;
+        aux->flag10 = flag;
+        aux->slot = slot;
+        return 1;
+    }
+    return 0;
+}
+
+void fn_8009784C(void)
+{
+    fn_80098C0C();
+}
+
+void* fn_8009786C(s32 index)
+{
+    return fn_8009F4EC(index);
+}
+
+void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 arg4, s32 arg5, u8* mask, void* cb, s32 cb_data, s32 flag)
+{
+    ModelSlot* m;
+    s32 blend = -1;
+    s32 drawn;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return NULL;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return NULL;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return NULL;
+    }
+    if (flag != 0) {
+        blend = 4;
+    }
+    fn_800A1A78();
+    drawn = fn_8009927C(m, anim, xform, blend, &lbl_8018C13C, arg4, arg5, mask, cb, cb_data, 1, 0);
+    fn_800A1A9C();
+    if (drawn != 0) {
+        return fn_8009F4EC(3);
+    }
+    return NULL;
+}
+
+void* fn_80097990(s32 slot, s32 flag)
+{
+    return fn_8009788C(slot, NULL, NULL, 4, 0, NULL, NULL, 0, flag);
+}
+
+s32 fn_80097C08(ModelSlot* m, s32 set)
+{
+    if (set == 3 && fn_800A56B8(m->model_index, 1) == 0) {
+        set = 1;
+    }
+    if (set == 4 && fn_800A56B8(m->model_index, 0) == 0) {
+        set = 0;
+    }
+    return set;
+}
+
+/* Blends the local transforms of two joint trees into the first one: a = a * wa + b * wb. */
+void fn_80097C80(HSD_JObj* a, HSD_JObj* b, f32 wa, f32 wb)
+{
+    Vec trans;
+    Vec rot;
+    Vec scale;
+
+    if (a == NULL || b == NULL) {
+        return;
+    }
+    scale.x = fn_80098124(a->scale.x, wa, b->scale.x, wb);
+    scale.y = fn_80098124(a->scale.y, wa, b->scale.y, wb);
+    scale.z = fn_80098124(a->scale.z, wa, b->scale.z, wb);
+    rot.x = fn_80098058(a->rotate.x, wa, b->rotate.x, wb);
+    rot.y = fn_80098058(a->rotate.y, wa, b->rotate.y, wb);
+    rot.z = fn_80098058(a->rotate.z, wa, b->rotate.z, wb);
+    trans.x = fn_80098124(a->translate.x, wa, b->translate.x, wb);
+    trans.y = fn_80098124(a->translate.y, wa, b->translate.y, wb);
+    trans.z = fn_80098124(a->translate.z, wa, b->translate.z, wb);
+    HSD_JObjSetScale(a, &scale);
+    HSD_JObjSetRotation(a, (Quaternion*) &rot);
+    HSD_JObjSetTranslate(a, &trans);
+    if ((a->flags & JOBJ_INSTANCE) || (b->flags & JOBJ_INSTANCE)) {
+        return;
+    }
+    a = a != NULL ? a->child : NULL;
+    b = b != NULL ? b->child : NULL;
+    while (a != NULL && b != NULL) {
+        fn_80097C80(a, b, wa, wb);
+        a = a != NULL ? a->next : NULL;
+        b = b != NULL ? b->next : NULL;
+    }
+}
+
+f32 fn_80098058(f32 a, f32 wa, f32 b, f32 wb)
+{
+    s32 ai;
+    s32 bi;
+    s32 diff;
+
+    ai = (s32) (32768.0f * a / 3.1415927f) & 0xFFFF;
+    bi = (s32) (32768.0f * b / 3.1415927f) & 0xFFFF;
+    diff = bi - ai;
+    if (diff > 0x8000) {
+        bi -= 0x10000;
+    } else if (diff < -0x8000) {
+        bi += 0x10000;
+    }
+    return 3.1415927f * ((f32) ai * wa + (f32) bi * wb) / 32768.0f;
+}
+
+f32 fn_80098124(f32 a, f32 wa, f32 b, f32 wb)
+{
+    return a * wa + b * wb;
+}
+
+s32 fn_80098130(ModelSlot* m)
+{
+    HSD_JObjAnimAll(m->jobj);
+    return 1;
+}
+
+/* Calls fn_800981DC(aobj, args) for every animation object under obj; args[i] < 0 leaves a value alone. */
+void fn_80098158(HSD_Type type, void* obj, f32 rewind, f32 end, f32 frame, f32 rate)
+{
+    f32 args[4];
+
+    args[0] = rewind;
+    args[1] = end;
+    args[2] = frame;
+    args[3] = rate;
+    HSD_ForeachAnim(obj, type, ALL_TYPE_MASK, fn_800981DC, AOBJ_ARG_AV, args);
+}
+
+void fn_800981B0(ModelSlot* m, f32 rewind, f32 end, f32 frame, f32 rate)
+{
+    fn_80098158(JOBJ_TYPE, m->jobj, rewind, end, frame, rate);
+}
+
+void fn_800981DC(HSD_AObj* aobj, f32* args)
+{
+    f32 value;
+
+    if (aobj != NULL) {
+        value = args[0];
+        if (value >= 0.0f) {
+            aobj->rewind_frame = value;
+        }
+        value = args[1];
+        if (value >= 0.0f) {
+            aobj->end_frame = value;
+        }
+        value = args[2];
+        if (value >= 0.0f) {
+            if (value > aobj->end_frame) {
+                value = aobj->end_frame;
+            }
+            HSD_AObjReqAnim(aobj, value);
+        }
+        value = args[3];
+        if (value >= 0.0f) {
+            aobj->framerate = value;
+        }
+    }
+}
+
+void fn_80098298(HSD_Type type, void* obj, f32 rate)
+{
+    HSD_ForeachAnim(obj, type, ALL_TYPE_MASK, HSD_AObjSetRate, AOBJ_ARG_AF, rate);
+}
+
+void fn_800982DC(ModelSlot* m, f32 rate)
+{
+    fn_80098298(JOBJ_TYPE, m->jobj, rate);
+}
+
+/* Attaches animation set `set` of every model set of scene_data to the joint tree under jobj, then starts it. */
+s32 fn_80098308(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 rate)
+{
+    HSD_JObj* cur;
+    ModelSetDesc* desc;
+    s32 i;
+    s32 found;
+    s32 anim_count;
+    s32 mat_count;
+    s32 shape_count;
+
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    if (jobj != NULL && scene_data->models != NULL) {
+        cur = jobj != NULL ? jobj->child : NULL;
+        found = 0;
+        for (i = 0; (desc = scene_data->models[i]) != NULL; i++) {
+            anim_count = 0;
+            mat_count = 0;
+            shape_count = 0;
+            if (desc->anim != NULL) {
+                for (; anim_count <= set && desc->anim[anim_count] != NULL; anim_count++) {
+                }
+            }
+            if (desc->matanim != NULL) {
+                for (; mat_count <= set && desc->matanim[mat_count] != NULL; mat_count++) {
+                }
+            }
+            if (desc->shapeanim != NULL) {
+                for (; shape_count <= set && desc->shapeanim[shape_count] != NULL; shape_count++) {
+                }
+            }
+            if (anim_count > set || mat_count > set || shape_count > set) {
+                HSD_JObjAddAnimAll(cur, anim_count > set ? desc->anim[set] : NULL, mat_count > set ? desc->matanim[set] : NULL,
+                                   shape_count > set ? desc->shapeanim[set] : NULL);
+                found = 1;
+            }
+            cur = cur != NULL ? cur->child : NULL;
+        }
+        if (found) {
+            fn_80098158(JOBJ_TYPE, jobj, 0.0f, -1.0f, frame, rate);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Adds animation set `set` of the scene's camera to cobj and starts it. */
+s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 rate)
+{
+    HSD_CameraAnim** anim;
+    s32 count;
+
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    if (cobj != NULL && scene_data->camera != NULL) {
+        anim = (HSD_CameraAnim**) scene_data->camera->anim;
+        count = 0;
+        if (anim != NULL) {
+            for (; count <= set && anim[count] != NULL; count++) {
+            }
+        }
+        if (count > set) {
+            HSD_CObjAddAnim(cobj, anim[set]);
+            fn_80098158(COBJ_TYPE, cobj, 0.0f, -1.0f, frame, rate);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 fn_80098618(ModelSlot* m, s32 set, f32 frame, f32 rate)
+{
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    if (m->anim_length[set] == 0) {
+        return 0;
+    }
+    if (m->cur_set == set) {
+        fn_800981B0(m, -1.0f, -1.0f, frame, rate);
+    } else {
+        fn_80098308(m->jobj, m->scene_data, set, frame, rate);
+        m->cur_set = set;
+    }
+    return 1;
+}
+
+/* Plain clamp as the original expands it: the maximum is evaluated twice. */
+#define MODEL_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define MODEL_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MODEL_CLAMP(x, lo, hi) (MODEL_MAX(x, lo) < (hi) ? MODEL_MAX(x, lo) : (hi))
+
+/*
+ * Advances the animation state of one model by one logic tick (advance != 0) and
+ * re-poses its joint tree: channel 0 drives the HSD animation, channel 1 is the
+ * animation being faded out and is blended in through a temporary joint tree.
+ * The step is scaled by the number of retraces per frame (fn_8009D914), so
+ * animations run in 60 Hz time.
+ */
+void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
+{
+    f32 dt;
+    f32 step;
+    f32 length;
+    f32 frame;
+    f32 length1;
+    f32 step1;
+    f32 zero = 0.0f;
+    s32 wrapped;
+    HSD_JObj* tmp;
+
+    dt = (f32) fn_8009D914();
+    if (advance != 0) {
+        if (m->anim_length[a->set[0]] != 0) {
+            step = a->chan[0].speed * dt;
+            length = (f32) m->anim_length[a->set[0]];
+            if (a->dir != 0) {
+                switch (a->set[0]) {
+                case 7:
+                    if (a->chan[0].frame >= 4.0f) {
+                        if (a->unk1E < 15) {
+                            step = 0.0f;
+                            a->unk1E++;
+                        }
+                    }
+                    break;
+                case 8:
+                    if (a->chan[0].frame >= length) {
+                        a->dir = 0;
+                    }
+                    break;
+                }
+            }
+            if (a->dir == 1) {
+                frame = a->chan[0].frame + step;
+                a->chan[0].frame = frame;
+                if (frame >= length) {
+                    a->chan[0].frame = zero + (a->chan[0].frame - length);
+                    if (a->set[1] < 0 && a->set[0] != a->set[2]) {
+                        a->set[0] = a->set[2];
+                        a->unk1E = 0;
+                        fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
+                    } else {
+                        fn_800982DC(m, step);
+                    }
+                } else {
+                    fn_800982DC(m, step);
+                }
+                fn_80098130(m);
+            } else if (a->dir == -1) {
+                frame = a->chan[0].frame - step;
+                a->chan[0].frame = frame;
+                if (frame <= zero) {
+                    a->chan[0].frame = length - (zero - a->chan[0].frame);
+                    if (a->set[1] < 0 && a->set[0] != a->set[2]) {
+                        a->set[0] = a->set[2];
+                        a->chan[0].frame = (f32) m->anim_length[a->set[0]];
+                        a->unk1E = 0;
+                        fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
+                    } else {
+                        fn_800981B0(m, -1.0f, -1.0f, a->chan[0].frame, 0.0f);
+                    }
+                } else {
+                    fn_800981B0(m, -1.0f, -1.0f, a->chan[0].frame, 0.0f);
+                }
+                fn_80098130(m);
+            } else {
+                a->chan[0].frame = MODEL_CLAMP(a->chan[0].frame, zero, length);
+            }
+        }
+    }
+    if (a->set[1] >= 0) {
+        if (m->anim_length[a->set[1]] != 0) {
+            if (advance != 0) {
+                wrapped = 0;
+                step1 = a->chan[1].speed * dt;
+                length1 = (f32) m->anim_length[a->set[1]];
+                if (a->dir == 1) {
+                    frame = a->chan[1].frame + step1;
+                    a->chan[1].frame = frame;
+                    if (frame >= length1) {
+                        wrapped = 1;
+                        a->chan[1].frame = zero + (a->chan[1].frame - length1);
+                    }
+                } else if (a->dir == -1) {
+                    frame = a->chan[1].frame - step1;
+                    a->chan[1].frame = frame;
+                    if (frame <= zero) {
+                        wrapped = 1;
+                        a->chan[1].frame = length1 - (zero - a->chan[1].frame);
+                    }
+                } else {
+                    a->chan[1].frame = MODEL_CLAMP(a->chan[1].frame, zero, length1);
+                }
+                if (wrapped != 0) {
+                    if (a->set[1] == 5 || a->set[1] == 6) {
+                        a->set[1] = 4;
+                    } else if (a->set[1] != 0 && a->set[1] != 4) {
+                        a->set[1] = 0;
+                    }
+                }
+                a->chan[0].weight = (f32) a->fade_pos / (f32) a->fade_len;
+                if (++a->fade_pos >= a->fade_len) {
+                    a->set[1] = -1;
+                    a->chan[0].weight = 1.0f;
+                    a->fade_pos = 0;
+                }
+                a->chan[1].weight = 1.0f - a->chan[0].weight;
+            }
+            if (a->set[1] >= 0) {
+                lbl_801BA9A8 = 0;
+                tmp = fn_8009AE68(m->scene_data);
+                if (tmp != NULL) {
+                    fn_80098308(tmp, m->scene_data, a->set[1], a->chan[1].frame, 0.0f);
+                    HSD_JObjAnimAll(tmp);
+                    fn_80097C80(m->jobj != NULL ? m->jobj->child : NULL, tmp != NULL ? tmp->child : NULL, a->chan[0].weight,
+                                a->chan[1].weight);
+                    HSD_JObjUnref(tmp);
+                }
+            }
+        }
+    }
+}
+
+void fn_80098C0C(void)
+{
+    if (lbl_801BA9AC != 0) {
+        lbl_801BA9AC = 0;
+    }
+}
+
+/* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
+ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
+ModelAux g_model_aux[MODEL_AUX_COUNT];
+s32 lbl_801BA9AC;
+s32 lbl_801BA9A8;
+
+GXColor lbl_8018C13C = { 0x80, 0x80, 0x80, 0x80 };
