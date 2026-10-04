@@ -376,11 +376,15 @@ static void hub_draw_icons(HubScene* hh)
     for (; i < HUB_ICON_COUNT; i++, ic++) {
         if (TestBit(hh->icon_mask, i)) {
             GameTexImage** img = fn_8008FC84(0, 2, ic->image);
+            f32 fw;
+            f32 fh;
             hh->icon.image = img;
-            hh->icon.w = (f32)(*img)->width;
-            hh->icon.h = (f32)(*img)->height;
+            fw = (f32)(*img)->width;
+            fh = (f32)(*img)->height;
             hh->icon.x = -320.0f + (f32)ic->x;
             hh->icon.y = -240.0f + (f32)ic->y;
+            hh->icon.w = fw;
+            hh->icon.h = fh;
             fn_8002B1D4(&hh->icon);
         }
     }
