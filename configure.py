@@ -398,12 +398,24 @@ cflags_game = [
     "-sdata2 0",
 ]
 
+# Region A (game_a) honours `inline`: main() only matches when its two
+# `static inline` helpers are expanded in place, which -inline off never does.
+# -inline auto also fits the region A layout (no tiny helper is called from
+# inside its own unit, docs/game-splits-a.md). Re-check when the next region A
+# unit is matched; noauto/on match main() equally well.
+cflags_game_a = [
+    *without(cflags_game, "-inline"),
+    "-inline auto",
+]
 
-def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+
+def GameLib(
+    lib_name: str, objects: List[Object], cflags: List[str] = cflags_game
+) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": "GC/1.3.2",
-        "cflags": cflags_game,
+        "cflags": cflags,
         "progress_category": "game",
         "objects": objects,
     }
@@ -897,11 +909,12 @@ config.libs = [
     GameLib(
         "game_a",
         [
-            Object(NonMatching, "game/main.c"),
+            Object(Matching, "game/main.c"),
             Object(NonMatching, "game/unit_800060C8.c"),
             Object(NonMatching, "game/unit_80026718.c"),
             Object(NonMatching, "game/unit_8002D674.c"),
         ],
+        cflags=cflags_game_a,
     ),
     # Game code region D (0x8008F5A8-0x800D7C10): filled by the region D split.
     GameLib(
