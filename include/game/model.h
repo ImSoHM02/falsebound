@@ -401,6 +401,9 @@ s32 fn_8009903C(void);                             /* 1 when the capture pass is
 void fn_80099090(s32 depth, HSD_JObj* jobj);       /* grow the lbl_801BA9B0 bounds box by the joint's world position */
 void fn_80099190(HSD_JObj* jobj, s32 on);          /* set or clear RENDER_SHADOW on every mobj of the tree */
 HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*)); /* joint number `index` of the tree (cb on each joint when index == -1) */
+void fn_8009A4C4(HSD_ShapeAnimJoint* joint, f32* max); /* raise *max to the longest end frame of a shape animation tree */
+void fn_8009A59C(HSD_MatAnimJoint* joint, f32* max);   /* the same for a material animation tree (material, texture, render animations) */
+void fn_8009A758(HSD_AnimJoint* joint, f32* max);      /* the same for a joint animation tree */
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep); /* draw one model now; 1 = drawn (or nothing to do), 0 = pass unavailable */
 void fn_800996B8(u32 req);                         /* GfxCmd callback: replay the queued ModelDrawReq (as u32) and free it */

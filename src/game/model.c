@@ -11,8 +11,10 @@
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/dobj.h>
 #include <sysdolphin/baselib/lobj.h>
+#include <sysdolphin/baselib/mobj.h>
 #include <sysdolphin/baselib/mtx.h>
 #include <sysdolphin/baselib/pobj.h>
+#include <sysdolphin/baselib/tobj.h>
 
 /* Functions of units that are not matched yet; move to their headers later. */
 void fn_80090918(void* dst, u8 value, u32 size);
@@ -2629,6 +2631,86 @@ HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, H
         }
     }
     return NULL;
+}
+
+/* Raises *max to the longest end frame of the shape animations under joint. */
+void fn_8009A4C4(HSD_ShapeAnimJoint* joint, f32* max)
+{
+    HSD_ShapeAnimDObj* dobj;
+    HSD_ShapeAnim* shape;
+
+    for (dobj = joint->shapeanimdobj; dobj != NULL; dobj = dobj != NULL ? dobj->next : NULL) {
+        for (shape = dobj->shapeanim; shape != NULL; shape = shape != NULL ? shape->next : NULL) {
+            if (shape->aobjdesc != NULL) {
+                if (*max < shape->aobjdesc->end_frame) {
+                    *max = shape->aobjdesc->end_frame;
+                }
+            }
+        }
+    }
+    for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
+        fn_8009A4C4(joint, max);
+    }
+}
+
+/* Raises *max to the longest end frame of the material animations under joint (only the first kind present per material is read). */
+void fn_8009A59C(HSD_MatAnimJoint* joint, f32* max)
+{
+    HSD_MatAnim* mat;
+    HSD_TexAnim* tex;
+    HSD_ChanAnim* chan;
+    HSD_TevRegAnim* reg;
+
+    for (mat = joint->matanim; mat != NULL; mat = mat != NULL ? mat->next : NULL) {
+        if (mat->aobjdesc != NULL) {
+            if (*max < mat->aobjdesc->end_frame) {
+                *max = mat->aobjdesc->end_frame;
+            }
+        } else if (mat->texanim != NULL) {
+            for (tex = mat->texanim; tex != NULL; tex = tex != NULL ? tex->next : NULL) {
+                if (tex->aobjdesc != NULL) {
+                    if (*max < tex->aobjdesc->end_frame) {
+                        *max = tex->aobjdesc->end_frame;
+                    }
+                }
+            }
+        } else if (mat->renderanim != NULL) {
+            if (mat->renderanim->chananim != NULL) {
+                for (chan = mat->renderanim->chananim; chan != NULL; chan = chan != NULL ? chan->next : NULL) {
+                    if (chan->aobjdesc != NULL) {
+                        if (*max < chan->aobjdesc->end_frame) {
+                            *max = chan->aobjdesc->end_frame;
+                        }
+                    }
+                }
+            } else if (mat->renderanim->reganim != NULL) {
+                for (reg = mat->renderanim->reganim; reg != NULL; reg = reg != NULL ? reg->next : NULL) {
+                    if (reg->aobjdesc != NULL) {
+                        if (*max < reg->aobjdesc->end_frame) {
+                            *max = reg->aobjdesc->end_frame;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
+        fn_8009A59C(joint, max);
+    }
+}
+
+/* Raises *max to the longest end frame of the joint animations under joint. */
+void fn_8009A758(HSD_AnimJoint* joint, f32* max)
+{
+
+    if (joint->aobjdesc != NULL) {
+        if (*max < joint->aobjdesc->end_frame) {
+            *max = joint->aobjdesc->end_frame;
+        }
+    }
+    for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
+        fn_8009A758(joint, max);
+    }
 }
 
 /* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
