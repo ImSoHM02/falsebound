@@ -999,8 +999,11 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
     FragmentInfo fragmentarray[1];
     FragmentInfo& fragment = fragmentarray[0];
     ExceptionTableIndex* exceptionindex;
+    long i;
+    long k;
+    ExceptionTableIndex* p;
+    long j;
     unsigned long returnoffset;
-    long i, j, k;
 
     info->exception_record = 0;
     info->action_pointer = 0;
@@ -1018,7 +1021,6 @@ static void ExPPC_FindExceptionRecord(char* returnaddr, ExceptionInfo* info)
 
     i = 0;
     for (;;) {
-        ExceptionTableIndex* p;
         if (i > j) {
             return;
         }
