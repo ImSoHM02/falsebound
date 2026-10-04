@@ -64,14 +64,21 @@ GAME_STATIC_ASSERT(assert_DrawQuad_x0, GAME_OFFSETOF(DrawQuad, x0) == 0x1C);
 GAME_STATIC_ASSERT(assert_DrawQuad_uv1, GAME_OFFSETOF(DrawQuad, uv1) == 0x28);
 GAME_STATIC_ASSERT(assert_DrawQuad_x1, GAME_OFFSETOF(DrawQuad, x1) == 0x30);
 
+/* 0x8009F69C: binds the snapshot texture (global at 0x801BC07C, see fn_8009F6CC) to the quad. */
 void fn_8009F69C(DrawQuad* quad, int arg);
+/* 0x8009F6CC: the snapshot texture object, NULL until one was allocated. */
 void* fn_8009F6CC(void);
+/* 0x8009F6DC: copies the frame buffer into the snapshot texture (GXCopyTex); returns 0 when there is no snapshot texture, else 1. */
 int fn_8009F6DC(int arg0, int arg1);
-void fn_8009FAD4(DrawQuad* quad, int arg);
+/* 0x8009FAD4: sets the 3-bit field at bits 4..6 of quad->flags (0..7, the blend mode); returns 0 for an invalid quad or value. */
+void fn_8009FAD4(DrawQuad* quad, int mode);
+/* 0x8009FB84: draws a rectangle (a debug option); a NULL color uses the default colour. */
 int fn_8009FB84(GXColor* color, f32 arg1, f32 arg2);
+/* 0x8009FCE8: draws a full-screen quad of the given colour (the debug overlay); arg0 is passed on to fn_8009FA6C. */
 int fn_8009FCE8(int arg0, GXColor color);
+/* 0x800A0C3C: the quad draw primitive: reads quad->flags to pick the layout and calls the GX vertex writers. */
 void fn_800A0C3C(DrawQuad* quad);
-void fn_800A1A44(int arg);
-void fn_800A1E80(int arg);
+void fn_800A1A44(int arg); /* ends a 2D layer pass; a non-zero argument first runs fn_800A1940 on the pass state (0x801BC08C) */
+void fn_800A1E80(int arg); /* begins a 2D layer pass; a non-zero argument first rewinds the command buffer (game_arena_base + 0xC0000) */
 
 #endif /* GAME_GXSTATE_H */

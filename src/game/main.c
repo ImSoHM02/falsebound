@@ -1,7 +1,14 @@
 /*
- * The game's main(): start-up, then the endless per-frame loop (one iteration
- * is one displayed frame, 2 retraces = 30 Hz). See docs/game-structs.md
+ * The game's main(): start-up, then the endless per-frame loop. One iteration
+ * is one displayed frame; a frame lasts GameSysState.min_retraces (2) vertical
+ * retraces, so logic and drawing run at 30 Hz. See docs/game-structs.md,
  * section 2.
+ *
+ * Build note: this unit only matches when the compiler inlines the two
+ * `static inline` helpers below (-inline auto, or any mode that honours
+ * `inline`); the rest of the game code is built with -inline off
+ * (docs/matching-notes.md). The seven volatile locals of main() stay in memory
+ * in the original (they are reloaded after every call).
  */
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>
@@ -18,11 +25,9 @@
 #include <game/unit_80094AD8.h>
 #include <game/unit_8009C110.h>
 
-#define HSD_PAD_START 0x1000
-
-/* Colour of the debug overlay quad (alpha is set from the debug level). */
+/* Colour of the debug overlay quad (the alpha is filled in from the debug level). */
 static const GXColor overlay_color = { 0x80, 0x80, 0x80, 0x00 };
-/* Colour and (u0, v0) / (u1, v1) of the full-screen snapshot quad. */
+/* Neutral colour with (u0, v0) = (0, 0), and (u1, v1) = (1, 1), of the full-screen snapshot quad. */
 static const DrawQuadTex snapshot_tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
 static const DrawQuadUV snapshot_uv1 = { 1.0f, 1.0f };
 
@@ -32,7 +37,8 @@ static inline GXColor overlay_color_for(int level) {
     return color;
 }
 
-static inline void snapshot_quad(void) {
+/* Draws the snapshot of the last frame over the whole HUD screen (behind the pause and disc error screens). */
+static inline void draw_snapshot_quad(void) {
     DrawQuad q;
     q.flags = 0x807;
     q.tag = 0x48;
@@ -56,18 +62,19 @@ static inline void snapshot_quad(void) {
 }
 
 void main(void) {
-    volatile int snapshot_valid = 0;
-    volatile int sound_paused = 0;
-    volatile int frame_index;
+    volatile int snapshot_valid = 0; /* the previous frame was captured into the snapshot texture */
+    volatile int disc_error = 0;     /* the disc error screen is up (sound paused) */
+    volatile int frame_index;        /* counts loop iterations, never read */
 
     game_init();
     frame_index = 0;
     for (;;) {
-        volatile int disc = fn_8009E018();
-        volatile int paused = fn_8009D7F4();
+        volatile int disc = fn_8009E018();   /* drive state: < 0 or 1 = fine, 0 fatal, 2..6 errors */
+        volatile int paused = fn_8009D7F4(); /* SYSFLAG_PAUSED */
         volatile u32 start_retrace = VIGetRetraceCount();
         volatile u32 elapsed;
 
+        /* Soft reset, unless the memory card screen is busy writing. */
         if (fn_80092FC0()) {
             int do_reset = 1;
             if (fn_8009E25C() && fn_800D380C()) {
@@ -83,26 +90,30 @@ void main(void) {
         fn_800923C0();
 
     again:
-        if (sound_paused) {
+        if (disc_error) {
+            /* Disc error screen: no game logic, the scene is not drawn. */
             fn_8009E150();
             if (disc < 0 || disc == 1) {
                 fn_800CA3C4();
-                sound_paused = 0;
+                disc_error = 0;
                 goto again;
             }
             if (fn_80094460(1)) {
                 fn_800A1E80(0);
-                if (snapshot_valid && fn_8009F6CC()) snapshot_quad();
+                if (snapshot_valid && fn_8009F6CC()) {
+                    draw_snapshot_quad();
+                }
                 fn_8009DD88(disc);
                 fn_800A1A44(0);
                 fn_80094440();
             }
         } else if (paused) {
+            /* Pause screen: START unpauses. */
             fn_8009E150();
             if (disc >= 0 && disc != 1) {
                 fn_800CA43C();
                 fn_8009D854(1);
-                sound_paused = 1;
+                disc_error = 1;
                 goto again;
             }
             if (fn_80092C84(0, PAD_Q_TRIGGER, HSD_PAD_START)) {
@@ -110,25 +121,28 @@ void main(void) {
             }
             if (fn_80094460(1)) {
                 fn_800A1E80(0);
-                if (snapshot_valid && fn_8009F6CC()) snapshot_quad();
+                if (snapshot_valid && fn_8009F6CC()) {
+                    draw_snapshot_quad();
+                }
                 fn_8009DB5C();
                 fn_800A1A44(0);
                 fn_80094440();
             }
         } else {
+            /* Normal frame: one logic tick, then the 3D passes, then the HUD pass. */
             if (disc >= 0 && disc != 1) {
                 fn_800CA43C();
                 fn_8009D854(1);
-                sound_paused = 1;
+                disc_error = 1;
             } else if (fn_80094460(0)) {
-                fn_8009C268();
+                fn_8009C268(); /* scene update */
             }
             fn_8009E150();
             if (fn_80094460(0)) {
                 fn_8009360C();
                 fn_800A3740(-1);
                 fn_800A1E80(1);
-                fn_8009C72C();
+                fn_8009C72C(); /* scene 3D pass */
                 fn_800A1A44(1);
                 fn_800A1E80(0);
                 fn_8009C6E0();
@@ -138,7 +152,7 @@ void main(void) {
             }
             if (fn_80094460(1)) {
                 fn_800A1E80(0);
-                fn_8009C598();
+                fn_8009C598(); /* scene 2D / HUD pass */
                 if (fn_8009E1A8()) {
                     fn_8009FB84(0, 0.0f, 0.5f);
                 }
@@ -153,6 +167,7 @@ void main(void) {
                 fn_800A1A44(0);
                 fn_80094440();
             }
+            /* Capture the finished frame for the pause / disc error screens. */
             if (fn_8009D874() || fn_8009D834()) {
                 snapshot_valid = fn_8009F6DC(0, 1);
                 fn_8009D854(0);
@@ -160,6 +175,8 @@ void main(void) {
                 snapshot_valid = 0;
             }
         }
+
+        /* End of frame: finish the XFB copy, then wait for the retraces. */
         fn_8009E130();
         fn_8009D9A0();
         fn_8009E100();

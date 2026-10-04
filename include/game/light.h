@@ -10,10 +10,10 @@
 
 #include <dolphin/types.h>
 
-/* 0x800A36B0: ends the light set of a slot (0..7; -1 deletes all current lights and re-inits from the current camera). */
+/* 0x800A36B0: slot 0..7 selects that light set (fn_800A367C); anything else (main passes -1) deletes all current lights and sets up the current camera's lighting. Returns 1 in the delete case. */
 int fn_800A36B0(int slot);
 
-/* 0x800A3740: begins the light set of a slot (0..7; -1 deletes all current lights). */
+/* 0x800A3740: slot 0..7 selects that light set; anything else (main passes -1) deletes all current lights. */
 void fn_800A3740(int slot);
 
 #endif /* GAME_LIGHT_H */
