@@ -195,3 +195,16 @@ The HUD layer is a record-and-replay renderer. Callers build a "prim" (`GfxPrim`
 - **`crclr cr1eq` / `crset cr1eq`** before a call mark a varargs callee (`HSD_ForeachAnim(obj, type, mask, cb, AOBJ_ARG_AV, ptr)` has no float arguments, `AOBJ_ARG_AF` passes one in `f1`).
 - **Tooling that paid off.** A scratch compile (`mwcceppc` with the `cflags_game` line into `build/scratch`) plus a scorer that ignores `lfs/lfd/addi rX,rPool,N` displacement differences (rodata pool layout) makes an unfinished unit checkable function by function; a variant generator over declaration order, loop form and expression form fixed most of the hard functions in under a minute each.
 - **Bit field group read as `lhz` and as single-byte `lbz`.** Declare every field of the group with the wide type (`u16 a:3, b:3, c:3, d:1...`): MWCC narrows the access of a field that sits inside one byte to `lbz`/`stb` and uses `lhz`/`sth` only for a field that straddles bytes (`ModelSlot` 0x210). Mixing `u8` fields with a `u16` field starts the `u8` fields in a new storage unit after the `u16` one instead.
+
+### game/gxstate.c `fn_800A0C3C`, batch 2 (unmerged branch `worktree-agent-adb505747e23ad9fd`)
+
+Source forms that fixed instruction-level diffs (registers still differ):
+- Extra-layer cursor as `extra + 8 + off`; `extra + (off + 8)` gives `add` then `addi` instead of `addi` then `add`.
+- Next pointer as `(u8*)(nib + 2)`, not `q + 2` (stops `q + 2 + 4` folding to `q + 6`).
+- `GameTexImage* img = tex->image;` in a local before `if (!(flags & 0x2000)) nib = NULL;` hoists the load above the `bne`.
+- `int idx = 0; if (zfmt) idx = 4;` (a ternary compiles branchless).
+- In the blend block compute `(tm ? count : 0)` before `(hc ? count : 1)`.
+- `switch` on the `u64` nibble with cases ordered 9, 0xB, 0xD gives the 64-bit compare tree.
+- Rect path: four block-scoped layer loops, each with its own `l = base` and `k`, incremented `l++, k++`; `base = extra ? (GfxRectLayer*)extra : NULL`.
+- Target registers: `hc` r31, `tm` r30, `data` r29, `count` r28, `prog` r27/r26, `extra` r25, `tex` r24, `stride` r23, `layers` r22, `ntex` r21, `col` r20, `uv` r19. Random declaration orders reached 107 differing words at best. Next ideas: derive `hc`/`tm` first from `prim->flags`, keep `mtx` unnamed, permuter on the whole function.
+
