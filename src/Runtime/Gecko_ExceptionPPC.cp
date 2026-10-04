@@ -615,11 +615,11 @@ found_handler:
 void __unexpected(CatchInfo* catchinfo)
 {
     ex_specification* unexp = (ex_specification*)catchinfo->stacktop;
+#pragma exception_magic
     try {
         std::unexpected();
     } catch (...) {
-        char* typeinfo = ((CatchInfo*)0)->typeinfo;
-        if (ExPPC_SpecMatches(typeinfo, unexp)) {
+        if (ExPPC_SpecMatches(((CatchInfo*)&__exception_magic)->typeinfo, unexp)) {
             throw;
         }
         if (ExPPC_SpecMatches("!bad_exception!!", unexp)) {
