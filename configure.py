@@ -912,7 +912,7 @@ config.libs = [
             Object(NonMatching, "game/text.c"),
             Object(NonMatching, "game/dvd_file.c"),
             Object(Matching, "game/pad.c"),
-            Object(NonMatching, "game/camera.c"),
+            Object(Matching, "game/camera.c"),
             Object(NonMatching, "game/unit_80094AD8.c"),
             Object(NonMatching, "game/model.c"),
             Object(NonMatching, "game/unit_8009C110.c"),

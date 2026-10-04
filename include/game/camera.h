@@ -118,6 +118,9 @@ int fn_80094460(s32 slot);                    /* select a slot and make its came
 HSD_CObj* fn_800944B4(s32 slot);              /* camera for a slot (negative = the one in use) */
 CamSlot* fn_80094544(s32 slot);               /* slot record (negative = the selected one), NULL if out of range */
 int fn_80094584(HSD_WObjDesc* eye, HSD_WObjDesc* interest); /* (re)build slot 1, the HUD camera */
+void fn_80094718(void* obj); /* drop a reference and destroy the HSD object when it was the last (shared with model.c and fog.c) */
+void fn_80094758(void* obj); /* release and destroy an HSD object through its class methods */
+bool fn_800947A8(void* obj); /* drop a reference; returns 1 when it was the last one or the object is not reference counted */
 int fn_800947E4(HSD_WObjDesc* eye, HSD_WObjDesc* interest); /* (re)build slot 0, the 3D camera */
 int fn_800949A8(void);                        /* camera init: both slots, empty stack, no model camera */
 

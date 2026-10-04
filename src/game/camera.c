@@ -37,23 +37,6 @@ static const Vec cam_up_c = { 0.0f, 1.0f, 0.0f };
 
 #define FABS(x) ((x) >= 0.0f ? (x) : -(x))
 
-static inline void cobj_destroy(HSD_CObj* cobj)
-{
-    if (cobj != NULL) {
-        HSD_OBJECT_METHOD(cobj)->release((HSD_Class*) cobj);
-        HSD_OBJECT_METHOD(cobj)->destroy((HSD_Class*) cobj);
-    }
-}
-
-static inline void cobj_unref(HSD_CObj* cobj)
-{
-    if (cobj != NULL) {
-        if (ref_DEC(cobj)) {
-            cobj_destroy(cobj);
-        }
-    }
-}
-
 f32 fn_80093064(u32 priority)
 {
     f64 t = (f64) priority / 4294967295.0;
@@ -70,6 +53,11 @@ f32 cam_dead_depth_unit(f32 z)
     return (z - 0.1f) / 16383.899f;
 }
 
+/*
+ * Only the effect modules (REL files, loaded with OSLink) call fn_800930D8, fn_8009312C, fn_800933BC and
+ * fn_80093470, so nothing in main.dol references them and the linker would drop them.
+ */
+#pragma force_active on
 int fn_800930D8(Mtx out)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
@@ -95,6 +83,8 @@ int fn_8009312C(Vec* out)
     fn_800A2ACC(&eye, out);
     return 1;
 }
+
+#pragma force_active reset
 
 void fn_80093180(Mtx44 out)
 {
@@ -164,6 +154,7 @@ int fn_80093374(s32 slot, Mtx out)
     return 1;
 }
 
+#pragma force_active on
 f32 fn_800933BC(s32 slot)
 {
     HSD_CObj* cobj = fn_800944B4(slot);
@@ -200,7 +191,7 @@ f32 fn_80093470(s32 slot)
         focal = 0.1f / ((cobj->projection_param.frustum.right - cobj->projection_param.frustum.left) / 640.0f);
         break;
     case PROJ_PERSPECTIVE: {
-        f32 half = (3.1415927f * (cobj->projection_param.perspective.fov * 0.5f)) / 180.0f;
+        f32 half = (3.1415927f * (cobj->projection_param.perspective.fov / 2.0f)) / 180.0f;
 
         focal = (240.0f * cosf(half)) / sinf(half);
         break;
@@ -208,6 +199,8 @@ f32 fn_80093470(s32 slot)
     }
     return focal;
 }
+
+#pragma force_active reset
 
 f32 fn_80093548(s32 slot, Vec* eye_vector)
 {
@@ -352,10 +345,12 @@ int fn_800939B8(s32 slot, s32 tag)
                 case CAM_FX_EYE:
                 case CAM_FX_INTEREST: {
                     Vec v;
+                    Vec* s = &e->start;
+                    Vec* en = &e->end;
 
-                    v.x = e->start.x + t * (e->end.x - e->start.x);
-                    v.y = e->start.y + t * (e->end.y - e->start.y);
-                    v.z = e->start.z + t * (e->end.z - e->start.z);
+                    v.x = s->x + t * (en->x - s->x);
+                    v.y = s->y + t * (en->y - s->y);
+                    v.z = s->z + t * (en->z - s->z);
                     if (e->mode == CAM_FX_EYE) {
                         fn_8009436C(0, &v);
                     } else {
@@ -366,10 +361,12 @@ int fn_800939B8(s32 slot, s32 tag)
                 case CAM_FX_EYE_REL:
                 case CAM_FX_INTEREST_REL: {
                     Vec v;
+                    Vec* s = &e->start;
+                    Vec* en = &e->end;
 
-                    v.x = e->start.x + t * (e->end.x - e->start.x);
-                    v.y = e->start.y + t * (e->end.y - e->start.y);
-                    v.z = e->start.z + t * (e->end.z - e->start.z);
+                    v.x = s->x + t * (en->x - s->x);
+                    v.y = s->y + t * (en->y - s->y);
+                    v.z = s->z + t * (en->z - s->z);
                     if (e->mode == CAM_FX_EYE_REL) {
                         fn_800942F0(0, &v);
                     } else {
@@ -715,7 +712,7 @@ int fn_80094584(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
         return 0;
     }
     if (cam->cobj != NULL) {
-        cobj_unref(cam->cobj);
+        fn_80094718(cam->cobj);
     }
     cam->eye_wobj_desc = *eye;
     cam->interest_wobj_desc = *interest;
@@ -730,6 +727,33 @@ int fn_80094584(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
     return 1;
 }
 
+void fn_80094718(void* obj)
+{
+    if (obj != NULL) {
+        if (fn_800947A8(obj)) {
+            fn_80094758(obj);
+        }
+    }
+}
+
+void fn_80094758(void* obj)
+{
+    if (obj != NULL) {
+        HSD_CLASS_METHOD(obj)->release((HSD_Class*) obj);
+        HSD_CLASS_METHOD(obj)->destroy((HSD_Class*) obj);
+    }
+}
+
+bool fn_800947A8(void* obj)
+{
+    bool ret;
+
+    if ((ret = (HSD_OBJ(obj)->ref_count == HSD_OBJ_NOREF))) {
+        return ret;
+    }
+    return HSD_OBJ(obj)->ref_count-- == 0;
+}
+
 int fn_800947E4(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
 {
     CamSlot* cam = &g_cam_slots[CAM_SLOT_3D];
@@ -738,7 +762,7 @@ int fn_800947E4(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
         return 0;
     }
     if (cam->cobj != NULL) {
-        cobj_unref(cam->cobj);
+        fn_80094718(cam->cobj);
     }
     cam->eye_wobj_desc = *eye;
     cam->interest_wobj_desc = *interest;
