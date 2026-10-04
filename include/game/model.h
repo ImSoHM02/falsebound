@@ -40,10 +40,25 @@ typedef struct ModelSetDesc {
 
 /* Playback state of one animation channel of a model (two per slot). */
 typedef struct ModelAnimChan {
-    /* 0x0 */ f32 unk0;  /* initialised to 0.5 (fn_80096C5C) */
-    /* 0x4 */ f32 frame; /* current frame, clamped to 0..anim_length[set] by fn_800962FC */
-    /* 0x8 */ f32 unk8;  /* initialised to 1.0 for channel 0, 0.0 for channel 1 */
+    /* 0x0 */ f32 speed;  /* frames per step, initialised to 0.5 (fn_80096C5C, fn_80096578) */
+    /* 0x4 */ f32 frame;  /* current frame, clamped to 0..anim_length[set] by fn_800962FC */
+    /* 0x8 */ f32 weight; /* blend weight: 1.0 for channel 0 after a switch, 1 - weight for channel 1 (fn_8009699C) */
 } ModelAnimChan;
+
+/*
+ * Animation state of a model, 0x20 bytes at ModelSlot+0x88. Channel 0 is the
+ * running animation, channel 1 the one being faded out (fn_80096804 swaps them,
+ * fn_8009699C starts a cross fade).
+ */
+typedef struct ModelAnim {
+    /* 0x00 */ ModelAnimChan chan[2];
+    /* 0x18 */ s8 set[3];  /* animation set per channel (-1 = none); [2] is the default set (fn_80096B38) */
+    /* 0x1B */ s8 dir;     /* 1 = forward (default), -1 = start at the last frame (fn_800966B8) */
+    /* 0x1C */ u8 fade_len; /* cross fade length in frames, default 10 */
+    /* 0x1D */ u8 fade_pos;
+    /* 0x1E */ u8 unk1E;
+    /* 0x1F */ u8 unk1F;
+} ModelAnim;                /* size 0x20 */
 
 /* Position, rotation (radians), an unknown vector and scale of a model, one block at ModelSlot+0xA8. */
 typedef struct ModelXform {
@@ -72,11 +87,7 @@ typedef struct ModelSlot {
     /* 0x07C */ s32 joint_count;         /* number of joints; bound of the joint index (fn_80095694) */
     /* 0x080 */ void* dobj_table;
     /* 0x084 */ s32 unk84;
-    /* 0x088 */ ModelAnimChan anim[2];   /* initialised by fn_80096C5C */
-    /* 0x0A0 */ s8 anim_set[3];          /* animation set per channel (-1 = none), [2] the default set (fn_80096B38) */
-    /* 0x0A3 */ u8 unkA3;
-    /* 0x0A4 */ u8 unkA4;
-    /* 0x0A5 */ u8 unkA5[3];
+    /* 0x088 */ ModelAnim anim;          /* initialised by fn_80096C5C */
     /* 0x0A8 */ ModelXform xform;
     /* 0x0D8 */ u8 unkD8[0x20];          /* copied by fn_80095478/fn_80095584 (bit mask of 0x100 pobjs) */
     /* 0x0F8 */ u16 unkF8[16];           /* bit 0x8000 = entry valid (fn_8009575C) */
@@ -125,7 +136,8 @@ typedef struct ModelSlot {
 } ModelSlot;                             /* size 0x214 */
 GAME_STATIC_ASSERT(assert_sizeof_ModelSlot, sizeof(ModelSlot) == 0x214);
 GAME_STATIC_ASSERT(assert_ModelSlot_anim, GAME_OFFSETOF(ModelSlot, anim) == 0x88);
-GAME_STATIC_ASSERT(assert_ModelSlot_anim_set, GAME_OFFSETOF(ModelSlot, anim_set) == 0xA0);
+GAME_STATIC_ASSERT(assert_ModelAnim_set, GAME_OFFSETOF(ModelAnim, set) == 0x18);
+GAME_STATIC_ASSERT(assert_sizeof_ModelAnim, sizeof(ModelAnim) == 0x20);
 GAME_STATIC_ASSERT(assert_ModelSlot_xform, GAME_OFFSETOF(ModelSlot, xform) == 0xA8);
 GAME_STATIC_ASSERT(assert_ModelSlot_unkF8, GAME_OFFSETOF(ModelSlot, unkF8) == 0xF8);
 GAME_STATIC_ASSERT(assert_ModelSlot_unk118, GAME_OFFSETOF(ModelSlot, unk118) == 0x118);

@@ -3,8 +3,20 @@
 #include <game/model.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/dobj.h>
+/*
+ * HSD_JObjSetupMatrix and HSD_JObjMtxIsDirty are ordinary out-of-line functions of
+ * the HSD library. jobj.h defines them as plain `inline` functions for the HSD
+ * units, which would emit copies into this unit, so rename those definitions and
+ * declare the real functions.
+ */
+#define HSD_JObjSetupMatrix HSD_JObjSetupMatrix_inline
+#define HSD_JObjMtxIsDirty HSD_JObjMtxIsDirty_inline
 #include <sysdolphin/baselib/jobj.h>
+#undef HSD_JObjSetupMatrix
+#undef HSD_JObjMtxIsDirty
 #include <sysdolphin/baselib/mtx.h>
+
+void HSD_JObjSetupMatrix(HSD_JObj* jobj);
 #include <sysdolphin/baselib/pobj.h>
 
 /* Functions of units that are not matched yet; move to their headers later. */
@@ -16,11 +28,10 @@ HSD_CObj* fn_8009AF34(ModelSetDesc** scene_data);
 void fn_80098520(HSD_CObj* cobj, ModelSetDesc** scene_data, s32 set, f32 frame, f32 rate);
 s32 fn_800970D0(s32 slot);
 void fn_80095500(void* dst, void* src, u32 size);
+HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*));
+s32 fn_80097C08(ModelSlot* m, s32 set);
+s32 fn_80096C38(s32 slot);
 HSD_JObj* fn_80095694(s32 slot, s32 index);
-s32 fn_80095CF8(s32 slot, Vec* out);
-s32 fn_80097C08(ModelSlot* m);
-s32 fn_800962FC(s32 slot, s32 channel, f32 frame);
-f32 fn_8009643C(s32 slot, s32 channel);
 
 s32 fn_80094F68(s32 slot)
 {
@@ -254,6 +265,788 @@ s32 fn_8009562C(s32 slot, s32 index, Vec* out)
     }
     HSD_JObjSetupMatrix(jobj);
     HSD_MtxGetTranslate(jobj->mtx, out);
+    return 1;
+}
+
+HSD_JObj* fn_80095694(s32 slot, s32 index)
+{
+    ModelSlot* m;
+    s32 counter = 0;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return NULL;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return NULL;
+    }
+    if (index < 0 || index >= m->joint_count) {
+        return NULL;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return NULL;
+    }
+    return fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, index, &counter, NULL);
+}
+
+s32 fn_8009575C(s32 slot, s32 index, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (index < 0 || index >= 16) {
+        return 0;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return 0;
+    }
+    if (!(m->unkF8[index] & 0x8000)) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->unk118[index];
+    }
+    return 1;
+}
+
+s32 fn_80095844(s32 slot, s32 index, s32 value)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (index < 0 || index >= 16) {
+        return 0;
+    }
+    if (value < 0 || value >= 0x7FFF) {
+        return 0;
+    }
+    if (fn_800970D0(slot) == 0) {
+        return 0;
+    }
+    m->unkF8[index] = value;
+    return 1;
+}
+
+s32 fn_8009590C(s32 slot, s32 blend, GXColor* color)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (blend >= 0 && blend <= 4) {
+        m->blend_b = blend;
+    }
+    if (color != NULL) {
+        m->color_b = *color;
+    } else {
+        GXColor zero = { 0, 0, 0, 0 };
+        m->color_b = zero;
+    }
+    return 1;
+}
+
+s32 fn_80095988(s32 slot, u8 alpha)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->color_a.a = alpha;
+    return 1;
+}
+
+s32 fn_800959CC(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->color_a.a;
+}
+
+s32 fn_80095A0C(s32 slot, s32 blend, GXColor* color)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (blend >= 0 && blend < 4) {
+        m->blend_a = blend;
+    }
+    if (color != NULL) {
+        m->color_a = *color;
+    } else {
+        GXColor gray = { 0x80, 0x80, 0x80, 0x80 };
+        m->color_a = gray;
+    }
+    return 1;
+}
+
+s32 fn_80095A88(s32 slot, Vec* scale)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (scale != NULL) {
+        m->xform.scale = *scale;
+    } else {
+        Vec one = { 1.0f, 1.0f, 1.0f };
+        m->xform.scale = one;
+    }
+    return 1;
+}
+
+s32 fn_80095B0C(s32 slot, Vec* v)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (v != NULL) {
+        m->xform.unkC0 = *v;
+    } else {
+        Vec zero = { 0.0f, 0.0f, 0.0f };
+        m->xform.unkC0 = zero;
+    }
+    return 1;
+}
+
+s32 fn_80095B90(s32 slot, Vec* rot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (rot != NULL) {
+        m->xform.rot = *rot;
+    } else {
+        Vec zero = { 0.0f, 0.0f, 0.0f };
+        m->xform.rot = zero;
+    }
+    return 1;
+}
+
+s32 fn_80095C14(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->xform.rot;
+    }
+    return 1;
+}
+
+s32 fn_80095C74(s32 slot, Vec* pos)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (pos != NULL) {
+        m->xform.pos = *pos;
+    } else {
+        Vec zero = { 0.0f, 0.0f, 0.0f };
+        m->xform.pos = zero;
+    }
+    return 1;
+}
+
+s32 fn_80095CF8(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (!m->bounds_valid) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->unk1D8;
+    }
+    return 1;
+}
+
+s32 fn_80095D6C(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->xform.pos;
+    }
+    return 1;
+}
+
+f32 fn_80095DCC(s32 slot)
+{
+    ModelSlot* m;
+    Vec size;
+    f32 radius;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1.0f;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1.0f;
+    }
+    if (fn_800A5828(m->model_index, &size) != 0) {
+        size.x *= 0.5f;
+        size.y *= 0.5f;
+        size.z *= 0.5f;
+        size.x *= m->xform.scale.x;
+        size.y *= m->xform.scale.y;
+        size.z *= m->xform.scale.z;
+        radius = 1.0f;
+        if (radius < size.x) {
+            radius = size.x;
+        }
+        if (radius < size.y) {
+            radius = size.y;
+        }
+        if (radius < size.z) {
+            radius = size.z;
+        }
+        return radius;
+    }
+    return -1.0f;
+}
+
+f32 fn_80095ED0(s32 slot)
+{
+    ModelSlot* m;
+    f32 a, b, c, d, e, f;
+    f32 radius;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1.0f;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1.0f;
+    }
+    if (m->f211_04 && m->bounds_valid) {
+        a = m->unk1E4[0].x - m->unk1D8.x;
+        a = a >= 0.0f ? a : -a;
+        b = m->unk1E4[0].y - m->unk1D8.y;
+        b = b >= 0.0f ? b : -b;
+        c = m->unk1E4[0].z - m->unk1D8.z;
+        c = c >= 0.0f ? c : -c;
+        d = m->unk1E4[1].x - m->unk1D8.x;
+        d = d >= 0.0f ? d : -d;
+        e = m->unk1E4[1].y - m->unk1D8.y;
+        e = e >= 0.0f ? e : -e;
+        f = m->unk1E4[1].z - m->unk1D8.z;
+        f = f >= 0.0f ? f : -f;
+        radius = 1.0f;
+        if (radius < a) {
+            radius = a;
+        }
+        if (radius < b) {
+            radius = b;
+        }
+        if (radius < c) {
+            radius = c;
+        }
+        if (radius < d) {
+            radius = d;
+        }
+        if (radius < e) {
+            radius = e;
+        }
+        if (radius < f) {
+            radius = f;
+        }
+        return radius;
+    }
+    return fn_80095DCC(slot);
+}
+
+s32 fn_80096068(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+    Vec center;
+    Vec half;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (fn_80095CF8(slot, &center) != 0 && fn_800A5828(m->model_index, &half) != 0) {
+        half.x *= 0.5f;
+        half.y *= 0.5f;
+        half.z *= 0.5f;
+        half.x *= m->xform.scale.x;
+        half.y *= m->xform.scale.y;
+        half.z *= m->xform.scale.z;
+        out[0].x = center.x - half.x;
+        out[0].y = center.y - half.y;
+        out[0].z = center.z - half.z;
+        out[1].x = center.x + half.x;
+        out[1].y = center.y + half.y;
+        out[1].z = center.z + half.z;
+        return 1;
+    }
+    return 0;
+}
+
+s32 fn_800961AC(s32 slot, Vec* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f211_04 && m->bounds_valid) {
+        out[0] = m->unk1E4[0];
+        out[1] = m->unk1E4[1];
+        return 1;
+    }
+    return fn_80096068(slot, out);
+}
+
+s32 fn_80096254(s32 slot, ModelXform* out)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = m->xform;
+    }
+    return 1;
+}
+
+s32 fn_800962FC(s32 slot, s32 channel, f32 frame)
+{
+    ModelSlot* m;
+    s32 set;
+    f32 last;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (channel < 0 || channel >= 2) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f212_04) {
+        return 0;
+    }
+    set = m->anim.set[channel];
+    if (set < 0) {
+        return 0;
+    }
+    if (m->anim_length[set] != 0) {
+        last = m->anim_length[set];
+        if (frame < 0.0f) {
+            frame = 0.0f;
+        }
+        if (frame > last) {
+            frame = last;
+        }
+        m->anim.chan[channel].frame = frame;
+        if (channel == 0) {
+            m->f212_02 = 1;
+            m->f212_01 = 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+s32 fn_80096418(s32 slot, f32 frame)
+{
+    return fn_800962FC(slot, 0, frame);
+}
+
+f32 fn_8009643C(s32 slot, s32 channel)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1.0f;
+    }
+    if (channel < 0 || channel >= 2) {
+        return -1.0f;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1.0f;
+    }
+    if (m->anim.set[channel] < 0) {
+        return -1.0f;
+    }
+    return m->anim.chan[channel].frame;
+}
+
+f32 fn_800964C4(s32 slot)
+{
+    return fn_8009643C(slot, 0);
+}
+
+s32 fn_800964E8(s32 slot, s32 set)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    if (set < 0) {
+        set = fn_80096C38(slot);
+    }
+    if (set < 0 || set >= 9) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->anim_length[set];
+}
+
+s32 fn_80096578(s32 slot, s32 channel, f32 speed)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (channel < 0 || channel >= 2) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->anim.set[channel] < 0) {
+        return 0;
+    }
+    if (speed < 0.0f) {
+        speed = 0.5f;
+    }
+    m->anim.chan[channel].speed = speed;
+    return 1;
+}
+
+s32 fn_8009660C(s32 slot, f32 speed)
+{
+    return fn_80096578(slot, 0, speed);
+}
+
+s32 fn_80096630(s32 slot, s32 dir)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    m->anim.dir = dir;
+    return 1;
+}
+
+s32 fn_80096674(s32 slot)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->anim.dir;
+}
+
+s32 fn_800966B8(s32 slot, s32 set)
+{
+    ModelSlot* m;
+    s8* set0;
+    s8* set1;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f212_04) {
+        return 0;
+    }
+    set0 = &m->anim.set[0];
+    set1 = &m->anim.set[1];
+    set = fn_80097C08(m, set);
+    if (m->anim_length[set] != 0) {
+        *set1 = -1;
+        *set0 = set;
+        if (m->anim.dir == -1) {
+            m->anim.chan[0].frame = m->anim_length[set];
+        } else {
+            m->anim.chan[0].frame = 0.0f;
+        }
+        m->anim.chan[0].weight = 1.0f;
+        m->anim.unk1E = 0;
+        m->f212_02 = 1;
+        m->f212_01 = 0;
+        return 1;
+    }
+    return 0;
+}
+
+s32 fn_80096804(s32 slot, s32 duration)
+{
+    ModelSlot* m;
+    s8* set0;
+    s8* set1;
+    ModelAnimChan* back;
+    ModelAnimChan tmp;
+    s8 set;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f212_04) {
+        return 0;
+    }
+    set0 = &m->anim.set[0];
+    back = &m->anim.chan[1];
+    set1 = &m->anim.set[1];
+    if (m->anim.set[0] >= 0) {
+        set = *set1;
+        if (set >= 0) {
+            tmp = *back;
+            *back = m->anim.chan[0];
+            m->anim.chan[0] = tmp;
+            *set1 = *set0;
+            *set0 = set;
+            m->anim.fade_pos = (u8) ((f32) (m->anim.fade_pos * duration) / (f32) m->anim.fade_len);
+            m->anim.fade_len = duration;
+            m->anim.fade_pos = m->anim.fade_len - m->anim.fade_pos;
+            m->anim.unk1E = 0;
+            m->f212_02 = 1;
+            m->f212_01 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 fn_80096978(s32 slot)
+{
+    return fn_80096804(slot, 10);
+}
+
+s32 fn_8009699C(s32 slot, s32 set, s32 duration)
+{
+    ModelSlot* m;
+    ModelAnimChan* back;
+    s8* set0;
+    s8* set1;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    if (m->f212_04) {
+        return 0;
+    }
+    back = &m->anim.chan[1];
+    set0 = &m->anim.set[0];
+    set1 = &m->anim.set[1];
+    set = fn_80097C08(m, set);
+    if (m->anim_length[set] != 0) {
+        *back = m->anim.chan[0];
+        *set1 = *set0;
+        *set0 = set;
+        if (m->anim.dir == -1) {
+            m->anim.chan[0].frame = m->anim_length[set];
+        } else {
+            m->anim.chan[0].frame = 0.0f;
+        }
+        m->anim.chan[0].weight = 0.0f;
+        back->weight = 1.0f - m->anim.chan[0].weight;
+        m->anim.fade_len = duration;
+        m->anim.fade_pos = 0;
+        m->anim.unk1E = 0;
+        m->f212_02 = 1;
+        m->f212_01 = 0;
+        return 1;
+    }
+    return 0;
+}
+
+s32 fn_80096B14(s32 slot, s32 set)
+{
+    return fn_8009699C(slot, set, 10);
+}
+
+s32 fn_80096B38(s32 slot, s32 set)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return 0;
+    }
+    if (set < 0 || set >= 9) {
+        return 0;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return 0;
+    }
+    set = fn_80097C08(m, set);
+    if (m->anim_length[set] == 0) {
+        return 0;
+    }
+    m->anim.set[2] = set;
+    return 1;
+}
+
+s32 fn_80096BD8(s32 slot, s32 channel)
+{
+    ModelSlot* m;
+
+    if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
+        return -1;
+    }
+    if (channel < 0 || channel >= 3) {
+        return -1;
+    }
+    m = g_model_slots[slot];
+    if (m == NULL) {
+        return -1;
+    }
+    return m->anim.set[channel];
+}
+
+s32 fn_80096C38(s32 slot)
+{
+    return fn_80096BD8(slot, 0);
+}
+
+s32 fn_80096C5C(ModelAnim* anim)
+{
+    if (anim == NULL) {
+        return 0;
+    }
+    anim->chan[0].speed = 0.5f;
+    anim->chan[0].frame = 0.0f;
+    anim->chan[0].weight = 1.0f;
+    anim->chan[1].speed = 0.5f;
+    anim->chan[1].frame = 0.0f;
+    anim->chan[1].weight = 0.0f;
+    anim->set[0] = 0;
+    anim->set[1] = -1;
+    anim->set[2] = 0;
+    anim->dir = 1;
+    anim->fade_len = 10;
+    anim->fade_pos = 0;
+    anim->unk1E = 0;
     return 1;
 }
 
