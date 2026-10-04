@@ -548,7 +548,7 @@ static void ExPPC_ThrowHandler(ThrowContext* context)
             break;
         case EXACTION_SPECIFICATION:
             if (!ExPPC_SpecMatches(context->throwtype, (ex_specification*)cursor.info.action_pointer)) {
-                ex_specification* spec = (ex_specification*)cursor.info.action_pointer;
+                ex_specification* spec = (0, (ex_specification*)cursor.info.action_pointer); // permuter fakematch
 #pragma exception_terminate
                 ExPPC_UnwindStack(context, &info, (char*)spec);
                 {
