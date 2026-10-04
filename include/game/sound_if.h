@@ -52,7 +52,7 @@ typedef struct SndCue {
     /* 0x3 */ u8 pad;
 } SndCue;                    /* size 4 */
 
-/* State of the interface layer, one instance at 0x801C1060 (.bss, 0x10012 bytes). */
+/* State of the interface layer, one instance at 0x801C1060 (.bss, 0x10018 bytes with the alignment padding). */
 typedef struct SndIfState {
     /* 0x00000 */ SndCue cues[SND_SLOT_COUNT][SND_CUES_PER_SLOT];
     /* 0x10000 */ u16 group_bank[SND_GROUP_COUNT]; /* bank held by each group, 0xFFFF = none */
@@ -61,7 +61,11 @@ typedef struct SndIfState {
     /* 0x10010 */ u8 ready : 1;                    /* group 0 is loaded: sounds can play */
     /* 0x10010 */ u8 paused : 1;                   /* fn_800CA43C paused the driver */
     /* 0x10011 */ u8 pad_10011;
-} SndIfState;                                      /* size 0x10012 */
+    /* 0x10012 */ u8 pad_10012[6]; /* the object is 8-aligned: the linker leaves these six bytes, fn_800CAE14 does not clear them */
+} SndIfState;                      /* size 0x10018 */
+
+/* fn_800CAE14 clears this many bytes (everything up to pad_10012). */
+#define SND_STATE_CLEAR_SIZE 0x10012
 
 extern SndIfState lbl_801C1060;
 

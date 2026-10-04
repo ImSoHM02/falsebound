@@ -338,7 +338,7 @@ void fn_800CAE14(void)
     int i;
     int j;
 
-    fn_80090918(s, 0, sizeof(SndIfState));
+    fn_80090918(s, 0, SND_STATE_CLEAR_SIZE);
     for (i = 0; i < SND_SLOT_COUNT; i++) {
         for (j = 0; j < SND_CUES_PER_SLOT; j++) {
             s->cues[i][j].type = 0xF;
