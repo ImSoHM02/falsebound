@@ -10,6 +10,12 @@
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
+/* Projection types of the shadow camera (PROJ_FRUSTUM / PROJ_ORTHO in cobj.h). */
+typedef enum ShadowProjection {
+    SHADOW_PROJ_FRUSTUM = PROJ_FRUSTUM,
+    SHADOW_PROJ_ORTHO = PROJ_ORTHO
+} ShadowProjection;
+
 /* Functions of units that are not matched yet; move to their headers later. */
 HSD_CObj* fn_800944B4(int slot);
 void fn_80090918(void* ptr, int value, int size);
@@ -323,4 +329,307 @@ GameLight* fn_800A3E1C(int slot)
         return NULL;
     }
     return light;
+}
+
+static inline void fn_800A3FB0(HSD_Shadow* shadow, u8 intensity)
+{
+    if (shadow == NULL) {
+        __assert("shadow.h", 99, "shadow");
+    }
+    shadow->intensity = intensity;
+}
+
+HSD_Shadow* fn_800A3E58(int active, int ortho, u8* rgb, u16 width, u16 height)
+{
+    HSD_Shadow* shadow;
+    f32 luma;
+
+    shadow = HSD_ShadowAlloc();
+    if (shadow != NULL) {
+        luma = 1.0f;
+        if (rgb != NULL) {
+            luma = (0.114f * rgb[2] + (0.299f * rgb[0] + 0.587f * rgb[1])) / 255.0f;
+            if (luma > 1.0f) {
+                luma = 1.0f;
+            }
+        }
+        HSD_CObjSetProjectionType(shadow->camera, ortho ? SHADOW_PROJ_FRUSTUM : SHADOW_PROJ_ORTHO);
+        HSD_CObjSetNear(shadow->camera, 0.1f);
+        HSD_CObjSetFar(shadow->camera, 16384.0f);
+        HSD_ShadowSetSize(shadow, width, height);
+        fn_800A3FB0(shadow, 255.0f * (1.0f - luma));
+        if (active) {
+            HSD_ShadowSetActive(shadow, 1);
+        }
+    }
+    return shadow;
+}
+
+HSD_Shadow* fn_800A4004(int active, int ortho, u8* rgb)
+{
+    return fn_800A3E58(active, ortho, rgb, 0x200, 0x200);
+}
+
+int fn_800A402C(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn)
+{
+    int has_shadow = (flags >> 15) & 1;
+    GameLight* light;
+
+    if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
+        return 0;
+    }
+    if (color == NULL || position == NULL || interest == NULL || attn == NULL) {
+        return 0;
+    }
+    light = &g_lights[slot];
+    if (light->shadow != NULL) {
+        HSD_ShadowRemove(light->shadow);
+    }
+    if (light->lobj != NULL) {
+        fn_800A367C(light->lobj);
+        HSD_LObjRemoveAll(light->lobj);
+    }
+    {
+        HSD_WObjDesc pdesc = { 0 };
+        HSD_WObjDesc idesc = { 0 };
+        HSD_LightDesc ldesc = { 0, 0, 0, LOBJ_LIGHT_ATTN };
+
+        ldesc.flags = flags | LOBJ_TYPE_MASK;
+        ldesc.color = *color;
+        ldesc.position = &light->position;
+        ldesc.interest = &light->interest;
+        ldesc.u.attn = &light->attn;
+        pdesc.pos = *position;
+        idesc.pos = *interest;
+        light->position = pdesc;
+        light->interest = idesc;
+        light->attn = *attn;
+        light->desc = ldesc;
+    }
+    light->type = GAMELIGHT_SPOT_ATTN;
+    light->lobj = HSD_LObjLoadDesc(&light->desc);
+    light->shadow = has_shadow ? fn_800A4004(1, 1, (u8*) color) : NULL;
+    return 1;
+}
+
+int fn_800A4294(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn)
+{
+    int has_shadow = (flags >> 15) & 1;
+    GameLight* light;
+
+    if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
+        return 0;
+    }
+    if (color == NULL || position == NULL || interest == NULL || attn == NULL) {
+        return 0;
+    }
+    light = &g_lights[slot];
+    if (light->shadow != NULL) {
+        HSD_ShadowRemove(light->shadow);
+    }
+    if (light->lobj != NULL) {
+        fn_800A367C(light->lobj);
+        HSD_LObjRemoveAll(light->lobj);
+    }
+    {
+        HSD_WObjDesc pdesc = { 0 };
+        HSD_WObjDesc idesc = { 0 };
+        HSD_LightDesc ldesc = { 0 };
+
+        ldesc.flags = flags | LOBJ_TYPE_MASK;
+        ldesc.color = *color;
+        ldesc.position = &light->position;
+        ldesc.interest = &light->interest;
+        ldesc.u.attn = &light->attn;
+        pdesc.pos = *position;
+        idesc.pos = *interest;
+        light->position = pdesc;
+        light->interest = idesc;
+        light->attn = *attn;
+        light->desc = ldesc;
+    }
+    light->type = GAMELIGHT_SPOT;
+    light->lobj = HSD_LObjLoadDesc(&light->desc);
+    light->shadow = has_shadow ? fn_800A4004(1, 1, (u8*) color) : NULL;
+    return 1;
+}
+
+int fn_800A44F4(int slot, int flags, GXColor* color, Vec3* position, HSD_LightAttn* attn)
+{
+    int has_shadow = (flags >> 15) & 1;
+    GameLight* light;
+
+    if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
+        return 0;
+    }
+    if (color == NULL || position == NULL || attn == NULL) {
+        return 0;
+    }
+    light = &g_lights[slot];
+    if (light->shadow != NULL) {
+        HSD_ShadowRemove(light->shadow);
+    }
+    if (light->lobj != NULL) {
+        fn_800A367C(light->lobj);
+        HSD_LObjRemoveAll(light->lobj);
+    }
+    {
+        HSD_WObjDesc pdesc = { 0 };
+        HSD_LightDesc ldesc = { 0, 0, 0, LOBJ_LIGHT_ATTN };
+
+
+        pdesc.pos = *position;
+        ldesc.flags = flags | LOBJ_POINT;
+        ldesc.color = *color;
+        ldesc.position = &light->position;
+        ldesc.u.attn = &light->attn;
+        light->desc = ldesc;
+        light->position = pdesc;
+        light->attn = *attn;
+
+    }
+    light->type = GAMELIGHT_POINT_ATTN;
+    light->lobj = HSD_LObjLoadDesc(&light->desc);
+    light->shadow = has_shadow ? fn_800A4004(1, 1, (u8*) color) : NULL;
+    return 1;
+}
+
+int fn_800A46E4(int slot, int flags, GXColor* color, Vec3* position, HSD_LightPointDesc* point)
+{
+    int has_shadow = (flags >> 15) & 1;
+    GameLight* light;
+
+    if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
+        return 0;
+    }
+    if (color == NULL || position == NULL || point == NULL) {
+        return 0;
+    }
+    light = &g_lights[slot];
+    if (light->shadow != NULL) {
+        HSD_ShadowRemove(light->shadow);
+    }
+    if (light->lobj != NULL) {
+        fn_800A367C(light->lobj);
+        HSD_LObjRemoveAll(light->lobj);
+    }
+    {
+        HSD_WObjDesc pdesc = { 0 };
+        HSD_LightDesc ldesc = { 0 };
+
+        pdesc.pos = *position;
+        light->position = pdesc;
+        light->attn.a0 = point->ref_br;
+        light->attn.a1 = point->ref_dist;
+        light->attn.a2 = (f32) point->dist_func;
+        ldesc.flags = flags | LOBJ_POINT;
+        ldesc.color = *color;
+        ldesc.position = &light->position;
+        ldesc.u.attn = &light->attn;
+        light->desc = ldesc;
+    }
+    light->type = GAMELIGHT_POINT;
+    light->lobj = HSD_LObjLoadDesc(&light->desc);
+    light->shadow = has_shadow ? fn_800A4004(1, 1, (u8*) color) : NULL;
+    return 1;
+}
+
+int fn_800A48BC(int slot, int flags, GXColor* color, Vec3* position)
+{
+    int has_shadow = (flags >> 15) & 1;
+    GameLight* light;
+
+    if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
+        return 0;
+    }
+    if (color == NULL || position == NULL) {
+        return 0;
+    }
+    light = &g_lights[slot];
+    if (light->shadow != NULL) {
+        HSD_ShadowRemove(light->shadow);
+    }
+    if (light->lobj != NULL) {
+        fn_800A367C(light->lobj);
+        HSD_LObjRemoveAll(light->lobj);
+    }
+    {
+        HSD_WObjDesc pdesc = { 0 };
+        HSD_LightDesc ldesc = { 0 };
+
+        pdesc.pos = *position;
+        light->position = pdesc;
+        ldesc.flags = flags | LOBJ_INFINITE;
+        ldesc.color = *color;
+        ldesc.position = &light->position;
+        light->desc = ldesc;
+    }
+    light->type = GAMELIGHT_INFINITE;
+    light->lobj = HSD_LObjLoadDesc(&light->desc);
+    light->shadow = has_shadow ? fn_800A4004(1, 0, (u8*) color) : NULL;
+    return 1;
+}
+
+int fn_800A4A68(int slot, int flags, GXColor* color)
+{
+    GameLight* light;
+
+    if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
+        return 0;
+    }
+    if (color == NULL) {
+        return 0;
+    }
+    light = &g_lights[slot];
+    if (light->shadow != NULL) {
+        HSD_ShadowRemove(light->shadow);
+    }
+    if (light->lobj != NULL) {
+        fn_800A367C(light->lobj);
+        HSD_LObjRemoveAll(light->lobj);
+    }
+    {
+        HSD_LightDesc ldesc = { 0 };
+
+        ldesc.flags = flags & ~LOBJ_SPECULAR;
+        ldesc.color = *color;
+        light->desc = ldesc;
+    }
+    light->type = GAMELIGHT_AMBIENT;
+    light->lobj = HSD_LObjLoadDesc(&light->desc);
+    light->shadow = NULL;
+    return 1;
+}
+
+int fn_800A4B94(int slot)
+{
+    GameLight* light;
+
+    if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
+        return 0;
+    }
+    light = &g_lights[slot];
+    if (light->shadow != NULL) {
+        HSD_ShadowRemove(light->shadow);
+    }
+    if (light->lobj != NULL) {
+        fn_800A367C(light->lobj);
+        HSD_LObjRemoveAll(light->lobj);
+    }
+    light->type = GAMELIGHT_NONE;
+    light->lobj = NULL;
+    light->shadow = NULL;
+    return 1;
+}
+
+int fn_800A4C1C(void)
+{
+    GXColor black = { 0x80, 0x80, 0x80, 0xFF };
+    Vec3 direction = { 1000.0f, 2000.0f, 0.0f };
+    GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
+
+    fn_80090918(g_lights, 0, sizeof(g_lights));
+    fn_800A4A68(0, 4, &white);
+    fn_800A48BC(1, 0x800C, &black, &direction);
+    return 1;
 }

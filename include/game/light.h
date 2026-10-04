@@ -73,7 +73,7 @@ int fn_800A3A9C(int slot, GXColor* color);             /* any used slot */
 int fn_800A3B1C(int slot, int flags);                  /* diffuse/specular/alpha flags */
 int fn_800A3BB0(int slot, GameLight* src);             /* set a slot from a description, rebuilding it when the type changes */
 GameLight* fn_800A3E1C(int slot);                      /* the slot when it is in use, else NULL */
-HSD_Shadow* fn_800A3E58(int active, int ortho, u8* rgb, int width, int height); /* allocate a shadow map */
+HSD_Shadow* fn_800A3E58(int active, int ortho, u8* rgb, u16 width, u16 height); /* allocate a shadow map */
 HSD_Shadow* fn_800A4004(int active, int ortho, u8* rgb);                        /* same, 512 x 512 */
 int fn_800A402C(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn); /* type 6 */
 int fn_800A4294(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn); /* type 5 */
