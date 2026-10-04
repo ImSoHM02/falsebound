@@ -30,11 +30,6 @@ s32 fn_8009D914(void); /* retraces per logic frame */
 
 /* Functions of this unit that are not written yet. */
 
-static const DrawQuadTex model_quad_tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
-static const DrawQuadUV model_quad_uv1 = { 1.0f, 1.0f };
-static const DrawQuadTex model_quad_tex1 = { { 0x7F, 0x7F, 0x7F, 0x80 }, 0.0f, 0.0f };
-static const DrawQuadUV model_quad_uv1b = { 1.0f, 1.0f };
-
 int snprintf(char* s, size_t n, const char* format, ...); /* not declared by MSL's stdio.h; the call sites need the prototype for the crclr */
 
 extern ModelSlot* lbl_801BA9A8;
@@ -562,6 +557,26 @@ s32 fn_80095D6C(s32 slot, Vec* out)
         *out = m->xform.pos;
     }
     return 1;
+}
+
+/*
+ * Stand-in for dropped code (fakematch, docs/hard-functions.md): unreferenced in the retail build, so the linker removes
+ * it. The original had a function here that set a ModelXform to its defaults (four Vec templates in .rodata: zero
+ * position, rotation and unkC0, scale one) and used a jobj.h accessor, whose assert strings "jobj.h" and "jobj" sit in
+ * the pool before the first float literal of the unit.
+ */
+f32 model_dead_xform_default(HSD_JObj* jobj, ModelXform* x)
+{
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec rot = { 0.0f, 0.0f, 0.0f };
+    Vec unkC0 = { 0.0f, 0.0f, 0.0f };
+    Vec scale = { 1.0f, 1.0f, 1.0f };
+
+    x->pos = pos;
+    x->rot = rot;
+    x->unkC0 = unkC0;
+    x->scale = scale;
+    return HSD_JObjGetTranslationX(jobj);
 }
 
 f32 fn_80095DCC(s32 slot)
@@ -1961,14 +1976,19 @@ void fn_80098C28(s32 restore)
         q.flags |= 0x50000;
         fn_8009F4A0((GfxPrim*) &q, 2, 0);
         fn_8009FAD4((GfxPrim*) &q, 2);
-        q.tex0 = model_quad_tex0;
-        q.x0 = -w;
-        q.y0 = -h;
-        q.z0 = z;
-        q.uv1 = model_quad_uv1;
-        q.x1 = w;
-        q.y1 = h;
-        q.z1 = z;
+        {
+            DrawQuadTex tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
+            DrawQuadUV uv1 = { 1.0f, 1.0f };
+
+            q.tex0 = tex0;
+            q.x0 = -w;
+            q.y0 = -h;
+            q.z0 = z;
+            q.uv1 = uv1;
+            q.x1 = w;
+            q.y1 = h;
+            q.z1 = z;
+        }
         fn_800A0480(0);
         GXSetZTexture(GX_ZT_REPLACE, GX_TF_Z24X8, 0);
         fn_800A0C3C((GfxPrim*) &q);
@@ -2004,14 +2024,19 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
         q.flags |= 0x40000;
         fn_8009F4A0((GfxPrim*) &q, 1, 0);
         fn_8009FAD4((GfxPrim*) &q, 2);
-        q.tex0 = model_quad_tex1;
-        q.x0 = -w;
-        q.y0 = -h;
-        q.z0 = z;
-        q.uv1 = model_quad_uv1b;
-        q.x1 = w;
-        q.y1 = h;
-        q.z1 = z;
+        {
+            DrawQuadTex tex0 = { { 0x7F, 0x7F, 0x7F, 0x80 }, 0.0f, 0.0f };
+            DrawQuadUV uv1 = { 1.0f, 1.0f };
+
+            q.tex0 = tex0;
+            q.x0 = -w;
+            q.y0 = -h;
+            q.z0 = z;
+            q.uv1 = uv1;
+            q.x1 = w;
+            q.y1 = h;
+            q.z1 = z;
+        }
         fn_800A0000(0);
         fn_800A0C3C((GfxPrim*) &q);
         fn_800A0000(-1);
@@ -2043,6 +2068,21 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
         }
         fn_800A1A78();
     }
+}
+
+/*
+ * Stand-in for dropped code (fakematch): unreferenced, removed by the linker. Its templates (a zero colour and a quad
+ * texture/UV pair with colour 0x80808000) sit in .rodata between those of fn_80098D90 and fn_8009BD44.
+ */
+void model_dead_quad(DrawQuad* q, GXColor* c)
+{
+    GXColor zero = { 0, 0, 0, 0 };
+    DrawQuadTex tex = { { 0x80, 0x80, 0x80, 0x00 }, 0.0f, 0.0f };
+    DrawQuadUV uv = { 1.0f, 1.0f };
+
+    *c = zero;
+    q->tex0 = tex;
+    q->uv1 = uv;
 }
 
 /* Copies the frame into EFB copy texture 1 (and 2 unless `keep`) with the 2D state set up, then calls cb. */
@@ -2924,6 +2964,16 @@ HSD_CObj* fn_8009AF34(SceneData* scene_data)
         cobj = HSD_CObjLoadDesc(scene_data->camera->cobj);
     }
     return cobj;
+}
+
+/*
+ * Stand-in for dropped code (fakematch): unreferenced, removed by the linker. The original had code here (probably the
+ * loader of the archive's lights, ModelSlot.lobj) that used an lobj.h accessor; its assert strings "lobj.h" and "lobj"
+ * sit in the pool between the class names and "scene_data".
+ */
+u8 model_dead_lobj(HSD_LObj* lobj)
+{
+    return HSD_LObjGetPriority(lobj);
 }
 
 /*
