@@ -199,3 +199,18 @@ Proposed unit name: `game/fade.c` (its own module: own state, own init as the la
 | `fn_800A2A30` / `fn_800A2A64` | `math_mtx_scale_apply` (REL-only, in `force_active`) / `math_mtx_scale` |
 | `fn_800A2A90` / `fn_800A2ACC` / `fn_800A2B58` | `math_mtx_look_dir` / `math_dir_to_euler` / `math_atan2` |
 | `fn_800A2BA8` / `lbl_801BC098` | `particle_init` / `particle_work` (`u8[0x620]`) |
+
+## asset_path.c (TPL texture registry)
+
+| Symbol | Proposed |
+|---|---|
+| `fn_8008F8D4` / `fn_8008FB24` / `fn_8008FC38` | `Asset_BindTexture` / `Asset_AllocTexMap` / `Asset_ResetTexMaps` |
+| `fn_8008FC84` / `fn_8008FD14` / `fn_8008FDBC` | `Asset_GetImage` / `Asset_Release` / `Tpl_Unpack` |
+| `fn_8008FE98` / `fn_8008FF08` / `fn_8009005C` | `Asset_OnLoaded` / `Asset_LoadFile` / `Asset_Load` |
+| `fn_80090654` / `fn_80090724` | `Asset_OnPictureArchiveLoaded` / `Asset_LoadPictureArchive` |
+| `fn_80090790` / `fn_8009087C` / `fn_80090918` | `Asset_Free` / `Asset_NewEntry` / `Game_Memset` |
+| `fn_80090970` / `fn_800909F0` / `fn_80090AA8` / `fn_80090B94` | `Asset_FindLoaded` / `Asset_Find` / `Asset_Register` / `Asset_Init` |
+| `lbl_801B7478` / `lbl_8018AD90` | `asset_state` / `asset_load_mode` |
+| `lbl_8018AD98` / `lbl_8018ADBC` | `asset_path_formats` / `asset_archive_names` |
+| `lbl_8018ADE0` / `lbl_8018AE00` / `lbl_8018AE28` | `asset_system_offsets` / `asset_event_offsets` / `asset_effect_offsets` |
+| `lbl_800EBFE0` | `float_magic_2p52` (8 bytes; `symbols.txt` wrongly sizes it 0x118, the rest is nine path strings from `0x800EBFE8`) |
