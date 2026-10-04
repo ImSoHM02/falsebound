@@ -35,13 +35,13 @@ static inline GXColor overlay_color_for(int level) {
 static inline void snapshot_quad(void) {
     DrawQuad q;
     q.flags = 0x807;
-    q.layers = 1;
     q.tag = 0x48;
+    q.layers = 1;
     q.extra = 0;
-    q.flags |= 0x40000;
     q.unkC = 0x9D9DB;
     q.unk8 = 0;
     q.unk4 = 0;
+    q.flags |= 0x40000;
     fn_8009F69C(&q, 0);
     fn_8009FAD4(&q, 2);
     q.tex0 = snapshot_tex0;
