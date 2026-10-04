@@ -602,6 +602,7 @@ void fn_800A98C4(void)
 {
     EffectModuleState* g = &lbl_801BF220;
     EffectModule* m = g->modules;
+    EffectSlot* s;
     int i;
 
     for (i = 0; i < EFFECT_MODULE_COUNT; i++, m++) {
@@ -611,8 +612,9 @@ void fn_800A98C4(void)
         m->state = EFFECT_MODULE_FREE;
         m->bss = NULL;
     }
-    for (i = 0; i < EFFECT_SLOT_COUNT; i++) {
-        g->slots[i].state = EFFECT_SLOT_FREE;
+    s = g->slots;
+    for (i = 0; i < EFFECT_SLOT_COUNT; i++, s++) {
+        s->state = EFFECT_SLOT_FREE;
     }
     g->cur_arg_b = 0;
     g->cur_arg_c = 0;
