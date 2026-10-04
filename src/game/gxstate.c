@@ -243,21 +243,17 @@ s32 fn_8009F774(GfxPrim* prim, s32 n)
 
 s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u32 d)
 {
-    u32 count = prim->count_m1 + 1;
     u32 flags = prim->flags;
-    u32 textured = flags & 0x800;
-    u8* data = prim->data;
-    u32 cols = 1;
+    u8* data = GFX_PRIM_DATA(prim);
+    u32 tm = flags & 0x800;
+    u32 count = prim->count_m1 + 1;
+    int hc = (flags >> 7) & 1;
     u8* q;
-
-    if ((flags >> 7) & 1) {
-        cols = count;
-    }
-    q = data + (count * 12 + cols * 4 + (((flags >> 11) & 1) ? count : 0) * 8 + 2);
+    q = data + count * 12 + (hc ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8 + 2;
     if ((flags & 0xF) == 0xF) {
         return 0;
     }
-    if (!textured) {
+    if (!tm) {
         return 0;
     }
     if (tex == NULL) {
@@ -272,6 +268,87 @@ s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u
     prim->flags |= (mode << 8) | 0x2000;
     if (flags & 0x8000) {
         prim->tex_layers = 0;
+    }
+    return 1;
+}
+
+s32 fn_8009F914(GfxPrim* prim, GameTexBuf* tex, u32 mode)
+{
+    u32 flags = prim->flags;
+    u8* data = GFX_PRIM_DATA(prim);
+    u32 tm = flags & 0x800;
+    u32 count = prim->count_m1 + 1;
+    int hc = (flags >> 7) & 1;
+    u8* q;
+    q = data + count * 12 + (hc ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8 + 4;
+    if ((flags & 0xF) == 0xF) {
+        return 0;
+    }
+    if (!tm) {
+        return 0;
+    }
+    if (tex == NULL) {
+        return 0;
+    }
+    *(GameTexBuf**)q = tex;
+    prim->flags &= ~0x2700;
+    prim->flags |= mode << 8;
+    if (flags & 0x8000) {
+        prim->tex_layers = 0;
+    }
+    return 1;
+}
+
+s32 fn_8009F9EC(GfxPrim* prim, GameBlend* blend)
+{
+    u8* data = GFX_PRIM_DATA(prim);
+    u32 flags = prim->flags;
+    u32 count = prim->count_m1 + 1;
+    u32 off;
+    off = count * 12 + (((flags >> 7) & 1) ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8;
+    if ((flags & 0xF) == 0xF) {
+        return 0;
+    }
+    prim->flags |= 0x1000;
+    *(GameBlend*)(data + off) = *blend;
+    return 1;
+}
+
+s32 fn_8009FA6C(GfxPrim* prim, s32 mode)
+{
+    if (mode == 4) {
+        prim->flags &= ~0x1000;
+        return 1;
+    } else {
+        GameBlend blend = fn_8009F234(mode);
+        return fn_8009F9EC(prim, &blend);
+    }
+}
+
+s32 fn_8009FAD4(GfxPrim* prim, s32 mtx)
+{
+    u32 flags = prim->flags;
+
+    if ((flags & 0xF) == 0xF) {
+        return 0;
+    }
+    if (mtx < 0 || mtx >= 8) {
+        return 0;
+    }
+    prim->flags &= ~0x70;
+    prim->flags |= mtx << 4;
+    return 1;
+}
+
+s32 fn_8009FB34(GfxPrim* prim, s32 bits)
+{
+    if ((prim->flags & 0xF) == 0xF) {
+        return 0;
+    }
+    if (bits < 0) {
+        prim->flags &= ~0xF7000;
+    } else {
+        prim->flags |= bits;
     }
     return 1;
 }

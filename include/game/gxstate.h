@@ -97,10 +97,35 @@ typedef struct GfxPrim {
     u32 tex_layers : 2; /* extra texture layers (0..2) */
     u32 flags : 20;
     /* 0x04 */ u32 unk4;
-    /* 0x08 */ u32 vtx_prog_hi;
-    /* 0x0C */ u32 vtx_prog_lo;
-    /* 0x10 */ u8 data[4];
-} GfxPrim;
+    /* 0x08 */ u64 vtx_prog;
+} GfxPrim; /* size 0x10, the data area follows */
+
+#define GFX_PRIM_DATA(p) ((u8*)((p) + 1))
+
+typedef struct GfxUV {
+    f32 u, v;
+} GfxUV;
+
+typedef struct GfxPos {
+    f32 x, y, z;
+} GfxPos;
+
+/* Default colour and texture coordinates the HUD helpers fall back to (read-only objects in .rodata). */
+typedef struct GfxDefaults {
+    GXColor color;
+    GfxUV uv0;
+    GfxUV uv1;
+} GfxDefaults; /* size 0x14 */
+
+/* A textured rectangle prim as the helpers build it: header, colour, then (uv, corner) twice. */
+typedef struct GfxQuadPrim {
+    GfxPrim hdr;
+    GXColor color;
+    GfxUV uv0;
+    GfxPos p0;
+    GfxUV uv1;
+    GfxPos p1;
+} GfxQuadPrim; /* size 0x40 */
 
 typedef struct GfxNib {
     u8 hi : 4;
