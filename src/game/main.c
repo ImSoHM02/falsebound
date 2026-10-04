@@ -26,29 +26,34 @@ static const GXColor overlay_color = { 0x80, 0x80, 0x80, 0x00 };
 static const DrawQuadTex snapshot_tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
 static const DrawQuadUV snapshot_uv1 = { 1.0f, 1.0f };
 
-#define SNAPSHOT_QUAD                                                                              \
-    {                                                                                              \
-        DrawQuad q;                                                                                \
-        q.flags = 0x807;                                                                           \
-        q.layers = 1;                                                                              \
-        q.tag = 0x48;                                                                              \
-        q.extra = 0;                                                                               \
-        q.flags |= 0x40000;                                                                        \
-        q.unk4 = 0;                                                                                \
-        q.unk8 = 0;                                                                                \
-        q.unkC = 0x9D9DB;                                                                          \
-        fn_8009F69C(&q, 0);                                                                        \
-        fn_8009FAD4(&q, 2);                                                                        \
-        q.tex0 = snapshot_tex0;                                                                    \
-        q.x0 = -320.0f;                                                                            \
-        q.y0 = -240.0f;                                                                            \
-        q.z0 = 633.0f;                                                                             \
-        q.uv1 = snapshot_uv1;                                                                      \
-        q.x1 = 320.0f;                                                                             \
-        q.y1 = 240.0f;                                                                             \
-        q.z1 = 633.0f;                                                                             \
-        fn_800A0C3C(&q);                                                                           \
-    }
+static inline GXColor overlay_color_for(int level) {
+    GXColor color = overlay_color;
+    color.a = level * 8 + 0x30;
+    return color;
+}
+
+static inline void snapshot_quad(void) {
+    DrawQuad q;
+    q.flags = 0x807;
+    q.layers = 1;
+    q.tag = 0x48;
+    q.extra = 0;
+    q.flags |= 0x40000;
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_8009F69C(&q, 0);
+    fn_8009FAD4(&q, 2);
+    q.tex0 = snapshot_tex0;
+    q.x0 = -320.0f;
+    q.y0 = -240.0f;
+    q.z0 = 633.0f;
+    q.uv1 = snapshot_uv1;
+    q.x1 = 320.0f;
+    q.y1 = 240.0f;
+    q.z1 = 633.0f;
+    fn_800A0C3C(&q);
+}
 
 void main(void) {
     volatile int snapshot_valid = 0;
@@ -87,7 +92,7 @@ void main(void) {
             }
             if (fn_80094460(1)) {
                 fn_800A1E80(0);
-                if (snapshot_valid && fn_8009F6CC()) SNAPSHOT_QUAD
+                if (snapshot_valid && fn_8009F6CC()) snapshot_quad();
                 fn_8009DD88(disc);
                 fn_800A1A44(0);
                 fn_80094440();
@@ -105,7 +110,7 @@ void main(void) {
             }
             if (fn_80094460(1)) {
                 fn_800A1E80(0);
-                if (snapshot_valid && fn_8009F6CC()) SNAPSHOT_QUAD
+                if (snapshot_valid && fn_8009F6CC()) snapshot_quad();
                 fn_8009DB5C();
                 fn_800A1A44(0);
                 fn_80094440();
@@ -140,9 +145,7 @@ void main(void) {
                 if (snapshot_valid) {
                     int level = fn_8009E1E8();
                     if (level > 0) {
-                        GXColor color = overlay_color;
-                        color.a = level * 8 + 0x30;
-                        fn_8009FCE8(0, color);
+                        fn_8009FCE8(0, overlay_color_for(level));
                     }
                 }
                 fn_80094E50();
