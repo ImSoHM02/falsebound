@@ -9,7 +9,7 @@ Method in one line: compile Melee's matched source (doldecomp/melee, commit `3a2
 | Region | Contents | Compiler | Flags | Confidence |
 |---|---|---|---|---|
 | HSD, `0x80063C10`-`0x8008F5A8` | HAL sysdolphin (dobj.c to texpdag.c) | **GC/1.3.2** (compiler 2.4.2 build 81) | `-O4,p -inline auto`, `-fp_contract on` (default), `-str reuse`, no lmw/stmw, default small data | High. 1.2.5n, 1.3, 2.0p1 and 2.5-2.7 are ruled out; 2.0 is ruled out by one idiom (3.1). 1.3.2 and 1.3.2r are indistinguishable. |
-| Game code A `0x80005BA0`-`0x800301B0` and D `0x8008F5A8`-`0x800D7F68` | Konami game (plain C) | **GC/1.3.2** | `-O4,p -inline auto -use_lmw_stmw on -sdata 0 -sdata2 0`, `-proc gekko`, `-fp_contract on` | "1.3.2 or newer but below 3.0": high. "Exactly 1.3.2": medium (1.3.2 through 2.7 emit identical code for everything tested; HSD in the same binary is provably 1.3.2). Flags `-O4,p`, `-sdata 0 -sdata2 0`, `-use_lmw_stmw on`, `-fp_contract on`: high. `-inline`, `-str`: not determinable. |
+| Game code A `0x80005BA0`-`0x800301B0` and D `0x8008F5A8`-`0x800D7F68` | Konami game (plain C) | **GC/1.3.2** | `-O4,p -inline off -use_lmw_stmw on -sdata 0 -sdata2 0 -str reuse,readonly`, `-proc gekko`, `-fp_contract on` (`-inline off` settled for region D by matched units, see the 2026-10-04 game-code addendum; region A untested) | "1.3.2 or newer but below 3.0": high. "Exactly 1.3.2": medium (1.3.2 through 2.7 emit identical code for everything tested; HSD in the same binary is provably 1.3.2). Flags `-O4,p`, `-sdata 0 -sdata2 0`, `-use_lmw_stmw on`, `-fp_contract on`: high. `-inline`, `-str`: settled later, see the addendum. |
 | Dolphin SDK: B front `0x8003021C` to about `0x80051700`, debug stubs `0x80063018`-`0x80063C10`, E `0x800D7F68`-`0x800DB000` | OS, GX, CARD, DVD, AX, PAD, VI, MTX, AI, DSP, DB, SI, EXI | **GC/1.2.5n** (1.2.5 plus the stack-pointer scheduler fix) | `-O4,p -inline auto -fp_contract off` (Melee's DolphinLib flags) | High |
 | MSL C library, B back, about `0x80052178`-`0x80063134` (shared with TRK and runtime) | string, mem, printf, ctype, rand, trig, exit ... | **GC/1.3** (compiler 2.4.2 build 53) | Melee's libc flags plus `-char signed`: `-O4,p -inline deferred,auto -use_lmw_stmw on -str pool,readonly -common off` | Medium. Best single configuration found, but Melee's MSL source is a different MSL revision. |
 | MetroTRK and PPC runtime (`__init_cpp_exceptions`, `Gecko_ExceptionPPC`, `global_destructor_chain`, `__mod2u` ...), same B back range, `.init` | | **GC/1.3** (1.3.2 is equally good except for one object) | TRK: `-O4,p -inline auto -use_lmw_stmw on -pool off -sdata 0 -sdata2 0 -rostr`; runtime: `-O4,p -inline auto -use_lmw_stmw on -str reuse,pool,readonly -common off` | Medium. Definitely not Melee's 1.1p1 (TRK) or 1.2.5 (runtime). |
@@ -698,7 +698,7 @@ Notes for the build agent:
 
 1. `drawShapeAnim` (pobj.c), described in 3.1: the original does not inline the three `get_shape_*_xyz` helpers although 1.3.2 `-inline auto` does. Candidates: a no-inline pragma or attribute in the original source, a per-file inline flag, or a compiler build between 1.3 and 1.3.2 that is not in the zip (all other codegen evidence matches 1.3.2). It does not change the version conclusion but matters for matching that function.
 2. The game-code compiler between 1.3.2 and 2.7 is inferred from project consistency, not proven. A game function containing a float-to-int cast clamped against zero, a bit-field negation, or a 64-bit compare against a constant would settle it; none was found among the functions checked.
-3. `-inline`, `-str` and `-char` settings for the game code are not determinable from the tests possible without source. `-inline auto` is carried over from HSD.
+3. `-char` for the game code is still unknown. `-inline` (off, region D) and `-str` (reuse,readonly) are settled, see the 2026-10-04 game-code addendum.
 4. MSL, TRK and runtime reproduce partly as 1.3 and partly as 1.3.2 output; most likely they are prebuilt Metrowerks libraries with a source revision newer than Melee's. Re-test once real splits exist.
 5. The linker version was not tested. `GC/1.3.2` is the default guess.
 6. The sound driver's compiler and flags are a guess; if it was prebuilt by a middleware vendor its flags may differ from the game's.
@@ -743,4 +743,29 @@ Found while defining the SDK translation units (see `configure.py` and `config/G
 
 - Game strings live in `.rodata`, interleaved with float literals in first-use order: `-str reuse,readonly` (now in `cflags_game`).
 - With `-sdata 0 -sdata2 0`, a function that uses three or more objects of a section reaches them through one base register at its unit's own pool start. This is how the region A and D splits found unit boundaries.
-- **Open: `-inline` for game code.** The region A split saw no small function with a caller inside its own unit, which fits `-inline auto`. The region D split found 49 `bl` calls to tiny leaf getters (0x10-0x28 bytes) defined earlier in the same unit. A test compile shows `-inline auto` would inline those and `-inline noauto` keeps the call. Either `-inline` differs per unit, or some region D boundaries are wrong. `cflags_game` keeps `-inline auto` until the first matched game functions settle it. Check this first when matching starts.
+- **`-inline` for game code (resolved: `off` for region D, see the next addendum).** The region A split saw no small function with a caller inside its own unit, which fits `-inline auto`. The region D split found 49 `bl` calls to tiny leaf getters (0x10-0x28 bytes) defined earlier in the same unit. A test compile shows `-inline auto` would inline those and `-inline noauto` keeps the call. Either `-inline` differs per unit, or some region D boundaries are wrong. `cflags_game` keeps `-inline auto` until the first matched game functions settle it. Check this first when matching starts.
+
+## Addendum: game-code `-inline` (2026-10-04)
+
+Settled by the first matched game units, `game/pad.c` (22 functions) and `game/sys_init.c` (9 functions), both 100 percent with correct relocations and a full-link `main.dol: OK`. The game code is built with **`-inline off`**, not `auto`, `noauto`, `on` or `deferred`.
+
+Evidence, per setting (GC/1.3.2, `-O4,p -use_lmw_stmw on -sdata 0 -sdata2 0 -str reuse,readonly`):
+
+| `-inline` | `pad.c` | `sys_init.c` |
+|---|---|---|
+| `auto` | 21 of 22 (`fn_8009301C`, the pad init, comes out 0x58 bytes instead of 0x48: it inlines `fn_80092D9C` and `fn_80092FE8`, which are defined earlier in the unit) | 9 of 9 |
+| `auto,level=1`, `auto,level=2` | 21 of 22 (still inlines one or both) | 9 of 9 |
+| `deferred,auto` | 16 of 22 (inlines callees defined later too, so `fn_80092A08`, `fn_80092B08`, `fn_80092C18`, `fn_80092C84`, `fn_80092FE8` and the init all change) | 8 of 9 (`game_init`) |
+| `noauto`, `on`, `deferred`, `off` | 22 of 22 | 9 of 9 |
+
+`auto` is therefore out, and so is `deferred,auto`. The unit-level test cannot tell `off` from `noauto`, `on` and `deferred` (they differ only for functions marked `inline`). The tiebreaker is the SDK's own `static inline` vertex writers in `GXVert.h` and `GXEnd` in `GXGeometry.h`:
+
+- `gxstate.c`'s draw code (`fn_800A0C3C`) and `thp.c` call the writers with `bl`. They sit in the unit as tiny out-of-line functions: `GXColor4u8` (`fn_800A120C`, four byte stores to `0xCC008000`), `GXEnd` (`fn_800A1224`, an empty `blr`), `GXTexCoord2f32`/`GXPosition2f32` (`fn_800A1228`, two float stores), `GXPosition3f32` (`fn_800A1238`, three), and in `thp.c` `fn_800CB6A4` (empty), `fn_800CB6A8` (two `sth`) and `fn_800CB6B8` (three floats).
+- A test compile of a draw function that calls `GXPosition3f32`, `GXTexCoord2f32`, `GXColor4u8` and `GXEnd`: under `noauto`, `on` and `deferred` every call is expanded in place and no helper is emitted. Under `off` the calls stay `bl`, and the compiler emits the called `static inline` functions as local functions **after the function that first uses them, in reverse order of first use**. In `gxstate.c` the first uses are `fn_800A1238`, `fn_800A1228`, `fn_800A1224`, `fn_800A120C` (in that order along the function) and the emitted order is `fn_800A120C`, `fn_800A1224`, `fn_800A1228`, `fn_800A1238`, exactly reversed. `-inline off` reproduces this byte for byte.
+
+Consequences for matching:
+
+- Every small function in the original source is a real function; nothing is inlined, including `inline`-marked functions. Don't hand-write the GX vertex helpers in a unit that draws: include `<dolphin/gx.h>`, call `GXPosition3f32` and so on, and the compiler emits the same out-of-line copies. Only the helpers actually called are emitted.
+- Callee-before-caller or caller-before-callee order in the unit no longer matters for inlining, only for the order of the emitted functions (source order, with the `static inline` helpers after their first user).
+
+Open: regions A and D may not share a setting. Region A (`game/unit_800060C8.c`, `unit_80026718.c`, `unit_8002D674.c`, `main.c`) contains no function smaller than 0x6C bytes that is called from inside its own unit (`docs/game-splits-a.md`), which is what `-inline auto` with static helpers produces, but is equally what a file without small helpers produces. Nothing in region A has been compiled yet. If a region A unit needs `auto`, give that object `extra_cflags=["-inline auto"]` in `configure.py`; `-inline off` is the default for all game code until then.
