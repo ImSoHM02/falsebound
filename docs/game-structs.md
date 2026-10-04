@@ -341,7 +341,7 @@ comment strings live at `0x80181338`/`0x80181358`. The work context
 | `fn_80092C84(port, kind, mask)` | `Pad_Query` | kind 0 held, 1 trigger, 2 repeat, 3 release of `HSD_PadStatus`; mask in HSD_PAD bits (dpad 1/2/4/8 = left/right/down/up, 0x10 Z, 0x20 R, 0x40 L, 0x100 A, 0x200 B, 0x400 X, 0x800 Y, 0x1000 START) plus stick-as-digital bits: 0x10000/0x20000/0x40000/0x80000 = main stick up/down/left/right, 0x100000..0x800000 the C-stick (seen in battle and map code); only pad port 0 is read by the map and battle |
 | `fn_80092B08(port, axis)` | `Pad_Stick` | s8: axis 0/1 main stick X/Y (`HSD_PadStatus` +0x18/+0x19), 2/3 C-stick X/Y (+0x1A/+0x1B) |
 | `fn_80092A08(port, which)` | `Pad_Analog` | u8: 0 analog A (+0x1E), 1 analog B (+0x1F), 2 analog L (+0x1C), 3 analog R (+0x1D) |
-| `fn_80092884(flags, path, dst, size, cb)` | `File_LoadAsync` | queue of 6 requests at `0x801B7500` (0x24E8); `fn_80092554` = any pending |
+| `fn_80092884(id, path, dest, size, callback(req, ok), user)` | `File_LoadAsync` | linked list of 0xA8-byte requests allocated with `game_alloc` (no fixed limit), loader state at `0x801B7500` (0x24E8); id's top nibble is a category 0..5 (model, effect REL, sound, asset_path, save, THP); `fn_80092554` = any pending (polls the 6 categories). Matched in `dvd_file.c` |
 | `fn_800911B8(maxw, out, id)` | `Msg_Get` | text from the u16 stream, returns length |
 | `fn_8008F83C` / `fn_8008F7F8` | `Game_Alloc` / `Game_Free` | `OSDisableInterrupts` + `HSD_MemAlloc/Free` |
 | `fn_80090918(p, v, n)` | `Game_Memset` | |
@@ -400,7 +400,7 @@ Globals:
 | `0x801BBC68` | `g_loading_icon_pos` (medium) | 2 x s32 (velocity in `0x8018C140`) |
 | `0x801B7468` | `g_arena` (high) | u32 base pointer |
 | `0x801B746C` | `g_scratch_heap` (medium) | {base, end, cursor} |
-| `0x801B7500` | `g_file_queue` (medium) | 0x24E8 |
+| `0x801B7500` | `game_dvd` (`DvdLoader`, confirmed) | 0x24E8: `DVDFileInfo` +0x00, `OSThread` +0x40 (0x310 in this SDK), 0x2000 stack +0x350, 32 group slots of 12 bytes +0x2350, request list head +0x24D0, current request +0x24D4, flags +0x24E0 (0x80 busy, 0x40 paused, 0x20 running) |
 | `0x801BF220` | `g_modules` (medium) | REL module table, 12-byte entries |
 | `0x801C1060` | `g_snd` (high) | sound driver state 0x10018 |
 | `0x801BBD74` | `g_gx_state` (medium) | GX state shadow 0x308 |

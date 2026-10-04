@@ -101,3 +101,20 @@ Source already uses the `g_*` data names, so renaming them raises camera.c's obj
 | `fn_800944B4` / `fn_80094544` | `Cam_GetCObj` / `Cam_GetSlot` |
 | `fn_80094584` / `fn_800947E4` / `fn_800949A8` | `Cam_InitHudSlot` / `Cam_Init3dSlot` / `Cam_Init` |
 | `fn_80094718` / `fn_80094758` / `fn_800947A8` | `HSD_ObjUnref` / `HSD_ObjDestroy` / `HSD_ObjRefDec` (real functions, called from model.c and fog.c) |
+
+## dvd_file.c
+
+| Symbol | Proposed |
+|---|---|
+| `lbl_801B7500` | `game_dvd` (`DvdLoader`; source already uses this name) |
+| `fn_80091BF4` / `fn_80091CA4` | `dvd_file_exists` / `dvd_memmove` |
+| `fn_80091DAC` / `fn_80091ED4` | `dvd_group_find` / `dvd_group_find_id` |
+| `fn_80091EF8` / `fn_80091F50` | `dvd_read_callback` / `dvd_request_finish` |
+| `fn_80092058` / `fn_8009209C` | `dvd_request_pick` / `dvd_request_start` |
+| `fn_80092264` / `fn_8009230C` / `fn_8009233C` | `dvd_loader_step` / `dvd_loader_thread` / `dvd_loader_wake` |
+| `fn_800923C0` / `fn_80092404` | `dvd_loader_tick` (main's `File_PumpLoader`) / `dvd_loader_pause` |
+| `fn_80092488` / `fn_80092530` / `fn_80092554` | `dvd_request_find` / `dvd_request_find_id` / `dvd_any_pending` |
+| `fn_800925A8` / `fn_8009262C` | `dvd_request_free` / `dvd_request_alloc` |
+| `fn_800926BC` | `dvd_path_normalize` |
+| `fn_80092740` / `fn_80092884` | `dvd_request_queue` / `dvd_request_queue_simple` |
+| `fn_800928C8` / `fn_800928E8` / `fn_80092944` | `dvd_drive_status` / `dvd_loader_shutdown` / `dvd_loader_init` (returns `int`; `sys_init.c` declares it `void` locally) |
