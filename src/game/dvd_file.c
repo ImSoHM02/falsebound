@@ -48,9 +48,9 @@ DvdGroup* fn_80091DAC(s32 key, int by_category)
     DvdGroup* g;
 
     level = OSDisableInterrupts();
-    shift = by_category ? 28 : 0;
     g = game_dvd.groups;
-    for (i = 0; i < DVD_GROUP_COUNT; i++, g++) {
+    shift = by_category ? 28 : 0;
+    for (i = DVD_GROUP_COUNT - 1; i >= 0; g++, i--) {
         if (g->id >= 0 && (key < 0 || key == (g->id >> shift))) {
             OSRestoreInterrupts(level);
             return g;
@@ -112,8 +112,8 @@ void fn_80091F50(DvdRequest* req, int ok)
 
 DvdRequest* fn_80092058(void)
 {
-    DvdRequest* best = NULL;
     s32 best_priority = 0x80000000;
+    DvdRequest* best = NULL;
     DvdRequest* r;
 
     for (r = game_dvd.head; r != NULL; r = r->next) {
@@ -127,11 +127,13 @@ DvdRequest* fn_80092058(void)
 
 int fn_8009209C(int busy, DvdRequest* req)
 {
+    u32 alloc_size;
     DvdLoader* g = &game_dvd;
     int prio = 2;
-    s32 size;
     s32 length;
-    u32 alloc_size;
+    s32 size;
+    s32 entry;
+    void* buf;
 
     if (req == NULL) {
         return 1;
@@ -140,8 +142,9 @@ int fn_8009209C(int busy, DvdRequest* req)
         return 1;
     }
     if (req->entry <= 0) {
-        req->entry = DVDConvertPathToEntrynum(req->path);
-        if (req->entry < 0) {
+        entry = DVDConvertPathToEntrynum(req->path);
+        req->entry = entry;
+        if (entry < 0) {
             fn_80091F50(req, 0);
             return 0;
         }
@@ -161,8 +164,9 @@ int fn_8009209C(int busy, DvdRequest* req)
     }
     alloc_size = (size + 31) & ~31;
     if (alloc_size != 0 && req->dest == NULL) {
-        req->dest = game_alloc(alloc_size);
-        if (req->dest == NULL) {
+        buf = game_alloc(alloc_size);
+        req->dest = buf;
+        if (buf == NULL) {
             fn_80091F50(req, 0);
             return 0;
         }
