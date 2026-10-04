@@ -18,6 +18,12 @@ void fn_800A1A78(void);
 void fn_800A1A9C(void);
 
 /* Functions of this unit that are called before their definition. */
+s32 fn_8009D914(void);
+HSD_JObj* fn_8009AE68(SceneData* scene_data);
+s32 fn_80098618(ModelSlot* m, s32 set, f32 frame, f32 rate);
+void fn_800982DC(ModelSlot* m, f32 rate);
+s32 fn_80098130(ModelSlot* m);
+extern s32 lbl_801BA9A8;
 s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
                 void* cb, s32 cb_data, s32 arg11, void* arg12);
 s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend, GXColor* color, s32 arg6, s32 arg7, u8* mask,
@@ -1711,5 +1717,144 @@ s32 fn_80098618(ModelSlot* m, s32 set, f32 frame, f32 rate)
     return 1;
 }
 
+/* Plain clamp as the original expands it: the maximum is evaluated twice. */
+#define MODEL_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define MODEL_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MODEL_CLAMP(x, lo, hi) (MODEL_MAX(x, lo) < (hi) ? MODEL_MAX(x, lo) : (hi))
+
+/*
+ * Advances the animation state of one model by one logic tick (advance != 0) and
+ * re-poses its joint tree: channel 0 drives the HSD animation, channel 1 is the
+ * animation being faded out and is blended in through a temporary joint tree.
+ * The step is scaled by the number of retraces per frame (fn_8009D914), so
+ * animations run in 60 Hz time.
+ */
+void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
+{
+    f32 dt;
+    f32 step;
+    f32 length;
+    f32 frame;
+    f32 length1;
+    f32 step1;
+    f32 zero = 0.0f;
+    s32 wrapped;
+    HSD_JObj* tmp;
+
+    dt = (f32) fn_8009D914();
+    if (advance != 0) {
+        if (m->anim_length[a->set[0]] != 0) {
+            step = a->chan[0].speed * dt;
+            length = (f32) m->anim_length[a->set[0]];
+            if (a->dir != 0) {
+                switch (a->set[0]) {
+                case 7:
+                    if (a->chan[0].frame >= 4.0f) {
+                        if (a->unk1E < 15) {
+                            step = 0.0f;
+                            a->unk1E++;
+                        }
+                    }
+                    break;
+                case 8:
+                    if (a->chan[0].frame >= length) {
+                        a->dir = 0;
+                    }
+                    break;
+                }
+            }
+            if (a->dir == 1) {
+                frame = a->chan[0].frame + step;
+                a->chan[0].frame = frame;
+                if (frame >= length) {
+                    a->chan[0].frame = zero + (a->chan[0].frame - length);
+                    if (a->set[1] < 0 && a->set[0] != a->set[2]) {
+                        a->set[0] = a->set[2];
+                        a->unk1E = 0;
+                        fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
+                    } else {
+                        fn_800982DC(m, step);
+                    }
+                } else {
+                    fn_800982DC(m, step);
+                }
+                fn_80098130(m);
+            } else if (a->dir == -1) {
+                frame = a->chan[0].frame - step;
+                a->chan[0].frame = frame;
+                if (frame <= zero) {
+                    a->chan[0].frame = length - (zero - a->chan[0].frame);
+                    if (a->set[1] < 0 && a->set[0] != a->set[2]) {
+                        a->set[0] = a->set[2];
+                        a->chan[0].frame = (f32) m->anim_length[a->set[0]];
+                        a->unk1E = 0;
+                        fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
+                    } else {
+                        fn_800981B0(m, -1.0f, -1.0f, a->chan[0].frame, 0.0f);
+                    }
+                } else {
+                    fn_800981B0(m, -1.0f, -1.0f, a->chan[0].frame, 0.0f);
+                }
+                fn_80098130(m);
+            } else {
+                a->chan[0].frame = MODEL_CLAMP(a->chan[0].frame, zero, length);
+            }
+        }
+    }
+    if (a->set[1] >= 0) {
+        if (m->anim_length[a->set[1]] != 0) {
+            if (advance != 0) {
+                wrapped = 0;
+                step1 = a->chan[1].speed * dt;
+                length1 = (f32) m->anim_length[a->set[1]];
+                if (a->dir == 1) {
+                    frame = a->chan[1].frame + step1;
+                    a->chan[1].frame = frame;
+                    if (frame >= length1) {
+                        wrapped = 1;
+                        a->chan[1].frame = zero + (a->chan[1].frame - length1);
+                    }
+                } else if (a->dir == -1) {
+                    frame = a->chan[1].frame - step1;
+                    a->chan[1].frame = frame;
+                    if (frame <= zero) {
+                        wrapped = 1;
+                        a->chan[1].frame = length1 - (zero - a->chan[1].frame);
+                    }
+                } else {
+                    a->chan[1].frame = MODEL_CLAMP(a->chan[1].frame, zero, length1);
+                }
+                if (wrapped != 0) {
+                    if (a->set[1] == 5 || a->set[1] == 6) {
+                        a->set[1] = 4;
+                    } else if (a->set[1] != 0 && a->set[1] != 4) {
+                        a->set[1] = 0;
+                    }
+                }
+                a->chan[0].weight = (f32) a->fade_pos / (f32) a->fade_len;
+                if (++a->fade_pos >= a->fade_len) {
+                    a->set[1] = -1;
+                    a->chan[0].weight = 1.0f;
+                    a->fade_pos = 0;
+                }
+                a->chan[1].weight = 1.0f - a->chan[0].weight;
+            }
+            if (a->set[1] >= 0) {
+                lbl_801BA9A8 = 0;
+                tmp = fn_8009AE68(m->scene_data);
+                if (tmp != NULL) {
+                    fn_80098308(tmp, m->scene_data, a->set[1], a->chan[1].frame, 0.0f);
+                    HSD_JObjAnimAll(tmp);
+                    fn_80097C80(m->jobj != NULL ? m->jobj->child : NULL, tmp != NULL ? tmp->child : NULL, a->chan[0].weight,
+                                a->chan[1].weight);
+                    HSD_JObjUnref(tmp);
+                }
+            }
+        }
+    }
+}
+
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
+ModelAux g_model_aux[MODEL_AUX_COUNT];
 GXColor lbl_8018C13C = { 0x80, 0x80, 0x80, 0x80 };
+s32 lbl_801BA9A8;
