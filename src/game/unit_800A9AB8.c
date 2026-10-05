@@ -373,6 +373,7 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     int i;
     u8* p;
     DrawQuad q;
+    int new_var;
 
     if (color == NULL || count == 0 || cells == NULL) {
         return 0;
@@ -406,7 +407,8 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     fn_8009FA6C((GfxPrim*) &q, layer);
     fn_8009F914((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     fn_8009FAD4((GfxPrim*) &q, 2);
-    i = count - 1;
+    new_var = count - 1;
+    i = new_var;
     spacing = w - spacing;
     h = y + h;
     q.tex0.color = *color;
@@ -566,10 +568,6 @@ int fn_800AB654(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 s
         { 0x30, 0xB0, 0x90, 0x30 }, { 0xE0, 0x00, 0x20, 0x20 }, { 0x00, 0x88, 0x10, 0x10 }, { 0x10, 0x88, 0x10, 0x10 },
         { 0x20, 0x88, 0x10, 0x10 },
     };
-    Vec a = { 0.0f, 0.0f, 633.0f };
-    Vec b = { 0.0f, 0.0f, 633.0f };
-    Vec c = { 0.0f, 0.0f, 633.0f };
-    Vec d = { 0.0f, 0.0f, 633.0f };
     TplDescriptor* desc;
     TplImage* img;
     f32 tw;
@@ -603,20 +601,27 @@ int fn_800AB654(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 s
     }
     sx /= 2.0f;
     sy /= 2.0f;
-    a.x = -sx;
-    a.y = -sy;
-    b.x = sx;
-    b.y = -sy;
-    c.x = sx;
-    c.y = sy;
-    d.x = -sx;
-    d.y = sy;
-    x -= 320.0f;
-    y -= 240.0f;
-    pts[0] = a;
-    pts[1] = b;
-    pts[2] = c;
-    pts[3] = d;
+    {
+        Vec a = { 0.0f, 0.0f, 633.0f };
+        Vec b = { 0.0f, 0.0f, 633.0f };
+        Vec c = { 0.0f, 0.0f, 633.0f };
+        Vec d = { 0.0f, 0.0f, 633.0f };
+
+        a.x = -sx;
+        a.y = -sy;
+        b.x = sx;
+        b.y = -sy;
+        c.x = sx;
+        c.y = sy;
+        d.x = -sx;
+        d.y = sy;
+        x -= 320.0f;
+        y -= 240.0f;
+        pts[0] = a;
+        pts[1] = b;
+        pts[2] = c;
+        pts[3] = d;
+    }
     if ((rot >= 0.0f ? rot : -rot) >= 0.000001f) {
         MTXRotRad(m, 'z', rot);
         PSMTXMultVecArray(m, pts, pts, 4);
@@ -676,8 +681,8 @@ void fn_800AB618(u32 secs, int x, int y, int alpha)
 
 int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
 {
-    HudQuad4Prim p;
-    DrawQuad q;
+    u32 t;
+    HudQuad2Prim q;
     Vec corners[4];
     Mtx m;
     u32 ma[2] = { 60, 12 };
@@ -690,55 +695,49 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     int y0;
     int i;
     int ang;
-    u32 t;
+    HudQuad4Prim p;
 
     if (color == NULL) {
         return 0;
     }
     for (i = 0; i < 2; i++) {
-        tex[i] = fn_8008FC84(0, 0, i + 3);
-        if (tex[i] == NULL) {
+        if ((tex[i] = fn_8008FC84(0, 0, i + 3)) == NULL) {
             return 0;
         }
     }
-    tex[i] = fn_8008FC84(0, 0, 10);
-    if (tex[i] == NULL) {
+    if ((tex[i] = fn_8008FC84(0, 0, 10)) == NULL) {
         return 0;
     }
-    tex[i + 1] = fn_8008FC84(0, 0, 11);
-    if (tex[i + 1] == NULL) {
+    if ((tex[i + 1] = fn_8008FC84(0, 0, 11)) == NULL) {
         return 0;
     }
     img = tex[2]->image;
-    x0 = (int) ((f32) x - (320.0f + (f32) (img->width >> 1)));
-    y0 = (int) ((f32) y - (240.0f + (f32) (img->height >> 1)));
-    q.flags = 0x807;
-    q.tag = 0x48;
-    q.layers = 1;
-    q.extra = 0;
-    q.unkC = 0x9D9DB;
-    q.unk8 = 0;
-    q.unk4 = 0;
-    fn_8009FA6C((GfxPrim*) &q, 0);
-    fn_8009FAD4((GfxPrim*) &q, 2);
-    q.tex0.color = *color;
+    x0 = (int) ((f32) x - (320.0f + (f32) (int) ((u32) img->width >> 1)));
+    y0 = (int) ((f32) y - (240.0f + (f32) (int) ((u32) img->height >> 1)));
+    q.hdr.flags = 0x807;
+    q.hdr.tag = 0x48;
+    q.hdr.count_m1 = 1;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9DBULL;
+    q.hdr.next = NULL;
+    fn_8009FA6C(&q.hdr, 0);
+    fn_8009FAD4(&q.hdr, 2);
+    q.color = *color;
     {
         GfxUV uv0 = { 0.0f, 0.0f };
         GfxUV uv1 = { 1.0f, 1.0f };
 
-        q.tex0.u = uv0.u;
-        q.tex0.v = uv0.v;
-        q.uv1.u = uv1.u;
-        q.uv1.v = uv1.v;
+        q.uv0 = uv0;
+        q.uv1 = uv1;
     }
-    q.z0 = 633.0f;
-    q.z1 = 633.0f;
-    fn_8009F914((GfxPrim*) &q, (GameTexBuf*) tex[2], 0);
-    q.x0 = (f32) x0;
-    q.y0 = (f32) y0;
-    q.x1 = (f32) (x0 + img->width);
-    q.y1 = (f32) (y0 + img->height);
-    fn_800A0C3C((GfxPrim*) &q);
+    q.p0.z = 633.0f;
+    q.p1.z = 633.0f;
+    fn_8009F914(&q.hdr, (GameTexBuf*) tex[2], 0);
+    q.p0.x = (f32) x0;
+    q.p0.y = (f32) y0;
+    q.p1.x = (f32) (x0 + img->width);
+    q.p1.y = (f32) (y0 + img->height);
+    fn_800A0C3C(&q.hdr);
     p.hdr.flags = 0x806;
     p.hdr.count_m1 = 3;
     p.hdr.tag = 0x70;
@@ -774,8 +773,8 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         rot2 = rt;
         fn_8009F914(&p.hdr, (GameTexBuf*) tex[i], 0);
         img = tex[i]->image;
-        hh = (f32) (img->height >> 1);
-        hw = (f32) (img->width >> 1);
+        hh = (f32) (int) ((u32) img->height >> 1);
+        hw = (f32) (int) ((u32) img->width >> 1);
         corners[0].x = -hw;
         corners[0].y = hh;
         corners[0].z = 0.0f;
@@ -855,49 +854,55 @@ void fn_800AADB0(TextBlock* block, int page, int slot, u16 msg, int style, int l
 void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
 {
     GXColor shade = { 0, 0, 0x30, 0x80 };
-    int indent[2] = { 0, 0 };
+    u8* pages[2];
     int maxlen[2] = { 0, 0 };
-    TextSlot* pages[2];
+    int indent[2] = { 0, 0 };
     TextLine lines[2][8];
     TextLine* ln;
-    TextSlot* sl;
     int p;
     int s;
+    int off;
     int k;
     int yy;
 
     if (block != NULL && page_a >= 0 && page_a < 4 && page_b >= 0 && page_b < 4) {
-        pages[0] = block->slot[page_a];
-        pages[1] = block->slot[page_b];
+        pages[0] = (u8*) block + (page_a << 6);
+        pages[1] = (u8*) block + (page_b << 6);
         for (p = 0; p < 2; p++) {
             ln = lines[p];
-            for (s = 0; s < 8; s++, ln++) {
+            off = 0;
+            for (s = 0; s < 8; s++, off += 8, ln++) {
+                u8 fl;
+
                 ln->count = 0;
-                sl = &pages[p][s];
-                if (sl->valid) {
-                    int v = sl->lit ? 0x80 : 0x20;
+                fl = pages[p][off + 7];
+                if (fl & 1) {
+                    int v = (fl >> 1) & 1 ? 0x80 : 0x20;
+                    u8* sl = pages[p] + off;
+                    u16 len;
 
                     ln->tint[0].b = v;
                     ln->tint[0].g = v;
                     ln->tint[0].r = v;
-                    ln->tint[0].a = sl->color;
+                    ln->tint[0].a = pages[p][off + 6];
                     ln->tint[1].b = v;
                     ln->tint[1].g = v;
                     ln->tint[1].r = v;
                     ln->tint[1].a = 0x80;
                     ln->scale = 24.0f;
-                    if (sl->len & 0x4000) {
-                        u16* src = sl->text;
+                    len = *(u16*) (sl + 4);
+                    if (len & 0x4000) {
+                        u16* src = *(u16**) sl;
                         u16* dst = ln->codes;
 
-                        ln->count = sl->len & 0x1FFF;
+                        ln->count = len & 0x1FFF;
                         for (k = 0; k < ln->count; k++) {
                             *dst++ = *src++;
                         }
-                    } else if (sl->len & 0x1FFF) {
-                        ln->count = fn_800911B8(0x100, ln->codes, sl->len);
-                    } else if (sl->text != NULL) {
-                        ln->count = fn_80090D1C(0x100, ln->codes, 0, sl->text);
+                    } else if (len & 0x1FFF) {
+                        ln->count = fn_800911B8(0x100, ln->codes, len);
+                    } else if (*(void**) sl != NULL) {
+                        ln->count = fn_80090D1C(0x100, ln->codes, 0, *(void**) sl);
                     }
                     ln->width = ln->count * 12;
                     if (ln->count > 16) {
@@ -920,17 +925,15 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
             indent[1] = (maxlen[1] - 10) * 12;
         }
         yy = y;
-        for (s = 0; s < 8; s++, yy += 0x20) {
-            TextLine* la = &lines[0][s];
-            TextLine* lb = &lines[1][s];
-
-            if (la->count != 0 || lb->count != 0) {
-                int big = la->count < lb->count;
+        off = 0;
+        for (s = 0; s < 8; s++, yy += 0x20, off += 8) {
+            if (lines[0][s].count != 0 || lines[1][s].count != 0) {
+                int big = lines[0][s].count < lines[1][s].count;
                 int small = big ^ 1;
                 TextLine* lg = &lines[big][s];
                 TextLine* sm = &lines[small][s];
 
-                if (lg->count == sm->count && pages[big][s].lit == pages[small][s].lit) {
+                if (lg->count == sm->count && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1)) {
                     fn_800ACAE4(0, &lg->tint[1], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
                 } else {
                     if (sm->count != 0) {
@@ -949,30 +952,30 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                         fn_800ACAE4(0, &lg->tint[0], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
                     }
                 }
-                if (lg->count != 0 && sm->count != 0 && pages[big][s].lit == pages[small][s].lit &&
-                    pages[big][s].style == pages[small][s].style && indent[big] == indent[small]) {
-                    fn_800ABB5C(pages[big][s].style, &lg->tint[1], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
+                if (lg->count != 0 && sm->count != 0 && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1) &&
+                    ((pages[big][off + 7] >> 2) & 0x3F) == ((pages[small][off + 7] >> 2) & 0x3F) && indent[big] == indent[small]) {
+                    fn_800ABB5C((pages[big][off + 7] >> 2) & 0x3F, &lg->tint[1], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
                 } else {
                     if (sm->count != 0) {
-                        fn_800ABB5C(pages[small][s].style, &sm->tint[0], (f32) (x - indent[small] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
+                        fn_800ABB5C((pages[small][off + 7] >> 2) & 0x3F, &sm->tint[0], (f32) (x - indent[small] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
                     }
                     if (lg->count != 0) {
-                        fn_800ABB5C(pages[big][s].style, &lg->tint[0], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
+                        fn_800ABB5C((pages[big][off + 7] >> 2) & 0x3F, &lg->tint[0], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
                     }
                 }
-                if (lb->count == la->count && pages[0][s].lit == pages[1][s].lit && indent[0] == indent[1]) {
+                if (lines[1][s].count == lines[0][s].count && ((pages[0][off + 7] >> 1) & 1) == ((pages[1][off + 7] >> 1) & 1) && indent[0] == indent[1]) {
                     int same = 0;
 
-                    for (k = 0; k < la->count; k++) {
-                        if (lb->codes[k] != la->codes[k]) {
+                    for (k = 0; k < lines[0][s].count; k++) {
+                        if (lines[1][s].codes[k] != lines[0][s].codes[k]) {
                             break;
                         }
                         same++;
                     }
-                    if (same >= la->count) {
-                        shade.a = la->tint[1].a;
-                        fn_80091810(&shade, la->count, la->codes, (f32) (x - indent[0] + 0x2A), (f32) (yy + 6), la->scale, -1.0f, 0.0f);
-                        fn_80091810(&la->tint[1], la->count, la->codes, (f32) (x - indent[0] + 0x28), (f32) (yy + 4), la->scale, -1.0f, 0.0f);
+                    if (same >= lines[0][s].count) {
+                        shade.a = lines[0][s].tint[1].a;
+                        fn_80091810(&shade, lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x2A), (f32) (yy + 6), lines[0][s].scale, -1.0f, 0.0f);
+                        fn_80091810(&lines[0][s].tint[1], lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x28), (f32) (yy + 4), lines[0][s].scale, -1.0f, 0.0f);
                         continue;
                     }
                 }

@@ -75,6 +75,18 @@ typedef struct TextLine {
     /* 0x20C */ GXColor tint[2]; /* [0]: grey level, alpha = slot color (shadow / fading text); [1]: grey level, alpha 0x80 */
 } TextLine; /* size 0x214 */
 
+/* A textured rectangle prim (two corners): header, one colour, then (uv, position) per corner; tag 0x48 (same layout as DrawQuad). */
+typedef struct HudQuad2Prim {
+    GfxPrim hdr;
+    GXColor color;
+    GfxUV uv0;
+    Vec p0;
+    GfxUV uv1;
+    Vec p1;
+    GfxPrimTex tex;
+    u32 pad;
+} HudQuad2Prim; /* size 0x48 */
+
 /* A 4-vertex textured prim: header, one colour, then (uv, position) per corner (tag 0x70). */
 typedef struct HudQuad4Prim {
     GfxPrim hdr;
