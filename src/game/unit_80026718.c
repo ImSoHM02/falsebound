@@ -598,7 +598,7 @@ void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, in
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
     u16 buf[0x64];
-    u16 space;
+    int space;
     int len;
 
     space = fn_80091B60();
@@ -1183,8 +1183,8 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
     Vec* a;
     Vec* b;
     f32 d;
-    f32 dx;
     f32 dy;
+    f32 dx;
     f32 dz;
     f32 sx;
     f32 sy;
@@ -1210,7 +1210,7 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
     if (t->flags & 0x10000000) {
         fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
         if (!(t->flags & 0x20000000)) {
-            t->phase = t->phase + 0.1f;
+            t->phase += 0.1f;
         }
         if (t->phase >= 1.0f) {
             t->phase = 0.0f;
@@ -1227,8 +1227,8 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
     for (i = 0; i < t->count - 1; i++) {
         if (t->flags & 0x10000000) {
             q.v[0].uv.v = t->phase;
-            a = &t->pts[i];
             b = &t->pts[i + 1];
+            a = &t->pts[i];
             dx = b->x - a->x;
             dy = b->y - a->y;
             dz = b->z - a->z;
@@ -1250,14 +1250,14 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
 void fn_8002A048(HudTrail* t)
 {
     HudQuad2 q;
-    u8* cursor;
     GfxOT* ot;
+    u8* cursor;
     int i;
     Vec* a;
     Vec* b;
     f32 d;
-    f32 dx;
     f32 dy;
+    f32 dx;
     f32 dz;
     f32 sx;
     f32 sy;
@@ -1283,7 +1283,7 @@ void fn_8002A048(HudTrail* t)
     if (t->flags & 0x10000000) {
         fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
         if (!(t->flags & 0x20000000)) {
-            t->phase = t->phase + 0.1f;
+            t->phase += 0.1f;
         } else {
             t->phase = 0.0f;
         }
@@ -1302,8 +1302,8 @@ void fn_8002A048(HudTrail* t)
     for (i = 0; i < t->count - 1; i++) {
         if (t->flags & 0x10000000) {
             q.v[0].uv.v = t->phase;
-            a = &t->pts[i];
             b = &t->pts[i + 1];
+            a = &t->pts[i];
             dx = b->x - a->x;
             dy = b->y - a->y;
             dz = b->z - a->z;
