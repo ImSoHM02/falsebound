@@ -1984,11 +1984,11 @@ void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor*
     s.image = fn_8008FC84(group, index, 0);
     s.u0 = 0.0f;
     s.v0 = 0.0f;
-    s.u1 = 1.0f;
     s.v1 = 1.0f;
-    s.color[0] = color->r;
-    s.color[1] = color->g;
+    s.u1 = 1.0f;
     s.color[2] = color->b;
+    s.color[1] = color->g;
+    s.color[0] = color->r;
     s.color[3] = color->a;
     s.x = -320.0f + (f32) (x + 4);
     s.y = -240.0f + (f32) (y + 4);
