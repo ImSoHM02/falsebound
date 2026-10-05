@@ -178,54 +178,42 @@ void fn_8002CF28(Vec* a, Vec* b, Vec* out, f32 dist)
 /*@@ fn_8002CD8C */
 int fn_8002CD8C(Vec* center, f32 radius)
 {
-    Vec pts[6];
+    f32 depth;
     Mtx view;
     Vec out;
-    f32 depth;
+    Vec* p;
     int hit;
     int i;
-    Vec* p;
+    Vec pts[6];
 
-    pts[0].x = center->x;
-    pts[0].y = center->y;
-    pts[0].z = center->z;
-    pts[1].x = center->x;
-    pts[1].y = center->y;
-    pts[1].z = center->z;
-    pts[2].x = center->x;
-    pts[2].y = center->y;
-    pts[2].z = center->z;
-    pts[3].x = center->x;
-    pts[3].y = center->y;
-    pts[3].z = center->z;
-    pts[4].x = center->x;
-    pts[4].y = center->y;
-    pts[4].z = center->z;
-    pts[5].x = center->x;
-    pts[5].y = center->y;
-    pts[5].z = center->z;
+    hit = 0;
+    p = pts;
+    pts[0] = *center;
+    pts[1] = *center;
+    pts[2] = *center;
+    pts[3] = *center;
+    pts[4] = *center;
+    pts[5] = *center;
     pts[1].x -= radius;
     pts[2].x += radius;
     pts[3].z -= radius;
     pts[4].z += radius;
     pts[5].y += radius;
     fn_80093340(view);
-    hit = 0;
-    p = pts;
     i = 0;
     do {
         f32 scale;
-
         fn_800A2768(p, view, &out, &depth);
         scale = 633.0f / depth;
+
         out.x = out.x * scale;
         out.y = out.y * scale;
         if (out.x > -320.0f && out.x < 320.0f && out.y > -240.0f && out.y < 240.0f) {
             hit = 1;
             break;
         }
-        i++;
         p++;
+        i++;
     } while (i < 6);
     if (hit != 0) {
         return 1;
@@ -248,10 +236,15 @@ int fn_8002CD64(int x)
 /*@@ fn_8002CC8C */
 int fn_8002CC8C(Vec* a, Vec* b, s32* n)
 {
-    if (*n != 0) {
-        a->x = a->x + (b->x - a->x) / (f32) *n;
-        a->y = a->y + (b->y - a->y) / (f32) *n;
-        a->z = a->z + (b->z - a->z) / (f32) *n;
+    s32 c = *n;
+
+    if (c != 0) {
+        f32 dx = b->x - a->x;
+        f32 dy = b->y - a->y;
+        f32 dz = b->z - a->z;
+        a->x = a->x + dx / (f32) c;
+        a->y = a->y + dy / (f32) c;
+        a->z = a->z + dz / (f32) c;
         *n = *n - 1;
         return 1;
     }
