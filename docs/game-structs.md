@@ -68,7 +68,7 @@ Game code is two blocks, the data is in `.rodata`, `.data` and `.bss` only
 
 The effect code is not in the DOL: `effect/B_MODULE.MRG` and `effect/Z_MODULE.MRG`
 hold relocatable modules that `0x800A90AC` loads with `OSLink` (format string
-`%s%c%03d.rel`, module slots of 0x8000 bytes at arena+0xD0000). The recon note
+`%s%c%03d.rel`, module slots of 0x8000 bytes at arena + 0xC8000 + idx * 0x8000; see `docs/rel-modules.md`). The recon note
 "no REL modules" refers to separate `.rel` files only.
 
 ## 2. Boot, main loop and timing
@@ -419,7 +419,7 @@ debug menu `fn_8009E4CC` via the all-ports wrapper `fn_80092C18`; main
 `fn_8008F88C` reserves 0xD38000 bytes above `OSGetArenaLo()`; the base is
 `lbl_801B7468` (`g_arena`). Known regions (offsets from `g_arena`): 0..0xC0000
 transient scratch bump allocator (`0x801B746C`); 0xC0000.. audio streaming
-state; 0xD0000 + n*0x8000 relocatable modules; 0x148000 map data file; 0x15213F
+state; 0xC8000 + n*0x8000 relocatable modules (the code computes 0xD0000 + (n << 15) - 0x8000); 0x148000 + j*0x8000 (j = 0..3) effect work areas (the earlier "0x148000 map data file" overlaps this range: re-check it); 0x15213F
 (aligned) world map file; script (`.lsc`) buffer after it; save context after
 that; 0x170000 + (slot << 19) - 0x8000 model file buffers (0x80000 each);
 0xB68000 battle/stage archive; end 0xD38000. A port should keep these as
