@@ -32,7 +32,7 @@ void fn_800CC82C(s16* dst, s16* src, u32 n);
 int fn_800CB77C(u8* frame);
 int fn_800CB830(void* data);
 
-s32 lbl_801D1078 = 0;
+s32 lbl_801D1078[2];
 
 extern u16 lbl_8018CBB0[128];
 extern char* lbl_8018CCB0[1];
@@ -93,7 +93,7 @@ int fn_800CCD4C(int mode)
         return 0;
     }
     LCEnable();
-    lbl_801D1078 = 1;
+    lbl_801D1078[0] = 1;
     return 1;
 }
 
@@ -221,7 +221,7 @@ int fn_800CC794(void)
     MoviePlayer* p = MOVIE();
     int intr;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     intr = OSDisableInterrupts();
@@ -231,7 +231,7 @@ int fn_800CC794(void)
     OSRestoreInterrupts(intr);
     OSCancelThread(&p->thread);
     LCDisable();
-    lbl_801D1078 = 0;
+    lbl_801D1078[0] = 0;
     return 1;
 }
 
@@ -251,7 +251,7 @@ int fn_800CC64C(char* path, int loop)
     if (path == NULL) {
         return 0;
     }
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (!fn_80091BF4(path)) {
@@ -286,7 +286,7 @@ int fn_800CC590(void)
     MoviePlayer* p = MOVIE();
     MovieState* s = &p->st;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (s->error) {
@@ -304,7 +304,7 @@ int fn_800CC0B4(void)
     MoviePlayer* p = MOVIE();
     MovieState* s = &p->st;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (s->error) {
@@ -526,7 +526,7 @@ int fn_800CBD9C(void)
 {
     MovieState* s = &MOVIE()->st;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (s->stage == 0 || s->stage == 1) {
@@ -544,7 +544,7 @@ int fn_800CBD28(void)
 {
     MovieState* s = &MOVIE()->st;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (s->stage == 1 || s->stage == MOVIE_STAGE_PLAYING) {
@@ -561,7 +561,7 @@ int fn_800CBC88(int pause)
     MovieState* s = &MOVIE()->st;
     int intr;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (s->stage == 0) {
@@ -581,7 +581,7 @@ int fn_800CBBD8(int on)
     MovieState* s = &MOVIE()->st;
     int intr;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (s->stage != MOVIE_STAGE_PLAYING) {
@@ -605,7 +605,7 @@ int fn_800CBA78(int fade, f32 volume)
     MovieState* s = &p->st;
     int intr;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (s->stage == 0) {
@@ -637,7 +637,7 @@ int fn_800CB8A4(void)
     u32* sizes;
     u32 i;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (s->error) {
@@ -721,7 +721,7 @@ int fn_800CB738(void)
     MoviePlayer* p = MOVIE();
     MoviePlanes* pl = &p->st.planes;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return -1;
     }
     if (p->st.stage != MOVIE_STAGE_PLAYING) {
@@ -734,7 +734,7 @@ int fn_800CB6F4(void)
 {
     MoviePlayer* p = MOVIE();
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return -1;
     }
     if (p->st.stage < 5) {
@@ -755,7 +755,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     f32 x2;
     f32 y2;
 
-    if (lbl_801D1078 == 0) {
+    if (lbl_801D1078[0] == 0) {
         return 0;
     }
     if (p->st.stage != MOVIE_STAGE_PLAYING) {
