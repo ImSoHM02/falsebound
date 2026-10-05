@@ -1,3 +1,11 @@
+/*
+ * The movie (THP) player, 0x800CAF74-0x800CCF1C. Built with -inline off,deferred
+ * and the functions in descending address order (docs/matching-notes.md).
+ * include/game/thp.h describes the state and what each function does.
+ *
+ * Functions of other units are declared here, not through their headers, so this
+ * file does not depend on them.
+ */
 #include <dolphin/ai.h>
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
@@ -32,11 +40,13 @@ void fn_800CC82C(s16* dst, s16* src, u32 n);
 int fn_800CB77C(u8* frame);
 int fn_800CB830(void* data);
 
+/* [0]: the player is up (fn_800CCD4C set it, fn_800CC794 clears it). The object is eight bytes: the next unit's .bss starts 8-aligned. */
 s32 lbl_801D1078[2];
 
 extern u16 lbl_8018CBB0[128];
 extern char* lbl_8018CCB0[1];
 
+/* Volume curve of the mixer: index 0..127 gives the Q15 gain (0 to 0x8000). */
 u16 lbl_8018CBB0[128] = {
     0x0000, 0x0002, 0x0008, 0x0012, 0x0020, 0x0032, 0x0049, 0x0063, 0x0082, 0x00A4, 0x00CB, 0x00F5, 0x0124, 0x0157, 0x018E,
     0x01C9, 0x0208, 0x024B, 0x0292, 0x02DD, 0x032C, 0x037F, 0x03D7, 0x0432, 0x0492, 0x04F5, 0x055D, 0x05C9, 0x0638,
@@ -49,6 +59,7 @@ u16 lbl_8018CBB0[128] = {
     0x6555, 0x6722, 0x68F4, 0x6AC9, 0x6CA2, 0x6E80, 0x7061, 0x7247, 0x7430, 0x761E, 0x7810, 0x7A06, 0x7C00, 0x7DFE,
     0x8000
 };
+/* Movie files by index (fn_800CC74C); there is only the opening movie. */
 char* lbl_8018CCB0[1] = { "Movie/fka_opmv.thp" };
 
 void fn_800CCEC4(s16* dst, s16 value, u32 count)
@@ -872,6 +883,8 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
 
 int fn_800CAF74(s32 slot)
 {
+    /* v[] is a permuter finding: it keeps the three -1 restore arguments from being one shared constant,
+       which made the compiler copy the call result through r0 (docs/hard-functions.md). */
     int v[2];
     if (!fn_800CB014(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
         return 0;

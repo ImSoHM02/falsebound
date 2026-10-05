@@ -17,9 +17,13 @@
  * that does the YUV to RGB conversion. Audio is decoded with THPAudioDecode
  * into a ring of six buffers.
  *
- * Scene 10 (SCENE_MOVIE) drives it: fn_800CD... no, scene 10 calls
- * fn_800CB8A4 each logic frame (decode the next frame), fn_800CAF74 from the
- * HUD pass (draw) and fn_800CC794 on exit (see docs/game-structs.md).
+ * Users: the title scene (8) opens "Movie/fka_opmv.thp" once its jingle has
+ * played (fn_800CC74C(0, 0)), calls fn_800CB8A4 every logic tick, draws with
+ * fn_800CB014 and shuts down with fn_800CC794; scene 10 (SCENE_MOVIE, a debug
+ * viewer pushed from the debug menu) does the same with fn_800CAF74 in its HUD
+ * pass and loops the movie. fn_800CCD4C(mode) must run first: mode 0 starts the
+ * movie's own AI DMA, 1 and 2 chain to the sound driver's DMA callback and mix
+ * the movie audio into its output (the callers pass fn_800CABE8() != 0).
  */
 #ifndef GAME_THP_H
 #define GAME_THP_H
@@ -35,11 +39,22 @@
 /* Offset of the player in the game arena. */
 #define MOVIE_ARENA_OFFSET 0xC8000
 
-/* stage values (MovieState.stage) */
-#define MOVIE_STAGE_IDLE 0
-#define MOVIE_STAGE_STOPPED 1
-#define MOVIE_STAGE_OPEN 2    /* file name set, waiting to read the header */
-#define MOVIE_STAGE_PLAYING 12
+/*
+ * MovieState.stage, the state machine fn_800CC0B4 steps (the player thread runs
+ * it whenever fn_800CC590 wakes it; the DVD callbacks advance it by one when
+ * their reads are done). Odd/even pairs are "issue the reads" and "wait for
+ * them".
+ */
+#define MOVIE_STAGE_IDLE 0     /* nothing open, or stopped for good (fn_800CBD9C on a stopped movie) */
+#define MOVIE_STAGE_STOPPED 1  /* open but stopped (fn_800CBD9C while playing); the title polls it */
+#define MOVIE_STAGE_OPEN 2     /* just opened: wait until no stream request is pending, then read the 0x30 byte header */
+#define MOVIE_STAGE_HEADER 3   /* header read queued */
+#define MOVIE_STAGE_COMP 5     /* header in: check "THP" and version 1.0, queue the component table */
+#define MOVIE_STAGE_INFO 7     /* queue one read per component (video 8 bytes, audio 12 bytes) */
+#define MOVIE_STAGE_REWIND 9   /* fn_800CBD28 from a playing or stopped movie: wait for the stream requests, then rebuild the ring */
+#define MOVIE_STAGE_BUFFER 10  /* carve the frame/audio buffers out of the arena and queue the first 20 frame reads */
+#define MOVIE_STAGE_PRELOAD 11 /* prefetch of the first 20 frames in flight */
+#define MOVIE_STAGE_PLAYING 12 /* fn_800CB8A4 decodes one frame per call */
 
 /* The 0x30 byte THP file header (version 1.0). */
 typedef struct MovieHeader {
@@ -119,13 +134,13 @@ typedef struct MovieState {
     /* 0x245 */ u8 disp_idx;    /* ring slot the next decode takes */
     /* 0x246 */ u8 audio_wr;    /* audio ring slot the decoder fills */
     /* 0x247 */ u8 audio_rd;    /* audio ring slot the mixer drains */
-    /* 0x248 */ u8 stage;       /* open state machine, see fn_800CC0B4; 0xC = playing */
-    /* 0x249 */ u8 pending;     /* header reads still in flight */
-    /* 0x24A */ u8 has_audio : 1;
-    /* 0x24A */ u8 audio_on : 1;
-    /* 0x24A */ u8 paused : 1;
-    /* 0x24A */ u8 loop : 1;
-    /* 0x24A */ u8 error : 1;
+    /* 0x248 */ u8 stage;       /* MOVIE_STAGE_*, stepped by fn_800CC0B4 */
+    /* 0x249 */ u8 pending;     /* header-chunk reads still in flight (fn_800CC020 counts it down) */
+    /* 0x24A */ u8 has_audio : 1; /* the file has an audio component (0x80) */
+    /* 0x24A */ u8 audio_on : 1;  /* the mixer outputs the movie audio (0x40; fn_800CBBD8, off after open) */
+    /* 0x24A */ u8 paused : 1;    /* fn_800CBC88: decode and mixer stand still (0x20) */
+    /* 0x24A */ u8 loop : 1;      /* start again at frame 0 after the last frame (0x10) */
+    /* 0x24A */ u8 error : 1;     /* a read or decode failed (0x08); every entry point returns 0 from now on */
     /* 0x24B */ u8 pad_24B;
 } MovieState; /* size 0x24C */
 
@@ -144,21 +159,35 @@ typedef struct MoviePlayer {
     /* 0x2AAE */ u8 pad_2AAE[2];
 } MoviePlayer; /* size 0x2AB0 */
 
-/* fn_800CAF74 and the rest: see src/game/thp.c for what each does. */
+/* 0x800CAF74: draws the current frame over the whole 640x480 screen (fn_800CB014 at (-320, -240, 633)) and copies the EFB into texture slot `slot`; 0 when there is nothing to draw. */
 int fn_800CAF74(s32 slot);
+/* 0x800CB014: draws the current frame as a quad at (x, y, z) of size w x h (2D layer coordinates, y down) with the 4 stage YUV to RGB TEV; 0 unless the movie is playing and a frame was decoded. */
 int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h);
+/* 0x800CB6F4: number of frames of the open movie, -1 until the header is read. */
 int fn_800CB6F4(void);
+/* 0x800CB738: number of the frame in the planes (the one that is drawn), -1 unless playing. */
 int fn_800CB738(void);
+/* 0x800CB8A4: per logic tick: decodes the next frame of the ring (video, and the audio into the audio ring when it has room) and queues the next read; 1 when a frame was consumed. While the movie is still opening it wakes the player thread instead and returns 0. */
 int fn_800CB8A4(void);
+/* 0x800CBA78: sets the volume (0..127) with a linear fade over `fade` milliseconds (fade * 32 samples at 32 kHz; 0 = at once); 0 if there is no audio. */
 int fn_800CBA78(int fade, f32 volume);
+/* 0x800CBBD8: turns the movie audio output on or off (it is off after open); only while playing. */
 int fn_800CBBD8(int on);
+/* 0x800CBC88: pauses (1) or resumes (0) decode and audio. */
 int fn_800CBC88(int pause);
+/* 0x800CBD28: restarts the movie: from playing or stopped it rebuilds the ring and prefetches from frame 0, from any other state it goes back to re-reading the header. */
 int fn_800CBD28(void);
+/* 0x800CBD9C: stops: playing becomes stopped (stage 1), an opening movie goes idle. */
 int fn_800CBD9C(void);
+/* 0x800CC590: wakes the player thread (no-op from the thread itself, when the player is down or in error). */
 int fn_800CC590(void);
+/* 0x800CC64C: opens a THP file by DVD path; 0 if the path does not resolve. The movie then runs through its open states on the player thread. */
 int fn_800CC64C(char* path, int loop);
+/* 0x800CC74C: opens movie `index` of the table of file names (only 0, "Movie/fka_opmv.thp"). */
 int fn_800CC74C(int index, int loop);
+/* 0x800CC794: shuts the player down (restores the sound driver's DMA callback, cancels the thread, disables the locked cache); 0 if it was not up. */
 int fn_800CC794(void);
+/* 0x800CCD4C: brings the player up (THPInit, AI DMA hook, thread); mode 0 own DMA, 1 and 2 mix with the sound driver; 0 on failure. */
 int fn_800CCD4C(int mode);
 
 #endif /* GAME_THP_H */
