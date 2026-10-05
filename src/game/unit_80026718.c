@@ -25,13 +25,11 @@ u8 lbl_80182329 = 0x80;
 u32 lbl_80195DC4;
 u32 lbl_80195DC0;
 
-/*@@ TestBit */
 int TestBit(u32 flags, int bit)
 {
     return (flags & (1 << bit)) != 0;
 }
 
-/*@@ fn_8002D298 */
 void fn_8002D298(int a, int b, u32 flags)
 {
     char bits[32];
@@ -91,7 +89,6 @@ void fn_8002D298(int a, int b, u32 flags)
     }
 }
 
-/*@@ fn_8002D260 */
 void fn_8002D260(HudXform* t)
 {
     t->scale.x = t->scale.y = t->scale.z = 1.0f;
@@ -99,7 +96,6 @@ void fn_8002D260(HudXform* t)
     t->pos.x = t->pos.y = t->pos.z = 0.0f;
 }
 
-/*@@ fn_8002D210 */
 void fn_8002D210(HudXform* t)
 {
     Mtx tmp;
@@ -109,7 +105,6 @@ void fn_8002D210(HudXform* t)
     PSMTXConcat(t->m, tmp, t->m);
 }
 
-/*@@ fn_8002D188 */
 f32 fn_8002D188(Vec* world, Vec* out)
 {
     Mtx view;
@@ -122,7 +117,6 @@ f32 fn_8002D188(Vec* world, Vec* out)
     return depth;
 }
 
-/*@@ fn_8002D0E4 */
 f32 fn_8002D0E4(Vec* a, Vec* b)
 {
     f32 dx = b->x - a->x;
@@ -135,7 +129,6 @@ f32 fn_8002D0E4(Vec* a, Vec* b)
     return sqrtf(sx + sy + sz);
 }
 
-/*@@ fn_8002D088 */
 void fn_8002D088(Vec* a, Vec* b, Vec* out)
 {
     f32 dx = (b->x - a->x) / 2.0f;
@@ -147,7 +140,6 @@ void fn_8002D088(Vec* a, Vec* b, Vec* out)
     out->z = a->z + dz;
 }
 
-/*@@ fn_8002CFE0 */
 int fn_8002CFE0(Vec* a, Vec* b, f32 r1, f32 r2)
 {
     f32 dz = b->z - a->z;
@@ -162,7 +154,6 @@ int fn_8002CFE0(Vec* a, Vec* b, f32 r1, f32 r2)
     return 0;
 }
 
-/*@@ fn_8002CF28 */
 void fn_8002CF28(Vec* a, Vec* b, Vec* out, f32 dist)
 {
     f32 dx = a->x - b->x;
@@ -175,7 +166,6 @@ void fn_8002CF28(Vec* a, Vec* b, Vec* out, f32 dist)
     }
 }
 
-/*@@ fn_8002CD8C */
 int fn_8002CD8C(Vec* center, f32 radius)
 {
     f32 depth;
@@ -221,7 +211,6 @@ int fn_8002CD8C(Vec* center, f32 radius)
     return 0;
 }
 
-/*@@ fn_8002CD64 */
 int fn_8002CD64(int x)
 {
     if (x == 0) {
@@ -233,7 +222,6 @@ int fn_8002CD64(int x)
     return x;
 }
 
-/*@@ fn_8002CC8C */
 int fn_8002CC8C(Vec* a, Vec* b, s32* n)
 {
     s32 c = *n;
@@ -254,7 +242,6 @@ int fn_8002CC8C(Vec* a, Vec* b, s32* n)
     return 0;
 }
 
-/*@@ fn_8002CC58 */
 int fn_8002CC58(u8* p, u8 limit, u8 step)
 {
     if (*p <= limit - step) {
@@ -265,7 +252,6 @@ int fn_8002CC58(u8* p, u8 limit, u8 step)
     return 0;
 }
 
-/*@@ fn_8002CC2C */
 int fn_8002CC2C(s32* p, s32 limit, s32 step)
 {
     if (*p <= limit - step) {
@@ -276,7 +262,6 @@ int fn_8002CC2C(s32* p, s32 limit, s32 step)
     return 0;
 }
 
-/*@@ fn_8002CBFC */
 int fn_8002CBFC(f32* p, f32 limit, f32 step)
 {
     if (*p <= limit - step) {
@@ -287,7 +272,6 @@ int fn_8002CBFC(f32* p, f32 limit, f32 step)
     return 0;
 }
 
-/*@@ fn_8002CBC8 */
 int fn_8002CBC8(u8* p, u8 limit, u8 step)
 {
     if (*p >= limit + step) {
@@ -298,7 +282,6 @@ int fn_8002CBC8(u8* p, u8 limit, u8 step)
     return 0;
 }
 
-/*@@ fn_8002CB9C */
 int fn_8002CB9C(s32* p, s32 limit, s32 step)
 {
     if (*p >= limit + step) {
@@ -309,7 +292,6 @@ int fn_8002CB9C(s32* p, s32 limit, s32 step)
     return 0;
 }
 
-/*@@ fn_8002CB6C */
 int fn_8002CB6C(f32* p, f32 limit, f32 step)
 {
     if (*p >= limit + step) {
@@ -320,7 +302,6 @@ int fn_8002CB6C(f32* p, f32 limit, f32 step)
     return 0;
 }
 
-/*@@ fn_8002C2B0 */
 void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int msg)
 {
     u16 buf[0x100];
@@ -427,7 +408,6 @@ void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     }
 }
 
-/*@@ fn_8002BE78 */
 void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2)
 {
     u16 buf[0x100];
@@ -535,7 +515,6 @@ void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     }
 }
 
-/*@@ fn_8002C8CC */
 void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
@@ -563,7 +542,6 @@ void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
     fn_80091810(color, len, buf, (f32) x, (f32) y, scale, (f32) h, 0.0f);
 }
 
-/*@@ fn_8002C6C4 */
 f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
@@ -586,7 +564,6 @@ f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
     return off;
 }
 
-/*@@ fn_8002BCCC */
 void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, int msg2)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
@@ -606,7 +583,6 @@ void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, in
     fn_80091810(color, len, buf, (f32) x, (f32) y, (f32) size, (f32) size, 0.0f);
 }
 
-/*@@ fn_8002BC50 */
 void fn_8002BC50(HudPanel* panel, int x, int y, int alpha)
 {
     int i;
@@ -628,7 +604,6 @@ void fn_8002BC50(HudPanel* panel, int x, int y, int alpha)
     }
 }
 
-/*@@ fn_8002BBE4 */
 void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg)
 {
     u16 buf[0x14];
@@ -638,7 +613,6 @@ void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg)
     panel->icon[row] = icon;
 }
 
-/*@@ fn_8002B8A0 */
 void fn_8002B8A0(HudPanel* p)
 {
     GXColor color = { 0x80, 0x80, 0x80, 0x80 };
@@ -661,49 +635,41 @@ void fn_8002B8A0(HudPanel* p)
     }
 }
 
-/*@@ fn_8002B888 */
 void* fn_8002B888(void)
 {
     return game_arena_base + 0x148000;
 }
 
-/*@@ fn_8002B86C */
 void* fn_8002B86C(void)
 {
     return (void*) (((u32) game_arena_base + 0x15213F) & ~0x1F);
 }
 
-/*@@ fn_8002B848 */
 MissionScript* fn_8002B848(void)
 {
     return (MissionScript*) ((((u32) game_arena_base + 0x15213F) & ~0x1F) + 0x61F & ~0x1F);
 }
 
-/*@@ fn_8002B818 */
 ScriptCmd* fn_8002B818(int index)
 {
     return (ScriptCmd*) ((u32) fn_8002B848() + 0x130 + index * 0x10);
 }
 
-/*@@ fn_8002B7EC */
 void* fn_8002B7EC(void)
 {
     return (void*) (((((((u32) game_arena_base + 0x15213F) & ~0x1F) + 0x61F) & ~0x1F) + 0x414F) & ~0x1F);
 }
 
-/*@@ fn_8002B7DC */
 u16 fn_8002B7DC(int index)
 {
     return index * 16 + 0x130;
 }
 
-/*@@ fn_8002B7C8 */
 int fn_8002B7C8(u16 offset)
 {
     return (offset - 0x130) / 16;
 }
 
-/*@@ fn_8002B758 */
 int fn_8002B758(MapScriptCtx* s)
 {
     u8 kind;
@@ -719,7 +685,6 @@ int fn_8002B758(MapScriptCtx* s)
     return kind == 0xFF ? -1 : 0;
 }
 
-/*@@ fn_8002B6D0 */
 int fn_8002B6D0(u8 id)
 {
     if (id < 0x3D) {
@@ -745,7 +710,6 @@ int fn_8002B6D0(u8 id)
     return 0x41;
 }
 
-/*@@ fn_8002B59C */
 void fn_8002B59C(HudLineStrip* ls, MtxPtr view)
 {
     HudLineQ q;
@@ -779,7 +743,6 @@ void fn_8002B59C(HudLineStrip* ls, MtxPtr view)
     fn_800A0958((GfxPrim*) cursor, ot, -1);
 }
 
-/*@@ fn_8002B388 */
 void fn_8002B388(HubBar* bar, MtxPtr view)
 {
     HudQuadC q;
@@ -838,7 +801,6 @@ void fn_8002B388(HubBar* bar, MtxPtr view)
     bar->draw_count++;
 }
 
-/*@@ fn_8002B1D4 */
 void fn_8002B1D4(Sprite2D* s)
 {
     HudQuad2 q;
@@ -881,7 +843,6 @@ void fn_8002B1D4(Sprite2D* s)
     s->draw_count++;
 }
 
-/*@@ fn_8002AE84 */
 void fn_8002AE84(HudRotSprite* r)
 {
     HudQuad4 q;
@@ -960,7 +921,6 @@ void fn_8002AE84(HudRotSprite* r)
     r->s.draw_count++;
 }
 
-/*@@ fn_8002ACF0 */
 void fn_8002ACF0(HubFade* fade)
 {
     DrawRect r;
@@ -999,7 +959,6 @@ void fn_8002ACF0(HubFade* fade)
     fn_800A0C3C((GfxPrim*) &r);
 }
 
-/*@@ fn_8002AB14 */
 void fn_8002AB14(GXColor* color)
 {
     DrawRect r;
@@ -1054,7 +1013,6 @@ void fn_8002AB14(GXColor* color)
     fn_800A0C3C((GfxPrim*) &q);
 }
 
-/*@@ fn_8002A7B0 */
 void fn_8002A7B0(HudSparks* w, MtxPtr view)
 {
     HudQuad2 q;
@@ -1129,7 +1087,6 @@ void fn_8002A7B0(HudSparks* w, MtxPtr view)
     }
 }
 
-/*@@ fn_8002A63C */
 void fn_8002A63C(HudPolyline* pl)
 {
     HudLineC q;
@@ -1165,7 +1122,6 @@ void fn_8002A63C(HudPolyline* pl)
     fn_800A0958((GfxPrim*) cursor, ot, -1);
 }
 
-/*@@ fn_8002A350 */
 void fn_8002A350(HudTrail* t, MtxPtr view)
 {
     HudQuad2 q;
@@ -1239,7 +1195,6 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
     fn_800A0958((GfxPrim*) cursor, ot, -1);
 }
 
-/*@@ fn_8002A048 */
 void fn_8002A048(HudTrail* t)
 {
     HudQuad2 q;
@@ -1318,7 +1273,6 @@ void fn_8002A048(HudTrail* t)
     fn_800A0958((GfxPrim*) cursor, ot, -1);
 }
 
-/*@@ fn_80029EA4 */
 void fn_80029EA4(HudBillboards* w, MtxPtr view)
 {
     HudQuadCT q;
@@ -1364,7 +1318,6 @@ void fn_80029EA4(HudBillboards* w, MtxPtr view)
     }
 }
 
-/*@@ fn_80029CB4 */
 void fn_80029CB4(HudFrame* f, int x, int y, int w, int h)
 {
     f->flags = 0;
@@ -1409,7 +1362,6 @@ void fn_80029CB4(HudFrame* f, int x, int y, int w, int h)
     f->pts[4].y = f->y;
 }
 
-/*@@ fn_80029C1C */
 void fn_80029C1C(HudFrame* f)
 {
     f->pts[0].x = f->x;
@@ -1425,7 +1377,6 @@ void fn_80029C1C(HudFrame* f)
     fn_8002A048(&f->trail);
 }
 
-/*@@ fn_800293D0 */
 int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
 {
     HubBar bar;
@@ -1637,7 +1588,6 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     return 0;
 }
 
-/*@@ fn_80028848 */
 int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 {
     GXColor cell = { 0x80, 0x80, 0x80, 0 };
@@ -1723,7 +1673,6 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     return 1;
 }
 
-/*@@ fn_80027218 */
 int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr)
 {
     GXColor white = { 0x80, 0x80, 0x80, 0 };
@@ -1849,7 +1798,6 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
     return 1;
 }
 
-/*@@ fn_80026D88 */
 void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
 {
     HudQuad4 q;
@@ -1865,6 +1813,9 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     f32 top;
     f32 bottom;
     int i;
+    int acc_s;
+    int acc_h;
+    int acc_w;
 
     fn_800A1998();
     size = 0x10;
@@ -1896,6 +1847,9 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     q.color.g = 0x80;
     q.color.b = 0x80;
     q.color.a = alpha;
+    acc_s = 0;
+    acc_h = 0;
+    acc_w = 0;
     for (i = 0; i < 2; i++) {
         if (mode == 0) {
             if (i == 0) {
@@ -1918,13 +1872,13 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
                 q.v[3].uv.v = va;
             }
             q.v[0].pos.x = left;
-            q.v[0].pos.y = -240.0f + (f32) (y - size + (i * h + i * size));
+            q.v[0].pos.y = -240.0f + (f32) (y - size + (acc_h + acc_s));
             q.v[0].pos.z = 633.0f;
             q.v[1].pos.x = right;
             q.v[1].pos.y = q.v[0].pos.y;
             q.v[1].pos.z = 633.0f;
             q.v[2].pos.x = right;
-            q.v[2].pos.y = -240.0f + (f32) (y + (i * h + i * size));
+            q.v[2].pos.y = -240.0f + (f32) (y + (acc_h + acc_s));
             q.v[2].pos.z = 633.0f;
             q.v[3].pos.x = left;
             q.v[3].pos.y = q.v[2].pos.y;
@@ -1949,13 +1903,13 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
                 q.v[3].uv.u = ua;
                 q.v[3].uv.v = vb;
             }
-            q.v[0].pos.x = -320.0f + (f32) (x - size + (i * w + i * size));
+            q.v[0].pos.x = -320.0f + (f32) (x - size + (acc_w + acc_s));
             q.v[0].pos.y = bottom;
             q.v[0].pos.z = 633.0f;
             q.v[1].pos.x = q.v[0].pos.x;
             q.v[1].pos.y = top;
             q.v[1].pos.z = 633.0f;
-            q.v[2].pos.x = -320.0f + (f32) (x + (i * w + i * size));
+            q.v[2].pos.x = -320.0f + (f32) (x + (acc_w + acc_s));
             q.v[2].pos.y = top;
             q.v[2].pos.z = 633.0f;
             q.v[3].pos.x = q.v[2].pos.x;
@@ -1963,10 +1917,12 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
             q.v[3].pos.z = 633.0f;
         }
         fn_800A0C3C((GfxPrim*) &q);
+        acc_s += size;
+        acc_h += h;
+        acc_w += w;
     }
 }
 
-/*@@ fn_80026BBC */
 void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color)
 {
     Sprite2D s;
@@ -1993,7 +1949,6 @@ void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor*
     }
 }
 
-/*@@ fn_80026A70 */
 void fn_80026A70(int x, int y, u8 alpha)
 {
     Sprite2D s;
@@ -2023,7 +1978,6 @@ void fn_80026A70(int x, int y, u8 alpha)
     fn_8002B1D4(&s);
 }
 
-/*@@ fn_800269FC */
 void fn_800269FC(HudMsgRef* w)
 {
     GXColor color = { 0x80, 0x80, 0x80, 0x80 };
@@ -2032,7 +1986,6 @@ void fn_800269FC(HudMsgRef* w)
     fn_8002C2B0(0x50, 0xCA, 3, 0x14, 0x18, &color, w->msg);
 }
 
-/*@@ fn_80026718 */
 int fn_80026718(u8* state)
 {
     u32 held;

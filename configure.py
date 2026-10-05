@@ -965,7 +965,7 @@ config.libs = [
             Object(NonMatching, "game/light.c", cflags=cflags_game_deferred),
             Object(Matching, "game/fog.c"),
             Object(NonMatching, "game/card_data.c"),
-            Object(NonMatching, "game/effect_module.c"),
+            Object(Matching, "game/effect_module.c"),
             Object(NonMatching, "game/unit_800A99F4.c"),
             Object(NonMatching, "game/unit_800A9AB8.c"),
             Object(NonMatching, "game/effect.c"),
