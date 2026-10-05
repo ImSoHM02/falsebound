@@ -884,7 +884,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
 int fn_800CAF74(s32 slot)
 {
     /* v[] is a permuter finding: it keeps the three -1 restore arguments from being one shared constant,
-       which made the compiler copy the call result through r0 (docs/hard-functions.md). */
+       which made the compiler copy the call result through r0 (fakematch class, see docs/matching-notes.md). */
     int v[2];
     if (!fn_800CB014(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
         return 0;
