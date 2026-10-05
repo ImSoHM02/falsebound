@@ -872,16 +872,17 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
 
 int fn_800CAF74(s32 slot)
 {
-    u8 ret;
+    int v[2];
     if (!fn_800CB014(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
         return 0;
     }
     fn_800A0480(1);
     fn_800A0300(1);
     fn_8009FEF0(3);
-    ret = fn_8009F518(slot, 1, 1);
-    fn_8009FEF0(-1);
-    fn_800A0300(-1);
-    fn_800A0480(-1);
-    return ret;
+    v[0] = fn_8009F518(slot, 1, 1);
+    v[1] = -1;
+    fn_8009FEF0(v[1]);
+    fn_800A0300(v[1]);
+    fn_800A0480(v[1]);
+    return v[0];
 }
