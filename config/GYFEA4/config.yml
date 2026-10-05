@@ -20,3 +20,5 @@ force_active:
   - fn_800A2A30 # math.c
   - fn_80095D6C # model.c, called only from the effect RELs
   - fn_8009786C # model.c
+  - fn_800A8684 # effect_module.c, called only from B_MODULE / Z_MODULE
+  - fn_800A86A4 # effect_module.c

@@ -285,3 +285,17 @@ Refines the batch 1 table above where they overlap.
 | `lbl_8018AEA0` / `lbl_8018AEF4` / `lbl_8018AF48` / `lbl_8018AF4C` | `g_mobj0_info` / `g_mobj1_info` / `g_model_category_starts` (one array `{0,0x14,0x28,0}`) / `g_pe_default_table` |
 | `lbl_8018B69C` / `lbl_8018C0C4` / `lbl_8018C13C` | `g_arena_scene_offsets` / `g_stage_scene_offsets` / `g_model_gray` |
 | `lbl_801BA9A8` / `lbl_801BA9AC` / `lbl_801BA9B0` | `g_model_building` / `g_model_pass_active` / `g_model_bounds_box` |
+
+## effect_module.c (effect REL loader)
+
+| Symbol | Proposed |
+|---|---|
+| `lbl_801BF220` | `g_effect_modules` (`EffectModuleState`, 0x1C8) |
+| `fn_800A8684` / `fn_800A8694` / `fn_800A86A4` / `fn_800A86B4` | `effect_get_arg_c` / `effect_set_arg_c` / `effect_get_arg_b` / `effect_set_arg_b` (the getters are REL-only, in `force_active`) |
+| `fn_800A86C4` / `fn_800A8750` / `fn_800A879C` | `effect_set_delay` / `effect_slot_age` / `effect_slot_result` |
+| `fn_800A87E4` / `fn_800A88F0` / `fn_800A8974` | `effect_slots_status` / `effect_slot_status` / `effect_slot_set_pause` |
+| `fn_800A89F4` / `fn_800A8A7C` | `effect_free_slots` / `effect_slot_free` |
+| `fn_800A8BA8` / `fn_800A8D74` / `fn_800A8D9C` | `effect_start` / `effect_start_simple` / `effect_update` |
+| `fn_800A8F48` / `fn_800A90AC` / `fn_800A93E0` / `fn_800A9498` | `effect_module_read_done` / `effect_module_load` / `effect_module_mark_idle` / `effect_module_revive` |
+| `fn_800A9504` / `fn_800A95EC` / `fn_800A9700` | `effect_module_find` / `effect_module_unload` / `effect_module_search` |
+| `fn_800A9830` / `fn_800A98C4` | `effect_module_set_dir` / `effect_module_init` |
