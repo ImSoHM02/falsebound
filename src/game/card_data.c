@@ -1632,19 +1632,20 @@ void fn_800A8280(void)
 
 void fn_800A8428(void)
 {
-    GameData* g = &lbl_801BCA80;
-    MonsterRoster* roster;
-    const MonsterDef* def;
-    const SkillDef* sk;
-    const UnitSetup* um;
-    const UnitSetupMonster* mon;
-    MarshalRec* m;
-    int i;
     int j;
+    int n;
+    GameData* g = &lbl_801BCA80;
+    int i;
     int k;
+    const SkillDef* sk;
     int s;
+    MonsterRoster* roster;
+    MarshalRec* m;
     int id;
+    const UnitSetupMonster* mon;
+    const MonsterDef* def;
     int sid;
+    const UnitSetup* um;
 
     fn_80090918(g->skill_cards, 0, 0x210);
     fn_80090918(&g->player, 0, sizeof(PlayerData));
@@ -1670,12 +1671,12 @@ void fn_800A8428(void)
         }
     }
     for (i = 0; i < STORY_COUNT; i++) {
-        for (j = 0; j < MARSHAL_SLOTS; j++) {
-            um = &lbl_8015B000[i][j];
-            m = &g->player.marshals[i][j];
+        for (n = 0; n < MARSHAL_SLOTS; n++) {
+            m = &g->player.marshals[i][n];
+            um = &lbl_8015B000[i][n];
             fn_800A5C28(um->marshal_exp, fn_800A568C(um->marshal), m);
             if (um->marshal < MARSHAL_COUNT) {
-                if (j == 0) {
+                if (n == 0) {
                     m->unlocked = 1;
                     m->seen = 1;
                 }
