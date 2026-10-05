@@ -168,13 +168,12 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     static const FrameStyle styles[3] = { { { 0x20, 8, 8 }, { 0x10, 8, 0x10 } }, { { 8, 8, 8 }, { 8, 8, 8 } }, { { 8, 8, 8 }, { 8, 8, 8 } } };
     TplDescriptor* desc;
     const FrameStyle* fs;
+    const u16* cp;
+    const u16* rp;
+    const u16* cq;
     TplImage* img;
     f32 tw;
     f32 th;
-    f32 u0;
-    f32 v0;
-    f32 x0;
-    f32 y0;
     int r;
     int c;
     DrawQuad q;
@@ -189,11 +188,12 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     if (desc == NULL) {
         return 0;
     }
+    cp = (const u16*) &styles[style];
     fs = &styles[style];
     y -= 240.0f;
     x -= 320.0f;
     img = desc->image;
-    w -= (f32) (fs->col[0] + fs->col[2]);
+    w -= (f32) (cp[0] + fs->col[2]);
     h -= (f32) (fs->row[0] + fs->row[2]);
     tw = (f32) img->width;
     th = (f32) img->height;
@@ -213,44 +213,34 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     fn_8009FA6C((GfxPrim*) &q, layer);
     fn_8009F914((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     fn_8009FAD4((GfxPrim*) &q, 2);
+    rp = cp;
     q.tex0.color = *color;
     q.z0 = 633.0f;
     q.z1 = 633.0f;
     q.tex0.v = 0.0f;
     q.y0 = y;
-    v0 = 0.0f;
-    y0 = y;
-    for (r = 0; r < 3; r++) {
-        f32 rh = (r == 1) ? h : (f32) fs->row[r];
+    for (r = 0; r < 3; r++, rp++) {
+        f32 d;
 
-        q.y1 = y0 + rh;
+        q.y1 = q.y0 + (r == 1 ? h : (f32) rp[3]);
+        cq = cp;
         q.tex0.u = 0.0f;
         q.x0 = x;
-        q.uv1.v = v0 + (f32) fs->row[r] / th;
-        u0 = 0.0f;
-        x0 = x;
-        for (c = 0; c < 3; c++) {
-            f32 cw = (c == 1) ? w : (f32) fs->col[c];
-            f32 d;
-
-            q.x1 = x0 + cw;
-            q.uv1.u = u0 + (f32) fs->col[c] / tw;
-            d = x0 - q.x1;
+        q.uv1.v = q.tex0.v + (f32) rp[3] / th;
+        for (c = 0; c < 3; c++, cq++) {
+            q.x1 = q.x0 + (c == 1 ? w : (f32) *cq);
+            d = q.x0 - q.x1;
+            q.uv1.u = q.tex0.u + (f32) *cq / tw;
             if ((d >= 0.0f ? d : -d) > 0.000001f) {
-                d = y0 - q.y1;
+                d = q.y0 - q.y1;
                 if ((d >= 0.0f ? d : -d) > 0.000001f) {
                     fn_800A0C3C((GfxPrim*) &q);
                 }
             }
             q.tex0.u = q.uv1.u;
-            x0 = q.x1;
             q.x0 = q.x1;
-            u0 = q.uv1.u;
         }
-        q.uv1.v = q.uv1.v;
-        v0 = q.uv1.v;
         q.tex0.v = q.uv1.v;
-        y0 = q.y1;
         q.y0 = q.y1;
     }
     return 1;
@@ -380,8 +370,6 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     TplImage* img;
     f32 tw;
     f32 th;
-    f32 step;
-    f32 y1;
     int i;
     u8* p;
     DrawQuad q;
@@ -419,12 +407,12 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     fn_8009F914((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     fn_8009FAD4((GfxPrim*) &q, 2);
     i = count - 1;
-    step = w - spacing;
-    y1 = y + h;
+    spacing = w - spacing;
+    h = y + h;
     q.tex0.color = *color;
     p = cells + i;
     q.z0 = 633.0f;
-    x = (f32) i * step + x;
+    x = (f32) i * spacing + x;
     q.z1 = 633.0f;
     while (i >= 0) {
         int col = (*p % 10) * 24;
@@ -433,13 +421,13 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
         q.x0 = x;
         q.y0 = y;
         q.x1 = x + w;
-        q.y1 = y1;
+        q.y1 = h;
         q.tex0.u = (f32) col / tw;
         q.tex0.v = (f32) row / th;
         q.uv1.u = (f32) (col + 24) / tw;
         q.uv1.v = (f32) (row + 24) / th;
         fn_800A0C3C((GfxPrim*) &q);
-        x -= step;
+        x -= spacing;
         i--;
         p--;
     }
@@ -448,29 +436,32 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
 
 int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
 {
+    u8* dst;
     int base = 210;
-    int n = 0;
+    int n;
     int len;
-    int i;
     char buf[0x100];
     va_list args;
     u8 c;
     u8 c1;
+    int i;
+    u8* p;
     int size;
     int cell;
-    u8* p;
     const u8* tp;
     int j;
 
     if (flags & 0x8000) {
         base = 220;
     }
+    n = 0;
     if (max <= 0 || out == NULL || fmt == NULL) {
         return 0;
     }
     va_start(args, fmt);
     vsnprintf(buf, 0x100, fmt, args);
     len = strlen(buf);
+    dst = out;
     for (i = 0; i < len && n < max;) {
         size = 0;
         p = (u8*) buf + i;
@@ -491,7 +482,8 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
         }
         if (size == 1) {
             if (c >= '0' && c <= '9') {
-                cell = c + base - '0';
+                cell = c + base;
+                cell -= '0';
             } else if (c >= 'A' && c <= 'Z') {
                 cell = c + 0x73;
             } else if (c >= 'a' && c <= 'z') {
@@ -521,7 +513,7 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
             }
         }
         if (cell >= 0) {
-            *out++ = cell;
+            *dst++ = cell;
             n++;
         }
         i += size;
@@ -609,8 +601,8 @@ int fn_800AB654(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 s
     if (sy < 0.0f) {
         sy = (f32) icon_cells[icon][3];
     }
-    sx *= 0.5f;
-    sy *= 0.5f;
+    sx /= 2.0f;
+    sy /= 2.0f;
     a.x = -sx;
     a.y = -sy;
     b.x = sx;
@@ -1053,37 +1045,46 @@ int fn_800AA320(int now, int group, int x0, int y0, int w0, int h0, int x1, int 
 
 int fn_800AA010(int group)
 {
+    int j;
+    SelRectState* s = &lbl_801BF3E8;
     u8 snap[32];
     int ret = 0;
     int pass;
     int i;
-    int j;
     SelRect* r;
-    u32 color;
     f32 t;
     f32 u;
     int x;
     int y;
     int w;
     int h;
+    u32 color;
 
-    for (i = 0; i < 32; i++) {
-        snap[i] = lbl_801BF3E8.rect[i].frames;
+    r = s->rect;
+    for (i = 0; i < 32; i++, r++) {
+        snap[i] = r->frames;
     }
     for (pass = 1; pass <= 5; pass++) {
-        r = lbl_801BF3E8.rect;
+        r = s->rect;
         for (j = 0; j < 32; j++, r++) {
             if (snap[j] == pass && (group < 0 || r->group == group)) {
-                t = (f32) r->frames / 5.0f;
+                u8 f = r->frames;
+
+                t = (f32) f / 5.0f;
                 color = r->color;
                 u = 1.0f - t;
-                r->frames--;
                 x = (int) ((f32) r->from[0] * t + (f32) r->to[0] * u);
                 y = (int) ((f32) r->from[1] * t + (f32) r->to[1] * u);
                 w = (int) ((f32) r->from[2] * t + (f32) r->to[2] * u);
                 h = (int) ((f32) r->from[3] * t + (f32) r->to[3] * u);
+                r->frames--;
                 if (r->from[0] == r->to[0] && r->from[1] == r->to[1] && r->from[2] == r->to[2] && r->from[3] == r->to[3]) {
-                    color = (color & ~0xFF) | ((color & 0xFF) * r->frames / 5);
+                    {
+                        int a = (int) (color & 0xFF) * r->frames / 5;
+
+                        color &= ~0xFF;
+                        color |= a;
+                    }
                 } else {
                     fn_800AA320(1, r->group, x, y, w, h, x, y, w, h, r->color);
                 }
@@ -1111,19 +1112,17 @@ int fn_800A9F10(int group)
 
 void fn_800A9AB8(int x, int y, int w, int h, u32 color)
 {
-    TplDescriptor* desc = fn_8008FC84(0, 1, 4);
-    f32 phase = (f32) lbl_801BF3E8.phase * 0.25f;
-    TplImage* img;
-    int x0;
-    int y0;
     int x1;
     int y1;
+    TplImage* img;
+    TplDescriptor* desc = fn_8008FC84(0, 1, 4);
+    f32 phase = (f32) lbl_801BF3E8.phase / 4.0f;
     DrawQuad q;
 
     if (desc != NULL) {
         img = desc->image;
-        x0 = (int) ((f32) x - 320.0f);
-        y0 = (int) ((f32) y - 240.0f);
+        x = (int) ((f32) x - 320.0f);
+        y = (int) ((f32) y - 240.0f);
         fn_800A00FC(0x30, 5);
         q.flags = 0x802;
         q.tag = 0x48;
@@ -1144,31 +1143,31 @@ void fn_800A9AB8(int x, int y, int w, int h, u32 color)
         q.uv1.u = 0.0f;
         q.z0 = 633.0f;
         q.z1 = 633.0f;
-        x1 = x0 + w;
+        x1 = x + w;
         q.uv1.v = phase + (f32) w / (f32) img->height;
-        q.x0 = (f32) x0;
-        q.y0 = (f32) y0;
+        q.x0 = (f32) x;
+        q.y0 = (f32) y;
         q.x1 = (f32) x1;
-        q.y1 = (f32) y0;
+        q.y1 = (f32) y;
         fn_800A0C3C((GfxPrim*) &q);
-        y1 = y0 + h;
+        y1 = y + h;
         q.uv1.v = phase + (f32) h / (f32) img->height;
         q.x0 = (f32) x1;
-        q.y0 = (f32) y0;
+        q.y0 = (f32) y;
         q.x1 = (f32) x1;
         q.y1 = (f32) y1;
         fn_800A0C3C((GfxPrim*) &q);
         q.uv1.v = phase + (f32) w / (f32) img->height;
         q.x0 = (f32) x1;
         q.y0 = (f32) y1;
-        q.x1 = (f32) x0;
+        q.x1 = (f32) x;
         q.y1 = (f32) y1;
         fn_800A0C3C((GfxPrim*) &q);
         q.uv1.v = phase + (f32) h / (f32) img->height;
-        q.x0 = (f32) x0;
+        q.x0 = (f32) x;
         q.y0 = (f32) y1;
-        q.x1 = (f32) x0;
-        q.y1 = (f32) y0;
+        q.x1 = (f32) x;
+        q.y1 = (f32) y;
         fn_800A0C3C((GfxPrim*) &q);
         fn_800A00FC(-1, -1);
     }
