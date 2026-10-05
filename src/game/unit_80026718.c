@@ -1429,6 +1429,218 @@ void fn_80029C1C(HudFrame* f)
     fn_8002A048(&f->trail);
 }
 
+/*@@ fn_800293D0 */
+int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
+{
+    HubBar bar;
+    HudRotSprite spr;
+    HudTrail tr;
+    Vec pts[2];
+    f32 ys[6];
+    Formation* fm;
+    int i;
+    int idx;
+    int cx1;
+    int cx0;
+    int ty;
+    f32 fx0;
+    f32 fx1;
+    f32 fy0;
+    f32 fy1;
+    f32 ratio;
+    f32 end;
+    f32 by0;
+    f32 by1;
+    HudMonView* slot;
+
+    spr.s.flags = 0x88000;
+    spr.s.draw_count = 0;
+    spr.s.blend = 0;
+    spr.s.u0 = 0.0f;
+    spr.s.v0 = 0.0f;
+    spr.s.u1 = 1.0f;
+    spr.s.v1 = 1.0f;
+    spr.s.color[0] = 0x80;
+    spr.s.color[1] = 0x80;
+    spr.s.color[2] = 0x80;
+    spr.s.color[3] = alpha;
+    tr.flags = 0x30000000;
+    tr.draw_count = 0;
+    tr.blend = 1;
+    tr.width = 0xC;
+    tr.count = 2;
+    tr.group = 0;
+    tr.index = 1;
+    tr.sub = 5;
+    tr.tex = (GameTexBuf*) fn_8008FC84(tr.group, tr.index, tr.sub);
+    fx0 = 10.0f + (-320.0f + (f32) x);
+    fx1 = 260.0f + fx0;
+    fy0 = 36.0f + (8.0f + (-240.0f + (f32) y));
+    tr.length = 8.0f;
+    tr.phase = 0.0f;
+    tr.u0 = 0.0f;
+    tr.v0 = 0.0f;
+    tr.u1 = 0.0f;
+    tr.v1 = 1.0f;
+    tr.color.r = 0x80;
+    tr.color.g = 0x80;
+    tr.color.b = 0x80;
+    tr.color.a = alpha;
+    tr.pts = pts;
+    pts[0].x = fx0;
+    pts[0].y = fy0;
+    pts[0].z = 0.0f;
+    pts[1].x = fx1;
+    pts[1].y = fy0;
+    pts[1].z = 0.0f;
+    bar.flags = 0x180000;
+    bar.draw_count = 0;
+    bar.blend = 0;
+    bar.c[1][1] = 0x20;
+    bar.c[0][1] = 0x20;
+    bar.c[3][1] = 0x80;
+    bar.c[2][1] = 0x80;
+    bar.c[0][0] = 0;
+    bar.c[0][2] = 0;
+    bar.c[0][3] = alpha;
+    bar.v[0].x = 0.0f;
+    bar.v[0].y = 0.0f;
+    bar.c[1][0] = 0;
+    bar.c[1][2] = 0;
+    bar.c[1][3] = alpha;
+    bar.v[1].x = 0.0f;
+    bar.v[1].y = 0.0f;
+    bar.c[2][0] = 0;
+    bar.c[2][2] = 0;
+    bar.c[2][3] = alpha;
+    bar.v[2].x = 0.0f;
+    bar.v[2].y = 0.0f;
+    bar.c[3][0] = 0;
+    bar.c[3][2] = 0;
+    bar.c[3][3] = alpha;
+    bar.v[3].x = 0.0f;
+    bar.v[3].y = 0.0f;
+    fn_800ACB0C(1, (f32) x, (f32) y, 280.0f, 448.0f, alpha);
+    fm = fn_800A6A88(a->id >> 4, a->id & 0xF);
+    if (fm == NULL) {
+        return 0;
+    }
+    spr.s.image = fn_8008FC84(5, fm->marshal, 0);
+    spr.s.color[3] = alpha >> 3;
+    spr.s.u0 = 0.2688356f;
+    spr.s.v0 = 0.0f;
+    spr.s.u1 = 0.7311644f;
+    spr.s.v1 = 1.0f;
+    spr.s.x = -320.0f + (f32) (x + 5);
+    spr.s.y = -240.0f + (f32) (y + 5);
+    spr.s.w = 270.0f;
+    spr.s.h = 438.0f;
+    fn_8002B1D4(&spr.s);
+    ys[0] = -240.0f + (f32) (y + 0x2C);
+    ys[1] = -240.0f + (f32) (y + 0x50);
+    ys[2] = -240.0f + (f32) (y + 0xE2);
+    ys[3] = -240.0f + (f32) (y + 0xE5);
+    ys[4] = -240.0f + (f32) (y + 0xE8);
+    spr.s.color[3] = alpha;
+    spr.s.u0 = 0.0f;
+    spr.s.u1 = 1.0f;
+    for (i = 0; i < 5; i++) {
+        pts[0].y = pts[1].y = ys[i];
+        if (i > 1 && mode != 3) {
+            if (page == 0) {
+                tr.color.r = 0x10;
+                tr.color.g = 0x80;
+                tr.color.b = 0x10;
+            } else if (page == 1) {
+                tr.color.r = 0x80;
+                tr.color.g = 0x10;
+                tr.color.b = 0x10;
+            } else {
+                tr.color.r = 0x80;
+                tr.color.g = 0x60;
+                tr.color.b = 0x10;
+            }
+        } else {
+            tr.color.r = 0x80;
+            tr.color.g = 0x80;
+            tr.color.b = 0x80;
+        }
+        fn_8002A048(&tr);
+        tr.color.r = 0x80;
+        tr.blend = 1;
+        tr.color.g = 0x80;
+        tr.color.b = 0x80;
+    }
+    if (mode < 3) {
+        fn_80027218(a, x, y, mode, page, alpha, &spr.s);
+    } else if (mode == 3) {
+        fn_80028848(a, x, y, alpha, &spr.s);
+    } else {
+        return 0;
+    }
+    if (page != 3) {
+        spr.s.color[0] = 0x80;
+        spr.s.color[1] = 0x80;
+        spr.s.color[2] = 0x80;
+        spr.s.color[3] = alpha;
+        spr.s.w = 72.0f;
+        spr.s.h = 72.0f;
+        spr.s.y = -240.0f + (f32) (y + 0x14E);
+        spr.s.image = fn_8008FC84(1, a->monster[1].id, 0);
+        spr.s.x = -320.0f + (f32) (x + 0x11);
+        if (a->monster[1].id != MONSTER_NONE) {
+            fn_8002B1D4(&spr.s);
+        }
+        spr.s.image = fn_8008FC84(1, a->monster[0].id, 0);
+        spr.s.x = -320.0f + (f32) (x + 0x68);
+        if (a->monster[0].id != MONSTER_NONE) {
+            fn_8002B1D4(&spr.s);
+        }
+        spr.s.image = fn_8008FC84(1, a->monster[2].id, 0);
+        spr.s.x = -320.0f + (f32) (x + 0xBF);
+        if (a->monster[2].id != MONSTER_NONE) {
+            fn_8002B1D4(&spr.s);
+        }
+    }
+    ty = y + 0x1A2;
+    cx0 = x + 0xD;
+    cx1 = x + 0x3F;
+    by0 = 4.0f + (-240.0f + (f32) ty);
+    by1 = 4.0f + by0;
+    bar.v[0].y = bar.v[1].y = by0;
+    bar.v[2].y = bar.v[3].y = by1;
+    for (i = 0; i < 3; i++) {
+        if (i == 0) {
+            idx = 1;
+        } else if (i == 1) {
+            idx = 0;
+        } else {
+            idx = i;
+        }
+        if (page != 3) {
+            fn_800ACB0C(2, (f32) cx0, (f32) (y + 0x14A), 80.0f, 80.0f, alpha);
+        }
+        slot = (HudMonView*) ((u8*) a + idx * 0x24);
+        if (slot->m.id != MONSTER_NONE) {
+            ratio = 72.0f * ((f32) slot->m.stats.hp / (f32) slot->m.stats.hp_max);
+            fx0 = 4.0f + (-320.0f + (f32) cx0);
+            end = fx0 + ratio;
+            bar.v[3].x = bar.v[0].x = fx0;
+            bar.v[2].x = bar.v[1].x = end;
+            if (ratio > 0.0) {
+                fn_8002B388(&bar, NULL);
+            }
+        }
+        fn_800ACB0C(2, (f32) cx0, (f32) ty, 80.0f, 16.0f, alpha);
+        if (page != 3 && slot->m.id != MONSTER_NONE) {
+            fn_800AC410(0, alpha, "%2d", (f32) cx1, (f32) (y + 0x186), 16.0f, 16.0f, 6.0f, slot->m.stats.level);
+        }
+        cx1 += 0x57;
+        cx0 += 0x57;
+    }
+    return 0;
+}
+
 /*@@ fn_80028848 */
 int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 {
@@ -1512,6 +1724,132 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
         fn_8002C8CC(x + 8, ty, 11, 24, &text, a->marshal_def->ability + 0x29);
     }
     lbl_80195DC0 += 1;
+    return 1;
+}
+
+/*@@ fn_80027218 */
+int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr)
+{
+    GXColor white = { 0x80, 0x80, 0x80, 0 };
+    HudMonView* v;
+    int i;
+    int ty;
+    int tx;
+    u8 req;
+
+    white.a = alpha;
+    fn_800ABB84(0x40, (f32) (x + 0x34), (f32) (y + 0x3C), 48.0f, 24.0f, alpha);
+    fn_800ABB84(0x3F, (f32) (x + 0xC8), (f32) (y + 0x3C), 40.0f, 24.0f, alpha);
+    fn_800ABB84(0x34, (f32) (x + 0x34), (f32) (y + 0x64), 24.0f, 24.0f, alpha);
+    fn_800ABB84(0x36, (f32) (x + 0x20), (f32) (y + 0x88), 24.0f, 24.0f, alpha);
+    fn_800ABB84(0x37, (f32) (x + 0x20), (f32) (y + 0xA8), 24.0f, 24.0f, alpha);
+    fn_800ABB84(0x38, (f32) (x + 0x20), (f32) (y + 0xC8), 24.0f, 24.0f, alpha);
+    fn_800ABB84(0x49, (f32) (x + 0xA4), (f32) (y + 0x90), 32.0f, 32.0f, alpha);
+    if (page == 0) {
+        fn_800AC410(0, alpha, "\x82\x60\x82\x61\x82\x68\x82\x6B\x82\x68\x82\x73\x82\x78", (f32) (x + 0x59), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f);
+    } else if (page == 1) {
+        fn_800AC410(0, alpha, "\x82\x61\x82\x60\x82\x73\x82\x73\x82\x6B\x82\x64\x82\x60\x82\x71\x82\x73\x82\x72", (f32) (x + 0x3E), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f);
+    } else {
+        fn_800AC410(0, alpha, "\x82\x68\x82\x73\x82\x64\x82\x6C", (f32) (x + 0x74), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f);
+    }
+    v = (HudMonView*) ((u8*) a + mon * 0x24);
+    if (v->m.id != MONSTER_NONE) {
+        fn_8002C8CC(x + 0x2C, y + 0xC, 9, 24, &white, v->m.id + 0xB7);
+        fn_800ABB84(((v->m.stats.move >> 4) & 0xF) + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
+        fn_800AC410(0, alpha, "%d", (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, v->m.stats.exp);
+        fn_800AC410(0, alpha, "%d", (f32) (x + 0xDC), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, v->m.stats.level);
+        fn_800AC410(0, alpha, "%4d\x81\x5E%4d", (f32) (x + 0x44), (f32) (y + 0x58), 24.0f, 24.0f, 6.0f, v->m.stats.hp, v->m.stats.hp_max);
+        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x30), (f32) (y + 0x7C), 24.0f, 24.0f, 6.0f, v->m.stats.atk);
+        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x30), (f32) (y + 0x9C), 24.0f, 24.0f, 6.0f, v->m.stats.def);
+        fn_800AC410(0, alpha, "%2d", (f32) (x + 0x30), (f32) (y + 0xBC), 24.0f, 24.0f, 6.0f, v->m.stats.energy_max & 0xF);
+        fn_800AC410(0, alpha, "%4d", (f32) (x + 0xB8), (f32) (y + 0x84), 24.0f, 24.0f, 6.0f, v->m.stats.rating);
+        fn_800ABB84(((v->m.def->unk0 >> 4) & 0xF) + 0xB, (f32) (x + 0xAC), (f32) (y + 0xC0), 32.0f, 32.0f, alpha);
+        spr->image = fn_8008FC84(0, 0, 9);
+        spr->color[0] = v->m.stats.aff[0];
+        spr->color[1] = v->m.stats.aff[1];
+        spr->color[2] = v->m.stats.aff[2];
+        spr->x = -320.0f + (f32) (x + 0xCC);
+        spr->y = -240.0f + (f32) (y + 0xA8);
+        spr->w = 48.0f;
+        spr->h = 48.0f;
+        spr->color[3] = (u8) ((f32) lbl_80182329 * ((f32) alpha * 0.0078125f));
+        fn_8002B1D4(spr);
+        if (lbl_80195DC4 % 30 < 15) {
+            if ((int) lbl_80182329 >= 0x62) {
+                lbl_80182329 -= 2;
+            } else {
+                lbl_80182329 = 0x60;
+            }
+        } else if ((int) lbl_80182329 <= 0x7E) {
+            lbl_80182329 += 2;
+        } else {
+            lbl_80182329 = 0x80;
+        }
+        spr->color[3] = alpha;
+        switch (page) {
+        case 0:
+            ty = y + 0xF2;
+            for (i = 0; i < 3; i++) {
+                req = v->m.def->trait[i].req_level;
+                if (req != 0 && v->m.stats.level >= req) {
+                    fn_8002C8CC(x + 8, ty, 11, 24, &white, v->m.id * 3 + i + 0x321);
+                }
+                ty += 0x1C;
+            }
+            break;
+        case 1:
+            fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0xFE), 24.0f, 24.0f, alpha);
+            req = v->m.def->unk1A[12];
+            if (req != 0 && v->m.stats.level >= req) {
+                fn_800ABB84(0x35, (f32) (x + 0x14), (f32) (y + 0x11A), 24.0f, 24.0f, alpha);
+            }
+            ty = y + 0xF2;
+            for (i = 0; i < 2; i++) {
+                if (i == 0) {
+                    req = v->m.def->unk1A[8];
+                    if (req != 0 && v->m.stats.level >= req) {
+                        white.r = 0x80;
+                        white.g = 0x80;
+                        white.b = 0x10;
+                    } else {
+                        white.r = 0x80;
+                        white.g = 0x80;
+                        white.b = 0x80;
+                    }
+                    fn_8002C8CC(x + 0x20, ty, 10, 24, &white, v->m.id + 0x1AB);
+                } else {
+                    white.r = 0x80;
+                    white.g = 0x80;
+                    white.b = 0x10;
+                    req = v->m.def->unk1A[12];
+                    if (req != 0 && v->m.stats.level >= req) {
+                        fn_8002C8CC(x + 0x20, ty, 10, 24, &white, v->m.id + 0x266);
+                        white.r = 0x80;
+                        white.g = 0x80;
+                        white.b = 0x80;
+                    }
+                }
+                ty += 0x1C;
+            }
+            break;
+        case 2:
+            ty = y + 0xF2;
+            for (i = 0; i < 3; i++) {
+                if (v->m.stats.skill[i].id != SKILL_NONE) {
+                    fn_800ABB84(fn_8002B6D0(v->m.stats.skill[i].id), (f32) (x + 0x14), (f32) (ty + 0xC), 24.0f, 24.0f, alpha);
+                    if (fn_8002B6D0(v->m.stats.skill[i].id) != 0x41 && fn_8002B6D0(v->m.stats.skill[i].id) != 0x43) {
+                        fn_800AC410(0, alpha, "\x81\x7C", (f32) (x + 0x20), (f32) (ty + 6), 18.0f, 18.0f, 4.0f);
+                    } else {
+                        fn_800AC410(0, alpha, "%d", (f32) (x + 0x20), (f32) (ty + 6), 18.0f, 18.0f, 4.0f, v->m.stats.skill[i].uses);
+                    }
+                    fn_8002C8CC(x + 0x34, ty, 9, 24, &white, v->m.stats.skill[i].id + 0x552);
+                }
+                ty += 0x1C;
+            }
+            break;
+        }
+    }
+    lbl_80195DC4 += 1;
     return 1;
 }
 

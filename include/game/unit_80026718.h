@@ -265,6 +265,12 @@ typedef struct HudRotSprite {
     /* 0x3C */ f32 angle;
 } HudRotSprite;
 
+/* An ArmySlot seen from the start of monster i (ArmySlot + i * 0x24): the status pages index the three monsters this way. */
+typedef struct HudMonView {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ ArmySlotMonster m;
+} HudMonView;
+
 /* One wrapped line of a text box: start index and glyph count (fn_8002C2B0). */
 typedef struct HudLine {
     /* 0x00 */ int start;
@@ -299,6 +305,8 @@ void* fn_8002B888(void);
 void fn_80029EA4(HudBillboards* w, MtxPtr view);
 void fn_8002A7B0(HudSparks* w, MtxPtr view);
 void fn_8002AE84(HudRotSprite* r);
+int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha);
+int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr);
 int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr);
 void fn_80029C1C(HudFrame* f);
 void fn_80029CB4(HudFrame* f, int x, int y, int w, int h);
