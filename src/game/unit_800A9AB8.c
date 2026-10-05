@@ -54,6 +54,17 @@ static const u8 kana_sjis[] =
     "\x82\x55\x82\x56\x82\x57\x82\x58\x82\x4F\x82\x50\x82\x51\x82\x52"
     "\x82\x53\x82\x54\x82\x55\x82\x56\x82\x57\x82\x58";
 
+/*
+ * Not referenced by the retail binary (the linker dropped it). Recreates the
+ * float 2.0 that ends the unit's .rodata pool (0x8017A6BC): nothing in
+ * main.dol loads it, so the original file held code around the visible
+ * functions that the linker stripped (fakematch class, docs/hard-functions.md).
+ */
+f32 hud_dead_two(f32 v)
+{
+    return v * 2.0f;
+}
+
 int fn_800ACD48(void)
 {
     int i;
@@ -677,13 +688,11 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     DrawQuad q;
     Vec corners[4];
     Mtx m;
+    u32 ma[2] = { 60, 12 };
     u32 mb[3] = { 60, 3600, 43200 };
     TplDescriptor* tex[4];
     Vec pos2;
     Vec rot2;
-    Vec pos = { 0.0f, 0.0f, -633.0f };
-    Vec rot;
-    u32 ma[2] = { 60, 12 };
     TplImage* img;
     int x0;
     int y0;
@@ -747,21 +756,22 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     fn_8009FA6C(&p.hdr, 0);
     fn_8009FAD4(&p.hdr, 1);
     t = secs % mb[2];
-    pos.x = 64.0f + (f32) x0;
-    pos.y = -(54.0f + (f32) y0);
-    p.color = *color;
     {
         GfxUV uv0 = { 0.0f, 0.0f };
         GfxUV uv1 = { 1.0f, 0.0f };
         GfxUV uv2 = { 1.0f, 1.0f };
         GfxUV uv3 = { 0.0f, 1.0f };
+        Vec pos = { 0.0f, 0.0f, -633.0f };
 
+        pos.x = 64.0f + (f32) x0;
+        pos.y = -(54.0f + (f32) y0);
+        p.color = *color;
         p.v[0].uv = uv0;
         p.v[1].uv = uv1;
         p.v[2].uv = uv2;
         p.v[3].uv = uv3;
+        pos2 = pos;
     }
-    pos2 = pos;
     for (i = 1; i >= 0; i--) {
         Vec rt = { 0.0f, 0.0f, 0.0f };
         f32 hw;
@@ -797,13 +807,14 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
 
 void fn_800AAED8(TextBlock* block)
 {
-    int page;
-    int slot;
+    TextSlot* s = block->slot[0];
+    int i;
+    int j;
 
     if (block != NULL) {
-        for (page = 0; page < 4; page++) {
-            for (slot = 0; slot < 8; slot++) {
-                block->slot[page][slot].valid = 0;
+        for (i = 0; i < 4; i++) {
+            for (j = 0; j < 8; j++, s++) {
+                s->valid = 0;
             }
         }
     }
@@ -813,47 +824,40 @@ void fn_800AAE38(TextBlock* block, int page, int slot_len, void* text, int style
 {
     TextSlot* s;
     u16 len = slot_len >> 8;
+    int slot;
 
-    if (block != NULL && page >= 0) {
-        if (page >= 4) {
-            return;
-        }
-        if ((u8) slot_len >= 0) {
-            if ((u8) slot_len >= 8) {
-                return;
-            }
-            s = (TextSlot*) ((u8*) block + ((page << 6) + ((u8) slot_len * 8)));
-            s->text = text;
-            s->len = len != 0 ? len : 0x8000;
-            s->color = color;
-            s->style = style;
-            s->lit = lit != 0;
-            s->valid = 1;
-        }
+    if (block == NULL || page < 0 || page >= 4) {
+        return;
     }
+    if ((slot = (u8) slot_len) < 0 || slot >= 8) {
+        return;
+    }
+    s = &block->slot[page][slot];
+    s->text = text;
+    s->len = len != 0 ? len : 0x8000;
+    s->color = color;
+    s->style = style;
+    s->lit = lit != 0;
+    s->valid = 1;
 }
 
 void fn_800AADB0(TextBlock* block, int page, int slot, u16 msg, int style, int lit, u8 color)
 {
     TextSlot* s;
 
-    if (block != NULL && page >= 0) {
-        if (page >= 4) {
-            return;
-        }
-        if (slot >= 0) {
-            if (slot >= 8) {
-                return;
-            }
-            s = (TextSlot*) ((u8*) block + ((page << 6) + (slot << 3)));
-            s->text = NULL;
-            s->len = msg;
-            s->color = color;
-            s->style = style;
-            s->lit = lit != 0;
-            s->valid = 1;
-        }
+    if (block == NULL || page < 0 || page >= 4) {
+        return;
     }
+    if (slot < 0 || slot >= 8) {
+        return;
+    }
+    s = &block->slot[page][slot];
+    s->text = NULL;
+    s->len = msg;
+    s->color = color;
+    s->style = style;
+    s->lit = lit != 0;
+    s->valid = 1;
 }
 
 void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
@@ -995,20 +999,20 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
 
 void fn_800AA4B0(void)
 {
+    SelRectState* s = &lbl_801BF3E8;
+    SelRect* r = s->rect;
     int i;
 
-    for (i = 0; i < 32; i++) {
-        lbl_801BF3E8.rect[i].frames = 0;
+    for (i = 0; i < 32; i++, r++) {
+        r->frames = 0;
     }
-    lbl_801BF3E8.phase = 0;
+    s->phase = 0;
 }
 
 void fn_800AA484(void)
 {
-    u8 phase = lbl_801BF3E8.phase + 1;
-
-    lbl_801BF3E8.phase = phase;
-    if (phase >= 4) {
+    lbl_801BF3E8.phase++;
+    if (lbl_801BF3E8.phase >= 4) {
         lbl_801BF3E8.phase = 0;
     }
 }
