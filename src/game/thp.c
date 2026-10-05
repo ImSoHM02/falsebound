@@ -313,7 +313,7 @@ int fn_800CC0B4(void)
     switch (s->stage) {
     case 2:
         if (fn_80092488(5, 1) != NULL) {
-            return 1;
+            break;
         }
         s->stage++;
     case 3:
@@ -323,7 +323,7 @@ int fn_800CC0B4(void)
             return 0;
         }
         s->stage++;
-        return 1;
+        break;
     case 5: {
         u32 off = s->hdr.component_offset;
 
@@ -341,9 +341,11 @@ int fn_800CC0B4(void)
             return 0;
         }
         s->stage++;
-        return 1;
+        break;
     }
     case 7: {
+        MovieVideoInfo* video = &s->video;
+        MovieAudioInfo* audio = &s->audio;
         MovieCompInfo* comp = &s->comp;
         u32 off = s->hdr.component_offset + 0x14;
         u32 i;
@@ -352,14 +354,14 @@ int fn_800CC0B4(void)
         for (i = 0; i < comp->num_components; i++) {
             switch (comp->frame_comp[i]) {
             case 0:
-                if (fn_80092740(0x50000000, 0, s->path, p->scratch, 8, off, fn_800CC020, &s->video) == NULL) {
+                if (fn_80092740(0x50000000, 0, s->path, p->scratch, 8, off, fn_800CC020, video) == NULL) {
                     s->error = 1;
                     return 0;
                 }
                 off += 8;
                 break;
             case 1:
-                if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0xC, off, fn_800CC020, &s->audio) == NULL) {
+                if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0xC, off, fn_800CC020, audio) == NULL) {
                     s->error = 1;
                     return 0;
                 }
@@ -372,19 +374,19 @@ int fn_800CC0B4(void)
             }
         }
         s->stage++;
-        return 1;
+        break;
     }
     case 9:
         if (fn_80092488(5, 1) != NULL) {
-            return 1;
+            break;
         }
         s->stage++;
     case 10: {
-        u8* cur = s->buf_base;
         u32 ysize = (s->video.width * s->video.height + 31) & ~31;
         u32 uvsize = (s->video.width * s->video.height / 4 + 31) & ~31;
         u32 fsize = (s->hdr.max_buffer_size + 31) & ~31;
         u32 asize = (s->hdr.max_audio_samples * 4 + 31) & ~31;
+        u8* cur = s->buf_base;
         int i;
 
         DCInvalidateRange(cur, ysize);
@@ -396,7 +398,7 @@ int fn_800CC0B4(void)
         DCInvalidateRange(cur, uvsize);
         s->planes.v = cur;
         cur += uvsize;
-        for (i = 0; i < MOVIE_READ_BUFS; i++) {
+        for (i = 0; i != MOVIE_READ_BUFS; i++) {
             s->rbuf[i].filled = 0;
             s->rbuf[i].data = cur;
             cur += fsize;
@@ -415,7 +417,7 @@ int fn_800CC0B4(void)
         s->next_size = s->hdr.first_frame_size;
         fn_800CBF2C(0x14);
         s->stage++;
-        return 1;
+        break;
     }
     case 0:
     case 1:
@@ -424,11 +426,12 @@ int fn_800CC0B4(void)
     case 8:
     case 11:
     case 12:
-        return 1;
+        break;
     default:
         s->error = 1;
         return 0;
     }
+    return 1;
 }
 
 void fn_800CC020(DvdRequest* req, int ok)
@@ -742,11 +745,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     GXTexObj tex_y;
     GXTexObj tex_u;
     GXTexObj tex_v;
-    GXColorS10 c0 = { -90, 0, -114, 135 };
-    GXColor k0 = { 0, 0, 0xE2, 0x58 };
-    GXColor k1 = { 0xB3, 0, 0, 0xB6 };
-    GXColor k2 = { 0xFF, 0, 0xFF, 0x80 };
-    u16 tw;
+    int tw;
     u16 th;
     f32 x2;
     f32 y2;
@@ -760,7 +759,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     if (p->st.planes.cur_frame < 0) {
         return 0;
     }
-    tw = p->st.video.width;
+    tw = (u16) p->st.video.width;
     th = p->st.video.height;
     fn_800A1A78();
     GXSetDither(GX_FALSE);
@@ -818,10 +817,22 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     GXSetTevSwapMode(GX_TEVSTAGE3, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevKColorSel(GX_TEVSTAGE3, GX_TEV_KCSEL_K2);
 
-    GXSetTevColorS10(GX_TEVREG0, c0);
-    GXSetTevKColor(GX_KCOLOR0, k0);
-    GXSetTevKColor(GX_KCOLOR1, k1);
-    GXSetTevKColor(GX_KCOLOR2, k2);
+    {
+        GXColorS10 c0 = { -90, 0, -114, 135 };
+        GXSetTevColorS10(GX_TEVREG0, c0);
+    }
+    {
+        GXColor k0 = { 0, 0, 0xE2, 0x58 };
+        GXSetTevKColor(GX_KCOLOR0, k0);
+    }
+    {
+        GXColor k1 = { 0xB3, 0, 0, 0xB6 };
+        GXSetTevKColor(GX_KCOLOR1, k1);
+    }
+    {
+        GXColor k2 = { 0xFF, 0, 0xFF, 0x80 };
+        GXSetTevKColor(GX_KCOLOR2, k2);
+    }
     GXInvalidateTexAll();
 
     GXInitTexObj(&tex_y, p->st.planes.y, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -829,7 +840,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     GXLoadTexObj(&tex_y, GX_TEXMAP0);
 
     tw = tw >> 1;
-    th = th >> 1;
+    th = (u32) th >> 1;
     GXInitTexObj(&tex_u, p->st.planes.u, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&tex_u, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tex_u, GX_TEXMAP1);
