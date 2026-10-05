@@ -1585,9 +1585,9 @@ void fn_800A7F74(int flags)
 
 void fn_800A8280(void)
 {
-    int story = fn_800A7218();
-    u8 clear = fn_800A6D1C();
-    int cleared = 0;
+    int story;
+    u8 clear;
+    int cleared;
     const UnitSetup* u;
     int bonus;
     int k;
@@ -1595,6 +1595,10 @@ void fn_800A8280(void)
     const UnitSetupMonster* mon;
     int id;
     int j;
+
+    story = fn_800A7218();
+    clear = fn_800A6D1C();
+    cleared = 0;
 
     for (i = 0; i < STORY_COUNT; i++) {
         if (clear & (1 << i)) {
