@@ -389,17 +389,17 @@ int fn_800A5C28(int level, const MarshalDef* def, MarshalRec* rec)
 int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mrec, const u8* mlevel,
                 const MonsterDef* def, const MonsterRoster* roster, MonsterStats* out)
 {
-    int terrain;
     int level;
+    int terrain;
     const MonsterDef* t;
-    int unk4;
-    int move_kind;
-    int unk2;
     int energy;
+    int move_kind;
+    int speed;
+    int unk4;
+    int unk2;
     int hp;
     int atk;
     int df;
-    int speed;
     int i;
     int j;
     int bonus;
@@ -422,9 +422,9 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
     level = fn_800A54A8(roster->exp);
     t = def;
     unk4 = def->unk4;
-    move_kind = def->move_kind;
-    unk2 = roster->unk2;
     energy = roster->energy;
+    unk2 = roster->unk2;
+    move_kind = def->move_kind;
     hp = roster->hp;
     speed = def->speed;
     atk = roster->atk;
