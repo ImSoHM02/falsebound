@@ -1521,27 +1521,26 @@ void fn_800A7F74(int flags)
     MarshalRec* m;
     MonsterRoster* roster;
     const SkillDef* sk;
-    int level;
     int i;
     int k;
 
     if (flags >= 0) {
         if (flags & 0x80) {
-            level = flags & 0x7F;
+            flags = flags & 0x7F;
             for (i = 0; i < ROSTER_COUNT; i++) {
-                fn_800A6648(level, fn_800A58D4(i), fn_800A6C94(0, i));
+                fn_800A6648(flags, fn_800A58D4(i), fn_800A6C94(0, i));
             }
             for (i = 0; i < MARSHAL_SLOTS; i++) {
-                fn_800A5B7C(level, fn_800A568C(lbl_8015B000[story][i].marshal), &g->player.marshals[story][i]);
+                fn_800A5B7C(flags, fn_800A568C(lbl_8015B000[story][i].marshal), &g->player.marshals[story][i]);
             }
             return;
         }
         for (i = 0; i < MARSHAL_SLOTS; i++) {
             fn_800A6AE8(0, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
         }
-        level = flags & 0x7F;
+        flags = flags & 0x7F;
         for (i = 0; i < ROSTER_COUNT; i++) {
-            fn_800A66F4(level, fn_800A58D4(i), fn_800A6C94(0, i));
+            fn_800A66F4(flags, fn_800A58D4(i), fn_800A6C94(0, i));
         }
         for (i = 0; i < ROSTER_COUNT; i++) {
             if (fn_800A56B8(i, 2)) {
@@ -1550,7 +1549,7 @@ void fn_800A7F74(int flags)
         }
         for (i = 0; i < MARSHAL_SLOTS; i++) {
             m = &g->player.marshals[story][i];
-            fn_800A5C28(level, fn_800A568C(lbl_8015B000[story][i].marshal), m);
+            fn_800A5C28(flags, fn_800A568C(lbl_8015B000[story][i].marshal), m);
             if (lbl_8015B000[story][i].marshal < MARSHAL_COUNT) {
                 m->unlocked = 1;
                 m->seen = 1;
@@ -1587,15 +1586,15 @@ void fn_800A7F74(int flags)
 void fn_800A8280(void)
 {
     int story = fn_800A7218();
-    int j;
     u8 clear = fn_800A6D1C();
+    int cleared = 0;
     const UnitSetup* u;
     int bonus;
     int k;
     int i;
     const UnitSetupMonster* mon;
     int id;
-    int cleared = 0;
+    int j;
 
     for (i = 0; i < STORY_COUNT; i++) {
         if (clear & (1 << i)) {
