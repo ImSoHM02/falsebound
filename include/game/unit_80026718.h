@@ -299,6 +299,7 @@ void* fn_8002B888(void);
 void fn_80029EA4(HudBillboards* w, MtxPtr view);
 void fn_8002A7B0(HudSparks* w, MtxPtr view);
 void fn_8002AE84(HudRotSprite* r);
+int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr);
 void fn_80029C1C(HudFrame* f);
 void fn_80029CB4(HudFrame* f, int x, int y, int w, int h);
 void fn_8002A048(HudTrail* t);

@@ -8,11 +8,22 @@
 
 /* Functions of other units (not matched yet). */
 GameTexImage** fn_8008FC84(u8 group, u8 index, int sub);
-void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
-void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, int alpha);
+void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
+void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 void fn_800ACAE4(int a, GXColor* color, f32 x, f32 y, f32 w, f32 h, f32 ih, f32 iw, f32 iy, f32 ix);
 u32 fn_8009D960(void);
 SkillDef* fn_800A5660(int id);
+Formation* fn_800A6A88(int side, int formation);
+void fn_800ABB5C(int id, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
+int fn_800AC410(int a, u8 alpha, const char* fmt, f32 x, f32 y, f32 sx, f32 sy, f32 sp, ...);
+
+/* .data: the pulse level of the two status windows (starts at the full 0x80). */
+u8 lbl_80182328 = 0x80;
+u8 lbl_80182329 = 0x80;
+
+/* .bss: the frame counters of the two windows (+1 per drawn frame, blink every 30). */
+u32 lbl_80195DC4;
+u32 lbl_80195DC0;
 
 /*@@ TestBit */
 int TestBit(u32 flags, int bit)
@@ -1416,6 +1427,92 @@ void fn_80029C1C(HudFrame* f)
     f->pts[3].y = f->y + f->h;
     f->pts[4].y = f->y;
     fn_8002A048(&f->trail);
+}
+
+/*@@ fn_80028848 */
+int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
+{
+    GXColor cell = { 0x80, 0x80, 0x80, 0 };
+    GXColor text = { 0x80, 0x80, 0x80, 0 };
+    Formation* fm;
+    int i;
+    int row;
+    int col;
+    int ty;
+
+    text.a = alpha;
+    cell.a = alpha;
+    fm = fn_800A6A88(a->id >> 4, a->id & 0xF);
+    if (fm == NULL) {
+        return 0;
+    }
+    fn_8002C8CC(x + 0x2C, y + 0xC, 6, 24, &text, fm->marshal + 0x172);
+    fn_800ABB84(((a->monster[0].stats.move >> 4) & 0xF) + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
+    fn_800ABB84(0x3F, (f32) (x + 0xDC), (f32) (y + 0x18), 40.0f, 24.0f, alpha);
+    fn_800AC410(0, alpha, "%d", (f32) (x + 0xF0), (f32) (y + 0x10), 20.0f, 20.0f, 6.0f, a->marshal.level);
+    fn_800ABB84(0x40, (f32) (x + 0x34), (f32) (y + 0x3C), 48.0f, 24.0f, alpha);
+    fn_800AC410(0, alpha, "%d", (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, a->marshal.exp);
+    fn_800AC410(0, alpha, "\x82\x61\x82\x60\x82\x73\x82\x73\x82\x6B\x82\x64\x81\x7C\x82\x6F", (f32) (x + 0x14), (f32) (y + 0x58), 18.0f, 18.0f, 4.0f);
+    for (i = 0; i < 10; i++) {
+        if (i < (a->marshal_rec->stat_a & 0xF)) {
+            cell.r = cell.g = cell.b = 0x80;
+        } else {
+            cell.r = cell.g = cell.b = 0x40;
+        }
+        row = i / 5;
+        col = i % 5;
+        fn_800ABB5C(0x39, &cell, (f32) (0x20 + col * 0x14 + row * 0xA + x), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
+    }
+    fn_800AC410(0, alpha, "\x82\x6B\x82\x68\x82\x65\x82\x64\x81\x7C\x82\x6F", (f32) (x + 0x96), (f32) (y + 0x58), 18.0f, 18.0f, 4.0f);
+    for (i = 0; i < 10; i++) {
+        if (i < ((a->marshal_rec->stat_bc >> 4) & 0xF)) {
+            cell.r = cell.g = cell.b = 0x80;
+        } else {
+            cell.r = cell.g = cell.b = 0x40;
+        }
+        row = i / 5;
+        col = i % 5;
+        fn_800ABB5C(0x34, &cell, (f32) (0xA2 + col * 0x14 + row * 0xA + x), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
+    }
+    fn_800AC410(0, alpha, "\x82\x60\x82\x62\x82\x73\x82\x68\x82\x6E\x82\x6D\x81\x7C\x82\x6F", (f32) (x + 0x3C), (f32) (y + 0x9C), 18.0f, 18.0f, 4.0f);
+    for (i = 0; i < 10; i++) {
+        if (i < (a->marshal_rec->stat_bc & 0xF)) {
+            cell.r = cell.g = cell.b = 0x80;
+        } else {
+            cell.r = cell.g = cell.b = 0x40;
+        }
+        row = i / 5;
+        col = i % 5;
+        fn_800ABB5C(0x38, &cell, (f32) (0x48 + col * 0x14 + row * 0xA + x), (f32) (y + 0xB8 + row * 0x14), 20.0f, 20.0f);
+    }
+    spr->image = fn_8008FC84(0, 0, 9);
+    spr->color[0] = a->marshal.aff[0];
+    spr->color[1] = a->marshal.aff[1];
+    spr->color[2] = a->marshal.aff[2];
+    spr->x = -320.0f + (f32) (x + 0xCC);
+    spr->y = -240.0f + (f32) (y + 0xA8);
+    spr->w = 48.0f;
+    spr->h = 48.0f;
+    spr->color[3] = (u8) ((f32) lbl_80182328 * ((f32) alpha * 0.0078125f));
+    fn_8002B1D4(spr);
+    if (lbl_80195DC0 % 30 < 15) {
+        if ((int) lbl_80182328 >= 0x62) {
+            lbl_80182328 -= 2;
+        } else {
+            lbl_80182328 = 0x60;
+        }
+    } else if ((int) lbl_80182328 <= 0x7E) {
+        lbl_80182328 += 2;
+    } else {
+        lbl_80182328 = 0x80;
+    }
+    fn_800AC410(0, alpha, "\x82\x60\x82\x61\x82\x68\x82\x6B\x82\x68\x82\x73\x82\x78", (f32) (x + 0x59), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f);
+    ty = y + 0xF2;
+    if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
+        fn_8002C8CC(x + 8, ty, 11, 24, &text, a->marshal_def->ability + 0x29);
+    }
+    lbl_80195DC0 += 1;
+    return 1;
 }
 
 /*@@ fn_80026D88 */
