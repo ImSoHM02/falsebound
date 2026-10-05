@@ -1401,18 +1401,18 @@ int fn_800A7B1C(void)
 {
     int story = fn_800A7218();
     int mission = fn_800A71DC();
-    u8 clear = fn_800A6D1C();
+    int clear = fn_800A6D1C();
     int cleared = 0;
+    const UnitSetup* u;
+    MonsterRoster* roster;
     int bonus;
-    int i;
     int k;
+    const MonsterDef* def;
     int s;
     int id;
-    int sid;
-    const UnitSetup* u;
     const UnitSetupMonster* mon;
-    MonsterRoster* roster;
-    const MonsterDef* def;
+    int sid;
+    int i;
     const SkillDef* sk;
 
     if (story < 0 || story >= STORY_COUNT) {
