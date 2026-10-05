@@ -138,9 +138,13 @@ f32 fn_8002D0E4(Vec* a, Vec* b)
 /*@@ fn_8002D088 */
 void fn_8002D088(Vec* a, Vec* b, Vec* out)
 {
-    out->x = a->x + (b->x - a->x) / 2.0f;
-    out->y = a->y + (b->y - a->y) / 2.0f;
-    out->z = a->z + (b->z - a->z) / 2.0f;
+    f32 dx = (b->x - a->x) / 2.0f;
+    f32 dy = (b->y - a->y) / 2.0f;
+    f32 dz = (b->z - a->z) / 2.0f;
+
+    out->x = a->x + dx;
+    out->y = a->y + dy;
+    out->z = a->z + dz;
 }
 
 /*@@ fn_8002CFE0 */
@@ -161,8 +165,8 @@ int fn_8002CFE0(Vec* a, Vec* b, f32 r1, f32 r2)
 /*@@ fn_8002CF28 */
 void fn_8002CF28(Vec* a, Vec* b, Vec* out, f32 dist)
 {
-    f32 dz = a->z - b->z;
     f32 dx = a->x - b->x;
+    f32 dz = a->z - b->z;
     f32 d = sqrtf(dx * dx + dz * dz);
 
     if (d != 0.0f) {

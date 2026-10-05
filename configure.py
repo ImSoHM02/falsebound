@@ -941,7 +941,7 @@ config.libs = [
         [
             Object(Matching, "game/main.c"),
             Object(NonMatching, "game/unit_800060C8.c"),
-            Object(NonMatching, "game/unit_80026718.c"),
+            Object(NonMatching, "game/unit_80026718.c", cflags=cflags_game_deferred_auto),
             Object(Matching, "game/unit_8002D674.c", cflags=cflags_game_deferred_auto),
         ],
         cflags=cflags_game_a,
