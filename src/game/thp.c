@@ -144,9 +144,8 @@ void fn_800CC82C(s16* dst, s16* src, u32 n)
     int stereo;
     u32 m;
     u32 i;
-    u16 vol;
+    int vol;
     int l;
-    int r;
 
     if (s->stage != 0 && s->has_audio && s->audio_on && !s->paused) {
         stereo = fn_800CA634();
@@ -170,24 +169,25 @@ void fn_800CC82C(s16* dst, s16* src, u32 n)
                             l += *src++;
                         }
                         dst[0] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
-                        r = (vol * cur[1]) >> 15;
+                        vol = (vol * cur[1]) >> 15;
                         cur += 2;
                         if (src != NULL) {
-                            r += *src++;
+                            vol += *src++;
                         }
-                        dst[1] = ((r > -0x8000 ? r : -0x8000) < 0x7FFF) ? (r > -0x8000 ? r : -0x8000) : 0x7FFF;
+                        dst[1] = ((vol > -0x8000 ? vol : -0x8000) < 0x7FFF) ? (vol > -0x8000 ? vol : -0x8000) : 0x7FFF;
                         dst += 2;
                     } else {
                         l = (vol * cur[0]) >> 15;
                         if (src != NULL) {
                             l += *src++;
                         }
-                        r = (vol * cur[1]) >> 15;
+                        vol = (vol * cur[1]) >> 15;
                         cur += 2;
                         if (src != NULL) {
-                            r += *src++;
+                            vol += *src++;
                         }
-                        l = (l + r) / 2;
+                        l = l + vol;
+                        l = l / 2;
                         dst[0] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
                         dst[1] = ((l > -0x8000 ? l : -0x8000) < 0x7FFF) ? (l > -0x8000 ? l : -0x8000) : 0x7FFF;
                         dst += 2;
@@ -344,11 +344,16 @@ int fn_800CC0B4(void)
         break;
     }
     case 7: {
-        MovieVideoInfo* video = &s->video;
-        MovieAudioInfo* audio = &s->audio;
-        MovieCompInfo* comp = &s->comp;
-        u32 off = s->hdr.component_offset + 0x14;
+        MovieVideoInfo* video;
+        MovieAudioInfo* audio;
+        MovieCompInfo* comp;
+        u32 off;
         u32 i;
+
+        video = &s->video;
+        comp = &s->comp;
+        off = s->hdr.component_offset + 0x14;
+        audio = &s->audio;
 
         s->pending = comp->num_components;
         for (i = 0; i < comp->num_components; i++) {
