@@ -308,6 +308,7 @@ void fn_8002AB14(GXColor* color);
 void fn_8002ACF0(HubFade* fade);
 void fn_8002B388(HubBar* bar, MtxPtr view);
 void fn_8002B59C(HudLineStrip* ls, MtxPtr view);
+void fn_8002B8A0(HudPanel* p);
 void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg);
 void fn_8002BC50(HudPanel* panel, int x, int y, int alpha);
 void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2);

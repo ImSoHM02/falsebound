@@ -533,19 +533,18 @@ void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
     u16 buf[0x64];
-    u16 to;
-    u16 from;
+    u16 ft[2];
     int len;
     int i;
     f32 scale;
 
     shadow.a = color->a;
     len = fn_800911B8(0x64, buf, msg);
-    fn_800911B8(1, &from, 0);
-    fn_800911B8(1, &to, 1);
+    fn_800911B8(1, &ft[0], 0);
+    fn_800911B8(1, &ft[1], 1);
     for (i = 0; i < 0x64; i++) {
-        if (from == buf[i]) {
-            buf[i] = to;
+        if (ft[0] == buf[i]) {
+            buf[i] = ft[1];
         }
     }
     if (len > half * 2) {
@@ -630,6 +629,29 @@ void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg)
     panel->msg[row] = msg;
     panel->len[row] = fn_800911B8(0x14, buf, msg);
     panel->icon[row] = icon;
+}
+
+/*@@ fn_8002B8A0 */
+void fn_8002B8A0(HudPanel* p)
+{
+    GXColor color = { 0x80, 0x80, 0x80, 0x80 };
+    int dy;
+    int i;
+    int w;
+
+    dy = 0;
+    for (i = 0; i < 6; i++, dy += 0x20) {
+        if (p->len[i] != 0) {
+            color.a = p->alpha;
+            w = 0x90;
+            if (p->len[i] <= 0xC) {
+                w = p->len[i] * 0xC;
+            }
+            fn_800ACB0C(0, (f32) p->x, (f32) (p->y + dy), (f32) (w + 0x38), 32.0f, p->alpha);
+            fn_8002C8CC(p->x + 0x28, p->y + dy + 4, 6, 24, &color, p->msg[i]);
+            fn_800ABB84(p->icon[i], (f32) (p->x + 0x10), (f32) (p->y + dy + 0x10), -32.0f, -32.0f, p->alpha);
+        }
+    }
 }
 
 /*@@ fn_8002B888 */
