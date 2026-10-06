@@ -152,8 +152,8 @@ typedef struct MoviePlayer {
     /* 0x0790 */ OSThread thread;    /* 0x310 bytes */
     /* 0x0AA0 */ u8 stack[0x2000];
     /* 0x2AA0 */ AIDCallback old_cb; /* the sound driver's AI DMA callback this one replaced */
-    /* 0x2AA4 */ u32 prev_buf;       /* DMA buffer the old callback queued one call ago */
-    /* 0x2AA8 */ u32 cur_src;        /* DMA buffer the old callback queued last (mixed with the movie audio) */
+    /* 0x2AA4 */ uintptr_t prev_buf;  /* DMA buffer the old callback queued one call ago */
+    /* 0x2AA8 */ uintptr_t cur_src;   /* DMA buffer the old callback queued last (mixed with the movie audio) */
     /* 0x2AAC */ u8 buf_idx;         /* DMA buffer being filled */
     /* 0x2AAD */ u8 mode;            /* 0 own DMA, 1 and 2 mix into the sound driver's output */
     /* 0x2AAE */ u8 pad_2AAE[2];

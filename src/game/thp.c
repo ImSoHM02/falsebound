@@ -139,9 +139,9 @@ void fn_800CCBB8(void)
         AIInitDMA((u32) p->dma[p->buf_idx], 0x280);
         intr = OSEnableInterrupts();
         if (p->cur_src != 0) {
-            DCInvalidateRange((void*) (uintptr_t) p->cur_src, 0x280);
+            DCInvalidateRange((void*) p->cur_src, 0x280);
         }
-        fn_800CC82C(p->dma[p->buf_idx], (s16*) (uintptr_t) p->cur_src, 0xA0);
+        fn_800CC82C(p->dma[p->buf_idx], (s16*) p->cur_src, 0xA0);
         DCFlushRange(p->dma[p->buf_idx], 0x280);
         OSRestoreInterrupts(intr);
     }
