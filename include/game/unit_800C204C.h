@@ -47,7 +47,8 @@ GAME_STATIC_ASSERT(assert_sizeof_CardMenuRow, sizeof(CardMenuRow) == 0xC);
  * several functions), meanings low.
  */
 typedef struct CardMenu {
-    /* 0x0000 */ u8 unk0[0x11FC];
+    /* 0x0000 */ MonsterStats stats[ROSTER_COUNT]; /* computed stats of every roster monster, by monster id (fn_800C3770) */
+    /* 0x11FA */ u8 pad_11FA[2];
     /* 0x11FC */ TextBlock text;         /* four pages of message slots (fn_800C2944) */
     /* 0x12FC */ u8 unk12FC[0x1378 - 0x12FC];
     /* 0x1378 */ u8 list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
@@ -63,7 +64,7 @@ typedef struct CardMenu {
     /* 0x1443 */ u8 unk1443;
     /* 0x1444 */ u8 sel;                 /* index into lbl_8017AA38 */
     /* 0x1445 */ u8 cur;                 /* selected formation */
-    /* 0x1446 */ u8 unk1446[3];
+    /* 0x1446 */ u8 unk1446[3];            /* stat shown in each of the three detail slots (fn_800C3770 switch) */
     /* 0x1449 */ u8 unk1449;
     /* 0x144A */ u8 unk144A;
     /* 0x144B */ u8 unk144B;
@@ -83,6 +84,7 @@ typedef struct CardMenu {
     /* 0x145A */ u8 unk145A[6];
 } CardMenu;                              /* size 0x1460 */
 GAME_STATIC_ASSERT(assert_sizeof_CardMenu, sizeof(CardMenu) == 0x1460);
+GAME_STATIC_ASSERT(assert_CardMenu_pad_11FA, GAME_OFFSETOF(CardMenu, pad_11FA) == 0x11FA);
 GAME_STATIC_ASSERT(assert_CardMenu_text, GAME_OFFSETOF(CardMenu, text) == 0x11FC);
 GAME_STATIC_ASSERT(assert_CardMenu_list, GAME_OFFSETOF(CardMenu, list) == 0x1378);
 GAME_STATIC_ASSERT(assert_CardMenu_skill_seen, GAME_OFFSETOF(CardMenu, skill_seen) == 0x1429);
@@ -101,6 +103,7 @@ void fn_800C23A4(void);
 int fn_800C4530(int style, int msg, u32 c0, u32 c1, f32 x, f32 y, f32 sx, f32 sy, f32 sp, f32 w, f32 h);
 void fn_800C3EFC(int msg, int x, int y, int w, int h, u32 color, int unk);
 void fn_800C5910(int alpha);
+int fn_800C3770(int id, int page, int x, int y, int w, int h, u32 color);
 void fn_800C323C(int sub, int x, int y, int w, int h, u32 color);
 void fn_800C3514(int sub, int x, int y, int w, int h, u32 color);
 void fn_800C3204(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h);

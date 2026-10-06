@@ -20,6 +20,69 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+int fn_800C3770(int id, int page, int x, int y, int w, int h, u32 color)
+{
+    CardMenu* m = &lbl_801BFC00;
+    u8 cells[0x100];
+    GXColor col;
+    GXColor tmp = { 0, 0, 0, 0 };
+    int n = 0;
+    const MonsterDef* def;
+
+    tmp.r = color >> 24;
+    tmp.g = color >> 16;
+    tmp.b = color >> 8;
+    tmp.a = color;
+    col = tmp;
+    switch (m->unk1446[page]) {
+    case 0:
+        def = fn_800A58D4(id);
+        if (def != NULL) {
+            n = fn_800ABBC4(0, 0x100, cells, "%d", def->unkA);
+        }
+        break;
+    case 1:
+        def = fn_800A58D4(id);
+        if (def != NULL) {
+            n = fn_800ABBC4(0, 0x100, cells, "%d", def->unkB);
+        }
+        break;
+    case 2:
+        def = fn_800A58D4(id);
+        if (def != NULL) {
+            fn_800ABB5C(def->unk0_hi + 0xB, &col, (f32) (x + 0x44), (f32) (y + 0x44), 16.0f, 16.0f);
+        }
+        break;
+    case 3:
+        n = fn_800ABBC4(0, 0x100, cells, "%d", m->stats[id].level);
+        break;
+    case 4:
+        n = fn_800ABBC4(0, 0x100, cells, "%d", *(u16*) ((u8*) m + id * 0x1A + 8));
+
+        break;
+    case 5:
+        n = fn_800ABBC4(0, 0x100, cells, "%d", *(u16*) ((u8*) m + id * 0x1A + 0xA));
+
+        break;
+    case 6:
+        n = fn_800ABBC4(0, 0x100, cells, "%d", *(u16*) ((u8*) m + id * 0x1A + 0xC));
+        break;
+    case 7:
+        n = fn_800ABBC4(0, 0x100, cells, "%d", m->stats[id].energy_max);
+        break;
+    case 8: {
+        MonsterStats* st = &m->stats[id];
+
+        fn_800C3204(0, 0, 9,
+                    col.a | ((st->aff[2] * col.b / 128 << 8) | ((st->aff[0] * col.r / 128 << 24) | (st->aff[1] * col.g / 128 << 16))),
+                    (f32) (x + 0x3C), (f32) (y + 0x3C), 16.0f, 16.0f);
+        break;
+    }
+    }
+    fn_800AC26C(0, &col, n, cells, (f32) (x + (w - 10) - n * 10), (f32) (y + (h - 20)), 16.0f, 16.0f, 6.0f);
+    return 1;
+}
+
 void fn_800C36D8(int slot, int x, int y, int w, int h, u32 color)
 {
     CardMenu* m = &lbl_801BFC00;
