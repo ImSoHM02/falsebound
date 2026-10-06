@@ -61,7 +61,7 @@ typedef struct PopupSort {
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
-static const u8 effect_rodata_head[0x1DC] = {
+static const u8 effect_rodata_head[0x1CC] = {
     0x0C, 0x13, 0x0F, 0x52, 0x06, 0x07, 0x06, 0x0B, 0x09, 0x35, 0x05, 0x0E, 0x41, 0x4A, 0x45, 0x86,
     0x6E, 0x87, 0x50, 0x4F, 0x4E, 0x12, 0x1E, 0x1C, 0x4C, 0xB0, 0x4D, 0x00, 0x00, 0xAC, 0xAD, 0x02,
     0x85, 0x24, 0x8C, 0x30, 0x9A, 0x9B, 0x9C, 0xA0, 0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB,
@@ -90,13 +90,103 @@ static const u8 effect_rodata_head[0x1DC] = {
     0x00, 0x01, 0x00, 0x00, 0x80, 0x00, 0x01, 0x00, 0x00, 0x80, 0x00, 0x01, 0x00, 0x00, 0x80, 0x00,
     0x01, 0x00, 0x80, 0x00, 0x00, 0x01, 0x80, 0x80, 0x00, 0x00, 0x03, 0xFF, 0xFF, 0xFF, 0x00, 0x02,
     0x80, 0x80, 0x80, 0x00, 0x80, 0x80, 0x80, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x30, 0x00,
-    0x80, 0x80, 0x80, 0x00, 0x40, 0x80, 0x80, 0x00, 0x80, 0x40, 0x40, 0x00, 0x00, 0x00, 0x30, 0x00,
     0x80, 0x80, 0x80, 0x00, 0x40, 0x80, 0x80, 0x00, 0x80, 0x40, 0x40, 0x00,
 };
 
 static u8 effect_data_head[0x150] = { 0 };
 
 BattleState lbl_801BF7E0;
+
+/* @fn fn_800B1200 */
+void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* sd = &b->side[side];
+    ArmySlotMonster* m = sd->monster[mon].slot;
+    MonsterRoster* now;
+    MonsterRoster* before;
+    GXColor ca = { 0, 0, 0x30, 0 };
+    GXColor cb = { 0x80, 0x80, 0x80, 0 };
+    GXColor cc = { 0x40, 0x80, 0x80, 0 };
+    GXColor cd = { 0x80, 0x40, 0x40, 0 };
+    GXColor ca2;
+    GXColor cb2;
+    GXColor cc2;
+    GXColor cd2;
+    u16 codes[0x100];
+    f32 w;
+    f32 h;
+    f32 sx;
+    f32 spacing;
+    f32 gap;
+    s32 n;
+    s32 i;
+
+    if (m == NULL) {
+        return;
+    }
+    ca.a = alpha;
+    cb.a = alpha;
+    cc.a = alpha;
+    cd.a = alpha;
+    ca2 = ca;
+    cb2 = cb;
+    cc2 = cc;
+    cd2 = cd;
+    before = &sd->roster_before[mon];
+    now = m->roster;
+    n = fn_800911B8(0x100, codes, m->id + 0xB7);
+    sx = 24.0f;
+    spacing = 0.0f;
+    h = sx;
+    w = (f32) (n * 0x14 + 4);
+    fn_80091250(n, codes, &w, &h, sx, -1.0f, spacing);
+    if (w > 172.0f) {
+        f32 k = 172.0f / w;
+
+        w = 172.0f;
+        sx *= k;
+        spacing *= k;
+    }
+    fn_800ACB0C(1, (f32) x, (f32) y, 192.0f, 160.0f, alpha);
+    for (i = 0; i < 5; i++) {
+        fn_800B0420(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, (u8) alpha | 0x80808000);
+    }
+    fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w * 0.5f), (f32) (y + 0xA), sx, -1.0f, spacing);
+    fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w * 0.5f, (f32) (y + 8), sx, -1.0f, spacing);
+    fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
+    gap = 4.0f;
+    fn_800AC2F0(0, &cc2, "%2d", (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, fn_800A54A8(before->exp));
+    fn_800ABB84(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
+    fn_800AC2F0(0, &cc2, "%5d", (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, before->exp);
+    if (before->hp != now->hp) {
+        fn_800ABB84(0x34, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
+        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, before->hp);
+        fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
+        fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, now->hp);
+    }
+    if (before->atk != now->atk) {
+        fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
+        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, before->atk);
+        fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
+        fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, now->atk);
+    }
+    if (before->def != now->def) {
+        fn_800ABB84(0x37, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
+        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, before->def);
+        fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
+        fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, now->def);
+    }
+    if (before->energy != now->energy) {
+        fn_800ABB84(0x38, (f32) (x + 0x14), (f32) (y + 0x90), 24.0f, 24.0f, alpha);
+        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x88), 20.0f, 20.0f, gap, before->energy);
+        fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x90), 16.0f, 16.0f, 1.5707964f);
+        fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x88), 20.0f, 20.0f, gap, now->energy);
+    }
+    if (fn_800A54A8(now->exp) > m->stats.level) {
+        fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, ((u8) alpha * (b->hud_dim >> 1)) / 64);
+    }
+}
 
 /* @fn fn_800B0F58 */
 void fn_800B0F58(s32 x, s32 y, u8 alpha)

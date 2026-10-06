@@ -54,8 +54,7 @@ GAME_STATIC_ASSERT(assert_BattleMonster_energy, GAME_OFFSETOF(BattleMonster, ene
 /* One side of the battle, 0x114 bytes, BattleState.side[2]. */
 typedef struct BattleSide {
     /* 0x000 */ BattleMonster monster[BATTLE_MONSTERS];
-    /* 0x090 */ u32 unk90[5];          /* cleared by fn_800BF650 */
-    /* 0x0A4 */ u8 unkA4[0x28];
+    /* 0x090 */ MonsterRoster roster_before[BATTLE_MONSTERS]; /* snapshot of each monster's roster record taken at battle start (the result window compares it with the live record, fn_800B1200); cleared by fn_800BF650 */
     /* 0x0CC */ u16 unkCC;
     /* 0x0CE */ u8 unkCE[4];
     /* 0x0D2 */ u8 model_slot[BATTLE_MONSTERS]; /* ModelSlot index of each monster (fn_800AE52C returns it as an int without sign extension, so u8); set by fn_800AE578 */
