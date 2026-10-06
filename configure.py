@@ -479,7 +479,7 @@ def GameLib(
 # slicing: <archive letter><slot>, see docs/rel-modules.md). Compiler and flags
 # are settled by the first matched module (docs/rel-modules.md, "Compiler and
 # flags"). RELs are linked with -sdata 0 -sdata2 0 by tools/project.py.
-cflags_effect = [*cflags_game]
+cflags_effect = [*without(cflags_game, "-use_lmw_stmw")]
 
 
 def EffectLib(objects: List[Object], cflags: List[str] = cflags_effect) -> Dict[str, Any]:
