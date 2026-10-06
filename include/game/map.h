@@ -172,7 +172,7 @@ typedef struct MapUnit {
     /* 0x310 */ f32 push_x;        /* collision push-out target (fn_800060C8) */
     /* 0x314 */ f32 unk314;
     /* 0x318 */ f32 push_z;
-    /* 0x31C */ u32 push_timer;    /* set to 10 when a push-out starts */
+    /* 0x31C */ s32 push_timer;    /* set to 10 when a push-out starts; counts the frames fn_8002CC8C still moves the unit */
 } MapUnit;                         /* size 0x320 */
 GAME_STATIC_ASSERT(assert_sizeof_MapUnit, sizeof(MapUnit) == 0x320);
 GAME_STATIC_ASSERT(assert_MapUnit_radius, GAME_OFFSETOF(MapUnit, radius) == 0x24);

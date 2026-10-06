@@ -63,7 +63,11 @@ int fn_80009274(u8 unit, u8 mon, u8 slot);
 int fn_8000932C(void);
 
 /* Functions of other units. */
-int fn_8001B768(Vec* pos);
+u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
+void fn_800178B8(int side, int base);
+void fn_800AE710(int side, int idx);
+void fn_800AEE20(int a);
+void fn_800AEDA0(void);
 int fn_800AE69C(void);
 GameTexImage** fn_8008FC84(u8 group, u8 index, int sub); /* asset_path.c */
 void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);

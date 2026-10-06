@@ -17,6 +17,7 @@
 #include <sysdolphin/baselib/random.h>
 #include <game/card_data.h>
 #include <game/model.h>
+#include <game/sound_if.h>
 #include <game/unit_800A99F4.h>
 #include <game/unit_800060C8.h>
 
@@ -33,6 +34,11 @@ u8 lbl_80190CF4[0xB0];
 MapScene lbl_8018E280;
 
 static void clamp_push(MapUnit* u);
+static int bounds_fail(MapUnit* p, int slot);
+
+/* The base node a unit is in or heads to; all three monsters of an army slot are dead. */
+#define BASE_NODE(u) ((MapNode*) g_map_units[2][(u)->base].data)
+#define SLOT_DEAD(s) ((s)->monster[0].stats.hp == 0 && (s)->monster[1].stats.hp == 0 && (s)->monster[2].stats.hp == 0)
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
@@ -417,7 +423,283 @@ void fn_80008668(void)
     g_map.sprite[3].s.h = 96.0f;
 }
 
-/* @@fn_800079D4@@ */
+int fn_800079D4(void)
+{
+    MapScene* g = &g_map;
+    u32 colors[3] = { 0x10801020, 0x80101020, 0x80601020 };
+    Vec tmp;
+    Vec save;
+    MapUnit* a;
+    MapUnit* b;
+    MapNode* node;
+    MapUnit* e;
+    MapUnit* p;
+    u8 mode_type;
+    u8 t;
+    int grp;
+    int i;
+    int slot;
+    int count;
+    int hit;
+
+    mode_type = fn_800A6D40();
+    if (g->mode != 9) {
+        return 0;
+    }
+    if (g->engage_frame == 5) {
+        fn_800AE710(0, g->sel_player);
+        fn_800AE710(1, g->sel_enemy);
+        fn_800AEE20(0);
+        fn_800CA714(0x9009);
+    }
+    if (g->engage_frame >= 5) {
+        fn_800AEDA0();
+    }
+    if (g->sel_player != 0xFF) {
+        a = &g_map_units[0][g->sel_player];
+    }
+    if (g->sel_enemy != 0xFF) {
+        b = &g_map_units[1][g->sel_enemy];
+    }
+    fn_8002CC8C((Vec*) &g_map_camera.focus[0], (Vec*) &g->unk48[0], (s32*) &g_map_camera.timer);
+    if (g->engage_frame == 0x5A) {
+        g->flags |= 0x400;
+    }
+    if (g->engage_frame == 0x6E && a->data != NULL && b->data != NULL) {
+        if (g->sel_player < g->player_units && SLOT_DEAD((ArmySlot*) a->data)) {
+            if (TestBit(a->flags, 0) == 0) {
+                BASE_NODE(a)->garrison[BASE_NODE(a)->garrison_count - 1] = 0xFF;
+                BASE_NODE(a)->garrison_count--;
+                node = BASE_NODE(a);
+                if (node->garrison_count == 0) {
+                    node->owner = 1;
+                    g_map_units[2][a->base].unkC8 = colors[1];
+                    e = &g_map_units[1][g->sel_enemy];
+                    BASE_NODE(e)->garrison[BASE_NODE(e)->garrison_count] = g->sel_enemy;
+                    BASE_NODE(e)->garrison_count++;
+                    e->z = g_map_units[2][e->base].z;
+                    e->x = g_map_units[2][e->base].x;
+                    e->y = g_map_units[2][e->base].y;
+                    e->target_z = g_map_units[2][e->base].z;
+                    e->target_x = g_map_units[2][e->base].x;
+                    e->target_y = g_map_units[2][e->base].y;
+                    fn_80096B38(g->sel_enemy + 8, 4);
+                    g_map_units[1][g->sel_enemy].flags &= ~1;
+                    fn_80096FB8(g->sel_enemy + 8, 0);
+                    fn_800178B8(1, a->base);
+                }
+                a->base = 0xFF;
+            }
+            a->flags &= ~1;
+            a->flags &= ~2;
+            a->flags |= 0x10;
+            a->unk8 = 0x2328;
+            fn_80096FB8(g->sel_player, 0);
+            g->retreat_a_timer = 0;
+        }
+        if (g->sel_enemy < g->enemy_units) {
+            if (SLOT_DEAD((ArmySlot*) b->data)) {
+                if (TestBit(b->flags, 0) == 0) {
+                    BASE_NODE(b)->garrison[BASE_NODE(b)->garrison_count - 1] = 0xFF;
+                    BASE_NODE(b)->garrison_count--;
+                    node = BASE_NODE(b);
+                    if (node->garrison_count == 0) {
+                        node->owner = 0;
+                        g_map_units[2][b->base].unkC8 = colors[0];
+                        e = &g_map_units[0][g->sel_player];
+                        BASE_NODE(e)->garrison[BASE_NODE(e)->garrison_count] = g->sel_player;
+                        BASE_NODE(e)->garrison_count++;
+                        e->z = g_map_units[2][e->base].z;
+                        e->x = g_map_units[2][e->base].x;
+                        e->y = g_map_units[2][e->base].y;
+                        e->target_z = g_map_units[2][e->base].z;
+                        e->target_x = g_map_units[2][e->base].x;
+                        e->target_y = g_map_units[2][e->base].y;
+                        fn_80096B38(g->sel_player, 4);
+                        g_map_units[0][g->sel_player].flags &= ~1;
+                        fn_80096FB8(g->sel_player, 0);
+                        fn_800178B8(0, b->base);
+                    }
+                    b->base = 0xFF;
+                }
+                b->flags &= ~1;
+                b->flags &= ~2;
+                b->flags |= 0x10;
+                b->unk8 = 0x2328;
+                fn_80096FB8(g->sel_enemy + 8, 0);
+                g->retreat_b_timer = 0;
+            }
+        } else if (g->sel_enemy >= g->enemy_units) {
+            if (SLOT_DEAD((ArmySlot*) b->data)) {
+                g->retreat_b_timer = 0;
+                b->flags |= 0x10;
+            }
+        }
+        if (mode_type == 0) {
+            fn_800060C8();
+        } else {
+            if (TestBit(a->flags, 0) != 0) {
+                if (fn_800AE69C() != 0 || g->sel_node != 0xFF) {
+                    g->retreat_a.x = a->x + (a->x - b->x);
+                    g->retreat_a.z = a->z + (a->z - b->z);
+                    fn_8001B768(&g->retreat_a);
+                    a->timer = 0x96;
+                    g->retreat_a_timer = 10;
+                    a->flags &= ~8;
+                    a->base = 0xFF;
+                } else {
+                    g->retreat_a_timer = 0;
+                    a->timer = 0;
+                }
+            }
+            if (TestBit(b->flags, 0) != 0) {
+                if (fn_800AE69C() != 1 || g->sel_node != 0xFF) {
+                    g->retreat_b.x = b->x + (b->x - a->x);
+                    g->retreat_b.z = b->z + (b->z - a->z);
+                    fn_8001B768(&g->retreat_b);
+                    b->timer = 0x96;
+                    g->retreat_b_timer = 10;
+                    b->flags &= ~8;
+                    b->base = 0xFF;
+                } else {
+                    g->retreat_b_timer = 0;
+                    b->timer = 0;
+                }
+            }
+        }
+    }
+    if (g->engage_frame >= 0x6E) {
+        if (mode_type == 0) {
+            for (grp = 0, slot = 0; grp < 2; grp++, slot += 8) {
+                if (grp == 0) {
+                    count = g->player_units;
+                } else if (grp == 1) {
+                    count = g->enemy_units;
+                }
+                for (i = 0; i < count; i++) {
+                    p = &g_map_units[grp][i];
+                    if (p->push_timer != 0) {
+                        save = *(Vec*) &p->x;
+                        fn_8002CC8C((Vec*) &p->x, (Vec*) &p->push_x, (s32*) &p->push_timer);
+                        t = fn_8001B768((Vec*) &p->x);
+                        if (t != 0x63) {
+                            p->unk1A = t;
+                            p->y = p->y + p->unk20;
+                            fn_80095C74(slot + i, (Vec*) &p->x);
+                            p->flags |= 4;
+                        } else {
+                            *(Vec*) &p->x = save;
+                            p->push_timer = 0;
+                        }
+                    }
+                }
+            }
+        } else {
+            if (g->retreat_a_timer != 0) {
+                tmp = *(Vec*) &a->x;
+                fn_8002CC8C(&tmp, &g->retreat_a, &g->retreat_a_timer);
+                hit = 0;
+                for (grp = 0; grp < 3; grp++) {
+                    if (grp == 0) {
+                        count = g->player_units;
+                    } else if (grp == 1) {
+                        count = g->enemy_units;
+                    } else {
+                        count = g->node_count;
+                    }
+                    for (i = 0; i < count; i++) {
+                        if (TestBit(g_map_units[grp][i].flags, 0) && (grp != 0 || i != g->sel_player)
+                            && (g->sel_node != 0xFF || grp != 1 || i != g->sel_enemy) && (grp != 2 || i != g->sel_node)
+                            && fn_8002CFE0(&tmp, (Vec*) &g_map_units[grp][i].x, a->radius, 1.2f * g_map_units[grp][i].radius)) {
+                            g->retreat_a_timer = 0;
+                            hit = 1;
+                            break;
+                        }
+                    }
+                    if (hit) {
+                        break;
+                    }
+                }
+                if (!hit) {
+                    if (fn_8001B768(&tmp) != 0x63 && bounds_fail(&g_map_units[0][g->sel_player], g->sel_player) == 0) {
+                        a->x = tmp.x;
+                        a->y = tmp.y;
+                        a->z = tmp.z;
+                        a->unk1A = fn_8001B768((Vec*) &a->x);
+                        a->y = a->y + a->unk20;
+                        fn_80095C74(g->sel_player, (Vec*) &a->x);
+                        a->flags |= 4;
+                    } else {
+                        g->retreat_a_timer = 0;
+                    }
+                }
+            }
+            if (g->retreat_b_timer != 0) {
+                tmp = *(Vec*) &b->x;
+                fn_8002CC8C(&tmp, &g->retreat_b, &g->retreat_b_timer);
+                hit = 0;
+                for (grp = 0; grp < 3; grp++) {
+                    if (grp == 0) {
+                        count = g->player_units;
+                    } else if (grp == 1) {
+                        count = g->enemy_units;
+                    } else {
+                        count = g->node_count;
+                    }
+                    for (i = 0; i < count; i++) {
+                        if (TestBit(g_map_units[grp][i].flags, 0) && (g->sel_node != 0xFF || grp != 0 || i != g->sel_player)
+                            && (grp != 1 || i != g->sel_enemy) && (grp != 2 || i != g->sel_node)
+                            && fn_8002CFE0(&tmp, (Vec*) &g_map_units[grp][i].x, b->radius, 1.2f * g_map_units[grp][i].radius)) {
+                            g->retreat_b_timer = 0;
+                            hit = 1;
+                            break;
+                        }
+                    }
+                    if (hit) {
+                        break;
+                    }
+                }
+                if (!hit) {
+                    if (fn_8001B768(&tmp) != 0x63 && bounds_fail(&g_map_units[1][g->sel_enemy], g->sel_enemy + 8) == 0) {
+                        b->x = tmp.x;
+                        b->y = tmp.y;
+                        b->z = tmp.z;
+                        b->unk1A = fn_8001B768((Vec*) &b->x);
+                        b->y = b->y + b->unk20;
+                        fn_80095C74(g->sel_enemy + 8, (Vec*) &b->x);
+                        b->flags |= 4;
+                    } else {
+                        g->retreat_b_timer = 0;
+                    }
+                }
+            }
+        }
+    }
+    if ((mode_type == 0 && g->engage_frame == 0x78)
+        || (mode_type == 1
+            && (g->engage_frame == 0x78 || (g->engage_frame >= 0x6E && g->retreat_a_timer == 0 && g->retreat_b_timer == 0)))) {
+        if (g->sel_player < g->player_units) {
+            a->flags |= 2;
+            fn_80096B14(g->sel_player, 4);
+            fn_80096B38(g->sel_player, 4);
+        }
+        if (g->sel_enemy < g->enemy_units) {
+            b->flags |= 2;
+            fn_80096B14(g->sel_enemy + 8, 4);
+            fn_80096B38(g->sel_enemy + 8, 4);
+        }
+        g->sel_player = 0xFF;
+        g->sel_enemy = 0xFF;
+        g->sel_node = 0xFF;
+        g->mode = 0;
+        g->engage_frame = 0;
+        return 1;
+    }
+    if (TestBit(g->flags, 11) == 0) {
+        g->engage_frame++;
+    }
+    return 0;
+}
 
 void fn_80007618(void)
 {
@@ -972,4 +1254,17 @@ static void clamp_push(MapUnit* u)
     if (u->push_z < -lim) {
         u->push_z = -lim;
     }
+}
+
+/* After an engagement retreat: true when the unit would end up outside the map; it is then put back to its idle animation. */
+static int bounds_fail(MapUnit* p, int slot)
+{
+    f32 lim = 1408.0f - p->radius;
+    if (p->x > lim || p->x < -lim || p->z > lim || p->z < -lim) {
+        p->flags &= ~2;
+        fn_80096B14(slot, 0);
+        fn_80096B38(slot, 0);
+        return 1;
+    }
+    return 0;
 }
