@@ -215,12 +215,6 @@ typedef struct HudQuadCT {
 } ATTRIBUTE_ALIGN(8) HudQuadCT; /* size 0x78 */
 GAME_STATIC_ASSERT(assert_sizeof_HudQuadCT, sizeof(HudQuadCT) == 0x78);
 
-/* A Sprite2D that is drawn rotated by angle (radians) around its (x, y), w and h being the full size (fn_8002AE84). */
-typedef struct HudRotSprite {
-    /* 0x00 */ Sprite2D s;
-    /* 0x3C */ f32 angle;
-} HudRotSprite;
-
 /* An ArmySlot seen from the start of monster i (ArmySlot + i * 0x24): the status pages index the three monsters this way. */
 typedef struct HudMonView {
     /* 0x00 */ u8 pad0[0x10];

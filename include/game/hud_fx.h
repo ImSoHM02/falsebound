@@ -17,6 +17,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
 #include <game/gxstate.h>
+#include <game/hud.h>
 
 /* A batch of count textured quads that share a colour, texture rectangle and corner offsets, each rotated by its own Euler angles (fn_80029EA4). */
 typedef struct HudBillboards {
@@ -24,7 +25,8 @@ typedef struct HudBillboards {
     /* 0x04 */ u32 draw_count;
     /* 0x08 */ GameTexBuf* tex;
     /* 0x0C */ int count;
-    /* 0x10 */ u8 pad10[8];
+    /* 0x10 */ f32 unk10;  /* 3.0 and 20.0 in the map scene, not read by the draw function */
+    /* 0x14 */ f32 unk14;
     /* 0x18 */ union {
         u32 color;       /* the colour as one word (fn_80029EA4 copies it into the vertices) */
         GXColor rgba;    /* and as bytes (the map scene sets them one by one) */
@@ -67,5 +69,11 @@ typedef struct HudSparks {
     /* 0x34 */ Vec rot;
     /* 0x40 */ HudParticle* parts;
 } HudSparks;
+
+/* A Sprite2D that is drawn rotated by angle (radians) around its (x, y), w and h being the full size (fn_8002AE84). */
+typedef struct HudRotSprite {
+    /* 0x00 */ Sprite2D s;
+    /* 0x3C */ f32 angle;
+} HudRotSprite;
 
 #endif /* GAME_HUD_FX_H */

@@ -40,7 +40,9 @@ typedef struct Sprite2D {
     /* 0x08 */ void* image;        /* image descriptor from fn_8008FC84(group, index, ...), width/height u16 at +0/+2 of the pointee */
     /* 0x0C */ u8 unkC;
     /* 0x0D */ u8 blend;           /* blend mode id for fn_8009FA6C */
-    /* 0x0E */ u8 unkE[6];
+    /* 0x0E */ u8 group;          /* image lookup arguments of fn_8008FC84(group, index, sub) */
+    /* 0x0F */ u8 index;
+    /* 0x10 */ s32 sub;
     /* 0x14 */ f32 u0;             /* texture coordinates */
     /* 0x18 */ f32 v0;
     /* 0x1C */ f32 u1;

@@ -45,9 +45,28 @@ typedef struct PushEntry {
 
 /* Prototypes of this unit (names are the symbols.txt names). */
 int fn_800060C8(void);
+void fn_80006C80(void);
+void fn_80006F20(void);
+void fn_80007108(void);
+void fn_800072EC(void);
+void fn_80007480(void);
+void fn_80007618(void);
+int fn_800079D4(void);
+void fn_80008668(void);
+u32 fn_800088DC(HudFrame* f);
+int fn_80008C50(u8 mon);
+int fn_80008D10(u8 slot);
+int fn_80008E58(u8 slot);
+int fn_80008F64(u8 unit, u8 mon, u8 slot, u8 target);
+int fn_800091B0(u8 unit, u8 mon, u8 slot);
+int fn_80009274(u8 unit, u8 mon, u8 slot);
+int fn_8000932C(void);
 
 /* Functions of other units. */
 int fn_8001B768(Vec* pos);
 int fn_800AE69C(void);
+GameTexImage** fn_8008FC84(u8 group, u8 index, int sub); /* asset_path.c */
+void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
+void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, int alpha);
 
 #endif /* GAME_UNIT_800060C8_H */

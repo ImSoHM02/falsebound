@@ -96,7 +96,7 @@ typedef struct MapNode {
     /* 0x26 */ struct {
         u8 skill;                  /* SkillDef id for sale, SKILL_NONE if empty */
         u8 state;                  /* 0xFF at init */
-        s16 price;                 /* SkillDef.price & 0x7FFF */
+        u16 price;                 /* SkillDef.price & 0x7FFF */
     } shop[3];
     /* 0x32 */ u8 unk32[2];
 } MapNode;                         /* size 0x34 */
@@ -256,7 +256,7 @@ typedef struct MapScene {
     /* 0x031 */ u8 unk31;          /* index of a base (units[2][..]) whose owner decides the third gauge in mode 2 (fn_80007618) */
     /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by fn_80007618 */
     /* 0x035 */ u8 unk35;
-    /* 0x036 */ s16 unk36[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF) */
+    /* 0x036 */ u16 unk36[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF): the facility prices (fn_8000932C) */
     /* 0x044 */ u8 unk44;
     /* 0x045 */ u8 unk45[3];
     /* 0x048 */ f32 unk48[3];
@@ -292,7 +292,20 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[0x1248 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x0AD */ u8 unkAD[0xC3C - 0xAD]; /* HUD widgets, scratch data */
+    /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (fn_80008D10 counts them) */
+    /* 0xC40 */ s32 menu_amount;   /* amount of money/healing available to the item menu (the predicates compare against it) */
+    /* 0xC44 */ u8 menu_base;      /* base (units[2][..]) the menu is opened at */
+    /* 0xC45 */ u8 unkC45;
+    /* 0xC46 */ u8 menu_slot;      /* garrison slot of that base (MapNode.garrison[]) */
+    /* 0xC47 */ u8 unkC47;
+    /* 0xC48 */ u8 menu_mon;       /* monster (0..2) of the selected unit, mapped by fn_8002CD64 */
+    /* 0xC49 */ u8 unkC49[0x10E8 - 0xC49];
+    /* 0x10E8 */ s32 unk10E8;
+    /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
+    /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
+    /* 0x1104 */ HudRotSprite sprite[5]; /* HUD sprites of the map screen, 0x40 bytes each (set up by fn_80008668) */
+    /* 0x1244 */ u8 unk1244[4];
     /* 0x1248 */ MapEffects fx;         /* spark emitters and dust billboards */
 } MapScene;                           /* size 0x2A74 (the dtk symbol size of lbl_8018E280) */
 GAME_STATIC_ASSERT(assert_MapScene_gold, GAME_OFFSETOF(MapScene, gold) == 0x10);
