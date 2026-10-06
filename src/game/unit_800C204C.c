@@ -21,6 +21,92 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C5ED0(u8 alpha)
+{
+    CardMenu* m = &lbl_801BFC00;
+    GXColor ca;
+    GXColor cb;
+    GXColor cc;
+    f32 mw;
+    f32 mh;
+    u16 title[0x100];
+
+    u16 buf[0x100];
+    u8 cells[0x100];
+    Formation* f;
+    ArmySlot* army;
+    ArmySlotMonster* mon;
+    u32 color;
+    f32 sx;
+    f32 spacing;
+    int n;
+    int n2;
+    int title_w;
+    int i;
+    int y;
+
+    f = fn_800A6A88(m->side, m->cur);
+    army = fn_800A67E8(m->side, 0);
+    color = alpha | 0x80808000;
+    {
+        GXColor t1 = { 0x80, 0x80, 0x80, 0 };
+        GXColor t2 = { 0, 0, 0x30, 0 };
+        GXColor t3 = { 0x80, 0x80, 0, 0 };
+
+        t1.a = alpha;
+        t2.a = alpha;
+        t3.a = alpha;
+        ca = t1;
+        cb = t2;
+        cc = t3;
+    }
+    n = fn_800911B8(0x100, title, 0x64);
+    title_w = n * 0x18;
+    if (f == NULL || army == NULL) {
+        return;
+    }
+    {
+        if (m->hint_view) {
+            sx = 24.0f;
+            n2 = fn_800911B8(0x100, buf, 0x63);
+            spacing = 0.0f;
+            fn_80091250(n2, buf, &mw, &mh, 24.0f, -1.0f, spacing);
+            if (mw > 448.0f) {
+                f32 s = 448.0f / mw;
+
+                mw = 448.0f;
+                sx *= s;
+                spacing *= s;
+            }
+            fn_80091810(&cb, n2, buf, 2.0f + (320.0f - mw * 0.5f), 34.0f, sx, -1.0f, spacing);
+            fn_80091810(&ca, n2, buf, 320.0f - mw * 0.5f, 32.0f, sx, -1.0f, spacing);
+        }
+        fn_800ACB0C(1, 96.0f, 64.0f, 448.0f, 356.0f, alpha);
+        fn_80091894(&cc, n, title, (f32) (0x140 - title_w / 2), 72.0f);
+        fn_800C29E0(0xC, 0x6A, 0x64, 0x216, 0x64, color);
+        fn_800C36D8(m->cur, 0x68, 0x68, 0x68, 0x50, color);
+        n = fn_800ABBC4(0, 0x100, cells, "%d", army->marshal.level);
+        fn_800AC26C(0, &ca, n, cells, (f32) (0xC6 - n * 10), 164.0f, 16.0f, 16.0f, 6.0f);
+        y = 0xBC;
+        for (i = 0; i < ARMY_MONSTERS; i++) {
+            mon = &army->monster[lbl_8017AA38[i]];
+            if (mon->id < ROSTER_COUNT) {
+                fn_800C323C(mon->id, 0x78, y, 0x48, 0x48, color);
+                n = fn_800ABBC4(0, 0x100, cells, "%d", mon->stats.level);
+                fn_800AC26C(0, &ca, n, cells, (f32) (0xB6 - n * 10), (f32) (0xF0 + i * 0x48), 16.0f, 16.0f, 6.0f);
+            } else {
+                fn_800ACAE4(2, &ca, 120.0f, (f32) y, 72.0f, 72.0f);
+            }
+            y += 0x48;
+        }
+        for (i = 0; i < m->unk1457; i++) {
+            fn_800C5CC0(0x60, 0x40, i, i, alpha);
+        }
+        fn_800C29E0(0xC, 0xD6, 0x180, 0x216, 0x180, color);
+        fn_800C5CC0(0x60, 0x44, 0xA, 0xA, alpha);
+    }
+}
+
 void fn_800C5CC0(int x, int y, int row, int kind, int alpha)
 {
     CardMenu* m = &lbl_801BFC00;
