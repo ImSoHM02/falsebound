@@ -260,7 +260,8 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-} MapScene;
+    /* 0x0AD */ u8 unkAD[0x2A74 - 0xAD]; /* rest of the object at 0x8018E280 (HUD widgets, scratch data) */
+} MapScene;                           /* size 0x2A74 (the dtk symbol size of lbl_8018E280) */
 GAME_STATIC_ASSERT(assert_MapScene_gold, GAME_OFFSETOF(MapScene, gold) == 0x10);
 GAME_STATIC_ASSERT(assert_MapScene_stage, GAME_OFFSETOF(MapScene, stage) == 0x26);
 GAME_STATIC_ASSERT(assert_MapScene_sel, GAME_OFFSETOF(MapScene, sel_player) == 0x75);
