@@ -107,11 +107,9 @@ typedef struct B119Scratch {
 } B119Scratch;
 
 /* The prims the draw functions build on the stack. */
-typedef struct B119Point { /* one coloured vertex, 0x28 bytes, set up and never submitted */
+typedef struct B119Point { /* a point prim that is set up and never submitted (tag 0x28) */
     GfxPrim hdr;
     GXColor c0;
-    Vec p0;
-    u8 tail[8];
 } B119Point;
 
 typedef struct B119Line { /* two coloured vertices */
@@ -567,10 +565,10 @@ static void fn_122_1074(B119Work* w, B119Fx* fx, B119Scratch* s)
 static void fn_122_1228(B119Work* w, B119Fx* fx, B119Scratch* s)
 {
     GfxOT* ot = fn_800A1998();
-    B119Point pt;
     B119Quad q;
-    Vec v;
     Vec view;
+    B119Point pt;
+    Vec v;
     f32 depth;
     int spin = fx->ring_spin * fx->time;
     int i;
