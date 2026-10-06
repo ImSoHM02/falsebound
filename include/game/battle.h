@@ -154,7 +154,8 @@ typedef struct BattleState {
     /* 0x409 */ u8 unk409[7];
     /* 0x410 */ u8 unk410;            /* marker fade level 0..0x80 (fn_800AF4E0) */
     /* 0x411 */ u8 banner;            /* bit 7: hidden; bits 6..0: banner text kind 0..3 (fn_800AEEF0) */
-    /* 0x412 */ u8 unk412[2];
+    /* 0x412 */ u8 unk412;
+    /* 0x413 */ u8 hud_dim;           /* 0..0x80: brightness the battle HUD draws with (fn_800B05FC / fn_800B07F0 scale their colours by it when asked) */
     /* 0x414 */ s8 icon_style;        /* bit 7 set: the popup status icons use the 0x30.. set instead of 0x28.. (fn_800AD6E4) */
     /* 0x415 */ u8 unk415;            /* returned by fn_800AE69C (region A scene code compares it with 0 and 1) */
     /* 0x416 */ u8 unk416[4];

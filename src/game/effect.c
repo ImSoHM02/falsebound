@@ -29,6 +29,18 @@ typedef struct FeatherPrim {
     GfxPrimTex tex;
 } FeatherPrim; /* size 0x78 */
 
+/* A 4-vertex untextured prim with a colour per vertex (tag 0x58, vtx_prog 0x9B9B9B9B), the layout of fn_800B07F0. */
+typedef struct BarVert {
+    GXColor color;
+    GfxPos pos;
+} BarVert; /* size 0x10 */
+
+typedef struct BarPrim {
+    GfxPrim hdr;
+    BarVert v[4];
+    GfxPrimTex tex;
+} BarPrim; /* size 0x58 */
+
 #define FEATHER_VERT(prim, i, col, uu, vv, px, py)     do {         (prim).v[i].color = (col);         (prim).v[i].uv.u = (uu);         (prim).v[i].uv.v = (vv);         (prim).v[i].pos.x = (px);         (prim).v[i].pos.y = (py);         (prim).v[i].pos.z = 633.0f;     } while (0)
 
 typedef struct PopupSort {
@@ -49,7 +61,7 @@ typedef struct PopupSort {
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
-static const u8 effect_rodata_head[0x1EC] = {
+static const u8 effect_rodata_head[0x1DC] = {
     0x0C, 0x13, 0x0F, 0x52, 0x06, 0x07, 0x06, 0x0B, 0x09, 0x35, 0x05, 0x0E, 0x41, 0x4A, 0x45, 0x86,
     0x6E, 0x87, 0x50, 0x4F, 0x4E, 0x12, 0x1E, 0x1C, 0x4C, 0xB0, 0x4D, 0x00, 0x00, 0xAC, 0xAD, 0x02,
     0x85, 0x24, 0x8C, 0x30, 0x9A, 0x9B, 0x9C, 0xA0, 0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB,
@@ -79,13 +91,253 @@ static const u8 effect_rodata_head[0x1EC] = {
     0x01, 0x00, 0x80, 0x00, 0x00, 0x01, 0x80, 0x80, 0x00, 0x00, 0x03, 0xFF, 0xFF, 0xFF, 0x00, 0x02,
     0x80, 0x80, 0x80, 0x00, 0x80, 0x80, 0x80, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x30, 0x00,
     0x80, 0x80, 0x80, 0x00, 0x40, 0x80, 0x80, 0x00, 0x80, 0x40, 0x40, 0x00, 0x00, 0x00, 0x30, 0x00,
-    0x80, 0x80, 0x80, 0x00, 0x40, 0x80, 0x80, 0x00, 0x80, 0x40, 0x40, 0x00, 0x80, 0x80, 0x00, 0x00,
-    0x80, 0x80, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x80, 0x80, 0x80, 0x00, 0x40, 0x80, 0x80, 0x00, 0x80, 0x40, 0x40, 0x00,
 };
 
 static u8 effect_data_head[0x150] = { 0 };
 
 BattleState lbl_801BF7E0;
+
+/* @fn fn_800B0F58 */
+void fn_800B0F58(s32 x, s32 y, u8 alpha)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* side = b->side;
+    GXColor c2;
+    u16 codes[0x100];
+    f32 w;
+    f32 sx;
+    f32 spacing;
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 px;
+
+    fn_800ACB0C(1, (f32) x, (f32) y, 320.0f, 168.0f, alpha);
+    for (i = 0; i < BATTLE_SIDES; i++, side++) {
+        px = x + i * 0xA0;
+        sx = 24.0f;
+        spacing = 0.0f;
+        if (fn_800B0DC4(i, px + 0x10, y + 0x10, 0x80, 0x60, alpha) == 0) {
+            GXColor c = { 0x80, 0x80, 0, 0 };
+
+            c.a = alpha;
+            c2 = c;
+            fn_800ACAE4(2, &c2, (f32) (px + 0x10), (f32) (y + 0x10), 128.0f, 96.0f);
+            for (j = 0; j < BATTLE_MONSTERS; j++) {
+                if (fn_800B0B18(i, j, px + 0x20, y + 0x10, 0x60, 0x60, &c2) != 0) {
+                    break;
+                }
+            }
+        }
+        n = fn_80090D1C(0x100, codes, 1, "%6d", side->unk108);
+        fn_80091250(n, codes, &w, NULL, sx, -1.0f, spacing);
+        if (w > 124.0f) {
+            f32 k = 124.0f / w;
+
+            w = 124.0f;
+            sx *= k;
+            spacing *= k;
+        }
+        fn_80091848(alpha, n, codes, (f32) (px + 0x12), (f32) (y + 0x80), sx, -1.0f, spacing);
+    }
+    fn_800ABB84(0x47, (f32) (x + 0xA0), (f32) (y + 0x40), -1.0f, -1.0f, alpha);
+}
+
+/* @fn fn_800B0DC4 */
+s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, s32 alpha)
+{
+    BattleState* b = &lbl_801BF7E0;
+    Formation* f;
+    GXColor c = { 0x80, 0x80, 0x80, 0 };
+    GXColor c2;
+    s32 r;
+
+    f = fn_800A6A88(side, fn_800A67E8(side, b->side[side].army_slot)->id & 0xF);
+    c.a = alpha;
+    c2 = c;
+    if (f == NULL || f->marshal >= MARSHAL_COUNT) {
+        return 0;
+    }
+    r = fn_800B03E8(5, f->marshal, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    c2.b = 0;
+    fn_800ACAE4(2, &c2, (f32) x, (f32) y, (f32) w, (f32) h);
+    return r;
+}
+
+/* @fn fn_800B0C74 */
+s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, s32 alpha)
+{
+    BattleState* b = &lbl_801BF7E0;
+    ArmySlotMonster* m;
+    s32 r;
+
+    m = b->side[side].monster[mon].slot;
+    if (m == NULL) {
+        return 0;
+    }
+    r = fn_800B03E8(1, m->id, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    fn_800ACB0C(2, (f32) x, (f32) y, (f32) w, (f32) h, alpha);
+    return r;
+}
+
+/* @fn fn_800B0B18 */
+s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color)
+{
+    BattleSide* sd = &lbl_801BF7E0.side[side];
+    ArmySlotMonster* m;
+    s32 r;
+
+    if (color == NULL) {
+        return 0;
+    }
+    m = sd->monster[mon].slot;
+    if (m == NULL) {
+        return 0;
+    }
+    r = fn_800B03E8(1, m->id, 0, color->a, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    fn_800ACAE4(2, color, (f32) x, (f32) y, (f32) w, (f32) h);
+    return r;
+}
+
+/* @fn fn_800B07F0 */
+void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BarPrim prim;
+    GXColor c = { 0, 0, 0, 0 };
+    GXColor col;
+    GXColor dark;
+    s32 xi;
+    s32 yi;
+    s32 ym;
+    f32 x1;
+
+    c.r = color >> 24;
+    c.g = color >> 16;
+    c.b = color >> 8;
+    c.a = color;
+    prim.hdr.flags = 0x86;
+    prim.hdr.count_m1 = 3;
+    prim.hdr.tex_layers = 0;
+    prim.hdr.tag = 0x58;
+    col = c;
+    prim.hdr.vtx_prog = 0x9B9B9B9B;
+    prim.hdr.next = NULL;
+    fn_8009FA6C(&prim.hdr, 0);
+    fn_8009FAD4(&prim.hdr, 2);
+    if (dim != 0) {
+        col.r = (col.r * b->hud_dim) / 128;
+        col.g = (col.g * b->hud_dim) / 128;
+        col.b = (col.b * b->hud_dim) / 128;
+    }
+    xi = (s32) ((f32) x - 320.0f);
+    yi = (s32) ((f32) y - 240.0f);
+    x1 = (f32) xi + (f32) w * scale;
+    ym = yi + h / 2;
+    dark = col;
+    dark.r = col.r / 4;
+    dark.g = col.g / 4;
+    dark.b = col.b / 4;
+    prim.v[0].color = dark;
+    prim.v[1].color = dark;
+    prim.v[2].color = col;
+    prim.v[3].color = col;
+    prim.v[0].pos.x = (f32) xi;
+    prim.v[0].pos.y = (f32) yi;
+    prim.v[0].pos.z = 633.0f;
+    prim.v[1].pos.x = x1;
+    prim.v[1].pos.y = (f32) yi;
+    prim.v[1].pos.z = 633.0f;
+    prim.v[2].pos.x = x1;
+    prim.v[2].pos.y = (f32) ym;
+    prim.v[2].pos.z = 633.0f;
+    prim.v[3].pos.x = (f32) xi;
+    prim.v[3].pos.y = (f32) ym;
+    prim.v[3].pos.z = 633.0f;
+    fn_800A0C3C(&prim.hdr);
+    prim.v[0].pos.x = (f32) xi;
+    prim.v[0].pos.y = (f32) (yi + h);
+    prim.v[0].pos.z = 633.0f;
+    prim.v[1].pos.x = x1;
+    prim.v[1].pos.y = (f32) (yi + h);
+    prim.v[1].pos.z = 633.0f;
+    fn_800A0C3C(&prim.hdr);
+}
+
+/* @fn fn_800B05FC */
+void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
+{
+    BattleState* b = &lbl_801BF7E0;
+    GfxRectPrim prim;
+    GXColor c = { 0, 0, 0, 0 };
+    s32 xi;
+    s32 yi;
+
+    prim.hdr.flags = 7;
+    prim.hdr.count_m1 = 1;
+    prim.hdr.tag = 0x30;
+    prim.hdr.tex_layers = 0;
+    prim.hdr.vtx_prog = 0x99B;
+    prim.hdr.next = NULL;
+    fn_8009FA6C(&prim.hdr, mode);
+    fn_8009FAD4(&prim.hdr, 2);
+    c.r = color >> 24;
+    c.g = color >> 16;
+    c.b = color >> 8;
+    c.a = color;
+    prim.color = c;
+    if (dim != 0) {
+        prim.color.r = (prim.color.r * b->hud_dim) / 128;
+        prim.color.g = (prim.color.g * b->hud_dim) / 128;
+        prim.color.b = (prim.color.b * b->hud_dim) / 128;
+    }
+    xi = (s32) ((f32) x - 320.0f);
+    yi = (s32) ((f32) y - 240.0f);
+    prim.p0.x = (f32) xi;
+    prim.p0.y = (f32) yi;
+    prim.p0.z = 633.0f;
+    prim.p1.x = (f32) (xi + w);
+    prim.p1.y = (f32) (yi + h);
+    prim.p1.z = 633.0f;
+    fn_800A0C3C(&prim.hdr);
+}
+
+/* @fn fn_800B0420 */
+void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
+{
+    GfxRectPrim prim;
+    s32 ax;
+    s32 ay;
+    s32 bx;
+    s32 by;
+
+    ax = (s32) ((f32) x0 - 320.0f);
+    ay = (s32) ((f32) y0 - 240.0f);
+    bx = (s32) ((f32) x1 - 320.0f);
+    by = (s32) ((f32) y1 - 240.0f);
+    fn_800A00FC(width, 5);
+    prim.hdr.flags = 2;
+    prim.hdr.count_m1 = 1;
+    prim.hdr.tag = 0x30;
+    prim.hdr.tex_layers = 0;
+    prim.hdr.vtx_prog = 0x99B;
+    prim.hdr.next = NULL;
+    fn_8009FA6C(&prim.hdr, 0);
+    fn_8009FAD4(&prim.hdr, 2);
+    prim.color.r = color >> 24;
+    prim.color.g = color >> 16;
+    prim.color.b = color >> 8;
+    prim.color.a = color;
+    prim.p0.x = (f32) ax;
+    prim.p0.y = (f32) ay;
+    prim.p0.z = 633.0f;
+    prim.p1.x = (f32) bx;
+    prim.p1.y = (f32) by;
+    prim.p1.z = 633.0f;
+    fn_800A0C3C(&prim.hdr);
+    fn_800A00FC(-1, -1);
+}
 
 /* @fn fn_800B0110 */
 s32 fn_800B0110(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
