@@ -20,6 +20,172 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1)
+{
+    HudQuad2Prim q;
+    TplDescriptor* desc;
+    TplImage* img;
+
+    desc = fn_8008FC84(kind, sub, idx);
+    if (desc == NULL) {
+        return 0;
+    }
+    img = desc->image;
+    if (u0 < 0.0f) {
+        u0 = 0.0f;
+    }
+    if (v0 < 0.0f) {
+        v0 = 0.0f;
+    }
+    if (u1 < 0.0f) {
+        u1 = (f32) img->width;
+    }
+    if (v1 < 0.0f) {
+        v1 = (f32) img->height;
+    }
+    if (w < 0.0f) {
+        w = u1 - u0;
+    }
+    if (h < 0.0f) {
+        h = v1 - v0;
+    }
+    x -= 320.0f;
+    y -= 240.0f;
+    q.hdr.flags = 0x807;
+    q.hdr.tag = 0x48;
+    q.hdr.count_m1 = 1;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9DBULL;
+    q.hdr.next = NULL;
+    fn_8009FA6C(&q.hdr, 0);
+    fn_8009F7DC(&q.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    fn_8009FAD4(&q.hdr, 2);
+    q.color.r = color >> 24;
+    q.color.g = color >> 16;
+    q.color.b = color >> 8;
+    q.color.a = color;
+    q.uv0.u = u0 / (f32) img->width;
+    q.uv0.v = v0 / (f32) img->height;
+    q.uv1.u = u1 / (f32) img->width;
+    q.uv1.v = v1 / (f32) img->height;
+    q.p0.x = x;
+    q.p0.y = y;
+    q.p0.z = 633.0f;
+    q.p1.x = x + w;
+    q.p1.y = y + h;
+    q.p1.z = 633.0f;
+    fn_800A0C3C(&q.hdr);
+    return 1;
+}
+
+int fn_800C2D4C(int x, int y, int w, int h, u32 color)
+{
+    HudQuad2Prim q;
+
+    x = (int) ((f32) x - 320.0f);
+    y = (int) ((f32) y - 240.0f);
+    q.hdr.flags = 0x807;
+    q.hdr.tag = 0x48;
+    q.hdr.count_m1 = 1;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9DBULL;
+    q.hdr.next = NULL;
+    fn_8009FA6C(&q.hdr, 0);
+    fn_8009F43C(&q.hdr, 3, 0, 0, 0, 0, 0);
+    fn_8009FAD4(&q.hdr, 2);
+    q.color.r = color >> 24;
+    q.color.g = color >> 16;
+    q.color.b = color >> 8;
+    q.color.a = color;
+    {
+        GfxUV uv0 = { 0.0f, 0.0f };
+        GfxUV uv1 = { 1.0f, 1.0f };
+
+        q.uv0 = uv0;
+        q.uv1 = uv1;
+    }
+    q.p0.x = (f32) x;
+    q.p0.y = (f32) y;
+    q.p0.z = 633.0f;
+    q.p1.x = (f32) (x + w);
+    q.p1.y = (f32) (y + h);
+    q.p1.z = 633.0f;
+    fn_800A0C3C(&q.hdr);
+    return 1;
+}
+
+void fn_800C2BBC(int x, int y, int w, int h, u32 color)
+{
+    GfxRectPrim p;
+
+    x = (int) ((f32) x - 320.0f);
+    y = (int) ((f32) y - 240.0f);
+    p.hdr.flags = 7;
+    p.hdr.tag = 0x30;
+    p.hdr.count_m1 = 1;
+    p.hdr.tex_layers = 0;
+    p.hdr.vtx_prog = 0x99B;
+    p.hdr.next = NULL;
+    fn_8009FA6C(&p.hdr, 0);
+    fn_8009FAD4(&p.hdr, 2);
+    p.color.r = color >> 24;
+    p.color.g = color >> 16;
+    p.color.b = color >> 8;
+    p.color.a = color;
+    p.p0.x = (f32) x;
+    p.p0.y = (f32) y;
+    p.p0.z = 633.0f;
+    p.p1.x = (f32) (x + w);
+    p.p1.y = (f32) (y + h);
+    p.p1.z = 633.0f;
+    fn_800A0C3C(&p.hdr);
+}
+
+void fn_800C29E0(int width, int x0, int y0, int x1, int y1, u32 color)
+{
+    GfxRectPrim p;
+    x0 = (int) ((f32) x0 - 320.0f);
+    y0 = (int) ((f32) y0 - 240.0f);
+    x1 = (int) ((f32) x1 - 320.0f);
+    y1 = (int) ((f32) y1 - 240.0f);
+    fn_800A00FC(width, 5);
+    p.hdr.flags = 2;
+    p.hdr.tag = 0x30;
+    p.hdr.count_m1 = 1;
+    p.hdr.tex_layers = 0;
+    p.hdr.vtx_prog = 0x99B;
+    p.hdr.next = NULL;
+    fn_8009FA6C(&p.hdr, 0);
+    fn_8009FAD4(&p.hdr, 2);
+    p.color.r = color >> 24;
+    p.color.g = color >> 16;
+    p.color.b = color >> 8;
+    p.color.a = color;
+    p.p0.x = (f32) x0;
+    p.p0.y = (f32) y0;
+    p.p0.z = 633.0f;
+    p.p1.x = (f32) x1;
+    p.p1.y = (f32) y1;
+    p.p1.z = 633.0f;
+    fn_800A0C3C(&p.hdr);
+    fn_800A00FC(-1, -1);
+}
+
+void fn_800C2944(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+    TextBlock* tb = &m->text;
+
+    fn_800AAED8(tb);
+    if (lbl_801BFC00.unk1451 < 0x80) {
+        fn_800C243C(tb, 1, 0x80 - m->unk1451);
+    }
+    if (m->unk1451 != 0) {
+        fn_800C243C(tb, 0, m->unk1451);
+    }
+    fn_800AA4FC(tb, 0x1D0, 0x150, 0, 1);
+}
+
 void fn_800C243C(TextBlock* block, int page, u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
