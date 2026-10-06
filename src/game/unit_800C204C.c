@@ -21,6 +21,110 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C551C(u8 alpha, u8 gray)
+{
+    CardMenu* m = &lbl_801BFC00;
+    ArmySlot slot;
+    int name;
+    int desc;
+    GXColor col;
+    u32 base;
+    u32 sel_color;
+    u32 dim_color;
+    u32 color2;
+    u32 c;
+    int bit;
+    int i;
+    int x;
+    int y;
+    int w;
+    int h;
+    int sel;
+
+    name = -1;
+    desc = -1;
+    base = (gray << 24) | (gray << 16) | (gray << 8) | alpha;
+    for (i = 0; i < 10; i++) {
+        c = base;
+        bit = 1 << i;
+        if (m->cur == i) {
+            c = alpha | 0x80808000;
+        }
+        x = (i / 5) * 0x48 + 0x130;
+        y = (i % 5) * 0x38 + 0xB8;
+        if (!(m->unk1432 & bit)) {
+            c = alpha | 0x40404000;
+        }
+        fn_800C36D8(i, x, y, 0x48, 0x38, c);
+        if (m->unk1436 & bit) {
+            GXColor t = { 0, 0, 0, 0 };
+
+            t.r = c >> 24;
+            t.g = c >> 16;
+            t.b = c >> 8;
+            t.a = c;
+            col = t;
+            if (m->unk1434 & bit) {
+                col.b = 0;
+                col.g = 0;
+            }
+            fn_800AC2F0(0, &col, "GO", (f32) (x + 0x14), (f32) (y + 0x24), 16.0f, 16.0f, 0.0f);
+        }
+    }
+    if (fn_800A6848(&slot, m->side, m->cur, 1) != 0) {
+        if (m->unit_view) {
+            sel = lbl_8017AA38[m->sel];
+        } else {
+            sel = 3;
+        }
+        fn_800293D0(&slot, 0x10, 0x10, sel, m->unk1443, alpha);
+        if (m->unit_view) {
+            fn_800C21E0((ArmySlotMonster*) ((u8*) &slot + (sel * 0x24 + 0x10)), m->unk1443, m->unk144C, &name, &desc);
+            if (name >= 0 && desc >= 0 && m->mode[0] == 2) {
+                int t = m->unk144D + 0x10;
+
+                m->unk144D = t < 0x80 ? t : 0x80;
+            } else {
+                int t = m->unk144D - 0x10;
+
+                m->unk144D = t > 0 ? t : 0;
+            }
+            if (m->unk144D != 0) {
+                fn_800C204C(m->unk1443, m->unk144C, name, desc, m->unk144D);
+            }
+            if (m->mode[0] == 2) {
+                fn_80026D88(0, 0x18, 0x102, 0x18, 0x50, alpha);
+            } else {
+                fn_80026D88(1, 0x1D, 0x15A, 0xFE, 0x50, alpha);
+            }
+        }
+    }
+    if (fn_800A9F10(0) == 0) {
+        w = 0x48;
+        h = 0x38;
+        x = (m->cur / 5) * 0x48 + 0x130;
+        y = (m->cur % 5) * 0x38 + 0xB8;
+        if (m->mode[0] == 1) {
+            y = 0x15A;
+            h = 0x50;
+            w = 0x50;
+            x = m->sel * 0x57 + 0x1D;
+        } else if (m->mode[0] == 2) {
+            x = 0x16;
+            w = 0x10C;
+            h = 0x20;
+            y = m->unk144C * 0x1C + 0xFE;
+        }
+        color2 = alpha | 0x808000;
+        fn_800AA404(0, m->rect[0].x + 2, m->rect[0].y + 2, m->rect[0].w - 4, m->rect[0].h - 4, x + 2, y + 2, w - 4, h - 4,
+                    color2);
+        m->rect[0].x = x;
+        m->rect[0].y = y;
+        m->rect[0].w = w;
+        m->rect[0].h = h;
+    }
+}
+
 void fn_800C4E98(int alpha)
 {
     CardMenu* m = &lbl_801BFC00;

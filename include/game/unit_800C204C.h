@@ -87,7 +87,8 @@ typedef struct CardMenu {
     /* 0x1456 */ u8 unk1456;
     /* 0x1457 */ u8 unk1457;
     /* 0x1458 */ u8 unk1458;
-    /* 0x1459 */ u8 unk1459;
+    /* 0x1459 */ u8 unit_view : 1;      /* bit 7: show the unit (ArmySlot) detail view */
+    u8 unk1459_lo : 7;
     /* 0x145A */ u8 unk145A[6];
 } CardMenu;                              /* size 0x1460 */
 GAME_STATIC_ASSERT(assert_sizeof_CardMenu, sizeof(CardMenu) == 0x1460);
@@ -135,5 +136,6 @@ void fn_800C4BF4(int alpha);
 void fn_800C4E98(int alpha);
 void fn_800C33F8(int id, int x, int y, int w, int h, u32 color);
 void fn_800C36D8(int slot, int x, int y, int w, int h, u32 color);
+void fn_800C551C(u8 alpha, u8 gray);
 
 #endif /* GAME_UNIT_800C204C_H */
