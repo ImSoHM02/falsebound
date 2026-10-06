@@ -159,7 +159,9 @@ void main(void) {
                 if (snapshot_valid) {
                     int level = fn_8009E1E8();
                     if (level > 0) {
-                        fn_8009FCE8(0, overlay_color_for(level));
+                        GXColor color = overlay_color_for(level);
+
+                        fn_8009FCE8(0, &color);
                     }
                 }
                 fn_80094E50();

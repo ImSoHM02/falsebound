@@ -642,22 +642,22 @@ void* fn_8002B888(void)
 
 void* fn_8002B86C(void)
 {
-    return (void*) (((u32) game_arena_base + 0x15213F) & ~0x1F);
+    return (void*) (((uintptr_t) game_arena_base + 0x15213F) & ~0x1F);
 }
 
 MissionScript* fn_8002B848(void)
 {
-    return (MissionScript*) ((((u32) game_arena_base + 0x15213F) & ~0x1F) + 0x61F & ~0x1F);
+    return (MissionScript*) ((((uintptr_t) game_arena_base + 0x15213F) & ~0x1F) + 0x61F & ~0x1F);
 }
 
 ScriptCmd* fn_8002B818(int index)
 {
-    return (ScriptCmd*) ((u32) fn_8002B848() + 0x130 + index * 0x10);
+    return (ScriptCmd*) ((uintptr_t) fn_8002B848() + 0x130 + index * 0x10);
 }
 
 void* fn_8002B7EC(void)
 {
-    return (void*) (((((((u32) game_arena_base + 0x15213F) & ~0x1F) + 0x61F) & ~0x1F) + 0x414F) & ~0x1F);
+    return (void*) (((((((uintptr_t) game_arena_base + 0x15213F) & ~0x1F) + 0x61F) & ~0x1F) + 0x414F) & ~0x1F);
 }
 
 u16 fn_8002B7DC(int index)
@@ -674,7 +674,7 @@ int fn_8002B758(MapScriptCtx* s)
 {
     u8 kind;
 
-    s->cmd = (ScriptCmd*) ((u32) fn_8002B848() + 0x130 + s->pc * 0x10);
+    s->cmd = (ScriptCmd*) ((uintptr_t) fn_8002B848() + 0x130 + s->pc * 0x10);
     kind = s->cmd->kind;
     if (kind == 0x4C) {
         return 0x4C6B;

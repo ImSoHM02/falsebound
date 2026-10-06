@@ -194,8 +194,8 @@ typedef struct GfxOT {
 /* A deferred call recorded in the command list (prim type 9): fn(arg) runs when the list is flushed. */
 typedef struct GfxCmd {
     GfxPrim hdr;
-    void (*fn)(u32);
-    u32 arg;
+    void (*fn)(uintptr_t);
+    uintptr_t arg; /* an integer or a pointer (fn_800996B8) */
 } GfxCmd; /* size 0x18 */
 
 /* The matrices the HUD layer shadows (0x801BBD74, 0x308 bytes). */
@@ -216,9 +216,9 @@ void fn_800A0020(s32 dither);
 void fn_800A0074(s32 size, s32 offs);     /* GXSetPointSize */
 void fn_800A00FC(s32 width, s32 offs);    /* fn_800A011C */
 void fn_800A011C(s32 width, s32 offs);    /* GXSetLineWidth */
-void fn_800A0300(u32 alpha);              /* fn_800A0320 */
+void fn_800A0300(uintptr_t alpha);        /* fn_800A0320 */
 void fn_800A0320(s32 alpha);              /* GXSetAlphaUpdate */
-void fn_800A0480(u32 color);              /* fn_800A04A0 */
+void fn_800A0480(uintptr_t color);        /* fn_800A04A0 */
 void fn_800A04A0(s32 color);              /* GXSetColorUpdate */
 void fn_800A0600(s32 stage, s32 ras, s32 tex); /* GXSetTevSwapMode */
 void fn_800A06A8(s32 table, GameSwap* sel);    /* GXSetTevSwapModeTable, NULL = identity */
@@ -283,13 +283,8 @@ s32 fn_8009FA6C(GfxPrim* prim, s32 mode);
 s32 fn_8009FAD4(GfxPrim* prim, s32 mtx);
 s32 fn_8009FB34(GfxPrim* prim, s32 bits);
 s32 fn_8009FB84(GXColor* color, f32 x, f32 y);
-/*
- * Defined as s32 fn_8009FCE8(s32 blend, GXColor* color) (NULL selects the default
- * colour). Declared without a parameter list because main() passes the colour
- * by value (the caller copies it to a stack temp and passes its address, which
- * is the same calling convention) and only matches that way.
- */
-s32 fn_8009FCE8();
+/* Full-screen overlay quad of the given colour (NULL selects the default colour). */
+s32 fn_8009FCE8(s32 blend, GXColor* color);
 void fn_8009FE20(void);
 
 /*

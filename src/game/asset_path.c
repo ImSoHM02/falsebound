@@ -11,8 +11,6 @@
 #include <game/sys_init.h>
 #include <string.h>
 
-int snprintf(char* s, size_t n, const char* format, ...);
-
 /* From game/card_data.c (not matched yet): picture id to archive member index (0xBB when unknown). */
 int fn_800A55C0(int id);
 
@@ -202,21 +200,21 @@ int fn_8008FDBC(TplPalette* tpl)
     if (tpl->magic != TPL_MAGIC) {
         return 0;
     }
-    tpl->descriptors = (TplDescriptor*)((u32)tpl->descriptors + (u32)tpl);
+    tpl->descriptors = (TplDescriptor*)((uintptr_t)tpl->descriptors + (uintptr_t)tpl);
     for (i = 0; i < tpl->count; i++) {
         TplDescriptor* d = &tpl->descriptors[i];
 
         if (d->image != NULL) {
-            d->image = (TplImage*)((u32)d->image + (u32)tpl);
+            d->image = (TplImage*)((uintptr_t)d->image + (uintptr_t)tpl);
             if (d->image->unpacked == 0) {
-                d->image->data = (void*)((u32)d->image->data + (u32)tpl);
+                d->image->data = (void*)((uintptr_t)d->image->data + (uintptr_t)tpl);
                 d->image->unpacked = 1;
             }
         }
         if (d->clut != NULL) {
-            d->clut = (TplClut*)((u32)d->clut + (u32)tpl);
+            d->clut = (TplClut*)((uintptr_t)d->clut + (uintptr_t)tpl);
             if (d->clut->unpacked == 0) {
-                d->clut->data = (void*)((u32)d->clut->data + (u32)tpl);
+                d->clut->data = (void*)((uintptr_t)d->clut->data + (uintptr_t)tpl);
                 d->clut->unpacked = 1;
             }
         }
@@ -510,7 +508,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
 
 void fn_80090654(DvdRequest* req, int ok)
 {
-    u8 kind = (u8)(u32)req->user;
+    u8 kind = (u8)(uintptr_t)req->user;
     int i;
     TplPalette* tpl;
 
@@ -537,7 +535,7 @@ int fn_80090724(u8 kind, void* dest)
     switch (kind) {
     case 0:
         if (fn_80092740(kind | 0x30000000 | 0x8000, 0, (char*)lbl_8018ADBC[1], dest, -1, 0, fn_80090654,
-                        (void*)kind) != NULL) {
+                        (void*)(uintptr_t)kind) != NULL) {
             return 1;
         }
         break;

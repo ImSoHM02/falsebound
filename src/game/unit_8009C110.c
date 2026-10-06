@@ -28,7 +28,6 @@
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 int rand(void);
-int snprintf(char* s, u32 n, const char* fmt, ...);
 
 /* One row of the debug menu: the value slot it edits (also the scene id for rows 0..10) and its Shift-JIS name. */
 typedef struct DebugMenuEntry {
@@ -162,8 +161,6 @@ void fn_800D1CEC(void);
 s32 fn_800D33C8(void);
 void fn_800D3480(void);
 void fn_800D34AC(s32 a);
-void fn_800D3834(void);
-s32 fn_800D797C(void);
 void fn_800CA714(u32 id);
 void fn_800AE710(s32 a, s32 b);
 void fn_800A71EC(s32 a);
@@ -185,9 +182,6 @@ void fn_800CA5B4(u8 a);
 void fn_800CA4F4(u8 a);
 s32 fn_800A7218(void);
 s32 fn_800A71DC(void);
-s32 fn_800D6FD8(s32 a);
-s32 fn_800D68E8(s32 a);
-s32 fn_800D5B54(s32 a);
 void fn_800CAB1C(s32 a, s32 b, s32 c);
 
 void fn_80025174(void);
@@ -1585,7 +1579,9 @@ void fn_8009C598(void)
                 level = fn_8009E1E8();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
-                    fn_8009FCE8(0, overlay_color_for(&base, level));
+                    GXColor color = overlay_color_for(&base, level);
+
+                    fn_8009FCE8(0, &color);
                 }
                 fn_8009F6DC(0, 1);
                 break;
@@ -1597,7 +1593,9 @@ void fn_8009C598(void)
                 level = fn_8009E1E8();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
-                    fn_8009FCE8(0, overlay_color_for(&base, level));
+                    GXColor color = overlay_color_for(&base, level);
+
+                    fn_8009FCE8(0, &color);
                 }
                 fn_8009F6DC(0, 1);
                 fn_800ADE38();
