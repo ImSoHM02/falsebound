@@ -26,6 +26,8 @@ Valid Z slots: 8, 9, 10, 20, 30, 34, 37, 39, 42, 47, 48, 61, 64, 68, 69, 71, 75,
 
 120 distinct functions. Heaviest by call count: `fn_800A99F4` (6,617), `fn_8009FAD4` (2,527), `fn_800A0BE4` (2,285), `rand` (1,591), `fn_8008FC84` (1,475), then `sin`/`cos`/`atan2`, the camera/model/gxstate/math wrappers, `fn_800A8684`/`fn_800A86A4` and `fn_800ACDB8`..`fn_800AD180`. The save/restore helpers (`_savegpr_*` etc.) are imported too; they live in the always-linked runtime.
 
+By unit: runtime 31, `gxstate.c` 19 (2D drawing), `model.c` 15, `camera.c` 13, battle unit (`effect.c` range) 10, `math.c` 6, `vec.c` 6, `light.c` 4, `mtx.c` 3, `effect_module.c` 2, `unit_8009C110.c` 2 (the debug overlay and debug-variable accessors `fn_8009E1C4`, `fn_8009E22C`), one each in `asset_path.c`, `card_data.c`, `unit_800A99F4.c`, `w_atan2.c`, `rand.c`, `s_cos.c`, `s_sin.c`, `mtxvec.c`, plus one outside any split. The battle-unit imports (`fn_800ACDB8`..`fn_800AD180`) are wrappers that resolve a battle handle with `fn_800AE47C`/`fn_800AE52C` and then pose or animate that monster's model through `model.c`. With no data references into `main.dol` either, the modules look like pure presentation: they draw, move the camera and animate models, and don't change game state directly (checked from the m2c drafts, 2026-10-07).
+
 **Functions with no `bl` caller in `main.dol` that the modules import** (they need `force_active` entries when their unit links, unless something in `main.dol` takes their address):
 
 - In `force_active` already: `fn_800930D8`, `fn_8009312C`, `fn_800933BC`, `fn_80093470` (camera), `fn_800A2894`, `fn_800A2A30` (math), `fn_80095D6C`, `fn_8009786C` (model), `fn_800A8684`, `fn_800A86A4` (effect_module).
@@ -33,9 +35,9 @@ Valid Z slots: 8, 9, 10, 20, 30, 34, 37, 39, 42, 47, 48, 61, 64, 68, 69, 71, 75,
 
 The scanner scripts (`relscan2.py`, `relimp.py`, `rel_imports.json`) are in the main checkout's gitignored `build/cw/rel_tools/`.
 
-## Splitting with dtk (later task)
+## Splitting with dtk
 
-Slice each valid slot into its own `.rel`, trimmed at `max(section ends, impOffset + impSize)`. There is no cross-module linking to model. Each module then needs its own dtk module config and splits.
+The modules are decompiled and matched (user decision 2026-10-07; the setup task and its checks are in `docs/matching-plan.md`, "Effect REL modules"). Slice each valid slot into its own `.rel`, trimmed at `max(section ends, impOffset + impSize)`, at build time from the user's disc. There is no cross-module linking to model. Each module then needs its own dtk module config and splits.
 
 ## Runtime behaviour (from `effect_module.c`)
 
@@ -46,4 +48,4 @@ Slice each valid slot into its own `.rel`, trimmed at `max(section ends, impOffs
 
 ## Static replacement for the PC port
 
-Provide a `(kind, id) -> {prolog, epilog, entry}` table, the 120 imports with the original ABI, per-slot 0x8000-byte work areas, `fn_800A8684`/`fn_800A86A4` (current arguments c and b), the command protocol (`cmd >= 0` create, -1 tick, -2 pause, -3 stop, result 5 done) and the state-machine semantics above, so the `main.dol` callers keep working. `OSLink`, `ICInvalidateRange` and the `.bss` allocation go away. Cost: about 233 modules of up to 28 KB of code each still to decompile (or to run through a recompiler).
+Provide a `(kind, id) -> {prolog, epilog, entry}` table, the 120 imports with the original ABI, per-slot 0x8000-byte work areas, `fn_800A8684`/`fn_800A86A4` (current arguments c and b), the command protocol (`cmd >= 0` create, -1 tick, -2 pause, -3 stop, result 5 done) and the state-machine semantics above, so the `main.dol` callers keep working. `OSLink`, `ICInvalidateRange` and the `.bss` allocation go away. Until a module is decompiled, the table maps it to a stub that reports finished (result 5) at once; decompiled modules plug in as they match. No translator or recompiler (user decision 2026-10-07).

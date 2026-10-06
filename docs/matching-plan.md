@@ -6,7 +6,7 @@ Status: **approved by the user (2026-10-04).** Start with step 1 (calibration), 
 
 - Game code: 29 units, 1,112 functions, about 470 KB. Region A is in `docs/game-splits-a.md` and region D in `docs/game-splits-d.md`.
 - Sound driver: 7 units, 76 functions (`docs/sound-splits.md`). It looks like C but is built with C++ exception handling. One unit, `sound/unit_800E2494.cpp`, already matches with the source given in that doc and can be added first.
-- Not yet covered: effect code in REL modules inside `effect/*_MODULE.MRG`, loaded with `OSLink`. It needs extraction, dtk module config and its own splits. Plan it after the main game code is underway.
+- Effect code in 233 REL modules inside `effect/*_MODULE.MRG`, loaded with `OSLink`: decompiled and matched like the rest (see "Effect REL modules" below).
 
 ## Steps
 
@@ -35,6 +35,18 @@ The port does not wait for a 100% match. Functionally equivalent C is enough for
   4. List what else blocks booting: REL effect modules to link statically, SDK calls Aurora lacks, EFB copies and render-to-texture.
 - **Where:** all spike code goes under `port/` (the decomp and the port become separate repos later; see the repo rules in `CLAUDE.md`).
 - **Output:** a short report with the decisions for the user to approve, plus any rules the decomp workers should follow from then on (for example, avoiding assumptions that break on 64-bit). Port-layer code is reviewed by the user before merge (`CLAUDE.md`).
+
+## Effect REL modules (user decision, 2026-10-07)
+
+The 233 effect modules (about a million PowerPC instructions, roughly three times `main.dol`; facts in `docs/rel-modules.md`) are decompiled and matched with dtk like the rest of the game. No PPC-to-C translator, interpreter or recompiler: static recompilation stays out of scope (`CLAUDE.md`). This replaces recommendation (c) of the port spike.
+
+1. **Setup** (one `decomp-worker`; the orchestrator applies the config changes it proposes):
+   - A script in `tools/` that cuts each valid slot out of `B_MODULE.MRG` and `Z_MODULE.MRG` on the user's disc at build time into its own `.rel` (trimmed as described in `docs/rel-modules.md`). Nothing extracted is committed.
+   - dtk module configs and splits for 3-5 sample modules: a small one, the largest (28 KB of `.text`), one with paired-single code, and at least one from each archive.
+   - Proof that a module rebuilt from C (`dtk rel make`) is byte-identical to the sliced original. Check first how dtk reproduces the header's junk `nameOffset`/`nameSize` and the module ids.
+   - At least one sample module fully matched, to settle its compiler and flags.
+2. **Matching:** one module per worker (one source file per agent), alongside or after the `main.dol` game units, inside the 4-5 worker cap. All modules share the command protocol, the work-area layout and the same 120 imports, so record shared types in `include/game/` as they are found; later modules should go faster than the first. Do the effects seen most often first.
+3. **Port meanwhile:** the port's effect loader maps every module not yet decompiled to a stub that reports finished (result 5) at once. Battles then run without that effect's visuals and probably without the attack animations it drives. Decompiled modules plug into the `(kind, id)` table as they match. To check before relying on it: whether battle code uses an effect's result beyond "finished" (`fn_800A879C`).
 
 ## Inputs for workers
 
