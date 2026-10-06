@@ -91,7 +91,8 @@ typedef struct CardMenu {
     u8 unk1459_b6 : 1;
     u8 unk1459_b5 : 1;
     u8 hint_view : 1;      /* bit 4: draw the hint line of the formation page */
-    u8 unk1459_lo : 4;
+    u8 hint_b3 : 1;        /* bit 3: draw the ranking page (fn_800C5910) */
+    u8 unk1459_lo : 3;
     /* 0x145A */ u8 unk145A[6];
 } CardMenu;                              /* size 0x1460 */
 GAME_STATIC_ASSERT(assert_sizeof_CardMenu, sizeof(CardMenu) == 0x1460);
@@ -142,5 +143,6 @@ void fn_800C551C(u8 alpha, u8 gray);
 void fn_800C5910(u8 alpha);
 void fn_800C5CC0(int x, int y, int row, int kind, int alpha);
 void fn_800C5ED0(u8 alpha);
+void fn_800C62EC(void);
 
 #endif /* GAME_UNIT_800C204C_H */

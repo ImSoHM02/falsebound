@@ -21,6 +21,184 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C62EC(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int rev = 0;
+    int two = 0;
+    int page = 1;
+    u8 mode;
+    u8 t;
+
+    if ((m->mode[0] <= 2 && m->mode[1] <= 2) || (m->mode[0] >= 3 && m->mode[0] < 8 && m->mode[1] >= 3 && m->mode[1] < 8)) {
+        if (m->mode[0] < m->mode[1]) {
+            rev = 1;
+        }
+        two = 1;
+        page = 0;
+    }
+    if (m->mode[0] >= 8 || m->mode[1] >= 8) {
+        two = 1;
+        page = 0;
+    }
+    while (page >= 0) {
+        mode = m->mode[page];
+        t = m->unk1451;
+        if (page != 0 || rev != 0) {
+            t = 0x80 - m->unk1451;
+            if (rev != 0) {
+                mode = m->mode[1];
+            }
+        }
+        switch (mode) {
+        case 0:
+        case 1:
+        case 2:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12: {
+            u8 col = t;
+            u8 b1 = t;
+            u8 b2 = 0x80;
+            u8 b3 = 0;
+            u8 b4 = 0;
+
+            if (two != 0) {
+                switch (mode) {
+                case 0:
+                    b2 = 0x80;
+                    b4 = 0x80 - t;
+                    b3 = 0;
+                    break;
+                case 1:
+                    col = 0x80;
+                    b1 = 0x80;
+                    b2 = 0x80 - ((t >> 1) & 0x7F);
+                    b3 = 0;
+                    b4 = 0;
+                    break;
+                case 2:
+                    col = 0x80;
+                    b1 = 0x80;
+                    b2 = 0x40;
+                    b3 = 0;
+                    b4 = 0;
+                    break;
+                case 8:
+                    col = 0x80;
+                    b1 = 0x80;
+                    b2 = 0x80;
+                    b3 = 0;
+                    b4 = 0;
+                    break;
+                case 9:
+                case 10:
+                    col = 0x80;
+                    b1 = 0x80;
+                    b2 = 0x80;
+                    b3 = 0;
+                    b4 = 0;
+                    break;
+                case 11:
+                    b3 = t;
+                    col = 0;
+                    b1 = 0;
+                    b2 = 0x80;
+                    b4 = 0;
+                    break;
+                case 12:
+                    b4 = t;
+                    b3 = 0x80 - t;
+                    col = 0;
+                    b1 = 0;
+                    b2 = 0x80;
+                    break;
+                }
+            }
+            fn_800C2F24(0, 3, 0, col | 0x80808000, 352.0f, 16.0f, -1.0f, -1.0f, 0.0f, 0.0f, 224.0f, 64.0f);
+            if (b1 != 0) {
+                fn_800C551C(b1, b2);
+            }
+            if (b3 != 0) {
+                fn_800C5ED0(b3);
+            }
+            if (m->hint_b3 && b4 != 0) {
+                fn_800C5910(b4);
+            }
+            break;
+        }
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7: {
+            u8 col = t;
+            u8 a1 = t;
+            u8 a2 = 0;
+            u8 a3 = 0;
+            u8 a4 = 0;
+            u32 color;
+
+            if (two != 0) {
+                switch (mode) {
+                case 4:
+                    a2 = t;
+                    a1 = 0x80 - t;
+                    col = 0x80;
+                    a3 = 0;
+                    a4 = 0;
+                    break;
+                case 5:
+                    a3 = t;
+                    a2 = 0x80 - t;
+                    col = 0x80;
+                    a1 = 0;
+                    a4 = 0;
+                    break;
+                case 6:
+                    a4 = t;
+                    a1 = 0x80 - t;
+                    col = 0x80;
+                    a2 = 0;
+                    a3 = 0;
+                    break;
+                case 7:
+                    col = 0x80;
+                    a2 = 0;
+                    a1 = 0;
+                    a3 = 0;
+                    a4 = 0x80;
+                    break;
+                }
+            }
+            color = col | 0x80808000;
+            fn_800C2F24(0, 3, 0, color, 352.0f, 16.0f, -1.0f, -1.0f, 0.0f, 64.0f, 224.0f, 128.0f);
+            fn_800C2D4C(0xD6, 0x40, 0x1E0, 0x168, color);
+            fn_800C36D8(m->cur, 0x130, 0x168, 0x88, 0x68, color);
+            if (a2 != 0) {
+                fn_800C4E98(a2);
+            }
+            if (a1 != 0) {
+                fn_800C3DE4(a1);
+            }
+            if (a3 != 0) {
+                fn_800C3B70(m->list[m->unk144A + (m->unk1449 + m->unk144B) * 3], a3);
+            }
+            if (a4 != 0) {
+                fn_800C48C8(a4);
+                fn_800C4BF4(a4);
+                fn_800C49FC(a4);
+                fn_800C4250(a4);
+            }
+            break;
+        }
+        }
+        page--;
+    }
+}
+
 void fn_800C5ED0(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
