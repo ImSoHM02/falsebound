@@ -10,6 +10,7 @@
 #include <game/card.h>
 #include <game/card_data.h>
 #include <game/marshal.h>
+#include <game/pad.h>
 #include <game/text.h>
 #include <game/unit_80026718.h>
 #include <game/unit_800A9AB8.h>
@@ -19,6 +20,78 @@ CardMenu lbl_801BFC00;
 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
+
+void fn_800C3B70(int id, u8 alpha)
+{
+    CardMenu* m = &lbl_801BFC00;
+    ArmySlot a;
+    int name;
+    int desc;
+    Formation* f;
+    int i;
+    int y2;
+    ArmySlotMonster* mon = a.monster;
+    ArmySlotMonster* p;
+
+    f = fn_800A6A88(m->side, m->cur);
+
+    name = -1;
+    desc = -1;
+    if (f != NULL) {
+        a.id = (m->side << 4) | m->cur;
+        a.marshal_def = fn_800A568C(f->marshal);
+        a.marshal_rec = fn_800A6BF0(m->side, m->cur);
+        fn_800A5958(1, a.marshal_def, a.marshal_rec, &a.marshal);
+        mon->def = fn_800A58D4(id);
+        mon->roster = fn_800A6C94(m->side, id);
+        fn_800A5CFC(1, m->side, a.marshal_def, a.marshal_rec, &a.marshal.level, mon->def, mon->roster, &mon->stats);
+        mon->id = id;
+        p = mon + 1;
+        for (i = 1; i < ARMY_MONSTERS; i++, p++) {
+            p->def = NULL;
+            p->roster = NULL;
+            fn_80090918(&p->stats, 0, sizeof(MonsterStats));
+            p->id = MONSTER_NONE;
+        }
+
+        fn_800293D0(&a, 0x10, 0x10, 0, m->unk1443, alpha);
+        fn_800C21E0(mon, m->unk1443, m->unk144C, &name, &desc);
+        if (name >= 0 && desc >= 0 && m->mode[0] == 5) {
+            int t = m->unk144D + 0x10;
+
+            m->unk144D = t < 0x80 ? t : 0x80;
+        } else {
+            int t = m->unk144D - 0x10;
+
+            m->unk144D = t > 0 ? t : 0;
+        }
+        if (m->unk144D != 0) {
+            fn_800C204C(m->unk1443, m->unk144C, name, desc, m->unk144D);
+        }
+        fn_80026D88(0, 0x18, 0x102, 0x18, 0x50, alpha);
+        if (fn_800A9F10(0) == 0) {
+            y2 = m->unk144C * 0x1C + 0xFE;
+            fn_800AA404(0, m->rect[3].x + 2, m->rect[3].y + 2, m->rect[3].w - 4, m->rect[3].h - 4, 0x18, y2 + 2, 0x108, 0x1C,
+                        alpha | 0x808000);
+            m->rect[3].x = 0x16;
+            m->rect[3].y = y2;
+            m->rect[3].w = 0x10C;
+            m->rect[3].h = 0x20;
+        }
+    }
+}
+
+int fn_800C3AC8(int id, int x, int y, u32 color)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int held;
+
+    held = fn_80092C84(0, 0, 0x400) != 0;
+    if (fn_800A7814(lbl_801BFC00.side, id) == 0 && fn_800A7550(lbl_801BFC00.side, id) == 0) {
+        return 0;
+    }
+    return fn_800C3770(id, held, x, y, 0x50, 0x50, color);
+}
 
 int fn_800C3770(int id, int page, int x, int y, int w, int h, u32 color)
 {

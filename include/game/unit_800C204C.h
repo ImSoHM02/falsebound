@@ -38,6 +38,11 @@ typedef struct CardMenuRow {
 } CardMenuRow;                   /* size 0xC */
 GAME_STATIC_ASSERT(assert_sizeof_CardMenuRow, sizeof(CardMenuRow) == 0xC);
 
+/* A selection rectangle in screen pixels (the HUD selection-rectangle animator takes it as its "from" box). */
+typedef struct CardMenuRect {
+    s32 x, y, w, h;
+} CardMenuRect;
+
 #define CARD_MENU_PAGES 8
 #define CARD_MENU_ROWS 4
 
@@ -50,7 +55,9 @@ typedef struct CardMenu {
     /* 0x0000 */ MonsterStats stats[ROSTER_COUNT]; /* computed stats of every roster monster, by monster id (fn_800C3770) */
     /* 0x11FA */ u8 pad_11FA[2];
     /* 0x11FC */ TextBlock text;         /* four pages of message slots (fn_800C2944) */
-    /* 0x12FC */ u8 unk12FC[0x1378 - 0x12FC];
+    /* 0x12FC */ CardMenuRect rect[5];   /* selection rectangles: where the animated cursor (fn_800AA404) is now */
+    /* 0x134C */ s32 unk134C[10];
+    /* 0x1374 */ s32 unk1374;
     /* 0x1378 */ u8 list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
     /* 0x1429 */ u8 skill_seen[8];       /* bit set of skill card ids (id / 8, id % 8) */
     /* 0x1431 */ u8 unk1431;
@@ -86,6 +93,8 @@ typedef struct CardMenu {
 GAME_STATIC_ASSERT(assert_sizeof_CardMenu, sizeof(CardMenu) == 0x1460);
 GAME_STATIC_ASSERT(assert_CardMenu_pad_11FA, GAME_OFFSETOF(CardMenu, pad_11FA) == 0x11FA);
 GAME_STATIC_ASSERT(assert_CardMenu_text, GAME_OFFSETOF(CardMenu, text) == 0x11FC);
+GAME_STATIC_ASSERT(assert_CardMenu_rect, GAME_OFFSETOF(CardMenu, rect) == 0x12FC);
+GAME_STATIC_ASSERT(assert_CardMenu_unk1374, GAME_OFFSETOF(CardMenu, unk1374) == 0x1374);
 GAME_STATIC_ASSERT(assert_CardMenu_list, GAME_OFFSETOF(CardMenu, list) == 0x1378);
 GAME_STATIC_ASSERT(assert_CardMenu_skill_seen, GAME_OFFSETOF(CardMenu, skill_seen) == 0x1429);
 GAME_STATIC_ASSERT(assert_CardMenu_unk1432, GAME_OFFSETOF(CardMenu, unk1432) == 0x1432);
@@ -103,6 +112,8 @@ void fn_800C23A4(void);
 int fn_800C4530(int style, int msg, u32 c0, u32 c1, f32 x, f32 y, f32 sx, f32 sy, f32 sp, f32 w, f32 h);
 void fn_800C3EFC(int msg, int x, int y, int w, int h, u32 color, int unk);
 void fn_800C5910(int alpha);
+int fn_800C3AC8(int id, int x, int y, u32 color);
+void fn_800C3B70(int id, u8 alpha);
 int fn_800C3770(int id, int page, int x, int y, int w, int h, u32 color);
 void fn_800C323C(int sub, int x, int y, int w, int h, u32 color);
 void fn_800C3514(int sub, int x, int y, int w, int h, u32 color);
