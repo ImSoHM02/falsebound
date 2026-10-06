@@ -74,11 +74,11 @@ void fn_80009414(void)
     base = &g_map_units[2][g->menu_base];
     c.a = d.a = g->menu_alpha_a;
     if (TestBit(g->menu_state, 20)) {
-        g->unkDEC |= 2;
-        g->sel_prev[0] = g->sel_cur[0];
-        g->sel_prev[1] = g->sel_cur[1];
-        g->sel_prev[2] = g->sel_cur[2];
-        g->sel_prev[3] = g->sel_cur[3];
+        g->cursor.flags |= 2;
+        g->cursor.ix = g->cursor.jx;
+        g->cursor.iy = g->cursor.jy;
+        g->cursor.iw = g->cursor.jw;
+        g->cursor.ih = g->cursor.jh;
         g->unk8++;
         g->menu_slot = 0;
         g->unkC47 = 0;
@@ -95,7 +95,7 @@ void fn_80009414(void)
             g->menu_state |= 0x200000;
             break;
         case 3:
-            g->unkE57 = 0;
+            g->cursor.trail.color.a = 0;
             g->menu_state |= 0x200000;
             break;
         case 4:

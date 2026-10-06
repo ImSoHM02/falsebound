@@ -25,6 +25,7 @@
 #include <dolphin/mtx.h>
 #include <game/card.h>
 #include <game/hud_fx.h>
+#include <game/unit_8002D674.h>
 #include <game/marshal.h>
 
 #define MAP_UNITS_PER_SIDE 8
@@ -292,7 +293,9 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[0xC34 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x5F0 */ u32 unk5F0;       /* flags word of a HUD widget: bit 0 active, bit 14 */
+    /* 0x5F4 */ u8 unk5F4[0xC34 - 0x5F4];
     /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
     /* 0xC38 */ u32 unkC38;
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (fn_80008D10 counts them) */
@@ -302,12 +305,19 @@ typedef struct MapScene {
     /* 0xC46 */ u8 menu_slot;      /* garrison slot of that base (MapNode.garrison[]) */
     /* 0xC47 */ u8 unkC47;
     /* 0xC48 */ u8 menu_mon;       /* monster (0..2) of the selected unit, mapped by fn_8002CD64 */
-    /* 0xC49 */ u8 unkC49;
+    /* 0xC49 */ u8 list_alpha;    /* alpha of the garrison list screen (fn_8000BBA8) */
     /* 0xC4A */ u8 menu_alpha_a;   /* alpha (0..0x80) of the menu window text, faded in/out by fn_80009414 */
     /* 0xC4B */ u8 menu_alpha_b;
     /* 0xC4C */ u8 menu_alpha_c;   /* alpha of the gold counter */
     /* 0xC4D */ u8 menu_alpha_d;   /* alpha of the item counter */
-    /* 0xC4E */ u8 unkC4E[0xC70 - 0xC4E];
+    /* 0xC4E */ u8 list_alpha_b;  /* blink alpha of the unit list's selection marks */
+    /* 0xC4F */ u8 unkC4F;
+    /* 0xC50 */ s32 list_x;        /* rectangle of the garrison list screen */
+    /* 0xC54 */ s32 list_y;
+    /* 0xC58 */ s32 list_w;
+    /* 0xC5C */ s32 list_h;
+    /* 0xC60 */ f32 list_anim;     /* slide phase of that screen */
+    /* 0xC64 */ u8 unkC64[0xC70 - 0xC64];
     /* 0xC70 */ s32 win_x;         /* rectangle of the menu window (pixels) */
     /* 0xC74 */ s32 win_y;
     /* 0xC78 */ s32 win_w;
@@ -316,16 +326,17 @@ typedef struct MapScene {
     /* 0xC84 */ u8 unkC84[4];
     /* 0xC88 */ f32 win_anim_x;    /* animation phases stepped by fn_8002CBFC / fn_8002CB6C */
     /* 0xC8C */ f32 win_anim_y;
-    /* 0xC90 */ u8 unkC90[0xD10 - 0xC90];
+    /* 0xC90 */ Sprite2D unit_icon;   /* class icon of the unit list (fn_8000BBA8) */
+    /* 0xCCC */ u8 unkCCC[4];
+    /* 0xCD0 */ Sprite2D portrait;    /* monster portrait of the unit list */
+    /* 0xD0C */ u8 unkD0C[4];
     /* 0xD10 */ Sprite2D menu_sprite; /* sprite the menu draws its icons with (fn_8002B1D4) */
-    /* 0xD4C */ u8 unkD4C[0xDEC - 0xD4C];
-    /* 0xDEC */ u32 unkDEC;
-    /* 0xDF0 */ u8 unkDF0[0xE04 - 0xDF0];
-    /* 0xE04 */ u32 sel_prev[4];
-    /* 0xE14 */ u32 sel_cur[4];
-    /* 0xE24 */ u8 unkE24[0xE57 - 0xE24];
-    /* 0xE57 */ u8 unkE57;
-    /* 0xE58 */ u8 unkE58[0x10E8 - 0xE58];
+    /* 0xD4C */ u8 unkD4C[4];
+    /* 0xD50 */ HubBar hp_bar;        /* gauge bar (fn_8002B388) */
+    /* 0xD9C */ HudTrail trail;       /* ribbon of the list frame (fn_8002A048) */
+    /* 0xDD4 */ Vec trail_pts[2];
+    /* 0xDEC */ HudFrame cursor;      /* selection frame: ix..ih is where it was, jx..jh where it goes (fn_800088DC steps x..h toward it) */
+    /* 0xE98 */ u8 unkE98[0x10E8 - 0xE98];
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];

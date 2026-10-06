@@ -151,52 +151,6 @@ typedef struct HudPolyline {
     /* 0x14 */ Vec* pts;
 } HudPolyline;
 
-/*
- * A textured ribbon through count points (fn_8002A048 draws it directly, fn_8002A350 through a view
- * matrix). Bit 28 of flags scrolls the texture along the ribbon (phase advances by 0.1 per frame unless
- * bit 29 freezes it).
- */
-typedef struct HudTrail {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u32 draw_count;
-    /* 0x08 */ GameTexBuf* tex;
-    /* 0x0C */ u16 count;
-    /* 0x0E */ u8 width;
-    /* 0x0F */ u8 blend;
-    /* 0x10 */ u8 group;   /* image lookup arguments of fn_8008FC84(group, index, sub) */
-    /* 0x11 */ u8 index;
-    /* 0x12 */ u8 pad12[2];
-    /* 0x14 */ s32 sub;
-    /* 0x18 */ f32 length;  /* distance covered by one texture repeat */
-    /* 0x1C */ f32 phase;   /* v offset of the scroll */
-    /* 0x20 */ f32 u0;
-    /* 0x24 */ f32 v0;
-    /* 0x28 */ f32 u1;
-    /* 0x2C */ f32 v1;
-    /* 0x30 */ GXColor color;
-    /* 0x34 */ Vec* pts;
-} HudTrail;
-
-/*
- * A rectangle outline made of a HudTrail through five corner points
- * (fn_80029CB4 builds it, fn_80029C1C moves it and draws the trail). x, y, w, h are the pixel
- * position (centre-origin x, y) as floats, and the original integers are kept twice.
- */
-typedef struct HudFrame {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u32 draw_count;
-    /* 0x08 */ f32 x;
-    /* 0x0C */ f32 y;
-    /* 0x10 */ f32 w;
-    /* 0x14 */ f32 h;
-    /* 0x18 */ int ix, iy, iw, ih;
-    /* 0x28 */ int jx, jy, jw, jh;
-    /* 0x38 */ HudTrail trail;
-    /* 0x70 */ Vec pts[5];
-} HudFrame; /* size 0xAC */
-GAME_STATIC_ASSERT(assert_HudFrame_trail, GAME_OFFSETOF(HudFrame, trail) == 0x38);
-GAME_STATIC_ASSERT(assert_HudFrame_pts, GAME_OFFSETOF(HudFrame, pts) == 0x70);
-
 /* Four-vertex quad with colour, texture coordinate and position per vertex (flags 0x886); size 0x78. */
 typedef struct HudQuadCT {
     /* 0x00 */ u32 tag : 8;     /* 0x78 */
