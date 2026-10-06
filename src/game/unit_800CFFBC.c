@@ -1,0 +1,1547 @@
+/*
+ * Event script player: byte-code scripts that open dialogue windows, show
+ * pictures, fade the screen, load models and effects, move the camera and play
+ * sounds and movies (see unit_800CFFBC.h). One script runs at a time; its state
+ * is the single EvtState at 0x801D10B8.
+ *
+ * Built with -inline off,deferred and the functions in descending address
+ * order: the rodata templates of the locals are created at parse time, i.e. in
+ * reverse function order, and the float and string pool follows in code order.
+ */
+#include <game/unit_800CFFBC.h>
+
+#include <game/asset_path.h>
+#include <game/camera.h>
+#include <game/dvd_file.h>
+#include <game/effect_module.h>
+#include <game/gxstate.h>
+#include <game/light.h>
+#include <game/model.h>
+#include <game/pad.h>
+#include <game/sound_if.h>
+#include <game/sys_init.h>
+#include <game/text.h>
+#include <game/unit_8009C110.h>
+#include <game/unit_800A9AB8.h>
+
+/* The script bytes and the table of script offsets: rodata of the neighbouring unit (see the header). */
+extern u8 lbl_8017AFE8[];
+extern u16 lbl_8017AF80[];
+
+/* From other game units (not matched yet); move to their headers later. */
+int fn_8009C110(int which); /* unit_8009C110.c: scene getter (1: current scene) */
+
+/* The script commands (the handler table lbl_8018CD40 is indexed by the first byte of a command). */
+u8* fn_800D2044(u8* pc, int* wait);
+u8* fn_800D2070(u8* pc, int* wait);
+u8* fn_800D20A8(u8* pc, int* wait);
+u8* fn_800D20B4(u8* pc, int* wait);
+u8* fn_800D20E4(u8* pc, int* wait);
+u8* fn_800D2134(u8* pc, int* wait);
+u8* fn_800D215C(u8* pc, int* wait);
+u8* fn_800D21D0(u8* pc, int* wait);
+u8* fn_800D2218(u8* pc, int* wait);
+u8* fn_800D2258(u8* pc, int* wait);
+u8* fn_800D22A0(u8* pc, int* wait);
+u8* fn_800D22DC(u8* pc, int* wait);
+u8* fn_800D24BC(u8* pc, int* wait);
+u8* fn_800D2684(u8* pc, int* wait);
+u8* fn_800D2814(u8* pc, int* wait);
+u8* fn_800D286C(u8* pc, int* wait);
+u8* fn_800D2960(u8* pc, int* wait);
+u8* fn_800D2A48(u8* pc, int* wait);
+u8* fn_800D2AD4(u8* pc, int* wait);
+u8* fn_800D2F30(u8* pc, int* wait);
+u8* fn_800D2FA0(u8* pc, int* wait);
+
+/* 16-bit big-endian value at p[i], p[i + 1]. */
+#define EVT_U16(p, i) ((u16)(((p)[i] << 8) | (p)[(i) + 1]))
+#define EVT_S16(p, i) ((s16)(((p)[i] << 8) | (p)[(i) + 1]))
+
+/* Ids of the 51 scripts, as category * 10000 + number (a message or movie id). */
+static const u32 evt_ids[EVT_SCRIPT_COUNT] = {
+    0x00000000, 0x000186A0, 0x00989680, 0x00B87A9A,
+    0x00B87AA4, 0x00E52FE0, 0x01038D50, 0x015EF3C0,
+    0x017ED7D0, 0x018CBA8A, 0x019C23D0, 0x019C4AE0,
+    0x019C71F0, 0x019C71FA, 0x019C9900, 0x01AB3F00,
+    0x01C9C380, 0x01D38780, 0x01D471E0, 0x01DD7290,
+    0x01DD729A, 0x01DEF944, 0x01E07FD0, 0x01E73690,
+    0x01ECB4D0, 0x01ECDBEA, 0x01EE8990, 0x01EEB0A0,
+    0x01EED7B0, 0x01EED7BA, 0x01EEFEC0, 0x01EFE920,
+    0x03938700, 0x03A169B0, 0x03A2F050, 0x04C63AA0,
+    0x04C63AAA, 0x04C63AB4, 0x00A1E55A, 0x00A36C04,
+    0x00F44B10, 0x00F44B1A, 0x00F47220, 0x01038D5A,
+    0x01328C90, 0x055D4A80, 0x055D4A81, 0x055D4A82,
+    0x055D4A83, 0x055D4A84, 0x055D4A85,
+};
+
+/* Default top-left corners of the three portrait windows. */
+static const s16 evt_win_pos[3][2] = { { 0x10, 0x170 }, { 0x10, 0xC0 }, { 0x10, 0x10 } };
+
+/* Model ids of the 24 loose-file models the load command can name (command kind 0, slot >= 0x14). */
+static const u16 evt_model_ids[24] = {
+    0x07D0, 0x07D1, 0x0834, 0x0898, 0x0899, 0x08FC, 0x0960, 0x0A28,
+    0x0A8C, 0x0AF0, 0x0B54, 0x0B55, 0x0B56, 0x0BB8, 0x0BB9, 0x0BBA,
+    0x0C80, 0x0C81, 0x0CE4, 0x0E74, 0x0E75, 0x0ED8, 0x0F3C, 0x125C,
+};
+
+EvtState lbl_801D10B8;
+
+/* The script commands, indexed by the first byte of a command. */
+EvtCmdFn lbl_8018CD40[21] = {
+    fn_800D2FA0, fn_800D2F30, fn_800D2AD4, fn_800D2A48, fn_800D2960, fn_800D286C, fn_800D2814,
+    fn_800D2684, fn_800D24BC, fn_800D22DC, fn_800D22A0, fn_800D2258, fn_800D2218, fn_800D21D0,
+    fn_800D215C, fn_800D2134, fn_800D20E4, fn_800D20B4, fn_800D20A8, fn_800D2070, fn_800D2044,
+};
+
+/* Archive member offsets (word i is the start of member i, the next word its end). */
+u32 lbl_8018CD94[25] = {
+    0x00000000, 0x00001BC0, 0x00027D60, 0x000714E0,
+    0x00129000, 0x00131960, 0x0017D240, 0x001B6620,
+    0x001DC6E0, 0x00208B80, 0x00241F60, 0x0024BF00,
+    0x00264060, 0x0026EF00, 0x00278EC0, 0x002BCA40,
+    0x002C7EE0, 0x002DCEE0, 0x00309460, 0x0033E060,
+    0x0035B5C0, 0x0037B340, 0x003AF940, 0x003ECB20,
+    0x0040A3C0,
+};
+u32 lbl_8018CDF8[10] = {
+    0x00000000, 0x00025840, 0x0004B080, 0x000708C0,
+    0x00096100, 0x000BB940, 0x000E1180, 0x001069C0,
+    0x0012C200, 0x001D5140,
+};
+
+int fn_800D378C(u32 id)
+{
+    int i;
+
+    for (i = 0; i < EVT_SCRIPT_COUNT; i++) {
+        if (id == evt_ids[i]) {
+            break;
+        }
+    }
+    if (i >= EVT_SCRIPT_COUNT) {
+        return 0;
+    }
+    return fn_800D34AC(i);
+}
+
+int fn_800D34AC(int index)
+{
+    EvtState* g = &lbl_801D10B8;
+    EvtWindow* w = g->win;
+    const s16* pos;
+    EvtModel* m;
+    u32 u;
+    int i;
+
+    if (index >= EVT_SCRIPT_COUNT) {
+        return 0;
+    }
+    fn_80090918(g, 0, 0x1D4);
+    g->script = index;
+    g->pc = lbl_8017AFE8 + lbl_8017AF80[index >= 0 ? index + 1 : 0];
+    pos = evt_win_pos[0];
+    for (i = 0; i < EVT_WINDOW_COUNT; i++, w++, pos += 2) {
+        if (i < 3) {
+            w->x = pos[0];
+            w->y = pos[1];
+        } else {
+            w->x = 0;
+            w->y = 0;
+        }
+        w->text = 0xFFFF;
+        w->old_text = 0xFFFF;
+        w->face = 0xFF;
+        w->old_face = 0xFF;
+        w->wide = 0;
+        w->closing = 0;
+        w->wrap = 1;
+        w->kind = 5;
+        w->color[0] = 0x80;
+        w->color[1] = 0x80;
+        w->color[2] = 0x80;
+    }
+    for (i = 0; i < EVT_SCREEN_COUNT; i++) {
+        g->screen[i].kind = 0xFF;
+        g->screen[i].sub = 0xFF;
+        g->screen[i].index = 0xFF;
+    }
+    for (i = 0; i != EVT_MODEL_COUNT; i++) {
+        g->model[i].kind = 3;
+        g->model[i].id = 0xFF;
+        g->model[i].arg = 0xFF;
+        g->model[i].handle = 0xFF;
+    }
+    for (i = 0; i < EVT_MODEL_COUNT; i++) {
+        g->anim[i] = 0xFF;
+    }
+    g->arena = (uintptr_t) game_arena_base + 0xD38000;
+    g->sel = 0xFF;
+    fn_800ACC30(1, -1, -1, -1, -1);
+    fn_800ACC30(2, -1, -1, -1, -1);
+    return fn_800D33C8();
+}
+
+int fn_800D3480(void)
+{
+    if (lbl_801D10B8.pc == NULL) {
+        return 0;
+    }
+    lbl_801D10B8.pc = NULL;
+    return 1;
+}
+
+int fn_800D33C8(void)
+{
+    EvtState* g = &lbl_801D10B8;
+    u8* next;
+    int wait;
+
+    if (g->pc == NULL) {
+        return 0;
+    }
+    for (;;) {
+        next = lbl_8018CD40[*g->pc](g->pc + 1, &wait);
+        switch (wait) {
+        case 0:
+            g->pc = next;
+            continue;
+        case 1:
+            g->pc = next;
+            return 1;
+        case 2:
+            return 1;
+        default:
+            return 0;
+        }
+    }
+}
+
+u8* fn_800D2FA0(u8* pc, int* wait)
+{
+    EvtState* g = &lbl_801D10B8;
+    u8 kind = pc[0];
+    u8 sub = pc[1];
+    u16 id = EVT_U16(pc, 2);
+    int i;
+    u32 start;
+    u32 size;
+
+    *wait = 0;
+    switch (kind) {
+    case 0: {
+        u8 slot = sub;
+
+        fn_80096F14(slot, 1);
+        fn_80096D20(slot, 0);
+        fn_80096CCC(slot, 0);
+        fn_80095584(slot, NULL);
+        fn_80095C74(slot, NULL);
+        fn_80095B90(slot, NULL);
+        fn_80095B0C(slot, NULL);
+        fn_80095A88(slot, NULL);
+        fn_80095A0C(slot, 0, NULL);
+        fn_8009590C(slot, 4, NULL);
+        fn_80096B38(slot, 0);
+        fn_800966B8(slot, 0);
+        fn_80096630(slot, 1);
+        fn_8009660C(slot, -1.0f);
+        if (slot >= 0x14) {
+            if (lbl_8018AD90.mode != 0) {
+                if (id >= 0x18) {
+                    return NULL;
+                }
+                start = lbl_8018CD94[id];
+                size = lbl_8018CD94[id + 1] - start;
+                fn_8009BC54(slot, 0x270F);
+                g->arena -= size;
+                if (g->arena < (uintptr_t) game_arena_base + 0xB68000) {
+                    return NULL;
+                }
+                fn_8009B2C8(slot, "Model/SCENE.MRG", (void*) g->arena, size, start);
+            } else {
+                fn_8009B414(slot, evt_model_ids[id]);
+            }
+        } else {
+            fn_8009B414(slot, id);
+        }
+        break;
+    }
+    case 1:
+    case 2:
+    case 3:
+    case 5:
+    case 6:
+        fn_8009005C(kind - 1, sub, id);
+        break;
+    case 4:
+        if (lbl_8018AD90.mode != 0) {
+            int n;
+
+            switch (id) {
+            case 0x17:
+                n = 0;
+                break;
+            case 0x19:
+                n = 1;
+                break;
+            case 0x65:
+                n = 2;
+                break;
+            case 0xCA:
+                n = 3;
+                break;
+            case 0xCB:
+                n = 4;
+                break;
+            case 0xCC:
+                n = 5;
+                break;
+            case 0xCD:
+                n = 6;
+                break;
+            case 0xCE:
+                n = 7;
+                break;
+            case 0x190:
+                n = 8;
+                break;
+            default:
+                return NULL;
+            }
+            if (n >= 9) {
+                return NULL;
+            }
+            for (i = 0; i < 0x14; i++) {
+                fn_8009BC54(i + 0x14, 0x270F);
+            }
+            start = lbl_8018CDF8[n];
+            size = lbl_8018CDF8[n + 1] - start;
+            g->arena -= size;
+            if (g->arena < (uintptr_t) game_arena_base + 0xB68000) {
+                return NULL;
+            }
+            fn_8008FF08(3, sub, "Texture/EVENT.MRG", (void*) g->arena, size, start);
+        } else {
+            fn_8009005C(3, sub, id);
+        }
+        break;
+    case 7:
+    case 8:
+        fn_800A90AC(kind - 7, sub, 0, 0);
+        if (kind - 7 == 0 && fn_800CAB1C(id + 1, sub + 1, 0) != 0 && lbl_8018AD90.mode == 0) {
+            fn_800CA944(0, sub, 0);
+        }
+        break;
+    case 9: {
+        int scene = fn_8009C110(1);
+        int v = fn_8009E22C(6);
+
+        if (scene == 6) {
+            fn_8009CB8C(v | 0x8000);
+            fn_80096B38(0x27, 0);
+            fn_800966B8(0x27, 0);
+            fn_80096630(0x27, 1);
+        }
+        break;
+    }
+    }
+    return pc + 4;
+}
+
+u8* fn_800D2F30(u8* pc, int* wait)
+{
+    int a = pc[0];
+    u8 b = pc[1];
+
+    *wait = 0;
+    if (a != 0) {
+        if (a >= 0 && a < 7) {
+            fn_8008FD14(a - 1, b);
+        }
+    } else {
+        fn_8009BC54(b, 0x270F);
+    }
+    return pc + 2;
+}
+
+u8* fn_800D2AD4(u8* pc, int* wait)
+{
+    EvtState* g = &lbl_801D10B8;
+    u8 cmd = pc[0];
+    u8 arg = pc[1];
+    u8* next = pc + 2;
+
+    *wait = 0;
+    switch (cmd) {
+    case 0:
+        *wait = 1;
+        break;
+    case 1: {
+        int sel = -1;
+        int busy = 0;
+        int i;
+
+        if (arg < 10) {
+            sel = arg;
+        }
+        for (i = 0; i < 10; i++) {
+            if (sel < 0 || sel == i) {
+                switch (i) {
+                case 0:
+                    if (fn_80092488(0, 1) != NULL) {
+                        busy = 1;
+                    }
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                    if (fn_80092488(3, 1) != NULL) {
+                        busy = 1;
+                    }
+                    break;
+                case 7:
+                case 8:
+                    if (fn_800A9700(-1, -1, 1) != NULL) {
+                        busy = 1;
+                    }
+                    break;
+                }
+            }
+        }
+        if (busy != 0) {
+            *wait = 2;
+        } else {
+            *wait = 0;
+        }
+        break;
+    }
+    case 2: {
+        int sel = -1;
+        int busy = 0;
+
+        if (arg < 2) {
+            sel = arg;
+        }
+        if ((sel < 0 || sel == 0) && g->curtain[0].alpha != g->curtain[0].goal) {
+            busy = 1;
+        } else if ((sel < 0 || sel == 1) && g->curtain[1].alpha != g->curtain[1].goal) {
+            busy = 1;
+        }
+        if (busy != 0) {
+            *wait = 2;
+        } else {
+            *wait = 0;
+        }
+        break;
+    }
+    case 3: {
+        EvtScreen* s = g->screen;
+        int sel = -1;
+        int busy = 0;
+        int i;
+
+        if (arg < 10) {
+            sel = arg;
+        }
+        for (i = 0; i < 10; i++, s++) {
+            if ((sel < 0 || sel == i) && s->kind < 9 && s->sub < 0xFF && s->alpha != s->goal) {
+                busy = 1;
+                break;
+            }
+        }
+        if (busy != 0) {
+            *wait = 2;
+        } else {
+            *wait = 0;
+        }
+        break;
+    }
+    case 4:
+        if (fn_800CFFE8(arg) != 0) {
+            *wait = 2;
+        } else {
+            *wait = 0;
+        }
+        break;
+    case 5:
+        if (fn_80092C84(0, 1, 0x100) != 0) {
+            g->sel = 0xFF;
+            *wait = 1;
+            fn_800CA714(0x9003);
+        } else {
+            g->sel = arg;
+            *wait = 2;
+        }
+        break;
+    case 6: {
+        int slot = arg;
+        int a = fn_80096BD8(slot, 0);
+        int b = fn_80096BD8(slot, 2);
+        int frame = (int) fn_800964C4(slot);
+        int last = fn_800964E8(slot, -1) - 1;
+
+        if (b >= 0 && b != a) {
+            *wait = 2;
+        } else if (last > 0 && frame < last) {
+            *wait = 2;
+        } else {
+            *wait = 0;
+        }
+        break;
+    }
+    case 7:
+        if (g->wait != 0) {
+            g->wait--;
+            if (g->wait == 0) {
+                *wait = 1;
+                break;
+            }
+        } else {
+            g->wait = arg;
+        }
+        *wait = 2;
+        break;
+    case 8:
+        *wait = 2;
+        if (g->sel < 3 && fn_800CFFE8(g->sel) == 0 && fn_80092C84(0, 1, 0x100) != 0) {
+            EvtWindow* w = &g->win[g->sel];
+
+            fn_800D00D8(g->sel, 0xFFFF, w->kind, w->face, w->wide);
+            g->sel = 0xFF;
+            fn_800CA714(0x9003);
+        }
+        break;
+    }
+    return next;
+}
+
+u8* fn_800D2A48(u8* pc, int* wait)
+{
+    int kind = pc[1];
+    u8 i = pc[0];
+    u8 a = pc[2];
+    u8* next = pc + 4;
+
+    *wait = 0;
+    if (kind != 0) {
+        if (kind >= 0 && kind < 7) {
+            if (i < EVT_SCREEN_COUNT) {
+                EvtScreen* s = &lbl_801D10B8.screen[i];
+                s->kind = kind - 1;
+                s->sub = a;
+                s->index = pc[3];
+                s->alpha = 0x80;
+                s->goal = 0x80;
+                return next;
+            }
+            return next;
+        }
+        return next;
+    }
+    if (i < EVT_SCREEN_COUNT) {
+        lbl_801D10B8.anim[i] = a;
+        return next;
+    }
+    return next;
+}
+
+u8* fn_800D2960(u8* pc, int* wait)
+{
+    u8 slot = pc[0];
+    u8 mode = pc[1];
+    u8 dir = pc[2];
+    u8 set = pc[3];
+
+    *wait = 0;
+    fn_80096630(slot, dir);
+    switch (mode) {
+    case 4:
+        break;
+    case 0:
+        fn_80096B38(slot, set);
+        fn_800966B8(slot, set);
+        break;
+    case 1:
+        fn_80096B38(slot, set);
+        break;
+    case 2:
+        fn_80096B14(slot, set);
+        break;
+    case 3:
+        fn_800966B8(slot, set);
+        break;
+    }
+    return pc + 4;
+}
+
+u8* fn_800D286C(u8* pc, int* wait)
+{
+    u8 mask[0x20];
+    u8 slot = pc[0];
+    u8 bit = pc[1];
+    u8 on = pc[2];
+
+    *wait = 0;
+    if (bit >= 0xFF) {
+        if (on != 0) {
+            fn_80090918(mask, 0xFF, 0x20);
+            fn_80095584(slot, mask);
+        } else {
+            fn_80095584(slot, NULL);
+        }
+    } else {
+        int idx = bit / 8;
+        int sh = bit % 8;
+
+        fn_80095478(slot, mask);
+        if (on != 0) {
+            mask[idx] |= 1 << sh;
+        } else {
+            mask[idx] &= ~(1 << sh);
+        }
+        fn_80095584(slot, mask);
+    }
+    return pc + 3;
+}
+
+u8* fn_800D2814(u8* pc, int* wait)
+{
+    *wait = 0;
+    fn_8009386C(pc[0], pc[1], 0.0f, 1.0f);
+    return pc + 2;
+}
+
+u8* fn_800D2684(u8* pc, int* wait)
+{
+    EvtState* g = &lbl_801D10B8;
+    u8 i = pc[0];
+    u8 kind = pc[1];
+    u8 id = pc[2];
+    u8 arg = pc[3];
+    u16 arg_b = EVT_U16(pc, 4);
+    u16 arg_c = EVT_U16(pc, 6);
+    EvtModel* m;
+    int n;
+
+    *wait = 0;
+    if (arg < 0xFF) {
+        if (i < EVT_MODEL_COUNT) {
+            m = &g->model[i];
+            m->kind = kind;
+            m->id = id;
+            m->arg = arg;
+            m->handle = fn_800A8D74(kind, id, arg, arg_b, arg_c);
+        }
+    } else if (i < EVT_MODEL_COUNT) {
+        m = &g->model[i];
+        if (m->handle < 0xFF) {
+            fn_800A8A7C(m->handle);
+            m->kind = 3;
+            m->id = 0xFF;
+            m->arg = 0xFF;
+            m->handle = 0xFF;
+        }
+    } else {
+        fn_800A89F4(-1, -1);
+        m = g->model;
+        for (n = 0; n < EVT_MODEL_COUNT; n++, m++) {
+            m->kind = 3;
+            m->id = 0xFF;
+            m->handle = 0xFF;
+        }
+    }
+    return pc + 8;
+}
+
+u8* fn_800D24BC(u8* pc, int* wait)
+{
+    EvtState* g = &lbl_801D10B8;
+    EvtWindow* w;
+    u8 i = pc[0];
+    u8 face = pc[1];
+    u16 text = EVT_U16(pc, 2);
+    int n;
+
+    if (i < EVT_WINDOW_COUNT) {
+        w = &g->win[i];
+        w->text = text;
+        w->face = face;
+        if (face < 0xFF) {
+            if (w->old_face < 0xFF && w->old_face != face) {
+                w->face_xfade = 0x80;
+            }
+            w->face_goal = 0x80;
+        } else {
+            w->face_goal = 0;
+        }
+        if (text < 0xFFFF) {
+            if (w->old_text < 0xFFFF && w->old_text != text) {
+                w->text_xfade = 0x80;
+            }
+            w->text_goal = 0x80;
+        } else {
+            w->text_goal = 0;
+        }
+        if (w->closing) {
+            w->face_alpha = w->face_goal;
+            w->text_alpha = w->text_goal;
+        }
+    } else {
+        w = g->win;
+        for (n = 0; n < EVT_WINDOW_COUNT; n++, w++) {
+            w->text = 0xFFFF;
+            w->face = 0xFF;
+            w->face_goal = 0;
+            w->face_xfade = 0;
+            w->text_goal = 0;
+            w->text_xfade = 0;
+        }
+    }
+    *wait = 0;
+    return pc + 4;
+}
+
+u8* fn_800D22DC(u8* pc, int* wait)
+{
+    EvtState* g = &lbl_801D10B8;
+    EvtWindow* w;
+    u8 i = pc[0];
+    u8 flags = pc[1];
+    u8 cr = pc[2];
+    u8 cg = pc[3];
+    u8 cb = pc[4];
+    s16 x = EVT_S16(pc, 5);
+    s16 y = EVT_S16(pc, 7);
+    int n;
+    const s16* pos;
+
+    if (i < EVT_WINDOW_COUNT) {
+        w = &g->win[i];
+        w->x = x;
+        w->y = y - 10;
+        w->text = 0xFFFF;
+        w->old_text = 0xFFFF;
+        w->face = 0xFF;
+        w->old_face = 0xFF;
+        w->face_alpha = 0;
+        w->face_goal = 0;
+        w->face_xfade = 0;
+        w->text_alpha = 0;
+        w->text_goal = 0;
+        w->text_xfade = 0;
+        w->wide = flags >> 7;
+        w->closing = flags >> 6;
+        w->wrap = flags >> 5;
+        w->kind = flags;
+        w->color[0] = cr;
+        w->color[1] = cg;
+        w->color[2] = cb;
+    } else {
+        w = g->win;
+        pos = evt_win_pos[0];
+        for (n = 0; n < EVT_WINDOW_COUNT; n++, w++, pos += 2) {
+            if (n < 3) {
+                w->x = pos[0];
+                w->y = pos[1];
+            } else {
+                w->x = 0;
+                w->y = 0;
+            }
+            w->text = 0xFFFF;
+            w->old_text = 0xFFFF;
+            w->face = 0xFF;
+            w->old_face = 0xFF;
+            w->face_alpha = 0;
+            w->face_goal = 0;
+            w->face_xfade = 0;
+            w->text_alpha = 0;
+            w->text_goal = 0;
+            w->text_xfade = 0;
+            w->wide = 0;
+            w->closing = 0;
+            w->wrap = 1;
+            w->kind = 5;
+            w->color[0] = 0x80;
+            w->color[1] = 0x80;
+            w->color[2] = 0x80;
+        }
+    }
+    *wait = 0;
+    return pc + 9;
+}
+
+u8* fn_800D22A0(u8* pc, int* wait)
+{
+    u8 i = pc[0];
+
+    *wait = 0;
+    if (i < 2) {
+        lbl_801D10B8.curtain[i].alpha = pc[1];
+        lbl_801D10B8.curtain[i].goal = pc[2];
+    }
+    return pc + 3;
+}
+
+u8* fn_800D2258(u8* pc, int* wait)
+{
+    u8 i = pc[0];
+
+    *wait = 0;
+    if (i < 2) {
+        lbl_801D10B8.curtain_color[i] = (pc[1] << 24) | (pc[2] << 16) | (pc[3] << 8);
+    }
+    return pc + 4;
+}
+
+u8* fn_800D2218(u8* pc, int* wait)
+{
+    u8 i = pc[0];
+
+    *wait = 0;
+    if (i < EVT_SCREEN_COUNT) {
+        lbl_801D10B8.screen[i].alpha = pc[1];
+        lbl_801D10B8.screen[i].goal = pc[2];
+    }
+    return pc + 3;
+}
+
+u8* fn_800D21D0(u8* pc, int* wait)
+{
+    *wait = 0;
+    fn_800CA714(EVT_U16(pc, 0));
+    return pc + 2;
+}
+
+u8* fn_800D215C(u8* pc, int* wait)
+{
+    int flags = 0x8000;
+    u8 vol = pc[0];
+    u16 id = EVT_U16(pc, 2);
+    u16 t = EVT_U16(pc, 4);
+    u8 mode = pc[1];
+
+    *wait = 0;
+    if (mode != 0) {
+        flags = 0x1000;
+    }
+    fn_800CA6C4(id, t, vol, flags);
+    return pc + 6;
+}
+
+u8* fn_800D2134(u8* pc, int* wait)
+{
+    u8* next = lbl_8017AFE8 + EVT_U16(pc, 0);
+
+    *wait = 0;
+    return next;
+}
+
+u8* fn_800D20E4(u8* pc, int* wait)
+{
+    EvtState* g = &lbl_801D10B8;
+    u16 off = EVT_U16(pc, 0);
+    u8* next = pc + 2;
+    u8 d = g->depth;
+
+    if (d < EVT_STACK_DEPTH) {
+        g->depth = d + 1;
+        g->ret[d] = next;
+        next = lbl_8017AFE8 + off;
+    }
+    *wait = 0;
+    return next;
+}
+
+u8* fn_800D20B4(u8* pc, int* wait)
+{
+    EvtState* g = &lbl_801D10B8;
+
+    if (g->depth != 0) {
+        g->depth--;
+        pc = g->ret[g->depth];
+    }
+    *wait = 0;
+    return pc;
+}
+
+u8* fn_800D20A8(u8* pc, int* wait)
+{
+    *wait = 3;
+    return pc;
+}
+
+u8* fn_800D2070(u8* pc, int* wait)
+{
+    lbl_801D10B8.mark = lbl_8017AFE8 + EVT_U16(pc, 0);
+    *wait = 0;
+    return pc + 2;
+}
+
+u8* fn_800D2044(u8* pc, int* wait)
+{
+    lbl_801D10B8.no_shadow = pc[0] != 0;
+    *wait = 0;
+    return pc + 1;
+}
+
+int fn_800D1CEC(void)
+{
+    EvtState* g = &lbl_801D10B8;
+    EvtWindow* w = g->win;
+    EvtScreen* s = g->screen;
+    int i;
+    int t;
+
+    if (g->pc == NULL) {
+        return 0;
+    }
+    if (g->curtain[0].alpha != g->curtain[0].goal) {
+        if (g->curtain[0].alpha < g->curtain[0].goal) {
+            t = g->curtain[0].alpha + 8;
+            g->curtain[0].alpha = t < g->curtain[0].goal ? t : g->curtain[0].goal;
+        } else {
+            t = g->curtain[0].alpha - 8;
+            g->curtain[0].alpha = t > g->curtain[0].goal ? t : g->curtain[0].goal;
+        }
+    }
+    if (g->curtain[1].alpha != g->curtain[1].goal) {
+        if (g->curtain[1].alpha < g->curtain[1].goal) {
+            t = g->curtain[1].alpha + 8;
+            g->curtain[1].alpha = t < g->curtain[1].goal ? t : g->curtain[1].goal;
+        } else {
+            t = g->curtain[1].alpha - 8;
+            g->curtain[1].alpha = t > g->curtain[1].goal ? t : g->curtain[1].goal;
+        }
+    }
+    for (i = 0; i < EVT_MODEL_COUNT; i++) {
+        if (g->anim[i] < 0x28) {
+            fn_80099DB4(g->anim[i]);
+        }
+    }
+    for (i = 0; i < EVT_SCREEN_COUNT; i++, s++) {
+        if (s->kind < 9 && s->sub < 0xFF) {
+            if (s->alpha != s->goal) {
+                if (s->alpha < s->goal) {
+                    t = s->alpha + 8;
+                    s->alpha = t < s->goal ? t : s->goal;
+                } else {
+                    t = s->alpha - 8;
+                    s->alpha = t > s->goal ? t : s->goal;
+                }
+            }
+        }
+    }
+    for (i = 0; i < EVT_WINDOW_COUNT; i++, w++) {
+        if (w->text < 0xFFFF || w->old_text < 0xFFFF || w->face < 0xFF || w->old_face < 0xFF) {
+            if (w->closing) {
+                w->y -= 2;
+            } else {
+                if (w->face_alpha != w->face_goal) {
+                    if (w->face_alpha < w->face_goal) {
+                        t = w->face_alpha + 8;
+                        w->face_alpha = t < w->face_goal ? t : w->face_goal;
+                    } else {
+                        t = w->face_alpha - 8;
+                        w->face_alpha = t > w->face_goal ? t : w->face_goal;
+                    }
+                }
+                if (w->face_alpha == w->face_goal) {
+                    if (w->face_xfade != 0) {
+                        t = w->face_xfade - 8;
+                        w->face_xfade = t > 0 ? t : 0;
+                    }
+                    if (w->face_xfade == 0) {
+                        w->old_face = w->face;
+                    }
+                }
+                if (w->text_alpha != w->text_goal) {
+                    if (w->text_alpha < w->text_goal) {
+                        t = w->text_alpha + 8;
+                        w->text_alpha = t < w->text_goal ? t : w->text_goal;
+                    } else {
+                        t = w->text_alpha - 8;
+                        w->text_alpha = t > w->text_goal ? t : w->text_goal;
+                    }
+                }
+                if (w->text_alpha == w->text_goal) {
+                    if (w->text_xfade != 0) {
+                        t = w->text_xfade - 8;
+                        w->text_xfade = t > 0 ? t : 0;
+                    }
+                    if (w->text_xfade == 0) {
+                        w->old_text = w->text;
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < EVT_MODEL_COUNT; i++) {
+        fn_800D1BE4(i);
+    }
+    return 0;
+}
+
+int fn_800D1BE4(int i)
+{
+    EvtModel* m = &lbl_801D10B8.model[i];
+
+    if (m->handle < 0xFF && m->kind == 0 && fn_800A88F0(m->handle) != 0) {
+        int group = m->arg + 1;
+        u16 anim = fn_800A8750(m->handle);
+        SndCue* cue;
+        int n;
+
+        if (fn_800CA814(group) == 0) {
+            return 0;
+        }
+        cue = fn_800CA88C(0, m->id);
+        if (cue == NULL) {
+            return 0;
+        }
+        for (n = 0; n < 0x40; n++, cue++) {
+            if (cue->type == 0xF) {
+                break;
+            }
+            if (cue->anim == anim) {
+                fn_800CA7BC(group, cue->sound);
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+int fn_800D176C(void)
+{
+    EvtState* g = &lbl_801D10B8;
+    int i;
+
+    if (g->pc == NULL) {
+        return 0;
+    }
+    if (fn_80093F48(NULL, NULL, NULL, NULL) != 0) {
+        fn_800A36B0(-1);
+        switch (evt_ids[g->script]) {
+        case 0x55D4A83:
+        case 0x55D4A80: {
+            GXColor c0 = { 0x4E, 0x48, 0x1E, 0xFF };
+            fn_800A4A68(3, 4, &c0);
+            fn_800A3740(3);
+        }
+            {
+                Vec3 p1 = { 2000.0f, 900.0f, 2000.0f };
+                GXColor c1 = { 0xFF, 0xE1, 0xFF, 0xFF };
+                fn_800A48BC(4, 0xC, &c1, &p1);
+                fn_800A3740(4);
+            }
+            {
+                GXColor c2 = { 0xFF, 0x9B, 0xFF, 0xFF };
+                Vec3 p2 = { 0.0f, -100.0f, -100.0f };
+                HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
+                fn_800A46E4(5, 0xC, &c2, &p2, &d2);
+                fn_800A3740(5);
+            }
+            break;
+        case 0x55D4A84:
+        case 0x55D4A81: {
+            GXColor c0 = { 0x12, 0x20, 0x0A, 0xFF };
+            fn_800A4A68(3, 4, &c0);
+            fn_800A3740(3);
+        }
+            {
+                Vec3 p1 = { 2000.0f, 900.0f, 2000.0f };
+                GXColor c1 = { 0x00, 0xFF, 0x9B, 0xFF };
+                fn_800A48BC(4, 0xC, &c1, &p1);
+                fn_800A3740(4);
+            }
+            {
+                GXColor c2 = { 0xFF, 0x9B, 0x00, 0xFF };
+                Vec3 p2 = { 0.0f, -100.0f, -100.0f };
+                HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
+                fn_800A46E4(5, 0xC, &c2, &p2, &d2);
+                fn_800A3740(5);
+            }
+            {
+                GXColor c3 = { 0x9B, 0x9B, 0xFF, 0xFF };
+                Vec3 p3 = { -100.0f, 200.0f, -100.0f };
+                HSD_LightPointDesc d3 = { 0.99f, 1.0f, 0 };
+                fn_800A46E4(6, 0xC, &c3, &p3, &d3);
+                fn_800A3740(6);
+            }
+            break;
+        case 0x55D4A85:
+        case 0x55D4A82: {
+            Vec3 p0 = { 2000.0f, 900.0f, 2000.0f };
+            GXColor c0 = { 0xFF, 0xFF, 0x00, 0xFF };
+            fn_800A48BC(3, 0xC, &c0, &p0);
+            fn_800A3740(3);
+        }
+            {
+                GXColor c1 = { 0xFF, 0xFF, 0xFF, 0xFF };
+                Vec3 p1 = { 0.0f, -100.0f, 0.0f };
+                HSD_LightPointDesc d1 = { 0.99f, 1.0f, 0 };
+                fn_800A46E4(4, 0xC, &c1, &p1, &d1);
+                fn_800A3740(4);
+            }
+            {
+                GXColor c2 = { 0xFF, 0xFF, 0x00, 0xFF };
+                Vec3 p2 = { -400.0f, 200.0f, -400.0f };
+                HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
+                fn_800A46E4(5, 0xC, &c2, &p2, &d2);
+                fn_800A3740(5);
+            }
+            {
+                GXColor c3 = { 0xFF, 0xFF, 0xFF, 0xFF };
+                Vec3 p3 = { -5000.0f, 1000.0f, 4000.0f };
+                HSD_LightPointDesc d3 = { 0.99f, 1.0f, 0 };
+                fn_800A46E4(6, 0xC, &c3, &p3, &d3);
+                fn_800A3740(6);
+            }
+            break;
+        default: {
+            GXColor c0 = { 0xFF, 0xFF, 0xFF, 0xFF };
+            fn_800A4A68(3, 4, &c0);
+            fn_800A3740(3);
+        } break;
+        }
+        for (i = 0; i < EVT_MODEL_COUNT; i++) {
+            if (g->anim[i] < 0x28 && fn_80097990(g->anim[i], 0) != NULL) {
+                fn_8009784C();
+            }
+        }
+        for (i = 0; i < EVT_MODEL_COUNT; i++) {
+            if (g->model[i].handle < 0xFF) {
+                fn_800A8D9C(g->model[i].kind, g->model[i].id);
+            }
+        }
+        fn_80093E40();
+    }
+    return 1;
+}
+
+int fn_800D0F5C(void)
+{
+    EvtState* g = &lbl_801D10B8;
+    EvtWindow* w = g->win;
+    EvtScreen* s = g->screen;
+    int i;
+    int shown;
+    int fh;
+
+    if (g->pc == NULL) {
+        return 0;
+    }
+    for (i = 0; i < EVT_SCREEN_COUNT; i++, s++) {
+        if (s->kind < 9 && s->sub < 0xFF) {
+            fn_800D0464(s->kind, s->sub, s->index, 320, 240, -1, -1, 0, 0, -1, -1, s->alpha | 0x80808000);
+        }
+    }
+    fn_800D0318(g->curtain_color[0] | g->curtain[0].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
+    for (i = 0; i < EVT_WINDOW_COUNT; i++, w++) {
+        shown = 0;
+        if (w->face < 0xFF || w->old_face < 0xFF) {
+            GXColor fc = { 0x80, 0x80, 0, 0 };
+            GXColor fc2;
+
+            fh = 0x80;
+            if (w->kind == 1) {
+                fh = 0x60;
+            }
+            fc.a = w->face_alpha;
+            fc2 = fc;
+            if (w->wide) {
+                fn_800ACB0C(1, (f32) w->x, (f32) w->y, 608.0f, 96.0f, w->face_alpha);
+            } else {
+                fn_800ACB0C(1, (f32) w->x, (f32) w->y, 128.0f, 96.0f, w->face_alpha);
+            }
+            if (w->face < 0xFF && w->old_face < 0xFF && w->face != w->old_face) {
+                fn_800D0464(w->kind, w->old_face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_xfade | 0x80808000);
+                fn_800D0464(w->kind, w->face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, (0x80 - w->face_xfade) | 0x80808000);
+            } else if (w->face < 0xFF) {
+                fn_800D0464(w->kind, w->face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_alpha | 0x80808000);
+            } else if (w->old_face < 0xFF) {
+                fn_800D0464(w->kind, w->old_face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_alpha | 0x80808000);
+            }
+            if (w->kind == 1) {
+                fn_800ACAE4(2, &fc2, (f32) (w->x + 0x10), (f32) w->y, 96.0f, 96.0f);
+            }
+            fn_800ACAE4(2, &fc2, (f32) w->x, (f32) w->y, 128.0f, 96.0f);
+            shown = 1;
+        }
+        if (w->text < 0xFFFF || w->old_text < 0xFFFF) {
+            GXColor tc = { 0, 0, 0, 0 };
+            GXColor tc2;
+
+            tc.r = w->color[0];
+            tc.g = w->color[1];
+            tc.b = w->color[2];
+            tc.a = w->text_alpha;
+            tc2 = tc;
+            if (w->text < 0xFFFF && w->old_text < 0xFFFF && w->text != w->old_text) {
+                tc2.a = w->text_xfade;
+                if (w->wrap) {
+                    fn_800D0B58(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                } else {
+                    fn_800D0A88(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                }
+                tc2.a = 0x80 - w->text_xfade;
+                if (w->wrap) {
+                    fn_800D0B58(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                } else {
+                    fn_800D0A88(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                }
+            } else if (w->text < 0xFFFF) {
+                if (w->wrap) {
+                    fn_800D0B58(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                } else {
+                    fn_800D0A88(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                }
+            } else if (w->old_text < 0xFFFF) {
+                if (w->wrap) {
+                    fn_800D0B58(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                } else {
+                    fn_800D0A88(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                }
+            }
+            if (g->sel == i && w->face < 0xFF) {
+                u32 t = fn_8009D960() / 10;
+                fn_800ABB84(t % 3 + 0x4A, (f32) (w->x + 0x250), (f32) (w->y + 0x50), 16.0f, 16.0f, 0x80);
+            }
+        }
+    }
+    fn_800D0318(g->curtain_color[1] | g->curtain[1].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
+    if (fn_8009D874() == 0) {
+        fn_8009F6DC(0, 1);
+    }
+    return 1;
+}
+
+void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
+{
+    u16 line[0x100];
+    u16 text[0x100];
+    u16 punct[0x100];
+    u16 nl = fn_80091B70();
+    u16 sp = fn_80091B60();
+    int np = fn_800911B8(0x100, punct, 4);
+    int nt = fn_800911B8(0x100, text, msg);
+    int len = 0;
+    int lines = 0;
+    int cnt;
+    int i;
+    int j;
+    int k;
+    int yoff;
+    int run;
+    int flush;
+
+    cnt = np + fn_80090D1C(0x100 - np, &punct[np], 0, "!?");
+    for (i = 0; i < cnt; i++) {
+        punct[i] |= 0x2000;
+    }
+    x += 10.0f;
+    y += 10.0f;
+    i = 0;
+    yoff = 0;
+    while (i < nt) {
+        flush = 0;
+        run = 0;
+        if (nl == (text[i] & 0x1FFF)) {
+            flush = 1;
+        } else {
+            for (j = i; j < nt; j++) {
+                u16 c = text[j] & 0x1FFF;
+                if (nl == c || sp == c) {
+                    break;
+                }
+                run++;
+            }
+            if (len + run > 0x28) {
+                for (k = 0; k < cnt; k++) {
+                    if (text[i] == (punct[k] & 0x1FFF)) {
+                        text[i] = punct[k];
+                        break;
+                    }
+                }
+                if (k >= cnt) {
+                    flush = 1;
+                }
+            }
+        }
+        if (flush) {
+            if (framed) {
+                fn_800D0900(len, line, color, x, y + (f32) yoff, 24.0f, 24.0f, 1.0f);
+            } else {
+                fn_800D0784(len, line, color, 320.0f, y + (f32) yoff, 24.0f, 24.0f, 1.0f);
+            }
+            len = 0;
+            yoff += 0x19;
+            lines++;
+        }
+        if (run < 1) {
+            run = 1;
+        }
+        for (j = 0; j < run; j++) {
+            u16 c = text[i];
+            if (nl != (c & 0x1FFF)) {
+                line[len] = c;
+                len++;
+            }
+            i++;
+        }
+    }
+    if (framed) {
+        fn_800D0900(len, line, color, x, y + (f32) (lines * 0x19), 24.0f, 24.0f, 1.0f);
+    } else {
+        fn_800D0784(len, line, color, 320.0f, y + (f32) (lines * 0x19), 24.0f, 24.0f, 1.0f);
+    }
+}
+
+void fn_800D0A88(int framed, int msg, GXColor* color, f32 x, f32 y)
+{
+    u16 buf[0x100];
+    int count = fn_800911B8(0x100, buf, msg);
+
+    if (framed) {
+        fn_800D0900(count, buf, color, 10.0f + x, 10.0f + y, 24.0f, 24.0f, 1.0f);
+    } else {
+        fn_800D0784(count, buf, color, 320.0f, 10.0f + y, 24.0f, 24.0f, 1.0f);
+    }
+}
+
+int fn_800D0900(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+{
+    GXColor shadow = { 0, 0, 0, 0 };
+    GXColor shadow2;
+    f32 w = 40.0f * sx;
+
+    shadow.r = color->r >> 4;
+    shadow.g = color->b >> 4;
+    shadow.b = color->b >> 4;
+    shadow.a = color->a;
+    shadow2 = shadow;
+    if (count == 0 || codes == NULL) {
+        return 0;
+    }
+    fn_80091250(count, codes, &w, NULL, sx, sy, spacing);
+    if (w > 440.0f) {
+        sx *= 440.0f / w;
+    }
+    fn_80091810(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
+    fn_80091810(color, count, codes, x, y, sx, sy, spacing);
+    return 1;
+}
+
+int fn_800D0784(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+{
+    GXColor shadow = { 0, 0, 0, 0 };
+    GXColor shadow2;
+    f32 w = 40.0f * sx;
+
+    shadow.r = color->r >> 4;
+    shadow.g = color->b >> 4;
+    shadow.b = color->b >> 4;
+    shadow.a = color->a;
+    shadow2 = shadow;
+    if (count == 0 || codes == NULL) {
+        return 0;
+    }
+    fn_80091250(count, codes, &w, NULL, sx, sy, spacing);
+    x = x - w * 0.5f;
+    fn_80091810(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
+    fn_80091810(color, count, codes, x, y, sx, sy, spacing);
+    return 1;
+}
+
+int fn_800D0464(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color)
+{
+    TplDescriptor* tex = fn_8008FC84(kind, sub, index);
+    TplImage* img;
+    DrawQuad q;
+
+    if (tex == NULL) {
+        return 0;
+    }
+    img = tex->image;
+    if (sx0 < 0) {
+        sx0 = 0;
+    }
+    if (sy0 < 0) {
+        sy0 = 0;
+    }
+    if (sx1 < 0) {
+        sx1 = img->width;
+    }
+    if (sy1 < 0) {
+        sy1 = img->height;
+    }
+    if (w < 0) {
+        w = sx1 - sx0;
+    }
+    if (h < 0) {
+        h = sy1 - sy0;
+    }
+    q.flags = 0x807;
+    q.layers = 1;
+    q.extra = 0;
+    q.tag = 0x48;
+    q.flags |= 0x40000;
+    x = (int) ((f32) x - 320.0f);
+    y = (int) ((f32) y - 240.0f);
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_8009FA6C((GfxPrim*) &q, 0);
+    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    q.tex0.color.r = color >> 24;
+    q.tex0.color.g = color >> 16;
+    q.tex0.color.b = color >> 8;
+    q.tex0.color.a = color;
+    q.tex0.u = (f32) sx0 / (f32) img->width;
+    q.tex0.v = (f32) sy0 / (f32) img->height;
+    q.x0 = (f32) (x - w / 2);
+    q.y0 = (f32) (y - h / 2);
+    q.z0 = 633.0f;
+    q.uv1.u = (f32) sx1 / (f32) img->width;
+    q.uv1.v = (f32) sy1 / (f32) img->height;
+    q.x1 = (f32) (x + w / 2);
+    q.y1 = (f32) (y + h / 2);
+    q.z1 = 633.0f;
+    fn_800A0C3C((GfxPrim*) &q);
+    return 1;
+}
+
+void fn_800D0318(u32 color, f32 x, f32 y, f32 w, f32 h)
+{
+    DrawRect r;
+
+    x -= 320.0f;
+    y -= 240.0f;
+    r.flags = 7;
+    r.layers = 1;
+    r.extra = 0;
+    r.tag = 0x30;
+    r.flags |= 0x40000;
+    r.unkC = 0x99B;
+    r.unk8 = 0;
+    r.unk4 = 0;
+    fn_8009FA6C((GfxPrim*) &r, 0);
+    fn_8009FAD4((GfxPrim*) &r, 2);
+    r.color.r = color >> 24;
+    r.color.g = color >> 16;
+    r.color.b = color >> 8;
+    r.color.a = color;
+    r.x0 = x;
+    r.y0 = y;
+    r.z0 = 633.0f;
+    r.x1 = x + w;
+    r.y1 = y + h;
+    r.z1 = 633.0f;
+    fn_800A0C3C((GfxPrim*) &r);
+}
+
+int fn_800D02FC(void)
+{
+    return lbl_801D10B8.pc != NULL;
+}
+
+int fn_800D02CC(void)
+{
+    if (lbl_801D10B8.pc == NULL) {
+        return 0;
+    }
+    return lbl_801D10B8.no_shadow != 0;
+}
+
+int fn_800D00D8(int slot, int text, int kind, int face, int wide)
+{
+    EvtState* g = &lbl_801D10B8;
+    EvtWindow* w;
+    int i;
+
+    if (g->pc == NULL) {
+        return 0;
+    }
+    if (slot >= 0 && slot < 3) {
+        w = &g->win[slot];
+        w->text = text;
+        w->face = face;
+        w->wide = wide != 0;
+        w->closing = 0;
+        w->wrap = 1;
+        w->kind = kind;
+        if (face >= 0 && face < 0xFF) {
+            if (w->old_face < 0xFF && w->old_face != face) {
+                w->face_xfade = 0x80;
+            }
+            w->face_goal = 0x80;
+        } else {
+            w->face_goal = 0;
+        }
+        if ((u16) text < 0xFFFF) {
+            if (w->old_text < 0xFFFF && w->old_text != (u16) text) {
+                w->text_xfade = 0x80;
+            }
+            w->text_goal = 0x80;
+        } else {
+            w->text_goal = 0;
+        }
+        g->sel = slot;
+    } else {
+        w = g->win;
+        for (i = 0; i < EVT_WINDOW_COUNT; i++, w++) {
+            w->text = 0xFFFF;
+            w->face = 0xFF;
+            w->face_goal = 0;
+            w->face_xfade = 0;
+            w->text_goal = 0;
+            w->text_xfade = 0;
+        }
+    }
+    return 1;
+}
+
+int fn_800CFFE8(int sel)
+{
+    EvtState* g = &lbl_801D10B8;
+    EvtWindow* w = g->win;
+    int busy = 0;
+    int i;
+
+    if (g->pc == NULL) {
+        return 0;
+    }
+    if (sel >= EVT_WINDOW_COUNT) {
+        sel = -1;
+    }
+    for (i = 0; i < EVT_WINDOW_COUNT; i++, w++) {
+        if (sel >= 0 && sel != i) {
+            continue;
+        }
+        if (w->text < 0xFFFF || w->old_text < 0xFFFF || w->face < 0xFF || w->old_face < 0xFF) {
+            if (w->closing) {
+                if (w->y >= -0x22) {
+                    busy = 1;
+                    break;
+                }
+            } else if (w->face_alpha != w->face_goal || w->text_alpha != w->text_goal || w->face_xfade != 0 || w->text_xfade != 0) {
+                busy = 1;
+                break;
+            }
+        }
+    }
+    return busy;
+}
+
+int fn_800CFFBC(void)
+{
+    if (lbl_801D10B8.pc == NULL) {
+        return 0;
+    }
+    return lbl_801D10B8.sel < 3;
+}
