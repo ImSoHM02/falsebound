@@ -1,3 +1,4 @@
+#include <sysdolphin/baselib/displayfunc.h>
 #include <sysdolphin/baselib/generator.h>
 #include <sysdolphin/baselib/jobj.h>
 #include <sysdolphin/baselib/particle.h>
