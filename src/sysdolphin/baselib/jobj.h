@@ -135,12 +135,12 @@ typedef struct HSD_Joint {
     /* +10 */ union HSD_Joint_u {
         HSD_DObjDesc* dobjdesc DAT_IF(!(flags & (JOBJ_PTCL | JOBJ_SPLINE)));
         HSD_Spline* spline DAT_IF((flags & JOBJ_SPLINE) != 0);
-        HSD_SList* ptcl DAT_IF((flags & JOBJ_PTCL) != 0);
+        HSD_SList* ptcl DAT_UNTYPED DAT_IF((flags & JOBJ_PTCL) != 0);
     } u;
     /* +14 */ Vec3 rotation;
     /* +20 */ Vec3 scale;
     /* +2C */ Vec3 position;
-    /* +38 */ MtxPtr mtx;
+    /* +38 */ MtxPtr mtx DAT_COUNT(3); // 3 rows of 4
     /* +3C */ HSD_RObjDesc* robjdesc;
 } HSD_Joint;
 

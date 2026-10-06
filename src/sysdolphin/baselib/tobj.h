@@ -190,7 +190,7 @@ typedef struct _HSD_Tlut {
 } HSD_Tlut;
 
 typedef struct _HSD_TlutDesc {
-    u16* lut DAT_COUNT(n_entries);
+    u16* lut DAT_BLOB DAT_COUNT(n_entries); // the GPU reads the entries as stored
     GXTlutFmt fmt;
     u32 tlut_name;
     u16 n_entries;

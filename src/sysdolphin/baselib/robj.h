@@ -26,7 +26,7 @@ struct HSD_Rvalue {
 
 struct HSD_RvalueList {
     u32 flags;
-    HSD_Joint* joint;
+    HSD_Joint* joint DAT_ID;
 };
 
 struct HSD_IKHint {
@@ -51,12 +51,12 @@ struct HSD_Exp {
 
 struct HSD_ExpDesc {
     f32 (*func)(void*);
-    HSD_RvalueList* rvalue;
+    HSD_RvalueList* rvalue DAT_TERMINATED_AT(joint, 0);
 };
 
 struct HSD_ByteCodeExpDesc {
     u8* bytecode;
-    HSD_RvalueList* rvalue;
+    HSD_RvalueList* rvalue DAT_TERMINATED_AT(joint, 0);
 };
 
 struct HSD_RObj {
@@ -81,7 +81,7 @@ struct HSD_RObjDesc {
                                           REFTYPE_BYTECODE);
         HSD_IKHintDesc* ik_hint DAT_IF((flags & ROBJ_TYPE_MASK) ==
                                        REFTYPE_IKHINT);
-        HSD_Joint* joint DAT_IF((flags & ROBJ_TYPE_MASK) == REFTYPE_JOBJ);
+        HSD_Joint* joint DAT_ID DAT_IF((flags & ROBJ_TYPE_MASK) == REFTYPE_JOBJ);
         f32 limit DAT_IF((flags & ROBJ_TYPE_MASK) == REFTYPE_LIMIT);
     } u;
 };
