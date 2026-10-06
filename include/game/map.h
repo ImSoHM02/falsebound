@@ -22,7 +22,9 @@
 #define GAME_MAP_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include <game/card.h>
+#include <game/hud_fx.h>
 #include <game/marshal.h>
 
 #define MAP_UNITS_PER_SIDE 8
@@ -157,15 +159,16 @@ typedef struct MapUnit {
     /* 0x0F0 */ u8 unkF0[0x15C];
     /* 0x24C */ f32 unk24C;
     /* 0x250 */ f32 unk250;
-    /* 0x254 */ u8 unk254[0x34];
+    /* 0x254 */ Mtx spark_view;    /* view matrix passed to the spark emitters (fn_8002A7B0) */
+    /* 0x284 */ u8 unk284[4];
     /* 0x288 */ s32 unk288;
-    /* 0x28C */ u8 unk28C[0x20];
-    /* 0x2AC */ f32 unk2AC;
-    /* 0x2B0 */ u8 unk2B0[4];
-    /* 0x2B4 */ f32 unk2B4;
-    /* 0x2B8 */ u8 unk2B8[4];
-    /* 0x2BC */ f32 unk2BC;
-    /* 0x2C0 */ u8 unk2C0[0x50];
+    /* 0x28C */ u8 unk28C[0x1F];
+    /* 0x2AB */ u8 spark_alpha;    /* alpha of the terrain spark emitter of this unit, stepped toward 0x20/0x80 (fn_80006C80) */
+    /* 0x2AC */ Mtx dust_view;     /* view matrix passed to the dust billboards (fn_80029EA4) */
+    /* 0x2DC */ f32 dust_scale[3]; /* grows toward 3.0 in steps of 0.2 while the unit is on the map */
+    /* 0x2E8 */ u8 unk2E8[0x1B];
+    /* 0x303 */ u8 dust_alpha;     /* 0x30 when garrisoned, otherwise stepped down to 0 */
+    /* 0x304 */ u8 unk304[0xC];
     /* 0x310 */ f32 push_x;        /* collision push-out target (fn_800060C8) */
     /* 0x314 */ f32 unk314;
     /* 0x318 */ f32 push_z;
@@ -176,6 +179,9 @@ GAME_STATIC_ASSERT(assert_MapUnit_radius, GAME_OFFSETOF(MapUnit, radius) == 0x24
 GAME_STATIC_ASSERT(assert_MapUnit_x, GAME_OFFSETOF(MapUnit, x) == 0x2C);
 GAME_STATIC_ASSERT(assert_MapUnit_target, GAME_OFFSETOF(MapUnit, target_x) == 0x50);
 GAME_STATIC_ASSERT(assert_MapUnit_push, GAME_OFFSETOF(MapUnit, push_x) == 0x310);
+GAME_STATIC_ASSERT(assert_MapUnit_spark_view, GAME_OFFSETOF(MapUnit, spark_view) == 0x254);
+GAME_STATIC_ASSERT(assert_MapUnit_dust_view, GAME_OFFSETOF(MapUnit, dust_view) == 0x2AC);
+GAME_STATIC_ASSERT(assert_MapUnit_dust_alpha, GAME_OFFSETOF(MapUnit, dust_alpha) == 0x303);
 
 /*
  * Map camera, 0x94 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
@@ -206,6 +212,26 @@ GAME_STATIC_ASSERT(assert_MapCamera_stick, GAME_OFFSETOF(MapCamera, stick_x) == 
 GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x94);
 
 /*
+ * The effect emitters at the end of the map state (MapScene.fx, 0x1248..0x2A74): three spark
+ * emitters (one per terrain kind, each followed by its particles) and the dust billboards of the
+ * units. Initialised by fn_80007480, fn_800072EC, fn_80007108 and fn_80006F20, advanced and drawn
+ * by fn_80006C80. The emitter structures are the HUD ones of hud_fx.h.
+ */
+typedef struct MapEffects {
+    /* 0x1248 */ HudSparks spark_a;                /* terrain 5, 64 particles */
+    /* 0x128C */ HudParticle spark_a_parts[0x40];
+    /* 0x168C */ HudSparks spark_b;                /* terrain 2 and 3, 128 particles */
+    /* 0x16D0 */ HudParticle spark_b_parts[0x80];
+    /* 0x1ED0 */ HudSparks spark_c;                /* terrain 1, 128 particles */
+    /* 0x1F14 */ HudParticle spark_c_parts[0x80];
+    /* 0x2714 */ HudBillboards dust;               /* 64 billboards */
+    /* 0x2774 */ Vec dust_rots[0x40];              /* Euler angles of the billboards, filled with random values */
+} MapEffects;                                      /* offsets are MapScene offsets */
+GAME_STATIC_ASSERT(assert_sizeof_MapEffects, sizeof(MapEffects) == 0x2A74 - 0x1248);
+GAME_STATIC_ASSERT(assert_MapEffects_dust, GAME_OFFSETOF(MapEffects, dust) == 0x2714 - 0x1248);
+GAME_STATIC_ASSERT(assert_MapEffects_dust_rots, GAME_OFFSETOF(MapEffects, dust_rots) == 0x2774 - 0x1248);
+
+/*
  * Core of the map scene state (the identified head of the object at
  * 0x8018E280). Fields past 0x100 are HUD widgets and scratch data, see the
  * MAPSCENE_OFS_* constants and docs/game-structs.md.
@@ -226,12 +252,18 @@ typedef struct MapScene {
     /* 0x028 */ u8 enemy_units;    /* group 1 */
     /* 0x029 */ u8 node_count;     /* bases in group 2 */
     /* 0x02A */ u8 unk2A[6];
-    /* 0x030 */ u8 unk30[6];
+    /* 0x030 */ u8 unk30;
+    /* 0x031 */ u8 unk31;          /* index of a base (units[2][..]) whose owner decides the third gauge in mode 2 (fn_80007618) */
+    /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by fn_80007618 */
+    /* 0x035 */ u8 unk35;
     /* 0x036 */ s16 unk36[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF) */
     /* 0x044 */ u8 unk44;
     /* 0x045 */ u8 unk45[3];
     /* 0x048 */ f32 unk48[3];
-    /* 0x054 */ u32 unk54[8];
+    /* 0x054 */ Vec retreat_a;     /* where the player unit of an engagement retreats to (fn_800079D4) */
+    /* 0x060 */ Vec retreat_b;     /* same for the enemy unit */
+    /* 0x06C */ s32 retreat_a_timer; /* 10 while the retreat of unit a is being walked, 0 = not retreating */
+    /* 0x070 */ s32 retreat_b_timer;
     /* 0x074 */ u8 unk74;
     /* 0x075 */ u8 sel_player;     /* selected/engaged unit of group 0, 0xFF = none */
     /* 0x076 */ u8 sel_enemy;      /* group 1 */
@@ -260,9 +292,14 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[0x2A74 - 0xAD]; /* rest of the object at 0x8018E280 (HUD widgets, scratch data) */
+    /* 0x0AD */ u8 unkAD[0x1248 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x1248 */ MapEffects fx;         /* spark emitters and dust billboards */
 } MapScene;                           /* size 0x2A74 (the dtk symbol size of lbl_8018E280) */
 GAME_STATIC_ASSERT(assert_MapScene_gold, GAME_OFFSETOF(MapScene, gold) == 0x10);
+GAME_STATIC_ASSERT(assert_MapScene_gauge, GAME_OFFSETOF(MapScene, gauge) == 0x32);
+GAME_STATIC_ASSERT(assert_MapScene_retreat_b, GAME_OFFSETOF(MapScene, retreat_b) == 0x60);
+GAME_STATIC_ASSERT(assert_MapScene_fx, GAME_OFFSETOF(MapScene, fx) == 0x1248);
+GAME_STATIC_ASSERT(assert_sizeof_MapScene, sizeof(MapScene) == 0x2A74);
 GAME_STATIC_ASSERT(assert_MapScene_stage, GAME_OFFSETOF(MapScene, stage) == 0x26);
 GAME_STATIC_ASSERT(assert_MapScene_sel, GAME_OFFSETOF(MapScene, sel_player) == 0x75);
 GAME_STATIC_ASSERT(assert_MapScene_day, GAME_OFFSETOF(MapScene, day) == 0x88);

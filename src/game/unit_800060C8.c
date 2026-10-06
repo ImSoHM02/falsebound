@@ -21,33 +21,40 @@
 int fn_800060C8(void)
 {
     /*D1*/
-    MapUnit* cur;
-    MapScene* g = &g_map;
-    MapUnit* a;
-    PushEntry stack[16];
+    PushEntry* top;
+    int s3;
     MapUnit* b;
+    PushEntry* sp;
+    int s4;
+    f32 lim;
+    PushEntry stack[16];
+    f32 dz;
     Vec sum = { 0.0f, 0.0f, 0.0f };
     Vec d = { 0.0f, 0.0f, 0.0f };
-    PushEntry* sp;
-    int side;
-    PushEntry* top;
-    int i;
-    int n;
-    int count;
-    int owner;
-    f32 lim;
+    f32* opx;
+    int i0;
+    int s1;
+    f32* opz;
     f32 nlim;
+    MapUnit* a;
     f32 dx;
-    f32 dz;
-    f32 len;
+    MapUnit* cur;
+    MapScene* g = &g_map;
+    int i3;
+    int i1;
+    int n;
     MapUnit* o;
     f32* orad;
-    f32* opx;
-    f32* opz;
+    int i4;
+    int s2;
+    int owner;
+    int i2;
     int j;
+    f32 len;
+    int count;
 
     sp = stack;
-    for (i = 0; i < 16; i++, sp++) {
+    for (i0 = 0; i0 < 16; i0++, sp++) {
         sp->side = 0xFF;
         sp->idx = 0xFF;
     }
@@ -175,26 +182,26 @@ int fn_800060C8(void)
             top = &stack[n];
         again:
             cur = &g_map_units[top->side][top->idx];
-            for (side = 0; side < 2; side++) {
-                if (side == 0) {
+            for (s1 = 0; s1 < 2; s1++) {
+                if (s1 == 0) {
                     count = g->player_units;
-                } else if (side == 1) {
+                } else if (s1 == 1) {
                     count = g->enemy_units;
                 }
-                for (i = 0; i < count; i++) {
-                    if (TestBit(g_map_units[side][i].flags, MAPUNIT_ACTIVE) && !TestBit(g_map_units[side][i].flags, MAPUNIT_PUSHED)
-                        && fn_8002CFE0((Vec*) &cur->push_x, (Vec*) &g_map_units[side][i].x, cur->radius, g_map_units[side][i].radius)) {
-                        dz = g_map_units[side][i].z - cur->push_z;
-                        dx = g_map_units[side][i].x - cur->push_x;
+                for (i1 = 0; i1 < count; i1++) {
+                    if (TestBit(g_map_units[s1][i1].flags, MAPUNIT_ACTIVE) && !TestBit(g_map_units[s1][i1].flags, MAPUNIT_PUSHED)
+                        && fn_8002CFE0((Vec*) &cur->push_x, (Vec*) &g_map_units[s1][i1].x, cur->radius, g_map_units[s1][i1].radius)) {
+                        dz = g_map_units[s1][i1].z - cur->push_z;
+                        dx = g_map_units[s1][i1].x - cur->push_x;
                         len = sqrtf(dx * dx + dz * dz);
-                        top[1].side = side;
+                        top[1].side = s1;
                         n++;
-                        top[1].idx = i;
+                        top[1].idx = i1;
                         top++;
-                        g_map_units[side][i].push_z = (dz / len) * (cur->radius + g_map_units[side][i].radius) + cur->push_z;
-                        g_map_units[side][i].push_x = (dx / len) * (cur->radius + g_map_units[side][i].radius) + cur->push_x;
-                        g_map_units[side][i].flags |= 0x40000;
-                        g_map_units[side][i].push_timer = 10;
+                        g_map_units[s1][i1].push_z = (dz / len) * (cur->radius + g_map_units[s1][i1].radius) + cur->push_z;
+                        g_map_units[s1][i1].push_x = (dx / len) * (cur->radius + g_map_units[s1][i1].radius) + cur->push_x;
+                        g_map_units[s1][i1].flags |= 0x40000;
+                        g_map_units[s1][i1].push_timer = 10;
                         goto again;
                     }
                 }
@@ -209,14 +216,14 @@ int fn_800060C8(void)
             }
         }
         {
-            for (side = 0; side < 2; side++) {
-                if (side == 0) {
+            for (s2 = 0; s2 < 2; s2++) {
+                if (s2 == 0) {
                     count = g->player_units;
-                } else if (side == 1) {
+                } else if (s2 == 1) {
                     count = g->enemy_units;
                 }
-                for (i = 0; i < count; i++) {
-                    o = &g_map_units[side][i];
+                for (i2 = 0; i2 < count; i2++) {
+                    o = &g_map_units[s2][i2];
                     if (TestBit(o->flags, MAPUNIT_ACTIVE) && TestBit(o->flags, MAPUNIT_PUSHED)) {
                         orad = &o->radius;
                         opx = &o->push_x;
@@ -230,7 +237,7 @@ int fn_800060C8(void)
                                 d.x = (dx / len) * (g_map_units[2][j].radius + *orad);
                                 sum.z = sum.z + (d.z - dz);
                                 sum.x = sum.x + (d.x - dx);
-                                printf("[%d][%d]-%d\n", side, i, j);
+                                printf("[%d][%d]-%d\n", s2, i2, j);
                                 printf("(%f,%f)\n\n", sum.z, sum.x);
                             }
                         }
@@ -239,14 +246,14 @@ int fn_800060C8(void)
             }
         }
         {
-            for (side = 0; side < 2; side++) {
-                if (side == 0) {
+            for (s3 = 0; s3 < 2; s3++) {
+                if (s3 == 0) {
                     count = g->player_units;
-                } else if (side == 1) {
+                } else if (s3 == 1) {
                     count = g->enemy_units;
                 }
-                for (i = 0; i < count; i++) {
-                    o = &g_map_units[side][i];
+                for (i3 = 0; i3 < count; i3++) {
+                    o = &g_map_units[s3][i3];
                     if (TestBit(o->flags, MAPUNIT_PUSHED)) {
                         o->push_z += sum.z;
                         o->push_x += sum.x;
@@ -257,14 +264,14 @@ int fn_800060C8(void)
         }
     }
     {
-        for (side = 0; side < 2; side++) {
-            if (side == 0) {
+        for (s4 = 0; s4 < 2; s4++) {
+            if (s4 == 0) {
                 count = g->player_units;
-            } else if (side == 1) {
+            } else if (s4 == 1) {
                 count = g->enemy_units;
             }
-            for (i = 0; i < count; i++) {
-                g_map_units[side][i].flags &= ~0x40000;
+            for (i4 = 0; i4 < count; i4++) {
+                g_map_units[s4][i4].flags &= ~0x40000;
             }
         }
     }

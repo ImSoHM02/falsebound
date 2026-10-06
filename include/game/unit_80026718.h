@@ -25,6 +25,7 @@
 #include <game/camera.h>
 #include <game/card.h>
 #include <game/gxstate.h>
+#include <game/hud_fx.h>
 #include <game/hud.h>
 #include <game/map.h>
 #include <game/marshal.h>
@@ -213,51 +214,6 @@ typedef struct HudQuadCT {
     /* 0x70 */ u8 tail[8];
 } ATTRIBUTE_ALIGN(8) HudQuadCT; /* size 0x78 */
 GAME_STATIC_ASSERT(assert_sizeof_HudQuadCT, sizeof(HudQuadCT) == 0x78);
-
-/* A batch of count textured quads that share a colour, texture rectangle and corner offsets, each rotated by its own Euler angles (fn_80029EA4). */
-typedef struct HudBillboards {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u32 draw_count;
-    /* 0x08 */ GameTexBuf* tex;
-    /* 0x0C */ int count;
-    /* 0x10 */ u8 pad10[8];
-    /* 0x18 */ u32 color;
-    /* 0x1C */ f32 u0;
-    /* 0x20 */ f32 v0;
-    /* 0x24 */ f32 u1;
-    /* 0x28 */ f32 v1;
-    /* 0x2C */ Vec corners[4];
-    /* 0x5C */ Vec* rots;
-} HudBillboards;
-
-/* One particle of a HudSparks: position, fade alpha and age in frames (negative = not started). */
-typedef struct HudParticle {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ u8 alpha;
-    /* 0x0D */ u8 padD;
-    /* 0x0E */ s16 age;
-} HudParticle; /* size 0x10 */
-
-/*
- * A particle emitter: count sprites of one texture rectangle, drawn as screen-facing quads of size
- * (sx, sy) * 0.1 that grow with age when bit 27 of flags is set (fn_8002A7B0).
- */
-typedef struct HudSparks {
-    /* 0x00 */ u32 flags;          /* bit 28: rotate the particles once by rot, bit 29: frozen, bit 27: grow */
-    /* 0x04 */ u32 draw_count;
-    /* 0x08 */ GameTexBuf* tex;
-    /* 0x0C */ u8 count;
-    /* 0x0D */ u8 blend;
-    /* 0x0E */ u8 padE[6];
-    /* 0x14 */ f32 sx;
-    /* 0x18 */ f32 sy;
-    /* 0x1C */ f32 grow;
-    /* 0x20 */ GfxUV uv0;
-    /* 0x28 */ GfxUV uv1;
-    /* 0x30 */ GXColor color;
-    /* 0x34 */ Vec rot;
-    /* 0x40 */ HudParticle* parts;
-} HudSparks;
 
 /* A Sprite2D that is drawn rotated by angle (radians) around its (x, y), w and h being the full size (fn_8002AE84). */
 typedef struct HudRotSprite {

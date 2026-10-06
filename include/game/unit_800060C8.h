@@ -18,6 +18,7 @@
 #include <game/card.h>
 #include <game/map.h>
 #include <game/marshal.h>
+#include <game/unit_80026718.h>
 
 /*
  * Objects of the unit's .bss (symbols.txt names; the proposed names are g_map,
@@ -33,6 +34,7 @@ extern MapCamera lbl_80195D2C;
 
 /* Bits of MapUnit.flags. */
 #define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */
+#define MAPUNIT_ENEMY 1        /* bit 1: enemy side */
 #define MAPUNIT_PUSHED 18      /* bit 18 (0x40000): the unit has a push-out target this frame */
 
 /* One entry of the work stack of the collision push-out (fn_800060C8): which unit (side, index) is being pushed. 0xFF = empty. */
