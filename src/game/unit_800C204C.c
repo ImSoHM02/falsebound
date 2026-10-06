@@ -20,6 +20,63 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C36D8(int slot, int x, int y, int w, int h, u32 color)
+{
+    CardMenu* m = &lbl_801BFC00;
+    Formation* f;
+
+    f = fn_800A6A88(m->side, slot);
+    if (f == NULL || f->marshal >= MARSHAL_COUNT) {
+        return;
+    }
+    if (fn_800A76B8(m->side, slot) != 0) {
+        fn_800C3514(f->marshal, x, y, w, h, color);
+    }
+}
+
+void fn_800C3514(int sub, int x, int y, int w, int h, u32 color)
+{
+    GXColor col;
+    GXColor tmp = { 0, 0, 0, 0 };
+
+    tmp.r = color >> 24;
+    tmp.g = color >> 16;
+    tmp.b = color >> 8;
+    tmp.a = color;
+    col = tmp;
+    fn_800ACAE4(1, &col, (f32) x, (f32) y, (f32) w, (f32) h);
+    fn_800C3204(5, sub, 0, color, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    col.b = 0;
+    fn_800ACAE4(2, &col, (f32) x, (f32) y, (f32) w, (f32) h);
+}
+
+void fn_800C33F8(int id, int x, int y, int w, int h, u32 color)
+{
+    CardMenu* m = &lbl_801BFC00;
+    GXColor col;
+    GXColor tmp = { 0, 0, 0, 0 };
+    u32 a = color & 0xFF;
+
+
+    tmp.r = color >> 24;
+    tmp.g = color >> 16;
+    tmp.b = color >> 8;
+    tmp.a = color;
+    col = tmp;
+    if (fn_800A7814(m->side, id) != 0 || fn_800A7550(m->side, id) != 0) {
+        if (fn_800A7814(m->side, id) != 0) {
+            if (fn_800A7448(m->side, id) < 10) {
+                color = ((u32) col.r >> 2 << 24) | ((u32) col.g >> 2 << 16) | ((u32) col.b >> 2 << 8) | col.a;
+            }
+        } else {
+            color = (color & 0xFFFFFF00) | (a >> 2);
+        }
+    } else {
+        id = ROSTER_COUNT;
+    }
+    fn_800C323C(id, x, y, w, h, color);
+}
+
 void fn_800C323C(int sub, int x, int y, int w, int h, u32 color)
 {
     GXColor col;

@@ -101,6 +101,8 @@ void fn_800C23A4(void);
 int fn_800C4530(int style, int msg, u32 c0, u32 c1, f32 x, f32 y, f32 sx, f32 sy, f32 sp, f32 w, f32 h);
 void fn_800C3EFC(int msg, int x, int y, int w, int h, u32 color, int unk);
 void fn_800C5910(int alpha);
+void fn_800C323C(int sub, int x, int y, int w, int h, u32 color);
+void fn_800C3514(int sub, int x, int y, int w, int h, u32 color);
 void fn_800C3204(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h);
 int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1);
 int fn_800C2D4C(int x, int y, int w, int h, u32 color);
