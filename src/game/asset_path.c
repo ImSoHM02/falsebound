@@ -11,8 +11,6 @@
 #include <game/sys_init.h>
 #include <string.h>
 
-int snprintf(char* s, size_t n, const char* format, ...);
-
 /* From game/card_data.c (not matched yet): picture id to archive member index (0xBB when unknown). */
 int fn_800A55C0(int id);
 

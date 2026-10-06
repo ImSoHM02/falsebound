@@ -28,7 +28,6 @@
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 int rand(void);
-int snprintf(char* s, u32 n, const char* fmt, ...);
 
 /* One row of the debug menu: the value slot it edits (also the scene id for rows 0..10) and its Shift-JIS name. */
 typedef struct DebugMenuEntry {

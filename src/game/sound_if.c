@@ -10,8 +10,6 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-int snprintf(char* s, size_t n, const char* format, ...);
-
 /* From game/card_data.c (not matched yet): store the volume options in the save state. */
 int fn_800A6D50(u8 volume);
 int fn_800A6D74(u8 volume);

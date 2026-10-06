@@ -13,8 +13,6 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-int snprintf(char* s, size_t n, const char* format, ...);
-
 /* The letter of each module kind in the archive's file name (effect/<letter>_MODULE.MRG). */
 static const char effect_kind_char[] = "bze";
 

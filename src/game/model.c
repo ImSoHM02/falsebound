@@ -48,8 +48,6 @@ s32 fn_8009D914(void); /* retraces per logic frame */
 HSD_TExp* fn_8009AA04(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list);
 int fn_8009ADB4(HSD_MObj* mobj, HSD_MObjDesc* desc);
 
-int snprintf(char* s, size_t n, const char* format, ...); /* not declared by MSL's stdio.h; the call sites need the prototype for the crclr */
-
 extern ModelSlot* lbl_801BA9A8;
 extern s32 lbl_8018AD90; /* loader mode of fn_8009B414 / fn_8009B7FC (0 = one file per model, 1 and 2 = bundled) */
 s32 fn_800A55C0(s32 model_id);
