@@ -111,6 +111,7 @@ GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);
 #define BATTLE_PHASE_ENTER 0x01
 #define BATTLE_PHASE_ACTION_FIRST 0x02 /* 2..5: an action is being performed */
 #define BATTLE_PHASE_ACTION_LAST 0x05
+#define BATTLE_PHASE_MENU 0x7E   /* a command/skill list is open (fn_800AF4E0 draws the list layout) */
 #define BATTLE_PHASE_RESULT 0x7F       /* battle over, results/score and exit */
 
 /*
@@ -121,7 +122,8 @@ GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);
 typedef struct BattleState {
     /* 0x000 */ BattleSide side[BATTLE_SIDES];
     /* 0x228 */ BattlePopup popup[BATTLE_POPUPS];
-    /* 0x324 */ u32 unk324[5];        /* words at 0x324..0x337, camera/target vectors (f32 users in fn_800BF650) */
+    /* 0x324 */ s32 hud_rect[4];      /* x, y, w, h of the selection frame the HUD last drew (fn_800AF4E0 slides it to the new one) */
+    /* 0x334 */ u32 unk334;           /* words at 0x334..0x337: camera/target vectors (f32 users in fn_800BF650) */
     /* 0x338 */ u8 unk338[0x74];
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (fn_800B899C) */
     /* 0x3B2 */ u8 unk3B2[2];
@@ -136,8 +138,8 @@ typedef struct BattleState {
     /* 0x3E8 */ s32 unk3E8;
     /* 0x3EC */ s32 unk3EC;
     /* 0x3F0 */ s32 unk3F0;           /* -1 at init */
-    /* 0x3F4 */ s32 unk3F4;
-    /* 0x3F8 */ s32 unk3F8;
+    /* 0x3F4 */ s32 unk3F4;           /* side of the monster whose command window is open (fn_800AF4E0) */
+    /* 0x3F8 */ s32 unk3F8;           /* its monster index 0..2 */
     /* 0x3FC */ u8 unk3FC;
     /* 0x3FD */ u8 unk3FD;
     /* 0x3FE */ u8 arena;             /* Model/BATTLE%02d.MRG index, argument 1 of fn_800C1D08 */
@@ -149,7 +151,8 @@ typedef struct BattleState {
     /* 0x404 */ u8 unk404[3];
     /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position, fn_800AEEF0) */
     /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */
-    /* 0x409 */ u8 unk409[8];
+    /* 0x409 */ u8 unk409[7];
+    /* 0x410 */ u8 unk410;            /* marker fade level 0..0x80 (fn_800AF4E0) */
     /* 0x411 */ u8 banner;            /* bit 7: hidden; bits 6..0: banner text kind 0..3 (fn_800AEEF0) */
     /* 0x412 */ u8 unk412[2];
     /* 0x414 */ s8 icon_style;        /* bit 7 set: the popup status icons use the 0x30.. set instead of 0x28.. (fn_800AD6E4) */

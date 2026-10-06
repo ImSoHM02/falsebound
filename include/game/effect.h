@@ -73,10 +73,16 @@ s32 fn_800B799C(s32 side, s32 mon);
 void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale); /* team plate: marshal frame and name of the side's formation, the three monster icons */
 void fn_800AEA74(u8 t); /* intro transition frame t (0..50): fades a black screen, slides and zooms the two team plates, spins the emblem */
 void fn_800B05FC(s32 x, s32 y, s32 z, s32 w, s32 h, s32 alpha, s32 flag); /* full-screen fade (640 x 480) with an alpha */
+void fn_800AF4E0(u8 alpha, u8 fade_alpha); /* action HUD: the acting side's formation window, the selection marker and the sliding selection frame */
+void fn_800C21E0(ArmySlotMonster* m, s32 a, s32 b, s32* out_x, s32* out_y); /* (unit_800C204C.c, not decoded) screen position of the selected monster's marker */
+void fn_800C204C(s32 a, s32 b, s32 x, s32 y, u8 alpha);                    /* (unit_800C204C.c) draw the marker */
 void fn_800AEEF0(u8 alpha);     /* command banner: window and text for the selected monster (name, class, skill name or a fixed message) */
 s32 fn_800AED60(void);          /* draw the intro transition if it is running (1) */
 s32 fn_800AEDA0(void);          /* advance the intro transition, 1 while it (or a pending load of category 3) is running */
 s32 fn_800AEE20(s32 load);      /* load the formation's marshal and monster assets (when load != 0), reset the intro; returns 1 */
+s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
+s32 fn_800B0110(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
+s32 fn_800B03E8(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800B0110 with the whole image */
 s32 fn_800B00D8(s32 kind, s32 id, s32 flag, s32 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800AF7EC with no offset and natural scale */
 
 /* Monster handles and per-side accessors. */
