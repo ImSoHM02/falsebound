@@ -129,5 +129,7 @@ int fn_800C8134(int formation, int mon, int skill);
 int fn_800C3EFC(int skill, int x, int y, int w, int h, u32 color, int with_uses);
 int fn_800C4364(int count, u16* codes, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
 int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
+void fn_800C48C8(int alpha);
+void fn_800C49FC(int alpha);
 
 #endif /* GAME_UNIT_800C204C_H */

@@ -21,6 +21,72 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C49FC(int alpha)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int y;
+    int i;
+    int v;
+    int thumb;
+    f32 frac;
+    u32 color;
+    GXColor col;
+
+
+    fn_800ACB0C(1, 16.0f, 16.0f, 280.0f, 448.0f, alpha);
+    y = 0x1D;
+    for (i = 0; i < 15; i++) {
+        v = fn_800A7000(m->unk144E + i);
+        color = (u8) alpha | 0x80808000;
+        if (!(m->skill_seen[v / 8] & (1 << (v % 8)))) {
+            color = (u8) alpha | 0x20202000;
+        }
+        fn_800C3EFC(v, 0x1D, y, 0x18, 0x18, color, 1);
+        y += 0x1B;
+    }
+    if (MAX(fn_800A6F54() - 15, 0) != 0) {
+        frac = (f32) m->unk144E / (f32) MAX(fn_800A6F54() - 15, 0);
+    } else {
+        frac = 0.0f;
+    }
+    {
+        GXColor tmp = { 0, 0x80, 0x80, 0 };
+
+        tmp.a = alpha;
+        col = tmp;
+    }
+    thumb = (int) (222.0f * frac);
+    fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, (u8) alpha | 0x808000);
+    fn_800ACAE4(2, &col, (f32) (thumb + 0x1D), 440.0f, 32.0f, -1.0f);
+    fn_800ACB0C(2, 29.0f, 440.0f, 254.0f, -1.0f, alpha);
+}
+
+void fn_800C48C8(int alpha)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int id = 0xFF;
+    Formation* f;
+    MonsterRoster* r;
+
+    if (m->mode[0] == 6) {
+        f = fn_800A6A88(m->side, m->cur);
+        if (f != NULL && f->marshal < MARSHAL_COUNT) {
+            r = fn_800A6C94(m->side, f->monster[lbl_8017AA38[m->sel]]);
+            if (r != NULL) {
+                id = r->skill[m->unk144C].id;
+            }
+        }
+    } else {
+        id = fn_800A7000(m->unk144E + m->unk1450);
+    }
+    fn_800ACB0C(1, 304.0f, 232.0f, 280.0f, 128.0f, alpha);
+    if (id < 0 || id >= SKILL_COUNT) {
+        return;
+    }
+    fn_800C4530(0x18, id + 0x819, (u8) alpha | 0x60606000, (u8) alpha | 0x3000, 312.0f, 240.0f, 22.0f, 22.0f, 0.0f, 260.0f,
+                110.0f);
+}
+
 int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w,
                 f32 max_h)
 {
