@@ -283,13 +283,8 @@ s32 fn_8009FA6C(GfxPrim* prim, s32 mode);
 s32 fn_8009FAD4(GfxPrim* prim, s32 mtx);
 s32 fn_8009FB34(GfxPrim* prim, s32 bits);
 s32 fn_8009FB84(GXColor* color, f32 x, f32 y);
-/*
- * Defined as s32 fn_8009FCE8(s32 blend, GXColor* color) (NULL selects the default
- * colour). Declared without a parameter list because main() passes the colour
- * by value (the caller copies it to a stack temp and passes its address, which
- * is the same calling convention) and only matches that way.
- */
-s32 fn_8009FCE8();
+/* Full-screen overlay quad of the given colour (NULL selects the default colour). */
+s32 fn_8009FCE8(s32 blend, GXColor* color);
 void fn_8009FE20(void);
 
 /*

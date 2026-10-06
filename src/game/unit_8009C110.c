@@ -1585,7 +1585,9 @@ void fn_8009C598(void)
                 level = fn_8009E1E8();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
-                    fn_8009FCE8(0, overlay_color_for(&base, level));
+                    GXColor color = overlay_color_for(&base, level);
+
+                    fn_8009FCE8(0, &color);
                 }
                 fn_8009F6DC(0, 1);
                 break;
@@ -1597,7 +1599,9 @@ void fn_8009C598(void)
                 level = fn_8009E1E8();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
-                    fn_8009FCE8(0, overlay_color_for(&base, level));
+                    GXColor color = overlay_color_for(&base, level);
+
+                    fn_8009FCE8(0, &color);
                 }
                 fn_8009F6DC(0, 1);
                 fn_800ADE38();
