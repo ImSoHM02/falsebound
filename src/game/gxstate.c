@@ -633,7 +633,7 @@ void fn_800A011C(s32 width, s32 offs)
     }
 }
 
-void fn_800A01A4(u32 packed)
+void fn_800A01A4(uintptr_t packed)
 {
     fn_800A011C((s16)(packed & 0xFFFF), (s16)(packed >> 16));
 }
@@ -661,7 +661,7 @@ void fn_800A0298(s16 width, s16 offs, GfxOT* ot, u32 prio)
     fn_8008F760(fn_800A01D4(fn_8008F79C(), width, offs, ot, prio));
 }
 
-void fn_800A0300(u32 alpha)
+void fn_800A0300(uintptr_t alpha)
 {
     fn_800A0320(alpha);
 }
@@ -700,7 +700,7 @@ void fn_800A0428(u32 alpha, GfxOT* ot, u32 prio)
     fn_8008F760(fn_800A0374(fn_8008F79C(), alpha, ot, prio));
 }
 
-void fn_800A0480(u32 color)
+void fn_800A0480(uintptr_t color)
 {
     fn_800A04A0(color);
 }
@@ -772,7 +772,7 @@ void fn_800A06A8(s32 table, GameSwap* sel)
     GXSetTevSwapModeTable(table, cache->r, cache->g, cache->b, cache->a);
 }
 
-void fn_800A0754(u32 slot)
+void fn_800A0754(uintptr_t slot)
 {
     fn_8009F518(slot, 0, 1);
 }

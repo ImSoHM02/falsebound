@@ -258,7 +258,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                 snprintf(name, sizeof(name), "Model/BATTLE%02d.MRG", index);
                 prev = fn_80092404(1);
                 if (fn_80092740((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
-                                (void*) ((category << 16) | index)) == NULL) {
+                                (void*) (uintptr_t) ((category << 16) | index)) == NULL) {
                     fn_80092404(prev);
                     break;
                 }
@@ -295,7 +295,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                 snprintf(name, sizeof(name), "Model/LOCAL%02d.MRG", index);
                 prev = fn_80092404(1);
                 if (fn_80092740((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
-                                (void*) ((category << 16) | index)) == NULL) {
+                                (void*) (uintptr_t) ((category << 16) | index)) == NULL) {
                     fn_80092404(prev);
                     break;
                 }
@@ -324,7 +324,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
  */
 void fn_8009B610(DvdRequest* req, int ok)
 {
-    s32 user = (s32) req->user;
+    s32 user = (s32) (uintptr_t) req->user;
     s32 category = user >> 16;
     s32 index = user & 0xFFFF;
     u32* p;
@@ -411,7 +411,7 @@ s32 fn_8009B414(s32 slot, s32 model_id)
     }
     switch (m->category) {
     case 0:
-        dest = (void*) ((u32) game_arena_base + 0x170000 + (slot << 19) - 0x8000);
+        dest = (void*) ((uintptr_t) game_arena_base + 0x170000 + (uintptr_t) (slot << 19) - 0x8000);
         switch (lbl_8018AD90) {
         case 0:
             snprintf(name, sizeof(name), "m%03d.dat", model_id);
@@ -481,7 +481,7 @@ s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset)
     m->state = -1;
     m->released = 0;
     prev = fn_80092404(1);
-    if (fn_80092740(slot, 0, path, dest, size, offset, fn_8009B20C, (void*) slot) == NULL) {
+    if (fn_80092740(slot, 0, path, dest, size, offset, fn_8009B20C, (void*) (uintptr_t) slot) == NULL) {
         fn_80092404(prev);
         return 0;
     }
@@ -494,7 +494,7 @@ s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset)
 /* Completion callback of the archive read (req->user is the slot index): parses the archive and marks the slot loaded. */
 void fn_8009B20C(DvdRequest* req, int ok)
 {
-    s32 slot = (s32) req->user;
+    s32 slot = (s32) (uintptr_t) req->user;
     ModelSlot* m;
 
     if (slot < 0 || slot >= MODEL_SLOT_COUNT) {
@@ -905,7 +905,7 @@ HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, H
 /* Drops everything the slot holds (archive buffer, camera, lights, joint tree). 1 = it had been loaded. */
 s32 fn_8009A2DC(ModelSlot* m)
 {
-    if (m->owns_file && (u32) m->file >= (u32) (game_arena_base + 0xD38000)) {
+    if (m->owns_file && (uintptr_t) m->file >= (uintptr_t) (game_arena_base + 0xD38000)) {
         game_free(m->file);
     }
     m->file = NULL;
@@ -1194,7 +1194,7 @@ s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
     cmd.hdr.vtx_prog = 0;
     cmd.hdr.next = NULL;
     cmd.fn = fn_800996B8;
-    cmd.arg = (u32) copy;
+    cmd.arg = (uintptr_t) copy;
     if (sorted != 0) {
         if (pos == NULL) {
             if (m->bounds_valid) {
@@ -1216,7 +1216,7 @@ s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
 }
 
 /* Replays a queued draw request (fn_800997A4 made it) and frees it. */
-void fn_800996B8(u32 arg)
+void fn_800996B8(uintptr_t arg)
 {
     ModelDrawReq* req = (ModelDrawReq*) arg;
     ModelSlot* m = req->slot;

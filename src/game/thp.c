@@ -20,8 +20,8 @@
 
 int fn_8009F518(s32 slot, u8 clear, u8 sync);
 void fn_8009FEF0(s32 mode);
-void fn_800A0300(u32 alpha);
-void fn_800A0480(u32 color);
+void fn_800A0300(uintptr_t alpha);
+void fn_800A0480(uintptr_t color);
 void fn_800A1A78(void);
 void fn_800A1A9C(void);
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);
