@@ -1,0 +1,1820 @@
+/*
+ * Map scene (SCENE_MAP = 6): the real-time map layer. See
+ * include/game/unit_800060C8.h, include/game/map.h and docs/game-structs.md.
+ *
+ * Build notes (docs/matching-notes.md, "game/unit_800060C8.c"):
+ *  - Region A is built with `-inline deferred,auto`, which emits the functions
+ *    and the data in reverse source order. The functions are therefore written
+ *    in reverse address order: the highest address first, the lowest (the
+ *    first function of the unit) last, and the .bss objects in reverse order of
+ *    their addresses.
+ *  - The unit is matched in batches by address order. A new batch adds its
+ *    functions ABOVE the ones that are already here.
+ */
+#include <stdio.h>
+#include <math.h>
+#include <stdlib.h>
+#include <sysdolphin/baselib/random.h>
+#include <game/card_data.h>
+#include <game/model.h>
+#include <game/sound_if.h>
+#include <game/unit_800A99F4.h>
+#include <game/unit_800060C8.h>
+
+/*
+ * .bss: -inline deferred lays the objects out in reverse order of definition, so they are defined
+ * from the highest address down. The unit's .bss is 0x8018E280-0x80195DC0 (0x7B40 bytes); the
+ * objects with unknown contents are plain arrays for now.
+ */
+MapCamera lbl_80195D2C;
+u8 lbl_801958A8[0x484];                              /* MapNode[8] and the script layout */
+MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE];
+u32 lbl_80190DA4;
+u8 lbl_80190CF4[0xB0];
+MapScene lbl_8018E280;
+
+static void clamp_push(MapUnit* u);
+static u16 facility_price(MapScene* g, MapNode* node);
+static u16 shop_price(MapNode* node, u8 slot);
+static u16 refill_cost(MapScene* g, MapUnit* base, u8 slot);
+static int bounds_fail(MapUnit* p, int slot);
+
+/* The base node a unit is in or heads to; all three monsters of an army slot are dead. */
+#define BASE_NODE(u) ((MapNode*) g_map_units[2][(u)->base].data)
+#define SLOT_DEAD(s) ((s)->monster[0].stats.hp == 0 && (s)->monster[1].stats.hp == 0 && (s)->monster[2].stats.hp == 0)
+
+/* @@NEXT_BATCH_ABOVE@@ */
+
+/* Recomputes the rectangle of the menu window from its animation phase. */
+#define WIN_FOLLOW_ANIM(g)                                         \
+    do {                                                           \
+        (g)->unkC80 = (320.0f - (g)->win_anim_x) * 0.5f + 304.0f; \
+        (g)->win_w = (s32) (g)->win_anim_x;                       \
+        (g)->win_x = (s32) (g)->unkC80;                           \
+    } while (0)
+
+#define MENU_NODE(base) ((MapNode*) (base)->data)
+
+void fn_80009414(void)
+{
+    MapScene* g = &g_map;
+    GXColor d = { 0x80, 0x80, 0x80, 0 };
+    GXColor c = { 0x80, 0x80, 0x80, 0 };
+    MapUnit* base;
+    MapUnit* u;
+    MapNode* node;
+    ArmySlotMonster* m;
+    int k;
+    int shown;
+    int total;
+    int missing;
+    int v;
+    u8 id;
+
+    base = &g_map_units[2][g->menu_base];
+    c.a = d.a = g->menu_alpha_a;
+    if (TestBit(g->menu_state, 20)) {
+        g->cursor.flags |= 2;
+        g->cursor.ix = g->cursor.jx;
+        g->cursor.iy = g->cursor.jy;
+        g->cursor.iw = g->cursor.jw;
+        g->cursor.ih = g->cursor.jh;
+        g->unk8++;
+        g->menu_slot = 0;
+        g->unkC47 = 0;
+        g->menu_mon = 1;
+        switch (g->menu_kind) {
+        case 0:
+            g->menu_state |= 0x200000;
+            g->menu_state |= 0x400000;
+            break;
+        case 1:
+            g->menu_state |= 0x200000;
+            break;
+        case 2:
+            g->menu_state |= 0x200000;
+            break;
+        case 3:
+            g->cursor.trail.color.a = 0;
+            g->menu_state |= 0x200000;
+            break;
+        case 4:
+            g->menu_state |= 0x200000;
+            break;
+        }
+        g->menu_state &= ~0x100000;
+    }
+    fn_800ACB0C(1, (f32) g->win_x, (f32) g->win_y, (f32) g->win_w, (f32) g->win_h, 0x80);
+    if (g->phase == 0) {
+        if (TestBit(g->menu_state, 21)) {
+            if (fn_8002CB6C(&g->win_anim_x, 136.0f, 36.8f) == 0) {
+                g->menu_state &= ~0x200000;
+            }
+            WIN_FOLLOW_ANIM(g);
+        }
+        if (TestBit(g->menu_state, 22)) {
+            if (fn_8002CBFC(&g->win_anim_y, 156.0f, 23.2f) == 0) {
+                g->menu_state &= ~0x400000;
+            }
+            g->win_h = (s32) g->win_anim_y;
+        }
+        for (k = 0; k < 5; k++) {
+            if (k == 0 && MENU_NODE(base)->garrison_count == 0) {
+                c.r = c.g = c.b = 0x40;
+            } else if (k == 1 && (g->mission == 0 || MENU_NODE(base)->garrison_count == 0)) {
+                c.r = c.g = c.b = 0x40;
+            } else if (k == 2 && (MENU_NODE(base)->garrison_count == 0 || (MENU_NODE(base)->facility_a != 7 && MENU_NODE(base)->facility_b != 7))) {
+                c.r = c.g = c.b = 0x40;
+            } else if (k == 3
+                       && (MENU_NODE(base)->garrison_count == 0
+                           || (MENU_NODE(base)->facility_a != 6 && MENU_NODE(base)->facility_b != 6 && MENU_NODE(base)->event == 0))) {
+                c.r = c.g = c.b = 0x40;
+            } else if (k == 4 && (MENU_NODE(base)->garrison_count == 0 || (MENU_NODE(base)->facility_a != 4 && MENU_NODE(base)->facility_b != 4))) {
+                c.r = c.g = c.b = 0x40;
+            } else {
+                c.r = c.g = c.b = 0x80;
+            }
+            fn_8002C8CC(g->win_x + 8, g->win_y + k * 0x1C + 8, 5, 0x18, &c, k + 0x58F);
+        }
+    } else if (g->phase == 10 || g->phase == 11) {
+        if (TestBit(g->menu_state, 21)) {
+            if (fn_8002CBFC(&g->win_anim_x, 320.0f, 36.8f) == 0) {
+                g->menu_state &= ~0x200000;
+            }
+            WIN_FOLLOW_ANIM(g);
+        }
+        if (TestBit(g->menu_state, 22)) {
+            if (fn_8002CB6C(&g->win_anim_y, 40.0f, 23.2f) == 0) {
+                g->menu_state &= ~0x400000;
+            }
+            g->win_h = (s32) g->win_anim_y;
+        }
+        if (TestBit(g->menu_state, 21) == 0 && TestBit(g->menu_state, 22) == 0) {
+            if (g->phase == 10) {
+                fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x5A4);
+            } else if (g->phase == 11) {
+                fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x5A7);
+            }
+        }
+    } else if (g->phase == 20 || g->phase == 22) {
+        if (TestBit(g->menu_state, 21)) {
+            if (fn_8002CBFC(&g->win_anim_x, 320.0f, 36.8f) == 0) {
+                g->menu_state &= ~0x200000;
+            }
+            WIN_FOLLOW_ANIM(g);
+        } else {
+            if (g->phase == 20) {
+                c.r = 0x80;
+                c.g = 0x80;
+                c.b = 0x80;
+                fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8C);
+                g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+                g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
+                g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
+                g->menu_sprite.w = 88.0f;
+                g->menu_sprite.h = 88.0f;
+                g->menu_sprite.color[3] = g->menu_alpha_a;
+                if (fn_8000932C()) {
+                    g->menu_sprite.color[0] = 0x80;
+                    g->menu_sprite.color[1] = 0x80;
+                    g->menu_sprite.color[2] = 0x80;
+                } else {
+                    g->menu_sprite.color[0] = 0x40;
+                    g->menu_sprite.color[1] = 0x40;
+                    g->menu_sprite.color[2] = 0x40;
+                }
+                fn_8002B1D4(&g->menu_sprite);
+                g->menu_sprite.color[0] = 0x80;
+                g->menu_sprite.color[1] = 0x80;
+                g->menu_sprite.color[2] = 0x80;
+                fn_800ACB0C(2, (f32) (g->win_x + 8), (f32) (g->win_y + 0x30), 96.0f, 96.0f, g->menu_alpha_a);
+                fn_80026D88(0, g->win_x + 8, g->win_y + 0x30, 0x60, 0x60, g->menu_alpha_a);
+                if (fn_8000932C()) {
+                    c.r = 0x80;
+                    c.g = 0x80;
+                    c.b = 0x10;
+                } else {
+                    c.r = 0x80;
+                    c.g = 0x10;
+                    c.b = 0x10;
+                }
+                c.a = g->menu_alpha_a;
+                fn_800AC2F0(0, &c, "%4d\x82\x66", (f32) (g->win_x + 0xE), (f32) (g->win_y + 0x78), 20.0f, 20.0f, 4.0f,
+                            facility_price(g, MENU_NODE(base)));
+                if (fn_8000932C()) {
+                    c.r = 0x10;
+                    c.g = 0x80;
+                    c.b = 0x40;
+                } else {
+                    c.r = 8;
+                    c.g = 0x40;
+                    c.b = 0x20;
+                }
+                fn_8002C8CC(g->win_x + 0x80, g->win_y + 0x28, 5, 0x18, &c, g->menu_slot + 0x594);
+                fn_8002C2B0(g->win_x + 0x6C, g->win_y + 0x4C, 3, 0xA, 0x14, &c, g->menu_slot + 0x9C6);
+            }
+            if (g->phase == 22) {
+                if (((u8*) MENU_NODE(base))[g->unkC47 + 0x1C] != 0) {
+                    c.r = 0x80;
+                    c.g = 0x80;
+                    c.b = 0x80;
+                    fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8D);
+                } else {
+                    c.r = 0x80;
+                    c.g = 0x80;
+                    c.b = 0x80;
+                    fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8E);
+                }
+                id = ((u8*) MENU_NODE(base))[g->unkC47 + 0x1C];
+                if (id != 0) {
+                    g->menu_sprite.image = fn_8008FC84(6, id + 0xA, 0);
+                    g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x14);
+                    g->menu_sprite.w = 56.0f;
+                    g->menu_sprite.h = 56.0f;
+                    g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
+                    g->menu_sprite.color[3] = g->menu_alpha_a;
+                    fn_8002B1D4(&g->menu_sprite);
+                }
+                fn_800ACB0C(2, (f32) (g->win_x + 0x10), (f32) (g->win_y + 0x30), 64.0f, 64.0f, g->menu_alpha_a);
+                g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+                g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x5C);
+                g->menu_sprite.w = 88.0f;
+                g->menu_sprite.h = 88.0f;
+                g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
+                g->menu_sprite.color[3] = g->menu_alpha_a;
+                fn_8002B1D4(&g->menu_sprite);
+                fn_800ACB0C(2, (f32) (g->win_x + 0x58), (f32) (g->win_y + 0x30), 96.0f, 96.0f, g->menu_alpha_a);
+                fn_80026A70(g->win_x + 0x28, g->win_y + 0x70, g->menu_alpha_a);
+                c.r = 0x80;
+                c.g = 0x80;
+                c.b = 0x80;
+                fn_8002C8CC(g->win_x + 0xC0, g->win_y + 0x40, 4, 0x18, &c, g->menu_slot + 0x594);
+                c.r = 0x80;
+                c.g = 0x60;
+                c.b = 0x10;
+                fn_800AC2F0(0, &c, "%4d\x82\x66", (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f,
+                            facility_price(g, MENU_NODE(base)));
+            }
+        }
+    } else if (g->phase == 29) {
+        d.r = d.g = d.b = 0x80;
+        g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+        g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
+        g->menu_sprite.w = 132.0f;
+        g->menu_sprite.h = 132.0f;
+        g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0xC);
+        g->menu_sprite.color[0] = 0x80;
+        g->menu_sprite.color[1] = 0x80;
+        g->menu_sprite.color[2] = 0x80;
+        g->menu_sprite.color[3] = g->menu_alpha_a;
+        fn_8002B1D4(&g->menu_sprite);
+        fn_800ACB0C(2, (f32) (g->win_x + 8), (f32) (g->win_y + 8), 140.0f, 140.0f, g->menu_alpha_a);
+        c.r = 0x10;
+        c.g = 0x80;
+        c.b = 0x40;
+        fn_8002C8CC(g->win_x + 0xB0, g->win_y + 0x28, 3, 0x20, &c, g->menu_slot + 0x594);
+        c.r = 0x80;
+        c.g = 0x80;
+        c.b = 0x80;
+        fn_8002C2B0(g->win_x + 0x9D, g->win_y + 0x75, 1, 8, 0x16, &c, 0x5BA);
+    } else {
+        if ((u32) (g->phase - 0x1E) <= 2U || g->phase == 0x21) {
+            shown = 0;
+            if (TestBit(g->menu_state, 21)) {
+                if (fn_8002CBFC(&g->win_anim_x, 320.0f, 36.8f) == 0) {
+                    g->menu_state &= ~0x200000;
+                }
+                g->menu_alpha_b = 0;
+                WIN_FOLLOW_ANIM(g);
+            } else {
+                g->menu_amount = g->gold;
+                for (k = 0; k < 3; k++) {
+                    if (TestBit(g->menu_flags, k)) {
+                        shown++;
+                        g->menu_amount = g->menu_amount - refill_cost(g, base, k);
+                    }
+                }
+                g->menu_sprite.image = fn_8008FC84(6, 0x11, 0);
+                g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
+                g->menu_sprite.w = 56.0f;
+                g->menu_sprite.h = 56.0f;
+                g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
+                g->menu_sprite.color[3] = g->menu_alpha_b;
+                fn_8002B1D4(&g->menu_sprite);
+                fn_800ACB0C(2, (f32) (g->win_x + 5), (f32) (g->win_y + 5), 64.0f, 64.0f, g->menu_alpha_b);
+                c.r = 0x80;
+                c.g = 0x80;
+                c.b = 0x80;
+                c.a = d.a = g->menu_alpha_b;
+                fn_8002C2B0(g->win_x + 0x47, g->win_y + 5, 1, 0xC, 0x14, &c, 0x59A);
+                c.r = 0x10;
+                c.g = 0x80;
+                c.b = 0x40;
+                c.a = d.a = g->menu_alpha_a;
+                if (g->phase == 30) {
+                    fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x1A, 2, 0xC, 0x14, &c, 0x5A4);
+                } else if (g->phase == 31) {
+                    fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x1A, 2, 0xC, 0x14, &c, 0x5A5);
+                } else if (g->phase == 32) {
+                    fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x1A, 2, 0xC, 0x14, &c, 0x5A6);
+                } else if (g->phase == 33) {
+                    fn_8002BCCC(g->win_x + 0x47, g->win_y + 0x1A, 0x14, &c, 0x59F, g->gold - g->menu_amount, 0x5A0);
+                    fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x2F, 2, 0xC, 0x14, &c, 0x5A1);
+                }
+            }
+            c.r = 0x80;
+            c.g = 0x80;
+            c.b = 0x80;
+            c.a = d.a = g->menu_alpha_a;
+            fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x49, 0x16, &c, 0x8F, shown, 0x90);
+            fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x7D, 0x16, &c, 0x91, g->gold - g->menu_amount, 0x92);
+        } else {
+            if (g->phase == 39) {
+                d.b = d.g = d.r = 0x80;
+                for (k = 0; k < 3; k++) {
+                    id = ((u8*) g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data)[fn_8002CD64(g->menu_mon) * 0x24 + k * 2 + 0x2C];
+                    if (id != 0xFF) {
+                        if (TestBit(g->menu_flags, k)) {
+                            d.a = g->menu_alpha_a;
+                        } else {
+                            d.a = 0;
+                        }
+                        fn_800ABB5C(fn_8002B6D0(id), &d, (f32) (g->win_x + 0x18), (f32) (g->win_y + k * 0x1C + 0x18), 24.0f, 24.0f);
+                        fn_8002C8CC(g->win_x + 0x28, g->win_y + k * 0x1C + 0xC, 0xB, 0x18, &d, id + 0x552);
+                    }
+                    d.a = g->menu_alpha_a;
+                }
+                c.r = 0x80;
+                c.g = 0x80;
+                c.b = 0x80;
+                fn_8002C2B0(g->win_x + 0x20, g->win_y + 0x7D, 1, 8, 0x16, &c, 0x93);
+            } else if (g->phase == 40 || g->phase == 41) {
+                if (TestBit(g->menu_state, 21)) {
+                    if (fn_8002CBFC(&g->win_anim_x, 320.0f, 36.8f) == 0) {
+                        g->menu_state &= ~0x200000;
+                    }
+                    g->menu_alpha_b = 0;
+                    WIN_FOLLOW_ANIM(g);
+                } else {
+                    g->menu_amount = g->gold;
+                    for (k = 0; k < 3; k++) {
+                        if (TestBit(g->menu_flags, k)) {
+                            g->menu_amount = g->menu_amount - shop_price(MENU_NODE(base), k);
+                        }
+                    }
+                    g->menu_sprite.image = fn_8008FC84(6, 0xA, 0);
+                    g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
+                    g->menu_sprite.w = 56.0f;
+                    g->menu_sprite.h = 56.0f;
+                    g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
+                    g->menu_sprite.color[3] = g->menu_alpha_b;
+                    fn_8002B1D4(&g->menu_sprite);
+                    fn_800ACB0C(2, (f32) (g->win_x + 5), (f32) (g->win_y + 5), 64.0f, 64.0f, g->menu_alpha_b);
+                    c.r = 0x80;
+                    c.g = 0x80;
+                    c.b = 0x80;
+                    c.a = g->menu_alpha_b;
+                    fn_8002C2B0(g->win_x + 0x47, g->win_y + 5, 1, 0xC, 0x14, &c, 0x592);
+                    c.r = 0x80;
+                    c.g = 0x80;
+                    c.b = 0x10;
+                    c.a = g->menu_alpha_a;
+                    if (g->phase == 0x28) {
+                        fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x1A, 2, 0xC, 0x14, &c, 0x59D);
+                    } else if (g->phase == 0x29) {
+                        fn_8002BCCC(g->win_x + 0x47, g->win_y + 0x1A, 0x14, &c, 0x59F, g->gold - g->menu_amount, 0x5A0);
+                        fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x2F, 2, 0xC, 0x14, &c, 0x5A1);
+                    }
+                    for (k = 0; k < 3; k++) {
+                        if (MENU_NODE(base)->shop[k].skill != 0xFF) {
+                            if (TestBit(g->menu_flags, k)) {
+                                d.r = 0x40;
+                                d.g = 0x80;
+                                d.b = 0x40;
+                            } else if (fn_80008D10(k) == 0) {
+                                d.b = d.g = d.r = 0x40;
+                            } else {
+                                d.b = d.g = d.r = 0x80;
+                            }
+                            fn_800ABB5C(fn_8002B6D0(MENU_NODE(base)->shop[k].skill), &d, (f32) (g->win_x + 0x14),
+                                        (f32) (g->win_y + k * 0x1C + 0x51), 24.0f, 24.0f);
+                            fn_8002C8CC(g->win_x + 0x24, g->win_y + k * 0x1C + 0x45, 9, 0x18, &d,
+                                        MENU_NODE(base)->shop[k].skill + 0x552);
+                            fn_800AC2F0(0, &d, "%4d", (f32) (g->win_x + 0xFC), (f32) (g->win_y + k * 0x1C + 0x4B), 18.0f, 18.0f, 4.0f,
+                                        shop_price(MENU_NODE(base), k));
+                            d.b = d.g = d.r = 0x80;
+                        }
+                    }
+                }
+            } else if (g->phase == 49) {
+                d.b = d.g = d.r = 0x80;
+                for (k = 0; k < 3; k++) {
+                    if (MENU_NODE(base)->shop[k].skill != 0xFF) {
+                        if (TestBit(g->menu_flags, k)) {
+                            d.a = g->menu_alpha_a;
+                        } else {
+                            d.a = 0;
+                        }
+                        fn_800ABB5C(fn_8002B6D0(MENU_NODE(base)->shop[k].skill), &d, (f32) (g->win_x + 0x18),
+                                    (f32) (g->win_y + k * 0x1C + 0x18), 24.0f, 24.0f);
+                        fn_8002C8CC(g->win_x + 0x28, g->win_y + k * 0x1C + 0xC, 9, 0x18, &d, MENU_NODE(base)->shop[k].skill + 0x552);
+                    }
+                    d.a = g->menu_alpha_a;
+                }
+                fn_8002C2B0(g->win_x + 0x85, g->win_y + 0x75, 1, 8, 0x16, &c, 0x5BA);
+            } else {
+                if ((u32) (g->phase - 0x32) <= 1U || g->phase == 0x34) {
+                    shown = 0;
+                    total = 0;
+                    if (TestBit(g->menu_state, 21)) {
+                        if (fn_8002CBFC(&g->win_anim_x, 320.0f, 36.8f) == 0) {
+                            g->menu_state &= ~0x200000;
+                        }
+                        g->menu_alpha_b = 0;
+                        WIN_FOLLOW_ANIM(g);
+                    } else {
+                        g->menu_amount = g->gold;
+                        for (k = 0; k < 3; k++) {
+                            if (TestBit(g->menu_flags, k)) {
+                                u = &g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]];
+                                m = &((ArmySlot*) u->data)->monster[fn_8002CD64(k)];
+                                shown++;
+                                missing = m->stats.hp_max - ((ArmySlot*) u->data)->monster[fn_8002CD64(k)].stats.hp;
+                                g->menu_amount = g->menu_amount - missing;
+                                total += missing;
+                            }
+                        }
+                        g->menu_sprite.image = fn_8008FC84(6, 0xE, 0);
+                        g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
+                        g->menu_sprite.w = 56.0f;
+                        g->menu_sprite.h = 56.0f;
+                        g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
+                        g->menu_sprite.color[3] = g->menu_alpha_b;
+                        fn_8002B1D4(&g->menu_sprite);
+                        fn_800ACB0C(2, (f32) (g->win_x + 5), (f32) (g->win_y + 5), 64.0f, 64.0f, g->menu_alpha_b);
+                        c.r = 0x80;
+                        c.g = 0x80;
+                        c.b = 0x80;
+                        c.a = g->menu_alpha_b;
+                        fn_8002C2B0(g->win_x + 0x47, g->win_y + 5, 1, 0xC, 0x14, &c, 0x597);
+                        c.r = 0x10;
+                        c.g = 0x80;
+                        c.b = 0x80;
+                        c.a = g->menu_alpha_a;
+                        if (g->phase == 0x32) {
+                            fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x1A, 2, 0xC, 0x14, &c, 0x5A4);
+                        } else if (g->phase == 0x33) {
+                            fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x1A, 2, 0xC, 0x14, &c, 0x5A5);
+                        } else if (g->phase == 0x34) {
+                            fn_8002BCCC(g->win_x + 0x47, g->win_y + 0x1A, 0x14, &c, 0x59F, g->gold - g->menu_amount, 0x5A0);
+                            fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x2F, 2, 0xC, 0x14, &c, 0x5A1);
+                        }
+                    }
+                    d.b = d.g = d.r = 0x80;
+                    c.r = 0x80;
+                    c.g = 0x80;
+                    c.b = 0x80;
+                    c.a = d.a = g->menu_alpha_a;
+                    fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x49, 0x16, &c, 0x94, shown, 0x95);
+                    fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x63, 0x16, &c, 0x96, total, 0x97);
+                    fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x7D, 0x16, &c, 0x98, g->gold - g->menu_amount, 0x99);
+                } else if (g->phase == 0x3B) {
+                    d.b = d.g = d.r = 0x80;
+                    for (k = 0; k < 3; k++) {
+                        if (TestBit(g->menu_flags, k)) {
+                            id = ((u8*) g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data)[fn_8002CD64(k) * 0x24 + 0x32];
+                            d.a = g->menu_alpha_a;
+                        } else {
+                            id = 0;
+                            d.a = 0;
+                        }
+                        fn_8002C8CC(g->win_x + 0xC, g->win_y + k * 0x1C + 0xC, 0xC, 0x18, &d, id + 0xB7);
+                        d.a = g->menu_alpha_a;
+                    }
+                    c.r = 0x80;
+                    c.g = 0x80;
+                    c.b = 0x80;
+                    fn_8002C2B0(g->win_x + 0x20, g->win_y + 0x7D, 1, 8, 0x16, &c, 0x9A);
+                }
+            }
+        }
+    }
+    if (g->menu_kind == 3) {
+        fn_800ACB0C(1, 304.0f, (f32) (g->win_y + 0xA4), 160.0f, 48.0f, g->menu_alpha_d);
+        fn_800ABB84(0x41, 328.0f, (f32) (g->win_y + 0xBC), 32.0f, 32.0f, g->menu_alpha_d);
+        c.r = 0x80;
+        c.g = 0x80;
+        c.b = 0x10;
+        c.a = g->menu_alpha_d;
+        fn_800AC2F0(0, &c, "%3d", 348.0f, (f32) (g->win_y + 0xB0), 24.0f, 24.0f, 6.0f, fn_800A6F54());
+        fn_800AC410(0, g->menu_alpha_d, "/512", 402.0f, (f32) (g->win_y + 0xB4), 18.0f, 18.0f, 6.0f);
+    }
+    if (g->phase == 0) {
+        fn_8002CBC8(&g->menu_alpha_d, 0, 0x10);
+    } else {
+        fn_8002CC58(&g->menu_alpha_d, 0x80, 0x10);
+    }
+    if (g->menu_kind == 1 || (u8) (g->menu_kind - 2) <= 1 || g->menu_kind == 4) {
+        fn_800ACB0C(1, 464.0f, (f32) (g->win_y + 0xA4), 160.0f, 48.0f, g->menu_alpha_c);
+        fn_800ABB84(0x49, 488.0f, (f32) (g->win_y + 0xBC), 32.0f, 32.0f, g->menu_alpha_c);
+        if (g->gold < 100000) {
+            fn_800AC410(0, g->menu_alpha_c, "%5d", 512.0f, (f32) (g->win_y + 0xB0), 24.0f, 24.0f, 6.0f, g->gold);
+        } else {
+            v = g->gold;
+            k = 0;
+            while (v > 9) {
+                k++;
+                v = v / 10;
+            }
+            fn_800AC410(0, g->menu_alpha_c, "%d", 512.0f, (f32) (g->win_y + 0xB0), (f32) ((k * 6 + 0x60) / (k + 1)), 24.0f, 6.0f, g->gold);
+        }
+    }
+    if (g->phase == 0) {
+        fn_8002CBC8(&g->menu_alpha_c, 0, 0x10);
+    } else {
+        fn_8002CC58(&g->menu_alpha_c, 0x80, 0x10);
+    }
+    if (TestBit(g->menu_state, 21) == 0) {
+        fn_8002CC58(&g->menu_alpha_a, 0x80, 0x10);
+        fn_8002CC58(&g->menu_alpha_b, 0x80, 0x10);
+    }
+}
+
+int fn_8000932C(void)
+{
+    MapScene* g = &g_map;
+    int i;
+    int marshal_seller;
+    MapNode* node;
+    int fac;
+    u16 price;
+
+    node = (MapNode*) g_map_units[2][g->menu_base].data;
+    fac = g->menu_slot + 1;
+    if (node->facility_a != fac && node->facility_b != fac) {
+        i = marshal_seller = 0;
+        for (i = 0; i < node->garrison_count; i++) {
+            if (((ArmySlot*) g_map_units[0][node->garrison[i]].data)->marshal_def->ability == 1) {
+                marshal_seller = 1;
+                break;
+            }
+        }
+        if (marshal_seller) {
+            price = g->unk36[g->menu_slot] * 3 / 4;
+        } else {
+            price = g->unk36[g->menu_slot];
+        }
+        if (price <= g->gold) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int fn_80009274(u8 unit, u8 mon, u8 slot)
+{
+    MapUnit* u;
+    ArmySlotMonster* m;
+    const SkillDef* sk;
+
+    u = &g_map_units[0][unit];
+    if (u != NULL) {
+        m = &((ArmySlot*) u->data)->monster[fn_8002CD64(mon)];
+        if (m != NULL) {
+            sk = fn_800A5660(m->stats.skill[slot].id);
+            if (sk != NULL && (sk->category == 1 || sk->category == 3) && m->stats.skill[slot].uses != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+int fn_800091B0(u8 unit, u8 mon, u8 slot)
+{
+    MapUnit* u;
+    ArmySlotMonster* m;
+    const SkillDef* sk;
+
+    u = &g_map_units[0][unit];
+    if (u != NULL && (m = &((ArmySlot*) u->data)->monster[fn_8002CD64(mon)]) != NULL
+        && (sk = fn_800A5660(m->stats.skill[slot].id)) != NULL) {
+        switch (sk->target_mode) {
+        case 0:
+            return 1;
+        case 1:
+            return 2;
+        case 2:
+            return 3;
+        }
+    }
+    return 0;
+}
+
+int fn_80008F64(u8 unit, u8 mon, u8 slot, u8 target)
+{
+    MapUnit* u;
+    ArmySlotMonster* m;
+    ArmySlotMonster* t;
+    const SkillDef* sk;
+    int i;
+
+    u = &g_map_units[0][unit];
+    if (u != NULL && (m = &((ArmySlot*) u->data)->monster[fn_8002CD64(mon)]) != NULL
+        && (sk = fn_800A5660(m->stats.skill[slot].id)) != NULL) {
+        switch (sk->effect) {
+        case 0:
+            if (sk->target_mode == 0) {
+                t = &((ArmySlot*) u->data)->monster[fn_8002CD64(target)];
+                if (t != NULL) {
+                    if (t->stats.hp != 0) {
+                        t->stats.hp = t->stats.hp + (t->stats.hp_max * sk->value) / 100;
+                        if (t->stats.hp > t->stats.hp_max) {
+                            t->stats.hp = t->stats.hp_max;
+                        }
+                        m->stats.skill[slot].uses--;
+                        return 1;
+                    }
+                    return 0;
+                }
+            } else if (sk->target_mode == 1) {
+                for (i = 0; i < 3; i++) {
+                    t = &((ArmySlot*) u->data)->monster[fn_8002CD64(i)];
+                    if (t != NULL && t->stats.hp != 0) {
+                        t->stats.hp = t->stats.hp + (t->stats.hp_max * sk->value) / 100;
+                        if (t->stats.hp > t->stats.hp_max) {
+                            t->stats.hp = t->stats.hp_max;
+                        }
+                    }
+                }
+                m->stats.skill[slot].uses--;
+                return 2;
+            }
+        case 1:
+            t = &((ArmySlot*) u->data)->monster[fn_8002CD64(target)];
+            if (t != NULL) {
+                if (t->stats.hp == 0) {
+                    t->stats.hp = (u32) t->stats.hp_max >> 1;
+                    m->stats.skill[slot].uses--;
+                    return 1;
+                }
+                return 0;
+            }
+        case 8:
+            return 0;
+        case 9:
+            return 0;
+        case 10:
+            return 0;
+        }
+    }
+    return 0;
+}
+
+int fn_80008E58(u8 slot)
+{
+    MapScene* g = &g_map;
+    MapUnit* base;
+    MapNode* node;
+    MapUnit* u;
+    ArmySlotMonster* m;
+    const SkillDef* sk;
+    u8 missing;
+    u16 cost;
+
+    base = &g_map_units[2][g->menu_base];
+    if (base != NULL && (node = base->data, u = &g_map_units[node->owner][node->garrison[g->menu_slot]], u != NULL)
+        && (m = &((ArmySlot*) u->data)->monster[fn_8002CD64(g->menu_mon)], m != NULL)
+        && (sk = fn_800A5660(m->stats.skill[slot].id), sk != NULL)
+        && (missing = sk->max_uses - m->stats.skill[slot].uses, missing != 0)) {
+        cost = sk->refill_price * missing;
+    } else {
+        cost = 0;
+    }
+    if (cost != 0 && cost <= g->menu_amount) {
+        return 1;
+    }
+    return 0;
+}
+
+int fn_80008D10(u8 slot)
+{
+    MapScene* g = &g_map;
+    int i;
+    int cheap;
+    MapNode* node;
+    int free_slots;
+    int a;
+    int b;
+    int c;
+    u16 price;
+
+    a = TestBit(g->menu_flags, 1);
+    b = TestBit(g->menu_flags, 0);
+    c = TestBit(g->menu_flags, 2);
+    cheap = 0;
+    free_slots = 0x200 - (b + a + c);
+    node = (MapNode*) g_map_units[2][g->menu_base].data;
+    for (i = 0; i < node->garrison_count; i++) {
+        if (((ArmySlot*) g_map_units[0][node->garrison[i]].data)->marshal_def->ability == 2) {
+            cheap = 1;
+            break;
+        }
+    }
+    if (cheap) {
+        price = node->shop[slot].price * 3 / 4;
+    } else {
+        price = node->shop[slot].price;
+    }
+    if (price <= g->menu_amount && fn_800A6F54() < free_slots) {
+        return 1;
+    }
+    return 0;
+}
+
+int fn_80008C50(u8 mon)
+{
+    MapScene* g = &g_map;
+    MapNode* node;
+    void** pdata;
+    HudMonView* m;
+    int hp_max;
+    int missing;
+
+    node = (MapNode*) g_map_units[2][g->menu_base].data;
+    pdata = &g_map_units[0][node->garrison[g->menu_slot]].data;
+    m = (HudMonView*) ((u8*) *pdata + fn_8002CD64(mon) * 0x24);
+    hp_max = m->m.stats.hp_max;
+    m = (HudMonView*) ((u8*) *pdata + fn_8002CD64(mon) * 0x24);
+    missing = hp_max - m->m.stats.hp;
+    if (missing != 0 && missing <= g->menu_amount) {
+        return 1;
+    }
+    return 0;
+}
+
+u32 fn_800088DC(HudFrame* f)
+{
+    int n;
+    f32 dx;
+    f32 dy;
+    f32 dw;
+    f32 dh;
+
+    n = 0;
+    dx = (f32) (f->jx - f->ix);
+    dy = (f32) (f->jy - f->iy);
+    dw = (f32) (f->jw - f->iw);
+    dh = (f32) (f->jh - f->ih);
+    if (dx > 0.0f) {
+        if (fn_8002CBFC(&f->x, -320.0f + (f32) f->jx, dx / 5.0f) == 0) {
+            n = 1;
+        }
+    } else if (dx < 0.0f) {
+        if (fn_8002CB6C(&f->x, -320.0f + (f32) f->jx, -dx / 5.0f) == 0) {
+            n = 1;
+        }
+    } else {
+        n = 1;
+    }
+    if (dy > 0.0f) {
+        if (fn_8002CBFC(&f->y, -240.0f + (f32) f->jy, dy / 5.0f) == 0) {
+            n += 1;
+        }
+    } else if (dy < 0.0f) {
+        if (fn_8002CB6C(&f->y, -240.0f + (f32) f->jy, -dy / 5.0f) == 0) {
+            n += 1;
+        }
+    } else {
+        n += 1;
+    }
+    if (dw > 0.0f) {
+        if (fn_8002CBFC(&f->w, (f32) f->jw, dw / 5.0f) == 0) {
+            n += 1;
+        }
+    } else if (dw < 0.0f) {
+        if (fn_8002CB6C(&f->w, (f32) f->jw, -dw / 5.0f) == 0) {
+            n += 1;
+        }
+    } else {
+        n += 1;
+    }
+    if (dh > 0.0f) {
+        if (fn_8002CBFC(&f->h, (f32) f->jh, dh / 5.0f) == 0) {
+            n += 1;
+        }
+    } else if (dh < 0.0f) {
+        if (fn_8002CB6C(&f->h, (f32) f->jh, -dh / 5.0f) == 0) {
+            n += 1;
+        }
+    } else {
+        n += 1;
+    }
+    return n != 4;
+}
+
+void fn_80008668(void)
+{
+    MapScene* g = &g_map;
+    GameTexImage** img;
+    GameTexImage* im;
+    f32 fw;
+    f32 fh;
+
+    g->unk10E8 = 0;
+    g->engage_frame = 0;
+    g->sprite[4].s.flags = 0x88000;
+    g->sprite[4].s.draw_count = 0;
+    g->sprite[4].s.blend = 1;
+    g->sprite[4].s.group = 0;
+    g->sprite[4].s.index = 0;
+    g->sprite[4].s.sub = 7;
+    img = (GameTexImage**) fn_8008FC84(0, 0, 7);
+    g_map.sprite[4].s.image = img;
+    im = *img;
+    fw = im->width;
+    fh = im->height;
+    g_map.sprite[4].s.u0 = 0.0f;
+    g_map.sprite[4].s.u1 = 47.0f / fw;
+    g_map.sprite[4].s.color[0] = 0x80;
+    g_map.sprite[4].s.color[1] = 0x80;
+    g_map.sprite[4].s.v0 = 176.0f / fh;
+    g_map.sprite[4].s.color[2] = 0x80;
+    g_map.sprite[4].s.color[3] = 0;
+    g_map.sprite[4].s.x = 0.0f;
+    g_map.sprite[4].s.y = 0.0f;
+    g_map.sprite[4].s.v1 = 214.0f / fh;
+    g_map.sprite[4].s.w = 1410.0f;
+    g_map.sprite[4].s.h = 1140.0f;
+    g_map.sprite[4].angle = -15.0f;
+    g_map.sprite[0].s.flags = 0x88000;
+    g_map.sprite[0].s.draw_count = 0;
+    g_map.sprite[0].s.blend = 0;
+    g_map.sprite[0].s.group = 0;
+    g_map.sprite[0].s.index = 0;
+    g_map.sprite[0].s.sub = 0;
+    g_map.sprite[0].s.u0 = 0.0f;
+    g_map.sprite[0].s.v0 = 0.0f;
+    g_map.sprite[0].s.u1 = 1.0f;
+    g_map.sprite[0].s.v1 = 1.0f;
+    g_map.sprite[0].s.color[0] = 0x10;
+    g_map.sprite[0].s.color[1] = 0x80;
+    g_map.sprite[0].s.color[2] = 0x10;
+    g_map.sprite[0].s.color[3] = 0x40;
+    g_map.sprite[0].s.x = -304.0f;
+    g_map.sprite[0].s.y = -190.0f;
+    g_map.sprite[0].s.w = 256.0f;
+    g_map.sprite[0].s.h = 192.0f;
+    g_map.sprite[2].s.flags = 0x88000;
+    g_map.sprite[2].s.draw_count = 0;
+    g_map.sprite[2].s.blend = 0;
+    g_map.sprite[2].s.group = 0;
+    g_map.sprite[2].s.index = 0;
+    g_map.sprite[2].s.sub = 0;
+    g_map.sprite[2].s.u0 = 0.0f;
+    g_map.sprite[2].s.v0 = 0.0f;
+    g_map.sprite[2].s.u1 = 1.0f;
+    g_map.sprite[2].s.v1 = 1.0f;
+    g_map.sprite[2].s.color[0] = 0x10;
+    g_map.sprite[2].s.color[1] = 0x80;
+    g_map.sprite[2].s.color[2] = 0x10;
+    g_map.sprite[2].s.color[3] = 0x40;
+    g_map.sprite[2].s.x = -320.0f;
+    g_map.sprite[2].s.y = -90.0f;
+    g_map.sprite[2].s.w = 96.0f;
+    g_map.sprite[2].s.h = 96.0f;
+    g_map.sprite[1].s.flags = 0x88000;
+    g_map.sprite[1].s.draw_count = 0;
+    g_map.sprite[1].s.blend = 0;
+    g_map.sprite[1].s.group = 4;
+    g_map.sprite[1].s.index = 0;
+    g_map.sprite[1].s.sub = 0;
+    g_map.sprite[1].s.u0 = 0.0f;
+    g_map.sprite[1].s.v0 = 0.0f;
+    g_map.sprite[1].s.u1 = 1.0f;
+    g_map.sprite[1].s.v1 = 1.0f;
+    g_map.sprite[1].s.color[0] = 0x80;
+    g_map.sprite[1].s.color[1] = 0x10;
+    g_map.sprite[1].s.color[2] = 0x10;
+    g_map.sprite[1].s.color[3] = 0x40;
+    g_map.sprite[1].s.x = 80.0f;
+    g_map.sprite[1].s.y = -90.0f;
+    g_map.sprite[1].s.w = 256.0f;
+    g_map.sprite[1].s.h = 192.0f;
+    g_map.sprite[3].s.flags = 0x88000;
+    g_map.sprite[3].s.draw_count = 0;
+    g_map.sprite[3].s.blend = 0;
+    g_map.sprite[3].s.group = 4;
+    g_map.sprite[3].s.index = 0;
+    g_map.sprite[3].s.sub = 0;
+    g_map.sprite[3].s.u0 = 0.0f;
+    g_map.sprite[3].s.v0 = 0.0f;
+    g_map.sprite[3].s.u1 = 1.0f;
+    g_map.sprite[3].s.v1 = 1.0f;
+    g_map.sprite[3].s.color[0] = 0x80;
+    g_map.sprite[3].s.color[1] = 0x10;
+    g_map.sprite[3].s.color[2] = 0x10;
+    g_map.sprite[3].s.color[3] = 0x40;
+    g_map.sprite[3].s.x = 0.0f;
+    g_map.sprite[3].s.y = -90.0f;
+    g_map.sprite[3].s.w = 96.0f;
+    g_map.sprite[3].s.h = 96.0f;
+}
+
+int fn_800079D4(void)
+{
+    MapScene* g = &g_map;
+    u32 colors[3] = { 0x10801020, 0x80101020, 0x80601020 };
+    Vec tmp;
+    Vec save;
+    MapUnit* a;
+    MapUnit* b;
+    MapNode* node;
+    MapUnit* e;
+    MapUnit* p;
+    u8 mode_type;
+    u8 t;
+    int grp;
+    int i;
+    int slot;
+    int count;
+    int hit;
+
+    mode_type = fn_800A6D40();
+    if (g->mode != 9) {
+        return 0;
+    }
+    if (g->engage_frame == 5) {
+        fn_800AE710(0, g->sel_player);
+        fn_800AE710(1, g->sel_enemy);
+        fn_800AEE20(0);
+        fn_800CA714(0x9009);
+    }
+    if (g->engage_frame >= 5) {
+        fn_800AEDA0();
+    }
+    if (g->sel_player != 0xFF) {
+        a = &g_map_units[0][g->sel_player];
+    }
+    if (g->sel_enemy != 0xFF) {
+        b = &g_map_units[1][g->sel_enemy];
+    }
+    fn_8002CC8C((Vec*) &g_map_camera.focus[0], (Vec*) &g->unk48[0], (s32*) &g_map_camera.timer);
+    if (g->engage_frame == 0x5A) {
+        g->flags |= 0x400;
+    }
+    if (g->engage_frame == 0x6E && a->data != NULL && b->data != NULL) {
+        if (g->sel_player < g->player_units && SLOT_DEAD((ArmySlot*) a->data)) {
+            if (TestBit(a->flags, 0) == 0) {
+                BASE_NODE(a)->garrison[BASE_NODE(a)->garrison_count - 1] = 0xFF;
+                BASE_NODE(a)->garrison_count--;
+                node = BASE_NODE(a);
+                if (node->garrison_count == 0) {
+                    node->owner = 1;
+                    g_map_units[2][a->base].unkC8 = colors[1];
+                    e = &g_map_units[1][g->sel_enemy];
+                    BASE_NODE(e)->garrison[BASE_NODE(e)->garrison_count] = g->sel_enemy;
+                    BASE_NODE(e)->garrison_count++;
+                    e->z = g_map_units[2][e->base].z;
+                    e->x = g_map_units[2][e->base].x;
+                    e->y = g_map_units[2][e->base].y;
+                    e->target_z = g_map_units[2][e->base].z;
+                    e->target_x = g_map_units[2][e->base].x;
+                    e->target_y = g_map_units[2][e->base].y;
+                    fn_80096B38(g->sel_enemy + 8, 4);
+                    g_map_units[1][g->sel_enemy].flags &= ~1;
+                    fn_80096FB8(g->sel_enemy + 8, 0);
+                    fn_800178B8(1, a->base);
+                }
+                a->base = 0xFF;
+            }
+            a->flags &= ~1;
+            a->flags &= ~2;
+            a->flags |= 0x10;
+            a->unk8 = 0x2328;
+            fn_80096FB8(g->sel_player, 0);
+            g->retreat_a_timer = 0;
+        }
+        if (g->sel_enemy < g->enemy_units) {
+            if (SLOT_DEAD((ArmySlot*) b->data)) {
+                if (TestBit(b->flags, 0) == 0) {
+                    BASE_NODE(b)->garrison[BASE_NODE(b)->garrison_count - 1] = 0xFF;
+                    BASE_NODE(b)->garrison_count--;
+                    node = BASE_NODE(b);
+                    if (node->garrison_count == 0) {
+                        node->owner = 0;
+                        g_map_units[2][b->base].unkC8 = colors[0];
+                        e = &g_map_units[0][g->sel_player];
+                        BASE_NODE(e)->garrison[BASE_NODE(e)->garrison_count] = g->sel_player;
+                        BASE_NODE(e)->garrison_count++;
+                        e->z = g_map_units[2][e->base].z;
+                        e->x = g_map_units[2][e->base].x;
+                        e->y = g_map_units[2][e->base].y;
+                        e->target_z = g_map_units[2][e->base].z;
+                        e->target_x = g_map_units[2][e->base].x;
+                        e->target_y = g_map_units[2][e->base].y;
+                        fn_80096B38(g->sel_player, 4);
+                        g_map_units[0][g->sel_player].flags &= ~1;
+                        fn_80096FB8(g->sel_player, 0);
+                        fn_800178B8(0, b->base);
+                    }
+                    b->base = 0xFF;
+                }
+                b->flags &= ~1;
+                b->flags &= ~2;
+                b->flags |= 0x10;
+                b->unk8 = 0x2328;
+                fn_80096FB8(g->sel_enemy + 8, 0);
+                g->retreat_b_timer = 0;
+            }
+        } else if (g->sel_enemy >= g->enemy_units) {
+            if (SLOT_DEAD((ArmySlot*) b->data)) {
+                g->retreat_b_timer = 0;
+                b->flags |= 0x10;
+            }
+        }
+        if (mode_type == 0) {
+            fn_800060C8();
+        } else {
+            if (TestBit(a->flags, 0) != 0) {
+                if (fn_800AE69C() != 0 || g->sel_node != 0xFF) {
+                    g->retreat_a.x = a->x + (a->x - b->x);
+                    g->retreat_a.z = a->z + (a->z - b->z);
+                    fn_8001B768(&g->retreat_a);
+                    a->timer = 0x96;
+                    g->retreat_a_timer = 10;
+                    a->flags &= ~8;
+                    a->base = 0xFF;
+                } else {
+                    g->retreat_a_timer = 0;
+                    a->timer = 0;
+                }
+            }
+            if (TestBit(b->flags, 0) != 0) {
+                if (fn_800AE69C() != 1 || g->sel_node != 0xFF) {
+                    g->retreat_b.x = b->x + (b->x - a->x);
+                    g->retreat_b.z = b->z + (b->z - a->z);
+                    fn_8001B768(&g->retreat_b);
+                    b->timer = 0x96;
+                    g->retreat_b_timer = 10;
+                    b->flags &= ~8;
+                    b->base = 0xFF;
+                } else {
+                    g->retreat_b_timer = 0;
+                    b->timer = 0;
+                }
+            }
+        }
+    }
+    if (g->engage_frame >= 0x6E) {
+        if (mode_type == 0) {
+            for (grp = 0, slot = 0; grp < 2; grp++, slot += 8) {
+                if (grp == 0) {
+                    count = g->player_units;
+                } else if (grp == 1) {
+                    count = g->enemy_units;
+                }
+                for (i = 0; i < count; i++) {
+                    p = &g_map_units[grp][i];
+                    if (p->push_timer != 0) {
+                        save = *(Vec*) &p->x;
+                        fn_8002CC8C((Vec*) &p->x, (Vec*) &p->push_x, (s32*) &p->push_timer);
+                        t = fn_8001B768((Vec*) &p->x);
+                        if (t != 0x63) {
+                            p->unk1A = t;
+                            p->y = p->y + p->unk20;
+                            fn_80095C74(slot + i, (Vec*) &p->x);
+                            p->flags |= 4;
+                        } else {
+                            *(Vec*) &p->x = save;
+                            p->push_timer = 0;
+                        }
+                    }
+                }
+            }
+        } else {
+            if (g->retreat_a_timer != 0) {
+                tmp = *(Vec*) &a->x;
+                fn_8002CC8C(&tmp, &g->retreat_a, &g->retreat_a_timer);
+                hit = 0;
+                for (grp = 0; grp < 3; grp++) {
+                    if (grp == 0) {
+                        count = g->player_units;
+                    } else if (grp == 1) {
+                        count = g->enemy_units;
+                    } else {
+                        count = g->node_count;
+                    }
+                    for (i = 0; i < count; i++) {
+                        if (TestBit(g_map_units[grp][i].flags, 0) && (grp != 0 || i != g->sel_player)
+                            && (g->sel_node != 0xFF || grp != 1 || i != g->sel_enemy) && (grp != 2 || i != g->sel_node)
+                            && fn_8002CFE0(&tmp, (Vec*) &g_map_units[grp][i].x, a->radius, 1.2f * g_map_units[grp][i].radius)) {
+                            g->retreat_a_timer = 0;
+                            hit = 1;
+                            break;
+                        }
+                    }
+                    if (hit) {
+                        break;
+                    }
+                }
+                if (!hit) {
+                    if (fn_8001B768(&tmp) != 0x63 && bounds_fail(&g_map_units[0][g->sel_player], g->sel_player) == 0) {
+                        a->x = tmp.x;
+                        a->y = tmp.y;
+                        a->z = tmp.z;
+                        a->unk1A = fn_8001B768((Vec*) &a->x);
+                        a->y = a->y + a->unk20;
+                        fn_80095C74(g->sel_player, (Vec*) &a->x);
+                        a->flags |= 4;
+                    } else {
+                        g->retreat_a_timer = 0;
+                    }
+                }
+            }
+            if (g->retreat_b_timer != 0) {
+                tmp = *(Vec*) &b->x;
+                fn_8002CC8C(&tmp, &g->retreat_b, &g->retreat_b_timer);
+                hit = 0;
+                for (grp = 0; grp < 3; grp++) {
+                    if (grp == 0) {
+                        count = g->player_units;
+                    } else if (grp == 1) {
+                        count = g->enemy_units;
+                    } else {
+                        count = g->node_count;
+                    }
+                    for (i = 0; i < count; i++) {
+                        if (TestBit(g_map_units[grp][i].flags, 0) && (g->sel_node != 0xFF || grp != 0 || i != g->sel_player)
+                            && (grp != 1 || i != g->sel_enemy) && (grp != 2 || i != g->sel_node)
+                            && fn_8002CFE0(&tmp, (Vec*) &g_map_units[grp][i].x, b->radius, 1.2f * g_map_units[grp][i].radius)) {
+                            g->retreat_b_timer = 0;
+                            hit = 1;
+                            break;
+                        }
+                    }
+                    if (hit) {
+                        break;
+                    }
+                }
+                if (!hit) {
+                    if (fn_8001B768(&tmp) != 0x63 && bounds_fail(&g_map_units[1][g->sel_enemy], g->sel_enemy + 8) == 0) {
+                        b->x = tmp.x;
+                        b->y = tmp.y;
+                        b->z = tmp.z;
+                        b->unk1A = fn_8001B768((Vec*) &b->x);
+                        b->y = b->y + b->unk20;
+                        fn_80095C74(g->sel_enemy + 8, (Vec*) &b->x);
+                        b->flags |= 4;
+                    } else {
+                        g->retreat_b_timer = 0;
+                    }
+                }
+            }
+        }
+    }
+    if ((mode_type == 0 && g->engage_frame == 0x78)
+        || (mode_type == 1
+            && (g->engage_frame == 0x78 || (g->engage_frame >= 0x6E && g->retreat_a_timer == 0 && g->retreat_b_timer == 0)))) {
+        if (g->sel_player < g->player_units) {
+            a->flags |= 2;
+            fn_80096B14(g->sel_player, 4);
+            fn_80096B38(g->sel_player, 4);
+        }
+        if (g->sel_enemy < g->enemy_units) {
+            b->flags |= 2;
+            fn_80096B14(g->sel_enemy + 8, 4);
+            fn_80096B38(g->sel_enemy + 8, 4);
+        }
+        g->sel_player = 0xFF;
+        g->sel_enemy = 0xFF;
+        g->sel_node = 0xFF;
+        g->mode = 0;
+        g->engage_frame = 0;
+        return 1;
+    }
+    if (TestBit(g->flags, 11) == 0) {
+        g->engage_frame++;
+    }
+    return 0;
+}
+
+void fn_80007618(void)
+{
+    MapScene* g = &g_map;
+    GXColor c = { 0x80, 0x80, 0x80, 0 };
+
+    c.a = g->gauge[0];
+    fn_800ACB0C(1, 86.0f, 416.0f, 144.0f, 48.0f, g->gauge[0]);
+    fn_8002C6C4(0xAE, 0x1A8, 3, 0x1E, &c, 0xA6);
+    fn_800ABB84(7, 110.0f, 440.0f, 32.0f, 32.0f, g->gauge[0]);
+    c.a = g_map.gauge[1];
+    fn_800ACB0C(1, 246.0f, 416.0f, 144.0f, 48.0f, g_map.gauge[1]);
+    fn_8002C6C4(0x14E, 0x1A8, 3, 0x1E, &c, 0xA7);
+    fn_800ABB84(9, 270.0f, 440.0f, 32.0f, 32.0f, g_map.gauge[1]);
+    c.a = g_map.gauge[2];
+    fn_800ACB0C(1, 406.0f, 416.0f, 144.0f, 48.0f, g_map.gauge[2]);
+    fn_8002C6C4(0x1EE, 0x1A8, 3, 0x1E, &c, 0xA8);
+    fn_800ABB84(8, 430.0f, 440.0f, 32.0f, 32.0f, g_map.gauge[2]);
+    if (TestBit(g_map.flags, 0)) {
+        fn_8002CBC8(&g->gauge[0], 0, 0x10);
+        fn_8002CBC8(&g->gauge[1], 0, 0x10);
+        fn_8002CBC8(&g->gauge[2], 0, 0x10);
+        return;
+    }
+    switch (g->mode) {
+    case 0:
+        if (g->phase == 10) {
+            fn_8002CBC8(&g->gauge[0], 0, 0x10);
+            fn_8002CBC8(&g->gauge[1], 0, 0x10);
+            fn_8002CBC8(&g->gauge[2], 0, 0x10);
+        } else if (g->phase < 10) {
+            fn_8002CC58(&g->gauge[0], 0x80, 0x10);
+            fn_8002CC58(&g->gauge[1], 0x80, 0x10);
+            fn_8002CBC8(&g->gauge[2], 0, 0x10);
+        } else if (g->phase > 10) {
+            fn_8002CBC8(&g->gauge[0], 0, 0x10);
+            fn_8002CBC8(&g->gauge[1], 0, 0x10);
+            fn_8002CC58(&g->gauge[2], 0x80, 0x10);
+        }
+        break;
+    case 1:
+        fn_8002CBC8(&g->gauge[0], 0, 0x10);
+        fn_8002CBC8(&g->gauge[1], 0, 0x10);
+        fn_8002CC58(&g->gauge[2], 0x80, 0x10);
+        break;
+    case 2:
+        if (g->phase == 11) {
+            fn_8002CC58(&g->gauge[0], 0x80, 0x10);
+            fn_8002CC58(&g->gauge[1], 0x80, 0x10);
+            fn_8002CBC8(&g->gauge[2], 0, 0x10);
+        } else {
+            fn_8002CBC8(&g->gauge[0], 0, 0x10);
+            fn_8002CBC8(&g->gauge[1], 0, 0x10);
+            if (((MapNode*) g_map_units[2][g->unk31].data)->owner != 0) {
+                fn_8002CBC8(&g->gauge[2], 0, 0x10);
+            } else {
+                fn_8002CC58(&g->gauge[2], 0x80, 0x10);
+            }
+        }
+        break;
+    case 3:
+    case 4:
+    case 9:
+    case 0x3E7:
+        fn_8002CBC8(&g->gauge[0], 0, 0x10);
+        fn_8002CBC8(&g->gauge[1], 0, 0x10);
+        fn_8002CBC8(&g->gauge[2], 0, 0x10);
+        break;
+    }
+}
+
+void fn_80007480(void)
+{
+    MapScene* g = &g_map;
+    int i;
+    int ang;
+    f32 radius;
+    f32 zero;
+
+    g->fx.spark_a.parts = g->fx.spark_a_parts;
+    g->fx.spark_a.flags = 0x38000000;
+    g->fx.spark_a.draw_count = 0;
+    g->fx.spark_a.count = 0x40;
+    g->fx.spark_a.blend = 0;
+    g->fx.spark_a.group = 0;
+    g->fx.spark_a.index = 1;
+    g->fx.spark_a.sub = 0;
+    zero = 0.0f;
+    radius = 10.0f;
+    g_map.fx.spark_a.tex = (GameTexBuf*) fn_8008FC84(0, 1, 0);
+    g_map.fx.spark_a.sx = 32.0f;
+    g_map.fx.spark_a.sy = 32.0f;
+    g_map.fx.spark_a.grow = 1.0f;
+    g_map.fx.spark_a.uv0.u = zero;
+    g_map.fx.spark_a.uv0.v = zero;
+    g_map.fx.spark_a.uv1.u = 1.0f;
+    g_map.fx.spark_a.uv1.v = 1.0f;
+    g_map.fx.spark_a.color.r = 0x50;
+    g_map.fx.spark_a.color.g = 0x50;
+    g_map.fx.spark_a.color.b = 0x40;
+    g_map.fx.spark_a.color.a = 0x20;
+    g_map.fx.spark_a.rot.x = zero;
+    g_map.fx.spark_a.rot.y = zero;
+    g_map.fx.spark_a.rot.z = zero;
+    for (i = 0; i < g->fx.spark_a.count; i++) {
+        ang = (rand() % 0x10000) * 2;
+        g_map.fx.spark_a_parts[i].pos.z = radius * fn_800A99F4(ang + GAME_ANGLE_HALF_PI);
+        g_map.fx.spark_a_parts[i].pos.x = radius * fn_800A99F4(ang);
+        g->fx.spark_a.color.a = 0;
+        g_map.fx.spark_a_parts[i].alpha = 0;
+        g_map.fx.spark_a_parts[i].pos.y = zero;
+        g_map.fx.spark_a_parts[i].age = -(rand() % 8);
+    }
+}
+
+void fn_800072EC(void)
+{
+    MapScene* g = &g_map;
+    int i;
+    int ang;
+    f32 radius;
+    f32 zero;
+
+    g->fx.spark_b.parts = g->fx.spark_b_parts;
+    g->fx.spark_b.flags = 0x38000000;
+    g->fx.spark_b.draw_count = 0;
+    g->fx.spark_b.count = 0x80;
+    g->fx.spark_b.blend = 1;
+    g->fx.spark_b.group = 0;
+    g->fx.spark_b.index = 1;
+    g->fx.spark_b.sub = 1;
+    zero = 0.0f;
+    radius = 10.0f;
+    g_map.fx.spark_b.tex = (GameTexBuf*) fn_8008FC84(0, 1, 1);
+    g_map.fx.spark_b.sx = 32.0f;
+    g_map.fx.spark_b.sy = 32.0f;
+    g_map.fx.spark_b.grow = 1.0f;
+    g_map.fx.spark_b.uv0.u = zero;
+    g_map.fx.spark_b.uv0.v = zero;
+    g_map.fx.spark_b.uv1.u = 1.0f;
+    g_map.fx.spark_b.uv1.v = 1.0f;
+    g_map.fx.spark_b.color.r = 0x80;
+    g_map.fx.spark_b.color.g = 0x80;
+    g_map.fx.spark_b.color.b = 0x80;
+    g_map.fx.spark_b.color.a = 0x20;
+    g_map.fx.spark_b.rot.x = zero;
+    g_map.fx.spark_b.rot.y = zero;
+    g_map.fx.spark_b.rot.z = zero;
+    for (i = 0; i < g->fx.spark_b.count; i++) {
+        ang = (rand() % 0x10000) * 2;
+        g_map.fx.spark_b_parts[i].pos.z = radius * fn_800A99F4(ang + GAME_ANGLE_HALF_PI);
+        g_map.fx.spark_b_parts[i].pos.x = radius * fn_800A99F4(ang);
+        g->fx.spark_b.color.a = 0;
+        g_map.fx.spark_b_parts[i].alpha = 0;
+        g_map.fx.spark_b_parts[i].pos.y = zero;
+        g_map.fx.spark_b_parts[i].age = -(rand() % 8);
+    }
+}
+
+void fn_80007108(void)
+{
+    MapScene* g = &g_map;
+    int i;
+    int ang;
+    f32 r;
+    f32 base_r;
+    f32 height;
+
+    g->fx.spark_c.parts = g->fx.spark_c_parts;
+    g->fx.spark_c.flags = 0x30000000;
+    g->fx.spark_c.draw_count = 0;
+    g->fx.spark_c.count = 0x80;
+    g->fx.spark_c.blend = 0;
+    g->fx.spark_c.group = 0;
+    g->fx.spark_c.index = 1;
+    g->fx.spark_c.sub = 2;
+    g_map.fx.spark_c.tex = (GameTexBuf*) fn_8008FC84(0, 1, 2);
+    base_r = 5.0f;
+    height = 20.0f;
+    g_map.fx.spark_c.sx = 4.0f;
+    g_map.fx.spark_c.sy = 8.0f;
+    g_map.fx.spark_c.grow = 1.0f;
+    g_map.fx.spark_c.uv0.u = 0.0f;
+    g_map.fx.spark_c.uv0.v = 0.0f;
+    g_map.fx.spark_c.uv1.u = 1.0f;
+    g_map.fx.spark_c.uv1.v = 1.0f;
+    g_map.fx.spark_c.color.r = 0x80;
+    g_map.fx.spark_c.color.g = 0x80;
+    g_map.fx.spark_c.color.b = 0x80;
+    g_map.fx.spark_c.color.a = 0x80;
+    g_map.fx.spark_c.rot.x = 0.0f;
+    g_map.fx.spark_c.rot.y = 1.0f;
+    g_map.fx.spark_c.rot.z = 0.0f;
+    for (i = 0; i < g->fx.spark_c.count; i++) {
+        ang = (rand() % 0x10000) * 2;
+        g_map.fx.spark_c_parts[i].pos.z = (base_r + (f32) (i % 5)) * fn_800A99F4(ang + GAME_ANGLE_HALF_PI);
+        g_map.fx.spark_c_parts[i].pos.x = (base_r + (f32) (i % 5)) * fn_800A99F4(ang);
+        g->fx.spark_c.color.a = 0;
+        g_map.fx.spark_c_parts[i].alpha = 0;
+        g_map.fx.spark_c_parts[i].pos.y = height;
+        g_map.fx.spark_c_parts[i].age = -(rand() % 8);
+    }
+}
+
+void fn_80006F20(void)
+{
+    MapScene* g = &g_map;
+    int i;
+    f32 scale;
+
+    g->fx.dust.flags = 0;
+    g->fx.dust.draw_count = 0;
+    g_map.fx.dust.tex = (GameTexBuf*) fn_8008FC84(0, 1, 7);
+    scale = 0.0001f;
+    g_map.fx.dust.count = 0x40;
+    g_map.fx.dust.unk10 = 3.0f;
+    g_map.fx.dust.unk14 = 20.0f;
+    g_map.fx.dust.rgba.r = 0x80;
+    g_map.fx.dust.rgba.g = 0x80;
+    g_map.fx.dust.rgba.b = 0x80;
+    g_map.fx.dust.rgba.a = 0x20;
+    g_map.fx.dust.u0 = 0.0f;
+    g_map.fx.dust.v0 = 0.0f;
+    g_map.fx.dust.u1 = 1.0f;
+    g_map.fx.dust.v1 = 1.0f;
+    g_map.fx.dust.corners[0].x = -1.0f;
+    g_map.fx.dust.corners[0].y = 20.0f;
+    g_map.fx.dust.corners[0].z = 0.0f;
+    g_map.fx.dust.corners[1].x = 1.0f;
+    g_map.fx.dust.corners[1].y = 20.0f;
+    g_map.fx.dust.corners[1].z = 0.0f;
+    g_map.fx.dust.corners[2].x = 0.5f;
+    g_map.fx.dust.corners[2].y = 0.0f;
+    g_map.fx.dust.corners[2].z = 0.0f;
+    g_map.fx.dust.corners[3].x = -0.5f;
+    g_map.fx.dust.corners[3].y = 0.0f;
+    g_map.fx.dust.corners[3].z = 0.0f;
+    g_map.fx.dust.rots = g_map.fx.dust_rots;
+    for (i = 0; i < g->fx.dust.count; i++) {
+        g_map.fx.dust_rots[i].x = scale * (f32) (HSD_Rand() % 62832);
+        g_map.fx.dust_rots[i].y = scale * (f32) (HSD_Rand() % 62832);
+        g_map.fx.dust_rots[i].z = scale * (f32) (HSD_Rand() % 62832);
+    }
+}
+
+void fn_80006C80(void)
+{
+    MapScene* g = &g_map;
+    MapUnit* u;
+    int side;
+    int slot;
+    int i;
+
+    for (side = 0; side < 2; side++) {
+        for (i = 0; i < 8; i++) {
+            u = &g_map_units[side][i];
+            slot = side * 8 + i;
+            if (TestBit(u->flags, MAPUNIT_ENEMY) == 0) {
+                g->fx.dust.rgba.a = u->dust_alpha;
+                if (fn_80097118(slot, NULL, NULL, 1.0f) != 0) {
+                    fn_80029EA4(&g->fx.dust, u->dust_view);
+                }
+                fn_8002CBFC(&u->dust_scale[0], 3.0f, 0.2f);
+                fn_8002CBFC(&u->dust_scale[1], 3.0f, 0.2f);
+                fn_8002CBFC(&u->dust_scale[2], 3.0f, 0.2f);
+                fn_8002CBC8(&u->dust_alpha, 0, 2);
+            } else {
+                u->dust_scale[0] = 0.2f;
+                u->dust_scale[1] = 0.2f;
+                u->dust_scale[2] = 0.2f;
+                u->dust_alpha = 0x30;
+            }
+            if (fn_80097118(slot, NULL, NULL, 1.0f) != 0) {
+                if (u->unk1A == 5) {
+                    fn_8002CC58(&u->spark_alpha, 0x20, 2);
+                    g->fx.spark_a.color.a = u->spark_alpha;
+                    fn_8002A7B0(&g->fx.spark_a, u->spark_view);
+                } else if (u->unk1A == 2 || u->unk1A == 3) {
+                    fn_8002CC58(&u->spark_alpha, 0x80, 8);
+                    g->fx.spark_b.color.a = u->spark_alpha;
+                    fn_8002A7B0(&g->fx.spark_b, u->spark_view);
+                } else if (u->unk1A == 1) {
+                    fn_8002CC58(&u->spark_alpha, 0x80, 8);
+                    g->fx.spark_c.color.a = u->spark_alpha;
+                    fn_8002A7B0(&g->fx.spark_c, u->spark_view);
+                } else {
+                    fn_8002CBC8(&u->spark_alpha, 0, 8);
+                }
+            }
+        }
+    }
+    for (i = 0; i < g->fx.spark_a.count; i++) {
+        g->fx.spark_a.parts[i].age++;
+    }
+    g->fx.spark_a.draw_count++;
+    for (i = 0; i < g->fx.spark_b.count; i++) {
+        g->fx.spark_b.parts[i].age++;
+    }
+    g->fx.spark_b.draw_count++;
+    for (i = 0; i < g->fx.spark_c.count; i++) {
+        g->fx.spark_c.parts[i].age++;
+    }
+    g->fx.spark_c.draw_count++;
+}
+
+int fn_800060C8(void)
+{
+    /*D1*/
+    PushEntry* top;
+    int s3;
+    MapUnit* b;
+    PushEntry* sp;
+    int s4;
+    f32 lim;
+    PushEntry stack[16];
+    f32 dz;
+    Vec sum = { 0.0f, 0.0f, 0.0f };
+    Vec d = { 0.0f, 0.0f, 0.0f };
+    f32* opx;
+    int i0;
+    int s1;
+    f32* opz;
+    MapUnit* a;
+    f32 dx;
+    MapUnit* cur;
+    MapScene* g = &g_map;
+    int i3;
+    int i1;
+    int n;
+    MapUnit* o;
+    f32* orad;
+    int i4;
+    int s2;
+    int owner;
+    int i2;
+    int j;
+    f32 len;
+    int count;
+
+    sp = stack;
+    for (i0 = 0; i0 < 16; i0++, sp++) {
+        sp->side = 0xFF;
+        sp->idx = 0xFF;
+    }
+    if (g->sel_player != 0xFF) {
+        a = &g_map_units[0][g->sel_player];
+    }
+    if (g->sel_enemy != 0xFF) {
+        b = &g_map_units[1][g->sel_enemy];
+    }
+    if (g->sel_node != 0xFF) {
+        owner = ((MapNode*) g_map_units[2][g->sel_node].data)->owner;
+        switch (owner) {
+        case 0:
+            a = &g_map_units[2][g->sel_node];
+            dz = b->z - a->z;
+            dx = b->x - a->x;
+            len = sqrtf(dx * dx + dz * dz);
+            b->push_z = (dz / len) * (2.0f * a->radius + b->radius) + a->z;
+            b->push_x = (dx / len) * (2.0f * a->radius + b->radius) + a->x;
+            clamp_push(b);
+            fn_8001B768((Vec*) &b->push_x);
+            b->flags |= 0x40000;
+            b->push_timer = 10;
+            if (fn_800AE69C() == 1) {
+                b->timer = 0;
+            } else {
+                b->timer = 0x96;
+            }
+            stack[0].side = 1;
+            stack[0].idx = g->sel_enemy;
+            break;
+        case 1:
+            b = &g_map_units[2][g->sel_node];
+            dz = a->z - b->z;
+            dx = a->x - b->x;
+            len = sqrtf(dx * dx + dz * dz);
+            a->push_z = (dz / len) * (2.0f * b->radius + a->radius) + b->z;
+            a->push_x = (dx / len) * (2.0f * b->radius + a->radius) + b->x;
+            clamp_push(a);
+            fn_8001B768((Vec*) &a->push_x);
+            a->flags |= 0x40000;
+            a->push_timer = 10;
+            if (fn_800AE69C() == 0) {
+                a->timer = 0;
+            } else {
+                a->timer = 0x96;
+            }
+            stack[0].side = 0;
+            stack[0].idx = g->sel_player;
+            break;
+        default:
+            return 0;
+        }
+        printf("type %d\nb %x\np %f\ne %f\n", owner, g->sel_node, a->radius, b->radius);
+    }
+    if (g->sel_node == 0xFF) {
+        dz = b->z - a->z;
+        dx = b->x - a->x;
+        len = sqrtf(dx * dx + dz * dz);
+        a->push_z = 2.0f * (b->radius * (dz / len)) + a->z;
+        a->push_x = 2.0f * (b->radius * (dx / len)) + a->x;
+        fn_8001B768((Vec*) &a->push_x);
+        a->flags |= 0x40000;
+        a->push_timer = 10;
+        if (fn_800AE69C() == 0) {
+            a->timer = 0;
+        } else {
+            a->timer = 0x96;
+        }
+        dz = a->z - b->z;
+        dx = a->x - b->x;
+        len = sqrtf(dx * dx + dz * dz);
+        b->push_z = 2.0f * (a->radius * (dz / len)) + b->z;
+        b->push_x = 2.0f * (a->radius * (dx / len)) + b->x;
+        fn_8001B768((Vec*) &b->push_x);
+        b->flags |= 0x40000;
+        b->push_timer = 10;
+        if (fn_800AE69C() == 1) {
+            b->timer = 0;
+        } else {
+            b->timer = 0x96;
+        }
+        if (a->radius != b->radius) {
+            if (a->radius > b->radius) {
+                stack[0].side = 0;
+                stack[0].idx = g->sel_player;
+            } else if (b->radius > a->radius) {
+                stack[0].side = 1;
+                stack[0].idx = g->sel_enemy;
+            }
+        } else {
+            stack[0].idx = 0xFF;
+            stack[0].side = 0xFF;
+        }
+    }
+    if ((g->sel_node == 0xFF && a->radius != b->radius) || g->sel_node != 0xFF) {
+        n = 0;
+        while (stack[0].side != 0xFF && stack[0].idx != 0xFF) {
+            top = &stack[n];
+        again:
+            cur = &g_map_units[top->side][top->idx];
+            for (s1 = 0; s1 < 2; s1++) {
+                if (s1 == 0) {
+                    count = g->player_units;
+                } else if (s1 == 1) {
+                    count = g->enemy_units;
+                }
+                for (i1 = 0; i1 < count; i1++) {
+                    if (TestBit(g_map_units[s1][i1].flags, MAPUNIT_ACTIVE) && !TestBit(g_map_units[s1][i1].flags, MAPUNIT_PUSHED)
+                        && fn_8002CFE0((Vec*) &cur->push_x, (Vec*) &g_map_units[s1][i1].x, cur->radius, g_map_units[s1][i1].radius)) {
+                        dz = g_map_units[s1][i1].z - cur->push_z;
+                        dx = g_map_units[s1][i1].x - cur->push_x;
+                        len = sqrtf(dx * dx + dz * dz);
+                        top[1].side = s1;
+                        n++;
+                        top[1].idx = i1;
+                        top++;
+                        g_map_units[s1][i1].push_z = (dz / len) * (cur->radius + g_map_units[s1][i1].radius) + cur->push_z;
+                        g_map_units[s1][i1].push_x = (dx / len) * (cur->radius + g_map_units[s1][i1].radius) + cur->push_x;
+                        g_map_units[s1][i1].flags |= 0x40000;
+                        g_map_units[s1][i1].push_timer = 10;
+                        goto again;
+                    }
+                }
+            }
+            if (n == 0) {
+                stack[0].side = 0xFF;
+                stack[0].idx = 0xFF;
+            } else {
+                stack[n].side = 0xFF;
+                stack[n].idx = 0xFF;
+                n--;
+            }
+        }
+        {
+            for (s2 = 0; s2 < 2; s2++) {
+                if (s2 == 0) {
+                    count = g->player_units;
+                } else if (s2 == 1) {
+                    count = g->enemy_units;
+                }
+                for (i2 = 0; i2 < count; i2++) {
+                    o = &g_map_units[s2][i2];
+                    if (TestBit(o->flags, MAPUNIT_ACTIVE) && TestBit(o->flags, MAPUNIT_PUSHED)) {
+                        orad = &o->radius;
+                        opx = &o->push_x;
+                        opz = &o->push_z;
+                        for (j = 0; j < g->node_count; j++) {
+                            if (fn_8002CFE0((Vec*) opx, (Vec*) &g_map_units[2][j].x, *orad, g_map_units[2][j].radius)) {
+                                dz = *opz - g_map_units[2][j].z;
+                                dx = *opx - g_map_units[2][j].x;
+                                len = sqrtf(dx * dx + dz * dz);
+                                d.z = (dz / len) * (g_map_units[2][j].radius + *orad);
+                                d.x = (dx / len) * (g_map_units[2][j].radius + *orad);
+                                sum.z = sum.z + (d.z - dz);
+                                sum.x = sum.x + (d.x - dx);
+                                printf("[%d][%d]-%d\n", s2, i2, j);
+                                printf("(%f,%f)\n\n", sum.z, sum.x);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        {
+            for (s3 = 0; s3 < 2; s3++) {
+                if (s3 == 0) {
+                    count = g->player_units;
+                } else if (s3 == 1) {
+                    count = g->enemy_units;
+                }
+                for (i3 = 0; i3 < count; i3++) {
+                    o = &g_map_units[s3][i3];
+                    if (TestBit(o->flags, MAPUNIT_PUSHED)) {
+                        o->push_z += sum.z;
+                        o->push_x += sum.x;
+                        fn_8001B768((Vec*) &o->push_x);
+                    }
+                }
+            }
+        }
+    }
+    {
+        for (s4 = 0; s4 < 2; s4++) {
+            if (s4 == 0) {
+                count = g->player_units;
+            } else if (s4 == 1) {
+                count = g->enemy_units;
+            }
+            for (i4 = 0; i4 < count; i4++) {
+                g_map_units[s4][i4].flags &= ~0x40000;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Keeps the push-out target of a unit inside the map (half size 1408) minus its radius. */
+static void clamp_push(MapUnit* u)
+{
+    f32 lim = 1408.0f - u->radius;
+    if (u->push_x > lim) {
+        u->push_x = lim;
+    }
+    if (u->push_x < -lim) {
+        u->push_x = -lim;
+    }
+    if (u->push_z > lim) {
+        u->push_z = lim;
+    }
+    if (u->push_z < -lim) {
+        u->push_z = -lim;
+    }
+}
+
+/* After an engagement retreat: true when the unit would end up outside the map; it is then put back to its idle animation. */
+static int bounds_fail(MapUnit* p, int slot)
+{
+    f32 lim = 1408.0f - p->radius;
+    if (p->x > lim || p->x < -lim || p->z > lim || p->z < -lim) {
+        p->flags &= ~2;
+        fn_80096B14(slot, 0);
+        fn_80096B38(slot, 0);
+        return 1;
+    }
+    return 0;
+}
+
+static u16 facility_price(MapScene* g, MapNode* node)
+{
+    int i;
+    int cheap = 0;
+    for (i = 0; i < node->garrison_count; i++) {
+        if (((ArmySlot*) g_map_units[0][node->garrison[i]].data)->marshal_def->ability == 1) {
+            cheap = 1;
+            break;
+        }
+    }
+    if (cheap) {
+        return g->unk36[g->menu_slot] * 3 / 4;
+    }
+    return g->unk36[g->menu_slot];
+}
+
+static u16 shop_price(MapNode* node, u8 slot)
+{
+    int i;
+    int cheap = 0;
+    for (i = 0; i < node->garrison_count; i++) {
+        if (((ArmySlot*) g_map_units[0][node->garrison[i]].data)->marshal_def->ability == 2) {
+            cheap = 1;
+            break;
+        }
+    }
+    if (cheap) {
+        return node->shop[slot].price * 3 / 4;
+    }
+    return node->shop[slot].price;
+}
+
+static u16 refill_cost(MapScene* g, MapUnit* base, u8 slot)
+{
+    MapNode* node;
+    MapUnit* u;
+    ArmySlotMonster* m;
+    const SkillDef* sk;
+    u8 missing;
+    u16 cost;
+
+    if (base != NULL && (node = base->data, u = &g_map_units[node->owner][node->garrison[g->menu_slot]], u != NULL)
+        && (m = &((ArmySlot*) u->data)->monster[fn_8002CD64(g->menu_mon)], m != NULL)
+        && (sk = fn_800A5660(m->stats.skill[slot].id), sk != NULL)
+        && (missing = sk->max_uses - m->stats.skill[slot].uses, missing != 0)) {
+        cost = sk->refill_price * missing;
+    } else {
+        cost = 0;
+    }
+    return cost;
+}

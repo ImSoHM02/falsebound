@@ -22,7 +22,10 @@
 #define GAME_MAP_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include <game/card.h>
+#include <game/hud_fx.h>
+#include <game/unit_8002D674.h>
 #include <game/marshal.h>
 
 #define MAP_UNITS_PER_SIDE 8
@@ -94,7 +97,7 @@ typedef struct MapNode {
     /* 0x26 */ struct {
         u8 skill;                  /* SkillDef id for sale, SKILL_NONE if empty */
         u8 state;                  /* 0xFF at init */
-        s16 price;                 /* SkillDef.price & 0x7FFF */
+        u16 price;                 /* SkillDef.price & 0x7FFF */
     } shop[3];
     /* 0x32 */ u8 unk32[2];
 } MapNode;                         /* size 0x34 */
@@ -157,25 +160,29 @@ typedef struct MapUnit {
     /* 0x0F0 */ u8 unkF0[0x15C];
     /* 0x24C */ f32 unk24C;
     /* 0x250 */ f32 unk250;
-    /* 0x254 */ u8 unk254[0x34];
+    /* 0x254 */ Mtx spark_view;    /* view matrix passed to the spark emitters (fn_8002A7B0) */
+    /* 0x284 */ u8 unk284[4];
     /* 0x288 */ s32 unk288;
-    /* 0x28C */ u8 unk28C[0x20];
-    /* 0x2AC */ f32 unk2AC;
-    /* 0x2B0 */ u8 unk2B0[4];
-    /* 0x2B4 */ f32 unk2B4;
-    /* 0x2B8 */ u8 unk2B8[4];
-    /* 0x2BC */ f32 unk2BC;
-    /* 0x2C0 */ u8 unk2C0[0x50];
+    /* 0x28C */ u8 unk28C[0x1F];
+    /* 0x2AB */ u8 spark_alpha;    /* alpha of the terrain spark emitter of this unit, stepped toward 0x20/0x80 (fn_80006C80) */
+    /* 0x2AC */ Mtx dust_view;     /* view matrix passed to the dust billboards (fn_80029EA4) */
+    /* 0x2DC */ f32 dust_scale[3]; /* grows toward 3.0 in steps of 0.2 while the unit is on the map */
+    /* 0x2E8 */ u8 unk2E8[0x1B];
+    /* 0x303 */ u8 dust_alpha;     /* 0x30 when garrisoned, otherwise stepped down to 0 */
+    /* 0x304 */ u8 unk304[0xC];
     /* 0x310 */ f32 push_x;        /* collision push-out target (fn_800060C8) */
     /* 0x314 */ f32 unk314;
     /* 0x318 */ f32 push_z;
-    /* 0x31C */ u32 push_timer;    /* set to 10 when a push-out starts */
+    /* 0x31C */ s32 push_timer;    /* set to 10 when a push-out starts; counts the frames fn_8002CC8C still moves the unit */
 } MapUnit;                         /* size 0x320 */
 GAME_STATIC_ASSERT(assert_sizeof_MapUnit, sizeof(MapUnit) == 0x320);
 GAME_STATIC_ASSERT(assert_MapUnit_radius, GAME_OFFSETOF(MapUnit, radius) == 0x24);
 GAME_STATIC_ASSERT(assert_MapUnit_x, GAME_OFFSETOF(MapUnit, x) == 0x2C);
 GAME_STATIC_ASSERT(assert_MapUnit_target, GAME_OFFSETOF(MapUnit, target_x) == 0x50);
 GAME_STATIC_ASSERT(assert_MapUnit_push, GAME_OFFSETOF(MapUnit, push_x) == 0x310);
+GAME_STATIC_ASSERT(assert_MapUnit_spark_view, GAME_OFFSETOF(MapUnit, spark_view) == 0x254);
+GAME_STATIC_ASSERT(assert_MapUnit_dust_view, GAME_OFFSETOF(MapUnit, dust_view) == 0x2AC);
+GAME_STATIC_ASSERT(assert_MapUnit_dust_alpha, GAME_OFFSETOF(MapUnit, dust_alpha) == 0x303);
 
 /*
  * Map camera, 0x94 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
@@ -206,6 +213,26 @@ GAME_STATIC_ASSERT(assert_MapCamera_stick, GAME_OFFSETOF(MapCamera, stick_x) == 
 GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x94);
 
 /*
+ * The effect emitters at the end of the map state (MapScene.fx, 0x1248..0x2A74): three spark
+ * emitters (one per terrain kind, each followed by its particles) and the dust billboards of the
+ * units. Initialised by fn_80007480, fn_800072EC, fn_80007108 and fn_80006F20, advanced and drawn
+ * by fn_80006C80. The emitter structures are the HUD ones of hud_fx.h.
+ */
+typedef struct MapEffects {
+    /* 0x1248 */ HudSparks spark_a;                /* terrain 5, 64 particles */
+    /* 0x128C */ HudParticle spark_a_parts[0x40];
+    /* 0x168C */ HudSparks spark_b;                /* terrain 2 and 3, 128 particles */
+    /* 0x16D0 */ HudParticle spark_b_parts[0x80];
+    /* 0x1ED0 */ HudSparks spark_c;                /* terrain 1, 128 particles */
+    /* 0x1F14 */ HudParticle spark_c_parts[0x80];
+    /* 0x2714 */ HudBillboards dust;               /* 64 billboards */
+    /* 0x2774 */ Vec dust_rots[0x40];              /* Euler angles of the billboards, filled with random values */
+} MapEffects;                                      /* offsets are MapScene offsets */
+GAME_STATIC_ASSERT(assert_sizeof_MapEffects, sizeof(MapEffects) == 0x2A74 - 0x1248);
+GAME_STATIC_ASSERT(assert_MapEffects_dust, GAME_OFFSETOF(MapEffects, dust) == 0x2714 - 0x1248);
+GAME_STATIC_ASSERT(assert_MapEffects_dust_rots, GAME_OFFSETOF(MapEffects, dust_rots) == 0x2774 - 0x1248);
+
+/*
  * Core of the map scene state (the identified head of the object at
  * 0x8018E280). Fields past 0x100 are HUD widgets and scratch data, see the
  * MAPSCENE_OFS_* constants and docs/game-structs.md.
@@ -226,12 +253,18 @@ typedef struct MapScene {
     /* 0x028 */ u8 enemy_units;    /* group 1 */
     /* 0x029 */ u8 node_count;     /* bases in group 2 */
     /* 0x02A */ u8 unk2A[6];
-    /* 0x030 */ u8 unk30[6];
-    /* 0x036 */ s16 unk36[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF) */
+    /* 0x030 */ u8 unk30;
+    /* 0x031 */ u8 unk31;          /* index of a base (units[2][..]) whose owner decides the third gauge in mode 2 (fn_80007618) */
+    /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by fn_80007618 */
+    /* 0x035 */ u8 unk35;
+    /* 0x036 */ u16 unk36[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF): the facility prices (fn_8000932C) */
     /* 0x044 */ u8 unk44;
     /* 0x045 */ u8 unk45[3];
     /* 0x048 */ f32 unk48[3];
-    /* 0x054 */ u32 unk54[8];
+    /* 0x054 */ Vec retreat_a;     /* where the player unit of an engagement retreats to (fn_800079D4) */
+    /* 0x060 */ Vec retreat_b;     /* same for the enemy unit */
+    /* 0x06C */ s32 retreat_a_timer; /* 10 while the retreat of unit a is being walked, 0 = not retreating */
+    /* 0x070 */ s32 retreat_b_timer;
     /* 0x074 */ u8 unk74;
     /* 0x075 */ u8 sel_player;     /* selected/engaged unit of group 0, 0xFF = none */
     /* 0x076 */ u8 sel_enemy;      /* group 1 */
@@ -260,8 +293,62 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-} MapScene;
+    /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x5F0 */ u32 unk5F0;       /* flags word of a HUD widget: bit 0 active, bit 14 */
+    /* 0x5F4 */ u8 unk5F4[0xC34 - 0x5F4];
+    /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
+    /* 0xC38 */ u32 unkC38;
+    /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (fn_80008D10 counts them) */
+    /* 0xC40 */ s32 menu_amount;   /* amount of money/healing available to the item menu (the predicates compare against it) */
+    /* 0xC44 */ u8 menu_base;      /* base (units[2][..]) the menu is opened at */
+    /* 0xC45 */ u8 menu_kind;     /* 0 base menu, 1..4 other command windows: selects what fn_80009414 shows and which counters are drawn */
+    /* 0xC46 */ u8 menu_slot;      /* garrison slot of that base (MapNode.garrison[]) */
+    /* 0xC47 */ u8 unkC47;
+    /* 0xC48 */ u8 menu_mon;       /* monster (0..2) of the selected unit, mapped by fn_8002CD64 */
+    /* 0xC49 */ u8 list_alpha;    /* alpha of the garrison list screen (fn_8000BBA8) */
+    /* 0xC4A */ u8 menu_alpha_a;   /* alpha (0..0x80) of the menu window text, faded in/out by fn_80009414 */
+    /* 0xC4B */ u8 menu_alpha_b;
+    /* 0xC4C */ u8 menu_alpha_c;   /* alpha of the gold counter */
+    /* 0xC4D */ u8 menu_alpha_d;   /* alpha of the item counter */
+    /* 0xC4E */ u8 list_alpha_b;  /* blink alpha of the unit list's selection marks */
+    /* 0xC4F */ u8 unkC4F;
+    /* 0xC50 */ s32 list_x;        /* rectangle of the garrison list screen */
+    /* 0xC54 */ s32 list_y;
+    /* 0xC58 */ s32 list_w;
+    /* 0xC5C */ s32 list_h;
+    /* 0xC60 */ f32 list_anim;     /* slide phase of that screen */
+    /* 0xC64 */ u8 unkC64[0xC70 - 0xC64];
+    /* 0xC70 */ s32 win_x;         /* rectangle of the menu window (pixels) */
+    /* 0xC74 */ s32 win_y;
+    /* 0xC78 */ s32 win_w;
+    /* 0xC7C */ s32 win_h;
+    /* 0xC80 */ f32 unkC80;
+    /* 0xC84 */ u8 unkC84[4];
+    /* 0xC88 */ f32 win_anim_x;    /* animation phases stepped by fn_8002CBFC / fn_8002CB6C */
+    /* 0xC8C */ f32 win_anim_y;
+    /* 0xC90 */ Sprite2D unit_icon;   /* class icon of the unit list (fn_8000BBA8) */
+    /* 0xCCC */ u8 unkCCC[4];
+    /* 0xCD0 */ Sprite2D portrait;    /* monster portrait of the unit list */
+    /* 0xD0C */ u8 unkD0C[4];
+    /* 0xD10 */ Sprite2D menu_sprite; /* sprite the menu draws its icons with (fn_8002B1D4) */
+    /* 0xD4C */ u8 unkD4C[4];
+    /* 0xD50 */ HubBar hp_bar;        /* gauge bar (fn_8002B388) */
+    /* 0xD9C */ HudTrail trail;       /* ribbon of the list frame (fn_8002A048) */
+    /* 0xDD4 */ Vec trail_pts[2];
+    /* 0xDEC */ HudFrame cursor;      /* selection frame: ix..ih is where it was, jx..jh where it goes (fn_800088DC steps x..h toward it) */
+    /* 0xE98 */ u8 unkE98[0x10E8 - 0xE98];
+    /* 0x10E8 */ s32 unk10E8;
+    /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
+    /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
+    /* 0x1104 */ HudRotSprite sprite[5]; /* HUD sprites of the map screen, 0x40 bytes each (set up by fn_80008668) */
+    /* 0x1244 */ u8 unk1244[4];
+    /* 0x1248 */ MapEffects fx;         /* spark emitters and dust billboards */
+} MapScene;                           /* size 0x2A74 (the dtk symbol size of lbl_8018E280) */
 GAME_STATIC_ASSERT(assert_MapScene_gold, GAME_OFFSETOF(MapScene, gold) == 0x10);
+GAME_STATIC_ASSERT(assert_MapScene_gauge, GAME_OFFSETOF(MapScene, gauge) == 0x32);
+GAME_STATIC_ASSERT(assert_MapScene_retreat_b, GAME_OFFSETOF(MapScene, retreat_b) == 0x60);
+GAME_STATIC_ASSERT(assert_MapScene_fx, GAME_OFFSETOF(MapScene, fx) == 0x1248);
+GAME_STATIC_ASSERT(assert_sizeof_MapScene, sizeof(MapScene) == 0x2A74);
 GAME_STATIC_ASSERT(assert_MapScene_stage, GAME_OFFSETOF(MapScene, stage) == 0x26);
 GAME_STATIC_ASSERT(assert_MapScene_sel, GAME_OFFSETOF(MapScene, sel_player) == 0x75);
 GAME_STATIC_ASSERT(assert_MapScene_day, GAME_OFFSETOF(MapScene, day) == 0x88);

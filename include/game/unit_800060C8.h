@@ -1,0 +1,76 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * Map scene (SCENE_MAP = 6), the large first unit of region A
+ * (src/game/unit_800060C8.c, 0x800060C8-0x80026718): unit movement and
+ * collision, mission script commands, battle triggers, HUD and the five
+ * scene hooks (leave, update, draw, second draw, enter).
+ */
+#ifndef GAME_UNIT_800060C8_H
+#define GAME_UNIT_800060C8_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <game/card.h>
+#include <game/map.h>
+#include <game/marshal.h>
+#include <game/asset_path.h>
+#include <game/unit_80026718.h>
+#include <game/unit_800A9AB8.h>
+
+/*
+ * Objects of the unit's .bss (symbols.txt names; the proposed names are g_map,
+ * g_map_units, g_map_nodes and g_map_camera). They are separate objects in the
+ * compiled unit, although together they make up one region.
+ */
+extern MapScene lbl_8018E280;
+extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
+extern MapCamera lbl_80195D2C;
+#define g_map lbl_8018E280
+#define g_map_units lbl_80190DA8
+#define g_map_camera lbl_80195D2C
+
+/* Bits of MapUnit.flags. */
+#define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */
+#define MAPUNIT_ENEMY 1        /* bit 1: enemy side */
+#define MAPUNIT_PUSHED 18      /* bit 18 (0x40000): the unit has a push-out target this frame */
+
+/* One entry of the work stack of the collision push-out (fn_800060C8): which unit (side, index) is being pushed. 0xFF = empty. */
+typedef struct PushEntry {
+    u8 side;
+    u8 idx;
+} PushEntry;
+
+/* Prototypes of this unit (names are the symbols.txt names). */
+int fn_800060C8(void);
+void fn_80006C80(void);
+void fn_80006F20(void);
+void fn_80007108(void);
+void fn_800072EC(void);
+void fn_80007480(void);
+void fn_80007618(void);
+int fn_800079D4(void);
+void fn_80009414(void);
+void fn_80008668(void);
+u32 fn_800088DC(HudFrame* f);
+int fn_80008C50(u8 mon);
+int fn_80008D10(u8 slot);
+int fn_80008E58(u8 slot);
+int fn_80008F64(u8 unit, u8 mon, u8 slot, u8 target);
+int fn_800091B0(u8 unit, u8 mon, u8 slot);
+int fn_80009274(u8 unit, u8 mon, u8 slot);
+int fn_8000932C(void);
+
+/* Functions of other units. */
+u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
+void fn_800178B8(int side, int base);
+void fn_800AE710(int side, int idx);
+void fn_800AEE20(int a);
+void fn_800AEDA0(void);
+int fn_800AE69C(void);
+
+#endif /* GAME_UNIT_800060C8_H */
