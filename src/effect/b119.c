@@ -120,6 +120,7 @@ typedef struct B119Line { /* two coloured vertices */
     Vec p0;
     GXColor c1;
     Vec p1;
+    u8 tail[0x10];
 } B119Line;
 
 typedef struct B119Quad { /* a textured quad */
@@ -161,6 +162,7 @@ int _unresolved(B119Work* w, int cmd)
     s32 h0;
     s32 h1;
     int i;
+    Vec t;
 
     if (cmd >= 0) {
         fn_122_3A0(w, cmd, fx);
@@ -200,9 +202,10 @@ int _unresolved(B119Work* w, int cmd)
         w->b0 = w->b;
         w->d0 = w->d;
     }
-    w->e.x = w->d.x * w->spread / 65536.0f;
-    w->e.y = w->d.y * w->spread / 65536.0f;
-    w->e.z = w->d.z * w->spread / 65536.0f;
+    t = w->d;
+    w->e.x = t.x * w->spread / 65536.0f;
+    w->e.y = t.y * w->spread / 65536.0f;
+    w->e.z = t.z * w->spread / 65536.0f;
     for (i = 0; i < 8; i++) {
         fn_800ACE40(h0, i, &fx->joint[i]);
     }
@@ -246,7 +249,7 @@ static int fn_122_3A0(B119Work* w, int cmd, B119Fx* fx)
     fx->progress = 0;
     fx->time = 0;
     for (i = 0; i < B119_N; i++) {
-        fx->prog[i] = -(i << 14) / 48;
+        fx->prog[i] = (i * -0x4000) / 48;
         fx->state[i] = 0;
     }
     fx->joint_count = 8;
@@ -309,7 +312,7 @@ static void fn_122_80C(B119Work* w, int cmd, B119Fx* fx)
 {
     B119Scratch s;
     int result = 0;
-    int done = 0;
+    int done;
     int i;
     int j;
     int n;
@@ -322,8 +325,9 @@ static void fn_122_80C(B119Work* w, int cmd, B119Fx* fx)
     fn_122_F20(w, fx, &s);
     fn_122_1228(w, fx, &s);
     fn_122_174C(w, fx, &s);
+    done = 0;
     for (i = 0; i < B119_N; i++) {
-        if (fx->progress >= 0xFFFF && fx->prog[i] < 0) {
+        if (0xFFFF <= fx->progress && fx->prog[i] < 0) {
             fx->prog[i] = 0x4000;
         } else {
             fx->prog[i] = fx->prog[i] + fx->speed;
@@ -360,7 +364,7 @@ static void fn_122_80C(B119Work* w, int cmd, B119Fx* fx)
         if (fx->ring_state[i] == 1) {
             w->running = 1;
             for (j = 0; j < 8; j++) {
-                if (fx->progress >= 0xFFFF && fx->ring_prog[i][j] < 0) {
+                if (0xFFFF <= fx->progress && fx->ring_prog[i][j] < 0) {
                     fx->ring_prog[i][j] = 0x4000;
                 } else {
                     fx->ring_prog[i][j] = fx->ring_speed + (fx->ring_accel * fx->time + fx->ring_prog[i][j]);
@@ -394,7 +398,7 @@ static void fn_122_80C(B119Work* w, int cmd, B119Fx* fx)
     for (i = 0; i < B119_N; i++) {
         if (fx->spark_state[i] == 1) {
             for (j = 0; j < 16; j++) {
-                if (fx->progress >= 0xFFFF && fx->spark_prog[i][j] < 0) {
+                if (0xFFFF <= fx->progress && fx->spark_prog[i][j] < 0) {
                     fx->spark_prog[i][j] = 0x4000;
                 } else {
                     fx->spark_prog[i][j] = fx->spark_speed + (fx->spark_accel * fx->time + fx->spark_prog[i][j]);
@@ -522,11 +526,11 @@ static void fn_122_F20(B119Work* w, B119Fx* fx, B119Scratch* s)
 
 static void fn_122_1074(B119Work* w, B119Fx* fx, B119Scratch* s)
 {
+    int i;
+    int j;
     int a = 0x5863;
     int b = 0x2356;
     int c = 0x5423;
-    int i;
-    int j;
 
     for (i = 0; i < B119_N; i++) {
         for (j = 0; j < 8; j++) {
@@ -534,7 +538,6 @@ static void fn_122_1074(B119Work* w, B119Fx* fx, B119Scratch* s)
             f32 r;
             f32 y;
             f32 x;
-            f32 t;
 
             if (p > 0x4000) {
                 p = 0x4000;
@@ -544,8 +547,7 @@ static void fn_122_1074(B119Work* w, B119Fx* fx, B119Scratch* s)
             r = fx->ring_r0 * fn_800A99F4(p);
             y = r * fn_800A99F4(a + 0x4000);
             x = r * fn_800A99F4(a);
-            t = fx->ring_r2 + fx->ring_r1 * fn_800A99F4(c);
-            s->ring_scale[i][j] = fn_800A99F4(p) * t;
+            s->ring_scale[i][j] = fn_800A99F4(p) * (fx->ring_r2 + fx->ring_r1 * fn_800A99F4(c));
             s->ring_pos[i][j].x = x * fn_800A99F4(b);
             s->ring_pos[i][j].y = y;
             s->ring_pos[i][j].z = x * fn_800A99F4(b + 0x4000);
@@ -555,9 +557,9 @@ static void fn_122_1074(B119Work* w, B119Fx* fx, B119Scratch* s)
             } else {
                 s->ring_alpha[i][j] = fx->ring_color[3] * (0x4000 - p) / 0x2000;
             }
+            c += 0x5853;
             a += 0x2358;
             b += 0x5358;
-            c += 0x5853;
         }
     }
 }
