@@ -1,0 +1,109 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * The monster / card menu (scenes 1 and 2, src/game/unit_800C204C.c,
+ * 0x800C204C-0x800CA3C4): the page that lists the monsters of the roster,
+ * the formation editor, the skill card list, the ranking and the card detail
+ * windows. Update handler fn_800C8664, HUD pass fn_800C6714, 3D pass fn_800C6D3C,
+ * enter fn_800CA068, exit fn_800C9AA4. All state lives in one .bss object
+ * (CardMenu, 0x801BFC00, 0x1460 bytes).
+ */
+#ifndef GAME_UNIT_800C204C_H
+#define GAME_UNIT_800C204C_H
+
+#include <dolphin/types.h>
+#include <game/card.h>
+#include <game/marshal.h>
+#include <game/save.h>
+#include <game/unit_800A9AB8.h>
+
+/*
+ * One row of the menu pages (lbl_8018C950, 8 pages of 4 rows, 12 bytes each, .data): the four
+ * entries of a page, one per pad direction. fn_800C243C sets `enabled` and clears it again for
+ * the rows that do not apply to the current selection, then hands the row to the text block.
+ */
+typedef struct CardMenuRow {
+    /* 0x00 */ u8 dir;           /* pad direction mask that selects the row (1 left, 2 right, 4 down, 8 up) */
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 enabled : 1;   /* lit (selectable) */
+    /* 0x02 */ u8 code : 7;      /* condition code tested by fn_800C243C per page */
+    /* 0x03 */ u8 pad3;
+    /* 0x04 */ const char* name; /* Shift-JIS label, NULL = unused row */
+    /* 0x08 */ u16 msg;          /* message index of the label, 0x8000 for an unused row */
+    /* 0x0A */ u16 unkA;
+} CardMenuRow;                   /* size 0xC */
+GAME_STATIC_ASSERT(assert_sizeof_CardMenuRow, sizeof(CardMenuRow) == 0xC);
+
+#define CARD_MENU_PAGES 8
+#define CARD_MENU_ROWS 4
+
+/*
+ * The state of the card menu, one object at 0x801BFC00 (.bss, 0x1460 bytes). Only the fields
+ * recovered so far are named; the rest is padding. Confidence: offsets and widths high (seen in
+ * several functions), meanings low.
+ */
+typedef struct CardMenu {
+    /* 0x0000 */ u8 unk0[0x11FC];
+    /* 0x11FC */ TextBlock text;         /* four pages of message slots (fn_800C2944) */
+    /* 0x12FC */ u8 unk12FC[0x1378 - 0x12FC];
+    /* 0x1378 */ u8 list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
+    /* 0x1429 */ u8 skill_seen[8];       /* bit set of skill card ids (id / 8, id % 8) */
+    /* 0x1431 */ u8 unk1431;
+    /* 0x1432 */ u16 unk1432;            /* formation slot bit sets, bit n = formation n */
+    /* 0x1434 */ u16 unk1434;
+    /* 0x1436 */ u16 unk1436;
+    /* 0x1438 */ u32 unk1438;
+    /* 0x143C */ u32 unk143C;
+    /* 0x1440 */ u8 mode[2];             /* menu page (row table index) shown on text block page 0 / 1 */
+    /* 0x1442 */ u8 side;                /* SIDE_PLAYER */
+    /* 0x1443 */ u8 unk1443;
+    /* 0x1444 */ u8 sel;                 /* index into lbl_8017AA38 */
+    /* 0x1445 */ u8 cur;                 /* selected formation */
+    /* 0x1446 */ u8 unk1446[3];
+    /* 0x1449 */ u8 unk1449;
+    /* 0x144A */ u8 unk144A;
+    /* 0x144B */ u8 unk144B;
+    /* 0x144C */ u8 unk144C;
+    /* 0x144D */ u8 unk144D;
+    /* 0x144E */ u16 unk144E;
+    /* 0x1450 */ u8 unk1450;
+    /* 0x1451 */ u8 unk1451;             /* page transition 0..0x80 (fn_800C2944) */
+    /* 0x1452 */ u8 unk1452;
+    /* 0x1453 */ u8 unk1453;
+    /* 0x1454 */ u8 unk1454;
+    /* 0x1455 */ u8 unk1455;
+    /* 0x1456 */ u8 unk1456;
+    /* 0x1457 */ u8 unk1457;
+    /* 0x1458 */ u8 unk1458;
+    /* 0x1459 */ u8 unk1459;
+    /* 0x145A */ u8 unk145A[6];
+} CardMenu;                              /* size 0x1460 */
+GAME_STATIC_ASSERT(assert_sizeof_CardMenu, sizeof(CardMenu) == 0x1460);
+GAME_STATIC_ASSERT(assert_CardMenu_text, GAME_OFFSETOF(CardMenu, text) == 0x11FC);
+GAME_STATIC_ASSERT(assert_CardMenu_list, GAME_OFFSETOF(CardMenu, list) == 0x1378);
+GAME_STATIC_ASSERT(assert_CardMenu_skill_seen, GAME_OFFSETOF(CardMenu, skill_seen) == 0x1429);
+GAME_STATIC_ASSERT(assert_CardMenu_unk1432, GAME_OFFSETOF(CardMenu, unk1432) == 0x1432);
+GAME_STATIC_ASSERT(assert_CardMenu_unk143C, GAME_OFFSETOF(CardMenu, unk143C) == 0x143C);
+GAME_STATIC_ASSERT(assert_CardMenu_mode, GAME_OFFSETOF(CardMenu, mode) == 0x1440);
+GAME_STATIC_ASSERT(assert_CardMenu_unk1456, GAME_OFFSETOF(CardMenu, unk1456) == 0x1456);
+
+extern CardMenu lbl_801BFC00;
+extern CardMenuRow lbl_8018C950[CARD_MENU_PAGES][CARD_MENU_ROWS];
+
+void fn_800C204C(int kind, int flag, int msg_a, int msg_b, int alpha);
+void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, int* name, int* desc);
+int fn_800C2330(void);
+void fn_800C23A4(void);
+int fn_800C4530(int style, int msg, u32 c0, u32 c1, f32 x, f32 y, f32 sx, f32 sy, f32 sp, f32 w, f32 h);
+void fn_800C3EFC(int msg, int x, int y, int w, int h, u32 color, int unk);
+void fn_800C5910(int alpha);
+void fn_800C243C(TextBlock* block, int page, u8 alpha);
+void fn_800C2944(void);
+int fn_800C7BE4(int formation);
+int fn_800C8134(int formation, int mon, int skill);
+
+#endif /* GAME_UNIT_800C204C_H */
