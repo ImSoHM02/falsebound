@@ -16,6 +16,7 @@
 ###
 
 import argparse
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -651,6 +652,23 @@ config.warn_missing_source = False
 # - Runtime/global_destructor_chain.c keeps __register_global_object under
 #   #pragma force_active: nothing in the DOL references it, yet the original
 #   link kept it. A force_active entry in config.yml would do the same.
+# Effect REL modules (docs/rel-modules.md). The configured modules are the
+# `modules:` entries of config.yml (`python tools/slice_modules.py --yaml NAME`
+# prints one); each has its own splits and symbols under config/<version>/<name>/
+# and one unit, effect/<name>.c. A module is flipped to Matching by adding its
+# name to effect_matching once src/effect/<name>.c reproduces it (the check of
+# its rebuilt REL is config/<version>/modules.sha1). Samples so far: z310 (the
+# smallest), b002 (the largest, also has paired singles), b119 (small, B), z132
+# (paired singles, Z) and b161 (has .bss).
+effect_matching = {"z310"}
+effect_names = re.findall(
+    r"^- object: modules/(\w+)\.rel", config.config_path.read_text(), re.M
+)
+effect_objects = [
+    Object(Matching if name in effect_matching else NonMatching, f"effect/{name}.c")
+    for name in effect_names
+]
+
 config.libs = [
     DolphinLib(
         "os",
@@ -1046,19 +1064,8 @@ config.libs = [
             Object(NonMatching, "dolphin/thp/THPAudio.c", mw_version="GC/1.2.5"),
         ],
     ),
-    # Effect REL modules. Samples configured so far (docs/rel-modules.md): the
-    # smallest module (z310), the largest (b002, also has paired singles), a
-    # small B module (b119), a Z module with paired singles (z132) and one with
-    # .bss (b161).
-    EffectLib(
-        [
-            Object(Matching, "effect/z310.c"),
-            Object(NonMatching, "effect/b119.c"),
-            Object(NonMatching, "effect/b002.c"),
-            Object(NonMatching, "effect/z132.c"),
-            Object(NonMatching, "effect/b161.c"),
-        ]
-    ),
+    # Effect REL modules, one object per module (src/effect/<name>.c).
+    EffectLib(effect_objects),
 ]
 
 
