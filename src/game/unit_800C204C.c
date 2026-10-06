@@ -21,6 +21,52 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C4250(u8 alpha)
+{
+    CardMenu* m = &lbl_801BFC00;
+    u32 color = alpha | 0x808000;
+    int x = 0x13D;
+    int y;
+
+    y = m->unk144C * 0x1B + 0x8D;
+    if (m->unk1451 < 0x80 || m->mode[0] == 7) {
+        fn_800A9AB8(0x13B, y - 2, 0x102, 0x1F, color);
+    }
+    if (fn_800A9F10(0) == 0) {
+        if (m->mode[0] == 7) {
+            x = 0x1D;
+            y = m->unk1450 * 0x1B + 0x1D;
+        }
+        fn_800AA404(0, m->rect[4].x - 2, m->rect[4].y - 2, m->rect[4].w + 4, m->rect[4].h + 4, x - 2, y - 2, 0x102, 0x1F,
+                    color);
+        m->rect[4].x = x;
+        m->rect[4].y = y;
+        m->rect[4].w = 0xFE;
+        m->rect[4].h = 0x1B;
+    }
+}
+
+void fn_800C3DE4(u8 alpha)
+{
+    CardMenu* m = &lbl_801BFC00;
+    ArmySlot a;
+    int x2;
+
+    if (fn_800A6848(&a, m->side, m->cur, 1) != 0) {
+        fn_800293D0(&a, 0x10, 0x10, lbl_8017AA38[m->sel], m->unk1443, alpha);
+        fn_80026D88(1, 0x1D, 0x15A, 0xFE, 0x50, alpha);
+    }
+    if (fn_800A9F10(0) == 0) {
+        x2 = m->sel * 0x57 + 0x1D;
+        fn_800AA404(0, m->rect[2].x + 2, m->rect[2].y + 2, m->rect[2].w - 4, m->rect[2].h - 4, x2 + 2, 0x15C, 0x4C, 0x4C,
+                    alpha | 0x808000);
+        m->rect[2].x = x2;
+        m->rect[2].y = 0x15A;
+        m->rect[2].w = 0x50;
+        m->rect[2].h = 0x50;
+    }
+}
+
 void fn_800C3B70(int id, u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
