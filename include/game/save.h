@@ -209,4 +209,7 @@ GAME_STATIC_ASSERT(assert_sizeof_SaveCtx, sizeof(SaveCtx) == 0xA148);
  */
 int fn_800D380C(void);
 
+/* 0x800D797C: resets the save context (card channel, buffer sizes, file name and comments, state machine) before a save, load or card check. Always returns 0. */
+int fn_800D797C(void);
+
 #endif /* GAME_SAVE_H */

@@ -163,7 +163,6 @@ s32 fn_800D33C8(void);
 void fn_800D3480(void);
 void fn_800D34AC(s32 a);
 void fn_800D3834(void);
-s32 fn_800D797C(void);
 void fn_800CA714(u32 id);
 void fn_800AE710(s32 a, s32 b);
 void fn_800A71EC(s32 a);

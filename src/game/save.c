@@ -214,9 +214,9 @@ int fn_800D40E4(SaveCtx* ctx)
     u16 old;
     u16* p;
     int n;
-    image = (u8*)(((u32)(ctx + 1) + 0x1F) & ~0x1F);
+    image = (u8*)(((uintptr_t)(ctx + 1) + 0x1F) & ~0x1F);
     area = image + ctx->icon_area_size;
-    header = (u16*)(((u32)area + 0x1F) & ~0x1F);
+    header = (u16*)(((uintptr_t)area + 0x1F) & ~0x1F);
     p = (u16*)(area + 0x200);
     n = ctx->data_size >> 1;
     sum = 0;
@@ -244,11 +244,11 @@ int fn_800D41C4(SaveCtx* ctx)
     u32 size;
     DvdRequest* req;
 
-    image = (u8*)(((u32)(ctx + 1) + 0x1F) & ~0x1F);
-    comment2 = (u8*)(((u32)image + 0x20 + 0x1F) & ~0x1F);
-    banner = (u8*)(((u32)image + 0x40 + 0x1F) & ~0x1F);
+    image = (u8*)(((uintptr_t)(ctx + 1) + 0x1F) & ~0x1F);
+    comment2 = (u8*)(((uintptr_t)image + 0x20 + 0x1F) & ~0x1F);
+    banner = (u8*)(((uintptr_t)image + 0x40 + 0x1F) & ~0x1F);
     area = image + ctx->icon_area_size;
-    header = (u8*)(((u32)area + 0x1F) & ~0x1F);
+    header = (u8*)(((uintptr_t)area + 0x1F) & ~0x1F);
     data = area + 0x200;
     ctx->message = 0x646;
     if (ctx->step == 0 && ctx->substep == 0) {
@@ -704,9 +704,9 @@ int fn_800D4FE4(SaveCtx* ctx)
     u8* header;
     u8* data;
 
-    image = (u8*)(((u32)(ctx + 1) + 0x1F) & ~0x1F);
+    image = (u8*)(((uintptr_t)(ctx + 1) + 0x1F) & ~0x1F);
     area = image + ctx->icon_area_size;
-    header = (u8*)(((u32)area + 0x1F) & ~0x1F);
+    header = (u8*)(((uintptr_t)area + 0x1F) & ~0x1F);
     data = area + 0x200;
     ctx->message = 0x64B;
     if (ctx->step == 0) {
