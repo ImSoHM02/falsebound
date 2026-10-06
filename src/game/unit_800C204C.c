@@ -21,6 +21,45 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+int fn_800C4364(int count, u16* codes, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w,
+                f32 max_h)
+{
+    GXColor c1;
+    GXColor c2;
+    f32 mw;
+    f32 mh;
+
+    {
+        GXColor t1 = { 0, 0, 0, 0 };
+        t1.r = color >> 24;
+        t1.g = color >> 16;
+        t1.b = color >> 8;
+        t1.a = color;
+        c1 = t1;
+    }
+    {
+        GXColor t2 = { 0, 0, 0, 0 };
+        t2.r = shadow >> 24;
+        t2.g = shadow >> 16;
+        t2.b = shadow >> 8;
+        t2.a = shadow;
+        c2 = t2;
+    }
+    if (count == 0 || codes == NULL) {
+        return 0;
+    }
+    fn_80091250(count, codes, &mw, &mh, sx, sy, spacing);
+    if (mw > max_w) {
+        sx *= max_w / mw;
+    }
+    if (mh > max_h) {
+        sy *= max_h / mh;
+    }
+    fn_80091810(&c2, count, codes, 2.0f + x, 2.0f + y, sx, sy, spacing);
+    fn_80091810(&c1, count, codes, x, y, sx, sy, spacing);
+    return 1;
+}
+
 void fn_800C4250(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
@@ -61,18 +100,22 @@ int fn_800C3EFC(int skill, int x, int y, int w, int h, u32 color, int with_uses)
     int avail;
     f32 mw;
     f32 mh;
-    GXColor t1 = { 0, 0, 0, 0 };
-    GXColor t2 = { 0, 0, 0, 0 };
 
-    t1.r = color >> 24;
-    t1.g = color >> 16;
-    t1.b = color >> 8;
-    t1.a = color;
-    c = t1;
-    t2.r = c.r * 128 / 128;
-    t2.g = c.g * 128 / 128;
-    t2.a = c.a * 128 / 128;
-    c2 = t2;
+    {
+        GXColor t1 = { 0, 0, 0, 0 };
+        t1.r = color >> 24;
+        t1.g = color >> 16;
+        t1.b = color >> 8;
+        t1.a = color;
+        c = t1;
+    }
+    {
+        GXColor t2 = { 0, 0, 0, 0 };
+        t2.r = c.r * 128 / 128;
+        t2.g = c.g * 128 / 128;
+        t2.a = c.a * 128 / 128;
+        c2 = t2;
+    }
     def = fn_800A5660(skill);
     spacing = 0.0f;
     sx = (f32) w;
