@@ -69,11 +69,46 @@
 /// doesn't break down further, such as an animation's keyframe stream. Raw
 /// @c u8 data is unknown; the size comes from the members that point to it,
 /// e.g. @c DAT_COUNT(length).
+///
+/// Also valid on a pointer member (port generator, see below): the pointee is
+/// a blob of that many elements; the elements are not byte-swapped (a
+/// palette of @c u16 entries the GPU reads in the console's byte order).
 #define DAT_BLOB DAT_TAG("blob")
 
 /// The untyped pointer, or pointer-sized integer, refers to a @p type when it
 /// is relocated.
 #define DAT_TYPE(type) DAT_TAG("type(" #type ")")
+
+/** @name Additions for the PC port's descriptor generator
+ * port/tools/gen_dat_types.py turns these annotations into the tables the
+ * port's archive loader runs on. The four below mean nothing to the console
+ * build (like every DAT_ macro they expand to nothing there).
+ * @{
+ */
+
+/// The pointer is an opaque key, not something to load: the address of an
+/// object that is registered under it (@c HSD_IDInsertToTable) and looked up
+/// by it (@c HSD_IDGetData), e.g. the joint an animation drives. The target
+/// object is converted where the data reaches it as its own type.
+#define DAT_ID DAT_TAG("id")
+
+/// The pointer is relocated but its target is not described: the loader
+/// reports the slot as an unexplained pointer instead of following it.
+/// A pointer to @c void (without #DAT_BLOB) or to a function is the same.
+#define DAT_UNTYPED DAT_TAG("untyped")
+
+/// On a union member that is a struct: the members of the union begin with
+/// this one, so its fields are valid whichever member is live (and the
+/// conditions of the other members read from it). Members whose condition is
+/// @c false (#DAT_IF(false)) are never live and add nothing.
+#define DAT_COMMON DAT_TAG("common")
+
+/// Like #DAT_TERMINATED, for an element type that is not recognised by its
+/// first word: the array ends with the first element whose @p member (a field
+/// of the element, e.g. a pointer) equals @p value.
+#define DAT_TERMINATED_AT(member, value)                                      \
+    DAT_TAG("terminated_at(" #member ", " #value ")")
+/// @}
 
 /** @name Roots
  * Archive symbols the game looks up by name are the roots every other part of

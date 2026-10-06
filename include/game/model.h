@@ -13,6 +13,7 @@
 #ifndef GAME_MODEL_H
 #define GAME_MODEL_H
 
+#include <dat_macros.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
@@ -45,20 +46,20 @@ struct DvdRequest;
 /* One set of the "scene_data" public symbol of a model archive: joint tree plus its animation lists. */
 typedef struct ModelSetDesc {
     /* 0x00 */ HSD_Joint* joint;
-    /* 0x04 */ HSD_AnimJoint** anim;           /* NULL terminated, one per animation set */
-    /* 0x08 */ HSD_MatAnimJoint** matanim;
-    /* 0x0C */ HSD_ShapeAnimJoint** shapeanim;
+    /* 0x04 */ HSD_AnimJoint** anim DAT_TERMINATED(0);           /* NULL terminated, one per animation set */
+    /* 0x08 */ HSD_MatAnimJoint** matanim DAT_TERMINATED(0);
+    /* 0x0C */ HSD_ShapeAnimJoint** shapeanim DAT_TERMINATED(0);
 } ModelSetDesc;
 
 /* The camera set of a model archive: the camera description and its animation sets. */
 typedef struct SceneCamera {
     /* 0x00 */ HSD_CObjDesc* cobj;      /* loaded by fn_8009AF34 */
-    /* 0x04 */ HSD_CameraAnim** anim;   /* NULL terminated, one per animation set (fn_80098520) */
+    /* 0x04 */ HSD_CameraAnim** anim DAT_TERMINATED(0);   /* NULL terminated, one per animation set (fn_80098520) */
 } SceneCamera;
 
 /* The "scene_data" public symbol of a model archive (HSD_ArchiveGetPublicAddress(archive, "scene_data")). */
 typedef struct SceneData {
-    /* 0x00 */ ModelSetDesc** models; /* NULL terminated, one entry per joint tree set */
+    /* 0x00 */ ModelSetDesc** models DAT_TERMINATED(0); /* NULL terminated, one entry per joint tree set */
     /* 0x04 */ SceneCamera* camera;   /* NULL when the archive has no camera */
 } SceneData;
 

@@ -63,7 +63,10 @@ struct HSD_VtxDescList {
     GXCompType comp_type;
     u8 frac;
     u16 stride;
-    void* vertex;
+    /// The array of one vertex attribute (positions, normals, colors, texture
+    /// coordinates); the GPU reads it in the console's byte order. Its length is
+    /// not stored: it runs up to whatever follows it in the archive.
+    void* vertex DAT_BLOB DAT_EXTENT;
 };
 
 struct HSD_Envelope {
@@ -96,11 +99,11 @@ struct HSD_ShapeSetDesc {
     u16 flags;
     u16 nb_shape;
     s32 nb_vertex_index;
-    HSD_VtxDescList* vertex_desc;
-    u8** vertex_idx_list;
+    HSD_VtxDescList* vertex_desc DAT_TERMINATED(GX_VA_NULL);
+    u8** vertex_idx_list DAT_COUNT(nb_shape);
     s32 nb_normal_index;
-    HSD_VtxDescList* normal_desc;
-    u8** normal_idx_list;
+    HSD_VtxDescList* normal_desc DAT_TERMINATED(GX_VA_NULL);
+    u8** normal_idx_list DAT_COUNT(nb_shape);
 };
 
 struct HSD_ShapeAnim {

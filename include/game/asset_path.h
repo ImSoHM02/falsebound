@@ -17,6 +17,7 @@
 #ifndef GAME_ASSET_PATH_H
 #define GAME_ASSET_PATH_H
 
+#include <dat_macros.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/types.h>
 #include <game/dvd_file.h>
@@ -52,7 +53,7 @@ typedef struct TplImage {
     /* 0x00 */ u16 height;
     /* 0x02 */ u16 width;
     /* 0x04 */ u32 format;     /* GXTexFmt */
-    /* 0x08 */ void* data;     /* pixel data, relocated by fn_8008FDBC */
+    /* 0x08 */ void* data DAT_BLOB DAT_COUNT(GXGetTexBufferSize(width, height, format, min_lod != max_lod, max_lod + 1)); /* pixel data, relocated by fn_8008FDBC */
     /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode */
     /* 0x10 */ u32 wrap_t;
     /* 0x14 */ u32 min_filter; /* GXTexFilter */
@@ -70,7 +71,7 @@ typedef struct TplClut {
     /* 0x02 */ u8 unpacked;
     /* 0x03 */ u8 pad;
     /* 0x04 */ u32 format; /* GXTlutFmt */
-    /* 0x08 */ void* data;
+    /* 0x08 */ void* data DAT_BLOB DAT_COUNT(entries * 2);
 } TplClut;
 
 /*
@@ -86,7 +87,7 @@ typedef struct TplDescriptor {
 typedef struct TplPalette {
     /* 0x0 */ u32 magic; /* TPL_MAGIC */
     /* 0x4 */ u32 count;
-    /* 0x8 */ TplDescriptor* descriptors;
+    /* 0x8 */ TplDescriptor* descriptors DAT_COUNT(count);
 } TplPalette;
 
 /* Marker in AssetEntry.palette while the file is still being read (not a pointer). */

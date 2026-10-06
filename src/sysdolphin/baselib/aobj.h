@@ -54,7 +54,7 @@ struct HSD_AObjDesc {
     HSD_FObjDesc* fobjdesc;
     /// The joint to animate. Its address is also the key the joint's
     /// object is registered under once loaded.
-    HSD_Joint* obj_id;
+    HSD_Joint* obj_id DAT_ID;
 };
 
 struct HSD_AnimJoint {
