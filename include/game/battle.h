@@ -19,6 +19,7 @@
 #ifndef GAME_BATTLE_H
 #define GAME_BATTLE_H
 
+#include <dolphin/mtx.h>
 #include <dolphin/types.h>
 #include <game/card.h>
 #include <game/marshal.h>
@@ -57,7 +58,7 @@ typedef struct BattleSide {
     /* 0x0A4 */ u8 unkA4[0x28];
     /* 0x0CC */ u16 unkCC;
     /* 0x0CE */ u8 unkCE[4];
-    /* 0x0D2 */ s8 model_slot[BATTLE_MONSTERS]; /* ModelSlot index of each monster (fn_800AE52C), -1 = none */
+    /* 0x0D2 */ u8 model_slot[BATTLE_MONSTERS]; /* ModelSlot index of each monster (fn_800AE52C returns it as an int without sign extension, so u8); set by fn_800AE578 */
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ u8 unkD6;
     /* 0x0D7 */ u8 unkD7;
@@ -71,14 +72,17 @@ typedef struct BattleSide {
     /* 0x108 */ u32 unk108;
     /* 0x10C */ u16 unk10C;
     /* 0x10E */ u16 unk10E;
-    /* 0x110 */ u8 flags110;           /* bits 7..3: GameData army slot index; bit 1: marshal ability active (fn_800C096C) */
+    /* 0x110 */ u8 army_slot : 5;      /* bits 7..3: GameData army slot index (fn_800AE6DC, fn_800AE710) */
+    /* 0x110 */ u8 unk_b2 : 1;
+    /* 0x110 */ u8 marshal_active : 1; /* bit 1: marshal ability active (fn_800C096C) */
+    /* 0x110 */ u8 flag_b0 : 1;        /* bit 0: fn_800AE5FC reads it, fn_800AE63C sets it (arg == 1) */
     /* 0x111 */ u8 unk111[3];
 } BattleSide;                          /* size 0x114 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
 GAME_STATIC_ASSERT(assert_BattleSide_marshal, GAME_OFFSETOF(BattleSide, marshal) == 0xFC);
 GAME_STATIC_ASSERT(assert_BattleSide_stats_tmp, GAME_OFFSETOF(BattleSide, stats_tmp) == 0xE0);
 GAME_STATIC_ASSERT(assert_BattleSide_model_slot, GAME_OFFSETOF(BattleSide, model_slot) == 0xD2);
-GAME_STATIC_ASSERT(assert_BattleSide_flags110, GAME_OFFSETOF(BattleSide, flags110) == 0x110);
+GAME_STATIC_ASSERT(assert_BattleSide_unk111, GAME_OFFSETOF(BattleSide, unk111) == 0x111);
 
 /*
  * Floating number popup (damage / healing counting up above a model), 0xE bytes,
@@ -86,9 +90,9 @@ GAME_STATIC_ASSERT(assert_BattleSide_flags110, GAME_OFFSETOF(BattleSide, flags11
  * advances all of them every frame; kind 0xE marks a free entry.
  */
 typedef struct BattlePopup {
-    /* 0x00 */ u16 shown;           /* value displayed so far, counts up to target */
-    /* 0x02 */ u16 target;          /* final value */
-    /* 0x04 */ u16 step;            /* increment per frame: ceil(target / duration) */
+    /* 0x00 */ s16 shown;           /* value displayed so far, counts up to target */
+    /* 0x02 */ s16 target;          /* final value */
+    /* 0x04 */ s16 step;            /* increment per frame: ceil(target / duration) */
     /* 0x06 */ u8 age;              /* frames since spawn, up to age_max */
     /* 0x07 */ u8 age_max;
     /* 0x08 */ u8 hold;             /* frames the finished number stays visible */
@@ -122,7 +126,7 @@ typedef struct BattleState {
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (fn_800B899C) */
     /* 0x3B2 */ u8 unk3B2[2];
     /* 0x3B4 */ u32 unk3B4[4];
-    /* 0x3C4 */ u32 unk3C4[3];
+    /* 0x3C4 */ Vec look_dir;         /* direction the camera/target vector points along (fn_800AD180 turns it into the facing of the effect: fn_800A2ACC, yaw + pi) */
     /* 0x3D0 */ s32 acting;           /* bit mask side*8 + monster of the monster(s) acting now */
     /* 0x3D4 */ s32 acting_latch;
     /* 0x3D8 */ s32 unk3D8;
@@ -142,7 +146,10 @@ typedef struct BattleState {
     /* 0x401 */ u8 order_pos;
     /* 0x402 */ u8 timer;
     /* 0x403 */ u8 phase;             /* BATTLE_PHASE_* */
-    /* 0x404 */ u8 unk404[0x18];      /* HUD fade levels (0..0x80) and counters */
+    /* 0x404 */ u8 unk404[0x10];      /* HUD fade levels (0..0x80) and counters */
+    /* 0x414 */ s8 icon_style;        /* bit 7 set: the popup status icons use the 0x30.. set instead of 0x28.. (fn_800AD6E4) */
+    /* 0x415 */ u8 unk415;            /* returned by fn_800AE69C (region A scene code compares it with 0 and 1) */
+    /* 0x416 */ u8 unk416[6];
     /* 0x41C */ u8 flags;             /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads (fn_800BF650) */
     /* 0x41D */ u8 unk41D[3];
 } BattleState;                        /* size 0x420 */

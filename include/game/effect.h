@@ -1,0 +1,82 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types recovered from the game's own code
+ * (docs/game-structs.md lists the evidence for every structure). No game data
+ * is reproduced here, only layouts, offsets and field meanings.
+ *
+ * Prototypes of src/game/effect.c, the battle scene unit (0x800ACDB8-0x800C204C;
+ * despite its name it is the battle code, the effect modules are separate, see
+ * effect_module.h). The battle state is BattleState in battle.h.
+ *
+ * Monster handle masks: many functions take (or build) a bit mask of monsters,
+ * bit side * 8 + monster (side 0..1, monster 0..2). fn_800AE47C pops the lowest
+ * set bit of a mask and says which monster it was; the "model" wrappers at the
+ * start of the unit apply a model.c function to every monster of a mask (the
+ * mask is consumed: the wrappers only act on the first monster, except
+ * fn_800ACFE0 which averages over all of them).
+ */
+#ifndef GAME_EFFECT_H
+#define GAME_EFFECT_H
+
+#include <dolphin/gx/GXStruct.h>
+#include <dolphin/mtx.h>
+#include <dolphin/types.h>
+#include <game/battle.h>
+
+/* Monster handle mask bit of monster `mon` of side `side` (BattleState.acting uses the same encoding). */
+#define BATTLE_HANDLE(side, mon) (1 << ((side) * 8 + (mon)))
+
+/*
+ * Model wrappers. The first argument is a handle mask; the wrappers pop its first monster with fn_800AE47C, resolve
+ * its ModelSlot with fn_800AE52C and call the model.c function on it. They return 0 when the mask is empty. The
+ * effect modules (effect/*_MODULE.MRG) import most of these.
+ */
+s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag); /* fn_80097550: start an afterimage */
+s32 fn_800ACE40(s32 mask, s32 index, Vec* out);  /* fn_8009575C: world position of attachment point `index` */
+s32 fn_800ACEB0(s32 mask, s32 index, s32 value); /* fn_80095844: set the joint of attachment point `index` */
+s32 fn_800ACF20(s32 mask, Vec* rot);             /* fn_80095B90: set the model rotation (radians) */
+s32 fn_800ACF80(s32 mask, Vec* out);             /* fn_80095C14: get the model rotation */
+s32 fn_800ACFE0(s32 mask, Vec* out);             /* mean of fn_80095CF8 (bounds centre) over all monsters of mask; 0 if none had one */
+s32 fn_800AD120(s32 mask, Vec* out);             /* fn_80095CF8: bounds centre of the model */
+s32 fn_800AD180(s32 mask, Vec* out);             /* fn_800AD20C(monster, facing the way the battle camera looks, out) */
+
+/*
+ * Positions of the monsters on the arena. A side's three monsters stand side by side (monster 1 to the right of
+ * monster 0, monster 2 to the left, monster 0 in front), spaced by their model sizes (MonsterDef.size_x / size_z are
+ * tenths of a unit, hence / 20 for half an extent); side 1 is the mirror image.
+ */
+s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out); /* arena position of the monster plus half its model size rotated by rot (NULL = the model's own rotation); 0 on bad input */
+s32 fn_800AD378(s32 side, s32 mon, Vec* out);           /* the monster's place in the formation, 1 = ok */
+s32 fn_800AD684(s32 side, s32 mon);                     /* put the monster's model on its place in the formation (fn_80095C74) */
+
+/* Floating number popups (BattlePopup). */
+void fn_800AD6E4(BattlePopup* popup, Vec* pos); /* draw one popup (number or text) at the screen position of the world position pos */
+void fn_800ADE38(void);                         /* draw all popups, farthest from the camera first */
+s32 fn_800AE080(void);                          /* advance every popup one frame, 1 if any is alive */
+s32 fn_800AE140(s32 slot);                      /* number of popup rows already in use by model slot `slot` (kind 5 counts double) */
+s32 fn_800AE1F0(s32 kind, s32 slot, u16 target, s32 duration, s8 delay, s8 age_max, s8 hold); /* spawn a popup, 1 = ok, 0 = none free or bad arguments */
+
+/*
+ * Monster filters. flags: bit 0 alive, bit 1 defeated, bits 3..9 monster class == flag index - 3
+ * (fn_800B791C), bit 10 has an active trait (fn_800B786C).
+ */
+s32 fn_800AE304(s32 flags, s32 mask); /* the monsters of mask that pass the filter, as a mask */
+s32 fn_800AE398(s32 flags, s32 side, s32 mon); /* 1 if the monster passes the filter */
+s32 fn_800B786C(s32 side, s32 mon);
+s32 fn_800B791C(s32 side, s32 mon, s32 cls);
+s32 fn_800B7960(s32 side, s32 mon);
+s32 fn_800B799C(s32 side, s32 mon);
+
+/* Monster handles and per-side accessors. */
+s32 fn_800AE47C(s32* mask, s32* side, s32* mon); /* pops the lowest monster of *mask: 1 and its side and monster, 0 when the mask is empty */
+s32 fn_800AE52C(s32 side, s32 mon);              /* ModelSlot of the monster (BattleSide.model_slot), -1 when out of range */
+void fn_800AE578(s32 flags);                     /* assign the model slots of the six monsters (flags & 0x10: slots 0..5, else the arena layout) */
+s32 fn_800AE5FC(s32 side);                       /* BattleSide.flag_b0, -1 for a bad side */
+s32 fn_800AE63C(s32 side, s32 value);            /* flag_b0 = (value == 1) */
+u8 fn_800AE69C(void);                            /* BattleState.unk415 */
+s32 fn_800AE6AC(s32 side);                       /* BattleSide.unk104 */
+s32 fn_800AE6DC(s32 side);                       /* BattleSide.army_slot, -1 for a bad side */
+s32 fn_800AE710(s32 side, s32 slot);             /* BattleSide.army_slot = slot (0..7) */
+
+#endif /* GAME_EFFECT_H */
