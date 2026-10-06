@@ -1092,7 +1092,10 @@ game/effect_module.c:
 
 game/unit_800A99F4.c:
 	.text       start:0x800A99F4 end:0x800A9AB8
-	.rodata     start:0x80179260 end:0x8017A288
+	.rodata     start:0x80179260 end:0x80179280
+
+game/sin_table.c:
+	.rodata     start:0x80179280 end:0x8017A288
 
 game/unit_800A9AB8.c:
 	.text       start:0x800A9AB8 end:0x800ACDB8
