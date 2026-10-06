@@ -1052,7 +1052,7 @@ config.libs = [
     # .bss (b161).
     EffectLib(
         [
-            Object(NonMatching, "effect/z310.c"),
+            Object(Matching, "effect/z310.c"),
             Object(NonMatching, "effect/b119.c"),
             Object(NonMatching, "effect/b002.c"),
             Object(NonMatching, "effect/z132.c"),

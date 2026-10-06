@@ -3,4 +3,4 @@ _epilog = .text:0x00000004; // type:function size:0x4 scope:global
 _unresolved = .text:0x00000008; // type:function size:0x180 scope:global
 _ctors = .ctors:0x00000000; // type:label scope:global
 _dtors = .dtors:0x00000000; // type:label scope:global
-lbl_7_section4_0 = .rodata:0x00000000; // type:object size:0x18 align:4 data:float
+lbl_7_section4_0 = .rodata:0x00000000; // type:object size:0x18 scope:local align:4 data:float
