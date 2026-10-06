@@ -398,14 +398,15 @@ cflags_game = [
     "-sdata2 0",
 ]
 
-# Region A (game_a) honours `inline`: main() only matches when its two
-# `static inline` helpers are expanded in place, which -inline off never does.
-# -inline auto also fits the region A layout (no tiny helper is called from
-# inside its own unit, docs/game-splits-a.md). Re-check when the next region A
-# unit is matched; noauto/on match main() equally well.
+# Region A (game_a): -inline deferred,auto with each source file in reverse
+# address order (user decision 2026-10-07). main() only matches when its two
+# `static inline` helpers are expanded in place (auto); unit_8002D674.c matches
+# all 12 functions only under deferred,auto (every other mode fails the .rodata
+# pool and .bss order), and unit_80026718.c gets 43/56 under it against 37-40
+# in the other modes. deferred emits functions in reverse source order.
 cflags_game_a = [
     *without(cflags_game, "-inline"),
-    "-inline auto",
+    "-inline deferred,auto",
 ]
 
 # Per-file exception in region D: game/light.c reproduces its .rodata order
@@ -416,16 +417,6 @@ cflags_game_a = [
 cflags_game_deferred = [
     *without(cflags_game, "-inline"),
     "-inline deferred",
-]
-
-# game/unit_8002D674.c (region A) matches all 12 functions only with
-# -inline deferred,auto and its source in reverse address order (2026-10-05;
-# every other mode fails the .rodata pool and .bss order). main.c matches
-# under this mode too, so region A as a whole may be deferred,auto; decide when
-# the other region A units are tested.
-cflags_game_deferred_auto = [
-    *without(cflags_game, "-inline"),
-    "-inline deferred,auto",
 ]
 
 # game/model.c: -inline off,deferred with its source in reverse address order
@@ -947,7 +938,7 @@ config.libs = [
             Object(Matching, "game/main.c"),
             Object(NonMatching, "game/unit_800060C8.c"),
             Object(NonMatching, "game/unit_80026718.c"),
-            Object(Matching, "game/unit_8002D674.c", cflags=cflags_game_deferred_auto),
+            Object(Matching, "game/unit_8002D674.c"),
         ],
         cflags=cflags_game_a,
     ),

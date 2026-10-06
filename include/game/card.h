@@ -42,7 +42,7 @@
  * rest is mostly zero, with sparse values at +0x20..+0x39).
  */
 typedef struct MonsterDef {
-    /* 0x00 */ u8 unk0_hi : 4;    /* never read */
+    /* 0x00 */ u8 unk0_hi : 4;    /* icon index - 0xB, drawn in the status window (unit_80026718.c) */
     /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (fn_800A63AC) */
     /* 0x01 */ u8 slot_mask : 4;  /* bit n set: usable in unit slot n (fn_800A56B8); fn_800A7F74 unlocks the monsters with bit 2 */
     /* 0x01 */ u8 energy : 4;     /* initial MonsterRoster.energy */

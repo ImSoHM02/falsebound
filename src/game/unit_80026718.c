@@ -1,0 +1,2086 @@
+/*
+ * HUD helper library of region A (0x80026718-0x8002D674). See
+ * include/game/unit_80026718.h for the structures.
+ */
+#include <math.h>
+#include <game/pad.h>
+#include <game/unit_80026718.h>
+
+/* Functions of other units (not matched yet). */
+GameTexImage** fn_8008FC84(u8 group, u8 index, int sub);
+void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
+void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
+void fn_800ACAE4(int a, GXColor* color, f32 x, f32 y, f32 w, f32 h, f32 ih, f32 iw, f32 iy, f32 ix);
+u32 fn_8009D960(void);
+SkillDef* fn_800A5660(int id);
+Formation* fn_800A6A88(int side, int formation);
+void fn_800ABB5C(int id, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
+int fn_800AC410(int a, f32 x, f32 y, f32 sx, f32 sy, f32 sp, u8 alpha, const char* fmt, ...);
+
+/* .data: the pulse level of the two status windows (starts at the full 0x80). */
+u8 lbl_80182328 = 0x80;
+u8 lbl_80182329 = 0x80;
+
+/* .bss: the frame counters of the two windows (+1 per drawn frame, blink every 30). */
+u32 lbl_80195DC4;
+u32 lbl_80195DC0;
+
+int TestBit(u32 flags, int bit)
+{
+    return (flags & (1 << bit)) != 0;
+}
+
+void fn_8002D298(int a, int b, u32 flags)
+{
+    char bits[32];
+    char text[40];
+    int j;
+
+    for (j = 0; j < 32; j++) {
+        if (flags & (1 << j)) {
+            bits[j] = 'O';
+        } else {
+            bits[j] = 'X';
+        }
+    }
+    for (j = 0; j < 10; j++) {
+        if (j == 9) {
+            text[j] = 0;
+        } else if (j == 4) {
+            text[j] = ' ';
+        } else if (j < 4) {
+            text[j] = bits[0x1F - j];
+        } else {
+            text[j] = bits[0x20 - j];
+        }
+    }
+    for (j = 0; j < 10; j++) {
+        if (j == 9) {
+            text[10 + j] = 0;
+        } else if (j == 4) {
+            text[10 + j] = ' ';
+        } else if (j < 4) {
+            text[10 + j] = bits[0x17 - j];
+        } else {
+            text[10 + j] = bits[0x18 - j];
+        }
+    }
+    for (j = 0; j < 10; j++) {
+        if (j == 9) {
+            text[20 + j] = 0;
+        } else if (j == 4) {
+            text[20 + j] = ' ';
+        } else if (j < 4) {
+            text[20 + j] = bits[0xF - j];
+        } else {
+            text[20 + j] = bits[0x10 - j];
+        }
+    }
+    for (j = 0; j < 10; j++) {
+        if (j == 9) {
+            text[30 + j] = 0;
+        } else if (j == 4) {
+            text[30 + j] = ' ';
+        } else if (j < 4) {
+            text[30 + j] = bits[7 - j];
+        } else {
+            text[30 + j] = bits[8 - j];
+        }
+    }
+}
+
+void fn_8002D260(HudXform* t)
+{
+    t->scale.x = t->scale.y = t->scale.z = 1.0f;
+    t->rot.x = t->rot.y = t->rot.z = 0.0f;
+    t->pos.x = t->pos.y = t->pos.z = 0.0f;
+}
+
+void fn_8002D210(HudXform* t)
+{
+    Mtx tmp;
+
+    fn_80093340(t->m);
+    fn_800A27F8(tmp, &t->scale, &t->rot, &t->pos);
+    PSMTXConcat(t->m, tmp, t->m);
+}
+
+f32 fn_8002D188(Vec* world, Vec* out)
+{
+    Mtx view;
+    f32 depth;
+
+    fn_80093374(0, view);
+    fn_800A2768(world, view, out, &depth);
+    out->x *= 633.0f / depth;
+    out->y *= 633.0f / depth;
+    return depth;
+}
+
+f32 fn_8002D0E4(Vec* a, Vec* b)
+{
+    f32 dx = b->x - a->x;
+    f32 dy = b->y - a->y;
+    f32 dz = b->z - a->z;
+    f32 sx = dx * dx;
+    f32 sy = dy * dy;
+    f32 sz = dz * dz;
+
+    return sqrtf(sx + sy + sz);
+}
+
+void fn_8002D088(Vec* a, Vec* b, Vec* out)
+{
+    f32 dx = (b->x - a->x) / 2.0f;
+    f32 dy = (b->y - a->y) / 2.0f;
+    f32 dz = (b->z - a->z) / 2.0f;
+
+    out->x = a->x + dx;
+    out->y = a->y + dy;
+    out->z = a->z + dz;
+}
+
+int fn_8002CFE0(Vec* a, Vec* b, f32 r1, f32 r2)
+{
+    f32 dz = b->z - a->z;
+    f32 dx = b->x - a->x;
+    f32 sz = dz * dz;
+    f32 sx = dx * dx;
+    f32 d = sqrtf(sz + sx);
+
+    if (d < r1 + r2) {
+        return 1;
+    }
+    return 0;
+}
+
+void fn_8002CF28(Vec* a, Vec* b, Vec* out, f32 dist)
+{
+    f32 dx = a->x - b->x;
+    f32 dz = a->z - b->z;
+    f32 d = sqrtf(dx * dx + dz * dz);
+
+    if (d != 0.0f) {
+        out->x = dist * (dx / d) + b->x;
+        out->z = dist * (dz / d) + b->z;
+    }
+}
+
+int fn_8002CD8C(Vec* center, f32 radius)
+{
+    f32 depth;
+    Mtx view;
+    Vec out;
+    Vec* p;
+    int hit;
+    int i;
+    Vec pts[6];
+
+    hit = 0;
+    p = pts;
+    pts[0] = *center;
+    pts[1] = *center;
+    pts[2] = *center;
+    pts[3] = *center;
+    pts[4] = *center;
+    pts[5] = *center;
+    pts[1].x -= radius;
+    pts[2].x += radius;
+    pts[3].z -= radius;
+    pts[4].z += radius;
+    pts[5].y += radius;
+    fn_80093340(view);
+    i = 0;
+    do {
+        f32 scale;
+        fn_800A2768(p, view, &out, &depth);
+        scale = 633.0f / depth;
+
+        out.x = out.x * scale;
+        out.y = out.y * scale;
+        if (out.x > -320.0f && out.x < 320.0f && out.y > -240.0f && out.y < 240.0f) {
+            hit = 1;
+            break;
+        }
+        p++;
+        i++;
+    } while (i < 6);
+    if (hit != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int fn_8002CD64(int x)
+{
+    if (x == 0) {
+        return 1;
+    }
+    if (x == 1) {
+        return 0;
+    }
+    return x;
+}
+
+int fn_8002CC8C(Vec* a, Vec* b, s32* n)
+{
+    s32 c = *n;
+
+    if (c != 0) {
+        f32 dx = b->x - a->x;
+        f32 dy = b->y - a->y;
+        f32 dz = b->z - a->z;
+        a->x = a->x + dx / (f32) c;
+        a->y = a->y + dy / (f32) c;
+        a->z = a->z + dz / (f32) c;
+        *n = *n - 1;
+        return 1;
+    }
+    a->x = b->x;
+    a->y = b->y;
+    a->z = b->z;
+    return 0;
+}
+
+int fn_8002CC58(u8* p, u8 limit, u8 step)
+{
+    if (*p <= limit - step) {
+        *p += step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+int fn_8002CC2C(s32* p, s32 limit, s32 step)
+{
+    if (*p <= limit - step) {
+        *p = *p + step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+int fn_8002CBFC(f32* p, f32 limit, f32 step)
+{
+    if (*p <= limit - step) {
+        *p = *p + step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+int fn_8002CBC8(u8* p, u8 limit, u8 step)
+{
+    if (*p >= limit + step) {
+        *p -= step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+int fn_8002CB9C(s32* p, s32 limit, s32 step)
+{
+    if (*p >= limit + step) {
+        *p = *p - step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+int fn_8002CB6C(f32* p, f32 limit, f32 step)
+{
+    if (*p >= limit + step) {
+        *p = *p - step;
+        return 1;
+    }
+    *p = limit;
+    return 0;
+}
+
+void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int msg)
+{
+    u16 buf[0x100];
+    HudLine lines[10];
+    u16 dead1[2];
+    u16 dead0[2];
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    int nl;
+    int len;
+    int n;
+    int sp;
+    int i;
+    int word;
+    int width;
+    int limit;
+    int lim1;
+    HudLine* ln;
+    f32 fh;
+    f32 base;
+    f32 off;
+    f32 pitch;
+    f32 scale;
+    int j;
+
+    nl = fn_80091B70();
+    sp = fn_80091B60();
+    shadow.a = color->a;
+    ln = lines;
+    word = width = n = i = 0;
+    for (j = 0; j < 10; j++) {
+        lines[j].start = 0;
+        lines[j].count = 0;
+    }
+    lines[0].start = 0;
+    fn_800911B8(2, dead0, 4);
+    fn_80090D1C(2, dead1, 1, "!?");
+    len = fn_800911B8(0x100, buf, msg);
+    limit = w * 2;
+    lim1 = limit - 1;
+    while (i < len) {
+        int c = buf[i] & 0x1FFF;
+
+        if (nl == c) {
+            lines[n].count = width;
+            i++;
+            n++;
+            width = 0;
+            lines[n].start = i;
+            word = 0;
+        } else if (sp == c) {
+            if (width > limit) {
+                i -= word;
+                lines[n].count = width - word;
+                n++;
+                width = 0;
+                word = 0;
+                lines[n].start = i;
+            } else if (width == limit) {
+                lines[n].count = width;
+                i++;
+                n++;
+                width = 0;
+                lines[n].start = i;
+                word = 0;
+            } else if (width == lim1) {
+                lines[n].count = width;
+                i++;
+                n++;
+                width = 0;
+                lines[n].start = i;
+                word = 0;
+            } else {
+                word = 0;
+                i++;
+                width++;
+            }
+        } else {
+            width++;
+            word++;
+            i++;
+        }
+        if (i == len && width > limit) {
+            i -= word;
+            lines[n].count = width - word;
+            n++;
+            width = 0;
+            word = 0;
+            lines[n].start = i;
+        }
+    }
+    lines[n].count = width;
+    if (n + 1 > maxlines) {
+        scale = (f32) (h * maxlines / (n + 1));
+    } else {
+        scale = (f32) h;
+    }
+    pitch = 1.0f + scale;
+    base = 2.0f + (f32) y;
+    fh = (f32) h;
+    for (j = 0; j < n + 1; j++, ln++) {
+        off = pitch * (f32) j;
+        fn_80091810(&shadow, ln->count, &buf[ln->start], (f32) (x + 2), base + off, fh, scale, 0.0f);
+        fn_80091810(color, ln->count, &buf[ln->start], (f32) x, (f32) y + off, fh, scale, 0.0f);
+    }
+}
+
+void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2)
+{
+    u16 buf[0x100];
+    HudLine lines[10];
+    u16 dead1[2];
+    u16 dead0[2];
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    int word;
+    int nl;
+    int width;
+    int limit;
+    int lim1;
+    int len;
+    int i;
+    int n;
+    int sp;
+    HudLine* ln;
+    f32 fh;
+    f32 base;
+    f32 off;
+    f32 pitch;
+    f32 scale;
+    int j;
+
+    nl = fn_80091B70();
+    sp = fn_80091B60();
+    shadow.a = color->a;
+    ln = lines;
+    word = width = n = i = 0;
+    for (j = 0; j < 10; j++) {
+        lines[j].start = 0;
+        lines[j].count = 0;
+    }
+    lines[0].start = 0;
+    fn_800911B8(2, dead0, 4);
+    fn_80090D1C(2, dead1, 1, "!?");
+    len = fn_800911B8(0x100, buf, msg1);
+    len += fn_800911B8(0x100 - len, &buf[len], msg2);
+    limit = w * 2;
+    lim1 = limit - 1;
+    while (i < len) {
+        int c = buf[i] & 0x1FFF;
+
+        if (nl == c) {
+            lines[n].count = width;
+            i++;
+            n++;
+            width = 0;
+            lines[n].start = i;
+            word = 0;
+        } else if (sp == c) {
+            if (width > limit) {
+                i -= word;
+                lines[n].count = width - word;
+                n++;
+                width = 0;
+                word = 0;
+                lines[n].start = i;
+            } else if (width == limit) {
+                lines[n].count = width;
+                i++;
+                n++;
+                width = 0;
+                lines[n].start = i;
+                word = 0;
+            } else if (width == lim1) {
+                lines[n].count = width;
+                i++;
+                n++;
+                width = 0;
+                lines[n].start = i;
+                word = 0;
+            } else {
+                word = 0;
+                i++;
+                width++;
+            }
+        } else {
+            width++;
+            word++;
+            i++;
+        }
+        if (i == len && width > limit) {
+            i -= word;
+            lines[n].count = width - word;
+            n++;
+            width = 0;
+            word = 0;
+            lines[n].start = i;
+        }
+    }
+    lines[n].count = width;
+    if (n + 1 > maxlines) {
+        scale = (f32) (h * maxlines / (n + 1));
+    } else {
+        scale = (f32) h;
+    }
+    pitch = 1.0f + scale;
+    base = 2.0f + (f32) y;
+    fh = (f32) h;
+    for (j = 0; j < n + 1; j++, ln++) {
+        off = pitch * (f32) j;
+        fn_80091810(&shadow, ln->count, &buf[ln->start], (f32) (x + 2), base + off, fh, scale, 0.0f);
+        fn_80091810(color, ln->count, &buf[ln->start], (f32) x, (f32) y + off, fh, scale, 0.0f);
+    }
+}
+
+void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    u16 buf[0x64];
+    u16 ft[2];
+    int len;
+    int i;
+    f32 scale;
+
+    shadow.a = color->a;
+    len = fn_800911B8(0x64, buf, msg);
+    fn_800911B8(1, &ft[0], 0);
+    fn_800911B8(1, &ft[1], 1);
+    for (i = 0; i < 0x64; i++) {
+        if (ft[0] == buf[i]) {
+            buf[i] = ft[1];
+        }
+    }
+    if (len > half * 2) {
+        scale = (f32) (h * half * 2) / (f32) len;
+    } else {
+        scale = (f32) h;
+    }
+    fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), scale, (f32) h, 0.0f);
+    fn_80091810(color, len, buf, (f32) x, (f32) y, scale, (f32) h, 0.0f);
+}
+
+f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    u16 buf[0x28];
+    int len;
+    f32 scale;
+    f32 off;
+
+    shadow.a = color->a;
+    len = fn_800911B8(0x28, buf, msg);
+    if (len > a * 2) {
+        scale = (f32) (b * a * 2) / (f32) len;
+        off = (f32) (b * a) / 2.0f;
+    } else {
+        scale = (f32) b;
+        off = (f32) b / 2.0f * (f32) len / 2.0f;
+    }
+    fn_80091810(&shadow, len, buf, (f32) (x + 2) - off, (f32) (y + 2), scale, (f32) b, 0.0f);
+    fn_80091810(color, len, buf, (f32) x - off, (f32) y, scale, (f32) b, 0.0f);
+    return off;
+}
+
+void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, int msg2)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    u16 buf[0x64];
+    int space;
+    int len;
+
+    space = fn_80091B60();
+    shadow.a = color->a;
+    len = fn_800911B8(0x64, buf, msg1);
+    if (len == 1 && (buf[0] & 0x1FFF) == space) {
+        len = 0;
+    }
+    len += fn_80090D1C(0x64, &buf[len], 0, "%d", value);
+    len += fn_800911B8(0x64 - len, &buf[len], msg2);
+    fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), (f32) size, (f32) size, 0.0f);
+    fn_80091810(color, len, buf, (f32) x, (f32) y, (f32) size, (f32) size, 0.0f);
+}
+
+void fn_8002BC50(HudPanel* panel, int x, int y, int alpha)
+{
+    int i;
+
+    panel->flags = 0;
+    panel->unk4 = 0;
+    panel->x = x;
+    panel->y = y;
+    panel->unk10 = 0;
+    panel->unk14 = 0;
+    panel->rgb[0] = 0x80;
+    panel->rgb[1] = 0x80;
+    panel->rgb[2] = 0x80;
+    panel->alpha = alpha;
+    for (i = 0; i < 6; i++) {
+        panel->icon[i] = 0;
+        panel->len[i] = 0;
+        panel->msg[i] = 0;
+    }
+}
+
+void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg)
+{
+    u16 buf[0x14];
+
+    panel->msg[row] = msg;
+    panel->len[row] = fn_800911B8(0x14, buf, msg);
+    panel->icon[row] = icon;
+}
+
+void fn_8002B8A0(HudPanel* p)
+{
+    GXColor color = { 0x80, 0x80, 0x80, 0x80 };
+    int dy;
+    int i;
+    int w;
+
+    dy = 0;
+    for (i = 0; i < 6; i++, dy += 0x20) {
+        if (p->len[i] != 0) {
+            color.a = p->alpha;
+            w = 0x90;
+            if (p->len[i] <= 0xC) {
+                w = p->len[i] * 0xC;
+            }
+            fn_800ACB0C(0, (f32) p->x, (f32) (p->y + dy), (f32) (w + 0x38), 32.0f, p->alpha);
+            fn_8002C8CC(p->x + 0x28, p->y + dy + 4, 6, 24, &color, p->msg[i]);
+            fn_800ABB84(p->icon[i], (f32) (p->x + 0x10), (f32) (p->y + dy + 0x10), -32.0f, -32.0f, p->alpha);
+        }
+    }
+}
+
+void* fn_8002B888(void)
+{
+    return game_arena_base + 0x148000;
+}
+
+void* fn_8002B86C(void)
+{
+    return (void*) (((u32) game_arena_base + 0x15213F) & ~0x1F);
+}
+
+MissionScript* fn_8002B848(void)
+{
+    return (MissionScript*) ((((u32) game_arena_base + 0x15213F) & ~0x1F) + 0x61F & ~0x1F);
+}
+
+ScriptCmd* fn_8002B818(int index)
+{
+    return (ScriptCmd*) ((u32) fn_8002B848() + 0x130 + index * 0x10);
+}
+
+void* fn_8002B7EC(void)
+{
+    return (void*) (((((((u32) game_arena_base + 0x15213F) & ~0x1F) + 0x61F) & ~0x1F) + 0x414F) & ~0x1F);
+}
+
+u16 fn_8002B7DC(int index)
+{
+    return index * 16 + 0x130;
+}
+
+int fn_8002B7C8(u16 offset)
+{
+    return (offset - 0x130) / 16;
+}
+
+int fn_8002B758(MapScriptCtx* s)
+{
+    u8 kind;
+
+    s->cmd = (ScriptCmd*) ((u32) fn_8002B848() + 0x130 + s->pc * 0x10);
+    kind = s->cmd->kind;
+    if (kind == 0x4C) {
+        return 0x4C6B;
+    }
+    if (kind == 0) {
+        return s->cmd->op;
+    }
+    return kind == 0xFF ? -1 : 0;
+}
+
+int fn_8002B6D0(u8 id)
+{
+    if (id < 0x3D) {
+        switch (fn_800A5660(id)->category) {
+        case 0:
+            return 0x36;
+        case 1:
+        case 2:
+        case 3:
+            return 0x41;
+        case 4:
+            return 0x42;
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            return 0x43;
+        default:
+            return 0x41;
+        }
+    }
+    return 0x41;
+}
+
+void fn_8002B59C(HudLineStrip* ls, MtxPtr view)
+{
+    HudLineQ q;
+    u8* cursor;
+    GfxOT* ot;
+    f32 depth;
+    int i;
+
+    cursor = fn_800A0A24();
+    ot = fn_800A1998();
+    q.flags = 2;
+    q.tag = 0x30;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x99B;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_800A0298(ls->width, 5, NULL, 0);
+    fn_8009FA6C((GfxPrim*) &q, ls->blend);
+    fn_8009FAD4((GfxPrim*) &q, 1);
+    q.color.r = ls->color.r;
+    q.color.g = ls->color.g;
+    q.color.b = ls->color.b;
+    q.color.a = ls->color.a;
+    for (i = 0; i < 0x1F; i++) {
+        if (fn_800A2598(&ls->pt[i], view, (GfxPrim*) &q, &depth)) {
+            fn_800A0BE4((GfxPrim*) &q, NULL, 0);
+        }
+    }
+    fn_800A0298(-1, 5, NULL, 0);
+    fn_800A0958((GfxPrim*) cursor, ot, -1);
+}
+
+void fn_8002B388(HubBar* bar, MtxPtr view)
+{
+    HudQuadC q;
+    GfxOT* ot;
+    f32 depth[3];
+
+    ot = fn_800A1998();
+    q.flags = 0x86;
+    q.tag = 0x58;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0x9B9B9B9B;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_8009FA6C((GfxPrim*) &q, bar->blend);
+    q.v[0].color = *(GXColor*) bar->c[0];
+    q.v[1].color = *(GXColor*) bar->c[1];
+    q.v[2].color = *(GXColor*) bar->c[2];
+    q.v[3].color = *(GXColor*) bar->c[3];
+    if (bar->flags & 0x80000) {
+        fn_8009FAD4((GfxPrim*) &q, 2);
+        q.v[0].pos.x = bar->v[0].x;
+        q.v[0].pos.y = bar->v[0].y;
+        q.v[0].pos.z = 633.0f;
+        q.v[1].pos.x = bar->v[1].x;
+        q.v[1].pos.y = bar->v[1].y;
+        q.v[1].pos.z = 633.0f;
+        q.v[2].pos.x = bar->v[2].x;
+        q.v[2].pos.y = bar->v[2].y;
+        q.v[2].pos.z = 633.0f;
+        q.v[3].pos.x = bar->v[3].x;
+        q.v[3].pos.y = bar->v[3].y;
+        q.v[3].pos.z = 633.0f;
+        fn_800A0C3C((GfxPrim*) &q);
+        if (bar->flags & 0x100000) {
+            q.v[0].pos.x = bar->v[0].x;
+            q.v[0].pos.y = bar->v[3].y + (bar->v[3].y - bar->v[0].y);
+            q.v[0].pos.z = 633.0f;
+            q.v[1].pos.x = bar->v[1].x;
+            q.v[1].pos.y = bar->v[2].y + (bar->v[2].y - bar->v[1].y);
+            q.v[1].pos.z = 633.0f;
+            q.v[2].pos.x = bar->v[2].x;
+            q.v[2].pos.y = bar->v[2].y;
+            q.v[2].pos.z = 633.0f;
+            q.v[3].pos.x = bar->v[3].x;
+            q.v[3].pos.y = bar->v[3].y;
+            q.v[3].pos.z = 633.0f;
+            fn_800A0C3C((GfxPrim*) &q);
+        }
+    } else {
+        fn_8009FAD4((GfxPrim*) &q, 1);
+        if (fn_800A2598((Vec*) &bar->v[0], view, (GfxPrim*) &q, depth)) {
+            fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
+        }
+    }
+    bar->draw_count++;
+}
+
+void fn_8002B1D4(Sprite2D* s)
+{
+    HudQuad2 q;
+    GfxOT* ot;
+
+    ot = fn_800A1998();
+    q.flags = 0x807;
+    q.tag = 0x48;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    if (s->image != NULL) {
+        q.flags |= 0x40000;
+        fn_8009F7DC((GfxPrim*) &q, s->image, 0, 0, 0, (s->flags >> 15) & 1, (s->flags >> 15) & 1);
+    } else {
+        q.flags |= 0x40000 | 0x4000;
+        fn_8009F4A0((GfxPrim*) &q, 1, 0);
+    }
+    fn_8009FA6C((GfxPrim*) &q, s->blend);
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    q.color.r = s->color[0];
+    q.color.g = s->color[1];
+    q.color.b = s->color[2];
+    q.color.a = s->color[3];
+    q.v[0].uv = *(GfxUV*) &s->u0;
+    q.v[0].pos.x = s->x;
+    q.v[0].pos.y = s->y;
+    q.v[0].pos.z = 633.0f;
+    q.v[1].uv = *(GfxUV*) &s->u1;
+    q.v[1].pos.x = s->x + s->w;
+    q.v[1].pos.y = s->y + s->h;
+    q.v[1].pos.z = 633.0f;
+    if (s->flags & 0x80000) {
+        fn_800A0C3C((GfxPrim*) &q);
+    } else {
+        fn_800A0BE4((GfxPrim*) &q, ot, 0);
+    }
+    s->draw_count++;
+}
+
+void fn_8002AE84(HudRotSprite* r)
+{
+    HudQuad4 q;
+    Mtx m;
+    Vec rot;
+    Vec c;
+    GfxOT* ot;
+    f32 hw;
+    f32 hh;
+
+    ot = fn_800A1998();
+    hw = r->s.w / 2.0f;
+    hh = r->s.h / 2.0f;
+    q.flags = 0x806;
+    q.tag = 0x70;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0xD9D9D9DB;
+    q.unk8 = 9;
+    q.unk4 = 0;
+    if (r->s.image != NULL) {
+        q.flags |= 0x40000;
+        fn_8009F7DC((GfxPrim*) &q, r->s.image, 0, 0, 0, (r->s.flags >> 15) & 1, (r->s.flags >> 15) & 1);
+        fn_8009FA6C((GfxPrim*) &q, r->s.blend);
+    }
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    q.color.r = r->s.color[0];
+    q.color.g = r->s.color[1];
+    q.color.b = r->s.color[2];
+    q.color.a = r->s.color[3];
+    rot.y = 0.0f;
+    rot.x = 0.0f;
+    rot.z = r->angle;
+    fn_800A28F4(m, &rot);
+    c.z = 633.0f;
+    c.x = -hw;
+    c.y = -hh;
+    PSMTXMultVec(m, &c, &c);
+    c.x += r->s.x;
+    c.y += r->s.y;
+    q.v[0].pos = c;
+    c.x = hw;
+    c.y = -hh;
+    c.z = 633.0f;
+    PSMTXMultVec(m, &c, &c);
+    c.x += r->s.x;
+    c.y += r->s.y;
+    q.v[1].pos = c;
+    c.x = hw;
+    c.y = hh;
+    c.z = 633.0f;
+    PSMTXMultVec(m, &c, &c);
+    c.x += r->s.x;
+    c.y += r->s.y;
+    q.v[2].pos = c;
+    c.x = -hw;
+    c.y = hh;
+    c.z = 633.0f;
+    PSMTXMultVec(m, &c, &c);
+    c.x += r->s.x;
+    c.y += r->s.y;
+    q.v[3].pos = c;
+    q.v[0].uv.u = r->s.u0;
+    q.v[0].uv.v = r->s.v0;
+    q.v[1].uv.u = r->s.u1;
+    q.v[1].uv.v = r->s.v0;
+    q.v[2].uv.u = r->s.u1;
+    q.v[2].uv.v = r->s.v1;
+    q.v[3].uv.u = r->s.u0;
+    q.v[3].uv.v = r->s.v1;
+    if (r->s.flags & 0x80000) {
+        fn_800A0C3C((GfxPrim*) &q);
+    } else {
+        fn_800A0BE4((GfxPrim*) &q, ot, 0);
+    }
+    r->s.draw_count++;
+}
+
+void fn_8002ACF0(HubFade* fade)
+{
+    DrawRect r;
+
+    fn_800A1998();
+    if (fade->flags & 0x4000) {
+        if (!fn_8002CBC8(&fade->alpha, 0, fade->step)) {
+            fade->flags &= ~0x4000;
+            fade->flags &= ~1;
+        }
+    }
+    if (fade->flags & 0x8000) {
+        if (!fn_8002CC58(&fade->alpha, 0x80, fade->step)) {
+            fade->flags &= ~0x8000;
+        }
+    }
+    r.flags = 7;
+    r.tag = 0x30;
+    r.layers = 1;
+    r.extra = 0;
+    r.unkC = 0x99B;
+    r.unk8 = 0;
+    r.unk4 = 0;
+    fn_8009FAD4((GfxPrim*) &r, 2);
+    r.color.r = fade->rgb[0];
+    r.color.g = fade->rgb[1];
+    r.color.b = fade->rgb[2];
+    r.color.a = fade->alpha;
+    r.x0 = -320.0f;
+    r.y0 = -240.0f;
+    r.z0 = 633.0f;
+    r.x1 = 320.0f;
+    r.y1 = 240.0f;
+    r.z1 = 633.0f;
+    fn_8009FA6C((GfxPrim*) &r, 0);
+    fn_800A0C3C((GfxPrim*) &r);
+}
+
+void fn_8002AB14(GXColor* color)
+{
+    DrawRect r;
+    DrawQuad q;
+
+    fn_800A1998();
+    r.flags = 7;
+    r.tag = 0x30;
+    r.layers = 1;
+    r.extra = 0;
+    r.unkC = 0x99B;
+    r.unk8 = 0;
+    r.unk4 = 0;
+    fn_8009FAD4((GfxPrim*) &r, 2);
+    r.color.r = color->r;
+    r.color.g = color->g;
+    r.color.b = color->b;
+    r.color.a = color->a;
+    r.x0 = -320.0f;
+    r.y0 = -240.0f;
+    r.z0 = 633.0f;
+    r.x1 = 320.0f;
+    r.y1 = 240.0f;
+    r.z1 = 633.0f;
+    fn_8009FA6C((GfxPrim*) &r, 3);
+    fn_800A0C3C((GfxPrim*) &r);
+    q.flags = 0x807;
+    q.tag = 0x48;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    q.flags |= 0x40000 | 0x4000;
+    fn_8009F4A0((GfxPrim*) &q, 3, 0);
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    q.tex0.color.r = 0x80;
+    q.tex0.color.g = 0x80;
+    q.tex0.color.b = 0x80;
+    q.tex0.color.a = 0x80;
+    q.tex0.u = 0.0f;
+    q.tex0.v = 0.0f;
+    q.x0 = -320.0f;
+    q.y0 = -240.0f;
+    q.z0 = 633.0f;
+    q.uv1.u = 1.0f;
+    q.uv1.v = 1.0f;
+    q.x1 = 320.0f;
+    q.y1 = 240.0f;
+    q.z1 = 633.0f;
+    fn_8009FA6C((GfxPrim*) &q, 0);
+    fn_800A0C3C((GfxPrim*) &q);
+}
+
+void fn_8002A7B0(HudSparks* w, MtxPtr view)
+{
+    HudQuad2 q;
+    Mtx m;
+    Vec tmp;
+    f32 depth;
+    GfxOT* ot;
+    int i;
+    f32 scale;
+    f32 dx;
+    f32 dy;
+
+    ot = fn_800A1998();
+    q.flags = 0x807;
+    q.tag = 0x48;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_8009FAD4((GfxPrim*) &q, 1);
+    fn_8009FA6C((GfxPrim*) &q, w->blend);
+    *(u32*) &q.color = *(u32*) &w->color;
+    q.v[0].uv = w->uv0;
+    q.v[1].uv = w->uv1;
+    fn_8009F7DC((GfxPrim*) &q, w->tex, 0, 0, 0, 0, 0);
+    if (w->flags & 0x10000000) {
+        fn_800A28F4(m, &w->rot);
+        for (i = 0; i < w->count; i++) {
+            tmp.x = w->parts[i].pos.x;
+            tmp.y = w->parts[i].pos.y;
+            tmp.z = w->parts[i].pos.z;
+            PSMTXMultVec(m, &tmp, &tmp);
+            w->parts[i].pos.x = tmp.x;
+            w->parts[i].pos.y = tmp.y;
+            w->parts[i].pos.z = tmp.z;
+        }
+    }
+    scale = 0.1f;
+    for (i = 0; i < w->count; i++) {
+        if (w->parts[i].alpha < w->color.a) {
+            q.color.a = w->parts[i].alpha;
+        } else {
+            q.color.a = w->color.a;
+        }
+        dx = scale * w->sx;
+        dy = scale * w->sy;
+        if (w->parts[i].age >= 0) {
+            if (fn_800A2768(&w->parts[i].pos, view, &q.v[0].pos, &depth)) {
+                w->flags |= 0x100000;
+            }
+            if (w->flags & 0x8000000) {
+                dx += 0.01f * (w->sx * w->grow * (f32) w->parts[i].age);
+                dy += 0.01f * (w->sy * w->grow * (f32) w->parts[i].age);
+            }
+            q.v[1].pos.x = q.v[0].pos.x + dx;
+            q.v[1].pos.y = q.v[0].pos.y - dy;
+            q.v[1].pos.z = q.v[0].pos.z;
+            q.v[0].pos.x -= dx;
+            q.v[0].pos.y += dy;
+            if ((w->flags & 0x100000) && w->parts[i].age >= 0) {
+                fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth));
+            }
+            w->flags &= ~0x100000;
+        }
+        if (!(w->flags & 0x20000000)) {
+            w->parts[i].age++;
+        }
+    }
+    if (!(w->flags & 0x20000000)) {
+        w->draw_count++;
+    }
+}
+
+void fn_8002A63C(HudPolyline* pl)
+{
+    HudLineC q;
+    u8* cursor;
+    GfxOT* ot;
+    int i;
+
+    cursor = fn_800A0A24();
+    ot = fn_800A1998();
+    q.flags = 0x82;
+    q.tag = 0x38;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x9B9B;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    fn_800A0298(pl->width, 5, NULL, 0);
+    fn_8009FA6C((GfxPrim*) &q, pl->blend);
+    q.flags |= 0x40000;
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    q.v[0].color = pl->c0;
+    q.v[1].color = pl->c1;
+    for (i = 0; i < pl->count - 1; i++) {
+        q.v[0].pos.x = pl->pts[i].x;
+        q.v[0].pos.y = pl->pts[i].y;
+        q.v[0].pos.z = 633.0f;
+        q.v[1].pos.x = pl->pts[i + 1].x;
+        q.v[1].pos.y = pl->pts[i + 1].y;
+        q.v[1].pos.z = 633.0f;
+        fn_800A0C3C((GfxPrim*) &q);
+    }
+    fn_800A0298(-1, 5, NULL, 0);
+    fn_800A0958((GfxPrim*) cursor, ot, -1);
+}
+
+void fn_8002A350(HudTrail* t, MtxPtr view)
+{
+    HudQuad2 q;
+    u8* cursor;
+    GfxOT* ot;
+    f32 depth[3];
+    int i;
+    Vec* a;
+    Vec* b;
+    f32 d;
+    f32 dy;
+    f32 dx;
+    f32 dz;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+
+    cursor = fn_800A0A24();
+    ot = fn_800A1998();
+    q.flags = 0x802;
+    q.tag = 0x48;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    q.flags |= 0x40000;
+    fn_8009FAD4((GfxPrim*) &q, 1);
+    fn_800A0298(t->width, 5, NULL, 0);
+    fn_8009FA6C((GfxPrim*) &q, t->blend);
+    q.color.r = t->color.r;
+    q.color.g = t->color.g;
+    q.color.b = t->color.b;
+    q.color.a = t->color.a;
+    if (t->flags & 0x10000000) {
+        fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
+        if (!(t->flags & 0x20000000)) {
+            t->phase += 0.1f;
+        }
+        if (t->phase >= 1.0f) {
+            t->phase = 0.0f;
+        }
+        q.v[0].uv.u = t->u0;
+        q.v[1].uv.u = t->u1;
+    } else {
+        fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 0, 0, 0, 0);
+        q.v[0].uv.u = t->u0;
+        q.v[0].uv.v = t->v0;
+        q.v[1].uv.u = t->u1;
+        q.v[1].uv.v = t->v1;
+    }
+    for (i = 0; i < t->count - 1; i++) {
+        if (t->flags & 0x10000000) {
+            q.v[0].uv.v = t->phase;
+            b = &t->pts[i + 1];
+            a = &t->pts[i];
+            dx = b->x - a->x;
+            dy = b->y - a->y;
+            dz = b->z - a->z;
+            sx = dx * dx;
+            sy = dy * dy;
+            sz = dz * dz;
+            d = sqrtf(sx + sy + sz);
+            q.v[1].uv.v = t->phase + d / t->length;
+        }
+        if (fn_800A2598(&t->pts[i], view, (GfxPrim*) &q, depth)) {
+            fn_800A0BE4((GfxPrim*) &q, NULL, 0);
+        }
+    }
+    fn_800A0298(-1, 5, NULL, 0);
+    fn_800A0958((GfxPrim*) cursor, ot, -1);
+}
+
+void fn_8002A048(HudTrail* t)
+{
+    HudQuad2 q;
+    GfxOT* ot;
+    u8* cursor;
+    int i;
+    Vec* a;
+    Vec* b;
+    f32 d;
+    f32 dy;
+    f32 dx;
+    f32 dz;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+
+    cursor = fn_800A0A24();
+    ot = fn_800A1998();
+    q.flags = 0x802;
+    q.tag = 0x48;
+    q.layers = 1;
+    q.extra = 0;
+    q.unkC = 0x9D9DB;
+    q.unk8 = 0;
+    q.unk4 = 0;
+    q.flags |= 0x40000;
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    fn_800A00FC(t->width, 5);
+    fn_8009FA6C((GfxPrim*) &q, t->blend);
+    q.color.r = t->color.r;
+    q.color.g = t->color.g;
+    q.color.b = t->color.b;
+    q.color.a = t->color.a;
+    if (t->flags & 0x10000000) {
+        fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
+        if (!(t->flags & 0x20000000)) {
+            t->phase += 0.1f;
+        } else {
+            t->phase = 0.0f;
+        }
+        if (t->phase >= 1.0f) {
+            t->phase = 0.0f;
+        }
+        q.v[0].uv.u = t->u0;
+        q.v[1].uv.u = t->u1;
+    } else {
+        fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 0, 0, 0, 0);
+        q.v[0].uv.u = t->u0;
+        q.v[0].uv.v = t->v0;
+        q.v[1].uv.u = t->u1;
+        q.v[1].uv.v = t->v1;
+    }
+    for (i = 0; i < t->count - 1; i++) {
+        if (t->flags & 0x10000000) {
+            q.v[0].uv.v = t->phase;
+            b = &t->pts[i + 1];
+            a = &t->pts[i];
+            dx = b->x - a->x;
+            dy = b->y - a->y;
+            dz = b->z - a->z;
+            sx = dx * dx;
+            sy = dy * dy;
+            sz = dz * dz;
+            d = sqrtf(sx + sy + sz);
+            q.v[1].uv.v = t->phase + d / t->length;
+        }
+        q.v[0].pos.x = t->pts[i].x;
+        q.v[0].pos.y = t->pts[i].y;
+        q.v[0].pos.z = 633.0f;
+        q.v[1].pos.x = t->pts[i + 1].x;
+        q.v[1].pos.y = t->pts[i + 1].y;
+        q.v[1].pos.z = 633.0f;
+        fn_800A0C3C((GfxPrim*) &q);
+    }
+    fn_800A00FC(-1, 5);
+    fn_800A0958((GfxPrim*) cursor, ot, -1);
+}
+
+void fn_80029EA4(HudBillboards* w, MtxPtr view)
+{
+    HudQuadCT q;
+    Vec pts[4];
+    Mtx m;
+    f32 depth[4];
+    int off;
+    GfxOT* ot;
+    int i;
+    int k;
+
+    ot = fn_800A1998();
+    q.flags = 0x886;
+    q.tag = 0x78;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0xDB9DB9DB;
+    q.unk8 = 0x9DB9;
+    q.unk4 = 0;
+    fn_8009FAD4((GfxPrim*) &q, 1);
+    fn_8009F7DC((GfxPrim*) &q, w->tex, 0, 0, 0, 1, 1);
+    fn_8009FA6C((GfxPrim*) &q, 1);
+    i = 0;
+    off = 0;
+    *(u32*) &q.v[0].color = *(u32*) &q.v[1].color = *(u32*) &q.v[2].color = *(u32*) &q.v[3].color = w->color;
+    q.v[0].uv.u = w->u0;
+    q.v[0].uv.v = w->v0;
+    q.v[1].uv.u = w->u1;
+    q.v[1].uv.v = w->v0;
+    q.v[2].uv.u = w->u1;
+    q.v[2].uv.v = w->v1;
+    q.v[3].uv.u = w->u0;
+    q.v[3].uv.v = w->v1;
+    for (; i < w->count; i++) {
+        fn_800A28F4(m, (Vec*) ((u8*) w->rots + off));
+        for (k = 0; k < 4; k++) {
+            PSMTXMultVec(m, &w->corners[k], &pts[k]);
+        }
+        if (fn_800A2598(pts, view, (GfxPrim*) &q, depth)) {
+            fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
+        }
+        off += 0xC;
+    }
+}
+
+void fn_80029CB4(HudFrame* f, int x, int y, int w, int h)
+{
+    f->flags = 0;
+    f->draw_count = 0;
+    f->x = -320.0f + (f32) x;
+    f->y = -240.0f + (f32) y;
+    f->w = (f32) w;
+    f->h = (f32) h;
+    f->ix = f->jx = x;
+    f->iy = f->jy = y;
+    f->iw = f->jw = w;
+    f->ih = f->jh = h;
+    f->trail.flags = 0x10000000;
+    f->trail.draw_count = 0;
+    f->trail.blend = 0;
+    f->trail.width = 0x30;
+    f->trail.count = 5;
+    f->trail.group = 0;
+    f->trail.index = 1;
+    f->trail.sub = 4;
+    f->trail.tex = (GameTexBuf*) fn_8008FC84(f->trail.group, f->trail.index, f->trail.sub);
+    f->trail.length = 8.0f;
+    f->trail.phase = 0.1f;
+    f->trail.u0 = 0.0f;
+    f->trail.v0 = 0.0f;
+    f->trail.u1 = 0.0f;
+    f->trail.v1 = 1.0f;
+    f->trail.color.r = 0x80;
+    f->trail.color.g = 0x60;
+    f->trail.color.b = 0x10;
+    f->trail.color.a = 0x80;
+    f->trail.pts = f->pts;
+    f->pts[0].x = f->x;
+    f->pts[1].x = f->x + f->w;
+    f->pts[2].x = f->x + f->w;
+    f->pts[3].x = f->x;
+    f->pts[4].x = f->x;
+    f->pts[0].y = f->y;
+    f->pts[1].y = f->y;
+    f->pts[2].y = f->y + f->h;
+    f->pts[3].y = f->y + f->h;
+    f->pts[4].y = f->y;
+}
+
+void fn_80029C1C(HudFrame* f)
+{
+    f->pts[0].x = f->x;
+    f->pts[1].x = f->x + f->w;
+    f->pts[2].x = f->x + f->w;
+    f->pts[3].x = f->x;
+    f->pts[4].x = f->x;
+    f->pts[0].y = f->y;
+    f->pts[1].y = f->y;
+    f->pts[2].y = f->y + f->h;
+    f->pts[3].y = f->y + f->h;
+    f->pts[4].y = f->y;
+    fn_8002A048(&f->trail);
+}
+
+int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
+{
+    HubBar bar;
+    HudRotSprite spr;
+    HudTrail tr;
+    Vec pts[2];
+    f32 ys[6];
+    Formation* fm;
+    int i;
+    int idx;
+    int cx1;
+    int cx0;
+    int ty;
+    f32 fx0;
+    f32 fx1;
+    f32 fy0;
+    f32 fy1;
+    f32 ratio;
+    f32 end;
+    f32 by0;
+    f32 by1;
+    HudMonView* slot;
+
+    spr.s.flags = 0x88000;
+    spr.s.draw_count = 0;
+    spr.s.blend = 0;
+    spr.s.u0 = 0.0f;
+    spr.s.v0 = 0.0f;
+    spr.s.u1 = 1.0f;
+    spr.s.v1 = 1.0f;
+    spr.s.color[0] = 0x80;
+    spr.s.color[1] = 0x80;
+    spr.s.color[2] = 0x80;
+    spr.s.color[3] = alpha;
+    tr.flags = 0x30000000;
+    tr.draw_count = 0;
+    tr.blend = 1;
+    tr.width = 0xC;
+    tr.count = 2;
+    tr.group = 0;
+    tr.index = 1;
+    tr.sub = 5;
+    tr.tex = (GameTexBuf*) fn_8008FC84(tr.group, tr.index, tr.sub);
+    fx0 = 10.0f + (-320.0f + (f32) x);
+    fx1 = 260.0f + fx0;
+    fy0 = 36.0f + (8.0f + (-240.0f + (f32) y));
+    tr.length = 8.0f;
+    tr.phase = 0.0f;
+    tr.u0 = 0.0f;
+    tr.v0 = 0.0f;
+    tr.u1 = 0.0f;
+    tr.v1 = 1.0f;
+    tr.color.r = 0x80;
+    tr.color.g = 0x80;
+    tr.color.b = 0x80;
+    tr.color.a = alpha;
+    tr.pts = pts;
+    pts[0].x = fx0;
+    pts[0].y = fy0;
+    pts[0].z = 0.0f;
+    pts[1].x = fx1;
+    pts[1].y = fy0;
+    pts[1].z = 0.0f;
+    bar.flags = 0x180000;
+    bar.draw_count = 0;
+    bar.blend = 0;
+    bar.c[1][1] = 0x20;
+    bar.c[0][1] = 0x20;
+    bar.c[3][1] = 0x80;
+    bar.c[2][1] = 0x80;
+    bar.c[0][0] = 0;
+    bar.c[0][2] = 0;
+    bar.c[0][3] = alpha;
+    bar.v[0].x = 0.0f;
+    bar.v[0].y = 0.0f;
+    bar.c[1][0] = 0;
+    bar.c[1][2] = 0;
+    bar.c[1][3] = alpha;
+    bar.v[1].x = 0.0f;
+    bar.v[1].y = 0.0f;
+    bar.c[2][0] = 0;
+    bar.c[2][2] = 0;
+    bar.c[2][3] = alpha;
+    bar.v[2].x = 0.0f;
+    bar.v[2].y = 0.0f;
+    bar.c[3][0] = 0;
+    bar.c[3][2] = 0;
+    bar.c[3][3] = alpha;
+    bar.v[3].x = 0.0f;
+    bar.v[3].y = 0.0f;
+    fn_800ACB0C(1, (f32) x, (f32) y, 280.0f, 448.0f, alpha);
+    fm = fn_800A6A88(a->id >> 4, a->id & 0xF);
+    if (fm == NULL) {
+        return 0;
+    }
+    spr.s.image = fn_8008FC84(5, fm->marshal, 0);
+    spr.s.color[3] = alpha >> 3;
+    spr.s.u0 = 0.2688356f;
+    spr.s.v0 = 0.0f;
+    spr.s.u1 = 0.7311644f;
+    spr.s.v1 = 1.0f;
+    spr.s.x = -320.0f + (f32) (x + 5);
+    spr.s.y = -240.0f + (f32) (y + 5);
+    spr.s.w = 270.0f;
+    spr.s.h = 438.0f;
+    fn_8002B1D4(&spr.s);
+    ys[0] = -240.0f + (f32) (y + 0x2C);
+    ys[1] = -240.0f + (f32) (y + 0x50);
+    ys[2] = -240.0f + (f32) (y + 0xE2);
+    ys[3] = -240.0f + (f32) (y + 0xE5);
+    ys[4] = -240.0f + (f32) (y + 0xE8);
+    spr.s.color[3] = alpha;
+    spr.s.u0 = 0.0f;
+    spr.s.u1 = 1.0f;
+    for (i = 0; i < 5; i++) {
+        pts[0].y = pts[1].y = ys[i];
+        if (i > 1 && mode != 3) {
+            if (page == 0) {
+                tr.color.r = 0x10;
+                tr.color.g = 0x80;
+                tr.color.b = 0x10;
+            } else if (page == 1) {
+                tr.color.r = 0x80;
+                tr.color.g = 0x10;
+                tr.color.b = 0x10;
+            } else {
+                tr.color.r = 0x80;
+                tr.color.g = 0x60;
+                tr.color.b = 0x10;
+            }
+        } else {
+            tr.color.r = 0x80;
+            tr.color.g = 0x80;
+            tr.color.b = 0x80;
+        }
+        fn_8002A048(&tr);
+        tr.color.r = 0x80;
+        tr.blend = 1;
+        tr.color.g = 0x80;
+        tr.color.b = 0x80;
+    }
+    if (mode < 3) {
+        fn_80027218(a, x, y, mode, page, alpha, &spr.s);
+    } else if (mode == 3) {
+        fn_80028848(a, x, y, alpha, &spr.s);
+    } else {
+        return 0;
+    }
+    if (page != 3) {
+        spr.s.color[0] = 0x80;
+        spr.s.color[1] = 0x80;
+        spr.s.color[2] = 0x80;
+        spr.s.color[3] = alpha;
+        spr.s.w = 72.0f;
+        spr.s.h = 72.0f;
+        spr.s.y = -240.0f + (f32) (y + 0x14E);
+        spr.s.image = fn_8008FC84(1, a->monster[1].id, 0);
+        spr.s.x = -320.0f + (f32) (x + 0x11);
+        if (a->monster[1].id != MONSTER_NONE) {
+            fn_8002B1D4(&spr.s);
+        }
+        spr.s.image = fn_8008FC84(1, a->monster[0].id, 0);
+        spr.s.x = -320.0f + (f32) (x + 0x68);
+        if (a->monster[0].id != MONSTER_NONE) {
+            fn_8002B1D4(&spr.s);
+        }
+        spr.s.image = fn_8008FC84(1, a->monster[2].id, 0);
+        spr.s.x = -320.0f + (f32) (x + 0xBF);
+        if (a->monster[2].id != MONSTER_NONE) {
+            fn_8002B1D4(&spr.s);
+        }
+    }
+    ty = y + 0x1A2;
+    cx0 = x + 0xD;
+    cx1 = x + 0x3F;
+    by0 = 4.0f + (-240.0f + (f32) ty);
+    by1 = 4.0f + by0;
+    bar.v[0].y = bar.v[1].y = by0;
+    bar.v[2].y = bar.v[3].y = by1;
+    for (i = 0; i < 3; i++) {
+        if (i == 0) {
+            idx = 1;
+        } else if (i == 1) {
+            idx = 0;
+        } else {
+            idx = i;
+        }
+        if (page != 3) {
+            fn_800ACB0C(2, (f32) cx0, (f32) (y + 0x14A), 80.0f, 80.0f, alpha);
+        }
+        slot = (HudMonView*) ((u8*) a + idx * 0x24);
+        if (slot->m.id != MONSTER_NONE) {
+            ratio = 72.0f * ((f32) slot->m.stats.hp / (f32) slot->m.stats.hp_max);
+            fx0 = 4.0f + (-320.0f + (f32) cx0);
+            end = fx0 + ratio;
+            bar.v[3].x = bar.v[0].x = fx0;
+            bar.v[2].x = bar.v[1].x = end;
+            if (ratio > 0.0) {
+                fn_8002B388(&bar, NULL);
+            }
+        }
+        fn_800ACB0C(2, (f32) cx0, (f32) ty, 80.0f, 16.0f, alpha);
+        if (page != 3 && slot->m.id != MONSTER_NONE) {
+            fn_800AC410(0, (f32) cx1, (f32) (y + 0x186), 16.0f, 16.0f, 6.0f, alpha, "%2d", slot->m.stats.level);
+        }
+        cx1 += 0x57;
+        cx0 += 0x57;
+    }
+    return 0;
+}
+
+int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
+{
+    GXColor cell = { 0x80, 0x80, 0x80, 0 };
+    GXColor text = { 0x80, 0x80, 0x80, 0 };
+    Formation* fm;
+    int i;
+    int row;
+    int col;
+    int ty;
+
+    text.a = alpha;
+    cell.a = alpha;
+    fm = fn_800A6A88(a->id >> 4, a->id & 0xF);
+    if (fm == NULL) {
+        return 0;
+    }
+    fn_8002C8CC(x + 0x2C, y + 0xC, 6, 24, &text, fm->marshal + 0x172);
+    fn_800ABB84(a->monster[0].stats.move_kind + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
+    fn_800ABB84(0x3F, (f32) (x + 0xDC), (f32) (y + 0x18), 40.0f, 24.0f, alpha);
+    fn_800AC410(0, (f32) (x + 0xF0), (f32) (y + 0x10), 20.0f, 20.0f, 6.0f, alpha, "%d", a->marshal.level);
+    fn_800ABB84(0x40, (f32) (x + 0x34), (f32) (y + 0x3C), 48.0f, 24.0f, alpha);
+    fn_800AC410(0, (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", a->marshal.exp);
+    fn_800AC410(0, (f32) (x + 0x14), (f32) (y + 0x58), 18.0f, 18.0f, 4.0f, alpha, "\x82\x61\x82\x60\x82\x73\x82\x73\x82\x6B\x82\x64\x81\x7C\x82\x6F");
+    for (i = 0; i < 10; i++) {
+        if (i < (a->marshal_rec->stat_a & 0xF)) {
+            cell.r = cell.g = cell.b = 0x80;
+        } else {
+            cell.r = cell.g = cell.b = 0x40;
+        }
+        row = i / 5;
+        col = i % 5;
+        fn_800ABB5C(0x39, &cell, (f32) (0x20 + col * 0x14 + row * 0xA + x), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
+    }
+    fn_800AC410(0, (f32) (x + 0x96), (f32) (y + 0x58), 18.0f, 18.0f, 4.0f, alpha, "\x82\x6B\x82\x68\x82\x65\x82\x64\x81\x7C\x82\x6F");
+    for (i = 0; i < 10; i++) {
+        if (i < a->marshal_rec->stat_b) {
+            cell.r = cell.g = cell.b = 0x80;
+        } else {
+            cell.r = cell.g = cell.b = 0x40;
+        }
+        row = i / 5;
+        col = i % 5;
+        fn_800ABB5C(0x34, &cell, (f32) (0xA2 + col * 0x14 + row * 0xA + x), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
+    }
+    fn_800AC410(0, (f32) (x + 0x3C), (f32) (y + 0x9C), 18.0f, 18.0f, 4.0f, alpha, "\x82\x60\x82\x62\x82\x73\x82\x68\x82\x6E\x82\x6D\x81\x7C\x82\x6F");
+    for (i = 0; i < 10; i++) {
+        if (i < a->marshal_rec->stat_c) {
+            cell.r = cell.g = cell.b = 0x80;
+        } else {
+            cell.r = cell.g = cell.b = 0x40;
+        }
+        row = i / 5;
+        col = i % 5;
+        fn_800ABB5C(0x38, &cell, (f32) (0x48 + col * 0x14 + row * 0xA + x), (f32) (y + 0xB8 + row * 0x14), 20.0f, 20.0f);
+    }
+    spr->image = fn_8008FC84(0, 0, 9);
+    spr->color[0] = a->marshal.aff[0];
+    spr->color[1] = a->marshal.aff[1];
+    spr->color[2] = a->marshal.aff[2];
+    spr->x = -320.0f + (f32) (x + 0xCC);
+    spr->y = -240.0f + (f32) (y + 0xA8);
+    spr->w = 48.0f;
+    spr->h = 48.0f;
+    spr->color[3] = (u8) ((f32) lbl_80182328 * ((f32) alpha * 0.0078125f));
+    fn_8002B1D4(spr);
+    if (lbl_80195DC0 % 30 < 15) {
+        if ((int) lbl_80182328 >= 0x62) {
+            lbl_80182328 -= 2;
+        } else {
+            lbl_80182328 = 0x60;
+        }
+    } else if ((int) lbl_80182328 <= 0x7E) {
+        lbl_80182328 += 2;
+    } else {
+        lbl_80182328 = 0x80;
+    }
+    fn_800AC410(0, (f32) (x + 0x59), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x60\x82\x61\x82\x68\x82\x6B\x82\x68\x82\x73\x82\x78");
+    ty = y + 0xF2;
+    if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
+        fn_8002C8CC(x + 8, ty, 11, 24, &text, a->marshal_def->ability + 0x29);
+    }
+    lbl_80195DC0 += 1;
+    return 1;
+}
+
+int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr)
+{
+    GXColor white = { 0x80, 0x80, 0x80, 0 };
+    HudMonView* v;
+    int i;
+    int ty;
+    int tx;
+    u8 req;
+
+    white.a = alpha;
+    fn_800ABB84(0x40, (f32) (x + 0x34), (f32) (y + 0x3C), 48.0f, 24.0f, alpha);
+    fn_800ABB84(0x3F, (f32) (x + 0xC8), (f32) (y + 0x3C), 40.0f, 24.0f, alpha);
+    fn_800ABB84(0x34, (f32) (x + 0x34), (f32) (y + 0x64), 24.0f, 24.0f, alpha);
+    fn_800ABB84(0x36, (f32) (x + 0x20), (f32) (y + 0x88), 24.0f, 24.0f, alpha);
+    fn_800ABB84(0x37, (f32) (x + 0x20), (f32) (y + 0xA8), 24.0f, 24.0f, alpha);
+    fn_800ABB84(0x38, (f32) (x + 0x20), (f32) (y + 0xC8), 24.0f, 24.0f, alpha);
+    fn_800ABB84(0x49, (f32) (x + 0xA4), (f32) (y + 0x90), 32.0f, 32.0f, alpha);
+    if (page == 0) {
+        fn_800AC410(0, (f32) (x + 0x59), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x60\x82\x61\x82\x68\x82\x6B\x82\x68\x82\x73\x82\x78");
+    } else if (page == 1) {
+        fn_800AC410(0, (f32) (x + 0x3E), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x61\x82\x60\x82\x73\x82\x73\x82\x6B\x82\x64\x82\x60\x82\x71\x82\x73\x82\x72");
+    } else {
+        fn_800AC410(0, (f32) (x + 0x74), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x68\x82\x73\x82\x64\x82\x6C");
+    }
+    v = (HudMonView*) ((u8*) a + mon * 0x24);
+    if (v->m.id != MONSTER_NONE) {
+        fn_8002C8CC(x + 0x2C, y + 0xC, 9, 24, &white, v->m.id + 0xB7);
+        fn_800ABB84(v->m.stats.move_kind + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
+        fn_800AC410(0, (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", v->m.stats.exp);
+        fn_800AC410(0, (f32) (x + 0xDC), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", v->m.stats.level);
+        fn_800AC410(0, (f32) (x + 0x44), (f32) (y + 0x58), 24.0f, 24.0f, 6.0f, alpha, "%4d\x81\x5E%4d", v->m.stats.hp, v->m.stats.hp_max);
+        fn_800AC410(0, (f32) (x + 0x30), (f32) (y + 0x7C), 24.0f, 24.0f, 6.0f, alpha, "%4d", v->m.stats.atk);
+        fn_800AC410(0, (f32) (x + 0x30), (f32) (y + 0x9C), 24.0f, 24.0f, 6.0f, alpha, "%4d", v->m.stats.def);
+        fn_800AC410(0, (f32) (x + 0x30), (f32) (y + 0xBC), 24.0f, 24.0f, 6.0f, alpha, "%2d", v->m.stats.energy_max);
+        fn_800AC410(0, (f32) (x + 0xB8), (f32) (y + 0x84), 24.0f, 24.0f, 6.0f, alpha, "%4d", v->m.stats.rating);
+        fn_800ABB84(v->m.def->unk0_hi + 0xB, (f32) (x + 0xAC), (f32) (y + 0xC0), 32.0f, 32.0f, alpha);
+        spr->image = fn_8008FC84(0, 0, 9);
+        spr->color[0] = v->m.stats.aff[0];
+        spr->color[1] = v->m.stats.aff[1];
+        spr->color[2] = v->m.stats.aff[2];
+        spr->x = -320.0f + (f32) (x + 0xCC);
+        spr->y = -240.0f + (f32) (y + 0xA8);
+        spr->w = 48.0f;
+        spr->h = 48.0f;
+        spr->color[3] = (u8) ((f32) lbl_80182329 * ((f32) alpha * 0.0078125f));
+        fn_8002B1D4(spr);
+        if (lbl_80195DC4 % 30 < 15) {
+            if ((int) lbl_80182329 >= 0x62) {
+                lbl_80182329 -= 2;
+            } else {
+                lbl_80182329 = 0x60;
+            }
+        } else if ((int) lbl_80182329 <= 0x7E) {
+            lbl_80182329 += 2;
+        } else {
+            lbl_80182329 = 0x80;
+        }
+        spr->color[3] = alpha;
+        switch (page) {
+        case 0:
+            ty = y + 0xF2;
+            for (i = 0; i < 3; i++) {
+                req = v->m.def->trait[i].req_level;
+                if (req != 0 && v->m.stats.level >= req) {
+                    fn_8002C8CC(x + 8, ty, 11, 24, &white, v->m.id * 3 + i + 0x321);
+                }
+                ty += 0x1C;
+            }
+            break;
+        case 1:
+            fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0xFE), 24.0f, 24.0f, alpha);
+            req = v->m.def->unk1A[12];
+            if (req != 0 && v->m.stats.level >= req) {
+                fn_800ABB84(0x35, (f32) (x + 0x14), (f32) (y + 0x11A), 24.0f, 24.0f, alpha);
+            }
+            ty = y + 0xF2;
+            for (i = 0; i < 2; i++) {
+                if (i == 0) {
+                    req = v->m.def->unk1A[8];
+                    if (req != 0 && v->m.stats.level >= req) {
+                        white.r = 0x80;
+                        white.g = 0x80;
+                        white.b = 0x10;
+                    } else {
+                        white.r = 0x80;
+                        white.g = 0x80;
+                        white.b = 0x80;
+                    }
+                    fn_8002C8CC(x + 0x20, ty, 10, 24, &white, v->m.id + 0x1AB);
+                } else {
+                    white.r = 0x80;
+                    white.g = 0x80;
+                    white.b = 0x10;
+                    req = v->m.def->unk1A[12];
+                    if (req != 0 && v->m.stats.level >= req) {
+                        fn_8002C8CC(x + 0x20, ty, 10, 24, &white, v->m.id + 0x266);
+                        white.r = 0x80;
+                        white.g = 0x80;
+                        white.b = 0x80;
+                    }
+                }
+                ty += 0x1C;
+            }
+            break;
+        case 2:
+            ty = y + 0xF2;
+            for (i = 0; i < 3; i++) {
+                if (v->m.stats.skill[i].id != SKILL_NONE) {
+                    fn_800ABB84(fn_8002B6D0(v->m.stats.skill[i].id), (f32) (x + 0x14), (f32) (ty + 0xC), 24.0f, 24.0f, alpha);
+                    if (fn_8002B6D0(v->m.stats.skill[i].id) != 0x41 && fn_8002B6D0(v->m.stats.skill[i].id) != 0x43) {
+                        fn_800AC410(0, (f32) (x + 0x20), (f32) (ty + 6), 18.0f, 18.0f, 4.0f, alpha, "\x81\x7C");
+                    } else {
+                        fn_800AC410(0, (f32) (x + 0x20), (f32) (ty + 6), 18.0f, 18.0f, 4.0f, alpha, "%d", v->m.stats.skill[i].uses);
+                    }
+                    fn_8002C8CC(x + 0x34, ty, 9, 24, &white, v->m.stats.skill[i].id + 0x552);
+                }
+                ty += 0x1C;
+            }
+            break;
+        }
+    }
+    lbl_80195DC4 += 1;
+    return 1;
+}
+
+void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
+{
+    HudQuad4 q;
+    int size;
+    int half;
+    GameTexImage** img;
+    f32 ua;
+    f32 va;
+    f32 ub;
+    f32 vb;
+    f32 left;
+    f32 right;
+    f32 top;
+    f32 bottom;
+    int i;
+    int acc_s;
+    int acc_h;
+    int acc_w;
+
+    fn_800A1998();
+    size = 0x10;
+    if (fn_8009D960() % 20 > 12) {
+        size = 0x12;
+    }
+    half = size / 2;
+    img = fn_8008FC84(0, 0, 7);
+    ua = 144.0f / (f32) (*img)->width;
+    ub = 160.0f / (f32) (*img)->width;
+    va = 48.0f / (f32) (*img)->height;
+    vb = 64.0f / (f32) (*img)->height;
+    q.flags = 0x806;
+    q.tag = 0x70;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0xD9D9D9DB;
+    q.unk8 = 9;
+    q.unk4 = 0;
+    q.flags |= 0x40000;
+    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) img, 0, 0, 0, 1, 1);
+    fn_8009FA6C((GfxPrim*) &q, 0);
+    fn_8009FAD4((GfxPrim*) &q, 2);
+    left = -320.0f + (f32) (x + w / 2 - half);
+    right = -320.0f + (f32) (size + (x + w / 2 - half));
+    bottom = -240.0f + (f32) (size + (y + h / 2 - half));
+    top = -240.0f + (f32) (y + h / 2 - half);
+    q.color.r = 0x80;
+    q.color.g = 0x80;
+    q.color.b = 0x80;
+    q.color.a = alpha;
+    acc_s = 0;
+    acc_h = 0;
+    acc_w = 0;
+    for (i = 0; i < 2; i++) {
+        if (mode == 0) {
+            if (i == 0) {
+                q.v[0].uv.u = ua;
+                q.v[0].uv.v = va;
+                q.v[1].uv.u = ub;
+                q.v[1].uv.v = va;
+                q.v[2].uv.u = ub;
+                q.v[2].uv.v = vb;
+                q.v[3].uv.u = ua;
+                q.v[3].uv.v = vb;
+            } else {
+                q.v[0].uv.u = ua;
+                q.v[0].uv.v = vb;
+                q.v[1].uv.u = ub;
+                q.v[1].uv.v = vb;
+                q.v[2].uv.u = ub;
+                q.v[2].uv.v = va;
+                q.v[3].uv.u = ua;
+                q.v[3].uv.v = va;
+            }
+            q.v[0].pos.x = left;
+            q.v[0].pos.y = -240.0f + (f32) (y - size + (acc_h + acc_s));
+            q.v[0].pos.z = 633.0f;
+            q.v[1].pos.x = right;
+            q.v[1].pos.y = q.v[0].pos.y;
+            q.v[1].pos.z = 633.0f;
+            q.v[2].pos.x = right;
+            q.v[2].pos.y = -240.0f + (f32) (y + (acc_h + acc_s));
+            q.v[2].pos.z = 633.0f;
+            q.v[3].pos.x = left;
+            q.v[3].pos.y = q.v[2].pos.y;
+            q.v[3].pos.z = 633.0f;
+        } else if (mode == 1) {
+            if (i == 0) {
+                q.v[0].uv.u = ub;
+                q.v[0].uv.v = va;
+                q.v[1].uv.u = ub;
+                q.v[1].uv.v = vb;
+                q.v[2].uv.u = ua;
+                q.v[2].uv.v = vb;
+                q.v[3].uv.u = ua;
+                q.v[3].uv.v = va;
+            } else {
+                q.v[0].uv.u = ub;
+                q.v[0].uv.v = vb;
+                q.v[1].uv.u = ub;
+                q.v[1].uv.v = va;
+                q.v[2].uv.u = ua;
+                q.v[2].uv.v = va;
+                q.v[3].uv.u = ua;
+                q.v[3].uv.v = vb;
+            }
+            q.v[0].pos.x = -320.0f + (f32) (x - size + (acc_w + acc_s));
+            q.v[0].pos.y = bottom;
+            q.v[0].pos.z = 633.0f;
+            q.v[1].pos.x = q.v[0].pos.x;
+            q.v[1].pos.y = top;
+            q.v[1].pos.z = 633.0f;
+            q.v[2].pos.x = -320.0f + (f32) (x + (acc_w + acc_s));
+            q.v[2].pos.y = top;
+            q.v[2].pos.z = 633.0f;
+            q.v[3].pos.x = q.v[2].pos.x;
+            q.v[3].pos.y = bottom;
+            q.v[3].pos.z = 633.0f;
+        }
+        fn_800A0C3C((GfxPrim*) &q);
+        acc_s += size;
+        acc_h += h;
+        acc_w += w;
+    }
+}
+
+void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color)
+{
+    Sprite2D s;
+
+    s.flags = 0x88000;
+    s.draw_count = 0;
+    s.blend = 0;
+    s.image = fn_8008FC84(group, index, 0);
+    s.u0 = 0.0f;
+    s.v0 = 0.0f;
+    s.v1 = 1.0f;
+    s.u1 = 1.0f;
+    s.color[2] = color->b;
+    s.color[1] = color->g;
+    s.color[0] = color->r;
+    s.color[3] = color->a;
+    s.x = -320.0f + (f32) (x + 4);
+    s.y = -240.0f + (f32) (y + 4);
+    s.w = (f32) (w - 8);
+    s.h = (f32) (h - 8);
+    fn_800ACAE4(a, color, (f32) x, (f32) y, (f32) w, (f32) h, s.h, s.w, s.y, s.x);
+    if ((group == 5 && index != 0x39) || (group == 1 && index != 0xBB)) {
+        fn_8002B1D4(&s);
+    }
+}
+
+void fn_80026A70(int x, int y, u8 alpha)
+{
+    Sprite2D s;
+    GameTexImage** img;
+    f32 w;
+    f32 h;
+
+    s.flags = 0x80000;
+    s.draw_count = 0;
+    s.blend = 0;
+    img = fn_8008FC84(0, 0, 7);
+    s.image = img;
+    w = (f32) (*img)->width;
+    h = (f32) (*img)->height;
+    s.u0 = 144.0f / w;
+    s.v0 = 224.0f / h;
+    s.u1 = 96.0f / w;
+    s.v1 = 256.0f / h;
+    s.color[0] = 0x80;
+    s.color[1] = 0x80;
+    s.color[2] = 0x80;
+    s.color[3] = alpha;
+    s.x = -320.0f + (f32) x;
+    s.y = -240.0f + (f32) y;
+    s.w = 48.0f;
+    s.h = 32.0f;
+    fn_8002B1D4(&s);
+}
+
+void fn_800269FC(HudMsgRef* w)
+{
+    GXColor color = { 0x80, 0x80, 0x80, 0x80 };
+
+    fn_800ACB0C(1, 75.0f, 197.0f, 490.0f, 85.0f, color.a);
+    fn_8002C2B0(0x50, 0xCA, 3, 0x14, 0x18, &color, w->msg);
+}
+
+int fn_80026718(u8* state)
+{
+    u32 held;
+
+    held = fn_80092C84(0, 1, 8);
+    held |= fn_80092C84(0, 1, 4);
+    held |= fn_80092C84(0, 1, 1);
+    held |= fn_80092C84(0, 1, 2);
+    held |= fn_80092C84(0, 1, 0x100);
+    held |= fn_80092C84(0, 1, 0x200);
+    held |= fn_80092C84(0, 1, 0x400);
+    held |= fn_80092C84(0, 1, 0x800);
+    held |= fn_80092C84(0, 1, 0x10);
+    held |= fn_80092C84(0, 1, 0x40);
+    held |= fn_80092C84(0, 1, 0x20);
+    held |= fn_80092C84(0, 1, 0x1000);
+    if (held != 0) {
+        switch (*state) {
+        case 0:
+            if (held == 8) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 1:
+            if (held == 8) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 2:
+            if (held == 4) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 3:
+            if (held == 4) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 4:
+            if (held == 1) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 5:
+            if (held == 2) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 6:
+            if (held == 1) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 7:
+            if (held == 2) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 8:
+            if (held == 0x200) {
+                *state = *state + 1;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 9:
+            if (held == 0x100) {
+                *state = 0xFF;
+            } else {
+                *state = 0;
+            }
+            break;
+        case 0xFF:
+            if (held != 0) {
+                *state = 0;
+            }
+            break;
+        }
+    }
+    return *state == 0xFF;
+}
+
