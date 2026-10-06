@@ -21,6 +21,37 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C5CC0(int x, int y, int row, int kind, int alpha)
+{
+    CardMenu* m = &lbl_801BFC00;
+    u8 cells[0x100];
+    u16 buf[0x100];
+    f32 sx;
+    f32 spacing;
+    f32 w;
+    int n;
+    int len;
+
+    n = fn_800ABBC4(0, 0x100, cells, "%10u", m->unk134C[kind]);
+    sx = 24.0f;
+    spacing = 0.0f;
+    w = (f32) n * sx + spacing;
+    if (w > 172.0f) {
+        f32 s = 172.0f / w;
+
+        sx *= s;
+        spacing *= s;
+    }
+    if (kind == 10) {
+        fn_80091A30(alpha, 0x65, (f32) (x + 0x80), (f32) (y + row * 0x1C + 0x26));
+    } else {
+        len = fn_800911B8(0x100, buf, 0x66);
+        len += fn_80090D1C(0x100 - len, &buf[len], 1, "%2d", row + 1);
+        fn_800918E0(alpha, len, buf, (f32) (x + 0x80), (f32) (y + row * 0x1C + 0x28));
+    }
+    fn_800AC2A4(0, alpha, n, cells, (f32) (x + 0x104), (f32) (y + row * 0x1C + 0x28), sx, -1.0f, spacing);
+}
+
 void fn_800C5910(u8 alpha)
 {
     GXColor c1;

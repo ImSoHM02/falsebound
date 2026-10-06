@@ -137,5 +137,6 @@ void fn_800C33F8(int id, int x, int y, int w, int h, u32 color);
 void fn_800C36D8(int slot, int x, int y, int w, int h, u32 color);
 void fn_800C551C(u8 alpha, u8 gray);
 void fn_800C5910(u8 alpha);
+void fn_800C5CC0(int x, int y, int row, int kind, int alpha);
 
 #endif /* GAME_UNIT_800C204C_H */
