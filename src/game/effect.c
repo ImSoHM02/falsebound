@@ -16,168 +16,563 @@ typedef struct PopupSort {
     Vec view;
 } PopupSort;
 
+/*
+ * Layout placeholders for the unit's data in front of the code's own objects (to be split into the real objects by the
+ * workers who match their users, then replaced by typed definitions):
+ *  - .rodata 0x8017A6C0..0x8017A8C4: the file-scope tables and strings (three u8 tables, ten Shift-JIS menu strings, the
+ *    command table's constants), then the aggregate templates of the functions after fn_800AD6E4 in reverse function
+ *    order. Everything the code reaches through the unit's pool anchor (0x8017A6C0) has its offset from here.
+ *  - .data 0x8018C3E8: a 0x150 byte table of 12 byte records {u16, u16, const char*, u16, u16} (command menu entries:
+ *    bit mask, flags, name, message index); the first jump tables follow it.
+ * Their bytes are the original's .rodata contents (the .data table holds pointers and is left zero here).
+ */
+static const u8 effect_rodata_head[0x204] = {
+    0x01, 0x00, 0x02, 0x00, 0x0C, 0x13, 0x0F, 0x52, 0x06, 0x07, 0x06, 0x0B, 0x09, 0x35, 0x05, 0x0E,
+    0x41, 0x4A, 0x45, 0x86, 0x6E, 0x87, 0x50, 0x4F, 0x4E, 0x12, 0x1E, 0x1C, 0x4C, 0xB0, 0x4D, 0x00,
+    0x00, 0xAC, 0xAD, 0x02, 0x85, 0x24, 0x8C, 0x30, 0x9A, 0x9B, 0x9C, 0xA0, 0x82, 0xB1, 0x82, 0xA4,
+    0x82, 0xB0, 0x82, 0xAB, 0x00, 0x00, 0x00, 0x00, 0x83, 0x58, 0x83, 0x79, 0x83, 0x56, 0x83, 0x83,
+    0x83, 0x8B, 0x00, 0x00, 0x83, 0x41, 0x83, 0x43, 0x83, 0x65, 0x83, 0x80, 0x00, 0x00, 0x00, 0x00,
+    0x82, 0xB6, 0x82, 0xE5, 0x82, 0xA4, 0x82, 0xD9, 0x82, 0xA4, 0x00, 0x00, 0x82, 0xC9, 0x82, 0xB0,
+    0x82, 0xE9, 0x00, 0x00, 0x82, 0xDA, 0x82, 0xA4, 0x82, 0xAC, 0x82, 0xE5, 0x00, 0x00, 0x00, 0x00,
+    0x83, 0x45, 0x83, 0x46, 0x83, 0x43, 0x83, 0x67, 0x00, 0x00, 0x00, 0x00, 0x82, 0xE0, 0x82, 0xC7,
+    0x82, 0xE9, 0x00, 0x00, 0x82, 0xDD, 0x82, 0xE9, 0x00, 0x00, 0x00, 0x00, 0x82, 0xD6, 0x82, 0xF1,
+    0x82, 0xB1, 0x82, 0xA4, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00,
+    0x47, 0xC3, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x1C, 0xFF, 0x2D, 0x00, 0x00, 0x00, 0x5F, 0xFF, 0x00, 0x02, 0xFF, 0x00, 0x00,
+    0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x1C, 0xFF, 0x2D, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x02, 0xFF, 0x00, 0x00, 0x00, 0x04,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x49, 0x0F, 0xDB, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x41, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x42, 0x70, 0x00, 0x00, 0xC2, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0x70, 0x00, 0x00,
+    0x42, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0xBE, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x10, 0x16, 0x10, 0x19, 0x10, 0x20, 0x10, 0x22, 0x10, 0x29, 0x10, 0x2B, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x7F, 0x7F, 0xFF, 0xFF, 0x7F, 0x7F, 0xFF, 0xFF, 0x7F, 0x7F, 0xFF, 0xFF,
+    0xFF, 0x7F, 0xFF, 0xFF, 0xFF, 0x7F, 0xFF, 0xFF, 0xFF, 0x7F, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00,
+    0x3F, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xC3, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x43, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x43, 0xA0, 0x00, 0x00, 0xC3, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x0A, 0x14, 0x05, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x80, 0x80, 0x80, 0x00, 0x01, 0x00, 0x00, 0x80, 0x00, 0x01, 0x00, 0x00, 0x80, 0x00, 0x01,
+    0x00, 0x00, 0x80, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00, 0x01, 0x80, 0x80, 0x00, 0x00, 0x03, 0xFF,
+    0xFF, 0xFF, 0x00, 0x02, 0x80, 0x80, 0x80, 0x00, 0x80, 0x80, 0x80, 0x00, 0x00, 0x80, 0x00, 0x00,
+    0x00, 0x00, 0x30, 0x00, 0x80, 0x80, 0x80, 0x00, 0x40, 0x80, 0x80, 0x00, 0x80, 0x40, 0x40, 0x00,
+    0x00, 0x00, 0x30, 0x00, 0x80, 0x80, 0x80, 0x00, 0x40, 0x80, 0x80, 0x00, 0x80, 0x40, 0x40, 0x00,
+    0x80, 0x80, 0x00, 0x00, 0x80, 0x80, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x80, 0x80, 0x80, 0x00, 0x80, 0x80, 0x80, 0x00, 0x80, 0x80, 0x80, 0x00, 0x00, 0x80, 0x00, 0x80,
+    0x80, 0x00, 0x00, 0x80,
+};
+
+static u8 effect_data_head[0x150] = { 0 };
+
 BattleState lbl_801BF7E0;
 
-/* @fn fn_800ACDB8 */
-s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag)
+/* @fn fn_800AE710 */
+s32 fn_800AE710(s32 side, s32 slot)
 {
-    s32 side;
-    s32 mon;
-
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80097550(fn_800AE52C(side, mon), life, blend, color_from, color_to, part_mask, flag);
-    }
-    return 0;
-}
-
-/* @fn fn_800ACE40 */
-s32 fn_800ACE40(s32 mask, s32 index, Vec* out)
-{
-    s32 side;
-    s32 mon;
-
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_8009575C(fn_800AE52C(side, mon), index, out);
-    }
-    return 0;
-}
-
-/* @fn fn_800ACEB0 */
-s32 fn_800ACEB0(s32 mask, s32 index, s32 value)
-{
-    s32 side;
-    s32 mon;
-
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095844(fn_800AE52C(side, mon), index, value);
-    }
-    return 0;
-}
-
-/* @fn fn_800ACF20 */
-s32 fn_800ACF20(s32 mask, Vec* rot)
-{
-    s32 side;
-    s32 mon;
-
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095B90(fn_800AE52C(side, mon), rot);
-    }
-    return 0;
-}
-
-/* @fn fn_800ACF80 */
-s32 fn_800ACF80(s32 mask, Vec* out)
-{
-    s32 side;
-    s32 mon;
-
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095C14(fn_800AE52C(side, mon), out);
-    }
-    return 0;
-}
-
-/* @fn fn_800ACFE0 */
-s32 fn_800ACFE0(s32 mask, Vec* out)
-{
-    Vec v;
-    s32 side;
-    s32 mon;
-    s32 n = 0;
-
-    if (out == NULL) {
-        return 0;
-    }
-    out->x = out->y = out->z = 0.0f;
-    while (fn_800AE47C(&mask, &side, &mon) != 0) {
-        if (fn_80095CF8(fn_800AE52C(side, mon), &v) != 0) {
-            n++;
-            out->x += v.x;
-            out->y += v.y;
-            out->z += v.z;
-        }
-    }
-    if (n == 0) {
-        return 0;
-    }
-    out->x /= (f32) n;
-    out->y /= (f32) n;
-    out->z /= (f32) n;
-    return 1;
-}
-
-/* @fn fn_800AD120 */
-s32 fn_800AD120(s32 mask, Vec* out)
-{
-    s32 side;
-    s32 mon;
-
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095CF8(fn_800AE52C(side, mon), out);
-    }
-    return 0;
-}
-
-/* @fn fn_800AD180 */
-s32 fn_800AD180(s32 mask, Vec* out)
-{
-    Vec v;
-    s32 side;
-    s32 mon;
-
-    fn_800A2ACC(&lbl_801BF7E0.look_dir, &v);
-    v.y += 3.1415927f;
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_800AD20C(side, mon, &v, out);
-    }
-    return 1;
-}
-
-/* @fn effect_dead_neg_one */
-/* Stand-in (fakematch class): the pool of the original has -1.0f between pi (fn_800AD180) and 0.5f (fn_800AD20C), from
- * code the linker dropped or that the compiler removed. Unreferenced here; the linker drops it as well. */
-f32 effect_dead_neg_one(f32 x)
-{
-    return x * -1.0f;
-}
-
-/* @fn fn_800AD20C */
-s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out)
-{
-    Mtx m;
-    Vec off;
-    Vec rot_local;
-    s32 slot;
+    BattleState* b = &lbl_801BF7E0;
 
     if (side < 0 || side >= BATTLE_SIDES) {
         return 0;
     }
+    if (slot < 0 || slot >= 8) {
+        return 0;
+    }
+    b->side[side].army_slot = slot;
+    return 1;
+}
+
+/* @fn fn_800AE6DC */
+s32 fn_800AE6DC(s32 side)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if (side < 0 || side >= BATTLE_SIDES) {
+        return -1;
+    }
+    return b->side[side].army_slot;
+}
+
+/* @fn fn_800AE6AC */
+s32 fn_800AE6AC(s32 side)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if (side < 0 || side >= BATTLE_SIDES) {
+        return 0;
+    }
+    return b->side[side].unk104;
+}
+
+/* @fn fn_800AE69C */
+u8 fn_800AE69C(void)
+{
+    return lbl_801BF7E0.unk415;
+}
+
+/* @fn fn_800AE63C */
+s32 fn_800AE63C(s32 side, s32 value)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if (side < 0 || side >= BATTLE_SIDES) {
+        return 0;
+    }
+    if (value < 0 || value >= 2) {
+        return 0;
+    }
+    b->side[side].flag_b0 = value == 1;
+    return 1;
+}
+
+/* @fn fn_800AE5FC */
+s32 fn_800AE5FC(s32 side)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if (side < 0 || side >= BATTLE_SIDES) {
+        return -1;
+    }
+    return b->side[side].flag_b0 != 0;
+}
+
+/* @fn fn_800AE578 */
+void fn_800AE578(s32 flags)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if (flags & 0x10) {
+        b->side[0].model_slot[0] = 0;
+        b->side[0].model_slot[1] = 1;
+        b->side[0].model_slot[2] = 2;
+        b->side[1].model_slot[0] = 3;
+        b->side[1].model_slot[1] = 4;
+        b->side[1].model_slot[2] = 5;
+        return;
+    }
+    b->side[1].model_slot[0] = b->side[1].army_slot + 8;
+    b->side[0].model_slot[0] = b->side[0].army_slot;
+    b->side[0].model_slot[1] = 0x10;
+    b->side[0].model_slot[2] = 0x11;
+    b->side[1].model_slot[1] = 0x12;
+    b->side[1].model_slot[2] = 0x13;
+}
+
+/* @fn fn_800AE52C */
+s32 fn_800AE52C(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if (side < 0 || side >= BATTLE_SIDES) {
+        return -1;
+    }
     if (mon < 0 || mon >= BATTLE_MONSTERS) {
+        return -1;
+    }
+    return b->side[side].model_slot[mon];
+}
+
+/* @fn fn_800AE47C */
+s32 fn_800AE47C(s32* mask, s32* side, s32* mon)
+{
+    s32 shift;
+    s32 bits;
+    s32 bit;
+    s32 i;
+    s32 j;
+
+    if (mask == NULL || side == NULL || mon == NULL) {
         return 0;
     }
-    slot = fn_800AE52C(side, mon);
-    if (fn_800AD378(side, mon, out) == 0) {
+    bits = *mask;
+    if (bits == 0) {
         return 0;
     }
-    if (rot == NULL) {
-        if (fn_80095C14(slot, &rot_local) == 0) {
+    for (i = 0, shift = 0; i < BATTLE_SIDES; i++, shift += 8) {
+        for (j = 0; j < BATTLE_MONSTERS; j++) {
+            bit = 1 << j;
+
+            if (bits & (bit << shift)) {
+                if (side != NULL) {
+                    *side = i;
+                }
+                if (mon != NULL) {
+                    *mon = j;
+                }
+                *mask &= ~(bit << (i * 8));
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* @fn fn_800AE398 */
+s32 fn_800AE398(s32 flags, s32 side, s32 mon)
+{
+    s32 i;
+
+    if ((flags & 1) && fn_800B799C(side, mon) == 0) {
+        return 0;
+    }
+    if ((flags & 2) && fn_800B7960(side, mon) == 0) {
+        return 0;
+    }
+    for (i = 0; i < 7; i++) {
+        if ((flags & (1 << (i + 3))) && fn_800B791C(side, mon, i) == 0) {
             return 0;
         }
-        rot = &rot_local;
     }
-    if (fn_800A5828(fn_8009A25C(slot), (f32*) &off) == 0) {
+    if ((flags & 0x400) && fn_800B786C(side, mon) == 0) {
         return 0;
     }
-    off.x = 0.0f;
-    off.y *= 0.5f;
-    off.z *= 0.5f;
-    fn_800A28F4(m, rot);
-    PSMTXMultVec(m, &off, &off);
-    out->x += off.x;
-    out->y += off.y;
-    out->z += off.z;
     return 1;
+}
+
+/* @fn fn_800AE304 */
+s32 fn_800AE304(s32 flags, s32 mask)
+{
+    s32 side;
+    s32 mon;
+    s32 result = 0;
+
+    while (fn_800AE47C(&mask, &side, &mon) != 0) {
+        if (fn_800AE398(flags, side, mon) != 0) {
+            result |= (1 << mon) << (side * 8);
+        }
+    }
+    return result;
+}
+
+/* @fn fn_800AE1F0 */
+s32 fn_800AE1F0(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age_max, s32 hold)
+{
+    BattlePopup* p = lbl_801BF7E0.popup;
+    s32 i;
+
+    if (slot < 0 || slot >= 0x14) {
+        return 0;
+    }
+    if (kind < 0 || kind >= BATTLE_POPUP_FREE) {
+        return 0;
+    }
+    for (i = 0; i < BATTLE_POPUPS; i++, p++) {
+        if (p->kind == BATTLE_POPUP_FREE) {
+            s32 d;
+            s32 h;
+
+            p->shown = 0;
+            p->target = target;
+            d = 1;
+            if (duration > 1) {
+                d = duration;
+            }
+            p->step = (d + target - 1) / d;
+            p->age = 0;
+            h = 1;
+            if (age_max > 1) {
+                h = age_max;
+            }
+            p->age_max = h;
+            h = 1;
+            if (hold > 1) {
+                h = hold;
+            }
+            p->hold = p->hold_initial = h;
+            p->delay = delay;
+            p->row = fn_800AE140(slot);
+            p->model_slot = slot;
+            p->kind = kind;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* @fn fn_800AE140 */
+s32 fn_800AE140(s32 slot)
+{
+    BattlePopup* p = lbl_801BF7E0.popup;
+    s32 count = 0;
+    s32 i;
+
+    for (i = 0; i < BATTLE_POPUPS; i++, p++) {
+        if (p->kind != BATTLE_POPUP_FREE && p->model_slot == slot) {
+            if (p->kind == 5) {
+                count++;
+            }
+            count++;
+        }
+    }
+    return count;
+}
+
+/* @fn fn_800AE080 */
+s32 fn_800AE080(void)
+{
+    s32 active = 0;
+    s32 i;
+    s32 cur;
+    s32 limit;
+    BattlePopup* p = lbl_801BF7E0.popup;
+    s32 next;
+
+    for (i = 0; i < BATTLE_POPUPS; i++, p++) {
+        if (p->kind != BATTLE_POPUP_FREE) {
+            limit = p->target;
+            cur = p->shown;
+            if (cur < limit) {
+                next = cur + p->step;
+                if (next < limit) {
+                    limit = next;
+                }
+                p->shown = limit;
+            } else if (p->age >= p->age_max) {
+                if (p->delay != 0) {
+                    p->delay--;
+                } else if (p->hold != 0) {
+                    p->hold--;
+                } else {
+                    p->kind = BATTLE_POPUP_FREE;
+                }
+            }
+            if (p->age < p->age_max) {
+                p->age++;
+            }
+            active = 1;
+        }
+    }
+    return active;
+}
+
+/* @fn fn_800ADE38 */
+void fn_800ADE38(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+    MtxPtr view;
+    BattlePopup* p = b->popup;
+    s32 n;
+    s32 i;
+    s32 j;
+
+    PopupSort e[BATTLE_POPUPS];
+    s32 rank[BATTLE_POPUPS];
+    Vec pos;
+
+    view = HSD_CObjGetViewingMtxPtrDirect(fn_800944B4(0));
+    n = 0;
+    for (i = 0; i < BATTLE_POPUPS; i++, p++) {
+        if (p->kind != BATTLE_POPUP_FREE && fn_80095CF8(p->model_slot, &pos) != 0
+            && fn_800A2768(&pos, view, &e[n].view, NULL) != 0) {
+            *(s32*) ((u8*) e + n * 16) = i;
+            n++;
+        }
+    }
+    for (i = 0; i < n; i++) {
+        rank[i] = 0;
+    }
+    for (i = 0; i < n - 1; i++) {
+        for (j = i + 1; j < n; j++) {
+            if (e[i].view.z > e[j].view.z) {
+                rank[i]++;
+            } else {
+                rank[j]++;
+            }
+        }
+    }
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++) {
+            if (i == rank[j]) {
+                fn_800AD6E4(&b->popup[e[j].index], &e[j].view);
+            }
+        }
+    }
+}
+
+/* @fn fn_800AD6E4 */
+void fn_800AD6E4(BattlePopup* p, Vec* pos)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 n;
+    s32 count;
+    s32 sx;
+    s32 sy;
+    s32 y;
+    s32 left;
+    u8 a;
+
+    GXColor col = { 0x80, 0x80, 0x80, 0x80 };
+    u16 buf[0x100];
+    u16 buf2[0x100];
+
+    if (p == NULL || pos == NULL) {
+        return;
+    }
+    switch (p->kind) {
+    case 0:
+        count = n = fn_800911B8(0x100, buf, 0x41);
+        break;
+    case 1:
+        count = n = fn_800911B8(0x100, buf, 0x42);
+        break;
+    case 2:
+        count = n = fn_800911B8(0x100, buf, 0x43);
+        break;
+    case 3:
+        count = n = fn_800911B8(0x100, buf, 0x44);
+        break;
+    case 7:
+    case 8:
+    case 9:
+    case 10: {
+        u16 code = fn_80091B60() | 0x2000;
+
+        count = 0;
+        buf[count++] = code;
+        buf[count++] = code;
+        count += fn_800911B8(0x100 - count, buf + count, p->kind + 0x3E);
+        n = count;
+        break;
+    }
+    case 11:
+    case 12:
+    case 13: {
+        u16 code = fn_80091B60() | 0x2000;
+
+        count = 0;
+        buf[count++] = code;
+        buf[count++] = code;
+        count += fn_800911B8(0x100 - count, buf + count, p->kind + 0x3F);
+        n = count;
+        break;
+    }
+    default:
+        n = fn_80090D1C(0x100, buf, 0, "%d", p->target);
+        if (n == 0) {
+            return;
+        }
+        count = fn_80090D1C(0x100, buf, 0, "%*d", n, p->shown);
+        if (count == 0) {
+            return;
+        }
+        break;
+    }
+    sx = (s32) ((633.0f * pos->x) / -pos->z);
+    sy = (s32) ((633.0f * pos->y) / pos->z);
+    sx = (s32) ((f32) sx + 320.0f);
+    sy = (s32) ((f32) sy + 240.0f);
+    left = sx - (n * 12) / 2;
+    y = sy - 12 - p->row * 24;
+    n = (s32) (624.0f - (f32) (n * 12));
+    if ((left > 16 ? left : 16) < n) {
+        n = left > 16 ? left : 16;
+    }
+    if ((y > 16 ? y : 16) < 0x1B8) {
+        y = y > 16 ? y : 16;
+    } else {
+        y = 0x1B8;
+    }
+    a = (p->age << 7) / p->age_max;
+    if (a >= 0x80) {
+        a = (p->hold << 7) / p->hold_initial;
+    }
+    col.a = a;
+    switch (p->kind) {
+    case 1:
+        fn_800ABB84(0x37, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, a);
+        col.r = col.g = 0x60;
+        break;
+    case 2:
+        fn_800ABB84(0x3C, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, a);
+        break;
+    case 5: {
+        s32 x2;
+        s32 y2;
+        s32 w;
+
+        w = fn_800911B8(0x100, buf2, 0x49) * 12;
+        y2 = y - 0x14;
+        left = sx - w / 2;
+        x2 = (s32) (624.0f - (f32) w);
+        if ((left > 16 ? left : 16) < x2) {
+            x2 = left > 16 ? left : 16;
+        }
+        if ((y2 > 16 ? y2 : 16) < 0x1B8) {
+            y2 = y2 > 16 ? y2 : 16;
+        } else {
+            y2 = 0x1B8;
+        }
+        if (p->target != 0) {
+            col.g = 0x80 - (p->shown << 7) / p->target;
+        }
+        col.b = 0;
+        fn_800919C4(&col, 0x49, (f32) x2, (f32) y2, -1.0f, -1.0f, 0.0f);
+        break;
+    }
+    case 6:
+        col.r = col.b = 0;
+        break;
+    case 7: {
+        s32 icon = 0x28;
+
+        if (b->icon_style < 0) {
+            icon = 0x30;
+        }
+        fn_800ABB84(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        col.g = 0;
+        break;
+    }
+    case 8: {
+        s32 icon = 0x29;
+
+        if (b->icon_style < 0) {
+            icon = 0x31;
+        }
+        fn_800ABB84(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        col.b = 0;
+        break;
+    }
+    case 9: {
+        s32 icon = 0x2A;
+
+        if (b->icon_style < 0) {
+            icon = 0x32;
+        }
+        fn_800ABB84(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        col.r = col.b = 0x60;
+        break;
+    }
+    case 10: {
+        s32 icon = 0x2B;
+
+        if (b->icon_style < 0) {
+            icon = 0x33;
+        }
+        fn_800ABB84(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        col.r = col.g = col.b = 0x20;
+        break;
+    }
+    case 11:
+        col.r = col.g = 0x40;
+        break;
+    case 12:
+        col.g = col.b = 0x40;
+        break;
+    case 13:
+        col.r = col.g = col.b = 0x20;
+        break;
+    }
+    fn_80091810(&col, count, buf, (f32) n, (f32) y, -1.0f, -1.0f, 0.0f);
+}
+
+/* @fn fn_800AD684 */
+s32 fn_800AD684(s32 side, s32 mon)
+{
+    Vec pos;
+
+    if (fn_800AD378(side, mon, &pos) != 0) {
+        return fn_80095C74(fn_800AE52C(side, mon), &pos);
+    }
+    return 0;
 }
 
 /* @fn fn_800AD378 */
@@ -248,333 +643,165 @@ s32 fn_800AD378(s32 side, s32 mon, Vec* out)
     return 1;
 }
 
-/* @fn fn_800AD684 */
-s32 fn_800AD684(s32 side, s32 mon)
+/* @fn fn_800AD20C */
+s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out)
 {
-    Vec pos;
+    Mtx m;
+    Vec off;
+    Vec rot_local;
+    s32 slot;
 
-    if (fn_800AD378(side, mon, &pos) != 0) {
-        return fn_80095C74(fn_800AE52C(side, mon), &pos);
-    }
-    return 0;
-}
-
-/* @fn fn_800ADE38 */
-void fn_800ADE38(void)
-{
-    BattlePopup* p = lbl_801BF7E0.popup;
-    PopupSort e[BATTLE_POPUPS];
-    s32 rank[BATTLE_POPUPS];
-    Vec pos;
-    MtxPtr view;
-    s32 n;
-    s32 i;
-    s32 j;
-    s32 k;
-
-    view = HSD_CObjGetViewingMtxPtrDirect(fn_800944B4(0));
-    n = 0;
-    for (i = 0; i < BATTLE_POPUPS; i++, p++) {
-        if (p->kind != BATTLE_POPUP_FREE && fn_80095CF8(p->model_slot, &pos) != 0
-            && fn_800A2768(&pos, view, &e[n].view, NULL) != 0) {
-            e[n].index = i;
-            n++;
-        }
-    }
-    for (i = 0; i < n; i++) {
-        rank[i] = 0;
-    }
-    for (i = 0; i < n - 1; i++) {
-        for (j = i + 1; j < n; j++) {
-            if (e[i].view.z > e[j].view.z) {
-                rank[i]++;
-            } else {
-                rank[j]++;
-            }
-        }
-    }
-    for (k = 0; k < n; k++) {
-        for (j = 0; j < n; j++) {
-            if (k == rank[j]) {
-                fn_800AD6E4(&lbl_801BF7E0.popup[e[j].index], &e[j].view);
-            }
-        }
-    }
-}
-
-/* @fn fn_800AE080 */
-s32 fn_800AE080(void)
-{
-    BattlePopup* p = lbl_801BF7E0.popup;
-    s32 active = 0;
-    s32 i;
-
-    for (i = 0; i < BATTLE_POPUPS; i++, p++) {
-        if (p->kind != BATTLE_POPUP_FREE) {
-            s16 limit = p->target;
-            s16 cur = p->shown;
-
-            if (cur < limit) {
-                s16 next = cur + p->step;
-
-                if (next < limit) {
-                    limit = next;
-                }
-                p->shown = limit;
-            } else if (p->age >= p->age_max) {
-                if (p->delay != 0) {
-                    p->delay--;
-                } else if (p->hold != 0) {
-                    p->hold--;
-                } else {
-                    p->kind = BATTLE_POPUP_FREE;
-                }
-            }
-            if (p->age < p->age_max) {
-                p->age++;
-            }
-            active = 1;
-        }
-    }
-    return active;
-}
-
-/* @fn fn_800AE140 */
-s32 fn_800AE140(s32 slot)
-{
-    BattlePopup* p = lbl_801BF7E0.popup;
-    s32 count = 0;
-    s32 i;
-
-    for (i = 0; i < BATTLE_POPUPS; i++, p++) {
-        if (p->kind != BATTLE_POPUP_FREE && p->model_slot == slot) {
-            if (p->kind == 5) {
-                count++;
-            }
-            count++;
-        }
-    }
-    return count;
-}
-
-/* @fn fn_800AE1F0 */
-s32 fn_800AE1F0(s32 kind, s32 slot, u16 target, s32 duration, s8 delay, s8 age_max, s8 hold)
-{
-    BattlePopup* p = lbl_801BF7E0.popup;
-    s32 i;
-
-    if (slot < 0 || slot >= 0x14) {
+    if (side < 0 || side >= BATTLE_SIDES) {
         return 0;
     }
-    if (kind < 0 || kind >= BATTLE_POPUP_FREE) {
+    if (mon < 0 || mon >= BATTLE_MONSTERS) {
         return 0;
     }
-    for (i = 0; i < BATTLE_POPUPS; i++, p++) {
-        if (p->kind == BATTLE_POPUP_FREE) {
-            s32 d;
-            s32 h;
-
-            p->shown = 0;
-            p->target = target;
-            d = 1;
-            if (duration > 1) {
-                d = duration;
-            }
-            p->step = (d + target - 1) / d;
-            p->age = 0;
-            h = 1;
-            if (age_max > 1) {
-                h = age_max;
-            }
-            p->age_max = h;
-            h = 1;
-            if (hold > 1) {
-                h = hold;
-            }
-            p->hold = p->hold_initial = h;
-            p->delay = delay;
-            p->row = fn_800AE140(slot);
-            p->model_slot = slot;
-            p->kind = kind;
-            return 1;
-        }
+    slot = fn_800AE52C(side, mon);
+    if (fn_800AD378(side, mon, out) == 0) {
+        return 0;
     }
-    return 0;
+    if (rot == NULL) {
+        if (fn_80095C14(slot, &rot_local) == 0) {
+            return 0;
+        }
+        rot = &rot_local;
+    }
+    if (fn_800A5828(fn_8009A25C(slot), (f32*) &off) == 0) {
+        return 0;
+    }
+    off.x = 0.0f;
+    off.y *= 0.5f;
+    off.z *= 0.5f;
+    fn_800A28F4(m, rot);
+    PSMTXMultVec(m, &off, &off);
+    out->x += off.x;
+    out->y += off.y;
+    out->z += off.z;
+    return 1;
 }
 
-/* @fn fn_800AE304 */
-s32 fn_800AE304(s32 flags, s32 mask)
+/* @fn effect_dead_neg_one */
+/* Stand-in (fakematch class): the pool of the original has -1.0f between pi (fn_800AD180) and 0.5f (fn_800AD20C), from
+ * code the linker dropped or that the compiler removed. Unreferenced here; the linker drops it as well. */
+f32 effect_dead_neg_one(f32 x)
+{
+    return x * -1.0f;
+}
+
+/* @fn fn_800AD180 */
+s32 fn_800AD180(s32 mask, Vec* out)
+{
+    Vec v;
+    s32 side;
+    s32 mon;
+
+    fn_800A2ACC(&lbl_801BF7E0.look_dir, &v);
+    v.y += 3.1415927f;
+    if (fn_800AE47C(&mask, &side, &mon) != 0) {
+        return fn_800AD20C(side, mon, &v, out);
+    }
+    return 1;
+}
+
+/* @fn fn_800AD120 */
+s32 fn_800AD120(s32 mask, Vec* out)
 {
     s32 side;
     s32 mon;
-    s32 result = 0;
 
-    while (fn_800AE47C(&mask, &side, &mon) != 0) {
-        if (fn_800AE398(flags, side, mon) != 0) {
-            result |= (1 << mon) << (side * 8);
-        }
-    }
-    return result;
-}
-
-/* @fn fn_800AE398 */
-s32 fn_800AE398(s32 flags, s32 side, s32 mon)
-{
-    s32 i;
-
-    if ((flags & 1) && fn_800B799C(side, mon) == 0) {
-        return 0;
-    }
-    if ((flags & 2) && fn_800B7960(side, mon) == 0) {
-        return 0;
-    }
-    for (i = 0; i < 7; i++) {
-        if ((flags & (1 << (i + 3))) && fn_800B791C(side, mon, i) == 0) {
-            return 0;
-        }
-    }
-    if ((flags & 0x400) && fn_800B786C(side, mon) == 0) {
-        return 0;
-    }
-    return 1;
-}
-
-/* @fn fn_800AE47C */
-s32 fn_800AE47C(s32* mask, s32* side, s32* mon)
-{
-    s32 bits;
-    s32 i;
-    s32 j;
-    s32 shift;
-
-    if (mask == NULL || side == NULL || mon == NULL) {
-        return 0;
-    }
-    bits = *mask;
-    if (bits == 0) {
-        return 0;
-    }
-    shift = 0;
-    for (i = 0; i < BATTLE_SIDES; i++, shift += 8) {
-        for (j = 0; j < BATTLE_MONSTERS; j++) {
-            s32 bit = 1 << j;
-
-            if (bits & (bit << shift)) {
-                if (side != NULL) {
-                    *side = i;
-                }
-                if (mon != NULL) {
-                    *mon = j;
-                }
-                *mask &= ~(bit << (i * 8));
-                return 1;
-            }
-        }
+    if (fn_800AE47C(&mask, &side, &mon) != 0) {
+        return fn_80095CF8(fn_800AE52C(side, mon), out);
     }
     return 0;
 }
 
-/* @fn fn_800AE52C */
-s32 fn_800AE52C(s32 side, s32 mon)
+/* @fn fn_800ACFE0 */
+s32 fn_800ACFE0(s32 mask, Vec* out)
 {
-    BattleState* b = &lbl_801BF7E0;
+    Vec v;
+    s32 side;
+    s32 mon;
+    s32 n = 0;
 
-    if (side < 0 || side >= BATTLE_SIDES) {
-        return -1;
-    }
-    if (mon < 0 || mon >= BATTLE_MONSTERS) {
-        return -1;
-    }
-    return b->side[side].model_slot[mon];
-}
-
-/* @fn fn_800AE578 */
-void fn_800AE578(s32 flags)
-{
-    BattleState* b = &lbl_801BF7E0;
-
-    if (flags & 0x10) {
-        b->side[0].model_slot[0] = 0;
-        b->side[0].model_slot[1] = 1;
-        b->side[0].model_slot[2] = 2;
-        b->side[1].model_slot[0] = 3;
-        b->side[1].model_slot[1] = 4;
-        b->side[1].model_slot[2] = 5;
-        return;
-    }
-    b->side[0].model_slot[1] = 0x10;
-    b->side[0].model_slot[0] = b->side[0].army_slot;
-    b->side[0].model_slot[2] = 0x11;
-    b->side[1].model_slot[0] = b->side[1].army_slot + 8;
-    b->side[1].model_slot[1] = 0x12;
-    b->side[1].model_slot[2] = 0x13;
-}
-
-/* @fn fn_800AE5FC */
-s32 fn_800AE5FC(s32 side)
-{
-    BattleState* b = &lbl_801BF7E0;
-
-    if (side < 0 || side >= BATTLE_SIDES) {
-        return -1;
-    }
-    return b->side[side].flag_b0 != 0;
-}
-
-/* @fn fn_800AE63C */
-s32 fn_800AE63C(s32 side, s32 value)
-{
-    BattleState* b = &lbl_801BF7E0;
-
-    if (side < 0 || side >= BATTLE_SIDES) {
+    if (out == NULL) {
         return 0;
     }
-    if (value < 0 || value >= 2) {
+    out->x = out->y = out->z = 0.0f;
+    while (fn_800AE47C(&mask, &side, &mon) != 0) {
+        if (fn_80095CF8(fn_800AE52C(side, mon), &v) != 0) {
+            n++;
+            out->x += v.x;
+            out->y += v.y;
+            out->z += v.z;
+        }
+    }
+    if (n == 0) {
         return 0;
     }
-    b->side[side].flag_b0 = value == 1;
+    out->x /= (f32) n;
+    out->y /= (f32) n;
+    out->z /= (f32) n;
     return 1;
 }
 
-/* @fn fn_800AE69C */
-u8 fn_800AE69C(void)
+/* @fn fn_800ACF80 */
+s32 fn_800ACF80(s32 mask, Vec* out)
 {
-    return lbl_801BF7E0.unk415;
+    s32 side;
+    s32 mon;
+
+    if (fn_800AE47C(&mask, &side, &mon) != 0) {
+        return fn_80095C14(fn_800AE52C(side, mon), out);
+    }
+    return 0;
 }
 
-/* @fn fn_800AE6AC */
-s32 fn_800AE6AC(s32 side)
+/* @fn fn_800ACF20 */
+s32 fn_800ACF20(s32 mask, Vec* rot)
 {
-    BattleState* b = &lbl_801BF7E0;
+    s32 side;
+    s32 mon;
 
-    if (side < 0 || side >= BATTLE_SIDES) {
-        return 0;
+    if (fn_800AE47C(&mask, &side, &mon) != 0) {
+        return fn_80095B90(fn_800AE52C(side, mon), rot);
     }
-    return b->side[side].unk104;
+    return 0;
 }
 
-/* @fn fn_800AE6DC */
-s32 fn_800AE6DC(s32 side)
+/* @fn fn_800ACEB0 */
+s32 fn_800ACEB0(s32 mask, s32 index, s32 value)
 {
-    BattleState* b = &lbl_801BF7E0;
+    s32 side;
+    s32 mon;
 
-    if (side < 0 || side >= BATTLE_SIDES) {
-        return -1;
+    if (fn_800AE47C(&mask, &side, &mon) != 0) {
+        return fn_80095844(fn_800AE52C(side, mon), index, value);
     }
-    return b->side[side].army_slot;
+    return 0;
 }
 
-/* @fn fn_800AE710 */
-s32 fn_800AE710(s32 side, s32 slot)
+/* @fn fn_800ACE40 */
+s32 fn_800ACE40(s32 mask, s32 index, Vec* out)
 {
-    BattleState* b = &lbl_801BF7E0;
+    s32 side;
+    s32 mon;
 
-    if (side < 0 || side >= BATTLE_SIDES) {
-        return 0;
+    if (fn_800AE47C(&mask, &side, &mon) != 0) {
+        return fn_8009575C(fn_800AE52C(side, mon), index, out);
     }
-    if (slot < 0 || slot >= 8) {
-        return 0;
-    }
-    b->side[side].army_slot = slot;
-    return 1;
+    return 0;
 }
+
+/* @fn fn_800ACDB8 */
+s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag)
+{
+    s32 side;
+    s32 mon;
+
+    if (fn_800AE47C(&mask, &side, &mon) != 0) {
+        return fn_80097550(fn_800AE52C(side, mon), life, blend, color_from, color_to, part_mask, flag);
+    }
+    return 0;
+}
+

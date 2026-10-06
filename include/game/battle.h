@@ -99,7 +99,7 @@ typedef struct BattlePopup {
     /* 0x09 */ u8 hold_initial;
     /* 0x0A */ u8 delay;            /* frames before the fade starts */
     /* 0x0B */ u8 row;              /* vertical stacking index among popups of the same model */
-    /* 0x0C */ s8 model_slot;       /* ModelSlot the number follows */
+    /* 0x0C */ u8 model_slot;       /* ModelSlot the number follows (loaded with a plain lbz, so u8) */
     /* 0x0D */ u8 kind;             /* 0..0xD, 0xE = unused entry */
 } BattlePopup;                      /* size 0xE */
 GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);

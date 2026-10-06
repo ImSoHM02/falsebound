@@ -55,7 +55,7 @@ void fn_800AD6E4(BattlePopup* popup, Vec* pos); /* draw one popup (number or tex
 void fn_800ADE38(void);                         /* draw all popups, farthest from the camera first */
 s32 fn_800AE080(void);                          /* advance every popup one frame, 1 if any is alive */
 s32 fn_800AE140(s32 slot);                      /* number of popup rows already in use by model slot `slot` (kind 5 counts double) */
-s32 fn_800AE1F0(s32 kind, s32 slot, u16 target, s32 duration, s8 delay, s8 age_max, s8 hold); /* spawn a popup, 1 = ok, 0 = none free or bad arguments */
+s32 fn_800AE1F0(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age_max, s32 hold); /* spawn a popup (target value, frames to count up, delay, frames of age, frames to hold), 1 = ok, 0 = none free or bad arguments */
 
 /*
  * Monster filters. flags: bit 0 alive, bit 1 defeated, bits 3..9 monster class == flag index - 3
