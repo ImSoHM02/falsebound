@@ -56,6 +56,7 @@ u8* fn_800D2FA0(u8* pc, int* wait);
 
 /* 16-bit big-endian value at p[i], p[i + 1]. */
 #define EVT_U16(p, i) ((u16)(((p)[i] << 8) | (p)[(i) + 1]))
+#define EVT_S16(p, i) ((s16)(((p)[i] << 8) | (p)[(i) + 1]))
 
 /* Ids of the 51 scripts, as category * 10000 + number (a message or movie id). */
 static const u32 evt_ids[EVT_SCRIPT_COUNT] = {
@@ -710,8 +711,8 @@ u8* fn_800D22DC(u8* pc, int* wait)
     u8 cr = pc[2];
     u8 cg = pc[3];
     u8 cb = pc[4];
-    s16 x = EVT_U16(pc, 5);
-    s16 y = EVT_U16(pc, 7);
+    s16 x = EVT_S16(pc, 5);
+    s16 y = EVT_S16(pc, 7);
     int n;
     const s16* pos;
 
@@ -815,30 +816,38 @@ u8* fn_800D21D0(u8* pc, int* wait)
 u8* fn_800D215C(u8* pc, int* wait)
 {
     int flags = 0x8000;
+    u8 vol = pc[0];
+    u16 id = EVT_U16(pc, 2);
+    u16 t = EVT_U16(pc, 4);
+    u8 mode = pc[1];
 
     *wait = 0;
-    if (pc[1] != 0) {
+    if (mode != 0) {
         flags = 0x1000;
     }
-    fn_800CA6C4(EVT_U16(pc, 2), EVT_U16(pc, 4), pc[0], flags);
+    fn_800CA6C4(id, t, vol, flags);
     return pc + 6;
 }
 
 u8* fn_800D2134(u8* pc, int* wait)
 {
+    u8* next = lbl_8017AFE8 + EVT_U16(pc, 0);
+
     *wait = 0;
-    return lbl_8017AFE8 + EVT_U16(pc, 0);
+    return next;
 }
 
 u8* fn_800D20E4(u8* pc, int* wait)
 {
     EvtState* g = &lbl_801D10B8;
+    u16 off = EVT_U16(pc, 0);
     u8* next = pc + 2;
+    u8 d = g->depth;
 
-    if (g->depth < EVT_STACK_DEPTH) {
-        g->ret[g->depth] = next;
-        g->depth++;
-        next = lbl_8017AFE8 + EVT_U16(pc, 0);
+    if (d < EVT_STACK_DEPTH) {
+        g->depth = d + 1;
+        g->ret[d] = next;
+        next = lbl_8017AFE8 + off;
     }
     *wait = 0;
     return next;
