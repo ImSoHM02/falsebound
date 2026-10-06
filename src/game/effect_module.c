@@ -212,7 +212,7 @@ int fn_800A8A7C(int slot)
         OSModuleHeader* image = (OSModuleHeader*)(base + ((m - g->modules) << 15));
 
         image = (OSModuleHeader*)((u8*)image - 0x8000);
-        ((void (*)(void))image->epilog)();
+        ((void (*)(void))(uintptr_t)image->epilog)();
         m->state = EFFECT_MODULE_IDLE;
     }
     OSRestoreInterrupts(level);
@@ -228,7 +228,7 @@ int fn_800A8BA8(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback 
     u8* base;
     int j;
     int result;
-    u32 base2;
+    uintptr_t base2;
 
     if (kind < 0 || kind >= EFFECT_KIND_COUNT) {
         return -1;
@@ -243,7 +243,7 @@ int fn_800A8BA8(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback 
     base = game_arena_base + 0xD0000;
     image = (OSModuleHeader*)(base + ((m - g->modules) << 15));
     image = (OSModuleHeader*)((u8*)image - 0x8000);
-    base2 = (u32)game_arena_base + 0x148000;
+    base2 = (uintptr_t)game_arena_base + 0x148000;
     for (j = EFFECT_SLOT_COUNT - 1; j >= 0; j--, s--) {
         u8* work = (u8*)(base2 + (j << 15));
 
@@ -251,11 +251,11 @@ int fn_800A8BA8(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback 
             continue;
         }
         if (fn_800A87E4(s->kind, s->id) == 0) {
-            ((void (*)(void))image->prolog)();
+            ((void (*)(void))(uintptr_t)image->prolog)();
         }
         fn_800A86B4(arg_b);
         fn_800A8694(arg_c);
-        result = ((int (*)(void*, int))image->unresolved)(work, arg);
+        result = ((int (*)(void*, int))(uintptr_t)image->unresolved)(work, arg);
         s->state = EFFECT_SLOT_RUNNING;
         s->kind = kind;
         s->id = id;
@@ -290,7 +290,7 @@ void fn_800A8D9C(int kind, int id)
     int j;
 
     for (j = 0; j < EFFECT_SLOT_COUNT; j++, s++) {
-        u8* work = (u8*)((int)game_arena_base + 0x150000 + (j << 15) - 0x8000);
+        u8* work = (u8*)((intptr_t)game_arena_base + 0x150000 + (j << 15) - 0x8000);
         int cmd = -1;
 
         if (s->state == EFFECT_SLOT_RUNNING && (kind < 0 || s->kind == kind) && (id < 0 || s->id == id)) {
@@ -312,7 +312,7 @@ void fn_800A8D9C(int kind, int id)
                     }
                     fn_800A86B4(s->arg_b);
                     fn_800A8694(s->arg_c);
-                    s->result = ((int (*)(void*, int))image->unresolved)(work, cmd);
+                    s->result = ((int (*)(void*, int))(uintptr_t)image->unresolved)(work, cmd);
                     s->count++;
                     if (cmd == EFFECT_CMD_PAUSE) {
                         if (s->result == EFFECT_RESULT_DONE) {
@@ -404,7 +404,7 @@ int fn_800A90AC(int kind, int id, int priority, int force)
         fn_800A95EC(m->kind, m->id);
     }
     prio = MIN(MAX(priority, 0), 0xFF);
-    dest = (u8*)((u32)game_arena_base + 0xD0000 + ((m - g->modules) << 15) - 0x8000);
+    dest = (u8*)((uintptr_t)game_arena_base + 0xD0000 + (uintptr_t)((m - g->modules) << 15) - 0x8000);
     switch (lbl_8018AD90.mode) {
     case 0:
         snprintf(path, DVD_PATH_MAX, "%s%c%03d.rel", g->dir, effect_kind_char[kind], id);
@@ -544,7 +544,7 @@ int fn_800A95EC(int kind, int id)
             if (id >= 0 && m->id != id) {
                 continue;
             }
-            image = (OSModuleInfo*)((u32)game_arena_base + 0xD0000 + (i << 15) - 0x8000);
+            image = (OSModuleInfo*)((uintptr_t)game_arena_base + 0xD0000 + (i << 15) - 0x8000);
             fn_800A89F4(m->kind, m->id);
             OSUnlink(image);
             if (m->bss != NULL) {
