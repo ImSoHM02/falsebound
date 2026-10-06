@@ -110,7 +110,6 @@ void fn_800C204C(int kind, int flag, int msg_a, int msg_b, int alpha);
 void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, int* name, int* desc);
 int fn_800C2330(void);
 void fn_800C23A4(void);
-void fn_800C5910(int alpha);
 void fn_800C3DE4(u8 alpha);
 void fn_800C4250(u8 alpha);
 int fn_800C3AC8(int id, int x, int y, u32 color);
@@ -137,5 +136,6 @@ void fn_800C4E98(int alpha);
 void fn_800C33F8(int id, int x, int y, int w, int h, u32 color);
 void fn_800C36D8(int slot, int x, int y, int w, int h, u32 color);
 void fn_800C551C(u8 alpha, u8 gray);
+void fn_800C5910(u8 alpha);
 
 #endif /* GAME_UNIT_800C204C_H */

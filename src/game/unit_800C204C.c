@@ -21,6 +21,71 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C5910(u8 alpha)
+{
+    GXColor c1;
+    GXColor c2;
+    GXColor t1 = { 0x80, 0x80, 0x80, 0 };
+    GXColor t2 = { 0x80, 0x80, 0, 0 };
+    u8 cells[0x100];
+    u16 buf[0x100];
+    RankEntry* e;
+    u32 color;
+    f32 sx;
+    f32 spacing;
+    f32 w;
+    int n;
+    int i;
+    int j;
+    int x;
+    int y;
+    int x2;
+
+    t1.a = alpha;
+    t2.a = alpha;
+    c1 = t1;
+    c2 = t2;
+    n = fn_800911B8(0x100, buf, 0x67);
+    sx = 24.0f;
+    spacing = 0.0f;
+    color = alpha | 0x80808000;
+    fn_800ACB0C(1, 16.0f, 16.0f, 608.0f, 448.0f, alpha);
+    w = (f32) n * sx + spacing;
+    fn_80091894(&c2, n, buf, 320.0f - w * 0.5f, 24.0f);
+    fn_800C29E0(0xC, 0x1A, 0x34, 0x266, 0x34, color);
+    y = 0x38;
+    for (i = 0; i < RANK_ENTRIES; i++) {
+        e = fn_800A4F74(i);
+        if (e != NULL && e->marshal_id < MARSHAL_COUNT) {
+            fn_800C3514(e->marshal_id, 0x18, y, 0x68, 0x50, color);
+            n = fn_800ABBC4(0, 0x100, cells, "%d", e->marshal_level);
+            fn_800AC26C(0, &c1, n, cells, (f32) (0x76 - n * 10), (f32) (0x74 + i * 0x50), 16.0f, 16.0f, 6.0f);
+            x2 = 0x80;
+            for (j = 0; j < ARMY_MONSTERS; j++) {
+                if (e->monster[lbl_8017AA38[j]].id < ROSTER_COUNT) {
+                    fn_800C323C(e->monster[lbl_8017AA38[j]].id, x2, y, 0x50, 0x50, color);
+                    n = fn_800ABBC4(0, 0x100, cells, "%d", e->monster[lbl_8017AA38[j]].level);
+                    fn_800AC26C(0, &c1, n, cells, (f32) ((j + 1) * 0x50 + 0x76 - n * 10), (f32) ((i + 1) * 0x50 + 0x24), 16.0f,
+                                16.0f, 6.0f);
+                } else {
+                    fn_800ACAE4(2, &c1, (f32) x2, (f32) y, 80.0f, 80.0f);
+                }
+                x2 += 0x50;
+            }
+            n = fn_800ABBC4(0, 0x100, cells, "%10u", e->score);
+            w = (f32) n * (sx - spacing) + spacing;
+            if (w > 240.0f) {
+                f32 s = 240.0f / w;
+
+                sx *= s;
+                spacing *= s;
+            }
+            fn_800AC26C(0, &c1, n, cells, 384.0f, (f32) (0x60 + i * 0x50) - 32.0f, sx, 64.0f, spacing);
+        }
+        y += 0x50;
+    }
+}
+
 void fn_800C551C(u8 alpha, u8 gray)
 {
     CardMenu* m = &lbl_801BFC00;
