@@ -966,7 +966,7 @@ config.libs = [
             Object(Matching, "game/unit_800A99F4.c"),
             Object(Matching, "game/sin_table.c"),
             Object(NonMatching, "game/unit_800A9AB8.c", cflags=cflags_game_off_deferred),
-            Object(NonMatching, "game/effect.c"),
+            Object(NonMatching, "game/effect.c", cflags=cflags_game_off_deferred),
             Object(NonMatching, "game/unit_800C204C.c"),
             Object(Matching, "game/sound_if.c"),
             Object(NonMatching, "game/thp.c", cflags=cflags_game_off_deferred),
