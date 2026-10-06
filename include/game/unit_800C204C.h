@@ -131,5 +131,6 @@ int fn_800C4364(int count, u16* codes, u32 color, u32 shadow, f32 x, f32 y, f32 
 int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
 void fn_800C48C8(int alpha);
 void fn_800C49FC(int alpha);
+void fn_800C4BF4(int alpha);
 
 #endif /* GAME_UNIT_800C204C_H */
