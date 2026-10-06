@@ -129,7 +129,9 @@ int fn_800D34AC(int index)
 {
     EvtState* g = &lbl_801D10B8;
     EvtWindow* w = g->win;
-    const s16* pos = evt_win_pos[0];
+    const s16* pos;
+    EvtModel* m;
+    u32 u;
     int i;
 
     if (index >= EVT_SCRIPT_COUNT) {
@@ -138,6 +140,7 @@ int fn_800D34AC(int index)
     fn_80090918(g, 0, 0x1D4);
     g->script = index;
     g->pc = lbl_8017AFE8 + lbl_8017AF80[index >= 0 ? index + 1 : 0];
+    pos = evt_win_pos[0];
     for (i = 0; i < EVT_WINDOW_COUNT; i++, w++, pos += 2) {
         if (i < 3) {
             w->x = pos[0];
@@ -163,7 +166,7 @@ int fn_800D34AC(int index)
         g->screen[i].sub = 0xFF;
         g->screen[i].index = 0xFF;
     }
-    for (i = 0; i < EVT_MODEL_COUNT; i++) {
+    for (i = 0; i != EVT_MODEL_COUNT; i++) {
         g->model[i].kind = 3;
         g->model[i].id = 0xFF;
         g->model[i].arg = 0xFF;
