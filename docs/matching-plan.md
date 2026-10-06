@@ -34,6 +34,7 @@ The port does not wait for a 100% match. Functionally equivalent C is enough for
   3. Decide how to handle big-endian game data (byte-swapping at load time versus in accessors).
   4. List what else blocks booting: REL effect modules to link statically, SDK calls Aurora lacks, EFB copies and render-to-texture.
 - **Where:** all spike code goes under `port/` (the decomp and the port become separate repos later; see the repo rules in `CLAUDE.md`).
+- **Result (merged 2026-10-07):** see `port/docs/spike-report.md` and the user's decisions in `CLAUDE.md` (64-bit with load-time struct rebuild, typed byte-swap at load, the seven PC port rules; the REL translator trial was replaced by "Effect REL modules" below).
 - **Output:** a short report with the decisions for the user to approve, plus any rules the decomp workers should follow from then on (for example, avoiding assumptions that break on 64-bit). Port-layer code is reviewed by the user before merge (`CLAUDE.md`).
 
 ## Effect REL modules (user decision, 2026-10-07)

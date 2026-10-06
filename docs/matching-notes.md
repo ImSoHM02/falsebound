@@ -2,6 +2,10 @@
 
 Practical lessons from matching the SDK, HSD and Metrowerks libraries (October 2026). Read this before starting matching work. The compilers and flags per library are in `docs/compiler-id.md`.
 
+## PC port rules
+
+Since 2026-10-07 every worker also follows the seven PC port rules in `CLAUDE.md` ("Rules for workers") and `.claude/agents/decomp-worker.md`: prototypes for every call, `uintptr_t` for pointer values, file-image structs marked, `DAT_*` annotations on archive structs, layout asserts for pointer-free structs only, no reliance on CodeWarrior inline linkage, platform side effects kept in the small units. Matching always wins.
+
 ## The gate
 
 - A unit counts as matched only when it is `Matching` in `configure.py` and `ninja` itself prints `build/GYFEA4/main.dol: OK`. Don't rely on a `sha1sum` of a DOL that might be left over from an earlier build.
