@@ -23,6 +23,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
 #include <game/battle.h>
+#include <game/marshal.h>
 
 /* Monster handle mask bit of monster `mon` of side `side` (BattleState.acting uses the same encoding). */
 #define BATTLE_HANDLE(side, mon) (1 << ((side) * 8 + (mon)))
@@ -67,6 +68,16 @@ s32 fn_800B786C(s32 side, s32 mon);
 s32 fn_800B791C(s32 side, s32 mon, s32 cls);
 s32 fn_800B7960(s32 side, s32 mon);
 s32 fn_800B799C(s32 side, s32 mon);
+
+/* Drawing helpers of the battle HUD. */
+void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale); /* team plate: marshal frame and name of the side's formation, the three monster icons */
+void fn_800AEA74(u8 t); /* intro transition frame t (0..50): fades a black screen, slides and zooms the two team plates, spins the emblem */
+void fn_800B05FC(s32 x, s32 y, s32 z, s32 w, s32 h, s32 alpha, s32 flag); /* full-screen fade (640 x 480) with an alpha */
+void fn_800AEEF0(u8 alpha);     /* command banner: window and text for the selected monster (name, class, skill name or a fixed message) */
+s32 fn_800AED60(void);          /* draw the intro transition if it is running (1) */
+s32 fn_800AEDA0(void);          /* advance the intro transition, 1 while it (or a pending load of category 3) is running */
+s32 fn_800AEE20(s32 load);      /* load the formation's marshal and monster assets (when load != 0), reset the intro; returns 1 */
+s32 fn_800B00D8(s32 kind, s32 id, s32 flag, s32 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800AF7EC with no offset and natural scale */
 
 /* Monster handles and per-side accessors. */
 s32 fn_800AE47C(s32* mask, s32* side, s32* mon); /* pops the lowest monster of *mask: 1 and its side and monster, 0 when the mask is empty */

@@ -146,10 +146,17 @@ typedef struct BattleState {
     /* 0x401 */ u8 order_pos;
     /* 0x402 */ u8 timer;
     /* 0x403 */ u8 phase;             /* BATTLE_PHASE_* */
-    /* 0x404 */ u8 unk404[0x10];      /* HUD fade levels (0..0x80) and counters */
+    /* 0x404 */ u8 unk404[3];
+    /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position, fn_800AEEF0) */
+    /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */
+    /* 0x409 */ u8 unk409[8];
+    /* 0x411 */ u8 banner;            /* bit 7: hidden; bits 6..0: banner text kind 0..3 (fn_800AEEF0) */
+    /* 0x412 */ u8 unk412[2];
     /* 0x414 */ s8 icon_style;        /* bit 7 set: the popup status icons use the 0x30.. set instead of 0x28.. (fn_800AD6E4) */
     /* 0x415 */ u8 unk415;            /* returned by fn_800AE69C (region A scene code compares it with 0 and 1) */
-    /* 0x416 */ u8 unk416[6];
+    /* 0x416 */ u8 unk416[4];
+    /* 0x41A */ u8 intro_frame;      /* 0 = idle; 1..0x32 = frame of the battle intro transition (fn_800AEDA0 advances it, fn_800AEA74 draws it) */
+    /* 0x41B */ u8 unk41B;
     /* 0x41C */ u8 flags;             /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads (fn_800BF650) */
     /* 0x41D */ u8 unk41D[3];
 } BattleState;                        /* size 0x420 */
