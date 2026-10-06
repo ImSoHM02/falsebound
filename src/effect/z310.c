@@ -1,0 +1,73 @@
+/*
+ * Effect module z310 (slot 310 of Z_MODULE.MRG, REL header id 7): a black
+ * full-screen fade. The effect starts clear, fades in by 8 alpha steps per
+ * frame up to 0x80 (half black), then holds. It never finishes by itself.
+ * Protocol and naming: effect/effect.h.
+ */
+#include <effect/effect.h>
+#include <game/gxstate.h>
+
+/* The start of the slot's work area. */
+typedef struct Z310Work {
+    /* 0x0 */ u8 phase; /* 0 fading in, 1 holding */
+    /* 0x1 */ u8 alpha; /* alpha of the black rectangle */
+} Z310Work;
+
+void _prolog(void)
+{
+}
+
+void _epilog(void)
+{
+}
+
+int _unresolved(Z310Work* work, int cmd)
+{
+    GfxOT* ot = fn_800A1998();
+    int result = 0;
+
+    if (cmd >= 0) {
+        work->phase = 0;
+        work->alpha = 0;
+        return 0;
+    }
+    switch (work->phase) {
+    case 0:
+        if (work->alpha < 0x80) {
+            work->alpha += 8;
+        } else {
+            work->phase++;
+            result = 1;
+        }
+        break;
+    case 1:
+        break;
+    }
+    {
+        GfxRectPrim q;
+
+        q.hdr.flags = 7;
+        q.hdr.tag = 0x30;
+        q.hdr.count_m1 = 1;
+        q.hdr.tex_layers = 0;
+        q.hdr.vtx_prog = 0x99B;
+        q.hdr.next = NULL;
+        q.hdr.flags |= 0x40000;
+        fn_8009FA6C(&q.hdr, 0);
+        fn_8009FAD4(&q.hdr, 2);
+        {
+            GXColor color = {0, 0, 0, 0};
+
+            color.a = work->alpha;
+            q.color = color;
+        }
+        q.p0.x = -320.0f;
+        q.p0.y = -240.0f;
+        q.p0.z = 633.0f;
+        q.p1.x = 320.0f;
+        q.p1.y = 240.0f;
+        q.p1.z = 633.0f;
+        fn_800A0BE4(&q.hdr, ot, 0);
+    }
+    return result;
+}

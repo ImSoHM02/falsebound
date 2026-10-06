@@ -5,7 +5,8 @@
 # This file also includes the project configuration,
 # such as compiler flags and the object matching status.
 #
-# Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4): single main.dol, no RELs.
+# Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4): main.dol plus the effect REL modules
+# (cut out of effect/*_MODULE.MRG by tools/slice_modules.py, see docs/rel-modules.md).
 #
 # Usage:
 #   python3 configure.py
@@ -15,10 +16,12 @@
 ###
 
 import argparse
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
+from tools import slice_modules
 from tools.project import (
     Object,
     ProgressCategory,
@@ -168,6 +171,8 @@ config.wibo_tag = "1.0.3"
 # Project
 config.config_path = Path("config") / config.version / "config.yml"
 config.check_sha_path = Path("config") / config.version / "build.sha1"
+# The REL hashes are checked from their own file (one quiet summary line).
+config.check_modules_sha_path = Path("config") / config.version / "modules.sha1"
 config.asflags = [
     "-mgekko",
     "--strip-local-absolute",
@@ -187,6 +192,29 @@ if args.map:
 
 # Use for any additional files that should cause a re-configure when modified
 config.reconfig_deps = []
+
+# Effect REL modules: cut out of the disc's archives at build time, before
+# `dtk dol split` reads them (config.yml `modules:`). The outputs are gitignored
+# (orig/*/*) and must never be committed.
+effect_dir = Path("orig") / config.version / "files" / "effect"
+module_dir = Path("orig") / config.version / "modules"
+config.custom_build_rules = [
+    {
+        "name": "slice_modules",
+        "command": f"$python tools/slice_modules.py --effect-dir {effect_dir} --out-dir {module_dir}",
+        "description": "SLICE effect modules",
+        "restat": True,
+    },
+]
+if all((effect_dir / f"{letter.upper()}_MODULE.MRG").is_file() for letter in "bz"):
+    config.pre_split_steps = [
+        {
+            "rule": "slice_modules",
+            "outputs": slice_modules.module_paths(effect_dir, module_dir),
+            "inputs": [effect_dir / f"{letter.upper()}_MODULE.MRG" for letter in "bz"],
+            "implicit": [Path("tools/slice_modules.py")],
+        },
+    ]
 
 # Optional numeric ID for decomp.me preset
 # Can be overridden in libraries or objects
@@ -447,6 +475,23 @@ def GameLib(
     }
 
 
+# Effect REL modules (src/effect/<name>.c, one file per module, named after the
+# slicing: <archive letter><slot>, see docs/rel-modules.md). Compiler and flags
+# are settled by the first matched module (docs/rel-modules.md, "Compiler and
+# flags"). RELs are linked with -sdata 0 -sdata2 0 by tools/project.py.
+cflags_effect = [*without(cflags_game, "-use_lmw_stmw", "-fp_contract"), "-fp_contract off"]
+
+
+def EffectLib(objects: List[Object], cflags: List[str] = cflags_effect) -> Dict[str, Any]:
+    return {
+        "lib": "effect",
+        "mw_version": "GC/1.3.2",
+        "cflags": cflags,
+        "progress_category": "effect",
+        "objects": objects,
+    }
+
+
 # Konami sound driver (region F, docs/sound-splits.md): 18 functions
 # reconstructed from the disassembly (random numbers, accessors, callbacks, copy
 # and fill loops, a sprintf wrapper, a table lookup, a flag command) compile
@@ -607,6 +652,23 @@ config.warn_missing_source = False
 # - Runtime/global_destructor_chain.c keeps __register_global_object under
 #   #pragma force_active: nothing in the DOL references it, yet the original
 #   link kept it. A force_active entry in config.yml would do the same.
+# Effect REL modules (docs/rel-modules.md). The configured modules are the
+# `modules:` entries of config.yml (`python tools/slice_modules.py --yaml NAME`
+# prints one); each has its own splits and symbols under config/<version>/<name>/
+# and one unit, effect/<name>.c. A module is flipped to Matching by adding its
+# name to effect_matching once src/effect/<name>.c reproduces it (the check of
+# its rebuilt REL is config/<version>/modules.sha1). Samples so far: z310 (the
+# smallest), b002 (the largest, also has paired singles), b119 (small, B), z132
+# (paired singles, Z) and b161 (has .bss).
+effect_matching = {"z310"}
+effect_names = re.findall(
+    r"^- object: modules/(\w+)\.rel", config.config_path.read_text(), re.M
+)
+effect_objects = [
+    Object(Matching if name in effect_matching else NonMatching, f"effect/{name}.c")
+    for name in effect_names
+]
+
 config.libs = [
     DolphinLib(
         "os",
@@ -1002,6 +1064,8 @@ config.libs = [
             Object(NonMatching, "dolphin/thp/THPAudio.c", mw_version="GC/1.2.5"),
         ],
     ),
+    # Effect REL modules, one object per module (src/effect/<name>.c).
+    EffectLib(effect_objects),
 ]
 
 
@@ -1031,8 +1095,10 @@ config.progress_categories = [
     ProgressCategory("sdk", "Dolphin SDK Code"),
     ProgressCategory("runtime", "Runtime (MSL, Runtime, TRK) Code"),
     ProgressCategory("sound", "Sound Driver Code"),
+    ProgressCategory("effect", "Effect Modules (REL)"),
 ]
-config.progress_each_module = args.verbose
+# Off: there will be 233 modules, and the "effect" category above covers them.
+config.progress_each_module = False
 # Optional extra arguments to `objdiff-cli report generate`
 config.progress_report_args = [
     # Marks relocations as mismatching if the target value is different

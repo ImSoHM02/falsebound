@@ -162,6 +162,9 @@ class ProjectConfig:
         self.non_matching: bool = False
         self.build_rels: bool = True  # Build REL files
         self.check_sha_path: Optional[Path] = None  # Path to version.sha1
+        self.check_modules_sha_path: Optional[Path] = (
+            None  # Path to a second .sha1 file with the REL hashes, checked quietly (so the DOL line stays visible)
+        )
         self.config_path: Optional[Path] = None  # Path to config.yml
         self.generate_map: bool = False  # Generate map file(s)
         self.asflags: Optional[List[str]] = None  # Assembler flags
@@ -189,6 +192,9 @@ class ProjectConfig:
         )
         self.custom_build_steps: Optional[Dict[str, List[Dict[str, Any]]]] = (
             None  # Custom build steps, types are ["pre-compile", "post-compile", "post-link", "post-build"]
+        )
+        self.pre_split_steps: Optional[List[Dict[str, Any]]] = (
+            None  # Custom build steps that run before `dtk dol split` (e.g. cutting REL modules out of an archive); same keys as custom_build_steps entries
         )
         self.generate_compile_commands: bool = (
             True  # Generate compile_commands.json for clangd
@@ -1314,17 +1320,35 @@ def generate_build_ninja(
         ###
         n.comment("Check hash")
         ok_path = build_path / "ok"
-        quiet = "-q " if len(link_steps) > 3 else ""
+        quiet = "-q " if len(link_steps) > 3 and not config.check_modules_sha_path else ""
         n.rule(
             name="check",
             command=f"{dtk} shasum {quiet} -c $in -o $out",
             description="CHECK $in",
         )
+        ok_implicit: List[Union[str, Path]] = [dtk, *link_outputs]
+        if config.check_modules_sha_path:
+            # The REL hashes go in their own file and are checked quietly (one
+            # summary line), so the DOL's "main.dol: OK" line is not buried.
+            ok_modules_path = build_path / "ok_modules"
+            n.rule(
+                name="check_modules",
+                command=f"{dtk} shasum -q -c $in -o $out",
+                description="CHECK $in",
+            )
+            n.build(
+                outputs=ok_modules_path,
+                rule="check_modules",
+                inputs=config.check_modules_sha_path,
+                implicit=[dtk, *link_outputs],
+                order_only="post-build",
+            )
+            ok_implicit.append(ok_modules_path)
         n.build(
             outputs=ok_path,
             rule="check",
             inputs=config.check_sha_path,
-            implicit=[dtk, *link_outputs],
+            implicit=ok_implicit,
             order_only="post-build",
         )
         n.newline()
@@ -1496,11 +1520,27 @@ def generate_build_ninja(
         depfile="$out_dir/dep",
         deps="gcc",
     )
+    split_implicit: List[Union[str, Path]] = [dtk]
+    for pre_split_step in config.pre_split_steps or []:
+        pre_split_outputs = cast(List[Union[str, Path]], pre_split_step.get("outputs"))
+        n.comment("Custom build step (before split)")
+        n.build(
+            outputs=pre_split_outputs,
+            rule=cast(str, pre_split_step.get("rule")),
+            inputs=pre_split_step.get("inputs", None),
+            implicit=pre_split_step.get("implicit", None),
+            variables=pre_split_step.get("variables", None),
+        )
+        n.newline()
+        if isinstance(pre_split_outputs, list):
+            split_implicit.extend(pre_split_outputs)
+        else:
+            split_implicit.append(pre_split_outputs)
     n.build(
         inputs=config.config_path,
         outputs=build_config_path,
         rule="split",
-        implicit=dtk,
+        implicit=split_implicit,
         variables={"out_dir": build_path},
     )
     n.newline()
