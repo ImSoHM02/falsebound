@@ -139,9 +139,9 @@ void fn_800CCBB8(void)
         AIInitDMA((u32) p->dma[p->buf_idx], 0x280);
         intr = OSEnableInterrupts();
         if (p->cur_src != 0) {
-            DCInvalidateRange((void*) p->cur_src, 0x280);
+            DCInvalidateRange((void*) (uintptr_t) p->cur_src, 0x280);
         }
-        fn_800CC82C(p->dma[p->buf_idx], (s16*) p->cur_src, 0xA0);
+        fn_800CC82C(p->dma[p->buf_idx], (s16*) (uintptr_t) p->cur_src, 0xA0);
         DCFlushRange(p->dma[p->buf_idx], 0x280);
         OSRestoreInterrupts(intr);
     }
@@ -270,7 +270,7 @@ int fn_800CC64C(char* path, int loop)
     }
     fn_80090918(s, 0, sizeof(MovieState));
     strcpy(s->path, path);
-    s->buf_base = (u8*) (((u32) p + sizeof(MoviePlayer) + 31) & ~31);
+    s->buf_base = (u8*) (((uintptr_t) p + sizeof(MoviePlayer) + 31) & ~31);
     s->planes.cur_frame = -1;
     s->vol_cur = 127.0f;
     s->vol_target = 127.0f;
@@ -489,7 +489,7 @@ int fn_800CBF2C(int n)
     if (rb->filled == 0) {
         id = s->read_frame | 0x50000000;
         if (fn_80092530(id) == NULL) {
-            if (fn_80092740(id, 0, s->path, rb->data, s->next_size, s->next_off, fn_800CBE04, (void*) n) == NULL) {
+            if (fn_80092740(id, 0, s->path, rb->data, s->next_size, s->next_off, fn_800CBE04, (void*) (uintptr_t) n) == NULL) {
                 OSRestoreInterrupts(intr);
                 return 0;
             }
@@ -501,7 +501,7 @@ int fn_800CBF2C(int n)
 
 void fn_800CBE04(DvdRequest* req, int ok)
 {
-    int n = (int) req->user;
+    int n = (int) (uintptr_t) req->user;
     MovieState* s = &MOVIE()->st;
     MovieBuf* rb = &s->rbuf[s->read_idx];
 
