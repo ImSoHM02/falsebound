@@ -46,6 +46,64 @@ void fn_800C4250(u8 alpha)
     }
 }
 
+int fn_800C3EFC(int skill, int x, int y, int w, int h, u32 color, int with_uses)
+{
+    static const u8 category_icon[10] = { 0x36, 0x41, 0x41, 0x41, 0x42, 0x43, 0x43, 0x43, 0x43, 0x43 };
+    GXColor c;
+    GXColor c2;
+    const SkillDef* def;
+    u16 buf[0x100];
+    f32 sx;
+    f32 spacing;
+    int n;
+    int len;
+    int x2;
+    int avail;
+    f32 mw;
+    f32 mh;
+    GXColor t1 = { 0, 0, 0, 0 };
+    GXColor t2 = { 0, 0, 0, 0 };
+
+    t1.r = color >> 24;
+    t1.g = color >> 16;
+    t1.b = color >> 8;
+    t1.a = color;
+    c = t1;
+    t2.r = c.r * 128 / 128;
+    t2.g = c.g * 128 / 128;
+    t2.a = c.a * 128 / 128;
+    c2 = t2;
+    def = fn_800A5660(skill);
+    spacing = 0.0f;
+    sx = (f32) w;
+    if (def == NULL) {
+        return 0;
+    }
+    fn_800ABB5C(category_icon[def->category], &c, (f32) (x + w / 2), (f32) (y + h / 2), (f32) w, (f32) h);
+    x2 = w;
+    if (with_uses != 0) {
+        if (def->max_uses != 0) {
+            n = fn_80090D1C(0x100, buf, 0, "%d", def->max_uses);
+        } else {
+            n = fn_80090D1C(0x100, buf, 0, "\x81\x7C");
+        }
+        fn_80091810(&c2, n, buf, (f32) (x + (w + 4)), (f32) y, (f32) w, (f32) h, 0.0f);
+        x2 += w * n;
+    }
+    len = fn_800911B8(0x100, buf, skill + 0x552);
+    fn_80091250(len, buf, &mw, &mh, sx, -1.0f, 0.0f);
+    avail = 0x100 - x2;
+    if (mw > (f32) avail) {
+        f32 r = (f32) avail / mw;
+
+        sx *= r;
+        spacing *= r;
+        mw = (f32) avail;
+    }
+    fn_80091810(&c, len, buf, (f32) (x + x2), (f32) y, sx, (f32) h, spacing);
+    return 1;
+}
+
 void fn_800C3DE4(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
