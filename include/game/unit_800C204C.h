@@ -109,7 +109,6 @@ void fn_800C204C(int kind, int flag, int msg_a, int msg_b, int alpha);
 void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, int* name, int* desc);
 int fn_800C2330(void);
 void fn_800C23A4(void);
-int fn_800C4530(int style, int msg, u32 c0, u32 c1, f32 x, f32 y, f32 sx, f32 sy, f32 sp, f32 w, f32 h);
 void fn_800C5910(int alpha);
 void fn_800C3DE4(u8 alpha);
 void fn_800C4250(u8 alpha);
@@ -129,5 +128,6 @@ int fn_800C7BE4(int formation);
 int fn_800C8134(int formation, int mon, int skill);
 int fn_800C3EFC(int skill, int x, int y, int w, int h, u32 color, int with_uses);
 int fn_800C4364(int count, u16* codes, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
+int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
 
 #endif /* GAME_UNIT_800C204C_H */

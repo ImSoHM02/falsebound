@@ -21,6 +21,108 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w,
+                f32 max_h)
+{
+    int lens[10];
+    u16 kin[0x100];
+    u16 text[0x100];
+    u16 bufs[10][0x100];
+    int newline;
+    int space;
+
+    int n_kin;
+    int n_text;
+    int nk;
+    int* lp;
+    u16* bp;
+    int* lenp;
+    u16* bufp;
+    int cur;
+
+    int lines;
+    int idx;
+    int i;
+    int j;
+    int brk;
+    int wlen;
+    int count;
+    u16 c;
+    f32 h;
+
+    newline = fn_80091B70() & 0xFFFF;
+    space = fn_80091B60() & 0xFFFF;
+    n_kin = fn_800911B8(0x100, kin, 4);
+    n_text = fn_800911B8(0x100, text, msg);
+    cur = 0;
+    lines = 0;
+    nk = n_kin + fn_80090D1C(0x100 - n_kin, &kin[n_kin], 1, "!?");
+    lp = lens;
+    bp = bufs[0];
+    lenp = lp;
+    bufp = bp;
+    idx = 0;
+    while (idx < n_text) {
+
+        brk = 0;
+        wlen = 0;
+        if (newline == (text[idx] & 0x1FFF)) {
+            brk = 1;
+        } else {
+            for (j = idx; j < n_text; j++) {
+                c = text[j] & 0x1FFF;
+                if (newline == c || space == c) {
+                    break;
+                }
+                wlen++;
+            }
+            if (cur + wlen > max_cols) {
+                for (i = 0; i < nk; i++) {
+                    if (text[idx] == (kin[i] & 0x1FFF)) {
+                        text[idx] = kin[i];
+                        break;
+                    }
+                }
+                if (i >= nk) {
+                    brk = 1;
+                }
+            }
+        }
+        if (brk) {
+            lines++;
+            *lenp = cur;
+            cur = 0;
+            lenp++;
+            bufp += 0x100;
+
+            if (lines >= 10) {
+                break;
+            }
+        }
+        count = wlen > 1 ? wlen : 1;
+        for (j = 0; j < count; j++, idx++) {
+            c = text[idx];
+            if (newline != (c & 0x1FFF)) {
+                bufp[cur] = c;
+
+                cur++;
+            }
+        }
+    }
+    if (lines < 10) {
+        lens[lines] = cur;
+        lines++;
+    }
+    h = sy * (f32) lines;
+    if (h > max_h) {
+        sy *= max_h / h;
+    }
+    for (i = 0; i < lines; i++, lp++, bp += 0x100) {
+        fn_800C4364(*lp, bp, color, shadow, x, sy * (f32) i + y, sx, sy, spacing, max_w, max_h);
+    }
+    return 1;
+}
+
 int fn_800C4364(int count, u16* codes, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w,
                 f32 max_h)
 {
