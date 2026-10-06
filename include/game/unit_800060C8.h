@@ -18,7 +18,9 @@
 #include <game/card.h>
 #include <game/map.h>
 #include <game/marshal.h>
+#include <game/asset_path.h>
 #include <game/unit_80026718.h>
+#include <game/unit_800A9AB8.h>
 
 /*
  * Objects of the unit's .bss (symbols.txt names; the proposed names are g_map,
@@ -52,6 +54,7 @@ void fn_800072EC(void);
 void fn_80007480(void);
 void fn_80007618(void);
 int fn_800079D4(void);
+void fn_80009414(void);
 void fn_80008668(void);
 u32 fn_800088DC(HudFrame* f);
 int fn_80008C50(u8 mon);
@@ -69,8 +72,5 @@ void fn_800AE710(int side, int idx);
 void fn_800AEE20(int a);
 void fn_800AEDA0(void);
 int fn_800AE69C(void);
-GameTexImage** fn_8008FC84(u8 group, u8 index, int sub); /* asset_path.c */
-void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
-void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, int alpha);
 
 #endif /* GAME_UNIT_800060C8_H */

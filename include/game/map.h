@@ -292,15 +292,40 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[0xC3C - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x0AD */ u8 unkAD[0xC34 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
+    /* 0xC38 */ u32 unkC38;
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (fn_80008D10 counts them) */
     /* 0xC40 */ s32 menu_amount;   /* amount of money/healing available to the item menu (the predicates compare against it) */
     /* 0xC44 */ u8 menu_base;      /* base (units[2][..]) the menu is opened at */
-    /* 0xC45 */ u8 unkC45;
+    /* 0xC45 */ u8 menu_kind;     /* 0 base menu, 1..4 other command windows: selects what fn_80009414 shows and which counters are drawn */
     /* 0xC46 */ u8 menu_slot;      /* garrison slot of that base (MapNode.garrison[]) */
     /* 0xC47 */ u8 unkC47;
     /* 0xC48 */ u8 menu_mon;       /* monster (0..2) of the selected unit, mapped by fn_8002CD64 */
-    /* 0xC49 */ u8 unkC49[0x10E8 - 0xC49];
+    /* 0xC49 */ u8 unkC49;
+    /* 0xC4A */ u8 menu_alpha_a;   /* alpha (0..0x80) of the menu window text, faded in/out by fn_80009414 */
+    /* 0xC4B */ u8 menu_alpha_b;
+    /* 0xC4C */ u8 menu_alpha_c;   /* alpha of the gold counter */
+    /* 0xC4D */ u8 menu_alpha_d;   /* alpha of the item counter */
+    /* 0xC4E */ u8 unkC4E[0xC70 - 0xC4E];
+    /* 0xC70 */ s32 win_x;         /* rectangle of the menu window (pixels) */
+    /* 0xC74 */ s32 win_y;
+    /* 0xC78 */ s32 win_w;
+    /* 0xC7C */ s32 win_h;
+    /* 0xC80 */ f32 unkC80;
+    /* 0xC84 */ u8 unkC84[4];
+    /* 0xC88 */ f32 win_anim_x;    /* animation phases stepped by fn_8002CBFC / fn_8002CB6C */
+    /* 0xC8C */ f32 win_anim_y;
+    /* 0xC90 */ u8 unkC90[0xD10 - 0xC90];
+    /* 0xD10 */ Sprite2D menu_sprite; /* sprite the menu draws its icons with (fn_8002B1D4) */
+    /* 0xD4C */ u8 unkD4C[0xDEC - 0xD4C];
+    /* 0xDEC */ u32 unkDEC;
+    /* 0xDF0 */ u8 unkDF0[0xE04 - 0xDF0];
+    /* 0xE04 */ u32 sel_prev[4];
+    /* 0xE14 */ u32 sel_cur[4];
+    /* 0xE24 */ u8 unkE24[0xE57 - 0xE24];
+    /* 0xE57 */ u8 unkE57;
+    /* 0xE58 */ u8 unkE58[0x10E8 - 0xE58];
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
