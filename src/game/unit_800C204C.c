@@ -20,6 +20,26 @@ CardMenu lbl_801BFC00;
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C323C(int sub, int x, int y, int w, int h, u32 color)
+{
+    GXColor col;
+    GXColor tmp = { 0, 0, 0, 0 };
+
+    tmp.r = color >> 24;
+    tmp.g = color >> 16;
+    tmp.b = color >> 8;
+    tmp.a = color;
+    col = tmp;
+    fn_800ACAE4(1, &col, (f32) x, (f32) y, (f32) w, (f32) h);
+    fn_800C3204(1, sub, 0, color, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    fn_800ACAE4(2, &col, (f32) x, (f32) y, (f32) w, (f32) h);
+}
+
+void fn_800C3204(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h)
+{
+    fn_800C2F24(kind, sub, idx, color, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
+}
+
 int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1)
 {
     HudQuad2Prim q;
