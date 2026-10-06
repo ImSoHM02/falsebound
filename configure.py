@@ -438,6 +438,11 @@ cflags_game_off_deferred = [
     "-inline off,deferred",
 ]
 
+# game/card_tables.c: data-only unit (card_data.c's stat, name and growth
+# tables). At -O4,p MWCC pads each data object; the DOL has them packed, which
+# only -O0 reproduces (2026-10-06).
+cflags_game_data = [*without(cflags_game, "-O"), "-O0"]
+
 
 def GameLib(
     lib_name: str, objects: List[Object], cflags: List[str] = cflags_game
@@ -965,6 +970,7 @@ config.libs = [
             Object(NonMatching, "game/light.c", cflags=cflags_game_deferred),
             Object(Matching, "game/fog.c"),
             Object(NonMatching, "game/card_data.c"),
+            Object(Matching, "game/card_tables.c", cflags=cflags_game_data),
             Object(Matching, "game/effect_module.c"),
             Object(NonMatching, "game/unit_800A99F4.c"),
             Object(NonMatching, "game/unit_800A9AB8.c"),

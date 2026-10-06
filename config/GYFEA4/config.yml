@@ -22,3 +22,4 @@ force_active:
   - fn_8009786C # model.c
   - fn_800A8684 # effect_module.c, called only from B_MODULE / Z_MODULE
   - fn_800A86A4 # effect_module.c
+  - lbl_80178C14 # card_tables.c, skill-name pointer table with no reference in main.dol

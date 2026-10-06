@@ -1078,9 +1078,12 @@ game/fog.c:
 
 game/card_data.c:
 	.text       start:0x800A4F74 end:0x800A8684
-	.rodata     start:0x80159118 end:0x80179210
+	.rodata     start:0x80159118 end:0x8015B230
 	.data       start:0x8018C380 end:0x8018C3E8
 	.bss        start:0x801BCA80 end:0x801BF220
+
+game/card_tables.c:
+	.rodata     start:0x8015B230 end:0x80179210
 
 game/effect_module.c:
 	.text       start:0x800A8684 end:0x800A99F4
