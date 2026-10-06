@@ -212,4 +212,16 @@ int fn_800D380C(void);
 /* 0x800D797C: resets the save context (card channel, buffer sizes, file name and comments, state machine) before a save, load or card check. Always returns 0. */
 int fn_800D797C(void);
 
+/* 0x800D3834: draws the memory card message window and prompts of the screen that is running (GameSysState.save_busy != 0). */
+void fn_800D3834(void);
+
+/*
+ * The three memory card state machines that fn_8009E2AC steps once per frame while GameSysState.save_busy is set (1 card check, 2 load,
+ * 3..5 save with mode = save_busy - 3). The result is 0x100 when the screen finished, 0x200 when it was cancelled or failed and
+ * (load only) 0x300; any other value means it is still running. `unused` is not read.
+ */
+int fn_800D5B54(int mode);
+int fn_800D68E8(int unused);
+int fn_800D6FD8(int unused);
+
 #endif /* GAME_SAVE_H */

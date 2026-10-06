@@ -161,7 +161,6 @@ void fn_800D1CEC(void);
 s32 fn_800D33C8(void);
 void fn_800D3480(void);
 void fn_800D34AC(s32 a);
-void fn_800D3834(void);
 void fn_800CA714(u32 id);
 void fn_800AE710(s32 a, s32 b);
 void fn_800A71EC(s32 a);
@@ -183,9 +182,6 @@ void fn_800CA5B4(u8 a);
 void fn_800CA4F4(u8 a);
 s32 fn_800A7218(void);
 s32 fn_800A71DC(void);
-s32 fn_800D6FD8(s32 a);
-s32 fn_800D68E8(s32 a);
-s32 fn_800D5B54(s32 a);
 void fn_800CAB1C(s32 a, s32 b, s32 c);
 
 void fn_80025174(void);
