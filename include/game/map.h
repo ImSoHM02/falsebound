@@ -321,9 +321,33 @@ typedef struct MapScene {
     /* 0x998 */ s32 info_h;
     /* 0x99C */ s32 tip_x;         /* position of the info box text */
     /* 0x9A0 */ s32 tip_y;
-    /* 0x9A4 */ u8 unk9A4[8];
+    /* 0x9A4 */ s32 tip_w;
+    /* 0x9A8 */ s32 tip_h;
     /* 0x9AC */ HudFrame info_cursor; /* selection frame of the unit info window */
-    /* 0xA58 */ u8 unkA58[0xC34 - 0xA58];
+    /* 0xA58 */ u32 sel_state;     /* unit selection panel (fn_8000F808): bit 12/13 slide the rows out/in, 14/15 fade, 20/21 drag a unit in/out of the queue */
+    /* 0xA5C */ u32 unkA5C;
+    /* 0xA60 */ u8 sel_side;       /* group (0 player, 1 enemy, 2 bases) the panel lists */
+    /* 0xA61 */ u8 sel_unit;       /* selected row */
+    /* 0xA62 */ u8 sel_last;       /* index of the last row (unit count - 1) */
+    /* 0xA63 */ u8 sel_alpha;
+    /* 0xA64 */ u8 sel_count;      /* units in the queue */
+    /* 0xA65 */ u8 sel_queue[8];   /* unit indices of the queue, marked with MapUnit.flags bit 9 */
+    /* 0xA6D */ u8 sel_alpha_b;    /* blink alpha of the row marks */
+    /* 0xA6E */ u8 unkA6E[2];
+    /* 0xA70 */ s32 sel_x;
+    /* 0xA74 */ s32 sel_y;
+    /* 0xA78 */ s32 unkA78;
+    /* 0xA7C */ s32 sel_step;      /* row spacing (0x30 when open) */
+    /* 0xA80 */ Sprite2D sel_side_icon;
+    /* 0xABC */ u8 unkABC[4];
+    /* 0xAC0 */ Sprite2D sel_unit_icon;
+    /* 0xAFC */ u8 unkAFC[4];
+    /* 0xB00 */ Sprite2D sel_drag;  /* the unit being dragged into the queue */
+    /* 0xB3C */ u8 unkB3C[4];
+    /* 0xB40 */ Sprite2D sel_row;   /* row icon of the list */
+    /* 0xB7C */ u8 unkB7C[0xBC0 - 0xB7C];
+    /* 0xBC0 */ HudTrail sel_trail;
+    /* 0xBF8 */ Vec sel_trail_pts[5];
     /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
     /* 0xC38 */ u32 unkC38;
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (fn_80008D10 counts them) */

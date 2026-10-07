@@ -49,6 +49,273 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* The unit selection panel on the right of the map: the side icon, the rows of the units of one group (with the
+ * defeated / selected / headquarters marks), the queue of dragged units, and the two rectangles that mark the
+ * selected group and unit. */
+void fn_8000F808(void)
+{
+    MapScene* g = &g_map;
+    GXColor col;
+    u32 frame;
+    f32 d;
+    f32 d2;
+    int i;
+    int j;
+
+    frame = fn_8009D960();
+    if (TestBit(g->sel_state, 12) && fn_8002CC2C(&g->sel_step, 0x30, 5) == 0) {
+        g->sel_state &= ~0x1000;
+        g->unk8--;
+    }
+    if (TestBit(g->sel_state, 13) && fn_8002CB9C(&g->sel_step, 0, 5) == 0) {
+        g->sel_state &= ~0x2000;
+        g->unk8--;
+    }
+    if (TestBit(g->sel_state, 14) && fn_8002CC58(&g->sel_alpha, 0x80, 0xD) == 0) {
+        g->sel_state &= ~0x4000;
+        g->unk8--;
+    }
+    if (TestBit(g->sel_state, 15) && fn_8002CBC8(&g->sel_alpha, 0, 0xD) == 0) {
+        g->sel_state &= ~0x8000;
+        g->unk8--;
+        g->sel_state &= ~1;
+        g->phase = 0;
+        g->sel_side = 0;
+        g->sel_unit = 0;
+        for (i = 0; i < 8; i++) {
+            g->sel_queue[i] = 0;
+            g_map_units[0][i].flags &= ~0x200;
+        }
+        g->sel_count = 0;
+    }
+    if (TestBit(g->sel_state, 20)) {
+        fn_8002CB6C(&g->sel_drag.w, 80.0f, 9.6f);
+        fn_8002CB6C(&g->sel_drag.h, 60.0f, 7.2f);
+        if (fn_8002CBFC(&g->sel_drag.x, 205.0f, 28.6f) == 0) {
+            g->sel_state &= ~0x100000;
+            g->unk8--;
+            g->sel_count++;
+        }
+    }
+    if (frame % 30 > 0xF) {
+        fn_8002CBC8(&g->sel_alpha_b, 0x40, 5);
+    } else {
+        fn_8002CC58(&g->sel_alpha_b, 0x80, 5);
+    }
+    if (g->sel_side == 0) {
+        g->sel_last = g->player_units - 1;
+    } else if (g->sel_side == 1) {
+        g->sel_last = g->enemy_units - 1;
+    } else {
+        g->sel_last = g->node_count - 1;
+    }
+    if (TestBit(g->sel_state, 21)) {
+        fn_8002CBFC(&g->sel_drag.w, 128.0f, 9.6f);
+        fn_8002CBFC(&g->sel_drag.h, 96.0f, 7.2f);
+        if (fn_8002CB6C(&g->sel_drag.x, 62.0f, 28.6f) == 0) {
+            g_map_units[0][g->sel_queue[0]].flags &= ~0x200;
+            for (i = 0; i < 7; i++) {
+                g->sel_queue[i] = g->sel_queue[i + 1];
+            }
+            g->sel_count--;
+            g->sel_state &= ~0x200000;
+            g->unk8--;
+        }
+    }
+    if (g->sel_count != 0 && (g->sel_count != 1 || TestBit(g->sel_state, 21) == 0)) {
+        for (j = g->sel_count - 1; j > -1; j--) {
+            fn_800ACB0C(1, (f32) (j * 2 + 0x208), (f32) (0x83 - j * 3), 90.0f, 70.0f, g->sel_alpha);
+        }
+        if (TestBit(g->sel_state, 20) || TestBit(g->sel_state, 21)) {
+            g->sel_unit_icon.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[1]].id, 0);
+        } else {
+            g->sel_unit_icon.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[0]].id, 0);
+        }
+        g->sel_unit_icon.color[3] = g->sel_alpha;
+        fn_8002B1D4(&g->sel_unit_icon);
+    }
+    if (g->phase == 2) {
+        fn_800ABB84(0x1F, 560.0f, 218.0f, 48.0f, 32.0f, g->sel_alpha);
+    }
+    if (TestBit(g->sel_state, 20) || TestBit(g->sel_state, 21)) {
+        fn_800ACB0C(1, (f32) (s32) (315.0f + g->sel_drag.x), (f32) (s32) (235.0f + g->sel_drag.y), (f32) (s32) (10.0f + g->sel_drag.w),
+                    (f32) (s32) (10.0f + g->sel_drag.h), g->sel_alpha);
+        g->sel_drag.color[3] = g->sel_alpha;
+        g->sel_drag.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[0]].id, 0);
+        fn_8002B1D4(&g->sel_drag);
+    }
+    fn_800ACB0C(1, (f32) (g->sel_x + 0x4B), (f32) (g->sel_y + 0x3B), 138.0f, 106.0f, g->sel_alpha);
+    g->sel_side_icon.color[0] = g->sel_side_icon.color[1] = g->sel_side_icon.color[2] = 0x80;
+    g->sel_side_icon.color[3] = g->sel_alpha;
+    if (g->sel_side == 2) {
+        g->sel_side_icon.image = fn_8008FC84(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
+    } else {
+        g->sel_side_icon.image = fn_8008FC84(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
+    }
+    fn_8002B1D4(&g->sel_side_icon);
+    if (TestBit(g->unk5F0, 0)) {
+        g->outline.color.a = g->sel_alpha;
+        if (g->phase != 0xA) {
+            if (TestBit(g_map_units[g_map.sel_side][g_map.sel_unit].flags, 4) == 0) {
+                MapUnit* u = &g_map_units[g->sel_side][g->sel_unit];
+                f32 py = -84.0f + u->z / 10.7f;
+                f32 px;
+                g->outline_pts[6].y = py;
+                g->outline_pts[0].y = py;
+                px = -164.0f + u->x / 10.7f;
+                g->outline_pts[6].x = px;
+                g->outline_pts[0].x = px;
+            } else {
+                g->outline_pts[6].x = 54.0f;
+                g->outline_pts[0].x = 54.0f;
+                g->outline_pts[6].y = -106.0f;
+                g->outline_pts[0].y = -106.0f;
+            }
+            fn_8002A048(&g->outline);
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        fn_800ACB0C(1, (f32) (i * g->sel_step + 0x17A), 72.0f, 48.0f, 48.0f, g->sel_alpha);
+        if (i == 0) {
+            col.r = 0x10;
+            col.g = 0x80;
+        } else if (i == 1) {
+            col.r = 0x80;
+            col.g = 0x10;
+        } else {
+            col.r = 0x80;
+            col.g = 0x60;
+        }
+        col.b = 0x10;
+        col.a = g->sel_alpha;
+        fn_800ABB5C(i + 0x1C, &col, (f32) (i * g->sel_step + 0x192), 96.0f, 32.0f, 32.0f);
+    }
+    g->sel_row.color[3] = g->sel_alpha;
+    for (i = 0; i < g->sel_last + 1; i++) {
+        fn_800ACB0C(1, 302.0f, (f32) (i * g->sel_step + 0x50), 64.0f, 48.0f, g->sel_alpha);
+        g->sel_row.y = -156.0f + (f32) (i * g->sel_step);
+        if (g->sel_side == 2) {
+            g->sel_row.image = fn_8008FC84(6, ((MapNode*) g_map_units[2][i].data)->type, 0);
+        } else {
+            g->sel_row.image = fn_8008FC84(5, g_map_units[g->sel_side][i].id, 0);
+        }
+        if (TestBit(g_map_units[g->sel_side][i].flags, 9)) {
+            g->sel_row.color[1] = 0x80;
+            g->sel_row.color[0] = g->sel_alpha_b;
+            g->sel_row.color[2] = g->sel_alpha_b;
+            fn_8002B1D4(&g->sel_row);
+            col.r = 0x10;
+            col.g = 0x80;
+            col.b = 0x10;
+            col.a = g->sel_alpha;
+            fn_800AC2F0(0, &col, "\x82r", 306.0f, (f32) (i * g->sel_step + 0x54), 18.0f, 18.0f, 4.0f);
+        } else if (TestBit(g_map_units[g->sel_side][i].flags, 4)) {
+            g->sel_row.color[0] = 0x80;
+            g->sel_row.color[1] = g->sel_alpha_b;
+            g->sel_row.color[2] = g->sel_alpha_b;
+            fn_8002B1D4(&g->sel_row);
+            col.r = 0x80;
+            col.g = 0x10;
+            col.b = 0x10;
+            col.a = g->sel_alpha;
+            fn_800AC2F0(0, &col, "\x82w", 306.0f, (f32) (i * g->sel_step + 0x54), 56.0f, 40.0f, 4.0f);
+        } else if (TestBit(g_map_units[g->sel_side][i].flags, 0) == 0) {
+            g->sel_row.color[0] = 0x40;
+            g->sel_row.color[1] = 0x40;
+            g->sel_row.color[2] = 0x40;
+            fn_8002B1D4(&g->sel_row);
+        } else {
+            g->sel_row.color[0] = g->sel_row.color[1] = g->sel_row.color[2] = 0x80;
+            fn_8002B1D4(&g->sel_row);
+        }
+        if (g->sel_side == 2) {
+            if (i == g->hq_player) {
+                col.r = 0x10;
+                col.g = 0x80;
+                col.b = 0x10;
+                col.a = g->sel_alpha;
+                fn_800AC2F0(0, &col, "\x82q", 306.0f, (f32) (i * g->sel_step + 0x54), 18.0f, 18.0f, 4.0f);
+            } else if (i == g->hq_enemy) {
+                col.r = 0x80;
+                col.g = 0x10;
+                col.b = 0x10;
+                col.a = g->sel_alpha;
+                fn_800AC2F0(0, &col, "\x82q", 306.0f, (f32) (i * g->sel_step + 0x54), 18.0f, 18.0f, 4.0f);
+            }
+        }
+    }
+    if (g->unk8 == 0 && (g->phase == 0 || (u32) (g->phase - 1) <= 1U || g->phase == 0xA)) {
+        fn_80026D88(1, 0x17A, 0x48, 0x90, 0x30, g->sel_alpha);
+        fn_80026D88(0, 0x12E, 0x50, 0x40, (g->sel_last + 1) * 0x30, g->sel_alpha);
+    }
+    if (g->unk8 == 0 && g->phase != 0xB) {
+        g->sel_trail.color.a = g->sel_alpha;
+        if (g->sel_side == 0) {
+            g->sel_trail.color.r = 0x10;
+            g->sel_trail.color.g = 0x80;
+            g->sel_trail.color.b = 0x10;
+        } else if (g->sel_side == 1) {
+            g->sel_trail.color.r = 0x80;
+            g->sel_trail.color.g = 0x10;
+            g->sel_trail.color.b = 0x10;
+        } else {
+            g->sel_trail.color.r = 0x80;
+            g->sel_trail.color.g = 0x60;
+            g->sel_trail.color.b = 0x10;
+        }
+        g->sel_trail_pts[0].y = -166.0f;
+        d = 48.0f * (f32) g->sel_side;
+        g->sel_trail_pts[1].y = -166.0f;
+        g->sel_trail_pts[2].y = -122.0f;
+        g->sel_trail_pts[3].y = -122.0f;
+        g->sel_trail_pts[0].x = 60.0f + d;
+        g->sel_trail_pts[1].x = 104.0f + d;
+        g->sel_trail_pts[2].x = 104.0f + d;
+        g->sel_trail_pts[3].x = 60.0f + d;
+        g->sel_trail_pts[4].x = 60.0f + d;
+        g->sel_trail_pts[4].y = -166.0f;
+        fn_8002A048(&g->sel_trail);
+        g->sel_trail_pts[0].x = -16.0f;
+        d2 = 48.0f * (f32) g->sel_unit;
+        g->sel_trail_pts[1].x = 44.0f;
+        g->sel_trail_pts[2].x = 44.0f;
+        g->sel_trail_pts[3].x = -16.0f;
+        g->sel_trail_pts[4].x = -16.0f;
+        g->sel_trail_pts[0].y = -158.0f + d2;
+        g->sel_trail_pts[1].y = -158.0f + d2;
+        g->sel_trail_pts[2].y = -114.0f + d2;
+        g->sel_trail_pts[3].y = -114.0f + d2;
+        g->sel_trail_pts[4].y = -158.0f + d2;
+        fn_8002A048(&g->sel_trail);
+    }
+    for (i = 0; i < g->sel_count; i++) {
+    }
+}
+
+/* Initialises the unit info window and its info box rectangle. */
+void fn_8000F748(void)
+{
+    g_map.info_state = 0;
+    g_map.info_timer = 0;
+    g_map.info_flags = 0;
+    g_map.info_kind = 2;
+    g_map.tip_mon = 1;
+    g_map.tip_skill = 0;
+    g_map.info_mon = 1;
+    g_map.info_alpha = 0;
+    g_map.info_x = 0x10;
+    g_map.info_y = 0x10;
+    g_map.info_w = 0x118;
+    g_map.info_h = 0x1C0;
+    g_map.tip_x = 0x130;
+    g_map.tip_y = 0x58;
+    g_map.tip_w = 0x140;
+    g_map.tip_h = 0x9C;
+    g_map.tip_alpha = 0;
+    fn_80029CB4(&g_map.info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
+    g_map.info_cursor.trail.blend = 1;
+}
+
 /* The unit info window of the map (opened on a unit): the unit page with its monsters, the skill rows
  * with their uses, the frame and the info box (fn_8000E704). Phases 0xB..0x16 select what is shown. */
 void fn_8000EEA4(void)
