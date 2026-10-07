@@ -515,10 +515,9 @@ void fn_800C8664(void)
 
                                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                                     int slot = lbl_8017AA38[m->sel];
-                                    u8* pm = (u8*) f + slot;
 
-                                    fn_800A73AC(m->side, pm[1], ROSTER_UNASSIGNED);
-                                    pm[1] = MONSTER_NONE;
+                                    fn_800A73AC(m->side, f->monster[slot], ROSTER_UNASSIGNED);
+                                    f->monster[slot] = MONSTER_NONE;
                                     fn_800C770C(m->cur, slot);
                                     fn_800CA714(0x9002);
                                 } else {
@@ -632,12 +631,11 @@ void fn_800C8664(void)
 
                                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                                     int slot = lbl_8017AA38[m->sel];
-                                    u8* pm = (u8*) f + slot;
                                     int id = m->list[(m->unk1449 + m->unk144B) * 3 + m->unk144A];
 
-                                    fn_800A73AC(m->side, pm[1], ROSTER_UNASSIGNED);
-                                    pm[1] = id;
-                                    fn_800A73AC(m->side, pm[1], m->cur);
+                                    fn_800A73AC(m->side, f->monster[slot], ROSTER_UNASSIGNED);
+                                    f->monster[slot] = id;
+                                    fn_800A73AC(m->side, f->monster[slot], m->cur);
                                     fn_800C770C(m->cur, slot);
                                     m->mode[0] = 3;
                                     fn_800CA714(0x9002);
