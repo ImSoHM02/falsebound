@@ -55,8 +55,18 @@ typedef struct MonsterDef {
     /* 0x09 */ u8 unk9;
     /* 0x0A */ u8 unkA;           /* used by the card UI */
     /* 0x0B */ u8 unkB;           /* used by the card UI */
-    /* 0x0C */ u16 fx_module : 12; /* effect module id of the monster's special attack (fn_800A90AC kind 1), 0xFFF = none (fn_800C0B8C) */
-    /* 0x0C */ u16 unkC_lo : 4;
+    /* 0x0C */ union {
+        u8 raw[2];
+        struct {
+            u16 fx_module : 12;   /* effect module id of the monster's special attack (fn_800A90AC kind 1), 0xFFF = none (fn_800C0B8C) */
+            u16 unkC_lo : 4;
+        } w;
+        struct {
+            u8 pad0;
+            u8 unkD_hi : 4;
+            u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (fn_800A8D74) */
+        } b;
+    } fxm;
     /* 0x0E */ u16 base_hp;       /* initial MonsterRoster.hp */
     /* 0x10 */ u16 base_atk;      /* initial MonsterRoster.atk */
     /* 0x12 */ u16 base_def;      /* initial MonsterRoster.def */
@@ -148,7 +158,18 @@ typedef struct SkillDef {
     /* 0x08 */ u16 price : 15;     /* shop price (base nodes copy it, fn_8001AAF0) */
     /* 0x0A */ u16 refill_price : 13; /* high 13 bits of the halfword at +0x0A: price per use to recharge (fn_80008E58) */
     /* 0x0A */ u16 max_uses : 3;   /* low 3 bits: charges, also the count stored in MonsterRoster.skill[].uses */
-    /* 0x0C */ u16 unkC;
+    /* 0x0C */ union {
+        u16 unkC;
+        struct {
+            u16 fx_module : 12;   /* effect module id of the skill (fn_800A90AC kind 1) */
+            u16 unkC_lo : 4;
+        } w;
+        struct {
+            u8 pad0;
+            u8 unkD_hi : 4;
+            u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (fn_800A8D74) */
+        } b;
+    } fxm;
 } SkillDef;                        /* size 0xE */
 GAME_STATIC_ASSERT(assert_sizeof_SkillDef, sizeof(SkillDef) == 0xE);
 
