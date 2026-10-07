@@ -941,42 +941,40 @@ void fn_800C8664(void)
                 }
                 m->unk134C[m->unk1457] = fn_800AE6AC(0);
                 idx = m->unk1457;
+                m->unk134C[10] += m->unk134C[idx];
                 m->unk1457 = idx + 1;
-                m->unk134C[10] = m->unk134C[10] + m->unk134C[idx];
-                if (m->unk1457 < lim) {
-                    if (m->side == fn_800AE69C()) {
-                        m->mode[0] = 8;
-                        break;
-                    }
-                }
-                if (m->hint_b3) {
-                    ArmySlot* as = fn_800A67E8(m->side, 0);
-                    Formation* f = fn_800A6A88(m->side, m->cur);
-                    RankEntry e;
+                if (m->unk1457 >= lim || m->side != fn_800AE69C()) {
+                    if (m->hint_b3) {
+                        ArmySlot* as = fn_800A67E8(m->side, 0);
+                        Formation* f = fn_800A6A88(m->side, m->cur);
+                        RankEntry e;
 
-                    e.monster[0].id = as->monster[0].id;
-                    e.monster[0].level = as->monster[0].stats.level;
-                    e.monster[1].id = as->monster[1].id;
-                    e.monster[1].level = as->monster[1].stats.level;
-                    e.monster[2].id = as->monster[2].id;
-                    e.monster[2].level = as->monster[2].stats.level;
-                    e.marshal_id = f->marshal;
-                    e.marshal_level = as->marshal.level;
-                    e.score = m->unk134C[10];
-                    e.unkC = 0;
-                    m->unk1458 = fn_800A4FA0(&e);
+                        e.monster[0].id = as->monster[0].id;
+                        e.monster[0].level = as->monster[0].stats.level;
+                        e.monster[1].id = as->monster[1].id;
+                        e.monster[1].level = as->monster[1].stats.level;
+                        e.monster[2].id = as->monster[2].id;
+                        e.monster[2].level = as->monster[2].stats.level;
+                        e.marshal_id = f->marshal;
+                        e.marshal_level = as->marshal.level;
+                        e.score = m->unk134C[10];
+                        e.unkC = 0;
+                        m->unk1458 = fn_800A4FA0(&e);
+                    } else {
+                        fn_800A7F74(lbl_8017AAAC[fn_8009E22C(2)] | 0x80);
+                    }
+                    if (m->unk1457 >= lim && m->side == fn_800AE69C()) {
+                        fn_800CA714(0x8704);
+                        fn_800CA714(0x8705);
+                        m->hint_view = 1;
+                    }
+                    fn_800C9DB0();
+                    fn_800C9B08();
+                    m->unk1459_b5 = 0;
+                    m->mode[0] = 11;
                 } else {
-                    fn_800A7F74(lbl_8017AAAC[fn_8009E22C(2)] | 0x80);
+                    m->mode[0] = 8;
                 }
-                if (m->unk1457 >= lim && m->side == fn_800AE69C()) {
-                    fn_800CA714(0x8704);
-                    fn_800CA714(0x8705);
-                    m->hint_view = 1;
-                }
-                fn_800C9DB0();
-                fn_800C9B08();
-                m->unk1459_b5 = 0;
-                m->mode[0] = 11;
                 break;
             }
             case 11:
