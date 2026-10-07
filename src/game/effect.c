@@ -108,6 +108,72 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800B43F0 */
+s32 fn_800B43F0(s32 side, s32 mon, s32 mask)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = b->unk3E8;
+    if (fn_800A88F0(b->unk3F0) != 0) {
+        fn_800B99B0(side, mon, b->skill_slot);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B4308(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B4308 */
+void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleMonster* am = &b->side[side].monster[mon];
+    ArmySlotMonster* ts;
+    const SkillDef* sk;
+    s32 v;
+    BattleMonster* tm;
+    s32 power;
+
+    sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
+    power = sk->value;
+    tm = &b->side[tside].monster[tmon];
+    ts = tm->slot;
+    if (sk->category >= 5 && sk->category <= 9) {
+        power += am->power;
+    }
+    v = ts->stats.atk - power;
+    ts->stats.atk = v & ((-v & ~v) >> 31);
+    v = tm->energy - sk->value2;
+    tm->energy = v & ((-v & ~v) >> 31);
+}
+
+/* @fn fn_800B4264 */
+s32 fn_800B4264(s32 side, s32 arg, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 r;
+
+    if (fn_800A88F0(b->unk3F0) != 0) {
+        r = fn_800A879C(b->unk3F0);
+        fn_800B99B0(side, arg, b->skill_slot);
+        if (r == 1) {
+            fn_800B40A8(side, mon);
+            fn_800A8974(b->unk3F0, 1);
+            return 1;
+        }
+        return 0;
+    }
+    fn_800B40A8(side, mon);
+    return 1;
+}
+
 /* @fn fn_800B3FF8 */
 s32 fn_800B3FF8(s32 side, s32 arg, s32 mon)
 {

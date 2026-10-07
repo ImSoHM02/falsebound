@@ -150,6 +150,9 @@ void fn_800B3DB8(s32 side, s32 mon); /* skill effect: replace the monster with a
 s32 fn_800B3FF8(s32 side, s32 arg, s32 mon); /* run the skill's effect module step, then the summon of fn_800B3DB8 once it reports done (1 = finished) */
 void fn_800B40A8(s32 side, s32 mon); /* summon variant of fn_800B3DB8 for the targets in BattleState.unk3F4 */
 s32 fn_800B99B0(s32 side, s32 mon, s32 skill);
+s32 fn_800B4264(s32 side, s32 arg, s32 mon); /* fn_800B3FF8 for the summon variant fn_800B40A8 */
+void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon); /* debuff: lower the target's attack and energy by the skill's values */
+s32 fn_800B43F0(s32 side, s32 mon, s32 mask); /* debuff skill over a target mask; 0 while its effect module runs, 1 when done */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
