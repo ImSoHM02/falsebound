@@ -49,6 +49,12 @@ typedef struct BarPrim {
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define EFFECT_MIN(a, b) ((a) < (b) ? (a) : (b))
 
+typedef struct BattleStatusTint {
+    u8 blend;  /* blend mode of fn_8009590C */
+    u8 rgb[3]; /* colour, scaled by BattleState.hud_dim / 128 */
+    u8 pad;
+} BattleStatusTint; /* size 5 */
+
 typedef struct PopupSort {
     s32 index;
     Vec view;
@@ -67,7 +73,7 @@ typedef struct PopupSort {
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
-static const u8 effect_rodata_head[0x1B4] = {
+static const u8 effect_rodata_head[0x18C] = {
     0x0C, 0x13, 0x0F, 0x52, 0x06, 0x07, 0x06, 0x0B, 0x09, 0x35, 0x05, 0x0E, 0x41, 0x4A, 0x45, 0x86,
     0x6E, 0x87, 0x50, 0x4F, 0x4E, 0x12, 0x1E, 0x1C, 0x4C, 0xB0, 0x4D, 0x00, 0x00, 0xAC, 0xAD, 0x02,
     0x85, 0x24, 0x8C, 0x30, 0x9A, 0x9B, 0x9C, 0xA0, 0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB,
@@ -92,16 +98,107 @@ static const u8 effect_rodata_head[0x1B4] = {
     0x00, 0x00, 0x00, 0x00, 0xC3, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x43, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0xA0, 0x00, 0x00,
     0xC3, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x14, 0x05, 0x14,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x80, 0x80, 0x80,
-    0x00, 0x01, 0x00, 0x00, 0x80, 0x00, 0x01, 0x00, 0x00, 0x80, 0x00, 0x01, 0x00, 0x00, 0x80, 0x00,
-    0x01, 0x00, 0x80, 0x00, 0x00, 0x01, 0x80, 0x80, 0x00, 0x00, 0x03, 0xFF, 0xFF, 0xFF, 0x00, 0x02,
-    0x80, 0x80, 0x80, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+
+/* Tint of the model while a status effect is active (8 entries of 5 bytes, indexed by BattleMonster status: the blend mode of
+   fn_8009590C and an RGB colour that fn_800B3494 scales by BattleState.hud_dim / 128). */
+static const BattleStatusTint battle_status_tint[8] = {
+    { 0x01, { 0x80, 0x80, 0x80 }, 0x00 },
+    { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
+    { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
+    { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
+    { 0x01, { 0x00, 0x80, 0x00 }, 0x00 },
+    { 0x01, { 0x80, 0x80, 0x00 }, 0x00 },
+    { 0x03, { 0xFF, 0xFF, 0xFF }, 0x00 },
+    { 0x02, { 0x80, 0x80, 0x80 }, 0x00 },
 };
 
 static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B3494 */
+s32 fn_800B3494(s32 side, s32 mon, s32 fade)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleMonster* m = &b->side[side].monster[mon];
+    GXColor c;
+    const BattleStatusTint* t;
+    const u8* rgb;
+    s32 model;
+    s32 alpha;
+    s32 ret;
+    s32 tint;
+    s32 a;
+    s32 v;
+    u8 sa;
+    u8 sb;
+
+    model = fn_800AE52C(side, mon);
+    alpha = fn_800959CC(model);
+    v = 0;
+    if (alpha > 0 && alpha < 0x80) {
+        v = 1;
+    }
+    tint = -1;
+    ret = v != 0;
+    if (fn_80094AD8(0) != 0) {
+        fade = 0;
+    }
+    if (fn_800B799C(side, mon) != 0) {
+        if (fade != 0 && fn_8009700C(model) != 0) {
+            if (alpha < 0x80) {
+                fn_80095988(model, (u8) EFFECT_MIN(alpha + 8, 0x80));
+                ret = 1;
+            }
+            fn_80096630(model, 1);
+        }
+    } else {
+        if (fade != 0 && fn_8009700C(model) != 0) {
+            if (alpha > 0) {
+                a = alpha - 8;
+                fn_80095988(model, (u8) (a & ((-a & ~a) >> 31)));
+                ret = 1;
+            } else {
+                fn_80096630(model, 0);
+            }
+        }
+        return ret;
+    }
+    sa = m->status_a;
+    if ((sa >> 4) & 0xF) {
+        tint = 0;
+    } else if ((sa >> 3) & 1) {
+        tint = 1;
+    } else if ((sa >> 2) & 1) {
+        tint = 2;
+    } else if ((sa >> 1) & 1) {
+        tint = 3;
+    }
+    sb = m->status_b;
+    if ((sb >> 4) & 0xF) {
+        tint = 4;
+    } else if ((sb >> 3) & 1) {
+        tint = 5;
+    } else if ((sb >> 2) & 1) {
+        tint = 6;
+    } else if ((sb >> 1) & 1) {
+        tint = 7;
+    }
+    if (tint >= 0) {
+        t = &battle_status_tint[tint];
+        rgb = t->rgb;
+        c.r = (rgb[0] * b->hud_dim) / 128;
+        c.g = (rgb[1] * b->hud_dim) / 128;
+        c.b = (rgb[2] * b->hud_dim) / 128;
+        fn_8009590C(model, t->blend, &c);
+    } else {
+        fn_8009590C(model, 4, NULL);
+    }
+    return ret;
+}
 
 /* @fn fn_800B3080 */
 void fn_800B3080(void)
