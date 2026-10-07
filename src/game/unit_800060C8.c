@@ -49,6 +49,166 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Initialises the unit selection panel: the queue, the panel position and its icons, tag and outline. */
+void fn_8001068C(void)
+{
+    g_map.sel_state = 0;
+    g_map.unkA5C = 0;
+    g_map.sel_side = 0;
+    g_map.sel_unit = 0;
+    g_map.sel_alpha = 0;
+    g_map.sel_queue[0] = 0;
+    g_map.sel_queue[1] = 0;
+    g_map.sel_queue[2] = 0;
+    g_map.sel_queue[3] = 0;
+    g_map.sel_queue[4] = 0;
+    g_map.sel_queue[5] = 0;
+    g_map.sel_queue[6] = 0;
+    g_map.sel_queue[7] = 0;
+    g_map.sel_alpha_b = 0x80;
+    g_map.sel_count = 0;
+    g_map.sel_x = 0x12E;
+    g_map.sel_y = 0x48;
+    g_map.unkA78 = 0;
+    g_map.sel_step = 0;
+
+    g_map.sel_side_icon.flags = 0x80000;
+    g_map.sel_side_icon.draw_count = 0;
+    g_map.sel_side_icon.blend = 0;
+    g_map.sel_side_icon.group = 5;
+    g_map.sel_side_icon.index = 0;
+    g_map.sel_side_icon.sub = 0;
+    g_map.sel_side_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_side_icon.u0 = 0.0f;
+    g_map.sel_side_icon.v0 = 0.0f;
+    g_map.sel_side_icon.u1 = 1.0f;
+    g_map.sel_side_icon.v1 = 1.0f;
+    g_map.sel_side_icon.color[0] = 0x80;
+    g_map.sel_side_icon.color[1] = 0x80;
+    g_map.sel_side_icon.color[2] = 0x80;
+    g_map.sel_side_icon.color[3] = 0;
+    g_map.sel_side_icon.x = -320.0f + (f32) (g_map.sel_x + 0x50);
+    g_map.sel_side_icon.y = -240.0f + (f32) (g_map.sel_y + 0x40);
+    g_map.sel_side_icon.w = 128.0f;
+    g_map.sel_side_icon.h = 96.0f;
+
+    g_map.sel_unit_icon.flags = 0x80000;
+    g_map.sel_unit_icon.draw_count = 0;
+    g_map.sel_unit_icon.blend = 0;
+    g_map.sel_unit_icon.group = 5;
+    g_map.sel_unit_icon.index = 0;
+    g_map.sel_unit_icon.sub = 0;
+    g_map.sel_unit_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_unit_icon.u0 = 0.0f;
+    g_map.sel_unit_icon.v0 = 0.0f;
+    g_map.sel_unit_icon.u1 = 1.0f;
+    g_map.sel_unit_icon.v1 = 1.0f;
+    g_map.sel_unit_icon.color[0] = 0x80;
+    g_map.sel_unit_icon.color[1] = 0x80;
+    g_map.sel_unit_icon.color[2] = 0x80;
+    g_map.sel_unit_icon.color[3] = 0;
+    g_map.sel_unit_icon.x = 207.0f;
+    g_map.sel_unit_icon.y = -104.0f;
+    g_map.sel_unit_icon.w = 80.0f;
+    g_map.sel_unit_icon.h = 60.0f;
+
+    g_map.sel_drag.flags = 0x80000;
+    g_map.sel_drag.draw_count = 0;
+    g_map.sel_drag.blend = 0;
+    g_map.sel_drag.group = 5;
+    g_map.sel_drag.index = 0;
+    g_map.sel_drag.sub = 0;
+    g_map.sel_drag.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_drag.u0 = 0.0f;
+    g_map.sel_drag.v0 = 0.0f;
+    g_map.sel_drag.u1 = 1.0f;
+    g_map.sel_drag.v1 = 1.0f;
+    g_map.sel_drag.color[0] = 0x80;
+    g_map.sel_drag.color[1] = 0x80;
+    g_map.sel_drag.color[2] = 0x80;
+    g_map.sel_drag.color[3] = 0;
+    g_map.sel_drag.x = -320.0f + (f32) (g_map.sel_x + 0x50);
+    g_map.sel_drag.y = -240.0f + (f32) (g_map.sel_y + 0x40);
+    g_map.sel_drag.w = 128.0f;
+    g_map.sel_drag.h = 96.0f;
+
+    g_map.sel_row.flags = 0x80000;
+    g_map.sel_row.draw_count = 0;
+    g_map.sel_row.blend = 0;
+    g_map.sel_row.group = 5;
+    g_map.sel_row.index = 0;
+    g_map.sel_row.sub = 0;
+    g_map.sel_row.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_row.u0 = 0.0f;
+    g_map.sel_row.v0 = 0.0f;
+    g_map.sel_row.u1 = 1.0f;
+    g_map.sel_row.v1 = 1.0f;
+    g_map.sel_row.color[0] = 0x80;
+    g_map.sel_row.color[1] = 0x80;
+    g_map.sel_row.color[2] = 0x80;
+    g_map.sel_row.color[3] = 0;
+    g_map.sel_row.x = -14.0f;
+    g_map.sel_row.y = -156.0f;
+    g_map.sel_row.w = 56.0f;
+    g_map.sel_row.h = 40.0f;
+
+    g_map.sel_tag.flags = 0x80000;
+    g_map.sel_tag.draw_count = 0;
+    g_map.sel_tag.blend = 0;
+    g_map.sel_tag.group = 0;
+    g_map.sel_tag.index = 1;
+    g_map.sel_tag.sub = 6;
+    g_map.sel_tag.image = fn_8008FC84(0, 1, 6);
+    g_map.sel_tag.u0 = 0.0f;
+    g_map.sel_tag.v0 = 0.0f;
+    g_map.sel_tag.u1 = 1.0f;
+    g_map.sel_tag.v1 = 1.0f;
+    g_map.sel_tag.color[0] = 0x80;
+    g_map.sel_tag.color[1] = 0x80;
+    g_map.sel_tag.color[2] = 0x80;
+    g_map.sel_tag.color[3] = 0;
+    g_map.sel_tag.x = 208.0f;
+    g_map.sel_tag.y = -34.0f;
+    g_map.sel_tag.w = 64.0f;
+    g_map.sel_tag.h = 24.0f;
+
+    g_map.sel_trail.flags = 0x10000000;
+    g_map.sel_trail.draw_count = 0;
+    g_map.sel_trail.blend = 1;
+    g_map.sel_trail.width = 0x30;
+    g_map.sel_trail.count = 5;
+    g_map.sel_trail.group = 0;
+    g_map.sel_trail.index = 1;
+    g_map.sel_trail.sub = 4;
+    g_map.sel_trail.tex = (GameTexBuf*) fn_8008FC84(0, 1, 4);
+    g_map.sel_trail.length = 8.0f;
+    g_map.sel_trail.phase = 0.1f;
+    g_map.sel_trail.u0 = 0.0f;
+    g_map.sel_trail.v0 = 0.0f;
+    g_map.sel_trail.u1 = 0.0f;
+    g_map.sel_trail.v1 = 1.0f;
+    g_map.sel_trail.color.r = 0x10;
+    g_map.sel_trail.color.g = 0x80;
+    g_map.sel_trail.color.b = 0x10;
+    g_map.sel_trail.color.a = 0x80;
+    g_map.sel_trail.pts = g_map.sel_trail_pts;
+    g_map.sel_trail_pts[0].x = -16.0f;
+    g_map.sel_trail_pts[0].y = -158.0f;
+    g_map.sel_trail_pts[0].z = 0.0f;
+    g_map.sel_trail_pts[1].x = 44.0f;
+    g_map.sel_trail_pts[1].y = -158.0f;
+    g_map.sel_trail_pts[1].z = 0.0f;
+    g_map.sel_trail_pts[2].x = 44.0f;
+    g_map.sel_trail_pts[2].y = -114.0f;
+    g_map.sel_trail_pts[2].z = 0.0f;
+    g_map.sel_trail_pts[3].x = -16.0f;
+    g_map.sel_trail_pts[3].y = -114.0f;
+    g_map.sel_trail_pts[3].z = 0.0f;
+    g_map.sel_trail_pts[4].x = -16.0f;
+    g_map.sel_trail_pts[4].y = -158.0f;
+    g_map.sel_trail_pts[4].z = 0.0f;
+}
+
 /* The unit selection panel on the right of the map: the side icon, the rows of the units of one group (with the
  * defeated / selected / headquarters marks), the queue of dragged units, and the two rectangles that mark the
  * selected group and unit. */

@@ -345,7 +345,9 @@ typedef struct MapScene {
     /* 0xB00 */ Sprite2D sel_drag;  /* the unit being dragged into the queue */
     /* 0xB3C */ u8 unkB3C[4];
     /* 0xB40 */ Sprite2D sel_row;   /* row icon of the list */
-    /* 0xB7C */ u8 unkB7C[0xBC0 - 0xB7C];
+    /* 0xB7C */ u8 unkB7C[4];
+    /* 0xB80 */ Sprite2D sel_tag;
+    /* 0xBBC */ u8 unkBBC[4];
     /* 0xBC0 */ HudTrail sel_trail;
     /* 0xBF8 */ Vec sel_trail_pts[5];
     /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
