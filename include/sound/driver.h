@@ -66,11 +66,15 @@ int fn_800E0F68(int group, u8 index); /* defined with a u8 parameter; the game's
 int fn_800E0F68(int group, int index);
 #endif
 /* 0x800E25F4: the command dispatcher: switch on (cmd & 0xF000), plays or controls sound `id`. */
-void fn_800E25F4(u16 id);
+#ifdef __cplusplus
+int fn_800E25F4(int cmd); /* defined with an int parameter (it masks the id itself); the game's C caller passes a u16 */
+#else
+int fn_800E25F4(u16 id);
+#endif
 /* 0x800E2758: have both pack headers (sd_intr/grp.pac, sd_strm/str.pac) been read yet? */
 int fn_800E2758(void);
 /* 0x800E2790: initialise the driver: AIInit, ARInit, ARQInit, AXInit, clear the buffers, set up the voice tables. */
-void fn_800E2790(void);
+int fn_800E2790(void);
 
 #ifdef __cplusplus
 }

@@ -85,7 +85,7 @@ void fn_800E1430(int group, int slot)
 }
 
 // 0x800E115C: start sound `slot` of group `group` on a free voice; returns 0 when no voice is free
-int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, int ve_vol, u16 vol, u16 pan)
+int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan)
 {
     SndSound* snd;
     SndVoice* v;
@@ -197,7 +197,7 @@ int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, int ve_vol, u1
 }
 
 // 0x800E10BC: can sound `slot` of group `group` play? Starts it (fn_800E115C) when it is an ADPCM sound
-int fn_800E10BC(int group, int slot, u32 flags, int f3C, u16 f38, int ve_vol, u16 vol, u16 pan)
+int fn_800E10BC(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan)
 {
     SndBankRow* gb = SND_ROW(SndBankRow, group, 0x6020);
     u16 fmt;

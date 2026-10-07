@@ -23,6 +23,7 @@
 
 #include <dolphin/ar.h>
 #include <dolphin/ax.h>
+#include <dolphin/axfx.h>
 #include <dolphin/dvd.h>
 #include <dolphin/types.h>
 
@@ -200,10 +201,11 @@ typedef struct SndEvent {
     /* 0x10 */ s32 serial;
 } SndEvent;                    /* size 0x14 */
 
+/* A running timed sound sequence (fn_800E2F58 starts it, fn_800E2DA4 steps it every 16 frames). */
 typedef struct SndSlot08 {
-    /* 0x0 */ u16 a;
+    /* 0x0 */ u16 a;   /* id of the sequence (0 = slot free) */
     /* 0x2 */ u16 pad;
-    /* 0x4 */ s32 b;
+    /* 0x4 */ s32 b;   /* its key: sequences with the same key replace each other */
 } SndSlot08;
 
 typedef struct SndState {
@@ -244,9 +246,11 @@ typedef struct SndState {
     /* 0x325C0 */ u32 busy_flags;  /* 2: a stream read is in flight, 4: a bank read is in flight (cleared by the callbacks) */
     /* 0x325C4 */ u8 pad325C4[4];
     /* 0x325C8 */ s32 stereo;
-    /* 0x325CC */ u8 pad325CC[0x434];
+    /* 0x325CC */ u8 pad325CC[0x1E4];
+    /* 0x327B0 */ struct AXFX_REVERBSTD reverb; /* AXFXReverbStd state, set up by fn_800E2CC0 */
+    /* 0x32904 */ u8 pad32904[0xFC];
     /* 0x32A00 */ u32 seed;
-    /* 0x32A04 */ u8 pad32A04[4];
+    /* 0x32A04 */ u32 f32A04;   /* frame counter of fn_800E2DA4 */
     /* 0x32A08 */ SndSlot08 f32A08[4];
 } SndState;                    /* size 0x32A28 */
 
@@ -263,6 +267,8 @@ typedef struct SndEventRow { u8 pad[0x32184]; SndEvent e; } SndEventRow;
 /* The same view starting at g_sd + 0x30000 (the address is formed as base + i * stride + 0x30000). */
 typedef struct SndVoiceTail { u8 pad[0x640]; SndVoice v; } SndVoiceTail;
 typedef struct SndBankRow { u8 pad[0x540]; SndGroupBank b; } SndBankRow;
+typedef struct SndSlotRow { u8 pad[0x32A08]; SndSlot08 s; } SndSlotRow;
+typedef struct SndSlotTail { u8 pad[0x2A08]; SndSlot08 s; } SndSlotTail;
 typedef struct SndStreamTail { u8 pad[0x1680]; SndStream s; } SndStreamTail;
 typedef struct SndGroupTail { u8 pad[0x1C08]; SndGroup g; } SndGroupTail;
 typedef struct SndGreqTail { u8 pad[0x244C]; SndGroupReq r; } SndGreqTail;

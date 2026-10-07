@@ -15,6 +15,7 @@ extern "C" {
 
 /* The MSL headers (pulled in by dolphin/types.h) typedef wchar_t, which is a keyword in C++. */
 #define wchar_t snd_wchar_t_unused
+#include <dolphin/ai.h>
 #include <dolphin/ar.h>
 #include <dolphin/ax.h>
 #include <dolphin/dvd.h>
@@ -69,9 +70,19 @@ int fn_800E03C8(u32 mask);
 int fn_800E059C(u32 mask);
 int fn_800E07A8(u32 mask);
 void fn_800E09D8(int group);
-int fn_800E164C(SndVoice* v, int cmd);          /* finish a fade command of a voice */
-void fn_800E2DA4(void);
+int fn_800E164C(SndVoice* v, int cmd);
+int fn_800E10BC(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
+int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
+int fn_800E0C4C(int group, u8 slot, int time, int volume, int cmd);
+int fn_800E0E14(int group, u8 slot);
+int fn_800E2DA4(void);
+int fn_800E2F58(int cmd);
+int fn_800E2CC0(int cmd);          /* finish a fade command of a voice */
 void* fn_800E24EC(void* d, const void* s, int n);
+int fn_800E0360(int group, int offset, int size);   /* place a group in ARAM */
+void fn_800E2380(void);                             /* read the pack headers */
+void fn_800E2494(u8* p, int v, int n);              /* fill bytes */
+void fn_800E2570(u8* d, u8* s, int n);              /* copy bytes */
 
 #ifdef __cplusplus
 }
