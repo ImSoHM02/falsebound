@@ -123,6 +123,7 @@ void fn_8001CFEC(void)
     HudMonView* mon;
     MapNode* nd;
     u8 gunit;
+    int row;
 
     if (TestBit(g->flags2, 0)) {
         step = fn_80092B08(0, 1);
@@ -357,7 +358,7 @@ void fn_8001CFEC(void)
                             g->unk31 = g->hover_unit;
                             g->pointer.flags |= 0x400;
                             g_map_camera.timer = 5;
-                            g_map_camera.cycle_index = g->hover_unit + (g->hover_side * 8 + 1);
+                            g_map_camera.cycle_index = g->hover_unit + g->hover_side * 8 + 1;
                             g->info_state |= 0x4000;
                             g->unk8++;
                             g->phase = 0xA;
@@ -405,7 +406,7 @@ void fn_8001CFEC(void)
                         g->unk31 = g->hover_unit;
                         g->pointer.flags |= 0x400;
                         g_map_camera.timer = 5;
-                        g_map_camera.cycle_index = g->hover_unit + (g->hover_side * 8 + 1);
+                        g_map_camera.cycle_index = g->hover_unit + g->hover_side * 8 + 1;
                         g->info_state |= 0x4000;
                         g->unk8++;
                         g->phase = 0xA;
@@ -639,12 +640,13 @@ void fn_8001CFEC(void)
                 goto done_cfec;
             }
             if (PAD_cfec(1, 0x800) != 0) {
-                if (g->phase == 0xA && g->sel_side != 2) {
+                int ph = g->phase;
+                if (ph == 0xA && g->sel_side != 2) {
                     fn_800CA714(0x9002);
                     g->phase = 0xB;
                     goto done_cfec;
                 }
-                if (((u32) g->phase <= 1 || g->phase == 2) && TestBit(g->unk5F0, 0)) {
+                if (((u32) ph <= 1 || ph == 2) && TestBit(g->unk5F0, 0)) {
                     fn_800CA714(0x9002);
                     g->unk8++;
                     g->phase = 0xA;
@@ -674,7 +676,7 @@ void fn_8001CFEC(void)
                 if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4) && g->phase == 0) {
                     g_map_camera.timer = 0x1E;
                     g->pointer.flags |= 0x400;
-                    g_map_camera.cycle_index = g->sel_unit + (g->sel_side * 8 + 1);
+                    g_map_camera.cycle_index = g->sel_unit + g->sel_side * 8 + 1;
                 } else if (g->phase == 0xB) {
                     fn_800CA714(0x9004);
                     g->stat_side++;
