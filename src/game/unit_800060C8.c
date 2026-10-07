@@ -2104,6 +2104,291 @@ void fn_80014D94(void)
     }
 }
 
+/* Initialises the radar (the minimap in the corner): its rectangle, the map sprite, the four dot sprites cut from one image, and the line
+ * that joins a unit to its target. */
+void fn_80014950(void)
+{
+    TplDescriptor* im;
+    f32 fw;
+    f32 fh;
+    f32 ua;
+    f32 va;
+    f32 ub;
+    f32 vb;
+    f32 uc;
+
+    g_map.unk5F0 = 0;
+    g_map.radar_draw_count = 0;
+    g_map.radar_alpha = 0x80;
+    g_map.radar_x = 0x10;
+    g_map.radar_y = 0x10;
+    g_map.radar_w = 0x6A;
+    g_map.radar_h = 0x6A;
+
+    g_map.radar_sprite[0].s.flags = 0x80000;
+    g_map.radar_sprite[0].s.draw_count = 0;
+    g_map.radar_sprite[0].s.blend = 0;
+    g_map.radar_sprite[0].s.group = 2;
+    g_map.radar_sprite[0].s.index = 0;
+    g_map.radar_sprite[0].s.sub = 0;
+    g_map.radar_sprite[0].s.image = fn_8008FC84(2, 0, 0);
+    g_map.radar_sprite[0].s.u0 = 0.0f;
+    g_map.radar_sprite[0].s.v0 = 0.0f;
+    g_map.radar_sprite[0].s.u1 = 1.0f;
+    g_map.radar_sprite[0].s.v1 = 1.0f;
+    g_map.radar_sprite[0].s.color[0] = 0x80;
+    g_map.radar_sprite[0].s.color[1] = 0x80;
+    g_map.radar_sprite[0].s.color[2] = 0x80;
+    g_map.radar_sprite[0].s.color[3] = 0x60;
+    g_map.radar_sprite[0].s.x = -299.0f;
+    g_map.radar_sprite[0].s.y = -219.0f;
+    g_map.radar_sprite[0].s.w = 90.0f;
+    g_map.radar_sprite[0].s.h = 90.0f;
+
+    g_map.radar_sprite[1].s.flags = 0x80000;
+    g_map.radar_sprite[1].s.draw_count = 0;
+    g_map.radar_sprite[1].s.blend = 0;
+    g_map.radar_sprite[1].s.group = 0;
+    g_map.radar_sprite[1].s.index = 0;
+    g_map.radar_sprite[1].s.sub = 7;
+    im = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[1].s.image = im;
+    fw = (f32) im->image->width;
+    fh = (f32) im->image->height;
+    ua = 144.0f / fw;
+    g_map.radar_sprite[1].s.color[0] = 0x10;
+    g_map.radar_sprite[1].s.color[1] = 0x80;
+    g_map.radar_sprite[1].s.color[2] = 0x10;
+    va = 32.0f / fh;
+    g_map.radar_sprite[1].s.u0 = ua;
+    g_map.radar_sprite[1].s.color[3] = 0x60;
+    g_map.radar_sprite[1].s.x = -296.0f;
+    g_map.radar_sprite[1].s.y = -216.0f;
+    g_map.radar_sprite[1].s.w = 8.0f;
+    ub = 160.0f / fw;
+    g_map.radar_sprite[1].s.v0 = va;
+    g_map.radar_sprite[1].s.h = 8.0f;
+    g_map.radar_sprite[2].s.flags = 0x80000;
+    g_map.radar_sprite[2].s.draw_count = 0;
+    g_map.radar_sprite[2].s.blend = 0;
+    vb = 48.0f / fh;
+    g_map.radar_sprite[1].s.u1 = ub;
+    g_map.radar_sprite[2].s.group = 0;
+    g_map.radar_sprite[2].s.index = 0;
+    g_map.radar_sprite[2].s.sub = 7;
+    g_map.radar_sprite[1].s.v1 = vb;
+
+    g_map.radar_sprite[2].s.image = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[2].s.u0 = ua;
+    g_map.radar_sprite[2].s.v0 = va;
+    g_map.radar_sprite[2].s.u1 = ub;
+    g_map.radar_sprite[2].s.v1 = vb;
+    g_map.radar_sprite[2].s.color[0] = 0x80;
+    g_map.radar_sprite[2].s.color[1] = 0x10;
+    g_map.radar_sprite[2].s.color[2] = 0x10;
+    g_map.radar_sprite[2].s.color[3] = 0x60;
+    g_map.radar_sprite[2].s.x = -296.0f;
+    g_map.radar_sprite[2].s.y = -216.0f;
+    g_map.radar_sprite[2].s.w = 8.0f;
+    g_map.radar_sprite[2].s.h = 8.0f;
+
+    g_map.radar_sprite[3].s.flags = 0x80000;
+    g_map.radar_sprite[3].s.draw_count = 0;
+    g_map.radar_sprite[3].s.blend = 0;
+    g_map.radar_sprite[3].s.group = 0;
+    g_map.radar_sprite[3].s.index = 0;
+    g_map.radar_sprite[3].s.sub = 7;
+    g_map.radar_sprite[3].s.image = fn_8008FC84(0, 0, 7);
+    uc = 176.0f / fw;
+    g_map.radar_sprite[3].s.u0 = ub;
+    g_map.radar_sprite[3].s.v0 = va;
+    g_map.radar_sprite[3].s.u1 = uc;
+    g_map.radar_sprite[3].s.v1 = vb;
+    g_map.radar_sprite[3].s.color[0] = 0x80;
+    g_map.radar_sprite[3].s.color[1] = 0x80;
+    g_map.radar_sprite[3].s.color[2] = 0x80;
+    g_map.radar_sprite[3].s.color[3] = 0x60;
+    g_map.radar_sprite[3].s.x = -296.0f;
+    g_map.radar_sprite[3].s.y = -216.0f;
+    g_map.radar_sprite[3].s.w = 8.0f;
+    g_map.radar_sprite[3].s.h = 8.0f;
+
+    g_map.radar_sprite[4].s.flags = 0x80000;
+    g_map.radar_sprite[4].s.draw_count = 0;
+    g_map.radar_sprite[4].s.blend = 1;
+    g_map.radar_sprite[4].s.group = 0;
+    g_map.radar_sprite[4].s.index = 0;
+    g_map.radar_sprite[4].s.sub = 7;
+    g_map.radar_sprite[4].s.image = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[4].s.u0 = uc;
+    g_map.radar_sprite[4].s.v0 = 224.0f / fh;
+    g_map.radar_sprite[4].s.u1 = 208.0f / fw;
+    g_map.radar_sprite[4].s.v1 = 256.0f / fh;
+    g_map.radar_sprite[4].s.color[0] = 0x80;
+    g_map.radar_sprite[4].s.color[1] = 0x80;
+    g_map.radar_sprite[4].s.color[2] = 0x80;
+    g_map.radar_sprite[4].s.color[3] = 0x80;
+    g_map.radar_sprite[4].s.x = -296.0f;
+    g_map.radar_sprite[4].s.y = -216.0f;
+    g_map.radar_sprite[4].s.w = 16.0f;
+    g_map.radar_sprite[4].s.h = 16.0f;
+
+    g_map.radar_line.flags = 0;
+    g_map.radar_line.draw_count = 0;
+    g_map.radar_line.blend = 0;
+    g_map.radar_line.width = 0x80;
+    g_map.radar_line.count = 2;
+    g_map.radar_line.c0.r = 0x10;
+    g_map.radar_line.c0.g = 0x80;
+    g_map.radar_line.c0.b = 0x10;
+    g_map.radar_line.c0.a = 0x80;
+    g_map.radar_line.c1.r = 0x80;
+    g_map.radar_line.c1.g = 0x10;
+    g_map.radar_line.c1.b = 0x10;
+    g_map.radar_line.c1.a = 0x80;
+    g_map.radar_line.pts = g_map.radar_line_pts;
+    g_map.radar_line_pts[0].x = -294.0f;
+    g_map.radar_line_pts[0].y = -180.0f;
+    g_map.radar_line_pts[0].z = 0.0f;
+    g_map.radar_line_pts[1].x = -34.0f;
+    g_map.radar_line_pts[1].y = -180.0f;
+    g_map.radar_line_pts[1].z = 0.0f;
+}
+
+/* Per-frame update and drawing of the radar: slides it in and out, grows and shrinks the dots, fades it, then draws the map picture, the
+ * dots of the bases, the player units (blinking when marked, with a line to their target), the enemy units and the pointer. */
+void fn_800140D0(void)
+{
+    MapScene* g = &g_map;
+    f32 hw;
+    f32 inv;
+    f32 ox;
+    f32 oy;
+    f32 half;
+    f32 bx;
+    f32 by;
+    f32 hp;
+    int i;
+
+    if (TestBit(g->unk5F0, 0xB)) {
+        if (fn_8002CB6C(&g->radar_sprite[0].s.y, -520.0f, 30.1f) == 0) {
+            g->unk5F0 &= ~0x800;
+            g->unk8--;
+            g->unk5F0 &= ~1;
+        }
+        g->radar_y = (int) (235.0f + g->radar_sprite[0].s.y);
+    }
+    if (TestBit(g->unk5F0, 0xA)) {
+        if (fn_8002CBFC(&g->radar_sprite[0].s.y, -219.0f, 30.1f) == 0) {
+            g->unk5F0 &= ~0x400;
+            g->unk8--;
+        }
+        g->radar_y = (int) (235.0f + g->radar_sprite[0].s.y);
+    }
+    if (TestBit(g->unk5F0, 0xC)) {
+        fn_8002CBFC(&g->radar_sprite[0].s.w, 270.0f, 18.0f);
+        if (fn_8002CBFC(&g->radar_sprite[0].s.h, 270.0f, 18.0f) == 0) {
+            g->radar_sprite[1].s.w = 16.0f;
+            g->radar_sprite[1].s.h = 16.0f;
+            g->radar_sprite[2].s.w = 16.0f;
+            g->radar_sprite[2].s.h = 16.0f;
+            g->radar_sprite[3].s.w = 16.0f;
+            g->radar_sprite[3].s.h = 16.0f;
+            g->radar_sprite[4].s.w = 32.0f;
+            g->radar_sprite[4].s.h = 32.0f;
+            g->unk5F0 &= ~0x1000;
+            g->unk8--;
+        }
+    }
+    if (TestBit(g->unk5F0, 0xD)) {
+        g->radar_sprite[1].s.w = 8.0f;
+        g->radar_sprite[1].s.h = 8.0f;
+        g->radar_sprite[2].s.w = 8.0f;
+        g->radar_sprite[2].s.h = 8.0f;
+        g->radar_sprite[3].s.w = 8.0f;
+        g->radar_sprite[3].s.h = 8.0f;
+        g->radar_sprite[4].s.w = 16.0f;
+        g->radar_sprite[4].s.h = 16.0f;
+        fn_8002CB6C(&g->radar_sprite[0].s.w, 90.0f, 18.0f);
+        if (fn_8002CB6C(&g->radar_sprite[0].s.h, 90.0f, 18.0f) == 0) {
+            g->unk5F0 &= ~0x2000;
+            g->unk8--;
+        }
+    }
+    if (TestBit(g->unk5F0, 0xE)) {
+        if (fn_8002CC58(&g->radar_alpha, 0x80, 0x20) == 0) {
+            g->unk5F0 &= ~0x4000;
+        }
+        g->radar_sprite[4].s.color[3] = g->radar_sprite[3].s.color[3] = g->radar_sprite[2].s.color[3] = g->radar_sprite[1].s.color[3] =
+            g->radar_sprite[0].s.color[3] = (g->radar_alpha >> 2) * 3;
+    }
+    if (TestBit(g->unk5F0, 0xF)) {
+        if (fn_8002CBC8(&g->radar_alpha, 0, 0x20) == 0) {
+            g->unk5F0 &= ~0x8000;
+        }
+        g->radar_sprite[4].s.color[3] = g->radar_sprite[3].s.color[3] = g->radar_sprite[2].s.color[3] = g->radar_sprite[1].s.color[3] =
+            g->radar_sprite[0].s.color[3] = (g->radar_alpha >> 2) * 3;
+    }
+    hw = g->radar_sprite[0].s.w * 0.5f;
+    inv = 1440.0f / hw;
+    half = g->radar_sprite[1].s.w * 0.5f;
+    ox = -320.0f + (f32) (g->radar_x + 5) + hw;
+    oy = (g->radar_sprite[0].s.h * 0.5f) + (-240.0f + (f32) (g->radar_y + 5));
+    fn_800ACB0C(1, (f32) g->radar_x, (f32) g->radar_y, (f32) ((int) g->radar_sprite[0].s.w + 0xA), (f32) ((int) g->radar_sprite[0].s.h + 0xA),
+                g->radar_alpha);
+    g->radar_sprite[0].s.image = fn_8008FC84(g->radar_sprite[0].s.group, g->radar_sprite[0].s.index, g->radar_sprite[0].s.sub);
+    fn_8002B1D4(&g->radar_sprite[0].s);
+    bx = ox - half;
+    by = oy - half;
+    for (i = 0; i < g->node_count; i++) {
+        g->radar_sprite[3].s.x = (f32) (int) (bx + g_map_units[2][i].x / inv);
+        g->radar_sprite[3].s.y = (f32) (int) (by + g_map_units[2][i].z / inv);
+        fn_8002B1D4(&g->radar_sprite[3].s);
+    }
+    for (i = 0; i < g->player_units; i++) {
+        g->radar_sprite[1].s.x = (f32) (int) (bx + g_map_units[0][i].x / inv);
+        g->radar_sprite[1].s.y = (f32) (int) (by + g_map_units[0][i].z / inv);
+        if (TestBit(g_map_units[0][i].flags, 9)) {
+            if (g->unk4 % 30 < 15) {
+                g->radar_sprite[1].s.blend = 1;
+            } else {
+                g->radar_sprite[1].s.blend = 0;
+            }
+        } else {
+            g->radar_sprite[1].s.blend = 0;
+        }
+        if (!TestBit(g_map_units[0][i].flags, 4)) {
+            if (TestBit(g_map_units[0][i].flags, 1)) {
+                g->radar_line.c0.a = g->radar_line.c1.a = g->radar_alpha;
+                hp = g->radar_sprite[2].s.w * 0.5f + (f32) (int) (bx + g_map_units[0][i].x / inv);
+                g->radar_line_pts[0].x = hp;
+                g->radar_line_pts[0].y = g->radar_sprite[2].s.h * 0.5f + (f32) (int) (by + g_map_units[0][i].z / inv);
+                g->radar_line_pts[1].x = g->radar_sprite[2].s.w * 0.5f + (f32) (int) (bx + g_map_units[0][i].target_x / inv);
+                g->radar_line_pts[1].y = g->radar_sprite[2].s.h * 0.5f + (f32) (int) (by + g_map_units[0][i].target_z / inv);
+                fn_8002A63C(&g->radar_line);
+            }
+            fn_8002B1D4(&g->radar_sprite[1].s);
+        }
+    }
+    for (i = 0; i < g->enemy_units; i++) {
+        g->radar_sprite[2].s.x = (f32) (int) (bx + g_map_units[1][i].x / inv);
+        g->radar_sprite[2].s.y = (f32) (int) (by + g_map_units[1][i].z / inv);
+        if (!TestBit(g_map_units[1][i].flags, 4)) {
+            fn_8002B1D4(&g->radar_sprite[2].s);
+        }
+    }
+    hp = g->radar_sprite[4].s.w * 0.5f;
+    g->radar_sprite[4].s.x = (f32) (int) ((ox - hp) + g->pointer.pos.x / inv);
+    g->radar_sprite[4].s.y = (f32) (int) ((oy - hp) + g->pointer.pos.z / inv);
+    g->radar_sprite[4].s.color[3] = (int) ((f32) lbl_801821C0 * ((f32) g->radar_alpha * 0.0078125f));
+    fn_8002B1D4(&g->radar_sprite[4].s);
+    if (g->unk4 % 15 < 8) {
+        fn_8002CBC8(&lbl_801821C0, 0x20, 7);
+    } else {
+        fn_8002CC58(&lbl_801821C0, 0x80, 7);
+    }
+}
+
 /* Initialises the status window: its rectangle and slide animation, the affinity icon, the monster sprite, the HP bar, the
  * marshal portrait and the two ribbons (ruled lines and the outline of the selected monster). */
 void fn_80013C84(void)

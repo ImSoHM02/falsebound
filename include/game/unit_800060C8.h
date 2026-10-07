@@ -30,6 +30,7 @@
 extern MapScene lbl_8018E280;
 extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
 extern MapStageNode lbl_80181540[25][8]; /* .data, 0x80181540 */
+extern u8 lbl_801821C0; /* .data: blink alpha of the radar pointer */
 extern MapNodes lbl_801958A8;
 extern MapCamera lbl_80195D2C;
 extern MapPadSnap lbl_80195DB0;
@@ -85,6 +86,7 @@ void fn_80012AF4(int alpha);
 /* Functions of this unit, batch 3. */
 void fn_80013614(void);
 void fn_80013C84(void);
+void fn_800140D0(void);
 void fn_80014D94(void);
 void fn_80015464(void);
 void fn_80015A24(void);
