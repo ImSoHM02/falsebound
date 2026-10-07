@@ -22,6 +22,9 @@
 #include <game/gxstate.h>
 #include <game/light.h>
 #include <game/camera.h>
+#include <game/game.h>
+#include <game/sound_if.h>
+#include <game/unit_8009C110.h>
 
 CardMenu lbl_801BFC00;
 
@@ -32,6 +35,7 @@ int (*lbl_8018CAD0[9])(const void*, const void*) = {
 
 #define CARD_ABS(x) ((x) >= 0 ? (x) : -(x))
 #define CARD_MAX0(e) ((e) > 0 ? (e) : 0)
+#define CARD_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 /* The first two objects of the unit's .rodata (0x8017A9E8, a table of seven {monster, skill, result} fusion rules, 0x2A bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
 const u16 lbl_8017A9E8[7][3] = {
@@ -41,6 +45,670 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
+
+void fn_800C8664(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+    u32 held = fn_80092C84(0, PAD_Q_HELD, -1);
+    u32 trig = fn_80092C84(0, PAD_Q_TRIGGER, -1);
+    u32 rep = fn_80092C84(0, PAD_Q_REPEAT, -1);
+    u8 mode = m->mode[0];
+
+    if (m->unk1453 == 0 || m->unk1453 >= 0x80) {
+        m->unk1454 = m->unk1454 * 0xFFFFFFFF;
+    }
+    {
+        int t = m->unk1453 + (s8) m->unk1454;
+
+        m->unk1453 = CARD_MAX0(t) < 0x80 ? CARD_MAX0(t) : 0x80;
+    }
+    fn_800AA484();
+    if (m->unk1451 >= 0x80) {
+        if (mode >= 3 && mode < 8) {
+            s8 a = fn_80092B08(0, 2);
+            s8 b = fn_80092B08(0, 3);
+
+            if (b != 0) {
+                int t = m->unk1438 + (b << 9) / 59;
+
+                m->unk1438 = CARD_MAX0(t) < 0x3900 ? CARD_MAX0(t) : 0x3900;
+            }
+            if (a != 0) {
+                m->unk143C = (m->unk143C + 0x10000 + (a << 9) / 59) % 0x10000;
+            }
+            if (a != 0 || b != 0) {
+                fn_800C8448();
+            }
+        }
+        if (fn_800A9F10(-1) == 0) {
+            fn_800C243C(NULL, 0, 0);
+            switch (mode) {
+            case 0: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0xF000F) {
+                    int old = m->cur;
+                    int col = old / 5;
+                    int rw = old % 5;
+                    int dx = 0;
+                    int dy = 0;
+                    Formation* f;
+
+                    if (rep & 0xC0003) {
+                        if (rep & 0x40001) {
+                            dx = -1;
+                        } else {
+                            dx = 1;
+                        }
+                    }
+                    if (rep & 0x3000C) {
+                        if (rep & 0x10008) {
+                            dy = -1;
+                        } else {
+                            dy = 1;
+                        }
+                    }
+                    do {
+                        if (dx != 0 && dy != 0) {
+                            col += dx;
+                            rw += dy;
+                        } else if (dx != 0) {
+                            col += dx;
+                            if (col < 0) {
+                                rw -= 1;
+                            } else if (col >= 2) {
+                                rw += 1;
+                            }
+                        } else if (dy != 0) {
+                            rw += dy;
+                            if (rw < 0) {
+                                col -= 1;
+                            } else if (rw >= 5) {
+                                col += 1;
+                            }
+                        }
+                        col = (col + 2) % 2;
+                        rw = (rw + 5) % 5;
+                        m->cur = rw + col * 5;
+                    } while (fn_800A76B8(m->side, m->cur) == 0 || (f = fn_800A6A88(m->side, m->cur)) == NULL || f->marshal >= MARSHAL_COUNT);
+                    if (m->cur != old) {
+                        fn_800CA714(0x9006);
+                    }
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x100:
+                                if (fn_800C782C(m->cur) != 0) {
+                                    m->mode[0] = 3;
+                                }
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x400: {
+                                int bit = 1 << m->cur;
+
+                                if (m->unk1436 & bit) {
+                                    m->unk1436 &= ~bit;
+                                } else {
+                                    m->unk1436 |= bit;
+                                }
+                                fn_800CA714(0x9002);
+                                break;
+                            }
+                            case 0x1000:
+                                m->hint_view = 0;
+                                m->unk1457 = 0;
+                                m->unk1458 = 0xFF;
+                                m->unk1436 = 1 << m->cur;
+                                fn_800C9CF8();
+                                m->unk1374 = 0;
+                                m->mode[0] = 8;
+                                break;
+                            case 0x800:
+                                m->unit_view = 1;
+                                m->mode[0] = 1;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x200:
+                                fn_8009D660();
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 1: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0xC0003) {
+                    int t = m->sel;
+                    int d = 1;
+
+                    if (rep & 0x40001) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->sel = t % 3;
+                    fn_800CA714(0x9006);
+                } else if (rep & 0x60) {
+                    int t = m->unk1443;
+                    int d = 1;
+
+                    if (rep & 0x40) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk1443 = t % 3;
+                    fn_800CA714(0x9004);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x100:
+                                m->mode[0] = 2;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x200:
+                                m->unit_view = 0;
+                                m->mode[0] = 0;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 2: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0x3000C) {
+                    int t = m->unk144C;
+                    int d = 1;
+
+                    if (rep & 0x10008) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk144C = t % 3;
+                    fn_800CA714(0x9006);
+                } else if (rep & 0x60) {
+                    int t = m->unk1443;
+                    int d = 1;
+
+                    if (rep & 0x40) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk1443 = t % 3;
+                    fn_800CA714(0x9004);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x200:
+                                m->mode[0] = 1;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 3: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0xC0003) {
+                    int t = m->sel;
+                    int d = 1;
+
+                    if (rep & 0x40001) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->sel = t % 3;
+                    fn_800CA714(0x9006);
+                } else if (rep & 0x60) {
+                    int t = m->unk1443;
+                    int d = 1;
+
+                    if (rep & 0x40) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk1443 = t % 3;
+                    fn_800CA714(0x9004);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x100:
+                                m->mode[0] = 4;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x400: {
+                                Formation* f = fn_800A6A88(m->side, m->cur);
+
+                                if (f != NULL && f->marshal < MARSHAL_COUNT) {
+                                    int slot = lbl_8017AA38[m->sel];
+                                    u8* pm = (u8*) f + slot;
+
+                                    fn_800A73AC(m->side, pm[1], ROSTER_UNASSIGNED);
+                                    pm[1] = MONSTER_NONE;
+                                    fn_800C770C(m->cur, slot);
+                                    fn_800CA714(0x9002);
+                                } else {
+                                    fn_800CA714(0x900A);
+                                }
+                                break;
+                            }
+                            case 0x10:
+                                if (fn_800C7C78(m->cur, lbl_8017AA38[m->sel]) != 0) {
+                                    m->mode[0] = 6;
+                                    fn_800CA714(0x9002);
+                                }
+                                break;
+                            case 0x200:
+                                m->mode[0] = 0;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 4: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int fast = (held >> 10) & 1;
+                int k;
+
+                if (rep & 0x30000) {
+                    int old = m->unk1449;
+
+                    if (rep & 0x10000) {
+                        int t = old - 4;
+
+                        m->unk1449 = CARD_MAX0(t);
+                    } else {
+                        int t = old + 4;
+
+                        m->unk1449 = t < 0x37 ? t : 0x37;
+                    }
+                    if (m->unk1449 != old) {
+                        fn_800CA714(0x9006);
+                    }
+                } else if (rep & 0xF) {
+                    int x = m->unk144A;
+                    int y = m->unk144B;
+                    int dx = 0;
+                    int dy = 0;
+
+                    if (rep & 3) {
+                        dx = (rep & 1) ? -1 : 1;
+                    }
+                    if (rep & 0xC) {
+                        dy = (rep & 8) ? -1 : 1;
+                    }
+                    if (dx != 0 && dy != 0) {
+                        x += dx;
+                        y += dy;
+                    } else if (dx != 0) {
+                        x += dx;
+                        if (x < 0) {
+                            y -= 1;
+                        } else if (x >= 3) {
+                            y += 1;
+                        }
+                    } else if (dy != 0) {
+                        y += dy;
+                    }
+                    if (y < 0) {
+                        if (m->unk1449 != 0) {
+                            m->unk1449 -= 1;
+                        }
+                        y = 0;
+                    } else if (y >= 4) {
+                        if (m->unk1449 < 0x37) {
+                            m->unk1449 += 1;
+                        }
+                        y = 3;
+                    }
+                    m->unk144B = (y + 4) % 4;
+                    m->unk144A = (x + 3) % 3;
+                    fn_800CA714(0x9006);
+                } else if (rep & 0x60) {
+                    int d = (rep & 0x40) ? -1 : 1;
+
+                    int t = m->unk1446[fast] + d;
+
+                    m->unk1446[fast] = (t + 9) % 9;
+                    fn_800C76D0();
+                    fn_800CA714(0x9006);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x100: {
+                                Formation* f = fn_800A6A88(m->side, m->cur);
+
+                                if (f != NULL && f->marshal < MARSHAL_COUNT) {
+                                    int slot = lbl_8017AA38[m->sel];
+                                    u8* pm = (u8*) f + slot;
+                                    int id = m->list[(m->unk1449 + m->unk144B) * 3 + m->unk144A];
+
+                                    fn_800A73AC(m->side, pm[1], ROSTER_UNASSIGNED);
+                                    pm[1] = id;
+                                    fn_800A73AC(m->side, pm[1], m->cur);
+                                    fn_800C770C(m->cur, slot);
+                                    m->mode[0] = 3;
+                                    fn_800CA714(0x9002);
+                                } else {
+                                    fn_800CA714(0x900A);
+                                }
+                                break;
+                            }
+                            case 0x800:
+                                m->mode[0] = 5;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x200:
+                                m->mode[0] = 3;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 5: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0x3000C) {
+                    int t = m->unk144C;
+                    int d = 1;
+
+                    if (rep & 0x10008) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk144C = t % 3;
+                    fn_800CA714(0x9006);
+                } else if (rep & 0x60) {
+                    int t = m->unk1443;
+                    int d = 1;
+
+                    if (rep & 0x40) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk1443 = t % 3;
+                    fn_800CA714(0x9004);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x200:
+                                m->mode[0] = 4;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 6: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0x3000C) {
+                    int t = m->unk144C;
+                    int d = 1;
+
+                    if (rep & 0x10008) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk144C = t % 3;
+                    fn_800CA714(0x9006);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x100:
+                                m->mode[0] = 7;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x400:
+                                fn_800C81FC(m->cur, lbl_8017AA38[m->sel], m->unk144C, -1);
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x200:
+                                m->mode[0] = 3;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 7: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0x30000) {
+                    int old = m->unk144E;
+
+                    if (rep & 0x10000) {
+                        int t = old - 0xF;
+
+                        m->unk144E = CARD_MAX0(t);
+                    } else {
+                        m->unk144E = CARD_MIN(m->unk144E + 0xF, CARD_MAX0(fn_800A6F54() - 0xF));
+                    }
+                    if (m->unk144E != old) {
+                        fn_800CA714(0x9006);
+                    }
+                } else if (rep & 0xC) {
+                    int r = m->unk1450;
+
+                    if (rep & 8) {
+                        r = r - 1;
+                    } else {
+                        r = r + 1;
+                    }
+                    if (r < 0) {
+                        if (m->unk144E != 0) {
+                            m->unk144E -= 1;
+                        }
+                        r = 0;
+                    } else if (r >= 0xF) {
+                        if (m->unk144E < CARD_MAX0(fn_800A6F54() - 0xF)) {
+                            m->unk144E += 1;
+                        }
+                        r = 0xE;
+                    }
+                    m->unk1450 = r;
+                    fn_800CA714(0x9006);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x100:
+                                fn_800C81FC(m->cur, lbl_8017AA38[m->sel], m->unk144C, m->unk144E + m->unk1450);
+                                m->mode[0] = 6;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x400:
+                                fn_800C798C(m->cur, lbl_8017AA38[m->sel], m->unk144E + m->unk1450);
+                                fn_800CA714(0x9010);
+                                break;
+                            case 0x200:
+                                m->mode[0] = 6;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 8:
+                if (fn_800A789C(m->hint_b3, m->unk1457) != 0) {
+                    fn_800AEE20(1);
+                    m->mode[0] = 9;
+                } else {
+                    m->unk1436 = 0;
+                    m->mode[0] = 0;
+                    fn_800CA714(0x900A);
+                }
+                break;
+            case 9:
+                if (fn_800AEDA0() == 0) {
+                    m->mode[0] = 10;
+                    fn_8009D6D4(3, 0);
+                }
+                break;
+            case 10: {
+                static const u8 lbl_8017AAAC[5] = { 0x63, 0x50, 0x3C, 0x1E, 0x01 };
+                int lim = 7;
+                int idx;
+
+                if (m->hint_b3) {
+                    lim = 10;
+                }
+                m->unk134C[m->unk1457] = fn_800AE6AC(0);
+                idx = m->unk1457;
+                m->unk1457 = idx + 1;
+                m->unk1374 = m->unk1374 + m->unk134C[idx];
+                if (m->unk1457 < lim) {
+                    if (m->side == fn_800AE69C()) {
+                        m->mode[0] = 8;
+                        break;
+                    }
+                }
+                if (m->hint_b3) {
+                    ArmySlot* as = fn_800A67E8(m->side, 0);
+                    Formation* f = fn_800A6A88(m->side, m->cur);
+                    RankEntry e;
+
+                    e.monster[0].id = as->monster[0].id;
+                    e.monster[0].level = as->monster[0].stats.level;
+                    e.monster[1].id = as->monster[1].id;
+                    e.monster[1].level = as->monster[1].stats.level;
+                    e.monster[2].id = as->monster[2].id;
+                    e.monster[2].level = as->monster[2].stats.level;
+                    e.marshal_id = f->marshal;
+                    e.marshal_level = as->marshal.level;
+                    e.score = m->unk1374;
+                    e.unkC = 0;
+                    m->unk1458 = fn_800A4FA0(&e);
+                } else {
+                    fn_800A7F74(lbl_8017AAAC[fn_8009E22C(2)] | 0x80);
+                }
+                if (m->unk1457 >= lim && m->side == fn_800AE69C()) {
+                    fn_800CA714(0x8704);
+                    fn_800CA714(0x8705);
+                    m->hint_view = 1;
+                }
+                fn_800C9DB0();
+                fn_800C9B08();
+                m->unk1459_b5 = 0;
+                m->mode[0] = 11;
+                break;
+            }
+            case 11:
+                if ((trig & 0x100) || (trig & 0x200)) {
+                    if (m->hint_b3) {
+                        m->mode[0] = 12;
+                    } else {
+                        m->mode[0] = 0;
+                    }
+                    fn_800CA714(0x9002);
+                }
+                break;
+            case 12:
+                if ((trig & 0x100) || (trig & 0x200)) {
+                    m->mode[0] = 0;
+                    fn_800CA714(0x9002);
+                }
+                break;
+            }
+            if (m->mode[0] != mode) {
+                m->mode[1] = mode;
+                m->unk1451 = 0;
+            }
+        }
+    }
+}
 
 void fn_800C85A4(void)
 {

@@ -27,8 +27,7 @@
  * the rows that do not apply to the current selection, then hands the row to the text block.
  */
 typedef struct CardMenuRow {
-    /* 0x00 */ u8 dir;           /* pad direction mask that selects the row (1 left, 2 right, 4 down, 8 up) */
-    /* 0x01 */ u8 unk1;
+    /* 0x00 */ u16 mask;         /* pad button (PAD_BUTTON_*) that selects the row: 0x100 A, 0x200 B, 0x400 X, 0x800 Y, 0x1000 Start, 0x10 Z */
     /* 0x02 */ u8 enabled : 1;   /* lit (selectable) */
     /* 0x02 */ u8 code : 7;      /* condition code tested by fn_800C243C per page */
     /* 0x03 */ u8 pad3;
@@ -137,6 +136,10 @@ int fn_800C80AC(int formation);
 int fn_800C81FC(int formation, int mon, int slot, int inv);
 void fn_800C85A4(void);
 void fn_800C8448(void);
+void fn_800C8664(void);
+void fn_800C9CF8(void);
+void fn_800C9DB0(void);
+void fn_800C9B08(void);
 int fn_800C8134(int formation, int mon, int skill);
 int fn_800C3EFC(int skill, int x, int y, int w, int h, u32 color, int with_uses);
 int fn_800C4364(int count, u16* codes, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
@@ -165,6 +168,10 @@ int fn_800C80AC(int formation);
 int fn_800C81FC(int formation, int mon, int slot, int inv);
 void fn_800C85A4(void);
 void fn_800C8448(void);
+void fn_800C8664(void);
+void fn_800C9CF8(void);
+void fn_800C9DB0(void);
+void fn_800C9B08(void);
 int fn_800C7570(const void* pa, const void* pb);
 int fn_800C6E80(const void* pa, const void* pb);
 int fn_800C6FDC(const void* pa, const void* pb);
