@@ -72,6 +72,23 @@ typedef struct GameTexBuf {
     /* 0x08 */ GameTexImage img;
 } GameTexBuf; /* size 0x40 + pixel data */
 
+#ifdef TARGET_PC
+/*
+ * PC: 32-bit handle, see port/docs/prim-handles.md. The prim buffer is a byte stream with hand-computed
+ * offsets, so its records keep the GameCube layout on the host: every pointer slot in the stream is a
+ * 32-bit handle. A link between prims is a byte offset from game_arena_base plus GFX_LINK_BIAS (0 is
+ * GFX_LINK_NULL, the end of a walk is GFX_LINK_END, the (GfxPrim*)-1 of the console). The one record with
+ * host pointers is GfxCmd (type 8 and 9 prims, a function and an argument that may be a pointer): it is 0x20
+ * bytes here, not 0x18, and fn_800A0A5C copies sizeof(GfxCmd) for it and fixes up the tag of the copy.
+ */
+typedef u32 GfxLink;
+#define GFX_LINK_NULL 0u
+#define GFX_LINK_END 0xFFFFFFFFu
+#define GFX_LINK_BIAS 8u
+/* PC: a texture slot in the stream is an index (plus one, 0 = none) into a per-frame table of host pointers. */
+typedef u32 GfxTexRef;
+
+#endif
 /*
  * Immediate-mode primitive descriptor ("prim"): the HUD builds one on the
  * stack (header plus a data area that grows with the vertex count) and
@@ -101,7 +118,11 @@ typedef struct GfxPrim {
     u32 count_m1 : 2;       /* vertex count - 1 */
     u32 tex_layers : 2;     /* extra texture layers (0..2) */
     u32 flags : 20;
+#ifdef TARGET_PC
+    /* 0x04 */ GfxLink next; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     /* 0x04 */ struct GfxPrim* next; /* next prim of the same ordering table bucket */
+#endif
     /* 0x08 */ u64 vtx_prog;
 } GfxPrim; /* size 0x10, the data area follows */
 
@@ -157,7 +178,11 @@ typedef struct GfxPrimTex {
     /* 0x00 */ GameBlend blend;
     /* 0x02 */ GfxNib nib0;
     /* 0x03 */ GfxNib nib1;
+#ifdef TARGET_PC
+    /* 0x04 */ GfxTexRef tex; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     /* 0x04 */ GameTexBuf* tex;
+#endif
 } GfxPrimTex;
 
 /*
@@ -167,7 +192,11 @@ typedef struct GfxPrimTex {
  * 8 + 8 * vertex count (table at 0x800EC948) and one (u, v) per vertex.
  */
 typedef struct GfxRectLayer {
+#ifdef TARGET_PC
+    /* 0x00 */ GfxTexRef tex; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     /* 0x00 */ GameTexBuf* tex;
+#endif
     /* 0x04 */ GameTevIn in;
     /* 0x08 */ GfxUV uv0;
     /* 0x10 */ GfxUV uv1;
@@ -182,7 +211,11 @@ typedef struct GfxRectLayer {
  */
 typedef struct GfxBucket {
     u32 hdr;
+#ifdef TARGET_PC
+    GfxLink next; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     GfxPrim* next;
+#endif
 } GfxBucket;
 
 typedef struct GfxOT {
@@ -191,6 +224,15 @@ typedef struct GfxOT {
     /* 0x08 */ u32 unk8;
 } GfxOT; /* size 0xC, one instance at 0x801BC08C */
 
+#ifdef TARGET_PC
+/* PC: 32-bit handle, see port/docs/prim-handles.md. Defined in gxstate.c. */
+GfxLink gfx_link_encode(const GfxPrim* prim);  /* NULL -> GFX_LINK_NULL; a prim must lie inside the arena */
+GfxPrim* gfx_link_decode(GfxLink link);        /* GFX_LINK_NULL -> NULL; GFX_LINK_END is not a prim */
+GfxTexRef gfx_tex_ref(const void* tex);        /* intern a texture pointer for the frame; NULL -> 0 */
+GameTexBuf* gfx_tex_deref(GfxTexRef ref);      /* 0 or an unknown reference -> NULL */
+void gfx_tex_table_reset(void);                /* frame begin (fn_800A1E80 with init): the buffer is rewound */
+
+#endif
 /* A deferred call recorded in the command list (prim type 9): fn(arg) runs when the list is flushed. */
 typedef struct GfxCmd {
     GfxPrim hdr;
