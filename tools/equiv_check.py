@@ -228,9 +228,11 @@ def fmt_const(k):
     if t == "rl":
         return "rlw(%d,%d,%d)" % k[1:]
     if t == "rlmi":
-        return "rlwimi(%d,%d,%d)" % k[1:]
+        return "rlwimi(mask bits %d..%d)" % k[1:]
     if t == "rlnm":
         return "rlwnm(%d,%d)" % k[1:]
+    if t == "mask":
+        return "narrowing mask after %s (bit %d)" % (k[1], k[2])
     if t == "mulli":
         return "mulli %d" % k[1]
     return str(k)
@@ -433,16 +435,20 @@ class Analyzer:
                 if op == 21:
                     if sh == 0 and mb == 0 and me == 31:
                         pass  # plain move
-                    elif mb == 0 and me == 31 - sh and sh:
+                    elif me == 31 - sh and sh:  # left shift, possibly with a narrowing mask (u8/u16 index)
                         add_const(("sl", sh))
-                    elif me == 31 and sh == 32 - mb and mb:
-                        add_const(("sr", mb))
+                        if mb:
+                            add_const(("mask", "<<%d" % sh, mb))  # narrowing: (u8/u16)x << n
+                    elif me == 31 and sh and mb >= 32 - sh:
+                        add_const(("sr", 32 - sh))  # right shift, possibly with a narrowing mask
+                        if mb > 32 - sh:
+                            add_const(("mask", ">>%d" % (32 - sh), mb))
                     elif sh == 0:
                         add_const(("i", s32(rot_mask(mb, me))))
                     else:
                         add_const(("rl", sh, mb, me))
                 elif op == 20:
-                    add_const(("rlmi", sh, mb, me))
+                    add_const(("rlmi", mb, me))  # bit insert; the source rotate varies with codegen
                 else:
                     add_const(("rlnm", mb, me))
                 clear(ra)
@@ -533,7 +539,8 @@ class Analyzer:
                     nm, wd = X_LOAD[xo]
                     if ra != 1:
                         F.loads[nm] += 1
-                    clear(rd)
+                    if not nm.startswith("lf"):
+                        clear(rd)
                     if xo in (55, 119, 311, 375, 567, 631):
                         clear(ra)
                 elif xo in X_STORE:
@@ -592,8 +599,8 @@ class Analyzer:
         # finalize
         F.const_list = [(k, pc) for k, pc in zip(consts, F.const_pcs) if k != ("i", 0x43300000)]
         for k in consts:
-            if k == ("i", 0x43300000):
-                continue
+            if k == ("i", 0x43300000) or k in (("sr", 31), ("sra", 31)):
+                continue  # int->float idiom; sign-bit extraction (also produced by rlwimi forms)
             F.consts[k] += 1
         for key, accessed in events:
             if not accessed:
@@ -692,7 +699,7 @@ class Analyzer:
                 v = struct.unpack(">Q", sec[a:a + 8])[0]
                 if v not in MAGIC_CONV:
                     F.consts[("fd", v)] += 1
-        if is_load:
+        if is_load and not nm.startswith("lf"):  # lf* write an FPR, not a GPR
             state[rd] = None
         if upd:
             state[ra] = None
@@ -798,12 +805,31 @@ def compare(T, C, te=None, ce=None):
         out.append(("s" if k[0] == "ro" else "H", "ref", "reference missing in ours: %s" % fmt_ref(k)))
     for k in extra:
         out.append(("s" if k[0] == "ro" else "H", "ref", "extra reference in ours: %s" % fmt_ref(k)))
-    # 3. constants
-    miss, extra = setdiff(T.consts, C.consts)
-    for k in miss:
-        out.append(("H", "const", "constant missing in ours: %s" % fmt_const(k)))
-    for k in extra:
-        out.append(("H", "const", "extra constant in ours: %s" % fmt_const(k)))
+    # 3. constants. Integer constants and field offsets share one pool: addi 12800 + disp 12 equals disp 12812.
+    def nums(F):
+        return {k[1] for k in F.consts if k[0] == "i"}, set(F.offsets)
+
+    def explained(x, pa, pb):
+        if x in pa or x in pb:
+            return True
+        return any((x - a) in pb or (x - a) in pa for a in pa) or any((x - b) in pa for b in pb)
+
+    ta, tb = nums(T)
+    ca, cb = nums(C)
+    for what, src_a, src_b, pa, pb in (("missing in ours", ta, tb, ca, cb), ("extra in ours", ca, cb, ta, tb)):
+        for x in sorted(src_a | src_b):
+            if explained(x, pa | {0}, pb | {0}):
+                continue
+            kind = "constant" if x in src_a else "field offset"
+            soft = x in (0xFF, 0xFFFF, -1, 0x7F, 0x7FFF, 0xFF00, 0xFFFF0000) and x in src_a
+            out.append(("s" if soft else "H", "const" if x in src_a else "offset",
+                        "%s %s %s" % (kind, what, fmt_const(("i", x)))))
+    for k in sorted(set(T.consts) - set(C.consts), key=str):
+        if k[0] != "i":
+            out.append(("s" if k[0] == "mask" else "H", "const", "constant missing in ours: %s" % fmt_const(k)))
+    for k in sorted(set(C.consts) - set(T.consts), key=str):
+        if k[0] != "i":
+            out.append(("s" if k[0] == "mask" else "H", "const", "extra constant in ours: %s" % fmt_const(k)))
     # 4. shape
     for nm in sorted(set(T.stores) | set(C.stores)):
         if (T.stores[nm] == 0) != (C.stores[nm] == 0):
@@ -819,10 +845,6 @@ def compare(T, C, te=None, ce=None):
     for nm in sorted(set(T.ops) | set(C.ops)):
         if (T.ops[nm] == 0) != (C.ops[nm] == 0):
             out.append(("s", "op", "operation %s: target %d, ours %d" % (nm, T.ops[nm], C.ops[nm])))
-    miss, extra = setdiff(T.offsets, C.offsets)
-    if miss or extra:
-        out.append(("s", "offset", "field offsets only in target: %s; only in ours: %s" % (
-            [hex(x) for x in miss], [hex(x) for x in extra])))
     for nm, tv, cv in (("conditional branches", T.nbr, C.nbr), ("loops", T.nloop, C.nloop)):
         if abs(tv - cv) > max(2, 0.25 * max(tv, cv)):
             out.append(("s", "shape", "%s: target %d, ours %d" % (nm, tv, cv)))
@@ -879,6 +901,9 @@ def main():
             name = f["name"]
             pct = f.get("fuzzy_match_percent", 0)
             tf, cf = T.func_by_name.get(name), C.func_by_name.get(name)
+            if tf is not None and cf is None:
+                # same code placed under a local name (e.g. a static inline copy): match by offset and size
+                cf = next((x for x in C.funcs if x.value == tf.value and x.size == tf.size), None)
             if tf is None:
                 cnt["NOTARGET"] += 1
                 continue
