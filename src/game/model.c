@@ -638,7 +638,7 @@ HSD_JObj* fn_8009AE68(SceneData* scene_data)
 /* Class init of "custom_hsd_mobj0" (child of hsdMObj): overrides load. */
 void fn_8009AE0C(void)
 {
-    hsdInitClassInfo(&lbl_8018AEA0.parent, &hsdMObj.parent, "custom_class_library", "custom_hsd_mobj0", 0x54, 0x24);
+    hsdInitClassInfo(&lbl_8018AEA0.parent, &hsdMObj.parent, "custom_class_library", "custom_hsd_mobj0", sizeof(HSD_MObjInfo), sizeof(ModelMObj));
     lbl_8018AEA0.load = fn_8009ADB4;
 }
 
@@ -657,7 +657,7 @@ int fn_8009ADB4(HSD_MObj* mobj, HSD_MObjDesc* desc)
 /* Class init of "custom_hsd_mobj1" (child of mobj0): overrides make_texp. */
 void fn_8009AD58(void)
 {
-    hsdInitClassInfo(&lbl_8018AEF4.parent, &lbl_8018AEA0.parent, "custom_class_library", "custom_hsd_mobj1", 0x54, 0x24);
+    hsdInitClassInfo(&lbl_8018AEF4.parent, &lbl_8018AEA0.parent, "custom_class_library", "custom_hsd_mobj1", sizeof(HSD_MObjInfo), sizeof(ModelMObj));
     lbl_8018AEF4.make_texp = fn_8009AA04;
 }
 
@@ -3298,7 +3298,7 @@ s32 fn_80095584(s32 slot, u8* mask)
         fn_80095500(m->mask, mask, 0x20);
         m->has_mask = 1;
     } else {
-        fn_80090918(m->mask, 0, 0x20);
+        fn_80090918(m->mask, 0, 0x20); /* x64-safe: pointer-free */
         m->has_mask = 0;
     }
     return 1;

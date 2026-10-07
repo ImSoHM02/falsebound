@@ -198,6 +198,7 @@ void fn_8009F330(GameTexBuf* buf)
 
 GameTexBuf* fn_8009F350(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d)
 {
+    /* x64-safe: the header (sizeof(GameTexBuf) is 0x38 with 64-bit pointers) still fits in the 0x40 before the pixels */
     GameTexBuf* buf = game_alloc(GXGetTexBufferSize(width, height, format, 0, 0) + 0x40);
 
     if (buf != NULL) {
@@ -510,7 +511,17 @@ s32 fn_8009FB84(GXColor* color, f32 x, f32 y)
 
 s32 fn_8009FCE8(s32 blend, GXColor* color)
 {
+#ifdef TARGET_PC
+    /* PC: the textured quad is 0x44 bytes (the texture reference of fn_8009F914 sits at 0x40); the console's local
+     * is 0x40 and the store lands in the frame padding there. Room for the whole prim, as in fn_8009FB84. */
+    struct {
+        GfxQuadPrim q;
+        u8 tail[0x10];
+    } w;
+#define q w.q
+#else
     GfxQuadPrim q;
+#endif
 
     if (fn_8009F6CC() == NULL) {
         return 0;
@@ -544,6 +555,9 @@ s32 fn_8009FCE8(s32 blend, GXColor* color)
         q.p1.z = z;
     }
     fn_800A0C3C(&q.hdr);
+#ifdef TARGET_PC
+#undef q
+#endif
     return 1;
 }
 

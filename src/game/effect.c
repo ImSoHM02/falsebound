@@ -2422,7 +2422,7 @@ void fn_800C159C(s32 arena_id, s32 story)
             fn_80096D74(slot, 0);
         }
         if (((u32*) &p->joint_mask)[story] != 0) {
-            fn_80090918(mask, 0, 0x20);
+            fn_80090918(mask, 0, 0x20); /* x64-safe: pointer-free */
             for (k = 0; k < 32; k++) {
                 if (((u32*) &p->joint_mask)[story] & (1 << k)) {
                     mask[k / 8] |= 1 << (k % 8);
@@ -2759,7 +2759,7 @@ void fn_800C0B8C(s32 mask)
 void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
-        fn_80090918(m, 0, 0x30);
+        fn_80090918(m, 0, sizeof(BattleMonster));
         if (from != NULL && from->id < 0xBB) {
             m->slot = from;
             m->hp_shown = from->stats.hp;

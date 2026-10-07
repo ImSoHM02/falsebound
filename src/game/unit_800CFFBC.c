@@ -137,7 +137,8 @@ int fn_800D34AC(int index)
     if (index >= EVT_SCRIPT_COUNT) {
         return 0;
     }
-    fn_80090918(g, 0, 0x1D4);
+    /* up to the trailing padding (0x1D4 on the GameCube); the pointer members make the struct larger on x64 */
+    fn_80090918(g, 0, GAME_OFFSETOF(EvtState, pad1D4));
     g->script = index;
     g->pc = lbl_8017AFE8 + lbl_8017AF80[index >= 0 ? index + 1 : 0];
     pos = evt_win_pos[0];
@@ -588,7 +589,7 @@ u8* fn_800D286C(u8* pc, int* wait)
     *wait = 0;
     if (bit >= 0xFF) {
         if (on != 0) {
-            fn_80090918(mask, 0xFF, 0x20);
+            fn_80090918(mask, 0xFF, 0x20); /* x64-safe: pointer-free */
             fn_80095584(slot, mask);
         } else {
             fn_80095584(slot, NULL);

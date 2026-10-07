@@ -1652,7 +1652,8 @@ void fn_800A8428(void)
     int sid;
     const UnitSetup* um;
 
-    fn_80090918(g->skill_cards, 0, 0x210);
+    /* x64-safe: pointer-free; the range runs from skill_cards (0x50) up to player (0x260) */
+    fn_80090918(g->skill_cards, 0, GAME_OFFSETOF(GameData, player) - GAME_OFFSETOF(GameData, skill_cards));
     fn_80090918(&g->player, 0, sizeof(PlayerData));
     fn_80090918(&g->opponent, 0, sizeof(OpponentData));
     fn_800A702C(1000);

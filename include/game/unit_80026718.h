@@ -58,8 +58,14 @@ typedef struct HudQuad4 {
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
+#endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ HudVtx v[4];
     /* 0x64 */ u8 tex[0xC];
@@ -73,8 +79,14 @@ typedef struct HudQuad2 {
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
+#endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ HudVtx v[2];
     /* 0x3C */ u8 tex[0xC];
@@ -88,8 +100,14 @@ typedef struct HudQuadC {
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
+#endif
     /* 0x10 */ struct {
         GXColor color;
         Vec pos;
@@ -105,8 +123,14 @@ typedef struct HudLineQ {
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
+#endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ Vec p[2];
 } ATTRIBUTE_ALIGN(8) HudLineQ; /* size 0x30 */
@@ -119,8 +143,14 @@ typedef struct HudLineC {
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
+#endif
     /* 0x10 */ struct {
         GXColor color;
         Vec pos;
@@ -135,8 +165,14 @@ typedef struct HudQuadCT {
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
+#endif
     /* 0x10 */ struct {
         GXColor color;
         GfxUV uv;

@@ -113,8 +113,14 @@ typedef struct DrawQuadLayered {
     /* 0x00 */ u32 extra : 2;
     /* 0x00 */ u32 flags : 20;
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
+#endif
     /* 0x10 */ DrawQuadTex tex0;
     /* 0x1C */ f32 x0;
     /* 0x20 */ f32 y0;

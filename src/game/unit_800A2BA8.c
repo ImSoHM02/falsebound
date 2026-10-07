@@ -14,7 +14,7 @@ u8 lbl_801BC098[0x620];
 /* Particle system start-up: clear the state, preallocate the HSD tables and hook the JObj callbacks. */
 void fn_800A2BA8(void)
 {
-    fn_80090918(lbl_801BC098, 0, 0x620);
+    fn_80090918(lbl_801BC098, 0, 0x620); /* x64-safe: byte array */
     psInitParticle(0);
     psInitGenerator(0);
     psInitAppSRT(0, 0xA4);
