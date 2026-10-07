@@ -303,7 +303,15 @@ typedef struct MapScene {
     /* 0x0AC */ u8 engage_target;
     /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of a HUD widget: bit 0 active, bit 14 */
-    /* 0x5F4 */ u8 unk5F4[0xC34 - 0x5F4];
+    /* 0x5F4 */ u8 unk5F4[0x985 - 0x5F4];
+    /* 0x985 */ u8 tip_mon;        /* monster (0..2, mapped by fn_8002CD64) the info box describes */
+    /* 0x986 */ u8 tip_skill;      /* skill or trait row of that monster */
+    /* 0x987 */ u8 unk987[2];
+    /* 0x989 */ u8 tip_alpha;      /* alpha of the info box (fn_8000E704), faded in and out */
+    /* 0x98A */ u8 unk98A[0x99C - 0x98A];
+    /* 0x99C */ s32 tip_x;         /* position of the info box text */
+    /* 0x9A0 */ s32 tip_y;
+    /* 0x9A4 */ u8 unk9A4[0xC34 - 0x9A4];
     /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
     /* 0xC38 */ u32 unkC38;
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (fn_80008D10 counts them) */

@@ -49,6 +49,112 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* The info box of the hovered unit: the marshal ability (phase 0xA), a monster skill (0xC), a monster trait
+ * (0x15) and the two attribute lines of a monster (0x16). The box fades out when the row has nothing to show. */
+void fn_8000E704(void)
+{
+    MapScene* g = &g_map;
+    GXColor name_col = { 0x80, 0x80, 0x80, 0 };
+    GXColor desc_col = { 0x60, 0x60, 0x60, 0 };
+    ArmySlot* a;
+    u32 req;
+
+    fn_800ACB0C(1, 304.0f, 88.0f, 320.0f, 156.0f, g_map.tip_alpha);
+    if (g->phase == 0xA) {
+        a = (ArmySlot*) g_map_units[g->unk30][g->unk31].data;
+        if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
+            fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
+            name_col.a = desc_col.a = g->tip_alpha;
+            fn_8002C8CC(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col, a->marshal_def->ability + 0x29);
+            fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col, a->marshal_def->ability + 0x814);
+            return;
+        }
+        fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+        return;
+    }
+    if (g->phase == 0xC) {
+        a = (ArmySlot*) g_map_units[g->unk30][g->unk31].data;
+        if (a->monster[fn_8002CD64(g->tip_mon)].stats.skill[g->tip_skill].id < 0x3D) {
+            fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
+            name_col.a = desc_col.a = g->tip_alpha;
+            fn_800ABB5C(fn_8002B6D0(a->monster[fn_8002CD64(g->tip_mon)].stats.skill[g->tip_skill].id), &name_col,
+                        (f32) (g->tip_x + 0x19), (f32) (g->tip_y + 0x19), 26.0f, 26.0f);
+            fn_8002C8CC(g->tip_x + 0x26, g->tip_y + 0xC, 9, 0x1A, &name_col,
+                        a->monster[fn_8002CD64(g->tip_mon)].stats.skill[g->tip_skill].id + 0x552);
+            fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 5, 0xF, 0x14, &desc_col,
+                        a->monster[fn_8002CD64(g->tip_mon)].stats.skill[g->tip_skill].id + 0x819);
+            return;
+        }
+        fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+        return;
+    }
+    if (g->phase == 0x15) {
+        a = (ArmySlot*) g_map_units[g->unk30][g->unk31].data;
+        if (a->monster[fn_8002CD64(g->tip_mon)].id < 0xBB) {
+            if (a->monster[fn_8002CD64(g->tip_mon)].def->trait[g->tip_skill].req_level != 0) {
+                req = a->monster[fn_8002CD64(g->tip_mon)].def->trait[g->tip_skill].req_level;
+                if (a->monster[fn_8002CD64(g->tip_mon)].stats.level >= req) {
+                    fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
+                    name_col.a = desc_col.a = g->tip_alpha;
+                    fn_8002C8CC(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col,
+                                a->monster[fn_8002CD64(g->tip_mon)].id * 3 + (g->tip_skill + 0x321));
+                    fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
+                                a->monster[fn_8002CD64(g->tip_mon)].def->trait[g->tip_skill].kind + 0x7FE);
+                    return;
+                }
+            }
+            fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+            return;
+        }
+        fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+        return;
+    }
+    if (g->phase == 0x16) {
+        a = (ArmySlot*) g_map_units[g->unk30][g->unk31].data;
+        if (a->monster[fn_8002CD64(g->tip_mon)].id < 0xBB) {
+            if (g->tip_skill == 0) {
+                if (((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x22] != 0) {
+                    req = ((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x22];
+                    if (a->monster[fn_8002CD64(g->tip_mon)].stats.level >= req) {
+                        fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
+                        name_col.a = desc_col.a = g->tip_alpha;
+                        fn_800ABB84(0x36, (f32) (g->tip_x + 0x18), (f32) (g->tip_y + 0x18), 24.0f, 24.0f, g->tip_alpha);
+                        fn_8002C8CC(g->tip_x + 0x24, g->tip_y + 0xC, 0xA, 0x18, &name_col,
+                                    a->monster[fn_8002CD64(g->tip_mon)].id + 0x1AB);
+                        fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
+                                    a->monster[fn_8002CD64(g->tip_mon)].id + 0x690);
+                        return;
+                    }
+                }
+                fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+                return;
+            }
+            if (g->tip_skill == 1) {
+                if (((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x26] != 0) {
+                    req = ((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x26];
+                    if (a->monster[fn_8002CD64(g->tip_mon)].stats.level >= req) {
+                        fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
+                        name_col.a = desc_col.a = g->tip_alpha;
+                        fn_800ABB84(0x35, (f32) (g->tip_x + 0x18), (f32) (g->tip_y + 0x18), 24.0f, 24.0f, g->tip_alpha);
+                        fn_8002C8CC(g->tip_x + 0x20, g->tip_y + 0xC, 0xA, 0x18, &name_col,
+                                    a->monster[fn_8002CD64(g->tip_mon)].id + 0x266);
+                        fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
+                                    a->monster[fn_8002CD64(g->tip_mon)].id + 0x747);
+                        return;
+                    }
+                }
+                fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+                return;
+            }
+            fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+            return;
+        }
+        fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+        return;
+    }
+    fn_8002CBC8(&g->tip_alpha, 0, 0x10);
+}
+
 /* Builds the outline ribbon of the menu: a trail through seven points around a rectangle. */
 void fn_8000E5C8(void)
 {
