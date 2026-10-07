@@ -139,7 +139,7 @@ void fn_800B3760(void);                       /* per-frame battle start-up and m
 void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t); /* move monster a towards monster b by t */
 void fn_800C13C4(s32 a);
 void fn_800C10B4(void);
-s32 fn_800B9698(s32 a, s32 b, s32 c);
+void fn_800B9698(s32 mode, s32 target_mask, s32 slow); /* place the battle camera for cursor mode 0..2 (arena positions, framed on the monsters of target_mask) and set the slow-motion flag */
 void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* move monster a along the line to monster b following its attack animation */
 void fn_800B3AB0(s32 side, s32 mon, f32 t); /* turn the monster's model between the side's facing and the battle camera direction */
 void fn_800B3C00(s32 side, s32 mon, s32 mode); /* drives the monster's model animation for the battle action mode (1..3 idle/attack loops, 4 reset) */
@@ -149,7 +149,7 @@ void fn_800C1BC0(s32 a);
 void fn_800B3DB8(s32 side, s32 mon); /* skill effect: replace the monster with a newly built one (summon/transform) */
 s32 fn_800B3FF8(s32 side, s32 arg, s32 mon); /* run the skill's effect module step, then the summon of fn_800B3DB8 once it reports done (1 = finished) */
 void fn_800B40A8(s32 side, s32 mon); /* summon variant of fn_800B3DB8 for the targets in BattleState.unk3F4 */
-s32 fn_800B99B0(s32 side, s32 mon, s32 skill);
+s32 fn_800B99B0(s32 side, s32 mon, s32 skill); /* play the sound cues of the skill card's item slot that match the current animation */
 s32 fn_800B4264(s32 side, s32 arg, s32 mon); /* fn_800B3FF8 for the summon variant fn_800B40A8 */
 void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon); /* debuff: lower the target's attack and energy by the skill's values */
 s32 fn_800B43F0(s32 side, s32 mon, s32 mask); /* debuff skill over a target mask; 0 while its effect module runs, 1 when done */
@@ -174,7 +174,7 @@ void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special eff
 s32 fn_800B55C4(s32 side, s32 mon, s32 mask);
 void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's attack */
 s32 fn_800B5730(s32 side, s32 mon, s32 mask);
-s32 fn_800B9A90(s32 a, s32 side, s32 mon);
+s32 fn_800B9A90(s32 trigger, s32 side, s32 mon); /* play the sound cues of the monster whose trigger and animation match; 0 if the monster or the sound group is not available */
 void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon); /* revive effect without the skill power */
 s32 fn_800B5918(s32 side, s32 mon, s32 mask);
 void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon);
@@ -205,6 +205,10 @@ s32 fn_800B8D20(void); /* 1 while both formations can keep fighting and some mon
 void fn_800B8DD8(s32 a, s32 c, f32 depth); /* move component c of BattleState.cam vector a by depth plus the largest distance of a monster model behind the camera view plane, clamped to the arena limits */
 void fn_800B8FF4(f32 depth); /* fn_800B8DD8 for the current camera cursor */
 void fn_800B9024(s32 which, s32 d0, s32 d1); /* step cursor `which` (0..2) by d0 (and d1 for cursor 0) to the next position the arena allows */
+void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin); /* frame the monsters of mask_a (the camera looks at target, eye is moved back along the view line until their bounds fit the screen plus margin, kept inside the arena radius) and lift eye above the monsters of mask_b that block the view line */
+s32 fn_800B9BBC(s32 side, s32 mon, s32 force); /* assign the sound bank of the monster to its group and queue the load of its cue file; 0 if the slot is empty */
+s32 fn_800B9C60(s32 side); /* combination (0x00..0xFF id) made by the side's three monsters, -1 if none or one of them is defeated */
+s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* combination made by two monsters, -1 if none or one is defeated */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
