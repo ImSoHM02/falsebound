@@ -29,6 +29,267 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+int fn_800C7570(const u8* pa, const u8* pb)
+{
+    int b = *pb;
+    const MonsterDef* da = fn_800A58D4(*pa);
+    const MonsterDef* db = fn_800A58D4(b);
+    int ka;
+    int kb;
+
+    if (da != NULL) {
+        ka = da->unkA;
+    } else {
+        ka = 0x7FFFFFFF;
+    }
+    if (db != NULL) {
+        kb = db->unkA;
+    } else {
+        kb = 0x7FFFFFFF;
+    }
+    if (ka > kb) {
+        return 1;
+    }
+    return ka < kb ? -1 : 0;
+}
+
+int fn_800C7484(const u8* pa, const u8* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int a = *pa;
+    int b = *pb;
+    const MonsterDef* da = fn_800A58D4(a);
+    const MonsterDef* db = fn_800A58D4(b);
+    int ok = 0;
+    int ka;
+    int kb;
+
+    if (fn_800A7550(m->side, a) != 0 && da != NULL) {
+        ok = 1;
+    }
+    if (ok != 0) {
+        ka = da->unkB;
+    } else {
+        ka = 0x7FFFFFFF;
+    }
+    ok = 0;
+    if (fn_800A7550(m->side, b) != 0 && db != NULL) {
+        ok = 1;
+    }
+    if (ok != 0) {
+        kb = db->unkB;
+    } else {
+        kb = 0x7FFFFFFF;
+    }
+    if (ka > kb) {
+        return 1;
+    }
+    return ka < kb ? -1 : 0;
+}
+
+int fn_800C7390(const u8* pa, const u8* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int a = *pa;
+    int b = *pb;
+    const MonsterDef* da = fn_800A58D4(a);
+    const MonsterDef* db = fn_800A58D4(b);
+    int ok = 0;
+    int ka;
+    int kb;
+
+    if (fn_800A7550(m->side, a) != 0 && da != NULL) {
+        ok = 1;
+    }
+    if (ok != 0) {
+        ka = da->unk0_hi;
+    } else {
+        ka = 0x7FFFFFFF;
+    }
+    ok = 0;
+    if (fn_800A7550(m->side, b) != 0 && db != NULL) {
+        ok = 1;
+    }
+    if (ok != 0) {
+        kb = db->unk0_hi;
+    } else {
+        kb = 0x7FFFFFFF;
+    }
+    if (ka > kb) {
+        return 1;
+    }
+    return ka < kb ? -1 : 0;
+}
+
+int fn_800C72D4(const u8* pa, const u8* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int a = *pa;
+    int b = *pb;
+    int ka;
+    int kb;
+
+    if (fn_800A7550(m->side, a) != 0) {
+        ka = m->stats[a].level;
+    } else {
+        ka = 0x7FFFFFFF;
+    }
+    if (fn_800A7550(m->side, b) != 0) {
+        kb = m->stats[b].level;
+    } else {
+        kb = 0x7FFFFFFF;
+    }
+    if (ka > kb) {
+        return 1;
+    }
+    return ka < kb ? -1 : 0;
+}
+
+int fn_800C7218(const u8* pa, const u8* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int a = *pa;
+    MonsterStats* sa = &m->stats[a];
+    int b = *pb;
+    MonsterStats* sb = &m->stats[b];
+    int ka;
+    int kb;
+
+    if (fn_800A7550(m->side, a) != 0) {
+        ka = sa->hp_max;
+    } else {
+        ka = -1;
+    }
+    if (fn_800A7550(m->side, b) != 0) {
+        kb = sb->hp_max;
+    } else {
+        kb = -1;
+    }
+    if (ka < kb) {
+        return 1;
+    }
+    return ka > kb ? -1 : 0;
+}
+
+int fn_800C715C(const u8* pa, const u8* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int a = *pa;
+    MonsterStats* sa = &m->stats[a];
+    int b = *pb;
+    MonsterStats* sb = &m->stats[b];
+    int ka;
+    int kb;
+
+    if (fn_800A7550(m->side, a) != 0) {
+        ka = sa->atk;
+    } else {
+        ka = -1;
+    }
+    if (fn_800A7550(m->side, b) != 0) {
+        kb = sb->atk;
+    } else {
+        kb = -1;
+    }
+    if (ka < kb) {
+        return 1;
+    }
+    return ka > kb ? -1 : 0;
+}
+
+int fn_800C70A0(const u8* pa, const u8* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int a = *pa;
+    MonsterStats* sa = &m->stats[a];
+    int b = *pb;
+    MonsterStats* sb = &m->stats[b];
+    int ka;
+    int kb;
+
+    if (fn_800A7550(m->side, a) != 0) {
+        ka = sa->def;
+    } else {
+        ka = -1;
+    }
+    if (fn_800A7550(m->side, b) != 0) {
+        kb = sb->def;
+    } else {
+        kb = -1;
+    }
+    if (ka < kb) {
+        return 1;
+    }
+    return ka > kb ? -1 : 0;
+}
+
+int fn_800C6FDC(const u8* pa, const u8* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int a = *pa;
+    MonsterStats* sa = &m->stats[a];
+    int b = *pb;
+    MonsterStats* sb = &m->stats[b];
+    int ka;
+    int kb;
+
+    if (fn_800A7550(m->side, a) != 0) {
+        ka = sa->energy_max;
+    } else {
+        ka = -1;
+    }
+    if (fn_800A7550(m->side, b) != 0) {
+        kb = sb->energy_max;
+    } else {
+        kb = -1;
+    }
+    if (ka < kb) {
+        return 1;
+    }
+    return ka > kb ? -1 : 0;
+}
+
+int fn_800C6E80(const u8* pa, const u8* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int a = *pa;
+    int b = *pb;
+    MarshalRec* ref = fn_800A6BF0(m->side, m->cur);
+    MonsterStats* sa = &m->stats[a];
+    MonsterStats* sb = &m->stats[b];
+    int ka;
+    int kb;
+
+    if (fn_800A7550(m->side, a) != 0) {
+        int d1 = sa->aff[1] - ref->aff[1];
+        int d0 = sa->aff[0] - ref->aff[0];
+        int d2 = sa->aff[2] - ref->aff[2];
+
+        d1 = d1 < 0 ? -d1 : d1;
+        d0 = d0 < 0 ? -d0 : d0;
+        d2 = d2 < 0 ? -d2 : d2;
+        ka = d0 + (d1 + d2);
+    } else {
+        ka = 0x7FFFFFFF;
+    }
+    if (fn_800A7550(m->side, b) != 0) {
+        int d1 = sb->aff[1] - ref->aff[1];
+        int d0 = sb->aff[0] - ref->aff[0];
+        int d2 = sb->aff[2] - ref->aff[2];
+
+        d1 = d1 < 0 ? -d1 : d1;
+        d0 = d0 < 0 ? -d0 : d0;
+        d2 = d2 < 0 ? -d2 : d2;
+        kb = d0 + (d1 + d2);
+    } else {
+        kb = 0x7FFFFFFF;
+    }
+    if (ka > kb) {
+        return 1;
+    }
+    return ka < kb ? -1 : 0;
+}
+
 void fn_800C6D3C(void)
 {
     CardMenu* m = &lbl_801BFC00;

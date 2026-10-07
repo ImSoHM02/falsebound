@@ -150,6 +150,15 @@ void fn_800C62EC(void);
 void fn_800C6714(void);
 int fn_800C6A14(int idx, u8 alpha);
 void fn_800C6D3C(void);
+int fn_800C7570(const u8* pa, const u8* pb);
+int fn_800C6E80(const u8* pa, const u8* pb);
+int fn_800C6FDC(const u8* pa, const u8* pb);
+int fn_800C70A0(const u8* pa, const u8* pb);
+int fn_800C715C(const u8* pa, const u8* pb);
+int fn_800C7218(const u8* pa, const u8* pb);
+int fn_800C72D4(const u8* pa, const u8* pb);
+int fn_800C7390(const u8* pa, const u8* pb);
+int fn_800C7484(const u8* pa, const u8* pb);
 int fn_800C80AC(int formation);
 
 #endif /* GAME_UNIT_800C204C_H */
