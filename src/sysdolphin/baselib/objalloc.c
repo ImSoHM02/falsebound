@@ -38,12 +38,12 @@ s32 HSD_ObjAllocAddFree(HSD_ObjAllocData* data, u32 num)
             pool_size =
                 pool_end - pool_start - (pool_end - pool_start) % data->size;
         }
-        num = pool_size / data->size;
+        num = (u32) (pool_size / data->size);
         if (num == 0) {
             return 0;
         }
         obj_heap.curr = pool_start + pool_size;
-        obj_heap.remain = pool_end - obj_heap.curr;
+        obj_heap.remain = (u32) (pool_end - obj_heap.curr);
     } else {
         pool_start = (uintptr_t) HSD_MemAlloc(pool_size);
         if (pool_start == 0) {

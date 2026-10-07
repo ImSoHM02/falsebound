@@ -179,8 +179,8 @@ void OSReport(char*, ...);
 DOLPHIN_ATTRIBUTE_NORETURN void OSPanic(const char* file, int line,
                                         const char* msg, ...);
 
-#define OSRoundUp32B(x) (((u32) (x) + 32 - 1) & ~(32 - 1))
-#define OSRoundDown32B(x) (((u32) (x)) & ~(32 - 1))
+#define OSRoundUp32B(x) (((uintptr_t) (x) + 32 - 1) & ~(32 - 1))
+#define OSRoundDown32B(x) (((uintptr_t) (x)) & ~(32 - 1))
 
 void* OSPhysicalToCached(u32 paddr);
 void* OSPhysicalToUncached(u32 paddr);

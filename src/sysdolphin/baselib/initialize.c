@@ -190,9 +190,9 @@ void HSD_OSInit(void)
     void* old_arena_hi = OSGetArenaHi();
 
     memReport.total = OSGetPhysicalMemSize();
-    memReport.system = memReport.total - (uintptr_t) OSGetArenaHi() +
-                       (uintptr_t) OSGetArenaLo() - memReport.xfb -
-                       memReport.gxfifo;
+    memReport.system = (u32) (memReport.total - (uintptr_t) OSGetArenaHi() +
+                              (uintptr_t) OSGetArenaLo() - memReport.xfb -
+                              memReport.gxfifo);
     if (iparam_heap_max_num > 0) {
         old_arena_lo = OSGetArenaLo();
         OSSetArenaLo(OSInitAlloc(old_arena_lo, OSGetArenaHi(),
@@ -218,8 +218,8 @@ void HSD_OSInit(void)
         current_heap =
             OSCreateHeap(hsd_heap_next_arena_lo, hsd_heap_next_arena_hi);
         OSSetCurrentHeap(current_heap);
-        memReport.heap = (uintptr_t) hsd_heap_next_arena_hi -
-                         (uintptr_t) hsd_heap_next_arena_lo;
+        memReport.heap = (u32) ((uintptr_t) hsd_heap_next_arena_hi -
+                                (uintptr_t) hsd_heap_next_arena_lo);
         HSD_ObjSetHeap(memReport.heap, NULL);
         return;
     }
@@ -240,8 +240,8 @@ void HSD_OSInit(void)
     current_heap =
         OSCreateHeap(hsd_heap_next_arena_lo, hsd_heap_next_arena_hi);
     OSSetCurrentHeap(current_heap);
-    memReport.heap = (uintptr_t) hsd_heap_next_arena_hi -
-                     (uintptr_t) hsd_heap_next_arena_lo;
+    memReport.heap = (u32) ((uintptr_t) hsd_heap_next_arena_hi -
+                            (uintptr_t) hsd_heap_next_arena_lo);
     HSD_ObjSetHeap(memReport.heap, NULL);
     OSSetArenaLo(hsd_heap_next_arena_hi);
 }
@@ -301,8 +301,8 @@ OSHeapHandle HSD_CreateMainHeap(void* lo, void* hi)
     current_heap =
         OSCreateHeap(hsd_heap_next_arena_lo, hsd_heap_next_arena_hi);
     OSSetCurrentHeap(current_heap);
-    HSD_ObjSetHeap((uintptr_t) hsd_heap_next_arena_hi -
-                       (uintptr_t) hsd_heap_next_arena_lo,
+    HSD_ObjSetHeap((u32) ((uintptr_t) hsd_heap_next_arena_hi -
+                          (uintptr_t) hsd_heap_next_arena_lo),
                    NULL);
     return current_heap;
 }
