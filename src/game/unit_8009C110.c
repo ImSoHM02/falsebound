@@ -19,6 +19,7 @@
 #include <game/sys_init.h>
 #include <game/text.h>
 #include <game/unit_8009C110.h>
+#include <game/unit_80094AD8.h>
 #include <sysdolphin/baselib/initialize.h>
 #include <sysdolphin/baselib/random.h>
 #include <sysdolphin/baselib/state.h>
@@ -125,12 +126,6 @@ void fn_8009EEB4(void);
 void fn_8008FD14(s32 type, s32 value);
 void fn_8009005C(s32 type, u8 index, s32 value);
 void fn_80090918(void* ptr, u8 value, u32 size);
-void fn_80094B88(s32 a, s32 b);
-s32 fn_80094AD8(s32 a);
-void fn_80094E8C(s32 a);
-s32 fn_80094B3C(s32 a);
-void fn_80094BD4(s32 a);
-void fn_80094EB4(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 void fn_800A8D9C(s32 a, s32 b);
 void fn_800A89F4(s32 a, s32 b);
 void fn_800A93E0(s32 a, s32 b);

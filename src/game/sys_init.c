@@ -4,6 +4,7 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <game/sys_init.h>
+#include <game/unit_80094AD8.h>
 #include <sysdolphin/baselib/initialize.h>
 #include <sysdolphin/baselib/memory.h>
 #include <sysdolphin/baselib/video.h>
@@ -22,7 +23,6 @@ void fn_8009301C(void);
 void fn_800949A8(void);
 void fn_800A4C1C(void);
 void fn_800A4F40(void);
-void fn_80094F40(void);
 void fn_8009BFD0(void);
 void fn_800A2BA8(void);
 void fn_800A98C4(void);
@@ -34,9 +34,6 @@ void fn_8009F5F4(void);
 void fn_800CAD98(void);
 void fn_8009005C(s32 a, s32 b, s32 c);
 void fn_8009D51C(s32 a, s32 b);
-void fn_80094EB4(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-void fn_80094BD4(s32 a);
-void fn_80094B88(s32 a, s32 b);
 
 void fn_8008F5A8(void)
 {
