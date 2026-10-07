@@ -219,6 +219,10 @@ class ProjectConfig:
         self.progress_each_module: bool = (
             False  # Include individual modules, disable for large numbers of modules
         )
+        self.progress_chart_script: Optional[Path] = (
+            None  # Script that turns report.json into docs/progress/* and the README section
+        )
+        self.progress_chart_outputs: List[Path] = []  # Files that script writes (restat'd)
         self.progress_categories: List[ProgressCategory] = []  # Additional categories
         self.print_progress_categories: Union[bool, List[str]] = (
             True  # Print additional progress categories in the CLI progress output
@@ -1362,15 +1366,35 @@ def generate_build_ninja(
             command=f"$python {configure_script} $configure_args progress",
             description="PROGRESS",
         )
+        progress_implicit: List[Union[str, Path]] = [
+            ok_path,
+            configure_script,
+            python_lib,
+            report_path,
+        ]
+        if config.progress_chart_script is not None:
+            # Chart, badges and README section from report.json. The script exits 0
+            # with a warning on failure, so it can never break the DOL build.
+            n.comment("Progress chart and badges (docs/progress, README)")
+            n.rule(
+                name="progress_chart",
+                command=f"$python {config.progress_chart_script} --report $in --warn-only",
+                description="PROGRESS CHART",
+                restat=True,
+            )
+            n.build(
+                outputs=config.progress_chart_outputs,
+                rule="progress_chart",
+                inputs=report_path,
+                implicit=[config.progress_chart_script],
+                order_only="post-build",
+            )
+            progress_implicit.extend(config.progress_chart_outputs)
+            n.newline()
         n.build(
             outputs="progress",
             rule="progress",
-            implicit=[
-                ok_path,
-                configure_script,
-                python_lib,
-                report_path,
-            ],
+            implicit=progress_implicit,
             order_only="post-build",
         )
 
