@@ -226,6 +226,18 @@ typedef struct SndState {
     /* 0x32A08 */ SndSlot08 f32A08[4];
 } SndState;                    /* size 0x32A28 */
 
+
+/*
+ * Row views. The original code reaches the per-voice, per-stream, per-request and per-event records by stepping a
+ * pointer through the state object in record-sized strides and using big member offsets (g_sd + i * stride, then
+ * the member offset). These types reproduce that addressing: SND_ROW(SndVoiceRow, i, 0x40)->v.
+ */
+typedef struct SndVoiceRow { u8 pad[0x30640]; SndVoice v; } SndVoiceRow;
+typedef struct SndStreamRow { u8 pad[0x31680]; SndStream s; } SndStreamRow;
+typedef struct SndReqRow { u8 pad[0x32064]; SndStreamReq r; } SndReqRow;
+typedef struct SndEventRow { u8 pad[0x32184]; SndEvent e; } SndEventRow;
+#define SND_ROW(T, i, stride) ((T*)((char*)g_sd + (i) * (stride)))
+
 extern SndState* lbl_801D1704; /* proposed name g_sd */
 #define g_sd lbl_801D1704
 

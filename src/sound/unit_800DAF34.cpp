@@ -533,6 +533,7 @@ int fn_800DBBA4(SndVoice* v)
 }
 
 // 0x800DB9B4: set the output mode: 0 stereo, 1 mono-ish (surround), and refresh every voice's mix
+struct SndVoiceRowB { u8 pad[0x640]; SndVoice v; };
 int fn_800DB9B4(int stereo)
 {
     int i;
@@ -552,23 +553,23 @@ int fn_800DB9B4(int stereo)
         return 0;
     }
     for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags != 0) {
+        SndVoiceRowB* b = (SndVoiceRowB*)((char*)g_sd + 0x30000 + i * 0x40);
+        if (b->v.flags != 0) {
             SndSound* snd;
             AXPBMIX mix;
-            if (v->flags & SND_VF_GROUP_MASK) {
-                snd = &g_sd->group_bank[v->owner].sound[v->slot];
+            if (b->v.flags & SND_VF_GROUP_MASK) {
+                snd = &g_sd->group_bank[b->v.owner].sound[b->v.slot];
             } else {
-                snd = &g_sd->stream_bank[v->owner].sound[v->slot];
+                snd = &g_sd->stream_bank[b->v.owner].sound[b->v.slot];
             }
-            v->pan = g_sd->stereo == 0 ? 0x40 : snd->pan;
-            v->span = g_sd->stereo == 0 ? 0x7F : snd->span;
+            b->v.pan = fn_800DB99C() == 0 ? 0x40 : snd->pan;
+            b->v.span = fn_800DB99C() == 0 ? 0x7F : snd->span;
             mix.vDeltaL = 0;
             mix.vDeltaR = 0;
             mix.vAuxAL = 0;
-            mix.vL = (v->mix_vol * (0x80 - v->pan) * 4) & 0xFFFC;
+            mix.vL = (b->v.mix_vol * (0x80 - b->v.pan) * 4) & 0xFFFC;
             mix.vDeltaAuxAL = 0;
-            mix.vR = (v->mix_vol * v->pan * 4) & 0xFFFC;
+            mix.vR = (b->v.mix_vol * b->v.pan * 4) & 0xFFFC;
             mix.vAuxAR = 0;
             mix.vDeltaAuxAR = 0;
             mix.vAuxBL = 0;
@@ -577,11 +578,11 @@ int fn_800DB9B4(int stereo)
             mix.vDeltaAuxBR = 0;
             mix.vAuxBS = 0;
             mix.vDeltaAuxBS = 0;
-            mix.vS = v->span;
+            mix.vS = b->v.span;
             mix.vDeltaS = 0;
             mix.vAuxAS = 0;
             mix.vDeltaAuxAS = 0;
-            AXSetVoiceMix(v->vpb, &mix);
+            AXSetVoiceMix(b->v.vpb, &mix);
         }
     }
     return 1;
