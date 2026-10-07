@@ -103,4 +103,9 @@ s32 fn_800AE6AC(s32 side);                       /* BattleSide.unk104 */
 s32 fn_800AE6DC(s32 side);                       /* BattleSide.army_slot, -1 for a bad side */
 s32 fn_800AE710(s32 side, s32 slot);             /* BattleSide.army_slot = slot (0..7) */
 
+/* Batch 2 (fn_800B1C28 onwards). */
+void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
+void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha); /* monster status plate: hp, status icons, energy pips */
+s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
+
 #endif /* GAME_EFFECT_H */
