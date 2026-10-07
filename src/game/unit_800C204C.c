@@ -29,6 +29,27 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+void fn_800C6D3C(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+
+    if ((!m->unk1459_b6 || !m->unk1459_b5) && m->mode[0] >= 3 && m->mode[0] < 8) {
+        GXColor col = { 0x80, 0x80, 0, 0x80 };
+        int i;
+
+        for (i = 0; i < 3; i++) {
+            int slot = fn_800AE52C(0, i);
+
+            fn_800C6A14(i, lbl_8017AA38[m->sel] == i ? (u32) m->unk1453 / 2 + 0x40 : 0x80);
+            fn_8009590C(slot, 4, NULL);
+        }
+        col.r = col.r * m->unk1453 / 128;
+        col.g = col.g * m->unk1453 / 128;
+        col.b = col.b * m->unk1453 / 128;
+        fn_8009590C(fn_800AE52C(0, lbl_8017AA38[m->sel]), 1, &col);
+    }
+}
+
 int fn_800C6A14(int idx, u8 alpha)
 {
     HudQuad4 q;
