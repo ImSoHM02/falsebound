@@ -32,11 +32,21 @@ extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] ene
 extern MapStageNode lbl_80181540[25][8]; /* .data, 0x80181540 */
 extern u8 lbl_801821C0; /* .data: blink alpha of the radar pointer */
 extern MapNodes lbl_801958A8;
+extern MapFogState lbl_80195A48;         /* time-of-day environment, MapScene + 0x77C8 .. 0x7AAC (see map.h) */
+extern MapFogKey lbl_80195A80[3];
+extern MapLightState lbl_80195AE0[3];
+extern MapLightDesc lbl_80195BE8[3];
+extern MapLightKey lbl_80195C0C[3][3];
 extern MapCamera lbl_80195D2C;
 extern MapPadSnap lbl_80195DB0;
 #define g_map lbl_8018E280
 #define g_map_units lbl_80190DA8
 #define g_map_nodes lbl_801958A8
+#define g_map_fog lbl_80195A48
+#define g_map_fog_keys lbl_80195A80
+#define g_map_lights lbl_80195AE0
+#define g_map_light_descs lbl_80195BE8
+#define g_map_light_keys lbl_80195C0C
 #define g_map_camera lbl_80195D2C
 #define g_map_pad lbl_80195DB0
 

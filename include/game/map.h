@@ -125,11 +125,79 @@ GAME_STATIC_ASSERT(assert_MapNode_garrison, GAME_OFFSETOF(MapNode, garrison) == 
 GAME_STATIC_ASSERT(assert_MapNode_value, GAME_OFFSETOF(MapNode, value) == 0x22);
 GAME_STATIC_ASSERT(assert_MapNode_shop, GAME_OFFSETOF(MapNode, shop) == 0x26);
 
-/* The base records and the script layout behind them (the object at 0x801958A8, 0x484 bytes; MapScene + 0x7628). */
+/* The base records (the object at 0x801958A8, 0x1A0 bytes; MapScene + 0x7628). The 0x2E4 bytes behind it up to the camera are the
+ * time-of-day environment below (five objects; the compiled code reaches them as lbl_8018E280 + offset, so the original had
+ * them as separate objects of the unit). */
 typedef struct MapNodes {
     MapNode node[MAP_NODE_COUNT];
-    u8 layout[0x484 - MAP_NODE_COUNT * MAP_NODE_SIZE];
 } MapNodes;
+
+/*
+ * Time-of-day environment of the map (fn_8001B968 unpacks the stage record into it, fn_8001BB30, fn_8001BE54 and fn_8001C464
+ * blend it as the game clock runs). The stage record (StageDef.env) has three stories of 0x1D0 bytes, each a fog and eight lights;
+ * the map uses three keys (morning, day, night) of the fog and of the first three lights (ambient, directional, point).
+ * Every key carries `time` = {hour it becomes current, hours its blend into the next key takes, hour of the next key}.
+ */
+typedef struct MapFogKey {
+    /* 0x00 */ u8 unk0[9];
+    /* 0x09 */ u8 time[3];
+    /* 0x0C */ s32 type;           /* fog type (fn_800A4F18) */
+    /* 0x10 */ f32 start;
+    /* 0x14 */ f32 end;
+    /* 0x18 */ u8 unk18[4];
+    /* 0x1C */ u8 rgb[3];
+    /* 0x1F */ u8 unk1F;
+} MapFogKey;                       /* size 0x20 */
+
+typedef struct MapFogState {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 key;             /* index of the current key */
+    /* 0x09 */ u8 time[3];         /* time triple of the current key */
+    /* 0x0C */ s32 type;
+    /* 0x10 */ f32 start;
+    /* 0x14 */ f32 end;
+    /* 0x18 */ f32 end_step;       /* change of `end` per update while a blend runs */
+    /* 0x1C */ u8 rgb[3];          /* the colour as handed to fn_800A4F18 (GXColor) */
+    /* 0x1F */ u8 unk1F;
+    /* 0x20 */ f32 rgbf[3];        /* the same colour as floats, stepped by rgb_step */
+    /* 0x2C */ f32 rgb_step[3];
+} MapFogState;                     /* size 0x38 */
+
+typedef struct MapLightKey {
+    /* 0x00 */ u8 unk0[9];
+    /* 0x09 */ u8 time[3];
+    /* 0x0C */ s32 flags;          /* creator flags (4 diffuse, 8 specular, 0x10 alpha) */
+    /* 0x10 */ u8 rgb[3];
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ f32 pos[3];
+} MapLightKey;                     /* size 0x20 */
+
+/* Point light parameters of a key (HSD_LightPointDesc layout). */
+typedef struct MapLightDesc {
+    /* 0x00 */ f32 ref_br;
+    /* 0x04 */ f32 ref_dist;
+    /* 0x08 */ u32 dist_func;
+} MapLightDesc;                    /* size 0xC */
+
+typedef struct MapLightState {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 key;
+    /* 0x09 */ u8 time[3];
+    /* 0x0C */ s32 flags;
+    /* 0x10 */ u8 rgb[3];          /* GXColor handed to the light creator */
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ f32 rgbf[3];
+    /* 0x20 */ f32 rgb_step[3];
+    /* 0x2C */ f32 pos[3];
+    /* 0x38 */ f32 pos_step[3];
+    /* 0x44 */ MapLightDesc desc;  /* point light only */
+    /* 0x50 */ f32 desc_step[2];
+} MapLightState;                   /* size 0x58 */
+
+GAME_STATIC_ASSERT(assert_sizeof_MapFogKey, sizeof(MapFogKey) == 0x20);
+GAME_STATIC_ASSERT(assert_sizeof_MapFogState, sizeof(MapFogState) == 0x38);
+GAME_STATIC_ASSERT(assert_sizeof_MapLightKey, sizeof(MapLightKey) == 0x20);
+GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
 
 /*
  * A map object: a unit (groups 0 and 1) or a base (group 2). 0x320 bytes,
@@ -226,10 +294,10 @@ typedef struct MapCamera {
     /* 0x08 */ u8 unk8[0x48];
     /* 0x50 */ f32 focus[3];       /* point the camera looks at (x, y, z) */
     /* 0x5C */ f32 eye[3];         /* camera position */
-    /* 0x68 */ f32 offset[3];      /* offset from focus */
-    /* 0x74 */ f32 pitch;          /* fed to fn_800A28F4 as a rotation, with unk7C */
-    /* 0x78 */ f32 distance;
-    /* 0x7C */ f32 yaw;
+    /* 0x68 */ f32 offset[3];      /* the focus put on the ground (fn_8001B768): the interest point handed to fn_8009421C */
+    /* 0x74 */ f32 pitch;          /* Euler angles handed to fn_800A28F4, with yaw */
+    /* 0x78 */ f32 yaw;
+    /* 0x7C */ f32 distance;       /* length of the vector from the focus to the eye (rotated by pitch and yaw) */
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
     /* 0x81 */ u8 unk81[3];
 } MapCamera;                       /* size 0x84 */

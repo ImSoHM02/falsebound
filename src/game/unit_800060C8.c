@@ -30,6 +30,11 @@
  */
 MapPadSnap lbl_80195DB0;
 MapCamera lbl_80195D2C;
+MapLightKey lbl_80195C0C[3][3];                   /* [story][light]: keys of the ambient, directional and point light (0x120 bytes) */
+MapLightDesc lbl_80195BE8[3];                     /* point light parameters per key */
+MapLightState lbl_80195AE0[3];                    /* ambient, directional and point light being blended */
+MapFogKey lbl_80195A80[3];                        /* the three fog keys */
+MapFogState lbl_80195A48;                         /* the fog being blended */
 MapNodes lbl_801958A8;
 MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE];
 u32 lbl_80190DA4;
@@ -2565,6 +2570,587 @@ done_cfec:
 }
 
 /* @@BLOCK_8001B0B4@@ fn_8001B0B4..fn_8001C97C and their file-scope helpers go below this line, highest address first. */
+
+#include <game/fog.h>
+void* fn_8002B888(void);
+double fmod(double x, double y);
+
+/* One story of a stage record's environment (StageDef.env: 0x1D0 bytes, the same layout as ArenaEnv in effect.c): a fog and eight lights. This is
+ * archive data (the stage table is read straight from the disc image). */
+typedef struct StageLight_b0b4 {
+    u8 flags;       /* bits 7..4 light type, bit 0 -> 4, bit 1 -> 8, bit 2 -> 0x10 of the creator's flags */
+    u8 rgb[3];
+    u8 pad4[4];
+    f32 pos[3];     /* 0x08 */
+    f32 interest[3];
+    struct {
+        f32 ref_br;
+        f32 ref_dist;
+        u32 dist_func;
+        u8 rest[0xC];
+    } desc;         /* 0x20 */
+} StageLight_b0b4; /* size 0x38 */
+
+typedef struct StageEnv_b0b4 {
+    u8 fog_type;
+    u8 fog_rgb[3];
+    u8 pad4[4];
+    f32 fog_start;  /* 0x08 */
+    f32 fog_end;
+    StageLight_b0b4 light[8]; /* 0x10 */
+} StageEnv_b0b4; /* size 0x1D0 */
+
+typedef struct StageRec_b0b4 {
+    u8 place[0x230];
+    StageEnv_b0b4 env[3];
+} StageRec_b0b4;
+
+/* Map camera input: L/R-style cycle requests step the camera through the units (0..0x18: player units, enemy units, bases) and
+ * highlight the unit it is on, the pointer follows the cycled unit while the pointer flag is set, and the C stick turns the camera
+ * (yaw, pitch) while the analog triggers zoom it. Finally the camera interest and eye are read back. */
+void fn_8001C97C(void)
+{
+    MapCamera* c = &g_map_camera;
+    MapScene* g = &g_map;
+    int s;
+    int i;
+    int idx;
+    int u;
+
+    if (TestBit(g_map_camera.flags, 10)) {
+        g_map_camera.timer = 0x1E;
+        g_map_camera.cycle_index++;
+        if (g_map_camera.cycle_index > 0x18) {
+            g_map_camera.cycle_index = 0;
+            g->pointer.flags = g->pointer.flags & ~0x400;
+        }
+        if (g_map_camera.cycle_index > 0x10) {
+            g_map_camera.distance = 400.0f;
+        } else {
+            g_map_camera.distance = 300.0f;
+        }
+        idx = g_map_camera.cycle_index - 1;
+        g_map_camera.flags = g_map_camera.flags & ~0x400;
+        u = idx % 8;
+        for (s = 0; s < 3; s++) {
+            for (i = 0; i < 8; i++) {
+                if (s == idx / 8 && i == u) {
+                    g_map_units[s][i].flags |= 0x400;
+                } else {
+                    g_map_units[s][i].flags = g_map_units[s][i].flags & ~0x400;
+                }
+            }
+        }
+    }
+    if (TestBit(g_map_camera.flags, 11)) {
+        g_map_camera.timer = 0x1E;
+        if (g_map_camera.cycle_index == 0) {
+            g_map_camera.cycle_index = 0x18;
+        } else {
+            g_map_camera.cycle_index = g_map_camera.cycle_index - 1;
+        }
+        if (g_map_camera.cycle_index == 0) {
+            g->pointer.flags = g->pointer.flags & ~0x400;
+        }
+        if (g_map_camera.cycle_index > 0x10) {
+            g_map_camera.distance = 400.0f;
+        } else {
+            g_map_camera.distance = 300.0f;
+        }
+        idx = g_map_camera.cycle_index - 1;
+        g_map_camera.flags = g_map_camera.flags & ~0x800;
+        u = idx % 8;
+        for (s = 0; s < 3; s++) {
+            for (i = 0; i < 8; i++) {
+                if (s == idx / 8 && i == u) {
+                    g_map_units[s][i].flags |= 0x400;
+                } else {
+                    g_map_units[s][i].flags = g_map_units[s][i].flags & ~0x400;
+                }
+            }
+        }
+    }
+    if (TestBit(g->pointer.flags, 10)) {
+        idx = c->cycle_index - 1;
+        if (idx / 8 == 2) {
+            fn_8002CC8C((Vec*) c->focus, (Vec*) &g_map_units[idx / 8][idx % 8].x, (s32*) &c->timer);
+        } else if (TestBit(g_map_units[idx / 8][idx % 8].flags, 0)) {
+            fn_8002CC8C((Vec*) c->focus, &g_map_units[(c->cycle_index - 1) / 8][(c->cycle_index - 1) % 8].head, (s32*) &c->timer);
+        } else {
+            fn_8002CC8C((Vec*) c->focus, (Vec*) &g_map_units[(c->cycle_index - 1) / 8][(c->cycle_index - 1) % 8].x, (s32*) &c->timer);
+        }
+        if (g->unk4 % 30 < 20) {
+            TestBit(g->flags2, 0);
+        }
+    }
+    if (g_map_pad.cstick_x != 0) {
+        g_map_camera.yaw = 0.002f * (f32) g_map_pad.cstick_x + g_map_camera.yaw;
+    }
+    if (g_map_pad.cstick_y != 0) {
+        g_map_camera.pitch = 0.0025f * (f32) g_map_pad.cstick_y + g_map_camera.pitch;
+        if (g_map_camera.pitch < -1.4f) {
+            g_map_camera.pitch = -1.4f;
+        }
+        if (g_map_camera.pitch > -0.1f) {
+            g_map_camera.pitch = -0.1f;
+        }
+    }
+    if (g_map_pad.analog_l != 0 || g_map_pad.analog_r != 0) {
+        g_map_camera.distance = 0.1f * (f32) (g_map_pad.analog_r - g_map_pad.analog_l) + g_map_camera.distance;
+        if (g_map_camera.distance < 100.0f) {
+            g_map_camera.distance = 100.0f;
+        }
+        if (g_map_camera.distance > 700.0f) {
+            g_map_camera.distance = 700.0f;
+        }
+    }
+    TestBit(g->flags2, 0);
+    fn_80094298(0, (Vec*) g_map_camera.offset);
+    fn_800943E8(0, (Vec*) g_map_camera.eye);
+}
+
+/* Per-frame update of the map camera: moves the focus toward the pointer (at most 25 units a frame), keeps it on the ground,
+ * puts the eye at distance `distance` behind it (rotated by pitch and yaw), keeps the eye inside the map and above the ground. */
+void fn_8001C74C(void)
+{
+    MapScene* g = &g_map;
+    Mtx m;
+    Vec rot;
+    Vec dir;
+    Vec out;
+    Vec eye;
+    f32 mag;
+    f32 k;
+
+    dir.x = 0.0f;
+    dir.y = g_map_camera.distance;
+    dir.z = 0.0f;
+    rot.x = g_map_camera.pitch;
+    rot.y = g_map_camera.yaw;
+    rot.z = 0.0f;
+    fn_800A28F4(m, &rot);
+    PSMTXMultVec(m, &dir, &out);
+    if (TestBit(g->pointer.flags, 20)) {
+        mag = PSVECMag(&g->pointer.delta);
+        if (mag <= 25.0f) {
+            g_map_camera.focus[0] = g_map_camera.focus[0] + g->pointer.delta.x;
+            g_map_camera.focus[2] = g_map_camera.focus[2] + g->pointer.delta.z;
+        } else {
+            k = 25.0f / mag;
+            g_map_camera.focus[0] = g->pointer.delta.x * k + g_map_camera.focus[0];
+            g_map_camera.focus[2] = g->pointer.delta.z * k + g_map_camera.focus[2];
+        }
+        g->pointer.flags = g->pointer.flags & ~0x100000;
+    }
+    g_map_camera.offset[0] = g_map_camera.focus[0];
+    g_map_camera.offset[2] = g_map_camera.focus[2];
+    fn_8001B768((Vec*) g_map_camera.offset);
+    fn_8009421C(0, (Vec*) g_map_camera.offset);
+    g_map_camera.eye[0] = out.x + g_map_camera.offset[0];
+    g_map_camera.eye[1] = out.y + g_map_camera.offset[1];
+    g_map_camera.eye[2] = out.z + g_map_camera.offset[2];
+    if (g_map_camera.eye[0] > 1440.0f) {
+        g_map_camera.eye[0] = 1440.0f;
+    }
+    if (g_map_camera.eye[0] < -1440.0f) {
+        g_map_camera.eye[0] = -1440.0f;
+    }
+    if (g_map_camera.eye[2] > 1440.0f) {
+        g_map_camera.eye[2] = 1440.0f;
+    }
+    if (g_map_camera.eye[2] < -1440.0f) {
+        g_map_camera.eye[2] = -1440.0f;
+    }
+    eye = *(Vec*) g_map_camera.eye;
+    fn_8001B768(&eye);
+    if (g_map_camera.eye[1] < 1.0f + eye.y) {
+        g_map_camera.eye[1] = 1.0f + eye.y;
+    }
+    fn_8009436C(0, (Vec*) g_map_camera.eye);
+}
+
+void fn_8001C464(void)
+{
+    MapScene* g = &g_map;
+    u8* kb = (u8*) g_map_light_keys;
+    MapLightKey* kp = g_map_light_keys[0];
+    MapLightState* l = g_map_lights;
+    MapLightDesc* dd = g_map_light_descs;
+    MapLightKey* kk;
+    u8 hour = g->hour;
+    int off = 0;
+    int slot;
+    int i;
+    int k;
+
+    for (i = 0; i < 3; i++) {
+        kk = kp;
+        for (k = 0; k < 3; k++) {
+            if (hour >= kk->time[0] && hour < kk->time[2]) {
+                l->key = k;
+                break;
+            }
+            l->key = 2;
+            kk += 3;
+        }
+        kp++;
+        l->time[0] = kb[l->key * 0x60 + off + 9];
+        l->time[1] = kb[l->key * 0x60 + off + 0xA];
+        l->time[2] = kb[l->key * 0x60 + off + 0xB];
+        l->flags = *(s32*) (kb + l->key * 0x60 + off + 0xC);
+        l->rgbf[0] = kb[l->key * 0x60 + off + 0x10];
+        l->rgbf[1] = kb[l->key * 0x60 + off + 0x11];
+        l->rgbf[2] = kb[l->key * 0x60 + off + 0x12];
+        l->rgb_step[0] = l->rgb_step[1] = l->rgb_step[2] = l->pos_step[0] = l->pos_step[1] = l->pos_step[2] = 0.0f;
+        l->pos[0] = *(f32*) (kb + l->key * 0x60 + off + 0x14);
+        l->pos[1] = *(f32*) (kb + l->key * 0x60 + off + 0x18);
+        l->pos[2] = *(f32*) (kb + l->key * 0x60 + off + 0x1C);
+        off += 0x20;
+        l->desc.ref_br = *(f32*) ((u8*) dd + l->key * 0xC);
+        l->desc.ref_dist = *(f32*) ((u8*) dd + l->key * 0xC + 4);
+        l->desc.dist_func = *(u32*) ((u8*) dd + l->key * 0xC + 8);
+        l++;
+    }
+    fn_800A4A68(0, g_map_lights[0].flags, (GXColor*) g_map_lights[0].rgb);
+    fn_800A48BC(1, g_map_lights[1].flags, (GXColor*) g_map_lights[1].rgb, (Vec3*) g_map_lights[1].pos);
+    fn_800A46E4(2, g_map_lights[2].flags, (GXColor*) g_map_lights[2].rgb, (Vec3*) g_map_lights[2].pos, (HSD_LightPointDesc*) &g_map_lights[2].desc);
+    for (slot = 4; slot < 8; slot++) {
+        fn_800A4B94(slot);
+    }
+}
+
+#define KEYB_b0b4 ((u8*) g_map_light_keys)
+/* Same as fn_8001BB30 for the first three lights of the map (ambient, directional, point): the key the light runs through is
+ * picked by the clock, its colour, position and the point light parameters step toward the following key during the last
+ * hours of a key, and finally the three lights are rebuilt and the other five slots removed. */
+void fn_8001BE54(void)
+{
+    MapScene* g = &g_map;
+    int j;
+    int off;
+    int next;
+    int slot;
+    MapLightKey* nk;
+    MapLightDesc* nd;
+
+    for (j = 0, off = 0; j < 3; j++, off += 0x20) {
+        next = g_map_lights[j].key;
+        next = (next + 1) & ~(((s32) ~((next - 2) | (2 - next))) >> 31);
+        if (g->hour == g_map_lights[j].time[2] && g->minute == 0) {
+            g_map_lights[j].key = next;
+            next++;
+            g_map_lights[j].time[0] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 9];
+            g_map_lights[j].time[1] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0xA];
+            g_map_lights[j].time[2] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0xB];
+        }
+        if (g->hour == g_map_lights[j].time[0] && g->minute == 0) {
+            g_map_lights[j].rgbf[0] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x10];
+            g_map_lights[j].rgbf[1] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x11];
+            g_map_lights[j].rgbf[2] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x12];
+            g_map_lights[j].rgb_step[0] = g_map_lights[j].rgb_step[1] = g_map_lights[j].rgb_step[2] = g_map_lights[j].pos_step[0] =
+                g_map_lights[j].pos_step[1] = g_map_lights[j].pos_step[2] = g_map_lights[j].desc_step[0] = g_map_lights[j].desc_step[1] = 0.0f;
+            g_map_lights[j].pos[0] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x14];
+            g_map_lights[j].pos[1] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x18];
+            g_map_lights[j].pos[2] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x1C];
+            g_map_lights[j].desc.ref_br = g_map_light_descs[g_map_lights[j].key].ref_br;
+            g_map_lights[j].desc.ref_dist = g_map_light_descs[g_map_lights[j].key].ref_dist;
+            g_map_lights[j].desc.dist_func = g_map_light_descs[g_map_lights[j].key].dist_func;
+        }
+        if (g->hour == g_map_lights[j].time[2] - g_map_lights[j].time[1] && g->minute == 0) {
+            nk = (MapLightKey*) ((u8*) g_map_light_keys + next * 0x60 + off);
+            nd = &g_map_light_descs[next];
+            g_map_lights[j].rgb_step[0] = ((f32) nk->rgb[0] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x10])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].rgb_step[1] = ((f32) nk->rgb[1] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x11])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].rgb_step[2] = ((f32) nk->rgb[2] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x12])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].pos_step[0] = (nk->pos[0] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x14])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].pos_step[1] = (nk->pos[1] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x18])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].pos_step[2] = (nk->pos[2] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x1C])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].desc_step[0] = (nd->ref_br - g_map_light_descs[g_map_lights[j].key].ref_br)
+                                           / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].desc_step[1] = (nd->ref_dist - g_map_light_descs[g_map_lights[j].key].ref_dist)
+                                           / (f32) (g_map_lights[j].time[1] * 0x708);
+        }
+        g_map_lights[j].rgbf[0] = g_map_lights[j].rgbf[0] + g_map_lights[j].rgb_step[0];
+        g_map_lights[j].rgbf[1] = g_map_lights[j].rgbf[1] + g_map_lights[j].rgb_step[1];
+        g_map_lights[j].rgbf[2] = g_map_lights[j].rgbf[2] + g_map_lights[j].rgb_step[2];
+        g_map_lights[j].rgb[0] = (u8) g_map_lights[j].rgbf[0];
+        g_map_lights[j].rgb[1] = (u8) g_map_lights[j].rgbf[1];
+        g_map_lights[j].rgb[2] = (u8) g_map_lights[j].rgbf[2];
+        g_map_lights[j].pos[0] = g_map_lights[j].pos[0] + g_map_lights[j].pos_step[0];
+        g_map_lights[j].pos[1] = g_map_lights[j].pos[1] + g_map_lights[j].pos_step[1];
+        g_map_lights[j].pos[2] = g_map_lights[j].pos[2] + g_map_lights[j].pos_step[2];
+        g_map_lights[j].desc.ref_br = g_map_lights[j].desc.ref_br + g_map_lights[j].desc_step[0];
+        g_map_lights[j].desc.ref_dist = g_map_lights[j].desc.ref_dist + g_map_lights[j].desc_step[1];
+    }
+    fn_800A4A68(0, g_map_lights[0].flags, (GXColor*) g_map_lights[0].rgb);
+    fn_800A48BC(1, g_map_lights[1].flags, (GXColor*) g_map_lights[1].rgb, (Vec3*) g_map_lights[1].pos);
+    fn_800A46E4(2, g_map_lights[2].flags, (GXColor*) g_map_lights[2].rgb, (Vec3*) g_map_lights[2].pos, (HSD_LightPointDesc*) &g_map_lights[2].desc);
+    for (slot = 4; slot < 8; slot++) {
+        fn_800A4B94(slot);
+    }
+}
+
+/* Advances the fog of the map with the game clock: at the hour a key ends the next one becomes current, at the hour a key
+ * starts its colour and fog distance are set from it, and during the last hours of a key they step toward the following key. */
+void fn_8001BB30(void)
+{
+    MapScene* g = &g_map;
+    int next = (g_map_fog.key + 1) & ~(((s32) ~((g_map_fog.key - 2) | (2 - g_map_fog.key))) >> 31);
+
+    if (g->hour == g_map_fog.time[2] && g->minute == 0) {
+        g_map_fog.key = next;
+        g_map_fog.time[0] = g_map_fog_keys[g_map_fog.key].time[0];
+        g_map_fog.time[1] = g_map_fog_keys[g_map_fog.key].time[1];
+        g_map_fog.time[2] = g_map_fog_keys[g_map_fog.key].time[2];
+        next++;
+    }
+    if (g->hour == g_map_fog.time[0] && g->minute == 0) {
+        g_map_fog.rgbf[0] = g_map_fog_keys[g_map_fog.key].rgb[0];
+        g_map_fog.rgbf[1] = g_map_fog_keys[g_map_fog.key].rgb[1];
+        g_map_fog.rgbf[2] = g_map_fog_keys[g_map_fog.key].rgb[2];
+        g_map_fog.rgb_step[0] = g_map_fog.rgb_step[1] = g_map_fog.rgb_step[2] = g_map_fog.end_step = 0.0f;
+        g_map_fog.end = g_map_fog_keys[g_map_fog.key].end;
+    }
+    if (g->hour == g_map_fog.time[2] - g_map_fog.time[1] && g->minute == 0) {
+        g_map_fog.rgb_step[0] = ((f32) g_map_fog_keys[next].rgb[0] - (f32) g_map_fog_keys[g_map_fog.key].rgb[0])
+                                / (f32) (g_map_fog.time[1] * 0x708);
+        g_map_fog.rgb_step[1] = ((f32) g_map_fog_keys[next].rgb[1] - (f32) g_map_fog_keys[g_map_fog.key].rgb[1])
+                                / (f32) (g_map_fog.time[1] * 0x708);
+        g_map_fog.rgb_step[2] = ((f32) g_map_fog_keys[next].rgb[2] - (f32) g_map_fog_keys[g_map_fog.key].rgb[2])
+                                / (f32) (g_map_fog.time[1] * 0x708);
+        g_map_fog.end_step = (g_map_fog_keys[next].end - g_map_fog_keys[g_map_fog.key].end) / (f32) (g_map_fog.time[1] * 0x708);
+    }
+    g_map_fog.rgbf[0] = g_map_fog.rgbf[0] + g_map_fog.rgb_step[0];
+    g_map_fog.rgbf[1] = g_map_fog.rgbf[1] + g_map_fog.rgb_step[1];
+    g_map_fog.rgbf[2] = g_map_fog.rgbf[2] + g_map_fog.rgb_step[2];
+    g_map_fog.rgb[0] = (u8) g_map_fog.rgbf[0];
+    g_map_fog.rgb[1] = (u8) g_map_fog.rgbf[1];
+    g_map_fog.rgb[2] = (u8) g_map_fog.rgbf[2];
+    g_map_fog.end = g_map_fog.end + g_map_fog.end_step;
+    fn_800A4F18(g_map_fog.type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+}
+
+/* Unpacks the environment of the stage (fog and the first three lights of each of its three stories) into the keys the map blends
+ * between as the game clock runs; the time triples are {hour the key starts, hours its blend takes, hour of the next key}. */
+void fn_8001B968(void)
+{
+    u8 times[9] = { 7, 1, 0x11, 0x11, 1, 0x13, 0x13, 2, 7 };
+    const StageRec_b0b4* rec = (const StageRec_b0b4*) fn_800A5900(g_map.stage);
+    int i;
+    int j;
+
+    for (i = 0; i < 3; i++) {
+        g_map_fog_keys[i].time[0] = times[i * 3 + 0];
+        g_map_fog_keys[i].time[1] = times[i * 3 + 1];
+        g_map_fog_keys[i].time[2] = times[i * 3 + 2];
+        g_map_fog_keys[i].type = rec->env[i].fog_type;
+        g_map_fog_keys[i].start = rec->env[i].fog_start;
+        g_map_fog_keys[i].end = rec->env[i].fog_end;
+        g_map_fog_keys[i].rgb[0] = rec->env[i].fog_rgb[0];
+        g_map_fog_keys[i].rgb[1] = rec->env[i].fog_rgb[1];
+        g_map_fog_keys[i].rgb[2] = rec->env[i].fog_rgb[2];
+        for (j = 0; j < 3; j++) {
+            g_map_light_keys[i][j].time[0] = times[i * 3 + 0];
+            g_map_light_keys[i][j].time[1] = times[i * 3 + 1];
+            g_map_light_keys[i][j].time[2] = times[i * 3 + 2];
+            g_map_light_keys[i][j].flags = 0;
+            if (rec->env[i].light[j].flags & 1) {
+                g_map_light_keys[i][j].flags |= 4;
+            }
+            if (rec->env[i].light[j].flags & 2) {
+                g_map_light_keys[i][j].flags |= 8;
+            }
+            if (rec->env[i].light[j].flags & 4) {
+                g_map_light_keys[i][j].flags |= 0x10;
+            }
+            g_map_light_keys[i][j].rgb[0] = rec->env[i].light[j].rgb[0];
+            g_map_light_keys[i][j].rgb[1] = rec->env[i].light[j].rgb[1];
+            g_map_light_keys[i][j].rgb[2] = rec->env[i].light[j].rgb[2];
+            g_map_light_keys[i][j].pos[0] = rec->env[i].light[j].pos[0];
+            g_map_light_keys[i][j].pos[1] = rec->env[i].light[j].pos[1];
+            g_map_light_keys[i][j].pos[2] = rec->env[i].light[j].pos[2];
+            if (j == 2) {
+                g_map_light_descs[i].ref_br = rec->env[i].light[j].desc.ref_br;
+                g_map_light_descs[i].ref_dist = rec->env[i].light[j].desc.ref_dist;
+                g_map_light_descs[i].dist_func = rec->env[i].light[j].desc.dist_func;
+            }
+        }
+    }
+}
+
+/* Maps a terrain id to the sound/effect kind of the spark emitters: 0 -> 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, else 14. */
+int fn_8001B8FC(u8 terrain)
+{
+    switch (terrain) {
+    case 0:
+        return 0xD;
+    case 1:
+        return 7;
+    case 2:
+        return 6;
+    case 3:
+        return 0xB;
+    case 4:
+        return 8;
+    case 5:
+        return 9;
+    case 6:
+        return 0xC;
+    case 8:
+        return 0xA;
+    default:
+        return 0xE;
+    }
+}
+
+/* Terrain at a map position: returns the terrain id of the 32 unit cell the point is in and stores the ground height in pos->y,
+ * interpolated over the triangle of the cell the point is in. The height grid has 91 x 91 floats (row stride 0x16C) and the id grid
+ * 90 x 90 bytes at +0x8164 of the terrain block (fn_8002B888). Terrain 0x11 (water) is reported as 3 with the height 0.1. */
+u8 fn_8001B768(Vec* pos)
+{
+    u8* t = fn_8002B888();
+    int gz = (int) ((1440.0f + pos->z) / 32.0f);
+    int gx = (int) ((1440.0f + pos->x) / 32.0f);
+    u8 id;
+    f32 fx;
+    f32 fz;
+    f32 h0;
+    f32 h1;
+    f32 h2;
+    f32 wa;
+    f32 wb;
+    f32 d1;
+    f32 d2;
+    f32 (*g)[91];
+
+    if (gz < 0) {
+        gz = 0;
+    }
+    if (gx < 0) {
+        gx = 0;
+    }
+    if (gz > 0x59) {
+        gz = 0x59;
+    }
+    if (gx > 0x59) {
+        gx = 0x59;
+    }
+    id = (t + 0x8164 + gz * 90)[gx];
+    fx = (f32) fmod(1440.0f + pos->x, 32.0);
+    fz = (f32) fmod(1440.0f + pos->z, 32.0);
+    g = (f32(*)[91]) t;
+    if (fz >= fx) {
+        wa = (32.0f - fz) / 32.0f;
+        wb = fx / 32.0f;
+        h0 = g[gz + 1][gx];
+        h1 = g[gz][gx];
+        h2 = g[gz + 1][gx + 1];
+    } else {
+        wa = fz / 32.0f;
+        wb = (32.0f - fx) / 32.0f;
+        h0 = g[gz][gx + 1];
+        h1 = g[gz + 1][gx + 1];
+        h2 = g[gz][gx];
+    }
+    d1 = wa * (h1 - h0);
+    d2 = wb * (h2 - h0);
+    pos->y = h0 + (d1 + d2);
+    if (id == 0x11) {
+        id = 3;
+        pos->y = 0.1f;
+    }
+    return id;
+}
+
+/* Clears the six rows (icon, glyph count, message) of the hidden menu panel. Near miss: the target loads the panel index first and
+ * folds the low half of its address into the lwz. */
+void fn_8001B6FC(void)
+{
+    HudPanel* p = &lbl_80190CF4[1 - lbl_80190DA4];
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        p->icon[i] = 0;
+        p->len[i] = 0;
+        p->msg[i] = 0;
+    }
+}
+
+/* Builds row `row` of the hidden panel; once both panels agree on that row, marks it as slid in on both. */
+void fn_8001B638(int row, int icon, u16 msg)
+{
+    fn_8002BBE4(&lbl_80190CF4[1 - lbl_80190DA4], row, icon, msg);
+    if (lbl_80190CF4[0].len[row] == lbl_80190CF4[1].len[row] && lbl_80190CF4[0].icon[row] == lbl_80190CF4[1].icon[row]
+        && lbl_80190CF4[0].msg[row] == lbl_80190CF4[1].msg[row]) {
+        lbl_80190CF4[0].flags |= 1 << (row + 20);
+        lbl_80190CF4[1].flags |= 1 << (row + 20);
+    }
+}
+
+/* Draws the two menu panels of the unit info window: steps the alpha of the visible one up and of the hidden one down (clearing the
+ * slide flags of a panel once its fade is done), then draws the rows of the hidden panel (fading out) and of the visible one. */
+void fn_8001B0B4(void)
+{
+    int i;
+    u8 alpha;
+    GXColor color;
+
+    if (fn_8002CC58(&lbl_80190CF4[lbl_80190DA4].alpha, 0x80, 0x10) == 0) {
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x100000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x200000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x400000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x800000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x1000000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x2000000;
+    }
+    if (fn_8002CBC8(&lbl_80190CF4[1 - lbl_80190DA4].alpha, 0, 0x10) == 0) {
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x100000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x200000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x400000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x800000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x1000000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x2000000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~1;
+    }
+    if (TestBit(lbl_80190CF4[1 - lbl_80190DA4].flags, 0)) {
+        for (i = 0; i < 6; i++) {
+            if (lbl_80190CF4[1 - lbl_80190DA4].len[i] != 0 && !TestBit(lbl_80190CF4[1 - lbl_80190DA4].flags, i + 0x14)) {
+                fn_800ACB0C(0, (f32) lbl_80190CF4[1 - lbl_80190DA4].x, (f32) (lbl_80190CF4[1 - lbl_80190DA4].y + i * 0x20),
+                            (f32) (lbl_80190CF4[1 - lbl_80190DA4].len[i] * 0xC + 0x38), 32.0f, lbl_80190CF4[1 - lbl_80190DA4].alpha);
+                fn_8002C8CC(lbl_80190CF4[1 - lbl_80190DA4].x + 0x28, lbl_80190CF4[1 - lbl_80190DA4].y + i * 0x20 + 4, 6, 0x18,
+                            (GXColor*) lbl_80190CF4[1 - lbl_80190DA4].rgb, lbl_80190CF4[1 - lbl_80190DA4].msg[i]);
+                fn_800ABB84(lbl_80190CF4[1 - lbl_80190DA4].icon[i], (f32) (lbl_80190CF4[1 - lbl_80190DA4].x + 0x10),
+                            (f32) (lbl_80190CF4[1 - lbl_80190DA4].y + i * 0x20 + 0x10), 32.0f, 32.0f,
+                            lbl_80190CF4[1 - lbl_80190DA4].alpha);
+            }
+        }
+    }
+    if (TestBit(lbl_80190CF4[lbl_80190DA4].flags, 0)) {
+        for (i = 0; i < 6; i++) {
+            if (lbl_80190CF4[lbl_80190DA4].len[i] != 0) {
+                if (TestBit(lbl_80190CF4[lbl_80190DA4].flags, i + 0x14)) {
+                    alpha = 0x80;
+                } else {
+                    alpha = lbl_80190CF4[lbl_80190DA4].alpha;
+                }
+                fn_800ACB0C(0, (f32) lbl_80190CF4[lbl_80190DA4].x, (f32) (lbl_80190CF4[lbl_80190DA4].y + i * 0x20),
+                            (f32) (lbl_80190CF4[lbl_80190DA4].len[i] * 0xC + 0x38), 32.0f, alpha);
+                color = *(GXColor*) lbl_80190CF4[lbl_80190DA4].rgb;
+                color.a = alpha;
+                fn_8002C8CC(lbl_80190CF4[lbl_80190DA4].x + 0x28, lbl_80190CF4[lbl_80190DA4].y + i * 0x20 + 4, 6, 0x18, &color,
+                            lbl_80190CF4[lbl_80190DA4].msg[i]);
+                fn_800ABB84(lbl_80190CF4[lbl_80190DA4].icon[i], (f32) (lbl_80190CF4[lbl_80190DA4].x + 0x10),
+                            (f32) (lbl_80190CF4[lbl_80190DA4].y + i * 0x20 + 0x10), 32.0f, 32.0f, alpha);
+            }
+        }
+    }
+}
 
 /* Starts the map scene's mission: sets up the script context (start command, mission clock from the script header, facility prices),
  * builds the bases and units, shows their models and initialises the unit rings. */
