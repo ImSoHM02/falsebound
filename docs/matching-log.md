@@ -621,3 +621,16 @@ Flags: `cflags_game_off_deferred` with the source in reverse address order. Evid
 - Environment: the Write tool collapses a doubled backslash to a single one in scripts (build backslashes with `chr(92)`), and read/write sources with Shift-JIS bytes as `latin-1` or the file can be truncated.
 - Tools: `build/cw/worker_tools/card_menu/` (main checkout; hard-coded unit path).
 
+### `game/effect.c` batch 3 (`fn_800B5EF8`..`fn_800B9D88`, 40 functions, 16 exact, 0 `equiv_check` warnings, 2026-10-07)
+
+- Clamp at zero: write the plain ternary `(x > 0 ? x : 0)`. The hand-written `x & ((-x & ~x) >> 31)` gets CSE'd whole; the ternary gives the target's partly duplicated diamond in `min(max0(v), K)` forms. `timer = max0(v) < 0xF ? max0(v) : 0xF` matches only as a direct ternary assigned to the bit-field (no `u8` temp). (`EFFECT_MAX0` in `effect.c` now uses the ternary.)
+- Bit-fields matter for reads as well as writes: reading through the bit-field reproduces the target's repeated `lbz` reloads and `extrwi`; plain `(x >> n) & m` on the byte gets CSE'd.
+- `u8 >= 1` (not `!= 0` or `> 0`) gives the `orc`/`srwi` unsigned-compare sequence.
+- A single shared `return 0` at the end of the target (`beq L_end`) means `goto done;`.
+- `for (;;) { ...; if (test) break; }` gives `bne exit; b top`; a `do`/`while` gives `beq top`.
+- Pointer-increment struct walkers declared first get r31; the other locals follow in declaration order.
+- A caller that never sets `f1` passes its own float parameter straight through.
+- m2c drops and invents arguments: check each `bl` against the registers really set. m2c's `u8 arg` is wrong whenever the code uses it in arithmetic without extension; use `s32`.
+- Unsolved: a `u16` local still gets `clrlwi` on assignment where the target has none (`fn_800B9698`); `(cur + d0) + 10` gets reassociated and hoisted (`fn_800B9024`).
+- Tools: `build/cw/worker_tools/effect_exp1.py`, `effect_ptype.py`, `effect_headcut.py` (main checkout).
+
