@@ -109,6 +109,73 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800B5E0C */
+s32 fn_800B5E0C(s32 side, s32 mon, s32 mask)
+{
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = lbl_801BF7E0.unk3E8;
+    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+        fn_800B9A90(3, side, mon);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B5D38(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B5D38 */
+void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    ArmySlotMonster* as = b->side[side].monster[mon].slot;
+    ArmySlotMonster* o;
+    s32 pct;
+    s32 heal;
+
+    o = b->side[tside].monster[tmon].slot;
+    pct = as->def->fx.eff_val * 100 + as->stats.level * 50;
+    heal = (o->stats.hp_max * pct) / 10000;
+    fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
+    o->stats.hp = EFFECT_MIN(o->stats.hp + heal, o->stats.hp_max);
+}
+
+/* @fn fn_800B5C1C */
+s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleMonster* tm = &b->side[tside].monster[tmon];
+    ArmySlotMonster* ts = tm->slot;
+    BattleMonster* am = &b->side[side].monster[mon];
+    const MonsterDef* def = am->slot->def;
+    s32 chance;
+
+    if ((tm->flags29 >> 3) & 1) {
+        chance = ts->stats.unk3 * 0x14;
+    } else {
+        chance = (ts->stats.unk3 * 10) / 2;
+    }
+    if (side == tside) {
+        return 1;
+    }
+    if (def->fx.eff_up == 0) {
+        return 1;
+    }
+    if ((am->status_b >> 1) & 1) {
+        chance += 0x2EE;
+    }
+    if (chance <= (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
+        return 1;
+    }
+    return 0;
+}
+
 /* @fn fn_800B5AE4 */
 s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b)
 {

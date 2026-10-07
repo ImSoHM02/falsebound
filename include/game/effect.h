@@ -179,6 +179,9 @@ void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon); /* revive effect witho
 s32 fn_800B5918(s32 side, s32 mon, s32 mask);
 void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon);
 s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b);
+s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the monster's special effect lands on the target (random check on MonsterStats.unk3, always for the own side) */
+void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: heal the target by a percentage of its max hp that grows with the user's level */
+s32 fn_800B5E0C(s32 side, s32 mon, s32 mask);
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
