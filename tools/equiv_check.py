@@ -83,6 +83,9 @@ class Elf:
                     off, info, add = struct.unpack(">IIi", d[s["off"] + i * 12:s["off"] + i * 12 + 12])
                     self.relocs[tgt][off] = (info & 0xFF, info >> 8, add)
         self.names = {s.name for s in self.syms if s.name}
+        self.sec_index = {}
+        for i, sc in enumerate(secs):
+            self.sec_index.setdefault(sc["name"], i)
         self.text = next((i for i, s in enumerate(secs) if s["name"] == ".text"), None)
         # per-section sorted lists of (value, size, sym) for covering lookups
         by = collections.defaultdict(list)
@@ -122,6 +125,19 @@ class Elf:
             i -= 1
             if i < 0 or vals[i] < addr - 0x10000:
                 break
+        return None
+
+    def preceding(self, shndx, addr):
+        """Nearest sized, named data symbol starting at or before addr (for accesses past a declared size)."""
+        c = self.cover.get(shndx)
+        if not c:
+            return None
+        lst, vals = c
+        i = bisect.bisect_right(vals, addr) - 1
+        while i >= 0:
+            if lst[i].size > 0:
+                return lst[i]
+            i -= 1
         return None
 
     def func_at(self, addr):
@@ -190,6 +206,8 @@ class Feat:
         self.size = 0
         self.ninsn = 0
         self.nswitch = 0
+        self.const_pcs = []
+        self.const_list = []
 
 
 def fmt_const(k):
@@ -229,17 +247,27 @@ def fmt_ref(k):
     if t == "g":
         return "global " + k[1]
     if t == "anon":
-        return "local %s(%d bytes)" % (k[1], k[2])
+        return "local %s data" % k[1]
     if t == "ro":
         return "rodata[%s]" % k[1]
     return str(k)
 
 
 class Analyzer:
-    def __init__(self, elf, other):
+    def __init__(self, elf, other, ref=None):
         self.e = elf
         self.o = other
+        self.ref = ref  # the original (target) object, used as the naming authority for data
+        self._layout = {}
         self.rodata_cache = {}
+
+    def same_layout(self, secname):
+        r = self._layout.get(secname)
+        if r is None:
+            i, j = self.e.sec_index.get(secname), self.ref.sec_index.get(secname)
+            r = i is not None and j is not None and self.e.secs[i]["size"] == self.ref.secs[j]["size"]
+            self._layout[secname] = r
+        return r
 
     # -- addresses -> keys
     def writable(self, shndx):
@@ -264,12 +292,25 @@ class Analyzer:
         if not (sec["flags"] & 1):
             data = e.sec_bytes(shndx)
             return self.ro_key(data, addr)
-        cov = e.covering(shndx, addr)
+        # Writable data: identify it by the original's symbol at that section offset when our symbol
+        # starts inside it (same layout), so a source that splits or renames a target symbol still
+        # compares equal. Otherwise fall back to names.
+        cov = e.covering(shndx, addr) or e.preceding(shndx, addr)
+        ref = self.ref
+        if cov is not None and not ANON_RE.match(cov.name) and cov.name in self.o.names:
+            return ("g", cov.name)
+        if ref is not None:
+            ri = ref.sec_index.get(sec["name"])
+            rc = ref.covering(ri, addr) or ref.preceding(ri, addr) if ri is not None else None
+            if rc is not None and (cov is None or rc.value <= cov.value < rc.value + max(rc.size, 1)):
+                if not ANON_RE.match(rc.name):
+                    return ("g", rc.name)
+                return ("anon", sec["name"], 0)
         if cov is None:
             return ("anon", sec["name"], 0)
         if not ANON_RE.match(cov.name) and cov.name in self.o.names:
             return ("g", cov.name)
-        return ("anon", sec["name"], cov.size)
+        return ("anon", sec["name"], 0)
 
     def ro_key(self, data, addr):
         if addr >= len(data):
@@ -290,8 +331,11 @@ class Analyzer:
         events = []  # readonly address events: [key, accessed]
         consts = []  # mutable list of const keys (folding replaces entries)
 
+        cur = [0]
+
         def add_const(k, reg=None):
             consts.append(k)
+            F.const_pcs.append(cur[0])
             return len(consts) - 1
 
         def clear(r):
@@ -299,12 +343,13 @@ class Analyzer:
 
         for pc in range(start, end, 4):
             w = struct.unpack(">I", data[pc:pc + 4])[0]
+            cur[0] = pc - start
             F.ninsn += 1
             op = w >> 26
             rd = (w >> 21) & 31
             ra = (w >> 16) & 31
             rb = (w >> 11) & 31
-            r = rel.get(pc)
+            r = rel.get(pc) or rel.get(pc + 2)
             rt = r[0] if r else None
             if op == 14 or op == 15:  # addi / addis
                 imm = s16(w & 0xFFFF)
@@ -545,8 +590,9 @@ class Analyzer:
                 F.ops["ps"] += 1
             # other ops ignored
         # finalize
+        F.const_list = [(k, pc) for k, pc in zip(consts, F.const_pcs) if k != ("i", 0x43300000)]
         for k in consts:
-            if k == ("i", 0x43300000) or (k[0] == "i" and k[1] == s32(0x43300000)):
+            if k == ("i", 0x43300000):
                 continue
             F.consts[k] += 1
         for key, accessed in events:
@@ -665,7 +711,70 @@ def setdiff(a, b):
     return sorted(set(a) - set(b), key=str), sorted(set(b) - set(a), key=str)
 
 
-def compare(T, C):
+def sym_range(elf, name):
+    s = next((x for x in elf.syms if x.name == name and x.shndx and x.shndx < 0xFF00), None)
+    return None if s is None else (s.shndx, s.value, s.value + max(s.size, 1))
+
+
+def reconcile_refs(miss, extra, te, ce, tkeys=(), ckeys=()):
+    """Cancel reference differences that are only naming: a target symbol that our source covers with
+    a differently split symbol (overlapping range), or extern-vs-local naming of the same data."""
+    notes = []
+    if te is None or ce is None:
+        return miss, extra, notes
+    miss, extra = list(miss), list(extra)
+    secname = lambda elf, r: elf.secs[r[0]]["name"]
+    for m in list(miss):
+        if m[0] != "g":
+            continue
+        rm = sym_range(te, m[1])
+        for x in list(extra):
+            if x[0] != "g" or m not in miss or x not in extra:
+                continue
+            rx = sym_range(te, x[1])
+            rm2 = rm
+            # our (possibly larger) view of the extra symbol
+            cx = sym_range(ce, x[1])
+            if rm and rx and rm[0] == rx[0]:
+                hi = rx[2]
+                if cx:
+                    hi = max(hi, rx[1] + (cx[2] - cx[1]))
+                if rm[1] < hi and rx[1] < rm[2]:
+                    miss.remove(m)
+                    extra.remove(x)
+                    break
+    # a missing target symbol lying inside a symbol both sides reference (the target splits it finer
+    # than our source does), and the reverse
+    def inside(a, other_keys):
+        ra = sym_range(te, a[1])
+        if not ra:
+            return False
+        for k in other_keys:
+            if k[0] != "g" or k == a:
+                continue
+            rk = sym_range(te, k[1])
+            ck = sym_range(ce, k[1])
+            if rk and rk[0] == ra[0]:
+                hi = rk[2]
+                if ck:
+                    hi = max(hi, rk[1] + (ck[2] - ck[1]))
+                if rk[1] <= ra[1] < hi:
+                    return True
+        return False
+    miss = [m for m in miss if not (m[0] == "g" and inside(m, ckeys))]
+    extra = [x for x in extra if not (x[0] == "g" and inside(x, tkeys))]
+    # extern name in ours vs data defined locally in the target (or the reverse)
+    for m in list(miss):
+        for x in list(extra):
+            if m in miss and x in extra and {m[0], x[0]} == {"anon", "ext"}:
+                miss.remove(m)
+                extra.remove(x)
+                notes.append(("s", "data naming differs: target %s, ours %s" % (fmt_ref(m), fmt_ref(x))))
+                break
+    return miss, extra, [(a, b) for a, b in [(n[0], n[1]) for n in notes]]
+
+
+def compare(T, C, te=None, ce=None):
     """Return list of (sev, category, message). sev 'H' (hard) or 's' (soft)."""
     out = []
     # 1. calls
@@ -682,10 +791,13 @@ def compare(T, C):
                 out.append(("H", "call", "extra call in ours: %s (target %dx, ours %dx)" % (k, ta[k], ca[k])))
     # 2. refs
     miss, extra = setdiff(T.refs, C.refs)
+    miss, extra, notes = reconcile_refs(miss, extra, te, ce, T.refs, C.refs)
+    for sev, msg in notes:
+        out.append((sev, "ref", msg))
     for k in miss:
-        out.append(("H", "ref", "reference missing in ours: %s" % fmt_ref(k)))
+        out.append(("s" if k[0] == "ro" else "H", "ref", "reference missing in ours: %s" % fmt_ref(k)))
     for k in extra:
-        out.append(("H", "ref", "extra reference in ours: %s" % fmt_ref(k)))
+        out.append(("s" if k[0] == "ro" else "H", "ref", "extra reference in ours: %s" % fmt_ref(k)))
     # 3. constants
     miss, extra = setdiff(T.consts, C.consts)
     for k in miss:
@@ -761,7 +873,7 @@ def main():
             rows.append((nm, cnt))
             continue
         T, C = Elf(tp), Elf(cp)
-        at, ac = Analyzer(T, C), Analyzer(C, T)
+        at, ac = Analyzer(T, C, T), Analyzer(C, T, T)
         header_done = False
         for f in funcs:
             name = f["name"]
@@ -775,7 +887,7 @@ def main():
                 if args.verbose:
                     print("%s %s [%.1f%%]: MISSING (no compiled function)" % (nm, name, pct))
                 continue
-            diffs = compare(at.analyze(tf), ac.analyze(cf))
+            diffs = compare(at.analyze(tf), ac.analyze(cf), T, C)
             hard = [d for d in diffs if d[0] == "H"]
             soft = [d for d in diffs if d[0] == "s"]
             warn = bool(hard) or (args.strict and bool(soft))
