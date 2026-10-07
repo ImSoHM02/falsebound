@@ -60,6 +60,134 @@ typedef struct VecRing8 {
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* A unit of group `side` has reached the base it was heading to. Own base: it moves into the garrison. Enemy base with a garrison: the
+ * engagement is staged (selection, info window and camera set up, the unit's mode chosen by the terrain). Empty enemy base: it is captured. */
+int fn_80017B94(int side, int unit)
+{
+    MapScene* g = &g_map;
+    u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
+    u8* bp = &g_map_units[side][unit].base;
+    MapNode* node;
+    int fac = 0;
+    int slot;
+
+    if (g_map_units[side][unit].timer == 0 && g_map_units[side][unit].dust_alpha == 0) {
+        node = node_of(&g_map_units[2][*bp]);
+        if (node->owner == side) {
+            slot = unit + side * 8;
+            node->garrison[node->garrison_count] = unit;
+            node_of(&g_map_units[2][*bp])->garrison_count++;
+            g_map_units[side][unit].z = g_map_units[2][*bp].z;
+            g_map_units[side][unit].x = g_map_units[2][*bp].x;
+            g_map_units[side][unit].y = g_map_units[2][*bp].y;
+            g_map_units[side][unit].target_z = g_map_units[2][*bp].z;
+            g_map_units[side][unit].target_x = g_map_units[2][*bp].x;
+            g_map_units[side][unit].target_y = g_map_units[2][*bp].y;
+            fn_80096B38(slot, 4);
+            g_map_units[side][unit].flags &= ~1;
+            fn_80096FB8(slot, 0);
+        } else if (node->garrison_count != 0) {
+            g->unk8 = 0;
+            g->mode = MAPMODE_ENGAGE;
+            g->phase = 0;
+            if (side == 0) {
+                g->sel_player = unit;
+                g->sel_enemy = node_of(&g_map_units[2][*bp])->garrison[node_of(&g_map_units[2][*bp])->garrison_count - 1];
+            } else {
+                g->sel_player = node_of(&g_map_units[2][*bp])->garrison[node_of(&g_map_units[2][*bp])->garrison_count - 1];
+                g->sel_enemy = unit;
+            }
+            g->sel_node = *bp;
+            node = node_of(&g_map_units[2][g->sel_node]);
+            if (node->facility_a == 3 || node->facility_b == 3) {
+                fac = 1;
+            }
+            fn_800A70B8(node->type | (((1 - side) << 4) | (fac << 5)));
+            g->pointer.flags &= ~0x400;
+            lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+            g_map_camera.cycle_index = 0;
+            g_map_camera.timer = 0xF;
+            fn_80014950();
+            fn_8001068C();
+            g->sel_state &= ~1;
+            fn_80013C84();
+            g->stat_flags &= ~1;
+            g_map.info_state = 0;
+            g_map.info_timer = 0;
+            g_map.info_flags = 0;
+            g_map.info_kind = 2;
+            g_map.tip_mon = 1;
+            g_map.tip_skill = 0;
+            g_map.info_mon = 1;
+            g_map.info_alpha = 0;
+            g_map.info_x = 0x10;
+            g_map.info_y = 0x10;
+            g_map.info_w = 0x118;
+            g_map.info_h = 0x1C0;
+            g_map.tip_x = 0x130;
+            g_map.tip_y = 0x58;
+            g_map.tip_w = 0x140;
+            g_map.tip_h = 0x9C;
+            g_map.tip_alpha = 0;
+            fn_80029CB4(&g_map.info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
+            g_map.info_cursor.trail.blend = 1;
+            g->info_state &= ~1;
+            fn_8000E210();
+            g->menu_state &= ~1;
+            g->unk48[0] = g_map_units[2][*bp].x;
+            g->unk48[2] = g_map_units[2][*bp].z;
+            fn_8001B768((Vec*) g->unk48);
+            switch (node_of(&g_map_units[2][*bp])->type) {
+            case 0:
+                g->unk74 = 0xD;
+                break;
+            case 1:
+                g->unk74 = 7;
+                break;
+            case 2:
+                g->unk74 = 6;
+                break;
+            case 3:
+                g->unk74 = 0xB;
+                break;
+            case 4:
+                g->unk74 = 8;
+                break;
+            case 5:
+                g->unk74 = 9;
+                break;
+            case 6:
+                g->unk74 = 0xC;
+                break;
+            case 8:
+                g->unk74 = 0xA;
+                break;
+            default:
+                g->unk74 = 0xE;
+                break;
+            }
+        } else {
+            node->owner = side;
+            slot = unit + side * 8;
+            g_map_units[2][*bp].ring_color = col[side];
+            node_of(&g_map_units[2][*bp])->garrison[node_of(&g_map_units[2][*bp])->garrison_count] = unit;
+            node_of(&g_map_units[2][*bp])->garrison_count++;
+            g_map_units[side][unit].z = g_map_units[2][*bp].z;
+            g_map_units[side][unit].x = g_map_units[2][*bp].x;
+            g_map_units[side][unit].y = g_map_units[2][*bp].y;
+            g_map_units[side][unit].target_z = g_map_units[2][*bp].z;
+            g_map_units[side][unit].target_x = g_map_units[2][*bp].x;
+            g_map_units[side][unit].target_y = g_map_units[2][*bp].y;
+            fn_80096B38(slot, 4);
+            g_map_units[side][unit].flags &= ~1;
+            fn_80096FB8(slot, 0);
+            fn_800178B8(side, *bp);
+        }
+        return 1;
+    }
+    return 0;
+}
+
 /* A unit that reached its base moves into it: it is added to the garrison list, put on the base position and hidden. */
 int fn_80017A6C(int side, int unit)
 {
