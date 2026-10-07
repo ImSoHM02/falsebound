@@ -146,9 +146,13 @@ typedef struct HudQuadCT {
 } ATTRIBUTE_ALIGN(8) HudQuadCT; /* size 0x78 */
 GAME_STATIC_ASSERT(assert_sizeof_HudQuadCT, sizeof(HudQuadCT) == 0x78);
 
-/* An ArmySlot seen from the start of monster i (ArmySlot + i * 0x24): the status pages index the three monsters this way. */
+/*
+ * An ArmySlot seen from the start of monster i (ArmySlot + i * sizeof(ArmySlotMonster)): the status pages index the three
+ * monsters this way. ArmySlot and ArmySlotMonster hold pointers, so on x64 the stride is 0x2C and m sits at 0x18, never at a
+ * literal 0x24 / 0x10 (the GameCube values, which is what the sizes below give there).
+ */
 typedef struct HudMonView {
-    /* 0x00 */ u8 pad0[0x10];
+    /* 0x00 */ u8 pad0[GAME_OFFSETOF(ArmySlot, monster)];
     /* 0x10 */ ArmySlotMonster m;
 } HudMonView;
 

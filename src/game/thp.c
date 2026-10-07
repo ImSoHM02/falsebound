@@ -96,7 +96,7 @@ int fn_800CCD4C(int mode)
     if (mode == 0) {
         fn_800CCEC4(p->dma[0], 0, 0x140);
         DCFlushRange(p->dma[0], 0x280);
-        AIInitDMA((u32) p->dma[p->buf_idx], 0x280);
+        AIInitDMA((uintptr_t) p->dma[p->buf_idx], 0x280);
         AIStartDMA();
     }
     if (!OSCreateThread(&p->thread, fn_800CC614, 0, p->stack + sizeof(p->stack), 0x2000, 9, 1)) {
@@ -115,7 +115,7 @@ void fn_800CCBB8(void)
 
     if (p->mode == 0) {
         p->buf_idx ^= 1;
-        AIInitDMA((u32) p->dma[p->buf_idx], 0x280);
+        AIInitDMA((uintptr_t) p->dma[p->buf_idx], 0x280);
         intr = OSEnableInterrupts();
         fn_800CC82C(p->dma[p->buf_idx], NULL, 0xA0);
         DCFlushRange(p->dma[p->buf_idx], 0x280);
@@ -128,6 +128,8 @@ void fn_800CCBB8(void)
             if (p->old_cb != NULL) {
                 p->old_cb();
             }
+            /* PC: AIGetDMAStartAddr() is a 32-bit physical address; a host buffer pointer does not survive
+               the round trip (audio backend task: return the host pointer or keep the buffer address here). */
             p->prev_buf = AIGetDMAStartAddr() + 0x80000000;
         } else {
             if (p->old_cb != NULL) {
@@ -136,7 +138,7 @@ void fn_800CCBB8(void)
             p->cur_src = AIGetDMAStartAddr() + 0x80000000;
         }
         p->buf_idx ^= 1;
-        AIInitDMA((u32) p->dma[p->buf_idx], 0x280);
+        AIInitDMA((uintptr_t) p->dma[p->buf_idx], 0x280);
         intr = OSEnableInterrupts();
         if (p->cur_src != 0) {
             DCInvalidateRange((void*) p->cur_src, 0x280);

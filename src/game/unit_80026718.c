@@ -1582,7 +1582,7 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
         if (page != 3) {
             fn_800ACB0C(2, (f32) cx0, (f32) (y + 0x14A), 80.0f, 80.0f, alpha);
         }
-        slot = (HudMonView*) ((u8*) a + idx * 0x24);
+        slot = (HudMonView*) ((u8*) a + idx * sizeof(ArmySlotMonster));
         if (slot->m.id != MONSTER_NONE) {
             ratio = 72.0f * ((f32) slot->m.stats.hp / (f32) slot->m.stats.hp_max);
             fx0 = 4.0f + (-320.0f + (f32) cx0);
@@ -1712,7 +1712,7 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
     } else {
         fn_800AC410(0, alpha, "\x82\x68\x82\x73\x82\x64\x82\x6C", (f32) (x + 0x74), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f);
     }
-    v = (HudMonView*) ((u8*) a + mon * 0x24);
+    v = (HudMonView*) ((u8*) a + mon * sizeof(ArmySlotMonster));
     if (v->m.id != MONSTER_NONE) {
         fn_8002C8CC(x + 0x2C, y + 0xC, 9, 24, &white, v->m.id + 0xB7);
         fn_800ABB84(v->m.stats.move_kind + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
