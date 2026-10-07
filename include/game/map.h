@@ -125,11 +125,79 @@ GAME_STATIC_ASSERT(assert_MapNode_garrison, GAME_OFFSETOF(MapNode, garrison) == 
 GAME_STATIC_ASSERT(assert_MapNode_value, GAME_OFFSETOF(MapNode, value) == 0x22);
 GAME_STATIC_ASSERT(assert_MapNode_shop, GAME_OFFSETOF(MapNode, shop) == 0x26);
 
-/* The base records and the script layout behind them (the object at 0x801958A8, 0x484 bytes; MapScene + 0x7628). */
+/* The base records (the object at 0x801958A8, 0x1A0 bytes; MapScene + 0x7628). The 0x2E4 bytes behind it up to the camera are the
+ * time-of-day environment below (five objects; the compiled code reaches them as lbl_8018E280 + offset, so the original had
+ * them as separate objects of the unit). */
 typedef struct MapNodes {
     MapNode node[MAP_NODE_COUNT];
-    u8 layout[0x484 - MAP_NODE_COUNT * MAP_NODE_SIZE];
 } MapNodes;
+
+/*
+ * Time-of-day environment of the map (fn_8001B968 unpacks the stage record into it, fn_8001BB30, fn_8001BE54 and fn_8001C464
+ * blend it as the game clock runs). The stage record (StageDef.env) has three stories of 0x1D0 bytes, each a fog and eight lights;
+ * the map uses three keys (morning, day, night) of the fog and of the first three lights (ambient, directional, point).
+ * Every key carries `time` = {hour it becomes current, hours its blend into the next key takes, hour of the next key}.
+ */
+typedef struct MapFogKey {
+    /* 0x00 */ u8 unk0[9];
+    /* 0x09 */ u8 time[3];
+    /* 0x0C */ s32 type;           /* fog type (fn_800A4F18) */
+    /* 0x10 */ f32 start;
+    /* 0x14 */ f32 end;
+    /* 0x18 */ u8 unk18[4];
+    /* 0x1C */ u8 rgb[3];
+    /* 0x1F */ u8 unk1F;
+} MapFogKey;                       /* size 0x20 */
+
+typedef struct MapFogState {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 key;             /* index of the current key */
+    /* 0x09 */ u8 time[3];         /* time triple of the current key */
+    /* 0x0C */ s32 type;
+    /* 0x10 */ f32 start;
+    /* 0x14 */ f32 end;
+    /* 0x18 */ f32 end_step;       /* change of `end` per update while a blend runs */
+    /* 0x1C */ u8 rgb[3];          /* the colour as handed to fn_800A4F18 (GXColor) */
+    /* 0x1F */ u8 unk1F;
+    /* 0x20 */ f32 rgbf[3];        /* the same colour as floats, stepped by rgb_step */
+    /* 0x2C */ f32 rgb_step[3];
+} MapFogState;                     /* size 0x38 */
+
+typedef struct MapLightKey {
+    /* 0x00 */ u8 unk0[9];
+    /* 0x09 */ u8 time[3];
+    /* 0x0C */ s32 flags;          /* creator flags (4 diffuse, 8 specular, 0x10 alpha) */
+    /* 0x10 */ u8 rgb[3];
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ f32 pos[3];
+} MapLightKey;                     /* size 0x20 */
+
+/* Point light parameters of a key (HSD_LightPointDesc layout). */
+typedef struct MapLightDesc {
+    /* 0x00 */ f32 ref_br;
+    /* 0x04 */ f32 ref_dist;
+    /* 0x08 */ u32 dist_func;
+} MapLightDesc;                    /* size 0xC */
+
+typedef struct MapLightState {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 key;
+    /* 0x09 */ u8 time[3];
+    /* 0x0C */ s32 flags;
+    /* 0x10 */ u8 rgb[3];          /* GXColor handed to the light creator */
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ f32 rgbf[3];
+    /* 0x20 */ f32 rgb_step[3];
+    /* 0x2C */ f32 pos[3];
+    /* 0x38 */ f32 pos_step[3];
+    /* 0x44 */ MapLightDesc desc;  /* point light only */
+    /* 0x50 */ f32 desc_step[2];
+} MapLightState;                   /* size 0x58 */
+
+GAME_STATIC_ASSERT(assert_sizeof_MapFogKey, sizeof(MapFogKey) == 0x20);
+GAME_STATIC_ASSERT(assert_sizeof_MapFogState, sizeof(MapFogState) == 0x38);
+GAME_STATIC_ASSERT(assert_sizeof_MapLightKey, sizeof(MapLightKey) == 0x20);
+GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
 
 /*
  * A map object: a unit (groups 0 and 1) or a base (group 2). 0x320 bytes,
@@ -162,9 +230,14 @@ typedef struct MapUnit {
     /* 0x020 */ f32 unk20;
     /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (fn_8001A27C) */
     /* 0x028 */ f32 unk28;
-    /* 0x02C */ f32 x;             /* position, map units */
-    /* 0x030 */ f32 y;
-    /* 0x034 */ f32 z;
+    /* 0x02C */ union {
+        struct {
+            f32 x;                 /* position, map units */
+            f32 y;
+            f32 z;
+        };
+        Vec pos;                   /* the same position as a vector (fn_8001CFEC and the script interpreter fn_8002066C copy it as a struct) */
+    };
     /* 0x038 */ f32 unk38;
     /* 0x03C */ f32 heading;       /* atan2(velocity), fn_80025724 */
     /* 0x040 */ u8 unk40[0x10];
@@ -221,10 +294,10 @@ typedef struct MapCamera {
     /* 0x08 */ u8 unk8[0x48];
     /* 0x50 */ f32 focus[3];       /* point the camera looks at (x, y, z) */
     /* 0x5C */ f32 eye[3];         /* camera position */
-    /* 0x68 */ f32 offset[3];      /* offset from focus */
-    /* 0x74 */ f32 pitch;          /* fed to fn_800A28F4 as a rotation, with unk7C */
-    /* 0x78 */ f32 distance;
-    /* 0x7C */ f32 yaw;
+    /* 0x68 */ f32 offset[3];      /* the focus put on the ground (fn_8001B768): the interest point handed to fn_8009421C */
+    /* 0x74 */ f32 pitch;          /* Euler angles handed to fn_800A28F4, with yaw */
+    /* 0x78 */ f32 yaw;
+    /* 0x7C */ f32 distance;       /* length of the vector from the focus to the eye (rotated by pitch and yaw) */
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
     /* 0x81 */ u8 unk81[3];
 } MapCamera;                       /* size 0x84 */
@@ -396,7 +469,14 @@ typedef struct MapScene {
     /* 0x104 */ HudLineStrip range_ring; /* the circle that shows how far the facilities of a base reach (fn_800170C0) */
     /* 0x294 */ f32 range_radius;      /* 500 for a facility 5 base, else 250 */
     /* 0x298 */ f32 range_height;      /* lift of the ring above the ground */
-    /* 0x29C */ u8 unk29C[0x300 - 0x29C];
+    /* 0x29C */ u32 fade_flags;        /* screen fade of the script commands 13/14: bit 0 active, 14 fade in, 15 fade out */
+    /* 0x2A0 */ u8 unk2A0[4];
+    /* 0x2A4 */ u8 fade_r;             /* colour of the fade */
+    /* 0x2A5 */ u8 fade_g;
+    /* 0x2A6 */ u8 fade_b;
+    /* 0x2A7 */ u8 fade_a;             /* current alpha, 0..0x80 */
+    /* 0x2A8 */ s8 fade_step;          /* alpha step per frame (0x80 / frames) */
+    /* 0x2A9 */ u8 unk2A9[0x300 - 0x2A9];
     /* 0x300 */ MapCursor pointer;     /* the world-space pointer the player moves with the stick (fn_80016058) */
     /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
@@ -524,7 +604,10 @@ typedef struct MapScene {
     /* 0xFAD */ u8 unkFAD[3];
     /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (fn_8000E5C8) */
     /* 0xFE8 */ Vec outline_pts[7];
-    /* 0x103C */ u8 unk103C[0x10E8 - 0x103C];
+    /* 0x103C */ u8 unk103C[0x1088 - 0x103C];
+    /* 0x1088 */ u32 unk1088;      /* bit 0 is cleared at every step of the script interpreter (fn_8002066C) */
+    /* 0x108C */ u8 unk108C[0x10DC - 0x108C];
+    /* 0x10DC */ Vec focus_pos;    /* position of the unit or base a window is about (copied from MapUnit x, y, z by fn_8001CFEC) */
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
