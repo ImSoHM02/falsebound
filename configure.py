@@ -1032,7 +1032,7 @@ config.libs = [
             Object(NonMatching, "game/unit_800C204C.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/sound_if.c"),
             Object(NonMatching, "game/thp.c", cflags=cflags_game_off_deferred),
-            Object(NonMatching, "game/unit_800CCF1C.c"),
+            Object(NonMatching, "game/unit_800CCF1C.c", cflags=cflags_game_off_deferred),
             Object(NonMatching, "game/unit_800CFFBC.c", cflags=cflags_game_off_deferred),
             Object(NonMatching, "game/save.c"),
         ],
