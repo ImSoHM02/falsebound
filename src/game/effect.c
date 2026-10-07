@@ -156,19 +156,20 @@ void fn_800BC070(s32 side, s32 mon)
     s32 dx;
     s32 dy;
     s32 stick;
+    u32 lk;
+    s32 ms;
+    SkillSlot* ent;
     s32 t;
+    s32 tm;
+    s32 cur;
     s32 v;
     s32 kind;
     s32 all;
     s32 mask;
-    s32 s;
-    s32 m;
     s32 combo;
     s32 tside;
     s32 bit;
     f32 f;
-    Vec va;
-    Vec vb;
 
     if (bm->slot != NULL) {
         def = bm->slot->def;
@@ -242,8 +243,8 @@ void fn_800BC070(s32 side, s32 mon)
                         fn_800CA714(0x9006);
                         return;
                     }
-                    if (stick != 0) {
-                        fn_800B8FF4(-((4.0f * (f32) stick) / 72.0f));
+                    if ((s8) stick != 0) {
+                        fn_800B8FF4(-((4.0f * (f32) (s8) stick) / 72.0f));
                         fn_800B9698(0, 0, 0);
                         return;
                     }
@@ -328,7 +329,9 @@ void fn_800BC070(s32 side, s32 mon)
             b->unk404[0] = 0x17;
             b->unk404[1] = 4;
             return;
-        case 0x17:
+        case 0x17: {
+            Vec va;
+            Vec vb;
             all = b->acting_latch | b->unk3D8;
             fn_800ACFE0(b->acting_latch, &va);
             fn_800ACFE0(b->unk3D8, &vb);
@@ -349,30 +352,31 @@ void fn_800BC070(s32 side, s32 mon)
             b->timer = 6;
             b->fl.hud4 = 0;
             return;
+        }
         case 0x18:
             f = (f32) (6 - b->timer) * 0.25f;
-            if (f < 1.0f) {
-            } else {
-                f = 1.0f;
-            }
-            fn_800B3AB0(side, mon, f);
+            fn_800B3AB0(side, mon, f < 1.0f ? f : 1.0f);
             BC_WAIT();
             if (fn_800A9700(-1, -1, 1) == NULL) {
                 b->phase = 0x19;
-        case 0x19:
-                mask = fn_800AE52C(side, mon);
-                all = b->unk3D8;
-                fn_80096B14(mask, 1);
+        case 0x19: {
+                s32 sel;
+                s32 s;
+                s32 m;
+                ms = fn_800AE52C(side, mon);
+                sel = b->unk3D8;
+                fn_80096B14(ms, 1);
                 b->unk3F0 = fn_800A8D74(0, bm->slot->id, 0, b->unk3D8, b->acting_latch);
                 fn_800A86C4(b->unk3F0, 1);
                 b->unk3EC = 0;
-                while (fn_800AE47C(&all, &s, &m) != 0) {
+                while (fn_800AE47C(&sel, &s, &m) != 0) {
                     if (fn_800B76F0(side, mon, s, m) != 0) {
                         b->unk3EC = b->unk3EC | ((1 << m) << (s * 8));
                     }
                 }
                 b->phase = 0x1A;
                 return;
+            }
             }
             break;
         case 0x1A:
@@ -385,15 +389,1274 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x1B:
             f = (f32) (6 - b->timer) * 0.25f;
-            if (f < 1.0f) {
-            } else {
-                f = 1.0f;
-            }
-            fn_800B3AB0(side, mon, 1.0f - f);
+            fn_800B3AB0(side, mon, 1.0f - (f < 1.0f ? f : 1.0f));
             BC_WAIT();
             fn_800B8918();
             b->phase = 2;
             return;
+
+        case 0x7:
+            kind = def->fx.target_kind;
+            if (kind == 8) {
+                kind = 0;
+            }
+            b->unk3F4 = 0;
+            b->unk3F8 = 0;
+            b->banner = 1;
+            b->unk3E8 = 0;
+            tm = def->fx.target_mode;
+            switch (tm) {
+            case 0:
+                b->unk3FC = 1;
+                if (kind == 4) {
+                    b->unk3FC = 2;
+                }
+                b->phase = 0x13;
+                b->unk404[0] = kind + 0x1C;
+                b->unk404[1] = 4;
+                return;
+            case 1:
+                t = 1;
+                if (kind == 4) {
+                    t = 2;
+                }
+                b->unk3D8 = fn_800AE304(t, 0xFF << (side * 8));
+                b->phase = kind + 0x1C;
+                return;
+            case 2:
+                b->phase = kind + 0x1C;
+                b->unk3D8 = b->acting_latch;
+                return;
+            case 3:
+                b->unk3FC = 1;
+                if (kind == 4) {
+                    b->unk3FC = 2;
+                }
+                b->phase = 0x14;
+                b->unk404[0] = kind + 0x1C;
+                b->unk404[1] = 4;
+                return;
+            case 4:
+                t = 1;
+                if (kind == 4) {
+                    t = 2;
+                }
+                b->unk3D8 = fn_800AE304(t, 0xFF << ((side ^ 1) * 8));
+                b->phase = kind + 0x1C;
+                return;
+            case 5:
+                t = 1;
+                if (kind == 4) {
+                    t = 2;
+                }
+                b->unk3D8 = fn_800AE304(t, 0xFFFF);
+                b->phase = kind + 0x1C;
+                return;
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+                t = 1;
+                if (kind == 4) {
+                    t = 2;
+                }
+                b->unk3E8 = fn_800AE304(t, 0xFFFF);
+                v = fn_800AE304(t | (1 << (tm - 3)), 0xFFFF);
+                b->unk3D8 = v;
+                b->unk3E8 = b->unk3E8 & ~v;
+                b->phase = kind + 0x1C;
+                return;
+            case 13:
+                t = 1;
+                if (kind == 4) {
+                    t = 2;
+                }
+                b->unk3E8 = fn_800AE304(t, 0xFFFF);
+                v = fn_800AE304(t | 0x400, 0xFFFF);
+                b->unk3D8 = v;
+                b->unk3E8 = b->unk3E8 & ~v;
+                b->phase = kind + 0x1C;
+                return;
+            default:
+                b->phase = 4;
+                return;
+            }
+            break;
+        case 0x1C:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800C0F48(side, mon, 1);
+            fn_800BA474(side, mon, 6);
+            fn_800BA328(side, 0x1F4);
+            if (def->fx.target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            b->phase = 0x25;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x25:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x26;
+        case 0x26:
+                {
+                    s32 all;
+                    s32 s;
+                    s32 m;
+                    ms = fn_800AE52C(side, mon);
+                    all = b->unk3D8;
+                    fn_80096B14(ms, 3);
+                    b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                    fn_800A86C4(b->unk3F0, 1);
+                    b->unk3EC = 0;
+                    while (fn_800AE47C(&all, &s, &m) != 0) {
+                        if (fn_800B6A4C(side, mon, s, m) != 0) {
+                            b->unk3EC = b->unk3EC | ((1 << m) << (s * 8));
+                        }
+                    }
+                    b->phase = 0x27;
+                    return;
+                }
+            }
+            break;
+        case 0x27:
+            if (fn_800B68A0(side, mon, b->unk3D8, b->unk3EC) != 0) {
+                b->phase = 0x28;
+                b->timer = 0;
+                b->fl.hud4 = 1;
+                return;
+            }
+            break;
+        case 0x28:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x1D:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800C0F48(side, mon, 1);
+            fn_800BA474(side, mon, 6);
+            fn_800BA328(side, 0x1F4);
+            if (def->fx.target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            lk = bm->f29.link_a;
+            if (lk < 3) {
+                v = bs->monster[lk].energy - 2;
+                bs->monster[lk].energy = EFFECT_MAX0(v);
+                fn_800BA474(side, bm->f29.link_a, 6);
+                fn_800BA328(side, 0x1F4);
+                if (def->fx.target_mode == 4) {
+                    fn_800BA328(side, 0x64);
+                }
+                fn_800B8938(side, bm->f29.link_a);
+            }
+            lk = bm->f29.link_b;
+            if (lk < 3) {
+                v = bs->monster[lk].energy - 2;
+                bs->monster[lk].energy = EFFECT_MAX0(v);
+                fn_800BA474(side, bm->f29.link_b, 6);
+                fn_800BA328(side, 0x1F4);
+                if (def->fx.target_mode == 4) {
+                    fn_800BA328(side, 0x64);
+                }
+                fn_800B8938(side, bm->f29.link_b);
+            }
+            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            b->phase = 0x29;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x29:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x2A;
+        case 0x2A:
+                fn_800AE52C(side, mon);
+                lk = bm->f29.link_a;
+                mask = b->acting_latch | (b->acting_latch << 16);
+                if (lk < 3) {
+                    mask |= (1 << lk) << (side * 8);
+                }
+                lk = bm->f29.link_b;
+                if (lk < 3) {
+                    mask |= (1 << lk) << (side * 8);
+                }
+                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, mask);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x2B;
+        case 0x2B:
+                if (fn_800B62F8(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x2C;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x2C:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x1E:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800C0F48(side, mon, 1);
+            fn_800BA474(side, mon, 6);
+            fn_800BA328(side, 0x1F4);
+            if (def->fx.target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            b->phase = 0x2D;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x2D:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x2E;
+        case 0x2E:
+                ms = fn_800AE52C(side, mon);
+                fn_80096B14(ms, 3);
+                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x2F;
+        case 0x2F:
+                if (fn_800B5E0C(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x30;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x30:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x1F:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800C0F48(side, mon, 1);
+            fn_800BA474(side, mon, 6);
+            fn_800BA328(side, 0x1F4);
+            if (def->fx.target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            b->phase = 0x31;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x31:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x32;
+        case 0x32:
+                {
+                    s32 all;
+                    s32 s;
+                    s32 m;
+                    ms = fn_800AE52C(side, mon);
+                    all = b->unk3D8;
+                    fn_80096B14(ms, 3);
+                    b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                    fn_800A86C4(b->unk3F0, 1);
+                    b->unk3EC = 0;
+                    while (fn_800AE47C(&all, &s, &m) != 0) {
+                        if (fn_800B5C1C(side, mon, s, m) != 0) {
+                            b->unk3EC = b->unk3EC | ((1 << m) << (s * 8));
+                        }
+                    }
+                    b->phase = 0x33;
+                    return;
+                }
+            }
+            break;
+        case 0x33:
+            if (fn_800B5AE4(side, mon, b->unk3D8, b->unk3EC) != 0) {
+                b->phase = 0x34;
+                b->timer = 0;
+                b->fl.hud4 = 1;
+                return;
+            }
+            break;
+        case 0x34:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x20:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800C0F48(side, mon, 1);
+            fn_800BA474(side, mon, 6);
+            fn_800BA328(side, 0x1F4);
+            if (def->fx.target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            b->phase = 0x35;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x35:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x36;
+        case 0x36:
+                ms = fn_800AE52C(side, mon);
+                fn_80096B14(ms, 3);
+                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x37;
+        case 0x37:
+                if (fn_800B5918(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x38;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x38:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x21:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800C0F48(side, mon, 1);
+            fn_800BA474(side, mon, 6);
+            fn_800BA328(side, 0x1F4);
+            if (def->fx.target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            b->phase = 0x39;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x39:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x3A;
+        case 0x3A:
+                ms = fn_800AE52C(side, mon);
+                fn_80096B14(ms, 3);
+                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x3B;
+        case 0x3B:
+                if (fn_800B5730(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x3C;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x3C:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x22:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800C0F48(side, mon, 1);
+            fn_800BA474(side, mon, 6);
+            fn_800BA328(side, 0x1F4);
+            if (def->fx.target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            b->phase = 0x3D;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x3D:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x3E;
+        case 0x3E:
+                ms = fn_800AE52C(side, mon);
+                fn_80096B14(ms, 3);
+                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x3F;
+        case 0x3F:
+                if (fn_800B55C4(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x40;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x40:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x23:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 2;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800C0F48(side, mon, 1);
+            fn_800BA474(side, mon, 6);
+            fn_800BA328(side, 0x1F4);
+            if (def->fx.target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            b->phase = 0x41;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x41:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x42;
+        case 0x42:
+                ms = fn_800AE52C(side, mon);
+                fn_80096B14(ms, 3);
+                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x43;
+        case 0x43:
+                if (fn_800B5458(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x44;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x44:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0xD:
+            fn_800B9698(0, b->acting_latch, 1);
+            b->phase = 8;
+            /* fallthrough */
+        case 0x8:
+            b->unk3F4 = 0;
+            b->unk3F8 = 0;
+            e = battle_menu[1].e;
+            handled = 0;
+            b->banner = 2;
+            fn_800B2CEC(NULL, side, mon, 1, 0, 0);
+            for (i = 0; i < 7; i++, e++) {
+                if (e->name != NULL && (pressed & e->unk0) != 0) {
+                    if (e->enabled) {
+                        switch (e->unk0) {
+                        case 0x400:
+                        case 0x800:
+                        case 0x100:
+                            b->skill_slot = i;
+                            b->phase = 0xF;
+                            fn_800CA714(0x9002);
+                            break;
+                        case 0x200:
+                            b->phase = 5;
+                            fn_800CA714(0x9001);
+                            break;
+                        }
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                    handled = 1;
+                    break;
+                }
+            }
+            if (handled == 0 && fn_8009E1E8() == 0) {
+                stick = fn_80092B08(0, 1);
+                dx = 0;
+                dy = 0;
+                if (rep & 2) {
+                    dx = -1;
+                } else if (rep & 1) {
+                    dx = 1;
+                }
+                if (rep & 8) {
+                    dy = 1;
+                } else if (rep & 4) {
+                    dy = -1;
+                }
+                if (dx != 0 || dy != 0) {
+                    fn_800B9024(0, dx, dy);
+                    b->phase = 0xD;
+                    fn_800CA714(0x9006);
+                    return;
+                }
+                if ((s8) stick != 0) {
+                    fn_800B8FF4(-((4.0f * (f32) (s8) stick) / 72.0f));
+                    fn_800B9698(0, 0, 0);
+                    return;
+                }
+            }
+            break;
+        case 0xF:
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            kind = sk->effect;
+            if (kind == 6) {
+                combo = fn_800B9C60(side);
+                if (combo >= 0) {
+                    v = 0xFF << (side * 8);
+                    b->unk3E8 = 0;
+                    b->unk3D8 = v;
+                    b->unk3F4 = v;
+                    b->unk3F8 = combo;
+                    b->unk3FC = 0;
+                    b->phase = 0x4D;
+                    return;
+                }
+            }
+            b->unk3E8 = 0;
+            tm = sk->target_mode;
+            switch (tm) {
+            case 0:
+                b->unk3FC = 1;
+                if (kind == 1) {
+                    b->unk3FC = 2;
+                }
+                if (kind == 6) {
+                    b->unk3FC = b->unk3FC | 4;
+                }
+                b->phase = 0x13;
+                b->unk404[0] = kind + 0x45;
+                b->unk404[1] = 0xD;
+                return;
+            case 1:
+                t = 1;
+                if (kind == 1) {
+                    t = 2;
+                }
+                b->unk3D8 = fn_800AE304(t, 0xFF << (side * 8));
+                b->phase = kind + 0x45;
+                return;
+            case 2:
+                b->phase = kind + 0x45;
+                b->unk3D8 = b->acting_latch;
+                return;
+            case 3:
+                b->unk3FC = 1;
+                if (kind == 1) {
+                    b->unk3FC = 2;
+                }
+                b->phase = 0x14;
+                b->unk404[0] = kind + 0x45;
+                b->unk404[1] = 0xD;
+                return;
+            case 4:
+                t = 1;
+                if (kind == 1) {
+                    t = 2;
+                }
+                b->unk3D8 = fn_800AE304(t, 0xFF << ((side ^ 1) * 8));
+                b->phase = kind + 0x45;
+                return;
+            case 5:
+                t = 1;
+                if (kind == 1) {
+                    t = 2;
+                }
+                b->unk3D8 = fn_800AE304(t, 0xFFFF);
+                b->phase = kind + 0x45;
+                return;
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+                t = 1;
+                if (kind == 1) {
+                    t = 2;
+                }
+                b->unk3E8 = fn_800AE304(t, 0xFFFF);
+                v = fn_800AE304(t | (1 << (tm - 3)), 0xFFFF);
+                b->unk3D8 = v;
+                b->unk3E8 = b->unk3E8 & ~v;
+                b->phase = kind + 0x45;
+                return;
+            case 13:
+                t = 1;
+                if (kind == 1) {
+                    t = 2;
+                }
+                b->unk3E8 = fn_800AE304(t, 0xFFFF);
+                v = fn_800AE304(t | 0x400, 0xFFFF);
+                b->unk3D8 = v;
+                b->unk3E8 = b->unk3E8 & ~v;
+                b->phase = kind + 0x45;
+                return;
+            default:
+                b->phase = 4;
+                return;
+            }
+            break;
+        case 0x45:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            if (sk->target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            b->phase = 0x4E;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x4E:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x4F;
+        case 0x4F:
+                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x50;
+        case 0x50:
+                if (fn_800B52E4(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x51;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x51:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x46:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            if (sk->target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            b->phase = 0x52;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x52:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x53;
+        case 0x53:
+                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x54;
+        case 0x54:
+                if (fn_800B50CC(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x55;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x55:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x47:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            if (sk->target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            b->phase = 0x56;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x56:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x57;
+        case 0x57:
+                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x58;
+        case 0x58:
+                if (fn_800B4E44(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x59;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x59:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x48:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            if (sk->target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            b->phase = 0x5A;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x5A:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x5B;
+        case 0x5B:
+                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x5C;
+        case 0x5C:
+                if (fn_800B494C(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x5D;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x5D:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x49:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            if (sk->target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            b->phase = 0x5E;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x5E:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x5F;
+        case 0x5F:
+                mask = b->unk3D8;
+                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                if (sk->sub_effect == 5) {
+                    t = (mon + 1) % 3;
+                    v = (mon + 2) % 3;
+                    if (fn_800B799C(side, t) != 0) {
+                        mask |= (1 << t) << (side * 8);
+                    }
+                    if (fn_800B799C(side, v) != 0) {
+                        mask |= (1 << v) << (side * 8);
+                    }
+                }
+                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x60;
+        case 0x60:
+                if (fn_800B4760(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x61;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x61:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x4A:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            if (sk->target_mode == 4) {
+                fn_800BA328(side, 0x64);
+            }
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            b->phase = 0x62;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x62:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x63;
+        case 0x63:
+                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x64;
+        case 0x64:
+                if (fn_800B43F0(side, mon, b->unk3D8) != 0) {
+                    b->phase = 0x65;
+                    b->timer = 0;
+                    b->fl.hud4 = 1;
+                    return;
+                }
+            }
+            break;
+        case 0x65:
+            BC_WAIT();
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0x4B:
+            {
+            s32 all;
+            s32 s;
+            s32 m;
+            s32 mask;
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            combo = -1;
+            fn_800B9698(side + 1, all, 1);
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            all = b->unk3D8;
+            while (fn_800AE47C(&all, &s, &m) != 0) {
+                combo = fn_800B9D88(side, mon, s, m);
+                if (combo >= 0) {
+                    break;
+                }
+            }
+            if (combo < 0) {
+                mask = b->unk3E8 | (b->acting_latch | b->unk3D8);
+                while (fn_800AE47C(&mask, &s, &m) != 0) {
+                    fn_800AE1F0(0, fn_800AE52C(s, m), 0, 0, 10, 10, 10);
+                }
+                b->phase = 0x6A;
+                b->timer = 0;
+                return;
+            }
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            b->unk3F8 = combo;
+            b->unk3F4 = b->acting_latch | ((1 << m) << (s * 8));
+            b->unk3FC = mon;
+            b->phase = 0x66;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+            }
+        case 0x4D:
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            fn_800B9698(side + 1, all, 1);
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            b->phase = 0x66;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+        case 0x66:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x67;
+        case 0x67:
+                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x68;
+        case 0x68:
+                if (fn_800B4264(side, mon, b->unk3FC) != 0) {
+                    t = 1 << b->unk3FC;
+                    b->acting_latch = t << (side * 8);
+                    fn_800B88D8(side, b->unk3FC);
+                    b->phase = 0x69;
+                    return;
+                }
+            }
+            break;
+        case 0x69:
+            if (fn_800CA814(b->unk3FC + (side * 3 + 1)) != 0 && fn_80092554() == 0) {
+                fn_800A8974(b->unk3F0, 0);
+                fn_800C10B4();
+                fn_800B9698(0, 0, 0);
+                b->phase = 0x6A;
+                b->timer = 0;
+                return;
+            }
+            break;
+        case 0x6A:
+            if (fn_800A88F0(b->unk3F0) == 0) {
+                b->fl.hud4 = 1;
+                BC_WAIT();
+                fn_800B8918();
+                b->phase = 2;
+                return;
+            }
+            break;
+        case 0x4C:
+            {
+            s32 s;
+            s32 m;
+            s32 mask;
+            all = b->unk3E8 | (b->acting_latch | b->unk3D8);
+            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            if (ai == 0) {
+                fn_800B9698(0, all, 1);
+            }
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            v = st->skill[b->skill_slot].uses - 1;
+            st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x96);
+            if (!bs->marshal_active) {
+                mask = b->unk3E8 | (b->acting_latch | b->unk3D8);
+                while (fn_800AE47C(&mask, &s, &m) != 0) {
+                    fn_800AE1F0(0, fn_800AE52C(s, m), 0, 0, 10, 10, 10);
+                }
+                b->phase = 0x70;
+                b->timer = 0;
+                return;
+            }
+            fn_800C0F48(side, mon, sk->value + 7);
+            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            v = sk->value;
+            b->unk3F4 = v;
+            b->phase = 0x6B;
+            b->unk3F8 = (v + side * 3) - 0xA1;
+            b->timer = 0;
+            b->fl.hud4 = 0;
+            return;
+            }
+        case 0x6B:
+            BC_WAIT();
+            if (fn_800A9700(-1, -1, 1) == NULL) {
+                b->phase = 0x6C;
+        case 0x6C:
+                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                fn_800A86C4(b->unk3F0, 1);
+                b->phase = 0x6D;
+        case 0x6D:
+                if (fn_800B3FF8(side, 0, mon) != 0) {
+                    b->acting_latch = 1 << (side * 8);
+                    fn_800B88D8(side, 0);
+                    b->phase = 0x6E;
+                    return;
+                }
+            }
+            break;
+        case 0x6E:
+            if (fn_800CA814(side * 3 + 1) != 0 && fn_80092554() == 0) {
+                fn_800C159C(b->arena, b->unk3F8);
+                b->phase = 0x6F;
+                return;
+            }
+            break;
+        case 0x6F:
+            if (fn_80092554() == 0) {
+                fn_800C1178();
+                fn_800D378C(b->unk3F8 + 0x055D4A80);
+                b->phase = 0x70;
+                b->timer = 0;
+                return;
+            }
+            break;
+        case 0x70:
+            if (fn_800A88F0(b->unk3F0) == 0) {
+                b->fl.hud4 = 1;
+                BC_WAIT();
+                fn_800B8918();
+                b->phase = 2;
+                return;
+            }
+            break;
+        case 0x9:
+            v = battle_hud_slot[mon];
+            b->unk3F4 = side;
+            b->unk3F8 = v;
+            b->unk3FC = 2;
+            b->hud_rect[0] = v * 0x57 + 0x1D;
+            b->hud_rect[1] = 0x15A;
+            b->hud_rect[2] = 0x50;
+            b->hud_rect[3] = 0x50;
+            b->phase = 0x7D;
+            b->fl.hud4 = 0;
+            return;
+        case 0x7D:
+            handled = 0;
+            e = battle_menu[2].e;
+            if (fn_800A9F10(-1) == 0) {
+                fn_800B2CEC(NULL, side, mon, 2, 0, 0);
+                for (i = 0; i < 7; i++, e++) {
+                    if (e->name != NULL && (pressed & e->unk0) != 0) {
+                        if (e->enabled) {
+                            switch (e->unk0) {
+                            case 0x100:
+                                b->phase = 0x7E;
+                                b->unk410 = 0;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x800:
+                                b->unk3F4 = (b->unk3F4 + 1) % 2;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x200:
+                                b->phase = 5;
+                                b->fl.hud4 = 1;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        handled = 1;
+                        break;
+                    }
+                }
+                if (handled == 0) {
+                    if (rep & 0xC0003) {
+                        cur = b->unk3F8;
+                        v = 1;
+                        if (rep & 0x40001) {
+                            v = -1;
+                        }
+                        t = cur + v;
+                        b->unk3F8 = (t + 3) % 3;
+                        fn_800CA714(0x9006);
+                        return;
+                    }
+                    if (rep & 0x60) {
+                        cur = b->unk3FC;
+                        v = 1;
+                        if (rep & 0x40) {
+                            v = -1;
+                        }
+                        t = cur + v;
+                        b->unk3FC = (t + 3) % 3;
+                        fn_800CA714(0x9004);
+                        return;
+                    }
+                }
+            }
+            break;
+        case 0x7E:
+            handled = 0;
+            e = battle_menu[3].e;
+            if (fn_800A9F10(-1) == 0) {
+                fn_800B2CEC(NULL, side, mon, 3, 0, 0);
+                for (i = 0; i < 7; i++, e++) {
+                    if (e->name != NULL && (pressed & e->unk0) != 0) {
+                        if (e->enabled) {
+                            switch (e->unk0) {
+                            case 0x200:
+                                b->phase = 0x7D;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        handled = 1;
+                        break;
+                    }
+                }
+                if (handled == 0) {
+                    if (rep & 0x3000C) {
+                        cur = b->unk3FD;
+                        v = 1;
+                        if (rep & 0x10008) {
+                            v = -1;
+                        }
+                        t = cur + v;
+                        b->unk3FD = (t + 3) % 3;
+                        fn_800CA714(0x9006);
+                        return;
+                    }
+                    if (rep & 0x60) {
+                        cur = b->unk3FC;
+                        v = 1;
+                        if (rep & 0x40) {
+                            v = -1;
+                        }
+                        t = cur + v;
+                        b->unk3FC = (t + 3) % 3;
+                        fn_800CA714(0x9004);
+                        return;
+                    }
+                }
+            }
+            break;
+        case 0xA:
+            b->unk3F8 = 0;
+            b->banner = 3;
+            b->unk3F4 = bm->energy * 0x14 + 0x32;
+            bm->energy = 0;
+            b->phase = 0x71;
+            b->timer = 0x1E;
+            /* fallthrough */
+        case 0x71:
+            BC_WAIT();
+            b->phase = 0x72;
+        case 0x72:
+            b->unk3FC = 0;
+            if (fn_800B9EBC(side) != 0) {
+                b->unk3FC = 1;
+            }
+            b->phase = 0x73;
+        case 0x73:
+            b->phase = 0x74;
+        case 0x74:
+            if (b->unk3FC != 0) {
+                bs->unk_b2 = 1;
+                fn_800AE1F0(2, fn_800AE52C(side, mon), 0, 0, 10, 10, 10);
+            } else {
+                fn_800AE1F0(0, fn_800AE52C(side, mon), 0, 0, 10, 10, 10);
+            }
+            for (i = 0; i < 3; i++) {
+                fn_800BA728(side, i, 0, -1);
+            }
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0xB:
+            v = bm->energy - 1;
+            bm->energy = EFFECT_MAX0(v);
+            fn_800BA328(side, 0x12C);
+            b->phase = 0x75;
+            b->timer = 0;
+            /* fallthrough */
+        case 0x75:
+            BC_WAIT();
+            b->phase = 0x76;
+        case 0x76:
+            b->phase = 0x77;
+        case 0x77:
+            b->phase = 0x78;
+        case 0x78:
+            bm->f29.guard = 1;
+            fn_800AE1F0(1, fn_800AE52C(side, mon), 0, 0, 10, 10, 10);
+            fn_800B8918();
+            b->phase = 2;
+            return;
+        case 0xC:
+            fn_800BA328(side, -0x32);
+            b->phase = 0x79;
+            /* fallthrough */
+        case 0x79:
+            BC_WAIT();
+            b->phase = 0x7A;
+        case 0x7A:
+            b->phase = 0x7B;
+        case 0x7B:
+            b->phase = 0x7C;
+        case 0x7C:
+            fn_800AE1F0(3, fn_800AE52C(side, mon), 0, 0, 10, 10, 10);
+            fn_800B8918();
+            b->phase = 2;
+            break;
         }
     }
 }

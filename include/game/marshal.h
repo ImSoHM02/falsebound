@@ -52,6 +52,12 @@ typedef struct Formation {
     /* 0x01 */ u8 monster[3];     /* monster ids (< ROSTER_COUNT) or MONSTER_NONE */
 } Formation;                      /* size 4 */
 
+/* One equipped skill card of a monster: SkillDef index and the uses left. */
+typedef struct SkillSlot {
+    u8 id;
+    u8 uses;
+} SkillSlot;
+
 /* Computed monster stats, ArmySlotMonster + 8, 0x1A bytes (fn_800A5CFC output). */
 typedef struct MonsterStats {
     /* 0x00 */ u8 level;
@@ -68,10 +74,7 @@ typedef struct MonsterStats {
     /* 0x0E */ u16 exp;
     /* 0x10 */ u16 hp;            /* current HP, 0 = defeated (fn_800B799C) */
     /* 0x12 */ u16 rating;        /* ((atk_roster + def_roster) / 50) * (level * 8 + 100) / 100 */
-    /* 0x14 */ struct {
-        u8 id;
-        u8 uses;
-    } skill[ARMY_MONSTERS];
+    /* 0x14 */ SkillSlot skill[ARMY_MONSTERS];
 } MonsterStats;                   /* size 0x1A */
 GAME_STATIC_ASSERT(assert_sizeof_MonsterStats, sizeof(MonsterStats) == 0x1A);
 
