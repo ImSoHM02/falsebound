@@ -37,7 +37,10 @@
  */
 typedef struct BattleMonster {
     /* 0x00 */ ArmySlotMonster* slot; /* NULL if the side has fewer monsters; hp is slot->stats.hp (0 = defeated, fn_800B799C) */
-    /* 0x04 */ u8 unk4[0x20];
+    /* 0x04 */ union {
+        u8 unk4[0x20];
+        u32 status_word[8];        /* one word per status; fn_800B81C0 clears word `which` whenever it sets status `which` */
+    };
     /* 0x24 */ u16 power;             /* added to the skill value of attack skills (categories 5..9) in fn_800B4A40 */
     /* 0x26 */ u16 hp_shown;          /* copy of slot->stats.hp taken at battle start */
     /* 0x28 */ u8 energy;             /* 0..12, starts at stats.energy_max; skills spend or restore it */
@@ -50,9 +53,34 @@ typedef struct BattleMonster {
             u8 unused : 3;
         } f29;
     };
-    /* 0x2A */ u8 status_a;           /* high nibble: status 0 timer; bits 3,2,1: statuses 1..3 (fn_800B8758) */
-    /* 0x2B */ u8 status_b;           /* high nibble: status 4 timer; bits 3,2,1: statuses 5..7; bit 1 also boosts hit chance */
-    /* 0x2C */ u8 flags2C;            /* bits 7 and 6 cleared at init */
+    /* 0x2A */ union {
+        u8 status_a;               /* high nibble: status 0 timer; bits 3,2,1: statuses 1..3 (fn_800B8758) */
+        struct {
+            u8 timer0 : 4;         /* status 0 timer (fn_800B81C0 sets it, 0..15) */
+            u8 s1 : 1;
+            u8 s2 : 1;
+            u8 s3 : 1;
+            u8 unused : 1;
+        } sa;
+    };
+    /* 0x2B */ union {
+        u8 status_b;               /* high nibble: status 4 timer; bits 3,2,1: statuses 5..7; bit 1 also boosts hit chance; bit 0 = may act (fn_800B7ED4) */
+        struct {
+            u8 timer4 : 4;         /* status 4 timer */
+            u8 s5 : 1;
+            u8 s6 : 1;
+            u8 s7 : 1;
+            u8 active : 1;
+        } sb;
+    };
+    /* 0x2C */ union {
+        u8 flags2C;                /* bits 7 and 6 cleared at init */
+        struct {
+            u8 immune : 1;         /* bit 7: statuses 4..7 cannot be applied (fn_800B81C0) */
+            u8 reduced : 1;        /* bit 6: damage taken is scaled to 80% (fn_800B6414) */
+            u8 unused : 6;
+        } f2C;
+    };
     /* 0x2D */ u8 unk2D[3];
 } BattleMonster;                      /* size 0x30 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleMonster, sizeof(BattleMonster) == 0x30);

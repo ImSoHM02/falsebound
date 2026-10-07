@@ -65,7 +65,9 @@ typedef struct MonsterDef {
     /* 0x1A */ union {
         u8 unk1A[0x14];
         struct {
-            u8 pad1A[0xF];
+            u8 pad1A[0xD];
+            u8 target_kind;       /* 0x27: 4 = the special attack uses the second filter (fn_800B7CFC), 8 reads as 0 */
+            u8 target_mode;       /* 0x28: which monsters the special attack targets, the same codes as SkillDef.target_mode (fn_800B7CFC) */
             u8 eff_up;            /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 = subtracts (fn_800B53D8, fn_800B5544, fn_800B56B0) */
             u16 eff_val;          /* 0x2A */
             u16 eff_val2;         /* 0x2C (fn_800B5A04: with eff_val the two arguments of fn_800B81C0) */

@@ -52,7 +52,7 @@ typedef struct BarPrim {
 /* Clamp helpers the HUD code expanded inline (the second evaluation of the inner expression is not shared). */
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define EFFECT_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define EFFECT_MAX0(x) ((x) & ((-(x) & ~(x)) >> 31))
+#define EFFECT_MAX0(x) ((x) > 0 ? (x) : 0)
 
 typedef struct BattleStatusTint {
     u8 blend;  /* blend mode of fn_8009590C */
@@ -109,6 +109,376 @@ static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B81C0 */
+s32 fn_800B81C0(BattleMonster* m, s32 which, s32 value)
+{
+    s32 r = 0;
+    s32 i;
+
+    if (m == NULL || m->slot == NULL) {
+        return 0;
+    }
+    if (which < 0 || which >= 8) {
+        for (i = 0; i < 8; i++) {
+            r += fn_800B81C0(m, i, value);
+        }
+        return r;
+    }
+    switch (which) {
+    case 0:
+        m->sa.timer0 = EFFECT_MAX0(value) < 0xF ? EFFECT_MAX0(value) : 0xF;
+        r = 1;
+        break;
+    case 1:
+        r = 1;
+        m->sa.s1 = value != 0;
+        break;
+    case 2:
+        r = 1;
+        m->sa.s2 = value != 0;
+        break;
+    case 3:
+        r = 1;
+        m->sa.s3 = value != 0;
+        break;
+    case 4:
+        if (!m->f2C.immune) {
+            m->sb.timer4 = EFFECT_MAX0(value) < 0xF ? EFFECT_MAX0(value) : 0xF;
+            r = 1;
+        }
+        break;
+    case 5:
+        if (!m->f2C.immune) {
+            r = 1;
+            m->sb.s5 = value != 0;
+        }
+        break;
+    case 6:
+        if (!m->f2C.immune) {
+            r = 1;
+            m->sb.s6 = value != 0;
+        }
+        break;
+    case 7:
+        if (!m->f2C.immune) {
+            r = 1;
+            m->sb.s7 = value != 0;
+        }
+        break;
+    }
+    m->status_word[which] = 0;
+    return r;
+}
+
+/* @fn fn_800B80CC */
+s32 fn_800B80CC(s32 side, s32 mon)
+{
+    BattleMonster* am;
+    s32 r = 0;
+
+    am = &lbl_801BF7E0.side[side].monster[mon];
+    if (am->slot == NULL) {
+        return 0;
+    }
+    if (fn_800B799C(side, mon) == 0) {
+        return 0;
+    }
+    if (am->sa.timer0) {
+        r |= 1;
+    }
+    if (am->sa.s1) {
+        r |= 2;
+    }
+    if (am->sa.s2) {
+        r |= 4;
+    }
+    if (am->sa.s3) {
+        r |= 8;
+    }
+    if (am->sb.timer4) {
+        r |= 0x10;
+    }
+    if (am->sb.s5) {
+        r |= 0x20;
+    }
+    if (am->sb.s6) {
+        r |= 0x40;
+    }
+    if (am->sb.s7) {
+        r |= 0x80;
+    }
+    return r;
+}
+
+/* @fn fn_800B804C */
+s32 fn_800B804C(s32 side, s32 mon)
+{
+    BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
+
+    if (am->slot == NULL) {
+        return 0;
+    }
+    if (fn_800B799C(side, mon) == 0) {
+        return 0;
+    }
+    return am->energy >= 1;
+}
+
+/* @fn fn_800B7ED4 */
+s32 fn_800B7ED4(s32 side, s32 mon, s32* out)
+{
+    BattleSide* bs = &lbl_801BF7E0.side[side];
+    BattleMonster* am = &bs->monster[mon];
+    BattleMonster* ally;
+
+    if (am->slot == NULL) {
+        return 0;
+    }
+    if (fn_800B799C(side, mon) == 0) {
+        return 0;
+    }
+    if (!(am->status_b & 1)) {
+        return 0;
+    }
+    if (am->energy < 2) {
+        return 0;
+    }
+    if ((am->status_b >> 2) & 1) {
+        return 0;
+    }
+    if (am->f29.link_a < 3) {
+        if (fn_800B799C(side, am->f29.link_a) == 0) {
+            return 0;
+        }
+        ally = &bs->monster[am->f29.link_a];
+        if (ally->energy < 2) {
+            return 0;
+        }
+        if ((ally->status_b >> 2) & 1) {
+            return 0;
+        }
+    }
+    if (am->f29.link_b < 3) {
+        if (fn_800B799C(side, am->f29.link_b) == 0) {
+            return 0;
+        }
+        ally = &bs->monster[am->f29.link_b];
+        if (ally->energy < 2) {
+            return 0;
+        }
+        if ((ally->status_b >> 2) & 1) {
+            return 0;
+        }
+    }
+    return fn_800B7CFC(side, mon, out);
+}
+
+/* @fn fn_800B7CFC */
+s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
+{
+    BattleState* b = &lbl_801BF7E0;
+    ArmySlotMonster* as;
+    const MonsterDef* def;
+    s32 result;
+    s32 other;
+    s32 all;
+    s32 kind;
+    s32 filt;
+    s32 mode;
+
+    other = 0;
+    result = 0;
+    as = b->side[side].monster[mon].slot;
+    if (as != NULL) {
+        def = as->def;
+        kind = def->fx.target_kind;
+        if (kind == 8) {
+            kind = 0;
+        }
+        mode = def->fx.target_mode;
+        switch (mode) {
+        case 0:
+        case 1:
+            filt = 1;
+            if (kind == 4) {
+                filt = 2;
+            }
+            result = fn_800AE304(filt, 0xFF << (side * 8));
+            break;
+        case 2:
+            result = b->acting_latch;
+            break;
+        case 3:
+        case 4:
+            filt = 1;
+            if (kind == 4) {
+                filt = 2;
+            }
+            result = fn_800AE304(filt, 0xFF << ((side ^ 1) * 8));
+            break;
+        case 5:
+            filt = 1;
+            if (kind == 4) {
+                filt = 2;
+            }
+            result = fn_800AE304(filt, 0xFFFF);
+            break;
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+            filt = 1;
+            if (kind == 4) {
+                filt = 2;
+            }
+            all = fn_800AE304(filt, 0xFFFF);
+            result = fn_800AE304(filt | (1 << (mode - 3)), 0xFFFF);
+            other = all & ~result;
+            break;
+        case 13:
+            filt = 1;
+            if (kind == 4) {
+                filt = 2;
+            }
+            all = fn_800AE304(filt, 0xFFFF);
+            result = fn_800AE304(filt | 0x400, 0xFFFF);
+            other = all & ~result;
+            break;
+        }
+    }
+    if (out != NULL) {
+        *out = other;
+    }
+    return result;
+}
+
+/* @fn fn_800B7BFC */
+s32 fn_800B7BFC(s32 side, s32 mon, s32* out)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleMonster* am = &b->side[side].monster[mon];
+    MonsterStats* st;
+    s32 other;
+    s32 result;
+    s32 other_i;
+    s32 i;
+
+    other = 0;
+    result = 0;
+    if (am->slot == NULL) {
+        return 0;
+    }
+    if (fn_800B799C(side, mon) == 0) {
+        return 0;
+    }
+    if ((am->status_b >> 2) & 1) {
+        return 0;
+    }
+    st = &am->slot->stats;
+    for (i = 0; i < 3; i++) {
+        if (st->skill[i].uses != 0) {
+            if (fn_800B7A00(side, mon, st->skill[i].id, &other_i) != 0) {
+                result |= 1 << i;
+            }
+            if (other_i != 0) {
+                other |= 1 << i;
+            }
+        }
+    }
+    if (out != NULL) {
+        *out = other;
+    }
+    return result;
+}
+
+/* @fn fn_800B7A00 */
+s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
+{
+    BattleState* b = &lbl_801BF7E0;
+    const SkillDef* sk;
+    s32 result;
+    s32 other;
+    s32 all;
+    s32 eff;
+    s32 filt;
+    s32 mode;
+    s32 sh;
+
+    sk = fn_800A5660(skill);
+    result = 0;
+    other = 0;
+    if (sk == NULL) {
+        return 0;
+    }
+    if (sk->category == 2 || sk->category == 1 || (sk->category >= 5 && sk->category <= 8) || sk->category == 9) {
+        eff = sk->effect;
+        mode = sk->target_mode;
+        switch (mode) {
+        case 0:
+        case 1:
+            filt = 1;
+            if (eff == 1) {
+                filt = 2;
+            }
+            sh = side * 8;
+            result = fn_800AE304(filt, 0xFF << sh);
+            if (eff == 6) {
+                result &= ~((1 << mon) << sh);
+            }
+            break;
+        case 2:
+            result = b->acting_latch;
+            break;
+        case 3:
+        case 4:
+            filt = 1;
+            if (eff == 1) {
+                filt = 2;
+            }
+            result = fn_800AE304(filt, 0xFF << ((side ^ 1) * 8));
+            break;
+        case 5:
+            filt = 1;
+            if (eff == 1) {
+                filt = 2;
+            }
+            result = fn_800AE304(filt, 0xFFFF);
+            break;
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+            filt = 1;
+            if (eff == 1) {
+                filt = 2;
+            }
+            all = fn_800AE304(filt, 0xFFFF);
+            result = fn_800AE304(filt | (1 << (mode - 3)), 0xFFFF);
+            other = all & ~result;
+            break;
+        case 13:
+            filt = 1;
+            if (eff == 1) {
+                filt = 2;
+            }
+            all = fn_800AE304(filt, 0xFFFF);
+            result = fn_800AE304(filt | 0x400, 0xFFFF);
+            other = all & ~result;
+            break;
+        }
+    }
+    if (out != NULL) {
+        *out = other;
+    }
+    return result;
+}
 
 /* @fn fn_800B79D8 */
 s32 fn_800B79D8(s32 side, s32 row)

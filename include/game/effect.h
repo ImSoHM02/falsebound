@@ -191,6 +191,8 @@ void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon); /* counter damage from
 void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack with the passive ability and skill cards of the monster (MonsterDef::pas) */
 s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon);
 s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b); /* move towards the first monster of mask_a, then fn_800B6E00 on the first of mask_b (or a popup when there is none); 0 while the effect module or model plays, 1 when done */
+s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out); /* target mask of a skill card used by the monster; *out = the targets that are in range but excluded */
+s32 fn_800B7CFC(s32 side, s32 mon, s32* out); /* like fn_800B7A00 for the monster's own special attack (MonsterDef.fx.target_*) */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
