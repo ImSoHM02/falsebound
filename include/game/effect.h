@@ -193,6 +193,15 @@ s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon);
 s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b); /* move towards the first monster of mask_a, then fn_800B6E00 on the first of mask_b (or a popup when there is none); 0 while the effect module or model plays, 1 when done */
 s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out); /* target mask of a skill card used by the monster; *out = the targets that are in range but excluded */
 s32 fn_800B7CFC(s32 side, s32 mon, s32* out); /* like fn_800B7A00 for the monster's own special attack (MonsterDef.fx.target_*) */
+s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which); /* one frame of status `which`: random recovery (1 = recovered and cleared), else the damage or heal over time of statuses 0 and 4 */
+void fn_800B8758(s32 side, s32 mon); /* run fn_800B83E4 for every active status of the monster */
+void fn_800B88A0(s32 side, s32 mon); /* clear the monster's guard flag */
+void fn_800B88D8(s32 side, s32 mon); /* reset the turn queue: the monster is the first entry (already acted), the rest empty */
+void fn_800B8918(void); /* advance the turn queue position (at most 6) */
+s32 fn_800B8938(s32 side, s32 mon); /* remove the monster from the remaining turn queue, 1 if it was in it */
+s32 fn_800B899C(void); /* next monster to act as a handle mask, 0 when the battle has to end or the queue is empty */
+s32 fn_800B8B0C(void); /* build a new turn queue: living monsters ordered by MonsterStats.unk4 with a random spread of +-25 percent; 0 if there is none */
+s32 fn_800B8D20(void); /* 1 while both formations can keep fighting and some monster has energy left */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */

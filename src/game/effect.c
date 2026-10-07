@@ -78,7 +78,7 @@ typedef struct PopupSort {
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
-static const u8 effect_rodata_head[0x180] = {
+static const u8 effect_rodata_head[0x178] = {
     0x0C, 0x13, 0x0F, 0x52, 0x06, 0x07, 0x06, 0x0B, 0x09, 0x35, 0x05, 0x0E, 0x41, 0x4A, 0x45, 0x86,
     0x6E, 0x87, 0x50, 0x4F, 0x4E, 0x12, 0x1E, 0x1C, 0x4C, 0xB0, 0x4D, 0x00, 0x00, 0xAC, 0xAD, 0x02,
     0x85, 0x24, 0x8C, 0x30, 0x9A, 0x9B, 0x9C, 0xA0, 0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB,
@@ -102,13 +102,321 @@ static const u8 effect_rodata_head[0x180] = {
     0xFF, 0x7F, 0xFF, 0xFF, 0xFF, 0x7F, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x3F, 0x80, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0xC3, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x43, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0xA0, 0x00, 0x00,
-    0xC3, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x14, 0x05, 0x14,
+    0xC3, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
+
+/* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.unk3), fn_800B83E4. */
+static const u8 battle_status_chance[8] = { 0, 0, 0, 0, 10, 20, 5, 20 };
 
 static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B8D20 */
+s32 fn_800B8D20(void)
+{
+    BattleSide* bs = &lbl_801BF7E0.side[0];
+    s32 ready = 0;
+    s32 side = 0;
+    s32 mon;
+    s32 alive;
+
+    for (;;) {
+        alive = 0;
+        if (bs->unk_b2) {
+            return 0;
+        }
+        for (mon = 0; mon < 3; mon++) {
+            if (fn_800B804C(side, mon) != 0) {
+                ready++;
+            }
+            if (fn_800B799C(side, mon) != 0) {
+                alive++;
+            }
+        }
+        if (alive == 0) {
+            return 0;
+        }
+        side++;
+        bs++;
+        if (side >= 2) {
+            return ready != 0;
+        }
+    }
+}
+
+/* @fn fn_800B8B0C */
+s32 fn_800B8B0C(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 key[6];
+    s32 count;
+    s32 side;
+    s32 mon;
+    s32 i;
+    s32 k;
+    s32 min;
+    s32 best;
+    s32 v;
+
+    count = 0;
+    for (i = 0; i < 6; i++) {
+        key[i] = 0x7FFFFFFF;
+    }
+    b->order_pos = 0;
+    for (i = 0; i < 6; i++) {
+        b->order[i] = 6;
+    }
+    for (side = 0; side < 2; side++) {
+        for (mon = 0; mon < 3; mon++) {
+            if (fn_800B799C(side, mon) != 0) {
+                v = b->side[side].monster[mon].slot->stats.unk4;
+                count++;
+                key[side * 3 + mon] = v + (v * ((s32) (51.0f * ((f32) HSD_Rand() / 65536.0f)) - 25)) / 100;
+            }
+        }
+    }
+    if (count == 0) {
+        return 0;
+    }
+    i = 0;
+    for (;;) {
+        min = 0x7FFFFFFF;
+        best = -1;
+        for (k = 0; k < 6; k++) {
+            if (min > key[k]) {
+                min = key[k];
+                best = k;
+            }
+        }
+        if (best < 0) {
+            break;
+        }
+        key[best] = 0x7FFFFFFF;
+        b->order[i] = best;
+        i++;
+    }
+    return 1;
+}
+
+/* @fn fn_800B899C */
+s32 fn_800B899C(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 v;
+    s32 id;
+    s32 fresh;
+    s32 side;
+    s32 mon;
+
+    if (fn_800B8D20() == 0) {
+        return 0;
+    }
+loop:
+    if (b->order_pos >= 6) {
+        b->order_head++;
+        if (fn_800B8D20() == 0) {
+            goto done;
+        }
+        if (fn_800B8B0C() == 0) {
+            goto done;
+        }
+    }
+    v = b->order[b->order_pos];
+    id = v & 0x7F;
+    fresh = ((v >> 7) & 1) ^ 1;
+    if (id < 6) {
+        side = id / 3;
+        mon = id % 3;
+        if (fn_800B799C(side, mon) != 0) {
+            if (fresh != 0) {
+                b->order[b->order_pos] |= 0x80;
+                fn_800B8758(side, mon);
+                fn_800B88A0(side, mon);
+                if (fn_800B804C(side, mon) != 0 && !(fn_800B80CC(side, mon) & 0x20)) {
+                    return (1 << mon) << (side * 8);
+                }
+            } else {
+                return (1 << mon) << (side * 8);
+            }
+        }
+    }
+    b->order_pos++;
+    goto loop;
+done:
+    return 0;
+}
+
+/* @fn fn_800B8938 */
+s32 fn_800B8938(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 id = mon + side * 3;
+    s32 i;
+
+    for (i = b->order_pos; i < 6; i++) {
+        if (b->order[i] == id) {
+            b->order[i] = 6;
+            break;
+        }
+    }
+    if (i >= 6) {
+        return 0;
+    }
+    return 1;
+}
+
+/* @fn fn_800B8918 */
+void fn_800B8918(void)
+{
+    if (lbl_801BF7E0.order_pos < 6) {
+        lbl_801BF7E0.order_pos++;
+    }
+}
+
+/* @fn fn_800B88D8 */
+void fn_800B88D8(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    b->order_pos = 0;
+    b->order[0] = 6;
+    b->order[1] = 6;
+    b->order[2] = 6;
+    b->order[3] = 6;
+    b->order[4] = 6;
+    b->order[5] = 6;
+    b->order[0] = (mon + side * 3) | 0x80;
+}
+
+/* @fn fn_800B88A0 */
+void fn_800B88A0(s32 side, s32 mon)
+{
+    BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
+
+    if (am->slot != NULL) {
+        am->f29.guard = 0;
+    }
+}
+
+/* @fn fn_800B8758 */
+void fn_800B8758(s32 side, s32 mon)
+{
+    BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
+    s32 slot;
+
+    slot = fn_800AE52C(side, mon);
+    if (lbl_801BF7E0.phase < 0x7F && am->slot != NULL) {
+        if (am->sa.timer0 != 0) {
+            fn_800B83E4(slot, am, 0);
+        }
+        if (am->sa.s1) {
+            fn_800B83E4(slot, am, 1);
+        }
+        if (am->sa.s2) {
+            fn_800B83E4(slot, am, 2);
+        }
+        if (am->sa.s3) {
+            fn_800B83E4(slot, am, 3);
+        }
+        if (am->sb.timer4 != 0) {
+            fn_800B83E4(slot, am, 4);
+        }
+        if (am->sb.s5) {
+            fn_800B83E4(slot, am, 5);
+        }
+        if (am->sb.s6) {
+            fn_800B83E4(slot, am, 6);
+        }
+        if (am->sb.s7) {
+            fn_800B83E4(slot, am, 7);
+        }
+    }
+}
+
+/* @fn fn_800B83E4 */
+s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which)
+{
+    ArmySlotMonster* as = m->slot;
+    s32 recovered = 0;
+    s32 chance;
+    s32 dmg;
+    s32 base;
+
+    chance = m->status_word[which] * 0x28;
+    if (which < 4) {
+        chance += battle_status_chance[which];
+    } else {
+        chance += battle_status_chance[which] * as->stats.unk3;
+    }
+    if (chance > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
+        recovered = 1;
+        m->status_word[which] = 0;
+    } else {
+        m->status_word[which] = m->status_word[which] + 1;
+    }
+    switch (which) {
+    case 0:
+        if (recovered != 0) {
+            m->sa.timer0 = 0;
+        } else {
+            base = m->sa.timer0 * 100;
+            dmg = base / 10 + (base * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
+            if (dmg < 0) {
+                dmg = 0;
+            }
+            fn_800AE1F0(6, slot, dmg, 0x14, 0xA, 0xA, 0xA);
+            as->stats.hp = EFFECT_MIN(as->stats.hp + dmg, (s32) as->stats.hp_max);
+        }
+        break;
+    case 1:
+        if (recovered != 0) {
+            m->sa.s1 = 0;
+        }
+        break;
+    case 2:
+        if (recovered != 0) {
+            m->sa.s2 = 0;
+        }
+        break;
+    case 3:
+        if (recovered != 0) {
+            m->sa.s3 = 0;
+        }
+        break;
+    case 4:
+        if (recovered != 0) {
+            m->sb.timer4 = 0;
+        } else {
+            base = m->sb.timer4 * 100;
+            dmg = base / 10 + (base * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
+            if (dmg < 0) {
+                dmg = 0;
+            }
+            fn_800AE1F0(4, slot, dmg, 0x14, 0xA, 0xA, 0xA);
+            base = as->stats.hp - dmg;
+            as->stats.hp = EFFECT_MAX0(base);
+        }
+        break;
+    case 5:
+        if (recovered != 0) {
+            m->sb.s5 = 0;
+        }
+        break;
+    case 6:
+        if (recovered != 0) {
+            m->sb.s6 = 0;
+        }
+        break;
+    case 7:
+        if (recovered != 0) {
+            m->sb.s7 = 0;
+        }
+        break;
+    }
+    return recovered;
+}
 
 /* @fn fn_800B81C0 */
 s32 fn_800B81C0(BattleMonster* m, s32 which, s32 value)
