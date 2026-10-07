@@ -110,8 +110,9 @@ void fn_8002066C(void)
     g->unk1088 &= ~1;
     switch (op) {
     case 0x4C6B:
+        cmd = ctx->cmd;
         if (ctx->mode < 4) {
-            ctx->mode = ctx->cmd->arg.w[0];
+            ctx->mode = cmd->arg.w[0];
         }
         ctx->pc++;
         return;
@@ -630,8 +631,9 @@ void fn_8002066C(void)
         ctx->pc++;
         return;
     case 39:
+        cmd = ctx->cmd;
         g->mode = MAPMODE_END;
-        if (ctx->cmd->arg.b[0] == 0) {
+        if (CB_066c(2) == 0) {
             g->flags |= 0x1000;
         } else {
             if (TestBit(g->popup[0].flags, 0) == 0) {
@@ -676,7 +678,8 @@ void fn_8002066C(void)
         fn_800A6D98(fn_800A6DAC() | 0x400);
         return;
     case 40:
-        if (ctx->cmd->arg.b[0] != 0) {
+        cmd = ctx->cmd;
+        if (CB_066c(2) != 0) {
             lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
             g->unk8 = 0;
             g->phase = 0;
