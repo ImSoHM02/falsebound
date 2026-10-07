@@ -225,6 +225,9 @@ s32 fn_800BA6C4(s32 side); /* recompute the marshal record at its displayed expe
 void fn_800BAA78(s32 side); /* experience catch-up: the monsters listed in BattleSide.unkD5 get experience to reach the lead monster's (BattleSide.unkD6), via fn_800BA474; they all drop to 0 hp if the lead is defeated */
 s32 fn_800BABB8(s32 side, s32 mon, s32 mode, s32 mask); /* pick one target out of mask: mode 0 = the monster itself half the time, else a random monster of the same side; 3 = a random monster of the other side; other modes return mask unchanged; 0 if mask is empty */
 s32 fn_800BAD14(s32 op, s32 a, s32 b); /* comparison selected by op: 0 <, 1 <=, 2 ==, 3 !=, 4 >=, 5 >, 6 always */
+s32 fn_800BB224(void); /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done) */
+s32 fn_800BB2BC(void); /* AI: 1 in 6 chance to switch BattleState.phase to 0xB (1 = done) */
+s32 fn_800BB354(s32 side, s32 mon); /* AI: look through the monster's skill cards (not heal-only or revive types), 1 in 3 chance for each usable one to be chosen: sets the target mask (BattleState.unk3D8), the skill slot and phase 0x12; 1 if one was chosen */
 s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref); /* monster filter: the monsters of mask whose stat (mode & 0x7F: 0 hp percent, 1 attack, 2 defence, 3 rating, 4 status effects (the number of each active status), 5 energy) passes fn_800BAD14(op, stat, ref); with mode bit 7 only the single best one (ref follows) */
 
 #endif /* GAME_EFFECT_H */

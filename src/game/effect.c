@@ -117,6 +117,77 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800BB354 */
+s32 fn_800BB354(s32 side, s32 mon)
+{
+    const SkillDef* def;
+    BattleState* b = &lbl_801BF7E0;
+    MonsterStats* st = &b->side[side].monster[mon].slot->stats;
+    s32 own = 0xFF << (side * 8);
+    s32 i;
+    s32 targets;
+    s32 excluded;
+    s32 pick;
+
+    for (i = 0; i < 3; i++) {
+        targets = fn_800B7A00(side, mon, st->skill[i].id, &excluded);
+        if (targets == 0 || st->skill[i].uses == 0) {
+            continue;
+        }
+        def = fn_800A5660(st->skill[i].id);
+        if (def == NULL) {
+            continue;
+        }
+        switch (def->effect) {
+        case 0:
+        case 1:
+        case 6:
+            continue;
+        case 3:
+            if ((targets & own) != 0 && def->value2 == 0) {
+                continue;
+            }
+            break;
+        }
+        if ((s32) (3.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+            pick = fn_800BABB8(side, mon, def->target_mode, targets);
+            b->unk3D8 = pick;
+            b->unk3E8 = excluded & ~pick;
+            b->skill_slot = i;
+            b->banner = 2;
+            b->timer = 0xA;
+            b->phase = 0x12;
+            b->unk404[0] = def->effect + 0x45;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* @fn fn_800BB2BC */
+s32 fn_800BB2BC(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if ((s32) (6.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+        b->phase = 0xB;
+        return 1;
+    }
+    return 0;
+}
+
+/* @fn fn_800BB224 */
+s32 fn_800BB224(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if ((s32) (10.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+        b->phase = 0xC;
+        return 1;
+    }
+    return 0;
+}
+
 /* @fn fn_800BADC0 */
 s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
 {
