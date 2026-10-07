@@ -23,6 +23,7 @@
 #include <game/light.h>
 #include <game/camera.h>
 #include <game/game.h>
+#include <game/sys_init.h>
 #include <game/sound_if.h>
 #include <game/unit_8009C110.h>
 
@@ -45,6 +46,241 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
+
+/* Bonus skill card per debug level (fn_8009E22C(2)), handed to fn_800A7F74 by the enter and ranking handlers. */
+static const u8 lbl_8017AAAC[5] = { 0x63, 0x50, 0x3C, 0x1E, 0x01 };
+
+/* The two variants of the second row of page 0: the ranking mode shows "challenge", the normal one "sortie". */
+static const CardMenuRow lbl_8017AAC0[2] = {
+    { 0x1000, 1, 0xA, 0, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57", 0x51, 0 },
+    { 0x0400, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 },
+};
+
+void fn_800CA068(int arg)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int rank_mode;
+    int fail;
+    int i;
+
+    if (arg >= 0) {
+        rank_mode = (arg >> 7) & 1;
+        fail = 0;
+        if (rank_mode != 0) {
+            int dv = fn_8009E22C(2);
+
+            if (dv >= 0 && dv < 5) {
+                fn_800A7F74(lbl_8017AAAC[dv]);
+            } else {
+                fn_800A7F74(-1);
+                fail = 1;
+            }
+        }
+        m->mode[0] = 0;
+        m->side = (arg & 0xF) != 0;
+        m->mode[1] = 8;
+        for (i = 0; i < 11; i++) {
+            m->unk134C[i] = 0;
+        }
+        for (i = 0; i < ROSTER_COUNT; i++) {
+            m->list[i] = i;
+        }
+        m->unit_view = 0;
+        m->unk1459_b6 = rank_mode;
+        m->unk1459_b5 = 0;
+        m->hint_view = 0;
+        m->unk1443 = 2;
+        m->sel = 1;
+        m->cur = 0;
+        m->unk1446[0] = 0;
+        m->unk1446[1] = 4;
+        m->unk1446[2] = 0;
+        m->unk1449 = 0;
+        m->unk144A = 0;
+        m->unk144B = 0;
+        m->unk144C = 0;
+        m->unk144D = 0;
+        m->unk144E = 0;
+        m->unk1450 = 0;
+        m->unk1451 = 0x80;
+        m->unk1452 = 0;
+        m->unk1453 = 0;
+        m->unk1454 = 8;
+        m->unk1455 = 0;
+        m->unk1456 = 0;
+        m->unk1457 = 0;
+        m->unk1458 = 0;
+        m->hint_b3 = fail;
+        m->rect[0].x = 0x130;
+        m->rect[0].y = 0xB8;
+        m->rect[0].w = 0x48;
+        m->rect[0].h = 0x38;
+        m->rect[1].x = 0x1D;
+        m->rect[1].y = 0x78;
+        m->rect[1].w = 0x50;
+        m->rect[1].h = 0x50;
+        m->rect[4].x = 0x13D;
+        m->rect[4].y = 0x8D;
+        m->rect[4].w = 0xFE;
+        m->rect[4].h = 0x1B;
+        m->unk1438 = 0x1000;
+        m->unk143C = 0;
+        if (rank_mode != 0) {
+            lbl_8018C950[0][1] = lbl_8017AAC0[0];
+        } else {
+            lbl_8018C950[0][1] = lbl_8017AAC0[1];
+        }
+        fn_800AE578(0);
+        for (i = 0; i < 3; i++) {
+            fn_8009BC54(fn_800AE52C(0, i), 0x270F);
+        }
+        fn_800C9DB0();
+        fn_800C9B08();
+    } else {
+        m->unk1459_b5 = 1;
+    }
+    fn_800AEE20(0);
+}
+
+void fn_800C9DB0(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int i;
+    int n;
+    int j;
+
+    n = fn_800A52C0();
+    if (!m->unk1459_b6 && m->side == 0) {
+        m->unk1432 = fn_800A53D0();
+        m->unk1434 = fn_800A5348();
+        for (i = 0; i < 10; i++) {
+            if (fn_800A76B8(m->side, i) == 0) {
+                m->unk1432 &= ~(1 << i);
+            }
+        }
+        m->unk1434 = m->unk1434 & m->unk1432;
+    } else {
+        n = 0;
+        m->unk1432 = 0;
+        for (i = 0; i < 10; i++) {
+            if (fn_800A76B8(m->side, i) != 0) {
+                n++;
+                m->unk1432 |= 1 << i;
+            }
+        }
+        if (m->unk1459_b6) {
+            n = 1;
+            m->unk1434 = 0;
+        } else {
+            m->unk1434 = m->unk1432;
+        }
+    }
+    m->unk1456 = n;
+    m->unk1436 = m->unk1434;
+    if (!m->unk1459_b6) {
+        for (i = 0; i < 10; i++) {
+            if (m->unk1436 & (1 << i)) {
+                n--;
+            }
+        }
+        for (i = 0; n > 0 && i < 10; i++) {
+            if (fn_800A7300(m->side, i) < 8) {
+                int bit = 1 << i;
+
+                if ((m->unk1432 & bit) && !(m->unk1436 & bit)) {
+                    n--;
+                    m->unk1436 |= bit;
+                }
+            }
+        }
+        for (j = 0; j < 10; j++) {
+            fn_800A7228(m->side, j, 8);
+        }
+        for (j = 0; j < 8; j++) {
+            fn_800A69F4(m->side, j, 10, 1);
+        }
+    }
+}
+
+void fn_800C9CF8(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int n = 0;
+    int k;
+
+    for (k = 0; k < 10; k++) {
+        if (m->unk1436 & (1 << k)) {
+            fn_800A7228(m->side, k, n);
+            fn_800A69F4(m->side, n, k, 1);
+            n++;
+        }
+    }
+    while (n < 8) {
+        fn_800A69F4(m->side, n, 10, 1);
+        n++;
+    }
+}
+
+void fn_800C9B08(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int i;
+
+    fn_800A7124(7);
+    fn_800A70B8(7);
+    fn_800A7050(0);
+    for (i = 0; i < 3; i++) {
+        fn_80096FB8(fn_800AE52C(0, i), 1);
+    }
+    fn_8008FD14(1, 0xFF);
+    fn_8008FD14(5, 0xFF);
+    fn_8009005C(0, 2, 0);
+    fn_8009005C(0, 3, 0);
+    for (i = 0; i < 10; i++) {
+        Formation* f = fn_800A6A88(m->side, i);
+
+        if (f != NULL && f->marshal < MARSHAL_COUNT) {
+            fn_8009005C(5, f->marshal, f->marshal);
+        }
+    }
+    if (m->unk1459_b6) {
+        int k;
+
+        for (k = 0; k < 5; k++) {
+            RankEntry* e = fn_800A4F74(k);
+
+            if (e != NULL) {
+                fn_8009005C(5, e->marshal_id, e->marshal_id);
+            }
+        }
+    }
+    if (lbl_8018AD90.mode != 0) {
+        fn_80090724(0, game_arena_base + 0xB68000);
+    } else {
+        for (i = 0; i < ROSTER_COUNT; i++) {
+            fn_8009005C(1, i, fn_800A5580(i));
+        }
+        fn_8009005C(1, i, 0x378);
+    }
+    fn_800C85A4();
+    fn_800C8448();
+    fn_800ACC30(0, -1, -1, -1, -1);
+    fn_800ACC30(1, -1, -1, -1, -1);
+    fn_800ACC30(2, -1, -1, -1, -1);
+    fn_800AC5FC(0, -1, -1, -1);
+    fn_800AA4B0();
+}
+
+void fn_800C9AA4(void)
+{
+    fn_8008FD14(0, 2);
+    fn_8008FD14(0, 3);
+    fn_8008FD14(1, 0xFF);
+    fn_8008FD14(5, 0xFF);
+    if (!lbl_801BFC00.unk1459_b6) {
+        fn_800C9CF8();
+    }
+}
 
 void fn_800C8664(void)
 {
@@ -165,7 +401,7 @@ void fn_800C8664(void)
                                 m->unk1458 = 0xFF;
                                 m->unk1436 = 1 << m->cur;
                                 fn_800C9CF8();
-                                m->unk1374 = 0;
+                                m->unk134C[10] = 0;
                                 m->mode[0] = 8;
                                 break;
                             case 0x800:
@@ -638,7 +874,6 @@ void fn_800C8664(void)
                 }
                 break;
             case 10: {
-                static const u8 lbl_8017AAAC[5] = { 0x63, 0x50, 0x3C, 0x1E, 0x01 };
                 int lim = 7;
                 int idx;
 
@@ -648,7 +883,7 @@ void fn_800C8664(void)
                 m->unk134C[m->unk1457] = fn_800AE6AC(0);
                 idx = m->unk1457;
                 m->unk1457 = idx + 1;
-                m->unk1374 = m->unk1374 + m->unk134C[idx];
+                m->unk134C[10] = m->unk134C[10] + m->unk134C[idx];
                 if (m->unk1457 < lim) {
                     if (m->side == fn_800AE69C()) {
                         m->mode[0] = 8;
@@ -668,7 +903,7 @@ void fn_800C8664(void)
                     e.monster[2].level = as->monster[2].stats.level;
                     e.marshal_id = f->marshal;
                     e.marshal_level = as->marshal.level;
-                    e.score = m->unk1374;
+                    e.score = m->unk134C[10];
                     e.unkC = 0;
                     m->unk1458 = fn_800A4FA0(&e);
                 } else {
