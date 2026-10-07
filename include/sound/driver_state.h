@@ -21,7 +21,9 @@
 #ifndef SOUND_DRIVER_STATE_H
 #define SOUND_DRIVER_STATE_H
 
+#include <dolphin/ar.h>
 #include <dolphin/ax.h>
+#include <dolphin/dvd.h>
 #include <dolphin/types.h>
 
 #ifdef __cplusplus
@@ -211,26 +213,36 @@ typedef struct SndState {
     /* 0x31640 */ u8 pad31640[0x40];
     /* 0x31680 */ SndStream stream[6];
     /* 0x31C08 */ SndGroup group[8];
-    /* 0x31F48 */ u8 pad31F48[0x10C];
+    /* 0x31F48 */ u8 pad31F48[4];
+    /* 0x31F4C */ DVDFileInfo grp_pack_file;   /* sd_intr/grp.pac, the header read by fn_800E2380 */
+    /* 0x31F88 */ DVDFileInfo str_pack_file;   /* sd_strm/str.pac */
+    /* 0x31FC4 */ u8 pad31FC4[0x3C];
+    /* 0x32000 */ s32 grp_header_ready;        /* set by the read callbacks of fn_800E2380 */
+    /* 0x32004 */ s32 str_header_ready;
+    /* 0x32008 */ u8 pad32008[0x4C];
     /* 0x32054 */ u32 ev_head;     /* event queue: next entry to hand out */
     /* 0x32058 */ u32 ev_tail;     /* next free entry (32 entries, wraps with & 0x1F) */
     /* 0x3205C */ s32 ev_stream;   /* stream of the event being handled, -1 none */
-    /* 0x32060 */ u8 pad32060[4];
+    /* 0x32060 */ s32 xfer;       /* bytes of the current stream read (see fn_800E1B44) */
     /* 0x32064 */ SndStreamReq req[6];
     /* 0x32184 */ SndEvent event[32];
-    /* 0x32404 */ u8 pad32404[0x3C];
+    /* 0x32404 */ DVDFileInfo stream_file;   /* the file of the stream read in progress (str.pac entry) */
     /* 0x32440 */ u32 f32440;
     /* 0x32444 */ u32 f32444;
     /* 0x32448 */ u32 f32448;
     /* 0x3244C */ SndGroupReq greq[16];  /* pending bank loads (head f32440, tail f32444, busy f32448) */
-    /* 0x3250C */ u8 pad3250C[0x9C];
+    /* 0x3250C */ DVDFileInfo group_file;     /* grp.pac, bank loads of fn_800E1714 */
+    /* 0x32548 */ u8 pad32548[0x20];
+    /* 0x32568 */ ARQRequest arq_stream;       /* stream data to ARAM */
+    /* 0x32588 */ ARQRequest arq_group;        /* bank data to ARAM */
     /* 0x325A8 */ u32 aram_chunk;
     /* 0x325AC */ s32 f325AC;
     /* 0x325B0 */ s32 f325B0;
     /* 0x325B4 */ s32 volume_b;
     /* 0x325B8 */ s32 volume_a;
     /* 0x325BC */ s32 volume_c;
-    /* 0x325C0 */ u8 pad325C0[8];
+    /* 0x325C0 */ u32 busy_flags;  /* 2: a stream read is in flight, 4: a bank read is in flight (cleared by the callbacks) */
+    /* 0x325C4 */ u8 pad325C4[4];
     /* 0x325C8 */ s32 stereo;
     /* 0x325CC */ u8 pad325CC[0x434];
     /* 0x32A00 */ u32 seed;
@@ -251,6 +263,7 @@ typedef struct SndEventRow { u8 pad[0x32184]; SndEvent e; } SndEventRow;
 /* The same view starting at g_sd + 0x30000 (the address is formed as base + i * stride + 0x30000). */
 typedef struct SndVoiceTail { u8 pad[0x640]; SndVoice v; } SndVoiceTail;
 typedef struct SndBankRow { u8 pad[0x540]; SndGroupBank b; } SndBankRow;
+typedef struct SndStreamTail { u8 pad[0x1680]; SndStream s; } SndStreamTail;
 typedef struct SndGroupTail { u8 pad[0x1C08]; SndGroup g; } SndGroupTail;
 typedef struct SndGreqTail { u8 pad[0x244C]; SndGroupReq r; } SndGreqTail;
 #define SND_TAIL(T, i, stride) ((T*)((char*)g_sd + 0x30000 + (i) * (stride)))
