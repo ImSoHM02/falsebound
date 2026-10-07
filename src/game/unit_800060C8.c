@@ -106,6 +106,56 @@ typedef struct StageRec_b0b4 {
     StageEnv_b0b4 env[3];
 } StageRec_b0b4;
 
+void fn_8001C464(void)
+{
+    MapScene* g = &g_map;
+    u8* kb = (u8*) g_map_light_keys;
+    MapLightKey* kp = g_map_light_keys[0];
+    MapLightState* l = g_map_lights;
+    MapLightDesc* dd = g_map_light_descs;
+    MapLightKey* kk;
+    u8 hour = g->hour;
+    int off = 0;
+    int slot;
+    int i;
+    int k;
+
+    for (i = 0; i < 3; i++) {
+        kk = kp;
+        for (k = 0; k < 3; k++) {
+            if (hour >= kk->time[0] && hour < kk->time[2]) {
+                l->key = k;
+                break;
+            }
+            l->key = 2;
+            kk += 3;
+        }
+        kp++;
+        l->time[0] = kb[9 + (l->key * 0x60 + off)];
+        l->time[1] = kb[0xA + (l->key * 0x60 + off)];
+        l->time[2] = kb[0xB + (l->key * 0x60 + off)];
+        l->flags = *(s32*) (kb + l->key * 0x60 + off + 0xC);
+        l->rgbf[0] = kb[l->key * 0x60 + off + 0x10];
+        l->rgbf[1] = kb[l->key * 0x60 + off + 0x11];
+        l->rgbf[2] = kb[l->key * 0x60 + off + 0x12];
+        l->rgb_step[0] = l->rgb_step[1] = l->rgb_step[2] = l->pos_step[0] = l->pos_step[1] = l->pos_step[2] = 0.0f;
+        l->pos[0] = *(f32*) (kb + l->key * 0x60 + off + 0x14);
+        l->pos[1] = *(f32*) (kb + l->key * 0x60 + off + 0x18);
+        l->pos[2] = *(f32*) (kb + l->key * 0x60 + off + 0x1C);
+        off += 0x20;
+        l->desc.ref_br = *(f32*) ((u8*) dd + l->key * 0xC);
+        l->desc.ref_dist = *(f32*) ((u8*) dd + l->key * 0xC + 4);
+        l->desc.dist_func = *(u32*) ((u8*) dd + l->key * 0xC + 8);
+        l++;
+    }
+    fn_800A4A68(0, g_map_lights[0].flags, (GXColor*) g_map_lights[0].rgb);
+    fn_800A48BC(1, g_map_lights[1].flags, (GXColor*) g_map_lights[1].rgb, (Vec3*) g_map_lights[1].pos);
+    fn_800A46E4(2, g_map_lights[2].flags, (GXColor*) g_map_lights[2].rgb, (Vec3*) g_map_lights[2].pos, (HSD_LightPointDesc*) &g_map_lights[2].desc);
+    for (slot = 4; slot < 8; slot++) {
+        fn_800A4B94(slot);
+    }
+}
+
 #define KEYB_b0b4 ((u8*) g_map_light_keys)
 /* Same as fn_8001BB30 for the first three lights of the map (ambient, directional, point): the key the light runs through is
  * picked by the clock, its colour, position and the point light parameters step toward the following key during the last
