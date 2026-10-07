@@ -578,3 +578,16 @@ Flags: `cflags_game_off_deferred` with the source in reverse address order. Evid
 - Original bugs kept: `fn_8000EEA4` reads `page` uninitialised when phase is 0xC..0xE and `info_kind != 2`; `fn_80010B28` side 1 writes the colour to `d` but draws the name with `c`; `fn_8001236C` uses a leftover loop counter in a threshold.
 - Tools: `build/cw/worker_tools/unit_800060C8/` (main checkout).
 
+### `game/unit_800CCF1C.c` (title menu, 14 functions, 5 exact, `.rodata`/`.bss` byte-identical, 2026-10-07)
+
+- Region D `-inline off,deferred` with descending source confirmed by the whole `.rodata`: function-scope `static const` tables and local aggregate templates in descending function order, then the float pool in ascending code order.
+- Struct parameters (`GameBlend`, `GameTevIn`, `GXColor`) are **by value** in the original: EABI passes a pointer to a caller-made copy, so every call site has its own 4-byte stack slot. Passing a call directly as the argument (`fn_8009F234(0)`) stores its result into that slot (`srwi r0,r3,16; sth`). Callees that pass the parameter on by address copy it into a local first, placed mid-function. Arguments containing calls evaluate right to left.
+- Locals get stack slots by size class, then declaration order (4-byte structs above 2-byte ones, large arrays highest); float conversion temps are highest.
+- `373.0f + 320.0f * k` fuses into `fmadds`; `f32 dx = 320.0f * k; ... 373.0f + dx` keeps `fmuls` + `fadds` (the original's form).
+- An `i + 1` counter in the original is a second induction variable (`for (i = 0, k = 1; i < 2; i++, k++)` with `(f32) k`); `(f32)(i + 1)` recomputes it.
+- `(v << 14) / 128` (not `v << 7`) feeds the sine call; writing `a | 0x80808000` inline in each call puts the `oris`/`ori` after the preceding `bl`.
+- One reused `int t` for load, decrement and clamp matches the loop's register allocation; `x < 0x80 ? x : 0x80` and `x > 0 ? x : 0` are the original clamp idioms.
+- `.bss` with three or more statics: they must be `static` for MWCC to address them as base + offset from the first; globals or one struct give separate `lis`/`addi`. Source definition order `TitleState, s32, s32, u8*` lays them out 0x1080, 0x1084, 0x1088, 0x108C. `symbols.txt` has 0x801D1084 as one 8-byte object; it is two `s32`.
+- Data placement: this unit's `.rodata` ends at 0x8017AF80. `lbl_8017AF80` (26 packed `u16` script offsets) and `lbl_8017AFE8` (0x60D0 bytes of script bytes) belong to a separate data-only unit (0x8017AF80-0x801810B8) read by `unit_800CFFBC.c`.
+- Tools: `build/cw/worker_tools/title_*.py` and `title_README.txt` (main checkout).
+
