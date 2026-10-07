@@ -68,16 +68,18 @@ static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 /* @@BLOCK_80024008@@ fn_80024008..fn_80025724 and their file-scope helpers go below this line, highest address first. */
 
 #include <game/unit_8009C110.h>
-#include <game/pad.h>
 void fn_8001CFEC(void);
 void fn_8002066C(void);
 void fn_8001C97C(void);
 void fn_8001BE54(void);
 void fn_8001BB30(void);
 void fn_8001B0B4(void);
-void fn_8001B638(int a, int b, int c);
+void fn_8001B638(int row, int icon, u16 msg);
 void fn_8001B6FC(void);
 void fn_80024008(void);
+void fn_800240F0(void);
+void fn_800240F4(void);
+void fn_8002478C(void);
 void fn_80025174(void);
 
 /* A transform record or field of the map scene / a unit seen at a byte offset. */
@@ -122,7 +124,7 @@ void fn_80025174(void)
             count = g->enemy_units;
         }
         for (i = 0; i < count; i++) {
-            *(Vec*) ((u8*) &g_map_units[side][i] + 0x29C) = *(Vec*) &g_map_units[side][i].x;
+            *(Vec*) ((u8*) &g_map_units[side][i] + 0x29C) = g_map_units[side][i].pos;
             *(Vec*) ((u8*) &g_map_units[side][i] + 0xB0) = *(Vec*) ((u8*) &g_map_units[side][i] + 0x29C);
             *(f32*) ((u8*) &g_map_units[side][i] + 0xB4) = 0.0f;
             fn_8002D210((HudXform*) g_map_units[side][i].unk68);
@@ -133,7 +135,7 @@ void fn_80025174(void)
         }
     }
     for (i = 0; i < g->node_count; i++) {
-        *(Vec*) ((u8*) &g_map_units[2][i] + 0xB0) = *(Vec*) &g_map_units[2][i].x;
+        *(Vec*) ((u8*) &g_map_units[2][i] + 0xB0) = g_map_units[2][i].pos;
         *(f32*) ((u8*) &g_map_units[2][i] + 0xB4) = 0.0f;
         fn_8002D210((HudXform*) g_map_units[2][i].unk68);
     }
@@ -246,8 +248,8 @@ void fn_8002478C(void)
     if (TestBit(g->menu_state, 0)) {
         fn_8000BBA8();
     }
-    if (TestBit(*(u32*) (g->unk103C + 0x4C), 0)) {
-        fn_800269FC((HudMsgRef*) (g->unk103C + 0x4C));
+    if (TestBit(g->unk1088, 0)) {
+        fn_800269FC((HudMsgRef*) &g->unk1088);
     }
     if (TestBit(lbl_80190CF4[1 - lbl_80190DA4].flags, 0x1F)) {
         fn_8001B6FC();
@@ -435,8 +437,8 @@ void fn_8002478C(void)
     if (TestBit(g->popup[1].flags, 0)) {
         fn_80015464();
     }
-    if (TestBit(((HubFade*) g->unk29C)->flags, 0)) {
-        fn_8002ACF0((HubFade*) g->unk29C);
+    if (TestBit(g->fade_flags, 0)) {
+        fn_8002ACF0((HubFade*) &g->fade_flags);
     }
     if (TestBit(g->popup[0].flags, 0)) {
         fn_80014D94();
@@ -478,7 +480,7 @@ void fn_800240F4(void)
         fn_800079D4();
         if (TestBit(g->flags, 0xA)) {
             fn_8009E1F8(3, g->unk74);
-            fn_8009E1F8(7, g_map_nodes.layout[0xA0]);
+            fn_8009E1F8(7, g_map_lights[0].key);
             fn_8009D6D4(3, 0);
             return;
         }
