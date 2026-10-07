@@ -32,7 +32,7 @@ void fn_8009BE24(s32 index);
 void fn_8009F728(s32 arg);
 void fn_8009F5F4(void);
 void fn_800CAD98(void);
-void fn_8009005C(s32 a, s32 b, s32 c);
+s32 fn_8009005C(u8 kind, u8 sub, int id);
 void fn_8009D51C(s32 a, s32 b);
 
 void fn_8008F5A8(void)
