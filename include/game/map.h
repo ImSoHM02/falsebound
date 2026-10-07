@@ -114,6 +114,12 @@ GAME_STATIC_ASSERT(assert_MapNode_garrison, GAME_OFFSETOF(MapNode, garrison) == 
 GAME_STATIC_ASSERT(assert_MapNode_value, GAME_OFFSETOF(MapNode, value) == 0x22);
 GAME_STATIC_ASSERT(assert_MapNode_shop, GAME_OFFSETOF(MapNode, shop) == 0x26);
 
+/* The base records and the script layout behind them (the object at 0x801958A8, 0x484 bytes; MapScene + 0x7628). */
+typedef struct MapNodes {
+    MapNode node[MAP_NODE_COUNT];
+    u8 layout[0x484 - MAP_NODE_COUNT * MAP_NODE_SIZE];
+} MapNodes;
+
 /*
  * A map object: a unit (groups 0 and 1) or a base (group 2). 0x320 bytes,
  * 24 of them at 0x80190DA8 (3 groups of 8, MAP_GROUP_STRIDE apart).
@@ -172,7 +178,9 @@ typedef struct MapUnit {
     /* 0x2AB */ u8 spark_alpha;    /* alpha of the terrain spark emitter of this unit, stepped toward 0x20/0x80 (fn_80006C80) */
     /* 0x2AC */ Mtx dust_view;     /* view matrix passed to the dust billboards (fn_80029EA4) */
     /* 0x2DC */ f32 dust_scale[3]; /* grows toward 3.0 in steps of 0.2 while the unit is on the map */
-    /* 0x2E8 */ u8 unk2E8[0x1B];
+    /* 0x2E8 */ u8 unk2E8[0xC];
+    /* 0x2F4 */ Vec head;         /* point above the unit the HUD markers are placed at (fn_80017780) */
+    /* 0x300 */ u8 unk300[3];
     /* 0x303 */ u8 dust_alpha;     /* 0x30 when garrisoned, otherwise stepped down to 0 */
     /* 0x304 */ u8 unk304[0xC];
     /* 0x310 */ f32 push_x;        /* collision push-out target (fn_800060C8) */

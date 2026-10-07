@@ -29,10 +29,12 @@
  */
 extern MapScene lbl_8018E280;
 extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
+extern MapNodes lbl_801958A8;
 extern MapCamera lbl_80195D2C;
 extern MapPadSnap lbl_80195DB0;
 #define g_map lbl_8018E280
 #define g_map_units lbl_80190DA8
+#define g_map_nodes lbl_801958A8
 #define g_map_camera lbl_80195D2C
 #define g_map_pad lbl_80195DB0
 
@@ -94,13 +96,17 @@ int fn_800168E0(int side, int unit, int amount);
 u16 fn_80016A48(void);
 void fn_80016B04(void);
 void fn_8001C74C(void);
+void fn_80017780(int mode, u8 side, u8 unit, const char* text);
+int fn_800178B8(int kind, int base);
+int fn_80017A6C(int side, int unit);
+void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step);
+void fn_800170C0(void);
 
 /* Functions of other units. */
 int fn_800D02FC(void);
 void fn_800D3480(void);
 void fn_800D34AC(int a);
 u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
-void fn_800178B8(int side, int base);
 void fn_800AE710(int side, int idx);
 void fn_800AEE20(int a);
 void fn_800AEDA0(void);

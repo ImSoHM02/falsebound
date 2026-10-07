@@ -29,7 +29,7 @@
  */
 MapPadSnap lbl_80195DB0;
 MapCamera lbl_80195D2C;
-u8 lbl_801958A8[0x484];                              /* MapNode[8] and the script layout */
+MapNodes lbl_801958A8;
 MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE];
 u32 lbl_80190DA4;
 HudPanel lbl_80190CF4[2];                         /* the two menu panels the unit info window flips between (HudPanel, 0x58 bytes each) */
@@ -59,6 +59,97 @@ typedef struct VecRing8 {
 } VecRing8;
 
 /* @@NEXT_BATCH_ABOVE@@ */
+
+/* A unit that reached its base moves into it: it is added to the garrison list, put on the base position and hidden. */
+int fn_80017A6C(int side, int unit)
+{
+    MapUnit* u = &g_map_units[side][unit];
+    MapNode* node;
+    int slot = unit + side * 8;
+
+    node = node_of(&g_map_units[2][u->base]);
+    NODE_AT(node, node->garrison_count)->garrison[0] = unit;
+    node_of(&g_map_units[2][u->base])->garrison_count++;
+    u->z = g_map_units[2][u->base].z;
+    u->x = g_map_units[2][u->base].x;
+    u->y = g_map_units[2][u->base].y;
+    u->target_z = g_map_units[2][u->base].z;
+    u->target_x = g_map_units[2][u->base].x;
+    u->target_y = g_map_units[2][u->base].y;
+    fn_80096B38(slot, 4);
+    g_map_units[side][unit].flags &= ~1;
+    fn_80096FB8(slot, 0);
+    return 1;
+}
+
+/* An event at base `base` (kind 1: it can't be taken, otherwise the base is captured and its gold and skill prize are paid out,
+ * or the prize was already taken): opens message window 1. Returns 1 when the prize was paid out. */
+int fn_800178B8(int kind, int base)
+{
+    MapScene* g = &g_map;
+
+    if (kind == 1) {
+        fn_800CA714(0x9008);
+        g->popup[1].flags |= 1;
+        g->flags |= 1;
+        lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 0x4000;
+        g->popup[1].mode = 3;
+        g->popup[1].id[2] = base;
+        return 0;
+    }
+    if (!TestBit(g->player_node_mask, base)) {
+        fn_800CA714(0x9007);
+        g->popup[1].flags |= 1;
+        g->flags |= 1;
+        lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 0x4000;
+        g->popup[1].mode = 1;
+        g->popup[1].value = g_map_nodes.node[base].value;
+        g->gold += g_map_nodes.node[base].value;
+        g->popup[1].id[0] = g_map_nodes.node[base].unk24;
+        if (g_map_nodes.node[base].unk24 < 0x3D) {
+            fn_800A6EBC(g_map_nodes.node[base].unk24);
+        }
+        g->popup[1].id[2] = base;
+        g->player_node_mask |= 1 << base;
+        return 1;
+    }
+    fn_800CA714(0x9007);
+    g->popup[1].flags |= 1;
+    g->flags |= 1;
+    lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+    g->popup[1].flags |= 0x4000;
+    g->popup[1].mode = 2;
+    g->popup[1].id[2] = base;
+    return 0;
+}
+
+/* Draws a marker (and text) over a unit or base on the screen. mode 0 is the plain flag, 1 blinks. */
+void fn_80017780(int mode, u8 side, u8 unit, const char* text)
+{
+    MapUnit* u;
+    Vec screen;
+    u32 frame;
+    int icon;
+
+    frame = fn_8009D960();
+    u = &g_map_units[side][unit];
+    fn_8002D188(&u->head, &screen);
+    if (TestBit(u->flags, 0)) {
+        if (mode == 0) {
+            icon = 0x3C;
+        } else if (mode == 1) {
+            if (frame % 10 < 5) {
+                icon = 0x2A;
+            } else {
+                icon = 0x32;
+            }
+        }
+        fn_800ABB84(icon, (320.0f + screen.x) - 12.0f, (240.0f - screen.y) - 12.0f, 24.0f, 24.0f, 0x80);
+        fn_800AC410(0, 0x80, text, 320.0f + screen.x, 240.0f - screen.y, 18.0f, 18.0f, 4.0f);
+    }
+}
 
 /* Finds the units and bases under the pointer (the ones within its radius), fades their highlight in and out, tints the unit models
  * and records which one is pointed at; alpha limits and steps come from the caller. */
