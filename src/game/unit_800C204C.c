@@ -30,12 +30,65 @@ int (*lbl_8018CAD0[9])(const void*, const void*) = {
 
 #define CARD_ABS(x) ((x) >= 0 ? (x) : -(x))
 
-/* The first two objects of the unit's .rodata (0x8017A9E8, 0x2A bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
-const u16 lbl_8017A9E8[21] = { 0x18, 0x1A, 0x1D, 0x35, 0x1A, 0x2F, 0x06, 0x19, 0x7D, 0x5D, 0x19, 0x79, 0x69, 0x3C, 0x6A, 0x38, 0x1F, 0x29, 0x0A, 0x1F, 0x2A };
+/* The first two objects of the unit's .rodata (0x8017A9E8, a table of seven {monster, skill, result} fusion rules, 0x2A bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
+const u16 lbl_8017A9E8[7][3] = {
+    { 0x18, 0x1A, 0x1D }, { 0x35, 0x1A, 0x2F }, { 0x06, 0x19, 0x7D }, { 0x5D, 0x19, 0x79 }, { 0x69, 0x3C, 0x6A }, { 0x38, 0x1F, 0x29 }, { 0x0A, 0x1F, 0x2A },
+};
 const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 20.0f, 0.0f, -20.0f } };
 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
+
+int fn_800C798C(int formation, int slot, int inv)
+{
+    CardMenu* m = &lbl_801BFC00;
+    Formation* f = fn_800A6A88(m->side, formation);
+    int skill = fn_800A7000(inv);
+    u8* pm;
+    int id;
+    MonsterRoster* roster;
+    int i;
+    int k;
+    MonsterRoster* nr;
+
+    if (f == NULL) {
+        return 0;
+    }
+    if (skill < 0 || skill >= SKILL_COUNT) {
+        return 0;
+    }
+    pm = (u8*) f + slot;
+    id = pm[1];
+    roster = fn_800A6C94(m->side, id);
+    if (roster == NULL) {
+        return 0;
+    }
+    for (i = 0; i < 7; i++) {
+        if (id == lbl_8017A9E8[i][0] && skill == lbl_8017A9E8[i][1]) {
+            break;
+        }
+    }
+    if (i >= 7) {
+        return 0;
+    }
+    fn_800A73AC(m->side, id, ROSTER_UNASSIGNED);
+    fn_800A7770(m->side, id, 0);
+    for (k = 0; k < 3; k++) {
+        if (fn_800A6EBC(roster->skill[k].id) != 0) {
+            roster->skill[k].id = SKILL_NONE;
+            roster->skill[k].uses = 0;
+        }
+    }
+    id = lbl_8017A9E8[i][2];
+    pm[1] = id;
+    fn_800A7770(m->side, id, 1);
+    fn_800A73AC(m->side, id, formation);
+    nr = fn_800A6C94(m->side, id);
+    fn_800A63AC(roster->exp, fn_800A58D4(id), nr);
+    fn_800C770C(formation, slot);
+    fn_800A6F10(inv, SKILL_NONE);
+    return fn_800C7C78(formation, slot);
+}
 
 int fn_800C782C(int formation)
 {

@@ -107,9 +107,9 @@ GAME_STATIC_ASSERT(assert_CardMenu_unk143C, GAME_OFFSETOF(CardMenu, unk143C) == 
 GAME_STATIC_ASSERT(assert_CardMenu_mode, GAME_OFFSETOF(CardMenu, mode) == 0x1440);
 GAME_STATIC_ASSERT(assert_CardMenu_unk1456, GAME_OFFSETOF(CardMenu, unk1456) == 0x1456);
 
-/* Constants the code reads out of .rodata: a table of u16 (0x8017A9E8) and the three point markers of fn_800C6A14 (0x8017AA14). */
+/* Constants the code reads out of .rodata: the fusion rule table (0x8017A9E8) and the three point markers of fn_800C6A14 (0x8017AA14). */
 extern int (*lbl_8018CAD0[9])(const void*, const void*);
-extern const u16 lbl_8017A9E8[21];
+extern const u16 lbl_8017A9E8[7][3]; /* fusion rules: {monster id, skill id, result monster id} */
 extern const Vec lbl_8017AA14[3];
 extern CardMenu lbl_801BFC00;
 extern CardMenuRow lbl_8018C950[CARD_MENU_PAGES][CARD_MENU_ROWS];
@@ -155,6 +155,8 @@ int fn_800C7604(const void* pa, const void* pb);
 void fn_800C76D0(void);
 void fn_800C770C(int formation, int slot);
 int fn_800C782C(int formation);
+int fn_800C798C(int formation, int slot, int inv);
+int fn_800C7C78(int formation, int slot);
 int fn_800C7570(const void* pa, const void* pb);
 int fn_800C6E80(const void* pa, const void* pb);
 int fn_800C6FDC(const void* pa, const void* pb);
