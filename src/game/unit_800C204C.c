@@ -37,6 +37,46 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+int fn_800C782C(int formation)
+{
+    CardMenu* m = &lbl_801BFC00;
+    Formation* f;
+    MarshalStats lv;
+    MonsterStats* p;
+    const MarshalDef* def;
+    MarshalRec* rec;
+    int i;
+
+    f = fn_800A6A88(m->side, formation);
+    if (f == NULL) {
+        return 0;
+    }
+    def = fn_800A568C(f->marshal);
+    rec = fn_800A6BF0(m->side, formation);
+    if (rec == NULL || def == NULL) {
+        return 0;
+    }
+    fn_800A5958(1, def, rec, &lv);
+    for (i = 0, p = m->stats; i < ROSTER_COUNT; i++, p++) {
+        const MonsterDef* md = fn_800A58D4(i);
+
+        fn_800A5CFC(1, m->side, def, rec, &lv.level, md, fn_800A6C94(m->side, i), p);
+    }
+    fn_800C76D0();
+    for (i = 0; i < 3; i++) {
+        fn_800C770C(formation, i);
+    }
+    m->rect[2].y = 0x15A;
+    m->rect[2].w = 0x50;
+    m->rect[2].x = m->sel * 0x57 + 0x1D;
+    m->rect[2].h = 0x50;
+    m->rect[3].x = 0x16;
+    m->rect[3].y = m->unk144C * 0x1C + 0xFE;
+    m->rect[3].w = 0x10C;
+    m->rect[3].h = 0x20;
+    return 1;
+}
+
 void fn_800C770C(int formation, int slot)
 {
     CardMenu* m = &lbl_801BFC00;

@@ -154,6 +154,7 @@ void fn_800C6D3C(void);
 int fn_800C7604(const void* pa, const void* pb);
 void fn_800C76D0(void);
 void fn_800C770C(int formation, int slot);
+int fn_800C782C(int formation);
 int fn_800C7570(const void* pa, const void* pb);
 int fn_800C6E80(const void* pa, const void* pb);
 int fn_800C6FDC(const void* pa, const void* pb);
