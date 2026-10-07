@@ -51,6 +51,7 @@ typedef struct BarPrim {
 /* Clamp helpers the HUD code expanded inline (the second evaluation of the inner expression is not shared). */
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define EFFECT_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define EFFECT_MAX0(x) ((x) & ((-(x) & ~(x)) >> 31))
 
 typedef struct BattleStatusTint {
     u8 blend;  /* blend mode of fn_8009590C */
@@ -107,6 +108,491 @@ static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B5730 */
+s32 fn_800B5730(s32 side, s32 mon, s32 mask)
+{
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = lbl_801BF7E0.unk3E8;
+    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+        fn_800B9A90(3, side, mon);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B56B0(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B55C4 */
+s32 fn_800B55C4(s32 side, s32 mon, s32 mask)
+{
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = lbl_801BF7E0.unk3E8;
+    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+        fn_800B9A90(3, side, mon);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B5544(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B5458 */
+s32 fn_800B5458(s32 side, s32 mon, s32 mask)
+{
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = lbl_801BF7E0.unk3E8;
+    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+        fn_800B9A90(3, side, mon);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B53D8(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B56B0 */
+void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    ArmySlotMonster* ts;
+    const MonsterDef* def;
+    s32 v;
+
+    def = b->side[side].monster[mon].slot->def;
+    ts = b->side[tside].monster[tmon].slot;
+
+    if (def->fx.eff_up != 0) {
+        ts->stats.atk = EFFECT_MIN(ts->stats.atk + def->fx.eff_val, 9999);
+        return;
+    }
+    v = ts->stats.atk - def->fx.eff_val;
+    ts->stats.atk = EFFECT_MAX0(v);
+}
+
+/* @fn fn_800B5544 */
+void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    ArmySlotMonster* ts;
+    const MonsterDef* def;
+
+    def = b->side[side].monster[mon].slot->def;
+    ts = b->side[tside].monster[tmon].slot;
+
+    if (def->fx.eff_up != 0) {
+        ts->stats.unk4 = EFFECT_MAX(ts->stats.unk4 - def->fx.eff_val, 1);
+        return;
+    }
+    ts->stats.unk4 = EFFECT_MIN(ts->stats.unk4 + def->fx.eff_val, 0xFF);
+}
+
+/* @fn fn_800B53D8 */
+void fn_800B53D8(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    const MonsterDef* def = b->side[side].monster[mon].slot->def;
+    BattleMonster* tm = &b->side[tside].monster[tmon];
+    s32 v;
+
+    if (def->fx.eff_up != 0) {
+        tm->energy = EFFECT_MIN(tm->energy + def->fx.eff_val, 12);
+        return;
+    }
+    v = tm->energy - def->fx.eff_val;
+    tm->energy = EFFECT_MAX0(v);
+}
+
+/* @fn fn_800B52E4 */
+s32 fn_800B52E4(s32 side, s32 mon, s32 mask)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = b->unk3E8;
+    if (fn_800A88F0(b->unk3F0) != 0) {
+        fn_800B99B0(side, mon, b->skill_slot);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B51C0(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B51C0 */
+void fn_800B51C0(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleMonster* am = &b->side[side].monster[mon];
+    BattleMonster* tm;
+    ArmySlotMonster* o;
+    const SkillDef* sk;
+    s32 heal;
+
+    sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
+    tm = &b->side[tside].monster[tmon];
+    o = tm->slot;
+    heal = (o->stats.hp_max * sk->value) / 100;
+    if (sk->category >= 5 && sk->category <= 9) {
+        heal += am->power;
+    }
+    fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
+    o->stats.hp = EFFECT_MIN(o->stats.hp + heal, o->stats.hp_max);
+    if (sk->sub_effect != 0) {
+        fn_800B81C0(tm, 8, 0);
+    }
+}
+
+/* @fn fn_800B50CC */
+s32 fn_800B50CC(s32 side, s32 mon, s32 mask)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = b->unk3E8;
+    if (fn_800A88F0(b->unk3F0) != 0) {
+        fn_800B99B0(side, mon, b->skill_slot);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B4F7C(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B4F7C */
+void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleMonster* am = &b->side[side].monster[mon];
+    BattleSide* tsd;
+    BattleMonster* tm;
+    ArmySlot* as;
+    ArmySlotMonster* o;
+    MonsterStats* st;
+    const SkillDef* sk;
+    const MonsterDef* def;
+    MonsterRoster* roster;
+    u32 heal;
+
+    sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
+    tsd = &b->side[tside];
+    as = fn_800A67E8(tside, tsd->army_slot);
+    tm = &tsd->monster[tmon];
+    o = tm->slot;
+    def = o->def;
+    st = &o->stats;
+    roster = o->roster;
+    heal = (u32) o->stats.hp_max >> 1;
+    if (o->stats.hp == 0) {
+        if (sk->category >= 5 && sk->category <= 9) {
+            heal += am->power;
+        }
+        fn_800B81C0(tm, 8, 0);
+        fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
+        fn_800A5CFC(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
+        st->hp = EFFECT_MIN((s32) heal, st->hp_max);
+        fn_800BA328(side, 500);
+    }
+}
+
+/* @fn fn_800B4E44 */
+s32 fn_800B4E44(s32 side, s32 mon, s32 mask)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 mask_copy;
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+    s32 r;
+
+    mask_copy = mask;
+    mask2 = b->unk3E8;
+    if (fn_800A88F0(b->unk3F0) != 0) {
+        r = fn_800A879C(b->unk3F0);
+        while (fn_800AE47C(&mask_copy, &tside, &tmon) != 0) {
+            fn_800B3C00(tside, tmon, r);
+        }
+        fn_800B99B0(side, mon, b->skill_slot);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B4A40(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B4A40 */
+void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleMonster* am = &b->side[side].monster[mon];
+    ArmySlotMonster* as = am->slot;
+    MonsterStats* st = &as->stats;
+    BattleMonster* tm;
+    ArmySlotMonster* ts;
+    const SkillDef* sk;
+    s32 power;
+    s32 dmg;
+    s32 mask;
+    s32 hi;
+    s32 lo;
+    s32 v;
+    s32 k;
+    s32 alive;
+    s32 r;
+    s32 share;
+    u16 rating;
+
+    sk = fn_800A5660(st->skill[b->skill_slot].id);
+    power = sk->value;
+    mask = 0;
+    tm = &b->side[tside].monster[tmon];
+    ts = tm->slot;
+    if (sk->category >= 5 && sk->category <= 9) {
+        power += am->power;
+    }
+    if (EFFECT_MAX0(power) < 0x2EE0) {
+        dmg = EFFECT_MAX0(power);
+    } else {
+        dmg = 0x2EE0;
+    }
+    dmg = dmg / 10 + (dmg * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
+    if (dmg < 0) {
+        dmg = 0;
+    }
+    switch (sk->sub_effect) {
+    case 0:
+        hi = (s32) sk->value2 >> 8;
+        lo = (u8) sk->value2;
+        r = fn_800B81C0(tm, hi, lo);
+        if (lo != 0 && r > 0) {
+            if (side != tside) {
+                fn_800BA328(side, 0xFA);
+            }
+            if (hi >= 4) {
+                mask = 1 << hi;
+            }
+        }
+        break;
+    case 6:
+        v = tm->energy - sk->value2;
+        tm->energy = EFFECT_MAX0(v);
+        break;
+    }
+    if ((tm->flags29 >> 3) & 1) {
+        dmg = dmg / 2;
+    }
+    fn_800AE1F0(4, fn_800AE52C(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
+    v = ts->stats.hp - dmg;
+    ts->stats.hp = EFFECT_MAX0(v);
+    fn_800BA328(side, dmg);
+    if (ts->stats.hp == 0) {
+        rating = ts->stats.rating;
+        alive = 0;
+        for (k = 0; k < 3; k++) {
+            if (fn_800B799C(side, k) != 0) {
+                alive++;
+            }
+        }
+        share = (s32) rating / alive;
+        if (st->level >= ts->stats.level) {
+            fn_800BA474(side, mon, 4);
+        } else {
+            fn_800BA474(side, mon, 8);
+        }
+        for (k = 0; k < 3; k++) {
+            if (fn_800B799C(side, k) != 0) {
+                fn_800BA474(side, k, share);
+            }
+        }
+        fn_800BA328(side, (ts->stats.rating * (tm->energy * 10 + 100)) / 100);
+        if (ts->stats.rating > st->rating) {
+            fn_800BA328(side, (ts->stats.rating - st->rating) * 10);
+        }
+        fn_800BA728(side, mon, 1, 1);
+        fn_800BA728(tside, tmon, 0, -1);
+        fn_800C0F48(tside, tmon, 4);
+    } else {
+        fn_800C0F48(tside, tmon, 2);
+    }
+    for (k = 4; k < 8; k++) {
+        if (mask & (1 << k)) {
+            fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+        }
+    }
+}
+
+/* @fn fn_800B494C */
+s32 fn_800B494C(s32 side, s32 mon, s32 mask)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = b->unk3E8;
+    if (fn_800A88F0(b->unk3F0) != 0) {
+        fn_800B99B0(side, mon, b->skill_slot);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B4854(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B4854 */
+void fn_800B4854(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    const SkillDef* sk;
+    s32 value;
+    s32 value2;
+    s32 k;
+    s32 r;
+
+    sk = fn_800A5660(b->side[side].monster[mon].slot->stats.skill[b->skill_slot].id);
+    value = sk->value;
+    value2 = sk->value2;
+    r = fn_800B81C0(&b->side[tside].monster[tmon], value, value2);
+    if (value2 != 0 && r > 0) {
+        if (side != tside) {
+            fn_800BA328(side, 0xFA);
+        }
+        for (k = 4; k < 8; k++) {
+            if (value & (1 << k)) {
+                fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+            }
+        }
+    }
+}
+
+/* @fn fn_800B4760 */
+s32 fn_800B4760(s32 side, s32 mon, s32 mask)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = b->unk3E8;
+    if (fn_800A88F0(b->unk3F0) != 0) {
+        fn_800B99B0(side, mon, b->skill_slot);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B44E4(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B44E4 */
+void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* sd = &b->side[side];
+    BattleMonster* am = &sd->monster[mon];
+    BattleMonster* tm;
+    ArmySlotMonster* ts;
+    const SkillDef* sk;
+    s32 power;
+    s32 mask;
+    s32 k;
+
+    sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
+    power = sk->value;
+    mask = 0;
+    tm = &b->side[tside].monster[tmon];
+    ts = tm->slot;
+    if (sk->category >= 5 && sk->category <= 9) {
+        power += am->power;
+    }
+    switch (sk->sub_effect) {
+    case 0: {
+        s32 hi = (s32) sk->value2 >> 8;
+        s32 lo = (u8) sk->value2;
+
+        s32 r = fn_800B81C0(tm, hi, lo);
+
+        if (lo != 0 && r > 0) {
+            if (side != tside) {
+                fn_800BA328(side, 0xFA);
+            }
+            if (hi >= 4) {
+                mask = 1 << hi;
+            }
+        }
+        break;
+    }
+    case 5:
+        for (k = 1; k <= 2; k++) {
+            s32 x = (mon + k) % 3;
+
+            if (fn_800B799C(side, x) != 0) {
+                ArmySlotMonster* o = sd->monster[x].slot;
+                s32 amount = (o->stats.hp * sk->value2) / 100;
+                s32 v;
+
+                power += amount / 2;
+                fn_800AE1F0(4, fn_800AE52C(side, x), amount, 0x14, 0xA, 0xA, 0xA);
+                v = o->stats.hp - amount;
+                o->stats.hp = v & ((-v & ~v) >> 31);
+            }
+        }
+        break;
+    case 6:
+        tm->energy = EFFECT_MIN(tm->energy + sk->value2, 12);
+        break;
+    }
+    ts->stats.atk = EFFECT_MIN(ts->stats.atk + power, 9999);
+    for (k = 4; k < 8; k++) {
+        if (mask & (1 << k)) {
+            fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+        }
+    }
+}
 
 /* @fn fn_800B43F0 */
 s32 fn_800B43F0(s32 side, s32 mon, s32 mask)

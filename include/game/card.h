@@ -64,6 +64,11 @@ typedef struct MonsterDef {
     /* 0x18 */ u16 size_z;        /* depth */
     /* 0x1A */ union {
         u8 unk1A[0x14];
+        struct {
+            u8 pad1A[0xF];
+            u8 eff_up;            /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 = subtracts (fn_800B53D8, fn_800B5544, fn_800B56B0) */
+            u16 eff_val;          /* 0x2A */
+        } fx;
         u16 anim_win[2][2];       /* battle: two windows {first, last} of animation frames (fn_800B3958 turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
     };
     /* 0x2E */ struct {

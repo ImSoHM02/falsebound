@@ -153,6 +153,28 @@ s32 fn_800B99B0(s32 side, s32 mon, s32 skill);
 s32 fn_800B4264(s32 side, s32 arg, s32 mon); /* fn_800B3FF8 for the summon variant fn_800B40A8 */
 void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon); /* debuff: lower the target's attack and energy by the skill's values */
 s32 fn_800B43F0(s32 side, s32 mon, s32 mask); /* debuff skill over a target mask; 0 while its effect module runs, 1 when done */
+void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon); /* buff/heal skill: raise the target's attack, or restore energy (sub effect 6), or drain the other two monsters' hp into the attack (5) */
+s32 fn_800B81C0(BattleMonster* m, s32 a, s32 b);
+void fn_800BA328(s32 side, s32 v);
+s32 fn_800B4760(s32 side, s32 mon, s32 mask); /* buff/heal skill over a target mask (fn_800B44E4 for each); 0 while its effect module runs, 1 when done */
+void fn_800B4854(s32 side, s32 mon, s32 tside, s32 tmon);
+s32 fn_800B494C(s32 side, s32 mon, s32 mask);
+void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon); /* damage skill: hp loss with a random spread, experience and score when the target falls */
+s32 fn_800B4E44(s32 side, s32 mon, s32 mask); /* damage skill wrapper (fn_800B4A40); while the effect module runs it plays animation mode r (fn_800B3C00) */
+void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon); /* revive skill: bring a defeated monster back with half its max hp */
+s32 fn_800B50CC(s32 side, s32 mon, s32 mask);
+void fn_800B51C0(s32 side, s32 mon, s32 tside, s32 tmon); /* heal skill: hp + max hp * value / 100 */
+s32 fn_800B52E4(s32 side, s32 mon, s32 mask);
+void fn_800BA474(s32 side, s32 mon, s32 v);
+void fn_800BA728(s32 side, s32 mon, s32 a, s32 b);
+void fn_800C0F48(s32 side, s32 mon, s32 v);
+void fn_800B53D8(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: add to or remove from the target's energy */
+s32 fn_800B5458(s32 side, s32 mon, s32 mask);
+void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's MonsterStats.unk4 */
+s32 fn_800B55C4(s32 side, s32 mon, s32 mask);
+void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's attack */
+s32 fn_800B5730(s32 side, s32 mon, s32 mask);
+s32 fn_800B9A90(s32 a, s32 side, s32 mon);
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
