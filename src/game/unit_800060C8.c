@@ -49,6 +49,134 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* The base status window (the base selected in the selection panel): its name, the empty garrison cells,
+ * the garrisoned units, and the comment text, each part appearing as stat_prog grows. */
+void fn_8001236C(int alpha)
+{
+    MapScene* g = &g_map;
+    GXColor d = { 0x80, 0x80, 0x80, 0x80 };
+    GXColor c = { 0x80, 0x80, 0x80, 0x80 };
+    Sprite2D spr;
+    f32 ys[7];
+    MapUnit* base;
+    int i;
+    int j;
+    int n;
+    u8 v;
+
+    i = 0;
+    base = &g_map_units[2][g->sel_unit];
+    spr.flags = 0x88000;
+    spr.draw_count = 0;
+    spr.blend = 0;
+    spr.u0 = 0.0f;
+    spr.v0 = 0.0f;
+    spr.u1 = 1.0f;
+    spr.v1 = 1.0f;
+    spr.color[0] = 0x80;
+    spr.color[1] = 0x80;
+    spr.color[2] = 0x80;
+    spr.color[3] = alpha;
+    spr.w = 56.0f;
+    spr.h = 40.0f;
+    c.a = d.a = alpha;
+    ys[0] = -240.0f + (f32) (g->stat_y + 0x2C);
+    ys[1] = -240.0f + (f32) (g->stat_y + 0x52);
+    ys[2] = -240.0f + (f32) (g->stat_y + 0x55);
+    ys[3] = -240.0f + (f32) (g->stat_y + 0x58);
+    ys[4] = -240.0f + (f32) (g->stat_y + 0xC6);
+    ys[5] = -240.0f + (f32) (g->stat_y + 0xC9);
+    ys[6] = -240.0f + (f32) (g->stat_y + 0xCC);
+    do {
+        g->stat_trail_pts[0].y = g->stat_trail_pts[1].y = ys[i];
+        if (ys[i] < 100.0f) {
+            fn_8002A048(&g->stat_trail);
+        }
+        i++;
+    } while (i < 7);
+    if (MENU_NODE(base)->owner == 0) {
+        d.r = 0x10;
+        d.g = 0x80;
+        d.b = 0x10;
+    } else if (MENU_NODE(base)->owner == 1) {
+        d.r = 0x80;
+        d.g = 0x10;
+        d.b = 0x10;
+    } else {
+        d.r = 0x80;
+        d.g = 0x60;
+        d.b = 0x10;
+    }
+    fn_800ABB5C(0x1E, &d, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f);
+    d.b = d.g = d.r = 0x80;
+    fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, g->stage * 8 + g->sel_unit + 0x856);
+    if (g->stat_prog >= 0xCE) {
+        v = MENU_NODE(base)->type;
+        n = 7 - v;
+        if (v < 4) {
+            n = 4 - v;
+        }
+        if (v < 7) {
+            i = 0;
+            j = 0;
+            while (i < n) {
+                fn_800ABB84(0x3B, (f32) (g->stat_x + j + 0x14), (f32) (g->stat_y + 0x40), 24.0f, 24.0f, alpha);
+                j += 0x18;
+                i++;
+            }
+        }
+        v = MENU_NODE(base)->unk11;
+        j = v * 0x10;
+        c.r = j + 0x30;
+        c.g = 0x80 - v * 0x18;
+        c.b = 0x80 - j;
+        fn_8002C8CC(g->stat_x + 0xC0, g->stat_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
+        v = (u8) alpha >> 1;
+        i = 0;
+        do {
+            u8 w;
+            if (i < 5 - MENU_NODE(base)->unk11) {
+                w = alpha;
+                d.b = d.g = d.r = w;
+            } else {
+                w = v;
+                d.b = d.g = d.r = w;
+            }
+            fn_800ABB5C(0x20, &d, (f32) (g->stat_x + (i % 3 + i / 3) * 0x10 + 0x94), (f32) (g->stat_y + i / 3 * 0x10 + 0x36), 16.0f, 16.0f);
+            i++;
+        } while (i < 5);
+        d.a = alpha;
+    }
+    if (g->stat_prog >= 0xD2) {
+        fn_800AC410(0, alpha, "ＴＥＡＭ", (f32) (g->stat_x + 0x6E), (f32) (g->stat_y + 0x4D), 18.0f, 18.0f, 4.0f);
+    }
+    if (g->stat_prog >= i / 4 * 0x30 + 0xFE) {
+        j = 0;
+        while (j < MENU_NODE(base)->garrison_count) {
+            if (MENU_NODE(base)->garrison[j] != 0xFF) {
+                spr.image = fn_8008FC84(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[j]].id, 0);
+                spr.color[3] = alpha;
+                spr.x = -320.0f + (f32) (g->stat_x + j % 4 * 0x40 + 0x11);
+                spr.y = -240.0f + (f32) (g->stat_y + j / 4 * 0x30 + 0x64);
+                fn_8002B1D4(&spr);
+            }
+            j++;
+        }
+        i = 0;
+        do {
+            fn_800ACB0C(2, (f32) (g->stat_x + i % 4 * 0x40 + 0xD), (f32) (g->stat_y + i / 4 * 0x30 + 0x60), 64.0f, 48.0f, alpha);
+            i++;
+        } while (i < 8);
+    }
+    if (g->stat_prog >= 0x14D) {
+        fn_800AC410(0, alpha, "ＣＯＭＭＥＮＴ", (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xC1), 18.0f, 18.0f, 4.0f);
+    }
+    c.b = c.g = c.r = 0x60;
+    if (g->stat_prog >= 0x1B8) {
+        fn_8002C2B0(g->stat_x + 9, g->stat_y + 0xD8, 4, 0xB, 0x18, &c, g->stage * 8 + g->sel_unit + 0x90E);
+    }
+}
+
 /* The marshal status window: name, move kind, level and experience, the three point bars (battle, life, action,
  * ten pips each) and the affinity icon and ability, each row appearing as stat_prog grows. */
 void fn_80011988(int alpha)
