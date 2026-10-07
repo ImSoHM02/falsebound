@@ -220,15 +220,17 @@ void fn_8002066C(void)
     }
     case 20: {
         ArmySlot* slot;
+        f32 frac;
         int i;
 
         cmd = ctx->cmd;
         slot = fn_800A67E8(CB_066c(2), CB_066c(3));
+        frac = (f32) CB_066c(4) / 100.0f;
         if (slot != NULL) {
             for (i = 0; i < 3; i++) {
                 if (slot->monster[i].id != 0xBB) {
                     u16 hp = slot->monster[i].stats.hp;
-                    int dmg = (s32) ((f32) slot->monster[i].stats.hp_max * ((f32) CB_066c(4) / 100.0f));
+                    int dmg = (s32) ((f32) slot->monster[i].stats.hp_max * frac);
                     if (hp > (u16) dmg) {
                         slot->monster[i].stats.hp = hp - dmg;
                     } else {
@@ -584,8 +586,7 @@ void fn_8002066C(void)
     case 35:
         cmd = ctx->cmd;
         if (CB_066c(4) == 0) {
-            MonsterRoster* roster = fn_800A6C94(0, CW_066c(2));
-            fn_800A66F4(CB_066c(5), fn_800A58D4(CW_066c(2)), roster);
+            fn_800A66F4(CB_066c(5), fn_800A58D4(CW_066c(2)), fn_800A6C94(0, CW_066c(2)));
             fn_800A7770(0, CW_066c(2), 1);
             if (CB_066c(6) != 0) {
                 g->popup[1].flags |= 1;
@@ -828,9 +829,9 @@ void fn_8002066C(void)
         cmd = ctx->cmd;
         if (CB_066c(4) == 0) {
             u16 id = CW_066c(2);
-            fn_8009005C(5, (u8) id, (u8) id);
+            fn_8009005C(5, id, id);
         } else {
-            fn_8009005C(1, (u8) CW_066c(2), fn_800A5580((u8) CW_066c(2)));
+            fn_8009005C(1, CW_066c(2), fn_800A5580(CW_066c(2)));
         }
         ctx->pc++;
         return;
@@ -850,7 +851,8 @@ void fn_8002066C(void)
         int found;
         int i;
         Formation* f;
-        u8 id;
+        int id;
+        MapNode* n;
 
         cmd = ctx->cmd;
         found_idx = 0;
@@ -864,7 +866,7 @@ void fn_8002066C(void)
             if (TestBit(CU_066c.flags, 0)) {
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
                 CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
+                CU_066c.radius = 10.0f * (f32) (u32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
                 CU_066c.base = CB_066c(5);
                 fn_80017A6C(CB_066c(2), CB_066c(3));
                 CU_066c.flags &= ~2;
@@ -874,7 +876,7 @@ void fn_8002066C(void)
                 fn_80096FB8(CB_066c(3) + CB_066c(2) * 8, 0);
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
                 CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
+                CU_066c.radius = 10.0f * (f32) (u32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
                 CU_066c.x = g_map_units[2][CB_066c(5)].x;
                 CU_066c.y = g_map_units[2][CB_066c(5)].y;
                 CU_066c.z = g_map_units[2][CB_066c(5)].z;
@@ -894,7 +896,8 @@ void fn_8002066C(void)
                     NODE_066c(CU_066c.base)->garrison_count--;
                 }
                 CU_066c.base = CB_066c(5);
-                NODE_066c(CU_066c.base)->garrison[NODE_066c(CU_066c.base)->garrison_count] = CB_066c(3);
+                n = NODE_066c(CU_066c.base);
+                n->garrison[n->garrison_count] = CB_066c(3);
                 NODE_066c(CU_066c.base)->garrison_count++;
             }
         } else {
@@ -907,7 +910,7 @@ void fn_8002066C(void)
                 CU_066c.z = (f32) CS_066c(8);
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
                 CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
+                CU_066c.radius = 10.0f * (f32) (u32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
                 CU_066c.target_x = g_map_units[CB_066c(0xA)][CB_066c(0xB)].x;
                 CU_066c.target_y = g_map_units[CB_066c(0xA)][CB_066c(0xB)].y;
                 CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
@@ -938,7 +941,7 @@ void fn_8002066C(void)
                 CU_066c.z = (f32) CS_066c(8);
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
                 CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
+                CU_066c.radius = 10.0f * (f32) (u32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
                 CU_066c.target_x = g_map_units[CB_066c(0xA)][CB_066c(0xB)].x;
                 CU_066c.target_y = g_map_units[CB_066c(0xA)][CB_066c(0xB)].y;
                 CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
