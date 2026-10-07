@@ -211,4 +211,16 @@ s32 fn_800B9C60(s32 side); /* combination (0x00..0xFF id) made by the side's thr
 s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* combination made by two monsters, -1 if none or one is defeated */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
+/* Batch 4 (fn_800B9EBC onwards). */
+s32 fn_800B9EBC(s32 side); /* 1 with a chance of (sum of the side's (255 - MonsterStats.unk4) minus the other side's), 0..100 percent */
+s32 fn_800BA01C(s32* out); /* who won: 0/1 = that side, 2 = draw; *out = 1 both sides alive, -1 none, 0 otherwise; a side with BattleSide.unk_b2 set has given up */
+s32 fn_800BA11C(s32 step, u16* target, u16* cur); /* move *cur towards *target by at most step; 1 if it changed */
+void fn_800BA1D8(void); /* fn_800BA11C for the shown hp of every monster (step = hp_max / 32) */
+void fn_800BA268(void); /* move BattleSide.unk108 towards unk104 by at most 10, both sides */
+s32 fn_800BA40C(s32 side, s32 mon); /* fn_800BA11C on the monster's experience (result window counter) */
+s32 fn_800BA594(s32 side, s32 mon); /* recompute the monster's roster record at its displayed experience (fn_800A63AC) */
+s32 fn_800BA5F4(s32 side); /* fn_800BA11C on the marshal's experience */
+void fn_800BA658(s32 side, s32 add); /* add to the marshal's experience in the army slot, capped at 0xFFFF */
+s32 fn_800BA6C4(s32 side); /* recompute the marshal record at its displayed experience (fn_800A5A08) */
+
 #endif /* GAME_EFFECT_H */

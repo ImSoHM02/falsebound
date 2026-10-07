@@ -91,18 +91,17 @@ GAME_STATIC_ASSERT(assert_BattleMonster_energy, GAME_OFFSETOF(BattleMonster, ene
 typedef struct BattleSide {
     /* 0x000 */ BattleMonster monster[BATTLE_MONSTERS];
     /* 0x090 */ MonsterRoster roster_before[BATTLE_MONSTERS]; /* snapshot of each monster's roster record taken at battle start (the result window compares it with the live record, fn_800B1200); cleared by fn_800BF650 */
-    /* 0x0CC */ u16 unkCC;
-    /* 0x0CE */ u8 unkCE[4];
+    /* 0x0CC */ u16 exp_step[BATTLE_MONSTERS]; /* frames-per-step of the experience counter of each monster in the result window (fn_800BA40C) */
     /* 0x0D2 */ u8 model_slot[BATTLE_MONSTERS]; /* ModelSlot index of each monster (fn_800AE52C returns it as an int without sign extension, so u8); set by fn_800AE578 */
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ u8 unkD6;
     /* 0x0D7 */ u8 unkD7;
     /* 0x0D8 */ ArmySlotMonster summon;  /* the monster fn_800B3DB8 builds for a summon/transform: definition, roster record and stats (fn_800A5CFC output at +0xE0), id at +0xFA */
     /* 0x0FC */ MarshalRec marshal;     /* copy of the leading marshal's record, drawn by fn_800B1C28 */
-    /* 0x104 */ u32 unk104;
-    /* 0x108 */ u32 unk108;
+    /* 0x104 */ u32 unk104; /* the side's score, saturating counter (fn_800BA328) */
+    /* 0x108 */ u32 unk108; /* the score as shown, counts up to unk104 by at most 10 per frame (fn_800BA268) */
     /* 0x10C */ u16 unk10C;
-    /* 0x10E */ u16 unk10E;
+    /* 0x10E */ u16 exp_step_marshal; /* the same for the marshal (fn_800BA5F4) */
     /* 0x110 */ u8 army_slot : 5;      /* bits 7..3: GameData army slot index (fn_800AE6DC, fn_800AE710) */
     /* 0x110 */ u8 unk_b2 : 1;
     /* 0x110 */ u8 marshal_active : 1; /* bit 1: marshal ability active (fn_800C096C) */
