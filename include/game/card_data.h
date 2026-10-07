@@ -71,7 +71,7 @@ u8* fn_800A51DC(u32* size);
 GameData* fn_800A520C(u32* size);
 
 /* 0x800A523C..0x800A53D0: fields of the current mission's MissionDef (story fn_800A7218, mission fn_800A71DC); 0 or 0xFFFF out of range. */
-u8 fn_800A523C(void);  /* MissionDef.stage */
+int fn_800A523C(void);  /* MissionDef.stage (0..255; declared int, not u8: the original callers do not re-extend the result) */
 u16 fn_800A52C0(void); /* MissionDef.unk1 (u8 in the table; declared u16 because the callers zero-extend the result as a halfword) */
 u16 fn_800A5348(void); /* MissionDef.unk4 */
 u16 fn_800A53D0(void); /* MissionDef.unk2, 0xFFFF out of range */
@@ -115,9 +115,9 @@ MarshalRec* fn_800A6BF0(int side, int formation);
 MonsterRoster* fn_800A6C94(int side, int id);
 
 /* 0x800A6D08..0x800A6DAC: plain GameData field setters (return 1) and getters. */
-int fn_800A6D08(int v);
-u8 fn_800A6D1C(void);
-int fn_800A6D2C(int v);
+int fn_800A6D08(u8 v);
+int fn_800A6D1C(void); /* GameData.story_clear (byte value; int for the same reason as fn_800A523C) */
+int fn_800A6D2C(u8 v);
 u8 fn_800A6D40(void);
 int fn_800A6D50(u8 v);
 u8 fn_800A6D64(void);

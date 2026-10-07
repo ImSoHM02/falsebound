@@ -78,7 +78,7 @@ int fn_800E0E14(int group, u8 slot);
 int fn_800E2DA4(void);
 int fn_800E2F58(int cmd);
 int fn_800E2CC0(int cmd);          /* finish a fade command of a voice */
-void* fn_800E24EC(void* d, const void* s, int n);
+void fn_800E24EC(void* d, const void* s, int n);   /* copy halfwords (u16 elements); returns nothing */
 int fn_800E0360(int group, int offset, int size);   /* place a group in ARAM */
 void fn_800E2380(void);                             /* read the pack headers */
 void fn_800E2494(u8* p, int v, int n);              /* fill bytes */

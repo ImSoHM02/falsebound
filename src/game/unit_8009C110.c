@@ -7,17 +7,23 @@
  */
 #include <dolphin/mtx.h>
 #include <dolphin/vi.h>
+#include <game/asset_path.h>
 #include <game/camera.h>
+#include <game/card_data.h>
 #include <game/dvd_file.h>
 #include <game/game.h>
 #include <game/gxstate.h>
 #include <game/light.h>
 #include <game/marshal.h>
+#include <game/math.h>
 #include <game/model.h>
 #include <game/pad.h>
 #include <game/save.h>
+#include <game/sound_if.h>
 #include <game/sys_init.h>
 #include <game/text.h>
+#include <game/unit_8002D674.h>
+#include <game/unit_800A9AB8.h>
 #include <game/unit_8009C110.h>
 #include <game/unit_80094AD8.h>
 #include <sysdolphin/baselib/initialize.h>
@@ -123,31 +129,13 @@ void fn_8009E4CC(void);
 void fn_8009EEB4(void);
 
 /* Functions of units that are not matched yet; move to their headers later. */
-void fn_8008FD14(s32 type, s32 value);
-void fn_8009005C(s32 type, u8 index, s32 value);
 void fn_80090918(void* ptr, u8 value, u32 size);
 void fn_800A8D9C(s32 a, s32 b);
 void fn_800A89F4(s32 a, s32 b);
 void fn_800A93E0(s32 a, s32 b);
 void fn_800A95EC(s32 a, s32 b);
-void fn_800A28F4(Mtx m, Vec rot); /* the Vec is passed by value (a pointer to a caller-made copy) */
-StageDef* fn_800A5900(int stage);
-s32 fn_800A5580(s32 monster);
-ArmySlot* fn_800A67E8(s32 side, s32 index);
-Formation* fn_800A6A88(s32 side, s32 index);
-extern s32 lbl_8018AD90; /* asset_path.c */
-void fn_800AB618(s32 a, s32 b, s32 c, s32 d);
-void fn_800ACB4C(s32 a, u16* b, u16* c, u16* d, u16* e);
-void fn_800AC534(s32 a, u16* b, u16* c, u16* d);
-void fn_800ACC30(s32 a, s32 b, s32 c, s32 d, s32 e);
-void fn_800AC5FC(s32 a, s32 b, s32 c, s32 d);
-void fn_800ACB0C(int style, int alpha, f32 x, f32 y, f32 w, f32 h); /* message window frame */
-s32 fn_800ACD48(s32 a, s32 b);
-s32 fn_800CA814(s32 a);
-void fn_800AA010(s32 a);
 void fn_800AA484(void);
 void fn_800AA4B0(void);
-s32 fn_800CAC84(void);
 s32 fn_800D02CC(void);
 s32 fn_800D02FC(void);
 s32 fn_800D0F5C(void);
@@ -156,28 +144,8 @@ void fn_800D1CEC(void);
 s32 fn_800D33C8(void);
 int fn_800D3480(void);
 int fn_800D34AC(int index);
-void fn_800CA714(u32 id);
 void fn_800AE710(s32 a, s32 b);
-void fn_800A71EC(s32 a);
-void fn_800A715C(s32 a);
-void fn_800A7124(s32 a);
-void fn_800A70B8(s32 a);
-void fn_800A7050(s32 a);
-void fn_800A6D98(s32 a);
-void fn_800A75D8(s32 a, s32 b, s32 c);
-void fn_800A6AE8(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 u16 fn_800A5348(void);
-void fn_800A7DD8(s32 a);
-void fn_800A7228(s32 a, s32 b, s32 c);
-void fn_800A69F4(s32 a, s32 b, s32 c, s32 d);
-void fn_800A7B1C(void);
-s32 fn_800A6D64(void);
-s32 fn_800A6D88(void);
-void fn_800CA5B4(u8 a);
-void fn_800CA4F4(u8 a);
-s32 fn_800A7218(void);
-s32 fn_800A71DC(void);
-void fn_800CAB1C(s32 a, s32 b, s32 c);
 
 void fn_80025174(void);
 void fn_800240F0(void);
@@ -187,7 +155,6 @@ void fn_8002F1D8(void);
 void fn_8002F200(void);
 void fn_8002F4F4(void);
 void fn_8002FDA8(void);
-void fn_8002FDAC(s32 arg);
 void fn_80025724(s32 arg);
 void fn_800ADE38(void);
 void fn_800B3080(void);
@@ -220,7 +187,6 @@ void fn_800CE6E8(void);
 void fn_800CE854(void);
 void fn_800CFBC0(void);
 void fn_800CFD84(s32 arg);
-s32 fn_800CABE8(void);
 void fn_800CCD4C(s32 arg);
 void fn_800CC74C(s32 a, s32 b);
 
@@ -866,7 +832,7 @@ void fn_8009DD88(int disc)
         h += 8.0f;
         x -= w / 2.0f;
         y -= h / 2.0f;
-        fn_800ACB0C(1, 0x80, x, y, w, h);
+        fn_800ACB0C(1, x, y, w, h, 0x80);
         fn_80091848(0x80, n, buf, 8.0f + x, 4.0f + y, sx, -1.0f, spacing);
         fn_800ACC30(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
     }
@@ -909,7 +875,7 @@ void fn_8009DB5C(void)
     q.p1.y = 240.0f;
     q.p1.z = 633.0f;
     fn_800A0C3C(&q.hdr);
-    fn_800ACB0C(1, 0x80, (f32)x, 224.0f, (f32)w, 32.0f);
+    fn_800ACB0C(1, (f32)x, 224.0f, (f32)w, 32.0f, 0x80);
     fn_800AC5FC(0, -1, -1, 0xF800);
     fn_80091848(0x80, n, buf, (f32)(x + 8), 228.0f, -1.0f, -1.0f, 0.0f);
     fn_800ACC30(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
@@ -1251,7 +1217,7 @@ void fn_8009D048(int scene)
         for (side = 0; side < 2; side++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
                 ArmySlot* a = fn_800A67E8(side, j);
-                Formation* f = fn_800A6A88(side, a->id & 0xF);
+                Formation* f = fn_800A6A88((s32)side, a->id & 0xF);
 
                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                     fn_8009005C(5, f->marshal, f->marshal);
@@ -1320,7 +1286,7 @@ void fn_8009CB8C(int arg)
 
     stage = arg & 0x7FFF;
     skip_units = (arg >> 15) & 1;
-    p = fn_800A5900(stage)->place;
+    p = ((StageDef*) fn_800A5900(stage))->place;
     reload = 0;
     flag_a = 0;
     flag_b = 0;
@@ -1351,7 +1317,7 @@ void fn_8009CB8C(int arg)
             fn_80095584(slot, mask);
         }
         if (model_id != fn_8009A29C(slot)) {
-            if (lbl_8018AD90 != 0) {
+            if (lbl_8018AD90.mode != 0) {
                 reload = 1;
             } else {
                 fn_8009B414(slot, model_id);
@@ -1495,6 +1461,7 @@ void fn_8009C72C(void)
                     static const GfxUV uv2 = { 1.0f, 1.0f };
                     static const GfxUV uv3 = { 0.0f, 1.0f };
                     GfxQuad4Prim p;
+                    Vec ry;
 
                     ot = fn_800A1998();
                     angle = 0;
@@ -1512,7 +1479,8 @@ void fn_8009C72C(void)
                     p.v[2].uv = uv2;
                     p.v[3].uv = uv3;
                     for (j = 0; j < 4; j++) {
-                        fn_800A28F4(mtx, rotation_y(3.1415927f * (f32)angle / 32768.0f));
+                        ry = rotation_y(3.1415927f * (f32)angle / 32768.0f);
+                        fn_800A28F4(mtx, &ry);
                         for (k = 0; k < 3; k++) {
                             PSMTXMultVec(mtx, (Vec*)&tab[k][0], &p.v[0].pos);
                             PSMTXMultVec(mtx, (Vec*)&tab[k][1], &p.v[1].pos);
