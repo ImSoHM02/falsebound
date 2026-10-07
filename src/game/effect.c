@@ -92,7 +92,7 @@ static const u8 battle_combo_trio[3][4] = {
     { 0x9A, 0x9B, 0x9C, 0xA0 },
 };
 
-static const u8 effect_rodata_head[0x108] = {
+static const u8 effect_rodata_head_a[0xF4] = {
     0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB, 0x00, 0x00, 0x00, 0x00, 0x83, 0x58, 0x83, 0x79,
     0x83, 0x56, 0x83, 0x83, 0x83, 0x8B, 0x00, 0x00, 0x83, 0x41, 0x83, 0x43, 0x83, 0x65, 0x83, 0x80,
     0x00, 0x00, 0x00, 0x00, 0x82, 0xB6, 0x82, 0xE5, 0x82, 0xA4, 0x82, 0xD9, 0x82, 0xA4, 0x00, 0x00,
@@ -108,7 +108,13 @@ static const u8 effect_rodata_head[0x108] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x41, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x42, 0x70, 0x00, 0x00, 0xC2, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x42, 0x70, 0x00, 0x00, 0x42, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0xBE, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x10, 0x16, 0x10, 0x19, 0x10, 0x20, 0x10, 0x22, 0x10, 0x29, 0x10, 0x2B,
+    0x00, 0x00, 0x00, 0x00,
+};
+
+/* Music cue per story: the two ids fn_800C0F4C picks from (by whether the enemy's army slot is 0). */
+static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
+
+static const u8 effect_rodata_head_b[8] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
@@ -116,6 +122,124 @@ static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800C10B4 */
+void fn_800C10B4(void)
+{
+    const ArenaDef* arena = (const ArenaDef*) fn_800A592C(lbl_801BF7E0.arena);
+    Vec eye;
+    Vec interest;
+    s32 i;
+    s32 j;
+
+    fn_800943E8(0, &eye);
+    fn_80094298(0, &interest);
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 3; j++) {
+            fn_8009436C(0, (Vec*) &arena->cam_pos_a[i][j]);
+            fn_800B8DD8(i, j, -1000.0f);
+            fn_800B8DD8(i, j, 20.0f);
+        }
+    }
+    fn_8009436C(0, &eye);
+}
+
+/* @fn fn_800C0F4C */
+void fn_800C0F4C(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+    Formation* f = fn_800A6A88(1, fn_800A67E8(1, b->side[1].army_slot)->id & 0xF);
+    s32 scene = fn_8009C110(-1);
+    const u16* row = battle_bgm[fn_800A7218()];
+    s32 cue = row[b->side[1].army_slot == 0];
+
+    if (scene != 8) {
+        if (f != NULL) {
+            if (scene == 2) {
+                if (fn_8009E22C(2) >= 5) {
+                    cue = row[0];
+                    switch (f->marshal) {
+                    case 0x30:
+                    case 0x1C:
+                        cue = 0x1032;
+                        break;
+                    case 0x1D:
+                        cue = 0x1033;
+                        break;
+                    }
+                } else {
+                    cue = 0x103F;
+                }
+            } else {
+                switch (f->marshal) {
+                case 0x11:
+                case 0x14:
+                case 0x1B:
+                case 0x2F:
+                    cue = 0x1031;
+                    break;
+                case 0x1C:
+                    cue = 0x1032;
+                    break;
+                case 0x1D:
+                case 0x30:
+                    cue = 0x1033;
+                    break;
+                default:
+                    if (f->marshal >= 0x38) {
+                        cue = 0x1018;
+                    }
+                    break;
+                }
+            }
+        }
+        fn_800CA714(0x1009);
+        fn_800CA714(cue);
+    }
+}
+
+/* @fn fn_800C0F48 */
+void fn_800C0F48(s32 side, s32 mon, s32 v)
+{
+}
+
+/* @fn fn_800C0DE8 */
+void fn_800C0DE8(s32 flags)
+{
+    BattleSide* bs = lbl_801BF7E0.side;
+    BattleState* b = &lbl_801BF7E0;
+    BattleMonster* bm;
+    ArmySlotMonster* from;
+    s32 ms;
+    s32 side;
+    s32 mon;
+
+    for (side = 0; side < 2; side++, bs++) {
+        bm = bs->monster;
+        from = &fn_800A69F4(side, bs->army_slot, -1, 0)->monster[0];
+        for (mon = 0; mon < 3; mon++) {
+            fn_800C0B00(bm++, from++);
+        }
+    }
+    if (flags & 8) {
+        for (side = 0, bs = b->side; side < 2; side++, bs++) {
+            bm = bs->monster;
+            for (mon = 0; mon < 3; mon++, bm++) {
+                if (bm->slot != NULL) {
+                    ms = fn_800AE52C(side, mon);
+                    if (fn_8009A29C(ms) != fn_800A5580(bm->slot->id) || fn_800970D0(ms) == 0 || fn_800B799C(side, mon) == 0) {
+                        fn_80095988(ms, 0);
+                    }
+                }
+            }
+        }
+    }
+    for (side = 0; side < 2; side++) {
+        for (mon = 0; mon < 3; mon++) {
+            fn_800C068C(3, side, mon);
+        }
+    }
+}
 
 /* @fn fn_800C0CF4 */
 void fn_800C0CF4(s32 flags, s32 mask)
