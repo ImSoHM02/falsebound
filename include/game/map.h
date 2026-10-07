@@ -524,7 +524,8 @@ typedef struct MapScene {
     /* 0xFAD */ u8 unkFAD[3];
     /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (fn_8000E5C8) */
     /* 0xFE8 */ Vec outline_pts[7];
-    /* 0x103C */ u8 unk103C[0x10E8 - 0x103C];
+    /* 0x103C */ u8 unk103C[0x10DC - 0x103C];
+    /* 0x10DC */ Vec focus_pos;    /* position of the unit or base a window is about (copied from MapUnit x, y, z by fn_8001CFEC) */
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
