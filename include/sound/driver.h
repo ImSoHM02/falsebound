@@ -16,6 +16,10 @@
 
 #include <dolphin/types.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 0x800DAF34: register the AX frame callback and un-pause every voice and group; returns 1 when all of them resumed. */
 int fn_800DAF34(void);
 /* 0x800DAFB0: pause every voice and group, unregister the AX callback; returns 1 when all of them paused. */
@@ -31,7 +35,7 @@ int fn_800DB420(int volume);
 /* 0x800DB99C: the output mode at +0x325C8 (0 mono, 1 stereo; see fn_800DB9B4). */
 int fn_800DB99C(void);
 /* 0x800DB9B4: switch the output mode with AXSetMode and OSSetSoundMode (0 mono, 1 stereo). */
-void fn_800DB9B4(int stereo);
+int fn_800DB9B4(int stereo);
 /* 0x800DD3A0: shut the driver down (AXQuit and friends). */
 void fn_800DD3A0(void);
 /* 0x800DDD20: nonzero while sound id has a voice (the interface layer returns it as a boolean). */
@@ -63,5 +67,9 @@ void fn_800E25F4(u16 id);
 int fn_800E2758(void);
 /* 0x800E2790: initialise the driver: AIInit, ARInit, ARQInit, AXInit, clear the buffers, set up the voice tables. */
 void fn_800E2790(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* SOUND_DRIVER_H */
