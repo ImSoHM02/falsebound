@@ -60,7 +60,7 @@ typedef struct Draw2DQuad {
 
 /* Functions of units that are not matched yet; move to their headers later. */
 HSD_CObj* fn_800944B4(int slot);
-void fn_80090918(void* ptr, int value, int size);
+void fn_80090918(void* ptr, u8 value, u32 size);
 int fn_80096DC8(int model);
 int fn_80095CF8(int model, Vec3* position);
 HSD_JObj* fn_80095694(int model, int index);

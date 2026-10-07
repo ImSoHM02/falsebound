@@ -220,6 +220,6 @@ void fn_8002F1D8(void);  /* scene exit */
 void fn_8002F200(void);  /* scene update */
 void fn_8002F4F4(void);  /* scene HUD pass */
 void fn_8002FDA8(void);  /* scene 3D pass, empty */
-void fn_8002FDAC(void);  /* scene enter */
+void fn_8002FDAC(s32 arg);  /* scene enter */
 
 #endif /* GAME_UNIT_8002D674_H */

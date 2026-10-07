@@ -164,6 +164,6 @@ int fn_800ACB4C(int style, u16* c3, u16* c0, u16* c1, u16* c2);
 /* 0x800ACC30: sets palette entries 0..3 of the window image (< 0: default); returns 0 when the image is missing. */
 int fn_800ACC30(int style, int c3, int c0, int c1, int c2);
 /* 0x800ACD48: 1 when the images the clock and the windows use are loaded. */
-int fn_800ACD48(void);
+int fn_800ACD48(int a, int b);
 
 #endif /* GAME_UNIT_800A9AB8_H */

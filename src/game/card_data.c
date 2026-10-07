@@ -103,7 +103,7 @@ GameData* fn_800A520C(u32* size)
     return g;
 }
 
-u8 fn_800A523C(void)
+int fn_800A523C(void)
 {
     int story = fn_800A7218();
     int mission = fn_800A71DC();
@@ -859,18 +859,19 @@ MonsterRoster* fn_800A6C94(int side, int id)
     return &g->opponent.roster[id];
 }
 
-int fn_800A6D08(int v)
+int fn_800A6D08(u8 v)
 {
     lbl_801BCA80.story_clear = v;
     return 1;
 }
 
-u8 fn_800A6D1C(void)
+/* Declared int in the header (the callers in other units do not re-extend the byte); the (u8) casts at the two uses in this file reproduce the original's clrlwi. */
+int fn_800A6D1C(void)
 {
     return lbl_801BCA80.story_clear;
 }
 
-int fn_800A6D2C(int v)
+int fn_800A6D2C(u8 v)
 {
     lbl_801BCA80.unk25B = v;
     return 1;
@@ -1401,7 +1402,7 @@ int fn_800A7B1C(void)
 {
     int story = fn_800A7218();
     int mission = fn_800A71DC();
-    int clear = fn_800A6D1C();
+    int clear = (u8) fn_800A6D1C();
     int cleared = 0;
     const UnitSetup* u;
     MonsterRoster* roster;
@@ -1597,7 +1598,7 @@ void fn_800A8280(void)
     int j;
 
     story = fn_800A7218();
-    clear = fn_800A6D1C();
+    clear = (u8) fn_800A6D1C();
     cleared = 0;
 
     for (i = 0; i < STORY_COUNT; i++) {

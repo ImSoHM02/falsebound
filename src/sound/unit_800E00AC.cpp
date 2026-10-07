@@ -99,7 +99,6 @@ int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u1
     u32 ratio;
     int mv;
     int pn;
-    u16* adpcm;
 
     fn_800E1430(group, slot);
     snd = &g_sd->group_bank[group].sound[slot];
@@ -162,7 +161,7 @@ int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u1
     vp->pb.src.last_samples[2] = 0;
     vp->pb.src.last_samples[3] = 0;
     vp->pb.type = 0;
-    adpcm = (u16*)fn_800E24EC(vp->pb.adpcm.a, snd->coef, 0x10);
+    fn_800E24EC(vp->pb.adpcm.a, snd->coef, 0x10);
     vp->pb.adpcm.gain = snd->gain;
     vp->pb.adpcm.pred_scale = snd->pred_scale;
     vp->pb.adpcm.yn1 = snd->yn1;
