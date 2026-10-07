@@ -344,7 +344,10 @@ typedef struct MapScene {
     /* 0xD9C */ HudTrail trail;       /* ribbon of the list frame (fn_8002A048) */
     /* 0xDD4 */ Vec trail_pts[2];
     /* 0xDEC */ HudFrame cursor;      /* selection frame: ix..ih is where it was, jx..jh where it goes (fn_800088DC steps x..h toward it) */
-    /* 0xE98 */ u8 unkE98[0x10E8 - 0xE98];
+    /* 0xE98 */ u8 unkE98[0xFB0 - 0xE98];
+    /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (fn_8000E5C8) */
+    /* 0xFE8 */ Vec outline_pts[7];
+    /* 0x103C */ u8 unk103C[0x10E8 - 0x103C];
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];

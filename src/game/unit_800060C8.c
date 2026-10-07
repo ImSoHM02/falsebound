@@ -49,6 +49,52 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Builds the outline ribbon of the menu: a trail through seven points around a rectangle. */
+void fn_8000E5C8(void)
+{
+    g_map.outline.flags = 0x10000000;
+    g_map.outline.draw_count = 0;
+    g_map.outline.blend = 0;
+    g_map.outline.width = 0x30;
+    g_map.outline.count = 7;
+    g_map.outline.group = 0;
+    g_map.outline.index = 1;
+    g_map.outline.sub = 4;
+    g_map.outline.tex = (GameTexBuf*) fn_8008FC84(0, 1, 4);
+    g_map.outline.length = 8.0f;
+    g_map.outline.phase = 0.1f;
+    g_map.outline.u0 = 0.0f;
+    g_map.outline.v0 = 0.0f;
+    g_map.outline.u1 = 0.0f;
+    g_map.outline.v1 = 10.0f;
+    g_map.outline.color.r = 0x80;
+    g_map.outline.color.g = 0x60;
+    g_map.outline.color.b = 0x10;
+    g_map.outline.color.a = 0x80;
+    g_map.outline.pts = g_map.outline_pts;
+    g_map.outline_pts[0].x = 54.0f;
+    g_map.outline_pts[0].y = -100.0f;
+    g_map.outline_pts[0].z = 0.0f;
+    g_map.outline_pts[1].x = 54.0f;
+    g_map.outline_pts[1].y = -112.0f;
+    g_map.outline_pts[1].z = 0.0f;
+    g_map.outline_pts[2].x = 198.0f;
+    g_map.outline_pts[2].y = -112.0f;
+    g_map.outline_pts[2].z = 0.0f;
+    g_map.outline_pts[3].x = 198.0f;
+    g_map.outline_pts[3].y = 0.0f;
+    g_map.outline_pts[3].z = 0.0f;
+    g_map.outline_pts[4].x = 54.0f;
+    g_map.outline_pts[4].y = 0.0f;
+    g_map.outline_pts[4].z = 0.0f;
+    g_map.outline_pts[5].x = 54.0f;
+    g_map.outline_pts[5].y = -102.0f;
+    g_map.outline_pts[5].z = 0.0f;
+    g_map.outline_pts[6].x = 54.0f;
+    g_map.outline_pts[6].y = -100.0f;
+    g_map.outline_pts[6].z = 0.0f;
+}
+
 /* Initialises the menu state, the list and window rectangles and the HUD widgets of the base menu
  * (the ribbon under the list header, the unit icon, the portrait, the menu sprite and the gauge bar). */
 void fn_8000E210(void)
@@ -550,8 +596,8 @@ void fn_8000BBA8(void)
                 bar.flags = 0x180000;
                 bar.draw_count = 0;
                 bar.blend = 0;
-                bar.c[1][0] = bar.c[0][0] = 0x20;
-                bar.c[3][0] = bar.c[2][0] = 0x80;
+                bar.c[0][0] = bar.c[1][0] = 0x20;
+                bar.c[2][0] = bar.c[3][0] = 0x80;
                 bar.c[0][1] = bar.c[0][2] = 0;
                 bar.c[0][3] = v;
                 bar.c[1][1] = bar.c[1][2] = 0;
