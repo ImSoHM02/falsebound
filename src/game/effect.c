@@ -117,6 +117,121 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800BB780 */
+s32 fn_800BB780(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* bs = &b->side[side];
+    MonsterStats* st = &bs->monster[mon].slot->stats;
+    const MonsterDef* def;
+    const SkillDef* sk;
+    s32 targets;
+    s32 excluded;
+    s32 pick;
+    s32 i;
+
+    targets = fn_800BADC0(0xFF << (side * 8), 4, 4, 4);
+    if (targets == 0) {
+        return 0;
+    }
+    if ((targets & fn_800B7ED4(side, mon, &excluded)) != 0) {
+        def = bs->monster[mon].slot->def;
+        if (def->fx.target_kind == 3 && def->fx.eff_val2 == 0) {
+            pick = fn_800BABB8(side, mon, def->fx.target_mode, targets);
+            b->unk3D8 = pick;
+            b->unk3E8 = excluded & ~pick;
+            b->banner = 1;
+            b->timer = 0xA;
+            b->phase = 0x12;
+            b->unk404[0] = 0x1F;
+            return 1;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        sk = fn_800A5660(st->skill[i].id);
+        if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 3 && sk->value2 == 0
+            && (targets & fn_800B7A00(side, mon, st->skill[i].id, &excluded)) != 0) {
+            pick = fn_800BABB8(side, mon, sk->target_mode, targets);
+            b->unk3D8 = pick;
+            b->unk3E8 = excluded & ~pick;
+            b->skill_slot = i;
+            b->banner = 2;
+            b->timer = 0xA;
+            b->phase = 0x12;
+            b->unk404[0] = 0x48;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* @fn fn_800BB64C */
+s32 fn_800BB64C(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 pick;
+    s32 enemies = 0xFF << ((side ^ 1) * 8);
+
+    pick = fn_800BADC0(enemies, 0x80, 0, 0x1E);
+    if (pick == 0) {
+        if ((s32) (3.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+            pick = fn_800BADC0(enemies, 0x81, 5, 0);
+        }
+        if (pick == 0) {
+            pick = fn_800AE304(1, enemies);
+            pick = fn_800BABB8(side, mon, 3, pick);
+            if (pick == 0) {
+                return 0;
+            }
+        }
+    }
+    b->unk3D8 = pick;
+    b->banner = 0;
+    b->timer = 0xA;
+    b->phase = 0x12;
+    b->unk404[0] = 0x17;
+    return 1;
+}
+
+/* @fn fn_800BB4EC */
+s32 fn_800BB4EC(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* bs = &b->side[side];
+    const MonsterDef* def;
+    s32 kind;
+    s32 targets;
+    s32 excluded;
+    s32 pick;
+
+    targets = fn_800B7ED4(side, mon, &excluded);
+    if (targets != 0 && (s32) (3.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+        def = bs->monster[mon].slot->def;
+        kind = def->fx.target_kind;
+        if (kind == 8) {
+            kind = 0;
+        }
+        switch (kind) {
+        case 2:
+        case 4:
+            return 0;
+        case 3:
+            if ((targets & (0xFF << (side * 8))) != 0 && def->fx.eff_val2 == 0) {
+                return 0;
+            }
+        }
+        pick = fn_800BABB8(side, mon, def->fx.target_mode, targets);
+        b->unk3D8 = pick;
+        b->unk3E8 = excluded & ~pick;
+        b->banner = 1;
+        b->timer = 0xA;
+        b->phase = 0x12;
+        b->unk404[0] = kind + 0x1C;
+        return 1;
+    }
+    return 0;
+}
+
 /* @fn fn_800BB354 */
 s32 fn_800BB354(s32 side, s32 mon)
 {

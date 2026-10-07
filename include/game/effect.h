@@ -228,6 +228,9 @@ s32 fn_800BAD14(s32 op, s32 a, s32 b); /* comparison selected by op: 0 <, 1 <=, 
 s32 fn_800BB224(void); /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done) */
 s32 fn_800BB2BC(void); /* AI: 1 in 6 chance to switch BattleState.phase to 0xB (1 = done) */
 s32 fn_800BB354(s32 side, s32 mon); /* AI: look through the monster's skill cards (not heal-only or revive types), 1 in 3 chance for each usable one to be chosen: sets the target mask (BattleState.unk3D8), the skill slot and phase 0x12; 1 if one was chosen */
+s32 fn_800BB4EC(s32 side, s32 mon); /* AI: 1 in 3 chance to use the monster's special attack (fx.target_kind 2 and 4 never, 3 only if it targets the enemy or has a value): sets the target mask, phase 0x12; 1 if chosen */
+s32 fn_800BB64C(s32 side, s32 mon); /* AI: attack the weakest enemy below 30 percent hp, else (1 in 3) the strongest, else a random one: sets the target mask and phase 0x12; 0 if no target */
+s32 fn_800BB780(s32 side, s32 mon); /* AI: cure a status of the own side with the special attack or a skill card of effect 3; 1 if chosen */
 s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref); /* monster filter: the monsters of mask whose stat (mode & 0x7F: 0 hp percent, 1 attack, 2 defence, 3 rating, 4 status effects (the number of each active status), 5 energy) passes fn_800BAD14(op, stat, ref); with mode bit 7 only the single best one (ref follows) */
 
 #endif /* GAME_EFFECT_H */
