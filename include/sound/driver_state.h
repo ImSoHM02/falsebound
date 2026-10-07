@@ -112,7 +112,7 @@ typedef struct SndVoice {
 typedef struct SndStream {
     /* 0x00 */ u32 flags;      /* 0x20000000: two voices (stereo), 0x40000000 / 0x80000000: request kind */
     /* 0x04 */ u32 state;      /* 0x10 / 0x200 paused, 0x20, 0x80, 0x7F0, 0x80000000 / 0x40000000 */
-    /* 0x08 */ s32 stop_mask;  /* stream mask handed to fn_800DE348 */
+    /* 0x08 */ s32 mask;  /* streams started together (bit n = stream n), handed to fn_800DE348 */
     /* 0x0C */ s32 timer;
     /* 0x10 */ s32 f10;
     /* 0x14 */ u16 f14;
@@ -134,10 +134,14 @@ typedef struct SndStream {
     /* 0xA4 */ s32 pitch_delta;
     /* 0xA8 */ s32 fA8;
     /* 0xAC */ s32 fAC;
-    /* 0xB0 */ u8 padB0[0x0C];
+    /* 0xB0 */ s32 fB0;
+    /* 0xB4 */ s32 fB4;
+    /* 0xB8 */ s32 fB8;
     /* 0xBC */ s32 mono;
     /* 0xC0 */ s32 fC0;
-    /* 0xC4 */ u8 padC4[0x0C];
+    /* 0xC4 */ s32 fC4;
+    /* 0xC8 */ s32 fC8;
+    /* 0xCC */ s32 fCC;
     /* 0xD0 */ u32 loop_hi;
     /* 0xD4 */ u32 loop_end;
     /* 0xD8 */ u32 pos;

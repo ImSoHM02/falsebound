@@ -19,7 +19,7 @@ int fn_800DD9F4(int stream)
     s = &g_sd->stream[stream];
     s->flags = 0;
     s->state = 0;
-    s->stop_mask = 0;
+    s->mask = 0;
     s->timer = 0;
     s->f10 = 0x270F;
     s->f14 = 0;
@@ -333,7 +333,7 @@ void fn_800DC1E8(void)
             s->timer -= 5;
             if (s->timer <= 0) {
                 s->timer = 0;
-                fn_800DE348(s->stop_mask);
+                fn_800DE348(s->mask);
             }
         }
     }

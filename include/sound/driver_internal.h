@@ -50,7 +50,7 @@ int fn_800DDB3C(u32 mask);                      /* pause streams */
 int fn_800DDEF0(u32 mask);                      /* resume streams */
 int fn_800DE190(u32 mask);                      /* pause streams (soft) */
 int fn_800DE348(u32 mask);                      /* stop streams */
-int fn_800DE6C8(u32 mask, int slot, int time, int volume, int cmd, int mode); /* start a stream fade */
+int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode); /* start a stream fade */
 int fn_800DE948(u32 mask, int slot, int volume);
 int fn_800DEBDC(int stream, int offset, int size);
 int fn_800DEC44(int unused, int id);
@@ -59,7 +59,7 @@ int fn_800DF684(int bank, int sound);
 int fn_800DF6F8(int bank, int sound);
 int fn_800DFC90(int stream, int id, int code, u32 flags);
 void fn_800DFD28(void);
-int fn_800DFEC8(u16 id, int path, int key, int offset, int slot, u32 mask, u32 flags, int fade, int a14, int a18, int a1C,
+void fn_800DFEC8(u16 id, int path, int key, int offset, int slot, u32 mask, u32 flags, int fade, int a14, int a18, int a1C,
                 int a20, int a24, u32 req_flags);
 
 /* other driver units */
