@@ -29,6 +29,37 @@ typedef union {
     f32 f;
 } ByteCodeVal;
 
+/*
+ * The stack slot (HSD_SList.data) is a void* that carries a 32-bit int or
+ * float bit pattern. On the GameCube (32-bit pointers) plain casts do that.
+ * On x64 the slot is 8 bytes: PC builds keep the value in the low 4 bytes
+ * (which is what the ByteCodeVal .i/.f reads see on little endian) with an
+ * explicit conversion, and never read 8 bytes out of a 4-byte float.
+ */
+#ifdef TARGET_PC
+#include <stdint.h>
+#include <string.h>
+static inline void* BC_I2P(s32 v)
+{
+    return (void*) (uintptr_t) (u32) v;
+}
+static inline s32 BC_P2I(void* p)
+{
+    return (s32) (u32) (uintptr_t) p;
+}
+static inline void* BC_F2P_fn(f32 f)
+{
+    u32 bits;
+    memcpy(&bits, &f, sizeof(bits));
+    return (void*) (uintptr_t) bits;
+}
+#define BC_F2P(f) BC_F2P_fn(f)
+#else
+#define BC_I2P(v) ((void*) (v))
+#define BC_P2I(p) ((s32) (p))
+#define BC_F2P(f) (*(void**) &(f))
+#endif
+
 static inline f32 HSD_ByteCodeAtan2(f32 y, f32 x)
 {
     if (x == 0.0F) {
@@ -71,7 +102,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             case 2:
                 HSD_ASSERT(281, operand < nb_args);
                 stack = HSD_SListAllocAndPrepend(
-                    stack, (void*) ((ByteCodeVal*) &args[operand])->i);
+                    stack, BC_I2P(((ByteCodeVal*) &args[operand])->i));
                 break;
             case 5:
                 for (i = 0; i < operand; i++) {
@@ -95,7 +126,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             }
             case 3:
                 HSD_ASSERT(307, stack);
-                if ((int) stack->data != 0) {
+                if (BC_P2I(stack->data) != 0) {
                     bytecode += operand;
                 }
                 stack = HSD_SListRemove(stack);
@@ -104,7 +135,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
                 bytecode += operand;
                 break;
             case 6:
-                stack = HSD_SListAllocAndPrepend(stack, (void*) operand);
+                stack = HSD_SListAllocAndPrepend(stack, BC_I2P(operand));
                 break;
             case 0xFF:
                 HSD_Panic(__FILE__, 323, "not yet implemented.\n");
@@ -154,13 +185,13 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             HSD_ASSERT(381, stack);
             {
                 fv = (f32) ((ByteCodeVal*) &stack->data)->i;
-                stack->data = *(void**) &fv;
+                stack->data = BC_F2P(fv);
             }
             break;
         case 9:
             HSD_ASSERT(387, stack);
             fv = -(((ByteCodeVal*) &stack->data)->f);
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x0A:
             HSD_ASSERT(393, stack);
@@ -174,59 +205,59 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
         case 0x0C:
             HSD_ASSERT(405, stack);
             fv = HSD_Randf();
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x0D:
             HSD_ASSERT(411, stack);
             fv = sin(
                 (f32) (DEG_TO_RAD * (f64) ((ByteCodeVal*) &stack->data)->f));
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x0E:
             HSD_ASSERT(417, stack);
             fv = cos(
                 (f32) (DEG_TO_RAD * (f64) ((ByteCodeVal*) &stack->data)->f));
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x0F:
             HSD_ASSERT(423, stack);
             fv = tan(
                 (f32) (DEG_TO_RAD * (f64) ((ByteCodeVal*) &stack->data)->f));
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x10:
             HSD_ASSERT(429, stack);
             fv = (f32) (RAD_TO_DEG *
                         (f32) asin(((ByteCodeVal*) &stack->data)->f));
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x11:
             HSD_ASSERT(435, stack);
             fv = (f32) (RAD_TO_DEG *
                         (f32) acos(((ByteCodeVal*) &stack->data)->f));
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x12:
             HSD_ASSERT(441, stack);
             fv = (f32) (RAD_TO_DEG *
                         (f32) atan(((ByteCodeVal*) &stack->data)->f));
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x13:
             HSD_ASSERT(447, stack);
             fv = log(((ByteCodeVal*) &stack->data)->f);
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x14:
             HSD_ASSERT(453, stack);
             fv = exp(((ByteCodeVal*) &stack->data)->f);
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x15:
             HSD_ASSERT(459, stack);
             if (((ByteCodeVal*) &stack->data)->f < 0.0F) {
                 fv = -(((ByteCodeVal*) &stack->data)->f);
-                stack->data = *(void**) &fv;
+                stack->data = BC_F2P(fv);
             }
             break;
         case 0x28:
@@ -241,11 +272,11 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
         case 0x16:
             HSD_ASSERT(474, stack);
             fv = sqrtf(((ByteCodeVal*) &stack->data)->f);
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x31:
             HSD_ASSERT(480, stack);
-            stack->data = (void*) !(s32) stack->data;
+            stack->data = BC_I2P(!BC_P2I(stack->data));
             break;
         case 0x17:
             HSD_ASSERT(501, stack);
@@ -253,7 +284,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             f0 = ((ByteCodeVal*) &stack->data)->f;
             stack = HSD_SListRemove(stack);
             fv = ((ByteCodeVal*) &stack->data)->f + f0;
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x18:
             HSD_ASSERT(507, stack);
@@ -261,7 +292,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             f0 = ((ByteCodeVal*) &stack->data)->f;
             stack = HSD_SListRemove(stack);
             fv = ((ByteCodeVal*) &stack->data)->f - f0;
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x19:
             HSD_ASSERT(513, stack);
@@ -269,7 +300,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             f0 = ((ByteCodeVal*) &stack->data)->f;
             stack = HSD_SListRemove(stack);
             fv = ((ByteCodeVal*) &stack->data)->f * f0;
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x1A:
             HSD_ASSERT(519, stack);
@@ -277,7 +308,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             f0 = ((ByteCodeVal*) &stack->data)->f;
             stack = HSD_SListRemove(stack);
             fv = ((ByteCodeVal*) &stack->data)->f / f0;
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x1B:
             HSD_ASSERT(525, stack);
@@ -285,7 +316,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             f0 = ((ByteCodeVal*) &stack->data)->f;
             stack = HSD_SListRemove(stack);
             fv = fmod(((ByteCodeVal*) &stack->data)->f, f0);
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x1C:
             HSD_ASSERT(531, stack);
@@ -333,7 +364,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             f0 = ((ByteCodeVal*) &stack->data)->f;
             stack = HSD_SListRemove(stack);
             fv = pow(((ByteCodeVal*) &stack->data)->f, f0);
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x22:
             HSD_ASSERT(562, stack);
@@ -341,7 +372,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             f0 = ((ByteCodeVal*) &stack->data)->f;
             stack = HSD_SListRemove(stack);
             if (((ByteCodeVal*) &stack->data)->f > f0) {
-                stack->data = *(void**) &f0;
+                stack->data = BC_F2P(f0);
             }
             break;
         case 0x23:
@@ -350,7 +381,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             f0 = ((ByteCodeVal*) &stack->data)->f;
             stack = HSD_SListRemove(stack);
             if (((ByteCodeVal*) &stack->data)->f < f0) {
-                stack->data = *(void**) &f0;
+                stack->data = BC_F2P(f0);
             }
             break;
         case 0x24:
@@ -378,7 +409,7 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             stack = HSD_SListRemove(stack);
             fv = (f32) (RAD_TO_DEG *
                         HSD_ByteCodeAtan2(((ByteCodeVal*) &stack->data)->f, f0));
-            stack->data = *(void**) &fv;
+            stack->data = BC_F2P(fv);
             break;
         case 0x33:
             HSD_ASSERT(596, stack);
@@ -506,21 +537,21 @@ float HSD_ByteCodeEval(u8* bytecode, const f32* args, s32 nb_args)
             HSD_ASSERT(671, stack->next);
             d1 = ((ByteCodeVal*) &stack->data)->i;
             stack = HSD_SListRemove(stack);
-            stack->data = (void*) (((ByteCodeVal*) &stack->data)->i & d1);
+            stack->data = BC_I2P(((ByteCodeVal*) &stack->data)->i & d1);
             break;
         case 0x3A:
             HSD_ASSERT(676, stack);
             HSD_ASSERT(676, stack->next);
             d1 = ((ByteCodeVal*) &stack->data)->i;
             stack = HSD_SListRemove(stack);
-            stack->data = (void*) (((ByteCodeVal*) &stack->data)->i | d1);
+            stack->data = BC_I2P(((ByteCodeVal*) &stack->data)->i | d1);
             break;
         case 0x3B:
             HSD_ASSERT(681, stack);
             HSD_ASSERT(681, stack->next);
             d1 = ((ByteCodeVal*) &stack->data)->i;
             stack = HSD_SListRemove(stack);
-            stack->data = (void*) (((ByteCodeVal*) &stack->data)->i ^ d1);
+            stack->data = BC_I2P(((ByteCodeVal*) &stack->data)->i ^ d1);
             break;
         case 0x27:
             HSD_ASSERT(687, stack);

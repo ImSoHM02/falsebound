@@ -20,7 +20,7 @@ void* HSD_MemAlloc(ssize_t size)
         return NULL;
     }
 
-    adr = OSAllocFromHeap(HSD_GetHeap(), size);
+    adr = OSAllocFromHeap(HSD_GetHeap(), (u32) size);
     HSD_ASSERT(52, adr);
 
     return adr;

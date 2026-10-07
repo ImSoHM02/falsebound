@@ -124,7 +124,7 @@ HSD_MemoryEntry* GetMemoryEntry(s32 idx)
                                           // and make sure memory is zero'd
 
             old_list = memory_list;
-            old_nb = OSRoundDown32B(nb_memory_list * sizeof(*memory_list));
+            old_nb = (s32) OSRoundDown32B(nb_memory_list * sizeof(*memory_list));
             memory_list = new_list;
             nb_memory_list = new_nb;
 
