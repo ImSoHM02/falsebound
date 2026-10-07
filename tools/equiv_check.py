@@ -15,12 +15,17 @@ Usage (after `ninja`, from the repo root):
   python tools/equiv_check.py --unit unit_800C204C # unit filter (regex, matched against the unit name)
   python tools/equiv_check.py --function fn_800C243C  # function filter (regex)
   python tools/equiv_check.py --matched            # include 100% functions too (they must all be OK)
-  python tools/equiv_check.py -v                   # also list OK functions and soft notes
+  python tools/equiv_check.py -v                   # also list OK functions, soft notes and info
   python tools/equiv_check.py --strict             # soft notes count as WARN
 
-Severity: "H" lines (call set, data refs, constants, store widths) make a function WARN; "s" lines
-(call order, counts, branch/loop counts, load widths, size, ...) are soft notes, shown with -v and
-escalated by --strict. Functions missing from our object are reported as MISSING, not WARN.
+Statuses: WARN = a hard difference (call set or a call to another target, data referenced, a constant,
+float pool value, shift/mask idiom, field offset that the other side cannot explain, store width);
+NOTE = only soft differences (call order, occurrence counts, narrowing masks u8/u16, signedness of
+shifts and compares, branch/loop counts, switch tables, size); OK = nothing. Rodata content that differs
+(data stand-ins) is "info", shown only with -v. MISSING = the function is not in our object yet.
+`addi K` + displacement D is treated as equal to displacement K+D, and a plain constant that dtk read
+as a pointer into code (a packed colour) is converted back to the constant. --notes lists NOTE
+functions, --strict makes soft notes WARN, --tsv FILE writes one row per function.
 Python standard library only; reads ELF directly (no objdump needed).
 """
 import argparse
