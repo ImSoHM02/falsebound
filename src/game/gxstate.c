@@ -3,6 +3,9 @@
 #include <game/sys_init.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/state.h>
+#ifdef TARGET_PC
+#include <dolphin/os.h> /* PC: 32-bit handle, see port/docs/prim-handles.md (OSPanic, OSReport) */
+#endif
 
 /* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
 const GameBlend lbl_800EC928[5] = { { 1, 4, 5, 0 }, { 1, 4, 1, 0 }, { 3, 1, 1, 0 }, { 1, 3, 0, 0 }, { 0, 0, 0, 0 } };
@@ -48,6 +51,9 @@ void fn_800A1A9C(void);
 f32 (*fn_800A1C78(s32 i))[4];
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);
 f32 (*fn_800A1DC4(s32 i))[4];
+#ifdef TARGET_PC
+static void gfx_tex_missing(int layer); /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#endif
 
 /* Shadow copies of GX state. */
 u8 lbl_801BBD38;
@@ -357,7 +363,12 @@ s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u
     ((GfxNib*)q)[0].lo = b;
     ((GfxNib*)q)[1].hi = c;
     ((GfxNib*)q)[1].lo = d;
+#ifdef TARGET_PC
+    /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    *(GfxTexRef*)(q + 2) = gfx_tex_ref(tex);
+#else
     *(GameTexBuf**)(q + 2) = tex;
+#endif
     prim->flags &= ~0x2700;
     prim->flags |= (mode << 8) | 0x2000;
     if (flags & 0x8000) {
@@ -384,7 +395,12 @@ s32 fn_8009F914(GfxPrim* prim, GameTexBuf* tex, u32 mode)
     if (tex == NULL) {
         return 0;
     }
+#ifdef TARGET_PC
+    /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    *(GfxTexRef*)q = gfx_tex_ref(tex);
+#else
     *(GameTexBuf**)q = tex;
+#endif
     prim->flags &= ~0x2700;
     prim->flags |= mode << 8;
     if (flags & 0x8000) {
@@ -820,8 +836,14 @@ u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
             prio = n - 4;
         }
         off = prio * 8 + 4;
+#ifdef TARGET_PC
+        /* PC: 32-bit handle, see port/docs/prim-handles.md */
+        prim->next = *(GfxLink*)((u8*)ot->buckets + off);
+        *(GfxLink*)((u8*)ot->buckets + off) = gfx_link_encode(prim);
+#else
         prim->next = *(GfxPrim**)((u8*)ot->buckets + off);
         *(GfxPrim**)((u8*)ot->buckets + off) = prim;
+#endif
     }
     empty->flags = 0xF;
     empty->tag = 0;
@@ -868,6 +890,12 @@ u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
     u32 flags = prim->flags;
     u8* end;
     size = prim->tag;
+#ifdef TARGET_PC
+    /* PC: 32-bit handle, see port/docs/prim-handles.md. A GfxCmd (type 8, 9) holds host pointers: 0x20 bytes, not the 0x18 of its tag. */
+    if ((flags & 0xE) == 8) {
+        size = sizeof(GfxCmd);
+    }
+#endif
     if ((flags & 0xF) == 0xF) {
         return cursor;
     }
@@ -875,6 +903,11 @@ u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
         return cursor;
     }
     end = fn_800A0B60(cursor, (u8*)prim, (size & 0xFE) >> 1);
+#ifdef TARGET_PC
+    if ((flags & 0xE) == 8) {
+        ((GfxPrim*)cursor)->tag = size; /* the list walk (fn_800A181C, type 0xA) steps by the stored tag */
+    }
+#endif
     if (ot != NULL) {
         {
             s32 n = 1 << ot->shift;
@@ -894,8 +927,14 @@ u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
         }
         {
         u32 off = prio * 8 + 4;
+#ifdef TARGET_PC
+            /* PC: 32-bit handle, see port/docs/prim-handles.md */
+            ((GfxPrim*)cursor)->next = *(GfxLink*)((u8*)ot->buckets + off);
+            *(GfxLink*)((u8*)ot->buckets + off) = gfx_link_encode((GfxPrim*)cursor);
+#else
             ((GfxPrim*)cursor)->next = *(GfxPrim**)((u8*)ot->buckets + off);
             *(GfxPrim**)((u8*)ot->buckets + off) = (GfxPrim*)cursor;
+#endif
     }
     }
     return end;
@@ -954,8 +993,14 @@ void fn_800A0C3C(GfxPrim* prim)
             u8* q = data + count * 12 + (hc ? count : 1) * 4 + (tm ? count : 0) * 8 + 2;
             GfxNib* nib = (GfxNib*)q;
             u8* p = (u8*)(nib + 2);
+#ifdef TARGET_PC
+            /* PC: 32-bit handle, see port/docs/prim-handles.md */
+            GameTexBuf* tex = gfx_tex_deref(*(GfxTexRef*)p);
+            GameTexImage* img = (tex != NULL) ? tex->image : NULL;
+#else
             GameTexBuf* tex = *(GameTexBuf**)p;
             GameTexImage* img = tex->image;
+#endif
             int mtx = (flags >> 8) & 7;
             int ntex;
             int tidx;
@@ -963,6 +1008,12 @@ void fn_800A0C3C(GfxPrim* prim)
             int i;
             u8* cur;
 
+#ifdef TARGET_PC
+            if (img == NULL) {
+                gfx_tex_missing(0);
+                return;
+            }
+#endif
             if (!(flags & 0x2000)) {
                 nib = NULL;
             }
@@ -989,7 +1040,19 @@ void fn_800A0C3C(GfxPrim* prim)
             fn_800A1388(0, mtx, 0);
             cur = extra;
             for (i = 1; i < ntex; i++) {
+#ifdef TARGET_PC
+                {
+                    GameTexBuf* ltex = gfx_tex_deref(*(GfxTexRef*)cur);
+
+                    if (ltex == NULL) {
+                        gfx_tex_missing(i);
+                        return;
+                    }
+                    fn_8008F8D4(ltex, i, nib);
+                }
+#else
                 fn_8008F8D4(*(GameTexBuf**)cur, i, nib);
+#endif
                 fn_800A14A4(i, (GameTevIn*)(cur + 4));
                 fn_800A1388(i, mtx, i);
                 cur += stride;
@@ -1295,6 +1358,16 @@ void fn_800A181C(GfxPrim* node)
 void fn_800A1940(GfxOT* ot)
 {
     GfxPrim* node = (GfxPrim*)((u8*)ot->buckets + (((1 << ot->shift) - 1) << 3));
+#ifdef TARGET_PC
+    /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    GfxLink next;
+
+    do {
+        next = node->next;
+        fn_800A181C(node);
+        node = gfx_link_decode(next);
+    } while (next != GFX_LINK_END);
+#else
     GfxPrim* next;
 
     do {
@@ -1302,6 +1375,7 @@ void fn_800A1940(GfxOT* ot)
         fn_800A181C(node);
         node = next;
     } while (next != (GfxPrim*)-1);
+#endif
 }
 
 GfxOT* fn_800A1998(void)
@@ -1324,7 +1398,12 @@ void fn_800A19A4(GfxOT* ot, GfxBucket* table, s32 shift)
         p->tag = 0;
         p->count_m1 = 0;
         p->tex_layers = 0;
+#ifdef TARGET_PC
+        /* PC: 32-bit handle, see port/docs/prim-handles.md */
+        p->next = gfx_link_encode((GfxPrim*)(b - 8));
+#else
         p->next = (GfxPrim*)(b - 8);
+#endif
         b -= 8;
     }
     p = (GfxPrim*)b;
@@ -1332,7 +1411,11 @@ void fn_800A19A4(GfxOT* ot, GfxBucket* table, s32 shift)
     p->tag = 0;
     p->count_m1 = 0;
     p->tex_layers = 0;
+#ifdef TARGET_PC
+    p->next = GFX_LINK_END; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     p->next = (GfxPrim*)-1;
+#endif
 }
 
 void fn_800A1A44(s32 flush)
@@ -1461,6 +1544,9 @@ void fn_800A1E80(s32 init)
     if (init != 0) {
         fn_8008F7AC(game_arena_base, game_arena_base + 0xC0000);
         fn_800A19A4(&lbl_801BC08C, (GfxBucket*)(game_arena_base + 0xC0000), 12);
+#ifdef TARGET_PC
+        gfx_tex_table_reset(); /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#endif
     }
     fn_8008FC38();
     i = 3;
@@ -1483,3 +1569,83 @@ void fn_800A1E80(s32 init)
     fn_800A1A9C();
     st->in_3d = 0;
 }
+#ifdef TARGET_PC
+
+/*
+ * PC: 32-bit handle, see port/docs/prim-handles.md.
+ *
+ * The records of the prim buffer keep the GameCube layout (the callers hard-code tags and offsets), so a
+ * pointer slot in them is 32 bits wide. Links between prims are byte offsets from game_arena_base (every
+ * linked prim lies in the 0xC0000-byte buffer or is an ordering table bucket after it); texture slots are
+ * indices into a small table that is emptied whenever the buffer is rewound.
+ */
+#define GFX_TEX_TABLE_SIZE 256
+
+static void* gfx_tex_table[GFX_TEX_TABLE_SIZE];
+static u32 gfx_tex_count;
+
+GfxLink gfx_link_encode(const GfxPrim* prim)
+{
+    uintptr_t off;
+
+    if (prim == NULL) {
+        return GFX_LINK_NULL;
+    }
+    off = (uintptr_t)prim - (uintptr_t)game_arena_base;
+    if (off >= (uintptr_t)(GFX_LINK_END - GFX_LINK_BIAS)) {
+        OSPanic(__FILE__, __LINE__, "gxstate: prim outside the arena cannot be linked");
+    }
+    return (GfxLink)off + GFX_LINK_BIAS;
+}
+
+GfxPrim* gfx_link_decode(GfxLink link)
+{
+    if (link == GFX_LINK_NULL || link == GFX_LINK_END) {
+        return NULL;
+    }
+    return (GfxPrim*)(game_arena_base + (link - GFX_LINK_BIAS));
+}
+
+GfxTexRef gfx_tex_ref(const void* tex)
+{
+    u32 i;
+
+    if (tex == NULL) {
+        return 0;
+    }
+    for (i = 0; i < gfx_tex_count; i++) {
+        if (gfx_tex_table[i] == tex) {
+            return i + 1;
+        }
+    }
+    if (gfx_tex_count == GFX_TEX_TABLE_SIZE) {
+        OSPanic(__FILE__, __LINE__, "gxstate: more than %d textures in one frame", GFX_TEX_TABLE_SIZE);
+    }
+    gfx_tex_table[gfx_tex_count] = (void*)tex;
+    return ++gfx_tex_count;
+}
+
+GameTexBuf* gfx_tex_deref(GfxTexRef ref)
+{
+    if (ref == 0 || ref > gfx_tex_count) {
+        return NULL;
+    }
+    return (GameTexBuf*)gfx_tex_table[ref - 1];
+}
+
+void gfx_tex_table_reset(void)
+{
+    gfx_tex_count = 0;
+}
+
+/* A prim whose texture slot holds no valid handle (the texture was NULL when the slot was filled) is skipped. */
+static void gfx_tex_missing(int layer)
+{
+    static int reported;
+
+    if (reported < 8) {
+        reported++;
+        OSReport("gxstate: prim skipped, texture %d is not a valid handle\n", layer);
+    }
+}
+#endif
