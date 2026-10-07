@@ -121,6 +121,8 @@ void fn_8001CFEC(void)
     s8 step;
     int i;
     HudMonView* mon;
+    MapNode* nd;
+    u8 gunit;
 
     if (TestBit(g->flags2, 0)) {
         step = fn_80092B08(0, 1);
@@ -891,8 +893,10 @@ void fn_8001CFEC(void)
                     }
                 }
                 if (g->phase == 0xA) {
-                    if (TestBit(g_map_units[0][NODE_AT(MENU_NODE_cfec(), g->menu_slot)->garrison[0]].flags, 5)) {
-                        g_map_units[0][NODE_AT(MENU_NODE_cfec(), g->menu_slot)->garrison[0]].flags &= ~0x20;
+                    nd = MENU_NODE_cfec();
+                    gunit = nd->garrison[g->menu_slot];
+                    if (TestBit(g_map_units[0][gunit].flags, 5)) {
+                        g_map_units[0][gunit].flags &= ~0x20;
                     }
                     fn_800CA714(0x9002);
                     g->menu_alpha_a = 0;
@@ -901,7 +905,8 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xB) {
-                    u8 gunit = NODE_AT(MENU_NODE_cfec(), g->menu_slot)->garrison[0];
+                    nd = MENU_NODE_cfec();
+                    gunit = nd->garrison[g->menu_slot];
                     fn_800CA714(0x9002);
                     fn_80019C14(gunit);
                     g->phase = 0xA;
