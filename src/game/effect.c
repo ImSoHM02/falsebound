@@ -129,6 +129,465 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800BF650 */
+void fn_800BF650(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 scene = fn_8009C110(-1);
+    s32 dbg = fn_8009E1E8();
+    s32 popups = fn_800AE080();
+    Vec bb[2];
+    Vec pos;
+    s32 score[2] = { 0, 0 };
+    s32 side = 0;
+    s32 mon = 0;
+    s32 sel;
+    s32 out;
+    s32 held_start = 0;
+    s32 fl_a = 0;
+    s32 fl_b = 0;
+    s32 fl_c = 0;
+    s32 fl_d = 0;
+    s32 fl_e = 0;
+    s32 ai = 2;
+    u32 pressed;
+    u32 held;
+    s32 anyfx;
+    s32 t;
+    s32 i;
+    s32 j;
+    s32 ms;
+    s32 delay;
+    s32 bonus;
+    s32 count;
+    s32 full;
+    s32 energy;
+    s32 d1;
+    s32 d2;
+    s32 res;
+    BattleSide* bs;
+    BattleMonster* bm;
+    ArmySlot* as;
+    ArmySlot* as1;
+    u8 u;
+
+    pressed = fn_80092C84(0, 1, -1);
+    fn_80092C84(0, 2, -1);
+    held = fn_80092C84(0, 0, -1);
+    if (scene == 8) {
+        if ((pressed & 0x1000) || b->order_head > 2) {
+            fn_8009D660();
+            return;
+        }
+        if (b->phase == 5) {
+            fn_800B9024(0, 1, 1);
+        }
+    } else {
+        t = fn_800935F8() == 0;
+        if (b->fl.wait_load) {
+            t = 0;
+        }
+        fn_80096FB8(0x27, t);
+    }
+    fn_800AA484();
+    anyfx = fn_800939B8(0, 0);
+    anyfx = anyfx | fn_800939B8(0, 1);
+    if (anyfx != 0) {
+        if (b->fl.slow && dbg < 6) {
+            fn_8009E1C4(dbg + 1);
+        }
+    } else if (dbg > 0) {
+        fn_8009E1C4(dbg - 1);
+    } else {
+        b->fl.slow = 0;
+    }
+    if (b->hud_407 != 0 && (pressed & 0x300000)) {
+        if (pressed & 0x100000) {
+            b->unk409 = 0x10;
+        } else {
+            b->unk409 = -0x10;
+        }
+        fn_800CA714(0x9004);
+    }
+    if (held & 0x1000) {
+        held_start = 1;
+    }
+    if (b->hud_dim <= 0x40 || b->hud_dim >= 0x80) {
+        b->icon_style = b->icon_style * -1;
+    }
+    t = b->hud_dim + b->icon_style;
+    b->hud_dim = EFFECT_MIN(EFFECT_MAX(t, 0x40), 0x80);
+    b->acting = fn_800B899C();
+    if (b->phase >= 2 && b->phase <= 5) {
+        if (b->acting <= 0) {
+            b->phase = 0x7F;
+        }
+        b->acting_latch = b->acting;
+    }
+    if (b->acting_latch > 0 || b->acting > 0) {
+        if (b->acting_latch > 0) {
+            sel = b->acting_latch;
+        } else {
+            sel = b->acting;
+        }
+        if (fn_800AE47C(&sel, &side, &mon) != 0) {
+            ms = fn_800AE52C(side, mon);
+            if (fn_80095CF8(ms, &pos) != 0 && fn_800961AC(ms, bb) != 0) {
+                pos.y = 5.0f + bb[1].y;
+                fn_80095C74(0x27, &pos);
+            } else {
+                fn_80096FB8(0x27, 0);
+            }
+            ai = fn_800AE5FC(side);
+        }
+    }
+    if (b->acting > 0) {
+        if (ai == 0) {
+            if (b->phase >= 2 && b->phase <= 5) {
+                if (popups == 0) {
+                    b->unk3DC = b->acting;
+                }
+                fl_a = 1;
+            }
+            if (b->phase == 8 || b->phase == 0xD) {
+                fl_b = 1;
+            }
+            if (b->phase == 0x7D) {
+                fl_c = 1;
+            }
+            if (b->phase == 0x7E) {
+                fl_c = 1;
+                fl_d = 1;
+            }
+        }
+        if (b->phase >= 0x12 && b->phase < 0x7D && b->phase != 0x68 && b->phase != 0x69 && b->phase != 0x6A && b->phase != 0x6D && b->phase != 0x6E
+            && b->phase != 0x6F && b->phase != 0x70) {
+            fl_e = 1;
+            b->unk3E0 = b->acting_latch;
+        }
+    }
+    t = b->hud_408 + b->unk409;
+    b->hud_408 = EFFECT_MIN(EFFECT_MAX0(t), 0x80);
+    if (b->unk404[2] != 0) {
+        b->unk404[2] = b->unk404[2] - 1;
+    } else if (b->fl.hud4) {
+        if (b->hud_407 < 0x80) {
+            u = b->hud_407 + 0x10;
+            b->hud_407 = u;
+            if (u == 0x80 && ai != 0) {
+                b->unk404[2] = 0xA;
+            }
+        }
+    } else if (b->hud_407 != 0) {
+        u = b->hud_407 - 0x10;
+        b->hud_407 = u;
+        if (u == 0 && ai != 0) {
+            b->unk404[2] = 0xA;
+        }
+    }
+    if (held_start != 0) {
+        if (b->hud_40B < 0x80) {
+            b->hud_40B = b->hud_40B + 0x10;
+        }
+    } else if (b->hud_40B != 0) {
+        b->hud_40B = b->hud_40B - 0x10;
+    }
+    if (fl_a != 0 && popups == 0) {
+        if (b->hud_40C < 0x80) {
+            b->hud_40C = b->hud_40C + 0x10;
+        }
+    } else if (b->hud_40C != 0) {
+        b->hud_40C = b->hud_40C - 0x10;
+    }
+    if (fl_b != 0) {
+        if (b->hud_40D < 0x80) {
+            b->hud_40D = b->hud_40D + 0x10;
+        }
+    } else if (b->hud_40D != 0) {
+        b->hud_40D = b->hud_40D - 0x10;
+    }
+    if (fl_c != 0) {
+        if (b->hud_40E < 0x80) {
+            b->hud_40E = b->hud_40E + 0x10;
+        }
+    } else if (b->hud_40E != 0) {
+        b->hud_40E = b->hud_40E - 0x10;
+    }
+    if (fl_d != 0) {
+        if (b->hud_40F < 0x80) {
+            b->hud_40F = b->hud_40F + 0x10;
+        }
+    } else if (b->hud_40F != 0) {
+        b->hud_40F = b->hud_40F - 0x10;
+    }
+    if (fl_e != 0) {
+        if (b->unk412 < 0x80) {
+            b->unk412 = b->unk412 + 0x10;
+        }
+    } else if (b->unk412 != 0) {
+        b->unk412 = b->unk412 - 0x10;
+    }
+    fn_800BA268();
+    if (b->hud_407 >= 0x80) {
+        fn_800BA1D8();
+    }
+    if (b->fl.wait_load) {
+        if (!b->fl.go_pending) {
+            if (fn_80092488(0, 1) != NULL) {
+                return;
+            }
+            b->fl.go_pending = 1;
+        }
+        for (i = 0; i < 2; i++) {
+            for (j = 0; j < 3; j++) {
+                if (fn_800B799C(i, j) != 0) {
+                    ms = fn_800AE52C(i, j);
+                    dbg = fn_800959CC(ms);
+                    if (fn_800CA814(i * 3 + j + 1) == 0 || dbg < 0x80) {
+                        return;
+                    }
+                }
+            }
+        }
+        if (fn_80092554() != 0) {
+            return;
+        }
+        b->fl.wait_load = 0;
+    }
+    switch (b->phase) {
+    case 0:
+        b->phase = 1;
+        b->timer = 0;
+        /* fallthrough */
+    case 1:
+        if (b->hud_407 >= 0x80) {
+            if (b->timer != 0) {
+                b->timer = b->timer - 1;
+                return;
+            }
+            b->phase = 3;
+        }
+        return;
+    case 0x7F:
+        delay = 0;
+        bonus = -1;
+        if (scene == 8) {
+            fn_8009D660();
+            return;
+        }
+        res = fn_800BA01C(&out);
+        b->unk415 = res;
+        if (res == 0) {
+            full = 0;
+            count = 0;
+            energy = 0;
+            d1 = 0;
+            for (i = 0, bs = b->side; i < 2; i++, bs++) {
+                for (j = 0, bm = bs->monster; j < 3; j++, bm++) {
+                    if (bm->slot != NULL) {
+                        score[i] += bm->slot->stats.rating;
+                        if (i == 0) {
+                            if (bm->slot->stats.hp >= bm->slot->stats.hp_max) {
+                                full++;
+                            }
+                            count++;
+                            energy += bm->energy;
+                        }
+                    }
+                }
+            }
+            fn_800BA658(0, 0x14);
+            if (out == 0) {
+                fn_800BA658(0, 0xA);
+                fn_800C0F48(0, 0, 6);
+                delay = 0x1E;
+            }
+            if (full >= count) {
+                fn_800BA658(0, 0x14);
+            }
+            if (out != 0 && b->side[0].unk104 >= (b->side[1].unk104 >> 1)) {
+                fn_800BA658(0, 0x14);
+            }
+            if (energy != 0) {
+                fn_800BA658(0, energy * 5);
+            }
+            as = fn_800A67E8(0, b->side[0].army_slot);
+            as1 = fn_800A67E8(1, b->side[1].army_slot);
+            if (as != NULL && as1 != NULL) {
+                d1 = as1->marshal.level - as->marshal.level;
+                if (d1 > 0) {
+                    fn_800BA658(0, d1);
+                }
+            }
+            d2 = score[1] - score[0];
+            if (d2 > 0) {
+                fn_800BA658(0, (score[1] - score[0]) / 50);
+            }
+            for (i = 0; i < 3; i++) {
+                if (fn_800B799C(0, i) != 0) {
+                    fn_800BA728(0, i, 1, 1);
+                }
+            }
+            bonus = 6;
+            if (out != 0) {
+                bonus = 4;
+            }
+            if (scene == 2) {
+                if (out != 0) {
+                    fn_800BA328(0, 0x1F4);
+                } else {
+                    fn_800BA328(0, 0x3E8);
+                }
+                if (d1 > 0) {
+                    fn_800BA328(0, d1 * 0x32);
+                }
+                if (d2 > 0) {
+                    fn_800BA328(0, d2);
+                }
+                if (full >= count) {
+                    fn_800BA328(0, 0x1F4);
+                }
+            }
+            fn_80096B38(0x27, 1);
+            fn_80096B14(0x27, 1);
+        } else if (res == 2) {
+            fn_800BA658(0, 5);
+            bonus = 2;
+        } else {
+            if (out == 0) {
+                for (i = 0; i < 3; i++) {
+                    fn_800BA728(0, i, 0, -1);
+                }
+                fn_800C0F48(0, 0, 5);
+                delay = 0x1E;
+            }
+            fn_80096B38(0x27, 2);
+            fn_80096B14(0x27, 2);
+        }
+        if (bonus > 0) {
+            for (i = 0; i < 3; i++) {
+                if (fn_800B799C(0, i) != 0) {
+                    fn_800BA474(0, i, bonus);
+                }
+            }
+        }
+        b->acting_latch = 0;
+        b->phase = 0x80;
+        b->timer = delay + 0x1E;
+        b->fl.hud4 = 0;
+        b->unk3F4 = out;
+        return;
+    case 0x80:
+        delay = 0xD;
+        if (b->timer != 0) {
+            b->timer = b->timer - 1;
+            return;
+        }
+        for (i = 0; i < 2; i++) {
+            if (b->unk415 != 2) {
+                t = 0xC;
+                if (b->unk415 == i) {
+                    t = 0xB;
+                }
+                delay = t;
+            }
+            for (j = 0; j < 3; j++) {
+                if (fn_800B799C(i, j) != 0) {
+                    fn_800AE1F0(delay, fn_800AE52C(i, j), 0, 0, 0x1E, 10, 10);
+                }
+            }
+        }
+        for (i = 0; i < 2; i++) {
+            fn_800BAA78(i);
+        }
+        for (i = 0, bs = b->side; i < 2; i++, bs++) {
+            as = fn_800A67E8(i, bs->army_slot);
+            if (as != NULL) {
+                if (as->marshal_rec != NULL) {
+                    bs->exp_step_marshal = (as->marshal.exp - as->marshal_rec->exp) / 90;
+                    if (bs->exp_step_marshal == 0) {
+                        bs->exp_step_marshal = 1;
+                    }
+                    bs->marshal = *as->marshal_rec;
+                }
+            }
+            for (j = 0; j < 3; j++) {
+                ArmySlotMonster* sl = bs->monster[j].slot;
+                if (sl != NULL) {
+                    if (sl->roster != NULL) {
+                        bs->exp_step[j] = (sl->stats.exp - sl->roster->exp) / 90;
+                        if (bs->exp_step[j] == 0) {
+                            bs->exp_step[j] = 1;
+                        }
+                        bs->roster_before[j] = *sl->roster;
+                    }
+                }
+            }
+        }
+        fn_800CA714(0x1039);
+        b->phase = 0x81;
+        return;
+    case 0x81:
+        if (popups == 0) {
+            if (b->unk3F4 != 0) {
+                fn_800CA714(0x8700);
+                fn_800CA714(0x8701);
+                fn_800CA714(0x103A);
+            } else if (b->unk415 == 0) {
+                fn_800CA714(0x8704);
+                fn_800CA714(0x8705);
+                fn_800CA714(0x1041);
+            } else {
+                fn_800CA714(0x8702);
+                fn_800CA714(0x8703);
+                fn_800CA714(0x103A);
+            }
+            b->phase = 0x82;
+    case 0x82:
+            delay = 0;
+            if (b->hud_40A < 0x80) {
+                b->hud_40A = b->hud_40A + 0x10;
+                return;
+            }
+            if (fn_800BA5F4(0) != 0) {
+                if (fn_800BA6C4(0) != 0) {
+                    fn_800CA714(0x9007);
+                }
+                delay = 1;
+            }
+            for (i = 0; i < 3; i++) {
+                if (fn_800BA40C(0, i) != 0) {
+                    if (fn_800BA594(0, i) != 0) {
+                        fn_800CA714(0x9007);
+                    }
+                    delay = 1;
+                }
+            }
+            if (delay == 0) {
+                b->phase = 0x83;
+                b->timer = 0x3C;
+                return;
+            }
+        }
+        break;
+    case 0x83:
+        if (b->timer != 0) {
+            b->timer = b->timer - 1;
+            return;
+        }
+        fn_8009D660();
+        return;
+    default:
+        if ((b->phase != 5 || popups == 0) && (b->phase < 0x17 || (popups == 0 && anyfx == 0)) && (b->hud_40E == 0 || b->hud_40E >= 0x80)
+            && (ai != 1
+                || (b->unk404[2] == 0 && (b->hud_407 == 0 || b->hud_407 >= 0x80) && (b->hud_40C == 0 || b->hud_40C >= 0x80)
+                    && (b->unk412 == 0 || b->unk412 >= 0x80)))) {
+            fn_800BC070(side, mon);
+        }
+        break;
+    }
+}
+
 /* @fn fn_800BC070 */
 /* The shared tails of the attack phases (the original had them written out in every phase). */
 #define BC_WAIT()                \

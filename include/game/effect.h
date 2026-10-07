@@ -238,6 +238,8 @@ void fn_800BBF48(s32 side, s32 mon); /* AI: choose the monster's action in prior
 void fn_800C1178(void); /* battle start: arena camera set-up (cursor positions, centre, distances of the 30 camera positions) and a random number of cursor steps */
 void fn_800C159C(s32 arena, s32 story); /* battle start: build the arena of the story: lights, fog, the 20 scenery models and their tint */
 void fn_800C1D08(s32 flags, s32 arena, s32 story); /* battle scene enter: reset BattleState, set the terrain, load assets and models, set up the camera; flags 0x10 = intro, 8 = fix model alpha, 4 = load assets */
+void fn_800BC070(s32 side, s32 mon); /* one frame of the acting monster's turn (BattleState.phase machine: command menus, target selection, special attacks, skills, combinations, defend, flee and the other phases up to 0x7E) */
+void fn_800BF650(void); /* battle scene update: input, HUD fades, turn queue and effect bookkeeping, results (phases 0x7F..0x83), then fn_800BC070 for the acting monster */
 void fn_800C0590(void); /* battle scene exit: asset filter reset, restores the debug level and the step flag */
 s32 fn_800C0604(MonsterStats* st); /* 1 if one of the monster's equipped skill cards is a permanent stat card of sub effect 2 */
 void fn_800C068C(s32 flags, s32 side, s32 mon); /* battle start: apply the monster's passive traits (flags & 1: trait kinds 1 status, 2 immunity, 3 attack bonus, 0x15 damage reduction) and its special attack's link partners (flags & 2) */
