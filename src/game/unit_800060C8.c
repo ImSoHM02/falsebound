@@ -106,6 +106,66 @@ typedef struct StageRec_b0b4 {
     StageEnv_b0b4 env[3];
 } StageRec_b0b4;
 
+/* Per-frame update of the map camera: moves the focus toward the pointer (at most 25 units a frame), keeps it on the ground,
+ * puts the eye at distance `distance` behind it (rotated by pitch and yaw), keeps the eye inside the map and above the ground. */
+void fn_8001C74C(void)
+{
+    MapScene* g = &g_map;
+    Mtx m;
+    Vec rot;
+    Vec dir;
+    Vec out;
+    Vec eye;
+    f32 mag;
+    f32 k;
+
+    dir.x = 0.0f;
+    dir.y = g_map_camera.distance;
+    dir.z = 0.0f;
+    rot.x = g_map_camera.pitch;
+    rot.y = g_map_camera.yaw;
+    rot.z = 0.0f;
+    fn_800A28F4(m, &rot);
+    PSMTXMultVec(m, &dir, &out);
+    if (TestBit(g->pointer.flags, 20)) {
+        mag = PSVECMag(&g->pointer.delta);
+        if (mag <= 25.0f) {
+            g_map_camera.focus[0] = g_map_camera.focus[0] + g->pointer.delta.x;
+            g_map_camera.focus[2] = g_map_camera.focus[2] + g->pointer.delta.z;
+        } else {
+            k = 25.0f / mag;
+            g_map_camera.focus[0] = g->pointer.delta.x * k + g_map_camera.focus[0];
+            g_map_camera.focus[2] = g->pointer.delta.z * k + g_map_camera.focus[2];
+        }
+        g->pointer.flags = g->pointer.flags & ~0x100000;
+    }
+    g_map_camera.offset[0] = g_map_camera.focus[0];
+    g_map_camera.offset[2] = g_map_camera.focus[2];
+    fn_8001B768((Vec*) g_map_camera.offset);
+    fn_8009421C(0, (Vec*) g_map_camera.offset);
+    g_map_camera.eye[0] = out.x + g_map_camera.offset[0];
+    g_map_camera.eye[1] = out.y + g_map_camera.offset[1];
+    g_map_camera.eye[2] = out.z + g_map_camera.offset[2];
+    if (g_map_camera.eye[0] > 1440.0f) {
+        g_map_camera.eye[0] = 1440.0f;
+    }
+    if (g_map_camera.eye[0] < -1440.0f) {
+        g_map_camera.eye[0] = -1440.0f;
+    }
+    if (g_map_camera.eye[2] > 1440.0f) {
+        g_map_camera.eye[2] = 1440.0f;
+    }
+    if (g_map_camera.eye[2] < -1440.0f) {
+        g_map_camera.eye[2] = -1440.0f;
+    }
+    eye = *(Vec*) g_map_camera.eye;
+    fn_8001B768(&eye);
+    if (g_map_camera.eye[1] < 1.0f + eye.y) {
+        g_map_camera.eye[1] = 1.0f + eye.y;
+    }
+    fn_8009436C(0, (Vec*) g_map_camera.eye);
+}
+
 void fn_8001C464(void)
 {
     MapScene* g = &g_map;
@@ -131,9 +191,9 @@ void fn_8001C464(void)
             kk += 3;
         }
         kp++;
-        l->time[0] = kb[9 + (l->key * 0x60 + off)];
-        l->time[1] = kb[0xA + (l->key * 0x60 + off)];
-        l->time[2] = kb[0xB + (l->key * 0x60 + off)];
+        l->time[0] = kb[l->key * 0x60 + off + 9];
+        l->time[1] = kb[l->key * 0x60 + off + 0xA];
+        l->time[2] = kb[l->key * 0x60 + off + 0xB];
         l->flags = *(s32*) (kb + l->key * 0x60 + off + 0xC);
         l->rgbf[0] = kb[l->key * 0x60 + off + 0x10];
         l->rgbf[1] = kb[l->key * 0x60 + off + 0x11];
