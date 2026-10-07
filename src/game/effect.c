@@ -321,6 +321,7 @@ void fn_800C1BC0(s32 flags)
 /* @fn fn_800C159C */
 void fn_800C159C(s32 arena_id, s32 story)
 {
+    ArenaDef* arena = (ArenaDef*) fn_800A592C(arena_id);
     GXColor c;
     GXColor t = { 0, 0, 0, 0x80 };
     Vec far = { 0.0f, 100000.0f, 0.0f };
@@ -339,7 +340,6 @@ void fn_800C159C(s32 arena_id, s32 story)
     Vec pos;
     Vec rot;
     u8 mask[0x20];
-    ArenaDef* arena = (ArenaDef*) fn_800A592C(arena_id);
     ArenaEnv* env = (ArenaEnv*) arena->env + story;
     ModelPlacement* p = arena->place;
     ArenaLight* l;
