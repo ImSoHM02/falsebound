@@ -134,6 +134,7 @@ void fn_800C243C(TextBlock* block, int page, u8 alpha);
 void fn_800C2944(void);
 int fn_800C7BE4(int formation);
 int fn_800C80AC(int formation);
+int fn_800C81FC(int formation, int mon, int slot, int inv);
 void fn_800C85A4(void);
 int fn_800C8134(int formation, int mon, int skill);
 int fn_800C3EFC(int skill, int x, int y, int w, int h, u32 color, int with_uses);
@@ -160,6 +161,7 @@ int fn_800C782C(int formation);
 int fn_800C798C(int formation, int slot, int inv);
 int fn_800C7C78(int formation, int slot);
 int fn_800C80AC(int formation);
+int fn_800C81FC(int formation, int mon, int slot, int inv);
 void fn_800C85A4(void);
 int fn_800C7570(const void* pa, const void* pb);
 int fn_800C6E80(const void* pa, const void* pb);
@@ -171,5 +173,6 @@ int fn_800C72D4(const void* pa, const void* pb);
 int fn_800C7390(const void* pa, const void* pb);
 int fn_800C7484(const void* pa, const void* pb);
 int fn_800C80AC(int formation);
+int fn_800C81FC(int formation, int mon, int slot, int inv);
 
 #endif /* GAME_UNIT_800C204C_H */

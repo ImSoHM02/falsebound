@@ -30,6 +30,7 @@ int (*lbl_8018CAD0[9])(const void*, const void*) = {
 };
 
 #define CARD_ABS(x) ((x) >= 0 ? (x) : -(x))
+#define CARD_MAX0(e) ((e) > 0 ? (e) : 0)
 
 /* The first two objects of the unit's .rodata (0x8017A9E8, a table of seven {monster, skill, result} fusion rules, 0x2A bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
 const u16 lbl_8017A9E8[7][3] = {
@@ -61,6 +62,67 @@ void fn_800C85A4(void)
     for (; i < 8; i++) {
         fn_800A4B94(i);
     }
+}
+
+int fn_800C81FC(int formation, int mon, int slot, int inv)
+{
+    CardMenu* m = &lbl_801BFC00;
+    Formation* f = fn_800A6A88(m->side, formation);
+    const MarshalDef* def;
+    MarshalRec* rec;
+    MarshalStats lv;
+    const MonsterDef* md;
+    MonsterRoster* roster;
+    int id;
+
+    if (f == NULL) {
+        return 0;
+    }
+    if (mon < 0 || mon >= 3) {
+        return 0;
+    }
+    if (slot < 0 || slot >= 3) {
+        return 0;
+    }
+    def = fn_800A568C(f->marshal);
+    rec = fn_800A6BF0(m->side, formation);
+    if (rec == NULL || def == NULL) {
+        return 0;
+    }
+    id = f->monster[mon];
+    md = fn_800A58D4(id);
+    roster = fn_800A6C94(m->side, id);
+    if (md == NULL || roster == NULL) {
+        return 0;
+    }
+    if (inv < 0 || inv >= 0x200) {
+        if (fn_800A6EBC(roster->skill[slot].id) != 0) {
+            roster->skill[slot].id = SKILL_NONE;
+            roster->skill[slot].uses = 0;
+            fn_800A6E80();
+        }
+    } else {
+        int sid = fn_800A7000(inv);
+        const SkillDef* sk = fn_800A5660(sid);
+
+        if (sk == NULL) {
+            return 0;
+        }
+        if (!(m->skill_seen[sid / 8] & (1 << (sid % 8)))) {
+            return 0;
+        }
+        fn_800A6F10(inv, roster->skill[slot].id);
+        fn_800A6E80();
+        roster->skill[slot].id = sid;
+        roster->skill[slot].uses = sk->max_uses;
+        if (m->unk144E > CARD_MAX0(fn_800A6F54() - 0xF)) {
+            m->unk144E = CARD_MAX0(fn_800A6F54() - 0xF);
+        }
+    }
+    fn_800A5958(1, def, rec, &lv);
+    fn_800A5CFC(1, m->side, def, rec, &lv.level, md, roster, &m->stats[id]);
+    fn_800C76D0();
+    return 1;
 }
 
 int fn_800C8134(int formation, int mon, int skill)
