@@ -37,14 +37,50 @@
  */
 typedef struct BattleMonster {
     /* 0x00 */ ArmySlotMonster* slot; /* NULL if the side has fewer monsters; hp is slot->stats.hp (0 = defeated, fn_800B799C) */
-    /* 0x04 */ u8 unk4[0x20];
+    /* 0x04 */ union {
+        u8 unk4[0x20];
+        u32 status_word[8];        /* one word per status; fn_800B81C0 clears word `which` whenever it sets status `which` */
+    };
     /* 0x24 */ u16 power;             /* added to the skill value of attack skills (categories 5..9) in fn_800B4A40 */
     /* 0x26 */ u16 hp_shown;          /* copy of slot->stats.hp taken at battle start */
     /* 0x28 */ u8 energy;             /* 0..12, starts at stats.energy_max; skills spend or restore it */
-    /* 0x29 */ u8 flags29;            /* bits 7,6,4,5 set at init; bit 3 = damage is halved (fn_800B4A40) */
-    /* 0x2A */ u8 status_a;           /* high nibble: status 0 timer; bits 3,2,1: statuses 1..3 (fn_800B8758) */
-    /* 0x2B */ u8 status_b;           /* high nibble: status 4 timer; bits 3,2,1: statuses 5..7; bit 1 also boosts hit chance */
-    /* 0x2C */ u8 flags2C;            /* bits 7 and 6 cleared at init */
+    /* 0x29 */ union {
+        u8 flags29;                /* bits 7,6,4,5 set at init; bit 3 = damage is halved (fn_800B4A40) */
+        struct {
+            u8 link_a : 2;         /* bits 7,6: index of an allied monster whose attack is added to this one's special attack (3 = none, fn_800B5EF8) */
+            u8 link_b : 2;         /* bits 5,4: second ally */
+            u8 guard : 1;          /* bit 3: guarding, damage halved; cleared after a hit (fn_800B6E00) */
+            u8 unused : 3;
+        } f29;
+    };
+    /* 0x2A */ union {
+        u8 status_a;               /* high nibble: status 0 timer; bits 3,2,1: statuses 1..3 (fn_800B8758) */
+        struct {
+            u8 timer0 : 4;         /* status 0 timer (fn_800B81C0 sets it, 0..15) */
+            u8 s1 : 1;
+            u8 s2 : 1;
+            u8 s3 : 1;
+            u8 unused : 1;
+        } sa;
+    };
+    /* 0x2B */ union {
+        u8 status_b;               /* high nibble: status 4 timer; bits 3,2,1: statuses 5..7; bit 1 also boosts hit chance; bit 0 = may act (fn_800B7ED4) */
+        struct {
+            u8 timer4 : 4;         /* status 4 timer */
+            u8 s5 : 1;
+            u8 s6 : 1;
+            u8 s7 : 1;
+            u8 active : 1;
+        } sb;
+    };
+    /* 0x2C */ union {
+        u8 flags2C;                /* bits 7 and 6 cleared at init */
+        struct {
+            u8 immune : 1;         /* bit 7: statuses 4..7 cannot be applied (fn_800B81C0) */
+            u8 reduced : 1;        /* bit 6: damage taken is scaled to 80% (fn_800B6414) */
+            u8 unused : 6;
+        } f2C;
+    };
     /* 0x2D */ u8 unk2D[3];
 } BattleMonster;                      /* size 0x30 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleMonster, sizeof(BattleMonster) == 0x30);
@@ -118,11 +154,11 @@ typedef struct BattleState {
     /* 0x000 */ BattleSide side[BATTLE_SIDES];
     /* 0x228 */ BattlePopup popup[BATTLE_POPUPS];
     /* 0x324 */ s32 hud_rect[4];      /* x, y, w, h of the selection frame the HUD last drew (fn_800AF4E0 slides it to the new one) */
-    /* 0x334 */ u32 unk334;           /* words at 0x334..0x337: camera/target vectors (f32 users in fn_800BF650) */
-    /* 0x338 */ u8 unk338[0x74];
+    /* 0x334 */ f32 cam[10][3];       /* camera/target vectors, x y z (fn_800B8DD8 clamps one component; f32 users in fn_800BF650) */
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (fn_800B899C) */
     /* 0x3B2 */ u8 unk3B2[2];
-    /* 0x3B4 */ u32 unk3B4[4];
+    /* 0x3B4 */ f32 cam_min;          /* lower limit of the camera offsets (fn_800B8DD8) */
+    /* 0x3B8 */ Vec cam_center;       /* centre of the region the camera has to stay in (fn_800B91B4; the radius is ArenaDef.cam_max) */
     /* 0x3C4 */ Vec look_dir;         /* direction the camera/target vector points along (fn_800AD180 turns it into the facing of the effect: fn_800A2ACC, yaw + pi) */
     /* 0x3D0 */ s32 acting;           /* bit mask side*8 + monster of the monster(s) acting now */
     /* 0x3D4 */ s32 acting_latch;

@@ -65,11 +65,19 @@ typedef struct MonsterDef {
     /* 0x1A */ union {
         u8 unk1A[0x14];
         struct {
-            u8 pad1A[0xF];
+            u8 pad1A[0xD];
+            u8 target_kind;       /* 0x27: 4 = the special attack uses the second filter (fn_800B7CFC), 8 reads as 0 */
+            u8 target_mode;       /* 0x28: which monsters the special attack targets, the same codes as SkillDef.target_mode (fn_800B7CFC) */
             u8 eff_up;            /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 = subtracts (fn_800B53D8, fn_800B5544, fn_800B56B0) */
             u16 eff_val;          /* 0x2A */
             u16 eff_val2;         /* 0x2C (fn_800B5A04: with eff_val the two arguments of fn_800B81C0) */
         } fx;
+        struct {
+            u8 pad1A[8];
+            u8 req_level;         /* 0x22: passive ability is active once the monster has reached this level, 0 = none (fn_800B6E00) */
+            u8 kind;              /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.unk4, 9 = may drain energy */
+            u16 value;            /* 0x24 */
+        } pas;
         u16 anim_win[2][2];       /* battle: two windows {first, last} of animation frames (fn_800B3958 turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
     };
     /* 0x2E */ struct {

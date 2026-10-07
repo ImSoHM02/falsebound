@@ -139,7 +139,7 @@ void fn_800B3760(void);                       /* per-frame battle start-up and m
 void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t); /* move monster a towards monster b by t */
 void fn_800C13C4(s32 a);
 void fn_800C10B4(void);
-s32 fn_800B9698(s32 a, s32 b, s32 c);
+void fn_800B9698(s32 mode, s32 target_mask, s32 slow); /* place the battle camera for cursor mode 0..2 (arena positions, framed on the monsters of target_mask) and set the slow-motion flag */
 void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* move monster a along the line to monster b following its attack animation */
 void fn_800B3AB0(s32 side, s32 mon, f32 t); /* turn the monster's model between the side's facing and the battle camera direction */
 void fn_800B3C00(s32 side, s32 mon, s32 mode); /* drives the monster's model animation for the battle action mode (1..3 idle/attack loops, 4 reset) */
@@ -149,7 +149,7 @@ void fn_800C1BC0(s32 a);
 void fn_800B3DB8(s32 side, s32 mon); /* skill effect: replace the monster with a newly built one (summon/transform) */
 s32 fn_800B3FF8(s32 side, s32 arg, s32 mon); /* run the skill's effect module step, then the summon of fn_800B3DB8 once it reports done (1 = finished) */
 void fn_800B40A8(s32 side, s32 mon); /* summon variant of fn_800B3DB8 for the targets in BattleState.unk3F4 */
-s32 fn_800B99B0(s32 side, s32 mon, s32 skill);
+s32 fn_800B99B0(s32 side, s32 mon, s32 skill); /* play the sound cues of the skill card's item slot that match the current animation */
 s32 fn_800B4264(s32 side, s32 arg, s32 mon); /* fn_800B3FF8 for the summon variant fn_800B40A8 */
 void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon); /* debuff: lower the target's attack and energy by the skill's values */
 s32 fn_800B43F0(s32 side, s32 mon, s32 mask); /* debuff skill over a target mask; 0 while its effect module runs, 1 when done */
@@ -174,7 +174,7 @@ void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special eff
 s32 fn_800B55C4(s32 side, s32 mon, s32 mask);
 void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's attack */
 s32 fn_800B5730(s32 side, s32 mon, s32 mask);
-s32 fn_800B9A90(s32 a, s32 side, s32 mon);
+s32 fn_800B9A90(s32 trigger, s32 side, s32 mon); /* play the sound cues of the monster whose trigger and animation match; 0 if the monster or the sound group is not available */
 void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon); /* revive effect without the skill power */
 s32 fn_800B5918(s32 side, s32 mon, s32 mask);
 void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon);
@@ -182,6 +182,33 @@ s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b);
 s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the monster's special effect lands on the target (random check on MonsterStats.unk3, always for the own side) */
 void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: heal the target by a percentage of its max hp that grows with the user's level */
 s32 fn_800B5E0C(s32 side, s32 mon, s32 mask);
+void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack: damage from the monster's attack plus its effect value, critical hit chance from MonsterStats.unk3, defeat rewards */
+s32 fn_800B62F8(s32 side, s32 mon, s32 mask); /* fn_800B5EF8 for each target of mask; 0 while its effect module or the model plays, 1 when done */
+void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack variant that also lowers the target's attack, with status reductions */
+s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask); /* fn_800B6414 over mask, popups for the extra targets */
+s32 fn_800B6A4C(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the special attack lands (random check) */
+void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon); /* counter damage from half the attacker's attack */
+void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack with the passive ability and skill cards of the monster (MonsterDef::pas) */
+s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon);
+s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b); /* move towards the first monster of mask_a, then fn_800B6E00 on the first of mask_b (or a popup when there is none); 0 while the effect module or model plays, 1 when done */
+s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out); /* target mask of a skill card used by the monster; *out = the targets that are in range but excluded */
+s32 fn_800B7CFC(s32 side, s32 mon, s32* out); /* like fn_800B7A00 for the monster's own special attack (MonsterDef.fx.target_*) */
+s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which); /* one frame of status `which`: random recovery (1 = recovered and cleared), else the damage or heal over time of statuses 0 and 4 */
+void fn_800B8758(s32 side, s32 mon); /* run fn_800B83E4 for every active status of the monster */
+void fn_800B88A0(s32 side, s32 mon); /* clear the monster's guard flag */
+void fn_800B88D8(s32 side, s32 mon); /* reset the turn queue: the monster is the first entry (already acted), the rest empty */
+void fn_800B8918(void); /* advance the turn queue position (at most 6) */
+s32 fn_800B8938(s32 side, s32 mon); /* remove the monster from the remaining turn queue, 1 if it was in it */
+s32 fn_800B899C(void); /* next monster to act as a handle mask, 0 when the battle has to end or the queue is empty */
+s32 fn_800B8B0C(void); /* build a new turn queue: living monsters ordered by MonsterStats.unk4 with a random spread of +-25 percent; 0 if there is none */
+s32 fn_800B8D20(void); /* 1 while both formations can keep fighting and some monster has energy left */
+void fn_800B8DD8(s32 a, s32 c, f32 depth); /* move component c of BattleState.cam vector a by depth plus the largest distance of a monster model behind the camera view plane, clamped to the arena limits */
+void fn_800B8FF4(f32 depth); /* fn_800B8DD8 for the current camera cursor */
+void fn_800B9024(s32 which, s32 d0, s32 d1); /* step cursor `which` (0..2) by d0 (and d1 for cursor 0) to the next position the arena allows */
+void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin); /* frame the monsters of mask_a (the camera looks at target, eye is moved back along the view line until their bounds fit the screen plus margin, kept inside the arena radius) and lift eye above the monsters of mask_b that block the view line */
+s32 fn_800B9BBC(s32 side, s32 mon, s32 force); /* assign the sound bank of the monster to its group and queue the load of its cue file; 0 if the slot is empty */
+s32 fn_800B9C60(s32 side); /* combination (0x00..0xFF id) made by the side's three monsters, -1 if none or one of them is defeated */
+s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* combination made by two monsters, -1 if none or one is defeated */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
