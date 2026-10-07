@@ -1035,13 +1035,16 @@ void fn_800C8448(void)
     Vec eye;
     Vec center;
     Vec rot = { 0.0f, 0.0f, 0.0f };
-    Vec off = { 0.0f, 10.0f, 0.0f };
 
     rot.x = -(3.1415927f * (f32) m->unk1438 / 32768.0f);
     rot.y = 3.1415927f * (f32) m->unk143C / 32768.0f;
-    off.z = 107.89773f;
     rot_copy = rot;
-    eye = off;
+    {
+        Vec off = { 0.0f, 10.0f, 0.0f };
+
+        off.z = 107.89773f;
+        eye = off;
+    }
     fn_800A2310(3, (Vec*) lbl_8017AA14, &center);
     center.y = 10.0f;
     fn_800A28F4(rotm, &rot_copy);
@@ -1762,7 +1765,6 @@ int fn_800C6A14(int idx, u8 alpha)
         t.a = alpha;
         q.color = t;
     }
-    p = lbl_8017AA14[idx];
     q.v[0].uv.u = (f32) (idx * 64) / (f32) img->width;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = (f32) ((idx + 1) * 64) / (f32) img->width;
@@ -1771,6 +1773,7 @@ int fn_800C6A14(int idx, u8 alpha)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = (f32) (idx * 64) / (f32) img->width;
     q.v[3].uv.v = 1.0f;
+    p = lbl_8017AA14[idx];
     corners[0] = p;
     corners[1] = p;
     corners[2] = p;
