@@ -237,7 +237,7 @@ void fn_800E1B44(void)
         g_sd->xfer = st->f34;
         st->f10 = 0x12C;
     case 0x12C:
-        ARQPostRequest(&g_sd->arq_stream, 0x3100002, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (u32)(lbl_801D1700 + 0x20),
+        ARQPostRequest(&g_sd->arq_stream, 0x3100002, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (uintptr_t)(lbl_801D1700 + 0x20),
                        st->aram_addr + st->f34 * ev->serial, g_sd->xfer, fn_800E22B8);
         st->f10 = 0x136;
         break;
@@ -316,7 +316,7 @@ void fn_800E1714(void)
         break;
     }
     case 6:
-        ARQPostRequest(&g_sd->arq_group, 0x3100003, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (u32)(lbl_801D1700 + 0x40040),
+        ARQPostRequest(&g_sd->arq_group, 0x3100003, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (uintptr_t)(lbl_801D1700 + 0x40040),
                        g_sd->group[L->req->group].aram_base + L->pos, L->chunk, fn_800E1AF0);
         g_sd->f32448++;
         break;

@@ -220,7 +220,9 @@ int fn_800E2790(void)
         g_sd->req[i].key = -1;
     }
     g_sd->aram_chunk = ARGetBaseAddress();
-    ARStartDMA(0, (u32)(lbl_801D1700 + 0x40040), g_sd->aram_chunk, 0x640);
+    /* PC: ARStartDMA takes the main-memory address as u32 (SDK and Aurora), so a host pointer truncates here;
+       the audio backend replaces this call or widens the parameter. */
+    ARStartDMA(0, (uintptr_t)(lbl_801D1700 + 0x40040), g_sd->aram_chunk, 0x640);
     if (OSGetSoundMode() == 1) {
         g_sd->stereo = 1;
     } else {
