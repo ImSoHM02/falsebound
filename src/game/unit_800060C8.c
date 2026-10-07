@@ -116,8 +116,6 @@ void fn_8001B968(void);
 void fn_80025724(int resume)
 {
     char buf[24];
-    Vec scale_a = { 2.0f, 2.0f, 2.0f };
-    Vec scale_b = { 2.0f, 3.0f, 2.0f };
     MapScene* g = &g_map;
     HubScript* ctx;
     MissionScript* script;
@@ -130,9 +128,13 @@ void fn_80025724(int resume)
     int end_total;
     f32 radius;
     int ang;
+    MapUnit* row;
 
     ctx = fn_8002F1CC();
     script = fn_8002B848();
+    {
+    Vec scale_a = { 2.0f, 2.0f, 2.0f };
+    Vec scale_b = { 2.0f, 3.0f, 2.0f };
     g->story = fn_800A7218();
     g->mission = fn_800A71DC();
     g->unk24 = fn_800A523C();
@@ -242,15 +244,15 @@ void fn_80025724(int resume)
             g->fade_a = 0;
         }
         if (TestBit(g->flags2, 0)) {
-            for (i = 0; i < 3; i++) {
-                g_map_units[i][0].flags &= ~1;
-                g_map_units[i][1].flags &= ~1;
-                g_map_units[i][2].flags &= ~1;
-                g_map_units[i][3].flags &= ~1;
-                g_map_units[i][4].flags &= ~1;
-                g_map_units[i][5].flags &= ~1;
-                g_map_units[i][6].flags &= ~1;
-                g_map_units[i][7].flags &= ~1;
+            for (i = 0, row = g_map_units[0]; i < 3; i++, row += 8) {
+                row[0].flags &= ~1;
+                row[1].flags &= ~1;
+                row[2].flags &= ~1;
+                row[3].flags &= ~1;
+                row[4].flags &= ~1;
+                row[5].flags &= ~1;
+                row[6].flags &= ~1;
+                row[7].flags &= ~1;
             }
             g_map_units[0][0].flags |= 1;
             for (k = 1; k < 0x28; k++) {
@@ -375,20 +377,12 @@ void fn_80025724(int resume)
         fn_8001C464();
         fn_800A3670(100.0f);
         fn_8001BE54();
-        if (g->hour >= g_map_fog_keys[0].time[0] && g->hour < g_map_fog_keys[0].time[2]) {
-            g_map_fog.key = 0;
-        } else {
-            g_map_fog.key = 2;
-            if (g->hour >= g_map_fog_keys[1].time[0] && g->hour < g_map_fog_keys[1].time[2]) {
-                g_map_fog.key = 1;
-            } else {
-                g_map_fog.key = 2;
-                if (g->hour >= g_map_fog_keys[2].time[0] && g->hour < g_map_fog_keys[2].time[2]) {
-                    g_map_fog.key = 2;
-                } else {
-                    g_map_fog.key = 2;
-                }
+        for (k = 0; k < 3; k++) {
+            if (g->hour >= g_map_fog_keys[k].time[0] && g->hour < g_map_fog_keys[k].time[2]) {
+                g_map_fog.key = k;
+                break;
             }
+            g_map_fog.key = 2;
         }
         g_map_fog.time[0] = g_map_fog_keys[g_map_fog.key].time[0];
         g_map_fog.time[1] = g_map_fog_keys[g_map_fog.key].time[1];
@@ -486,6 +480,7 @@ void fn_80025724(int resume)
     if (TestBit(g->flags2, 0)) {
         g_map_camera.cycle_index = 1;
         g->pointer.flags |= 0x400;
+    }
     }
 }
 
