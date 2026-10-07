@@ -69,15 +69,13 @@ int fn_8001B8FC(u8 type);
 /* The mission script interpreter: arguments of the current command (HubCmd.arg) as a byte or a halfword at the command offset o. */
 #define CB_066c(o) (cmd->arg.b[(o) - 2])
 #define CW_066c(o) (cmd->arg.w[((o) - 2) / 2])
+#define CS_066c(o) (((s16*) cmd->arg.w)[((o) - 2) / 2])
 #define CU_066c (g_map_units[CB_066c(2)][CB_066c(3)])
 #define CSLOT_066c ((ArmySlot*) CU_066c.data)
 #define NODE_066c(i) ((MapNode*) g_map_units[2][(i)].data)
 
 /* The scene state of the battle trigger: the player unit P and the enemy unit E start an engagement at base N (0xFF = in the field). */
 #define ENGAGE_066c(P, E, N)                                  \
-    g->mode = MAPMODE_ENGAGE;                                 \
-    g->unk8 = 0;                                              \
-    g->phase = 0;                                             \
     g->sel_player = (P);                                      \
     g->sel_enemy = (E);                                       \
     g->sel_node = (N);                                        \
@@ -225,7 +223,7 @@ void fn_8002066C(void)
         int i;
 
         cmd = ctx->cmd;
-        slot = fn_800A67E8(CB_066c(2), (s8) CB_066c(3));
+        slot = fn_800A67E8(CB_066c(2), CB_066c(3));
         if (slot != NULL) {
             for (i = 0; i < 3; i++) {
                 if (slot->monster[i].id != 0xBB) {
@@ -254,7 +252,7 @@ void fn_8002066C(void)
         node = (MapNode*) g_map_units[2][CB_066c(2)].data;
         frac = (f32) CB_066c(3) / 100.0f;
         while (i < node->garrison_count) {
-            slot = fn_800A67E8(node->owner, (s8) node->garrison[i]);
+            slot = fn_800A67E8(node->owner, node->garrison[i]);
             if (slot != NULL) {
                 for (k = 0; k < 3; k++) {
                     if (slot->monster[k].id != 0xBB) {
@@ -323,9 +321,9 @@ void fn_8002066C(void)
             g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
         } else {
-            target.x = (f32) CB_066c(2);
-            target.y = (f32) CB_066c(4);
-            target.z = (f32) CB_066c(6);
+            target.x = (f32) CS_066c(2);
+            target.y = (f32) CS_066c(4);
+            target.z = (f32) CS_066c(6);
             fn_8002CC8C((Vec*) g_map_camera.focus, &target, (s32*) &g_map_camera.timer);
         }
         if (g_map_camera.timer == 0) {
@@ -361,7 +359,7 @@ void fn_8002066C(void)
         if (TestBit(g->popup[0].flags, 0) == 0) {
             g->popup[0].flags |= 1;
             g->popup[0].flags |= 0x4000;
-            g->popup[0].mode = CB_066c(2);
+            g->popup[0].mode = CW_066c(2);
             fn_800A6D98(fn_800A6DAC() | 0x80);
             ctx->wait = 10;
         }
@@ -457,6 +455,9 @@ void fn_8002066C(void)
                 id = ((ArmySlot*) g_map_units[0][i].data)->id;
                 f = fn_800A6A88(id >> 4, id & 0xF);
                 if (f != NULL && TestBit(g_map_units[0][i].flags, 0) && f->marshal == CB_066c(3)) {
+                    g->mode = MAPMODE_ENGAGE;
+                    g->unk8 = 0;
+                    g->phase = 0;
                     ENGAGE_066c(i, CB_066c(5), 0xFF)
                     g_map_units[1][CB_066c(5)].x = script->placement[8 + CB_066c(5)].x;
                     g_map_units[1][CB_066c(5)].z = script->placement[8 + CB_066c(5)].z;
@@ -494,8 +495,8 @@ void fn_8002066C(void)
         int i;
 
         cmd = ctx->cmd;
-        p.x = (f32) (s16) CW_066c(2);
-        p.z = (f32) (s16) CW_066c(4);
+        p.x = (f32) CS_066c(2);
+        p.z = (f32) CS_066c(4);
         fn_8001B768(&p);
         if (g->mode != 9) {
             for (i = 0;; i++) {
@@ -508,10 +509,11 @@ void fn_8002066C(void)
                 if (TestBit(g_map_units[0][i].flags, 0)) {
                     reach = (f32) CW_066c(6) + g_map_units[0][i].radius;
                     if (fn_8002D0E4((Vec*) &g_map_units[0][i].x, &p) <= reach) {
+                        g->mode = MAPMODE_ENGAGE;
+                        g->unk8 = 0;
+                        g->phase = 0;
                         ENGAGE_066c(i, CB_066c(0xA), 0xFF)
-                        g_map_units[1][CB_066c(0xA)].x = p.x;
-                        g_map_units[1][CB_066c(0xA)].y = p.y;
-                        g_map_units[1][CB_066c(0xA)].z = p.z;
+                        *(Vec*) &g_map_units[1][CB_066c(0xA)].x = p;
                         g->unk48[0] = g_map_units[0][i].x;
                         g->unk48[2] = g_map_units[0][i].z;
                         g->unk74 = fn_8001B768((Vec*) g->unk48);
@@ -550,6 +552,9 @@ void fn_8002066C(void)
             u8 first = ((MapNode*) g_map_units[2][CB_066c(2)].data)->garrison[0];
 
             if (first != 0xFF) {
+                g->unk8 = 0;
+                g->mode = MAPMODE_ENGAGE;
+                g->phase = 0;
                 ENGAGE_066c(first, CB_066c(4), CB_066c(2))
                 g->unk48[0] = g_map_units[2][CB_066c(2)].x;
                 g->unk48[2] = g_map_units[2][CB_066c(2)].z;
@@ -585,7 +590,7 @@ void fn_8002066C(void)
         if (CB_066c(4) == 0) {
             MonsterRoster* roster = fn_800A6C94(0, CW_066c(2));
             fn_800A66F4(CB_066c(5), fn_800A58D4(CW_066c(2)), roster);
-            fn_800A7770(0, (u8) CW_066c(2), 1);
+            fn_800A7770(0, CW_066c(2), 1);
             if (CB_066c(6) != 0) {
                 g->popup[1].flags |= 1;
                 g->flags |= 1;
@@ -596,7 +601,7 @@ void fn_8002066C(void)
                 fn_800A6D98(fn_800A6DAC() | 0x400);
             }
         } else if (CB_066c(4) == 1) {
-            fn_800A6EBC((u8) CW_066c(2));
+            fn_800A6EBC(CW_066c(2));
         } else {
             fn_800A7DD8(CW_066c(2));
         }
@@ -608,7 +613,7 @@ void fn_8002066C(void)
             fn_800A7228(0, CB_066c(3), 8);
             fn_800A75D8(0, CB_066c(3), 0);
         } else {
-            u8 i = 0;
+            int i = 0;
             do {
                 Formation* f = fn_800A6A88(0, i);
                 if (f->monster[0] == CB_066c(3)) {
@@ -803,7 +808,7 @@ void fn_8002066C(void)
         cmd = ctx->cmd;
         f = fn_800A6A88(CB_066c(2), CB_066c(4));
         if (!(fn_800A6DAC() & 0x80)) {
-            fn_800A7DD8(CW_066c(4));
+            fn_800A7DD8(CB_066c(4));
             slot = fn_800A69F4(CB_066c(2), CB_066c(3), CB_066c(4), 1);
             if (f != NULL && slot != NULL) {
                 g_map_units[0][CB_066c(3)].data = slot;
@@ -869,7 +874,7 @@ void fn_8002066C(void)
             if (TestBit(CU_066c.flags, 0)) {
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
                 CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) (CSLOT_066c->monster[0].def->size_class >> 4);
+                CU_066c.radius = 10.0f * (f32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
                 CU_066c.base = CB_066c(5);
                 fn_80017A6C(CB_066c(2), CB_066c(3));
                 CU_066c.flags &= ~2;
@@ -879,7 +884,7 @@ void fn_8002066C(void)
                 fn_80096FB8(CB_066c(3) + CB_066c(2) * 8, 0);
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
                 CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) (CSLOT_066c->monster[0].def->size_class >> 4);
+                CU_066c.radius = 10.0f * (f32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
                 CU_066c.x = g_map_units[2][CB_066c(5)].x;
                 CU_066c.y = g_map_units[2][CB_066c(5)].y;
                 CU_066c.z = g_map_units[2][CB_066c(5)].z;
@@ -908,11 +913,11 @@ void fn_8002066C(void)
                 CU_066c.flags &= ~2;
                 fn_80096B14(CB_066c(3) + CB_066c(2) * 8, 0);
                 fn_80096B38(CB_066c(3) + CB_066c(2) * 8, 0);
-                CU_066c.x = (f32) (s16) CW_066c(6);
-                CU_066c.z = (f32) (s16) CW_066c(8);
+                CU_066c.x = (f32) CS_066c(6);
+                CU_066c.z = (f32) CS_066c(8);
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
                 CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) (CSLOT_066c->monster[0].def->size_class >> 4);
+                CU_066c.radius = 10.0f * (f32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
                 CU_066c.target_x = g_map_units[CB_066c(0xA)][CB_066c(0xB)].x;
                 CU_066c.target_y = g_map_units[CB_066c(0xA)][CB_066c(0xB)].y;
                 CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
@@ -939,11 +944,11 @@ void fn_8002066C(void)
                 CU_066c.base = 0xFF;
             } else {
                 CU_066c.flags |= 1;
-                CU_066c.x = (f32) (s16) CW_066c(6);
-                CU_066c.z = (f32) (s16) CW_066c(8);
+                CU_066c.x = (f32) CS_066c(6);
+                CU_066c.z = (f32) CS_066c(8);
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
                 CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) (CSLOT_066c->monster[0].def->size_class >> 4);
+                CU_066c.radius = 10.0f * (f32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
                 CU_066c.target_x = g_map_units[CB_066c(0xA)][CB_066c(0xB)].x;
                 CU_066c.target_y = g_map_units[CB_066c(0xA)][CB_066c(0xB)].y;
                 CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
@@ -1107,8 +1112,8 @@ void fn_8002066C(void)
         int i;
 
         cmd = ctx->cmd;
-        p.x = (f32) (s16) CW_066c(2);
-        p.z = (f32) (s16) CW_066c(4);
+        p.x = (f32) CS_066c(2);
+        p.z = (f32) CS_066c(4);
         fn_8001B768(&p);
         for (s = 0; s < 2; s++) {
             for (i = 0; i < 8; i++) {
@@ -1166,16 +1171,12 @@ void fn_8002066C(void)
 
         cmd = ctx->cmd;
         for (i = 0; i < g->node_count; i++) {
-            switch (NODE_066c(i)->owner) {
-            case 0:
+            if (NODE_066c(i)->owner == 0) {
                 counts[0]++;
-                break;
-            case 1:
+            } else if (NODE_066c(i)->owner == 1) {
                 counts[1]++;
-                break;
-            case 2:
+            } else if (NODE_066c(i)->owner == 2) {
                 counts[2]++;
-                break;
             }
         }
         if (CB_066c(3) == counts[CB_066c(2)]) {
@@ -1293,7 +1294,7 @@ void fn_8002066C(void)
 
             id = ((ArmySlot*) g_map_units[0][i].data)->id;
             f = fn_800A6A88(id >> 4, id & 0xF);
-            if (f != NULL && CB_066c(2) == f->marshal
+            if (f != NULL && CW_066c(2) == f->marshal
                 && (CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[0].id || CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[1].id
                     || CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[2].id)
                 && CW_066c(6) != 0) {
