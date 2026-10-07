@@ -2548,7 +2548,7 @@ s32 fn_800AE6AC(s32 side)
 }
 
 /* @fn fn_800AE69C */
-u8 fn_800AE69C(void)
+s32 fn_800AE69C(void)
 {
     return lbl_801BF7E0.unk415;
 }

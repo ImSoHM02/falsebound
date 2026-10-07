@@ -117,7 +117,7 @@ u8 fn_800A523C(void)
     return lbl_8018C380[story][mission].stage;
 }
 
-u8 fn_800A52C0(void)
+u16 fn_800A52C0(void)
 {
     int story = fn_800A7218();
     int mission = fn_800A71DC();

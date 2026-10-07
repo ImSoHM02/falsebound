@@ -82,8 +82,8 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim); /* f
 void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale);  /* highlight bar: two gradient quads (dark edges, bright middle row), width w * scale */
 void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);       /* line (x0, y0)-(x1, y1) of the given width (fn_800A00FC) with an RGBA colour */
 void fn_800AF4E0(u8 alpha, u8 fade_alpha); /* action HUD: the acting side's formation window, the selection marker and the sliding selection frame */
-void fn_800C21E0(ArmySlotMonster* m, s32 a, s32 b, s32* out_x, s32* out_y); /* (unit_800C204C.c, not decoded) screen position of the selected monster's marker */
-void fn_800C204C(s32 a, s32 b, s32 x, s32 y, u8 alpha);                    /* (unit_800C204C.c) draw the marker */
+void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc); /* (unit_800C204C.c) message ids of the selected monster's marker window, -1 = none; must match include/game/unit_800C204C.h */
+void fn_800C204C(int kind, int flag, int msg_a, int msg_b, int alpha);      /* (unit_800C204C.c) draw the marker window; must match include/game/unit_800C204C.h */
 void fn_800AEEF0(u8 alpha);     /* command banner: window and text for the selected monster (name, class, skill name or a fixed message) */
 s32 fn_800AED60(void);          /* draw the intro transition if it is running (1) */
 s32 fn_800AEDA0(void);          /* advance the intro transition, 1 while it (or a pending load of category 3) is running */
@@ -99,7 +99,7 @@ s32 fn_800AE52C(s32 side, s32 mon);              /* ModelSlot of the monster (Ba
 void fn_800AE578(s32 flags);                     /* assign the model slots of the six monsters (flags & 0x10: slots 0..5, else the arena layout) */
 s32 fn_800AE5FC(s32 side);                       /* BattleSide.flag_b0, -1 for a bad side */
 s32 fn_800AE63C(s32 side, s32 value);            /* flag_b0 = (value == 1) */
-u8 fn_800AE69C(void);                            /* BattleState.unk415 */
+s32 fn_800AE69C(void);                          /* BattleState.unk415 */
 s32 fn_800AE6AC(s32 side);                       /* BattleSide.unk104 */
 s32 fn_800AE6DC(s32 side);                       /* BattleSide.army_slot, -1 for a bad side */
 s32 fn_800AE710(s32 side, s32 slot);             /* BattleSide.army_slot = slot (0..7) */

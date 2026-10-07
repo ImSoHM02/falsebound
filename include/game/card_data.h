@@ -72,7 +72,7 @@ GameData* fn_800A520C(u32* size);
 
 /* 0x800A523C..0x800A53D0: fields of the current mission's MissionDef (story fn_800A7218, mission fn_800A71DC); 0 or 0xFFFF out of range. */
 u8 fn_800A523C(void);  /* MissionDef.stage */
-u8 fn_800A52C0(void);  /* MissionDef.unk1 */
+u16 fn_800A52C0(void); /* MissionDef.unk1 (u8 in the table; declared u16 because the callers zero-extend the result as a halfword) */
 u16 fn_800A5348(void); /* MissionDef.unk4 */
 u16 fn_800A53D0(void); /* MissionDef.unk2, 0xFFFF out of range */
 
