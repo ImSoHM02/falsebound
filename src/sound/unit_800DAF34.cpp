@@ -176,8 +176,8 @@ void fn_800DC5FC(void)
     u32 gmask;
     u32 smask;
     int i;
-    int k;
     int g;
+    int k;
     AXPBVE ve;
 
     gmask = 0;
@@ -185,8 +185,8 @@ void fn_800DC5FC(void)
     vmask[0] = 0;
     vmask[1] = 0;
     for (g = 0; g < 8; g++) {
-        SndGroup* gr = &g_sd->group[g];
         for (k = 0; k < 3; k++) {
+            SndGroup* gr = &g_sd->group[g];
             SndFade* f = &gr->fade[k];
             if (f->delta != 0 && !(gr->flags & 0x7F0)) {
                 f->fixed += f->delta;
@@ -205,11 +205,12 @@ void fn_800DC5FC(void)
         }
     }
     for (g = 0; g < 6; g++) {
-        SndStream* s = &g_sd->stream[g];
         for (k = 0; k < 3; k++) {
+            SndStream* s = &g_sd->stream[g];
             SndFade* f = &s->fade[k];
-            if ((f->delta != 0 || f->timer != 0) && !(s->state & 0x7F0) && s->flags != 0) {
-                f->fixed += f->delta;
+            int d = f->delta;
+            if ((d != 0 || f->timer != 0) && !(s->state & 0x7F0) && s->flags != 0) {
+                f->fixed += d;
                 if (f->fixed < 0) {
                     f->fixed = 0;
                 } else if (f->fixed > 0x7F0000) {
@@ -238,10 +239,11 @@ void fn_800DC5FC(void)
         }
     }
     for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags != 0) {
-            if (v->vol_delta != 0 && !(v->state & 0x7B1)) {
-                v->vol_fixed += v->vol_delta;
+        if (g_sd->voice[i].flags != 0) {
+            int d = g_sd->voice[i].vol_delta;
+            SndVoice* v = &g_sd->voice[i];
+            if (d != 0 && !(v->state & 0x7B1)) {
+                v->vol_fixed += d;
                 if (v->vol_fixed < 0) {
                     v->vol_fixed = 0;
                 } else if (v->vol_fixed > 0x7F0000) {
@@ -261,21 +263,21 @@ void fn_800DC5FC(void)
         if (v->flags & SND_VF_GROUP_MASK) {
             if (((vmask[i / 32] >> i) & 1) || ((gmask >> v->owner) & 1)) {
                 if (v->vpb != 0) {
-                    int master;
                     int a;
                     switch (v->flags & SND_VF_VOL_MASK) {
                     case SND_VF_VOL_B:
-                        master = g_sd->volume_b;
+                        a = (g_sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
+                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                         break;
                     case SND_VF_VOL_A:
-                        master = g_sd->volume_a;
+                        a = (g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
+                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                         break;
                     case SND_VF_VOL_C:
-                        master = g_sd->volume_c;
+                        a = (g_sd->volume_c * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
+                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                         break;
                     }
-                    a = (master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                    ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                     ve.currentDelta = 0;
                     AXSetVoiceVe(v->vpb, &ve);
                 } else {
@@ -285,21 +287,21 @@ void fn_800DC5FC(void)
         } else if (v->flags & SND_VF_STREAM_MASK) {
             if ((smask >> v->owner) & 1) {
                 if (v->vpb != 0) {
-                    int master;
                     int a;
                     switch (v->flags & SND_VF_VOL_MASK) {
                     case SND_VF_VOL_B:
-                        master = g_sd->volume_b;
+                        a = (g_sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
+                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                         break;
                     case SND_VF_VOL_A:
-                        master = g_sd->volume_a;
+                        a = (g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
+                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                         break;
                     case SND_VF_VOL_C:
-                        master = g_sd->volume_c;
+                        a = (g_sd->volume_c * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
+                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                         break;
                     }
-                    a = (master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                    ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                     ve.currentDelta = 0;
                     AXSetVoiceVe(v->vpb, &ve);
                 } else {
@@ -529,7 +531,7 @@ int fn_800DBBA4(SndVoice* v)
     return 1;
 }
 
-// 0x800DB9B4: A
+// 0x800DB9B4: set the output mode: 0 stereo, 1 mono-ish (surround), and refresh every voice's mix
 int fn_800DB9B4(int stereo)
 {
     int i;
@@ -549,22 +551,23 @@ int fn_800DB9B4(int stereo)
         return 0;
     }
     for (i = 0; i < 64; i++) {
-        if (g_sd->voice[i].flags != 0) {
+        SndVoice* v = &g_sd->voice[i];
+        if (v->flags != 0) {
             SndSound* snd;
             AXPBMIX mix;
-            if (g_sd->voice[i].flags & SND_VF_GROUP_MASK) {
-                snd = &g_sd->group_bank[g_sd->voice[i].owner].sound[g_sd->voice[i].slot];
+            if (v->flags & SND_VF_GROUP_MASK) {
+                snd = &g_sd->group_bank[v->owner].sound[v->slot];
             } else {
-                snd = &g_sd->stream_bank[g_sd->voice[i].owner].sound[g_sd->voice[i].slot];
+                snd = &g_sd->stream_bank[v->owner].sound[v->slot];
             }
-            g_sd->voice[i].pan = g_sd->stereo == 0 ? 0x40 : snd->pan;
-            g_sd->voice[i].span = g_sd->stereo == 0 ? 0x7F : snd->span;
+            v->pan = g_sd->stereo == 0 ? 0x40 : snd->pan;
+            v->span = g_sd->stereo == 0 ? 0x7F : snd->span;
             mix.vDeltaL = 0;
             mix.vDeltaR = 0;
             mix.vAuxAL = 0;
-            mix.vL = (g_sd->voice[i].mix_vol * (0x80 - g_sd->voice[i].pan) * 4) & 0xFFFC;
+            mix.vL = (v->mix_vol * (0x80 - v->pan) * 4) & 0xFFFC;
             mix.vDeltaAuxAL = 0;
-            mix.vR = (g_sd->voice[i].mix_vol * g_sd->voice[i].pan * 4) & 0xFFFC;
+            mix.vR = (v->mix_vol * v->pan * 4) & 0xFFFC;
             mix.vAuxAR = 0;
             mix.vDeltaAuxAR = 0;
             mix.vAuxBL = 0;
@@ -573,11 +576,11 @@ int fn_800DB9B4(int stereo)
             mix.vDeltaAuxBR = 0;
             mix.vAuxBS = 0;
             mix.vDeltaAuxBS = 0;
-            mix.vS = g_sd->voice[i].span;
+            mix.vS = v->span;
             mix.vDeltaS = 0;
             mix.vAuxAS = 0;
             mix.vDeltaAuxAS = 0;
-            AXSetVoiceMix(g_sd->voice[i].vpb, &mix);
+            AXSetVoiceMix(v->vpb, &mix);
         }
     }
     return 1;
