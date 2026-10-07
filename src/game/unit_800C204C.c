@@ -39,6 +39,149 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+int fn_800C7C78(int formation, int slot)
+{
+    CardMenu* m = &lbl_801BFC00;
+    ArmySlot as;
+    ArmySlotMonster* mon;
+    int tier = -1;
+    int i;
+    int ok;
+
+    for (i = 0; i < 8; i++) {
+        m->skill_seen[i] = 0;
+    }
+    fn_800A6E80();
+    if (fn_800A6848(&as, m->side, formation, 1) == 0) {
+        return 0;
+    }
+    mon = &as.monster[slot];
+    for (i = 0; i < 3; i++) {
+        if (mon->def->trait[i].req_level != 0 && mon->def->trait[i].req_level <= mon->stats.level) {
+            switch (mon->def->trait[i].kind) {
+            case 0x10:
+            case 0x11:
+            case 0x12:
+            case 0x13:
+            case 0x14: {
+                int t = mon->def->trait[i].kind - 0x10;
+
+                if (tier < t) {
+                    tier = t;
+                }
+                break;
+            }
+            }
+        }
+    }
+    for (i = 0; i < SKILL_COUNT; i++) {
+        const SkillDef* sk = fn_800A5660(i);
+
+        if (sk != NULL && sk->unk0 != 0 && sk->unk0 <= mon->stats.level) {
+            ok = 0;
+            switch (sk->category) {
+            case 0:
+                switch (sk->target_mode) {
+                case 0:
+                    ok = 1;
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                    if (mon->def->unk0_hi == sk->target_mode - 1) {
+                        ok = 1;
+                    }
+                    break;
+                case 8: {
+                    int hi = mon->def->unk0_hi;
+
+                    if (hi == 3 || hi == 1) {
+                        ok = 1;
+                    }
+                    break;
+                }
+                case 9:
+                    if (mon->id == 0xA7 || mon->id == 0xA8 || mon->id == 0xA9) {
+                        ok = 1;
+                    }
+                    break;
+                case 10:
+                    if (mon->id == 0x67) {
+                        ok = 1;
+                    }
+                    break;
+                case 11:
+                    if (mon->id == 0x54) {
+                        ok = 1;
+                    }
+                    break;
+                }
+                break;
+            case 1:
+                ok = 1;
+                break;
+            case 2:
+                ok = 1;
+                break;
+            case 3:
+                ok = 1;
+                break;
+            case 4: {
+                int r;
+
+                for (r = 0; r < 7; r++) {
+                    if (mon->id == lbl_8017A9E8[r][0] && i == lbl_8017A9E8[r][1]) {
+                        break;
+                    }
+                }
+                if (r < 7) {
+                    if (fn_800A7814(m->side, lbl_8017A9E8[r][2]) == 0) {
+                        ok = 1;
+                    }
+                }
+                break;
+            }
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+                if (tier >= sk->category - 5) {
+                    ok = 1;
+                }
+                break;
+            }
+            if (ok != 0) {
+                m->skill_seen[i / 8] |= 1 << (i % 8);
+            }
+        }
+    }
+    return 1;
+}
+
+int fn_800C7BE4(int formation)
+{
+    Formation* f = fn_800A6A88(lbl_801BFC00.side, formation);
+    int i;
+
+    if (f == NULL || f->marshal >= MARSHAL_COUNT) {
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        if (f->monster[i] < ROSTER_COUNT) {
+            break;
+        }
+    }
+    if (i >= 3) {
+        return 0;
+    }
+    return 1;
+}
+
 int fn_800C798C(int formation, int slot, int inv)
 {
     CardMenu* m = &lbl_801BFC00;

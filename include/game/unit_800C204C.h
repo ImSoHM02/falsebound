@@ -157,6 +157,7 @@ void fn_800C770C(int formation, int slot);
 int fn_800C782C(int formation);
 int fn_800C798C(int formation, int slot, int inv);
 int fn_800C7C78(int formation, int slot);
+int fn_800C7BE4(int formation);
 int fn_800C7570(const void* pa, const void* pb);
 int fn_800C6E80(const void* pa, const void* pb);
 int fn_800C6FDC(const void* pa, const void* pb);
