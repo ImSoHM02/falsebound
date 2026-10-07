@@ -198,6 +198,7 @@ void fn_8009F330(GameTexBuf* buf)
 
 GameTexBuf* fn_8009F350(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d)
 {
+    /* x64-safe: the header (sizeof(GameTexBuf) is 0x38 with 64-bit pointers) still fits in the 0x40 before the pixels */
     GameTexBuf* buf = game_alloc(GXGetTexBufferSize(width, height, format, 0, 0) + 0x40);
 
     if (buf != NULL) {

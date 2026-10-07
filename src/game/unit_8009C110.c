@@ -1316,7 +1316,7 @@ void fn_8009CB8C(int arg)
             flag_b = 1;
         }
         if (p->joint_mask != 0) {
-            fn_80090918(mask, 0, 0x20);
+            fn_80090918(mask, 0, 0x20); /* x64-safe: pointer-free */
             for (b = 0; b < 32; b++) {
                 if (p->joint_mask & (1 << b)) {
                     mask[b / 8] |= 1 << (b % 8);

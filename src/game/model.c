@@ -3298,7 +3298,7 @@ s32 fn_80095584(s32 slot, u8* mask)
         fn_80095500(m->mask, mask, 0x20);
         m->has_mask = 1;
     } else {
-        fn_80090918(m->mask, 0, 0x20);
+        fn_80090918(m->mask, 0, 0x20); /* x64-safe: pointer-free */
         m->has_mask = 0;
     }
     return 1;

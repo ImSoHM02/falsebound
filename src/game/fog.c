@@ -1,5 +1,6 @@
 #include <dolphin/mtx.h>
 #include <game/fog.h>
+#include <game/card.h> /* GAME_OFFSETOF */
 #include <sysdolphin/baselib/fog.h>
 
 /* From game/camera.c and game/asset_path.c; move to their headers when those units are matched. */
@@ -100,6 +101,7 @@ int fn_800A4F18(int type, GXColor* color, f32 start, f32 end)
 
 int fn_800A4F40(void)
 {
-    fn_80090918(&game_fog, 0, 0x64);
+    /* everything up to and including the fog pointer (0x64 bytes on the GameCube; pointers make it larger on x64) */
+    fn_80090918(&game_fog, 0, GAME_OFFSETOF(GameFogState, fog) + sizeof(game_fog.fog));
     return 1;
 }

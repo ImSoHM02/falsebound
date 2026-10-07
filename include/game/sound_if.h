@@ -62,7 +62,7 @@ typedef struct SndIfState {
 } SndIfState;                      /* size 0x10018 */
 
 /* fn_800CAE14 clears this many bytes (everything up to pad_10012). */
-#define SND_STATE_CLEAR_SIZE 0x10012
+#define SND_STATE_CLEAR_SIZE 0x10012 /* x64-safe: SndIfState up to here is pointer-free */
 
 extern SndIfState lbl_801C1060;
 
