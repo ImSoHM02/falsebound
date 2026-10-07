@@ -22,6 +22,8 @@
 
 CardMenu lbl_801BFC00;
 
+#define CARD_ABS(x) ((x) >= 0 ? (x) : -(x))
+
 /* The first two objects of the unit's .rodata (0x8017A9E8, 0x2A bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
 const u16 lbl_8017A9E8[21] = { 0x18, 0x1A, 0x1D, 0x35, 0x1A, 0x2F, 0x06, 0x19, 0x7D, 0x5D, 0x19, 0x79, 0x69, 0x3C, 0x6A, 0x38, 0x1F, 0x29, 0x0A, 0x1F, 0x2A };
 const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 20.0f, 0.0f, -20.0f } };
@@ -125,17 +127,19 @@ int fn_800C72D4(const u8* pa, const u8* pb)
 {
     CardMenu* m = &lbl_801BFC00;
     int a = *pa;
+    MonsterStats* sa = &m->stats[a];
     int b = *pb;
+    MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
 
     if (fn_800A7550(m->side, a) != 0) {
-        ka = m->stats[a].level;
+        ka = sa->level;
     } else {
         ka = 0x7FFFFFFF;
     }
     if (fn_800A7550(m->side, b) != 0) {
-        kb = m->stats[b].level;
+        kb = sb->level;
     } else {
         kb = 0x7FFFFFFF;
     }
@@ -261,26 +265,20 @@ int fn_800C6E80(const u8* pa, const u8* pb)
     int kb;
 
     if (fn_800A7550(m->side, a) != 0) {
-        int d1 = sa->aff[1] - ref->aff[1];
-        int d0 = sa->aff[0] - ref->aff[0];
-        int d2 = sa->aff[2] - ref->aff[2];
+        int d1 = CARD_ABS(sa->aff[1] - ref->aff[1]);
+        int d0 = CARD_ABS(sa->aff[0] - ref->aff[0]);
+        int d2 = CARD_ABS(sa->aff[2] - ref->aff[2]);
 
-        d1 = d1 < 0 ? -d1 : d1;
-        d0 = d0 < 0 ? -d0 : d0;
-        d2 = d2 < 0 ? -d2 : d2;
-        ka = d0 + (d1 + d2);
+        ka = d1 + d2 + d0;
     } else {
         ka = 0x7FFFFFFF;
     }
     if (fn_800A7550(m->side, b) != 0) {
-        int d1 = sb->aff[1] - ref->aff[1];
-        int d0 = sb->aff[0] - ref->aff[0];
-        int d2 = sb->aff[2] - ref->aff[2];
+        int d1 = CARD_ABS(sb->aff[1] - ref->aff[1]);
+        int d0 = CARD_ABS(sb->aff[0] - ref->aff[0]);
+        int d2 = CARD_ABS(sb->aff[2] - ref->aff[2]);
 
-        d1 = d1 < 0 ? -d1 : d1;
-        d0 = d0 < 0 ? -d0 : d0;
-        d2 = d2 < 0 ? -d2 : d2;
-        kb = d0 + (d1 + d2);
+        kb = d1 + d2 + d0;
     } else {
         kb = 0x7FFFFFFF;
     }
