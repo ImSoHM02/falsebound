@@ -59,6 +59,14 @@ double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* @@BLOCK_80024008@@ fn_80024008..fn_80025724 and their file-scope helpers go below this line, highest address first. */
+
+/* @@BLOCK_8002066C@@ fn_8002066C and its file-scope helpers go below this line. */
+
+/* @@BLOCK_8001CFEC@@ fn_800205C4 and fn_8001CFEC (and their file-scope helpers) go below this line, highest address first. */
+
+/* @@BLOCK_8001B0B4@@ fn_8001B0B4..fn_8001C97C and their file-scope helpers go below this line, highest address first. */
+
 /* Starts the map scene's mission: sets up the script context (start command, mission clock from the script header, facility prices),
  * builds the bases and units, shows their models and initialises the unit rings. */
 void fn_8001AE84(void)
