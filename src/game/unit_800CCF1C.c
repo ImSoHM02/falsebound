@@ -1328,7 +1328,11 @@ void fn_800CCF1C(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f
     q.layer.uv0.v = (240.0f + q.y0) / 480.0f;
     q.layer.uv1.u = (320.0f + q.x1) / 640.0f;
     q.layer.uv1.v = (240.0f + q.y1) / 480.0f;
+#ifdef TARGET_PC
+    q.layer.tex = gfx_tex_ref(tex2); /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     q.layer.tex = (GameTexBuf*) tex2;
+#endif
     q.layer.in = tev;
     q.layer.uv0.u -= ox;
     q.layer.uv0.v -= oy;

@@ -3098,7 +3098,11 @@ int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h,
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBULL;
+#ifdef TARGET_PC
+    q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     q.hdr.next = NULL;
+#endif
     fn_8009FA6C(&q.hdr, 0);
     fn_8009F7DC(&q.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     fn_8009FAD4(&q.hdr, 2);
@@ -3131,7 +3135,11 @@ int fn_800C2D4C(int x, int y, int w, int h, u32 color)
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBULL;
+#ifdef TARGET_PC
+    q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     q.hdr.next = NULL;
+#endif
     fn_8009FA6C(&q.hdr, 0);
     fn_8009F43C(&q.hdr, 3, 0, 0, 0, 0, 0);
     fn_8009FAD4(&q.hdr, 2);
@@ -3167,7 +3175,11 @@ void fn_800C2BBC(int x, int y, int w, int h, u32 color)
     p.hdr.count_m1 = 1;
     p.hdr.tex_layers = 0;
     p.hdr.vtx_prog = 0x99B;
+#ifdef TARGET_PC
+    p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     p.hdr.next = NULL;
+#endif
     fn_8009FA6C(&p.hdr, 0);
     fn_8009FAD4(&p.hdr, 2);
     p.color.r = color >> 24;
@@ -3196,7 +3208,11 @@ void fn_800C29E0(int width, int x0, int y0, int x1, int y1, u32 color)
     p.hdr.count_m1 = 1;
     p.hdr.tex_layers = 0;
     p.hdr.vtx_prog = 0x99B;
+#ifdef TARGET_PC
+    p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     p.hdr.next = NULL;
+#endif
     fn_8009FA6C(&p.hdr, 0);
     fn_8009FAD4(&p.hdr, 2);
     p.color.r = color >> 24;

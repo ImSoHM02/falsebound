@@ -1189,7 +1189,11 @@ s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
     cmd.hdr.count_m1 = 0;
     cmd.hdr.tex_layers = 0;
     cmd.hdr.vtx_prog = 0;
+#ifdef TARGET_PC
+    cmd.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     cmd.hdr.next = NULL;
+#endif
     cmd.fn = fn_800996B8;
     cmd.arg = (uintptr_t) copy;
     if (sorted != 0) {
@@ -1988,7 +1992,11 @@ s32 fn_800979D0(s32 slot)
         p.hdr.count_m1 = 2;
         p.hdr.tex_layers = 0;
         p.hdr.vtx_prog = 0x9B9B9B;
+#ifdef TARGET_PC
+        p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
         p.hdr.next = NULL;
+#endif
         p.hdr.flags |= 0x40000;
         fn_8009FA6C(&p.hdr, 0);
         {
