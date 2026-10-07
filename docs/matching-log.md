@@ -606,3 +606,18 @@ Flags: `cflags_game_off_deferred` with the source in reverse address order. Evid
 - Open for the permuter: parameters land out of order in callee-saved registers (`fn_800B1C28`, `fn_800B2520`, `fn_800B3DB8`, `fn_800B40A8`, `fn_800B44E4`); in the target they sit in parameter order in the lowest callee-saved registers.
 - Tools: `build/cw/worker_tools/effect_*.py`, `effect_*.sh` (main checkout; expect `build/wt/` in a worktree).
 
+### `game/unit_800C204C.c` batch 2 (card menu, `fn_800C6714`..`fn_800CA068`, 30 functions, 21 exact; whole unit 40 of 62, data fully defined, 2026-10-07)
+
+- A `switch` with a jump table lays out case bodies in source order: `fn_800C8664`'s original order is 0, 3, 4, 1, 2, 5..12 (reordering halved the diff).
+- Dead stack copies follow the source order of the assignments (`fn_800C6A14` became exact by moving `p = tbl[idx]` below the uv stores). A block-local template (`Vec off = {...}`) copies at its declaration: declare it in a nested block just before use (`fn_800C8448`).
+- `u8 x; x = x * -1` compiles to `neg`; the original's `mulli r0,r0,-1` comes from `x * 0xFFFFFFFF`.
+- The branchy `neg; blt; mr` abs comes from `((x) >= 0 ? (x) : -(x))` on an expression like `(a - b)`; a ternary on a local temp gives the branchless `srawi`/`xor` form.
+- `t += d; t += 3; m->sel = t % 3;` keeps `add` then `addi` instead of reassociating the constant.
+- The pool anchor is the first `.rodata` object; once the object order is right, displacements come out right. Const objects and string literals go into `.rodata` in source order; local aggregate templates at their declaration; a static array declared among templates must come before the template the original emits after it.
+- `if (k < 0x10) {} else {...}` is really `switch (kind) { case 0x10..0x14: ... }` (`cmpwi 0x15; bge; cmpwi 0x10; bge; b` for contiguous cases).
+- `for (i = 0; i < 8; i++) m->skill_seen[i] = 0;` unrolls to 8 stores with the base kept in r31; eight separate statements recompute the base.
+- `if (cond) {big} else {small}` emits the else block at the end of the function (`snd 0x900A` error paths); `if (row->enabled) { switch ... } else { snd }` matched where an early `if (!enabled) { snd; break; }` didn't.
+- Callers decide return types: the original treats `fn_800AE69C` as returning `s32` and `fn_800A52C0` as `u16` (callers compare signed / `clrlwi 16`) although both bodies are `lbz`; the headers now say so, objects byte-identical.
+- Environment: the Write tool collapses `\` to `\` in scripts (build backslashes with `chr(92)`), and read/write sources with Shift-JIS bytes as `latin-1` or the file can be truncated.
+- Tools: `build/cw/worker_tools/card_menu/` (main checkout; hard-coded unit path).
+
