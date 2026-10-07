@@ -109,6 +109,112 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800B5AE4 */
+s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b)
+{
+    s32 mask2;
+    s32 sub;
+    s32 tside;
+    s32 tmon;
+    s32 rest;
+
+    rest = mask & ~mask_b;
+    sub = mask_b;
+    mask2 = lbl_801BF7E0.unk3E8 | rest;
+    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+        fn_800B9A90(3, side, mon);
+        return 0;
+    }
+    while (fn_800AE47C(&sub, &tside, &tmon) != 0) {
+        fn_800B5A04(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    mask2 = rest;
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800BA474(tside, tmon, 2);
+        fn_800BA328(tside, 500);
+    }
+    return 1;
+}
+
+/* @fn fn_800B5A04 */
+void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    const MonsterDef* def;
+    s32 value;
+    s32 value2;
+    s32 k;
+    s32 r;
+
+    def = b->side[side].monster[mon].slot->def;
+    value = def->fx.eff_val;
+    value2 = def->fx.eff_val2;
+    r = fn_800B81C0(&b->side[tside].monster[tmon], value, value2);
+    if (value2 != 0 && r > 0) {
+        if (side != tside) {
+            fn_800BA328(side, 0xFA);
+        }
+        for (k = 4; k < 8; k++) {
+            if (value & (1 << k)) {
+                fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+            }
+        }
+    }
+}
+
+/* @fn fn_800B5918 */
+s32 fn_800B5918(s32 side, s32 mon, s32 mask)
+{
+    s32 mask2;
+    s32 tside;
+    s32 tmon;
+
+    mask2 = lbl_801BF7E0.unk3E8;
+    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+        fn_800B9A90(3, side, mon);
+        return 0;
+    }
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        fn_800B581C(side, mon, tside, tmon);
+    }
+    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    }
+    return 1;
+}
+
+/* @fn fn_800B581C */
+void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleSide* tsd;
+    BattleMonster* tm;
+    ArmySlot* as;
+    ArmySlotMonster* o;
+    MonsterStats* st;
+    const MonsterDef* def;
+    MonsterRoster* roster;
+    u32 heal;
+
+    tsd = &lbl_801BF7E0.side[tside];
+    as = fn_800A67E8(tside, tsd->army_slot);
+    tm = &tsd->monster[tmon];
+    o = tm->slot;
+    st = &o->stats;
+    def = o->def;
+    roster = o->roster;
+    heal = (u32) o->stats.hp_max >> 1;
+    if (o->stats.hp == 0) {
+        fn_800B81C0(tm, 8, 0);
+        fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
+        fn_800A5CFC(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
+        st->hp = EFFECT_MIN((s32) heal, st->hp_max);
+        fn_800BA328(side, 500);
+    }
+}
+
 /* @fn fn_800B5730 */
 s32 fn_800B5730(s32 side, s32 mon, s32 mask)
 {

@@ -175,6 +175,10 @@ s32 fn_800B55C4(s32 side, s32 mon, s32 mask);
 void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's attack */
 s32 fn_800B5730(s32 side, s32 mon, s32 mask);
 s32 fn_800B9A90(s32 a, s32 side, s32 mon);
+void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon); /* revive effect without the skill power */
+s32 fn_800B5918(s32 side, s32 mon, s32 mask);
+void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon);
+s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b);
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
