@@ -211,4 +211,43 @@ s32 fn_800B9C60(s32 side); /* combination (0x00..0xFF id) made by the side's thr
 s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* combination made by two monsters, -1 if none or one is defeated */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
+/* Batch 4 (fn_800B9EBC onwards). */
+s32 fn_800B9EBC(s32 side); /* 1 with a chance of (sum of the side's (255 - MonsterStats.unk4) minus the other side's), 0..100 percent */
+s32 fn_800BA01C(s32* out); /* who won: 0/1 = that side, 2 = draw; *out = 1 both sides alive, -1 none, 0 otherwise; a side with BattleSide.unk_b2 set has given up */
+s32 fn_800BA11C(s32 step, u16* target, u16* cur); /* move *cur towards *target by at most step; 1 if it changed */
+void fn_800BA1D8(void); /* fn_800BA11C for the shown hp of every monster (step = hp_max / 32) */
+void fn_800BA268(void); /* move BattleSide.unk108 towards unk104 by at most 10, both sides */
+s32 fn_800BA40C(s32 side, s32 mon); /* fn_800BA11C on the monster's experience (result window counter) */
+s32 fn_800BA594(s32 side, s32 mon); /* recompute the monster's roster record at its displayed experience (fn_800A63AC) */
+s32 fn_800BA5F4(s32 side); /* fn_800BA11C on the marshal's experience */
+void fn_800BA658(s32 side, s32 add); /* add to the marshal's experience in the army slot, capped at 0xFFFF */
+s32 fn_800BA6C4(s32 side); /* recompute the marshal record at its displayed experience (fn_800A5A08) */
+void fn_800BAA78(s32 side); /* experience catch-up: the monsters listed in BattleSide.unkD5 get experience to reach the lead monster's (BattleSide.unkD6), via fn_800BA474; they all drop to 0 hp if the lead is defeated */
+s32 fn_800BABB8(s32 side, s32 mon, s32 mode, s32 mask); /* pick one target out of mask: mode 0 = the monster itself half the time, else a random monster of the same side; 3 = a random monster of the other side; other modes return mask unchanged; 0 if mask is empty */
+s32 fn_800BAD14(s32 op, s32 a, s32 b); /* comparison selected by op: 0 <, 1 <=, 2 ==, 3 !=, 4 >=, 5 >, 6 always */
+s32 fn_800BB224(s32 side, s32 mon); /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done); the arguments are passed by fn_800BBF48 but unused */
+s32 fn_800BB2BC(s32 side, s32 mon); /* AI: 1 in 6 chance to switch BattleState.phase to 0xB (1 = done); the arguments are unused */
+s32 fn_800BB354(s32 side, s32 mon); /* AI: look through the monster's skill cards (not heal-only or revive types), 1 in 3 chance for each usable one to be chosen: sets the target mask (BattleState.unk3D8), the skill slot and phase 0x12; 1 if one was chosen */
+s32 fn_800BB4EC(s32 side, s32 mon); /* AI: 1 in 3 chance to use the monster's special attack (fx.target_kind 2 and 4 never, 3 only if it targets the enemy or has a value): sets the target mask, phase 0x12; 1 if chosen */
+s32 fn_800BB64C(s32 side, s32 mon); /* AI: attack the weakest enemy below 30 percent hp, else (1 in 3) the strongest, else a random one: sets the target mask and phase 0x12; 0 if no target */
+s32 fn_800BB780(s32 side, s32 mon); /* AI: cure a status of the own side with the special attack or a skill card of effect 3; 1 if chosen */
+s32 fn_800BB934(s32 side, s32 mon); /* AI: a monster in trouble (hp under 30 percent or energy <= 1) uses a combination skill (effect 6) with a partner (fn_800B9C60 / fn_800B9D88); 1 if chosen */
+s32 fn_800BBBB4(s32 side, s32 mon); /* AI: heal a side's monster under 50 percent hp with the special attack (fx.target_kind 2) or a skill card of effect 0; 1 if chosen */
+s32 fn_800BBDB4(s32 side, s32 mon); /* AI: revive a defeated monster of the own side with the special attack (fx.target_kind 4) or a skill card of effect 1; 1 if chosen */
+void fn_800BBF48(s32 side, s32 mon); /* AI: choose the monster's action in priority order (revive, heal, combination, status cure, special attack, skill card, ...), else attack (fn_800BB64C), else phase 0xC; a monster with status bit 6 only attacks */
+void fn_800C1178(void); /* battle start: arena camera set-up (cursor positions, centre, distances of the 30 camera positions) and a random number of cursor steps */
+void fn_800C159C(s32 arena, s32 story); /* battle start: build the arena of the story: lights, fog, the 20 scenery models and their tint */
+void fn_800C1D08(s32 flags, s32 arena, s32 story); /* battle scene enter: reset BattleState, set the terrain, load assets and models, set up the camera; flags 0x10 = intro, 8 = fix model alpha, 4 = load assets */
+void fn_800BC070(s32 side, s32 mon); /* one frame of the acting monster's turn (BattleState.phase machine: command menus, target selection, special attacks, skills, combinations, defend, flee and the other phases up to 0x7E) */
+void fn_800BF650(void); /* battle scene update: input, HUD fades, turn queue and effect bookkeeping, results (phases 0x7F..0x83), then fn_800BC070 for the acting monster */
+void fn_800C0590(void); /* battle scene exit: asset filter reset, restores the debug level and the step flag */
+s32 fn_800C0604(MonsterStats* st); /* 1 if one of the monster's equipped skill cards is a permanent stat card of sub effect 2 */
+void fn_800C068C(s32 flags, s32 side, s32 mon); /* battle start: apply the monster's passive traits (flags & 1: trait kinds 1 status, 2 immunity, 3 attack bonus, 0x15 damage reduction) and its special attack's link partners (flags & 2) */
+void fn_800C096C(s32 side); /* BattleSide.marshal_active = the marshal's ability is unlocked at its level and is kind 4 */
+void fn_800C0DE8(s32 flags); /* battle start: attach the army monsters to both sides (fn_800C0B00), with flags & 8 reset the model alpha of the monsters whose model is not the right one, apply the passives (fn_800C068C) */
+void fn_800C0F4C(void); /* battle start: pick and play the battle music (and the cue 0x1009) by story, scene and the enemy marshal */
+void fn_800C0A0C(BattleMonster* m, ArmySlotMonster* from); /* reset a battle monster's per-battle state; from != NULL also (re)attaches the army slot monster (if its id is valid) */
+void fn_800C0B8C(s32 mask); /* battle start: load the sound banks and queue the effect modules of the monsters in mask (their id and the special attack's module) */
+s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref); /* monster filter: the monsters of mask whose stat (mode & 0x7F: 0 hp percent, 1 attack, 2 defence, 3 rating, 4 status effects (the number of each active status), 5 energy) passes fn_800BAD14(op, stat, ref); with mode bit 7 only the single best one (ref follows) */
+
 #endif /* GAME_EFFECT_H */

@@ -55,7 +55,18 @@ typedef struct MonsterDef {
     /* 0x09 */ u8 unk9;
     /* 0x0A */ u8 unkA;           /* used by the card UI */
     /* 0x0B */ u8 unkB;           /* used by the card UI */
-    /* 0x0C */ u8 unkC[2];
+    /* 0x0C */ union {
+        u8 raw[2];
+        struct {
+            u16 fx_module : 12;   /* effect module id of the monster's special attack (fn_800A90AC kind 1), 0xFFF = none (fn_800C0B8C) */
+            u16 unkC_lo : 4;
+        } w;
+        struct {
+            u8 pad0;
+            u8 unkD_hi : 4;
+            u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (fn_800A8D74) */
+        } b;
+    } fxm;
     /* 0x0E */ u16 base_hp;       /* initial MonsterRoster.hp */
     /* 0x10 */ u16 base_atk;      /* initial MonsterRoster.atk */
     /* 0x12 */ u16 base_def;      /* initial MonsterRoster.def */
@@ -65,7 +76,8 @@ typedef struct MonsterDef {
     /* 0x1A */ union {
         u8 unk1A[0x14];
         struct {
-            u8 pad1A[0xD];
+            u8 pad1A[0xC];
+            u8 req_level;         /* 0x26: the special attack is usable once the monster has reached this level, 0 = none (fn_800C068C) */
             u8 target_kind;       /* 0x27: 4 = the special attack uses the second filter (fn_800B7CFC), 8 reads as 0 */
             u8 target_mode;       /* 0x28: which monsters the special attack targets, the same codes as SkillDef.target_mode (fn_800B7CFC) */
             u8 eff_up;            /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 = subtracts (fn_800B53D8, fn_800B5544, fn_800B56B0) */
@@ -83,8 +95,13 @@ typedef struct MonsterDef {
     /* 0x2E */ struct {
         u8 req_level;             /* trait is active once the monster has reached this level, 0 = none */
         u8 kind;                  /* trait kind 0..15, see fn_800A5CFC */
-        u8 unk2;
-        u8 unk3;
+        union {
+            struct {
+                u8 unk2;
+                u8 unk3;
+            } b;
+            u16 value;            /* argument of the trait: fn_800C068C adds it to the attack (kind 3), or passes it to fn_800B81C0 (kind 1) */
+        };
     } trait[3];                   /* 0x2E, 0x32, 0x36 */
 } MonsterDef;                     /* size 0x3A */
 GAME_STATIC_ASSERT(assert_sizeof_MonsterDef, sizeof(MonsterDef) == 0x3A);
@@ -141,7 +158,18 @@ typedef struct SkillDef {
     /* 0x08 */ u16 price : 15;     /* shop price (base nodes copy it, fn_8001AAF0) */
     /* 0x0A */ u16 refill_price : 13; /* high 13 bits of the halfword at +0x0A: price per use to recharge (fn_80008E58) */
     /* 0x0A */ u16 max_uses : 3;   /* low 3 bits: charges, also the count stored in MonsterRoster.skill[].uses */
-    /* 0x0C */ u16 unkC;
+    /* 0x0C */ union {
+        u16 unkC;
+        struct {
+            u16 fx_module : 12;   /* effect module id of the skill (fn_800A90AC kind 1) */
+            u16 unkC_lo : 4;
+        } w;
+        struct {
+            u8 pad0;
+            u8 unkD_hi : 4;
+            u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (fn_800A8D74) */
+        } b;
+    } fxm;
 } SkillDef;                        /* size 0xE */
 GAME_STATIC_ASSERT(assert_sizeof_SkillDef, sizeof(SkillDef) == 0xE);
 
