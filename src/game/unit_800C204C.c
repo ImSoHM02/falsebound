@@ -29,15 +29,6 @@
 
 CardMenu lbl_801BFC00;
 
-/* Sort order comparators of the monster list (.data, 0x8018CAD0): the key shown in each of the three detail slots (CardMenu.unk1446) picks one. */
-int (*lbl_8018CAD0[9])(const void*, const void*) = {
-    fn_800C7570, fn_800C7484, fn_800C7390, fn_800C72D4, fn_800C7218, fn_800C715C, fn_800C70A0, fn_800C6FDC, fn_800C6E80,
-};
-
-#define CARD_ABS(x) ((x) >= 0 ? (x) : -(x))
-#define CARD_MAX0(e) ((e) > 0 ? (e) : 0)
-#define CARD_MIN(a, b) ((a) < (b) ? (a) : (b))
-
 /* The first two objects of the unit's .rodata (0x8017A9E8, a table of seven {monster, skill, result} fusion rules, 0x2A bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
 const u16 lbl_8017A9E8[7][3] = {
     { 0x18, 0x1A, 0x1D }, { 0x35, 0x1A, 0x2F }, { 0x06, 0x19, 0x7D }, { 0x5D, 0x19, 0x79 }, { 0x69, 0x3C, 0x6A }, { 0x38, 0x1F, 0x29 }, { 0x0A, 0x1F, 0x2A },
@@ -47,14 +38,70 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
+/* The menu pages (.data, 0x8018C950): four rows each, the label strings are Shift-JIS. */
+CardMenuRow lbl_8018C950[CARD_MENU_PAGES][CARD_MENU_ROWS] = {
+    {
+        { 0x0100, 1, 0, 0, "\x82\xD6\x82\xF1\x82\xB9\x82\xA2", 0x4D, 0 },
+        { 0x0400, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 },
+        { 0x0800, 1, 3, 0, "\x82\xB6\x82\xE5\x82\xA4\x82\xD9\x82\xA4", 0x4F, 0 },
+        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x50, 0 },
+    },
+    {
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0100, 1, 0, 0, "\x82\xDD\x82\xE9", 0x52, 0 },
+        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x53, 0 },
+    },
+    {
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x54, 0 },
+    },
+    {
+        { 0x0100, 1, 0, 0, "\x82\xA2\x82\xEA\x82\xA9\x82\xA6", 0x55, 0 },
+        { 0x0400, 1, 2, 0, "\x82\xCD\x82\xB8\x82\xB7", 0x56, 0 },
+        { 0x0010, 1, 4, 0, "\x83\x41\x83\x43\x83\x65\x83\x80", 0x57, 0 },
+        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x58, 0 },
+    },
+    {
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0100, 1, 0, 0, "\x82\xAF\x82\xC1\x82\xC4\x82\xA2", 0x59, 0 },
+        { 0x0800, 1, 3, 0, "\x82\xB6\x82\xE5\x82\xA4\x82\xD9\x82\xA4", 0x5A, 0 },
+        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5B, 0 },
+    },
+    {
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5C, 0 },
+    },
+    {
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0100, 1, 0, 0, "\x82\xA2\x82\xEA\x82\xA9\x82\xA6", 0x5D, 0 },
+        { 0x0400, 1, 2, 0, "\x82\xCD\x82\xB8\x82\xB7", 0x5E, 0 },
+        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5F, 0 },
+    },
+    {
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0100, 1, 0, 0, "\x82\xBB\x82\xA4\x82\xD1", 0x60, 0 },
+        { 0x0400, 1, 2, 0, "\x82\xC2\x82\xA9\x82\xA4", 0x61, 0 },
+        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x62, 0 },
+    },
+};
+
 /* Bonus skill card per debug level (fn_8009E22C(2)), handed to fn_800A7F74 by the enter and ranking handlers. */
 static const u8 lbl_8017AAAC[5] = { 0x63, 0x50, 0x3C, 0x1E, 0x01 };
 
-/* The two variants of the second row of page 0: the ranking mode shows "challenge", the normal one "sortie". */
-static const CardMenuRow lbl_8017AAC0[2] = {
-    { 0x1000, 1, 0xA, 0, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57", 0x51, 0 },
-    { 0x0400, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 },
+/* Sort order comparators of the monster list (.data, 0x8018CAD0): the key shown in each of the three detail slots (CardMenu.unk1446) picks one. */
+int (*lbl_8018CAD0[9])(const void*, const void*) = {
+    fn_800C7570, fn_800C7484, fn_800C7390, fn_800C72D4, fn_800C7218, fn_800C715C, fn_800C70A0, fn_800C6FDC, fn_800C6E80,
 };
+
+#define CARD_ABS(x) ((x) >= 0 ? (x) : -(x))
+#define CARD_MAX0(e) ((e) > 0 ? (e) : 0)
+#define CARD_MIN(a, b) ((a) < (b) ? (a) : (b))
+
 
 void fn_800CA068(int arg)
 {
@@ -126,9 +173,13 @@ void fn_800CA068(int arg)
         m->unk1438 = 0x1000;
         m->unk143C = 0;
         if (rank_mode != 0) {
-            lbl_8018C950[0][1] = lbl_8017AAC0[0];
+            CardMenuRow r = { 0x1000, 1, 0xA, 0, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57", 0x51, 0 };
+
+            lbl_8018C950[0][1] = r;
         } else {
-            lbl_8018C950[0][1] = lbl_8017AAC0[1];
+            CardMenuRow r = { 0x0400, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 };
+
+            lbl_8018C950[0][1] = r;
         }
         fn_800AE578(0);
         for (i = 0; i < 3; i++) {
@@ -149,7 +200,7 @@ void fn_800C9DB0(void)
     int n;
     int j;
 
-    n = fn_800A52C0();
+    n = (u16) fn_800A52C0();
     if (!m->unk1459_b6 && m->side == 0) {
         m->unk1432 = fn_800A53D0();
         m->unk1434 = fn_800A5348();
@@ -980,7 +1031,7 @@ void fn_800C8448(void)
 
     rot.x = -(3.1415927f * (f32) m->unk1438 / 32768.0f);
     rot.y = 3.1415927f * (f32) m->unk143C / 32768.0f;
-    off.z = 107.8982f;
+    off.z = 107.89773f;
     rot_copy = rot;
     eye = off;
     fn_800A2310(3, (Vec*) lbl_8017AA14, &center);
@@ -2296,8 +2347,8 @@ void fn_800C4E98(int alpha)
     GXColor t1 = { 0, 0, 0x30, 0 };
     GXColor t2 = { 0x20, 0x20, 0x20, 0 };
     GXColor t3 = { 0x80, 0x80, 0x80, 0 };
-    GXColor tmp = { 0, 0x80, 0x80, 0 };
     static const u8 stat_icon[9] = { 0x3D, 0x3E, 0x0B, 0x3F, 0x34, 0x36, 0x37, 0x38, 0x49 };
+    GXColor tmp = { 0, 0x80, 0x80, 0 };
     u16 buf1[0x100];
     u16 buf2[0x100];
     Formation* f;
