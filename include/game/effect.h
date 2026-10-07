@@ -182,6 +182,15 @@ s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b);
 s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the monster's special effect lands on the target (random check on MonsterStats.unk3, always for the own side) */
 void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: heal the target by a percentage of its max hp that grows with the user's level */
 s32 fn_800B5E0C(s32 side, s32 mon, s32 mask);
+void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack: damage from the monster's attack plus its effect value, critical hit chance from MonsterStats.unk3, defeat rewards */
+s32 fn_800B62F8(s32 side, s32 mon, s32 mask); /* fn_800B5EF8 for each target of mask; 0 while its effect module or the model plays, 1 when done */
+void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack variant that also lowers the target's attack, with status reductions */
+s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask); /* fn_800B6414 over mask, popups for the extra targets */
+s32 fn_800B6A4C(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the special attack lands (random check) */
+void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon); /* counter damage from half the attacker's attack */
+void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack with the passive ability and skill cards of the monster (MonsterDef::pas) */
+s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon);
+s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b); /* move towards the first monster of mask_a, then fn_800B6E00 on the first of mask_b (or a popup when there is none); 0 while the effect module or model plays, 1 when done */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */

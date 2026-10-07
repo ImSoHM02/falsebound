@@ -41,7 +41,15 @@ typedef struct BattleMonster {
     /* 0x24 */ u16 power;             /* added to the skill value of attack skills (categories 5..9) in fn_800B4A40 */
     /* 0x26 */ u16 hp_shown;          /* copy of slot->stats.hp taken at battle start */
     /* 0x28 */ u8 energy;             /* 0..12, starts at stats.energy_max; skills spend or restore it */
-    /* 0x29 */ u8 flags29;            /* bits 7,6,4,5 set at init; bit 3 = damage is halved (fn_800B4A40) */
+    /* 0x29 */ union {
+        u8 flags29;                /* bits 7,6,4,5 set at init; bit 3 = damage is halved (fn_800B4A40) */
+        struct {
+            u8 link_a : 2;         /* bits 7,6: index of an allied monster whose attack is added to this one's special attack (3 = none, fn_800B5EF8) */
+            u8 link_b : 2;         /* bits 5,4: second ally */
+            u8 guard : 1;          /* bit 3: guarding, damage halved; cleared after a hit (fn_800B6E00) */
+            u8 unused : 3;
+        } f29;
+    };
     /* 0x2A */ u8 status_a;           /* high nibble: status 0 timer; bits 3,2,1: statuses 1..3 (fn_800B8758) */
     /* 0x2B */ u8 status_b;           /* high nibble: status 4 timer; bits 3,2,1: statuses 5..7; bit 1 also boosts hit chance */
     /* 0x2C */ u8 flags2C;            /* bits 7 and 6 cleared at init */

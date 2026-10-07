@@ -70,6 +70,12 @@ typedef struct MonsterDef {
             u16 eff_val;          /* 0x2A */
             u16 eff_val2;         /* 0x2C (fn_800B5A04: with eff_val the two arguments of fn_800B81C0) */
         } fx;
+        struct {
+            u8 pad1A[8];
+            u8 req_level;         /* 0x22: passive ability is active once the monster has reached this level, 0 = none (fn_800B6E00) */
+            u8 kind;              /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.unk4, 9 = may drain energy */
+            u16 value;            /* 0x24 */
+        } pas;
         u16 anim_win[2][2];       /* battle: two windows {first, last} of animation frames (fn_800B3958 turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
     };
     /* 0x2E */ struct {
