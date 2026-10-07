@@ -117,6 +117,64 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800BA728 */
+/* The affinity value aff[i] of dst moves towards the one of src by step, but not past it (the original expanded this inline six times). */
+#define BOND_MOVE(dst, src, i, step)                          \
+    do {                                                      \
+        s32 t_ = (src)->aff[i];                               \
+        u32 c_ = (dst)->aff[i];                               \
+        s32 r_;                                               \
+        s32 m_;                                               \
+        if (c_ > t_) {                                        \
+            r_ = c_ - (step);                                 \
+            m_ = EFFECT_MAX(r_, t_);                          \
+            if (m_ < 0xFF) {                                  \
+                if (r_ > t_) {                                \
+                    t_ = r_;                                  \
+                }                                             \
+            } else {                                          \
+                t_ = 0xFF;                                    \
+            }                                                 \
+            (dst)->aff[i] = t_;                               \
+        } else {                                              \
+            r_ = c_ + (step);                                 \
+            if (EFFECT_MAX0(r_) < t_) {                       \
+                t_ = EFFECT_MAX0(r_);                         \
+            }                                                 \
+            (dst)->aff[i] = t_;                               \
+        }                                                     \
+    } while (0)
+
+void fn_800BA728(s32 side, s32 mon, s32 marshal_step, s32 monster_step)
+{
+    BattleSide* bs = &lbl_801BF7E0.side[side];
+    ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    ArmySlotMonster* sl;
+    MonsterRoster* ro;
+
+    if (side != 0 || as == NULL || as->marshal_rec == NULL) {
+        return;
+    }
+    sl = bs->monster[mon].slot;
+    if (sl == NULL) {
+        return;
+    }
+    ro = sl->roster;
+    if (ro == NULL) {
+        return;
+    }
+    if (monster_step != 0) {
+        BOND_MOVE(ro, as->marshal_rec, 0, monster_step);
+        BOND_MOVE(ro, as->marshal_rec, 1, monster_step);
+        BOND_MOVE(ro, as->marshal_rec, 2, monster_step);
+    }
+    if (marshal_step != 0) {
+        BOND_MOVE(as->marshal_rec, ro, 0, marshal_step);
+        BOND_MOVE(as->marshal_rec, ro, 1, marshal_step);
+        BOND_MOVE(as->marshal_rec, ro, 2, marshal_step);
+    }
+}
+
 /* @fn fn_800BA6C4 */
 s32 fn_800BA6C4(s32 side)
 {
