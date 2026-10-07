@@ -165,16 +165,13 @@ u8 lbl_801D1720[0x80040] __attribute__((aligned(32)));      /* DVD read buffer (
 SndState lbl_80251760;
 u32 lbl_802841A0[0xC0] __attribute__((aligned(32)));        /* grp.pac header (0x300 bytes) */
 
-/* Byte-offset access into the driver state (the init code addresses its tables this way). */
-#define SND_B(T, off) (*(T*)((char*)g_sd + (off)))
-
 extern "C" {
 
 // 0x800E2790: initialise the driver: set up the buffers, AR/ARQ/AI/AX, the ARAM layout (6 streams of 0x80000 bytes, then 8
 // groups), the per-stream and per-group defaults, master volumes, the reverb and the AX frame callback
 int fn_800E2790(void)
 {
-    int i;
+    long i;
 
     lbl_801D1700 = lbl_801D1720;
     g_sd = &lbl_80251760;
@@ -190,14 +187,14 @@ int fn_800E2790(void)
     fn_800DEBDC(3, 0x180640, 0x80000);
     fn_800DEBDC(4, 0x200640, 0x80000);
     fn_800DEBDC(5, 0x280640, 0x80000);
-    for (i = 0; i < 6; i++) {
-        SND_B(s32, i * 0xEC + 0x31698) = -1;
-        SND_B(s32, i * 0xEC + 0x3169C) = -1;
-        SND_B(s32, i * 0xEC + 0x316A0) = -1;
-        SND_B(s32, i * 0xEC + 0x316A4) = -1;
-        SND_B(s32, i * 0xEC + 0x316C4) = 0x7F;
-        SND_B(s32, i * 0xEC + 0x316E0) = 0x7F;
-        SND_B(s32, i * 0xEC + 0x316FC) = 0x7F;
+    for (i = 0; i != 6; i++) {
+        g_sd->stream[i].id = -1;
+        g_sd->stream[i].key = -1;
+        g_sd->stream[i].voice[0] = -1;
+        g_sd->stream[i].voice[1] = -1;
+        g_sd->stream[i].fade[0].cur = 0x7F;
+        g_sd->stream[i].fade[1].cur = 0x7F;
+        g_sd->stream[i].fade[2].cur = 0x7F;
     }
     g_sd->ev_stream = -1;
     fn_800E0360(0, 0x300640, 0x600000);
@@ -208,15 +205,15 @@ int fn_800E2790(void)
     fn_800E0360(5, 0xB00640, 0x80000);
     fn_800E0360(6, 0xB80640, 0x80000);
     fn_800E0360(7, 0xC00640, 0xC0000 - 0x2000);
-    for (i = 0; i < 8; i++) {
-        SND_B(s32, i * 0x68 + 0x31C0C) = -1;
-        SND_B(s32, i * 0x68 + 0x31C10) = -1;
-        SND_B(s32, i * 0x68 + 0x31C20) = 0x7F;
-        SND_B(s32, i * 0x68 + 0x31C3C) = 0x7F;
-        SND_B(s32, i * 0x68 + 0x31C58) = 0x7F;
+    for (i = 0; i != 8; i++) {
+        g_sd->group[i].entry = -1;
+        g_sd->group[i].bank = -1;
+        g_sd->group[i].fade[0].cur = 0x7F;
+        g_sd->group[i].fade[1].cur = 0x7F;
+        g_sd->group[i].fade[2].cur = 0x7F;
     }
     for (i = 0; i < 64; i++) {
-        SND_B(s32, i * 0x40 + 0x30668) = 0x7F;
+        g_sd->voice[i].vol = 0x7F;
     }
     for (i = 0; i < 6; i++) {
         g_sd->req[i].path = -1;
