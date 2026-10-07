@@ -239,9 +239,10 @@ void fn_800DC5FC(void)
         }
     }
     for (i = 0; i < 64; i++) {
-        if (g_sd->voice[i].flags != 0) {
-            int d = g_sd->voice[i].vol_delta;
-            SndVoice* v = &g_sd->voice[i];
+        SndVoiceTail* b = SND_TAIL(SndVoiceTail, i, 0x40);
+        if (b->v.flags != 0) {
+            int d = b->v.vol_delta;
+            SndVoice* v = &b->v;
             if (d != 0 && !(v->state & 0x7B1)) {
                 v->vol_fixed += d;
                 if (v->vol_fixed < 0) {
@@ -352,26 +353,29 @@ void fn_800DC1E8(void)
     }
     for (i = 0; i < 6; i++) {
         s = &g_sd->stream[i];
-        if (s->flags != 0 && s->voice[0] != -1) {
-            s->pos_prev = s->pos;
-            {
-                AXVPB* vp = g_sd->voice[s->voice[0]].vpb;
-                s->pos = (vp->pb.addr.currentAddressHi << 16) | vp->pb.addr.currentAddressLo;
-            }
-            if (s->pos < s->pos_prev) {
-                AXSetVoiceAdpcmLoop(g_sd->voice[s->voice[0]].vpb, &s->adpcm_loop);
-                if (s->state & 2) {
-                    AXVPB* vp;
-                    s->state &= ~2;
-                    vp = g_sd->voice[s->voice[0]].vpb;
-                    AXSetVoiceLoop(vp, 0);
-                    AXSetVoiceLoopAddr(vp, g_sd->aram_chunk * 2 + 2);
-                    AXSetVoiceEndAddr(vp, s->end_off + s->aram_addr * 2);
+        if (s->flags != 0) {
+            int vi = s->voice[0];
+            if (vi != -1) {
+                s->pos_prev = s->pos;
+                {
+                    AXVPB* vp = g_sd->voice[vi].vpb;
+                    s->pos = (vp->pb.addr.currentAddressHi << 16) | vp->pb.addr.currentAddressLo;
                 }
-            }
-            s->f38 = ((s->pos >> 1) - s->aram_addr) / s->f34;
-            if (s->f38 != s->f3C && s->fC0 != 0) {
-                fn_800DFC90(i, s->id, 0x64, s->flags);
+                if (s->pos < s->pos_prev) {
+                    AXSetVoiceAdpcmLoop(g_sd->voice[vi].vpb, &s->adpcm_loop);
+                    if (s->state & 2) {
+                        AXVPB* vp;
+                        s->state &= ~2;
+                        vp = g_sd->voice[s->voice[0]].vpb;
+                        AXSetVoiceLoop(vp, 0);
+                        AXSetVoiceLoopAddr(vp, g_sd->aram_chunk * 2 + 2);
+                        AXSetVoiceEndAddr(vp, s->end_off + s->aram_addr * 2);
+                    }
+                }
+                s->f38 = ((s->pos >> 1) - s->aram_addr) / s->f34;
+                if (s->f38 != s->f3C && s->fC0 != 0) {
+                    fn_800DFC90(i, s->id, 0x64, s->flags);
+                }
             }
         }
     }
@@ -533,7 +537,6 @@ int fn_800DBBA4(SndVoice* v)
 }
 
 // 0x800DB9B4: set the output mode: 0 stereo, 1 mono-ish (surround), and refresh every voice's mix
-struct SndVoiceRowB { u8 pad[0x640]; SndVoice v; };
 int fn_800DB9B4(int stereo)
 {
     int i;
@@ -553,7 +556,7 @@ int fn_800DB9B4(int stereo)
         return 0;
     }
     for (i = 0; i < 64; i++) {
-        SndVoiceRowB* b = (SndVoiceRowB*)((char*)g_sd + 0x30000 + i * 0x40);
+        SndVoiceTail* b = SND_TAIL(SndVoiceTail, i, 0x40);
         if (b->v.flags != 0) {
             SndSound* snd;
             AXPBMIX mix;

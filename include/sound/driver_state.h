@@ -236,6 +236,9 @@ typedef struct SndVoiceRow { u8 pad[0x30640]; SndVoice v; } SndVoiceRow;
 typedef struct SndStreamRow { u8 pad[0x31680]; SndStream s; } SndStreamRow;
 typedef struct SndReqRow { u8 pad[0x32064]; SndStreamReq r; } SndReqRow;
 typedef struct SndEventRow { u8 pad[0x32184]; SndEvent e; } SndEventRow;
+/* The same view starting at g_sd + 0x30000 (the address is formed as base + i * stride + 0x30000). */
+typedef struct SndVoiceTail { u8 pad[0x640]; SndVoice v; } SndVoiceTail;
+#define SND_TAIL(T, i, stride) ((T*)((char*)g_sd + 0x30000 + (i) * (stride)))
 #define SND_ROW(T, i, stride) ((T*)((char*)g_sd + (i) * (stride)))
 
 extern SndState* lbl_801D1704; /* proposed name g_sd */
