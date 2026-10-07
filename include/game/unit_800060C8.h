@@ -30,9 +30,11 @@
 extern MapScene lbl_8018E280;
 extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
 extern MapCamera lbl_80195D2C;
+extern MapPadSnap lbl_80195DB0;
 #define g_map lbl_8018E280
 #define g_map_units lbl_80190DA8
 #define g_map_camera lbl_80195D2C
+#define g_map_pad lbl_80195DB0
 
 /* Bits of MapUnit.flags. */
 #define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */

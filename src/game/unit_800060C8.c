@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <sysdolphin/baselib/random.h>
 #include <game/card_data.h>
+#include <game/light.h>
 #include <game/model.h>
 #include <game/sound_if.h>
 #include <game/unit_800A99F4.h>
@@ -26,6 +27,7 @@
  * from the highest address down. The unit's .bss is 0x8018E280-0x80195DC0 (0x7B40 bytes); the
  * objects with unknown contents are plain arrays for now.
  */
+MapPadSnap lbl_80195DB0;
 MapCamera lbl_80195D2C;
 u8 lbl_801958A8[0x484];                              /* MapNode[8] and the script layout */
 MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE];
@@ -52,6 +54,219 @@ static MapNode* node_of(MapUnit* base);
 #define NODE_AT(n, off) ((MapNode*) ((u8*) (n) + (off)))
 
 /* @@NEXT_BATCH_ABOVE@@ */
+
+/* Initialises the map pointer: hides nothing else, scales the pointer model (slot 0x27), sets up its point light and the ring of 32 points around it. */
+void fn_800166B8(void)
+{
+    MapScene* g = &g_map;
+    Vec scale = { 5.0f, 5.0f, 5.0f };
+    int i;
+    int ang;
+
+    fn_80096FB8(0x27, 1);
+    fn_80095A88(0x27, &scale);
+    g_map.pointer.flags = 0;
+    g_map.pointer.unk344.x = 0.0f;
+    g_map.pointer.unk344.y = 0.0f;
+    g_map.pointer.unk344.z = 0.0f;
+    g_map.pointer.pos.x = 0.0f;
+    g_map.pointer.pos.y = 0.0f;
+    g_map.pointer.pos.z = 0.0f;
+    g_map.pointer.screen_x = 0.0f;
+    g_map.pointer.screen_y = 0.0f;
+    g_map.pointer.unk37C = 0.0f;
+    g_map.pointer.prev_x = 0.0f;
+    g_map.pointer.prev_y = 0.0f;
+    g_map.pointer.unk388 = 0.0f;
+    g_map.pointer.margin = 4.0f;
+    g_map.pointer.fx_flags = 4;
+    g_map.pointer.fx_color.r = 0xFF;
+    g_map.pointer.fx_color.g = 0xFF;
+    g_map.pointer.fx_color.b = 0xFF;
+    g_map.pointer.fx_pos.x = 0.0f;
+    g_map.pointer.fx_pos.y = 0.0f;
+    g_map.pointer.fx_pos.z = 0.0f;
+    g_map.pointer.fx_attn[0] = 0.0f;
+    g_map.pointer.fx_attn[1] = 0.0f;
+    g_map.pointer.fx_attn[2] = 0.0f;
+    g_map.pointer.fx_attn[3] = 0.0f;
+    g_map.pointer.fx_attn[4] = 0.0f;
+    g_map.pointer.fx_attn[5] = 0.0002f;
+    fn_800A44F4(3, 4, &g_map.pointer.fx_color, (Vec3*) &g_map.pointer.fx_pos, (HSD_LightAttn*) g_map.pointer.fx_attn);
+    g_map.pointer.unk418 = 0;
+    g_map.pointer.unk41C = 0;
+    g_map.pointer.unk421 = 0x18;
+    g_map.pointer.unk420 = 1;
+    g_map.pointer.ring_color.r = 0x80;
+    g_map.pointer.ring_color.g = 0x80;
+    g_map.pointer.ring_color.b = 0x80;
+    g_map.pointer.ring_color.a = 0x20;
+    g_map.pointer.ring_radius = 10.0f;
+    for (i = 0; i < 0x20; i++) {
+        ang = (int) (32768.0f * (0.2026834f * (f32) i) / 3.1415927f);
+        g_map.pointer.ring[i].x = g->pointer.ring_radius * fn_800A99F4(ang);
+        g_map.pointer.ring[i].z = g->pointer.ring_radius * fn_800A99F4(ang + 0x4000);
+        g_map.pointer.ring[i].y = 0.0f;
+    }
+    g->pointer.unk5AC = 0.5f;
+}
+
+/* Moves the map pointer: with the stick (or onto the highlighted unit), keeps it on the map, finds the ground point under it
+ * and places its point light. */
+void fn_80016058(void)
+{
+    MapScene* g = &g_map;
+    GamePlane plane;
+    Vec p;
+    Vec a = { -1440.0f, 0.0f, -1440.0f };
+    Vec b = { -1440.0f, 0.0f, 1440.0f };
+    Vec c = { 1440.0f, 0.0f, 1440.0f };
+    int moved = 0;
+    f32 lim;
+    f32 nlim;
+
+    fn_800A20F4(&a, &b, &c, &plane);
+    if (g_map_pad.stick_x != 0 || g_map_pad.stick_y != 0) {
+        g->pointer.screen_x = 0.3f * (f32) g_map_pad.stick_x + g->pointer.screen_x;
+        g->pointer.screen_y = 0.3f * (f32) g_map_pad.stick_y + g->pointer.screen_y;
+        g->pointer.prev_x = g->pointer.screen_x;
+        g->pointer.prev_y = g->pointer.screen_y;
+        g->pointer.flags &= ~0x400;
+        g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].flags &= ~0x400;
+    } else {
+        g->pointer.prev_x = g->pointer.screen_x;
+        g->pointer.prev_y = g->pointer.screen_y;
+    }
+    if (g->pointer.screen_x > 230.0f) {
+        g->pointer.screen_x = 230.0f;
+        g->pointer.flags |= 0x100000;
+    }
+    if (g->pointer.screen_x < -230.0f) {
+        g->pointer.screen_x = -230.0f;
+        g->pointer.flags |= 0x100000;
+    }
+    if (g->pointer.screen_y > 50.0f) {
+        g->pointer.screen_y = 50.0f;
+        g->pointer.flags |= 0x100000;
+    }
+    if (g->pointer.screen_y < -150.0f) {
+        g->pointer.screen_y = -150.0f;
+        g->pointer.flags |= 0x100000;
+    }
+    if (TestBit(g->pointer.flags, 10)) {
+        g->pointer.pos.y = 0.0f;
+        moved = 1;
+        g->pointer.pos.x = g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].x;
+        g->pointer.pos.z = g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].z;
+    } else {
+        fn_800A2570(&g->pointer.ray, g->pointer.screen_x, g->pointer.screen_y);
+        fn_800A1FB8(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.pos);
+        fn_800A2570(&g->pointer.ray, g->pointer.prev_x, g->pointer.prev_y);
+        fn_800A1FB8(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.delta);
+        lim = 1440.0f - (2.0f + g->pointer.margin);
+        g->pointer.delta.y = 0.0f;
+        g->pointer.delta.x = g->pointer.delta.x - g->pointer.pos.x;
+        g->pointer.delta.z = g->pointer.delta.z - g->pointer.pos.z;
+        if (g->pointer.pos.x > lim) {
+            g->pointer.pos.x = lim;
+            moved = 1;
+        }
+        nlim = -lim;
+        if (g->pointer.pos.x < nlim) {
+            g->pointer.pos.x = nlim;
+            moved = 1;
+        }
+        if (g->pointer.pos.z > lim) {
+            g->pointer.pos.z = lim;
+            moved = 1;
+        }
+        if (g->pointer.pos.z < nlim) {
+            g->pointer.pos.z = nlim;
+            moved = 1;
+        }
+    }
+    p.x = g->pointer.pos.x;
+    p.z = g->pointer.pos.z;
+    g->pointer.terrain = fn_8001B768(&p);
+    g->pointer.height = p.y;
+    if (moved != 0 || TestBit(g->flags, 0x18)) {
+        fn_8002D188(&g->pointer.pos, (Vec*) &g->pointer.screen_x);
+        if (g->pointer.screen_x > 230.0f) {
+            g->pointer.screen_x = 230.0f;
+            g->pointer.flags |= 0x100000;
+        }
+        if (g->pointer.screen_x < -230.0f) {
+            g->pointer.screen_x = -230.0f;
+            g->pointer.flags |= 0x100000;
+        }
+        if (g->pointer.screen_y > 50.0f) {
+            g->pointer.screen_y = 50.0f;
+            g->pointer.flags |= 0x100000;
+        }
+        if (g->pointer.screen_y < -150.0f) {
+            g->pointer.screen_y = -150.0f;
+            g->pointer.flags |= 0x100000;
+        }
+    }
+    g->pointer.fx_pos.x = g->pointer.pos.x;
+    g->pointer.fx_pos.z = g->pointer.pos.z;
+    g->pointer.fx_pos.y = 40.0f + (g->pointer.pos.y + g->pointer.height);
+    fn_800A44F4(3, g->pointer.fx_flags, &g->pointer.fx_color, (Vec3*) &g->pointer.fx_pos, (HSD_LightAttn*) g->pointer.fx_attn);
+}
+
+/* Draws the arrow marker of the pointer: two crossed triangles standing on the ground, turning around their axis (t is the view). */
+void fn_80015E98(HudXform* t)
+{
+    fn_800A1998();
+    {
+        Vec pts[2][4] = {
+            { { 0.0f, 0.0f, 0.0f }, { -10.0f, 30.0f, 0.0f }, { 10.0f, 30.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } },
+            { { 0.0f, 0.0f, 0.0f }, { 0.0f, 30.0f, -10.0f }, { 0.0f, 30.0f, 10.0f }, { 0.0f, 0.0f, 0.0f } },
+        };
+        HudQuadC q;
+        f32 depth[4];
+        f32 h = g_map.pointer.height;
+
+        pts[0][0].y += h;
+        pts[0][1].y += h;
+        pts[0][2].y += h;
+        pts[0][3].y += h;
+        pts[1][0].y += h;
+        pts[1][1].y += h;
+        pts[1][2].y += h;
+        pts[1][3].y += h;
+        t->rot.x = 0.0f;
+        t->rot.z = 0.0f;
+        t->rot.y += 0.2f;
+        q.flags = 0x82;
+        q.tag = 0x58;
+        q.layers = 3;
+        q.extra = 0;
+        q.unkC = 0x9B9B9B9B;
+        q.unk8 = 0;
+        q.unk4 = 0;
+        fn_8009FA6C((GfxPrim*) &q, 1);
+        fn_8009FAD4((GfxPrim*) &q, 1);
+        q.v[0].color.r = 0x80;
+        q.v[0].color.g = 0x80;
+        q.v[0].color.b = 0x80;
+        q.v[0].color.a = 0x80;
+        q.v[1].color.r = 0x20;
+        q.v[1].color.g = 0x80;
+        q.v[1].color.b = 0x10;
+        q.v[1].color.a = 0x80;
+        q.v[2].color.r = 0x20;
+        q.v[2].color.g = 0x80;
+        q.v[2].color.b = 0x10;
+        q.v[2].color.a = 0x80;
+        q.v[3].color.r = 0x80;
+        q.v[3].color.g = 0x80;
+        q.v[3].color.b = 0x80;
+        q.v[3].color.a = 0x80;
+        fn_800A2598(pts[0], (MtxPtr) t, (GfxPrim*) &q, depth);
+        fn_800A2598(pts[1], (MtxPtr) t, (GfxPrim*) &q, depth);
+    }
+}
 
 /* Initialises the map clock: the dial sprite, the hand sprites and the gauge bar below it. */
 void fn_80015C20(void)

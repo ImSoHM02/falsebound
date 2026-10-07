@@ -39,7 +39,7 @@
 #define MAPSCENE_OFS_HUD_GAUGES 0x2A74  /* two 0x58 byte widgets (fn_8002BC50) at +0x2A74 and +0x2ACC */
 #define MAPSCENE_OFS_UNITS 0x2B28       /* MapUnit[3][8], 0x4B00 bytes = 0x80190DA8 */
 #define MAPSCENE_OFS_NODES 0x7628       /* MapNode[], 0x484 bytes = 0x801958A8 (script layout) */
-#define MAPSCENE_OFS_CAMERA 0x7AAC      /* MapCamera, 0x94 bytes = 0x80195D2C */
+#define MAPSCENE_OFS_CAMERA 0x7AAC      /* MapCamera, 0x84 bytes = 0x80195D2C */
 #define MAPSCENE_SIZE 0x7B48
 
 /* Clock: the map clock advances 2 game seconds per update (second += 2). */
@@ -193,7 +193,7 @@ GAME_STATIC_ASSERT(assert_MapUnit_dust_view, GAME_OFFSETOF(MapUnit, dust_view) =
 GAME_STATIC_ASSERT(assert_MapUnit_dust_alpha, GAME_OFFSETOF(MapUnit, dust_alpha) == 0x303);
 
 /*
- * Map camera, 0x94 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
+ * Map camera, 0x84 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
  * fn_8001C74C and fn_8001C97C and pushed to the HSD camera with
  * fn_8009421C (interest) and fn_8009436C (eye).
  */
@@ -208,17 +208,25 @@ typedef struct MapCamera {
     /* 0x78 */ f32 distance;
     /* 0x7C */ f32 yaw;
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
-    /* 0x81 */ u8 unk81[0xB];
-    /* 0x8C */ s8 stick_x;         /* input snapshot of pad 0 taken by the map input code (fn_8001CFEC): */
-    /* 0x8D */ s8 stick_y;         /* fn_80092B08(0, axis 0..3) and fn_80092A08(0, 2/3) */
-    /* 0x8E */ s8 cstick_x;
-    /* 0x8F */ s8 cstick_y;
-    /* 0x90 */ u8 analog_l;
-    /* 0x91 */ u8 analog_r;
-    /* 0x92 */ u8 unk92[2];
-} MapCamera;                       /* size 0x94 */
-GAME_STATIC_ASSERT(assert_MapCamera_stick, GAME_OFFSETOF(MapCamera, stick_x) == 0x8C);
-GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x94);
+    /* 0x81 */ u8 unk81[3];
+} MapCamera;                       /* size 0x84 */
+GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x84);
+
+/*
+ * Input snapshot of pad 0 taken by the map input code (fn_8001CFEC), a separate 0x10 byte object right behind the
+ * camera (0x80195DB0): the compiled code reaches it as its own object (lbl_8018E280 + 0x7B30), not as a camera field.
+ */
+typedef struct MapPadSnap {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ s8 stick_x;         /* fn_80092B08(0, axis 0..3) and fn_80092A08(0, 2/3) */
+    /* 0x09 */ s8 stick_y;
+    /* 0x0A */ s8 cstick_x;
+    /* 0x0B */ s8 cstick_y;
+    /* 0x0C */ u8 analog_l;
+    /* 0x0D */ u8 analog_r;
+    /* 0x0E */ u8 unkE[2];
+} MapPadSnap;                      /* size 0x10 */
+GAME_STATIC_ASSERT(assert_sizeof_MapPadSnap, sizeof(MapPadSnap) == 0x10);
 
 /*
  * The effect emitters at the end of the map state (MapScene.fx, 0x1248..0x2A74): three spark
@@ -239,6 +247,47 @@ typedef struct MapEffects {
 GAME_STATIC_ASSERT(assert_sizeof_MapEffects, sizeof(MapEffects) == 0x2A74 - 0x1248);
 GAME_STATIC_ASSERT(assert_MapEffects_dust, GAME_OFFSETOF(MapEffects, dust) == 0x2714 - 0x1248);
 GAME_STATIC_ASSERT(assert_MapEffects_dust_rots, GAME_OFFSETOF(MapEffects, dust_rots) == 0x2774 - 0x1248);
+
+/*
+ * The pointer of the map screen, 0x2B0 bytes at MapScene + 0x300: a point on the ground moved with the stick,
+ * its ring effect and the target a unit is sent to. Only the fields with evidence are named; the offsets in the
+ * comments are MapScene offsets.
+ */
+typedef struct MapCursor {
+    /* 0x300 */ u32 flags;          /* bit 10 (0x400): it follows a unit, bit 20 (0x100000): it was clamped to the screen */
+    /* 0x304 */ u8 unk304[0x40];
+    /* 0x344 */ Vec unk344;
+    /* 0x350 */ Vec pos;            /* position on the ground (x, height, z) */
+    /* 0x35C */ Vec ray;            /* scratch: the screen point converted to a point in the world */
+    /* 0x368 */ Vec delta;          /* how far the ground point under the pointer moved (new minus old) */
+    /* 0x374 */ f32 screen_x;       /* screen position of the pointer, within [-230, 230] x [-150, 50] */
+    /* 0x378 */ f32 screen_y;
+    /* 0x37C */ f32 unk37C;
+    /* 0x380 */ f32 prev_x;         /* where the pointer was before the stick moved it */
+    /* 0x384 */ f32 prev_y;
+    /* 0x388 */ f32 unk388;
+    /* 0x38C */ f32 margin;         /* 4.0: distance kept from the edge of the map */
+    /* 0x390 */ f32 height;         /* ground height at pos, from fn_8001B768 */
+    /* 0x394 */ s32 fx_flags;       /* flags of the light (fn_800A44F4 slot 3), 4 */
+    /* 0x398 */ GXColor fx_color;   /* colour of the point light that follows the pointer (rgb 0xFF) */
+    /* 0x39C */ Vec fx_pos;         /* position of the light, 40 above the ground point */
+    /* 0x3A8 */ f32 fx_attn[6];     /* HSD_LightAttn of the light: a0..a2 = 0, k0, k1 = 0, k2 = 0.0002 (distance attenuation) */
+    /* 0x3C0 */ u8 terrain;         /* fn_8001B768 result at pos */
+    /* 0x3C1 */ u8 unk3C1[0x40C - 0x3C1];
+    /* 0x40C */ Vec dest;           /* where the selected unit is sent (fn_80019C14) */
+    /* 0x418 */ u32 unk418;
+    /* 0x41C */ u32 unk41C;
+    /* 0x420 */ u8 unk420;
+    /* 0x421 */ u8 unk421;
+    /* 0x422 */ u8 unk422[2];
+    /* 0x424 */ GXColor ring_color;
+    /* 0x428 */ Vec ring[32];       /* points of the ring around the pointer, radius ring_radius */
+    /* 0x5A8 */ f32 ring_radius;
+    /* 0x5AC */ f32 unk5AC;
+} MapCursor;                        /* size 0x2B0 */
+GAME_STATIC_ASSERT(assert_MapCursor_pos, GAME_OFFSETOF(MapCursor, pos) == 0x50);
+GAME_STATIC_ASSERT(assert_MapCursor_ring, GAME_OFFSETOF(MapCursor, ring) == 0x128);
+GAME_STATIC_ASSERT(assert_sizeof_MapCursor, sizeof(MapCursor) == 0x2B0);
 
 /* A message window of the map screen (fn_80014D94, fn_80015464): 0x20 bytes, a fading rectangle with texts. */
 typedef struct MapPopup {
@@ -317,7 +366,8 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[0x5B0 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x0AD */ u8 unkAD[0x300 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x300 */ MapCursor pointer;     /* the world-space pointer the player moves with the stick (fn_80016058) */
     /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
     /* 0x5F4 */ u32 radar_draw_count;
