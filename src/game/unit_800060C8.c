@@ -56,7 +56,154 @@ static MapNode* node_of(MapUnit* base);
 static int move_blocked(MapUnit* p, int slot, int side, int self);
 
 double atan2(double y, double x);
+static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
+int fn_80019638(u8 side, u8 unit, u8 mode, u8 target);
 /* @@NEXT_BATCH_ABOVE@@ */
+
+/* The AI of the enemy units: a unit that is on the map and moving picks its next target by its behaviour type (0 walks to a fixed base,
+ * 1 attacks the nearest player base or unit, 2 mixes both); a unit that sits in a base decides whether to leave it. */
+void fn_80018F50(void)
+{
+    MapUnit* u;
+    f32 best;
+    f32 d;
+    int idx;
+    int k;
+    int i;
+
+    for (i = 0; i < g_map.enemy_units; i++) {
+        u = &g_map_units[1][i];
+        if (!TestBit(g_map_units[1][i].flags, 4)) {
+            if (TestBit(g_map_units[1][i].flags, 0)) {
+                if (TestBit(g_map_units[1][i].flags, 1)) {
+                    switch (u->ai_kind) {
+                    case 0:
+                        if (u->ai_state == 0) {
+                            set_target(u, &g_map_units[2][u->ai_target], 2, u->ai_target);
+                        } else {
+                            g_map_units[1][i].flags &= ~2;
+                        }
+                        break;
+                    case 1:
+                        best = 10000.0f;
+                        idx = 0;
+                        if (u->ai_state == 0) {
+                            for (k = 0; k < g_map.node_count; k++) {
+                                if (node_of(&g_map_units[2][k])->owner == 0) {
+                                    d = fn_8002D0E4((Vec*) &u->x, (Vec*) &g_map_units[2][k].x);
+                                    if (best > d) {
+                                        best = d;
+                                        idx = k;
+                                    }
+                                }
+                            }
+                            if (idx < g_map.node_count) {
+                                set_target(u, &g_map_units[2][(u8) idx], 2, idx);
+                            }
+                        } else {
+                            for (k = 0; k < g_map.player_units; k++) {
+                                if (TestBit(g_map_units[0][k].flags, 0)) {
+                                    d = fn_8002D0E4((Vec*) &u->x, (Vec*) &g_map_units[0][k].x);
+                                    if (best > d) {
+                                        best = d;
+                                        idx = k;
+                                    }
+                                }
+                            }
+                            if (idx < g_map.player_units) {
+                                set_target(u, &g_map_units[0][(u8) idx], 0, idx);
+                            }
+                        }
+                        break;
+                    case 2:
+                        best = 10000.0f;
+                        idx = 0;
+                        if (u->ai_state == 0) {
+                            if (node_of(&g_map_units[2][u->ai_target])->owner != 2) {
+                                set_target(u, &g_map_units[2][u->ai_target], 2, u->ai_target);
+                            } else {
+                                for (k = 0; k < g_map.node_count; k++) {
+                                    if (node_of(&g_map_units[2][k])->owner == 0) {
+                                        d = fn_8002D0E4((Vec*) &u->x, (Vec*) &g_map_units[2][k].x);
+                                        if (best > d) {
+                                            best = d;
+                                            idx = k;
+                                        }
+                                    }
+                                }
+                                if (idx < g_map.node_count) {
+                                    u->ai_target = idx;
+                                    set_target(u, &g_map_units[2][(u8) idx], 2, idx);
+                                }
+                            }
+                        } else if (!TestBit(g_map_units[0][u->ai_target].flags, 4)) {
+                            set_target(u, &g_map_units[0][u->ai_target], 0, u->ai_target);
+                        }
+                        break;
+                    }
+                }
+            } else {
+                switch (u->ai_kind) {
+                case 0:
+                    if (u->ai_state == 0 && u->ai_target != u->base) {
+                        fn_80019638(1, i, 2, u->ai_target);
+                    }
+                    break;
+                case 1:
+                    best = 10000.0f;
+                    idx = 0;
+                    if (u->ai_state == 0) {
+                        if (node_of(&g_map_units[2][u->base])->garrison_count > 1 && node_of(&g_map_units[2][u->ai_target])->owner != 2) {
+                            for (k = 0; k < g_map.node_count; k++) {
+                                if (node_of(&g_map_units[2][k])->owner == 0) {
+                                    d = fn_8002D0E4((Vec*) &u->x, (Vec*) &g_map_units[2][k].x);
+                                    if (best > d) {
+                                        best = d;
+                                        idx = k;
+                                    }
+                                }
+                            }
+                            if (idx < g_map.node_count) {
+                                u->ai_target = idx;
+                                fn_80019638(1, i, 2, idx);
+                            }
+                        }
+                    } else if (TestBit(g_map_units[1][i].flags, 0)) {
+                        fn_80019638(1, i, 0, u->ai_target);
+                    }
+                    break;
+                case 2:
+                    best = 10000.0f;
+                    k = 0;
+                    if (u->ai_state == 0) {
+                        if (u->ai_target != u->base) {
+                            if (node_of(&g_map_units[2][u->ai_target])->owner != 2) {
+                                fn_80019638(1, i, 2, u->ai_target);
+                            }
+                        } else {
+                            for (idx = 0; idx < g_map.node_count; idx++) {
+                                if (node_of(&g_map_units[2][idx])->owner == 0) {
+                                    d = fn_8002D0E4((Vec*) &u->x, (Vec*) &g_map_units[2][idx].x);
+                                    if (best > d) {
+                                        best = d;
+                                        k = idx;
+                                    }
+                                }
+                            }
+                            if (k < g_map.node_count) {
+                                u->ai_target = k;
+                                fn_80019638(1, i, 2, k);
+                            }
+                        }
+                    } else if (TestBit(g_map_units[0][u->ai_target].flags, 0)) {
+                        fn_80019638(1, i, 0, u->ai_target);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
 
 /* Per-frame movement of every unit on the map: steers toward the target at the speed of its class, avoids the other units and the map
  * border (trying a sidestep either way), enters or attacks bases, and starts engagements. */
@@ -5525,4 +5672,19 @@ static int move_blocked(MapUnit* p, int slot, int side, int self)
         }
     }
     return 0;
+}
+
+/* Sends unit u to t (a base for kind 2, a unit for kind 0): the target position, and for a base its radius. */
+static void set_target(MapUnit* u, MapUnit* t, int kind, int idx)
+{
+    u->flags |= 4;
+    u->target_x = t->x;
+    u->target_z = t->z;
+    u->unk11 = kind;
+    u->unk12 = idx;
+    if (u->unk11 == 2) {
+        u->unk28 = t->radius;
+    } else {
+        u->unk28 = 0.0f;
+    }
 }

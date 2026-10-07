@@ -140,7 +140,9 @@ typedef struct MapUnit {
     /* 0x014 */ u8 unk14;          /* passed to fn_80019638 with the group/unit index */
     /* 0x015 */ u8 unk15;
     /* 0x016 */ u8 timer;          /* countdown in frames (set to 0x96 = 5 s by fn_800060C8); the HUD shows timer / 30 seconds (fn_8002478C) */
-    /* 0x017 */ u8 unk17[3];
+    /* 0x017 */ u8 ai_kind;       /* enemy behaviour 0..2 (fn_80018F50) */
+    /* 0x018 */ u8 ai_state;      /* 0 = walking to its chosen base, else chasing a unit */
+    /* 0x019 */ u8 ai_target;     /* index of the base or unit chosen */
     /* 0x01A */ u8 unk1A;          /* result of fn_8001B768(&x), a position derived value */
     /* 0x01B */ u8 move_kind;      /* high nibble of the first monster's MonsterStats.move */
     /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats in the constant pool) */
