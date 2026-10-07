@@ -85,6 +85,8 @@ void fn_800205C4(u16 target)
 
 /* ---- fn_8001CFEC (map scene input handler): macros and helpers used only by this block ---- */
 
+#include <game/pad.h>
+
 /* pad 0 button test: kind 1 = pressed this frame, 2 = repeating (stick/d-pad edges), 0 = held */
 #define PAD_cfec(kind, bits) fn_80092C84(0, (kind), (bits))
 
@@ -105,6 +107,9 @@ void fn_800205C4(u16 target)
         (f).ih = (f).jh;                                                                                           \
     } while (0)
 
+/* The id of the tip monster of the selected unit (the status pages index the monsters from the start of the slot). */
+#define MON_ID_cfec() (mon = (HudMonView*) ((u8*) g_map_units[0][g->unk31].data + fn_8002CD64(g->tip_mon) * 0x24), mon->m.id)
+
 /* The base the menu is opened at, as the node record. */
 #define MENU_NODE_cfec() ((MapNode*) g_map_units[2][g->menu_base].data)
 
@@ -114,6 +119,8 @@ void fn_8001CFEC(void)
     HubScript* ctx = fn_8002F1CC();
     ArmySlot* slot;
     s8 step;
+    int i;
+    HudMonView* mon;
 
     if (TestBit(g->flags2, 0)) {
         step = fn_80092B08(0, 1);
@@ -160,16 +167,12 @@ void fn_8001CFEC(void)
         switch (g->mode) {
         case 0:
             if (g->phase == 0 && fn_80026718(&g->unk44) != 0) {
-                switch (g->story) {
-                case 0:
+                if (g->story == 0) {
                     fn_800CA714(0x9021);
-                    break;
-                case 1:
+                } else if (g->story == 1) {
                     fn_800CA714(0x902B);
-                    break;
-                case 2:
+                } else if (g->story == 2) {
                     fn_800CA714(0x903A);
-                    break;
                 }
                 g->unk44 = 0;
                 g->gold += 0x23D;
@@ -177,9 +180,9 @@ void fn_8001CFEC(void)
             /* tip window of a marshal's skill rows: up and down */
             if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
                 fn_800CA714(0x9006);
-                g->tip_skill--;
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->unk8++;
+                g->tip_skill--;
                 if (g->tip_skill == 0xFF) {
                     g->tip_skill = 2;
                 }
@@ -187,9 +190,9 @@ void fn_8001CFEC(void)
             }
             if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
                 fn_800CA714(0x9006);
-                g->tip_skill++;
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->unk8++;
+                g->tip_skill++;
                 if (g->tip_skill == 3) {
                     g->tip_skill = 0;
                 }
@@ -199,9 +202,9 @@ void fn_8001CFEC(void)
             if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
                 if (g->phase == 0xB) {
                     fn_800CA714(0x9006);
-                    g->tip_mon--;
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
+                    g->tip_mon--;
                     if (g->tip_mon == 0xFF) {
                         g->tip_mon = 2;
                     }
@@ -209,9 +212,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0xD) {
                     fn_800CA714(0x9006);
-                    g->info_mon--;
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
+                    g->info_mon--;
                     if (g->info_mon == 0xFF) {
                         g->info_mon = 2;
                     }
@@ -221,9 +224,9 @@ void fn_8001CFEC(void)
             if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
                 if (g->phase == 0xB) {
                     fn_800CA714(0x9006);
-                    g->tip_mon++;
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
+                    g->tip_mon++;
                     if (g->tip_mon == 3) {
                         g->tip_mon = 0;
                     }
@@ -231,9 +234,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0xD) {
                     fn_800CA714(0x9006);
-                    g->info_mon++;
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
+                    g->info_mon++;
                     if (g->info_mon == 3) {
                         g->info_mon = 0;
                     }
@@ -381,9 +384,7 @@ void fn_8001CFEC(void)
                         g->phase = 1;
                         g->unk30 = g->hover_side;
                         g->unk31 = g->hover_unit;
-                        g->focus_pos.x = g_map_units[2][g->hover_unit].x;
-                        g->focus_pos.y = g_map_units[2][g->hover_unit].y;
-                        g->focus_pos.z = g_map_units[2][g->hover_unit].z;
+                        g->focus_pos = g_map_units[0][g->hover_unit].pos;
                         if (TestBit(g_map_units[0][g->hover_unit].flags, 1)) {
                             g_map_units[0][g->unk31].flags &= ~2;
                             fn_80096B14(g->unk31, 0);
@@ -439,7 +440,7 @@ void fn_8001CFEC(void)
                 goto done_cfec;
             } else if (g->phase == 0xB) {
                 if (g->info_kind == 2 && g->unk30 == 0) {
-                    if (((ArmySlot*) g_map_units[0][g->unk31].data)->monster[fn_8002CD64(g->tip_mon)].id != 0xBB) {
+                    if (MON_ID_cfec() != 0xBB) {
                         fn_800CA714(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
@@ -448,7 +449,7 @@ void fn_8001CFEC(void)
                         fn_800CA714(0x900A);
                     }
                 } else if (g->info_kind == 0 && g->unk30 == 0) {
-                    if (((ArmySlot*) g_map_units[0][g->unk31].data)->monster[fn_8002CD64(g->tip_mon)].id != 0xBB) {
+                    if (MON_ID_cfec() != 0xBB) {
                         fn_800CA714(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
@@ -457,7 +458,7 @@ void fn_8001CFEC(void)
                         fn_800CA714(0x900A);
                     }
                 } else if (g->info_kind == 1 && g->unk30 == 0) {
-                    if (((ArmySlot*) g_map_units[0][g->unk31].data)->monster[fn_8002CD64(g->tip_mon)].id != 0xBB) {
+                    if (MON_ID_cfec() != 0xBB) {
                         fn_800CA714(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
@@ -583,13 +584,9 @@ void fn_8001CFEC(void)
                             g->sel_drag.x = 62.0f;
                             g->sel_drag.w = 128.0f;
                             g->sel_drag.h = 96.0f;
-                            g->sel_queue[7] = g->sel_queue[6];
-                            g->sel_queue[6] = g->sel_queue[5];
-                            g->sel_queue[5] = g->sel_queue[4];
-                            g->sel_queue[4] = g->sel_queue[3];
-                            g->sel_queue[3] = g->sel_queue[2];
-                            g->sel_queue[2] = g->sel_queue[1];
-                            g->sel_queue[1] = g->sel_queue[0];
+                            for (i = 7; i > 0; i--) {
+                                g->sel_queue[i] = g->sel_queue[i - 1];
+                            }
                             g->sel_queue[0] = g->sel_unit;
                             g->unk8++;
                             g_map_units[0][g->sel_unit].flags |= 0x200;
@@ -690,9 +687,9 @@ void fn_8001CFEC(void)
             if (PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) {
                 if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
                     fn_800CA714(0x9006);
-                    g->menu_kind--;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->menu_kind--;
                     if (g->menu_kind == 0xFF) {
                         g->menu_kind = 4;
                     }
@@ -709,9 +706,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x14) {
                     fn_800CA714(0x9006);
-                    g->menu_slot--;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->menu_slot--;
                     if (g->menu_slot == 0xFF) {
                         g->menu_slot = 6;
                     }
@@ -719,9 +716,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x20 || g->phase == 0x28) {
                     fn_800CA714(0x9006);
-                    g->unkC47--;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->unkC47--;
                     if (g->unkC47 == 0xFF) {
                         g->unkC47 = 2;
                     }
@@ -732,9 +729,9 @@ void fn_8001CFEC(void)
             if (PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) {
                 if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
                     fn_800CA714(0x9006);
-                    g->menu_kind++;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->menu_kind++;
                     if (g->menu_kind > 4) {
                         g->menu_kind = 0;
                     }
@@ -754,9 +751,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x14) {
                     fn_800CA714(0x9006);
-                    g->menu_slot++;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->menu_slot++;
                     if (g->menu_slot > 6) {
                         g->menu_slot = 0;
                     }
@@ -764,9 +761,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x20 || g->phase == 0x28) {
                     fn_800CA714(0x9006);
-                    g->unkC47++;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->unkC47++;
                     if (g->unkC47 > 2) {
                         g->unkC47 = 0;
                     }
@@ -777,9 +774,9 @@ void fn_8001CFEC(void)
             if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
                     fn_800CA714(0x9006);
-                    g->menu_slot--;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->menu_slot--;
                     if (g->menu_slot == 0xFF) {
                         g->menu_slot = MENU_NODE_cfec()->garrison_count - 1;
                     }
@@ -787,9 +784,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x14) {
                     fn_800CA714(0x9006);
-                    g->unkC47--;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->unkC47--;
                     if (g->unkC47 == 0xFF) {
                         g->unkC47 = 1;
                     }
@@ -797,9 +794,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x1F || g->phase == 0x33) {
                     fn_800CA714(0x9006);
-                    g->menu_mon--;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->menu_mon--;
                     if (g->menu_mon == 0xFF) {
                         g->menu_mon = 2;
                     }
@@ -820,9 +817,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x14) {
                     fn_800CA714(0x9006);
-                    g->unkC47++;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->unkC47++;
                     if (g->unkC47 > 1) {
                         g->unkC47 = 0;
                     }
@@ -830,9 +827,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x1F || g->phase == 0x33) {
                     fn_800CA714(0x9006);
-                    g->menu_mon++;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
+                    g->menu_mon++;
                     if (g->menu_mon > 2) {
                         g->menu_mon = 0;
                     }
@@ -894,19 +891,17 @@ void fn_8001CFEC(void)
                     }
                 }
                 if (g->phase == 0xA) {
-                    if (TestBit(g_map_units[0][MENU_NODE_cfec()->garrison[g->menu_slot]].flags, 5)) {
-                        g_map_units[0][MENU_NODE_cfec()->garrison[g->menu_slot]].flags &= ~0x20;
+                    if (TestBit(g_map_units[0][NODE_AT(MENU_NODE_cfec(), g->menu_slot)->garrison[0]].flags, 5)) {
+                        g_map_units[0][NODE_AT(MENU_NODE_cfec(), g->menu_slot)->garrison[0]].flags &= ~0x20;
                     }
                     fn_800CA714(0x9002);
                     g->menu_alpha_a = 0;
                     g->phase = 0xB;
-                    g->focus_pos.x = g_map_units[2][g->menu_base].x;
-                    g->focus_pos.y = g_map_units[2][g->menu_base].y;
-                    g->focus_pos.z = g_map_units[2][g->menu_base].z;
+                    g->focus_pos = g_map_units[2][g->menu_base].pos;
                     goto done_cfec;
                 }
                 if (g->phase == 0xB) {
-                    u8 gunit = MENU_NODE_cfec()->garrison[g->menu_slot];
+                    u8 gunit = NODE_AT(MENU_NODE_cfec(), g->menu_slot)->garrison[0];
                     fn_800CA714(0x9002);
                     fn_80019C14(gunit);
                     g->phase = 0xA;

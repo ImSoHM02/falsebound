@@ -162,9 +162,14 @@ typedef struct MapUnit {
     /* 0x020 */ f32 unk20;
     /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (fn_8001A27C) */
     /* 0x028 */ f32 unk28;
-    /* 0x02C */ f32 x;             /* position, map units */
-    /* 0x030 */ f32 y;
-    /* 0x034 */ f32 z;
+    /* 0x02C */ union {
+        struct {
+            f32 x;                 /* position, map units */
+            f32 y;
+            f32 z;
+        };
+        Vec pos;                   /* the same position as a vector (fn_8001CFEC copies it as a struct) */
+    };
     /* 0x038 */ f32 unk38;
     /* 0x03C */ f32 heading;       /* atan2(velocity), fn_80025724 */
     /* 0x040 */ u8 unk40[0x10];
