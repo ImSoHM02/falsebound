@@ -287,7 +287,12 @@ GAME_STATIC_ASSERT(assert_sizeof_StageDef, sizeof(StageDef) == 0x7A0);
 /* Static table of battle arenas, 20 entries at 0x8015B230 (.rodata, 0x990 bytes each); fn_800A592C(arena). */
 typedef struct ArenaDef {
     /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the arena index also selects Model/BATTLE%02d.MRG (fn_8009B7FC) */
-    /* 0x230 */ u8 env[0x760];          /* lights (fn_800A402C..fn_800A4B94), fog (fn_800A4D38), shadow, camera paths */
+    /* 0x230 */ u8 env[0x750];          /* lights (fn_800A402C..fn_800A4B94), fog (fn_800A4D38), shadow, camera paths */
+    /* 0x980 */ u16 cursor_mask[3];     /* battle camera: bit n set = position n (0..9) is allowed for the cursor row (fn_800B9024, row 0..2 of BattleState.unk416[]) */
+    /* 0x986 */ u16 cursor_mask_b;      /* allowed positions 0..4 of the second cursor */
+    /* 0x988 */ u16 cursor_mask_c;      /* allowed positions 0..4 of the third cursor */
+    /* 0x98A */ u16 pad98A;
+    /* 0x98C */ f32 cam_max;            /* upper limit of the camera offsets of BattleState.cam (fn_800B8DD8) */
 } ArenaDef;                             /* size 0x990 */
 GAME_STATIC_ASSERT(assert_sizeof_ArenaDef, sizeof(ArenaDef) == 0x990);
 

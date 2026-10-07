@@ -78,7 +78,7 @@ typedef struct PopupSort {
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
-static const u8 effect_rodata_head[0x178] = {
+static const u8 effect_rodata_head[0x154] = {
     0x0C, 0x13, 0x0F, 0x52, 0x06, 0x07, 0x06, 0x0B, 0x09, 0x35, 0x05, 0x0E, 0x41, 0x4A, 0x45, 0x86,
     0x6E, 0x87, 0x50, 0x4F, 0x4E, 0x12, 0x1E, 0x1C, 0x4C, 0xB0, 0x4D, 0x00, 0x00, 0xAC, 0xAD, 0x02,
     0x85, 0x24, 0x8C, 0x30, 0x9A, 0x9B, 0x9C, 0xA0, 0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB,
@@ -100,18 +100,99 @@ static const u8 effect_rodata_head[0x178] = {
     0x10, 0x20, 0x10, 0x22, 0x10, 0x29, 0x10, 0x2B, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x7F, 0x7F, 0xFF, 0xFF, 0x7F, 0x7F, 0xFF, 0xFF, 0x7F, 0x7F, 0xFF, 0xFF, 0xFF, 0x7F, 0xFF, 0xFF,
     0xFF, 0x7F, 0xFF, 0xFF, 0xFF, 0x7F, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x3F, 0x80, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0xC3, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x43, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0xA0, 0x00, 0x00,
-    0xC3, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
 };
-
-/* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.unk3), fn_800B83E4. */
-static const u8 battle_status_chance[8] = { 0, 0, 0, 0, 10, 20, 5, 20 };
 
 static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B9024 */
+void fn_800B9024(s32 which, s32 d0, s32 d1)
+{
+    BattleState* b = &lbl_801BF7E0;
+    const ArenaDef* arena = (const ArenaDef*) fn_800A592C(b->arena);
+    s32 t0;
+    s32 t1;
+
+    switch (which) {
+    case 0:
+        for (;;) {
+            t0 = b->unk416[0] + d0;
+            t1 = b->unk416[1] + d1;
+            b->unk416[0] = (t0 + 10) % 10;
+            b->unk416[1] = (t1 + 3) % 3;
+            if (arena->cursor_mask[b->unk416[1]] & (1 << b->unk416[0])) {
+                break;
+            }
+        }
+        break;
+    case 1:
+        for (;;) {
+            t0 = b->unk416[2] + d0;
+            b->unk416[2] = (t0 + 5) % 5;
+            if (arena->cursor_mask_b & (1 << b->unk416[2])) {
+                break;
+            }
+        }
+        break;
+    case 2:
+        do {
+            t0 = b->unk416[3] + d0;
+            b->unk416[3] = (t0 + 5) % 5;
+        } while (!(arena->cursor_mask_c & (1 << b->unk416[3])));
+        break;
+    }
+}
+
+/* @fn fn_800B8FF4 */
+void fn_800B8FF4(f32 depth)
+{
+    fn_800B8DD8(lbl_801BF7E0.unk416[0], lbl_801BF7E0.unk416[1], depth);
+}
+
+/* @fn fn_800B8DD8 */
+void fn_800B8DD8(s32 a, s32 c, f32 depth)
+{
+    BattleState* b = &lbl_801BF7E0;
+    const ArenaDef* arena = (const ArenaDef*) fn_800A592C(b->arena);
+    Vec pts[3] = { { -320.0f, 240.0f, 0.0f }, { 320.0f, 240.0f, 0.0f }, { 320.0f, -240.0f, 0.0f } };
+    GamePlane plane;
+    Vec center;
+    s32 mask;
+    s32 tside;
+    s32 tmon;
+    MtxPtr mtx;
+    f32 maxd;
+    f32 r;
+    s32 id;
+    s32 i;
+
+    maxd = 0.0f;
+    mtx = fn_80093290();
+    mask = 0xFFFF;
+    for (i = 0; i < 3; i++) {
+        pts[i].z = depth;
+        PSMTXMultVec(mtx, &pts[i], &pts[i]);
+    }
+    fn_800A20F4(&pts[0], &pts[1], &pts[2], &plane);
+    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+        if (fn_800B799C(tside, tmon) != 0) {
+            i = fn_800AE52C(tside, tmon);
+            id = fn_8009A25C(i);
+            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && fn_80095CF8(i, &center) != 0) {
+                r = fn_80095ED0(i);
+                r = r - fn_800A2080(&plane, &center);
+                if (maxd < r) {
+                    maxd = r;
+                }
+            }
+        }
+    }
+    maxd = maxd + (b->cam[a][c] + depth);
+    b->cam[a][c] = EFFECT_MIN(EFFECT_MAX(maxd, b->cam_min), arena->cam_max);
+}
 
 /* @fn fn_800B8D20 */
 s32 fn_800B8D20(void)
@@ -338,6 +419,8 @@ void fn_800B8758(s32 side, s32 mon)
 /* @fn fn_800B83E4 */
 s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which)
 {
+    /* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.unk3). */
+    static const u8 chance_tbl[8] = { 0, 0, 0, 0, 10, 20, 5, 20 };
     ArmySlotMonster* as = m->slot;
     s32 recovered = 0;
     s32 chance;
@@ -346,9 +429,9 @@ s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which)
 
     chance = m->status_word[which] * 0x28;
     if (which < 4) {
-        chance += battle_status_chance[which];
+        chance += chance_tbl[which];
     } else {
-        chance += battle_status_chance[which] * as->stats.unk3;
+        chance += chance_tbl[which] * as->stats.unk3;
     }
     if (chance > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         recovered = 1;

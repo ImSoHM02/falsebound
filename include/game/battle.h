@@ -154,11 +154,13 @@ typedef struct BattleState {
     /* 0x000 */ BattleSide side[BATTLE_SIDES];
     /* 0x228 */ BattlePopup popup[BATTLE_POPUPS];
     /* 0x324 */ s32 hud_rect[4];      /* x, y, w, h of the selection frame the HUD last drew (fn_800AF4E0 slides it to the new one) */
-    /* 0x334 */ u32 unk334;           /* words at 0x334..0x337: camera/target vectors (f32 users in fn_800BF650) */
-    /* 0x338 */ u8 unk338[0x74];
+    /* 0x334 */ f32 cam[10][3];       /* camera/target vectors, x y z (fn_800B8DD8 clamps one component; f32 users in fn_800BF650) */
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (fn_800B899C) */
     /* 0x3B2 */ u8 unk3B2[2];
-    /* 0x3B4 */ u32 unk3B4[4];
+    /* 0x3B4 */ union {
+        u32 unk3B4[4];
+        f32 cam_min;               /* lower limit of the camera offsets (fn_800B8DD8) */
+    };
     /* 0x3C4 */ Vec look_dir;         /* direction the camera/target vector points along (fn_800AD180 turns it into the facing of the effect: fn_800A2ACC, yaw + pi) */
     /* 0x3D0 */ s32 acting;           /* bit mask side*8 + monster of the monster(s) acting now */
     /* 0x3D4 */ s32 acting_latch;

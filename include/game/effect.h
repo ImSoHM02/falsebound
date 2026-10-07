@@ -202,6 +202,9 @@ s32 fn_800B8938(s32 side, s32 mon); /* remove the monster from the remaining tur
 s32 fn_800B899C(void); /* next monster to act as a handle mask, 0 when the battle has to end or the queue is empty */
 s32 fn_800B8B0C(void); /* build a new turn queue: living monsters ordered by MonsterStats.unk4 with a random spread of +-25 percent; 0 if there is none */
 s32 fn_800B8D20(void); /* 1 while both formations can keep fighting and some monster has energy left */
+void fn_800B8DD8(s32 a, s32 c, f32 depth); /* move component c of BattleState.cam vector a by depth plus the largest distance of a monster model behind the camera view plane, clamped to the arena limits */
+void fn_800B8FF4(f32 depth); /* fn_800B8DD8 for the current camera cursor */
+void fn_800B9024(s32 which, s32 d0, s32 d1); /* step cursor `which` (0..2) by d0 (and d1 for cursor 0) to the next position the arena allows */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
