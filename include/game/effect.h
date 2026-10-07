@@ -24,6 +24,7 @@
 #include <dolphin/types.h>
 #include <game/battle.h>
 #include <game/marshal.h>
+#include <game/unit_800A9AB8.h>
 
 /* Monster handle mask bit of monster `mon` of side `side` (BattleState.acting uses the same encoding). */
 #define BATTLE_HANDLE(side, mon) (1 << ((side) * 8 + (mon)))
@@ -103,9 +104,33 @@ s32 fn_800AE6AC(s32 side);                       /* BattleSide.unk104 */
 s32 fn_800AE6DC(s32 side);                       /* BattleSide.army_slot, -1 for a bad side */
 s32 fn_800AE710(s32 side, s32 slot);             /* BattleSide.army_slot = slot (0..7) */
 
+/*
+ * The battle command menu: 4 rows (0 = main commands, 1 = skills, 2 and 3 = other lists) of 7 entries, filled in by
+ * fn_800B2CEC. Statically initialised (.data at 0x8018C3E8), the code only changes `enabled` and, in row 1, `text`.
+ */
+typedef struct BattleMenuEntry {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u8 enabled : 1; /* set by fn_800B2CEC from the availability mask */
+    /* 0x02 */ u8 kind : 7;    /* the style passed to the text routines; 0, 1 and 3 have meanings in fn_800B2CEC */
+    /* 0x03 */ u8 pad3;
+    /* 0x04 */ void* name;     /* label (u16 glyph codes or a format string), NULL = unused entry */
+    /* 0x08 */ u16 text;       /* bit 14 set: glyph count + 0x4000 (name points to the codes); else bits 12..0 = message index (0 = name is a printf string) */
+    /* 0x0A */ u16 pad;
+} BattleMenuEntry; /* size 0xC */
+
+typedef struct BattleMenuRow {
+    BattleMenuEntry e[7];
+} BattleMenuRow; /* size 0x54 */
+
 /* Batch 2 (fn_800B1C28 onwards). */
 void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
 void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha); /* monster status plate: hp, status icons, energy pips */
+s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha); /* portrait cell `frame` (0..2) of the 64 x 64 sheet (asset kind 0, index 8) at (x, y) centre; 0 on bad input */
+void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color); /* fill and show one row (group 0..3) of the command menu for the monster: availability mask, labels, text slots */
+s32 fn_800B804C(s32 side, s32 mon);
+s32 fn_800B7ED4(s32 side, s32 mon, s32* out);
+s32 fn_800B7BFC(s32 side, s32 mon, s32* out);
+s32 fn_800B79D8(s32 side, s32 row);
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */

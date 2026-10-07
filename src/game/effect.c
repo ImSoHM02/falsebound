@@ -65,7 +65,7 @@ typedef struct PopupSort {
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
-static const u8 effect_rodata_head[0x1B8] = {
+static const u8 effect_rodata_head[0x1B4] = {
     0x0C, 0x13, 0x0F, 0x52, 0x06, 0x07, 0x06, 0x0B, 0x09, 0x35, 0x05, 0x0E, 0x41, 0x4A, 0x45, 0x86,
     0x6E, 0x87, 0x50, 0x4F, 0x4E, 0x12, 0x1E, 0x1C, 0x4C, 0xB0, 0x4D, 0x00, 0x00, 0xAC, 0xAD, 0x02,
     0x85, 0x24, 0x8C, 0x30, 0x9A, 0x9B, 0x9C, 0xA0, 0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB,
@@ -93,12 +93,150 @@ static const u8 effect_rodata_head[0x1B8] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x80, 0x80, 0x80,
     0x00, 0x01, 0x00, 0x00, 0x80, 0x00, 0x01, 0x00, 0x00, 0x80, 0x00, 0x01, 0x00, 0x00, 0x80, 0x00,
     0x01, 0x00, 0x80, 0x00, 0x00, 0x01, 0x80, 0x80, 0x00, 0x00, 0x03, 0xFF, 0xFF, 0xFF, 0x00, 0x02,
-    0x80, 0x80, 0x80, 0x00, 0x80, 0x80, 0x80, 0x00,
+    0x80, 0x80, 0x80, 0x00,
 };
 
-static u8 effect_data_head[0x150] = { 0 };
+static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
+u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B2CEC */
+void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleMenuEntry* row = battle_menu[group].e;
+    BattleMenuEntry* e = row;
+    s32 mask = 0;
+    s32 i;
+
+    switch (group) {
+    case 0:
+        if (fn_800B804C(side, mon) != 0) {
+            mask |= 1;
+            if (!(fn_800B80CC(side, mon) & 0x40)) {
+                s32 a = fn_800B7ED4(side, mon, NULL);
+                s32 c = fn_800B7BFC(side, mon, NULL);
+
+                if (a != 0) {
+                    mask |= 2;
+                }
+                if (c != 0) {
+                    mask |= 4;
+                }
+                mask |= 0x70;
+            }
+            mask |= 8;
+        }
+        break;
+    case 1: {
+        ArmySlotMonster* slot = b->side[side].monster[mon].slot;
+        MonsterStats* st = &slot->stats;
+        s32 avail;
+        s32 extra;
+        u16* buf;
+
+        avail = fn_800B7BFC(side, mon, &extra);
+        buf = (u16*) lbl_801BF6F0;
+        for (i = 0; i < 3; i++) {
+            s32 id = st->skill[i].id;
+            const SkillDef* sk = fn_800A5660(id);
+            s32 n;
+
+            if (sk != NULL && ((1 << i) & (avail | extra)) != 0) {
+                if (avail & (1 << i)) {
+                    mask |= 1 << i;
+                }
+                if (sk->max_uses != 0) {
+                    n = fn_80090D1C(0x28, buf, 0, "%d ", st->skill[i].uses);
+                } else {
+                    n = fn_80090D1C(0x28, buf, 0, "- ");
+                }
+                battle_menu[1].e[i].text = (n + fn_800911B8(0x28 - n, &buf[n], id + 0x552)) | 0x4000;
+            } else {
+                buf[0] = 0x8000;
+                battle_menu[1].e[i].text = 0x8000;
+            }
+            buf += 0x28;
+        }
+        mask |= 1 << i;
+        break;
+    }
+    case 2:
+        for (i = 0; i < 7; i++, e++) {
+            if (e->name != NULL) {
+                if (e->kind == 0 && fn_800B79D8(b->unk3F4, battle_hud_slot[b->unk3F8]) != 0) {
+                    mask |= 1 << i;
+                }
+                if (e->kind == 3 || e->kind == 1) {
+                    mask |= 1 << i;
+                }
+            }
+        }
+        break;
+    case 3:
+        for (i = 0; i < 7; i++, e++) {
+            if (e->name != NULL && e->kind == 1) {
+                mask |= 1 << i;
+            }
+        }
+        break;
+    }
+    for (i = 0; i < 7; i++, row++) {
+        row->enabled = (mask & (1 << i)) != 0;
+        if (row->text & 0x4000) {
+            fn_800AAE38(block, page, (row->text << 8) | i, row->name, row->kind, row->enabled, color);
+        } else if (row->text & 0x1FFF) {
+            fn_800AADB0(block, page, i, row->text, row->kind, row->enabled, color);
+        } else {
+            fn_800AAE38(block, page, i, NULL, row->kind, row->enabled, color);
+        }
+    }
+}
+
+/* @fn fn_800B2ACC */
+s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
+{
+    TplDescriptor* desc;
+    TplImage* img;
+    HudQuad2Prim prim;
+
+    desc = fn_8008FC84(0, 0, 8);
+    if (frame < 0 || frame >= 3) {
+        return 0;
+    }
+    if (desc == NULL) {
+        return 0;
+    }
+    img = desc->image;
+    prim.hdr.flags = 0x807;
+    prim.hdr.tag = 0x48;
+    prim.hdr.count_m1 = 1;
+    prim.hdr.tex_layers = 0;
+    prim.hdr.vtx_prog = 0x9D9DB;
+    prim.hdr.next = NULL;
+    fn_8009FA6C(&prim.hdr, 0);
+    fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    fn_8009FAD4(&prim.hdr, 2);
+    {
+        GXColor c = { 0x80, 0x80, 0x80, 0 };
+
+        c.a = alpha;
+        prim.color = c;
+    }
+    prim.uv0.u = (f32) (frame << 6) / (f32) img->width;
+    prim.uv0.v = 0.0f;
+    prim.uv1.u = (f32) ((frame + 1) << 6) / (f32) img->width;
+    prim.uv1.v = 1.0f;
+    prim.p0.x = (f32) (x - 0x20);
+    prim.p0.y = (f32) (y - 0x20);
+    prim.p0.z = 633.0f;
+    prim.p1.x = (f32) (x + 0x20);
+    prim.p1.y = (f32) (y + 0x20);
+    prim.p1.z = 633.0f;
+    fn_800A0C3C(&prim.hdr);
+    return 1;
+}
 
 /* @fn fn_800B2520 */
 void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
