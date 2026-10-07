@@ -163,12 +163,12 @@ typedef struct MapUnit {
     /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (fn_8001A27C) */
     /* 0x028 */ f32 unk28;
     /* 0x02C */ union {
-        Vec pos;                   /* position, map units (the script interpreter copies it as a whole) */
         struct {
-            f32 x;
+            f32 x;                 /* position, map units */
             f32 y;
             f32 z;
         };
+        Vec pos;                   /* the same position as a vector (fn_8001CFEC and the script interpreter fn_8002066C copy it as a struct) */
     };
     /* 0x038 */ f32 unk38;
     /* 0x03C */ f32 heading;       /* atan2(velocity), fn_80025724 */
@@ -538,7 +538,8 @@ typedef struct MapScene {
     /* 0xFE8 */ Vec outline_pts[7];
     /* 0x103C */ u8 unk103C[0x1088 - 0x103C];
     /* 0x1088 */ u32 unk1088;      /* bit 0 is cleared at every step of the script interpreter (fn_8002066C) */
-    /* 0x108C */ u8 unk108C[0x10E8 - 0x108C];
+    /* 0x108C */ u8 unk108C[0x10DC - 0x108C];
+    /* 0x10DC */ Vec focus_pos;    /* position of the unit or base a window is about (copied from MapUnit x, y, z by fn_8001CFEC) */
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];

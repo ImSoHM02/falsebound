@@ -18,6 +18,7 @@
 #include <game/card_data.h>
 #include <game/light.h>
 #include <game/model.h>
+#include <game/pad.h>
 #include <game/sound_if.h>
 #include <game/unit_800A99F4.h>
 #include <game/unit_800060C8.h>
@@ -1376,6 +1377,1192 @@ void fn_8002066C(void)
 }
 
 /* @@BLOCK_8001CFEC@@ fn_800205C4 and fn_8001CFEC (and their file-scope helpers) go below this line, highest address first. */
+
+/* Script call/return of the map scene's command interpreter (fn_8002066C): 0xFFFF pops the return stack and resumes there, any other
+ * offset pushes the command after the current one and jumps to `target`. */
+void fn_800205C4(u16 target)
+{
+    HubScript* ctx = fn_8002F1CC();
+
+    if (target == 0xFFFF) {
+        if (ctx->sp != 0) {
+            ctx->sp--;
+        }
+        ctx->pc = fn_8002B7C8(ctx->stack[ctx->sp]);
+        return;
+    }
+    ctx->stack[ctx->sp] = fn_8002B7DC(ctx->pc + 1);
+    ctx->sp++;
+    ctx->pc = fn_8002B7C8(target);
+}
+
+/* ---- fn_8001CFEC (map scene input handler): macros and helpers used only by this block ---- */
+
+
+/* pad 0 button test: kind 1 = pressed this frame, 2 = repeating (stick/d-pad edges), 0 = held */
+#define PAD_cfec(kind, bits) fn_80092C84(0, (kind), (bits))
+
+/* The pad snapshot of the map scene is cleared while a window owns the input. */
+#define PAD_CLEAR_cfec()                                                                                           \
+    do {                                                                                                           \
+        g_map_pad.stick_x = g_map_pad.stick_y = g_map_pad.cstick_x = g_map_pad.cstick_y = 0;                       \
+        g_map_pad.analog_l = g_map_pad.analog_r = 0;                                                               \
+    } while (0)
+
+/* Jump a HudFrame cursor to its target rectangle (the x..h values become the j values) and tell the HUD to redraw. */
+#define FRAME_SNAP_cfec(f)                                                                                         \
+    do {                                                                                                           \
+        (f).flags |= 2;                                                                                            \
+        (f).ix = (f).jx;                                                                                           \
+        (f).iy = (f).jy;                                                                                           \
+        (f).iw = (f).jw;                                                                                           \
+        (f).ih = (f).jh;                                                                                           \
+    } while (0)
+
+/* The id of the tip monster of the selected unit (the status pages index the monsters from the start of the slot). */
+#define MON_ID_cfec() (mon = (HudMonView*) ((u8*) g_map_units[0][g->unk31].data + fn_8002CD64(g->tip_mon) * 0x24), mon->m.id)
+
+/* The base the menu is opened at, as the node record. */
+#define MENU_NODE_cfec() ((MapNode*) g_map_units[2][g->menu_base].data)
+
+void fn_8001CFEC(void)
+{
+    MapScene* g = &g_map;
+    HubScript* ctx = fn_8002F1CC();
+    ArmySlot* slot;
+    s8 step;
+    int i;
+    HudMonView* mon;
+    MapNode* nd;
+    u8 gunit;
+    int row;
+
+    if (TestBit(g->flags2, 0)) {
+        step = fn_80092B08(0, 1);
+        if (step > 0) {
+            if (g->unk1244[3] == 0xFF) {
+                step = 0;
+            } else {
+                step = 1;
+            }
+        } else if (step < 0) {
+            if (g->unk1244[3] == 0) {
+                step = 0;
+            } else {
+                step = -1;
+            }
+        }
+        g->unk1244[3] += step;
+    }
+    slot = fn_800A67E8(0, g->hover_unit);
+    if (g->mode == 0x3E7 && PAD_cfec(1, 0x100) != 0 && g->hover_count == 1 && g->hover_side == 0) {
+        if (TestBit(g_map_units[0][g->hover_unit].flags, 1)) {
+            g_map_units[0][g->hover_unit].flags &= ~2;
+            fn_80096B14(g->hover_unit, 0);
+            fn_80096B38(g->hover_unit, 0);
+        } else {
+            g_map_units[0][g->hover_unit].flags |= 2;
+            fn_80096B14(g->hover_unit, 4);
+            fn_80096B38(g->hover_unit, 4);
+            g_map_units[0][g->hover_unit].target_z = 0.1f * (f32) ((HSD_Rand() * 2) % 25600 - 0x3200);
+            g_map_units[0][g->hover_unit].target_x = 0.1f * (f32) ((HSD_Rand() * 2) % 25600 - 0x3200);
+            g_map_units[0][g->hover_unit].flags |= 4;
+            g_map_units[0][g->hover_unit].speed_class = slot->monster[0].stats.speed;
+        }
+    }
+    if (g->unk8 == 0) {
+        if (PAD_cfec(1, 8) != 0 || PAD_cfec(1, 4) != 0 || PAD_cfec(1, 1) != 0 || PAD_cfec(1, 2) != 0 || PAD_cfec(1, 0x10000) != 0
+            || PAD_cfec(1, 0x20000) != 0 || PAD_cfec(1, 0x40000) != 0 || PAD_cfec(1, 0x80000) != 0 || PAD_cfec(1, 0x100) != 0
+            || PAD_cfec(1, 0x200) != 0 || PAD_cfec(1, 0x400) != 0 || PAD_cfec(1, 0x800) != 0 || PAD_cfec(1, 0x10) != 0
+            || PAD_cfec(1, 0x40) != 0 || PAD_cfec(1, 0x20) != 0 || PAD_cfec(1, 0x1000) != 0 || PAD_cfec(2, 8) != 0
+            || PAD_cfec(2, 4) != 0 || PAD_cfec(2, 1) != 0 || PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x10000) != 0
+            || PAD_cfec(2, 0x20000) != 0 || PAD_cfec(2, 0x40000) != 0 || PAD_cfec(2, 0x80000) != 0) {
+            lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        }
+        switch (g->mode) {
+        case 0:
+            if (g->phase == 0 && fn_80026718(&g->unk44) != 0) {
+                if (g->story == 0) {
+                    fn_800CA714(0x9021);
+                } else if (g->story == 1) {
+                    fn_800CA714(0x902B);
+                } else if (g->story == 2) {
+                    fn_800CA714(0x903A);
+                }
+                g->unk44 = 0;
+                g->gold += 0x23D;
+            }
+            /* tip window of a marshal's skill rows: up and down */
+            if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
+                fn_800CA714(0x9006);
+                FRAME_SNAP_cfec(g->info_cursor);
+                g->unk8++;
+                g->tip_skill--;
+                if (g->tip_skill == 0xFF) {
+                    g->tip_skill = 2;
+                }
+                goto done_cfec;
+            }
+            if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
+                fn_800CA714(0x9006);
+                FRAME_SNAP_cfec(g->info_cursor);
+                g->unk8++;
+                g->tip_skill++;
+                if (g->tip_skill == 3) {
+                    g->tip_skill = 0;
+                }
+                goto done_cfec;
+            }
+            /* left and right: the monster of the tip window or of the skill page */
+            if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
+                if (g->phase == 0xB) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->tip_mon--;
+                    if (g->tip_mon == 0xFF) {
+                        g->tip_mon = 2;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0xD) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->info_mon--;
+                    if (g->info_mon == 0xFF) {
+                        g->info_mon = 2;
+                    }
+                    goto done_cfec;
+                }
+            }
+            if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
+                if (g->phase == 0xB) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->tip_mon++;
+                    if (g->tip_mon == 3) {
+                        g->tip_mon = 0;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0xD) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->info_mon++;
+                    if (g->info_mon == 3) {
+                        g->info_mon = 0;
+                    }
+                    goto done_cfec;
+                }
+            }
+            if (PAD_cfec(1, 0x40) != 0 && g->phase == 0xB) {
+                fn_800CA714(0x9004);
+                g->info_kind--;
+                if (g->info_kind == 0xFF) {
+                    g->info_kind = 2;
+                }
+                goto done_cfec;
+            }
+            if (PAD_cfec(1, 0x20) != 0 && g->phase == 0xB) {
+                fn_800CA714(0x9004);
+                g->info_kind++;
+                if (g->info_kind == 3) {
+                    g->info_kind = 0;
+                }
+                goto done_cfec;
+            }
+            if (PAD_cfec(0, 0x400) != 0 && g->phase == 0) {
+                if (TestBit(g->pointer.flags, 8)) {
+                    g->pointer.margin = g->pointer.margin - 4.0f;
+                    if (g->pointer.margin < 4.0f) {
+                        g->pointer.margin = 4.0f;
+                        g->pointer.flags &= ~0x100;
+                        goto done_cfec;
+                    }
+                } else {
+                    g->pointer.margin = g->pointer.margin + 4.0f;
+                    if (g->pointer.margin > 60.0f) {
+                        g->pointer.margin = 60.0f;
+                        g->pointer.flags |= 0x100;
+                        goto done_cfec;
+                    }
+                }
+            }
+            /* B button */
+            if (PAD_cfec(1, 0x200) != 0) {
+                if (g->phase == 1) {
+                    fn_800CA714(0x9001);
+                    g->phase = 0;
+                    goto done_cfec;
+                }
+                if (g->phase == 10) {
+                    fn_800CA714(0x9001);
+                    g->phase = 0;
+                    g->info_state |= 0x8000;
+                    g->unk8++;
+                    g->pointer.flags &= ~0x400;
+                    g_map_camera.timer = 0;
+                    g_map_camera.cycle_index = 0;
+                    goto done_cfec;
+                }
+                if (g->phase == 11) {
+                    fn_800CA714(0x9001);
+                    g->phase = 10;
+                    g->tip_mon = 1;
+                    goto done_cfec;
+                }
+                if (g->phase == 12) {
+                    fn_800CA714(0x9001);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->phase = 11;
+                    goto done_cfec;
+                }
+                if (g->phase == 13) {
+                    fn_800CA714(0x9001);
+                    g->info_flags = 0;
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->phase = 12;
+                    goto done_cfec;
+                }
+                if (g->phase == 21) {
+                    fn_800CA714(0x9001);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->phase = 11;
+                    goto done_cfec;
+                }
+                if (g->phase == 22) {
+                    fn_800CA714(0x9001);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->phase = 11;
+                    goto done_cfec;
+                }
+            }
+            /* Y button */
+            if (PAD_cfec(1, 0x800) != 0) {
+                if (g->phase == 0) {
+                    PAD_CLEAR_cfec();
+                    if (g->hover_count == 1 && g->hover_side == 2) {
+                        fn_800CA714(0x9002);
+                        g->menu_state |= 1;
+                        g->menu_state |= 0x400;
+                        g->unk8++;
+                        if (TestBit(g->unk5F0, 0)) {
+                            g->unk5F0 |= 0x8000;
+                        }
+                        g->menu_base = g->hover_unit;
+                        g->unk30 = g->hover_side;
+                        g->unk31 = g->hover_unit;
+                        g->mode = 2;
+                        goto done_cfec;
+                    }
+                    if (g->hover_count == 1 && (g->hover_side == 0 || g->hover_side == 1)) {
+                        if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
+                            fn_800CA714(0x9002);
+                            g->info_state |= 1;
+                            g->unk30 = g->hover_side;
+                            g->unk31 = g->hover_unit;
+                            g->pointer.flags |= 0x400;
+                            g_map_camera.timer = 5;
+                            g_map_camera.cycle_index = g->hover_unit + g->hover_side * 8 + 1;
+                            g->info_state |= 0x4000;
+                            g->unk8++;
+                            g->phase = 0xA;
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        goto done_cfec;
+                    }
+                } else if (g->phase == 0xA) {
+                    fn_800CA714(0x9002);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->phase = 0xB;
+                    goto done_cfec;
+                }
+            }
+            /* A button */
+            if (PAD_cfec(1, 0x100) == 0) {
+                goto done_cfec;
+            }
+            if (g->phase == 0) {
+                PAD_CLEAR_cfec();
+                if (g->hover_count == 1 && g->hover_side == 0) {
+                    if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
+                        fn_800CA714(0x9002);
+                        g->phase = 1;
+                        g->unk30 = g->hover_side;
+                        g->unk31 = g->hover_unit;
+                        g->focus_pos = g_map_units[0][g->hover_unit].pos;
+                        if (TestBit(g_map_units[0][g->hover_unit].flags, 1)) {
+                            g_map_units[0][g->unk31].flags &= ~2;
+                            fn_80096B14(g->unk31, 0);
+                            fn_80096B38(g->unk31, 0);
+                        }
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                    goto done_cfec;
+                }
+                if (g->hover_count == 1 && g->hover_side == 1) {
+                    if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
+                        fn_800CA714(0x9002);
+                        g->info_state |= 1;
+                        g->unk30 = g->hover_side;
+                        g->unk31 = g->hover_unit;
+                        g->pointer.flags |= 0x400;
+                        g_map_camera.timer = 5;
+                        g_map_camera.cycle_index = g->hover_unit + g->hover_side * 8 + 1;
+                        g->info_state |= 0x4000;
+                        g->unk8++;
+                        g->phase = 0xA;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                    goto done_cfec;
+                }
+                if (g->hover_count == 1 && g->hover_side == 2) {
+                    fn_800CA714(0x9002);
+                    g->menu_state |= 1;
+                    g->menu_state |= 0x400;
+                    g->unk8++;
+                    if (TestBit(g->unk5F0, 0)) {
+                        g->unk5F0 |= 0x8000;
+                    }
+                    g->menu_base = g->hover_unit;
+                    g->unk30 = g->hover_side;
+                    g->unk31 = g->hover_unit;
+                    g->mode = 2;
+                    goto done_cfec;
+                }
+            } else if (g->phase == 1) {
+                fn_800CA714(0x9002);
+                g_map_units[0][g->unk31].flags |= 2;
+                fn_80096B14(g->unk31, 4);
+                fn_80096B38(g->unk31, 4);
+                g->phase = 0;
+                g_map_units[0][g->unk31].unk11 = 0xFF;
+                g_map_units[0][g->unk31].target_z = g->pointer.dest.z;
+                g_map_units[0][g->unk31].target_x = g->pointer.dest.x;
+                g_map_units[0][g->unk31].unk28 = 1.0f;
+                g_map_units[0][g->unk31].flags |= 4;
+                goto done_cfec;
+            } else if (g->phase == 0xB) {
+                if (g->info_kind == 2 && g->unk30 == 0) {
+                    if (MON_ID_cfec() != 0xBB) {
+                        fn_800CA714(0x9002);
+                        FRAME_SNAP_cfec(g->info_cursor);
+                        g->unk8++;
+                        g->phase = 0xC;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                } else if (g->info_kind == 0 && g->unk30 == 0) {
+                    if (MON_ID_cfec() != 0xBB) {
+                        fn_800CA714(0x9002);
+                        FRAME_SNAP_cfec(g->info_cursor);
+                        g->unk8++;
+                        g->phase = 0x15;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                } else if (g->info_kind == 1 && g->unk30 == 0) {
+                    if (MON_ID_cfec() != 0xBB) {
+                        fn_800CA714(0x9002);
+                        FRAME_SNAP_cfec(g->info_cursor);
+                        g->unk8++;
+                        g->phase = 0x16;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                }
+            } else if (g->phase == 0xC) {
+                if (fn_80009274(g->unk31, g->tip_mon, g->tip_skill) != 0) {
+                    if (fn_800091B0(g->unk31, g->tip_mon, g->tip_skill) == 1) {
+                        fn_800CA714(0x9002);
+                        FRAME_SNAP_cfec(g->info_cursor);
+                        g->unk8++;
+                        g->info_flags |= 1 << g->tip_skill;
+                        g->phase = 0xD;
+                    } else if (fn_800091B0(g->unk31, g->tip_mon, g->tip_skill) == 2) {
+                        fn_800CA714(0x900B);
+                        g->info_flags |= 1 << g->tip_skill;
+                        fn_80008F64(g->unk31, g->tip_mon, g->tip_skill, g->info_mon);
+                        g->phase = 0xE;
+                        g->info_timer = 0x1E;
+                    }
+                } else {
+                    fn_800CA714(0x900A);
+                }
+            } else if (g->phase == 0xD) {
+                if (fn_80008F64(g->unk31, g->tip_mon, g->tip_skill, g->info_mon) == 1) {
+                    fn_800CA714(0x900B);
+                    FRAME_SNAP_cfec(g->info_cursor);
+                    g->unk8++;
+                    g->phase = 0xE;
+                    g->info_timer = 0x1E;
+                } else {
+                    fn_800CA714(0x900A);
+                }
+            }
+            goto done_cfec;
+        case 1:
+            if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && g->phase != 0xB) {
+                fn_800CA714(0x9006);
+                g->sel_unit--;
+                if (g->sel_unit == 0xFF) {
+                    g->sel_unit = g->sel_last;
+                }
+                goto done_cfec;
+            }
+            if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && g->phase != 0xB) {
+                fn_800CA714(0x9006);
+                g->sel_unit++;
+                if (g->sel_unit == g->sel_last + 1) {
+                    g->sel_unit = 0;
+                }
+                goto done_cfec;
+            }
+            if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
+                if (g->phase == 0xB) {
+                    fn_800CA714(0x9006);
+                    g->stat_mon--;
+                    if (g->stat_mon == 0xFF) {
+                        g->stat_mon = 2;
+                    }
+                } else {
+                    fn_800CA714(0x9006);
+                    g->sel_unit = 0;
+                    g->sel_side--;
+                    if (g->sel_side == 0xFF) {
+                        g->sel_side = 2;
+                    }
+                }
+                goto done_cfec;
+            }
+            if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
+                if (g->phase == 0xB) {
+                    fn_800CA714(0x9006);
+                    g->stat_mon++;
+                    if (g->stat_mon == 3) {
+                        g->stat_mon = 0;
+                    }
+                } else {
+                    fn_800CA714(0x9006);
+                    g->sel_unit = 0;
+                    g->sel_side++;
+                    if (g->sel_side == 3) {
+                        g->sel_side = 0;
+                    }
+                }
+                goto done_cfec;
+            }
+            if (PAD_cfec(1, 0x100) != 0) {
+                if (g->phase == 0 || g->phase == 1) {
+                    if (g->sel_side == 0 && !TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4)) {
+                        fn_800CA714(0x9002);
+                        g->phase = 2;
+                        if (g->sel_count == 0) {
+                            g->sel_state |= 0x100000;
+                            g->sel_drag.x = 62.0f;
+                            g->sel_drag.w = 128.0f;
+                            g->sel_drag.h = 96.0f;
+                            g->sel_queue[0] = g->sel_unit;
+                            g_map_units[0][g->sel_unit].flags |= 0x200;
+                            g->unk8++;
+                        }
+                        g->sel_side = 2;
+                        g->sel_unit = 0;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                } else if (g->phase == 2) {
+                    fn_800CA714(0x9002);
+                    g->phase = 0;
+                    fn_80019AAC();
+                }
+                goto done_cfec;
+            }
+            if (g->sel_side == 0 && PAD_cfec(1, 0x400) != 0 && (g->phase == 0 || g->phase == 1)) {
+                if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4)) {
+                    if (!TestBit(g_map_units[0][g->sel_unit].flags, 9)) {
+                        if (g->sel_count < 8) {
+                            fn_800CA714(0x9003);
+                            g->phase = 1;
+                            g->sel_state |= 0x100000;
+                            g->sel_drag.x = 62.0f;
+                            g->sel_drag.w = 128.0f;
+                            g->sel_drag.h = 96.0f;
+                            for (i = 7; i > 0; i--) {
+                                g->sel_queue[i] = g->sel_queue[i - 1];
+                            }
+                            g->sel_queue[0] = g->sel_unit;
+                            g->unk8++;
+                            g_map_units[0][g->sel_unit].flags |= 0x200;
+                            goto done_cfec;
+                        }
+                    } else {
+                        if (g->sel_count == 1) {
+                            fn_800CA714(0x9003);
+                            g->phase = 0;
+                        }
+                        g->sel_state |= 0x200000;
+                        g->sel_drag.x = 205.0f;
+                        g->sel_drag.w = 80.0f;
+                        g->sel_drag.h = 60.0f;
+                        g->unk8++;
+                        goto done_cfec;
+                    }
+                } else {
+                    fn_800CA714(0x900A);
+                    goto done_cfec;
+                }
+            }
+            if (PAD_cfec(1, 0x200) != 0) {
+                if (g->phase == 2) {
+                    fn_800CA714(0x9001);
+                    if (g->sel_count != 0) {
+                        g->sel_state |= 0x200000;
+                        g->sel_drag.x = 205.0f;
+                        g->sel_drag.w = 80.0f;
+                        g->sel_drag.h = 60.0f;
+                        g->unk8++;
+                    }
+                    g->phase = 0;
+                }
+                if (g->phase == 0xA) {
+                    fn_800CA714(0x9001);
+                    g->unk8++;
+                    g->unk5F0 |= 0x400;
+                    g->phase = 0;
+                    g->stat_flags |= 0x2000;
+                    g->unk5F0 |= 1;
+                    g->unk8++;
+                }
+                if (g->phase == 0xB) {
+                    fn_800CA714(0x9001);
+                    g->phase = 0xA;
+                }
+                goto done_cfec;
+            }
+            if (PAD_cfec(1, 0x800) != 0) {
+                int ph = g->phase;
+                if (ph == 0xA && g->sel_side != 2) {
+                    fn_800CA714(0x9002);
+                    g->phase = 0xB;
+                    goto done_cfec;
+                }
+                if (((u32) ph <= 1 || ph == 2) && TestBit(g->unk5F0, 0)) {
+                    fn_800CA714(0x9002);
+                    g->unk8++;
+                    g->phase = 0xA;
+                    g->stat_flags |= 0x1000;
+                    g->unk5F0 |= 0x800;
+                    g->unk8++;
+                    goto done_cfec;
+                }
+            }
+            if (PAD_cfec(1, 0x40) != 0) {
+                if (g->phase == 0) {
+                    g_map_camera.timer = 0;
+                    g->pointer.flags &= ~0x400;
+                    g_map_camera.cycle_index = 0;
+                    goto done_cfec;
+                }
+                if (g->phase == 0xB) {
+                    fn_800CA714(0x9004);
+                    g->stat_side--;
+                    if (g->stat_side == 0xFF) {
+                        g->stat_side = 2;
+                    }
+                    goto done_cfec;
+                }
+            }
+            if (PAD_cfec(1, 0x20) != 0) {
+                if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4) && g->phase == 0) {
+                    g_map_camera.timer = 0x1E;
+                    g->pointer.flags |= 0x400;
+                    g_map_camera.cycle_index = g->sel_unit + g->sel_side * 8 + 1;
+                } else if (g->phase == 0xB) {
+                    fn_800CA714(0x9004);
+                    g->stat_side++;
+                    if (g->stat_side == 3) {
+                        g->stat_side = 0;
+                    }
+                }
+            }
+            goto done_cfec;
+        case 2:
+            /* up */
+            if (PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) {
+                if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->menu_kind--;
+                    if (g->menu_kind == 0xFF) {
+                        g->menu_kind = 4;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    if (g->menu_slot > 3) {
+                        g->menu_slot = g->menu_slot - 4;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x14) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->menu_slot--;
+                    if (g->menu_slot == 0xFF) {
+                        g->menu_slot = 6;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x20 || g->phase == 0x28) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->unkC47--;
+                    if (g->unkC47 == 0xFF) {
+                        g->unkC47 = 2;
+                    }
+                    goto done_cfec;
+                }
+            }
+            /* down */
+            if (PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) {
+                if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->menu_kind++;
+                    if (g->menu_kind > 4) {
+                        g->menu_kind = 0;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    if (g->menu_slot < 4) {
+                        int t = g->menu_slot + 4;
+                        if (t <= (u8) (MENU_NODE_cfec()->garrison_count - 1)) {
+                            g->menu_slot = t;
+                        }
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x14) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->menu_slot++;
+                    if (g->menu_slot > 6) {
+                        g->menu_slot = 0;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x20 || g->phase == 0x28) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->unkC47++;
+                    if (g->unkC47 > 2) {
+                        g->unkC47 = 0;
+                    }
+                    goto done_cfec;
+                }
+            }
+            /* left */
+            if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
+                if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->menu_slot--;
+                    if (g->menu_slot == 0xFF) {
+                        g->menu_slot = MENU_NODE_cfec()->garrison_count - 1;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x14) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->unkC47--;
+                    if (g->unkC47 == 0xFF) {
+                        g->unkC47 = 1;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x1F || g->phase == 0x33) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->menu_mon--;
+                    if (g->menu_mon == 0xFF) {
+                        g->menu_mon = 2;
+                    }
+                    goto done_cfec;
+                }
+            }
+            /* right */
+            if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
+                if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->menu_slot++;
+                    if (g->menu_slot > (u8) (MENU_NODE_cfec()->garrison_count - 1)) {
+                        g->menu_slot = 0;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x14) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->unkC47++;
+                    if (g->unkC47 > 1) {
+                        g->unkC47 = 0;
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x1F || g->phase == 0x33) {
+                    fn_800CA714(0x9006);
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->menu_mon++;
+                    if (g->menu_mon > 2) {
+                        g->menu_mon = 0;
+                    }
+                    goto done_cfec;
+                }
+            }
+            /* A button */
+            if (PAD_cfec(1, 0x100) != 0) {
+                if (g->phase == 0) {
+                    MapNode* node = MENU_NODE_cfec();
+                    if (node->owner == 0) {
+                        if (g->menu_kind == 0) {
+                            if (node->garrison_count != 0) {
+                                fn_800CA714(0x9002);
+                                g->menu_alpha_a = 0;
+                                g->menu_state |= 0x100000;
+                                g->phase = 0xA;
+                            } else {
+                                fn_800CA714(0x900A);
+                            }
+                        } else if (g->menu_kind == 1) {
+                            if (node->garrison_count != 0 && g->mission != 0) {
+                                fn_800CA714(0x9002);
+                                g->menu_alpha_a = 0;
+                                g->menu_state |= 0x100000;
+                                g->phase = 0x14;
+                            } else {
+                                fn_800CA714(0x900A);
+                            }
+                        } else if (g->menu_kind == 2) {
+                            if (node->garrison_count != 0 && (node->facility[0] == 7 || node->facility[1] == 7)) {
+                                fn_800CA714(0x9002);
+                                g->menu_alpha_a = 0;
+                                g->menu_state |= 0x100000;
+                                g->phase = 0x1E;
+                            } else {
+                                fn_800CA714(0x900A);
+                            }
+                        } else if (g->menu_kind == 3) {
+                            if (node->garrison_count != 0 && (node->event != 0 || node->facility[0] == 6 || node->facility[1] == 6)) {
+                                fn_800CA714(0x9002);
+                                g->menu_alpha_a = 0;
+                                g->menu_state |= 0x100000;
+                                g->phase = 0x28;
+                            } else {
+                                fn_800CA714(0x900A);
+                            }
+                        } else if (g->menu_kind == 4) {
+                            if (node->garrison_count != 0 && (node->facility[0] == 4 || node->facility[1] == 4)) {
+                                fn_800CA714(0x9002);
+                                g->menu_alpha_a = 0;
+                                g->menu_state |= 0x100000;
+                                g->phase = 0x32;
+                            } else {
+                                fn_800CA714(0x900A);
+                            }
+                        }
+                        goto done_cfec;
+                    }
+                }
+                if (g->phase == 0xA) {
+                    nd = MENU_NODE_cfec();
+                    gunit = nd->garrison[g->menu_slot];
+                    if (TestBit(g_map_units[0][gunit].flags, 5)) {
+                        g_map_units[0][gunit].flags &= ~0x20;
+                    }
+                    fn_800CA714(0x9002);
+                    g->menu_alpha_a = 0;
+                    g->phase = 0xB;
+                    g->focus_pos = g_map_units[2][g->menu_base].pos;
+                    goto done_cfec;
+                }
+                if (g->phase == 0xB) {
+                    nd = MENU_NODE_cfec();
+                    gunit = nd->garrison[g->menu_slot];
+                    fn_800CA714(0x9002);
+                    fn_80019C14(gunit);
+                    g->phase = 0xA;
+                    PAD_CLEAR_cfec();
+                    goto done_cfec;
+                }
+                if (g->phase == 0x14) {
+                    if (fn_8000932C() != 0) {
+                        fn_800CA714(0x9002);
+                        g->menu_alpha_a = 0;
+                        g->phase = 0x16;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x16) {
+                    fn_800CA714(0x9020);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x4000000;
+                    g->phase = 0x1D;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x1D) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x100000;
+                    g->menu_alpha_a = 0;
+                    g->phase = 0;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x1E) {
+                    fn_800CA714(0x9002);
+                    g->menu_alpha_a = 0;
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->phase = 0x1F;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x1F) {
+                    fn_800CA714(0x9002);
+                    g->menu_alpha_a = 0;
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->phase = 0x20;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x20) {
+                    if (TestBit(g->menu_flags, g->unkC47) != 0 || fn_80008E58(g->unkC47) != 0) {
+                        fn_800CA714(0x9002);
+                        g->menu_alpha_a = 0;
+                        g->menu_flags |= 1 << g->unkC47;
+                        g->phase = 0x21;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x21) {
+                    fn_800CA714(0x901E);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x4000000;
+                    g->phase = 0x27;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x27) {
+                    fn_800CA714(0x9001);
+                    g->menu_flags = 0;
+                    g->menu_state |= 0x100000;
+                    g->phase = 0;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x28) {
+                    if (TestBit(g->menu_flags, g->unkC47) != 0 || fn_80008D10(g->unkC47) != 0) {
+                        fn_800CA714(0x9002);
+                        g->menu_flags |= 1 << g->unkC47;
+                        g->menu_alpha_a = 0;
+                        FRAME_SNAP_cfec(g->cursor);
+                        g->unk8++;
+                        g->phase = 0x29;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x29) {
+                    fn_800CA714(0x901F);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x4000000;
+                    g->phase = 0x31;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x31) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x100000;
+                    g->menu_state |= 0x8000000;
+                    g->phase = 0x28;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x32) {
+                    fn_800CA714(0x9002);
+                    g->menu_alpha_a = 0;
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->phase = 0x33;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x33) {
+                    if (TestBit(g->menu_flags, g->menu_mon) != 0 || fn_80008C50(g->menu_mon) != 0) {
+                        fn_800CA714(0x9002);
+                        g->menu_alpha_a = 0;
+                        g->menu_flags |= 1 << g->menu_mon;
+                        g->phase = 0x34;
+                    } else {
+                        fn_800CA714(0x900A);
+                    }
+                    goto done_cfec;
+                }
+                if (g->phase == 0x34) {
+                    fn_800CA714(0x900B);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x4000000;
+                    g->phase = 0x3B;
+                    goto done_cfec;
+                }
+                if (g->phase == 0x3B) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_flags = 0;
+                    g->menu_state |= 0x100000;
+                    g->phase = 0;
+                    goto done_cfec;
+                }
+            }
+            /* B button */
+            if (PAD_cfec(1, 0x200) != 0) {
+                if (g->phase == 0) {
+                    fn_800CA714(0x9001);
+                    g->mode = 0;
+                    g->menu_state |= 0x800;
+                    g->unk8++;
+                } else if (g->phase == 0xB) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    PAD_CLEAR_cfec();
+                    g->menu_state |= 0x100000;
+                    g->phase = 0xA;
+                } else if (g->phase == 0xA) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x100000;
+                    g->phase = 0;
+                } else if (g->phase == 0x14) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x100000;
+                    g->phase = 0;
+                } else if (g->phase == 0x16) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->phase = 0x14;
+                } else if (g->phase == 0x1E) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x100000;
+                    g->phase = 0;
+                } else if (g->phase == 0x1F) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->phase = 0x1E;
+                } else if (g->phase == 0x20) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_flags = 0;
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->phase = 0x1F;
+                } else if (g->phase == 0x21) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->phase = 0x20;
+                } else if (g->phase == 0x28) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_flags = 0;
+                    g->menu_state |= 0x100000;
+                    g->phase = 0;
+                } else if (g->phase == 0x29) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_flags = 0;
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->phase = 0x28;
+                } else if (g->phase == 0x32) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_state |= 0x100000;
+                    g->phase = 0;
+                } else if (g->phase == 0x33) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->menu_flags = 0;
+                    FRAME_SNAP_cfec(g->cursor);
+                    g->unk8++;
+                    g->phase = 0x32;
+                } else if (g->phase == 0x34) {
+                    fn_800CA714(0x9001);
+                    g->menu_alpha_a = 0;
+                    g->phase = 0x33;
+                }
+            }
+            goto done_cfec;
+        case 3:
+            PAD_CLEAR_cfec();
+            if ((fn_800A6DAC() & 0x100) != 0 && PAD_cfec(1, 0x100) != 0 && TestBit(g->popup[0].flags, 0)) {
+                g->popup[0].flags |= 0x8000;
+                fn_800A6D98(fn_800A6DAC() & ~0x100);
+                ctx->pc++;
+            }
+            goto done_cfec;
+        case 4:
+            if ((fn_800A6DAC() & 0x100) != 0 && PAD_cfec(1, 0x100) != 0) {
+                if ((u32) g->popup[0].timer > 0x50) {
+                    if (!((g->story == 0 && (g->mission == 6 || g->mission == 9 || g->mission == 0x15))
+                          || (g->story == 1 && (g->mission == 2 || (u32) (g->mission - 8) <= 1 || g->mission == 0xF || g->mission == 0x14))
+                          || (g->story == 2 && g->mission == 9))) {
+                        fn_800CA6C4(0x8704, 0x12C, 0, 0x8000);
+                        fn_800CA6C4(0x8705, 0x12C, 0, 0x8000);
+                    }
+                    g->flags |= 0x1000;
+                } else {
+                    g->popup[0].timer = 0x50;
+                }
+            }
+            goto done_cfec;
+        case 9:
+            PAD_CLEAR_cfec();
+            goto done_cfec;
+        }
+    }
+done_cfec:
+    if (PAD_cfec(1, 0x400) != 0 && g->mode == 2) {
+        if (g->phase == 0x20) {
+            if (TestBit(g->menu_flags, g->unkC47)) {
+                fn_800CA714(0x9003);
+                g->menu_flags &= ~(1 << g->unkC47);
+            } else if (fn_80008E58(g->unkC47) != 0) {
+                fn_800CA714(0x9003);
+                g->menu_flags |= 1 << g->unkC47;
+            } else {
+                fn_800CA714(0x900A);
+            }
+        }
+        if (g->phase == 0x28) {
+            if (TestBit(g->menu_flags, g->unkC47)) {
+                fn_800CA714(0x9003);
+                g->menu_flags &= ~(1 << g->unkC47);
+            } else if (fn_80008D10(g->unkC47) != 0) {
+                fn_800CA714(0x9003);
+                g->menu_flags |= 1 << g->unkC47;
+            } else {
+                fn_800CA714(0x900A);
+            }
+        }
+        if (g->phase == 0x33) {
+            if (TestBit(g->menu_flags, g->menu_mon)) {
+                fn_800CA714(0x9003);
+                g->menu_flags &= ~(1 << g->menu_mon);
+            } else if (fn_80008C50(g->menu_mon) != 0) {
+                fn_800CA714(0x9003);
+                g->menu_flags |= 1 << g->menu_mon;
+            } else {
+                fn_800CA714(0x900A);
+            }
+        }
+    }
+    if (g->unk8 == 0) {
+        fn_8002F1CC();
+        if (PAD_cfec(1, 0x1000) != 0) {
+            if (TestBit(g->flags, 1)) {
+                g->flags &= ~2;
+            } else {
+                g->flags |= 2;
+            }
+        }
+        if (PAD_cfec(1, 0x10) != 0) {
+            if (g->mode == 0) {
+                PAD_CLEAR_cfec();
+                if (g->phase == 0) {
+                    g->stat_flags |= 1;
+                    g->stat_flags |= 0x400;
+                    g->unk8++;
+                    if (TestBit(g->unk5F0, 0)) {
+                        g->unk5F0 |= 0x1000;
+                        g->unk8++;
+                    }
+                    g->sel_state |= 1;
+                    g->mode = 1;
+                    g->sel_state |= 0x4000;
+                    g->unk8++;
+                    g->sel_state |= 0x1000;
+                    g->unk8++;
+                }
+            } else if (g->mode == 1) {
+                if (TestBit(g->unk5F0, 0)) {
+                    g->unk8++;
+                    g->unk5F0 |= 0x2000;
+                    g->stat_flags |= 0x800;
+                    g->unk8++;
+                } else {
+                    g->phase = 0;
+                    g->stat_flags |= 0x200;
+                    g->unk8++;
+                }
+                g->sel_state |= 0x8000;
+                g->mode = 0;
+                g->unk8++;
+                g->sel_state |= 0x2000;
+                g->unk8++;
+            }
+        }
+    }
+    if ((g->mode == 0 && g->phase < 0xA) || (g->mode == 2 && g->phase == 0xB)) {
+        g_map_pad.stick_x = fn_80092B08(0, 0);
+        g_map_pad.stick_y = fn_80092B08(0, 1);
+        g_map_pad.cstick_x = fn_80092B08(0, 2);
+        g_map_pad.cstick_y = fn_80092B08(0, 3);
+        g_map_pad.analog_l = fn_80092A08(0, 2);
+        g_map_pad.analog_r = fn_80092A08(0, 3);
+    } else if (g->mode == 0x3E7) {
+        g_map_pad.cstick_x = fn_80092B08(0, 2);
+        g_map_pad.cstick_y = fn_80092B08(0, 3);
+        g_map_pad.analog_l = fn_80092A08(0, 2);
+        g_map_pad.analog_r = fn_80092A08(0, 3);
+    }
+}
 
 /* @@BLOCK_8001B0B4@@ fn_8001B0B4..fn_8001C97C and their file-scope helpers go below this line, highest address first. */
 
