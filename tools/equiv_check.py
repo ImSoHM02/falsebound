@@ -186,6 +186,7 @@ class Elf:
 
 ANON_RE = re.compile(r"^(@\d+|@etb_.*|@eti_.*|\.\.\..*|.*\$\d+|jumptable_.*|gap_.*)$")
 TAB = chr(9)
+FN_NAME_RE = re.compile(r"^(?:fn|lbl)_([0-9A-Fa-f]{8})$")
 STACK_REGS = (1,)
 MAGIC_CONV = {0x4330000080000000, 0x4330000000000000}
 
@@ -266,6 +267,8 @@ def fmt_const(k):
         return "rlwimi(mask bits %d..%d)" % k[1:]
     if t == "rlnm":
         return "rlwnm(%d,%d)" % k[1:]
+    if t == "sgn":
+        return "%s %d (signed/unsigned shift)" % (k[1], k[2])
     if t == "mask":
         return "narrowing mask after %s (bit %d)" % (k[1], k[2])
     if t == "mulli":
@@ -517,7 +520,7 @@ class Analyzer:
         F.const_list = []
         for k_id, k in sorted(ctx.consts.items()):
             k = ctx.over.get(k_id, k)
-            if k in (("i", 0x43300000), ("sr", 31), ("sra", 31)):
+            if k in (("i", 0x43300000), ("sr", 31), ("sgn", "sra", 31), ("sgn", "srw", 31)):
                 continue
             F.consts[k] += 1
             F.const_list.append((k, k_id[0]))
@@ -637,6 +640,7 @@ class Analyzer:
                         add_const(("mask", "<<%d" % sh, mb))
                 elif me == 31 and sh and mb >= 32 - sh:
                     add_const(("sr", 32 - sh))  # right shift, possibly with a narrowing mask
+                    add_const(("sgn", "srw", 32 - sh))  # logical (unsigned) right shift
                     if mb > 32 - sh:
                         add_const(("mask", ">>%d" % (32 - sh), mb))
                 elif sh == 0:
@@ -739,7 +743,8 @@ class Analyzer:
                 else:
                     clear(ra)
             elif xo == 824:  # srawi
-                add_const(("sra", rb))
+                add_const(("sr", rb))
+                add_const(("sgn", "sra", rb))  # arithmetic (signed) right shift
                 clear(ra)
             elif xo in X_LOGIC_A:
                 if xo in X_OPS:
@@ -802,6 +807,14 @@ class Analyzer:
         s = e.syms[symidx]
         sh = s.shndx
         ev = None
+        if addend and ((sh == e.text and (s.value + addend) != (e.func_at(s.value + addend) or s).value)
+                       or (sh == 0 and s.name.startswith("fn_"))):
+            # dtk read a plain constant (a packed colour, say) as a pointer into the middle of code
+            m = FN_NAME_RE.match(s.name)
+            if m:
+                v = s32(int(m.group(1), 16) + addend)
+                state[rd] = ("c", v, self.add_const(ctx, ("i", v)))
+                return
         if sh == 0 or sh >= 0xFF00 or sh == e.text or self.writable(sh):
             ctx.F.refs[self.key_for(symidx, addend)] += 1
         else:
@@ -982,20 +995,20 @@ def compare(T, C, te=None, ce=None):
     def nums(F):
         return {k[1] for k in F.consts if k[0] == "i"}, set(F.offsets)
 
-    def explained(x, pa, pb, own_b):
+    def explained(x, pa, pb, own_b, own_a):
         """x is present on the other side (constants pa, offsets pb), or folds: addi K + disp D == disp
         K+D, either way round (own_b are our side's offsets)."""
         if x in pa or x in pb:
             return True
         if any(a and (x - a) in pb for a in pa):
             return True
-        return any(b and (x + b) in pb for b in own_b)
+        return any(b and (x + b) in pb for b in own_b) or any(a and (x + a) in pb for a in own_a)
 
     ta, tb = nums(T)
     ca, cb = nums(C)
     for what, src_a, src_b, pa, pb in (("missing in ours", ta, tb, ca, cb), ("extra in ours", ca, cb, ta, tb)):
         for x in sorted(src_a | src_b):
-            if explained(x, pa | {0}, pb | {0}, src_b):
+            if explained(x, pa | {0}, pb | {0}, src_b, src_a):
                 continue
             kind = "constant" if x in src_a else "field offset"
             soft = x in (0xFF, 0xFFFF, -1, 0x7F, 0x7FFF, 0xFF00, 0xFFFF0000) and x in src_a
@@ -1014,10 +1027,10 @@ def compare(T, C, te=None, ce=None):
             "%s: %d/%d" % (fmt_const(("i", v)), a, b) for v, a, b in diffs[:10]) + (" ..." if len(diffs) > 10 else "")))
     for k in sorted(set(T.consts) - set(C.consts), key=str):
         if k[0] != "i":
-            out.append(("s" if k[0] == "mask" else "H", "const", "constant missing in ours: %s" % fmt_const(k)))
+            out.append(("s" if k[0] in ("mask", "sgn") else "H", "const", "constant missing in ours: %s" % fmt_const(k)))
     for k in sorted(set(C.consts) - set(T.consts), key=str):
         if k[0] != "i":
-            out.append(("s" if k[0] == "mask" else "H", "const", "extra constant in ours: %s" % fmt_const(k)))
+            out.append(("s" if k[0] in ("mask", "sgn") else "H", "const", "extra constant in ours: %s" % fmt_const(k)))
     # 4. shape
     for nm in sorted(set(T.stores) | set(C.stores)):
         if (T.stores[nm] == 0) != (C.stores[nm] == 0):
@@ -1097,8 +1110,10 @@ def main():
             pct = f.get("fuzzy_match_percent", 0)
             tf, cf = T.func_by_name.get(name), C.func_by_name.get(name)
             if tf is not None and cf is None:
-                # same code placed under a local name (e.g. a static inline copy): match by offset and size
-                cf = next((x for x in C.funcs if x.value == tf.value and x.size == tf.size), None)
+                # same code placed under a local name (e.g. a static inline copy): match by size (and offset)
+                cand = [x for x in C.funcs if x.size == tf.size and x.name not in T.func_by_name]
+                cf = cand[0] if len(cand) == 1 else next(
+                    (x for x in cand if x.value == tf.value), None)
             if tf is None:
                 cnt["NOTARGET"] += 1
                 continue
