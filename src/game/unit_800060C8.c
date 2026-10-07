@@ -60,6 +60,78 @@ typedef struct VecRing8 {
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Finds the units and bases under the pointer (the ones within its radius), fades their highlight in and out, tints the unit models
+ * and records which one is pointed at; alpha limits and steps come from the caller. */
+void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step)
+{
+    MapScene* g = &g_map;
+    GXColor c = { 0, 0, 0, 0 };
+    f32 f;
+    f32 r;
+    f32 gr;
+    f32 b;
+    int s;
+    int i;
+
+    g->prev_side = g->hover_side;
+    g->prev_unit = g->hover_unit;
+    g->prev_count = g->hover_count;
+    g->hover_side = 0;
+    g->hover_unit = 0;
+    g->hover_count = 0;
+    for (s = 0; s < 3; s++) {
+        for (i = 0; i < 8; i++) {
+            if (TestBit(g_map_units[s][i].flags, 0)) {
+                f = (f32) g_map_units[s][i].hilite * 0.0078125f;
+                if (s == 0) {
+                    r = 32.0f * f;
+                    gr = 128.0f * f;
+                    b = 16.0f * f;
+                } else if (s == 1) {
+                    gr = 16.0f * f;
+                    r = 128.0f * f;
+                    b = gr;
+                } else {
+                    r = 128.0f * f;
+                    gr = 96.0f * f;
+                    b = 16.0f * f;
+                }
+                c.r = (int) r;
+                c.g = (int) gr;
+                c.b = (int) b;
+                if (s == 2) {
+                    fn_8009590C(i + 0x1E, 1, &c);
+                } else {
+                    fn_8009590C(s * 8 + i, 1, &c);
+                }
+                if (fn_8002CFE0((Vec*) &g->pointer.pos, (Vec*) &g_map_units[s][i].x, g->pointer.margin, g_map_units[s][i].radius) != 0) {
+                    if (!TestBit(g_map_units[s][i].flags, 11)) {
+                        g_map_units[s][i].flags |= 0x800;
+                    } else if (!TestBit(g_map_units[s][i].flags, 12)) {
+                        if (fn_8002CBC8(&g_map_units[s][i].hilite, lo, step) == 0) {
+                            g_map_units[s][i].flags |= 0x1000;
+                        }
+                    } else if (fn_8002CC58(&g_map_units[s][i].hilite, hi, step) == 0) {
+                        g_map_units[s][i].flags &= ~0x1000;
+                    }
+                } else {
+                    g_map_units[s][i].flags &= ~0x800;
+                    g_map_units[s][i].flags &= ~0x1000;
+                    fn_8002CBC8(&g_map_units[s][i].hilite, 0, out_step);
+                }
+                if (TestBit(g_map_units[s][i].flags, 11)) {
+                    g->hover_side = s;
+                    g->hover_unit = i;
+                    g->hover_count++;
+                }
+            }
+        }
+    }
+    if (g->prev_side != g->hover_side || g->prev_count != g->hover_count) {
+        lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+    }
+}
+
 /* Draws the range circle of a base under the pointer: a ring of 32 points of radius 250 (500 with facility 5) around the base, pushed onto
  * the ground and clamped to the map, drawn in a random colour, then the unclamped points are restored. */
 void fn_800170C0(void)

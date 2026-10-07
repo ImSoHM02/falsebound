@@ -138,7 +138,7 @@ typedef struct MapUnit {
     /* 0x01A */ u8 unk1A;          /* result of fn_8001B768(&x), a position derived value */
     /* 0x01B */ u8 move_kind;      /* high nibble of the first monster's MonsterStats.move */
     /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats in the constant pool) */
-    /* 0x01D */ u8 unk1D;
+    /* 0x01D */ u8 hilite;        /* alpha of the selection highlight (0x20..0x80), stepped by fn_800174AC */
     /* 0x01E */ u8 unk1E[2];
     /* 0x020 */ f32 unk20;
     /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (fn_8001A27C) */
