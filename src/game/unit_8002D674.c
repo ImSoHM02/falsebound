@@ -37,7 +37,7 @@ void fn_8002B1D4(HubSprite* s);
 void fn_8002B388(HubBar* bar, void* arg);
 void fn_8002ACF0(HubFade* fade);
 void fn_8002B8A0(HudPanel* panel);
-void fn_8002BBE4(HudPanel* panel, int row, int icon, int msg);
+void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg);
 void fn_8002BC50(HudPanel* panel, int x, int y, int alpha);
 int fn_8002B758(HubScript* s);
 int fn_8002B7C8(u16 offset);
@@ -46,14 +46,14 @@ MissionScript* fn_8002B848(void);
 void* fn_8002B86C(void);
 void* fn_8002B888(void);
 void fn_8002D298(int a, int b, u32 flags);
-void fn_80026D88(int layer, int x, int y, int w, int h, int alpha);
+void fn_80026D88(int layer, int x, int y, int w, int h, u8 alpha);
 void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
 void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, int alpha);
 void fn_800ACC30(int a, int b, int c, int d, int e);
 void fn_800AC5FC(int a, int b, int c, int d);
 GameTexImage** fn_8008FC84(u8 group, u8 index, int sub);
-void fn_8008FD14(int a, int b);
-void fn_8009005C(int a, int b, int c);
+int fn_8008FD14(u8 kind, u8 sub);
+s32 fn_8009005C(u8 kind, u8 sub, int id);
 void fn_800CA714(int id);
 int fn_800CA4B4(void);
 void fn_800CA4F4(int v);
@@ -62,9 +62,9 @@ void fn_800CA5B4(int v);
 int fn_800CA634(void);
 void fn_800CA674(int v);
 u8 fn_800A6D40(void);
-void fn_800A6D2C(u8 v);
-u32 fn_800A6D1C(void);
-void fn_800A6D08(u8 v);
+int fn_800A6D2C(u8 v);
+int fn_800A6D1C(void);
+int fn_800A6D08(u8 v);
 u32 fn_800A6DAC(void);
 int fn_800A6D98(u32 v);
 int fn_800A7218(void);
@@ -123,7 +123,7 @@ HubIcon lbl_80182330[HUB_ICON_COUNT] = {
     { 0x149, 0xB1, 9 },   { 0x162, 0xEC, 0xF }, { 0x13B, 0x3B, 7 },   { 0x140, 0xDE, 0xA },
 };
 
-void fn_8002FDAC(void)
+void fn_8002FDAC(s32 arg)
 {
     HubScene* h = &g_hub;
     HubScene* p;

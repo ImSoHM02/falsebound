@@ -24,6 +24,7 @@
 #include <game/gxstate.h>
 #include <game/hsd/jobj.h>
 #include <game/light.h>
+#include <game/math.h>
 #include <game/model.h>
 #include <game/sys_init.h>
 #include <sysdolphin/baselib/aobj.h>
@@ -38,9 +39,7 @@
 /* Functions of units that are not matched yet; move to their headers later. */
 void fn_80090918(void* dst, u8 value, u32 size);
 f32 fn_800A99F4(s32 angle); /* sine of a 16 bit angle */
-f32 fn_800A24CC(u32 mode, Vec* pos); /* depth of a world position */
 s32 fn_800A5828(s32 model_index, Vec* out);
-s32 fn_800A2768(Vec* pos, Mtx view, Vec* cam, f32* depth);
 s32 fn_800A56B8(s32 model_index, s32 kind);
 s32 fn_8009D914(void); /* retraces per logic frame */
 
