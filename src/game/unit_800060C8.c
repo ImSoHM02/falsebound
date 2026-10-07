@@ -55,6 +55,88 @@ static MapNode* node_of(MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Total rating of the player's living monsters on the map divided by ten (the rating shown for the army). */
+u16 fn_80016A48(void)
+{
+    u32 total = 0;
+    int i;
+    int j;
+    ArmySlot* a;
+
+    for (i = 0; i < g_map.player_units; i++) {
+        a = fn_800A67E8(0, i);
+        if (a != NULL) {
+            for (j = 0; j < 3; j++) {
+                if (a->monster[j].id < 0xBB) {
+                    total += a->monster[j].stats.rating;
+                }
+            }
+        }
+    }
+    return total / 10;
+}
+
+/* Moves the three affinity values of the marshal of a unit and of each of its living monsters toward each other by amount. */
+int fn_800168E0(int side, int unit, int amount)
+{
+    ArmySlot* s;
+    int i;
+    int k;
+    int a;
+    int b;
+
+    if (side > 1) {
+        return 0;
+    }
+    s = (ArmySlot*) g_map_units[side][unit].data;
+    if (s != NULL) {
+        for (i = 0; i < 3; i++) {
+            if (s->monster[i].id < 0xBB && s->monster[i].stats.hp != 0) {
+                for (k = 0; k < 3; k++) {
+                    if (k == 0) {
+                        a = s->marshal_rec->aff[0];
+                        b = s->monster[i].roster->aff[0];
+                    } else if (k == 1) {
+                        a = s->marshal_rec->aff[1];
+                        b = s->monster[i].roster->aff[1];
+                    } else {
+                        a = s->marshal_rec->aff[2];
+                        b = s->monster[i].roster->aff[2];
+                    }
+                    if (a < b) {
+                        a += amount;
+                        b -= amount;
+                    } else if (a > b) {
+                        a -= amount;
+                        b += amount;
+                    }
+                    if (a < 0) {
+                        a = 0;
+                    } else if (a > 0xFF) {
+                        a = 0xFF;
+                    }
+                    if (b < 0) {
+                        b = 0;
+                    } else if (b > 0xFF) {
+                        b = 0xFF;
+                    }
+                    if (k == 0) {
+                        s->marshal_rec->aff[0] = a;
+                        s->monster[i].roster->aff[0] = b;
+                    } else if (k == 1) {
+                        s->marshal_rec->aff[1] = a;
+                        s->monster[i].roster->aff[1] = b;
+                    } else {
+                        s->marshal_rec->aff[2] = a;
+                        s->monster[i].roster->aff[2] = b;
+                    }
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 /* Initialises the map pointer: hides nothing else, scales the pointer model (slot 0x27), sets up its point light and the ring of 32 points around it. */
 void fn_800166B8(void)
 {
@@ -109,6 +191,49 @@ void fn_800166B8(void)
         g_map.pointer.ring[i].y = 0.0f;
     }
     g->pointer.unk5AC = 0.5f;
+}
+
+/* Initialises the ground ring of every unit and base on the map: the colour of its side and the 32 points around it. */
+void fn_800164C0(void)
+{
+    MapScene* g = &g_map;
+    u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
+    int s;
+    int i;
+    int k;
+    int n;
+    int ang;
+    f32* rp;
+
+    for (s = 0; s < 3; s++) {
+        if (s == 0) {
+            n = g->player_units;
+        } else if (s == 1) {
+            n = g->enemy_units;
+        } else if (s == 2) {
+            n = g->node_count;
+        }
+        for (i = 0; i < n; i++) {
+            g_map_units[s][i].unkBC = 0;
+            g_map_units[s][i].unkC0 = 0;
+            g_map_units[s][i].unkC5 = 0x24;
+            g_map_units[s][i].unkC4 = 0;
+            if (s == 2) {
+                g_map_units[s][i].ring_color = col[((MapNode*) g_map_units[s][i].data)->owner];
+            } else {
+                g_map_units[s][i].ring_color = col[s];
+            }
+            rp = &g_map_units[s][i].ring_radius;
+            g_map_units[s][i].ring_radius = g_map_units[s][i].radius;
+            for (k = 0; k < 0x20; k++) {
+                ang = (int) (32768.0f * (0.2026834f * (f32) k) / 3.1415927f);
+                g_map_units[s][i].ring[k].x = *rp * fn_800A99F4(ang);
+                g_map_units[s][i].ring[k].z = *rp * fn_800A99F4(ang + 0x4000);
+                g_map_units[s][i].ring[k].y = 0.0f;
+            }
+            g_map_units[s][i].ring_pulse = 0.5f;
+        }
+    }
 }
 
 /* Moves the map pointer: with the stick (or onto the highlighted unit), keeps it on the map, finds the ground point under it
@@ -3794,7 +3919,7 @@ int fn_800079D4(void)
                 node = BASE_NODE(a);
                 if (node->garrison_count == 0) {
                     node->owner = 1;
-                    g_map_units[2][a->base].unkC8 = colors[1];
+                    g_map_units[2][a->base].ring_color = colors[1];
                     e = &g_map_units[1][g->sel_enemy];
                     BASE_NODE(e)->garrison[BASE_NODE(e)->garrison_count] = g->sel_enemy;
                     BASE_NODE(e)->garrison_count++;
@@ -3826,7 +3951,7 @@ int fn_800079D4(void)
                     node = BASE_NODE(b);
                     if (node->garrison_count == 0) {
                         node->owner = 0;
-                        g_map_units[2][b->base].unkC8 = colors[0];
+                        g_map_units[2][b->base].ring_color = colors[0];
                         e = &g_map_units[0][g->sel_player];
                         BASE_NODE(e)->garrison[BASE_NODE(e)->garrison_count] = g->sel_player;
                         BASE_NODE(e)->garrison_count++;

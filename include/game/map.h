@@ -159,15 +159,12 @@ typedef struct MapUnit {
     /* 0x0BC */ u32 unkBC;
     /* 0x0C0 */ u32 unkC0;
     /* 0x0C4 */ u8 unkC4;
-    /* 0x0C5 */ u8 unkC5;
+    /* 0x0C5 */ u8 unkC5;         /* 0x24 at init */
     /* 0x0C6 */ u8 unkC6[2];
-    /* 0x0C8 */ u32 unkC8;
-    /* 0x0CC */ u8 unkCC[0x20];
-    /* 0x0EC */ u16 unkEC;
-    /* 0x0EE */ u16 unkEE;
-    /* 0x0F0 */ u8 unkF0[0x15C];
-    /* 0x24C */ f32 unk24C;
-    /* 0x250 */ f32 unk250;
+    /* 0x0C8 */ u32 ring_color;   /* colour of the ground ring, from {0x10801020, 0x80101020, 0x80601020} by side (bases: by owner), fn_800164C0 */
+    /* 0x0CC */ Vec ring[32];     /* the ring of 32 points around the unit, radius ring_radius */
+    /* 0x24C */ f32 ring_radius;  /* MapUnit.radius at init */
+    /* 0x250 */ f32 ring_pulse;   /* 0.5 at init */
     /* 0x254 */ Mtx spark_view;    /* view matrix passed to the spark emitters (fn_8002A7B0) */
     /* 0x284 */ u8 unk284[4];
     /* 0x288 */ s32 unk288;
