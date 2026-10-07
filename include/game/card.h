@@ -62,7 +62,16 @@ typedef struct MonsterDef {
     /* 0x14 */ u16 size_x;        /* model size in tenths of a unit (fn_800A5828 divides by 10): width */
     /* 0x16 */ u16 size_y;        /* height */
     /* 0x18 */ u16 size_z;        /* depth */
-    /* 0x1A */ u8 unk1A[0x14];
+    /* 0x1A */ union {
+        u8 unk1A[0x14];
+        struct {
+            u8 pad1A[0xF];
+            u8 eff_up;            /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 = subtracts (fn_800B53D8, fn_800B5544, fn_800B56B0) */
+            u16 eff_val;          /* 0x2A */
+            u16 eff_val2;         /* 0x2C (fn_800B5A04: with eff_val the two arguments of fn_800B81C0) */
+        } fx;
+        u16 anim_win[2][2];       /* battle: two windows {first, last} of animation frames (fn_800B3958 turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
+    };
     /* 0x2E */ struct {
         u8 req_level;             /* trait is active once the monster has reached this level, 0 = none */
         u8 kind;                  /* trait kind 0..15, see fn_800A5CFC */

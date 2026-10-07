@@ -24,6 +24,7 @@
 #include <dolphin/types.h>
 #include <game/battle.h>
 #include <game/marshal.h>
+#include <game/unit_800A9AB8.h>
 
 /* Monster handle mask bit of monster `mon` of side `side` (BattleState.acting uses the same encoding). */
 #define BATTLE_HANDLE(side, mon) (1 << ((side) * 8 + (mon)))
@@ -102,5 +103,85 @@ u8 fn_800AE69C(void);                            /* BattleState.unk415 */
 s32 fn_800AE6AC(s32 side);                       /* BattleSide.unk104 */
 s32 fn_800AE6DC(s32 side);                       /* BattleSide.army_slot, -1 for a bad side */
 s32 fn_800AE710(s32 side, s32 slot);             /* BattleSide.army_slot = slot (0..7) */
+
+/*
+ * The battle command menu: 4 rows (0 = main commands, 1 = skills, 2 and 3 = other lists) of 7 entries, filled in by
+ * fn_800B2CEC. Statically initialised (.data at 0x8018C3E8), the code only changes `enabled` and, in row 1, `text`.
+ */
+typedef struct BattleMenuEntry {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u8 enabled : 1; /* set by fn_800B2CEC from the availability mask */
+    /* 0x02 */ u8 kind : 7;    /* the style passed to the text routines; 0, 1 and 3 have meanings in fn_800B2CEC */
+    /* 0x03 */ u8 pad3;
+    /* 0x04 */ void* name;     /* label (u16 glyph codes or a format string), NULL = unused entry */
+    /* 0x08 */ u16 text;       /* bit 14 set: glyph count + 0x4000 (name points to the codes); else bits 12..0 = message index (0 = name is a printf string) */
+    /* 0x0A */ u16 pad;
+} BattleMenuEntry; /* size 0xC */
+
+typedef struct BattleMenuRow {
+    BattleMenuEntry e[7];
+} BattleMenuRow; /* size 0x54 */
+
+/* Batch 2 (fn_800B1C28 onwards). */
+void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
+void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha); /* monster status plate: hp, status icons, energy pips */
+s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha); /* portrait cell `frame` (0..2) of the 64 x 64 sheet (asset kind 0, index 8) at (x, y) centre; 0 on bad input */
+void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color); /* fill and show one row (group 0..3) of the command menu for the monster: availability mask, labels, text slots */
+s32 fn_800B804C(s32 side, s32 mon);
+s32 fn_800B7ED4(s32 side, s32 mon, s32* out);
+s32 fn_800B7BFC(s32 side, s32 mon, s32* out);
+s32 fn_800B79D8(s32 side, s32 row);
+void fn_800B3080(void); /* battle HUD draw: target markers, command menu rows, action HUD, banner, monster plates, result window, summary panel */
+s32 fn_800C2330(void);
+s32 fn_800B3494(s32 side, s32 mon, s32 fade); /* model fade and status tint of one monster; 1 while its alpha is still changing */
+void fn_800B36EC(void);                       /* fn_800B3494 for all six monsters, fading in turn */
+void fn_800B3760(void);                       /* per-frame battle start-up and monster fade */
+void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t); /* move monster a towards monster b by t */
+void fn_800C13C4(s32 a);
+void fn_800C10B4(void);
+s32 fn_800B9698(s32 a, s32 b, s32 c);
+void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* move monster a along the line to monster b following its attack animation */
+void fn_800B3AB0(s32 side, s32 mon, f32 t); /* turn the monster's model between the side's facing and the battle camera direction */
+void fn_800B3C00(s32 side, s32 mon, s32 mode); /* drives the monster's model animation for the battle action mode (1..3 idle/attack loops, 4 reset) */
+void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from); /* (re)initialise a battle monster from an army slot monster, NULL clears it */
+void fn_800C0CF4(s32 a, s32 mask);
+void fn_800C1BC0(s32 a);
+void fn_800B3DB8(s32 side, s32 mon); /* skill effect: replace the monster with a newly built one (summon/transform) */
+s32 fn_800B3FF8(s32 side, s32 arg, s32 mon); /* run the skill's effect module step, then the summon of fn_800B3DB8 once it reports done (1 = finished) */
+void fn_800B40A8(s32 side, s32 mon); /* summon variant of fn_800B3DB8 for the targets in BattleState.unk3F4 */
+s32 fn_800B99B0(s32 side, s32 mon, s32 skill);
+s32 fn_800B4264(s32 side, s32 arg, s32 mon); /* fn_800B3FF8 for the summon variant fn_800B40A8 */
+void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon); /* debuff: lower the target's attack and energy by the skill's values */
+s32 fn_800B43F0(s32 side, s32 mon, s32 mask); /* debuff skill over a target mask; 0 while its effect module runs, 1 when done */
+void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon); /* buff/heal skill: raise the target's attack, or restore energy (sub effect 6), or drain the other two monsters' hp into the attack (5) */
+s32 fn_800B81C0(BattleMonster* m, s32 a, s32 b);
+void fn_800BA328(s32 side, s32 v);
+s32 fn_800B4760(s32 side, s32 mon, s32 mask); /* buff/heal skill over a target mask (fn_800B44E4 for each); 0 while its effect module runs, 1 when done */
+void fn_800B4854(s32 side, s32 mon, s32 tside, s32 tmon);
+s32 fn_800B494C(s32 side, s32 mon, s32 mask);
+void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon); /* damage skill: hp loss with a random spread, experience and score when the target falls */
+s32 fn_800B4E44(s32 side, s32 mon, s32 mask); /* damage skill wrapper (fn_800B4A40); while the effect module runs it plays animation mode r (fn_800B3C00) */
+void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon); /* revive skill: bring a defeated monster back with half its max hp */
+s32 fn_800B50CC(s32 side, s32 mon, s32 mask);
+void fn_800B51C0(s32 side, s32 mon, s32 tside, s32 tmon); /* heal skill: hp + max hp * value / 100 */
+s32 fn_800B52E4(s32 side, s32 mon, s32 mask);
+void fn_800BA474(s32 side, s32 mon, s32 v);
+void fn_800BA728(s32 side, s32 mon, s32 a, s32 b);
+void fn_800C0F48(s32 side, s32 mon, s32 v);
+void fn_800B53D8(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: add to or remove from the target's energy */
+s32 fn_800B5458(s32 side, s32 mon, s32 mask);
+void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's MonsterStats.unk4 */
+s32 fn_800B55C4(s32 side, s32 mon, s32 mask);
+void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's attack */
+s32 fn_800B5730(s32 side, s32 mon, s32 mask);
+s32 fn_800B9A90(s32 a, s32 side, s32 mon);
+void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon); /* revive effect without the skill power */
+s32 fn_800B5918(s32 side, s32 mon, s32 mask);
+void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon);
+s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b);
+s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the monster's special effect lands on the target (random check on MonsterStats.unk3, always for the own side) */
+void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: heal the target by a percentage of its max hp that grows with the user's level */
+s32 fn_800B5E0C(s32 side, s32 mon, s32 mask);
+s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */

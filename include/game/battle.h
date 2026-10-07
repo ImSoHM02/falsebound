@@ -61,11 +61,7 @@ typedef struct BattleSide {
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ u8 unkD6;
     /* 0x0D7 */ u8 unkD7;
-    /* 0x0D8 */ u32 unkD8;
-    /* 0x0DC */ u32 unkDC;
-    /* 0x0E0 */ MonsterStats stats_tmp;  /* scratch result of fn_800A5CFC (battle AI / preview) */
-    /* 0x0FA */ u8 unkFA;
-    /* 0x0FB */ u8 unkFB;
+    /* 0x0D8 */ ArmySlotMonster summon;  /* the monster fn_800B3DB8 builds for a summon/transform: definition, roster record and stats (fn_800A5CFC output at +0xE0), id at +0xFA */
     /* 0x0FC */ MarshalRec marshal;     /* copy of the leading marshal's record, drawn by fn_800B1C28 */
     /* 0x104 */ u32 unk104;
     /* 0x108 */ u32 unk108;
@@ -79,7 +75,7 @@ typedef struct BattleSide {
 } BattleSide;                          /* size 0x114 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
 GAME_STATIC_ASSERT(assert_BattleSide_marshal, GAME_OFFSETOF(BattleSide, marshal) == 0xFC);
-GAME_STATIC_ASSERT(assert_BattleSide_stats_tmp, GAME_OFFSETOF(BattleSide, stats_tmp) == 0xE0);
+GAME_STATIC_ASSERT(assert_BattleSide_summon, GAME_OFFSETOF(BattleSide, summon) == 0xD8);
 GAME_STATIC_ASSERT(assert_BattleSide_model_slot, GAME_OFFSETOF(BattleSide, model_slot) == 0xD2);
 GAME_STATIC_ASSERT(assert_BattleSide_unk111, GAME_OFFSETOF(BattleSide, unk111) == 0x111);
 
@@ -150,7 +146,13 @@ typedef struct BattleState {
     /* 0x404 */ u8 unk404[3];
     /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position, fn_800AEEF0) */
     /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */
-    /* 0x409 */ u8 unk409[7];
+    /* 0x409 */ u8 unk409;
+    /* 0x40A */ u8 hud_40A;           /* fade level 0..0x80 of the result window (marshal and three monster panels, fn_800B3080) */
+    /* 0x40B */ u8 hud_40B;           /* fade level of the two-sided summary panel (fn_800B0F58) */
+    /* 0x40C */ u8 hud_40C;           /* fade level of command menu row 0 (fn_800B2CEC group 0) */
+    /* 0x40D */ u8 hud_40D;           /* fade level of command menu row 1 (skills) */
+    /* 0x40E */ u8 hud_40E;           /* fade level of the action HUD (fn_800AF4E0 alpha) and of command menu row 2 when 0x40F is 0 */
+    /* 0x40F */ u8 hud_40F;           /* second fade level of the action HUD; while non-zero row 3 is shown and row 2 fades out */
     /* 0x410 */ u8 unk410;            /* marker fade level 0..0x80 (fn_800AF4E0) */
     /* 0x411 */ u8 banner;            /* bit 7: hidden; bits 6..0: banner text kind 0..3 (fn_800AEEF0) */
     /* 0x412 */ u8 unk412;
@@ -160,7 +162,19 @@ typedef struct BattleState {
     /* 0x416 */ u8 unk416[4];
     /* 0x41A */ u8 intro_frame;      /* 0 = idle; 1..0x32 = frame of the battle intro transition (fn_800AEDA0 advances it, fn_800AEA74 draws it) */
     /* 0x41B */ u8 unk41B;
-    /* 0x41C */ u8 flags;             /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads (fn_800BF650) */
+    /* 0x41C */ union {
+        u8 flags;                      /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads (fn_800BF650) */
+        struct {
+            u8 slow : 1;               /* bit 7 */
+            u8 hud6 : 1;
+            u8 go_done : 1;            /* bit 5: the start sequence was kicked off (fn_800B3760) */
+            u8 hud4 : 1;
+            u8 init_done : 1;          /* bit 3: set by the first fn_800B3760 */
+            u8 go_pending : 1;         /* bit 2: cleared with init_done, set elsewhere to start the sequence */
+            u8 wait_load : 1;          /* bit 1: waiting for loads */
+            u8 b0 : 1;
+        } fl;
+    };
     /* 0x41D */ u8 unk41D[3];
 } BattleState;                        /* size 0x420 */
 GAME_STATIC_ASSERT(assert_BattleState_order, GAME_OFFSETOF(BattleState, order) == 0x3AC);
