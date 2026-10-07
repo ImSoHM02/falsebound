@@ -564,3 +564,17 @@ Flags: `cflags_game_off_deferred` with the source in reverse address order. Evid
 - **`u32` shifts of bytes**: `((u32) c.r >> 2 << 24) | ...` gives the `rlwinm`/`rlwimi` chain; with `int` promotion the compiler emits `srawi`.
 - **Pool anchor and strings.** The unit's pool anchor is its first `.rodata` object (`0x8017A9E8`, a 0x50-byte table that nothing in the first batch reads); float literals, `"%d"`, `"%10u"`, `"GO"`, `"!?"` and `"\x81\x7C"` (a Shift-JIS dash, write it as a hex escape) are reached as anchor plus displacement.
 - **Scratch tools used** (in the worktree's gitignored `build/`): `sc2.py` (compile the partial unit and compare per function; a relocation or pool displacement that points at the same bytes counts as `soft`, so the partial `.rodata` layout does not hide matches), `rep.py`/`var.py`/`declperm.py` (replacement sets, whole-function variants and declaration permutations scored by an aligned diff), `place.py` (sorts the function chunks into descending address order).
+
+### `game/unit_800060C8.c` batch 2 (`fn_8000BBA8`..`fn_80012AF4`, 12 functions, 2026-10-07)
+
+- `(node + idx)->field` addressing (`add r,r,r; lbz 0x1c(r)`) needs the node pointer from an assigned local or an inlined accessor result; `((MapNode*) base->data)->facility[i]` and `((u8*) p)[i + 0x1C]` both give `addi 0x1c; lbzx`. A static `node_of(MapUnit*)` (auto-inlined) gives the target form; using it everywhere made things worse (loads CSE'd across calls).
+- Where the original recomputes `&g_map_units[2][g->menu_base]` after a call, pass the expression as the helper's argument (`refill_cost(g, &g_map_units[2][g->menu_base], i)`); the batch-1 helpers behave like the original inlines.
+- Loops that pass their counter to `u8` helper parameters need an `int` counter; a `u8` counter adds `clrlwi`.
+- Chained assignment picks the store order: `a[0] = a[1] = v` stores `a[1]` first.
+- `u8` fields passed to the varargs HUD calls (`fn_800AC2F0`/`fn_800AC410`) need no cast; float `x`, `y` are `(f32) (int expr)` with the sum in the int.
+- `if (side == 0 || side == 1) ... else if (side == 2)` gives the `cmplwi 0; beq; cmplwi 1; bne` chain; a `switch` compares in another order.
+- Shift-JIS: write full-width letters as UTF-8 literals (sjiswrap converts); `"d"` is a hex-escape trap. Dash and space are `"|"` and `"@"`.
+- A block-local `HubBar`/`Sprite2D` is only partly initialised in the original (z fields, group/index/sub left unset); don't zero them.
+- Original bugs kept: `fn_8000EEA4` reads `page` uninitialised when phase is 0xC..0xE and `info_kind != 2`; `fn_80010B28` side 1 writes the colour to `d` but draws the name with `c`; `fn_8001236C` uses a leftover loop counter in a threshold.
+- Tools: `build/cw/worker_tools/unit_800060C8/` (main checkout).
+
