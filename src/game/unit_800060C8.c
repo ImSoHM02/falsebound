@@ -444,14 +444,10 @@ void fn_8002066C(void)
 
         cmd = ctx->cmd;
         if (g->mode != 9) {
-            for (i = 0;; i++) {
+            for (i = 0; i < g->player_units; i++) {
                 Formation* f;
                 u8 id;
 
-                if (i >= g->player_units) {
-                    ctx->pc++;
-                    return;
-                }
                 id = ((ArmySlot*) g_map_units[0][i].data)->id;
                 f = fn_800A6A88(id >> 4, id & 0xF);
                 if (f != NULL && TestBit(g_map_units[0][i].flags, 0) && f->marshal == CB_066c(3)) {
@@ -469,6 +465,8 @@ void fn_8002066C(void)
                     return;
                 }
             }
+            ctx->pc++;
+            return;
         }
         if (g->engage_frame == 0x64) {
             if (fn_800AE69C() == 0) {
@@ -499,13 +497,9 @@ void fn_8002066C(void)
         p.z = (f32) CS_066c(4);
         fn_8001B768(&p);
         if (g->mode != 9) {
-            for (i = 0;; i++) {
+            for (i = 0; i < g->player_units; i++) {
                 f32 reach;
 
-                if (i >= g->player_units) {
-                    ctx->pc++;
-                    return;
-                }
                 if (TestBit(g_map_units[0][i].flags, 0)) {
                     reach = (f32) CW_066c(6) + g_map_units[0][i].radius;
                     if (fn_8002D0E4((Vec*) &g_map_units[0][i].x, &p) <= reach) {
@@ -513,7 +507,7 @@ void fn_8002066C(void)
                         g->unk8 = 0;
                         g->phase = 0;
                         ENGAGE_066c(i, CB_066c(0xA), 0xFF)
-                        *(Vec*) &g_map_units[1][CB_066c(0xA)].x = p;
+                        g_map_units[1][CB_066c(0xA)].pos = p;
                         g->unk48[0] = g_map_units[0][i].x;
                         g->unk48[2] = g_map_units[0][i].z;
                         g->unk74 = fn_8001B768((Vec*) g->unk48);
@@ -525,6 +519,8 @@ void fn_8002066C(void)
                     }
                 }
             }
+            ctx->pc++;
+            return;
         }
         if (g->engage_frame == 0x64) {
             if (fn_800AE69C() == 0) {
@@ -642,17 +638,11 @@ void fn_8002066C(void)
                 u16 spent;
 
                 fn_800CA714(0x1037);
-                switch (g->story) {
-                case 0:
-                    if (g->mission != 6 && g->mission != 9 && g->mission != 0x15) {
-                        if ((g->story != 1 || (g->mission != 2 && (u32) (g->mission - 8) > 1U && g->mission != 0xF && g->mission != 0x14))
-                            && (g->story != 2 || g->mission != 9)) {
-                    default:
-                            fn_800CA714(0x8704);
-                            fn_800CA714(0x8705);
-                        }
-                    }
-                    break;
+                if (!(g->story == 0 && (g->mission == 6 || g->mission == 9 || g->mission == 0x15))
+                    && !(g->story == 1 && (g->mission == 2 || (u32) (g->mission - 8) <= 1U || g->mission == 0xF || g->mission == 0x14))
+                    && !(g->story == 2 && g->mission == 9)) {
+                    fn_800CA714(0x8704);
+                    fn_800CA714(0x8705);
                 }
                 g->popup[0].flags |= 1;
                 g->popup[0].mode = 1;
