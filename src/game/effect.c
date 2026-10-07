@@ -7008,7 +7008,11 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
     prim.hdr.count_m1 = 1;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x9D9DB;
+#ifdef TARGET_PC
+    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     prim.hdr.next = NULL;
+#endif
     fn_8009FA6C(&prim.hdr, 0);
     fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     fn_8009FAD4(&prim.hdr, 2);
@@ -7398,7 +7402,11 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
     prim.hdr.tag = 0x58;
     col = c;
     prim.hdr.vtx_prog = 0x9B9B9B9B;
+#ifdef TARGET_PC
+    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     prim.hdr.next = NULL;
+#endif
     fn_8009FA6C(&prim.hdr, 0);
     fn_8009FAD4(&prim.hdr, 2);
     if (dim != 0) {
@@ -7454,7 +7462,11 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
     prim.hdr.tag = 0x30;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x99B;
+#ifdef TARGET_PC
+    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     prim.hdr.next = NULL;
+#endif
     fn_8009FA6C(&prim.hdr, mode);
     fn_8009FAD4(&prim.hdr, 2);
     c.r = color >> 24;
@@ -7497,7 +7509,11 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     prim.hdr.tag = 0x30;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x99B;
+#ifdef TARGET_PC
+    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     prim.hdr.next = NULL;
+#endif
     fn_8009FA6C(&prim.hdr, 0);
     fn_8009FAD4(&prim.hdr, 2);
     prim.color.r = color >> 24;
@@ -7553,7 +7569,11 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     x0 = x - 320.0f;
     y0 = y - 240.0f;
     prim.hdr.vtx_prog = 0x9D9DB;
+#ifdef TARGET_PC
+    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     prim.hdr.next = NULL;
+#endif
     fn_8009FA6C(&prim.hdr, 0);
     fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     fn_8009FAD4(&prim.hdr, 2);
@@ -7634,7 +7654,11 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     prim.hdr.tex_layers = 0;
     prim.hdr.tag = 0x78;
     prim.hdr.vtx_prog = 0x00009DB9DB9DB9DBULL;
+#ifdef TARGET_PC
+    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+#else
     prim.hdr.next = NULL;
+#endif
     prim.hdr.flags |= 0x40000;
     x0 = x - 320.0f;
     y0 = y - 240.0f;
