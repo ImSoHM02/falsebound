@@ -29,6 +29,11 @@
  */
 MapPadSnap lbl_80195DB0;
 MapCamera lbl_80195D2C;
+MapLightKey lbl_80195C0C[3][3];                   /* [story][light]: keys of the ambient, directional and point light (0x120 bytes) */
+MapLightDesc lbl_80195BE8[3];                     /* point light parameters per key */
+MapLightState lbl_80195AE0[3];                    /* ambient, directional and point light being blended */
+MapFogKey lbl_80195A80[3];                        /* the three fog keys */
+MapFogState lbl_80195A48;                         /* the fog being blended */
 MapNodes lbl_801958A8;
 MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE];
 u32 lbl_80190DA4;
@@ -67,8 +72,127 @@ static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 
 /* @@BLOCK_8001B0B4@@ fn_8001B0B4..fn_8001C97C and their file-scope helpers go below this line, highest address first. */
 
+#include <game/fog.h>
 void* fn_8002B888(void);
 double fmod(double x, double y);
+
+/* One story of a stage record's environment (StageDef.env: 0x1D0 bytes, the same layout as ArenaEnv in effect.c): a fog and eight lights. This is
+ * archive data (the stage table is read straight from the disc image). */
+typedef struct StageLight_b0b4 {
+    u8 flags;       /* bits 7..4 light type, bit 0 -> 4, bit 1 -> 8, bit 2 -> 0x10 of the creator's flags */
+    u8 rgb[3];
+    u8 pad4[4];
+    f32 pos[3];     /* 0x08 */
+    f32 interest[3];
+    struct {
+        f32 ref_br;
+        f32 ref_dist;
+        u32 dist_func;
+        u8 rest[0xC];
+    } desc;         /* 0x20 */
+} StageLight_b0b4; /* size 0x38 */
+
+typedef struct StageEnv_b0b4 {
+    u8 fog_type;
+    u8 fog_rgb[3];
+    u8 pad4[4];
+    f32 fog_start;  /* 0x08 */
+    f32 fog_end;
+    StageLight_b0b4 light[8]; /* 0x10 */
+} StageEnv_b0b4; /* size 0x1D0 */
+
+typedef struct StageRec_b0b4 {
+    u8 place[0x230];
+    StageEnv_b0b4 env[3];
+} StageRec_b0b4;
+
+/* Advances the fog of the map with the game clock: at the hour a key ends the next one becomes current, at the hour a key
+ * starts its colour and fog distance are set from it, and during the last hours of a key they step toward the following key. */
+void fn_8001BB30(void)
+{
+    MapScene* g = &g_map;
+    int next = (g_map_fog.key + 1) & ~(((s32) ~((g_map_fog.key - 2) | (2 - g_map_fog.key))) >> 31);
+
+    if (g->hour == g_map_fog.time[2] && g->minute == 0) {
+        g_map_fog.key = next;
+        g_map_fog.time[0] = g_map_fog_keys[g_map_fog.key].time[0];
+        g_map_fog.time[1] = g_map_fog_keys[g_map_fog.key].time[1];
+        g_map_fog.time[2] = g_map_fog_keys[g_map_fog.key].time[2];
+        next++;
+    }
+    if (g->hour == g_map_fog.time[0] && g->minute == 0) {
+        g_map_fog.rgbf[0] = g_map_fog_keys[g_map_fog.key].rgb[0];
+        g_map_fog.rgbf[1] = g_map_fog_keys[g_map_fog.key].rgb[1];
+        g_map_fog.rgbf[2] = g_map_fog_keys[g_map_fog.key].rgb[2];
+        g_map_fog.rgb_step[0] = g_map_fog.rgb_step[1] = g_map_fog.rgb_step[2] = g_map_fog.end_step = 0.0f;
+        g_map_fog.end = g_map_fog_keys[g_map_fog.key].end;
+    }
+    if (g->hour == g_map_fog.time[2] - g_map_fog.time[1] && g->minute == 0) {
+        g_map_fog.rgb_step[0] = ((f32) g_map_fog_keys[next].rgb[0] - (f32) g_map_fog_keys[g_map_fog.key].rgb[0])
+                                / (f32) (g_map_fog.time[1] * 0x708);
+        g_map_fog.rgb_step[1] = ((f32) g_map_fog_keys[next].rgb[1] - (f32) g_map_fog_keys[g_map_fog.key].rgb[1])
+                                / (f32) (g_map_fog.time[1] * 0x708);
+        g_map_fog.rgb_step[2] = ((f32) g_map_fog_keys[next].rgb[2] - (f32) g_map_fog_keys[g_map_fog.key].rgb[2])
+                                / (f32) (g_map_fog.time[1] * 0x708);
+        g_map_fog.end_step = (g_map_fog_keys[next].end - g_map_fog_keys[g_map_fog.key].end) / (f32) (g_map_fog.time[1] * 0x708);
+    }
+    g_map_fog.rgbf[0] = g_map_fog.rgbf[0] + g_map_fog.rgb_step[0];
+    g_map_fog.rgbf[1] = g_map_fog.rgbf[1] + g_map_fog.rgb_step[1];
+    g_map_fog.rgbf[2] = g_map_fog.rgbf[2] + g_map_fog.rgb_step[2];
+    g_map_fog.rgb[0] = (u8) g_map_fog.rgbf[0];
+    g_map_fog.rgb[1] = (u8) g_map_fog.rgbf[1];
+    g_map_fog.rgb[2] = (u8) g_map_fog.rgbf[2];
+    g_map_fog.end = g_map_fog.end + g_map_fog.end_step;
+    fn_800A4F18(g_map_fog.type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+}
+
+/* Unpacks the environment of the stage (fog and the first three lights of each of its three stories) into the keys the map blends
+ * between as the game clock runs; the time triples are {hour the key starts, hours its blend takes, hour of the next key}. */
+void fn_8001B968(void)
+{
+    u8 times[9] = { 7, 1, 0x11, 0x11, 1, 0x13, 0x13, 2, 7 };
+    const StageRec_b0b4* rec = (const StageRec_b0b4*) fn_800A5900(g_map.stage);
+    int i;
+    int j;
+
+    for (i = 0; i < 3; i++) {
+        g_map_fog_keys[i].time[0] = times[i * 3 + 0];
+        g_map_fog_keys[i].time[1] = times[i * 3 + 1];
+        g_map_fog_keys[i].time[2] = times[i * 3 + 2];
+        g_map_fog_keys[i].type = rec->env[i].fog_type;
+        g_map_fog_keys[i].start = rec->env[i].fog_start;
+        g_map_fog_keys[i].end = rec->env[i].fog_end;
+        g_map_fog_keys[i].rgb[0] = rec->env[i].fog_rgb[0];
+        g_map_fog_keys[i].rgb[1] = rec->env[i].fog_rgb[1];
+        g_map_fog_keys[i].rgb[2] = rec->env[i].fog_rgb[2];
+        for (j = 0; j < 3; j++) {
+            g_map_light_keys[i][j].time[0] = times[i * 3 + 0];
+            g_map_light_keys[i][j].time[1] = times[i * 3 + 1];
+            g_map_light_keys[i][j].time[2] = times[i * 3 + 2];
+            g_map_light_keys[i][j].flags = 0;
+            if (rec->env[i].light[j].flags & 1) {
+                g_map_light_keys[i][j].flags |= 4;
+            }
+            if (rec->env[i].light[j].flags & 2) {
+                g_map_light_keys[i][j].flags |= 8;
+            }
+            if (rec->env[i].light[j].flags & 4) {
+                g_map_light_keys[i][j].flags |= 0x10;
+            }
+            g_map_light_keys[i][j].rgb[0] = rec->env[i].light[j].rgb[0];
+            g_map_light_keys[i][j].rgb[1] = rec->env[i].light[j].rgb[1];
+            g_map_light_keys[i][j].rgb[2] = rec->env[i].light[j].rgb[2];
+            g_map_light_keys[i][j].pos[0] = rec->env[i].light[j].pos[0];
+            g_map_light_keys[i][j].pos[1] = rec->env[i].light[j].pos[1];
+            g_map_light_keys[i][j].pos[2] = rec->env[i].light[j].pos[2];
+            if (j == 2) {
+                g_map_light_descs[i].ref_br = rec->env[i].light[j].desc.ref_br;
+                g_map_light_descs[i].ref_dist = rec->env[i].light[j].desc.ref_dist;
+                g_map_light_descs[i].dist_func = rec->env[i].light[j].desc.dist_func;
+            }
+        }
+    }
+}
 
 /* Maps a terrain id to the sound/effect kind of the spark emitters: 0 -> 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, else 14. */
 u8 fn_8001B8FC(u8 terrain)
