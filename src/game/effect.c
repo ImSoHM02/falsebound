@@ -17,6 +17,7 @@
 #include <game/unit_800A99F4.h>
 #include <game/unit_8009C110.h>
 #include <sysdolphin/baselib/cobj.h>
+#include <sysdolphin/baselib/random.h>
 
 /* One popup that passed the visibility test in fn_800ADE38: its index and its position in camera space. */
 /* A 4-vertex textured prim with a colour per vertex (tag 0x78, vtx_prog 0x9DB9DB9DB9DB), the layout fn_800AF7EC and fn_800B0110 build. */
@@ -105,6 +106,118 @@ static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B3DB8 */
+void fn_800B3DB8(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* sd = &b->side[side];
+    BattleMonster* bm = &sd->monster[mon];
+    ArmySlot* as;
+    ArmySlotMonster* sm;
+    s32 mask;
+    s32 side2;
+    s32 mon2;
+    s32 id;
+    s32 n;
+    u32 sum;
+    s32 bit;
+    s32 a;
+
+    as = fn_800A67E8(side, sd->army_slot);
+    mask = 0xFF << (side * 8);
+    bit = (1 << mon) << (side * 8);
+    id = b->unk3F4;
+    sm = &sd->summon;
+    n = 0;
+    sum = 0;
+    while (fn_800AE47C(&mask, &side2, &mon2) != 0) {
+        if (b->side[side2].monster[mon2].slot != NULL) {
+            n++;
+            sum += b->side[side2].monster[mon2].slot->stats.exp;
+        }
+        fn_800C0B00(&b->side[side2].monster[mon2], NULL);
+        a = 0x80 & (~((mon2 - mon) | (mon - mon2)) >> 31);
+        fn_80095988(fn_800AE52C(side2, mon2), (u8) a);
+    }
+    if (n != 0) {
+        b->arena = (side == 0) ? 0x11 : 0xE;
+        if (b->side[side ^ 1].monster[mon].slot != NULL) {
+            if (b->side[side ^ 1].monster[mon].slot->id >= 0xA1 && b->side[side ^ 1].monster[mon].slot->id <= 0xA3) {
+                b->arena = 0x12;
+                b->side[side ^ 1].monster[mon].slot->id = b->side[side ^ 1].monster[mon].slot->id + 0x13;
+                b->side[side ^ 1].monster[mon].slot->def = fn_800A58D4(b->side[side ^ 1].monster[mon].slot->id);
+                id += 0x13;
+            }
+        }
+        fn_8009E1F8(3, b->arena);
+        fn_800A7124(7);
+        sum = sum / (u32) n;
+        sm->def = fn_800A58D4(id);
+        sm->roster = fn_800A6C94(side, id);
+        fn_800A66F4(1, sm->def, sm->roster);
+        fn_800A63AC((u16) sum, sm->def, sm->roster);
+        fn_800A5CFC(1, side, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, sm->def, sm->roster, &sm->stats);
+        sm->id = id;
+        fn_800C0B00(bm, sm);
+        fn_800A74C4(side, id, 1);
+        sd->unkD5 = 0xFF;
+        sd->unkD6 = mon;
+        fn_800C0CF4(0xA, bit);
+        fn_800C1BC0(4);
+        fn_800C13C4(4);
+    }
+}
+
+/* @fn fn_800B3C00 */
+void fn_800B3C00(s32 side, s32 mon, s32 mode)
+{
+    s32 model;
+    s32 state;
+    s32 set;
+    s32 dir;
+    f32 frame;
+    s32 r;
+
+    model = fn_800AE52C(side, mon);
+    state = fn_80096C38(model);
+    set = fn_80096BD8(model, 1);
+    dir = fn_80096674(model);
+    frame = fn_800964C4(model);
+    if ((u32) (mode - 1) <= 1 || mode == 3) {
+        if (state == 2) {
+            if (mode == 3) {
+                if (dir == 1 && frame >= 11.0f) {
+                    r = 0;
+                    if (frame >= 16.0f) {
+                        r = 1;
+                    } else if ((s32) (5.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+                        r = 1;
+                    }
+                    if (r != 0) {
+                        fn_80096418(model, frame - 2.0f);
+                    }
+                }
+            } else {
+                fn_80096B14(model, 2);
+            }
+        } else {
+            if (set >= 0) {
+                fn_80096B14(model, 2);
+            } else {
+                fn_800966B8(model, 2);
+            }
+        }
+    } else if (mode == 4 && state == 2) {
+        fn_8009660C(model, 0.0f);
+        if (set >= 0) {
+            fn_80096978(model);
+        } else {
+            fn_8009699C(model, 0, 0x10);
+        }
+        fn_8009660C(model, 0.5f);
+    }
+}
 
 /* @fn fn_800B3AB0 */
 void fn_800B3AB0(s32 side, s32 mon, f32 t)

@@ -61,11 +61,7 @@ typedef struct BattleSide {
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ u8 unkD6;
     /* 0x0D7 */ u8 unkD7;
-    /* 0x0D8 */ u32 unkD8;
-    /* 0x0DC */ u32 unkDC;
-    /* 0x0E0 */ MonsterStats stats_tmp;  /* scratch result of fn_800A5CFC (battle AI / preview) */
-    /* 0x0FA */ u8 unkFA;
-    /* 0x0FB */ u8 unkFB;
+    /* 0x0D8 */ ArmySlotMonster summon;  /* the monster fn_800B3DB8 builds for a summon/transform: definition, roster record and stats (fn_800A5CFC output at +0xE0), id at +0xFA */
     /* 0x0FC */ MarshalRec marshal;     /* copy of the leading marshal's record, drawn by fn_800B1C28 */
     /* 0x104 */ u32 unk104;
     /* 0x108 */ u32 unk108;
@@ -79,7 +75,7 @@ typedef struct BattleSide {
 } BattleSide;                          /* size 0x114 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
 GAME_STATIC_ASSERT(assert_BattleSide_marshal, GAME_OFFSETOF(BattleSide, marshal) == 0xFC);
-GAME_STATIC_ASSERT(assert_BattleSide_stats_tmp, GAME_OFFSETOF(BattleSide, stats_tmp) == 0xE0);
+GAME_STATIC_ASSERT(assert_BattleSide_summon, GAME_OFFSETOF(BattleSide, summon) == 0xD8);
 GAME_STATIC_ASSERT(assert_BattleSide_model_slot, GAME_OFFSETOF(BattleSide, model_slot) == 0xD2);
 GAME_STATIC_ASSERT(assert_BattleSide_unk111, GAME_OFFSETOF(BattleSide, unk111) == 0x111);
 

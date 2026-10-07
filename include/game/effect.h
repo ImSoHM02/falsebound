@@ -142,6 +142,11 @@ void fn_800C10B4(void);
 s32 fn_800B9698(s32 a, s32 b, s32 c);
 void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* move monster a along the line to monster b following its attack animation */
 void fn_800B3AB0(s32 side, s32 mon, f32 t); /* turn the monster's model between the side's facing and the battle camera direction */
+void fn_800B3C00(s32 side, s32 mon, s32 mode); /* drives the monster's model animation for the battle action mode (1..3 idle/attack loops, 4 reset) */
+void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from); /* (re)initialise a battle monster from an army slot monster, NULL clears it */
+void fn_800C0CF4(s32 a, s32 mask);
+void fn_800C1BC0(s32 a);
+void fn_800B3DB8(s32 side, s32 mon); /* skill effect: replace the monster with a newly built one (summon/transform) */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
