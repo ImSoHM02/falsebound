@@ -107,6 +107,9 @@ GAME_STATIC_ASSERT(assert_CardMenu_unk143C, GAME_OFFSETOF(CardMenu, unk143C) == 
 GAME_STATIC_ASSERT(assert_CardMenu_mode, GAME_OFFSETOF(CardMenu, mode) == 0x1440);
 GAME_STATIC_ASSERT(assert_CardMenu_unk1456, GAME_OFFSETOF(CardMenu, unk1456) == 0x1456);
 
+/* Constants the code reads out of .rodata: a table of u16 (0x8017A9E8) and the three point markers of fn_800C6A14 (0x8017AA14). */
+extern const u16 lbl_8017A9E8[21];
+extern const Vec lbl_8017AA14[3];
 extern CardMenu lbl_801BFC00;
 extern CardMenuRow lbl_8018C950[CARD_MENU_PAGES][CARD_MENU_ROWS];
 
@@ -145,6 +148,7 @@ void fn_800C5CC0(int x, int y, int row, int kind, int alpha);
 void fn_800C5ED0(u8 alpha);
 void fn_800C62EC(void);
 void fn_800C6714(void);
+int fn_800C6A14(int idx, u8 alpha);
 int fn_800C80AC(int formation);
 
 #endif /* GAME_UNIT_800C204C_H */

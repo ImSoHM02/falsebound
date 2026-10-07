@@ -22,8 +22,79 @@
 
 CardMenu lbl_801BFC00;
 
+/* The first two objects of the unit's .rodata (0x8017A9E8, 0x2A bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
+const u16 lbl_8017A9E8[21] = { 0x18, 0x1A, 0x1D, 0x35, 0x1A, 0x2F, 0x06, 0x19, 0x7D, 0x5D, 0x19, 0x79, 0x69, 0x3C, 0x6A, 0x38, 0x1F, 0x29, 0x0A, 0x1F, 0x2A };
+const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 20.0f, 0.0f, -20.0f } };
+
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
+
+int fn_800C6A14(int idx, u8 alpha)
+{
+    HudQuad4 q;
+    Vec corners[4];
+    Vec p;
+    f32 depth;
+    TplDescriptor* desc;
+    TplImage* img;
+    u8* list;
+    u32 prio;
+
+    desc = fn_8008FC84(0, 0, 8);
+    if (idx < 0 || idx >= 3) {
+        return 0;
+    }
+    if (desc == NULL) {
+        return 0;
+    }
+    img = desc->image;
+    q.flags = 0x806;
+    q.tag = 0x70;
+    q.layers = 3;
+    q.extra = 0;
+    q.unkC = 0xD9D9D9DB;
+    q.unk8 = 9;
+    q.unk4 = 0;
+    fn_8009FA6C((GfxPrim*) &q, 0);
+    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    fn_8009FAD4((GfxPrim*) &q, 1);
+    {
+        GXColor t = { 0x80, 0x80, 0x80, 0 };
+
+        t.a = alpha;
+        q.color = t;
+    }
+    p = lbl_8017AA14[idx];
+    q.v[0].uv.u = (f32) (idx * 64) / (f32) img->width;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = (f32) ((idx + 1) * 64) / (f32) img->width;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = (f32) ((idx + 1) * 64) / (f32) img->width;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = (f32) (idx * 64) / (f32) img->width;
+    q.v[3].uv.v = 1.0f;
+    corners[0] = p;
+    corners[1] = p;
+    corners[2] = p;
+    corners[3] = p;
+    corners[0].x -= 10.0f;
+    corners[0].z -= 10.0f;
+    corners[1].x += 10.0f;
+    corners[1].z -= 10.0f;
+    corners[2].x += 10.0f;
+    corners[2].z += 10.0f;
+    corners[3].x -= 10.0f;
+    corners[3].z += 10.0f;
+    if (fn_800A2598(corners, NULL, (GfxPrim*) &q, &depth) != 0) {
+        list = fn_800A0A24();
+        fn_800A0428(1, NULL, 0);
+        fn_800A0BE4((GfxPrim*) &q, NULL, 0);
+        fn_800A0428(-1, NULL, 0);
+        prio = (u32) (4.0f * depth);
+        fn_800A0958((GfxPrim*) list, fn_800A1998(), prio);
+    }
+    return 1;
+}
 
 void fn_800C6714(void)
 {
