@@ -746,7 +746,11 @@ class Analyzer:
                 if rd == rb:  # mr ra,rs
                     state[ra] = state[rd]
                 else:
+                    F.ops["or"] += 1
                     clear(ra)
+            elif xo in (28, 316):
+                F.ops["and" if xo == 28 else "xor"] += 1
+                clear(ra)
             elif xo == 824:  # srawi
                 add_const(("sr", rb))
                 add_const(("sgn", "sra", rb))  # arithmetic (signed) right shift
@@ -779,10 +783,10 @@ class Analyzer:
                 elif xo5 == 25:
                     F.ops["fmul"] += 1
                 elif xo5 in (20, 21):
-                    F.ops["fadd"] += 1
+                    F.ops["fsub" if xo5 == 20 else "fadd"] += 1
                 elif xo5 in (28, 29, 30, 31):
                     F.ops["fmul"] += 1
-                    F.ops["fadd"] += 1
+                    F.ops["fsub" if xo5 in (28, 30) else "fadd"] += 1
                 elif xo5 == 23:
                     F.ops["fsel"] += 1
         elif op == 4:
