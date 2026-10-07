@@ -981,21 +981,36 @@ def compare(T, C, te=None, ce=None):
     def nums(F):
         return {k[1] for k in F.consts if k[0] == "i"}, set(F.offsets)
 
-    def explained(x, pa, pb):
+    def explained(x, pa, pb, own_b):
+        """x is present on the other side (constants pa, offsets pb), or folds: addi K + disp D == disp
+        K+D, either way round (own_b are our side's offsets)."""
         if x in pa or x in pb:
             return True
-        return any((x - a) in pb or (x - a) in pa for a in pa) or any((x - b) in pa for b in pb)
+        if any(a and (x - a) in pb for a in pa):
+            return True
+        return any(b and (x + b) in pb for b in own_b)
 
     ta, tb = nums(T)
     ca, cb = nums(C)
     for what, src_a, src_b, pa, pb in (("missing in ours", ta, tb, ca, cb), ("extra in ours", ca, cb, ta, tb)):
         for x in sorted(src_a | src_b):
-            if explained(x, pa | {0}, pb | {0}):
+            if explained(x, pa | {0}, pb | {0}, src_b):
                 continue
             kind = "constant" if x in src_a else "field offset"
             soft = x in (0xFF, 0xFFFF, -1, 0x7F, 0x7FFF, 0xFF00, 0xFFFF0000) and x in src_a
             out.append(("s" if soft else "H", "const" if x in src_a else "offset",
                         "%s %s %s" % (kind, what, fmt_const(("i", x)))))
+    # occurrence counts of numeric values (constants + field offsets), skipping idiom-noise values
+    NOISE = {0, 1, -1, 0xFF, 0xFFFF}
+    tcnt = collections.Counter({k[1]: n for k, n in T.consts.items() if k[0] == "i"})
+    tcnt.update(T.offsets)
+    ccnt = collections.Counter({k[1]: n for k, n in C.consts.items() if k[0] == "i"})
+    ccnt.update(C.offsets)
+    diffs = [(v, tcnt[v], ccnt[v]) for v in sorted(set(tcnt) | set(ccnt))
+             if v not in NOISE and tcnt[v] != ccnt[v] and tcnt[v] and ccnt[v]]
+    if diffs:
+        out.append(("s", "count", "occurrences of values differ (value: target/ours): " + ", ".join(
+            "%s: %d/%d" % (fmt_const(("i", v)), a, b) for v, a, b in diffs[:10]) + (" ..." if len(diffs) > 10 else "")))
     for k in sorted(set(T.consts) - set(C.consts), key=str):
         if k[0] != "i":
             out.append(("s" if k[0] == "mask" else "H", "const", "constant missing in ours: %s" % fmt_const(k)))
