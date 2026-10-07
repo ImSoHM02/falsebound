@@ -6,6 +6,7 @@
 #include <game/card_data.h>
 #include <game/dvd_file.h>
 #include <game/gxstate.h>
+#include <game/light.h>
 #include <game/effect.h>
 #include <game/effect_module.h>
 #include <game/math.h>
@@ -61,6 +62,26 @@ typedef struct BattleStatusTint {
     u8 pad;
 } BattleStatusTint; /* size 5 */
 
+/* One light of an arena (ArenaDef.env, archive data), 0x38 bytes: the high nibble of flags is the light type of fn_800A4B94..fn_800A402C. */
+typedef struct ArenaLight {
+    u8 flags;       /* bits 7..4 type (0 = none), bit 0 -> 4, bit 1 -> 8, bit 2 -> 0x10, bit 3 -> 0x8000 of the creator's flags */
+    GXColor color;  /* 0x01 */
+    u8 pad5[3];
+    Vec pos;        /* 0x08 */
+    Vec interest;   /* 0x14 */
+    u8 desc[0x18];  /* 0x20: attenuation, point or spot description, by type */
+} ArenaLight;       /* size 0x38 */
+
+/* The environment of one story of an arena, 0x1D0 bytes, three of them in ArenaDef.env. */
+typedef struct ArenaEnv {
+    u8 fog_type;    /* 0x00 */
+    GXColor fog_color;
+    u8 pad5[3];
+    f32 fog_start;  /* 0x08 */
+    f32 fog_end;    /* 0x0C */
+    ArenaLight light[8];
+} ArenaEnv;         /* size 0x1D0 */
+
 typedef struct PopupSort {
     s32 index;
     Vec view;
@@ -92,29 +113,14 @@ static const u8 battle_combo_trio[3][4] = {
     { 0x9A, 0x9B, 0x9C, 0xA0 },
 };
 
-static const u8 effect_rodata_head_a[0xF4] = {
+static const u8 effect_rodata_head[0x74] = {
     0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB, 0x00, 0x00, 0x00, 0x00, 0x83, 0x58, 0x83, 0x79,
     0x83, 0x56, 0x83, 0x83, 0x83, 0x8B, 0x00, 0x00, 0x83, 0x41, 0x83, 0x43, 0x83, 0x65, 0x83, 0x80,
     0x00, 0x00, 0x00, 0x00, 0x82, 0xB6, 0x82, 0xE5, 0x82, 0xA4, 0x82, 0xD9, 0x82, 0xA4, 0x00, 0x00,
     0x82, 0xC9, 0x82, 0xB0, 0x82, 0xE9, 0x00, 0x00, 0x82, 0xDA, 0x82, 0xA4, 0x82, 0xAC, 0x82, 0xE5,
     0x00, 0x00, 0x00, 0x00, 0x83, 0x45, 0x83, 0x46, 0x83, 0x43, 0x83, 0x67, 0x00, 0x00, 0x00, 0x00,
     0x82, 0xE0, 0x82, 0xC7, 0x82, 0xE9, 0x00, 0x00, 0x82, 0xDD, 0x82, 0xE9, 0x00, 0x00, 0x00, 0x00,
-    0x82, 0xD6, 0x82, 0xF1, 0x82, 0xB1, 0x82, 0xA4, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80,
-    0x00, 0x00, 0x00, 0x00, 0x47, 0xC3, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
-    0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1C, 0xFF, 0x2D, 0x00, 0x00, 0x00, 0x5F, 0xFF, 0x00,
-    0x02, 0xFF, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x04,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x1C, 0xFF, 0x2D, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x02, 0xFF,
-    0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x49, 0x0F, 0xDB,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x41, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x42, 0x70, 0x00, 0x00, 0xC2, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x42, 0x70, 0x00, 0x00, 0x42, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0xBE, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-};
-
-/* Music cue per story: the two ids fn_800C0F4C picks from (by whether the enemy's army slot is 0). */
-static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
-
-static const u8 effect_rodata_head_b[8] = {
+    0x82, 0xD6, 0x82, 0xF1, 0x82, 0xB1, 0x82, 0xA4, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
@@ -122,6 +128,444 @@ static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800C1D08 */
+void fn_800C1D08(s32 flags, s32 arena, s32 story)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* bs;
+    s32 i;
+    s32 terrain;
+
+    for (i = 0, bs = b->side; i < 2; i++, bs++) {
+        bs->unkD5 = 0;
+        bs->unkD6 = 0;
+        bs->unk104 = 0;
+        bs->unk108 = 0;
+        bs->unk10C = 0;
+        bs->unk_b2 = 0;
+        fn_800C096C(i);
+    }
+    b->popup[0].kind = BATTLE_POPUP_FREE;
+    b->popup[1].kind = BATTLE_POPUP_FREE;
+    b->popup[2].kind = BATTLE_POPUP_FREE;
+    b->popup[3].kind = BATTLE_POPUP_FREE;
+    b->popup[4].kind = BATTLE_POPUP_FREE;
+    b->popup[5].kind = BATTLE_POPUP_FREE;
+    b->popup[6].kind = BATTLE_POPUP_FREE;
+    b->popup[7].kind = BATTLE_POPUP_FREE;
+    b->popup[8].kind = BATTLE_POPUP_FREE;
+    b->popup[9].kind = BATTLE_POPUP_FREE;
+    b->popup[10].kind = BATTLE_POPUP_FREE;
+    b->popup[11].kind = BATTLE_POPUP_FREE;
+    b->popup[12].kind = BATTLE_POPUP_FREE;
+    b->popup[13].kind = BATTLE_POPUP_FREE;
+    b->popup[14].kind = BATTLE_POPUP_FREE;
+    b->popup[15].kind = BATTLE_POPUP_FREE;
+    b->popup[16].kind = BATTLE_POPUP_FREE;
+    b->popup[17].kind = BATTLE_POPUP_FREE;
+    b->acting = 0;
+    b->acting_latch = 0;
+    b->unk3D8 = 0;
+    b->unk3DC = 0;
+    b->unk3E0 = 0;
+    b->skill_slot = 0;
+    b->unk3E8 = 0;
+    b->unk3EC = 0;
+    b->unk3F0 = -1;
+    b->unk3F4 = 0;
+    b->unk3F8 = 0;
+    b->unk3FC = 0;
+    b->unk3FD = 0;
+    b->arena = arena;
+    b->story = story;
+    b->order_head = 0;
+    b->order_pos = 6;
+    b->timer = 0;
+    b->phase = 0;
+    b->unk404[0] = 3;
+    b->unk404[1] = 4;
+    b->unk404[2] = 0;
+    b->hud_407 = 0x80;
+    b->hud_408 = 0;
+    b->unk409 = -0x10;
+    b->hud_40A = 0;
+    b->hud_40B = 0;
+    b->hud_40C = 0;
+    b->hud_40D = 0;
+    b->hud_40E = 0;
+    b->hud_40F = 0;
+    b->unk410 = 0;
+    b->banner = 4;
+    b->unk412 = 0;
+    b->hud_dim = 0x80;
+    b->icon_style = 4;
+    b->unk415 = 2;
+    b->unk41B = fn_8009E1E8();
+    fn_8009E1C4(0);
+    b->fl.slow = 0;
+    b->fl.hud6 = fn_8009D874();
+    fn_8009D894(0);
+    b->fl.go_done = 0;
+    b->fl.hud4 = 1;
+    b->fl.init_done = 0;
+    b->fl.go_pending = 0;
+    b->fl.wait_load = 0;
+    terrain = 7;
+    switch (arena) {
+    case 0:
+        terrain = 0;
+        break;
+    case 1:
+        terrain = 3;
+        break;
+    case 2:
+        terrain = 5;
+        break;
+    case 3:
+        terrain = 5;
+        break;
+    case 4:
+        terrain = 2;
+        break;
+    case 5:
+        terrain = 4;
+        break;
+    case 6:
+        terrain = 6;
+        break;
+    case 7:
+        terrain = 6;
+        break;
+    case 8:
+        terrain = 6;
+        break;
+    case 9:
+        terrain = 6;
+        break;
+    case 10:
+        terrain = 7;
+        break;
+    case 11:
+        terrain = 6;
+        break;
+    case 12:
+        terrain = 6;
+        break;
+    case 13:
+        terrain = 6;
+        break;
+    case 14:
+        terrain = 7;
+        break;
+    case 15:
+        terrain = 2;
+        break;
+    case 16:
+        terrain = 1;
+        break;
+    }
+    fn_800A7124(terrain);
+    fn_800AE578(flags);
+    fn_800C0DE8(flags);
+    fn_800C1BC0(flags);
+    if (flags & 0x10) {
+        fn_800C13C4(flags);
+    }
+    fn_800C159C(arena, story);
+    fn_800C1178();
+    fn_800ACC30(0, -1, -1, -1, -1);
+    fn_800ACC30(1, -1, -1, -1, -1);
+    fn_800ACC30(2, -1, -1, -1, -1);
+    fn_800AC5FC(0, -1, -1, -1);
+    fn_800AA4B0();
+    fn_80093DD4();
+    fn_800C0F4C();
+}
+
+/* @fn fn_800C1BC0 */
+void fn_800C1BC0(s32 flags)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* bs;
+    BattleMonster* bm;
+    Formation* f;
+    s32 scene;
+    s32 side;
+    s32 mon;
+
+    scene = fn_8009C110(-1);
+    fn_8009005C(4, 0, 0);
+    if (scene == 8) {
+        fn_8009005C(0, 6, 0);
+        fn_800C23A4();
+    }
+    if (flags & 4) {
+        for (side = 0; side < 2; side++) {
+            f = fn_800A6A88(side, fn_800A67E8(side, fn_800AE6DC(side))->id & 0xF);
+            if (f != NULL && f->marshal < 0x39) {
+                fn_8009005C(5, f->marshal, f->marshal);
+            }
+        }
+        for (side = 0, bs = b->side; side < 2; side++, bs++) {
+            bm = bs->monster;
+            for (mon = 0; mon < 3; mon++, bm++) {
+                if (bm->slot != NULL && bm->slot->id < 0xBB) {
+                    fn_8009005C(1, bm->slot->id, fn_800A5580(bm->slot->id));
+                }
+            }
+        }
+    }
+}
+
+/* @fn fn_800C159C */
+void fn_800C159C(s32 arena_id, s32 story)
+{
+    GXColor c;
+    GXColor t = { 0, 0, 0, 0x80 };
+    Vec far = { 0.0f, 100000.0f, 0.0f };
+    static const BattleStatusTint tint[2][3][2] = {
+        {
+            { { 4, { 0, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+            { { 0, { 28, 255, 45 }, 0 }, { 0, { 0, 95, 255 }, 0 } },
+            { { 2, { 255, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+        },
+        {
+            { { 4, { 0, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+            { { 0, { 28, 255, 45 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+            { { 2, { 255, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+        },
+    };
+    Vec pos;
+    Vec rot;
+    u8 mask[0x20];
+    ArenaDef* arena = (ArenaDef*) fn_800A592C(arena_id);
+    ArenaEnv* env = (ArenaEnv*) arena->env + story;
+    ModelPlacement* p = arena->place;
+    ArenaLight* l;
+    s32 pending = 0;
+    s32 has_a = 0;
+    s32 has_b = 0;
+    s32 i;
+    s32 k;
+    s32 slot;
+    s32 vis;
+    s32 v;
+    s32 id;
+    s32 lf;
+    u8 low;
+    const BattleStatusTint* tp;
+
+    t.r = lbl_801BF7E0.hud_dim;
+    t.g = lbl_801BF7E0.hud_dim;
+    for (i = 0, l = env->light; i < 8; i++, l++) {
+        lf = 0;
+        if (l->flags & 1) {
+            lf |= 4;
+        }
+        low = l->flags & 0xF;
+        if (low & 2) {
+            lf |= 8;
+        }
+        if (low & 4) {
+            lf |= 0x10;
+        }
+        if (low & 8) {
+            lf |= 0x8000;
+        }
+        switch ((l->flags >> 4) & 0xF) {
+        case 0:
+            fn_800A4B94(i);
+            break;
+        case 1:
+            fn_800A4A68(i, lf, &l->color);
+            break;
+        case 2:
+            fn_800A48BC(i, lf, &l->color, (Vec3*) &l->pos);
+            break;
+        case 3:
+            fn_800A46E4(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightPointDesc*) l->desc);
+            break;
+        case 4:
+            fn_800A44F4(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightAttn*) l->desc);
+            break;
+        case 5:
+            fn_800A4294(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightSpotDesc*) l->desc);
+            break;
+        case 6:
+            fn_800A402C(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightAttn*) l->desc);
+            break;
+        }
+    }
+    fn_800A4F18(env->fog_type, &env->fog_color, env->fog_start, env->fog_end);
+    for (i = 0; i < 20; i++, p++) {
+        slot = i + 0x14;
+        id = p->model_id;
+        vis = 0;
+        v = (p->flags_e >> 1) & 0x7F;
+        if (v & (1 << (story * 2))) {
+            vis = 1;
+        }
+        if ((v & (2 << (story * 2))) && (s32) (10.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+            vis = 1;
+        }
+        fn_80096FB8(slot, vis);
+        if ((((p->flags_e << 8) | p->flags_f) >> 6) & 7 & (1 << story)) {
+            fn_80096D20(slot, 1);
+            has_a = 1;
+        } else {
+            fn_80096D20(slot, 0);
+        }
+        if ((p->flags_f >> 3) & 7 & (1 << story)) {
+            fn_80096D74(slot, 1);
+            has_b = 1;
+        } else {
+            fn_80096D74(slot, 0);
+        }
+        if (((u32*) &p->joint_mask)[story] != 0) {
+            fn_80090918(mask, 0, 0x20);
+            for (k = 0; k < 32; k++) {
+                if (((u32*) &p->joint_mask)[story] & (1 << k)) {
+                    mask[k / 8] |= 1 << (k % 8);
+                }
+            }
+            fn_80095584(slot, mask);
+        } else {
+            fn_80095584(slot, NULL);
+        }
+        if (id != fn_8009A29C(slot)) {
+            if (lbl_8018AD90.mode != 0) {
+                pending = 1;
+            } else {
+                fn_8009B414(slot, id);
+            }
+        }
+        pos.x = p->pos[0];
+        pos.y = p->pos[1];
+        pos.z = p->pos[2];
+        fn_80095C74(slot, &pos);
+        rot.x = 3.14159274f * (f32) p->rot_deg[0] / 180.0f;
+        rot.y = 3.14159274f * (f32) p->rot_deg[1] / 180.0f;
+        rot.z = 3.14159274f * (f32) p->rot_deg[2] / 180.0f;
+        fn_80095B90(slot, &rot);
+    }
+    if (pending != 0) {
+        fn_8009B7FC(0, arena_id, 0);
+    }
+    for (i = 0; i < 20; i++) {
+        fn_80096D20(i, has_a);
+        fn_80096E18(i, has_b);
+    }
+    if (arena_id == 0xE || arena_id == 0x11 || arena_id == 0x12) {
+        tp = tint[arena_id == 0x12][story];
+        for (i = 0; i < 2; i++, tp++) {
+            fn_8009590C(i + 0x14, tp->blend, (GXColor*) tp->rgb);
+        }
+    }
+    c = t;
+    fn_8009590C(0x27, 1, &c);
+    fn_80095C74(0x27, &far);
+    fn_80096FB8(0x27, 0);
+}
+
+/* @fn fn_800C13C4 */
+void fn_800C13C4(s32 flags)
+{
+    Vec rot = { 0.0f, 3.14159274f, 0.0f };
+    BattleSide* bs;
+    BattleMonster* bm;
+    s32 side;
+    s32 mon;
+    s32 ms;
+    s32 id;
+    s32 frames;
+
+    for (side = 0, bs = lbl_801BF7E0.side; side < 2; side++, bs++) {
+        bm = bs->monster;
+        for (mon = 0; mon < 3; mon++, bm++) {
+            ms = fn_800AE52C(side, mon);
+            if (bm->slot != NULL && bm->slot->id < 0xBB) {
+                id = fn_800A5580(bm->slot->id);
+                frames = fn_800964E8(ms, -1);
+                fn_80096FB8(ms, 1);
+                fn_80096F14(ms, 1);
+                if (id != fn_8009A29C(ms)) {
+                    fn_8009B414(ms, id);
+                }
+                fn_80095B90(ms, side == 0 ? &rot : NULL);
+                fn_80096418(ms, (f32) (s32) ((f32) frames * ((f32) HSD_Rand() / 65536.0f)));
+            } else {
+                fn_8009BC54(ms, 0x270F);
+            }
+        }
+    }
+    for (side = 0; side < 2; side++) {
+        for (mon = 0; mon < 3; mon++) {
+            fn_800AD684(side, mon);
+        }
+    }
+    if (flags & 4) {
+        fn_800C0B8C(0xFFFF);
+    }
+}
+
+/* @fn fn_800C1178 */
+void fn_800C1178(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+    ArenaDef* arena = (ArenaDef*) fn_800A592C(b->arena);
+    s32 i;
+    s32 j;
+    s32 n1;
+    s32 n2;
+
+    b->unk416[0] = 3;
+    b->unk416[1] = 1;
+    b->unk416[2] = 0;
+    b->unk416[3] = 0;
+    b->cam_min = 140.0f;
+    {
+        Vec c = { 0.0f, 15.0f, 0.0f };
+        b->cam_center = c;
+    }
+    if (b->arena == 0xE || b->arena == 0x11 || b->arena == 0x12) {
+        switch (b->arena) {
+        case 0xE: {
+            Vec c = { 0.0f, 60.0f, -60.0f };
+            b->cam_min = 220.0f;
+            b->cam_center = c;
+            break;
+        }
+        case 0x11: {
+            Vec c = { 0.0f, 60.0f, 60.0f };
+            b->cam_min = 220.0f;
+            b->cam_center = c;
+            break;
+        }
+        case 0x12: {
+            Vec c = { 0.0f, 95.0f, 0.0f };
+            b->cam_min = 500.0f;
+            b->cam_center = c;
+            break;
+        }
+        }
+        b->unk416[0] = 2;
+    }
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 3; j++) {
+            b->cam[i][j] = PSVECDistance(&arena->cam_pos_a[i][j], &b->cam_center);
+        }
+    }
+    n1 = (s32) (10.0f * ((f32) HSD_Rand() / 65536.0f));
+    n2 = (s32) (3.0f * ((f32) HSD_Rand() / 65536.0f));
+    while (n1-- != 0) {
+        fn_800B9024(0, 1, 0);
+    }
+    while (n2-- != 0) {
+        fn_800B9024(0, 0, 1);
+    }
+    fn_800B9698(0, 0, 0);
+}
 
 /* @fn fn_800C10B4 */
 void fn_800C10B4(void)
@@ -147,6 +591,7 @@ void fn_800C10B4(void)
 /* @fn fn_800C0F4C */
 void fn_800C0F4C(void)
 {
+    static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
     BattleState* b = &lbl_801BF7E0;
     Formation* f = fn_800A6A88(1, fn_800A67E8(1, b->side[1].army_slot)->id & 0xF);
     s32 scene = fn_8009C110(-1);

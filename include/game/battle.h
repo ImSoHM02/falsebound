@@ -181,7 +181,7 @@ typedef struct BattleState {
     /* 0x404 */ u8 unk404[3];
     /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position, fn_800AEEF0) */
     /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */
-    /* 0x409 */ u8 unk409;
+    /* 0x409 */ s8 unk409;
     /* 0x40A */ u8 hud_40A;           /* fade level 0..0x80 of the result window (marshal and three monster panels, fn_800B3080) */
     /* 0x40B */ u8 hud_40B;           /* fade level of the two-sided summary panel (fn_800B0F58) */
     /* 0x40C */ u8 hud_40C;           /* fade level of command menu row 0 (fn_800B2CEC group 0) */
