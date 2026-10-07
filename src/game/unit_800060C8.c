@@ -53,12 +53,155 @@ static MapNode* node_of(MapUnit* base);
 /* A node seen from `off` bytes into it (the original indexes the facility bytes and timers by adding to the pointer). */
 #define NODE_AT(n, off) ((MapNode*) ((u8*) (n) + (off)))
 
-/* 8 points of a ring: the original saves and restores the 32 points of the range ring in four blocks of 0x60 bytes. */
-typedef struct VecRing8 {
-    Vec v[8];
-} VecRing8;
+static int move_blocked(MapUnit* p, int slot, int side, int self);
 
+double atan2(double y, double x);
 /* @@NEXT_BATCH_ABOVE@@ */
+
+/* Per-frame movement of every unit on the map: steers toward the target at the speed of its class, avoids the other units and the map
+ * border (trying a sidestep either way), enters or attacks bases, and starts engagements. */
+void fn_80018318(void)
+{
+    MapScene* g = &g_map;
+    HubScript* ctx = fn_8002F1CC();
+    f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
+    MapUnit* p;
+    f32 dx;
+    f32 dz;
+    f32 len;
+    int s;
+    int i;
+    int k;
+
+    if (TestBit(g->flags, 0x1F)) {
+        for (s = 0; s < 2; s++) {
+            for (i = 0; i < 8; i++) {
+                if (TestBit(g_map_units[s][i].flags, 0)) {
+                    if (TestBit(g_map_units[s][i].flags, 1)) {
+                        fn_80096B38(s * 8 + i, 4);
+                    } else {
+                        fn_80096B38(s * 8 + i, 0);
+                    }
+                } else {
+                    fn_80096B38(s * 8 + i, 4);
+                }
+            }
+        }
+        g->flags &= 0x7FFFFFFF;
+    }
+    for (s = 0; s < 3; s++) {
+        for (i = 0; i < 8; i++) {
+            p = &g_map_units[s][i];
+            if (s == 2) {
+                if (TestBit(p->flags, 0)) {
+                    if (fn_8002CD8C((Vec*) &p->x, p->radius) != 0) {
+                        fn_80096FB8(i + 0x1E, 1);
+                    } else {
+                        fn_80096FB8(i + 0x1E, 0);
+                    }
+                }
+                continue;
+            }
+            if (!TestBit(p->flags, 0)) {
+                continue;
+            }
+            if (TestBit(p->flags, 2)) {
+                dz = p->target_z - p->z;
+                dx = p->target_x - p->x;
+                len = sqrtf(dx * dx + dz * dz);
+                if (len != 0.0f) {
+                    p->vel_y = 0.0f;
+                    p->vel_x = dx / len * speed[p->speed_class];
+                    p->vel_z = dz / len * speed[p->speed_class];
+                    p->heading = atan2(p->vel_x, p->vel_z);
+                }
+                fn_80095B90(s * 8 + i, (Vec*) &p->unk38);
+                p->flags &= ~4;
+            }
+            if (TestBit(p->flags, 1) && p->timer == 0) {
+                if (g->mode != 9 && g->mode != 4 && g->mode != 3 && (s32) ctx->pc == ctx->entry_b) {
+                    if (!move_blocked(p, s * 8 + i, s, i)) {
+                        p->z += p->vel_z;
+                        p->x += p->vel_x;
+                        if (move_blocked(p, s * 8 + i, s, i)) {
+                            p->z -= p->vel_z;
+                            p->x -= p->vel_x;
+                            if (s % 2 == 0) {
+                                p->z -= p->vel_x;
+                                p->x += p->vel_z;
+                                if (move_blocked(p, s * 8 + i, s, i)) {
+                                    p->z += p->vel_x;
+                                    p->x -= p->vel_z;
+                                } else {
+                                    p->flags |= 4;
+                                }
+                            } else {
+                                p->z += p->vel_x;
+                                p->x -= p->vel_z;
+                                if (move_blocked(p, s * 8 + i, s, i)) {
+                                    p->z -= p->vel_x;
+                                    p->x += p->vel_z;
+                                } else {
+                                    p->flags |= 4;
+                                }
+                            }
+                        } else {
+                            p->flags |= 4;
+                        }
+                    } else {
+                        p->z += p->vel_z;
+                        p->x += p->vel_x;
+                        p->flags |= 4;
+                    }
+                    if ((p->unk11 == 2 || p->unk11 == 0xFF) && fn_8002CFE0((Vec*) &p->x, (Vec*) &p->target_x, p->radius, p->unk28) != 0) {
+                        p->flags &= ~2;
+                        fn_80096B14(s * 8 + i, 0);
+                        fn_80096B38(s * 8 + i, 0);
+                    }
+                    for (k = 0; k < g->node_count; k++) {
+                        if (fn_8002CFE0((Vec*) &p->x, (Vec*) &g_map_units[2][k].x, p->radius, g_map_units[2][k].radius) != 0) {
+                            p->flags &= ~2;
+                            p->flags |= 8;
+                            p->base = k;
+                            fn_80096B14(s * 8 + i, 0);
+                            fn_80096B38(s * 8 + i, 0);
+                            break;
+                        }
+                    }
+                    bounds_fail(p, s * 8 + i);
+                }
+                p->unk1A = fn_8001B768((Vec*) &p->x);
+                p->y += p->unk20;
+                if (p->unk1A == 0x63) {
+                    p->z -= p->vel_z;
+                    p->unk1A = fn_8001B768((Vec*) &p->x);
+                    if (p->unk1A == 0x63) {
+                        p->z += p->vel_z;
+                        p->x -= p->vel_x;
+                        p->unk1A = fn_8001B768((Vec*) &p->x);
+                        if (p->unk1A == 0x63) {
+                            p->z -= p->vel_z;
+                            p->flags &= ~2;
+                            fn_80096B14(s * 8 + i, 0);
+                            fn_80096B38(s * 8 + i, 0);
+                        }
+                    }
+                    p->flags |= 4;
+                }
+                fn_80095C74(s * 8 + i, (Vec*) &p->x);
+                goto check_attack;
+            }
+            if (g->mode != 3 && g->mode != 4 && g->mode != 9 && (s32) ctx->pc == ctx->entry_b && TestBit(p->flags, 3)
+                && fn_80017B94(s, i) != 0) {
+                g_map_units[s][i].flags &= ~8;
+            } else {
+            check_attack:
+                if (g->mode != 3 && g->mode != 4 && g->mode != 9 && (s32) ctx->pc == ctx->entry_b && s == 0 && fn_80018070(i) != 0) {
+                }
+            }
+        }
+    }
+}
 
 /* Checks whether player unit `unit` touches a live enemy unit: if so the engagement is staged (selection, windows and camera set up). */
 int fn_80018070(int unit)
@@ -5354,4 +5497,32 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base)
 static MapNode* node_of(MapUnit* base)
 {
     return (MapNode*) base->data;
+}
+
+
+/* A unit step is blocked when the ground there is off the map (terrain 0x63), when it would leave the map (the unit is then reset), or
+ * when it would overlap another live unit of the same group. */
+static int move_blocked(MapUnit* p, int slot, int side, int self)
+{
+    int n;
+    int j;
+
+    if (side == 0) {
+        n = g_map.player_units;
+    } else if (side == 1) {
+        n = g_map.enemy_units;
+    }
+    if (fn_8001B768((Vec*) &p->x) == 0x63) {
+        return 1;
+    }
+    if (bounds_fail(p, slot)) {
+        return 1;
+    }
+    for (j = 0; j < n; j++) {
+        if (!TestBit(g_map_units[side][j].flags, 4) && TestBit(g_map_units[side][j].flags, 0) && j != self
+            && fn_8002CFE0((Vec*) &p->x, (Vec*) &g_map_units[side][j].x, 1.2f * p->radius, 1.2f * g_map_units[side][j].radius) != 0) {
+            return 1;
+        }
+    }
+    return 0;
 }
