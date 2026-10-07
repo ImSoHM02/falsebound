@@ -162,9 +162,14 @@ typedef struct MapUnit {
     /* 0x020 */ f32 unk20;
     /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (fn_8001A27C) */
     /* 0x028 */ f32 unk28;
-    /* 0x02C */ f32 x;             /* position, map units */
-    /* 0x030 */ f32 y;
-    /* 0x034 */ f32 z;
+    /* 0x02C */ union {
+        Vec pos;                   /* position, map units (the script interpreter copies it as a whole) */
+        struct {
+            f32 x;
+            f32 y;
+            f32 z;
+        };
+    };
     /* 0x038 */ f32 unk38;
     /* 0x03C */ f32 heading;       /* atan2(velocity), fn_80025724 */
     /* 0x040 */ u8 unk40[0x10];
@@ -396,7 +401,14 @@ typedef struct MapScene {
     /* 0x104 */ HudLineStrip range_ring; /* the circle that shows how far the facilities of a base reach (fn_800170C0) */
     /* 0x294 */ f32 range_radius;      /* 500 for a facility 5 base, else 250 */
     /* 0x298 */ f32 range_height;      /* lift of the ring above the ground */
-    /* 0x29C */ u8 unk29C[0x300 - 0x29C];
+    /* 0x29C */ u32 fade_flags;        /* screen fade of the script commands 13/14: bit 0 active, 14 fade in, 15 fade out */
+    /* 0x2A0 */ u8 unk2A0[4];
+    /* 0x2A4 */ u8 fade_r;             /* colour of the fade */
+    /* 0x2A5 */ u8 fade_g;
+    /* 0x2A6 */ u8 fade_b;
+    /* 0x2A7 */ u8 fade_a;             /* current alpha, 0..0x80 */
+    /* 0x2A8 */ s8 fade_step;          /* alpha step per frame (0x80 / frames) */
+    /* 0x2A9 */ u8 unk2A9[0x300 - 0x2A9];
     /* 0x300 */ MapCursor pointer;     /* the world-space pointer the player moves with the stick (fn_80016058) */
     /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
@@ -524,7 +536,9 @@ typedef struct MapScene {
     /* 0xFAD */ u8 unkFAD[3];
     /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (fn_8000E5C8) */
     /* 0xFE8 */ Vec outline_pts[7];
-    /* 0x103C */ u8 unk103C[0x10E8 - 0x103C];
+    /* 0x103C */ u8 unk103C[0x1088 - 0x103C];
+    /* 0x1088 */ u32 unk1088;      /* bit 0 is cleared at every step of the script interpreter (fn_8002066C) */
+    /* 0x108C */ u8 unk108C[0x10E8 - 0x108C];
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
