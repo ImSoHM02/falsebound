@@ -144,5 +144,7 @@ void fn_800C5910(u8 alpha);
 void fn_800C5CC0(int x, int y, int row, int kind, int alpha);
 void fn_800C5ED0(u8 alpha);
 void fn_800C62EC(void);
+void fn_800C6714(void);
+int fn_800C80AC(int formation);
 
 #endif /* GAME_UNIT_800C204C_H */

@@ -15,11 +15,98 @@
 #include <game/unit_80026718.h>
 #include <game/unit_800A9AB8.h>
 #include <game/unit_800C204C.h>
+#include <game/effect.h>
+#include <game/model.h>
+#include <game/dvd_file.h>
+#include <game/gxstate.h>
 
 CardMenu lbl_801BFC00;
 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
+
+void fn_800C6714(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+    u8 mode;
+
+    if (m->mode[0] != m->mode[1]) {
+        int ok = 1;
+        int i;
+
+        if (m->mode[0] >= 3 && m->mode[0] < 8) {
+            for (i = 0; i < 3; i++) {
+                if (fn_80097080(fn_800AE52C(0, i)) != 0) {
+                    ok = 0;
+                    break;
+                }
+            }
+        }
+        if (m->mode[0] == 11 && fn_80092554() != 0) {
+            ok = 0;
+        }
+        if (ok != 0) {
+            int t = m->unk1451 + 0x10;
+
+            m->unk1451 = t < 0x80 ? t : 0x80;
+        }
+    }
+    if (m->unk1459_b6 && m->unk1459_b5) {
+        fn_800AED60();
+        return;
+    }
+    fn_800A0480(1);
+    fn_800A0300(1);
+    fn_8009FEF0(3);
+    fn_8009F518(3, 1, 1);
+    fn_8009FEF0(-1);
+    fn_800A0300(-1);
+    fn_800A0480(-1);
+    fn_800C3204(0, 2, 0, 0x40404080, 0.0f, 0.0f, -1.0f, -1.0f);
+    mode = m->mode[0];
+    if (mode >= 6 || mode == 2 || mode == 5) {
+        int t = m->unk1452 - 0x10;
+
+        m->unk1452 = t > 0 ? t : 0;
+    } else {
+        int t = m->unk1452 + 0x10;
+
+        m->unk1452 = t < 0x80 ? t : 0x80;
+    }
+    if (!m->unk1459_b6) {
+        u16 codes[0x100];
+        GXColor col;
+        f32 w;
+        GXColor t = { 0x80, 0x80, 0, 0 };
+        int n1;
+        int n2;
+        int total = 0;
+        int count = 0;
+        int i;
+
+        t.a = m->unk1452;
+        col = t;
+        for (i = 0; i < 10; i++) {
+            if (m->unk1436 & (1 << i)) {
+                total += fn_800C80AC(i);
+                count++;
+            }
+        }
+        n1 = fn_80090D1C(0x100, codes, 1, " %dG", total);
+        fn_80091250(n1, codes, &w, NULL, -1.0f, -1.0f, 0.0f);
+        fn_80091894(&col, n1, codes, 440.0f - w / 2.0f, 96.0f);
+        n2 = fn_80090D1C(0x100, codes, 1, "%d/%d ", count, m->unk1456);
+        fn_80091250(n2, codes, &w, NULL, -1.0f, -1.0f, 0.0f);
+        n2 += fn_800911B8(0x100 - n2, &codes[n2], 0x28);
+        fn_80091894(&col, n2, codes, 440.0f - w / 2.0f, 128.0f);
+    }
+    fn_800C62EC();
+    fn_800AA010(-1);
+    fn_800C2944();
+    if (m->unk1459_b6) {
+        fn_800AED60();
+    }
+}
 
 void fn_800C62EC(void)
 {
