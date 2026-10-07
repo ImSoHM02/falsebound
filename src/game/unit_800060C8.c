@@ -288,9 +288,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 10) {
                     fn_800CA714(0x9001);
+                    g->phase = 0;
                     g->info_state |= 0x8000;
                     g->unk8++;
-                    g->phase = 0;
                     g->pointer.flags &= ~0x400;
                     g_map_camera.timer = 0;
                     g_map_camera.cycle_index = 0;
@@ -311,9 +311,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 13) {
                     fn_800CA714(0x9001);
+                    g->info_flags = 0;
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
-                    g->info_flags = 0;
                     g->phase = 12;
                     goto done_cfec;
                 }
