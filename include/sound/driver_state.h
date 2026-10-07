@@ -103,7 +103,8 @@ typedef struct SndVoice {
     /* 0x2C */ s32 vol_target;
     /* 0x30 */ s32 vol_fixed;
     /* 0x34 */ s32 vol_delta;
-    /* 0x38 */ s32 f38;
+    /* 0x38 */ u16 f38;
+    /* 0x3A */ u16 pad3A;
     /* 0x3C */ s32 f3C;
 } SndVoice;                  /* size 0x40 */
 
@@ -195,9 +196,9 @@ typedef struct SndState {
     /* 0x31680 */ SndStream stream[6];
     /* 0x31C08 */ SndGroup group[8];
     /* 0x31F48 */ u8 pad31F48[0x10C];
-    /* 0x32054 */ u32 req_head;
-    /* 0x32058 */ u32 req_tail;
-    /* 0x3205C */ s32 f3205C;
+    /* 0x32054 */ u32 ev_head;     /* event queue: next entry to hand out */
+    /* 0x32058 */ u32 ev_tail;     /* next free entry (32 entries, wraps with & 0x1F) */
+    /* 0x3205C */ s32 ev_stream;   /* stream of the event being handled, -1 none */
     /* 0x32060 */ u8 pad32060[4];
     /* 0x32064 */ SndStreamReq req[6];
     /* 0x32184 */ SndEvent event[32];
@@ -206,7 +207,7 @@ typedef struct SndState {
     /* 0x32444 */ u32 f32444;
     /* 0x32448 */ u32 f32448;
     /* 0x3244C */ u8 pad3244C[0x15C];
-    /* 0x325A8 */ s32 aram_chunk;
+    /* 0x325A8 */ u32 aram_chunk;
     /* 0x325AC */ s32 f325AC;
     /* 0x325B0 */ s32 f325B0;
     /* 0x325B4 */ s32 volume_b;
