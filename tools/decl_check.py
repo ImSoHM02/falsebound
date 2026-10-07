@@ -202,7 +202,7 @@ def extract(args):
                     params.append(ch.get("type", {}).get("qualType", ""))
             has_body = any(ch.get("kind") == "CompoundStmt" for ch in node.get("inner", ()))
             funcs.append({"name": node["name"], "ret": ret, "params": params, "variadic": variadic,
-                          "noproto": noproto and not params, "body": has_body,
+                          "noproto": noproto and not params and not is_cpp, "body": has_body,
                           "file": top["file"], "line": top["line"]})
 
     for node in root.get("inner", ()):
@@ -308,6 +308,7 @@ def main():
     ap.add_argument("--define", action="append", default=[])
     ap.add_argument("--show", default="abc", help="classes to list in detail (default abc; add d for harmless ones)")
     ap.add_argument("--only", action="append", default=[], help="substring filter: show only functions whose name or any file matches")
+    ap.add_argument("--noproto", action="store_true", help="list declarations without a prototype in decomp C sources")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--json", help="write all mismatches to this JSON file")
     ap.add_argument("--all-sides", action="store_true",
@@ -346,7 +347,7 @@ def main():
                 failed.append((path, err))
                 continue
             for f in funcs:
-                key = (rel(f["file"]), f["line"])
+                key = (rel(f["file"]), f["line"], f["rawsig"])
                 f["file"] = key[0]
                 old = decls[f["name"]].get(key)
                 if old is None or (f["body"] and not old["body"]):
@@ -394,6 +395,12 @@ def main():
                     continue
                 results.append((res[0], res[1], name, truth, sig, rs, False))
 
+    # Declarations without a prototype in decomp C sources (`int f();`): rule 1 wants `(void)` or real parameters.
+    noproto = collections.defaultdict(list)
+    for name, recs in decls.items():
+        for r in recs.values():
+            if r["noproto"] and in_tree(r["file"]) and not r["file"].endswith(".cpp"):
+                noproto[name].append(f"{r['file']}:{r['line']}")
     counts = collections.Counter(r[0] for r in results)
     print(f"units scanned: {len(files) + (len(jobs) - len(files))}  functions: {len(decls)}  failed to parse: {len(failed)}")
     for p, e in failed:
@@ -402,6 +409,7 @@ def main():
                        ("c", "parameter count"), ("d", "harmless")):
         print(f"class {cls} ({label}): {counts.get(cls, 0)}")
     print(f"class i (implicit declaration): {len(implicit)} functions")
+    print(f"unprototyped declarations (int f();) in decomp C sources: {len(noproto)} functions")
 
     order = "abcd"
     for cls in order:
@@ -417,6 +425,10 @@ def main():
             print(f"    {kind}: {sig_text(truth['sig'])}   [{truth['file']}:{truth['line']}]  {truth['rawsig']}")
             shown = ", ".join(f"{r['file']}:{r['line']}" for r in rs[:4]) + (f" (+{len(rs) - 4})" if len(rs) > 4 else "")
             print(f"    declared:   {sig_text(sig)}   [{shown}]  {rs[0]['rawsig']}")
+    if args.noproto and noproto:
+        print("\n===== unprototyped declarations =====")
+        for name, locs in sorted(noproto.items()):
+            print(f"{name}: " + ", ".join(sorted(set(locs))[:4]))
     if implicit:
         print("\n===== class i =====")
         for name, locs in sorted(implicit.items()):
