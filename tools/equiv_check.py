@@ -412,7 +412,7 @@ class Analyzer:
                 if xo == 16:  # bclr
                     succ[pc] = [nxt] if (w >> 21 & 0x14) != 0x14 else []
                 elif xo == 528:  # bcctr: switch jump or tail call
-                    succ[pc] = "switch"
+                    succ[pc] = self.switch_targets(e, rel, pc, start, end) or "switch"
             if pc in succ:
                 for t in (succ[pc] if succ[pc] != "switch" else ()):
                     if start <= t < end:
@@ -424,6 +424,31 @@ class Analyzer:
         for t in jt:
             leaders.add(t)
         return sorted(leaders), succ, jt
+
+    @staticmethod
+    def switch_targets(e, rel, pc, start, end):
+        """Targets of the jump table that the switch at pc indexes: the table symbol was addressed
+        within the few preceding instructions."""
+        for q in range(pc - 4, max(start, pc - 64) - 1, -4):
+            r = rel.get(q) or rel.get(q + 2)
+            if not r or r[0] not in (R_PPC_ADDR16_LO, R_PPC_ADDR16_HA):
+                continue
+            s = e.syms[r[1]]
+            if s.shndx in (0, e.text) or s.shndx >= 0xFF00:
+                continue
+            cov = e.covering(s.shndx, s.value + r[2])
+            if cov is None or not e.is_jumptable(s.shndx, cov):
+                continue
+            rels = e.relocs.get(s.shndx, {})
+            out = []
+            for off in range(cov.value, cov.value + cov.size, 4):
+                x = rels.get(off)
+                if x:
+                    t = e.syms[x[1]].value + x[2]
+                    if start <= t < end:
+                        out.append(t)
+            return sorted(set(out))
+        return None
 
     @staticmethod
     def join(a, b):
