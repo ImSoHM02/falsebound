@@ -82,6 +82,7 @@ class Elf:
                 for i in range(s["size"] // 12):
                     off, info, add = struct.unpack(">IIi", d[s["off"] + i * 12:s["off"] + i * 12 + 12])
                     self.relocs[tgt][off] = (info & 0xFF, info >> 8, add)
+        self._jt = {}
         self.names = {s.name for s in self.syms if s.name}
         self.sec_index = {}
         for i, sc in enumerate(secs):
@@ -126,6 +127,22 @@ class Elf:
             if i < 0 or vals[i] < addr - 0x10000:
                 break
         return None
+
+    def is_jumptable(self, shndx, sym):
+        """A data symbol made of pointers into .text (a switch table)."""
+        key = (shndx, sym.value, sym.size)
+        r = self._jt.get(key)
+        if r is None:
+            rels = self.relocs.get(shndx, {})
+            n = tot = 0
+            for off in range(sym.value, sym.value + sym.size, 4):
+                tot += 1
+                x = rels.get(off)
+                if x and x[0] == R_PPC_ADDR32 and self.syms[x[1]].shndx == self.text:
+                    n += 1
+            r = tot > 0 and n == tot
+            self._jt[key] = r
+        return r
 
     def preceding(self, shndx, addr):
         """Nearest sized, named data symbol starting at or before addr (for accesses past a declared size)."""
@@ -252,6 +269,8 @@ def fmt_ref(k):
         return "local %s data" % k[1]
     if t == "ro":
         return "rodata[%s]" % k[1]
+    if t == "jt":
+        return "switch table of %d cases" % (k[1] // 4)
     return str(k)
 
 
@@ -299,6 +318,8 @@ class Analyzer:
         # compares equal. Otherwise fall back to names.
         cov = e.covering(shndx, addr) or e.preceding(shndx, addr)
         ref = self.ref
+        if cov is not None and e.is_jumptable(shndx, cov):
+            return ("jt", cov.size)
         if cov is not None and not ANON_RE.match(cov.name) and cov.name in self.o.names:
             return ("g", cov.name)
         if ref is not None:
@@ -802,9 +823,9 @@ def compare(T, C, te=None, ce=None):
     for sev, msg in notes:
         out.append((sev, "ref", msg))
     for k in miss:
-        out.append(("s" if k[0] == "ro" else "H", "ref", "reference missing in ours: %s" % fmt_ref(k)))
+        out.append(("s" if k[0] in ("ro", "jt") else "H", "ref", "reference missing in ours: %s" % fmt_ref(k)))
     for k in extra:
-        out.append(("s" if k[0] == "ro" else "H", "ref", "extra reference in ours: %s" % fmt_ref(k)))
+        out.append(("s" if k[0] in ("ro", "jt") else "H", "ref", "extra reference in ours: %s" % fmt_ref(k)))
     # 3. constants. Integer constants and field offsets share one pool: addi 12800 + disp 12 equals disp 12812.
     def nums(F):
         return {k[1] for k in F.consts if k[0] == "i"}, set(F.offsets)
@@ -845,6 +866,10 @@ def compare(T, C, te=None, ce=None):
     for nm in sorted(set(T.ops) | set(C.ops)):
         if (T.ops[nm] == 0) != (C.ops[nm] == 0):
             out.append(("s", "op", "operation %s: target %d, ours %d" % (nm, T.ops[nm], C.ops[nm])))
+    for nm in sorted(set(T.conds) | set(C.conds)):
+        tv, cv = T.conds[nm], C.conds[nm]
+        if abs(tv - cv) > max(2, 0.3 * max(tv, cv)):
+            out.append(("s", "cond", "branch condition class %s: target %d, ours %d" % (nm, tv, cv)))
     for nm, tv, cv in (("conditional branches", T.nbr, C.nbr), ("loops", T.nloop, C.nloop)):
         if abs(tv - cv) > max(2, 0.25 * max(tv, cv)):
             out.append(("s", "shape", "%s: target %d, ours %d" % (nm, tv, cv)))
@@ -866,6 +891,7 @@ def main():
     ap.add_argument("--only-matched", action="store_true", help="only the 100%% functions (validation of the tool)")
     ap.add_argument("--all-modules", action="store_true", help="include units outside game/ and sound/")
     ap.add_argument("-v", "--verbose", action="store_true", help="list OK functions and soft notes")
+    ap.add_argument("--notes", action="store_true", help="also list functions that only have soft notes")
     ap.add_argument("--strict", action="store_true", help="soft notes make a function WARN")
     ap.add_argument("--no-detail", action="store_true", help="only the summary table")
     args = ap.parse_args()
@@ -916,19 +942,20 @@ def main():
             hard = [d for d in diffs if d[0] == "H"]
             soft = [d for d in diffs if d[0] == "s"]
             warn = bool(hard) or (args.strict and bool(soft))
-            cnt["WARN" if warn else "OK"] += 1
-            if warn or args.verbose:
+            status = "WARN" if warn else ("NOTE" if soft else "OK")
+            cnt[status] += 1
+            if warn or args.verbose or (soft and args.notes):
                 if not args.no_detail:
-                    print("%s %s [%.1f%%]: %s" % (nm, name, pct, "WARN" if warn else "OK"))
+                    print("%s %s [%.1f%%]: %s" % (nm, name, pct, status))
                     for sev, cat, msg in hard + (soft if (args.verbose or args.strict) else []):
                         print("    %s %s" % (sev, msg))
         rows.append((nm, cnt))
         total.update(cnt)
     print()
-    print("%-34s %6s %6s %8s %8s" % ("unit", "OK", "WARN", "MISSING", "NO-SRC"))
-    for nm, c in rows:
-        print("%-34s %6d %6d %8d %8d" % (nm[5:], c["OK"], c["WARN"], c["MISSING"] + c["NOTARGET"], c["NO-SRC"]))
-    print("%-34s %6d %6d %8d %8d" % ("TOTAL", total["OK"], total["WARN"], total["MISSING"] + total["NOTARGET"], total["NO-SRC"]))
+    print("%-34s %6s %6s %6s %8s %8s" % ("unit", "OK", "NOTE", "WARN", "MISSING", "NO-SRC"))
+    for nm, c in rows + [("TOTAL", total)]:
+        print("%-34s %6d %6d %6d %8d %8d" % (nm[5:] if nm != "TOTAL" else nm, c["OK"], c["NOTE"], c["WARN"],
+                                           c["MISSING"] + c["NOTARGET"], c["NO-SRC"]))
 
 
 if __name__ == "__main__":
