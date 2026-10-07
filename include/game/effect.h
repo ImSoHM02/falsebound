@@ -98,7 +98,7 @@ s32 fn_800AE52C(s32 side, s32 mon);              /* ModelSlot of the monster (Ba
 void fn_800AE578(s32 flags);                     /* assign the model slots of the six monsters (flags & 0x10: slots 0..5, else the arena layout) */
 s32 fn_800AE5FC(s32 side);                       /* BattleSide.flag_b0, -1 for a bad side */
 s32 fn_800AE63C(s32 side, s32 value);            /* flag_b0 = (value == 1) */
-u8 fn_800AE69C(void);                            /* BattleState.unk415 */
+s32 fn_800AE69C(void);                          /* BattleState.unk415 */
 s32 fn_800AE6AC(s32 side);                       /* BattleSide.unk104 */
 s32 fn_800AE6DC(s32 side);                       /* BattleSide.army_slot, -1 for a bad side */
 s32 fn_800AE710(s32 side, s32 slot);             /* BattleSide.army_slot = slot (0..7) */

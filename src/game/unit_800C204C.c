@@ -447,8 +447,8 @@ void fn_800C8664(void)
                                 break;
                             }
                             case 0x1000:
-                                m->hint_view = 0;
                                 m->unk1457 = 0;
+                                m->hint_view = 0;
                                 m->unk1458 = 0xFF;
                                 m->unk1436 = 1 << m->cur;
                                 fn_800C9CF8();
@@ -462,103 +462,6 @@ void fn_800C8664(void)
                                 break;
                             case 0x200:
                                 fn_8009D660();
-                                fn_800CA714(0x9001);
-                                break;
-                            }
-                        } else {
-                            fn_800CA714(0x900A);
-                        }
-                        break;
-                    }
-                }
-                break;
-            }
-            case 1: {
-                CardMenuRow* row = lbl_8018C950[mode];
-                int k;
-
-                if (rep & 0xC0003) {
-                    int t = m->sel;
-                    int d = 1;
-
-                    if (rep & 0x40001) {
-                        d = -1;
-                    }
-                    t += d;
-                    t += 3;
-                    m->sel = t % 3;
-                    fn_800CA714(0x9006);
-                } else if (rep & 0x60) {
-                    int t = m->unk1443;
-                    int d = 1;
-
-                    if (rep & 0x40) {
-                        d = -1;
-                    }
-                    t += d;
-                    t += 3;
-                    m->unk1443 = t % 3;
-                    fn_800CA714(0x9004);
-                } else {
-                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
-                        if (row->name == NULL || !(trig & row->mask)) {
-                            continue;
-                        }
-                        if (row->enabled) {
-                            switch (row->mask) {
-                            case 0x100:
-                                m->mode[0] = 2;
-                                fn_800CA714(0x9002);
-                                break;
-                            case 0x200:
-                                m->unit_view = 0;
-                                m->mode[0] = 0;
-                                fn_800CA714(0x9001);
-                                break;
-                            }
-                        } else {
-                            fn_800CA714(0x900A);
-                        }
-                        break;
-                    }
-                }
-                break;
-            }
-            case 2: {
-                CardMenuRow* row = lbl_8018C950[mode];
-                int k;
-
-                if (rep & 0x3000C) {
-                    int t = m->unk144C;
-                    int d = 1;
-
-                    if (rep & 0x10008) {
-                        d = -1;
-                    }
-                    t += d;
-                    t += 3;
-                    m->unk144C = t % 3;
-                    fn_800CA714(0x9006);
-                } else if (rep & 0x60) {
-                    int t = m->unk1443;
-                    int d = 1;
-
-                    if (rep & 0x40) {
-                        d = -1;
-                    }
-                    t += d;
-                    t += 3;
-                    m->unk1443 = t % 3;
-                    fn_800CA714(0x9004);
-                } else {
-                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
-                        if (row->name == NULL || !(trig & row->mask)) {
-                            continue;
-                        }
-                        if (row->enabled) {
-                            switch (row->mask) {
-                            case 0x200:
-                                m->mode[0] = 1;
                                 fn_800CA714(0x9001);
                                 break;
                             }
@@ -660,7 +563,7 @@ void fn_800C8664(void)
                         m->unk1449 = t < 0x37 ? t : 0x37;
                     }
                     if (m->unk1449 != old) {
-                        fn_800CA714(0x9006);
+                        fn_800CA714(0x9004);
                     }
                 } else if (rep & 0xF) {
                     int x = m->unk144A;
@@ -669,10 +572,18 @@ void fn_800C8664(void)
                     int dy = 0;
 
                     if (rep & 3) {
-                        dx = (rep & 1) ? -1 : 1;
+                        if (rep & 1) {
+                            dx = -1;
+                        } else {
+                            dx = 1;
+                        }
                     }
                     if (rep & 0xC) {
-                        dy = (rep & 8) ? -1 : 1;
+                        if (rep & 8) {
+                            dy = -1;
+                        } else {
+                            dy = 1;
+                        }
                     }
                     if (dx != 0 && dy != 0) {
                         x += dx;
@@ -741,6 +652,103 @@ void fn_800C8664(void)
                                 break;
                             case 0x200:
                                 m->mode[0] = 3;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 1: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0xC0003) {
+                    int t = m->sel;
+                    int d = 1;
+
+                    if (rep & 0x40001) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->sel = t % 3;
+                    fn_800CA714(0x9006);
+                } else if (rep & 0x60) {
+                    int t = m->unk1443;
+                    int d = 1;
+
+                    if (rep & 0x40) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk1443 = t % 3;
+                    fn_800CA714(0x9004);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x100:
+                                m->mode[0] = 2;
+                                fn_800CA714(0x9002);
+                                break;
+                            case 0x200:
+                                m->unit_view = 0;
+                                m->mode[0] = 0;
+                                fn_800CA714(0x9001);
+                                break;
+                            }
+                        } else {
+                            fn_800CA714(0x900A);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+            case 2: {
+                CardMenuRow* row = lbl_8018C950[mode];
+                int k;
+
+                if (rep & 0x3000C) {
+                    int t = m->unk144C;
+                    int d = 1;
+
+                    if (rep & 0x10008) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk144C = t % 3;
+                    fn_800CA714(0x9006);
+                } else if (rep & 0x60) {
+                    int t = m->unk1443;
+                    int d = 1;
+
+                    if (rep & 0x40) {
+                        d = -1;
+                    }
+                    t += d;
+                    t += 3;
+                    m->unk1443 = t % 3;
+                    fn_800CA714(0x9004);
+                } else {
+                    for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
+                        if (row->name == NULL || !(trig & row->mask)) {
+                            continue;
+                        }
+                        if (row->enabled) {
+                            switch (row->mask) {
+                            case 0x200:
+                                m->mode[0] = 1;
                                 fn_800CA714(0x9001);
                                 break;
                             }
@@ -856,7 +864,7 @@ void fn_800C8664(void)
                         m->unk144E = CARD_MIN(m->unk144E + 0xF, CARD_MAX0(fn_800A6F54() - 0xF));
                     }
                     if (m->unk144E != old) {
-                        fn_800CA714(0x9006);
+                        fn_800CA714(0x9004);
                     }
                 } else if (rep & 0xC) {
                     int r = m->unk1450;
