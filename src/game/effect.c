@@ -117,6 +117,111 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800BAD14 */
+s32 fn_800BAD14(s32 op, s32 a, s32 b)
+{
+    switch (op) {
+    case 0:
+        return a < b;
+    case 1:
+        return a <= b;
+    case 2:
+        return a == b;
+    case 3:
+        return a != b;
+    case 4:
+        return b <= a;
+    case 5:
+        return b < a;
+    case 6:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/* @fn fn_800BABB8 */
+s32 fn_800BABB8(s32 side, s32 mon, s32 mode, s32 mask)
+{
+    s32 bit;
+    s32 tside;
+
+    if (mask == 0) {
+        return 0;
+    }
+    switch (mode) {
+    case 0:
+        if ((s32) (2.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
+            bit = (1 << mon) << (side * 8);
+            if (mask & bit) {
+                return bit;
+            }
+        }
+    case 3:
+        tside = side ^ 1;
+        if (mode == 0) {
+            tside = side;
+        }
+        do {
+            bit = (1 << (s32) (3.0f * ((f32) HSD_Rand() / 65536.0f))) << (tside * 8);
+        } while ((mask & bit) == 0);
+        return bit;
+    default:
+        return mask;
+    }
+}
+
+/* @fn fn_800BAA78 */
+void fn_800BAA78(s32 side)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 s;
+    s32 m;
+    s32 mask;
+    s32 sh;
+    BattleSide* bs = &b->side[side];
+    s32 lead_exp;
+    s32 flag = 0;
+    s32 count = 0;
+    s32 total = 0;
+    s32 diff;
+    ArmySlotMonster* lead;
+    BattleMonster* bm;
+
+    if (bs->unkD5 != 0) {
+        lead = bs->monster[bs->unkD6].slot;
+        if (lead != NULL) {
+            if (lead->stats.hp == 0) {
+                flag = 1;
+            }
+            sh = side * 8;
+            lead_exp = lead->stats.exp;
+            fn_800C0CF4(0, 0xFF << sh);
+            mask = bs->unkD5 << sh;
+            while (fn_800AE47C(&mask, &s, &m) != 0) {
+                bm = &b->side[s].monster[m];
+                if (bm->slot != NULL) {
+                    if (flag != 0) {
+                        bm->slot->stats.hp = 0;
+                    }
+                    count++;
+                    total += bm->slot->stats.exp;
+                }
+            }
+            if (count != 0) {
+                diff = lead_exp - total / count;
+                if (diff > 0) {
+                    diff = diff / count;
+                    mask = bs->unkD5 << sh;
+                    while (fn_800AE47C(&mask, &s, &m) != 0) {
+                        fn_800BA474(s, m, diff);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /* @fn fn_800BA728 */
 /* The affinity value aff[i] of dst moves towards the one of src by step, but not past it (the original expanded this inline six times). */
 #define BOND_MOVE(dst, src, i, step)                          \

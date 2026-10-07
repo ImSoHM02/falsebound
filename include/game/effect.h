@@ -222,5 +222,8 @@ s32 fn_800BA594(s32 side, s32 mon); /* recompute the monster's roster record at 
 s32 fn_800BA5F4(s32 side); /* fn_800BA11C on the marshal's experience */
 void fn_800BA658(s32 side, s32 add); /* add to the marshal's experience in the army slot, capped at 0xFFFF */
 s32 fn_800BA6C4(s32 side); /* recompute the marshal record at its displayed experience (fn_800A5A08) */
+void fn_800BAA78(s32 side); /* experience catch-up: the monsters listed in BattleSide.unkD5 get experience to reach the lead monster's (BattleSide.unkD6), via fn_800BA474; they all drop to 0 hp if the lead is defeated */
+s32 fn_800BABB8(s32 side, s32 mon, s32 mode, s32 mask); /* pick one target out of mask: mode 0 = the monster itself half the time, else a random monster of the same side; 3 = a random monster of the other side; other modes return mask unchanged; 0 if mask is empty */
+s32 fn_800BAD14(s32 op, s32 a, s32 b); /* comparison selected by op: 0 <, 1 <=, 2 ==, 3 !=, 4 >=, 5 >, 6 always */
 
 #endif /* GAME_EFFECT_H */
