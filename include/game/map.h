@@ -240,6 +240,22 @@ GAME_STATIC_ASSERT(assert_sizeof_MapEffects, sizeof(MapEffects) == 0x2A74 - 0x12
 GAME_STATIC_ASSERT(assert_MapEffects_dust, GAME_OFFSETOF(MapEffects, dust) == 0x2714 - 0x1248);
 GAME_STATIC_ASSERT(assert_MapEffects_dust_rots, GAME_OFFSETOF(MapEffects, dust_rots) == 0x2774 - 0x1248);
 
+/* A message window of the map screen (fn_80014D94, fn_80015464): 0x20 bytes, a fading rectangle with texts. */
+typedef struct MapPopup {
+    /* 0x00 */ u32 flags;   /* bit 0 active, bit 14 fade in, bit 15 fade out */
+    /* 0x04 */ s32 timer;   /* frames since it opened */
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 y;
+    /* 0x10 */ s32 w;
+    /* 0x14 */ s32 h;
+    /* 0x18 */ u8 mode;     /* which text page */
+    /* 0x19 */ u8 alpha;
+    /* 0x1A */ u16 value;   /* an amount (gold) or a count */
+    /* 0x1C */ u8 id[3];    /* skill ids, or a skill id, pad and a unit index */
+    /* 0x1F */ u8 pad1F;
+} MapPopup;
+GAME_STATIC_ASSERT(assert_sizeof_MapPopup, sizeof(MapPopup) == 0x20);
+
 /*
  * Core of the map scene state (the identified head of the object at
  * 0x8018E280). Fields past 0x100 are HUD widgets and scratch data, see the
@@ -301,7 +317,8 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x0AD */ u8 unkAD[0x5B0 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
     /* 0x5F4 */ u32 radar_draw_count;
     /* 0x5F8 */ u8 radar_alpha;
@@ -492,7 +509,9 @@ typedef struct ScriptCmd {
 typedef struct MissionScript {
     /* 0x000 */ ScriptHeader header;
     /* 0x011 */ ScriptNode node[MAP_NODE_COUNT];
-    /* 0x099 */ u8 pad99[0xF];
+    /* 0x099 */ u8 pad99[3];
+    /* 0x09C */ u16 win_msg[3];       /* message ids of the victory conditions, 0xFFFF = unused (fn_80014D94) */
+    /* 0x0A2 */ u16 lose_msg[3];      /* the defeat conditions */
     /* 0x0A8 */ ScriptPlacement placement[MAP_SIDES * MAP_UNITS_PER_SIDE];
     /* 0x128 */ u8 pad128[8];
     /* 0x130 */ ScriptCmd cmd[0x400];
