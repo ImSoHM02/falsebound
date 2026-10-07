@@ -10,17 +10,27 @@
 /*
  * The alpha of fn_800ACB0C / fn_800ABB84 / fn_800AC410 is an int in their definitions (unit_800A9AB8.h); it is declared u8
  * here because the original call sites pass the byte without re-extending it (an int prototype adds a clrlwi per call).
- * The value is 0..255 either way, so the call is ABI-safe. fn_800AC410 takes the alpha second, not last.
+ * fn_800AC410 takes the alpha second, not last. On PC the int prototypes are used: x64 doesn't extend a u8
+ * argument, so the callee would read undefined upper bits of the register.
  */
 GameTexImage** fn_8008FC84(u8 group, u8 index, int sub);
+#ifdef TARGET_PC
+void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
+void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, int alpha);
+#else
 void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
+#endif
 void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h);
 u32 fn_8009D960(void);
 SkillDef* fn_800A5660(int id);
 Formation* fn_800A6A88(int side, int formation);
 void fn_800ABB5C(int id, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
+#ifdef TARGET_PC
+int fn_800AC410(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
+#else
 int fn_800AC410(int flags, u8 alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
+#endif
 
 /* .data: the pulse level of the two status windows (starts at the full 0x80). */
 u8 lbl_80182328 = 0x80;
