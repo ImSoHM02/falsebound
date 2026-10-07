@@ -303,15 +303,27 @@ typedef struct MapScene {
     /* 0x0AC */ u8 engage_target;
     /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of a HUD widget: bit 0 active, bit 14 */
-    /* 0x5F4 */ u8 unk5F4[0x985 - 0x5F4];
+    /* 0x5F4 */ u8 unk5F4[0x978 - 0x5F4];
+    /* 0x978 */ u32 info_state;    /* animation bits of the unit info window (bit 14 fade in, 15 fade out, 19 set up the frame) */
+    /* 0x97C */ u32 info_timer;    /* frames left of the switch to the skill page (fn_8000EEA4, phase 0xE) */
+    /* 0x980 */ u32 info_flags;    /* bits 0..2: skill rows marked as used */
+    /* 0x984 */ u8 info_kind;      /* 2 = skill page */
     /* 0x985 */ u8 tip_mon;        /* monster (0..2, mapped by fn_8002CD64) the info box describes */
     /* 0x986 */ u8 tip_skill;      /* skill or trait row of that monster */
-    /* 0x987 */ u8 unk987[2];
+    /* 0x987 */ u8 info_mon;
+    /* 0x988 */ u8 info_alpha;     /* alpha of the unit info window */
     /* 0x989 */ u8 tip_alpha;      /* alpha of the info box (fn_8000E704), faded in and out */
-    /* 0x98A */ u8 unk98A[0x99C - 0x98A];
+    /* 0x98A */ u8 info_alpha_b;   /* blink alpha of the skill row marks */
+    /* 0x98B */ u8 unk98B;
+    /* 0x98C */ s32 info_x;        /* rectangle of the unit info window */
+    /* 0x990 */ s32 info_y;
+    /* 0x994 */ s32 info_w;
+    /* 0x998 */ s32 info_h;
     /* 0x99C */ s32 tip_x;         /* position of the info box text */
     /* 0x9A0 */ s32 tip_y;
-    /* 0x9A4 */ u8 unk9A4[0xC34 - 0x9A4];
+    /* 0x9A4 */ u8 unk9A4[8];
+    /* 0x9AC */ HudFrame info_cursor; /* selection frame of the unit info window */
+    /* 0xA58 */ u8 unkA58[0xC34 - 0xA58];
     /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
     /* 0xC38 */ u32 unkC38;
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (fn_80008D10 counts them) */

@@ -30,7 +30,7 @@ MapCamera lbl_80195D2C;
 u8 lbl_801958A8[0x484];                              /* MapNode[8] and the script layout */
 MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE];
 u32 lbl_80190DA4;
-u8 lbl_80190CF4[0xB0];
+HudPanel lbl_80190CF4[2];                         /* the two menu panels the unit info window flips between (HudPanel, 0x58 bytes each) */
 MapScene lbl_8018E280;
 
 static void clamp_push(MapUnit* u);
@@ -48,6 +48,189 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 #define MENU_NODE(base) ((MapNode*) (base)->data)
 
 /* @@NEXT_BATCH_ABOVE@@ */
+
+/* The unit info window of the map (opened on a unit): the unit page with its monsters, the skill rows
+ * with their uses, the frame and the info box (fn_8000E704). Phases 0xB..0x16 select what is shown. */
+void fn_8000EEA4(void)
+{
+    MapScene* g = &g_map;
+    GXColor col = { 0x80, 0x80, 0x80, 0 };
+    GXColor icon_col = { 0x80, 0x80, 0x80, 0 };
+    u32 frame;
+    ArmySlot* a;
+    HudMonView* mv;
+    int mon;
+    int page;
+    u8 i;
+    int y;
+    int x;
+
+    frame = fn_8009D960();
+    if (TestBit(g->info_state, 14) && fn_8002CC58(&g->info_alpha, 0x80, 0x20) == 0) {
+        g->info_state &= ~0x4000;
+        g->unk8--;
+        g->info_state |= 0x80000;
+    }
+    if (TestBit(g->info_state, 15) && fn_8002CBC8(&g->info_alpha, 0, 0x20) == 0) {
+        g->info_state &= ~0x8000;
+        g->info_state &= ~1;
+        g->unk8--;
+    }
+    if (TestBit(g->info_state, 19)) {
+        fn_80029CB4(&g->info_cursor, g->info_x + 0x66, g->info_y + 0x14E, 0x4C, 0x4C);
+        g->info_cursor.trail.blend = 1;
+        g->info_cursor.trail.color.a = 0;
+        g->info_state &= ~0x80000;
+    }
+    fn_800A7124(g_map_units[g->unk30][g->unk31].unk1A);
+    a = fn_800A69F4(g->unk30, g->unk31, -1, 0);
+    if (g->phase == 0xE) {
+        if (g->info_timer != 0) {
+            g->info_timer--;
+        }
+        if (g->info_timer == 0) {
+            fn_800CA714(0x9001);
+            g->info_cursor.flags |= 2;
+            g->info_cursor.ix = g->info_cursor.jx;
+            g->info_cursor.iy = g->info_cursor.jy;
+            g->info_cursor.iw = g->info_cursor.jw;
+            g->info_cursor.ih = g->info_cursor.jh;
+            g->unk8++;
+            g->info_flags = 0;
+            lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+            g->phase = 0xC;
+        }
+    }
+    if (g->phase >= 0xB) {
+        if (g->tip_mon == 0) {
+            mon = 1;
+        } else if (g->tip_mon == 1) {
+            mon = 0;
+        } else {
+            mon = g->tip_mon;
+        }
+    } else {
+        mon = 3;
+    }
+    if ((u32) (g->phase - 0xC) <= 1U || g->phase == 0xE) {
+        if (g->info_kind == 2) {
+            page = 3;
+        }
+    } else {
+        page = g->info_kind;
+    }
+    if (g->phase == 0xD || g->phase == 0xE) {
+        fn_800293D0(a, g->info_x, g->info_y, fn_8002CD64(g->info_mon), page, g->info_alpha);
+    } else {
+        fn_800293D0(a, g->info_x, g->info_y, mon, page, g->info_alpha);
+    }
+    if (page == 3) {
+        col.a = g->info_alpha;
+        icon_col.a = g->info_alpha;
+        i = 0;
+        y = 0;
+        mv = (HudMonView*) ((u8*) a + mon * 0x24);
+        do {
+            if (mv->m.stats.skill[i].id != 0xFF) {
+                if (TestBit(g->info_flags, i)) {
+                    col.r = 0x40;
+                    col.g = 0x80;
+                    col.b = 0x40;
+                } else {
+                    int ok = fn_80009274(g->unk31, g->tip_mon, i);
+                    if (ok == 0) {
+                        col.b = col.g = col.r = 0x40;
+                    } else {
+                        col.b = col.g = col.r = 0x80;
+                    }
+                }
+                fn_800ABB5C(fn_8002B6D0(mv->m.stats.skill[i].id), &col, (f32) (g->info_x + 0x14), (f32) (g->info_y + y + 0xFE), 24.0f, 24.0f);
+                if (fn_8002B6D0(mv->m.stats.skill[i].id) == 0x41 || fn_8002B6D0(mv->m.stats.skill[i].id) == 0x43) {
+                    fn_800AC2F0(0, &col, "%d", (f32) (g->info_x + 0x20), (f32) (g->info_y + y + 0xF8), 18.0f, 18.0f, 4.0f,
+                                mv->m.stats.skill[i].uses);
+                } else {
+                    fn_800AC2F0(0, &col, "\x81\x7C", (f32) (g->info_x + 0x20), (f32) (g->info_y + y + 0xF8), 18.0f, 18.0f, 4.0f);
+                }
+                fn_8002C8CC(g->info_x + 0x38, g->info_y + y + 0xF2, 9, 0x18, &col, mv->m.stats.skill[i].id + 0x552);
+            }
+            i++;
+            y += 0x1C;
+        } while (i < 3);
+        if (frame % 30 > 0xF) {
+            fn_8002CBC8(&g->info_alpha_b, 0x40, 5);
+        } else {
+            fn_8002CC58(&g->info_alpha_b, 0x80, 5);
+        }
+        i = 0;
+        x = 0;
+        do {
+            fn_80026BBC(2, 1, ((u8*) a)[fn_8002CD64(i) * 0x24 + 0x32], g->info_x + x + 0xD, g->info_y + (g->info_h - 0x76), 0x50, 0x50,
+                        &icon_col);
+            i++;
+            x += 0x57;
+        } while (i < 3);
+    }
+    fn_8000E704();
+    if (g->phase == 0xB || g->phase == 0xD) {
+        fn_80026D88(1, g->info_x + 0xD, g->info_y + (g->info_h - 0x76), 0xFE, 0x50, g->info_alpha);
+    }
+    if (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16) {
+        fn_80026D88(0, g->info_x + 8, g->info_y + 0xF2, 0x18, 0x50, g->info_alpha);
+    }
+    if (TestBit(g->info_cursor.flags, 1)) {
+        if (g->phase == 0xB) {
+            g->info_cursor.jw = 0x4C;
+            g->info_cursor.jy = g->info_y + 0x14E;
+            g->info_cursor.jx = g->info_x + g->tip_mon * 0x57 + 0xF;
+            g->info_cursor.jh = 0x4C;
+        }
+        if (g->phase == 0xC) {
+            g->info_cursor.jw = 0x108;
+            g->info_cursor.jx = g->info_x + 8;
+            g->info_cursor.jy = g->info_y + g->tip_skill * 0x1C + 0xF2;
+            g->info_cursor.jh = 0x18;
+        }
+        if (g->phase == 0xD) {
+            g->info_cursor.jw = 0x4C;
+            g->info_cursor.jy = g->info_y + 0x14E;
+            g->info_cursor.jx = g->info_x + g->info_mon * 0x57 + 0xF;
+            g->info_cursor.jh = 0x4C;
+        }
+        if (g->phase == 0x15) {
+            g->info_cursor.jw = 0x108;
+            g->info_cursor.jx = g->info_x + 8;
+            g->info_cursor.jy = g->info_y + g->tip_skill * 0x1C + 0xF2;
+            g->info_cursor.jh = 0x18;
+        }
+        if (g->phase == 0x16) {
+            g->info_cursor.jw = 0x108;
+            g->info_cursor.jx = g->info_x + 8;
+            g->info_cursor.jy = g->info_y + g->tip_skill * 0x1C + 0xF2;
+            g->info_cursor.jh = 0x18;
+        }
+        if (fn_800088DC(&g->info_cursor) == 0) {
+            g->info_cursor.flags &= ~2;
+            g->unk8--;
+        }
+    } else if (g->phase == 0xB || (u32) (g->phase - 0xC) <= 1U || (u32) (g->phase - 0x14) <= 1U || g->phase == 0x16) {
+        fn_8002CC58(&g->info_cursor.trail.color.a, 0x80, 0x10);
+    } else {
+        fn_8002CBC8(&g->info_cursor.trail.color.a, 0, 0x10);
+    }
+    if (g->unk30 == 0) {
+        g->info_cursor.trail.color.r = 0x10;
+        g->info_cursor.trail.color.g = 0x80;
+        g->info_cursor.trail.color.b = 0x10;
+    } else if (g->unk30 == 1) {
+        g->info_cursor.trail.color.r = 0x80;
+        g->info_cursor.trail.color.g = 0x10;
+        g->info_cursor.trail.color.b = 0x10;
+    }
+    if (g->info_cursor.trail.color.a > g->info_alpha) {
+        g->info_cursor.trail.color.a = g->info_alpha;
+    }
+    fn_80029C1C(&g->info_cursor);
+}
 
 /* The info box of the hovered unit: the marshal ability (phase 0xA), a monster skill (0xC), a monster trait
  * (0x15) and the two attribute lines of a monster (0x16). The box fades out when the row has nothing to show. */
@@ -1620,7 +1803,7 @@ int fn_80008C50(u8 mon)
     return 0;
 }
 
-u32 fn_800088DC(HudFrame* f)
+int fn_800088DC(HudFrame* f)
 {
     int n;
     f32 dx;
