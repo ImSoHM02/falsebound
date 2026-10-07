@@ -59,7 +59,7 @@ int fn_800DF684(int bank, int sound);
 int fn_800DF6F8(int bank, int sound);
 int fn_800DFC90(int stream, int id, int code, u32 flags);
 void fn_800DFD28(void);
-void fn_800DFEC8(u16 id, int path, int key, int offset, int slot, u32 mask, u32 flags, int fade, int a14, int a18, int a1C,
+void fn_800DFEC8(u16 id, int path, int key, int offset, int slot, u32 mask, u32 flags, u32 fade, int a14, int a18, int a1C,
                 int a20, int a24, u32 req_flags);
 
 /* other driver units */

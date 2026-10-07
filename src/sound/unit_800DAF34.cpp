@@ -445,10 +445,11 @@ int fn_800DBE44(u32 priority)
     int i;
 
     for (i = 0; i < 64; i++) {
-        if (g_sd->voice[i].vpb == vpb) {
-            g_sd->voice[i].vpb = 0;
-            g_sd->voice[i].flags = 0;
-            g_sd->voice[i].state = 0;
+        SndState* b = (SndState*)((char*)g_sd + i * 0x40);
+        if (b->voice[0].vpb == vpb) {
+            b->voice[0].vpb = 0;
+            b->voice[0].flags = 0;
+            b->voice[0].state = 0;
         }
     }
     if (i == 64) {

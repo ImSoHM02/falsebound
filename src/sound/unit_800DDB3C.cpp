@@ -6,7 +6,7 @@
 extern "C" {
 
 // 0x800DFEC8: queue a stream start request, or retarget the stream when it already plays the same sound
-void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u32 flags, int fade, int delay, int a18, int a1C,
+void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u32 flags, u32 fade, int delay, int a18, int a1C,
                  int vol1, int vol2, u32 kind)
 {
     SndStreamReq* rq = &g_sd->req[stream];
@@ -16,13 +16,13 @@ void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u3
 
     if (rq->pending == 0 && st->key == key) {
         if (kind & 0x40000000) {
-            SndFade* f = st->fade;
+            char* q = (char*)st;
             for (j = 0; j < 3; j++) {
-                if (f->cmd & 0x2000) {
+                if (((SndStream*)q)->fade[0].cmd & 0x2000) {
                     fn_800DE6C8(mask, j, a18, a1C, 0x1000, 1);
                     found = 1;
                 }
-                f++;
+                q += 0x1C;
             }
             if (found == 0) {
                 if (delay != 0) {
@@ -114,11 +114,11 @@ int fn_800DFC90(int stream, int id, int code, u32 flags)
     if (g_sd->ev_head == next) {
         return 0;
     }
+    s = &g_sd->stream[stream];
     e = &g_sd->event[tail];
     e->stream = stream;
     e->id = id;
     e->code = code;
-    s = &g_sd->stream[stream];
     e->flags = flags;
     e->serial = s->f3C;
     s->f3C = (s->f3C + 1) % s->f30;
@@ -278,17 +278,16 @@ int fn_800DF6F8(int bank, int sound)
 // 0x800DF684: start the sound of stream bank `bank` unless its format cannot be streamed
 int fn_800DF684(int bank, int sound)
 {
-    switch (g_sd->stream_bank[bank].sound[sound].format) {
-    case 0:
+    u16 format = g_sd->stream_bank[bank].sound[sound].format;
+
+    if (format == 0) {
         if (fn_800DF6F8(bank, sound) == 0) {
             return 0;
         }
-    default:
-        return 1;
-    case 25:
-    case 10:
+    } else if (format == 25 || format == 10) {
         return 0;
     }
+    return 1;
 }
 
 // 0x800DEC70: run one sound script (a -1 terminated list of commands) for event `id`
@@ -658,9 +657,9 @@ int fn_800DE948(u32 mask, int slot, int volume)
 // 0x800DE6C8: start a fade of slot `slot` of the selected streams to `volume` over `time`; mode 1 linear, 2 timed
 int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
 {
-    int en = OSDisableInterrupts();
     int ok = 1;
     int i;
+    int en = OSDisableInterrupts();
 
     if (mask == -1) {
         mask = 0;
@@ -685,9 +684,8 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
         int steps = time / 5;
         for (i = 0; i < 6; i++) {
             if (mask & 1) {
-                SndStream* s = &g_sd->stream[i];
-                if (s->flags != 0) {
-                    SndFade* f = &s->fade[slot];
+                if (g_sd->stream[i].flags != 0) {
+                    SndFade* f = &g_sd->stream[i].fade[slot];
                     f->cmd &= ~0xF000;
                     f->cmd |= c;
                     f->target = volume;

@@ -122,10 +122,10 @@ typedef struct SndStream {
     /* 0x20 */ s32 voice[2];   /* indices into the voice table, -1 none */
     /* 0x28 */ s32 aram_addr;
     /* 0x2C */ s32 aram_size;
-    /* 0x30 */ s32 f30;
+    /* 0x30 */ u32 f30;
     /* 0x34 */ s32 f34;
     /* 0x38 */ s32 f38;
-    /* 0x3C */ s32 f3C;
+    /* 0x3C */ u32 f3C;
     /* 0x40 */ SndFade fade[3];
     /* 0x94 */ u32 pitch_flags;
     /* 0x98 */ s32 pitch;     /* sample rate */
@@ -163,7 +163,8 @@ typedef struct SndGroup {
 
 /* A stream request waiting for its stream to become free (0x30 bytes). */
 typedef struct SndStreamReq {
-    /* 0x00 */ u32 id;
+    /* 0x00 */ u16 id;
+    /* 0x02 */ u16 pad02;
     /* 0x04 */ s32 path;
     /* 0x08 */ s32 key;
     /* 0x0C */ s32 f0C;
