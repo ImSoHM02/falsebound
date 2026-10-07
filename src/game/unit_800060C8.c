@@ -68,6 +68,7 @@ static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 /* @@BLOCK_80024008@@ fn_80024008..fn_80025724 and their file-scope helpers go below this line, highest address first. */
 
 #include <game/unit_8009C110.h>
+#include <game/fog.h>
 void fn_8001CFEC(void);
 void fn_8002066C(void);
 void fn_8001C97C(void);
@@ -81,22 +82,425 @@ void fn_800240F0(void);
 void fn_800240F4(void);
 void fn_8002478C(void);
 void fn_80025174(void);
+void fn_80025724(int resume);
+void fn_8001C464(void);
+void fn_8001B968(void);
 
 /* A transform record or field of the map scene / a unit seen at a byte offset. */
 #define XFORM_4008(p, off) ((HudXform*) ((u8*) (p) + (off)))
 #define F32_4008(p, off) (*(f32*) ((u8*) (p) + (off)))
+#define U8_4008(p, off) (*(u8*) ((u8*) (p) + (off)))
+#define U32_4008(p, off) (*(u32*) ((u8*) (p) + (off)))
+
+/* Places the unit and base models (the same loop runs on a fresh entry and on every resume). */
+#define PLACE_MODELS_4008 \
+    for (side = 0; side < 3; side++) { \
+        for (i = 0; i < 8; i++) { \
+            if (side == 2) { \
+                fn_80096FB8(i + 0x1E, 1); \
+                fn_80095C74(i + 0x1E, &g_map_units[2][i].pos); \
+                fn_80095B90(i + 0x1E, (Vec*) &g_map_units[2][i].unk38); \
+            } else if (TestBit(g_map_units[side][i].flags, 0)) { \
+                fn_80096FB8(side * 8 + i, 1); \
+                fn_80095C74(side * 8 + i, &g_map_units[side][i].pos); \
+                g_map_units[side][i].heading = atan2(g_map_units[side][i].vel_x, g_map_units[side][i].vel_z); \
+                fn_80095B90(side * 8 + i, (Vec*) &g_map_units[side][i].unk38); \
+            } else { \
+                fn_80096FB8(side * 8 + i, 0); \
+            } \
+        } \
+    }
+
+/* Scene enter hook of the map scene: resume is 0 on a fresh entry (sets up the whole scene) and nonzero when the scene is entered again from
+ * a pushed scene (battle, menu); in both cases the models and the lighting are placed again. */
+void fn_80025724(int resume)
+{
+    char buf[24];
+    Vec scale_a = { 2.0f, 2.0f, 2.0f };
+    Vec scale_b = { 2.0f, 3.0f, 2.0f };
+    MapScene* g = &g_map;
+    HubScript* ctx;
+    MissionScript* script;
+    int side;
+    int i;
+    int k;
+    int idx;
+    int t;
+    int start_total;
+    int end_total;
+    f32 radius;
+    int ang;
+
+    ctx = fn_8002F1CC();
+    script = fn_8002B848();
+    g->story = fn_800A7218();
+    g->mission = fn_800A71DC();
+    g->unk24 = fn_800A523C();
+    g->stage = fn_8009E22C(6);
+    fn_8008FD14(2, 0);
+    fn_8009005C(2, 0, g->stage);
+    if (!(fn_800A6DAC() & 2) && g->mode != 9) {
+        g->mode = 3;
+        sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
+        fn_80092884(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
+        sprintf(buf, "map%003dW.dat", g->stage);
+        fn_80092884(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
+        fn_80092884(0x40000000, "dbg.lsc", fn_8002B848(), -1, (DvdRequestCallback) fn_8001AE84, 0);
+    }
+    if (g->mode == 9) {
+        sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
+        fn_80092884(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
+        sprintf(buf, "map%003dW.dat", g->stage);
+        fn_80092884(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
+        if (!(fn_800A6DAC() & 2)) {
+            fn_80092884(0x40000000, "dbg.lsc", fn_8002B848(), -1, NULL, 0);
+        } else {
+            if (g->story == 0) {
+                sprintf(buf, "y%02d.lsc", g->mission + 1);
+            } else if (g->story == 1) {
+                sprintf(buf, "s%02d.lsc", g->mission + 1);
+            } else if (g->story == 2) {
+                sprintf(buf, "j%02d.lsc", g->mission + 1);
+            }
+            fn_80092884(0x40000000, buf, fn_8002B848(), -1, NULL, 0);
+        }
+    }
+    if (resume == 0) {
+        g->flags = 0;
+        g->unk44 = 0;
+        g->unk8 = 0;
+        g->unk4 = 0;
+        g->phase = 0;
+        g->hover_count = 0;
+        g->hover_unit = 0;
+        g->hover_side = 0;
+        g->prev_count = 0;
+        g->prev_unit = 0;
+        g->prev_side = 0;
+        if (!(fn_800A6DAC() & 2)) {
+            t = fn_8009E22C(7);
+            if (t == 3) {
+                g->mode = 0x3E7;
+                g->flags2 |= 1;
+            } else {
+                g->flags2 &= ~1;
+            }
+            g->day = 0;
+            if (t == 0) {
+                g->hour = 7;
+            } else if (t == 1) {
+                g->hour = 0x11;
+            } else if (t == 2) {
+                g->hour = 0x13;
+            } else if (t == 3) {
+                g->hour = 0xC;
+            }
+            g->minute = 0;
+            g->second = 0;
+            g->time_total = 0x3E8;
+            g->time_left = 0x3E8;
+            g->gold = 0x1662;
+        } else {
+            for (k = 0; k < 16; k++) {
+                ctx->flag[k] = 0;
+            }
+            g->day = script->header.start_day;
+            g->hour = script->header.start_hour;
+            g->minute = script->header.start_minute;
+            g->second = 0;
+            g->end_day = script->header.end_day;
+            g->end_hour = script->header.end_hour;
+            g->end_minute = script->header.end_minute;
+            start_total = g->day * 0xA8C0 + (g->hour * 0x708 + g->minute * 0x1E);
+            end_total = g->end_day * 0xA8C0 + (g->end_hour * 0x708 + g->end_minute * 0x1E);
+            g->time_left = end_total;
+            g->time_left = g->time_total = end_total - start_total;
+            if ((g->hour == 0x12 && g->minute >= 0x2D) || g->hour > 0x12 || (g->hour == 6 && g->minute <= 0xF) || g->hour < 6) {
+                g->flags |= 0x100000;
+            }
+            g->gold = fn_800A7040();
+            g->unk36[0] = script->header.value10[0] * 10;
+            g->unk36[1] = script->header.value10[1] * 10;
+            g->unk36[2] = script->header.value10[2] * 10;
+            g->unk36[3] = script->header.value10[3] * 10;
+            g->unk36[4] = script->header.value10[4] * 10;
+            g->unk36[5] = script->header.value10[5] * 10;
+            g->unk36[6] = script->header.value10[6] * 10;
+            fn_8001AAF0();
+            fn_8001A27C();
+            PLACE_MODELS_4008
+        }
+        fn_8001B968();
+        g->fade_flags = 1;
+        *(u32*) g->unk2A0 = 0;
+        g->fade_b = 0;
+        g->fade_g = 0;
+        g->fade_r = 0;
+        g->fade_a = 0x80;
+        g->fade_step = 0x10;
+        if (!(fn_800A6DAC() & 1)) {
+            g->fade_a = 0;
+        }
+        if (TestBit(g->flags2, 0)) {
+            for (i = 0; i < 3; i++) {
+                g_map_units[i][0].flags &= ~1;
+                g_map_units[i][1].flags &= ~1;
+                g_map_units[i][2].flags &= ~1;
+                g_map_units[i][3].flags &= ~1;
+                g_map_units[i][4].flags &= ~1;
+                g_map_units[i][5].flags &= ~1;
+                g_map_units[i][6].flags &= ~1;
+                g_map_units[i][7].flags &= ~1;
+            }
+            g_map_units[0][0].flags |= 1;
+            for (k = 1; k < 0x28; k++) {
+                fn_80096FB8(k, 0);
+            }
+            g->player_units = 1;
+            g->enemy_units = 0;
+            g->node_count = 0;
+        }
+        g_map_camera.flags = 0;
+        g_map_camera.timer = 0;
+        g_map_camera.cycle_index = 0;
+        g_map_camera.pitch = -1.05f;
+        g_map_camera.yaw = 3.1415927f;
+        g_map_camera.distance = 500.0f;
+        g_map_camera.eye[0] = 0.0f;
+        g_map_camera.eye[1] = 280.0f;
+        g_map_camera.eye[2] = 792.0f;
+        g_map_camera.offset[0] = -672.0f;
+        g_map_camera.offset[1] = 0.0f;
+        g_map_camera.offset[2] = 512.0f;
+        fn_8002D260((HudXform*) g_map_camera.unk8);
+        g_map_camera.focus[0] = g_map_camera.offset[0];
+        g_map_camera.focus[2] = g_map_camera.offset[2];
+        fn_8001C74C();
+        fn_80015C20();
+        lbl_80190DA4 = 0;
+        fn_8002BC50(&lbl_80190CF4[0], 0x1AA, 0xF4, 0x80);
+        fn_8002BC50(&lbl_80190CF4[1], 0x1AA, 0xF4, 0);
+        lbl_80190CF4[0].flags |= 1;
+        g->popup[0].flags = 0;
+        g->popup[0].timer = 0;
+        g->popup[0].alpha = 0;
+        g->popup[0].x = 0x6E;
+        g->popup[0].y = 0x78;
+        g->popup[0].w = 0x1A4;
+        g->popup[0].h = 0x10E;
+        g->popup[0].value = 0x7D0;
+        g->popup[0].id[0] = 5;
+        g->popup[0].id[1] = 7;
+        g->popup[0].id[2] = 3;
+        g->popup[1].flags = 0;
+        g->popup[1].timer = 0;
+        g->popup[1].alpha = 0;
+        g->popup[1].x = 0xA0;
+        g->popup[1].y = 0x9B;
+        g->popup[1].w = 0x140;
+        g->popup[1].h = 0x80;
+        g->popup[1].value = 0;
+        g->popup[1].id[0] = 0;
+        g->popup[1].id[1] = 0;
+        g->popup[1].id[2] = 0;
+        fn_80014950();
+        g->unk5F0 |= 1;
+        fn_80013C84();
+        g->info_state = 0;
+        g->info_timer = 0;
+        g->info_flags = 0;
+        g->info_kind = 2;
+        g->tip_mon = 1;
+        g->tip_skill = 0;
+        g->info_mon = 1;
+        g->info_alpha = 0;
+        g->info_x = 0x10;
+        g->info_y = 0x10;
+        g->info_w = 0x118;
+        g->info_h = 0x1C0;
+        g->tip_x = 0x130;
+        g->tip_y = 0x58;
+        g->tip_w = 0x140;
+        g->tip_h = 0x9C;
+        g->tip_alpha = 0;
+        fn_80029CB4(&g->info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
+        U8_4008(g, 0x9F3) = 1;
+        fn_8001068C();
+        fn_8000E210();
+        fn_80008668();
+        g->unk90 = 0;
+        g->unk94 = 0;
+        g->range_ring.flags = 0;
+        g->range_ring.draw_count = 0;
+        g->range_ring.width = 0x18;
+        g->range_ring.blend = 1;
+        g->range_ring.color.r = 0x80;
+        g->range_ring.color.g = 0x80;
+        g->range_ring.color.b = 0x80;
+        g->range_ring.color.a = 0x20;
+        g->range_radius = 250.0f;
+        for (k = 0; k < 32; k++) {
+            ang = (s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f);
+            g->range_ring.pt[k].x = g->range_radius * fn_800A99F4(ang);
+            g->range_ring.pt[k].z = g->range_radius * fn_800A99F4(ang + 0x4000);
+            g->range_ring.pt[k].y = 0.0f;
+        }
+        g->pointer.unk5AC = 1.0f;
+        fn_80007480();
+        fn_800072EC();
+        fn_80007108();
+        fn_80006F20();
+    }
+    if (resume != 0) {
+        g->flags &= ~0x400;
+        g->unk5F0 |= 1;
+        g->unk78 = fn_800AE69C();
+        if (g->unk78 == 0) {
+            g_map_units[1][g->sel_enemy].flags &= ~2;
+        } else if (g->unk78 == 1) {
+            g_map_units[0][g->sel_player].flags &= ~2;
+        } else {
+            g_map_units[0][g->sel_player].flags &= ~2;
+            g_map_units[1][g->sel_enemy].flags &= ~2;
+        }
+    }
+    g->flags |= 0x40000000;
+    g->flags |= 0x80000000;
+    PLACE_MODELS_4008
+    for (k = 0x14; k < 0x27; k++) {
+        fn_80095A88(k, &scale_a);
+    }
+    fn_80095A88(0x1D, &scale_b);
+    if (g->mode != 9) {
+        fn_8001C464();
+        fn_800A3670(100.0f);
+        fn_8001BE54();
+        if (g->hour >= g_map_fog_keys[0].time[0] && g->hour < g_map_fog_keys[0].time[2]) {
+            g_map_fog.key = 0;
+        } else {
+            g_map_fog.key = 2;
+            if (g->hour >= g_map_fog_keys[1].time[0] && g->hour < g_map_fog_keys[1].time[2]) {
+                g_map_fog.key = 1;
+            } else {
+                g_map_fog.key = 2;
+                if (g->hour >= g_map_fog_keys[2].time[0] && g->hour < g_map_fog_keys[2].time[2]) {
+                    g_map_fog.key = 2;
+                } else {
+                    g_map_fog.key = 2;
+                }
+            }
+        }
+        g_map_fog.time[0] = g_map_fog_keys[g_map_fog.key].time[0];
+        g_map_fog.time[1] = g_map_fog_keys[g_map_fog.key].time[1];
+        g_map_fog.time[2] = g_map_fog_keys[g_map_fog.key].time[2];
+        g_map_fog.type = g_map_fog_keys[g_map_fog.key].type;
+        g_map_fog.rgbf[0] = (f32) g_map_fog_keys[g_map_fog.key].rgb[0];
+        g_map_fog.rgbf[1] = (f32) g_map_fog_keys[g_map_fog.key].rgb[1];
+        g_map_fog.rgbf[2] = (f32) g_map_fog_keys[g_map_fog.key].rgb[2];
+        g_map_fog.end_step = 0.0f;
+        g_map_fog.rgb_step[2] = 0.0f;
+        g_map_fog.rgb_step[1] = 0.0f;
+        g_map_fog.rgb_step[0] = 0.0f;
+        g_map_fog.end = g_map_fog_keys[g_map_fog.key].end;
+        fn_800A4F18(g_map_fog_keys[g_map_fog.key].type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+        fn_8001BB30();
+    } else {
+        fn_8001BE54();
+        fn_8001BB30();
+        for (k = 0; k < g->player_units; k++) {
+            ArmySlot* s = fn_800A69F4(0, k, -1, 0);
+            idx = 0;
+            if (s->monster[0].id < 0xB1) {
+                idx = 0;
+            } else if (s->monster[1].id < 0xB1) {
+                idx = 1;
+            } else if (s->monster[2].id < 0xB1) {
+                idx = 2;
+            }
+            g_map_units[i][k].move_kind = s->monster[idx].stats.move_kind;
+            g_map_units[i][k].speed_class = s->monster[idx].stats.speed;
+        }
+    }
+    fn_8009436C(0, (Vec*) g_map_camera.eye);
+    fn_8009421C(0, (Vec*) g_map_camera.offset);
+    fn_800166B8();
+    fn_800ACC30(0, 0, 0x386C, 0xDAFA, 0xFFFF);
+    fn_800ACC30(1, 0, 0x386C, 0xDAFA, 0xFFFF);
+    fn_800ACC30(2, 0, 0x386C, 0xDAFA, 0xFFFF);
+    fn_800AC5FC(0, 0, 0x800C, 0xFFFF);
+    fn_800164C0();
+    g->gauge[2] = 0;
+    g->gauge[1] = 0;
+    g->gauge[0] = 0;
+    g->unk1244[0] = 0x60;
+    g->unk1244[1] = 0x40;
+    g->unk1244[2] = 0x40;
+    g->unk1244[3] = 0x60;
+    U32_4008(g, 0x1048) = 0;
+    U32_4008(g, 0x104C) = 0;
+    U8_4008(g, 0x1055) = 0;
+    U8_4008(g, 0x1056) = 0;
+    U8_4008(g, 0x1057) = 0;
+    U32_4008(g, 0x1058) = 4;
+    U32_4008(g, 0x1050) = (u32) fn_8008FC84(0, 0, 4);
+    F32_4008(g, 0x105C) = 0.0f;
+    F32_4008(g, 0x1060) = 0.0f;
+    F32_4008(g, 0x1064) = 1.0f;
+    F32_4008(g, 0x1068) = 1.0f;
+    U8_4008(g, 0x106C) = 0x80;
+    U8_4008(g, 0x106D) = 0x40;
+    U8_4008(g, 0x106E) = 0x40;
+    U8_4008(g, 0x106F) = 0x40;
+    F32_4008(g, 0x1070) = 0.0f;
+    F32_4008(g, 0x1074) = 0.0f;
+    F32_4008(g, 0x107C) = 20.0f;
+    F32_4008(g, 0x1080) = 64.0f;
+    fn_8000E5C8();
+    U32_4008(g, 0x1098) = 0x10000000;
+    U32_4008(g, 0x109C) = 0;
+    lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+    U8_4008(g, 0x10A7) = 0;
+    U8_4008(g, 0x10A6) = 0x40;
+    *(u16*) ((u8*) g + 0x10A4) = 2;
+    U8_4008(g, 0x10A8) = 0;
+    U8_4008(g, 0x10A9) = 1;
+    U32_4008(g, 0x10AC) = 6;
+    U32_4008(g, 0x10A0) = (u32) fn_8008FC84(0, 1, 6);
+    F32_4008(g, 0x10B0) = 8.0f;
+    F32_4008(g, 0x10B4) = 0.1f;
+    F32_4008(g, 0x10B8) = 0.0f;
+    F32_4008(g, 0x10BC) = 0.0f;
+    F32_4008(g, 0x10C0) = 0.0f;
+    F32_4008(g, 0x10C4) = 10.0f;
+    U8_4008(g, 0x10C8) = 0x80;
+    U8_4008(g, 0x10C9) = 0x80;
+    U8_4008(g, 0x10CA) = 0x80;
+    U8_4008(g, 0x10CB) = 0x80;
+    *(u8**) ((u8*) g + 0x10CC) = (u8*) g + 0x10D0;
+    F32_4008(g, 0x10D0) = 0.0f;
+    F32_4008(g, 0x10D4) = 0.0f;
+    F32_4008(g, 0x10D8) = 0.0f;
+    F32_4008(g, 0x10DC) = 0.0f;
+    F32_4008(g, 0x10E0) = 0.0f;
+    F32_4008(g, 0x10E4) = 0.0f;
+    if (TestBit(g->flags2, 0)) {
+        g_map_camera.cycle_index = 1;
+        g->pointer.flags |= 0x400;
+    }
+}
 
 void fn_80025174(void)
 {
     MapScene* g = &g_map;
-    int side;
     int i;
     int k;
+    int side;
     int count;
     int slot;
     int ang;
     Vec p;
-    Vec q;
+    Vec v;
+    MapScene* q;
 
     if (g->unk4 == 0) {
         fn_8002D260(XFORM_4008(g, 0x2AC));
@@ -113,9 +517,9 @@ void fn_80025174(void)
     }
     fn_8002D210(XFORM_4008(g, 0x2AC));
     fn_8002D210((HudXform*) g_map_camera.unk8);
-    fn_8002D210(XFORM_4008(g, 0x308));
+    fn_8002D210((HudXform*) &g->pointer.unk304[4]);
     g->pointer.dest = g->pointer.pos;
-    fn_8002D210(XFORM_4008(g, 0x3C4));
+    fn_8002D210((HudXform*) &g->pointer.unk3C1[3]);
     fn_8002D210(XFORM_4008(g, 0xB0));
     for (side = 0; side < 2; side++) {
         if (side == 0) {
@@ -145,7 +549,7 @@ void fn_80025174(void)
         fn_80096630(0x1D, 0);
     }
     if (TestBit(g->flags, 0x1E)) {
-        fn_80096418(0x1D, (f32) (g->second >> 1) + (f32) ((g->hour - 5) * 0x708 + g->minute * 0x1E));
+        fn_80096418(0x1D, (f32) (int) ((u32) g->second >> 1) + (f32) ((g->hour - 5) * 0x708 + g->minute * 0x1E));
         g->flags &= ~0x40000000;
     }
     for (side = 0; side < 3; side++) {
@@ -165,20 +569,21 @@ void fn_80025174(void)
         }
     }
     fn_800170C0();
-    g->pointer.ring_radius = g->pointer.margin;
+    q = &g_map;
+    q->pointer.ring_radius = q->pointer.margin;
     for (k = 0; k < 32; k++) {
         ang = (s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f);
-        g->pointer.ring[k].x = g->pointer.ring_radius * fn_800A99F4(ang);
-        g->pointer.ring[k].z = g->pointer.ring_radius * fn_800A99F4(ang + 0x4000);
-        q.x = g->pointer.ring[k].x + g->pointer.dest.x;
-        q.z = g->pointer.ring[k].z + g->pointer.dest.z;
-        if (fn_8001B768(&q) == 2 && q.y < 0.0f) {
-            q.y = 0.0f;
+        q->pointer.ring[k].x = q->pointer.ring_radius * fn_800A99F4(ang);
+        q->pointer.ring[k].z = q->pointer.ring_radius * fn_800A99F4(ang + 0x4000);
+        v.x = q->pointer.ring[k].x + q->pointer.dest.x;
+        v.z = q->pointer.ring[k].z + q->pointer.dest.z;
+        if (fn_8001B768(&v) == 2 && v.y < 0.0f) {
+            v.y = 0.0f;
         }
-        g->pointer.ring[k].y = q.y + g->pointer.unk5AC;
+        q->pointer.ring[k].y = v.y + q->pointer.unk5AC;
     }
-    fn_8002B59C((HudLineStrip*) ((u8*) g + 0x418), (MtxPtr) ((u8*) g + 0x3C4));
-    fn_80015E98(XFORM_4008(g, 0x308));
+    fn_8002B59C((HudLineStrip*) ((u8*) q + 0x418), (MtxPtr) ((u8*) q + 0x3C4));
+    fn_80015E98(XFORM_4008(q, 0x308));
     fn_80006C80();
     if ((g->mode == 0 && g->phase == 1) || (g->mode == 2 && g->phase == 0xB)) {
         *(Vec*) ((u8*) g + 0x10D0) = g->pointer.dest;
