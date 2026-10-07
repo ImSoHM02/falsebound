@@ -870,9 +870,9 @@ void fn_800C8664(void)
                     int r = m->unk1450;
 
                     if (rep & 8) {
-                        r = r - 1;
+                        r--;
                     } else {
-                        r = r + 1;
+                        r++;
                     }
                     if (r < 0) {
                         if (m->unk144E != 0) {
