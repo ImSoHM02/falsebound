@@ -44,8 +44,12 @@ static int bounds_fail(MapUnit* p, int slot);
 #define SLOT_DEAD(s) ((s)->monster[0].stats.hp == 0 && (s)->monster[1].stats.hp == 0 && (s)->monster[2].stats.hp == 0)
 
 static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
+static MapNode* node_of(MapUnit* base);
 
 #define MENU_NODE(base) ((MapNode*) (base)->data)
+
+/* A node seen from `off` bytes into it (the original indexes the facility bytes and timers by adding to the pointer). */
+#define NODE_AT(n, off) ((MapNode*) ((u8*) (n) + (off)))
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
@@ -1548,17 +1552,20 @@ void fn_8000BBA8(void)
     MapUnit* base;
     MapUnit* unit;
     ArmySlotMonster* mon;
+    ArmySlotMonster* sm;
     f32 ys[7];
     f32 f;
     int i;
     int j;
     int found;
+    MapNode* node0;
     u8 slot;
     u8 v;
 
     frame = fn_8009D960();
     base = &g_map_units[2][g_map.menu_base];
-    unit = &g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g_map.menu_slot]];
+    node0 = MENU_NODE(base);
+    unit = &g_map_units[node0->owner][node0->garrison[g_map.menu_slot]];
     mon = &((ArmySlot*) unit->data)->monster[fn_8002CD64(g_map.menu_mon)];
 
     if (TestBit(g->menu_state, 10)) {
@@ -1605,40 +1612,40 @@ void fn_8000BBA8(void)
     }
     if (TestBit(g->menu_state, 26)) {
         if (g->phase == 0x1D) {
-            g->gold -= facility_price(g, MENU_NODE(base));
-            MENU_NODE(base)->facility[g->unkC47] = g->menu_slot + 1;
-            if (MENU_NODE(base)->facility[g->unkC47] == 1 || MENU_NODE(base)->facility[g->unkC47] == 2) {
-                MENU_NODE(base)->timer[g->unkC47] = 0x708;
+            g->gold -= facility_price(g, ((MapNode*) g_map_units[2][g->menu_base].data));
+            node_of(base)->facility[g->unkC47] = g->menu_slot + 1;
+            if (node_of(base)->facility[g->unkC47] == 1 || node_of(base)->facility[g->unkC47] == 2) {
+                node_of(base)->timer[g->unkC47] = 0x708;
             }
         }
         if (g->phase == 0x27) {
-            v = 0;
+            i = 0;
             do {
-                if (TestBit(g->menu_flags, v)) {
-                    mon = sel_monster(g, base);
-                    if (mon != NULL) {
-                        const SkillDef* sk = fn_800A5660(mon->stats.skill[v].id);
+                if (TestBit(g->menu_flags, i)) {
+                    sm = sel_monster(g, &g_map_units[2][g->menu_base]);
+                    if (sm != NULL) {
+                        const SkillDef* sk = fn_800A5660(sm->stats.skill[i].id);
                         if (sk != NULL) {
-                            mon->stats.skill[v].uses = sk->max_uses;
+                            sm->stats.skill[i].uses = sk->max_uses;
                         }
                     }
                 }
-                v++;
-            } while (v < 3);
+                i++;
+            } while (i < 3);
             g->gold = g->menu_amount;
         }
         if (g->phase == 0x31) {
             g->gold = g->menu_amount;
         }
         if (g->phase == 0x3B) {
-            v = 0;
-            unit = &g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]];
+            i = 0;
+            unit = &g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]];
             do {
-                if (TestBit(g->menu_flags, v)) {
-                    ((ArmySlot*) unit->data)->monster[fn_8002CD64(v)].stats.hp = ((ArmySlot*) unit->data)->monster[fn_8002CD64(v)].stats.hp_max;
+                if (TestBit(g->menu_flags, i)) {
+                    ((ArmySlot*) unit->data)->monster[fn_8002CD64(i)].stats.hp = ((ArmySlot*) unit->data)->monster[fn_8002CD64(i)].stats.hp_max;
                 }
-                v++;
-            } while (v < 3);
+                i++;
+            } while (i < 3);
             g->gold = g->menu_amount;
         }
         g->menu_state &= ~0x4000000;
@@ -1830,11 +1837,11 @@ void fn_8000BBA8(void)
                 }
             }
             if (g->phase == 0x33 || g->phase == 0x34) {
-                ArmySlotMonster* m1 = &((ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)];
+                ArmySlotMonster* m1 = &((ArmySlot*) g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)];
                 u16 hp_max = m1->stats.hp_max;
                 u16 hp;
                 int missing;
-                m1 = &((ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)];
+                m1 = &((ArmySlot*) g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)];
                 hp = m1->stats.hp;
                 c.a = g->list_alpha;
                 missing = hp_max - hp;
@@ -1858,7 +1865,7 @@ void fn_8000BBA8(void)
                 ArmySlot* a2 = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
                 f32 hpm = (f32) ((HudMonView*) ((u8*) a2 + fn_8002CD64(v) * 0x24))->m.stats.hp_max;
                 f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + j + 0xD));
-                f32 len = 72.0f * ((f32) ((ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)].stats.hp / hpm);
+                f32 len = 72.0f * ((f32) ((ArmySlot*) g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)].stats.hp / hpm);
                 g->hp_bar.v[3].x = bx;
                 g->hp_bar.v[0].x = bx;
                 g->hp_bar.v[2].x = bx + len;
@@ -1970,7 +1977,7 @@ void fn_8000BBA8(void)
                     c.g = 0x80;
                     c.b = 0x40;
                 } else {
-                    u16 cost = refill_cost(g, base, v);
+                    u16 cost = refill_cost(g, &g_map_units[2][g->menu_base], v);
                     if (cost != 0 && cost <= g->menu_amount) {
                         c.b = c.g = c.r = 0x60;
                     } else {
@@ -3887,4 +3894,10 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base)
         return m;
     }
     return NULL;
+}
+
+/* The base node of a base object. */
+static MapNode* node_of(MapUnit* base)
+{
+    return (MapNode*) base->data;
 }
