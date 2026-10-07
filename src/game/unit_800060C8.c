@@ -351,6 +351,7 @@ void fn_8001B968(void);
 #define F32_4008(p, off) (*(f32*) ((u8*) (p) + (off)))
 #define U8_4008(p, off) (*(u8*) ((u8*) (p) + (off)))
 #define U32_4008(p, off) (*(u32*) ((u8*) (p) + (off)))
+#define PTR_4008(p, off) (*(void**) ((u8*) (p) + (off)))
 
 /* Places the unit and base models (the same loop runs on a fresh entry and on every resume). */
 #define PLACE_MODELS_4008 \
@@ -695,7 +696,7 @@ void fn_80025724(int resume)
     U8_4008(g, 0x1056) = 0;
     U8_4008(g, 0x1057) = 0;
     U32_4008(g, 0x1058) = 4;
-    U32_4008(g, 0x1050) = (u32) fn_8008FC84(0, 0, 4);
+    PTR_4008(g, 0x1050) = fn_8008FC84(0, 0, 4);
     F32_4008(g, 0x105C) = 0.0f;
     F32_4008(g, 0x1060) = 0.0f;
     F32_4008(g, 0x1064) = 1.0f;
@@ -718,7 +719,7 @@ void fn_80025724(int resume)
     U8_4008(g, 0x10A8) = 0;
     U8_4008(g, 0x10A9) = 1;
     U32_4008(g, 0x10AC) = 6;
-    U32_4008(g, 0x10A0) = (u32) fn_8008FC84(0, 1, 6);
+    PTR_4008(g, 0x10A0) = fn_8008FC84(0, 1, 6);
     F32_4008(g, 0x10B0) = 8.0f;
     F32_4008(g, 0x10B4) = 0.1f;
     F32_4008(g, 0x10B8) = 0.0f;
