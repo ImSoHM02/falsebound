@@ -20,6 +20,7 @@
 #include <game/model.h>
 #include <game/dvd_file.h>
 #include <game/gxstate.h>
+#include <game/light.h>
 
 CardMenu lbl_801BFC00;
 
@@ -38,6 +39,67 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
+
+void fn_800C85A4(void)
+{
+    int i;
+
+    {
+        GXColor ambient = { 0xFF, 0xFF, 0xFF, 0xFF };
+
+        fn_800A4A68(0, 4, &ambient);
+    }
+    {
+        GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
+        Vec3 pos = { 0.0f, 0.0f, 0.0f };
+        HSD_LightPointDesc point = { 0.99f, 1.0f, 0 };
+
+        i = 2;
+
+        fn_800A46E4(1, 0xC, &color, &pos, &point);
+    }
+    for (; i < 8; i++) {
+        fn_800A4B94(i);
+    }
+}
+
+int fn_800C8134(int formation, int mon, int skill)
+{
+    CardMenu* m = &lbl_801BFC00;
+    Formation* f = fn_800A6A88(m->side, formation);
+    MonsterRoster* r;
+
+    if (f == NULL) {
+        return 0;
+    }
+    if (mon < 0 || mon >= 3) {
+        return 0;
+    }
+    if (skill < 0 || skill >= 3) {
+        return 0;
+    }
+    r = fn_800A6C94(m->side, f->monster[mon]);
+    if (r == NULL) {
+        return 0;
+    }
+    return r->skill[skill].id < SKILL_COUNT;
+}
+
+int fn_800C80AC(int formation)
+{
+    ArmySlot as;
+    int sum = 0;
+    int i;
+
+    if (fn_800A6848(&as, lbl_801BFC00.side, formation, 1) != 0) {
+        for (i = 0; i < ARMY_MONSTERS; i++) {
+            if (as.monster[i].id < ROSTER_COUNT) {
+                sum += as.monster[i].stats.rating;
+            }
+        }
+    }
+    return sum;
+}
 
 int fn_800C7C78(int formation, int slot)
 {
