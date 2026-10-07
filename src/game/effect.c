@@ -117,6 +117,155 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800C096C */
+void fn_800C096C(s32 side)
+{
+    BattleSide* bs = &lbl_801BF7E0.side[side];
+    ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    const MarshalDef* md;
+
+    bs->marshal_active = 0;
+    if (as != NULL) {
+        md = as->marshal_def;
+        if (md != NULL) {
+            if (md->ability_level != 0 && md->ability_level <= as->marshal.level) {
+                switch (md->ability) {
+                case 4:
+                    bs->marshal_active = 1;
+                    break;
+                }
+            }
+        } else {
+            return;
+        }
+    }
+}
+
+/* @fn fn_800C068C */
+void fn_800C068C(s32 flags, s32 side, s32 mon)
+{
+    BattleSide* bs = &lbl_801BF7E0.side[side];
+    BattleMonster* bm = &bs->monster[mon];
+    ArmySlotMonster* sl = bm->slot;
+    const MonsterDef* def;
+    MonsterStats* st;
+    s32 n1;
+    s32 i;
+    ArmySlotMonster* m1;
+    s32 v;
+    u8 lo;
+    ArmySlotMonster* m2;
+    u8 hi;
+    s32 n2;
+
+    if (sl != NULL) {
+        def = sl->def;
+        st = &sl->stats;
+        if (flags & 1) {
+            for (i = 0; i < 3; i++) {
+                if (def->trait[i].req_level != 0 && def->trait[i].req_level <= st->level) {
+                    switch (def->trait[i].kind) {
+                    case 1:
+                        fn_800B81C0(bm, 0, def->trait[i].value);
+                        break;
+                    case 2:
+                        bm->f2C.immune = 1;
+                        break;
+                    case 3:
+                        bm->power += def->trait[i].value;
+                        break;
+                    case 0x15:
+                        bm->f2C.reduced = 1;
+                        break;
+                    }
+                }
+            }
+        }
+        if ((flags & 2) && def->fx.req_level != 0 && def->fx.req_level <= st->level) {
+            switch (def->fx.target_kind) {
+            case 1:
+                n1 = (mon + 1) % 3;
+                n2 = (mon + 2) % 3;
+                m1 = bs->monster[n1].slot;
+                m2 = bs->monster[n2].slot;
+                if (def->fx.eff_up != 0) {
+                    v = def->fx.eff_val2;
+                    hi = v >> 8;
+                    lo = v;
+                    if (m1 != NULL && m2 != NULL) {
+                        if (m1->id == hi && m2->id == lo) {
+                            bm->f29.link_a = n1;
+                            bm->f29.link_b = n2;
+                            bm->sb.active = 1;
+                            return;
+                        }
+                        if (m1->id == lo && m2->id == hi) {
+                            bm->f29.link_b = n1;
+                            bm->f29.link_a = n2;
+                            bm->sb.active = 1;
+                            return;
+                        }
+                    }
+                } else {
+                    lo = def->fx.eff_val2;
+                    if (m1 != NULL && m1->id == lo) {
+                        bm->f29.link_a = n1;
+                        bm->sb.active = 1;
+                        return;
+                    }
+                    if (m2 != NULL && m2->id == lo) {
+                        bm->f29.link_a = n2;
+                        bm->sb.active = 1;
+                        return;
+                    }
+                }
+                break;
+            case 8:
+                if (fn_800C0604(st) != 0) {
+                    bm->sb.active = 1;
+                    return;
+                }
+                break;
+            default:
+                bm->sb.active = 1;
+                break;
+            }
+        }
+    }
+}
+
+/* @fn fn_800C0604 */
+s32 fn_800C0604(MonsterStats* st)
+{
+    const SkillDef* sk;
+    s32 i;
+
+    if (st == NULL) {
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        sk = fn_800A5660(st->skill[i].id);
+        if (sk != NULL && sk->category == 0 && sk->sub_effect == 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* @fn fn_800C0590 */
+void fn_800C0590(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 scene = fn_8009C110(-1);
+
+    fn_8008FD14(4, 0);
+    if (scene == 8) {
+        fn_8008FD14(0, 6);
+    }
+    fn_8009E1C4(b->unk41B);
+    fn_8009D894(b->fl.hud6);
+}
+
 /* @fn fn_800BBF48 */
 void fn_800BBF48(s32 side, s32 mon)
 {
