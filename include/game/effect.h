@@ -133,6 +133,13 @@ s32 fn_800B7BFC(s32 side, s32 mon, s32* out);
 s32 fn_800B79D8(s32 side, s32 row);
 void fn_800B3080(void); /* battle HUD draw: target markers, command menu rows, action HUD, banner, monster plates, result window, summary panel */
 s32 fn_800C2330(void);
+s32 fn_800B3494(s32 side, s32 mon, s32 fade); /* model fade and status tint of one monster; 1 while its alpha is still changing */
+void fn_800B36EC(void);                       /* fn_800B3494 for all six monsters, fading in turn */
+void fn_800B3760(void);                       /* per-frame battle start-up and monster fade */
+void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t); /* move monster a towards monster b by t */
+void fn_800C13C4(s32 a);
+void fn_800C10B4(void);
+s32 fn_800B9698(s32 a, s32 b, s32 c);
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */

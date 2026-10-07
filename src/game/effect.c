@@ -119,6 +119,67 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800B3808 */
+void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
+{
+    BattleState* b = &lbl_801BF7E0;
+    Vec pos;
+    Vec pos_a;
+    Vec pos_b;
+    Vec rot;
+    Vec v;
+
+    fn_800A2ACC(&b->look_dir, &rot);
+    rot.y += 3.1415927f;
+    if (fn_800AD378(side_a, mon_a, &pos) != 0 && fn_800AD20C(side_a, mon_a, NULL, &pos_a) != 0
+        && fn_800AD20C(side_b, mon_b, &rot, &pos_b) != 0) {
+        pos_b.y = 0.0f;
+        pos_a.y = 0.0f;
+        PSVECSubtract(&pos_b, &pos_a, &v);
+        PSVECNormalize(&v, &v);
+        PSVECScale(&v, &v, PSVECDistance(&pos_b, &pos_a) - 40.0f);
+        pos.x += v.x * t;
+        pos.y += v.y * t;
+        pos.z += v.z * t;
+        fn_80095C74(fn_800AE52C(side_a, mon_a), &pos);
+    }
+}
+
+/* @fn fn_800B3760 */
+void fn_800B3760(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if (!b->fl.init_done) {
+        fn_800C13C4(4);
+        b->fl.init_done = 1;
+        b->fl.go_pending = 0;
+        b->fl.wait_load = 1;
+    }
+    if (!b->fl.go_done && b->fl.go_pending) {
+        fn_800C10B4();
+        fn_800B9698(0, 1, 0);
+        b->fl.go_done = 1;
+    }
+    fn_800B36EC();
+}
+
+/* @fn fn_800B36EC */
+void fn_800B36EC(void)
+{
+    s32 fade = 1;
+    s32 side;
+    s32 mon;
+
+    for (side = 0; side < BATTLE_SIDES; side++) {
+        for (mon = 0; mon < BATTLE_MONSTERS; mon++) {
+            if (fn_800B3494(side, mon, fade) != 0) {
+                fade = 0;
+            }
+        }
+    }
+}
+
 /* @fn fn_800B3494 */
 s32 fn_800B3494(s32 side, s32 mon, s32 fade)
 {

@@ -166,7 +166,19 @@ typedef struct BattleState {
     /* 0x416 */ u8 unk416[4];
     /* 0x41A */ u8 intro_frame;      /* 0 = idle; 1..0x32 = frame of the battle intro transition (fn_800AEDA0 advances it, fn_800AEA74 draws it) */
     /* 0x41B */ u8 unk41B;
-    /* 0x41C */ u8 flags;             /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads (fn_800BF650) */
+    /* 0x41C */ union {
+        u8 flags;                      /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads (fn_800BF650) */
+        struct {
+            u8 slow : 1;               /* bit 7 */
+            u8 hud6 : 1;
+            u8 go_done : 1;            /* bit 5: the start sequence was kicked off (fn_800B3760) */
+            u8 hud4 : 1;
+            u8 init_done : 1;          /* bit 3: set by the first fn_800B3760 */
+            u8 go_pending : 1;         /* bit 2: cleared with init_done, set elsewhere to start the sequence */
+            u8 wait_load : 1;          /* bit 1: waiting for loads */
+            u8 b0 : 1;
+        } fl;
+    };
     /* 0x41D */ u8 unk41D[3];
 } BattleState;                        /* size 0x420 */
 GAME_STATIC_ASSERT(assert_BattleState_order, GAME_OFFSETOF(BattleState, order) == 0x3AC);
