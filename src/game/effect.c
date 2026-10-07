@@ -117,6 +117,135 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800BBBB4 */
+s32 fn_800BBBB4(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 sm = 0xFF << (side * 8);
+    BattleMonster* bm = &b->side[side].monster[mon];
+    MonsterStats* st = &bm->slot->stats;
+    const MonsterDef* def;
+    const SkillDef* sk;
+    s32 alive;
+    s32 excluded;
+    s32 i;
+
+    alive = fn_800AE304(1, sm);
+    if ((alive & fn_800BADC0(sm, 0, 0, 0x32)) == 0) {
+        return 0;
+    }
+    if ((alive & fn_800B7ED4(side, mon, &excluded)) != 0) {
+        def = bm->slot->def;
+        if (def->fx.target_kind == 2) {
+            if (def->fx.target_mode == 0) {
+                b->unk3D8 = fn_800BADC0(sm, 0x80, 0, 0x32);
+            } else {
+                b->unk3D8 = fn_800BABB8(side, mon, def->fx.target_mode, alive);
+            }
+            b->banner = 1;
+            b->unk3E8 = excluded & ~b->unk3D8;
+            b->timer = 0xA;
+            b->phase = 0x12;
+            b->unk404[0] = 0x1E;
+            return 1;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        sk = fn_800A5660(st->skill[i].id);
+        if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 0 && (alive & fn_800B7A00(side, mon, st->skill[i].id, &excluded)) != 0) {
+            if (sk->target_mode == 0) {
+                b->unk3D8 = fn_800BADC0(sm, 0x80, 0, 0x32);
+            } else {
+                b->unk3D8 = fn_800BABB8(side, mon, sk->target_mode, alive);
+            }
+            b->skill_slot = i;
+            b->unk3E8 = excluded & ~b->unk3D8;
+            b->banner = 2;
+            b->timer = 0xA;
+            b->phase = 0x12;
+            b->unk404[0] = 0x45;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* @fn fn_800BB934 */
+s32 fn_800BB934(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 sh = side * 8;
+    s32 sm = 0xFF << sh;
+    s32 self = (1 << mon) << sh;
+    MonsterStats* st = &b->side[side].monster[mon].slot->stats;
+    const SkillDef* sk;
+    s32 n1;
+    s32 n2;
+    s32 combo;
+    s32 bit;
+    s32 i;
+
+    if ((fn_800BADC0(sm, 0, 0, 0x1E) & self) == 0 && (fn_800BADC0(sm, 5, 1, 1) & self) == 0) {
+        return 0;
+    }
+    n1 = (mon + 1) % 3;
+    n2 = (mon + 2) % 3;
+    for (i = 0; i < 3; i++) {
+        sk = fn_800A5660(st->skill[i].id);
+        if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 6) {
+            combo = fn_800B9C60(side);
+            if (combo >= 0) {
+                b->unk3F8 = combo;
+                b->unk3E8 = 0;
+                b->unk3D8 = sm;
+                b->unk3F4 = sm;
+                b->unk3FC = 0;
+                b->skill_slot = i;
+                b->banner = 2;
+                b->timer = 0xA;
+                b->phase = 0x12;
+                b->unk404[0] = 0x4D;
+                return 1;
+            }
+            if (fn_800B799C(side, n1) != 0) {
+                combo = fn_800B9D88(side, mon, side, n1);
+                if (combo >= 0) {
+                    bit = (1 << n1) << sh;
+                    b->unk3F8 = combo;
+                    b->unk3E8 = 0;
+                    b->unk3D8 = bit;
+                    b->unk3F4 = b->acting_latch | bit;
+                    b->unk3FC = mon;
+                    b->skill_slot = i;
+                    b->banner = 2;
+                    b->timer = 0xA;
+                    b->phase = 0x12;
+                    b->unk404[0] = 0x4D;
+                    return 1;
+                }
+            }
+            if (fn_800B799C(side, n2) != 0) {
+                combo = fn_800B9D88(side, mon, side, n2);
+                if (combo >= 0) {
+                    bit = (1 << n2) << sh;
+                    b->unk3F8 = combo;
+                    b->unk3E8 = 0;
+                    b->unk3D8 = bit;
+                    b->unk3F4 = b->acting_latch | bit;
+                    b->unk3FC = mon;
+                    b->skill_slot = i;
+                    b->banner = 2;
+                    b->timer = 0xA;
+                    b->phase = 0x12;
+                    b->unk404[0] = 0x4D;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 /* @fn fn_800BB780 */
 s32 fn_800BB780(s32 side, s32 mon)
 {
@@ -197,7 +326,7 @@ s32 fn_800BB64C(s32 side, s32 mon)
 s32 fn_800BB4EC(s32 side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
-    BattleSide* bs = &b->side[side];
+    BattleMonster* bm = &b->side[side].monster[mon];
     const MonsterDef* def;
     s32 kind;
     s32 targets;
@@ -206,7 +335,7 @@ s32 fn_800BB4EC(s32 side, s32 mon)
 
     targets = fn_800B7ED4(side, mon, &excluded);
     if (targets != 0 && (s32) (3.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
-        def = bs->monster[mon].slot->def;
+        def = bm->slot->def;
         kind = def->fx.target_kind;
         if (kind == 8) {
             kind = 0;
