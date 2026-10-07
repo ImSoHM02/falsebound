@@ -437,7 +437,11 @@ typedef struct MapScene {
     /* 0xD9C */ HudTrail trail;       /* ribbon of the list frame (fn_8002A048) */
     /* 0xDD4 */ Vec trail_pts[2];
     /* 0xDEC */ HudFrame cursor;      /* selection frame: ix..ih is where it was, jx..jh where it goes (fn_800088DC steps x..h toward it) */
-    /* 0xE98 */ u8 unkE98[0xFB0 - 0xE98];
+    /* 0xE98 */ u8 unkE98[8];
+    /* 0xEA0 */ HudRotSprite clock[3]; /* clock dial, the rotating hand pair and the bar frame (fn_80015C20, fn_80015A24) */
+    /* 0xF60 */ HubBar clock_bar;     /* gauge below the clock: time left until the mission ends */
+    /* 0xFAC */ u8 clock_alpha;
+    /* 0xFAD */ u8 unkFAD[3];
     /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (fn_8000E5C8) */
     /* 0xFE8 */ Vec outline_pts[7];
     /* 0x103C */ u8 unk103C[0x10E8 - 0x103C];
