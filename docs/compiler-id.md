@@ -1,5 +1,18 @@
 # Compiler identification: Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4)
 
+## For current work (2026-10-07)
+
+The rest of this file is the history of how the compilers were identified; `configure.py` is the source of truth for flags, and the open questions below are mostly settled. Current state:
+
+- **Game code** (GC/1.3.2): `cflags_game` is `-O4,p -inline off -use_lmw_stmw on -sdata 0 -sdata2 0 -str reuse,readonly`. The inline mode is set per file:
+  - `off` (default): `pad`, `sys_init`, `camera`, `fog`, `dvd_file`, `unit_80094AD8`, `math`, `unit_800A2BA8`, `asset_path`, `text`, `gxstate`, `card_data`, `effect_module`, `unit_800A99F4`, `sin_table`, `sound_if`, `unit_800CCF1C`, `save`.
+  - `deferred` (`cflags_game_deferred`, source in reverse address order): `light`, `unit_8009C110`.
+  - `off,deferred` (`cflags_game_off_deferred`, reverse source): `model`, `thp`, `unit_800A9AB8`, `effect`, `unit_800C204C`, `unit_800CFFBC`.
+  - `deferred,auto` (`cflags_game_a`, reverse source): all of region A (`main`, `unit_800060C8`, `unit_80026718`, `unit_8002D674`).
+  - `-O0` (`cflags_game_data`): `card_tables.c`, a data-only unit.
+- **Effect REL modules**: `cflags_effect` is `cflags_game` without `-use_lmw_stmw` and with `-fp_contract off`.
+- **Other regions**: HSD GC/1.3.2 `-inline auto`; SDK GC/1.2.5n (`mtx.c` and THP GC/1.2.5); MSL, TRK, runtime GC/1.3 `deferred,auto`; sound driver GC/1.3.2 with C++ exceptions, `deferred,auto`.
+
 Date: 2026-10-02. Investigation only; no source or build files were changed.
 
 Method in one line: compile Melee's matched source (doldecomp/melee, commit `3a2a8c0fd80a0fee002c63f0dcfc9a1e5e203b46`) and small hand-written C with every CodeWarrior GameCube compiler in the dtk-template compiler set (`compilers_20251118.zip` from files.decomp.dev), then compare the object code with `main.dol` (SHA-1 `1fad2150196a99221f9f52bf748eb25b17076825`). No original assembly is reproduced here; evidence is described in words and counts.
