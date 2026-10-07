@@ -1,0 +1,772 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Decompilation progress by unit</title>
+<desc id="d">Treemap of every unit, area proportional to code size, coloured by fuzzy match percentage. Green units are fully matched; solid green with a bright border is linked into the rebuilt binary.</desc>
+<rect width="1200" height="760" rx="8" fill="#0d1117"/>
+<text x="16" y="28" font-size="18" font-weight="700" fill="#e6edf3">Yu-Gi-Oh! The Falsebound Kingdom: decompilation progress</text>
+<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 66.3% matched, 48.7% linked, 2427 / 2732 functions. Effect-module column widened for legibility.</text>
+<g><rect x="16" y="62" width="1003.4" height="652" rx="4" fill="#161b22"/>
+<text x="21" y="76" font-size="13" font-weight="600" fill="#e6edf3">main.dol  66.3% matched / 48.7% linked</text>
+<rect x="21.5" y="85.5" width="490.8" height="623" rx="3" fill="#1c2128"/>
+<text x="26.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Game code  37.5% matched / 8.1% linked</text>
+<g><title>main/game/unit_800060C8: 15/81 functions, 3.0% matched code, 93.39% fuzzy, 132688 bytes, in progress</title><rect x="24" y="104" width="293.5" height="280.4" fill="#74b0ea"/>
+<text x="27" y="115.5" font-size="10" fill="#0d1117">unit_800060C8</text>
+</g>
+<g><title>main/game/effect: 87/173 functions, 20.1% matched code, 94.82% fuzzy, 86676 bytes, in progress</title><rect x="318.5" y="104" width="191.4" height="280.4" fill="#74b0ea"/>
+<text x="321.5" y="115.5" font-size="10" fill="#0d1117">effect</text>
+</g>
+<g><title>main/game/unit_800C204C: 40/62 functions, 40.9% matched code, 97.40% fuzzy, 33656 bytes, in progress</title><rect x="24" y="385.4" width="120.8" height="171.5" fill="#74b0ea"/>
+<text x="27" y="396.9" font-size="10" fill="#0d1117">unit_800C204C</text>
+</g>
+<g><title>main/game/model: 124/125 functions, 96.1% matched code, 99.95% fuzzy, 29096 bytes, in progress</title><rect x="24" y="557.9" width="120.8" height="148.1" fill="#a9d2f5"/>
+<text x="27" y="569.4" font-size="10" fill="#0d1117">model</text>
+</g>
+<g><title>main/game/unit_80026718: 30/56 functions, 18.1% matched code, 95.87% fuzzy, 28508 bytes, in progress</title><rect x="145.8" y="385.4" width="116.1" height="151" fill="#74b0ea"/>
+<text x="148.8" y="396.9" font-size="10" fill="#0d1117">unit_80026718</text>
+</g>
+<g><title>main/game/save: 19/20 functions, 87.2% matched code, 99.59% fuzzy, 17412 bytes, in progress</title><rect x="145.8" y="537.3" width="116.1" height="91.8" fill="#a9d2f5"/>
+<text x="148.8" y="548.8" font-size="10" fill="#0d1117">save</text>
+</g>
+<g><title>main/game/unit_800CFFBC: 15/40 functions, 13.3% matched code, 90.64% fuzzy, 14416 bytes, in progress</title><rect x="145.8" y="630.2" width="116.1" height="75.8" fill="#74b0ea"/>
+<text x="148.8" y="641.7" font-size="10" fill="#0d1117">unit_800CFFBC</text>
+</g>
+<g><title>main/game/card_data: 79/81 functions, 84.8% matched code, 99.88% fuzzy, 14096 bytes, in progress</title><rect x="263" y="385.4" width="87.2" height="98.8" fill="#a9d2f5"/>
+<text x="266" y="396.9" font-size="10" fill="#0d1117">card_data</text>
+</g>
+<g><title>main/game/unit_800A9AB8: 20/31 functions, 35.8% matched code, 95.22% fuzzy, 13056 bytes, in progress</title><rect x="351.2" y="385.4" width="80.7" height="98.8" fill="#74b0ea"/>
+<text transform="translate(362.7 388.4) rotate(90)" font-size="10" fill="#0d1117">unit_800A9AB8</text>
+</g>
+<g><title>main/game/unit_800CCF1C: 5/14 functions, 3.9% matched code, 96.45% fuzzy, 12448 bytes, in progress</title><rect x="432.9" y="385.4" width="76.9" height="98.8" fill="#74b0ea"/>
+<text transform="translate(444.4 388.4) rotate(90)" font-size="10" fill="#0d1117">unit_800CCF1C</text>
+</g>
+<g><title>main/game/unit_8009C110: 46/54 functions, 66.7% matched code, 99.09% fuzzy, 12284 bytes, in progress</title><rect x="263" y="485.1" width="98.3" height="76.2" fill="#a9d2f5"/>
+<text x="266" y="496.6" font-size="10" fill="#0d1117">unit_8009C110</text>
+</g>
+<g><title>main/game/gxstate: 79/84 functions, 79.8% matched code, 99.69% fuzzy, 11948 bytes, in progress</title><rect x="263" y="562.3" width="98.3" height="74.1" fill="#a9d2f5"/>
+<text x="266" y="573.8" font-size="10" fill="#0d1117">gxstate</text>
+</g>
+<g><title>main/game/unit_8002D674: 12/12 functions, 100.0% matched code, 100.00% fuzzy, 11068 bytes, linked</title><rect x="263" y="637.4" width="98.3" height="68.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="266" y="648.9" font-size="10" fill="#ffffff">unit_8002D674</text>
+<path d="M352.3 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/light: 28/29 functions, 70.2% matched code, 99.77% fuzzy, 8332 bytes, in progress</title><rect x="362.3" y="485.1" width="74.3" height="68.1" fill="#a9d2f5"/>
+<text x="365.3" y="496.6" font-size="10" fill="#0d1117">light</text>
+</g>
+<g><title>main/game/thp: 26/29 functions, 60.9% matched code, 99.84% fuzzy, 8104 bytes, in progress</title><rect x="437.6" y="485.1" width="72.2" height="68.1" fill="#a9d2f5"/>
+<text x="440.6" y="496.6" font-size="10" fill="#0d1117">thp</text>
+</g>
+<g><title>main/game/camera: 42/42 functions, 100.0% matched code, 100.00% fuzzy, 6772 bytes, linked</title><rect x="362.3" y="554.2" width="59.6" height="68.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="365.3" y="565.7" font-size="10" fill="#ffffff">camera</text>
+<path d="M412.9 617l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/effect_module: 24/24 functions, 100.0% matched code, 100.00% fuzzy, 4976 bytes, linked</title><rect x="422.9" y="554.2" width="43.5" height="68.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M457.4 617l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/asset_path: 17/18 functions, 68.4% matched code, 94.02% fuzzy, 4848 bytes, in progress</title><rect x="467.4" y="554.2" width="42.4" height="68.8" fill="#74b0ea"/>
+<text transform="translate(478.9 557.2) rotate(90)" font-size="10" fill="#0d1117">asset_path</text>
+</g>
+<g><title>main/game/text: 18/22 functions, 90.3% matched code, 97.30% fuzzy, 4144 bytes, in progress</title><rect x="362.3" y="624" width="57.3" height="43.4" fill="#74b0ea"/>
+<text x="365.3" y="635.5" font-size="10" fill="#0d1117">text</text>
+</g>
+<g><title>main/game/dvd_file: 24/24 functions, 100.0% matched code, 100.00% fuzzy, 3604 bytes, linked</title><rect x="362.3" y="668.4" width="57.3" height="37.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="365.3" y="679.9" font-size="10" fill="#ffffff">dvd_file</text>
+<path d="M410.6 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/math: 19/19 functions, 100.0% matched code, 100.00% fuzzy, 3056 bytes, linked</title><rect x="420.6" y="624" width="44.5" height="41" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="423.6" y="635.5" font-size="10" fill="#ffffff">math</text>
+<path d="M456 658.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/sound_if: 22/22 functions, 100.0% matched code, 100.00% fuzzy, 2992 bytes, linked</title><rect x="420.6" y="665.9" width="44.5" height="40.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M456 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/pad: 22/22 functions, 100.0% matched code, 100.00% fuzzy, 1628 bytes, linked</title><rect x="466" y="624" width="43.8" height="21.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="469" y="635.5" font-size="10" fill="#ffffff">pad</text>
+<path d="M500.8 639.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/main: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 1320 bytes, linked</title><rect x="466" y="646.7" width="22.8" height="33.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(477.5 649.7) rotate(90)" font-size="10" fill="#ffffff">main</text>
+<path d="M479.8 674.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/unit_80094AD8: 10/10 functions, 100.0% matched code, 100.00% fuzzy, 1168 bytes, linked</title><rect x="489.8" y="646.7" width="20" height="33.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M500.8 674.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/sys_init: 9/9 functions, 100.0% matched code, 100.00% fuzzy, 812 bytes, linked</title><rect x="466" y="681.3" width="18.8" height="24.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M475.8 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/fog: 6/6 functions, 100.0% matched code, 100.00% fuzzy, 708 bytes, linked</title><rect x="485.8" y="681.3" width="24" height="16.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="488.8" y="692.8" font-size="10" fill="#ffffff">fog</text>
+<path d="M500.8 692l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/game/unit_800A99F4: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 196 bytes, linked</title><rect x="485.8" y="699" width="14.3" height="7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/game/unit_800A2BA8: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 124 bytes, linked</title><rect x="501.1" y="699" width="8.7" height="7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<rect x="515.3" y="85.5" width="253.6" height="476.4" rx="3" fill="#1c2128"/>
+<text x="520.3" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Dolphin SDK</text>
+<g><title>main/dolphin/thp/THPDec: 19/19 functions, 100.0% matched code, 100.00% fuzzy, 30016 bytes, linked</title><rect x="517.8" y="104" width="187.6" height="95.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="520.8" y="115.5" font-size="10" fill="#ffffff">THPDec</text>
+<path d="M696.4 193.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/dvd/dvd: 43/43 functions, 100.0% matched code, 100.00% fuzzy, 9704 bytes, linked</title><rect x="706.4" y="104" width="60" height="95.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="709.4" y="115.5" font-size="10" fill="#ffffff">dvd</text>
+<path d="M757.4 193.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/vi/vi: 18/18 functions, 100.0% matched code, 100.00% fuzzy, 6724 bytes, linked</title><rect x="517.8" y="200.9" width="64.8" height="61.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="520.8" y="212.4" font-size="10" fill="#ffffff">vi</text>
+<path d="M573.6 256.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/pad/pad: 18/18 functions, 100.0% matched code, 100.00% fuzzy, 6596 bytes, linked</title><rect x="583.6" y="200.9" width="63.5" height="61.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="586.6" y="212.4" font-size="10" fill="#ffffff">pad</text>
+<path d="M638.1 256.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSExi: 23/23 functions, 100.0% matched code, 100.00% fuzzy, 6348 bytes, linked</title><rect x="648.1" y="200.9" width="61.1" height="61.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="651.1" y="212.4" font-size="10" fill="#ffffff">OSExi</text>
+<path d="M700.1 256.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSSerial: 22/22 functions, 100.0% matched code, 100.00% fuzzy, 5856 bytes, linked</title><rect x="710.1" y="200.9" width="56.3" height="61.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="713.1" y="212.4" font-size="10" fill="#ffffff">OSSerial</text>
+<path d="M757.4 256.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDUnlock: 6/6 functions, 100.0% matched code, 100.00% fuzzy, 4704 bytes, linked</title><rect x="517.8" y="263.2" width="52.3" height="52.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M561.1 309.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDBios: 22/22 functions, 100.0% matched code, 100.00% fuzzy, 4692 bytes, linked</title><rect x="571.1" y="263.2" width="52.2" height="52.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(582.6 266.2) rotate(90)" font-size="10" fill="#ffffff">CARDBios</text>
+<path d="M614.3 309.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXInit: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 4336 bytes, linked</title><rect x="624.3" y="263.2" width="48.1" height="52.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="627.3" y="274.7" font-size="10" fill="#ffffff">GXInit</text>
+<path d="M663.4 309.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/ax/AXVPB: 15/15 functions, 100.0% matched code, 100.00% fuzzy, 4200 bytes, linked</title><rect x="673.4" y="263.2" width="46.6" height="52.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="676.4" y="274.7" font-size="10" fill="#ffffff">AXVPB</text>
+<path d="M711 309.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSThread: 17/17 functions, 100.0% matched code, 100.00% fuzzy, 4096 bytes, linked</title><rect x="721" y="263.2" width="45.4" height="52.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(732.5 266.2) rotate(90)" font-size="10" fill="#ffffff">OSThread</text>
+<path d="M757.4 309.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXTexture: 18/18 functions, 100.0% matched code, 100.00% fuzzy, 4028 bytes, linked</title><rect x="517.8" y="316.9" width="44.4" height="53" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M553.3 363.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDCheck: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 3900 bytes, linked</title><rect x="517.8" y="370.9" width="44.4" height="51.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M553.3 416.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/dvd/dvdlow: 20/20 functions, 100.0% matched code, 100.00% fuzzy, 3668 bytes, linked</title><rect x="517.8" y="423.2" width="44.4" height="48.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="520.8" y="434.7" font-size="10" fill="#ffffff">dvdlow</text>
+<path d="M553.3 465.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXAttr: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 3624 bytes, linked</title><rect x="517.8" y="472.3" width="44.4" height="47.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="520.8" y="483.8" font-size="10" fill="#ffffff">GXAttr</text>
+<path d="M553.3 513.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/ar/ar: 6/6 functions, 100.0% matched code, 100.00% fuzzy, 2948 bytes, linked</title><rect x="517.8" y="520.9" width="44.4" height="38.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="520.8" y="532.4" font-size="10" fill="#ffffff">ar</text>
+<path d="M553.3 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXFrameBuf: 13/13 functions, 100.0% matched code, 100.00% fuzzy, 2708 bytes, linked</title><rect x="563.3" y="316.9" width="40.8" height="38.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M595.1 349.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/odenotstub/odenotstub: 15/15 functions, 100.0% matched code, 100.00% fuzzy, 2696 bytes, linked</title><rect x="605.1" y="316.9" width="40.6" height="38.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M636.7 349.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDMount: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 2632 bytes, linked</title><rect x="646.7" y="316.9" width="39.6" height="38.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M677.4 349.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXTev: 16/16 functions, 100.0% matched code, 100.00% fuzzy, 2616 bytes, linked</title><rect x="687.4" y="316.9" width="39.4" height="38.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="690.4" y="328.4" font-size="10" fill="#ffffff">GXTev</text>
+<path d="M717.8 349.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/mtx/mtx: 17/17 functions, 100.0% matched code, 100.00% fuzzy, 2568 bytes, linked</title><rect x="727.8" y="316.9" width="38.7" height="38.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="730.8" y="328.4" font-size="10" fill="#ffffff">mtx</text>
+<path d="M757.4 349.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSContext: 13/13 functions, 100.0% matched code, 100.00% fuzzy, 2452 bytes, linked</title><rect x="563.3" y="356.4" width="34.2" height="41.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M588.5 391.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OS: 12/13 functions, 87.6% matched code, 99.94% fuzzy, 2396 bytes, in progress</title><rect x="563.3" y="398.7" width="34.2" height="40.4" fill="#a9d2f5"/>
+<text x="566.3" y="410.2" font-size="10" fill="#0d1117">OS</text>
+</g>
+<g><title>main/dolphin/os/OSRtc: 13/13 functions, 100.0% matched code, 100.00% fuzzy, 2328 bytes, linked</title><rect x="563.3" y="440.1" width="34.2" height="39.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(574.8 443.1) rotate(90)" font-size="10" fill="#ffffff">OSRtc</text>
+<path d="M588.5 473.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXPixel: 13/13 functions, 100.0% matched code, 100.00% fuzzy, 2320 bytes, linked</title><rect x="563.3" y="480.4" width="34.2" height="39.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M588.5 513.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXLight: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 2312 bytes, linked</title><rect x="563.3" y="520.4" width="34.2" height="39" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M588.5 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/ai/ai: 20/20 functions, 100.0% matched code, 100.00% fuzzy, 2268 bytes, linked</title><rect x="598.5" y="356.4" width="34" height="38.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="601.5" y="367.9" font-size="10" fill="#ffffff">ai</text>
+<path d="M623.5 388.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXPerf: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 2216 bytes, linked</title><rect x="633.5" y="356.4" width="33.2" height="38.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M657.6 388.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/dsp/dsp_task: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 2180 bytes, linked</title><rect x="667.6" y="356.4" width="32.6" height="38.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M691.2 388.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSInterrupt: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 2156 bytes, linked</title><rect x="701.2" y="356.4" width="32.2" height="38.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M724.4 388.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/axfx/reverb_std: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 2140 bytes, linked</title><rect x="734.4" y="356.4" width="32" height="38.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M757.4 388.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDFormat: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 2020 bytes, linked</title><rect x="598.5" y="395.9" width="33.1" height="35" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M622.6 424.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSLink: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 1924 bytes, linked</title><rect x="598.5" y="431.9" width="33.1" height="33.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M622.6 459.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/ax/AXCL: 6/6 functions, 100.0% matched code, 100.00% fuzzy, 1840 bytes, linked</title><rect x="598.5" y="466.2" width="33.1" height="31.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="601.5" y="477.7" font-size="10" fill="#ffffff">AXCL</text>
+<path d="M622.6 492.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/ax/AXOut: 9/9 functions, 100.0% matched code, 100.00% fuzzy, 1728 bytes, linked</title><rect x="598.5" y="499.1" width="33.1" height="29.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M622.6 522.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSAlarm: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 1708 bytes, linked</title><rect x="598.5" y="529.9" width="33.1" height="29.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M622.6 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSAlloc: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 1648 bytes, linked</title><rect x="632.6" y="395.9" width="33.4" height="28.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M657 418l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSCache: 18/18 functions, 100.0% matched code, 100.00% fuzzy, 1640 bytes, linked</title><rect x="667" y="395.9" width="33.2" height="28.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M691.3 418l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXTransform: 16/16 functions, 100.0% matched code, 100.00% fuzzy, 1600 bytes, linked</title><rect x="701.3" y="395.9" width="32.4" height="28.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M724.7 418l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXFifo: 12/12 functions, 100.0% matched code, 100.00% fuzzy, 1568 bytes, linked</title><rect x="734.7" y="395.9" width="31.7" height="28.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M757.4 418l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/thp/THPAudio: 2/3 functions, 15.3% matched code, 99.80% fuzzy, 1328 bytes, in progress</title><rect x="632.6" y="425" width="27.6" height="27.3" fill="#a9d2f5"/>
+</g>
+<g><title>main/dolphin/ax/AXAlloc: 10/10 functions, 100.0% matched code, 100.00% fuzzy, 1264 bytes, linked</title><rect x="661.2" y="425" width="26.2" height="27.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M678.5 446.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXMisc: 17/17 functions, 100.0% matched code, 100.00% fuzzy, 1236 bytes, linked</title><rect x="688.5" y="425" width="25.6" height="27.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M705.1 446.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/ax/AXSPB: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 1224 bytes, linked</title><rect x="715.1" y="425" width="25.4" height="27.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M731.5 446.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/dvd/dvdfs: 6/6 functions, 100.0% matched code, 100.00% fuzzy, 1204 bytes, linked</title><rect x="741.5" y="425" width="24.9" height="27.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M757.4 446.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDStat: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 1176 bytes, linked</title><rect x="632.6" y="453.3" width="24.7" height="26.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M648.4 474.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/ax/AXAux: 14/14 functions, 100.0% matched code, 100.00% fuzzy, 1172 bytes, linked</title><rect x="632.6" y="481.1" width="24.7" height="26.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M648.4 501.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDOpen: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 1108 bytes, linked</title><rect x="632.6" y="508.8" width="24.7" height="25.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M648.4 528l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDRead: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 1072 bytes, linked</title><rect x="632.6" y="535" width="24.7" height="24.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M648.4 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDBlock: 6/6 functions, 100.0% matched code, 100.00% fuzzy, 1028 bytes, linked</title><rect x="658.4" y="453.3" width="21.7" height="26.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M671.1 473.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSReset: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 996 bytes, linked</title><rect x="658.4" y="480.8" width="21.7" height="25.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M671.1 500.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXGeometry: 9/9 functions, 100.0% matched code, 100.00% fuzzy, 992 bytes, linked</title><rect x="658.4" y="507.5" width="21.7" height="25.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M671.1 527.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/gx/GXBump: 6/6 functions, 100.0% matched code, 100.00% fuzzy, 980 bytes, linked</title><rect x="658.4" y="534.1" width="21.7" height="25.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M671.1 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSError: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 968 bytes, linked</title><rect x="681.1" y="453.3" width="21.8" height="24.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M693.8 472.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSResetSW: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 940 bytes, linked</title><rect x="703.8" y="453.3" width="21.1" height="24.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M715.9 472.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/ar/arq: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 916 bytes, linked</title><rect x="725.9" y="453.3" width="20.5" height="24.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(737.4 456.3) rotate(90)" font-size="10" fill="#ffffff">arq</text>
+<path d="M737.5 472.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDCreate: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 848 bytes, linked</title><rect x="747.5" y="453.3" width="18.9" height="24.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M757.4 472.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDWrite: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 820 bytes, linked</title><rect x="681.1" y="479.2" width="21.2" height="21.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M693.3 494.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSMemory: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 748 bytes, linked</title><rect x="681.1" y="501.7" width="21.2" height="19.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M693.3 515.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/dsp/dsp: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 732 bytes, linked</title><rect x="681.1" y="522.2" width="21.2" height="19.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M693.3 535.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSAudioSystem: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 660 bytes, linked</title><rect x="681.1" y="542.3" width="21.2" height="17.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M693.3 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDRdwr: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 640 bytes, linked</title><rect x="703.3" y="479.2" width="20.9" height="16.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M715.2 490l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSUartExi: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 624 bytes, linked</title><rect x="725.2" y="479.2" width="20.3" height="16.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M736.5 490l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDDir: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 612 bytes, linked</title><rect x="746.5" y="479.2" width="19.9" height="16.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M757.4 490l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/init/__start: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 596 bytes, linked</title><rect x="703.3" y="497" width="15.7" height="20.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M710 511.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/dvd/fstload: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 576 bytes, linked</title><rect x="703.3" y="518.7" width="15.7" height="20" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M710 532.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/pad/PadClamp: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 568 bytes, linked</title><rect x="703.3" y="539.7" width="15.7" height="19.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M710 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/os/OSReboot: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 524 bytes, linked</title><rect x="720" y="497" width="15.1" height="18.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M726.1 509.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/mtx/mtx44: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 516 bytes, linked</title><rect x="736.1" y="497" width="14.8" height="18.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M741.9 509.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/dvd/dvdqueue: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 504 bytes, linked</title><rect x="751.9" y="497" width="14.5" height="18.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M757.4 509.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/card/CARDDelete: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 436 bytes, linked</title><rect x="720" y="516.8" width="16.3" height="14.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M727.3 525.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/dolphin/dvd/dvderror: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 408 bytes, linked</title><rect x="720" y="532.2" width="16.3" height="13.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/mtx/vec: 8/8 functions, 100.0% matched code, 100.00% fuzzy, 396 bytes, linked</title><rect x="720" y="546.5" width="16.3" height="12.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/mtx/mtxvec: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 308 bytes, linked</title><rect x="737.3" y="516.8" width="15.2" height="10.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/si/SISamplingRate: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 264 bytes, linked</title><rect x="753.5" y="516.8" width="12.9" height="10.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/db/db: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 236 bytes, linked</title><rect x="737.3" y="528.4" width="14.2" height="8.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/os/init/__ppc_eabi_init: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 232 bytes, linked</title><rect x="752.5" y="528.4" width="13.9" height="8.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/base/PPCArch: 14/14 functions, 100.0% matched code, 100.00% fuzzy, 156 bytes, linked</title><rect x="737.3" y="537.9" width="6.8" height="11.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/os/OSSync: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 132 bytes, linked</title><rect x="737.3" y="550.1" width="6.8" height="9.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/os/OSTime: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 132 bytes, linked</title><rect x="745.1" y="537.9" width="7.3" height="8.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/gx/GXDisplayList: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 112 bytes, linked</title><rect x="753.4" y="537.9" width="6" height="8.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/os/OSMutex: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 112 bytes, linked</title><rect x="760.4" y="537.9" width="6" height="8.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/ax/AX: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 104 bytes, linked</title><rect x="745.1" y="547.6" width="8.1" height="5.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/os/OSFont: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 88 bytes, linked</title><rect x="745.1" y="554.5" width="8.1" height="4.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/dsp/dsp_debug: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 80 bytes, linked</title><rect x="754.3" y="547.6" width="6.2" height="5.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/ax/AXProf: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 72 bytes, linked</title><rect x="754.3" y="554.3" width="6.2" height="5.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/amcstubs/AmcExi2Stubs: 8/8 functions, 100.0% matched code, 100.00% fuzzy, 48 bytes, linked</title><rect x="761.5" y="547.6" width="4.9" height="3.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/axfx/axfx: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 40 bytes, linked</title><rect x="761.5" y="552.6" width="4.9" height="3.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/dolphin/os/OSArena: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="761.5" y="556.7" width="4.2" height="2.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<rect x="771.9" y="85.5" width="241.9" height="476.4" rx="3" fill="#1c2128"/>
+<text x="776.9" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">HSD (sysdolphin)</text>
+<g><title>main/sysdolphin/baselib/jobj: 43/43 functions, 100.0% matched code, 100.00% fuzzy, 19676 bytes, linked</title><rect x="774.4" y="104" width="134.5" height="87.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="777.4" y="115.5" font-size="10" fill="#ffffff">jobj</text>
+<path d="M899.9 185.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/texpdag: 10/11 functions, 92.7% matched code, 99.93% fuzzy, 14872 bytes, in progress</title><rect x="909.9" y="104" width="101.4" height="87.3" fill="#a9d2f5"/>
+<text x="912.9" y="115.5" font-size="10" fill="#0d1117">texpdag</text>
+</g>
+<g><title>main/sysdolphin/baselib/texp: 22/22 functions, 100.0% matched code, 100.00% fuzzy, 12728 bytes, linked</title><rect x="774.4" y="192.3" width="84.2" height="89.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="777.4" y="203.8" font-size="10" fill="#ffffff">texp</text>
+<path d="M849.6 276.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/tobj: 37/37 functions, 100.0% matched code, 100.00% fuzzy, 11856 bytes, linked</title><rect x="859.6" y="192.3" width="78.3" height="89.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="862.6" y="203.8" font-size="10" fill="#ffffff">tobj</text>
+<path d="M928.9 276.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/cobj: 57/57 functions, 100.0% matched code, 100.00% fuzzy, 10980 bytes, linked</title><rect x="938.9" y="192.3" width="72.5" height="89.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="941.9" y="203.8" font-size="10" fill="#ffffff">cobj</text>
+<path d="M1002.4 276.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/pobj: 23/23 functions, 100.0% matched code, 100.00% fuzzy, 10896 bytes, linked</title><rect x="774.4" y="283.2" width="86" height="75.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="777.4" y="294.7" font-size="10" fill="#ffffff">pobj</text>
+<path d="M851.4 352.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/aobj: 17/17 functions, 100.0% matched code, 100.00% fuzzy, 10308 bytes, linked</title><rect x="861.4" y="283.2" width="81.3" height="75.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="864.4" y="294.7" font-size="10" fill="#ffffff">aobj</text>
+<path d="M933.6 352.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/lobj: 33/33 functions, 100.0% matched code, 100.00% fuzzy, 8612 bytes, linked</title><rect x="943.6" y="283.2" width="67.7" height="75.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="946.6" y="294.7" font-size="10" fill="#ffffff">lobj</text>
+<path d="M1002.4 352.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/robj: 21/21 functions, 100.0% matched code, 100.00% fuzzy, 7936 bytes, linked</title><rect x="774.4" y="359.4" width="64.6" height="72.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="777.4" y="370.9" font-size="10" fill="#ffffff">robj</text>
+<path d="M830 426l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/fobj: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 7548 bytes, linked</title><rect x="774.4" y="433" width="64.6" height="69" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="777.4" y="444.5" font-size="10" fill="#ffffff">fobj</text>
+<path d="M830 495.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/controller: 8/8 functions, 100.0% matched code, 100.00% fuzzy, 6196 bytes, linked</title><rect x="774.4" y="502.9" width="64.6" height="56.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="777.4" y="514.4" font-size="10" fill="#ffffff">controller</text>
+<path d="M830 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/bytecode: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 5576 bytes, linked</title><rect x="840" y="359.4" width="58.9" height="55.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="843" y="370.9" font-size="10" fill="#ffffff">bytecode</text>
+<path d="M889.9 409l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/mobj: 22/22 functions, 100.0% matched code, 100.00% fuzzy, 5356 bytes, linked</title><rect x="899.9" y="359.4" width="56.5" height="55.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="902.9" y="370.9" font-size="10" fill="#ffffff">mobj</text>
+<path d="M947.4 409l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/shadow: 16/16 functions, 100.0% matched code, 100.00% fuzzy, 5116 bytes, linked</title><rect x="957.4" y="359.4" width="53.9" height="55.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="960.4" y="370.9" font-size="10" fill="#ffffff">shadow</text>
+<path d="M1002.4 409l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/displayfunc: 15/15 functions, 100.0% matched code, 100.00% fuzzy, 4764 bytes, linked</title><rect x="840" y="416" width="49.8" height="56" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M880.8 466l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/mtx: 14/14 functions, 100.0% matched code, 100.00% fuzzy, 3948 bytes, linked</title><rect x="840" y="473" width="49.8" height="46.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="843" y="484.5" font-size="10" fill="#ffffff">mtx</text>
+<path d="M880.8 513.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/tev: 22/22 functions, 100.0% matched code, 100.00% fuzzy, 3360 bytes, linked</title><rect x="840" y="520.2" width="49.8" height="39.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="843" y="531.7" font-size="10" fill="#ffffff">tev</text>
+<path d="M880.8 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/video: 10/10 functions, 100.0% matched code, 100.00% fuzzy, 3324 bytes, linked</title><rect x="890.8" y="416" width="45.9" height="42.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="893.8" y="427.5" font-size="10" fill="#ffffff">video</text>
+<path d="M927.7 452.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/state: 18/18 functions, 100.0% matched code, 100.00% fuzzy, 2664 bytes, linked</title><rect x="937.7" y="416" width="36.6" height="42.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="940.7" y="427.5" font-size="10" fill="#ffffff">state</text>
+<path d="M965.3 452.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/spline: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 2624 bytes, linked</title><rect x="975.3" y="416" width="36" height="42.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(986.8 419) rotate(90)" font-size="10" fill="#ffffff">spline</text>
+<path d="M1002.4 452.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/initialize: 15/15 functions, 100.0% matched code, 100.00% fuzzy, 2612 bytes, linked</title><rect x="890.8" y="459.1" width="43.5" height="34.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M925.4 487.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/generator: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 2548 bytes, linked</title><rect x="890.8" y="494.8" width="43.5" height="33.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M925.4 522.6l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/wobj: 16/16 functions, 100.0% matched code, 100.00% fuzzy, 2256 bytes, linked</title><rect x="890.8" y="529.6" width="43.5" height="29.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="893.8" y="541.1" font-size="10" fill="#ffffff">wobj</text>
+<path d="M925.4 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/class: 13/13 functions, 100.0% matched code, 100.00% fuzzy, 2188 bytes, linked</title><rect x="935.4" y="459.1" width="39.1" height="32.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="938.4" y="470.6" font-size="10" fill="#ffffff">class</text>
+<path d="M965.5 485.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/fog: 10/10 functions, 100.0% matched code, 100.00% fuzzy, 2012 bytes, linked</title><rect x="975.5" y="459.1" width="35.9" height="32.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="978.5" y="470.6" font-size="10" fill="#ffffff">fog</text>
+<path d="M1002.4 485.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/dobj: 12/12 functions, 100.0% matched code, 100.00% fuzzy, 1516 bytes, linked</title><rect x="935.4" y="492.3" width="23.6" height="36.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(946.9 495.3) rotate(90)" font-size="10" fill="#ffffff">dobj</text>
+<path d="M950 522.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/objalloc: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 1240 bytes, linked</title><rect x="935.4" y="529.7" width="23.6" height="29.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M950 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/rumble: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 1164 bytes, linked</title><rect x="960" y="492.3" width="31.9" height="20.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M982.9 506.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/list: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 688 bytes, linked</title><rect x="992.9" y="492.3" width="18.5" height="20.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M1002.4 506.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/psappsrt: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 676 bytes, linked</title><rect x="960" y="513.8" width="16.2" height="23" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M967.1 530.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/id: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 640 bytes, linked</title><rect x="960" y="537.7" width="16.2" height="21.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(971.5 540.7) rotate(90)" font-size="10" fill="#ffffff">id</text>
+<path d="M967.1 553.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/particle: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 560 bytes, linked</title><rect x="977.1" y="513.8" width="17.1" height="17.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M985.3 525.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/archive: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 528 bytes, linked</title><rect x="995.3" y="513.8" width="16.1" height="17.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M1002.4 525.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sysdolphin/baselib/util: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 460 bytes, linked</title><rect x="977.1" y="532.5" width="17.7" height="14" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/sysdolphin/baselib/debug: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 396 bytes, linked</title><rect x="977.1" y="547.5" width="17.7" height="11.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/sysdolphin/baselib/hash: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 256 bytes, linked</title><rect x="995.8" y="532.5" width="15.6" height="8.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/sysdolphin/baselib/random: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 196 bytes, linked</title><rect x="995.8" y="541.9" width="8.4" height="11.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/sysdolphin/baselib/memory: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 148 bytes, linked</title><rect x="1005.2" y="541.9" width="6.1" height="11.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/sysdolphin/baselib/perf: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 92 bytes, linked</title><rect x="995.8" y="554.5" width="8.5" height="4.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/sysdolphin/baselib/object: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 68 bytes, linked</title><rect x="1005.3" y="554.5" width="6" height="4.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<rect x="515.3" y="564.9" width="347.9" height="143.6" rx="3" fill="#1c2128"/>
+<text x="520.3" y="578.9" font-size="11" font-weight="600" fill="#e6edf3">Runtime / MSL / TRK  98.6% matched / 93.3% linked</text>
+<g><title>main/MetroTRK/msghndlr: 19/19 functions, 100.0% matched code, 100.00% fuzzy, 10336 bytes, linked</title><rect x="517.8" y="583.4" width="81.5" height="67" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="520.8" y="594.9" font-size="10" fill="#ffffff">msghndlr</text>
+<path d="M590.4 644.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/printf: 14/14 functions, 100.0% matched code, 100.00% fuzzy, 8440 bytes, linked</title><rect x="517.8" y="651.4" width="81.5" height="54.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="520.8" y="662.9" font-size="10" fill="#ffffff">printf</text>
+<path d="M590.4 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/__exception: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 7988 bytes, linked</title><rect x="600.4" y="583.4" width="61.8" height="68.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M653.1 645.6l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/targimpl: 30/30 functions, 100.0% matched code, 100.00% fuzzy, 6288 bytes, linked</title><rect x="600.4" y="652.6" width="61.8" height="53.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="603.4" y="664.1" font-size="10" fill="#ffffff">targimpl</text>
+<path d="M653.1 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/Runtime/Gecko_ExceptionPPC: 11/13 functions, 80.2% matched code, 99.64% fuzzy, 5176 bytes, in progress</title><rect x="663.1" y="583.4" width="51.5" height="52.6" fill="#a9d2f5"/>
+</g>
+<g><title>main/MSL/k_rem_pio2: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 3668 bytes, linked</title><rect x="663.1" y="637" width="51.5" height="37" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M705.6 667.9l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/ansi_fp: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 3096 bytes, linked</title><rect x="663.1" y="674.9" width="51.5" height="31.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="666.1" y="686.4" font-size="10" fill="#ffffff">ansi_fp</text>
+<path d="M705.6 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/msgbuf: 19/19 functions, 100.0% matched code, 100.00% fuzzy, 2604 bytes, linked</title><rect x="715.6" y="583.4" width="29.9" height="44.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(727.1 586.4) rotate(90)" font-size="10" fill="#ffffff">msgbuf</text>
+<path d="M736.5 622.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/support: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 2240 bytes, linked</title><rect x="715.6" y="629.2" width="29.9" height="38.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M736.5 661.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/e_pow: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 2188 bytes, linked</title><rect x="715.6" y="668.5" width="29.9" height="37.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(727.1 671.5) rotate(90)" font-size="10" fill="#ffffff">e_pow</text>
+<path d="M736.5 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/Runtime/runtime: 12/12 functions, 100.0% matched code, 100.00% fuzzy, 1488 bytes, linked</title><rect x="746.5" y="583.4" width="33" height="22.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M770.5 600.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/alloc: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 1384 bytes, linked</title><rect x="780.5" y="583.4" width="30.6" height="22.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M802.2 600.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/dolphin_trk_glue: 12/12 functions, 100.0% matched code, 100.00% fuzzy, 1196 bytes, linked</title><rect x="812.2" y="583.4" width="26.3" height="22.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M829.5 600.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/serpoll: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 972 bytes, linked</title><rect x="839.5" y="583.4" width="21.2" height="22.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M851.7 600.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/e_rem_pio2: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 928 bytes, linked</title><rect x="746.5" y="607.2" width="22" height="20.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M759.5 622.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/mpc_7xx_603e: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 880 bytes, linked</title><rect x="746.5" y="629.1" width="22" height="19.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M759.5 642.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/e_fmod: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 828 bytes, linked</title><rect x="746.5" y="649.8" width="22" height="18.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M759.5 662.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/direct_io: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 812 bytes, linked</title><rect x="746.5" y="669.3" width="22" height="18.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M759.5 681.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/e_acos: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 784 bytes, linked</title><rect x="746.5" y="688.5" width="22" height="17.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M759.5 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/mem_funcs: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 736 bytes, linked</title><rect x="769.5" y="607.2" width="18.1" height="19.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M778.7 621.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/string: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 732 bytes, linked</title><rect x="788.7" y="607.2" width="18" height="19.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M797.7 621.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/FILE_POS: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 716 bytes, linked</title><rect x="807.7" y="607.2" width="17.6" height="19.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M816.3 621.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/Runtime/NMWException: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 708 bytes, linked</title><rect x="826.3" y="607.2" width="17.4" height="19.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M834.7 621.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/e_atan2: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 656 bytes, linked</title><rect x="844.7" y="607.2" width="16" height="19.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M851.7 621.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/e_log: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 636 bytes, linked</title><rect x="769.5" y="628.1" width="15.4" height="20.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M775.9 642.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/e_asin: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 612 bytes, linked</title><rect x="769.5" y="649.2" width="15.4" height="19.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M775.9 662.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/dolphin_trk: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 580 bytes, linked</title><rect x="769.5" y="669.5" width="15.4" height="18.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M775.9 681.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/nubevent: 5/5 functions, 100.0% matched code, 100.00% fuzzy, 552 bytes, linked</title><rect x="769.5" y="688.7" width="15.4" height="17.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M775.9 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/e_exp: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 540 bytes, linked</title><rect x="785.9" y="628.1" width="14.8" height="17.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M791.7 639.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/k_tan: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 532 bytes, linked</title><rect x="801.7" y="628.1" width="14.5" height="17.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M807.2 639.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/s_atan: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 512 bytes, linked</title><rect x="817.2" y="628.1" width="14" height="17.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/mslsupp: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 508 bytes, linked</title><rect x="832.2" y="628.1" width="13.8" height="17.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/file_io: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 504 bytes, linked</title><rect x="847" y="628.1" width="13.7" height="17.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/msg: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 476 bytes, linked</title><rect x="785.9" y="646.7" width="14.1" height="16.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M791.1 656.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MSL/s_ldexp: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 452 bytes, linked</title><rect x="785.9" y="663.8" width="14.1" height="15.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M791.1 673l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/MetroTRK/nubinit: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 384 bytes, linked</title><rect x="785.9" y="680" width="14.1" height="12.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/mem: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 368 bytes, linked</title><rect x="785.9" y="693.8" width="14.1" height="12.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/qsort: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 368 bytes, linked</title><rect x="801.1" y="646.7" width="11.2" height="15.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/abort_exit: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 340 bytes, linked</title><rect x="801.1" y="663" width="11.2" height="14.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/s_floor: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 328 bytes, linked</title><rect x="801.1" y="678.1" width="11.2" height="13.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/mbstring: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 324 bytes, linked</title><rect x="801.1" y="692.6" width="11.2" height="13.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/Runtime/__mem: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 312 bytes, linked</title><rect x="813.3" y="646.7" width="12.3" height="11.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/math_float: 7/7 functions, 100.0% matched code, 100.00% fuzzy, 288 bytes, linked</title><rect x="826.6" y="646.7" width="11.3" height="11.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/mem_TRK: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 272 bytes, linked</title><rect x="838.9" y="646.7" width="10.6" height="11.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/ansi_files: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 264 bytes, linked</title><rect x="850.5" y="646.7" width="10.3" height="11.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/s_modf: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 252 bytes, linked</title><rect x="813.3" y="659.4" width="10.3" height="11.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/buffer_io: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 248 bytes, linked</title><rect x="813.3" y="671.5" width="10.3" height="10.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/mainloop: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 248 bytes, linked</title><rect x="813.3" y="683.4" width="10.3" height="10.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/k_cos: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 244 bytes, linked</title><rect x="813.3" y="695.3" width="10.3" height="10.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/s_sin: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 216 bytes, linked</title><rect x="824.6" y="659.4" width="11.4" height="8.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/notify: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 216 bytes, linked</title><rect x="837.1" y="659.4" width="11.4" height="8.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/s_cos: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 212 bytes, linked</title><rect x="849.5" y="659.4" width="11.2" height="8.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/Runtime/__va_arg: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 200 bytes, linked</title><rect x="824.6" y="668.9" width="8.8" height="10.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/uart_console_io: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 196 bytes, linked</title><rect x="834.4" y="668.9" width="8.6" height="10.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/Runtime/GCN_mem_alloc: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 184 bytes, linked</title><rect x="844.1" y="668.9" width="8" height="10.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/signal: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 176 bytes, linked</title><rect x="853.1" y="668.9" width="7.6" height="10.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/k_sin: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 160 bytes, linked</title><rect x="824.6" y="679.9" width="8.2" height="8.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/dispatch: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 156 bytes, linked</title><rect x="824.6" y="689.4" width="8.2" height="8.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/s_frexp: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 140 bytes, linked</title><rect x="824.6" y="698.7" width="8.2" height="7.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/usr_put: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 140 bytes, linked</title><rect x="833.8" y="679.9" width="7" height="8.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/wchar_io: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 136 bytes, linked</title><rect x="833.8" y="689.4" width="7" height="8.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/Runtime/__init_cpp_exceptions: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 124 bytes, linked</title><rect x="833.8" y="698.6" width="7" height="7.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/s_tan: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 120 bytes, linked</title><rect x="841.8" y="679.9" width="7" height="7.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/Runtime/global_destructor_chain: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 96 bytes, linked</title><rect x="849.8" y="679.9" width="5.4" height="7.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/Runtime/exception: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 84 bytes, linked</title><rect x="856.2" y="679.9" width="4.6" height="7.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/main_TRK: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 76 bytes, linked</title><rect x="841.8" y="688.1" width="5" height="5.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/Runtime/New: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 76 bytes, linked</title><rect x="841.8" y="695" width="5" height="5.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/flush_cache: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 56 bytes, linked</title><rect x="841.8" y="701.9" width="5" height="4.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/targcont: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 52 bytes, linked</title><rect x="847.8" y="688.1" width="4.7" height="4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/s_copysign: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 40 bytes, linked</title><rect x="853.5" y="688.1" width="3.4" height="4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/ctype: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 36 bytes, linked</title><rect x="857.8" y="688.1" width="2.9" height="4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/rand: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="847.8" y="693.1" width="2.8" height="3.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/w_acos: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="847.8" y="697.7" width="2.8" height="3.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/w_asin: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="847.8" y="702.4" width="2.8" height="3.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/w_atan2: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="851.6" y="693.1" width="4.1" height="2.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/w_exp: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="856.6" y="693.1" width="4.1" height="2.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/w_fmod: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="851.6" y="696.5" width="4.1" height="2.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/w_log: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="856.6" y="696.5" width="4.1" height="2.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/w_pow: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="851.6" y="699.9" width="3.9" height="2.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/targsupp: 4/4 functions, 100.0% matched code, 100.00% fuzzy, 32 bytes, linked</title><rect x="851.6" y="703.5" width="3.9" height="2.5" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/target_options: 2/2 functions, 100.0% matched code, 100.00% fuzzy, 28 bytes, linked</title><rect x="856.5" y="699.9" width="4.2" height="1.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MetroTRK/mutex_TRK: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 24 bytes, linked</title><rect x="856.5" y="702.9" width="2.1" height="3.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<g><title>main/MSL/misc_io: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 16 bytes, linked</title><rect x="859.6" y="702.9" width="1.1" height="3.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+<rect x="866.2" y="564.9" width="147.6" height="143.6" rx="3" fill="#1c2128"/>
+<text x="871.2" y="578.9" font-size="11" font-weight="600" fill="#e6edf3">Sound driver</text>
+<g><title>main/sound/unit_800DAF34: 14/25 functions, 15.6% matched code, 97.11% fuzzy, 11272 bytes, in progress</title><rect x="868.7" y="583.4" width="88.2" height="65.8" fill="#74b0ea"/>
+<text x="871.7" y="594.9" font-size="10" fill="#0d1117">unit_800DAF34</text>
+</g>
+<g><title>main/sound/unit_800DDB3C: 6/15 functions, 13.9% matched code, 92.28% fuzzy, 9584 bytes, in progress</title><rect x="868.7" y="650.2" width="88.2" height="55.8" fill="#74b0ea"/>
+<text x="871.7" y="661.7" font-size="10" fill="#0d1117">unit_800DDB3C</text>
+</g>
+<g><title>main/sound/unit_800E00AC: 10/16 functions, 53.3% matched code, 92.56% fuzzy, 5652 bytes, in progress</title><rect x="957.9" y="583.4" width="53.4" height="53.9" fill="#74b0ea"/>
+</g>
+<g><title>main/sound/unit_800E16C0: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 3540 bytes, linked</title><rect x="957.9" y="638.3" width="53.4" height="33.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M1002.4 665.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g><title>main/sound/unit_800E25F4: 2/3 functions, 79.5% matched code, 99.31% fuzzy, 1740 bytes, in progress</title><rect x="957.9" y="672.7" width="25.8" height="33.3" fill="#a9d2f5"/>
+</g>
+<g><title>main/sound/unit_800E2CC0: 1/3 functions, 15.7% matched code, 91.00% fuzzy, 1444 bytes, in progress</title><rect x="984.7" y="672.7" width="26.6" height="26.6" fill="#74b0ea"/>
+</g>
+<g><title>main/sound/unit_800E2494: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 352 bytes, linked</title><rect x="984.7" y="700.3" width="26.6" height="5.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+</g>
+<g><rect x="1027.4" y="62" width="156.6" height="652" rx="4" fill="#161b22"/>
+<text x="1032.4" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules</text>
+<rect x="1032.9" y="85.5" width="145.6" height="623" rx="3" fill="#1c2128"/>
+<text x="1037.9" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)</text>
+<g><title>b002/effect/b002: 0/30 functions, 0.0% matched code, 0.00% fuzzy, 28568 bytes, in progress</title><rect x="1035.4" y="104" width="140.6" height="208.6" fill="#3d4455"/>
+<text x="1038.4" y="115.5" font-size="10" fill="#ffffff">b002</text>
+</g>
+<g><title>z132/effect/z132: 0/25 functions, 0.0% matched code, 0.00% fuzzy, 27300 bytes, in progress</title><rect x="1035.4" y="313.6" width="140.6" height="199.3" fill="#3d4455"/>
+<text x="1038.4" y="325.1" font-size="10" fill="#ffffff">z132</text>
+</g>
+<g><title>b161/effect/b161: 0/12 functions, 0.0% matched code, 0.00% fuzzy, 18728 bytes, in progress</title><rect x="1035.4" y="514" width="140.6" height="136.4" fill="#3d4455"/>
+<text x="1038.4" y="525.5" font-size="10" fill="#ffffff">b161</text>
+</g>
+<g><title>b119/effect/b119: 3/11 functions, 6.7% matched code, 93.92% fuzzy, 7184 bytes, in progress</title><rect x="1035.4" y="651.4" width="133.3" height="54.6" fill="#74b0ea"/>
+<text x="1038.4" y="662.9" font-size="10" fill="#0d1117">b119</text>
+</g>
+<g><title>z310/effect/z310: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 392 bytes, linked</title><rect x="1169.7" y="651.4" width="6.3" height="54.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+</g>
+</g>
+<text x="16" y="741" font-size="11" fill="#9da7b3">Fuzzy match:</text>
+<rect x="98" y="730" width="14" height="14" rx="2" fill="#3d4455"/>
+<text x="117" y="741" font-size="11" fill="#9da7b3">0-25%</text>
+<rect x="164" y="730" width="14" height="14" rx="2" fill="#3b5a8a"/>
+<text x="183" y="741" font-size="11" fill="#9da7b3">25-50%</text>
+<rect x="237" y="730" width="14" height="14" rx="2" fill="#3a78bd"/>
+<text x="256" y="741" font-size="11" fill="#9da7b3">50-75%</text>
+<rect x="310" y="730" width="14" height="14" rx="2" fill="#4a93d8"/>
+<text x="329" y="741" font-size="11" fill="#9da7b3">75-90%</text>
+<rect x="383" y="730" width="14" height="14" rx="2" fill="#74b0ea"/>
+<text x="402" y="741" font-size="11" fill="#9da7b3">90-99%</text>
+<rect x="456" y="730" width="14" height="14" rx="2" fill="#a9d2f5"/>
+<text x="475" y="741" font-size="11" fill="#9da7b3">99-99.99%</text>
+<rect x="556" y="730" width="14" height="14" rx="2" fill="#2f7d6d" stroke="#7ee0c7" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="575" y="741" font-size="11" fill="#9da7b3">100%, not linked</text>
+<rect x="693" y="730" width="14" height="14" rx="2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<path d="M696.5 738l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="712" y="741" font-size="11" fill="#9da7b3">100% and linked</text>
+</svg>

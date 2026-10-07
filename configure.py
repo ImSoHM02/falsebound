@@ -1100,6 +1100,18 @@ config.progress_categories = [
 ]
 # Off: there will be 233 modules, and the "effect" category above covers them.
 config.progress_each_module = False
+# Chart, badges and README section generated from report.json by `ninja`
+config.progress_chart_script = Path("tools") / "progress_report.py"
+config.progress_chart_outputs = [
+    Path("docs") / "progress" / name
+    for name in (
+        "progress.svg",
+        "badge-code.svg",
+        "badge-functions.svg",
+        "badge-linked.svg",
+        "badge-data.svg",
+    )
+]
 # Optional extra arguments to `objdiff-cli report generate`
 config.progress_report_args = [
     # Marks relocations as mismatching if the target value is different
