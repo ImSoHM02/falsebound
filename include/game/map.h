@@ -39,7 +39,7 @@
 #define MAPSCENE_OFS_HUD_GAUGES 0x2A74  /* two 0x58 byte widgets (fn_8002BC50) at +0x2A74 and +0x2ACC */
 #define MAPSCENE_OFS_UNITS 0x2B28       /* MapUnit[3][8], 0x4B00 bytes = 0x80190DA8 */
 #define MAPSCENE_OFS_NODES 0x7628       /* MapNode[], 0x484 bytes = 0x801958A8 (script layout) */
-#define MAPSCENE_OFS_CAMERA 0x7AAC      /* MapCamera, 0x94 bytes = 0x80195D2C */
+#define MAPSCENE_OFS_CAMERA 0x7AAC      /* MapCamera, 0x84 bytes = 0x80195D2C */
 #define MAPSCENE_SIZE 0x7B48
 
 /* Clock: the map clock advances 2 game seconds per update (second += 2). */
@@ -67,6 +67,17 @@
 #define MAPMODE_END 4
 #define MAPMODE_ENGAGE 9
 #define MAPMODE_DEBUG 0x3E7
+
+/* One base of the static stage geometry table (lbl_80181540[25][8] in .data, 0x10 bytes each) that fn_8001AAF0 copies into the nodes. */
+typedef struct MapStageNode {
+    /* 0x00 */ f32 x;              /* the node gets 2.0 * x and 2.0 * z */
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
+    /* 0x0C */ u8 radius;          /* MapNode.radius */
+    /* 0x0D */ u8 type;            /* MapNode.type, 0xFF = unused slot */
+    /* 0x0E */ s16 heading;        /* MapNode.unkC */
+} MapStageNode;                    /* size 0x10 */
+GAME_STATIC_ASSERT(assert_sizeof_MapStageNode, sizeof(MapStageNode) == 0x10);
 
 /*
  * A base ("node": town, fort or camp), the 0x34 byte record built by
@@ -99,7 +110,7 @@ typedef struct MapNode {
         u8 unk1E[4];
         u16 timer[2];              /* frames until facility 0/1 is ready (0x708 when it is built, drawn as a gauge over 0xE10) */
     };
-    /* 0x22 */ s16 value;          /* script byte * 10 */
+    /* 0x22 */ u16 value;          /* script byte * 10 */
     /* 0x24 */ u8 unk24;
     /* 0x25 */ u8 chance;          /* percent chance used for the event roll */
     /* 0x26 */ struct {
@@ -113,6 +124,12 @@ GAME_STATIC_ASSERT(assert_sizeof_MapNode, sizeof(MapNode) == 0x34);
 GAME_STATIC_ASSERT(assert_MapNode_garrison, GAME_OFFSETOF(MapNode, garrison) == 0x14);
 GAME_STATIC_ASSERT(assert_MapNode_value, GAME_OFFSETOF(MapNode, value) == 0x22);
 GAME_STATIC_ASSERT(assert_MapNode_shop, GAME_OFFSETOF(MapNode, shop) == 0x26);
+
+/* The base records and the script layout behind them (the object at 0x801958A8, 0x484 bytes; MapScene + 0x7628). */
+typedef struct MapNodes {
+    MapNode node[MAP_NODE_COUNT];
+    u8 layout[0x484 - MAP_NODE_COUNT * MAP_NODE_SIZE];
+} MapNodes;
 
 /*
  * A map object: a unit (groups 0 and 1) or a base (group 2). 0x320 bytes,
@@ -134,11 +151,13 @@ typedef struct MapUnit {
     /* 0x014 */ u8 unk14;          /* passed to fn_80019638 with the group/unit index */
     /* 0x015 */ u8 unk15;
     /* 0x016 */ u8 timer;          /* countdown in frames (set to 0x96 = 5 s by fn_800060C8); the HUD shows timer / 30 seconds (fn_8002478C) */
-    /* 0x017 */ u8 unk17[3];
+    /* 0x017 */ u8 ai_kind;       /* enemy behaviour 0..2 (fn_80018F50) */
+    /* 0x018 */ u8 ai_state;      /* 0 = walking to its chosen base, else chasing a unit */
+    /* 0x019 */ u8 ai_target;     /* index of the base or unit chosen */
     /* 0x01A */ u8 unk1A;          /* result of fn_8001B768(&x), a position derived value */
     /* 0x01B */ u8 move_kind;      /* high nibble of the first monster's MonsterStats.move */
     /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats in the constant pool) */
-    /* 0x01D */ u8 unk1D;
+    /* 0x01D */ u8 hilite;        /* alpha of the selection highlight (0x20..0x80), stepped by fn_800174AC */
     /* 0x01E */ u8 unk1E[2];
     /* 0x020 */ f32 unk20;
     /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (fn_8001A27C) */
@@ -159,15 +178,12 @@ typedef struct MapUnit {
     /* 0x0BC */ u32 unkBC;
     /* 0x0C0 */ u32 unkC0;
     /* 0x0C4 */ u8 unkC4;
-    /* 0x0C5 */ u8 unkC5;
+    /* 0x0C5 */ u8 unkC5;         /* 0x24 at init */
     /* 0x0C6 */ u8 unkC6[2];
-    /* 0x0C8 */ u32 unkC8;
-    /* 0x0CC */ u8 unkCC[0x20];
-    /* 0x0EC */ u16 unkEC;
-    /* 0x0EE */ u16 unkEE;
-    /* 0x0F0 */ u8 unkF0[0x15C];
-    /* 0x24C */ f32 unk24C;
-    /* 0x250 */ f32 unk250;
+    /* 0x0C8 */ u32 ring_color;   /* colour of the ground ring, from {0x10801020, 0x80101020, 0x80601020} by side (bases: by owner), fn_800164C0 */
+    /* 0x0CC */ Vec ring[32];     /* the ring of 32 points around the unit, radius ring_radius */
+    /* 0x24C */ f32 ring_radius;  /* MapUnit.radius at init */
+    /* 0x250 */ f32 ring_pulse;   /* 0.5 at init */
     /* 0x254 */ Mtx spark_view;    /* view matrix passed to the spark emitters (fn_8002A7B0) */
     /* 0x284 */ u8 unk284[4];
     /* 0x288 */ s32 unk288;
@@ -175,7 +191,9 @@ typedef struct MapUnit {
     /* 0x2AB */ u8 spark_alpha;    /* alpha of the terrain spark emitter of this unit, stepped toward 0x20/0x80 (fn_80006C80) */
     /* 0x2AC */ Mtx dust_view;     /* view matrix passed to the dust billboards (fn_80029EA4) */
     /* 0x2DC */ f32 dust_scale[3]; /* grows toward 3.0 in steps of 0.2 while the unit is on the map */
-    /* 0x2E8 */ u8 unk2E8[0x1B];
+    /* 0x2E8 */ u8 unk2E8[0xC];
+    /* 0x2F4 */ Vec head;         /* point above the unit the HUD markers are placed at (fn_80017780) */
+    /* 0x300 */ u8 unk300[3];
     /* 0x303 */ u8 dust_alpha;     /* 0x30 when garrisoned, otherwise stepped down to 0 */
     /* 0x304 */ u8 unk304[0xC];
     /* 0x310 */ f32 push_x;        /* collision push-out target (fn_800060C8) */
@@ -193,7 +211,7 @@ GAME_STATIC_ASSERT(assert_MapUnit_dust_view, GAME_OFFSETOF(MapUnit, dust_view) =
 GAME_STATIC_ASSERT(assert_MapUnit_dust_alpha, GAME_OFFSETOF(MapUnit, dust_alpha) == 0x303);
 
 /*
- * Map camera, 0x94 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
+ * Map camera, 0x84 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
  * fn_8001C74C and fn_8001C97C and pushed to the HSD camera with
  * fn_8009421C (interest) and fn_8009436C (eye).
  */
@@ -208,17 +226,25 @@ typedef struct MapCamera {
     /* 0x78 */ f32 distance;
     /* 0x7C */ f32 yaw;
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
-    /* 0x81 */ u8 unk81[0xB];
-    /* 0x8C */ s8 stick_x;         /* input snapshot of pad 0 taken by the map input code (fn_8001CFEC): */
-    /* 0x8D */ s8 stick_y;         /* fn_80092B08(0, axis 0..3) and fn_80092A08(0, 2/3) */
-    /* 0x8E */ s8 cstick_x;
-    /* 0x8F */ s8 cstick_y;
-    /* 0x90 */ u8 analog_l;
-    /* 0x91 */ u8 analog_r;
-    /* 0x92 */ u8 unk92[2];
-} MapCamera;                       /* size 0x94 */
-GAME_STATIC_ASSERT(assert_MapCamera_stick, GAME_OFFSETOF(MapCamera, stick_x) == 0x8C);
-GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x94);
+    /* 0x81 */ u8 unk81[3];
+} MapCamera;                       /* size 0x84 */
+GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x84);
+
+/*
+ * Input snapshot of pad 0 taken by the map input code (fn_8001CFEC), a separate 0x10 byte object right behind the
+ * camera (0x80195DB0): the compiled code reaches it as its own object (lbl_8018E280 + 0x7B30), not as a camera field.
+ */
+typedef struct MapPadSnap {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ s8 stick_x;         /* fn_80092B08(0, axis 0..3) and fn_80092A08(0, 2/3) */
+    /* 0x09 */ s8 stick_y;
+    /* 0x0A */ s8 cstick_x;
+    /* 0x0B */ s8 cstick_y;
+    /* 0x0C */ u8 analog_l;
+    /* 0x0D */ u8 analog_r;
+    /* 0x0E */ u8 unkE[2];
+} MapPadSnap;                      /* size 0x10 */
+GAME_STATIC_ASSERT(assert_sizeof_MapPadSnap, sizeof(MapPadSnap) == 0x10);
 
 /*
  * The effect emitters at the end of the map state (MapScene.fx, 0x1248..0x2A74): three spark
@@ -241,6 +267,63 @@ GAME_STATIC_ASSERT(assert_MapEffects_dust, GAME_OFFSETOF(MapEffects, dust) == 0x
 GAME_STATIC_ASSERT(assert_MapEffects_dust_rots, GAME_OFFSETOF(MapEffects, dust_rots) == 0x2774 - 0x1248);
 
 /*
+ * The pointer of the map screen, 0x2B0 bytes at MapScene + 0x300: a point on the ground moved with the stick,
+ * its ring effect and the target a unit is sent to. Only the fields with evidence are named; the offsets in the
+ * comments are MapScene offsets.
+ */
+typedef struct MapCursor {
+    /* 0x300 */ u32 flags;          /* bit 10 (0x400): it follows a unit, bit 20 (0x100000): it was clamped to the screen */
+    /* 0x304 */ u8 unk304[0x40];
+    /* 0x344 */ Vec unk344;
+    /* 0x350 */ Vec pos;            /* position on the ground (x, height, z) */
+    /* 0x35C */ Vec ray;            /* scratch: the screen point converted to a point in the world */
+    /* 0x368 */ Vec delta;          /* how far the ground point under the pointer moved (new minus old) */
+    /* 0x374 */ f32 screen_x;       /* screen position of the pointer, within [-230, 230] x [-150, 50] */
+    /* 0x378 */ f32 screen_y;
+    /* 0x37C */ f32 unk37C;
+    /* 0x380 */ f32 prev_x;         /* where the pointer was before the stick moved it */
+    /* 0x384 */ f32 prev_y;
+    /* 0x388 */ f32 unk388;
+    /* 0x38C */ f32 margin;         /* 4.0: distance kept from the edge of the map */
+    /* 0x390 */ f32 height;         /* ground height at pos, from fn_8001B768 */
+    /* 0x394 */ s32 fx_flags;       /* flags of the light (fn_800A44F4 slot 3), 4 */
+    /* 0x398 */ GXColor fx_color;   /* colour of the point light that follows the pointer (rgb 0xFF) */
+    /* 0x39C */ Vec fx_pos;         /* position of the light, 40 above the ground point */
+    /* 0x3A8 */ f32 fx_attn[6];     /* HSD_LightAttn of the light: a0..a2 = 0, k0, k1 = 0, k2 = 0.0002 (distance attenuation) */
+    /* 0x3C0 */ u8 terrain;         /* fn_8001B768 result at pos */
+    /* 0x3C1 */ u8 unk3C1[0x40C - 0x3C1];
+    /* 0x40C */ Vec dest;           /* where the selected unit is sent (fn_80019C14) */
+    /* 0x418 */ u32 unk418;
+    /* 0x41C */ u32 unk41C;
+    /* 0x420 */ u8 unk420;
+    /* 0x421 */ u8 unk421;
+    /* 0x422 */ u8 unk422[2];
+    /* 0x424 */ GXColor ring_color;
+    /* 0x428 */ Vec ring[32];       /* points of the ring around the pointer, radius ring_radius */
+    /* 0x5A8 */ f32 ring_radius;
+    /* 0x5AC */ f32 unk5AC;
+} MapCursor;                        /* size 0x2B0 */
+GAME_STATIC_ASSERT(assert_MapCursor_pos, GAME_OFFSETOF(MapCursor, pos) == 0x50);
+GAME_STATIC_ASSERT(assert_MapCursor_ring, GAME_OFFSETOF(MapCursor, ring) == 0x128);
+GAME_STATIC_ASSERT(assert_sizeof_MapCursor, sizeof(MapCursor) == 0x2B0);
+
+/* A message window of the map screen (fn_80014D94, fn_80015464): 0x20 bytes, a fading rectangle with texts. */
+typedef struct MapPopup {
+    /* 0x00 */ u32 flags;   /* bit 0 active, bit 14 fade in, bit 15 fade out */
+    /* 0x04 */ s32 timer;   /* frames since it opened */
+    /* 0x08 */ s32 x;
+    /* 0x0C */ s32 y;
+    /* 0x10 */ s32 w;
+    /* 0x14 */ s32 h;
+    /* 0x18 */ u8 mode;     /* which text page */
+    /* 0x19 */ u8 alpha;
+    /* 0x1A */ u16 value;   /* an amount (gold) or a count */
+    /* 0x1C */ u8 id[3];    /* skill ids, or a skill id, pad and a unit index */
+    /* 0x1F */ u8 pad1F;
+} MapPopup;
+GAME_STATIC_ASSERT(assert_sizeof_MapPopup, sizeof(MapPopup) == 0x20);
+
+/*
  * Core of the map scene state (the identified head of the object at
  * 0x8018E280). Fields past 0x100 are HUD widgets and scratch data, see the
  * MAPSCENE_OFS_* constants and docs/game-structs.md.
@@ -260,7 +343,12 @@ typedef struct MapScene {
     /* 0x027 */ u8 player_units;   /* number of live slots in group 0 */
     /* 0x028 */ u8 enemy_units;    /* group 1 */
     /* 0x029 */ u8 node_count;     /* bases in group 2 */
-    /* 0x02A */ u8 unk2A[6];
+    /* 0x02A */ u8 hover_side;     /* the unit or base under the pointer (units marked with bit 11 of MapUnit.flags): group, index and how many (fn_800174AC) */
+    /* 0x02B */ u8 hover_unit;
+    /* 0x02C */ u8 hover_count;
+    /* 0x02D */ u8 prev_side;      /* the same one frame earlier */
+    /* 0x02E */ u8 prev_unit;
+    /* 0x02F */ u8 prev_count;
     /* 0x030 */ u8 unk30;
     /* 0x031 */ u8 unk31;          /* index of a base (units[2][..]) whose owner decides the third gauge in mode 2 (fn_80007618) */
     /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by fn_80007618 */
@@ -301,23 +389,44 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
-    /* 0x5F0 */ u32 unk5F0;       /* flags word of a HUD widget: bit 0 active, bit 14 */
-    /* 0x5F4 */ u8 unk5F4[0x784 - 0x5F4];
+    /* 0x0AD */ u8 unkAD[3];
+    /* 0x0B0 */ Mtx range_view;        /* view matrix of the range ring */
+    /* 0x0E0 */ u8 unkE0[0xF8 - 0xE0];
+    /* 0x0F8 */ Vec range_center;      /* centre of the range ring: the base under the pointer */
+    /* 0x104 */ HudLineStrip range_ring; /* the circle that shows how far the facilities of a base reach (fn_800170C0) */
+    /* 0x294 */ f32 range_radius;      /* 500 for a facility 5 base, else 250 */
+    /* 0x298 */ f32 range_height;      /* lift of the ring above the ground */
+    /* 0x29C */ u8 unk29C[0x300 - 0x29C];
+    /* 0x300 */ MapCursor pointer;     /* the world-space pointer the player moves with the stick (fn_80016058) */
+    /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
+    /* 0x5F0 */ u32 unk5F0;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
+    /* 0x5F4 */ u32 radar_draw_count;
+    /* 0x5F8 */ u8 radar_alpha;
+    /* 0x5F9 */ u8 pad5F9[3];
+    /* 0x5FC */ s32 radar_x;       /* rectangle of the radar (top-left pixel, size) */
+    /* 0x600 */ s32 radar_y;
+    /* 0x604 */ s32 radar_w;
+    /* 0x608 */ s32 radar_h;
+    /* 0x60C */ HudPolyline radar_line;   /* line from a unit to its target */
+    /* 0x624 */ HudRotSprite radar_sprite[5]; /* [0] the map, [1] player unit dot, [2] enemy unit dot, [3] base dot, [4] cursor */
+    /* 0x764 */ Vec radar_line_pts[2];
+    /* 0x77C */ u32 stat_flags;    /* animation bits of the status window (bit 9 open, 10/11 move, 12/13 move the other way) */
+    /* 0x780 */ u32 unk780;
     /* 0x784 */ u8 stat_side;      /* monster status window (fn_80010B28): the selected unit is units[sel_side][sel_unit] of the selection panel */
     /* 0x785 */ u8 stat_mon;       /* its monster (0..2, mapped by fn_8002CD64) */
-    /* 0x786 */ u8 unk786[2];
+    /* 0x786 */ u8 unk786;
+    /* 0x787 */ u8 unk787;
     /* 0x788 */ s32 stat_x;        /* top-left corner of the status window */
     /* 0x78C */ s32 stat_y;
-    /* 0x790 */ u8 unk790[4];
+    /* 0x790 */ s32 stat_w;
     /* 0x794 */ s32 stat_prog;     /* how far the window has opened (the marshal page shows its rows past 0xBA, 0x108, 0x14C, 0x165, 0x166, 0x182) */
-    /* 0x798 */ u8 unk798[0x7A8 - 0x798];
+    /* 0x798 */ f32 stat_anim[4];  /* the four values above as floats, stepped by fn_8002CB6C / fn_8002CBFC */
     /* 0x7A8 */ Sprite2D stat_icon; /* affinity icon, tinted with the monster's three affinity values */
     /* 0x7E4 */ u8 unk7E4[4];
     /* 0x7E8 */ Sprite2D stat_sprite; /* monster portrait / facility icon of the base and marshal windows */
     /* 0x824 */ u8 unk824[4];
     /* 0x828 */ HubBar stat_bar;     /* HP gauge of the portraits */
-    /* 0x874 */ u8 unk874[0x8B4 - 0x874];
+    /* 0x874 */ HudRotSprite stat_portrait; /* portrait of the marshal or base in the corner of the window */
     /* 0x8B4 */ HudTrail stat_trail; /* ruled lines of the window */
     /* 0x8EC */ HudTrail stat_trail2; /* outline around the selected monster slot (fn_80012AF4) */
     /* 0x924 */ Vec stat_trail_pts[2];
@@ -408,7 +517,11 @@ typedef struct MapScene {
     /* 0xD9C */ HudTrail trail;       /* ribbon of the list frame (fn_8002A048) */
     /* 0xDD4 */ Vec trail_pts[2];
     /* 0xDEC */ HudFrame cursor;      /* selection frame: ix..ih is where it was, jx..jh where it goes (fn_800088DC steps x..h toward it) */
-    /* 0xE98 */ u8 unkE98[0xFB0 - 0xE98];
+    /* 0xE98 */ u8 unkE98[8];
+    /* 0xEA0 */ HudRotSprite clock[3]; /* clock dial, the rotating hand pair and the bar frame (fn_80015C20, fn_80015A24) */
+    /* 0xF60 */ HubBar clock_bar;     /* gauge below the clock: time left until the mission ends */
+    /* 0xFAC */ u8 clock_alpha;
+    /* 0xFAD */ u8 unkFAD[3];
     /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (fn_8000E5C8) */
     /* 0xFE8 */ Vec outline_pts[7];
     /* 0x103C */ u8 unk103C[0x10E8 - 0x103C];
@@ -480,9 +593,13 @@ typedef struct ScriptCmd {
 typedef struct MissionScript {
     /* 0x000 */ ScriptHeader header;
     /* 0x011 */ ScriptNode node[MAP_NODE_COUNT];
-    /* 0x099 */ u8 pad99[0xF];
+    /* 0x099 */ u8 pad99[3];
+    /* 0x09C */ u16 win_msg[3];       /* message ids of the victory conditions, 0xFFFF = unused (fn_80014D94) */
+    /* 0x0A2 */ u16 lose_msg[3];      /* the defeat conditions */
     /* 0x0A8 */ ScriptPlacement placement[MAP_SIDES * MAP_UNITS_PER_SIDE];
-    /* 0x128 */ u8 pad128[8];
+    /* 0x128 */ u8 pad128[2];
+    /* 0x12A */ u16 start_cmd;        /* byte offset of the first command that runs (fn_8002B7C8 converts it to a command index) */
+    /* 0x12C */ u8 pad12C[4];
     /* 0x130 */ ScriptCmd cmd[0x400];
 } MissionScript;                    /* size 0x4130 */
 GAME_STATIC_ASSERT(assert_sizeof_ScriptNode, sizeof(ScriptNode) == 0x11);

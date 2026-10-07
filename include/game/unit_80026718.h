@@ -112,17 +112,6 @@ typedef struct HudLineQ {
 } ATTRIBUTE_ALIGN(8) HudLineQ; /* size 0x30 */
 GAME_STATIC_ASSERT(assert_sizeof_HudLineQ, sizeof(HudLineQ) == 0x30);
 
-/* A polyline of 32 points drawn as 31 segments of one colour and width (fn_8002B59C). */
-typedef struct HudLineStrip {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u32 draw_count;
-    /* 0x08 */ u8 blend;
-    /* 0x09 */ u8 width;
-    /* 0x0A */ u8 padA[2];
-    /* 0x0C */ GXColor color;
-    /* 0x10 */ Vec pt[32];
-} HudLineStrip; /* size 0x190 */
-
 /* Line strip of two vertices with a colour each (flags 0x82, vtx_prog 0x9B9B); size 0x38. */
 typedef struct HudLineC {
     /* 0x00 */ u32 tag : 8;     /* 0x38 */
@@ -138,18 +127,6 @@ typedef struct HudLineC {
     } v[2];
     /* 0x30 */ u8 tail[8];
 } ATTRIBUTE_ALIGN(8) HudLineC; /* size 0x38 */
-
-/* A polyline of count points with a colour at each end, drawn as count - 1 coloured segments (fn_8002A63C). */
-typedef struct HudPolyline {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u32 draw_count;
-    /* 0x08 */ u16 count;
-    /* 0x0A */ u8 width;
-    /* 0x0B */ u8 blend;
-    /* 0x0C */ GXColor c0;
-    /* 0x10 */ GXColor c1;
-    /* 0x14 */ Vec* pts;
-} HudPolyline;
 
 /* Four-vertex quad with colour, texture coordinate and position per vertex (flags 0x886); size 0x78. */
 typedef struct HudQuadCT {

@@ -29,10 +29,16 @@
  */
 extern MapScene lbl_8018E280;
 extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
+extern MapStageNode lbl_80181540[25][8]; /* .data, 0x80181540 */
+extern u8 lbl_801821C0; /* .data: blink alpha of the radar pointer */
+extern MapNodes lbl_801958A8;
 extern MapCamera lbl_80195D2C;
+extern MapPadSnap lbl_80195DB0;
 #define g_map lbl_8018E280
 #define g_map_units lbl_80190DA8
+#define g_map_nodes lbl_801958A8
 #define g_map_camera lbl_80195D2C
+#define g_map_pad lbl_80195DB0
 
 /* Bits of MapUnit.flags. */
 #define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */
@@ -77,9 +83,45 @@ void fn_80011988(int alpha);
 void fn_8001236C(int alpha);
 void fn_80012AF4(int alpha);
 
+/* Functions of this unit, batch 3. */
+void fn_80013614(void);
+void fn_80013C84(void);
+void fn_800140D0(void);
+void fn_80014D94(void);
+void fn_80015464(void);
+void fn_80015A24(void);
+void fn_80015C20(void);
+void fn_80015E98(HudXform* t);
+void fn_80016058(void);
+void fn_800164C0(void);
+void fn_800166B8(void);
+int fn_800168E0(int side, int unit, int amount);
+u16 fn_80016A48(void);
+void fn_80016B04(void);
+void fn_80014950(void);
+void fn_8001C74C(void);
+void fn_80017780(int mode, u8 side, u8 unit, const char* text);
+int fn_800178B8(int kind, int base);
+int fn_80017A6C(int side, int unit);
+int fn_80017B94(int side, int unit);
+int fn_80018070(int unit);
+void fn_80018318(void);
+void fn_80018F50(void);
+void fn_80019AAC(void);
+void fn_8001A27C(void);
+void fn_8001AAF0(void);
+void fn_8001AE84(void);
+void fn_80019CE0(void);
+void fn_80019C14(u8 unit);
+int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx);
+void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step);
+void fn_800170C0(void);
+
 /* Functions of other units. */
+int fn_800D02FC(void);
+void fn_800D3480(void);
+void fn_800D34AC(int a);
 u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
-void fn_800178B8(int side, int base);
 void fn_800AE710(int side, int idx);
 void fn_800AEE20(int a);
 void fn_800AEDA0(void);
