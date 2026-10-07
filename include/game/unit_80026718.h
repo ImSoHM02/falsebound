@@ -139,18 +139,6 @@ typedef struct HudLineC {
     /* 0x30 */ u8 tail[8];
 } ATTRIBUTE_ALIGN(8) HudLineC; /* size 0x38 */
 
-/* A polyline of count points with a colour at each end, drawn as count - 1 coloured segments (fn_8002A63C). */
-typedef struct HudPolyline {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u32 draw_count;
-    /* 0x08 */ u16 count;
-    /* 0x0A */ u8 width;
-    /* 0x0B */ u8 blend;
-    /* 0x0C */ GXColor c0;
-    /* 0x10 */ GXColor c1;
-    /* 0x14 */ Vec* pts;
-} HudPolyline;
-
 /* Four-vertex quad with colour, texture coordinate and position per vertex (flags 0x886); size 0x78. */
 typedef struct HudQuadCT {
     /* 0x00 */ u32 tag : 8;     /* 0x78 */

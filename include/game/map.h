@@ -302,22 +302,34 @@ typedef struct MapScene {
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
     /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
-    /* 0x5F0 */ u32 unk5F0;       /* flags word of a HUD widget: bit 0 active, bit 14 */
-    /* 0x5F4 */ u8 unk5F4[0x784 - 0x5F4];
+    /* 0x5F0 */ u32 unk5F0;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
+    /* 0x5F4 */ u32 radar_draw_count;
+    /* 0x5F8 */ u8 radar_alpha;
+    /* 0x5F9 */ u8 pad5F9[3];
+    /* 0x5FC */ s32 radar_x;       /* rectangle of the radar (top-left pixel, size) */
+    /* 0x600 */ s32 radar_y;
+    /* 0x604 */ s32 radar_w;
+    /* 0x608 */ s32 radar_h;
+    /* 0x60C */ HudPolyline radar_line;   /* line from a unit to its target */
+    /* 0x624 */ HudRotSprite radar_sprite[5]; /* [0] the map, [1] player unit dot, [2] enemy unit dot, [3] base dot, [4] cursor */
+    /* 0x764 */ Vec radar_line_pts[2];
+    /* 0x77C */ u32 stat_flags;    /* animation bits of the status window (bit 9 open, 10/11 move, 12/13 move the other way) */
+    /* 0x780 */ u32 unk780;
     /* 0x784 */ u8 stat_side;      /* monster status window (fn_80010B28): the selected unit is units[sel_side][sel_unit] of the selection panel */
     /* 0x785 */ u8 stat_mon;       /* its monster (0..2, mapped by fn_8002CD64) */
-    /* 0x786 */ u8 unk786[2];
+    /* 0x786 */ u8 unk786;
+    /* 0x787 */ u8 unk787;
     /* 0x788 */ s32 stat_x;        /* top-left corner of the status window */
     /* 0x78C */ s32 stat_y;
-    /* 0x790 */ u8 unk790[4];
+    /* 0x790 */ s32 stat_w;
     /* 0x794 */ s32 stat_prog;     /* how far the window has opened (the marshal page shows its rows past 0xBA, 0x108, 0x14C, 0x165, 0x166, 0x182) */
-    /* 0x798 */ u8 unk798[0x7A8 - 0x798];
+    /* 0x798 */ f32 stat_anim[4];  /* the four values above as floats, stepped by fn_8002CB6C / fn_8002CBFC */
     /* 0x7A8 */ Sprite2D stat_icon; /* affinity icon, tinted with the monster's three affinity values */
     /* 0x7E4 */ u8 unk7E4[4];
     /* 0x7E8 */ Sprite2D stat_sprite; /* monster portrait / facility icon of the base and marshal windows */
     /* 0x824 */ u8 unk824[4];
     /* 0x828 */ HubBar stat_bar;     /* HP gauge of the portraits */
-    /* 0x874 */ u8 unk874[0x8B4 - 0x874];
+    /* 0x874 */ HudRotSprite stat_portrait; /* portrait of the marshal or base in the corner of the window */
     /* 0x8B4 */ HudTrail stat_trail; /* ruled lines of the window */
     /* 0x8EC */ HudTrail stat_trail2; /* outline around the selected monster slot (fn_80012AF4) */
     /* 0x924 */ Vec stat_trail_pts[2];
