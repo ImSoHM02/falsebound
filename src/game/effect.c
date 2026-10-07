@@ -17,6 +17,7 @@
 #include <game/unit_800A9AB8.h>
 #include <game/unit_800A99F4.h>
 #include <game/unit_8009C110.h>
+#include <game/unit_80094AD8.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/random.h>
 
@@ -150,9 +151,9 @@ void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon)
 s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &lbl_801BF7E0;
+    BattleMonster* am = &b->side[side].monster[mon];
     BattleMonster* tm = &b->side[tside].monster[tmon];
     ArmySlotMonster* ts = tm->slot;
-    BattleMonster* am = &b->side[side].monster[mon];
     const MonsterDef* def = am->slot->def;
     s32 chance;
 
@@ -3127,6 +3128,7 @@ s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out)
 /* @fn effect_dead_neg_one */
 /* Stand-in (fakematch class): the pool of the original has -1.0f between pi (fn_800AD180) and 0.5f (fn_800AD20C), from
  * code the linker dropped or that the compiler removed. Unreferenced here; the linker drops it as well. */
+f32 effect_dead_neg_one(f32 x);
 f32 effect_dead_neg_one(f32 x)
 {
     return x * -1.0f;
