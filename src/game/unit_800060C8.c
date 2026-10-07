@@ -126,7 +126,6 @@ void fn_80025724(int resume)
     int t;
     int start_total;
     int end_total;
-    f32 radius;
     int ang;
     MapUnit* row;
 
