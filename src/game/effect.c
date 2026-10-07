@@ -10,9 +10,11 @@
 #include <game/math.h>
 #include <game/model.h>
 #include <game/sound_if.h>
+#include <game/sys_init.h>
 #include <game/text.h>
 #include <game/unit_80026718.h>
 #include <game/unit_800A9AB8.h>
+#include <game/unit_8009C110.h>
 #include <sysdolphin/baselib/cobj.h>
 
 /* One popup that passed the visibility test in fn_800ADE38: its index and its position in camera space. */
@@ -100,6 +102,85 @@ static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B3080 */
+void fn_800B3080(void)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 y1;
+    s32 scene;
+    MtxPtr view;
+    TextBlock* block;
+    Vec pos;
+    s32 mask;
+    s32 side;
+    s32 mon;
+    s32 mask2;
+    s32 side2;
+    s32 mon2;
+
+    scene = fn_8009C110(-1);
+
+    y1 = 0x18 - ((s32) (lbl_801BF7E0.hud_408 << 7) / 128);
+    if (scene == 8) {
+        if (fn_800C2330() == 0) {
+            fn_800B03E8(0, 6, 0, 0x80, 16.0f, 16.0f, 192.0f, 117.0f);
+            fn_800B03E8(0, 6, 0, 0x80, 432.0f, 347.0f, 192.0f, 117.0f);
+        }
+    } else {
+        if (b->phase >= 0x13 && b->phase <= 0x16) {
+            view = HSD_CObjGetViewingMtxPtrDirect(fn_800944B4(0));
+            mask = b->unk3F4;
+            while (fn_800AE47C(&mask, &side, &mon) != 0) {
+                if (fn_80095CF8(fn_800AE52C(side, mon), &pos) != 0 && fn_800A2768(&pos, view, &pos, NULL) != 0) {
+                    fn_800B2ACC(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
+                }
+            }
+        }
+        mask2 = b->unk3DC;
+        if (fn_800AE47C(&mask2, &side2, &mon2) != 0 && b->side[side2].monster[mon2].slot != NULL) {
+            block = (TextBlock*) game_arena_base;
+            fn_800AAED8(block);
+            if (b->hud_40C != 0) {
+                fn_800B2CEC(block, side2, mon2, 0, 0, b->hud_40C);
+            }
+            if (b->hud_40D != 0) {
+                fn_800B2CEC(block, side2, mon2, 1, 1, b->hud_40D);
+            }
+            if (b->hud_40F != 0) {
+                fn_800B2CEC(block, side2, mon2, 3, 0, b->hud_40F);
+                fn_800B2CEC(block, side2, mon2, 2, 1, (u8) (0x80 - b->hud_40F));
+            } else if (b->hud_40E != 0) {
+                fn_800B2CEC(block, side2, mon2, 2, 1, b->hud_40E);
+            }
+            fn_800AA4FC(block, 0x1D0, 0x80, 0, 1);
+        }
+        if (b->hud_40E != 0 || b->hud_40F != 0) {
+            fn_800AF4E0(b->hud_40E, b->hud_40F);
+        }
+        if (b->unk412 != 0) {
+            fn_800AEEF0(b->unk412);
+        }
+        if (b->hud_407 != 0) {
+            fn_800B2520(0xE0, 0x178, 0, 0, b->hud_407);
+            fn_800B2520(0x10, 0x178, 0, 1, b->hud_407);
+            fn_800B2520(0x1B0, 0x178, 0, 2, b->hud_407);
+            fn_800B2520(0xE0, y1, 1, 0, b->hud_407);
+            fn_800B2520(0x10, y1, 1, 1, b->hud_407);
+            fn_800B2520(0x1B0, y1, 1, 2, b->hud_407);
+        }
+        if (b->hud_40A != 0) {
+            fn_800B1C28(0xE0, 0x54, 0, b->hud_40A);
+            fn_800B1200(0xE0, 0x100, 0, 0, b->hud_40A);
+            fn_800B1200(0x10, 0x100, 0, 1, b->hud_40A);
+            fn_800B1200(0x1B0, 0x100, 0, 2, b->hud_40A);
+        }
+        if (b->hud_40B != 0) {
+            fn_800B0F58(0xA0, 0x9C, b->hud_40B);
+        }
+        fn_800AA010(-1);
+    }
+}
 
 /* @fn fn_800B2CEC */
 void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color)

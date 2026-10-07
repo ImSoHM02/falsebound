@@ -131,6 +131,8 @@ s32 fn_800B804C(s32 side, s32 mon);
 s32 fn_800B7ED4(s32 side, s32 mon, s32* out);
 s32 fn_800B7BFC(s32 side, s32 mon, s32* out);
 s32 fn_800B79D8(s32 side, s32 row);
+void fn_800B3080(void); /* battle HUD draw: target markers, command menu rows, action HUD, banner, monster plates, result window, summary panel */
+s32 fn_800C2330(void);
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
