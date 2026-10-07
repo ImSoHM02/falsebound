@@ -604,10 +604,19 @@ typedef struct MapScene {
     /* 0xFAD */ u8 unkFAD[3];
     /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (fn_8000E5C8) */
     /* 0xFE8 */ Vec outline_pts[7];
-    /* 0x103C */ u8 unk103C[0x1088 - 0x103C];
+    /* 0x103C */ u8 unk103C[0x1048 - 0x103C];
+    /* 0x1048 */ Sprite2D pointer_mark; /* blinking mark at the pointer's screen position (fn_80025174 sets x, y; w 20, h 64) */
+    /* 0x1084 */ u8 unk1084[4];
     /* 0x1088 */ u32 unk1088;      /* bit 0 is cleared at every step of the script interpreter (fn_8002066C) */
-    /* 0x108C */ u8 unk108C[0x10DC - 0x108C];
-    /* 0x10DC */ Vec focus_pos;    /* position of the unit or base a window is about (copied from MapUnit x, y, z by fn_8001CFEC) */
+    /* 0x108C */ u8 unk108C[0x1098 - 0x108C];
+    /* 0x1098 */ HudTrail pointer_link; /* ribbon from the pointer's ground point to the unit or base a window is about (fn_80025174 draws it in modes 0 and 2) */
+    /* 0x10D0 */ union {
+        Vec pointer_link_pts[2];   /* the two points of that ribbon (pointer_link.pts) */
+        struct {
+            Vec link_from;         /* the pointer's ground point */
+            Vec focus_pos;         /* position of the unit or base a window is about (copied from MapUnit x, y, z by fn_8001CFEC) */
+        };
+    };
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
@@ -619,6 +628,9 @@ GAME_STATIC_ASSERT(assert_MapScene_gold, GAME_OFFSETOF(MapScene, gold) == 0x10);
 GAME_STATIC_ASSERT(assert_MapScene_gauge, GAME_OFFSETOF(MapScene, gauge) == 0x32);
 GAME_STATIC_ASSERT(assert_MapScene_retreat_b, GAME_OFFSETOF(MapScene, retreat_b) == 0x60);
 GAME_STATIC_ASSERT(assert_MapScene_fx, GAME_OFFSETOF(MapScene, fx) == 0x1248);
+GAME_STATIC_ASSERT(assert_MapScene_pointer_mark, GAME_OFFSETOF(MapScene, pointer_mark) == 0x1048);
+GAME_STATIC_ASSERT(assert_MapScene_pointer_link, GAME_OFFSETOF(MapScene, pointer_link) == 0x1098);
+GAME_STATIC_ASSERT(assert_MapScene_focus_pos, GAME_OFFSETOF(MapScene, focus_pos) == 0x10DC);
 GAME_STATIC_ASSERT(assert_sizeof_MapScene, sizeof(MapScene) == 0x2A74);
 GAME_STATIC_ASSERT(assert_MapScene_stage, GAME_OFFSETOF(MapScene, stage) == 0x26);
 GAME_STATIC_ASSERT(assert_MapScene_sel, GAME_OFFSETOF(MapScene, sel_player) == 0x75);

@@ -316,7 +316,13 @@ static MapNode* node_of(MapUnit* base);
 
 #define MENU_NODE(base) ((MapNode*) (base)->data)
 
-/* A node seen from `off` bytes into it (the original indexes the facility bytes and timers by adding to the pointer). */
+/* Monster i of an ArmySlot (MapUnit.data), reached the way the original does: the ArmySlot seen from the start of monster i.
+ * ArmySlot and ArmySlotMonster hold pointers (def, roster, marshal_def, marshal_rec), so the stride is sizeof(ArmySlotMonster)
+ * (0x24 on the GameCube, 0x2C on x64), never a literal 0x24. */
+#define ARMY_MON(data, i) (((HudMonView*) ((u8*) (data) + (i) * sizeof(ArmySlotMonster)))->m)
+
+/* A node seen from `off` bytes into it (the original indexes the facility bytes and timers by adding to the pointer).
+ * x64-safe: pointer-free (MapNode has no pointer field). */
 #define NODE_AT(n, off) ((MapNode*) ((u8*) (n) + (off)))
 
 static int move_blocked(MapUnit* p, int slot, int side, int self);
@@ -346,12 +352,16 @@ void fn_80025724(int resume);
 void fn_8001C464(void);
 void fn_8001B968(void);
 
-/* A transform record or field of the map scene / a unit seen at a byte offset. */
+/* The transform records inside a MapUnit (MapUnit has a pointer, `data`, at +0xC, so its byte offsets differ on x64: reach
+ * them through the named fields). unk68 is a HudXform (0x68..0xBC, pos at 0xB0), spark_view starts one (0x254..0x2A8, pos at
+ * 0x29C, which the spark emitter reads as the unit's raised position). */
+#define UNIT_XF(u) ((HudXform*) (u)->unk68)
+#define UNIT_SPARK_XF(u) ((HudXform*) &(u)->spark_view)
+
+/* A transform record of the map scene seen at a byte offset. x64-safe: pointer-free; every use is below
+ * MapScene offset 0x620 (0xB0, 0x2AC, 0x308, 0x3C4), before the first pointer field (radar_line.pts). The fields
+ * further in (the pointer mark and link at 0x1048 / 0x1098, the info cursor trail) are named members now. */
 #define XFORM_4008(p, off) ((HudXform*) ((u8*) (p) + (off)))
-#define F32_4008(p, off) (*(f32*) ((u8*) (p) + (off)))
-#define U8_4008(p, off) (*(u8*) ((u8*) (p) + (off)))
-#define U32_4008(p, off) (*(u32*) ((u8*) (p) + (off)))
-#define PTR_4008(p, off) (*(void**) ((u8*) (p) + (off)))
 
 /* Places the unit and base models (the same loop runs on a fresh entry and on every resume). */
 #define PLACE_MODELS_4008 \
@@ -586,7 +596,7 @@ void fn_80025724(int resume)
         g->tip_h = 0x9C;
         g->tip_alpha = 0;
         fn_80029CB4(&g->info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
-        U8_4008(g, 0x9F3) = 1;
+        g->info_cursor.trail.blend = 1;
         fn_8001068C();
         fn_8000E210();
         fn_80008668();
@@ -690,53 +700,53 @@ void fn_80025724(int resume)
     g->unk1244[1] = 0x40;
     g->unk1244[2] = 0x40;
     g->unk1244[3] = 0x60;
-    U32_4008(g, 0x1048) = 0;
-    U32_4008(g, 0x104C) = 0;
-    U8_4008(g, 0x1055) = 0;
-    U8_4008(g, 0x1056) = 0;
-    U8_4008(g, 0x1057) = 0;
-    U32_4008(g, 0x1058) = 4;
-    PTR_4008(g, 0x1050) = fn_8008FC84(0, 0, 4);
-    F32_4008(g, 0x105C) = 0.0f;
-    F32_4008(g, 0x1060) = 0.0f;
-    F32_4008(g, 0x1064) = 1.0f;
-    F32_4008(g, 0x1068) = 1.0f;
-    U8_4008(g, 0x106C) = 0x80;
-    U8_4008(g, 0x106D) = 0x40;
-    U8_4008(g, 0x106E) = 0x40;
-    U8_4008(g, 0x106F) = 0x40;
-    F32_4008(g, 0x1070) = 0.0f;
-    F32_4008(g, 0x1074) = 0.0f;
-    F32_4008(g, 0x107C) = 20.0f;
-    F32_4008(g, 0x1080) = 64.0f;
+    g->pointer_mark.flags = 0;
+    g->pointer_mark.draw_count = 0;
+    g->pointer_mark.blend = 0;
+    g->pointer_mark.group = 0;
+    g->pointer_mark.index = 0;
+    g->pointer_mark.sub = 4;
+    g->pointer_mark.image = fn_8008FC84(0, 0, 4);
+    g->pointer_mark.u0 = 0.0f;
+    g->pointer_mark.v0 = 0.0f;
+    g->pointer_mark.u1 = 1.0f;
+    g->pointer_mark.v1 = 1.0f;
+    g->pointer_mark.color[0] = 0x80;
+    g->pointer_mark.color[1] = 0x40;
+    g->pointer_mark.color[2] = 0x40;
+    g->pointer_mark.color[3] = 0x40;
+    g->pointer_mark.x = 0.0f;
+    g->pointer_mark.y = 0.0f;
+    g->pointer_mark.w = 20.0f;
+    g->pointer_mark.h = 64.0f;
     fn_8000E5C8();
-    U32_4008(g, 0x1098) = 0x10000000;
-    U32_4008(g, 0x109C) = 0;
+    g->pointer_link.flags = 0x10000000;
+    g->pointer_link.draw_count = 0;
     lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
-    U8_4008(g, 0x10A7) = 0;
-    U8_4008(g, 0x10A6) = 0x40;
-    *(u16*) ((u8*) g + 0x10A4) = 2;
-    U8_4008(g, 0x10A8) = 0;
-    U8_4008(g, 0x10A9) = 1;
-    U32_4008(g, 0x10AC) = 6;
-    PTR_4008(g, 0x10A0) = fn_8008FC84(0, 1, 6);
-    F32_4008(g, 0x10B0) = 8.0f;
-    F32_4008(g, 0x10B4) = 0.1f;
-    F32_4008(g, 0x10B8) = 0.0f;
-    F32_4008(g, 0x10BC) = 0.0f;
-    F32_4008(g, 0x10C0) = 0.0f;
-    F32_4008(g, 0x10C4) = 10.0f;
-    U8_4008(g, 0x10C8) = 0x80;
-    U8_4008(g, 0x10C9) = 0x80;
-    U8_4008(g, 0x10CA) = 0x80;
-    U8_4008(g, 0x10CB) = 0x80;
-    *(u8**) ((u8*) g + 0x10CC) = (u8*) g + 0x10D0;
-    F32_4008(g, 0x10D0) = 0.0f;
-    F32_4008(g, 0x10D4) = 0.0f;
-    F32_4008(g, 0x10D8) = 0.0f;
-    F32_4008(g, 0x10DC) = 0.0f;
-    F32_4008(g, 0x10E0) = 0.0f;
-    F32_4008(g, 0x10E4) = 0.0f;
+    g->pointer_link.blend = 0;
+    g->pointer_link.width = 0x40;
+    g->pointer_link.count = 2;
+    g->pointer_link.group = 0;
+    g->pointer_link.index = 1;
+    g->pointer_link.sub = 6;
+    g->pointer_link.tex = (GameTexBuf*) fn_8008FC84(0, 1, 6);
+    g->pointer_link.length = 8.0f;
+    g->pointer_link.phase = 0.1f;
+    g->pointer_link.u0 = 0.0f;
+    g->pointer_link.v0 = 0.0f;
+    g->pointer_link.u1 = 0.0f;
+    g->pointer_link.v1 = 10.0f;
+    g->pointer_link.color.r = 0x80;
+    g->pointer_link.color.g = 0x80;
+    g->pointer_link.color.b = 0x80;
+    g->pointer_link.color.a = 0x80;
+    g->pointer_link.pts = g->pointer_link_pts;
+    g->link_from.x = 0.0f;
+    g->link_from.y = 0.0f;
+    g->link_from.z = 0.0f;
+    g->focus_pos.x = 0.0f;
+    g->focus_pos.y = 0.0f;
+    g->focus_pos.z = 0.0f;
     if (TestBit(g->flags2, 0)) {
         g_map_camera.cycle_index = 1;
         g->pointer.flags |= 0x400;
@@ -783,9 +793,9 @@ void fn_80025174(void)
             count = g->enemy_units;
         }
         for (i = 0; i < count; i++) {
-            *(Vec*) ((u8*) &g_map_units[side][i] + 0x29C) = g_map_units[side][i].pos;
-            *(Vec*) ((u8*) &g_map_units[side][i] + 0xB0) = *(Vec*) ((u8*) &g_map_units[side][i] + 0x29C);
-            *(f32*) ((u8*) &g_map_units[side][i] + 0xB4) = 0.0f;
+            UNIT_SPARK_XF(&g_map_units[side][i])->pos = g_map_units[side][i].pos;
+            UNIT_XF(&g_map_units[side][i])->pos = UNIT_SPARK_XF(&g_map_units[side][i])->pos;
+            UNIT_XF(&g_map_units[side][i])->pos.y = 0.0f;
             fn_8002D210((HudXform*) g_map_units[side][i].unk68);
             fn_8002D210((HudXform*) &g_map_units[side][i].spark_view);
             fn_80095CF8(side * 8 + i, &g_map_units[side][i].head);
@@ -794,8 +804,8 @@ void fn_80025174(void)
         }
     }
     for (i = 0; i < g->node_count; i++) {
-        *(Vec*) ((u8*) &g_map_units[2][i] + 0xB0) = g_map_units[2][i].pos;
-        *(f32*) ((u8*) &g_map_units[2][i] + 0xB4) = 0.0f;
+        UNIT_XF(&g_map_units[2][i])->pos = g_map_units[2][i].pos;
+        UNIT_XF(&g_map_units[2][i])->pos.y = 0.0f;
         fn_8002D210((HudXform*) g_map_units[2][i].unk68);
     }
     if (g->mode != 3 && g->mode != 4 && g->mode != 9 && g->mode != 0x3E7) {
@@ -812,8 +822,8 @@ void fn_80025174(void)
             if (TestBit(g_map_units[side][i].flags, 0)
                 && ((side < 2 && fn_80097118(side * 8 + i, NULL, NULL, 1.0f) != 0) || (side == 2 && fn_80096F68(i + 0x1E) != 0))) {
                 for (k = 0; k < 32; k++) {
-                    p.x = g_map_units[side][i].ring[k].x + *(f32*) ((u8*) &g_map_units[side][i] + 0xB0);
-                    p.z = g_map_units[side][i].ring[k].z + *(f32*) ((u8*) &g_map_units[side][i] + 0xB8);
+                    p.x = g_map_units[side][i].ring[k].x + UNIT_XF(&g_map_units[side][i])->pos.x;
+                    p.z = g_map_units[side][i].ring[k].z + UNIT_XF(&g_map_units[side][i])->pos.z;
                     if (fn_8001B768(&p) == 2 && p.y < 0.0f) {
                         p.y = 0.0f;
                     }
@@ -837,17 +847,17 @@ void fn_80025174(void)
         }
         q->pointer.ring[k].y = v.y + q->pointer.unk5AC;
     }
-    fn_8002B59C((HudLineStrip*) ((u8*) q + 0x418), (MtxPtr) ((u8*) q + 0x3C4));
+    fn_8002B59C((HudLineStrip*) ((u8*) q + 0x418), (MtxPtr) ((u8*) q + 0x3C4)); /* x64-safe: pointer-free prefix */
     fn_80015E98(XFORM_4008(q, 0x308));
     fn_80006C80();
     if ((g->mode == 0 && g->phase == 1) || (g->mode == 2 && g->phase == 0xB)) {
-        *(Vec*) ((u8*) g + 0x10D0) = g->pointer.dest;
-        fn_8001B768((Vec*) ((u8*) g + 0x10D0));
-        fn_8002A350((HudTrail*) ((u8*) g + 0x1098), NULL);
+        g->link_from = g->pointer.dest;
+        fn_8001B768(&g->link_from);
+        fn_8002A350(&g->pointer_link, NULL);
     }
     if (g->unk4 % 20 < 10) {
-        F32_4008(g, 0x1074) = -g->pointer.screen_y;
-        F32_4008(g, 0x1070) = -((F32_4008(g, 0x107C) * 0.5f) - g->pointer.screen_x);
+        g->pointer_mark.y = -g->pointer.screen_y;
+        g->pointer_mark.x = -((g->pointer_mark.w * 0.5f) - g->pointer.screen_x);
     }
 }
 
@@ -2644,7 +2654,7 @@ void fn_800205C4(u16 target)
     } while (0)
 
 /* The id of the tip monster of the selected unit (the status pages index the monsters from the start of the slot). */
-#define MON_ID_cfec() (mon = (HudMonView*) ((u8*) g_map_units[0][g->unk31].data + fn_8002CD64(g->tip_mon) * 0x24), mon->m.id)
+#define MON_ID_cfec() (mon = (HudMonView*) ((u8*) g_map_units[0][g->unk31].data + fn_8002CD64(g->tip_mon) * sizeof(ArmySlotMonster)), mon->m.id)
 
 /* The base the menu is opened at, as the node record. */
 #define MENU_NODE_cfec() ((MapNode*) g_map_units[2][g->menu_base].data)
@@ -3991,7 +4001,7 @@ void fn_8001C74C(void)
 void fn_8001C464(void)
 {
     MapScene* g = &g_map;
-    u8* kb = (u8*) g_map_light_keys;
+    u8* kb = (u8*) g_map_light_keys; /* x64-safe: MapLightKey/MapLightDesc are pointer-free */
     MapLightKey* kp = g_map_light_keys[0];
     MapLightState* l = g_map_lights;
     MapLightDesc* dd = g_map_light_descs;
@@ -7018,15 +7028,15 @@ void fn_80012AF4(int alpha)
         g->stat_bar.v[1].y = g->stat_bar.v[0].y = y0;
         g->stat_bar.v[3].y = g->stat_bar.v[2].y = y1;
         do {
-            if (((u8*) g_map_units[g->sel_side][g->sel_unit].data)[fn_8002CD64(v) * 0x24 + 0x32] != MONSTER_NONE) {
+            if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id != MONSTER_NONE) {
                 f32 hpm;
                 f32 bx;
                 f32 len;
-                g->stat_sprite.image = fn_8008FC84(1, ((u8*) g_map_units[g->sel_side][g->sel_unit].data)[fn_8002CD64(v) * 0x24 + 0x32], 0);
+                g->stat_sprite.image = fn_8008FC84(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id, 0);
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + j + 0x11);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
                 fn_8002B1D4(&g->stat_sprite);
-                hpm = (f32) ((HudMonView*) ((u8*) g_map_units[g->sel_side][g->sel_unit].data + fn_8002CD64(v) * 0x24))->m.stats.hp_max;
+                hpm = (f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).stats.hp_max;
                 bx = 4.0f + (-320.0f + (f32) (g->stat_x + j + 0xD));
                 len = 72.0f * ((f32) ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->monster[fn_8002CD64(v)].stats.hp / hpm);
                 g->stat_bar.v[3].x = bx;
@@ -7170,9 +7180,9 @@ void fn_80012AF4(int alpha)
         v = 0;
         j = 0;
         do {
-            if (((u8*) g_map_units[g->sel_side][g->sel_unit].data)[fn_8002CD64(v) * 0x24 + 0x32] != MONSTER_NONE) {
+            if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id != MONSTER_NONE) {
                 fn_800AC410(0, 0x80, "%2d", (f32) (g->stat_x + j + 0x3F), (f32) (g->stat_y + (g->stat_prog - 0x3A)), 16.0f, 16.0f, 6.0f,
-                            ((u8*) g_map_units[g->sel_side][g->sel_unit].data)[fn_8002CD64(v) * 0x24 + 0x18]);
+                            ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).stats.level);
             }
             v++;
             j += 0x57;
@@ -7477,7 +7487,7 @@ void fn_80010B28(int alpha)
         fn_800AC410(0, alpha, "ＢＡＴＴＬＥＡＲＴＳ", (f32) (g->stat_x + 0x3E), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f);
         fn_800ABB84(0x36, (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0xFE), 24.0f, 24.0f, alpha);
         if (m->id != MONSTER_NONE) {
-            req = ((u8*) m->def)[0x26];
+            req = ((u8*) m->def)[0x26];  /* x64-safe: pointer-free */
             if (req != 0 && m->stats.level >= req) {
                 fn_800ABB84(0x35, (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0x11A), 24.0f, 24.0f, alpha);
             }
@@ -7485,7 +7495,7 @@ void fn_80010B28(int alpha)
             j = 0;
             do {
                 if (i == 0) {
-                    req = ((u8*) m->def)[0x22];
+                    req = ((u8*) m->def)[0x22];  /* x64-safe: pointer-free */
                     if (req != 0 && m->stats.level >= req) {
                         d.r = 0x80;
                         d.g = 0x80;
@@ -7500,7 +7510,7 @@ void fn_80010B28(int alpha)
                     d.r = 0x80;
                     d.g = 0x80;
                     d.b = 0x80;
-                    req = ((u8*) m->def)[0x26];
+                    req = ((u8*) m->def)[0x26];  /* x64-safe: pointer-free */
                     if (req != 0 && m->stats.level >= req) {
                         fn_8002C8CC(g->stat_x + 0x20, g->stat_y + j + 0xF2, 0xA, 0x18, &c, m->id + 0x266);
                     }
@@ -8081,7 +8091,7 @@ void fn_8000EEA4(void)
         icon_col.a = g->info_alpha;
         i = 0;
         y = 0;
-        mv = (HudMonView*) ((u8*) a + mon * 0x24);
+        mv = (HudMonView*) ((u8*) a + mon * sizeof(ArmySlotMonster));
         do {
             if (mv->m.stats.skill[i].id != 0xFF) {
                 if (TestBit(g->info_flags, i)) {
@@ -8116,7 +8126,7 @@ void fn_8000EEA4(void)
         i = 0;
         x = 0;
         do {
-            fn_80026BBC(2, 1, ((u8*) a)[fn_8002CD64(i) * 0x24 + 0x32], g->info_x + x + 0xD, g->info_y + (g->info_h - 0x76), 0x50, 0x50,
+            fn_80026BBC(2, 1, ARMY_MON(a, fn_8002CD64(i)).id, g->info_x + x + 0xD, g->info_y + (g->info_h - 0x76), 0x50, 0x50,
                         &icon_col);
             i++;
             x += 0x57;
@@ -8248,8 +8258,8 @@ void fn_8000E704(void)
         a = (ArmySlot*) g_map_units[g->unk30][g->unk31].data;
         if (a->monster[fn_8002CD64(g->tip_mon)].id < 0xBB) {
             if (g->tip_skill == 0) {
-                if (((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x22] != 0) {
-                    req = ((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x22];
+                if (((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x22] != 0) {  /* x64-safe: pointer-free */
+                    req = ((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x22];  /* x64-safe: pointer-free */
                     if (a->monster[fn_8002CD64(g->tip_mon)].stats.level >= req) {
                         fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
                         name_col.a = desc_col.a = g->tip_alpha;
@@ -8265,8 +8275,8 @@ void fn_8000E704(void)
                 return;
             }
             if (g->tip_skill == 1) {
-                if (((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x26] != 0) {
-                    req = ((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x26];
+                if (((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x26] != 0) {  /* x64-safe: pointer-free */
+                    req = ((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x26];  /* x64-safe: pointer-free */
                     if (a->monster[fn_8002CD64(g->tip_mon)].stats.level >= req) {
                         fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
                         name_col.a = desc_col.a = g->tip_alpha;
@@ -8755,7 +8765,7 @@ void fn_8000BBA8(void)
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
                 int x = g->list_x + j + 0x11;
-                g->portrait.image = fn_8008FC84(1, ((u8*) a)[fn_8002CD64(v) * 0x24 + 0x32], 0);
+                g->portrait.image = fn_8008FC84(1, ARMY_MON(a, fn_8002CD64(v)).id, 0);
                 g->portrait.x = -320.0f + (f32) x;
                 g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
                 if (g->phase == 0x33 || g->phase == 0x34) {
@@ -8774,7 +8784,7 @@ void fn_8000BBA8(void)
                         }
                     }
                 }
-                if (((u8*) ((ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data))[fn_8002CD64(v) * 0x24 + 0x32] < 0xBB) {
+                if (ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(v)).id < 0xBB) {
                     fn_8002B1D4(&g->portrait);
                 }
             }
@@ -8805,7 +8815,7 @@ void fn_8000BBA8(void)
             g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
             {
                 ArmySlot* a2 = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
-                f32 hpm = (f32) ((HudMonView*) ((u8*) a2 + fn_8002CD64(v) * 0x24))->m.stats.hp_max;
+                f32 hpm = (f32) ARMY_MON(a2, fn_8002CD64(v)).stats.hp_max;
                 f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + j + 0xD));
                 f32 len = 72.0f * ((f32) ((ArmySlot*) g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)].stats.hp / hpm);
                 g->hp_bar.v[3].x = bx;
@@ -9219,7 +9229,7 @@ void fn_80009414(void)
                 fn_8002C2B0(g->win_x + 0x6C, g->win_y + 0x4C, 3, 0xA, 0x14, &c, g->menu_slot + 0x9C6);
             }
             if (g->phase == 22) {
-                if (((u8*) MENU_NODE(base))[g->unkC47 + 0x1C] != 0) {
+                if (((u8*) MENU_NODE(base))[g->unkC47 + 0x1C] != 0) {  /* x64-safe: pointer-free */
                     c.r = 0x80;
                     c.g = 0x80;
                     c.b = 0x80;
@@ -9230,7 +9240,7 @@ void fn_80009414(void)
                     c.b = 0x80;
                     fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8E);
                 }
-                id = ((u8*) MENU_NODE(base))[g->unkC47 + 0x1C];
+                id = ((u8*) MENU_NODE(base))[g->unkC47 + 0x1C];  /* x64-safe: pointer-free */
                 if (id != 0) {
                     g->menu_sprite.image = fn_8008FC84(6, id + 0xA, 0);
                     g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x14);
@@ -9337,7 +9347,7 @@ void fn_80009414(void)
             if (g->phase == 39) {
                 d.b = d.g = d.r = 0x80;
                 for (k = 0; k < 3; k++) {
-                    id = ((u8*) g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data)[fn_8002CD64(g->menu_mon) * 0x24 + k * 2 + 0x2C];
+                    id = ARMY_MON(g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(g->menu_mon)).stats.skill[k].id;
                     if (id != 0xFF) {
                         if (TestBit(g->menu_flags, k)) {
                             d.a = g->menu_alpha_a;
@@ -9487,7 +9497,7 @@ void fn_80009414(void)
                     d.b = d.g = d.r = 0x80;
                     for (k = 0; k < 3; k++) {
                         if (TestBit(g->menu_flags, k)) {
-                            id = ((u8*) g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data)[fn_8002CD64(k) * 0x24 + 0x32];
+                            id = ARMY_MON(g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(k)).id;
                             d.a = g->menu_alpha_a;
                         } else {
                             id = 0;
@@ -9748,9 +9758,9 @@ int fn_80008C50(u8 mon)
 
     node = (MapNode*) g_map_units[2][g->menu_base].data;
     pdata = &g_map_units[0][node->garrison[g->menu_slot]].data;
-    m = (HudMonView*) ((u8*) *pdata + fn_8002CD64(mon) * 0x24);
+    m = (HudMonView*) ((u8*) *pdata + fn_8002CD64(mon) * sizeof(ArmySlotMonster));
     hp_max = m->m.stats.hp_max;
-    m = (HudMonView*) ((u8*) *pdata + fn_8002CD64(mon) * 0x24);
+    m = (HudMonView*) ((u8*) *pdata + fn_8002CD64(mon) * sizeof(ArmySlotMonster));
     missing = hp_max - m->m.stats.hp;
     if (missing != 0 && missing <= g->menu_amount) {
         return 1;
