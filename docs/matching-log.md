@@ -634,3 +634,18 @@ Flags: `cflags_game_off_deferred` with the source in reverse address order. Evid
 - Unsolved: a `u16` local still gets `clrlwi` on assignment where the target has none (`fn_800B9698`); `(cur + d0) + 10` gets reassociated and hoisted (`fn_800B9024`).
 - Tools: `build/cw/worker_tools/effect_exp1.py`, `effect_ptype.py`, `effect_headcut.py` (main checkout).
 
+### `game/unit_800060C8.c` batch 3 (`fn_80013614`..`fn_8001AE84`, 31 functions, 5 exact, 2026-10-07)
+
+- Write strength-reduced multiples as `i * C`; the compiler derives the induction variable (and its `mr` init) itself.
+- No local unit pointer: `MapUnit* u = &g_map_units[s][i]` gives a callee-saved copy the original never has. Writing `g_map_units[side][unit].field` everywhere reproduces the hoisted `+0x320c` and the index recomputed after calls (`fn_80017B94` 73 to 8 words, `fn_80017A6C` 24 to 0). Sometimes a row pointer helps instead (`fn_80018F50`); score both. `equiv_check` flags the recompute as a missing `mulli 800` in `fn_80018318` (accepted as equivalent: fixed global address).
+- `node->garrison[node->garrison_count] = x` with a block-local `MapNode* n` gives `add; stb 0x14(r)`; repeating the accessor gives `addi; stbx`.
+- A switch that only assigns one variable, with the store after it, matches; storing in each case doesn't.
+- A copy of exactly 32 `Vec` unrolls to 4x24 words only as `for (i = 0; i < 32; i++) d[i] = s[i];`.
+- Argument evaluation order follows the association of the int expression (`stage * 8 + 0x856 + id`, `x + 0x2C + i * 0x52`).
+- A call that seems to omit a trailing argument is a CSE of a still-live register (`fn_800ACB0C`'s alpha, `fn_80019638`'s 4th argument).
+- No jump table and no default means an `if` chain, not a `switch`.
+- `u8`/`s8` loop counters block unrolling and add `clrlwi`; use `int` in clear loops.
+- The colour words `0x10801020, 0x80101020, 0x80601020` get false dtk relocations (`0x80101020` looks like a pointer).
+- `MapCamera` is 0x84 bytes; the stick/trigger snapshot at 0x80195DB0 is a separate object (`MapPadSnap`), though `symbols.txt` still has one 0x94 object at 0x80195D2C.
+- Tools: `build/cw/worker_tools/unit_800060C8/` (`adif.py` now normalises `.bss` names; `dr.py`, `sc.sh`, `scr2.sh`).
+
