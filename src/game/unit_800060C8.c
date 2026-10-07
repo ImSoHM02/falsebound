@@ -106,6 +106,110 @@ typedef struct StageRec_b0b4 {
     StageEnv_b0b4 env[3];
 } StageRec_b0b4;
 
+/* Map camera input: L/R-style cycle requests step the camera through the units (0..0x18: player units, enemy units, bases) and
+ * highlight the unit it is on, the pointer follows the cycled unit while the pointer flag is set, and the C stick turns the camera
+ * (yaw, pitch) while the analog triggers zoom it. Finally the camera interest and eye are read back. */
+void fn_8001C97C(void)
+{
+    MapCamera* c = &g_map_camera;
+    MapScene* g = &g_map;
+    int s;
+    int i;
+    int idx;
+    int u;
+
+    if (TestBit(g_map_camera.flags, 10)) {
+        g_map_camera.timer = 0x1E;
+        g_map_camera.cycle_index++;
+        if (g_map_camera.cycle_index > 0x18) {
+            g_map_camera.cycle_index = 0;
+            g->pointer.flags = g->pointer.flags & ~0x400;
+        }
+        if (g_map_camera.cycle_index > 0x10) {
+            g_map_camera.distance = 400.0f;
+        } else {
+            g_map_camera.distance = 300.0f;
+        }
+        idx = g_map_camera.cycle_index - 1;
+        g_map_camera.flags = g_map_camera.flags & ~0x400;
+        u = idx % 8;
+        for (s = 0; s < 3; s++) {
+            for (i = 0; i < 8; i++) {
+                if (s == idx / 8 && i == u) {
+                    g_map_units[s][i].flags |= 0x400;
+                } else {
+                    g_map_units[s][i].flags = g_map_units[s][i].flags & ~0x400;
+                }
+            }
+        }
+    }
+    if (TestBit(g_map_camera.flags, 11)) {
+        g_map_camera.timer = 0x1E;
+        if (g_map_camera.cycle_index == 0) {
+            g_map_camera.cycle_index = 0x18;
+        } else {
+            g_map_camera.cycle_index = g_map_camera.cycle_index - 1;
+        }
+        if (g_map_camera.cycle_index == 0) {
+            g->pointer.flags = g->pointer.flags & ~0x400;
+        }
+        if (g_map_camera.cycle_index > 0x10) {
+            g_map_camera.distance = 400.0f;
+        } else {
+            g_map_camera.distance = 300.0f;
+        }
+        idx = g_map_camera.cycle_index - 1;
+        g_map_camera.flags = g_map_camera.flags & ~0x800;
+        u = idx % 8;
+        for (s = 0; s < 3; s++) {
+            for (i = 0; i < 8; i++) {
+                if (s == idx / 8 && i == u) {
+                    g_map_units[s][i].flags |= 0x400;
+                } else {
+                    g_map_units[s][i].flags = g_map_units[s][i].flags & ~0x400;
+                }
+            }
+        }
+    }
+    if (TestBit(g->pointer.flags, 10)) {
+        idx = c->cycle_index - 1;
+        if (idx / 8 == 2) {
+            fn_8002CC8C((Vec*) c->focus, (Vec*) &g_map_units[idx / 8][idx % 8].x, (s32*) &c->timer);
+        } else if (TestBit(g_map_units[idx / 8][idx % 8].flags, 0)) {
+            fn_8002CC8C((Vec*) c->focus, &g_map_units[(c->cycle_index - 1) / 8][(c->cycle_index - 1) % 8].head, (s32*) &c->timer);
+        } else {
+            fn_8002CC8C((Vec*) c->focus, (Vec*) &g_map_units[(c->cycle_index - 1) / 8][(c->cycle_index - 1) % 8].x, (s32*) &c->timer);
+        }
+        if (g->unk4 % 30 < 20) {
+            TestBit(g->flags2, 0);
+        }
+    }
+    if (g_map_pad.cstick_x != 0) {
+        g_map_camera.yaw = 0.002f * (f32) g_map_pad.cstick_x + g_map_camera.yaw;
+    }
+    if (g_map_pad.cstick_y != 0) {
+        g_map_camera.pitch = 0.0025f * (f32) g_map_pad.cstick_y + g_map_camera.pitch;
+        if (g_map_camera.pitch < -1.4f) {
+            g_map_camera.pitch = -1.4f;
+        }
+        if (g_map_camera.pitch > -0.1f) {
+            g_map_camera.pitch = -0.1f;
+        }
+    }
+    if (g_map_pad.analog_l != 0 || g_map_pad.analog_r != 0) {
+        g_map_camera.distance = 0.1f * (f32) (g_map_pad.analog_r - g_map_pad.analog_l) + g_map_camera.distance;
+        if (g_map_camera.distance < 100.0f) {
+            g_map_camera.distance = 100.0f;
+        }
+        if (g_map_camera.distance > 700.0f) {
+            g_map_camera.distance = 700.0f;
+        }
+    }
+    TestBit(g->flags2, 0);
+    fn_80094298(0, (Vec*) g_map_camera.offset);
+    fn_800943E8(0, (Vec*) g_map_camera.eye);
+}
+
 /* Per-frame update of the map camera: moves the focus toward the pointer (at most 25 units a frame), keeps it on the ground,
  * puts the eye at distance `distance` behind it (rotated by pitch and yaw), keeps the eye inside the map and above the ground. */
 void fn_8001C74C(void)
