@@ -59,6 +59,167 @@ double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Per-frame upkeep of the units: a defeated unit counts down and then reappears in its headquarters with half HP; a unit resting in a base
+ * heals every few game seconds (more with the right facility or marshal); the move-wait timer counts down. */
+void fn_80019CE0(void)
+{
+    MapScene* g = &g_map;
+    MapUnit* p;
+    ArmySlot* a;
+    u8 n;
+    int s;
+    int i;
+    int k;
+    int slot;
+
+    for (s = 0; s < 2; s++) {
+        if (s == 0) {
+            n = g->player_units;
+        } else {
+            n = g->enemy_units;
+        }
+        p = &g_map_units[s][0];
+        for (i = 0; i < n; i++, p++) {
+            slot = s * 8 + i;
+            if (TestBit(p->flags, 4)) {
+                if (p->unk8 != 0) {
+                    p->unk8--;
+                } else if (s == 0 && g->hq_player != 0xFF) {
+                    if (node_of(&g_map_units[2][g->hq_player])->owner == 0) {
+                        p->base = g->hq_player;
+                        node_of(&g_map_units[2][p->base])->garrison[node_of(&g_map_units[2][p->base])->garrison_count] = i;
+                        node_of(&g_map_units[2][p->base])->garrison_count++;
+                        p->z = g_map_units[2][p->base].z;
+                        p->x = g_map_units[2][p->base].x;
+                        p->y = g_map_units[2][p->base].y;
+                        p->target_z = g_map_units[2][p->base].z;
+                        p->target_x = g_map_units[2][p->base].x;
+                        p->target_y = g_map_units[2][p->base].y;
+                        fn_80096B38(slot, 4);
+                        p->flags &= ~1;
+                        fn_80096FB8(slot, 0);
+                        a = (ArmySlot*) p->data;
+                        if (a->monster[0].id < 0xB1) {
+                            a->monster[0].stats.hp = (u32) a->monster[0].stats.hp_max >> 1;
+                        }
+                        a = (ArmySlot*) p->data;
+                        if (a->monster[1].id < 0xB1) {
+                            a->monster[1].stats.hp = (u32) a->monster[1].stats.hp_max >> 1;
+                        }
+                        a = (ArmySlot*) p->data;
+                        if (a->monster[2].id < 0xB1) {
+                            a->monster[2].stats.hp = (u32) a->monster[2].stats.hp_max >> 1;
+                        }
+                        p->flags &= ~0x10;
+                    }
+                } else if (s == 1 && g->hq_enemy != 0xFF && node_of(&g_map_units[2][g->hq_enemy])->owner == 1) {
+                    p->base = g->hq_enemy;
+                    node_of(&g_map_units[2][p->base])->garrison[node_of(&g_map_units[2][p->base])->garrison_count] = i;
+                    node_of(&g_map_units[2][p->base])->garrison_count++;
+                    p->z = g_map_units[2][p->base].z;
+                    p->x = g_map_units[2][p->base].x;
+                    p->y = g_map_units[2][p->base].y;
+                    p->target_z = g_map_units[2][p->base].z;
+                    p->target_x = g_map_units[2][p->base].x;
+                    p->target_y = g_map_units[2][p->base].y;
+                    fn_80096B38(slot, 4);
+                    p->flags &= ~1;
+                    fn_80096FB8(slot, 0);
+                    a = (ArmySlot*) p->data;
+                    if (a->monster[0].id < 0xB1) {
+                        a->monster[0].stats.hp = (u32) a->monster[0].stats.hp_max >> 1;
+                    }
+                    a = (ArmySlot*) p->data;
+                    if (a->monster[1].id < 0xB1) {
+                        a->monster[1].stats.hp = (u32) a->monster[1].stats.hp_max >> 1;
+                    }
+                    a = (ArmySlot*) p->data;
+                    if (a->monster[2].id < 0xB1) {
+                        a->monster[2].stats.hp = (u32) a->monster[2].stats.hp_max >> 1;
+                    }
+                    p->flags &= ~0x10;
+                }
+            } else {
+                if (!TestBit(p->flags, 0) && !TestBit(p->flags, 4)
+                    && ((node_of(&g_map_units[2][p->base])->unk11 != 5 && g->second == 0)
+                        || (s == 0 && node_of(&g_map_units[2][p->base])->unk11 == 0 && g->second == 0x10)
+                        || (s == 0 && node_of(&g_map_units[2][p->base])->unk11 == 5 && g->minute % 2 == 0 && g->second == 0)
+                        || (s == 1 && node_of(&g_map_units[2][p->base])->unk11 == 5 && g->second == 0x10)
+                        || (s == 1 && node_of(&g_map_units[2][p->base])->unk11 == 0 && g->minute % 2 == 0 && g->second == 0))) {
+                    for (k = 0; k < 3; k++) {
+                        a = (ArmySlot*) p->data;
+                        if (a->monster[k].id < 0xB1 && a->monster[k].stats.hp != 0) {
+                            a->monster[k].stats.hp++;
+                            if (node_of(&g_map_units[2][p->base])->facility_a == 4) {
+                                a->monster[k].stats.hp += 2;
+                            }
+                            if (node_of(&g_map_units[2][p->base])->facility_b == 4) {
+                                a->monster[k].stats.hp += 2;
+                            }
+                            if (((ArmySlot*) p->data)->marshal_def->ability == 3) {
+                                a->monster[k].stats.hp += 1;
+                            }
+                            if (a->monster[k].stats.hp > a->monster[k].stats.hp_max) {
+                                a->monster[k].stats.hp = a->monster[k].stats.hp_max;
+                            }
+                        }
+                    }
+                }
+                if (p->timer != 0) {
+                    p->timer--;
+                }
+            }
+        }
+    }
+}
+
+/* Sends player unit `unit` to the pointer destination. */
+void fn_80019C14(u8 unit)
+{
+    MapUnit* u = &g_map_units[0][unit];
+
+    u->flags |= 2;
+    *(Vec*) &u->target_x = g_map.pointer.dest;
+    u->unk28 = 1.0f;
+    fn_80096B14(unit, 4);
+    fn_80096B38(unit, 4);
+    u->flags |= 4;
+    if (!TestBit(u->flags, 0)) {
+        u->unk14 = 0xFF;
+        u->unk15 = 0xFF;
+        u->flags |= 0x20;
+    }
+}
+
+/* Sends the units queued in the selection panel (sel_queue) to the position of the selected unit or base, then clears the queue marks. */
+void fn_80019AAC(void)
+{
+    MapScene* g = &g_map;
+    MapUnit* q;
+    int i;
+
+    for (i = g->sel_count - 1; i > -1; i--) {
+        q = &g_map_units[0][g->sel_queue[i]];
+        q->flags |= 2;
+        *(Vec*) &q->target_x = *(Vec*) &g_map_units[g->sel_side][g->sel_unit].x;
+        q->unk28 = g_map_units[g->sel_side][g->sel_unit].radius;
+        fn_80096B14(g->sel_queue[i], 4);
+        fn_80096B38(g->sel_queue[i], 4);
+        q->flags |= 4;
+        if (!TestBit(q->flags, 0)) {
+            q->unk14 = g->sel_side;
+            q->unk15 = g->sel_unit;
+            q->flags |= 0x20;
+        }
+    }
+    g->sel_count = 0;
+    for (i = 0; i < 8; i++) {
+        g_map_units[0][i].flags &= ~0x200;
+    }
+    g->sel_side = 0;
+    g->sel_unit = 0;
+}
+
 /* Sends unit `unit` of group `side` out of the base it is in: finds the spot in front of the base (toward the target, or toward the
  * unit's own target when none is given) that is free of other units, puts the unit there and removes it from the garrison list.
  * Returns 1 when it left, 0 when there is no room (or when the map is in a state where it must not move). */
