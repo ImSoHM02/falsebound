@@ -618,6 +618,6 @@ Flags: `cflags_game_off_deferred` with the source in reverse address order. Evid
 - `for (i = 0; i < 8; i++) m->skill_seen[i] = 0;` unrolls to 8 stores with the base kept in r31; eight separate statements recompute the base.
 - `if (cond) {big} else {small}` emits the else block at the end of the function (`snd 0x900A` error paths); `if (row->enabled) { switch ... } else { snd }` matched where an early `if (!enabled) { snd; break; }` didn't.
 - Callers decide return types: the original treats `fn_800AE69C` as returning `s32` and `fn_800A52C0` as `u16` (callers compare signed / `clrlwi 16`) although both bodies are `lbz`; the headers now say so, objects byte-identical.
-- Environment: the Write tool collapses `\` to `\` in scripts (build backslashes with `chr(92)`), and read/write sources with Shift-JIS bytes as `latin-1` or the file can be truncated.
+- Environment: the Write tool collapses a doubled backslash to a single one in scripts (build backslashes with `chr(92)`), and read/write sources with Shift-JIS bytes as `latin-1` or the file can be truncated.
 - Tools: `build/cw/worker_tools/card_menu/` (main checkout; hard-coded unit path).
 
