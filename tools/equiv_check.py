@@ -1,0 +1,798 @@
+#!/usr/bin/env python3
+"""Equivalence smoke test for functions that do not match exactly.
+
+objdiff only proves exact matches. This tool compares the original (split object in
+build/GYFEA4/obj/) with our compiled object (build/GYFEA4/src/) per function, ignoring register
+numbers, stack offsets and instruction order, and reports behaviour-level differences:
+
+  1. ordered list of call targets (bl / tail b / indirect calls), counts per target
+  2. referenced globals and data (by name, or by content for pool/anonymous data; no offsets)
+  3. constants: immediates, shifts/rotates/masks, float/double values resolved from the pools
+  4. rough shape: conditional branches, loops, load/store widths, compare kinds, size
+
+Usage (after `ninja`, from the repo root):
+  python tools/equiv_check.py                      # every <100% function of game/ and sound/ units
+  python tools/equiv_check.py --unit unit_800C204C # unit filter (regex, matched against the unit name)
+  python tools/equiv_check.py --function fn_800C243C  # function filter (regex)
+  python tools/equiv_check.py --matched            # include 100% functions too (they must all be OK)
+  python tools/equiv_check.py -v                   # also list OK functions and soft notes
+  python tools/equiv_check.py --strict             # soft notes count as WARN
+
+Severity: "H" lines (call set, data refs, constants, store widths) make a function WARN; "s" lines
+(call order, counts, branch/loop counts, load widths, size, ...) are soft notes, shown with -v and
+escalated by --strict. Functions missing from our object are reported as MISSING, not WARN.
+Python standard library only; reads ELF directly (no objdump needed).
+"""
+import argparse
+import bisect
+import collections
+import json
+import os
+import re
+import struct
+import sys
+
+# ----------------------------------------------------------------------------- ELF reading
+
+R_PPC_ADDR32, R_PPC_ADDR16, R_PPC_ADDR16_LO, R_PPC_ADDR16_HI, R_PPC_ADDR16_HA = 1, 3, 4, 5, 6
+R_PPC_REL24, R_PPC_REL14, R_PPC_EMB_SDA21 = 10, 11, 109
+
+SHT_SYMTAB, SHT_RELA, SHT_NOBITS = 2, 4, 8
+STT_SECTION, STT_FILE, STT_FUNC = 3, 4, 2
+
+
+class Sym:
+    __slots__ = ("name", "value", "size", "bind", "type", "shndx", "idx")
+
+    def __init__(self, name, value, size, bind, typ, shndx, idx):
+        self.name, self.value, self.size = name, value, size
+        self.bind, self.type, self.shndx, self.idx = bind, typ, shndx, idx
+
+
+class Elf:
+    def __init__(self, path):
+        self.path = path
+        d = self.d = open(path, "rb").read()
+        shoff = struct.unpack(">I", d[0x20:0x24])[0]
+        shentsize, shnum, shstrndx = struct.unpack(">HHH", d[0x2E:0x34])
+        secs = []
+        for i in range(shnum):
+            o = shoff + i * shentsize
+            name, typ, flags, addr, off, size, link, info, align, entsize = struct.unpack(">IIIIIIIIII", d[o:o + 40])
+            secs.append(dict(name=name, type=typ, flags=flags, off=off, size=size, link=link, info=info))
+        stro = secs[shstrndx]["off"]
+        for s in secs:
+            e = d.index(b"\0", stro + s["name"])
+            s["name"] = d[stro + s["name"]:e].decode()
+        self.secs = secs
+        self.syms = []
+        for s in secs:
+            if s["type"] == SHT_SYMTAB:
+                so = secs[s["link"]]["off"]
+                n = s["size"] // 16
+                for i in range(n):
+                    nm, val, sz, info, other, shndx = struct.unpack(">IIIBBH", d[s["off"] + i * 16:s["off"] + i * 16 + 16])
+                    e = d.index(b"\0", so + nm)
+                    self.syms.append(Sym(d[so + nm:e].decode(), val, sz, info >> 4, info & 15, shndx, i))
+                break
+        self.relocs = collections.defaultdict(dict)  # target section idx -> {offset: (type, symidx, addend)}
+        for s in secs:
+            if s["type"] == SHT_RELA:
+                tgt = s["info"]
+                for i in range(s["size"] // 12):
+                    off, info, add = struct.unpack(">IIi", d[s["off"] + i * 12:s["off"] + i * 12 + 12])
+                    self.relocs[tgt][off] = (info & 0xFF, info >> 8, add)
+        self.names = {s.name for s in self.syms if s.name}
+        self.text = next((i for i, s in enumerate(secs) if s["name"] == ".text"), None)
+        # per-section sorted lists of (value, size, sym) for covering lookups
+        by = collections.defaultdict(list)
+        for s in self.syms:
+            if s.shndx and s.shndx < 0xFF00 and s.type not in (STT_SECTION, STT_FILE) and s.name:
+                by[s.shndx].append(s)
+        self.cover = {}
+        for k, lst in by.items():
+            lst.sort(key=lambda s: (s.value, -s.size))
+            self.cover[k] = (lst, [s.value for s in lst])
+        self.funcs = sorted((s for s in self.syms if s.type == STT_FUNC and s.shndx == self.text and s.size > 0),
+                            key=lambda s: s.value)
+        self.func_by_name = {}
+        for f in self.funcs:
+            self.func_by_name.setdefault(f.name, f)
+        self._fstarts = [f.value for f in self.funcs]
+
+    def sec_bytes(self, idx):
+        s = self.secs[idx]
+        if s["type"] == SHT_NOBITS:
+            return b""
+        return self.d[s["off"]:s["off"] + s["size"]]
+
+    def covering(self, shndx, addr):
+        """Symbol covering addr in section (size>0), or None."""
+        c = self.cover.get(shndx)
+        if not c:
+            return None
+        lst, vals = c
+        i = bisect.bisect_right(vals, addr) - 1
+        while i >= 0:
+            s = lst[i]
+            if s.size > 0 and s.value <= addr < s.value + s.size:
+                return s
+            if s.value + max(s.size, 1) <= addr and addr - s.value > 0x10000:
+                break
+            i -= 1
+            if i < 0 or vals[i] < addr - 0x10000:
+                break
+        return None
+
+    def func_at(self, addr):
+        i = bisect.bisect_right(self._fstarts, addr) - 1
+        if i >= 0:
+            f = self.funcs[i]
+            if f.value <= addr < f.value + f.size:
+                return f
+        return None
+
+
+# ----------------------------------------------------------------------------- feature extraction
+
+ANON_RE = re.compile(r"^(@\d+|@etb_.*|@eti_.*|\.\.\..*|.*\$\d+|jumptable_.*|gap_.*)$")
+STACK_REGS = (1,)
+MAGIC_CONV = {0x4330000080000000, 0x4330000000000000}
+
+# op31 extended opcode tables
+X_LOAD = {23: ("lwz", 4), 55: ("lwz", 4), 87: ("lbz", 1), 119: ("lbz", 1), 279: ("lhz", 2), 311: ("lhz", 2),
+          343: ("lha", 2), 375: ("lha", 2), 535: ("lfs", 4), 567: ("lfs", 4), 631: ("lfd", 8), 599: ("lfd", 8),
+          534: ("lwbr", 4), 790: ("lhbr", 2), 20: ("lwarx", 4)}
+X_STORE = {151: ("stw", 4), 183: ("stw", 4), 215: ("stb", 1), 247: ("stb", 1), 407: ("sth", 2), 439: ("sth", 2),
+           663: ("stfs", 4), 695: ("stfs", 4), 727: ("stfd", 8), 759: ("stfd", 8), 662: ("stwbr", 4),
+           918: ("sthbr", 2), 983: ("stfiw", 4), 150: ("stwcx", 4)}
+X_LOGIC_A = {28, 60, 124, 444, 412, 316, 476, 284, 24, 536, 792, 824, 954, 922, 26, 922}
+X_ARITH_D = {266, 10, 138, 234, 202, 40, 8, 136, 232, 200, 104, 235, 75, 11, 491, 459, 339, 19, 83, 371}
+X_OPS = {235: "mullw", 75: "mulhw", 11: "mulhwu", 491: "divw", 459: "divwu", 954: "extsb", 922: "extsh", 26: "cntlzw"}
+
+D_LOAD = {32: ("lwz", 4, 0), 33: ("lwz", 4, 1), 34: ("lbz", 1, 0), 35: ("lbz", 1, 1), 40: ("lhz", 2, 0),
+          41: ("lhz", 2, 1), 42: ("lha", 2, 0), 43: ("lha", 2, 1), 48: ("lfs", 4, 0), 49: ("lfs", 4, 1),
+          50: ("lfd", 8, 0), 51: ("lfd", 8, 1)}
+D_STORE = {36: ("stw", 4, 0), 37: ("stw", 4, 1), 38: ("stb", 1, 0), 39: ("stb", 1, 1), 44: ("sth", 2, 0),
+           45: ("sth", 2, 1), 52: ("stfs", 4, 0), 53: ("stfs", 4, 1), 54: ("stfd", 8, 0), 55: ("stfd", 8, 1)}
+PS_LOAD = {56, 57}
+PS_STORE = {60, 61}
+
+
+def s16(x):
+    return x - 0x10000 if x & 0x8000 else x
+
+
+def s32(x):
+    x &= 0xFFFFFFFF
+    return x - (1 << 32) if x & 0x80000000 else x
+
+
+def rot_mask(mb, me):
+    if mb <= me:
+        return ((0xFFFFFFFF >> mb) & (0xFFFFFFFF << (31 - me))) & 0xFFFFFFFF
+    return (((0xFFFFFFFF >> mb) | (0xFFFFFFFF << (31 - me)))) & 0xFFFFFFFF
+
+
+class Feat:
+    def __init__(self):
+        self.calls = []
+        self.refs = collections.Counter()
+        self.consts = collections.Counter()
+        self.offsets = collections.Counter()
+        self.stores = collections.Counter()
+        self.loads = collections.Counter()
+        self.ops = collections.Counter()
+        self.cmps = collections.Counter()
+        self.conds = collections.Counter()
+        self.nbr = 0
+        self.nloop = 0
+        self.size = 0
+        self.ninsn = 0
+        self.nswitch = 0
+
+
+def fmt_const(k):
+    t = k[0]
+    if t == "i":
+        v = k[1]
+        return str(v) if -256 < v < 256 else hex(v & 0xFFFFFFFF)
+    if t == "fs":
+        return "%sf" % repr(struct.unpack(">f", struct.pack(">I", k[1]))[0])
+    if t == "fd":
+        return "%sd" % repr(struct.unpack(">d", struct.pack(">Q", k[1]))[0])
+    if t == "sl":
+        return "<<%d" % k[1]
+    if t == "sr":
+        return ">>%d" % k[1]
+    if t == "sra":
+        return "sra %d" % k[1]
+    if t == "rl":
+        return "rlw(%d,%d,%d)" % k[1:]
+    if t == "rlmi":
+        return "rlwimi(%d,%d,%d)" % k[1:]
+    if t == "rlnm":
+        return "rlwnm(%d,%d)" % k[1:]
+    if t == "mulli":
+        return "mulli %d" % k[1]
+    return str(k)
+
+
+def fmt_ref(k):
+    t = k[0]
+    if t == "ext":
+        return k[1]
+    if t == "str":
+        return "str %r" % k[1]
+    if t == "fn":
+        return "&" + k[1]
+    if t == "g":
+        return "global " + k[1]
+    if t == "anon":
+        return "local %s(%d bytes)" % (k[1], k[2])
+    if t == "ro":
+        return "rodata[%s]" % k[1]
+    return str(k)
+
+
+class Analyzer:
+    def __init__(self, elf, other):
+        self.e = elf
+        self.o = other
+        self.rodata_cache = {}
+
+    # -- addresses -> keys
+    def writable(self, shndx):
+        return bool(self.e.secs[shndx]["flags"] & 1)
+
+    def sym_addr(self, symidx, addend):
+        s = self.e.syms[symidx]
+        return s, s.shndx, s.value + addend
+
+    def key_for(self, symidx, addend, readonly_data=None):
+        e = self.e
+        s, shndx, addr = self.sym_addr(symidx, addend)
+        if shndx == 0:
+            return ("ext", s.name)
+        if shndx >= 0xFF00:
+            return ("abs", addr)
+        if shndx == e.text:
+            f = e.func_at(addr)
+            nm = f.name if f else s.name
+            return ("fn", nm if nm in self.o.names and not ANON_RE.match(nm) else "<local fn>")
+        sec = e.secs[shndx]
+        if not (sec["flags"] & 1):
+            data = e.sec_bytes(shndx)
+            return self.ro_key(data, addr)
+        cov = e.covering(shndx, addr)
+        if cov is None:
+            return ("anon", sec["name"], 0)
+        if not ANON_RE.match(cov.name) and cov.name in self.o.names:
+            return ("g", cov.name)
+        return ("anon", sec["name"], cov.size)
+
+    def ro_key(self, data, addr):
+        if addr >= len(data):
+            return ("ro", "?")
+        end = data.find(b"\0", addr, addr + 512)
+        if end > addr + 1 and all(32 <= c < 127 or c in (9, 10, 13) for c in data[addr:end]):
+            return ("str", data[addr:end].decode("ascii"))
+        return ("ro", data[addr:addr + 8].hex())
+
+    def analyze(self, f):
+        e = self.e
+        F = Feat()
+        data = e.sec_bytes(e.text)
+        start, end = f.value, f.value + f.size
+        F.size = f.size
+        rel = e.relocs.get(e.text, {})
+        state = [None] * 32
+        events = []  # readonly address events: [key, accessed]
+        consts = []  # mutable list of const keys (folding replaces entries)
+
+        def add_const(k, reg=None):
+            consts.append(k)
+            return len(consts) - 1
+
+        def clear(r):
+            state[r] = None
+
+        for pc in range(start, end, 4):
+            w = struct.unpack(">I", data[pc:pc + 4])[0]
+            F.ninsn += 1
+            op = w >> 26
+            rd = (w >> 21) & 31
+            ra = (w >> 16) & 31
+            rb = (w >> 11) & 31
+            r = rel.get(pc)
+            rt = r[0] if r else None
+            if op == 14 or op == 15:  # addi / addis
+                imm = s16(w & 0xFFFF)
+                if op == 14 and r and rt in (R_PPC_ADDR16_LO, R_PPC_EMB_SDA21, R_PPC_ADDR16):
+                    self.addr_event(F, state, events, rd, r)
+                elif op == 15 and r and rt in (R_PPC_ADDR16_HA, R_PPC_ADDR16_HI, R_PPC_ADDR16):
+                    state[rd] = ("p", r[1], r[2], None)  # pending high half
+                elif ra == 0:
+                    v = s32(imm if op == 14 else (imm << 16))
+                    idx = None
+                    if v != 0:
+                        idx = add_const(("i", v))
+                    state[rd] = ("c", v, idx)
+                elif ra == 1:
+                    clear(rd)
+                else:
+                    st = state[ra]
+                    if st and st[0] == "a":
+                        add = imm if op == 14 else imm << 16
+                        ev = st[3]
+                        if ev is not None:
+                            events[ev][1] = True
+                        self.addr_event_from(F, state, events, rd, st[1], st[2] + add)
+                    elif st and st[0] == "c":
+                        v = s32(st[1] + (imm if op == 14 else imm << 16))
+                        if st[2] is not None:
+                            consts[st[2]] = ("i", v)
+                            idx = st[2]
+                        else:
+                            idx = add_const(("i", v))
+                        state[rd] = ("c", v, idx)
+                    else:
+                        v = imm if op == 14 else imm << 16
+                        if v != 0 and ra not in (2, 13):
+                            add_const(("i", v))
+                        clear(rd)
+            elif op in (24, 25, 26, 27, 28, 29):  # ori oris xori xoris andi. andis.
+                imm = w & 0xFFFF
+                rs, dst = rd, ra
+                if op in (25, 27, 29):
+                    v = imm << 16
+                else:
+                    v = imm
+                if w == 0x60000000:
+                    pass
+                elif op in (27,) and imm == 0x8000:
+                    clear(dst)  # int->float conversion idiom
+                elif op in (24, 25) and state[rs] and state[rs][0] == "c":
+                    nv = s32(state[rs][1] | v)
+                    if state[rs][2] is not None:
+                        consts[state[rs][2]] = ("i", nv)
+                        idx = state[rs][2]
+                    else:
+                        idx = add_const(("i", nv))
+                    state[dst] = ("c", nv, idx)
+                else:
+                    if op in (28, 29):
+                        F.cmps["andi."] += 0
+                    add_const(("i", s32(v)))
+                    clear(dst)
+            elif op == 7:  # mulli
+                add_const(("mulli", s16(w & 0xFFFF)))
+                clear(rd)
+            elif op in (8, 12, 13):  # subfic addic addic.
+                v = s16(w & 0xFFFF)
+                if v != 0:
+                    add_const(("i", v))
+                clear(rd)
+            elif op == 10:  # cmpli
+                F.cmps["cmplw"] += 1
+                v = w & 0xFFFF
+                if v:
+                    add_const(("i", v))
+            elif op == 11:  # cmpi
+                F.cmps["cmpw"] += 1
+                v = s16(w & 0xFFFF)
+                if v:
+                    add_const(("i", v))
+            elif op in (20, 21, 23):  # rlwimi rlwinm rlwnm
+                sh, mb, me = rb, (w >> 6) & 31, (w >> 1) & 31
+                if op == 21:
+                    if sh == 0 and mb == 0 and me == 31:
+                        pass  # plain move
+                    elif mb == 0 and me == 31 - sh and sh:
+                        add_const(("sl", sh))
+                    elif me == 31 and sh == 32 - mb and mb:
+                        add_const(("sr", mb))
+                    elif sh == 0:
+                        add_const(("i", s32(rot_mask(mb, me))))
+                    else:
+                        add_const(("rl", sh, mb, me))
+                elif op == 20:
+                    add_const(("rlmi", sh, mb, me))
+                else:
+                    add_const(("rlnm", mb, me))
+                clear(ra)
+            elif op in D_LOAD or op in D_STORE or op in PS_LOAD or op in PS_STORE or op in (46, 47):
+                self.mem_d(F, state, events, op, w, rd, ra, r, rt, data_sec=None)
+            elif op == 16:  # bc
+                bo, bi = rd, ra
+                tgt = pc + s16(w & 0xFFFC)
+                lk = w & 1
+                if (w & 2):
+                    tgt = s16(w & 0xFFFC)
+                if lk:
+                    F.calls.append("<bc-call>")
+                    self.after_call(state)
+                    continue
+                if (bo & 0x14) != 0x14:
+                    F.nbr += 1
+                    if tgt <= pc:
+                        F.nloop += 1
+                    if not (bo & 4):
+                        F.conds["ctr"] += 1
+                    else:
+                        F.conds[("lt/ge", "gt/le", "eq/ne", "so")[bi & 3]] += 1
+                else:
+                    if tgt <= pc:
+                        F.nloop += 1
+            elif op == 18:  # b / bl
+                lk = w & 1
+                li = w & 0x03FFFFFC
+                if li & 0x02000000:
+                    li -= 0x04000000
+                tgt = pc + li
+                if w & 2:
+                    tgt = li
+                if r and rt == R_PPC_REL24:
+                    s = e.syms[r[1]]
+                    sh = s.shndx
+                    if s.type == STT_SECTION or (sh == e.text and s.type != STT_FUNC):
+                        tgt_abs = s.value + r[2]
+                    else:
+                        tgt_abs = s.value + r[2] if sh == e.text else None
+                    if sh == e.text and tgt_abs is not None and start <= tgt_abs < end and not lk:
+                        if tgt_abs <= pc:
+                            F.nloop += 1
+                        continue
+                    name = self.callee_name(r[1], r[2])
+                    F.calls.append(name)
+                    if lk:
+                        self.after_call(state)
+                    continue
+                if lk:
+                    f2 = e.func_at(tgt)
+                    nm = f2.name if f2 else "<unknown 0x%x>" % tgt
+                    F.calls.append(self.canon_fn(nm))
+                    self.after_call(state)
+                else:
+                    if start <= tgt < end:
+                        if tgt <= pc:
+                            F.nloop += 1
+                    else:
+                        f2 = e.func_at(tgt)
+                        nm = f2.name if f2 else "<unknown 0x%x>" % tgt
+                        F.calls.append(self.canon_fn(nm))
+            elif op == 19:
+                xo = (w >> 1) & 0x3FF
+                if xo == 16:  # bclr
+                    bo = rd
+                    if w & 1:
+                        F.calls.append("<indirect>")
+                        self.after_call(state)
+                    elif (bo & 0x14) != 0x14:
+                        F.nbr += 1
+                        F.conds[("lt/ge", "gt/le", "eq/ne", "so")[ra & 3]] += 1 if (bo & 4) else 0
+                elif xo == 528:  # bcctr
+                    if w & 1:
+                        F.calls.append("<indirect>")
+                        self.after_call(state)
+                    else:
+                        F.nswitch += 1
+            elif op == 31:
+                xo = (w >> 1) & 0x3FF
+                xo9 = xo & 0x1FF
+                if xo == 0:
+                    F.cmps["cmpw"] += 1
+                elif xo == 32:
+                    F.cmps["cmplw"] += 1
+                elif xo in X_LOAD:
+                    nm, wd = X_LOAD[xo]
+                    if ra != 1:
+                        F.loads[nm] += 1
+                    clear(rd)
+                    if xo in (55, 119, 311, 375, 567, 631):
+                        clear(ra)
+                elif xo in X_STORE:
+                    nm, wd = X_STORE[xo]
+                    if ra != 1:
+                        F.stores[nm] += 1
+                    if xo in (183, 247, 439, 695, 759):
+                        clear(ra)
+                elif xo == 444:  # or
+                    if rd == rb:  # mr ra,rs
+                        state[ra] = state[rd]
+                    else:
+                        clear(ra)
+                elif xo == 824:  # srawi
+                    add_const(("sra", rb))
+                    clear(ra)
+                elif xo in X_LOGIC_A:
+                    if xo in X_OPS:
+                        F.ops[X_OPS[xo]] += 1
+                    clear(ra)
+                elif xo9 in X_ARITH_D:
+                    if xo9 in X_OPS:
+                        F.ops[X_OPS[xo9]] += 1
+                    if xo == 339 and False:
+                        pass
+                    clear(rd)
+                else:
+                    clear(rd)
+            elif op in (59, 63):
+                xo10 = (w >> 1) & 0x3FF
+                xo5 = (w >> 1) & 0x1F
+                if op == 63 and xo10 in (0, 32):
+                    F.cmps["fcmpu" if xo10 == 0 else "fcmpo"] += 1
+                elif op == 63 and xo10 in (12, 14, 15, 40, 72, 136, 264, 583, 711, 38, 70, 134):
+                    nm = {12: "frsp", 14: "fctiw", 15: "fctiwz", 40: "fneg", 72: "fmr", 136: "fnabs",
+                          264: "fabs"}.get(xo10)
+                    if nm and nm not in ("fmr",):
+                        F.ops[nm] += 1
+                elif xo5 in (18, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31):
+                    if xo5 == 18:
+                        F.ops["fdiv"] += 1
+                    elif xo5 in (22, 24, 26):
+                        F.ops[{22: "fsqrt", 24: "fres", 26: "frsqrte"}[xo5]] += 1
+                    elif xo5 == 25:
+                        F.ops["fmul"] += 1
+                    elif xo5 in (20, 21):
+                        F.ops["fadd"] += 1
+                    elif xo5 in (28, 29, 30, 31):
+                        F.ops["fmul"] += 1
+                        F.ops["fadd"] += 1
+                    elif xo5 == 23:
+                        F.ops["fsel"] += 1
+            elif op == 4:
+                F.ops["ps"] += 1
+            # other ops ignored
+        # finalize
+        for k in consts:
+            if k == ("i", 0x43300000) or (k[0] == "i" and k[1] == s32(0x43300000)):
+                continue
+            F.consts[k] += 1
+        for key, accessed in events:
+            if not accessed:
+                F.refs[key] += 1
+        return F
+
+    # -- helpers
+    def canon_fn(self, nm):
+        return nm if nm in self.o.names and not ANON_RE.match(nm) else "<local fn>"
+
+    def callee_name(self, symidx, addend):
+        e = self.e
+        s = e.syms[symidx]
+        if s.shndx == 0:
+            return s.name
+        if s.shndx == e.text:
+            f = e.func_at(s.value + addend)
+            nm = f.name if f else s.name
+            return self.canon_fn(nm)
+        return s.name
+
+    def addr_event(self, F, state, events, rd, r):
+        self.addr_event_from(F, state, events, rd, r[1], r[2])
+
+    def addr_event_from(self, F, state, events, rd, symidx, addend):
+        e = self.e
+        s = e.syms[symidx]
+        sh = s.shndx
+        ev = None
+        if sh == 0 or sh >= 0xFF00 or sh == e.text or self.writable(sh):
+            F.refs[self.key_for(symidx, addend)] += 1
+        else:
+            events.append([self.key_for(symidx, addend), False])
+            ev = len(events) - 1
+        state[rd] = ("a", symidx, addend, ev)
+
+    def after_call(self, state):
+        for r in range(0, 13):
+            if r != 1 and r != 2:
+                state[r] = None
+
+    def mem_d(self, F, state, events, op, w, rd, ra, r, rt, data_sec):
+        e = self.e
+        disp = s16(w & 0xFFFF)
+        if op in (46, 47):  # lmw / stmw
+            if ra != 1:
+                (F.stores if op == 47 else F.loads)["mw"] += 1
+            if op == 46:
+                for q in range(rd, 32):
+                    state[q] = None
+            return
+        if op in PS_LOAD or op in PS_STORE:
+            disp = s16(w & 0xFFF) if not (w & 0x800) else (w & 0xFFF) - 0x1000
+            if ra != 1:
+                (F.loads if op in PS_LOAD else F.stores)["psq"] += 1
+                if ra not in (2, 13):
+                    F.offsets[disp] += 1
+            if op in PS_LOAD or op == 57:
+                pass
+            if op in (57, 61):
+                state[ra] = None
+            return
+        if op in D_LOAD:
+            nm, wd, upd = D_LOAD[op]
+            is_load = True
+        else:
+            nm, wd, upd = D_STORE[op]
+            is_load = False
+        addr = None
+        if r and rt in (R_PPC_ADDR16_LO, R_PPC_EMB_SDA21, R_PPC_ADDR16):
+            s = e.syms[r[1]]
+            sh = s.shndx
+            if sh == 0 or sh >= 0xFF00 or sh == e.text or self.writable(sh):
+                F.refs[self.key_for(r[1], r[2])] += 1
+            else:
+                addr = (r[1], r[2])
+        elif ra != 0 and state[ra] and state[ra][0] == "a":
+            st = state[ra]
+            if st[3] is not None:
+                events[st[3]][1] = True
+                addr = (st[1], st[2] + disp)
+            # writable: the address event was already recorded as a ref
+        elif ra not in (0, 1, 2, 13):
+            F.offsets[disp] += 1
+        if ra != 1 and ra not in (2, 13) and not (r and rt == R_PPC_EMB_SDA21):
+            (F.loads if is_load else F.stores)[nm] += 1
+        elif ra in (1,):
+            pass
+        if is_load and addr is not None and nm in ("lfs", "lfd"):
+            s = e.syms[addr[0]]
+            sec = e.sec_bytes(s.shndx)
+            a = s.value + addr[1]
+            if wd == 4 and a + 4 <= len(sec):
+                F.consts[("fs", struct.unpack(">I", sec[a:a + 4])[0])] += 1
+            elif wd == 8 and a + 8 <= len(sec):
+                v = struct.unpack(">Q", sec[a:a + 8])[0]
+                if v not in MAGIC_CONV:
+                    F.consts[("fd", v)] += 1
+        if is_load:
+            state[rd] = None
+        if upd:
+            state[ra] = None
+
+
+# ----------------------------------------------------------------------------- comparison
+
+def counter_diff(a, b):
+    """Return (only_in_a, only_in_b) as Counters of multiplicities difference."""
+    only_a = a - b
+    only_b = b - a
+    return only_a, only_b
+
+
+def setdiff(a, b):
+    return sorted(set(a) - set(b), key=str), sorted(set(b) - set(a), key=str)
+
+
+def compare(T, C):
+    """Return list of (sev, category, message). sev 'H' (hard) or 's' (soft)."""
+    out = []
+    # 1. calls
+    if T.calls != C.calls:
+        ta, ca = collections.Counter(T.calls), collections.Counter(C.calls)
+        if ta == ca:
+            pos = next(i for i, (x, y) in enumerate(zip(T.calls, C.calls)) if x != y)
+            out.append(("s", "call-order", "call order differs at position %d: target %s, ours %s" % (
+                pos + 1, T.calls[pos], C.calls[pos])))
+        else:
+            for k, n in sorted((ta - ca).items()):
+                out.append(("H", "call", "call missing in ours: %s (target %dx, ours %dx)" % (k, ta[k], ca[k])))
+            for k, n in sorted((ca - ta).items()):
+                out.append(("H", "call", "extra call in ours: %s (target %dx, ours %dx)" % (k, ta[k], ca[k])))
+    # 2. refs
+    miss, extra = setdiff(T.refs, C.refs)
+    for k in miss:
+        out.append(("H", "ref", "reference missing in ours: %s" % fmt_ref(k)))
+    for k in extra:
+        out.append(("H", "ref", "extra reference in ours: %s" % fmt_ref(k)))
+    # 3. constants
+    miss, extra = setdiff(T.consts, C.consts)
+    for k in miss:
+        out.append(("H", "const", "constant missing in ours: %s" % fmt_const(k)))
+    for k in extra:
+        out.append(("H", "const", "extra constant in ours: %s" % fmt_const(k)))
+    # 4. shape
+    for nm in sorted(set(T.stores) | set(C.stores)):
+        if (T.stores[nm] == 0) != (C.stores[nm] == 0):
+            out.append(("H", "store", "store widths: target %dx %s, ours %dx %s" % (T.stores[nm], nm, C.stores[nm], nm)))
+        elif T.stores[nm] != C.stores[nm]:
+            out.append(("s", "store-count", "store count %s: target %d, ours %d" % (nm, T.stores[nm], C.stores[nm])))
+    for nm in sorted(set(T.loads) | set(C.loads)):
+        if (T.loads[nm] == 0) != (C.loads[nm] == 0):
+            out.append(("s", "load", "load kinds: target %dx %s, ours %dx %s" % (T.loads[nm], nm, C.loads[nm], nm)))
+    for nm in sorted(set(T.cmps) | set(C.cmps)):
+        if (T.cmps[nm] == 0) != (C.cmps[nm] == 0):
+            out.append(("s", "cmp", "compare kind %s: target %d, ours %d" % (nm, T.cmps[nm], C.cmps[nm])))
+    for nm in sorted(set(T.ops) | set(C.ops)):
+        if (T.ops[nm] == 0) != (C.ops[nm] == 0):
+            out.append(("s", "op", "operation %s: target %d, ours %d" % (nm, T.ops[nm], C.ops[nm])))
+    miss, extra = setdiff(T.offsets, C.offsets)
+    if miss or extra:
+        out.append(("s", "offset", "field offsets only in target: %s; only in ours: %s" % (
+            [hex(x) for x in miss], [hex(x) for x in extra])))
+    for nm, tv, cv in (("conditional branches", T.nbr, C.nbr), ("loops", T.nloop, C.nloop)):
+        if abs(tv - cv) > max(2, 0.25 * max(tv, cv)):
+            out.append(("s", "shape", "%s: target %d, ours %d" % (nm, tv, cv)))
+    if T.nswitch != C.nswitch:
+        out.append(("s", "shape", "indirect jumps (switch): target %d, ours %d" % (T.nswitch, C.nswitch)))
+    if abs(T.size - C.size) > max(32, 0.30 * T.size):
+        out.append(("s", "size", "size: target %d, ours %d" % (T.size, C.size)))
+    return out
+
+
+# ----------------------------------------------------------------------------- driver
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--build", default="build/GYFEA4", help="build dir (default build/GYFEA4)")
+    ap.add_argument("--unit", help="regex on unit name (e.g. unit_800C204C)")
+    ap.add_argument("--function", help="regex on function name")
+    ap.add_argument("--matched", action="store_true", help="include 100%% functions (must all be OK)")
+    ap.add_argument("--only-matched", action="store_true", help="only the 100%% functions (validation of the tool)")
+    ap.add_argument("--all-modules", action="store_true", help="include units outside game/ and sound/")
+    ap.add_argument("-v", "--verbose", action="store_true", help="list OK functions and soft notes")
+    ap.add_argument("--strict", action="store_true", help="soft notes make a function WARN")
+    ap.add_argument("--no-detail", action="store_true", help="only the summary table")
+    args = ap.parse_args()
+
+    rep = json.load(open(os.path.join(args.build, "report.json")))
+    unit_re = re.compile(args.unit) if args.unit else None
+    fn_re = re.compile(args.function) if args.function else None
+    total = collections.Counter()
+    rows = []
+    for u in rep["units"]:
+        nm = u["name"]
+        if not args.all_modules and not (nm.startswith("main/game/") or nm.startswith("main/sound/")):
+            continue
+        if unit_re and not unit_re.search(nm):
+            continue
+        rel = nm[len("main/"):]
+        tp = os.path.join(args.build, "obj", rel + ".o")
+        cp = os.path.join(args.build, "src", rel + ".o")
+        funcs = [f for f in u.get("functions", []) if (args.matched or args.only_matched) == (f.get("fuzzy_match_percent", 0) >= 100) or (args.matched and not args.only_matched)]
+        if fn_re:
+            funcs = [f for f in funcs if fn_re.search(f["name"])]
+        if not funcs:
+            continue
+        cnt = collections.Counter()
+        if not os.path.exists(cp) or not os.path.exists(tp):
+            cnt["NO-SRC"] = len(funcs)
+            rows.append((nm, cnt))
+            continue
+        T, C = Elf(tp), Elf(cp)
+        at, ac = Analyzer(T, C), Analyzer(C, T)
+        header_done = False
+        for f in funcs:
+            name = f["name"]
+            pct = f.get("fuzzy_match_percent", 0)
+            tf, cf = T.func_by_name.get(name), C.func_by_name.get(name)
+            if tf is None:
+                cnt["NOTARGET"] += 1
+                continue
+            if cf is None:
+                cnt["MISSING"] += 1
+                if args.verbose:
+                    print("%s %s [%.1f%%]: MISSING (no compiled function)" % (nm, name, pct))
+                continue
+            diffs = compare(at.analyze(tf), ac.analyze(cf))
+            hard = [d for d in diffs if d[0] == "H"]
+            soft = [d for d in diffs if d[0] == "s"]
+            warn = bool(hard) or (args.strict and bool(soft))
+            cnt["WARN" if warn else "OK"] += 1
+            if warn or args.verbose:
+                if not args.no_detail:
+                    print("%s %s [%.1f%%]: %s" % (nm, name, pct, "WARN" if warn else "OK"))
+                    for sev, cat, msg in hard + (soft if (args.verbose or args.strict) else []):
+                        print("    %s %s" % (sev, msg))
+        rows.append((nm, cnt))
+        total.update(cnt)
+    print()
+    print("%-34s %6s %6s %8s %8s" % ("unit", "OK", "WARN", "MISSING", "NO-SRC"))
+    for nm, c in rows:
+        print("%-34s %6d %6d %8d %8d" % (nm[5:], c["OK"], c["WARN"], c["MISSING"] + c["NOTARGET"], c["NO-SRC"]))
+    print("%-34s %6d %6d %8d %8d" % ("TOTAL", total["OK"], total["WARN"], total["MISSING"] + total["NOTARGET"], total["NO-SRC"]))
+
+
+if __name__ == "__main__":
+    main()
