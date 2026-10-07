@@ -59,35 +59,35 @@ typedef struct CardMenu {
     /* 0x1378 */ u8 list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
     /* 0x1429 */ u8 skill_seen[8];       /* bit set of skill card ids (id / 8, id % 8) */
     /* 0x1431 */ u8 unk1431;
-    /* 0x1432 */ u16 unk1432;            /* formation slot bit sets, bit n = formation n */
-    /* 0x1434 */ u16 unk1434;
-    /* 0x1436 */ u16 unk1436;
+    /* 0x1432 */ u16 unk1432;            /* formation bit sets (bit n = formation n): the formations that exist (fn_800C9DB0) */
+    /* 0x1434 */ u16 unk1434;            /* ... the ones the mission has already fielded */
+    /* 0x1436 */ u16 unk1436;            /* ... the ones picked for the battle (fn_800C9CF8 deploys them) */
     /* 0x1438 */ s32 unk1438;           /* camera yaw / pitch (16-bit angles, 0x8000 = pi), fn_800C8448 */
     /* 0x143C */ s32 unk143C;
     /* 0x1440 */ u8 mode[2];             /* menu page (row table index) shown on text block page 0 / 1 */
     /* 0x1442 */ u8 side;                /* SIDE_PLAYER */
-    /* 0x1443 */ u8 unk1443;
+    /* 0x1443 */ u8 unk1443;            /* detail window page 0..2 (shoulder buttons) */
     /* 0x1444 */ u8 sel;                 /* index into lbl_8017AA38 */
     /* 0x1445 */ u8 cur;                 /* selected formation */
     /* 0x1446 */ u8 unk1446[3];            /* stat shown in each of the three detail slots (fn_800C3770 switch) */
-    /* 0x1449 */ u8 unk1449;
-    /* 0x144A */ u8 unk144A;
-    /* 0x144B */ u8 unk144B;
-    /* 0x144C */ u8 unk144C;
-    /* 0x144D */ u8 unk144D;
-    /* 0x144E */ u16 unk144E;
-    /* 0x1450 */ u8 unk1450;
+    /* 0x1449 */ u8 unk1449;            /* first visible row of the monster grid (0..0x37) */
+    /* 0x144A */ u8 unk144A;            /* grid cursor column 0..2 */
+    /* 0x144B */ u8 unk144B;            /* grid cursor row 0..3 */
+    /* 0x144C */ u8 unk144C;            /* selected skill card slot 0..2 of the monster */
+    /* 0x144D */ u8 unk144D;            /* fade 0..0x80 of the marker window (fn_800C204C) */
+    /* 0x144E */ u16 unk144E;           /* first visible entry of the skill card list */
+    /* 0x1450 */ u8 unk1450;            /* skill list cursor row 0..14 */
     /* 0x1451 */ u8 unk1451;             /* page transition 0..0x80 (fn_800C2944) */
-    /* 0x1452 */ u8 unk1452;
-    /* 0x1453 */ u8 unk1453;
-    /* 0x1454 */ u8 unk1454;
+    /* 0x1452 */ u8 unk1452;            /* fade 0..0x80 of the formation summary (fn_800C6714) */
+    /* 0x1453 */ u8 unk1453;            /* 0..0x80 glow phase of the selected monster ... */
+    /* 0x1454 */ u8 unk1454;            /* ... and its step (signed, flips at the ends), fn_800C8664 */
     /* 0x1455 */ u8 unk1455;
-    /* 0x1456 */ u8 unk1456;
-    /* 0x1457 */ u8 unk1457;
-    /* 0x1458 */ u8 unk1458;
+    /* 0x1456 */ u8 unk1456;            /* number of formations the mission fields (fn_800C9DB0) */
+    /* 0x1457 */ u8 unk1457;            /* ranking mode: battles played so far */
+    /* 0x1458 */ u8 unk1458;            /* ranking mode: the place won, 0xFF = none */
     /* 0x1459 */ u8 unit_view : 1;      /* bit 7: show the unit (ArmySlot) detail view */
-    u8 unk1459_b6 : 1;
-    u8 unk1459_b5 : 1;
+    u8 unk1459_b6 : 1;     /* bit 6: ranking (challenge) mode */
+    u8 unk1459_b5 : 1;     /* bit 5: entered with a negative argument (no state set up) */
     u8 hint_view : 1;      /* bit 4: draw the hint line of the formation page */
     u8 hint_b3 : 1;        /* bit 3: draw the ranking page (fn_800C5910) */
     u8 unk1459_lo : 3;
