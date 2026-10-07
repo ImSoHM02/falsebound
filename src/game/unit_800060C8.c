@@ -55,6 +55,154 @@ static MapNode* node_of(MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Per-frame check for battles: a facility of a base (an arrow tower or a ground trap) that has a hostile unit in range starts an engagement;
+ * and the staged sequence once one has started (camera moves to the target, the damage tick, the camera moves back). */
+void fn_80016B04(void)
+{
+    MapScene* g = &g_map;
+    MapUnit* p;
+    f32 range;
+    int b;
+    int k;
+    int i;
+    int owner;
+    int other;
+    MapNode* nn;
+    int n;
+
+    if (!TestBit(g->flags, 0)) {
+        for (b = 0; b < g->node_count; b++) {
+            for (k = 0; k < 2; k++) {
+                if (node_of(&g_map_units[2][b])->facility[k] == 1 || node_of(&g_map_units[2][b])->facility[k] == 2) {
+                    if (node_of(&g_map_units[2][b])->timer[k] != 0) {
+                        node_of(&g_map_units[2][b])->timer[k]--;
+                    } else {
+                        owner = node_of(&g_map_units[2][b])->owner;
+                        if (owner == 0) {
+                            n = g->enemy_units;
+                        } else if (owner == 1) {
+                            n = g->player_units;
+                        }
+                        other = 1 - owner;
+                        p = &g_map_units[other][0];
+                        for (i = 0; i < n; p++, i++) {
+                            if (((node_of(&g_map_units[2][b])->facility[k] == 1 && p->move_kind == 0)
+                                 || (node_of(&g_map_units[2][b])->facility[k] == 2 && p->move_kind == 1))
+                                && TestBit(p->flags, 0) && !TestBit(p->flags, 4)) {
+                                if (node_of(&g_map_units[2][b])->facility[1 - k] == 5) {
+                                    range = 500.0f;
+                                } else {
+                                    range = 250.0f;
+                                }
+                                if (fn_8002D0E4((Vec*) &g_map_units[2][b].x, (Vec*) &p->x) <= range + p->radius) {
+                                    g_map_camera.timer = 0x14;
+                                    *(Vec*) g->engage_pos = *(Vec*) g_map_camera.focus;
+                                    g->engage_state = 0;
+                                    g->engage_unit = b;
+                                    g->engage_slot = k;
+                                    nn = node_of(&g_map_units[2][b]);
+                                    g->unkAA = nn->facility[k] - 1;
+                                    g->engage_side = other;
+                                    g->engage_target = i;
+                                    g->flags |= 1;
+                                    if (owner == 1) {
+                                        g->unk90 |= 0x800;
+                                    }
+                                    goto done;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+done:
+    if (!TestBit(g->popup[1].flags, 0) && TestBit(g->flags, 0)) {
+        for (b = 0; b < 8; b++) {
+            if (TestBit(g_map_units[2][b].flags, 0)) {
+                if (fn_8002CD8C((Vec*) &g_map_units[2][b].x, g_map_units[2][b].radius) != 0) {
+                    fn_80096FB8(b + 0x1E, 1);
+                } else {
+                    fn_80096FB8(b + 0x1E, 0);
+                }
+            }
+        }
+        switch (g->engage_state) {
+        case 0:
+            if (g_map_camera.timer != 0) {
+                fn_8002CC8C((Vec*) g_map_camera.focus, (Vec*) &g_map_units[g->engage_side][g->engage_target].x, (s32*) &g_map_camera.timer);
+                fn_8001C74C();
+                return;
+            }
+            node_of(&g_map_units[2][g->engage_unit])->timer[g->engage_slot] = 0xE10;
+            fn_800D34AC(g->unkAA);
+            g->flags |= 0x2000;
+            g->engage_state++;
+            return;
+        case 1: {
+            Vec small = { 2.0f, 2.0f, 2.0f };
+            Vec big = { 5.0f, 5.0f, 5.0f };
+            if (fn_800D02FC() == 0) {
+                fn_800D3480();
+                g->flags |= 0x40000000;
+                for (b = 0; b < 8; b++) {
+                    if (TestBit(g_map_units[2][b].flags, 0)) {
+                        fn_80095C74(b + 0x1E, (Vec*) &g_map_units[2][b].x);
+                        fn_80095B90(b + 0x1E, (Vec*) &g_map_units[2][b].unk38);
+                        fn_80095A88(b + 0x1E, &small);
+                    }
+                }
+                fn_80095A88(0x27, &big);
+                g->unk94 = 0x1E;
+                g->engage_state++;
+                return;
+            }
+            break;
+        }
+        case 2: {
+            ArmySlot* a = fn_800A67E8(g->engage_side, g->engage_target);
+            if (g->unk94 != 0) {
+                g->unk94--;
+                return;
+            }
+            if (a != NULL) {
+                for (k = 0; k < 3; k++) {
+                    if (a->monster[k].id != 0xBB) {
+                        int dmg = (int) (0.7 * (f64) a->monster[k].stats.hp_max);
+                        if (a->monster[k].stats.hp > (u16) dmg) {
+                            a->monster[k].stats.hp = a->monster[k].stats.hp - dmg;
+                        } else {
+                            a->monster[k].stats.hp = 0;
+                        }
+                    }
+                }
+                if (a->monster[0].stats.hp == 0 && a->monster[1].stats.hp == 0 && a->monster[2].stats.hp == 0) {
+                    g_map_units[g->engage_side][g->engage_target].flags &= ~1;
+                    g_map_units[g->engage_side][g->engage_target].flags &= ~2;
+                    g_map_units[g->engage_side][g->engage_target].flags |= 0x10;
+                    g_map_units[g->engage_side][g->engage_target].unk8 = 0x2328;
+                    fn_80096FB8(g->engage_target + g->engage_side * 8, 0);
+                }
+            }
+            g_map_camera.timer = 0x14;
+            g->engage_state++;
+            return;
+        }
+        case 3:
+            if (g_map_camera.timer != 0) {
+                fn_8002CC8C((Vec*) g_map_camera.focus, (Vec*) g->engage_pos, (s32*) &g_map_camera.timer);
+                fn_8001C74C();
+                return;
+            }
+            g->engage_state++;
+            g->flags &= ~0x2000;
+            g->flags &= ~1;
+            break;
+        }
+    }
+}
+
 /* Total rating of the player's living monsters on the map divided by ten (the rating shown for the army). */
 u16 fn_80016A48(void)
 {

@@ -79,7 +79,26 @@ void fn_80011988(int alpha);
 void fn_8001236C(int alpha);
 void fn_80012AF4(int alpha);
 
+/* Functions of this unit, batch 3. */
+void fn_80013614(void);
+void fn_80013C84(void);
+void fn_80014D94(void);
+void fn_80015464(void);
+void fn_80015A24(void);
+void fn_80015C20(void);
+void fn_80015E98(HudXform* t);
+void fn_80016058(void);
+void fn_800164C0(void);
+void fn_800166B8(void);
+int fn_800168E0(int side, int unit, int amount);
+u16 fn_80016A48(void);
+void fn_80016B04(void);
+void fn_8001C74C(void);
+
 /* Functions of other units. */
+int fn_800D02FC(void);
+void fn_800D3480(void);
+void fn_800D34AC(int a);
 u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
 void fn_800178B8(int side, int base);
 void fn_800AE710(int side, int idx);
