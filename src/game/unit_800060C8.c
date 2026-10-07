@@ -2960,7 +2960,7 @@ void fn_80008668(void)
     g_map.sprite[1].s.color[1] = 0x10;
     g_map.sprite[1].s.color[2] = 0x10;
     g_map.sprite[1].s.color[3] = 0x40;
-    g_map.sprite[1].s.x = 80.0f;
+    g_map.sprite[1].s.x = 16.0f;
     g_map.sprite[1].s.y = -90.0f;
     g_map.sprite[1].s.w = 256.0f;
     g_map.sprite[1].s.h = 192.0f;

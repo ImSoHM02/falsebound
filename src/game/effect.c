@@ -2163,7 +2163,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
         s32 w;
         s32 h;
 
-        color = 0x80007D00;
+        color = 0x80008000;
         if (b->unk3F4 == 0) {
             color = 0x808000;
         }
