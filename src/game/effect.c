@@ -117,6 +117,114 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800BADC0 */
+s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 pick = mode & 0x80;
+    s32 result = 0;
+    s32 side;
+    s32 mon;
+    s32 m = mask;
+    s32 val;
+    s32 st;
+    s32 i;
+    ArmySlotMonster* slot;
+    BattleMonster* bm;
+
+    switch (mode & 0x7F) {
+    case 0:
+        while (fn_800AE47C(&m, &side, &mon) != 0) {
+            if (fn_800B799C(side, mon) != 0) {
+                slot = b->side[side].monster[mon].slot;
+                val = slot->stats.hp * 100 / slot->stats.hp_max;
+                if (fn_800BAD14(op, val, ref) != 0) {
+                    if (pick != 0) {
+                        ref = val;
+                        result = (1 << mon) << (side * 8);
+                    } else {
+                        result |= (1 << mon) << (side * 8);
+                    }
+                }
+            }
+        }
+        break;
+    case 1:
+        while (fn_800AE47C(&m, &side, &mon) != 0) {
+            if (fn_800B799C(side, mon) != 0) {
+                slot = b->side[side].monster[mon].slot;
+                if (fn_800BAD14(op, slot->stats.atk, ref) != 0) {
+                    if (pick != 0) {
+                        ref = slot->stats.atk;
+                        result = (1 << mon) << (side * 8);
+                    } else {
+                        result |= (1 << mon) << (side * 8);
+                    }
+                }
+            }
+        }
+        break;
+    case 2:
+        while (fn_800AE47C(&m, &side, &mon) != 0) {
+            if (fn_800B799C(side, mon) != 0) {
+                slot = b->side[side].monster[mon].slot;
+                if (fn_800BAD14(op, slot->stats.def, ref) != 0) {
+                    if (pick != 0) {
+                        ref = slot->stats.def;
+                        result = (1 << mon) << (side * 8);
+                    } else {
+                        result |= (1 << mon) << (side * 8);
+                    }
+                }
+            }
+        }
+        break;
+    case 3:
+        while (fn_800AE47C(&m, &side, &mon) != 0) {
+            if (fn_800B799C(side, mon) != 0) {
+                slot = b->side[side].monster[mon].slot;
+                if (fn_800BAD14(op, slot->stats.rating, ref) != 0) {
+                    if (pick != 0) {
+                        ref = slot->stats.rating;
+                        result = (1 << mon) << (side * 8);
+                    } else {
+                        result |= (1 << mon) << (side * 8);
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        while (fn_800AE47C(&m, &side, &mon) != 0) {
+            if (fn_800B799C(side, mon) != 0) {
+                st = fn_800B80CC(side, mon);
+                for (i = 0; i < 8; i++) {
+                    if ((st & (1 << i)) && fn_800BAD14(op, i, ref) != 0) {
+                        result |= (1 << mon) << (side * 8);
+                    }
+                }
+            }
+        }
+        break;
+    case 5:
+        while (fn_800AE47C(&m, &side, &mon) != 0) {
+            if (fn_800B799C(side, mon) != 0) {
+                bm = &b->side[side].monster[mon];
+                if (fn_800BAD14(op, bm->energy, ref) != 0) {
+                    if (pick != 0) {
+                        ref = bm->energy;
+                        result = (1 << mon) << (side * 8);
+                    } else {
+                        result |= (1 << mon) << (side * 8);
+                    }
+                }
+            }
+        }
+        break;
+    }
+    return result;
+}
+
 /* @fn fn_800BAD14 */
 s32 fn_800BAD14(s32 op, s32 a, s32 b)
 {
