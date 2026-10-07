@@ -516,6 +516,7 @@ cflags_sound = [
     "-str reuse,readonly",
     "-sdata 0",
     "-sdata2 0",
+    "-use_lmw_stmw on",
 ]
 
 

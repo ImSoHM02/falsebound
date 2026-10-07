@@ -1,0 +1,230 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project (docs/sound-splits.md).
+ *
+ * State of the Konami sound driver: one 0x32A28 byte object at 0x80251760 reached through the
+ * pointer lbl_801D1704 (g_sd). Layout recovered from the offsets used by src/sound/unit_800DAF34.cpp and
+ * unit_800DDB3C.cpp (the other units use more of it, those parts are still opaque padding).
+ *
+ *   0x00000  6 stream banks    (0xE0 each: a 0x20 header, two SndSound entries)
+ *   0x00540  8 group banks     (0x6020 each: a 0x20 header, 256 SndSound entries)
+ *   0x30640  64 voices         (0x40 each)
+ *   0x31680  6 stream records  (0xEC each)
+ *   0x31C08  8 group records   (0x68 each)
+ *   0x32054  event queue indices, 6 pending stream requests (0x30 each) at 0x32064
+ *   0x32184  event queue (32 entries of 0x14 bytes)
+ *   0x325A8  settings: volumes, output mode, random seed at 0x32A00
+ *
+ * Names are provisional. Offsets are the evidence.
+ */
+#ifndef SOUND_DRIVER_STATE_H
+#define SOUND_DRIVER_STATE_H
+
+#include <dolphin/ax.h>
+#include <dolphin/types.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Voice flag bits (SndVoice.flags): which master volume applies, and what the voice belongs to. */
+#define SND_VF_VOL_B 0x10000   /* master volume at +0x325B4 */
+#define SND_VF_VOL_A 0x20000   /* master volume at +0x325B8 */
+#define SND_VF_VOL_C 0x40000   /* master volume at +0x325BC */
+#define SND_VF_VOL_MASK 0x70000
+#define SND_VF_STREAM_MASK 0x180000 /* voice of a streamed (str.pac) sound */
+#define SND_VF_STREAM 0x80000
+#define SND_VF_STREAM_B 0x100000
+#define SND_VF_GROUP_MASK 0x600000  /* voice of a one-shot (grp.pac) sound */
+#define SND_VF_GROUP 0x200000
+#define SND_VF_GROUP_B 0x400000
+
+/* One fade/volume ramp (0x1C bytes). cur is the integer volume (0 to 0x7F), fixed the same in 16.16. */
+typedef struct SndFade {
+    /* 0x00 */ u32 cmd;    /* pending command bits (0x1000, 0x2000, 0x4000, 0x8000) */
+    /* 0x04 */ s32 cur;
+    /* 0x08 */ s32 target;
+    /* 0x0C */ s32 fixed;
+    /* 0x10 */ s32 delta;
+    /* 0x14 */ s32 timer;  /* stream fades only */
+    /* 0x18 */ s32 mode;   /* stream fades only: 1 linear, 2 timed */
+} SndFade;                 /* size 0x1C */
+
+/*
+ * One sound entry of a bank (0x60 bytes). The bytes come straight from the pack file (grp.pac or str.pac, big
+ * endian, PC port rule 3): they are copied into the bank, not parsed.
+ */
+typedef struct SndSound {
+    /* 0x00 */ u8 pad0[8];
+    /* 0x08 */ u32 sample_rate;
+    /* 0x0C */ u16 loop_flag;
+    /* 0x0E */ u16 format;      /* AX address format: 0 ADPCM, 10 PCM16, 25 PCM8 */
+    /* 0x10 */ u8 pad10[0x0C];
+    /* 0x1C */ u16 coef[16];    /* ADPCM coefficients */
+    /* 0x3C */ u16 gain;
+    /* 0x3E */ u16 pred_scale;
+    /* 0x40 */ u16 yn1;
+    /* 0x42 */ u16 yn2;
+    /* 0x44 */ u16 loop_pred_scale;
+    /* 0x46 */ u16 loop_yn1;
+    /* 0x48 */ u16 loop_yn2;
+    /* 0x4A */ u16 f4A;
+    /* 0x4C */ u16 priority;
+    /* 0x4E */ u16 volume;
+    /* 0x50 */ u16 pan;         /* 0 left to 0x80 right */
+    /* 0x52 */ u16 span;        /* surround */
+    /* 0x54 */ u8 pad54[0x0C];
+} SndSound;                     /* size 0x60 */
+
+typedef struct SndStreamBank {
+    /* 0x00 */ u8 header[0x20];
+    /* 0x20 */ SndSound sound[2];
+} SndStreamBank;                /* size 0xE0 */
+
+typedef struct SndGroupBank {
+    /* 0x00 */ u8 header[0x20];
+    /* 0x20 */ SndSound sound[256];
+} SndGroupBank;                 /* size 0x6020 */
+
+/* An AX voice and what it plays (0x40 bytes). */
+typedef struct SndVoice {
+    /* 0x00 */ AXVPB* vpb;
+    /* 0x04 */ u32 flags;    /* SND_VF_*; 0 = free */
+    /* 0x08 */ u32 state;    /* bit 0 releasing, 0x10 / 0x200 paused by the driver, 0x80 starting, 0x7B0 ... */
+    /* 0x0C */ u32 age;      /* frames since start (stops counting at -1) */
+    /* 0x10 */ s32 owner;    /* group or stream index */
+    /* 0x14 */ s32 slot;     /* sound slot / channel inside the owner */
+    /* 0x18 */ s32 f18;
+    /* 0x1C */ s32 mix_vol;  /* base mixer volume of the sound */
+    /* 0x20 */ s32 pan;
+    /* 0x24 */ s32 span;
+    /* 0x28 */ s32 vol;      /* current 0 to 0x7F */
+    /* 0x2C */ s32 vol_target;
+    /* 0x30 */ s32 vol_fixed;
+    /* 0x34 */ s32 vol_delta;
+    /* 0x38 */ s32 f38;
+    /* 0x3C */ s32 f3C;
+} SndVoice;                  /* size 0x40 */
+
+/* A streamed sound (0xEC bytes). */
+typedef struct SndStream {
+    /* 0x00 */ u32 flags;      /* 0x20000000: two voices (stereo), 0x40000000 / 0x80000000: request kind */
+    /* 0x04 */ u32 state;      /* 0x10 / 0x200 paused, 0x20, 0x80, 0x7F0, 0x80000000 / 0x40000000 */
+    /* 0x08 */ s32 stop_mask;  /* stream mask handed to fn_800DE348 */
+    /* 0x0C */ s32 timer;
+    /* 0x10 */ s32 f10;
+    /* 0x14 */ u16 f14;
+    /* 0x16 */ u16 pad16;
+    /* 0x18 */ s32 id;
+    /* 0x1C */ s32 key;
+    /* 0x20 */ s32 voice[2];   /* indices into the voice table, -1 none */
+    /* 0x28 */ s32 aram_addr;
+    /* 0x2C */ s32 aram_size;
+    /* 0x30 */ s32 f30;
+    /* 0x34 */ s32 f34;
+    /* 0x38 */ s32 f38;
+    /* 0x3C */ s32 f3C;
+    /* 0x40 */ SndFade fade[3];
+    /* 0x94 */ u32 pitch_flags;
+    /* 0x98 */ s32 pitch;     /* sample rate */
+    /* 0x9C */ s32 pitch_target;
+    /* 0xA0 */ s32 pitch_fixed;
+    /* 0xA4 */ s32 pitch_delta;
+    /* 0xA8 */ s32 fA8;
+    /* 0xAC */ s32 fAC;
+    /* 0xB0 */ u8 padB0[0x0C];
+    /* 0xBC */ s32 mono;
+    /* 0xC0 */ s32 fC0;
+    /* 0xC4 */ u8 padC4[0x0C];
+    /* 0xD0 */ u32 loop_hi;
+    /* 0xD4 */ u32 loop_end;
+    /* 0xD8 */ u32 pos;
+    /* 0xDC */ u32 pos_prev;
+    /* 0xE0 */ s32 end_off;
+    /* 0xE4 */ AXPBADPCMLOOP adpcm_loop;
+    /* 0xEA */ u16 padEA;
+} SndStream;                   /* size 0xEC */
+
+/* A one-shot sound group (0x68 bytes). */
+typedef struct SndGroup {
+    /* 0x00 */ u32 flags;      /* 0x7F0: busy bits */
+    /* 0x04 */ u32 f04;
+    /* 0x08 */ u32 f08;
+    /* 0x0C */ u32 f0C;
+    /* 0x10 */ s32 aram_size;
+    /* 0x14 */ SndFade fade[3];
+} SndGroup;                    /* size 0x68 */
+
+/* A stream request waiting for its stream to become free (0x30 bytes). */
+typedef struct SndStreamReq {
+    /* 0x00 */ u32 id;
+    /* 0x04 */ s32 path;
+    /* 0x08 */ s32 key;
+    /* 0x0C */ s32 f0C;
+    /* 0x10 */ u32 flags;
+    /* 0x14 */ s32 arg14;
+    /* 0x18 */ s32 arg18;
+    /* 0x1C */ s32 arg1C;
+    /* 0x20 */ s32 arg20;
+    /* 0x24 */ s32 arg24;
+    /* 0x28 */ u32 mask;
+    /* 0x2C */ u32 pending;
+} SndStreamReq;                /* size 0x30 */
+
+/* An event for the host (0x14 bytes). */
+typedef struct SndEvent {
+    /* 0x00 */ s32 stream;
+    /* 0x04 */ s32 id;
+    /* 0x08 */ s32 code;       /* 0xA started, 0x64 progress, 0x270F cancelled */
+    /* 0x0C */ u32 flags;
+    /* 0x10 */ s32 serial;
+} SndEvent;                    /* size 0x14 */
+
+typedef struct SndSlot08 {
+    /* 0x0 */ u16 a;
+    /* 0x2 */ u16 pad;
+    /* 0x4 */ s32 b;
+} SndSlot08;
+
+typedef struct SndState {
+    /* 0x00000 */ SndStreamBank stream_bank[6];
+    /* 0x00540 */ SndGroupBank group_bank[8];
+    /* 0x30640 */ SndVoice voice[64];
+    /* 0x31640 */ u8 pad31640[0x40];
+    /* 0x31680 */ SndStream stream[6];
+    /* 0x31C08 */ SndGroup group[8];
+    /* 0x31F48 */ u8 pad31F48[0x10C];
+    /* 0x32054 */ u32 req_head;
+    /* 0x32058 */ u32 req_tail;
+    /* 0x3205C */ s32 f3205C;
+    /* 0x32060 */ u8 pad32060[4];
+    /* 0x32064 */ SndStreamReq req[6];
+    /* 0x32184 */ SndEvent event[32];
+    /* 0x32404 */ u8 pad32404[0x3C];
+    /* 0x32440 */ u32 f32440;
+    /* 0x32444 */ u32 f32444;
+    /* 0x32448 */ u32 f32448;
+    /* 0x3244C */ u8 pad3244C[0x15C];
+    /* 0x325A8 */ s32 aram_chunk;
+    /* 0x325AC */ s32 f325AC;
+    /* 0x325B0 */ s32 f325B0;
+    /* 0x325B4 */ s32 volume_b;
+    /* 0x325B8 */ s32 volume_a;
+    /* 0x325BC */ s32 volume_c;
+    /* 0x325C0 */ u8 pad325C0[8];
+    /* 0x325C8 */ s32 stereo;
+    /* 0x325CC */ u8 pad325CC[0x434];
+    /* 0x32A00 */ u32 seed;
+    /* 0x32A04 */ u8 pad32A04[4];
+    /* 0x32A08 */ SndSlot08 f32A08[4];
+} SndState;                    /* size 0x32A28 */
+
+extern SndState* lbl_801D1704; /* proposed name g_sd */
+#define g_sd lbl_801D1704
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* SOUND_DRIVER_STATE_H */
