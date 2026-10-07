@@ -64,8 +64,8 @@ typedef struct CardMenu {
     /* 0x1432 */ u16 unk1432;            /* formation slot bit sets, bit n = formation n */
     /* 0x1434 */ u16 unk1434;
     /* 0x1436 */ u16 unk1436;
-    /* 0x1438 */ u32 unk1438;
-    /* 0x143C */ u32 unk143C;
+    /* 0x1438 */ s32 unk1438;           /* camera yaw / pitch (16-bit angles, 0x8000 = pi), fn_800C8448 */
+    /* 0x143C */ s32 unk143C;
     /* 0x1440 */ u8 mode[2];             /* menu page (row table index) shown on text block page 0 / 1 */
     /* 0x1442 */ u8 side;                /* SIDE_PLAYER */
     /* 0x1443 */ u8 unk1443;
@@ -136,6 +136,7 @@ int fn_800C7BE4(int formation);
 int fn_800C80AC(int formation);
 int fn_800C81FC(int formation, int mon, int slot, int inv);
 void fn_800C85A4(void);
+void fn_800C8448(void);
 int fn_800C8134(int formation, int mon, int skill);
 int fn_800C3EFC(int skill, int x, int y, int w, int h, u32 color, int with_uses);
 int fn_800C4364(int count, u16* codes, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
@@ -163,6 +164,7 @@ int fn_800C7C78(int formation, int slot);
 int fn_800C80AC(int formation);
 int fn_800C81FC(int formation, int mon, int slot, int inv);
 void fn_800C85A4(void);
+void fn_800C8448(void);
 int fn_800C7570(const void* pa, const void* pb);
 int fn_800C6E80(const void* pa, const void* pb);
 int fn_800C6FDC(const void* pa, const void* pb);

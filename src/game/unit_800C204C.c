@@ -21,6 +21,7 @@
 #include <game/dvd_file.h>
 #include <game/gxstate.h>
 #include <game/light.h>
+#include <game/camera.h>
 
 CardMenu lbl_801BFC00;
 
@@ -62,6 +63,31 @@ void fn_800C85A4(void)
     for (; i < 8; i++) {
         fn_800A4B94(i);
     }
+}
+
+void fn_800C8448(void)
+{
+    CardMenu* m = &lbl_801BFC00;
+    Mtx rotm;
+    Vec rot_copy;
+    Vec eye;
+    Vec center;
+    Vec rot = { 0.0f, 0.0f, 0.0f };
+    Vec off = { 0.0f, 10.0f, 0.0f };
+
+    rot.x = -(3.1415927f * (f32) m->unk1438 / 32768.0f);
+    rot.y = 3.1415927f * (f32) m->unk143C / 32768.0f;
+    off.z = 107.8982f;
+    rot_copy = rot;
+    eye = off;
+    fn_800A2310(3, (Vec*) lbl_8017AA14, &center);
+    center.y = 10.0f;
+    fn_800A28F4(rotm, &rot_copy);
+    PSVECSubtract(&eye, &center, &eye);
+    PSMTXMultVec(rotm, &eye, &eye);
+    PSVECAdd(&eye, &center, &eye);
+    fn_80094100(0, &eye, &center);
+    fn_800A3A20(1, &eye);
 }
 
 int fn_800C81FC(int formation, int mon, int slot, int inv)
