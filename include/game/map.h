@@ -303,7 +303,19 @@ typedef struct MapScene {
     /* 0x0AC */ u8 engage_target;
     /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of a HUD widget: bit 0 active, bit 14 */
-    /* 0x5F4 */ u8 unk5F4[0x978 - 0x5F4];
+    /* 0x5F4 */ u8 unk5F4[0x784 - 0x5F4];
+    /* 0x784 */ u8 stat_side;      /* monster status window (fn_80010B28): the selected unit is units[sel_side][sel_unit] of the selection panel */
+    /* 0x785 */ u8 stat_mon;       /* its monster (0..2, mapped by fn_8002CD64) */
+    /* 0x786 */ u8 unk786[2];
+    /* 0x788 */ s32 stat_x;        /* top-left corner of the status window */
+    /* 0x78C */ s32 stat_y;
+    /* 0x790 */ u8 unk790[0x7A8 - 0x790];
+    /* 0x7A8 */ Sprite2D stat_icon; /* affinity icon, tinted with the monster's three affinity values */
+    /* 0x7E4 */ u8 unk7E4[0x8B4 - 0x7E4];
+    /* 0x8B4 */ HudTrail stat_trail; /* ruled lines of the window */
+    /* 0x8EC */ u8 unk8EC[0x924 - 0x8EC];
+    /* 0x924 */ Vec stat_trail_pts[2];
+    /* 0x93C */ u8 unk93C[0x978 - 0x93C];
     /* 0x978 */ u32 info_state;    /* animation bits of the unit info window (bit 14 fade in, 15 fade out, 19 set up the frame) */
     /* 0x97C */ u32 info_timer;    /* frames left of the switch to the skill page (fn_8000EEA4, phase 0xE) */
     /* 0x980 */ u32 info_flags;    /* bits 0..2: skill rows marked as used */

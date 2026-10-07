@@ -49,6 +49,177 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* The monster status window: the move kind, name, the ability / battle arts / item page selected by stat_side,
+ * and the numbers (level, experience, HP, attack, defence, energy, rating) with the affinity icon. */
+void fn_80010B28(int alpha)
+{
+    MapScene* g = &g_map;
+    GXColor d = { 0x80, 0x80, 0x80, 0 };
+    GXColor c = { 0x80, 0x80, 0x80, 0 };
+    f32 ys[5];
+    ArmySlotMonster* m;
+    int i;
+    int j;
+    int k;
+    u32 req;
+
+    m = &((ArmySlot*) g_map_units[g_map.sel_side][g_map.sel_unit].data)->monster[fn_8002CD64(g_map.stat_mon)];
+    c.a = d.a = alpha;
+    ys[0] = -240.0f + (f32) (g_map.stat_y + 0x2C);
+    ys[1] = -240.0f + (f32) (g_map.stat_y + 0x50);
+    ys[2] = -240.0f + (f32) (g_map.stat_y + 0xE2);
+    ys[3] = -240.0f + (f32) (g_map.stat_y + 0xE5);
+    ys[4] = -240.0f + (f32) (g_map.stat_y + 0xE8);
+    for (i = 0; i < 5; i++) {
+        g->stat_trail_pts[0].y = g->stat_trail_pts[1].y = ys[i];
+        if (i > 1) {
+            if (g->stat_side == 0) {
+                g->stat_trail.color.r = 0x10;
+                g->stat_trail.color.g = 0x80;
+                g->stat_trail.color.b = 0x10;
+            } else if (g->stat_side == 1) {
+                g->stat_trail.color.r = 0x80;
+                g->stat_trail.color.g = 0x10;
+                g->stat_trail.color.b = 0x10;
+            } else {
+                g->stat_trail.color.r = 0x80;
+                g->stat_trail.color.g = 0x60;
+                g->stat_trail.color.b = 0x10;
+            }
+        } else {
+            g->stat_trail.color.r = 0x80;
+            g->stat_trail.color.g = 0x80;
+            g->stat_trail.color.b = 0x80;
+        }
+        if (g->stat_trail_pts[0].y < 100.0f) {
+            fn_8002A048(&g->stat_trail);
+        }
+        g->stat_trail.color.r = 0x80;
+        g->stat_trail.blend = 1;
+        g->stat_trail.color.g = 0x80;
+        g->stat_trail.color.b = 0x80;
+    }
+    if (m->id != MONSTER_NONE) {
+        fn_800ABB84(m->stats.move_kind + 0x44, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f, alpha);
+        fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, m->id + 0xB7);
+    }
+    if (g->stat_side == 0) {
+        fn_800AC410(0, alpha, "ＡＢＩＬＩＴＹ", (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f);
+        if (m->id != MONSTER_NONE) {
+            i = 0;
+            j = 0;
+            k = 0;
+            do {
+                req = m->def->trait[i].req_level;
+                if (req != 0 && m->stats.level >= req) {
+                    fn_8002C8CC(g->stat_x + 8, g->stat_y + j + 0xF2, 0xB, 0x18, &c, m->id * 3 + i + 0x321);
+                }
+                i++;
+                j += 0x1C;
+                k += 4;
+            } while (i < 3);
+        }
+    } else if (g->stat_side == 1) {
+        fn_800AC410(0, alpha, "ＢＡＴＴＬＥＡＲＴＳ", (f32) (g->stat_x + 0x3E), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f);
+        fn_800ABB84(0x36, (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0xFE), 24.0f, 24.0f, alpha);
+        if (m->id != MONSTER_NONE) {
+            req = ((u8*) m->def)[0x26];
+            if (req != 0 && m->stats.level >= req) {
+                fn_800ABB84(0x35, (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0x11A), 24.0f, 24.0f, alpha);
+            }
+            i = 0;
+            j = 0;
+            do {
+                if (i == 0) {
+                    req = ((u8*) m->def)[0x22];
+                    if (req != 0 && m->stats.level >= req) {
+                        d.r = 0x80;
+                        d.g = 0x80;
+                        d.b = 0x10;
+                    } else {
+                        d.r = 0x80;
+                        d.g = 0x80;
+                        d.b = 0x80;
+                    }
+                    fn_8002C8CC(g->stat_x + 0x20, g->stat_y + j + 0xF2, 0xA, 0x18, &c, m->id + 0x1AB);
+                } else {
+                    d.r = 0x80;
+                    d.g = 0x80;
+                    d.b = 0x80;
+                    req = ((u8*) m->def)[0x26];
+                    if (req != 0 && m->stats.level >= req) {
+                        fn_8002C8CC(g->stat_x + 0x20, g->stat_y + j + 0xF2, 0xA, 0x18, &c, m->id + 0x266);
+                    }
+                }
+                i++;
+                j += 0x1C;
+            } while (i < 2);
+        }
+    } else {
+        fn_800AC410(0, alpha, "ＩＴＥＭ", (f32) (g->stat_x + 0x74), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f);
+        if (m->id != MONSTER_NONE) {
+            i = 0;
+            j = 0;
+            do {
+                if (m->stats.skill[i].id != 0xFF) {
+                    fn_800ABB84(fn_8002B6D0(m->stats.skill[i].id), (f32) (g->stat_x + 0x14), (f32) (g->stat_y + j + 0xFE), 24.0f, 24.0f, alpha);
+                    if (fn_8002B6D0(m->stats.skill[i].id) == 0x41 || fn_8002B6D0(m->stats.skill[i].id) == 0x43) {
+                        fn_800AC410(0, alpha, "%d", (f32) (g->stat_x + 0x20), (f32) (g->stat_y + j + 0xF8), 18.0f, 18.0f, 4.0f,
+                                    m->stats.skill[i].uses);
+                    } else {
+                        fn_800AC410(0, alpha, "\x81\x7C", (f32) (g->stat_x + 0x20), (f32) (g->stat_y + j + 0xF8), 18.0f, 18.0f, 4.0f);
+                    }
+                    fn_8002C8CC(g->stat_x + 0x38, g->stat_y + j + 0xF2, 9, 0x18, &d, m->stats.skill[i].id + 0x552);
+                }
+                i++;
+                j += 0x1C;
+            } while (i < 3);
+        }
+    }
+    fn_800ABB84(0x40, (f32) (g->stat_x + 0x34), (f32) (g->stat_y + 0x3C), 48.0f, 24.0f, alpha);
+    if (m->id != MONSTER_NONE) {
+        fn_800AC410(0, alpha, "%d", (f32) (g->stat_x + 0x50), (f32) (g->stat_y + 0x34), 20.0f, 20.0f, 6.0f, m->stats.exp);
+    }
+    fn_800ABB84(0x3F, (f32) (g->stat_x + 0xC8), (f32) (g->stat_y + 0x3C), 40.0f, 24.0f, alpha);
+    if (m->id != MONSTER_NONE) {
+        fn_800AC410(0, alpha, "%d", (f32) (g->stat_x + 0xDC), (f32) (g->stat_y + 0x34), 20.0f, 20.0f, 6.0f, m->stats.level);
+    }
+    fn_800ABB84(0x34, (f32) (g->stat_x + 0x34), (f32) (g->stat_y + 0x64), 24.0f, 24.0f, alpha);
+    if (m->id != MONSTER_NONE) {
+        fn_800AC410(0, alpha, "%4d／%4d", (f32) (g->stat_x + 0x44), (f32) (g->stat_y + 0x58), 24.0f, 24.0f, 6.0f, m->stats.hp, m->stats.hp_max);
+    }
+    fn_800ABB84(0x36, (f32) (g->stat_x + 0x20), (f32) (g->stat_y + 0x88), 24.0f, 24.0f, alpha);
+    if (m->id != MONSTER_NONE) {
+        fn_800AC410(0, alpha, "%4d", (f32) (g->stat_x + 0x30), (f32) (g->stat_y + 0x7C), 24.0f, 24.0f, 6.0f, m->stats.atk);
+    }
+    fn_800ABB84(0x37, (f32) (g->stat_x + 0x20), (f32) (g->stat_y + 0xA8), 24.0f, 24.0f, alpha);
+    if (m->id != MONSTER_NONE) {
+        fn_800AC410(0, alpha, "%4d", (f32) (g->stat_x + 0x30), (f32) (g->stat_y + 0x9C), 24.0f, 24.0f, 6.0f, m->stats.def);
+    }
+    fn_800ABB84(0x38, (f32) (g->stat_x + 0x20), (f32) (g->stat_y + 0xC8), 24.0f, 24.0f, alpha);
+    if (m->id != MONSTER_NONE) {
+        fn_800AC410(0, alpha, "%2d", (f32) (g->stat_x + 0x30), (f32) (g->stat_y + 0xBC), 24.0f, 24.0f, 6.0f, m->stats.energy_max);
+    }
+    fn_800ABB84(0x49, (f32) (g->stat_x + 0xA4), (f32) (g->stat_y + 0x90), 32.0f, 32.0f, alpha);
+    if (m->id != MONSTER_NONE) {
+        fn_800AC410(0, alpha, "%4d", (f32) (g->stat_x + 0xB8), (f32) (g->stat_y + 0x84), 24.0f, 24.0f, 6.0f, m->stats.rating);
+    }
+    if (m->id != MONSTER_NONE) {
+        fn_800ABB84(m->def->unk0_hi + 0xB, (f32) (g->stat_x + 0xAC), (f32) (g->stat_y + 0xC0), 32.0f, 32.0f, alpha);
+        g->stat_icon.color[0] = m->stats.aff[0];
+        g->stat_icon.color[1] = m->stats.aff[1];
+        g->stat_icon.color[2] = m->stats.aff[2];
+        g->stat_icon.x = -320.0f + (f32) (g->stat_x + 0xCC);
+        g->stat_icon.y = -240.0f + (f32) (g->stat_y + 0xA8);
+        fn_8002B1D4(&g->stat_icon);
+        if (g->unk4 % 30 < 0xF) {
+            fn_8002CBC8(&g->stat_icon.color[3], 0x60, 2);
+            return;
+        }
+        fn_8002CC58(&g->stat_icon.color[3], 0x80, 2);
+    }
+}
+
 /* Initialises the unit selection panel: the queue, the panel position and its icons, tag and outline. */
 void fn_8001068C(void)
 {
@@ -1128,7 +1299,7 @@ void fn_8000BBA8(void)
     g->trail_pts[0].x = f;
     g->trail_pts[1].x = 260.0f + f;
     for (i = 0; i < 7; i++) {
-        g->trail_pts[1].y = g->trail_pts[0].y = ys[i];
+        g->trail_pts[0].y = g->trail_pts[1].y = ys[i];
         if (ys[i] < 100.0f) {
             fn_8002A048(&g->trail);
         }

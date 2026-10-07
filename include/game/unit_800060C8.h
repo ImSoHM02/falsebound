@@ -72,6 +72,7 @@ void fn_8000EEA4(void);
 void fn_8000F748(void);
 void fn_8000F808(void);
 void fn_8001068C(void);
+void fn_80010B28(int alpha);
 
 /* Functions of other units. */
 u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
