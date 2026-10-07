@@ -29,8 +29,8 @@
  */
 extern MapScene lbl_8018E280;
 extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
-extern MapStageNode lbl_80181540[25][8]; /* .data, 0x80181540 */
-extern u8 lbl_801821C0; /* .data: blink alpha of the radar pointer */
+extern MapStageNode lbl_80181540[25][8]; /* .data, 0x80181540: static stage geometry, 25 stages x 8 bases (0xC80 bytes) */
+extern u8 lbl_801821C0; /* .data, 0x801821C0: blink alpha of the radar pointer (starts at 0x80, faded between 0x20 and 0x80) */
 extern MapNodes lbl_801958A8;
 extern MapFogState lbl_80195A48;         /* time-of-day environment, MapScene + 0x77C8 .. 0x7AAC (see map.h) */
 extern MapFogKey lbl_80195A80[3];

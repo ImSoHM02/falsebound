@@ -281,10 +281,12 @@ int fn_800E25F4(int cmd)
         cmd = 0;
         break;
     case 0x8000:
-        cmd = fn_800E0E14((id >> 8) & 0xF, id & 0xFF);
+        n = (id >> 8) & 0xF;
+        cmd = fn_800E0E14(n, id & 0xFF);
         break;
     case 0x9000:
-        cmd = fn_800E0F68((id >> 8) & 0xF, id & 0xFF);
+        n = (id >> 8) & 0xF;
+        cmd = fn_800E0F68(n, id & 0xFF);
         break;
     case 0xA000:
         cmd = 0;

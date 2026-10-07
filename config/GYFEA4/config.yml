@@ -25,6 +25,23 @@ force_active:
   - fn_800A8684 # effect_module.c, called only from B_MODULE / Z_MODULE
   - fn_800A86A4 # effect_module.c
   - lbl_80178C14 # card_tables.c, skill-name pointer table with no reference in main.dol
+# Words that look like addresses but are packed data or colours (dtk would make relocations and
+# artifact symbols for them). The source address is the data word or instruction.
+block_relocations:
+  - source: 0x800EAD8C # unit_800060C8.c colour 0x80101020
+  - source: 0x800EADEC # unit_800060C8.c colour 0x80101020
+  - source: 0x800EADF8 # unit_800060C8.c colour 0x80101020
+  - source: 0x800EAE2C # unit_800060C8.c colour 0x80101020
+  - source: 0x800EAF1C # unit_800060C8.c colour 0x80101020
+  - source: 0x80175DE4 # card_tables.c packed word 0x80007F94
+  - source: 0x80176400 # card_tables.c packed word 0x80202000
+  - source: 0x8017AE38 # unit_800CCF1C.c packed word 0x80200A00
+  - source: 0x8017F2C8 # unit_800CCF1C.c script bytes 0x8002040C
+  - source: 0x8017FB2C # unit_800CCF1C.c script bytes 0x8002040C
+  - source: 0x80180948 # unit_800CCF1C.c script bytes 0x80014000
+  - source: 0x80180A58 # unit_800CCF1C.c script bytes 0x80014000
+  - source: 0x800AF72C # effect.c lis of the colour 0x80008000 (lis/addi pair)
+  - source: 0x800AF738 # effect.c addi of the colour 0x80008000
 # Effect REL modules. Names are <archive letter><slot, 3 digits>, e.g. b002 is slot 2 of
 # B_MODULE.MRG (header id 53). The modules do not import each other.
 # Generate entries with `python tools/slice_modules.py --yaml <name>...`.
