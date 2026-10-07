@@ -14,6 +14,7 @@
 #include <game/text.h>
 #include <game/unit_80026718.h>
 #include <game/unit_800A9AB8.h>
+#include <game/unit_800A99F4.h>
 #include <game/unit_8009C110.h>
 #include <sysdolphin/baselib/cobj.h>
 
@@ -73,7 +74,7 @@ typedef struct PopupSort {
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
-static const u8 effect_rodata_head[0x18C] = {
+static const u8 effect_rodata_head[0x180] = {
     0x0C, 0x13, 0x0F, 0x52, 0x06, 0x07, 0x06, 0x0B, 0x09, 0x35, 0x05, 0x0E, 0x41, 0x4A, 0x45, 0x86,
     0x6E, 0x87, 0x50, 0x4F, 0x4E, 0x12, 0x1E, 0x1C, 0x4C, 0xB0, 0x4D, 0x00, 0x00, 0xAC, 0xAD, 0x02,
     0x85, 0x24, 0x8C, 0x30, 0x9A, 0x9B, 0x9C, 0xA0, 0x82, 0xB1, 0x82, 0xA4, 0x82, 0xB0, 0x82, 0xAB,
@@ -98,26 +99,69 @@ static const u8 effect_rodata_head[0x18C] = {
     0x00, 0x00, 0x00, 0x00, 0xC3, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x43, 0xA0, 0x00, 0x00, 0x43, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x43, 0xA0, 0x00, 0x00,
     0xC3, 0x70, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x14, 0x05, 0x14,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-};
-
-/* Tint of the model while a status effect is active (8 entries of 5 bytes, indexed by BattleMonster status: the blend mode of
-   fn_8009590C and an RGB colour that fn_800B3494 scales by BattleState.hud_dim / 128). */
-static const BattleStatusTint battle_status_tint[8] = {
-    { 0x01, { 0x80, 0x80, 0x80 }, 0x00 },
-    { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
-    { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
-    { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
-    { 0x01, { 0x00, 0x80, 0x00 }, 0x00 },
-    { 0x01, { 0x80, 0x80, 0x00 }, 0x00 },
-    { 0x03, { 0xFF, 0xFF, 0xFF }, 0x00 },
-    { 0x02, { 0x80, 0x80, 0x80 }, 0x00 },
 };
 
 static BattleMenuRow battle_menu[4] = { 0 };
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
+
+/* @fn fn_800B3AB0 */
+void fn_800B3AB0(s32 side, s32 mon, f32 t)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 model;
+    s32 id;
+
+    model = fn_800AE52C(side, mon);
+    id = fn_8009A25C(model);
+    {
+        Vec dir;
+        Vec rot;
+        Vec v = { 0.0f, 0.0f, 0.0f };
+        f32 s;
+
+        v.z = (side == 0) ? -1.0f : 1.0f;
+        dir = v;
+        if (!(id >= 0xA1 && id <= 0xA3)) {
+            if (!(id >= 0xB4 && id <= 0xB6)) {
+                s = fn_800A99F4((s32) (16384.0f * t));
+                dir.x = b->look_dir.x * s + dir.x * (1.0f - s);
+                dir.y = b->look_dir.y * s + dir.y * (1.0f - s);
+                dir.z = b->look_dir.z * s + dir.z * (1.0f - s);
+                fn_800A2ACC(&dir, &rot);
+                fn_80095B90(model, &rot);
+            }
+        }
+    }
+}
+
+/* @fn fn_800B3958 */
+void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
+{
+    BattleState* b = &lbl_801BF7E0;
+    const MonsterDef* def = b->side[side_a].monster[mon_a].slot->def;
+    s32 model;
+    s32 frame;
+    s32 i;
+
+    model = fn_800AE52C(side_a, mon_a);
+    if (fn_800970D0(model) != 0 && fn_80096C38(model) == 1 && def->anim_win[0][0] < def->anim_win[0][1]
+        && def->anim_win[1][0] < def->anim_win[1][1]) {
+        frame = (s32) fn_800964C4(model);
+        for (i = 0; i < 2; i++) {
+            if (def->anim_win[i][0] <= frame && def->anim_win[i][1] >= frame) {
+                f32 t = (f32) (frame - def->anim_win[i][0]) / (f32) (def->anim_win[i][1] - def->anim_win[i][0]);
+
+                if (i != 0) {
+                    t = 1.0f - t;
+                }
+                fn_800B3808(side_a, mon_a, side_b, mon_b, t);
+                return;
+            }
+        }
+    }
+}
 
 /* @fn fn_800B3808 */
 void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
@@ -183,6 +227,19 @@ void fn_800B36EC(void)
 /* @fn fn_800B3494 */
 s32 fn_800B3494(s32 side, s32 mon, s32 fade)
 {
+    /* Tint of the model while a status effect is active, indexed by BattleMonster status (8 entries of 5 bytes): the blend
+       mode of fn_8009590C and an RGB colour scaled by BattleState.hud_dim / 128. A function-local static (its place in .rodata is
+       the parse position of this function). */
+    static const BattleStatusTint battle_status_tint[8] = {
+        { 0x01, { 0x80, 0x80, 0x80 }, 0x00 },
+        { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
+        { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
+        { 0x01, { 0x00, 0x00, 0x80 }, 0x00 },
+        { 0x01, { 0x00, 0x80, 0x00 }, 0x00 },
+        { 0x01, { 0x80, 0x80, 0x00 }, 0x00 },
+        { 0x03, { 0xFF, 0xFF, 0xFF }, 0x00 },
+        { 0x02, { 0x80, 0x80, 0x80 }, 0x00 },
+    };
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* m = &b->side[side].monster[mon];
     GXColor c;

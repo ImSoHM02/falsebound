@@ -140,6 +140,8 @@ void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t); /* move m
 void fn_800C13C4(s32 a);
 void fn_800C10B4(void);
 s32 fn_800B9698(s32 a, s32 b, s32 c);
+void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* move monster a along the line to monster b following its attack animation */
+void fn_800B3AB0(s32 side, s32 mon, f32 t); /* turn the monster's model between the side's facing and the battle camera direction */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 #endif /* GAME_EFFECT_H */
