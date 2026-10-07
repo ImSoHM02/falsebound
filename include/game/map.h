@@ -325,13 +325,13 @@ typedef struct MapScene {
     /* 0xC58 */ s32 list_w;
     /* 0xC5C */ s32 list_h;
     /* 0xC60 */ f32 list_anim;     /* slide phase of that screen */
-    /* 0xC64 */ u8 unkC64[0xC70 - 0xC64];
+    /* 0xC64 */ f32 unkC64[3];     /* 16, 280, 448 at init (fn_8000E210): the open size of the list rectangle, apparently */
     /* 0xC70 */ s32 win_x;         /* rectangle of the menu window (pixels) */
     /* 0xC74 */ s32 win_y;
     /* 0xC78 */ s32 win_w;
     /* 0xC7C */ s32 win_h;
     /* 0xC80 */ f32 unkC80;
-    /* 0xC84 */ u8 unkC84[4];
+    /* 0xC84 */ f32 unkC84;        /* 88 at init */
     /* 0xC88 */ f32 win_anim_x;    /* animation phases stepped by fn_8002CBFC / fn_8002CB6C */
     /* 0xC8C */ f32 win_anim_y;
     /* 0xC90 */ Sprite2D unit_icon;   /* class icon of the unit list (fn_8000BBA8) */

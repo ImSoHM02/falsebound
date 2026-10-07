@@ -49,6 +49,153 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Initialises the menu state, the list and window rectangles and the HUD widgets of the base menu
+ * (the ribbon under the list header, the unit icon, the portrait, the menu sprite and the gauge bar). */
+void fn_8000E210(void)
+{
+    MapScene* g = &g_map;
+
+    g_map.menu_state = 0;
+    g_map.unkC38 = 0;
+    g_map.menu_flags = 0;
+    g_map.menu_kind = 0;
+    g_map.menu_slot = 0;
+    g_map.unkC47 = 0;
+    g_map.menu_mon = 1;
+    g_map.list_alpha = 0;
+    g_map.menu_alpha_a = 0;
+    g_map.menu_alpha_b = 0;
+    g_map.menu_alpha_c = 0;
+    g_map.menu_alpha_d = 0;
+    g_map.list_alpha_b = 0x80;
+    g_map.list_x = -0x118;
+    g_map.list_y = 0x10;
+    g_map.list_w = 0x118;
+    g_map.list_h = 0x1C0;
+    g_map.list_anim = -280.0f;
+    g_map.unkC64[0] = 16.0f;
+    g_map.unkC64[1] = 280.0f;
+    g_map.unkC64[2] = 448.0f;
+    g_map.win_x = -0x118;
+    g_map.win_y = 0x58;
+    g_map.win_w = 0x88;
+    g_map.win_h = 0x9C;
+    g_map.unkC80 = -280.0f;
+    g_map.unkC84 = 88.0f;
+    g_map.win_anim_x = 136.0f;
+    g_map.win_anim_y = 156.0f;
+
+    g_map.trail.flags = 0x30000000;
+    g_map.trail.draw_count = 0;
+    g_map.trail.blend = 1;
+    g_map.trail.width = 0xC;
+    g_map.trail.count = 2;
+    g_map.trail.group = 0;
+    g_map.trail.index = 1;
+    g_map.trail.sub = 5;
+    g_map.trail.tex = (GameTexBuf*) fn_8008FC84(0, 1, 5);
+    g_map.trail.length = 8.0f;
+    g_map.trail.phase = 0.0f;
+    g_map.trail.u0 = 0.0f;
+    g_map.trail.v0 = 0.0f;
+    g_map.trail.u1 = 0.0f;
+    g_map.trail.v1 = 1.0f;
+    g_map.trail.color.r = 0x80;
+    g_map.trail.color.g = 0x80;
+    g_map.trail.color.b = 0x80;
+    g_map.trail.color.a = 0x80;
+    g_map.trail.pts = g_map.trail_pts;
+    g_map.trail_pts[0].x = -294.0f;
+    g_map.trail_pts[0].y = -180.0f;
+    g_map.trail_pts[0].z = 0.0f;
+    g_map.trail_pts[1].x = -34.0f;
+    g_map.trail_pts[1].y = -180.0f;
+    g_map.trail_pts[1].z = 0.0f;
+    fn_80029CB4(&g_map.cursor, g_map.win_x + 8, g_map.win_y + 8, 0x78, 0x18);
+
+    g_map.unit_icon.flags = 0x80000;
+    g_map.unit_icon.draw_count = 0;
+    g_map.unit_icon.blend = 0;
+    g_map.unit_icon.group = 5;
+    g_map.unit_icon.index = 0;
+    g_map.unit_icon.sub = 0;
+    g_map.unit_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.unit_icon.u0 = 0.0f;
+    g_map.unit_icon.v0 = 0.0f;
+    g_map.unit_icon.u1 = 1.0f;
+    g_map.unit_icon.v1 = 1.0f;
+    g_map.unit_icon.color[0] = 0x80;
+    g_map.unit_icon.color[1] = 0x80;
+    g_map.unit_icon.color[2] = 0x80;
+    g_map.unit_icon.color[3] = 0x80;
+    g_map.unit_icon.w = 56.0f;
+    g_map.unit_icon.h = 40.0f;
+
+    g_map.portrait.flags = 0x80000;
+    g_map.portrait.draw_count = 0;
+    g_map.portrait.blend = 0;
+    g_map.portrait.group = 1;
+    g_map.portrait.index = 0;
+    g_map.portrait.sub = 0;
+    g_map.portrait.image = fn_8008FC84(1, 0, 0);
+    g_map.portrait.u0 = 0.0f;
+    g_map.portrait.v0 = 0.0f;
+    g_map.portrait.u1 = 1.0f;
+    g_map.portrait.v1 = 1.0f;
+    g_map.portrait.color[0] = 0x80;
+    g_map.portrait.color[1] = 0x80;
+    g_map.portrait.color[2] = 0x80;
+    g_map.portrait.color[3] = 0x80;
+    g_map.portrait.x = -283.0f;
+    g_map.portrait.y = 130.0f;
+    g_map.portrait.w = 76.0f;
+    g_map.portrait.h = 76.0f;
+
+    g_map.menu_sprite.flags = 0x80000;
+    g_map.menu_sprite.draw_count = 0;
+    g_map.menu_sprite.blend = 0;
+    g_map.menu_sprite.group = 1;
+    g_map.menu_sprite.index = 0;
+    g_map.menu_sprite.sub = 0;
+    g_map.menu_sprite.image = fn_8008FC84(1, 0, 0);
+    g_map.menu_sprite.u0 = 0.0f;
+    g_map.menu_sprite.v0 = 0.0f;
+    g_map.menu_sprite.u1 = 1.0f;
+    g_map.menu_sprite.v1 = 1.0f;
+    g_map.menu_sprite.color[0] = 0x80;
+    g_map.menu_sprite.color[1] = 0x80;
+    g_map.menu_sprite.color[2] = 0x80;
+    g_map.menu_sprite.color[3] = 0x80;
+    g_map.menu_sprite.w = 56.0f;
+    g_map.menu_sprite.h = 56.0f;
+
+    g_map.hp_bar.flags = 0x180000;
+    g_map.hp_bar.draw_count = 0;
+    g_map.hp_bar.blend = 0;
+    g_map.hp_bar.c[0][1] = g_map.hp_bar.c[1][1] = 0x20;
+    g_map.hp_bar.c[2][1] = g_map.hp_bar.c[3][1] = 0x80;
+    g_map.hp_bar.c[0][0] = 0;
+    g_map.hp_bar.c[0][2] = 0;
+    g_map.hp_bar.c[0][3] = 0x80;
+    g_map.hp_bar.v[0].x = 0.0f;
+    g_map.hp_bar.v[0].y = 0.0f;
+    g_map.hp_bar.c[1][0] = 0;
+    g_map.hp_bar.c[1][2] = 0;
+    g_map.hp_bar.c[1][3] = 0x80;
+    g_map.hp_bar.v[1].x = 0.0f;
+    g_map.hp_bar.v[1].y = 0.0f;
+    g_map.hp_bar.c[2][0] = 0;
+    g_map.hp_bar.c[2][2] = 0;
+    g_map.hp_bar.c[2][3] = 0x80;
+    g_map.hp_bar.v[2].x = 0.0f;
+    g_map.hp_bar.v[2].y = 0.0f;
+    g_map.hp_bar.c[3][0] = 0;
+    g_map.hp_bar.c[3][2] = 0;
+    g_map.hp_bar.c[3][3] = 0x80;
+    g_map.hp_bar.v[3].x = 0.0f;
+    g_map.hp_bar.v[3].y = 0.0f;
+}
+
 /* The garrison list screen of a base: unit icons, monster portraits and HP bars, the facility icons, the item and
  * comment pages, and the selection frame (cursor) that follows the current row. */
 void fn_8000BBA8(void)
