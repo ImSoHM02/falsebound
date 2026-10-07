@@ -30,9 +30,10 @@
 int fn_8009C110(int which);                      /* unit_8009C110.c: scene getter (1: current scene) */
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);   /* gxstate.c: copies words */
 
-TitleState lbl_801D108C;
-TitleFlags lbl_801D1084;
-u8* lbl_801D1080;
+static TitleState lbl_801D108C;
+static s32 lbl_801D1088;
+static s32 lbl_801D1084;
+static u8* lbl_801D1080;
 
 void fn_800CFD84(int arg)
 {
@@ -80,10 +81,10 @@ void fn_800CFD84(int arg)
             movie = 1;
         }
         s->movie_fullscreen = 0;
-        lbl_801D1084.movie = 0;
+        lbl_801D1084 = 0;
         s->movie_playing = 0;
         if (fn_800CCD4C(movie) != 0) {
-            lbl_801D1084.movie = 1;
+            lbl_801D1084 = 1;
         }
     }
     for (j = 0; j < 3; j++) {
@@ -138,9 +139,9 @@ void fn_800CFBC0(void)
         game_free(lbl_801D1080);
         lbl_801D1080 = NULL;
     }
-    if (lbl_801D1084.movie != 0) {
+    if (lbl_801D1084 != 0) {
         fn_800CC794();
-        lbl_801D1084.movie = 0;
+        lbl_801D1084 = 0;
     }
     fn_8008FD14(0, 5);
     for (i = 0; i < 3; i++) {
@@ -158,7 +159,7 @@ void fn_800CE854(void)
     fn_80092C84(0, 0, -1);
     trig = fn_80092C84(0, 1, -1);
     rep = fn_80092C84(0, 2, -1);
-    if (lbl_801D1084.movie != 0 && (s->movie_fullscreen || s->movie_playing)) {
+    if (lbl_801D1084 != 0 && (s->movie_fullscreen || s->movie_playing)) {
         fn_800CB8A4();
         if (s->movie_stopping) {
             u8 a = s->alpha[0xF];
@@ -207,9 +208,9 @@ void fn_800CE854(void)
         /* fallthrough */
     case 1:
         if (fn_800CA764(0x103D) != 0) {
-            if (lbl_801D1084.movie != 0 && fn_800CC74C(0, 0) != 0) {
+            if (lbl_801D1084 != 0 && fn_800CC74C(0, 0) != 0) {
                 s->movie_fullscreen = 1;
-                lbl_801D1084.demo = 0;
+                lbl_801D1088 = 0;
                 s->movie_playing = 1;
             }
             s->state = 2;
@@ -286,15 +287,15 @@ void fn_800CE854(void)
         break;
     }
     case 4: {
-        int done = 1;
         int i;
+        int done;
 
+        done = 1;
         for (i = 3; i < 11; i++) {
-            u8 v = s->alpha[i];
+            int t = s->alpha[i];
 
-            if (v != 0) {
-                int t = v - 0x10;
-
+            if (t != 0) {
+                t = t - 0x10;
                 done = 0;
                 s->alpha[i] = t > 0 ? t : 0;
             }
@@ -340,11 +341,12 @@ void fn_800CE854(void)
                 fn_800CA714(0x9002);
             } else if (rep & 0x3000C) {
                 int d = 1;
+                int cur = s->sel[0];
 
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[0] = (s->sel[0] + d + 2) % 2;
+                s->sel[0] = (cur + d + 2) % 2;
                 fn_800CA714(0x9006);
             }
         }
@@ -390,11 +392,12 @@ void fn_800CE854(void)
                 fn_800CA714(0x9002);
             } else if (rep & 0x3000C) {
                 int d = 1;
+                int cur = s->sel[1];
 
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[1] = (s->sel[1] + d + 2) % 2;
+                s->sel[1] = (cur + d + 2) % 2;
                 fn_800CA714(0x9006);
             }
         }
@@ -465,11 +468,12 @@ void fn_800CE854(void)
                 fn_800CA714(0x9002);
             } else if (rep & 0x3000C) {
                 int d = 1;
+                int cur = s->sel[1];
 
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[1] = (s->sel[1] + d + 2) % 2;
+                s->sel[1] = (cur + d + 2) % 2;
                 fn_800CA714(0x9006);
             }
         }
@@ -533,11 +537,12 @@ void fn_800CE854(void)
                 fn_800CA714(0x9002);
             } else if (rep & 0x3000C) {
                 int d = 1;
+                int cur = s->sel[3];
 
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[3] = (s->sel[3] + d + 5) % 5;
+                s->sel[3] = (cur + d + 5) % 5;
                 fn_800CA714(0x9006);
             }
         }
@@ -776,9 +781,9 @@ void fn_800CE854(void)
             done = 0;
         }
         if (done) {
-            if (lbl_801D1084.demo != 0) {
+            if (lbl_801D1088 != 0) {
                 fn_800CFD84(3);
-                lbl_801D1084.demo = 0;
+                lbl_801D1088 = 0;
             } else {
                 int i;
 
@@ -797,7 +802,7 @@ void fn_800CE854(void)
                 fn_8009E1F8(3, (int) (10.0f * ((f32) HSD_Rand() / 65536.0f)));
                 fn_800A7050((int) (3.0f * ((f32) HSD_Rand() / 65536.0f)));
                 fn_8009D6D4(3, 0);
-                lbl_801D1084.demo = 1;
+                lbl_801D1088 = 1;
             }
         }
         break;
@@ -860,7 +865,7 @@ void fn_800CD904(void)
         u8 a = 0x80 - s->alpha[0];
         fn_800CD5C8(fn_8009F234(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
     }
-    if (lbl_801D1084.movie != 0 && (s->movie_fullscreen || s->movie_playing)) {
+    if (lbl_801D1084 != 0 && (s->movie_fullscreen || s->movie_playing)) {
         int t = fn_800CB738();
         int total = fn_800CB6F4() - 1;
         u8 a;
@@ -932,10 +937,8 @@ void fn_800CD904(void)
         u8 a = s->alpha[3];
 
         if (a != 0) {
-            u32 c = a | 0x80808000;
-
-            fn_800CD2D4(2, fn_8009F234(0), c, 45.0f, 13.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-            fn_800CCF1C(3, 4, fn_8009F234(1), fn_8009F10C(0, 1, 1), c, 88.0f, 171.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.0f, s->scroll_b);
+            fn_800CD2D4(2, fn_8009F234(0), a | 0x80808000, 45.0f, 13.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CCF1C(3, 4, fn_8009F234(1), fn_8009F10C(0, 1, 1), a | 0x80808000, 88.0f, 171.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.0f, s->scroll_b);
         }
     }
     {
@@ -962,10 +965,10 @@ void fn_800CD904(void)
             f32 w = 352.0f * e;
             f32 h = 110.0f * e;
             GameTevIn tev = { 0, 8, 15, 15, 0, 0, 7, 7, 7, 0 };
-            u32 c = a | 0x80808000;
+            f32 dx = 320.0f * k;
 
-            fn_800CCF1C(7, 0x10, fn_8009F234(0), tev, c, 373.0f + 320.0f * k, 186.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
-            fn_800CCF1C(6, 0x10, fn_8009F234(0), tev, c, 221.0f - w * 0.5f, 241.0f - h * 0.5f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
+            fn_800CCF1C(7, 0x10, fn_8009F234(0), tev, a | 0x80808000, 373.0f + dx, 186.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
+            fn_800CCF1C(6, 0x10, fn_8009F234(0), tev, a | 0x80808000, 221.0f - w * 0.5f, 241.0f - h * 0.5f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
         }
     }
     {
@@ -986,10 +989,8 @@ void fn_800CD904(void)
         u8 a = s->alpha[8];
 
         if (a != 0) {
-            u32 c = a | 0x80808000;
-
-            fn_800CD2D4(12, fn_8009F234(0), c, 136.0f, 425.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-            fn_800CD2D4(0x11, fn_8009F234(0), c, 540.0f, 285.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(12, fn_8009F234(0), a | 0x80808000, 136.0f, 425.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(0x11, fn_8009F234(0), a | 0x80808000, 540.0f, 285.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
@@ -1008,10 +1009,11 @@ void fn_800CD904(void)
         if (a != 0) {
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
             int i;
+            int k;
 
-            for (i = 0; i < 2; i++) {
+            for (i = 0, k = 1; i < 2; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? 320.0f : -320.0f) + 320.0f;
-                f32 y = 480.0f * (f32) (i + 1) / 3.0f;
+                f32 y = 480.0f * (f32) k / 3.0f;
                 u32 c2 = 0x40202000;
 
                 if (s->sel[0] == i) {
@@ -1074,10 +1076,11 @@ void fn_800CD904(void)
         if (a != 0) {
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
             int i;
+            int k;
 
-            for (i = 0; i < 2; i++) {
+            for (i = 0, k = 2; i < 2; i++, k += 2) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
-                f32 y = 480.0f * (f32) (i * 2 + 2) / 6.0f;
+                f32 y = 480.0f * (f32) k / 6.0f;
                 u32 c2 = 0x40202000;
 
                 if (s->sel[1] == i) {
@@ -1095,10 +1098,11 @@ void fn_800CD904(void)
             u32 col = a | 0x80808000;
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
             int i;
+            int k;
 
-            for (i = 0; i < 5; i++) {
+            for (i = 0, k = 2; i < 5; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
-                f32 y = 480.0f * (f32) (i + 2) / 7.0f;
+                f32 y = 480.0f * (f32) k / 7.0f;
                 u32 c2 = 0x40202000;
 
                 if (s->sel[3] == i) {
@@ -1140,14 +1144,14 @@ void fn_800CD8A0(int msg, u32 color, f32 x, f32 y)
 
 void fn_800CD720(int count, u16* codes, u32 color, f32 x, f32 y)
 {
-    GXColor sh = { 0, 0, 0x40, 0 };
-    GXColor c = { 0, 0, 0, 0 };
     GXColor sh2;
+    f32 size = 24.0f;
+    f32 spacing = 0.0f;
     GXColor c2;
     f32 w;
     f32 h;
-    f32 size = 24.0f;
-    f32 spacing = 0.0f;
+    GXColor sh = { 0, 0, 0x40, 0 };
+    GXColor c = { 0, 0, 0, 0 };
 
     c.r = color >> 24;
     c.g = color >> 16;
@@ -1229,9 +1233,9 @@ int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 
         h = sy1 - sy0;
     }
     q.flags = 0x807;
+    q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
-    q.tag = 0x48;
     x -= 320.0f;
     y -= 240.0f;
     q.unkC = 0x9D9DB;
@@ -1320,11 +1324,15 @@ void fn_800CCF1C(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f
     q.x1 = x + w;
     q.y1 = y + h;
     q.z1 = 633.0f;
+    q.layer.uv0.u = (320.0f + q.x0) / 640.0f;
+    q.layer.uv0.v = (240.0f + q.y0) / 480.0f;
+    q.layer.uv1.u = (320.0f + q.x1) / 640.0f;
+    q.layer.uv1.v = (240.0f + q.y1) / 480.0f;
     q.layer.tex = (GameTexBuf*) tex2;
     q.layer.in = tev;
-    q.layer.uv0.u = (320.0f + q.x0) / 640.0f - ox;
-    q.layer.uv0.v = (240.0f + q.y0) / 480.0f - oy;
-    q.layer.uv1.u = (320.0f + q.x1) / 640.0f - ox;
-    q.layer.uv1.v = (240.0f + q.y1) / 480.0f - oy;
+    q.layer.uv0.u -= ox;
+    q.layer.uv0.v -= oy;
+    q.layer.uv1.u -= ox;
+    q.layer.uv1.v -= oy;
     fn_800A0C3C((GfxPrim*) &q);
 }
