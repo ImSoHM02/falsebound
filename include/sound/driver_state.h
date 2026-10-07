@@ -21,7 +21,10 @@
 #ifndef SOUND_DRIVER_STATE_H
 #define SOUND_DRIVER_STATE_H
 
+#include <dolphin/ar.h>
 #include <dolphin/ax.h>
+#include <dolphin/axfx.h>
+#include <dolphin/dvd.h>
 #include <dolphin/types.h>
 
 #ifdef __cplusplus
@@ -60,7 +63,9 @@ typedef struct SndSound {
     /* 0x08 */ u32 sample_rate;
     /* 0x0C */ u16 loop_flag;
     /* 0x0E */ u16 format;      /* AX address format: 0 ADPCM, 10 PCM16, 25 PCM8 */
-    /* 0x10 */ u8 pad10[0x0C];
+    /* 0x10 */ u32 loop_addr;   /* sample addresses in the bank's ARAM region (nibbles), added to the group base */
+    /* 0x14 */ u32 end_addr;
+    /* 0x18 */ u32 cur_addr;
     /* 0x1C */ u16 coef[16];    /* ADPCM coefficients */
     /* 0x3C */ u16 gain;
     /* 0x3E */ u16 pred_scale;
@@ -83,7 +88,9 @@ typedef struct SndStreamBank {
 } SndStreamBank;                /* size 0xE0 */
 
 typedef struct SndGroupBank {
-    /* 0x00 */ u8 header[0x20];
+    /* 0x00 */ u32 f00;
+    /* 0x04 */ s32 count;      /* number of sounds in the bank, 0 = no bank loaded */
+    /* 0x08 */ u8 header[0x18];
     /* 0x20 */ SndSound sound[256];
 } SndGroupBank;                 /* size 0x6020 */
 
@@ -154,9 +161,9 @@ typedef struct SndStream {
 /* A one-shot sound group (0x68 bytes). */
 typedef struct SndGroup {
     /* 0x00 */ u32 flags;      /* 0x7F0: busy bits */
-    /* 0x04 */ u32 f04;
-    /* 0x08 */ u32 f08;
-    /* 0x0C */ u32 f0C;
+    /* 0x04 */ s32 entry;     /* DVD entry number of grp.pac, -1 none */
+    /* 0x08 */ s32 bank;       /* index of the loaded bank in grp.pac, -1 none */
+    /* 0x0C */ u32 aram_base;  /* start of the bank's ARAM region (in samples units: ARAM base + offset) */
     /* 0x10 */ s32 aram_size;
     /* 0x14 */ SndFade fade[3];
 } SndGroup;                    /* size 0x68 */
@@ -178,6 +185,13 @@ typedef struct SndStreamReq {
     /* 0x2C */ u32 pending;
 } SndStreamReq;                /* size 0x30 */
 
+/* A queued group bank load (0xC bytes). */
+typedef struct SndGroupReq {
+    /* 0x0 */ s32 group;
+    /* 0x4 */ s32 entry;   /* DVD entry number of grp.pac */
+    /* 0x8 */ u32 offset;  /* where the bank sits in grp.pac (an entry of the header table) */
+} SndGroupReq;             /* size 0xC */
+
 /* An event for the host (0x14 bytes). */
 typedef struct SndEvent {
     /* 0x00 */ s32 stream;
@@ -187,10 +201,11 @@ typedef struct SndEvent {
     /* 0x10 */ s32 serial;
 } SndEvent;                    /* size 0x14 */
 
+/* A running timed sound sequence (fn_800E2F58 starts it, fn_800E2DA4 steps it every 16 frames). */
 typedef struct SndSlot08 {
-    /* 0x0 */ u16 a;
+    /* 0x0 */ u16 a;   /* id of the sequence (0 = slot free) */
     /* 0x2 */ u16 pad;
-    /* 0x4 */ s32 b;
+    /* 0x4 */ s32 b;   /* its key: sequences with the same key replace each other */
 } SndSlot08;
 
 typedef struct SndState {
@@ -200,29 +215,42 @@ typedef struct SndState {
     /* 0x31640 */ u8 pad31640[0x40];
     /* 0x31680 */ SndStream stream[6];
     /* 0x31C08 */ SndGroup group[8];
-    /* 0x31F48 */ u8 pad31F48[0x10C];
+    /* 0x31F48 */ u8 pad31F48[4];
+    /* 0x31F4C */ DVDFileInfo grp_pack_file;   /* sd_intr/grp.pac, the header read by fn_800E2380 */
+    /* 0x31F88 */ DVDFileInfo str_pack_file;   /* sd_strm/str.pac */
+    /* 0x31FC4 */ u8 pad31FC4[0x3C];
+    /* 0x32000 */ s32 grp_header_ready;        /* set by the read callbacks of fn_800E2380 */
+    /* 0x32004 */ s32 str_header_ready;
+    /* 0x32008 */ u8 pad32008[0x4C];
     /* 0x32054 */ u32 ev_head;     /* event queue: next entry to hand out */
     /* 0x32058 */ u32 ev_tail;     /* next free entry (32 entries, wraps with & 0x1F) */
     /* 0x3205C */ s32 ev_stream;   /* stream of the event being handled, -1 none */
-    /* 0x32060 */ u8 pad32060[4];
+    /* 0x32060 */ s32 xfer;       /* bytes of the current stream read (see fn_800E1B44) */
     /* 0x32064 */ SndStreamReq req[6];
     /* 0x32184 */ SndEvent event[32];
-    /* 0x32404 */ u8 pad32404[0x3C];
+    /* 0x32404 */ DVDFileInfo stream_file;   /* the file of the stream read in progress (str.pac entry) */
     /* 0x32440 */ u32 f32440;
     /* 0x32444 */ u32 f32444;
     /* 0x32448 */ u32 f32448;
-    /* 0x3244C */ u8 pad3244C[0x15C];
+    /* 0x3244C */ SndGroupReq greq[16];  /* pending bank loads (head f32440, tail f32444, busy f32448) */
+    /* 0x3250C */ DVDFileInfo group_file;     /* grp.pac, bank loads of fn_800E1714 */
+    /* 0x32548 */ u8 pad32548[0x20];
+    /* 0x32568 */ ARQRequest arq_stream;       /* stream data to ARAM */
+    /* 0x32588 */ ARQRequest arq_group;        /* bank data to ARAM */
     /* 0x325A8 */ u32 aram_chunk;
     /* 0x325AC */ s32 f325AC;
     /* 0x325B0 */ s32 f325B0;
     /* 0x325B4 */ s32 volume_b;
     /* 0x325B8 */ s32 volume_a;
     /* 0x325BC */ s32 volume_c;
-    /* 0x325C0 */ u8 pad325C0[8];
+    /* 0x325C0 */ u32 busy_flags;  /* 2: a stream read is in flight, 4: a bank read is in flight (cleared by the callbacks) */
+    /* 0x325C4 */ u8 pad325C4[4];
     /* 0x325C8 */ s32 stereo;
-    /* 0x325CC */ u8 pad325CC[0x434];
+    /* 0x325CC */ u8 pad325CC[0x1E4];
+    /* 0x327B0 */ struct AXFX_REVERBSTD reverb; /* AXFXReverbStd state, set up by fn_800E2CC0 */
+    /* 0x32904 */ u8 pad32904[0xFC];
     /* 0x32A00 */ u32 seed;
-    /* 0x32A04 */ u8 pad32A04[4];
+    /* 0x32A04 */ u32 f32A04;   /* frame counter of fn_800E2DA4 */
     /* 0x32A08 */ SndSlot08 f32A08[4];
 } SndState;                    /* size 0x32A28 */
 
@@ -238,6 +266,12 @@ typedef struct SndReqRow { u8 pad[0x32064]; SndStreamReq r; } SndReqRow;
 typedef struct SndEventRow { u8 pad[0x32184]; SndEvent e; } SndEventRow;
 /* The same view starting at g_sd + 0x30000 (the address is formed as base + i * stride + 0x30000). */
 typedef struct SndVoiceTail { u8 pad[0x640]; SndVoice v; } SndVoiceTail;
+typedef struct SndBankRow { u8 pad[0x540]; SndGroupBank b; } SndBankRow;
+typedef struct SndSlotRow { u8 pad[0x32A08]; SndSlot08 s; } SndSlotRow;
+typedef struct SndSlotTail { u8 pad[0x2A08]; SndSlot08 s; } SndSlotTail;
+typedef struct SndStreamTail { u8 pad[0x1680]; SndStream s; } SndStreamTail;
+typedef struct SndGroupTail { u8 pad[0x1C08]; SndGroup g; } SndGroupTail;
+typedef struct SndGreqTail { u8 pad[0x244C]; SndGroupReq r; } SndGreqTail;
 #define SND_TAIL(T, i, stride) ((T*)((char*)g_sd + 0x30000 + (i) * (stride)))
 #define SND_ROW(T, i, stride) ((T*)((char*)g_sd + (i) * (stride)))
 

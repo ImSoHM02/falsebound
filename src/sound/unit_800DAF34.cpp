@@ -253,7 +253,7 @@ void fn_800DC5FC(void)
                 v->vol = v->vol_fixed >> 16;
                 if ((v->vol_delta < 0 && v->vol <= v->vol_target) || (v->vol_delta > 0 && v->vol >= v->vol_target)) {
                     v->vol = v->vol_target;
-                    fn_800E164C(v->state & 0x9000);
+                    fn_800E164C(v, v->state & 0x9000);
                 }
                 vmask[i / 32] |= 1 << (i % 32);
             }
