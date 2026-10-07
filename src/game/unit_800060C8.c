@@ -106,6 +106,83 @@ typedef struct StageRec_b0b4 {
     StageEnv_b0b4 env[3];
 } StageRec_b0b4;
 
+#define KEYB_b0b4 ((u8*) g_map_light_keys)
+/* Same as fn_8001BB30 for the first three lights of the map (ambient, directional, point): the key the light runs through is
+ * picked by the clock, its colour, position and the point light parameters step toward the following key during the last
+ * hours of a key, and finally the three lights are rebuilt and the other five slots removed. */
+void fn_8001BE54(void)
+{
+    MapScene* g = &g_map;
+    int j;
+    int off;
+    int next;
+    int slot;
+    MapLightKey* nk;
+    MapLightDesc* nd;
+
+    for (j = 0, off = 0; j < 3; j++, off += 0x20) {
+        next = g_map_lights[j].key;
+        next = (next + 1) & ~(((s32) ~((next - 2) | (2 - next))) >> 31);
+        if (g->hour == g_map_lights[j].time[2] && g->minute == 0) {
+            g_map_lights[j].key = next;
+            next++;
+            g_map_lights[j].time[0] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 9];
+            g_map_lights[j].time[1] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0xA];
+            g_map_lights[j].time[2] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0xB];
+        }
+        if (g->hour == g_map_lights[j].time[0] && g->minute == 0) {
+            g_map_lights[j].rgbf[0] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x10];
+            g_map_lights[j].rgbf[1] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x11];
+            g_map_lights[j].rgbf[2] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x12];
+            g_map_lights[j].rgb_step[0] = g_map_lights[j].rgb_step[1] = g_map_lights[j].rgb_step[2] = g_map_lights[j].pos_step[0] =
+                g_map_lights[j].pos_step[1] = g_map_lights[j].pos_step[2] = g_map_lights[j].desc_step[0] = g_map_lights[j].desc_step[1] = 0.0f;
+            g_map_lights[j].pos[0] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x14];
+            g_map_lights[j].pos[1] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x18];
+            g_map_lights[j].pos[2] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x1C];
+            g_map_lights[j].desc.ref_br = g_map_light_descs[g_map_lights[j].key].ref_br;
+            g_map_lights[j].desc.ref_dist = g_map_light_descs[g_map_lights[j].key].ref_dist;
+            g_map_lights[j].desc.dist_func = g_map_light_descs[g_map_lights[j].key].dist_func;
+        }
+        if (g->hour == g_map_lights[j].time[2] - g_map_lights[j].time[1] && g->minute == 0) {
+            nk = (MapLightKey*) ((u8*) g_map_light_keys + next * 0x60 + off);
+            nd = &g_map_light_descs[next];
+            g_map_lights[j].rgb_step[0] = ((f32) nk->rgb[0] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x10])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].rgb_step[1] = ((f32) nk->rgb[1] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x11])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].rgb_step[2] = ((f32) nk->rgb[2] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x12])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].pos_step[0] = (nk->pos[0] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x14])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].pos_step[1] = (nk->pos[1] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x18])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].pos_step[2] = (nk->pos[2] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x1C])
+                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].desc_step[0] = (nd->ref_br - g_map_light_descs[g_map_lights[j].key].ref_br)
+                                           / (f32) (g_map_lights[j].time[1] * 0x708);
+            g_map_lights[j].desc_step[1] = (nd->ref_dist - g_map_light_descs[g_map_lights[j].key].ref_dist)
+                                           / (f32) (g_map_lights[j].time[1] * 0x708);
+        }
+        g_map_lights[j].rgbf[0] = g_map_lights[j].rgbf[0] + g_map_lights[j].rgb_step[0];
+        g_map_lights[j].rgbf[1] = g_map_lights[j].rgbf[1] + g_map_lights[j].rgb_step[1];
+        g_map_lights[j].rgbf[2] = g_map_lights[j].rgbf[2] + g_map_lights[j].rgb_step[2];
+        g_map_lights[j].rgb[0] = (u8) g_map_lights[j].rgbf[0];
+        g_map_lights[j].rgb[1] = (u8) g_map_lights[j].rgbf[1];
+        g_map_lights[j].rgb[2] = (u8) g_map_lights[j].rgbf[2];
+        g_map_lights[j].pos[0] = g_map_lights[j].pos[0] + g_map_lights[j].pos_step[0];
+        g_map_lights[j].pos[1] = g_map_lights[j].pos[1] + g_map_lights[j].pos_step[1];
+        g_map_lights[j].pos[2] = g_map_lights[j].pos[2] + g_map_lights[j].pos_step[2];
+        g_map_lights[j].desc.ref_br = g_map_lights[j].desc.ref_br + g_map_lights[j].desc_step[0];
+        g_map_lights[j].desc.ref_dist = g_map_lights[j].desc.ref_dist + g_map_lights[j].desc_step[1];
+    }
+    fn_800A4A68(0, g_map_lights[0].flags, (GXColor*) g_map_lights[0].rgb);
+    fn_800A48BC(1, g_map_lights[1].flags, (GXColor*) g_map_lights[1].rgb, (Vec3*) g_map_lights[1].pos);
+    fn_800A46E4(2, g_map_lights[2].flags, (GXColor*) g_map_lights[2].rgb, (Vec3*) g_map_lights[2].pos, (HSD_LightPointDesc*) &g_map_lights[2].desc);
+    for (slot = 4; slot < 8; slot++) {
+        fn_800A4B94(slot);
+    }
+}
+
 /* Advances the fog of the map with the game clock: at the hour a key ends the next one becomes current, at the hour a key
  * starts its colour and fog distance are set from it, and during the last hours of a key they step toward the following key. */
 void fn_8001BB30(void)
@@ -195,7 +272,7 @@ void fn_8001B968(void)
 }
 
 /* Maps a terrain id to the sound/effect kind of the spark emitters: 0 -> 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, else 14. */
-u8 fn_8001B8FC(u8 terrain)
+int fn_8001B8FC(u8 terrain)
 {
     switch (terrain) {
     case 0:
