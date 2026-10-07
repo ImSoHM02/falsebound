@@ -88,9 +88,17 @@ typedef struct MapNode {
     /* 0x12 */ u8 event : 4;       /* low nibble: 1 if a random roll (script chance) succeeded or facility 6 */
     /* 0x13 */ u8 garrison_count;  /* number of units inside */
     /* 0x14 */ u8 garrison[8];     /* indices of the garrisoned units, 0xFF = empty */
-    /* 0x1C */ u8 facility_a;      /* facility kinds from the script; 1 and 2 reset unk1E; 3 and 6 are special cases */
-    /* 0x1D */ u8 facility_b;
-    /* 0x1E */ u8 unk1E[4];
+    /* 0x1C */ union {
+        u8 facility[2];            /* the two facility slots, indexed by the facility the menu is building */
+        struct {
+            u8 facility_a;         /* facility kinds from the script; 1 and 2 start a build timer; 3 and 6 are special cases */
+            u8 facility_b;
+        };
+    };
+    /* 0x1E */ union {
+        u8 unk1E[4];
+        u16 timer[2];              /* frames until facility 0/1 is ready (0x708 when it is built, drawn as a gauge over 0xE10) */
+    };
     /* 0x22 */ s16 value;          /* script byte * 10 */
     /* 0x24 */ u8 unk24;
     /* 0x25 */ u8 chance;          /* percent chance used for the event roll */

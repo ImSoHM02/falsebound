@@ -43,7 +43,575 @@ static int bounds_fail(MapUnit* p, int slot);
 #define BASE_NODE(u) ((MapNode*) g_map_units[2][(u)->base].data)
 #define SLOT_DEAD(s) ((s)->monster[0].stats.hp == 0 && (s)->monster[1].stats.hp == 0 && (s)->monster[2].stats.hp == 0)
 
+static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
+
+#define MENU_NODE(base) ((MapNode*) (base)->data)
+
 /* @@NEXT_BATCH_ABOVE@@ */
+
+/* The garrison list screen of a base: unit icons, monster portraits and HP bars, the facility icons, the item and
+ * comment pages, and the selection frame (cursor) that follows the current row. */
+void fn_8000BBA8(void)
+{
+    MapScene* g = &g_map;
+    GXColor d = { 0x80, 0x80, 0x80, 0x80 };
+    GXColor c = { 0x80, 0x80, 0x80, 0x80 };
+    u32 frame;
+    MapUnit* base;
+    MapUnit* unit;
+    ArmySlotMonster* mon;
+    f32 ys[7];
+    f32 f;
+    int i;
+    int j;
+    int found;
+    u8 slot;
+    u8 v;
+
+    frame = fn_8009D960();
+    base = &g_map_units[2][g_map.menu_base];
+    unit = &g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g_map.menu_slot]];
+    mon = &((ArmySlot*) unit->data)->monster[fn_8002CD64(g_map.menu_mon)];
+
+    if (TestBit(g->menu_state, 10)) {
+        if (fn_8002CBFC(&g->list_anim, 16.0f, 26.4f) == 0) {
+            g->menu_state &= ~0x400;
+            g->unk8--;
+            g->menu_state |= 0x80000;
+        }
+        f = g->win_anim_x * 0.5f + (-1.0f * g->list_anim + 640.0f - 280.0f);
+        g->list_x = (s32) g->list_anim;
+        g->unkC80 = f;
+        g->win_x = (s32) f;
+        g->cursor.jx = g->win_x;
+        g->cursor.jy = g->win_y;
+        g->cursor.jw = g->win_w;
+        g->cursor.jh = g->win_h;
+        g->cursor.ix = g->win_x;
+        g->cursor.iy = g->win_y;
+        g->cursor.iw = g->win_w;
+        g->cursor.ih = g->win_h;
+        g->cursor.x = 8.0f + (-320.0f + f);
+    }
+    if (TestBit(g->menu_state, 11)) {
+        if (fn_8002CB6C(&g->list_anim, -280.0f, 26.4f) == 0) {
+            g->menu_state &= ~0x800;
+            g->unk5F0 |= 1;
+            g->unk8--;
+            g->menu_state &= ~1;
+            g->phase = 0;
+            g->menu_slot = 0;
+            g->unkC47 = 0;
+            g->menu_mon = 1;
+            g->unk5F0 |= 0x4000;
+        }
+        f = g->win_anim_x * 0.5f + (-1.0f * g->list_anim + 640.0f - 280.0f);
+        g->list_x = (s32) g->list_anim;
+        g->unkC80 = f;
+        g->win_x = (s32) f;
+        g->cursor.x = 8.0f + (-320.0f + f);
+    }
+    if (TestBit(g->menu_state, 19)) {
+        fn_80029CB4(&g->cursor, g->win_x + 8, g->win_y + g->menu_kind * 0x1C + 8, 0x78, 0x18);
+        g->menu_state &= ~0x80000;
+    }
+    if (TestBit(g->menu_state, 26)) {
+        if (g->phase == 0x1D) {
+            g->gold -= facility_price(g, MENU_NODE(base));
+            MENU_NODE(base)->facility[g->unkC47] = g->menu_slot + 1;
+            if (MENU_NODE(base)->facility[g->unkC47] == 1 || MENU_NODE(base)->facility[g->unkC47] == 2) {
+                MENU_NODE(base)->timer[g->unkC47] = 0x708;
+            }
+        }
+        if (g->phase == 0x27) {
+            v = 0;
+            do {
+                if (TestBit(g->menu_flags, v)) {
+                    mon = sel_monster(g, base);
+                    if (mon != NULL) {
+                        const SkillDef* sk = fn_800A5660(mon->stats.skill[v].id);
+                        if (sk != NULL) {
+                            mon->stats.skill[v].uses = sk->max_uses;
+                        }
+                    }
+                }
+                v++;
+            } while (v < 3);
+            g->gold = g->menu_amount;
+        }
+        if (g->phase == 0x31) {
+            g->gold = g->menu_amount;
+        }
+        if (g->phase == 0x3B) {
+            v = 0;
+            unit = &g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]];
+            do {
+                if (TestBit(g->menu_flags, v)) {
+                    ((ArmySlot*) unit->data)->monster[fn_8002CD64(v)].stats.hp = ((ArmySlot*) unit->data)->monster[fn_8002CD64(v)].stats.hp_max;
+                }
+                v++;
+            } while (v < 3);
+            g->gold = g->menu_amount;
+        }
+        g->menu_state &= ~0x4000000;
+    }
+    if (TestBit(g->menu_state, 27)) {
+        v = 0;
+        j = 0;
+        do {
+            if (TestBit(g->menu_flags, v)) {
+                fn_800A6EBC(MENU_NODE(base)->shop[v].skill);
+            }
+            v++;
+            j += 4;
+        } while (v < 3);
+        g->menu_flags = 0;
+        g->menu_state &= ~0x8000000;
+    }
+    if (g->phase == 0xA || g->phase == 0xB) {
+        i = 0;
+        while (i < MENU_NODE(base)->garrison_count) {
+            if (TestBit(g_map_units[0][MENU_NODE(base)->garrison[i]].flags, 5)) {
+                g->menu_state |= 0x2000000;
+            }
+            i++;
+        }
+        if (TestBit(g->menu_state, 25)) {
+            found = 0;
+            if (MENU_NODE(base)->garrison_count != 0) {
+                while (MENU_NODE(base)->garrison[g->menu_slot] == 0xFF) {
+                    found++;
+                    g->menu_slot--;
+                }
+                if (found != 0) {
+                    g->cursor.flags |= 2;
+                    g->cursor.ix = g->cursor.jx;
+                    g->cursor.iy = g->cursor.jy;
+                    g->cursor.iw = g->cursor.jw;
+                    g->cursor.ih = g->cursor.jh;
+                    g->unk8++;
+                }
+            } else {
+                g->phase = 0;
+                g->menu_state |= 0x100000;
+            }
+            g->menu_state &= ~0x2000000;
+        }
+    }
+    if (g->phase == 0xB) {
+        fn_8002CBC8(&g->list_alpha, 0, 0x10);
+    } else {
+        fn_8002CC58(&g->list_alpha, 0x80, 0x10);
+    }
+    c.a = d.a = g->list_alpha;
+    fn_800ACB0C(1, (f32) g->list_x, (f32) g->list_y, (f32) g->list_w, (f32) g->list_h, g->list_alpha);
+
+    /* the ruled lines under the header */
+    ys[0] = -240.0f + (f32) (g->list_y + 0x2C);
+    ys[1] = -240.0f + (f32) (g->list_y + 0x52);
+    ys[2] = -240.0f + (f32) (g->list_y + 0x55);
+    ys[3] = -240.0f + (f32) (g->list_y + 0x58);
+    ys[4] = -240.0f + (f32) (g->list_y + 0xC6);
+    ys[5] = -240.0f + (f32) (g->list_y + 0xC9);
+    ys[6] = -240.0f + (f32) (g->list_y + 0xCC);
+    f = -320.0f + (f32) (g->list_x + 0xA);
+    g->trail.color.a = g->list_alpha;
+    g->trail_pts[0].x = f;
+    g->trail_pts[1].x = 260.0f + f;
+    for (i = 0; i < 7; i++) {
+        g->trail_pts[1].y = g->trail_pts[0].y = ys[i];
+        if (ys[i] < 100.0f) {
+            fn_8002A048(&g->trail);
+        }
+    }
+
+    /* owner colour of the header icon */
+    if (MENU_NODE(base)->owner == 0) {
+        d.r = 0x10;
+        d.g = 0x80;
+        d.b = 0x10;
+    } else if (MENU_NODE(base)->owner == 1) {
+        d.r = 0x80;
+        d.g = 0x10;
+        d.b = 0x10;
+    } else {
+        d.r = 0x80;
+        d.g = 0x60;
+        d.b = 0x10;
+    }
+    fn_800ABB5C(0x1E, &d, (f32) (g->list_x + 0x18), (f32) (g->list_y + 0x18), 32.0f, 32.0f);
+    d.b = d.g = d.r = 0x80;
+    fn_8002C8CC(g->list_x + 0x30, g->list_y + 0xC, 9, 0x18, &c, g->stage * 8 + g_map.menu_base + 0x856);
+
+    /* the empty garrison cells */
+    if (MENU_NODE(base)->type <= 6) {
+        if (MENU_NODE(base)->type < 4) {
+            for (i = 0; i < 4 - MENU_NODE(base)->type; i++) {
+                fn_800ABB84(0x3B, (f32) (g->list_x + i * 0x18 + 0x14), (f32) (g->list_y + 0x40), 24.0f, 24.0f, g->list_alpha);
+            }
+        } else {
+            for (i = 0; i < 7 - MENU_NODE(base)->type; i++) {
+                fn_800ABB84(0x3B, (f32) (g->list_x + i * 0x18 + 0x14), (f32) (g->list_y + 0x40), 24.0f, 24.0f, g->list_alpha);
+            }
+        }
+    }
+    v = MENU_NODE(base)->unk11;
+    j = v * 0x10;
+    c.r = j + 0x30;
+    c.g = 0x80 - v * 0x18;
+    c.b = 0x80 - j;
+    fn_8002C8CC(g->list_x + 0xC0, g->list_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
+    c.b = c.g = c.r = 0x80;
+    for (i = 0; i < 5; i++) {
+        u16 off;
+        if (i < 5 - MENU_NODE(base)->unk11) {
+            v = g->list_alpha;
+            d.b = d.g = d.r = v;
+        } else {
+            v = (u8) g->list_alpha >> 1;
+            d.b = d.g = d.r = v;
+        }
+        off = (i % 3 + i / 3) * 0x10;
+        fn_800ABB5C(0x20, &d, (f32) (g->list_x + off + 0x94), (f32) (g->list_y + i / 3 * 0x10 + 0x36), 16.0f, 16.0f);
+    }
+    d.a = g->list_alpha;
+    fn_800AC410(0, g->list_alpha, "ＴＥＡＭ", (f32) (g->list_x + 0x6E), (f32) (g->list_y + 0x4D), 18.0f, 18.0f, 4.0f);
+
+    /* the garrisoned units */
+    for (i = 0; i < MENU_NODE(base)->garrison_count; i++) {
+        if (MENU_NODE(base)->garrison[i] != 0xFF) {
+            g->unit_icon.image = fn_8008FC84(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[i]].id, 0);
+            g->unit_icon.color[3] = g->list_alpha;
+            f = -320.0f + (f32) (g->list_x + i % 4 * 0x40 + 0x11);
+            g->unit_icon.x = f;
+            g->unit_icon.y = -240.0f + (f32) (g->list_y + i / 4 * 0x30 + 0x64);
+            if (TestBit(g_map_units[0][MENU_NODE(base)->garrison[i]].flags, 5)) {
+                g->unit_icon.color[2] = g->unit_icon.color[1] = g->unit_icon.color[0] = 0x40;
+            } else {
+                g->unit_icon.color[2] = g->unit_icon.color[1] = g->unit_icon.color[0] = 0x80;
+            }
+            fn_8002B1D4(&g->unit_icon);
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        fn_800ACB0C(2, (f32) (g->list_x + i % 4 * 0x40 + 0xD), (f32) (g->list_y + i / 4 * 0x30 + 0x60), 64.0f, 48.0f, g->list_alpha);
+    }
+    g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
+    g->portrait.color[3] = g->list_alpha;
+    g->portrait.w = 72.0f;
+    g->portrait.h = 72.0f;
+    if (g->phase == 0xA || (u32) (g->phase - 0x1E) <= 3U || g->phase == 0x27 || (u32) (g->phase - 0x32) <= 2U || g->phase == 0x3B) {
+        /* the three monsters of the selected unit */
+        f32 y0 = 4.0f + (-240.0f + (f32) (g->list_y + (g->list_h - 0x1E)));
+        f32 y1 = 4.0f + y0;
+        g->hp_bar.v[1].y = g->hp_bar.v[0].y = y0;
+        g->hp_bar.v[3].y = y1;
+        g->hp_bar.v[2].y = y1;
+        if (frame % 30 > 0xF) {
+            fn_8002CBC8(&g->list_alpha_b, 0x40, 5);
+        } else {
+            fn_8002CC58(&g->list_alpha_b, 0x80, 5);
+        }
+        v = 0;
+        j = 0;
+        do {
+            ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
+            if (a != NULL) {
+                int x = g->list_x + j + 0x11;
+                g->portrait.image = fn_8008FC84(1, ((u8*) a)[fn_8002CD64(v) * 0x24 + 0x32], 0);
+                g->portrait.x = -320.0f + (f32) x;
+                g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
+                if (g->phase == 0x33 || g->phase == 0x34) {
+                    if (TestBit(g->menu_flags, v)) {
+                        g->portrait.color[1] = 0x80;
+                        g->portrait.color[0] = g->list_alpha_b;
+                        g->portrait.color[2] = g->list_alpha_b;
+                    } else {
+                        if (fn_80008C50(v) == 0) {
+                            g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x40;
+                            c.r = 0x80;
+                            c.g = 0x10;
+                            c.b = 0x10;
+                        } else {
+                            g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
+                        }
+                    }
+                }
+                if (((u8*) ((ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data))[fn_8002CD64(v) * 0x24 + 0x32] < 0xBB) {
+                    fn_8002B1D4(&g->portrait);
+                }
+            }
+            if (g->phase == 0x33 || g->phase == 0x34) {
+                ArmySlotMonster* m1 = &((ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)];
+                u16 hp_max = m1->stats.hp_max;
+                u16 hp;
+                int missing;
+                m1 = &((ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)];
+                hp = m1->stats.hp;
+                c.a = g->list_alpha;
+                missing = hp_max - hp;
+                if (fn_80008C50(v) == 0) {
+                    c.r = 0x80;
+                    c.g = 0x10;
+                    c.b = 0x10;
+                } else {
+                    c.r = 0x80;
+                    c.g = 0x80;
+                    c.b = 0x10;
+                }
+                if (missing != 0) {
+                    fn_800AC2F0(0, &c, "%4d\x82\x66", (f32) (g->list_x + j + 0x19), (f32) (g->list_y + (g->list_h - 0x3A)), 16.0f, 16.0f, 4.0f, missing);
+                }
+                c.b = c.g = c.r = 0x80;
+            }
+            fn_800ACAE4(2, (GXColor*) g->portrait.color, (f32) (g->list_x + j + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f);
+            g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
+            {
+                ArmySlot* a2 = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
+                f32 hpm = (f32) ((HudMonView*) ((u8*) a2 + fn_8002CD64(v) * 0x24))->m.stats.hp_max;
+                f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + j + 0xD));
+                f32 len = 72.0f * ((f32) ((ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)].stats.hp / hpm);
+                g->hp_bar.v[3].x = bx;
+                g->hp_bar.v[0].x = bx;
+                g->hp_bar.v[2].x = bx + len;
+                g->hp_bar.v[1].x = bx + len;
+                if (len > 0.0f) {
+                    fn_8002B388(&g->hp_bar, NULL);
+                }
+            }
+            fn_800ACB0C(2, (f32) (g->list_x + j + 0xD), (f32) (g->list_y + (g->list_h - 0x1E)), 80.0f, 16.0f, 0x80);
+            v++;
+            j += 0x57;
+        } while (v < 3);
+    } else {
+        int off = 0;
+        int off2 = 0;
+        i = 0;
+        do {
+            switch (MENU_NODE(base)->facility[i]) {
+            case 0:
+                break;
+            case 1:
+            case 2: {
+                HubBar bar;
+                f32 top;
+                f32 bot;
+                u16 t;
+                v = g->list_alpha;
+                top = 4.0f + (-240.0f + (f32) (g->list_y + 0x1A2));
+                bot = 4.0f + top;
+                bar.flags = 0x180000;
+                bar.draw_count = 0;
+                bar.blend = 0;
+                bar.c[1][0] = bar.c[0][0] = 0x20;
+                bar.c[3][0] = bar.c[2][0] = 0x80;
+                bar.c[0][1] = bar.c[0][2] = 0;
+                bar.c[0][3] = v;
+                bar.c[1][1] = bar.c[1][2] = 0;
+                bar.c[1][3] = v;
+                bar.c[2][1] = bar.c[2][2] = 0;
+                bar.c[2][3] = v;
+                bar.c[3][1] = bar.c[3][2] = 0;
+                bar.c[3][3] = v;
+                bar.v[0].x = bar.v[0].y = 0.0f;
+                bar.v[1].x = bar.v[1].y = 0.0f;
+                bar.v[2].x = bar.v[2].y = 0.0f;
+                bar.v[3].x = bar.v[3].y = 0.0f;
+                bar.v[1].y = bar.v[0].y = top;
+                bar.v[3].y = bar.v[2].y = bot;
+                t = MENU_NODE(base)->timer[i];
+                if (t <= 0xE10) {
+                    f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
+                    f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + off + 0xD));
+                    bar.v[3].x = bar.v[0].x = bx;
+                    bar.v[2].x = bar.v[1].x = bx + len;
+                    if (len > 0.0f) {
+                        fn_8002B388(&bar, NULL);
+                    }
+                }
+                fn_800ACB0C(2, (f32) (g->list_x + off + 0xD), (f32) (g->list_y + 0x1A2), 80.0f, 16.0f, v);
+            }
+                /* fallthrough */
+            default:
+                if (MENU_NODE(base)->timer[i] == 0) {
+                    g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
+                } else {
+                    g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x40;
+                }
+                g->portrait.image = fn_8008FC84(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
+                f = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
+                g->portrait.x = -320.0f + (f32) (g->list_x + off + 0x11);
+                g->portrait.y = f;
+                fn_8002B1D4(&g->portrait);
+                break;
+            }
+            fn_800ACB0C(2, (f32) (g->list_x + off + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f, g->list_alpha);
+            i++;
+            off += 0x57;
+            off2 += 2;
+        } while (i < 2);
+        c.b = c.g = c.r = 0x80;
+        if ((MENU_NODE(base)->event == 0) && MENU_NODE(base)->facility_a != 6 && MENU_NODE(base)->facility_b != 6) {
+            fn_800AC2F0(0, &c, "\x81\x40ＣＬＯＳＥＤ", (f32) (g->list_x + 0xC3), (f32) (g->list_y + (g->list_h - 0x36)), 12.0f, 12.0f, 4.0f);
+            g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x40;
+        } else {
+            fn_800AC2F0(0, &c, "ＯＮ\x81\x40ＳＡＬＥ！", (f32) (g->list_x + 0xC3), (f32) (g->list_y + (g->list_h - 0x36)), 12.0f, 12.0f, 4.0f);
+            g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
+        }
+        g->portrait.image = fn_8008FC84(6, 0xA, 0);
+        f = -320.0f + (f32) (g->list_x + 0xC7);
+        g->portrait.w = 56.0f;
+        g->portrait.x = f;
+        g->portrait.h = 56.0f;
+        g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
+        fn_8002B1D4(&g->portrait);
+        fn_800ACB0C(2, (f32) (g->list_x + 0xC3), (f32) (g->list_y + (g->list_h - 0x76)), 64.0f, 64.0f, g->list_alpha);
+    }
+    c.b = c.g = c.r = 0x60;
+    switch (g->phase) {
+    case 0x1F:
+    case 0x20:
+    case 0x21:
+        fn_800AC410(0, g->list_alpha, "ＩＴＥＭ", (f32) (g->list_x + 0x74), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f);
+        v = 0;
+        j = 0;
+        do {
+            if (mon->stats.skill[v].id != 0xFF) {
+                if (TestBit(g->menu_flags, v)) {
+                    c.r = 0x40;
+                    c.g = 0x80;
+                    c.b = 0x40;
+                } else {
+                    u16 cost = refill_cost(g, base, v);
+                    if (cost != 0 && cost <= g->menu_amount) {
+                        c.b = c.g = c.r = 0x60;
+                    } else {
+                        c.b = c.g = c.r = 0x30;
+                    }
+                }
+                fn_800ABB5C(fn_8002B6D0(mon->stats.skill[v].id), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + j + 0xE2), 24.0f, 24.0f);
+                if (fn_8002B6D0(mon->stats.skill[v].id) == 0x41 || fn_8002B6D0(mon->stats.skill[v].id) == 0x43) {
+                    fn_800AC2F0(0, &c, "%d", (f32) (g->list_x + 0x20), (f32) (g->list_y + j + 0xDC), 18.0f, 18.0f, 4.0f,
+                                mon->stats.skill[v].uses);
+                } else {
+                    fn_800AC2F0(0, &c, "\x81\x7C", (f32) (g->list_x + 0x20), (f32) (g->list_y + j + 0xDC), 18.0f, 18.0f, 4.0f);
+                }
+                fn_8002C8CC(g->list_x + 0x34, g->list_y + j + 0xD6, 9, 0x18, &c, mon->stats.skill[v].id + 0x552);
+            }
+            v++;
+            j += 0x1C;
+        } while (v < 3);
+        c.r = 0x80;
+        c.g = 0x80;
+        c.b = 0x10;
+        if (g->phase == 0x20) {
+            if (fn_80008E58(g->unkC47) != 0) {
+                fn_800AC2F0(0, &c, "%4d\x82\x66", (f32) (g->list_x + 0xBC), (f32) (g->list_y + 0x12A), 20.0f, 20.0f, 4.0f,
+                            refill_cost(g, &g_map_units[2][g_map.menu_base], g->unkC47));
+            }
+        }
+        break;
+    case 0x28:
+        fn_800AC410(0, g->list_alpha, "ＰＲＯＰＥＲＴＹ", (f32) (g->list_x + 0x52), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f);
+        if (MENU_NODE(base)->shop[g->unkC47].skill != 0xFF) {
+            fn_800ABB5C(fn_8002B6D0(MENU_NODE(base)->shop[g->unkC47].skill), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + 0xE0), 24.0f, 24.0f);
+            fn_8002C8CC(g->list_x + 0x24, g->list_y + 0xD4, 9, 0x18, &c, MENU_NODE(base)->shop[g->unkC47].skill + 0x552);
+            fn_8002C2B0(g->list_x + 8, g->list_y + 0xEC, 4, 0xC, 0x16, &c, MENU_NODE(base)->shop[g->unkC47].skill + 0x819);
+        }
+        break;
+    default:
+        fn_800AC410(0, g->list_alpha, "ＣＯＭＭＥＮＴ", (f32) (g->list_x + 0x59), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f);
+        fn_8002C2B0(g->list_x + 9, g->list_y + 0xD4, 4, 0xB, 0x18, &c, g->stage * 8 + g_map.menu_base + 0x90E);
+        break;
+    }
+    if (MENU_NODE(base)->owner == 0) {
+        fn_80009414();
+        if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
+            fn_80026D88(1, g->list_x + 0xD, g->list_y + 0x60, 0x100, 0x60, g->list_alpha);
+        }
+        if (g->phase == 0x1F || g->phase == 0x33) {
+            fn_80026D88(1, g->list_x + 0xD, g->list_y + (g->list_h - 0x76), 0xFE, 0x50, g->list_alpha);
+        }
+        if (g->phase == 0x14) {
+            fn_80026D88(1, g->list_x + 0xD, g->list_y + (g->list_h - 0x76), 0xA7, 0x50, g->list_alpha);
+        }
+        if (g->phase == 0x20) {
+            fn_80026D88(0, g->list_x + 8, g->list_y + 0xD6, 0x18, 0x50, g->list_alpha);
+        }
+        if (TestBit(g->cursor.flags, 1)) {
+            switch (g->phase) {
+            case 0:
+                g->cursor.jw = 0x78;
+                g->cursor.jx = g->win_x + 8;
+                g->cursor.jy = g->win_y + g->menu_kind * 0x1C + 8;
+                g->cursor.jh = 0x18;
+                break;
+            case 0xA:
+                g->cursor.jw = 0x3C;
+                g->cursor.jh = 0x2C;
+                g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
+                g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
+                break;
+            case 0x14:
+                g->cursor.jw = 0x4C;
+                g->cursor.jx = g->list_x + g->unkC47 * 0x57 + 0xF;
+                g->cursor.jy = g->list_y + (g->list_h - 0x74);
+                g->cursor.jh = 0x4C;
+                break;
+            case 0x1E:
+                g->cursor.jw = 0x3C;
+                g->cursor.jh = 0x2C;
+                g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
+                g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
+                break;
+            case 0x1F:
+                g->cursor.jw = 0x4C;
+                g->cursor.jx = g->list_x + g->menu_mon * 0x57 + 0xF;
+                g->cursor.jy = g->list_y + (g->list_h - 0x74);
+                g->cursor.jh = 0x4C;
+                break;
+            case 0x20:
+                g->cursor.jw = 0x108;
+                g->cursor.jx = g->list_x + 8;
+                g->cursor.jy = g->list_y + g->unkC47 * 0x1C + 0xD6;
+                g->cursor.jh = 0x18;
+                break;
+            case 0x28:
+                g->cursor.jw = 0x130;
+                g->cursor.jx = g->win_x + 8;
+                g->cursor.jy = g->win_y + g->unkC47 * 0x1C + 0x45;
+                g->cursor.jh = 0x18;
+                break;
+            case 0x32:
+                g->cursor.jw = 0x3C;
+                g->cursor.jh = 0x2C;
+                g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
+                g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
+                break;
+            case 0x33:
+                g->cursor.jw = 0x4C;
+                g->cursor.jx = g->list_x + g->menu_mon * 0x57 + 0xF;
+                g->cursor.jy = g->list_y + (g->list_h - 0x74);
+                g->cursor.jh = 0x4C;
+                break;
+            }
+            if (fn_800088DC(&g->cursor) == 0) {
+                g->cursor.flags &= ~2;
+                g->unk8--;
+            }
+        } else if (g->phase == 0x29 || g->phase == 0x1D || g->phase == 0x21 || g->phase == 0x27 || g->phase == 0x31 || g->phase == 0x34
+                   || g->phase == 0x3B) {
+            fn_8002CBC8(&g->cursor.trail.color.a, 0, 0x10);
+        } else {
+            fn_8002CC58(&g->cursor.trail.color.a, 0x80, 0x10);
+        }
+        if (g->cursor.trail.color.a > g->list_alpha) {
+            g->cursor.trail.color.a = g->list_alpha;
+        }
+        fn_80029C1C(&g->cursor);
+    }
+}
+
 
 /* Recomputes the rectangle of the menu window from its animation phase. */
 #define WIN_FOLLOW_ANIM(g)                                         \
@@ -1817,4 +2385,18 @@ static u16 refill_cost(MapScene* g, MapUnit* base, u8 slot)
         cost = 0;
     }
     return cost;
+}
+
+/* The monster the base menu has selected (the garrisoned unit menu_slot, monster menu_mon), NULL when there is none. */
+static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base)
+{
+    MapNode* node;
+    MapUnit* u;
+    ArmySlotMonster* m;
+
+    if (base != NULL && (node = base->data, u = &g_map_units[node->owner][node->garrison[g->menu_slot]], u != NULL)
+        && (m = &((ArmySlot*) u->data)->monster[fn_8002CD64(g->menu_mon)], m != NULL)) {
+        return m;
+    }
+    return NULL;
 }
