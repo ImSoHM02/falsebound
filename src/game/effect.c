@@ -9,6 +9,9 @@
 #include <game/light.h>
 #include <game/effect.h>
 #include <game/effect_module.h>
+#include <game/fog.h>
+#include <game/unit_800C204C.h>
+#include <game/unit_800CFFBC.h>
 #include <game/math.h>
 #include <game/model.h>
 #include <game/sound_if.h>
@@ -21,6 +24,11 @@
 #include <game/unit_80094AD8.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/random.h>
+
+/* Pad queries (defined in pad.c, see game/pad.h). The battle code reads the stick as a plain int and sign-extends at the use, so a pad.h s8 prototype
+   (extsb right after the call) would not match here. */
+int fn_80092B08(s32 port, s32 kind);
+u32 fn_80092C84(s32 port, s32 kind, u32 bits);
 
 /* One popup that passed the visibility test in fn_800ADE38: its index and its position in camera space. */
 /* A 4-vertex textured prim with a colour per vertex (tag 0x78, vtx_prog 0x9DB9DB9DB9DB), the layout fn_800AF7EC and fn_800B0110 build. */

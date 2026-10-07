@@ -129,13 +129,13 @@ void fn_800170C0(void);
 
 /* Functions of other units. */
 int fn_800D02FC(void);
-void fn_800D3480(void);
-void fn_800D34AC(int a);
+int fn_800D3480(void);
+int fn_800D34AC(int index);
 u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
-void fn_800AE710(int side, int idx);
-void fn_800AEE20(int a);
-void fn_800AEDA0(void);
-int fn_800AE69C(void);
+s32 fn_800AE710(s32 side, s32 slot); /* defined in effect.c: 1 if set, 0 if out of range */
+s32 fn_800AEE20(s32 load);
+s32 fn_800AEDA0(void);
+s32 fn_800AE69C(void);
 u32 fn_8009D960(void);   /* GameSysState.frame_count (unit_8009C110.h) */
 
 #endif /* GAME_UNIT_800060C8_H */
