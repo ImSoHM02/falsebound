@@ -7,6 +7,7 @@
 #include <game/dvd_file.h>
 #include <game/gxstate.h>
 #include <game/effect.h>
+#include <game/effect_module.h>
 #include <game/math.h>
 #include <game/model.h>
 #include <game/sound_if.h>
@@ -107,6 +108,76 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800B3FF8 */
+s32 fn_800B3FF8(s32 side, s32 arg, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 r;
+
+    if (fn_800A88F0(b->unk3F0) != 0) {
+        r = fn_800A879C(b->unk3F0);
+        fn_800B99B0(side, arg, b->skill_slot);
+        if (r == 1) {
+            fn_800B3DB8(side, mon);
+            return 1;
+        }
+        return 0;
+    }
+    fn_800B3DB8(side, mon);
+    return 1;
+}
+
+/* @fn fn_800B40A8 */
+void fn_800B40A8(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* sd = &b->side[side];
+    BattleMonster* bm = &sd->monster[mon];
+    ArmySlot* as;
+    ArmySlotMonster* sm;
+    s32 side2;
+    s32 mon2;
+    s32 mask;
+    s32 id;
+    s32 n;
+    u32 sum;
+    s32 bit;
+    s32 a;
+
+    as = fn_800A67E8(side, sd->army_slot);
+    bit = (1 << mon) << (side * 8);
+    id = b->unk3F8;
+    mask = b->unk3F4;
+    sm = &sd->summon;
+    n = 0;
+    sum = 0;
+    while (fn_800AE47C(&mask, &side2, &mon2) != 0) {
+        if (b->side[side2].monster[mon2].slot != NULL) {
+            n++;
+            sum += b->side[side2].monster[mon2].slot->stats.exp;
+        }
+        fn_800C0B00(&b->side[side2].monster[mon2], NULL);
+        a = (mon2 == mon) ? 0x80 : 0;
+        fn_80095988(fn_800AE52C(side2, mon2), (u8) a);
+    }
+    if (n != 0) {
+        sum = sum / (u32) n;
+        sm->def = fn_800A58D4(id);
+        sm->roster = fn_800A6C94(side, id);
+        fn_800A66F4(1, sm->def, sm->roster);
+        fn_800A63AC((u16) sum, sm->def, sm->roster);
+        fn_800A5CFC(1, side, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, sm->def, sm->roster, &sm->stats);
+        sm->id = id;
+        fn_800C0B00(bm, sm);
+        fn_800A74C4(side, id, 1);
+        sd->unkD5 = b->unk3F4 >> (side * 8);
+        sd->unkD6 = mon;
+        fn_800C0CF4(0xA, bit);
+        fn_800C1BC0(4);
+        fn_800C13C4(4);
+    }
+}
+
 /* @fn fn_800B3DB8 */
 void fn_800B3DB8(s32 side, s32 mon)
 {
@@ -115,9 +186,9 @@ void fn_800B3DB8(s32 side, s32 mon)
     BattleMonster* bm = &sd->monster[mon];
     ArmySlot* as;
     ArmySlotMonster* sm;
-    s32 mask;
     s32 side2;
     s32 mon2;
+    s32 mask;
     s32 id;
     s32 n;
     u32 sum;
@@ -137,7 +208,7 @@ void fn_800B3DB8(s32 side, s32 mon)
             sum += b->side[side2].monster[mon2].slot->stats.exp;
         }
         fn_800C0B00(&b->side[side2].monster[mon2], NULL);
-        a = 0x80 & (~((mon2 - mon) | (mon - mon2)) >> 31);
+        a = (mon2 == mon) ? 0x80 : 0;
         fn_80095988(fn_800AE52C(side2, mon2), (u8) a);
     }
     if (n != 0) {
