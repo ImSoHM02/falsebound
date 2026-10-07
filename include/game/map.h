@@ -313,11 +313,15 @@ typedef struct MapScene {
     /* 0x794 */ s32 stat_prog;     /* how far the window has opened (the marshal page shows its rows past 0xBA, 0x108, 0x14C, 0x165, 0x166, 0x182) */
     /* 0x798 */ u8 unk798[0x7A8 - 0x798];
     /* 0x7A8 */ Sprite2D stat_icon; /* affinity icon, tinted with the monster's three affinity values */
-    /* 0x7E4 */ u8 unk7E4[0x8B4 - 0x7E4];
+    /* 0x7E4 */ u8 unk7E4[4];
+    /* 0x7E8 */ Sprite2D stat_sprite; /* monster portrait / facility icon of the base and marshal windows */
+    /* 0x824 */ u8 unk824[4];
+    /* 0x828 */ HubBar stat_bar;     /* HP gauge of the portraits */
+    /* 0x874 */ u8 unk874[0x8B4 - 0x874];
     /* 0x8B4 */ HudTrail stat_trail; /* ruled lines of the window */
-    /* 0x8EC */ u8 unk8EC[0x924 - 0x8EC];
+    /* 0x8EC */ HudTrail stat_trail2; /* outline around the selected monster slot (fn_80012AF4) */
     /* 0x924 */ Vec stat_trail_pts[2];
-    /* 0x93C */ u8 unk93C[0x978 - 0x93C];
+    /* 0x93C */ Vec stat_trail2_pts[5];
     /* 0x978 */ u32 info_state;    /* animation bits of the unit info window (bit 14 fade in, 15 fade out, 19 set up the frame) */
     /* 0x97C */ u32 info_timer;    /* frames left of the switch to the skill page (fn_8000EEA4, phase 0xE) */
     /* 0x980 */ u32 info_flags;    /* bits 0..2: skill rows marked as used */

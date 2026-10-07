@@ -49,6 +49,191 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* The portraits of the status window: the three monsters of a unit (with HP gauges) or the facilities of a base
+ * (with build timers), the frames around them, the outline of the selected monster, and the monsters' levels. */
+void fn_80012AF4(int alpha)
+{
+    MapScene* g = &g_map;
+    GXColor c = { 0x80, 0x80, 0x80, 0x80 };
+    MapUnit* base;
+    f32 f;
+    int i;
+    int j;
+    int k;
+    u8 v;
+
+    base = &g_map_units[2][g->sel_unit];
+    if (g->sel_side == 0 || g->sel_side == 1) {
+    {
+        f32 y0 = 4.0f + (-240.0f + (f32) (g->stat_y + (g->stat_prog - 0x1E)));
+        f32 y1 = 4.0f + y0;
+        v = 0;
+        j = 0;
+        g->stat_bar.v[1].y = g->stat_bar.v[0].y = y0;
+        g->stat_bar.v[3].y = g->stat_bar.v[2].y = y1;
+        do {
+            if (((u8*) g_map_units[g->sel_side][g->sel_unit].data)[fn_8002CD64(v) * 0x24 + 0x32] != MONSTER_NONE) {
+                f32 hpm;
+                f32 bx;
+                f32 len;
+                g->stat_sprite.image = fn_8008FC84(1, ((u8*) g_map_units[g->sel_side][g->sel_unit].data)[fn_8002CD64(v) * 0x24 + 0x32], 0);
+                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + j + 0x11);
+                g->stat_sprite.y = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
+                fn_8002B1D4(&g->stat_sprite);
+                hpm = (f32) ((HudMonView*) ((u8*) g_map_units[g->sel_side][g->sel_unit].data + fn_8002CD64(v) * 0x24))->m.stats.hp_max;
+                bx = 4.0f + (-320.0f + (f32) (g->stat_x + j + 0xD));
+                len = 72.0f * ((f32) ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->monster[fn_8002CD64(v)].stats.hp / hpm);
+                g->stat_bar.v[3].x = bx;
+                g->stat_bar.v[0].x = bx;
+                g->stat_bar.v[2].x = bx + len;
+                g->stat_bar.v[1].x = bx + len;
+                if (len > 0.0f) {
+                    fn_8002B388(&g->stat_bar, NULL);
+                }
+            }
+            fn_800ACB0C(2, (f32) (g->stat_x + j + 0xD), (f32) (g->stat_y + (g->stat_prog - 0x76)), 80.0f, 80.0f, alpha);
+            fn_800ACB0C(2, (f32) (g->stat_x + j + 0xD), (f32) (g->stat_y + (g->stat_prog - 0x1E)), 80.0f, 16.0f, alpha);
+            v++;
+            j += 0x57;
+        } while (v < 3);
+    }
+    } else if (g->sel_side == 2) {
+        i = 0;
+        j = 0;
+        k = 0;
+        do {
+            switch (MENU_NODE(base)->facility[i]) {
+            case 0:
+                break;
+            case 1:
+            case 2: {
+                HubBar bar;
+                f32 top;
+                f32 bot;
+                u16 t;
+                int ty = g->stat_y;
+                int tx = g->stat_x;
+                top = 4.0f + (-240.0f + (f32) (ty + 0x1A2));
+                bot = 4.0f + top;
+                bar.flags = 0x180000;
+                bar.draw_count = 0;
+                bar.blend = 0;
+                bar.c[0][0] = bar.c[1][0] = 0x20;
+                bar.c[2][0] = bar.c[3][0] = 0x80;
+                bar.c[0][1] = bar.c[0][2] = 0;
+                bar.c[0][3] = alpha;
+                bar.c[1][1] = bar.c[1][2] = 0;
+                bar.c[1][3] = alpha;
+                bar.c[2][1] = bar.c[2][2] = 0;
+                bar.c[2][3] = alpha;
+                bar.c[3][1] = bar.c[3][2] = 0;
+                bar.c[3][3] = alpha;
+                bar.v[0].x = bar.v[0].y = 0.0f;
+                bar.v[1].x = bar.v[1].y = 0.0f;
+                bar.v[2].x = bar.v[2].y = 0.0f;
+                bar.v[3].x = bar.v[3].y = 0.0f;
+                bar.v[1].y = bar.v[0].y = top;
+                bar.v[3].y = bar.v[2].y = bot;
+                t = MENU_NODE(base)->timer[i];
+                if (t <= 0xE10) {
+                    f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
+                    f32 bx = 4.0f + (-320.0f + (f32) (tx + j + 0xD));
+                    bar.v[3].x = bar.v[0].x = bx;
+                    bar.v[2].x = bar.v[1].x = bx + len;
+                    if (len > 0.0f) {
+                        fn_8002B388(&bar, NULL);
+                    }
+                }
+                fn_800ACB0C(2, (f32) (tx + j + 0xD), (f32) (ty + 0x1A2), 80.0f, 16.0f, alpha);
+            }
+                /* fallthrough */
+            default:
+                if (MENU_NODE(base)->timer[i] == 0) {
+                    g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x80;
+                } else {
+                    g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x40;
+                }
+                g->stat_sprite.image = fn_8008FC84(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
+                f = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
+                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + j + 0x11);
+                g->stat_sprite.y = f;
+                fn_8002B1D4(&g->stat_sprite);
+                break;
+            }
+            fn_800ACB0C(2, (f32) (g->stat_x + j + 0xD), (f32) (g->stat_y + (g->stat_prog - 0x76)), 80.0f, 80.0f, alpha);
+            i++;
+            j += 0x57;
+            k += 2;
+        } while (i < 2);
+        c.b = c.g = c.r = 0x80;
+        if ((MENU_NODE(base)->event == 0) && MENU_NODE(base)->facility_a != 6 && MENU_NODE(base)->facility_b != 6) {
+            fn_800AC2F0(0, &c, "\x81\x40ＣＬＯＳＥＤ", (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + (g->stat_prog - 0x36)), 12.0f, 12.0f, 4.0f);
+            g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x40;
+        } else {
+            fn_800AC2F0(0, &c, "ＯＮ\x81\x40ＳＡＬＥ！", (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + (g->stat_prog - 0x36)), 12.0f, 12.0f, 4.0f);
+            g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x80;
+        }
+        g->stat_sprite.image = fn_8008FC84(6, 0xA, 0);
+        f = -320.0f + (f32) (g->stat_x + 0xC7);
+        g->stat_sprite.w = 56.0f;
+        g->stat_sprite.x = f;
+        g->stat_sprite.h = 56.0f;
+        g->stat_sprite.y = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
+        fn_8002B1D4(&g->stat_sprite);
+        fn_800ACB0C(2, (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + (g->stat_prog - 0x76)), 64.0f, 64.0f, alpha);
+        g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x80;
+        g->stat_sprite.w = 72.0f;
+        g->stat_sprite.h = 72.0f;
+    }
+    if (g->unk8 == 0 && (g->phase == 0xB || g->phase == 0xD)) {
+        fn_80026D88(1, g->stat_x + 0xD, g->stat_y + (g->stat_prog - 0x76), 0xFE, 0x50, alpha);
+    }
+    if (g->unk8 == 0 && g->phase == 0xB) {
+        f32 d;
+        f32 x0;
+        f32 x1;
+        if (g->sel_side == 0) {
+            g->stat_trail2.color.r = 0x10;
+            g->stat_trail2.color.g = 0x80;
+            g->stat_trail2.color.b = 0x10;
+        } else if (g->sel_side == 1) {
+            g->stat_trail2.color.r = 0x80;
+            g->stat_trail2.color.g = 0x10;
+            g->stat_trail2.color.b = 0x10;
+        } else {
+            g->stat_trail2.color.r = 0x80;
+            g->stat_trail2.color.g = 0x60;
+            g->stat_trail2.color.b = 0x10;
+        }
+        g->stat_trail2_pts[0].y = 108.0f;
+        d = 87.0f * (f32) g->stat_mon;
+        g->stat_trail2_pts[1].y = 108.0f;
+        x0 = -289.0f + d;
+        g->stat_trail2_pts[2].y = 184.0f;
+        x1 = -213.0f + d;
+        g->stat_trail2_pts[3].y = 184.0f;
+        g->stat_trail2_pts[0].x = x0;
+        g->stat_trail2_pts[1].x = x1;
+        g->stat_trail2_pts[2].x = x1;
+        g->stat_trail2_pts[3].x = x0;
+        g->stat_trail2_pts[4].x = x0;
+        g->stat_trail2_pts[4].y = 108.0f;
+        fn_8002A048(&g->stat_trail2);
+    }
+    if (g->sel_side != 2) {
+        v = 0;
+        j = 0;
+        do {
+            if (((u8*) g_map_units[g->sel_side][g->sel_unit].data)[fn_8002CD64(v) * 0x24 + 0x32] != MONSTER_NONE) {
+                fn_800AC410(0, 0x80, "%2d", (f32) (g->stat_x + j + 0x3F), (f32) (g->stat_y + (g->stat_prog - 0x3A)), 16.0f, 16.0f, 6.0f,
+                            ((u8*) g_map_units[g->sel_side][g->sel_unit].data)[fn_8002CD64(v) * 0x24 + 0x18]);
+            }
+            v++;
+            j += 0x57;
+        } while (v < 3);
+    }
+}
+
 /* The base status window (the base selected in the selection panel): its name, the empty garrison cells,
  * the garrisoned units, and the comment text, each part appearing as stat_prog grows. */
 void fn_8001236C(int alpha)
