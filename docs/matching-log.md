@@ -591,3 +591,18 @@ Flags: `cflags_game_off_deferred` with the source in reverse address order. Evid
 - Data placement: this unit's `.rodata` ends at 0x8017AF80. `lbl_8017AF80` (26 packed `u16` script offsets) and `lbl_8017AFE8` (0x60D0 bytes of script bytes) belong to a separate data-only unit (0x8017AF80-0x801810B8) read by `unit_800CFFBC.c`.
 - Tools: `build/cw/worker_tools/title_*.py` and `title_README.txt` (main checkout).
 
+### `game/effect.c` batch 2 (`fn_800B1C28`..`fn_800B5E0C`, 41 functions, 25 exact, 2026-10-07)
+
+- m2c drops `r3`: look for calls whose first argument register was never written (`fn_800B81C0(tm, hi, lo)`, `fn_800B2CEC(block, ...)`).
+- A function-local `static const` table is emitted at its parse position in `.rodata`, among the aggregate templates in reverse address order (`lbl_8017A850`, the status tint table, sits between `fn_800B3AB0`'s and `fn_800B2ACC`'s templates). `.rodata` order: file-scope tables, then per-function templates and local statics.
+- `(a == b) ? 0x80 : 0` compiles to `subf/subf/nor/srawi 31` plus `li r0,0x80; and`, and `x & ((-x & ~x) >> 31)` is a clamp: write the plain expression or a macro, not the idiom by hand.
+- Lowest stack slot: an address-taken parameter or local copy. Use `&param` when the target's home is the lowest slot (`fn_800B43F0`); use a local copy declared after the other locals when it sits between them (`fn_800B5AE4`: `sub = mask_b`).
+- Holding a call result compared against a constant in a local (`scene = fn_8009C110(-1)`) moves the following computation to the target's position (`fn_800B3080`).
+- Missing prototypes give silent implicit-int calls: `fn_800A99F4` returns `f32` and compiled to a wrong `xoris` sequence until `unit_800A99F4.h` was included.
+- A `u16` field read into an `s32` local gives signed compares and no `clrlwi`; `(u32)` on the field gives `srwi` (`fn_800B4F7C`).
+- `r = call(); if (lo != 0 && r > 0)` (call before the test) matches where `if (lo != 0 && call() > 0)` doesn't (`fn_800B44E4`, `fn_800B4A40`).
+- Bit-field reads compile to `extrwi`; `(x >> 3) & 1` on a `u8` gives the same.
+- Skill effects are `wrapper(side, mon, mask)` around `one(side, mon, tside, tmon)`; the wrappers differ only in callee and message call, so they match by copy.
+- Open for the permuter: parameters land out of order in callee-saved registers (`fn_800B1C28`, `fn_800B2520`, `fn_800B3DB8`, `fn_800B40A8`, `fn_800B44E4`); in the target they sit in parameter order in the lowest callee-saved registers.
+- Tools: `build/cw/worker_tools/effect_*.py`, `effect_*.sh` (main checkout; expect `build/wt/` in a worktree).
+
