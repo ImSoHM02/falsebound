@@ -57,8 +57,98 @@ static int move_blocked(MapUnit* p, int slot, int side, int self);
 
 double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
-int fn_80019638(u8 side, u8 unit, u8 mode, u8 target);
 /* @@NEXT_BATCH_ABOVE@@ */
+
+/* Sends unit `unit` of group `side` out of the base it is in: finds the spot in front of the base (toward the target, or toward the
+ * unit's own target when none is given) that is free of other units, puts the unit there and removes it from the garrison list.
+ * Returns 1 when it left, 0 when there is no room (or when the map is in a state where it must not move). */
+int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
+{
+    MapUnit* u = &g_map_units[side][unit];
+    MapUnit* b;
+    MapUnit* t;
+    int found = 0;
+    int pos = 0;
+    Vec spawn;
+    u8 slot;
+    int i;
+    int j;
+
+    if (side == 0 && g_map.mode == 2
+        && (g_map.phase == 0xA || g_map.phase == 0xB || (g_map.phase >= 0x1E && g_map.phase <= 0x27)
+            || (g_map.phase >= 0x32 && g_map.phase <= 0x3B))) {
+        return 0;
+    }
+    spawn = *(Vec*) &u->x;
+    if (tkind == 0xFF || tidx == 0xFF) {
+        b = &g_map_units[2][u->base];
+        fn_8002CF28((Vec*) &u->target_x, (Vec*) &b->x, &spawn, 1.0f + (b->radius + u->radius));
+    } else {
+        b = &g_map_units[2][u->base];
+        fn_8002CF28((Vec*) &g_map_units[tkind][tidx].x, (Vec*) &b->x, &spawn, 1.0f + (b->radius + u->radius));
+    }
+    if (fn_8001B768(&spawn) == 0x63) {
+        return 0;
+    }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 8; j++) {
+            if (TestBit(g_map_units[i][j].flags, 0)
+                && fn_8002D0E4(&spawn, (Vec*) &g_map_units[i][j].x) < 20.0f + (2.0f * u->radius + g_map_units[i][j].radius)) {
+                return 0;
+            }
+        }
+    }
+    if (u->data != NULL) {
+        u->flags |= 1;
+        slot = unit + side * 8;
+        u->flags |= 2;
+        fn_80096B14(slot, 4);
+        fn_80096B38(slot, 4);
+        if (tkind == 0xFF || tidx == 0xFF) {
+            b = &g_map_units[2][u->base];
+            fn_8002CF28((Vec*) &u->target_x, (Vec*) &b->x, (Vec*) &u->x, 1.0f + (b->radius + u->radius));
+            u->flags |= 4;
+            u->unk11 = 0xFF;
+            u->unk12 = 0xFF;
+            u->unk28 = 1.0f;
+        } else {
+            b = &g_map_units[2][u->base];
+            t = &g_map_units[tkind][tidx];
+            fn_8002CF28((Vec*) &t->x, (Vec*) &b->x, (Vec*) &u->x, 1.0f + (b->radius + u->radius));
+            u->flags |= 4;
+            u->target_x = t->x;
+            u->target_z = t->z;
+            u->unk11 = tkind;
+            u->unk12 = tidx;
+            if (u->unk11 == 2) {
+                u->unk28 = t->radius;
+            } else {
+                u->unk28 = 0.0f;
+            }
+        }
+        u->unk1A = fn_8001B768((Vec*) &u->x);
+        u->y = u->y + u->unk20;
+        fn_80095C74(slot, (Vec*) &u->x);
+        fn_80096FB8(slot, 1);
+        for (j = 0; j < node_of(&g_map_units[2][u->base])->garrison_count; j++) {
+            if (node_of(&g_map_units[2][u->base])->garrison[j] == unit) {
+                pos = j;
+                found = 1;
+            }
+            if (found == 1 && j >= pos && j < 7) {
+                node_of(&g_map_units[2][u->base])->garrison[j] = node_of(&g_map_units[2][u->base])->garrison[j + 1];
+            }
+            if (j == 7) {
+                node_of(&g_map_units[2][u->base])->garrison[j] = 0xFF;
+            }
+        }
+        node_of(&g_map_units[2][u->base])->garrison_count--;
+        u->base = 0xFF;
+        u->flags &= ~0x20;
+        return 1;
+    }
+    return 0;
+}
 
 /* The AI of the enemy units: a unit that is on the map and moving picks its next target by its behaviour type (0 walks to a fixed base,
  * 1 attacks the nearest player base or unit, 2 mixes both); a unit that sits in a base decides whether to leave it. */
