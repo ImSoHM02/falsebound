@@ -13,7 +13,7 @@ void fn_80090918(void* ptr, u8 value, u32 size); /* memset */
 int fn_8009E1F8(int var, int value);             /* GameSysState.debug_var[var] = value */
 int fn_8009E22C(int var);                        /* GameSysState.debug_var[var] */
 /* From game/unit_800A9AB8.c / effect.c, sound_if.c and the sound driver. */
-void fn_800AE710(int a, int b);
+s32 fn_800AE710(s32 a, s32 b);
 int fn_800CABE8(void);
 int fn_800DB028(void);
 int fn_800DB040(void);

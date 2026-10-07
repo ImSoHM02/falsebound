@@ -16,12 +16,14 @@
 #include <stdlib.h>
 #include <sysdolphin/baselib/random.h>
 #include <game/card_data.h>
+#include <game/effect.h>
 #include <game/light.h>
 #include <game/model.h>
 #include <game/pad.h>
 #include <game/sound_if.h>
 #include <game/unit_800A99F4.h>
 #include <game/unit_800060C8.h>
+#include <game/unit_800CFFBC.h>
 
 /*
  * .data: the stage geometry table (MapStageNode, 25 stages x 8 bases; a base with type 0xFF is an unused slot) and the blink alpha of the
