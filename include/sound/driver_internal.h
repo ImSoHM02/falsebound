@@ -68,8 +68,8 @@ void fn_800E16F0(void);
 int fn_800E03C8(u32 mask);
 int fn_800E059C(u32 mask);
 int fn_800E07A8(u32 mask);
-int fn_800E09D8(int group);
-int fn_800E164C(int flags);
+void fn_800E09D8(int group);
+int fn_800E164C(SndVoice* v, int cmd);          /* finish a fade command of a voice */
 void fn_800E2DA4(void);
 void* fn_800E24EC(void* d, const void* s, int n);
 

@@ -47,8 +47,8 @@ int fn_800DDD20(u16 id);
 int fn_800E00AC(int group, int bank);
 /* 0x800E0224: does this group hold a bank (the sound count at +0x544 of the group is != 0)? */
 int fn_800E0224(int group);
-/* 0x800E0248: stop every voice of the group and reset its state (a no-op for group >= 8). */
-void fn_800E0248(int group);
+/* 0x800E0248: stop every voice of the group and reset its state (returns 0 for group >= 8). */
+int fn_800E0248(int group);
 /*
  * 0x800E0A5C: fade the voices started by sound `id` (an 0x8nbb or 0x9nbb id: group n, sound bb): over `time` (at
  * least 5) the volume moves to `volume` (clamped to 0..0x7F). `flags` 0x8000 stops the voice when the fade ends,
@@ -60,7 +60,11 @@ int fn_800E0A5C(u16 id, int time, int volume, int flags);
  * already playing; the voice's volume is the group's volume scaled by the volume at +0x325B8. Returns 1 when the
  * sound plays. This is the one-shot (0x9nbb ids) path; fn_800E0E14 is its twin for the 0x8nbb ids (volume at +0x325B4).
  */
+#ifdef __cplusplus
+int fn_800E0F68(int group, u8 index); /* defined with a u8 parameter; the game's C caller passes an int (matched that way) */
+#else
 int fn_800E0F68(int group, int index);
+#endif
 /* 0x800E25F4: the command dispatcher: switch on (cmd & 0xF000), plays or controls sound `id`. */
 void fn_800E25F4(u16 id);
 /* 0x800E2758: have both pack headers (sd_intr/grp.pac, sd_strm/str.pac) been read yet? */

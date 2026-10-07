@@ -60,7 +60,9 @@ typedef struct SndSound {
     /* 0x08 */ u32 sample_rate;
     /* 0x0C */ u16 loop_flag;
     /* 0x0E */ u16 format;      /* AX address format: 0 ADPCM, 10 PCM16, 25 PCM8 */
-    /* 0x10 */ u8 pad10[0x0C];
+    /* 0x10 */ u32 loop_addr;   /* sample addresses in the bank's ARAM region (nibbles), added to the group base */
+    /* 0x14 */ u32 end_addr;
+    /* 0x18 */ u32 cur_addr;
     /* 0x1C */ u16 coef[16];    /* ADPCM coefficients */
     /* 0x3C */ u16 gain;
     /* 0x3E */ u16 pred_scale;
@@ -83,7 +85,9 @@ typedef struct SndStreamBank {
 } SndStreamBank;                /* size 0xE0 */
 
 typedef struct SndGroupBank {
-    /* 0x00 */ u8 header[0x20];
+    /* 0x00 */ u32 f00;
+    /* 0x04 */ s32 count;      /* number of sounds in the bank, 0 = no bank loaded */
+    /* 0x08 */ u8 header[0x18];
     /* 0x20 */ SndSound sound[256];
 } SndGroupBank;                 /* size 0x6020 */
 
@@ -154,9 +158,9 @@ typedef struct SndStream {
 /* A one-shot sound group (0x68 bytes). */
 typedef struct SndGroup {
     /* 0x00 */ u32 flags;      /* 0x7F0: busy bits */
-    /* 0x04 */ u32 f04;
-    /* 0x08 */ u32 f08;
-    /* 0x0C */ u32 f0C;
+    /* 0x04 */ s32 entry;     /* DVD entry number of grp.pac, -1 none */
+    /* 0x08 */ s32 bank;       /* index of the loaded bank in grp.pac, -1 none */
+    /* 0x0C */ u32 aram_base;  /* start of the bank's ARAM region (in samples units: ARAM base + offset) */
     /* 0x10 */ s32 aram_size;
     /* 0x14 */ SndFade fade[3];
 } SndGroup;                    /* size 0x68 */
@@ -177,6 +181,13 @@ typedef struct SndStreamReq {
     /* 0x28 */ u32 mask;
     /* 0x2C */ u32 pending;
 } SndStreamReq;                /* size 0x30 */
+
+/* A queued group bank load (0xC bytes). */
+typedef struct SndGroupReq {
+    /* 0x0 */ s32 group;
+    /* 0x4 */ s32 entry;   /* DVD entry number of grp.pac */
+    /* 0x8 */ u32 offset;  /* where the bank sits in grp.pac (an entry of the header table) */
+} SndGroupReq;             /* size 0xC */
 
 /* An event for the host (0x14 bytes). */
 typedef struct SndEvent {
@@ -211,7 +222,8 @@ typedef struct SndState {
     /* 0x32440 */ u32 f32440;
     /* 0x32444 */ u32 f32444;
     /* 0x32448 */ u32 f32448;
-    /* 0x3244C */ u8 pad3244C[0x15C];
+    /* 0x3244C */ SndGroupReq greq[16];  /* pending bank loads (head f32440, tail f32444, busy f32448) */
+    /* 0x3250C */ u8 pad3250C[0x9C];
     /* 0x325A8 */ u32 aram_chunk;
     /* 0x325AC */ s32 f325AC;
     /* 0x325B0 */ s32 f325B0;
@@ -238,6 +250,9 @@ typedef struct SndReqRow { u8 pad[0x32064]; SndStreamReq r; } SndReqRow;
 typedef struct SndEventRow { u8 pad[0x32184]; SndEvent e; } SndEventRow;
 /* The same view starting at g_sd + 0x30000 (the address is formed as base + i * stride + 0x30000). */
 typedef struct SndVoiceTail { u8 pad[0x640]; SndVoice v; } SndVoiceTail;
+typedef struct SndBankRow { u8 pad[0x540]; SndGroupBank b; } SndBankRow;
+typedef struct SndGroupTail { u8 pad[0x1C08]; SndGroup g; } SndGroupTail;
+typedef struct SndGreqTail { u8 pad[0x244C]; SndGroupReq r; } SndGreqTail;
 #define SND_TAIL(T, i, stride) ((T*)((char*)g_sd + 0x30000 + (i) * (stride)))
 #define SND_ROW(T, i, stride) ((T*)((char*)g_sd + (i) * (stride)))
 

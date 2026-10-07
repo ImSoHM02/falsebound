@@ -1,0 +1,539 @@
+// Konami sound driver, unit 3: 0x800E00AC-0x800E16C0 (docs/sound-splits.md).
+// One-shot sound groups (banks of grp.pac): loading, pause/resume, stop, fades and starting a sound.
+// Written in descending address order (-inline deferred,auto emits functions in reverse source order).
+#include <sound/driver_internal.h>
+
+extern u32 lbl_802841A0[]; /* the group header read from grp.pac (offset table), defined by the init unit */
+
+extern "C" {
+
+// 0x800E164C: finish a fade command of a voice: 0x1000 clears the fade flag, 0x8000 stops the voice
+int fn_800E164C(SndVoice* v, int cmd)
+{
+    v->vol_delta = 0;
+    switch (cmd) {
+    case 0x1000:
+        v->state &= ~0x1000;
+        break;
+    case 0x8000:
+        v->state &= ~0x8000;
+        fn_800DBBA4(v);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+// 0x800E1430: make room for a new voice of sound `slot` of group `group`
+void fn_800E1430(int group, int slot)
+{
+    int victim;
+    int total;
+    int busy;
+    int i;
+    u32 age;
+    u32 prio;
+    int done;
+    int id;
+
+    age = 0;
+    prio = 0x1E;
+    done = 0;
+    id = g_sd->group_bank[group].sound[slot].f4A;
+    if (id > 0) {
+        for (i = 0; i < 64; i++) {
+            SndVoice* v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
+            if (v->owner == group && v->f18 == id) {
+                if ((v->flags & SND_VF_GROUP) && (v->flags & 0x60000)) {
+                    fn_800DBBA4(v);
+                }
+            }
+        }
+    }
+    while (done == 0) {
+        total = 0;
+        busy = 0;
+        for (i = 0; i < 64; i++) {
+            SndVoiceTail* b = SND_TAIL(SndVoiceTail, i, 0x40);
+            if (b->v.flags != 0) {
+                total++;
+                if ((b->v.flags & SND_VF_GROUP) && (b->v.flags & 0x60000)) {
+                    busy++;
+                    if (prio > b->v.vpb->priority) {
+                        age = b->v.age;
+                        victim = i;
+                        prio = b->v.vpb->priority;
+                    } else if (prio == b->v.vpb->priority) {
+                        if (age <= b->v.age) {
+                            victim = i;
+                            age = b->v.age;
+                        }
+                    }
+                }
+            }
+        }
+        if (busy >= g_sd->f325B0 || total >= 0x40) {
+            fn_800DBDB0(&g_sd->voice[victim]);
+            if (--busy < g_sd->f325B0 || --total < 0x40) {
+                done = 1;
+            }
+        } else {
+            done = 1;
+        }
+    }
+}
+
+// 0x800E115C: start sound `slot` of group `group` on a free voice; returns 0 when no voice is free
+int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, int ve_vol, u16 vol, u16 pan)
+{
+    SndSound* snd;
+    SndVoice* v;
+    AXVPB* vp;
+    int vi;
+    u32 base;
+    u32 loop;
+    u32 end;
+    u32 cur;
+    u16 lf;
+    u32 ratio;
+    int mv;
+    int pn;
+    u16* adpcm;
+
+    fn_800E1430(group, slot);
+    snd = &g_sd->group_bank[group].sound[slot];
+    vi = fn_800DBE44(snd->priority);
+    if (vi == -1) {
+        return 0;
+    }
+    v = &g_sd->voice[vi];
+    v->flags = flags;
+    v->state = 0;
+    v->age = 0;
+    v->owner = group;
+    v->slot = slot;
+    v->f18 = snd->f4A;
+    if (vol == 0xFFFF) {
+        vol = snd->volume;
+    }
+    v->mix_vol = vol;
+    v->span = 0;
+    v->vol = 0x7F;
+    v->vol_delta = 0;
+    v->f38 = f38;
+    v->f3C = f3C;
+    if (g_sd->stereo != 0) {
+        if (pan == 0xFFFF) {
+            pan = snd->pan;
+        }
+        v->pan = pan;
+    } else {
+        v->pan = 0x40;
+    }
+    vp = v->vpb;
+    base = g_sd->group[group].aram_base * 2;
+    lf = snd->loop_flag;
+    if (lf != 0) {
+        loop = base + snd->loop_addr;
+    } else {
+        loop = snd->loop_addr + g_sd->aram_chunk * 2;
+    }
+    end = base + snd->end_addr;
+    cur = base + snd->cur_addr;
+    mv = v->mix_vol;
+    pn = v->pan;
+    vp->pb.addr.loopFlag = lf;
+    vp->pb.addr.format = snd->format;
+    vp->pb.addr.loopAddressHi = loop >> 16;
+    vp->pb.addr.loopAddressLo = loop;
+    vp->pb.addr.endAddressHi = end >> 16;
+    vp->pb.addr.endAddressLo = end;
+    vp->pb.addr.currentAddressHi = cur >> 16;
+    vp->pb.addr.currentAddressLo = cur;
+    ratio = (snd->sample_rate << 16) / 32000;
+    vp->pb.src.ratioHi = ratio >> 16;
+    vp->pb.src.ratioLo = ratio;
+    vp->pb.src.currentAddressFrac = 0;
+    vp->pb.src.last_samples[0] = 0;
+    vp->pb.src.last_samples[1] = 0;
+    vp->pb.src.last_samples[2] = 0;
+    vp->pb.src.last_samples[3] = 0;
+    vp->pb.type = 0;
+    adpcm = (u16*)fn_800E24EC(vp->pb.adpcm.a, snd->coef, 0x10);
+    vp->pb.adpcm.gain = snd->gain;
+    vp->pb.adpcm.pred_scale = snd->pred_scale;
+    vp->pb.adpcm.yn1 = snd->yn1;
+    vp->pb.adpcm.yn2 = snd->yn2;
+    vp->pb.adpcmLoop.loop_pred_scale = snd->loop_pred_scale;
+    vp->pb.adpcmLoop.loop_yn1 = snd->loop_yn1;
+    vp->pb.adpcmLoop.loop_yn2 = snd->loop_yn2;
+    vp->pb.mix.vL = ((mv * (0x80 - pn)) & 0x3FFF) << 2;
+    vp->pb.mix.vDeltaL = 0;
+    vp->pb.mix.vR = ((mv * pn) & 0x3FFF) << 2;
+    vp->pb.mix.vDeltaR = 0;
+    vp->pb.mix.vAuxAL = 0;
+    vp->pb.mix.vDeltaAuxAL = 0;
+    vp->pb.mix.vAuxAR = 0;
+    vp->pb.mix.vDeltaAuxAR = 0;
+    vp->pb.mix.vAuxBL = 0;
+    vp->pb.mix.vDeltaAuxBL = 0;
+    vp->pb.mix.vAuxBR = 0;
+    vp->pb.mix.vDeltaAuxBR = 0;
+    vp->pb.mix.vAuxBS = 0;
+    vp->pb.mix.vDeltaAuxBS = 0;
+    vp->pb.mix.vS = 0;
+    vp->pb.mix.vDeltaS = 0;
+    vp->pb.mix.vAuxAS = 0;
+    vp->pb.mix.vDeltaAuxAS = 0;
+    vp->pb.ve.currentVolume = ve_vol;
+    vp->pb.ve.currentDelta = 0;
+    vp->pb.mixerCtrl = 0x33;
+    vp->pb.state = 1;
+    v->vpb->sync = 0x16121E;
+    return 1;
+}
+
+// 0x800E10BC: can sound `slot` of group `group` play? Starts it (fn_800E115C) when it is an ADPCM sound
+int fn_800E10BC(int group, int slot, u32 flags, int f3C, u16 f38, int ve_vol, u16 vol, u16 pan)
+{
+    SndBankRow* gb = SND_ROW(SndBankRow, group, 0x6020);
+    u16 fmt;
+
+    if (slot >= gb->b.count || slot < 0) {
+        return 0;
+    }
+    if (group > 8) {
+        return 0;
+    }
+    fmt = gb->b.sound[slot].format;
+    if (fmt == 0) {
+        if (fn_800E115C(group, slot, flags, f3C, f38, ve_vol, vol, pan) == 0) {
+            return 0;
+        }
+    } else if (fmt == 25 || fmt == 10) {
+        return 0;
+    }
+    return 1;
+}
+// 0x800E0F68: play sound `slot` of group `group` as a one-shot (volume class A)
+int fn_800E0F68(int group, u8 slot)
+{
+    int en = OSDisableInterrupts();
+    SndState* sd = g_sd;
+    int a;
+    int ok;
+    u16 vol;
+
+    a = (sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
+    vol = fn_800E16C0(sd->group[group].fade[1].cur) * a / 1024;
+    ok = fn_800E10BC(group, slot, 0x10220000, 0, 0, vol, 0xFFFF, 0xFFFF);
+    OSRestoreInterrupts(en);
+    return ok;
+}
+
+// 0x800E0E14: play sound `slot` of group `group` (volume class B)
+int fn_800E0E14(int group, u8 slot)
+{
+    int en = OSDisableInterrupts();
+    SndState* sd = g_sd;
+    int a;
+    int ok;
+    u16 vol;
+
+    a = (sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
+    vol = fn_800E16C0(sd->group[group].fade[1].cur) * a / 1024;
+    ok = fn_800E10BC(group, slot, 0x10210000, 0, 0, vol, 0xFFFF, 0xFFFF);
+    OSRestoreInterrupts(en);
+    return ok;
+}// Fade command for one voice (inlined into fn_800E0C4C; a static helper in the original too): clamp the target volume and
+// the time, set up the ramp and finish it at once when it needs no steps
+static int snd_voice_fade(SndVoice* v, int time, int volume, int cmd)
+{
+    int r = 1;
+    cmd &= 0x9000;
+    if (cmd) {
+        if (volume < 0) {
+            volume = 0;
+        }
+        if (volume > 0x7F) {
+            volume = 0x7F;
+        }
+        if (time < 5) {
+            time = 5;
+        }
+        v->state &= ~0x9000;
+        v->state |= cmd;
+        v->vol_target = volume;
+        v->vol_fixed = v->vol << 16;
+        v->vol_delta = ((volume - v->vol) << 16) / (time / 5);
+        if (v->vol_delta == 0) {
+            r = fn_800E164C(v, cmd);
+        }
+    } else {
+        r = 0;
+    }
+    return r;
+}
+
+// 0x800E0C4C: start a volume fade (cmd 0x1000 / 0x8000) of the voices of sound `slot` of group `group`
+int fn_800E0C4C(int group, u8 slot, int time, int volume, int cmd)
+{
+    int en = OSDisableInterrupts();
+    int ok = 1;
+    int i;
+
+    for (i = 0; i < 64; i++) {
+        SndVoice* v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
+        u32 fl = v->flags;
+        if (fl != 0 && v->slot == slot && v->owner == group && (fl & SND_VF_GROUP_MASK) && !(v->state & 1)) {
+            if (snd_voice_fade(v, time, volume, cmd) == 0) {
+                ok = 0;
+            }
+        }
+    }
+    OSRestoreInterrupts(en);
+    return ok;
+}
+
+// 0x800E0A5C: the same for sound id `id` (an 0x8nbb / 0x9nbb id: group n, sound bb)
+int fn_800E0A5C(u16 id, int time, int volume, int cmd)
+{
+    int en = OSDisableInterrupts();
+    int ok;
+
+    if (id <= 0x7FFF) {
+        ok = 0;
+    } else {
+        ok = fn_800E0C4C((id >> 8) & 0xF, id, time, volume, cmd);
+    }
+    OSRestoreInterrupts(en);
+    return ok;
+}
+
+// 0x800E09D8: stop
+void fn_800E09D8(int group)
+{
+    int i;
+    int en;
+
+    en = OSDisableInterrupts();
+    for (i = 0; i < 64; i++) {
+        SndVoice* v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
+        if (v->flags & SND_VF_GROUP_MASK) {
+            if (v->owner == group) {
+                fn_800DBBA4(v);
+            }
+        }
+    }
+    OSRestoreInterrupts(en);
+}
+
+// 0x800E07A8: pause the selected groups (flag 0x10, a pause that can be undone by the scripts)
+int fn_800E07A8(u32 mask)
+{
+    int en = OSDisableInterrupts();
+    int i;
+    int j;
+
+    if (mask == -1) {
+        mask = 0;
+        for (i = 7; i >= 0; i--) {
+            mask <<= 1;
+            if (g_sd->group_bank[i].count != 0) {
+                mask |= 1;
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if ((mask & 1) && g_sd->group_bank[i].count != 0) {
+            SndGroup* gr = &g_sd->group[i];
+            gr->flags |= 0x10;
+            for (j = 0; j < 64; j++) {
+                SndVoice* v = &g_sd->voice[j];
+                if (v->owner == i && (v->flags & SND_VF_GROUP_MASK)) {
+                    v->state |= 0x10;
+                    v->vpb->pb.state = 0;
+                    v->vpb->sync |= 4;
+                }
+            }
+        }
+        mask >>= 1;
+    }
+    OSRestoreInterrupts(en);
+    return 1;
+}
+
+// 0x800E059C: pause the selected groups (flag 0x200, the driver's own pause)
+int fn_800E059C(u32 mask)
+{
+    int i;
+    int j;
+
+    if (mask == -1) {
+        mask = 0;
+        for (i = 7; i >= 0; i--) {
+            mask <<= 1;
+            if (g_sd->group_bank[i].count != 0) {
+                mask |= 1;
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if ((mask & 1) && g_sd->group_bank[i].count != 0) {
+            SndGroup* gr = &g_sd->group[i];
+            gr->flags |= 0x200;
+            for (j = 0; j < 64; j++) {
+                SndVoice* v = &g_sd->voice[j];
+                if (v->owner == i && (v->flags & SND_VF_GROUP_MASK)) {
+                    v->state |= 0x200;
+                    v->vpb->pb.state = 0;
+                    v->vpb->sync |= 4;
+                }
+            }
+        }
+        mask >>= 1;
+    }
+    return 1;
+}
+
+// 0x800E03C8: resume
+int fn_800E03C8(u32 mask)
+{
+    int i;
+    int g;
+    int j;
+
+    if (mask == -1) {
+        mask = 0;
+        for (i = 7; i >= 0; i--) {
+            mask <<= 1;
+            if (g_sd->group[i].flags & 0x200) {
+                mask |= 1;
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if ((mask & 1) && g_sd->group_bank[i].count != 0) {
+            SndGroup* gr = &g_sd->group[i];
+            gr->flags &= ~0x200;
+            for (j = 0; j < 64; j++) {
+                SndVoice* v = &g_sd->voice[j];
+                if (v->owner == i && (v->flags & SND_VF_GROUP_MASK)) {
+                    v->state &= ~0x200;
+                    v->vpb->pb.state = 1;
+                    v->vpb->sync |= 4;
+                }
+            }
+        }
+        mask >>= 1;
+    }
+    return 1;
+}
+
+// 0x800E0360: place group `group` at ARAM offset `offset` (relative to the AR base address), `size` bytes
+int fn_800E0360(int group, int offset, int size)
+{
+    SndGroup* gr = &g_sd->group[group];
+
+    gr->aram_base = offset + ARGetBaseAddress();
+    gr->aram_size = size;
+    return gr->aram_base;
+}
+
+// 0x800E0248: stop
+int fn_800E0248(int group)
+{
+    SndGroup* gr = &g_sd->group[group];
+    int en;
+    int i;
+
+    en = OSDisableInterrupts();
+    if (group < 8) {
+        g_sd->group_bank[group].count = 0;
+        for (i = 0; i < 64; i++) {
+            SndVoice* v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
+            if (v->flags & SND_VF_GROUP_MASK) {
+                if (v->owner == group) {
+                    fn_800DBBA4(v);
+                }
+            }
+        }
+        gr->flags = 0;
+        gr->entry = -1;
+        gr->bank = -1;
+        gr->fade[0].cmd = 0;
+        gr->fade[0].cur = 0x7F;
+        gr->fade[0].delta = 0;
+        gr->fade[0].timer = 0;
+        gr->fade[0].mode = 0;
+        gr->fade[1].cmd = 0;
+        gr->fade[1].cur = 0x7F;
+        gr->fade[1].delta = 0;
+        gr->fade[1].timer = 0;
+        gr->fade[1].mode = 0;
+        gr->fade[2].cmd = 0;
+        gr->fade[2].cur = 0x7F;
+        gr->fade[2].delta = 0;
+        gr->fade[2].timer = 0;
+        gr->fade[2].mode = 0;
+        i = 1;
+    } else {
+        i = 0;
+    }
+    OSRestoreInterrupts(en);
+    return i;
+}
+
+// 0x800E0224: does group `group` hold a bank?
+int fn_800E0224(int group)
+{
+    return g_sd->group_bank[group].count != 0;
+}
+
+// 0x800E00AC: queue the load of bank `bank` of grp.pac into group `group`; returns 1 when it is (or will be) loaded
+int fn_800E00AC(int group, int bank)
+{
+    SndGroup* gr = &g_sd->group[group];
+    u32 head = g_sd->f32440;
+    u32 tail = g_sd->f32444;
+    u32 next = (tail + 1) & 0xF;
+    int cur;
+
+    gr->flags = 0;
+    gr->fade[0].cmd = 0;
+    gr->fade[0].cur = 0x7F;
+    gr->fade[0].delta = 0;
+    gr->fade[0].timer = 0;
+    gr->fade[1].cmd = 0;
+    gr->fade[1].cur = 0x7F;
+    gr->fade[1].delta = 0;
+    gr->fade[1].timer = 0;
+    gr->fade[2].cmd = 0;
+    gr->fade[2].cur = 0x7F;
+    gr->fade[2].delta = 0;
+    gr->fade[2].timer = 0;
+    if (g_sd->group_bank[group].count != 0) {
+        cur = g_sd->group[group].bank;
+    } else {
+        cur = -1;
+    }
+    if (bank == cur) {
+        return 1;
+    }
+    if (head == next) {
+        return 0;
+    }
+    g_sd->group_bank[group].count = 0;
+    gr->bank = bank;
+    gr->entry = fn_800DC054("/sd_intr/", "grp.pac");
+    SND_TAIL(SndGreqTail, tail, 0xC)->r.offset = lbl_802841A0[bank];
+    SND_TAIL(SndGreqTail, tail, 0xC)->r.entry = gr->entry;
+    if (gr->entry == -1) {
+        return 0;
+    }
+    SND_TAIL(SndGreqTail, tail, 0xC)->r.group = group;
+    g_sd->f32444 = next;
+    return 1;
+}
+}
