@@ -57,10 +57,33 @@ typedef struct SceneCamera {
     /* 0x04 */ HSD_CameraAnim** anim DAT_TERMINATED(0);   /* NULL terminated, one per animation set (fn_80098520) */
 } SceneCamera;
 
-/* The "scene_data" public symbol of a model archive (HSD_ArchiveGetPublicAddress(archive, "scene_data")). */
+/*
+ * One light set of the archive: the light descriptions (a chain) and an animation list. Archive-resident (PC port
+ * rule 4); nothing in the game reads it, the port's archive loader converts it for completeness. 83 of the 1,277
+ * light sets on the disc have an animation list, whose type has not been worked out.
+ */
+typedef struct SceneLightSet {
+    /* 0x00 */ HSD_LightDesc* light;
+    /* 0x04 */ void* anim DAT_UNTYPED;
+} SceneLightSet;
+
+/* The archive's fog: the fog description and an animation list (10 of the 41 fogs on the disc have one, untyped). */
+typedef struct SceneFogSet {
+    /* 0x00 */ HSD_FogDesc* fog;
+    /* 0x04 */ void* anim DAT_UNTYPED;
+} SceneFogSet;
+
+/*
+ * The "scene_data" public symbol of a model archive (HSD_ArchiveGetPublicAddress(archive, "scene_data")): four root
+ * pointers in all 601 archives on the disc. The game's code reads `models` and `camera` only; `lights` and `fog` are
+ * declared so that the archive loader of the PC port can account for every relocation (docs/game-structs.md 4.16).
+ * Archive-resident: the struct is 0x10 bytes in the file (PC port rule 3).
+ */
 typedef struct SceneData {
     /* 0x00 */ ModelSetDesc** models DAT_TERMINATED(0); /* NULL terminated, one entry per joint tree set */
     /* 0x04 */ SceneCamera* camera;   /* NULL when the archive has no camera */
+    /* 0x08 */ SceneLightSet** lights DAT_TERMINATED(0); /* NULL terminated array of light sets */
+    /* 0x0C */ SceneFogSet* fog;      /* NULL when the archive has no fog */
 } SceneData;
 
 /* Playback state of one animation channel of a model (two per slot). */
