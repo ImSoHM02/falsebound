@@ -68,6 +68,17 @@
 #define MAPMODE_ENGAGE 9
 #define MAPMODE_DEBUG 0x3E7
 
+/* One base of the static stage geometry table (lbl_80181540[25][8] in .data, 0x10 bytes each) that fn_8001AAF0 copies into the nodes. */
+typedef struct MapStageNode {
+    /* 0x00 */ f32 x;              /* the node gets 2.0 * x and 2.0 * z */
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
+    /* 0x0C */ u8 radius;          /* MapNode.radius */
+    /* 0x0D */ u8 type;            /* MapNode.type, 0xFF = unused slot */
+    /* 0x0E */ s16 heading;        /* MapNode.unkC */
+} MapStageNode;                    /* size 0x10 */
+GAME_STATIC_ASSERT(assert_sizeof_MapStageNode, sizeof(MapStageNode) == 0x10);
+
 /*
  * A base ("node": town, fort or camp), the 0x34 byte record built by
  * fn_8001AAF0 for each of the 8 bases of the mission: geometry comes from the
@@ -586,7 +597,9 @@ typedef struct MissionScript {
     /* 0x09C */ u16 win_msg[3];       /* message ids of the victory conditions, 0xFFFF = unused (fn_80014D94) */
     /* 0x0A2 */ u16 lose_msg[3];      /* the defeat conditions */
     /* 0x0A8 */ ScriptPlacement placement[MAP_SIDES * MAP_UNITS_PER_SIDE];
-    /* 0x128 */ u8 pad128[8];
+    /* 0x128 */ u8 pad128[2];
+    /* 0x12A */ u16 start_cmd;        /* byte offset of the first command that runs (fn_8002B7C8 converts it to a command index) */
+    /* 0x12C */ u8 pad12C[4];
     /* 0x130 */ ScriptCmd cmd[0x400];
 } MissionScript;                    /* size 0x4130 */
 GAME_STATIC_ASSERT(assert_sizeof_ScriptNode, sizeof(ScriptNode) == 0x11);

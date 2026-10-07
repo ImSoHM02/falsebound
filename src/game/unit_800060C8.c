@@ -59,6 +59,144 @@ double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Starts the map scene's mission: sets up the script context (start command, mission clock from the script header, facility prices),
+ * builds the bases and units, shows their models and initialises the unit rings. */
+void fn_8001AE84(void)
+{
+    HubScript* ctx = fn_8002F1CC();
+    MissionScript* script = fn_8002B848();
+    int s;
+    int i;
+    int k;
+
+    ctx->entry_b = fn_8002B7C8(script->start_cmd);
+    ctx->mode = 3;
+    ctx->sp = 0;
+    ctx->pc = ctx->entry_b - 3;
+    ctx->cmd = (HubCmd*) fn_8002B818(ctx->pc);
+    fn_800A6D98(fn_800A6DAC() | 1);
+    for (k = 0; k < 16; k++) {
+        ctx->flag[k] = 0;
+    }
+    g_map.day = script->header.start_day;
+    g_map.hour = script->header.start_hour;
+    g_map.minute = script->header.start_minute;
+    g_map.second = 0;
+    g_map.end_day = script->header.end_day;
+    g_map.end_hour = script->header.end_hour;
+    g_map.end_minute = script->header.end_minute;
+    g_map.unk36[0] = script->header.value10[0] * 10;
+    g_map.unk36[1] = script->header.value10[1] * 10;
+    g_map.unk36[2] = script->header.value10[2] * 10;
+    g_map.unk36[3] = script->header.value10[3] * 10;
+    g_map.unk36[4] = script->header.value10[4] * 10;
+    g_map.unk36[5] = script->header.value10[5] * 10;
+    g_map.unk36[6] = script->header.value10[6] * 10;
+    fn_8001AAF0();
+    fn_8001A27C();
+    for (s = 0; s < 3; s++) {
+        for (i = 0; i < 8; i++) {
+            if (s == 2) {
+                fn_80096FB8(i + 0x1E, 1);
+                fn_80095C74(i + 0x1E, (Vec*) &g_map_units[2][i].x);
+                fn_80095B90(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+            } else if (TestBit(g_map_units[s][i].flags, 0)) {
+                fn_80096FB8(s * 8 + i, 1);
+                fn_80095C74(s * 8 + i, (Vec*) &g_map_units[s][i].x);
+                g_map_units[s][i].heading = atan2(g_map_units[s][i].vel_x, g_map_units[s][i].vel_z);
+                fn_80095B90(s * 8 + i, (Vec*) &g_map_units[s][i].unk38);
+            } else {
+                fn_80096FB8(s * 8 + i, 0);
+            }
+        }
+    }
+    fn_800164C0();
+}
+
+/* Builds the eight base records of the mission from the static stage geometry and the node records of the script: position, owner, kind,
+ * facilities, price, whether the event fires, the three skills on sale. Also finds the two headquarters. */
+void fn_8001AAF0(void)
+{
+    MissionScript* script = fn_8002B848();
+    MapScene* g = &g_map;
+    MapStageNode* row;
+    ScriptNode* sn;
+    const SkillDef* sk;
+    int i;
+    int k;
+
+    g_map.player_node_mask = 0;
+    for (i = 0; i < 8; i++) {
+        row = &lbl_80181540[g->stage][i];
+        sn = &script->node[i];
+        g_map_nodes.node[i].z = 2.0f * row->z;
+        g_map_nodes.node[i].x = 2.0f * row->x;
+        g_map_nodes.node[i].y = row->y;
+        g_map_nodes.node[i].radius = row->radius;
+        g_map_nodes.node[i].unkC = row->heading;
+        g_map_nodes.node[i].type = row->type;
+        g_map_nodes.node[i].owner = sn->owner;
+        if (g_map_nodes.node[i].owner == 0) {
+            g->player_node_mask |= 1 << i;
+        }
+        g_map_nodes.node[i].unk11 = sn->unk1;
+        g_map_nodes.node[i].kind = sn->kind;
+        g_map_nodes.node[i].facility_a = sn->facility_a;
+        g_map_nodes.node[i].facility_b = sn->facility_b;
+        if (g_map_nodes.node[i].facility_a == 0xFF) {
+            g_map_nodes.node[i].facility_a = 0;
+        }
+        if (g_map_nodes.node[i].facility_b == 0xFF) {
+            g_map_nodes.node[i].facility_b = 0;
+        }
+        if (g_map_nodes.node[i].facility_a == 1 || g_map_nodes.node[i].facility_a == 2) {
+            g_map_nodes.node[i].timer[0] = 0;
+        }
+        if (g_map_nodes.node[i].facility_b == 1 || g_map_nodes.node[i].facility_b == 2) {
+            g_map_nodes.node[i].timer[1] = 0;
+        }
+        g_map_nodes.node[i].garrison[0] = 0xFF;
+        g_map_nodes.node[i].garrison[1] = 0xFF;
+        g_map_nodes.node[i].garrison[2] = 0xFF;
+        g_map_nodes.node[i].garrison[3] = 0xFF;
+        g_map_nodes.node[i].garrison[4] = 0xFF;
+        g_map_nodes.node[i].garrison[5] = 0xFF;
+        g_map_nodes.node[i].garrison[6] = 0xFF;
+        g_map_nodes.node[i].garrison[7] = 0xFF;
+        g_map_nodes.node[i].garrison_count = 0;
+        g_map_nodes.node[i].value = sn->value10 * 10;
+        g_map_nodes.node[i].unk24 = sn->unk6;
+        g_map_nodes.node[i].chance = sn->chance;
+        if (g_map_nodes.node[i].facility_a == 6 || g_map_nodes.node[i].facility_b == 6
+            || HSD_Rand() % 101 <= g_map_nodes.node[i].chance) {
+            g_map_nodes.node[i].event = 1;
+        } else {
+            g_map_nodes.node[i].event = 0;
+        }
+        for (k = 0; k < 3; k++) {
+            g_map_nodes.node[i].shop[k].skill = sn->shop[k];
+            g_map_nodes.node[i].shop[k].state = 0xFF;
+            sk = fn_800A5660(g_map_nodes.node[i].shop[k].skill);
+            if (sk != NULL) {
+                g_map_nodes.node[i].shop[k].price = sk->price;
+            } else {
+                g_map_nodes.node[i].shop[k].price = 0;
+            }
+        }
+    }
+    g->hq_player = 0xFF;
+    g->hq_enemy = 0xFF;
+    for (i = 0; i < 8; i++) {
+        if (g_map_nodes.node[i].kind == 1) {
+            if (g_map_nodes.node[i].owner == 0) {
+                g->hq_player = i;
+            } else if (g_map_nodes.node[i].owner == 1) {
+                g->hq_enemy = i;
+            }
+        }
+    }
+}
+
 /* Builds the units and bases of the map from the mission script: clears all 24 map objects, sets up the eight bases from the node records,
  * then creates a unit for every live army slot of both sides, either garrisoned in a base or standing on the map at its start position
  * with the heading toward the map centre. Counts the units of each side into player_units and enemy_units. */

@@ -29,6 +29,7 @@
  */
 extern MapScene lbl_8018E280;
 extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
+extern MapStageNode lbl_80181540[25][8]; /* .data, 0x80181540 */
 extern MapNodes lbl_801958A8;
 extern MapCamera lbl_80195D2C;
 extern MapPadSnap lbl_80195DB0;
@@ -106,6 +107,8 @@ void fn_80018318(void);
 void fn_80018F50(void);
 void fn_80019AAC(void);
 void fn_8001A27C(void);
+void fn_8001AAF0(void);
+void fn_8001AE84(void);
 void fn_80019CE0(void);
 void fn_80019C14(u8 unit);
 int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx);
