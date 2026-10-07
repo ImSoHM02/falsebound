@@ -309,7 +309,9 @@ typedef struct MapScene {
     /* 0x786 */ u8 unk786[2];
     /* 0x788 */ s32 stat_x;        /* top-left corner of the status window */
     /* 0x78C */ s32 stat_y;
-    /* 0x790 */ u8 unk790[0x7A8 - 0x790];
+    /* 0x790 */ u8 unk790[4];
+    /* 0x794 */ s32 stat_prog;     /* how far the window has opened (the marshal page shows its rows past 0xBA, 0x108, 0x14C, 0x165, 0x166, 0x182) */
+    /* 0x798 */ u8 unk798[0x7A8 - 0x798];
     /* 0x7A8 */ Sprite2D stat_icon; /* affinity icon, tinted with the monster's three affinity values */
     /* 0x7E4 */ u8 unk7E4[0x8B4 - 0x7E4];
     /* 0x8B4 */ HudTrail stat_trail; /* ruled lines of the window */

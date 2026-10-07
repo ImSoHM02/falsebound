@@ -49,6 +49,101 @@ static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* The marshal status window: name, move kind, level and experience, the three point bars (battle, life, action,
+ * ten pips each) and the affinity icon and ability, each row appearing as stat_prog grows. */
+void fn_80011988(int alpha)
+{
+    MapScene* g = &g_map;
+    GXColor d = { 0x80, 0x80, 0x80, 0 };
+    GXColor c = { 0x80, 0x80, 0x80, 0 };
+    f32 ys[5];
+    ArmySlot* a;
+    int i;
+
+    c.a = d.a = alpha;
+    ys[0] = -240.0f + (f32) (g_map.stat_y + 0x2C);
+    ys[1] = -240.0f + (f32) (g_map.stat_y + 0x50);
+    ys[2] = -240.0f + (f32) (g_map.stat_y + 0xE2);
+    ys[3] = -240.0f + (f32) (g_map.stat_y + 0xE5);
+    ys[4] = -240.0f + (f32) (g_map.stat_y + 0xE8);
+    for (i = 0; i < 5; i++) {
+        g->stat_trail_pts[0].y = g->stat_trail_pts[1].y = ys[i];
+        if (ys[i] < 100.0f) {
+            fn_8002A048(&g->stat_trail);
+        }
+    }
+    fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 6, 0x18, &c, g_map_units[g->sel_side][g->sel_unit].id + 0x172);
+    fn_800ABB84(g_map_units[g->sel_side][g->sel_unit].move_kind + 0x44, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f,
+                alpha);
+    fn_800ABB84(0x3F, (f32) (g->stat_x + 0xDC), (f32) (g->stat_y + 0x18), 40.0f, 24.0f, alpha);
+    fn_800AC410(0, alpha, "%d", (f32) (g->stat_x + 0xF0), (f32) (g->stat_y + 0x10), 20.0f, 20.0f, 6.0f,
+                ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal.level);
+    if (g->stat_prog >= 0xBA) {
+        fn_800ABB84(0x40, (f32) (g->stat_x + 0x34), (f32) (g->stat_y + 0x3C), 48.0f, 24.0f, alpha);
+        fn_800AC410(0, alpha, "%d", (f32) (g->stat_x + 0x50), (f32) (g->stat_y + 0x34), 20.0f, 20.0f, 6.0f,
+                    ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal.exp);
+    }
+    if (g->stat_prog >= 0x108) {
+        fn_800AC410(0, alpha, "ＢＡＴＴＬＥ\x81\x7CＰ", (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0x58), 18.0f, 18.0f, 4.0f);
+        for (i = 0; i < 10; i++) {
+            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->stat_a) {
+                d.r = d.g = d.b = 0x80;
+            } else {
+                d.r = d.g = d.b = 0x40;
+            }
+            fn_800ABB5C(0x39, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0x20), (f32) (g->stat_y + i / 5 * 0x14 + 0x74), 20.0f,
+                        20.0f);
+        }
+    }
+    if (g->stat_prog >= 0x108) {
+        fn_800AC410(0, alpha, "ＬＩＦＥ\x81\x7CＰ", (f32) (g->stat_x + 0x96), (f32) (g->stat_y + 0x58), 18.0f, 18.0f, 4.0f);
+        for (i = 0; i < 10; i++) {
+            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->stat_b) {
+                d.r = d.g = d.b = 0x80;
+            } else {
+                d.r = d.g = d.b = 0x40;
+            }
+            fn_800ABB5C(0x34, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0xA2), (f32) (g->stat_y + i / 5 * 0x14 + 0x74), 20.0f,
+                        20.0f);
+        }
+    }
+    if (g->stat_prog >= 0x14C) {
+        fn_800AC410(0, alpha, "ＡＣＴＩＯＮ\x81\x7CＰ", (f32) (g->stat_x + 0x3C), (f32) (g->stat_y + 0x9C), 18.0f, 18.0f, 4.0f);
+        for (i = 0; i < 10; i++) {
+            if (i < ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->marshal_rec->stat_c) {
+                d.r = d.g = d.b = 0x80;
+            } else {
+                d.r = d.g = d.b = 0x40;
+            }
+            fn_800ABB5C(0x38, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0x48), (f32) (g->stat_y + i / 5 * 0x14 + 0xB8), 20.0f,
+                        20.0f);
+        }
+    }
+    if (g->stat_prog >= 0x166) {
+        a = (ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data;
+        g->stat_icon.color[0] = a->marshal.aff[0];
+        g->stat_icon.color[1] = a->marshal.aff[1];
+        g->stat_icon.color[2] = a->marshal.aff[2];
+        g->stat_icon.x = -320.0f + (f32) (g->stat_x + 0xCC);
+        g->stat_icon.y = -240.0f + (f32) (g->stat_y + 0xA8);
+        fn_8002B1D4(&g->stat_icon);
+    }
+    if (g->unk4 % 30 < 0xF) {
+        fn_8002CBC8(&g->stat_icon.color[3], 0x60, 2);
+    } else {
+        fn_8002CC58(&g->stat_icon.color[3], 0x80, 2);
+    }
+    if (g->stat_prog >= 0x165) {
+        fn_800AC410(0, alpha, "ＡＢＩＬＩＴＹ", (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f);
+    }
+    if (g->stat_prog >= 0x182) {
+        a = (ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data;
+        if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
+            fn_8002C8CC(g->stat_x + 8, g->stat_y + 0xF2, 0xB, 0x18, &c, a->marshal_def->ability + 0x29);
+        }
+    }
+}
+
 /* The monster status window: the move kind, name, the ability / battle arts / item page selected by stat_side,
  * and the numbers (level, experience, HP, attack, defence, energy, rating) with the affinity icon. */
 void fn_80010B28(int alpha)
