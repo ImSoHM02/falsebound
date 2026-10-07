@@ -108,6 +108,7 @@ GAME_STATIC_ASSERT(assert_CardMenu_mode, GAME_OFFSETOF(CardMenu, mode) == 0x1440
 GAME_STATIC_ASSERT(assert_CardMenu_unk1456, GAME_OFFSETOF(CardMenu, unk1456) == 0x1456);
 
 /* Constants the code reads out of .rodata: a table of u16 (0x8017A9E8) and the three point markers of fn_800C6A14 (0x8017AA14). */
+extern int (*lbl_8018CAD0[9])(const void*, const void*);
 extern const u16 lbl_8017A9E8[21];
 extern const Vec lbl_8017AA14[3];
 extern CardMenu lbl_801BFC00;
@@ -150,15 +151,18 @@ void fn_800C62EC(void);
 void fn_800C6714(void);
 int fn_800C6A14(int idx, u8 alpha);
 void fn_800C6D3C(void);
-int fn_800C7570(const u8* pa, const u8* pb);
-int fn_800C6E80(const u8* pa, const u8* pb);
-int fn_800C6FDC(const u8* pa, const u8* pb);
-int fn_800C70A0(const u8* pa, const u8* pb);
-int fn_800C715C(const u8* pa, const u8* pb);
-int fn_800C7218(const u8* pa, const u8* pb);
-int fn_800C72D4(const u8* pa, const u8* pb);
-int fn_800C7390(const u8* pa, const u8* pb);
-int fn_800C7484(const u8* pa, const u8* pb);
+int fn_800C7604(const void* pa, const void* pb);
+void fn_800C76D0(void);
+void fn_800C770C(int formation, int slot);
+int fn_800C7570(const void* pa, const void* pb);
+int fn_800C6E80(const void* pa, const void* pb);
+int fn_800C6FDC(const void* pa, const void* pb);
+int fn_800C70A0(const void* pa, const void* pb);
+int fn_800C715C(const void* pa, const void* pb);
+int fn_800C7218(const void* pa, const void* pb);
+int fn_800C72D4(const void* pa, const void* pb);
+int fn_800C7390(const void* pa, const void* pb);
+int fn_800C7484(const void* pa, const void* pb);
 int fn_800C80AC(int formation);
 
 #endif /* GAME_UNIT_800C204C_H */

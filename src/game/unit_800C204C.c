@@ -6,6 +6,7 @@
  * batch: 0x800C204C-0x800C4BF4). The functions are written in reverse address order.
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <game/asset_path.h>
 #include <game/card.h>
 #include <game/card_data.h>
@@ -22,6 +23,11 @@
 
 CardMenu lbl_801BFC00;
 
+/* Sort order comparators of the monster list (.data, 0x8018CAD0): the key shown in each of the three detail slots (CardMenu.unk1446) picks one. */
+int (*lbl_8018CAD0[9])(const void*, const void*) = {
+    fn_800C7570, fn_800C7484, fn_800C7390, fn_800C72D4, fn_800C7218, fn_800C715C, fn_800C70A0, fn_800C6FDC, fn_800C6E80,
+};
+
 #define CARD_ABS(x) ((x) >= 0 ? (x) : -(x))
 
 /* The first two objects of the unit's .rodata (0x8017A9E8, 0x2A bytes, and 0x8017AA14, 0x24 bytes; the first one is also the anchor the float pool is addressed from). */
@@ -31,10 +37,74 @@ const Vec lbl_8017AA14[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 
 /* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
 static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
 
-int fn_800C7570(const u8* pa, const u8* pb)
+void fn_800C770C(int formation, int slot)
 {
-    int b = *pb;
-    const MonsterDef* da = fn_800A58D4(*pa);
+    CardMenu* m = &lbl_801BFC00;
+    Formation* f = fn_800A6A88(m->side, formation);
+    f32 scale;
+    int mslot;
+    int model;
+
+    if (f == NULL || slot < 0 || slot >= 3) {
+        return;
+    }
+    scale = fn_800A571C(f->monster[slot]);
+    model = fn_800A5580(f->monster[slot]);
+    mslot = fn_800AE52C(0, slot);
+    if (model != fn_8009A29C(mslot)) {
+        fn_8009B414(mslot, model);
+    }
+    if (scale > 0.0f) {
+        f32 s = 20.0f / scale;
+        Vec v;
+
+        if (s > 1.0f) {
+            s = 1.0f;
+        }
+        v.z = s;
+        v.y = s;
+        v.x = s;
+        fn_80095A88(mslot, &v);
+    }
+    fn_80095C74(mslot, (Vec*) &lbl_8017AA14[slot]);
+}
+
+void fn_800C76D0(void)
+{
+    qsort(lbl_801BFC00.list, ROSTER_COUNT, 1, fn_800C7604);
+}
+
+int fn_800C7604(const void* pa, const void* pb)
+{
+    CardMenu* m = &lbl_801BFC00;
+    int i;
+    int r = 0;
+
+    for (i = 0; i < 3; i++) {
+        if (i != 0) {
+            int j;
+
+            for (j = 0; j < i; j++) {
+                if (m->unk1446[i] == m->unk1446[j]) {
+                    break;
+                }
+            }
+            if (j < i) {
+                continue;
+            }
+        }
+        r = lbl_8018CAD0[m->unk1446[i]](pa, pb);
+        if (r != 0) {
+            break;
+        }
+    }
+    return r;
+}
+
+int fn_800C7570(const void* pa, const void* pb)
+{
+    int b = *(const u8*) pb;
+    const MonsterDef* da = fn_800A58D4(*(const u8*) pa);
     const MonsterDef* db = fn_800A58D4(b);
     int ka;
     int kb;
@@ -55,11 +125,11 @@ int fn_800C7570(const u8* pa, const u8* pb)
     return ka < kb ? -1 : 0;
 }
 
-int fn_800C7484(const u8* pa, const u8* pb)
+int fn_800C7484(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
-    int a = *pa;
-    int b = *pb;
+    int a = *(const u8*) pa;
+    int b = *(const u8*) pb;
     const MonsterDef* da = fn_800A58D4(a);
     const MonsterDef* db = fn_800A58D4(b);
     int ok = 0;
@@ -89,11 +159,11 @@ int fn_800C7484(const u8* pa, const u8* pb)
     return ka < kb ? -1 : 0;
 }
 
-int fn_800C7390(const u8* pa, const u8* pb)
+int fn_800C7390(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
-    int a = *pa;
-    int b = *pb;
+    int a = *(const u8*) pa;
+    int b = *(const u8*) pb;
     const MonsterDef* da = fn_800A58D4(a);
     const MonsterDef* db = fn_800A58D4(b);
     int ok = 0;
@@ -123,12 +193,12 @@ int fn_800C7390(const u8* pa, const u8* pb)
     return ka < kb ? -1 : 0;
 }
 
-int fn_800C72D4(const u8* pa, const u8* pb)
+int fn_800C72D4(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
-    int a = *pa;
+    int a = *(const u8*) pa;
     MonsterStats* sa = &m->stats[a];
-    int b = *pb;
+    int b = *(const u8*) pb;
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -149,12 +219,12 @@ int fn_800C72D4(const u8* pa, const u8* pb)
     return ka < kb ? -1 : 0;
 }
 
-int fn_800C7218(const u8* pa, const u8* pb)
+int fn_800C7218(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
-    int a = *pa;
+    int a = *(const u8*) pa;
     MonsterStats* sa = &m->stats[a];
-    int b = *pb;
+    int b = *(const u8*) pb;
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -175,12 +245,12 @@ int fn_800C7218(const u8* pa, const u8* pb)
     return ka > kb ? -1 : 0;
 }
 
-int fn_800C715C(const u8* pa, const u8* pb)
+int fn_800C715C(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
-    int a = *pa;
+    int a = *(const u8*) pa;
     MonsterStats* sa = &m->stats[a];
-    int b = *pb;
+    int b = *(const u8*) pb;
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -201,12 +271,12 @@ int fn_800C715C(const u8* pa, const u8* pb)
     return ka > kb ? -1 : 0;
 }
 
-int fn_800C70A0(const u8* pa, const u8* pb)
+int fn_800C70A0(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
-    int a = *pa;
+    int a = *(const u8*) pa;
     MonsterStats* sa = &m->stats[a];
-    int b = *pb;
+    int b = *(const u8*) pb;
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -227,12 +297,12 @@ int fn_800C70A0(const u8* pa, const u8* pb)
     return ka > kb ? -1 : 0;
 }
 
-int fn_800C6FDC(const u8* pa, const u8* pb)
+int fn_800C6FDC(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
-    int a = *pa;
+    int a = *(const u8*) pa;
     MonsterStats* sa = &m->stats[a];
-    int b = *pb;
+    int b = *(const u8*) pb;
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -253,11 +323,11 @@ int fn_800C6FDC(const u8* pa, const u8* pb)
     return ka > kb ? -1 : 0;
 }
 
-int fn_800C6E80(const u8* pa, const u8* pb)
+int fn_800C6E80(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
-    int a = *pa;
-    int b = *pb;
+    int a = *(const u8*) pa;
+    int b = *(const u8*) pb;
     MarshalRec* ref = fn_800A6BF0(m->side, m->cur);
     MonsterStats* sa = &m->stats[a];
     MonsterStats* sb = &m->stats[b];
