@@ -117,6 +117,121 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800C0CF4 */
+void fn_800C0CF4(s32 flags, s32 mask)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 mk;
+    s32 s;
+    s32 m;
+    BattleSide* bs;
+    BattleMonster* bm;
+    ArmySlot* as;
+    ArmySlotMonster* from;
+
+    mk = mask;
+    while (fn_800AE47C(&mk, &s, &m) != 0) {
+        bs = &b->side[s];
+        bm = &bs->monster[m];
+        as = fn_800A69F4(s, bs->army_slot, -1, 0);
+        if ((flags & 2) != 0) {
+            from = NULL;
+        } else {
+            from = &as->monster[m];
+        }
+        fn_800C0A0C(bm, from);
+    }
+    if (flags & 8) {
+        mk = mask;
+        while (fn_800AE47C(&mk, &s, &m) != 0) {
+            fn_800C068C(3, s, m);
+        }
+    }
+    if (flags & 4) {
+        fn_800C0B8C(mask);
+    }
+}
+
+/* @fn fn_800C0B8C */
+void fn_800C0B8C(s32 mask)
+{
+    BattleState* b = &lbl_801BF7E0;
+    s32 mk;
+    s32 s;
+    s32 m;
+    BattleMonster* bm;
+
+    mk = mask;
+    while (fn_800AE47C(&mk, &s, &m) != 0) {
+        fn_800B9BBC(s, m, 0);
+    }
+    mk = mask;
+    while (fn_800AE47C(&mk, &s, &m) != 0) {
+        bm = &b->side[s].monster[m];
+        if (bm->slot != NULL && bm->slot->id < 0xBB) {
+            fn_800A9498(0, bm->slot->id);
+            if (bm->slot->def->fx_module < 0xFFF) {
+                fn_800A9498(1, bm->slot->def->fx_module);
+            }
+        }
+    }
+    mk = mask;
+    while (fn_800AE47C(&mk, &s, &m) != 0) {
+        bm = &b->side[s].monster[m];
+        if (bm->slot != NULL && bm->slot->id < 0xBB) {
+            fn_800A90AC(0, bm->slot->id, 2, 0);
+            if (bm->slot->def->fx_module < 0xFFF) {
+                fn_800A90AC(1, bm->slot->def->fx_module, 1, 0);
+            }
+        }
+    }
+}
+
+/* @fn fn_800C0B00 */
+void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from)
+{
+    if (m != NULL) {
+        fn_80090918(m, 0, 0x30);
+        if (from != NULL && from->id < 0xBB) {
+            m->slot = from;
+            m->hp_shown = from->stats.hp;
+            m->energy = from->stats.energy_max;
+        }
+        m->f29.link_a = 3;
+        m->f29.link_b = 3;
+    }
+}
+
+/* @fn fn_800C0A0C */
+void fn_800C0A0C(BattleMonster* m, ArmySlotMonster* from)
+{
+    if (m != NULL) {
+        if (from != NULL) {
+            m->slot = NULL;
+            if (from->id < 0xBB) {
+                m->slot = from;
+                m->hp_shown = from->stats.hp;
+                m->energy = from->stats.energy_max;
+            }
+        }
+        m->power = 0;
+        m->f29.link_a = 3;
+        m->f29.link_b = 3;
+        m->f29.guard = 0;
+        m->sa.timer0 = 0;
+        m->sa.s1 = 0;
+        m->sa.s2 = 0;
+        m->sa.s3 = 0;
+        m->sb.timer4 = 0;
+        m->sb.s5 = 0;
+        m->sb.s6 = 0;
+        m->sb.s7 = 0;
+        m->sb.active = 0;
+        m->f2C.immune = 0;
+        m->f2C.reduced = 0;
+    }
+}
+
 /* @fn fn_800C096C */
 void fn_800C096C(s32 side)
 {

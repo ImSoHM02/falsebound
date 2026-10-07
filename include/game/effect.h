@@ -239,6 +239,8 @@ void fn_800C0590(void); /* battle scene exit: asset filter reset, restores the d
 s32 fn_800C0604(MonsterStats* st); /* 1 if one of the monster's equipped skill cards is a permanent stat card of sub effect 2 */
 void fn_800C068C(s32 flags, s32 side, s32 mon); /* battle start: apply the monster's passive traits (flags & 1: trait kinds 1 status, 2 immunity, 3 attack bonus, 0x15 damage reduction) and its special attack's link partners (flags & 2) */
 void fn_800C096C(s32 side); /* BattleSide.marshal_active = the marshal's ability is unlocked at its level and is kind 4 */
+void fn_800C0A0C(BattleMonster* m, ArmySlotMonster* from); /* reset a battle monster's per-battle state; from != NULL also (re)attaches the army slot monster (if its id is valid) */
+void fn_800C0B8C(s32 mask); /* battle start: load the sound banks and queue the effect modules of the monsters in mask (their id and the special attack's module) */
 s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref); /* monster filter: the monsters of mask whose stat (mode & 0x7F: 0 hp percent, 1 attack, 2 defence, 3 rating, 4 status effects (the number of each active status), 5 energy) passes fn_800BAD14(op, stat, ref); with mode bit 7 only the single best one (ref follows) */
 
 #endif /* GAME_EFFECT_H */

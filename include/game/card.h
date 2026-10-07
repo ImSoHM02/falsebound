@@ -55,7 +55,8 @@ typedef struct MonsterDef {
     /* 0x09 */ u8 unk9;
     /* 0x0A */ u8 unkA;           /* used by the card UI */
     /* 0x0B */ u8 unkB;           /* used by the card UI */
-    /* 0x0C */ u8 unkC[2];
+    /* 0x0C */ u16 fx_module : 12; /* effect module id of the monster's special attack (fn_800A90AC kind 1), 0xFFF = none (fn_800C0B8C) */
+    /* 0x0C */ u16 unkC_lo : 4;
     /* 0x0E */ u16 base_hp;       /* initial MonsterRoster.hp */
     /* 0x10 */ u16 base_atk;      /* initial MonsterRoster.atk */
     /* 0x12 */ u16 base_def;      /* initial MonsterRoster.def */
