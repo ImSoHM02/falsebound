@@ -667,7 +667,7 @@ MissionScript* fn_8002B848(void)
 
 ScriptCmd* fn_8002B818(int index)
 {
-    return (ScriptCmd*) ((uintptr_t) fn_8002B848() + 0x130 + index * 0x10);
+    return (ScriptCmd*) ((uintptr_t) fn_8002B848() + GAME_OFFSETOF(MissionScript, cmd) + index * sizeof(ScriptCmd));
 }
 
 void* fn_8002B7EC(void)
@@ -677,19 +677,19 @@ void* fn_8002B7EC(void)
 
 u16 fn_8002B7DC(int index)
 {
-    return index * 16 + 0x130;
+    return index * sizeof(ScriptCmd) + GAME_OFFSETOF(MissionScript, cmd);
 }
 
 int fn_8002B7C8(u16 offset)
 {
-    return (offset - 0x130) / 16;
+    return (offset - 0x130) / 16; /* x64-safe: MissionScript is a pointer-free file image (0x130 = cmd, 16 = sizeof(ScriptCmd)) */
 }
 
 int fn_8002B758(MapScriptCtx* s)
 {
     u8 kind;
 
-    s->cmd = (ScriptCmd*) ((uintptr_t) fn_8002B848() + 0x130 + s->pc * 0x10);
+    s->cmd = (ScriptCmd*) ((uintptr_t) fn_8002B848() + GAME_OFFSETOF(MissionScript, cmd) + s->pc * sizeof(ScriptCmd));
     kind = s->cmd->kind;
     if (kind == 0x4C) {
         return 0x4C6B;
@@ -1329,7 +1329,7 @@ void fn_80029EA4(HudBillboards* w, MtxPtr view)
         if (fn_800A2598(pts, view, (GfxPrim*) &q, depth)) {
             fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
         }
-        off += 0xC;
+        off += sizeof(Vec);
     }
 }
 
