@@ -594,6 +594,65 @@ void fn_8001B638(int row, int icon, u16 msg)
     }
 }
 
+/* Draws the two menu panels of the unit info window: steps the alpha of the visible one up and of the hidden one down (clearing the
+ * slide flags of a panel once its fade is done), then draws the rows of the hidden panel (fading out) and of the visible one. */
+void fn_8001B0B4(void)
+{
+    int i;
+    u8 alpha;
+    GXColor color;
+
+    if (fn_8002CC58(&lbl_80190CF4[lbl_80190DA4].alpha, 0x80, 0x10) == 0) {
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x100000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x200000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x400000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x800000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x1000000;
+        lbl_80190CF4[lbl_80190DA4].flags &= ~0x2000000;
+    }
+    if (fn_8002CBC8(&lbl_80190CF4[1 - lbl_80190DA4].alpha, 0, 0x10) == 0) {
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x100000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x200000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x400000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x800000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x1000000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~0x2000000;
+        lbl_80190CF4[1 - lbl_80190DA4].flags &= ~1;
+    }
+    if (TestBit(lbl_80190CF4[1 - lbl_80190DA4].flags, 0)) {
+        for (i = 0; i < 6; i++) {
+            if (lbl_80190CF4[1 - lbl_80190DA4].len[i] != 0 && !TestBit(lbl_80190CF4[1 - lbl_80190DA4].flags, i + 0x14)) {
+                fn_800ACB0C(0, (f32) lbl_80190CF4[1 - lbl_80190DA4].x, (f32) (lbl_80190CF4[1 - lbl_80190DA4].y + i * 0x20),
+                            (f32) (lbl_80190CF4[1 - lbl_80190DA4].len[i] * 0xC + 0x38), 32.0f, lbl_80190CF4[1 - lbl_80190DA4].alpha);
+                fn_8002C8CC(lbl_80190CF4[1 - lbl_80190DA4].x + 0x28, lbl_80190CF4[1 - lbl_80190DA4].y + i * 0x20 + 4, 6, 0x18,
+                            (GXColor*) lbl_80190CF4[1 - lbl_80190DA4].rgb, lbl_80190CF4[1 - lbl_80190DA4].msg[i]);
+                fn_800ABB84(lbl_80190CF4[1 - lbl_80190DA4].icon[i], (f32) (lbl_80190CF4[1 - lbl_80190DA4].x + 0x10),
+                            (f32) (lbl_80190CF4[1 - lbl_80190DA4].y + i * 0x20 + 0x10), 32.0f, 32.0f,
+                            lbl_80190CF4[1 - lbl_80190DA4].alpha);
+            }
+        }
+    }
+    if (TestBit(lbl_80190CF4[lbl_80190DA4].flags, 0)) {
+        for (i = 0; i < 6; i++) {
+            if (lbl_80190CF4[lbl_80190DA4].len[i] != 0) {
+                if (TestBit(lbl_80190CF4[lbl_80190DA4].flags, i + 0x14)) {
+                    alpha = 0x80;
+                } else {
+                    alpha = lbl_80190CF4[lbl_80190DA4].alpha;
+                }
+                fn_800ACB0C(0, (f32) lbl_80190CF4[lbl_80190DA4].x, (f32) (lbl_80190CF4[lbl_80190DA4].y + i * 0x20),
+                            (f32) (lbl_80190CF4[lbl_80190DA4].len[i] * 0xC + 0x38), 32.0f, alpha);
+                color = *(GXColor*) lbl_80190CF4[lbl_80190DA4].rgb;
+                color.a = alpha;
+                fn_8002C8CC(lbl_80190CF4[lbl_80190DA4].x + 0x28, lbl_80190CF4[lbl_80190DA4].y + i * 0x20 + 4, 6, 0x18, &color,
+                            lbl_80190CF4[lbl_80190DA4].msg[i]);
+                fn_800ABB84(lbl_80190CF4[lbl_80190DA4].icon[i], (f32) (lbl_80190CF4[lbl_80190DA4].x + 0x10),
+                            (f32) (lbl_80190CF4[lbl_80190DA4].y + i * 0x20 + 0x10), 32.0f, 32.0f, alpha);
+            }
+        }
+    }
+}
+
 /* Starts the map scene's mission: sets up the script context (start command, mission clock from the script header, facility prices),
  * builds the bases and units, shows their models and initialises the unit rings. */
 void fn_8001AE84(void)
