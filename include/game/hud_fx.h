@@ -114,6 +114,17 @@ typedef struct HudPolyline {
     /* 0x14 */ Vec* pts;
 } HudPolyline;
 
+/* A polyline of 32 points drawn as 31 segments of one colour and width (fn_8002B59C). */
+typedef struct HudLineStrip {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ u32 draw_count;
+    /* 0x08 */ u8 blend;
+    /* 0x09 */ u8 width;
+    /* 0x0A */ u8 padA[2];
+    /* 0x0C */ GXColor color;
+    /* 0x10 */ Vec pt[32];
+} HudLineStrip; /* size 0x190 */
+
 /*
  * A rectangle outline made of a HudTrail through five corner points
  * (fn_80029CB4 builds it, fn_80029C1C moves it and draws the trail). x, y, w, h are the pixel

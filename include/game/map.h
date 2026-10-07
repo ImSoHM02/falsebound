@@ -322,7 +322,12 @@ typedef struct MapScene {
     /* 0x027 */ u8 player_units;   /* number of live slots in group 0 */
     /* 0x028 */ u8 enemy_units;    /* group 1 */
     /* 0x029 */ u8 node_count;     /* bases in group 2 */
-    /* 0x02A */ u8 unk2A[6];
+    /* 0x02A */ u8 hover_side;     /* the unit or base under the pointer (units marked with bit 11 of MapUnit.flags): group, index and how many (fn_800174AC) */
+    /* 0x02B */ u8 hover_unit;
+    /* 0x02C */ u8 hover_count;
+    /* 0x02D */ u8 prev_side;      /* the same one frame earlier */
+    /* 0x02E */ u8 prev_unit;
+    /* 0x02F */ u8 prev_count;
     /* 0x030 */ u8 unk30;
     /* 0x031 */ u8 unk31;          /* index of a base (units[2][..]) whose owner decides the third gauge in mode 2 (fn_80007618) */
     /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by fn_80007618 */
@@ -363,7 +368,14 @@ typedef struct MapScene {
     /* 0x0AA */ u8 unkAA;
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
-    /* 0x0AD */ u8 unkAD[0x300 - 0xAD]; /* HUD widgets, scratch data */
+    /* 0x0AD */ u8 unkAD[3];
+    /* 0x0B0 */ Mtx range_view;        /* view matrix of the range ring */
+    /* 0x0E0 */ u8 unkE0[0xF8 - 0xE0];
+    /* 0x0F8 */ Vec range_center;      /* centre of the range ring: the base under the pointer */
+    /* 0x104 */ HudLineStrip range_ring; /* the circle that shows how far the facilities of a base reach (fn_800170C0) */
+    /* 0x294 */ f32 range_radius;      /* 500 for a facility 5 base, else 250 */
+    /* 0x298 */ f32 range_height;      /* lift of the ring above the ground */
+    /* 0x29C */ u8 unk29C[0x300 - 0x29C];
     /* 0x300 */ MapCursor pointer;     /* the world-space pointer the player moves with the stick (fn_80016058) */
     /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */

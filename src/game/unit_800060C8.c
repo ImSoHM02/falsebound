@@ -53,7 +53,68 @@ static MapNode* node_of(MapUnit* base);
 /* A node seen from `off` bytes into it (the original indexes the facility bytes and timers by adding to the pointer). */
 #define NODE_AT(n, off) ((MapNode*) ((u8*) (n) + (off)))
 
+/* 8 points of a ring: the original saves and restores the 32 points of the range ring in four blocks of 0x60 bytes. */
+typedef struct VecRing8 {
+    Vec v[8];
+} VecRing8;
+
 /* @@NEXT_BATCH_ABOVE@@ */
+
+/* Draws the range circle of a base under the pointer: a ring of 32 points of radius 250 (500 with facility 5) around the base, pushed onto
+ * the ground and clamped to the map, drawn in a random colour, then the unclamped points are restored. */
+void fn_800170C0(void)
+{
+    MapScene* g = &g_map;
+    Vec saved[32];
+    Vec p;
+    MapNode* n;
+    int i;
+    int ang;
+
+    if (g->hover_count == 1 && g->hover_side == 2
+        && ((n = (MapNode*) g_map_units[2][g->hover_unit].data, n->facility_a == 1) || n->facility_a == 2 || n->facility_b == 1
+            || n->facility_b == 2)) {
+        if (n->facility_a == 5 || n->facility_b == 5) {
+            g->range_radius = 500.0f;
+        } else {
+            g->range_radius = 250.0f;
+        }
+        g->range_ring.color.r = HSD_Rand() % 128;
+        g->range_ring.color.g = HSD_Rand() % 128;
+        g->range_ring.color.b = HSD_Rand() % 128;
+        g->range_center = *(Vec*) &g_map_units[2][g->hover_unit].x;
+        g->range_center.y = 0.0f;
+        for (i = 0; i < 0x20; i++) {
+            saved[i] = g->range_ring.pt[i];
+            ang = (int) (32768.0f * (0.2026834f * (f32) i) / 3.1415927f);
+            g->range_ring.pt[i].x = g->range_radius * fn_800A99F4(ang);
+            g->range_ring.pt[i].z = g->range_radius * fn_800A99F4(ang + 0x4000);
+            g->range_ring.pt[i].y = 0.0f;
+            p.z = g->range_ring.pt[i].z + g->range_center.z;
+            p.x = g->range_ring.pt[i].x + g->range_center.x;
+            if (p.z < -1440.0f) {
+                p.z = -1440.0f;
+            } else if (p.z > 1440.0f) {
+                p.z = 1440.0f;
+            }
+            g->range_ring.pt[i].z = p.z - g->range_center.z;
+            if (p.x < -1440.0f) {
+                p.x = -1440.0f;
+            } else if (p.x > 1440.0f) {
+                p.x = 1440.0f;
+            }
+            g->range_ring.pt[i].x = p.x - g->range_center.x;
+            if (fn_8001B768(&p) == 2 && p.y < 0.0f) {
+                p.y = 0.0f;
+            }
+            g->range_ring.pt[i].y = p.y + g->range_height;
+        }
+        fn_8002B59C(&g->range_ring, g->range_view);
+        for (i = 0; i < 0x20; i++) {
+            g->range_ring.pt[i] = saved[i];
+        }
+    }
+}
 
 /* Per-frame check for battles: a facility of a base (an arrow tower or a ground trap) that has a hostile unit in range starts an engagement;
  * and the staged sequence once one has started (camera moves to the target, the damage tick, the camera moves back). */
