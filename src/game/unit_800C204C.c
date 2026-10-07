@@ -385,8 +385,8 @@ void fn_800C551C(u8 alpha, u8 gray)
 {
     CardMenu* m = &lbl_801BFC00;
     ArmySlot slot;
-    int name;
-    int desc;
+    s32 name;
+    s32 desc;
     GXColor col;
     u32 base;
     u32 sel_color;
@@ -999,8 +999,8 @@ void fn_800C3B70(int id, u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     ArmySlot a;
-    int name;
-    int desc;
+    s32 name;
+    s32 desc;
     Formation* f;
     int i;
     int y2;
@@ -1516,7 +1516,7 @@ int fn_800C2330(void)
     return found;
 }
 
-void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, int* name, int* desc)
+void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
 {
     const MonsterDef* def;
     MonsterRoster* roster;

@@ -111,7 +111,7 @@ extern CardMenu lbl_801BFC00;
 extern CardMenuRow lbl_8018C950[CARD_MENU_PAGES][CARD_MENU_ROWS];
 
 void fn_800C204C(int kind, int flag, int msg_a, int msg_b, int alpha);
-void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, int* name, int* desc);
+void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc);
 int fn_800C2330(void);
 void fn_800C23A4(void);
 void fn_800C3DE4(u8 alpha);
