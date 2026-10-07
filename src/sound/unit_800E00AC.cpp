@@ -114,20 +114,22 @@ int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, int ve_vol, u1
     v->owner = group;
     v->slot = slot;
     v->f18 = snd->f4A;
-    if (vol == 0xFFFF) {
-        vol = snd->volume;
+    mv = vol;
+    if (mv == 0xFFFF) {
+        mv = snd->volume;
     }
-    v->mix_vol = vol;
+    v->mix_vol = mv;
     v->span = 0;
     v->vol = 0x7F;
     v->vol_delta = 0;
     v->f38 = f38;
     v->f3C = f3C;
     if (g_sd->stereo != 0) {
-        if (pan == 0xFFFF) {
-            pan = snd->pan;
+        pn = pan;
+        if (pn == 0xFFFF) {
+            pn = snd->pan;
         }
-        v->pan = pan;
+        v->pan = pn;
     } else {
         v->pan = 0x40;
     }
@@ -527,12 +529,13 @@ int fn_800E00AC(int group, int bank)
     g_sd->group_bank[group].count = 0;
     gr->bank = bank;
     gr->entry = fn_800DC054("/sd_intr/", "grp.pac");
-    SND_TAIL(SndGreqTail, tail, 0xC)->r.offset = lbl_802841A0[bank];
-    SND_TAIL(SndGreqTail, tail, 0xC)->r.entry = gr->entry;
-    if (gr->entry == -1) {
+    g_sd->greq[tail].offset = lbl_802841A0[bank];
+    cur = gr->entry;
+    g_sd->greq[tail].entry = cur;
+    if (cur == -1) {
         return 0;
     }
-    SND_TAIL(SndGreqTail, tail, 0xC)->r.group = group;
+    g_sd->greq[tail].group = group;
     g_sd->f32444 = next;
     return 1;
 }
