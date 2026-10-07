@@ -88,9 +88,17 @@ typedef struct MapNode {
     /* 0x12 */ u8 event : 4;       /* low nibble: 1 if a random roll (script chance) succeeded or facility 6 */
     /* 0x13 */ u8 garrison_count;  /* number of units inside */
     /* 0x14 */ u8 garrison[8];     /* indices of the garrisoned units, 0xFF = empty */
-    /* 0x1C */ u8 facility_a;      /* facility kinds from the script; 1 and 2 reset unk1E; 3 and 6 are special cases */
-    /* 0x1D */ u8 facility_b;
-    /* 0x1E */ u8 unk1E[4];
+    /* 0x1C */ union {
+        u8 facility[2];            /* the two facility slots, indexed by the facility the menu is building */
+        struct {
+            u8 facility_a;         /* facility kinds from the script; 1 and 2 start a build timer; 3 and 6 are special cases */
+            u8 facility_b;
+        };
+    };
+    /* 0x1E */ union {
+        u8 unk1E[4];
+        u16 timer[2];              /* frames until facility 0/1 is ready (0x708 when it is built, drawn as a gauge over 0xE10) */
+    };
     /* 0x22 */ s16 value;          /* script byte * 10 */
     /* 0x24 */ u8 unk24;
     /* 0x25 */ u8 chance;          /* percent chance used for the event roll */
@@ -295,7 +303,71 @@ typedef struct MapScene {
     /* 0x0AC */ u8 engage_target;
     /* 0x0AD */ u8 unkAD[0x5F0 - 0xAD]; /* HUD widgets, scratch data */
     /* 0x5F0 */ u32 unk5F0;       /* flags word of a HUD widget: bit 0 active, bit 14 */
-    /* 0x5F4 */ u8 unk5F4[0xC34 - 0x5F4];
+    /* 0x5F4 */ u8 unk5F4[0x784 - 0x5F4];
+    /* 0x784 */ u8 stat_side;      /* monster status window (fn_80010B28): the selected unit is units[sel_side][sel_unit] of the selection panel */
+    /* 0x785 */ u8 stat_mon;       /* its monster (0..2, mapped by fn_8002CD64) */
+    /* 0x786 */ u8 unk786[2];
+    /* 0x788 */ s32 stat_x;        /* top-left corner of the status window */
+    /* 0x78C */ s32 stat_y;
+    /* 0x790 */ u8 unk790[4];
+    /* 0x794 */ s32 stat_prog;     /* how far the window has opened (the marshal page shows its rows past 0xBA, 0x108, 0x14C, 0x165, 0x166, 0x182) */
+    /* 0x798 */ u8 unk798[0x7A8 - 0x798];
+    /* 0x7A8 */ Sprite2D stat_icon; /* affinity icon, tinted with the monster's three affinity values */
+    /* 0x7E4 */ u8 unk7E4[4];
+    /* 0x7E8 */ Sprite2D stat_sprite; /* monster portrait / facility icon of the base and marshal windows */
+    /* 0x824 */ u8 unk824[4];
+    /* 0x828 */ HubBar stat_bar;     /* HP gauge of the portraits */
+    /* 0x874 */ u8 unk874[0x8B4 - 0x874];
+    /* 0x8B4 */ HudTrail stat_trail; /* ruled lines of the window */
+    /* 0x8EC */ HudTrail stat_trail2; /* outline around the selected monster slot (fn_80012AF4) */
+    /* 0x924 */ Vec stat_trail_pts[2];
+    /* 0x93C */ Vec stat_trail2_pts[5];
+    /* 0x978 */ u32 info_state;    /* animation bits of the unit info window (bit 14 fade in, 15 fade out, 19 set up the frame) */
+    /* 0x97C */ u32 info_timer;    /* frames left of the switch to the skill page (fn_8000EEA4, phase 0xE) */
+    /* 0x980 */ u32 info_flags;    /* bits 0..2: skill rows marked as used */
+    /* 0x984 */ u8 info_kind;      /* 2 = skill page */
+    /* 0x985 */ u8 tip_mon;        /* monster (0..2, mapped by fn_8002CD64) the info box describes */
+    /* 0x986 */ u8 tip_skill;      /* skill or trait row of that monster */
+    /* 0x987 */ u8 info_mon;
+    /* 0x988 */ u8 info_alpha;     /* alpha of the unit info window */
+    /* 0x989 */ u8 tip_alpha;      /* alpha of the info box (fn_8000E704), faded in and out */
+    /* 0x98A */ u8 info_alpha_b;   /* blink alpha of the skill row marks */
+    /* 0x98B */ u8 unk98B;
+    /* 0x98C */ s32 info_x;        /* rectangle of the unit info window */
+    /* 0x990 */ s32 info_y;
+    /* 0x994 */ s32 info_w;
+    /* 0x998 */ s32 info_h;
+    /* 0x99C */ s32 tip_x;         /* position of the info box text */
+    /* 0x9A0 */ s32 tip_y;
+    /* 0x9A4 */ s32 tip_w;
+    /* 0x9A8 */ s32 tip_h;
+    /* 0x9AC */ HudFrame info_cursor; /* selection frame of the unit info window */
+    /* 0xA58 */ u32 sel_state;     /* unit selection panel (fn_8000F808): bit 12/13 slide the rows out/in, 14/15 fade, 20/21 drag a unit in/out of the queue */
+    /* 0xA5C */ u32 unkA5C;
+    /* 0xA60 */ u8 sel_side;       /* group (0 player, 1 enemy, 2 bases) the panel lists */
+    /* 0xA61 */ u8 sel_unit;       /* selected row */
+    /* 0xA62 */ u8 sel_last;       /* index of the last row (unit count - 1) */
+    /* 0xA63 */ u8 sel_alpha;
+    /* 0xA64 */ u8 sel_count;      /* units in the queue */
+    /* 0xA65 */ u8 sel_queue[8];   /* unit indices of the queue, marked with MapUnit.flags bit 9 */
+    /* 0xA6D */ u8 sel_alpha_b;    /* blink alpha of the row marks */
+    /* 0xA6E */ u8 unkA6E[2];
+    /* 0xA70 */ s32 sel_x;
+    /* 0xA74 */ s32 sel_y;
+    /* 0xA78 */ s32 unkA78;
+    /* 0xA7C */ s32 sel_step;      /* row spacing (0x30 when open) */
+    /* 0xA80 */ Sprite2D sel_side_icon;
+    /* 0xABC */ u8 unkABC[4];
+    /* 0xAC0 */ Sprite2D sel_unit_icon;
+    /* 0xAFC */ u8 unkAFC[4];
+    /* 0xB00 */ Sprite2D sel_drag;  /* the unit being dragged into the queue */
+    /* 0xB3C */ u8 unkB3C[4];
+    /* 0xB40 */ Sprite2D sel_row;   /* row icon of the list */
+    /* 0xB7C */ u8 unkB7C[4];
+    /* 0xB80 */ Sprite2D sel_tag;
+    /* 0xBBC */ u8 unkBBC[4];
+    /* 0xBC0 */ HudTrail sel_trail;
+    /* 0xBF8 */ Vec sel_trail_pts[5];
     /* 0xC34 */ u32 menu_state;   /* window animation state bits (bit 20 open request, 21, 22) */
     /* 0xC38 */ u32 unkC38;
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (fn_80008D10 counts them) */
@@ -317,13 +389,13 @@ typedef struct MapScene {
     /* 0xC58 */ s32 list_w;
     /* 0xC5C */ s32 list_h;
     /* 0xC60 */ f32 list_anim;     /* slide phase of that screen */
-    /* 0xC64 */ u8 unkC64[0xC70 - 0xC64];
+    /* 0xC64 */ f32 unkC64[3];     /* 16, 280, 448 at init (fn_8000E210): the open size of the list rectangle, apparently */
     /* 0xC70 */ s32 win_x;         /* rectangle of the menu window (pixels) */
     /* 0xC74 */ s32 win_y;
     /* 0xC78 */ s32 win_w;
     /* 0xC7C */ s32 win_h;
     /* 0xC80 */ f32 unkC80;
-    /* 0xC84 */ u8 unkC84[4];
+    /* 0xC84 */ f32 unkC84;        /* 88 at init */
     /* 0xC88 */ f32 win_anim_x;    /* animation phases stepped by fn_8002CBFC / fn_8002CB6C */
     /* 0xC8C */ f32 win_anim_y;
     /* 0xC90 */ Sprite2D unit_icon;   /* class icon of the unit list (fn_8000BBA8) */
@@ -336,7 +408,10 @@ typedef struct MapScene {
     /* 0xD9C */ HudTrail trail;       /* ribbon of the list frame (fn_8002A048) */
     /* 0xDD4 */ Vec trail_pts[2];
     /* 0xDEC */ HudFrame cursor;      /* selection frame: ix..ih is where it was, jx..jh where it goes (fn_800088DC steps x..h toward it) */
-    /* 0xE98 */ u8 unkE98[0x10E8 - 0xE98];
+    /* 0xE98 */ u8 unkE98[0xFB0 - 0xE98];
+    /* 0xFB0 */ HudTrail outline;      /* rectangle outline ribbon (fn_8000E5C8) */
+    /* 0xFE8 */ Vec outline_pts[7];
+    /* 0x103C */ u8 unk103C[0x10E8 - 0x103C];
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (fn_800079D4): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];

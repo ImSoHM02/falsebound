@@ -56,7 +56,7 @@ void fn_80007618(void);
 int fn_800079D4(void);
 void fn_80009414(void);
 void fn_80008668(void);
-u32 fn_800088DC(HudFrame* f);
+int fn_800088DC(HudFrame* f);
 int fn_80008C50(u8 mon);
 int fn_80008D10(u8 slot);
 int fn_80008E58(u8 slot);
@@ -64,6 +64,18 @@ int fn_80008F64(u8 unit, u8 mon, u8 slot, u8 target);
 int fn_800091B0(u8 unit, u8 mon, u8 slot);
 int fn_80009274(u8 unit, u8 mon, u8 slot);
 int fn_8000932C(void);
+void fn_8000BBA8(void);
+void fn_8000E210(void);
+void fn_8000E5C8(void);
+void fn_8000E704(void);
+void fn_8000EEA4(void);
+void fn_8000F748(void);
+void fn_8000F808(void);
+void fn_8001068C(void);
+void fn_80010B28(int alpha);
+void fn_80011988(int alpha);
+void fn_8001236C(int alpha);
+void fn_80012AF4(int alpha);
 
 /* Functions of other units. */
 u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
@@ -72,5 +84,6 @@ void fn_800AE710(int side, int idx);
 void fn_800AEE20(int a);
 void fn_800AEDA0(void);
 int fn_800AE69C(void);
+u32 fn_8009D960(void);   /* GameSysState.frame_count (unit_8009C110.h) */
 
 #endif /* GAME_UNIT_800060C8_H */
