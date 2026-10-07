@@ -47,8 +47,14 @@ typedef struct DrawRect {
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;  /* 7: flat rectangle */
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;        /* 0x99B */
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;        /* 0x99B */
+#endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ f32 x0;          /* top-left, HUD space (640 x 480 centred on the origin) */
     /* 0x18 */ f32 y0;

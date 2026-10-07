@@ -42,8 +42,14 @@ typedef struct Draw2DQuad {
     /* 0x00 */ u32 vtx_b : 2;
     /* 0x00 */ u32 flags : 20;
     /* 0x04 */ u32 unk4;
+#ifdef TARGET_PC
+    /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
+    /* 0x08 */ u32 unkC;
+    /* 0x0C */ u32 unk8;
+#else
     /* 0x08 */ u32 unk8;
     /* 0x0C */ u32 unkC;
+#endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ f32 u0;
     /* 0x18 */ f32 v0;
