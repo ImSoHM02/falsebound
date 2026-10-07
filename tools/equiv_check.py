@@ -185,6 +185,7 @@ class Elf:
 # ----------------------------------------------------------------------------- feature extraction
 
 ANON_RE = re.compile(r"^(@\d+|@etb_.*|@eti_.*|\.\.\..*|.*\$\d+|jumptable_.*|gap_.*)$")
+TAB = chr(9)
 STACK_REGS = (1,)
 MAGIC_CONV = {0x4330000080000000, 0x4330000000000000}
 
@@ -319,7 +320,7 @@ class Analyzer:
         e = self.e
         s, shndx, addr = self.sym_addr(symidx, addend)
         if shndx == 0:
-            return ("ext", s.name)
+            return ("g", s.name)  # same key as a global the other object defines
         if shndx >= 0xFF00:
             return ("abs", addr)
         if shndx == e.text:
@@ -974,9 +975,9 @@ def compare(T, C, te=None, ce=None):
     for sev, msg in notes:
         out.append((sev, "ref", msg))
     for k in miss:
-        out.append(("s" if k[0] in ("ro", "jt") else "H", "ref", "reference missing in ours: %s" % fmt_ref(k)))
+        out.append(("i" if k[0] == "ro" else "s" if k[0] == "jt" else "H", "ref", "reference missing in ours: %s" % fmt_ref(k)))
     for k in extra:
-        out.append(("s" if k[0] in ("ro", "jt") else "H", "ref", "extra reference in ours: %s" % fmt_ref(k)))
+        out.append(("i" if k[0] == "ro" else "s" if k[0] == "jt" else "H", "ref", "extra reference in ours: %s" % fmt_ref(k)))
     # 3. constants. Integer constants and field offsets share one pool: addi 12800 + disp 12 equals disp 12812.
     def nums(F):
         return {k[1] for k in F.consts if k[0] == "i"}, set(F.offsets)
@@ -1059,6 +1060,7 @@ def main():
     ap.add_argument("-v", "--verbose", action="store_true", help="list OK functions and soft notes")
     ap.add_argument("--notes", action="store_true", help="also list functions that only have soft notes")
     ap.add_argument("--strict", action="store_true", help="soft notes make a function WARN")
+    ap.add_argument("--tsv", help="also write one row per function (unit, function, percent, status) to this file")
     ap.add_argument("--no-detail", action="store_true", help="only the summary table")
     args = ap.parse_args()
 
@@ -1067,6 +1069,7 @@ def main():
     fn_re = re.compile(args.function) if args.function else None
     total = collections.Counter()
     rows = []
+    tsv = open(args.tsv, "w", newline="") if args.tsv else None
     for u in rep["units"]:
         nm = u["name"]
         if not args.all_modules and not (nm.startswith("main/game/") or nm.startswith("main/sound/")):
@@ -1101,19 +1104,24 @@ def main():
                 continue
             if cf is None:
                 cnt["MISSING"] += 1
+                if tsv:
+                    tsv.write(TAB.join((nm, name, "%.1f" % pct, "MISSING")) + chr(10))
                 if args.verbose:
                     print("%s %s [%.1f%%]: MISSING (no compiled function)" % (nm, name, pct))
                 continue
             diffs = compare(at.analyze(tf), ac.analyze(cf), T, C)
             hard = [d for d in diffs if d[0] == "H"]
             soft = [d for d in diffs if d[0] == "s"]
+            info = [d for d in diffs if d[0] == "i"]
             warn = bool(hard) or (args.strict and bool(soft))
             status = "WARN" if warn else ("NOTE" if soft else "OK")
             cnt[status] += 1
+            if tsv:
+                tsv.write(TAB.join((nm, name, "%.1f" % pct, status)) + chr(10))
             if warn or args.verbose or (soft and args.notes):
                 if not args.no_detail:
                     print("%s %s [%.1f%%]: %s" % (nm, name, pct, status))
-                    for sev, cat, msg in hard + (soft if (args.verbose or args.strict) else []):
+                    for sev, cat, msg in hard + (soft if (args.verbose or args.strict) else []) + (info if args.verbose else []):
                         print("    %s %s" % (sev, msg))
         rows.append((nm, cnt))
         total.update(cnt)
@@ -1122,6 +1130,8 @@ def main():
     for nm, c in rows + [("TOTAL", total)]:
         print("%-34s %6d %6d %6d %8d %8d" % (nm[5:] if nm != "TOTAL" else nm, c["OK"], c["NOTE"], c["WARN"],
                                            c["MISSING"] + c["NOTARGET"], c["NO-SRC"]))
+    if tsv:
+        tsv.close()
 
 
 if __name__ == "__main__":
