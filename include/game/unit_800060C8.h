@@ -84,5 +84,6 @@ void fn_800AE710(int side, int idx);
 void fn_800AEE20(int a);
 void fn_800AEDA0(void);
 int fn_800AE69C(void);
+u32 fn_8009D960(void);   /* GameSysState.frame_count (unit_8009C110.h) */
 
 #endif /* GAME_UNIT_800060C8_H */
