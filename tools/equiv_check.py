@@ -1025,10 +1025,16 @@ def compare(T, C, te=None, ce=None):
     if diffs:
         out.append(("s", "count", "occurrences of values differ (value: target/ours): " + ", ".join(
             "%s: %d/%d" % (fmt_const(("i", v)), a, b) for v, a, b in diffs[:10]) + (" ..." if len(diffs) > 10 else "")))
+    # bit-field inserts (rlwimi) fold the source shift into their rotate, so shifts are not comparable there
+    skip_shift = any(k[0] == "rlmi" for k in list(T.consts) + list(C.consts))
     for k in sorted(set(T.consts) - set(C.consts), key=str):
+        if skip_shift and k[0] in ("sl", "sr", "sgn", "mask"):
+            continue
         if k[0] != "i":
             out.append(("s" if k[0] in ("mask", "sgn") else "H", "const", "constant missing in ours: %s" % fmt_const(k)))
     for k in sorted(set(C.consts) - set(T.consts), key=str):
+        if skip_shift and k[0] in ("sl", "sr", "sgn", "mask"):
+            continue
         if k[0] != "i":
             out.append(("s" if k[0] in ("mask", "sgn") else "H", "const", "extra constant in ours: %s" % fmt_const(k)))
     # 4. shape
