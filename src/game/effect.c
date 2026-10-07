@@ -117,6 +117,74 @@ static BattleMenuRow battle_menu[4] = { 0 };
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
 
+/* @fn fn_800BBF48 */
+void fn_800BBF48(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+
+    if (fn_800B80CC(side, mon) & 0x40) {
+        if (fn_800BB64C(side, mon) != 0) {
+            return;
+        }
+        goto set_phase;
+    }
+    if (fn_800BBDB4(side, mon) == 0 && fn_800BBBB4(side, mon) == 0 && fn_800BB934(side, mon) == 0 && fn_800BB780(side, mon) == 0
+        && fn_800BB4EC(side, mon) == 0 && fn_800BB354(side, mon) == 0 && fn_800BB2BC(side, mon) == 0 && fn_800BB224(side, mon) == 0) {
+        if (fn_800BB64C(side, mon) != 0) {
+            return;
+        }
+    set_phase:
+        b->phase = 0xC;
+    }
+}
+
+/* @fn fn_800BBDB4 */
+s32 fn_800BBDB4(s32 side, s32 mon)
+{
+    BattleState* b = &lbl_801BF7E0;
+    BattleSide* bs = &b->side[side];
+    MonsterStats* st = &bs->monster[mon].slot->stats;
+    const MonsterDef* def;
+    const SkillDef* sk;
+    s32 targets;
+    s32 excluded;
+    s32 pick;
+    s32 i;
+
+    targets = fn_800AE304(2, 0xFF << (side * 8));
+    if (targets == 0) {
+        return 0;
+    }
+    if ((targets & fn_800B7ED4(side, mon, &excluded)) != 0) {
+        def = bs->monster[mon].slot->def;
+        if (def->fx.target_kind == 4) {
+            pick = fn_800BABB8(side, mon, def->fx.target_mode, targets);
+            b->unk3D8 = pick;
+            b->unk3E8 = excluded & ~pick;
+            b->banner = 1;
+            b->timer = 0xA;
+            b->phase = 0x12;
+            b->unk404[0] = 0x20;
+            return 1;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        sk = fn_800A5660(st->skill[i].id);
+        if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 1 && (targets & fn_800B7A00(side, mon, st->skill[i].id, &excluded)) != 0) {
+            pick = fn_800BABB8(side, mon, sk->target_mode, targets);
+            b->unk3D8 = pick;
+            b->unk3E8 = excluded & ~pick;
+            b->skill_slot = i;
+            b->banner = 2;
+            b->timer = 0xA;
+            b->phase = 0x12;
+            b->unk404[0] = 0x46;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* @fn fn_800BBBB4 */
 s32 fn_800BBBB4(s32 side, s32 mon)
 {
@@ -409,7 +477,7 @@ s32 fn_800BB354(s32 side, s32 mon)
 }
 
 /* @fn fn_800BB2BC */
-s32 fn_800BB2BC(void)
+s32 fn_800BB2BC(s32 side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
 
@@ -421,7 +489,7 @@ s32 fn_800BB2BC(void)
 }
 
 /* @fn fn_800BB224 */
-s32 fn_800BB224(void)
+s32 fn_800BB224(s32 side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
 

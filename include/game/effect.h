@@ -225,14 +225,16 @@ s32 fn_800BA6C4(s32 side); /* recompute the marshal record at its displayed expe
 void fn_800BAA78(s32 side); /* experience catch-up: the monsters listed in BattleSide.unkD5 get experience to reach the lead monster's (BattleSide.unkD6), via fn_800BA474; they all drop to 0 hp if the lead is defeated */
 s32 fn_800BABB8(s32 side, s32 mon, s32 mode, s32 mask); /* pick one target out of mask: mode 0 = the monster itself half the time, else a random monster of the same side; 3 = a random monster of the other side; other modes return mask unchanged; 0 if mask is empty */
 s32 fn_800BAD14(s32 op, s32 a, s32 b); /* comparison selected by op: 0 <, 1 <=, 2 ==, 3 !=, 4 >=, 5 >, 6 always */
-s32 fn_800BB224(void); /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done) */
-s32 fn_800BB2BC(void); /* AI: 1 in 6 chance to switch BattleState.phase to 0xB (1 = done) */
+s32 fn_800BB224(s32 side, s32 mon); /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done); the arguments are passed by fn_800BBF48 but unused */
+s32 fn_800BB2BC(s32 side, s32 mon); /* AI: 1 in 6 chance to switch BattleState.phase to 0xB (1 = done); the arguments are unused */
 s32 fn_800BB354(s32 side, s32 mon); /* AI: look through the monster's skill cards (not heal-only or revive types), 1 in 3 chance for each usable one to be chosen: sets the target mask (BattleState.unk3D8), the skill slot and phase 0x12; 1 if one was chosen */
 s32 fn_800BB4EC(s32 side, s32 mon); /* AI: 1 in 3 chance to use the monster's special attack (fx.target_kind 2 and 4 never, 3 only if it targets the enemy or has a value): sets the target mask, phase 0x12; 1 if chosen */
 s32 fn_800BB64C(s32 side, s32 mon); /* AI: attack the weakest enemy below 30 percent hp, else (1 in 3) the strongest, else a random one: sets the target mask and phase 0x12; 0 if no target */
 s32 fn_800BB780(s32 side, s32 mon); /* AI: cure a status of the own side with the special attack or a skill card of effect 3; 1 if chosen */
 s32 fn_800BB934(s32 side, s32 mon); /* AI: a monster in trouble (hp under 30 percent or energy <= 1) uses a combination skill (effect 6) with a partner (fn_800B9C60 / fn_800B9D88); 1 if chosen */
 s32 fn_800BBBB4(s32 side, s32 mon); /* AI: heal a side's monster under 50 percent hp with the special attack (fx.target_kind 2) or a skill card of effect 0; 1 if chosen */
+s32 fn_800BBDB4(s32 side, s32 mon); /* AI: revive a defeated monster of the own side with the special attack (fx.target_kind 4) or a skill card of effect 1; 1 if chosen */
+void fn_800BBF48(s32 side, s32 mon); /* AI: choose the monster's action in priority order (revive, heal, combination, status cure, special attack, skill card, ...), else attack (fn_800BB64C), else phase 0xC; a monster with status bit 6 only attacks */
 s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref); /* monster filter: the monsters of mask whose stat (mode & 0x7F: 0 hp percent, 1 attack, 2 defence, 3 rating, 4 status effects (the number of each active status), 5 energy) passes fn_800BAD14(op, stat, ref); with mode bit 7 only the single best one (ref follows) */
 
 #endif /* GAME_EFFECT_H */
