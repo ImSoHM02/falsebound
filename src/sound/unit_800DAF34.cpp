@@ -405,14 +405,26 @@ int fn_800DC138(int lo, int hi)
     return lo + fn_800DC190() % ((hi - lo) + 1);
 }
 
-// 0x800DC094: ARAM bytes in use (the AR base, 0x640, the stream and group buffers)
+// 0x800DC094: A
 int fn_800DC094(void)
 {
-    return g_sd->stream[0].aram_size + 0x640 + g_sd->stream[1].aram_size + g_sd->stream[2].aram_size
-         + g_sd->stream[3].aram_size + g_sd->stream[4].aram_size + g_sd->stream[5].aram_size
-         + g_sd->group[0].aram_size + g_sd->group[1].aram_size + g_sd->group[2].aram_size
-         + g_sd->group[3].aram_size + g_sd->group[4].aram_size + g_sd->group[5].aram_size
-         + g_sd->group[6].aram_size + g_sd->group[7].aram_size + ARGetBaseAddress();
+    int base = ARGetBaseAddress();
+    int total = g_sd->stream[0].aram_size + 0x640;
+
+    total += g_sd->stream[1].aram_size;
+    total += g_sd->stream[2].aram_size;
+    total += g_sd->stream[3].aram_size;
+    total += g_sd->stream[4].aram_size;
+    total += g_sd->stream[5].aram_size;
+    total += g_sd->group[0].aram_size;
+    total += g_sd->group[1].aram_size;
+    total += g_sd->group[2].aram_size;
+    total += g_sd->group[3].aram_size;
+    total += g_sd->group[4].aram_size;
+    total += g_sd->group[5].aram_size;
+    total += g_sd->group[6].aram_size;
+    total += g_sd->group[7].aram_size;
+    return total + base;
 }
 
 // 0x800DC054: DVD entry number of dir + name
@@ -491,7 +503,7 @@ int fn_800DBBA4(SndVoice* v)
         return 0;
     }
     if (stream != 0) {
-        int vi = g_sd->stream[v->owner].voice[1];
+        u32* p = &g_sd->stream[v->owner].state; u32 st = *p; int vi = ((int*)p)[8];
         if (vi != -1) {
             SndVoice* o = &g_sd->voice[vi];
             AXVPB* ov = o->vpb;
@@ -517,7 +529,7 @@ int fn_800DBBA4(SndVoice* v)
     return 1;
 }
 
-// 0x800DB9B4: set the output mode: 0 stereo, 1 mono-ish (surround), and refresh every voice's mix
+// 0x800DB9B4: A
 int fn_800DB9B4(int stereo)
 {
     int i;
@@ -537,23 +549,22 @@ int fn_800DB9B4(int stereo)
         return 0;
     }
     for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags != 0) {
+        if (g_sd->voice[i].flags != 0) {
             SndSound* snd;
             AXPBMIX mix;
-            if (v->flags & SND_VF_GROUP_MASK) {
-                snd = &g_sd->group_bank[v->owner].sound[v->slot];
+            if (g_sd->voice[i].flags & SND_VF_GROUP_MASK) {
+                snd = &g_sd->group_bank[g_sd->voice[i].owner].sound[g_sd->voice[i].slot];
             } else {
-                snd = &g_sd->stream_bank[v->owner].sound[v->slot];
+                snd = &g_sd->stream_bank[g_sd->voice[i].owner].sound[g_sd->voice[i].slot];
             }
-            v->pan = g_sd->stereo == 0 ? 0x40 : snd->pan;
-            v->span = g_sd->stereo == 0 ? 0x7F : snd->span;
+            g_sd->voice[i].pan = g_sd->stereo == 0 ? 0x40 : snd->pan;
+            g_sd->voice[i].span = g_sd->stereo == 0 ? 0x7F : snd->span;
             mix.vDeltaL = 0;
             mix.vDeltaR = 0;
             mix.vAuxAL = 0;
-            mix.vL = (v->mix_vol * (0x80 - v->pan) * 4) & 0xFFFC;
+            mix.vL = (g_sd->voice[i].mix_vol * (0x80 - g_sd->voice[i].pan) * 4) & 0xFFFC;
             mix.vDeltaAuxAL = 0;
-            mix.vR = (v->mix_vol * v->pan * 4) & 0xFFFC;
+            mix.vR = (g_sd->voice[i].mix_vol * g_sd->voice[i].pan * 4) & 0xFFFC;
             mix.vAuxAR = 0;
             mix.vDeltaAuxAR = 0;
             mix.vAuxBL = 0;
@@ -562,11 +573,11 @@ int fn_800DB9B4(int stereo)
             mix.vDeltaAuxBR = 0;
             mix.vAuxBS = 0;
             mix.vDeltaAuxBS = 0;
-            mix.vS = v->span;
+            mix.vS = g_sd->voice[i].span;
             mix.vDeltaS = 0;
             mix.vAuxAS = 0;
             mix.vDeltaAuxAS = 0;
-            AXSetVoiceMix(v->vpb, &mix);
+            AXSetVoiceMix(g_sd->voice[i].vpb, &mix);
         }
     }
     return 1;
@@ -613,7 +624,7 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
             break;
         case 0x2000:
         case 0x8000:
-            if (s->flags & 0xC0000000) {
+            if (s->state & 0xC0000000) {
                 fn_800DD9F4(index);
             } else {
                 fn_800DBBA4(&g_sd->voice[s->voice[0]]);
@@ -632,7 +643,7 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
             break;
         case 0x20000:
         case 0x80000:
-            if (s->flags & 0xC0000000) {
+            if (s->state & 0xC0000000) {
                 fn_800DD9F4(index);
             } else {
                 fn_800DBBA4(&g_sd->voice[s->voice[0]]);
@@ -648,7 +659,7 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
             return 0;
         }
     } else {
-        SndFade* f = &g_sd->group[index].fade[slot];
+        SndGroup* g = &g_sd->group[index]; SndFade* f = &g->fade[slot];
         switch (cmd) {
         case 0x1000:
             f->cmd &= ~0x1000;
@@ -693,7 +704,7 @@ int fn_800DB420(int volume)
                 int a = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
                 ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                 ve.currentDelta = 0;
-                AXSetVoiceVe(v->vpb, &ve);
+                AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
         }
         ok = 1;
@@ -721,7 +732,7 @@ int fn_800DB23C(int volume)
                 int a = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
                 ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                 ve.currentDelta = 0;
-                AXSetVoiceVe(v->vpb, &ve);
+                AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
         }
         ok = 1;
@@ -749,7 +760,7 @@ int fn_800DB058(int volume)
                 int a = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
                 ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
                 ve.currentDelta = 0;
-                AXSetVoiceVe(v->vpb, &ve);
+                AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
         }
         ok = 1;

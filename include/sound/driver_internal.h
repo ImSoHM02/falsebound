@@ -63,7 +63,7 @@ int fn_800DFEC8(u16 id, int path, int key, int offset, int slot, u32 mask, u32 f
                 int a20, int a24, u32 req_flags);
 
 /* other driver units */
-u16 fn_800E16C0(int volume);                    /* volume curve */
+int fn_800E16C0(int volume);                    /* volume curve */
 void fn_800E16F0(void);
 int fn_800E03C8(u32 mask);
 int fn_800E059C(u32 mask);
