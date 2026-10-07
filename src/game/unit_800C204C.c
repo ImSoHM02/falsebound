@@ -200,7 +200,7 @@ void fn_800C9DB0(void)
     int n;
     int j;
 
-    n = (u16) fn_800A52C0();
+    n = fn_800A52C0();
     if (!m->unk1459_b6 && m->side == 0) {
         m->unk1432 = fn_800A53D0();
         m->unk1434 = fn_800A5348();
