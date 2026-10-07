@@ -105,6 +105,7 @@ int fn_80018070(int unit);
 void fn_80018318(void);
 void fn_80018F50(void);
 void fn_80019AAC(void);
+void fn_8001A27C(void);
 void fn_80019CE0(void);
 void fn_80019C14(u8 unit);
 int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx);

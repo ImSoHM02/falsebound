@@ -59,6 +59,206 @@ double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Builds the units and bases of the map from the mission script: clears all 24 map objects, sets up the eight bases from the node records,
+ * then creates a unit for every live army slot of both sides, either garrisoned in a base or standing on the map at its start position
+ * with the heading toward the map centre. Counts the units of each side into player_units and enemy_units. */
+void fn_8001A27C(void)
+{
+    MissionScript* script = fn_8002B848();
+    f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
+    int first_empty[2];
+    int skipped[2];
+    MapUnit* u;
+    ArmySlot* a;
+    Formation* fm;
+    ScriptPlacement* pl;
+    f32 dx;
+    f32 dz;
+    f32 len;
+    int cnt;
+    int found;
+    int m;
+    int k;
+    u8 s;
+    s8 i;
+    u8 n;
+    u8 slot;
+
+    n = 0;
+    do {
+        fn_80096FB8(n, 0);
+        n++;
+    } while (n < 0x14);
+    for (k = 0; k < 3; k++) {
+        if (k != 2) {
+            for (i = 0; i < 8; i++) {
+                g_map_units[k][i].flags = 0;
+                g_map_units[k][i].flags2 = 0;
+                g_map_units[k][i].unk8 = 0;
+                g_map_units[k][i].base = 0xFF;
+                g_map_units[k][i].timer = 0;
+                g_map_units[k][i].data = NULL;
+            }
+        } else {
+            for (i = 0; i < 8; i++) {
+                g_map_units[k][i].flags = 0;
+                g_map_units[k][i].flags2 = 0;
+                g_map_units[k][i].unk8 = 0;
+                g_map_units[k][i].base = 0xFF;
+                g_map_units[k][i].timer = 0;
+            }
+        }
+    }
+    g_map.node_count = 8;
+    found = 0;
+    for (i = 0; i < 8; i++) {
+        g_map_units[2][i].data = &g_map_nodes.node[i];
+        g_map_units[2][i].flags = 0;
+        g_map_units[2][i].flags2 = 0;
+        g_map_units[2][i].hilite = 0;
+        g_map_units[2][i].z = ((MapNode*) g_map_units[2][i].data)->z;
+        g_map_units[2][i].x = ((MapNode*) g_map_units[2][i].data)->x;
+        g_map_units[2][i].y = ((MapNode*) g_map_units[2][i].data)->y;
+        g_map_units[2][i].radius = 10.0f * (f32) ((MapNode*) g_map_units[2][i].data)->radius;
+        g_map_units[2][i].heading = 3.1415927f * (f32) g_map_nodes.node[i].unkC / 180.0f;
+        if (((MapNode*) g_map_units[2][i].data)->type == 0xFF) {
+            if (found == 0) {
+                g_map.node_count = i;
+                found++;
+            }
+        } else {
+            g_map_units[2][i].flags |= 1;
+            fn_80096FB8(i + 0x1E, 1);
+            fn_80095C74(i + 0x1E, (Vec*) &g_map_units[2][i].x);
+            fn_80095B90(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+        }
+    }
+    cnt = 0;
+    first_empty[1] = 8;
+    s = 0;
+    first_empty[0] = 8;
+    skipped[1] = 0;
+    skipped[0] = 0;
+    do {
+        for (i = 0; i < 8; i++) {
+            u = &g_map_units[s][i];
+            slot = s * 8 + i;
+            a = fn_800A67E8(s, i);
+            u->data = a;
+            if (a == NULL) {
+                if (cnt == s) {
+                    cnt++;
+                    first_empty[s] = i;
+                }
+            } else {
+                fm = fn_800A6A88(a->id >> 4, a->id & 0xF);
+                if (fm == NULL) {
+                    if (cnt == s) {
+                        cnt++;
+                        first_empty[s] = i;
+                    }
+                } else {
+                    u->id = fm->marshal;
+                    u->flags = 0;
+                    u->flags2 = 0;
+                    u->hilite = 0;
+                    u->base = 0xFF;
+                    u->radius = 0.0f;
+                    u->z = 0.0f;
+                    u->x = 0.0f;
+                    u->target_z = 0.0f;
+                    u->target_x = 0.0f;
+                    u->move_kind = 0;
+                    u->speed_class = 0;
+                    u->vel_y = 0.0f;
+                    u->vel_x = 0.0f;
+                    u->vel_z = 0.0f;
+                    u->heading = 0.0f;
+                    if ((a->id & 0xF) >= 10) {
+                        if (cnt == s) {
+                            cnt++;
+                            first_empty[s] = i;
+                        }
+                    } else if (fm->marshal >= 0x39) {
+                        if (cnt == s) {
+                            cnt++;
+                            first_empty[s] = i;
+                        }
+                    } else {
+                        m = 0;
+                        if (a->monster[0].id < 0xB1) {
+                            m = 0;
+                        } else if (a->monster[1].id < 0xB1) {
+                            m = 1;
+                        } else if (a->monster[2].id < 0xB1) {
+                            m = 2;
+                        }
+                        if (s == 0) {
+                            fn_800168E0(0, i, 1);
+                        }
+                        pl = &script->placement[s * 8 + i];
+                        u->radius = 10.0f * (f32) (a->monster[m].def->size_class >> 4);
+                        if (pl->mode == 0) {
+                            u->target_z = 2.0f + g_map_units[2][pl->base].z;
+                            u->target_x = g_map_units[2][pl->base].x;
+                            u->base = pl->base;
+                            u->move_kind = a->monster[m].stats.move_kind;
+                            u->speed_class = a->monster[m].stats.speed;
+                            node_of(&g_map_units[2][pl->base])->garrison[node_of(&g_map_units[2][pl->base])->garrison_count] = i;
+                            node_of(&g_map_units[2][pl->base])->garrison_count++;
+                            fn_80096B38(slot, 4);
+                            u->flags &= ~1;
+                            fn_80096FB8(slot, 0);
+                            u->z = g_map_units[2][pl->base].z;
+                            u->x = g_map_units[2][pl->base].x;
+                            u->y = g_map_units[2][pl->base].y;
+                            fn_80095C74(slot, (Vec*) &u->x);
+                        } else {
+                            if (pl->mode == 1) {
+                                u->flags |= 1;
+                            } else {
+                                skipped[s]++;
+                            }
+                            u->z = pl->z;
+                            u->x = pl->x;
+                            u->target_z = 0.0f;
+                            u->target_x = 0.0f;
+                            u->move_kind = a->monster[m].stats.move_kind;
+                            u->speed_class = a->monster[m].stats.speed;
+                            dz = u->target_z - u->z;
+                            dx = u->target_x - u->x;
+                            len = sqrtf(dx * dx + dz * dz);
+                            u->vel_y = 0.0f;
+                            u->vel_x = dx / len * speed[u->speed_class];
+                            u->vel_z = dz / len * speed[u->speed_class];
+                            u->target_z = u->z;
+                            u->target_x = u->x;
+                            u->heading = atan2(u->vel_x, u->vel_z);
+                            fn_80095C74(slot, (Vec*) &u->x);
+                            fn_80095B90(slot, (Vec*) &u->unk38);
+                            fn_80096FB8(slot, 1);
+                            if (s == 0) {
+                                u->flags &= ~2;
+                                fn_80096B38(slot, 0);
+                                u->unk1A = fn_8001B768((Vec*) &u->x);
+                            } else {
+                                u->flags |= 2;
+                                fn_80096B38(slot, 4);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (cnt == s) {
+            cnt++;
+        }
+        s++;
+    } while (s < 2);
+    g_map.player_units = first_empty[0] - skipped[0];
+    g_map.enemy_units = first_empty[1] - skipped[1];
+}
+
 /* Per-frame upkeep of the units: a defeated unit counts down and then reappears in its headquarters with half HP; a unit resting in a base
  * heals every few game seconds (more with the right facility or marshal); the move-wait timer counts down. */
 void fn_80019CE0(void)
