@@ -60,6 +60,75 @@ typedef struct VecRing8 {
 
 /* @@NEXT_BATCH_ABOVE@@ */
 
+/* Checks whether player unit `unit` touches a live enemy unit: if so the engagement is staged (selection, windows and camera set up). */
+int fn_80018070(int unit)
+{
+    MapScene* g = &g_map;
+    int i;
+
+    for (i = 0; i < g->enemy_units; i++) {
+        if ((g_map_units[0][unit].timer == 0 || g_map_units[1][i].timer == 0) && !TestBit(g_map_units[1][i].flags, 4)
+            && TestBit(g_map_units[1][i].flags, 0)
+            && fn_8002CFE0((Vec*) &g_map_units[0][unit].x, (Vec*) &g_map_units[1][i].x, g_map_units[0][unit].radius,
+                           g_map_units[1][i].radius)
+                   != 0) {
+            g->unk8 = 0;
+            g->mode = MAPMODE_ENGAGE;
+            g->phase = 0;
+            g->sel_player = unit;
+            g->sel_enemy = i;
+            g->sel_node = 0xFF;
+            lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+            g->pointer.flags &= ~0x400;
+            g_map_camera.cycle_index = 0;
+            g_map_camera.timer = 0xF;
+            fn_80014950();
+            fn_8001068C();
+            g->sel_state &= ~1;
+            fn_80013C84();
+            g->stat_flags &= ~1;
+            g_map.info_state = 0;
+            g_map.info_timer = 0;
+            g_map.info_flags = 0;
+            g_map.info_kind = 2;
+            g_map.tip_mon = 1;
+            g_map.tip_skill = 0;
+            g_map.info_mon = 1;
+            g_map.info_alpha = 0;
+            g_map.info_x = 0x10;
+            g_map.info_y = 0x10;
+            g_map.info_w = 0x118;
+            g_map.info_h = 0x1C0;
+            g_map.tip_x = 0x130;
+            g_map.tip_y = 0x58;
+            g_map.tip_w = 0x140;
+            g_map.tip_h = 0x9C;
+            g_map.tip_alpha = 0;
+            fn_80029CB4(&g_map.info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
+            g_map.info_cursor.trail.blend = 1;
+            g->info_state &= ~1;
+            fn_8000E210();
+            g->menu_state &= ~1;
+            if (TestBit(g_map_units[0][unit].flags, 1)) {
+                if (TestBit(g_map_units[1][i].flags, 1)) {
+                    fn_8002D088((Vec*) &g_map_units[0][unit].x, (Vec*) &g_map_units[1][i].x, (Vec*) g->unk48);
+                    g->unk74 = fn_8001B768((Vec*) g->unk48);
+                } else {
+                    g->unk48[0] = g_map_units[1][i].x;
+                    g->unk48[2] = g_map_units[1][i].z;
+                    g->unk74 = fn_8001B768((Vec*) g->unk48);
+                }
+            } else {
+                g->unk48[0] = g_map_units[0][unit].x;
+                g->unk48[2] = g_map_units[0][unit].z;
+                g->unk74 = fn_8001B768((Vec*) g->unk48);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* A unit of group `side` has reached the base it was heading to. Own base: it moves into the garrison. Enemy base with a garrison: the
  * engagement is staged (selection, info window and camera set up, the unit's mode chosen by the terrain). Empty enemy base: it is captured. */
 int fn_80017B94(int side, int unit)

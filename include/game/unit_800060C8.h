@@ -101,6 +101,7 @@ void fn_80017780(int mode, u8 side, u8 unit, const char* text);
 int fn_800178B8(int kind, int base);
 int fn_80017A6C(int side, int unit);
 int fn_80017B94(int side, int unit);
+int fn_80018070(int unit);
 void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step);
 void fn_800170C0(void);
 
