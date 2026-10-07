@@ -67,6 +67,118 @@ static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 
 /* @@BLOCK_8001B0B4@@ fn_8001B0B4..fn_8001C97C and their file-scope helpers go below this line, highest address first. */
 
+void* fn_8002B888(void);
+double fmod(double x, double y);
+
+/* Maps a terrain id to the sound/effect kind of the spark emitters: 0 -> 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, else 14. */
+u8 fn_8001B8FC(u8 terrain)
+{
+    switch (terrain) {
+    case 0:
+        return 0xD;
+    case 1:
+        return 7;
+    case 2:
+        return 6;
+    case 3:
+        return 0xB;
+    case 4:
+        return 8;
+    case 5:
+        return 9;
+    case 6:
+        return 0xC;
+    case 8:
+        return 0xA;
+    default:
+        return 0xE;
+    }
+}
+
+/* Terrain at a map position: returns the terrain id of the 32 unit cell the point is in and stores the ground height in pos->y,
+ * interpolated over the triangle of the cell the point is in. The height grid has 91 x 91 floats (row stride 0x16C) and the id grid
+ * 90 x 90 bytes at +0x8164 of the terrain block (fn_8002B888). Terrain 0x11 (water) is reported as 3 with the height 0.1. */
+u8 fn_8001B768(Vec* pos)
+{
+    u8* t = fn_8002B888();
+    int gz = (int) ((1440.0f + pos->z) / 32.0f);
+    int gx = (int) ((1440.0f + pos->x) / 32.0f);
+    u8 id;
+    f32 fx;
+    f32 fz;
+    f32 h0;
+    f32 h1;
+    f32 h2;
+    f32 wa;
+    f32 wb;
+    f32 d1;
+    f32 d2;
+    f32 (*g)[91];
+
+    if (gz < 0) {
+        gz = 0;
+    }
+    if (gx < 0) {
+        gx = 0;
+    }
+    if (gz > 0x59) {
+        gz = 0x59;
+    }
+    if (gx > 0x59) {
+        gx = 0x59;
+    }
+    id = (t + 0x8164 + gz * 90)[gx];
+    fx = (f32) fmod(1440.0f + pos->x, 32.0);
+    fz = (f32) fmod(1440.0f + pos->z, 32.0);
+    g = (f32(*)[91]) t;
+    if (fz >= fx) {
+        wa = (32.0f - fz) / 32.0f;
+        wb = fx / 32.0f;
+        h0 = g[gz + 1][gx];
+        h1 = g[gz][gx];
+        h2 = g[gz + 1][gx + 1];
+    } else {
+        wa = fz / 32.0f;
+        wb = (32.0f - fx) / 32.0f;
+        h0 = g[gz][gx + 1];
+        h1 = g[gz + 1][gx + 1];
+        h2 = g[gz][gx];
+    }
+    d1 = wa * (h1 - h0);
+    d2 = wb * (h2 - h0);
+    pos->y = h0 + (d1 + d2);
+    if (id == 0x11) {
+        id = 3;
+        pos->y = 0.1f;
+    }
+    return id;
+}
+
+/* Clears the six rows (icon, glyph count, message) of the hidden menu panel. Near miss: the target loads the panel index first and
+ * folds the low half of its address into the lwz. */
+void fn_8001B6FC(void)
+{
+    HudPanel* p = &lbl_80190CF4[1 - lbl_80190DA4];
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        p->icon[i] = 0;
+        p->len[i] = 0;
+        p->msg[i] = 0;
+    }
+}
+
+/* Builds row `row` of the hidden panel; once both panels agree on that row, marks it as slid in on both. */
+void fn_8001B638(int row, int icon, u16 msg)
+{
+    fn_8002BBE4(&lbl_80190CF4[1 - lbl_80190DA4], row, icon, msg);
+    if (lbl_80190CF4[0].len[row] == lbl_80190CF4[1].len[row] && lbl_80190CF4[0].icon[row] == lbl_80190CF4[1].icon[row]
+        && lbl_80190CF4[0].msg[row] == lbl_80190CF4[1].msg[row]) {
+        lbl_80190CF4[0].flags |= 1 << (row + 20);
+        lbl_80190CF4[1].flags |= 1 << (row + 20);
+    }
+}
+
 /* Starts the map scene's mission: sets up the script context (start command, mission clock from the script header, facility prices),
  * builds the bases and units, shows their models and initialises the unit rings. */
 void fn_8001AE84(void)
