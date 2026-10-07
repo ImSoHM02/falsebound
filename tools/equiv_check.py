@@ -83,6 +83,7 @@ class Elf:
                     off, info, add = struct.unpack(">IIi", d[s["off"] + i * 12:s["off"] + i * 12 + 12])
                     self.relocs[tgt][off] = (info & 0xFF, info >> 8, add)
         self._jt = {}
+        self._dptrs = None
         self.names = {s.name for s in self.syms if s.name}
         self.sec_index = {}
         for i, sc in enumerate(secs):
@@ -127,6 +128,21 @@ class Elf:
             if i < 0 or vals[i] < addr - 0x10000:
                 break
         return None
+
+    def data_ptrs_into(self, lo, hi):
+        """Addresses in [lo, hi) of .text that data sections point at (switch table targets)."""
+        if self._dptrs is None:
+            lst = []
+            for shndx, rels in self.relocs.items():
+                if shndx == self.text:
+                    continue
+                for off, (t, si, add) in rels.items():
+                    if t == R_PPC_ADDR32 and self.syms[si].shndx == self.text:
+                        lst.append(self.syms[si].value + add)
+            self._dptrs = sorted(set(lst))
+        i = bisect.bisect_left(self._dptrs, lo)
+        j = bisect.bisect_left(self._dptrs, hi)
+        return self._dptrs[i:j]
 
     def is_jumptable(self, shndx, sym):
         """A data symbol made of pointers into .text (a switch table)."""
@@ -225,6 +241,7 @@ class Feat:
         self.nswitch = 0
         self.const_pcs = []
         self.const_list = []
+        self.fconst_list = []
 
 
 def fmt_const(k):
@@ -343,290 +360,401 @@ class Analyzer:
             return ("str", data[addr:end].decode("ascii"))
         return ("ro", data[addr:addr + 8].hex())
 
-    def analyze(self, f):
+    # ------------------------------------------------------------------ per-function analysis
+    #
+    # The function body is split into basic blocks and a forward dataflow over register values
+    # (pool/global addresses and integer constants, joined to "unknown" where paths disagree) gives
+    # every block its entry state. A last pass then walks the blocks and records the features.
+    # Compilers lay blocks out of order, so a plain linear scan loses the pool-anchor register.
+
+    class Ctx:
+        __slots__ = ("F", "events", "accessed", "consts", "over", "cur", "sub")
+
+        def __init__(self):
+            self.F = Feat()
+            self.events = {}      # creation id -> key, for readonly address events
+            self.accessed = set()  # event ids that were used as a base of a load/store/derived address
+            self.consts = {}      # (pc, n) -> const key
+            self.over = {}        # (pc, n) -> folded const key
+            self.cur = 0
+            self.sub = 0
+
+    def decode_cfg(self, f):
+        """Basic block leaders and successor edges of function f. Returns (leaders sorted, succ dict)."""
         e = self.e
-        F = Feat()
-        data = e.sec_bytes(e.text)
         start, end = f.value, f.value + f.size
-        F.size = f.size
+        data = e.sec_bytes(e.text)
         rel = e.relocs.get(e.text, {})
-        state = [None] * 32
-        events = []  # readonly address events: [key, accessed]
-        consts = []  # mutable list of const keys (folding replaces entries)
-
-        cur = [0]
-
-        def add_const(k, reg=None):
-            consts.append(k)
-            F.const_pcs.append(cur[0])
-            return len(consts) - 1
-
-        def clear(r):
-            state[r] = None
-
+        leaders = {start}
+        succ = {}  # insn pc (terminating a block) -> list of successor pcs
         for pc in range(start, end, 4):
             w = struct.unpack(">I", data[pc:pc + 4])[0]
-            cur[0] = pc - start
-            F.ninsn += 1
             op = w >> 26
-            rd = (w >> 21) & 31
-            ra = (w >> 16) & 31
-            rb = (w >> 11) & 31
-            r = rel.get(pc) or rel.get(pc + 2)
-            rt = r[0] if r else None
-            if op == 14 or op == 15:  # addi / addis
-                imm = s16(w & 0xFFFF)
-                if op == 14 and r and rt in (R_PPC_ADDR16_LO, R_PPC_EMB_SDA21, R_PPC_ADDR16):
-                    self.addr_event(F, state, events, rd, r)
-                elif op == 15 and r and rt in (R_PPC_ADDR16_HA, R_PPC_ADDR16_HI, R_PPC_ADDR16):
-                    state[rd] = ("p", r[1], r[2], None)  # pending high half
-                elif ra == 0:
-                    v = s32(imm if op == 14 else (imm << 16))
-                    idx = None
-                    if v != 0:
-                        idx = add_const(("i", v))
-                    state[rd] = ("c", v, idx)
-                elif ra == 1:
-                    clear(rd)
-                else:
-                    st = state[ra]
-                    if st and st[0] == "a":
-                        add = imm if op == 14 else imm << 16
-                        ev = st[3]
-                        if ev is not None:
-                            events[ev][1] = True
-                        self.addr_event_from(F, state, events, rd, st[1], st[2] + add)
-                    elif st and st[0] == "c":
-                        v = s32(st[1] + (imm if op == 14 else imm << 16))
-                        if st[2] is not None:
-                            consts[st[2]] = ("i", v)
-                            idx = st[2]
-                        else:
-                            idx = add_const(("i", v))
-                        state[rd] = ("c", v, idx)
-                    else:
-                        v = imm if op == 14 else imm << 16
-                        if v != 0 and ra not in (2, 13):
-                            add_const(("i", v))
-                        clear(rd)
-            elif op in (24, 25, 26, 27, 28, 29):  # ori oris xori xoris andi. andis.
-                imm = w & 0xFFFF
-                rs, dst = rd, ra
-                if op in (25, 27, 29):
-                    v = imm << 16
-                else:
-                    v = imm
-                if w == 0x60000000:
-                    pass
-                elif op in (27,) and imm == 0x8000:
-                    clear(dst)  # int->float conversion idiom
-                elif op in (24, 25) and state[rs] and state[rs][0] == "c":
-                    nv = s32(state[rs][1] | v)
-                    if state[rs][2] is not None:
-                        consts[state[rs][2]] = ("i", nv)
-                        idx = state[rs][2]
-                    else:
-                        idx = add_const(("i", nv))
-                    state[dst] = ("c", nv, idx)
-                else:
-                    if op in (28, 29):
-                        F.cmps["andi."] += 0
-                    add_const(("i", s32(v)))
-                    clear(dst)
-            elif op == 7:  # mulli
-                add_const(("mulli", s16(w & 0xFFFF)))
-                clear(rd)
-            elif op in (8, 12, 13):  # subfic addic addic.
-                v = s16(w & 0xFFFF)
-                if v != 0:
-                    add_const(("i", v))
-                clear(rd)
-            elif op == 10:  # cmpli
-                F.cmps["cmplw"] += 1
-                v = w & 0xFFFF
-                if v:
-                    add_const(("i", v))
-            elif op == 11:  # cmpi
-                F.cmps["cmpw"] += 1
-                v = s16(w & 0xFFFF)
-                if v:
-                    add_const(("i", v))
-            elif op in (20, 21, 23):  # rlwimi rlwinm rlwnm
-                sh, mb, me = rb, (w >> 6) & 31, (w >> 1) & 31
-                if op == 21:
-                    if sh == 0 and mb == 0 and me == 31:
-                        pass  # plain move
-                    elif me == 31 - sh and sh:  # left shift, possibly with a narrowing mask (u8/u16 index)
-                        add_const(("sl", sh))
-                        if mb:
-                            add_const(("mask", "<<%d" % sh, mb))  # narrowing: (u8/u16)x << n
-                    elif me == 31 and sh and mb >= 32 - sh:
-                        add_const(("sr", 32 - sh))  # right shift, possibly with a narrowing mask
-                        if mb > 32 - sh:
-                            add_const(("mask", ">>%d" % (32 - sh), mb))
-                    elif sh == 0:
-                        add_const(("i", s32(rot_mask(mb, me))))
-                    else:
-                        add_const(("rl", sh, mb, me))
-                elif op == 20:
-                    add_const(("rlmi", mb, me))  # bit insert; the source rotate varies with codegen
-                else:
-                    add_const(("rlnm", mb, me))
-                clear(ra)
-            elif op in D_LOAD or op in D_STORE or op in PS_LOAD or op in PS_STORE or op in (46, 47):
-                self.mem_d(F, state, events, op, w, rd, ra, r, rt, data_sec=None)
-            elif op == 16:  # bc
-                bo, bi = rd, ra
+            nxt = pc + 4
+            if op == 16 and not (w & 1):
                 tgt = pc + s16(w & 0xFFFC)
-                lk = w & 1
-                if (w & 2):
-                    tgt = s16(w & 0xFFFC)
-                if lk:
-                    F.calls.append("<bc-call>")
-                    self.after_call(state)
-                    continue
-                if (bo & 0x14) != 0x14:
-                    F.nbr += 1
-                    if tgt <= pc:
-                        F.nloop += 1
-                    if not (bo & 4):
-                        F.conds["ctr"] += 1
-                    else:
-                        F.conds[("lt/ge", "gt/le", "eq/ne", "so")[bi & 3]] += 1
-                else:
-                    if tgt <= pc:
-                        F.nloop += 1
-            elif op == 18:  # b / bl
-                lk = w & 1
+                outs = [tgt]
+                if (w >> 21 & 0x14) != 0x14:
+                    outs.append(nxt)
+                succ[pc] = outs
+            elif op == 18 and not (w & 1):
                 li = w & 0x03FFFFFC
                 if li & 0x02000000:
                     li -= 0x04000000
                 tgt = pc + li
-                if w & 2:
-                    tgt = li
-                if r and rt == R_PPC_REL24:
+                r = rel.get(pc)
+                if r and r[0] == R_PPC_REL24:
                     s = e.syms[r[1]]
-                    sh = s.shndx
-                    if s.type == STT_SECTION or (sh == e.text and s.type != STT_FUNC):
-                        tgt_abs = s.value + r[2]
-                    else:
-                        tgt_abs = s.value + r[2] if sh == e.text else None
-                    if sh == e.text and tgt_abs is not None and start <= tgt_abs < end and not lk:
-                        if tgt_abs <= pc:
-                            F.nloop += 1
-                        continue
-                    name = self.callee_name(r[1], r[2])
-                    F.calls.append(name)
-                    if lk:
-                        self.after_call(state)
-                    continue
-                if lk:
-                    f2 = e.func_at(tgt)
-                    nm = f2.name if f2 else "<unknown 0x%x>" % tgt
-                    F.calls.append(self.canon_fn(nm))
-                    self.after_call(state)
-                else:
-                    if start <= tgt < end:
-                        if tgt <= pc:
-                            F.nloop += 1
-                    else:
-                        f2 = e.func_at(tgt)
-                        nm = f2.name if f2 else "<unknown 0x%x>" % tgt
-                        F.calls.append(self.canon_fn(nm))
-            elif op == 19:
+                    tgt = s.value + r[2] if s.shndx == e.text else None
+                succ[pc] = [tgt] if tgt is not None and start <= tgt < end else []
+            elif op == 19 and not (w & 1):
                 xo = (w >> 1) & 0x3FF
                 if xo == 16:  # bclr
-                    bo = rd
-                    if w & 1:
-                        F.calls.append("<indirect>")
-                        self.after_call(state)
-                    elif (bo & 0x14) != 0x14:
-                        F.nbr += 1
-                        F.conds[("lt/ge", "gt/le", "eq/ne", "so")[ra & 3]] += 1 if (bo & 4) else 0
-                elif xo == 528:  # bcctr
-                    if w & 1:
-                        F.calls.append("<indirect>")
-                        self.after_call(state)
-                    else:
-                        F.nswitch += 1
-            elif op == 31:
-                xo = (w >> 1) & 0x3FF
-                xo9 = xo & 0x1FF
-                if xo == 0:
-                    F.cmps["cmpw"] += 1
-                elif xo == 32:
-                    F.cmps["cmplw"] += 1
-                elif xo in X_LOAD:
-                    nm, wd = X_LOAD[xo]
-                    if ra != 1:
-                        F.loads[nm] += 1
-                    if not nm.startswith("lf"):
-                        clear(rd)
-                    if xo in (55, 119, 311, 375, 567, 631):
-                        clear(ra)
-                elif xo in X_STORE:
-                    nm, wd = X_STORE[xo]
-                    if ra != 1:
-                        F.stores[nm] += 1
-                    if xo in (183, 247, 439, 695, 759):
-                        clear(ra)
-                elif xo == 444:  # or
-                    if rd == rb:  # mr ra,rs
-                        state[ra] = state[rd]
-                    else:
-                        clear(ra)
-                elif xo == 824:  # srawi
-                    add_const(("sra", rb))
-                    clear(ra)
-                elif xo in X_LOGIC_A:
-                    if xo in X_OPS:
-                        F.ops[X_OPS[xo]] += 1
-                    clear(ra)
-                elif xo9 in X_ARITH_D:
-                    if xo9 in X_OPS:
-                        F.ops[X_OPS[xo9]] += 1
-                    if xo == 339 and False:
-                        pass
-                    clear(rd)
-                else:
-                    clear(rd)
-            elif op in (59, 63):
-                xo10 = (w >> 1) & 0x3FF
-                xo5 = (w >> 1) & 0x1F
-                if op == 63 and xo10 in (0, 32):
-                    F.cmps["fcmpu" if xo10 == 0 else "fcmpo"] += 1
-                elif op == 63 and xo10 in (12, 14, 15, 40, 72, 136, 264, 583, 711, 38, 70, 134):
-                    nm = {12: "frsp", 14: "fctiw", 15: "fctiwz", 40: "fneg", 72: "fmr", 136: "fnabs",
-                          264: "fabs"}.get(xo10)
-                    if nm and nm not in ("fmr",):
-                        F.ops[nm] += 1
-                elif xo5 in (18, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31):
-                    if xo5 == 18:
-                        F.ops["fdiv"] += 1
-                    elif xo5 in (22, 24, 26):
-                        F.ops[{22: "fsqrt", 24: "fres", 26: "frsqrte"}[xo5]] += 1
-                    elif xo5 == 25:
-                        F.ops["fmul"] += 1
-                    elif xo5 in (20, 21):
-                        F.ops["fadd"] += 1
-                    elif xo5 in (28, 29, 30, 31):
-                        F.ops["fmul"] += 1
-                        F.ops["fadd"] += 1
-                    elif xo5 == 23:
-                        F.ops["fsel"] += 1
-            elif op == 4:
-                F.ops["ps"] += 1
-            # other ops ignored
-        # finalize
-        F.const_list = [(k, pc) for k, pc in zip(consts, F.const_pcs) if k != ("i", 0x43300000)]
-        for k in consts:
-            if k == ("i", 0x43300000) or k in (("sr", 31), ("sra", 31)):
-                continue  # int->float idiom; sign-bit extraction (also produced by rlwimi forms)
+                    succ[pc] = [nxt] if (w >> 21 & 0x14) != 0x14 else []
+                elif xo == 528:  # bcctr: switch jump or tail call
+                    succ[pc] = "switch"
+            if pc in succ:
+                for t in (succ[pc] if succ[pc] != "switch" else ()):
+                    if start <= t < end:
+                        leaders.add(t)
+                if nxt < end:
+                    leaders.add(nxt)
+        # switch tables: pointers into this function from data sections
+        jt = e.data_ptrs_into(start, end)
+        for t in jt:
+            leaders.add(t)
+        return sorted(leaders), succ, jt
+
+    @staticmethod
+    def join(a, b):
+        if a is None:
+            return list(b), True
+        out = a
+        changed = False
+        for i in range(32):
+            x, y = a[i], b[i]
+            if x == y or x is None:
+                continue
+            if y is not None and x[0] == y[0] and x[0] == "a" and x[1:3] == y[1:3]:
+                if y[3] is not None and (x[3] is None or y[3] < x[3]):
+                    out[i] = x[:3] + (y[3],)
+                    changed = True
+                continue
+            if y is not None and x[0] == y[0] and x[0] == "c" and x[1] == y[1]:
+                continue
+            out[i] = None
+            changed = True
+        return out, changed
+
+    def analyze(self, f):
+        e = self.e
+        start, end = f.value, f.value + f.size
+        self._fstart, self._fend = start, end
+        leaders, succ, jt = self.decode_cfg(f)
+        blocks = []
+        for i, a in enumerate(leaders):
+            b = leaders[i + 1] if i + 1 < len(leaders) else end
+            blocks.append((a, b))
+        by_start = {a: (a, b) for a, b in blocks}
+        # forward dataflow
+        ins = {start: [None] * 32}
+        work = [start]
+        switch_outs = []
+        while work:
+            a = work.pop()
+            b = by_start[a][1]
+            st = list(ins[a])
+            ctx = self.Ctx()
+            self.run(ctx, a, b, st, start)
+            last = b - 4
+            s = succ.get(last)
+            if s == "switch":
+                targets = jt
+            elif s is None:
+                targets = [b] if b < end else []
+            else:
+                targets = s
+            for t in targets:
+                if t not in by_start:
+                    continue
+                cur, ch = self.join(ins.get(t), st)
+                ins[t] = cur
+                if ch:
+                    work.append(t)
+        # recording pass
+        ctx = self.Ctx()
+        F = ctx.F
+        F.size = f.size
+        for a, b in blocks:
+            st = list(ins[a]) if a in ins else [None] * 32
+            self.run(ctx, a, b, st, start)
+        F.const_list = []
+        for k_id, k in sorted(ctx.consts.items()):
+            k = ctx.over.get(k_id, k)
+            if k in (("i", 0x43300000), ("sr", 31), ("sra", 31)):
+                continue
             F.consts[k] += 1
-        for key, accessed in events:
-            if not accessed:
+            F.const_list.append((k, k_id[0]))
+        for ev_id, key in ctx.events.items():
+            if ev_id not in ctx.accessed:
                 F.refs[key] += 1
+        F.ninsn = (end - start) // 4
         return F
+
+    def add_const(self, ctx, k):
+        cid = (ctx.cur, ctx.sub)
+        ctx.sub += 1
+        ctx.consts[cid] = k
+        return cid
+
+    def run(self, ctx, a, b, state, start):
+        """Execute the instructions of one basic block over `state`, recording features in ctx."""
+        e = self.e
+        F = ctx.F
+        data = e.sec_bytes(e.text)
+        rel = e.relocs.get(e.text, {})
+        for pc in range(a, b, 4):
+            ctx.cur = pc - start
+            ctx.sub = 0
+            self.step(ctx, F, state, data, rel, pc, start)
+
+    def step(self, ctx, F, state, data, rel, pc, start):
+        e = self.e
+        w = struct.unpack(">I", data[pc:pc + 4])[0]
+        op = w >> 26
+        rd = (w >> 21) & 31
+        ra = (w >> 16) & 31
+        rb = (w >> 11) & 31
+        r = rel.get(pc) or rel.get(pc + 2)
+        rt = r[0] if r else None
+        add_const = lambda k: self.add_const(ctx, k)
+
+        def clear(x):
+            state[x] = None
+
+        if op == 14 or op == 15:  # addi / addis
+            imm = s16(w & 0xFFFF)
+            if op == 14 and r and rt in (R_PPC_ADDR16_LO, R_PPC_EMB_SDA21, R_PPC_ADDR16):
+                self.addr_event(ctx, state, rd, r[1], r[2])
+            elif op == 15 and r and rt in (R_PPC_ADDR16_HA, R_PPC_ADDR16_HI, R_PPC_ADDR16):
+                state[rd] = ("p", r[1], r[2], None)  # pending high half
+            elif ra == 0:
+                v = s32(imm if op == 14 else (imm << 16))
+                cid = add_const(("i", v)) if v != 0 else None
+                state[rd] = ("c", v, cid)
+            elif ra == 1:
+                clear(rd)
+            else:
+                st = state[ra]
+                add = imm if op == 14 else imm << 16
+                if st and st[0] == "a":
+                    if st[3] is not None:
+                        ctx.accessed.add(st[3])
+                    self.addr_event(ctx, state, rd, st[1], st[2] + add)
+                elif st and st[0] == "c":
+                    v = s32(st[1] + add)
+                    if st[2] is not None and st[2] in ctx.consts:
+                        ctx.over[st[2]] = ("i", v)
+                        cid = st[2]
+                    else:
+                        cid = add_const(("i", v))
+                    state[rd] = ("c", v, cid)
+                else:
+                    if add != 0 and ra not in (2, 13):
+                        add_const(("i", add))
+                    clear(rd)
+        elif op in (24, 25, 26, 27, 28, 29):  # ori oris xori xoris andi. andis.
+            imm = w & 0xFFFF
+            rs, dst = rd, ra
+            v = imm << 16 if op in (25, 27, 29) else imm
+            if w == 0x60000000:
+                pass
+            elif op == 27 and imm == 0x8000:
+                clear(dst)  # int->float conversion idiom
+            elif op in (24, 25) and state[rs] and state[rs][0] == "c":
+                nv = s32(state[rs][1] | v)
+                if state[rs][2] is not None and state[rs][2] in ctx.consts:
+                    ctx.over[state[rs][2]] = ("i", nv)
+                    cid = state[rs][2]
+                else:
+                    cid = add_const(("i", nv))
+                state[dst] = ("c", nv, cid)
+            else:
+                add_const(("i", s32(v)))
+                clear(dst)
+        elif op == 7:  # mulli
+            add_const(("mulli", s16(w & 0xFFFF)))
+            clear(rd)
+        elif op in (8, 12, 13):  # subfic addic addic.
+            v = s16(w & 0xFFFF)
+            if v != 0:
+                add_const(("i", v))
+            clear(rd)
+        elif op == 10:  # cmpli
+            F.cmps["cmplw"] += 1
+            v = w & 0xFFFF
+            if v:
+                add_const(("i", v))
+        elif op == 11:  # cmpi
+            F.cmps["cmpw"] += 1
+            v = s16(w & 0xFFFF)
+            if v:
+                add_const(("i", v))
+        elif op in (20, 21, 23):  # rlwimi rlwinm rlwnm
+            sh, mb, me = rb, (w >> 6) & 31, (w >> 1) & 31
+            if op == 21:
+                if sh == 0 and mb == 0 and me == 31:
+                    pass  # plain move
+                elif me == 31 - sh and sh:  # left shift, possibly with a narrowing mask (u8/u16 index)
+                    add_const(("sl", sh))
+                    if mb:
+                        add_const(("mask", "<<%d" % sh, mb))
+                elif me == 31 and sh and mb >= 32 - sh:
+                    add_const(("sr", 32 - sh))  # right shift, possibly with a narrowing mask
+                    if mb > 32 - sh:
+                        add_const(("mask", ">>%d" % (32 - sh), mb))
+                elif sh == 0:
+                    add_const(("i", s32(rot_mask(mb, me))))
+                else:
+                    add_const(("rl", sh, mb, me))
+            elif op == 20:
+                add_const(("rlmi", mb, me))  # bit insert; the source rotate varies with codegen
+            else:
+                add_const(("rlnm", mb, me))
+            clear(ra)
+        elif op in D_LOAD or op in D_STORE or op in PS_LOAD or op in PS_STORE or op in (46, 47):
+            self.mem_d(ctx, F, state, op, w, rd, ra, r, rt)
+        elif op == 16:  # bc
+            bo, bi = rd, ra
+            tgt = pc + s16(w & 0xFFFC)
+            if w & 1:
+                F.calls.append("<bc-call>")
+                self.after_call(state)
+                return
+            if (bo & 0x14) != 0x14:
+                F.nbr += 1
+                if tgt <= pc:
+                    F.nloop += 1
+                if not (bo & 4):
+                    F.conds["ctr"] += 1
+                else:
+                    F.conds[("lt/ge", "gt/le", "eq/ne", "so")[bi & 3]] += 1
+            elif tgt <= pc:
+                F.nloop += 1
+        elif op == 18:  # b / bl
+            lk = w & 1
+            li = w & 0x03FFFFFC
+            if li & 0x02000000:
+                li -= 0x04000000
+            tgt = pc + li
+            if r and rt == R_PPC_REL24:
+                s = e.syms[r[1]]
+                sh = s.shndx
+                tgt_abs = s.value + r[2] if sh == e.text else None
+                if sh == e.text and tgt_abs is not None and not lk and self.in_func(tgt_abs):
+                    if tgt_abs <= pc:
+                        F.nloop += 1
+                    return
+                F.calls.append(self.callee_name(r[1], r[2]))
+                if lk:
+                    self.after_call(state)
+                return
+            if lk:
+                f2 = e.func_at(tgt)
+                F.calls.append(self.canon_fn(f2.name if f2 else "<unknown 0x%x>" % tgt))
+                self.after_call(state)
+            elif self.in_func(tgt):
+                if tgt <= pc:
+                    F.nloop += 1
+            else:
+                f2 = e.func_at(tgt)
+                F.calls.append(self.canon_fn(f2.name if f2 else "<unknown 0x%x>" % tgt))
+        elif op == 19:
+            xo = (w >> 1) & 0x3FF
+            if xo == 16:  # bclr
+                bo = rd
+                if w & 1:
+                    F.calls.append("<indirect>")
+                    self.after_call(state)
+                elif (bo & 0x14) != 0x14:
+                    F.nbr += 1
+                    if bo & 4:
+                        F.conds[("lt/ge", "gt/le", "eq/ne", "so")[ra & 3]] += 1
+            elif xo == 528:  # bcctr
+                if w & 1:
+                    F.calls.append("<indirect>")
+                    self.after_call(state)
+                else:
+                    F.nswitch += 1
+        elif op == 31:
+            xo = (w >> 1) & 0x3FF
+            xo9 = xo & 0x1FF
+            if xo == 0:
+                F.cmps["cmpw"] += 1
+            elif xo == 32:
+                F.cmps["cmplw"] += 1
+            elif xo in X_LOAD:
+                nm, wd = X_LOAD[xo]
+                if ra != 1:
+                    F.loads[nm] += 1
+                if not nm.startswith("lf"):
+                    clear(rd)
+                if xo in (55, 119, 311, 375, 567, 631):
+                    clear(ra)
+            elif xo in X_STORE:
+                nm, wd = X_STORE[xo]
+                if ra != 1:
+                    F.stores[nm] += 1
+                if xo in (183, 247, 439, 695, 759):
+                    clear(ra)
+            elif xo == 444:  # or
+                if rd == rb:  # mr ra,rs
+                    state[ra] = state[rd]
+                else:
+                    clear(ra)
+            elif xo == 824:  # srawi
+                add_const(("sra", rb))
+                clear(ra)
+            elif xo in X_LOGIC_A:
+                if xo in X_OPS:
+                    F.ops[X_OPS[xo]] += 1
+                clear(ra)
+            elif xo9 in X_ARITH_D:
+                if xo9 in X_OPS:
+                    F.ops[X_OPS[xo9]] += 1
+                clear(rd)
+            else:
+                clear(rd)
+        elif op in (59, 63):
+            xo10 = (w >> 1) & 0x3FF
+            xo5 = (w >> 1) & 0x1F
+            if op == 63 and xo10 in (0, 32):
+                F.cmps["fcmpu" if xo10 == 0 else "fcmpo"] += 1
+            elif op == 63 and xo10 in (12, 14, 15, 40, 72, 136, 264, 583, 711, 38, 70, 134):
+                nm = {12: "frsp", 14: "fctiw", 15: "fctiwz", 40: "fneg", 72: "fmr", 136: "fnabs",
+                      264: "fabs"}.get(xo10)
+                if nm and nm != "fmr":
+                    F.ops[nm] += 1
+            elif xo5 in (18, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31):
+                if xo5 == 18:
+                    F.ops["fdiv"] += 1
+                elif xo5 in (22, 24, 26):
+                    F.ops[{22: "fsqrt", 24: "fres", 26: "frsqrte"}[xo5]] += 1
+                elif xo5 == 25:
+                    F.ops["fmul"] += 1
+                elif xo5 in (20, 21):
+                    F.ops["fadd"] += 1
+                elif xo5 in (28, 29, 30, 31):
+                    F.ops["fmul"] += 1
+                    F.ops["fadd"] += 1
+                elif xo5 == 23:
+                    F.ops["fsel"] += 1
+        elif op == 4:
+            F.ops["ps"] += 1
+        # other ops ignored
+
+    def in_func(self, addr):
+        return self._fstart <= addr < self._fend
 
     # -- helpers
     def canon_fn(self, nm):
@@ -643,19 +771,16 @@ class Analyzer:
             return self.canon_fn(nm)
         return s.name
 
-    def addr_event(self, F, state, events, rd, r):
-        self.addr_event_from(F, state, events, rd, r[1], r[2])
-
-    def addr_event_from(self, F, state, events, rd, symidx, addend):
+    def addr_event(self, ctx, state, rd, symidx, addend):
         e = self.e
         s = e.syms[symidx]
         sh = s.shndx
         ev = None
         if sh == 0 or sh >= 0xFF00 or sh == e.text or self.writable(sh):
-            F.refs[self.key_for(symidx, addend)] += 1
+            ctx.F.refs[self.key_for(symidx, addend)] += 1
         else:
-            events.append([self.key_for(symidx, addend), False])
-            ev = len(events) - 1
+            ev = (ctx.cur, 0)
+            ctx.events[ev] = self.key_for(symidx, addend)
         state[rd] = ("a", symidx, addend, ev)
 
     def after_call(self, state):
@@ -663,7 +788,7 @@ class Analyzer:
             if r != 1 and r != 2:
                 state[r] = None
 
-    def mem_d(self, F, state, events, op, w, rd, ra, r, rt, data_sec):
+    def mem_d(self, ctx, F, state, op, w, rd, ra, r, rt):
         e = self.e
         disp = s16(w & 0xFFFF)
         if op in (46, 47):  # lmw / stmw
@@ -674,13 +799,11 @@ class Analyzer:
                     state[q] = None
             return
         if op in PS_LOAD or op in PS_STORE:
-            disp = s16(w & 0xFFF) if not (w & 0x800) else (w & 0xFFF) - 0x1000
+            disp = (w & 0xFFF) - 0x1000 if (w & 0x800) else (w & 0xFFF)
             if ra != 1:
                 (F.loads if op in PS_LOAD else F.stores)["psq"] += 1
                 if ra not in (2, 13):
                     F.offsets[disp] += 1
-            if op in PS_LOAD or op == 57:
-                pass
             if op in (57, 61):
                 state[ra] = None
             return
@@ -691,6 +814,7 @@ class Analyzer:
             nm, wd, upd = D_STORE[op]
             is_load = False
         addr = None
+        st = state[ra] if ra != 0 else None
         if r and rt in (R_PPC_ADDR16_LO, R_PPC_EMB_SDA21, R_PPC_ADDR16):
             s = e.syms[r[1]]
             sh = s.shndx
@@ -698,32 +822,34 @@ class Analyzer:
                 F.refs[self.key_for(r[1], r[2])] += 1
             else:
                 addr = (r[1], r[2])
-        elif ra != 0 and state[ra] and state[ra][0] == "a":
-            st = state[ra]
+        elif st and st[0] == "a":
             if st[3] is not None:
-                events[st[3]][1] = True
+                ctx.accessed.add(st[3])
                 addr = (st[1], st[2] + disp)
-            # writable: the address event was already recorded as a ref
+            else:
+                F.offsets[disp] += 1  # field of a writable global; the ref was recorded with the address
         elif ra not in (0, 1, 2, 13):
             F.offsets[disp] += 1
         if ra != 1 and ra not in (2, 13) and not (r and rt == R_PPC_EMB_SDA21):
             (F.loads if is_load else F.stores)[nm] += 1
-        elif ra in (1,):
-            pass
         if is_load and addr is not None and nm in ("lfs", "lfd"):
             s = e.syms[addr[0]]
             sec = e.sec_bytes(s.shndx)
             a = s.value + addr[1]
             if wd == 4 and a + 4 <= len(sec):
-                F.consts[("fs", struct.unpack(">I", sec[a:a + 4])[0])] += 1
+                k = ("fs", struct.unpack(">I", sec[a:a + 4])[0])
+                F.consts[k] += 1
+                F.fconst_list.append((k, ctx.cur))
             elif wd == 8 and a + 8 <= len(sec):
                 v = struct.unpack(">Q", sec[a:a + 8])[0]
                 if v not in MAGIC_CONV:
                     F.consts[("fd", v)] += 1
+                    F.fconst_list.append((("fd", v), ctx.cur))
         if is_load and not nm.startswith("lf"):  # lf* write an FPR, not a GPR
             state[rd] = None
         if upd:
             state[ra] = None
+
 
 
 # ----------------------------------------------------------------------------- comparison
