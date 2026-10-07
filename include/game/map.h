@@ -110,7 +110,7 @@ typedef struct MapNode {
         u8 unk1E[4];
         u16 timer[2];              /* frames until facility 0/1 is ready (0x708 when it is built, drawn as a gauge over 0xE10) */
     };
-    /* 0x22 */ s16 value;          /* script byte * 10 */
+    /* 0x22 */ u16 value;          /* script byte * 10 */
     /* 0x24 */ u8 unk24;
     /* 0x25 */ u8 chance;          /* percent chance used for the event roll */
     /* 0x26 */ struct {

@@ -206,7 +206,7 @@ void fn_8001A27C(void)
     f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
     int first_empty[2];
     int skipped[2];
-    MapUnit* u;
+    MapUnit* row;
     ArmySlot* a;
     Formation* fm;
     ScriptPlacement* pl;
@@ -217,10 +217,12 @@ void fn_8001A27C(void)
     int found;
     int m;
     int k;
+    int j;
     u8 s;
     s8 i;
-    u8 n;
+    int n;
     u8 slot;
+    u8 sb;
 
     n = 0;
     do {
@@ -229,21 +231,21 @@ void fn_8001A27C(void)
     } while (n < 0x14);
     for (k = 0; k < 3; k++) {
         if (k != 2) {
-            for (i = 0; i < 8; i++) {
-                g_map_units[k][i].flags = 0;
-                g_map_units[k][i].flags2 = 0;
-                g_map_units[k][i].unk8 = 0;
-                g_map_units[k][i].base = 0xFF;
-                g_map_units[k][i].timer = 0;
-                g_map_units[k][i].data = NULL;
+            for (j = 0; j < 8; j++) {
+                g_map_units[k][j].flags = 0;
+                g_map_units[k][j].flags2 = 0;
+                g_map_units[k][j].unk8 = 0;
+                g_map_units[k][j].base = 0xFF;
+                g_map_units[k][j].timer = 0;
+                g_map_units[k][j].data = NULL;
             }
         } else {
-            for (i = 0; i < 8; i++) {
-                g_map_units[k][i].flags = 0;
-                g_map_units[k][i].flags2 = 0;
-                g_map_units[k][i].unk8 = 0;
-                g_map_units[k][i].base = 0xFF;
-                g_map_units[k][i].timer = 0;
+            for (j = 0; j < 8; j++) {
+                g_map_units[k][j].flags = 0;
+                g_map_units[k][j].flags2 = 0;
+                g_map_units[k][j].unk8 = 0;
+                g_map_units[k][j].base = 0xFF;
+                g_map_units[k][j].timer = 0;
             }
         }
     }
@@ -277,12 +279,13 @@ void fn_8001A27C(void)
     first_empty[0] = 8;
     skipped[1] = 0;
     skipped[0] = 0;
+    row = &g_map_units[0][0];
+    sb = 0;
     do {
         for (i = 0; i < 8; i++) {
-            u = &g_map_units[s][i];
-            slot = s * 8 + i;
+            slot = sb + i;
             a = fn_800A67E8(s, i);
-            u->data = a;
+            row[i].data = a;
             if (a == NULL) {
                 if (cnt == s) {
                     cnt++;
@@ -296,22 +299,22 @@ void fn_8001A27C(void)
                         first_empty[s] = i;
                     }
                 } else {
-                    u->id = fm->marshal;
-                    u->flags = 0;
-                    u->flags2 = 0;
-                    u->hilite = 0;
-                    u->base = 0xFF;
-                    u->radius = 0.0f;
-                    u->z = 0.0f;
-                    u->x = 0.0f;
-                    u->target_z = 0.0f;
-                    u->target_x = 0.0f;
-                    u->move_kind = 0;
-                    u->speed_class = 0;
-                    u->vel_y = 0.0f;
-                    u->vel_x = 0.0f;
-                    u->vel_z = 0.0f;
-                    u->heading = 0.0f;
+                    row[i].id = fm->marshal;
+                    row[i].flags = 0;
+                    row[i].flags2 = 0;
+                    row[i].hilite = 0;
+                    row[i].base = 0xFF;
+                    row[i].radius = 0.0f;
+                    row[i].z = 0.0f;
+                    row[i].x = 0.0f;
+                    row[i].target_z = 0.0f;
+                    row[i].target_x = 0.0f;
+                    row[i].move_kind = 0;
+                    row[i].speed_class = 0;
+                    row[i].vel_y = 0.0f;
+                    row[i].vel_x = 0.0f;
+                    row[i].vel_z = 0.0f;
+                    row[i].heading = 0.0f;
                     if ((a->id & 0xF) >= 10) {
                         if (cnt == s) {
                             cnt++;
@@ -334,53 +337,53 @@ void fn_8001A27C(void)
                         if (s == 0) {
                             fn_800168E0(0, i, 1);
                         }
-                        pl = &script->placement[s * 8 + i];
-                        u->radius = 10.0f * (f32) (a->monster[m].def->size_class >> 4);
+                        pl = &script->placement[sb + i];
+                        row[i].radius = 10.0f * (f32) (a->monster[m].def->size_class >> 4);
                         if (pl->mode == 0) {
-                            u->target_z = 2.0f + g_map_units[2][pl->base].z;
-                            u->target_x = g_map_units[2][pl->base].x;
-                            u->base = pl->base;
-                            u->move_kind = a->monster[m].stats.move_kind;
-                            u->speed_class = a->monster[m].stats.speed;
+                            row[i].target_z = 2.0f + g_map_units[2][pl->base].z;
+                            row[i].target_x = g_map_units[2][pl->base].x;
+                            row[i].base = pl->base;
+                            row[i].move_kind = a->monster[m].stats.move_kind;
+                            row[i].speed_class = a->monster[m].stats.speed;
                             node_of(&g_map_units[2][pl->base])->garrison[node_of(&g_map_units[2][pl->base])->garrison_count] = i;
                             node_of(&g_map_units[2][pl->base])->garrison_count++;
                             fn_80096B38(slot, 4);
-                            u->flags &= ~1;
+                            row[i].flags &= ~1;
                             fn_80096FB8(slot, 0);
-                            u->z = g_map_units[2][pl->base].z;
-                            u->x = g_map_units[2][pl->base].x;
-                            u->y = g_map_units[2][pl->base].y;
-                            fn_80095C74(slot, (Vec*) &u->x);
+                            row[i].z = g_map_units[2][pl->base].z;
+                            row[i].x = g_map_units[2][pl->base].x;
+                            row[i].y = g_map_units[2][pl->base].y;
+                            fn_80095C74(slot, (Vec*) &row[i].x);
                         } else {
                             if (pl->mode == 1) {
-                                u->flags |= 1;
+                                row[i].flags |= 1;
                             } else {
                                 skipped[s]++;
                             }
-                            u->z = pl->z;
-                            u->x = pl->x;
-                            u->target_z = 0.0f;
-                            u->target_x = 0.0f;
-                            u->move_kind = a->monster[m].stats.move_kind;
-                            u->speed_class = a->monster[m].stats.speed;
-                            dz = u->target_z - u->z;
-                            dx = u->target_x - u->x;
+                            row[i].z = pl->z;
+                            row[i].x = pl->x;
+                            row[i].target_z = 0.0f;
+                            row[i].target_x = 0.0f;
+                            row[i].move_kind = a->monster[m].stats.move_kind;
+                            row[i].speed_class = a->monster[m].stats.speed;
+                            dz = row[i].target_z - row[i].z;
+                            dx = row[i].target_x - row[i].x;
                             len = sqrtf(dx * dx + dz * dz);
-                            u->vel_y = 0.0f;
-                            u->vel_x = dx / len * speed[u->speed_class];
-                            u->vel_z = dz / len * speed[u->speed_class];
-                            u->target_z = u->z;
-                            u->target_x = u->x;
-                            u->heading = atan2(u->vel_x, u->vel_z);
-                            fn_80095C74(slot, (Vec*) &u->x);
-                            fn_80095B90(slot, (Vec*) &u->unk38);
+                            row[i].vel_y = 0.0f;
+                            row[i].vel_x = dx / len * speed[row[i].speed_class];
+                            row[i].vel_z = dz / len * speed[row[i].speed_class];
+                            row[i].target_z = row[i].z;
+                            row[i].target_x = row[i].x;
+                            row[i].heading = atan2(row[i].vel_x, row[i].vel_z);
+                            fn_80095C74(slot, (Vec*) &row[i].x);
+                            fn_80095B90(slot, (Vec*) &row[i].unk38);
                             fn_80096FB8(slot, 1);
                             if (s == 0) {
-                                u->flags &= ~2;
+                                row[i].flags &= ~2;
                                 fn_80096B38(slot, 0);
-                                u->unk1A = fn_8001B768((Vec*) &u->x);
+                                row[i].unk1A = fn_8001B768((Vec*) &row[i].x);
                             } else {
-                                u->flags |= 2;
+                                row[i].flags |= 2;
                                 fn_80096B38(slot, 4);
                             }
                         }
@@ -392,6 +395,8 @@ void fn_8001A27C(void)
             cnt++;
         }
         s++;
+        sb += 8;
+        row += 8;
     } while (s < 2);
     g_map.player_units = first_empty[0] - skipped[0];
     g_map.enemy_units = first_empty[1] - skipped[1];
@@ -402,7 +407,6 @@ void fn_8001A27C(void)
 void fn_80019CE0(void)
 {
     MapScene* g = &g_map;
-    MapUnit* p;
     ArmySlot* a;
     u8 n;
     int s;
@@ -416,85 +420,84 @@ void fn_80019CE0(void)
         } else {
             n = g->enemy_units;
         }
-        p = &g_map_units[s][0];
-        for (i = 0; i < n; i++, p++) {
+        for (i = 0; i < n; i++) {
             slot = s * 8 + i;
-            if (TestBit(p->flags, 4)) {
-                if (p->unk8 != 0) {
-                    p->unk8--;
+            if (TestBit(g_map_units[s][i].flags, 4)) {
+                if (g_map_units[s][i].unk8 != 0) {
+                    g_map_units[s][i].unk8--;
                 } else if (s == 0 && g->hq_player != 0xFF) {
                     if (node_of(&g_map_units[2][g->hq_player])->owner == 0) {
-                        p->base = g->hq_player;
-                        node_of(&g_map_units[2][p->base])->garrison[node_of(&g_map_units[2][p->base])->garrison_count] = i;
-                        node_of(&g_map_units[2][p->base])->garrison_count++;
-                        p->z = g_map_units[2][p->base].z;
-                        p->x = g_map_units[2][p->base].x;
-                        p->y = g_map_units[2][p->base].y;
-                        p->target_z = g_map_units[2][p->base].z;
-                        p->target_x = g_map_units[2][p->base].x;
-                        p->target_y = g_map_units[2][p->base].y;
+                        g_map_units[s][i].base = g->hq_player;
+                        BASE_NODE(&g_map_units[s][i])->garrison[BASE_NODE(&g_map_units[s][i])->garrison_count] = i;
+                        BASE_NODE(&g_map_units[s][i])->garrison_count++;
+                        g_map_units[s][i].z = g_map_units[2][g_map_units[s][i].base].z;
+                        g_map_units[s][i].x = g_map_units[2][g_map_units[s][i].base].x;
+                        g_map_units[s][i].y = g_map_units[2][g_map_units[s][i].base].y;
+                        g_map_units[s][i].target_z = g_map_units[2][g_map_units[s][i].base].z;
+                        g_map_units[s][i].target_x = g_map_units[2][g_map_units[s][i].base].x;
+                        g_map_units[s][i].target_y = g_map_units[2][g_map_units[s][i].base].y;
                         fn_80096B38(slot, 4);
-                        p->flags &= ~1;
+                        g_map_units[s][i].flags &= ~1;
                         fn_80096FB8(slot, 0);
-                        a = (ArmySlot*) p->data;
+                        a = (ArmySlot*) g_map_units[s][i].data;
                         if (a->monster[0].id < 0xB1) {
                             a->monster[0].stats.hp = (u32) a->monster[0].stats.hp_max >> 1;
                         }
-                        a = (ArmySlot*) p->data;
+                        a = (ArmySlot*) g_map_units[s][i].data;
                         if (a->monster[1].id < 0xB1) {
                             a->monster[1].stats.hp = (u32) a->monster[1].stats.hp_max >> 1;
                         }
-                        a = (ArmySlot*) p->data;
+                        a = (ArmySlot*) g_map_units[s][i].data;
                         if (a->monster[2].id < 0xB1) {
                             a->monster[2].stats.hp = (u32) a->monster[2].stats.hp_max >> 1;
                         }
-                        p->flags &= ~0x10;
+                        g_map_units[s][i].flags &= ~0x10;
                     }
                 } else if (s == 1 && g->hq_enemy != 0xFF && node_of(&g_map_units[2][g->hq_enemy])->owner == 1) {
-                    p->base = g->hq_enemy;
-                    node_of(&g_map_units[2][p->base])->garrison[node_of(&g_map_units[2][p->base])->garrison_count] = i;
-                    node_of(&g_map_units[2][p->base])->garrison_count++;
-                    p->z = g_map_units[2][p->base].z;
-                    p->x = g_map_units[2][p->base].x;
-                    p->y = g_map_units[2][p->base].y;
-                    p->target_z = g_map_units[2][p->base].z;
-                    p->target_x = g_map_units[2][p->base].x;
-                    p->target_y = g_map_units[2][p->base].y;
+                    g_map_units[s][i].base = g->hq_enemy;
+                    BASE_NODE(&g_map_units[s][i])->garrison[BASE_NODE(&g_map_units[s][i])->garrison_count] = i;
+                    BASE_NODE(&g_map_units[s][i])->garrison_count++;
+                    g_map_units[s][i].z = g_map_units[2][g_map_units[s][i].base].z;
+                    g_map_units[s][i].x = g_map_units[2][g_map_units[s][i].base].x;
+                    g_map_units[s][i].y = g_map_units[2][g_map_units[s][i].base].y;
+                    g_map_units[s][i].target_z = g_map_units[2][g_map_units[s][i].base].z;
+                    g_map_units[s][i].target_x = g_map_units[2][g_map_units[s][i].base].x;
+                    g_map_units[s][i].target_y = g_map_units[2][g_map_units[s][i].base].y;
                     fn_80096B38(slot, 4);
-                    p->flags &= ~1;
+                    g_map_units[s][i].flags &= ~1;
                     fn_80096FB8(slot, 0);
-                    a = (ArmySlot*) p->data;
+                    a = (ArmySlot*) g_map_units[s][i].data;
                     if (a->monster[0].id < 0xB1) {
                         a->monster[0].stats.hp = (u32) a->monster[0].stats.hp_max >> 1;
                     }
-                    a = (ArmySlot*) p->data;
+                    a = (ArmySlot*) g_map_units[s][i].data;
                     if (a->monster[1].id < 0xB1) {
                         a->monster[1].stats.hp = (u32) a->monster[1].stats.hp_max >> 1;
                     }
-                    a = (ArmySlot*) p->data;
+                    a = (ArmySlot*) g_map_units[s][i].data;
                     if (a->monster[2].id < 0xB1) {
                         a->monster[2].stats.hp = (u32) a->monster[2].stats.hp_max >> 1;
                     }
-                    p->flags &= ~0x10;
+                    g_map_units[s][i].flags &= ~0x10;
                 }
             } else {
-                if (!TestBit(p->flags, 0) && !TestBit(p->flags, 4)
-                    && ((node_of(&g_map_units[2][p->base])->unk11 != 5 && g->second == 0)
-                        || (s == 0 && node_of(&g_map_units[2][p->base])->unk11 == 0 && g->second == 0x10)
-                        || (s == 0 && node_of(&g_map_units[2][p->base])->unk11 == 5 && g->minute % 2 == 0 && g->second == 0)
-                        || (s == 1 && node_of(&g_map_units[2][p->base])->unk11 == 5 && g->second == 0x10)
-                        || (s == 1 && node_of(&g_map_units[2][p->base])->unk11 == 0 && g->minute % 2 == 0 && g->second == 0))) {
+                if (!TestBit(g_map_units[s][i].flags, 0) && !TestBit(g_map_units[s][i].flags, 4)
+                    && ((BASE_NODE(&g_map_units[s][i])->unk11 != 5 && g->second == 0)
+                        || (s == 0 && BASE_NODE(&g_map_units[s][i])->unk11 == 0 && g->second == 0x10)
+                        || (s == 0 && BASE_NODE(&g_map_units[s][i])->unk11 == 5 && g->minute % 2 == 0 && g->second == 0)
+                        || (s == 1 && BASE_NODE(&g_map_units[s][i])->unk11 == 5 && g->second == 0x10)
+                        || (s == 1 && BASE_NODE(&g_map_units[s][i])->unk11 == 0 && g->minute % 2 == 0 && g->second == 0))) {
                     for (k = 0; k < 3; k++) {
-                        a = (ArmySlot*) p->data;
+                        a = (ArmySlot*) g_map_units[s][i].data;
                         if (a->monster[k].id < 0xB1 && a->monster[k].stats.hp != 0) {
                             a->monster[k].stats.hp++;
-                            if (node_of(&g_map_units[2][p->base])->facility_a == 4) {
+                            if (BASE_NODE(&g_map_units[s][i])->facility_a == 4) {
                                 a->monster[k].stats.hp += 2;
                             }
-                            if (node_of(&g_map_units[2][p->base])->facility_b == 4) {
+                            if (BASE_NODE(&g_map_units[s][i])->facility_b == 4) {
                                 a->monster[k].stats.hp += 2;
                             }
-                            if (((ArmySlot*) p->data)->marshal_def->ability == 3) {
+                            if (((ArmySlot*) g_map_units[s][i].data)->marshal_def->ability == 3) {
                                 a->monster[k].stats.hp += 1;
                             }
                             if (a->monster[k].stats.hp > a->monster[k].stats.hp_max) {
@@ -503,8 +506,8 @@ void fn_80019CE0(void)
                         }
                     }
                 }
-                if (p->timer != 0) {
-                    p->timer--;
+                if (g_map_units[s][i].timer != 0) {
+                    g_map_units[s][i].timer--;
                 }
             }
         }
@@ -629,19 +632,19 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
         u->y = u->y + u->unk20;
         fn_80095C74(slot, (Vec*) &u->x);
         fn_80096FB8(slot, 1);
-        for (j = 0; j < node_of(&g_map_units[2][u->base])->garrison_count; j++) {
-            if (node_of(&g_map_units[2][u->base])->garrison[j] == unit) {
+        for (j = 0; j < BASE_NODE(u)->garrison_count; j++) {
+            if (BASE_NODE(u)->garrison[j] == unit) {
                 pos = j;
                 found = 1;
             }
             if (found == 1 && j >= pos && j < 7) {
-                node_of(&g_map_units[2][u->base])->garrison[j] = node_of(&g_map_units[2][u->base])->garrison[j + 1];
+                BASE_NODE(u)->garrison[j] = BASE_NODE(u)->garrison[j + 1];
             }
             if (j == 7) {
-                node_of(&g_map_units[2][u->base])->garrison[j] = 0xFF;
+                BASE_NODE(u)->garrison[j] = 0xFF;
             }
         }
-        node_of(&g_map_units[2][u->base])->garrison_count--;
+        BASE_NODE(u)->garrison_count--;
         u->base = 0xFF;
         u->flags &= ~0x20;
         return 1;
@@ -654,6 +657,7 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
 void fn_80018F50(void)
 {
     MapUnit* u;
+    MapUnit* bases = &g_map_units[2][0];
     f32 best;
     f32 d;
     int idx;
@@ -668,7 +672,7 @@ void fn_80018F50(void)
                     switch (u->ai_kind) {
                     case 0:
                         if (u->ai_state == 0) {
-                            set_target(u, &g_map_units[2][u->ai_target], 2, u->ai_target);
+                            set_target(u, &bases[u->ai_target], 2, u->ai_target);
                         } else {
                             g_map_units[1][i].flags &= ~2;
                         }
@@ -687,7 +691,7 @@ void fn_80018F50(void)
                                 }
                             }
                             if (idx < g_map.node_count) {
-                                set_target(u, &g_map_units[2][(u8) idx], 2, idx);
+                                set_target(u, &bases[(u8) idx], 2, idx);
                             }
                         } else {
                             for (k = 0; k < g_map.player_units; k++) {
@@ -709,7 +713,7 @@ void fn_80018F50(void)
                         idx = 0;
                         if (u->ai_state == 0) {
                             if (node_of(&g_map_units[2][u->ai_target])->owner != 2) {
-                                set_target(u, &g_map_units[2][u->ai_target], 2, u->ai_target);
+                                set_target(u, &bases[u->ai_target], 2, u->ai_target);
                             } else {
                                 for (k = 0; k < g_map.node_count; k++) {
                                     if (node_of(&g_map_units[2][k])->owner == 0) {
@@ -722,7 +726,7 @@ void fn_80018F50(void)
                                 }
                                 if (idx < g_map.node_count) {
                                     u->ai_target = idx;
-                                    set_target(u, &g_map_units[2][(u8) idx], 2, idx);
+                                    set_target(u, &bases[(u8) idx], 2, idx);
                                 }
                             }
                         } else if (!TestBit(g_map_units[0][u->ai_target].flags, 4)) {
@@ -801,7 +805,6 @@ void fn_80018318(void)
     MapScene* g = &g_map;
     HubScript* ctx = fn_8002F1CC();
     f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
-    MapUnit* p;
     f32 dx;
     f32 dz;
     f32 len;
@@ -827,10 +830,9 @@ void fn_80018318(void)
     }
     for (s = 0; s < 3; s++) {
         for (i = 0; i < 8; i++) {
-            p = &g_map_units[s][i];
             if (s == 2) {
-                if (TestBit(p->flags, 0)) {
-                    if (fn_8002CD8C((Vec*) &p->x, p->radius) != 0) {
+                if (TestBit(g_map_units[s][i].flags, 0)) {
+                    if (fn_8002CD8C((Vec*) &g_map_units[s][i].x, g_map_units[s][i].radius) != 0) {
                         fn_80096FB8(i + 0x1E, 1);
                     } else {
                         fn_80096FB8(i + 0x1E, 0);
@@ -838,96 +840,96 @@ void fn_80018318(void)
                 }
                 continue;
             }
-            if (!TestBit(p->flags, 0)) {
+            if (!TestBit(g_map_units[s][i].flags, 0)) {
                 continue;
             }
-            if (TestBit(p->flags, 2)) {
-                dz = p->target_z - p->z;
-                dx = p->target_x - p->x;
+            if (TestBit(g_map_units[s][i].flags, 2)) {
+                dz = g_map_units[s][i].target_z - g_map_units[s][i].z;
+                dx = g_map_units[s][i].target_x - g_map_units[s][i].x;
                 len = sqrtf(dx * dx + dz * dz);
                 if (len != 0.0f) {
-                    p->vel_y = 0.0f;
-                    p->vel_x = dx / len * speed[p->speed_class];
-                    p->vel_z = dz / len * speed[p->speed_class];
-                    p->heading = atan2(p->vel_x, p->vel_z);
+                    g_map_units[s][i].vel_y = 0.0f;
+                    g_map_units[s][i].vel_x = dx / len * speed[g_map_units[s][i].speed_class];
+                    g_map_units[s][i].vel_z = dz / len * speed[g_map_units[s][i].speed_class];
+                    g_map_units[s][i].heading = atan2(g_map_units[s][i].vel_x, g_map_units[s][i].vel_z);
                 }
-                fn_80095B90(s * 8 + i, (Vec*) &p->unk38);
-                p->flags &= ~4;
+                fn_80095B90(s * 8 + i, (Vec*) &g_map_units[s][i].unk38);
+                g_map_units[s][i].flags &= ~4;
             }
-            if (TestBit(p->flags, 1) && p->timer == 0) {
+            if (TestBit(g_map_units[s][i].flags, 1) && g_map_units[s][i].timer == 0) {
                 if (g->mode != 9 && g->mode != 4 && g->mode != 3 && (s32) ctx->pc == ctx->entry_b) {
-                    if (!move_blocked(p, s * 8 + i, s, i)) {
-                        p->z += p->vel_z;
-                        p->x += p->vel_x;
-                        if (move_blocked(p, s * 8 + i, s, i)) {
-                            p->z -= p->vel_z;
-                            p->x -= p->vel_x;
+                    if (!move_blocked(&g_map_units[s][i], s * 8 + i, s, i)) {
+                        g_map_units[s][i].z += g_map_units[s][i].vel_z;
+                        g_map_units[s][i].x += g_map_units[s][i].vel_x;
+                        if (move_blocked(&g_map_units[s][i], s * 8 + i, s, i)) {
+                            g_map_units[s][i].z -= g_map_units[s][i].vel_z;
+                            g_map_units[s][i].x -= g_map_units[s][i].vel_x;
                             if (s % 2 == 0) {
-                                p->z -= p->vel_x;
-                                p->x += p->vel_z;
-                                if (move_blocked(p, s * 8 + i, s, i)) {
-                                    p->z += p->vel_x;
-                                    p->x -= p->vel_z;
+                                g_map_units[s][i].z -= g_map_units[s][i].vel_x;
+                                g_map_units[s][i].x += g_map_units[s][i].vel_z;
+                                if (move_blocked(&g_map_units[s][i], s * 8 + i, s, i)) {
+                                    g_map_units[s][i].z += g_map_units[s][i].vel_x;
+                                    g_map_units[s][i].x -= g_map_units[s][i].vel_z;
                                 } else {
-                                    p->flags |= 4;
+                                    g_map_units[s][i].flags |= 4;
                                 }
                             } else {
-                                p->z += p->vel_x;
-                                p->x -= p->vel_z;
-                                if (move_blocked(p, s * 8 + i, s, i)) {
-                                    p->z -= p->vel_x;
-                                    p->x += p->vel_z;
+                                g_map_units[s][i].z += g_map_units[s][i].vel_x;
+                                g_map_units[s][i].x -= g_map_units[s][i].vel_z;
+                                if (move_blocked(&g_map_units[s][i], s * 8 + i, s, i)) {
+                                    g_map_units[s][i].z -= g_map_units[s][i].vel_x;
+                                    g_map_units[s][i].x += g_map_units[s][i].vel_z;
                                 } else {
-                                    p->flags |= 4;
+                                    g_map_units[s][i].flags |= 4;
                                 }
                             }
                         } else {
-                            p->flags |= 4;
+                            g_map_units[s][i].flags |= 4;
                         }
                     } else {
-                        p->z += p->vel_z;
-                        p->x += p->vel_x;
-                        p->flags |= 4;
+                        g_map_units[s][i].z += g_map_units[s][i].vel_z;
+                        g_map_units[s][i].x += g_map_units[s][i].vel_x;
+                        g_map_units[s][i].flags |= 4;
                     }
-                    if ((p->unk11 == 2 || p->unk11 == 0xFF) && fn_8002CFE0((Vec*) &p->x, (Vec*) &p->target_x, p->radius, p->unk28) != 0) {
-                        p->flags &= ~2;
+                    if ((g_map_units[s][i].unk11 == 2 || g_map_units[s][i].unk11 == 0xFF) && fn_8002CFE0((Vec*) &g_map_units[s][i].x, (Vec*) &g_map_units[s][i].target_x, g_map_units[s][i].radius, g_map_units[s][i].unk28) != 0) {
+                        g_map_units[s][i].flags &= ~2;
                         fn_80096B14(s * 8 + i, 0);
                         fn_80096B38(s * 8 + i, 0);
                     }
                     for (k = 0; k < g->node_count; k++) {
-                        if (fn_8002CFE0((Vec*) &p->x, (Vec*) &g_map_units[2][k].x, p->radius, g_map_units[2][k].radius) != 0) {
-                            p->flags &= ~2;
-                            p->flags |= 8;
-                            p->base = k;
+                        if (fn_8002CFE0((Vec*) &g_map_units[s][i].x, (Vec*) &g_map_units[2][k].x, g_map_units[s][i].radius, g_map_units[2][k].radius) != 0) {
+                            g_map_units[s][i].flags &= ~2;
+                            g_map_units[s][i].flags |= 8;
+                            g_map_units[s][i].base = k;
                             fn_80096B14(s * 8 + i, 0);
                             fn_80096B38(s * 8 + i, 0);
                             break;
                         }
                     }
-                    bounds_fail(p, s * 8 + i);
+                    bounds_fail(&g_map_units[s][i], s * 8 + i);
                 }
-                p->unk1A = fn_8001B768((Vec*) &p->x);
-                p->y += p->unk20;
-                if (p->unk1A == 0x63) {
-                    p->z -= p->vel_z;
-                    p->unk1A = fn_8001B768((Vec*) &p->x);
-                    if (p->unk1A == 0x63) {
-                        p->z += p->vel_z;
-                        p->x -= p->vel_x;
-                        p->unk1A = fn_8001B768((Vec*) &p->x);
-                        if (p->unk1A == 0x63) {
-                            p->z -= p->vel_z;
-                            p->flags &= ~2;
+                g_map_units[s][i].unk1A = fn_8001B768((Vec*) &g_map_units[s][i].x);
+                g_map_units[s][i].y += g_map_units[s][i].unk20;
+                if (g_map_units[s][i].unk1A == 0x63) {
+                    g_map_units[s][i].z -= g_map_units[s][i].vel_z;
+                    g_map_units[s][i].unk1A = fn_8001B768((Vec*) &g_map_units[s][i].x);
+                    if (g_map_units[s][i].unk1A == 0x63) {
+                        g_map_units[s][i].z += g_map_units[s][i].vel_z;
+                        g_map_units[s][i].x -= g_map_units[s][i].vel_x;
+                        g_map_units[s][i].unk1A = fn_8001B768((Vec*) &g_map_units[s][i].x);
+                        if (g_map_units[s][i].unk1A == 0x63) {
+                            g_map_units[s][i].z -= g_map_units[s][i].vel_z;
+                            g_map_units[s][i].flags &= ~2;
                             fn_80096B14(s * 8 + i, 0);
                             fn_80096B38(s * 8 + i, 0);
                         }
                     }
-                    p->flags |= 4;
+                    g_map_units[s][i].flags |= 4;
                 }
-                fn_80095C74(s * 8 + i, (Vec*) &p->x);
+                fn_80095C74(s * 8 + i, (Vec*) &g_map_units[s][i].x);
                 goto check_attack;
             }
-            if (g->mode != 3 && g->mode != 4 && g->mode != 9 && (s32) ctx->pc == ctx->entry_b && TestBit(p->flags, 3)
+            if (g->mode != 3 && g->mode != 4 && g->mode != 9 && (s32) ctx->pc == ctx->entry_b && TestBit(g_map_units[s][i].flags, 3)
                 && fn_80017B94(s, i) != 0) {
                 g_map_units[s][i].flags &= ~8;
             } else {
@@ -1014,23 +1016,23 @@ int fn_80017B94(int side, int unit)
 {
     MapScene* g = &g_map;
     u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
-    u8* bp = &g_map_units[side][unit].base;
     MapNode* node;
     int fac = 0;
     int slot;
+    int v;
 
     if (g_map_units[side][unit].timer == 0 && g_map_units[side][unit].dust_alpha == 0) {
-        node = node_of(&g_map_units[2][*bp]);
+        node = BASE_NODE(&g_map_units[side][unit]);
         if (node->owner == side) {
             slot = unit + side * 8;
             node->garrison[node->garrison_count] = unit;
-            node_of(&g_map_units[2][*bp])->garrison_count++;
-            g_map_units[side][unit].z = g_map_units[2][*bp].z;
-            g_map_units[side][unit].x = g_map_units[2][*bp].x;
-            g_map_units[side][unit].y = g_map_units[2][*bp].y;
-            g_map_units[side][unit].target_z = g_map_units[2][*bp].z;
-            g_map_units[side][unit].target_x = g_map_units[2][*bp].x;
-            g_map_units[side][unit].target_y = g_map_units[2][*bp].y;
+            BASE_NODE(&g_map_units[side][unit])->garrison_count++;
+            g_map_units[side][unit].z = g_map_units[2][g_map_units[side][unit].base].z;
+            g_map_units[side][unit].x = g_map_units[2][g_map_units[side][unit].base].x;
+            g_map_units[side][unit].y = g_map_units[2][g_map_units[side][unit].base].y;
+            g_map_units[side][unit].target_z = g_map_units[2][g_map_units[side][unit].base].z;
+            g_map_units[side][unit].target_x = g_map_units[2][g_map_units[side][unit].base].x;
+            g_map_units[side][unit].target_y = g_map_units[2][g_map_units[side][unit].base].y;
             fn_80096B38(slot, 4);
             g_map_units[side][unit].flags &= ~1;
             fn_80096FB8(slot, 0);
@@ -1040,13 +1042,19 @@ int fn_80017B94(int side, int unit)
             g->phase = 0;
             if (side == 0) {
                 g->sel_player = unit;
-                g->sel_enemy = node_of(&g_map_units[2][*bp])->garrison[node_of(&g_map_units[2][*bp])->garrison_count - 1];
+                {
+                    MapNode* n = BASE_NODE(&g_map_units[side][unit]);
+                    g->sel_enemy = n->garrison[n->garrison_count - 1];
+                }
             } else {
-                g->sel_player = node_of(&g_map_units[2][*bp])->garrison[node_of(&g_map_units[2][*bp])->garrison_count - 1];
+                {
+                    MapNode* n = BASE_NODE(&g_map_units[side][unit]);
+                    g->sel_player = n->garrison[n->garrison_count - 1];
+                }
                 g->sel_enemy = unit;
             }
-            g->sel_node = *bp;
-            node = node_of(&g_map_units[2][g->sel_node]);
+            g->sel_node = g_map_units[side][unit].base;
+            node = BASE_NODE(&g_map_units[side][unit]);
             if (node->facility_a == 3 || node->facility_b == 3) {
                 fac = 1;
             }
@@ -1082,54 +1090,58 @@ int fn_80017B94(int side, int unit)
             g->info_state &= ~1;
             fn_8000E210();
             g->menu_state &= ~1;
-            g->unk48[0] = g_map_units[2][*bp].x;
-            g->unk48[2] = g_map_units[2][*bp].z;
+            g->unk48[0] = g_map_units[2][g_map_units[side][unit].base].x;
+            g->unk48[2] = g_map_units[2][g_map_units[side][unit].base].z;
             fn_8001B768((Vec*) g->unk48);
-            switch (node_of(&g_map_units[2][*bp])->type) {
+            switch (BASE_NODE(&g_map_units[side][unit])->type) {
             case 0:
-                g->unk74 = 0xD;
+                v = 0xD;
                 break;
             case 1:
-                g->unk74 = 7;
+                v = 7;
                 break;
             case 2:
-                g->unk74 = 6;
+                v = 6;
                 break;
             case 3:
-                g->unk74 = 0xB;
+                v = 0xB;
                 break;
             case 4:
-                g->unk74 = 8;
+                v = 8;
                 break;
             case 5:
-                g->unk74 = 9;
+                v = 9;
                 break;
             case 6:
-                g->unk74 = 0xC;
+                v = 0xC;
                 break;
             case 8:
-                g->unk74 = 0xA;
+                v = 0xA;
                 break;
             default:
-                g->unk74 = 0xE;
+                v = 0xE;
                 break;
             }
+            g->unk74 = v;
         } else {
             node->owner = side;
             slot = unit + side * 8;
-            g_map_units[2][*bp].ring_color = col[side];
-            node_of(&g_map_units[2][*bp])->garrison[node_of(&g_map_units[2][*bp])->garrison_count] = unit;
-            node_of(&g_map_units[2][*bp])->garrison_count++;
-            g_map_units[side][unit].z = g_map_units[2][*bp].z;
-            g_map_units[side][unit].x = g_map_units[2][*bp].x;
-            g_map_units[side][unit].y = g_map_units[2][*bp].y;
-            g_map_units[side][unit].target_z = g_map_units[2][*bp].z;
-            g_map_units[side][unit].target_x = g_map_units[2][*bp].x;
-            g_map_units[side][unit].target_y = g_map_units[2][*bp].y;
+            g_map_units[2][g_map_units[side][unit].base].ring_color = col[side];
+            {
+                MapNode* n = BASE_NODE(&g_map_units[side][unit]);
+                n->garrison[n->garrison_count] = unit;
+            }
+            BASE_NODE(&g_map_units[side][unit])->garrison_count++;
+            g_map_units[side][unit].z = g_map_units[2][g_map_units[side][unit].base].z;
+            g_map_units[side][unit].x = g_map_units[2][g_map_units[side][unit].base].x;
+            g_map_units[side][unit].y = g_map_units[2][g_map_units[side][unit].base].y;
+            g_map_units[side][unit].target_z = g_map_units[2][g_map_units[side][unit].base].z;
+            g_map_units[side][unit].target_x = g_map_units[2][g_map_units[side][unit].base].x;
+            g_map_units[side][unit].target_y = g_map_units[2][g_map_units[side][unit].base].y;
             fn_80096B38(slot, 4);
             g_map_units[side][unit].flags &= ~1;
             fn_80096FB8(slot, 0);
-            fn_800178B8(side, *bp);
+            fn_800178B8(side, g_map_units[side][unit].base);
         }
         return 1;
     }
@@ -1139,19 +1151,19 @@ int fn_80017B94(int side, int unit)
 /* A unit that reached its base moves into it: it is added to the garrison list, put on the base position and hidden. */
 int fn_80017A6C(int side, int unit)
 {
-    MapUnit* u = &g_map_units[side][unit];
-    MapNode* node;
     int slot = unit + side * 8;
 
-    node = node_of(&g_map_units[2][u->base]);
-    NODE_AT(node, node->garrison_count)->garrison[0] = unit;
-    node_of(&g_map_units[2][u->base])->garrison_count++;
-    u->z = g_map_units[2][u->base].z;
-    u->x = g_map_units[2][u->base].x;
-    u->y = g_map_units[2][u->base].y;
-    u->target_z = g_map_units[2][u->base].z;
-    u->target_x = g_map_units[2][u->base].x;
-    u->target_y = g_map_units[2][u->base].y;
+    {
+        MapNode* n = BASE_NODE(&g_map_units[side][unit]);
+        n->garrison[n->garrison_count] = unit;
+    }
+    BASE_NODE(&g_map_units[side][unit])->garrison_count++;
+    g_map_units[side][unit].z = g_map_units[2][g_map_units[side][unit].base].z;
+    g_map_units[side][unit].x = g_map_units[2][g_map_units[side][unit].base].x;
+    g_map_units[side][unit].y = g_map_units[2][g_map_units[side][unit].base].y;
+    g_map_units[side][unit].target_z = g_map_units[2][g_map_units[side][unit].base].z;
+    g_map_units[side][unit].target_x = g_map_units[2][g_map_units[side][unit].base].x;
+    g_map_units[side][unit].target_y = g_map_units[2][g_map_units[side][unit].base].y;
     fn_80096B38(slot, 4);
     g_map_units[side][unit].flags &= ~1;
     fn_80096FB8(slot, 0);
@@ -2159,9 +2171,9 @@ void fn_80013C84(void)
     g->stat_portrait.s.index = 0;
     g->stat_portrait.s.sub = 0;
     g->stat_portrait.s.image = fn_8008FC84(1, 0, 0);
-    g->stat_portrait.s.u0 = 0.268836f;
+    g->stat_portrait.s.u0 = 0.2688356f;
     g->stat_portrait.s.v0 = 0.0f;
-    g->stat_portrait.s.u1 = 0.731164f;
+    g->stat_portrait.s.u1 = 0.7311644f;
     g->stat_portrait.s.v1 = 1.0f;
     g->stat_portrait.s.color[0] = 0x80;
     g->stat_portrait.s.color[1] = 0x80;
