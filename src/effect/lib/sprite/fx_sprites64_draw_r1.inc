@@ -10,17 +10,15 @@ typedef struct FxSprites64Work_fxsprites64drawr1 {
     /* 0x004 */ u8 pad4[0x4];
     /* 0x008 */ GameTexBuf* tex1;
     /* 0x00C */ u8 padC[0x1258];
-    /* 0x1264 */ s32 prog[64];
-    /* 0x1364 */ u8 pad1364[0x21C];
+    /* 0x1264 */ s32 prog[192];
+    /* 0x1564 */ u8 pad1564[0x1C];
     /* 0x1580 */ u8 col[3];
 } FxSprites64Work_fxsprites64drawr1;
 
 typedef struct FxSprites64Scratch_fxsprites64drawr1 {
-    /* 0x000 */ Vec pts[64];
-    /* 0x300 */ u8 pad300[0x600];
-    /* 0x900 */ f32 size[64];
-    /* 0xA00 */ u8 padA00[0x200];
-    /* 0xC00 */ u8 alpha[64];
+    /* 0x000 */ Vec pts[192];
+    /* 0x900 */ f32 size[192];
+    /* 0xC00 */ u8 alpha[192];
 } FxSprites64Scratch_fxsprites64drawr1;
 
 static void fx_sprites64_draw_r1(FxWaveHost230* host, FxSprites64Work_fxsprites64drawr1* w, FxSprites64Scratch_fxsprites64drawr1* s)

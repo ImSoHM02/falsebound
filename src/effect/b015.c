@@ -13,7 +13,7 @@
 /* @text 0x9A4 fn_65_9A4 (size 0x21C) */
 /* @text 0xBC0 fn_65_BC0 (size 0x4A0) */
 /* @text 0x1060 fn_65_1060 (size 0x458) */
-/* @text 0x14B8 fn_65_14B8 (size 0x3A4) */
+#include "effect/lib/sprite/fx_sprites64_draw_r1.inc" /* @text 0x14B8 */
 /* @text 0x185C fn_65_185C (size 0x494) */
 /* @text 0x1CF0 fn_65_1CF0 (size 0x4B8) */
 /* @text 0x21A8 fn_65_21A8 (size 0x5E8) */
