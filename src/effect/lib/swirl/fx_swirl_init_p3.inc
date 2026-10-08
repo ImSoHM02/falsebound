@@ -1,0 +1,120 @@
+/* Patched from fx_swirl_init: same layout, other start values. */
+/*
+ * Start state of the swirl effect (b037 and its family): loads the three textures (the result is 5 when one is
+ * missing, else 0), resets the scale of the controller and fills the work area with the start values of its four
+ * parts: the cylinders (colours, texture steps, radius, wobble), the 32 rings B, the 16 rings C and the 48 rings A
+ * (their progress spread over one lap, the rates, the sizes and the colours) and the light.
+ */
+static s32 fx_swirl_init_p3(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
+{
+    u32 u;
+    s32 ret;
+
+    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
+    w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
+    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x2C);
+    if (w->tex0 != NULL && w->tex1 != NULL && w->tex != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    ctl->scale.x = 1.0f;
+    ctl->scale.y = 1.0f;
+    ctl->scale.z = 1.0f;
+    w->k20 = 0;
+    w->stage = 0;
+    w->autop = -1;
+    w->zmin = 30.0f;
+    w->k2c = 2.5f;
+    w->fade = 0;
+    w->zoff = 10.0f;
+    w->phase = 0;
+    w->rate_cyl = 0x725;
+    w->k48 = 3.0f;
+    w->cr = w->k48;
+    w->wob = 0.300000012f;
+    w->k54 = w->k48;
+    w->k58 = 0x1068;
+    w->su = 1;
+    w->sv = 0x10;
+    w->tw = 0x80;
+    w->th = 0x80;
+    w->du = (w->tw / 12) * 2;
+    w->dv = (w->th / 32) * 2;
+    w->cA[0] = 0x60;
+    w->cA[1] = 0x70;
+    w->cA[2] = 0x80;
+    w->cA[3] = 0x30;
+    w->cB[0] = 0x60;
+    w->cB[1] = 0x70;
+    w->cB[2] = 0x80;
+    w->cB[3] = 0x30;
+    w->zoff2 = 15.0f;
+    for (u = 0; u < 32; u++) {
+        w->progB[u] = ((s32)(u * -0x4000)) / 32;
+    }
+    w->rate_b = w->rate_cyl;
+    w->kb[1] = 2.0f;
+    w->kb[0] = 1.0f;
+    w->kb[3] = 4.0f;
+    w->kb[2] = 1.5f;
+    w->tb[0] = 0x80;
+    w->tb[1] = 0x20;
+    w->tb[2] = 0x60;
+    w->tb[3] = 0;
+    w->tb[4] = 0x20;
+    w->tb[5] = 0x20;
+    w->colB[0] = 0x40;
+    w->colB[1] = 0x60;
+    w->colB[2] = 0x80;
+    w->colB[3] = 0x10;
+    for (u = 0; u < 16; u++) {
+        w->progC[u] = ((s32)(u * -0x4000)) / 16;
+        w->doneC[u] = 0;
+    }
+    w->rate_c = 0x300;
+    w->kc[1] = 24.0f;
+    w->kc[0] = 16.0f;
+    w->kc[3] = 10.0f;
+    w->kc[2] = 4.0f;
+    w->kc[4] = 48.0f;
+    w->kc[5] = 32.0f;
+    w->tc[0] = 0x80;
+    w->tc[1] = 0x20;
+    w->tc[2] = 0x60;
+    w->tc[3] = 0;
+    w->tc[4] = 0x20;
+    w->tc[5] = 0x20;
+    w->colC[0] = 0x60;
+    w->colC[1] = 0x70;
+    w->colC[2] = 0x80;
+    w->amaxC = 0x40;
+    w->zoffA = 20.0f;
+    for (u = 0; u < 48; u++) {
+        w->progA[u] = ((s32)(u * -0x4000)) / 48;
+    }
+    w->rate_a = 0x400;
+    w->ka[1] = 4.0f;
+    w->ka[0] = 1.0f;
+    w->ka[3] = 3.0f;
+    w->ka[2] = 2.0f;
+    w->f29c = 48.0f;
+    w->f2a0 = 32.0f;
+    w->ts[0] = 0x80;
+    w->ts[1] = 0x20;
+    w->ts[2] = 0x60;
+    w->ts[3] = 0;
+    w->ts[4] = 0x20;
+    w->ts[5] = 0x20;
+    w->colA[0] = 0x60;
+    w->colA[1] = 0x70;
+    w->colA[2] = 0x80;
+    w->colA[3] = 0x18;
+    w->light_lv = 0;
+    w->light_slot = 3;
+    w->light_flags = 4;
+    w->lr = 0;
+    w->lg = 0x40;
+    w->lb = 0xFF;
+    return ret;
+}
