@@ -18,7 +18,7 @@
 /* @text 0x1CA4 fn_28_1CA4 (size 0x1F4) */
 /* @text 0x1E98 fn_28_1E98 (size 0x3A8) */
 /* @text 0x2240 fn_28_2240 (size 0x1A4) */
-/* @text 0x23E4 fn_28_23E4 (size 0x304) */
+#include "effect/lib/orb/fx_orbs_draw_a_r2.inc" /* @text 0x23E4 */
 /* @text 0x26E8 fn_28_26E8 (size 0x294) */
 #include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x297C */
 /* @text 0x2B94 fn_28_2B94 (size 0x3A8) */
