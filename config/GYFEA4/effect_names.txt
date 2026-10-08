@@ -340,3 +340,4 @@ b125 fn_127_5570 fx_model8_draw_r2 orb/fx_model8_draw_r2.inc
 z171 fn_37_3C0C fx_model8_draw_r3 orb/fx_model8_draw_r3.inc
 b006 fn_57_3390 fx_grid4x96_place_r1 ring/fx_grid4x96_place_r1.inc
 z034 fn_12_3A84 fx_grid4x96_place_r2 ring/fx_grid4x96_place_r2.inc
+b027 fn_77_31CC fx_swarm128_place_r1 part/fx_swarm128_place_r1.inc
