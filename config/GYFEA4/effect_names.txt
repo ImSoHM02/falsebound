@@ -253,3 +253,4 @@ b141 fn_141_1E64 fx_orbs_draw_a_r4 orb/fx_orbs_draw_a_r4.inc
 b025 fn_75_3FF4 fx_halo33_draw_r2 ring/fx_halo33_draw_r2.inc
 b048 fn_94_462C fx_halo33_draw_r3 ring/fx_halo33_draw_r3.inc
 b137 fn_138_4B0C fx_halo33_draw_r4 ring/fx_halo33_draw_r4.inc
+z061 fn_18_4804 fx_halo33_draw_r5 ring/fx_halo33_draw_r5.inc
