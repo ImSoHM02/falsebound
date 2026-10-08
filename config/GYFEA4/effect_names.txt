@@ -348,3 +348,4 @@ b117 fn_120_339C fx_swirl_a_place_r1 swirl/fx_swirl_a_place_r1.inc
 b006 fn_57_2AAC fx_motes128b_place_r1 ring/fx_motes128b_place_r1.inc
 b017 fn_67_2434 fx_rite_b_draw_r1 rite/fx_rite_b_draw_r1.inc
 b022 fn_72_1F10 fx_rite_u_draw_r1 rite/fx_rite_u_draw_r1.inc
+b023 fn_73_43CC fx_orbit64b_draw_r1 funnel/fx_orbit64b_draw_r1.inc
