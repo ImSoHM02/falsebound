@@ -16,7 +16,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x13A0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1600 */
 /* @text 0x197C fn_145_197C (size 0xB9C) */
-/* @text 0x2518 fn_145_2518 (size 0x22C) */
+#include "effect/lib/funnel/fx_funnel_rings2_r2.inc" /* @text 0x2518 */
 /* @text 0x2744 fn_145_2744 (size 0x48C) */
 #include "effect/lib/ring/fx_lattice9_place.inc" /* @text 0x2BD0 */
 /* @text 0x2D9C fn_145_2D9C (size 0x590) */
