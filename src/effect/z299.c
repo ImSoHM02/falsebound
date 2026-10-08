@@ -27,7 +27,7 @@
 /* @text 0x3B00 fn_50_3B00 (size 0x680) */
 /* @text 0x4180 fn_50_4180 (size 0x278) */
 /* @text 0x43F8 fn_50_43F8 (size 0x598) */
-/* @text 0x4990 fn_50_4990 (size 0x240) */
+#include "effect/lib/ring/fx_motes128e_place_r1.inc" /* @text 0x4990 */
 /* @text 0x4BD0 fn_50_4BD0 (size 0x428) */
 /* @text 0x4FF8 fn_50_4FF8 (size 0x3E4) */
 /* @text 0x53DC fn_50_53DC (size 0x3B8) */
