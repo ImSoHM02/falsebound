@@ -15,7 +15,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1188 */
 /* @text 0x13E8 fn_111_13E8 (size 0xC00) */
 /* @text 0x1FE8 fn_111_1FE8 (size 0x30C) */
-/* @text 0x22F4 fn_111_22F4 (size 0x454) */
+#include "effect/lib/wave/fx_wave_rings16_draw.inc" /* @text 0x22F4 */
 #include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x2748 */
 /* @text 0x2974 fn_111_2974 (size 0x428) */
 #include "effect/lib/wave/fx_wave_fields.inc" /* @text 0x2D9C */

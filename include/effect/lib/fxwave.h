@@ -20,7 +20,12 @@ typedef struct FxWaveWork {
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x38 - 0x24];
     /* 0x038 */ s32 active[16];   /* 1 = source e is live (fx_wave_fields) */
-    /* 0x078 */ u8 pad78[0x268 - 0x78];
+    /* 0x078 */ u8 pad78[0x244 - 0x78];
+    /* 0x244 */ f32 line_w;      /* half width of the lines of fx_wave_rings16_draw */
+    /* 0x248 */ f32 line_k;      /* factor of the outer band */
+    /* 0x24C */ u8 pad24c[0x260 - 0x24C];
+    /* 0x260 */ GXColor col0;    /* colour of the first end of the band, a = alpha */
+    /* 0x264 */ GXColor col1;
     /* 0x268 */ Vec v268[16];     /* copied from the scratch records by fx_wave_rings16 */
     /* 0x328 */ f32 ra16[16];
     /* 0x368 */ f32 rb16[16];
@@ -78,6 +83,17 @@ typedef struct FxWaveWork {
     /* 0x8B8 */ s32 phase2;       /* angle offset used on odd frames */
     /* 0x8BC */ s32 t;            /* progress, 0..0x4000 */
 } FxWaveWork;
+
+/* The host work area as the wave draw functions see it: the camera's view matrix at +0x290. */
+typedef struct FxWaveHost {
+    u8 pad0[0x290];
+    Mtx view;
+} FxWaveHost;
+
+/* Output of fx_line_quads: 16 vertices (four bands of four). */
+typedef struct FxLineOut {
+    Vec v[16];
+} FxLineOut;
 
 typedef struct FxWaveScratch {
     /* 0x0000 */ struct {

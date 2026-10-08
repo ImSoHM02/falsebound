@@ -1,0 +1,122 @@
+/*
+ * Draws the 16 rings of the wave field (fx_wave_rings16 filled the sine tables): each ring is a polyline of
+ * 17 points in the scratch record, moved to view space here, and every segment is drawn as four bands
+ * (fx_line_quads, 16 vertices): the two inner ones fade in from the first colour and the two outer ones
+ * fade between the second colour and nothing. Each band quad joins the end of the previous segment to the
+ * end of this one, the alpha of the vertices stepping by 1/16 of the end alphas per segment.
+ */
+static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s)
+{
+    f32 depth[16][17];
+    FxLineOut cur;
+    FxLineOut prev;
+    Vec pa;
+    Vec pb;
+    f32 dp[2];
+    Vec tmp;
+    FxQuadCP q;
+    GfxPrim dead;
+    GfxOT* ot;
+    Vec* pts;
+    s32 e;
+    s32 m;
+    s32 k;
+    s32 n;
+    u8 r0, g0, b0, r1, g1, b1;
+    u8 x1, x2, x3, x4;
+
+    ot = fn_800A1998();
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    q.hdr.flags = 0x86;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x58;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    for (e = 0; e < 16; e++) {
+        r0 = w->col0.r;
+        g0 = w->col0.g;
+        b0 = w->col0.b;
+        r1 = w->col1.r;
+        g1 = w->col1.g;
+        b1 = w->col1.b;
+        pts = &s->rec[e].v34;
+        for (k = 0; k <= 16; k++) {
+            fn_800A2768(&pts[k], host->view, &tmp, &depth[e][k]);
+            pts[k] = tmp;
+        }
+        for (m = 0; m < 4; m++) {
+            for (k = 0; k < 16; k++) {
+                n = 16 - k;
+                x1 = (w->col1.a * n) / 16;
+                x2 = (w->col0.a * n) / 16;
+                x3 = (w->col1.a * (n + 1)) / 16;
+                x4 = (w->col0.a * (n + 1)) / 16;
+                if (m < 2) {
+                    if (m >= 0) {
+                        q.v[0].color.r = r1;
+                        q.v[0].color.g = g1;
+                        q.v[0].color.b = b1;
+                        q.v[0].color.a = x3;
+                        q.v[1].color.r = r0;
+                        q.v[1].color.g = g0;
+                        q.v[1].color.b = b0;
+                        q.v[1].color.a = x4;
+                        q.v[2].color.r = r0;
+                        q.v[2].color.g = g0;
+                        q.v[2].color.b = b0;
+                        q.v[2].color.a = x2;
+                        q.v[3].color.r = r1;
+                        q.v[3].color.g = g1;
+                        q.v[3].color.b = b1;
+                        q.v[3].color.a = x1;
+                    }
+                } else if (m < 4) {
+                    q.v[0].color.r = 0;
+                    q.v[0].color.g = 0;
+                    q.v[0].color.b = 0;
+                    q.v[0].color.a = 0;
+                    q.v[1].color.r = r1;
+                    q.v[1].color.g = g1;
+                    q.v[1].color.b = b1;
+                    q.v[1].color.a = x3;
+                    q.v[2].color.r = r1;
+                    q.v[2].color.g = g1;
+                    q.v[2].color.b = b1;
+                    q.v[2].color.a = x1;
+                    q.v[3].color.r = 0;
+                    q.v[3].color.g = 0;
+                    q.v[3].color.b = 0;
+                    q.v[3].color.a = 0;
+                }
+                dp[0] = depth[e][k];
+                dp[1] = depth[e][k + 1];
+                pb = pts[k + 1];
+                pa = pts[k];
+                fx_line_quads(cur.v, &pa, &pb, dp, w->line_w, w->line_w, w->line_k);
+                if (k == 0) {
+                    q.v[0].pos = cur.v[m * 4];
+                    q.v[1].pos = cur.v[m * 4 + 1];
+                    q.v[2].pos = cur.v[m * 4 + 2];
+                    q.v[3].pos = cur.v[m * 4 + 3];
+                } else {
+                    q.v[0].pos = prev.v[m * 4 + 3];
+                    q.v[1].pos = prev.v[m * 4 + 2];
+                    q.v[2].pos = cur.v[m * 4 + 2];
+                    q.v[3].pos = cur.v[m * 4 + 3];
+                }
+                prev = cur;
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * dp[0]));
+            }
+        }
+    }
+}

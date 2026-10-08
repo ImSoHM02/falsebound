@@ -129,3 +129,4 @@ b014 fn_171_3B90 fx_coils_step ring/fx_coils_step.inc
 b047 fn_175_481C fx_halos_step debris/fx_halos_step.inc
 b050 fn_177_4D44 fx_spinquads_step debris/fx_spinquads_step.inc
 b001 fn_52_39EC fx_orbs_step orb/fx_orbs_step.inc
+b018 fn_68_233C fx_wave_rings16_draw wave/fx_wave_rings16_draw.inc
