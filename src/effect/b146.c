@@ -16,7 +16,7 @@
 /* @text 0x1208 fn_143_1208 (size 0x650) */
 /* @text 0x1858 fn_143_1858 (size 0x398) */
 /* @text 0x1BF0 fn_143_1BF0 (size 0x678) */
-/* @text 0x2268 fn_143_2268 (size 0x20C) */
+#include "effect/lib/ring/fx_motes128d_place_n1.inc" /* @text 0x2268 */
 /* @text 0x2474 fn_143_2474 (size 0x3B0) */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2824 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2A54 */
