@@ -201,3 +201,5 @@ b000 fn_51_41A4 fx_fnhelix_draw funnel/fx_fnhelix_draw.inc
 b000 fn_51_53F8 fx_fnscreen_draw funnel/fx_fnscreen_draw.inc
 b000 fn_51_50D0 fx_fnmodel8_mtx funnel/fx_fnmodel8_mtx.inc
 b000 fn_51_5A1C fx_swarm40_draw funnel/fx_swarm40_draw.inc
+b000 fn_51_2334 fx_fn_update funnel/fx_fn_update.inc
+b000 fn_51_4A90 fx_fn_update2 funnel/fx_fn_update2.inc

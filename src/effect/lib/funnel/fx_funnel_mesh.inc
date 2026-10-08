@@ -4,7 +4,7 @@
  * (t7c - t84) / 16384 (clamped the same way); the points of a row are
  * on a circle of radius rc4, 8 steps of 45 degrees (the last repeats the first).
  */
-static void fx_funnel_mesh(s32 unused, FxFnWork* w, FxFnScratch* s)
+static void fx_funnel_mesh(void* unused, FxFnWork* w, FxFnScratch* s)
 {
     s32 t;
     s32 u;

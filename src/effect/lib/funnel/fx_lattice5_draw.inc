@@ -3,18 +3,6 @@
  * 0: the helix centre is moved to view space and a band of 24 quads between the two radii is drawn, from
  * nothing outside to colour A (with the helix alpha) inside. The depth is biased by 1.
  */
-typedef struct FxLat5DrawWork {
-    /* 0x000 */ u8 pad0[0x160];
-    /* 0x160 */ u8 c1[5];
-    /* 0x165 */ u8 c2[5];
-    /* 0x16A */ u8 c3[5];
-    /* 0x16F */ u8 c4[5];
-    /* 0x174 */ u8 c5[5];
-    /* 0x179 */ u8 c6[5];
-    /* 0x17E */ u8 pad17e[0x188 - 0x17E];
-    /* 0x188 */ s32 prog[5];
-} FxLat5DrawWork;
-
 static void fx_lattice5_draw(FxWaveHost230* host, FxLat5DrawWork* w, FxFnLatticeScratch* s)
 {
     FxQuadCP q;

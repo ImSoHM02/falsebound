@@ -3,23 +3,6 @@
  * frame counter, coloured from colour 1 (row above) to colour 2; every quad is drawn twice, the second time with
  * the texture mirrored. The view matrix is the one kept in the work area (+0x14); the depth is pushed back by 10.
  */
-typedef struct FxFnBandDrawWork {
-    /* 0x00 */ GameTexBuf* tex0;
-    /* 0x04 */ u8 pad4[0x10];
-    /* 0x14 */ Mtx view;
-    /* 0x44 */ u8 pad44[0x50 - 0x44];
-    /* 0x50 */ s32 frame;
-    /* 0x54 */ u8 pad54[0xC8 - 0x54];
-    /* 0xC8 */ s16 su;
-    /* 0xCA */ s16 sv;
-    /* 0xCC */ s16 tw;
-    /* 0xCE */ s16 th;
-    /* 0xD0 */ s16 du;
-    /* 0xD2 */ s16 dv;
-    /* 0xD4 */ u8 c1[4];
-    /* 0xD8 */ u8 c2[4];
-} FxFnBandDrawWork;
-
 static void fx_fnband_draw(void* unused, FxFnBandDrawWork* w, FxFnScratch* s)
 {
     FxQuadT q;

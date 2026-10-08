@@ -7,7 +7,7 @@
  * (shifted by phase on odd frames). The stage alphas are the work area's
  * two alphas scaled by `fade` / 16384.
  */
-static void fx_funnel_rings2(s32 unused, FxFnRingsWork* w, FxFnRingsScratch* s)
+static void fx_funnel_rings2(void* unused, FxFnRingsWork* w, FxFnRingsScratch* s)
 {
     s32 base;
     s32 i;

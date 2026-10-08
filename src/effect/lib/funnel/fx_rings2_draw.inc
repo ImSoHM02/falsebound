@@ -4,16 +4,6 @@
  * centre in colour A, the rim in colour B), the band between the two circles as sixteen quads (colour B inside,
  * nothing outside). The depth of the second fan is reduced by 3 * its second radius.
  */
-typedef struct FxRings2DrawWork {
-    /* 0x00 */ u8 pad0[0x14];
-    /* 0x14 */ Mtx view;
-    /* 0x44 */ u8 pad44[0x98 - 0x44];
-    /* 0x98 */ f32 k[2][2];
-    /* 0xA8 */ u8 ca[3];
-    /* 0xAB */ u8 padab;
-    /* 0xAC */ u8 cb[3];
-} FxRings2DrawWork;
-
 static void fx_rings2_draw(void* unused, FxRings2DrawWork* w, FxFnRingsScratch* s)
 {
     FxQuadCP q;

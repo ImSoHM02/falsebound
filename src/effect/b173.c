@@ -16,7 +16,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1938 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1B98 */
 /* @text 0x1F14 fn_159_1F14 (size 0x420) */
-/* @text 0x2334 fn_159_2334 (size 0x8E0) */
+#include "effect/lib/funnel/fx_fn_update.inc" /* @text 0x2334 */
 #include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C14 */
 #include "effect/lib/funnel/fx_rings2_draw.inc" /* @text 0x2E40 */
 #include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x325C */
@@ -27,7 +27,7 @@
 #include "effect/lib/funnel/fx_fnhelix_draw.inc" /* @text 0x41A4 */
 #include "effect/lib/funnel/fx_funnel_lattice.inc" /* @text 0x4544 */
 #include "effect/lib/funnel/fx_lattice5_draw.inc" /* @text 0x4764 */
-/* @text 0x4A90 fn_159_4A90 (size 0x640) */
+#include "effect/lib/funnel/fx_fn_update2.inc" /* @text 0x4A90 */
 #include "effect/lib/funnel/fx_fnmodel8_mtx.inc" /* @text 0x50D0 */
 #include "effect/lib/funnel/fx_fnscreen_draw.inc" /* @text 0x53F8 */
 #include "effect/lib/funnel/fx_funnel_orbs40.inc" /* @text 0x5760 */

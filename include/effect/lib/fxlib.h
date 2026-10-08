@@ -1115,6 +1115,20 @@ static void fx_rite_w_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
 static void fx_rite_h_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
 static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w);
 
+/* funnel draws and update */
+static void fx_rings2_draw(void* unused, FxRings2DrawWork* w, FxFnRingsScratch* s);
+static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScratch* s);
+static void fx_fnband_draw(void* unused, FxFnBandDrawWork* w, FxFnScratch* s);
+static void fx_fnhelix_draw(FxWaveHost230* host, FxFnHelixDrawWork* w, FxFnHelixScratch* s);
+static void fx_lattice5_draw(FxWaveHost230* host, FxLat5DrawWork* w, FxFnLatticeScratch* s);
+
+static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s);
+static void fx_fnmodel8_mtx(FxWaveCtl* ctl, FxFnModel8Work* w, FxFnModel8Scratch* s);
+static void fx_fnscreen_draw(void* unused, FxFnScreenDrawWork* w, FxFnScreenScratch* s);
+static void fx_swarm40_draw(FxWaveHost230* host, FxSwarm40DrawWork* w, FxFn40Scratch* s);
+static void fx_swarm128f_draw(FxWaveHost230* host, FxSwarm128fWork* w, FxSwarm128fScratch* s);
+static void fx_orbit64_draw(FxWaveHost230* host, FxOrbit64DrawWork* w, FxOrbit64Scratch* s);
+
 /* wave */
 static void fx_wave_table(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_shape(void* unused, FxWaveWork* w, FxWaveScratch* s);
@@ -1174,13 +1188,13 @@ static s32 fx_collect_targets(FxTargets* w);
 static s32 fx_collect_targets_v(FxTargets* w);
 
 /* funnel */
-static void fx_funnel_mesh(s32 unused, FxFnWork* w, FxFnScratch* s);
-static void fx_funnel_orbs(s32 unused, FxFnWork* w, FxFnScratch* s);
-static void fx_funnel_rings2(s32 unused, FxFnRingsWork* w, FxFnRingsScratch* s);
-static void fx_funnel_line(s32 unused, FxFnLineWork* w, FxFnLineScratch* s);
-static void fx_funnel_helix2(s32 unused, FxFnHelixWork* w, FxFnHelixScratch* s);
-static void fx_funnel_orbs40(s32 unused, FxFn40Work* w, FxFn40Scratch* s);
-static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch* s);
+static void fx_funnel_mesh(void* unused, FxFnWork* w, FxFnScratch* s);
+static void fx_funnel_orbs(void* unused, FxFnWork* w, FxFnScratch* s);
+static void fx_funnel_rings2(void* unused, FxFnRingsWork* w, FxFnRingsScratch* s);
+static void fx_funnel_line(void* unused, FxFnLineWork* w, FxFnLineScratch* s);
+static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s);
+static void fx_funnel_orbs40(void* unused, FxFn40Work* w, FxFn40Scratch* s);
+static void fx_funnel_lattice(void* unused, FxFnLatticeWork* w, FxFnLatticeScratch* s);
 
 /* debris */
 static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count);

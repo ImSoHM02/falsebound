@@ -7,7 +7,7 @@
  * the alpha ramps up over the first half. With `flicker` set, odd frames
  * enlarge the scale by 1.2 and dim the alpha to 0.7.
  */
-static void fx_funnel_orbs(s32 unused, FxFnWork* w, FxFnScratch* s)
+static void fx_funnel_orbs(void* unused, FxFnWork* w, FxFnScratch* s)
 {
     s32 a;
     s32 b;

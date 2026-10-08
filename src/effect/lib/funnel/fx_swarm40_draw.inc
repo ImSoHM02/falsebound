@@ -5,21 +5,6 @@
  * odd sparks get a second, additive square (blend 2) at their second position in colour B scaled by the alpha.
  * The depth is reduced by the glow size.
  */
-typedef struct FxSwarm40DrawWork {
-    /* 0x000 */ u8 pad0[4];
-    /* 0x004 */ GameTexBuf* tex;
-    /* 0x008 */ u8 pad8[0x3C - 0x8];
-    /* 0x03C */ s32 frame;
-    /* 0x040 */ u8 pad40[0xB78 - 0x40];
-    /* 0xB78 */ s32 prog[40];
-    /* 0xC18 */ u8 padc18[0xC24 - 0xC18];
-    /* 0xC24 */ s32 spin;
-    /* 0xC28 */ u8 padc28[0xC38 - 0xC28];
-    /* 0xC38 */ u8 ca[3];
-    /* 0xC3B */ u8 amax;
-    /* 0xC3C */ u8 cb[3];
-} FxSwarm40DrawWork;
-
 static void fx_swarm40_draw(FxWaveHost230* host, FxSwarm40DrawWork* w, FxFn40Scratch* s)
 {
     FxQuad1C q1;

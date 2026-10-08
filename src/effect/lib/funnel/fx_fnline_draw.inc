@@ -3,19 +3,6 @@
  * and every segment is drawn as four bands (fx_ribbon_quads; width kE0, 1.05-fold factor k5C on odd frames,
  * outer band factor kE4) in two colours; the depth of a segment is the larger of its two end depths.
  */
-typedef struct FxFnLineDrawWork {
-    /* 0x000 */ u8 pad0[0x50];
-    /* 0x050 */ s32 frame;
-    /* 0x054 */ u8 pad54[0x5C - 0x54];
-    /* 0x05C */ f32 k5c;
-    /* 0x060 */ u8 pad60[0xE0 - 0x60];
-    /* 0x0E0 */ f32 ke0;
-    /* 0x0E4 */ f32 ke4;
-    /* 0x0E8 */ u8 pade8[0xF4 - 0xE8];
-    /* 0x0F4 */ u8 cl1[4];
-    /* 0x0F8 */ u8 cl2[4];
-} FxFnLineDrawWork;
-
 static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScratch* s)
 {
     FxQuadCP q;

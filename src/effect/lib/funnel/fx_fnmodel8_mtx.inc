@@ -5,24 +5,6 @@
  * copied to the work area (+0x2DC). The two alphas of model i ramp up over the first quarter of the progress and
  * down over the last quarter.
  */
-typedef struct FxFnModel8Work {
-    /* 0x000 */ u8 pad0[0x20];
-    /* 0x020 */ Vec src;
-    /* 0x02C */ u8 pad2c[0x2DC - 0x2C];
-    /* 0x2DC */ Mtx mtx[8];
-    /* 0x45C */ Vec org[8];
-    /* 0x4BC */ u8 pad4bc[0x96C - 0x4BC];
-    /* 0x96C */ s32 prog[8];
-    /* 0x98C */ u8 pad98c[0x996 - 0x98C];
-    /* 0x996 */ u8 c996;
-    /* 0x997 */ u8 c997;
-} FxFnModel8Work;
-
-typedef struct FxFnModel8Scratch {
-    /* 0x0000 */ u8 pad0[0x2CC8];
-    /* 0x2CC8 */ u8 alpha[8][2];
-} FxFnModel8Scratch;
-
 static void fx_fnmodel8_mtx(FxWaveCtl* ctl, FxFnModel8Work* w, FxFnModel8Scratch* s)
 {
     Mtx m1;

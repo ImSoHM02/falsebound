@@ -3,7 +3,7 @@
  * (t84 clamped to 0..0x4000, dir the scratch's first Vec), step = dir *
  * (t7c - t84, clamped the same way) / 16384; point k is start + step * k / 8.
  */
-static void fx_funnel_line(s32 unused, FxFnLineWork* w, FxFnLineScratch* s)
+static void fx_funnel_line(void* unused, FxFnLineWork* w, FxFnLineScratch* s)
 {
     Vec v;
     s32 t;
