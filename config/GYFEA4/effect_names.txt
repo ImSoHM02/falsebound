@@ -379,3 +379,4 @@ b017 fn_67_2A6C fx_rite_w_draw_r1 rite/fx_rite_w_draw_r1.inc
 z034 fn_12_30 fx_collect_targets_2_r1 init/fx_collect_targets_2_r1.inc
 z151 fn_33_30 fx_collect_targets_2_r2 init/fx_collect_targets_2_r2.inc
 z047 fn_16_30 fx_collect_targets_2_r3 init/fx_collect_targets_2_r3.inc
+z111 fn_28_30 fx_collect_targets_2_r4 init/fx_collect_targets_2_r4.inc
