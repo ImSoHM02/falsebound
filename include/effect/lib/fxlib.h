@@ -563,6 +563,36 @@ static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
     return -1;
 }
 
+/*
+ * The light every effect carries in its work area (0x24 bytes): it lives `life` frames after `delay`
+ * frames, follows an attachment point when flag 0x02 is set, flickers off on odd lives with flag 0x01 and
+ * fades out over its last 8 frames.
+ */
+typedef struct FxLight {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags;
+    /* 0x04 */ GXColor color;
+    /* 0x08 */ Vec pos;
+    /* 0x14 */ f32 ref_br;
+    /* 0x18 */ f32 ref_dist;
+    /* 0x1C */ s32 attach;
+    /* 0x20 */ s32 handle;
+} FxLight;
+
+static inline s16 fx_find_free_debris(FxDebris* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static inline s16 fx_find_free_mote(FxMote* p, s16 n)
 {
     s16 i = 0;
