@@ -66,7 +66,7 @@ s32 _unresolved(B168Work* w, s32 cmd)
     s32 i;
     s32 k;
     s32 tick;
-    s16 slot;
+    s32 slot;
     s8 dly;
     u8 ddly;
     s32 lf;

@@ -70,7 +70,7 @@ s32 _unresolved(B112Work* w, s32 cmd)
     s32 j;
     s32 k;
     s32 tick;
-    s16 slot;
+    s32 slot;
     s8 dly;
     u8* np;
 

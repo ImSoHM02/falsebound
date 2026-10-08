@@ -70,7 +70,7 @@ s32 _unresolved(B176Work* w, s32 cmd)
     s32 k;
     s32 tick;
     s32 fired;
-    s16 slot;
+    s32 slot;
     s8 dly;
     u8 ddly;
     s32 lf;
