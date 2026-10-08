@@ -85,4 +85,19 @@ typedef struct FxFnRingsScratch {
 } FxFnRingsScratch;
 
 
+typedef struct FxFnLineWork {
+    /* 0x00 */ u8 pad0[0x60];
+    /* 0x60 */ Vec p60;
+    /* 0x6C */ u8 pad6c[0x7C - 0x6C];
+    /* 0x7C */ s32 t7c;
+    /* 0x80 */ u8 pad80[4];
+    /* 0x84 */ s32 t84;
+} FxFnLineWork;
+
+typedef struct FxFnLineScratch {
+    /* 0x000 */ Vec dir;
+    /* 0x00C */ u8 padc[0x624 - 0xC];
+    /* 0x624 */ Vec pt[9];
+} FxFnLineScratch;
+
 #endif /* EFFECT_LIB_FXFUNNEL_H */

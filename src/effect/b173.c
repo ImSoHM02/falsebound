@@ -24,7 +24,7 @@
 /* @text 0x2E40 fn_159_2E40 (size 0x41C) */
 #include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x325C */
 /* @text 0x3428 fn_159_3428 (size 0x5AC) */
-/* @text 0x39D4 fn_159_39D4 (size 0x258) */
+#include "effect/lib/funnel/fx_funnel_line.inc" /* @text 0x39D4 */
 /* @text 0x3C2C fn_159_3C2C (size 0x368) */
 /* @text 0x3F94 fn_159_3F94 (size 0x210) */
 /* @text 0x41A4 fn_159_41A4 (size 0x3A0) */
