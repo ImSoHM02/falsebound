@@ -15,7 +15,7 @@
 /* @text 0x14DC fn_54_14DC (size 0x738) */
 /* @text 0x1C14 fn_54_1C14 (size 0x2C0) */
 /* @text 0x1ED4 fn_54_1ED4 (size 0x648) */
-/* @text 0x251C fn_54_251C (size 0x288) */
+#include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x251C */
 /* @text 0x27A4 fn_54_27A4 (size 0x3C8) */
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2B6C */
 /* @text 0x2D6C fn_54_2D6C (size 0x6E4) */
