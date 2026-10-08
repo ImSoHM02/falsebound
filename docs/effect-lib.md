@@ -212,6 +212,14 @@ It breaks the one linked module, `z310`, because `deferred` emits functions in r
 (address-descending) order, or a per-module flag. All numbers in this section were measured with the flag edited
 locally.
 
+Validated switch (tried on `z310`): with `"-inline deferred"` in `cflags_effect` and the three functions in the source
+as `_unresolved`, `_epilog`, `_prolog` (the reverse of the wanted emission order `_prolog`, `_epilog`, `_unresolved`),
+`ninja` prints `233 files OK` and `main.dol: OK` again. For the bigger modules the same reversal means the library
+bodies in descending address order after the entry points; the bodies of a module share types (a draw uses the
+scratch struct the place body defined), so the type definitions have to move out of the `.inc` bodies into headers
+(or a `*_types.inc` per group) first, and the pool order must be re-checked with `data_check` on `b039` (its `.rodata`
+is identical to the original today). Not done in this run.
+
 ### Codegen lessons
 
 - **Register numbers follow declaration order**: the first declared local gets the highest callee-saved register
