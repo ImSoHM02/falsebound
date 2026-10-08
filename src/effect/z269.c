@@ -18,7 +18,7 @@
 /* @text 0x1734 fn_43_1734 (size 0x71C) */
 /* @text 0x1E50 fn_43_1E50 (size 0x39C) */
 #include "effect/lib/funnel/fx_orbit64_draw_r4.inc" /* @text 0x21EC */
-#include "effect/lib/ring/fx_band2b_place_n1.inc" /* @text 0x25A8 */
+/* @text 0x25A8 fn_43_25A8 (size 0x150) */
 /* @text 0x26F8 fn_43_26F8 (size 0x3EC) */
 /* @text 0x2AE4 fn_43_2AE4 (size 0x1D0) */
 /* @text 0x2CB4 fn_43_2CB4 (size 0x468) */
