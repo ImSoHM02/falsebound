@@ -15,7 +15,7 @@
 /* @text 0x12FC fn_98_12FC (size 0x3A4) */
 /* @text 0x16A0 fn_98_16A0 (size 0xFDC) */
 /* @text 0x267C fn_98_267C (size 0x3F4) */
-/* @text 0x2A70 fn_98_2A70 (size 0x384) */
+#include "effect/lib/funnel/fx_orbit64c_draw_r3.inc" /* @text 0x2A70 */
 #include "effect/lib/ring/fx_band2c_place.inc" /* @text 0x2DF4 */
 /* @text 0x2FB4 fn_98_2FB4 (size 0x420) */
 /* @text 0x33D4 fn_98_33D4 (size 0x428) */

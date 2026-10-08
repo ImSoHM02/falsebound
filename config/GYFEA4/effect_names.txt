@@ -268,3 +268,4 @@ z030 fn_11_2ECC fx_swarm128f_draw_r2 funnel/fx_swarm128f_draw_r2.inc
 z030 fn_11_52BC fx_swarm128f_draw_r3 funnel/fx_swarm128f_draw_r3.inc
 b019 fn_69_3468 fx_orbit64c_draw_r1 funnel/fx_orbit64c_draw_r1.inc
 b025 fn_75_26F8 fx_orbit64c_draw_r2 funnel/fx_orbit64c_draw_r2.inc
+b048 fn_94_2C20 fx_orbit64c_draw_r3 funnel/fx_orbit64c_draw_r3.inc

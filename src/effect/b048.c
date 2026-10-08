@@ -16,7 +16,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x14D4 */
 /* @text 0x1850 fn_94_1850 (size 0xFDC) */
 /* @text 0x282C fn_94_282C (size 0x3F4) */
-/* @text 0x2C20 fn_94_2C20 (size 0x384) */
+#include "effect/lib/funnel/fx_orbit64c_draw_r3.inc" /* @text 0x2C20 */
 #include "effect/lib/ring/fx_band2c_place.inc" /* @text 0x2FA4 */
 /* @text 0x3164 fn_94_3164 (size 0x420) */
 /* @text 0x3584 fn_94_3584 (size 0x428) */

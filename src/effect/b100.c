@@ -13,7 +13,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xC70 */
 /* @text 0xED0 fn_110_ED0 (size 0xFDC) */
 /* @text 0x1EAC fn_110_1EAC (size 0x3F4) */
-/* @text 0x22A0 fn_110_22A0 (size 0x384) */
+#include "effect/lib/funnel/fx_orbit64c_draw_r3.inc" /* @text 0x22A0 */
 #include "effect/lib/ring/fx_band2c_place.inc" /* @text 0x2624 */
 /* @text 0x27E4 fn_110_27E4 (size 0x420) */
 /* @text 0x2C04 fn_110_2C04 (size 0x428) */
