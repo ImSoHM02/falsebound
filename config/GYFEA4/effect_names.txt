@@ -360,7 +360,6 @@ b027 fn_77_4CBC fx_sparks128_draw sprite/fx_sparks128_draw.inc
 b019 fn_69_37EC fx_rings2x2b_place ring/fx_rings2x2b_place.inc
 b179 fn_162_3B0 fx_fade_init init/fx_fade_init.inc
 z020 fn_10_46A0 fx_rings2_pair_place ring/fx_rings2_pair_place.inc
-z175 fn_169_2448 fx_burst_step_r1 burst/fx_burst_step_r1.inc
 z110 fn_27_3B28 fx_halo33_draw_r6 ring/fx_halo33_draw_r6.inc
 z064 fn_19_46D0 fx_swarm40_draw_r2 funnel/fx_swarm40_draw_r2.inc
 b003 fn_54_27A4 fx_pairs128_draw_r1 ring/fx_pairs128_draw_r1.inc
