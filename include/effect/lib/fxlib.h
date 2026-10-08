@@ -24,6 +24,7 @@
 #include <game/asset_path.h>
 #include <effect/lib/fxfunnel.h>
 #include <effect/lib/fxwave.h>
+#include <effect/lib/fxswirl.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -1086,6 +1087,15 @@ typedef struct FxPartScratch {
 static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s);
 static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s);
 static void fx_part_step(FxWaveHost230* host, s32 unused, FxPartWork* w);
+
+/* swirl */
+static void fx_swirl_cyl_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_a_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_b_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_c_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_b_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 
 /* wave */
 static void fx_wave_table(void* unused, FxWaveWork* w, FxWaveScratch* s);

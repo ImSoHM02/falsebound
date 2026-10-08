@@ -145,3 +145,10 @@ b037 fn_87_AFC fx_quad_screen_uv2 prim/fx_quad_screen_uv2.inc
 b007 fn_58_4D20 fx_part_place part/fx_part_place.inc
 b007 fn_58_5118 fx_part_draw part/fx_part_draw.inc
 b007 fn_58_4C1C fx_part_step part/fx_part_step.inc
+b037 fn_87_19A8 fx_swirl_cyl_place swirl/fx_swirl_cyl_place.inc
+b037 fn_87_2F50 fx_swirl_a_place swirl/fx_swirl_a_place.inc
+b037 fn_87_2360 fx_swirl_b_place swirl/fx_swirl_b_place.inc
+b037 fn_87_2910 fx_swirl_c_place swirl/fx_swirl_c_place.inc
+b037 fn_87_2504 fx_swirl_b_draw swirl/fx_swirl_b_draw.inc
+b037 fn_87_2B54 fx_swirl_c_draw swirl/fx_swirl_c_draw.inc
+b037 fn_87_30E8 fx_swirl_a_draw swirl/fx_swirl_a_draw.inc
