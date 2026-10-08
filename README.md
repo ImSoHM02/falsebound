@@ -16,7 +16,7 @@ are linked from C are in the progress section below. A native PC port is in prog
 for now.
 
 <!-- progress:start -->
-![matched code](docs/progress/badge-code.svg) ![functions](docs/progress/badge-functions.svg) ![linked code](docs/progress/badge-linked.svg) ![matched data](docs/progress/badge-data.svg)
+![matched code](docs/progress/badge-code.svg) ![functions](docs/progress/badge-functions.svg) ![linked code](docs/progress/badge-linked.svg) ![matched data](docs/progress/badge-data.svg) ![effect modules](docs/progress/badge-effect.svg)
 
 ![Decompilation progress chart](docs/progress/progress.svg)
 
@@ -35,7 +35,7 @@ for now.
 
 | Modules | Functions matched | Matched code | Fuzzy match | Linked code |
 |---|---:|---:|---:|---:|
-| 5 sample modules configured (1 linked) | 6 / 81 | 1.06% | 8.68% | 0.47% |
+| 233 modules configured (1 linked) | 6 / 3997 | 0.02% | 0.17% | 0.00% |
 
 *Matched code* counts bytes of functions that match exactly; *fuzzy* is objdiff's partial-match score; *linked* is code in units built from C into the rebuilt binary. Generated locally by `tools/progress_report.py` from the build's objdiff report (`build/GYFEA4/report.json`) on every `ninja`; the output depends only on that report.
 <!-- progress:end -->
