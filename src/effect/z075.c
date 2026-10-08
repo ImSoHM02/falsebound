@@ -31,7 +31,7 @@
 /* @text 0x5274 fn_23_5274 (size 0x42C) */
 /* @text 0x56A0 fn_23_56A0 (size 0x230) */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x58D0 */
-#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5A78 */
+/* @text 0x5A78 fx_orbs_draw (size 0x398) */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x5E10 */
 /* @text 0x5F8C fn_23_5F8C (size 0x304) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

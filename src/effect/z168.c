@@ -16,8 +16,8 @@
 /* @text 0x423C fn_168_423C (size 0x304) */
 /* @text 0x4540 fn_168_4540 (size 0x474) */
 /* @text 0x49B4 fn_168_49B4 (size 0x6B0) */
-/* @text 0x5064 fn_168_5064 (size 0x578) */
-/* @text 0x55DC fn_168_55DC (size 0x82C) */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5064 */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x55DC */
 /* @text 0x5E08 fn_168_5E08 (size 0x65C) */
 /* @text 0x6464 fn_168_6464 (size 0x604) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

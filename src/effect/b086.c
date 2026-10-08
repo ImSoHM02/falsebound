@@ -10,8 +10,8 @@
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0x930 */
-/* @text 0x1B40 fn_207_1B40 (size 0x82C) */
-/* @text 0x236C fn_207_236C (size 0x578) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1B40 */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x236C */
 /* @text 0x28E4 fn_207_28E4 (size 0x61C) */
 /* @text 0x2F00 fn_207_2F00 (size 0x7FC) */
 /* @text 0x36FC fn_207_36FC (size 0x7C0) */

@@ -164,7 +164,7 @@ def load_functions(module: str) -> List[Func]:
 class Analysed:
     """One function: masked-bytes description plus the local functions it calls."""
 
-    __slots__ = ("module", "name", "size", "key0", "callees", "cls", "default_name")
+    __slots__ = ("module", "name", "size", "key0", "callees", "cls", "default_name", "dbg")
 
 
 def window_bytes(rodata: bytes, addend: int, width: int) -> bytes:
@@ -174,7 +174,10 @@ def window_bytes(rodata: bytes, addend: int, width: int) -> bytes:
 def analyse_module(rel: Rel, dol: Dict[int, str]) -> List[Analysed]:
     text = rel.section_bytes(1)
     funcs = load_functions(rel.name)
-    relocs = {r.offset: r for r in rel.relocs.get(1, [])}
+    relocs = {}
+    for r in rel.relocs.get(1, []):
+        # a 16-bit relocation (HA/LO/HI) points at the immediate halfword of its instruction
+        relocs[r.offset - 2 if r.type in (R_ADDR16_LO, R_ADDR16_HI, R_ADDR16_HA) else r.offset] = r
     starts = [f.start for f in funcs]
     sections_data = {i: rel.section_bytes(i) for i in range(2, rel.num_sections)}
     # addends of every reference into the same section, to bound "escaping" windows
@@ -202,6 +205,7 @@ def analyse_module(rel: Rel, dol: Dict[int, str]) -> List[Analysed]:
         words = [struct.unpack_from(">I", text, f.start + 4 * i)[0] for i in range(f.size // 4)]
         masked: List[int] = []
         parts: List[str] = []
+        mask_out: List[int] = []  # word indices whose displacement is read from the pool by value
         callees: List[Tuple[int, int]] = []  # (function index, offset in it)
         for i, w in enumerate(words):
             off = f.start + 4 * i
@@ -218,7 +222,7 @@ def analyse_module(rel: Rel, dol: Dict[int, str]) -> List[Analysed]:
                     parts.append("L")
             elif r is not None and r.type in (R_ADDR16_LO, R_ADDR16_HI, R_ADDR16_HA):
                 m = w & 0xFFFF0000
-                sig = ref_signature(rel, r, words, i, f, dol, sections_data, next_ref, func_index, funcs, callees)
+                sig = ref_signature(rel, r, words, i, f, dol, sections_data, next_ref, func_index, funcs, callees, mask_out)
                 parts.append("R%d:" % r.type + sig)
             elif op in (16, 18) and not (w & 2):  # b/bc, relative
                 if op == 18:
@@ -236,19 +240,22 @@ def analyse_module(rel: Rel, dol: Dict[int, str]) -> List[Analysed]:
                     callees.append((t, target - funcs[t].start) if t is not None else (-1, target))
                     parts.append("L")
             masked.append(m)
+        for j in mask_out:
+            masked[j] &= 0xFFFF0000
         a = Analysed()
         a.module = rel.name
         a.name = f.name
         a.size = f.size
         a.callees = callees
         a.key0 = sha(struct.pack(">%dI" % len(masked), *masked), "|".join(parts), f.name if f.name in ("_prolog", "_epilog", "_unresolved") else "")
+        a.dbg = (masked, parts)
         a.cls = ""
         a.default_name = bool(re.fullmatch(r"fn_\d+_[0-9A-F]+|_prolog|_epilog|_unresolved", f.name))
         result.append(a)
     return result
 
 
-def ref_signature(rel, r, words, i, f, dol, sections_data, next_ref, func_index, funcs, callees) -> str:
+def ref_signature(rel, r, words, i, f, dol, sections_data, next_ref, func_index, funcs, callees, mask_out) -> str:
     """What the data reference at word i means, independent of the module's layout."""
     if r.module != 0 and r.section == 1:  # address of a function of the module
         t = func_index(r.addend)
@@ -266,6 +273,7 @@ def ref_signature(rel, r, words, i, f, dol, sections_data, next_ref, func_index,
     if op == 14:  # addi: anchor or address
         reg = (w >> 21) & 31
         uses: List[Tuple[int, int]] = []
+        use_idx: List[int] = []
         escape = False
         for j in range(i + 1, len(words)):
             w2 = words[j]
@@ -274,6 +282,7 @@ def ref_signature(rel, r, words, i, f, dol, sections_data, next_ref, func_index,
             rb = (w2 >> 11) & 31
             if op2 in LOAD_STORE_WIDTH and ra == reg:
                 uses.append((s16(w2 & 0xFFFF), LOAD_STORE_WIDTH[op2]))
+                use_idx.append(j)
             elif op2 == 14 and ra == reg:
                 escape = True
                 uses.append((s16(w2 & 0xFFFF), 0))
@@ -283,9 +292,14 @@ def ref_signature(rel, r, words, i, f, dol, sections_data, next_ref, func_index,
             escape = True
         if sec != 4:
             return "S%d:%d" % (sec, r.addend) if not data else "A%d:%s" % (sec, window_bytes(data, r.addend, next_ref(sec, r.addend, 0x40)).hex())
+        if not escape:
+            # Only constants are read through the anchor: what matters is the value read by each
+            # use, in code order, not where the pool happens to keep it in this module. The
+            # displacements are masked in the instruction words (mask_out).
+            mask_out.extend(use_idx)
+            return "u=" + ";".join("%d:%s" % (wd, window_bytes(data, r.addend + d, wd).hex()) for d, wd in uses)
         end = max([d + wd for d, wd in uses if wd] + [0])
-        if escape:
-            end = max(end, next_ref(sec, r.addend, 0x40))
+        end = max(end, next_ref(sec, r.addend, 0x40))
         return "a=" + window_bytes(data, r.addend, end).hex()
     return "?%d" % op
 

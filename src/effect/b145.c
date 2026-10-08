@@ -12,9 +12,9 @@
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0xE14 */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x2024 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x268C */
-/* @text 0x2C00 fn_224_2C00 (size 0x6EC) */
-/* @text 0x32EC fn_224_32EC (size 0x82C) */
-/* @text 0x3B18 fn_224_3B18 (size 0x578) */
+#include "effect/lib/spline/fx_splines_step.inc" /* @text 0x2C00 */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x32EC */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3B18 */
 /* @text 0x4090 fn_224_4090 (size 0x61C) */
 /* @text 0x46AC fn_224_46AC (size 0x51C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

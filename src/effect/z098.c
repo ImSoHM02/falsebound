@@ -11,8 +11,8 @@
 
 /* @text 0x1208 fn_166_1208 (size 0x604) */
 /* @text 0x180C fn_166_180C (size 0x6E0) */
-/* @text 0x1EEC fn_166_1EEC (size 0x82C) */
-/* @text 0x2718 fn_166_2718 (size 0x578) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1EEC */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2718 */
 /* @text 0x2C90 fn_166_2C90 (size 0x61C) */
 /* @text 0x32AC fn_166_32AC (size 0x7FC) */
 /* @text 0x3AA8 fn_166_3AA8 (size 0x5F4) */

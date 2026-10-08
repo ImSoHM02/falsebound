@@ -19,8 +19,8 @@
 /* @text 0x4044 fn_169_4044 (size 0x61C) */
 /* @text 0x4660 fn_169_4660 (size 0x5F4) */
 /* @text 0x4C54 fn_169_4C54 (size 0x408) */
-/* @text 0x505C fn_169_505C (size 0x82C) */
-/* @text 0x5888 fn_169_5888 (size 0x578) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x505C */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5888 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x183C) */

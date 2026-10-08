@@ -14,11 +14,11 @@
 /* @text 0x21E0 fn_165_21E0 (size 0x610) */
 /* @text 0x27F0 fn_165_27F0 (size 0x608) */
 /* @text 0x2DF8 fn_165_2DF8 (size 0x4A8) */
-/* @text 0x32A0 fn_165_32A0 (size 0x574) */
+#include "effect/lib/ring/fx_rings_step.inc" /* @text 0x32A0 */
 /* @text 0x3814 fn_165_3814 (size 0x4BC) */
 /* @text 0x3CD0 fn_165_3CD0 (size 0x280) */
-/* @text 0x3F50 fn_165_3F50 (size 0x578) */
-/* @text 0x44C8 fn_165_44C8 (size 0x82C) */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3F50 */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x44C8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 /* @text 0x34 _unresolved (size 0x18E8) */

@@ -11,11 +11,11 @@
 
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0xECC */
 /* @text 0x20DC fn_171_20DC (size 0x6F4) */
-/* @text 0x27D0 fn_171_27D0 (size 0x82C) */
-/* @text 0x2FFC fn_171_2FFC (size 0x578) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x27D0 */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2FFC */
 /* @text 0x3574 fn_171_3574 (size 0x61C) */
 /* @text 0x3B90 fn_171_3B90 (size 0x5B0) */
-/* @text 0x4140 fn_171_4140 (size 0x6EC) */
+#include "effect/lib/spline/fx_splines_step.inc" /* @text 0x4140 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xE9C) */

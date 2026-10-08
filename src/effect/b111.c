@@ -13,8 +13,8 @@
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x12AC */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x1820 */
 /* @text 0x1E84 fn_216_1E84 (size 0x6F4) */
-/* @text 0x2578 fn_216_2578 (size 0x82C) */
-/* @text 0x2DA4 fn_216_2DA4 (size 0x578) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x2578 */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2DA4 */
 /* @text 0x331C fn_216_331C (size 0x61C) */
 /* @text 0x3938 fn_216_3938 (size 0x7D0) */
 /* @text 0x4108 fn_216_4108 (size 0x7FC) */

@@ -10,8 +10,8 @@
 #include "effect/lib/pool_head_a.inc"
 
 /* @text 0xB78 fn_204_B78 (size 0x6F4) */
-/* @text 0x126C fn_204_126C (size 0x82C) */
-/* @text 0x1A98 fn_204_1A98 (size 0x578) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x126C */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1A98 */
 /* @text 0x2010 fn_204_2010 (size 0x61C) */
 /* @text 0x262C fn_204_262C (size 0x7FC) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

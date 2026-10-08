@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_head_a.inc"
 
-/* @text 0x102C fn_230_102C (size 0x82C) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x102C */
 /* @text 0x1858 fn_230_1858 (size 0x604) */
 /* @text 0x1E5C fn_230_1E5C (size 0x6BC) */
 /* @text 0x2518 fn_230_2518 (size 0x69C) */

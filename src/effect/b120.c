@@ -11,8 +11,8 @@
 
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x1364 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x19CC */
-/* @text 0x1F40 fn_219_1F40 (size 0x82C) */
-/* @text 0x276C fn_219_276C (size 0x578) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1F40 */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x276C */
 /* @text 0x2CE4 fn_219_2CE4 (size 0x61C) */
 /* @text 0x3300 fn_219_3300 (size 0x6C0) */
 /* @text 0x39C0 fn_219_39C0 (size 0x374) */
