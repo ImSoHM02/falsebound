@@ -1,0 +1,107 @@
+/* Retargeted from fx_pairs128_draw (same code at other offsets and constants). */
+/*
+ * Draws the 128 spark pairs of fx_pairs128_place while their progress is inside (0, 0x4000): both points are moved
+ * to view space and the pair becomes one textured strip between them (fx_strip_quad, widths size and 0.7 * size);
+ * the texture cell (x, y, w, h in texels of a tw x th atlas) is set once, the colour is the work colour with the
+ * spark alpha on the first end and alpha 0 on the second.
+ */
+typedef struct FxPairs128DrawWork_fxpairs128drawr6 {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ GameTexBuf* tex;
+    /* 0x014 */ u8 pad14[0x23BC];
+    /* 0x23D0 */ s32 prog[128];
+    /* 0x25D0 */ u8 pad25D0[0x124];
+    /* 0x26F4 */ u8 col[3];
+    /* 0x26F7 */ u8 pad26F7;
+    /* 0x26F8 */ f32 tw;
+    /* 0x26FC */ f32 th;
+    /* 0x2700 */ s16 cx;
+    /* 0x2702 */ s16 cy;
+    /* 0x2704 */ s16 cw;
+    /* 0x2706 */ s16 ch;
+} FxPairs128DrawWork_fxpairs128drawr6;
+
+typedef struct FxPairs128DrawScratch_fxpairs128drawr6 {
+    /* 0x000 */ u8 pad0[0x1F50];
+    /* 0x1F50 */ Vec pts[128][2];
+    /* 0x2B50 */ f32 size[128];
+    /* 0x2D50 */ u8 alpha[128];
+} FxPairs128DrawScratch_fxpairs128drawr6;
+
+static void fx_pairs128_draw_r6(FxWaveHost230* host, FxPairs128DrawWork_fxpairs128drawr6* w, FxPairs128DrawScratch_fxpairs128drawr6* s)
+{
+    FxQuadT q;
+    GfxPrim dead;
+    GfxOT* ot;
+    f32 zr[2];
+    Vec pc;
+    Vec tmp;
+    Vec cur;
+    Vec out[4];
+    f32 u0;
+    f32 u1;
+    f32 v0;
+    f32 v1;
+    s32 i;
+
+    ot = fn_800A1998();
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    q.q.hdr.flags = 0x886;
+    q.q.hdr.count_m1 = 3;
+    q.q.hdr.tag = 0x78;
+    q.q.hdr.tex_layers = 0;
+    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.next = NULL;
+    fn_8009FAD4(&q.q.hdr, 1);
+    v1 = (f32)(w->cy + w->ch) / w->th;
+    u0 = (f32)w->cx / w->tw;
+    u1 = (f32)(w->cx + w->cw) / w->tw;
+    v0 = (f32)w->cy / w->th;
+    fn_8009F914(&q.q.hdr, w->tex, 0);
+    q.q.v[0].uv.u = u0;
+    q.q.v[0].uv.v = v0;
+    q.q.v[1].uv.u = u1;
+    q.q.v[1].uv.v = v0;
+    q.q.v[2].uv.u = u1;
+    q.q.v[2].uv.v = v1;
+    q.q.v[3].uv.u = u0;
+    q.q.v[3].uv.v = v1;
+    fn_8009FA6C(&q.q.hdr, 1);
+    fn_8009FB34(&q.q.hdr, 0x40000);
+    for (i = 0; i < 128; i++) {
+        if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
+            q.q.v[0].color.r = w->col[0];
+            q.q.v[0].color.g = w->col[1];
+            q.q.v[0].color.b = w->col[2];
+            q.q.v[0].color.a = s->alpha[i];
+            q.q.v[1].color.r = w->col[0];
+            q.q.v[1].color.g = w->col[1];
+            q.q.v[1].color.b = w->col[2];
+            q.q.v[1].color.a = s->alpha[i];
+            q.q.v[2].color.r = w->col[0];
+            q.q.v[2].color.g = w->col[1];
+            q.q.v[2].color.b = w->col[2];
+            q.q.v[2].color.a = 0;
+            q.q.v[3].color.r = w->col[0];
+            q.q.v[3].color.g = w->col[1];
+            q.q.v[3].color.b = w->col[2];
+            q.q.v[3].color.a = 0;
+            fn_800A2768(&s->pts[i][0], host->view, &tmp, &zr[0]);
+            pc = tmp;
+            fn_800A2768(&s->pts[i][1], host->view, &tmp, &zr[1]);
+            cur = tmp;
+            fx_strip_quad(out, pc, cur, zr, s->size[i], 0.7f * s->size[i]);
+            q.q.v[0].pos = out[0];
+            q.q.v[1].pos = out[1];
+            q.q.v[2].pos = out[2];
+            q.q.v[3].pos = out[3];
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+        }
+    }
+}
