@@ -18,7 +18,7 @@
 /* @text 0x27C8 fn_109_27C8 (size 0x420) */
 /* @text 0x2BE8 fn_109_2BE8 (size 0x428) */
 /* @text 0x3010 fn_109_3010 (size 0x554) */
-/* @text 0x3564 fn_109_3564 (size 0x254) */
+#include "effect/lib/ring/fx_sphere64_place.inc" /* @text 0x3564 */
 /* @text 0x37B8 fn_109_37B8 (size 0x314) */
 #include "effect/lib/ring/fx_halo33b_place.inc" /* @text 0x3ACC */
 /* @text 0x3C90 fn_109_3C90 (size 0x30C) */

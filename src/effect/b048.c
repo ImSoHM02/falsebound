@@ -21,7 +21,7 @@
 /* @text 0x3164 fn_94_3164 (size 0x420) */
 /* @text 0x3584 fn_94_3584 (size 0x428) */
 /* @text 0x39AC fn_94_39AC (size 0x554) */
-/* @text 0x3F00 fn_94_3F00 (size 0x254) */
+#include "effect/lib/ring/fx_sphere64_place.inc" /* @text 0x3F00 */
 /* @text 0x4154 fn_94_4154 (size 0x314) */
 #include "effect/lib/ring/fx_halo33b_place.inc" /* @text 0x4468 */
 /* @text 0x462C fn_94_462C (size 0x30C) */

@@ -20,7 +20,7 @@
 /* @text 0x2FB4 fn_98_2FB4 (size 0x420) */
 /* @text 0x33D4 fn_98_33D4 (size 0x428) */
 /* @text 0x37FC fn_98_37FC (size 0x554) */
-/* @text 0x3D50 fn_98_3D50 (size 0x254) */
+#include "effect/lib/ring/fx_sphere64_place.inc" /* @text 0x3D50 */
 /* @text 0x3FA4 fn_98_3FA4 (size 0x314) */
 #include "effect/lib/ring/fx_halo33b_place.inc" /* @text 0x42B8 */
 /* @text 0x447C fn_98_447C (size 0x30C) */
