@@ -20,7 +20,7 @@
 /* @text 0x2A8C fn_27_2A8C (size 0x400) */
 /* @text 0x2E8C fn_27_2E8C (size 0x570) */
 /* @text 0x33FC fn_27_33FC (size 0x254) */
-/* @text 0x3650 fn_27_3650 (size 0x314) */
+#include "effect/lib/orb/fx_helix64b_draw_r4.inc" /* @text 0x3650 */
 /* @text 0x3964 fn_27_3964 (size 0x1C4) */
 /* @text 0x3B28 fn_27_3B28 (size 0x30C) */
 /* @text 0x3E34 fn_27_3E34 (size 0x464) */
