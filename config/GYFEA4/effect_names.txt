@@ -254,3 +254,4 @@ b025 fn_75_3FF4 fx_halo33_draw_r2 ring/fx_halo33_draw_r2.inc
 b048 fn_94_462C fx_halo33_draw_r3 ring/fx_halo33_draw_r3.inc
 b137 fn_138_4B0C fx_halo33_draw_r4 ring/fx_halo33_draw_r4.inc
 z061 fn_18_4804 fx_halo33_draw_r5 ring/fx_halo33_draw_r5.inc
+z163 fn_35_44F4 fx_halo33_draw_r7 ring/fx_halo33_draw_r7.inc

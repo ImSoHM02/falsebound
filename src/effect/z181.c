@@ -25,7 +25,7 @@
 /* @text 0x3DC4 fn_38_3DC4 (size 0x254) */
 /* @text 0x4018 fn_38_4018 (size 0x314) */
 /* @text 0x432C fn_38_432C (size 0x1C4) */
-/* @text 0x44F0 fn_38_44F0 (size 0x30C) */
+#include "effect/lib/ring/fx_halo33_draw_r7.inc" /* @text 0x44F0 */
 /* @text 0x47FC fn_38_47FC (size 0x464) */
 /* @text 0x4C60 fn_38_4C60 (size 0x3A0) */
 /* @text 0x5000 fn_38_5000 (size 0x280) */
