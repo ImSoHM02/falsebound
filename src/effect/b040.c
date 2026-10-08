@@ -18,13 +18,13 @@
 /* @text 0x1FB0 fn_89_1FB0 (size 0x354) */
 /* @text 0x2304 fn_89_2304 (size 0x3F4) */
 /* @text 0x26F8 fn_89_26F8 (size 0x384) */
-/* @text 0x2A7C fn_89_2A7C (size 0x1C0) */
+#include "effect/lib/ring/fx_rings2x2_place.inc" /* @text 0x2A7C */
 /* @text 0x2C3C fn_89_2C3C (size 0x46C) */
 /* @text 0x30A8 fn_89_30A8 (size 0x3D4) */
 /* @text 0x347C fn_89_347C (size 0x44C) */
 /* @text 0x38C8 fn_89_38C8 (size 0x254) */
 /* @text 0x3B1C fn_89_3B1C (size 0x314) */
-/* @text 0x3E30 fn_89_3E30 (size 0x1C4) */
+#include "effect/lib/ring/fx_disc33_place.inc" /* @text 0x3E30 */
 /* @text 0x3FF4 fn_89_3FF4 (size 0x30C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

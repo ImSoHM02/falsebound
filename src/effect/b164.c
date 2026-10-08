@@ -20,7 +20,7 @@
 /* @text 0x2BDC fn_155_2BDC (size 0x390) */
 /* @text 0x2F6C fn_155_2F6C (size 0x2A0) */
 /* @text 0x320C fn_155_320C (size 0x2B0) */
-/* @text 0x34BC fn_155_34BC (size 0x1B0) */
+#include "effect/lib/ring/fx_pairs160_place.inc" /* @text 0x34BC */
 /* @text 0x366C fn_155_366C (size 0x538) */
 /* @text 0x3BA4 fn_155_3BA4 (size 0x2E8) */
 /* @text 0x3E8C fn_155_3E8C (size 0x348) */

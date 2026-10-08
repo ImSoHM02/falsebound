@@ -19,7 +19,7 @@
 /* @text 0x344C fn_96_344C (size 0x390) */
 /* @text 0x37DC fn_96_37DC (size 0x2A0) */
 /* @text 0x3A7C fn_96_3A7C (size 0x2B0) */
-/* @text 0x3D2C fn_96_3D2C (size 0x1B0) */
+#include "effect/lib/ring/fx_pairs160_place.inc" /* @text 0x3D2C */
 /* @text 0x3EDC fn_96_3EDC (size 0x538) */
 /* @text 0x4414 fn_96_4414 (size 0x2E8) */
 /* @text 0x46FC fn_96_46FC (size 0x348) */

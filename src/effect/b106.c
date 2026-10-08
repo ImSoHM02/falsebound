@@ -19,7 +19,7 @@
 /* @text 0x3440 fn_114_3440 (size 0x390) */
 /* @text 0x37D0 fn_114_37D0 (size 0x2A0) */
 /* @text 0x3A70 fn_114_3A70 (size 0x2B0) */
-/* @text 0x3D20 fn_114_3D20 (size 0x1B0) */
+#include "effect/lib/ring/fx_pairs160_place.inc" /* @text 0x3D20 */
 /* @text 0x3ED0 fn_114_3ED0 (size 0x538) */
 /* @text 0x4408 fn_114_4408 (size 0x2E8) */
 /* @text 0x46F0 fn_114_46F0 (size 0x348) */

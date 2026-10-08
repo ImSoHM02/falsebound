@@ -18,13 +18,13 @@
 /* @text 0x1FAC fn_76_1FAC (size 0x354) */
 /* @text 0x2300 fn_76_2300 (size 0x3F4) */
 /* @text 0x26F4 fn_76_26F4 (size 0x384) */
-/* @text 0x2A78 fn_76_2A78 (size 0x1C0) */
+#include "effect/lib/ring/fx_rings2x2_place.inc" /* @text 0x2A78 */
 /* @text 0x2C38 fn_76_2C38 (size 0x46C) */
 /* @text 0x30A4 fn_76_30A4 (size 0x3D4) */
 /* @text 0x3478 fn_76_3478 (size 0x44C) */
 /* @text 0x38C4 fn_76_38C4 (size 0x254) */
 /* @text 0x3B18 fn_76_3B18 (size 0x314) */
-/* @text 0x3E2C fn_76_3E2C (size 0x1C4) */
+#include "effect/lib/ring/fx_disc33_place.inc" /* @text 0x3E2C */
 /* @text 0x3FF0 fn_76_3FF0 (size 0x30C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
