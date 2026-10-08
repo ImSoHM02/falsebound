@@ -22,14 +22,7 @@ typedef struct FxSwarm128fWork_fxswarm128fdrawr1 {
     /* 0x15DC */ s16 cw[8];
 } FxSwarm128fWork_fxswarm128fdrawr1;
 
-typedef struct FxSwarm128fScratch_fxswarm128fdrawr1 {
-    /* 0x000 */ u8 pad0[0x808];
-    /* 0x808 */ Vec pts[128];
-    /* 0xE08 */ f32 size[128];
-    /* 0x1008 */ u8 alpha[128];
-} FxSwarm128fScratch_fxswarm128fdrawr1;
-
-static void fx_swarm128f_draw_r1(FxWaveHost230* host, FxSwarm128fWork_fxswarm128fdrawr1* w, FxSwarm128fScratch_fxswarm128fdrawr1* s)
+static void fx_swarm128f_draw_r1(FxWaveHost230* host, FxSwarm128fWork_fxswarm128fdrawr1* w, FxSwarm128fScratch* s)
 {
     FxQuad1C q;
     GfxPrim dead;

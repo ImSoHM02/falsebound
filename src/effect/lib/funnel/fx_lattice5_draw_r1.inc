@@ -16,15 +16,7 @@ typedef struct FxLat5DrawWork_fxlattice5drawr1 {
     /* 0x1B4 */ s32 prog[5];
 } FxLat5DrawWork_fxlattice5drawr1;
 
-typedef struct FxFnLatticeScratch_fxlattice5drawr1 {
-    /* 0x000 */ u8 pad0[0xCAC];
-    /* 0xCAC */ Vec org[5];
-    /* 0xCE8 */ f32 sin_tab[5][2][25];
-    /* 0x10D0 */ f32 cos_tab[5][2][25];
-    /* 0x14B8 */ u8 alpha[5];
-} FxFnLatticeScratch_fxlattice5drawr1;
-
-static void fx_lattice5_draw_r1(FxWaveHost230* host, FxLat5DrawWork_fxlattice5drawr1* w, FxFnLatticeScratch_fxlattice5drawr1* s)
+static void fx_lattice5_draw_r1(FxWaveHost230* host, FxLat5DrawWork_fxlattice5drawr1* w, FxFnLatticeScratch* s)
 {
     FxQuadCP q;
     GfxPrim dead;

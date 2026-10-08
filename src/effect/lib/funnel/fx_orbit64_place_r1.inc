@@ -17,16 +17,7 @@ typedef struct FxOrbit64Work_fxorbit64placer1 {
     /* 0x2FF */ u8 amax;
 } FxOrbit64Work_fxorbit64placer1;
 
-typedef struct FxOrbit64Scratch_fxorbit64placer1 {
-    /* 0x000 */ u8 pad0[0x4];
-    /* 0x004 */ Vec center;
-    /* 0x010 */ u8 pad10[0x1078];
-    /* 0x1088 */ Vec pts[64][7];
-    /* 0x2588 */ f32 size[64][7];
-    /* 0x2C88 */ u8 alpha[64];
-} FxOrbit64Scratch_fxorbit64placer1;
-
-static void fx_orbit64_place_r1(void* unused, FxOrbit64Work_fxorbit64placer1* w, FxOrbit64Scratch_fxorbit64placer1* s)
+static void fx_orbit64_place_r1(void* unused, FxOrbit64Work_fxorbit64placer1* w, FxOrbit64Scratch* s)
 {
     f32 k2cc = w->k2cc;
     s32 c1 = 0;

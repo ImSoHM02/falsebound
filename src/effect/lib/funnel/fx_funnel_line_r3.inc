@@ -13,13 +13,7 @@ typedef struct FxFnLineWork_fxfunnelliner3 {
     /* 0x11C */ s32 t84;
 } FxFnLineWork_fxfunnelliner3;
 
-typedef struct FxFnLineScratch_fxfunnelliner3 {
-    /* 0x000 */ Vec dir;
-    /* 0x00C */ u8 padC[0x618];
-    /* 0x624 */ Vec pt[9];
-} FxFnLineScratch_fxfunnelliner3;
-
-static void fx_funnel_line_r3(void* unused, FxFnLineWork_fxfunnelliner3* w, FxFnLineScratch_fxfunnelliner3* s)
+static void fx_funnel_line_r3(void* unused, FxFnLineWork_fxfunnelliner3* w, FxFnLineScratch* s)
 {
     Vec v;
     s32 t;

@@ -13,9 +13,7 @@ typedef struct FxTrailWork_fxtrailsplacer1 {
     /* 0x004 */ Vec center;
     /* 0x010 */ u8 pad10[0xC];
     /* 0x01C */ s32 prog[128];
-    /* 0x21C */ u8 pad21C[0x100];
-    /* 0x31C */ s32 base;
-    /* 0x320 */ u8 pad320[0x4];
+    /* 0x21C */ u8 pad21C[0x108];
     /* 0x324 */ f32 radius;
     /* 0x328 */ u8 pad328[0x8];
     /* 0x330 */ s32 step;

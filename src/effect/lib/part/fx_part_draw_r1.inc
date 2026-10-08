@@ -16,13 +16,7 @@ typedef struct FxPartWork_fxpartdrawr1 {
     /* 0x1248 */ u8 alpha[256];
 } FxPartWork_fxpartdrawr1;
 
-typedef struct FxPartScratch_fxpartdrawr1 {
-    /* 0x000 */ Vec pos[256];
-    /* 0xC00 */ f32 size[256];
-    /* 0x1000 */ s32 live[256];
-} FxPartScratch_fxpartdrawr1;
-
-static void fx_part_draw_r1(FxWaveHost230* host, FxPartWork_fxpartdrawr1* w, FxPartScratch_fxpartdrawr1* s)
+static void fx_part_draw_r1(FxWaveHost230* host, FxPartWork_fxpartdrawr1* w, FxPartScratch* s)
 {
     FxQuad1C q;
     GfxPrim dead;

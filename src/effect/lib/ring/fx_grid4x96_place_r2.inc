@@ -22,9 +22,7 @@ typedef struct FxGrid4Work_fxgrid4x96placer2 {
 } FxGrid4Work_fxgrid4x96placer2;
 
 typedef struct FxGrid4Scratch_fxgrid4x96placer2 {
-    /* 0x000 */ u8 pad0[0x20];
-    /* 0x020 */ Vec org;
-    /* 0x02C */ u8 pad2C[0x5B4];
+    /* 0x000 */ u8 pad0[0x5E0];
     /* 0x5E0 */ Vec pts[4][32];
     /* 0xBE0 */ u8 padBE0[0x600];
     /* 0x11E0 */ f32 size[4][32];

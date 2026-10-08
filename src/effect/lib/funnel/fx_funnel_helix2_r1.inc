@@ -25,14 +25,7 @@ typedef struct FxFnHelixWork_fxfunnelhelix2r1 {
     /* 0x1B4 */ u8 alpha;
 } FxFnHelixWork_fxfunnelhelix2r1;
 
-typedef struct FxFnHelixScratch_fxfunnelhelix2r1 {
-    /* 0x000 */ u8 pad0[0x690];
-    /* 0x690 */ Vec org[2];
-    /* 0x6A8 */ Vec pts[2][64];
-    /* 0xCA8 */ u8 alpha[2];
-} FxFnHelixScratch_fxfunnelhelix2r1;
-
-static void fx_funnel_helix2_r1(void* unused, FxFnHelixWork_fxfunnelhelix2r1* w, FxFnHelixScratch_fxfunnelhelix2r1* s)
+static void fx_funnel_helix2_r1(void* unused, FxFnHelixWork_fxfunnelhelix2r1* w, FxFnHelixScratch* s)
 {
     s32 spin;
     s32 a1;

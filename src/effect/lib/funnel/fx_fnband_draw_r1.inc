@@ -20,12 +20,7 @@ typedef struct FxFnBandDrawWork_fxfnbanddrawr1 {
     /* 0x144 */ u8 c2[4];
 } FxFnBandDrawWork_fxfnbanddrawr1;
 
-typedef struct FxFnScratch_fxfnbanddrawr1 {
-    /* 0x000 */ u8 pad0[0x258];
-    /* 0x258 */ Vec grid[9][9];
-} FxFnScratch_fxfnbanddrawr1;
-
-static void fx_fnband_draw_r1(void* unused, FxFnBandDrawWork_fxfnbanddrawr1* w, FxFnScratch_fxfnbanddrawr1* s)
+static void fx_fnband_draw_r1(void* unused, FxFnBandDrawWork_fxfnbanddrawr1* w, FxFnScratch* s)
 {
     FxQuadT q;
     Vec pts[4];

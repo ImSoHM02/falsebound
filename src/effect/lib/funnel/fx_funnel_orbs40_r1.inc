@@ -24,17 +24,7 @@ typedef struct FxFn40Work_fxfunnelorbs40r1 {
     /* 0xC63 */ u8 alpha;
 } FxFn40Work_fxfunnelorbs40r1;
 
-typedef struct FxFn40Scratch_fxfunnelorbs40r1 {
-    /* 0x000 */ u8 pad0[0x4];
-    /* 0x004 */ Vec origin;
-    /* 0x010 */ u8 pad10[0x370];
-    /* 0x380 */ Vec pos2[40];
-    /* 0x560 */ Vec pos3[40];
-    /* 0x740 */ f32 scale[40];
-    /* 0x7E0 */ u8 alpha[40];
-} FxFn40Scratch_fxfunnelorbs40r1;
-
-static void fx_funnel_orbs40_r1(void* unused, FxFn40Work_fxfunnelorbs40r1* w, FxFn40Scratch_fxfunnelorbs40r1* s)
+static void fx_funnel_orbs40_r1(void* unused, FxFn40Work_fxfunnelorbs40r1* w, FxFn40Scratch* s)
 {
     s32 a;
     s32 b;

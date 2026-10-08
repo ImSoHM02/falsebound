@@ -18,14 +18,7 @@ typedef struct FxFnHelixDrawWork_fxfnhelixdrawr1 {
     /* 0x1A8 */ u8 cw[6][2];
 } FxFnHelixDrawWork_fxfnhelixdrawr1;
 
-typedef struct FxFnHelixScratch_fxfnhelixdrawr1 {
-    /* 0x000 */ u8 pad0[0x690];
-    /* 0x690 */ Vec org[2];
-    /* 0x6A8 */ Vec pts[2][64];
-    /* 0xCA8 */ u8 alpha[2];
-} FxFnHelixScratch_fxfnhelixdrawr1;
-
-static void fx_fnhelix_draw_r1(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixdrawr1* w, FxFnHelixScratch_fxfnhelixdrawr1* s)
+static void fx_fnhelix_draw_r1(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixdrawr1* w, FxFnHelixScratch* s)
 {
     FxQuadT q;
     GfxPrim dead;

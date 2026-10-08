@@ -21,15 +21,7 @@ typedef struct FxSwarm40DrawWork_fxswarm40drawr1 {
     /* 0xC64 */ u8 cb[3];
 } FxSwarm40DrawWork_fxswarm40drawr1;
 
-typedef struct FxFn40Scratch_fxswarm40drawr1 {
-    /* 0x000 */ u8 pad0[0x380];
-    /* 0x380 */ Vec pos2[40];
-    /* 0x560 */ Vec pos3[40];
-    /* 0x740 */ f32 scale[40];
-    /* 0x7E0 */ u8 alpha[40];
-} FxFn40Scratch_fxswarm40drawr1;
-
-static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40drawr1* w, FxFn40Scratch_fxswarm40drawr1* s)
+static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40drawr1* w, FxFn40Scratch* s)
 {
     FxQuad1C q1;
     FxQuad1C q2;

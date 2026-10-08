@@ -30,17 +30,7 @@ typedef struct FxFnRingsWork_fxfunnelrings2r3 {
     /* 0x150 */ s32 phase;
 } FxFnRingsWork_fxfunnelrings2r3;
 
-typedef struct FxFnRingsScratch_fxfunnelrings2r3 {
-    /* 0x000 */ u8 pad0[0xC];
-    /* 0x00C */ f32 unit;
-    /* 0x010 */ u8 pad10[0xC];
-    /* 0x01C */ Vec stage[2];
-    /* 0x034 */ f32 sin_tab[2][2][17];
-    /* 0x144 */ f32 cos_tab[2][2][17];
-    /* 0x254 */ u8 alpha[2][2];
-} FxFnRingsScratch_fxfunnelrings2r3;
-
-static void fx_funnel_rings2_r3(void* unused, FxFnRingsWork_fxfunnelrings2r3* w, FxFnRingsScratch_fxfunnelrings2r3* s)
+static void fx_funnel_rings2_r3(void* unused, FxFnRingsWork_fxfunnelrings2r3* w, FxFnRingsScratch* s)
 {
     s32 base;
     s32 i;

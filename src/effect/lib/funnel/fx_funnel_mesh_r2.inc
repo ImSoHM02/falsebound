@@ -14,14 +14,7 @@ typedef struct FxFnWork_fxfunnelmeshr2 {
     /* 0x15C */ f32 rc4;
 } FxFnWork_fxfunnelmeshr2;
 
-typedef struct FxFnScratch_fxfunnelmeshr2 {
-    /* 0x000 */ u8 pad0[0x4];
-    /* 0x004 */ Vec origin;
-    /* 0x010 */ u8 pad10[0x248];
-    /* 0x258 */ Vec grid[9][9];
-} FxFnScratch_fxfunnelmeshr2;
-
-static void fx_funnel_mesh_r2(void* unused, FxFnWork_fxfunnelmeshr2* w, FxFnScratch_fxfunnelmeshr2* s)
+static void fx_funnel_mesh_r2(void* unused, FxFnWork_fxfunnelmeshr2* w, FxFnScratch* s)
 {
     s32 t;
     s32 u;

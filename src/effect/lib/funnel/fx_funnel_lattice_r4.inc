@@ -22,15 +22,7 @@ typedef struct FxFnLatticeWork_fxfunnellatticer4 {
     /* 0x220 */ s32 prog[5];
 } FxFnLatticeWork_fxfunnellatticer4;
 
-typedef struct FxFnLatticeScratch_fxfunnellatticer4 {
-    /* 0x000 */ u8 pad0[0xCAC];
-    /* 0xCAC */ Vec org[5];
-    /* 0xCE8 */ f32 sin_tab[5][2][25];
-    /* 0x10D0 */ f32 cos_tab[5][2][25];
-    /* 0x14B8 */ u8 alpha[5];
-} FxFnLatticeScratch_fxfunnellatticer4;
-
-static void fx_funnel_lattice_r4(void* unused, FxFnLatticeWork_fxfunnellatticer4* w, FxFnLatticeScratch_fxfunnellatticer4* s)
+static void fx_funnel_lattice_r4(void* unused, FxFnLatticeWork_fxfunnellatticer4* w, FxFnLatticeScratch* s)
 {
     s32 base;
     s32 i;

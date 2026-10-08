@@ -14,14 +14,7 @@ typedef struct FxOrbit64DrawWork_fxorbit64drawr1 {
     /* 0x2FC */ u8 col[3];
 } FxOrbit64DrawWork_fxorbit64drawr1;
 
-typedef struct FxOrbit64Scratch_fxorbit64drawr1 {
-    /* 0x000 */ u8 pad0[0x1088];
-    /* 0x1088 */ Vec pts[64][7];
-    /* 0x2588 */ u8 pad2588[0x700];
-    /* 0x2C88 */ u8 alpha[64];
-} FxOrbit64Scratch_fxorbit64drawr1;
-
-static void fx_orbit64_draw_r1(FxWaveHost230* host, FxOrbit64DrawWork_fxorbit64drawr1* w, FxOrbit64Scratch_fxorbit64drawr1* s)
+static void fx_orbit64_draw_r1(FxWaveHost230* host, FxOrbit64DrawWork_fxorbit64drawr1* w, FxOrbit64Scratch* s)
 {
     FxQuad1C q;
     GfxPrim dead;

@@ -18,12 +18,7 @@ typedef struct FxFnScreenDrawWork_fxfnscreendrawr1 {
     /* 0x9B8 */ u8 col[3][2];
 } FxFnScreenDrawWork_fxfnscreendrawr1;
 
-typedef struct FxFnScreenScratch_fxfnscreendrawr1 {
-    /* 0x000 */ u8 pad0[0x2CC8];
-    /* 0x2CC8 */ u8 alpha[8][2];
-} FxFnScreenScratch_fxfnscreendrawr1;
-
-static void fx_fnscreen_draw_r1(void* unused, FxFnScreenDrawWork_fxfnscreendrawr1* w, FxFnScreenScratch_fxfnscreendrawr1* s)
+static void fx_fnscreen_draw_r1(void* unused, FxFnScreenDrawWork_fxfnscreendrawr1* w, FxFnScreenScratch* s)
 {
     FxQuadT q;
     Vec pts[4];
