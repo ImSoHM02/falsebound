@@ -8,13 +8,10 @@ typedef struct FxRiteWork_fxriteudrawr1 {
     /* 0x000 */ GameTexBuf* tex0;
     /* 0x004 */ u8 pad4[0x1C];
     /* 0x020 */ s32 frame;
-    /* 0x024 */ u8 pad24[0x20];
-    /* 0x044 */ s16 su;
-    /* 0x046 */ u8 pad46[0x2];
-    /* 0x048 */ s16 tw;
-    /* 0x04A */ u8 pad4A[0x8];
+    /* 0x024 */ u8 pad24[0x2C];
+    /* 0x050 */ s16 su;
     /* 0x052 */ s16 sv;
-    /* 0x054 */ u8 pad54[0x2];
+    /* 0x054 */ s16 tw;
     /* 0x056 */ s16 th;
     /* 0x058 */ s16 du;
     /* 0x05A */ s16 dv;
