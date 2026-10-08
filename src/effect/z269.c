@@ -17,7 +17,7 @@
 /* @text 0xFF0 fn_43_FF0 (size 0x744) */
 /* @text 0x1734 fn_43_1734 (size 0x71C) */
 /* @text 0x1E50 fn_43_1E50 (size 0x39C) */
-/* @text 0x21EC fn_43_21EC (size 0x3BC) */
+#include "effect/lib/funnel/fx_orbit64_draw_r4.inc" /* @text 0x21EC */
 /* @text 0x25A8 fn_43_25A8 (size 0x150) */
 /* @text 0x26F8 fn_43_26F8 (size 0x3EC) */
 /* @text 0x2AE4 fn_43_2AE4 (size 0x1D0) */
