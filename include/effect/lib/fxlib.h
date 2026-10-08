@@ -309,6 +309,33 @@ typedef struct FxTri {
     u8 pad[8];
 } FxTri;
 
+/* Prim with four vertices of colour and position (tag 0x58). */
+typedef struct FxQuadCP {
+    GfxPrim hdr;
+    struct {
+        GXColor color;
+        Vec pos;
+    } v[4];
+    u8 pad[8];
+} FxQuadCP;
+
+/* Pool entry of the disc effects (0x40 bytes), see src/effect/lib/disc. */
+typedef struct FxDisc {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 long fade, 0x02 odd-life dimming, 0x04 two-colour fan, 0x08 flicker, 0x10 fan forward, 0x40 no fade, 0x80 priority 1 */
+    /* 0x04 */ GXColor c1;
+    /* 0x08 */ GXColor c2;
+    /* 0x0C */ s32 nseg;
+    /* 0x10 */ f32 radius;
+    /* 0x14 */ f32 width;
+    /* 0x18 */ f32 dradius;
+    /* 0x1C */ Vec pos;
+    /* 0x28 */ Vec vel;
+    /* 0x34 */ Vec off;
+} FxDisc; /* size 0x40 */
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -341,6 +368,9 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count);
 
 /* beam */
 static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
+
+/* disc */
+static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
 /* billboard */
 /*
