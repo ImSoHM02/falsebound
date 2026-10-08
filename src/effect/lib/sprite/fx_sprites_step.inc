@@ -21,7 +21,6 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
         { { 0x50, 0x40, 0x30, 0x50 }, 0 }, { { 0x80, 0x80, 0x80, 0x60 }, 1 }, { { 0x80, 0x80, 0x80, 0x20 }, 0 },
         { { 0x80, 0x80, 0x80, 0x20 }, 0 },
     };
-    static const GfxUV fx_unit_uv[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
     FxQuad1C q;
     Mtx mv;
     Mtx view;
@@ -105,10 +104,16 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
             desc = fn_8008FC84(4, 0, 0x33);
         }
         fn_8009F7DC(&q.hdr, (GameTexBuf*)desc, 0, 0, 0, 1, 1);
-        q.v[0].uv = fx_unit_uv[0];
-        q.v[1].uv = fx_unit_uv[1];
-        q.v[2].uv = fx_unit_uv[2];
-        q.v[3].uv = fx_unit_uv[3];
+        {
+            GfxUV u0 = { 0.0f, 0.0f };
+            GfxUV u1 = { 1.0f, 0.0f };
+            GfxUV u2 = { 1.0f, 1.0f };
+            GfxUV u3 = { 0.0f, 1.0f };
+            q.v[0].uv = u0;
+            q.v[1].uv = u1;
+            q.v[2].uv = u2;
+            q.v[3].uv = u3;
+        }
         fn_8009FA6C(&q.hdr, tint[s->type].blend);
         fn_8009FAD4(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
