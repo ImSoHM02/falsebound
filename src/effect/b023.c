@@ -16,7 +16,7 @@
 /* @text 0x14A4 fn_73_14A4 (size 0xCEC) */
 /* @text 0x2190 fn_73_2190 (size 0x2DC) */
 /* @text 0x246C fn_73_246C (size 0x5A8) */
-/* @text 0x2A14 fn_73_2A14 (size 0x328) */
+#include "effect/lib/orb/fx_model8_mtx_r2.inc" /* @text 0x2A14 */
 /* @text 0x2D3C fn_73_2D3C (size 0x370) */
 /* @text 0x30AC fn_73_30AC (size 0x210) */
 /* @text 0x32BC fn_73_32BC (size 0x3B0) */
