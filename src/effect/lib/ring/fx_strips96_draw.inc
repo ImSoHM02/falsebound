@@ -17,6 +17,7 @@ typedef struct FxStrips96Work {
 typedef struct FxStrips96Scratch {
     /* 0x0000 */ u8 pad0[0x119C];
     /* 0x119C */ Vec seg[96][2];
+    /* 0x1A9C */ u8 pad1a9c[0x1C1C - 0x1A9C];
     /* 0x1C1C */ u8 alpha[96];
 } FxStrips96Scratch;
 
