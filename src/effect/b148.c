@@ -17,6 +17,6 @@
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x32FC */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x39E8 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x4214 */
-/* @text 0x478C fn_225_478C (size 0x7D0) */
+#include "effect/lib/debris/fx_motes_step.inc" /* @text 0x478C */
 /* @text 0x4F5C fn_225_4F5C (size 0x7FC) */
 /* @text 0x5758 fn_225_5758 (size 0x51C) */
