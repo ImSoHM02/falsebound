@@ -344,3 +344,4 @@ b027 fn_77_31CC fx_swarm128_place_r1 part/fx_swarm128_place_r1.inc
 b117 fn_120_2950 fx_swirl_b_draw_r1 swirl/fx_swirl_b_draw_r1.inc
 b117 fn_120_2FA0 fx_swirl_c_draw_r1 swirl/fx_swirl_c_draw_r1.inc
 b117 fn_120_2D5C fx_swirl_c_place_r1 swirl/fx_swirl_c_place_r1.inc
+b117 fn_120_339C fx_swirl_a_place_r1 swirl/fx_swirl_a_place_r1.inc
