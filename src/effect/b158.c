@@ -27,7 +27,7 @@
 #include "effect/lib/wave/fx_wave_ring.inc" /* @text 0x3F30 */
 #include "effect/lib/wave/fx_wave_ring_draw.inc" /* @text 0x410C */
 #include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x4420 */
-/* @text 0x45E4 fn_152_45E4 (size 0x30C) */
+#include "effect/lib/wave/fx_wave_shape_draw.inc" /* @text 0x45E4 */
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x48F0 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4A88 */
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4C44 */

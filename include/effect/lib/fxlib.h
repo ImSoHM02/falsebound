@@ -1056,6 +1056,7 @@ static void fx_wave_fields_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* 
 static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_table_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_ring_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_helices(s32 unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s);
 

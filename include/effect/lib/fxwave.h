@@ -119,7 +119,12 @@ typedef struct FxWaveWork {
     /* 0x8A7 */ u8 pad8a7;
     /* 0x8A8 */ f32 ka;           /* cross-section radius factors (see fx_wave_shape) */
     /* 0x8AC */ f32 kb;
-    /* 0x8B0 */ u8 pad8b0[6];
+    /* 0x8B0 */ u8 ca_r;          /* colours of the shape draw: A (with the shape alpha), B (alpha 0) */
+    /* 0x8B1 */ u8 ca_g;
+    /* 0x8B2 */ u8 ca_b;
+    /* 0x8B3 */ u8 cb_r;
+    /* 0x8B4 */ u8 cb_g;
+    /* 0x8B5 */ u8 cb_b;
     /* 0x8B6 */ u8 alpha;
     /* 0x8B8 */ s32 phase2;       /* angle offset used on odd frames */
     /* 0x8BC */ s32 t;            /* progress, 0..0x4000 */
