@@ -14,7 +14,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x12A0 */
 /* @text 0x1500 fn_125_1500 (size 0xA1C) */
 /* @text 0x1F1C fn_125_1F1C (size 0x2A4) */
-/* @text 0x21C0 fn_125_21C0 (size 0x30C) */
+#include "effect/lib/sprite/fx_sparks128_draw_r1.inc" /* @text 0x21C0 */
 #include "effect/lib/misc/fx_streak1_place.inc" /* @text 0x24CC */
 /* @text 0x2594 fn_125_2594 (size 0x400) */
 /* @text 0x2994 fn_125_2994 (size 0x570) */
