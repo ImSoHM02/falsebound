@@ -220,3 +220,4 @@ b008 fn_59_2094 fx_orbit64c_draw funnel/fx_orbit64c_draw.inc
 b008 fn_59_412C fx_orbit64d_draw funnel/fx_orbit64d_draw.inc
 b008 fn_59_2094 fx_orbit64c_draw funnel/fx_orbit64c_draw.inc
 b008 fn_59_29F8 fx_strands32_place funnel/fx_strands32_place.inc
+b004 fn_55_3344 fx_rings6_place ring/fx_rings6_place.inc

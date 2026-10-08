@@ -20,7 +20,7 @@
 /* @text 0x2618 fn_102_2618 (size 0x498) */
 /* @text 0x2AB0 fn_102_2AB0 (size 0x3E8) */
 /* @text 0x2E98 fn_102_2E98 (size 0x564) */
-/* @text 0x33FC fn_102_33FC (size 0x258) */
+#include "effect/lib/ring/fx_rings6_place.inc" /* @text 0x33FC */
 /* @text 0x3654 fn_102_3654 (size 0x500) */
 #include "effect/lib/part/fx_swarm96_place.inc" /* @text 0x3B54 */
 /* @text 0x3D3C fn_102_3D3C (size 0x310) */

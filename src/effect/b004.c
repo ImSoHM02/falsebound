@@ -20,7 +20,7 @@
 /* @text 0x2560 fn_55_2560 (size 0x498) */
 /* @text 0x29F8 fn_55_29F8 (size 0x3E8) */
 /* @text 0x2DE0 fn_55_2DE0 (size 0x564) */
-/* @text 0x3344 fn_55_3344 (size 0x258) */
+#include "effect/lib/ring/fx_rings6_place.inc" /* @text 0x3344 */
 /* @text 0x359C fn_55_359C (size 0x500) */
 #include "effect/lib/part/fx_swarm96_place.inc" /* @text 0x3A9C */
 /* @text 0x3C84 fn_55_3C84 (size 0x310) */
