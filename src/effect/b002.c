@@ -31,7 +31,7 @@
 /* @text 0x535C fn_53_535C (size 0x328) */
 /* @text 0x5684 fn_53_5684 (size 0x368) */
 /* @text 0x59EC fn_53_59EC (size 0x2BC) */
-/* @text 0x5CA8 fn_53_5CA8 (size 0x514) */
+#include "effect/lib/funnel/fx_swarm40_draw_r1.inc" /* @text 0x5CA8 */
 /* @text 0x61BC fn_53_61BC (size 0x390) */
 /* @text 0x654C fn_53_654C (size 0x3BC) */
 /* @text 0x6908 fn_53_6908 (size 0x264) */
