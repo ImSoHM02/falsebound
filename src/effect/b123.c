@@ -27,7 +27,7 @@
 /* @text 0x5070 fn_125_5070 (size 0x260) */
 /* @text 0x52D0 fn_125_52D0 (size 0x364) */
 /* @text 0x5634 fn_125_5634 (size 0x218) */
-/* @text 0x584C fn_125_584C (size 0x3C8) */
+#include "effect/lib/ring/fx_pairs128_draw_r5.inc" /* @text 0x584C */
 /* @text 0x5C14 fn_125_5C14 (size 0x220) */
 /* @text 0x5E34 fn_125_5E34 (size 0x6E4) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
