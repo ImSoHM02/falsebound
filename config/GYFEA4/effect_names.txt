@@ -97,3 +97,17 @@ b018 fn_68_DCC fx_line_quads line/fx_line_quads.inc
 b018 fn_68_48CC fx_trails_step trail/fx_trails_step.inc
 b018 fn_68_4C20 fx_trails_draw trail/fx_trails_draw.inc
 b052 fn_179_3120 fx_tails_step tail/fx_tails_step.inc
+b044 fn_174_44CC fx_tails_step tail/fx_tails_step.inc
+b051 fn_178_444C fx_tails_step tail/fx_tails_step.inc
+b103 fn_212_4DA4 fx_tails_step tail/fx_tails_step.inc
+b074 fn_200_40AC fx_tails_step tail/fx_tails_step.inc
+b080 fn_204_262C fx_tails_step tail/fx_tails_step.inc
+b069 fn_196_4E90 fx_tails_step tail/fx_tails_step.inc
+b111 fn_216_4108 fx_tails_step tail/fx_tails_step.inc
+b072 fn_199_31E8 fx_tails_step tail/fx_tails_step.inc
+b041 fn_173_410C fx_tails_step tail/fx_tails_step.inc
+z098 fn_166_32AC fx_tails_step tail/fx_tails_step.inc
+b086 fn_207_2F00 fx_tails_step tail/fx_tails_step.inc
+b138 fn_221_2148 fx_tails_step tail/fx_tails_step.inc
+b097 fn_211_5118 fx_tails_step tail/fx_tails_step.inc
+b131 fn_220_27A8 fx_tails_step tail/fx_tails_step.inc
