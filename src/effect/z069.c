@@ -21,7 +21,7 @@
 /* @text 0x2BD4 fn_21_2BD4 (size 0x350) */
 /* @text 0x2F24 fn_21_2F24 (size 0x2A0) */
 /* @text 0x31C4 fn_21_31C4 (size 0x284) */
-/* @text 0x3448 fn_21_3448 (size 0x1B0) */
+#include "effect/lib/ring/fx_pairs160_place_r2.inc" /* @text 0x3448 */
 /* @text 0x35F8 fn_21_35F8 (size 0x500) */
 /* @text 0x3AF8 fn_21_3AF8 (size 0x2CC) */
 /* @text 0x3DC4 fn_21_3DC4 (size 0x348) */
