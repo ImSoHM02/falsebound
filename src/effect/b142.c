@@ -12,7 +12,7 @@
 /* @text 0x3D8 fn_142_3D8 (size 0x60C) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x9E4 */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB80 */
-/* @text 0xF08 fn_142_F08 (size 0xB24) */
+#include "effect/lib/swirl/fx_swirl_update.inc" /* @text 0xF08 */
 #include "effect/lib/swirl/fx_swirl_cyl_place.inc" /* @text 0x1A2C */
 #include "effect/lib/swirl/fx_swirl_cyl_draw.inc" /* @text 0x1C40 */
 #include "effect/lib/swirl/fx_swirl_b_place.inc" /* @text 0x23E4 */

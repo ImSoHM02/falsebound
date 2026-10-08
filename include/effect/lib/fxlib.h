@@ -1094,6 +1094,7 @@ static void fx_swirl_a_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_b_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_c_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
 static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_b_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
