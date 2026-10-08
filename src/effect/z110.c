@@ -19,7 +19,7 @@
 /* @text 0x25B4 fn_27_25B4 (size 0x4D8) */
 /* @text 0x2A8C fn_27_2A8C (size 0x400) */
 /* @text 0x2E8C fn_27_2E8C (size 0x570) */
-/* @text 0x33FC fn_27_33FC (size 0x254) */
+#include "effect/lib/orb/fx_helix64b_place_n2.inc" /* @text 0x33FC */
 #include "effect/lib/orb/fx_helix64b_draw_r4.inc" /* @text 0x3650 */
 /* @text 0x3964 fn_27_3964 (size 0x1C4) */
 #include "effect/lib/ring/fx_halo33_draw_r6.inc" /* @text 0x3B28 */
