@@ -289,3 +289,4 @@ b130 fn_132_2540 fx_funnel_rings2_r2 funnel/fx_funnel_rings2_r2.inc
 z088 fn_24_2CB4 fx_funnel_rings2_r3 funnel/fx_funnel_rings2_r3.inc
 b002 fn_53_3408 fx_funnel_mesh_r1 funnel/fx_funnel_mesh_r1.inc
 z088 fn_24_3370 fx_funnel_mesh_r2 funnel/fx_funnel_mesh_r2.inc
+b019 fn_69_406C fx_helix64b_draw_r1 orb/fx_helix64b_draw_r1.inc
