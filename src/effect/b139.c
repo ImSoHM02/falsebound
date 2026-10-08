@@ -12,8 +12,8 @@
 /* @text 0x404 fn_139_404 (size 0x5C0) */
 /* @text 0x9C4 fn_139_9C4 (size 0x374) */
 /* @text 0xD38 fn_139_D38 (size 0x580) */
-/* @text 0x12B8 fn_139_12B8 (size 0x390) */
-/* @text 0x1648 fn_139_1648 (size 0x3A4) */
+#include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x12B8 */
+#include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x1648 */
 /* @text 0x19EC fn_139_19EC (size 0x494) */
 /* @text 0x1E80 fn_139_1E80 (size 0x4B8) */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2338 */
