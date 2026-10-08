@@ -29,22 +29,6 @@
  * light), in the slot's work area. It is an image of nothing on disc: the module lays it out
  * itself (0x3B6C bytes, cleared when the effect starts).
  */
-/*
- * A camera shake: for `life` frames after `delay` frames the eye and the interest point of the
- * camera are moved up and down by `amp` (the sign alternates every frame, the amplitude is scaled
- * by `factor` on every other frame); when it ends the saved eye and interest are put back.
- */
-typedef struct FxCamShake {
-    /* 0x00 */ u8 life;
-    /* 0x01 */ u8 delay;
-    /* 0x02 */ u8 life_max;
-    /* 0x03 */ u8 flags;
-    /* 0x04 */ Vec eye;       /* saved camera eye */
-    /* 0x10 */ Vec interest;  /* saved camera interest point */
-    /* 0x1C */ f32 amp;
-    /* 0x20 */ f32 factor;
-} FxCamShake;
-
 typedef struct B148Work {
     /* 0x0000 */ s32 frame;
     /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */

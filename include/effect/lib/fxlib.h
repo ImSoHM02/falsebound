@@ -617,6 +617,22 @@ typedef struct FxMote {
     /* 0x28 */ Vec vel;
 } FxMote; /* size 0x34 */
 
+/*
+ * A camera shake (0x24 bytes): for `life` frames after `delay` frames the eye and the interest point of the
+ * camera are moved up and down by `amp` (the sign alternates every frame, the amplitude is scaled by `factor`
+ * on every other frame); when it ends the saved eye and interest are put back.
+ */
+typedef struct FxCamShake {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags;
+    /* 0x04 */ Vec eye;       /* saved camera eye */
+    /* 0x10 */ Vec interest;  /* saved camera interest point */
+    /* 0x1C */ f32 amp;
+    /* 0x20 */ f32 factor;
+} FxCamShake;
+
 static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
 {
     s16 i = 0;
