@@ -61,7 +61,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (m->variant != 0) {
-            GfxUV t[4] = { { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } };
+            GfxUV t[4];
 
             fn_8009F7DC(&q.hdr, m->tex, 0, 0, 0, 1, 1);
             t[0].u = fx_atlas[m->variant][0];

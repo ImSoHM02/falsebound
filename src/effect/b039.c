@@ -7,12 +7,24 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
+#include "effect/lib/pool_head_a.inc"
+#include "effect/lib/spline/fx_spline3.inc" /* @text 0x91C */
+#include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x1B2C */
+#include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2194 */
+#include "effect/lib/burst/fx_burst_step.inc" /* @text 0x2708 */
+#include "effect/lib/spline/fx_splines_step.inc" /* @text 0x2D6C */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x3458 */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3C84 */
+#include "effect/lib/debris/fx_motes_step.inc" /* @text 0x41FC */
+#include "effect/lib/strip/fx_strips_step.inc" /* @text 0x49CC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x8EC) */
 
-/* Colour words of the effect (rodata template, 11 words). */
-static const struct {
+
+
+/* Colour words of the effect (a local template, 11 words). */
+typedef struct B039Colors {
     GXColor a;
     GXColor b;
     GXColor beam0;
@@ -24,11 +36,7 @@ static const struct {
     GXColor mote;
     GXColor strip;
     GXColor light;
-} fx_b039_colors = {
-    { 0x50, 0x50, 0x80, 0x60 }, { 0x00, 0x40, 0x80, 0x40 }, { 0x40, 0x00, 0x80, 0x00 }, { 0x80, 0x80, 0x80, 0xC0 },
-    { 0x80, 0x00, 0x40, 0x40 }, { 0xC0, 0xC0, 0xC0, 0xC0 }, { 0x00, 0x00, 0x00, 0x00 }, { 0xC0, 0xC0, 0xC0, 0xC0 },
-    { 0xC0, 0x40, 0x20, 0x80 }, { 0x40, 0x60, 0x80, 0x80 }, { 0x60, 0x80, 0xFF, 0xFF },
-};
+} B039Colors;
 
 /*
  * The state of effect b039 (a burst of motes, a ribbon, discs, a beam and a
@@ -71,12 +79,17 @@ typedef struct B039Work {
 
 s32 _unresolved(B039Work* w, s32 cmd)
 {
+    HSD_LightPointDesc desc = { 0.0f, 0.0f, 2 };
+    B039Colors colors = {
+        { 0x50, 0x50, 0x80, 0x60 }, { 0x00, 0x40, 0x80, 0x40 }, { 0x40, 0x00, 0x80, 0x00 }, { 0x80, 0x80, 0x80, 0xC0 },
+        { 0x80, 0x00, 0x40, 0x40 }, { 0xC0, 0xC0, 0xC0, 0xC0 }, { 0x00, 0x00, 0x00, 0x00 }, { 0xC0, 0xC0, 0xC0, 0xC0 },
+        { 0xC0, 0x40, 0x20, 0x80 }, { 0x40, 0x60, 0x80, 0x80 }, { 0x60, 0x80, 0xFF, 0xFF },
+    };
     GfxOT* ot;
     Vec v;
     Vec rv;
     Mtx m;
     GXColor col;
-    HSD_LightPointDesc desc = { 0.0f, 0.0f, 2 };
     HSD_LightPointDesc desc2;
     s32 i;
     s32 k;
@@ -131,8 +144,8 @@ s32 _unresolved(B039Work* w, s32 cmd)
         rb->attach[1] = 0;
         rb->handle = w->target;
         rb->width = 1.0f;
-        rb->color_a = fx_b039_colors.a;
-        rb->color_b = fx_b039_colors.b;
+        rb->color_a = colors.a;
+        rb->color_b = colors.b;
         for (i = 0; i < rb->n + 1; i++) {
             rb->ring[1][i] = -1;
             rb->ring[0][i] = -1;
@@ -146,8 +159,8 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->beam.life = 0x18;
         w->beam.delay = 0;
         w->beam.flags = 0;
-        w->beam.c0 = fx_b039_colors.beam0;
-        w->beam.c1 = fx_b039_colors.beam1;
+        w->beam.c0 = colors.beam0;
+        w->beam.c1 = colors.beam1;
         w->beam.nseg = 0x3C;
         w->beam.seed = (rand() >> 4) & 0xFF;
         w->beam.table = w->noise;
@@ -161,8 +174,8 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->discs[0].delay = 0;
         w->discs[0].flags = 0x80;
         w->discs[0].nseg = 9;
-        w->discs[0].c1 = fx_b039_colors.disc0a;
-        w->discs[0].c2 = fx_b039_colors.disc0b;
+        w->discs[0].c1 = colors.disc0a;
+        w->discs[0].c2 = colors.disc0b;
         w->discs[0].radius = 2.0f;
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 1.2f;
@@ -174,8 +187,8 @@ s32 _unresolved(B039Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0x80;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = fx_b039_colors.disc1a;
-            w->discs[slot].c2 = fx_b039_colors.disc1b;
+            w->discs[slot].c1 = colors.disc1a;
+            w->discs[slot].c2 = colors.disc1b;
             w->discs[slot].radius = 60.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
@@ -197,7 +210,7 @@ s32 _unresolved(B039Work* w, s32 cmd)
                 mt->tex = w->tex1;
                 mt->variant = 0;
                 mt->blend = 1;
-                mt->color = fx_b039_colors.mote;
+                mt->color = colors.mote;
                 mt->size = 1.4f;
                 mt->dsize = -0.05f;
                 mt->pos = v;
@@ -225,7 +238,7 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->strip.scale_a = 3.0f;
         w->strip.scale_b = 2.5f;
         w->strip.half = 0.3f;
-        w->strip.color = fx_b039_colors.strip;
+        w->strip.color = colors.strip;
         w->strip.pos = v;
         w->strip.rot.z = 0.5235988f * w->scale;
         w->light.life_max = 0x1E;
@@ -234,7 +247,7 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->light.flags = 0;
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.5f;
-        w->light.color = fx_b039_colors.light;
+        w->light.color = colors.light;
         w->light.pos = v;
         break;
     }
@@ -280,12 +293,3 @@ s32 _unresolved(B039Work* w, s32 cmd)
     fx_strips_step(&w->strip, ot, 1);
     return w->frame == 0x1D;
 }
-#include "effect/lib/spline/fx_spline3.inc" /* @text 0x91C */
-#include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x1B2C */
-#include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2194 */
-#include "effect/lib/burst/fx_burst_step.inc" /* @text 0x2708 */
-#include "effect/lib/spline/fx_splines_step.inc" /* @text 0x2D6C */
-#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x3458 */
-#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3C84 */
-#include "effect/lib/debris/fx_motes_step.inc" /* @text 0x41FC */
-#include "effect/lib/strip/fx_strips_step.inc" /* @text 0x49CC */

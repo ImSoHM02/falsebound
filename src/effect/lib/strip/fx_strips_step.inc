@@ -52,7 +52,7 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         q.hdr.next = NULL;
         fn_8009F7DC(&q.hdr, strip->tex, 0, 0, 0, 0, 0);
         if (strip->variant != 0) {
-        GfxUV t[4] = { { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } };
+        GfxUV t[4];
             u0 = fx_atlas[strip->variant][0];
             u1 = fx_atlas[strip->variant][1];
             v0 = fx_atlas[strip->variant][2];

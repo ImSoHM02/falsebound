@@ -62,7 +62,7 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->variant != 0) {
-            GfxUV t[4] = { { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } };
+            GfxUV t[4];
 
             fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
             t[0].u = fx_atlas[d->variant][0];
