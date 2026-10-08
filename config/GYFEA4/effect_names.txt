@@ -416,3 +416,4 @@ z163 fn_35_3DC8 fx_helix64b_place_n1 orb/fx_helix64b_place_n1.inc
 b117 fn_120_3534 fx_swirl_a_draw_n1 swirl/fx_swirl_a_draw_n1.inc
 b002 fn_53_4338 fx_fnhelix_draw_n2 funnel/fx_fnhelix_draw_n2.inc
 z088 fn_24_42A0 fx_fnhelix_draw_n3 funnel/fx_fnhelix_draw_n3.inc
+b178 fn_161_185C fx_orbit64_draw_n1 funnel/fx_orbit64_draw_n1.inc
