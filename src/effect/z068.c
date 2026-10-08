@@ -25,7 +25,7 @@
 /* @text 0x35B0 fn_20_35B0 (size 0x230) */
 /* @text 0x37E0 fn_20_37E0 (size 0x3A0) */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3B80 */
-/* @text 0x3DA0 fn_20_3DA0 (size 0x32C) */
+#include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DA0 */
 /* @text 0x40CC fn_20_40CC (size 0x358) */
 /* @text 0x4424 fn_20_4424 (size 0x2AC) */
 /* @text 0x46D0 fn_20_46D0 (size 0x514) */

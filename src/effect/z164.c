@@ -26,7 +26,7 @@
 /* @text 0x3908 fn_36_3908 (size 0x210) */
 /* @text 0x3B18 fn_36_3B18 (size 0x3A0) */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3EB8 */
-/* @text 0x40D8 fn_36_40D8 (size 0x32C) */
+#include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x40D8 */
 /* @text 0x4404 fn_36_4404 (size 0x630) */
 /* @text 0x4A34 fn_36_4A34 (size 0x388) */
 /* @text 0x4DBC fn_36_4DBC (size 0x314) */

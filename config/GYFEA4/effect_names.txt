@@ -238,3 +238,4 @@ b048 fn_94_3F00 fx_sphere64_place ring/fx_sphere64_place.inc
 b078 fn_96_3D2C fx_pairs160_place ring/fx_pairs160_place.inc
 b025 fn_75_2A7C fx_rings2x2_place ring/fx_rings2x2_place.inc
 b025 fn_75_3E30 fx_disc33_place ring/fx_disc33_place.inc
+z064 fn_19_3DA0 fx_bands5_draw ring/fx_bands5_draw.inc
