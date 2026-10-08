@@ -23,7 +23,7 @@
 #include "effect/lib/funnel/fx_fnband_draw_r1.inc" /* @text 0x2D34 */
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x32E0 */
 /* @text 0x3538 fn_39_3538 (size 0x384) */
-/* @text 0x38BC fn_39_38BC (size 0x210) */
+#include "effect/lib/funnel/fx_funnel_helix2_r1.inc" /* @text 0x38BC */
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x3ACC */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3E6C */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x408C */

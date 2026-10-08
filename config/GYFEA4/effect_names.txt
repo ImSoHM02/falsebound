@@ -328,3 +328,4 @@ z164 fn_36_2D80 fx_fnband_draw_r1 funnel/fx_fnband_draw_r1.inc
 b002 fn_53_61BC fx_orbit64_place_r1 funnel/fx_orbit64_place_r1.inc
 b002 fn_53_59EC fx_funnel_orbs40_r1 funnel/fx_funnel_orbs40_r1.inc
 b002 fn_53_6908 fx_funnel_orbs_r1 funnel/fx_funnel_orbs_r1.inc
+z164 fn_36_3908 fx_funnel_helix2_r1 funnel/fx_funnel_helix2_r1.inc
