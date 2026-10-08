@@ -29,7 +29,7 @@
 /* @text 0x55F4 fn_10_55F4 (size 0x74C) */
 /* @text 0x5D40 fn_10_5D40 (size 0x2EC) */
 /* @text 0x602C fn_10_602C (size 0x464) */
-/* @text 0x6490 fn_10_6490 (size 0x1F4) */
+#include "effect/lib/ring/fx_sphere32_place_r2.inc" /* @text 0x6490 */
 /* @text 0x6684 fn_10_6684 (size 0x394) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
