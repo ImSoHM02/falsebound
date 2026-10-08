@@ -260,3 +260,4 @@ b019 fn_69_4380 fx_halo33_place_r2 ring/fx_halo33_place_r2.inc
 b137 fn_138_4948 fx_halo33_place_r3 ring/fx_halo33_place_r3.inc
 z061 fn_18_4640 fx_halo33_place_r4 ring/fx_halo33_place_r4.inc
 z047 fn_16_2BB8 fx_orbs_step_r1 orb/fx_orbs_step_r1.inc
+z071 fn_22_30 fx_collect_targets_r1 init/fx_collect_targets_r1.inc
