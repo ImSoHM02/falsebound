@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3D8 fn_142_3D8 (size 0x60C) */
+#include "effect/lib/swirl/fx_swirl_init_p2.inc" /* @text 0x3D8 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x9E4 */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB80 */
 #include "effect/lib/swirl/fx_swirl_update.inc" /* @text 0xF08 */
