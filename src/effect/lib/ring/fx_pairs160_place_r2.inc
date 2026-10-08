@@ -7,9 +7,9 @@
  * then fades.
  */
 typedef struct FxPairs160Work_fxpairs160placer2 {
-    /* 0x000 */ u8 pad0[0x44];
-    /* 0x044 */ Vec pos;
-    /* 0x050 */ u8 pad50[0x14];
+    /* 0x000 */ u8 pad0[0x48];
+    /* 0x048 */ Vec pos;
+    /* 0x054 */ u8 pad54[0x10];
     /* 0x064 */ s32 k60;
     /* 0x068 */ u8 pad68[0xA0];
     /* 0x108 */ s32 k98;

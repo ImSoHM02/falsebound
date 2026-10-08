@@ -4,6 +4,11 @@
  * to view space), turned by an angle that grows with the tick, the particle number and its place in a
  * group of three, with the swarm colour scaled by the particle's alpha. Particles that are not live are skipped.
  */
+typedef struct FxWaveHost230_fxpartdrawr1 {
+    /* 0x000 */ u8 pad0[0x290];
+    /* 0x290 */ Mtx view;
+} FxWaveHost230_fxpartdrawr1;
+
 typedef struct FxPartWork_fxpartdrawr1 {
     /* 0x000 */ GameTexBuf* tex;
     /* 0x004 */ u8 pad4[0x1214];
@@ -16,7 +21,7 @@ typedef struct FxPartWork_fxpartdrawr1 {
     /* 0x1248 */ u8 alpha[256];
 } FxPartWork_fxpartdrawr1;
 
-static void fx_part_draw_r1(FxWaveHost230* host, FxPartWork_fxpartdrawr1* w, FxPartScratch* s)
+static void fx_part_draw_r1(FxWaveHost230_fxpartdrawr1* host, FxPartWork_fxpartdrawr1* w, FxPartScratch* s)
 {
     FxQuad1C q;
     GfxPrim dead;
