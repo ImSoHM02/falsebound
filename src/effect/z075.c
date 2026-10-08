@@ -21,7 +21,7 @@
 /* @text 0x2CB8 fn_23_2CB8 (size 0x204) */
 /* @text 0x2EBC fn_23_2EBC (size 0x408) */
 /* @text 0x32C4 fn_23_32C4 (size 0x244) */
-/* @text 0x3508 fn_23_3508 (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128f_draw_r2.inc" /* @text 0x3508 */
 /* @text 0x3934 fn_23_3934 (size 0x688) */
 /* @text 0x3FBC fn_23_3FBC (size 0x35C) */
 /* @text 0x4318 fn_23_4318 (size 0x514) */

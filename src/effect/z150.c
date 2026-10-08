@@ -20,7 +20,7 @@
 /* @text 0x2644 fn_32_2644 (size 0x204) */
 /* @text 0x2848 fn_32_2848 (size 0x408) */
 /* @text 0x2C50 fn_32_2C50 (size 0x244) */
-/* @text 0x2E94 fn_32_2E94 (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128f_draw_r2.inc" /* @text 0x2E94 */
 /* @text 0x32C0 fn_32_32C0 (size 0x684) */
 /* @text 0x3944 fn_32_3944 (size 0x688) */
 /* @text 0x3FCC fn_32_3FCC (size 0x35C) */
