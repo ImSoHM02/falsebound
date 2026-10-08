@@ -11,7 +11,7 @@
 
 /* @text 0x160 _unresolved (size 0x3AC) */
 /* @text 0x50C fn_18_50C (size 0x1F8) */
-/* @text 0x704 fn_18_704 (size 0x404) */
+#include "effect/lib/line/fx_line_quads.inc" /* @text 0x704 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xB08 */
 /* @text 0xD68 fn_18_D68 (size 0x854) */
 /* @text 0x15BC fn_18_15BC (size 0xC64) */

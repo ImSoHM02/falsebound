@@ -11,7 +11,7 @@
 
 /* @text 0x464 fn_80_464 (size 0x77C) */
 /* @text 0xBE0 fn_80_BE0 (size 0x1F8) */
-/* @text 0xDD8 fn_80_DD8 (size 0x404) */
+#include "effect/lib/line/fx_line_quads.inc" /* @text 0xDD8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x11DC */
 /* @text 0x143C fn_80_143C (size 0xC00) */
 /* @text 0x203C fn_80_203C (size 0x30C) */

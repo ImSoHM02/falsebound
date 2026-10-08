@@ -12,7 +12,7 @@
 /* @text 0x448 fn_67_448 (size 0x1FC) */
 /* @text 0x644 fn_67_644 (size 0x324) */
 /* @text 0x968 fn_67_968 (size 0x234) */
-/* @text 0xB9C fn_67_B9C (size 0x404) */
+#include "effect/lib/line/fx_line_quads.inc" /* @text 0xB9C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xFA0 */
 /* @text 0x1200 fn_67_1200 (size 0xB68) */
 /* @text 0x1D68 fn_67_1D68 (size 0x140) */

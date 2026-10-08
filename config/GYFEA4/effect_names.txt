@@ -93,3 +93,4 @@ z061 fn_18_3C48 fx_wave_table wave/fx_wave_table.inc
 b137 fn_138_3F74 fx_wave_table wave/fx_wave_table.inc
 b032 fx_wave_pair fx_wave_pair wave/fx_wave_pair.inc
 b001 fn_52_42D8 fx_orbs_draw_a orb/fx_orbs_draw_a.inc
+b018 fn_68_DCC fx_line_quads line/fx_line_quads.inc

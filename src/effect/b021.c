@@ -11,7 +11,7 @@
 
 /* @text 0x410 fn_71_410 (size 0x778) */
 /* @text 0xB88 fn_71_B88 (size 0x200) */
-/* @text 0xD88 fn_71_D88 (size 0x404) */
+#include "effect/lib/line/fx_line_quads.inc" /* @text 0xD88 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x118C */
 /* @text 0x13EC fn_71_13EC (size 0xC00) */
 /* @text 0x1FEC fn_71_1FEC (size 0x30C) */
