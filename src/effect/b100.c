@@ -14,13 +14,13 @@
 /* @text 0xED0 fn_110_ED0 (size 0xFDC) */
 /* @text 0x1EAC fn_110_1EAC (size 0x3F4) */
 /* @text 0x22A0 fn_110_22A0 (size 0x384) */
-/* @text 0x2624 fn_110_2624 (size 0x1C0) */
+#include "effect/lib/ring/fx_band2c_place.inc" /* @text 0x2624 */
 /* @text 0x27E4 fn_110_27E4 (size 0x420) */
 /* @text 0x2C04 fn_110_2C04 (size 0x428) */
 /* @text 0x302C fn_110_302C (size 0x554) */
 /* @text 0x3580 fn_110_3580 (size 0x254) */
 /* @text 0x37D4 fn_110_37D4 (size 0x314) */
-/* @text 0x3AE8 fn_110_3AE8 (size 0x1C4) */
+#include "effect/lib/ring/fx_halo33b_place.inc" /* @text 0x3AE8 */
 /* @text 0x3CAC fn_110_3CAC (size 0x30C) */
 /* @text 0x3FB8 fn_110_3FB8 (size 0x464) */
 /* @text 0x441C fn_110_441C (size 0x3A0) */

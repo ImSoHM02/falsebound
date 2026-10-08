@@ -17,7 +17,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x151C */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x177C */
 /* @text 0x1AF8 fn_36_1AF8 (size 0xA74) */
-/* @text 0x256C fn_36_256C (size 0x22C) */
+#include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x256C */
 /* @text 0x2798 fn_36_2798 (size 0x41C) */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x2BB4 */
 /* @text 0x2D80 fn_36_2D80 (size 0x5AC) */
@@ -25,7 +25,7 @@
 /* @text 0x3584 fn_36_3584 (size 0x384) */
 /* @text 0x3908 fn_36_3908 (size 0x210) */
 /* @text 0x3B18 fn_36_3B18 (size 0x3A0) */
-/* @text 0x3EB8 fn_36_3EB8 (size 0x220) */
+#include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3EB8 */
 /* @text 0x40D8 fn_36_40D8 (size 0x32C) */
 /* @text 0x4404 fn_36_4404 (size 0x630) */
 /* @text 0x4A34 fn_36_4A34 (size 0x388) */

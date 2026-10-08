@@ -16,7 +16,7 @@
 /* @text 0x162C fn_90_162C (size 0x3A4) */
 /* @text 0x19D0 fn_90_19D0 (size 0x494) */
 /* @text 0x1E64 fn_90_1E64 (size 0x4B8) */
-/* @text 0x231C fn_90_231C (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x231C */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x254C */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x26F4 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2A8C */

@@ -16,7 +16,7 @@
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x12BC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1550 */
 /* @text 0x17B0 fn_19_17B0 (size 0xA74) */
-/* @text 0x2224 fn_19_2224 (size 0x22C) */
+#include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x2224 */
 /* @text 0x2450 fn_19_2450 (size 0x460) */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x28B0 */
 /* @text 0x2A7C fn_19_2A7C (size 0x590) */
@@ -24,7 +24,7 @@
 /* @text 0x3264 fn_19_3264 (size 0x34C) */
 /* @text 0x35B0 fn_19_35B0 (size 0x230) */
 /* @text 0x37E0 fn_19_37E0 (size 0x3A0) */
-/* @text 0x3B80 fn_19_3B80 (size 0x220) */
+#include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3B80 */
 /* @text 0x3DA0 fn_19_3DA0 (size 0x32C) */
 /* @text 0x40CC fn_19_40CC (size 0x358) */
 /* @text 0x4424 fn_19_4424 (size 0x2AC) */
