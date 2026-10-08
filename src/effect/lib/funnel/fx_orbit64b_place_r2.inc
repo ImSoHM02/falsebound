@@ -18,10 +18,9 @@ typedef struct FxOrbit64bWork_fxorbit64bplacer2 {
     /* 0x221C */ u8 pad221C[0x8];
     /* 0x2224 */ s32 k2224;
     /* 0x2228 */ u8 pad2228[0x24];
-    /* 0x224C */ s32 prog[64];
-    /* 0x234C */ u8 pad234C[0x40];
-    /* 0x238C */ s32 laps[64];
-    /* 0x248C */ u8 pad248C[0x44];
+    /* 0x224C */ s32 prog[80];
+    /* 0x238C */ s32 laps[80];
+    /* 0x24CC */ u8 pad24CC[0x4];
     /* 0x24D0 */ s32 rate;
     /* 0x24D4 */ f32 k2454;
     /* 0x24D8 */ u8 pad24D8[0x7];
@@ -30,11 +29,11 @@ typedef struct FxOrbit64bWork_fxorbit64bplacer2 {
 
 typedef struct FxOrbit64bScratch_fxorbit64bplacer2 {
     /* 0x000 */ u8 pad0[0x1560];
-    /* 0x1560 */ Vec pts[64][7];
-    /* 0x2A60 */ u8 pad2A60[0xCC0];
-    /* 0x3720 */ f32 size[64][7];
-    /* 0x3E20 */ u8 pad3E20[0x440];
-    /* 0x4260 */ u8 alpha[64];
+    /* 0x1560 */ Vec pts[80][7];
+    /* 0x2FA0 */ u8 pad2FA0[0x780];
+    /* 0x3720 */ f32 size[80][7];
+    /* 0x3FE0 */ u8 pad3FE0[0x280];
+    /* 0x4260 */ u8 alpha[80];
 } FxOrbit64bScratch_fxorbit64bplacer2;
 
 static void fx_orbit64b_place_r2(void* unused, FxOrbit64bWork_fxorbit64bplacer2* w, FxOrbit64bScratch_fxorbit64bplacer2* s)

@@ -20,7 +20,7 @@
 #include "effect/lib/funnel/fx_fnscreen_draw_r2.inc" /* @text 0x2E64 */
 /* @text 0x31CC fn_77_31CC (size 0x248) */
 #include "effect/lib/part/fx_swarm128_draw_r2.inc" /* @text 0x3414 */
-/* @text 0x3840 fn_77_3840 (size 0x454) */
+#include "effect/lib/funnel/fx_orbit64b_place_r2.inc" /* @text 0x3840 */
 /* @text 0x3C94 fn_77_3C94 (size 0x39C) */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x4030 */
 /* @text 0x423C fn_77_423C (size 0x2F8) */
