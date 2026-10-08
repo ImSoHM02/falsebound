@@ -18,7 +18,7 @@
 #include "effect/lib/funnel/fx_orbit64c_place_r2.inc" /* @text 0x282C */
 #include "effect/lib/funnel/fx_orbit64c_draw_r3.inc" /* @text 0x2C20 */
 #include "effect/lib/ring/fx_band2c_place.inc" /* @text 0x2FA4 */
-/* @text 0x3164 fn_94_3164 (size 0x420) */
+#include "effect/lib/ring/fx_band2_draw_r1.inc" /* @text 0x3164 */
 /* @text 0x3584 fn_94_3584 (size 0x428) */
 /* @text 0x39AC fn_94_39AC (size 0x554) */
 #include "effect/lib/ring/fx_sphere64_place.inc" /* @text 0x3F00 */
