@@ -16,7 +16,7 @@
 /* @text 0xCD8 fn_50_CD8 (size 0x4E8) */
 /* @text 0x11C0 fn_50_11C0 (size 0x3F8) */
 /* @text 0x15B8 fn_50_15B8 (size 0x39C) */
-/* @text 0x1954 fn_50_1954 (size 0x3BC) */
+#include "effect/lib/funnel/fx_orbit64_draw_r3.inc" /* @text 0x1954 */
 /* @text 0x1D10 fn_50_1D10 (size 0x164) */
 /* @text 0x1E74 fn_50_1E74 (size 0x3EC) */
 /* @text 0x2260 fn_50_2260 (size 0x3F4) */

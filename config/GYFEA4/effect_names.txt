@@ -296,3 +296,4 @@ z110 fn_27_3650 fx_helix64b_draw_r4 orb/fx_helix64b_draw_r4.inc
 z163 fn_35_401C fx_helix64b_draw_r5 orb/fx_helix64b_draw_r5.inc
 b002 fn_53_654C fx_orbit64_draw_r1 funnel/fx_orbit64_draw_r1.inc
 b035 fn_85_32CC fx_orbit64_draw_r2 funnel/fx_orbit64_draw_r2.inc
+z257 fn_40_1C68 fx_orbit64_draw_r3 funnel/fx_orbit64_draw_r3.inc
