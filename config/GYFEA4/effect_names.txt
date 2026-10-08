@@ -397,3 +397,4 @@ z111 fn_28_1CA4 fx_motes128d_place_r1 ring/fx_motes128d_place_r1.inc
 b141 fn_141_1724 fx_motes128d_place_r2 ring/fx_motes128d_place_r2.inc
 b002 fn_53_4108 fx_shells2_place ring/fx_shells2_place.inc
 b164 fn_155_2F6C fx_cyls16_place ring/fx_cyls16_place.inc
+b130 fn_132_38F8 fx_shells2_place_r1 ring/fx_shells2_place_r1.inc
