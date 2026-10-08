@@ -411,3 +411,4 @@ z061 fn_18_30 fx_collect_targets_n_n1 init/fx_collect_targets_n_n1.inc
 b130 fn_132_3B28 fx_fnhelix_draw_n1 funnel/fx_fnhelix_draw_n1.inc
 b130 fn_132_35AC fx_fnline_draw_n1 funnel/fx_fnline_draw_n1.inc
 z064 fn_19_3264 fx_fnline_draw_n2 funnel/fx_fnline_draw_n2.inc
+z164 fn_36_3584 fx_fnline_draw_n3 funnel/fx_fnline_draw_n3.inc
