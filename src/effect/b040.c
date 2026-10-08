@@ -23,7 +23,7 @@
 /* @text 0x30A8 fn_89_30A8 (size 0x3D4) */
 /* @text 0x347C fn_89_347C (size 0x44C) */
 /* @text 0x38C8 fn_89_38C8 (size 0x254) */
-/* @text 0x3B1C fn_89_3B1C (size 0x314) */
+#include "effect/lib/orb/fx_helix64b_draw_r2.inc" /* @text 0x3B1C */
 #include "effect/lib/ring/fx_disc33_place.inc" /* @text 0x3E30 */
 #include "effect/lib/ring/fx_halo33_draw_r2.inc" /* @text 0x3FF4 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
