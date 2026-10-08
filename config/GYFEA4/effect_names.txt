@@ -244,3 +244,4 @@ b035 fn_85_2A4C fx_swarm128g_draw funnel/fx_swarm128g_draw.inc
 b019 fn_69_4544 fx_halo33_draw_r1 ring/fx_halo33_draw_r1.inc
 z121 fn_29_3614 fx_pairs160_place_r3 ring/fx_pairs160_place_r3.inc
 z151 fn_33_3200 fx_pulses4_step_r1 prim/fx_pulses4_step_r1.inc
+z064 fn_19_4E44 fx_swarm128f_draw_t1 funnel/fx_swarm128f_draw_t1.inc

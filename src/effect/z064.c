@@ -30,7 +30,7 @@
 /* @text 0x4424 fn_19_4424 (size 0x2AC) */
 /* @text 0x46D0 fn_19_46D0 (size 0x514) */
 /* @text 0x4BE4 fn_19_4BE4 (size 0x260) */
-/* @text 0x4E44 fn_19_4E44 (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128f_draw_t1.inc" /* @text 0x4E44 */
 /* @text 0x5270 fn_19_5270 (size 0x414) */
 /* @text 0x5684 fn_19_5684 (size 0x2F0) */
 /* @text 0x5974 fn_19_5974 (size 0x290) */
