@@ -248,3 +248,4 @@ z064 fn_19_4E44 fx_swarm128f_draw_t1 funnel/fx_swarm128f_draw_t1.inc
 z175 fn_169_2448 fx_burst_step_r1 burst/fx_burst_step_r1.inc
 b091 fn_104_3900 fx_orbs_draw_a_r1 orb/fx_orbs_draw_a_r1.inc
 z111 fn_28_23E4 fx_orbs_draw_a_r2 orb/fx_orbs_draw_a_r2.inc
+b141 fn_141_2B08 fx_orbs_draw_a_r3 orb/fx_orbs_draw_a_r3.inc
