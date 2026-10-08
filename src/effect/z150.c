@@ -24,7 +24,7 @@
 /* @text 0x32C0 fn_32_32C0 (size 0x684) */
 /* @text 0x3944 fn_32_3944 (size 0x688) */
 /* @text 0x3FCC fn_32_3FCC (size 0x35C) */
-/* @text 0x4328 fn_32_4328 (size 0x514) */
+#include "effect/lib/funnel/fx_swarm40_draw_r4.inc" /* @text 0x4328 */
 /* @text 0x483C fn_32_483C (size 0x2C0) */
 #include "effect/lib/funnel/fx_swarm40_draw_r3.inc" /* @text 0x4AFC */
 /* @text 0x5010 fn_32_5010 (size 0x274) */

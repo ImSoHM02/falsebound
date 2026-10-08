@@ -272,3 +272,4 @@ b048 fn_94_2C20 fx_orbit64c_draw_r3 funnel/fx_orbit64c_draw_r3.inc
 b017 fn_67_342C fx_trails_place_r1 trail/fx_trails_place_r1.inc
 b002 fn_53_5CA8 fx_swarm40_draw_r1 funnel/fx_swarm40_draw_r1.inc
 z030 fn_11_4B34 fx_swarm40_draw_r3 funnel/fx_swarm40_draw_r3.inc
+z030 fn_11_4360 fx_swarm40_draw_r4 funnel/fx_swarm40_draw_r4.inc
