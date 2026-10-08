@@ -26,7 +26,7 @@
 /* @text 0x4004 fn_11_4004 (size 0x35C) */
 /* @text 0x4360 fn_11_4360 (size 0x514) */
 /* @text 0x4874 fn_11_4874 (size 0x2C0) */
-/* @text 0x4B34 fn_11_4B34 (size 0x514) */
+#include "effect/lib/funnel/fx_swarm40_draw_r3.inc" /* @text 0x4B34 */
 /* @text 0x5048 fn_11_5048 (size 0x274) */
 #include "effect/lib/funnel/fx_swarm128f_draw_r3.inc" /* @text 0x52BC */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x56E8 */
