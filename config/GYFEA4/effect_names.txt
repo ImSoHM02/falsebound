@@ -17,3 +17,4 @@ b039 fn_172_1B2C fx_sprites_step sprite/fx_sprites_step.inc
 b039 fn_172_2194 fx_rings_step ring/fx_rings_step.inc
 b001 fn_52_415C fx_orbs_place_a orb/fx_orbs_place_a.inc
 b001 fn_52_3C1C fx_orbs_place_b orb/fx_orbs_place_b.inc
+b001 fn_52_3DC4 fx_orbs_draw orb/fx_orbs_draw.inc

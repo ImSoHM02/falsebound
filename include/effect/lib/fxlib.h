@@ -127,22 +127,36 @@ typedef struct FxOrbScratchA {
 } FxOrbScratchA;
 
 typedef struct FxOrbWorkB {
-    /* 0x000 */ u8 pad0[0x14];
+    /* 0x000 */ GameTexBuf* tex;
+    /* 0x004 */ u8 pad4[0x10];
     /* 0x014 */ s32 frame;
     /* 0x018 */ Vec center;
     /* 0x024 */ s32 prog[128];
-    /* 0x224 */ u8 pad224[0x334 - 0x224];
+    /* 0x224 */ u8 pad224[0x330 - 0x224];
+    /* 0x330 */ s32 spin;
     /* 0x334 */ f32 radius;
     /* 0x338 */ f32 wobble;
     /* 0x33C */ f32 height;
-    /* 0x340 */ u8 pad340[3];
+    /* 0x340 */ u8 color[3];
     /* 0x343 */ u8 alpha;
+    /* 0x344 */ f32 tex_w;
+    /* 0x348 */ f32 tex_h;
+    /* 0x34C */ s16 tx;
+    /* 0x34E */ s16 ty;
+    /* 0x350 */ s16 tw;
+    /* 0x352 */ s16 th;
 } FxOrbWorkB;
+
+/* The work area as the orb draw functions see it: the camera's view matrix at +0x230. */
+typedef struct FxOrbView {
+    u8 pad0[0x230];
+    Mtx view;
+} FxOrbView;
 
 typedef struct FxOrbScratchB {
     /* 0x000 */ Vec pos[128];
     /* 0x600 */ f32 scale[128];
-    /* 0x800 */ u8 pad800[0x200];
+    /* 0x800 */ s32 live[128];
     /* 0xA00 */ u8 alpha[128];
 } FxOrbScratchB;
 
@@ -162,6 +176,7 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count);
 /* orb */
 static void fx_orbs_place_a(s32 unused, FxOrbWorkA* w, FxOrbScratchA* s);
 static void fx_orbs_place_b(s32 unused, FxOrbWorkB* w, FxOrbScratchB* s);
+static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc);
 
 /* billboard */
 /*

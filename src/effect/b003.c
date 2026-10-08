@@ -26,6 +26,6 @@
 /* @text 0x365C fn_54_365C (size 0x468) */
 /* @text 0x3AC4 fn_54_3AC4 (size 0x230) */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x3CF4 */
-/* @text 0x3E9C fn_54_3E9C (size 0x398) */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x3E9C */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x4234 */
 /* @text 0x43B0 fn_54_43B0 (size 0x304) */

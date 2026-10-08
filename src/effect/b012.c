@@ -21,6 +21,6 @@
 /* @text 0x1DE8 fn_63_1DE8 (size 0x4B8) */
 /* @text 0x22A0 fn_63_22A0 (size 0x230) */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x24D0 */
-/* @text 0x2678 fn_63_2678 (size 0x398) */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2678 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2A10 */
 /* @text 0x2B8C fn_63_2B8C (size 0x304) */

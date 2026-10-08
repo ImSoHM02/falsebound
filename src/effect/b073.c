@@ -23,6 +23,6 @@
 /* @text 0x2470 fn_95_2470 (size 0x3B0) */
 /* @text 0x2820 fn_95_2820 (size 0x230) */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2A50 */
-/* @text 0x2BF8 fn_95_2BF8 (size 0x398) */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2BF8 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2F90 */
 /* @text 0x310C fn_95_310C (size 0x304) */
