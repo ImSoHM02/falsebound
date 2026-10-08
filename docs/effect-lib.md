@@ -248,19 +248,31 @@ is identical to the original today). Not done in this run.
   loop and reads it through the register (`lwz 0(r27)`), and the stack has two holes (0x14 and 0x8 bytes) our locals
   do not produce; the instructions are otherwise the same (`fx_orbit64c_draw` 156 differing words, size 4 bytes off).
 
-### Shared source for siblings: macros and `retarget.py`
+### Shared source for siblings: `retarget.py`, `patch_init.py` and the batch drivers
 
 Many functions are the same code in modules whose work areas sit at other offsets or whose constants differ (the
-class hash tells them apart). Two ways to cover them without writing each one:
+class hash tells them apart). The tools below (all in `build/cw/worker_tools/effect_modules/` of the main checkout)
+cover them without writing each one:
 
-- **Template with macros** (`lib/trail/fx_trail_init.inc`, `lib/init/fx_collect_targets_k.inc`): the module source
-  defines `FXTI_*` / `FXCT_*` macros and includes the template under its `@text` marker; used by nine wave-ring
-  modules (trail init) and four `z261/z273/z071/z097` modules (target collection). `build/scratch`-style generators
-  (`gen_trail.py`, `gen_ct.py` in the worker tools) read the values from `m2cp.py`.
-- **`retarget.py`** (worker tools): takes a function with C in a shared `.inc` and a function of the same instruction
-  shape, aligns the two m2c drafts line by line, derives the offset/constant map, rewrites the `.inc` (work and scratch
-  typedefs regenerated from the used fields with the mapped offsets and array sizes, literals mapped, types and function
-  renamed), registers it for the target's class and builds. `batch_retarget.py` does this for every shape cluster that
-  has C on one side (`shapes.py`/`sibs.py` count them: 246 functions in 143 classes had a shape sibling with C).
-  Values that map two ways (small numbers) are not touched; check the remaining differences with `modcmp.py` and
-  `equiv_check.py` (a retargeted body is as close to its target as the source body is to its own).
+- **`retarget.py A_mod A_fn B_mod B_fn newname group/file.inc`**: takes a function with C in a shared `.inc` and a
+  function of the same code at other offsets/constants, aligns the two m2c drafts line by line, derives separate maps for
+  field offsets (`unkNNN` tokens), constants, inclusive/exclusive loop bounds (which also size the arrays) and floats,
+  rewrites the `.inc` (work and scratch typedefs regenerated from the fields the code uses, with a small solver for offsets
+  that exist in both structs; literals mapped; types and function renamed), registers it for the target's class and
+  builds. A small number that is used in two roles (a `1` that is also a start value) is not mapped: check
+  `equiv_check.py`.
+- **`patch_init.py`**: for init bodies (long lists of `w->field = constant;`): copies A's C and patches every constant
+  whose offset B stores another constant to. Exact sizes on all the swirl, dual128, ten and fade variants.
+- **`batch_retarget.py`** (shape-cluster siblings of C bodies), **`batch_near.py`** (nearest C body by instruction
+  similarity, ratio >= 0.9), **`batch_init.py`** (init bodies by `patch_init`): each commits per success and rolls back a
+  failure; `unregister.py NAME` undoes a registration (revert plus a skip list); `redo_all.py` regenerates all retargeted
+  bodies after a tool change (with the hand fixes of constants in it); `fix_collect.py` sets the start values of the
+  `fx_collect_targets*` family; `shapes.py`, `sibs.py`, `clrank.py` rank the clusters without C (736 clusters, 1,279
+  instances at the end of the run: write one representative per cluster by hand and let the batch do the rest).
+- **Templates with macros** (`lib/trail/fx_trail_init.inc`): the module defines `FXTI_*` and includes the template
+  under its `@text` marker (nine wave-ring modules); `gen_trail.py` reads the values from `m2cp.py`.
+
+Results of this run: about 330 instances came from the batches (`*_rN` exact-shape siblings, `*_nN` near siblings,
+`*_pN` patched inits), about 20 hand-written representatives seeded them, and every retargeted body was checked with
+`equiv_check` (the real differences found that way were fixed by hand or reverted: a mapped-twice constant, a missing
+shell count, an extra call).
