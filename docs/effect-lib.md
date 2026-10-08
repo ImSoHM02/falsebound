@@ -81,11 +81,28 @@ disassembly, with an inline mode, and the function and pool order), `fx.py` (fas
   exit jumping past the `li r3, -1` and the caller tests `extsh.` on the shared result register; a bool helper
   materialises its result (`li r0,1 ... li r0,0; cmpwi r0,0`); `fn_800A2B58` (atan2 with the x == 0 case) and
   libc's `extern inline sqrtf` (`frsqrte` plus three Newton steps) appear inlined. The shared helpers are in
-  `fxlib.h` (`fx_find_free_*`, `fx_type_hidden`, `fx_atan2`); `sqrtf` comes from `<libc/math.h>`. With
-  `-inline off` none of this can be produced. `-inline deferred,auto` gives the same bodies; the text order of the
-  modules (`_prolog`, `_epilog`, `_unresolved`, then the library bodies in ascending order) looks like reversed
-  emission, but the pool order (library bodies first, `_unresolved` last) does not fit plain `deferred`, so the
-  function order and the pool order of a complete module are not settled yet; the bodies do not depend on it.
+  `fxlib.h` (`fx_find_free_*`, `fx_type_hidden`, `fx_atan2`, `fx_sqrtf`). With `-inline off` none of this can
+  be produced.
+- **Source order (settled on b039): library bodies first, then `_prolog`, `_epilog`, `_unresolved`.** The linker
+  puts the three entry points first in `.text`, but the compiler saw the library bodies before them: the literal
+  pool is in definition order (library bodies in ascending address order, `_unresolved` last). Plain `-inline auto`
+  keeps the definition order in `.text`, so our objects have the bodies first and the entry points last; objdiff
+  compares by symbol, so only the pool order matters for the match. Toy tests (`cc3.py`, three modes): `off` and
+  `auto` emit and pool in definition order, `deferred` emits and pools in reverse order, and `deferred,auto` emits in
+  reverse order but pools the callees an inline candidate asks for first; `static inline` bodies are emitted after the
+  global functions in an order of their own. None of those reproduces "entry points first, pool bodies first" by
+  itself, which is why the module sources now put the entry points last. `module_bodies.py --init` writes them in
+  that order.
+- **Do not include `<libc/math.h>` in a module**: its two `extern inline` functions (`sqrtf`, `sqrt`) emit their
+  `_half`/`_three` statics at the head of `.rodata`, before everything; the original has one pair of 0.5 and 3.0
+  doubles in the middle of the first body's pool. `fxlib.h` has its own `fx_sqrtf` (same body, plain literals).
+- **Shared tables are file-scope `static const`** where the original has one copy: `fx_atlas[15][4]` (the 4 x 4
+  texture atlas cells of sprites, strips and motes) sits at `.rodata` 0. Local `f32 atlas[15][4] = {...}` in each
+  body gives one template copy per body. A local that is assigned completely afterwards (`GfxUV t[4]`) has no
+  initializer: a zero template is a 32-byte object the original does not have.
+- **Templates of a body come before its literals**, in declaration order (b039's `colors` template precedes
+  the `{0, 0, 2}` light descriptor only because the descriptor is declared first).
+
 - **The .rodata layout decides the code.** A function that references three or more pool objects that already
   exist in the unit gets one `lis/addi` anchor and addresses everything by displacement; a function that is the
   first user of its constants addresses each by its own label. A body compiled in isolation therefore differs
@@ -116,6 +133,12 @@ remaining code loads: literals of library functions the linker dropped. `src/eff
 unreferenced `static` stand-in functions that load them in that order (the module sources of the 157 modules include it
 first; `module_bodies.py --init` knows which). Checked against b002: the first 0x50 bytes of our `.rodata` are identical
 to the original's. The live library bodies of a module reuse these entries. Listed in `docs/hard-functions.md`.
+
+Modules that carry the texture atlas (b039 and its family) have another head instead: the atlas table, 0x40
+bytes of zeros, then the shared constants of dead library functions up to the first live body (0.0, the 0.5/3.0
+doubles of `sqrtf`, +-pi/2, 2.0, 3.0, 1.0, the conversion double, 200.0, 100.0, 180.0, pi).
+`src/effect/lib/pool_head_a.inc` (two `static` stand-ins) reproduces them; checked on b039: `.rodata` identical,
+`tools/data_check.py --modules --unit b039` clean.
 
 ## State
 
