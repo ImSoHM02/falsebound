@@ -17,9 +17,9 @@
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x20EC */
 /* @text 0x23C8 fn_105_23C8 (size 0x5A8) */
 #include "effect/lib/orb/fx_model8_mtx.inc" /* @text 0x2970 */
-/* @text 0x2C98 fn_105_2C98 (size 0x370) */
+#include "effect/lib/orb/fx_model8_draw.inc" /* @text 0x2C98 */
 #include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x3008 */
-/* @text 0x3250 fn_105_3250 (size 0x42C) */
+#include "effect/lib/part/fx_swarm128_draw.inc" /* @text 0x3250 */
 /* @text 0x367C fn_105_367C (size 0x454) */
 /* @text 0x3AD0 fn_105_3AD0 (size 0x3BC) */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E8C */
