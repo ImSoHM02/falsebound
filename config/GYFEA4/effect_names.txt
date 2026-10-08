@@ -45,3 +45,4 @@ b027 fn_77_4534 fx_wave_pair wave/fx_wave_pair.inc
 b039 fn_172_91C fx_spline3 spline/fx_spline3.inc
 b039 fn_172_2D6C fx_splines_step spline/fx_splines_step.inc
 b039 fn_172_41FC fx_motes_step debris/fx_motes_step.inc
+b051 fn_178_2ED0 fx_discs_step disc/fx_discs_step.inc

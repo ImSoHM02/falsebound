@@ -7,10 +7,12 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
+#include "effect/lib/pool_head_a.inc"
+
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x944 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0xFAC */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x1520 */
-/* @text 0x1B84 fn_199_1B84 (size 0x82C) */
+#include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1B84 */
 /* @text 0x23B0 fn_199_23B0 (size 0x668) */
 /* @text 0x2A18 fn_199_2A18 (size 0x7D0) */
 /* @text 0x31E8 fn_199_31E8 (size 0x7FC) */

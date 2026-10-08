@@ -7,6 +7,8 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
+#include "effect/lib/pool_head_a.inc"
+
 /* @text 0x8C4 fn_239_8C4 (size 0x65C) */
 /* @text 0xF20 fn_239_F20 (size 0x6F0) */
 /* @text 0x1610 fn_239_1610 (size 0x620) */

@@ -7,6 +7,8 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
+#include "effect/lib/pool_head_a.inc"
+
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0x7FC */
 /* @text 0x1A0C fn_201_1A0C (size 0x6EC) */
 /* @text 0x20F8 fn_201_20F8 (size 0x82C) */

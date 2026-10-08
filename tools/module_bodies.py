@@ -355,6 +355,15 @@ POOL_PREFIX = struct.pack(
     3.1415927, 32768.0, 4503601774854144.0, 633.0, 640.0, 480.0, 0.0, 1.5707964, -1.5707964,
     0.5, 100.0, 0.5, 3.0, 1.0, 0.25, -633.0, 0.15,
 )  # the 0x50 bytes with which 157 modules start .rodata (src/effect/lib/pool_prefix.inc)
+_ATLAS = [0, 0, 0, 0, 0, .125, 0, .25, .125, .25, 0, .25, .25, .375, 0, .25, .375, .5, 0, .25,
+          0, .125, .25, .5, .125, .25, .25, .5, .25, .375, .25, .5, .375, .5, .25, .5,
+          .5, .75, 0, .5, .75, 1, 0, .5, 0, .25, .5, 1, .25, .5, .5, 1, .5, .75, .5, 1, .75, 1, .5, 1]
+POOL_HEAD_A = (
+    struct.pack(">%df" % len(_ATLAS), *_ATLAS)
+    + bytes(0x40)
+    + struct.pack(">f4xddfffff4xdffff", 0.0, 0.5, 3.0, 1.5707964, -1.5707964, 2.0, 3.0, 1.0,
+                  4503601774854144.0, 200.0, 100.0, 180.0, 3.1415927)
+)  # the atlas table, 0x40 zero bytes and the shared constants of the stripped bodies (src/effect/lib/pool_head_a.inc)
 
 
 class Entry(NamedTuple):
@@ -427,7 +436,7 @@ MARK_RE = re.compile(r"^(?:#include \"effect/lib/[^\"]+\" )?/\* @text 0x([0-9A-F
 ENTRY_POINTS = ("_prolog", "_epilog", "_unresolved")
 
 
-def module_c_template(name: str, has_prefix: bool) -> List[str]:
+def module_c_template(name: str, head: str) -> List[str]:
     lines = [
         "/*",
         f" * Effect module {name}. Protocol and naming: effect/effect.h; the shared bodies are",
@@ -439,8 +448,8 @@ def module_c_template(name: str, has_prefix: bool) -> List[str]:
         "#include <effect/lib/fxlib.h>",
         "",
     ]
-    if has_prefix:
-        lines += ['#include "effect/lib/pool_prefix.inc"', ""]
+    if head:
+        lines += [f'#include "effect/lib/{head}.inc"', ""]
     return lines
 
 
@@ -460,12 +469,13 @@ def sync_module(name: str, funcs, lib_of: Dict[str, str], init: bool) -> bool:
         if not init:
             return False
         rel = Rel(name, MODULE_DIR / f"{name}.rel")
-        has_prefix = rel.section_bytes(4)[:0x50] == POOL_PREFIX
+        ro = rel.section_bytes(4)
+        head = "pool_head_a" if ro[: len(POOL_HEAD_A)] == POOL_HEAD_A else "pool_prefix" if ro[:0x50] == POOL_PREFIX else ""
         # The linker puts the three entry points first in .text, but the compiler saw the
         # library bodies before them (their literals come first in .rodata): bodies first,
         # entry points last (docs/effect-lib.md, "Source order").
         entry = {off_of[a.name] for a in funcs if a.name in ENTRY_POINTS}
-        text = module_c_template(name, has_prefix) + [want[o] for o in sorted(want) if o not in entry]
+        text = module_c_template(name, head) + [want[o] for o in sorted(want) if o not in entry]
         text += [want[o] for o in sorted(entry)]
         path.write_bytes(("\n".join(text) + "\n").encode())
         return True

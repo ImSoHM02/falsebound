@@ -7,6 +7,8 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
+#include "effect/lib/pool_head_a.inc"
+
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0xA58 */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x1C68 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x22D0 */
