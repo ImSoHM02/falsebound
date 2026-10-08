@@ -22,4 +22,4 @@
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2BA0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_14_30 (size 0x160) */
+#include "effect/lib/init/fx_collect_targets_2_n1.inc" /* @text 0x30 */

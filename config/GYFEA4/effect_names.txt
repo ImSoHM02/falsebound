@@ -404,3 +404,4 @@ b073 fn_95_2264 fx_motes128d_place_n1 ring/fx_motes128d_place_n1.inc
 z163 fn_35_2D74 fx_rings2x2b_place_n1 ring/fx_rings2x2b_place_n1.inc
 z269 fn_43_311C fx_cyls16_place_n1 ring/fx_cyls16_place_n1.inc
 z110 fn_27_23F4 fx_rings2x2b_place_n2 ring/fx_rings2x2b_place_n2.inc
+z039 fn_14_30 fx_collect_targets_2_n1 init/fx_collect_targets_2_n1.inc
