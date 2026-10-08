@@ -18,7 +18,7 @@
 /* @text 0x1CB0 fn_137_1CB0 (size 0x4F0) */
 /* @text 0x21A0 fn_137_21A0 (size 0x5E8) */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2788 */
-/* @text 0x2A14 fn_137_2A14 (size 0x310) */
+#include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2A14 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x328) */
