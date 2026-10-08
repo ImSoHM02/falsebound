@@ -139,8 +139,8 @@ static const u8 effect_rodata_head[0x74] = {
  * effect_rodata_head; only its being non-NULL matters while a message index is set) or, in row 1, the glyph buffer of
  * the skill (lbl_801BF6F0[i], filled by fn_800B2CEC); an unused entry has no name and the message index 0x8000.
  * The braces name the fields, so the bit-field byte (enabled, kind) is right under either bit order; the console's
- * table has 0x80 | kind in that byte. (PC: the port needs the real table, a zero one never lets the player choose a
- * command and the battle waits in phase 5 for ever.)
+ * table has 0x80 | kind in that byte. (A zero table never lets the player choose a command: fn_800BC070 takes a
+ * button only for entries with a name, so the battle would wait in phase 5 for ever.)
  */
 extern u16 lbl_801BF6F0[3][0x28];
 #define effect_menu_str(off) ((void*) &effect_rodata_head[off])
