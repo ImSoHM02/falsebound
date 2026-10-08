@@ -174,6 +174,10 @@ Each is a property of the shared body, so it shows in every module that includes
   `wave/fx_wave_table_v.inc` with the module's own `FxWaveTblWork`/`FxWaveTblScratch` typedefs (defined in the module source
   before the include). Check the field offsets in `modcmp.py` before sharing a wave body with a new module.
 - `fx_funnel_orbs40` used the library `fabs` (a call the original does not have); now `__fabs`, the intrinsic.
+- **Draws that call `fx_strip_quad`** (`call missing: fx_strip_quad`, `extra call: atan2/PSVECSubtract/fn_800A99F4`, extra
+  constants 633.0/640.0/480.0/...): with the committed `-inline auto` the function is inlined into every caller; with
+  `-inline deferred` these WARNs are gone (see "Findings of the second C run"). Every other WARN in the list of this
+  section was triaged with the deferred build.
 - **Trail init (`fn_70_B94` and the eight siblings, `fn_68_BD4`)**: `0xfffd8000` etc. missing, `0xfffe0000` and
   `0xffff8000` extra: the unrolled-by-8 loop's step `8 * -spread` is `lis/addi` in the original and `addis/addi` in
   ours (same sum).
