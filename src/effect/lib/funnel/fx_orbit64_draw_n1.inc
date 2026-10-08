@@ -66,7 +66,6 @@ static void fx_orbit64_draw_n1(FxWaveHost230* host, FxOrbit64DrawWork_fxorbit64d
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
     fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
     if (w->frame % 2 != 0) {
         wd = 0.3f * w->kd0;
     }
