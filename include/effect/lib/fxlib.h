@@ -778,6 +778,40 @@ static inline s16 fx_find_free_twist(FxTwist* p, s32 n)
     return -1;
 }
 
+/*
+ * Pool entry of the rising cylinder effects (0x3C bytes), see src/effect/lib/ring/fx_coils_step.inc.
+ */
+typedef struct FxCoil {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x40: no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color_a; /* upper vertices */
+    /* 0x0C */ GXColor color_b; /* lower vertices */
+    /* 0x10 */ u8 nseg;         /* quarter-circle segments, clamped to 9 */
+    /* 0x11 */ u8 flat;         /* age at which the rise slows down */
+    /* 0x12 */ u8 pad12[2];
+    /* 0x14 */ f32 radius;
+    /* 0x18 */ f32 vrate;       /* texture scroll per frame of age */
+    /* 0x1C */ f32 len;         /* texture length of the circumference */
+    /* 0x20 */ f32 rise;        /* height gained per frame */
+    /* 0x24 */ Vec pos;
+    /* 0x30 */ Vec rot;
+} FxCoil; /* size 0x3C */
+
+static inline s16 fx_find_free_coil(FxCoil* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static inline s16 fx_find_free_disc(FxDisc* p, s32 n)
 {
     s16 i = 0;
@@ -965,6 +999,9 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count);
 
 /* tailgen */
 static s32 fx_tailgen_step(FxTailGen* g, s32 count);
+
+/* coil */
+static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count);
 
 /* loop */
 static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);

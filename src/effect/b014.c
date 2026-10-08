@@ -14,7 +14,7 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x27D0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2FFC */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x3574 */
-/* @text 0x3B90 fn_171_3B90 (size 0x5B0) */
+#include "effect/lib/ring/fx_coils_step.inc" /* @text 0x3B90 */
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x4140 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

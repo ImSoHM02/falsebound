@@ -125,3 +125,4 @@ b080 fn_204_B78 fx_blur_step prim/fx_blur_step.inc
 b041 fn_173_266C fx_twists_step ring/fx_twists_step.inc
 b051 fn_178_36FC fx_bounce_step debris/fx_bounce_step.inc
 b074 fn_200_5068 fx_tailgen_step tail/fx_tailgen_step.inc
+b014 fn_171_3B90 fx_coils_step ring/fx_coils_step.inc

@@ -1,0 +1,131 @@
+/*
+ * Moves and draws a pool of rising cylinders (FxCoil, 0x3C bytes each): a
+ * vertical textured wall of 4 * nseg (clamped to 9) quads standing on a circle
+ * of radius `radius` round `pos` (turned by `rot`), rising by `rise` per frame
+ * until frame `flat`-th and then more slowly so it ends at the same height.
+ * The texture u runs `len` over the circumference and scrolls with the age
+ * (`vrate` per frame). The wall fades out over its last 8 frames unless flag
+ * 0x40 is set; flag 0x01 turns the prim's screen-copy flag (0x40000) on.
+ */
+static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
+{
+    FxQuad78 q;
+    Mtx view;
+    Mtx mm;
+    Mtx cam;
+    Vec pt[4];
+    f32 depth;
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 n4;
+    s32 tick;
+    s32 age;
+    f32 rise;
+    f32 radius;
+    f32 rate;
+    f32 base;
+    f32 step;
+    f32 ang;
+    f32 x;
+    f32 z;
+
+    fn_80093340(view);
+    for (i = 0; i < count; i++) {
+        if (i != 0) {
+            c++;
+        }
+        if (c->life == 0) {
+            tick = 0;
+        } else if (c->delay != 0) {
+            c->delay--;
+            tick = 0;
+        } else {
+            c->life--;
+            tick = 1;
+        }
+        if (tick == 0) {
+            continue;
+        }
+        age = c->life_max - c->life;
+        if (age >= c->flat) {
+            rise = ((f32)c->flat * c->rise / (f32)(c->life_max - c->flat)) * (f32)c->life;
+        } else {
+            rise = c->rise * (f32)age;
+        }
+        radius = c->radius;
+        pt[1] = c->pos;
+        pt[0] = c->pos;
+        pt[1].y = rise;
+        n = 9;
+        if (c->nseg <= 9) {
+            n = c->nseg;
+        }
+        rate = 90.0f / n;
+        fn_800A28F4(cam, &c->rot);
+        fn_800A2894(cam, &pt[0]);
+        PSMTXConcat(view, cam, mm);
+        q.hdr.flags = 0x886;
+        q.hdr.count_m1 = 3;
+        q.hdr.tag = 0x78;
+        q.hdr.tex_layers = 0;
+        q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        q.hdr.next = NULL;
+        fn_8009FAD4(&q.hdr, 1);
+        fn_8009FA6C(&q.hdr, 1);
+        if (c->flags & 1) {
+            q.hdr.flags |= 0x40000;
+        }
+        q.v[1].color = c->color_b;
+        q.v[0].color = c->color_b;
+        q.v[3].color = c->color_a;
+        q.v[2].color = c->color_a;
+        if (!(c->flags & 0x40)) {
+            if (c->life < 8) {
+                q.v[1].color.a = q.v[0].color.a = (c->color_b.a >> 3) * c->life;
+                q.v[3].color.a = q.v[2].color.a = (c->color_a.a >> 3) * c->life;
+            }
+        }
+        fn_8009F7DC(&q.hdr, c->tex, 0, 1, 1, 1, 1);
+        base = c->vrate * (f32)(c->life_max - c->life);
+        x = radius * (f32)cos(0.0);
+        pt[1].x = x;
+        pt[1].y = 0.0f;
+        pt[2].x = x;
+        pt[2].y = rise;
+        z = radius * (f32)sin(0.0);
+        pt[1].z = z;
+        pt[2].z = z;
+        n4 = n * 4;
+        step = c->len / (f32)n4;
+        for (j = 1; j < n4 + 1; j++) {
+            GfxUV t0 = { 0.0f, 0.0f };
+            GfxUV t1 = { 0.0f, 0.0f };
+            GfxUV t2 = { 0.0f, 1.0f };
+            GfxUV t3 = { 0.0f, 1.0f };
+
+            ang = 3.14159274f * (rate * (f32)j) / 180.0f;
+            t0.u = base + step * (f32)(j - 1);
+            t1.u = base + step * (f32)j;
+            t2.u = t1.u;
+            t3.u = t0.u;
+            q.v[0].uv = t0;
+            q.v[1].uv = t1;
+            q.v[2].uv = t2;
+            q.v[3].uv = t3;
+            pt[0] = pt[1];
+            pt[3] = pt[2];
+            x = radius * (f32)cos(ang);
+            pt[1].x = x;
+            pt[1].y = 0.0f;
+            pt[2].x = x;
+            pt[2].y = rise;
+            z = radius * (f32)sin(ang);
+            pt[1].z = z;
+            pt[2].z = z;
+            fn_800A2598(pt, mm, &q.hdr, &depth);
+            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+        }
+    }
+    return 1;
+}
