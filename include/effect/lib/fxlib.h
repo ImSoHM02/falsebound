@@ -240,7 +240,7 @@ typedef struct FxTrailScratch {
  * Pool helpers the library bodies inline (the originals were compiled with inlining on, so the early exit of
  * the search jumps past the `li r3, -1` and the bool is materialised, see docs/effect-lib.md).
  */
-static inline s16 fx_find_free_sprite(FxSprite* p, s16 n)
+static inline s16 fx_find_free_sprite(FxSprite* p, s32 n)
 {
     s16 i = 0;
 
@@ -252,7 +252,7 @@ static inline s16 fx_find_free_sprite(FxSprite* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_ring(FxRing* p, s16 n)
+static inline s16 fx_find_free_ring(FxRing* p, s32 n)
 {
     s16 i = 0;
 
@@ -511,7 +511,7 @@ typedef struct FxHist {
     Vec pos;
 } FxHist;
 
-static inline s16 fx_find_free_hist(FxHist* p, s16 n)
+static inline s16 fx_find_free_hist(FxHist* p, s32 n)
 {
     s16 i = 0;
 
@@ -543,7 +543,7 @@ typedef struct FxRibbon2 {
     /* 0x44 */ GXColor color_b;
 } FxRibbon2; /* size 0x48 */
 
-static inline s16 fx_find_free_ribbon2(FxRibbon2* p, s16 n)
+static inline s16 fx_find_free_ribbon2(FxRibbon2* p, s32 n)
 {
     s16 i = 0;
 
@@ -721,7 +721,7 @@ typedef struct FxBounce {
     /* 0x2C */ Vec vel;
 } FxBounce; /* size 0x38 */
 
-static inline s16 fx_find_free_bounce(FxBounce* p, s16 n)
+static inline s16 fx_find_free_bounce(FxBounce* p, s32 n)
 {
     s16 i = 0;
 
@@ -733,7 +733,28 @@ static inline s16 fx_find_free_bounce(FxBounce* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
+/*
+ * Tail generator of the trail effects (0x68 bytes), see src/effect/lib/tail/fx_tailgen_step.inc. `proto` is the
+ * FxTail2 copied to every started tail; `tails` and `hist` are the shared pools the generator works in.
+ */
+typedef struct FxTailGen {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2[2];
+    /* 0x04 */ FxTail2 proto;
+    /* 0x44 */ FxTail2* tails;
+    /* 0x48 */ FxHist* hist;
+    /* 0x4C */ s16 ring[9];   /* history indices of the last n points, newest first, -1 = none */
+    /* 0x5E */ u8 hist_count; /* size of the history table */
+    /* 0x5F */ u8 tail_count; /* size of the tail pool */
+    /* 0x60 */ u8 n;          /* ring length */
+    /* 0x61 */ u8 attach;     /* attachment point of the model */
+    /* 0x62 */ u8 m;          /* spline samples per segment */
+    /* 0x63 */ u8 pad63;
+    /* 0x64 */ s32 handle;    /* battle model mask */
+} FxTailGen; /* size 0x68 */
+
+static inline s16 fx_find_free_disc(FxDisc* p, s32 n)
 {
     s16 i = 0;
 
@@ -780,7 +801,7 @@ typedef struct FxAfterimage {
     /* 0x1C */ GXColor to;
 } FxAfterimage;
 
-static inline s16 fx_find_free_tail2(FxTail2* p, s16 n)
+static inline s16 fx_find_free_tail2(FxTail2* p, s32 n)
 {
     s16 i = 0;
 
@@ -792,7 +813,7 @@ static inline s16 fx_find_free_tail2(FxTail2* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_beam(FxBeam* p, s16 n)
+static inline s16 fx_find_free_beam(FxBeam* p, s32 n)
 {
     s16 i = 0;
 
@@ -804,7 +825,7 @@ static inline s16 fx_find_free_beam(FxBeam* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_tail(FxTail* p, s16 n)
+static inline s16 fx_find_free_tail(FxTail* p, s32 n)
 {
     s16 i = 0;
 
@@ -816,7 +837,7 @@ static inline s16 fx_find_free_tail(FxTail* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_strip(FxStrip* p, s16 n)
+static inline s16 fx_find_free_strip(FxStrip* p, s32 n)
 {
     s16 i = 0;
 
@@ -828,7 +849,7 @@ static inline s16 fx_find_free_strip(FxStrip* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_debris(FxDebris* p, s16 n)
+static inline s16 fx_find_free_debris(FxDebris* p, s32 n)
 {
     s16 i = 0;
 
@@ -840,7 +861,7 @@ static inline s16 fx_find_free_debris(FxDebris* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_mote(FxMote* p, s16 n)
+static inline s16 fx_find_free_mote(FxMote* p, s32 n)
 {
     s16 i = 0;
 
@@ -917,6 +938,9 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count);
 
 /* bounce */
 static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count);
+
+/* tailgen */
+static s32 fx_tailgen_step(FxTailGen* g, s32 count);
 
 /* loop */
 static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
