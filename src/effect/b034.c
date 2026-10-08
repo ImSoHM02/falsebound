@@ -27,7 +27,7 @@
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4370 */
 /* @text 0x44C0 fn_84_44C0 (size 0x3C0) */
 #include "effect/lib/part/fx_swarm128b_place.inc" /* @text 0x4880 */
-/* @text 0x4AEC fn_84_4AEC (size 0x42C) */
+#include "effect/lib/part/fx_swarm128_draw_r3.inc" /* @text 0x4AEC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3D8) */
