@@ -435,3 +435,4 @@ b139 fn_139_9C4 fx_dual128_init_p10 init/fx_dual128_init_p10.inc
 b003 fn_54_4B0 fx_dual128_init_p11 init/fx_dual128_init_p11.inc
 b001 fn_52_3D8 fx_dual128_init_p12 init/fx_dual128_init_p12.inc
 b146 fn_143_398 fx_dual128_init_p13 init/fx_dual128_init_p13.inc
+b073 fn_95_398 fx_dual128_init_p14 init/fx_dual128_init_p14.inc
