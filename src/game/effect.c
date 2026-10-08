@@ -228,6 +228,8 @@ void fn_800BF650(void)
     ArmySlot* as1;
     u8 u;
 
+    score[0] = 0;
+    score[1] = 0;
     pressed = fn_80092C84(0, 1, -1);
     fn_80092C84(0, 2, -1);
     held = fn_80092C84(0, 0, -1);
