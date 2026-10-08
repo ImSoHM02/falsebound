@@ -14,7 +14,7 @@
 /* @text 0xB00 fn_14_B00 (size 0x21C) */
 /* @text 0xD1C fn_14_D1C (size 0x4BC) */
 /* @text 0x11D8 fn_14_11D8 (size 0x458) */
-/* @text 0x1630 fn_14_1630 (size 0x3A4) */
+#include "effect/lib/sprite/fx_sprites64_draw_r2.inc" /* @text 0x1630 */
 /* @text 0x19D4 fn_14_19D4 (size 0x45C) */
 /* @text 0x1E30 fn_14_1E30 (size 0x4FC) */
 /* @text 0x232C fn_14_232C (size 0x5E8) */

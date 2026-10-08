@@ -333,3 +333,4 @@ b006 fn_57_245C fx_pairs128_place_r1 ring/fx_pairs128_place_r1.inc
 b115 fn_118_2550 fx_pairs128_place_r2 ring/fx_pairs128_place_r2.inc
 b048 fn_94_53DC fx_discs16_draw_r1 ring/fx_discs16_draw_r1.inc
 b015 fn_65_14B8 fx_sprites64_draw_r1 sprite/fx_sprites64_draw_r1.inc
+z039 fn_14_1630 fx_sprites64_draw_r2 sprite/fx_sprites64_draw_r2.inc
