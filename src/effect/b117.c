@@ -15,7 +15,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xEAC */
 /* @text 0x1234 fn_120_1234 (size 0xB24) */
 /* @text 0x1D58 fn_120_1D58 (size 0x274) */
-/* @text 0x1FCC fn_120_1FCC (size 0x7A4) */
+#include "effect/lib/swirl/fx_swirl_cyl_draw_r1.inc" /* @text 0x1FCC */
 /* @text 0x2770 fn_120_2770 (size 0x1E0) */
 #include "effect/lib/swirl/fx_swirl_b_draw_r1.inc" /* @text 0x2950 */
 #include "effect/lib/swirl/fx_swirl_c_place_r1.inc" /* @text 0x2D5C */

@@ -374,3 +374,4 @@ b128 fn_130_277C fx_pairs128_draw_r8 ring/fx_pairs128_draw_r8.inc
 b123 fn_125_21C0 fx_sparks128_draw_r1 sprite/fx_sparks128_draw_r1.inc
 b009 fn_60_25F0 fx_sparks128_draw_r2 sprite/fx_sparks128_draw_r2.inc
 b107 fn_115_2F74 fx_sparks128_draw_r3 sprite/fx_sparks128_draw_r3.inc
+b117 fn_120_1FCC fx_swirl_cyl_draw_r1 swirl/fx_swirl_cyl_draw_r1.inc
