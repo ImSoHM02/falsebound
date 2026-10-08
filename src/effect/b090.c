@@ -16,8 +16,8 @@
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x2F68 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x3654 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3E80 */
-/* @text 0x43F8 fn_208_43F8 (size 0x51C) */
-/* @text 0x4914 fn_208_4914 (size 0x7D0) */
+#include "effect/lib/strip/fx_strips_step.inc" /* @text 0x43F8 */
+#include "effect/lib/debris/fx_motes_step.inc" /* @text 0x4914 */
 /* @text 0x50E4 fn_208_50E4 (size 0x7C0) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

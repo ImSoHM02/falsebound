@@ -12,7 +12,7 @@
 /* @text 0xB68 fn_205_B68 (size 0x6F4) */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x125C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1A88 */
-/* @text 0x2000 fn_205_2000 (size 0x61C) */
+#include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2000 */
 /* @text 0x261C fn_205_261C (size 0x7FC) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

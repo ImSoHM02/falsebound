@@ -22,7 +22,7 @@
 /* @text 0x35EC fn_138_35EC (size 0x334) */
 /* @text 0x3920 fn_138_3920 (size 0x2F0) */
 /* @text 0x3C10 fn_138_3C10 (size 0x364) */
-/* @text 0x3F74 fn_138_3F74 (size 0x114) */
+#include "effect/lib/wave/fx_wave_table.inc" /* @text 0x3F74 */
 /* @text 0x4088 fn_138_4088 (size 0x3D0) */
 /* @text 0x4458 fn_138_4458 (size 0x1DC) */
 /* @text 0x4634 fn_138_4634 (size 0x314) */

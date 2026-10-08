@@ -15,7 +15,7 @@
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x286C */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x2ED0 */
 /* @text 0x36FC fn_189_36FC (size 0x580) */
-/* @text 0x3C7C fn_189_3C7C (size 0x7D0) */
+#include "effect/lib/debris/fx_motes_step.inc" /* @text 0x3C7C */
 /* @text 0x444C fn_189_444C (size 0x7FC) */
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x4C48 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

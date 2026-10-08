@@ -18,7 +18,7 @@
 /* @text 0x1E64 fn_90_1E64 (size 0x4B8) */
 /* @text 0x231C fn_90_231C (size 0x230) */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x254C */
-/* @text 0x26F4 fx_orbs_draw (size 0x398) */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x26F4 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2A8C */
 /* @text 0x2C08 fn_90_2C08 (size 0x304) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

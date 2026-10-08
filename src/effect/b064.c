@@ -13,8 +13,8 @@
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0xFC8 */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x153C */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1BA0 */
-/* @text 0x23CC fn_191_23CC (size 0x61C) */
-/* @text 0x29E8 fn_191_29E8 (size 0x7D0) */
+#include "effect/lib/debris/fx_debris_step.inc" /* @text 0x23CC */
+#include "effect/lib/debris/fx_motes_step.inc" /* @text 0x29E8 */
 /* @text 0x31B8 fn_191_31B8 (size 0x7FC) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

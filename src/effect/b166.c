@@ -12,7 +12,7 @@
 /* @text 0xE90 fn_232_E90 (size 0x6F4) */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1584 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1DB0 */
-/* @text 0x2328 fn_232_2328 (size 0x61C) */
+#include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2328 */
 /* @text 0x2944 fn_232_2944 (size 0x4A8) */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2DEC */
 /* @text 0x3360 fn_232_3360 (size 0x5B0) */

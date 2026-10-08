@@ -14,8 +14,8 @@
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x143C */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1AA0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x22CC */
-/* @text 0x2844 fn_188_2844 (size 0x61C) */
-/* @text 0x2E60 fn_188_2E60 (size 0x51C) */
+#include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2844 */
+#include "effect/lib/strip/fx_strips_step.inc" /* @text 0x2E60 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x830) */

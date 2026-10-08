@@ -23,7 +23,7 @@
 /* @text 0x32CC fn_18_32CC (size 0x33C) */
 /* @text 0x3608 fn_18_3608 (size 0x2D8) */
 /* @text 0x38E0 fn_18_38E0 (size 0x368) */
-/* @text 0x3C48 fn_18_3C48 (size 0x114) */
+#include "effect/lib/wave/fx_wave_table.inc" /* @text 0x3C48 */
 /* @text 0x3D5C fn_18_3D5C (size 0x3E4) */
 /* @text 0x4140 fn_18_4140 (size 0x1EC) */
 /* @text 0x432C fn_18_432C (size 0x314) */

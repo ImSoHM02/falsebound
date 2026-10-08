@@ -20,7 +20,7 @@
 /* @text 0x2474 fn_143_2474 (size 0x3B0) */
 /* @text 0x2824 fn_143_2824 (size 0x230) */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2A54 */
-/* @text 0x2BFC fx_orbs_draw (size 0x398) */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2BFC */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2F94 */
 /* @text 0x3110 fn_143_3110 (size 0x304) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

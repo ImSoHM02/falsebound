@@ -13,7 +13,7 @@
 /* @text 0x20DC fn_171_20DC (size 0x6F4) */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x27D0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2FFC */
-/* @text 0x3574 fn_171_3574 (size 0x61C) */
+#include "effect/lib/debris/fx_debris_step.inc" /* @text 0x3574 */
 /* @text 0x3B90 fn_171_3B90 (size 0x5B0) */
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x4140 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

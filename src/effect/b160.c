@@ -14,7 +14,7 @@
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2AA4 */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x3018 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x367C */
-/* @text 0x3EA8 fn_229_3EA8 (size 0x7D0) */
+#include "effect/lib/debris/fx_motes_step.inc" /* @text 0x3EA8 */
 /* @text 0x4678 fn_229_4678 (size 0x990) */
 /* @text 0x5008 fn_229_5008 (size 0xA38) */
 /* @text 0x5A40 fn_229_5A40 (size 0x94C) */
