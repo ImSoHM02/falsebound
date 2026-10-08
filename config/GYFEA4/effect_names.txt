@@ -413,3 +413,4 @@ b130 fn_132_35AC fx_fnline_draw_n1 funnel/fx_fnline_draw_n1.inc
 z064 fn_19_3264 fx_fnline_draw_n2 funnel/fx_fnline_draw_n2.inc
 z164 fn_36_3584 fx_fnline_draw_n3 funnel/fx_fnline_draw_n3.inc
 z163 fn_35_3DC8 fx_helix64b_place_n1 orb/fx_helix64b_place_n1.inc
+b117 fn_120_3534 fx_swirl_a_draw_n1 swirl/fx_swirl_a_draw_n1.inc
