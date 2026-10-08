@@ -26,7 +26,7 @@
 /* @text 0x4108 fn_53_4108 (size 0x230) */
 /* @text 0x4338 fn_53_4338 (size 0x3CC) */
 /* @text 0x4704 fn_53_4704 (size 0x220) */
-/* @text 0x4924 fn_53_4924 (size 0x32C) */
+#include "effect/lib/funnel/fx_lattice5_draw_r1.inc" /* @text 0x4924 */
 /* @text 0x4C50 fn_53_4C50 (size 0x70C) */
 /* @text 0x535C fn_53_535C (size 0x328) */
 /* @text 0x5684 fn_53_5684 (size 0x368) */
