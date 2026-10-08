@@ -17,7 +17,7 @@
 /* @text 0x1820 fn_16_1820 (size 0x4B4) */
 /* @text 0x1CD4 fn_16_1CD4 (size 0x53C) */
 /* @text 0x2210 fn_16_2210 (size 0x9A8) */
-/* @text 0x2BB8 fn_16_2BB8 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step_r1.inc" /* @text 0x2BB8 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2DE8 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2F90 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x3328 */
