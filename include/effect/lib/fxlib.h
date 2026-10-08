@@ -411,6 +411,26 @@ typedef struct FxTexInit {
     /* 0x58 */ s32 v58;
 } FxTexInit;
 
+typedef struct FxWavePairWork {
+    /* 0x00 */ u8 pad0[0x40];
+    /* 0x40 */ s32 frame;
+    /* 0x44 */ u8 pad44[0x64 - 0x44];
+    /* 0x64 */ Vec pos;
+    /* 0x70 */ f32 r0;
+    /* 0x74 */ f32 rscale;
+    /* 0x78 */ s32 phase;
+    /* 0x7C */ f32 amp;
+    /* 0x80 */ s32 t;
+} FxWavePairWork;
+
+typedef struct FxWavePairScratch {
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ Vec v;
+    /* 0x10 */ f32 rad1;
+    /* 0x14 */ f32 sin_tab[2][17];
+    /* 0x9C */ f32 cos_tab[2][17];
+} FxWavePairScratch;
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -468,6 +488,7 @@ static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch
 static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count);
 
 /* misc */
+static void fx_wave_pair(s32 unused, FxWavePairWork* w, FxWavePairScratch* s);
 static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
 static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s);
 

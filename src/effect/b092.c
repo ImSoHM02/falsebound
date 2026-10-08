@@ -27,7 +27,7 @@
 /* @text 0x3AD0 fn_105_3AD0 (size 0x3BC) */
 /* @text 0x3E8C fn_105_3E8C (size 0x20C) */
 /* @text 0x4098 fn_105_4098 (size 0x314) */
-/* @text 0x43AC fn_105_43AC (size 0x150) */
+#include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x43AC */
 /* @text 0x44FC fn_105_44FC (size 0x3C0) */
 /* @text 0x48BC fn_105_48BC (size 0x26C) */
 /* @text 0x4B28 fn_105_4B28 (size 0x42C) */

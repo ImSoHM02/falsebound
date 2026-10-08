@@ -27,7 +27,7 @@
 /* @text 0x3C94 fn_77_3C94 (size 0x39C) */
 /* @text 0x4030 fn_77_4030 (size 0x20C) */
 /* @text 0x423C fn_77_423C (size 0x2F8) */
-/* @text 0x4534 fn_77_4534 (size 0x150) */
+#include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4534 */
 /* @text 0x4684 fn_77_4684 (size 0x384) */
 /* @text 0x4A08 fn_77_4A08 (size 0x2B4) */
 /* @text 0x4CBC fn_77_4CBC (size 0x30C) */
