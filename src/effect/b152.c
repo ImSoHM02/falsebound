@@ -28,5 +28,5 @@
 /* @text 0x35E8 fn_148_35E8 (size 0x220) */
 /* @text 0x3808 fn_148_3808 (size 0x350) */
 /* @text 0x3B58 fn_148_3B58 (size 0x198) */
-/* @text 0x3CF0 fn_148_3CF0 (size 0x1BC) */
+#include "effect/lib/trail/fx_trails_place.inc" /* @text 0x3CF0 */
 /* @text 0x3EAC fn_148_3EAC (size 0x5C8) */

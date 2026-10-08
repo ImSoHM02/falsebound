@@ -25,12 +25,12 @@
 /* @text 0x306C fn_70_306C (size 0x334) */
 /* @text 0x33A0 fn_70_33A0 (size 0x2D8) */
 /* @text 0x3678 fn_70_3678 (size 0x35C) */
-/* @text 0x39D4 fn_70_39D4 (size 0x114) */
+#include "effect/lib/wave/fx_wave_table.inc" /* @text 0x39D4 */
 /* @text 0x3AE8 fn_70_3AE8 (size 0x3E4) */
 /* @text 0x3ECC fn_70_3ECC (size 0x1DC) */
 /* @text 0x40A8 fn_70_40A8 (size 0x314) */
 /* @text 0x43BC fn_70_43BC (size 0x1C4) */
 /* @text 0x4580 fn_70_4580 (size 0x30C) */
 /* @text 0x488C fn_70_488C (size 0x198) */
-/* @text 0x4A24 fn_70_4A24 (size 0x1BC) */
+#include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4A24 */
 /* @text 0x4BE0 fn_70_4BE0 (size 0x5C8) */

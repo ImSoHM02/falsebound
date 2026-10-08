@@ -19,6 +19,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <game/asset_path.h>
+#include <effect/lib/fxwave.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -160,6 +161,31 @@ typedef struct FxOrbScratchB {
     /* 0xA00 */ u8 alpha[128];
 } FxOrbScratchB;
 
+/*
+ * The trail effects (src/effect/lib/trail): 128 trails of 5 points each. FxTrailWork is the part of the work
+ * area they read, FxTrailScratch the per-frame scratch.
+ */
+typedef struct FxTrailWork {
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ Vec center;
+    /* 0x010 */ u8 pad10[0x1C - 0x10];
+    /* 0x01C */ s32 prog[128];
+    /* 0x21C */ u8 pad21c[0x324 - 0x21C];
+    /* 0x324 */ f32 radius;
+    /* 0x328 */ u8 pad328[0x330 - 0x328];
+    /* 0x330 */ s32 step;
+    /* 0x334 */ f32 height;
+    /* 0x338 */ u8 pad338[0x347 - 0x338];
+    /* 0x347 */ u8 alpha;
+} FxTrailWork;
+
+typedef struct FxTrailScratch {
+    /* 0x0000 */ Vec pos[128][5];
+    /* 0x1E00 */ u8 pad1e00[0x2800 - 0x1E00];
+    /* 0x2800 */ s32 live[128][5];
+    /* 0x3200 */ u8 alpha[128][5];
+} FxTrailScratch;
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -177,6 +203,12 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count);
 static void fx_orbs_place_a(s32 unused, FxOrbWorkA* w, FxOrbScratchA* s);
 static void fx_orbs_place_b(s32 unused, FxOrbWorkB* w, FxOrbScratchB* s);
 static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc);
+
+/* trail */
+static void fx_trails_place(s32 unused, FxTrailWork* w, FxTrailScratch* s);
+
+/* wave */
+static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);
 
 /* billboard */
 /*

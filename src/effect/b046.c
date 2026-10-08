@@ -30,5 +30,5 @@
 /* @text 0x3980 fn_93_3980 (size 0x24C) */
 /* @text 0x3BCC fn_93_3BCC (size 0x340) */
 /* @text 0x3F0C fn_93_3F0C (size 0x198) */
-/* @text 0x40A4 fn_93_40A4 (size 0x1BC) */
+#include "effect/lib/trail/fx_trails_place.inc" /* @text 0x40A4 */
 /* @text 0x4260 fn_93_4260 (size 0x5C8) */
