@@ -50,8 +50,8 @@ int fn_8009ADB4(HSD_MObj* mobj, HSD_MObjDesc* desc);
 extern ModelSlot* lbl_801BA9A8;
 extern s32 lbl_8018AD90; /* loader mode of fn_8009B414 / fn_8009B7FC (0 = one file per model, 1 and 2 = bundled) */
 s32 fn_800A55C0(s32 model_id);
-ArenaDef* fn_800A592C(s32 arena);
-StageDef* fn_800A5900(s32 stage);
+const ArenaDef* fn_800A592C(s32 arena);
+const StageDef* fn_800A5900(s32 stage);
 extern u32* lbl_8018B69C[20]; /* offsets of the 20 scenery models inside Model/BATTLE%02d.MRG, per arena (21 words each) */
 extern u32* lbl_8018C0C4[30]; /* the same for Model/LOCAL%02d.MRG, per stage */
 extern s32 lbl_801BA9AC;
@@ -227,9 +227,9 @@ s32 fn_8009BC54(s32 slot, s32 model_id)
 s32 fn_8009B7FC(s32 category, s32 index, s32 force)
 {
     char name[0x80];
-    ArenaDef* adef;
-    StageDef* sdef;
-    ModelPlacement* p;
+    const ArenaDef* adef;
+    const StageDef* sdef;
+    const ModelPlacement* p;
     ModelSlot* m;
     s32 i;
     s32 slot;

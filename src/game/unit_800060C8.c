@@ -3804,36 +3804,6 @@ done_cfec:
 void* fn_8002B888(void);
 double fmod(double x, double y);
 
-/* One story of a stage record's environment (StageDef.env: 0x1D0 bytes, the same layout as ArenaEnv in effect.c): a fog and eight lights. This is
- * archive data (the stage table is read straight from the disc image). */
-typedef struct StageLight_b0b4 {
-    u8 flags;       /* bits 7..4 light type, bit 0 -> 4, bit 1 -> 8, bit 2 -> 0x10 of the creator's flags */
-    u8 rgb[3];
-    u8 pad4[4];
-    f32 pos[3];     /* 0x08 */
-    f32 interest[3];
-    struct {
-        f32 ref_br;
-        f32 ref_dist;
-        u32 dist_func;
-        u8 rest[0xC];
-    } desc;         /* 0x20 */
-} StageLight_b0b4; /* size 0x38 */
-
-typedef struct StageEnv_b0b4 {
-    u8 fog_type;
-    u8 fog_rgb[3];
-    u8 pad4[4];
-    f32 fog_start;  /* 0x08 */
-    f32 fog_end;
-    StageLight_b0b4 light[8]; /* 0x10 */
-} StageEnv_b0b4; /* size 0x1D0 */
-
-typedef struct StageRec_b0b4 {
-    u8 place[0x230];
-    StageEnv_b0b4 env[3];
-} StageRec_b0b4;
-
 /* Map camera input: L/R-style cycle requests step the camera through the units (0..0x18: player units, enemy units, bases) and
  * highlight the unit it is on, the pointer follows the cycled unit while the pointer flag is set, and the C stick turns the camera
  * (yaw, pitch) while the analog triggers zoom it. Finally the camera interest and eye are read back. */
@@ -4170,7 +4140,7 @@ void fn_8001BB30(void)
 void fn_8001B968(void)
 {
     u8 times[9] = { 7, 1, 0x11, 0x11, 1, 0x13, 0x13, 2, 7 };
-    const StageRec_b0b4* rec = (const StageRec_b0b4*) fn_800A5900(g_map.stage);
+    const StageDef* rec = fn_800A5900(g_map.stage);
     int i;
     int j;
 
@@ -4181,9 +4151,9 @@ void fn_8001B968(void)
         g_map_fog_keys[i].type = rec->env[i].fog_type;
         g_map_fog_keys[i].start = rec->env[i].fog_start;
         g_map_fog_keys[i].end = rec->env[i].fog_end;
-        g_map_fog_keys[i].rgb[0] = rec->env[i].fog_rgb[0];
-        g_map_fog_keys[i].rgb[1] = rec->env[i].fog_rgb[1];
-        g_map_fog_keys[i].rgb[2] = rec->env[i].fog_rgb[2];
+        g_map_fog_keys[i].rgb[0] = rec->env[i].fog_color.r;
+        g_map_fog_keys[i].rgb[1] = rec->env[i].fog_color.g;
+        g_map_fog_keys[i].rgb[2] = rec->env[i].fog_color.b;
         for (j = 0; j < 3; j++) {
             g_map_light_keys[i][j].time[0] = times[i * 3 + 0];
             g_map_light_keys[i][j].time[1] = times[i * 3 + 1];
@@ -4198,16 +4168,16 @@ void fn_8001B968(void)
             if (rec->env[i].light[j].flags & 4) {
                 g_map_light_keys[i][j].flags |= 0x10;
             }
-            g_map_light_keys[i][j].rgb[0] = rec->env[i].light[j].rgb[0];
-            g_map_light_keys[i][j].rgb[1] = rec->env[i].light[j].rgb[1];
-            g_map_light_keys[i][j].rgb[2] = rec->env[i].light[j].rgb[2];
-            g_map_light_keys[i][j].pos[0] = rec->env[i].light[j].pos[0];
-            g_map_light_keys[i][j].pos[1] = rec->env[i].light[j].pos[1];
-            g_map_light_keys[i][j].pos[2] = rec->env[i].light[j].pos[2];
+            g_map_light_keys[i][j].rgb[0] = rec->env[i].light[j].color.r;
+            g_map_light_keys[i][j].rgb[1] = rec->env[i].light[j].color.g;
+            g_map_light_keys[i][j].rgb[2] = rec->env[i].light[j].color.b;
+            g_map_light_keys[i][j].pos[0] = rec->env[i].light[j].pos.x;
+            g_map_light_keys[i][j].pos[1] = rec->env[i].light[j].pos.y;
+            g_map_light_keys[i][j].pos[2] = rec->env[i].light[j].pos.z;
             if (j == 2) {
-                g_map_light_descs[i].ref_br = rec->env[i].light[j].desc.ref_br;
-                g_map_light_descs[i].ref_dist = rec->env[i].light[j].desc.ref_dist;
-                g_map_light_descs[i].dist_func = rec->env[i].light[j].desc.dist_func;
+                g_map_light_descs[i].ref_br = ((const HSD_LightPointDesc*) rec->env[i].light[j].desc)->ref_br;
+                g_map_light_descs[i].ref_dist = ((const HSD_LightPointDesc*) rec->env[i].light[j].desc)->ref_dist;
+                g_map_light_descs[i].dist_func = ((const HSD_LightPointDesc*) rec->env[i].light[j].desc)->dist_func;
             }
         }
     }

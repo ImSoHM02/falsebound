@@ -70,26 +70,6 @@ typedef struct BattleStatusTint {
     u8 pad;
 } BattleStatusTint; /* size 5 */
 
-/* One light of an arena (ArenaDef.env, archive data), 0x38 bytes: the high nibble of flags is the light type of fn_800A4B94..fn_800A402C. */
-typedef struct ArenaLight {
-    u8 flags;       /* bits 7..4 type (0 = none), bit 0 -> 4, bit 1 -> 8, bit 2 -> 0x10, bit 3 -> 0x8000 of the creator's flags */
-    GXColor color;  /* 0x01 */
-    u8 pad5[3];
-    Vec pos;        /* 0x08 */
-    Vec interest;   /* 0x14 */
-    u8 desc[0x18];  /* 0x20: attenuation, point or spot description, by type */
-} ArenaLight;       /* size 0x38 */
-
-/* The environment of one story of an arena, 0x1D0 bytes, three of them in ArenaDef.env. */
-typedef struct ArenaEnv {
-    u8 fog_type;    /* 0x00 */
-    GXColor fog_color;
-    u8 pad5[3];
-    f32 fog_start;  /* 0x08 */
-    f32 fog_end;    /* 0x0C */
-    ArenaLight light[8];
-} ArenaEnv;         /* size 0x1D0 */
-
 typedef struct PopupSort {
     s32 index;
     Vec view;
@@ -2390,9 +2370,9 @@ void fn_800C159C(s32 arena_id, s32 story)
     Vec pos;
     Vec rot;
     u8 mask[0x20];
-    ArenaEnv* env = (ArenaEnv*) arena->env + story;
+    SceneEnv* env = arena->env + story;
     ModelPlacement* p = arena->place;
-    ArenaLight* l;
+    SceneLight* l;
     s32 pending = 0;
     s32 has_a = 0;
     s32 has_b = 0;
@@ -2472,10 +2452,10 @@ void fn_800C159C(s32 arena_id, s32 story)
         } else {
             fn_80096D74(slot, 0);
         }
-        if (((u32*) &p->joint_mask)[story] != 0) {
+        if (p->joint_mask[story] != 0) {
             fn_80090918(mask, 0, 0x20); /* x64-safe: pointer-free */
             for (k = 0; k < 32; k++) {
-                if (((u32*) &p->joint_mask)[story] & (1 << k)) {
+                if (p->joint_mask[story] & (1 << k)) {
                     mask[k / 8] |= 1 << (k % 8);
                 }
             }
@@ -2620,7 +2600,7 @@ void fn_800C1178(void)
 /* @fn fn_800C10B4 */
 void fn_800C10B4(void)
 {
-    const ArenaDef* arena = (const ArenaDef*) fn_800A592C(lbl_801BF7E0.arena);
+    const ArenaDef* arena = fn_800A592C(lbl_801BF7E0.arena);
     Vec eye;
     Vec interest;
     s32 i;
@@ -4077,7 +4057,7 @@ s32 fn_800B99B0(s32 side, s32 mon, s32 skill)
 void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
 {
     BattleState* b = &lbl_801BF7E0;
-    const ArenaDef* arena = (const ArenaDef*) fn_800A592C(b->arena);
+    const ArenaDef* arena = fn_800A592C(b->arena);
     Vec eye;
     Vec center = b->cam_center;
     Vec dir;
@@ -4143,7 +4123,7 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
 void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
 {
     BattleState* b = &lbl_801BF7E0;
-    const ArenaDef* arena = (const ArenaDef*) fn_800A592C(b->arena);
+    const ArenaDef* arena = fn_800A592C(b->arena);
     Vec corners[4];
     Mtx mtx;
     Vec box[2] = { { 3.4028235e+38f, 3.4028235e+38f, 3.4028235e+38f }, { -3.4028235e+38f, -3.4028235e+38f, -3.4028235e+38f } };
@@ -4291,7 +4271,7 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
 void fn_800B9024(s32 which, s32 d0, s32 d1)
 {
     BattleState* b = &lbl_801BF7E0;
-    const ArenaDef* arena = (const ArenaDef*) fn_800A592C(b->arena);
+    const ArenaDef* arena = fn_800A592C(b->arena);
     s32 t0;
     s32 t1;
 
@@ -4335,7 +4315,7 @@ void fn_800B8FF4(f32 depth)
 void fn_800B8DD8(s32 a, s32 c, f32 depth)
 {
     BattleState* b = &lbl_801BF7E0;
-    const ArenaDef* arena = (const ArenaDef*) fn_800A592C(b->arena);
+    const ArenaDef* arena = fn_800A592C(b->arena);
     Vec pts[3] = { { -320.0f, 240.0f, 0.0f }, { 320.0f, 240.0f, 0.0f }, { 320.0f, -240.0f, 0.0f } };
     GamePlane plane;
     Vec center;

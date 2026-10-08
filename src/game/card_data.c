@@ -283,20 +283,20 @@ const MonsterDef* fn_800A58D4(int id)
     return &lbl_80175540[id];
 }
 
-const u8* fn_800A5900(int id)
+const StageDef* fn_800A5900(int id)
 {
     if (id < 0 || id >= 30) {
         return NULL;
     }
-    return (const u8*) lbl_80167170 + id * 0x7A0;
+    return (const StageDef*) ((const u8*) &lbl_80167170 + id * 0x7A0);
 }
 
-const u8* fn_800A592C(int id)
+const ArenaDef* fn_800A592C(int id)
 {
     if (id < 0 || id >= 20) {
         return NULL;
     }
-    return (const u8*) lbl_8015B230 + id * 0x990;
+    return (const ArenaDef*) ((const u8*) lbl_8015B230 + id * 0x990);
 }
 
 int fn_800A5958(int with_exp, const MarshalDef* def, const MarshalRec* rec, MarshalStats* out)

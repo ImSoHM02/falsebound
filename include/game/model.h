@@ -18,6 +18,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
 #include <game/card.h>
+#include <game/scene_def.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/wobj.h>
 #include <sysdolphin/baselib/archive.h>
@@ -41,7 +42,6 @@ struct DvdRequest;
  * cursor model.
  */
 #define MODEL_SLOT_COUNT 0x28
-#define MODEL_ID_NONE 0x270F /* "no model" id (also the invalid card number) */
 
 /* One set of the "scene_data" public symbol of a model archive: joint tree plus its animation lists. */
 typedef struct ModelSetDesc {
@@ -283,44 +283,7 @@ typedef struct CamSlot {
 } CamSlot;                                      /* size 0x6C */
 GAME_STATIC_ASSERT(assert_sizeof_CamSlot, sizeof(CamSlot) == 0x6C);
 
-/*
- * Static scenery object of a stage or arena, 0x1C bytes. StageDef and ArenaDef
- * both start with 20 of these (0x230 bytes); entry i is loaded into model slot
- * 0x14 + i (fn_8009CB8C for stages, fn_8009B7FC / fn_800C159C for arenas).
- */
-typedef struct ModelPlacement {
-    /* 0x00 */ u16 model_id;       /* model id (loaded with fn_8009B414 into the slot), MODEL_ID_NONE = unused */
-    /* 0x02 */ s16 pos[3];         /* converted to f32 and stored with fn_80095C74 */
-    /* 0x08 */ s16 rot_deg[3];     /* degrees, radians = deg * PI / 180 (fn_80095B90) */
-    /* 0x0E */ u8 flags_e;         /* bit 1: visible */
-    /* 0x0F */ u8 flags_f;         /* bit 6 and bit 3: extra render flags (fn_80096D20 / fn_80096D74) */
-    /* 0x10 */ u32 joint_mask;     /* bit per joint, handed to fn_80095584 */
-    /* 0x14 */ u8 unk14[8];
-} ModelPlacement;                  /* size 0x1C */
-GAME_STATIC_ASSERT(assert_sizeof_ModelPlacement, sizeof(ModelPlacement) == 0x1C);
-#define MODEL_PLACEMENTS 20
-
-/* Static table of stages, 30 entries at 0x80167170 (.rodata, 0x7A0 bytes each); fn_800A5900(stage). */
-typedef struct StageDef {
-    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the stage index also selects Model/LOCAL%02d.MRG (fn_8009B7FC) */
-    /* 0x230 */ u8 env[0x570];          /* time-of-day light presets (read by fn_8001B968), fog, shadow */
-} StageDef;                             /* size 0x7A0 */
-GAME_STATIC_ASSERT(assert_sizeof_StageDef, sizeof(StageDef) == 0x7A0);
-
-/* Static table of battle arenas, 20 entries at 0x8015B230 (.rodata, 0x990 bytes each); fn_800A592C(arena). */
-typedef struct ArenaDef {
-    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the arena index also selects Model/BATTLE%02d.MRG (fn_8009B7FC) */
-    /* 0x230 */ u8 env[0x570];          /* lights (fn_800A402C..fn_800A4B94), fog (fn_800A4D38), shadow, camera paths */
-    /* 0x7A0 */ Vec cam_pos_a[10][3];   /* battle camera eye positions per cursor 0 position (0..9) and row (0..2), fn_800B9698 */
-    /* 0x908 */ Vec cam_pos_b[5];       /* eye positions of cursor 1 */
-    /* 0x944 */ Vec cam_pos_c[5];       /* eye positions of cursor 2 */
-    /* 0x980 */ u16 cursor_mask[3];     /* battle camera: bit n set = position n (0..9) is allowed for the cursor row (fn_800B9024, row 0..2 of BattleState.unk416[]) */
-    /* 0x986 */ u16 cursor_mask_b;      /* allowed positions 0..4 of the second cursor */
-    /* 0x988 */ u16 cursor_mask_c;      /* allowed positions 0..4 of the third cursor */
-    /* 0x98A */ u16 pad98A;
-    /* 0x98C */ f32 cam_max;            /* upper limit of the camera offsets of BattleState.cam (fn_800B8DD8) */
-} ArenaDef;                             /* size 0x990 */
-GAME_STATIC_ASSERT(assert_sizeof_ArenaDef, sizeof(ArenaDef) == 0x990);
+/* ModelPlacement, StageDef and ArenaDef (the static stage and arena tables) are in game/scene_def.h. */
 
 /*
  * Model slot API (src/game/model.c, the whole unit, 0x80094F68-0x8009C110). Every function

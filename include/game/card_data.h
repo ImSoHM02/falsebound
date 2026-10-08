@@ -19,6 +19,7 @@
 #include <game/card.h>
 #include <game/marshal.h>
 #include <game/save.h>
+#include <game/scene_def.h>
 
 /* Players: GameData.player is side 0, GameData.opponent side 1. */
 #define SIDE_PLAYER 0
@@ -46,8 +47,8 @@ GAME_STATIC_ASSERT(assert_sizeof_BattleSetup, sizeof(BattleSetup) == 0x13);
  * translation units of their own that follow this one, which is why the functions here reach them through
  * their own symbols.
  */
-extern const u32 lbl_8015B230[];                  /* ArenaDef[20], 0x990 bytes each (fn_800A592C); layout not recovered */
-extern const u32 lbl_80167170[];                  /* stage records, 0x7A0 bytes each (fn_800A5900); layout not recovered */
+extern const ArenaDef lbl_8015B230[ARENA_DEF_COUNT];         /* 0x990 bytes each (fn_800A592C) */
+extern const StageTable lbl_80167170;                       /* 27 stages of 0x7A0 bytes (fn_800A5900) and three empty records */
 extern const MonsterDef lbl_80175540[MONSTER_COUNT];
 extern const MarshalDef lbl_80177F9E[MARSHAL_COUNT];
 extern const u16 lbl_801781D8[100];               /* experience needed per level */
@@ -93,8 +94,8 @@ f32 fn_800A571C(int id);
 /* 0x800A5828: size of a monster (three u16 / 10) into out; 0 for a bad id. */
 int fn_800A5828(int id, f32* out);
 const MonsterDef* fn_800A58D4(int id);
-const u8* fn_800A5900(int id);
-const u8* fn_800A592C(int id);
+const StageDef* fn_800A5900(int id);
+const ArenaDef* fn_800A592C(int id);
 
 int fn_800A5958(int with_exp, const MarshalDef* def, const MarshalRec* rec, MarshalStats* out);
 int fn_800A5A08(u16 exp, const MarshalDef* def, MarshalRec* rec);
