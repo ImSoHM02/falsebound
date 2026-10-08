@@ -19,7 +19,7 @@
 /* @text 0x23FC fn_53_23FC (size 0x950) */
 #include "effect/lib/funnel/fx_funnel_rings2_r1.inc" /* @text 0x2D4C */
 /* @text 0x2F78 fn_53_2F78 (size 0x490) */
-/* @text 0x3408 fn_53_3408 (size 0x1CC) */
+#include "effect/lib/funnel/fx_funnel_mesh_r1.inc" /* @text 0x3408 */
 /* @text 0x35D4 fn_53_35D4 (size 0x590) */
 #include "effect/lib/funnel/fx_funnel_line_r1.inc" /* @text 0x3B64 */
 /* @text 0x3DBC fn_53_3DBC (size 0x34C) */
