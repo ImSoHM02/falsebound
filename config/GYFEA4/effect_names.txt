@@ -31,3 +31,4 @@ b018 fn_68_3F0C fx_wave_ring wave/fx_wave_ring.inc
 b018 fn_68_2790 fx_wave_rings16 wave/fx_wave_rings16.inc
 b018 fn_68_2DE4 fx_wave_fields wave/fx_wave_fields.inc
 b018 fn_68_33E0 fx_wave_helices wave/fx_wave_helices.inc
+b000 fn_51_325C fx_funnel_mesh funnel/fx_funnel_mesh.inc

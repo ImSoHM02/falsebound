@@ -23,6 +23,7 @@
 #include <effect/imports.h>
 #include <game/effect.h>
 #include <game/asset_path.h>
+#include <effect/lib/fxfunnel.h>
 #include <effect/lib/fxwave.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
@@ -399,6 +400,9 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
 /* init */
 static s32 fx_collect_targets(FxTargets* w);
+
+/* funnel */
+static void fx_funnel_mesh(s32 unused, FxFnWork* w, FxFnScratch* s);
 
 /* billboard */
 /*

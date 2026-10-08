@@ -22,7 +22,7 @@
 /* @text 0x2378 fn_164_2378 (size 0x8E0) */
 /* @text 0x2C58 fn_164_2C58 (size 0x22C) */
 /* @text 0x2E84 fn_164_2E84 (size 0x41C) */
-/* @text 0x32A0 fn_164_32A0 (size 0x1CC) */
+#include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x32A0 */
 /* @text 0x346C fn_164_346C (size 0x5AC) */
 /* @text 0x3A18 fn_164_3A18 (size 0x258) */
 /* @text 0x3C70 fn_164_3C70 (size 0x368) */
