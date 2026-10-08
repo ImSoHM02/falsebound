@@ -16,7 +16,7 @@
 /* @text 0x1C14 fn_54_1C14 (size 0x2C0) */
 /* @text 0x1ED4 fn_54_1ED4 (size 0x648) */
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x251C */
-/* @text 0x27A4 fn_54_27A4 (size 0x3C8) */
+#include "effect/lib/ring/fx_pairs128_draw_r1.inc" /* @text 0x27A4 */
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2B6C */
 /* @text 0x2D6C fn_54_2D6C (size 0x6E4) */
 #include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x3450 */
