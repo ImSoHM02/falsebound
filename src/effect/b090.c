@@ -22,3 +22,318 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xAE8) */
+
+/*
+ * The state of effect b090 (a burst, two ribbons, discs, two beams, two strips and sixteen tails
+ * that fly out of two points beside the second target, turned toward the first, with a light),
+ * in the slot's work area. It is an image of nothing on disc: the module lays it out itself
+ * (0x32B4 bytes, cleared when the effect starts).
+ */
+typedef struct B090Work {
+    /* 0x0000 */ s32 frame;
+    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
+    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x000C */ f32 scale;
+    /* 0x0010 */ GameTexBuf* tex0;
+    /* 0x0014 */ GameTexBuf* tex1;
+    /* 0x0018 */ GameTexBuf* tex2;
+    /* 0x001C */ GameTexBuf* tex3;
+    /* 0x0020 */ FxHist hist[40];
+    /* 0x02A0 */ FxRibbon2 ribbon[2];
+    /* 0x0330 */ FxDisc discs[3];
+    /* 0x03F0 */ u8 pad3f0[0x550 - 0x3F0];
+    /* 0x0550 */ FxBeam beams[2];
+    /* 0x05D8 */ FxStrip strips[2];
+    /* 0x0648 */ FxMote motes[100];
+    /* 0x1A98 */ FxTail2 tails[16];
+    /* 0x1E98 */ FxBurst burst;
+    /* 0x3190 */ FxLight light;
+    /* 0x31B4 */ u8 noise[256];
+} B090Work;
+
+s32 _unresolved(B090Work* w, s32 cmd)
+{
+    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
+    static const GXColor c_beam0 = { 0xB0, 0x00, 0x40, 0x00 };
+    static const GXColor c_beam1 = { 0xC0, 0xC0, 0xC0, 0x40 };
+    static const GXColor c_disc0a = { 0x80, 0x10, 0x40, 0x20 };
+    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static const GXColor c_strip = { 0x80, 0x20, 0x60, 0x80 };
+    static const GXColor c_tail_a = { 0x90, 0x40, 0x40, 0x80 };
+    static const GXColor c_tail_b = { 0x90, 0x40, 0x40, 0x60 };
+    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xFF };
+    static const GXColor c_light = { 0xFF, 0x60, 0x80, 0xFF };
+    GfxOT* ot;
+    Vec tv;
+    Vec v;
+    Vec va;
+    Vec pts[2];
+    Vec rv;
+    Vec* p;
+    Mtx m;
+    GXColor col;
+    f32 dx;
+    f32 dz;
+    f32 len;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 tick;
+    s32 slot;
+    u8 dly;
+    u8* np;
+
+    ot = fn_800A1998();
+    if (cmd == -2 || cmd == -3) {
+        return 5;
+    }
+    if (cmd >= 0) {
+        memset(w, 0, sizeof(B090Work));
+        w->target = fn_800A8684();
+        w->source = fn_800A86A4();
+        fn_800AD120(w->target, &tv);
+        if (tv.z >= 0.0f) {
+            w->scale = -1.0f;
+        } else {
+            w->scale = 1.0f;
+        }
+        np = w->noise;
+        for (i = 0; i < 256; i++) {
+            *np = (rand() >> 4) & 0xFF;
+            np++;
+        }
+        w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
+        w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 7);
+        w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+        w->tex3 = (GameTexBuf*)fn_8008FC84(4, 0, 0x19);
+        fn_800ACEB0(w->target, 0, 0x1C);
+        fn_800ACEB0(w->target, 1, 0x1F);
+        fn_800ACEB0(w->target, 2, 0x4B);
+        fn_800ACEB0(w->target, 3, 0x4E);
+        w->burst.mode = fn_8009E22C(3);
+        w->burst.target = w->target;
+        w->burst.side = w->scale;
+        w->burst.trigger[0] = 0x5B;
+        w->burst.kind[0] = 2;
+        w->burst.trigger[1] = 0x3C;
+        w->burst.trigger[2] = 0x3E;
+        w->burst.trigger[3] = 0x41;
+        w->burst.kind[3] = 1;
+        w->burst.kind[2] = 1;
+        w->burst.kind[1] = 1;
+        return 0;
+    }
+    w->frame++;
+    switch (w->frame) {
+    case 0x53:
+        for (j = 0; j < 2; j++) {
+            slot = fx_find_free_ribbon2(w->ribbon, 2);
+            if (slot >= 0) {
+                FxRibbon2* rb = &w->ribbon[slot];
+
+                rb->life_max = 0x18;
+                rb->life = 0x18;
+                rb->delay = 0;
+                rb->flags = 1;
+                rb->tex = w->tex0;
+                rb->hist = w->hist;
+                rb->hist_count = 0x28;
+                rb->n = 8;
+                rb->attach[0] = j * 2 + 1;
+                rb->attach[1] = j * 2;
+                rb->handle = w->target;
+                rb->width = 1.0f;
+                rb->color_a.g = 0x50;
+                rb->color_a.r = 0x50;
+                rb->color_a.b = 0x80;
+                rb->color_a.a = 0x60;
+                rb->color_b.r = 0x80;
+                rb->color_b.g = 0;
+                rb->color_b.b = 0;
+                rb->color_b.a = 0;
+                for (i = 0; i < rb->n + 1; i++) {
+                    rb->ring[1][i] = -1;
+                    rb->ring[0][i] = -1;
+                }
+            }
+        }
+        break;
+    case 0x5E:
+        fn_800AD180(w->source, &v);
+        fn_800AD120(w->target, &va);
+        dx = v.x - va.x;
+        dz = v.z - va.z;
+        len = fx_sqrtf(dx * dx + dz * dz);
+        rv.x = fx_atan2(len, 0.0f);
+        rv.y = fx_atan2(dx, dz);
+        rv.z = 0.0f;
+        fn_800A28F4(m, &rv);
+        pts[1].z = 0.0f;
+        pts[1].y = 0.0f;
+        pts[0].z = 0.0f;
+        pts[0].y = 0.0f;
+        pts[0].x = 6.0f;
+        pts[1].x = -6.0f;
+        PSMTXMultVec(m, &pts[0], &pts[0]);
+        PSMTXMultVec(m, &pts[1], &pts[1]);
+        p = pts;
+        pts[0].x += v.x;
+        pts[0].y += 12.0f;
+        pts[0].z += v.z;
+        pts[1].x += v.x;
+        pts[1].y += 12.0f;
+        pts[1].z += v.z;
+        for (j = 0; j < 2; j++) {
+            slot = fx_find_free_beam(w->beams, 2);
+            if (slot >= 0) {
+                w->beams[slot].life_max = 0x18;
+                w->beams[slot].life = 0x18;
+                w->beams[slot].delay = 0;
+                w->beams[slot].flags = 4;
+                w->beams[slot].c0 = c_beam0;
+                w->beams[slot].c1 = c_beam1;
+                w->beams[slot].nseg = 0x50;
+                w->beams[slot].seed = (u8)(rand() >> 4);
+                w->beams[slot].table = w->noise;
+                w->beams[slot].scale = 1.89999998f;
+                w->beams[slot].half = 0.5f;
+                w->beams[slot].zscale = 0.5f;
+                w->beams[slot].pos = *p;
+                if (j != 0) {
+                    w->beams[slot].drot.y = 0.0174532924f;
+                } else {
+                    w->beams[slot].drot.y = -0.0174532924f;
+                }
+            }
+            slot = fx_find_free_disc(w->discs, 3);
+            if (slot >= 0) {
+                w->discs[slot].life_max = 0x1A;
+                w->discs[slot].life = 0x1A;
+                w->discs[slot].delay = 0;
+                w->discs[slot].flags = 0x80;
+                w->discs[slot].nseg = 9;
+                w->discs[slot].c1 = c_disc0a;
+                w->discs[slot].c2 = c_disc0b;
+                w->discs[slot].radius = 3.0f;
+                w->discs[slot].width = 2.0f;
+                w->discs[slot].dradius = 0.5f;
+                w->discs[slot].pos = *p;
+            }
+            slot = fx_find_free_strip(w->strips, 2);
+            if (slot >= 0) {
+                w->strips[slot].life_max = 0x1A;
+                w->strips[slot].life = 0x1A;
+                w->strips[slot].delay = 0;
+                w->strips[slot].flags = 0;
+                w->strips[slot].tex = w->tex2;
+                w->strips[slot].variant = 0xB;
+                w->strips[slot].nseg = 0x2D;
+                w->strips[slot].seed = (rand() >> 4) & 0xFF;
+                w->strips[slot].table = w->noise;
+                w->strips[slot].color = c_strip;
+                w->strips[slot].scale_b = 3.0f;
+                w->strips[slot].half = 0.300000012f;
+                w->strips[slot].scale_a = 2.20000005f;
+                w->strips[slot].pos = *p;
+            }
+            dly = 0;
+            for (k = 0; k < 8; k++) {
+                slot = fx_find_free_tail2(w->tails, 16);
+                if (slot >= 0) {
+                    w->tails[slot].life_max = 0x16;
+                    w->tails[slot].life = 0x16;
+                    w->tails[slot].delay = dly;
+                    w->tails[slot].flags = 2;
+                    w->tails[slot].tex = w->tex2;
+                    w->tails[slot].variant = 3;
+                    w->tails[slot].nseg = 0x23;
+                    w->tails[slot].seed = (rand() >> 4) & 0xFF;
+                    w->tails[slot].table = w->noise;
+                    w->tails[slot].scale = 0.899999976f;
+                    w->tails[slot].zscale = 3.5f;
+                    w->tails[slot].length = 1.0f;
+                    w->tails[slot].dlength = 0.0f;
+                    w->tails[slot].fade = 8;
+                    w->tails[slot].color_a = c_tail_a;
+                    w->tails[slot].color_b = c_tail_b;
+                    w->tails[slot].pos = *p;
+                    w->tails[slot].pos.y = w->tails[slot].pos.y + (6.0f - (f32)(k * 3));
+                }
+                dly++;
+            }
+            p++;
+        }
+        fn_800AD180(w->source, &v);
+        v.y = 12.0f;
+        slot = fx_find_free_disc(w->discs, 3);
+        if (slot >= 0) {
+            w->discs[slot].life_max = 8;
+            w->discs[slot].life = 8;
+            w->discs[slot].delay = 0;
+            w->discs[slot].flags = 0x80;
+            w->discs[slot].nseg = 9;
+            w->discs[slot].c1 = c_disc1a;
+            w->discs[slot].c2 = c_disc1b;
+            w->discs[slot].radius = 45.0f;
+            w->discs[slot].width = 0.0f;
+            w->discs[slot].dradius = 0.0f;
+            w->discs[slot].pos = v;
+        }
+        w->light.life_max = 0x1E;
+        w->light.life = 0x1E;
+        w->light.delay = 0;
+        w->light.flags = 0;
+        w->light.ref_br = 0.99000001f;
+        w->light.ref_dist = 3.5f;
+        w->light.color = c_light;
+        w->light.pos = v;
+        break;
+    case 0x8C:
+        return 5;
+    }
+    if (w->light.life == 0) {
+        tick = 0;
+    } else if (w->light.delay != 0) {
+        w->light.delay--;
+        tick = 0;
+    } else {
+        w->light.life--;
+        tick = 1;
+    }
+    if (tick != 0) {
+        if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
+            fn_800A4B94(3);
+            fn_800A36B0(3);
+        } else {
+            if (w->light.flags & 2) {
+                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
+            }
+            if (w->light.life < 8) {
+                col.r = (w->light.color.r >> 3) * w->light.life;
+                col.g = (w->light.color.g >> 3) * w->light.life;
+                col.b = (w->light.color.b >> 3) * w->light.life;
+            } else {
+                col = w->light.color;
+            }
+            {
+                HSD_LightPointDesc desc = desc_tpl;
+                HSD_LightPointDesc desc2;
+
+                desc.ref_br = w->light.ref_br;
+                desc.ref_dist = w->light.ref_dist;
+                desc2 = desc;
+                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
+            }
+            fn_800A3740(3);
+        }
+    }
+    fx_burst_step(&w->burst, ot, w->frame);
+    fx_splines_step(w->ribbon, ot, 2);
+    fx_discs_step(w->discs, ot, 3);
+    fx_beams_step(w->beams, ot, 2);
+    fx_strips_step(w->strips, ot, 2);
+    fx_motes_step(w->motes, ot, 100);
+    fx_tails2_step(w->tails, ot, 16);
+    return w->frame == 0x5E;
+}
