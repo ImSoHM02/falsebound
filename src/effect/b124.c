@@ -16,7 +16,7 @@
 /* @text 0x1D40 fn_126_1D40 (size 0x554) */
 /* @text 0x2294 fn_126_2294 (size 0x244) */
 #include "effect/lib/ring/fx_pairs128_place_r2.inc" /* @text 0x24D8 */
-/* @text 0x2760 fn_126_2760 (size 0x3C8) */
+#include "effect/lib/ring/fx_pairs128_draw_r4.inc" /* @text 0x2760 */
 /* @text 0x2B28 fn_126_2B28 (size 0x220) */
 /* @text 0x2D48 fn_126_2D48 (size 0x6E4) */
 /* @text 0x342C fn_126_342C (size 0x300) */
