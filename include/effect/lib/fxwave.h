@@ -20,14 +20,19 @@ typedef struct FxWaveWork {
     /* 0x010 */ s32 age;
     /* 0x014 */ Vec center;
     /* 0x020 */ s32 frame;
-    /* 0x024 */ u8 pad24[0x38 - 0x24];
+    /* 0x024 */ u8 pad24[0x34 - 0x24];
+    /* 0x034 */ s32 mode;        /* shape of the rings (fx_wave_rings16_pts): 0..3 */
     /* 0x038 */ s32 active[16];   /* 1 = source e is live (fx_wave_fields) */
     /* 0x078 */ u8 pad78[0x1F8 - 0x78];
     /* 0x1F8 */ s32 life16[16];   /* > 0: ring e is drawn by fx_wave_fields_draw */
-    /* 0x238 */ u8 pad238[0x244 - 0x238];
+    /* 0x238 */ u8 pad238[4];
+    /* 0x23C */ s32 step;        /* progress step between the points of a ring */
+    /* 0x240 */ u8 pad240[4];
     /* 0x244 */ f32 line_w;      /* half width of the lines of fx_wave_rings16_draw */
     /* 0x248 */ f32 line_k;      /* factor of the outer band */
-    /* 0x24C */ u8 pad24c[0x260 - 0x24C];
+    /* 0x24C */ f32 rr;          /* radius factor of the offset of each point */
+    /* 0x250 */ f32 amp_r;       /* radius factor of the ring */
+    /* 0x254 */ u8 pad254[0x260 - 0x254];
     /* 0x260 */ GXColor col0;    /* colour of the first end of the band, a = alpha */
     /* 0x264 */ GXColor col1;
     /* 0x268 */ Vec v268[16];     /* copied from the scratch records by fx_wave_rings16 */
@@ -149,7 +154,9 @@ typedef struct FxWaveHost230 {
 
 typedef struct FxWaveScratch {
     /* 0x0000 */ struct {
-        u8 pad0[0x34];
+        u8 pad0[0x24];
+        f32 k24;
+        u8 pad28[0x34 - 0x28];
         Vec v34;
         u8 pad40[0xCC - 0x40];
     } rec[16];
