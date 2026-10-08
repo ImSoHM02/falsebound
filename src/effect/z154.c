@@ -23,7 +23,7 @@
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x3060 */
 /* @text 0x32B8 fn_34_32B8 (size 0x34C) */
 /* @text 0x3604 fn_34_3604 (size 0x230) */
-/* @text 0x3834 fn_34_3834 (size 0x3A0) */
+#include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x3834 */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3BD4 */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DF4 */
 /* @text 0x4120 fn_34_4120 (size 0x358) */
