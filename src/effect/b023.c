@@ -17,7 +17,7 @@
 /* @text 0x2190 fn_73_2190 (size 0x2DC) */
 /* @text 0x246C fn_73_246C (size 0x5A8) */
 #include "effect/lib/orb/fx_model8_mtx_r2.inc" /* @text 0x2A14 */
-/* @text 0x2D3C fn_73_2D3C (size 0x370) */
+#include "effect/lib/orb/fx_model8_draw_r1.inc" /* @text 0x2D3C */
 /* @text 0x30AC fn_73_30AC (size 0x210) */
 /* @text 0x32BC fn_73_32BC (size 0x3B0) */
 /* @text 0x366C fn_73_366C (size 0x324) */
