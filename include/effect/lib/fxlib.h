@@ -641,7 +641,7 @@ typedef struct FxCamShake {
 typedef struct FxLoop {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;
-    /* 0x02 */ u8 pad2;
+    /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x40: no fade-out */
     /* 0x04 */ GXColor color_a; /* inner vertices */
     /* 0x08 */ GXColor color_b; /* outer vertices */
@@ -753,6 +753,18 @@ typedef struct FxTailGen {
     /* 0x63 */ u8 pad63;
     /* 0x64 */ s32 handle;    /* battle model mask */
 } FxTailGen; /* size 0x68 */
+
+static inline s16 fx_find_free_loop(FxLoop* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 static inline s16 fx_find_free_disc(FxDisc* p, s32 n)
 {
