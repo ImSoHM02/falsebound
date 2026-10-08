@@ -20,7 +20,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1D94 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1FF4 */
 /* @text 0x2370 fn_163_2370 (size 0x8E0) */
-/* @text 0x2C50 fn_163_2C50 (size 0x22C) */
+#include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C50 */
 /* @text 0x2E7C fn_163_2E7C (size 0x41C) */
 #include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x3298 */
 /* @text 0x3464 fn_163_3464 (size 0x5AC) */

@@ -20,7 +20,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1B98 */
 /* @text 0x1F14 fn_158_1F14 (size 0x420) */
 /* @text 0x2334 fn_158_2334 (size 0x8E0) */
-/* @text 0x2C14 fn_158_2C14 (size 0x22C) */
+#include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C14 */
 /* @text 0x2E40 fn_158_2E40 (size 0x41C) */
 #include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x325C */
 /* @text 0x3428 fn_158_3428 (size 0x5AC) */

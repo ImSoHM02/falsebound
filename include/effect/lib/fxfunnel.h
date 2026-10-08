@@ -52,4 +52,37 @@ typedef struct FxFnScratch {
     /* 0x1088 */ u8 pad1088[0x1000];
 } FxFnScratch;
 
+typedef struct FxFnRingsWork {
+    /* 0x00 */ u8 pad0[0x50];
+    /* 0x50 */ s32 frame;
+    /* 0x54 */ u8 pad54[0x5C - 0x54];
+    /* 0x5C */ f32 kodd;
+    /* 0x60 */ u8 pad60[0x7C - 0x60];
+    /* 0x7C */ s32 t7c;
+    /* 0x80 */ u8 pad80[4];
+    /* 0x84 */ s32 t84;
+    /* 0x88 */ u8 pad88[4];
+    /* 0x8C */ s32 m[2];
+    /* 0x94 */ u8 pad94[4];
+    /* 0x98 */ f32 k[2][2];
+    /* 0xA8 */ u8 pada8[3];
+    /* 0xAB */ u8 alpha_a;
+    /* 0xAC */ u8 padac[3];
+    /* 0xAF */ u8 alpha_b;
+    /* 0xB0 */ s32 fade;
+    /* 0xB4 */ u8 padb4[4];
+    /* 0xB8 */ s32 phase;
+} FxFnRingsWork;
+
+typedef struct FxFnRingsScratch {
+    /* 0x000 */ u8 pad0[0xC];
+    /* 0x00C */ f32 unit;
+    /* 0x010 */ u8 pad10[0x1C - 0x10];
+    /* 0x01C */ Vec stage[2];
+    /* 0x034 */ f32 sin_tab[2][2][17];
+    /* 0x144 */ f32 cos_tab[2][2][17];
+    /* 0x254 */ u8 alpha[2][2];
+} FxFnRingsScratch;
+
+
 #endif /* EFFECT_LIB_FXFUNNEL_H */
