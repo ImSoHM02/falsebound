@@ -21,7 +21,7 @@
 #include "effect/lib/funnel/fx_fnscreen_draw_r3.inc" /* @text 0x31FC */
 #include "effect/lib/funnel/fx_orbit64b_place_r4.inc" /* @text 0x3564 */
 /* @text 0x39B8 fn_30_39B8 (size 0x39C) */
-/* @text 0x3D54 fn_30_3D54 (size 0x150) */
+#include "effect/lib/ring/fx_band2b_place_r1.inc" /* @text 0x3D54 */
 /* @text 0x3EA4 fn_30_3EA4 (size 0x384) */
 /* @text 0x4228 fn_30_4228 (size 0x434) */
 /* @text 0x465C fn_30_465C (size 0x5A8) */
