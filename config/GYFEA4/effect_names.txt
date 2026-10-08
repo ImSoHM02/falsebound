@@ -190,3 +190,14 @@ b032 fn_82_2C98 fx_model8_draw orb/fx_model8_draw.inc
 b032 fn_82_3250 fx_swarm128_draw part/fx_swarm128_draw.inc
 b000 fn_51_5F30 fx_orbit64_place funnel/fx_orbit64_place.inc
 b032 fn_82_367C fx_orbit64b_place funnel/fx_orbit64b_place.inc
+b000 fn_51_4764 fx_lattice5_draw funnel/fx_lattice5_draw.inc
+b000 fn_51_3C2C fx_fnline_draw funnel/fx_fnline_draw.inc
+b000 fn_51_2E40 fx_rings2_draw funnel/fx_rings2_draw.inc
+b000 fn_51_62C0 fx_orbit64_draw funnel/fx_orbit64_draw.inc
+b032 fn_82_3AD0 fx_orbit64b_draw funnel/fx_orbit64b_draw.inc
+b000 fn_51_68E0 fx_swarm128f_draw funnel/fx_swarm128f_draw.inc
+b000 fn_51_3428 fx_fnband_draw funnel/fx_fnband_draw.inc
+b000 fn_51_41A4 fx_fnhelix_draw funnel/fx_fnhelix_draw.inc
+b000 fn_51_53F8 fx_fnscreen_draw funnel/fx_fnscreen_draw.inc
+b000 fn_51_50D0 fx_fnmodel8_mtx funnel/fx_fnmodel8_mtx.inc
+b000 fn_51_5A1C fx_swarm40_draw funnel/fx_swarm40_draw.inc

@@ -18,24 +18,24 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x2000 */
 /* @text 0x237C fn_154_237C (size 0x8E0) */
 #include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C5C */
-/* @text 0x2E88 fn_154_2E88 (size 0x41C) */
+#include "effect/lib/funnel/fx_rings2_draw.inc" /* @text 0x2E88 */
 #include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x32A4 */
-/* @text 0x3470 fn_154_3470 (size 0x5AC) */
+#include "effect/lib/funnel/fx_fnband_draw.inc" /* @text 0x3470 */
 #include "effect/lib/funnel/fx_funnel_line.inc" /* @text 0x3A1C */
-/* @text 0x3C74 fn_154_3C74 (size 0x368) */
+#include "effect/lib/funnel/fx_fnline_draw.inc" /* @text 0x3C74 */
 #include "effect/lib/funnel/fx_funnel_helix2.inc" /* @text 0x3FDC */
-/* @text 0x41EC fn_154_41EC (size 0x3A0) */
+#include "effect/lib/funnel/fx_fnhelix_draw.inc" /* @text 0x41EC */
 #include "effect/lib/funnel/fx_funnel_lattice.inc" /* @text 0x458C */
-/* @text 0x47AC fn_154_47AC (size 0x32C) */
+#include "effect/lib/funnel/fx_lattice5_draw.inc" /* @text 0x47AC */
 /* @text 0x4AD8 fn_154_4AD8 (size 0x640) */
-/* @text 0x5118 fn_154_5118 (size 0x328) */
-/* @text 0x5440 fn_154_5440 (size 0x368) */
+#include "effect/lib/funnel/fx_fnmodel8_mtx.inc" /* @text 0x5118 */
+#include "effect/lib/funnel/fx_fnscreen_draw.inc" /* @text 0x5440 */
 #include "effect/lib/funnel/fx_funnel_orbs40.inc" /* @text 0x57A8 */
-/* @text 0x5A64 fn_154_5A64 (size 0x514) */
+#include "effect/lib/funnel/fx_swarm40_draw.inc" /* @text 0x5A64 */
 #include "effect/lib/funnel/fx_orbit64_place.inc" /* @text 0x5F78 */
-/* @text 0x6308 fn_154_6308 (size 0x3BC) */
+#include "effect/lib/funnel/fx_orbit64_draw.inc" /* @text 0x6308 */
 #include "effect/lib/funnel/fx_funnel_orbs.inc" /* @text 0x66C4 */
-/* @text 0x6928 fn_154_6928 (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128f_draw.inc" /* @text 0x6928 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x410) */

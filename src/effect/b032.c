@@ -21,7 +21,7 @@
 #include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x3008 */
 #include "effect/lib/part/fx_swarm128_draw.inc" /* @text 0x3250 */
 #include "effect/lib/funnel/fx_orbit64b_place.inc" /* @text 0x367C */
-/* @text 0x3AD0 fn_82_3AD0 (size 0x3BC) */
+#include "effect/lib/funnel/fx_orbit64b_draw.inc" /* @text 0x3AD0 */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E8C */
 #include "effect/lib/orb/fx_helix64_draw.inc" /* @text 0x4098 */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x43AC */
