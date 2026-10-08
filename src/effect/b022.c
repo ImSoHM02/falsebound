@@ -25,7 +25,7 @@
 /* @text 0x3908 fn_72_3908 (size 0x1C4) */
 /* @text 0x3ACC fn_72_3ACC (size 0x39C) */
 /* @text 0x3E68 fn_72_3E68 (size 0x24C) */
-/* @text 0x40B4 fn_72_40B4 (size 0x32C) */
+#include "effect/lib/funnel/fx_lattice5_draw_r2.inc" /* @text 0x40B4 */
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x43E0 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4578 */
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4734 */
