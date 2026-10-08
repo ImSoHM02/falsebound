@@ -14,7 +14,7 @@
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x1A58 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x20C0 */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x2634 */
-/* @text 0x2C98 fn_195_2C98 (size 0x6EC) */
+#include "effect/lib/spline/fx_splines_step.inc" /* @text 0x2C98 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x3384 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3BB0 */
 /* @text 0x4128 fn_195_4128 (size 0x61C) */

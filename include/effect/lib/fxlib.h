@@ -441,6 +441,47 @@ typedef struct FxSpline {
     /* 0x68 */ Vec out[42];
 } FxSpline;
 
+/* Record of the shared history table of the ribbon effects (16 bytes, life 0 = free). */
+typedef struct FxHist {
+    u8 life;
+    u8 zero;
+    u8 life2;
+    u8 pad3;
+    Vec pos;
+} FxHist;
+
+static inline s16 fx_find_free_hist(FxHist* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Pool entry of the spline ribbon effects (0x48 bytes), see src/effect/lib/spline. */
+typedef struct FxRibbon2 {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x01: draw every quad twice */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ FxHist* hist; /* shared history table (read from the first entry only) */
+    /* 0x0C */ s16 ring[2][9]; /* history indices of side A and B, newest first, -1 = none */
+    /* 0x30 */ u8 hist_count;
+    /* 0x31 */ u8 n;           /* ring length */
+    /* 0x32 */ u8 mode;        /* 1: side A is the mean of attach[0] and attach[1], B is attach[2] */
+    /* 0x33 */ u8 attach[3];
+    /* 0x36 */ u8 pad36[2];
+    /* 0x38 */ s32 handle;
+    /* 0x3C */ f32 width;
+    /* 0x40 */ GXColor color_a;
+    /* 0x44 */ GXColor color_b;
+} FxRibbon2; /* size 0x48 */
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -504,6 +545,7 @@ static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s);
 
 /* spline */
 static s32 fx_spline3(FxSpline* sp);
+static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count);
 
 /* billboard */
 /*
