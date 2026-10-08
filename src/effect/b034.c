@@ -24,7 +24,7 @@
 /* @text 0x3A94 fn_84_3A94 (size 0x3BC) */
 /* @text 0x3E50 fn_84_3E50 (size 0x20C) */
 /* @text 0x405C fn_84_405C (size 0x314) */
-/* @text 0x4370 fx_wave_pair (size 0x150) */
+#include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4370 */
 /* @text 0x44C0 fn_84_44C0 (size 0x3C0) */
 /* @text 0x4880 fn_84_4880 (size 0x26C) */
 /* @text 0x4AEC fn_84_4AEC (size 0x42C) */

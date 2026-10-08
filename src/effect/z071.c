@@ -21,7 +21,7 @@
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2D88 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2F30 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x32C8 */
-/* @text 0x3444 fn_22_3444 (size 0x304) */
+#include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x3444 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 fn_22_30 (size 0x130) */

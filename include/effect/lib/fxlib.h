@@ -137,15 +137,19 @@ typedef struct FxRing {
  * +0x330 of the work area, variant B the ring at +0x0.
  */
 typedef struct FxOrbWorkA {
-    /* 0x000 */ u8 pad0[0x18];
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0xC];
+    /* 0x014 */ s32 frame;
     /* 0x018 */ Vec center;
     /* 0x024 */ u8 pad24[0x354 - 0x24];
     /* 0x354 */ s32 prog[128];
-    /* 0x554 */ u8 pad554[0x664 - 0x554];
+    /* 0x554 */ u8 pad554[0x660 - 0x554];
+    /* 0x660 */ s32 spin;
     /* 0x664 */ f32 radius;
     /* 0x668 */ f32 wobble;
     /* 0x66C */ f32 height;
-    /* 0x670 */ u8 pad670[3];
+    /* 0x670 */ u8 color[3];
     /* 0x673 */ u8 alpha;
 } FxOrbWorkA;
 
@@ -581,6 +585,7 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count);
 static void fx_orbs_place_a(s32 unused, FxOrbWorkA* w, FxOrbScratchA* s);
 static void fx_orbs_place_b(s32 unused, FxOrbWorkB* w, FxOrbScratchB* s);
 static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc);
+static void fx_orbs_draw_a(FxOrbView* view3d, FxOrbWorkA* w, FxOrbScratchA* sc);
 
 /* trail */
 static void fx_trails_place(s32 unused, FxTrailWork* w, FxTrailScratch* s);

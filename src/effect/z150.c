@@ -33,7 +33,7 @@
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x58E0 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5A88 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x5E20 */
-/* @text 0x5F9C fn_32_5F9C (size 0x304) */
+#include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x5F9C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 fn_32_40 (size 0x13C) */
