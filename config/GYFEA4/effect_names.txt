@@ -417,3 +417,4 @@ b115 fn_118_2BA0 fx_motes96_place ring/fx_motes96_place.inc
 b035 fn_85_280C fx_motes128e_place ring/fx_motes128e_place.inc
 z270 fn_44_2344 fx_motes128e_place_r1 ring/fx_motes128e_place_r1.inc
 b123 fn_125_5C14 fx_motes96_place_r1 ring/fx_motes96_place_r1.inc
+b037 fn_87_35C fx_swirl_init swirl/fx_swirl_init.inc

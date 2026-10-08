@@ -16,24 +16,24 @@
 
 typedef struct FxSwirlWork {
     /* 0x000 */ GameTexBuf* tex0;
-    /* 0x004 */ u8 pad4[4];
+    /* 0x004 */ GameTexBuf* tex1;
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padc[0x14 - 0xC];
     /* 0x014 */ Vec center;
     /* 0x020 */ s32 k20;           /* frame counter */
     /* 0x024 */ s32 stage;         /* 4: rings, 5: all, 0xFFFF: closing, 0x10000: done */
     /* 0x028 */ s32 autop;         /* < 0: the stage follows the frame counter */
-    /* 0x02C */ u8 pad2c[4];
+    /* 0x02C */ f32 k2c;
     /* 0x030 */ s32 fade;
     /* 0x034 */ f32 zmin;          /* quads nearer than this are not drawn */
     /* 0x038 */ f32 zmax;         /* the largest depth drawn by the cylinders */
     /* 0x03C */ f32 zoff;
     /* 0x040 */ s32 phase;
     /* 0x044 */ s32 rate_cyl;
-    /* 0x048 */ u8 pad48[0x4C - 0x48];
+    /* 0x048 */ f32 k48;
     /* 0x04C */ f32 cr;            /* radius of the cylinders */
     /* 0x050 */ f32 wob;           /* wobble of the radius */
-    /* 0x054 */ u8 pad54[4];
+    /* 0x054 */ f32 k54;
     /* 0x058 */ s32 k58;
     /* 0x05C */ s16 su;           /* texture scroll of the cylinders per frame (u, v) */
     /* 0x05E */ s16 sv;
@@ -47,20 +47,22 @@ typedef struct FxSwirlWork {
     /* 0x074 */ s32 progB[32];
     /* 0x0F4 */ s32 rate_b;
     /* 0x0F8 */ f32 kb[4];
-    /* 0x108 */ u8 pad108[0x114 - 0x108];
+    /* 0x108 */ s16 tb[6];
     /* 0x114 */ u8 colB[4];
     /* 0x118 */ s32 progC[16];
     /* 0x158 */ s32 doneC[16];
     /* 0x198 */ s32 rate_c;
     /* 0x19C */ f32 kc[6];
-    /* 0x1B4 */ u8 pad1b4[0x1C0 - 0x1B4];
+    /* 0x1B4 */ s16 tc[6];
     /* 0x1C0 */ u8 colC[3];
     /* 0x1C3 */ u8 amaxC;
     /* 0x1C4 */ f32 zoffA;
     /* 0x1C8 */ s32 progA[48];
     /* 0x288 */ s32 rate_a;
     /* 0x28C */ f32 ka[4];
-    /* 0x29C */ u8 pad29c[0x2B0 - 0x29C];
+    /* 0x29C */ f32 f29c;
+    /* 0x2A0 */ f32 f2a0;
+    /* 0x2A4 */ s16 ts[6];
     /* 0x2B0 */ u8 colA[4];
     /* 0x2B4 */ s32 light_lv;
     /* 0x2B8 */ s32 light_slot;
