@@ -166,3 +166,69 @@ Each is a property of the shared body, so it shows in every module that includes
   `wave/fx_wave_table_v.inc` with the module's own `FxWaveTblWork`/`FxWaveTblScratch` typedefs (defined in the module source
   before the include). Check the field offsets in `modcmp.py` before sharing a wave body with a new module.
 - `fx_funnel_orbs40` used the library `fabs` (a call the original does not have); now `__fabs`, the intrinsic.
+
+## Findings of the second C run (2026-10-09)
+
+### The effect modules were probably compiled with `-inline deferred`, not `auto`
+
+Evidence: every draw body that calls `fx_strip_quad` has the call in the original (a `bl` to the module's own
+`fx_strip_quad`, which sits first in `.text` after the entry points), but under the current `-inline auto` our build
+inlines the 0x260-byte function into every caller (`fx_orbit64c_draw` 0x568 bytes against the original 0x384;
+`cmpmode.py` scores: `fx_orbit64c_draw` 695 differing words under `auto`, 156 under `deferred`; `fx_helix64b_draw` 566 to 146;
+`fx_wave_ring_draw` 566 to 156; `fx_wave_helices_draw` 571 to 212). With `-inline deferred` the explicit
+`static inline` helpers (`fx_find_free_*`, `fx_atan2`, `fx_sqrtf`, `fx_type_hidden`) are still inlined and the
+undeclared-`inline` functions are not, which is exactly the original's mix. No other function got worse in the modules
+tried (b008, b018, b039, z310, ...). `.rodata` pooling was identical in both modes on b018 and b039 (`data_check`).
+
+The caller passes the two points by value (`Vec a, Vec b`: the original copies each into a stack temp and passes its
+address, a per-call-site copy), so `fx_strip_quad` now takes `Vec a, Vec b` and the bodies call
+`fx_strip_quad(out, pc, cur, zr, wa, wb)` with the two transformed points.
+
+**Not applied to `configure.py` (outside the brief).** One line: `cflags_effect = [..., "-inline deferred", ...]`.
+It breaks the one linked module, `z310`, because `deferred` emits functions in reverse source order
+(`z310.rel` hash mismatch), so applying it needs `module_bodies.py --init/--sync` to write the sources in reverse
+(address-descending) order, or a per-module flag. All numbers in this section were measured with the flag edited
+locally.
+
+### Codegen lessons
+
+- **Register numbers follow declaration order**: the first declared local gets the highest callee-saved register
+  (GPR and FPR), the same rule as for stack slots. `fx_motes128b_place` went from 34 to 1 differing words by declaring
+  `i, q` before the three angle seeds. `tools`: `hill.py` (adjacent-swap hill climb over the declaration block) and
+  `permdecl2.py` (all permutations) in `build/cw/worker_tools/effect_modules/`.
+- **A loop that CW unrolls by 8 with a `ctr` loop and no entry guard** needs an unsigned counter and the multiply done
+  in unsigned arithmetic: `u32 u; for (u = 0; u < 128; u++) w->p[u] = ((s32)(u * -0x4000)) / 128;` (b020 `fx_trail_init`,
+  z030 `fx_dual128_init` 10 words from 172). A signed `i` adds a guard (`cmpwi; bge`), `((s32)u * K)` negates the
+  accumulator in the wrong place.
+- `fabs` of a product that is converted to `f32` only after a later call: keep the `fabs` result in an `f64` local
+  (`f64 fa = __fabs(...)`; `(f32)fa` at the use), otherwise `frsp` is scheduled before the call.
+- `0.0f * x` and `1.0f * x` are folded; to keep the multiplies (b025 `fx_disc33_place`) put the factors in locals
+  (`f32 zero = 0.0f; f32 one = 1.0f;`), they then live in FPRs like the original's.
+- An early-computed result idiom: `ret = w->tex ? 0 : 5;` right after the texture load (before the other stores) is how
+  the trail init gets `neg/or/srawi/andc` in front of the loop.
+- CW puts the call result second in a commutative multiply regardless of source order (`sin(q) * k` and `k * sin(q)`
+  compile the same); the original has the call result first in places, a one-word difference that stayed open.
+- **Open puzzle, 9 words**: `fx_helix64b_place`, `fx_sphere64_place` and the other "sphere shell" bodies have an
+  unfolded `cmpwi rN, 0` on a register loaded with 0 (`sel = 0; if (sel == 0)` in the original); every spelling tried
+  (`sel` local, literal `0 == 0`, inline helper with a constant argument, loop `for (sel = 0; sel < 1; ...)`) either
+  folds it or changes the layout. The written bodies drop the never-taken branch.
+- **Open puzzle**: in draws with two `fn_800A2768` calls per iteration the original keeps `&tmp` in a register across the
+  loop and reads it through the register (`lwz 0(r27)`), and the stack has two holes (0x14 and 0x8 bytes) our locals
+  do not produce; the instructions are otherwise the same (`fx_orbit64c_draw` 156 differing words, size 4 bytes off).
+
+### Shared source for siblings: macros and `retarget.py`
+
+Many functions are the same code in modules whose work areas sit at other offsets or whose constants differ (the
+class hash tells them apart). Two ways to cover them without writing each one:
+
+- **Template with macros** (`lib/trail/fx_trail_init.inc`, `lib/init/fx_collect_targets_k.inc`): the module source
+  defines `FXTI_*` / `FXCT_*` macros and includes the template under its `@text` marker; used by nine wave-ring
+  modules (trail init) and four `z261/z273/z071/z097` modules (target collection). `build/scratch`-style generators
+  (`gen_trail.py`, `gen_ct.py` in the worker tools) read the values from `m2cp.py`.
+- **`retarget.py`** (worker tools): takes a function with C in a shared `.inc` and a function of the same instruction
+  shape, aligns the two m2c drafts line by line, derives the offset/constant map, rewrites the `.inc` (work and scratch
+  typedefs regenerated from the used fields with the mapped offsets and array sizes, literals mapped, types and function
+  renamed), registers it for the target's class and builds. `batch_retarget.py` does this for every shape cluster that
+  has C on one side (`shapes.py`/`sibs.py` count them: 246 functions in 143 classes had a shape sibling with C).
+  Values that map two ways (small numbers) are not touched; check the remaining differences with `modcmp.py` and
+  `equiv_check.py` (a retargeted body is as close to its target as the source body is to its own).
