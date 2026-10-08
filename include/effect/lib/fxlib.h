@@ -199,17 +199,24 @@ typedef struct FxOrbScratchB {
  * area they read, FxTrailScratch the per-frame scratch.
  */
 typedef struct FxTrailWork {
-    /* 0x000 */ u8 pad0[4];
+    /* 0x000 */ GameTexBuf* tex;
     /* 0x004 */ Vec center;
-    /* 0x010 */ u8 pad10[0x1C - 0x10];
-    /* 0x01C */ s32 prog[128];
-    /* 0x21C */ u8 pad21c[0x324 - 0x21C];
+    /* 0x010 */ s32 tick;         /* frames since the start */
+    /* 0x014 */ s32 mode;         /* 0xFFFF: trails stop at the end of their path, else they wrap */
+    /* 0x018 */ u8 pad18[4];
+    /* 0x01C */ s32 prog[128];    /* path progress of each trail */
+    /* 0x21C */ s16 laps[128];    /* how often each trail reached the end */
+    /* 0x31C */ s32 base;
+    /* 0x320 */ s32 speed;
     /* 0x324 */ f32 radius;
-    /* 0x328 */ u8 pad328[0x330 - 0x328];
+    /* 0x328 */ f32 width;        /* ribbon half width */
+    /* 0x32C */ u8 pad32c[4];
     /* 0x330 */ s32 step;
     /* 0x334 */ f32 height;
-    /* 0x338 */ u8 pad338[0x347 - 0x338];
+    /* 0x338 */ u8 pad338[0x344 - 0x338];
+    /* 0x344 */ u8 col_a[3];      /* colour at the start of the trail */
     /* 0x347 */ u8 alpha;
+    /* 0x348 */ u8 col_b[3];      /* colour at the end */
 } FxTrailWork;
 
 typedef struct FxTrailScratch {
@@ -588,7 +595,22 @@ static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc);
 static void fx_orbs_draw_a(FxOrbView* view3d, FxOrbWorkA* w, FxOrbScratchA* sc);
 
 /* trail */
-static void fx_trails_place(s32 unused, FxTrailWork* w, FxTrailScratch* s);
+/* The part of the effect's own work area the trail steps read: the point the trails follow (+0x38). */
+typedef struct FxTrailHost {
+    u8 pad0[0x38];
+    Vec pos;
+    u8 pad44[0x230 - 0x44];
+    Mtx view;
+} FxTrailHost;
+
+/* Four points (the corners of a ribbon segment). */
+typedef struct FxVec4 {
+    Vec v[4];
+} FxVec4;
+
+static void fx_trails_place(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s);
+static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s);
+static void fx_trails_step(FxTrailHost* host, s32 unused, FxTrailWork* w);
 
 /* wave */
 static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);

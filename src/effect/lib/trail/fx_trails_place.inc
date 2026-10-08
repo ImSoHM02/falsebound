@@ -7,7 +7,7 @@
  * advance by fixed steps per trail. live[e][k] is 0 for a point that has
  * reached the end of its path.
  */
-static void fx_trails_place(s32 unused, FxTrailWork* w, FxTrailScratch* s)
+static void fx_trails_place(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s)
 {
     s32 a;
     s32 b;

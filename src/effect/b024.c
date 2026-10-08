@@ -28,9 +28,9 @@
 /* @text 0x40AC fn_74_40AC (size 0x314) */
 #include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x43C0 */
 /* @text 0x4584 fn_74_4584 (size 0x30C) */
-/* @text 0x4890 fn_74_4890 (size 0x198) */
+#include "effect/lib/trail/fx_trails_step.inc" /* @text 0x4890 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4A28 */
-/* @text 0x4BE4 fn_74_4BE4 (size 0x5C8) */
+#include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4BE4 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3E0) */

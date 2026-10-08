@@ -29,9 +29,9 @@
 /* @text 0x432C fn_18_432C (size 0x314) */
 /* @text 0x4640 fn_18_4640 (size 0x1C4) */
 /* @text 0x4804 fn_18_4804 (size 0x30C) */
-/* @text 0x4B10 fn_18_4B10 (size 0x198) */
+#include "effect/lib/trail/fx_trails_step.inc" /* @text 0x4B10 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4CA8 */
-/* @text 0x4E64 fn_18_4E64 (size 0x5C8) */
+#include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4E64 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 fn_18_30 (size 0x130) */
