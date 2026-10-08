@@ -7,9 +7,6 @@
  * unless flag 0x40 is set; flags bits 4..5 rotate the corners.
  * `ot` is the ordering table, `count` the pool size.
  */
-extern f64 sin(f64);
-extern f64 cos(f64);
-
 static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
 {
     struct {

@@ -18,4 +18,4 @@
 /* @text 0x3394 fn_198_3394 (size 0x82C) */
 /* @text 0x3BC0 fn_198_3BC0 (size 0x578) */
 /* @text 0x4138 fn_198_4138 (size 0x61C) */
-/* @text 0x4754 fn_198_4754 (size 0x51C) */
+#include "effect/lib/strip/fx_strips_step.inc" /* @text 0x4754 */

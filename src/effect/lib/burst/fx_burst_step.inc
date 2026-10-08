@@ -8,9 +8,6 @@
  * speeds. Afterwards both pools (100 sprites, 9 rings) are stepped and
  * drawn. Returns 0 for hidden sprite types, else 1.
  */
-extern f64 sin(f64);
-extern f64 cos(f64);
-
 static const struct {
     GXColor a;
     GXColor b;

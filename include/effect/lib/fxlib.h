@@ -18,6 +18,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <math.h>
 #include <stdlib.h>
 #include <effect/imports.h>
 #include <game/asset_path.h>
@@ -27,6 +28,8 @@
 #include <game/light.h>
 #include <game/model.h>
 #include <game/unit_8009C110.h>
+#include <game/unit_800A99F4.h>
+#include <game/math.h>
 
 /* A vertex of the textured quads that the library builds: colour, texture coordinate, position (0x18 bytes). */
 typedef struct FxVtx {
@@ -216,6 +219,22 @@ static inline s16 fx_find_free_ring(FxRing* p, s16 n)
     return -1;
 }
 
+extern f64 atan2(f64 y, f64 x);
+extern f64 sin(f64 x);
+extern f64 cos(f64 x);
+
+/* atan2(y, x) with the x == 0 case handled (+-pi/2): the body of fn_800A2B58, inlined into the library bodies. */
+static inline f32 fx_atan2(f32 y, f32 x)
+{
+    if (x == 0.0f) {
+        if (y >= 0.0f) {
+            return 1.5707964f;
+        }
+        return -1.5707964f;
+    }
+    return (f32)atan2(y, x);
+}
+
 /* Effect variants 14 and above 16 draw nothing. */
 static inline int fx_type_hidden(u8 type)
 {
@@ -238,6 +257,26 @@ typedef struct FxBurst {
     /* 0x40 */ FxSprite sprites[100];
     /* 0xFE0 */ FxRing rings[9];
 } FxBurst;
+
+/* Pool entry of the strip effects (0x38 bytes), see src/effect/lib/strip. */
+typedef struct FxStrip {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: no screen-copy flag, 0x40: no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ u8 nseg;
+    /* 0x09 */ u8 seed;  /* start index into the segment table */
+    /* 0x0A */ u8 pad_a;
+    /* 0x0B */ u8 variant; /* 0 = whole texture, 1..14 = atlas cell */
+    /* 0x0C */ u8* table;  /* 6 bytes per segment */
+    /* 0x10 */ f32 scale_a;
+    /* 0x14 */ f32 scale_b;
+    /* 0x18 */ f32 half;
+    /* 0x1C */ GXColor color;
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec rot;
+} FxStrip; /* size 0x38 */
 
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
@@ -265,6 +304,9 @@ static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);
 
 /* burst */
 static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame);
+
+/* strip */
+static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count);
 
 /* billboard */
 /*

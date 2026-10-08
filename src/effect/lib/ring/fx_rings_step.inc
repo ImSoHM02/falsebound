@@ -6,9 +6,6 @@
  * round the ring in steps of du. It fades out over its last 8 frames unless
  * flag 0x40 is set; flag 0x01 turns the prim's screen-copy flag (0x40000) on.
  */
-extern f64 sin(f64);
-extern f64 cos(f64);
-
 static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
 {
     FxQuadT q;

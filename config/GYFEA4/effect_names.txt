@@ -21,3 +21,4 @@ b001 fn_52_3DC4 fx_orbs_draw orb/fx_orbs_draw.inc
 b018 fn_68_4A64 fx_trails_place trail/fx_trails_place.inc
 b018 fn_68_3A14 fx_wave_table wave/fx_wave_table.inc
 b039 fn_172_2708 fx_burst_step burst/fx_burst_step.inc
+b039 fn_172_49CC fx_strips_step strip/fx_strips_step.inc

@@ -4,37 +4,28 @@
  * of the strip on screen; the corners are then offset perpendicular to it by
  * half the width, at the depth of the point.
  */
-extern f64 atan2(f64, f64);
-f32 fn_800A99F4(s32 angle);
-
 static f32 fx_strip_quad(Vec* out, Vec* a, Vec* b, f32* zrange, f32 wa, f32 wb)
 {
-    Vec d, pa, pb;
-    f32 sa, sb, ang, s, c, dx, dy;
+    Vec d;
+    Vec pa;
+    Vec pb;
+    f32 sa;
+    f32 sb;
+    f32 ang;
+    f32 s;
+    f32 c;
     s32 t;
 
     sa = 633.0f / -a->z;
     sb = 633.0f / -b->z;
-    pa.x = a->x * sa;
-    pa.y = a->y * sa;
-    pb.x = b->x * sb;
-    pb.y = b->y * sb;
-    pa.x /= 640.0f;
-    pa.y /= 480.0f;
-    pb.x /= 640.0f;
-    pb.y /= 480.0f;
+    pa.x = a->x * sa / 640.0f;
+    pa.y = a->y * sa / 480.0f;
     pa.z = a->z;
+    pb.x = b->x * sb / 640.0f;
+    pb.y = b->y * sb / 480.0f;
     pb.z = b->z;
     PSVECSubtract(&pa, &pb, &d);
-    if (d.y == 0.0f) {
-        if (d.x >= 0.0f) {
-            ang = 1.5707964f;
-        } else {
-            ang = -1.5707964f;
-        }
-    } else {
-        ang = atan2(d.x, d.y);
-    }
+    ang = fx_atan2(d.x, d.y);
     t = (s32)(32768.0f * ang / 3.1415927f) + 0x4000;
     s = fn_800A99F4(t);
     c = fn_800A99F4(t + 0x4000);
