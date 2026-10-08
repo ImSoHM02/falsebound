@@ -1047,6 +1047,46 @@ static void fx_trails_place(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s
 static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s);
 static void fx_trails_step(FxTrailHost* host, s32 unused, FxTrailWork* w);
 
+/*
+ * The particle swarm effects (src/effect/lib/part): 256 particles that circle round `center` while their
+ * progress runs from 0 to 0x4000 (and, in wrap mode, start over). FxPartWork is the part of the work area
+ * the three bodies use, FxPartScratch the per-frame scratch.
+ */
+typedef struct FxPartWork {
+    /* 0x000 */ GameTexBuf* tex;
+    /* 0x004 */ Vec center;
+    /* 0x010 */ u8 pad10[0x28 - 0x10];
+    /* 0x028 */ s32 prog[256];
+    /* 0x428 */ s16 laps[256];
+    /* 0x628 */ Vec out[256];       /* the particle positions of the last frame */
+    /* 0x1228 */ s32 mode;          /* 0xFFFF: the particles stop at the end, else they wrap; 0x10000 when all stopped */
+    /* 0x122C */ u8 pad122c[4];
+    /* 0x1230 */ s32 tick;
+    /* 0x1234 */ u8 pad1234[4];
+    /* 0x1238 */ s32 base;
+    /* 0x123C */ s32 rate;
+    /* 0x1240 */ s32 spin;
+    /* 0x1244 */ s32 spin2;
+    /* 0x1248 */ f32 radius;
+    /* 0x124C */ f32 hgt;
+    /* 0x1250 */ f32 scale;
+    /* 0x1254 */ f32 k1254;
+    /* 0x1258 */ f32 k1258;
+    /* 0x125C */ u8 col[3];
+    /* 0x125F */ u8 amax;
+    /* 0x1260 */ u8 alpha[256];
+} FxPartWork;
+
+typedef struct FxPartScratch {
+    /* 0x000 */ Vec pos[256];
+    /* 0xC00 */ f32 size[256];
+    /* 0x1000 */ s32 live[256];
+} FxPartScratch;
+
+static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s);
+static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s);
+static void fx_part_step(FxWaveHost230* host, s32 unused, FxPartWork* w);
+
 /* wave */
 static void fx_wave_table(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_shape(void* unused, FxWaveWork* w, FxWaveScratch* s);

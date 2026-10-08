@@ -142,3 +142,6 @@ b018 fn_68_458 fx_wave_init wave/fx_wave_init.inc
 b073 fn_95_2820 fx_orbs_step orb/fx_orbs_step.inc
 z163 fn_35_38 fx_collect_targets_v init/fx_collect_targets_v.inc
 b037 fn_87_AFC fx_quad_screen_uv2 prim/fx_quad_screen_uv2.inc
+b007 fn_58_4D20 fx_part_place part/fx_part_place.inc
+b007 fn_58_5118 fx_part_draw part/fx_part_draw.inc
+b007 fn_58_4C1C fx_part_step part/fx_part_step.inc
