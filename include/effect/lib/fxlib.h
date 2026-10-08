@@ -827,6 +827,35 @@ typedef struct FxHalo {
     /* 0x14 */ Vec pos;
 } FxHalo; /* size 0x20 */
 
+/*
+ * Pool entry of the growing, turning square effects (0x24 bytes), see
+ * src/effect/lib/debris/fx_spinquads_step.inc.
+ */
+typedef struct FxSpinQuad {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 texture repeated 2x2, 0x40 no fade, bits 4..5 corner rotation */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color;
+    /* 0x0C */ f32 r;
+    /* 0x10 */ f32 dr;
+    /* 0x14 */ f32 dang; /* degrees per frame of age */
+    /* 0x18 */ Vec pos;
+} FxSpinQuad; /* size 0x24 */
+
+static inline s16 fx_find_free_spinquad(FxSpinQuad* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static inline s16 fx_find_free_halo(FxHalo* p, s32 n)
 {
     s16 i = 0;
@@ -1032,6 +1061,9 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count);
 
 /* halo */
 static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count);
+
+/* spinquad */
+static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count);
 
 /* loop */
 static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);

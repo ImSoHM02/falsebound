@@ -16,7 +16,7 @@
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x3394 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x3A80 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x42AC */
-/* @text 0x4824 fn_176_4824 (size 0x5B0) */
+#include "effect/lib/debris/fx_spinquads_step.inc" /* @text 0x4824 */
 /* @text 0x4DD4 fn_176_4DD4 (size 0xA38) */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x580C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
