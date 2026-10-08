@@ -19,7 +19,7 @@
 #include "effect/lib/orb/fx_model8_mtx_r3.inc" /* @text 0x2B3C */
 /* @text 0x2E64 fn_77_2E64 (size 0x368) */
 /* @text 0x31CC fn_77_31CC (size 0x248) */
-/* @text 0x3414 fn_77_3414 (size 0x42C) */
+#include "effect/lib/part/fx_swarm128_draw_r2.inc" /* @text 0x3414 */
 /* @text 0x3840 fn_77_3840 (size 0x454) */
 /* @text 0x3C94 fn_77_3C94 (size 0x39C) */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x4030 */
