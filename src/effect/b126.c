@@ -21,7 +21,7 @@
 /* @text 0x2C5C fn_128_2C5C (size 0x6E4) */
 /* @text 0x3340 fn_128_3340 (size 0x300) */
 /* @text 0x3640 fn_128_3640 (size 0x350) */
-/* @text 0x3990 fn_128_3990 (size 0x134) */
+#include "effect/lib/misc/fx_streaks_place.inc" /* @text 0x3990 */
 /* @text 0x3AC4 fn_128_3AC4 (size 0x40C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

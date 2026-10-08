@@ -169,3 +169,7 @@ b046 fn_93_3BCC fx_rite_h_draw rite/fx_rite_h_draw.inc
 b046 fn_93_F80 fx_rite_update rite/fx_rite_update.inc
 b027 fn_77_4030 fx_helix64_place orb/fx_helix64_place.inc
 b027 fn_77_22C8 fx_disc_tables_place orb/fx_disc_tables_place.inc
+b008 fn_59_2418 fx_band2_place ring/fx_band2_place.inc
+b008 fn_59_3848 fx_halo33_place ring/fx_halo33_place.inc
+z064 fn_19_28B0 fx_grid9_place funnel/fx_grid9_place.inc
+b115 fn_118_3AF4 fx_streaks_place misc/fx_streaks_place.inc

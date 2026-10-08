@@ -19,7 +19,7 @@
 /* @text 0x1AF8 fn_36_1AF8 (size 0xA74) */
 /* @text 0x256C fn_36_256C (size 0x22C) */
 /* @text 0x2798 fn_36_2798 (size 0x41C) */
-/* @text 0x2BB4 fn_36_2BB4 (size 0x1CC) */
+#include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x2BB4 */
 /* @text 0x2D80 fn_36_2D80 (size 0x5AC) */
 /* @text 0x332C fn_36_332C (size 0x258) */
 /* @text 0x3584 fn_36_3584 (size 0x384) */

@@ -18,7 +18,7 @@
 /* @text 0x17B0 fn_20_17B0 (size 0xA74) */
 /* @text 0x2224 fn_20_2224 (size 0x22C) */
 /* @text 0x2450 fn_20_2450 (size 0x460) */
-/* @text 0x28B0 fn_20_28B0 (size 0x1CC) */
+#include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x28B0 */
 /* @text 0x2A7C fn_20_2A7C (size 0x590) */
 /* @text 0x300C fn_20_300C (size 0x258) */
 /* @text 0x3264 fn_20_3264 (size 0x34C) */

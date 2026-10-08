@@ -19,7 +19,7 @@
 /* @text 0x1AAC fn_39_1AAC (size 0xA74) */
 /* @text 0x2520 fn_39_2520 (size 0x22C) */
 /* @text 0x274C fn_39_274C (size 0x41C) */
-/* @text 0x2B68 fn_39_2B68 (size 0x1CC) */
+#include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x2B68 */
 /* @text 0x2D34 fn_39_2D34 (size 0x5AC) */
 /* @text 0x32E0 fn_39_32E0 (size 0x258) */
 /* @text 0x3538 fn_39_3538 (size 0x384) */
