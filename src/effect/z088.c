@@ -30,7 +30,7 @@
 /* @text 0x4BB8 fn_24_4BB8 (size 0x70C) */
 #include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x52C4 */
 #include "effect/lib/funnel/fx_fnscreen_draw_r1.inc" /* @text 0x55EC */
-/* @text 0x5954 fn_24_5954 (size 0x2BC) */
+#include "effect/lib/funnel/fx_funnel_orbs40_r1.inc" /* @text 0x5954 */
 #include "effect/lib/funnel/fx_swarm40_draw_r1.inc" /* @text 0x5C10 */
 #include "effect/lib/funnel/fx_orbit64_place_r1.inc" /* @text 0x6124 */
 #include "effect/lib/funnel/fx_orbit64_draw_r1.inc" /* @text 0x64B4 */

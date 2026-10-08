@@ -326,3 +326,4 @@ b048 fn_94_3164 fx_band2_draw_r1 ring/fx_band2_draw_r1.inc
 z267 fn_42_411C fx_band2_draw_r2 ring/fx_band2_draw_r2.inc
 z164 fn_36_2D80 fx_fnband_draw_r1 funnel/fx_fnband_draw_r1.inc
 b002 fn_53_61BC fx_orbit64_place_r1 funnel/fx_orbit64_place_r1.inc
+b002 fn_53_59EC fx_funnel_orbs40_r1 funnel/fx_funnel_orbs40_r1.inc
