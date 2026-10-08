@@ -35,7 +35,7 @@
 /* @text 0x6124 fn_24_6124 (size 0x390) */
 /* @text 0x64B4 fn_24_64B4 (size 0x3BC) */
 /* @text 0x6870 fn_24_6870 (size 0x264) */
-/* @text 0x6AD4 fn_24_6AD4 (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128f_draw_r1.inc" /* @text 0x6AD4 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 fn_24_30 (size 0x14C) */

@@ -263,3 +263,4 @@ z047 fn_16_2BB8 fx_orbs_step_r1 orb/fx_orbs_step_r1.inc
 z071 fn_22_30 fx_collect_targets_r1 init/fx_collect_targets_r1.inc
 z149 fn_31_30 fx_collect_targets_r2 init/fx_collect_targets_r2.inc
 z261 fn_41_30 fx_collect_targets_r3 init/fx_collect_targets_r3.inc
+b002 fn_53_6B6C fx_swarm128f_draw_r1 funnel/fx_swarm128f_draw_r1.inc
