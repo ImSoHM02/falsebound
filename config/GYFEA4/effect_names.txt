@@ -262,3 +262,4 @@ z061 fn_18_4640 fx_halo33_place_r4 ring/fx_halo33_place_r4.inc
 z047 fn_16_2BB8 fx_orbs_step_r1 orb/fx_orbs_step_r1.inc
 z071 fn_22_30 fx_collect_targets_r1 init/fx_collect_targets_r1.inc
 z149 fn_31_30 fx_collect_targets_r2 init/fx_collect_targets_r2.inc
+z261 fn_41_30 fx_collect_targets_r3 init/fx_collect_targets_r3.inc
