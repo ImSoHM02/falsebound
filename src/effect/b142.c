@@ -11,7 +11,7 @@
 
 /* @text 0x3D8 fn_142_3D8 (size 0x60C) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x9E4 */
-/* @text 0xB80 fn_142_B80 (size 0x388) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB80 */
 /* @text 0xF08 fn_142_F08 (size 0xB24) */
 /* @text 0x1A2C fn_142_1A2C (size 0x214) */
 /* @text 0x1C40 fn_142_1C40 (size 0x7A4) */

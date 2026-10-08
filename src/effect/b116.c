@@ -11,7 +11,7 @@
 
 /* @text 0x3EC fn_119_3EC (size 0x600) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x9EC */
-/* @text 0xB88 fn_119_B88 (size 0x388) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB88 */
 /* @text 0xF10 fn_119_F10 (size 0xB24) */
 /* @text 0x1A34 fn_119_1A34 (size 0x214) */
 /* @text 0x1C48 fn_119_1C48 (size 0x7A4) */

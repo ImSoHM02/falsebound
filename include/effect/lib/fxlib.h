@@ -1014,6 +1014,7 @@ static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, i
 
 /* The vertices' texture coordinates from the camera-space points p[0..3] (a screen-copy lookup), blended by t. */
 static void fx_quad_screen_uv(FxQuad* q, Vec* p, f32 t);
+static void fx_quad_screen_uv2(FxQuad* q, s32 flags, f32 t);
 
 /* sprite */
 static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count);

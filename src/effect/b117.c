@@ -12,7 +12,7 @@
 /* @text 0x46C fn_120_46C (size 0x614) */
 /* @text 0xA80 fn_120_A80 (size 0x290) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xD10 */
-/* @text 0xEAC fn_120_EAC (size 0x388) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xEAC */
 /* @text 0x1234 fn_120_1234 (size 0xB24) */
 /* @text 0x1D58 fn_120_1D58 (size 0x274) */
 /* @text 0x1FCC fn_120_1FCC (size 0x7A4) */

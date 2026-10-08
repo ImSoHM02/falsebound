@@ -11,7 +11,7 @@
 
 /* @text 0x364 fn_117_364 (size 0x604) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x968 */
-/* @text 0xB04 fn_117_B04 (size 0x388) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB04 */
 /* @text 0xE8C fn_117_E8C (size 0xB24) */
 /* @text 0x19B0 fn_117_19B0 (size 0x214) */
 /* @text 0x1BC4 fn_117_1BC4 (size 0x7A4) */

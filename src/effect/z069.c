@@ -12,7 +12,7 @@
 /* @text 0x160 _unresolved (size 0x384) */
 /* @text 0x4E4 fn_21_4E4 (size 0x1F8) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x6DC */
-/* @text 0x878 fn_21_878 (size 0x388) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0x878 */
 /* @text 0xC00 fn_21_C00 (size 0x810) */
 /* @text 0x1410 fn_21_1410 (size 0x9E4) */
 /* @text 0x1DF4 fn_21_1DF4 (size 0x490) */
