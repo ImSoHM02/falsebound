@@ -39,8 +39,8 @@ static s32 fx_collect_targets_2_r1(FxTargets* w)
         j++;
     }
     w->nb = j;
-    fn_80095844(w->a[0], 0, 0x13);
-    fn_80095844(w->a[0], 1, 0x13);
+    fn_80095844(w->a[0], 0, 0x54);
+    fn_80095844(w->a[0], 1, 0x23);
     q = (s32*)w;
     j = 0;
     while (j < w->nb) {
