@@ -14,7 +14,7 @@ Two values are reserved: `0xBB` (`MONSTER_NONE`, "empty slot") and `0xFF` (empty
   `0xB1..0xBA` are model-only entries: `0xB4..0xB6` are the second forms of the three monsters `0xA1..0xA3` (summon,
   effect.c:6562-6566, and the roster alias in card_data.c:27), `0xB8..0xBA` are the three title models (card numbers
   0x37A/0x37B/0x37C, unit_800CCF1C.c:40); all ten draw the pictures of `0xA1..0xA3` (card numbers 0x372..0x37C are remapped
-  to 0x360..0x362, asset_path.c:330-358). The purpose of `0xB1..0xB3` and `0xB7` is not established. Every stored id is a `u8` (`Formation`, `ArmySlotMonster`,
+  to 0x360..0x362, asset_path.c:330-358). All ten are variants of the three Egyptian God monsters `0xA1..0xA3` (Obelisk the Tormentor, Slifer the Sky Dragon, The Winged Dragon of Ra): their name messages (`id + 0xB7`) decode to Obelisk/Slifer/Ra for `0xB1..0xB3`, `0xB4..0xB6` and `0xB8..0xBA`, and to Ra for `0xB7`; what distinguishes `0xB1..0xB3` and `0xB7` (a third form, Ra's other mode?) is not established. None of them is arena scenery (arena and stage scenery comes from `Model/BATTLE%02d.MRG`/`LOCAL%02d.MRG` through the placements of `scene_def.h`, not from monster ids). Every stored id is a `u8` (`Formation`, `ArmySlotMonster`,
   `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the picture registry key, script operands of opcodes 36 and 41).
   **Hard limit with 8-bit ids: 68 new ids (`0xBB..0xFE`), and only if `MONSTER_NONE` moves from `0xBB` to `0xFF` on the PC
   build. More needs 16-bit ids (section 7.4).**
