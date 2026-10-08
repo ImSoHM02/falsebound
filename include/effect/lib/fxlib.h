@@ -382,6 +382,7 @@ static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_shape(s32 unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16(s32 unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_fields(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_helices(s32 unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s);
 
 /* burst */

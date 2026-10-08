@@ -23,7 +23,7 @@
 /* @text 0x29C8 fn_80_29C8 (size 0x428) */
 #include "effect/lib/wave/fx_wave_fields.inc" /* @text 0x2DF0 */
 /* @text 0x30B8 fn_80_30B8 (size 0x334) */
-/* @text 0x33EC fn_80_33EC (size 0x2D8) */
+#include "effect/lib/wave/fx_wave_helices.inc" /* @text 0x33EC */
 /* @text 0x36C4 fn_80_36C4 (size 0x35C) */
 #include "effect/lib/wave/fx_wave_table.inc" /* @text 0x3A20 */
 /* @text 0x3B34 fn_80_3B34 (size 0x3E4) */

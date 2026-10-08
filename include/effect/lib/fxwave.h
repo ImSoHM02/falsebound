@@ -45,7 +45,17 @@ typedef struct FxWaveWork {
     /* 0x578 */ u8 al578[16];
     /* 0x588 */ s32 phase588;     /* angle offset used on odd frames */
     /* 0x58C */ s32 prog58c[16];
-    /* 0x5CC */ u8 pad5cc[0x834 - 0x5CC];
+    /* 0x5CC */ u8 pad5cc[4];
+    /* 0x5D0 */ Vec pos5d0[16];   /* positions copied from the live scratch records (fx_wave_helices) */
+    /* 0x690 */ s32 n16[16];      /* progress of each helix */
+    /* 0x6D0 */ u8 pad6d0[4];
+    /* 0x6D4 */ s16 mark[16];
+    /* 0x6F4 */ s32 spin16;
+    /* 0x6F8 */ u8 pad6f8[0x704 - 0x6F8];
+    /* 0x704 */ f32 amp16[16];
+    /* 0x744 */ u8 pad744[0x831 - 0x744];
+    /* 0x831 */ u8 alpha31;
+    /* 0x832 */ u8 pad832[2];
     /* 0x834 */ Vec center2;      /* copy of center, made by fx_wave_table */
     /* 0x840 */ f32 radius0;
     /* 0x844 */ f32 radius1;
@@ -82,7 +92,9 @@ typedef struct FxWaveScratch {
     /* 0x1E14 */ f32 shape_sin[16][2][33];
     /* 0x2E94 */ f32 shape_cos[16][2][33];
     /* 0x3F14 */ u8 shape_alpha16[16];
-    /* 0x3F24 */ u8 pad3f24[0x5774 - 0x3F24];
+    /* 0x3F24 */ Vec helix[16][32];
+    /* 0x5724 */ u8 pad5724[0x5764 - 0x5724];
+    /* 0x5764 */ u8 helix_alpha[16];
     /* 0x5774 */ f32 sin_tab[2][17];
     /* 0x57FC */ f32 cos_tab[2][17];
     /* 0x5884 */ Vec origin;
