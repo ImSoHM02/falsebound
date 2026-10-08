@@ -18,7 +18,7 @@
 /* @text 0x1FFC fn_85_1FFC (size 0x278) */
 /* @text 0x2274 fn_85_2274 (size 0x598) */
 /* @text 0x280C fn_85_280C (size 0x240) */
-/* @text 0x2A4C fn_85_2A4C (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128g_draw.inc" /* @text 0x2A4C */
 /* @text 0x2E78 fn_85_2E78 (size 0x454) */
 /* @text 0x32CC fn_85_32CC (size 0x3BC) */
 #include "effect/lib/ring/fx_band2b_place.inc" /* @text 0x3688 */

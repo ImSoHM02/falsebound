@@ -25,3 +25,7 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 fn_26_30 (size 0x130) */
+
+#define FXCT_NAME fn_26_30
+#define FXCT_FIRST 0x5C
+#include "effect/lib/init/fx_collect_targets_k.inc"
