@@ -34,7 +34,7 @@
 /* @text 0x5270 fn_19_5270 (size 0x414) */
 /* @text 0x5684 fn_19_5684 (size 0x2F0) */
 /* @text 0x5974 fn_19_5974 (size 0x290) */
-/* @text 0x5C04 fn_19_5C04 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x5C04 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5E34 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5FDC */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x6374 */

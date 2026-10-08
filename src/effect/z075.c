@@ -29,7 +29,7 @@
 /* @text 0x4AEC fn_23_4AEC (size 0x514) */
 /* @text 0x5000 fn_23_5000 (size 0x274) */
 /* @text 0x5274 fn_23_5274 (size 0x42C) */
-/* @text 0x56A0 fn_23_56A0 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x56A0 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x58D0 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5A78 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x5E10 */
