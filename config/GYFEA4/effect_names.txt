@@ -111,3 +111,12 @@ b086 fn_207_2F00 fx_tails_step tail/fx_tails_step.inc
 b138 fn_221_2148 fx_tails_step tail/fx_tails_step.inc
 b097 fn_211_5118 fx_tails_step tail/fx_tails_step.inc
 b131 fn_220_27A8 fx_tails_step tail/fx_tails_step.inc
+b095 fn_210_2EF0 fx_tails2_step tail/fx_tails2_step.inc
+b167 fn_233_1DCC fx_tails2_step tail/fx_tails2_step.inc
+b059 fn_186_1FEC fx_tails2_step tail/fx_tails2_step.inc
+b086 fn_207_36FC fx_tails2_step tail/fx_tails2_step.inc
+b053 fn_180_369C fx_tails2_step tail/fx_tails2_step.inc
+b090 fn_208_50E4 fx_tails2_step tail/fx_tails2_step.inc
+b077 fn_203_4134 fx_tails2_step tail/fx_tails2_step.inc
+b076 fn_202_3088 fx_tails2_step tail/fx_tails2_step.inc
+b074 fn_200_48A8 fx_tails2_step tail/fx_tails2_step.inc
