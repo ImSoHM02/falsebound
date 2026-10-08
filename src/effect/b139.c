@@ -10,7 +10,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x404 fn_139_404 (size 0x5C0) */
-/* @text 0x9C4 fn_139_9C4 (size 0x374) */
+#include "effect/lib/init/fx_dual128_init_p10.inc" /* @text 0x9C4 */
 /* @text 0xD38 fn_139_D38 (size 0x580) */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x12B8 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x1648 */
