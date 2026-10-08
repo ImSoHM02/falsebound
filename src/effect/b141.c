@@ -21,7 +21,7 @@
 /* @text 0x2168 fn_141_2168 (size 0x270) */
 /* @text 0x23D8 fn_141_23D8 (size 0x1EC) */
 /* @text 0x25C4 fn_141_25C4 (size 0x3A8) */
-/* @text 0x296C fn_141_296C (size 0x19C) */
+#include "effect/lib/part/fx_swarm256_place_r1.inc" /* @text 0x296C */
 #include "effect/lib/orb/fx_orbs_draw_a_r3.inc" /* @text 0x2B08 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

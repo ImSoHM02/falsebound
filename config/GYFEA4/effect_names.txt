@@ -350,3 +350,4 @@ b017 fn_67_2434 fx_rite_b_draw_r1 rite/fx_rite_b_draw_r1.inc
 b022 fn_72_1F10 fx_rite_u_draw_r1 rite/fx_rite_u_draw_r1.inc
 b023 fn_73_43CC fx_orbit64b_draw_r1 funnel/fx_orbit64b_draw_r1.inc
 b152 fn_148_2B24 fx_rite_v_place_r1 rite/fx_rite_v_place_r1.inc
+b141 fn_141_296C fx_swarm256_place_r1 part/fx_swarm256_place_r1.inc
