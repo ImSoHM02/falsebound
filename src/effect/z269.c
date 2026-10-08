@@ -1,0 +1,32 @@
+/*
+ * Effect module z269. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_43_30 (size 0x130) */
+/* @text 0x160 _unresolved (size 0x520) */
+/* @text 0x680 fn_43_680 (size 0x1F8) */
+/* @text 0x878 fn_43_878 (size 0x19C) */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xA14 */
+/* @text 0xC74 fn_43_C74 (size 0x37C) */
+/* @text 0xFF0 fn_43_FF0 (size 0x744) */
+/* @text 0x1734 fn_43_1734 (size 0x71C) */
+/* @text 0x1E50 fn_43_1E50 (size 0x39C) */
+/* @text 0x21EC fn_43_21EC (size 0x3BC) */
+/* @text 0x25A8 fn_43_25A8 (size 0x150) */
+/* @text 0x26F8 fn_43_26F8 (size 0x3EC) */
+/* @text 0x2AE4 fn_43_2AE4 (size 0x1D0) */
+/* @text 0x2CB4 fn_43_2CB4 (size 0x468) */
+/* @text 0x311C fn_43_311C (size 0x2A4) */
+/* @text 0x33C0 fn_43_33C0 (size 0x2B0) */
+/* @text 0x3670 fn_43_3670 (size 0x1B0) */
+/* @text 0x3820 fn_43_3820 (size 0x4D8) */
+/* @text 0x3CF8 fn_43_3CF8 (size 0x854) */

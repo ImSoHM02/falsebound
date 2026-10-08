@@ -1,0 +1,27 @@
+/*
+ * Effect module z149. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_31_30 (size 0x130) */
+/* @text 0x160 _unresolved (size 0x350) */
+/* @text 0x4B0 fn_31_4B0 (size 0x380) */
+/* @text 0x830 fn_31_830 (size 0x610) */
+/* @text 0xE40 fn_31_E40 (size 0x64C) */
+/* @text 0x148C fn_31_148C (size 0x334) */
+/* @text 0x17C0 fn_31_17C0 (size 0x3BC) */
+/* @text 0x1B7C fn_31_1B7C (size 0x49C) */
+/* @text 0x2018 fn_31_2018 (size 0x570) */
+/* @text 0x2588 fn_31_2588 (size 0x230) */
+/* @text 0x27B8 fn_31_27B8 (size 0x1A8) */
+/* @text 0x2960 fn_31_2960 (size 0x398) */
+/* @text 0x2CF8 fn_31_2CF8 (size 0x17C) */
+/* @text 0x2E74 fn_31_2E74 (size 0x304) */

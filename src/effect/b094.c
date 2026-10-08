@@ -1,0 +1,23 @@
+/*
+ * Effect module b094. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0xAB4) */
+/* @text 0xAE4 fn_209_AE4 (size 0x1210) */
+/* @text 0x1CF4 fn_209_1CF4 (size 0x668) */
+/* @text 0x235C fn_209_235C (size 0x574) */
+/* @text 0x28D0 fn_209_28D0 (size 0x664) */
+/* @text 0x2F34 fn_209_2F34 (size 0x6EC) */
+/* @text 0x3620 fn_209_3620 (size 0x82C) */
+/* @text 0x3E4C fn_209_3E4C (size 0x578) */
+/* @text 0x43C4 fn_209_43C4 (size 0x7FC) */
+/* @text 0x4BC0 fn_209_4BC0 (size 0x7D0) */
+/* @text 0x5390 fn_209_5390 (size 0x51C) */
+/* @text 0x58AC fn_209_58AC (size 0x4A8) */

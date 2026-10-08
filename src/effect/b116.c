@@ -1,0 +1,26 @@
+/*
+ * Effect module b116. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x3BC) */
+/* @text 0x3EC fn_119_3EC (size 0x600) */
+/* @text 0x9EC fn_119_9EC (size 0x19C) */
+/* @text 0xB88 fn_119_B88 (size 0x388) */
+/* @text 0xF10 fn_119_F10 (size 0xB24) */
+/* @text 0x1A34 fn_119_1A34 (size 0x214) */
+/* @text 0x1C48 fn_119_1C48 (size 0x7A4) */
+/* @text 0x23EC fn_119_23EC (size 0x1A4) */
+/* @text 0x2590 fn_119_2590 (size 0x40C) */
+/* @text 0x299C fn_119_299C (size 0x244) */
+/* @text 0x2BE0 fn_119_2BE0 (size 0x3FC) */
+/* @text 0x2FDC fn_119_2FDC (size 0x198) */
+/* @text 0x3174 fn_119_3174 (size 0x3D8) */

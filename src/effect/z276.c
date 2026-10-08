@@ -1,0 +1,22 @@
+/*
+ * Effect module z276. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
+/* @text 0x38 fn_47_38 (size 0x130) */
+/* @text 0x168 _unresolved (size 0x3AC) */
+/* @text 0x514 fn_47_514 (size 0xB8) */
+/* @text 0x5CC fn_47_5CC (size 0x4C4) */
+/* @text 0xA90 fn_47_A90 (size 0x4C4) */
+/* @text 0xF54 fn_47_F54 (size 0x294) */
+/* @text 0x11E8 fn_47_11E8 (size 0x538) */
+/* @text 0x1720 fn_47_1720 (size 0x28C) */
+/* @text 0x19AC fn_47_19AC (size 0x43C) */

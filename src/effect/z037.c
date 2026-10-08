@@ -1,0 +1,27 @@
+/*
+ * Effect module z037. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_13_30 (size 0x130) */
+/* @text 0x160 _unresolved (size 0x370) */
+/* @text 0x4D0 fn_13_4D0 (size 0x378) */
+/* @text 0x848 fn_13_848 (size 0x5F8) */
+/* @text 0xE40 fn_13_E40 (size 0x64C) */
+/* @text 0x148C fn_13_148C (size 0x340) */
+/* @text 0x17CC fn_13_17CC (size 0x4B4) */
+/* @text 0x1C80 fn_13_1C80 (size 0x53C) */
+/* @text 0x21BC fn_13_21BC (size 0x9A8) */
+/* @text 0x2B64 fn_13_2B64 (size 0x230) */
+/* @text 0x2D94 fn_13_2D94 (size 0x1A8) */
+/* @text 0x2F3C fn_13_2F3C (size 0x398) */
+/* @text 0x32D4 fn_13_32D4 (size 0x17C) */
+/* @text 0x3450 fn_13_3450 (size 0x304) */

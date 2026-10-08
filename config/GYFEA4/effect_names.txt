@@ -1,0 +1,13 @@
+# <module> <dtk name> <shared name> [<group>/<file>.inc]: names a body class by one of its instances.
+# `python tools/module_bodies.py --apply-names` renames every instance in config/GYFEA4/<module>/symbols.txt,
+# `--sync` / `--init` put `#include "effect/lib/<group>/<file>.inc"` into the module sources (docs/effect-lib.md).
+# Entry points keep their names (_prolog, _epilog); only their bodies are shared.
+b000 _prolog _prolog common/prolog_empty.inc
+b047 _epilog _epilog common/epilog_empty.inc
+b000 _epilog _epilog common/epilog_light3.inc
+b004 _epilog _epilog common/epilog_light34.inc
+b027 _epilog _epilog common/epilog_dbg_light3.inc
+b016 _epilog _epilog common/epilog_dbg_light34.inc
+b177 _epilog _epilog common/epilog_light3_cam.inc
+b178 _epilog _epilog common/epilog_dbg.inc
+b000 fx_strip_quad fx_strip_quad billboard/fx_strip_quad.inc

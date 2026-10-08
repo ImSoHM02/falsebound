@@ -15,7 +15,7 @@
 #         splits.txt (its own analysis: functions and the module's data labels).
 # splits  rewrites <name>/splits.txt to one unit, effect/<name>.c, that covers
 #         every section of the module (the unit the source file reproduces),
-#         and marks the module's data labels `scope:local`: dtk would otherwise
+#         and marks the module's data labels and helper functions `scope:local`: dtk would otherwise
 #         put them into the linker script's FORCEACTIVE list, and a label that
 #         the compiler does not emit under that name makes mwld warn.
 #
@@ -113,6 +113,8 @@ def cmd_splits(names: List[str]) -> None:
         for line in symbols.splitlines():
             if re.match(r"lbl_\w+ = \.\w+:0x[0-9A-Fa-f]+; // type:object", line) and "scope:" not in line:
                 line = line.replace(" size:", " scope:local size:", 1) if " size:" in line else line
+            elif re.match(r"\w+ = \.text:0x[0-9A-Fa-f]+; // type:function size:0x[0-9A-Fa-f]+$", line) and not line.startswith("_"):
+                line += " scope:local"  # the module's functions are static in the C source
             out.append(line)
         write(symbols_path, "\n".join(out) + "\n")
         print(f"{name}: unit effect/{name}.c written")

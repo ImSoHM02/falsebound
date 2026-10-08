@@ -1,0 +1,37 @@
+/*
+ * Effect module b125. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
+/* @text 0x40 _unresolved (size 0x5F8) */
+/* @text 0x638 fn_127_638 (size 0x19C) */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x7D4 */
+/* @text 0xA34 fn_127_A34 (size 0x37C) */
+/* @text 0xDB0 fn_127_DB0 (size 0xA58) */
+/* @text 0x1808 fn_127_1808 (size 0x738) */
+/* @text 0x1F40 fn_127_1F40 (size 0x2C0) */
+/* @text 0x2200 fn_127_2200 (size 0x648) */
+/* @text 0x2848 fn_127_2848 (size 0x288) */
+/* @text 0x2AD0 fn_127_2AD0 (size 0x3C8) */
+/* @text 0x2E98 fn_127_2E98 (size 0x200) */
+/* @text 0x3098 fn_127_3098 (size 0x6E4) */
+/* @text 0x377C fn_127_377C (size 0x20C) */
+/* @text 0x3988 fn_127_3988 (size 0x468) */
+/* @text 0x3DF0 fn_127_3DF0 (size 0x6A4) */
+/* @text 0x4494 fn_127_4494 (size 0x584) */
+/* @text 0x4A18 fn_127_4A18 (size 0x298) */
+/* @text 0x4CB0 fn_127_4CB0 (size 0x598) */
+/* @text 0x5248 fn_127_5248 (size 0x328) */
+/* @text 0x5570 fn_127_5570 (size 0x370) */
+/* @text 0x58E0 fn_127_58E0 (size 0x1F4) */
+/* @text 0x5AD4 fn_127_5AD4 (size 0x394) */
+/* @text 0x5E68 fn_127_5E68 (size 0x2D4) */
+/* @text 0x613C fn_127_613C (size 0x550) */

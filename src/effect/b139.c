@@ -1,0 +1,26 @@
+/*
+ * Effect module b139. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x3D4) */
+/* @text 0x404 fn_139_404 (size 0x5C0) */
+/* @text 0x9C4 fn_139_9C4 (size 0x374) */
+/* @text 0xD38 fn_139_D38 (size 0x580) */
+/* @text 0x12B8 fn_139_12B8 (size 0x390) */
+/* @text 0x1648 fn_139_1648 (size 0x3A4) */
+/* @text 0x19EC fn_139_19EC (size 0x494) */
+/* @text 0x1E80 fn_139_1E80 (size 0x4B8) */
+/* @text 0x2338 fn_139_2338 (size 0x230) */
+/* @text 0x2568 fn_139_2568 (size 0x1A8) */
+/* @text 0x2710 fn_139_2710 (size 0x398) */
+/* @text 0x2AA8 fn_139_2AA8 (size 0x17C) */
+/* @text 0x2C24 fn_139_2C24 (size 0x304) */

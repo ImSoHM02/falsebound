@@ -1,0 +1,29 @@
+/*
+ * Effect module z270. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_44_30 (size 0x130) */
+/* @text 0x160 _unresolved (size 0x3B4) */
+/* @text 0x514 fn_44_514 (size 0x1E0) */
+/* @text 0x6F4 fn_44_6F4 (size 0x19C) */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x890 */
+/* @text 0xAF0 fn_44_AF0 (size 0x37C) */
+/* @text 0xE6C fn_44_E6C (size 0x648) */
+/* @text 0x14B4 fn_44_14B4 (size 0x680) */
+/* @text 0x1B34 fn_44_1B34 (size 0x278) */
+/* @text 0x1DAC fn_44_1DAC (size 0x598) */
+/* @text 0x2344 fn_44_2344 (size 0x240) */
+/* @text 0x2584 fn_44_2584 (size 0x428) */
+/* @text 0x29AC fn_44_29AC (size 0x3E4) */
+/* @text 0x2D90 fn_44_2D90 (size 0x3B8) */
+/* @text 0x3148 fn_44_3148 (size 0x164) */
+/* @text 0x32AC fn_44_32AC (size 0x380) */

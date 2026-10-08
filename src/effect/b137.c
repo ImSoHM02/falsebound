@@ -1,0 +1,36 @@
+/*
+ * Effect module b137. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x3E0) */
+/* @text 0x410 fn_138_410 (size 0x3E8) */
+/* @text 0x7F8 fn_138_7F8 (size 0x734) */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF2C */
+/* @text 0x118C fn_138_118C (size 0x3A4) */
+/* @text 0x1530 fn_138_1530 (size 0xC30) */
+/* @text 0x2160 fn_138_2160 (size 0x424) */
+/* @text 0x2584 fn_138_2584 (size 0x788) */
+/* @text 0x2D0C fn_138_2D0C (size 0x1D8) */
+/* @text 0x2EE4 fn_138_2EE4 (size 0x410) */
+/* @text 0x32F4 fn_138_32F4 (size 0x2F8) */
+/* @text 0x35EC fn_138_35EC (size 0x334) */
+/* @text 0x3920 fn_138_3920 (size 0x2F0) */
+/* @text 0x3C10 fn_138_3C10 (size 0x364) */
+/* @text 0x3F74 fn_138_3F74 (size 0x114) */
+/* @text 0x4088 fn_138_4088 (size 0x3D0) */
+/* @text 0x4458 fn_138_4458 (size 0x1DC) */
+/* @text 0x4634 fn_138_4634 (size 0x314) */
+/* @text 0x4948 fn_138_4948 (size 0x1C4) */
+/* @text 0x4B0C fn_138_4B0C (size 0x30C) */
+/* @text 0x4E18 fn_138_4E18 (size 0x5EC) */
+/* @text 0x5404 fn_138_5404 (size 0x298) */
+/* @text 0x569C fn_138_569C (size 0x784) */

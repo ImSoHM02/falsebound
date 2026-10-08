@@ -1,0 +1,30 @@
+/*
+ * Effect module b118. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x384) */
+/* @text 0x3B4 fn_121_3B4 (size 0x610) */
+/* @text 0x9C4 fn_121_9C4 (size 0x290) */
+/* @text 0xC54 fn_121_C54 (size 0x19C) */
+/* @text 0xDF0 fn_121_DF0 (size 0x388) */
+/* @text 0x1178 fn_121_1178 (size 0xB24) */
+/* @text 0x1C9C fn_121_1C9C (size 0x214) */
+/* @text 0x1EB0 fn_121_1EB0 (size 0x7A4) */
+/* @text 0x2654 fn_121_2654 (size 0x1A4) */
+/* @text 0x27F8 fn_121_27F8 (size 0x40C) */
+/* @text 0x2C04 fn_121_2C04 (size 0x244) */
+/* @text 0x2E48 fn_121_2E48 (size 0x3FC) */
+/* @text 0x3244 fn_121_3244 (size 0x198) */
+/* @text 0x33DC fn_121_33DC (size 0x3D8) */
+/* @text 0x37B4 fn_121_37B4 (size 0x190) */
+/* @text 0x3944 fn_121_3944 (size 0x1F4) */
+/* @text 0x3B38 fn_121_3B38 (size 0x3D4) */

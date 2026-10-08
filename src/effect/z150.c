@@ -1,0 +1,39 @@
+/*
+ * Effect module z150. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
+/* @text 0x40 fn_32_40 (size 0x13C) */
+/* @text 0x17C _unresolved (size 0x420) */
+/* @text 0x59C fn_32_59C (size 0x378) */
+/* @text 0x914 fn_32_914 (size 0x560) */
+/* @text 0xE74 fn_32_E74 (size 0x598) */
+/* @text 0x140C fn_32_140C (size 0x260) */
+/* @text 0x166C fn_32_166C (size 0x438) */
+/* @text 0x1AA4 fn_32_1AA4 (size 0x474) */
+/* @text 0x1F18 fn_32_1F18 (size 0x72C) */
+/* @text 0x2644 fn_32_2644 (size 0x204) */
+/* @text 0x2848 fn_32_2848 (size 0x408) */
+/* @text 0x2C50 fn_32_2C50 (size 0x244) */
+/* @text 0x2E94 fn_32_2E94 (size 0x42C) */
+/* @text 0x32C0 fn_32_32C0 (size 0x684) */
+/* @text 0x3944 fn_32_3944 (size 0x688) */
+/* @text 0x3FCC fn_32_3FCC (size 0x35C) */
+/* @text 0x4328 fn_32_4328 (size 0x514) */
+/* @text 0x483C fn_32_483C (size 0x2C0) */
+/* @text 0x4AFC fn_32_4AFC (size 0x514) */
+/* @text 0x5010 fn_32_5010 (size 0x274) */
+/* @text 0x5284 fn_32_5284 (size 0x42C) */
+/* @text 0x56B0 fn_32_56B0 (size 0x230) */
+/* @text 0x58E0 fn_32_58E0 (size 0x1A8) */
+/* @text 0x5A88 fn_32_5A88 (size 0x398) */
+/* @text 0x5E20 fn_32_5E20 (size 0x17C) */
+/* @text 0x5F9C fn_32_5F9C (size 0x304) */

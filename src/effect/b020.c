@@ -1,0 +1,36 @@
+/*
+ * Effect module b020. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x3E0) */
+/* @text 0x410 fn_70_410 (size 0x784) */
+/* @text 0xB94 fn_70_B94 (size 0x1F8) */
+/* @text 0xD8C fn_70_D8C (size 0x404) */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1190 */
+/* @text 0x13F0 fn_70_13F0 (size 0xC00) */
+/* @text 0x1FF0 fn_70_1FF0 (size 0x30C) */
+/* @text 0x22FC fn_70_22FC (size 0x454) */
+/* @text 0x2750 fn_70_2750 (size 0x22C) */
+/* @text 0x297C fn_70_297C (size 0x428) */
+/* @text 0x2DA4 fn_70_2DA4 (size 0x2C8) */
+/* @text 0x306C fn_70_306C (size 0x334) */
+/* @text 0x33A0 fn_70_33A0 (size 0x2D8) */
+/* @text 0x3678 fn_70_3678 (size 0x35C) */
+/* @text 0x39D4 fn_70_39D4 (size 0x114) */
+/* @text 0x3AE8 fn_70_3AE8 (size 0x3E4) */
+/* @text 0x3ECC fn_70_3ECC (size 0x1DC) */
+/* @text 0x40A8 fn_70_40A8 (size 0x314) */
+/* @text 0x43BC fn_70_43BC (size 0x1C4) */
+/* @text 0x4580 fn_70_4580 (size 0x30C) */
+/* @text 0x488C fn_70_488C (size 0x198) */
+/* @text 0x4A24 fn_70_4A24 (size 0x1BC) */
+/* @text 0x4BE0 fn_70_4BE0 (size 0x5C8) */
