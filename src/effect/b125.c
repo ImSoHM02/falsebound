@@ -18,7 +18,7 @@
 /* @text 0x2200 fn_127_2200 (size 0x648) */
 /* @text 0x2848 fn_127_2848 (size 0x288) */
 /* @text 0x2AD0 fn_127_2AD0 (size 0x3C8) */
-/* @text 0x2E98 fn_127_2E98 (size 0x200) */
+#include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2E98 */
 /* @text 0x3098 fn_127_3098 (size 0x6E4) */
 /* @text 0x377C fn_127_377C (size 0x20C) */
 /* @text 0x3988 fn_127_3988 (size 0x468) */

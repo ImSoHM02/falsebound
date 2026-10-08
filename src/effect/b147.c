@@ -18,7 +18,7 @@
 /* @text 0x1B5C fn_144_1B5C (size 0x478) */
 /* @text 0x1FD4 fn_144_1FD4 (size 0x240) */
 /* @text 0x2214 fn_144_2214 (size 0x4F0) */
-/* @text 0x2704 fn_144_2704 (size 0x1E8) */
+#include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x2704 */
 /* @text 0x28EC fn_144_28EC (size 0x300) */
 /* @text 0x2BEC fn_144_2BEC (size 0x378) */
 /* @text 0x2F64 fn_144_2F64 (size 0x294) */

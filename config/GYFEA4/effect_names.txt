@@ -225,3 +225,5 @@ b004 fn_55_1DD8 fx_motes48_place ring/fx_motes48_place.inc
 b004 fn_55_3C84 fx_strips96_draw ring/fx_strips96_draw.inc
 b004 fn_55_14F4 fx_motes128_place ring/fx_motes128_place.inc
 z064 fn_19_300C fx_line9_place prim/fx_line9_place.inc
+b091 fn_104_2A28 fx_pairs192_place ring/fx_pairs192_place.inc
+b001 fn_52_2A94 fx_motes128b_place ring/fx_motes128b_place.inc

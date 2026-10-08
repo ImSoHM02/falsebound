@@ -19,7 +19,7 @@
 /* @text 0x1E80 fn_104_1E80 (size 0x478) */
 /* @text 0x22F8 fn_104_22F8 (size 0x240) */
 /* @text 0x2538 fn_104_2538 (size 0x4F0) */
-/* @text 0x2A28 fn_104_2A28 (size 0x1E8) */
+#include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x2A28 */
 /* @text 0x2C10 fn_104_2C10 (size 0x300) */
 /* @text 0x2F10 fn_104_2F10 (size 0x294) */
 /* @text 0x31A4 fn_104_31A4 (size 0x218) */
