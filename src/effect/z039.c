@@ -18,7 +18,7 @@
 /* @text 0x19D4 fn_14_19D4 (size 0x45C) */
 /* @text 0x1E30 fn_14_1E30 (size 0x4FC) */
 /* @text 0x232C fn_14_232C (size 0x5E8) */
-/* @text 0x2914 fn_14_2914 (size 0x28C) */
+#include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2914 */
 /* @text 0x2BA0 fn_14_2BA0 (size 0x310) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

@@ -17,7 +17,7 @@
 /* @text 0x185C fn_65_185C (size 0x494) */
 /* @text 0x1CF0 fn_65_1CF0 (size 0x4B8) */
 /* @text 0x21A8 fn_65_21A8 (size 0x5E8) */
-/* @text 0x2790 fn_65_2790 (size 0x28C) */
+#include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2790 */
 /* @text 0x2A1C fn_65_2A1C (size 0x310) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

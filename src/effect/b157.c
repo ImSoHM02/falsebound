@@ -18,7 +18,7 @@
 /* @text 0x197C fn_151_197C (size 0xB9C) */
 /* @text 0x2518 fn_151_2518 (size 0x22C) */
 /* @text 0x2744 fn_151_2744 (size 0x48C) */
-/* @text 0x2BD0 fn_151_2BD0 (size 0x1CC) */
+#include "effect/lib/ring/fx_lattice9_place.inc" /* @text 0x2BD0 */
 /* @text 0x2D9C fn_151_2D9C (size 0x590) */
 /* @text 0x332C fn_151_332C (size 0x258) */
 /* @text 0x3584 fn_151_3584 (size 0x34C) */
