@@ -16,7 +16,7 @@
 /* @text 0x15DC fn_78_15DC (size 0xC3C) */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x2218 */
 /* @text 0x24F4 fn_78_24F4 (size 0x598) */
-/* @text 0x2A8C fn_78_2A8C (size 0x328) */
+#include "effect/lib/orb/fx_model8_mtx_r3.inc" /* @text 0x2A8C */
 /* @text 0x2DB4 fn_78_2DB4 (size 0x368) */
 /* @text 0x311C fn_78_311C (size 0x248) */
 /* @text 0x3364 fn_78_3364 (size 0x42C) */
