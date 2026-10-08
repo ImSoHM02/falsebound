@@ -19,7 +19,7 @@
 #include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x2754 */
 #include "effect/lib/wave/fx_wave_discs_draw.inc" /* @text 0x2980 */
 #include "effect/lib/wave/fx_wave_fields.inc" /* @text 0x2DA8 */
-/* @text 0x3070 fn_74_3070 (size 0x334) */
+#include "effect/lib/wave/fx_wave_fields_draw.inc" /* @text 0x3070 */
 #include "effect/lib/wave/fx_wave_helices.inc" /* @text 0x33A4 */
 /* @text 0x367C fn_74_367C (size 0x35C) */
 #include "effect/lib/wave/fx_wave_table.inc" /* @text 0x39D8 */

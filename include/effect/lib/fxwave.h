@@ -53,7 +53,12 @@ typedef struct FxWaveWork {
     /* 0x414 */ f32 ky;
     /* 0x418 */ Vec pos418[16];   /* positions copied from the live scratch records */
     /* 0x4D8 */ s32 valid[16];
-    /* 0x518 */ u8 pad518[0x578 - 0x518];
+    /* 0x518 */ u8 cola_r[16];   /* per-ring colours of the shape draw: A inner, B outer */
+    /* 0x528 */ u8 cola_g[16];
+    /* 0x538 */ u8 cola_b[16];
+    /* 0x548 */ u8 colb_r[16];
+    /* 0x558 */ u8 colb_g[16];
+    /* 0x568 */ u8 colb_b[16];
     /* 0x578 */ u8 al578[16];
     /* 0x588 */ s32 phase588;     /* angle offset used on odd frames */
     /* 0x58C */ s32 prog58c[16];

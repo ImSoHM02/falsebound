@@ -131,3 +131,4 @@ b050 fn_177_4D44 fx_spinquads_step debris/fx_spinquads_step.inc
 b001 fn_52_39EC fx_orbs_step orb/fx_orbs_step.inc
 b018 fn_68_233C fx_wave_rings16_draw wave/fx_wave_rings16_draw.inc
 b018 fn_68_29BC fx_wave_discs_draw wave/fx_wave_discs_draw.inc
+b018 fn_68_30AC fx_wave_fields_draw wave/fx_wave_fields_draw.inc
