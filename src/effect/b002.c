@@ -29,7 +29,7 @@
 #include "effect/lib/funnel/fx_lattice5_draw_r1.inc" /* @text 0x4924 */
 /* @text 0x4C50 fn_53_4C50 (size 0x70C) */
 #include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x535C */
-/* @text 0x5684 fn_53_5684 (size 0x368) */
+#include "effect/lib/funnel/fx_fnscreen_draw_r1.inc" /* @text 0x5684 */
 /* @text 0x59EC fn_53_59EC (size 0x2BC) */
 #include "effect/lib/funnel/fx_swarm40_draw_r1.inc" /* @text 0x5CA8 */
 /* @text 0x61BC fn_53_61BC (size 0x390) */
