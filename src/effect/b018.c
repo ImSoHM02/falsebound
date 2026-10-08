@@ -12,69 +12,41 @@
 #include "effect/lib/wave/fx_wave_init.inc" /* @text 0x458 */
 /* @text 0xBD4 fn_68_BD4 (size 0x1F8) */
 
-/*
- * The start state of the angle ring of effect b018 (an image of nothing on disc, laid out by the module):
- * 128 angles spread round the ring, 128 zeroed phases, the ring's constants and two colours.
- */
-typedef struct B018Ring {
-    /* 0x000 */ GameTexBuf* tex;
-    /* 0x004 */ u8 pad4[0xC];
-    /* 0x010 */ s32 f10;
-    /* 0x014 */ s32 f14;
-    /* 0x018 */ s32 f18;
-    /* 0x01C */ s32 ang[128];
-    /* 0x21C */ s16 phase[128];
-    /* 0x31C */ s32 f31c;
-    /* 0x320 */ s32 f320;
-    /* 0x324 */ f32 f324;
-    /* 0x328 */ f32 f328;
-    /* 0x32C */ f32 f32c;
-    /* 0x330 */ s32 f330;
-    /* 0x334 */ f32 f334;
-    /* 0x338 */ s16 h338;
-    /* 0x33A */ s16 h33a;
-    /* 0x33C */ s16 h33c;
-    /* 0x33E */ s16 h33e;
-    /* 0x340 */ s16 h340;
-    /* 0x342 */ s16 h342;
-    /* 0x344 */ u8 col0[4];
-    /* 0x348 */ u8 col1[4];
-} B018Ring;
-
-static s32 fn_68_BD4(void* unused0, s32 unused1, B018Ring* w)
+/* Start state of the trail work area of effect b018: 128 trails spread round the ring, with the ring constants. */
+static s32 fn_68_BD4(void* unused0, s32 unused1, FxTrailWork* w)
 {
     s32 i;
 
     w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-    w->f10 = 0;
-    w->f18 = 1;
-    w->f14 = 0;
+    w->tick = 0;
+    w->flag18 = 1;
+    w->mode = 0;
     for (i = 0; i < 128; i++) {
-        w->ang[i] = (i * -0x5800) / 128;
-        w->phase[i] = 0;
+        w->prog[i] = (i * -0x5800) / 128;
+        w->laps[i] = 0;
     }
-    w->f31c = 0x300;
-    w->f320 = 0x3C;
-    w->f324 = 24.0f;
-    w->f328 = 0.4f;
-    w->f32c = 0.1f;
-    w->f330 = 0x600;
-    w->f334 = 0.0f;
-    w->f334 = 0.0f;
-    w->h338 = 0x20;
-    w->h33a = 0x20;
-    w->h33c = 0;
-    w->h33e = 0;
-    w->h340 = 0x20;
-    w->h342 = 0x20;
-    w->col0[0] = 0x40;
-    w->col0[1] = 0x40;
-    w->col0[2] = 0x80;
-    w->col0[3] = 0xFF;
-    w->col1[0] = 0x40;
-    w->col1[1] = 0x40;
-    w->col1[2] = 0x80;
-    w->col1[3] = 0xFF;
+    w->base = 0x300;
+    w->speed = 0x3C;
+    w->radius = 24.0f;
+    w->width = 0.4f;
+    w->k32c = 0.1f;
+    w->step = 0x600;
+    w->height = 0.0f;
+    w->height = 0.0f;
+    w->h338[0] = 0x20;
+    w->h338[1] = 0x20;
+    w->h338[2] = 0;
+    w->h338[3] = 0;
+    w->h338[4] = 0x20;
+    w->h338[5] = 0x20;
+    w->col_a[0] = 0x40;
+    w->col_a[1] = 0x40;
+    w->col_a[2] = 0x80;
+    w->alpha = 0xFF;
+    w->col_b[0] = 0x40;
+    w->col_b[1] = 0x40;
+    w->col_b[2] = 0x80;
+    w->alpha_b = 0xFF;
     return w->tex ? 0 : 5;
 }
 
@@ -101,3 +73,112 @@ static s32 fn_68_BD4(void* unused0, s32 unused1, B018Ring* w)
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x428) */
+
+/*
+ * The work area of effect b018 (the wave): the controller with the two end points and the view matrices,
+ * the wave state (rings, helices, discs) and the state of the 128 trails. It is an image of nothing on
+ * disc: the module lays it out itself.
+ */
+typedef struct B018Work {
+    /* 0x000 */ FxWaveCtl ctl;
+    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
+    /* 0x30C */ FxWaveWork wave;
+} B018Work;
+
+s32 _unresolved(B018Work* w, s32 cmd)
+{
+    Vec p1;
+    Vec p0;
+    Vec dir;
+    FxWaveWork* wv = &w->wave;
+    FxTrailWork* tr = (FxTrailWork*)(wv + 1);
+    s32 t0;
+    s32 t1;
+
+    if (cmd >= 0) {
+        fx_wave_init(&w->ctl, cmd, wv);
+        fn_68_BD4(w, cmd, tr);
+        w->ctl.done = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        t0 = fn_800A8684();
+        t1 = fn_800A86A4();
+        fn_800ACEB0(t0, 0, 0x50);
+        fn_800ACEB0(t0, 1, 0x26);
+        fn_800ACEB0(t1, 0, 1);
+        return 0;
+    }
+    w->ctl.running = 0;
+    fn_80093340(w->ctl.view);
+    fn_800930D8(w->ctl.base);
+    t0 = fn_800A8684();
+    t1 = fn_800A86A4();
+    fn_800ACE40(t0, 0, &p0);
+    fn_800ACE40(t0, 1, &p1);
+    if (w->ctl.frame < 0x3C) {
+        PSVECAdd(&p0, &p1, &w->ctl.src);
+        w->ctl.src.x = w->ctl.src.x * 0.5f;
+        w->ctl.src.y = w->ctl.src.y * 0.5f;
+        w->ctl.src.z = w->ctl.src.z * 0.5f;
+    }
+    fn_800ACE40(t1, 0, &w->ctl.p2);
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    if (w->ctl.frame == 0) {
+        w->ctl.mid0 = w->ctl.src;
+        w->ctl.dst = w->ctl.p2;
+        w->ctl.dir0 = w->ctl.dir;
+    }
+    dir = w->ctl.dir;
+    w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    if (w->ctl.frame >= 0xA && tr->mode < 0x10000) {
+        fx_trails_step((FxTrailHost*)w, cmd, tr);
+    }
+    if (w->ctl.frame >= 0xF && wv->stage < 0x10000) {
+        fx_wave_update(&w->ctl, cmd, wv);
+    }
+    if (w->ctl.frame >= 0x28 && tr->mode < 0xFFFF) {
+        tr->mode = 0xFFFF;
+    }
+    if (w->ctl.frame >= 0x32 && wv->stage < 1) {
+        wv->stage = 1;
+    }
+    if (w->ctl.frame >= 0x3A && wv->stage < 2) {
+        wv->stage = 2;
+    }
+    if (w->ctl.frame >= 0x3E && wv->stage < 3) {
+        wv->stage = 4;
+    }
+    if (w->ctl.frame >= 0x7A && wv->stage < 0xFFFF) {
+        wv->stage = 0xFFFF;
+    }
+    if (wv->stage == 0xFFFF) {
+        if (wv->fade < 0x4000) {
+            wv->fade += 0x600;
+        } else {
+            wv->fade += 0x300;
+        }
+        if (wv->fade >= 0x8000) {
+            wv->fade = 0x8000;
+        }
+    }
+    if (wv->stage == 0x10000) {
+        w->ctl.done = 0x10000;
+    }
+    w->ctl.frame++;
+    w->ctl.frame = w->ctl.frame % 0x1000000;
+    if (w->ctl.running != 0) {
+        return 3;
+    }
+    if (w->ctl.done == 0x10000) {
+        return 5;
+    }
+    return 0;
+}

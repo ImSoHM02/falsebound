@@ -221,9 +221,13 @@ typedef struct FxWaveCtl {
     /* 0x000 */ s32 frame;
     /* 0x004 */ u8 pad4[0x38 - 0x4];
     /* 0x038 */ Vec src;
-    /* 0x044 */ u8 pad44[0x74 - 0x44];
+    /* 0x044 */ Vec p2;
+    /* 0x050 */ Vec dir;
+    /* 0x05C */ Vec dirs;
+    /* 0x068 */ Vec mid0;
     /* 0x074 */ Vec dst;
-    /* 0x080 */ u8 pad80[0x20C - 0x80];
+    /* 0x080 */ Vec dir0;
+    /* 0x08C */ u8 pad8c[0x20C - 0x8C];
     /* 0x20C */ Vec pos;
     /* 0x218 */ Vec scale;
     /* 0x224 */ s32 rx;
@@ -232,9 +236,9 @@ typedef struct FxWaveCtl {
     /* 0x230 */ Mtx view;
     /* 0x260 */ Mtx base;
     /* 0x290 */ Mtx full;
-    /* 0x2C0 */ u8 pad2c0[4];
+    /* 0x2C0 */ s32 t;
     /* 0x2C4 */ u32 flags;      /* 1: use base, 2: scale it, 4: turn it round z */
-    /* 0x2C8 */ s32 pad2c8;
+    /* 0x2C8 */ s32 done;
     /* 0x2CC */ s32 running;
 } FxWaveCtl;
 

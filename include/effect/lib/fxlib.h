@@ -233,20 +233,21 @@ typedef struct FxTrailWork {
     /* 0x004 */ Vec center;
     /* 0x010 */ s32 tick;         /* frames since the start */
     /* 0x014 */ s32 mode;         /* 0xFFFF: trails stop at the end of their path, else they wrap */
-    /* 0x018 */ u8 pad18[4];
+    /* 0x018 */ s32 flag18;
     /* 0x01C */ s32 prog[128];    /* path progress of each trail */
     /* 0x21C */ s16 laps[128];    /* how often each trail reached the end */
     /* 0x31C */ s32 base;
     /* 0x320 */ s32 speed;
     /* 0x324 */ f32 radius;
     /* 0x328 */ f32 width;        /* ribbon half width */
-    /* 0x32C */ u8 pad32c[4];
+    /* 0x32C */ f32 k32c;
     /* 0x330 */ s32 step;
     /* 0x334 */ f32 height;
-    /* 0x338 */ u8 pad338[0x344 - 0x338];
+    /* 0x338 */ s16 h338[6];
     /* 0x344 */ u8 col_a[3];      /* colour at the start of the trail */
     /* 0x347 */ u8 alpha;
     /* 0x348 */ u8 col_b[3];      /* colour at the end */
+    /* 0x34B */ u8 alpha_b;
 } FxTrailWork;
 
 typedef struct FxTrailScratch {
