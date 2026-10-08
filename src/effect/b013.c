@@ -15,7 +15,7 @@
 /* @text 0x12BC fn_64_12BC (size 0x92C) */
 /* @text 0x1BE8 fn_64_1BE8 (size 0x2C0) */
 /* @text 0x1EA8 fn_64_1EA8 (size 0x648) */
-/* @text 0x24F0 fn_64_24F0 (size 0x288) */
+#include "effect/lib/ring/fx_pairs128_place_r1.inc" /* @text 0x24F0 */
 /* @text 0x2778 fn_64_2778 (size 0x3C8) */
 /* @text 0x2B40 fn_64_2B40 (size 0x200) */
 /* @text 0x2D40 fn_64_2D40 (size 0x6E4) */
