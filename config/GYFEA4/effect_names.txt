@@ -438,3 +438,4 @@ b073 fn_95_398 fx_dual128_init_p14 init/fx_dual128_init_p14.inc
 z048 fn_17_4D0 fx_dual128_init_p15 init/fx_dual128_init_p15.inc
 z257 fn_40_680 fx_ten_init_p1 init/fx_ten_init_p1.inc
 z034 fn_12_E98 fx_fade_init_p1 init/fx_fade_init_p1.inc
+z271 fn_45_E38 fx_init_tex23_p1 misc/fx_init_tex23_p1.inc
