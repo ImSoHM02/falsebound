@@ -25,6 +25,7 @@
 #include <effect/lib/fxfunnel.h>
 #include <effect/lib/fxwave.h>
 #include <effect/lib/fxswirl.h>
+#include <effect/lib/fxrite.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -1098,6 +1099,21 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
 static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_b_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+
+/* rite */
+static void fx_rite_u_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_l_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_b_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_v_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_w_place(FxWaveCtl* ctl, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_h_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_b_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_w_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_h_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w);
 
 /* wave */
 static void fx_wave_table(void* unused, FxWaveWork* w, FxWaveScratch* s);

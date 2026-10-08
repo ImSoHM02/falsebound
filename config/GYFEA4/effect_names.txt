@@ -154,3 +154,16 @@ b037 fn_87_2B54 fx_swirl_c_draw swirl/fx_swirl_c_draw.inc
 b037 fn_87_30E8 fx_swirl_a_draw swirl/fx_swirl_a_draw.inc
 b037 fn_87_1BBC fx_swirl_cyl_draw swirl/fx_swirl_cyl_draw.inc
 b037 fn_87_E84 fx_swirl_update swirl/fx_swirl_update.inc
+b046 fn_93_1C78 fx_rite_u_place rite/fx_rite_u_place.inc
+b046 fn_93_236C fx_rite_l_place rite/fx_rite_l_place.inc
+b046 fn_93_2878 fx_rite_b_place rite/fx_rite_b_place.inc
+b046 fn_93_2E84 fx_rite_v_place rite/fx_rite_v_place.inc
+b046 fn_93_33F4 fx_rite_w_place rite/fx_rite_w_place.inc
+b046 fn_93_3980 fx_rite_h_place rite/fx_rite_h_place.inc
+b046 fn_93_1DD8 fx_rite_u_draw rite/fx_rite_u_draw.inc
+b046 fn_93_2514 fx_rite_l_draw rite/fx_rite_l_draw.inc
+b046 fn_93_2A7C fx_rite_b_draw rite/fx_rite_b_draw.inc
+b046 fn_93_305C fx_rite_v_draw rite/fx_rite_v_draw.inc
+b046 fn_93_361C fx_rite_w_draw rite/fx_rite_w_draw.inc
+b046 fn_93_3BCC fx_rite_h_draw rite/fx_rite_h_draw.inc
+b046 fn_93_F80 fx_rite_update rite/fx_rite_update.inc

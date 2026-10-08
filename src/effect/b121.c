@@ -13,19 +13,19 @@
 /* @text 0x89C fn_123_89C (size 0x1F8) */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0xA94 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD28 */
-/* @text 0xF88 fn_123_F88 (size 0xCF8) */
-/* @text 0x1C80 fn_123_1C80 (size 0x160) */
-/* @text 0x1DE0 fn_123_1DE0 (size 0x594) */
-/* @text 0x2374 fn_123_2374 (size 0x1A8) */
-/* @text 0x251C fn_123_251C (size 0x364) */
-/* @text 0x2880 fn_123_2880 (size 0x204) */
-/* @text 0x2A84 fn_123_2A84 (size 0x408) */
-/* @text 0x2E8C fn_123_2E8C (size 0x1D8) */
-/* @text 0x3064 fn_123_3064 (size 0x398) */
-/* @text 0x33FC fn_123_33FC (size 0x228) */
-/* @text 0x3624 fn_123_3624 (size 0x364) */
-/* @text 0x3988 fn_123_3988 (size 0x24C) */
-/* @text 0x3BD4 fn_123_3BD4 (size 0x340) */
+#include "effect/lib/rite/fx_rite_update.inc" /* @text 0xF88 */
+#include "effect/lib/rite/fx_rite_u_place.inc" /* @text 0x1C80 */
+#include "effect/lib/rite/fx_rite_u_draw.inc" /* @text 0x1DE0 */
+#include "effect/lib/rite/fx_rite_l_place.inc" /* @text 0x2374 */
+#include "effect/lib/rite/fx_rite_l_draw.inc" /* @text 0x251C */
+#include "effect/lib/rite/fx_rite_b_place.inc" /* @text 0x2880 */
+#include "effect/lib/rite/fx_rite_b_draw.inc" /* @text 0x2A84 */
+#include "effect/lib/rite/fx_rite_v_place.inc" /* @text 0x2E8C */
+#include "effect/lib/rite/fx_rite_v_draw.inc" /* @text 0x3064 */
+#include "effect/lib/rite/fx_rite_w_place.inc" /* @text 0x33FC */
+#include "effect/lib/rite/fx_rite_w_draw.inc" /* @text 0x3624 */
+#include "effect/lib/rite/fx_rite_h_place.inc" /* @text 0x3988 */
+#include "effect/lib/rite/fx_rite_h_draw.inc" /* @text 0x3BD4 */
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x3F14 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x40AC */
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4268 */
