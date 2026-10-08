@@ -21,6 +21,7 @@
 #include <libc/math.h>
 #include <stdlib.h>
 #include <effect/imports.h>
+#include <game/effect.h>
 #include <game/asset_path.h>
 #include <effect/lib/fxwave.h>
 #include <game/camera.h>
@@ -336,6 +337,25 @@ typedef struct FxDisc {
     /* 0x34 */ Vec off;
 } FxDisc; /* size 0x40 */
 
+/*
+ * The start of the work area of the effects that animate the battle models (src/effect/lib/init): the frame
+ * counter, the model slots of the two target masks (up to 6 each), and the usual per-effect scalars.
+ */
+typedef struct FxTargets {
+    /* 0x000 */ s32 frame;
+    /* 0x004 */ s32 a[6];   /* model slots of the first target mask */
+    /* 0x01C */ s32 b[6];   /* model slots of the second target mask */
+    /* 0x034 */ s32 nb;     /* number of slots in b */
+    /* 0x038 */ u8 pad38[0x218 - 0x38];
+    /* 0x218 */ f32 scale[3];
+    /* 0x224 */ s32 v224[3];
+    /* 0x230 */ u8 pad230[0x2C0 - 0x230];
+    /* 0x2C0 */ s32 spread;
+    /* 0x2C4 */ s32 pad2c4;
+    /* 0x2C8 */ s32 finished;
+    /* 0x2CC */ s32 running;
+} FxTargets;
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -371,6 +391,9 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
 
 /* disc */
 static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
+
+/* init */
+static s32 fx_collect_targets(FxTargets* w);
 
 /* billboard */
 /*

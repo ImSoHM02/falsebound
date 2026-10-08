@@ -11,7 +11,7 @@
 
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_50_30 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
 /* @text 0x160 _unresolved (size 0x400) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x560 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x6FC */

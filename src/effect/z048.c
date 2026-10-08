@@ -11,7 +11,7 @@
 
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_17_30 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
 /* @text 0x160 _unresolved (size 0x370) */
 /* @text 0x4D0 fn_17_4D0 (size 0x36C) */
 /* @text 0x83C fn_17_83C (size 0x5F8) */

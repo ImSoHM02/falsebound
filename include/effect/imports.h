@@ -27,9 +27,4 @@ s32 fn_800ACE40(s32 handle, s32 index, Vec* out);
 /* 0x800ACEB0: sets the joint of attachment point `index` of the handle's model (fn_80095844). */
 s32 fn_800ACEB0(s32 handle, s32 index, s32 value);
 
-/* 0x800AD120: root position of the model of the battle mask `mask` (fn_80095CF8); 0 when there is none. */
-s32 fn_800AD120(s32 mask, Vec* out);
-/* 0x800AD180: position of the model of `mask` seen from the battle camera's look direction; 1 when there is none. */
-s32 fn_800AD180(s32 mask, Vec* out);
-
 #endif /* EFFECT_IMPORTS_H */
