@@ -42,3 +42,4 @@ b095 fn_210_28D4 fx_debris_step debris/fx_debris_step.inc
 b025 fn_75_1F6C fx_copy_params misc/fx_copy_params.inc
 z163 fn_35_102C fx_init_tex23 misc/fx_init_tex23.inc
 b027 fn_77_4534 fx_wave_pair wave/fx_wave_pair.inc
+b039 fn_172_91C fx_spline3 spline/fx_spline3.inc

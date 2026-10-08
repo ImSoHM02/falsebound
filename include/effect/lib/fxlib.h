@@ -431,6 +431,16 @@ typedef struct FxWavePairScratch {
     /* 0x9C */ f32 cos_tab[2][17];
 } FxWavePairScratch;
 
+/* Input and output of fx_spline3: up to 8 points (x, y, z arrays), m samples per segment, the sampled curve. */
+typedef struct FxSpline {
+    /* 0x00 */ s32 n;     /* 3..8 */
+    /* 0x04 */ s32 m;     /* samples per segment, at most 6 */
+    /* 0x08 */ f32 x[8];
+    /* 0x28 */ f32 y[8];
+    /* 0x48 */ f32 z[8];
+    /* 0x68 */ Vec out[42];
+} FxSpline;
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -491,6 +501,9 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count);
 static void fx_wave_pair(s32 unused, FxWavePairWork* w, FxWavePairScratch* s);
 static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
 static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s);
+
+/* spline */
+static s32 fx_spline3(FxSpline* sp);
 
 /* billboard */
 /*

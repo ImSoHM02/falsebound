@@ -10,7 +10,7 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_empty.inc" /* @text 0x4 */
 /* @text 0x8 _unresolved (size 0xF3C) */
-/* @text 0xF44 fn_176_F44 (size 0x1210) */
+#include "effect/lib/spline/fx_spline3.inc" /* @text 0xF44 */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x2154 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x27BC */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x2D30 */
