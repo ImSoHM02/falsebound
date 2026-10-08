@@ -413,3 +413,5 @@ b002 fn_53_3DBC fx_fnline_draw_n4 funnel/fx_fnline_draw_n4.inc
 z088 fn_24_3D24 fx_fnline_draw_n5 funnel/fx_fnline_draw_n5.inc
 z267 fn_42_3C4C fx_helix64b_draw_n1 orb/fx_helix64b_draw_n1.inc
 z110 fn_27_33FC fx_helix64b_place_n2 orb/fx_helix64b_place_n2.inc
+b115 fn_118_2BA0 fx_motes96_place ring/fx_motes96_place.inc
+b035 fn_85_280C fx_motes128e_place ring/fx_motes128e_place.inc

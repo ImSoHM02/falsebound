@@ -18,7 +18,7 @@
 /* @text 0x17C4 fn_147_17C4 (size 0x88C) */
 /* @text 0x2050 fn_147_2050 (size 0x278) */
 /* @text 0x22C8 fn_147_22C8 (size 0x598) */
-/* @text 0x2860 fn_147_2860 (size 0x240) */
+#include "effect/lib/ring/fx_motes128e_place.inc" /* @text 0x2860 */
 #include "effect/lib/funnel/fx_swarm128g_draw.inc" /* @text 0x2AA0 */
 #include "effect/lib/funnel/fx_orbit64b_place_r3.inc" /* @text 0x2ECC */
 #include "effect/lib/funnel/fx_orbit64_draw_r2.inc" /* @text 0x3320 */

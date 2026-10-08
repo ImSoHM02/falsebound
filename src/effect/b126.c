@@ -17,7 +17,7 @@
 /* @text 0x21A8 fn_128_21A8 (size 0x244) */
 #include "effect/lib/ring/fx_pairs128_place_r2.inc" /* @text 0x23EC */
 #include "effect/lib/ring/fx_pairs128_draw_r7.inc" /* @text 0x2674 */
-/* @text 0x2A3C fn_128_2A3C (size 0x220) */
+#include "effect/lib/ring/fx_motes96_place.inc" /* @text 0x2A3C */
 /* @text 0x2C5C fn_128_2C5C (size 0x6E4) */
 /* @text 0x3340 fn_128_3340 (size 0x300) */
 /* @text 0x3640 fn_128_3640 (size 0x350) */
