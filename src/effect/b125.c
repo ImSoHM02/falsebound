@@ -26,7 +26,7 @@
 /* @text 0x4494 fn_127_4494 (size 0x584) */
 /* @text 0x4A18 fn_127_4A18 (size 0x298) */
 /* @text 0x4CB0 fn_127_4CB0 (size 0x598) */
-/* @text 0x5248 fn_127_5248 (size 0x328) */
+#include "effect/lib/orb/fx_model8_mtx_r4.inc" /* @text 0x5248 */
 /* @text 0x5570 fn_127_5570 (size 0x370) */
 /* @text 0x58E0 fn_127_58E0 (size 0x1F4) */
 /* @text 0x5AD4 fn_127_5AD4 (size 0x394) */
