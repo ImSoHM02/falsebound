@@ -23,7 +23,7 @@ typedef struct FxHelix64bWork_fxhelix64bplacen1 {
 } FxHelix64bWork_fxhelix64bplacen1;
 
 typedef struct FxHelix64bScratch_fxhelix64bplacen1 {
-    /* 0x000 */ u8 pad0[0xC];
+    /* 0x000 */ Vec src;
     /* 0x00C */ Vec dst;
     /* 0x018 */ u8 pad18[0x5CE8];
     /* 0x5D00 */ Vec org;
@@ -61,7 +61,7 @@ static void fx_helix64b_place_n1(void* unused, FxHelix64bWork_fxhelix64bplacen1*
     }
     sel = 0;
     if (sel == 0) {
-        s->org = w->pos;
+        s->org = s->src;
     } else {
         s->org = s->dst;
     }

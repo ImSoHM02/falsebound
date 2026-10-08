@@ -109,7 +109,7 @@ static void fx_fnline_draw_n3(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
                 d = depth[i + 1];
             }
             dp[0] = d;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * d));
+            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (10.0f + d)));
         }
     }
 }
