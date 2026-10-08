@@ -8,10 +8,10 @@ typedef struct FxRiteWork_fxritevplacer1 {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x138];
-    /* 0x15C */ s32 prog_v[8];
-    /* 0x17C */ u8 pad17C[0x28];
-    /* 0x1A4 */ f32 rad_v[8];
-    /* 0x1C4 */ u8 pad1C4[0x28];
+    /* 0x15C */ s32 prog_v[16];
+    /* 0x19C */ u8 pad19C[0x8];
+    /* 0x1A4 */ f32 rad_v[16];
+    /* 0x1E4 */ u8 pad1E4[0x8];
     /* 0x1EC */ f32 dv0;
     /* 0x1F0 */ f32 dv1;
     /* 0x1F4 */ u8 pad1F4[0x34];
@@ -22,7 +22,7 @@ typedef struct FxRiteScratch_fxritevplacer1 {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ f32 k24;
     /* 0x010 */ u8 pad10[0xC80];
-    /* 0xC90 */ Vec ring_v[8][6][17];
+    /* 0xC90 */ Vec ring_v[16][6][17];
 } FxRiteScratch_fxritevplacer1;
 
 static void fx_rite_v_place_r1(void* unused, FxRiteWork_fxritevplacer1* w, FxRiteScratch_fxritevplacer1* s)
