@@ -14,7 +14,9 @@
 #include <dolphin/mtx.h>
 
 typedef struct FxWaveWork {
-    /* 0x000 */ u8 pad0[0x10];
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[8];
     /* 0x010 */ s32 age;
     /* 0x014 */ Vec center;
     /* 0x020 */ s32 frame;
@@ -70,7 +72,16 @@ typedef struct FxWaveWork {
     /* 0x6F4 */ s32 spin16;
     /* 0x6F8 */ u8 pad6f8[0x704 - 0x6F8];
     /* 0x704 */ f32 amp16[16];
-    /* 0x744 */ u8 pad744[0x831 - 0x744];
+    /* 0x744 */ f32 wa16[16];     /* strip widths of the helix draw: at the centre, at the point */
+    /* 0x784 */ f32 wb16[16];
+    /* 0x7C4 */ u8 pad7c4[0x7D0 - 0x7C4];
+    /* 0x7D0 */ u8 hela_r[16];    /* helix colours: A (with the helix alpha), B (alpha 0) */
+    /* 0x7E0 */ u8 hela_g[16];
+    /* 0x7F0 */ u8 hela_b[16];
+    /* 0x800 */ u8 helb_r[16];
+    /* 0x810 */ u8 helb_g[16];
+    /* 0x820 */ u8 helb_b[16];
+    /* 0x830 */ u8 pad830;
     /* 0x831 */ u8 alpha31;
     /* 0x832 */ u8 pad832[2];
     /* 0x834 */ Vec center2;      /* copy of center, made by fx_wave_table */
