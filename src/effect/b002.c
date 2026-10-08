@@ -21,7 +21,7 @@
 /* @text 0x2F78 fn_53_2F78 (size 0x490) */
 /* @text 0x3408 fn_53_3408 (size 0x1CC) */
 /* @text 0x35D4 fn_53_35D4 (size 0x590) */
-/* @text 0x3B64 fn_53_3B64 (size 0x258) */
+#include "effect/lib/funnel/fx_funnel_line_r1.inc" /* @text 0x3B64 */
 /* @text 0x3DBC fn_53_3DBC (size 0x34C) */
 /* @text 0x4108 fn_53_4108 (size 0x230) */
 /* @text 0x4338 fn_53_4338 (size 0x3CC) */
