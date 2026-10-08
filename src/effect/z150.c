@@ -10,7 +10,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x17C _unresolved (size 0x420) */
-/* @text 0x59C fn_32_59C (size 0x378) */
+#include "effect/lib/init/fx_dual128_init.inc" /* @text 0x59C */
 /* @text 0x914 fn_32_914 (size 0x560) */
 /* @text 0xE74 fn_32_E74 (size 0x598) */
 /* @text 0x140C fn_32_140C (size 0x260) */

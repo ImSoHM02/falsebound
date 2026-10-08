@@ -15,7 +15,7 @@ static s32 FXTI_NAME(void* unused0, s32 unused1, FxTrailWork* w)
     w->flag18 = 1;
     w->mode = 0;
     for (u = 0; u < 128; u++) {
-        w->prog[u] = ((s32)u * -FXTI_SPREAD) / 128;
+        w->prog[u] = ((s32)(u * -FXTI_SPREAD)) / 128;
         w->laps[u] = 0;
     }
     w->base = FXTI_BASE;
