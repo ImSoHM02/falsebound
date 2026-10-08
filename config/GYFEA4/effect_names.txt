@@ -319,3 +319,4 @@ b027 fn_77_2E64 fx_fnscreen_draw_r2 funnel/fx_fnscreen_draw_r2.inc
 z132 fn_30_31FC fx_fnscreen_draw_r3 funnel/fx_fnscreen_draw_r3.inc
 b023 fn_73_3F78 fx_orbit64b_place_r1 funnel/fx_orbit64b_place_r1.inc
 b027 fn_77_3840 fx_orbit64b_place_r2 funnel/fx_orbit64b_place_r2.inc
+b035 fn_85_2E78 fx_orbit64b_place_r3 funnel/fx_orbit64b_place_r3.inc

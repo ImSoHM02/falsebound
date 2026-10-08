@@ -19,7 +19,7 @@
 /* @text 0x2274 fn_85_2274 (size 0x598) */
 /* @text 0x280C fn_85_280C (size 0x240) */
 #include "effect/lib/funnel/fx_swarm128g_draw.inc" /* @text 0x2A4C */
-/* @text 0x2E78 fn_85_2E78 (size 0x454) */
+#include "effect/lib/funnel/fx_orbit64b_place_r3.inc" /* @text 0x2E78 */
 #include "effect/lib/funnel/fx_orbit64_draw_r2.inc" /* @text 0x32CC */
 #include "effect/lib/ring/fx_band2b_place.inc" /* @text 0x3688 */
 /* @text 0x37D8 fn_85_37D8 (size 0x384) */
