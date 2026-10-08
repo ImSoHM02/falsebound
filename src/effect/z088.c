@@ -21,7 +21,7 @@
 /* @text 0x2EE0 fn_24_2EE0 (size 0x490) */
 /* @text 0x3370 fn_24_3370 (size 0x1CC) */
 /* @text 0x353C fn_24_353C (size 0x590) */
-/* @text 0x3ACC fn_24_3ACC (size 0x258) */
+#include "effect/lib/funnel/fx_funnel_line_r3.inc" /* @text 0x3ACC */
 /* @text 0x3D24 fn_24_3D24 (size 0x34C) */
 /* @text 0x4070 fn_24_4070 (size 0x230) */
 /* @text 0x42A0 fn_24_42A0 (size 0x3CC) */

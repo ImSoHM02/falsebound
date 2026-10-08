@@ -283,3 +283,4 @@ b152 fn_148_35E8 fx_funnel_lattice_r3 funnel/fx_funnel_lattice_r3.inc
 z088 fn_24_466C fx_funnel_lattice_r4 funnel/fx_funnel_lattice_r4.inc
 b002 fn_53_3B64 fx_funnel_line_r1 funnel/fx_funnel_line_r1.inc
 b130 fn_132_3354 fx_funnel_line_r2 funnel/fx_funnel_line_r2.inc
+z088 fn_24_3ACC fx_funnel_line_r3 funnel/fx_funnel_line_r3.inc
