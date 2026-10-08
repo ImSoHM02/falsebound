@@ -20,7 +20,7 @@
 /* @text 0x19EC fn_139_19EC (size 0x494) */
 /* @text 0x1E80 fn_139_1E80 (size 0x4B8) */
 /* @text 0x2338 fn_139_2338 (size 0x230) */
-/* @text 0x2568 fn_139_2568 (size 0x1A8) */
+#include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2568 */
 /* @text 0x2710 fn_139_2710 (size 0x398) */
-/* @text 0x2AA8 fn_139_2AA8 (size 0x17C) */
+#include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2AA8 */
 /* @text 0x2C24 fn_139_2C24 (size 0x304) */

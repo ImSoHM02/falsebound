@@ -21,7 +21,7 @@
 /* @text 0x1C74 fn_22_1C74 (size 0x53C) */
 /* @text 0x21B0 fn_22_21B0 (size 0x9A8) */
 /* @text 0x2B58 fn_22_2B58 (size 0x230) */
-/* @text 0x2D88 fn_22_2D88 (size 0x1A8) */
+#include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2D88 */
 /* @text 0x2F30 fn_22_2F30 (size 0x398) */
-/* @text 0x32C8 fn_22_32C8 (size 0x17C) */
+#include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x32C8 */
 /* @text 0x3444 fn_22_3444 (size 0x304) */

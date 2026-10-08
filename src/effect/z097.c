@@ -21,7 +21,7 @@
 /* @text 0x1B64 fn_26_1B64 (size 0x49C) */
 /* @text 0x2000 fn_26_2000 (size 0x570) */
 /* @text 0x2570 fn_26_2570 (size 0x230) */
-/* @text 0x27A0 fn_26_27A0 (size 0x1A8) */
+#include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x27A0 */
 /* @text 0x2948 fn_26_2948 (size 0x398) */
-/* @text 0x2CE0 fn_26_2CE0 (size 0x17C) */
+#include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2CE0 */
 /* @text 0x2E5C fn_26_2E5C (size 0x304) */

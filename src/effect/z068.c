@@ -38,7 +38,7 @@
 /* @text 0x5684 fn_20_5684 (size 0x2F0) */
 /* @text 0x5974 fn_20_5974 (size 0x290) */
 /* @text 0x5C04 fn_20_5C04 (size 0x230) */
-/* @text 0x5E34 fn_20_5E34 (size 0x1A8) */
+#include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5E34 */
 /* @text 0x5FDC fn_20_5FDC (size 0x398) */
-/* @text 0x6374 fn_20_6374 (size 0x17C) */
+#include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x6374 */
 /* @text 0x64F0 fn_20_64F0 (size 0x304) */

@@ -101,6 +101,51 @@ typedef struct FxRing {
     /* 0x4C */ Vec drot;
 } FxRing; /* size 0x58 */
 
+/*
+ * Views of the work area and the per-frame scratch of the orb effects (src/effect/lib/orb): 128 orbs, each
+ * with a progress value, placed on a spiral round `center`. Variant A is the ring whose state starts at
+ * +0x330 of the work area, variant B the ring at +0x0.
+ */
+typedef struct FxOrbWorkA {
+    /* 0x000 */ u8 pad0[0x18];
+    /* 0x018 */ Vec center;
+    /* 0x024 */ u8 pad24[0x354 - 0x24];
+    /* 0x354 */ s32 prog[128];
+    /* 0x554 */ u8 pad554[0x664 - 0x554];
+    /* 0x664 */ f32 radius;
+    /* 0x668 */ f32 wobble;
+    /* 0x66C */ f32 height;
+    /* 0x670 */ u8 pad670[3];
+    /* 0x673 */ u8 alpha;
+} FxOrbWorkA;
+
+typedef struct FxOrbScratchA {
+    /* 0x000 */ u8 pad0[0xA80];
+    /* 0xA80 */ Vec pos[128];
+    /* 0x1080 */ f32 scale[128];
+    /* 0x1280 */ u8 alpha[128];
+} FxOrbScratchA;
+
+typedef struct FxOrbWorkB {
+    /* 0x000 */ u8 pad0[0x14];
+    /* 0x014 */ s32 frame;
+    /* 0x018 */ Vec center;
+    /* 0x024 */ s32 prog[128];
+    /* 0x224 */ u8 pad224[0x334 - 0x224];
+    /* 0x334 */ f32 radius;
+    /* 0x338 */ f32 wobble;
+    /* 0x33C */ f32 height;
+    /* 0x340 */ u8 pad340[3];
+    /* 0x343 */ u8 alpha;
+} FxOrbWorkB;
+
+typedef struct FxOrbScratchB {
+    /* 0x000 */ Vec pos[128];
+    /* 0x600 */ f32 scale[128];
+    /* 0x800 */ u8 pad800[0x200];
+    /* 0xA00 */ u8 alpha[128];
+} FxOrbScratchB;
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -113,6 +158,10 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count);
 
 /* ring */
 static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count);
+
+/* orb */
+static void fx_orbs_place_a(s32 unused, FxOrbWorkA* w, FxOrbScratchA* s);
+static void fx_orbs_place_b(s32 unused, FxOrbWorkB* w, FxOrbScratchB* s);
 
 /* billboard */
 /*
