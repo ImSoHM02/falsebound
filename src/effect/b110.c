@@ -18,7 +18,7 @@
 /* @text 0x19FC fn_116_19FC (size 0x570) */
 /* @text 0x1F6C fn_116_1F6C (size 0x510) */
 /* @text 0x247C fn_116_247C (size 0x478) */
-/* @text 0x28F4 fn_116_28F4 (size 0x240) */
+#include "effect/lib/ring/fx_rings12_place.inc" /* @text 0x28F4 */
 /* @text 0x2B34 fn_116_2B34 (size 0x4F0) */
 #include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x3024 */
 /* @text 0x320C fn_116_320C (size 0x300) */

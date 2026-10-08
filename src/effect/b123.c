@@ -19,7 +19,7 @@
 /* @text 0x2594 fn_125_2594 (size 0x400) */
 /* @text 0x2994 fn_125_2994 (size 0x570) */
 /* @text 0x2F04 fn_125_2F04 (size 0x7E0) */
-/* @text 0x36E4 fn_125_36E4 (size 0x1A8) */
+#include "effect/lib/prim/fx_pulses4_step.inc" /* @text 0x36E4 */
 /* @text 0x388C fn_125_388C (size 0x650) */
 /* @text 0x3EDC fn_125_3EDC (size 0x970) */
 /* @text 0x484C fn_125_484C (size 0x2D0) */

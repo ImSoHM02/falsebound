@@ -17,7 +17,7 @@
 /* @text 0x1554 fn_106_1554 (size 0x380) */
 /* @text 0x18D4 fn_106_18D4 (size 0x5AC) */
 /* @text 0x1E80 fn_106_1E80 (size 0x478) */
-/* @text 0x22F8 fn_106_22F8 (size 0x240) */
+#include "effect/lib/ring/fx_rings12_place.inc" /* @text 0x22F8 */
 /* @text 0x2538 fn_106_2538 (size 0x4F0) */
 #include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x2A28 */
 /* @text 0x2C10 fn_106_2C10 (size 0x300) */

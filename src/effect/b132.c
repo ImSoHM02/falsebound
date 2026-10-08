@@ -18,7 +18,7 @@
 /* @text 0x1CA8 fn_133_1CA8 (size 0x400) */
 /* @text 0x20A8 fn_133_20A8 (size 0x570) */
 /* @text 0x2618 fn_133_2618 (size 0x7E0) */
-/* @text 0x2DF8 fn_133_2DF8 (size 0x1A8) */
+#include "effect/lib/prim/fx_pulses4_step.inc" /* @text 0x2DF8 */
 /* @text 0x2FA0 fn_133_2FA0 (size 0x650) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
