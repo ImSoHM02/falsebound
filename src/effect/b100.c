@@ -19,7 +19,7 @@
 /* @text 0x2C04 fn_110_2C04 (size 0x428) */
 /* @text 0x302C fn_110_302C (size 0x554) */
 #include "effect/lib/ring/fx_sphere64_place.inc" /* @text 0x3580 */
-/* @text 0x37D4 fn_110_37D4 (size 0x314) */
+#include "effect/lib/orb/fx_helix64b_draw_r3.inc" /* @text 0x37D4 */
 #include "effect/lib/ring/fx_halo33b_place.inc" /* @text 0x3AE8 */
 #include "effect/lib/ring/fx_halo33_draw_r3.inc" /* @text 0x3CAC */
 /* @text 0x3FB8 fn_110_3FB8 (size 0x464) */
