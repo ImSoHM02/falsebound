@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x458 fn_149_458 (size 0x788) */
+#include "effect/lib/wave/fx_wave_init_p1.inc" /* @text 0x458 */
 /* @text 0xBE0 fn_149_BE0 (size 0x1F8) */
 
 #define FXTI_NAME fn_149_BE0
