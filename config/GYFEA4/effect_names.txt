@@ -388,3 +388,5 @@ z150 fn_32_40 fx_collect_targets_n2_r3 init/fx_collect_targets_n2_r3.inc
 z068 fn_20_30 fx_collect_targets_n_r1 init/fx_collect_targets_n_r1.inc
 z075 fn_23_40 fx_collect_targets_n_r2 init/fx_collect_targets_n_r2.inc
 z171 fn_37_46E4 fx_rings2_pair_place_r1 ring/fx_rings2_pair_place_r1.inc
+b125 fn_127_58E0 fx_sphere32_place ring/fx_sphere32_place.inc
+b009 fn_60_23FC fx_motes128d_place ring/fx_motes128d_place.inc

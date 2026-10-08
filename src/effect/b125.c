@@ -28,7 +28,7 @@
 /* @text 0x4CB0 fn_127_4CB0 (size 0x598) */
 #include "effect/lib/orb/fx_model8_mtx_r4.inc" /* @text 0x5248 */
 #include "effect/lib/orb/fx_model8_draw_r2.inc" /* @text 0x5570 */
-/* @text 0x58E0 fn_127_58E0 (size 0x1F4) */
+#include "effect/lib/ring/fx_sphere32_place.inc" /* @text 0x58E0 */
 /* @text 0x5AD4 fn_127_5AD4 (size 0x394) */
 /* @text 0x5E68 fn_127_5E68 (size 0x2D4) */
 /* @text 0x613C fn_127_613C (size 0x550) */
