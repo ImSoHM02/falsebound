@@ -22,7 +22,7 @@
 #include "effect/lib/orb/fx_model8_draw_r3.inc" /* @text 0x3C0C */
 /* @text 0x3F7C fn_37_3F7C (size 0x3CC) */
 /* @text 0x4348 fn_37_4348 (size 0x39C) */
-/* @text 0x46E4 fn_37_46E4 (size 0x15C) */
+#include "effect/lib/ring/fx_rings2_pair_place_r1.inc" /* @text 0x46E4 */
 /* @text 0x4840 fn_37_4840 (size 0x38C) */
 /* @text 0x4BCC fn_37_4BCC (size 0x2D0) */
 /* @text 0x4E9C fn_37_4E9C (size 0x374) */
