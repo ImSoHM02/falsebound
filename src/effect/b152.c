@@ -22,7 +22,7 @@
 /* @text 0x2CFC fn_148_2CFC (size 0x3B0) */
 /* @text 0x30AC fn_148_30AC (size 0x1D8) */
 /* @text 0x3284 fn_148_3284 (size 0x364) */
-/* @text 0x35E8 fn_148_35E8 (size 0x220) */
+#include "effect/lib/funnel/fx_funnel_lattice_r3.inc" /* @text 0x35E8 */
 /* @text 0x3808 fn_148_3808 (size 0x350) */
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x3B58 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x3CF0 */
