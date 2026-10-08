@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3B0 fn_162_3B0 (size 0xA0) */
+#include "effect/lib/init/fx_fade_init.inc" /* @text 0x3B0 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x450 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x5EC */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x84C */

@@ -19,7 +19,7 @@
 /* @text 0x2AC8 fn_9_2AC8 (size 0x76C) */
 /* @text 0x3234 fn_9_3234 (size 0x3EC) */
 #include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3620 */
-/* @text 0x39A4 fn_9_39A4 (size 0x1C0) */
+#include "effect/lib/ring/fx_rings2x2b_place.inc" /* @text 0x39A4 */
 /* @text 0x3B64 fn_9_3B64 (size 0x46C) */
 #include "effect/lib/orb/fx_helix64b_place_r1.inc" /* @text 0x3FD0 */
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x4224 */
@@ -29,4 +29,4 @@
 #include "effect/lib/part/fx_swarm128_draw_r1.inc" /* @text 0x4C74 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_9_30 (size 0x140) */
+#include "effect/lib/init/fx_collect_targets_2.inc" /* @text 0x30 */

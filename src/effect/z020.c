@@ -22,7 +22,7 @@
 /* @text 0x3BFC fn_10_3BFC (size 0x33C) */
 /* @text 0x3F38 fn_10_3F38 (size 0x3CC) */
 /* @text 0x4304 fn_10_4304 (size 0x39C) */
-/* @text 0x46A0 fn_10_46A0 (size 0x15C) */
+#include "effect/lib/ring/fx_rings2_pair_place.inc" /* @text 0x46A0 */
 /* @text 0x47FC fn_10_47FC (size 0x43C) */
 /* @text 0x4C38 fn_10_4C38 (size 0x2D0) */
 /* @text 0x4F08 fn_10_4F08 (size 0x6EC) */

@@ -352,3 +352,11 @@ b152 fn_148_2B24 fx_rite_v_place_r1 rite/fx_rite_v_place_r1.inc
 b141 fn_141_296C fx_swarm256_place_r1 part/fx_swarm256_place_r1.inc
 z069 fn_21_3448 fx_pairs160_place_r2 ring/fx_pairs160_place_r2.inc
 z111 fx_orbs_draw_a_r1 fx_orbs_draw_a_r1 orb/fx_orbs_draw_a_r1.inc
+z010 fn_9_30 fx_collect_targets_2 init/fx_collect_targets_2.inc
+z064 fn_19_30 fx_collect_targets_n init/fx_collect_targets_n.inc
+z132 fn_30_40 fx_collect_targets_n2 init/fx_collect_targets_n2.inc
+b001 fn_52_26CC fx_pairs128_draw ring/fx_pairs128_draw.inc
+b027 fn_77_4CBC fx_sparks128_draw sprite/fx_sparks128_draw.inc
+b019 fn_69_37EC fx_rings2x2b_place ring/fx_rings2x2b_place.inc
+b179 fn_162_3B0 fx_fade_init init/fx_fade_init.inc
+z020 fn_10_46A0 fx_rings2_pair_place ring/fx_rings2_pair_place.inc

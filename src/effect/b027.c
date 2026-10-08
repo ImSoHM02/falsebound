@@ -27,7 +27,7 @@
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4534 */
 /* @text 0x4684 fn_77_4684 (size 0x384) */
 /* @text 0x4A08 fn_77_4A08 (size 0x2B4) */
-/* @text 0x4CBC fn_77_4CBC (size 0x30C) */
+#include "effect/lib/sprite/fx_sparks128_draw.inc" /* @text 0x4CBC */
 /* @text 0x4FC8 fn_77_4FC8 (size 0x420) */
 /* @text 0x53E8 fn_77_53E8 (size 0x2B0) */
 /* @text 0x5698 fn_77_5698 (size 0x3CC) */

@@ -33,4 +33,4 @@
 /* @text 0x6508 fn_30_6508 (size 0x59C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
-/* @text 0x40 fn_30_40 (size 0x13C) */
+#include "effect/lib/init/fx_collect_targets_n2.inc" /* @text 0x40 */

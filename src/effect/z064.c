@@ -41,4 +41,4 @@
 #include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x64F0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_19_30 (size 0x12C) */
+#include "effect/lib/init/fx_collect_targets_n.inc" /* @text 0x30 */
