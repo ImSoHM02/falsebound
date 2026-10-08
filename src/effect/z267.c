@@ -24,7 +24,7 @@
 /* @text 0x32C0 fn_42_32C0 (size 0x324) */
 /* @text 0x35E4 fn_42_35E4 (size 0x460) */
 /* @text 0x3A44 fn_42_3A44 (size 0x208) */
-/* @text 0x3C4C fn_42_3C4C (size 0x314) */
+#include "effect/lib/orb/fx_helix64b_draw_n1.inc" /* @text 0x3C4C */
 /* @text 0x3F60 fn_42_3F60 (size 0x1BC) */
 #include "effect/lib/ring/fx_band2_draw_r2.inc" /* @text 0x411C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
