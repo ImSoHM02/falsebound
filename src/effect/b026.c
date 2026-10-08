@@ -16,7 +16,7 @@
 /* @text 0x1D54 fn_76_1D54 (size 0x214) */
 #include "effect/lib/misc/fx_copy_params.inc" /* @text 0x1F68 */
 /* @text 0x1FAC fn_76_1FAC (size 0x354) */
-/* @text 0x2300 fn_76_2300 (size 0x3F4) */
+#include "effect/lib/funnel/fx_orbit64c_place_r1.inc" /* @text 0x2300 */
 #include "effect/lib/funnel/fx_orbit64c_draw_r2.inc" /* @text 0x26F4 */
 #include "effect/lib/ring/fx_rings2x2_place.inc" /* @text 0x2A78 */
 /* @text 0x2C38 fn_76_2C38 (size 0x46C) */
