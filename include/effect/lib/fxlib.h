@@ -379,6 +379,8 @@ static void fx_trails_place(s32 unused, FxTrailWork* w, FxTrailScratch* s);
 
 /* wave */
 static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_shape(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s);
 
 /* burst */
 static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame);

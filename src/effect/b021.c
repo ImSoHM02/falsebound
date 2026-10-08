@@ -27,9 +27,9 @@
 /* @text 0x3674 fn_71_3674 (size 0x35C) */
 #include "effect/lib/wave/fx_wave_table.inc" /* @text 0x39D0 */
 /* @text 0x3AE4 fn_71_3AE4 (size 0x3E4) */
-/* @text 0x3EC8 fn_71_3EC8 (size 0x1DC) */
+#include "effect/lib/wave/fx_wave_ring.inc" /* @text 0x3EC8 */
 /* @text 0x40A4 fn_71_40A4 (size 0x314) */
-/* @text 0x43B8 fn_71_43B8 (size 0x1C4) */
+#include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x43B8 */
 /* @text 0x457C fn_71_457C (size 0x30C) */
 /* @text 0x4888 fn_71_4888 (size 0x198) */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4A20 */
