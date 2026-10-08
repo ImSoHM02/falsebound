@@ -21,10 +21,8 @@ typedef struct FxOrbit64cScratch_fxorbit64cplacer3 {
     /* 0x00C */ Vec center;
     /* 0x018 */ Vec dir;
     /* 0x024 */ u8 pad24[0x10];
-    /* 0x034 */ Vec pts[16][7];
-    /* 0x574 */ u8 pad574[0x180];
-    /* 0x6F4 */ f32 size[16][7];
-    /* 0x8B4 */ u8 pad8B4[0x80];
+    /* 0x034 */ Vec pts[16][9];
+    /* 0x6F4 */ f32 size[16][9];
     /* 0x934 */ u8 alpha[16];
 } FxOrbit64cScratch_fxorbit64cplacer3;
 
@@ -65,7 +63,7 @@ static void fx_orbit64c_place_r3(void* unused, FxOrbit64cWork_fxorbit64cplacer3*
         t22 = c1 + n * 0x7623;
         t27 = t24 + t23 % 0x3000;
         t28 = t24 % 0x10000;
-        for (k = 0; k <= 6; k++) {
+        for (k = 0; k <= 8; k++) {
             if (q <= 0) {
                 q = 0;
             } else if (q > 0x4000) {

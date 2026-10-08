@@ -6,12 +6,7 @@
  * (0x4000) starts over and counts a lap; in the other mode the orbs stop at the end, and when all 128 of a
  * ring have stopped the ring is done. When both are done the mode becomes 0x10000.
  */
-typedef struct FxOrbView_fxorbsstepr1 {
-    /* 0x000 */ u8 pad0[0x38];
-    /* 0x038 */ Vec center;
-} FxOrbView_fxorbsstepr1;
-
-static void fx_orbs_step_r1(FxOrbView_fxorbsstepr1* view3d, s32 unused, FxOrbSet* w)
+static void fx_orbs_step_r1(FxOrbView* view3d, s32 unused, FxOrbSet* w)
 {
     FxOrbScratchA sc;
     s32 i;

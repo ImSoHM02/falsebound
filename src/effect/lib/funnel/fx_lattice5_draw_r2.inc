@@ -57,7 +57,7 @@ static void fx_lattice5_draw_r2(FxWaveHost230_fxlattice5drawr2* host, FxLat5Draw
     fn_8009FAD4(&q.hdr, 1);
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 6; i++) {
         if (w->prog[i] > 0) {
             fn_800A2768(&s->org[i], host->view, &vp, &depth);
             for (m = 0; m < 1; m++) {

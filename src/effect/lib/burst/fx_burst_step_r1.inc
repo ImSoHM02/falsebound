@@ -35,7 +35,7 @@ static s32 fx_burst_step_r1(FxBurst* b, GfxOT* ot, s32 frame)
     if (fx_type_hidden((u8)b->mode) != 0) {
         return 0;
     }
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 2; i++) {
         if (b->trigger[i] != frame) {
             continue;
         }

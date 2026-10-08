@@ -29,10 +29,8 @@ typedef struct FxOrbit64bWork_fxorbit64bplacer4 {
 
 typedef struct FxOrbit64bScratch_fxorbit64bplacer4 {
     /* 0x000 */ u8 pad0[0x1BE4];
-    /* 0x1BE4 */ Vec pts[32][7];
-    /* 0x2664 */ u8 pad2664[0x300];
-    /* 0x2964 */ f32 size[32][7];
-    /* 0x2CE4 */ u8 pad2CE4[0x100];
+    /* 0x1BE4 */ Vec pts[32][9];
+    /* 0x2964 */ f32 size[32][9];
     /* 0x2DE4 */ u8 alpha[32];
 } FxOrbit64bScratch_fxorbit64bplacer4;
 
@@ -77,7 +75,7 @@ static void fx_orbit64b_place_r4(void* unused, FxOrbit64bWork_fxorbit64bplacer4*
         t22 = c1 + n * 0x7623;
         t27 = t24 + t23 % 0x3000;
         t28 = t24 % 0x10000;
-        for (k = 0; k <= 6; k++) {
+        for (k = 0; k <= 8; k++) {
             if (q <= 0) {
                 q = 0;
             } else if (q > 0x4000) {
