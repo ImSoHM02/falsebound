@@ -147,3 +147,22 @@ doubles of `sqrtf`, +-pi/2, 2.0, 3.0, 1.0, the conversion double, 200.0, 100.0, 
 
 `python tools/module_bodies.py` prints the counts. All 233 modules have a source skeleton; `_prolog` (239 instances)
 and the seven `_epilog` variants are matched everywhere (466 instances before the first real body).
+
+## Known WARNs of `tools/equiv_check.py` (triaged 2026-10-09)
+
+Module bodies that still show a WARN although the C is equivalent, with the reason, so later runs can skip them.
+Each is a property of the shared body, so it shows in every module that includes it.
+
+- `fx_trails_draw` (`mulli 12` missing, 18 modules): the original computes the second end point as
+  `base + (k + 1) * 12` from the base kept on the stack; ours is `psp + 12` (pointer stepped per segment). Same address.
+- `fx_wave_fields`, `fx_wave_helices` (`constant 3 missing`, 10 modules): the original's four-source copy loop keeps a
+  dead induction variable stepped by 3 (`addi r9, r9, 3`); nothing reads it. Stores, offsets and strides are the same.
+- `fx_debris_step`, `fx_tails_step`, `fx_tails2_step`, `fx_motes_step`, `fx_strips_step` (`reference missing: str '?}p'`):
+  tool artefact. The original copies the texture atlas with a `lwzu` loop from `subi r4, rN, 4` (anchor minus 4, which is
+  `fx_atlas_tbl` at pool offset 0); `equiv_check` reads the address `-4` as the last bytes of `.rodata`.
+  The table itself is the same (`data_check` is clean for the modules that complete).
+- Wave bodies whose work area differs by module: `fx_wave_table` is only valid for the b018 family
+  (work offsets 0x834.., scratch 0x5774). `z061` and `b137` have the same code at other offsets and use
+  `wave/fx_wave_table_v.inc` with the module's own `FxWaveTblWork`/`FxWaveTblScratch` typedefs (defined in the module source
+  before the include). Check the field offsets in `modcmp.py` before sharing a wave body with a new module.
+- `fx_funnel_orbs40` used the library `fabs` (a call the original does not have); now `__fabs`, the intrinsic.

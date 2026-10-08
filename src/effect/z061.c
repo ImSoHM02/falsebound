@@ -23,7 +23,27 @@
 /* @text 0x32CC fn_18_32CC (size 0x33C) */
 /* @text 0x3608 fn_18_3608 (size 0x2D8) */
 /* @text 0x38E0 fn_18_38E0 (size 0x368) */
-#include "effect/lib/wave/fx_wave_table.inc" /* @text 0x3C48 */
+/* Work area of the wave table in this module (fields at this module's offsets; see wave/fx_wave_table_v.inc). */
+typedef struct FxWaveTblWork {
+    /* 0x000 */ u8 pad0[0x14];
+    /* 0x014 */ Vec center;
+    /* 0x020 */ s32 frame;
+    /* 0x024 */ u8 pad24[0x9e0 - 0x24];
+    /* 0x9e0 */ Vec center2;
+    /* 0x9ec */ f32 radius0;
+    /* 0x9f0 */ f32 radius1;
+    /* 0x9f4 */ u8 padr[0xa08 - 0x9f4];
+    /* 0xa08 */ s32 phase;
+    /* 0xa0c */ f32 amp;
+} FxWaveTblWork;
+
+typedef struct FxWaveTblScratch {
+    /* 0x0000 */ u8 pad0[0x57b8];
+    /* 0x57b8 */ f32 sin_tab[2][17];
+    /* 0x5840 */ f32 cos_tab[2][17];
+} FxWaveTblScratch;
+
+#include "effect/lib/wave/fx_wave_table_v.inc" /* @text 0x3C48 */
 /* @text 0x3D5C fn_18_3D5C (size 0x3E4) */
 /* @text 0x4140 fn_18_4140 (size 0x1EC) */
 /* @text 0x432C fn_18_432C (size 0x314) */

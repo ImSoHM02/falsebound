@@ -89,8 +89,8 @@ b090 fn_208_43F8 fx_strips_step strip/fx_strips_step.inc
 b075 fn_201_34B8 fx_strips_step strip/fx_strips_step.inc
 b104 fn_213_46AC fx_strips_step strip/fx_strips_step.inc
 z047 fx_orbs_draw fx_orbs_draw orb/fx_orbs_draw.inc
-z061 fn_18_3C48 fx_wave_table wave/fx_wave_table.inc
-b137 fn_138_3F74 fx_wave_table wave/fx_wave_table.inc
+z061 fx_wave_table fx_wave_table_v wave/fx_wave_table_v.inc
+b137 fx_wave_table fx_wave_table_v wave/fx_wave_table_v.inc
 b032 fx_wave_pair fx_wave_pair wave/fx_wave_pair.inc
 b001 fn_52_42D8 fx_orbs_draw_a orb/fx_orbs_draw_a.inc
 b018 fn_68_DCC fx_line_quads line/fx_line_quads.inc

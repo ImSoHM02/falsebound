@@ -32,6 +32,9 @@
 #include <game/unit_800A99F4.h>
 #include <game/math.h>
 
+/* fabs is the compiler intrinsic (fabs instruction); the PC prelude defines __fabs. */
+double __fabs(double);
+
 /* Texture atlas cells {u0, u1, v0, v1} of the sprites, strips and motes (variant 1..14; 0 is the whole texture). */
 typedef struct FxAtlas {
     f32 c[15][4];
