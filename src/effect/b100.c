@@ -25,7 +25,7 @@
 /* @text 0x3FB8 fn_110_3FB8 (size 0x464) */
 /* @text 0x441C fn_110_441C (size 0x3A0) */
 #include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x47BC */
-/* @text 0x4A5C fn_110_4A5C (size 0x424) */
+#include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x4A5C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3DC) */

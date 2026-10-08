@@ -27,7 +27,7 @@
 /* @text 0x4788 fn_98_4788 (size 0x464) */
 /* @text 0x4BEC fn_98_4BEC (size 0x3A0) */
 #include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x4F8C */
-/* @text 0x522C fn_98_522C (size 0x424) */
+#include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x522C */
 /* @text 0x5650 fn_98_5650 (size 0x5EC) */
 /* @text 0x5C3C fn_98_5C3C (size 0x298) */
 /* @text 0x5ED4 fn_98_5ED4 (size 0x784) */
