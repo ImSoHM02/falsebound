@@ -22,7 +22,7 @@
 /* @text 0x2C38 fn_76_2C38 (size 0x46C) */
 /* @text 0x30A4 fn_76_30A4 (size 0x3D4) */
 /* @text 0x3478 fn_76_3478 (size 0x44C) */
-/* @text 0x38C4 fn_76_38C4 (size 0x254) */
+#include "effect/lib/orb/fx_helix64b_place_r2.inc" /* @text 0x38C4 */
 #include "effect/lib/orb/fx_helix64b_draw_r2.inc" /* @text 0x3B18 */
 #include "effect/lib/ring/fx_disc33_place.inc" /* @text 0x3E2C */
 #include "effect/lib/ring/fx_halo33_draw_r2.inc" /* @text 0x3FF0 */
