@@ -21,7 +21,7 @@
 /* @text 0x285C fn_107_285C (size 0x240) */
 #include "effect/lib/funnel/fx_swarm128g_draw.inc" /* @text 0x2A9C */
 /* @text 0x2EC8 fn_107_2EC8 (size 0x454) */
-/* @text 0x331C fn_107_331C (size 0x3BC) */
+#include "effect/lib/funnel/fx_orbit64_draw_r2.inc" /* @text 0x331C */
 #include "effect/lib/ring/fx_band2b_place.inc" /* @text 0x36D8 */
 /* @text 0x3828 fn_107_3828 (size 0x384) */
 /* @text 0x3BAC fn_107_3BAC (size 0x84C) */
