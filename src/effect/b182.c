@@ -32,7 +32,7 @@
 /* @text 0x543C fn_164_543C (size 0x368) */
 #include "effect/lib/funnel/fx_funnel_orbs40.inc" /* @text 0x57A4 */
 /* @text 0x5A60 fn_164_5A60 (size 0x514) */
-/* @text 0x5F74 fn_164_5F74 (size 0x390) */
+#include "effect/lib/funnel/fx_orbit64_place.inc" /* @text 0x5F74 */
 /* @text 0x6304 fn_164_6304 (size 0x3BC) */
 #include "effect/lib/funnel/fx_funnel_orbs.inc" /* @text 0x66C0 */
 /* @text 0x6924 fn_164_6924 (size 0x42C) */

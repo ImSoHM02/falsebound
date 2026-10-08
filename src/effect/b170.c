@@ -20,7 +20,7 @@
 #include "effect/lib/orb/fx_model8_draw.inc" /* @text 0x2C6C */
 #include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x2FDC */
 #include "effect/lib/part/fx_swarm128_draw.inc" /* @text 0x3224 */
-/* @text 0x3650 fn_156_3650 (size 0x454) */
+#include "effect/lib/funnel/fx_orbit64b_place.inc" /* @text 0x3650 */
 /* @text 0x3AA4 fn_156_3AA4 (size 0x3BC) */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E60 */
 #include "effect/lib/orb/fx_helix64_draw.inc" /* @text 0x406C */

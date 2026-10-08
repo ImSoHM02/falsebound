@@ -188,3 +188,5 @@ b032 fn_82_4098 fx_helix64_draw orb/fx_helix64_draw.inc
 b032 fn_82_2970 fx_model8_mtx orb/fx_model8_mtx.inc
 b032 fn_82_2C98 fx_model8_draw orb/fx_model8_draw.inc
 b032 fn_82_3250 fx_swarm128_draw part/fx_swarm128_draw.inc
+b000 fn_51_5F30 fx_orbit64_place funnel/fx_orbit64_place.inc
+b032 fn_82_367C fx_orbit64b_place funnel/fx_orbit64b_place.inc
