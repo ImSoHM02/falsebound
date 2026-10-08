@@ -357,6 +357,24 @@ typedef struct FxTargets {
     /* 0x2CC */ s32 running;
 } FxTargets;
 
+/* Pool entry of the debris effects (0x34 bytes), see src/effect/lib/debris. */
+typedef struct FxDebris {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 bounce, 0x02 texture mode 2, 0x04 dim on odd frames, 0x08 end on the ground, 0x40 no fade, bits 4..5 corner rotation */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color;
+    /* 0x0C */ u8 blend;
+    /* 0x0D */ u8 variant; /* 0 = whole texture, 1..14 = atlas cell */
+    /* 0x0E */ u8 pad_e[2];
+    /* 0x10 */ f32 size;
+    /* 0x14 */ f32 dsize;
+    /* 0x18 */ f32 accel;  /* added to vel.y every frame */
+    /* 0x1C */ Vec pos;
+    /* 0x28 */ Vec vel;
+} FxDebris; /* size 0x34 */
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -409,6 +427,9 @@ static void fx_funnel_line(s32 unused, FxFnLineWork* w, FxFnLineScratch* s);
 static void fx_funnel_helix2(s32 unused, FxFnHelixWork* w, FxFnHelixScratch* s);
 static void fx_funnel_orbs40(s32 unused, FxFn40Work* w, FxFn40Scratch* s);
 static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch* s);
+
+/* debris */
+static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count);
 
 /* billboard */
 /*

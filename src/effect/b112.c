@@ -15,5 +15,5 @@
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x15DC */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1C40 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x246C */
-/* @text 0x29E4 fn_217_29E4 (size 0x61C) */
+#include "effect/lib/debris/fx_debris_step.inc" /* @text 0x29E4 */
 /* @text 0x3000 fn_217_3000 (size 0x7C0) */
