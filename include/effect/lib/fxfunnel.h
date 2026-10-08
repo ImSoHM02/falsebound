@@ -14,21 +14,42 @@
 #include <dolphin/mtx.h>
 
 typedef struct FxFnWork {
-    /* 0x000 */ u8 pad0[0x7C];
+    /* 0x000 */ u8 pad0[0x3C];
+    /* 0x03C */ s32 frame;
+    /* 0x040 */ s32 mode;     /* 0, 1: progress counts down, 2 and up: up */
+    /* 0x044 */ u8 pad44[0x7C - 0x44];
     /* 0x07C */ s32 t7c;      /* end progress of the sweep */
     /* 0x080 */ u8 pad80[4];
     /* 0x084 */ s32 t84;      /* start progress of the sweep */
     /* 0x088 */ u8 pad88[0xC4 - 0x88];
     /* 0x0C4 */ f32 rc4;      /* radius of the mesh */
-    /* 0x0C8 */ u8 pad_c8[0x2000];
+    /* 0x0C8 */ u8 padc8[0xC6C - 0xC8];
+    /* 0xC6C */ Vec pos[128]; /* orb origins (fx_funnel_orbs) */
+    /* 0x126C */ s32 prog[128];
+    /* 0x146C */ u8 pad146c[0x156C - 0x146C];
+    /* 0x156C */ f32 flicker; /* non-zero: odd frames shrink the orbs */
+    /* 0x1570 */ u8 pad1570[0x157C - 0x1570];
+    /* 0x157C */ f32 kr0;
+    /* 0x1580 */ f32 kr1;
+    /* 0x1584 */ u8 pad1584[4];
+    /* 0x1588 */ f32 kh0;
+    /* 0x158C */ f32 kh1;
+    /* 0x1590 */ f32 kh2;
+    /* 0x1594 */ u8 pad1594[3];
+    /* 0x1597 */ u8 alpha;
+    /* 0x1598 */ u8 pad1598[0x2000 - 0x1598];
 } FxFnWork;
 
 typedef struct FxFnScratch {
-    /* 0x000 */ u8 pad0[0xC];
-    /* 0x00C */ f32 f0c;      /* height of a full sweep */
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ Vec origin;
     /* 0x010 */ u8 pad10[0x258 - 0x10];
     /* 0x258 */ Vec grid[9][9];
-    /* 0x5E4 */ u8 pad5e4[0x1000];
+    /* 0x624 */ u8 pad624[0x808 - 0x624];
+    /* 0x808 */ Vec pos2[128];
+    /* 0xE08 */ f32 scale[128];
+    /* 0x1008 */ u8 alpha[128];
+    /* 0x1088 */ u8 pad1088[0x1000];
 } FxFnScratch;
 
 #endif /* EFFECT_LIB_FXFUNNEL_H */

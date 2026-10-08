@@ -403,6 +403,7 @@ static s32 fx_collect_targets(FxTargets* w);
 
 /* funnel */
 static void fx_funnel_mesh(s32 unused, FxFnWork* w, FxFnScratch* s);
+static void fx_funnel_orbs(s32 unused, FxFnWork* w, FxFnScratch* s);
 
 /* billboard */
 /*

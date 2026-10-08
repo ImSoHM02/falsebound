@@ -37,5 +37,5 @@
 /* @text 0x5A58 fn_163_5A58 (size 0x514) */
 /* @text 0x5F6C fn_163_5F6C (size 0x390) */
 /* @text 0x62FC fn_163_62FC (size 0x3BC) */
-/* @text 0x66B8 fn_163_66B8 (size 0x264) */
+#include "effect/lib/funnel/fx_funnel_orbs.inc" /* @text 0x66B8 */
 /* @text 0x691C fn_163_691C (size 0x42C) */

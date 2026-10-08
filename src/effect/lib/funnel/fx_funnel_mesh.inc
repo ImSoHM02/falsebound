@@ -1,6 +1,6 @@
 /*
  * The 9 x 9 grid of the funnel mesh: row m lies at the height y0 + m * dy / 8
- * where y0 = f0c * t84 / 16384 (t84 clamped to 0..0x4000) and dy = f0c *
+ * where y0 = origin.z * t84 / 16384 (t84 clamped to 0..0x4000) and dy = origin.z *
  * (t7c - t84) / 16384 (clamped the same way); the points of a row are
  * on a circle of radius rc4, 8 steps of 45 degrees (the last repeats the first).
  */
@@ -22,14 +22,14 @@ static void fx_funnel_mesh(s32 unused, FxFnWork* w, FxFnScratch* s)
     } else if (t > 0x4000) {
         t = 0x4000;
     }
-    y0 = s->f0c * (f32)t / 16384.0f;
+    y0 = s->origin.z * (f32)t / 16384.0f;
     u = w->t7c - w->t84;
     if (u < 0) {
         u = 0;
     } else if (u > 0x4000) {
         u = 0x4000;
     }
-    dy = s->f0c * (f32)u / 16384.0f;
+    dy = s->origin.z * (f32)u / 16384.0f;
     r = w->rc4;
     for (row = 0; row <= 8; row++) {
         y = y0 + dy * (f32)row * 0.125f;
