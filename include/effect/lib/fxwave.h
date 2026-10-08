@@ -20,7 +20,9 @@ typedef struct FxWaveWork {
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x38 - 0x24];
     /* 0x038 */ s32 active[16];   /* 1 = source e is live (fx_wave_fields) */
-    /* 0x078 */ u8 pad78[0x244 - 0x78];
+    /* 0x078 */ u8 pad78[0x1F8 - 0x78];
+    /* 0x1F8 */ s32 life16[16];   /* > 0: ring e is drawn by fx_wave_fields_draw */
+    /* 0x238 */ u8 pad238[0x244 - 0x238];
     /* 0x244 */ f32 line_w;      /* half width of the lines of fx_wave_rings16_draw */
     /* 0x248 */ f32 line_k;      /* factor of the outer band */
     /* 0x24C */ u8 pad24c[0x260 - 0x24C];
@@ -33,9 +35,14 @@ typedef struct FxWaveWork {
     /* 0x3AC */ f32 k1;
     /* 0x3B0 */ f32 k2;
     /* 0x3B4 */ f32 k3;
-    /* 0x3B8 */ u8 pad3b8[3];
+    /* 0x3B8 */ u8 c2r;         /* colour 2 (alpha al0), colour 3 (alpha al1) of the disc draw */
+    /* 0x3B9 */ u8 c2g;
+    /* 0x3BA */ u8 c2b;
     /* 0x3BB */ u8 al0;
-    /* 0x3BC */ u8 pad3bc[4];
+    /* 0x3BC */ u8 pad3bc;
+    /* 0x3BD */ u8 c3r;
+    /* 0x3BE */ u8 c3g;
+    /* 0x3BF */ u8 c3b;
     /* 0x3C0 */ u8 al1;
     /* 0x3C1 */ u8 pad3c1[3];
     /* 0x3C4 */ s32 ph;          /* angle offset on odd frames */
