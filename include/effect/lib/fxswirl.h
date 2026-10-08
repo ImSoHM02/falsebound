@@ -15,13 +15,14 @@
 #include <dolphin/mtx.h>
 
 typedef struct FxSwirlWork {
-    /* 0x000 */ u8 pad0[8];
+    /* 0x000 */ GameTexBuf* tex0;
+    /* 0x004 */ u8 pad4[4];
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padc[0x20 - 0xC];
     /* 0x020 */ s32 k20;
     /* 0x024 */ u8 pad24[0x34 - 0x24];
     /* 0x034 */ f32 zmin;          /* quads nearer than this are not drawn */
-    /* 0x038 */ u8 pad38[4];
+    /* 0x038 */ f32 zmax;         /* the largest depth drawn by the cylinders */
     /* 0x03C */ f32 zoff;
     /* 0x040 */ s32 phase;
     /* 0x044 */ u8 pad44[0x4C - 0x44];
@@ -29,7 +30,14 @@ typedef struct FxSwirlWork {
     /* 0x050 */ f32 wob;           /* wobble of the radius */
     /* 0x054 */ u8 pad54[4];
     /* 0x058 */ s32 k58;
-    /* 0x05C */ u8 pad5c[0x70 - 0x5C];
+    /* 0x05C */ s16 su;           /* texture scroll of the cylinders per frame (u, v) */
+    /* 0x05E */ s16 sv;
+    /* 0x060 */ s16 tw;           /* texture size */
+    /* 0x062 */ s16 th;
+    /* 0x064 */ s16 du;           /* texture step per quad */
+    /* 0x066 */ s16 dv;
+    /* 0x068 */ u8 cA[4];         /* cylinder colours: A (top), B (bottom) */
+    /* 0x06C */ u8 cB[4];
     /* 0x070 */ f32 zoff2;
     /* 0x074 */ s32 progB[32];
     /* 0x0F4 */ u8 padf4[4];

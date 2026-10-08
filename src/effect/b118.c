@@ -15,7 +15,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xDF0 */
 /* @text 0x1178 fn_121_1178 (size 0xB24) */
 #include "effect/lib/swirl/fx_swirl_cyl_place.inc" /* @text 0x1C9C */
-/* @text 0x1EB0 fn_121_1EB0 (size 0x7A4) */
+#include "effect/lib/swirl/fx_swirl_cyl_draw.inc" /* @text 0x1EB0 */
 #include "effect/lib/swirl/fx_swirl_b_place.inc" /* @text 0x2654 */
 #include "effect/lib/swirl/fx_swirl_b_draw.inc" /* @text 0x27F8 */
 #include "effect/lib/swirl/fx_swirl_c_place.inc" /* @text 0x2C04 */

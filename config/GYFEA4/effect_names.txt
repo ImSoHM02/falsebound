@@ -152,3 +152,4 @@ b037 fn_87_2910 fx_swirl_c_place swirl/fx_swirl_c_place.inc
 b037 fn_87_2504 fx_swirl_b_draw swirl/fx_swirl_b_draw.inc
 b037 fn_87_2B54 fx_swirl_c_draw swirl/fx_swirl_c_draw.inc
 b037 fn_87_30E8 fx_swirl_a_draw swirl/fx_swirl_a_draw.inc
+b037 fn_87_1BBC fx_swirl_cyl_draw swirl/fx_swirl_cyl_draw.inc
