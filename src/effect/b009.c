@@ -18,7 +18,7 @@
 /* @text 0x1E2C fn_60_1E2C (size 0x2DC) */
 /* @text 0x2108 fn_60_2108 (size 0x2F4) */
 /* @text 0x23FC fn_60_23FC (size 0x1F4) */
-/* @text 0x25F0 fn_60_25F0 (size 0x30C) */
+#include "effect/lib/sprite/fx_sparks128_draw_r2.inc" /* @text 0x25F0 */
 /* @text 0x28FC fn_60_28FC (size 0x324) */
 /* @text 0x2C20 fn_60_2C20 (size 0x450) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

@@ -372,3 +372,4 @@ b125 fn_127_2AD0 fx_pairs128_draw_r6 ring/fx_pairs128_draw_r6.inc
 b126 fn_128_2674 fx_pairs128_draw_r7 ring/fx_pairs128_draw_r7.inc
 b128 fn_130_277C fx_pairs128_draw_r8 ring/fx_pairs128_draw_r8.inc
 b123 fn_125_21C0 fx_sparks128_draw_r1 sprite/fx_sparks128_draw_r1.inc
+b009 fn_60_25F0 fx_sparks128_draw_r2 sprite/fx_sparks128_draw_r2.inc
