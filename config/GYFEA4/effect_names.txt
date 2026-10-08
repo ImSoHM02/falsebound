@@ -305,3 +305,4 @@ b125 fn_127_5248 fx_model8_mtx_r4 orb/fx_model8_mtx_r4.inc
 z020 fn_10_38D4 fx_model8_mtx_r5 orb/fx_model8_mtx_r5.inc
 z132 fn_30_2ED4 fx_model8_mtx_r6 orb/fx_model8_mtx_r6.inc
 z171 fn_37_38E4 fx_model8_mtx_r7 orb/fx_model8_mtx_r7.inc
+b019 fn_69_3E18 fx_helix64b_place_r1 orb/fx_helix64b_place_r1.inc

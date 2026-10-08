@@ -20,7 +20,7 @@
 #include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3468 */
 /* @text 0x37EC fn_69_37EC (size 0x1C0) */
 /* @text 0x39AC fn_69_39AC (size 0x46C) */
-/* @text 0x3E18 fn_69_3E18 (size 0x254) */
+#include "effect/lib/orb/fx_helix64b_place_r1.inc" /* @text 0x3E18 */
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x406C */
 #include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4380 */
 #include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x4544 */
