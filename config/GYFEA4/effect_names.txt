@@ -406,7 +406,6 @@ z269 fn_43_311C fx_cyls16_place_n1 ring/fx_cyls16_place_n1.inc
 z110 fn_27_23F4 fx_rings2x2b_place_n2 ring/fx_rings2x2b_place_n2.inc
 z269 fn_43_25A8 fx_band2b_place_n1 ring/fx_band2b_place_n1.inc
 z088 fn_24_30 fx_collect_targets_n2_n1 init/fx_collect_targets_n2_n1.inc
-z061 fn_18_30 fx_collect_targets_n_n1 init/fx_collect_targets_n_n1.inc
 b130 fn_132_35AC fx_fnline_draw_n1 funnel/fx_fnline_draw_n1.inc
 z064 fn_19_3264 fx_fnline_draw_n2 funnel/fx_fnline_draw_n2.inc
 z164 fn_36_3584 fx_fnline_draw_n3 funnel/fx_fnline_draw_n3.inc
