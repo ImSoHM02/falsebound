@@ -76,6 +76,8 @@ All 233 modules are configured (`python tools/module_setup.py add --all`, `split
 
 Status: see the table printed by `python tools/module_bodies.py --status` and `docs/effect-lib.md`. `z310` matches (linked); `b039` has all functions in C and a `.rodata` identical to the original; the other modules compile with whatever bodies exist.
 
+Second C run (2026-10-09, `docs/effect-lib.md` "Findings of the second C run"): 1,932 instances have C besides the 586 matched entry points, 56 modules are completely in C, 38 of them with clean `data_check`. Two findings change the plan: the modules were probably built with `-inline deferred` (the `fx_strip_quad` calls of the draw bodies need it; `configure.py` still says `auto`, because the switch also reverses the function order and breaks the linked `z310`; the sources would have to be reversed), and the repeated bodies come in sibling families (same code at other offsets and constants) that `retarget.py` converts mechanically (about 300 instances). What remains is mostly the 734 module-unique functions (831 KB).
+
 ### Matched so far
 
 - `z310` (smallest module, 3 functions): 100 percent, the rebuilt REL is identical. It is a full-screen black fade (alpha +8 per frame up to 0x80, then holds).

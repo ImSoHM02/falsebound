@@ -148,6 +148,14 @@ doubles of `sqrtf`, +-pi/2, 2.0, 3.0, 1.0, the conversion double, 200.0, 100.0, 
 `python tools/module_bodies.py` prints the counts. All 233 modules have a source skeleton; `_prolog` (239 instances)
 and the seven `_epilog` variants are matched everywhere (466 instances before the first real body).
 
+As of 2026-10-09 (end of the second C run): 3,997 function instances in 1,528 body classes; 586 instances match
+(entry points), 1,932 more have C (24 + 453 classes), 1,479 have none (1,051 classes: 734 of them are module-unique
+functions of 831 KB, the rest repeated bodies). 56 of the 233 modules are completely in C; `data_check` is clean
+for 38 of those (the others lack pool entries of dead library functions or have the atlas table's known gap).
+No library body is at 100% in `objdiff` yet: a body that is exact in its instructions still differs in the names
+of its pool entries until the whole module's `.rodata` is in place, so `addbody.py` prints `ok` for those (0
+differing words with the relocation targets masked) and `objdiff` prints less than 100%.
+
 ## Known WARNs of `tools/equiv_check.py` (triaged 2026-10-09)
 
 Module bodies that still show a WARN although the C is equivalent, with the reason, so later runs can skip them.
@@ -166,6 +174,20 @@ Each is a property of the shared body, so it shows in every module that includes
   `wave/fx_wave_table_v.inc` with the module's own `FxWaveTblWork`/`FxWaveTblScratch` typedefs (defined in the module source
   before the include). Check the field offsets in `modcmp.py` before sharing a wave body with a new module.
 - `fx_funnel_orbs40` used the library `fabs` (a call the original does not have); now `__fabs`, the intrinsic.
+- **Trail init (`fn_70_B94` and the eight siblings, `fn_68_BD4`)**: `0xfffd8000` etc. missing, `0xfffe0000` and
+  `0xffff8000` extra: the unrolled-by-8 loop's step `8 * -spread` is `lis/addi` in the original and `addis/addi` in
+  ours (same sum).
+- **`fx_sphere32_place*`, `fx_cyls16_place_n1`, `fx_motes128d_place_n1`** (`0x800` extra, `0x10000` and `>>5`/`>>1` missing):
+  the original keeps `(i << 16) / 32` per iteration, ours strength-reduces it to a step of `0x800`. Same values.
+- **`fx_swirl_a/b/c_draw*`** (`constant 14` extra): ours folds `7 + j + 7 + k` into `j + k + 14`; the original adds the two
+  variables (`add r7, r27, r26`).
+- **`fx_rite_v_place*`** (`constant 3` missing): the dead induction variable stepped by 3 (see `fx_wave_fields`).
+- **`fx_rite_w_draw*`, `fx_wave_ring_draw`, `fx_wave_helices_draw`, `fx_wave_update`** (field offsets 88/8/28/96, extra float
+  constants `0.0f/1.0f/4.0f/0.99/3.5`): the offsets are displacements from the pool anchor register (the original
+  spills it to the stack and reads the constants through it); the constants are the same values, loaded another way.
+- Retargeted bodies (`*_rN`, `*_nN`, from `retarget.py`) carry the WARN of the body they come from; any other WARN of a
+  retargeted body is a real difference (a small number mapped two ways, a structural difference): fix or
+  `unregister.py` it. Checked on 2026-10-09: none left except the benign ones above.
 
 ## Findings of the second C run (2026-10-09)
 
