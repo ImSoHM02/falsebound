@@ -96,10 +96,13 @@ disassembly, with an inline mode, and the function and pool order), `fx.py` (fas
 - **Do not include `<libc/math.h>` in a module**: its two `extern inline` functions (`sqrtf`, `sqrt`) emit their
   `_half`/`_three` statics at the head of `.rodata`, before everything; the original has one pair of 0.5 and 3.0
   doubles in the middle of the first body's pool. `fxlib.h` has its own `fx_sqrtf` (same body, plain literals).
-- **Shared tables are file-scope `static const`** where the original has one copy: `fx_atlas[15][4]` (the 4 x 4
-  texture atlas cells of sprites, strips and motes) sits at `.rodata` 0. Local `f32 atlas[15][4] = {...}` in each
-  body gives one template copy per body. A local that is assigned completely afterwards (`GfxUV t[4]`) has no
-  initializer: a zero template is a 32-byte object the original does not have.
+- **A table shared by several bodies is a file-scope `static const` struct that each body copies into a local**
+  (`FxAtlas atlas = fx_atlas_tbl;`: the 4 x 4 texture atlas cells of sprites, strips and motes). That gives
+  the original's shape: one copy in `.rodata` (at offset 0 for b039 and its family) and an inline `lwz/stw` copy
+  loop into the stack frame of every body. A local array initializer (`f32 atlas[15][4] = {...}`) makes one
+  template per body (MWCC does not merge templates), a bare file-scope array is read in place and costs a base
+  register. A local that is assigned completely afterwards (`GfxUV t[4]`) has no initializer: a zero template is a
+  32-byte object the original does not have.
 - **Templates of a body come before its literals**, in declaration order (b039's `colors` template precedes
   the `{0, 0, 2}` light descriptor only because the descriptor is declared first).
 

@@ -14,7 +14,7 @@ static void fxlib_pool_head_a(f32* out, s32 n, f32 x)
 {
     f32 z[16] = { 0.0f };
 
-    out[13] = fx_atlas[n][1];
+    out[13] = fx_atlas_tbl.c[n][1];
     out[0] = z[n];
     out[1] = 0.0f;
     out[2] = fx_sqrtf(x);

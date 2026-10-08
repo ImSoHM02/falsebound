@@ -33,7 +33,11 @@
 #include <game/math.h>
 
 /* Texture atlas cells {u0, u1, v0, v1} of the sprites, strips and motes (variant 1..14; 0 is the whole texture). */
-static const f32 fx_atlas[15][4] = {
+typedef struct FxAtlas {
+    f32 c[15][4];
+} FxAtlas;
+
+static const FxAtlas fx_atlas_tbl = { {
     { 0.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.125f, 0.0f, 0.25f },
     { 0.125f, 0.25f, 0.0f, 0.25f },
@@ -49,7 +53,7 @@ static const f32 fx_atlas[15][4] = {
     { 0.25f, 0.5f, 0.5f, 1.0f },
     { 0.5f, 0.75f, 0.5f, 1.0f },
     { 0.75f, 1.0f, 0.5f, 1.0f },
-};
+} };
 
 /* A vertex of the textured quads that the library builds: colour, texture coordinate, position (0x18 bytes). */
 typedef struct FxVtx {

@@ -61,17 +61,18 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (m->variant != 0) {
+            FxAtlas atlas = fx_atlas_tbl;
             GfxUV t[4];
 
             fn_8009F7DC(&q.hdr, m->tex, 0, 0, 0, 1, 1);
-            t[0].u = fx_atlas[m->variant][0];
-            t[0].v = fx_atlas[m->variant][2];
-            t[1].u = fx_atlas[m->variant][1];
-            t[1].v = fx_atlas[m->variant][2];
-            t[2].u = fx_atlas[m->variant][1];
-            t[2].v = fx_atlas[m->variant][3];
-            t[3].u = fx_atlas[m->variant][0];
-            t[3].v = fx_atlas[m->variant][3];
+            t[0].u = atlas.c[m->variant][0];
+            t[0].v = atlas.c[m->variant][2];
+            t[1].u = atlas.c[m->variant][1];
+            t[1].v = atlas.c[m->variant][2];
+            t[2].u = atlas.c[m->variant][1];
+            t[2].v = atlas.c[m->variant][3];
+            t[3].u = atlas.c[m->variant][0];
+            t[3].v = atlas.c[m->variant][3];
             q.v[0].uv = t[0];
             q.v[1].uv = t[1];
             q.v[2].uv = t[2];
