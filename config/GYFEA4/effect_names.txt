@@ -312,3 +312,4 @@ b027 fn_77_3414 fx_swarm128_draw_r2 part/fx_swarm128_draw_r2.inc
 b032 fn_82_4B28 fx_swarm128_draw_r3 part/fx_swarm128_draw_r3.inc
 b025 fn_75_2304 fx_orbit64c_place_r1 funnel/fx_orbit64c_place_r1.inc
 b048 fn_94_282C fx_orbit64c_place_r2 funnel/fx_orbit64c_place_r2.inc
+z132 fn_30_5914 fx_orbit64c_place_r3 funnel/fx_orbit64c_place_r3.inc

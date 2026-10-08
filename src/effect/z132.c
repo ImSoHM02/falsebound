@@ -27,7 +27,7 @@
 /* @text 0x465C fn_30_465C (size 0x5A8) */
 /* @text 0x4C04 fn_30_4C04 (size 0x3FC) */
 /* @text 0x5000 fn_30_5000 (size 0x914) */
-/* @text 0x5914 fn_30_5914 (size 0x3F4) */
+#include "effect/lib/funnel/fx_orbit64c_place_r3.inc" /* @text 0x5914 */
 /* @text 0x5D08 fn_30_5D08 (size 0x3E0) */
 /* @text 0x60E8 fn_30_60E8 (size 0x420) */
 /* @text 0x6508 fn_30_6508 (size 0x59C) */
