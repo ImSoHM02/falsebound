@@ -342,3 +342,4 @@ b006 fn_57_3390 fx_grid4x96_place_r1 ring/fx_grid4x96_place_r1.inc
 z034 fn_12_3A84 fx_grid4x96_place_r2 ring/fx_grid4x96_place_r2.inc
 b027 fn_77_31CC fx_swarm128_place_r1 part/fx_swarm128_place_r1.inc
 b117 fn_120_2950 fx_swirl_b_draw_r1 swirl/fx_swirl_b_draw_r1.inc
+b117 fn_120_2FA0 fx_swirl_c_draw_r1 swirl/fx_swirl_c_draw_r1.inc
