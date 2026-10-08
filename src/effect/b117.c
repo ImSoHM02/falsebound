@@ -18,7 +18,7 @@
 /* @text 0x1FCC fn_120_1FCC (size 0x7A4) */
 /* @text 0x2770 fn_120_2770 (size 0x1E0) */
 #include "effect/lib/swirl/fx_swirl_b_draw_r1.inc" /* @text 0x2950 */
-/* @text 0x2D5C fn_120_2D5C (size 0x244) */
+#include "effect/lib/swirl/fx_swirl_c_place_r1.inc" /* @text 0x2D5C */
 #include "effect/lib/swirl/fx_swirl_c_draw_r1.inc" /* @text 0x2FA0 */
 /* @text 0x339C fn_120_339C (size 0x198) */
 /* @text 0x3534 fn_120_3534 (size 0x3E0) */
