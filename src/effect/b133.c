@@ -25,7 +25,7 @@
 #include "effect/lib/funnel/fx_orbit64d_place.inc" /* @text 0x3DAC */
 #include "effect/lib/funnel/fx_orbit64d_draw.inc" /* @text 0x41C0 */
 #include "effect/lib/ring/fx_discs16_place.inc" /* @text 0x4544 */
-/* @text 0x47E4 fn_134_47E4 (size 0x424) */
+#include "effect/lib/ring/fx_discs16_draw.inc" /* @text 0x47E4 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x4C8) */
