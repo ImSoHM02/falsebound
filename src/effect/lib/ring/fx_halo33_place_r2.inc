@@ -5,9 +5,9 @@
  * The alpha is full until the progress reaches 0x2000, then fades.
  */
 typedef struct FxHalo33Work_fxhalo33placer2 {
-    /* 0x000 */ u8 pad0[0x20];
-    /* 0x020 */ s32 frame;
-    /* 0x024 */ u8 pad24[0xE04];
+    /* 0x000 */ u8 pad0[0x24];
+    /* 0x024 */ s32 frame;
+    /* 0x028 */ u8 pad28[0xE00];
     /* 0xE28 */ Vec center;
     /* 0xE34 */ u8 padE34[0x64];
     /* 0xE98 */ f32 ka;

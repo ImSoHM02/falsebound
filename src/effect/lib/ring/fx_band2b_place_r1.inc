@@ -19,8 +19,8 @@ typedef struct FxBand2bWork_fxband2bplacer1 {
 typedef struct FxBand2bScratch_fxband2bplacer1 {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ Vec org;
-    /* 0x010 */ f32 zr;
-    /* 0x014 */ u8 pad14[0x1220];
+    /* 0x010 */ u8 pad10[0x1220];
+    /* 0x1230 */ f32 zr;
     /* 0x1234 */ f32 sin_t[2][17];
     /* 0x12BC */ f32 cos_t[2][17];
 } FxBand2bScratch_fxband2bplacer1;

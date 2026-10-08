@@ -7,10 +7,9 @@
  */
 typedef struct FxGrid4Work_fxgrid4x96placer1 {
     /* 0x000 */ u8 pad0[0x298];
-    /* 0x298 */ Vec start[4][32];
-    /* 0x898 */ u8 pad898[0x600];
-    /* 0xE98 */ s32 prog[4][32];
-    /* 0x1098 */ u8 pad1098[0x40C];
+    /* 0x298 */ Vec start[8][32];
+    /* 0xE98 */ s32 prog[8][32];
+    /* 0x1298 */ u8 pad1298[0x20C];
     /* 0x14A4 */ f32 k1D88;
     /* 0x14A8 */ f32 k1D8C;
     /* 0x14AC */ f32 k1D90;
@@ -23,11 +22,9 @@ typedef struct FxGrid4Work_fxgrid4x96placer1 {
 
 typedef struct FxGrid4Scratch_fxgrid4x96placer1 {
     /* 0x000 */ u8 pad0[0x5E0];
-    /* 0x5E0 */ Vec pts[4][32];
-    /* 0xBE0 */ u8 padBE0[0x600];
-    /* 0x11E0 */ f32 size[4][32];
-    /* 0x13E0 */ u8 pad13E0[0x200];
-    /* 0x15E0 */ u8 alpha[4][32];
+    /* 0x5E0 */ Vec pts[8][32];
+    /* 0x11E0 */ f32 size[8][32];
+    /* 0x15E0 */ u8 alpha[8][32];
 } FxGrid4Scratch_fxgrid4x96placer1;
 
 static void fx_grid4x96_place_r1(void* unused, FxGrid4Work_fxgrid4x96placer1* w, FxGrid4Scratch_fxgrid4x96placer1* s)
@@ -45,8 +42,8 @@ static void fx_grid4x96_place_r1(void* unused, FxGrid4Work_fxgrid4x96placer1* w,
     f32 m;
     Vec* org;
 
-    for (g = 0; g < 4; g++) {
-        org = (Vec*)((u8*)s + g * 0x60 + 0x20);
+    for (g = 0; g < 8; g++) {
+        org = (Vec*)((u8*)s + g * 0x60 + 0x10);
         for (j = 0; j < 32; j++) {
             q = w->prog[g][j];
             if (q > 0x4000) {

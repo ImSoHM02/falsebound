@@ -5,11 +5,6 @@
  * sixteen quads (colour B inside, nothing outside); the colours carry the disc's own alphas. The depth is
  * reduced by twice the second circle's radius.
  */
-typedef struct FxWaveHost230_fxdiscs16drawr1 {
-    /* 0x000 */ u8 pad0[0x230];
-    /* 0x230 */ Mtx view;
-} FxWaveHost230_fxdiscs16drawr1;
-
 typedef struct FxDiscs16DrawWork_fxdiscs16drawr1 {
     /* 0x000 */ u8 pad0[0x650];
     /* 0x650 */ Vec org[16];
@@ -28,7 +23,7 @@ typedef struct FxDiscs16Scratch_fxdiscs16drawr1 {
     /* 0x6320 */ u8 alpha_b[16];
 } FxDiscs16Scratch_fxdiscs16drawr1;
 
-static void fx_discs16_draw_r1(FxWaveHost230_fxdiscs16drawr1* host, FxDiscs16DrawWork_fxdiscs16drawr1* w, FxDiscs16Scratch_fxdiscs16drawr1* s)
+static void fx_discs16_draw_r1(FxWaveHost230* host, FxDiscs16DrawWork_fxdiscs16drawr1* w, FxDiscs16Scratch_fxdiscs16drawr1* s)
 {
     FxQuadCP q;
     GfxPrim dead;

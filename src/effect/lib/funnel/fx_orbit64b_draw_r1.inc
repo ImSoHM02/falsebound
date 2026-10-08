@@ -3,29 +3,25 @@
  * The stream drawing of fx_orbit64_draw at the offsets of the b032 family (width k2458, odd frames 0.3 times
  * that, colour at +0x245C, alpha at +0x3160); the depth of every strip is the work area's k14.
  */
-typedef struct FxWaveHost230_fxorbit64bdrawr1 {
-    /* 0x000 */ u8 pad0[0x230];
-    /* 0x230 */ Mtx view;
-} FxWaveHost230_fxorbit64bdrawr1;
-
 typedef struct FxOrbit64bDrawWork_fxorbit64bdrawr1 {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ f32 k14;
-    /* 0x018 */ u8 pad18[0x28];
-    /* 0x040 */ s32 frame;
-    /* 0x044 */ u8 pad44[0x25C4];
+    /* 0x018 */ u8 pad18[0x18];
+    /* 0x030 */ s32 frame;
+    /* 0x034 */ u8 pad34[0x25D4];
     /* 0x2608 */ f32 k2458;
     /* 0x260C */ u8 col[3];
 } FxOrbit64bDrawWork_fxorbit64bdrawr1;
 
 typedef struct FxOrbit64bScratch_fxorbit64bdrawr1 {
     /* 0x000 */ u8 pad0[0x1084];
-    /* 0x1084 */ Vec pts[64][7];
-    /* 0x2584 */ u8 alpha[64];
+    /* 0x1084 */ Vec pts[48][7];
+    /* 0x2044 */ u8 pad2044[0x540];
+    /* 0x2584 */ u8 alpha[48];
 } FxOrbit64bScratch_fxorbit64bdrawr1;
 
-static void fx_orbit64b_draw_r1(FxWaveHost230_fxorbit64bdrawr1* host, FxOrbit64bDrawWork_fxorbit64bdrawr1* w, FxOrbit64bScratch_fxorbit64bdrawr1* s)
+static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawWork_fxorbit64bdrawr1* w, FxOrbit64bScratch_fxorbit64bdrawr1* s)
 {
     FxQuad1C q;
     GfxPrim dead;
@@ -74,7 +70,7 @@ static void fx_orbit64b_draw_r1(FxWaveHost230_fxorbit64bdrawr1* host, FxOrbit64b
     if (w->frame % 2 != 0) {
         wd = 0.3f * w->k2458;
     }
-    for (i = 0; i < 64; i++) {
+    for (i = 0; i < 48; i++) {
         q.color.r = w->col[0];
         q.color.g = w->col[1];
         q.color.b = w->col[2];

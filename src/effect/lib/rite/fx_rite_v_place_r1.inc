@@ -39,7 +39,7 @@ static void fx_rite_v_place_r1(void* unused, FxRiteWork_fxritevplacer1* w, FxRit
     if (w->frame % 2 != 0) {
         off = w->ph_v;
     }
-    for (e = 0; e < 8; e++) {
+    for (e = 0; e < 16; e++) {
         t = w->prog_v[e];
         if (t < 0) {
             t = 0;

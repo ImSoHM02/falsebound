@@ -31,9 +31,9 @@ typedef struct FxFnRingsWork_fxfunnelrings2r2 {
 } FxFnRingsWork_fxfunnelrings2r2;
 
 typedef struct FxFnRingsScratch_fxfunnelrings2r2 {
-    /* 0x000 */ u8 pad0[0xC];
-    /* 0x00C */ f32 unit;
-    /* 0x010 */ u8 pad10[0xD20];
+    /* 0x000 */ u8 pad0[0x18];
+    /* 0x018 */ f32 unit;
+    /* 0x01C */ u8 pad1C[0xD14];
     /* 0xD30 */ Vec stage[2];
     /* 0xD48 */ f32 sin_tab[2][2][17];
     /* 0xE58 */ f32 cos_tab[2][2][17];

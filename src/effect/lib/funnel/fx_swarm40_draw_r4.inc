@@ -6,19 +6,14 @@
  * odd sparks get a second, additive square (blend 2) at their second position in colour B scaled by the alpha.
  * The depth is reduced by the glow size.
  */
-typedef struct FxWaveHost230_fxswarm40drawr4 {
-    /* 0x000 */ u8 pad0[0x230];
-    /* 0x230 */ Mtx view;
-} FxWaveHost230_fxswarm40drawr4;
-
 typedef struct FxSwarm40DrawWork_fxswarm40drawr4 {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x34];
     /* 0x03C */ s32 frame;
     /* 0x040 */ u8 pad40[0x2AC];
-    /* 0x2EC */ s32 prog[40];
-    /* 0x38C */ u8 pad38C[0x2C];
+    /* 0x2EC */ s32 prog[48];
+    /* 0x3AC */ u8 pad3AC[0xC];
     /* 0x3B8 */ s32 spin;
     /* 0x3BC */ u8 pad3BC[0x14];
     /* 0x3D0 */ u8 ca[3];
@@ -28,16 +23,13 @@ typedef struct FxSwarm40DrawWork_fxswarm40drawr4 {
 
 typedef struct FxFn40Scratch_fxswarm40drawr4 {
     /* 0x000 */ u8 pad0[0x28];
-    /* 0x028 */ Vec pos2[40];
-    /* 0x208 */ u8 pad208[0x60];
-    /* 0x268 */ Vec pos3[40];
-    /* 0x448 */ u8 pad448[0x60];
-    /* 0x4A8 */ f32 scale[40];
-    /* 0x548 */ u8 pad548[0x20];
-    /* 0x568 */ u8 alpha[40];
+    /* 0x028 */ Vec pos2[48];
+    /* 0x268 */ Vec pos3[48];
+    /* 0x4A8 */ f32 scale[48];
+    /* 0x568 */ u8 alpha[48];
 } FxFn40Scratch_fxswarm40drawr4;
 
-static void fx_swarm40_draw_r4(FxWaveHost230_fxswarm40drawr4* host, FxSwarm40DrawWork_fxswarm40drawr4* w, FxFn40Scratch_fxswarm40drawr4* s)
+static void fx_swarm40_draw_r4(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40drawr4* w, FxFn40Scratch_fxswarm40drawr4* s)
 {
     FxQuad1C q1;
     FxQuad1C q2;
@@ -98,7 +90,7 @@ static void fx_swarm40_draw_r4(FxWaveHost230_fxswarm40drawr4* host, FxSwarm40Dra
     fn_8009FA6C(&q2.hdr, 2);
     fn_8009FB34(&q1.hdr, 0x40000);
     fn_8009FB34(&q2.hdr, 0x40000);
-    for (i = 0; i < 40; i++) {
+    for (i = 0; i < 48; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             q1.color.r = w->ca[0];
             q1.color.g = w->ca[1];

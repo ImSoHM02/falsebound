@@ -8,20 +8,6 @@
  * advance by fixed steps per trail. live[e][k] is 0 for a point that has
  * reached the end of its path.
  */
-typedef struct FxTrailWork_fxtrailsplacer1 {
-    /* 0x000 */ u8 pad0[0x4];
-    /* 0x004 */ Vec center;
-    /* 0x010 */ u8 pad10[0xC];
-    /* 0x01C */ s32 prog[128];
-    /* 0x21C */ u8 pad21C[0x108];
-    /* 0x324 */ f32 radius;
-    /* 0x328 */ u8 pad328[0x8];
-    /* 0x330 */ s32 step;
-    /* 0x334 */ f32 height;
-    /* 0x338 */ u8 pad338[0xF];
-    /* 0x347 */ u8 alpha;
-} FxTrailWork_fxtrailsplacer1;
-
 typedef struct FxTrailScratch_fxtrailsplacer1 {
     /* 0x000 */ Vec pos[128][2];
     /* 0xC00 */ u8 padC00[0x400];
@@ -29,7 +15,7 @@ typedef struct FxTrailScratch_fxtrailsplacer1 {
     /* 0x1400 */ u8 alpha[128][2];
 } FxTrailScratch_fxtrailsplacer1;
 
-static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork_fxtrailsplacer1* w, FxTrailScratch_fxtrailsplacer1* s)
+static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, FxTrailScratch_fxtrailsplacer1* s)
 {
     s32 a;
     s32 b;
@@ -49,7 +35,7 @@ static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork_fxtrailsplacer1* w
     for (e = 0; e < 128; e++) {
         base = w->prog[e];
         lag = 0;
-        for (k = 0; k <= 4; k++) {
+        for (k = 0; k <= 1; k++) {
             t = base - lag;
             if (t < 0) {
                 t = 0;

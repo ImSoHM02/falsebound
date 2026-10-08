@@ -3,11 +3,6 @@
  * Draws the points of the 16 C rings of the swirl whose progress is in (0, 0x4000): like ring B, but the
  * colour is the ring colour C with the ring's own alpha and only quads farther than zmin are drawn.
  */
-typedef struct FxWaveHost_fxswirlcdrawr1 {
-    /* 0x000 */ u8 pad0[0x290];
-    /* 0x290 */ Mtx view;
-} FxWaveHost_fxswirlcdrawr1;
-
 typedef struct FxSwirlWork_fxswirlcdrawr1 {
     /* 0x000 */ u8 pad0[0x8];
     /* 0x008 */ GameTexBuf* tex;
@@ -26,7 +21,7 @@ typedef struct FxSwirlScratch_fxswirlcdrawr1 {
     /* 0x44F0 */ u8 alphaC[16];
 } FxSwirlScratch_fxswirlcdrawr1;
 
-static void fx_swirl_c_draw_r1(FxWaveHost_fxswirlcdrawr1* host, FxSwirlWork_fxswirlcdrawr1* w, FxSwirlScratch_fxswirlcdrawr1* s)
+static void fx_swirl_c_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcdrawr1* w, FxSwirlScratch_fxswirlcdrawr1* s)
 {
     FxQuad1C q;
     GfxPrim dead;

@@ -14,8 +14,9 @@ typedef struct FxFnLineWork_fxfunnelliner2 {
 } FxFnLineWork_fxfunnelliner2;
 
 typedef struct FxFnLineScratch_fxfunnelliner2 {
-    /* 0x000 */ Vec dir;
-    /* 0x00C */ u8 padC[0x132C];
+    /* 0x000 */ u8 pad0[0xC];
+    /* 0x00C */ Vec dir;
+    /* 0x018 */ u8 pad18[0x1320];
     /* 0x1338 */ Vec pt[9];
 } FxFnLineScratch_fxfunnelliner2;
 

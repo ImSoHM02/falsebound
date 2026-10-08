@@ -18,9 +18,8 @@ typedef struct FxRiteWork_fxritebdrawr1 {
 
 typedef struct FxRiteScratch_fxritebdrawr1 {
     /* 0x000 */ u8 pad0[0x5E8];
-    /* 0x5E8 */ f32 sin_b[2][2][17];
-    /* 0x6F8 */ u8 pad6F8[0x80];
-    /* 0x778 */ f32 cos_b[2][2][17];
+    /* 0x5E8 */ f32 sin_b[2][2][25];
+    /* 0x778 */ f32 cos_b[2][2][25];
 } FxRiteScratch_fxritebdrawr1;
 
 static void fx_rite_b_draw_r1(FxWaveHost230* host, FxRiteWork_fxritebdrawr1* w, FxRiteScratch_fxritebdrawr1* s)

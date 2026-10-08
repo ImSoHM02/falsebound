@@ -5,19 +5,13 @@
  * angle that grows with the point and ring number, of the point's glow size and the ring colour; the
  * depth is shifted by zoff and zoff2.
  */
-typedef struct FxWaveHost_fxswirlbdrawr1 {
-    /* 0x000 */ u8 pad0[0x290];
-    /* 0x290 */ Mtx view;
-} FxWaveHost_fxswirlbdrawr1;
-
 typedef struct FxSwirlWork_fxswirlbdrawr1 {
     /* 0x000 */ u8 pad0[0x8];
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padC[0x30];
     /* 0x03C */ f32 zoff;
-    /* 0x040 */ u8 pad40[0x30];
-    /* 0x070 */ f32 zoff2;
-    /* 0x074 */ u8 pad74[0x4];
+    /* 0x040 */ u8 pad40[0x34];
+    /* 0x074 */ f32 zoff2;
     /* 0x078 */ s32 progB[32];
     /* 0x0F8 */ u8 padF8[0x20];
     /* 0x118 */ u8 colB[4];
@@ -29,7 +23,7 @@ typedef struct FxSwirlScratch_fxswirlbdrawr1 {
     /* 0x2CF0 */ f32 sizeB[32][16];
 } FxSwirlScratch_fxswirlbdrawr1;
 
-static void fx_swirl_b_draw_r1(FxWaveHost_fxswirlbdrawr1* host, FxSwirlWork_fxswirlbdrawr1* w, FxSwirlScratch_fxswirlbdrawr1* s)
+static void fx_swirl_b_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlbdrawr1* w, FxSwirlScratch_fxswirlbdrawr1* s)
 {
     FxQuad1C q;
     GfxPrim dead;
