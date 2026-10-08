@@ -223,3 +223,4 @@ b008 fn_59_29F8 fx_strands32_place funnel/fx_strands32_place.inc
 b004 fn_55_3344 fx_rings6_place ring/fx_rings6_place.inc
 b004 fn_55_1DD8 fx_motes48_place ring/fx_motes48_place.inc
 b004 fn_55_3C84 fx_strips96_draw ring/fx_strips96_draw.inc
+b004 fn_55_14F4 fx_motes128_place ring/fx_motes128_place.inc

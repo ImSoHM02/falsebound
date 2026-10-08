@@ -13,7 +13,7 @@
 /* @text 0x828 fn_66_828 (size 0x5D4) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xDFC */
 /* @text 0x105C fn_66_105C (size 0x4A4) */
-/* @text 0x1500 fn_66_1500 (size 0x36C) */
+#include "effect/lib/ring/fx_motes128_place.inc" /* @text 0x1500 */
 /* @text 0x186C fn_66_186C (size 0x578) */
 #include "effect/lib/ring/fx_motes48_place.inc" /* @text 0x1DE4 */
 /* @text 0x2060 fn_66_2060 (size 0x50C) */
