@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x398 fn_143_398 (size 0x370) */
+#include "effect/lib/init/fx_dual128_init_p13.inc" /* @text 0x398 */
 /* @text 0x708 fn_143_708 (size 0x5E8) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xCF0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xE8C */
