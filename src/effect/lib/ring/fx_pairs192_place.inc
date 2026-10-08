@@ -28,6 +28,7 @@ static void fx_pairs192_place(void* unused, FxPairs192Work* w, FxPairs192Scratch
     s32 c1 = 0x2AF5E;
     s32 i;
     s32 k;
+    s32 n = 7;
     s32 q;
     s32 qq;
     s32 t1;
@@ -45,8 +46,8 @@ static void fx_pairs192_place(void* unused, FxPairs192Work* w, FxPairs192Scratch
             q = 0x4000;
         }
         qq = q;
-        t1 = c2 + ((i + 7) % 3) * 0x2556;
-        t2 = c1 + ((i + 7) % 5) * 0x1235;
+        t1 = c2 + (n % 3) * 0x2556;
+        t2 = c1 + (n % 5) * 0x1235;
         for (k = 0; k < 2; k++) {
             if (qq < 0) {
                 qq = 0;
@@ -71,5 +72,6 @@ static void fx_pairs192_place(void* unused, FxPairs192Work* w, FxPairs192Scratch
         }
         c2 += 0x2953;
         c1 += 0x6232;
+        n++;
     }
 }
