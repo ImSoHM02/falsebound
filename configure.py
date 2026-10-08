@@ -661,9 +661,10 @@ config.warn_missing_source = False
 # prints one); each has its own splits and symbols under config/<version>/<name>/
 # and one unit, effect/<name>.c. A module is flipped to Matching by adding its
 # name to effect_matching once src/effect/<name>.c reproduces it (the check of
-# its rebuilt REL is config/<version>/modules.sha1). Samples so far: z310 (the
-# smallest), b002 (the largest, also has paired singles), b119 (small, B), z132
-# (paired singles, Z) and b161 (has .bss).
+# its rebuilt REL is config/<version>/modules.sha1). All 233 modules are
+# configured (tools/module_setup.py add --all); src/effect/<name>.c includes the
+# shared library bodies from src/effect/lib (docs/effect-lib.md). z310 is the
+# only module that matches so far.
 effect_matching = {"z310"}
 effect_names = re.findall(
     r"^- object: modules/(\w+)\.rel", config.config_path.read_text(), re.M
