@@ -15,7 +15,7 @@
 /* @text 0x1024 fn_27_1024 (size 0xC70) */
 /* @text 0x1C94 fn_27_1C94 (size 0x394) */
 /* @text 0x2028 fn_27_2028 (size 0x3CC) */
-/* @text 0x23F4 fn_27_23F4 (size 0x1C0) */
+#include "effect/lib/ring/fx_rings2x2b_place_n2.inc" /* @text 0x23F4 */
 /* @text 0x25B4 fn_27_25B4 (size 0x4D8) */
 /* @text 0x2A8C fn_27_2A8C (size 0x400) */
 /* @text 0x2E8C fn_27_2E8C (size 0x570) */
