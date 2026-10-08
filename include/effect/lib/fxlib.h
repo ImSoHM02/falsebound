@@ -721,6 +721,18 @@ typedef struct FxBounce {
     /* 0x2C */ Vec vel;
 } FxBounce; /* size 0x38 */
 
+static inline s16 fx_find_free_bounce(FxBounce* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
 {
     s16 i = 0;
