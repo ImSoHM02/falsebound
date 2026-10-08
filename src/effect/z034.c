@@ -29,4 +29,4 @@
 /* @text 0x4388 fn_12_4388 (size 0x36C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_12_30 (size 0x140) */
+#include "effect/lib/init/fx_collect_targets_2_r1.inc" /* @text 0x30 */
