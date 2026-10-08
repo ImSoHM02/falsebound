@@ -16,6 +16,6 @@
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x28CC */
 /* @text 0x2F30 fn_226_2F30 (size 0x6EC) */
 /* @text 0x361C fn_226_361C (size 0x82C) */
-/* @text 0x3E48 fn_226_3E48 (size 0x578) */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3E48 */
 /* @text 0x43C0 fn_226_43C0 (size 0x61C) */
 #include "effect/lib/strip/fx_strips_step.inc" /* @text 0x49DC */

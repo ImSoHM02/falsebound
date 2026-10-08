@@ -16,7 +16,7 @@
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x29D8 */
 /* @text 0x303C fn_174_303C (size 0x6EC) */
 /* @text 0x3728 fn_174_3728 (size 0x82C) */
-/* @text 0x3F54 fn_174_3F54 (size 0x578) */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3F54 */
 /* @text 0x44CC fn_174_44CC (size 0x7FC) */
 /* @text 0x4CC8 fn_174_4CC8 (size 0x7D0) */
 /* @text 0x5498 fn_174_5498 (size 0x51C) */

@@ -14,6 +14,6 @@
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x1104 */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x1678 */
 /* @text 0x1CDC fn_237_1CDC (size 0x82C) */
-/* @text 0x2508 fn_237_2508 (size 0x578) */
+#include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2508 */
 /* @text 0x2A80 fn_237_2A80 (size 0x61C) */
 /* @text 0x309C fn_237_309C (size 0x7C0) */

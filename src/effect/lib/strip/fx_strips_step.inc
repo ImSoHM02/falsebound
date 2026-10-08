@@ -87,14 +87,12 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             q.v[2].uv = t[2];
             q.v[3].uv = t[3];
         } else {
-            q.v[0].uv.u = 0.0f;
-            q.v[0].uv.v = 0.0f;
-            q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = 0.0f;
-            q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = 1.0f;
-            q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = 1.0f;
+            GfxUV full[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
+
+            q.v[0].uv = full[0];
+            q.v[1].uv = full[1];
+            q.v[2].uv = full[2];
+            q.v[3].uv = full[3];
         }
         fn_8009FA6C(&q.hdr, 1);
         fn_8009FAD4(&q.hdr, 1);

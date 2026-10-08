@@ -18,7 +18,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include <math.h>
+#include <libc/math.h>
 #include <stdlib.h>
 #include <effect/imports.h>
 #include <game/asset_path.h>
@@ -278,6 +278,37 @@ typedef struct FxStrip {
     /* 0x2C */ Vec rot;
 } FxStrip; /* size 0x38 */
 
+/* Pool entry of the beam effects (0x44 bytes), see src/effect/lib/beam. */
+typedef struct FxBeam {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: 3-byte steps, 0x02: screen-copy flag, 0x40: no fade-out */
+    /* 0x04 */ GXColor c0; /* colour of the two base vertices */
+    /* 0x08 */ GXColor c1; /* colour of the tip */
+    /* 0x0C */ u8 nseg;
+    /* 0x0D */ u8 seed;     /* start index into the table */
+    /* 0x0E */ u8 grow_end; /* the beam stops growing when life drops to this */
+    /* 0x0F */ u8 pad_f;
+    /* 0x10 */ u8* table;
+    /* 0x14 */ f32 zscale;  /* 0 = none */
+    /* 0x18 */ f32 scale;
+    /* 0x1C */ f32 half;    /* half width of the triangles */
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec rot;
+    /* 0x38 */ Vec drot;
+} FxBeam; /* size 0x44 */
+
+/* Prim with three vertices (colour, position) each: tag 0x48. */
+typedef struct FxTri {
+    GfxPrim hdr;
+    struct {
+        GXColor color;
+        Vec pos;
+    } v[3];
+    u8 pad[8];
+} FxTri;
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -307,6 +338,9 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame);
 
 /* strip */
 static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count);
+
+/* beam */
+static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
 
 /* billboard */
 /*
