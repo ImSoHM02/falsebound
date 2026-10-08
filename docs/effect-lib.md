@@ -185,7 +185,9 @@ Each is a property of the shared body, so it shows in every module that includes
 - **`fx_rite_w_draw*`, `fx_wave_ring_draw`, `fx_wave_helices_draw`, `fx_wave_update`** (field offsets 88/8/28/96, extra float
   constants `0.0f/1.0f/4.0f/0.99/3.5`): the offsets are displacements from the pool anchor register (the original
   spills it to the stack and reads the constants through it); the constants are the same values, loaded another way.
-- Retargeted bodies (`*_rN`, `*_nN`, from `retarget.py`) carry the WARN of the body they come from; any other WARN of a
+- **`_unresolved` of b114/b140** (`_savegpr_*`/`_restgpr_*` extra): the original saves four registers with `stw`/`lwz`, ours
+  five with the helper (one callee-saved register more for the two entry-point handles); equivalent.
+- Retargeted bodies (`*_rN`, `*_nN`, `*_pN` from `retarget.py` / `patch_init.py`) carry the WARN of the body they come from; any other WARN of a
   retargeted body is a real difference (a small number mapped two ways, a structural difference): fix or
   `unregister.py` it. Checked on 2026-10-09: none left except the benign ones above.
 
