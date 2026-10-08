@@ -55,6 +55,7 @@ typedef struct SceneLight {
     /* 0x20 */ u32 desc[6];  /* by type: 3 HSD_LightPointDesc, 4 and 6 HSD_LightAttn (six f32), 5 HSD_LightSpotDesc; the readers cast the address. f32 members are written as their bit patterns in card_tables.c */
 } SceneLight;                /* size 0x38 */
 GAME_STATIC_ASSERT(assert_sizeof_SceneLight, sizeof(SceneLight) == 0x38);
+GAME_STATIC_ASSERT(assert_SceneLight_desc, GAME_OFFSETOF(SceneLight, desc) == 0x20);
 
 /* The environment of one story (time of day or phase), 0x1D0 bytes: a fog and eight lights. Three of them in a stage or arena. */
 typedef struct SceneEnv {
@@ -66,6 +67,7 @@ typedef struct SceneEnv {
     /* 0x10 */ SceneLight light[8];
 } SceneEnv;                           /* size 0x1D0 */
 GAME_STATIC_ASSERT(assert_sizeof_SceneEnv, sizeof(SceneEnv) == 0x1D0);
+GAME_STATIC_ASSERT(assert_SceneEnv_light, GAME_OFFSETOF(SceneEnv, light) == 0x10);
 #define SCENE_STORIES 3
 #define SCENE_LIGHTS 8
 
@@ -120,6 +122,9 @@ typedef struct ArenaDef {
     /* 0x98C */ f32 cam_max;            /* upper limit of the camera offsets of BattleState.cam (fn_800B8DD8) */
 } ArenaDef;                             /* size 0x990 */
 GAME_STATIC_ASSERT(assert_sizeof_ArenaDef, sizeof(ArenaDef) == 0x990);
+GAME_STATIC_ASSERT(assert_ArenaDef_cam_pos_a, GAME_OFFSETOF(ArenaDef, cam_pos_a) == 0x7A0);
+GAME_STATIC_ASSERT(assert_ArenaDef_cursor_mask, GAME_OFFSETOF(ArenaDef, cursor_mask) == 0x980);
+GAME_STATIC_ASSERT(assert_ArenaDef_cam_max, GAME_OFFSETOF(ArenaDef, cam_max) == 0x98C);
 #define ARENA_DEF_COUNT 20
 
 #endif /* GAME_SCENE_DEF_H */
