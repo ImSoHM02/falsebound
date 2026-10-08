@@ -4,7 +4,7 @@
 # Sets up effect REL modules for decompilation (docs/rel-modules.md, "Recipe").
 #
 # Usage:
-#   python3 tools/module_setup.py add b002 z310 ...     # step 1
+#   python3 tools/module_setup.py add b002 z310 ...     # step 1 (or: add --all)
 #   ninja                                               # dtk analyses the modules
 #   python3 tools/module_setup.py splits b002 z310 ...  # step 2
 #   python3 tools/module_setup.py status                # which modules are configured / matched
@@ -135,13 +135,20 @@ def main() -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
     for cmd in ("add", "splits"):
         p = sub.add_parser(cmd)
-        p.add_argument("names", nargs="+")
+        p.add_argument("names", nargs="*")
+        p.add_argument("--all", action="store_true", help="every valid module (add) / every configured module (splits)")
     sub.add_parser("status")
     args = parser.parse_args()
-    if args.cmd == "add":
-        cmd_add(args.names)
-    elif args.cmd == "splits":
-        cmd_splits(args.names)
+    if args.cmd in ("add", "splits"):
+        names = args.names
+        if args.all:
+            if args.cmd == "add":
+                names = [m.name for m in slice_modules.scan_all(EFFECT_DIR)]
+            else:
+                names = configured_names()
+        if not names:
+            parser.error("give module names or --all")
+        (cmd_add if args.cmd == "add" else cmd_splits)(names)
     else:
         cmd_status()
 

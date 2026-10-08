@@ -12,5 +12,5 @@ fn_230_3BD8 = .text:0x00003BD8; // type:function size:0x65C
 fn_230_4234 = .text:0x00004234; // type:function size:0x6F4
 _ctors = .ctors:0x00000000; // type:label scope:global
 _dtors = .dtors:0x00000000; // type:label scope:global
-lbl_230_section4_0 = .rodata:0x00000000; // type:object size:0x3DC align:4 data:float
-lbl_230_bss_0 = .bss:0x00000000; // type:object size:0x4 data:4byte
+lbl_230_section4_0 = .rodata:0x00000000; // type:object size:0x3DC scope:local align:4 data:float
+lbl_230_bss_0 = .bss:0x00000000; // type:object size:0x4 scope:local data:4byte

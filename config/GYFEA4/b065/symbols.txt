@@ -1,0 +1,15 @@
+_prolog = .text:0x00000000; // type:function size:0x4 scope:global
+_epilog = .text:0x00000004; // type:function size:0x2C scope:global
+_unresolved = .text:0x00000030; // type:function size:0x810 scope:global
+fn_192_840 = .text:0x00000840; // type:function size:0x1210
+fn_192_1A50 = .text:0x00001A50; // type:function size:0x668
+fn_192_20B8 = .text:0x000020B8; // type:function size:0x574
+fn_192_262C = .text:0x0000262C; // type:function size:0x664
+fn_192_2C90 = .text:0x00002C90; // type:function size:0x6EC
+fn_192_337C = .text:0x0000337C; // type:function size:0x82C
+fn_192_3BA8 = .text:0x00003BA8; // type:function size:0x578
+fn_192_4120 = .text:0x00004120; // type:function size:0x61C
+fn_192_473C = .text:0x0000473C; // type:function size:0x51C
+_ctors = .ctors:0x00000000; // type:label scope:global
+_dtors = .dtors:0x00000000; // type:label scope:global
+lbl_192_section4_0 = .rodata:0x00000000; // type:object size:0x394 scope:local data:4byte
