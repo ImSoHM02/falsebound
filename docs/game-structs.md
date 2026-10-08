@@ -240,7 +240,7 @@ Affinity: the three affinity bytes of a monster and its marshal are compared
 | Address | Count x size | Struct | Getter |
 |---|---|---|---|
 | `0x80175540` | 0xBB x 0x3A | `MonsterDef` (the USA monster/card table; presumably the one PAL cheat codes address near `0x80186280`) | `fn_800A58D4` |
-| `0x80179092` | 0xBB x u16 | monster id -> card number (9999 = none), inverse `fn_800A55C0` | `fn_800A5580` |
+| `0x80179092` | 0xBC x u16 | monster id -> card number (9999 = none), inverse `fn_800A55C0` | `fn_800A5580` |
 | `0x80177F9E` | 0x39 x 0xA | `MarshalDef` | `fn_800A568C` |
 | `0x801788BE` | 0x3D x 0xE | `SkillDef` | `fn_800A5660` |
 | `0x801781D8` | 100 x u16 | exp thresholds per level | `fn_800A54A8`, `fn_800A5460` |
@@ -460,7 +460,7 @@ Globals:
 | `0x80181540` | `g_stage_node_geom` (high) | 25 x 8 x 0x10, .data |
 | `0x8018C380` | `g_mission_tables` (high) | `MissionDef*[3]` |
 | `0x80175540` | `g_monster_defs` (high) | `MonsterDef[0xBB]` |
-| `0x80179092` | `g_monster_card_no` (high) | `u16[0xBB]` |
+| `0x80179092` | `g_monster_card_no` (high) | `u16[0xBC]` |
 | `0x80177F9E` | `g_marshal_defs` (high) | `MarshalDef[0x39]` |
 | `0x801788BE` | `g_skill_defs` (high) | `SkillDef[0x3D]` |
 | `0x801781D8` | `g_level_exp` (high) | `u16[100]` |
