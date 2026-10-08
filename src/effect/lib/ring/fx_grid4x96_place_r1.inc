@@ -43,7 +43,7 @@ static void fx_grid4x96_place_r1(void* unused, FxGrid4Work_fxgrid4x96placer1* w,
     Vec* org;
 
     for (g = 0; g < 8; g++) {
-        org = (Vec*)((u8*)s + g * 0x60 + 0x10);
+        org = (Vec*)((u8*)s + g * 0x60 + 0x20);
         for (j = 0; j < 32; j++) {
             q = w->prog[g][j];
             if (q > 0x4000) {
