@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_head_a.inc"
 
-/* @text 0xD08 fn_220_D08 (size 0x6E0) */
+#include "effect/lib/ring/fx_twists_step.inc" /* @text 0xD08 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x13E8 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1C14 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x218C */

@@ -10,7 +10,7 @@
 #include "effect/lib/pool_head_a.inc"
 
 /* @text 0x1208 fn_166_1208 (size 0x604) */
-/* @text 0x180C fn_166_180C (size 0x6E0) */
+#include "effect/lib/ring/fx_twists_step.inc" /* @text 0x180C */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1EEC */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2718 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2C90 */

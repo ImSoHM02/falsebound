@@ -11,7 +11,7 @@
 
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0xD70 */
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x1F80 */
-/* @text 0x266C fn_173_266C (size 0x6E0) */
+#include "effect/lib/ring/fx_twists_step.inc" /* @text 0x266C */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x2D4C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3578 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x3AF0 */

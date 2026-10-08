@@ -673,6 +673,32 @@ typedef struct FxBlur {
     /* 0x10 */ GXColor color;
 } FxBlur; /* size 0x14 */
 
+/*
+ * Pool entry of the twisted band effects (0x48 bytes), see src/effect/lib/ring/fx_twists_step.inc.
+ */
+typedef struct FxTwist {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x02: half the segments, 0x04: 4-frame fade, 0x40: no fade-out */
+    /* 0x04 */ GXColor color_a;
+    /* 0x08 */ GXColor color_b;
+    /* 0x0C */ u8 blend;
+    /* 0x0D */ u8 n;   /* segments per quarter turn */
+    /* 0x0E */ u8 tex; /* texture id of asset kind 4 */
+    /* 0x0F */ u8 padf;
+    /* 0x10 */ f32 twist; /* degrees the far edge of a segment is turned about the Y axis */
+    /* 0x14 */ f32 rx;
+    /* 0x18 */ f32 ry;
+    /* 0x1C */ f32 drx;
+    /* 0x20 */ f32 dry;
+    /* 0x24 */ f32 len;   /* texture length of the whole band */
+    /* 0x28 */ f32 phase; /* degrees */
+    /* 0x2C */ f32 dphase;
+    /* 0x30 */ Vec pos;
+    /* 0x3C */ Vec rot;
+} FxTwist; /* size 0x48 */
+
 static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
 {
     s16 i = 0;
@@ -851,6 +877,9 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
 /* blur */
 static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
+
+/* twist */
+static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count);
 
 /* loop */
 static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
