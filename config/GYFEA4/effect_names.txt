@@ -392,3 +392,4 @@ b125 fn_127_58E0 fx_sphere32_place ring/fx_sphere32_place.inc
 b009 fn_60_23FC fx_motes128d_place ring/fx_motes128d_place.inc
 b179 fn_162_2774 fx_sphere32_place_r1 ring/fx_sphere32_place_r1.inc
 z020 fn_10_6490 fx_sphere32_place_r2 ring/fx_sphere32_place_r2.inc
+z171 fn_37_60A0 fx_sphere32_place_r3 ring/fx_sphere32_place_r3.inc
