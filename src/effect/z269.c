@@ -24,7 +24,7 @@
 /* @text 0x2CB4 fn_43_2CB4 (size 0x468) */
 /* @text 0x311C fn_43_311C (size 0x2A4) */
 /* @text 0x33C0 fn_43_33C0 (size 0x2B0) */
-/* @text 0x3670 fn_43_3670 (size 0x1B0) */
+#include "effect/lib/ring/fx_pairs160_place_r1.inc" /* @text 0x3670 */
 /* @text 0x3820 fn_43_3820 (size 0x4D8) */
 /* @text 0x3CF8 fn_43_3CF8 (size 0x854) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

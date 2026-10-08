@@ -381,3 +381,4 @@ z151 fn_33_30 fx_collect_targets_2_r2 init/fx_collect_targets_2_r2.inc
 z047 fn_16_30 fx_collect_targets_2_r3 init/fx_collect_targets_2_r3.inc
 z111 fn_28_30 fx_collect_targets_2_r4 init/fx_collect_targets_2_r4.inc
 z009 fn_8_30 fx_collect_targets_2_r5 init/fx_collect_targets_2_r5.inc
+z269 fn_43_3670 fx_pairs160_place_r1 ring/fx_pairs160_place_r1.inc
