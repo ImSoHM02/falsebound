@@ -10,7 +10,7 @@
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0xECC */
-/* @text 0x20DC fn_171_20DC (size 0x6F4) */
+#include "effect/lib/prim/fx_blur_step.inc" /* @text 0x20DC */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x27D0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2FFC */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x3574 */

@@ -10,7 +10,7 @@
 #include "effect/lib/pool_head_a.inc"
 
 /* @text 0x7E0 fn_167_7E0 (size 0x3A4) */
-/* @text 0xB84 fn_167_B84 (size 0x6F4) */
+#include "effect/lib/prim/fx_blur_step.inc" /* @text 0xB84 */
 /* @text 0x1278 fn_167_1278 (size 0x65C) */
 /* @text 0x18D4 fn_167_18D4 (size 0x620) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

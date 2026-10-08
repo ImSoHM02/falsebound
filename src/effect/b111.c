@@ -12,7 +12,7 @@
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0xC44 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x12AC */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x1820 */
-/* @text 0x1E84 fn_216_1E84 (size 0x6F4) */
+#include "effect/lib/prim/fx_blur_step.inc" /* @text 0x1E84 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x2578 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2DA4 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x331C */

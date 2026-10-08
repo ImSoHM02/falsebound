@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_head_a.inc"
 
-/* @text 0xB78 fn_204_B78 (size 0x6F4) */
+#include "effect/lib/prim/fx_blur_step.inc" /* @text 0xB78 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x126C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1A98 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2010 */

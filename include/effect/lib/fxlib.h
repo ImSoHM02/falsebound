@@ -656,6 +656,23 @@ typedef struct FxLoop {
     /* 0x44 */ Vec drot;
 } FxLoop; /* size 0x50 */
 
+/*
+ * Pool entry of the zoom-blur effects (0x14 bytes), see src/effect/lib/prim/fx_blur_step.inc: `count` layers of
+ * the screen copy drawn round the screen position of the battle model `handle`.
+ */
+typedef struct FxBlur {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x01: priority behind the model, 0x02: priority 2, 0x80: priority 0 */
+    /* 0x04 */ u8 count;
+    /* 0x05 */ u8 blend;
+    /* 0x06 */ u8 pad6[2];
+    /* 0x08 */ s32 handle; /* battle model mask */
+    /* 0x0C */ f32 step;   /* texture coordinate shift per layer */
+    /* 0x10 */ GXColor color;
+} FxBlur; /* size 0x14 */
+
 static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
 {
     s16 i = 0;
@@ -831,6 +848,9 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
 
 /* disc */
 static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
+
+/* blur */
+static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
 
 /* loop */
 static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
