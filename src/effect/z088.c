@@ -19,7 +19,7 @@
 /* @text 0x21A8 fn_24_21A8 (size 0xB0C) */
 #include "effect/lib/funnel/fx_funnel_rings2_r3.inc" /* @text 0x2CB4 */
 /* @text 0x2EE0 fn_24_2EE0 (size 0x490) */
-/* @text 0x3370 fn_24_3370 (size 0x1CC) */
+#include "effect/lib/funnel/fx_funnel_mesh_r2.inc" /* @text 0x3370 */
 /* @text 0x353C fn_24_353C (size 0x590) */
 #include "effect/lib/funnel/fx_funnel_line_r3.inc" /* @text 0x3ACC */
 /* @text 0x3D24 fn_24_3D24 (size 0x34C) */
