@@ -32,7 +32,7 @@
 #include "effect/lib/funnel/fx_fnscreen_draw_r1.inc" /* @text 0x55EC */
 /* @text 0x5954 fn_24_5954 (size 0x2BC) */
 #include "effect/lib/funnel/fx_swarm40_draw_r1.inc" /* @text 0x5C10 */
-/* @text 0x6124 fn_24_6124 (size 0x390) */
+#include "effect/lib/funnel/fx_orbit64_place_r1.inc" /* @text 0x6124 */
 #include "effect/lib/funnel/fx_orbit64_draw_r1.inc" /* @text 0x64B4 */
 /* @text 0x6870 fn_24_6870 (size 0x264) */
 #include "effect/lib/funnel/fx_swarm128f_draw_r1.inc" /* @text 0x6AD4 */
