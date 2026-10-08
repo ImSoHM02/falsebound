@@ -18,7 +18,7 @@
 /* @text 0x18B4 fn_35_18B4 (size 0xD60) */
 /* @text 0x2614 fn_35_2614 (size 0x394) */
 /* @text 0x29A8 fn_35_29A8 (size 0x3CC) */
-/* @text 0x2D74 fn_35_2D74 (size 0x1C0) */
+#include "effect/lib/ring/fx_rings2x2b_place_n1.inc" /* @text 0x2D74 */
 /* @text 0x2F34 fn_35_2F34 (size 0x4D8) */
 /* @text 0x340C fn_35_340C (size 0x428) */
 /* @text 0x3834 fn_35_3834 (size 0x594) */

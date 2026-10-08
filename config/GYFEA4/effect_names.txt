@@ -401,3 +401,4 @@ b130 fn_132_38F8 fx_shells2_place_r1 ring/fx_shells2_place_r1.inc
 z069 fn_21_2F24 fx_cyls16_place_r1 ring/fx_cyls16_place_r1.inc
 z121 fn_29_30C0 fx_cyls16_place_r2 ring/fx_cyls16_place_r2.inc
 b073 fn_95_2264 fx_motes128d_place_n1 ring/fx_motes128d_place_n1.inc
+z163 fn_35_2D74 fx_rings2x2b_place_n1 ring/fx_rings2x2b_place_n1.inc
