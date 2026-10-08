@@ -12,7 +12,7 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 _unresolved (size 0x5F8) */
-/* @text 0x638 fn_127_638 (size 0x19C) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x638 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x7D4 */
 /* @text 0xA34 fn_127_A34 (size 0x37C) */
 /* @text 0xDB0 fn_127_DB0 (size 0xA58) */

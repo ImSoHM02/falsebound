@@ -14,7 +14,7 @@
 /* @text 0x30 fn_29_30 (size 0x130) */
 /* @text 0x160 _unresolved (size 0x384) */
 /* @text 0x4E4 fn_29_4E4 (size 0x1F8) */
-/* @text 0x6DC fn_29_6DC (size 0x19C) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x6DC */
 /* @text 0x878 fn_29_878 (size 0x388) */
 /* @text 0xC00 fn_29_C00 (size 0x8A0) */
 /* @text 0x14A0 fn_29_14A0 (size 0x92C) */

@@ -13,7 +13,7 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x334) */
 /* @text 0x364 fn_117_364 (size 0x604) */
-/* @text 0x968 fn_117_968 (size 0x19C) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x968 */
 /* @text 0xB04 fn_117_B04 (size 0x388) */
 /* @text 0xE8C fn_117_E8C (size 0xB24) */
 /* @text 0x19B0 fn_117_19B0 (size 0x214) */

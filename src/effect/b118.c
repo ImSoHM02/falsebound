@@ -14,7 +14,7 @@
 /* @text 0x30 _unresolved (size 0x384) */
 /* @text 0x3B4 fn_121_3B4 (size 0x610) */
 /* @text 0x9C4 fn_121_9C4 (size 0x290) */
-/* @text 0xC54 fn_121_C54 (size 0x19C) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xC54 */
 /* @text 0xDF0 fn_121_DF0 (size 0x388) */
 /* @text 0x1178 fn_121_1178 (size 0xB24) */
 /* @text 0x1C9C fn_121_1C9C (size 0x214) */

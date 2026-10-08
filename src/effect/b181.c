@@ -15,7 +15,7 @@
 /* @text 0x440 fn_163_440 (size 0x8DC) */
 /* @text 0xD1C fn_163_D1C (size 0x82C) */
 /* @text 0x1548 fn_163_1548 (size 0x41C) */
-/* @text 0x1964 fn_163_1964 (size 0x19C) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1964 */
 /* @text 0x1B00 fn_163_1B00 (size 0x294) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1D94 */
 /* @text 0x1FF4 fn_163_1FF4 (size 0x37C) */

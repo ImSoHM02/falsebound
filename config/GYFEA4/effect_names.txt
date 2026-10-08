@@ -11,3 +11,4 @@ b016 _epilog _epilog common/epilog_dbg_light34.inc
 b177 _epilog _epilog common/epilog_light3_cam.inc
 b178 _epilog _epilog common/epilog_dbg.inc
 b000 fx_strip_quad fx_strip_quad billboard/fx_strip_quad.inc
+b000 fn_51_1508 fx_quad_texture prim/fx_quad_texture.inc

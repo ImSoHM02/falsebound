@@ -13,7 +13,7 @@
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
 /* @text 0x48 fn_37_48 (size 0x248) */
 /* @text 0x290 _unresolved (size 0x660) */
-/* @text 0x8F0 fn_37_8F0 (size 0x19C) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x8F0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xA8C */
 /* @text 0xCEC fn_37_CEC (size 0x37C) */
 /* @text 0x1068 fn_37_1068 (size 0xD70) */

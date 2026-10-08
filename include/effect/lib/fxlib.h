@@ -21,7 +21,25 @@
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
+#include <game/model.h>
 #include <game/unit_8009C110.h>
+
+/* A vertex of the textured quads that the library builds: colour, texture coordinate, position (0x18 bytes). */
+typedef struct FxVtx {
+    GXColor color;
+    GfxUV uv;
+    Vec pos;
+} FxVtx;
+
+/* Prim with four coloured, textured vertices (tag 0x70, vertex program 4 x colour/uv/pos). */
+typedef struct FxQuad {
+    GfxPrim hdr;
+    FxVtx v[4];
+} FxQuad;
+
+/* prim */
+static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
+                            f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
 
 /* billboard */
 /*
