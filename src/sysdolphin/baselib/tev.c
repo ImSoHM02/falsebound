@@ -50,12 +50,22 @@ HSD_ObjAllocData* HSD_ChanGetAllocData(void)
     return &chan_alloc_data;
 }
 
+#ifdef TARGET_PC
+/* PC: the u32 view of a GXColor is 0xRRGGBBAA only on the console; on a little-endian host the mask below selects
+ * g, b and a (and never r), so a change of the red component alone was not seen and the cache kept a stale red.
+ * Same behaviour, by component. */
+static bool CompareRGB(GXColor* c0, GXColor* c1)
+{
+    return c0->r != c1->r || c0->g != c1->g || c0->b != c1->b;
+}
+#else
 static bool CompareRGB(GXColor* c0, GXColor* c1)
 {
     u32* d0 = (u32*) c0;
     u32* d1 = (u32*) c1;
     return ((*d0 ^ *d1) & 0xFFFFFF00) != 0;
 }
+#endif
 
 static bool CompareRGBA(GXColor* c0, GXColor* c1)
 {
@@ -64,12 +74,22 @@ static bool CompareRGBA(GXColor* c0, GXColor* c1)
     return *d0 != *d1;
 }
 
+#ifdef TARGET_PC
+/* PC: copies r, g and b and keeps the destination's alpha (see CompareRGB). */
+static void CopyRGB(GXColor* dst, GXColor* src)
+{
+    dst->r = src->r;
+    dst->g = src->g;
+    dst->b = src->b;
+}
+#else
 static void CopyRGB(GXColor* dst, GXColor* src)
 {
     u32* d = (u32*) dst;
     u32* s = (u32*) src;
     *d = (*d & 0xff) | (*s & 0xffffff00);
 }
+#endif
 
 void HSD_SetupChannel(HSD_Chan* ch)
 {
