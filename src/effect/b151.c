@@ -22,7 +22,7 @@
 /* @text 0x2AA0 fn_147_2AA0 (size 0x42C) */
 /* @text 0x2ECC fn_147_2ECC (size 0x454) */
 /* @text 0x3320 fn_147_3320 (size 0x3BC) */
-/* @text 0x36DC fn_147_36DC (size 0x150) */
+#include "effect/lib/ring/fx_band2b_place.inc" /* @text 0x36DC */
 /* @text 0x382C fn_147_382C (size 0x384) */
 /* @text 0x3BB0 fn_147_3BB0 (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

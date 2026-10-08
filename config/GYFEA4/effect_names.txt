@@ -173,3 +173,7 @@ b008 fn_59_2418 fx_band2_place ring/fx_band2_place.inc
 b008 fn_59_3848 fx_halo33_place ring/fx_halo33_place.inc
 z064 fn_19_28B0 fx_grid9_place funnel/fx_grid9_place.inc
 b115 fn_118_3AF4 fx_streaks_place misc/fx_streaks_place.inc
+b123 fn_125_24CC fx_streak1_place misc/fx_streak1_place.inc
+b091 fn_104_3764 fx_swarm256_place part/fx_swarm256_place.inc
+b004 fn_55_3A9C fx_swarm96_place part/fx_swarm96_place.inc
+b035 fn_85_3688 fx_band2b_place ring/fx_band2b_place.inc

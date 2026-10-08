@@ -22,7 +22,7 @@
 /* @text 0x2DF0 fn_124_2DF0 (size 0x564) */
 /* @text 0x3354 fn_124_3354 (size 0x258) */
 /* @text 0x35AC fn_124_35AC (size 0x500) */
-/* @text 0x3AAC fn_124_3AAC (size 0x1E8) */
+#include "effect/lib/part/fx_swarm96_place.inc" /* @text 0x3AAC */
 /* @text 0x3C94 fn_124_3C94 (size 0x310) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 /* @text 0x4 _epilog (size 0x44) */

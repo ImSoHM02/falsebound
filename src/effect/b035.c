@@ -21,7 +21,7 @@
 /* @text 0x2A4C fn_85_2A4C (size 0x42C) */
 /* @text 0x2E78 fn_85_2E78 (size 0x454) */
 /* @text 0x32CC fn_85_32CC (size 0x3BC) */
-/* @text 0x3688 fn_85_3688 (size 0x150) */
+#include "effect/lib/ring/fx_band2b_place.inc" /* @text 0x3688 */
 /* @text 0x37D8 fn_85_37D8 (size 0x384) */
 /* @text 0x3B5C fn_85_3B5C (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

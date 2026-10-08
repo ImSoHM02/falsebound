@@ -14,7 +14,7 @@
 /* @text 0xC18 fn_131_C18 (size 0xA1C) */
 /* @text 0x1634 fn_131_1634 (size 0x2A4) */
 /* @text 0x18D8 fn_131_18D8 (size 0x30C) */
-/* @text 0x1BE4 fn_131_1BE4 (size 0xC8) */
+#include "effect/lib/misc/fx_streak1_place.inc" /* @text 0x1BE4 */
 /* @text 0x1CAC fn_131_1CAC (size 0x400) */
 /* @text 0x20AC fn_131_20AC (size 0x570) */
 /* @text 0x261C fn_131_261C (size 0x7E0) */

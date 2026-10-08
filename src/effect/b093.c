@@ -24,7 +24,7 @@
 /* @text 0x2F10 fn_106_2F10 (size 0x294) */
 /* @text 0x31A4 fn_106_31A4 (size 0x218) */
 /* @text 0x33BC fn_106_33BC (size 0x3A8) */
-/* @text 0x3764 fn_106_3764 (size 0x19C) */
+#include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x3764 */
 /* @text 0x3900 fn_106_3900 (size 0x304) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */

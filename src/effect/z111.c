@@ -22,7 +22,7 @@
 /* @text 0x26E8 fn_28_26E8 (size 0x294) */
 /* @text 0x297C fn_28_297C (size 0x218) */
 /* @text 0x2B94 fn_28_2B94 (size 0x3A8) */
-/* @text 0x2F3C fn_28_2F3C (size 0x19C) */
+#include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x2F3C */
 /* @text 0x30D8 fn_28_30D8 (size 0x304) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

@@ -15,7 +15,7 @@
 /* @text 0x1500 fn_125_1500 (size 0xA1C) */
 /* @text 0x1F1C fn_125_1F1C (size 0x2A4) */
 /* @text 0x21C0 fn_125_21C0 (size 0x30C) */
-/* @text 0x24CC fn_125_24CC (size 0xC8) */
+#include "effect/lib/misc/fx_streak1_place.inc" /* @text 0x24CC */
 /* @text 0x2594 fn_125_2594 (size 0x400) */
 /* @text 0x2994 fn_125_2994 (size 0x570) */
 /* @text 0x2F04 fn_125_2F04 (size 0x7E0) */
