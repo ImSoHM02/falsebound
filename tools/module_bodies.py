@@ -424,6 +424,9 @@ def apply_names(all_funcs, classes) -> None:
 MARK_RE = re.compile(r"^(?:#include \"effect/lib/[^\"]+\" )?/\* @text 0x([0-9A-Fa-f]+)\b.*\*/\s*$")
 
 
+ENTRY_POINTS = ("_prolog", "_epilog", "_unresolved")
+
+
 def module_c_template(name: str, has_prefix: bool) -> List[str]:
     lines = [
         "/*",
@@ -458,7 +461,12 @@ def sync_module(name: str, funcs, lib_of: Dict[str, str], init: bool) -> bool:
             return False
         rel = Rel(name, MODULE_DIR / f"{name}.rel")
         has_prefix = rel.section_bytes(4)[:0x50] == POOL_PREFIX
-        text = module_c_template(name, has_prefix) + [want[o] for o in sorted(want)]
+        # The linker puts the three entry points first in .text, but the compiler saw the
+        # library bodies before them (their literals come first in .rodata): bodies first,
+        # entry points last (docs/effect-lib.md, "Source order").
+        entry = {off_of[a.name] for a in funcs if a.name in ENTRY_POINTS}
+        text = module_c_template(name, has_prefix) + [want[o] for o in sorted(want) if o not in entry]
+        text += [want[o] for o in sorted(entry)]
         path.write_bytes(("\n".join(text) + "\n").encode())
         return True
     old = path.read_text().replace("\r", "")

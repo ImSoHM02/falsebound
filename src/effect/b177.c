@@ -7,9 +7,6 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
-#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
-#include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
-/* @text 0x34 _unresolved (size 0x22F8) */
 /* @text 0x232C fn_238_232C (size 0x82C) */
 /* @text 0x2B58 fn_238_2B58 (size 0x604) */
 /* @text 0x315C fn_238_315C (size 0x4F4) */
@@ -18,3 +15,6 @@
 /* @text 0x4204 fn_238_4204 (size 0x5B8) */
 /* @text 0x47BC fn_238_47BC (size 0x4B0) */
 /* @text 0x4C6C fn_238_4C6C (size 0x280) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
+/* @text 0x34 _unresolved (size 0x22F8) */

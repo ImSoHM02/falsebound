@@ -9,9 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
-#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 _unresolved (size 0x428) */
 /* @text 0x458 fn_98_458 (size 0x864) */
 /* @text 0xCBC fn_98_CBC (size 0x3E0) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x109C */
@@ -34,3 +31,6 @@
 /* @text 0x5650 fn_98_5650 (size 0x5EC) */
 /* @text 0x5C3C fn_98_5C3C (size 0x298) */
 /* @text 0x5ED4 fn_98_5ED4 (size 0x784) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x428) */

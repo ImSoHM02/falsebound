@@ -7,9 +7,6 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
-#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
-#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 _unresolved (size 0xE7C) */
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0xEAC */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x20BC */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2724 */
@@ -20,3 +17,6 @@
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x478C */
 /* @text 0x4F5C fn_225_4F5C (size 0x7FC) */
 /* @text 0x5758 fn_225_5758 (size 0x51C) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0xE7C) */

@@ -9,9 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
-#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_26_30 (size 0x130) */
 /* @text 0x160 _unresolved (size 0x350) */
 /* @text 0x4B0 fn_26_4B0 (size 0x380) */
 /* @text 0x830 fn_26_830 (size 0x5F8) */
@@ -25,3 +22,6 @@
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2948 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2CE0 */
 /* @text 0x2E5C fn_26_2E5C (size 0x304) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_26_30 (size 0x130) */

@@ -7,10 +7,10 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
-#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
-#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 _unresolved (size 0x9DC) */
 /* @text 0xA0C fn_234_A0C (size 0x82C) */
 /* @text 0x1238 fn_234_1238 (size 0x578) */
 /* @text 0x17B0 fn_234_17B0 (size 0x61C) */
 /* @text 0x1DCC fn_234_1DCC (size 0x7C0) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x9DC) */
