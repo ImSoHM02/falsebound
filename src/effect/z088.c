@@ -1,0 +1,41 @@
+/*
+ * Effect module z088. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x17C _unresolved (size 0x554) */
+/* @text 0x6D0 fn_24_6D0 (size 0xC54) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1324 */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x14C0 */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1754 */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x19B4 */
+/* @text 0x1D30 fn_24_1D30 (size 0x478) */
+/* @text 0x21A8 fn_24_21A8 (size 0xB0C) */
+/* @text 0x2CB4 fn_24_2CB4 (size 0x22C) */
+/* @text 0x2EE0 fn_24_2EE0 (size 0x490) */
+/* @text 0x3370 fn_24_3370 (size 0x1CC) */
+/* @text 0x353C fn_24_353C (size 0x590) */
+/* @text 0x3ACC fn_24_3ACC (size 0x258) */
+/* @text 0x3D24 fn_24_3D24 (size 0x34C) */
+/* @text 0x4070 fn_24_4070 (size 0x230) */
+/* @text 0x42A0 fn_24_42A0 (size 0x3CC) */
+/* @text 0x466C fn_24_466C (size 0x220) */
+/* @text 0x488C fn_24_488C (size 0x32C) */
+/* @text 0x4BB8 fn_24_4BB8 (size 0x70C) */
+/* @text 0x52C4 fn_24_52C4 (size 0x328) */
+/* @text 0x55EC fn_24_55EC (size 0x368) */
+/* @text 0x5954 fn_24_5954 (size 0x2BC) */
+/* @text 0x5C10 fn_24_5C10 (size 0x514) */
+/* @text 0x6124 fn_24_6124 (size 0x390) */
+/* @text 0x64B4 fn_24_64B4 (size 0x3BC) */
+/* @text 0x6870 fn_24_6870 (size 0x264) */
+/* @text 0x6AD4 fn_24_6AD4 (size 0x42C) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_24_30 (size 0x14C) */

@@ -1,0 +1,29 @@
+/*
+ * Effect module b122. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x3FC fn_124_3FC (size 0x42C) */
+/* @text 0x828 fn_124_828 (size 0x5D8) */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xE00 */
+/* @text 0x1060 fn_124_1060 (size 0x4A4) */
+/* @text 0x1504 fn_124_1504 (size 0x36C) */
+/* @text 0x1870 fn_124_1870 (size 0x578) */
+/* @text 0x1DE8 fn_124_1DE8 (size 0x27C) */
+/* @text 0x2064 fn_124_2064 (size 0x50C) */
+/* @text 0x2570 fn_124_2570 (size 0x498) */
+/* @text 0x2A08 fn_124_2A08 (size 0x3E8) */
+/* @text 0x2DF0 fn_124_2DF0 (size 0x564) */
+/* @text 0x3354 fn_124_3354 (size 0x258) */
+/* @text 0x35AC fn_124_35AC (size 0x500) */
+/* @text 0x3AAC fn_124_3AAC (size 0x1E8) */
+/* @text 0x3C94 fn_124_3C94 (size 0x310) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+/* @text 0x4 _epilog (size 0x44) */
+/* @text 0x48 _unresolved (size 0x3B4) */

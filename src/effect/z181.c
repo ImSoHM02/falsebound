@@ -1,0 +1,37 @@
+/*
+ * Effect module z181. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x168 _unresolved (size 0x5A0) */
+/* @text 0x708 fn_38_708 (size 0x920) */
+#include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x1028 */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10E0 */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x127C */
+/* @text 0x14DC fn_38_14DC (size 0x3D4) */
+/* @text 0x18B0 fn_38_18B0 (size 0xD60) */
+/* @text 0x2610 fn_38_2610 (size 0x394) */
+/* @text 0x29A4 fn_38_29A4 (size 0x3CC) */
+/* @text 0x2D70 fn_38_2D70 (size 0x1C0) */
+/* @text 0x2F30 fn_38_2F30 (size 0x4D8) */
+/* @text 0x3408 fn_38_3408 (size 0x428) */
+/* @text 0x3830 fn_38_3830 (size 0x594) */
+/* @text 0x3DC4 fn_38_3DC4 (size 0x254) */
+/* @text 0x4018 fn_38_4018 (size 0x314) */
+/* @text 0x432C fn_38_432C (size 0x1C4) */
+/* @text 0x44F0 fn_38_44F0 (size 0x30C) */
+/* @text 0x47FC fn_38_47FC (size 0x464) */
+/* @text 0x4C60 fn_38_4C60 (size 0x3A0) */
+/* @text 0x5000 fn_38_5000 (size 0x280) */
+/* @text 0x5280 fn_38_5280 (size 0x4B8) */
+/* @text 0x5738 fn_38_5738 (size 0x11C) */
+/* @text 0x5854 fn_38_5854 (size 0x3C8) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
+/* @text 0x38 fn_38_38 (size 0x130) */

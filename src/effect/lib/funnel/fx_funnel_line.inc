@@ -1,0 +1,41 @@
+/*
+ * The 9 points of the funnel's axis: start = p60 + dir * t84 / 16384
+ * (t84 clamped to 0..0x4000, dir the scratch's first Vec), step = dir *
+ * (t7c - t84, clamped the same way) / 16384; point k is start + step * k / 8.
+ */
+static void fx_funnel_line(s32 unused, FxFnLineWork* w, FxFnLineScratch* s)
+{
+    Vec v;
+    s32 t;
+    s32 u;
+    s32 k;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    t = w->t84;
+    if (t < 0) {
+        t = 0;
+    } else if (t > 0x4000) {
+        t = 0x4000;
+    }
+    v.x = s->dir.x * (f32)t / 16384.0f;
+    v.y = s->dir.y * (f32)t / 16384.0f;
+    v.z = s->dir.z * (f32)t / 16384.0f;
+    PSVECAdd(&w->p60, &v, &v);
+    u = w->t7c - w->t84;
+    if (u < 0) {
+        u = 0;
+    } else if (u > 0x4000) {
+        u = 0x4000;
+    }
+    dx = s->dir.x * (f32)u / 16384.0f;
+    dy = s->dir.y * (f32)u / 16384.0f;
+    dz = s->dir.z * (f32)u / 16384.0f;
+    for (k = 0; k <= 8; k++) {
+        s->pt[k].x = dx * (f32)k * 0.125f;
+        s->pt[k].y = dy * (f32)k * 0.125f;
+        s->pt[k].z = dz * (f32)k * 0.125f;
+        PSVECAdd(&v, &s->pt[k], &s->pt[k]);
+    }
+}

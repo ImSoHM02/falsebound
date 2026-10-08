@@ -1,0 +1,149 @@
+# Effect module library (shared bodies)
+
+The 233 effect REL modules hold 3,997 functions but only 1,630 distinct bodies
+(`tools/module_bodies.py`; 522 bodies occur in two or more modules and cover 2,889
+instances). Each shared body is written once. This page describes the layout, the
+tools, the workflow and what the first bodies taught about the compiler. The
+module facts (slicing, protocol, imports) are in `docs/rel-modules.md`.
+
+## Layout
+
+```
+src/effect/<module>.c                  one source per module (generated skeleton, then edited)
+src/effect/lib/<group>/<name>.inc      one shared body per file, `static`, included by every module that has it
+src/effect/lib/pool_prefix.inc         the stand-in for the common .rodata prefix (fakematch)
+include/effect/lib/fxlib.h             types and prototypes of all shared bodies, inline helpers, includes
+include/effect/lib/fxwave.h            the (still partly unknown) work-area struct of the b018 "wave" family
+config/GYFEA4/effect_names.txt         registry: which body class has which shared name and file
+config/GYFEA4/<module>/symbols.txt     dtk names; shared bodies are renamed to their shared name
+```
+
+A module source is a list of `@text` lines in address order, one per function of
+the module (`tools/module_bodies.py --init`). A function whose body has a lib file
+becomes `#include "effect/lib/<group>/<name>.inc" /* @text 0x1938 */`; a function
+that only this module has is written (or left as a `/* @text 0x30 _unresolved */`
+marker) in the module source. The include order is the module's address order,
+because the module's `.rodata` pool is built in source order.
+
+Why one file per body and not one `.inc` per group: a module has its own
+functions between shared ones (`_unresolved` and the module-specific helpers sit
+between library bodies), and the pool order, the stack layout and the anchor
+decisions all follow source order. With one file per body the module source is a
+plain list of includes plus its own code; a group file would need a guard macro
+per body and an include/`#undef` pair at every interleaving point. The group is
+the directory (`billboard`, `prim`, `sprite`, `ring`, `strip`, `beam`, `disc`,
+`burst`, `orb`, `trail`, `wave`, `init`, `common`). Class pairs that occur in
+both orders in different modules: 9 of 2,914, so the order is almost always
+consistent.
+
+Shared bodies are `static` in every module and only declared in `fxlib.h` (a static
+declared and not defined in a module is harmless). `_prolog`/`_epilog` bodies are
+not static: their `.inc` files define the exported entry point (`common/`).
+
+## Registry and renaming
+
+`config/GYFEA4/effect_names.txt`: `<module> <dtk name> <shared name> [<group>/<file>.inc]`,
+the instance names the class. `python tools/module_bodies.py --apply-names` renames
+every instance of the class in the modules' `symbols.txt` (so objdiff pairs the
+module's function with the static function of the shared source), `--sync` turns
+`@text` lines into includes for bodies whose file exists, `--init <module>|all`
+creates module sources. Classes are recomputed from the sliced disc files on every
+run (masked instruction words, imports by name, data read through anchors by value,
+local callees by class, 6 refinement rounds); the registry names an instance of
+the class, so a change of the classification does not lose names. Run `ninja`
+afterwards: dtk re-splits and the target objects get the new names.
+
+Other commands: `module_bodies.py` (summary), `--classes [--min N] [--limit N]`,
+`--module <name>`, `--status`, `--tsv FILE`. `status` per instance is `match`
+(objdiff 100 percent), `C` (a source defines it) or `-`.
+
+## Workflow for a body
+
+1. Pick a class (`--classes`), find a module with it, `python tools/module_bodies.py --module <m>`.
+2. Read the asm (`build/<ver>/<m>/asm/effect/<m>.s`, or the scratch scripts below) and write the C into
+   `src/effect/lib/<group>/<name>.inc`; add its types and prototype to `include/effect/lib/fxlib.h`.
+3. Register it (`effect_names.txt`), `--apply-names`, `--sync`.
+4. `ninja build/GYFEA4/src/effect/<m>.o` and compare with the target object (aligned diff below).
+5. `ninja`; `python tools/equiv_check.py --unit <m>` (modules are covered: unit names `<m>/effect/<m>`)
+   must show no WARN for the new function; fix the C if it does.
+
+The scratch scripts used for this are in the main checkout's gitignored
+`build/cw/worker_tools/effect_modules/`: `modcmp.py <module> [@func] [-m]` (aligned difflib diff of the
+disassembly, `-m` masks displacements through the pool anchor), `declhc.py` (hill-climbs the order of a block of
+declarations against that diff), `fn2.sh <module> <func>` (the function's asm without the FPR save noise),
+`m2c_fn.py` (m2c draft of one module function), `cc1.py`/`cc2.py`/`cc3.py` (compile a scratch file and show the
+disassembly, with an inline mode, and the function and pool order), `fx.py` (fast compile and score helpers).
+
+## What the bodies showed about the compiler
+
+- **Inlining is on: `cflags_effect` uses `-inline auto`** (the REL code was compiled with it). Evidence: a
+  "find a free slot" helper (`for (i = 0; i < n; i++) if (p[i].life == 0) return i; return -1;`) leaves its early
+  exit jumping past the `li r3, -1` and the caller tests `extsh.` on the shared result register; a bool helper
+  materialises its result (`li r0,1 ... li r0,0; cmpwi r0,0`); `fn_800A2B58` (atan2 with the x == 0 case) and
+  libc's `extern inline sqrtf` (`frsqrte` plus three Newton steps) appear inlined. The shared helpers are in
+  `fxlib.h` (`fx_find_free_*`, `fx_type_hidden`, `fx_atan2`, `fx_sqrtf`). With `-inline off` none of this can
+  be produced.
+- **Source order (settled on b039): library bodies first, then `_prolog`, `_epilog`, `_unresolved`.** The linker
+  puts the three entry points first in `.text`, but the compiler saw the library bodies before them: the literal
+  pool is in definition order (library bodies in ascending address order, `_unresolved` last). Plain `-inline auto`
+  keeps the definition order in `.text`, so our objects have the bodies first and the entry points last; objdiff
+  compares by symbol, so only the pool order matters for the match. Toy tests (`cc3.py`, three modes): `off` and
+  `auto` emit and pool in definition order, `deferred` emits and pools in reverse order, and `deferred,auto` emits in
+  reverse order but pools the callees an inline candidate asks for first; `static inline` bodies are emitted after the
+  global functions in an order of their own. None of those reproduces "entry points first, pool bodies first" by
+  itself, which is why the module sources now put the entry points last. `module_bodies.py --init` writes them in
+  that order.
+- **Do not include `<libc/math.h>` in a module**: its two `extern inline` functions (`sqrtf`, `sqrt`) emit their
+  `_half`/`_three` statics at the head of `.rodata`, before everything; the original has one pair of 0.5 and 3.0
+  doubles in the middle of the first body's pool. `fxlib.h` has its own `fx_sqrtf` (same body, plain literals).
+- **A table shared by several bodies is a file-scope `static const` struct that each body copies into a local**
+  (`FxAtlas atlas = fx_atlas_tbl;`: the 4 x 4 texture atlas cells of sprites, strips and motes). That gives
+  the original's shape: one copy in `.rodata` (at offset 0 for b039 and its family) and an inline `lwz/stw` copy
+  loop into the stack frame of every body. A local array initializer (`f32 atlas[15][4] = {...}`) makes one
+  template per body (MWCC does not merge templates), a bare file-scope array is read in place and costs a base
+  register. A local that is assigned completely afterwards (`GfxUV t[4]`) has no initializer: a zero template is a
+  32-byte object the original does not have.
+- **Templates of a body come before its literals**, in declaration order (b039's `colors` template precedes
+  the `{0, 0, 2}` light descriptor only because the descriptor is declared first).
+
+- **The .rodata layout decides the code.** A function that references three or more pool objects that already
+  exist in the unit gets one `lis/addi` anchor and addresses everything by displacement; a function that is the
+  first user of its constants addresses each by its own label. A body compiled in isolation therefore differs
+  from the original in the anchor use until the functions before it in the module exist. Judge a body by its
+  instructions with the displacements masked (`modcmp.py -m`), and expect the pool layout to come out when the
+  whole module is in C.
+- **Local aggregate templates** (`GfxUV t[4] = {...}`, `GXColor c = {0}`, `f32 tab[15][4] = {...}`) are copied from
+  `.rodata` at the declaration; the position of the declaration (function scope or nested block) decides where
+  the copy happens, and a template that is never indexed by a variable is read in place. A `static const` at file
+  scope gets its own base register instead and costs one register; the original never used one.
+- **`int == 0xFFFF`** compiles to `addis r0, r3, 0; cmplwi r0, 0xffff`; `x % 2 != 0` on an `int` is the
+  `srwi/clrlwi/xor/subf.` sequence the modules use for "odd frame".
+- **`x * 0.0f` and `x * 1.0f` are folded** when the operand is a literal; where the original keeps the multiply the
+  factors came from variables (b018's `fx_wave_shape`/`fx_wave_fields` are near misses for this reason).
+- **Free-slot pools**: sprites 0x28 bytes (`FxSprite`), rings 0x58 (`FxRing`), strips 0x38, beams 0x44, discs 0x40.
+  Each pool entry starts with `life, delay, life_max, flags`; the per-frame tick is the inline
+  `if (life == 0) 0; else if (delay) delay--, 0; else life--, 1`.
+- **Prim on the stack**: `flags` first, then `count_m1`, `tag`, `tex_layers`, `vtx_prog` (a `u64` constant, high word
+  first), `next`; one local struct per prim shape (`FxQuad` per-vertex colour 0x70, `FxQuad1C` single colour 0x70,
+  `FxQuadT` with texture block 0x78, `FxTri` 0x48, `FxQuadCP` 0x58). Declaration order decides the stack slots (the
+  first declared local gets the highest slot).
+
+## The common `.rodata` prefix (fakematch)
+
+157 of the 233 modules start `.rodata` with the same 0x50 bytes (pi, 32768.0, the int-to-float double, 633.0,
+640.0, 480.0, 0.0, pi/2, -pi/2, 0.5, 100.0, 0.5 and 3.0 as doubles, 1.0, 0.25, -633.0, 0.15) that none of the
+remaining code loads: literals of library functions the linker dropped. `src/effect/lib/pool_prefix.inc` holds four
+unreferenced `static` stand-in functions that load them in that order (the module sources of the 157 modules include it
+first; `module_bodies.py --init` knows which). Checked against b002: the first 0x50 bytes of our `.rodata` are identical
+to the original's. The live library bodies of a module reuse these entries. Listed in `docs/hard-functions.md`.
+
+Modules that carry the texture atlas (b039 and its family) have another head instead: the atlas table, 0x40
+bytes of zeros, then the shared constants of dead library functions up to the first live body (0.0, the 0.5/3.0
+doubles of `sqrtf`, +-pi/2, 2.0, 3.0, 1.0, the conversion double, 200.0, 100.0, 180.0, pi).
+`src/effect/lib/pool_head_a.inc` (two `static` stand-ins) reproduces them; checked on b039: `.rodata` identical,
+`tools/data_check.py --modules --unit b039` clean.
+
+## State
+
+`python tools/module_bodies.py` prints the counts. All 233 modules have a source skeleton; `_prolog` (239 instances)
+and the seven `_epilog` variants are matched everywhere (466 instances before the first real body).

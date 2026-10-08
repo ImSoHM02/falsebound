@@ -1,0 +1,41 @@
+/*
+ * Effect module b163. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x440 fn_154_440 (size 0x8E0) */
+/* @text 0xD20 fn_154_D20 (size 0x830) */
+/* @text 0x1550 fn_154_1550 (size 0x420) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1970 */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1B0C */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1DA0 */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x2000 */
+/* @text 0x237C fn_154_237C (size 0x8E0) */
+#include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C5C */
+/* @text 0x2E88 fn_154_2E88 (size 0x41C) */
+#include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x32A4 */
+/* @text 0x3470 fn_154_3470 (size 0x5AC) */
+#include "effect/lib/funnel/fx_funnel_line.inc" /* @text 0x3A1C */
+/* @text 0x3C74 fn_154_3C74 (size 0x368) */
+#include "effect/lib/funnel/fx_funnel_helix2.inc" /* @text 0x3FDC */
+/* @text 0x41EC fn_154_41EC (size 0x3A0) */
+#include "effect/lib/funnel/fx_funnel_lattice.inc" /* @text 0x458C */
+/* @text 0x47AC fn_154_47AC (size 0x32C) */
+/* @text 0x4AD8 fn_154_4AD8 (size 0x640) */
+/* @text 0x5118 fn_154_5118 (size 0x328) */
+/* @text 0x5440 fn_154_5440 (size 0x368) */
+#include "effect/lib/funnel/fx_funnel_orbs40.inc" /* @text 0x57A8 */
+/* @text 0x5A64 fn_154_5A64 (size 0x514) */
+/* @text 0x5F78 fn_154_5F78 (size 0x390) */
+/* @text 0x6308 fn_154_6308 (size 0x3BC) */
+#include "effect/lib/funnel/fx_funnel_orbs.inc" /* @text 0x66C4 */
+/* @text 0x6928 fn_154_6928 (size 0x42C) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x410) */

@@ -1,0 +1,44 @@
+/*
+ * Effect module z064. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x15C _unresolved (size 0x454) */
+/* @text 0x5B0 fn_19_5B0 (size 0x378) */
+/* @text 0x928 fn_19_928 (size 0x460) */
+/* @text 0xD88 fn_19_D88 (size 0x534) */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x12BC */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1550 */
+/* @text 0x17B0 fn_19_17B0 (size 0xA74) */
+/* @text 0x2224 fn_19_2224 (size 0x22C) */
+/* @text 0x2450 fn_19_2450 (size 0x460) */
+/* @text 0x28B0 fn_19_28B0 (size 0x1CC) */
+/* @text 0x2A7C fn_19_2A7C (size 0x590) */
+/* @text 0x300C fn_19_300C (size 0x258) */
+/* @text 0x3264 fn_19_3264 (size 0x34C) */
+/* @text 0x35B0 fn_19_35B0 (size 0x230) */
+/* @text 0x37E0 fn_19_37E0 (size 0x3A0) */
+/* @text 0x3B80 fn_19_3B80 (size 0x220) */
+/* @text 0x3DA0 fn_19_3DA0 (size 0x32C) */
+/* @text 0x40CC fn_19_40CC (size 0x358) */
+/* @text 0x4424 fn_19_4424 (size 0x2AC) */
+/* @text 0x46D0 fn_19_46D0 (size 0x514) */
+/* @text 0x4BE4 fn_19_4BE4 (size 0x260) */
+/* @text 0x4E44 fn_19_4E44 (size 0x42C) */
+/* @text 0x5270 fn_19_5270 (size 0x414) */
+/* @text 0x5684 fn_19_5684 (size 0x2F0) */
+/* @text 0x5974 fn_19_5974 (size 0x290) */
+/* @text 0x5C04 fn_19_5C04 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5E34 */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5FDC */
+#include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x6374 */
+#include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x64F0 */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_19_30 (size 0x12C) */

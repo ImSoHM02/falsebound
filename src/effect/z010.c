@@ -1,0 +1,32 @@
+/*
+ * Effect module z010. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x170 _unresolved (size 0x44C) */
+/* @text 0x5BC fn_9_5BC (size 0x7A4) */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD60 */
+/* @text 0xFC0 fn_9_FC0 (size 0xC64) */
+/* @text 0x1C24 fn_9_1C24 (size 0x4B8) */
+/* @text 0x20DC fn_9_20DC (size 0x718) */
+/* @text 0x27F4 fn_9_27F4 (size 0x2D4) */
+/* @text 0x2AC8 fn_9_2AC8 (size 0x76C) */
+/* @text 0x3234 fn_9_3234 (size 0x3EC) */
+/* @text 0x3620 fn_9_3620 (size 0x384) */
+/* @text 0x39A4 fn_9_39A4 (size 0x1C0) */
+/* @text 0x3B64 fn_9_3B64 (size 0x46C) */
+/* @text 0x3FD0 fn_9_3FD0 (size 0x254) */
+/* @text 0x4224 fn_9_4224 (size 0x314) */
+/* @text 0x4538 fn_9_4538 (size 0x1C4) */
+/* @text 0x46FC fn_9_46FC (size 0x30C) */
+/* @text 0x4A08 fn_9_4A08 (size 0x26C) */
+/* @text 0x4C74 fn_9_4C74 (size 0x42C) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_9_30 (size 0x140) */

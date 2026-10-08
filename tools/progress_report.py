@@ -11,6 +11,7 @@ Writes (default under docs/progress/):
   badge-functions.svg   matched/total functions of main.dol
   badge-linked.svg      linked (complete) code % of main.dol
   badge-data.svg        matched data % of main.dol
+  badge-effect.svg      matched functions of the effect modules
 and rewrites the section between <!-- progress:start --> and <!-- progress:end -->
 in README.md (inserted after the Status paragraph if the markers are missing).
 
@@ -204,6 +205,9 @@ BINS = [
     (100.0, "#a9d2f5", "99-99.99%"),
 ]
 MODULE_MIN_SHARE = 0.14
+# The 233 modules hold about four times the code of main.dol; cap their share of the chart so
+# main.dol stays readable (area is then no longer proportional between the two groups).
+MODULE_MAX_SHARE = 0.5
 LINKED_FILL = "#238636"
 LINKED_EDGE = "#56d364"
 MATCHED_FILL = "#2f7d6d"
@@ -251,6 +255,9 @@ def chart_svg(cats: Dict[str, Dict[str, float]], units: List[Unit]) -> str:
     # The effect group is far smaller than main.dol; widen it to a minimum share so its labels fit.
     widened = mod_total < dol_total * (MODULE_MIN_SHARE / (1 - MODULE_MIN_SHARE))
     mod_weight = max(float(mod_total), dol_total * MODULE_MIN_SHARE / (1 - MODULE_MIN_SHARE))
+    narrowed = mod_weight > dol_total * (MODULE_MAX_SHARE / (1 - MODULE_MAX_SHARE))
+    if narrowed:
+        mod_weight = dol_total * MODULE_MAX_SHARE / (1 - MODULE_MAX_SHARE)
 
     p: List[str] = []
     p.append(
@@ -275,6 +282,7 @@ def chart_svg(cats: Dict[str, Dict[str, float]], units: List[Unit]) -> str:
         f"{floor_pct(dol.get('linked_pct', 0), 1)}% linked, "
         f"{int(dol.get('matched_functions', 0))} / {int(dol.get('functions', 0))} functions."
         + (" Effect-module column widened for legibility." if widened else "")
+        + (" Effect-module column narrowed (area not to scale between the two groups)." if narrowed else "")
         + "</text>"
     )
 
@@ -471,7 +479,8 @@ def readme_section(cats: Dict[str, Dict[str, float]], rel: str) -> str:
     lines = [START_MARK]
     lines.append(
         f"![matched code]({rel}/badge-code.svg) ![functions]({rel}/badge-functions.svg) "
-        f"![linked code]({rel}/badge-linked.svg) ![matched data]({rel}/badge-data.svg)"
+        f"![linked code]({rel}/badge-linked.svg) ![matched data]({rel}/badge-data.svg) "
+        f"![effect modules]({rel}/badge-effect.svg)"
     )
     lines.append("")
     lines.append(f"![Decompilation progress chart]({rel}/progress.svg)")
@@ -491,7 +500,7 @@ def readme_section(cats: Dict[str, Dict[str, float]], rel: str) -> str:
     mod_units = int(cats.get("modules", {}).get("units", 0))
     mod_linked = int(cats.get("modules", {}).get("linked_units", 0))
     if "modules" in cats:
-        lines.append(table_row(f"{mod_units} sample modules configured ({mod_linked} linked)", cats["modules"]))
+        lines.append(table_row(f"{mod_units} modules configured ({mod_linked} linked)", cats["modules"]))
     lines.append("")
     lines.append(
         "*Matched code* counts bytes of functions that match exactly; *fuzzy* is objdiff's partial-match score; "
@@ -551,12 +560,20 @@ def generate(report: Path, out: Path, readme: Optional[Path]) -> None:
     fp = 100.0 * dol["matched_functions"] / dol["functions"] if dol["functions"] else 0.0
     write_if_changed(
         out / "badge-functions.svg",
-        badge_svg("functions", f"{int(dol['matched_functions'])} / {int(dol['functions'])}", badge_color(fp)),
+        badge_svg("main.dol functions", f"{int(dol['matched_functions'])} / {int(dol['functions'])}", badge_color(fp)),
     )
     lp = dol["linked_pct"]
-    write_if_changed(out / "badge-linked.svg", badge_svg("linked code", f"{floor_pct(lp, 1)}%", badge_color(lp)))
+    write_if_changed(out / "badge-linked.svg", badge_svg("main.dol linked", f"{floor_pct(lp, 1)}%", badge_color(lp)))
     dp = dol["matched_data_pct"]
-    write_if_changed(out / "badge-data.svg", badge_svg("matched data", f"{floor_pct(dp, 1)}%", badge_color(dp)))
+    write_if_changed(out / "badge-data.svg", badge_svg("main.dol data", f"{floor_pct(dp, 1)}%", badge_color(dp)))
+
+    mod = cats.get("modules")
+    if mod is not None:
+        mf = int(mod["matched_functions"])
+        write_if_changed(
+            out / "badge-effect.svg",
+            badge_svg("effect modules", f"{mf} / {int(mod['functions'])}", badge_color(100.0 * mf / mod["functions"] if mod["functions"] else 0.0)),
+        )
 
     if readme is not None and readme.exists():
         rel = out.as_posix()

@@ -1,0 +1,45 @@
+/*
+ * Effect module z182. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x1B4 _unresolved (size 0x488) */
+/* @text 0x63C fn_39_63C (size 0x620) */
+/* @text 0xC5C fn_39_C5C (size 0x444) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10A0 */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x123C */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x14D0 */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1730 */
+/* @text 0x1AAC fn_39_1AAC (size 0xA74) */
+/* @text 0x2520 fn_39_2520 (size 0x22C) */
+/* @text 0x274C fn_39_274C (size 0x41C) */
+/* @text 0x2B68 fn_39_2B68 (size 0x1CC) */
+/* @text 0x2D34 fn_39_2D34 (size 0x5AC) */
+/* @text 0x32E0 fn_39_32E0 (size 0x258) */
+/* @text 0x3538 fn_39_3538 (size 0x384) */
+/* @text 0x38BC fn_39_38BC (size 0x210) */
+/* @text 0x3ACC fn_39_3ACC (size 0x3A0) */
+/* @text 0x3E6C fn_39_3E6C (size 0x220) */
+/* @text 0x408C fn_39_408C (size 0x32C) */
+/* @text 0x43B8 fn_39_43B8 (size 0x630) */
+/* @text 0x49E8 fn_39_49E8 (size 0x388) */
+/* @text 0x4D70 fn_39_4D70 (size 0x314) */
+/* @text 0x5084 fn_39_5084 (size 0x2E4) */
+/* @text 0x5368 fn_39_5368 (size 0x4F0) */
+/* @text 0x5858 fn_39_5858 (size 0x388) */
+/* @text 0x5BE0 fn_39_5BE0 (size 0x3B4) */
+/* @text 0x5F94 fn_39_5F94 (size 0x27C) */
+/* @text 0x6210 fn_39_6210 (size 0x330) */
+/* @text 0x6540 fn_39_6540 (size 0x1F8) */
+/* @text 0x6738 fn_39_6738 (size 0x198) */
+/* @text 0x68D0 fn_39_68D0 (size 0x1D0) */
+/* @text 0x6AA0 fn_39_6AA0 (size 0x2F8) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
+/* @text 0x38 fn_39_38 (size 0x17C) */

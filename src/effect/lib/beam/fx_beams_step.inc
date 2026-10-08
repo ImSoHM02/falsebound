@@ -1,0 +1,136 @@
+/*
+ * Moves and draws a pool of beams (FxBeam, 0x44 bytes). A beam grows for
+ * life_max - grow_end frames and then shrinks again. Its shape is a direction
+ * vector that is built from a byte table (4 or 3 bytes per step, selected by
+ * flag 0x01), scaled by the current length; it is drawn as two crossed
+ * triangles from the origin to the tip, turned to point along the vector.
+ * The triangle's far vertex has the second colour and fades out over the
+ * last 16 frames unless flag 0x40 is set; flag 0x02 sets the prim's
+ * screen-copy flag.
+ */
+static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
+{
+    FxTri q;
+    Mtx view;
+    Mtx mv;
+    Mtx turn;
+    Mtx mt;
+    Vec c[3];
+    Vec dir;
+    Vec rot;
+    f32 depth;
+    s32 i;
+    s32 m;
+    s32 tick;
+    s32 len;
+    u8 idx;
+    u8* p;
+    f32 x, y, z;
+    f32 mag;
+
+    fn_80093340(view);
+    for (i = 0; i < count; i++) {
+        if (i != 0) {
+            beam++;
+        }
+        if (beam->life == 0) {
+            tick = 0;
+        } else if (beam->delay != 0) {
+            beam->delay--;
+            tick = 0;
+        } else {
+            beam->life--;
+            tick = 1;
+        }
+        if (tick == 0) {
+            continue;
+        }
+        idx = beam->seed;
+        if (beam->life < beam->grow_end) {
+            len = beam->life_max - beam->grow_end;
+        } else {
+            len = beam->life_max - beam->life;
+        }
+        beam->rot.x = beam->rot.x + beam->drot.x;
+        beam->rot.y = beam->rot.y + beam->drot.y;
+        beam->rot.z = beam->rot.z + beam->drot.z;
+        q.hdr.flags = 0x83;
+        q.hdr.count_m1 = 2;
+        q.hdr.tag = 0x48;
+        q.hdr.tex_layers = 0;
+        q.hdr.vtx_prog = 0x9B9B9B;
+        q.hdr.next = NULL;
+        fn_8009FA6C(&q.hdr, 1);
+        fn_8009FAD4(&q.hdr, 1);
+        if (beam->flags & 2) {
+            q.hdr.flags |= 0x40000;
+        }
+        q.v[0].color = beam->c0;
+        q.v[1].color = beam->c0;
+        q.v[2].color = beam->c1;
+        if (beam->life < 16 && !(beam->flags & 0x40)) {
+            q.v[0].color.a = 0;
+            q.v[1].color.a = 0;
+            q.v[2].color.a = (beam->c1.a >> 4) * beam->life;
+        } else {
+            q.v[0].color.a = 0;
+            q.v[1].color.a = 0;
+            q.v[2].color.a = beam->c1.a;
+        }
+        fn_800A28F4(mv, &beam->rot);
+        fn_800A2894(mv, &beam->pos);
+        PSMTXConcat(view, mv, mv);
+        for (m = 0; m < beam->nseg; m++) {
+            p = beam->table + idx;
+            idx += 4;
+            x = beam->scale * (f32)(p[0] - p[1]) / 255.0f;
+            y = beam->scale * (f32)(p[2] - p[3]) / 255.0f;
+            if (beam->flags & 1) {
+                z = beam->scale * (f32)beam->table[idx] / 255.0f;
+                idx += 1;
+            } else {
+                z = beam->scale * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
+                idx += 2;
+            }
+            if (beam->zscale != 0.0f) {
+                z = z * beam->zscale;
+            }
+            dir.x = x * (f32)len;
+            dir.z = y * (f32)len;
+            dir.y = z * (f32)len;
+            mag = fx_sqrtf(dir.x * dir.x + dir.z * dir.z);
+            rot.x = fx_atan2(mag, dir.y);
+            rot.y = fx_atan2(dir.x, dir.z);
+            rot.z = 0.0f;
+            fn_800A28F4(turn, &rot);
+            PSMTXConcat(mv, turn, mt);
+            c[2].x = 0.0f;
+            c[1].x = 0.0f;
+            c[0].x = 0.0f;
+            c[0].z = beam->half;
+            c[2].z = 0.0f;
+            c[1].z = -beam->half;
+            mag = PSVECMag(&dir);
+            c[1].y = mag;
+            c[0].y = mag;
+            c[2].y = 0.0f;
+            if (fn_800A2598(c, mt, &q.hdr, &depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            }
+            c[2].z = 0.0f;
+            c[1].z = 0.0f;
+            c[0].z = 0.0f;
+            c[0].x = beam->half;
+            c[2].y = 0.0f;
+            c[1].x = -beam->half;
+            mag = PSVECMag(&dir);
+            c[1].y = mag;
+            c[0].y = mag;
+            c[2].x = 0.0f;
+            if (fn_800A2598(c, mt, &q.hdr, &depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            }
+        }
+    }
+    return 1;
+}

@@ -1,0 +1,818 @@
+/*
+ * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
+ *
+ * Original work for this project: types and names recovered from the game's
+ * own code (docs/rel-modules.md and docs/effect-lib.md list the evidence).
+ *
+ * Shared declarations of the effect library: the function bodies that many
+ * effect REL modules carry in identical form (found by tools/module_bodies.py).
+ * Each body is written once in src/effect/lib/<group>/<name>.inc and every
+ * module that has it includes the file at the position where the module's
+ * .text has it (the module's .rodata pool order follows the include order),
+ * see docs/effect-lib.md. The bodies are `static` in each module; this header
+ * declares all of them so that a module source needs no prototypes of its own
+ * (a static function that is declared and not defined in a module is harmless).
+ */
+#ifndef EFFECT_LIB_FXLIB_H
+#define EFFECT_LIB_FXLIB_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stdlib.h>
+#include <effect/imports.h>
+#include <game/effect.h>
+#include <game/asset_path.h>
+#include <effect/lib/fxfunnel.h>
+#include <effect/lib/fxwave.h>
+#include <game/camera.h>
+#include <game/gxstate.h>
+#include <game/light.h>
+#include <game/model.h>
+#include <game/unit_8009C110.h>
+#include <game/unit_800A99F4.h>
+#include <game/math.h>
+
+/* Texture atlas cells {u0, u1, v0, v1} of the sprites, strips and motes (variant 1..14; 0 is the whole texture). */
+typedef struct FxAtlas {
+    f32 c[15][4];
+} FxAtlas;
+
+static const FxAtlas fx_atlas_tbl = { {
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.125f, 0.0f, 0.25f },
+    { 0.125f, 0.25f, 0.0f, 0.25f },
+    { 0.25f, 0.375f, 0.0f, 0.25f },
+    { 0.375f, 0.5f, 0.0f, 0.25f },
+    { 0.0f, 0.125f, 0.25f, 0.5f },
+    { 0.125f, 0.25f, 0.25f, 0.5f },
+    { 0.25f, 0.375f, 0.25f, 0.5f },
+    { 0.375f, 0.5f, 0.25f, 0.5f },
+    { 0.5f, 0.75f, 0.0f, 0.5f },
+    { 0.75f, 1.0f, 0.0f, 0.5f },
+    { 0.0f, 0.25f, 0.5f, 1.0f },
+    { 0.25f, 0.5f, 0.5f, 1.0f },
+    { 0.5f, 0.75f, 0.5f, 1.0f },
+    { 0.75f, 1.0f, 0.5f, 1.0f },
+} };
+
+/* A vertex of the textured quads that the library builds: colour, texture coordinate, position (0x18 bytes). */
+typedef struct FxVtx {
+    GXColor color;
+    GfxUV uv;
+    Vec pos;
+} FxVtx;
+
+/* Prim with four coloured, textured vertices (tag 0x70, vertex program 4 x colour/uv/pos). */
+typedef struct FxQuad {
+    GfxPrim hdr;
+    FxVtx v[4];
+} FxQuad;
+
+/* Prim with four coloured, textured vertices and 8 bytes of tail (tag 0x78, vertex program 9D B9 DB 9D B9 DB). */
+typedef struct FxQuad78 {
+    GfxPrim hdr;
+    FxVtx v[4];
+    u8 pad[8];
+} FxQuad78;
+
+/* A vertex of the single-colour quads: texture coordinate and position (0x14 bytes). */
+typedef struct FxVtxUV {
+    GfxUV uv;
+    Vec pos;
+} FxVtxUV;
+
+/* Prim with one colour and four textured vertices (tag 0x70, vertex program B D9 D9 D9 D9). */
+typedef struct FxQuad1C {
+    GfxPrim hdr;
+    GXColor color;
+    FxVtxUV v[4];
+    u8 pad[0xC];
+} FxQuad1C;
+
+/*
+ * Pool entry of the billboard sprite effects (0x28 bytes). `life` counts down to 0 (free), after
+ * `delay` frames of waiting; `tint` and `alpha` are added to the per-type colour.
+ */
+typedef struct FxSprite {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x40: no fade-out; bits 4..5: rotation of the corners */
+    /* 0x04 */ u8 type;
+    /* 0x05 */ u8 spin; /* gravity: vel.y -= spin / 100 per frame */
+    /* 0x06 */ u8 tint;
+    /* 0x07 */ u8 alpha;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ f32 size_rate;
+    /* 0x10 */ Vec pos;
+    /* 0x1C */ Vec vel;
+} FxSprite; /* size 0x28 */
+
+/* FxQuad with the texture block that fn_8009F7DC fills in (tag 0x78). */
+typedef struct FxQuadT {
+    FxQuad q;
+    GfxPrimTex tex;
+} FxQuadT;
+
+/*
+ * Pool entry of the flat-ring effects (0x58 bytes): a textured annulus on the XZ plane round `pos`,
+ * turned by `rot`; radii and transform change by their rates every frame.
+ */
+typedef struct FxRing {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x40: no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color_b; /* colour of the outer vertices */
+    /* 0x0C */ GXColor color_a; /* colour of the inner vertices */
+    /* 0x10 */ s32 segs;        /* quarter-circle segments, clamped to 9 */
+    /* 0x14 */ f32 inner;
+    /* 0x18 */ f32 outer;
+    /* 0x1C */ f32 d_inner;
+    /* 0x20 */ f32 d_outer;
+    /* 0x24 */ f32 du;
+    /* 0x28 */ Vec pos;
+    /* 0x34 */ Vec dpos;
+    /* 0x40 */ Vec rot;
+    /* 0x4C */ Vec drot;
+} FxRing; /* size 0x58 */
+
+/*
+ * Views of the work area and the per-frame scratch of the orb effects (src/effect/lib/orb): 128 orbs, each
+ * with a progress value, placed on a spiral round `center`. Variant A is the ring whose state starts at
+ * +0x330 of the work area, variant B the ring at +0x0.
+ */
+typedef struct FxOrbWorkA {
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0xC];
+    /* 0x014 */ s32 frame;
+    /* 0x018 */ Vec center;
+    /* 0x024 */ u8 pad24[0x354 - 0x24];
+    /* 0x354 */ s32 prog[128];
+    /* 0x554 */ u8 pad554[0x660 - 0x554];
+    /* 0x660 */ s32 spin;
+    /* 0x664 */ f32 radius;
+    /* 0x668 */ f32 wobble;
+    /* 0x66C */ f32 height;
+    /* 0x670 */ u8 color[3];
+    /* 0x673 */ u8 alpha;
+} FxOrbWorkA;
+
+typedef struct FxOrbScratchA {
+    /* 0x000 */ u8 pad0[0xA80];
+    /* 0xA80 */ Vec pos[128];
+    /* 0x1080 */ f32 scale[128];
+    /* 0x1280 */ u8 alpha[128];
+} FxOrbScratchA;
+
+typedef struct FxOrbWorkB {
+    /* 0x000 */ GameTexBuf* tex;
+    /* 0x004 */ u8 pad4[0x10];
+    /* 0x014 */ s32 frame;
+    /* 0x018 */ Vec center;
+    /* 0x024 */ s32 prog[128];
+    /* 0x224 */ u8 pad224[0x330 - 0x224];
+    /* 0x330 */ s32 spin;
+    /* 0x334 */ f32 radius;
+    /* 0x338 */ f32 wobble;
+    /* 0x33C */ f32 height;
+    /* 0x340 */ u8 color[3];
+    /* 0x343 */ u8 alpha;
+    /* 0x344 */ f32 tex_w;
+    /* 0x348 */ f32 tex_h;
+    /* 0x34C */ s16 tx;
+    /* 0x34E */ s16 ty;
+    /* 0x350 */ s16 tw;
+    /* 0x352 */ s16 th;
+} FxOrbWorkB;
+
+/* The work area as the orb draw functions see it: the camera's view matrix at +0x230. */
+typedef struct FxOrbView {
+    u8 pad0[0x230];
+    Mtx view;
+} FxOrbView;
+
+typedef struct FxOrbScratchB {
+    /* 0x000 */ Vec pos[128];
+    /* 0x600 */ f32 scale[128];
+    /* 0x800 */ s32 live[128];
+    /* 0xA00 */ u8 alpha[128];
+} FxOrbScratchB;
+
+/*
+ * The trail effects (src/effect/lib/trail): 128 trails of 5 points each. FxTrailWork is the part of the work
+ * area they read, FxTrailScratch the per-frame scratch.
+ */
+typedef struct FxTrailWork {
+    /* 0x000 */ GameTexBuf* tex;
+    /* 0x004 */ Vec center;
+    /* 0x010 */ s32 tick;         /* frames since the start */
+    /* 0x014 */ s32 mode;         /* 0xFFFF: trails stop at the end of their path, else they wrap */
+    /* 0x018 */ u8 pad18[4];
+    /* 0x01C */ s32 prog[128];    /* path progress of each trail */
+    /* 0x21C */ s16 laps[128];    /* how often each trail reached the end */
+    /* 0x31C */ s32 base;
+    /* 0x320 */ s32 speed;
+    /* 0x324 */ f32 radius;
+    /* 0x328 */ f32 width;        /* ribbon half width */
+    /* 0x32C */ u8 pad32c[4];
+    /* 0x330 */ s32 step;
+    /* 0x334 */ f32 height;
+    /* 0x338 */ u8 pad338[0x344 - 0x338];
+    /* 0x344 */ u8 col_a[3];      /* colour at the start of the trail */
+    /* 0x347 */ u8 alpha;
+    /* 0x348 */ u8 col_b[3];      /* colour at the end */
+} FxTrailWork;
+
+typedef struct FxTrailScratch {
+    /* 0x0000 */ Vec pos[128][5];
+    /* 0x1E00 */ u8 pad1e00[0x2800 - 0x1E00];
+    /* 0x2800 */ s32 live[128][5];
+    /* 0x3200 */ u8 alpha[128][5];
+} FxTrailScratch;
+
+/*
+ * Pool helpers the library bodies inline (the originals were compiled with inlining on, so the early exit of
+ * the search jumps past the `li r3, -1` and the bool is materialised, see docs/effect-lib.md).
+ */
+static inline s16 fx_find_free_sprite(FxSprite* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_ring(FxRing* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+extern f64 atan2(f64 y, f64 x);
+extern f64 sin(f64 x);
+extern f64 cos(f64 x);
+
+/* sqrtf with the frsqrte refinement (the libc extern inline body, instantiated where it is first used). */
+static inline f32 fx_sqrtf(f32 x)
+{
+    static const f64 _half = .5;
+    static const f64 _three = 3.0;
+    volatile f32 y;
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64)x);
+
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
+
+/* atan2(y, x) with the x == 0 case handled (+-pi/2): the body of fn_800A2B58, inlined into the library bodies. */
+static inline f32 fx_atan2(f32 y, f32 x)
+{
+    if (x == 0.0f) {
+        if (y >= 0.0f) {
+            return 1.5707964f;
+        }
+        return -1.5707964f;
+    }
+    return (f32)atan2(y, x);
+}
+
+/* Effect variants 14 and above 16 draw nothing. */
+static inline int fx_type_hidden(u8 type)
+{
+    if (type == 14 || type > 16) {
+        return 1;
+    }
+    return 0;
+}
+
+/* The state of the burst effects (src/effect/lib/burst): sprite and ring pools plus up to 8 timed bursts. */
+typedef struct FxBurst {
+    /* 0x00 */ s32 mode;       /* low byte: sprite type; 2 = the ring variant */
+    /* 0x04 */ s32 target;     /* battle target mask the bursts come from */
+    /* 0x08 */ f32 side;       /* sideways speed factor */
+    /* 0x0C */ s32 trigger[8]; /* frame of each burst */
+    /* 0x2C */ u8 kind[8];     /* 0..3: direction and size of each burst */
+    /* 0x34 */ f32 off_x;
+    /* 0x38 */ f32 off_y;
+    /* 0x3C */ f32 off_z;
+    /* 0x40 */ FxSprite sprites[100];
+    /* 0xFE0 */ FxRing rings[9];
+} FxBurst;
+
+/* Pool entry of the strip effects (0x38 bytes), see src/effect/lib/strip. */
+typedef struct FxStrip {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: no screen-copy flag, 0x40: no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ u8 nseg;
+    /* 0x09 */ u8 seed;  /* start index into the segment table */
+    /* 0x0A */ u8 pad_a;
+    /* 0x0B */ u8 variant; /* 0 = whole texture, 1..14 = atlas cell */
+    /* 0x0C */ u8* table;  /* 6 bytes per segment */
+    /* 0x10 */ f32 scale_a;
+    /* 0x14 */ f32 scale_b;
+    /* 0x18 */ f32 half;
+    /* 0x1C */ GXColor color;
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec rot;
+} FxStrip; /* size 0x38 */
+
+/* Pool entry of the beam effects (0x44 bytes), see src/effect/lib/beam. */
+typedef struct FxBeam {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: 3-byte steps, 0x02: screen-copy flag, 0x40: no fade-out */
+    /* 0x04 */ GXColor c0; /* colour of the two base vertices */
+    /* 0x08 */ GXColor c1; /* colour of the tip */
+    /* 0x0C */ u8 nseg;
+    /* 0x0D */ u8 seed;     /* start index into the table */
+    /* 0x0E */ u8 grow_end; /* the beam stops growing when life drops to this */
+    /* 0x0F */ u8 pad_f;
+    /* 0x10 */ u8* table;
+    /* 0x14 */ f32 zscale;  /* 0 = none */
+    /* 0x18 */ f32 scale;
+    /* 0x1C */ f32 half;    /* half width of the triangles */
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec rot;
+    /* 0x38 */ Vec drot;
+} FxBeam; /* size 0x44 */
+
+/* Prim with three vertices (colour, position) each: tag 0x48. */
+typedef struct FxTri {
+    GfxPrim hdr;
+    struct {
+        GXColor color;
+        Vec pos;
+    } v[3];
+    u8 pad[8];
+} FxTri;
+
+/* Prim with four vertices of colour and position (tag 0x58). */
+typedef struct FxQuadCP {
+    GfxPrim hdr;
+    struct {
+        GXColor color;
+        Vec pos;
+    } v[4];
+    u8 pad[8];
+} FxQuadCP;
+
+/* Pool entry of the disc effects (0x40 bytes), see src/effect/lib/disc. */
+typedef struct FxDisc {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 long fade, 0x02 odd-life dimming, 0x04 two-colour fan, 0x08 flicker, 0x10 fan forward, 0x40 no fade, 0x80 priority 1 */
+    /* 0x04 */ GXColor c1;
+    /* 0x08 */ GXColor c2;
+    /* 0x0C */ s32 nseg;
+    /* 0x10 */ f32 radius;
+    /* 0x14 */ f32 width;
+    /* 0x18 */ f32 dradius;
+    /* 0x1C */ Vec pos;
+    /* 0x28 */ Vec vel;
+    /* 0x34 */ Vec off;
+} FxDisc; /* size 0x40 */
+
+/*
+ * The start of the work area of the effects that animate the battle models (src/effect/lib/init): the frame
+ * counter, the model slots of the two target masks (up to 6 each), and the usual per-effect scalars.
+ */
+typedef struct FxTargets {
+    /* 0x000 */ s32 frame;
+    /* 0x004 */ s32 a[6];   /* model slots of the first target mask */
+    /* 0x01C */ s32 b[6];   /* model slots of the second target mask */
+    /* 0x034 */ s32 nb;     /* number of slots in b */
+    /* 0x038 */ u8 pad38[0x218 - 0x38];
+    /* 0x218 */ f32 scale[3];
+    /* 0x224 */ s32 v224[3];
+    /* 0x230 */ u8 pad230[0x2C0 - 0x230];
+    /* 0x2C0 */ s32 spread;
+    /* 0x2C4 */ s32 pad2c4;
+    /* 0x2C8 */ s32 finished;
+    /* 0x2CC */ s32 running;
+} FxTargets;
+
+/* Pool entry of the debris effects (0x34 bytes), see src/effect/lib/debris. */
+typedef struct FxDebris {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 bounce, 0x02 texture mode 2, 0x04 dim on odd frames, 0x08 end on the ground, 0x40 no fade, bits 4..5 corner rotation */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color;
+    /* 0x0C */ u8 blend;
+    /* 0x0D */ u8 variant; /* 0 = whole texture, 1..14 = atlas cell */
+    /* 0x0E */ u8 pad_e[2];
+    /* 0x10 */ f32 size;
+    /* 0x14 */ f32 dsize;
+    /* 0x18 */ f32 accel;  /* added to vel.y every frame */
+    /* 0x1C */ Vec pos;
+    /* 0x28 */ Vec vel;
+} FxDebris; /* size 0x34 */
+
+/* Small helper views (src/effect/lib/misc). */
+typedef struct FxCopyWork {
+    /* 0x00 */ u8 pad0[0x94];
+    /* 0x94 */ Vec pos;
+    /* 0xA0 */ s32 fade;
+    /* 0xA4 */ u8 padA4[0xB0 - 0xA4];
+    /* 0xB0 */ f32 f0;
+    /* 0xB4 */ f32 f1;
+    /* 0xB8 */ u8 padB8[3];
+    /* 0xBB */ u8 alpha;
+} FxCopyWork;
+
+typedef struct FxCopyScratch {
+    /* 0x000 */ u8 pad0[0xAB4];
+    /* 0xAB4 */ Vec pos;
+    /* 0xAC0 */ f32 f0;
+    /* 0xAC4 */ f32 f1;
+    /* 0xAC8 */ u8 alpha;
+} FxCopyScratch;
+
+typedef struct FxTexInit {
+    /* 0x00 */ GameTexBuf* tex;
+    /* 0x04 */ u8 pad4[0x14];
+    /* 0x18 */ s32 v18;
+    /* 0x1C */ s32 v1c;
+    /* 0x20 */ u8 pad20[0x10];
+    /* 0x30 */ f32 f30;
+    /* 0x34 */ s32 ang[4];
+    /* 0x44 */ s32 v44;
+    /* 0x48 */ GXColor color;
+    /* 0x4C */ s32 v4c;
+    /* 0x50 */ s32 v50;
+    /* 0x54 */ s32 v54;
+    /* 0x58 */ s32 v58;
+} FxTexInit;
+
+typedef struct FxWavePairWork {
+    /* 0x00 */ u8 pad0[0x40];
+    /* 0x40 */ s32 frame;
+    /* 0x44 */ u8 pad44[0x64 - 0x44];
+    /* 0x64 */ Vec pos;
+    /* 0x70 */ f32 r0;
+    /* 0x74 */ f32 rscale;
+    /* 0x78 */ s32 phase;
+    /* 0x7C */ f32 amp;
+    /* 0x80 */ s32 t;
+} FxWavePairWork;
+
+typedef struct FxWavePairScratch {
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ Vec v;
+    /* 0x10 */ f32 rad1;
+    /* 0x14 */ f32 sin_tab[2][17];
+    /* 0x9C */ f32 cos_tab[2][17];
+} FxWavePairScratch;
+
+/* Input and output of fx_spline3: up to 8 points (x, y, z arrays), m samples per segment, the sampled curve. */
+typedef struct FxSpline {
+    /* 0x00 */ s32 n;     /* 3..8 */
+    /* 0x04 */ s32 m;     /* samples per segment, at most 6 */
+    /* 0x08 */ f32 x[8];
+    /* 0x28 */ f32 y[8];
+    /* 0x48 */ f32 z[8];
+    /* 0x68 */ Vec out[42];
+} FxSpline;
+
+/* Record of the shared history table of the ribbon effects (16 bytes, life 0 = free). */
+typedef struct FxHist {
+    u8 life;
+    u8 zero;
+    u8 life2;
+    u8 pad3;
+    Vec pos;
+} FxHist;
+
+static inline s16 fx_find_free_hist(FxHist* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Pool entry of the spline ribbon effects (0x48 bytes), see src/effect/lib/spline. */
+typedef struct FxRibbon2 {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: draw every quad twice */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ FxHist* hist; /* shared history table (read from the first entry only) */
+    /* 0x0C */ s16 ring[2][9]; /* history indices of side A and B, newest first, -1 = none */
+    /* 0x30 */ u8 hist_count;
+    /* 0x31 */ u8 n;           /* ring length */
+    /* 0x32 */ u8 mode;        /* 1: side A is the mean of attach[0] and attach[1], B is attach[2] */
+    /* 0x33 */ u8 attach[3];
+    /* 0x36 */ u8 pad36[2];
+    /* 0x38 */ s32 handle;
+    /* 0x3C */ f32 width;
+    /* 0x40 */ GXColor color_a;
+    /* 0x44 */ GXColor color_b;
+} FxRibbon2; /* size 0x48 */
+
+/* Pool entry of the oriented strip trails (0x38 bytes), see src/effect/lib/tail. */
+typedef struct FxTail {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 five-byte steps, 0x02 screen-copy flag, 0x04 texture mode 2, 0x40 no fade */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ u8* table;
+    /* 0x0C */ GXColor color_a; /* first three vertices */
+    /* 0x10 */ GXColor color_b; /* fourth vertex */
+    /* 0x14 */ u8 nseg;
+    /* 0x15 */ u8 seed; /* start index into the table */
+    /* 0x16 */ u8 variant; /* 0 = whole texture, 1..14 = atlas cell */
+    /* 0x17 */ u8 pad17;
+    /* 0x18 */ s32 fade;  /* length of the fade-in, in frames */
+    /* 0x1C */ f32 zfactor; /* 0 = none */
+    /* 0x20 */ f32 scale;
+    /* 0x24 */ f32 length;  /* half length of a cross piece, grows by dlength */
+    /* 0x28 */ f32 dlength;
+    /* 0x2C */ Vec pos;
+} FxTail; /* size 0x38 */
+
+/* Pool entry of the oriented strip trails with their own rotation (0x40 bytes), see src/effect/lib/tail. */
+typedef struct FxTail2 {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 raise small z offsets, 0x02 screen-copy flag, 0x04 texture mode 2, 0x40 no fade */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ u8* table;
+    /* 0x0C */ GXColor color_a; /* first three vertices */
+    /* 0x10 */ GXColor color_b; /* fourth vertex */
+    /* 0x14 */ u8 nseg;
+    /* 0x15 */ u8 seed;
+    /* 0x16 */ u8 variant;
+    /* 0x17 */ u8 fade;
+    /* 0x18 */ f32 scale;
+    /* 0x1C */ f32 zscale;
+    /* 0x20 */ f32 length;
+    /* 0x24 */ f32 dlength;
+    /* 0x28 */ Vec pos;
+    /* 0x34 */ Vec rot;
+} FxTail2; /* size 0x40 */
+
+/* Pool entry of the twirling mote effects (0x34 bytes), see src/effect/lib/debris. */
+typedef struct FxMote {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x02 texture mode 2 and dim odd frames, 0x40 no fade, bits 4..5 corner rotation */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color;
+    /* 0x0C */ u8 blend;
+    /* 0x0D */ u8 variant;
+    /* 0x0E */ u8 pad_e[2];
+    /* 0x10 */ f32 size;
+    /* 0x14 */ f32 dsize;
+    /* 0x18 */ f32 spin; /* degrees per frame of age */
+    /* 0x1C */ Vec pos;
+    /* 0x28 */ Vec vel;
+} FxMote; /* size 0x34 */
+
+static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
+ * The light every effect carries in its work area (0x24 bytes): it lives `life` frames after `delay`
+ * frames, follows an attachment point when flag 0x02 is set, flickers off on odd lives with flag 0x01 and
+ * fades out over its last 8 frames.
+ */
+typedef struct FxLight {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags;
+    /* 0x04 */ GXColor color;
+    /* 0x08 */ Vec pos;
+    /* 0x14 */ f32 ref_br;
+    /* 0x18 */ f32 ref_dist;
+    /* 0x1C */ s32 attach;
+    /* 0x20 */ s32 handle;
+} FxLight;
+
+/*
+ * A timed afterimage the effect starts every frame in [start, end] whose number has none of the bits of
+ * `mask` set (0x20 bytes): handed to fn_800ACDB8 together with the two colours.
+ */
+typedef struct FxAfterimage {
+    /* 0x00 */ s32 start;
+    /* 0x04 */ s32 end;
+    /* 0x08 */ s32 target;
+    /* 0x0C */ s32 blend;
+    /* 0x10 */ s32 flag;
+    /* 0x14 */ u16 life;
+    /* 0x16 */ u8 mask;
+    /* 0x17 */ u8 pad17;
+    /* 0x18 */ GXColor from;
+    /* 0x1C */ GXColor to;
+} FxAfterimage;
+
+static inline s16 fx_find_free_tail2(FxTail2* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_beam(FxBeam* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_tail(FxTail* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_strip(FxStrip* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_debris(FxDebris* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_mote(FxMote* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* prim */
+static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
+                            f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
+
+/* The vertices' texture coordinates from the camera-space points p[0..3] (a screen-copy lookup), blended by t. */
+static void fx_quad_screen_uv(FxQuad* q, Vec* p, f32 t);
+
+/* sprite */
+static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count);
+
+/* ring */
+static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count);
+
+/* orb */
+static void fx_orbs_place_a(s32 unused, FxOrbWorkA* w, FxOrbScratchA* s);
+static void fx_orbs_place_b(s32 unused, FxOrbWorkB* w, FxOrbScratchB* s);
+static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc);
+static void fx_orbs_draw_a(FxOrbView* view3d, FxOrbWorkA* w, FxOrbScratchA* sc);
+
+/* trail */
+/* The part of the effect's own work area the trail steps read: the point the trails follow (+0x38). */
+typedef struct FxTrailHost {
+    u8 pad0[0x38];
+    Vec pos;
+    u8 pad44[0x230 - 0x44];
+    Mtx view;
+} FxTrailHost;
+
+/* Four points (the corners of a ribbon segment). */
+typedef struct FxVec4 {
+    Vec v[4];
+} FxVec4;
+
+static void fx_trails_place(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s);
+static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s);
+static void fx_trails_step(FxTrailHost* host, s32 unused, FxTrailWork* w);
+
+/* wave */
+static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_shape(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_rings16(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_fields(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_helices(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s);
+
+/* burst */
+static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame);
+
+/* strip */
+static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count);
+
+/* beam */
+static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
+
+/* disc */
+static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
+
+/* init */
+static s32 fx_collect_targets(FxTargets* w);
+
+/* funnel */
+static void fx_funnel_mesh(s32 unused, FxFnWork* w, FxFnScratch* s);
+static void fx_funnel_orbs(s32 unused, FxFnWork* w, FxFnScratch* s);
+static void fx_funnel_rings2(s32 unused, FxFnRingsWork* w, FxFnRingsScratch* s);
+static void fx_funnel_line(s32 unused, FxFnLineWork* w, FxFnLineScratch* s);
+static void fx_funnel_helix2(s32 unused, FxFnHelixWork* w, FxFnHelixScratch* s);
+static void fx_funnel_orbs40(s32 unused, FxFn40Work* w, FxFn40Scratch* s);
+static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch* s);
+
+/* debris */
+static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count);
+static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count);
+static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count);
+static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count);
+
+/* misc */
+static void fx_wave_pair(s32 unused, FxWavePairWork* w, FxWavePairScratch* s);
+static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
+static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s);
+
+/* spline */
+static s32 fx_spline3(FxSpline* sp);
+static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count);
+
+/* billboard */
+/*
+ * The four corners (out[0..3], camera space) of a screen-aligned strip from a
+ * to b whose width is wa at a and wb at b; *zrange (two floats, [0] the
+ * running minimum, [1] the candidate) keeps the smaller value. Returns *zrange.
+ */
+static f32 fx_strip_quad(Vec* out, Vec* a, Vec* b, f32* zrange, f32 wa, f32 wb);
+static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f32 k);
+static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k);
+
+#endif /* EFFECT_LIB_FXLIB_H */

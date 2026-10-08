@@ -1,0 +1,31 @@
+/*
+ * Effect module b127. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x574 fn_129_574 (size 0x378) */
+/* @text 0x8EC fn_129_8EC (size 0xA58) */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1344 */
+/* @text 0x15A4 fn_129_15A4 (size 0x738) */
+/* @text 0x1CDC fn_129_1CDC (size 0x2C0) */
+/* @text 0x1F9C fn_129_1F9C (size 0x648) */
+/* @text 0x25E4 fn_129_25E4 (size 0x288) */
+/* @text 0x286C fn_129_286C (size 0x3C8) */
+/* @text 0x2C34 fn_129_2C34 (size 0x200) */
+/* @text 0x2E34 fn_129_2E34 (size 0x6E4) */
+/* @text 0x3518 fn_129_3518 (size 0x20C) */
+/* @text 0x3724 fn_129_3724 (size 0x468) */
+/* @text 0x3B8C fn_129_3B8C (size 0x230) */
+#include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x3DBC */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x3F64 */
+#include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x42FC */
+#include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x4478 */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
+/* @text 0x38 _unresolved (size 0x53C) */

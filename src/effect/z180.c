@@ -1,0 +1,20 @@
+/*
+ * Effect module z180. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_head_a.inc"
+
+/* @text 0xC08 fn_170_C08 (size 0x280) */
+/* @text 0xE88 fn_170_E88 (size 0x65C) */
+/* @text 0x14E4 fn_170_14E4 (size 0x6F0) */
+/* @text 0x1BD4 fn_170_1BD4 (size 0x620) */
+/* @text 0x21F4 fn_170_21F4 (size 0x58C) */
+/* @text 0x2780 fn_170_2780 (size 0x5B8) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
+/* @text 0x34 _unresolved (size 0xBD4) */

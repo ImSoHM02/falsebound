@@ -1,0 +1,41 @@
+/*
+ * Effect module b002. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x4FC fn_53_4FC (size 0x8B4) */
+/* @text 0xDB0 fn_53_DB0 (size 0x814) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x15C4 */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1760 */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x19F4 */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1C54 */
+/* @text 0x1FD0 fn_53_1FD0 (size 0x42C) */
+/* @text 0x23FC fn_53_23FC (size 0x950) */
+/* @text 0x2D4C fn_53_2D4C (size 0x22C) */
+/* @text 0x2F78 fn_53_2F78 (size 0x490) */
+/* @text 0x3408 fn_53_3408 (size 0x1CC) */
+/* @text 0x35D4 fn_53_35D4 (size 0x590) */
+/* @text 0x3B64 fn_53_3B64 (size 0x258) */
+/* @text 0x3DBC fn_53_3DBC (size 0x34C) */
+/* @text 0x4108 fn_53_4108 (size 0x230) */
+/* @text 0x4338 fn_53_4338 (size 0x3CC) */
+/* @text 0x4704 fn_53_4704 (size 0x220) */
+/* @text 0x4924 fn_53_4924 (size 0x32C) */
+/* @text 0x4C50 fn_53_4C50 (size 0x70C) */
+/* @text 0x535C fn_53_535C (size 0x328) */
+/* @text 0x5684 fn_53_5684 (size 0x368) */
+/* @text 0x59EC fn_53_59EC (size 0x2BC) */
+/* @text 0x5CA8 fn_53_5CA8 (size 0x514) */
+/* @text 0x61BC fn_53_61BC (size 0x390) */
+/* @text 0x654C fn_53_654C (size 0x3BC) */
+/* @text 0x6908 fn_53_6908 (size 0x264) */
+/* @text 0x6B6C fn_53_6B6C (size 0x42C) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x4CC) */

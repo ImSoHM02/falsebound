@@ -1,0 +1,39 @@
+/*
+ * Effect module z030. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x17C _unresolved (size 0x458) */
+/* @text 0x5D4 fn_11_5D4 (size 0x378) */
+/* @text 0x94C fn_11_94C (size 0x560) */
+/* @text 0xEAC fn_11_EAC (size 0x598) */
+/* @text 0x1444 fn_11_1444 (size 0x260) */
+/* @text 0x16A4 fn_11_16A4 (size 0x438) */
+/* @text 0x1ADC fn_11_1ADC (size 0x474) */
+/* @text 0x1F50 fn_11_1F50 (size 0x72C) */
+/* @text 0x267C fn_11_267C (size 0x204) */
+/* @text 0x2880 fn_11_2880 (size 0x408) */
+/* @text 0x2C88 fn_11_2C88 (size 0x244) */
+/* @text 0x2ECC fn_11_2ECC (size 0x42C) */
+/* @text 0x32F8 fn_11_32F8 (size 0x684) */
+/* @text 0x397C fn_11_397C (size 0x688) */
+/* @text 0x4004 fn_11_4004 (size 0x35C) */
+/* @text 0x4360 fn_11_4360 (size 0x514) */
+/* @text 0x4874 fn_11_4874 (size 0x2C0) */
+/* @text 0x4B34 fn_11_4B34 (size 0x514) */
+/* @text 0x5048 fn_11_5048 (size 0x274) */
+/* @text 0x52BC fn_11_52BC (size 0x42C) */
+/* @text 0x56E8 fn_11_56E8 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5918 */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5AC0 */
+#include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x5E58 */
+#include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x5FD4 */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
+/* @text 0x40 fn_11_40 (size 0x13C) */

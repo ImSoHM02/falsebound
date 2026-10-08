@@ -1,0 +1,36 @@
+/*
+ * Effect module b101. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x410 fn_111_410 (size 0x780) */
+/* @text 0xB90 fn_111_B90 (size 0x1F4) */
+#include "effect/lib/line/fx_line_quads.inc" /* @text 0xD84 */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1188 */
+/* @text 0x13E8 fn_111_13E8 (size 0xC00) */
+/* @text 0x1FE8 fn_111_1FE8 (size 0x30C) */
+/* @text 0x22F4 fn_111_22F4 (size 0x454) */
+#include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x2748 */
+/* @text 0x2974 fn_111_2974 (size 0x428) */
+#include "effect/lib/wave/fx_wave_fields.inc" /* @text 0x2D9C */
+/* @text 0x3064 fn_111_3064 (size 0x334) */
+#include "effect/lib/wave/fx_wave_helices.inc" /* @text 0x3398 */
+/* @text 0x3670 fn_111_3670 (size 0x35C) */
+#include "effect/lib/wave/fx_wave_table.inc" /* @text 0x39CC */
+/* @text 0x3AE0 fn_111_3AE0 (size 0x3E4) */
+#include "effect/lib/wave/fx_wave_ring.inc" /* @text 0x3EC4 */
+/* @text 0x40A0 fn_111_40A0 (size 0x314) */
+#include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x43B4 */
+/* @text 0x4578 fn_111_4578 (size 0x30C) */
+#include "effect/lib/trail/fx_trails_step.inc" /* @text 0x4884 */
+#include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4A1C */
+#include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4BD8 */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x3E0) */

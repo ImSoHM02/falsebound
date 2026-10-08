@@ -1,0 +1,33 @@
+/*
+ * Effect module b171. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x408 fn_157_408 (size 0x9B8) */
+#include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xDC0 */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF5C */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x11BC */
+/* @text 0x1538 fn_157_1538 (size 0xB88) */
+/* @text 0x20C0 fn_157_20C0 (size 0x2DC) */
+/* @text 0x239C fn_157_239C (size 0x5A8) */
+/* @text 0x2944 fn_157_2944 (size 0x328) */
+/* @text 0x2C6C fn_157_2C6C (size 0x370) */
+/* @text 0x2FDC fn_157_2FDC (size 0x248) */
+/* @text 0x3224 fn_157_3224 (size 0x42C) */
+/* @text 0x3650 fn_157_3650 (size 0x454) */
+/* @text 0x3AA4 fn_157_3AA4 (size 0x3BC) */
+/* @text 0x3E60 fn_157_3E60 (size 0x20C) */
+/* @text 0x406C fn_157_406C (size 0x314) */
+#include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4380 */
+/* @text 0x44D0 fn_157_44D0 (size 0x3C0) */
+/* @text 0x4890 fn_157_4890 (size 0x26C) */
+/* @text 0x4AFC fn_157_4AFC (size 0x42C) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x3D8) */

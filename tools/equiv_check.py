@@ -11,7 +11,7 @@ numbers, stack offsets and instruction order, and reports behaviour-level differ
   4. rough shape: conditional branches, loops, load/store widths, compare kinds, size
 
 Usage (after `ninja`, from the repo root):
-  python tools/equiv_check.py                      # every <100% function of game/ and sound/ units
+  python tools/equiv_check.py                      # every <100% function of game/, sound/ and effect module units
   python tools/equiv_check.py --unit unit_800C204C # unit filter (regex, matched against the unit name)
   python tools/equiv_check.py --function fn_800C243C  # function filter (regex)
   python tools/equiv_check.py --matched            # include 100% functions too (they must all be OK)
@@ -52,6 +52,9 @@ class Sym:
     def __init__(self, name, value, size, bind, typ, shndx, idx):
         self.name, self.value, self.size = name, value, size
         self.bind, self.type, self.shndx, self.idx = bind, typ, shndx, idx
+
+
+SAVE_RESTORE_RE = re.compile(r"(_(?:save|rest)[gf]pr_)\d+$")
 
 
 class Elf:
@@ -804,7 +807,9 @@ class Analyzer:
         e = self.e
         s = e.syms[symidx]
         if s.shndx == 0:
-            return s.name
+            # which callee-saved registers a function saves is register allocation, not behaviour
+            m = SAVE_RESTORE_RE.match(s.name)
+            return m.group(1) + "*" if m else s.name
         if s.shndx == e.text:
             f = e.func_at(s.value + addend)
             nm = f.name if f else s.name
@@ -1084,7 +1089,8 @@ def main():
     ap.add_argument("--function", help="regex on function name")
     ap.add_argument("--matched", action="store_true", help="include 100%% functions (must all be OK)")
     ap.add_argument("--only-matched", action="store_true", help="only the 100%% functions (validation of the tool)")
-    ap.add_argument("--all-modules", action="store_true", help="include units outside game/ and sound/")
+    ap.add_argument("--all-modules", action="store_true", help="include units outside game/ and sound/ (SDK, HSD, runtime)")
+    ap.add_argument("--no-modules", action="store_true", help="skip the effect REL modules (unit names like b119/effect/b119, checked by default)")
     ap.add_argument("-v", "--verbose", action="store_true", help="list OK functions and soft notes")
     ap.add_argument("--notes", action="store_true", help="also list functions that only have soft notes")
     ap.add_argument("--strict", action="store_true", help="soft notes make a function WARN")
@@ -1097,16 +1103,25 @@ def main():
     fn_re = re.compile(args.function) if args.function else None
     total = collections.Counter()
     rows = []
+    nosrc_modules = nosrc_functions = 0
     tsv = open(args.tsv, "w", newline="") if args.tsv else None
     for u in rep["units"]:
         nm = u["name"]
-        if not args.all_modules and not (nm.startswith("main/game/") or nm.startswith("main/sound/")):
+        modm = re.fullmatch(r"([bz]\d{3})/(effect/[bz]\d{3})", nm)  # effect REL module: <name>/effect/<name>
+        if modm:
+            if args.no_modules:
+                continue
+        elif not args.all_modules and not (nm.startswith("main/game/") or nm.startswith("main/sound/")):
             continue
         if unit_re and not unit_re.search(nm):
             continue
-        rel = nm[len("main/"):]
-        tp = os.path.join(args.build, "obj", rel + ".o")
-        cp = os.path.join(args.build, "src", rel + ".o")
+        if modm:
+            tp = os.path.join(args.build, modm.group(1), "obj", modm.group(2) + ".o")
+            cp = os.path.join(args.build, "src", modm.group(2) + ".o")
+        else:
+            rel = nm[len("main/"):]
+            tp = os.path.join(args.build, "obj", rel + ".o")
+            cp = os.path.join(args.build, "src", rel + ".o")
         funcs = [f for f in u.get("functions", []) if (args.matched or args.only_matched) == (f.get("fuzzy_match_percent", 0) >= 100) or (args.matched and not args.only_matched)]
         if fn_re:
             funcs = [f for f in funcs if fn_re.search(f["name"])]
@@ -1115,7 +1130,11 @@ def main():
         cnt = collections.Counter()
         if not os.path.exists(cp) or not os.path.exists(tp):
             cnt["NO-SRC"] = len(funcs)
-            rows.append((nm, cnt))
+            if modm:
+                nosrc_modules += 1  # 233 rows of "no source yet" would drown the table
+                nosrc_functions += len(funcs)
+            else:
+                rows.append((nm, cnt))
             continue
         T, C = Elf(tp), Elf(cp)
         at, ac = Analyzer(T, C, T), Analyzer(C, T, T)
@@ -1160,6 +1179,8 @@ def main():
     for nm, c in rows + [("TOTAL", total)]:
         print("%-34s %6d %6d %6d %8d %8d" % (nm[5:] if nm != "TOTAL" else nm, c["OK"], c["NOTE"], c["WARN"],
                                            c["MISSING"] + c["NOTARGET"], c["NO-SRC"]))
+    if nosrc_modules:
+        print("effect modules without source yet: %d units, %d functions (not checked)" % (nosrc_modules, nosrc_functions))
     if tsv:
         tsv.close()
 

@@ -1,0 +1,31 @@
+/*
+ * Effect module b147. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x484 */
+/* @text 0x6E4 fn_144_6E4 (size 0x2DC) */
+/* @text 0x9C0 fn_144_9C0 (size 0x360) */
+/* @text 0xD20 fn_144_D20 (size 0x380) */
+/* @text 0x10A0 fn_144_10A0 (size 0x5AC) */
+/* @text 0x164C fn_144_164C (size 0x510) */
+/* @text 0x1B5C fn_144_1B5C (size 0x478) */
+/* @text 0x1FD4 fn_144_1FD4 (size 0x240) */
+/* @text 0x2214 fn_144_2214 (size 0x4F0) */
+/* @text 0x2704 fn_144_2704 (size 0x1E8) */
+/* @text 0x28EC fn_144_28EC (size 0x300) */
+/* @text 0x2BEC fn_144_2BEC (size 0x378) */
+/* @text 0x2F64 fn_144_2F64 (size 0x294) */
+/* @text 0x31F8 fn_144_31F8 (size 0x218) */
+/* @text 0x3410 fn_144_3410 (size 0x3A8) */
+/* @text 0x37B8 fn_144_37B8 (size 0x19C) */
+/* @text 0x3954 fn_144_3954 (size 0x304) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
+/* @text 0x40 _unresolved (size 0x444) */

@@ -1,0 +1,29 @@
+/*
+ * Effect module z111. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x170 _unresolved (size 0x3B8) */
+/* @text 0x528 fn_28_528 (size 0x378) */
+/* @text 0x8A0 fn_28_8A0 (size 0x658) */
+/* @text 0xEF8 fn_28_EF8 (size 0x6FC) */
+/* @text 0x15F4 fn_28_15F4 (size 0x30C) */
+/* @text 0x1900 fn_28_1900 (size 0x3A4) */
+/* @text 0x1CA4 fn_28_1CA4 (size 0x1F4) */
+/* @text 0x1E98 fn_28_1E98 (size 0x3A8) */
+/* @text 0x2240 fn_28_2240 (size 0x1A4) */
+/* @text 0x23E4 fn_28_23E4 (size 0x304) */
+/* @text 0x26E8 fn_28_26E8 (size 0x294) */
+/* @text 0x297C fn_28_297C (size 0x218) */
+/* @text 0x2B94 fn_28_2B94 (size 0x3A8) */
+/* @text 0x2F3C fn_28_2F3C (size 0x19C) */
+/* @text 0x30D8 fn_28_30D8 (size 0x304) */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 fn_28_30 (size 0x140) */

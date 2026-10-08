@@ -4,7 +4,7 @@
 # Sets up effect REL modules for decompilation (docs/rel-modules.md, "Recipe").
 #
 # Usage:
-#   python3 tools/module_setup.py add b002 z310 ...     # step 1
+#   python3 tools/module_setup.py add b002 z310 ...     # step 1 (or: add --all)
 #   ninja                                               # dtk analyses the modules
 #   python3 tools/module_setup.py splits b002 z310 ...  # step 2
 #   python3 tools/module_setup.py status                # which modules are configured / matched
@@ -15,7 +15,7 @@
 #         splits.txt (its own analysis: functions and the module's data labels).
 # splits  rewrites <name>/splits.txt to one unit, effect/<name>.c, that covers
 #         every section of the module (the unit the source file reproduces),
-#         and marks the module's data labels `scope:local`: dtk would otherwise
+#         and marks the module's data labels and helper functions `scope:local`: dtk would otherwise
 #         put them into the linker script's FORCEACTIVE list, and a label that
 #         the compiler does not emit under that name makes mwld warn.
 #
@@ -113,6 +113,8 @@ def cmd_splits(names: List[str]) -> None:
         for line in symbols.splitlines():
             if re.match(r"lbl_\w+ = \.\w+:0x[0-9A-Fa-f]+; // type:object", line) and "scope:" not in line:
                 line = line.replace(" size:", " scope:local size:", 1) if " size:" in line else line
+            elif re.match(r"\w+ = \.text:0x[0-9A-Fa-f]+; // type:function size:0x[0-9A-Fa-f]+$", line) and not line.startswith("_"):
+                line += " scope:local"  # the module's functions are static in the C source
             out.append(line)
         write(symbols_path, "\n".join(out) + "\n")
         print(f"{name}: unit effect/{name}.c written")
@@ -135,13 +137,20 @@ def main() -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
     for cmd in ("add", "splits"):
         p = sub.add_parser(cmd)
-        p.add_argument("names", nargs="+")
+        p.add_argument("names", nargs="*")
+        p.add_argument("--all", action="store_true", help="every valid module (add) / every configured module (splits)")
     sub.add_parser("status")
     args = parser.parse_args()
-    if args.cmd == "add":
-        cmd_add(args.names)
-    elif args.cmd == "splits":
-        cmd_splits(args.names)
+    if args.cmd in ("add", "splits"):
+        names = args.names
+        if args.all:
+            if args.cmd == "add":
+                names = [m.name for m in slice_modules.scan_all(EFFECT_DIR)]
+            else:
+                names = configured_names()
+        if not names:
+            parser.error("give module names or --all")
+        (cmd_add if args.cmd == "add" else cmd_splits)(names)
     else:
         cmd_status()
 

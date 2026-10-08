@@ -1,0 +1,27 @@
+/*
+ * Effect module z048. Protocol and naming: effect/effect.h; the shared bodies are
+ * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
+ * function at that .text offset, in address order; tools/module_bodies.py --sync turns
+ * it into an #include once the body exists in the library.
+ */
+#include <effect/effect.h>
+#include <effect/lib/fxlib.h>
+
+#include "effect/lib/pool_prefix.inc"
+
+/* @text 0x160 _unresolved (size 0x370) */
+/* @text 0x4D0 fn_17_4D0 (size 0x36C) */
+/* @text 0x83C fn_17_83C (size 0x5F8) */
+/* @text 0xE34 fn_17_E34 (size 0x64C) */
+/* @text 0x1480 fn_17_1480 (size 0x340) */
+/* @text 0x17C0 fn_17_17C0 (size 0x4B4) */
+/* @text 0x1C74 fn_17_1C74 (size 0x53C) */
+/* @text 0x21B0 fn_17_21B0 (size 0x9A8) */
+/* @text 0x2B58 fn_17_2B58 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2D88 */
+#include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2F30 */
+#include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x32C8 */
+#include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x3444 */
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+#include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
