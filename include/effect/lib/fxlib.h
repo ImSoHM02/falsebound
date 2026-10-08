@@ -18,7 +18,6 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include <libc/math.h>
 #include <stdlib.h>
 #include <effect/imports.h>
 #include <game/effect.h>
@@ -32,6 +31,25 @@
 #include <game/unit_8009C110.h>
 #include <game/unit_800A99F4.h>
 #include <game/math.h>
+
+/* Texture atlas cells {u0, u1, v0, v1} of the sprites, strips and motes (variant 1..14; 0 is the whole texture). */
+static const f32 fx_atlas[15][4] = {
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.125f, 0.0f, 0.25f },
+    { 0.125f, 0.25f, 0.0f, 0.25f },
+    { 0.25f, 0.375f, 0.0f, 0.25f },
+    { 0.375f, 0.5f, 0.0f, 0.25f },
+    { 0.0f, 0.125f, 0.25f, 0.5f },
+    { 0.125f, 0.25f, 0.25f, 0.5f },
+    { 0.25f, 0.375f, 0.25f, 0.5f },
+    { 0.375f, 0.5f, 0.25f, 0.5f },
+    { 0.5f, 0.75f, 0.0f, 0.5f },
+    { 0.75f, 1.0f, 0.0f, 0.5f },
+    { 0.0f, 0.25f, 0.5f, 1.0f },
+    { 0.25f, 0.5f, 0.5f, 1.0f },
+    { 0.5f, 0.75f, 0.5f, 1.0f },
+    { 0.75f, 1.0f, 0.5f, 1.0f },
+};
 
 /* A vertex of the textured quads that the library builds: colour, texture coordinate, position (0x18 bytes). */
 typedef struct FxVtx {
@@ -224,6 +242,24 @@ static inline s16 fx_find_free_ring(FxRing* p, s16 n)
 extern f64 atan2(f64 y, f64 x);
 extern f64 sin(f64 x);
 extern f64 cos(f64 x);
+
+/* sqrtf with the frsqrte refinement (the libc extern inline body, instantiated where it is first used). */
+static inline f32 fx_sqrtf(f32 x)
+{
+    static const f64 _half = .5;
+    static const f64 _three = 3.0;
+    volatile f32 y;
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64)x);
+
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
 
 /* atan2(y, x) with the x == 0 case handled (+-pi/2): the body of fn_800A2B58, inlined into the library bodies. */
 static inline f32 fx_atan2(f32 y, f32 x)

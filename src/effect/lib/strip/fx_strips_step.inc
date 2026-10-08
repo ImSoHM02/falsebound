@@ -53,27 +53,10 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         fn_8009F7DC(&q.hdr, strip->tex, 0, 0, 0, 0, 0);
         if (strip->variant != 0) {
         GfxUV t[4] = { { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } };
-        f32 atlas[15][4] = {
-            { 0.0f, 0.0f, 0.0f, 0.0f },
-            { 0.0f, 0.125f, 0.0f, 0.25f },
-            { 0.125f, 0.25f, 0.0f, 0.25f },
-            { 0.25f, 0.375f, 0.0f, 0.25f },
-            { 0.375f, 0.5f, 0.0f, 0.25f },
-            { 0.0f, 0.125f, 0.25f, 0.5f },
-            { 0.125f, 0.25f, 0.25f, 0.5f },
-            { 0.25f, 0.375f, 0.25f, 0.5f },
-            { 0.375f, 0.5f, 0.25f, 0.5f },
-            { 0.5f, 0.75f, 0.0f, 0.5f },
-            { 0.75f, 1.0f, 0.0f, 0.5f },
-            { 0.0f, 0.25f, 0.5f, 1.0f },
-            { 0.25f, 0.5f, 0.5f, 1.0f },
-            { 0.5f, 0.75f, 0.5f, 1.0f },
-            { 0.75f, 1.0f, 0.5f, 1.0f },
-        };
-            u0 = atlas[strip->variant][0];
-            u1 = atlas[strip->variant][1];
-            v0 = atlas[strip->variant][2];
-            v1 = atlas[strip->variant][3];
+            u0 = fx_atlas[strip->variant][0];
+            u1 = fx_atlas[strip->variant][1];
+            v0 = fx_atlas[strip->variant][2];
+            v1 = fx_atlas[strip->variant][3];
             t[0].u = u0;
             t[0].v = v0;
             t[1].u = u1;

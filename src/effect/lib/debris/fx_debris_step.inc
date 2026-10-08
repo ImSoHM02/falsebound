@@ -62,34 +62,17 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->variant != 0) {
-            f32 atlas[15][4] = {
-                { 0.0f, 0.0f, 0.0f, 0.0f },
-                { 0.0f, 0.125f, 0.0f, 0.25f },
-                { 0.125f, 0.25f, 0.0f, 0.25f },
-                { 0.25f, 0.375f, 0.0f, 0.25f },
-                { 0.375f, 0.5f, 0.0f, 0.25f },
-                { 0.0f, 0.125f, 0.25f, 0.5f },
-                { 0.125f, 0.25f, 0.25f, 0.5f },
-                { 0.25f, 0.375f, 0.25f, 0.5f },
-                { 0.375f, 0.5f, 0.25f, 0.5f },
-                { 0.5f, 0.75f, 0.0f, 0.5f },
-                { 0.75f, 1.0f, 0.0f, 0.5f },
-                { 0.0f, 0.25f, 0.5f, 1.0f },
-                { 0.25f, 0.5f, 0.5f, 1.0f },
-                { 0.5f, 0.75f, 0.5f, 1.0f },
-                { 0.75f, 1.0f, 0.5f, 1.0f },
-            };
             GfxUV t[4] = { { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } };
 
             fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
-            t[0].u = atlas[d->variant][0];
-            t[0].v = atlas[d->variant][2];
-            t[1].u = atlas[d->variant][1];
-            t[1].v = atlas[d->variant][2];
-            t[2].u = atlas[d->variant][1];
-            t[2].v = atlas[d->variant][3];
-            t[3].u = atlas[d->variant][0];
-            t[3].v = atlas[d->variant][3];
+            t[0].u = fx_atlas[d->variant][0];
+            t[0].v = fx_atlas[d->variant][2];
+            t[1].u = fx_atlas[d->variant][1];
+            t[1].v = fx_atlas[d->variant][2];
+            t[2].u = fx_atlas[d->variant][1];
+            t[2].v = fx_atlas[d->variant][3];
+            t[3].u = fx_atlas[d->variant][0];
+            t[3].v = fx_atlas[d->variant][3];
             q.v[0].uv = t[0];
             q.v[1].uv = t[1];
             q.v[2].uv = t[2];

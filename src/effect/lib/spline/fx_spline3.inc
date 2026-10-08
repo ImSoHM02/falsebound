@@ -81,7 +81,7 @@ static s32 fx_spline3(FxSpline* sp)
         dx = sp->x[i] - sp->x[i - 1];
         dy = sp->y[i] - sp->y[i - 1];
         dz = sp->z[i] - sp->z[i - 1];
-        len = sqrtf(dx * dx + dy * dy + dz * dz);
+        len = fx_sqrtf(dx * dx + dy * dy + dz * dz);
         t[i] = t[i - 1] + len;
     }
     for (i = 1; i < sp->n; i++) {
