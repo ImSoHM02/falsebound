@@ -1,0 +1,102 @@
+/* Retargeted from fx_swarm128f_draw (same code at other offsets and constants). */
+/*
+ * The 128-spark swarm drawing of fx_swarm128_draw at the offsets of a funnel: the sparks' progress, the cell
+ * table, the colour and the scratch tables sit elsewhere; the depth is reduced by the glow size.
+ */
+typedef struct FxSwarm128fWork_fxswarm128fdrawr1 {
+    /* 0x000 */ u8 pad0[0xC];
+    /* 0x00C */ GameTexBuf* tex;
+    /* 0x010 */ u8 pad10[0x54];
+    /* 0x064 */ s32 frame;
+    /* 0x068 */ u8 pad68[0x122C];
+    /* 0x1294 */ s32 prog[128];
+    /* 0x1494 */ u8 pad1494[0x10C];
+    /* 0x15A0 */ s32 spin;
+    /* 0x15A4 */ u8 pad15A4[0x18];
+    /* 0x15BC */ u8 col[3];
+    /* 0x15BF */ u8 pad15BF;
+    /* 0x15C0 */ s32 ncell;
+    /* 0x15C4 */ f32 tw;
+    /* 0x15C8 */ f32 th;
+    /* 0x15CC */ s16 cx[8];
+    /* 0x15DC */ s16 cw[8];
+} FxSwarm128fWork_fxswarm128fdrawr1;
+
+static void fx_swarm128f_draw_r1(FxWaveHost230* host, FxSwarm128fWork_fxswarm128fdrawr1* w, FxSwarm128fScratch* s)
+{
+    FxQuad1C q;
+    GfxPrim dead;
+    GfxOT* ot;
+    Vec vp;
+    f32 depth;
+    f32 dx;
+    f32 dy;
+    f32 sz;
+    s32 i;
+    s32 c;
+    s32 a;
+    s32 tk;
+
+    ot = fn_800A1998();
+    tk = w->spin * w->frame;
+    q.hdr.flags = 0x806;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x70;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009F914(&q.hdr, w->tex, 0);
+    q.v[0].uv.u = 0.0f;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = 1.0f;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = 1.0f;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = 0.0f;
+    q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    for (i = 0; i < 128; i++) {
+        if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
+            c = i % w->ncell;
+            a = i * 0x1850 + ((i % 3) * 0x850 + tk);
+            q.v[0].uv.u = (f32)w->cx[c] / w->tw;
+            q.v[0].uv.v = (f32)w->cx[c + 4] / w->th;
+            q.v[1].uv.u = (f32)(w->cx[c] + w->cw[c]) / w->tw;
+            q.v[1].uv.v = (f32)w->cx[c + 4] / w->th;
+            q.v[2].uv.u = (f32)(w->cx[c] + w->cw[c]) / w->tw;
+            q.v[2].uv.v = (f32)(w->cx[c + 4] + w->cw[c + 4]) / w->th;
+            q.v[3].uv.u = (f32)w->cx[c] / w->tw;
+            q.v[3].uv.v = (f32)(w->cx[c + 4] + w->cw[c + 4]) / w->th;
+            q.color.r = w->col[0];
+            q.color.g = w->col[1];
+            q.color.b = w->col[2];
+            q.color.a = s->alpha[i];
+            fn_800A2768(&s->pts[i], host->view, &vp, &depth);
+            sz = s->size[i];
+            dx = sz * fn_800A99F4(a - 0x2000);
+            dy = sz * fn_800A99F4(a + 0x2000);
+            q.v[0].pos = vp;
+            q.v[1].pos = vp;
+            q.v[2].pos = vp;
+            q.v[3].pos = vp;
+            q.v[0].pos.x += dx;
+            q.v[0].pos.y += dy;
+            q.v[1].pos.x -= dy;
+            q.v[1].pos.y += dx;
+            q.v[2].pos.x -= dx;
+            q.v[2].pos.y -= dy;
+            q.v[3].pos.x += dy;
+            q.v[3].pos.y -= dx;
+            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - s->size[i])));
+        }
+    }
+}

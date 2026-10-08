@@ -9,18 +9,103 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x364 fn_117_364 (size 0x604) */
+#include "effect/lib/swirl/fx_swirl_init.inc" /* @text 0x364 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x968 */
-/* @text 0xB04 fn_117_B04 (size 0x388) */
-/* @text 0xE8C fn_117_E8C (size 0xB24) */
-/* @text 0x19B0 fn_117_19B0 (size 0x214) */
-/* @text 0x1BC4 fn_117_1BC4 (size 0x7A4) */
-/* @text 0x2368 fn_117_2368 (size 0x1A4) */
-/* @text 0x250C fn_117_250C (size 0x40C) */
-/* @text 0x2918 fn_117_2918 (size 0x244) */
-/* @text 0x2B5C fn_117_2B5C (size 0x3FC) */
-/* @text 0x2F58 fn_117_2F58 (size 0x198) */
-/* @text 0x30F0 fn_117_30F0 (size 0x3D8) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB04 */
+#include "effect/lib/swirl/fx_swirl_update.inc" /* @text 0xE8C */
+#include "effect/lib/swirl/fx_swirl_cyl_place.inc" /* @text 0x19B0 */
+#include "effect/lib/swirl/fx_swirl_cyl_draw.inc" /* @text 0x1BC4 */
+#include "effect/lib/swirl/fx_swirl_b_place.inc" /* @text 0x2368 */
+#include "effect/lib/swirl/fx_swirl_b_draw.inc" /* @text 0x250C */
+#include "effect/lib/swirl/fx_swirl_c_place.inc" /* @text 0x2918 */
+#include "effect/lib/swirl/fx_swirl_c_draw.inc" /* @text 0x2B5C */
+#include "effect/lib/swirl/fx_swirl_a_place.inc" /* @text 0x2F58 */
+#include "effect/lib/swirl/fx_swirl_a_draw.inc" /* @text 0x30F0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x334) */
+
+/*
+ * The work area of effect b114 (the swirl): the controller with the two end points and the view matrices, then the
+ * swirl state (cylinders and the three ring groups). It is an image of nothing on disc: the module lays it out itself.
+ */
+typedef struct B114Work {
+    /* 0x000 */ FxWaveCtl ctl;
+    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
+    /* 0x30C */ FxSwirlWork sw;
+} B114Work;
+
+s32 _unresolved(B114Work* w, s32 cmd)
+{
+    Vec dir;
+    FxSwirlWork* sv = &w->sw;
+    s32 t0;
+    s32 t1;
+    s32 ret;
+
+    if (cmd >= 0) {
+        fx_swirl_init(&w->ctl, cmd, sv);
+        w->ctl.done = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        t0 = fn_800A8684();
+        t1 = fn_800A86A4();
+        fn_800ACEB0(t0, 0, 1);
+        fn_800ACEB0(t1, 0, 1);
+        return 0;
+    }
+    w->ctl.running = 0;
+    fn_80093340(w->ctl.view);
+    fn_800930D8(w->ctl.base);
+    t0 = fn_800A8684();
+    t1 = fn_800A86A4();
+    fn_800ACE40(t0, 0, &w->ctl.src);
+    fn_800ACE40(t1, 0, &w->ctl.p2);
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    if (w->ctl.frame == 0) {
+        w->ctl.mid0 = w->ctl.src;
+        w->ctl.dst = w->ctl.p2;
+        w->ctl.dir0 = w->ctl.dir;
+    }
+    dir = w->ctl.dir;
+    w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    if (w->ctl.frame >= 0x14 && sv->stage < 0x10000) {
+        fx_swirl_update(&w->ctl, cmd, sv);
+    }
+    if (w->ctl.frame >= 0x3C && sv->stage < 4) {
+        sv->stage = 4;
+    }
+    if (w->ctl.frame >= 0x74 && sv->stage < 0xFFFF) {
+        sv->stage = 0xFFFF;
+    }
+    if (sv->stage == 0xFFFF) {
+        sv->fade += 0x500;
+        if (sv->fade >= 0x4000) {
+            sv->fade = 0x4000;
+        }
+    }
+    if (sv->stage == 0x10000) {
+        w->ctl.done = 0x10000;
+    }
+    w->ctl.frame++;
+    w->ctl.frame = w->ctl.frame % 0x1000000;
+    if (w->ctl.frame > 0x12C) {
+        return 5;
+    }
+    if (w->ctl.running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (w->ctl.done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

@@ -11,23 +11,40 @@
 
 /* @text 0x410 fn_79_410 (size 0x78C) */
 /* @text 0xB9C fn_79_B9C (size 0x1FC) */
+
+#define FXTI_NAME fn_79_B9C
+#define FXTI_SPREAD 0x5000
+#define FXTI_BASE 0x300
+#define FXTI_SPEED 0x32
+#define FXTI_RADIUS 24.0f
+#define FXTI_WIDTH 0.4f
+#define FXTI_K32C 0.1f
+#define FXTI_STEP 0x400
+#define FXTI_COL_A0 0x60
+#define FXTI_COL_A1 0x40
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x60
+#define FXTI_COL_B1 0x20
+#define FXTI_COL_B2 0x80
+#include "effect/lib/trail/fx_trail_init.inc"
+
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xD98 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x119C */
-/* @text 0x13FC fn_79_13FC (size 0xC00) */
-/* @text 0x1FFC fn_79_1FFC (size 0x30C) */
-/* @text 0x2308 fn_79_2308 (size 0x454) */
+#include "effect/lib/wave/fx_wave_update.inc" /* @text 0x13FC */
+#include "effect/lib/wave/fx_wave_rings16_pts.inc" /* @text 0x1FFC */
+#include "effect/lib/wave/fx_wave_rings16_draw.inc" /* @text 0x2308 */
 #include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x275C */
-/* @text 0x2988 fn_79_2988 (size 0x428) */
+#include "effect/lib/wave/fx_wave_discs_draw.inc" /* @text 0x2988 */
 #include "effect/lib/wave/fx_wave_fields.inc" /* @text 0x2DB0 */
-/* @text 0x3078 fn_79_3078 (size 0x334) */
+#include "effect/lib/wave/fx_wave_fields_draw.inc" /* @text 0x3078 */
 #include "effect/lib/wave/fx_wave_helices.inc" /* @text 0x33AC */
-/* @text 0x3684 fn_79_3684 (size 0x35C) */
+#include "effect/lib/wave/fx_wave_helices_draw.inc" /* @text 0x3684 */
 #include "effect/lib/wave/fx_wave_table.inc" /* @text 0x39E0 */
-/* @text 0x3AF4 fn_79_3AF4 (size 0x3E4) */
+#include "effect/lib/wave/fx_wave_table_draw.inc" /* @text 0x3AF4 */
 #include "effect/lib/wave/fx_wave_ring.inc" /* @text 0x3ED8 */
-/* @text 0x40B4 fn_79_40B4 (size 0x314) */
+#include "effect/lib/wave/fx_wave_ring_draw.inc" /* @text 0x40B4 */
 #include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x43C8 */
-/* @text 0x458C fn_79_458C (size 0x30C) */
+#include "effect/lib/wave/fx_wave_shape_draw.inc" /* @text 0x458C */
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x4898 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4A30 */
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4BEC */

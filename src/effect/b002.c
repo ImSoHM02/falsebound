@@ -17,25 +17,25 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1C54 */
 /* @text 0x1FD0 fn_53_1FD0 (size 0x42C) */
 /* @text 0x23FC fn_53_23FC (size 0x950) */
-/* @text 0x2D4C fn_53_2D4C (size 0x22C) */
+#include "effect/lib/funnel/fx_funnel_rings2_r1.inc" /* @text 0x2D4C */
 /* @text 0x2F78 fn_53_2F78 (size 0x490) */
-/* @text 0x3408 fn_53_3408 (size 0x1CC) */
+#include "effect/lib/funnel/fx_funnel_mesh_r1.inc" /* @text 0x3408 */
 /* @text 0x35D4 fn_53_35D4 (size 0x590) */
-/* @text 0x3B64 fn_53_3B64 (size 0x258) */
-/* @text 0x3DBC fn_53_3DBC (size 0x34C) */
-/* @text 0x4108 fn_53_4108 (size 0x230) */
+#include "effect/lib/funnel/fx_funnel_line_r1.inc" /* @text 0x3B64 */
+#include "effect/lib/funnel/fx_fnline_draw_n4.inc" /* @text 0x3DBC */
+#include "effect/lib/ring/fx_shells2_place.inc" /* @text 0x4108 */
 /* @text 0x4338 fn_53_4338 (size 0x3CC) */
-/* @text 0x4704 fn_53_4704 (size 0x220) */
-/* @text 0x4924 fn_53_4924 (size 0x32C) */
+#include "effect/lib/funnel/fx_funnel_lattice_r1.inc" /* @text 0x4704 */
+#include "effect/lib/funnel/fx_lattice5_draw_r1.inc" /* @text 0x4924 */
 /* @text 0x4C50 fn_53_4C50 (size 0x70C) */
-/* @text 0x535C fn_53_535C (size 0x328) */
-/* @text 0x5684 fn_53_5684 (size 0x368) */
-/* @text 0x59EC fn_53_59EC (size 0x2BC) */
-/* @text 0x5CA8 fn_53_5CA8 (size 0x514) */
-/* @text 0x61BC fn_53_61BC (size 0x390) */
-/* @text 0x654C fn_53_654C (size 0x3BC) */
-/* @text 0x6908 fn_53_6908 (size 0x264) */
-/* @text 0x6B6C fn_53_6B6C (size 0x42C) */
+#include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x535C */
+#include "effect/lib/funnel/fx_fnscreen_draw_r1.inc" /* @text 0x5684 */
+#include "effect/lib/funnel/fx_funnel_orbs40_r1.inc" /* @text 0x59EC */
+#include "effect/lib/funnel/fx_swarm40_draw_r1.inc" /* @text 0x5CA8 */
+#include "effect/lib/funnel/fx_orbit64_place_r1.inc" /* @text 0x61BC */
+#include "effect/lib/funnel/fx_orbit64_draw_r1.inc" /* @text 0x654C */
+#include "effect/lib/funnel/fx_funnel_orbs_r1.inc" /* @text 0x6908 */
+#include "effect/lib/funnel/fx_swarm128f_draw_r1.inc" /* @text 0x6B6C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x4CC) */

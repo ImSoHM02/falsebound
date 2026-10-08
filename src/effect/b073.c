@@ -9,16 +9,16 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x398 fn_95_398 (size 0x370) */
+#include "effect/lib/init/fx_dual128_init_p14.inc" /* @text 0x398 */
 /* @text 0x708 fn_95_708 (size 0x5E4) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xCEC */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xE88 */
 /* @text 0x1204 fn_95_1204 (size 0x650) */
 /* @text 0x1854 fn_95_1854 (size 0x398) */
 /* @text 0x1BEC fn_95_1BEC (size 0x678) */
-/* @text 0x2264 fn_95_2264 (size 0x20C) */
+#include "effect/lib/ring/fx_motes128d_place_n1.inc" /* @text 0x2264 */
 /* @text 0x2470 fn_95_2470 (size 0x3B0) */
-/* @text 0x2820 fn_95_2820 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2820 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2A50 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2BF8 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2F90 */

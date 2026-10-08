@@ -15,14 +15,14 @@
 /* @text 0x1024 fn_27_1024 (size 0xC70) */
 /* @text 0x1C94 fn_27_1C94 (size 0x394) */
 /* @text 0x2028 fn_27_2028 (size 0x3CC) */
-/* @text 0x23F4 fn_27_23F4 (size 0x1C0) */
+#include "effect/lib/ring/fx_rings2x2b_place_n2.inc" /* @text 0x23F4 */
 /* @text 0x25B4 fn_27_25B4 (size 0x4D8) */
 /* @text 0x2A8C fn_27_2A8C (size 0x400) */
 /* @text 0x2E8C fn_27_2E8C (size 0x570) */
-/* @text 0x33FC fn_27_33FC (size 0x254) */
-/* @text 0x3650 fn_27_3650 (size 0x314) */
+#include "effect/lib/orb/fx_helix64b_place_n2.inc" /* @text 0x33FC */
+#include "effect/lib/orb/fx_helix64b_draw_r4.inc" /* @text 0x3650 */
 /* @text 0x3964 fn_27_3964 (size 0x1C4) */
-/* @text 0x3B28 fn_27_3B28 (size 0x30C) */
+#include "effect/lib/ring/fx_halo33_draw_r6.inc" /* @text 0x3B28 */
 /* @text 0x3E34 fn_27_3E34 (size 0x464) */
 /* @text 0x4298 fn_27_4298 (size 0x3A0) */
 /* @text 0x4638 fn_27_4638 (size 0x280) */

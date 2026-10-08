@@ -18,7 +18,7 @@
 /* @text 0x14B4 fn_44_14B4 (size 0x680) */
 /* @text 0x1B34 fn_44_1B34 (size 0x278) */
 /* @text 0x1DAC fn_44_1DAC (size 0x598) */
-/* @text 0x2344 fn_44_2344 (size 0x240) */
+#include "effect/lib/ring/fx_motes128e_place_r1.inc" /* @text 0x2344 */
 /* @text 0x2584 fn_44_2584 (size 0x428) */
 /* @text 0x29AC fn_44_29AC (size 0x3E4) */
 /* @text 0x2D90 fn_44_2D90 (size 0x3B8) */

@@ -9,18 +9,18 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3D8 fn_142_3D8 (size 0x60C) */
+#include "effect/lib/swirl/fx_swirl_init_p2.inc" /* @text 0x3D8 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x9E4 */
-/* @text 0xB80 fn_142_B80 (size 0x388) */
-/* @text 0xF08 fn_142_F08 (size 0xB24) */
-/* @text 0x1A2C fn_142_1A2C (size 0x214) */
-/* @text 0x1C40 fn_142_1C40 (size 0x7A4) */
-/* @text 0x23E4 fn_142_23E4 (size 0x1A4) */
-/* @text 0x2588 fn_142_2588 (size 0x40C) */
-/* @text 0x2994 fn_142_2994 (size 0x244) */
-/* @text 0x2BD8 fn_142_2BD8 (size 0x3FC) */
-/* @text 0x2FD4 fn_142_2FD4 (size 0x198) */
-/* @text 0x316C fn_142_316C (size 0x3D8) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB80 */
+#include "effect/lib/swirl/fx_swirl_update.inc" /* @text 0xF08 */
+#include "effect/lib/swirl/fx_swirl_cyl_place.inc" /* @text 0x1A2C */
+#include "effect/lib/swirl/fx_swirl_cyl_draw.inc" /* @text 0x1C40 */
+#include "effect/lib/swirl/fx_swirl_b_place.inc" /* @text 0x23E4 */
+#include "effect/lib/swirl/fx_swirl_b_draw.inc" /* @text 0x2588 */
+#include "effect/lib/swirl/fx_swirl_c_place.inc" /* @text 0x2994 */
+#include "effect/lib/swirl/fx_swirl_c_draw.inc" /* @text 0x2BD8 */
+#include "effect/lib/swirl/fx_swirl_a_place.inc" /* @text 0x2FD4 */
+#include "effect/lib/swirl/fx_swirl_a_draw.inc" /* @text 0x316C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3A8) */

@@ -16,19 +16,19 @@
 /* @text 0x1808 fn_127_1808 (size 0x738) */
 /* @text 0x1F40 fn_127_1F40 (size 0x2C0) */
 /* @text 0x2200 fn_127_2200 (size 0x648) */
-/* @text 0x2848 fn_127_2848 (size 0x288) */
-/* @text 0x2AD0 fn_127_2AD0 (size 0x3C8) */
-/* @text 0x2E98 fn_127_2E98 (size 0x200) */
+#include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x2848 */
+#include "effect/lib/ring/fx_pairs128_draw_r6.inc" /* @text 0x2AD0 */
+#include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2E98 */
 /* @text 0x3098 fn_127_3098 (size 0x6E4) */
-/* @text 0x377C fn_127_377C (size 0x20C) */
+#include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x377C */
 /* @text 0x3988 fn_127_3988 (size 0x468) */
 /* @text 0x3DF0 fn_127_3DF0 (size 0x6A4) */
 /* @text 0x4494 fn_127_4494 (size 0x584) */
 /* @text 0x4A18 fn_127_4A18 (size 0x298) */
 /* @text 0x4CB0 fn_127_4CB0 (size 0x598) */
-/* @text 0x5248 fn_127_5248 (size 0x328) */
-/* @text 0x5570 fn_127_5570 (size 0x370) */
-/* @text 0x58E0 fn_127_58E0 (size 0x1F4) */
+#include "effect/lib/orb/fx_model8_mtx_r4.inc" /* @text 0x5248 */
+#include "effect/lib/orb/fx_model8_draw_r2.inc" /* @text 0x5570 */
+#include "effect/lib/ring/fx_sphere32_place.inc" /* @text 0x58E0 */
 /* @text 0x5AD4 fn_127_5AD4 (size 0x394) */
 /* @text 0x5E68 fn_127_5E68 (size 0x2D4) */
 /* @text 0x613C fn_127_613C (size 0x550) */

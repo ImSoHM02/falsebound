@@ -1,0 +1,120 @@
+/* Retargeted from fx_band2_draw (same code at other offsets and constants). */
+/*
+ * Draws the two bands of fx_band2_place: each band origin is moved to view space; the first circle is drawn as
+ * eight quads (the origin in colour A, the rim in colour B), the ring between the two circles as sixteen quads
+ * (colour B inside, nothing outside). The depth is reduced by twice the second circle's radius.
+ */
+typedef struct FxBand2DrawWork_fxband2drawr2 {
+    /* 0x000 */ u8 pad0[0xB8];
+    /* 0x0B8 */ Vec org[2];
+    /* 0x0D0 */ u8 padD0[0x20];
+    /* 0x0F0 */ u8 ca[4];
+    /* 0x0F4 */ u8 cb[4];
+} FxBand2DrawWork_fxband2drawr2;
+
+typedef struct FxBand2Scratch_fxband2drawr2 {
+    /* 0x000 */ u8 pad0[0x4];
+    /* 0x004 */ f32 zr[2];
+    /* 0x00C */ f32 sin_t[2][2][17];
+    /* 0x11C */ f32 cos_t[2][2][17];
+} FxBand2Scratch_fxband2drawr2;
+
+static void fx_band2_draw_r2(FxWaveHost230* host, FxBand2DrawWork_fxband2drawr2* w, FxBand2Scratch_fxband2drawr2* s)
+{
+    FxQuadCP q;
+    GfxPrim dead;
+    GfxOT* ot;
+    Vec vp;
+    f32 depth;
+    f32 bias;
+    s32 j;
+    s32 m;
+    s32 i;
+
+    ot = fn_800A1998();
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    q.hdr.flags = 0x86;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x58;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    for (j = 0; j < 2; j++) {
+        fn_800A2768(&w->org[j], host->view, &vp, &depth);
+        bias = 2.0f * s->zr[j];
+        for (m = 0; m < 2; m++) {
+            if (m == 0) {
+                q.v[0].color.r = w->ca[0];
+                q.v[0].color.g = w->ca[1];
+                q.v[0].color.b = w->ca[2];
+                q.v[0].color.a = w->ca[3];
+                q.v[1].color.r = w->cb[0];
+                q.v[1].color.g = w->cb[1];
+                q.v[1].color.b = w->cb[2];
+                q.v[1].color.a = w->cb[3];
+                q.v[2].color.r = w->cb[0];
+                q.v[2].color.g = w->cb[1];
+                q.v[2].color.b = w->cb[2];
+                q.v[2].color.a = w->cb[3];
+                q.v[3].color.r = w->cb[0];
+                q.v[3].color.g = w->cb[1];
+                q.v[3].color.b = w->cb[2];
+                q.v[3].color.a = w->cb[3];
+                for (i = 0; i < 16; i += 2) {
+                    q.v[1].pos = vp;
+                    q.v[2].pos = vp;
+                    q.v[3].pos = vp;
+                    q.v[0].pos = vp;
+                    q.v[1].pos.x += s->sin_t[j][0][i];
+                    q.v[1].pos.y += s->cos_t[j][0][i];
+                    q.v[2].pos.x += s->sin_t[j][0][i + 1];
+                    q.v[2].pos.y += s->cos_t[j][0][i + 1];
+                    q.v[3].pos.x += s->sin_t[j][0][i + 2];
+                    q.v[3].pos.y += s->cos_t[j][0][i + 2];
+                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
+                }
+            } else {
+                q.v[0].color.r = w->cb[0];
+                q.v[0].color.g = w->cb[1];
+                q.v[0].color.b = w->cb[2];
+                q.v[0].color.a = w->cb[3];
+                q.v[1].color.r = w->cb[0];
+                q.v[1].color.g = w->cb[1];
+                q.v[1].color.b = w->cb[2];
+                q.v[1].color.a = w->cb[3];
+                q.v[2].color.r = 0;
+                q.v[2].color.g = 0;
+                q.v[2].color.b = 0;
+                q.v[2].color.a = 0;
+                q.v[3].color.r = 0;
+                q.v[3].color.g = 0;
+                q.v[3].color.b = 0;
+                q.v[3].color.a = 0;
+                for (i = 0; i < 16; i++) {
+                    q.v[0].pos = vp;
+                    q.v[1].pos = vp;
+                    q.v[2].pos = vp;
+                    q.v[3].pos = vp;
+                    q.v[0].pos.x += s->sin_t[j][0][i];
+                    q.v[0].pos.y += s->cos_t[j][0][i];
+                    q.v[1].pos.x += s->sin_t[j][0][i + 1];
+                    q.v[1].pos.y += s->cos_t[j][0][i + 1];
+                    q.v[2].pos.x += s->sin_t[j][1][i + 1];
+                    q.v[2].pos.y += s->cos_t[j][1][i + 1];
+                    q.v[3].pos.x += s->sin_t[j][1][i];
+                    q.v[3].pos.y += s->cos_t[j][1][i];
+                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
+                }
+            }
+        }
+    }
+}

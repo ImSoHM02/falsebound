@@ -27,9 +27,9 @@
 /* @text 0x4074 fn_58_4074 (size 0x574) */
 /* @text 0x45E8 fn_58_45E8 (size 0x2F8) */
 /* @text 0x48E0 fn_58_48E0 (size 0x33C) */
-/* @text 0x4C1C fn_58_4C1C (size 0x104) */
-/* @text 0x4D20 fn_58_4D20 (size 0x3F8) */
-/* @text 0x5118 fn_58_5118 (size 0x310) */
+#include "effect/lib/part/fx_part_step.inc" /* @text 0x4C1C */
+#include "effect/lib/part/fx_part_place.inc" /* @text 0x4D20 */
+#include "effect/lib/part/fx_part_draw.inc" /* @text 0x5118 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 /* @text 0x4 _epilog (size 0x44) */
 /* @text 0x48 _unresolved (size 0x408) */

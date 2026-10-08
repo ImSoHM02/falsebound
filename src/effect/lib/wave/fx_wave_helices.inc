@@ -6,7 +6,7 @@
  * angles shifted by a fixed step per helix, and moved to its source's
  * position. The alpha (alpha31) fades out from n = 0x3000.
  */
-static void fx_wave_helices(s32 unused, FxWaveWork* w, FxWaveScratch* s)
+static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
     s32 spin;
     s32 i;

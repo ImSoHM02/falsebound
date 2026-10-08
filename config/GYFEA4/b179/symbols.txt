@@ -1,7 +1,7 @@
 _prolog = .text:0x00000000; // type:function size:0x4 scope:global
 _epilog = .text:0x00000004; // type:function size:0x24 scope:global
 _unresolved = .text:0x00000028; // type:function size:0x388 scope:global
-fn_162_3B0 = .text:0x000003B0; // type:function size:0xA0 scope:local
+fx_fade_init = .text:0x000003B0; // type:function size:0xA0 scope:local
 fx_quad_texture = .text:0x00000450; // type:function size:0x19C scope:local
 fx_strip_quad = .text:0x000005EC; // type:function size:0x260 scope:local
 fx_quad_screen_uv = .text:0x0000084C; // type:function size:0x37C scope:local
@@ -9,7 +9,7 @@ fn_162_BC8 = .text:0x00000BC8; // type:function size:0xBAC scope:local
 fn_162_1774 = .text:0x00001774; // type:function size:0x71C scope:local
 fn_162_1E90 = .text:0x00001E90; // type:function size:0x368 scope:local
 fn_162_21F8 = .text:0x000021F8; // type:function size:0x57C scope:local
-fn_162_2774 = .text:0x00002774; // type:function size:0x1F4 scope:local
+fx_sphere32_place_r1 = .text:0x00002774; // type:function size:0x1F4 scope:local
 fn_162_2968 = .text:0x00002968; // type:function size:0x388 scope:local
 fn_162_2CF0 = .text:0x00002CF0; // type:function size:0x218 scope:local
 fn_162_2F08 = .text:0x00002F08; // type:function size:0x2F8 scope:local

@@ -9,19 +9,19 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x450 fn_64_450 (size 0x374) */
+#include "effect/lib/init/fx_dual128_init_p9.inc" /* @text 0x450 */
 /* @text 0x7C4 fn_64_7C4 (size 0x898) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x105C */
 /* @text 0x12BC fn_64_12BC (size 0x92C) */
 /* @text 0x1BE8 fn_64_1BE8 (size 0x2C0) */
 /* @text 0x1EA8 fn_64_1EA8 (size 0x648) */
-/* @text 0x24F0 fn_64_24F0 (size 0x288) */
-/* @text 0x2778 fn_64_2778 (size 0x3C8) */
-/* @text 0x2B40 fn_64_2B40 (size 0x200) */
+#include "effect/lib/ring/fx_pairs128_place_r1.inc" /* @text 0x24F0 */
+#include "effect/lib/ring/fx_pairs128_draw_r3.inc" /* @text 0x2778 */
+#include "effect/lib/ring/fx_motes128b_place_r1.inc" /* @text 0x2B40 */
 /* @text 0x2D40 fn_64_2D40 (size 0x6E4) */
-/* @text 0x3424 fn_64_3424 (size 0x20C) */
+#include "effect/lib/ring/fx_grid4x96_place_r1.inc" /* @text 0x3424 */
 /* @text 0x3630 fn_64_3630 (size 0x468) */
-/* @text 0x3A98 fn_64_3A98 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x3A98 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x3CC8 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x3E70 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x4208 */

@@ -1,0 +1,91 @@
+/* Retargeted from fx_model8_draw (same code at other offsets and constants). */
+/*
+ * Draws the eight model shells of a model-chain effect (fx_model8_mtx built the matrices): for every model
+ * whose progress is in (0, 0x4000) 24 quads, each taking its texture coordinates from the screen copy at the
+ * outer grid (fx_quad_screen_uv) and its geometry from the inner grid, in the model's matrix, tinted with
+ * the two shell colours. The depth of every quad is the work area's k14.
+ */
+typedef struct FxModel8DrawWork_fxmodel8drawr1 {
+    /* 0x000 */ u8 pad0[0x4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0xC];
+    /* 0x014 */ f32 k14;
+    /* 0x018 */ u8 pad18[0x25F8];
+    /* 0x2610 */ s32 k2460;
+    /* 0x2614 */ Mtx mtx[8];
+    /* 0x2794 */ u8 pad2794[0x60];
+    /* 0x27F4 */ Vec inner[2][25];
+    /* 0x2A4C */ Vec outer[2][25];
+    /* 0x2CA4 */ s32 prog[8];
+    /* 0x2CC4 */ u8 pad2CC4[0x4];
+    /* 0x2CC8 */ u8 col[3][2];
+} FxModel8DrawWork_fxmodel8drawr1;
+
+typedef struct FxModel8Scratch_fxmodel8drawr1 {
+    /* 0x000 */ u8 pad0[0x25B4];
+    /* 0x25B4 */ u8 alpha[8][2];
+} FxModel8Scratch_fxmodel8drawr1;
+
+static void fx_model8_draw_r1(void* unused, FxModel8DrawWork_fxmodel8drawr1* w, FxModel8Scratch_fxmodel8drawr1* s)
+{
+    FxQuadT q;
+    Vec pts[4];
+    Vec p[4];
+    f32 depth;
+    GfxOT* ot;
+    s32 i;
+    s32 k;
+
+    ot = fn_800A1998();
+    q.q.hdr.flags = 0x886;
+    q.q.hdr.count_m1 = 3;
+    q.q.hdr.tag = 0x78;
+    q.q.hdr.tex_layers = 0;
+    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.next = NULL;
+    fn_8009FAD4(&q.q.hdr, 1);
+    if (w->k2460 == 0) {
+        fx_quad_texture(&q.q, w->tex, 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    } else {
+        fx_quad_texture(&q.q, w->tex, 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    }
+    fn_8009FB34(&q.q.hdr, 0x40000);
+    for (i = 0; i < 8; i++) {
+        if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
+            q.q.v[0].color.r = w->col[0][0];
+            q.q.v[0].color.g = w->col[1][0];
+            q.q.v[0].color.b = w->col[2][0];
+            q.q.v[0].color.a = s->alpha[i][0];
+            q.q.v[1].color.r = w->col[0][0];
+            q.q.v[1].color.g = w->col[1][0];
+            q.q.v[1].color.b = w->col[2][0];
+            q.q.v[1].color.a = s->alpha[i][0];
+            q.q.v[2].color.r = w->col[0][1];
+            q.q.v[2].color.g = w->col[1][1];
+            q.q.v[2].color.b = w->col[2][1];
+            q.q.v[2].color.a = s->alpha[i][1];
+            q.q.v[3].color.r = w->col[0][1];
+            q.q.v[3].color.g = w->col[1][1];
+            q.q.v[3].color.b = w->col[2][1];
+            q.q.v[3].color.a = s->alpha[i][1];
+            for (k = 0; k < 24; k++) {
+                pts[0] = w->outer[0][k];
+                pts[1] = w->outer[0][k + 1];
+                pts[2] = w->outer[1][k + 1];
+                pts[3] = w->outer[1][k];
+                fn_800A2598(pts, w->mtx[i], &q.q.hdr, &depth);
+                p[0] = q.q.v[0].pos;
+                p[1] = q.q.v[1].pos;
+                p[2] = q.q.v[2].pos;
+                p[3] = q.q.v[3].pos;
+                fx_quad_screen_uv(&q.q, p, 1.0f);
+                pts[0] = w->inner[0][k];
+                pts[1] = w->inner[0][k + 1];
+                pts[2] = w->inner[1][k + 1];
+                pts[3] = w->inner[1][k];
+                fn_800A2598(pts, w->mtx[i], &q.q.hdr, &depth);
+                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * w->k14));
+            }
+        }
+    }
+}

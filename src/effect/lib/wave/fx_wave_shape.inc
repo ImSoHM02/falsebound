@@ -5,7 +5,7 @@
  * 16384; the tables hold radius * sin / radius * cos of each angle. The
  * alpha follows t: ramps up over the first half, down over the second.
  */
-static void fx_wave_shape(s32 unused, FxWaveWork* w, FxWaveScratch* s)
+static void fx_wave_shape(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
     s32 base;
     s32 k;

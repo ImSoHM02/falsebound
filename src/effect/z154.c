@@ -10,35 +10,35 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x16C _unresolved (size 0x498) */
-/* @text 0x604 fn_34_604 (size 0x378) */
+#include "effect/lib/init/fx_dual128_init.inc" /* @text 0x604 */
 /* @text 0x97C fn_34_97C (size 0x460) */
 /* @text 0xDDC fn_34_DDC (size 0x534) */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1310 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x15A4 */
 /* @text 0x1804 fn_34_1804 (size 0xA74) */
-/* @text 0x2278 fn_34_2278 (size 0x22C) */
+#include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x2278 */
 /* @text 0x24A4 fn_34_24A4 (size 0x460) */
-/* @text 0x2904 fn_34_2904 (size 0x1CC) */
+#include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x2904 */
 /* @text 0x2AD0 fn_34_2AD0 (size 0x590) */
-/* @text 0x3060 fn_34_3060 (size 0x258) */
-/* @text 0x32B8 fn_34_32B8 (size 0x34C) */
+#include "effect/lib/prim/fx_line9_place.inc" /* @text 0x3060 */
+#include "effect/lib/funnel/fx_fnline_draw_n2.inc" /* @text 0x32B8 */
 /* @text 0x3604 fn_34_3604 (size 0x230) */
-/* @text 0x3834 fn_34_3834 (size 0x3A0) */
-/* @text 0x3BD4 fn_34_3BD4 (size 0x220) */
-/* @text 0x3DF4 fn_34_3DF4 (size 0x32C) */
+#include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x3834 */
+#include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3BD4 */
+#include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DF4 */
 /* @text 0x4120 fn_34_4120 (size 0x358) */
 /* @text 0x4478 fn_34_4478 (size 0x2AC) */
-/* @text 0x4724 fn_34_4724 (size 0x514) */
+#include "effect/lib/funnel/fx_swarm40_draw_r2.inc" /* @text 0x4724 */
 /* @text 0x4C38 fn_34_4C38 (size 0x260) */
-/* @text 0x4E98 fn_34_4E98 (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128f_draw_t1.inc" /* @text 0x4E98 */
 /* @text 0x52C4 fn_34_52C4 (size 0x414) */
 /* @text 0x56D8 fn_34_56D8 (size 0x2F0) */
 /* @text 0x59C8 fn_34_59C8 (size 0x290) */
-/* @text 0x5C58 fn_34_5C58 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x5C58 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5E88 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x6030 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x63C8 */
 #include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x6544 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_34_30 (size 0x13C) */
+#include "effect/lib/init/fx_collect_targets_n2_r1.inc" /* @text 0x30 */

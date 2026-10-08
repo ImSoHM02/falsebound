@@ -6,7 +6,7 @@
  * frames) for the outer and the inner radius. The five row origins are
  * set to the work area's position first.
  */
-static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch* s)
+static void fx_funnel_lattice(void* unused, FxFnLatticeWork* w, FxFnLatticeScratch* s)
 {
     s32 base;
     s32 i;

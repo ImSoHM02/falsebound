@@ -16,26 +16,26 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1938 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1B98 */
 /* @text 0x1F14 fn_159_1F14 (size 0x420) */
-/* @text 0x2334 fn_159_2334 (size 0x8E0) */
+#include "effect/lib/funnel/fx_fn_update.inc" /* @text 0x2334 */
 #include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C14 */
-/* @text 0x2E40 fn_159_2E40 (size 0x41C) */
+#include "effect/lib/funnel/fx_rings2_draw.inc" /* @text 0x2E40 */
 #include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x325C */
-/* @text 0x3428 fn_159_3428 (size 0x5AC) */
+#include "effect/lib/funnel/fx_fnband_draw.inc" /* @text 0x3428 */
 #include "effect/lib/funnel/fx_funnel_line.inc" /* @text 0x39D4 */
-/* @text 0x3C2C fn_159_3C2C (size 0x368) */
+#include "effect/lib/funnel/fx_fnline_draw.inc" /* @text 0x3C2C */
 #include "effect/lib/funnel/fx_funnel_helix2.inc" /* @text 0x3F94 */
-/* @text 0x41A4 fn_159_41A4 (size 0x3A0) */
+#include "effect/lib/funnel/fx_fnhelix_draw.inc" /* @text 0x41A4 */
 #include "effect/lib/funnel/fx_funnel_lattice.inc" /* @text 0x4544 */
-/* @text 0x4764 fn_159_4764 (size 0x32C) */
-/* @text 0x4A90 fn_159_4A90 (size 0x640) */
-/* @text 0x50D0 fn_159_50D0 (size 0x328) */
-/* @text 0x53F8 fn_159_53F8 (size 0x368) */
+#include "effect/lib/funnel/fx_lattice5_draw.inc" /* @text 0x4764 */
+#include "effect/lib/funnel/fx_fn_update2.inc" /* @text 0x4A90 */
+#include "effect/lib/funnel/fx_fnmodel8_mtx.inc" /* @text 0x50D0 */
+#include "effect/lib/funnel/fx_fnscreen_draw.inc" /* @text 0x53F8 */
 #include "effect/lib/funnel/fx_funnel_orbs40.inc" /* @text 0x5760 */
-/* @text 0x5A1C fn_159_5A1C (size 0x514) */
-/* @text 0x5F30 fn_159_5F30 (size 0x390) */
-/* @text 0x62C0 fn_159_62C0 (size 0x3BC) */
+#include "effect/lib/funnel/fx_swarm40_draw.inc" /* @text 0x5A1C */
+#include "effect/lib/funnel/fx_orbit64_place.inc" /* @text 0x5F30 */
+#include "effect/lib/funnel/fx_orbit64_draw.inc" /* @text 0x62C0 */
 #include "effect/lib/funnel/fx_funnel_orbs.inc" /* @text 0x667C */
-/* @text 0x68E0 fn_159_68E0 (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128f_draw.inc" /* @text 0x68E0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x410) */

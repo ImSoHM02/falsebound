@@ -12,15 +12,15 @@
 /* @text 0x46C fn_120_46C (size 0x614) */
 /* @text 0xA80 fn_120_A80 (size 0x290) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xD10 */
-/* @text 0xEAC fn_120_EAC (size 0x388) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xEAC */
 /* @text 0x1234 fn_120_1234 (size 0xB24) */
 /* @text 0x1D58 fn_120_1D58 (size 0x274) */
-/* @text 0x1FCC fn_120_1FCC (size 0x7A4) */
+#include "effect/lib/swirl/fx_swirl_cyl_draw_r1.inc" /* @text 0x1FCC */
 /* @text 0x2770 fn_120_2770 (size 0x1E0) */
-/* @text 0x2950 fn_120_2950 (size 0x40C) */
-/* @text 0x2D5C fn_120_2D5C (size 0x244) */
-/* @text 0x2FA0 fn_120_2FA0 (size 0x3FC) */
-/* @text 0x339C fn_120_339C (size 0x198) */
+#include "effect/lib/swirl/fx_swirl_b_draw_r1.inc" /* @text 0x2950 */
+#include "effect/lib/swirl/fx_swirl_c_place_r1.inc" /* @text 0x2D5C */
+#include "effect/lib/swirl/fx_swirl_c_draw_r1.inc" /* @text 0x2FA0 */
+#include "effect/lib/swirl/fx_swirl_a_place_r1.inc" /* @text 0x339C */
 /* @text 0x3534 fn_120_3534 (size 0x3E0) */
 /* @text 0x3914 fn_120_3914 (size 0x190) */
 /* @text 0x3AA4 fn_120_3AA4 (size 0x1F4) */

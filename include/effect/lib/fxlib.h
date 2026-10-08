@@ -24,6 +24,8 @@
 #include <game/asset_path.h>
 #include <effect/lib/fxfunnel.h>
 #include <effect/lib/fxwave.h>
+#include <effect/lib/fxswirl.h>
+#include <effect/lib/fxrite.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -31,6 +33,9 @@
 #include <game/unit_8009C110.h>
 #include <game/unit_800A99F4.h>
 #include <game/math.h>
+
+/* fabs is the compiler intrinsic (fabs instruction); the PC prelude defines __fabs. */
+double __fabs(double);
 
 /* Texture atlas cells {u0, u1, v0, v1} of the sprites, strips and motes (variant 1..14; 0 is the whole texture). */
 typedef struct FxAtlas {
@@ -190,9 +195,29 @@ typedef struct FxOrbWorkB {
 
 /* The work area as the orb draw functions see it: the camera's view matrix at +0x230. */
 typedef struct FxOrbView {
-    u8 pad0[0x230];
+    u8 pad0[0x38];
+    Vec center; /* where the orbs gather */
+    u8 pad44[0x230 - 0x44];
     Mtx view;
 } FxOrbView;
+
+/* Both orb rings of the work area seen together (fx_orbs_step): B at +0x0, A at +0x330, 128 orbs each. */
+typedef struct FxOrbSet {
+    /* 0x000 */ u8 pad0[0xC];
+    /* 0x00C */ s32 mode; /* 0xFFFF: the rings stop at the end, else they wrap round; 0x10000 when both are done */
+    /* 0x010 */ u8 pad10[4];
+    /* 0x014 */ s32 frame;
+    /* 0x018 */ Vec center;
+    /* 0x024 */ s32 prog_b[128];
+    /* 0x224 */ s16 wrap_b[128];
+    /* 0x324 */ s32 base_b;
+    /* 0x328 */ s32 rate_b;
+    /* 0x32C */ u8 pad32c[0x354 - 0x32C];
+    /* 0x354 */ s32 prog_a[128];
+    /* 0x554 */ s16 wrap_a[128];
+    /* 0x654 */ s32 base_a;
+    /* 0x658 */ s32 rate_a;
+} FxOrbSet;
 
 typedef struct FxOrbScratchB {
     /* 0x000 */ Vec pos[128];
@@ -210,20 +235,21 @@ typedef struct FxTrailWork {
     /* 0x004 */ Vec center;
     /* 0x010 */ s32 tick;         /* frames since the start */
     /* 0x014 */ s32 mode;         /* 0xFFFF: trails stop at the end of their path, else they wrap */
-    /* 0x018 */ u8 pad18[4];
+    /* 0x018 */ s32 flag18;
     /* 0x01C */ s32 prog[128];    /* path progress of each trail */
     /* 0x21C */ s16 laps[128];    /* how often each trail reached the end */
     /* 0x31C */ s32 base;
     /* 0x320 */ s32 speed;
     /* 0x324 */ f32 radius;
     /* 0x328 */ f32 width;        /* ribbon half width */
-    /* 0x32C */ u8 pad32c[4];
+    /* 0x32C */ f32 k32c;
     /* 0x330 */ s32 step;
     /* 0x334 */ f32 height;
-    /* 0x338 */ u8 pad338[0x344 - 0x338];
+    /* 0x338 */ s16 h338[6];
     /* 0x344 */ u8 col_a[3];      /* colour at the start of the trail */
     /* 0x347 */ u8 alpha;
     /* 0x348 */ u8 col_b[3];      /* colour at the end */
+    /* 0x34B */ u8 alpha_b;
 } FxTrailWork;
 
 typedef struct FxTrailScratch {
@@ -237,7 +263,7 @@ typedef struct FxTrailScratch {
  * Pool helpers the library bodies inline (the originals were compiled with inlining on, so the early exit of
  * the search jumps past the `li r3, -1` and the bool is materialised, see docs/effect-lib.md).
  */
-static inline s16 fx_find_free_sprite(FxSprite* p, s16 n)
+static inline s16 fx_find_free_sprite(FxSprite* p, s32 n)
 {
     s16 i = 0;
 
@@ -249,7 +275,7 @@ static inline s16 fx_find_free_sprite(FxSprite* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_ring(FxRing* p, s16 n)
+static inline s16 fx_find_free_ring(FxRing* p, s32 n)
 {
     s16 i = 0;
 
@@ -508,7 +534,7 @@ typedef struct FxHist {
     Vec pos;
 } FxHist;
 
-static inline s16 fx_find_free_hist(FxHist* p, s16 n)
+static inline s16 fx_find_free_hist(FxHist* p, s32 n)
 {
     s16 i = 0;
 
@@ -539,6 +565,18 @@ typedef struct FxRibbon2 {
     /* 0x40 */ GXColor color_a;
     /* 0x44 */ GXColor color_b;
 } FxRibbon2; /* size 0x48 */
+
+static inline s16 fx_find_free_ribbon2(FxRibbon2* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 /* Pool entry of the oriented strip trails (0x38 bytes), see src/effect/lib/tail. */
 typedef struct FxTail {
@@ -602,7 +640,258 @@ typedef struct FxMote {
     /* 0x28 */ Vec vel;
 } FxMote; /* size 0x34 */
 
-static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
+/*
+ * A camera shake (0x24 bytes): for `life` frames after `delay` frames the eye and the interest point of the
+ * camera are moved up and down by `amp` (the sign alternates every frame, the amplitude is scaled by `factor`
+ * on every other frame); when it ends the saved eye and interest are put back.
+ */
+typedef struct FxCamShake {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags;
+    /* 0x04 */ Vec eye;       /* saved camera eye */
+    /* 0x10 */ Vec interest;  /* saved camera interest point */
+    /* 0x1C */ f32 amp;
+    /* 0x20 */ f32 factor;
+} FxCamShake;
+
+/*
+ * Pool entry of the elliptic loop effects (0x50 bytes), see src/effect/lib/ring/fx_loops_step.inc: an ellipse
+ * of radii rx, ry in the XZ plane of a frame at `pos` turned by `rot`; radii, position and rotation change by
+ * their rates every frame.
+ */
+typedef struct FxLoop {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x40: no fade-out */
+    /* 0x04 */ GXColor color_a; /* inner vertices */
+    /* 0x08 */ GXColor color_b; /* outer vertices */
+    /* 0x0C */ s32 nseg;        /* quarter-circle segments, clamped to 9 */
+    /* 0x10 */ f32 rx;
+    /* 0x14 */ f32 ry;
+    /* 0x18 */ f32 drx;
+    /* 0x1C */ f32 dry;
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec dpos;
+    /* 0x38 */ Vec rot;
+    /* 0x44 */ Vec drot;
+} FxLoop; /* size 0x50 */
+
+/*
+ * Pool entry of the zoom-blur effects (0x14 bytes), see src/effect/lib/prim/fx_blur_step.inc: `count` layers of
+ * the screen copy drawn round the screen position of the battle model `handle`.
+ */
+typedef struct FxBlur {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x01: priority behind the model, 0x02: priority 2, 0x80: priority 0 */
+    /* 0x04 */ u8 count;
+    /* 0x05 */ u8 blend;
+    /* 0x06 */ u8 pad6[2];
+    /* 0x08 */ s32 handle; /* battle model mask */
+    /* 0x0C */ f32 step;   /* texture coordinate shift per layer */
+    /* 0x10 */ GXColor color;
+} FxBlur; /* size 0x14 */
+
+/*
+ * Pool entry of the twisted band effects (0x48 bytes), see src/effect/lib/ring/fx_twists_step.inc.
+ */
+typedef struct FxTwist {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x02: half the segments, 0x04: 4-frame fade, 0x40: no fade-out */
+    /* 0x04 */ GXColor color_a;
+    /* 0x08 */ GXColor color_b;
+    /* 0x0C */ u8 blend;
+    /* 0x0D */ u8 n;   /* segments per quarter turn */
+    /* 0x0E */ u8 tex; /* texture id of asset kind 4 */
+    /* 0x0F */ u8 padf;
+    /* 0x10 */ f32 twist; /* degrees the far edge of a segment is turned about the Y axis */
+    /* 0x14 */ f32 rx;
+    /* 0x18 */ f32 ry;
+    /* 0x1C */ f32 drx;
+    /* 0x20 */ f32 dry;
+    /* 0x24 */ f32 len;   /* texture length of the whole band */
+    /* 0x28 */ f32 phase; /* degrees */
+    /* 0x2C */ f32 dphase;
+    /* 0x30 */ Vec pos;
+    /* 0x3C */ Vec rot;
+} FxTwist; /* size 0x48 */
+
+/*
+ * Pool entry of the bouncing sprite effects (0x38 bytes), see src/effect/lib/debris/fx_bounce_step.inc: an
+ * FxDebris with a wave factor and a bounce counter.
+ */
+typedef struct FxBounce {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 bounce damps the velocity, 0x02 cosine-scaled first step, 0x40 no fade, bits 4..5 corner rotation */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color;
+    /* 0x0C */ u8 blend;
+    /* 0x0D */ u8 bounces; /* ground hits left before the sprite dies */
+    /* 0x0E */ u8 pad_e[2];
+    /* 0x10 */ f32 size;
+    /* 0x14 */ f32 dsize;
+    /* 0x18 */ f32 accel; /* added to vel.y every frame */
+    /* 0x1C */ f32 wave;
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec vel;
+} FxBounce; /* size 0x38 */
+
+static inline s16 fx_find_free_bounce(FxBounce* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
+ * Tail generator of the trail effects (0x68 bytes), see src/effect/lib/tail/fx_tailgen_step.inc. `proto` is the
+ * FxTail2 copied to every started tail; `tails` and `hist` are the shared pools the generator works in.
+ */
+typedef struct FxTailGen {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2[2];
+    /* 0x04 */ FxTail2 proto;
+    /* 0x44 */ FxTail2* tails;
+    /* 0x48 */ FxHist* hist;
+    /* 0x4C */ s16 ring[9];   /* history indices of the last n points, newest first, -1 = none */
+    /* 0x5E */ u8 hist_count; /* size of the history table */
+    /* 0x5F */ u8 tail_count; /* size of the tail pool */
+    /* 0x60 */ u8 n;          /* ring length */
+    /* 0x61 */ u8 attach;     /* attachment point of the model */
+    /* 0x62 */ u8 m;          /* spline samples per segment */
+    /* 0x63 */ u8 pad63;
+    /* 0x64 */ s32 handle;    /* battle model mask */
+} FxTailGen; /* size 0x68 */
+
+static inline s16 fx_find_free_loop(FxLoop* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_twist(FxTwist* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
+ * Pool entry of the rising cylinder effects (0x3C bytes), see src/effect/lib/ring/fx_coils_step.inc.
+ */
+typedef struct FxCoil {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x40: no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color_a; /* upper vertices */
+    /* 0x0C */ GXColor color_b; /* lower vertices */
+    /* 0x10 */ u8 nseg;         /* quarter-circle segments, clamped to 9 */
+    /* 0x11 */ u8 flat;         /* age at which the rise slows down */
+    /* 0x12 */ u8 pad12[2];
+    /* 0x14 */ f32 radius;
+    /* 0x18 */ f32 vrate;       /* texture scroll per frame of age */
+    /* 0x1C */ f32 len;         /* texture length of the circumference */
+    /* 0x20 */ f32 rise;        /* height gained per frame */
+    /* 0x24 */ Vec pos;
+    /* 0x30 */ Vec rot;
+} FxCoil; /* size 0x3C */
+
+static inline s16 fx_find_free_coil(FxCoil* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
+ * Pool entry of the turning diamond effects (0x20 bytes), see src/effect/lib/debris/fx_halos_step.inc.
+ */
+typedef struct FxHalo {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 additive grey, 0x02 and 0x04 tints, bits 4..5 corner rotation */
+    /* 0x04 */ f32 r;
+    /* 0x08 */ f32 dr;
+    /* 0x0C */ f32 ang;  /* degrees */
+    /* 0x10 */ f32 dang;
+    /* 0x14 */ Vec pos;
+} FxHalo; /* size 0x20 */
+
+/*
+ * Pool entry of the growing, turning square effects (0x24 bytes), see
+ * src/effect/lib/debris/fx_spinquads_step.inc.
+ */
+typedef struct FxSpinQuad {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 texture repeated 2x2, 0x40 no fade, bits 4..5 corner rotation */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color;
+    /* 0x0C */ f32 r;
+    /* 0x10 */ f32 dr;
+    /* 0x14 */ f32 dang; /* degrees per frame of age */
+    /* 0x18 */ Vec pos;
+} FxSpinQuad; /* size 0x24 */
+
+static inline s16 fx_find_free_spinquad(FxSpinQuad* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_halo(FxHalo* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_disc(FxDisc* p, s32 n)
 {
     s16 i = 0;
 
@@ -649,7 +938,7 @@ typedef struct FxAfterimage {
     /* 0x1C */ GXColor to;
 } FxAfterimage;
 
-static inline s16 fx_find_free_tail2(FxTail2* p, s16 n)
+static inline s16 fx_find_free_tail2(FxTail2* p, s32 n)
 {
     s16 i = 0;
 
@@ -661,7 +950,7 @@ static inline s16 fx_find_free_tail2(FxTail2* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_beam(FxBeam* p, s16 n)
+static inline s16 fx_find_free_beam(FxBeam* p, s32 n)
 {
     s16 i = 0;
 
@@ -673,7 +962,7 @@ static inline s16 fx_find_free_beam(FxBeam* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_tail(FxTail* p, s16 n)
+static inline s16 fx_find_free_tail(FxTail* p, s32 n)
 {
     s16 i = 0;
 
@@ -685,7 +974,7 @@ static inline s16 fx_find_free_tail(FxTail* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_strip(FxStrip* p, s16 n)
+static inline s16 fx_find_free_strip(FxStrip* p, s32 n)
 {
     s16 i = 0;
 
@@ -697,7 +986,7 @@ static inline s16 fx_find_free_strip(FxStrip* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_debris(FxDebris* p, s16 n)
+static inline s16 fx_find_free_debris(FxDebris* p, s32 n)
 {
     s16 i = 0;
 
@@ -709,7 +998,7 @@ static inline s16 fx_find_free_debris(FxDebris* p, s16 n)
     return -1;
 }
 
-static inline s16 fx_find_free_mote(FxMote* p, s16 n)
+static inline s16 fx_find_free_mote(FxMote* p, s32 n)
 {
     s16 i = 0;
 
@@ -727,6 +1016,7 @@ static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, i
 
 /* The vertices' texture coordinates from the camera-space points p[0..3] (a screen-copy lookup), blended by t. */
 static void fx_quad_screen_uv(FxQuad* q, Vec* p, f32 t);
+static void fx_quad_screen_uv2(FxQuad* q, s32 flags, f32 t);
 
 /* sprite */
 static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count);
@@ -735,8 +1025,9 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count);
 static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count);
 
 /* orb */
-static void fx_orbs_place_a(s32 unused, FxOrbWorkA* w, FxOrbScratchA* s);
-static void fx_orbs_place_b(s32 unused, FxOrbWorkB* w, FxOrbScratchB* s);
+static void fx_orbs_place_a(void* unused, FxOrbWorkA* w, FxOrbScratchA* s);
+static void fx_orbs_place_b(void* unused, FxOrbWorkB* w, FxOrbScratchB* s);
+static void fx_orbs_step(FxOrbView* view3d, s32 unused, FxOrbSet* w);
 static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc);
 static void fx_orbs_draw_a(FxOrbView* view3d, FxOrbWorkA* w, FxOrbScratchA* sc);
 
@@ -758,12 +1049,102 @@ static void fx_trails_place(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s
 static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s);
 static void fx_trails_step(FxTrailHost* host, s32 unused, FxTrailWork* w);
 
+/*
+ * The particle swarm effects (src/effect/lib/part): 256 particles that circle round `center` while their
+ * progress runs from 0 to 0x4000 (and, in wrap mode, start over). FxPartWork is the part of the work area
+ * the three bodies use, FxPartScratch the per-frame scratch.
+ */
+typedef struct FxPartWork {
+    /* 0x000 */ GameTexBuf* tex;
+    /* 0x004 */ Vec center;
+    /* 0x010 */ u8 pad10[0x28 - 0x10];
+    /* 0x028 */ s32 prog[256];
+    /* 0x428 */ s16 laps[256];
+    /* 0x628 */ Vec out[256];       /* the particle positions of the last frame */
+    /* 0x1228 */ s32 mode;          /* 0xFFFF: the particles stop at the end, else they wrap; 0x10000 when all stopped */
+    /* 0x122C */ u8 pad122c[4];
+    /* 0x1230 */ s32 tick;
+    /* 0x1234 */ u8 pad1234[4];
+    /* 0x1238 */ s32 base;
+    /* 0x123C */ s32 rate;
+    /* 0x1240 */ s32 spin;
+    /* 0x1244 */ s32 spin2;
+    /* 0x1248 */ f32 radius;
+    /* 0x124C */ f32 hgt;
+    /* 0x1250 */ f32 scale;
+    /* 0x1254 */ f32 k1254;
+    /* 0x1258 */ f32 k1258;
+    /* 0x125C */ u8 col[3];
+    /* 0x125F */ u8 amax;
+    /* 0x1260 */ u8 alpha[256];
+} FxPartWork;
+
+typedef struct FxPartScratch {
+    /* 0x000 */ Vec pos[256];
+    /* 0xC00 */ f32 size[256];
+    /* 0x1000 */ s32 live[256];
+} FxPartScratch;
+
+static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s);
+static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s);
+static void fx_part_step(FxWaveHost230* host, s32 unused, FxPartWork* w);
+
+/* swirl */
+static void fx_swirl_cyl_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_a_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_b_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_c_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_b_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+
+/* rite */
+static void fx_rite_u_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_l_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_b_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_v_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_w_place(FxWaveCtl* ctl, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_h_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_b_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_w_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_h_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s);
+static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w);
+
+/* funnel draws and update */
+static void fx_rings2_draw(void* unused, FxRings2DrawWork* w, FxFnRingsScratch* s);
+static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScratch* s);
+static void fx_fnband_draw(void* unused, FxFnBandDrawWork* w, FxFnScratch* s);
+static void fx_fnhelix_draw(FxWaveHost230* host, FxFnHelixDrawWork* w, FxFnHelixScratch* s);
+static void fx_lattice5_draw(FxWaveHost230* host, FxLat5DrawWork* w, FxFnLatticeScratch* s);
+
+static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s);
+static void fx_fnmodel8_mtx(FxWaveCtl* ctl, FxFnModel8Work* w, FxFnModel8Scratch* s);
+static void fx_fnscreen_draw(void* unused, FxFnScreenDrawWork* w, FxFnScreenScratch* s);
+static void fx_swarm40_draw(FxWaveHost230* host, FxSwarm40DrawWork* w, FxFn40Scratch* s);
+static void fx_swarm128f_draw(FxWaveHost230* host, FxSwarm128fWork* w, FxSwarm128fScratch* s);
+static void fx_orbit64_draw(FxWaveHost230* host, FxOrbit64DrawWork* w, FxOrbit64Scratch* s);
+
 /* wave */
-static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_shape(s32 unused, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_rings16(s32 unused, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_fields(s32 unused, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_helices(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_table(void* unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_shape(void* unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_rings16(void* unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
+static s32 fx_wave_init(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
+static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_fields_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_table_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_ring_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s);
 
 /* burst */
@@ -778,17 +1159,42 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
 /* disc */
 static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
+/* blur */
+static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
+
+/* twist */
+static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count);
+
+/* bounce */
+static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count);
+
+/* tailgen */
+static s32 fx_tailgen_step(FxTailGen* g, s32 count);
+
+/* coil */
+static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count);
+
+/* halo */
+static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count);
+
+/* spinquad */
+static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count);
+
+/* loop */
+static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
+
 /* init */
 static s32 fx_collect_targets(FxTargets* w);
+static s32 fx_collect_targets_v(FxTargets* w);
 
 /* funnel */
-static void fx_funnel_mesh(s32 unused, FxFnWork* w, FxFnScratch* s);
-static void fx_funnel_orbs(s32 unused, FxFnWork* w, FxFnScratch* s);
-static void fx_funnel_rings2(s32 unused, FxFnRingsWork* w, FxFnRingsScratch* s);
-static void fx_funnel_line(s32 unused, FxFnLineWork* w, FxFnLineScratch* s);
-static void fx_funnel_helix2(s32 unused, FxFnHelixWork* w, FxFnHelixScratch* s);
-static void fx_funnel_orbs40(s32 unused, FxFn40Work* w, FxFn40Scratch* s);
-static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch* s);
+static void fx_funnel_mesh(void* unused, FxFnWork* w, FxFnScratch* s);
+static void fx_funnel_orbs(void* unused, FxFnWork* w, FxFnScratch* s);
+static void fx_funnel_rings2(void* unused, FxFnRingsWork* w, FxFnRingsScratch* s);
+static void fx_funnel_line(void* unused, FxFnLineWork* w, FxFnLineScratch* s);
+static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s);
+static void fx_funnel_orbs40(void* unused, FxFn40Work* w, FxFn40Scratch* s);
+static void fx_funnel_lattice(void* unused, FxFnLatticeWork* w, FxFnLatticeScratch* s);
 
 /* debris */
 static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count);
@@ -811,7 +1217,7 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count);
  * to b whose width is wa at a and wb at b; *zrange (two floats, [0] the
  * running minimum, [1] the candidate) keeps the smaller value. Returns *zrange.
  */
-static f32 fx_strip_quad(Vec* out, Vec* a, Vec* b, f32* zrange, f32 wa, f32 wb);
+static f32 fx_strip_quad(Vec* out, Vec a, Vec b, f32* zrange, f32 wa, f32 wb);
 static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f32 k);
 static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k);
 

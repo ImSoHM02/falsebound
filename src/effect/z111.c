@@ -15,15 +15,15 @@
 /* @text 0xEF8 fn_28_EF8 (size 0x6FC) */
 /* @text 0x15F4 fn_28_15F4 (size 0x30C) */
 /* @text 0x1900 fn_28_1900 (size 0x3A4) */
-/* @text 0x1CA4 fn_28_1CA4 (size 0x1F4) */
+#include "effect/lib/ring/fx_motes128d_place_r1.inc" /* @text 0x1CA4 */
 /* @text 0x1E98 fn_28_1E98 (size 0x3A8) */
 /* @text 0x2240 fn_28_2240 (size 0x1A4) */
-/* @text 0x23E4 fn_28_23E4 (size 0x304) */
+#include "effect/lib/orb/fx_orbs_draw_a_r2.inc" /* @text 0x23E4 */
 /* @text 0x26E8 fn_28_26E8 (size 0x294) */
-/* @text 0x297C fn_28_297C (size 0x218) */
+#include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x297C */
 /* @text 0x2B94 fn_28_2B94 (size 0x3A8) */
-/* @text 0x2F3C fn_28_2F3C (size 0x19C) */
-/* @text 0x30D8 fn_28_30D8 (size 0x304) */
+#include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x2F3C */
+#include "effect/lib/orb/fx_orbs_draw_a_r1.inc" /* @text 0x30D8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_28_30 (size 0x140) */
+#include "effect/lib/init/fx_collect_targets_2_r4.inc" /* @text 0x30 */

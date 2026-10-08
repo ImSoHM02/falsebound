@@ -14,12 +14,12 @@
 /* @text 0xB00 fn_14_B00 (size 0x21C) */
 /* @text 0xD1C fn_14_D1C (size 0x4BC) */
 /* @text 0x11D8 fn_14_11D8 (size 0x458) */
-/* @text 0x1630 fn_14_1630 (size 0x3A4) */
+#include "effect/lib/sprite/fx_sprites64_draw_r2.inc" /* @text 0x1630 */
 /* @text 0x19D4 fn_14_19D4 (size 0x45C) */
 /* @text 0x1E30 fn_14_1E30 (size 0x4FC) */
 /* @text 0x232C fn_14_232C (size 0x5E8) */
-/* @text 0x2914 fn_14_2914 (size 0x28C) */
-/* @text 0x2BA0 fn_14_2BA0 (size 0x310) */
+#include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2914 */
+#include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2BA0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 fn_14_30 (size 0x160) */

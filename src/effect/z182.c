@@ -17,16 +17,16 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x14D0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1730 */
 /* @text 0x1AAC fn_39_1AAC (size 0xA74) */
-/* @text 0x2520 fn_39_2520 (size 0x22C) */
+#include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x2520 */
 /* @text 0x274C fn_39_274C (size 0x41C) */
-/* @text 0x2B68 fn_39_2B68 (size 0x1CC) */
-/* @text 0x2D34 fn_39_2D34 (size 0x5AC) */
-/* @text 0x32E0 fn_39_32E0 (size 0x258) */
-/* @text 0x3538 fn_39_3538 (size 0x384) */
-/* @text 0x38BC fn_39_38BC (size 0x210) */
-/* @text 0x3ACC fn_39_3ACC (size 0x3A0) */
-/* @text 0x3E6C fn_39_3E6C (size 0x220) */
-/* @text 0x408C fn_39_408C (size 0x32C) */
+#include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x2B68 */
+#include "effect/lib/funnel/fx_fnband_draw_r1.inc" /* @text 0x2D34 */
+#include "effect/lib/prim/fx_line9_place.inc" /* @text 0x32E0 */
+#include "effect/lib/funnel/fx_fnline_draw_n3.inc" /* @text 0x3538 */
+#include "effect/lib/funnel/fx_funnel_helix2_r1.inc" /* @text 0x38BC */
+#include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x3ACC */
+#include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3E6C */
+#include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x408C */
 /* @text 0x43B8 fn_39_43B8 (size 0x630) */
 /* @text 0x49E8 fn_39_49E8 (size 0x388) */
 /* @text 0x4D70 fn_39_4D70 (size 0x314) */

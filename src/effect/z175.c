@@ -15,9 +15,9 @@
 /* @text 0x2AAC fn_169_2AAC (size 0x6C0) */
 /* @text 0x316C fn_169_316C (size 0x374) */
 /* @text 0x34E0 fn_169_34E0 (size 0x6BC) */
-/* @text 0x3B9C fn_169_3B9C (size 0x4A8) */
+#include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3B9C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4044 */
-/* @text 0x4660 fn_169_4660 (size 0x5F4) */
+#include "effect/lib/debris/fx_halos_step.inc" /* @text 0x4660 */
 /* @text 0x4C54 fn_169_4C54 (size 0x408) */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x505C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5888 */

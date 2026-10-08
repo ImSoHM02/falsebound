@@ -4,7 +4,7 @@
  * turn over the 16 steps), where radius0/radius1 are scaled by `amp` and the
  * angle shifted by `phase` on odd frames. Also snapshots the centre.
  */
-static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s)
+static void fx_wave_table(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
     f32 rad;
     s32 j;

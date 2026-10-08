@@ -18,14 +18,14 @@
 /* @text 0x18B4 fn_35_18B4 (size 0xD60) */
 /* @text 0x2614 fn_35_2614 (size 0x394) */
 /* @text 0x29A8 fn_35_29A8 (size 0x3CC) */
-/* @text 0x2D74 fn_35_2D74 (size 0x1C0) */
+#include "effect/lib/ring/fx_rings2x2b_place_n1.inc" /* @text 0x2D74 */
 /* @text 0x2F34 fn_35_2F34 (size 0x4D8) */
 /* @text 0x340C fn_35_340C (size 0x428) */
 /* @text 0x3834 fn_35_3834 (size 0x594) */
-/* @text 0x3DC8 fn_35_3DC8 (size 0x254) */
-/* @text 0x401C fn_35_401C (size 0x314) */
+#include "effect/lib/orb/fx_helix64b_place_n1.inc" /* @text 0x3DC8 */
+#include "effect/lib/orb/fx_helix64b_draw_r5.inc" /* @text 0x401C */
 /* @text 0x4330 fn_35_4330 (size 0x1C4) */
-/* @text 0x44F4 fn_35_44F4 (size 0x30C) */
+#include "effect/lib/ring/fx_halo33_draw_r7.inc" /* @text 0x44F4 */
 /* @text 0x4800 fn_35_4800 (size 0x464) */
 /* @text 0x4C64 fn_35_4C64 (size 0x3A0) */
 /* @text 0x5004 fn_35_5004 (size 0x280) */
@@ -34,4 +34,4 @@
 /* @text 0x5858 fn_35_5858 (size 0x3C8) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
-/* @text 0x38 fn_35_38 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */

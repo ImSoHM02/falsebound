@@ -10,18 +10,18 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x160 _unresolved (size 0x350) */
-/* @text 0x4B0 fn_26_4B0 (size 0x380) */
+#include "effect/lib/init/fx_dual128_init_p1.inc" /* @text 0x4B0 */
 /* @text 0x830 fn_26_830 (size 0x5F8) */
 /* @text 0xE28 fn_26_E28 (size 0x64C) */
 /* @text 0x1474 fn_26_1474 (size 0x334) */
 /* @text 0x17A8 fn_26_17A8 (size 0x3BC) */
 /* @text 0x1B64 fn_26_1B64 (size 0x49C) */
 /* @text 0x2000 fn_26_2000 (size 0x570) */
-/* @text 0x2570 fn_26_2570 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2570 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x27A0 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2948 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2CE0 */
 #include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x2E5C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_26_30 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets_r1.inc" /* @text 0x30 */

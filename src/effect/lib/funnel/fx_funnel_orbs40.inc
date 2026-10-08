@@ -6,7 +6,7 @@
  * sine wobble. The alpha ramps like in fx_funnel_orbs; `flicker` makes odd
  * frames enlarge the scale by 1.2 and dim the alpha to 0.7.
  */
-static void fx_funnel_orbs40(s32 unused, FxFn40Work* w, FxFn40Scratch* s)
+static void fx_funnel_orbs40(void* unused, FxFn40Work* w, FxFn40Scratch* s)
 {
     s32 a;
     s32 b;
@@ -42,7 +42,7 @@ static void fx_funnel_orbs40(s32 unused, FxFn40Work* w, FxFn40Scratch* s)
         rad = w->kr * fn_800A99F4(r);
         sy = rad * fn_800A99F4(a + 0x4000);
         sx = rad * fn_800A99F4(a);
-        wob = fabs(w->kw * fn_800A99F4(c));
+        wob = __fabs(w->kw * fn_800A99F4(c));
         s->scale[e] = w->kh0 + fn_800A99F4(r) * (w->kh1 + wob);
         s->pos2[e].x = sx * fn_800A99F4(b);
         s->pos2[e].y = sy;

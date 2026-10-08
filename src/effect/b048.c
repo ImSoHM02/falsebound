@@ -15,20 +15,20 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1274 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x14D4 */
 /* @text 0x1850 fn_94_1850 (size 0xFDC) */
-/* @text 0x282C fn_94_282C (size 0x3F4) */
-/* @text 0x2C20 fn_94_2C20 (size 0x384) */
-/* @text 0x2FA4 fn_94_2FA4 (size 0x1C0) */
-/* @text 0x3164 fn_94_3164 (size 0x420) */
+#include "effect/lib/funnel/fx_orbit64c_place_r2.inc" /* @text 0x282C */
+#include "effect/lib/funnel/fx_orbit64c_draw_r3.inc" /* @text 0x2C20 */
+#include "effect/lib/ring/fx_band2c_place.inc" /* @text 0x2FA4 */
+#include "effect/lib/ring/fx_band2_draw_r1.inc" /* @text 0x3164 */
 /* @text 0x3584 fn_94_3584 (size 0x428) */
 /* @text 0x39AC fn_94_39AC (size 0x554) */
-/* @text 0x3F00 fn_94_3F00 (size 0x254) */
-/* @text 0x4154 fn_94_4154 (size 0x314) */
-/* @text 0x4468 fn_94_4468 (size 0x1C4) */
-/* @text 0x462C fn_94_462C (size 0x30C) */
+#include "effect/lib/ring/fx_sphere64_place.inc" /* @text 0x3F00 */
+#include "effect/lib/orb/fx_helix64b_draw_r3.inc" /* @text 0x4154 */
+#include "effect/lib/ring/fx_halo33b_place.inc" /* @text 0x4468 */
+#include "effect/lib/ring/fx_halo33_draw_r3.inc" /* @text 0x462C */
 /* @text 0x4938 fn_94_4938 (size 0x464) */
 /* @text 0x4D9C fn_94_4D9C (size 0x3A0) */
-/* @text 0x513C fn_94_513C (size 0x2A0) */
-/* @text 0x53DC fn_94_53DC (size 0x424) */
+#include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x513C */
+#include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x53DC */
 /* @text 0x5800 fn_94_5800 (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

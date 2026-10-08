@@ -17,8 +17,8 @@
 /* @text 0x18CC fn_97_18CC (size 0x550) */
 /* @text 0x1E1C fn_97_1E1C (size 0x2DC) */
 /* @text 0x20F8 fn_97_20F8 (size 0x2F4) */
-/* @text 0x23EC fn_97_23EC (size 0x1F4) */
-/* @text 0x25E0 fn_97_25E0 (size 0x30C) */
+#include "effect/lib/ring/fx_motes128d_place.inc" /* @text 0x23EC */
+#include "effect/lib/sprite/fx_sparks128_draw_r2.inc" /* @text 0x25E0 */
 /* @text 0x28EC fn_97_28EC (size 0x324) */
 /* @text 0x2C10 fn_97_2C10 (size 0x450) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

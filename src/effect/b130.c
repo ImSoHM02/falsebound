@@ -16,16 +16,16 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x13C8 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1628 */
 /* @text 0x19A4 fn_132_19A4 (size 0xB9C) */
-/* @text 0x2540 fn_132_2540 (size 0x22C) */
+#include "effect/lib/funnel/fx_funnel_rings2_r2.inc" /* @text 0x2540 */
 /* @text 0x276C fn_132_276C (size 0x48C) */
-/* @text 0x2BF8 fn_132_2BF8 (size 0x1CC) */
+#include "effect/lib/ring/fx_lattice9_place.inc" /* @text 0x2BF8 */
 /* @text 0x2DC4 fn_132_2DC4 (size 0x590) */
-/* @text 0x3354 fn_132_3354 (size 0x258) */
-/* @text 0x35AC fn_132_35AC (size 0x34C) */
-/* @text 0x38F8 fn_132_38F8 (size 0x230) */
+#include "effect/lib/funnel/fx_funnel_line_r2.inc" /* @text 0x3354 */
+#include "effect/lib/funnel/fx_fnline_draw_n1.inc" /* @text 0x35AC */
+#include "effect/lib/ring/fx_shells2_place_r1.inc" /* @text 0x38F8 */
 /* @text 0x3B28 fn_132_3B28 (size 0x3CC) */
-/* @text 0x3EF4 fn_132_3EF4 (size 0x220) */
-/* @text 0x4114 fn_132_4114 (size 0x32C) */
+#include "effect/lib/funnel/fx_funnel_lattice_r2.inc" /* @text 0x3EF4 */
+#include "effect/lib/funnel/fx_lattice5_draw_r3.inc" /* @text 0x4114 */
 /* @text 0x4440 fn_132_4440 (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

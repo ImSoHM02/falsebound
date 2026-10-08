@@ -9,14 +9,14 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3CC fn_81_3CC (size 0x380) */
+#include "effect/lib/init/fx_dual128_init_p2.inc" /* @text 0x3CC */
 /* @text 0x74C fn_81_74C (size 0x548) */
 /* @text 0xC94 fn_81_C94 (size 0x448) */
 /* @text 0x10DC fn_81_10DC (size 0x334) */
 /* @text 0x1410 fn_81_1410 (size 0x4B4) */
 /* @text 0x18C4 fn_81_18C4 (size 0x444) */
 /* @text 0x1D08 fn_81_1D08 (size 0x868) */
-/* @text 0x2570 fn_81_2570 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2570 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x27A0 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2948 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2CE0 */

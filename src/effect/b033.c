@@ -10,13 +10,13 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x36C fn_83_36C (size 0x5CC) */
-/* @text 0x938 fn_83_938 (size 0x380) */
+#include "effect/lib/init/fx_dual128_init_p3.inc" /* @text 0x938 */
 /* @text 0xCB8 fn_83_CB8 (size 0x580) */
-/* @text 0x1238 fn_83_1238 (size 0x390) */
-/* @text 0x15C8 fn_83_15C8 (size 0x3A4) */
+#include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1238 */
+#include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x15C8 */
 /* @text 0x196C fn_83_196C (size 0x494) */
 /* @text 0x1E00 fn_83_1E00 (size 0x4B8) */
-/* @text 0x22B8 fn_83_22B8 (size 0x230) */
+#include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x22B8 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x24E8 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2690 */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x2A28 */

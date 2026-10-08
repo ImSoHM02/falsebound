@@ -17,8 +17,8 @@
 /* @text 0x1FA0 fn_130_1FA0 (size 0x260) */
 /* @text 0x2200 fn_130_2200 (size 0x364) */
 /* @text 0x2564 fn_130_2564 (size 0x218) */
-/* @text 0x277C fn_130_277C (size 0x3C8) */
-/* @text 0x2B44 fn_130_2B44 (size 0x220) */
+#include "effect/lib/ring/fx_pairs128_draw_r8.inc" /* @text 0x277C */
+#include "effect/lib/ring/fx_motes96_place_r1.inc" /* @text 0x2B44 */
 /* @text 0x2D64 fn_130_2D64 (size 0x6E4) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */

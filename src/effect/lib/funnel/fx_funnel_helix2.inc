@@ -5,7 +5,7 @@
  * steps per point (continuing from the previous helix); its alpha is alpha *
  * fade[j] / 16384.
  */
-static void fx_funnel_helix2(s32 unused, FxFnHelixWork* w, FxFnHelixScratch* s)
+static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s)
 {
     s32 spin;
     s32 a1;

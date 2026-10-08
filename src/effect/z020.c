@@ -18,18 +18,18 @@
 /* @text 0x2058 fn_10_2058 (size 0x1074) */
 /* @text 0x30CC fn_10_30CC (size 0x2A8) */
 /* @text 0x3374 fn_10_3374 (size 0x560) */
-/* @text 0x38D4 fn_10_38D4 (size 0x328) */
+#include "effect/lib/orb/fx_model8_mtx_r5.inc" /* @text 0x38D4 */
 /* @text 0x3BFC fn_10_3BFC (size 0x33C) */
 /* @text 0x3F38 fn_10_3F38 (size 0x3CC) */
 /* @text 0x4304 fn_10_4304 (size 0x39C) */
-/* @text 0x46A0 fn_10_46A0 (size 0x15C) */
+#include "effect/lib/ring/fx_rings2_pair_place.inc" /* @text 0x46A0 */
 /* @text 0x47FC fn_10_47FC (size 0x43C) */
 /* @text 0x4C38 fn_10_4C38 (size 0x2D0) */
 /* @text 0x4F08 fn_10_4F08 (size 0x6EC) */
 /* @text 0x55F4 fn_10_55F4 (size 0x74C) */
 /* @text 0x5D40 fn_10_5D40 (size 0x2EC) */
 /* @text 0x602C fn_10_602C (size 0x464) */
-/* @text 0x6490 fn_10_6490 (size 0x1F4) */
+#include "effect/lib/ring/fx_sphere32_place_r2.inc" /* @text 0x6490 */
 /* @text 0x6684 fn_10_6684 (size 0x394) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */

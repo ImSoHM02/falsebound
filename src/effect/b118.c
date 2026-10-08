@@ -9,19 +9,19 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3B4 fn_121_3B4 (size 0x610) */
+#include "effect/lib/swirl/fx_swirl_init_p3.inc" /* @text 0x3B4 */
 /* @text 0x9C4 fn_121_9C4 (size 0x290) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xC54 */
-/* @text 0xDF0 fn_121_DF0 (size 0x388) */
-/* @text 0x1178 fn_121_1178 (size 0xB24) */
-/* @text 0x1C9C fn_121_1C9C (size 0x214) */
-/* @text 0x1EB0 fn_121_1EB0 (size 0x7A4) */
-/* @text 0x2654 fn_121_2654 (size 0x1A4) */
-/* @text 0x27F8 fn_121_27F8 (size 0x40C) */
-/* @text 0x2C04 fn_121_2C04 (size 0x244) */
-/* @text 0x2E48 fn_121_2E48 (size 0x3FC) */
-/* @text 0x3244 fn_121_3244 (size 0x198) */
-/* @text 0x33DC fn_121_33DC (size 0x3D8) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xDF0 */
+#include "effect/lib/swirl/fx_swirl_update.inc" /* @text 0x1178 */
+#include "effect/lib/swirl/fx_swirl_cyl_place.inc" /* @text 0x1C9C */
+#include "effect/lib/swirl/fx_swirl_cyl_draw.inc" /* @text 0x1EB0 */
+#include "effect/lib/swirl/fx_swirl_b_place.inc" /* @text 0x2654 */
+#include "effect/lib/swirl/fx_swirl_b_draw.inc" /* @text 0x27F8 */
+#include "effect/lib/swirl/fx_swirl_c_place.inc" /* @text 0x2C04 */
+#include "effect/lib/swirl/fx_swirl_c_draw.inc" /* @text 0x2E48 */
+#include "effect/lib/swirl/fx_swirl_a_place.inc" /* @text 0x3244 */
+#include "effect/lib/swirl/fx_swirl_a_draw.inc" /* @text 0x33DC */
 /* @text 0x37B4 fn_121_37B4 (size 0x190) */
 /* @text 0x3944 fn_121_3944 (size 0x1F4) */
 /* @text 0x3B38 fn_121_3B38 (size 0x3D4) */

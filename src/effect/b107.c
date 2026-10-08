@@ -18,7 +18,7 @@
 /* @text 0x281C fn_115_281C (size 0x260) */
 /* @text 0x2A7C fn_115_2A7C (size 0x378) */
 /* @text 0x2DF4 fn_115_2DF4 (size 0x180) */
-/* @text 0x2F74 fn_115_2F74 (size 0x30C) */
+#include "effect/lib/sprite/fx_sparks128_draw_r3.inc" /* @text 0x2F74 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x620) */

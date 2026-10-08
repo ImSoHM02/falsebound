@@ -18,7 +18,7 @@
 /* @text 0x3CC0 fn_181_3CC0 (size 0x5AC) */
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x426C */
 #include "effect/lib/strip/fx_strips_step.inc" /* @text 0x4A3C */
-/* @text 0x4F58 fn_181_4F58 (size 0x4A8) */
+#include "effect/lib/ring/fx_loops_step.inc" /* @text 0x4F58 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x928) */

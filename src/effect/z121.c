@@ -10,18 +10,18 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x160 _unresolved (size 0x384) */
-/* @text 0x4E4 fn_29_4E4 (size 0x1F8) */
+#include "effect/lib/init/fx_ten_init.inc" /* @text 0x4E4 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x6DC */
-/* @text 0x878 fn_29_878 (size 0x388) */
+#include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0x878 */
 /* @text 0xC00 fn_29_C00 (size 0x8A0) */
 /* @text 0x14A0 fn_29_14A0 (size 0x92C) */
 /* @text 0x1DCC fn_29_1DCC (size 0x480) */
 /* @text 0x224C fn_29_224C (size 0x858) */
 /* @text 0x2AA4 fn_29_2AA4 (size 0x2CC) */
 /* @text 0x2D70 fn_29_2D70 (size 0x350) */
-/* @text 0x30C0 fn_29_30C0 (size 0x2A0) */
+#include "effect/lib/ring/fx_cyls16_place_r2.inc" /* @text 0x30C0 */
 /* @text 0x3360 fn_29_3360 (size 0x2B4) */
-/* @text 0x3614 fn_29_3614 (size 0x1B0) */
+#include "effect/lib/ring/fx_pairs160_place_r3.inc" /* @text 0x3614 */
 /* @text 0x37C4 fn_29_37C4 (size 0x4D8) */
 /* @text 0x3C9C fn_29_3C9C (size 0x2CC) */
 /* @text 0x3F68 fn_29_3F68 (size 0x348) */

@@ -5,7 +5,7 @@
  * points per radius (angle step 0x1000, shifted by ph and scaled by phamp on
  * odd frames). The two alpha values fade out once t reaches 0x3000.
  */
-static void fx_wave_rings16(s32 unused, FxWaveWork* w, FxWaveScratch* s)
+static void fx_wave_rings16(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
     f32 amp;
     s32 e;

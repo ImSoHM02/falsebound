@@ -13,17 +13,17 @@
 /* @text 0x8D0 fn_102_8D0 (size 0x5D8) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xEA8 */
 /* @text 0x1108 fn_102_1108 (size 0x4A4) */
-/* @text 0x15AC fn_102_15AC (size 0x36C) */
+#include "effect/lib/ring/fx_motes128_place.inc" /* @text 0x15AC */
 /* @text 0x1918 fn_102_1918 (size 0x578) */
-/* @text 0x1E90 fn_102_1E90 (size 0x27C) */
+#include "effect/lib/ring/fx_motes48_place.inc" /* @text 0x1E90 */
 /* @text 0x210C fn_102_210C (size 0x50C) */
 /* @text 0x2618 fn_102_2618 (size 0x498) */
 /* @text 0x2AB0 fn_102_2AB0 (size 0x3E8) */
 /* @text 0x2E98 fn_102_2E98 (size 0x564) */
-/* @text 0x33FC fn_102_33FC (size 0x258) */
+#include "effect/lib/ring/fx_rings6_place.inc" /* @text 0x33FC */
 /* @text 0x3654 fn_102_3654 (size 0x500) */
-/* @text 0x3B54 fn_102_3B54 (size 0x1E8) */
-/* @text 0x3D3C fn_102_3D3C (size 0x310) */
+#include "effect/lib/part/fx_swarm96_place.inc" /* @text 0x3B54 */
+#include "effect/lib/ring/fx_strips96_draw.inc" /* @text 0x3D3C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
 /* @text 0x48 _unresolved (size 0x45C) */

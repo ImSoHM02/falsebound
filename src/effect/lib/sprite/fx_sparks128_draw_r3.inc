@@ -1,0 +1,100 @@
+/* Retargeted from fx_sparks128_draw (same code at other offsets and constants). */
+/*
+ * Draws the 128 glow sprites of a spark swarm while their progress is inside (0, 0x4000): every spark is a square of
+ * its stored glow size turned by an angle that depends on its number (modulo 3), its index and the spin * frame
+ * base, in the work colour with the spark's alpha, and sorted by its depth minus the glow size.
+ */
+typedef struct FxSparks128Work_fxsparks128drawr3 {
+    /* 0x000 */ u8 pad0[0x4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0xA0];
+    /* 0x0A8 */ s32 frame;
+    /* 0x0AC */ u8 padAC[0x1710];
+    /* 0x17BC */ s32 prog[128];
+    /* 0x19BC */ u8 pad19BC[0x10C];
+    /* 0x1AC8 */ s32 spin;
+    /* 0x1ACC */ u8 pad1ACC[0xC];
+    /* 0x1AD8 */ u8 col[3];
+} FxSparks128Work_fxsparks128drawr3;
+
+typedef struct FxSparks128Scratch_fxsparks128drawr3 {
+    /* 0x000 */ u8 pad0[0x2A20];
+    /* 0x2A20 */ Vec pts[128];
+    /* 0x3020 */ f32 size[128];
+    /* 0x3220 */ u8 alpha[128];
+} FxSparks128Scratch_fxsparks128drawr3;
+
+static void fx_sparks128_draw_r3(FxWaveHost230* host, FxSparks128Work_fxsparks128drawr3* w, FxSparks128Scratch_fxsparks128drawr3* s)
+{
+    FxQuad1C q;
+    GfxPrim dead;
+    GfxOT* ot;
+    f32 zr;
+    Vec c;
+    Vec tmp;
+    f32 sz;
+    f32 sn;
+    f32 cs;
+    s32 base;
+    s32 seed;
+    s32 i;
+    s32 t;
+
+    base = w->spin;
+    ot = fn_800A1998();
+    base = base * w->frame;
+    q.hdr.flags = 0x806;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x70;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009F914(&q.hdr, w->tex, 0);
+    q.v[0].uv.u = 0.0f;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = 1.0f;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = 1.0f;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = 0.0f;
+    q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    seed = 0;
+    for (i = 0; i < 128; i++) {
+        if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
+            q.color.r = w->col[0];
+            q.color.g = w->col[1];
+            q.color.b = w->col[2];
+            q.color.a = s->alpha[i];
+            t = seed + ((i % 3) * 0x850 + base);
+            fn_800A2768(&s->pts[i], host->view, &tmp, &zr);
+            sz = s->size[i];
+            c = tmp;
+            sn = sz * fn_800A99F4(t - 0x2000);
+            cs = sz * fn_800A99F4(t + 0x2000);
+            q.v[0].pos = c;
+            q.v[1].pos = c;
+            q.v[2].pos = c;
+            q.v[3].pos = c;
+            q.v[0].pos.x += sn;
+            q.v[0].pos.y += cs;
+            q.v[1].pos.x -= cs;
+            q.v[1].pos.y += sn;
+            q.v[2].pos.x -= sn;
+            q.v[2].pos.y -= cs;
+            q.v[3].pos.x += cs;
+            q.v[3].pos.y -= sn;
+            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (zr - s->size[i])));
+        }
+        seed += 0x1850;
+    }
+}

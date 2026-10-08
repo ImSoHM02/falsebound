@@ -14,20 +14,20 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF4C */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x11AC */
 /* @text 0x1528 fn_84_1528 (size 0xB88) */
-/* @text 0x20B0 fn_84_20B0 (size 0x2DC) */
+#include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x20B0 */
 /* @text 0x238C fn_84_238C (size 0x5A8) */
-/* @text 0x2934 fn_84_2934 (size 0x328) */
-/* @text 0x2C5C fn_84_2C5C (size 0x370) */
-/* @text 0x2FCC fn_84_2FCC (size 0x248) */
-/* @text 0x3214 fn_84_3214 (size 0x42C) */
-/* @text 0x3640 fn_84_3640 (size 0x454) */
-/* @text 0x3A94 fn_84_3A94 (size 0x3BC) */
-/* @text 0x3E50 fn_84_3E50 (size 0x20C) */
-/* @text 0x405C fn_84_405C (size 0x314) */
+#include "effect/lib/orb/fx_model8_mtx.inc" /* @text 0x2934 */
+#include "effect/lib/orb/fx_model8_draw.inc" /* @text 0x2C5C */
+#include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x2FCC */
+#include "effect/lib/part/fx_swarm128_draw.inc" /* @text 0x3214 */
+#include "effect/lib/funnel/fx_orbit64b_place.inc" /* @text 0x3640 */
+#include "effect/lib/funnel/fx_orbit64b_draw.inc" /* @text 0x3A94 */
+#include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E50 */
+#include "effect/lib/orb/fx_helix64_draw.inc" /* @text 0x405C */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4370 */
 /* @text 0x44C0 fn_84_44C0 (size 0x3C0) */
-/* @text 0x4880 fn_84_4880 (size 0x26C) */
-/* @text 0x4AEC fn_84_4AEC (size 0x42C) */
+#include "effect/lib/part/fx_swarm128b_place.inc" /* @text 0x4880 */
+#include "effect/lib/part/fx_swarm128_draw_r3.inc" /* @text 0x4AEC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3D8) */

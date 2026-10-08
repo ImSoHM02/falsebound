@@ -17,15 +17,15 @@
 /* @text 0x263C fn_69_263C (size 0x2D4) */
 /* @text 0x2910 fn_69_2910 (size 0x76C) */
 /* @text 0x307C fn_69_307C (size 0x3EC) */
-/* @text 0x3468 fn_69_3468 (size 0x384) */
-/* @text 0x37EC fn_69_37EC (size 0x1C0) */
+#include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3468 */
+#include "effect/lib/ring/fx_rings2x2b_place.inc" /* @text 0x37EC */
 /* @text 0x39AC fn_69_39AC (size 0x46C) */
-/* @text 0x3E18 fn_69_3E18 (size 0x254) */
-/* @text 0x406C fn_69_406C (size 0x314) */
-/* @text 0x4380 fn_69_4380 (size 0x1C4) */
-/* @text 0x4544 fn_69_4544 (size 0x30C) */
+#include "effect/lib/orb/fx_helix64b_place_r1.inc" /* @text 0x3E18 */
+#include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x406C */
+#include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4380 */
+#include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x4544 */
 /* @text 0x4850 fn_69_4850 (size 0x26C) */
-/* @text 0x4ABC fn_69_4ABC (size 0x42C) */
+#include "effect/lib/part/fx_swarm128_draw_r1.inc" /* @text 0x4ABC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3C8) */

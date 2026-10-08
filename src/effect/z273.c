@@ -23,4 +23,4 @@
 /* @text 0x2784 fn_46_2784 (size 0x3BC) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_46_30 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets_r3.inc" /* @text 0x30 */

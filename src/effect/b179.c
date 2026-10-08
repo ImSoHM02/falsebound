@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3B0 fn_162_3B0 (size 0xA0) */
+#include "effect/lib/init/fx_fade_init.inc" /* @text 0x3B0 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x450 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x5EC */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x84C */
@@ -17,7 +17,7 @@
 /* @text 0x1774 fn_162_1774 (size 0x71C) */
 /* @text 0x1E90 fn_162_1E90 (size 0x368) */
 /* @text 0x21F8 fn_162_21F8 (size 0x57C) */
-/* @text 0x2774 fn_162_2774 (size 0x1F4) */
+#include "effect/lib/ring/fx_sphere32_place_r1.inc" /* @text 0x2774 */
 /* @text 0x2968 fn_162_2968 (size 0x388) */
 /* @text 0x2CF0 fn_162_2CF0 (size 0x218) */
 /* @text 0x2F08 fn_162_2F08 (size 0x2F8) */

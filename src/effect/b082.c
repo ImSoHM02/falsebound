@@ -14,20 +14,20 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x109C */
 /* @text 0x12FC fn_98_12FC (size 0x3A4) */
 /* @text 0x16A0 fn_98_16A0 (size 0xFDC) */
-/* @text 0x267C fn_98_267C (size 0x3F4) */
-/* @text 0x2A70 fn_98_2A70 (size 0x384) */
-/* @text 0x2DF4 fn_98_2DF4 (size 0x1C0) */
-/* @text 0x2FB4 fn_98_2FB4 (size 0x420) */
+#include "effect/lib/funnel/fx_orbit64c_place_r2.inc" /* @text 0x267C */
+#include "effect/lib/funnel/fx_orbit64c_draw_r3.inc" /* @text 0x2A70 */
+#include "effect/lib/ring/fx_band2c_place.inc" /* @text 0x2DF4 */
+#include "effect/lib/ring/fx_band2_draw_r1.inc" /* @text 0x2FB4 */
 /* @text 0x33D4 fn_98_33D4 (size 0x428) */
 /* @text 0x37FC fn_98_37FC (size 0x554) */
-/* @text 0x3D50 fn_98_3D50 (size 0x254) */
-/* @text 0x3FA4 fn_98_3FA4 (size 0x314) */
-/* @text 0x42B8 fn_98_42B8 (size 0x1C4) */
-/* @text 0x447C fn_98_447C (size 0x30C) */
+#include "effect/lib/ring/fx_sphere64_place.inc" /* @text 0x3D50 */
+#include "effect/lib/orb/fx_helix64b_draw_r3.inc" /* @text 0x3FA4 */
+#include "effect/lib/ring/fx_halo33b_place.inc" /* @text 0x42B8 */
+#include "effect/lib/ring/fx_halo33_draw_r3.inc" /* @text 0x447C */
 /* @text 0x4788 fn_98_4788 (size 0x464) */
 /* @text 0x4BEC fn_98_4BEC (size 0x3A0) */
-/* @text 0x4F8C fn_98_4F8C (size 0x2A0) */
-/* @text 0x522C fn_98_522C (size 0x424) */
+#include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x4F8C */
+#include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x522C */
 /* @text 0x5650 fn_98_5650 (size 0x5EC) */
 /* @text 0x5C3C fn_98_5C3C (size 0x298) */
 /* @text 0x5ED4 fn_98_5ED4 (size 0x784) */

@@ -14,20 +14,20 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x10B0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1310 */
 /* @text 0x168C fn_77_168C (size 0xC3C) */
-/* @text 0x22C8 fn_77_22C8 (size 0x2DC) */
+#include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x22C8 */
 /* @text 0x25A4 fn_77_25A4 (size 0x598) */
-/* @text 0x2B3C fn_77_2B3C (size 0x328) */
-/* @text 0x2E64 fn_77_2E64 (size 0x368) */
-/* @text 0x31CC fn_77_31CC (size 0x248) */
-/* @text 0x3414 fn_77_3414 (size 0x42C) */
-/* @text 0x3840 fn_77_3840 (size 0x454) */
+#include "effect/lib/orb/fx_model8_mtx_r3.inc" /* @text 0x2B3C */
+#include "effect/lib/funnel/fx_fnscreen_draw_r2.inc" /* @text 0x2E64 */
+#include "effect/lib/part/fx_swarm128_place_r1.inc" /* @text 0x31CC */
+#include "effect/lib/part/fx_swarm128_draw_r2.inc" /* @text 0x3414 */
+#include "effect/lib/funnel/fx_orbit64b_place_r2.inc" /* @text 0x3840 */
 /* @text 0x3C94 fn_77_3C94 (size 0x39C) */
-/* @text 0x4030 fn_77_4030 (size 0x20C) */
+#include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x4030 */
 /* @text 0x423C fn_77_423C (size 0x2F8) */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4534 */
 /* @text 0x4684 fn_77_4684 (size 0x384) */
 /* @text 0x4A08 fn_77_4A08 (size 0x2B4) */
-/* @text 0x4CBC fn_77_4CBC (size 0x30C) */
+#include "effect/lib/sprite/fx_sparks128_draw.inc" /* @text 0x4CBC */
 /* @text 0x4FC8 fn_77_4FC8 (size 0x420) */
 /* @text 0x53E8 fn_77_53E8 (size 0x2B0) */
 /* @text 0x5698 fn_77_5698 (size 0x3CC) */

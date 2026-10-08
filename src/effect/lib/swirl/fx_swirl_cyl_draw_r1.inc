@@ -1,0 +1,205 @@
+/* Retargeted from fx_swirl_cyl_draw (same code at other offsets and constants). */
+/*
+ * Draws the two cylinders of the swirl (fx_swirl_cyl_place) once the phase is above 0: 32 x 12 quads of the
+ * outer cylinder, textured with the scrolling texture and coloured top (A) to bottom (B) with the first and
+ * last ring fading out; then the same quads again sampling the screen copy (the coordinates come from the
+ * inner cylinder), tinted grey-blue. The deepest depth drawn is kept in zmax.
+ */
+typedef struct FxSwirlWork_fxswirlcyldrawr1 {
+    /* 0x000 */ GameTexBuf* tex0;
+    /* 0x004 */ u8 pad4[0xC];
+    /* 0x010 */ s32 k20;
+    /* 0x014 */ u8 pad14[0x24];
+    /* 0x038 */ f32 zmax;
+    /* 0x03C */ f32 zoff;
+    /* 0x040 */ u8 pad40[0x4];
+    /* 0x044 */ s32 phase;
+    /* 0x048 */ u8 pad48[0x18];
+    /* 0x060 */ s16 su;
+    /* 0x062 */ s16 sv;
+    /* 0x064 */ s16 tw;
+    /* 0x066 */ s16 th;
+    /* 0x068 */ s16 du;
+    /* 0x06A */ s16 dv;
+    /* 0x06C */ u8 cA[4];
+    /* 0x070 */ u8 cB[4];
+} FxSwirlWork_fxswirlcyldrawr1;
+
+typedef struct FxSwirlScratch_fxswirlcyldrawr1 {
+    /* 0x000 */ u8 pad0[0x38];
+    /* 0x038 */ Vec cylA[17][13];
+    /* 0xA94 */ Vec cylB[17][13];
+} FxSwirlScratch_fxswirlcyldrawr1;
+
+static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1* w, FxSwirlScratch_fxswirlcyldrawr1* s)
+{
+    FxQuadT qa;
+    FxQuadT qb;
+    Vec pts[4];
+    f32 depth;
+    GfxOT* ot;
+    s32 j;
+    s32 k;
+    s32 tsu;
+    s32 tsv;
+    s32 fr;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+    u8 aa;
+
+    fr = w->k20;
+    ot = fn_800A1998();
+    tsu = (s16)(w->su * fr);
+    tsv = (s16)(w->sv * fr);
+    qa.q.hdr.flags = 0x886;
+    qa.q.hdr.count_m1 = 3;
+    qa.q.hdr.tag = 0x78;
+    qa.q.hdr.tex_layers = 0;
+    qa.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    qa.q.hdr.next = NULL;
+    fn_8009FAD4(&qa.q.hdr, 1);
+    qb.q.hdr.flags = 0x886;
+    qb.q.hdr.count_m1 = 3;
+    qb.q.hdr.tag = 0x78;
+    qb.q.hdr.tex_layers = 0;
+    qb.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    qb.q.hdr.next = NULL;
+    fn_8009FAD4(&qb.q.hdr, 1);
+    fn_8009F914(&qa.q.hdr, w->tex0, 0);
+    qa.q.v[0].uv.u = 0.0f;
+    qa.q.v[0].uv.v = 0.0f;
+    qa.q.v[1].uv.u = 1.0f;
+    qa.q.v[1].uv.v = 0.0f;
+    qa.q.v[2].uv.u = 1.0f;
+    qa.q.v[2].uv.v = 1.0f;
+    qa.q.v[3].uv.u = 0.0f;
+    qa.q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&qa.q.hdr, 1);
+    fx_quad_texture(&qb.q, w->tex0, 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fn_8009FB34(&qa.q.hdr, 0x40000);
+    fn_8009FB34(&qb.q.hdr, 0x40000);
+    if (w->phase > 0) {
+        for (j = 0; j < 16; j++) {
+            c = j * w->dv - tsv;
+            if (j == 0) {
+                qa.q.v[0].color.r = w->cA[0];
+                qa.q.v[0].color.g = w->cA[1];
+                qa.q.v[0].color.b = w->cA[2];
+                qa.q.v[0].color.a = 0;
+                qa.q.v[1].color.r = w->cA[0];
+                qa.q.v[1].color.g = w->cA[1];
+                qa.q.v[1].color.b = w->cA[2];
+                qa.q.v[1].color.a = 0;
+                qa.q.v[2].color.r = w->cB[0];
+                qa.q.v[2].color.g = w->cB[1];
+                qa.q.v[2].color.b = w->cB[2];
+                qa.q.v[2].color.a = w->cB[3];
+                qa.q.v[3].color.r = w->cB[0];
+                qa.q.v[3].color.g = w->cB[1];
+                qa.q.v[3].color.b = w->cB[2];
+                qa.q.v[3].color.a = w->cB[3];
+                aa = 0;
+            } else if (j + 1 == 0x10) {
+                qa.q.v[0].color.r = w->cA[0];
+                qa.q.v[0].color.g = w->cA[1];
+                qa.q.v[0].color.b = w->cA[2];
+                qa.q.v[0].color.a = w->cA[3];
+                qa.q.v[1].color.r = w->cA[0];
+                qa.q.v[1].color.g = w->cA[1];
+                qa.q.v[1].color.b = w->cA[2];
+                qa.q.v[1].color.a = w->cA[3];
+                qa.q.v[2].color.r = w->cB[0];
+                qa.q.v[2].color.g = w->cB[1];
+                qa.q.v[2].color.b = w->cB[2];
+                qa.q.v[2].color.a = 0;
+                qa.q.v[3].color.r = w->cB[0];
+                qa.q.v[3].color.g = w->cB[1];
+                qa.q.v[3].color.b = w->cB[2];
+                qa.q.v[3].color.a = 0;
+                aa = 1;
+            } else {
+                qa.q.v[0].color.r = w->cA[0];
+                qa.q.v[0].color.g = w->cA[1];
+                qa.q.v[0].color.b = w->cA[2];
+                qa.q.v[0].color.a = w->cA[3];
+                qa.q.v[1].color.r = w->cA[0];
+                qa.q.v[1].color.g = w->cA[1];
+                qa.q.v[1].color.b = w->cA[2];
+                qa.q.v[1].color.a = w->cA[3];
+                qa.q.v[2].color.r = w->cB[0];
+                qa.q.v[2].color.g = w->cB[1];
+                qa.q.v[2].color.b = w->cB[2];
+                qa.q.v[2].color.a = w->cB[3];
+                qa.q.v[3].color.r = w->cB[0];
+                qa.q.v[3].color.g = w->cB[1];
+                qa.q.v[3].color.b = w->cB[2];
+                qa.q.v[3].color.a = w->cB[3];
+                aa = 2;
+            }
+            qb.q.v[0].color.r = 0x80;
+            qb.q.v[0].color.g = 0x90;
+            qb.q.v[0].color.b = 0xA0;
+            qb.q.v[1].color.r = 0x80;
+            qb.q.v[1].color.g = 0x90;
+            qb.q.v[1].color.b = 0xA0;
+            qb.q.v[2].color.r = 0x80;
+            qb.q.v[2].color.g = 0x90;
+            qb.q.v[2].color.b = 0xA0;
+            qb.q.v[3].color.r = 0x80;
+            qb.q.v[3].color.g = 0x90;
+            qb.q.v[3].color.b = 0xA0;
+            if (aa == 0) {
+                qb.q.v[0].color.a = 0;
+                qb.q.v[1].color.a = 0;
+                qb.q.v[2].color.a = 0x60;
+                qb.q.v[3].color.a = 0x60;
+            } else if (aa == 1) {
+                qb.q.v[0].color.a = 0x60;
+                qb.q.v[1].color.a = 0x60;
+                qb.q.v[2].color.a = 0;
+                qb.q.v[3].color.a = 0;
+            } else {
+                qb.q.v[0].color.a = 0x60;
+                qb.q.v[1].color.a = 0x60;
+                qb.q.v[2].color.a = 0x60;
+                qb.q.v[3].color.a = 0x60;
+            }
+            d = c + w->dv;
+            for (k = 0; k < 12; k++) {
+                a = tsu + k * w->du;
+                b = a + w->du;
+                qa.q.v[0].uv.u = (f32)a / (f32)w->tw;
+                qa.q.v[0].uv.v = (f32)c / (f32)w->th;
+                qa.q.v[1].uv.u = (f32)b / (f32)w->tw;
+                qa.q.v[1].uv.v = (f32)c / (f32)w->th;
+                qa.q.v[2].uv.u = (f32)b / (f32)w->tw;
+                qa.q.v[2].uv.v = (f32)d / (f32)w->th;
+                qa.q.v[3].uv.u = (f32)a / (f32)w->tw;
+                qa.q.v[3].uv.v = (f32)d / (f32)w->th;
+                pts[0] = s->cylA[j][k];
+                pts[1] = s->cylA[j][k + 1];
+                pts[2] = s->cylA[j + 1][k + 1];
+                pts[3] = s->cylA[j + 1][k];
+                fn_800A2598(pts, host->view, &qa.q.hdr, &depth);
+                fn_800A0BE4(&qa.q.hdr, ot, (u32)(4.0f * (depth - w->zoff)));
+                pts[0] = s->cylB[j][k];
+                pts[1] = s->cylB[j][k + 1];
+                pts[2] = s->cylB[j + 1][k + 1];
+                pts[3] = s->cylB[j + 1][k];
+                fn_800A2598(pts, host->view, &qb.q.hdr, &depth);
+                fx_quad_screen_uv2(&qb.q, 0, 0.9f);
+                pts[0] = s->cylA[j][k];
+                pts[1] = s->cylA[j][k + 1];
+                pts[2] = s->cylA[j + 1][k + 1];
+                pts[3] = s->cylA[j + 1][k];
+                fn_800A2598(pts, host->view, &qb.q.hdr, &depth);
+                if (w->zmax < depth) {
+                    w->zmax = depth;
+                }
+                fn_800A0BE4(&qb.q.hdr, ot, (u32)(4.0f * (depth - w->zoff)));
+            }
+        }
+    }
+}

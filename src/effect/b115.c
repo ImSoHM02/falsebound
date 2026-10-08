@@ -15,13 +15,13 @@
 /* @text 0x1B34 fn_118_1B34 (size 0x284) */
 /* @text 0x1DB8 fn_118_1DB8 (size 0x554) */
 /* @text 0x230C fn_118_230C (size 0x244) */
-/* @text 0x2550 fn_118_2550 (size 0x288) */
-/* @text 0x27D8 fn_118_27D8 (size 0x3C8) */
-/* @text 0x2BA0 fn_118_2BA0 (size 0x220) */
+#include "effect/lib/ring/fx_pairs128_place_r2.inc" /* @text 0x2550 */
+#include "effect/lib/ring/fx_pairs128_draw_r4.inc" /* @text 0x27D8 */
+#include "effect/lib/ring/fx_motes96_place.inc" /* @text 0x2BA0 */
 /* @text 0x2DC0 fn_118_2DC0 (size 0x6E4) */
 /* @text 0x34A4 fn_118_34A4 (size 0x300) */
 /* @text 0x37A4 fn_118_37A4 (size 0x350) */
-/* @text 0x3AF4 fn_118_3AF4 (size 0x134) */
+#include "effect/lib/misc/fx_streaks_place.inc" /* @text 0x3AF4 */
 /* @text 0x3C28 fn_118_3C28 (size 0x40C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */

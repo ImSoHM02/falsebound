@@ -16,15 +16,15 @@
 /* @text 0x14A4 fn_73_14A4 (size 0xCEC) */
 /* @text 0x2190 fn_73_2190 (size 0x2DC) */
 /* @text 0x246C fn_73_246C (size 0x5A8) */
-/* @text 0x2A14 fn_73_2A14 (size 0x328) */
-/* @text 0x2D3C fn_73_2D3C (size 0x370) */
+#include "effect/lib/orb/fx_model8_mtx_r2.inc" /* @text 0x2A14 */
+#include "effect/lib/orb/fx_model8_draw_r1.inc" /* @text 0x2D3C */
 /* @text 0x30AC fn_73_30AC (size 0x210) */
 /* @text 0x32BC fn_73_32BC (size 0x3B0) */
 /* @text 0x366C fn_73_366C (size 0x324) */
 /* @text 0x3990 fn_73_3990 (size 0x240) */
 /* @text 0x3BD0 fn_73_3BD0 (size 0x3A8) */
-/* @text 0x3F78 fn_73_3F78 (size 0x454) */
-/* @text 0x43CC fn_73_43CC (size 0x3BC) */
+#include "effect/lib/funnel/fx_orbit64b_place_r1.inc" /* @text 0x3F78 */
+#include "effect/lib/funnel/fx_orbit64b_draw_r1.inc" /* @text 0x43CC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3D0) */

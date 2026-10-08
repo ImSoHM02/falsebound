@@ -175,4 +175,181 @@ typedef struct FxFn40Scratch {
     /* 0x7E0 */ u8 alpha[40];
 } FxFn40Scratch;
 
+typedef struct FxRings2DrawWork {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ Mtx view;
+    /* 0x44 */ u8 pad44[0x98 - 0x44];
+    /* 0x98 */ f32 k[2][2];
+    /* 0xA8 */ u8 ca[3];
+    /* 0xAB */ u8 padab;
+    /* 0xAC */ u8 cb[3];
+} FxRings2DrawWork;
+
+typedef struct FxFnLineDrawWork {
+    /* 0x000 */ u8 pad0[0x50];
+    /* 0x050 */ s32 frame;
+    /* 0x054 */ u8 pad54[0x5C - 0x54];
+    /* 0x05C */ f32 k5c;
+    /* 0x060 */ u8 pad60[0xE0 - 0x60];
+    /* 0x0E0 */ f32 ke0;
+    /* 0x0E4 */ f32 ke4;
+    /* 0x0E8 */ u8 pade8[0xF4 - 0xE8];
+    /* 0x0F4 */ u8 cl1[4];
+    /* 0x0F8 */ u8 cl2[4];
+} FxFnLineDrawWork;
+
+typedef struct FxFnBandDrawWork {
+    /* 0x00 */ GameTexBuf* tex0;
+    /* 0x04 */ u8 pad4[0x10];
+    /* 0x14 */ Mtx view;
+    /* 0x44 */ u8 pad44[0x50 - 0x44];
+    /* 0x50 */ s32 frame;
+    /* 0x54 */ u8 pad54[0xC8 - 0x54];
+    /* 0xC8 */ s16 su;
+    /* 0xCA */ s16 sv;
+    /* 0xCC */ s16 tw;
+    /* 0xCE */ s16 th;
+    /* 0xD0 */ s16 du;
+    /* 0xD2 */ s16 dv;
+    /* 0xD4 */ u8 c1[4];
+    /* 0xD8 */ u8 c2[4];
+} FxFnBandDrawWork;
+
+typedef struct FxFnHelixDrawWork {
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ u8 pad8[0xFC - 0x8];
+    /* 0x0FC */ s32 n[2];
+    /* 0x104 */ u8 pad104[4];
+    /* 0x108 */ s32 fade[2];
+    /* 0x110 */ u8 pad110[0x12C - 0x110];
+    /* 0x12C */ f32 k12c[2];
+    /* 0x134 */ f32 k134[2];
+    /* 0x13C */ u8 cw[6][2];
+} FxFnHelixDrawWork;
+
+typedef struct FxLat5DrawWork {
+    /* 0x000 */ u8 pad0[0x160];
+    /* 0x160 */ u8 c1[5];
+    /* 0x165 */ u8 c2[5];
+    /* 0x16A */ u8 c3[5];
+    /* 0x16F */ u8 c4[5];
+    /* 0x174 */ u8 c5[5];
+    /* 0x179 */ u8 c6[5];
+    /* 0x17E */ u8 pad17e[0x188 - 0x17E];
+    /* 0x188 */ s32 prog[5];
+} FxLat5DrawWork;
+
+typedef struct FxOrbit64Work {
+    /* 0x000 */ u8 pad0[0xC4];
+    /* 0x0C4 */ s32 prog[64];
+    /* 0x1C4 */ s32 laps[64];
+    /* 0x2C4 */ u8 pad2c4[4];
+    /* 0x2C8 */ s32 rate;
+    /* 0x2CC */ f32 k2cc;
+    /* 0x2D0 */ u8 pad2d0[0x2D7 - 0x2D0];
+    /* 0x2D7 */ u8 amax;
+} FxOrbit64Work;
+
+
+typedef struct FxOrbit64Scratch {
+    /* 0x0000 */ u8 pad0[4];
+    /* 0x0004 */ Vec center;
+    /* 0x0010 */ u8 pad10[0x1088 - 0x10];
+    /* 0x1088 */ Vec pts[64][7];
+    /* 0x2588 */ f32 size[64][7];
+    /* 0x2C88 */ u8 alpha[64];
+} FxOrbit64Scratch;
+
+
+typedef struct FxFnModel8Work {
+    /* 0x000 */ u8 pad0[0x20];
+    /* 0x020 */ Vec src;
+    /* 0x02C */ u8 pad2c[0x2DC - 0x2C];
+    /* 0x2DC */ Mtx mtx[8];
+    /* 0x45C */ Vec org[8];
+    /* 0x4BC */ u8 pad4bc[0x96C - 0x4BC];
+    /* 0x96C */ s32 prog[8];
+    /* 0x98C */ u8 pad98c[0x996 - 0x98C];
+    /* 0x996 */ u8 c996;
+    /* 0x997 */ u8 c997;
+} FxFnModel8Work;
+
+typedef struct FxFnModel8Scratch {
+    /* 0x0000 */ u8 pad0[0x2CC8];
+    /* 0x2CC8 */ u8 alpha[8][2];
+} FxFnModel8Scratch;
+
+typedef struct FxFnScreenDrawWork {
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0x2D8 - 0x8];
+    /* 0x2D8 */ s32 flag;
+    /* 0x2DC */ Mtx mtx[8];
+    /* 0x45C */ u8 pad45c[0x4BC - 0x45C];
+    /* 0x4BC */ Vec inner[2][25];
+    /* 0x714 */ Vec outer[2][25];
+    /* 0x96C */ s32 prog[8];
+    /* 0x98C */ u8 pad98c[4];
+    /* 0x990 */ u8 col[3][2];
+} FxFnScreenDrawWork;
+
+
+typedef struct FxFnScreenScratch {
+    /* 0x0000 */ u8 pad0[0x2CC8];
+    /* 0x2CC8 */ u8 alpha[8][2];
+} FxFnScreenScratch;
+
+
+typedef struct FxSwarm40DrawWork {
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0x3C - 0x8];
+    /* 0x03C */ s32 frame;
+    /* 0x040 */ u8 pad40[0xB78 - 0x40];
+    /* 0xB78 */ s32 prog[40];
+    /* 0xC18 */ u8 padc18[0xC24 - 0xC18];
+    /* 0xC24 */ s32 spin;
+    /* 0xC28 */ u8 padc28[0xC38 - 0xC28];
+    /* 0xC38 */ u8 ca[3];
+    /* 0xC3B */ u8 amax;
+    /* 0xC3C */ u8 cb[3];
+} FxSwarm40DrawWork;
+
+typedef struct FxSwarm128fWork {
+    /* 0x0000 */ u8 pad0[0xC];
+    /* 0x000C */ GameTexBuf* tex;
+    /* 0x0010 */ u8 pad10[0x3C - 0x10];
+    /* 0x003C */ s32 frame;
+    /* 0x0040 */ u8 pad40[0x126C - 0x40];
+    /* 0x126C */ s32 prog[128];
+    /* 0x146C */ u8 pad146c[0x1578 - 0x146C];
+    /* 0x1578 */ s32 spin;
+    /* 0x157C */ u8 pad157c[0x1594 - 0x157C];
+    /* 0x1594 */ u8 col[3];
+    /* 0x1597 */ u8 pad1597;
+    /* 0x1598 */ s32 ncell;
+    /* 0x159C */ f32 tw;
+    /* 0x15A0 */ f32 th;
+    /* 0x15A4 */ s16 cx[8];
+    /* 0x15B4 */ s16 cw[8];
+} FxSwarm128fWork;
+
+typedef struct FxSwarm128fScratch {
+    /* 0x0000 */ u8 pad0[0x808];
+    /* 0x0808 */ Vec pts[128];
+    /* 0x0E08 */ f32 size[128];
+    /* 0x1008 */ u8 alpha[128];
+} FxSwarm128fScratch;
+
+typedef struct FxOrbit64DrawWork {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ GameTexBuf* tex;
+    /* 0x014 */ u8 pad14[0x3C - 0x14];
+    /* 0x03C */ s32 frame;
+    /* 0x040 */ u8 pad40[0x2D0 - 0x40];
+    /* 0x2D0 */ f32 kd0;
+    /* 0x2D4 */ u8 col[3];
+} FxOrbit64DrawWork;
+
 #endif /* EFFECT_LIB_FXFUNNEL_H */

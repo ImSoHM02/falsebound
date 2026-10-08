@@ -16,16 +16,16 @@
 /* @text 0x10A0 fn_144_10A0 (size 0x5AC) */
 /* @text 0x164C fn_144_164C (size 0x510) */
 /* @text 0x1B5C fn_144_1B5C (size 0x478) */
-/* @text 0x1FD4 fn_144_1FD4 (size 0x240) */
+#include "effect/lib/ring/fx_rings12_place.inc" /* @text 0x1FD4 */
 /* @text 0x2214 fn_144_2214 (size 0x4F0) */
-/* @text 0x2704 fn_144_2704 (size 0x1E8) */
+#include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x2704 */
 /* @text 0x28EC fn_144_28EC (size 0x300) */
 /* @text 0x2BEC fn_144_2BEC (size 0x378) */
 /* @text 0x2F64 fn_144_2F64 (size 0x294) */
-/* @text 0x31F8 fn_144_31F8 (size 0x218) */
+#include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x31F8 */
 /* @text 0x3410 fn_144_3410 (size 0x3A8) */
-/* @text 0x37B8 fn_144_37B8 (size 0x19C) */
-/* @text 0x3954 fn_144_3954 (size 0x304) */
+#include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x37B8 */
+#include "effect/lib/orb/fx_orbs_draw_a_r1.inc" /* @text 0x3954 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 _unresolved (size 0x444) */

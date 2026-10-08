@@ -147,3 +147,136 @@ doubles of `sqrtf`, +-pi/2, 2.0, 3.0, 1.0, the conversion double, 200.0, 100.0, 
 
 `python tools/module_bodies.py` prints the counts. All 233 modules have a source skeleton; `_prolog` (239 instances)
 and the seven `_epilog` variants are matched everywhere (466 instances before the first real body).
+
+As of 2026-10-09 (end of the second C run): 3,997 function instances in 1,528 body classes; 586 instances match
+(entry points), 1,932 more have C (24 + 453 classes), 1,479 have none (1,051 classes: 734 of them are module-unique
+functions of 831 KB, the rest repeated bodies). 56 of the 233 modules are completely in C; `data_check` is clean
+for 38 of those (the others lack pool entries of dead library functions or have the atlas table's known gap).
+No library body is at 100% in `objdiff` yet: a body that is exact in its instructions still differs in the names
+of its pool entries until the whole module's `.rodata` is in place, so `addbody.py` prints `ok` for those (0
+differing words with the relocation targets masked) and `objdiff` prints less than 100%.
+
+## Known WARNs of `tools/equiv_check.py` (triaged 2026-10-09)
+
+Module bodies that still show a WARN although the C is equivalent, with the reason, so later runs can skip them.
+Each is a property of the shared body, so it shows in every module that includes it.
+
+- `fx_trails_draw` (`mulli 12` missing, 18 modules): the original computes the second end point as
+  `base + (k + 1) * 12` from the base kept on the stack; ours is `psp + 12` (pointer stepped per segment). Same address.
+- `fx_wave_fields`, `fx_wave_helices` (`constant 3 missing`, 10 modules): the original's four-source copy loop keeps a
+  dead induction variable stepped by 3 (`addi r9, r9, 3`); nothing reads it. Stores, offsets and strides are the same.
+- `fx_debris_step`, `fx_tails_step`, `fx_tails2_step`, `fx_motes_step`, `fx_strips_step` (`reference missing: str '?}p'`):
+  tool artefact. The original copies the texture atlas with a `lwzu` loop from `subi r4, rN, 4` (anchor minus 4, which is
+  `fx_atlas_tbl` at pool offset 0); `equiv_check` reads the address `-4` as the last bytes of `.rodata`.
+  The table itself is the same (`data_check` is clean for the modules that complete).
+- Wave bodies whose work area differs by module: `fx_wave_table` is only valid for the b018 family
+  (work offsets 0x834.., scratch 0x5774). `z061` and `b137` have the same code at other offsets and use
+  `wave/fx_wave_table_v.inc` with the module's own `FxWaveTblWork`/`FxWaveTblScratch` typedefs (defined in the module source
+  before the include). Check the field offsets in `modcmp.py` before sharing a wave body with a new module.
+- `fx_funnel_orbs40` used the library `fabs` (a call the original does not have); now `__fabs`, the intrinsic.
+- **Draws that call `fx_strip_quad`** (`call missing: fx_strip_quad`, `extra call: atan2/PSVECSubtract/fn_800A99F4`, extra
+  constants 633.0/640.0/480.0/...): with the committed `-inline auto` the function is inlined into every caller; with
+  `-inline deferred` these WARNs are gone (see "Findings of the second C run"). Every other WARN in the list of this
+  section was triaged with the deferred build.
+- **Trail init (`fn_70_B94` and the eight siblings, `fn_68_BD4`)**: `0xfffd8000` etc. missing, `0xfffe0000` and
+  `0xffff8000` extra: the unrolled-by-8 loop's step `8 * -spread` is `lis/addi` in the original and `addis/addi` in
+  ours (same sum).
+- **`fx_sphere32_place*`, `fx_cyls16_place_n1`, `fx_motes128d_place_n1`** (`0x800` extra, `0x10000` and `>>5`/`>>1` missing):
+  the original keeps `(i << 16) / 32` per iteration, ours strength-reduces it to a step of `0x800`. Same values.
+- **`fx_swirl_a/b/c_draw*`** (`constant 14` extra): ours folds `7 + j + 7 + k` into `j + k + 14`; the original adds the two
+  variables (`add r7, r27, r26`).
+- **`fx_rite_v_place*`** (`constant 3` missing): the dead induction variable stepped by 3 (see `fx_wave_fields`).
+- **`fx_rite_w_draw*`, `fx_wave_ring_draw`, `fx_wave_helices_draw`, `fx_wave_update`** (field offsets 88/8/28/96, extra float
+  constants `0.0f/1.0f/4.0f/0.99/3.5`): the offsets are displacements from the pool anchor register (the original
+  spills it to the stack and reads the constants through it); the constants are the same values, loaded another way.
+- **`_unresolved` of b114/b140** (`_savegpr_*`/`_restgpr_*` extra): the original saves four registers with `stw`/`lwz`, ours
+  five with the helper (one callee-saved register more for the two entry-point handles); equivalent.
+- Retargeted bodies (`*_rN`, `*_nN`, `*_pN` from `retarget.py` / `patch_init.py`) carry the WARN of the body they come from; any other WARN of a
+  retargeted body is a real difference (a small number mapped two ways, a structural difference): fix or
+  `unregister.py` it. Checked on 2026-10-09: none left except the benign ones above.
+
+## Findings of the second C run (2026-10-09)
+
+### The effect modules were probably compiled with `-inline deferred`, not `auto`
+
+Evidence: every draw body that calls `fx_strip_quad` has the call in the original (a `bl` to the module's own
+`fx_strip_quad`, which sits first in `.text` after the entry points), but under the current `-inline auto` our build
+inlines the 0x260-byte function into every caller (`fx_orbit64c_draw` 0x568 bytes against the original 0x384;
+`cmpmode.py` scores: `fx_orbit64c_draw` 695 differing words under `auto`, 156 under `deferred`; `fx_helix64b_draw` 566 to 146;
+`fx_wave_ring_draw` 566 to 156; `fx_wave_helices_draw` 571 to 212). With `-inline deferred` the explicit
+`static inline` helpers (`fx_find_free_*`, `fx_atan2`, `fx_sqrtf`, `fx_type_hidden`) are still inlined and the
+undeclared-`inline` functions are not, which is exactly the original's mix. No other function got worse in the modules
+tried (b008, b018, b039, z310, ...). `.rodata` pooling was identical in both modes on b018 and b039 (`data_check`).
+
+The caller passes the two points by value (`Vec a, Vec b`: the original copies each into a stack temp and passes its
+address, a per-call-site copy), so `fx_strip_quad` now takes `Vec a, Vec b` and the bodies call
+`fx_strip_quad(out, pc, cur, zr, wa, wb)` with the two transformed points.
+
+**Not applied to `configure.py` (outside the brief).** One line: `cflags_effect = [..., "-inline deferred", ...]`.
+It breaks the one linked module, `z310`, because `deferred` emits functions in reverse source order
+(`z310.rel` hash mismatch), so applying it needs `module_bodies.py --init/--sync` to write the sources in reverse
+(address-descending) order, or a per-module flag. All numbers in this section were measured with the flag edited
+locally.
+
+Validated switch (tried on `z310`): with `"-inline deferred"` in `cflags_effect` and the three functions in the source
+as `_unresolved`, `_epilog`, `_prolog` (the reverse of the wanted emission order `_prolog`, `_epilog`, `_unresolved`),
+`ninja` prints `233 files OK` and `main.dol: OK` again. For the bigger modules the same reversal means the library
+bodies in descending address order after the entry points; the bodies of a module share types (a draw uses the
+scratch struct the place body defined), so the type definitions have to move out of the `.inc` bodies into headers
+(or a `*_types.inc` per group) first, and the pool order must be re-checked with `data_check` on `b039` (its `.rodata`
+is identical to the original today). Not done in this run.
+
+### Codegen lessons
+
+- **Register numbers follow declaration order**: the first declared local gets the highest callee-saved register
+  (GPR and FPR), the same rule as for stack slots. `fx_motes128b_place` went from 34 to 1 differing words by declaring
+  `i, q` before the three angle seeds. `tools`: `hill.py` (adjacent-swap hill climb over the declaration block) and
+  `permdecl2.py` (all permutations) in `build/cw/worker_tools/effect_modules/`.
+- **A loop that CW unrolls by 8 with a `ctr` loop and no entry guard** needs an unsigned counter and the multiply done
+  in unsigned arithmetic: `u32 u; for (u = 0; u < 128; u++) w->p[u] = ((s32)(u * -0x4000)) / 128;` (b020 `fx_trail_init`,
+  z030 `fx_dual128_init` 10 words from 172). A signed `i` adds a guard (`cmpwi; bge`), `((s32)u * K)` negates the
+  accumulator in the wrong place.
+- `fabs` of a product that is converted to `f32` only after a later call: keep the `fabs` result in an `f64` local
+  (`f64 fa = __fabs(...)`; `(f32)fa` at the use), otherwise `frsp` is scheduled before the call.
+- `0.0f * x` and `1.0f * x` are folded; to keep the multiplies (b025 `fx_disc33_place`) put the factors in locals
+  (`f32 zero = 0.0f; f32 one = 1.0f;`), they then live in FPRs like the original's.
+- An early-computed result idiom: `ret = w->tex ? 0 : 5;` right after the texture load (before the other stores) is how
+  the trail init gets `neg/or/srawi/andc` in front of the loop.
+- CW puts the call result second in a commutative multiply regardless of source order (`sin(q) * k` and `k * sin(q)`
+  compile the same); the original has the call result first in places, a one-word difference that stayed open.
+- **Open puzzle, 9 words**: `fx_helix64b_place`, `fx_sphere64_place` and the other "sphere shell" bodies have an
+  unfolded `cmpwi rN, 0` on a register loaded with 0 (`sel = 0; if (sel == 0)` in the original); every spelling tried
+  (`sel` local, literal `0 == 0`, inline helper with a constant argument, loop `for (sel = 0; sel < 1; ...)`) either
+  folds it or changes the layout. The written bodies drop the never-taken branch.
+- **Open puzzle**: in draws with two `fn_800A2768` calls per iteration the original keeps `&tmp` in a register across the
+  loop and reads it through the register (`lwz 0(r27)`), and the stack has two holes (0x14 and 0x8 bytes) our locals
+  do not produce; the instructions are otherwise the same (`fx_orbit64c_draw` 156 differing words, size 4 bytes off).
+
+### Shared source for siblings: `retarget.py`, `patch_init.py` and the batch drivers
+
+Many functions are the same code in modules whose work areas sit at other offsets or whose constants differ (the
+class hash tells them apart). The tools below (all in `build/cw/worker_tools/effect_modules/` of the main checkout)
+cover them without writing each one:
+
+- **`retarget.py A_mod A_fn B_mod B_fn newname group/file.inc`**: takes a function with C in a shared `.inc` and a
+  function of the same code at other offsets/constants, aligns the two m2c drafts line by line, derives separate maps for
+  field offsets (`unkNNN` tokens), constants, inclusive/exclusive loop bounds (which also size the arrays) and floats,
+  rewrites the `.inc` (work and scratch typedefs regenerated from the fields the code uses, with a small solver for offsets
+  that exist in both structs; literals mapped; types and function renamed), registers it for the target's class and
+  builds. A small number that is used in two roles (a `1` that is also a start value) is not mapped: check
+  `equiv_check.py`.
+- **`patch_init.py`**: for init bodies (long lists of `w->field = constant;`): copies A's C and patches every constant
+  whose offset B stores another constant to. Exact sizes on all the swirl, dual128, ten and fade variants.
+- **`batch_retarget.py`** (shape-cluster siblings of C bodies), **`batch_near.py`** (nearest C body by instruction
+  similarity, ratio >= 0.9), **`batch_init.py`** (init bodies by `patch_init`): each commits per success and rolls back a
+  failure; `unregister.py NAME` undoes a registration (revert plus a skip list); `redo_all.py` regenerates all retargeted
+  bodies after a tool change (with the hand fixes of constants in it); `fix_collect.py` sets the start values of the
+  `fx_collect_targets*` family; `shapes.py`, `sibs.py`, `clrank.py` rank the clusters without C (736 clusters, 1,279
+  instances at the end of the run: write one representative per cluster by hand and let the batch do the rest).
+- **Templates with macros** (`lib/trail/fx_trail_init.inc`): the module defines `FXTI_*` and includes the template
+  under its `@text` marker (nine wave-ring modules); `gen_trail.py` reads the values from `m2cp.py`.
+
+Results of this run: about 330 instances came from the batches (`*_rN` exact-shape siblings, `*_nN` near siblings,
+`*_pN` patched inits), about 20 hand-written representatives seeded them, and every retargeted body was checked with
+`equiv_check` (the real differences found that way were fixed by hand or reverted: a mapped-twice constant, a missing
+shell count, an extra call).

@@ -7,7 +7,7 @@
  * shifted by phase588 on odd frames). The alpha ramps down once t reaches
  * 0x2000.
  */
-static void fx_wave_fields(s32 unused, FxWaveWork* w, FxWaveScratch* s)
+static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
     s32 base;
     s32 e;

@@ -17,11 +17,11 @@
 /* @text 0x1770 fn_85_1770 (size 0x88C) */
 /* @text 0x1FFC fn_85_1FFC (size 0x278) */
 /* @text 0x2274 fn_85_2274 (size 0x598) */
-/* @text 0x280C fn_85_280C (size 0x240) */
-/* @text 0x2A4C fn_85_2A4C (size 0x42C) */
-/* @text 0x2E78 fn_85_2E78 (size 0x454) */
-/* @text 0x32CC fn_85_32CC (size 0x3BC) */
-/* @text 0x3688 fn_85_3688 (size 0x150) */
+#include "effect/lib/ring/fx_motes128e_place.inc" /* @text 0x280C */
+#include "effect/lib/funnel/fx_swarm128g_draw.inc" /* @text 0x2A4C */
+#include "effect/lib/funnel/fx_orbit64b_place_r3.inc" /* @text 0x2E78 */
+#include "effect/lib/funnel/fx_orbit64_draw_r2.inc" /* @text 0x32CC */
+#include "effect/lib/ring/fx_band2b_place.inc" /* @text 0x3688 */
 /* @text 0x37D8 fn_85_37D8 (size 0x384) */
 /* @text 0x3B5C fn_85_3B5C (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

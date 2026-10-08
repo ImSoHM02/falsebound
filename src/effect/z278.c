@@ -19,4 +19,4 @@
 /* @text 0x19AC fn_48_19AC (size 0x43C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
-/* @text 0x38 fn_48_38 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */

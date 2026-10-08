@@ -12,8 +12,8 @@
 /* @text 0x324 fn_88_324 (size 0x5B4) */
 /* @text 0x8D8 fn_88_8D8 (size 0x218) */
 /* @text 0xAF0 fn_88_AF0 (size 0x580) */
-/* @text 0x1070 fn_88_1070 (size 0x390) */
-/* @text 0x1400 fn_88_1400 (size 0x3A4) */
+#include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1070 */
+#include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x1400 */
 /* @text 0x17A4 fn_88_17A4 (size 0x494) */
 /* @text 0x1C38 fn_88_1C38 (size 0x4B8) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
