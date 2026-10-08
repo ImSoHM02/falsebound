@@ -26,7 +26,7 @@
 /* @text 0x3A44 fn_42_3A44 (size 0x208) */
 /* @text 0x3C4C fn_42_3C4C (size 0x314) */
 /* @text 0x3F60 fn_42_3F60 (size 0x1BC) */
-/* @text 0x411C fn_42_411C (size 0x420) */
+#include "effect/lib/ring/fx_band2_draw_r2.inc" /* @text 0x411C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
