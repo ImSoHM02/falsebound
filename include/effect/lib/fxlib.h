@@ -581,6 +581,23 @@ typedef struct FxLight {
     /* 0x20 */ s32 handle;
 } FxLight;
 
+/*
+ * A timed afterimage the effect starts every frame in [start, end] whose number has none of the bits of
+ * `mask` set (0x20 bytes): handed to fn_800ACDB8 together with the two colours.
+ */
+typedef struct FxAfterimage {
+    /* 0x00 */ s32 start;
+    /* 0x04 */ s32 end;
+    /* 0x08 */ s32 target;
+    /* 0x0C */ s32 blend;
+    /* 0x10 */ s32 flag;
+    /* 0x14 */ u16 life;
+    /* 0x16 */ u8 mask;
+    /* 0x17 */ u8 pad17;
+    /* 0x18 */ GXColor from;
+    /* 0x1C */ GXColor to;
+} FxAfterimage;
+
 static inline s16 fx_find_free_debris(FxDebris* p, s16 n)
 {
     s16 i = 0;
