@@ -18,13 +18,13 @@
 /* @text 0x25F8 fn_135_25F8 (size 0x420) */
 /* @text 0x2A18 fn_135_2A18 (size 0x3AC) */
 /* @text 0x2DC4 fn_135_2DC4 (size 0x53C) */
-/* @text 0x3300 fn_135_3300 (size 0x254) */
+#include "effect/lib/orb/fx_helix64b_place.inc" /* @text 0x3300 */
 /* @text 0x3554 fn_135_3554 (size 0x314) */
 #include "effect/lib/ring/fx_halo33_place.inc" /* @text 0x3868 */
 /* @text 0x3A2C fn_135_3A2C (size 0x30C) */
 /* @text 0x3D38 fn_135_3D38 (size 0x414) */
 /* @text 0x414C fn_135_414C (size 0x384) */
-/* @text 0x44D0 fn_135_44D0 (size 0x2A0) */
+#include "effect/lib/ring/fx_discs16_place.inc" /* @text 0x44D0 */
 /* @text 0x4770 fn_135_4770 (size 0x424) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

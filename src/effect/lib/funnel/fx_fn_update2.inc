@@ -20,7 +20,8 @@ typedef struct FxFnUpd2Work {
     /* 0x0084 */ u8 pad84[0x8C - 0x84];
     /* 0x008C */ s32 t8c;
     /* 0x0090 */ s32 r90;
-    /* 0x0094 */ s32 f94;
+    /* 0x0094 */ s16 f94;
+    /* 0x0096 */ u8 pad96[2];
     /* 0x0098 */ s32 t98;
     /* 0x009C */ u8 pad9c[0xC4 - 0x9C];
     /* 0x00C4 */ s32 prog64[64];
