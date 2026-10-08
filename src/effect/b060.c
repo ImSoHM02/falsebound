@@ -15,7 +15,7 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1BB4 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x23E0 */
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x29FC */
-/* @text 0x31CC fn_187_31CC (size 0x7FC) */
+#include "effect/lib/tail/fx_tails_step.inc" /* @text 0x31CC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x944) */

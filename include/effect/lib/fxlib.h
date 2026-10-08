@@ -68,6 +68,13 @@ typedef struct FxQuad {
     FxVtx v[4];
 } FxQuad;
 
+/* Prim with four coloured, textured vertices and 8 bytes of tail (tag 0x78, vertex program 9D B9 DB 9D B9 DB). */
+typedef struct FxQuad78 {
+    GfxPrim hdr;
+    FxVtx v[4];
+    u8 pad[8];
+} FxQuad78;
+
 /* A vertex of the single-colour quads: texture coordinate and position (0x14 bytes). */
 typedef struct FxVtxUV {
     GfxUV uv;
@@ -533,6 +540,28 @@ typedef struct FxRibbon2 {
     /* 0x44 */ GXColor color_b;
 } FxRibbon2; /* size 0x48 */
 
+/* Pool entry of the oriented strip trails (0x38 bytes), see src/effect/lib/tail. */
+typedef struct FxTail {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 five-byte steps, 0x02 screen-copy flag, 0x04 texture mode 2, 0x40 no fade */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ u8* table;
+    /* 0x0C */ GXColor color_a; /* first three vertices */
+    /* 0x10 */ GXColor color_b; /* fourth vertex */
+    /* 0x14 */ u8 nseg;
+    /* 0x15 */ u8 seed; /* start index into the table */
+    /* 0x16 */ u8 variant; /* 0 = whole texture, 1..14 = atlas cell */
+    /* 0x17 */ u8 pad17;
+    /* 0x18 */ s32 fade;  /* length of the fade-in, in frames */
+    /* 0x1C */ f32 zfactor; /* 0 = none */
+    /* 0x20 */ f32 scale;
+    /* 0x24 */ f32 length;  /* half length of a cross piece, grows by dlength */
+    /* 0x28 */ f32 dlength;
+    /* 0x2C */ Vec pos;
+} FxTail; /* size 0x38 */
+
 /* Pool entry of the twirling mote effects (0x34 bytes), see src/effect/lib/debris. */
 typedef struct FxMote {
     /* 0x00 */ u8 life;
@@ -705,6 +734,7 @@ static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch
 
 /* debris */
 static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count);
+static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count);
 static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count);
 
 /* misc */

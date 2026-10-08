@@ -96,3 +96,4 @@ b001 fn_52_42D8 fx_orbs_draw_a orb/fx_orbs_draw_a.inc
 b018 fn_68_DCC fx_line_quads line/fx_line_quads.inc
 b018 fn_68_48CC fx_trails_step trail/fx_trails_step.inc
 b018 fn_68_4C20 fx_trails_draw trail/fx_trails_draw.inc
+b052 fn_179_3120 fx_tails_step tail/fx_tails_step.inc
