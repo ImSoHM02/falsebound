@@ -395,3 +395,5 @@ z020 fn_10_6490 fx_sphere32_place_r2 ring/fx_sphere32_place_r2.inc
 z171 fn_37_60A0 fx_sphere32_place_r3 ring/fx_sphere32_place_r3.inc
 z111 fn_28_1CA4 fx_motes128d_place_r1 ring/fx_motes128d_place_r1.inc
 b141 fn_141_1724 fx_motes128d_place_r2 ring/fx_motes128d_place_r2.inc
+b002 fn_53_4108 fx_shells2_place ring/fx_shells2_place.inc
+b164 fn_155_2F6C fx_cyls16_place ring/fx_cyls16_place.inc

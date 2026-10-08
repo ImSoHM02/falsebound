@@ -17,7 +17,7 @@
 /* @text 0x2B04 fn_96_2B04 (size 0x67C) */
 /* @text 0x3180 fn_96_3180 (size 0x2CC) */
 /* @text 0x344C fn_96_344C (size 0x390) */
-/* @text 0x37DC fn_96_37DC (size 0x2A0) */
+#include "effect/lib/ring/fx_cyls16_place.inc" /* @text 0x37DC */
 /* @text 0x3A7C fn_96_3A7C (size 0x2B0) */
 #include "effect/lib/ring/fx_pairs160_place.inc" /* @text 0x3D2C */
 /* @text 0x3EDC fn_96_3EDC (size 0x538) */
