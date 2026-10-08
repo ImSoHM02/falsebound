@@ -567,9 +567,15 @@ def check_bss(ck, secname, fnd, verbose):
                 fnd.add("info", secname, "%s (0x%X bytes) is not an object of the original (gap or dead-stripped)" % (nm, sz))
             continue
         oa, osz, onm, ov = osyms[host]
-        if a + sz > oa + osz + PAD_TOL:
-            fnd.add("DIFF", secname, "%s: ours 0x%X bytes at 0x%X, the original object %s ends at 0x%X" % (nm, sz, a, onm, oa + osz))
+        end = oa + osz
         covered.add(host)
+        while a + sz > end + PAD_TOL:  # one object of ours may span several (dtk splits arrays at symbols)
+            nxt = next((i for i, o in enumerate(osyms) if o[0] is not None and end <= o[0] <= end + PAD_TOL), None)
+            if nxt is None:
+                fnd.add("DIFF", secname, "%s: ours 0x%X bytes at 0x%X, the original objects end at 0x%X" % (nm, sz, a, end))
+                break
+            covered.add(nxt)
+            end = osyms[nxt][0] + osyms[nxt][1]
     for i, (oa, osz, onm, ov) in enumerate(osyms):
         if i not in covered and any(off < ov + osz and ov < off + sz for off, sz, nm in cb):
             covered.add(i)
