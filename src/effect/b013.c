@@ -19,7 +19,7 @@
 /* @text 0x2778 fn_64_2778 (size 0x3C8) */
 /* @text 0x2B40 fn_64_2B40 (size 0x200) */
 /* @text 0x2D40 fn_64_2D40 (size 0x6E4) */
-/* @text 0x3424 fn_64_3424 (size 0x20C) */
+#include "effect/lib/ring/fx_grid4x96_place_r1.inc" /* @text 0x3424 */
 /* @text 0x3630 fn_64_3630 (size 0x468) */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x3A98 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x3CC8 */

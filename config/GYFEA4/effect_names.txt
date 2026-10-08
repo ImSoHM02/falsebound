@@ -338,3 +338,4 @@ b036 fn_86_2998 fx_part_draw_r1 part/fx_part_draw_r1.inc
 b023 fn_73_2D3C fx_model8_draw_r1 orb/fx_model8_draw_r1.inc
 b125 fn_127_5570 fx_model8_draw_r2 orb/fx_model8_draw_r2.inc
 z171 fn_37_3C0C fx_model8_draw_r3 orb/fx_model8_draw_r3.inc
+b006 fn_57_3390 fx_grid4x96_place_r1 ring/fx_grid4x96_place_r1.inc
