@@ -21,7 +21,7 @@
 /* @text 0x22F8 fn_71_22F8 (size 0x454) */
 #include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x274C */
 /* @text 0x2978 fn_71_2978 (size 0x428) */
-/* @text 0x2DA0 fn_71_2DA0 (size 0x2C8) */
+#include "effect/lib/wave/fx_wave_fields.inc" /* @text 0x2DA0 */
 /* @text 0x3068 fn_71_3068 (size 0x334) */
 /* @text 0x339C fn_71_339C (size 0x2D8) */
 /* @text 0x3674 fn_71_3674 (size 0x35C) */

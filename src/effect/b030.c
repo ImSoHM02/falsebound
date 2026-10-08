@@ -21,7 +21,7 @@
 /* @text 0x2348 fn_80_2348 (size 0x454) */
 #include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x279C */
 /* @text 0x29C8 fn_80_29C8 (size 0x428) */
-/* @text 0x2DF0 fn_80_2DF0 (size 0x2C8) */
+#include "effect/lib/wave/fx_wave_fields.inc" /* @text 0x2DF0 */
 /* @text 0x30B8 fn_80_30B8 (size 0x334) */
 /* @text 0x33EC fn_80_33EC (size 0x2D8) */
 /* @text 0x36C4 fn_80_36C4 (size 0x35C) */
