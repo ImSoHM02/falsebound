@@ -25,7 +25,7 @@
 #include "effect/lib/wave/fx_wave_table.inc" /* @text 0x39D4 */
 #include "effect/lib/wave/fx_wave_table_draw.inc" /* @text 0x3AE8 */
 #include "effect/lib/wave/fx_wave_ring.inc" /* @text 0x3ECC */
-/* @text 0x40A8 fn_70_40A8 (size 0x314) */
+#include "effect/lib/wave/fx_wave_ring_draw.inc" /* @text 0x40A8 */
 #include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x43BC */
 /* @text 0x4580 fn_70_4580 (size 0x30C) */
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x488C */

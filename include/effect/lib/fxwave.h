@@ -106,7 +106,15 @@ typedef struct FxWaveWork {
     /* 0x878 */ s32 spin;
     /* 0x87C */ u8 pad87c[0x888 - 0x87C];
     /* 0x888 */ f32 amp2;
-    /* 0x88C */ u8 pad88c[0x8A6 - 0x88C];
+    /* 0x88C */ f32 swa;         /* strip widths of the ring draw */
+    /* 0x890 */ f32 swb;
+    /* 0x894 */ u8 pad894[0x8A0 - 0x894];
+    /* 0x8A0 */ u8 sar;          /* strip colours of the ring draw: A (with the ring's flag as alpha), B (alpha 0) */
+    /* 0x8A1 */ u8 sag;
+    /* 0x8A2 */ u8 sab;
+    /* 0x8A3 */ u8 sbr;
+    /* 0x8A4 */ u8 sbg;
+    /* 0x8A5 */ u8 sbb;
     /* 0x8A6 */ u8 flag;
     /* 0x8A7 */ u8 pad8a7;
     /* 0x8A8 */ f32 ka;           /* cross-section radius factors (see fx_wave_shape) */
