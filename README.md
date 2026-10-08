@@ -24,7 +24,7 @@ for now.
 
 | Category | Functions matched | Matched code | Fuzzy match | Linked code |
 |---|---:|---:|---:|---:|
-| Game code | 841 / 1112 | 37.58% | 96.08% | 8.17% |
+| Game code | 841 / 1112 | 37.58% | 96.09% | 8.17% |
 | HSD (sysdolphin) | 517 / 518 | 99.39% | 99.99% | 91.67% |
 | Dolphin SDK | 752 / 754 | 99.24% | 99.99% | 98.00% |
 | Runtime / MSL / TRK | 270 / 272 | 98.69% | 99.97% | 93.38% |
