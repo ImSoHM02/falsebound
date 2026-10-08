@@ -19,7 +19,7 @@
 /* @text 0x20AC fn_33_20AC (size 0x400) */
 /* @text 0x24AC fn_33_24AC (size 0x570) */
 /* @text 0x2A1C fn_33_2A1C (size 0x7E4) */
-/* @text 0x3200 fn_33_3200 (size 0x1A8) */
+#include "effect/lib/prim/fx_pulses4_step_r1.inc" /* @text 0x3200 */
 /* @text 0x33A8 fn_33_33A8 (size 0x650) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
