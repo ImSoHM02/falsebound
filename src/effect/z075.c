@@ -28,7 +28,7 @@
 /* @text 0x482C fn_23_482C (size 0x2C0) */
 /* @text 0x4AEC fn_23_4AEC (size 0x514) */
 /* @text 0x5000 fn_23_5000 (size 0x274) */
-/* @text 0x5274 fn_23_5274 (size 0x42C) */
+#include "effect/lib/funnel/fx_swarm128f_draw_r3.inc" /* @text 0x5274 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x56A0 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x58D0 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5A78 */
