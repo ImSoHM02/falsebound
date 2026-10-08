@@ -205,3 +205,10 @@ b000 fn_51_2334 fx_fn_update funnel/fx_fn_update.inc
 b000 fn_51_4A90 fx_fn_update2 funnel/fx_fn_update2.inc
 b008 fn_59_32E0 fx_helix64b_place orb/fx_helix64b_place.inc
 b008 fn_59_44B0 fx_discs16_place ring/fx_discs16_place.inc
+b008 fn_59_3534 fx_helix64b_draw orb/fx_helix64b_draw.inc
+b008 fn_59_3A0C fx_halo33_draw ring/fx_halo33_draw.inc
+b008 fn_59_1CA0 fx_orbit64c_place funnel/fx_orbit64c_place.inc
+b008 fn_59_2094 fx_orbit64c_draw funnel/fx_orbit64c_draw.inc
+b008 fn_59_25D8 fx_band2_draw ring/fx_band2_draw.inc
+b008 fn_59_3D18 fx_orbit64d_place funnel/fx_orbit64d_place.inc
+b008 fn_59_412C fx_orbit64d_draw funnel/fx_orbit64d_draw.inc
