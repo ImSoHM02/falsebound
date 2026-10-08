@@ -17,7 +17,7 @@
 /* @text 0x1724 fn_141_1724 (size 0x1F4) */
 /* @text 0x1918 fn_141_1918 (size 0x3A8) */
 /* @text 0x1CC0 fn_141_1CC0 (size 0x1A4) */
-/* @text 0x1E64 fn_141_1E64 (size 0x304) */
+#include "effect/lib/orb/fx_orbs_draw_a_r4.inc" /* @text 0x1E64 */
 /* @text 0x2168 fn_141_2168 (size 0x270) */
 /* @text 0x23D8 fn_141_23D8 (size 0x1EC) */
 /* @text 0x25C4 fn_141_25C4 (size 0x3A8) */
