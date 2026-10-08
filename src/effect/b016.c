@@ -15,7 +15,7 @@
 /* @text 0x105C fn_66_105C (size 0x4A4) */
 /* @text 0x1500 fn_66_1500 (size 0x36C) */
 /* @text 0x186C fn_66_186C (size 0x578) */
-/* @text 0x1DE4 fn_66_1DE4 (size 0x27C) */
+#include "effect/lib/ring/fx_motes48_place.inc" /* @text 0x1DE4 */
 /* @text 0x2060 fn_66_2060 (size 0x50C) */
 /* @text 0x256C fn_66_256C (size 0x498) */
 /* @text 0x2A04 fn_66_2A04 (size 0x3E8) */
@@ -23,7 +23,7 @@
 #include "effect/lib/ring/fx_rings6_place.inc" /* @text 0x3350 */
 /* @text 0x35A8 fn_66_35A8 (size 0x500) */
 #include "effect/lib/part/fx_swarm96_place.inc" /* @text 0x3AA8 */
-/* @text 0x3C90 fn_66_3C90 (size 0x310) */
+#include "effect/lib/ring/fx_strips96_draw.inc" /* @text 0x3C90 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
 /* @text 0x48 _unresolved (size 0x3B4) */
