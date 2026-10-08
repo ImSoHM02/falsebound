@@ -28,3 +28,4 @@ b000 fn_51_16A4 fx_ribbon_quads billboard/fx_ribbon_quads.inc
 z037 fn_13_30 fx_collect_targets init/fx_collect_targets.inc
 b018 fn_68_43FC fx_wave_shape wave/fx_wave_shape.inc
 b018 fn_68_3F0C fx_wave_ring wave/fx_wave_ring.inc
+b018 fn_68_2790 fx_wave_rings16 wave/fx_wave_rings16.inc

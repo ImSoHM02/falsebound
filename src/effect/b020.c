@@ -19,7 +19,7 @@
 /* @text 0x13F0 fn_70_13F0 (size 0xC00) */
 /* @text 0x1FF0 fn_70_1FF0 (size 0x30C) */
 /* @text 0x22FC fn_70_22FC (size 0x454) */
-/* @text 0x2750 fn_70_2750 (size 0x22C) */
+#include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x2750 */
 /* @text 0x297C fn_70_297C (size 0x428) */
 /* @text 0x2DA4 fn_70_2DA4 (size 0x2C8) */
 /* @text 0x306C fn_70_306C (size 0x334) */
