@@ -10,7 +10,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x160 _unresolved (size 0x384) */
-/* @text 0x4E4 fn_29_4E4 (size 0x1F8) */
+#include "effect/lib/init/fx_ten_init.inc" /* @text 0x4E4 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x6DC */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0x878 */
 /* @text 0xC00 fn_29_C00 (size 0x8A0) */
