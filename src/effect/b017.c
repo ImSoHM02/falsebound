@@ -20,7 +20,7 @@
 /* @text 0x22C4 fn_67_22C4 (size 0x170) */
 #include "effect/lib/rite/fx_rite_b_draw_r1.inc" /* @text 0x2434 */
 /* @text 0x283C fn_67_283C (size 0x230) */
-/* @text 0x2A6C fn_67_2A6C (size 0x364) */
+#include "effect/lib/rite/fx_rite_w_draw_r1.inc" /* @text 0x2A6C */
 #include "effect/lib/ring/fx_halo33_place_r1.inc" /* @text 0x2DD0 */
 /* @text 0x2F94 fn_67_2F94 (size 0x304) */
 /* @text 0x3298 fn_67_3298 (size 0x194) */
