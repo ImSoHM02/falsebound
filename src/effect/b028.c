@@ -14,7 +14,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x838 */
 /* @text 0xBB4 fn_78_BB4 (size 0xA28) */
 /* @text 0x15DC fn_78_15DC (size 0xC3C) */
-/* @text 0x2218 fn_78_2218 (size 0x2DC) */
+#include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x2218 */
 /* @text 0x24F4 fn_78_24F4 (size 0x598) */
 /* @text 0x2A8C fn_78_2A8C (size 0x328) */
 /* @text 0x2DB4 fn_78_2DB4 (size 0x368) */
@@ -22,7 +22,7 @@
 /* @text 0x3364 fn_78_3364 (size 0x42C) */
 /* @text 0x3790 fn_78_3790 (size 0x454) */
 /* @text 0x3BE4 fn_78_3BE4 (size 0x39C) */
-/* @text 0x3F80 fn_78_3F80 (size 0x20C) */
+#include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3F80 */
 /* @text 0x418C fn_78_418C (size 0x2F8) */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4484 */
 /* @text 0x45D4 fn_78_45D4 (size 0x384) */

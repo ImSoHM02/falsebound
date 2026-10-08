@@ -14,7 +14,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF88 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x11E8 */
 /* @text 0x1564 fn_105_1564 (size 0xB88) */
-/* @text 0x20EC fn_105_20EC (size 0x2DC) */
+#include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x20EC */
 /* @text 0x23C8 fn_105_23C8 (size 0x5A8) */
 /* @text 0x2970 fn_105_2970 (size 0x328) */
 /* @text 0x2C98 fn_105_2C98 (size 0x370) */
@@ -22,7 +22,7 @@
 /* @text 0x3250 fn_105_3250 (size 0x42C) */
 /* @text 0x367C fn_105_367C (size 0x454) */
 /* @text 0x3AD0 fn_105_3AD0 (size 0x3BC) */
-/* @text 0x3E8C fn_105_3E8C (size 0x20C) */
+#include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E8C */
 /* @text 0x4098 fn_105_4098 (size 0x314) */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x43AC */
 /* @text 0x44FC fn_105_44FC (size 0x3C0) */
