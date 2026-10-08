@@ -18,6 +18,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stdlib.h>
+#include <effect/imports.h>
 #include <game/asset_path.h>
 #include <effect/lib/fxwave.h>
 #include <game/camera.h>
@@ -186,6 +188,57 @@ typedef struct FxTrailScratch {
     /* 0x3200 */ u8 alpha[128][5];
 } FxTrailScratch;
 
+/*
+ * Pool helpers the library bodies inline (the originals were compiled with inlining on, so the early exit of
+ * the search jumps past the `li r3, -1` and the bool is materialised, see docs/effect-lib.md).
+ */
+static inline s16 fx_find_free_sprite(FxSprite* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_ring(FxRing* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Effect variants 14 and above 16 draw nothing. */
+static inline int fx_type_hidden(u8 type)
+{
+    if (type == 14 || type > 16) {
+        return 1;
+    }
+    return 0;
+}
+
+/* The state of the burst effects (src/effect/lib/burst): sprite and ring pools plus up to 8 timed bursts. */
+typedef struct FxBurst {
+    /* 0x00 */ s32 mode;       /* low byte: sprite type; 2 = the ring variant */
+    /* 0x04 */ s32 target;     /* battle target mask the bursts come from */
+    /* 0x08 */ f32 side;       /* sideways speed factor */
+    /* 0x0C */ s32 trigger[8]; /* frame of each burst */
+    /* 0x2C */ u8 kind[8];     /* 0..3: direction and size of each burst */
+    /* 0x34 */ f32 off_x;
+    /* 0x38 */ f32 off_y;
+    /* 0x3C */ f32 off_z;
+    /* 0x40 */ FxSprite sprites[100];
+    /* 0xFE0 */ FxRing rings[9];
+} FxBurst;
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -209,6 +262,9 @@ static void fx_trails_place(s32 unused, FxTrailWork* w, FxTrailScratch* s);
 
 /* wave */
 static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+
+/* burst */
+static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame);
 
 /* billboard */
 /*

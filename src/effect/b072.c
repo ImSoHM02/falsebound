@@ -12,7 +12,7 @@
 /* @text 0x30 _unresolved (size 0x914) */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x944 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0xFAC */
-/* @text 0x1520 fn_199_1520 (size 0x664) */
+#include "effect/lib/burst/fx_burst_step.inc" /* @text 0x1520 */
 /* @text 0x1B84 fn_199_1B84 (size 0x82C) */
 /* @text 0x23B0 fn_199_23B0 (size 0x668) */
 /* @text 0x2A18 fn_199_2A18 (size 0x7D0) */

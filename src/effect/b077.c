@@ -13,7 +13,7 @@
 /* @text 0x924 fn_203_924 (size 0x1210) */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x1B34 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x219C */
-/* @text 0x2710 fn_203_2710 (size 0x664) */
+#include "effect/lib/burst/fx_burst_step.inc" /* @text 0x2710 */
 /* @text 0x2D74 fn_203_2D74 (size 0x82C) */
 /* @text 0x35A0 fn_203_35A0 (size 0x578) */
 /* @text 0x3B18 fn_203_3B18 (size 0x61C) */

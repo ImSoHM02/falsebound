@@ -13,7 +13,7 @@
 /* @text 0xEAC fn_225_EAC (size 0x1210) */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x20BC */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2724 */
-/* @text 0x2C98 fn_225_2C98 (size 0x664) */
+#include "effect/lib/burst/fx_burst_step.inc" /* @text 0x2C98 */
 /* @text 0x32FC fn_225_32FC (size 0x6EC) */
 /* @text 0x39E8 fn_225_39E8 (size 0x82C) */
 /* @text 0x4214 fn_225_4214 (size 0x578) */

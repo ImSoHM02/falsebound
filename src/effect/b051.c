@@ -13,7 +13,7 @@
 /* @text 0xA80 fn_178_A80 (size 0x1210) */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x1C90 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x22F8 */
-/* @text 0x286C fn_178_286C (size 0x664) */
+#include "effect/lib/burst/fx_burst_step.inc" /* @text 0x286C */
 /* @text 0x2ED0 fn_178_2ED0 (size 0x82C) */
 /* @text 0x36FC fn_178_36FC (size 0x580) */
 /* @text 0x3C7C fn_178_3C7C (size 0x7D0) */
