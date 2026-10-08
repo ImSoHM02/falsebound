@@ -84,7 +84,7 @@ static void fx_orbit64b_draw(FxWaveHost230* host, FxOrbit64bDrawWork* w, FxOrbit
             fn_800A2768(&s->pts[i][k + 1], host->view, &tmp, &zr[1]);
             cur = tmp;
             b = tmp;
-            fx_strip_quad(out, &a, &b, zr, wd, wd);
+            fx_strip_quad(out, a, b, zr, wd, wd);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];

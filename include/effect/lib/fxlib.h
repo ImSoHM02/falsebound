@@ -1217,7 +1217,7 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count);
  * to b whose width is wa at a and wb at b; *zrange (two floats, [0] the
  * running minimum, [1] the candidate) keeps the smaller value. Returns *zrange.
  */
-static f32 fx_strip_quad(Vec* out, Vec* a, Vec* b, f32* zrange, f32 wa, f32 wb);
+static f32 fx_strip_quad(Vec* out, Vec a, Vec b, f32* zrange, f32 wa, f32 wb);
 static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f32 k);
 static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k);
 

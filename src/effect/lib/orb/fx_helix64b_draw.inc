@@ -82,7 +82,7 @@ static void fx_helix64b_draw(FxWaveHost230* host, FxHelix64bDrawWork* w, FxHelix
             cur = tmp;
             b = tmp;
             a = vp;
-            fx_strip_quad(out, &a, &b, zr, wa, wb);
+            fx_strip_quad(out, a, b, zr, wa, wb);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];

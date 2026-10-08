@@ -72,7 +72,7 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
                 cur = tmp;
                 b = tmp;
                 a = vp;
-                fx_strip_quad(out, &a, &b, zr, w->wa16[e], w->wb16[e]);
+                fx_strip_quad(out, a, b, zr, w->wa16[e], w->wb16[e]);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
