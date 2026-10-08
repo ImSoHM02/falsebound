@@ -5,6 +5,11 @@
  * the scratch), the colour running from colour A (with the helix alpha) at the origin to colour B (alpha 0) at
  * the point.
  */
+typedef struct FxWaveHost230_fxhelix64bdrawr3 {
+    /* 0x000 */ u8 pad0[0x230];
+    /* 0x230 */ Mtx view;
+} FxWaveHost230_fxhelix64bdrawr3;
+
 typedef struct FxHelix64bDrawWork_fxhelix64bdrawr3 {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
@@ -24,7 +29,7 @@ typedef struct FxHelix64bScratch_fxhelix64bdrawr3 {
     /* 0x7CE8 */ f32 kb;
 } FxHelix64bScratch_fxhelix64bdrawr3;
 
-static void fx_helix64b_draw_r3(FxWaveHost230* host, FxHelix64bDrawWork_fxhelix64bdrawr3* w, FxHelix64bScratch_fxhelix64bdrawr3* s)
+static void fx_helix64b_draw_r3(FxWaveHost230_fxhelix64bdrawr3* host, FxHelix64bDrawWork_fxhelix64bdrawr3* w, FxHelix64bScratch_fxhelix64bdrawr3* s)
 {
     FxQuadT q;
     GfxPrim dead;

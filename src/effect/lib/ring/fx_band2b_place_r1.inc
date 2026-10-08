@@ -5,18 +5,15 @@
  * frames, as sine and cosine tables. The effect position is copied from the scratch.
  */
 typedef struct FxBand2bWork_fxband2bplacer1 {
-    /* 0x000 */ u8 pad0[0x6C];
-    /* 0x06C */ f32 k6c;
-    /* 0x070 */ u8 pad70[0xC];
-    /* 0x07C */ s32 k7c;
-    /* 0x080 */ u8 pad80[0x18];
+    /* 0x000 */ u8 pad0[0x98];
     /* 0x098 */ s32 frame;
     /* 0x09C */ u8 pad9C[0x20];
     /* 0x0BC */ Vec org;
-    /* 0x0C8 */ u8 padC8[0x4];
+    /* 0x0C8 */ f32 k6c;
     /* 0x0CC */ f32 k70;
     /* 0x0D0 */ s32 k74;
     /* 0x0D4 */ f32 k78;
+    /* 0x0D8 */ s32 k7c;
 } FxBand2bWork_fxband2bplacer1;
 
 typedef struct FxBand2bScratch_fxband2bplacer1 {

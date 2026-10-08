@@ -4,6 +4,11 @@
  * eight quads (the origin in colour A, the rim in colour B), the ring between the two circles as sixteen quads
  * (colour B inside, nothing outside). The depth is reduced by twice the second circle's radius.
  */
+typedef struct FxWaveHost230_fxband2drawr1 {
+    /* 0x000 */ u8 pad0[0x230];
+    /* 0x230 */ Mtx view;
+} FxWaveHost230_fxband2drawr1;
+
 typedef struct FxBand2DrawWork_fxband2drawr1 {
     /* 0x000 */ u8 pad0[0x610];
     /* 0x610 */ Vec org[2];
@@ -19,7 +24,7 @@ typedef struct FxBand2Scratch_fxband2drawr1 {
     /* 0x50C0 */ f32 cos_t[2][2][17];
 } FxBand2Scratch_fxband2drawr1;
 
-static void fx_band2_draw_r1(FxWaveHost230* host, FxBand2DrawWork_fxband2drawr1* w, FxBand2Scratch_fxband2drawr1* s)
+static void fx_band2_draw_r1(FxWaveHost230_fxband2drawr1* host, FxBand2DrawWork_fxband2drawr1* w, FxBand2Scratch_fxband2drawr1* s)
 {
     FxQuadCP q;
     GfxPrim dead;

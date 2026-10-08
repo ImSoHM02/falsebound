@@ -3,6 +3,11 @@
  * The 128-spark swarm drawing of fx_swarm128_draw at the offsets of a funnel: the sparks' progress, the cell
  * table, the colour and the scratch tables sit elsewhere; the depth is reduced by the glow size.
  */
+typedef struct FxWaveHost230_fxswarm128fdrawr2 {
+    /* 0x000 */ u8 pad0[0x230];
+    /* 0x230 */ Mtx view;
+} FxWaveHost230_fxswarm128fdrawr2;
+
 typedef struct FxSwarm128fWork_fxswarm128fdrawr2 {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ GameTexBuf* tex;
@@ -29,7 +34,7 @@ typedef struct FxSwarm128fScratch_fxswarm128fdrawr2 {
     /* 0x558 */ u8 alpha[16];
 } FxSwarm128fScratch_fxswarm128fdrawr2;
 
-static void fx_swarm128f_draw_r2(FxWaveHost230* host, FxSwarm128fWork_fxswarm128fdrawr2* w, FxSwarm128fScratch_fxswarm128fdrawr2* s)
+static void fx_swarm128f_draw_r2(FxWaveHost230_fxswarm128fdrawr2* host, FxSwarm128fWork_fxswarm128fdrawr2* w, FxSwarm128fScratch_fxswarm128fdrawr2* s)
 {
     FxQuad1C q;
     GfxPrim dead;
