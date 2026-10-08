@@ -543,6 +543,18 @@ typedef struct FxRibbon2 {
     /* 0x44 */ GXColor color_b;
 } FxRibbon2; /* size 0x48 */
 
+static inline s16 fx_find_free_ribbon2(FxRibbon2* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 /* Pool entry of the oriented strip trails (0x38 bytes), see src/effect/lib/tail. */
 typedef struct FxTail {
     /* 0x00 */ u8 life;
