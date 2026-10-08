@@ -14,7 +14,7 @@
 /* @text 0x30 _unresolved (size 0x368) */
 /* @text 0x398 fn_60_398 (size 0x514) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x8AC */
-/* @text 0xA48 fn_60_A48 (size 0x37C) */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA48 */
 /* @text 0xDC4 fn_60_DC4 (size 0x8B4) */
 /* @text 0x1678 fn_60_1678 (size 0x264) */
 /* @text 0x18DC fn_60_18DC (size 0x550) */

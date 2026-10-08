@@ -15,7 +15,7 @@
 /* @text 0x398 fn_95_398 (size 0x370) */
 /* @text 0x708 fn_95_708 (size 0x5E4) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xCEC */
-/* @text 0xE88 fn_95_E88 (size 0x37C) */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xE88 */
 /* @text 0x1204 fn_95_1204 (size 0x650) */
 /* @text 0x1854 fn_95_1854 (size 0x398) */
 /* @text 0x1BEC fn_95_1BEC (size 0x678) */

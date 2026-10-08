@@ -15,7 +15,7 @@
 /* @text 0x52C fn_155_52C (size 0x854) */
 /* @text 0xD80 fn_155_D80 (size 0x1E0) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF60 */
-/* @text 0x10FC fn_155_10FC (size 0x37C) */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x10FC */
 /* @text 0x1478 fn_155_1478 (size 0xA6C) */
 /* @text 0x1EE4 fn_155_1EE4 (size 0x3B0) */
 /* @text 0x2294 fn_155_2294 (size 0x67C) */

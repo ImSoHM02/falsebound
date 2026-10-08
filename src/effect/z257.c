@@ -16,7 +16,7 @@
 /* @text 0x680 fn_40_680 (size 0x1F4) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x874 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xA10 */
-/* @text 0xC70 fn_40_C70 (size 0x37C) */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xC70 */
 /* @text 0xFEC fn_40_FEC (size 0x4E8) */
 /* @text 0x14D4 fn_40_14D4 (size 0x3F8) */
 /* @text 0x18CC fn_40_18CC (size 0x39C) */

@@ -11,7 +11,7 @@
 #include "effect/lib/common/epilog_empty.inc" /* @text 0x4 */
 /* @text 0x8 _unresolved (size 0x7A4) */
 /* @text 0x7AC fn_236_7AC (size 0x1210) */
-/* @text 0x19BC fn_236_19BC (size 0x668) */
+#include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x19BC */
 /* @text 0x2024 fn_236_2024 (size 0x574) */
 /* @text 0x2598 fn_236_2598 (size 0x664) */
 /* @text 0x2BFC fn_236_2BFC (size 0x6EC) */

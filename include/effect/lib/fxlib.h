@@ -18,6 +18,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <game/asset_path.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -37,9 +38,48 @@ typedef struct FxQuad {
     FxVtx v[4];
 } FxQuad;
 
+/* A vertex of the single-colour quads: texture coordinate and position (0x14 bytes). */
+typedef struct FxVtxUV {
+    GfxUV uv;
+    Vec pos;
+} FxVtxUV;
+
+/* Prim with one colour and four textured vertices (tag 0x70, vertex program B D9 D9 D9 D9). */
+typedef struct FxQuad1C {
+    GfxPrim hdr;
+    GXColor color;
+    FxVtxUV v[4];
+    u8 pad[0xC];
+} FxQuad1C;
+
+/*
+ * Pool entry of the billboard sprite effects (0x28 bytes). `life` counts down to 0 (free), after
+ * `delay` frames of waiting; `tint` and `alpha` are added to the per-type colour.
+ */
+typedef struct FxSprite {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x40: no fade-out; bits 4..5: rotation of the corners */
+    /* 0x04 */ u8 type;
+    /* 0x05 */ u8 spin; /* gravity: vel.y -= spin / 100 per frame */
+    /* 0x06 */ u8 tint;
+    /* 0x07 */ u8 alpha;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ f32 size_rate;
+    /* 0x10 */ Vec pos;
+    /* 0x1C */ Vec vel;
+} FxSprite; /* size 0x28 */
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
+
+/* The vertices' texture coordinates from the camera-space points p[0..3] (a screen-copy lookup), blended by t. */
+static void fx_quad_screen_uv(FxQuad* q, Vec* p, f32 t);
+
+/* sprite */
+static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count);
 
 /* billboard */
 /*

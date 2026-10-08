@@ -15,7 +15,7 @@
 /* @text 0x2EC _unresolved (size 0x694) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x980 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xB1C */
-/* @text 0xD7C fn_10_D7C (size 0x37C) */
+#include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xD7C */
 /* @text 0x10F8 fn_10_10F8 (size 0xC64) */
 /* @text 0x1D5C fn_10_1D5C (size 0x2FC) */
 /* @text 0x2058 fn_10_2058 (size 0x1074) */
