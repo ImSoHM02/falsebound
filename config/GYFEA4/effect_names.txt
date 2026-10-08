@@ -409,3 +409,4 @@ z269 fn_43_25A8 fx_band2b_place_n1 ring/fx_band2b_place_n1.inc
 z088 fn_24_30 fx_collect_targets_n2_n1 init/fx_collect_targets_n2_n1.inc
 z061 fn_18_30 fx_collect_targets_n_n1 init/fx_collect_targets_n_n1.inc
 b130 fn_132_3B28 fx_fnhelix_draw_n1 funnel/fx_fnhelix_draw_n1.inc
+b130 fn_132_35AC fx_fnline_draw_n1 funnel/fx_fnline_draw_n1.inc
