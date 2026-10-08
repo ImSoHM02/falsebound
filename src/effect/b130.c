@@ -25,7 +25,7 @@
 /* @text 0x38F8 fn_132_38F8 (size 0x230) */
 /* @text 0x3B28 fn_132_3B28 (size 0x3CC) */
 /* @text 0x3EF4 fn_132_3EF4 (size 0x220) */
-/* @text 0x4114 fn_132_4114 (size 0x32C) */
+#include "effect/lib/funnel/fx_lattice5_draw_r3.inc" /* @text 0x4114 */
 /* @text 0x4440 fn_132_4440 (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

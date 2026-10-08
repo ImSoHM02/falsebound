@@ -25,7 +25,7 @@
 /* @text 0x38D0 fn_151_38D0 (size 0x230) */
 /* @text 0x3B00 fn_151_3B00 (size 0x3CC) */
 /* @text 0x3ECC fn_151_3ECC (size 0x220) */
-/* @text 0x40EC fn_151_40EC (size 0x32C) */
+#include "effect/lib/funnel/fx_lattice5_draw_r3.inc" /* @text 0x40EC */
 /* @text 0x4418 fn_151_4418 (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
