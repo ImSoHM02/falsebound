@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3CC fn_81_3CC (size 0x380) */
+#include "effect/lib/init/fx_dual128_init_p2.inc" /* @text 0x3CC */
 /* @text 0x74C fn_81_74C (size 0x548) */
 /* @text 0xC94 fn_81_C94 (size 0x448) */
 /* @text 0x10DC fn_81_10DC (size 0x334) */
