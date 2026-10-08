@@ -6,9 +6,9 @@
  * the two shell colours. The depth of every quad is the work area's k14.
  */
 typedef struct FxModel8DrawWork_fxmodel8drawr3 {
-    /* 0x000 */ u8 pad0[0x4];
-    /* 0x004 */ GameTexBuf* tex;
-    /* 0x008 */ u8 pad8[0x54];
+    /* 0x000 */ u8 pad0[0x40];
+    /* 0x040 */ GameTexBuf* tex;
+    /* 0x044 */ u8 pad44[0x18];
     /* 0x05C */ f32 k14;
     /* 0x060 */ u8 pad60[0x27F0];
     /* 0x2850 */ s32 k2460;
