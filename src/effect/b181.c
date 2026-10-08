@@ -28,7 +28,7 @@
 /* @text 0x3C68 fn_163_3C68 (size 0x368) */
 #include "effect/lib/funnel/fx_funnel_helix2.inc" /* @text 0x3FD0 */
 /* @text 0x41E0 fn_163_41E0 (size 0x3A0) */
-/* @text 0x4580 fn_163_4580 (size 0x220) */
+#include "effect/lib/funnel/fx_funnel_lattice.inc" /* @text 0x4580 */
 /* @text 0x47A0 fn_163_47A0 (size 0x32C) */
 /* @text 0x4ACC fn_163_4ACC (size 0x640) */
 /* @text 0x510C fn_163_510C (size 0x328) */

@@ -125,4 +125,27 @@ typedef struct FxFnHelixScratch {
     /* 0xCA8 */ u8 alpha[2];
 } FxFnHelixScratch;
 
+typedef struct FxFnLatticeWork {
+    /* 0x000 */ u8 pad0[0x50];
+    /* 0x050 */ s32 frame;
+    /* 0x054 */ u8 pad54[0x60 - 0x54];
+    /* 0x060 */ Vec pos;
+    /* 0x06C */ u8 pad6c[0x158 - 0x6C];
+    /* 0x158 */ f32 k0;
+    /* 0x15C */ f32 k1;
+    /* 0x160 */ u8 pad160[0x17E - 0x160];
+    /* 0x17E */ u8 al[5];
+    /* 0x183 */ u8 pad183;
+    /* 0x184 */ s32 phase;
+    /* 0x188 */ s32 prog[5];
+} FxFnLatticeWork;
+
+typedef struct FxFnLatticeScratch {
+    /* 0x000 */ u8 pad0[0xCAC];
+    /* 0xCAC */ Vec org[5];
+    /* 0xCE8 */ f32 sin_tab[5][2][25]; /* [row][outer, inner][column] */
+    /* 0x10D0 */ f32 cos_tab[5][2][25];
+    /* 0x14B8 */ u8 alpha[5];
+} FxFnLatticeScratch;
+
 #endif /* EFFECT_LIB_FXFUNNEL_H */
