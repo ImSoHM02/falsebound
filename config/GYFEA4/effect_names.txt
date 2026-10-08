@@ -246,3 +246,4 @@ z121 fn_29_3614 fx_pairs160_place_r3 ring/fx_pairs160_place_r3.inc
 z151 fn_33_3200 fx_pulses4_step_r1 prim/fx_pulses4_step_r1.inc
 z064 fn_19_4E44 fx_swarm128f_draw_t1 funnel/fx_swarm128f_draw_t1.inc
 z175 fn_169_2448 fx_burst_step_r1 burst/fx_burst_step_r1.inc
+b091 fn_104_3900 fx_orbs_draw_a_r1 orb/fx_orbs_draw_a_r1.inc

@@ -25,7 +25,7 @@
 #include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x31F8 */
 /* @text 0x3410 fn_144_3410 (size 0x3A8) */
 #include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x37B8 */
-/* @text 0x3954 fn_144_3954 (size 0x304) */
+#include "effect/lib/orb/fx_orbs_draw_a_r1.inc" /* @text 0x3954 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 _unresolved (size 0x444) */
