@@ -39,6 +39,9 @@ void fn_800CCEC4(s16* dst, s16 value, u32 count);
 void fn_800CC82C(s16* dst, s16* src, u32 n);
 int fn_800CB77C(u8* frame);
 int fn_800CB830(void* data);
+#ifdef TARGET_PC
+uintptr_t port_AIGetDMAStartPtr(void); /* port/src/snd_ai.cpp */
+#endif
 
 /* [0]: the player is up (fn_800CCD4C set it, fn_800CC794 clears it). The object is eight bytes: the next unit's .bss starts 8-aligned. */
 s32 lbl_801D1078[2];
@@ -128,14 +131,24 @@ void fn_800CCBB8(void)
             if (p->old_cb != NULL) {
                 p->old_cb();
             }
+#ifdef TARGET_PC
+            /* AIGetDMAStartAddr() is a 32-bit physical address; a host buffer pointer does not survive the round trip.
+               The port's AI (port/src/snd_ai.cpp) hands out the pointer of the buffer that was programmed last. */
+            p->prev_buf = port_AIGetDMAStartPtr();
+#else
             /* PC: AIGetDMAStartAddr() is a 32-bit physical address; a host buffer pointer does not survive
                the round trip (audio backend task: return the host pointer or keep the buffer address here). */
             p->prev_buf = AIGetDMAStartAddr() + 0x80000000;
+#endif
         } else {
             if (p->old_cb != NULL) {
                 p->old_cb();
             }
+#ifdef TARGET_PC
+            p->cur_src = port_AIGetDMAStartPtr();
+#else
             p->cur_src = AIGetDMAStartAddr() + 0x80000000;
+#endif
         }
         p->buf_idx ^= 1;
         AIInitDMA((uintptr_t) p->dma[p->buf_idx], 0x280);
