@@ -193,9 +193,29 @@ typedef struct FxOrbWorkB {
 
 /* The work area as the orb draw functions see it: the camera's view matrix at +0x230. */
 typedef struct FxOrbView {
-    u8 pad0[0x230];
+    u8 pad0[0x38];
+    Vec center; /* where the orbs gather */
+    u8 pad44[0x230 - 0x44];
     Mtx view;
 } FxOrbView;
+
+/* Both orb rings of the work area seen together (fx_orbs_step): B at +0x0, A at +0x330, 128 orbs each. */
+typedef struct FxOrbSet {
+    /* 0x000 */ u8 pad0[0xC];
+    /* 0x00C */ s32 mode; /* 0xFFFF: the rings stop at the end, else they wrap round; 0x10000 when both are done */
+    /* 0x010 */ u8 pad10[4];
+    /* 0x014 */ s32 frame;
+    /* 0x018 */ Vec center;
+    /* 0x024 */ s32 prog_b[128];
+    /* 0x224 */ s16 wrap_b[128];
+    /* 0x324 */ s32 base_b;
+    /* 0x328 */ s32 rate_b;
+    /* 0x32C */ u8 pad32c[0x354 - 0x32C];
+    /* 0x354 */ s32 prog_a[128];
+    /* 0x554 */ s16 wrap_a[128];
+    /* 0x654 */ s32 base_a;
+    /* 0x658 */ s32 rate_a;
+} FxOrbSet;
 
 typedef struct FxOrbScratchB {
     /* 0x000 */ Vec pos[128];
@@ -1001,8 +1021,9 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count);
 static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count);
 
 /* orb */
-static void fx_orbs_place_a(s32 unused, FxOrbWorkA* w, FxOrbScratchA* s);
-static void fx_orbs_place_b(s32 unused, FxOrbWorkB* w, FxOrbScratchB* s);
+static void fx_orbs_place_a(void* unused, FxOrbWorkA* w, FxOrbScratchA* s);
+static void fx_orbs_place_b(void* unused, FxOrbWorkB* w, FxOrbScratchB* s);
+static void fx_orbs_step(FxOrbView* view3d, s32 unused, FxOrbSet* w);
 static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc);
 static void fx_orbs_draw_a(FxOrbView* view3d, FxOrbWorkA* w, FxOrbScratchA* sc);
 

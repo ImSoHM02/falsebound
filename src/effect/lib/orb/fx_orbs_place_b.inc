@@ -3,7 +3,7 @@
  * B: the state at +0x0 of the work area); when the frame counter is odd the
  * scale is multiplied by a constant.
  */
-static void fx_orbs_place_b(s32 unused, FxOrbWorkB* w, FxOrbScratchB* s)
+static void fx_orbs_place_b(void* unused, FxOrbWorkB* w, FxOrbScratchB* s)
 {
     s32 i;
     s32 a = 0x5863;

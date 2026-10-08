@@ -7,7 +7,7 @@
  * sin(remaining) times the wobbling height, and its alpha ramps up over the
  * first half of the progress.
  */
-static void fx_orbs_place_a(s32 unused, FxOrbWorkA* w, FxOrbScratchA* s)
+static void fx_orbs_place_a(void* unused, FxOrbWorkA* w, FxOrbScratchA* s)
 {
     s32 i;
     s32 t;
