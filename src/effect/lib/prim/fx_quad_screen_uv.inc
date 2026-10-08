@@ -31,10 +31,18 @@ static void fx_quad_screen_uv(FxQuad* q, Vec* p, f32 t)
     q->v[2].uv.v = cv + t * (q->v[2].uv.v - cv);
     q->v[3].uv.u = cu + t * (q->v[3].uv.u - cu);
     q->v[3].uv.v = cv + t * (q->v[3].uv.v - cv);
-    q->v[0].pos = p[0];
-    q->v[1].pos = p[1];
-    q->v[2].pos = p[2];
-    q->v[3].pos = p[3];
+    q->v[0].pos.x = p[0].x;
+    q->v[0].pos.y = p[0].y;
+    q->v[0].pos.z = p[0].z;
+    q->v[1].pos.x = p[1].x;
+    q->v[1].pos.y = p[1].y;
+    q->v[1].pos.z = p[1].z;
+    q->v[2].pos.x = p[2].x;
+    q->v[2].pos.y = p[2].y;
+    q->v[2].pos.z = p[2].z;
+    q->v[3].pos.x = p[3].x;
+    q->v[3].pos.y = p[3].y;
+    q->v[3].pos.z = p[3].z;
     if (q->v[0].uv.u < 0.0f) {
         q->v[0].uv.u = 0.0f;
     } else if (1.0f < q->v[0].uv.u) {

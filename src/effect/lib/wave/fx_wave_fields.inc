@@ -21,6 +21,8 @@ static void fx_wave_fields(s32 unused, FxWaveWork* w, FxWaveScratch* s)
     f32 rb;
     f32 r_out;
     f32 r_in;
+    f32 fz = 0.0f;
+    f32 fo = 1.0f;
 
     if (w->frame % 2 != 0) {
         base = w->phase588;
@@ -54,8 +56,8 @@ static void fx_wave_fields(s32 unused, FxWaveWork* w, FxWaveScratch* s)
         } else {
             s->shape_alpha16[e] = w->al578[e] * (0x4000 - t) / 8192;
         }
-        r_out = ra + 0.0f * rb;
-        r_in = ra + 1.0f * rb;
+        r_out = ra + fz * rb;
+        r_in = ra + fo * rb;
         for (k = 0; k <= 32; k++) {
             a = base + (k << 16) / 32;
             sn = fn_800A99F4(a);

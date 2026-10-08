@@ -16,6 +16,8 @@ static void fx_wave_shape(s32 unused, FxWaveWork* w, FxWaveScratch* s)
     f32 rb;
     f32 r_out;
     f32 r_in;
+    f32 fz = 0.0f;
+    f32 fo = 1.0f;
 
     if (w->frame % 2 != 0) {
         base = w->phase2;
@@ -37,8 +39,8 @@ static void fx_wave_shape(s32 unused, FxWaveWork* w, FxWaveScratch* s)
         } else {
             s->shape_alpha = w->alpha * (0x4000 - w->t) / 8192;
         }
-        r_out = ra + 0.0f * rb;
-        r_in = ra + 1.0f * rb;
+        r_out = ra + fz * rb;
+        r_in = ra + fo * rb;
         s->out_sin[k] = sn * r_out;
         s->out_cos[k] = cs * r_out;
         s->in_sin[k] = sn * r_in;
