@@ -337,3 +337,4 @@ z039 fn_14_1630 fx_sprites64_draw_r2 sprite/fx_sprites64_draw_r2.inc
 b036 fn_86_2998 fx_part_draw_r1 part/fx_part_draw_r1.inc
 b023 fn_73_2D3C fx_model8_draw_r1 orb/fx_model8_draw_r1.inc
 b125 fn_127_5570 fx_model8_draw_r2 orb/fx_model8_draw_r2.inc
+z171 fn_37_3C0C fx_model8_draw_r3 orb/fx_model8_draw_r3.inc
