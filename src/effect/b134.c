@@ -16,7 +16,7 @@
 #include "effect/lib/funnel/fx_orbit64c_draw.inc" /* @text 0x20B4 */
 #include "effect/lib/ring/fx_band2_place.inc" /* @text 0x2438 */
 #include "effect/lib/ring/fx_band2_draw.inc" /* @text 0x25F8 */
-/* @text 0x2A18 fn_135_2A18 (size 0x3AC) */
+#include "effect/lib/funnel/fx_strands32_place.inc" /* @text 0x2A18 */
 #include "effect/lib/funnel/fx_strands32_draw.inc" /* @text 0x2DC4 */
 #include "effect/lib/orb/fx_helix64b_place.inc" /* @text 0x3300 */
 #include "effect/lib/orb/fx_helix64b_draw.inc" /* @text 0x3554 */

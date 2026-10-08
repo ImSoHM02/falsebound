@@ -13,12 +13,6 @@ typedef struct FxStrands32DrawWork {
     /* 0x7A0 */ u8 col[3];
 } FxStrands32DrawWork;
 
-typedef struct FxStrands32Scratch {
-    /* 0x0000 */ u8 pad0[0x4C3C];
-    /* 0x4C3C */ Vec pts[32][9];
-    /* 0x5E3C */ u8 alpha[32];
-} FxStrands32Scratch;
-
 static void fx_strands32_draw(void* unused, FxStrands32DrawWork* w, FxStrands32Scratch* s)
 {
     FxQuad1C q;
