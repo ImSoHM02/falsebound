@@ -15,7 +15,7 @@
 /* @text 0x600 fn_132_600 (size 0x1E8) */
 /* @text 0x7E8 fn_132_7E8 (size 0x7B0) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF98 */
-/* @text 0x1134 fn_132_1134 (size 0x294) */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1134 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x13C8 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1628 */
 /* @text 0x19A4 fn_132_19A4 (size 0xB9C) */

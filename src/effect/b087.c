@@ -14,7 +14,7 @@
 /* @text 0x30 _unresolved (size 0x3E0) */
 /* @text 0x410 fn_101_410 (size 0x500) */
 /* @text 0x910 fn_101_910 (size 0x1F8) */
-/* @text 0xB08 fn_101_B08 (size 0x294) */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0xB08 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD9C */
 /* @text 0xFFC fn_101_FFC (size 0xCF8) */
 /* @text 0x1CF4 fn_101_1CF4 (size 0x160) */

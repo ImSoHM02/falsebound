@@ -15,7 +15,7 @@
 /* @text 0x17C _unresolved (size 0x554) */
 /* @text 0x6D0 fn_24_6D0 (size 0xC54) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1324 */
-/* @text 0x14C0 fn_24_14C0 (size 0x294) */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x14C0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1754 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x19B4 */
 /* @text 0x1D30 fn_24_1D30 (size 0x478) */

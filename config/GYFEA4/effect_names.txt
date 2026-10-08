@@ -24,3 +24,4 @@ b039 fn_172_2708 fx_burst_step burst/fx_burst_step.inc
 b039 fn_172_49CC fx_strips_step strip/fx_strips_step.inc
 b039 fn_172_3C84 fx_beams_step beam/fx_beams_step.inc
 b039 fn_172_3458 fx_discs_step disc/fx_discs_step.inc
+b000 fn_51_16A4 fx_ribbon_quads billboard/fx_ribbon_quads.inc

@@ -16,7 +16,7 @@
 /* @text 0x5B0 fn_19_5B0 (size 0x378) */
 /* @text 0x928 fn_19_928 (size 0x460) */
 /* @text 0xD88 fn_19_D88 (size 0x534) */
-/* @text 0x12BC fn_19_12BC (size 0x294) */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x12BC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1550 */
 /* @text 0x17B0 fn_19_17B0 (size 0xA74) */
 /* @text 0x2224 fn_19_2224 (size 0x22C) */

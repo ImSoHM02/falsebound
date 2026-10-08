@@ -16,7 +16,7 @@
 /* @text 0x604 fn_34_604 (size 0x378) */
 /* @text 0x97C fn_34_97C (size 0x460) */
 /* @text 0xDDC fn_34_DDC (size 0x534) */
-/* @text 0x1310 fn_34_1310 (size 0x294) */
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1310 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x15A4 */
 /* @text 0x1804 fn_34_1804 (size 0xA74) */
 /* @text 0x2278 fn_34_2278 (size 0x22C) */

@@ -379,5 +379,6 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
  * running minimum, [1] the candidate) keeps the smaller value. Returns *zrange.
  */
 static f32 fx_strip_quad(Vec* out, Vec* a, Vec* b, f32* zrange, f32 wa, f32 wb);
+static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f32 k);
 
 #endif /* EFFECT_LIB_FXLIB_H */
