@@ -24,7 +24,7 @@
 #include "effect/lib/funnel/fx_funnel_line_r3.inc" /* @text 0x3ACC */
 /* @text 0x3D24 fn_24_3D24 (size 0x34C) */
 /* @text 0x4070 fn_24_4070 (size 0x230) */
-/* @text 0x42A0 fn_24_42A0 (size 0x3CC) */
+#include "effect/lib/funnel/fx_fnhelix_draw_n3.inc" /* @text 0x42A0 */
 #include "effect/lib/funnel/fx_funnel_lattice_r4.inc" /* @text 0x466C */
 #include "effect/lib/funnel/fx_lattice5_draw_r4.inc" /* @text 0x488C */
 /* @text 0x4BB8 fn_24_4BB8 (size 0x70C) */
