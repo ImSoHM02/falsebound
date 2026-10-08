@@ -23,21 +23,6 @@
 
 
 
-/* Colour words of the effect (a local template, 11 words). */
-typedef struct B039Colors {
-    GXColor a;
-    GXColor b;
-    GXColor beam0;
-    GXColor beam1;
-    GXColor disc0a;
-    GXColor disc0b;
-    GXColor disc1a;
-    GXColor disc1b;
-    GXColor mote;
-    GXColor strip;
-    GXColor light;
-} B039Colors;
-
 /*
  * The state of effect b039 (a burst of motes, a ribbon, discs, a beam and a
  * strip that follow the target model and light it), in the slot's work area.
@@ -79,22 +64,28 @@ typedef struct B039Work {
 
 s32 _unresolved(B039Work* w, s32 cmd)
 {
-    HSD_LightPointDesc desc = { 0.0f, 0.0f, 2 };
-    B039Colors colors = {
-        { 0x50, 0x50, 0x80, 0x60 }, { 0x00, 0x40, 0x80, 0x40 }, { 0x40, 0x00, 0x80, 0x00 }, { 0x80, 0x80, 0x80, 0xC0 },
-        { 0x80, 0x00, 0x40, 0x40 }, { 0xC0, 0xC0, 0xC0, 0xC0 }, { 0x00, 0x00, 0x00, 0x00 }, { 0xC0, 0xC0, 0xC0, 0xC0 },
-        { 0xC0, 0x40, 0x20, 0x80 }, { 0x40, 0x60, 0x80, 0x80 }, { 0x60, 0x80, 0xFF, 0xFF },
-    };
+    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
+    static const GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
+    static const GXColor c_rb_b = { 0x00, 0x40, 0x80, 0x40 };
+    static const GXColor c_beam0 = { 0x40, 0x00, 0x80, 0x00 };
+    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static const GXColor c_disc0a = { 0x80, 0x00, 0x40, 0x40 };
+    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static const GXColor c_mote = { 0xC0, 0x40, 0x20, 0x80 };
+    static const GXColor c_strip = { 0x40, 0x60, 0x80, 0x80 };
+    static const GXColor c_light = { 0x60, 0x80, 0xFF, 0xFF };
     GfxOT* ot;
     Vec v;
     Vec rv;
     Mtx m;
     GXColor col;
-    HSD_LightPointDesc desc2;
     s32 i;
     s32 k;
     s32 tick;
     s16 slot;
+    u8* np;
 
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
@@ -105,13 +96,15 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->target = fn_800A8684();
         w->source = fn_800A86A4();
         fn_800AD120(w->target, &v);
-        if (v.y >= 0.0f) {
+        if (v.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
+        np = w->noise;
         for (i = 0; i < 256; i++) {
-            w->noise[i] = (rand() >> 4) & 0xFF;
+            *np = (rand() >> 4) & 0xFF;
+            np++;
         }
         w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
@@ -144,8 +137,8 @@ s32 _unresolved(B039Work* w, s32 cmd)
         rb->attach[1] = 0;
         rb->handle = w->target;
         rb->width = 1.0f;
-        rb->color_a = colors.a;
-        rb->color_b = colors.b;
+        rb->color_a = c_rb_a;
+        rb->color_b = c_rb_b;
         for (i = 0; i < rb->n + 1; i++) {
             rb->ring[1][i] = -1;
             rb->ring[0][i] = -1;
@@ -159,8 +152,8 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->beam.life = 0x18;
         w->beam.delay = 0;
         w->beam.flags = 0;
-        w->beam.c0 = colors.beam0;
-        w->beam.c1 = colors.beam1;
+        w->beam.c0 = c_beam0;
+        w->beam.c1 = c_beam1;
         w->beam.nseg = 0x3C;
         w->beam.seed = (rand() >> 4) & 0xFF;
         w->beam.table = w->noise;
@@ -174,8 +167,8 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->discs[0].delay = 0;
         w->discs[0].flags = 0x80;
         w->discs[0].nseg = 9;
-        w->discs[0].c1 = colors.disc0a;
-        w->discs[0].c2 = colors.disc0b;
+        w->discs[0].c1 = c_disc0a;
+        w->discs[0].c2 = c_disc0b;
         w->discs[0].radius = 2.0f;
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 1.2f;
@@ -187,8 +180,8 @@ s32 _unresolved(B039Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0x80;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = colors.disc1a;
-            w->discs[slot].c2 = colors.disc1b;
+            w->discs[slot].c1 = c_disc1a;
+            w->discs[slot].c2 = c_disc1b;
             w->discs[slot].radius = 60.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
@@ -210,7 +203,7 @@ s32 _unresolved(B039Work* w, s32 cmd)
                 mt->tex = w->tex1;
                 mt->variant = 0;
                 mt->blend = 1;
-                mt->color = colors.mote;
+                mt->color = c_mote;
                 mt->size = 1.4f;
                 mt->dsize = -0.05f;
                 mt->pos = v;
@@ -238,7 +231,7 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->strip.scale_a = 3.0f;
         w->strip.scale_b = 2.5f;
         w->strip.half = 0.3f;
-        w->strip.color = colors.strip;
+        w->strip.color = c_strip;
         w->strip.pos = v;
         w->strip.rot.z = 0.5235988f * w->scale;
         w->light.life_max = 0x1E;
@@ -247,7 +240,7 @@ s32 _unresolved(B039Work* w, s32 cmd)
         w->light.flags = 0;
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.5f;
-        w->light.color = colors.light;
+        w->light.color = c_light;
         w->light.pos = v;
         break;
     }
@@ -278,10 +271,15 @@ s32 _unresolved(B039Work* w, s32 cmd)
             } else {
                 col = w->light.color;
             }
-            desc.ref_br = w->light.ref_br;
-            desc.ref_dist = w->light.ref_dist;
-            desc2 = desc;
-            fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
+            {
+                HSD_LightPointDesc desc = desc_tpl;
+                HSD_LightPointDesc desc2;
+
+                desc.ref_br = w->light.ref_br;
+                desc.ref_dist = w->light.ref_dist;
+                desc2 = desc;
+                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
+            }
             fn_800A3740(3);
         }
     }
