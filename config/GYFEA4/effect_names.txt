@@ -430,3 +430,4 @@ b042 fn_90_9A4 fx_dual128_init_p5 init/fx_dual128_init_p5.inc
 b043 fn_91_970 fx_dual128_init_p6 init/fx_dual128_init_p6.inc
 b127 fn_129_574 fx_dual128_init_p7 init/fx_dual128_init_p7.inc
 z037 fn_13_4D0 fx_dual128_init_p8 init/fx_dual128_init_p8.inc
+b013 fn_64_450 fx_dual128_init_p9 init/fx_dual128_init_p9.inc
