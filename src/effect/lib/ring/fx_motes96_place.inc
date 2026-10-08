@@ -24,7 +24,6 @@ typedef struct FxMotes96Work {
 typedef struct FxMotes96Scratch {
     /* 0x0000 */ u8 pad0[0x20DC];
     /* 0x20DC */ Vec pts[96];
-    /* 0x253C */ u8 pad253c[0x255C - 0x253C];
     /* 0x255C */ f32 size[96];
     /* 0x26DC */ u8 alpha1[96];
     /* 0x273C */ u8 alpha2[96];
