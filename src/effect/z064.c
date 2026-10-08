@@ -28,7 +28,7 @@
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DA0 */
 /* @text 0x40CC fn_19_40CC (size 0x358) */
 /* @text 0x4424 fn_19_4424 (size 0x2AC) */
-/* @text 0x46D0 fn_19_46D0 (size 0x514) */
+#include "effect/lib/funnel/fx_swarm40_draw_r2.inc" /* @text 0x46D0 */
 /* @text 0x4BE4 fn_19_4BE4 (size 0x260) */
 #include "effect/lib/funnel/fx_swarm128f_draw_t1.inc" /* @text 0x4E44 */
 /* @text 0x5270 fn_19_5270 (size 0x414) */
