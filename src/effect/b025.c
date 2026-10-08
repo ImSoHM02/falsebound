@@ -17,7 +17,7 @@
 #include "effect/lib/misc/fx_copy_params.inc" /* @text 0x1F6C */
 /* @text 0x1FB0 fn_75_1FB0 (size 0x354) */
 /* @text 0x2304 fn_75_2304 (size 0x3F4) */
-/* @text 0x26F8 fn_75_26F8 (size 0x384) */
+#include "effect/lib/funnel/fx_orbit64c_draw_r2.inc" /* @text 0x26F8 */
 #include "effect/lib/ring/fx_rings2x2_place.inc" /* @text 0x2A7C */
 /* @text 0x2C3C fn_75_2C3C (size 0x46C) */
 /* @text 0x30A8 fn_75_30A8 (size 0x3D4) */
