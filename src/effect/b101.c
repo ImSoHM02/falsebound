@@ -23,7 +23,7 @@
 #include "effect/lib/wave/fx_wave_helices.inc" /* @text 0x3398 */
 #include "effect/lib/wave/fx_wave_helices_draw.inc" /* @text 0x3670 */
 #include "effect/lib/wave/fx_wave_table.inc" /* @text 0x39CC */
-/* @text 0x3AE0 fn_111_3AE0 (size 0x3E4) */
+#include "effect/lib/wave/fx_wave_table_draw.inc" /* @text 0x3AE0 */
 #include "effect/lib/wave/fx_wave_ring.inc" /* @text 0x3EC4 */
 /* @text 0x40A0 fn_111_40A0 (size 0x314) */
 #include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x43B4 */

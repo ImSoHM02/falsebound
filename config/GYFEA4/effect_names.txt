@@ -133,3 +133,4 @@ b018 fn_68_233C fx_wave_rings16_draw wave/fx_wave_rings16_draw.inc
 b018 fn_68_29BC fx_wave_discs_draw wave/fx_wave_discs_draw.inc
 b018 fn_68_30AC fx_wave_fields_draw wave/fx_wave_fields_draw.inc
 b018 fn_68_36B8 fx_wave_helices_draw wave/fx_wave_helices_draw.inc
+b018 fn_68_3B28 fx_wave_table_draw wave/fx_wave_table_draw.inc

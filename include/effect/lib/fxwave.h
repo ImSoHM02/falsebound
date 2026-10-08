@@ -87,7 +87,17 @@ typedef struct FxWaveWork {
     /* 0x834 */ Vec center2;      /* copy of center, made by fx_wave_table */
     /* 0x840 */ f32 radius0;
     /* 0x844 */ f32 radius1;
-    /* 0x848 */ u8 pad848[0x85C - 0x848];
+    /* 0x848 */ u8 pad848[8];
+    /* 0x850 */ u8 d0r;           /* colours of the table draw: centre (with alpha), rim (with alpha) */
+    /* 0x851 */ u8 d0g;
+    /* 0x852 */ u8 d0b;
+    /* 0x853 */ u8 d0a;
+    /* 0x854 */ u8 pad854;
+    /* 0x855 */ u8 d1r;
+    /* 0x856 */ u8 d1g;
+    /* 0x857 */ u8 d1b;
+    /* 0x858 */ u8 d1a;
+    /* 0x859 */ u8 pad859[3];
     /* 0x85C */ s32 phase;        /* angle offset used on odd frames */
     /* 0x860 */ f32 amp;          /* radius factor used on odd frames */
     /* 0x864 */ u8 pad864[0x86C - 0x864];
@@ -117,6 +127,12 @@ typedef struct FxWaveHost {
 typedef struct FxLineOut {
     Vec v[16];
 } FxLineOut;
+
+/* The host work area for the draws that look the view matrix up at +0x230. */
+typedef struct FxWaveHost230 {
+    u8 pad0[0x230];
+    Mtx view;
+} FxWaveHost230;
 
 typedef struct FxWaveScratch {
     /* 0x0000 */ struct {
