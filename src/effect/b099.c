@@ -24,7 +24,7 @@
 /* @text 0x3C90 fn_109_3C90 (size 0x30C) */
 /* @text 0x3F9C fn_109_3F9C (size 0x464) */
 /* @text 0x4400 fn_109_4400 (size 0x3A0) */
-/* @text 0x47A0 fn_109_47A0 (size 0x2A0) */
+#include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x47A0 */
 /* @text 0x4A40 fn_109_4A40 (size 0x424) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

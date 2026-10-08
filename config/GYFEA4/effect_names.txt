@@ -242,3 +242,5 @@ z064 fn_19_3DA0 fx_bands5_draw ring/fx_bands5_draw.inc
 b130 fn_132_2BF8 fx_lattice9_place ring/fx_lattice9_place.inc
 b015 fn_65_2790 fx_motes256b_place ring/fx_motes256b_place.inc
 b001 fn_52_2444 fx_pairs128_place ring/fx_pairs128_place.inc
+b048 fn_94_513C fx_rings16x2_place ring/fx_rings16x2_place.inc
+b025 fn_75_1B54 fx_motes128c_place ring/fx_motes128c_place.inc

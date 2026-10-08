@@ -27,7 +27,7 @@
 /* @text 0x462C fn_94_462C (size 0x30C) */
 /* @text 0x4938 fn_94_4938 (size 0x464) */
 /* @text 0x4D9C fn_94_4D9C (size 0x3A0) */
-/* @text 0x513C fn_94_513C (size 0x2A0) */
+#include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x513C */
 /* @text 0x53DC fn_94_53DC (size 0x424) */
 /* @text 0x5800 fn_94_5800 (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

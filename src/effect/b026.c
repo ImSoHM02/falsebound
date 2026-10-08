@@ -12,7 +12,7 @@
 /* @text 0x3F8 fn_76_3F8 (size 0x5BC) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x9B4 */
 /* @text 0xC14 fn_76_C14 (size 0xF3C) */
-/* @text 0x1B50 fn_76_1B50 (size 0x204) */
+#include "effect/lib/ring/fx_motes128c_place.inc" /* @text 0x1B50 */
 /* @text 0x1D54 fn_76_1D54 (size 0x214) */
 #include "effect/lib/misc/fx_copy_params.inc" /* @text 0x1F68 */
 /* @text 0x1FAC fn_76_1FAC (size 0x354) */
