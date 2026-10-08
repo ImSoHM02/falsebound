@@ -16,17 +16,17 @@
 /* @text 0x1528 fn_84_1528 (size 0xB88) */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x20B0 */
 /* @text 0x238C fn_84_238C (size 0x5A8) */
-/* @text 0x2934 fn_84_2934 (size 0x328) */
+#include "effect/lib/orb/fx_model8_mtx.inc" /* @text 0x2934 */
 /* @text 0x2C5C fn_84_2C5C (size 0x370) */
-/* @text 0x2FCC fn_84_2FCC (size 0x248) */
+#include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x2FCC */
 /* @text 0x3214 fn_84_3214 (size 0x42C) */
 /* @text 0x3640 fn_84_3640 (size 0x454) */
 /* @text 0x3A94 fn_84_3A94 (size 0x3BC) */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E50 */
-/* @text 0x405C fn_84_405C (size 0x314) */
+#include "effect/lib/orb/fx_helix64_draw.inc" /* @text 0x405C */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4370 */
 /* @text 0x44C0 fn_84_44C0 (size 0x3C0) */
-/* @text 0x4880 fn_84_4880 (size 0x26C) */
+#include "effect/lib/part/fx_swarm128b_place.inc" /* @text 0x4880 */
 /* @text 0x4AEC fn_84_4AEC (size 0x42C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

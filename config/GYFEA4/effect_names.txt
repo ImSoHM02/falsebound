@@ -182,3 +182,7 @@ b048 fn_94_2FA4 fx_band2c_place ring/fx_band2c_place.inc
 b048 fn_94_4468 fx_halo33b_place ring/fx_halo33b_place.inc
 z064 fn_19_3B80 fx_lattice5_place ring/fx_lattice5_place.inc
 z064 fn_19_2224 fx_rings2_place ring/fx_rings2_place.inc
+b032 fn_82_3008 fx_swarm128_place part/fx_swarm128_place.inc
+b032 fn_82_48BC fx_swarm128b_place part/fx_swarm128b_place.inc
+b032 fn_82_4098 fx_helix64_draw orb/fx_helix64_draw.inc
+b032 fn_82_2970 fx_model8_mtx orb/fx_model8_mtx.inc

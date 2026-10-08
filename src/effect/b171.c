@@ -16,17 +16,17 @@
 /* @text 0x1538 fn_157_1538 (size 0xB88) */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x20C0 */
 /* @text 0x239C fn_157_239C (size 0x5A8) */
-/* @text 0x2944 fn_157_2944 (size 0x328) */
+#include "effect/lib/orb/fx_model8_mtx.inc" /* @text 0x2944 */
 /* @text 0x2C6C fn_157_2C6C (size 0x370) */
-/* @text 0x2FDC fn_157_2FDC (size 0x248) */
+#include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x2FDC */
 /* @text 0x3224 fn_157_3224 (size 0x42C) */
 /* @text 0x3650 fn_157_3650 (size 0x454) */
 /* @text 0x3AA4 fn_157_3AA4 (size 0x3BC) */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E60 */
-/* @text 0x406C fn_157_406C (size 0x314) */
+#include "effect/lib/orb/fx_helix64_draw.inc" /* @text 0x406C */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4380 */
 /* @text 0x44D0 fn_157_44D0 (size 0x3C0) */
-/* @text 0x4890 fn_157_4890 (size 0x26C) */
+#include "effect/lib/part/fx_swarm128b_place.inc" /* @text 0x4890 */
 /* @text 0x4AFC fn_157_4AFC (size 0x42C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
