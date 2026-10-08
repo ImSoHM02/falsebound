@@ -20,7 +20,7 @@
 /* @text 0x2744 fn_145_2744 (size 0x48C) */
 #include "effect/lib/ring/fx_lattice9_place.inc" /* @text 0x2BD0 */
 /* @text 0x2D9C fn_145_2D9C (size 0x590) */
-/* @text 0x332C fn_145_332C (size 0x258) */
+#include "effect/lib/funnel/fx_funnel_line_r2.inc" /* @text 0x332C */
 /* @text 0x3584 fn_145_3584 (size 0x34C) */
 /* @text 0x38D0 fn_145_38D0 (size 0x230) */
 /* @text 0x3B00 fn_145_3B00 (size 0x3CC) */
