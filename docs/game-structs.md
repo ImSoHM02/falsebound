@@ -12,7 +12,8 @@ headers are in `include/game/`:
 | `save.h` | `GameData` (progress/save state), `RankEntry`, memory card file layout and checksum, `SaveCtx` |
 | `map.h` | `MapScene`, `MapUnit`, `MapNode`, `MapCamera` (the real-time map) |
 | `battle.h` | `BattleState`, `BattleSide`, `BattleMonster`, `BattlePopup` |
-| `model.h` | `ModelSlot`, `CamSlot`, `ModelPlacement`, `StageDef`, `ArenaDef` (HSD usage) |
+| `model.h` | `ModelSlot`, `CamSlot` (HSD usage) |
+| `scene_def.h` | `ModelPlacement`, `SceneLight`, `SceneEnv`, `StageDef`, `StageTable`, `ArenaDef` (the static stage and arena tables, typed in `card_tables.c`) |
 | `hud.h` | `Sprite2D` and the HUD coordinate space |
 
 All headers compile with the game flags (GC/1.3.2, `cflags_game`); every size
@@ -248,7 +249,7 @@ Affinity: the three affinity bytes of a monster and its marshal are compared
 | `0x8017876E` | 3 x 11 x 5 x u16 | affinity bonus tables | `fn_800A5CFC` |
 | `0x80159118`, `0x80159D4C`, `0x8015A8F4` | 22 / 21 / 10 x 0x8E | `MissionDef` per story (pointer table `0x8018C380`, counts `u8[3]` at `0x8015AFFC`) | `fn_800A523C` etc. |
 | `0x8015B000` | 3 x 10 x 0x11 | player's starting `UnitSetup` per story | `fn_800A8428` |
-| `0x80167170` | 0x1E x 0x7A0 | `StageDef` | `fn_800A5900` |
+| `0x80167170` | 0x1B x 0x7A0 + 3 x 0x750 | `StageTable` (27 `StageDef`, then three empty `BlankStageDef`) | `fn_800A5900` |
 | `0x8015B230` | 0x14 x 0x990 | `ArenaDef` | `fn_800A592C` |
 | `0x80181540` (.data) | 25 x 8 x 0x10 | per stage node geometry (x, y, z, radius, type) | `fn_8001AAF0` |
 | `0x800ECAA0` / `0x800F157C` | u32 index / u16 text | message offset table and text stream (`fn_800911B8(maxw, out, id)`) | |
@@ -467,7 +468,7 @@ Globals:
 | `0x80178750` | `g_marshal_growth` (medium) | 10 x 3 |
 | `0x8017876E` | `g_affinity_bonus` (medium) | 3 x 11 x 5 x u16 |
 | `0x801788B8` | `g_affinity_thresholds` (medium) | `u8[5]` |
-| `0x80167170` | `g_stage_defs` (high) | `StageDef[0x1E]` |
+| `0x80167170` | `g_stage_defs` (high) | `StageTable` |
 | `0x8015B230` | `g_arena_defs` (high) | `ArenaDef[0x14]` |
 | `0x8015AFFC` | `g_mission_counts` (high) | `u8[3]` |
 | `0x8015B000` | `g_player_start_units` (high) | `UnitSetup[3][10]` |
@@ -512,8 +513,8 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `fn_8008F5A8`
   partially known (0, 10, 12, 13, 29 listed in `map.h`).
 * What the map HUD widgets contain (about 30 distinct regions, offsets in 4.5)
   and the `MapUnit` region +0x68..+0x30F; `BattleState` +0x324..+0x3AB.
-* `MonsterDef` +0x1A..+0x2D, `ArenaDef`/`StageDef` environment blocks (lights, fog,
-  camera paths).
+* `MonsterDef` +0x1A..+0x2D; the light description words of `SceneLight.desc` (union of three
+  HSD description types, kept as `u32[6]`); what the empty `BlankStageDef` block is for.
 * Scene 0 (`SCENE_BATTLE_DEBUG`) has no update handler; confirm it is dead.
 * The meaning of the 16 `debug_var` slots other than 6 (map stage), 7 (story /
   mode), 5 (hub), 3 (battle arena), 11 (overlay level).
