@@ -407,6 +407,7 @@ static void fx_funnel_orbs(s32 unused, FxFnWork* w, FxFnScratch* s);
 static void fx_funnel_rings2(s32 unused, FxFnRingsWork* w, FxFnRingsScratch* s);
 static void fx_funnel_line(s32 unused, FxFnLineWork* w, FxFnLineScratch* s);
 static void fx_funnel_helix2(s32 unused, FxFnHelixWork* w, FxFnHelixScratch* s);
+static void fx_funnel_orbs40(s32 unused, FxFn40Work* w, FxFn40Scratch* s);
 static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch* s);
 
 /* billboard */

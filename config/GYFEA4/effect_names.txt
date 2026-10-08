@@ -37,3 +37,4 @@ b000 fn_51_2C14 fx_funnel_rings2 funnel/fx_funnel_rings2.inc
 b000 fn_51_39D4 fx_funnel_line funnel/fx_funnel_line.inc
 b000 fn_51_3F94 fx_funnel_helix2 funnel/fx_funnel_helix2.inc
 b000 fn_51_4544 fx_funnel_lattice funnel/fx_funnel_lattice.inc
+b000 fn_51_5760 fx_funnel_orbs40 funnel/fx_funnel_orbs40.inc
