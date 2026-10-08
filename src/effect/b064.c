@@ -11,7 +11,7 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x930) */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x960 */
-/* @text 0xFC8 fn_191_FC8 (size 0x574) */
+#include "effect/lib/ring/fx_rings_step.inc" /* @text 0xFC8 */
 /* @text 0x153C fn_191_153C (size 0x664) */
 /* @text 0x1BA0 fn_191_1BA0 (size 0x82C) */
 /* @text 0x23CC fn_191_23CC (size 0x61C) */

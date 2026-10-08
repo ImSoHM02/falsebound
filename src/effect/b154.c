@@ -12,7 +12,7 @@
 /* @text 0x30 _unresolved (size 0xAB0) */
 /* @text 0xAE0 fn_226_AE0 (size 0x1210) */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x1CF0 */
-/* @text 0x2358 fn_226_2358 (size 0x574) */
+#include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2358 */
 /* @text 0x28CC fn_226_28CC (size 0x664) */
 /* @text 0x2F30 fn_226_2F30 (size 0x6EC) */
 /* @text 0x361C fn_226_361C (size 0x82C) */

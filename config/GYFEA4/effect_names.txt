@@ -14,3 +14,4 @@ b000 fx_strip_quad fx_strip_quad billboard/fx_strip_quad.inc
 b000 fn_51_1508 fx_quad_texture prim/fx_quad_texture.inc
 b000 fn_51_1B98 fx_quad_screen_uv prim/fx_quad_screen_uv.inc
 b039 fn_172_1B2C fx_sprites_step sprite/fx_sprites_step.inc
+b039 fn_172_2194 fx_rings_step ring/fx_rings_step.inc

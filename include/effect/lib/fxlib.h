@@ -71,6 +71,36 @@ typedef struct FxSprite {
     /* 0x1C */ Vec vel;
 } FxSprite; /* size 0x28 */
 
+/* FxQuad with the texture block that fn_8009F7DC fills in (tag 0x78). */
+typedef struct FxQuadT {
+    FxQuad q;
+    GfxPrimTex tex;
+} FxQuadT;
+
+/*
+ * Pool entry of the flat-ring effects (0x58 bytes): a textured annulus on the XZ plane round `pos`,
+ * turned by `rot`; radii and transform change by their rates every frame.
+ */
+typedef struct FxRing {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x40: no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color_b; /* colour of the outer vertices */
+    /* 0x0C */ GXColor color_a; /* colour of the inner vertices */
+    /* 0x10 */ s32 segs;        /* quarter-circle segments, clamped to 9 */
+    /* 0x14 */ f32 inner;
+    /* 0x18 */ f32 outer;
+    /* 0x1C */ f32 d_inner;
+    /* 0x20 */ f32 d_outer;
+    /* 0x24 */ f32 du;
+    /* 0x28 */ Vec pos;
+    /* 0x34 */ Vec dpos;
+    /* 0x40 */ Vec rot;
+    /* 0x4C */ Vec drot;
+} FxRing; /* size 0x58 */
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -80,6 +110,9 @@ static void fx_quad_screen_uv(FxQuad* q, Vec* p, f32 t);
 
 /* sprite */
 static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count);
+
+/* ring */
+static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count);
 
 /* billboard */
 /*
