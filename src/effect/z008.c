@@ -13,7 +13,7 @@
 /* @text 0x1C70 fn_165_1C70 (size 0x570) */
 /* @text 0x21E0 fn_165_21E0 (size 0x610) */
 /* @text 0x27F0 fn_165_27F0 (size 0x608) */
-/* @text 0x2DF8 fn_165_2DF8 (size 0x4A8) */
+#include "effect/lib/ring/fx_loops_step.inc" /* @text 0x2DF8 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x32A0 */
 /* @text 0x3814 fn_165_3814 (size 0x4BC) */
 /* @text 0x3CD0 fn_165_3CD0 (size 0x280) */

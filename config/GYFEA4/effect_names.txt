@@ -120,3 +120,4 @@ b090 fn_208_50E4 fx_tails2_step tail/fx_tails2_step.inc
 b077 fn_203_4134 fx_tails2_step tail/fx_tails2_step.inc
 b076 fn_202_3088 fx_tails2_step tail/fx_tails2_step.inc
 b074 fn_200_48A8 fx_tails2_step tail/fx_tails2_step.inc
+b094 fn_209_58AC fx_loops_step ring/fx_loops_step.inc

@@ -19,7 +19,7 @@
 /* @text 0x45B8 fn_211_45B8 (size 0x544) */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4AFC */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x5118 */
-/* @text 0x5914 fn_211_5914 (size 0x4A8) */
+#include "effect/lib/ring/fx_loops_step.inc" /* @text 0x5914 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xCA8) */

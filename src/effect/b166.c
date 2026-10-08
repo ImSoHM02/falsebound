@@ -13,7 +13,7 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1584 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1DB0 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2328 */
-/* @text 0x2944 fn_232_2944 (size 0x4A8) */
+#include "effect/lib/ring/fx_loops_step.inc" /* @text 0x2944 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2DEC */
 /* @text 0x3360 fn_232_3360 (size 0x5B0) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

@@ -633,6 +633,29 @@ typedef struct FxCamShake {
     /* 0x20 */ f32 factor;
 } FxCamShake;
 
+/*
+ * Pool entry of the elliptic loop effects (0x50 bytes), see src/effect/lib/ring/fx_loops_step.inc: an ellipse
+ * of radii rx, ry in the XZ plane of a frame at `pos` turned by `rot`; radii, position and rotation change by
+ * their rates every frame.
+ */
+typedef struct FxLoop {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x40: no fade-out */
+    /* 0x04 */ GXColor color_a; /* inner vertices */
+    /* 0x08 */ GXColor color_b; /* outer vertices */
+    /* 0x0C */ s32 nseg;        /* quarter-circle segments, clamped to 9 */
+    /* 0x10 */ f32 rx;
+    /* 0x14 */ f32 ry;
+    /* 0x18 */ f32 drx;
+    /* 0x1C */ f32 dry;
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec dpos;
+    /* 0x38 */ Vec rot;
+    /* 0x44 */ Vec drot;
+} FxLoop; /* size 0x50 */
+
 static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
 {
     s16 i = 0;
@@ -808,6 +831,9 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
 
 /* disc */
 static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
+
+/* loop */
+static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
 
 /* init */
 static s32 fx_collect_targets(FxTargets* w);
