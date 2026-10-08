@@ -21,7 +21,7 @@
 /* @text 0x2798 fn_36_2798 (size 0x41C) */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x2BB4 */
 /* @text 0x2D80 fn_36_2D80 (size 0x5AC) */
-/* @text 0x332C fn_36_332C (size 0x258) */
+#include "effect/lib/prim/fx_line9_place.inc" /* @text 0x332C */
 /* @text 0x3584 fn_36_3584 (size 0x384) */
 /* @text 0x3908 fn_36_3908 (size 0x210) */
 /* @text 0x3B18 fn_36_3B18 (size 0x3A0) */

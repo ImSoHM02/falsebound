@@ -20,7 +20,7 @@
 /* @text 0x2450 fn_20_2450 (size 0x460) */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x28B0 */
 /* @text 0x2A7C fn_20_2A7C (size 0x590) */
-/* @text 0x300C fn_20_300C (size 0x258) */
+#include "effect/lib/prim/fx_line9_place.inc" /* @text 0x300C */
 /* @text 0x3264 fn_20_3264 (size 0x34C) */
 /* @text 0x35B0 fn_20_35B0 (size 0x230) */
 /* @text 0x37E0 fn_20_37E0 (size 0x3A0) */
