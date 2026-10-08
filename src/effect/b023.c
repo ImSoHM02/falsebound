@@ -23,7 +23,7 @@
 /* @text 0x366C fn_73_366C (size 0x324) */
 /* @text 0x3990 fn_73_3990 (size 0x240) */
 /* @text 0x3BD0 fn_73_3BD0 (size 0x3A8) */
-/* @text 0x3F78 fn_73_3F78 (size 0x454) */
+#include "effect/lib/funnel/fx_orbit64b_place_r1.inc" /* @text 0x3F78 */
 /* @text 0x43CC fn_73_43CC (size 0x3BC) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
