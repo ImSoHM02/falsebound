@@ -424,3 +424,4 @@ b006 fn_57_3B8 fx_dual128_init_p1 init/fx_dual128_init_p1.inc
 b153 fn_149_458 fx_wave_init_p1 wave/fx_wave_init_p1.inc
 b118 fn_121_3B4 fx_swirl_init_p3 swirl/fx_swirl_init_p3.inc
 b031 fn_81_3CC fx_dual128_init_p2 init/fx_dual128_init_p2.inc
+b033 fn_83_938 fx_dual128_init_p3 init/fx_dual128_init_p3.inc
