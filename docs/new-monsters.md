@@ -1,0 +1,416 @@
+# Adding new monsters to the PC port: audit and plan
+
+Status: read-only audit (2026-10-08, base commit `f8f8aa1`). Nothing here is implemented. Every claim cites a `file:line`
+in this tree or a measurement taken from the user's own disc files (`orig/GYFEA4/files`, read only); a statement taken from
+an older doc and not re-checked says so. Goal (CLAUDE.md, "New monsters"): add monsters to the PC version without
+replacing existing ones.
+
+## 1. Summary
+
+**There is no monster list to append to.** A monster is an 8-bit id that indexes about a dozen fixed-size tables and files.
+Two values are reserved: `0xBB` (`MONSTER_NONE`, "empty slot") and `0xFF` (empty byte in ranking and script data).
+
+* **Ids.** 187 table entries (`0..0xBA`). Only `0..0xB0` (177) are roster monsters (the per-player roster has 0xB1 entries).
+  `0xB1..0xBA` are model-only entries: `0xB4..0xB6` are the second forms of the three monsters `0xA1..0xA3` (summon,
+  effect.c:6562-6566, and the roster alias in card_data.c:27), `0xB8..0xBA` are the three title models (card numbers
+  0x37A/0x37B/0x37C, unit_800CCF1C.c:40); all ten draw the pictures of `0xA1..0xA3` (card numbers 0x372..0x37C are remapped
+  to 0x360..0x362, asset_path.c:330-358). The purpose of `0xB1..0xB3` and `0xB7` is not established. Every stored id is a `u8` (`Formation`, `ArmySlotMonster`,
+  `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the picture registry key, script operands of opcodes 36 and 41).
+  **Hard limit with 8-bit ids: 68 new ids (`0xBB..0xFE`), and only if `MONSTER_NONE` moves from `0xBB` to `0xFF` on the PC
+  build. More needs 16-bit ids (section 7.4).**
+* **The card number is the key for assets, not the id.** `fn_8009B414(slot, card)` loads a model and
+  `fn_8009005C(1, id, card)` a picture; both convert the card number back to a table index with `fn_800A55C0` (first
+  match). The table `lbl_80179092` is `u16[0xBC]`. Consequently a new monster with the *same card number as an existing
+  one* borrows that monster's model and picture with no file work.
+* **Fixed-size files** (measured): `Model/MONSTER.MRG` is exactly 187 records of 0x80000 bytes (the largest model is 518,035
+  bytes, 98.8% of the cap). `Texture/PICTURE.MRG` is 0xBC members of 0x1240 bytes (96x96 CMPR TPL). `sd_intr/SECTL.MRG` is
+  0xF800 bytes = 248 cue slots (187 monsters, then 61 items). `sd_intr/grp.pac` has a 192-entry bank table of which 189 are
+  used (bank 0 = UI, `1..0xBB` = monster id + 1, `0xBC` = common) and the driver indexes it without a bound.
+  `effect/B_MODULE.MRG` has 183 slots (monster ids `0..0xB6`), `Z_MODULE.MRG` 311 (50 valid).
+* **Text is packed by formula** into the DOL's message table (4,791 messages): name = `id + 0xB7`, trait names =
+  `id * 3 + i + 0x321`, special names `id + 0x1AB` / `id + 0x266`, descriptions `id + 0x690` / `id + 0x747`. The
+  blocks are adjacent (the name block ends where the marshal names begin), so a new id would read another block's text.
+  25 call sites build these ids.
+* **Save.** The saved payload is the pointer-free head of `GameData` (`0x114C` bytes, `fn_800A520C` rounds to `0x1160`).
+  Per-monster data: `player.roster[0xB1]` (`MonsterRoster`, 0x14 bytes each = 0xDD4), the ids in `formation[10]` (3 bytes
+  each) and in `ranking[5]` (3 bytes each). The opponent side is rebuilt per battle and is not saved. Saves are PC-native
+  (user decision 2026-10-08) so the roster array may grow, but ids must stay stable between sessions (section 7.5).
+* **Where monsters come from today:** start units (`lbl_8015B000`), script opcode 35 in `*.lsc` (a `u16` id), challenge mode
+  (`fn_800A7F74` owns every monster whose `slot_mask` bit 2 is set), and the card menu's fusion (`lbl_8017A9E8`, 7 rules).
+  No shop and no battle reward gives monsters: shops sell skill cards (`MapNode.shop[3]` is `u8` SkillDef ids, map.h:669)
+  and a won mission pays gold plus three skill ids (unit_800060C8.c:1868-1900).
+
+**Counts (details in sections 3 to 6).** 51 classified rows: 13 class (a), 26 class (b), 6 class (c), 5 class (d), 1 not
+applicable (no bit arrays exist). Editing work (section 8): about 110 source lines in 11 decomp files, 93 of them
+literal-to-macro substitutions that are byte-identical on the GameCube build, 16 real `#ifdef TARGET_PC` blocks. Not
+mechanical: the sound path (banks, cue slots) waits for the audio backend, and per-monster visual effects stay stubs until the
+REL modules are decompiled.
+
+**Smallest first step (section 9):** one test monster at id `0xBB`, cloned from an existing definition with the *same card
+number* (model, picture and borrowed sound bank come for free), granted through challenge mode, shown in the card menu and
+fielded in a battle.
+
+## 2. How a monster id flows through the game (verified)
+
+```
+monster id (u8)
+ |- MonsterDef            lbl_80175540[id]    fn_800A58D4 (card_data.c:278), fn_800A56B8 (:225), fn_800A5828 (:262)
+ |- card number (u16)     lbl_80179092[id]    fn_800A5580 (:179); inverse fn_800A55C0 (:193, scans 0xBC entries, first match)
+ |    |- model            fn_8009B414(slot, card): index = fn_800A55C0(card); Model/MONSTER.MRG at index << 19, 0x80000 bytes
+ |    |                   (model.c:383-431; `index >= 0xBB` releases the slot, :419); slot.model_index = index (model.c:401)
+ |    '- picture          fn_8009005C(1, sub = id, card): index = fn_800A55C0(card); PICTURE.MRG at index * 0x1240
+ |                        (asset_path.c:325-370; `index > 0xBB` returns 0, :364); registry key (kind 1, sub = id, u8)
+ |- text                  fn_800911B8(max, out, id + 0xB7 ...)   formulas in 3.3
+ |- sound                 battle: fn_800B9BBC (effect.c:3967): group = mon + side*3 + 1; bank = id + 1 (fn_800CAB1C);
+ |                        cue slot = id (fn_800CA88C(0, id): effect.c:4001, unit_800CFFBC.c:1002)
+ |- effect modules        kind 0 = B_MODULE slot id: fn_800A90AC(0, id, 2, 0), fn_800A8D74(0, id, ...) (effect.c:848,867,2771,2781)
+ |                        kind 1 = Z_MODULE slot MonsterDef.fxm.w.fx_module (12 bits, 0xFFF none): effect.c:999-1363
+ |- roster record         GameData.player.roster[id] / opponent.roster[id]   fn_800A6C94 (:845); alias 0xB4..0xB6 -> 0xA1..0xA3
+ '- formations / armies   Formation.monster[3] (u8); ArmySlotMonster.id (u8), MONSTER_NONE when empty
+```
+
+Two consequences that shape the design:
+
+1. `fn_800A55C0` returns the first table entry with that card number, so duplicate card numbers are harmless for lookups.
+   The code compares loaded-model ids with `fn_800A5580(id)` (effect.c:2518,2705; unit_8009C110.c:1364; unit_800C204C.c:1399),
+   which stays consistent.
+2. `ModelSlot.model_index` (s16, model.h:152) is the id of the first table entry with the loaded card number; size and
+   animation-set gates read *that* entry's `MonsterDef` (`fn_800A5828(m->model_index)` model.c:2873,2948;
+   `fn_800A56B8(m->model_index, bit)` model.c:1949-1955). A borrowed model keeps the donor's size and sets.
+
+## 3. Tables, files and arrays keyed by monster id or card number (items 1, 2, 4)
+
+Classes: (a) data a PC loader can extend with no decomp edit (once the groundwork exists), (b) small edit (macro or
+`#ifdef TARGET_PC`), (c) larger work or touches matched code, (d) asset or content work. One letter per row; where phase 2
+(16-bit ids) changes the class, the note says so.
+
+### 3.1 Tables in the DOL
+
+| Row | Table | Element, size | Defined / read | How the index is bounded | Class |
+|---|---|---|---|---|---|
+| T01 | `MonsterDef` table `lbl_80175540` | `MonsterDef` 0x3A x 0xBB (0x2A5E) | defined card_tables.c:3604 (`const`); read only through `fn_800A58D4` (card_data.c:278), `fn_800A56B8` (:225), `fn_800A5828` (:262); no other reader (grep) | `id < MONSTER_COUNT` in each getter (NULL, -1 or 0 otherwise) | b |
+| T02 | card number `lbl_80179092` | `u16[0xBC]` (docs say 0xBB; the table and the scan use 0xBC) | card_tables.c:4427; `fn_800A5580` (:179, 9999 if bad), `fn_800A55C0` (:193) | `id < MONSTER_COUNT`; entry 0xBB is 0x378 (blank card); `card >= 9999` is "none" | b |
+| T03 | `roster` of `PlayerData` / `OpponentData` | `MonsterRoster[0xB1]`, 0x14 each (0xDD4) | save.h:46,54; accessors in card_data.c: `fn_800A6C94` :845, `fn_800A73AC` :1160, `fn_800A7448` :1184, `fn_800A74C4` :1204, `fn_800A7550` :1225, `fn_800A7770` :1289, `fn_800A7814` :1313 | `id < ROSTER_COUNT` after `ROSTER_ALIAS` (:27) | b |
+| T04 | `Formation.monster[3]` | `u8` x3, 10 per side | marshal.h:52; written by `fn_800A6AE8` (:788), which clamps `>= ROSTER_COUNT` to `MONSTER_NONE` (:798-811) | `ROSTER_COUNT` | b (c in phase 2) |
+| T05 | `CardMenu.stats`, `CardMenu.list` | `MonsterStats[0xB1]` (0x1A each, 0x11FA at offset 0), `u8[0xB1]` at 0x1378 | unit_800C204C.h:54,59; indexed by id with no bound at unit_800C204C.c:1110,1547-1680,2959-2976 and by raw offset `id*0x1A + 8/0xA/0xC` at :2962,2966,2970 | none: an id `>= 0xB1` writes into `text`/`rect`/`mode` (struct is 0x1460 bytes) | b |
+| T06 | card-menu grid scroll | rows `0..0x37` (55), 3 columns | unit_800C204C.c:562,606 (`0x37`), :2457 (`/ 55.0f`) | 0x37 = 59 rows (0xB1 / 3) - 4 visible | b |
+| T07 | battle combos | `battle_combo_pair[9][3]`, `battle_combo_trio[3][4]`, `u8` ids | effect.c:93-103; `fn_800B9D88` / `fn_800B9C60` (:3912-3960) | table length | b |
+| T08 | fusion rules | `lbl_8017A9E8[7][3]` `u16` {monster, skill, result} | unit_800C204C.c:33; `fn_800C7C78` :1248, `fn_800C798C` :1316 | 7 | b |
+| T09 | skill eligibility by id | literals `0xA7..0xA9`, `0x67`, `0x54` | unit_800C204C.c:1219,1224,1229 (`fn_800C7C78`, SkillDef `target_mode` 9..11) | n/a: names original monsters | a |
+| T10 | start units | `UnitSetup[3][10]` `lbl_8015B000` (0x11 each) | card_data_missions.inc; `fn_800A7DD8` :1473, `fn_800A7F74` :1518, `fn_800A8280` :1587, `fn_800A8428` :1638 | 10 | b |
+| T11 | enemy armies | `MissionDef` 22+21+10 (0x8E each, 8 `UnitSetup`) via `lbl_8018C380` | card_data_missions.inc; `fn_800A7B1C` :1401 | `lbl_8015AFFC[story]` | b |
+| T12 | debug duels | `BattleSetup[2][10]` `lbl_8015AE80` | card_data.h:33; `fn_800A789C` :1333 | 7 / 10 | a |
+| T13 | special id ranges | `0xA1..0xA3`, `0xB4..0xB6` | effect.c:3753,3756,4247,4343,6562-6566,6655-6656; card_data.c:27 | n/a | a |
+
+### 3.2 Files on the disc (verified by measurement) and the port's mirrors
+
+| Row | File | Layout | Key | Limit | Class |
+|---|---|---|---|---|---|
+| T14 | `Model/MONSTER.MRG` | 187 records x 0x80000 (98,041,856 bytes); each starts with its size word (min 174,931, max 518,035); HSD archive with public symbol `scene_data` | `index << 19`, `index = fn_800A55C0(card)` | `index >= 0xBB` releases the slot (model.c:419); buffer stride 0x80000, 20 monster slots (model.c:411) | b |
+| T15 | `Texture/PICTURE.MRG` | 0xBC members x 0x1240 (878,336 bytes), 96x96 CMPR TPL, member 0xBB = blank | `index * 0x1240`; the preload callback registers subs `0..0xB0` from members `0..0xB0` and sub 0xB1 from member 0xBB (asset_path.c:516-527) | `index > 0xBB` returns 0 (asset_path.c:364) | b |
+| T16 | message table `lbl_800ECAA0` + blob `lbl_800F157C` | `u32[4791]` (0x4ADC) + `u16` blob (0x57940); a message is a run of glyph codes; references carry a 14-bit index (text.h) | message index `int`; HUD rows store `u16` (unit_80026718.h:41); 0x8000 marks an unused row | none: `fn_800911B8` (text.c:176) trusts the index | a |
+| T17 | `sd_intr/SECTL.MRG` | 0xF800 = 248 slots x 0x100 (64 cues of 4 bytes); `0..0xBA` monsters, `0xBB..0xF7` items | slot = id (`fn_800CA88C`, sound_if.c:166) | `index < SND_SLOT_MONSTER_COUNT` (0xBB, sound_if.c:176,210); memory is `cues[256][64]` (sound_if.h:54), monsters + 0x3D items + 8 etc = 256 exactly | b |
+| T18 | `sd_intr/grp.pac` | header `u32[192]` read as 0x300 bytes (`lbl_802841A0[0xC0]`, unit_800E25F4.cpp:166, unit_800E16C0.cpp:82), entries 0..188 used; 60,596,544 bytes | bank = id + 1 (effect.c:3977, unit_800CFFBC.c:333); common bank 0xBC (sound_if.c:308, unit_8009C110.c:555) | `fn_800E00AC` reads `lbl_802841A0[bank]` unbounded (unit_800E00AC.cpp:530): bank `>= 0xC0` is an out-of-bounds read, id 0xBB maps onto the common bank | c |
+| T19 | `effect/B_MODULE.MRG` | 183 slots x 0x8000 (5,996,544 bytes), all valid REL | slot = monster id (kind 0); ids `0xB7..0xBA` have none | offset `id << 15` (effect_module.c:414-421); the PC host stubs every module (effect_module_host.c:56-60) | a |
+| T20 | `effect/Z_MODULE.MRG` | 311 slots, 50 valid | slot = `fx_module` (12 bits) of `MonsterDef` / `SkillDef` | `0xFFF` = none | a |
+| T21 | asset registry | `AssetEntry` list keyed (kind, sub: `u8`); pictures: sub = monster id | | `sub >= 0xFF` is rejected (asset_path.c:159,251,636,658); `ASSET_ANY` = 0xFF | a |
+| T22 | model slot pool | 40 `ModelSlot`; monster slots 0..19; map unit models in slots `i*8+j` | slot index, not id | independent of the monster count | a |
+| T23 | port mirrors | asset_host.c:207-210 (picture preload, members `0..0xB0` + 0xB1 at `0xD54C0`), port_selftest_model.c:184-192, port_selftest_tpl.c:277-294, port_debug_models.c:87 | | `index < 0xBB`, `0xB1` | b |
+
+### 3.3 Text blocks keyed by monster id (formulas in code)
+
+| Row | Text | Formula | Range for ids `0..0xBA` | Call sites (function, line) | Class |
+|---|---|---|---|---|---|
+| T24 | monster name | `id + 0xB7` | `0xB7..0x171` (marshal names `0x172 + marshal` follow) | `fn_800B1200` effect.c:7258; `fn_80010B28` unit_800060C8.c:7438; `fn_80015464` :6301 (popup value); `fn_80009414` :9476; `fn_80027218` unit_80026718.c:1717; `fn_800C4E98` unit_800C204C.c:2428; `fn_800C4BF4` :2511 (7) | b |
+| T25 | trait name (3 per monster) | `id * 3 + i + 0x321` | `0x321..0x551` | `fn_80010B28` :7449; `fn_8000E704` :8215; `fn_80027218` unit_80026718.c:1755; `fn_800C21E0` unit_800C204C.c:3411 (4) | b |
+| T26 | trait description | `kind + 0x7FE` (by trait kind) | `0x7FE..` | unit_800060C8.c:8217; unit_800C204C.c:3410 | a |
+| T27 | special 1 / passive: name, description | `id + 0x1AB`, `id + 0x690` | `0x1AB..0x265`, `0x690..0x74A` | effect.c:7886; unit_800060C8.c:7478,8238,8240; unit_80026718.c:1779; unit_800C204C.c:3418,3419 (7) | b |
+| T28 | special 2: name, description | `id + 0x266`, `id + 0x747` | `0x266..0x320`, `0x747..0x801` | effect.c:7912; unit_800060C8.c:7485,8255,8257; unit_80026718.c:1786; unit_800C204C.c:3423,3424 (7) | b |
+
+The description blocks are laid out for ids `0..0xB6`: `0x690 + 0xB7 = 0x747` and `0x747 + 0xB7 = 0x7FE`, so ids
+`0xB7..0xBA` would already read the next block (consistent with `B_MODULE.MRG` stopping at 183). There is **no per-monster
+flavour text**: the card menu shows the name, three trait names and the special names.
+
+## 4. Baked-in counts, id ranges, widths (items 2 and 3)
+
+Every grep hit for `0xBB`, `0xB1`, `0xB4`..`0xB6`, `0xBC`, `187`, `177` and the macros (`MONSTER_COUNT` 0xBB, `ROSTER_COUNT`
+0xB1, `MONSTER_NONE` 0xBB) in `src/game`, `src/sound`, `include/game` was classified. Hits that are colours, HUD offsets,
+`0xBB8`, string bytes and similar are not listed.
+
+| Row | Meaning | Sites | Class |
+|---|---|---|---|
+| L01 | "slot holds a roster monster": `id < 0xB1` (13) | unit_800060C8.c:677,679,681 (`fn_80025724`), 4622,4624,4626 (`fn_8001A27C`), 4735,4739,4743,4762,4766,4770,4784 (`fn_80019CE0`) | b |
+| L02 | "slot is not empty": `id != 0xBB` (7) and `id < 0xBB` (5 + 7) | unit_800060C8.c:1467,1496,2049 (`fn_8002066C` opcodes 20, 21, 42), 2992,3001,3010 (`fn_8001CFEC`), 5775 (`fn_80016B04`), 5822, 5846, 8208, 8229, 8757; effect.c:2343,2517,2770,2780,2794,2810,8002 | b |
+| L03 | writes of the sentinel `0xBB` | unit_800060C8.c:1853,1856,1859 (opcode 36), 1970,1986,2002 (opcode 41 turns the script byte `0xFF` into `0xBB`); unit_8009C110.c:484,518 (`fn_800A6AE8(0, i, 0x39, 0xBB, 0xBB, 0xBB)`) | b |
+| L04 | `MONSTER_NONE` by name (no edit if its value changes) | unit_800060C8.c:7001,7153,7436-7541 (14); unit_80026718.c:1553,1558,1563,1586,1597,1716 (6); unit_8002D674.c:683,686,689,780,781; effect.c:7779; unit_800C204C.c:520,2883; card_data.c (13) | a |
+| L05 | `ROSTER_COUNT` as a bound (value change only) | unit_800C204C.c:132,311,1145,1286,1367,1421,2126,2215,2449,2510,3288,3298; unit_8009C110.c:1234,1363; card_data.c (8 accessors, :741, 8 loops) | a |
+| L06 | blank picture sub (`ROSTER_COUNT` in loose mode, literal `0xB1` in archive mode) and the none-picture skip | unit_800C204C.c:314 (`fn_8009005C(1, i, 0x378)` after the loop), :3040 (`id = ROSTER_COUNT`); asset_path.c:518,526; unit_80026718.c:1962 | b |
+| L07 | `MONSTER_COUNT` bounds | card_data.c:183,201,227,266,280; sound_if.c:176,210; model.c:419; asset_path.c:364 | b |
+| L08 | common sound bank `0xBC` | sound_if.c:308; unit_8009C110.c:555 | a |
+| L09 | card-grid scroll limits | unit_800C204C.c:562,606,2457 | b |
+| L10 | loops over all monsters | card_data.c:1357,1431,1531,1543,1546,1577,1631,1675; unit_800C204C.c:132,311,1367; unit_8009C110.c scene preload (:1234,1363); port asset_host.c:207 | b |
+| L11 | bit arrays sized for the monster count | **none found.** The only bit array is `CardMenu.skill_seen[8]` (skills). "Seen" and "owned" are two bits of each `MonsterRoster` (flag6, flag7). | - |
+| L12 | menus that page through monsters | one: the card-menu grid (`fn_800C4E98`), 3 columns x 4 rows, `list[]` sorted by `qsort` with 9 comparators `lbl_8018CAD0` (`fn_800C6E80`..`fn_800C7604`; keys unkA, unkB, class, level, hp, atk, def, energy, affinity; unowned sort last at `0x7FFFFFFF`) | b |
+| L13 | the "none" card number 9999 / `MODEL_ID_NONE` 0x270F | scene_def.h:26; card_data.c:183,196; asset_path.c:326 | a |
+
+### 4.1 Id widths and sentinels
+
+| Place | Width | Empty / invalid | Evidence |
+|---|---|---|---|
+| `Formation.monster[3]` | `u8` | `MONSTER_NONE` 0xBB | marshal.h:52, card_data.c:798-811 |
+| `ArmySlotMonster.id` | `u8` (one pad byte follows at 0x23) | 0xBB | marshal.h:86 |
+| `UnitSetupMonster.id` | `u8` | entries of a unit with `marshal >= MARSHAL_COUNT` are unused | marshal.h:125 |
+| `RankEntry.monster[].id` | `u8` | `0xFF` | save.h:32, card_data.c:73-83 |
+| `CardMenu.list[]` | `u8` | none | unit_800C204C.h:59 |
+| asset registry `sub` | `u8` | `0xFF` = none / wildcard | asset_path.c:159,251,636,658 |
+| `ModelSlot.model_id`, `.model_index` | `s16` | `0x270F` / table result `0xBB` | model.h:151-152 |
+| card number | `u16` | 9999 | card_data.c:179-191 |
+| `MapPopup.value` | `u16` | - | unit_800060C8.c:1833 |
+| `EffectModule.id`, `SndIfState.group_bank[]` | `u16` | `0xFFFF` | effect_module.h:61, sound_if.h:55 |
+| script operands (port/src/script_layout.c) | op 35 `w2` give monster (u16, :66); op 43 `w2` load model (u16, :84); op 36 `b3` remove monster (u8, :68); op 41 `b7`,`b12`,`b17` enemy squad monsters (u8, `0xFF` = none, :78) | | script_layout.c |
+| function parameters | `int` | `-1` = "unchanged" in `fn_800A6AE8`; `-1` = bad in `fn_800A7448` / `fn_800A56B8` / `fn_800A571C` | card_data.h |
+
+Sentinels in use: `0xBB` (formations, army slots), `0xFF` (ranking, script data; opcode 41 converts it, unit_800060C8.c:1970),
+`-1`, `9999`. **`0` is a valid id**: monster 0 has card number 0 (first entry of T02) and is a member of the combo
+`{0x00, 0xAC, 0xAD}` (effect.c:99-103).
+
+### 4.2 Hazards that appear when the count grows (not bugs today)
+
+* `fn_800A7F74` (card_data.c:1546-1548): `if (fn_800A56B8(i, 2)) fn_800A7770(0, i, 1);` treats the getter's `-1` ("bad id") as
+  true. The loop stops at `ROSTER_COUNT`, so it never sees one; over a larger bound it would own undefined ids. It also
+  owns every id whose `slot_mask` bit 2 is set, so a loop that reaches `0xB1..0xBA` could unlock model-only entries.
+* `CardMenu.stats[id]` and `CardMenu.list` are unbounded (T05): widening `ROSTER_COUNT` alone corrupts the menu state.
+* Battle start waits for every monster's sound group (effect.c:385: `fn_800CA814(i * 3 + j + 1) == 0` returns each frame).
+  A new id whose bank never loads would hang the battle intro.
+* `lbl_801782A0[... + def->growth_class * 20]` (card_data.c:607-615) has 12 rows but `growth_class` has 4 bits.
+* The picture preload hard-codes sub 0xB1 for the blank member (asset_path.c:518-526) while the loose-mode loop uses
+  `ROSTER_COUNT` (unit_800C204C.c:314). They agree today only because `ROSTER_COUNT` is 0xB1.
+
+## 5. What a monster needs (item 4)
+
+| Need | Lookup | Row | Notes |
+|---|---|---|---|
+| stats, growth class, affinity, size, traits, special attack | `MonsterDef[id]` | T01 | bit-field widths: growth_class 4, slot_mask 4, energy 4, move_kind 4, speed 4, fx_module 12 |
+| model | card number -> `MONSTER.MRG` record `index << 19` | T02, T14 | `scene_data` archive; 9 animation sets (`anim_length[9]`), 16 attach points, 256 pobj mask bits; sets 3/4 fall back to 1/0 when `slot_mask` bits 1/0 are clear (model.c:1949-1955); at most 0x80000 bytes |
+| card art | card number -> `PICTURE.MRG` member | T02, T15 | 96x96 CMPR; archive mode preloads members `0..0xB0` only; loose mode loads per id (unit_800C204C.c:312) |
+| name and trait/special texts | message ids | T24-T28 | glyph codes of the font pages; ASCII goes through `fn_80090D1C` (text.h) |
+| sound cues | `cues[id]` slot | T17 | 64 cues of `{type, mode, anim, sound}`; `anim` is the model's animation id |
+| sound bank | bank `id + 1` into group `1 + side*3 + mon` | T18 | the whole battle waits for the load |
+| basic-attack effect | B module slot = id | T19 | REL code; the PC stub finishes at once and the hit applies immediately |
+| special-attack / skill effect | Z module slot = `fx_module` | T20 | any existing id can be reused |
+| marshal compatibility | `MonsterDef.aff[3]` against `MarshalDef.aff[3]` | - | no pair table: difference bucketed by `lbl_801788B8`, bonus tables `lbl_8017876E` (`fn_800A5CFC`, card_data.c:524-560); pure data |
+| shop | none for monsters | - | skill cards only |
+| rewards | gold + three skill ids per mission; monsters only by script opcode 35 | - | unit_800060C8.c:1822-1841 (map), unit_8002D674.c:662 (hub) |
+| enemy armies | `MissionDef.enemy[8]` and script opcode 41 | T11 | |
+| initial ownership | `slot_mask` bit 2, start units, fusion, script | T08, T10 | |
+| battle visuals | attach points and timing set by the REL module; `MonsterDef.anim_win[2][2]` frame windows | - | module-facing wrappers effect.c:8867-8879; most bytes of `MonsterDef` `+0x1A..+0x2D` are still unnamed |
+
+### 5.1 Save data per monster (item 5)
+
+| Field | Size | Saved | Evidence |
+|---|---|---|---|
+| `player.roster[0xB1]` | 0xB1 x 0x14 = 0xDD4 | yes (inside the 0x114C payload) | save.h:46, save.h GAMEDATA_SAVE_SIZE |
+| `player.formation[10].monster[3]` | 10 x 3 bytes (4-byte records) | yes | marshal.h:52 |
+| `ranking[5].monster[3].id` (+ level) | 5 x 3 x 2 bytes | yes | save.h:32 |
+| `opponent.roster[0xB1]` | 0xDD4 | no (rebuilt per battle, card_data.c:1333,1401) | `fn_800A520C` size = offset of `player.slot` |
+| `MonsterRoster` flags | `flag7` owned, `flag6` seen, `formation` 6 bits | in the roster record | card.h |
+| skills carried | `GameData.skill_cards[0x200]`, `MonsterRoster.skill[3]` | yes | not per-monster-count dependent |
+
+The payload size is `(u8*)g->player.slot - (u8*)g` rounded to 32 (card_data.c:96-104); the save code takes the size from
+there (save.c:2013), and the checksum covers whatever `data_size` is (save.c:207-230). So the roster can grow without
+touching the save routines; each new roster slot costs 0x14 bytes. The GameCube card file has 0xA00 bytes of slack in its three
+blocks (0x6000 - 0x5600), which is about 128 monsters; the PC build is not bound by that.
+
+## 6. Site inventory and counts
+
+### 6.1 Content a new monster needs (class d) and what cannot be done by the game today
+
+| Row | Work | Class |
+|---|---|---|
+| C01 | model: HSD archive with `scene_data`, the animation-set contract, joints, attach points, at most 0x80000 bytes (or a raised cap) | d |
+| C02 | card art: 96x96 CMPR TPL (or PNG converted at load) | d |
+| C03 | sound bank (voice and effect samples) and the cue file | d |
+| C04 | texts: name, three trait names, up to two special names and descriptions, in the font's glyph set | d |
+| C05 | visual effects for attacks (a new B module / Z module, or borrowed ids) | d |
+| C06 | 16-bit ids (phase 2, section 7.4) | c |
+| C07 | audio backend that owns bank numbering for mod banks (replaces the 192-entry `grp.pac` header) | c |
+| C08 | real effect modules: decompile the 183 B modules; mod effect API | c |
+| C09 | field-wise save serializer (instead of `memcpy` of `GameData`) if old saves must survive layout changes | c |
+| C10 | raising the 0x80000 model cap: model buffer stride (model.c:411) and the arena map (docs/game-structs.md 4.10) | c |
+
+### 6.2 Counts by class
+
+Counts of the classified rows above (T01-T28, L01-L13 excluding L11, C01-C10):
+
+| Class | Table rows T01-T28 | Literal rows L01-L13 | Content rows C01-C10 | Total |
+|---|---|---|---|---|
+| (a) data, no decomp edit once the groundwork exists | 9 | 4 | 0 | 13 |
+| (b) small edit (macro or `TARGET_PC`) | 18 (T04 counted here; its phase-2 widening is C06) | 8 | 0 | 26 |
+| (c) larger work or matched code | 1 (T18) | 0 | 5 (C06-C10) | 6 |
+| (d) asset or content | 0 | 0 | 5 (C01-C05) | 5 |
+| not applicable | 0 | 1 (L11, no bit arrays) | 0 | 1 |
+
+(The counts come from `docs/new-monsters.md` rows by a script over the last column; rows group several source lines. Section 8 counts
+source lines.)
+
+## 7. Recommended PC design
+
+### 7.1 Id scheme
+
+* Keep ids 0 to 0xBA exactly as they are (saves, scripts and data of the original game stay valid).
+* New ids are `0xBB..0xFE`, allocated at load. On the PC build `MONSTER_NONE` becomes `0xFF` (it is already the empty byte in
+  ranking and script data); `ROSTER_COUNT` becomes the array capacity 0xFF; a validity macro `MON_ROSTER_VALID(id)` is true for
+  `id < 0xB1` and for defined new ids and false for `0xB1..0xBA`. On the GameCube build every macro keeps today's value, so
+  the matched code is unchanged byte for byte.
+* Why not keep `0xBB` as the sentinel: every `id < ROSTER_COUNT` test would then accept it once the bound grows. Moving it costs
+  nothing extra: all sites that spell the sentinel as a literal need the macro anyway (L02, L03).
+* The 10 model-only ids stay unreachable from formations because `fn_800A6AE8` (card_data.c:798-811) clamps with the predicate.
+
+### 7.2 Tables
+
+`card_data.c` is the only reader of `MonsterDef` and of the card-number table (grep, T01 and T02). Under `TARGET_PC` its five
+getters read a host table filled at startup: `MonsterDef g_monster_def[0xFF]`, `u8 g_monster_defined[0xFF]`, `u16 g_card_no[0xFF]`
+(originals copied from `card_tables.c`, mods added by the loader). `fn_800A58D4` returns NULL for undefined ids, so the loops
+over the roster keep working (`fn_800A66F4` and friends already return 0 for a NULL definition).
+
+### 7.3 Mod format (a folder per mod)
+
+```
+mods/<mod_id>/mod.toml                 id, name, version, dependencies
+mods/<mod_id>/monsters/<key>/monster.toml
+    key           "mymod:fire_drake"           stable key, stored in saves
+    card_number   9001                         unique, 1..9998 (9999 = none); duplicate of an original = borrow
+    name, trait_names[3], special[2] {name, desc}
+    stats         MonsterDef fields by name: growth_class, slot_mask (bit 2 = starts owned in challenge mode),
+                  energy, move_kind, speed, size_class, aff[3], base_hp/atk/def, size_x/y/z, unkA/unkB (list number),
+                  fx_module + fx_arg, trait[3] {req_level, kind, value}, special data
+    art_from      optional: donor monster key or original id; model / picture / bank / cues / b_module can each be
+                  overridden or borrowed separately
+    model.dat     GameCube-format HSD archive (what model_host.c converts today); host format later if wanted
+    picture.png   or picture.tpl (96x96 CMPR)
+    cues.toml     or SECTL-format slot
+    bank/         later, with the audio backend
+mods/<mod_id>/scripts/*.lsc            override of mission/hub scripts through the file hook (opcode 35 grants, 41 spawns)
+```
+
+The port builds virtual files in `dvd_host.c` (the read hook already exists, port/src/dvd_host.c:50-80): `Model/MONSTER.MRG`
+(original plus appended 0x80000-byte records), `Texture/PICTURE.MRG` (original plus 0x1240 members), `SECTL` slots and message
+arrays with headroom. A mod monster's record index is its id, so the original bounds (`index >= 0xBB`, `index > 0xBB`) become
+`index >= g_model_records` and similar (S-rows B7, B8).
+
+### 7.4 Widening the ids (phase 2, only if 68 is not enough)
+
+16-bit ids need: `Formation` (4 to 8 bytes, with the raw byte indexing `pm[1]` in `fn_800C798C`, unit_800C204C.c:1318),
+`ArmySlotMonster.id` (the pad byte at 0x23 makes it a `u16`), `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the asset registry
+key, script opcodes 36 and 41 (operands are bytes in the file; `file_convert.c` already converts per opcode), the `u8` temporaries in
+`fn_800B9BBC` (`u8 id = as->id`, effect.c:3970) and in the card menu (`u8 id = m->list[...]`, unit_800C204C.c:3305). Dozens of
+sites; not counted. Recommendation: build phase 1 first and widen only when a mod set needs more than 68 monsters.
+
+### 7.5 Save format
+
+PC-native v2: header `{magic, format version, layout hash, key table [(key, id)], payload size}`, then the `GameData` head (same
+fields as today, roster dimension 0xFF: 0x13EC bytes instead of 0xDD4, +0x618 bytes in total) and the existing checksum or a CRC.
+Ids are allocated per session but pinned through the key table: on load, a key present in the save keeps its id when
+free, otherwise the roster record, formation entries and ranking ids are remapped; a missing mod's monsters are removed from
+formations and the owned flag is cleared. Layout hash because the payload contains clang-cl bit-fields (PC-native by design).
+
+### 7.6 Loading order
+
+1. Extract DOL data (text arrays with headroom, event scripts).
+2. Build base tables (originals).
+3. Read mods in `mods/load_order.toml` order (default alphabetical); validate (bit-field ranges, unique card numbers
+   `<= 9998`, key unique); allocate ids and message indices; register virtual files and cue slots.
+4. `game_init`.
+5. Save load with the key remap.
+
+All of it must complete before the first asset request.
+
+## 8. Edit count by unit (phase 1, 8-bit ids)
+
+Estimates from the grep sites above; "macro/literal" lines compile to the same code on the GameCube build, "ifdef" are real
+`#ifdef TARGET_PC` blocks.
+
+| Unit | macro/literal lines | `#ifdef TARGET_PC` blocks | What |
+|---|---|---|---|
+| `include/game/card.h`, `card_data.h`, `save.h` | 4 | 3 | macro block (NONE, COUNT, CAP, validity), table declarations, roster dimension, guarded asserts |
+| `src/game/card_data.c` | 4 | 5 | five getters; three clamps in `fn_800A6AE8`; the bit-2 loop in `fn_800A7F74` |
+| `src/game/unit_800060C8.c` | 42 | 0 | 31 literal sites (L01-L03) + 11 text ids |
+| `src/game/unit_800C204C.c` (+ header) | 15 | 2 | `CardMenu` struct and raw offsets, list build, scroll limits, blank sub, 7 text ids |
+| `src/game/effect.c` | 17 | 0 | 7 literal sites, 3 text ids, art-id hooks (sound 3, B module 4) |
+| `src/game/unit_80026718.c` | 5 | 0 | 4 text ids, none-picture skip |
+| `src/game/unit_8009C110.c` | 2 | 0 | sentinel arguments |
+| `src/game/asset_path.c` | 2 | 2 | picture bound, preload loop |
+| `src/game/model.c` | 0 | 1 | model bound |
+| `src/game/sound_if.c` (+ header) | 0 | 3 | cue slot layout for ids >= 0xBB (`fn_800CA88C`, `fn_800CA944`, `fn_800CAE14`) |
+| `src/game/unit_800CFFBC.c` | 2 | 0 | bank and cue hooks in the event script |
+| `port/src` | - | - | picture preload copy and selftests (4 lines); virtual files; mod loader; message arrays |
+| **Total** | **93** | **16** | about 110 lines in decomp files plus the port work |
+
+Optional overlays (not needed for step 1): battle combos and fusion rules as data (T07, T08), start units and mission armies
+(T10, T11), growth rows 12..15, id-based skill gating (T09): about 14 lines more.
+
+## 9. Ordered plan: smallest first step, then the rest
+
+**Step 1, macro layer (decomp, byte-identical on GameCube).** Add `MON_NONE`/`MONSTER_NONE`, `ROSTER_CAP`, `MON_ROSTER_VALID`
+and an `art_id`/text-id helper set to `card.h`; replace the literal sites L01-L03 and L06 with them. Check: `ninja` prints
+`main.dol: OK`, `tools/equiv_check.py` has no new WARN.
+
+**Step 2, PC table layer.** `#ifdef TARGET_PC` in the five getters of `card_data.c`; roster arrays at `ROSTER_CAP`; `CardMenu`
+arrays at `ROSTER_CAP` with the `stats`/`list` raw offsets replaced by indexed access; scroll limits from the list length;
+the list is built from defined ids only. Port: the host tables, one test monster at `0xBB` (a clone of an existing
+definition, `slot_mask` bit 2 set, the *same card number* as its donor), appended to the table at startup.
+
+**Step 3, text.** The 25 call sites use a helper (`MON_MSG_NAME(id)`, `MON_MSG_TRAIT(id, i)`, `MON_MSG_SPECIAL(n, id)`, `..._DESC`), identical
+formulas on the GameCube build. Port: message arrays with headroom and the test monster's texts appended.
+
+**Step 4, art indirection.** `MON_ART_ID(id)` (identity on GameCube) at the sound and effect sites (effect.c:3977-3978,4001;
+unit_800CFFBC.c:333,1002; effect.c:848,867,2771,2781) so the test monster uses its donor's bank, cue slot and B module. The
+picture and model are already borrowed through the duplicate card number (no bounds edit needed: the inverse lookup returns the
+donor's id).
+
+**Step 5, test run.** `yugioh_fk.exe` in challenge mode (`fn_800CA068` with the ranking flag calls `fn_800A7F74`, which owns the monster
+through `slot_mask` bit 2): the monster appears in the card-menu grid with the donor's picture, can be assigned to a formation, shows in
+the 3D preview and with its own stats; then a port debug hook places it in formation 0 and starts a battle (the battle demo or story
+battle 1). Checks: no hang at the battle intro (bank loaded), stats from the new `MonsterDef`, name text correct.
+
+**Step 6, own model and picture.** Give the test monster a unique card number and virtual `MONSTER.MRG` / `PICTURE.MRG` records
+(dvd_host VFS, bounds edits S-rows B7, B8).
+
+**Step 7, mod format, key table and save v2** (sections 7.3 to 7.6); grant by script (opcode 35 in an overridden `.lsc`).
+
+**Step 8, sound and effects** with the audio backend and with effect-module decompilation (class c).
+
+## 10. Open questions
+
+1. **Id scheme decision (user):** accept `MONSTER_NONE = 0xFF` on PC and a 68-id ceiling for phase 1, or go straight to 16-bit
+   ids (section 7.4)?
+2. What exactly are ids `0xB1..0xBA` and are all of `0..0xB0` playable? Known: `0xB4..0xB6` second forms, `0xB8..0xBA` title models.
+   Monster 0 has card number 0 (`fn_800A55C0(0)` returns 0, not `MONSTER_NONE`).
+3. The meaning of `MonsterDef` bytes `+0x1A..+0x2D` (`anim_win`, passive/special unions) and of `unkA`/`unkB` (shown as numbers in the card
+   menu and used as the first two sort keys). `slot_mask` bits are used for three things: unit slots (card.h comment), bit 2 =
+   starts owned (`fn_800A7F74`), and bits 1/0 gate animation sets 3/4 (model.c:1949-1955). Modders need the definitive list.
+4. **Model contract.** Which animation sets (0..8) do the map and battle code select and what do they mean (calls with sets 0..4 appear
+   in effect.c and unit_800060C8.c)? Which attach joints does a B module expect? This needs a dump of the existing 187 models.
+   Mod models are GameCube-format archives unless a host-format path is added to `model_host.c`.
+5. Which text characters does the font cover (ASCII yes; accented or other Latin?), and how do multi-line descriptions wrap?
+6. **Sound:** bank numbering for mod banks, the cue file format, and where the loop that waits for the bank lives once the
+   audio backend replaces the decompiled driver. Until then a new monster must borrow a donor bank or the battle hangs.
+7. What does the game do for monsters without a B module (ids `0xB7..0xBA`)? Irrelevant while all modules are stubbed, relevant once
+   real effects run: a new monster with no module needs a defined fallback.
+8. Mission data in `card_data_missions.inc` and the `.lsc` files were not scanned for ids above `0xB0` (not verified; the game cannot
+   field them because `ROSTER_COUNT` clamps).
+9. Mod conflicts: two mods with the same key or card number; version of the key table; what happens when a mod is removed
+   from a save that used it (proposal in 7.5 removes the monster silently).
+10. Event scripts (`lbl_8017AF80`/`lbl_8017AFE8`, extracted from the DOL) name monsters (kind 7/8 load a module and bank for a
+    cutscene model, unit_800CFFBC.c:333); mods cannot extend them unless the extracted data can be patched.
+11. Is the choice of the `slot_mask`-bit-2 route for the test monster acceptable (it also puts the monster into new-game and
+    challenge-mode teams)? The alternative is a port debug hook only.
+
+### Oddities noticed while reading (no change made)
+
+* `docs/game-structs.md` 4.4 lists the card-number table as `0xBB x u16`; the table and `fn_800A55C0` use 0xBC entries
+  (card_data.h:61 is right).
+* `port/docs/tpl-textures.md:20` says the caller of `fn_80090724` has no C; `fn_800CA068` (unit_800C204C.c:309) has it.
+* `fn_800A6F10` (card_data.c:980) accepts `id == SKILL_COUNT` (`id > SKILL_COUNT` instead of `>=`); other skill getters use `>=`.
+  Possibly the original's behaviour.
+* `fn_800E00AC` indexes `lbl_802841A0[bank]` unbounded (unit_800E00AC.cpp:530); only reachable with ids above 0xBE today.
