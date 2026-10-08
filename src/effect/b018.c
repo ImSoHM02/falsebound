@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x458 fn_68_458 (size 0x77C) */
+#include "effect/lib/wave/fx_wave_init.inc" /* @text 0x458 */
 /* @text 0xBD4 fn_68_BD4 (size 0x1F8) */
 
 /*

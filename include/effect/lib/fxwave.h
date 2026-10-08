@@ -14,15 +14,16 @@
 #include <dolphin/mtx.h>
 
 typedef struct FxWaveWork {
-    /* 0x000 */ u8 pad0[4];
+    /* 0x000 */ GameTexBuf* tex_a;
     /* 0x004 */ GameTexBuf* tex;
-    /* 0x008 */ u8 pad8[8];
+    /* 0x008 */ GameTexBuf* tex_c;
+    /* 0x00C */ u8 padc[4];
     /* 0x010 */ s32 age;
     /* 0x014 */ Vec center;
     /* 0x020 */ s32 frame;
     /* 0x024 */ s32 stage;       /* 0: the first disc, 1.. the later parts, 4: helices, 0xFFFF: closing, 0x10000: done */
     /* 0x028 */ s32 autop;       /* < 0: the phase follows the frame counter of the host */
-    /* 0x02C */ u8 pad2c[4];
+    /* 0x02C */ f32 size;        /* factor of the later parts' sizes */
     /* 0x030 */ s32 fade;        /* closing fade, 0x4000 per step, done at 0x8000 */
     /* 0x034 */ s32 mode;        /* shape of the rings (fx_wave_rings16_pts): 0..3 */
     /* 0x038 */ s32 active[16];   /* 1 = source e is live (fx_wave_fields) */
@@ -30,12 +31,17 @@ typedef struct FxWaveWork {
     /* 0x1F8 */ s32 life16[16];   /* > 0: ring e is drawn by fx_wave_fields_draw */
     /* 0x238 */ s32 rate_life;   /* progress per frame of the rings' life16 */
     /* 0x23C */ s32 step;        /* progress step between the points of a ring */
-    /* 0x240 */ u8 pad240[4];
+    /* 0x240 */ f32 k240;
     /* 0x244 */ f32 line_w;      /* half width of the lines of fx_wave_rings16_draw */
     /* 0x248 */ f32 line_k;      /* factor of the outer band */
     /* 0x24C */ f32 rr;          /* radius factor of the offset of each point */
     /* 0x250 */ f32 amp_r;       /* radius factor of the ring */
-    /* 0x254 */ u8 pad254[0x260 - 0x254];
+    /* 0x254 */ s16 h254;
+    /* 0x256 */ s16 h256;
+    /* 0x258 */ s16 h258;
+    /* 0x25A */ s16 h25a;
+    /* 0x25C */ s16 h25c;
+    /* 0x25E */ s16 h25e;
     /* 0x260 */ GXColor col0;    /* colour of the first end of the band, a = alpha */
     /* 0x264 */ GXColor col1;
     /* 0x268 */ Vec v268[16];     /* copied from the scratch records by fx_wave_rings16 */
@@ -78,11 +84,13 @@ typedef struct FxWaveWork {
     /* 0x6D0 */ s32 rate_n16;    /* progress per frame of n16 */
     /* 0x6D4 */ s16 mark[16];
     /* 0x6F4 */ s32 spin16;
-    /* 0x6F8 */ u8 pad6f8[0x704 - 0x6F8];
+    /* 0x6F8 */ f32 ab0;         /* base values of amp16 / wa16 / wb16 */
+    /* 0x6FC */ f32 ab1;
+    /* 0x700 */ f32 ab2;
     /* 0x704 */ f32 amp16[16];
     /* 0x744 */ f32 wa16[16];     /* strip widths of the helix draw: at the centre, at the point */
     /* 0x784 */ f32 wb16[16];
-    /* 0x7C4 */ u8 pad7c4[0x7D0 - 0x7C4];
+    /* 0x7C4 */ s16 h7c4[6];
     /* 0x7D0 */ u8 hela_r[16];    /* helix colours: A (with the helix alpha), B (alpha 0) */
     /* 0x7E0 */ u8 hela_g[16];
     /* 0x7F0 */ u8 hela_b[16];
@@ -116,13 +124,13 @@ typedef struct FxWaveWork {
     /* 0x870 */ s32 rate_n;
     /* 0x874 */ s32 done_n;
     /* 0x878 */ s32 spin;
-    /* 0x87C */ u8 pad87c[4];
+    /* 0x87C */ f32 amp2_base;
     /* 0x880 */ f32 swa0;        /* full strip widths of the ring draw */
     /* 0x884 */ f32 swb0;
     /* 0x888 */ f32 amp2;
     /* 0x88C */ f32 swa;         /* strip widths of the ring draw */
     /* 0x890 */ f32 swb;
-    /* 0x894 */ u8 pad894[0x8A0 - 0x894];
+    /* 0x894 */ s16 h894[6];
     /* 0x8A0 */ u8 sar;          /* strip colours of the ring draw: A (with the ring's flag as alpha), B (alpha 0) */
     /* 0x8A1 */ u8 sag;
     /* 0x8A2 */ u8 sab;
