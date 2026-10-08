@@ -17,7 +17,7 @@
 /* @text 0x1650 fn_30_1650 (size 0x1010) */
 /* @text 0x2660 fn_30_2660 (size 0x2DC) */
 /* @text 0x293C fn_30_293C (size 0x598) */
-/* @text 0x2ED4 fn_30_2ED4 (size 0x328) */
+#include "effect/lib/orb/fx_model8_mtx_r6.inc" /* @text 0x2ED4 */
 /* @text 0x31FC fn_30_31FC (size 0x368) */
 /* @text 0x3564 fn_30_3564 (size 0x454) */
 /* @text 0x39B8 fn_30_39B8 (size 0x39C) */

@@ -303,3 +303,4 @@ b023 fn_73_2A14 fx_model8_mtx_r2 orb/fx_model8_mtx_r2.inc
 b027 fn_77_2B3C fx_model8_mtx_r3 orb/fx_model8_mtx_r3.inc
 b125 fn_127_5248 fx_model8_mtx_r4 orb/fx_model8_mtx_r4.inc
 z020 fn_10_38D4 fx_model8_mtx_r5 orb/fx_model8_mtx_r5.inc
+z132 fn_30_2ED4 fx_model8_mtx_r6 orb/fx_model8_mtx_r6.inc
