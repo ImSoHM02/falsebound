@@ -19,7 +19,7 @@
 /* @text 0x224C fn_29_224C (size 0x858) */
 /* @text 0x2AA4 fn_29_2AA4 (size 0x2CC) */
 /* @text 0x2D70 fn_29_2D70 (size 0x350) */
-/* @text 0x30C0 fn_29_30C0 (size 0x2A0) */
+#include "effect/lib/ring/fx_cyls16_place_r2.inc" /* @text 0x30C0 */
 /* @text 0x3360 fn_29_3360 (size 0x2B4) */
 #include "effect/lib/ring/fx_pairs160_place_r3.inc" /* @text 0x3614 */
 /* @text 0x37C4 fn_29_37C4 (size 0x4D8) */
