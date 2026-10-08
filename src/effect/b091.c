@@ -22,7 +22,7 @@
 #include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x2A28 */
 /* @text 0x2C10 fn_104_2C10 (size 0x300) */
 /* @text 0x2F10 fn_104_2F10 (size 0x294) */
-/* @text 0x31A4 fn_104_31A4 (size 0x218) */
+#include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x31A4 */
 /* @text 0x33BC fn_104_33BC (size 0x3A8) */
 #include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x3764 */
 /* @text 0x3900 fn_104_3900 (size 0x304) */

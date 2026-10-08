@@ -20,7 +20,7 @@
 /* @text 0x2AD0 fn_127_2AD0 (size 0x3C8) */
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2E98 */
 /* @text 0x3098 fn_127_3098 (size 0x6E4) */
-/* @text 0x377C fn_127_377C (size 0x20C) */
+#include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x377C */
 /* @text 0x3988 fn_127_3988 (size 0x468) */
 /* @text 0x3DF0 fn_127_3DF0 (size 0x6A4) */
 /* @text 0x4494 fn_127_4494 (size 0x584) */

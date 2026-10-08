@@ -229,3 +229,5 @@ b091 fn_104_2A28 fx_pairs192_place ring/fx_pairs192_place.inc
 b001 fn_52_2A94 fx_motes128b_place ring/fx_motes128b_place.inc
 b012 fn_63_1220 fx_motes64_place ring/fx_motes64_place.inc
 b012 fn_63_15B0 fx_sprites64_draw sprite/fx_sprites64_draw.inc
+b001 fn_52_3378 fx_grid4x96_place ring/fx_grid4x96_place.inc
+b091 fn_104_31A4 fx_motes256_place ring/fx_motes256_place.inc

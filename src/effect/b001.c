@@ -19,7 +19,7 @@
 /* @text 0x26CC fn_52_26CC (size 0x3C8) */
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2A94 */
 /* @text 0x2C94 fn_52_2C94 (size 0x6E4) */
-/* @text 0x3378 fn_52_3378 (size 0x20C) */
+#include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x3378 */
 /* @text 0x3584 fn_52_3584 (size 0x468) */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x39EC */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x3C1C */

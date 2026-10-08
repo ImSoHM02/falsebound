@@ -20,7 +20,7 @@
 /* @text 0x2240 fn_28_2240 (size 0x1A4) */
 /* @text 0x23E4 fn_28_23E4 (size 0x304) */
 /* @text 0x26E8 fn_28_26E8 (size 0x294) */
-/* @text 0x297C fn_28_297C (size 0x218) */
+#include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x297C */
 /* @text 0x2B94 fn_28_2B94 (size 0x3A8) */
 #include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x2F3C */
 /* @text 0x30D8 fn_28_30D8 (size 0x304) */
