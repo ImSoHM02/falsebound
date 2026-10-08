@@ -699,6 +699,28 @@ typedef struct FxTwist {
     /* 0x3C */ Vec rot;
 } FxTwist; /* size 0x48 */
 
+/*
+ * Pool entry of the bouncing sprite effects (0x38 bytes), see src/effect/lib/debris/fx_bounce_step.inc: an
+ * FxDebris with a wave factor and a bounce counter.
+ */
+typedef struct FxBounce {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 bounce damps the velocity, 0x02 cosine-scaled first step, 0x40 no fade, bits 4..5 corner rotation */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color;
+    /* 0x0C */ u8 blend;
+    /* 0x0D */ u8 bounces; /* ground hits left before the sprite dies */
+    /* 0x0E */ u8 pad_e[2];
+    /* 0x10 */ f32 size;
+    /* 0x14 */ f32 dsize;
+    /* 0x18 */ f32 accel; /* added to vel.y every frame */
+    /* 0x1C */ f32 wave;
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec vel;
+} FxBounce; /* size 0x38 */
+
 static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
 {
     s16 i = 0;
@@ -880,6 +902,9 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
 
 /* twist */
 static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count);
+
+/* bounce */
+static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count);
 
 /* loop */
 static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
