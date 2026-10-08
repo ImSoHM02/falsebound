@@ -6,7 +6,7 @@
  * rings and mode 3 on odd ones, 3: k * (1 - cos t)), and is moved by a small offset of radius rr * t that
  * turns with the ring and the point.
  */
-static void fx_wave_rings16_pts(s32 unused, FxWaveWork* w, FxWaveScratch* s)
+static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
     f32 y;
     f32 big;

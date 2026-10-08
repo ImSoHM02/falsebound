@@ -13,7 +13,7 @@
 /* @text 0xB98 fn_74_B98 (size 0x1F8) */
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xD90 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1194 */
-/* @text 0x13F4 fn_74_13F4 (size 0xC00) */
+#include "effect/lib/wave/fx_wave_update.inc" /* @text 0x13F4 */
 #include "effect/lib/wave/fx_wave_rings16_pts.inc" /* @text 0x1FF4 */
 #include "effect/lib/wave/fx_wave_rings16_draw.inc" /* @text 0x2300 */
 #include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x2754 */

@@ -1046,19 +1046,20 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s)
 static void fx_trails_step(FxTrailHost* host, s32 unused, FxTrailWork* w);
 
 /* wave */
-static void fx_wave_table(s32 unused, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_shape(s32 unused, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_rings16(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_table(void* unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_shape(void* unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_rings16(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_rings16_pts(s32 unused, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_fields(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
+static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_fields_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_table_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_ring_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s);
-static void fx_wave_helices(s32 unused, FxWaveWork* w, FxWaveScratch* s);
+static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s);
 
 /* burst */

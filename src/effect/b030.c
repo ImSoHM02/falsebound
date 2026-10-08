@@ -13,7 +13,7 @@
 /* @text 0xBE0 fn_80_BE0 (size 0x1F8) */
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xDD8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x11DC */
-/* @text 0x143C fn_80_143C (size 0xC00) */
+#include "effect/lib/wave/fx_wave_update.inc" /* @text 0x143C */
 #include "effect/lib/wave/fx_wave_rings16_pts.inc" /* @text 0x203C */
 #include "effect/lib/wave/fx_wave_rings16_draw.inc" /* @text 0x2348 */
 #include "effect/lib/wave/fx_wave_rings16.inc" /* @text 0x279C */
