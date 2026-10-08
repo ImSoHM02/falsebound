@@ -21,7 +21,7 @@
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x28B0 */
 /* @text 0x2A7C fn_19_2A7C (size 0x590) */
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x300C */
-/* @text 0x3264 fn_19_3264 (size 0x34C) */
+#include "effect/lib/funnel/fx_fnline_draw_n2.inc" /* @text 0x3264 */
 /* @text 0x35B0 fn_19_35B0 (size 0x230) */
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x37E0 */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3B80 */
