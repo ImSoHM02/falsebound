@@ -14,7 +14,7 @@
 /* @text 0x38 fn_38_38 (size 0x130) */
 /* @text 0x168 _unresolved (size 0x5A0) */
 /* @text 0x708 fn_38_708 (size 0x920) */
-/* @text 0x1028 fn_38_1028 (size 0xB8) */
+#include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x1028 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10E0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x127C */
 /* @text 0x14DC fn_38_14DC (size 0x3D4) */

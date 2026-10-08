@@ -17,7 +17,7 @@
 /* @text 0xC14 fn_76_C14 (size 0xF3C) */
 /* @text 0x1B50 fn_76_1B50 (size 0x204) */
 /* @text 0x1D54 fn_76_1D54 (size 0x214) */
-/* @text 0x1F68 fn_76_1F68 (size 0x44) */
+#include "effect/lib/misc/fx_copy_params.inc" /* @text 0x1F68 */
 /* @text 0x1FAC fn_76_1FAC (size 0x354) */
 /* @text 0x2300 fn_76_2300 (size 0x3F4) */
 /* @text 0x26F4 fn_76_26F4 (size 0x384) */

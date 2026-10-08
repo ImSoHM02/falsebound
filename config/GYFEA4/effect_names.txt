@@ -39,3 +39,5 @@ b000 fn_51_3F94 fx_funnel_helix2 funnel/fx_funnel_helix2.inc
 b000 fn_51_4544 fx_funnel_lattice funnel/fx_funnel_lattice.inc
 b000 fn_51_5760 fx_funnel_orbs40 funnel/fx_funnel_orbs40.inc
 b095 fn_210_28D4 fx_debris_step debris/fx_debris_step.inc
+b025 fn_75_1F6C fx_copy_params misc/fx_copy_params.inc
+z163 fn_35_102C fx_init_tex23 misc/fx_init_tex23.inc

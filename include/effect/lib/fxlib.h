@@ -375,6 +375,42 @@ typedef struct FxDebris {
     /* 0x28 */ Vec vel;
 } FxDebris; /* size 0x34 */
 
+/* Small helper views (src/effect/lib/misc). */
+typedef struct FxCopyWork {
+    /* 0x00 */ u8 pad0[0x94];
+    /* 0x94 */ Vec pos;
+    /* 0xA0 */ s32 fade;
+    /* 0xA4 */ u8 padA4[0xB0 - 0xA4];
+    /* 0xB0 */ f32 f0;
+    /* 0xB4 */ f32 f1;
+    /* 0xB8 */ u8 padB8[3];
+    /* 0xBB */ u8 alpha;
+} FxCopyWork;
+
+typedef struct FxCopyScratch {
+    /* 0x000 */ u8 pad0[0xAB4];
+    /* 0xAB4 */ Vec pos;
+    /* 0xAC0 */ f32 f0;
+    /* 0xAC4 */ f32 f1;
+    /* 0xAC8 */ u8 alpha;
+} FxCopyScratch;
+
+typedef struct FxTexInit {
+    /* 0x00 */ GameTexBuf* tex;
+    /* 0x04 */ u8 pad4[0x14];
+    /* 0x18 */ s32 v18;
+    /* 0x1C */ s32 v1c;
+    /* 0x20 */ u8 pad20[0x10];
+    /* 0x30 */ f32 f30;
+    /* 0x34 */ s32 ang[4];
+    /* 0x44 */ s32 v44;
+    /* 0x48 */ GXColor color;
+    /* 0x4C */ s32 v4c;
+    /* 0x50 */ s32 v50;
+    /* 0x54 */ s32 v54;
+    /* 0x58 */ s32 v58;
+} FxTexInit;
+
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
                             f32 u0, f32 v0, f32 u1, f32 v1, f32 u2, f32 v2, f32 u3, f32 v3);
@@ -430,6 +466,10 @@ static void fx_funnel_lattice(s32 unused, FxFnLatticeWork* w, FxFnLatticeScratch
 
 /* debris */
 static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count);
+
+/* misc */
+static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
+static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s);
 
 /* billboard */
 /*

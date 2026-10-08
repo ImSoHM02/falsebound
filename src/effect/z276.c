@@ -13,7 +13,7 @@
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 /* @text 0x38 fn_47_38 (size 0x130) */
 /* @text 0x168 _unresolved (size 0x3AC) */
-/* @text 0x514 fn_47_514 (size 0xB8) */
+#include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x514 */
 /* @text 0x5CC fn_47_5CC (size 0x4C4) */
 /* @text 0xA90 fn_47_A90 (size 0x4C4) */
 /* @text 0xF54 fn_47_F54 (size 0x294) */
