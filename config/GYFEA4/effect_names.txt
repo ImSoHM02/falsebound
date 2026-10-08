@@ -241,3 +241,4 @@ b048 fn_94_513C fx_rings16x2_place ring/fx_rings16x2_place.inc
 b025 fn_75_1B54 fx_motes128c_place ring/fx_motes128c_place.inc
 z069 fn_21_4E4 fx_ten_init init/fx_ten_init.inc
 b035 fn_85_2A4C fx_swarm128g_draw funnel/fx_swarm128g_draw.inc
+b019 fn_69_4544 fx_halo33_draw_r1 ring/fx_halo33_draw_r1.inc

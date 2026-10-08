@@ -23,7 +23,7 @@
 /* @text 0x3E18 fn_69_3E18 (size 0x254) */
 /* @text 0x406C fn_69_406C (size 0x314) */
 /* @text 0x4380 fn_69_4380 (size 0x1C4) */
-/* @text 0x4544 fn_69_4544 (size 0x30C) */
+#include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x4544 */
 /* @text 0x4850 fn_69_4850 (size 0x26C) */
 /* @text 0x4ABC fn_69_4ABC (size 0x42C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
