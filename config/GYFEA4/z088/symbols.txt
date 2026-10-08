@@ -1,6 +1,6 @@
 _prolog = .text:0x00000000; // type:function size:0x4 scope:global
 _epilog = .text:0x00000004; // type:function size:0x2C scope:global
-fx_collect_targets_n2_n1 = .text:0x00000030; // type:function size:0x14C scope:local
+fn_24_30 = .text:0x00000030; // type:function size:0x14C scope:local
 _unresolved = .text:0x0000017C; // type:function size:0x554 scope:global
 fn_24_6D0 = .text:0x000006D0; // type:function size:0xC54 scope:local
 fx_quad_texture = .text:0x00001324; // type:function size:0x19C scope:local
