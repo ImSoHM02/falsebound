@@ -15,7 +15,7 @@
 /* @text 0x1B34 fn_118_1B34 (size 0x284) */
 /* @text 0x1DB8 fn_118_1DB8 (size 0x554) */
 /* @text 0x230C fn_118_230C (size 0x244) */
-/* @text 0x2550 fn_118_2550 (size 0x288) */
+#include "effect/lib/ring/fx_pairs128_place_r2.inc" /* @text 0x2550 */
 /* @text 0x27D8 fn_118_27D8 (size 0x3C8) */
 /* @text 0x2BA0 fn_118_2BA0 (size 0x220) */
 /* @text 0x2DC0 fn_118_2DC0 (size 0x6E4) */
