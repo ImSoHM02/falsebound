@@ -102,8 +102,9 @@ typedef struct PopupSort {
  *    command table's constants), then the aggregate templates of the functions after fn_800AD6E4 in reverse function
  *    order. Everything the code reaches through the unit's pool anchor (0x8017A6C0) has its offset from here.
  *  - .data 0x8018C3E8: a 0x150 byte table of 12 byte records {u16, u16, const char*, u16, u16} (command menu entries:
- *    bit mask, flags, name, message index); the first jump tables follow it.
- * Their bytes are the original's .rodata contents (the .data table holds pointers and is left zero here).
+ *    bit mask, flags, name, message index); the first jump tables follow it. It is defined below (`battle_menu`) with
+ *    the original's contents.
+ * Their bytes are the original's .rodata contents.
  */
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
@@ -132,7 +133,56 @@ static const u8 effect_rodata_head[0x74] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-static BattleMenuRow battle_menu[4] = { 0 };
+/*
+ * The command menu: the original's .data table at 0x8018C3E8 (0x150 bytes on the console), 4 rows of 7 entries
+ * { button mask, enabled, kind, pad, name, message index, pad }. `name` is the Shift-JIS label of the entry (a string of
+ * effect_rodata_head; only its being non-NULL matters while a message index is set) or, in row 1, the glyph buffer of
+ * the skill (lbl_801BF6F0[i], filled by fn_800B2CEC); an unused entry has no name and the message index 0x8000.
+ * The braces name the fields, so the bit-field byte (enabled, kind) is right under either bit order; the console's
+ * table has 0x80 | kind in that byte. (PC: the port needs the real table, a zero one never lets the player choose a
+ * command and the battle waits in phase 5 for ever.)
+ */
+extern u16 lbl_801BF6F0[3][0x28];
+#define effect_menu_str(off) ((void*) &effect_rodata_head[off])
+static BattleMenuRow battle_menu[4] = {
+    { {
+        { 0x0100, 1, 0, 0x00, effect_menu_str(0x00), 0x0035, 0x0000 },
+        { 0x0010, 1, 4, 0x00, effect_menu_str(0x0C), 0x0036, 0x0000 },
+        { 0x0400, 1, 2, 0x00, effect_menu_str(0x18), 0x0037, 0x0000 },
+        { 0x0800, 1, 3, 0x00, effect_menu_str(0x24), 0x0038, 0x0000 },
+        { 0x0040, 1, 5, 0x00, effect_menu_str(0x30), 0x0039, 0x0000 },
+        { 0x0020, 1, 6, 0x00, effect_menu_str(0x38), 0x003A, 0x0000 },
+        { 0x0200, 1, 1, 0x00, effect_menu_str(0x44), 0x003B, 0x0000 },
+    } },
+    { {
+        { 0x0100, 1, 0, 0x00, (u16*)lbl_801BF6F0[0], 0x4000, 0x0000 },
+        { 0x0800, 1, 3, 0x00, (u16*)lbl_801BF6F0[1], 0x4000, 0x0000 },
+        { 0x0400, 1, 2, 0x00, (u16*)lbl_801BF6F0[2], 0x4000, 0x0000 },
+        { 0x0200, 1, 1, 0x00, effect_menu_str(0x50), 0x003C, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+    } },
+    { {
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0100, 1, 0, 0x00, effect_menu_str(0x58), 0x003D, 0x0000 },
+        { 0x0800, 1, 3, 0x00, effect_menu_str(0x60), 0x003E, 0x0000 },
+        { 0x0200, 1, 1, 0x00, effect_menu_str(0x50), 0x003F, 0x0000 },
+    } },
+    { {
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0200, 1, 1, 0x00, effect_menu_str(0x50), 0x0040, 0x0000 },
+    } },
+};
+#undef effect_menu_str
 
 BattleState lbl_801BF7E0;
 u16 lbl_801BF6F0[3][0x28];
