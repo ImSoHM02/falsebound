@@ -266,3 +266,4 @@ z261 fn_41_30 fx_collect_targets_r3 init/fx_collect_targets_r3.inc
 b002 fn_53_6B6C fx_swarm128f_draw_r1 funnel/fx_swarm128f_draw_r1.inc
 z030 fn_11_2ECC fx_swarm128f_draw_r2 funnel/fx_swarm128f_draw_r2.inc
 z030 fn_11_52BC fx_swarm128f_draw_r3 funnel/fx_swarm128f_draw_r3.inc
+b019 fn_69_3468 fx_orbit64c_draw_r1 funnel/fx_orbit64c_draw_r1.inc

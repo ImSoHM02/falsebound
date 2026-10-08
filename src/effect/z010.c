@@ -18,7 +18,7 @@
 /* @text 0x27F4 fn_9_27F4 (size 0x2D4) */
 /* @text 0x2AC8 fn_9_2AC8 (size 0x76C) */
 /* @text 0x3234 fn_9_3234 (size 0x3EC) */
-/* @text 0x3620 fn_9_3620 (size 0x384) */
+#include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3620 */
 /* @text 0x39A4 fn_9_39A4 (size 0x1C0) */
 /* @text 0x3B64 fn_9_3B64 (size 0x46C) */
 /* @text 0x3FD0 fn_9_3FD0 (size 0x254) */

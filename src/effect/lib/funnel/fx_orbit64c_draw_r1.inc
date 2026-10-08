@@ -13,9 +13,9 @@ typedef struct FxOrbit64cDrawWork_fxorbit64cdrawr1 {
 
 typedef struct FxOrbit64cScratch_fxorbit64cdrawr1 {
     /* 0x000 */ u8 pad0[0x10EC];
-    /* 0x10EC */ Vec pts[64][7];
-    /* 0x25EC */ u8 pad25EC[0x1500];
-    /* 0x3AEC */ u8 alpha[64];
+    /* 0x10EC */ Vec pts[96][7];
+    /* 0x306C */ u8 pad306C[0xA80];
+    /* 0x3AEC */ u8 alpha[96];
 } FxOrbit64cScratch_fxorbit64cdrawr1;
 
 static void fx_orbit64c_draw_r1(FxWaveHost230* host, FxOrbit64cDrawWork_fxorbit64cdrawr1* w, FxOrbit64cScratch_fxorbit64cdrawr1* s)
