@@ -370,3 +370,4 @@ b115 fn_118_27D8 fx_pairs128_draw_r4 ring/fx_pairs128_draw_r4.inc
 b123 fn_125_584C fx_pairs128_draw_r5 ring/fx_pairs128_draw_r5.inc
 b125 fn_127_2AD0 fx_pairs128_draw_r6 ring/fx_pairs128_draw_r6.inc
 b126 fn_128_2674 fx_pairs128_draw_r7 ring/fx_pairs128_draw_r7.inc
+b128 fn_130_277C fx_pairs128_draw_r8 ring/fx_pairs128_draw_r8.inc
