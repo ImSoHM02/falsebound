@@ -22,7 +22,7 @@
 #include "effect/lib/funnel/fx_funnel_mesh_r1.inc" /* @text 0x3408 */
 /* @text 0x35D4 fn_53_35D4 (size 0x590) */
 #include "effect/lib/funnel/fx_funnel_line_r1.inc" /* @text 0x3B64 */
-/* @text 0x3DBC fn_53_3DBC (size 0x34C) */
+#include "effect/lib/funnel/fx_fnline_draw_n4.inc" /* @text 0x3DBC */
 #include "effect/lib/ring/fx_shells2_place.inc" /* @text 0x4108 */
 #include "effect/lib/funnel/fx_fnhelix_draw_n2.inc" /* @text 0x4338 */
 #include "effect/lib/funnel/fx_funnel_lattice_r1.inc" /* @text 0x4704 */
