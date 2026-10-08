@@ -365,3 +365,4 @@ z110 fn_27_3B28 fx_halo33_draw_r6 ring/fx_halo33_draw_r6.inc
 z064 fn_19_46D0 fx_swarm40_draw_r2 funnel/fx_swarm40_draw_r2.inc
 b003 fn_54_27A4 fx_pairs128_draw_r1 ring/fx_pairs128_draw_r1.inc
 b006 fn_57_26E4 fx_pairs128_draw_r2 ring/fx_pairs128_draw_r2.inc
+b013 fn_64_2778 fx_pairs128_draw_r3 ring/fx_pairs128_draw_r3.inc
