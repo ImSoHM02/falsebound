@@ -766,6 +766,18 @@ static inline s16 fx_find_free_loop(FxLoop* p, s32 n)
     return -1;
 }
 
+static inline s16 fx_find_free_twist(FxTwist* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static inline s16 fx_find_free_disc(FxDisc* p, s32 n)
 {
     s16 i = 0;
