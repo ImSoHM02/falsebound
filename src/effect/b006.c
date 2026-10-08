@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3B8 fn_57_3B8 (size 0x380) */
+#include "effect/lib/init/fx_dual128_init_p1.inc" /* @text 0x3B8 */
 /* @text 0x738 fn_57_738 (size 0x890) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xFC8 */
 /* @text 0x1228 fn_57_1228 (size 0x92C) */
