@@ -26,7 +26,7 @@
 /* @text 0x3468 fn_153_3468 (size 0x5AC) */
 #include "effect/lib/funnel/fx_funnel_line.inc" /* @text 0x3A14 */
 /* @text 0x3C6C fn_153_3C6C (size 0x368) */
-/* @text 0x3FD4 fn_153_3FD4 (size 0x210) */
+#include "effect/lib/funnel/fx_funnel_helix2.inc" /* @text 0x3FD4 */
 /* @text 0x41E4 fn_153_41E4 (size 0x3A0) */
 /* @text 0x4584 fn_153_4584 (size 0x220) */
 /* @text 0x47A4 fn_153_47A4 (size 0x32C) */

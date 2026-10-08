@@ -100,4 +100,29 @@ typedef struct FxFnLineScratch {
     /* 0x624 */ Vec pt[9];
 } FxFnLineScratch;
 
+typedef struct FxFnHelixWork {
+    /* 0x00 */ u8 pad0[0x50];
+    /* 0x50 */ s32 frame;
+    /* 0x54 */ u8 pad54[0x60 - 0x54];
+    /* 0x60 */ Vec pos0;
+    /* 0x6C */ Vec pos1;
+    /* 0x78 */ u8 pad78[0xFC - 0x78];
+    /* 0xFC */ s32 n[2];
+    /* 0x104 */ u8 pad104[4];
+    /* 0x108 */ s32 fade[2];
+    /* 0x110 */ u8 pad110[4];
+    /* 0x114 */ s32 spin;
+    /* 0x118 */ u8 pad118[0x124 - 0x118];
+    /* 0x124 */ f32 amp[2];
+    /* 0x12C */ u8 pad12c[0x148 - 0x12C];
+    /* 0x148 */ u8 alpha;
+} FxFnHelixWork;
+
+typedef struct FxFnHelixScratch {
+    /* 0x000 */ u8 pad0[0x690];
+    /* 0x690 */ Vec org[2];
+    /* 0x6A8 */ Vec pts[2][64];
+    /* 0xCA8 */ u8 alpha[2];
+} FxFnHelixScratch;
+
 #endif /* EFFECT_LIB_FXFUNNEL_H */
