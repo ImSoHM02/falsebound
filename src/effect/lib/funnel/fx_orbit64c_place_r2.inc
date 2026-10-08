@@ -6,10 +6,10 @@
  */
 typedef struct FxOrbit64cWork_fxorbit64cplacer2 {
     /* 0x000 */ u8 pad0[0x38];
-    /* 0x038 */ s32 prog[64];
-    /* 0x138 */ u8 pad138[0x94];
-    /* 0x1CC */ s32 laps[64];
-    /* 0x2CC */ u8 pad2CC[0x94];
+    /* 0x038 */ s32 prog[100];
+    /* 0x1C8 */ u8 pad1C8[0x4];
+    /* 0x1CC */ s32 laps[100];
+    /* 0x35C */ u8 pad35C[0x4];
     /* 0x360 */ s32 rate;
     /* 0x364 */ f32 k240;
     /* 0x368 */ u8 pad368[0x7];
@@ -21,11 +21,9 @@ typedef struct FxOrbit64cScratch_fxorbit64cplacer2 {
     /* 0x00C */ Vec center;
     /* 0x018 */ Vec dir;
     /* 0x024 */ u8 pad24[0x10];
-    /* 0x034 */ Vec pts[64][7];
-    /* 0x1534 */ u8 pad1534[0xBD0];
-    /* 0x2104 */ f32 size[64][7];
-    /* 0x2804 */ u8 pad2804[0x3F0];
-    /* 0x2BF4 */ u8 alpha[64];
+    /* 0x034 */ Vec pts[100][7];
+    /* 0x2104 */ f32 size[100][7];
+    /* 0x2BF4 */ u8 alpha[100];
 } FxOrbit64cScratch_fxorbit64cplacer2;
 
 static void fx_orbit64c_place_r2(void* unused, FxOrbit64cWork_fxorbit64cplacer2* w, FxOrbit64cScratch_fxorbit64cplacer2* s)
