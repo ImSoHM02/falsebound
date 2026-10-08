@@ -140,3 +140,4 @@ b018 fn_68_2030 fx_wave_rings16_pts wave/fx_wave_rings16_pts.inc
 b018 fn_68_1430 fx_wave_update wave/fx_wave_update.inc
 b018 fn_68_458 fx_wave_init wave/fx_wave_init.inc
 b073 fn_95_2820 fx_orbs_step orb/fx_orbs_step.inc
+z163 fn_35_38 fx_collect_targets_v init/fx_collect_targets_v.inc

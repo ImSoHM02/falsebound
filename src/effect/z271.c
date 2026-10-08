@@ -22,4 +22,4 @@
 /* @text 0x322C fn_45_322C (size 0x4E0) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
-/* @text 0x38 fn_45_38 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
