@@ -466,7 +466,7 @@ static inline s16 fx_find_free_hist(FxHist* p, s16 n)
 typedef struct FxRibbon2 {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;
-    /* 0x02 */ u8 pad2;
+    /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x01: draw every quad twice */
     /* 0x04 */ GameTexBuf* tex;
     /* 0x08 */ FxHist* hist; /* shared history table (read from the first entry only) */
@@ -499,6 +499,30 @@ typedef struct FxMote {
     /* 0x1C */ Vec pos;
     /* 0x28 */ Vec vel;
 } FxMote; /* size 0x34 */
+
+static inline s16 fx_find_free_disc(FxDisc* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_mote(FxMote* p, s16 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 /* prim */
 static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, int blend,
