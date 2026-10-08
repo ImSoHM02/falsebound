@@ -214,11 +214,6 @@ b008 fn_59_3D18 fx_orbit64d_place funnel/fx_orbit64d_place.inc
 b008 fn_59_412C fx_orbit64d_draw funnel/fx_orbit64d_draw.inc
 b008 fn_59_4750 fx_discs16_draw ring/fx_discs16_draw.inc
 b008 fn_59_2DA4 fx_strands32_draw funnel/fx_strands32_draw.inc
-b008 fn_59_2DA4 fx_strands32_draw funnel/fx_strands32_draw.inc
-b008 fn_59_2DA4 fx_strands32_draw funnel/fx_strands32_draw.inc
-b008 fn_59_2094 fx_orbit64c_draw funnel/fx_orbit64c_draw.inc
-b008 fn_59_412C fx_orbit64d_draw funnel/fx_orbit64d_draw.inc
-b008 fn_59_2094 fx_orbit64c_draw funnel/fx_orbit64c_draw.inc
 b008 fn_59_29F8 fx_strands32_place funnel/fx_strands32_place.inc
 b004 fn_55_3344 fx_rings6_place ring/fx_rings6_place.inc
 b004 fn_55_1DD8 fx_motes48_place ring/fx_motes48_place.inc
