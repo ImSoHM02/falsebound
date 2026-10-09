@@ -23,7 +23,7 @@
 /* @text 0x29AC fn_44_29AC (size 0x3E4) */
 /* @text 0x2D90 fn_44_2D90 (size 0x3B8) */
 /* @text 0x3148 fn_44_3148 (size 0x164) */
-/* @text 0x32AC fn_44_32AC (size 0x380) */
+#include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x32AC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */

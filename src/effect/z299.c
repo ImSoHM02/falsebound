@@ -32,7 +32,7 @@
 /* @text 0x4FF8 fn_50_4FF8 (size 0x3E4) */
 /* @text 0x53DC fn_50_53DC (size 0x3B8) */
 /* @text 0x5794 fn_50_5794 (size 0x164) */
-/* @text 0x58F8 fn_50_58F8 (size 0x380) */
+#include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x58F8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
