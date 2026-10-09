@@ -414,6 +414,42 @@ typedef struct FxQuadPos {
 } FxQuadPos;
 
 /*
+ * Pool entry of the streak effects (0x3C bytes), see src/effect/lib/bolt/fx_streaks_step.inc: a textured ribbon
+ * that follows a table of 6-byte steps (three signed byte pairs per step) from `pos`, moving with `vel`.
+ */
+typedef struct FxStreak {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 full-height texture, 0x40 no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor c0; /* colour of the two near vertices */
+    /* 0x0C */ GXColor c1; /* colour of the two far vertices */
+    /* 0x10 */ u8 blend;   /* mode of fn_8009FA6C */
+    /* 0x11 */ u8 nseg;
+    /* 0x12 */ u8 seed;    /* start index into the table (in bytes) */
+    /* 0x13 */ u8 grow_end;
+    /* 0x14 */ u8* table;  /* 6 bytes per step */
+    /* 0x18 */ f32 scale;
+    /* 0x1C */ f32 pad1c;
+    /* 0x20 */ f32 half;   /* half width of the crosses */
+    /* 0x24 */ Vec pos;
+    /* 0x30 */ Vec vel;
+} FxStreak; /* size 0x3C */
+
+static inline s16 fx_find_free_streak(FxStreak* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
  * Pool entry of the lightning-bolt effects (0x34 bytes), see src/effect/lib/spline/fx_bolts_step.inc: a
  * jagged line of `npts` points from `start` to `end` (the end point moves along the line with the age, or
  * stays at `end` when `t` is used), optionally smoothed by a spline with `mode` samples per segment, drawn as a

@@ -440,3 +440,4 @@ z257 fn_40_680 fx_ten_init_p1 init/fx_ten_init_p1.inc
 z034 fn_12_E98 fx_fade_init_p1 init/fx_fade_init_p1.inc
 z271 fn_45_E38 fx_init_tex23_p1 misc/fx_init_tex23_p1.inc
 b049 fn_176_4DD4 fx_bolts_step bolt/fx_bolts_step.inc
+b054 fn_181_3CC0 fx_streaks_step bolt/fx_streaks_step.inc
