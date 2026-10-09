@@ -469,3 +469,4 @@ b150 fn_146_213C fx_grid24_draw_r2 grid/fx_grid24_draw_r2.inc
 b006 fn_57_1E14 fx_chain_draw_r1 ring/fx_chain_draw_r1.inc
 z034 fn_12_24BC fx_chain_draw_r2 ring/fx_chain_draw_r2.inc
 b048 fn_94_4D9C fx_streams80_draw trail/fx_streams80_draw.inc
+b027 fn_77_4684 fx_disc_draw ring/fx_disc_draw.inc
