@@ -18,7 +18,7 @@
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x251C */
 #include "effect/lib/ring/fx_pairs128_draw_r1.inc" /* @text 0x27A4 */
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2B6C */
-/* @text 0x2D6C fn_54_2D6C (size 0x6E4) */
+#include "effect/lib/orb/fx_orbs3_draw.inc" /* @text 0x2D6C */
 #include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x3450 */
 /* @text 0x365C fn_54_365C (size 0x468) */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x3AC4 */

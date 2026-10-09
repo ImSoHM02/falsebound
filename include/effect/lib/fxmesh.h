@@ -117,4 +117,34 @@ typedef struct FxSprites64Scratch {
     /* 0x400 */ u8 alpha[64];
 } FxSprites64Scratch;
 
+/*
+ * Work area and scratch of the 128-orb effect with two glow layers (b001 family, fx_orbs3_draw): per orb a
+ * progress counter, a position, a size and two alpha values (the second layer has its own colour, scaled
+ * by the alpha over a maximum).
+ */
+typedef struct FxOrbs3Work {
+    /* 0x0000 */ u8 pad0[4];
+    /* 0x0004 */ GameTexBuf* tex0;
+    /* 0x0008 */ GameTexBuf* tex1;
+    /* 0x000C */ u8 padC[0x4C - 0xC];
+    /* 0x004C */ s32 step;
+    /* 0x0050 */ u8 pad50[0x2708 - 0x50];
+    /* 0x2708 */ s32 prog[128];
+    /* 0x2908 */ u8 pad2908[0x2A14 - 0x2908];
+    /* 0x2A14 */ s32 spin;
+    /* 0x2A18 */ u8 pad2A18[0x2A28 - 0x2A18];
+    /* 0x2A28 */ u8 col1[3];
+    /* 0x2A2B */ u8 pad2A2B;
+    /* 0x2A2C */ u8 col2[3];
+    /* 0x2A2F */ u8 col2_max;
+} FxOrbs3Work;
+
+typedef struct FxOrbs3Scratch {
+    /* 0x0000 */ u8 pad0[0x2DD0];
+    /* 0x2DD0 */ Vec pos[128];
+    /* 0x33D0 */ f32 size[128];
+    /* 0x35D0 */ u8 alpha1[128];
+    /* 0x3650 */ u8 alpha2[128];
+} FxOrbs3Scratch;
+
 #endif /* EFFECT_LIB_FXMESH_H */

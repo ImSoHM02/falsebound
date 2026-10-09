@@ -1339,4 +1339,6 @@ static void fx_motes64_place(FxMotes64Host* host, FxMotes64Work* w, FxMotes64Scr
 static void fx_sprites64_draw(FxWaveHost230* host, FxSprites64Work* w, FxSprites64Scratch* s);
 static void fx_grid_step(FxGridTop* top, s32 unused, FxGridWork* w);
 
+static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s);
+
 #endif /* EFFECT_LIB_FXLIB_H */
