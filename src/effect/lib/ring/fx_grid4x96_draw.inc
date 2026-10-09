@@ -40,6 +40,14 @@ static void fx_grid4x96_draw(FxOrbView* view3d, FxGrid4Work* w, FxGrid4Scratch* 
     base = w->spin * w->step;
     fn_8009FAD4(&q.hdr, 1);
     fn_8009F914(&q.hdr, w->tex, 0);
+    q.v[0].uv.u = 0.0f;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = 1.0f;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = 1.0f;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = 0.0f;
+    q.v[3].uv.v = 1.0f;
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     p2.hdr.flags = 0;
