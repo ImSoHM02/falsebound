@@ -51,3 +51,16 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3E0) */
+
+#define WRU_INIT fx_wave_init_b_p6
+#define WRU_TEX 0x5c
+#define WRU_SRC_END 0x6e
+#define WRU_TR_START 0x12
+#define WRU_WV_START 0x12
+#define WRU_TR_END 0x28
+#define WRU_S1 0x2c
+#define WRU_S2 0x2c
+#define WRU_S3 0x50
+#define WRU_S3_LT 0x3
+#define WRU_END 0x6e
+#include "effect/lib/wave/wr_unresolved.inc"
