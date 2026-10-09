@@ -231,7 +231,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         if (w->frame & 1) {
             w->discs[slot].radius = 6.0f;
         } else {
-            w->discs[slot].radius = 0.0f;
+            w->discs[slot].radius = 3.0f;
         }
     }
     if (w->frame >= 0x2A && w->frame < 0x42) {
