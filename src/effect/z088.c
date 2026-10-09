@@ -20,7 +20,7 @@
 #include "effect/lib/funnel/fx_funnel_rings2_r3.inc" /* @text 0x2CB4 */
 /* @text 0x2EE0 fn_24_2EE0 (size 0x490) */
 #include "effect/lib/funnel/fx_funnel_mesh_r2.inc" /* @text 0x3370 */
-/* @text 0x353C fn_24_353C (size 0x590) */
+#include "effect/lib/funnel/fx_fnband_draw_n4.inc" /* @text 0x353C */
 #include "effect/lib/funnel/fx_funnel_line_r3.inc" /* @text 0x3ACC */
 #include "effect/lib/funnel/fx_fnline_draw_n5.inc" /* @text 0x3D24 */
 /* @text 0x4070 fn_24_4070 (size 0x230) */
