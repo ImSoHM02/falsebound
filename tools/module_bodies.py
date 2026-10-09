@@ -326,7 +326,10 @@ def classify(all_funcs: Dict[str, List[Analysed]]) -> None:
 
 
 def defines(name: str, text: str) -> bool:
-    return re.search(r"\b" + re.escape(name) + r"\s*\([^;{)]*\)\s*\{", text) is not None
+    if re.search(r"\b" + re.escape(name) + r"\s*\([^;{)]*\)\s*\{", text) is not None:
+        return True
+    # the macro-templated bodies (lib/trail/fx_trail_init.inc) get their name from `#define FXTI_NAME <name>`
+    return re.search(r"#\s*define\s+FXTI_NAME\s+" + re.escape(name) + r"\b", text) is not None
 
 
 def source_text(module: str, seen=None) -> str:
