@@ -458,3 +458,4 @@ b001 fn_52_2C94 fx_orbs3_draw orb/fx_orbs3_draw.inc
 b001 fn_52_3584 fx_grid4x96_draw ring/fx_grid4x96_draw.inc
 b001 fn_52_1B3C fx_chain_place ring/fx_chain_place.inc
 b001 fn_52_1DFC fx_chain_draw ring/fx_chain_draw.inc
+b006 fn_57_2CAC fx_orbs3_draw_r1 orb/fx_orbs3_draw_r1.inc
