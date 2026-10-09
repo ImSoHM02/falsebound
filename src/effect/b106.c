@@ -22,7 +22,7 @@
 #include "effect/lib/ring/fx_pairs160_place.inc" /* @text 0x3D20 */
 /* @text 0x3ED0 fn_114_3ED0 (size 0x538) */
 /* @text 0x4408 fn_114_4408 (size 0x2E8) */
-/* @text 0x46F0 fn_114_46F0 (size 0x348) */
+#include "effect/lib/orb/fx_orbs100_draw.inc" /* @text 0x46F0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x398) */
