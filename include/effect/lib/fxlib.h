@@ -414,6 +414,36 @@ typedef struct FxQuadPos {
 } FxQuadPos;
 
 /*
+ * Pool entry of the flip-book sprite effects (0x30 bytes), see src/effect/lib/debris/fx_flips_step.inc: a flat
+ * sprite whose texture cell changes every frame (four cells of a 4 x 2 atlas).
+ */
+typedef struct FxFlip {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 bounce, 0x02 dies on the ground, 0x04 dim on odd lives, 0x08 cosine-scaled step, 0x40 no fade, bits 4..5 corner rotation */
+    /* 0x04 */ GXColor color;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ f32 dsize;
+    /* 0x10 */ f32 accel; /* added to vel.y every frame */
+    /* 0x14 */ f32 wave;
+    /* 0x18 */ Vec pos;
+    /* 0x24 */ Vec vel;
+} FxFlip; /* size 0x30 */
+
+static inline s16 fx_find_free_flip(FxFlip* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
  * Pool entry of the streak effects (0x3C bytes), see src/effect/lib/bolt/fx_streaks_step.inc: a textured ribbon
  * that follows a table of 6-byte steps (three signed byte pairs per step) from `pos`, moving with `vel`.
  */
