@@ -71,6 +71,7 @@ Rules and techniques for matching work, by topic. Evidence and per-unit detail a
 ## 8. PC port rules
 
 The seven rules in `CLAUDE.md` ("Rules for workers") and `.claude/agents/decomp-worker.md` apply to all new code; matching wins. `uintptr_t` is `unsigned int` and `u32` is `unsigned long` under CodeWarrior, so a swap can change scheduling: check with objdiff and cast each operand (`(uintptr_t)base + K + (uintptr_t)(slot << 19)`); a typed pointer reassigned once reproduces the `addis`-on-base form for arena field loads (log: `effect_module.c`, PC port cleanup).
+- A struct that holds a copy of (part of) another struct with pointers must not be a byte blob sized for the console: on 64-bit the source is larger and its fields move. `CamLightSave` (`camera.h`, `u8 data[0x5C]; u8 type`) took the first 0x60 bytes of a `GameLight` and was read back as a `GameLight*`, so the restore read `type` 0x28 bytes into the next record (the low byte of a pointer into the light table) and dropped the map's lights, differently per link layout. Type such a copy with the source's members (or the source type) under `#ifdef TARGET_PC`, keep the console's blob in `#else`, and check the offsets in a port self test (`port/docs/lighting.md`, cause 4).
 
 ## 9. Library phase (done; log: library sections)
 
