@@ -488,3 +488,4 @@ b002 fn_53_35D4 fx_fnband_draw_n3 funnel/fx_fnband_draw_n3.inc
 z088 fn_24_353C fx_fnband_draw_n4 funnel/fx_fnband_draw_n4.inc
 b102 fn_112_1298 fx_grid24_place_n1 grid/fx_grid24_place_n1.inc
 b107 fn_115_17E4 fx_grid24_place_n2 grid/fx_grid24_place_n2.inc
+b023 fn_73_32BC fx_orbs256_draw_n2 orb/fx_orbs256_draw_n2.inc
