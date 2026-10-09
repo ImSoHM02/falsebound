@@ -484,3 +484,4 @@ b130 fn_132_2DC4 fx_fnband_draw_n1 funnel/fx_fnband_draw_n1.inc
 z064 fn_19_2A7C fx_fnband_draw_n2 funnel/fx_fnband_draw_n2.inc
 b073 fn_95_2470 fx_orbs256_draw_n1 orb/fx_orbs256_draw_n1.inc
 z270 fn_44_32AC fx_disc_draw_n1 ring/fx_disc_draw_n1.inc
+b002 fn_53_35D4 fx_fnband_draw_n3 funnel/fx_fnband_draw_n3.inc
