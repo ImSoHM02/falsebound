@@ -453,3 +453,4 @@ b024 fn_74_410 fx_wave_init_p2 wave/fx_wave_init_p2.inc
 b153 fn_149_458 fx_wave_init_p7 wave/fx_wave_init_p7.inc
 b012 fn_63_1954 fx_grid24_place grid/fx_grid24_place.inc
 b012 fn_63_1DE8 fx_grid24_draw grid/fx_grid24_draw.inc
+b012 fn_63_CA0 fx_grid_step grid/fx_grid_step.inc

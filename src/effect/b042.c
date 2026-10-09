@@ -11,7 +11,7 @@
 
 /* @text 0x3E0 fn_90_3E0 (size 0x5C4) */
 #include "effect/lib/init/fx_dual128_init_p5.inc" /* @text 0x9A4 */
-/* @text 0xD1C fn_90_D1C (size 0x580) */
+#include "effect/lib/grid/fx_grid_step.inc" /* @text 0xD1C */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x129C */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x162C */
 #include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x19D0 */

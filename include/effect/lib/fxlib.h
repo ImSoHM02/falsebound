@@ -1335,5 +1335,8 @@ static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f
 /* grid (fourth run) */
 static void fx_grid24_place(FxGridTop* top, FxGridWork* w, FxGridScratch* s);
 static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s);
+static void fx_motes64_place(FxMotes64Host* host, FxMotes64Work* w, FxMotes64Scratch* s);
+static void fx_sprites64_draw(FxWaveHost230* host, FxSprites64Work* w, FxSprites64Scratch* s);
+static void fx_grid_step(FxGridTop* top, s32 unused, FxGridWork* w);
 
 #endif /* EFFECT_LIB_FXLIB_H */

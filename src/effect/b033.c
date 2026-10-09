@@ -11,7 +11,7 @@
 
 /* @text 0x36C fn_83_36C (size 0x5CC) */
 #include "effect/lib/init/fx_dual128_init_p3.inc" /* @text 0x938 */
-/* @text 0xCB8 fn_83_CB8 (size 0x580) */
+#include "effect/lib/grid/fx_grid_step.inc" /* @text 0xCB8 */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1238 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x15C8 */
 #include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x196C */

@@ -4,36 +4,6 @@
  * radius profile depends on the mode (0: 1 - cos, 1: sin, otherwise linear for the size term), and the glow size
  * is kC + kB * profile plus a wobble of 0.5 * kC. A mote at progress 0 restarts at the host points.
  */
-typedef struct FxMotes64Host {
-    /* 0x00 */ u8 pad0[0x38];
-    /* 0x38 */ Vec src;
-    /* 0x44 */ Vec p2;
-} FxMotes64Host;
-
-typedef struct FxMotes64Work {
-    /* 0x000 */ u8 pad0[0x4C];
-    /* 0x04C */ s32 mode;
-    /* 0x050 */ u8 pad50[4];
-    /* 0x054 */ Vec start[64];
-    /* 0x354 */ Vec end[64];
-    /* 0x654 */ s32 prog[64];
-    /* 0x754 */ u8 pad754[4];
-    /* 0x758 */ f32 kA;
-    /* 0x75C */ f32 kB;
-    /* 0x760 */ f32 kC;
-    /* 0x764 */ u8 pad764[0x773 - 0x764];
-    /* 0x773 */ u8 amax1;
-    /* 0x774 */ u8 pad774[3];
-    /* 0x777 */ u8 amax2;
-} FxMotes64Work;
-
-typedef struct FxMotes64Scratch {
-    /* 0x000 */ Vec pts[64];
-    /* 0x300 */ f32 size[64];
-    /* 0x400 */ u8 alpha1[64];
-    /* 0x440 */ u8 alpha2[64];
-} FxMotes64Scratch;
-
 static void fx_motes64_place(FxMotes64Host* host, FxMotes64Work* w, FxMotes64Scratch* s)
 {
     s32 c1 = 0;

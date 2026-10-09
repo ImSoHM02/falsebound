@@ -15,8 +15,15 @@
 
 /* The caller's block of the grid effects: only the centre at +0x74 is read. */
 typedef struct FxGridTop {
-    /* 0x00 */ u8 pad0[0x74];
-    /* 0x74 */ Vec center;
+    /* 0x000 */ u8 pad0[0x38];
+    /* 0x038 */ Vec src;
+    /* 0x044 */ Vec p2;
+    /* 0x050 */ u8 pad50[0x74 - 0x50];
+    /* 0x074 */ Vec center;
+    /* 0x080 */ u8 pad80[0x230 - 0x80];
+    /* 0x230 */ Mtx view;
+    /* 0x260 */ u8 pad260[0x2CC - 0x260];
+    /* 0x2CC */ s32 running;
 } FxGridTop;
 
 /*
@@ -26,9 +33,18 @@ typedef struct FxGridTop {
 typedef struct FxGridWork {
     /* 0x000 */ u8 pad0[4];
     /* 0x004 */ GameTexBuf* tex;
-    /* 0x008 */ u8 pad8[0x77C - 8];
+    /* 0x008 */ u8 pad8[0x40 - 8];
+    /* 0x040 */ s32 frame;
+    /* 0x044 */ s32 mode;           /* 0xFFFF: stopping at the end, 0x10000: finished */
+    /* 0x048 */ s32 stage;          /* 1 once the first mote is far enough */
+    /* 0x04C */ u8 pad4C[0x54 - 0x4C];
+    /* 0x054 */ Vec start[64];
+    /* 0x354 */ Vec end[64];
+    /* 0x654 */ s32 mote_prog[64];
+    /* 0x754 */ s32 mote_rate;
+    /* 0x758 */ u8 pad758[0x77C - 0x758];
     /* 0x77C */ s32 row_prog[24];
-    /* 0x7DC */ u8 pad7DC[4];
+    /* 0x7DC */ s32 row_rate;
     /* 0x7E0 */ f32 row_k;
     /* 0x7E4 */ f32 row_m;
     /* 0x7E8 */ f32 row_y;
@@ -37,7 +53,7 @@ typedef struct FxGridWork {
     /* 0x7F3 */ u8 row_alpha;
     /* 0x7F4 */ s32 prog_a[24][16];
     /* 0xDF4 */ s32 prog_b[24][16];
-    /* 0x13F4 */ u8 pad13F4[4];
+    /* 0x13F4 */ s32 grid_rate;
     /* 0x13F8 */ f32 g_r;
     /* 0x13FC */ f32 g_y;
     /* 0x1400 */ u8 g_color[3];
@@ -53,5 +69,52 @@ typedef struct FxGridScratch {
     /* 0x1818 */ f32 y[24][16];
     /* 0x1E18 */ u8 alpha[24][16];
 } FxGridScratch;
+
+/* b012 family: the motes' and sprites' views of the grid effect's work area (see fx_motes64_place, fx_sprites64_draw). */
+typedef struct FxMotes64Host {
+    /* 0x00 */ u8 pad0[0x38];
+    /* 0x38 */ Vec src;
+    /* 0x44 */ Vec p2;
+} FxMotes64Host;
+
+typedef struct FxMotes64Work {
+    /* 0x000 */ u8 pad0[0x4C];
+    /* 0x04C */ s32 mode;
+    /* 0x050 */ u8 pad50[4];
+    /* 0x054 */ Vec start[64];
+    /* 0x354 */ Vec end[64];
+    /* 0x654 */ s32 prog[64];
+    /* 0x754 */ u8 pad754[4];
+    /* 0x758 */ f32 kA;
+    /* 0x75C */ f32 kB;
+    /* 0x760 */ f32 kC;
+    /* 0x764 */ u8 pad764[0x773 - 0x764];
+    /* 0x773 */ u8 amax1;
+    /* 0x774 */ u8 pad774[3];
+    /* 0x777 */ u8 amax2;
+} FxMotes64Work;
+
+typedef struct FxMotes64Scratch {
+    /* 0x000 */ Vec pts[64];
+    /* 0x300 */ f32 size[64];
+    /* 0x400 */ u8 alpha1[64];
+    /* 0x440 */ u8 alpha2[64];
+} FxMotes64Scratch;
+
+typedef struct FxSprites64Work {
+    /* 0x000 */ GameTexBuf* tex0;
+    /* 0x004 */ u8 pad4[4];
+    /* 0x008 */ GameTexBuf* tex1;
+    /* 0x00C */ u8 padc[0x654 - 0xC];
+    /* 0x654 */ s32 prog[64];
+    /* 0x754 */ u8 pad754[0x770 - 0x754];
+    /* 0x770 */ u8 col[3];
+} FxSprites64Work;
+
+typedef struct FxSprites64Scratch {
+    /* 0x000 */ Vec pts[64];
+    /* 0x300 */ f32 size[64];
+    /* 0x400 */ u8 alpha[64];
+} FxSprites64Scratch;
 
 #endif /* EFFECT_LIB_FXMESH_H */
