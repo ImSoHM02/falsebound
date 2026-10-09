@@ -527,6 +527,32 @@ static void setupShapeAnimVtxDesc(HSD_PObj* pobj)
     prev_vtxdesc = NULL;
 }
 
+#ifdef TARGET_PC
+/* PC: a shape set's vertex and normal arrays stay big-endian in memory, as the
+ * console's GPU (Aurora on the PC) reads vertex arrays, but the three
+ * get_shape_*_xyz functions below read them on the CPU: they decode here. */
+static f32 shape_be_f32(const u8* p)
+{
+    union {
+        u32 u;
+        f32 f;
+    } v;
+
+    v.u = ((u32) p[0] << 24) | ((u32) p[1] << 16) | ((u32) p[2] << 8) | p[3];
+    return v.f;
+}
+
+static int shape_be_u16(const u8* p)
+{
+    return (u16) (((u32) p[0] << 8) | p[1]);
+}
+
+static int shape_be_s16(const u8* p)
+{
+    return (s16) (((u32) p[0] << 8) | p[1]);
+}
+
+#endif
 /* The three get_shape_*_xyz helpers decode with for loops inside the switch.
  * That keeps CW's -inline auto from expanding them into drawShapeAnim, which
  * calls all of them out of line in the original. */
@@ -549,7 +575,13 @@ static void get_shape_vertex_xyz(HSD_ShapeSet* shape_set, int shape_id,
                idx * shape_set->vertex_desc->stride;
 
     if (shape_set->vertex_desc->comp_type == GX_F32) {
+#ifdef TARGET_PC
+        for (i = 0; i < 3; i++) {
+            dst[i] = shape_be_f32((u8*) src_base + i * 4);
+        }
+#else
         memcpy(dst, src_base, sizeof(f32[3]));
+#endif
     } else {
         int decimal_point = 1 << shape_set->vertex_desc->frac;
         switch (shape_set->vertex_desc->comp_type) {
@@ -567,13 +599,21 @@ static void get_shape_vertex_xyz(HSD_ShapeSet* shape_set, int shape_id,
 
         case GX_U16:
             for (i = 0; i < 3; i++) {
+#ifdef TARGET_PC
+                dst[i] = (float) shape_be_u16((u8*) src_base + i * 2) / decimal_point;
+#else
                 dst[i] = (float) ((u16*) src_base)[i] / decimal_point;
+#endif
             }
             break;
 
         case GX_S16:
             for (i = 0; i < 3; i++) {
+#ifdef TARGET_PC
+                dst[i] = (float) shape_be_s16((u8*) src_base + i * 2) / decimal_point;
+#else
                 dst[i] = (float) ((s16*) src_base)[i] / decimal_point;
+#endif
             }
             break;
 
@@ -602,7 +642,13 @@ static void get_shape_normal_xyz(HSD_ShapeSet* shape_set, int shape_id,
                idx * shape_set->normal_desc->stride;
 
     if (shape_set->normal_desc->comp_type == GX_F32) {
+#ifdef TARGET_PC
+        for (i = 0; i < 3; i++) {
+            dst[i] = shape_be_f32((u8*) src_base + i * 4);
+        }
+#else
         memcpy(dst, src_base, sizeof(f32[3]));
+#endif
     } else {
         int decimal_point = 1 << shape_set->normal_desc->frac;
         switch (shape_set->normal_desc->comp_type) {
@@ -618,12 +664,20 @@ static void get_shape_normal_xyz(HSD_ShapeSet* shape_set, int shape_id,
             break;
         case GX_U16:
             for (i = 0; i < 3; i++) {
+#ifdef TARGET_PC
+                dst[i] = (float) shape_be_u16((u8*) src_base + i * 2) / decimal_point;
+#else
                 dst[i] = (float) ((u16*) src_base)[i] / decimal_point;
+#endif
             }
             break;
         case GX_S16:
             for (i = 0; i < 3; i++) {
+#ifdef TARGET_PC
+                dst[i] = (float) shape_be_s16((u8*) src_base + i * 2) / decimal_point;
+#else
                 dst[i] = (float) ((s16*) src_base)[i] / decimal_point;
+#endif
             }
             break;
         default:
@@ -654,7 +708,13 @@ static void get_shape_nbt_xyz(HSD_ShapeSet* shape_set, int shape_id,
                idx * shape_set->normal_desc->stride;
 
     if (shape_set->normal_desc->comp_type == GX_F32) {
+#ifdef TARGET_PC
+        for (i = 0; i < 9; i++) {
+            dst[i] = shape_be_f32((u8*) src_base + i * 4);
+        }
+#else
         memcpy(dst, src_base, sizeof(f32[9]));
+#endif
     } else {
         int decimal_point = 1 << shape_set->normal_desc->frac;
         switch (shape_set->normal_desc->comp_type) {
@@ -670,12 +730,20 @@ static void get_shape_nbt_xyz(HSD_ShapeSet* shape_set, int shape_id,
             break;
         case GX_U16:
             for (i = 0; i < 9; i++) {
+#ifdef TARGET_PC
+                dst[i] = (float) shape_be_u16((u8*) src_base + i * 2) / decimal_point;
+#else
                 dst[i] = (float) ((u16*) src_base)[i] / decimal_point;
+#endif
             }
             break;
         case GX_S16:
             for (i = 0; i < 9; i++) {
+#ifdef TARGET_PC
+                dst[i] = (float) shape_be_s16((u8*) src_base + i * 2) / decimal_point;
+#else
                 dst[i] = (float) ((s16*) src_base)[i] / decimal_point;
+#endif
             }
             break;
         default:
