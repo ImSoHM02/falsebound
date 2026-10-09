@@ -35,7 +35,8 @@ static void fx_orbs100_draw(FxOrbView* view3d, FxOrbs100Work* w, FxOrbs100Scratc
     s32 i;
     s32 j;
     s32 base;
-    s32 acc;
+    s32 idx;
+    s32 row;
     s32 a;
     f32 sz;
     f32 su;
@@ -70,15 +71,16 @@ static void fx_orbs100_draw(FxOrbView* view3d, FxOrbs100Work* w, FxOrbs100Scratc
     q.v[3].uv.v = 1.0f;
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
+    row = 0;
     for (i = 0; i < 10; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            acc = i * 3 * 0x1850;
+            idx = row;
             q.color.r = w->col[0];
             q.color.g = w->col[1];
             q.color.b = w->col[2];
             q.color.a = s->alpha[i];
             for (j = 0; j < 10; j++) {
-                a = (j % 3) * 0x850 + (acc + base);
+                a = (j % 3) * 0x850 + (idx * 0x1850 + base);
                 fn_800A2768(&s->pos[i][j], view3d->view, &vp, &depth);
                 vp2 = vp;
                 sz = s->size[i][j];
@@ -97,8 +99,9 @@ static void fx_orbs100_draw(FxOrbView* view3d, FxOrbs100Work* w, FxOrbs100Scratc
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
-                acc += 0x1850;
+                idx++;
             }
         }
+        row += 3;
     }
 }
