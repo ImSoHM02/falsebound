@@ -59,11 +59,36 @@ GAME_STATIC_ASSERT(assert_sizeof_CamEffect, sizeof(CamEffect) == 0x20);
 GAME_STATIC_ASSERT(assert_CamEffect_start, GAME_OFFSETOF(CamEffect, start) == 0x08);
 
 /* Saved copy of one light (fn_800A3E1C returns the live one, 0x68 bytes; only the first 0x60 are kept). */
+#ifdef TARGET_PC
+/*
+ * PC: fn_80093F48 copies a GameLight (game/light.h) into this record and fn_80093E40 hands the record
+ * back to fn_800A3BB0 as a GameLight*, so it must have GameLight's host layout up to `type`. GameLight
+ * holds pointers (HSD_LightDesc, HSD_WObjDesc) and is 0xA0 bytes on 64-bit, `type` at 0x88: a 0x5C byte
+ * blob read back through GameLight's offsets took `type` from the next record (the low byte of a pointer
+ * into the light table, so its value depended on the link layout) and dropped or rebuilt the map's lights.
+ * The record keeps the same fields as on the console (everything before `shadow`); port_selftest_lights.c
+ * checks the offsets against GameLight and runs a push and pop.
+ */
+#include <sysdolphin/baselib/lobj.h>
+#include <sysdolphin/baselib/wobj.h>
+typedef struct CamLightSave {
+    HSD_LightDesc desc;
+    HSD_WObjDesc position;
+    HSD_WObjDesc interest;
+    union {
+        HSD_LightPointDesc point;
+        HSD_LightSpotDesc spot;
+        HSD_LightAttn attn;
+    } u;
+    u8 type; /* 0 = slot unused */
+} CamLightSave;
+#else
 typedef struct CamLightSave {
     /* 0x00 */ u8 data[0x5C];
     /* 0x5C */ u8 type; /* 0 = slot unused */
     /* 0x5D */ u8 pad[3];
 } CamLightSave;         /* size 0x60 */
+#endif
 
 /* One level of the camera stack (fn_80093F48 pushes, fn_80093E40 pops), 0x330 bytes. */
 typedef struct CamSave {
