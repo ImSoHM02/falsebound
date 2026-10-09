@@ -76,16 +76,18 @@ disassembly, with an inline mode, and the function and pool order), `fx.py` (fas
 
 ## What the bodies showed about the compiler
 
-- **Inlining is on: `cflags_effect` uses `-inline auto`** (the REL code was compiled with it). Evidence: a
-  "find a free slot" helper (`for (i = 0; i < n; i++) if (p[i].life == 0) return i; return -1;`) leaves its early
-  exit jumping past the `li r3, -1` and the caller tests `extsh.` on the shared result register; a bool helper
-  materialises its result (`li r0,1 ... li r0,0; cmpwi r0,0`); `fn_800A2B58` (atan2 with the x == 0 case) and
-  libc's `extern inline sqrtf` (`frsqrte` plus three Newton steps) appear inlined. The shared helpers are in
-  `fxlib.h` (`fx_find_free_*`, `fx_type_hidden`, `fx_atan2`, `fx_sqrtf`). With `-inline off` none of this can
-  be produced.
+- **Inline mode: `cflags_effect` uses `-inline noauto`** (changed from `auto` in the third C run; see "Inline mode"
+  below). Only functions declared `inline` are inlined, the rest stay real functions with a `bl`. The evidence for
+  inlining at all: a "find a free slot" helper (`for (i = 0; i < n; i++) if (p[i].life == 0) return i; return -1;`)
+  leaves its early exit jumping past the `li r3, -1` and the caller tests `extsh.` on the shared result register; a
+  bool helper materialises its result (`li r0,1 ... li r0,0; cmpwi r0,0`); `fn_800A2B58` (atan2 with the x == 0
+  case) and libc's `extern inline sqrtf` (`frsqrte` plus three Newton steps) appear inlined. The shared helpers are
+  `static inline` in `fxlib.h` (`fx_find_free_*`, `fx_type_hidden`, `fx_atan2`, `fx_sqrtf`). With `-inline off` none
+  of this can be produced; with `auto` the big draw bodies are inlined into their callers too (the original keeps a
+  `bl fx_strip_quad`), so every other function must not be marked `inline`.
 - **Source order (settled on b039): library bodies first, then `_prolog`, `_epilog`, `_unresolved`.** The linker
   puts the three entry points first in `.text`, but the compiler saw the library bodies before them: the literal
-  pool is in definition order (library bodies in ascending address order, `_unresolved` last). Plain `-inline auto`
+  pool is in definition order (library bodies in ascending address order, `_unresolved` last). Plain forward order (`auto`/`noauto`)
   keeps the definition order in `.text`, so our objects have the bodies first and the entry points last; objdiff
   compares by symbol, so only the pool order matters for the match. Toy tests (`cc3.py`, three modes): `off` and
   `auto` emit and pool in definition order, `deferred` emits and pools in reverse order, and `deferred,auto` emits in
@@ -174,10 +176,8 @@ Each is a property of the shared body, so it shows in every module that includes
   `wave/fx_wave_table_v.inc` with the module's own `FxWaveTblWork`/`FxWaveTblScratch` typedefs (defined in the module source
   before the include). Check the field offsets in `modcmp.py` before sharing a wave body with a new module.
 - `fx_funnel_orbs40` used the library `fabs` (a call the original does not have); now `__fabs`, the intrinsic.
-- **Draws that call `fx_strip_quad`** (`call missing: fx_strip_quad`, `extra call: atan2/PSVECSubtract/fn_800A99F4`, extra
-  constants 633.0/640.0/480.0/...): with the committed `-inline auto` the function is inlined into every caller; with
-  `-inline deferred` these WARNs are gone (see "Findings of the second C run"). Every other WARN in the list of this
-  section was triaged with the deferred build.
+- **Draws that call `fx_strip_quad`** (used to show `call missing: fx_strip_quad`, `extra call: atan2/PSVECSubtract/fn_800A99F4`
+  and extra constants 633.0/640.0/480.0/...): gone since `-inline noauto` (the function is no longer inlined into the callers).
 - **Trail init (`fn_70_B94` and the eight siblings, `fn_68_BD4`)**: `0xfffd8000` etc. missing, `0xfffe0000` and
   `0xffff8000` extra: the unrolled-by-8 loop's step `8 * -spread` is `lis/addi` in the original and `addis/addi` in
   ours (same sum).
@@ -197,34 +197,28 @@ Each is a property of the shared body, so it shows in every module that includes
 
 ## Findings of the second C run (2026-10-09)
 
-### The effect modules were probably compiled with `-inline deferred`, not `auto`
+### Inline mode: `-inline noauto` (third C run, 2026-10-09)
 
-Evidence: every draw body that calls `fx_strip_quad` has the call in the original (a `bl` to the module's own
-`fx_strip_quad`, which sits first in `.text` after the entry points), but under the current `-inline auto` our build
-inlines the 0x260-byte function into every caller (`fx_orbit64c_draw` 0x568 bytes against the original 0x384;
-`cmpmode.py` scores: `fx_orbit64c_draw` 695 differing words under `auto`, 156 under `deferred`; `fx_helix64b_draw` 566 to 146;
-`fx_wave_ring_draw` 566 to 156; `fx_wave_helices_draw` 571 to 212). With `-inline deferred` the explicit
-`static inline` helpers (`fx_find_free_*`, `fx_atan2`, `fx_sqrtf`, `fx_type_hidden`) are still inlined and the
-undeclared-`inline` functions are not, which is exactly the original's mix. No other function got worse in the modules
-tried (b008, b018, b039, z310, ...). `.rodata` pooling was identical in both modes on b018 and b039 (`data_check`).
+The second run found that the original keeps a real `bl` to the module's own `fx_strip_quad`, which `-inline auto`
+inlined into every caller (`fx_orbit64c_draw` 695 differing words under `auto`, 156 with the call kept;
+`fx_helix64b_draw` 566 to 146; `fx_wave_ring_draw` 566 to 156; `fx_wave_helices_draw` 571 to 212), and measured
+`-inline deferred` as the fix. `deferred` also reverses function and pool order (it needs the sources written in
+reverse, with the shared types in headers), and the third run tried that: `z310` still matches, but **b039's
+`.rodata` no longer matches under `deferred`** (the `_unresolved` statics and templates move to the front: 120 of 230
+words differ whatever order of `_unresolved`, entry points, bodies and pool stand-in is used; `data_check` reports it
+clean, because it pairs objects by content, so check pool layouts with `modcmp.py -r` or a word compare against
+the target) and 588 functions that matched the pool anchor displacements lose 0.01 to 0.09 percent.
 
-The caller passes the two points by value (`Vec a, Vec b`: the original copies each into a stack temp and passes its
-address, a per-call-site copy), so `fx_strip_quad` now takes `Vec a, Vec b` and the bodies call
-`fx_strip_quad(out, pc, cur, zr, wa, wb)` with the two transformed points.
-
-**Not applied to `configure.py` (outside the brief).** One line: `cflags_effect = [..., "-inline deferred", ...]`.
-It breaks the one linked module, `z310`, because `deferred` emits functions in reverse source order
-(`z310.rel` hash mismatch), so applying it needs `module_bodies.py --init/--sync` to write the sources in reverse
-(address-descending) order, or a per-module flag. All numbers in this section were measured with the flag edited
-locally.
-
-Validated switch (tried on `z310`): with `"-inline deferred"` in `cflags_effect` and the three functions in the source
-as `_unresolved`, `_epilog`, `_prolog` (the reverse of the wanted emission order `_prolog`, `_epilog`, `_unresolved`),
-`ninja` prints `233 files OK` and `main.dol: OK` again. For the bigger modules the same reversal means the library
-bodies in descending address order after the entry points; the bodies of a module share types (a draw uses the
-scratch struct the place body defined), so the type definitions have to move out of the `.inc` bodies into headers
-(or a `*_types.inc` per group) first, and the pool order must be re-checked with `data_check` on `b039` (its `.rodata`
-is identical to the original today). Not done in this run.
+**`-inline noauto` gives the same code with the old source layout.** Only functions declared `inline` are inlined, so
+`fx_strip_quad` (not `inline`) stays a call, the `static inline` helpers of `fxlib.h` are still inlined, and functions
+keep forward emission and forward pool order (single pass, the layout the modules already had). Measured against the
+baseline of the start of the run: 124 functions improve (the draw bodies, 4.4 to 5 times fewer differing words, e.g.
+`fx_orbit64_draw` 24 to 81 percent, `fx_helix64b_draw_*` 19 to 89, `fx_fnhelix_draw` 26 to 85, `fx_pairs128_draw` 39 to 89),
+**no function drops**, `z310` still matches and links (`233 files OK`), b039's `.rodata` is still identical, `data_check
+--modules` is unchanged, and 98 module WARNs of `equiv_check` disappear (231 to 133; every remaining one is in the list
+above). No source changes were needed: the module sources keep the order of "Source order". The conclusion is that the
+original modules were built `noauto` (single pass), not `deferred`, and the game code's use of `deferred` (reverse
+order) does not carry over.
 
 ### Codegen lessons
 

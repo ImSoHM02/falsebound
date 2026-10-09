@@ -479,10 +479,12 @@ def GameLib(
 # slicing: <archive letter><slot>, see docs/rel-modules.md). Compiler and flags
 # are settled by the first matched module (docs/rel-modules.md, "Compiler and
 # flags"). RELs are linked with -sdata 0 -sdata2 0 by tools/project.py.
-# -inline auto: the library bodies of the modules were compiled with inlining on (an inlined
-# find-free-slot helper leaves its early exit jumping past the `li r3, -1`, and bool helpers
-# materialise their result; both are visible in the originals, docs/effect-lib.md).
-cflags_effect = [*without(cflags_game, "-use_lmw_stmw", "-fp_contract", "-inline"), "-inline auto", "-fp_contract off"]
+# -inline noauto: only functions declared `inline` are inlined, everything else stays a real
+# function with a `bl` (the shared find-free-slot, bool, atan2 and sqrtf helpers are `static
+# inline` in fxlib.h; the modules keep `fx_strip_quad` as a function; docs/effect-lib.md,
+# "Inline mode"). `auto` inlines the big draw bodies too; `deferred` reverses the function
+# and pool order and breaks the layout of b039.
+cflags_effect = [*without(cflags_game, "-use_lmw_stmw", "-fp_contract", "-inline"), "-inline noauto", "-fp_contract off"]
 
 
 def EffectLib(objects: List[Object], cflags: List[str] = cflags_effect) -> Dict[str, Any]:
