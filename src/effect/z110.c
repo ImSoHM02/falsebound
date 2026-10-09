@@ -24,7 +24,7 @@
 /* @text 0x3964 fn_27_3964 (size 0x1C4) */
 #include "effect/lib/ring/fx_halo33_draw_r6.inc" /* @text 0x3B28 */
 /* @text 0x3E34 fn_27_3E34 (size 0x464) */
-/* @text 0x4298 fn_27_4298 (size 0x3A0) */
+#include "effect/lib/trail/fx_streams80_draw_r1.inc" /* @text 0x4298 */
 /* @text 0x4638 fn_27_4638 (size 0x280) */
 /* @text 0x48B8 fn_27_48B8 (size 0x4B8) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
