@@ -21,7 +21,7 @@
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2E98 */
 #include "effect/lib/orb/fx_orbs3_draw.inc" /* @text 0x3098 */
 #include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x377C */
-/* @text 0x3988 fn_127_3988 (size 0x468) */
+#include "effect/lib/ring/fx_grid4x96_draw.inc" /* @text 0x3988 */
 /* @text 0x3DF0 fn_127_3DF0 (size 0x6A4) */
 /* @text 0x4494 fn_127_4494 (size 0x584) */
 /* @text 0x4A18 fn_127_4A18 (size 0x298) */

@@ -455,3 +455,4 @@ b012 fn_63_1954 fx_grid24_place grid/fx_grid24_place.inc
 b012 fn_63_1DE8 fx_grid24_draw grid/fx_grid24_draw.inc
 b012 fn_63_CA0 fx_grid_step grid/fx_grid_step.inc
 b001 fn_52_2C94 fx_orbs3_draw orb/fx_orbs3_draw.inc
+b001 fn_52_3584 fx_grid4x96_draw ring/fx_grid4x96_draw.inc
