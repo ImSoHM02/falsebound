@@ -1341,4 +1341,8 @@ static void fx_grid_step(FxGridTop* top, s32 unused, FxGridWork* w);
 
 static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s);
 
+static void fx_chain_place(void* unused, FxChainWork* w, FxChainScratch* s);
+
+static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s);
+
 #endif /* EFFECT_LIB_FXLIB_H */

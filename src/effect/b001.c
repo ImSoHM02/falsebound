@@ -13,8 +13,8 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x74C */
 /* @text 0x9AC fn_52_9AC (size 0xA58) */
 /* @text 0x1404 fn_52_1404 (size 0x738) */
-/* @text 0x1B3C fn_52_1B3C (size 0x2C0) */
-/* @text 0x1DFC fn_52_1DFC (size 0x648) */
+#include "effect/lib/ring/fx_chain_place.inc" /* @text 0x1B3C */
+#include "effect/lib/ring/fx_chain_draw.inc" /* @text 0x1DFC */
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x2444 */
 #include "effect/lib/ring/fx_pairs128_draw.inc" /* @text 0x26CC */
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2A94 */

@@ -14,8 +14,8 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA34 */
 /* @text 0xDB0 fn_127_DB0 (size 0xA58) */
 /* @text 0x1808 fn_127_1808 (size 0x738) */
-/* @text 0x1F40 fn_127_1F40 (size 0x2C0) */
-/* @text 0x2200 fn_127_2200 (size 0x648) */
+#include "effect/lib/ring/fx_chain_place.inc" /* @text 0x1F40 */
+#include "effect/lib/ring/fx_chain_draw.inc" /* @text 0x2200 */
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x2848 */
 #include "effect/lib/ring/fx_pairs128_draw_r6.inc" /* @text 0x2AD0 */
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2E98 */

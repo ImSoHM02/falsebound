@@ -147,4 +147,32 @@ typedef struct FxOrbs3Scratch {
     /* 0x3650 */ u8 alpha2[128];
 } FxOrbs3Scratch;
 
+/*
+ * Work area and scratch of the chain effect (b001 family: up to 4 chains of 16 points that grow from a start
+ * point towards a common end point; fx_chain_place fills the scratch, fx_chain_draw draws it).
+ */
+typedef struct FxChainWork {
+    /* 0x000 */ u8 pad0[0x4C];
+    /* 0x04C */ s32 step;
+    /* 0x050 */ u8 pad50[4];
+    /* 0x054 */ s32 count;          /* chains in use (at most 4) */
+    /* 0x058 */ Vec from[4];        /* start point of each chain */
+    /* 0x088 */ Vec to;             /* the common end point */
+    /* 0x094 */ u8 pad94[0xC4 - 0x94];
+    /* 0x0C4 */ s32 prog[4][16];    /* progress of each point; the point is placed while it grows to 0x4000 */
+    /* 0x1C4 */ u8 pad1C4[0x1F4 - 0x1C4];
+    /* 0x1F4 */ f32 width[2];       /* the two ribbons' base widths */
+    /* 0x1FC */ f32 taper[16];      /* width factor of each point along the chain */
+    /* 0x23C */ f32 grow;
+    /* 0x240 */ u8 rgb[3][3];       /* colour stops: [component][centre, middle, rim] */
+    /* 0x249 */ u8 col[16][3];
+} FxChainWork;
+
+typedef struct FxChainScratch {
+    /* 0x000 */ u8 pad0[0x10];
+    /* 0x010 */ Vec pts[4][16];
+    /* 0x310 */ f32 size[4][16][2];
+    /* 0x510 */ u8 col[4][16][3];
+} FxChainScratch;
+
 #endif /* EFFECT_LIB_FXMESH_H */

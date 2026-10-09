@@ -1,0 +1,126 @@
+/*
+ * Draws the chain effect (placed by fx_chain_place): every point of a chain that is growing (progress inside
+ * (0, 0x4000), the first point up to 0x8000) is a flat disc facing the camera, made of two layers of coloured
+ * triangle fans round the projected point. Layer 0 is a fan of eight quads from the centre to a circle of the
+ * point's first width, layer 1 a ring of sixteen quads between that circle and one of the second width. The
+ * circles have 16 corners and are turned by 0x800 on odd frames. The colours come from the work area's colour
+ * table (centre, middle, rim) with the per-point alpha values; depth is sorted by the point's depth minus its
+ * second width (truncated). `view3d` supplies the view matrix (+0x230).
+ */
+static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
+{
+    GfxOT* ot;
+    f32 tx[2][17];
+    f32 ty[2][17];
+    FxQuadCP q;
+    Vec vp;
+    struct {
+        GfxPrim hdr;
+        u32 pad;
+    } p2;
+    f32 depth;
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 m;
+    s32 lim;
+    s32 ang0;
+    s32 ang;
+    f32 wd;
+    f32 dk;
+
+    n = w->count;
+    ot = fn_800A1998();
+    p2.hdr.flags = 0;
+    p2.hdr.count_m1 = 0;
+    p2.hdr.tag = 0x28;
+    p2.hdr.tex_layers = 0;
+    p2.hdr.vtx_prog = 0x9B;
+    p2.hdr.next = NULL;
+    fn_8009FAD4(&p2.hdr, 1);
+    q.hdr.flags = 0x86;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x58;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    ang0 = w->step % 2 != 0 ? 0x800 : 0;
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < 16; j++) {
+            lim = 0x4000;
+            if (j == 0) {
+                lim = 0x8000;
+            }
+            if (w->prog[i][j] > 0 && w->prog[i][j] < lim) {
+                dk = (f32)(s32)s->size[i][j][1];
+                for (k = 0; k < 2; k++) {
+                    for (m = 0; m <= 16; m++) {
+                        ang = ang0 + (m << 16) / 16;
+                        tx[k][m] = s->size[i][j][k] * fn_800A99F4(ang);
+                        ty[k][m] = s->size[i][j][k] * fn_800A99F4(ang + 0x4000);
+                    }
+                }
+                fn_800A2768(&s->pts[i][j], view3d->view, &vp, &depth);
+                for (k = 0; k < 2; k++) {
+                    if (k == 0) {
+                        wd = 4.0f;
+                        q.v[0].color.r = w->rgb[0][0];
+                        q.v[0].color.g = w->rgb[1][0];
+                        q.v[0].color.b = w->rgb[2][0];
+                        q.v[0].color.a = s->col[i][j][0];
+                        q.v[1].color.r = w->rgb[0][1];
+                        q.v[1].color.g = w->rgb[1][1];
+                        q.v[1].color.b = w->rgb[2][1];
+                        q.v[1].color.a = s->col[i][j][1];
+                        q.v[2].color = q.v[1].color;
+                        q.v[3].color = q.v[1].color;
+                        for (m = 0; m < 16; m += 2) {
+                            q.v[0].pos = vp;
+                            q.v[1].pos = vp;
+                            q.v[2].pos = vp;
+                            q.v[3].pos = vp;
+                            q.v[1].pos.x = q.v[1].pos.x + tx[0][m];
+                            q.v[1].pos.y = q.v[1].pos.y + ty[0][m];
+                            q.v[2].pos.x = q.v[2].pos.x + tx[0][m + 1];
+                            q.v[2].pos.y = q.v[2].pos.y + ty[0][m + 1];
+                            q.v[3].pos.x = q.v[3].pos.x + tx[0][m + 2];
+                            q.v[3].pos.y = q.v[3].pos.y + ty[0][m + 2];
+                            fn_800A0BE4(&q.hdr, ot, (u32)(wd * (depth - dk)));
+                        }
+                    } else {
+                        wd = 4.0f;
+                        q.v[0].color.r = w->rgb[0][1];
+                        q.v[0].color.g = w->rgb[1][1];
+                        q.v[0].color.b = w->rgb[2][1];
+                        q.v[0].color.a = s->col[i][j][1];
+                        q.v[1].color = q.v[0].color;
+                        q.v[2].color.r = w->rgb[0][2];
+                        q.v[2].color.g = w->rgb[1][2];
+                        q.v[2].color.b = w->rgb[2][2];
+                        q.v[2].color.a = s->col[i][j][2];
+                        q.v[3].color = q.v[2].color;
+                        for (m = 0; m < 16; m++) {
+                            q.v[0].pos = vp;
+                            q.v[1].pos = vp;
+                            q.v[2].pos = vp;
+                            q.v[3].pos = vp;
+                            q.v[0].pos.x = q.v[0].pos.x + tx[0][m];
+                            q.v[0].pos.y = q.v[0].pos.y + ty[0][m];
+                            q.v[1].pos.x = q.v[1].pos.x + tx[0][m + 1];
+                            q.v[1].pos.y = q.v[1].pos.y + ty[0][m + 1];
+                            q.v[2].pos.x = q.v[2].pos.x + tx[1][m + 1];
+                            q.v[2].pos.y = q.v[2].pos.y + ty[1][m + 1];
+                            q.v[3].pos.x = q.v[3].pos.x + tx[1][m];
+                            q.v[3].pos.y = q.v[3].pos.y + ty[1][m];
+                            fn_800A0BE4(&q.hdr, ot, (u32)(wd * (depth - dk)));
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
