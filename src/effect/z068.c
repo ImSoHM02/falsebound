@@ -19,7 +19,7 @@
 #include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x2224 */
 /* @text 0x2450 fn_20_2450 (size 0x460) */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x28B0 */
-/* @text 0x2A7C fn_20_2A7C (size 0x590) */
+#include "effect/lib/funnel/fx_fnband_draw_n2.inc" /* @text 0x2A7C */
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x300C */
 #include "effect/lib/funnel/fx_fnline_draw_n2.inc" /* @text 0x3264 */
 /* @text 0x35B0 fn_20_35B0 (size 0x230) */

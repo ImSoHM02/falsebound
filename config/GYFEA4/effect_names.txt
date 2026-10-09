@@ -481,3 +481,4 @@ b141 fn_141_25C4 fx_orbs256_draw_r1 orb/fx_orbs256_draw_r1.inc
 z069 fn_21_3DC4 fx_orbs100_draw_r1 orb/fx_orbs100_draw_r1.inc
 z121 fn_29_3F68 fx_orbs100_draw_r2 orb/fx_orbs100_draw_r2.inc
 b130 fn_132_2DC4 fx_fnband_draw_n1 funnel/fx_fnband_draw_n1.inc
+z064 fn_19_2A7C fx_fnband_draw_n2 funnel/fx_fnband_draw_n2.inc
