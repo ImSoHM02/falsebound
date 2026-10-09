@@ -460,3 +460,4 @@ b001 fn_52_1B3C fx_chain_place ring/fx_chain_place.inc
 b001 fn_52_1DFC fx_chain_draw ring/fx_chain_draw.inc
 b006 fn_57_2CAC fx_orbs3_draw_r1 orb/fx_orbs3_draw_r1.inc
 b115 fn_118_2DC0 fx_orbs3_draw_r2 orb/fx_orbs3_draw_r2.inc
+b123 fn_125_5E34 fx_orbs3_draw_r3 orb/fx_orbs3_draw_r3.inc
