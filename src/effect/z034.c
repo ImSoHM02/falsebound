@@ -17,7 +17,7 @@
 /* @text 0x1334 fn_12_1334 (size 0x3D4) */
 /* @text 0x1708 fn_12_1708 (size 0xAB4) */
 /* @text 0x21BC fn_12_21BC (size 0x300) */
-/* @text 0x24BC fn_12_24BC (size 0x648) */
+#include "effect/lib/ring/fx_chain_draw_r2.inc" /* @text 0x24BC */
 /* @text 0x2B04 fn_12_2B04 (size 0x294) */
 /* @text 0x2D98 fn_12_2D98 (size 0x3D4) */
 /* @text 0x316C fn_12_316C (size 0x210) */
