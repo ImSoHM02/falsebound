@@ -474,3 +474,4 @@ b091 fn_104_33BC fx_orbs256_draw orb/fx_orbs256_draw.inc
 b031 fn_81_10DC fx_motes128f_place ring/fx_motes128f_place.inc
 b164 fn_155_3E8C fx_orbs100_draw orb/fx_orbs100_draw.inc
 z110 fn_27_4298 fx_streams80_draw_r1 trail/fx_streams80_draw_r1.inc
+z163 fn_35_4C64 fx_streams80_draw_r2 trail/fx_streams80_draw_r2.inc
