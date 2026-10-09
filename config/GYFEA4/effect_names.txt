@@ -479,3 +479,4 @@ b035 fn_85_37D8 fx_disc_draw_r1 ring/fx_disc_draw_r1.inc
 z132 fn_30_3EA4 fx_disc_draw_r2 ring/fx_disc_draw_r2.inc
 b141 fn_141_25C4 fx_orbs256_draw_r1 orb/fx_orbs256_draw_r1.inc
 z069 fn_21_3DC4 fx_orbs100_draw_r1 orb/fx_orbs100_draw_r1.inc
+z121 fn_29_3F68 fx_orbs100_draw_r2 orb/fx_orbs100_draw_r2.inc
