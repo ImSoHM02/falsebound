@@ -468,3 +468,4 @@ b015 fn_65_1CF0 fx_grid24_draw_r1 grid/fx_grid24_draw_r1.inc
 b150 fn_146_213C fx_grid24_draw_r2 grid/fx_grid24_draw_r2.inc
 b006 fn_57_1E14 fx_chain_draw_r1 ring/fx_chain_draw_r1.inc
 z034 fn_12_24BC fx_chain_draw_r2 ring/fx_chain_draw_r2.inc
+b157 fn_151_3B00 fx_fnhelix_draw_n3_r1 funnel/fx_fnhelix_draw_n3_r1.inc
