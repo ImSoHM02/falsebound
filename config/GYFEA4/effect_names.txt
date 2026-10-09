@@ -442,3 +442,12 @@ z271 fn_45_E38 fx_init_tex23_p1 misc/fx_init_tex23_p1.inc
 b049 fn_176_4DD4 fx_bolts_step bolt/fx_bolts_step.inc
 b054 fn_181_3CC0 fx_streaks_step bolt/fx_streaks_step.inc
 b072 fn_199_23B0 fx_flips_step debris/fx_flips_step.inc
+b020 fn_70_410 fx_wave_init_b wave/fx_wave_init_b.inc
+b021 fn_71_410 fx_wave_init_b_p1 wave/fx_wave_init_b_p1.inc
+b029 fn_79_410 fx_wave_init_b_p3 wave/fx_wave_init_b_p3.inc
+b030 fn_80_464 fx_wave_init_b_p4 wave/fx_wave_init_b_p4.inc
+b098 fn_108_410 fx_wave_init_b_p5 wave/fx_wave_init_b_p5.inc
+b101 fn_111_410 fx_wave_init_b_p6 wave/fx_wave_init_b_p6.inc
+b158 fn_152_464 fx_wave_init_b_p8 wave/fx_wave_init_b_p8.inc
+b024 fn_74_410 fx_wave_init_p2 wave/fx_wave_init_p2.inc
+b153 fn_149_458 fx_wave_init_p7 wave/fx_wave_init_p7.inc

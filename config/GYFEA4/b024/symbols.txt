@@ -1,7 +1,7 @@
 _prolog = .text:0x00000000; // type:function size:0x4 scope:global
 _epilog = .text:0x00000004; // type:function size:0x2C scope:global
 _unresolved = .text:0x00000030; // type:function size:0x3E0 scope:global
-fn_74_410 = .text:0x00000410; // type:function size:0x788 scope:local
+fx_wave_init_p2 = .text:0x00000410; // type:function size:0x788 scope:local
 fn_74_B98 = .text:0x00000B98; // type:function size:0x1F8 scope:local
 fx_line_quads = .text:0x00000D90; // type:function size:0x404 scope:local
 fx_strip_quad = .text:0x00001194; // type:function size:0x260 scope:local
