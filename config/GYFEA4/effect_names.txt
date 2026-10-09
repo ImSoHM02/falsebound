@@ -465,3 +465,4 @@ b015 fn_65_185C fx_grid24_place_r1 grid/fx_grid24_place_r1.inc
 b136 fn_137_181C fx_grid24_place_r2 grid/fx_grid24_place_r2.inc
 b150 fn_146_1CA8 fx_grid24_place_r3 grid/fx_grid24_place_r3.inc
 b015 fn_65_1CF0 fx_grid24_draw_r1 grid/fx_grid24_draw_r1.inc
+b150 fn_146_213C fx_grid24_draw_r2 grid/fx_grid24_draw_r2.inc

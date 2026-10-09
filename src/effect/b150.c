@@ -15,7 +15,7 @@
 /* @text 0x1450 fn_146_1450 (size 0x398) */
 /* @text 0x17E8 fn_146_17E8 (size 0x4C0) */
 #include "effect/lib/grid/fx_grid24_place_r3.inc" /* @text 0x1CA8 */
-/* @text 0x213C fn_146_213C (size 0x4B8) */
+#include "effect/lib/grid/fx_grid24_draw_r2.inc" /* @text 0x213C */
 /* @text 0x25F4 fn_146_25F4 (size 0x270) */
 /* @text 0x2864 fn_146_2864 (size 0x1EC) */
 /* @text 0x2A50 fn_146_2A50 (size 0x3A8) */
