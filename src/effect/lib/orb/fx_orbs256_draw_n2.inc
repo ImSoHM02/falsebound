@@ -26,9 +26,8 @@ typedef struct FxOrbs256Work_fxorbs256drawn2 {
 } FxOrbs256Work_fxorbs256drawn2;
 
 typedef struct FxOrbs256Scratch_fxorbs256drawn2 {
-    /* 0x000 */ u8 pad0[0xC];
-    /* 0x00C */ Vec pos[128];
-    /* 0x60C */ u8 pad60C[0x7F8];
+    /* 0x000 */ u8 pad0[0x804];
+    /* 0x804 */ Vec pos[128];
     /* 0xE04 */ f32 scale[128];
     /* 0x1004 */ u8 alpha[128];
 } FxOrbs256Scratch_fxorbs256drawn2;

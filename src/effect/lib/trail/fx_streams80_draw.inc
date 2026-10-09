@@ -17,6 +17,7 @@ typedef struct FxStreams80Work {
 typedef struct FxStreams80Scratch {
     /* 0x0000 */ u8 pad0[0x2C58];
     /* 0x2C58 */ Vec pts[80][7];
+    /* 0x4698 */ s32 live[80][7];
     /* 0x4F58 */ u8 alpha[80];
 } FxStreams80Scratch;
 

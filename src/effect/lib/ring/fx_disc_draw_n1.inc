@@ -7,9 +7,11 @@
  * then y offsets); the sort depth is 0. `view3d` supplies the view matrix (+0x230).
  */
 typedef struct FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1 {
-    /* 0x000 */ u8 pad0[0x60];
-    /* 0x060 */ Vec pos;
-    /* 0x06C */ u8 pad6C[0x94];
+    /* 0x000 */ u8 pad0[0x9C];
+    /* 0x09C */ Mtx view;
+    /* 0x0CC */ u8 padCC[0xDC - 0xCC];
+    /* 0x0DC */ Vec pos;
+    /* 0x0E8 */ u8 padE8[0x100 - 0xE8];
     /* 0x100 */ u8 ca[4];
     /* 0x104 */ u8 cb[4];
 } FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1;
@@ -20,7 +22,7 @@ typedef struct FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1 {
     /* 0x07C */ f32 ty[2][13];
 } FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1;
 
-static void fx_disc_draw_n1(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1* w, FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1* s)
+static void fx_disc_draw_n1(void* unused, FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1* w, FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1* s)
 {
     GfxOT* ot;
     FxQuadCP q;
@@ -50,7 +52,7 @@ static void fx_disc_draw_n1(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr1_fxdis
     fn_8009FAD4(&q.hdr, 1);
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    fn_800A2768(&w->pos, view3d->view, &vp, &depth);
+    fn_800A2768(&w->pos, w->view, &vp, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             q.v[0].color.r = w->ca[0];

@@ -28,14 +28,14 @@ static void fx_fnband_draw_n4(void* unused, FxFnBandDrawWork_fxfnbanddrawn4* w, 
     GfxOT* ot;
     s32 j;
     s32 k;
-    s32 tsu;
-    s32 tsv;
+    s16 tsu;
+    s16 tsv;
     s32 fr;
-    s32 a;
-    s32 b;
-    s32 c;
+    s16 a;
+    s16 b;
+    s16 c;
     s32 d;
-    s32 e;
+    s16 e;
     s32 g;
 
     fr = w->frame;
@@ -97,7 +97,7 @@ static void fx_fnband_draw_n4(void* unused, FxFnBandDrawWork_fxfnbanddrawn4* w, 
             pts[2] = s->grid[j + 1][k + 1];
             pts[3] = s->grid[j + 1][k];
             fn_800A2598(pts, w->view, &q.q.hdr, &depth);
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * (10.0f + depth)));
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
             a = k * w->du - tsu;
             b = a + w->du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
@@ -108,7 +108,7 @@ static void fx_fnband_draw_n4(void* unused, FxFnBandDrawWork_fxfnbanddrawn4* w, 
             q.q.v[2].uv.v = (f32)g / (f32)w->th;
             q.q.v[3].uv.u = (f32)a / (f32)w->tw;
             q.q.v[3].uv.v = (f32)g / (f32)w->th;
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * (10.0f + depth)));
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
         }
     }
 }
