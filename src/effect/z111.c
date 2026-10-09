@@ -21,7 +21,7 @@
 #include "effect/lib/orb/fx_orbs_draw_a_r2.inc" /* @text 0x23E4 */
 /* @text 0x26E8 fn_28_26E8 (size 0x294) */
 #include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x297C */
-/* @text 0x2B94 fn_28_2B94 (size 0x3A8) */
+#include "effect/lib/orb/fx_orbs256_draw.inc" /* @text 0x2B94 */
 #include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x2F3C */
 #include "effect/lib/orb/fx_orbs_draw_a_r1.inc" /* @text 0x30D8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

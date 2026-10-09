@@ -23,7 +23,7 @@
 /* @text 0x2C10 fn_104_2C10 (size 0x300) */
 /* @text 0x2F10 fn_104_2F10 (size 0x294) */
 #include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x31A4 */
-/* @text 0x33BC fn_104_33BC (size 0x3A8) */
+#include "effect/lib/orb/fx_orbs256_draw.inc" /* @text 0x33BC */
 #include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x3764 */
 #include "effect/lib/orb/fx_orbs_draw_a_r1.inc" /* @text 0x3900 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
