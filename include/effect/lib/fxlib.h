@@ -405,6 +405,38 @@ typedef struct FxQuadCP {
     u8 pad[8];
 } FxQuadCP;
 
+/* Prim with four positions only (tag 0x48, vertex program 0x9999B): the projected corners of a billboard cross. */
+typedef struct FxQuadPos {
+    GfxPrim hdr;
+    u32 pad10;
+    Vec pos[4];
+    u32 pad44;
+} FxQuadPos;
+
+/*
+ * Pool entry of the lightning-bolt effects (0x34 bytes), see src/effect/lib/spline/fx_bolts_step.inc: a
+ * jagged line of `npts` points from `start` to `end` (the end point moves along the line with the age, or
+ * stays at `end` when `t` is used), optionally smoothed by a spline with `mode` samples per segment, drawn as a
+ * ribbon of billboard crosses of half width `width`.
+ */
+typedef struct FxBolt {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x02 grow with the age, 0x04 fade both ends */
+    /* 0x04 */ u8 chance; /* without flag 0x02: drawn only when a random byte is >= chance */
+    /* 0x05 */ u8 npts;   /* points of the polyline, at most 8 with a spline */
+    /* 0x06 */ u8 mode;   /* 0 = straight segments, else samples per spline segment */
+    /* 0x07 */ u8 pad7;
+    /* 0x08 */ f32 t;     /* how far the end point is along start..end (flag 0x02 off) */
+    /* 0x0C */ f32 width;
+    /* 0x10 */ f32 amp;   /* jitter amplitude, 0 = random 0.4..1.4 */
+    /* 0x14 */ GXColor color_a; /* colour at the side of the previous point */
+    /* 0x18 */ GXColor color_b;
+    /* 0x1C */ Vec start;
+    /* 0x28 */ Vec end;
+} FxBolt; /* size 0x34 */
+
 /* Pool entry of the disc effects (0x40 bytes), see src/effect/lib/disc. */
 typedef struct FxDisc {
     /* 0x00 */ u8 life;
@@ -892,6 +924,18 @@ static inline s16 fx_find_free_halo(FxHalo* p, s32 n)
 }
 
 static inline s16 fx_find_free_disc(FxDisc* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_bolt(FxBolt* p, s32 n)
 {
     s16 i = 0;
 

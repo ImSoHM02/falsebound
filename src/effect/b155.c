@@ -15,7 +15,7 @@
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x2D14 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x3378 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x3BA4 */
-/* @text 0x41C0 fn_227_41C0 (size 0xA38) */
+#include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x41C0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xEF8) */

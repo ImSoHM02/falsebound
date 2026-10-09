@@ -12,7 +12,7 @@
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0x1920 */
 /* @text 0x2B30 fn_168_2B30 (size 0x3BC) */
 /* @text 0x2EEC fn_168_2EEC (size 0x918) */
-/* @text 0x3804 fn_168_3804 (size 0xA38) */
+#include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x3804 */
 /* @text 0x423C fn_168_423C (size 0x304) */
 /* @text 0x4540 fn_168_4540 (size 0x474) */
 /* @text 0x49B4 fn_168_49B4 (size 0x6B0) */

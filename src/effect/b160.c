@@ -16,7 +16,7 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x367C */
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x3EA8 */
 /* @text 0x4678 fn_229_4678 (size 0x990) */
-/* @text 0x5008 fn_229_5008 (size 0xA38) */
+#include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x5008 */
 /* @text 0x5A40 fn_229_5A40 (size 0x94C) */
 /* @text 0x638C fn_229_638C (size 0x54C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
