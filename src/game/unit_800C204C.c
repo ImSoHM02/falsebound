@@ -2294,7 +2294,9 @@ void fn_800C551C(u8 alpha, u8 gray)
         }
         fn_800293D0(&slot, 0x10, 0x10, sel, m->unk1443, alpha);
         if (m->unit_view) {
-            fn_800C21E0((ArmySlotMonster*) ((u8*) &slot + (sel * 0x24 + 0x10)), m->unk1443, m->unk144C, &name, &desc);
+            /* x64: ArmySlotMonster holds pointers, so the stride and the offset of monster[] are not the GameCube's 0x24 and 0x10 */
+            fn_800C21E0((ArmySlotMonster*) ((u8*) &slot + (sel * sizeof(ArmySlotMonster) + GAME_OFFSETOF(ArmySlot, monster))), m->unk1443,
+                        m->unk144C, &name, &desc);
             if (name >= 0 && desc >= 0 && m->mode[0] == 2) {
                 int t = m->unk144D + 0x10;
 
