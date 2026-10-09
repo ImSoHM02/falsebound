@@ -14,7 +14,7 @@
 /* @text 0xD1C fn_90_D1C (size 0x580) */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x129C */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x162C */
-/* @text 0x19D0 fn_90_19D0 (size 0x494) */
+#include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x19D0 */
 /* @text 0x1E64 fn_90_1E64 (size 0x4B8) */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x231C */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x254C */

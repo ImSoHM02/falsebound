@@ -14,7 +14,7 @@
 /* @text 0xB24 fn_86_B24 (size 0x580) */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x10A4 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x1434 */
-/* @text 0x17D8 fn_86_17D8 (size 0x494) */
+#include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x17D8 */
 /* @text 0x1C6C fn_86_1C6C (size 0x4B8) */
 /* @text 0x2124 fn_86_2124 (size 0x5E8) */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x270C */

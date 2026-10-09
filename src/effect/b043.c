@@ -14,7 +14,7 @@
 /* @text 0xCE8 fn_91_CE8 (size 0x580) */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1268 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x15F8 */
-/* @text 0x199C fn_91_199C (size 0x494) */
+#include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x199C */
 /* @text 0x1E30 fn_91_1E30 (size 0x4B8) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

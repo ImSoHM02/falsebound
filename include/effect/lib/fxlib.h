@@ -26,6 +26,7 @@
 #include <effect/lib/fxwave.h>
 #include <effect/lib/fxswirl.h>
 #include <effect/lib/fxrite.h>
+#include <effect/lib/fxmesh.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -1330,5 +1331,8 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count);
 static f32 fx_strip_quad(Vec* out, Vec a, Vec b, f32* zrange, f32 wa, f32 wb);
 static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f32 k);
 static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k);
+
+/* grid (fourth run) */
+static void fx_grid24_place(FxGridTop* top, FxGridWork* w, FxGridScratch* s);
 
 #endif /* EFFECT_LIB_FXLIB_H */
