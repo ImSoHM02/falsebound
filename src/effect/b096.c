@@ -23,7 +23,7 @@
 #include "effect/lib/funnel/fx_orbit64b_place_r3.inc" /* @text 0x2EC8 */
 #include "effect/lib/funnel/fx_orbit64_draw_r2.inc" /* @text 0x331C */
 #include "effect/lib/ring/fx_band2b_place.inc" /* @text 0x36D8 */
-/* @text 0x3828 fn_107_3828 (size 0x384) */
+#include "effect/lib/ring/fx_disc_draw_r1.inc" /* @text 0x3828 */
 /* @text 0x3BAC fn_107_3BAC (size 0x84C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
