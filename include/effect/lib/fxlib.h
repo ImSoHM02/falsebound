@@ -1334,5 +1334,6 @@ static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f
 
 /* grid (fourth run) */
 static void fx_grid24_place(FxGridTop* top, FxGridWork* w, FxGridScratch* s);
+static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s);
 
 #endif /* EFFECT_LIB_FXLIB_H */

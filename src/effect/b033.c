@@ -15,7 +15,7 @@
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1238 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x15C8 */
 #include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x196C */
-/* @text 0x1E00 fn_83_1E00 (size 0x4B8) */
+#include "effect/lib/grid/fx_grid24_draw.inc" /* @text 0x1E00 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x22B8 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x24E8 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2690 */

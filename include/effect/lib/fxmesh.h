@@ -24,21 +24,23 @@ typedef struct FxGridTop {
  * counters (`prog_a`, restarted from the row's counter while `prog_b` is negative).
  */
 typedef struct FxGridWork {
-    /* 0x000 */ u8 pad0[0x77C];
+    /* 0x000 */ u8 pad0[4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0x77C - 8];
     /* 0x77C */ s32 row_prog[24];
     /* 0x7DC */ u8 pad7DC[4];
     /* 0x7E0 */ f32 row_k;
     /* 0x7E4 */ f32 row_m;
     /* 0x7E8 */ f32 row_y;
     /* 0x7EC */ f32 row_dy;
-    /* 0x7F0 */ u8 pad7F0[3];
+    /* 0x7F0 */ u8 row_color[3];
     /* 0x7F3 */ u8 row_alpha;
     /* 0x7F4 */ s32 prog_a[24][16];
     /* 0xDF4 */ s32 prog_b[24][16];
     /* 0x13F4 */ u8 pad13F4[4];
     /* 0x13F8 */ f32 g_r;
     /* 0x13FC */ f32 g_y;
-    /* 0x1400 */ u8 pad1400[3];
+    /* 0x1400 */ u8 g_color[3];
     /* 0x1403 */ u8 g_alpha;
 } FxGridWork;
 
