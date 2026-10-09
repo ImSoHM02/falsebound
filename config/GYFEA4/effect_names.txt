@@ -478,3 +478,4 @@ z163 fn_35_4C64 fx_streams80_draw_r2 trail/fx_streams80_draw_r2.inc
 b035 fn_85_37D8 fx_disc_draw_r1 ring/fx_disc_draw_r1.inc
 z132 fn_30_3EA4 fx_disc_draw_r2 ring/fx_disc_draw_r2.inc
 b141 fn_141_25C4 fx_orbs256_draw_r1 orb/fx_orbs256_draw_r1.inc
+z069 fn_21_3DC4 fx_orbs100_draw_r1 orb/fx_orbs100_draw_r1.inc
