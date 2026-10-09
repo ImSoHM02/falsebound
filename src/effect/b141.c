@@ -20,7 +20,7 @@
 #include "effect/lib/orb/fx_orbs_draw_a_r4.inc" /* @text 0x1E64 */
 /* @text 0x2168 fn_141_2168 (size 0x270) */
 /* @text 0x23D8 fn_141_23D8 (size 0x1EC) */
-/* @text 0x25C4 fn_141_25C4 (size 0x3A8) */
+#include "effect/lib/orb/fx_orbs256_draw_r1.inc" /* @text 0x25C4 */
 #include "effect/lib/part/fx_swarm256_place_r1.inc" /* @text 0x296C */
 #include "effect/lib/orb/fx_orbs_draw_a_r3.inc" /* @text 0x2B08 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
