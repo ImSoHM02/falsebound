@@ -11,11 +11,11 @@
 
 /* @text 0x3E0 fn_90_3E0 (size 0x5C4) */
 #include "effect/lib/init/fx_dual128_init_p5.inc" /* @text 0x9A4 */
-/* @text 0xD1C fn_90_D1C (size 0x580) */
+#include "effect/lib/grid/fx_grid_step.inc" /* @text 0xD1C */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x129C */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x162C */
-/* @text 0x19D0 fn_90_19D0 (size 0x494) */
-/* @text 0x1E64 fn_90_1E64 (size 0x4B8) */
+#include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x19D0 */
+#include "effect/lib/grid/fx_grid24_draw.inc" /* @text 0x1E64 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x231C */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x254C */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x26F4 */

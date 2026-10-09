@@ -11,7 +11,7 @@
 
 /* @text 0x650 fn_115_650 (size 0x72C) */
 /* @text 0xD7C fn_115_D7C (size 0xA68) */
-/* @text 0x17E4 fn_115_17E4 (size 0x49C) */
+#include "effect/lib/grid/fx_grid24_place_n2.inc" /* @text 0x17E4 */
 /* @text 0x1C80 fn_115_1C80 (size 0x558) */
 /* @text 0x21D8 fn_115_21D8 (size 0x2CC) */
 /* @text 0x24A4 fn_115_24A4 (size 0x378) */

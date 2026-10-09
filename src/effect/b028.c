@@ -25,7 +25,7 @@
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3F80 */
 /* @text 0x418C fn_78_418C (size 0x2F8) */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4484 */
-/* @text 0x45D4 fn_78_45D4 (size 0x384) */
+#include "effect/lib/ring/fx_disc_draw.inc" /* @text 0x45D4 */
 /* @text 0x4958 fn_78_4958 (size 0x2B4) */
 #include "effect/lib/sprite/fx_sparks128_draw.inc" /* @text 0x4C0C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

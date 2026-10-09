@@ -13,14 +13,14 @@
 /* @text 0x824 fn_54_824 (size 0xA58) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x127C */
 /* @text 0x14DC fn_54_14DC (size 0x738) */
-/* @text 0x1C14 fn_54_1C14 (size 0x2C0) */
-/* @text 0x1ED4 fn_54_1ED4 (size 0x648) */
+#include "effect/lib/ring/fx_chain_place.inc" /* @text 0x1C14 */
+#include "effect/lib/ring/fx_chain_draw.inc" /* @text 0x1ED4 */
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x251C */
 #include "effect/lib/ring/fx_pairs128_draw_r1.inc" /* @text 0x27A4 */
 #include "effect/lib/ring/fx_motes128b_place.inc" /* @text 0x2B6C */
-/* @text 0x2D6C fn_54_2D6C (size 0x6E4) */
+#include "effect/lib/orb/fx_orbs3_draw.inc" /* @text 0x2D6C */
 #include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x3450 */
-/* @text 0x365C fn_54_365C (size 0x468) */
+#include "effect/lib/ring/fx_grid4x96_draw.inc" /* @text 0x365C */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x3AC4 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x3CF4 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x3E9C */

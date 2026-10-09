@@ -14,7 +14,7 @@
 /* @text 0xB34 fn_137_B34 (size 0x580) */
 /* @text 0x10B4 fn_137_10B4 (size 0x3A8) */
 /* @text 0x145C fn_137_145C (size 0x3C0) */
-/* @text 0x181C fn_137_181C (size 0x494) */
+#include "effect/lib/grid/fx_grid24_place_r2.inc" /* @text 0x181C */
 /* @text 0x1CB0 fn_137_1CB0 (size 0x4F0) */
 /* @text 0x21A0 fn_137_21A0 (size 0x5E8) */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2788 */

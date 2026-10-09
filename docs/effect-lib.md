@@ -177,6 +177,23 @@ unique bodies besides `_unresolved`), z168 (seven unique bodies), b118 (`_unreso
 a module can match: every shared body has to be exact first (the splines, burst, motes, strips and wave bodies are at
 77% to 96%), see the near-miss table of `docs/hard-functions.md`.
 
+As of 2026-10-10 (end of the fourth C run): 3,997 function instances in 1,528 body classes; 586 instances match (entry
+points), 2,093 more have C (576 classes), 1,318 have none. 74 of the 233 modules are completely in C (the run added
+bodies to modules that still miss their `_unresolved` or a unique body, so no module completed). Twelve bodies were
+written by hand, each the representative of a cluster of instruction-shape siblings: `fx_grid24_place`,
+`fx_grid24_draw` and `fx_grid_step` (`grid/`, the b012 family: 7 + 7 + 6 modules; the step is the module's `fn_xx_CA0`,
+0x580 bytes, 22 differing words), `fx_orbs3_draw` (`orb/`), `fx_grid4x96_draw`, `fx_chain_place` (7 words from exact,
+only the pool anchor differs), `fx_chain_draw`, `fx_disc_draw`, `fx_motes128f_place` (9 words) and
+`fx_orbs100_draw`/`fx_orbs256_draw` (`orb/`), `fx_streams80_draw` (`trail/`, a near twin of `fx_orbit64b_draw`).
+`retarget.py` / `batch_near.py` spread them to sibling classes (`_rN`, `_nN`, 28 retargeted bodies, four of them siblings of the older `fx_fnband_draw`; the run added 94 instances with C in all). The `fxmesh.h` header holds the work
+types of the grid, chain and orbs3 bodies (and, moved out of their `.inc`, the motes64/sprites64 types that
+`fx_grid_step` needs before their definitions).
+
+What the fourth run did not reach, the next run could take: b053/b069 `fn_180_3E5C` (0x9CC) and their two
+`_unresolved`, b143 (`fn_222_27F8`, `_unresolved`), b118, b160 (three unique bodies), z168 (seven), the b001 family's
+`fn_52_9AC` (0xA58), `fn_52_1404` (0x738) and `_unresolved`, and the large unmatched clusters of `scratch/clrank.py`
+(`fn_63_36C`/`CA0`-style init bodies of b012, the 0xE64 body of b008/b133-b135/b156, the 0xB88 body of b032/b034/b092/b170/b171).
+
 ## Known WARNs of `tools/equiv_check.py` (triaged 2026-10-09)
 
 Module bodies that still show a WARN although the C is equivalent, with the reason, so later runs can skip them.
@@ -210,6 +227,11 @@ Each is a property of the shared body, so it shows in every module that includes
   spills it to the stack and reads the constants through it); the constants are the same values, loaded another way.
 - **`_unresolved` of b114/b140** (`_savegpr_*`/`_restgpr_*` extra): the original saves four registers with `stw`/`lwz`, ours
   five with the helper (one callee-saved register more for the two entry-point handles); equivalent.
+- **`fx_orbs100_draw`, `_r1`, `_r2`** (`constant 0x48f0` extra, `mulli 6224` missing, `0.0f/1.0f/4.0f` extra, field offsets 64/104
+  missing): the original keeps the row counter `3 * i` as its own induction variable and multiplies it by 0x1850 per row; ours
+  folds it to `i * 0x48F0`. The 0.0f/1.0f/4.0f are loaded through a pool anchor the original keeps in a stack slot (so they show
+  as field offsets 0x1C/0x40/0x68 there). Same values, same addresses. The original also adds an angle base that nothing
+  sets (register r14 of the caller); the C leaves it uninitialised (`base = 0` under `TARGET_PC`).
 - Retargeted bodies (`*_rN`, `*_nN`, `*_pN` from `retarget.py` / `patch_init.py`) carry the WARN of the body they come from; any other WARN of a
   retargeted body is a real difference (a small number mapped two ways, a structural difference): fix or
   `unregister.py` it. Checked on 2026-10-09: none left except the benign ones above.
@@ -293,3 +315,30 @@ Results of this run: about 330 instances came from the batches (`*_rN` exact-sha
 `*_pN` patched inits), about 20 hand-written representatives seeded them, and every retargeted body was checked with
 `equiv_check` (the real differences found that way were fixed by hand or reverted: a mapped-twice constant, a missing
 shell count, an extra call).
+
+## Findings of the fourth C run (2026-10-10)
+
+- **Types of a body that will be retargeted must be visible to `retarget.py`.** The tool rewrites a body by regenerating the
+  `Work`/`Scratch` typedefs from the fields the code uses; it looks for them in the `.inc` itself, in the `HEADERS` list of
+  `retarget.py` and in the other `.inc` files. A type in a header that is not in `HEADERS` (here `fxmesh.h`) is silently kept, and
+  the retargeted body then reads the *source* module's offsets (`equiv_check` showed it: the whole `*_r1` family of the first
+  attempt had field offsets of the wrong module). `fxmesh.h` is in `HEADERS` now (the copy of `retarget.py` is in
+  `build/cw/worker_tools/effect_modules/run4/`). `unregister.py` on commits that later retargets built on left conflict markers
+  in the module sources; a hard reset to the last good commit was the cleaner way back.
+- **A field at offset 0 of a scratch struct cannot be derived from the drafts**: the retargeter put `pos` at 0xC or 0x10 in
+  four `fx_orbs256_draw_nN` bodies where the target has it at 0x2E4/0x804/0x1200. `equiv_check` shows these as a missing constant;
+  check the `addi rN, rM, 0x...` before the projection call (`run4/asmq.py`).
+- **Near siblings can differ in a constant the retargeter keeps** (`fx_fnband_draw_n1..n4` kept `10.0f + depth`, the targets use
+  `depth`; and their locals are `s16` where the base has `s32`: six `extsh`, size 0x590 exactly with `tsu, tsv, a, b, c, e` as `s16`).
+- **A struct that ends before a documented field is a bug in the type, not in the code**: `FxStreams80Scratch` had `alpha` right
+  after `pts` and compiled to `0x4698` instead of `0x4F58` (a `live[80][7]` table sits between); only `equiv_check` showed it.
+- **Prims set up with a hole**: in every draw of the b001/b012/b164 families the original keeps 8 unknown bytes between the
+  prim `q` and the projected point `vp` on the stack (frame 0x10 to 0x20 bigger than ours); an unused local does not reproduce it
+  (it is optimised away). Not solved; the instruction stream is otherwise close.
+- **A loop of 8 or more `u32`-counted copies needs an unsigned counter** (again, `fx_grid_step`): with `s32` the compiler adds an
+  entry guard. Declaration order of the locals (`permdecl3.py`, all permutations of a block) took `fx_motes128f_place` from 46 to 9
+  differing words and `fx_chain_place` from 18 to 7.
+- Tools added in `build/cw/worker_tools/effect_modules/run4/`: `hdradd.py` (append a type block to `fxmesh.h` and prototypes to
+  `fxlib.h`), `padtry.py` (try text variants of a block against a function's diff words), `permdecl3.py`, `asmq.py` (grep a function's
+  target asm), `fuzzycmp.py` (compare two objdiff reports by unit and address), `clrank2.py` (cluster ranking with members),
+  `short.py` (modules a few functions short), and the patched `retarget.py`.

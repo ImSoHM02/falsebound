@@ -11,11 +11,11 @@
 
 /* @text 0x34C fn_86_34C (size 0x5BC) */
 /* @text 0x908 fn_86_908 (size 0x21C) */
-/* @text 0xB24 fn_86_B24 (size 0x580) */
+#include "effect/lib/grid/fx_grid_step.inc" /* @text 0xB24 */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x10A4 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x1434 */
-/* @text 0x17D8 fn_86_17D8 (size 0x494) */
-/* @text 0x1C6C fn_86_1C6C (size 0x4B8) */
+#include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x17D8 */
+#include "effect/lib/grid/fx_grid24_draw.inc" /* @text 0x1C6C */
 /* @text 0x2124 fn_86_2124 (size 0x5E8) */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x270C */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2998 */

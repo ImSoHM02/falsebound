@@ -1,0 +1,139 @@
+/* Retargeted from fx_grid24_place (same code at other offsets and constants). */
+/*
+ * Places the points of the 24 x 16 grid effect. Each of the 24 rows has a
+ * ring position (an ellipse of semi-axes `k` and `m`, scaled by the sine of the
+ * row's progress) and each of its 16 points a position on a sphere shell round
+ * the centre, scaled by the point's progress. Progress counters that are
+ * negative restart from the row's counter. The sine table is fn_800A99F4 (the
+ * angle runs 0x10000 to a turn; + 0x4000 gives the cosine).
+ */
+#define FX_ABS(x) ((x) >= 0.0f ? (x) : -(x))
+
+typedef struct FxGridWork_fxgrid24placer3 {
+    /* 0x000 */ u8 pad0[0x798];
+    /* 0x798 */ s32 row_prog[24];
+    /* 0x7F8 */ u8 pad7F8[0x4];
+    /* 0x7FC */ f32 row_k;
+    /* 0x800 */ f32 row_m;
+    /* 0x804 */ f32 row_y;
+    /* 0x808 */ f32 row_dy;
+    /* 0x80C */ u8 pad80C[0x3];
+    /* 0x80F */ u8 row_alpha;
+    /* 0x810 */ s32 prog_a[24][16];
+    /* 0xE10 */ s32 prog_b[24][16];
+    /* 0x1410 */ u8 pad1410[0x4];
+    /* 0x1414 */ f32 g_r;
+    /* 0x1418 */ f32 g_y;
+    /* 0x141C */ u8 pad141C[0x3];
+    /* 0x141F */ u8 g_alpha;
+} FxGridWork_fxgrid24placer3;
+
+typedef struct FxGridScratch_fxgrid24placer3 {
+    /* 0x000 */ u8 pad0[0x49C];
+    /* 0x49C */ Vec row_pos[24];
+    /* 0x5BC */ f32 row_y[24];
+    /* 0x61C */ u8 row_alpha[24];
+    /* 0x634 */ Vec pos[24][16];
+    /* 0x1834 */ f32 y[24][16];
+    /* 0x1E34 */ u8 alpha[24][16];
+} FxGridScratch_fxgrid24placer3;
+
+static void fx_grid24_place_r3(FxGridTop* top, FxGridWork_fxgrid24placer3* w, FxGridScratch_fxgrid24placer3* s)
+{
+    Vec c;
+    Vec off;
+    f32 k;
+    f32 m;
+    f32 kx;
+    f32 my;
+    f32 sa;
+    f32 ca;
+    f32 rr;
+    f32 u;
+    f32 v;
+    s32 i;
+    s32 j;
+    s32 a;
+    s32 b;
+    s32 g;
+    s32 t;
+    s32 p;
+    s32 q;
+    s32 al;
+
+    c = top->center;
+    a = 0;
+    b = 0;
+    k = 0.5f * w->row_k;
+    m = w->row_m;
+    for (i = 0; i < 24; i++) {
+        sa = fn_800A99F4(a);
+        ca = fn_800A99F4(a + 0x4000);
+        kx = k + FX_ABS(k * fn_800A99F4(b));
+        my = FX_ABS(m * fn_800A99F4(b + 0x4000));
+        t = w->row_prog[i];
+        if (t < 0) {
+            t = 0;
+        }
+        if (t > 0x4000) {
+            t = 0x4000;
+        }
+        rr = kx * fn_800A99F4(t);
+        s->row_pos[i].x = sa * rr;
+        s->row_pos[i].y = my * fn_800A99F4(t * 0x5000 / 0x4000);
+        s->row_pos[i].z = ca * rr;
+        s->row_y[i] = w->row_y - (w->row_dy * (f32)t) / 16384.0f;
+        PSVECAdd(&c, &s->row_pos[i], &s->row_pos[i]);
+        if (t < 0x3000) {
+            s->row_alpha[i] = w->row_alpha;
+        } else {
+            s->row_alpha[i] = w->row_alpha * (0x4000 - t) / 4096;
+        }
+        g = 0;
+        for (j = 0; j < 16; j++) {
+            if (w->prog_b[i][j] < 0) {
+                w->prog_a[i][j] = w->row_prog[i];
+            }
+            p = w->prog_a[i][j];
+            if (p < 0) {
+                p = 0;
+            }
+            if (p > 0x4000) {
+                p = 0x4000;
+            }
+            q = w->prog_b[i][j];
+            if (q < 0) {
+                q = 0;
+            }
+            if (q > 0x4000) {
+                q = 0x4000;
+            }
+            rr = kx * fn_800A99F4(p);
+            s->pos[i][j].x = sa * rr;
+            s->pos[i][j].y = my * fn_800A99F4(p * 0x5000 / 0x4000);
+            s->pos[i][j].z = ca * rr;
+            rr = (w->g_r * (f32)q) / 16384.0f;
+            u = rr * fn_800A99F4(g);
+            v = rr * fn_800A99F4(g + 0x4000);
+            off.x = u * fn_800A99F4(g);
+            off.y = v;
+            off.z = u * fn_800A99F4(g + 0x4000);
+            s->y[i][j] = w->g_y + (w->g_r * (f32)q) / 16384.0f;
+            PSVECAdd(&c, &s->pos[i][j], &s->pos[i][j]);
+            PSVECAdd(&off, &s->pos[i][j], &s->pos[i][j]);
+            if (p < 0x2000) {
+                al = w->g_alpha;
+            } else {
+                al = w->g_alpha * (0x4000 - p) / 8192;
+            }
+            if (q < 0x2000) {
+                s->alpha[i][j] = al;
+            } else {
+                s->alpha[i][j] = al * (0x4000 - q) / 8192;
+            }
+            g += 0x14E13;
+        }
+        a += 0x14E13;
+        b += 0x7865;
+    }
+}

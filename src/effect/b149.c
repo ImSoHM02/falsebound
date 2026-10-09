@@ -19,7 +19,7 @@
 #include "effect/lib/funnel/fx_funnel_rings2_r2.inc" /* @text 0x2518 */
 /* @text 0x2744 fn_145_2744 (size 0x48C) */
 #include "effect/lib/ring/fx_lattice9_place.inc" /* @text 0x2BD0 */
-/* @text 0x2D9C fn_145_2D9C (size 0x590) */
+#include "effect/lib/funnel/fx_fnband_draw_n1.inc" /* @text 0x2D9C */
 #include "effect/lib/funnel/fx_funnel_line_r2.inc" /* @text 0x332C */
 #include "effect/lib/funnel/fx_fnline_draw_n1.inc" /* @text 0x3584 */
 #include "effect/lib/ring/fx_shells2_place_r1.inc" /* @text 0x38D0 */

@@ -29,7 +29,7 @@
 /* @text 0x5634 fn_125_5634 (size 0x218) */
 #include "effect/lib/ring/fx_pairs128_draw_r5.inc" /* @text 0x584C */
 #include "effect/lib/ring/fx_motes96_place_r1.inc" /* @text 0x5C14 */
-/* @text 0x5E34 fn_125_5E34 (size 0x6E4) */
+#include "effect/lib/orb/fx_orbs3_draw_r3.inc" /* @text 0x5E34 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
 /* @text 0x48 _unresolved (size 0x5E4) */

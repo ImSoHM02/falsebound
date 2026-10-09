@@ -27,7 +27,7 @@
 /* @text 0x432C fn_38_432C (size 0x1C4) */
 #include "effect/lib/ring/fx_halo33_draw_r7.inc" /* @text 0x44F0 */
 /* @text 0x47FC fn_38_47FC (size 0x464) */
-/* @text 0x4C60 fn_38_4C60 (size 0x3A0) */
+#include "effect/lib/trail/fx_streams80_draw_r2.inc" /* @text 0x4C60 */
 /* @text 0x5000 fn_38_5000 (size 0x280) */
 /* @text 0x5280 fn_38_5280 (size 0x4B8) */
 /* @text 0x5738 fn_38_5738 (size 0x11C) */

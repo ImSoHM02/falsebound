@@ -25,7 +25,7 @@
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x4030 */
 /* @text 0x423C fn_77_423C (size 0x2F8) */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4534 */
-/* @text 0x4684 fn_77_4684 (size 0x384) */
+#include "effect/lib/ring/fx_disc_draw.inc" /* @text 0x4684 */
 /* @text 0x4A08 fn_77_4A08 (size 0x2B4) */
 #include "effect/lib/sprite/fx_sparks128_draw.inc" /* @text 0x4CBC */
 /* @text 0x4FC8 fn_77_4FC8 (size 0x420) */

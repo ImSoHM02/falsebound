@@ -19,7 +19,7 @@
 #include "effect/lib/orb/fx_model8_mtx_r2.inc" /* @text 0x2A14 */
 #include "effect/lib/orb/fx_model8_draw_r1.inc" /* @text 0x2D3C */
 /* @text 0x30AC fn_73_30AC (size 0x210) */
-/* @text 0x32BC fn_73_32BC (size 0x3B0) */
+#include "effect/lib/orb/fx_orbs256_draw_n2.inc" /* @text 0x32BC */
 /* @text 0x366C fn_73_366C (size 0x324) */
 /* @text 0x3990 fn_73_3990 (size 0x240) */
 /* @text 0x3BD0 fn_73_3BD0 (size 0x3A8) */

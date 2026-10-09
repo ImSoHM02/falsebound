@@ -26,7 +26,7 @@
 #include "effect/lib/ring/fx_halo33b_place.inc" /* @text 0x4468 */
 #include "effect/lib/ring/fx_halo33_draw_r3.inc" /* @text 0x462C */
 /* @text 0x4938 fn_94_4938 (size 0x464) */
-/* @text 0x4D9C fn_94_4D9C (size 0x3A0) */
+#include "effect/lib/trail/fx_streams80_draw.inc" /* @text 0x4D9C */
 #include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x513C */
 #include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x53DC */
 /* @text 0x5800 fn_94_5800 (size 0x84C) */

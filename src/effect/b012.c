@@ -11,11 +11,11 @@
 
 /* @text 0x36C fn_63_36C (size 0x5B8) */
 #include "effect/lib/init/fx_dual128_init_p4.inc" /* @text 0x924 */
-/* @text 0xCA0 fn_63_CA0 (size 0x580) */
+#include "effect/lib/grid/fx_grid_step.inc" /* @text 0xCA0 */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1220 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x15B0 */
-/* @text 0x1954 fn_63_1954 (size 0x494) */
-/* @text 0x1DE8 fn_63_1DE8 (size 0x4B8) */
+#include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x1954 */
+#include "effect/lib/grid/fx_grid24_draw.inc" /* @text 0x1DE8 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x22A0 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x24D0 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2678 */

@@ -1,0 +1,117 @@
+/*
+ * Draws the glowing disc of the b027 family: a fan of eight quads from the projected centre to a circle of 16
+ * corners (colour A in the centre, colour B at the rim) and a ring of sixteen quads from that circle to a
+ * second one (colour B fading to transparent). The circles are the scratch's two 17-point tables (x offsets
+ * then y offsets); the sort depth is 0. `view3d` supplies the view matrix (+0x230).
+ */
+typedef struct FxDiscDrawWork {
+    /* 0x00 */ u8 pad0[0x64];
+    /* 0x64 */ Vec pos;
+    /* 0x70 */ u8 pad70[0x88 - 0x70];
+    /* 0x88 */ u8 ca[4];
+    /* 0x8C */ u8 cb[4];
+} FxDiscDrawWork;
+
+typedef struct FxDiscDrawScratch {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ f32 tx[2][17];
+    /* 0x9C */ f32 ty[2][17];
+} FxDiscDrawScratch;
+
+static void fx_disc_draw(FxOrbView* view3d, FxDiscDrawWork* w, FxDiscDrawScratch* s)
+{
+    GfxOT* ot;
+    FxQuadCP q;
+    Vec vp;
+    struct {
+        GfxPrim hdr;
+        u32 pad;
+    } p2;
+    f32 depth;
+    s32 k;
+    s32 m;
+
+    ot = fn_800A1998();
+    p2.hdr.flags = 0;
+    p2.hdr.count_m1 = 0;
+    p2.hdr.tag = 0x28;
+    p2.hdr.tex_layers = 0;
+    p2.hdr.vtx_prog = 0x9B;
+    p2.hdr.next = NULL;
+    fn_8009FAD4(&p2.hdr, 1);
+    q.hdr.flags = 0x86;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x58;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    fn_800A2768(&w->pos, view3d->view, &vp, &depth);
+    for (k = 0; k < 2; k++) {
+        if (k == 0) {
+            q.v[0].color.r = w->ca[0];
+            q.v[0].color.g = w->ca[1];
+            q.v[0].color.b = w->ca[2];
+            q.v[0].color.a = w->ca[3];
+            q.v[1].color.r = w->cb[0];
+            q.v[1].color.g = w->cb[1];
+            q.v[1].color.b = w->cb[2];
+            q.v[1].color.a = w->cb[3];
+            q.v[2].color.r = w->cb[0];
+            q.v[2].color.g = w->cb[1];
+            q.v[2].color.b = w->cb[2];
+            q.v[2].color.a = w->cb[3];
+            q.v[3].color.r = w->cb[0];
+            q.v[3].color.g = w->cb[1];
+            q.v[3].color.b = w->cb[2];
+            q.v[3].color.a = w->cb[3];
+            for (m = 0; m < 16; m += 2) {
+                q.v[0].pos = vp;
+                q.v[1].pos = vp;
+                q.v[2].pos = vp;
+                q.v[3].pos = vp;
+                q.v[1].pos.x = q.v[1].pos.x + s->tx[0][m];
+                q.v[1].pos.y = q.v[1].pos.y + s->ty[0][m];
+                q.v[2].pos.x = q.v[2].pos.x + s->tx[0][m + 1];
+                q.v[2].pos.y = q.v[2].pos.y + s->ty[0][m + 1];
+                q.v[3].pos.x = q.v[3].pos.x + s->tx[0][m + 2];
+                q.v[3].pos.y = q.v[3].pos.y + s->ty[0][m + 2];
+                fn_800A0BE4(&q.hdr, ot, 0);
+            }
+        } else {
+            q.v[0].color.r = w->cb[0];
+            q.v[0].color.g = w->cb[1];
+            q.v[0].color.b = w->cb[2];
+            q.v[0].color.a = w->cb[3];
+            q.v[1].color.r = w->cb[0];
+            q.v[1].color.g = w->cb[1];
+            q.v[1].color.b = w->cb[2];
+            q.v[1].color.a = w->cb[3];
+            q.v[2].color.r = w->cb[0];
+            q.v[2].color.g = w->cb[1];
+            q.v[2].color.b = w->cb[2];
+            q.v[2].color.a = 0;
+            q.v[3].color.r = w->cb[0];
+            q.v[3].color.g = w->cb[1];
+            q.v[3].color.b = w->cb[2];
+            q.v[3].color.a = 0;
+            for (m = 0; m < 16; m++) {
+                q.v[0].pos = vp;
+                q.v[1].pos = vp;
+                q.v[2].pos = vp;
+                q.v[3].pos = vp;
+                q.v[0].pos.x = q.v[0].pos.x + s->tx[0][m];
+                q.v[0].pos.y = q.v[0].pos.y + s->ty[0][m];
+                q.v[1].pos.x = q.v[1].pos.x + s->tx[0][m + 1];
+                q.v[1].pos.y = q.v[1].pos.y + s->ty[0][m + 1];
+                q.v[2].pos.x = q.v[2].pos.x + s->tx[1][m + 1];
+                q.v[2].pos.y = q.v[2].pos.y + s->ty[1][m + 1];
+                q.v[3].pos.x = q.v[3].pos.x + s->tx[1][m];
+                q.v[3].pos.y = q.v[3].pos.y + s->ty[1][m];
+                fn_800A0BE4(&q.hdr, ot, 0);
+            }
+        }
+    }
+}

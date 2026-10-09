@@ -5,18 +5,30 @@
  * wobble and an alpha that fades over the second half of the progress.
  */
 typedef struct FxGrid4Work {
-    /* 0x0000 */ u8 pad0[0x27C];
+    /* 0x0000 */ u8 pad0[0x14];
+    /* 0x0014 */ GameTexBuf* tex;
+    /* 0x0018 */ u8 pad18[0x4C - 0x18];
+    /* 0x004C */ s32 step;
+    /* 0x0050 */ u8 pad50[0x27C - 0x50];
     /* 0x027C */ Vec start[4][96];
     /* 0x147C */ s32 prog[4][96];
-    /* 0x1A7C */ u8 pad1a7c[0x1D88 - 0x1A7C];
+    /* 0x1A7C */ u8 pad1a7c[0x1D84 - 0x1A7C];
+    /* 0x1D84 */ s32 spin;
     /* 0x1D88 */ f32 k1D88;
     /* 0x1D8C */ f32 k1D8C;
     /* 0x1D90 */ f32 k1D90;
     /* 0x1D94 */ f32 k1D94;
     /* 0x1D98 */ f32 k1D98;
     /* 0x1D9C */ f32 k1D9C;
-    /* 0x1DA0 */ u8 pad1da0[3];
+    /* 0x1DA0 */ u8 col[3];
     /* 0x1DA3 */ u8 amax;
+    /* 0x1DA4 */ s32 cells;      /* texture cells in use (the group number wraps round them) */
+    /* 0x1DA8 */ f32 tex_w;
+    /* 0x1DAC */ f32 tex_h;
+    /* 0x1DB0 */ s16 tx[4];      /* cell rectangle in texels: x, y, width, height */
+    /* 0x1DB8 */ s16 ty[4];
+    /* 0x1DC0 */ s16 tw[4];
+    /* 0x1DC8 */ s16 th[4];
 } FxGrid4Work;
 
 typedef struct FxGrid4Scratch {

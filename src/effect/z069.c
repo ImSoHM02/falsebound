@@ -24,7 +24,7 @@
 #include "effect/lib/ring/fx_pairs160_place_r2.inc" /* @text 0x3448 */
 /* @text 0x35F8 fn_21_35F8 (size 0x500) */
 /* @text 0x3AF8 fn_21_3AF8 (size 0x2CC) */
-/* @text 0x3DC4 fn_21_3DC4 (size 0x348) */
+#include "effect/lib/orb/fx_orbs100_draw_r1.inc" /* @text 0x3DC4 */
 /* @text 0x410C fn_21_410C (size 0x378) */
 /* @text 0x4484 fn_21_4484 (size 0x48C) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
