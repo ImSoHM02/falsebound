@@ -158,6 +158,25 @@ No library body is at 100% in `objdiff` yet: a body that is exact in its instruc
 of its pool entries until the whole module's `.rodata` is in place, so `addbody.py` prints `ok` for those (0
 differing words with the relocation targets masked) and `objdiff` prints less than 100%.
 
+As of 2026-10-09 (end of the third C run, after the switch to `-inline noauto`): 3,997 function instances in 1,528 body
+classes; 586 instances match (entry points), 1,999 more have C (536 classes), 1,412 have none. 74 of the 233 modules are
+completely in C (41 of them with clean `data_check`; b054, b072 and b155 are among the clean ones, their `.rodata` is
+identical to the original). The third run added by hand: `fx_bolts_step` (`bolt/`, b049/b155/b160/z168), `fx_streaks_step`
+(b054), `fx_flips_step` (b072), `fx_wave_init_b` (the nine wave-ring inits, eight of them patched with `patch_init.py`), and
+the `_unresolved` of b049, b054, b072, b116, b142, b155 and the nine wave-ring modules. `module_bodies.py --status` now
+counts a trail init defined through `#define FXTI_NAME` as C.
+
+Templates for `_unresolved` (several modules, same code, other constants): `wave/wr_unresolved.inc` (b020, b021, b024,
+b029, b098, b101), `wave/wr_unresolved_q.inc` (b030, b158) and `wave/wr_unresolved_p.inc` (b153), each used as a
+module's `_unresolved` after a block of `#define WRU_*` lines (the macros are listed in the file header; `FXTI_NAME` of
+the trail init is reused). `lib/common/light_step.inc` is the `static inline` light update of b155 (see
+`docs/hard-functions.md`).
+
+What the third run did not reach: b053/b069 (`fn_180_3E5C`, 0x9CC, and their two `_unresolved`), b143, b160 (three more
+unique bodies besides `_unresolved`), z168 (seven unique bodies), b118 (`_unresolved`). Module completion in C does not mean
+a module can match: every shared body has to be exact first (the splines, burst, motes, strips and wave bodies are at
+77% to 96%), see the near-miss table of `docs/hard-functions.md`.
+
 ## Known WARNs of `tools/equiv_check.py` (triaged 2026-10-09)
 
 Module bodies that still show a WARN although the C is equivalent, with the reason, so later runs can skip them.
