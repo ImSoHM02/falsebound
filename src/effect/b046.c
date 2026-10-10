@@ -49,3 +49,12 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x36C) */
+
+#define RU_RITE_INIT fx_rite_init_p1
+#define RU_TRAIL_INIT fn_93_890
+#define RU_TEX 0x11
+#define RU_RT_COND w->ctl.done >= 0
+#define RU_TR_END 0x1E
+#define RU_S4 0x3D
+#define RU_S5 0x64
+#include "effect/lib/rite/rite_unresolved.inc"
