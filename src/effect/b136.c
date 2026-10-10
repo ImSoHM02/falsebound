@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/init/fx_grid_init_p6_n1.inc" /* @text 0x358 */
+/* @text 0x358 fn_137_358 (size 0x5BC) */
 /* @text 0x914 fn_137_914 (size 0x220) */
 /* @text 0xB34 fn_137_B34 (size 0x580) */
 /* @text 0x10B4 fn_137_10B4 (size 0x3A8) */
