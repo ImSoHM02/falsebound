@@ -525,4 +525,3 @@ b015 fn_65_9A4 fx_motes256_init_p1_n1 init/fx_motes256_init_p1_n1.inc
 z163 fn_35_4330 fx_wave_shape_n1 wave/fx_wave_shape_n1.inc
 b136 fn_137_358 fx_grid_init_p6_n1 init/fx_grid_init_p6_n1.inc
 b017 fn_67_2F94 fx_wave_shape_draw_n1 wave/fx_wave_shape_draw_n1.inc
-b136 fn_137_914 fx_motes256_init_p1_n2 init/fx_motes256_init_p1_n2.inc
