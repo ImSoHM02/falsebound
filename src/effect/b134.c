@@ -10,7 +10,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x480 */
-/* @text 0x6E0 fn_135_6E0 (size 0x77C) */
+#include "effect/lib/funnel/fx_beam_init.inc" /* @text 0x6E0 */
 #include "effect/lib/funnel/fx_beam_step.inc" /* @text 0xE5C */
 #include "effect/lib/funnel/fx_orbit64c_place.inc" /* @text 0x1CC0 */
 #include "effect/lib/funnel/fx_orbit64c_draw.inc" /* @text 0x20B4 */

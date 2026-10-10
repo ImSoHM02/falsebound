@@ -523,3 +523,4 @@ b003 fn_54_14DC fx_chain_step_p1 ring/fx_chain_step_p1.inc
 b127 fn_129_15A4 fx_chain_step_p1 ring/fx_chain_step_p1.inc
 z163 fn_35_4330 fx_wave_shape_n1 wave/fx_wave_shape_n1.inc
 b008 fn_59_E3C fx_beam_step funnel/fx_beam_step.inc
+b008 fn_59_6C0 fx_beam_init funnel/fx_beam_init.inc

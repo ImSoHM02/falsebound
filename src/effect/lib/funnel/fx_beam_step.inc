@@ -8,54 +8,6 @@
  * count a lap while the stage is below the part's closing stage and otherwise stop at 0x4000. The stage is
  * advanced by the effect function.
  */
-typedef struct FxBeamTop {
-    /* 0x000 */ u8 pad0[0x14];
-    /* 0x014 */ Vec center;
-    /* 0x020 */ s32 frame;
-    /* 0x024 */ s32 stage;
-    /* 0x028 */ u8 pad28[0x38 - 0x28];
-    /* 0x038 */ s32 prog3[64];
-    /* 0x138 */ s32 lap3[64];
-    /* 0x238 */ s32 rate3;
-    /* 0x23C */ u8 pad23c[0x258 - 0x23C];
-    /* 0x258 */ s32 prog1[64];
-    /* 0x358 */ s32 lap1[64];
-    /* 0x458 */ s32 rate1;
-    /* 0x45C */ u8 pad45c[0x498 - 0x45C];
-    /* 0x498 */ s32 k498;
-    /* 0x49C */ s32 k49c;
-    /* 0x4A0 */ s32 k4a0;
-    /* 0x4A4 */ u8 pad4a4[0x5B8 - 0x4A4];
-    /* 0x5B8 */ s32 prog4[16];
-    /* 0x5F8 */ s32 rate4;
-    /* 0x5FC */ s32 lap4[16];
-    /* 0x63C */ u8 pad63c[0x644 - 0x63C];
-    /* 0x644 */ Mtx mtx;
-    /* 0x674 */ Vec p674;
-    /* 0x680 */ Vec d680;
-    /* 0x68C */ f32 len68c;
-    /* 0x690 */ s32 prog2[32];
-    /* 0x710 */ s32 lap2[32];
-    /* 0x790 */ s32 rate2;
-    /* 0x794 */ u8 pad794[0x7A4 - 0x794];
-    /* 0x7A4 */ s32 k7a4;
-    /* 0x7A8 */ s32 k7a8;
-    /* 0x7AC */ s32 k7ac;
-    /* 0x7B0 */ s32 k7b0;
-    /* 0x7B4 */ u8 pad7b4[0x7F0 - 0x7B4];
-    /* 0x7F0 */ s32 k7f0;
-    /* 0x7F4 */ s32 k7f4;
-    /* 0x7F8 */ s32 light_lv;
-    /* 0x7FC */ s32 k7fc;
-    /* 0x800 */ s32 light_slot;
-    /* 0x804 */ s32 light_flags;
-    /* 0x808 */ u8 lr;
-    /* 0x809 */ u8 lg;
-    /* 0x80A */ u8 lb;
-    /* 0x80B */ u8 pad80b;
-    /* 0x80C */ Vec light_pos;
-} FxBeamTop;
-
 typedef struct FxBeamScratch {
     /* 0x0000 */ Vec src;
     /* 0x000C */ Vec dst;

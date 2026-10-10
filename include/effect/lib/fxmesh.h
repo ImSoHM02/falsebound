@@ -211,4 +211,96 @@ typedef struct FxMotes256bScratch {
     /* 0x1000 */ s32 live[256];
 } FxMotes256bScratch;
 
+
+/*
+ * Work area of the b008 family's beam effect (b008, b133, b134, b135, b156; fx_beam_init sets it up and fx_beam_step
+ * runs it): the progress tables and rates of the seven parts (orbit shells, bands, discs, strands, helix, halo),
+ * their sizes and colours, the saved matrix of the effect and the light. The parts' own place and draw bodies
+ * see it through their own views.
+ */
+typedef struct FxBeamTop {
+    /* 0x000 */ GameTexBuf* tex[4];
+    /* 0x010 */ u8 pad10[4];
+    /* 0x014 */ Vec center;
+    /* 0x020 */ s32 frame;
+    /* 0x024 */ s32 stage;
+    /* 0x028 */ s32 w28;
+    /* 0x02C */ f32 size;
+    /* 0x030 */ s32 w30;
+    /* 0x034 */ s32 w34;
+    /* 0x038 */ s32 prog3[64];
+    /* 0x138 */ s32 lap3[64];
+    /* 0x238 */ s32 rate3;
+    /* 0x23C */ s32 w23c;
+    /* 0x240 */ f32 f240;
+    /* 0x244 */ f32 f244;
+    /* 0x248 */ u8 c248[4];
+    /* 0x24C */ u8 pad24c[0x258 - 0x24C];
+    /* 0x258 */ s32 prog1[64];
+    /* 0x358 */ s32 lap1[64];
+    /* 0x458 */ s32 rate1;
+    /* 0x45C */ s32 w45c;
+    /* 0x460 */ f32 f460;
+    /* 0x464 */ f32 f464;
+    /* 0x468 */ u8 c468[4];
+    /* 0x46C */ u8 pad46c[0x484 - 0x46C];
+    /* 0x484 */ f32 f484;
+    /* 0x488 */ f32 f488;
+    /* 0x48C */ f32 f48c;
+    /* 0x490 */ s32 w490;
+    /* 0x494 */ f32 f494;
+    /* 0x498 */ s32 k498;
+    /* 0x49C */ s32 k49c;
+    /* 0x4A0 */ s32 k4a0;
+    /* 0x4A4 */ u8 c4a4[8];
+    /* 0x4AC */ u8 pad4ac[0x56C - 0x4AC];
+    /* 0x56C */ f32 f56c[16];
+    /* 0x5AC */ f32 f5ac;
+    /* 0x5B0 */ s32 w5b0;
+    /* 0x5B4 */ f32 f5b4;
+    /* 0x5B8 */ s32 prog4[16];
+    /* 0x5F8 */ s32 rate4;
+    /* 0x5FC */ s32 lap4[16];
+    /* 0x63C */ u8 c63c[8];
+    /* 0x644 */ Mtx mtx;
+    /* 0x674 */ Vec p674;
+    /* 0x680 */ Vec d680;
+    /* 0x68C */ f32 len68c;
+    /* 0x690 */ s32 prog2[32];
+    /* 0x710 */ s32 lap2[32];
+    /* 0x790 */ s32 rate2;
+    /* 0x794 */ s32 w794;
+    /* 0x798 */ f32 f798;
+    /* 0x79C */ f32 f79c;
+    /* 0x7A0 */ u8 c7a0[4];
+    /* 0x7A4 */ s32 k7a4;
+    /* 0x7A8 */ s32 k7a8;
+    /* 0x7AC */ s16 k7ac;
+    /* 0x7AE */ s16 pad7ae;
+    /* 0x7B0 */ s32 k7b0;
+    /* 0x7B4 */ s32 w7b4;
+    /* 0x7B8 */ f32 f7b8;
+    /* 0x7BC */ f32 f7bc;
+    /* 0x7C0 */ f32 f7c0;
+    /* 0x7C4 */ f32 f7c4;
+    /* 0x7C8 */ s16 h7c8[6];
+    /* 0x7D4 */ u8 c7d4[8];
+    /* 0x7DC */ f32 f7dc;
+    /* 0x7E0 */ f32 f7e0;
+    /* 0x7E4 */ u8 c7e4[7];
+    /* 0x7EB */ u8 pad7eb;
+    /* 0x7EC */ s32 w7ec;
+    /* 0x7F0 */ s32 k7f0;
+    /* 0x7F4 */ s32 k7f4;
+    /* 0x7F8 */ s32 light_lv;
+    /* 0x7FC */ s32 k7fc;
+    /* 0x800 */ s32 light_slot;
+    /* 0x804 */ s32 light_flags;
+    /* 0x808 */ u8 lr;
+    /* 0x809 */ u8 lg;
+    /* 0x80A */ u8 lb;
+    /* 0x80B */ u8 pad80b;
+    /* 0x80C */ Vec light_pos;
+} FxBeamTop;
+
 #endif /* EFFECT_LIB_FXMESH_H */
