@@ -542,3 +542,4 @@ b146 fn_143_708 fx_rib_init_p1 rib/fx_rib_init_p1.inc
 b073 fn_95_1854 fx_rib_place rib/fx_rib_place.inc
 b073 fn_95_1BEC fx_rib_draw rib/fx_rib_draw.inc
 b073 fn_95_1204 fx_rib_step rib/fx_rib_step.inc
+b023 fn_73_246C fx_scrgrid_draw_r1 scr/fx_scrgrid_draw_r1.inc
