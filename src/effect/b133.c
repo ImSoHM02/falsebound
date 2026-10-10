@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x4F8 fn_134_4F8 (size 0x778) */
+#include "effect/lib/funnel/fx_beam_init_p1.inc" /* @text 0x4F8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xC70 */
 #include "effect/lib/funnel/fx_beam_step.inc" /* @text 0xED0 */
 #include "effect/lib/funnel/fx_orbit64c_place.inc" /* @text 0x1D34 */
