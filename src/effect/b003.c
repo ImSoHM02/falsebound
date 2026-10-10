@@ -12,7 +12,7 @@
 #include "effect/lib/init/fx_dual128_init_p11.inc" /* @text 0x4B0 */
 #include "effect/lib/ring/fx_chain_init_p1.inc" /* @text 0x824 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x127C */
-/* @text 0x14DC fn_54_14DC (size 0x738) */
+#include "effect/lib/ring/fx_chain_step_p1.inc" /* @text 0x14DC */
 #include "effect/lib/ring/fx_chain_place.inc" /* @text 0x1C14 */
 #include "effect/lib/ring/fx_chain_draw.inc" /* @text 0x1ED4 */
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x251C */
@@ -29,3 +29,35 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x480) */
+
+#define CH_INIT fx_chain_init_p1
+#define CH_ORB_INIT fx_dual128_init_p11
+#define CH_STEP fx_chain_step_p1
+#define CH_TEXS fn_800ACEB0(t0, 0, 0x38); fn_800ACEB0(t0, 1, 0x39); fn_800ACEB0(t0, 2, 0x3A);
+#define CH_LOCALS Vec p2; Vec p1; Vec p0;
+#define CH_POS fn_800ACE40(t0, 0, &p0); \
+    fn_800ACE40(t0, 1, &p1); \
+    fn_800ACE40(t0, 2, &p2); \
+    PSVECAdd(&p0, &p1, &w->ctl.src); \
+    PSVECAdd(&p2, &w->ctl.src, &w->ctl.src); \
+    w->ctl.src.x = w->ctl.src.x / 3.0f; \
+    w->ctl.src.y = w->ctl.src.y / 3.0f; \
+    w->ctl.src.z = w->ctl.src.z / 3.0f;
+#define CH_O_START 0xA
+#define CH_C_START 0x32
+#define CH_O_END 0x3C
+#define CH_ONS \
+    if (w->ctl.frame >= 0x52 && c->on[0] == 0) { \
+        c->on[0] = 1; \
+    } \
+    if (w->ctl.frame >= 0x76 && c->on[1] == 0) { \
+        c->on[1] = 1; \
+    } \
+    if (w->ctl.frame >= 0x94 && c->on[2] == 0) { \
+        c->on[2] = 1; \
+    }
+#define CH_S5 0x64
+#define CH_SA 0xB4
+#define CH_SB 0xC8
+#define CH_END 0x12C
+#include "effect/lib/ring/chain_unresolved.inc"

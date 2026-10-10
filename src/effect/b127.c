@@ -12,7 +12,7 @@
 #include "effect/lib/init/fx_dual128_init_p7.inc" /* @text 0x574 */
 #include "effect/lib/ring/fx_chain_init_p2.inc" /* @text 0x8EC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1344 */
-/* @text 0x15A4 fn_129_15A4 (size 0x738) */
+#include "effect/lib/ring/fx_chain_step_p1.inc" /* @text 0x15A4 */
 #include "effect/lib/ring/fx_chain_place.inc" /* @text 0x1CDC */
 #include "effect/lib/ring/fx_chain_draw.inc" /* @text 0x1F9C */
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x25E4 */

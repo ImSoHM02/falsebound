@@ -6,8 +6,26 @@
  * the orb and chain steps), CH_O_END (the frame at which the orbs are told to stop), CH_ON (the frame at which
  * the first chain starts to grow), CH_S5, CH_SA and CH_SB (the frames at which the chain jumps to stage 5, 0xFFFE
  * and 0xFFFF) and CH_END (the frame at which the effect ends). Each module's constants differ, the code is the
- * same.
+ * same. Optional: CH_TEXS (the statements that ask for the model textures, default one call with CH_TEX),
+ * CH_LOCALS and CH_POS (extra locals and the statements that move the source point once the direction is
+ * derived) and CH_ONS (the statements that start the chains).
  */
+#ifndef CH_TEXS
+#define CH_TEXS fn_800ACEB0(t0, 0, CH_TEX);
+#endif
+#ifndef CH_LOCALS
+#define CH_LOCALS
+#endif
+#ifndef CH_POS
+#define CH_POS
+#endif
+#ifndef CH_ONS
+#define CH_ONS \
+    if (w->ctl.frame >= CH_ON && c->on[0] == 0) { \
+        c->on[0] = 1; \
+    }
+#endif
+
 typedef struct FxChWork {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
@@ -18,6 +36,7 @@ s32 _unresolved(FxChWork* w, s32 cmd)
 {
     FxChainTop* c = &w->chain;
     FxOrbSet* o = (FxOrbSet*)(c + 1);
+    CH_LOCALS
     Vec dir;
     s32 t0;
     s32 t1;
@@ -39,7 +58,7 @@ s32 _unresolved(FxChWork* w, s32 cmd)
         w->ctl.rz = 0;
         t0 = fn_800A8684();
         t1 = fn_800A86A4();
-        fn_800ACEB0(t0, 0, CH_TEX);
+        CH_TEXS
         fn_800ACEB0(t1, 0, 1);
         return 0;
     }
@@ -60,6 +79,7 @@ s32 _unresolved(FxChWork* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    CH_POS
     if (w->ctl.frame >= CH_O_START && o->mode < 0x10000) {
         fx_orbs_step((FxOrbView*)w, cmd, o);
     }
@@ -69,9 +89,7 @@ s32 _unresolved(FxChWork* w, s32 cmd)
     if (w->ctl.frame >= CH_O_END && o->mode < 0xFFFF) {
         o->mode = 0xFFFF;
     }
-    if (w->ctl.frame >= CH_ON && c->on[0] == 0) {
-        c->on[0] = 1;
-    }
+    CH_ONS
     if (w->ctl.frame >= CH_S5 && c->stage < 5) {
         c->stage = 5;
     }
