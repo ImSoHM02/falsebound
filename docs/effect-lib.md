@@ -213,6 +213,20 @@ b170, b171, b000, b172, b173, b073, b146. Hand-written: `fx_scrband_draw`, `fx_s
 acceptance gate (see "Findings of the sixth C run"). Left: b097/b138, b053/b069, b070/b160, b143, z098, b006/b013, b120,
 b159.
 
+As of 2026-10-11 (end of the seventh C run): 3,997 function instances in 1,528 body classes; 588 instances match (entry
+points and two more), 2,245 more have C (+26), 1,164 have none. **111 of the 233 modules are completely in C** (+7): b162, b163,
+b181, b182 (the funnel family with its own init variants), b006, b013 (the eight-chain family) and b143. Hand-written: the init
+variants `fx_fn_init2c`/`2d`/`2e` (patched from the b000 inits, see the findings), `ring/fx_chain8_init`, `fx_chain8_step`,
+`fx_cones_step` (`debris/`), `fx_prisms_step` (`beam/`, shared by b097 and b138) and b143's `_unresolved` (written in b143.c);
+parameterised templates: `funnel/fn_unresolved.inc` (`FNU_*` macros) and `ring/chain_unresolved.inc` (`CH_TOP`); copied or
+patched from them: `fx_fn_init1_p3..p6`, `fx_fn_init2_p3/p4`, `fx_fn_init2e_p1`, `fx_fn_init2d_p1/p2`, `fx_chain8_init_p1`,
+`fx_chain8_step_p1`, `fx_motes128f_place_n1` (z097 and z149). Two scans for PC-only bugs found and fixed one more
+"result left in r3" case (`fx_blur_step`), see "Findings of the seventh C run". Left: b097 (`_unresolved` 0xCA8, with
+the splines, burst and camera shake of b039's family), b138 (`_unresolved` 0xD58), b053/b069 (`fn_180_3E5C` 0x9CC and two
+`_unresolved`), b070/b160, z098, b120/z175, b159, b099/b100, z097/z149 (four shared draws, one own body and `_unresolved` each),
+z276/z278 (seven bodies shared by the two), z162 and the b161/b180/z180/z168/b177 family (the 0x65C, 0x620, 0x604, 0x5B8
+and 0x6F0 draws).
+
 What the fourth run did not reach, the next run could take: b053/b069 `fn_180_3E5C` (0x9CC) and their two
 `_unresolved`, b143 (`fn_222_27F8`, `_unresolved`), b118, b160 (three unique bodies), z168 (seven), the b001 family's
 `fn_52_9AC` (0xA58), `fn_52_1404` (0x738) and `_unresolved`, and the large unmatched clusters of `scratch/clrank.py`
@@ -519,3 +533,87 @@ the wrong module); sizes close to the new bodies (`run6/sizes.py`): the scrband 
 retarget seeds (hand-written variants, then `retarget.py`). Tools of this run: `build/cw/worker_tools/effect_modules/run6/`
 (`gate.py` is in the folder above; `goodcheck.py`, `try_pairs.py`, `gen_init.py`, `variants.py` (text variants of a body against
 the gate), `shd.py` (instruction diff after normalisation), `count.py`, `sizes.py`, `mktails.py`, `m2.py`, `addhdr.py`).
+
+## Findings of the seventh C run (2026-10-11)
+
+### Scan 1: results left in r3 (`run7/scan_r3.py`)
+
+`equiv_check` cannot see an argument that the original takes from a call result still in r3. The scan works on the compiled
+objects of every function that has C (target object from the disc slice and our object, same symbol): for every pair of calls X
+and Y with no branch target or unconditional branch between them (conditional branches are allowed) where the original does
+not write r3 between `bl X` and `bl Y`, it looks up the same pair (callee names, occurrence number) in our object and reports it
+when our code writes r3 in between (a literal or another variable was passed) or the pair is absent. Of 2,718 such pairs in
+the original it reports two:
+
+* `fx_blur_step`: `fn_800AE52C(side, mon); if (fn_80097990(0, 0) != NULL)` is `fn_80097990(fn_800AE52C(side, mon), 0)` (the model
+  slot is the first argument, the zero was invented). Fixed in the shared body (8 modules: b014, b080, b081, b111, b143, b161,
+  b166, z162; the second bug of this kind in this body, the first was `fn_8009F260`). With the zero the effect asked
+  `fn_80097990` for model slot 0 instead of the target's.
+* `_unresolved` of b072: `rand` followed by `rand`; `rand` takes no argument, so it is not a bug (our code consumes the first
+  result in r3 before the second call).
+
+The same scan for f1 (float results) reports only calls whose float register is not an argument (`fn_800A99F4` takes an `s32`,
+`PSVECMag` a pointer, `fn_8009FAD4` ints), so nothing. Neither scan can see a result that the original first moves to another
+register and passes later (that is an ordinary variable in C).
+
+### Scan 2: stack scratch against the original frame (`run7/scan_frames.py`, `port/tools/effect_views.py`)
+
+* `effect_views.py` was run over all 233 modules (not only the complete ones: wrappers for the incomplete modules were made by
+  hand, `#include "effect/<m>.c"` with the three entry points renamed, which is all `-fsyntax-only` needs): 746 views, 0
+  disagreeing, 0 effect structs whose x64 layout differs from the console, and 7 views bigger than the stack object they
+  look at, all of them the known harmless `fx_fn_update` case (`FxFnScratch` 0x2088, of which 0x1000 is padding, over
+  `FxFnUpdScratch` 0x14E4). It ran again after the last body of this run.
+* `scan_frames.py` compares `stwu r1, -N` of every function with C against the original and lists the address-taken stack
+  objects. 158 function bodies have a smaller frame than the original: by 16 (about 95), 32 (45), 48 (15) or 64 bytes (1), all of them
+  draws and places with the unexplained holes between the prim and the points (see the fourth run) and unused int-to-float
+  temporaries; none passes a scratch struct to a view larger than the scratch. Only two frames above 0x300 are smaller
+  (`fx_wave_rings16_draw` by 16, `fx_bolts_step` by 32); both have plain locals only (no scratch cast to a view) and their biggest object has
+  the same size. The two scratch bugs of last time (`fx_fn_update`, `fx_beam_step`) show up in this list if the fix is undone.
+
+### New bodies and what they taught
+
+* **`patch_init.py` patched repeated stores wrongly** (`w->k70 = 3.0f; w->k70 = 2.0f;` became two stores of the first value, because the
+  m2c draft keeps the first store of an offset only). Fixed in the tool: stores of the same offset are patched occurrence by
+  occurrence. It showed as a missing `lfs` (one word short) in the gate and as a wrong value in `equiv_check`; check a patched
+  init with `bag.py` before trusting it.
+* **Funnel family, b162/b163/b181/b182.** The inits are patches of the b000 ones (`fx_fn_init1_p3..p6` and `fx_fn_init2_p3/p4`
+  exact or one word off), the restart init (`init2b`) needs hand work: the m2c draft shows when a constant is shared with a store
+  (`base = 128.0f; w->k2cc = base; r = base + 40.0f * g`, b162's `fx_fn_init2c`, 128.0f loaded once) and when it is not (b163's
+  `fx_fn_init2d`, `w->k2cc = 80.0f` and `r = 128.0f + 40.0f * g`), and the textured init of b181/b182 uses 400/500/200
+  (`fx_fn_init2e`, `fx_fn_init2e_p1` with the shared base again). Everything is exact in instructions except the stale return
+  value of `init2b` (`mr r3, r30`, a register the function does not set; the result is not used; one word).
+  `funnel/fn_unresolved.inc` takes `FNU_SND`, `FNU_T1..T9`, `FNU_END` and the three init names; the defaults are b000's, so
+  b000/b172/b173 are unchanged.
+* **Eight-chain family, b006/b013.** `ring/fx_chain8_init.inc` (also defines `FxChain8Top`, 0x216C bytes) and `fx_chain8_step.inc`. The
+  step is exact in instructions (the constant compares are written `0x8000 <= x`, the light colour assigns `col.b` before `col.a`, the
+  prog2/prog3 sums are `a + (step * tick + rate)`; `run7/tryvar.py` finds such spellings in a few minutes); the init is one `mr`/`li` away. The
+  step needs forward declarations of the suffixed view tags of the retargeted draws (`struct FxChainWork_fxchainplacer4;` and a
+  prototype) because it comes before them in the module; the scratch is `u8 sc[0x2E68]` (frame 0x2EA0). The retargeted draws still
+  have 4 chains in their `from[4]`/`prog[4][8]` views while the module has 8: the loops use `w->count`, so only the declared dimension is
+  wrong (the machine code is right, `effect_views` does not look at array extents). `chain_unresolved.inc` got `CH_TOP`; b013's
+  `_unresolved` is b003's three-attachment-point macro block with b013's constants (2 words short, like b003).
+* **b143.** `fx_cones_step` (`FxCone`, 0x34 bytes). The module is complete and `data_check` is clean (76 objects). The spawn schedule of
+  `_unresolved` follows b155's layout (`fx_find_free_*`, `fx_light_step`). Points of interest: the original writes the velocity of the
+  burst debris into `debris[0..1]` (the loop counter, not the slot); kept. `fr = w->frame` as a local makes the 0x17/0x29 case reuse
+  the switch value; indexed stores (`w->beams[slot].x`, not a pointer) match the original; `static const GfxUV` per quad and block
+  are read in place.
+* **`fx_prisms_step`** (b097 and b138, `FxPrism` 0x2C bytes): a four-sided beam; the ten points live in one struct (`FxPrismPts`) because
+  the loops walk from the 5 start points into the 5 end points; the pointer `pp` is kept across both loops. One `mr` extra, size equal.
+* **`fx_motes128f_place_n1`**: `retarget.py` stops with "overlap" when two fields move in opposite directions (src at 0x78 and dst at
+  0x54 instead of 0x20 and 0x2C); a hand-edited copy of the type is 9 words from exact (bag 0). z149 got it through the shared class.
+
+### Tools of this run (`build/cw/worker_tools/effect_modules/run7/`, copies in the main checkout)
+
+`scan_r3.py`, `scan_frames.py`, `pi2.py` (patch_init plus text substitutions plus gate plus commit), `copybody.py` (copy a body with text
+substitutions and register it), `tryvar.py` (try text variants against the sequence/bag diff and keep the best), `bag.py` (multiset
+difference of the instruction streams), `near_unres.py` (nearest covered body for every missing one), `fnu_apply.py`, `addunres.py`
+(append an `_unresolved` text to a module source), and the fixed `patch_init.py` in the folder above. The batch found no further
+sibling: `retarget b031 fx_motes128f_place z097 ...` failed the dimension solver and was done by hand, the other candidates of
+`near_unres.py` are below 0.77 similarity.
+
+### Left for the next run
+
+b097/b138: `_unresolved` 0xCA8 and 0xD58 (b097 has a spline, a burst, camera shake calls and eleven pools; b138 is the five-pool version);
+b053/b069: `fn_180_3E5C` (0x9CC) and the 0x106C/0xA48 `_unresolved`; b070/b160 (`fn_197_3730`/`fn_229_638C` 0x54C is 0.68 similar to
+`fx_coils_step`); z098 (`fn_166_1208` 0x604, `_unresolved` 0x11D8); z097/z149 (four shared draws 0x64C, 0x570, 0x49C, 0x3BC, one own
+0x5F8/0x610 body and an `_unresolved` of 0x350 each); z276/z278 (seven bodies, all shared by both).
