@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3BC fn_103_3BC (size 0x4E8) */
+#include "effect/lib/rite/fx_rite_init_p2.inc" /* @text 0x3BC */
 /* @text 0x8A4 fn_103_8A4 (size 0x1F8) */
 
 #define FXTI_NAME fn_103_8A4
