@@ -162,7 +162,7 @@ static s32 fx_rite_init(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
         w->ch6[j] = 0xFF;
         w->amax_h[j] = 0x80;
     }
-    w->kh0 = 100.0f;
+    w->kh0 = 64.0f;
     w->kh1 = 3.0f;
     w->ph_h = 0x555;
     w->rate_h = 0x400;

@@ -10,7 +10,6 @@ static s32 fx_rite_init_p2(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
 {
     s32 ret;
     s32 i;
-    s32 j;
 
     w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
     w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
@@ -137,11 +136,11 @@ static s32 fx_rite_init_p2(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
             w->wb_w[i] = w->wbmax_w * w->size;
         }
         w->cw[0][i] = 0x70;
-        w->cw[1][i] = 0x70;
-        w->cw[2][i] = 0x80;
+        w->cw[1][i] = 0x80;
+        w->cw[2][i] = 0x70;
         w->cw[3][i] = 0;
-        w->cw[4][i] = 0x40;
-        w->cw[5][i] = 0xFF;
+        w->cw[4][i] = 0xFF;
+        w->cw[5][i] = 0;
     }
     w->amax_w_max = 0xFF;
     w->amax_w = w->amax_w_max;
@@ -153,16 +152,46 @@ static s32 fx_rite_init_p2(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     w->s178[3] = 0;
     w->s178[4] = 0x20;
     w->s178[5] = 0x20;
-    for (j = 0; j < 5; j++) {
-        w->prog_h[j] = 0;
-        w->ch1[j] = 0x50;
-        w->ch2[j] = 0x60;
-        w->ch3[j] = 0x80;
-        w->ch4[j] = 0;
-        w->ch5[j] = 0x10;
-        w->ch6[j] = 0xFF;
-        w->amax_h[j] = 0x80;
-    }
+    w->prog_h[0] = 0;
+    w->ch1[0] = 0x60;
+    w->ch2[0] = 0x80;
+    w->ch3[0] = 0x60;
+    w->ch4[0] = 0;
+    w->ch5[0] = 0xFF;
+    w->ch6[0] = 0;
+    w->amax_h[0] = 0x80;
+    w->prog_h[1] = 0;
+    w->ch1[1] = 0x60;
+    w->ch2[1] = 0x80;
+    w->ch3[1] = 0x60;
+    w->ch4[1] = 0;
+    w->ch5[1] = 0xFF;
+    w->ch6[1] = 0;
+    w->amax_h[1] = 0x80;
+    w->prog_h[2] = 0;
+    w->ch1[2] = 0x60;
+    w->ch2[2] = 0x80;
+    w->ch3[2] = 0x60;
+    w->ch4[2] = 0;
+    w->ch5[2] = 0xFF;
+    w->ch6[2] = 0;
+    w->amax_h[2] = 0x80;
+    w->prog_h[3] = 0;
+    w->ch1[3] = 0x60;
+    w->ch2[3] = 0x80;
+    w->ch3[3] = 0x60;
+    w->ch4[3] = 0;
+    w->ch5[3] = 0xFF;
+    w->ch6[3] = 0;
+    w->amax_h[3] = 0x80;
+    w->prog_h[4] = 0;
+    w->ch1[4] = 0x60;
+    w->ch2[4] = 0x80;
+    w->ch3[4] = 0x60;
+    w->ch4[4] = 0;
+    w->ch5[4] = 0xFF;
+    w->ch6[4] = 0;
+    w->amax_h[4] = 0x80;
     w->kh0 = 32.0f;
     w->kh1 = 1.0f;
     w->ph_h = 0x555;
