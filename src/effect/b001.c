@@ -11,7 +11,7 @@
 
 #include "effect/lib/init/fx_dual128_init_p12.inc" /* @text 0x3D8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x74C */
-/* @text 0x9AC fn_52_9AC (size 0xA58) */
+#include "effect/lib/ring/fx_chain_init.inc" /* @text 0x9AC */
 /* @text 0x1404 fn_52_1404 (size 0x738) */
 #include "effect/lib/ring/fx_chain_place.inc" /* @text 0x1B3C */
 #include "effect/lib/ring/fx_chain_draw.inc" /* @text 0x1DFC */
