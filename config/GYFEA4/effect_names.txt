@@ -493,3 +493,4 @@ b141 fn_141_1918 fx_orbs256_draw_n3 orb/fx_orbs256_draw_n3.inc
 z111 fn_28_1E98 fx_orbs256_draw_n4 orb/fx_orbs256_draw_n4.inc
 z061 fn_18_3004 fx_wave_fields_r1 wave/fx_wave_fields_r1.inc
 z061 fn_18_3608 fx_wave_helices_r1 wave/fx_wave_helices_r1.inc
+z061 fn_18_3D5C fx_wave_table_draw_r1 wave/fx_wave_table_draw_r1.inc
