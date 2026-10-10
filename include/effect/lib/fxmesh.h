@@ -428,4 +428,66 @@ typedef struct FxScrMeshTop {
     /* 0x3E18 */ u8 c3e18[4];
 } FxScrMeshTop;
 
+/*
+ * Work area of the b073 family's ribbon-ring effect (b073, b146; src/effect/lib/rib): built by the init, advanced
+ * by fx_rib_step and read by the parts it places and draws (they see it through their own types).
+ */
+typedef struct FxRibTop {
+    /* 0x0000 */ GameTexBuf* tex[5];
+    /* 0x0014 */ Vec src;
+    /* 0x0020 */ Vec dst;
+    /* 0x002C */ Vec dir;
+    /* 0x0038 */ s32 k38;
+    /* 0x003C */ s32 tick;
+    /* 0x0040 */ s32 stage;
+    /* 0x0044 */ s32 k44;
+    /* 0x0048 */ s32 k48;
+    /* 0x004C */ f32 k4c;
+    /* 0x0050 */ f32 k50;
+    /* 0x0054 */ s32 prog[32];
+    /* 0x00D4 */ s32 rate;
+    /* 0x00D8 */ f32 kd8;
+    /* 0x00DC */ f32 kdc;
+    /* 0x00E0 */ f32 ke0;
+    /* 0x00E4 */ f32 ke4;
+    /* 0x00E8 */ f32 ke8;
+    /* 0x00EC */ f32 kec;
+    /* 0x00F0 */ f32 kf0;
+    /* 0x00F4 */ f32 kf4;
+    /* 0x00F8 */ u8 col[12];
+    /* 0x0104 */ Vec posd[256];
+    /* 0x0D04 */ s32 progd[256];
+    /* 0x1104 */ s16 lapd[256];
+    /* 0x1304 */ f32 k1304;
+    /* 0x1308 */ s32 rate_d;
+    /* 0x130C */ s32 step_d;
+    /* 0x1310 */ s32 k1310;
+    /* 0x1314 */ s32 k1314;
+    /* 0x1318 */ f32 k1318;
+    /* 0x131C */ f32 k131c;
+    /* 0x1320 */ f32 k1320;
+    /* 0x1324 */ f32 k1324;
+    /* 0x1328 */ u8 c1328[4];
+    /* 0x132C */ f32 k132c;
+    /* 0x1330 */ f32 k1330;
+    /* 0x1334 */ s16 h1334[4];
+    /* 0x133C */ u8 pad133c[0x16FC - 0x133C];
+    /* 0x16FC */ s32 proge[80];
+    /* 0x183C */ s16 lape[80];
+    /* 0x18DC */ s32 k18dc;
+    /* 0x18E0 */ s32 k18e0;
+    /* 0x18E4 */ s32 k18e4;
+    /* 0x18E8 */ s32 k18e8;
+    /* 0x18EC */ f32 k18ec;
+    /* 0x18F0 */ f32 k18f0;
+    /* 0x18F4 */ f32 k18f4;
+    /* 0x18F8 */ f32 k18f8;
+    /* 0x18FC */ u8 c18fc[8];
+    /* 0x1904 */ s32 phase;
+    /* 0x1908 */ s32 k1908;
+    /* 0x190C */ s32 k190c;
+    /* 0x1910 */ s32 k1910;
+    /* 0x1914 */ u8 c1914[3];
+} FxRibTop;
+
 #endif /* EFFECT_LIB_FXMESH_H */
