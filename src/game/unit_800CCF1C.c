@@ -30,7 +30,11 @@
 int fn_8009C110(int which);                      /* unit_8009C110.c: scene getter (1: current scene) */
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);   /* gxstate.c: copies words */
 
+#ifdef TARGET_PC
+TitleState lbl_801D108C; /* not static on PC: the mouse selects the menu item under the pointer (port/src/port_mouse_game.c, port/docs/mouse.md) */
+#else
 static TitleState lbl_801D108C;
+#endif
 static s32 lbl_801D1088;
 static s32 lbl_801D1084;
 static u8* lbl_801D1080;
