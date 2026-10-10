@@ -23,7 +23,7 @@
  * turn.
  */
 typedef struct B119Fx {
-    /* 0x000 */ void* tex[3];                  /* images: tex[0] trail, tex[1] ring, tex[2] unused here */
+    /* 0x000 */ GameTexBuf* tex[3];                /* images: tex[0] trail, tex[1] ring, tex[2] unused here */
     /* 0x00C */ Vec joint[8];                  /* attachment points of the source model, refreshed every frame */
     /* 0x06C */ Vec end;                       /* end of the path (work.b) */
     /* 0x078 */ u8 pad_78[0x18];
@@ -235,9 +235,9 @@ static int fn_122_3A0(B119Work* w, int cmd, B119Fx* fx)
     int i;
     int result;
 
-    fx->tex[0] = fn_8008FC84(4, 0, 0x29);
-    fx->tex[1] = fn_8008FC84(4, 0, 0x2D);
-    fx->tex[2] = fn_8008FC84(4, 0, 1);
+    fx->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x29);
+    fx->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+    fx->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
     if (fx->tex[0] != NULL && fx->tex[1] != NULL && fx->tex[2] != NULL) {
         result = 0;
     } else {

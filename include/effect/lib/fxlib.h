@@ -35,6 +35,17 @@
 #include <game/unit_800A99F4.h>
 #include <game/math.h>
 
+/*
+ * PC: a pointer member of an effect struct stays 4 bytes wide, so that every view of a work area has the console's
+ * layout (port/docs/effects.md, "Layout"; texture pointers get the same from port/include/port_effect_prelude.h).
+ * The pointees are in the work area, which the port keeps in the low 4 GB. Nothing on the console.
+ */
+#ifdef TARGET_PC
+#define FX_P32 __ptr32 __uptr
+#else
+#define FX_P32
+#endif
+
 /* fabs is the compiler intrinsic (fabs instruction); the PC prelude defines __fabs. */
 double __fabs(double);
 
@@ -400,7 +411,7 @@ typedef struct FxStrip {
     /* 0x09 */ u8 seed;  /* start index into the segment table */
     /* 0x0A */ u8 pad_a;
     /* 0x0B */ u8 variant; /* 0 = whole texture, 1..14 = atlas cell */
-    /* 0x0C */ u8* table;  /* 6 bytes per segment */
+    /* 0x0C */ u8* FX_P32 table;  /* 6 bytes per segment */
     /* 0x10 */ f32 scale_a;
     /* 0x14 */ f32 scale_b;
     /* 0x18 */ f32 half;
@@ -421,7 +432,7 @@ typedef struct FxBeam {
     /* 0x0D */ u8 seed;     /* start index into the table */
     /* 0x0E */ u8 grow_end; /* the beam stops growing when life drops to this */
     /* 0x0F */ u8 pad_f;
-    /* 0x10 */ u8* table;
+    /* 0x10 */ u8* FX_P32 table;
     /* 0x14 */ f32 zscale;  /* 0 = none */
     /* 0x18 */ f32 scale;
     /* 0x1C */ f32 half;    /* half width of the triangles */
@@ -504,7 +515,7 @@ typedef struct FxStreak {
     /* 0x11 */ u8 nseg;
     /* 0x12 */ u8 seed;    /* start index into the table (in bytes) */
     /* 0x13 */ u8 grow_end;
-    /* 0x14 */ u8* table;  /* 6 bytes per step */
+    /* 0x14 */ u8* FX_P32 table;  /* 6 bytes per step */
     /* 0x18 */ f32 scale;
     /* 0x1C */ f32 pad1c;
     /* 0x20 */ f32 half;   /* half width of the crosses */
@@ -696,7 +707,7 @@ typedef struct FxRibbon2 {
     /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x01: draw every quad twice */
     /* 0x04 */ GameTexBuf* tex;
-    /* 0x08 */ FxHist* hist; /* shared history table (read from the first entry only) */
+    /* 0x08 */ FxHist* FX_P32 hist; /* shared history table (read from the first entry only) */
     /* 0x0C */ s16 ring[2][9]; /* history indices of side A and B, newest first, -1 = none */
     /* 0x30 */ u8 hist_count;
     /* 0x31 */ u8 n;           /* ring length */
@@ -728,7 +739,7 @@ typedef struct FxTail {
     /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x01 five-byte steps, 0x02 screen-copy flag, 0x04 texture mode 2, 0x40 no fade */
     /* 0x04 */ GameTexBuf* tex;
-    /* 0x08 */ u8* table;
+    /* 0x08 */ u8* FX_P32 table;
     /* 0x0C */ GXColor color_a; /* first three vertices */
     /* 0x10 */ GXColor color_b; /* fourth vertex */
     /* 0x14 */ u8 nseg;
@@ -750,7 +761,7 @@ typedef struct FxTail2 {
     /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x01 raise small z offsets, 0x02 screen-copy flag, 0x04 texture mode 2, 0x40 no fade */
     /* 0x04 */ GameTexBuf* tex;
-    /* 0x08 */ u8* table;
+    /* 0x08 */ u8* FX_P32 table;
     /* 0x0C */ GXColor color_a; /* first three vertices */
     /* 0x10 */ GXColor color_b; /* fourth vertex */
     /* 0x14 */ u8 nseg;
@@ -908,8 +919,8 @@ typedef struct FxTailGen {
     /* 0x01 */ u8 delay;
     /* 0x02 */ u8 pad2[2];
     /* 0x04 */ FxTail2 proto;
-    /* 0x44 */ FxTail2* tails;
-    /* 0x48 */ FxHist* hist;
+    /* 0x44 */ FxTail2* FX_P32 tails;
+    /* 0x48 */ FxHist* FX_P32 hist;
     /* 0x4C */ s16 ring[9];   /* history indices of the last n points, newest first, -1 = none */
     /* 0x5E */ u8 hist_count; /* size of the history table */
     /* 0x5F */ u8 tail_count; /* size of the tail pool */
