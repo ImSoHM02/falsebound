@@ -70,7 +70,7 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->f494 = 1.05f;
     for (u = 0; u < 16; u++) {
         w->prog4[u] = ((s32)(u * -0x4000)) / 16;
-        w->f56c[u] = 10.0f;
+        w->f56c[u] = 16.0f;
         w->lap4[u] = 0;
     }
     w->rate4 = 0x500;

@@ -12,7 +12,7 @@ static s32 fx_beam_init_p2(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
 
     w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
     w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
+    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x41);
     w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
         ret = 0;
@@ -70,7 +70,7 @@ static s32 fx_beam_init_p2(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->f494 = 1.05f;
     for (u = 0; u < 16; u++) {
         w->prog4[u] = ((s32)(u * -0x4000)) / 16;
-        w->f56c[u] = 10.0f;
+        w->f56c[u] = 5.0f;
         w->lap4[u] = 0;
     }
     w->rate4 = 0x500;
