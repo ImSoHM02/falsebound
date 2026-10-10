@@ -507,3 +507,4 @@ b042 fn_90_3E0 fx_grid_init_p2 init/fx_grid_init_p2.inc
 b043 fn_91_3B4 fx_grid_init_p3 init/fx_grid_init_p3.inc
 b139 fn_139_404 fx_grid_init_p4 init/fx_grid_init_p4.inc
 b121 fn_123_39C fx_rite_init rite/fx_rite_init.inc
+b046 fn_93_39C fx_rite_init_p1 rite/fx_rite_init_p1.inc
