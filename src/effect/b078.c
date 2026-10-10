@@ -9,8 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3C8 fn_96_3C8 (size 0x8B4) */
-/* @text 0xC7C fn_96_C7C (size 0x814) */
+#include "effect/lib/funnel/fx_fn_init2.inc" /* @text 0x3C8 */
+#include "effect/lib/funnel/fx_fn_init2b.inc" /* @text 0xC7C */
 /* @text 0x1490 fn_96_1490 (size 0x858) */
 /* @text 0x1CE8 fn_96_1CE8 (size 0xA6C) */
 /* @text 0x2754 fn_96_2754 (size 0x3B0) */
