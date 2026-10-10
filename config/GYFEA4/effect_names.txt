@@ -552,3 +552,4 @@ b182 fn_164_1550 fx_fn_init1_p6 funnel/fx_fn_init1_p6.inc
 b162 fn_153_D20 fx_fn_init2c funnel/fx_fn_init2c.inc
 b163 fn_154_D20 fx_fn_init2d funnel/fx_fn_init2d.inc
 b182 fn_164_440 fx_fn_init2e funnel/fx_fn_init2e.inc
+b181 fn_163_440 fx_fn_init2e_p1 funnel/fx_fn_init2e_p1.inc
