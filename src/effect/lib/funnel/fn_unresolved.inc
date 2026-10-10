@@ -1,4 +1,29 @@
 /*
+ * Parameters (all optional, the defaults are b000's): FNU_SND the sound/effect id of the first end point, FNU_T1..FNU_T9 the
+ * frames of the stage steps, FNU_END the last frame, FNU_INIT1/FNU_INIT2/FNU_INIT2B the init bodies of the module.
+ */
+#ifndef FNU_SND
+#define FNU_SND 0x56
+#endif
+#ifndef FNU_T1
+#define FNU_T1 0x14
+#define FNU_T2 0x1E
+#define FNU_T3 0x31
+#define FNU_T4 0x37
+#define FNU_T5 0x6E
+#define FNU_T6 0x78
+#define FNU_T7 0x82
+#define FNU_T8 0x8C
+#define FNU_T9 0x91
+#define FNU_END 0xB4
+#endif
+#ifndef FNU_INIT1
+#define FNU_INIT1 fx_fn_init1
+#define FNU_INIT2 fx_fn_init2
+#define FNU_INIT2B fx_fn_init2b
+#endif
+
+/*
  * The effect function of the funnel modules b000, b172 and b173: the controller with the two end points, the
  * first part of the effect (fx_fn_update, work area at +0x30C) and the second part (fx_fn_update2, +0x4C8). The
  * start runs the first init and, when it succeeds, the second one. Each frame takes both end points, advances the
@@ -32,11 +57,11 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
         w->ctl.rz = 0;
         a = fn_800A8684();
         b = fn_800A86A4();
-        fn_800ACEB0(a, 0, 0x56);
+        fn_800ACEB0(a, 0, FNU_SND);
         fn_800ACEB0(b, 0, 1);
-        ret = fx_fn_init1(&w->ctl, cmd, (FxFnInit1Work*)t1);
+        ret = FNU_INIT1(&w->ctl, cmd, (FxFnInit1Work*)t1);
         if (ret == 0) {
-            return fx_fn_init2(&w->ctl, cmd, (FxFnInit2Work*)t2);
+            return FNU_INIT2(&w->ctl, cmd, (FxFnInit2Work*)t2);
         }
         return ret;
     }
@@ -63,32 +88,32 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
     if (w->ctl.frame >= 0) {
         fx_fn_update2(&w->ctl, cmd, t2);
     }
-    if (w->ctl.frame >= 0x14 && t2->stage < 1) {
+    if (w->ctl.frame >= FNU_T1 && t2->stage < 1) {
         t2->stage = 1;
     }
-    if (w->ctl.frame >= 0x1E && t1->stage < 2) {
+    if (w->ctl.frame >= FNU_T2 && t1->stage < 2) {
         t1->stage = 2;
     }
-    if (w->ctl.frame >= 0x31 && t1->stage < 4) {
+    if (w->ctl.frame >= FNU_T3 && t1->stage < 4) {
         t1->stage = 4;
     }
-    if (w->ctl.frame >= 0x37 && t2->stage < 2) {
-        fx_fn_init2b(&w->ctl, cmd, (FxFnInit2Work*)t2);
+    if (w->ctl.frame >= FNU_T4 && t2->stage < 2) {
+        FNU_INIT2B(&w->ctl, cmd, (FxFnInit2Work*)t2);
         t2->stage = 2;
     }
-    if (w->ctl.frame >= 0x6E && t1->stage < 0xFFFD) {
+    if (w->ctl.frame >= FNU_T5 && t1->stage < 0xFFFD) {
         t1->stage = 0xFFFD;
     }
-    if (w->ctl.frame >= 0x78 && t1->stage < 0xFFFE) {
+    if (w->ctl.frame >= FNU_T6 && t1->stage < 0xFFFE) {
         t1->stage = 0xFFFE;
     }
-    if (w->ctl.frame >= 0x82 && t1->stage < 0xFFFF) {
+    if (w->ctl.frame >= FNU_T7 && t1->stage < 0xFFFF) {
         t1->stage = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x8C && t2->stage < 0xFFFF) {
+    if (w->ctl.frame >= FNU_T8 && t2->stage < 0xFFFF) {
         t2->stage = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x91) {
+    if (w->ctl.frame >= FNU_T9) {
         w->ctl.running = 0;
     }
     if (t1->stage == 0x10000) {
@@ -96,7 +121,7 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
-    if (w->ctl.frame > 0xB4) {
+    if (w->ctl.frame > FNU_END) {
         return 5;
     }
     if (w->ctl.running != 0) {

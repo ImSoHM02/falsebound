@@ -39,3 +39,20 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x410) */
+
+#define FNU_SND 0xE
+#define FNU_T1 0x46
+#define FNU_T2 0x50
+#define FNU_T3 0x64
+#define FNU_T4 0x69
+#define FNU_T5 0xAA
+#define FNU_T6 0xB4
+#define FNU_T7 0xBE
+#define FNU_T8 0xC8
+#define FNU_T9 0xDC
+#define FNU_END 0xF0
+#define FNU_INIT1 fx_fn_init1_p5
+#define FNU_INIT2 fx_fn_init2e_p1
+#define FNU_INIT2B fx_fn_init2d_p1
+
+#include "effect/lib/funnel/fn_unresolved.inc"
