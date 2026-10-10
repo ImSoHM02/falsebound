@@ -22,3 +22,13 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x31C) */
+
+#define GM_GRID_INIT fx_grid_init_p6
+#define GM_MOTES_INIT fx_motes256_init_p1
+#define GM_INIT_RUNNING
+#define GM_TEX 4
+#define GM_MSTEP if (w->ctl.done == 0) { fx_motes256_step(&w->ctl, cmd, (FxMotes256bWork*)m); }
+#define GM_MEND if (w->ctl.frame >= 0x14 && m->w1210 < 0xFFFF) { m->w1210 = 0xFFFF; }
+#define GM_SWITCH if (w->ctl.frame >= 0x23) { w->ctl.done = 1; }
+#define GM_G_END 0x64
+#include "effect/lib/grid/gm_unresolved.inc"
