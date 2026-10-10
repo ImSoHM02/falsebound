@@ -29,3 +29,21 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x4C8) */
+
+#define BM_INIT fx_beam_init_p1
+#define BM_STEP fx_beam_step
+#define BM_START 0xA
+#define BM_LOCALS Vec q3; Vec q2; Vec q1; Vec q0;
+#define BM_TEXS fn_800ACEB0(t0, 0, 0x2B); fn_800ACEB0(t0, 1, 0x27); fn_800ACEB0(t0, 2, 0x2D); fn_800ACEB0(t0, 3, 0x2A);
+#define BM_SRCSUB     fn_800ACE40(t0, 0, &w->ctl.src);     fn_800ACE40(t1, 0, &w->ctl.p2);     fn_800ACE40(t0, 0, &q0);     fn_800ACE40(t0, 1, &q1);     fn_800ACE40(t0, 2, &q2);     fn_800ACE40(t0, 3, &q3);     PSVECAdd(&q0, &q1, &q1);     PSVECAdd(&q2, &q3, &q3);     PSVECAdd(&q1, &q3, &q0);     q0.x = q0.x * 0.25f;     q0.y = q0.y * 0.25f;     q0.z = q0.z * 0.25f;     w->ctl.src = q0;     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+#define BM_POS b->p24c = w->ctl.src;
+#define BM_STAGES \
+    if (w->ctl.frame >= 0xA && b->stage < 1) { b->stage = 1; } \
+    if (w->ctl.frame >= 0xF && b->stage < 2) { b->stage = 2; } \
+    if (w->ctl.frame >= 0x32 && b->stage < 3) { b->stage = 3; } \
+    if (w->ctl.frame >= 0x37 && b->stage < 4) { b->stage = 4; } \
+    if (w->ctl.frame >= 0x44 && b->stage < 5) { b->stage = 5; } \
+    if (w->ctl.frame >= 0x52 && b->stage < 0xFFFE) { b->stage = 0xFFFE; } \
+    if (w->ctl.frame >= 0x5A && b->stage < 0xFFFF) { b->stage = 0xFFFF; } \
+    if (w->ctl.frame >= 0x6E && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
+#include "effect/lib/funnel/beam_unresolved.inc"

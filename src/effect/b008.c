@@ -40,7 +40,7 @@
     w->ctl.src.x = w->ctl.src.x * 0.5f; \
     w->ctl.src.y = w->ctl.src.y * 0.5f; \
     w->ctl.src.z = w->ctl.src.z * 0.5f; \
-    fn_800ACE40(t0, 2, (Vec*)((u8*)b + 0x24C));
+    fn_800ACE40(t0, 2, &b->p24c);
 #define BM_STAGES \
     if (w->ctl.frame >= 0 && b->stage < 1) { b->stage = 1; } \
     if (w->ctl.frame >= 0x41 && b->stage < 3) { b->stage = 3; } \

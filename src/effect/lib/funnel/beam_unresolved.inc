@@ -4,7 +4,8 @@
  * step), BM_TEXS (the statements that ask for the model textures, with t0 the first target and t1 the second),
  * BM_POS (the statements that find the source point once the destination is known; the beam starts at the middle
  * of two attachment points of the first target and keeps a third one in the work area) and BM_STAGES (the
- * statements that advance the stage with the frame), optionally BM_START (the first frame of the step, 0). Each module's constants differ, the code is the same.
+ * statements that advance the stage with the frame), optionally BM_START (the first frame of the step, 0), BM_SRCSUB
+ * (the statements that find both end points and their difference) and BM_INIT_LAST (the start runs the init last). Each module's constants differ, the code is the same.
  */
 typedef struct FxBmWork {
     /* 0x000 */ FxWaveCtl ctl;
@@ -14,6 +15,9 @@ typedef struct FxBmWork {
 
 #ifndef BM_START
 #define BM_START 0
+#endif
+#ifndef BM_SRCSUB
+#define BM_SRCSUB     fn_800ACE40(t0, 0, &w->ctl.src);     fn_800ACE40(t1, 0, &w->ctl.p2);     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
 #endif
 
 s32 _unresolved(FxBmWork* w, s32 cmd)
@@ -26,6 +30,23 @@ s32 _unresolved(FxBmWork* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
+#ifdef BM_INIT_LAST
+        w->ctl.done = 0;
+        w->ctl.running = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        t0 = fn_800A8684();
+        t1 = fn_800A86A4();
+        BM_TEXS
+        fn_800ACEB0(t1, 0, 1);
+        return BM_INIT(&w->ctl, cmd, b);
+#endif
         ret = BM_INIT(&w->ctl, cmd, b);
         if (ret == 0) {
             w->ctl.done = 0;
@@ -51,9 +72,7 @@ s32 _unresolved(FxBmWork* w, s32 cmd)
     fn_800930D8(w->ctl.base);
     t0 = fn_800A8684();
     t1 = fn_800A86A4();
-    fn_800ACE40(t0, 0, &w->ctl.src);
-    fn_800ACE40(t1, 0, &w->ctl.p2);
-    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    BM_SRCSUB
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
         w->ctl.dst = w->ctl.p2;

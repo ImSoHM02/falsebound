@@ -235,7 +235,7 @@ typedef struct FxBeamTop {
     /* 0x240 */ f32 f240;
     /* 0x244 */ f32 f244;
     /* 0x248 */ u8 c248[4];
-    /* 0x24C */ u8 pad24c[0x258 - 0x24C];
+    /* 0x24C */ Vec p24c;
     /* 0x258 */ s32 prog1[64];
     /* 0x358 */ s32 lap1[64];
     /* 0x458 */ s32 rate1;
