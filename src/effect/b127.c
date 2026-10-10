@@ -29,3 +29,52 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 /* @text 0x38 _unresolved (size 0x53C) */
+
+#define CH_INIT fx_chain_init_p2
+#define CH_ORB_INIT fx_dual128_init_p7
+#define CH_STEP fx_chain_step_p1
+#define CH_TEX 0x19
+#define CH_INIT_PRE fn_800943E8(0, &c->cam[0]); fn_80094298(0, &c->cam[1]);
+#define CH_POS w->ctl.src.y = w->ctl.src.y - 2.0f; \
+    if (w->ctl.src.z < 0.0f) { \
+        w->ctl.src.x = w->ctl.src.x - 2.0f; \
+    } else { \
+        w->ctl.src.x = w->ctl.src.x + 2.0f; \
+    }
+#define CH_AFTER_STEP fn_8009E1C4(1);
+#define CH_O_START 0xA
+#define CH_C_START 0x32
+#define CH_O_END 0x50
+#define CH_ON 0x64
+#define CH_S5 0x74
+#define CH_SA 0x82
+#define CH_SB 0x96
+#define CH_END 0x12C
+#define CH_DONE_ELSE else { \
+        s32 f = w->ctl.frame; \
+        f32 t; \
+        f32 amp; \
+        f32 s2; \
+        f32 zero = 0.0f; \
+        if (f >= 0x76 && f < 0x9B) { \
+            fn_800A99F4(f << 13); \
+            s2 = fn_800A99F4((w->ctl.frame << 14) + 0x4000); \
+            t = 5.0f * (f32)(f - 0x76); \
+            amp = (5.0f - t / 37.0f) * s2; \
+            fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000); \
+            c->cam[2] = c->cam[0]; \
+            c->cam[3] = c->cam[1]; \
+            c->cam[2].y = c->cam[2].y + amp; \
+            c->cam[3].y = c->cam[3].y + amp; \
+            c->cam[2].x = c->cam[2].x + zero; \
+            c->cam[3].x = c->cam[3].x + zero; \
+            c->cam[2].z = c->cam[2].z + zero; \
+            c->cam[3].z = c->cam[3].z + zero; \
+            fn_8009436C(0, &c->cam[2]); \
+            fn_8009421C(0, &c->cam[3]); \
+        } else { \
+            fn_8009436C(0, &c->cam[0]); \
+            fn_8009421C(0, &c->cam[1]); \
+        } \
+    }
+#include "effect/lib/ring/chain_unresolved.inc"

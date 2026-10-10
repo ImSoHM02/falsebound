@@ -8,7 +8,8 @@
  * and 0xFFFF) and CH_END (the frame at which the effect ends). Each module's constants differ, the code is the
  * same. Optional: CH_TEXS (the statements that ask for the model textures, default one call with CH_TEX),
  * CH_LOCALS and CH_POS (extra locals and the statements that move the source point once the direction is
- * derived) and CH_ONS (the statements that start the chains).
+ * derived), CH_ONS (the statements that start the chains), CH_INIT_PRE (statements before the init), CH_AFTER_STEP
+ * (statements after the chain step) and CH_DONE_ELSE (`else { ... }` of the test for the end stage).
  */
 #ifndef CH_TEXS
 #define CH_TEXS fn_800ACEB0(t0, 0, CH_TEX);
@@ -18,6 +19,15 @@
 #endif
 #ifndef CH_POS
 #define CH_POS
+#endif
+#ifndef CH_INIT_PRE
+#define CH_INIT_PRE
+#endif
+#ifndef CH_AFTER_STEP
+#define CH_AFTER_STEP
+#endif
+#ifndef CH_DONE_ELSE
+#define CH_DONE_ELSE
 #endif
 #ifndef CH_ONS
 #define CH_ONS \
@@ -43,6 +53,7 @@ s32 _unresolved(FxChWork* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
+        CH_INIT_PRE
         if (CH_INIT(&w->ctl, cmd, c) == 0) {
             CH_ORB_INIT(&w->ctl, cmd, (void*)o);
         }
@@ -86,6 +97,7 @@ s32 _unresolved(FxChWork* w, s32 cmd)
     if (w->ctl.frame >= CH_C_START && c->stage < 0x10000) {
         CH_STEP(&w->ctl, cmd, c);
     }
+    CH_AFTER_STEP
     if (w->ctl.frame >= CH_O_END && o->mode < 0xFFFF) {
         o->mode = 0xFFFF;
     }
@@ -102,6 +114,7 @@ s32 _unresolved(FxChWork* w, s32 cmd)
     if (c->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
+    CH_DONE_ELSE
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
     if (w->ctl.frame >= CH_END) {

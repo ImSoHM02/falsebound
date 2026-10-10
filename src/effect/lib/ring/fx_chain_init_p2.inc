@@ -8,7 +8,7 @@
  */
 typedef struct FxChainTop {
     /* 0x0000 */ GameTexBuf* tex[6];
-    /* 0x0018 */ u8 pad18[0x48 - 0x18];
+    /* 0x0018 */ Vec cam[4];
     /* 0x0048 */ s32 w48;
     /* 0x004C */ s32 tick;
     /* 0x0050 */ s32 stage;
