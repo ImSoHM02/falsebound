@@ -216,7 +216,7 @@ Each is a property of the shared body, so it shows in every module that includes
 
 - `fx_trails_draw` (`mulli 12` missing, 18 modules): the original computes the second end point as
   `base + (k + 1) * 12` from the base kept on the stack; ours is `psp + 12` (pointer stepped per segment). Same address.
-- `fx_wave_fields`, `fx_wave_helices` (`constant 3 missing`, 10 modules): the original's four-source copy loop keeps a
+- `fx_wave_fields`, `fx_wave_helices` (`constant 3 missing`, 10 modules, plus the `_r1` copies in z061): the original's four-source copy loop keeps a
   dead induction variable stepped by 3 (`addi r9, r9, 3`); nothing reads it. Stores, offsets and strides are the same.
 - `fx_debris_step`, `fx_tails_step`, `fx_tails2_step`, `fx_motes_step`, `fx_strips_step` (`reference missing: str '?}p'`):
   tool artefact. The original copies the texture atlas with a `lwzu` loop from `subi r4, rN, 4` (anchor minus 4, which is
@@ -237,7 +237,7 @@ Each is a property of the shared body, so it shows in every module that includes
 - **`fx_swirl_a/b/c_draw*`** (`constant 14` extra): ours folds `7 + j + 7 + k` into `j + k + 14`; the original adds the two
   variables (`add r7, r27, r26`).
 - **`fx_rite_v_place*`** (`constant 3` missing): the dead induction variable stepped by 3 (see `fx_wave_fields`).
-- **`fx_rite_w_draw*`, `fx_wave_ring_draw`, `fx_wave_helices_draw`, `fx_wave_update`** (field offsets 88/8/28/96, extra float
+- **`fx_rite_w_draw*`, `fx_wave_ring_draw` (and its `_r1`/`_r2` copies in z061/b137), `fx_wave_helices_draw`, `fx_wave_update`** (field offsets 88/8/28/96, extra float
   constants `0.0f/1.0f/4.0f/0.99/3.5`): the offsets are displacements from the pool anchor register (the original
   spills it to the stack and reads the constants through it); the constants are the same values, loaded another way.
 - **`_unresolved` of b114/b140** (`_savegpr_*`/`_restgpr_*` extra): the original saves four registers with `stw`/`lwz`, ours
