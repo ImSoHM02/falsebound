@@ -4,8 +4,19 @@
  * follows it. The module defines GRU_GRID_INIT and GRU_ORB_INIT (its two init bodies), GRU_TEX (the model
  * texture slot asked for), GRU_O_START/GRU_G_START (first frame of the orb and grid steps), GRU_O_END/GRU_G_END
  * (frames at which the orb and grid steps are told to stop) and GRU_END (the frame at which the effect ends).
- * Each module's constants differ, the code is the same.
+ * Each module's constants differ, the code is the same. Optional: GRU_TEXS (the statements that ask for the
+ * model textures, default one call with GRU_TEX), GRU_POS (statements that move the source point after the
+ * direction is derived, default none), GRU_LOCALS (their extra locals, declared before the rest).
  */
+#ifndef GRU_TEXS
+#define GRU_TEXS fn_800ACEB0(t0, 0, GRU_TEX);
+#endif
+#ifndef GRU_POS
+#define GRU_POS
+#endif
+#ifndef GRU_LOCALS
+#define GRU_LOCALS
+#endif
 typedef struct FxGrWork {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
@@ -16,6 +27,7 @@ s32 _unresolved(FxGrWork* w, s32 cmd)
 {
     FxGridInitWork* g = &w->grid;
     FxOrbSet* o = (FxOrbSet*)(g + 1);
+    GRU_LOCALS
     Vec dir;
     s32 t0;
     s32 t1;
@@ -36,7 +48,7 @@ s32 _unresolved(FxGrWork* w, s32 cmd)
         w->ctl.rz = 0;
         t0 = fn_800A8684();
         t1 = fn_800A86A4();
-        fn_800ACEB0(t0, 0, GRU_TEX);
+        GRU_TEXS
         fn_800ACEB0(t1, 0, 1);
         return 0;
     }
@@ -57,6 +69,7 @@ s32 _unresolved(FxGrWork* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    GRU_POS
     if (w->ctl.frame >= GRU_O_START && o->mode < 0x10000) {
         fx_orbs_step((FxOrbView*)w, cmd, o);
     }
