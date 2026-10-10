@@ -526,3 +526,7 @@ b008 fn_59_E3C fx_beam_step funnel/fx_beam_step.inc
 b008 fn_59_6C0 fx_beam_init funnel/fx_beam_init.inc
 b133 fn_134_4F8 fx_beam_init_p1 funnel/fx_beam_init_p1.inc
 b156 fn_150_408 fx_beam_init_p2 funnel/fx_beam_init_p2.inc
+b032 fn_82_44FC fx_scrband_draw scr/fx_scrband_draw.inc
+b032 fn_82_23C8 fx_scrgrid_draw scr/fx_scrgrid_draw.inc
+b032 fn_82_1564 fx_scrmesh_step scr/fx_scrmesh_step.inc
+b032 fn_82_43C fx_scrmesh_init scr/fx_scrmesh_init.inc
