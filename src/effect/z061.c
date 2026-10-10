@@ -19,7 +19,7 @@
 /* @text 0x2538 fn_18_2538 (size 0x470) */
 /* @text 0x29A8 fn_18_29A8 (size 0x22C) */
 /* @text 0x2BD4 fn_18_2BD4 (size 0x430) */
-/* @text 0x3004 fn_18_3004 (size 0x2C8) */
+#include "effect/lib/wave/fx_wave_fields_r1.inc" /* @text 0x3004 */
 /* @text 0x32CC fn_18_32CC (size 0x33C) */
 /* @text 0x3608 fn_18_3608 (size 0x2D8) */
 /* @text 0x38E0 fn_18_38E0 (size 0x368) */
