@@ -523,3 +523,4 @@ b003 fn_54_14DC fx_chain_step_p1 ring/fx_chain_step_p1.inc
 b127 fn_129_15A4 fx_chain_step_p1 ring/fx_chain_step_p1.inc
 b015 fn_65_9A4 fx_motes256_init_p1_n1 init/fx_motes256_init_p1_n1.inc
 z163 fn_35_4330 fx_wave_shape_n1 wave/fx_wave_shape_n1.inc
+b136 fn_137_358 fx_grid_init_p6_n1 init/fx_grid_init_p6_n1.inc
