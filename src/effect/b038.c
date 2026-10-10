@@ -10,7 +10,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/init/fx_grid_init_p5.inc" /* @text 0x324 */
-/* @text 0x8D8 fn_88_8D8 (size 0x218) */
+#include "effect/lib/init/fx_motes256_init.inc" /* @text 0x8D8 */
 #include "effect/lib/grid/fx_grid_step.inc" /* @text 0xAF0 */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1070 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x1400 */
