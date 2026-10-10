@@ -11,7 +11,7 @@
 
 /* @text 0x440 fn_153_440 (size 0x8E0) */
 /* @text 0xD20 fn_153_D20 (size 0x824) */
-/* @text 0x1544 fn_153_1544 (size 0x424) */
+#include "effect/lib/funnel/fx_fn_init1_p3.inc" /* @text 0x1544 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1968 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1B04 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1D98 */
