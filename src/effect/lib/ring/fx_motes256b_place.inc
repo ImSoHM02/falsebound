@@ -5,36 +5,6 @@
  * sin(time left) + 0.2 * k1238 * sin(angle), the alpha rises over the first half of the progress and a flag says
  * that the mote is alive.
  */
-typedef struct FxMotes256bHost {
-    /* 0x00 */ u8 pad0[0x38];
-    /* 0x38 */ Vec src;
-} FxMotes256bHost;
-
-typedef struct FxMotes256bWork {
-    /* 0x0000 */ u8 pad0[0x10];
-    /* 0x0010 */ s32 prog[256];
-    /* 0x0410 */ s16 lap[256];
-    /* 0x0610 */ Vec start[256];
-    /* 0x1210 */ u8 pad1210[8];
-    /* 0x1218 */ s32 k1218;
-    /* 0x121C */ u8 pad121c[0x122C - 0x121C];
-    /* 0x122C */ s32 k122C;
-    /* 0x1230 */ f32 k1230;
-    /* 0x1234 */ f32 k1234;
-    /* 0x1238 */ f32 k1238;
-    /* 0x123C */ f32 k123C;
-    /* 0x1240 */ f32 k1240;
-    /* 0x1244 */ u8 pad1244[3];
-    /* 0x1247 */ u8 amax;
-    /* 0x1248 */ u8 alpha[256];
-} FxMotes256bWork;
-
-typedef struct FxMotes256bScratch {
-    /* 0x0000 */ Vec pts[256];
-    /* 0x0C00 */ f32 size[256];
-    /* 0x1000 */ s32 live[256];
-} FxMotes256bScratch;
-
 static void fx_motes256b_place(FxMotes256bHost* host, FxMotes256bWork* w, FxMotes256bScratch* s)
 {
     s32 c1 = 0;

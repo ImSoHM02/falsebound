@@ -227,7 +227,10 @@ typedef struct FxWaveCtl {
     /* 0x068 */ Vec mid0;
     /* 0x074 */ Vec dst;
     /* 0x080 */ Vec dir0;
-    /* 0x08C */ u8 pad8c[0x20C - 0x8C];
+    /* 0x08C */ Vec v8c;
+    /* 0x098 */ u8 pad98[0x14C - 0x98];
+    /* 0x14C */ Vec v14c;
+    /* 0x158 */ u8 pad158[0x20C - 0x158];
     /* 0x20C */ Vec pos;
     /* 0x218 */ Vec scale;
     /* 0x224 */ s32 rx;

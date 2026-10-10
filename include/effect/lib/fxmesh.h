@@ -175,4 +175,40 @@ typedef struct FxChainScratch {
     /* 0x510 */ u8 col[4][16][3];
 } FxChainScratch;
 
+
+typedef struct FxMotes256bHost {
+    /* 0x00 */ u8 pad0[0x38];
+    /* 0x38 */ Vec src;
+} FxMotes256bHost;
+
+typedef struct FxMotes256bWork {
+    /* 0x0000 */ GameTexBuf* tex;
+    /* 0x0004 */ Vec center;
+    /* 0x0010 */ s32 prog[256];
+    /* 0x0410 */ s16 lap[256];
+    /* 0x0610 */ Vec start[256];
+    /* 0x1210 */ s32 mode;           /* 0xFFFF: the motes stop at the end, else they wrap; 0x10000 when all stopped */
+    /* 0x1214 */ s32 flag;
+    /* 0x1218 */ s32 k1218;
+    /* 0x121C */ s32 k121C;
+    /* 0x1220 */ s32 k1220;
+    /* 0x1224 */ s32 k1224;
+    /* 0x1228 */ s32 k1228;
+    /* 0x122C */ s32 k122C;
+    /* 0x1230 */ f32 k1230;
+    /* 0x1234 */ f32 k1234;
+    /* 0x1238 */ f32 k1238;
+    /* 0x123C */ f32 k123C;
+    /* 0x1240 */ f32 k1240;
+    /* 0x1244 */ u8 pad1244[3];
+    /* 0x1247 */ u8 amax;
+    /* 0x1248 */ u8 alpha[256];
+} FxMotes256bWork;
+
+typedef struct FxMotes256bScratch {
+    /* 0x0000 */ Vec pts[256];
+    /* 0x0C00 */ f32 size[256];
+    /* 0x1000 */ s32 live[256];
+} FxMotes256bScratch;
+
 #endif /* EFFECT_LIB_FXMESH_H */
