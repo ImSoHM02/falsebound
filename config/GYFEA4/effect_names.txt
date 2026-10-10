@@ -561,3 +561,4 @@ b013 fn_64_7C4 fx_chain8_init_p1 ring/fx_chain8_init_p1.inc
 b013 fn_64_12BC fx_chain8_step_p1 ring/fx_chain8_step_p1.inc
 b143 fn_222_27F8 fx_cones_step debris/fx_cones_step.inc
 z097 fn_26_1474 fx_motes128f_place_n1 ring/fx_motes128f_place_n1.inc
+b097 fn_211_45B8 fx_prisms_step beam/fx_prisms_step.inc

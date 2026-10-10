@@ -508,4 +508,20 @@ typedef struct FxCone {
     /* 0x28 */ Vec vel;
 } FxCone; /* size 0x34 */
 
+/*
+ * Pool entry of the light-prism effects (0x2C bytes), see src/effect/lib/beam/fx_prisms_step.inc.
+ */
+typedef struct FxPrism {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 pad2;
+    /* 0x03 */ u8 flags; /* 0x02: sorted by `prio`, 0x40: no fade-out */
+    /* 0x04 */ s32 prio;
+    /* 0x08 */ f32 half; /* half width of the cross section */
+    /* 0x0C */ GXColor c2; /* colour of the far vertices */
+    /* 0x10 */ GXColor c1; /* colour of the near vertices */
+    /* 0x14 */ Vec start;
+    /* 0x20 */ Vec end;
+} FxPrism; /* size 0x2C */
+
 #endif /* EFFECT_LIB_FXMESH_H */
