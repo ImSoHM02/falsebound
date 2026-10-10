@@ -20,7 +20,7 @@
 #include "effect/lib/ring/fx_motes128b_place_r1.inc" /* @text 0x2AAC */
 #include "effect/lib/orb/fx_orbs3_draw_r1.inc" /* @text 0x2CAC */
 #include "effect/lib/ring/fx_grid4x96_place_r1.inc" /* @text 0x3390 */
-/* @text 0x359C fn_57_359C (size 0x468) */
+#include "effect/lib/ring/fx_grid4x96_draw_r1.inc" /* @text 0x359C */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x3A04 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x3C34 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x3DDC */
