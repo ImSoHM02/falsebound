@@ -9,9 +9,9 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x440 fn_154_440 (size 0x8E0) */
-/* @text 0xD20 fn_154_D20 (size 0x830) */
-/* @text 0x1550 fn_154_1550 (size 0x420) */
+#include "effect/lib/funnel/fx_fn_init2_p4.inc" /* @text 0x440 */
+#include "effect/lib/funnel/fx_fn_init2d.inc" /* @text 0xD20 */
+#include "effect/lib/funnel/fx_fn_init1_p4.inc" /* @text 0x1550 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1970 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1B0C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1DA0 */
@@ -39,3 +39,20 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x410) */
+
+#define FNU_SND 0x23
+#define FNU_T1 0x1E
+#define FNU_T2 0x28
+#define FNU_T3 0x36
+#define FNU_T4 0x3F
+#define FNU_T5 0x82
+#define FNU_T6 0x8C
+#define FNU_T7 0x96
+#define FNU_T8 0xA0
+#define FNU_T9 0xAA
+#define FNU_END 0xB4
+#define FNU_INIT1 fx_fn_init1_p4
+#define FNU_INIT2 fx_fn_init2_p4
+#define FNU_INIT2B fx_fn_init2d
+
+#include "effect/lib/funnel/fn_unresolved.inc"

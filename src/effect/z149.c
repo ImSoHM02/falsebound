@@ -13,7 +13,7 @@
 #include "effect/lib/init/fx_dual128_init_p1.inc" /* @text 0x4B0 */
 /* @text 0x830 fn_31_830 (size 0x610) */
 /* @text 0xE40 fn_31_E40 (size 0x64C) */
-/* @text 0x148C fn_31_148C (size 0x334) */
+#include "effect/lib/ring/fx_motes128f_place_n1.inc" /* @text 0x148C */
 /* @text 0x17C0 fn_31_17C0 (size 0x3BC) */
 /* @text 0x1B7C fn_31_1B7C (size 0x49C) */
 /* @text 0x2018 fn_31_2018 (size 0x570) */

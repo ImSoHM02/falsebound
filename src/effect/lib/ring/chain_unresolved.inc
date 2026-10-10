@@ -9,8 +9,12 @@
  * same. Optional: CH_TEXS (the statements that ask for the model textures, default one call with CH_TEX),
  * CH_LOCALS and CH_POS (extra locals and the statements that move the source point once the direction is
  * derived), CH_ONS (the statements that start the chains), CH_INIT_PRE (statements before the init), CH_AFTER_STEP
- * (statements after the chain step) and CH_DONE_ELSE (`else { ... }` of the test for the end stage).
+ * (statements after the chain step), CH_DONE_ELSE (`else { ... }` of the test for the end stage) and CH_TOP (the
+ * chain's work type, default FxChainTop; b006 and b013 have FxChain8Top and no CH_ONS).
  */
+#ifndef CH_TOP
+#define CH_TOP FxChainTop
+#endif
 #ifndef CH_TEXS
 #define CH_TEXS fn_800ACEB0(t0, 0, CH_TEX);
 #endif
@@ -39,12 +43,12 @@
 typedef struct FxChWork {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
-    /* 0x30C */ FxChainTop chain;
+    /* 0x30C */ CH_TOP chain;
 } FxChWork;
 
 s32 _unresolved(FxChWork* w, s32 cmd)
 {
-    FxChainTop* c = &w->chain;
+    CH_TOP* c = &w->chain;
     FxOrbSet* o = (FxOrbSet*)(c + 1);
     CH_LOCALS
     Vec dir;
