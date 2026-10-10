@@ -11,7 +11,7 @@
 
 /* @text 0x408 fn_150_408 (size 0x76C) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xB74 */
-/* @text 0xDD4 fn_150_DD4 (size 0xE64) */
+#include "effect/lib/funnel/fx_beam_step.inc" /* @text 0xDD4 */
 #include "effect/lib/funnel/fx_orbit64c_place.inc" /* @text 0x1C38 */
 #include "effect/lib/funnel/fx_orbit64c_draw.inc" /* @text 0x202C */
 #include "effect/lib/ring/fx_band2_place.inc" /* @text 0x23B0 */
