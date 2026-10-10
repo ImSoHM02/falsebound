@@ -502,3 +502,5 @@ b006 fn_57_359C fx_grid4x96_draw_r1 ring/fx_grid4x96_draw_r1.inc
 z034 fn_12_3C90 fx_grid4x96_draw_r2 ring/fx_grid4x96_draw_r2.inc
 b006 fn_57_1B54 fx_chain_place_r4 ring/fx_chain_place_r4.inc
 b012 fn_63_36C fx_grid_init init/fx_grid_init.inc
+b033 fn_83_36C fx_grid_init_p1 init/fx_grid_init_p1.inc
+b042 fn_90_3E0 fx_grid_init_p2 init/fx_grid_init_p2.inc
