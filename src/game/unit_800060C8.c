@@ -5988,6 +5988,23 @@ void fn_800164C0(void)
     }
 }
 
+#ifdef TARGET_PC
+/* The pointer's box on screen: on PC it is a variable that the port sets before each call (port/src/port_mouse_game.c): wider on a
+ * widescreen display, and the whole screen while the mouse moves the pointer (port/docs/mouse.md). */
+extern f32 g_port_map_x_max, g_port_map_x_min, g_port_map_y_max, g_port_map_y_min;
+void port_map_pointer_begin(void);
+int port_map_mouse_pointer(f32* screen_x, f32* screen_y, f32* prev_x, f32* prev_y);
+#define MAP_PTR_X_MAX g_port_map_x_max
+#define MAP_PTR_X_MIN g_port_map_x_min
+#define MAP_PTR_Y_MAX g_port_map_y_max
+#define MAP_PTR_Y_MIN g_port_map_y_min
+#else
+#define MAP_PTR_X_MAX 230.0f
+#define MAP_PTR_X_MIN -230.0f
+#define MAP_PTR_Y_MAX 50.0f
+#define MAP_PTR_Y_MIN -150.0f
+#endif
+
 /* Moves the map pointer: with the stick (or onto the highlighted unit), keeps it on the map, finds the ground point under it
  * and places its point light. */
 void fn_80016058(void)
@@ -6002,6 +6019,9 @@ void fn_80016058(void)
     f32 lim;
     f32 nlim;
 
+#ifdef TARGET_PC
+    port_map_pointer_begin();
+#endif
     fn_800A20F4(&a, &b, &c, &plane);
     if (g_map_pad.stick_x != 0 || g_map_pad.stick_y != 0) {
         g->pointer.screen_x = 0.3f * (f32) g_map_pad.stick_x + g->pointer.screen_x;
@@ -6014,20 +6034,30 @@ void fn_80016058(void)
         g->pointer.prev_x = g->pointer.screen_x;
         g->pointer.prev_y = g->pointer.screen_y;
     }
-    if (g->pointer.screen_x > 230.0f) {
-        g->pointer.screen_x = 230.0f;
+#ifdef TARGET_PC
+    /* The mouse places the pointer (the stick's movement above is the same thing with a pad); it unlocks the pointer from a unit
+       exactly as the stick does. */
+    if (port_map_mouse_pointer(&g->pointer.screen_x, &g->pointer.screen_y, &g->pointer.prev_x, &g->pointer.prev_y)) {
+        g->pointer.flags &= ~0x400;
+        if (g_map_camera.cycle_index > 0) {
+            g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].flags &= ~0x400;
+        }
+    }
+#endif
+    if (g->pointer.screen_x > MAP_PTR_X_MAX) {
+        g->pointer.screen_x = MAP_PTR_X_MAX;
         g->pointer.flags |= 0x100000;
     }
-    if (g->pointer.screen_x < -230.0f) {
-        g->pointer.screen_x = -230.0f;
+    if (g->pointer.screen_x < MAP_PTR_X_MIN) {
+        g->pointer.screen_x = MAP_PTR_X_MIN;
         g->pointer.flags |= 0x100000;
     }
-    if (g->pointer.screen_y > 50.0f) {
-        g->pointer.screen_y = 50.0f;
+    if (g->pointer.screen_y > MAP_PTR_Y_MAX) {
+        g->pointer.screen_y = MAP_PTR_Y_MAX;
         g->pointer.flags |= 0x100000;
     }
-    if (g->pointer.screen_y < -150.0f) {
-        g->pointer.screen_y = -150.0f;
+    if (g->pointer.screen_y < MAP_PTR_Y_MIN) {
+        g->pointer.screen_y = MAP_PTR_Y_MIN;
         g->pointer.flags |= 0x100000;
     }
     if (TestBit(g->pointer.flags, 10)) {
@@ -6068,20 +6098,20 @@ void fn_80016058(void)
     g->pointer.height = p.y;
     if (moved != 0 || TestBit(g->flags, 0x18)) {
         fn_8002D188(&g->pointer.pos, (Vec*) &g->pointer.screen_x);
-        if (g->pointer.screen_x > 230.0f) {
-            g->pointer.screen_x = 230.0f;
+        if (g->pointer.screen_x > MAP_PTR_X_MAX) {
+            g->pointer.screen_x = MAP_PTR_X_MAX;
             g->pointer.flags |= 0x100000;
         }
-        if (g->pointer.screen_x < -230.0f) {
-            g->pointer.screen_x = -230.0f;
+        if (g->pointer.screen_x < MAP_PTR_X_MIN) {
+            g->pointer.screen_x = MAP_PTR_X_MIN;
             g->pointer.flags |= 0x100000;
         }
-        if (g->pointer.screen_y > 50.0f) {
-            g->pointer.screen_y = 50.0f;
+        if (g->pointer.screen_y > MAP_PTR_Y_MAX) {
+            g->pointer.screen_y = MAP_PTR_Y_MAX;
             g->pointer.flags |= 0x100000;
         }
-        if (g->pointer.screen_y < -150.0f) {
-            g->pointer.screen_y = -150.0f;
+        if (g->pointer.screen_y < MAP_PTR_Y_MIN) {
+            g->pointer.screen_y = MAP_PTR_Y_MIN;
             g->pointer.flags |= 0x100000;
         }
     }
