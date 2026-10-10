@@ -11,6 +11,23 @@
 
 /* @text 0x3BC fn_160_3BC (size 0x508) */
 /* @text 0x8C4 fn_160_8C4 (size 0x1FC) */
+
+#define FXTI_NAME fn_160_8C4
+#define FXTI_SPREAD 0x5000
+#define FXTI_BASE 0x200
+#define FXTI_SPEED 0x50
+#define FXTI_RADIUS 32.0f
+#define FXTI_WIDTH 0.8f
+#define FXTI_K32C 0.3f
+#define FXTI_STEP 0x400
+#define FXTI_COL_A0 0x60
+#define FXTI_COL_A1 0x40
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x60
+#define FXTI_COL_B1 0x40
+#define FXTI_COL_B2 0x80
+#include "effect/lib/trail/fx_trail_init.inc"
+
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0xAC0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD54 */
 #include "effect/lib/rite/fx_rite_update.inc" /* @text 0xFB4 */
