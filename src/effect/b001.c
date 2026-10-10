@@ -12,7 +12,7 @@
 #include "effect/lib/init/fx_dual128_init_p12.inc" /* @text 0x3D8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x74C */
 #include "effect/lib/ring/fx_chain_init.inc" /* @text 0x9AC */
-/* @text 0x1404 fn_52_1404 (size 0x738) */
+#include "effect/lib/ring/fx_chain_step.inc" /* @text 0x1404 */
 #include "effect/lib/ring/fx_chain_place.inc" /* @text 0x1B3C */
 #include "effect/lib/ring/fx_chain_draw.inc" /* @text 0x1DFC */
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x2444 */
@@ -29,3 +29,17 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3A8) */
+
+#define CH_INIT fx_chain_init
+#define CH_ORB_INIT fx_dual128_init_p12
+#define CH_STEP fx_chain_step
+#define CH_TEX 0x4C
+#define CH_O_START 0xA
+#define CH_C_START 0x32
+#define CH_O_END 0x28
+#define CH_ON 0x42
+#define CH_S5 0x58
+#define CH_SA 0x78
+#define CH_SB 0x78
+#define CH_END 0x12C
+#include "effect/lib/ring/chain_unresolved.inc"

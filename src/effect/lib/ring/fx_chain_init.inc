@@ -84,7 +84,7 @@ typedef struct FxChainTop {
     /* 0x2A44 */ Vec light_pos;
 } FxChainTop;
 
-static s32 fx_chain_init(FxChainTop* w)
+static s32 fx_chain_init(void* unused0, s32 unused1, FxChainTop* w)
 {
     s32 ret;
     s32 i;

@@ -1,0 +1,100 @@
+/*
+ * The effect function of the chain modules (b001, b003, b127): the controller with the two end points, the chain
+ * effect's work area (FxChainTop, 0x2A50 bytes at +0x30C) and the orb rings' work area that follows it. The
+ * module defines CH_INIT and CH_ORB_INIT (its two init bodies; the orbs are only set up when the chain's loads
+ * of its textures worked), CH_TEX (the model texture slot asked for), CH_O_START and CH_C_START (first frame of
+ * the orb and chain steps), CH_O_END (the frame at which the orbs are told to stop), CH_ON (the frame at which
+ * the first chain starts to grow), CH_S5, CH_SA and CH_SB (the frames at which the chain jumps to stage 5, 0xFFFE
+ * and 0xFFFF) and CH_END (the frame at which the effect ends). Each module's constants differ, the code is the
+ * same.
+ */
+typedef struct FxChWork {
+    /* 0x000 */ FxWaveCtl ctl;
+    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
+    /* 0x30C */ FxChainTop chain;
+} FxChWork;
+
+s32 _unresolved(FxChWork* w, s32 cmd)
+{
+    FxChainTop* c = &w->chain;
+    FxOrbSet* o = (FxOrbSet*)(c + 1);
+    Vec dir;
+    s32 t0;
+    s32 t1;
+    s32 ret;
+
+    if (cmd >= 0) {
+        if (CH_INIT(&w->ctl, cmd, c) == 0) {
+            CH_ORB_INIT(&w->ctl, cmd, (void*)o);
+        }
+        w->ctl.done = 0;
+        w->ctl.running = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        t0 = fn_800A8684();
+        t1 = fn_800A86A4();
+        fn_800ACEB0(t0, 0, CH_TEX);
+        fn_800ACEB0(t1, 0, 1);
+        return 0;
+    }
+    w->ctl.running = 0;
+    fn_80093340(w->ctl.view);
+    fn_800930D8(w->ctl.base);
+    t0 = fn_800A8684();
+    t1 = fn_800A86A4();
+    fn_800ACE40(t0, 0, &w->ctl.src);
+    fn_800ACE40(t1, 0, &w->ctl.p2);
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    if (w->ctl.frame == 0) {
+        w->ctl.mid0 = w->ctl.src;
+        w->ctl.dst = w->ctl.p2;
+        w->ctl.dir0 = w->ctl.dir;
+    }
+    dir = w->ctl.dir;
+    w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    if (w->ctl.frame >= CH_O_START && o->mode < 0x10000) {
+        fx_orbs_step((FxOrbView*)w, cmd, o);
+    }
+    if (w->ctl.frame >= CH_C_START && c->stage < 0x10000) {
+        CH_STEP(&w->ctl, cmd, c);
+    }
+    if (w->ctl.frame >= CH_O_END && o->mode < 0xFFFF) {
+        o->mode = 0xFFFF;
+    }
+    if (w->ctl.frame >= CH_ON && c->on[0] == 0) {
+        c->on[0] = 1;
+    }
+    if (w->ctl.frame >= CH_S5 && c->stage < 5) {
+        c->stage = 5;
+    }
+    if (w->ctl.frame >= CH_SA && c->stage < 0xFFFE) {
+        c->stage = 0xFFFE;
+    }
+    if (w->ctl.frame >= CH_SB && c->stage < 0xFFFF) {
+        c->stage = 0xFFFF;
+    }
+    if (c->stage == 0x10000) {
+        w->ctl.done = 0x10000;
+    }
+    w->ctl.frame++;
+    w->ctl.frame = w->ctl.frame % 0x1000000;
+    if (w->ctl.frame >= CH_END) {
+        return 5;
+    }
+    if (w->ctl.running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (w->ctl.done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
