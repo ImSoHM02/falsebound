@@ -10,7 +10,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/funnel/fx_fn_init2e_p1.inc" /* @text 0x440 */
-/* @text 0xD1C fn_163_D1C (size 0x82C) */
+#include "effect/lib/funnel/fx_fn_init2d_p1.inc" /* @text 0xD1C */
 #include "effect/lib/funnel/fx_fn_init1_p5.inc" /* @text 0x1548 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1964 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1B00 */
