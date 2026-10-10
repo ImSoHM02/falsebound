@@ -128,7 +128,7 @@ static s32 fx_beam_init_p2(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->c7e4[4] = 0x20;
     w->c7e4[5] = 0x20;
     w->c7e4[6] = 0x80;
-    w->f7dc = 128.0f;
+    w->f7dc = 80.0f;
     w->f7e0 = 8.0f;
     w->w7ec = 0x400;
     w->k7f4 = 0x200;

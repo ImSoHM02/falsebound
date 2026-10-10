@@ -103,7 +103,6 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     Vec b;
     Vec a2;
     Vec b2;
-    HSD_LightPointDesc desc;
     GXColor col;
     s32 i;
     s32 t;
@@ -143,9 +142,8 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     fx_discs16_draw((FxWaveHost230*)ctl, (struct FxDiscs16DrawWork*)w, (struct FxDiscs16Scratch*)&sc);
     fx_helix64b_draw((FxWaveHost230*)ctl, (struct FxHelix64bDrawWork*)w, (struct FxHelix64bScratch*)&sc);
     if (w->stage < 0x10000) {
-        desc.ref_br = 0.99000001f;
-        desc.ref_dist = 3.5f;
-        desc.dist_func = 2;
+        HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
+
         w->light_pos = sc.src;
         st = w->stage;
         if (st < 3) {
