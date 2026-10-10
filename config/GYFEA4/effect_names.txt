@@ -514,3 +514,4 @@ b038 fn_88_324 fx_grid_init_p5 init/fx_grid_init_p5.inc
 b038 fn_88_8D8 fx_motes256_init init/fx_motes256_init.inc
 b036 fn_86_2124 fx_motes256_step ring/fx_motes256_step.inc
 b036 fn_86_34C fx_grid_init_p6 init/fx_grid_init_p6.inc
+b036 fn_86_908 fx_motes256_init_p1 init/fx_motes256_init_p1.inc
