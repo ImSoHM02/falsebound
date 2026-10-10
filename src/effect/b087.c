@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x410 fn_101_410 (size 0x500) */
+#include "effect/lib/rite/fx_rite_init.inc" /* @text 0x410 */
 /* @text 0x910 fn_101_910 (size 0x1F8) */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0xB08 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD9C */
