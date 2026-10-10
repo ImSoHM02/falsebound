@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x36C fn_63_36C (size 0x5B8) */
+#include "effect/lib/init/fx_grid_init.inc" /* @text 0x36C */
 #include "effect/lib/init/fx_dual128_init_p4.inc" /* @text 0x924 */
 #include "effect/lib/grid/fx_grid_step.inc" /* @text 0xCA0 */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1220 */
