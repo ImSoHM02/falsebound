@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x440 fn_154_440 (size 0x8E0) */
+#include "effect/lib/funnel/fx_fn_init2_p4.inc" /* @text 0x440 */
 /* @text 0xD20 fn_154_D20 (size 0x830) */
 #include "effect/lib/funnel/fx_fn_init1_p4.inc" /* @text 0x1550 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1970 */

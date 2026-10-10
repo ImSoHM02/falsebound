@@ -546,3 +546,4 @@ b023 fn_73_246C fx_scrgrid_draw_r1 scr/fx_scrgrid_draw_r1.inc
 b162 fn_153_1544 fx_fn_init1_p3 funnel/fx_fn_init1_p3.inc
 b162 fn_153_440 fx_fn_init2_p3 funnel/fx_fn_init2_p3.inc
 b163 fn_154_1550 fx_fn_init1_p4 funnel/fx_fn_init1_p4.inc
+b163 fn_154_440 fx_fn_init2_p4 funnel/fx_fn_init2_p4.inc
