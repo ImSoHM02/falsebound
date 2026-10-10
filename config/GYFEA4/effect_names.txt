@@ -504,3 +504,4 @@ b006 fn_57_1B54 fx_chain_place_r4 ring/fx_chain_place_r4.inc
 b012 fn_63_36C fx_grid_init init/fx_grid_init.inc
 b033 fn_83_36C fx_grid_init_p1 init/fx_grid_init_p1.inc
 b042 fn_90_3E0 fx_grid_init_p2 init/fx_grid_init_p2.inc
+b043 fn_91_3B4 fx_grid_init_p3 init/fx_grid_init_p3.inc
