@@ -517,3 +517,4 @@ b036 fn_86_34C fx_grid_init_p6 init/fx_grid_init_p6.inc
 b036 fn_86_908 fx_motes256_init_p1 init/fx_motes256_init_p1.inc
 b001 fn_52_9AC fx_chain_init ring/fx_chain_init.inc
 b001 fn_52_1404 fx_chain_step ring/fx_chain_step.inc
+b003 fn_54_824 fx_chain_init_p1 ring/fx_chain_init_p1.inc
