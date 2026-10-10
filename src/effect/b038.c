@@ -19,3 +19,10 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x2F4) */
+
+#define GM_GRID_INIT fx_grid_init_p5
+#define GM_MOTES_INIT fx_motes256_init
+#define GM_TEX 1
+#define GM_SWITCH if (w->ctl.frame >= 0xF && w->ctl.done == 0) { w->ctl.done = 1; }
+#define GM_G_END 0x3C
+#include "effect/lib/grid/gm_unresolved.inc"
