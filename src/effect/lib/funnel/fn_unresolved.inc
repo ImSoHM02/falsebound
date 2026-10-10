@@ -1,0 +1,110 @@
+/*
+ * The effect function of the funnel modules b000, b172 and b173: the controller with the two end points, the
+ * first part of the effect (fx_fn_update, work area at +0x30C) and the second part (fx_fn_update2, +0x4C8). The
+ * start runs the first init and, when it succeeds, the second one. Each frame takes both end points, advances the
+ * two parts and their stages with the frame (the second part restarts at frame 0x37) and closes the effect at
+ * frame 0x91; it ends after 0xB4 frames.
+ */
+typedef struct FxFnMainWork {
+    /* 0x000 */ FxWaveCtl ctl;
+    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
+    /* 0x30C */ FxFnUpdWork top1;
+} FxFnMainWork;
+
+s32 _unresolved(FxFnMainWork* w, s32 cmd)
+{
+    FxFnUpdWork* t1 = &w->top1;
+    FxFnUpd2Work* t2 = (FxFnUpd2Work*)(t1 + 1);
+    Vec dir;
+    s32 a;
+    s32 b;
+    s32 ret;
+
+    if (cmd >= 0) {
+        w->ctl.done = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        a = fn_800A8684();
+        b = fn_800A86A4();
+        fn_800ACEB0(a, 0, 0x56);
+        fn_800ACEB0(b, 0, 1);
+        ret = fx_fn_init1(&w->ctl, cmd, (FxFnInit1Work*)t1);
+        if (ret == 0) {
+            return fx_fn_init2(&w->ctl, cmd, (FxFnInit2Work*)t2);
+        }
+        return ret;
+    }
+    w->ctl.running = 0;
+    fn_80093340(w->ctl.view);
+    fn_800930D8(w->ctl.base);
+    a = fn_800A8684();
+    b = fn_800A86A4();
+    fn_800ACE40(a, 0, &w->ctl.src);
+    fn_800ACE40(b, 0, &w->ctl.p2);
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    if (w->ctl.frame == 0) {
+        w->ctl.mid0 = w->ctl.src;
+        w->ctl.dst = w->ctl.p2;
+        w->ctl.dir0 = w->ctl.dir;
+    }
+    dir = w->ctl.dir;
+    w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    if (w->ctl.frame >= 0) {
+        fx_fn_update(&w->ctl, cmd, t1);
+    }
+    if (w->ctl.frame >= 0) {
+        fx_fn_update2(&w->ctl, cmd, t2);
+    }
+    if (w->ctl.frame >= 0x14 && t2->stage < 1) {
+        t2->stage = 1;
+    }
+    if (w->ctl.frame >= 0x1E && t1->stage < 2) {
+        t1->stage = 2;
+    }
+    if (w->ctl.frame >= 0x31 && t1->stage < 4) {
+        t1->stage = 4;
+    }
+    if (w->ctl.frame >= 0x37 && t2->stage < 2) {
+        fx_fn_init2b(&w->ctl, cmd, (FxFnInit2Work*)t2);
+        t2->stage = 2;
+    }
+    if (w->ctl.frame >= 0x6E && t1->stage < 0xFFFD) {
+        t1->stage = 0xFFFD;
+    }
+    if (w->ctl.frame >= 0x78 && t1->stage < 0xFFFE) {
+        t1->stage = 0xFFFE;
+    }
+    if (w->ctl.frame >= 0x82 && t1->stage < 0xFFFF) {
+        t1->stage = 0xFFFF;
+    }
+    if (w->ctl.frame >= 0x8C && t2->stage < 0xFFFF) {
+        t2->stage = 0xFFFF;
+    }
+    if (w->ctl.frame >= 0x91) {
+        w->ctl.running = 0;
+    }
+    if (t1->stage == 0x10000) {
+        w->ctl.done = 0x10000;
+    }
+    w->ctl.frame++;
+    w->ctl.frame = w->ctl.frame % 0x1000000;
+    if (w->ctl.frame > 0xB4) {
+        return 5;
+    }
+    if (w->ctl.running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (w->ctl.done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

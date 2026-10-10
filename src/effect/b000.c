@@ -9,13 +9,13 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x440 fn_51_440 (size 0x8B4) */
-/* @text 0xCF4 fn_51_CF4 (size 0x814) */
+#include "effect/lib/funnel/fx_fn_init2.inc" /* @text 0x440 */
+#include "effect/lib/funnel/fx_fn_init2b.inc" /* @text 0xCF4 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1508 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x16A4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1938 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1B98 */
-/* @text 0x1F14 fn_51_1F14 (size 0x420) */
+#include "effect/lib/funnel/fx_fn_init1.inc" /* @text 0x1F14 */
 #include "effect/lib/funnel/fx_fn_update.inc" /* @text 0x2334 */
 #include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C14 */
 #include "effect/lib/funnel/fx_rings2_draw.inc" /* @text 0x2E40 */
@@ -39,3 +39,5 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x410) */
+
+#include "effect/lib/funnel/fn_unresolved.inc"

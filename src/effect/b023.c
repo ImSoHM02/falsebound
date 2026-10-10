@@ -15,7 +15,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1128 */
 /* @text 0x14A4 fn_73_14A4 (size 0xCEC) */
 /* @text 0x2190 fn_73_2190 (size 0x2DC) */
-/* @text 0x246C fn_73_246C (size 0x5A8) */
+#include "effect/lib/scr/fx_scrgrid_draw_r1.inc" /* @text 0x246C */
 #include "effect/lib/orb/fx_model8_mtx_r2.inc" /* @text 0x2A14 */
 #include "effect/lib/orb/fx_model8_draw_r1.inc" /* @text 0x2D3C */
 /* @text 0x30AC fn_73_30AC (size 0x210) */

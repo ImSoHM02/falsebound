@@ -1,13 +1,13 @@
 _prolog = .text:0x00000000; // type:function size:0x4 scope:global
 _epilog = .text:0x00000004; // type:function size:0x2C scope:global
 _unresolved = .text:0x00000030; // type:function size:0x410 scope:global
-fn_158_440 = .text:0x00000440; // type:function size:0x8B4 scope:local
-fn_158_CF4 = .text:0x00000CF4; // type:function size:0x814 scope:local
+fx_fn_init2 = .text:0x00000440; // type:function size:0x8B4 scope:local
+fx_fn_init2b = .text:0x00000CF4; // type:function size:0x814 scope:local
 fx_quad_texture = .text:0x00001508; // type:function size:0x19C scope:local
 fx_ribbon_quads = .text:0x000016A4; // type:function size:0x294 scope:local
 fx_strip_quad = .text:0x00001938; // type:function size:0x260 scope:local
 fx_quad_screen_uv = .text:0x00001B98; // type:function size:0x37C scope:local
-fn_158_1F14 = .text:0x00001F14; // type:function size:0x420 scope:local
+fx_fn_init1 = .text:0x00001F14; // type:function size:0x420 scope:local
 fx_fn_update = .text:0x00002334; // type:function size:0x8E0 scope:local
 fx_funnel_rings2 = .text:0x00002C14; // type:function size:0x22C scope:local
 fx_rings2_draw = .text:0x00002E40; // type:function size:0x41C scope:local

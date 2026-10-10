@@ -10,12 +10,12 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/init/fx_dual128_init_p14.inc" /* @text 0x398 */
-/* @text 0x708 fn_95_708 (size 0x5E4) */
+#include "effect/lib/rib/fx_rib_init.inc" /* @text 0x708 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xCEC */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xE88 */
-/* @text 0x1204 fn_95_1204 (size 0x650) */
-/* @text 0x1854 fn_95_1854 (size 0x398) */
-/* @text 0x1BEC fn_95_1BEC (size 0x678) */
+#include "effect/lib/rib/fx_rib_step.inc" /* @text 0x1204 */
+#include "effect/lib/rib/fx_rib_place.inc" /* @text 0x1854 */
+#include "effect/lib/rib/fx_rib_draw.inc" /* @text 0x1BEC */
 #include "effect/lib/ring/fx_motes128d_place_n1.inc" /* @text 0x2264 */
 #include "effect/lib/orb/fx_orbs256_draw_n1.inc" /* @text 0x2470 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2820 */
@@ -26,3 +26,14 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 _unresolved (size 0x358) */
+
+#define RIB_INIT fx_rib_init
+#define RIB_STEP fx_rib_step
+#define ORB_INIT fx_dual128_init_p14
+#define RIB_TEX 0x3C
+#define RIB_ORB_START 0
+#define RIB_START 0x25
+#define RIB_ORB_END 0x14
+#define RIB_S5 0x40
+#define RIB_END 0x50
+#include "effect/lib/rib/rib_unresolved.inc"
