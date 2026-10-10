@@ -500,3 +500,4 @@ b137 fn_138_35EC fx_wave_fields_draw_r1 wave/fx_wave_fields_draw_r1.inc
 b137 fn_138_4458 fx_wave_ring_r1 wave/fx_wave_ring_r1.inc
 b006 fn_57_359C fx_grid4x96_draw_r1 ring/fx_grid4x96_draw_r1.inc
 z034 fn_12_3C90 fx_grid4x96_draw_r2 ring/fx_grid4x96_draw_r2.inc
+b006 fn_57_1B54 fx_chain_place_r4 ring/fx_chain_place_r4.inc

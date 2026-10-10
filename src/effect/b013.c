@@ -13,7 +13,7 @@
 /* @text 0x7C4 fn_64_7C4 (size 0x898) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x105C */
 /* @text 0x12BC fn_64_12BC (size 0x92C) */
-/* @text 0x1BE8 fn_64_1BE8 (size 0x2C0) */
+#include "effect/lib/ring/fx_chain_place_r4.inc" /* @text 0x1BE8 */
 #include "effect/lib/ring/fx_chain_draw_r1.inc" /* @text 0x1EA8 */
 #include "effect/lib/ring/fx_pairs128_place_r1.inc" /* @text 0x24F0 */
 #include "effect/lib/ring/fx_pairs128_draw_r3.inc" /* @text 0x2778 */
