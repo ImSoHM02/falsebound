@@ -490,4 +490,22 @@ typedef struct FxRibTop {
     /* 0x1914 */ u8 c1914[3];
 } FxRibTop;
 
+/*
+ * Pool entry of the swelling-ellipse effect (0x34 bytes), see src/effect/lib/debris/fx_cones_step.inc.
+ */
+typedef struct FxCone {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01/0x02: rx/ry pulse, 0x04: screen-copy flag on the front quad, 0x40: no fade-out */
+    /* 0x04 */ s32 dur;
+    /* 0x08 */ GXColor color;
+    /* 0x0C */ f32 r;
+    /* 0x10 */ f32 dr;
+    /* 0x14 */ f32 amp;
+    /* 0x18 */ f32 freq;
+    /* 0x1C */ Vec pos;
+    /* 0x28 */ Vec vel;
+} FxCone; /* size 0x34 */
+
 #endif /* EFFECT_LIB_FXMESH_H */

@@ -559,3 +559,4 @@ b006 fn_57_738 fx_chain8_init ring/fx_chain8_init.inc
 b006 fn_57_1228 fx_chain8_step ring/fx_chain8_step.inc
 b013 fn_64_7C4 fx_chain8_init_p1 ring/fx_chain8_init_p1.inc
 b013 fn_64_12BC fx_chain8_step_p1 ring/fx_chain8_step_p1.inc
+b143 fn_222_27F8 fx_cones_step debris/fx_cones_step.inc
