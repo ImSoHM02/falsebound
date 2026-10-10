@@ -530,3 +530,4 @@ b032 fn_82_44FC fx_scrband_draw scr/fx_scrband_draw.inc
 b032 fn_82_23C8 fx_scrgrid_draw scr/fx_scrgrid_draw.inc
 b032 fn_82_1564 fx_scrmesh_step scr/fx_scrmesh_step.inc
 b032 fn_82_43C fx_scrmesh_init scr/fx_scrmesh_init.inc
+b092 fn_105_43C fx_scrmesh_init_p1 scr/fx_scrmesh_init_p1.inc

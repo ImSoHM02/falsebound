@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x43C fn_105_43C (size 0x9B0) */
+#include "effect/lib/scr/fx_scrmesh_init_p1.inc" /* @text 0x43C */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xDEC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF88 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x11E8 */
