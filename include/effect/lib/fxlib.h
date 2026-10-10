@@ -36,9 +36,10 @@
 #include <game/math.h>
 
 /*
- * PC: a pointer member of an effect struct stays 4 bytes wide, so that every view of a work area has the console's
- * layout (port/docs/effects.md, "Layout"; texture pointers get the same from port/include/port_effect_prelude.h).
- * The pointees are in the work area, which the port keeps in the low 4 GB. Nothing on the console.
+ * PC: a pointer member of an effect struct stays 4 bytes wide (clang's __ptr32 __uptr), so that every view of a work area
+ * has the console's layout; a 64-bit layout would move the fields behind a pointer differently in each view. Texture
+ * pointers get the same through the PC build's own prelude. The pointees are in the work area, which the PC build keeps
+ * in the low 4 GB. Nothing on the console.
  */
 #ifdef TARGET_PC
 #define FX_P32 __ptr32 __uptr
