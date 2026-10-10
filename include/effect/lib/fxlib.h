@@ -1345,4 +1345,6 @@ static void fx_chain_place(void* unused, FxChainWork* w, FxChainScratch* s);
 
 static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s);
 
+static void fx_motes256b_place(FxMotes256bHost* host, FxMotes256bWork* w, FxMotes256bScratch* s);
+
 #endif /* EFFECT_LIB_FXLIB_H */

@@ -189,6 +189,21 @@ only the pool anchor differs), `fx_chain_draw`, `fx_disc_draw`, `fx_motes128f_pl
 types of the grid, chain and orbs3 bodies (and, moved out of their `.inc`, the motes64/sprites64 types that
 `fx_grid_step` needs before their definitions).
 
+As of 2026-10-10 (end of the fifth C run): 3,997 function instances in 1,528 body classes; 586 instances match (entry
+points), 2,167 more have C (+74), 1,244 have none. **94 of the 233 modules are completely in C** (+20): b012, b033, b042,
+b043, b139 (grid family), b046, b087, b089, b121, b175 (rite family), b036, b038 (grid + 256 motes), b001, b003, b127 (chain
+family) and b008, b133, b134, b135, b156 (beam family). Hand-written this run: `fx_grid_init`, `grid/gr_unresolved.inc`,
+`fx_rite_init`, `rite/rite_unresolved.inc`, `fx_motes256_init`, `fx_motes256_step`, `grid/gm_unresolved.inc`,
+`fx_chain_init`, `fx_chain_step`, `ring/chain_unresolved.inc`, `fx_beam_step`, `fx_beam_init` and `funnel/beam_unresolved.inc`
+(13 bodies; the `_unresolved` ones are templates with `#define` parameters like the wave-ring one, one include per module);
+patched or retargeted from them: `fx_grid_init_p1..p6`, `fx_rite_init_p1..p3`, `fx_motes256_init_p1`, `fx_chain_init_p1/p2`,
+`fx_chain_step_p1`, `fx_beam_init_p1/p2`, the seven wave bodies of z061/b137 (`fx_wave_fields_r1`, `_helices_r1`,
+`_table_draw_r1`, `_ring_draw_r1/r2`, `_fields_draw_r1`, `fx_wave_ring_r1`), `fx_grid4x96_draw_r1/r2`, `fx_chain_place_r4`,
+`fx_wave_shape_n1`, and the five trail inits of the rite modules (`gt.py` instantiates `trail/fx_trail_init.inc`). Left for the next run:
+b032/b034/b092/b170/b171 (the 0xB88, 0x5A8 and 0x3C0 bodies plus a unique body and an `_unresolved` each), b000/b172/b173 (four
+shared bodies, the same three modules), b073/b146, b097/b138 (`fn_211_45B8`, two large `_unresolved`), b053/b069
+(`fn_180_3E5C` 0x9CC), b070/b160, b143, z098, b006/b013 (two bodies and an `_unresolved` each), b120, b159.
+
 What the fourth run did not reach, the next run could take: b053/b069 `fn_180_3E5C` (0x9CC) and their two
 `_unresolved`, b143 (`fn_222_27F8`, `_unresolved`), b118, b160 (three unique bodies), z168 (seven), the b001 family's
 `fn_52_9AC` (0xA58), `fn_52_1404` (0x738) and `_unresolved`, and the large unmatched clusters of `scratch/clrank.py`
@@ -232,6 +247,9 @@ Each is a property of the shared body, so it shows in every module that includes
   folds it to `i * 0x48F0`. The 0.0f/1.0f/4.0f are loaded through a pool anchor the original keeps in a stack slot (so they show
   as field offsets 0x1C/0x40/0x68 there). Same values, same addresses. The original also adds an angle base that nothing
   sets (register r14 of the caller); the C leaves it uninitialised (`base = 0` under `TARGET_PC`).
+- **Rite family trail inits** (`fn_123_89C`, `fn_93_890`, `fn_103_8A4`, `fn_160_8C4`, `fn_101_910`): the same WARN as the wave-ring trail
+  init above (`0xfffd4000`/`0xfffd8000` missing, `0xfffd0000`/`0xfffe0000` extra: `lis` versus `addis` for the same step sum).
+- **`_unresolved` of b038** (`_savegpr_*`/`_restgpr_*` extra): as b114/b140, the original saves four registers with `stw`, ours five with the helper.
 - Retargeted bodies (`*_rN`, `*_nN`, `*_pN` from `retarget.py` / `patch_init.py`) carry the WARN of the body they come from; any other WARN of a
   retargeted body is a real difference (a small number mapped two ways, a structural difference): fix or
   `unregister.py` it. Checked on 2026-10-09: none left except the benign ones above.
@@ -342,3 +360,47 @@ shell count, an extra call).
   `fxlib.h`), `padtry.py` (try text variants of a block against a function's diff words), `permdecl3.py`, `asmq.py` (grep a function's
   target asm), `fuzzycmp.py` (compare two objdiff reports by unit and address), `clrank2.py` (cluster ranking with members),
   `short.py` (modules a few functions short), and the patched `retarget.py`.
+
+## Findings of the fifth C run (2026-10-10)
+
+- **`retarget.py` fixes.** (1) A struct with a nested anonymous `struct { ... } rec[16];` member (`FxWaveScratch`) was an "odd line";
+  nested members are now merged into one pseudo field, sized from their members, and kept verbatim. (2) A nested struct's base cannot be
+  derived from the drafts (`--at=rec:0x44` puts the field `rec` of the regenerated struct at 0x44); the same offset used in two structs
+  (`active` at 0x38 in the work area, `rec[0].v34.y` at 0x38 in the scratch) is a conflict the solver picks wrongly: `--o=56:484` forces
+  the mapping. (3) "overlap in X" when a loop-bound map hits an array dimension that is not a loop bound (`tx[4]` became `[8]`): `--keepdim=a,b`
+  keeps the dimensions of named fields, and the solver now retries the whole struct with all dimensions kept (`note: dimensions kept for`);
+  watch such bodies: the loops of the retargeted code still use the mapped bounds (b136's grid has 128 motes: the near sibling of
+  `fx_grid_init_p6` came out with `>>6` where the target has `>>7`, and was reverted). (4) `patch_init.py` looks for types in `fxmesh.h` too.
+  The wave bodies of z061 and b137 (b018 family at other work offsets) retarget with `--o=56:484 --o=60:488 --at=rec:0x44`.
+- **`fx_grid4x96_draw`** retargets with `--keepdim=tx,ty,tw,th` (b006: the grid is 8 x 32, not 4 x 96, the same code). `fx_chain_place_r4`
+  needs `--o=0x23c:0x270 --o=0x88:0x58`. Commits of failed near siblings were taken back with `git revert`, newest first (`unregister.py` was not needed).
+- **Pool literals printed by `m2cp.py` are decimal.** `P[78=64f]` is 64.0f, not 0x64: reading it as hex gave a wrong constant in
+  `fx_rite_init` (`kh0`) and `fx_beam_init` (`f7dc`: 80.0f). `modcmp.py -m` masks pool displacements, so the exact-looking diff did not show it
+  and `equiv_check` did. `patch_init.py` does not patch function-call literals (texture ids in `fn_8008FC84(4, 0, id)`), indexed stores in
+  loops (the colour tables `cw[k][i]`, the float table `f56c[u]`) or the helix colour loop of the rite inits (`fixloop.py` replaces the loop
+  by the module's explicit stores): compare each patched init with `dm.py` (unified diff of two m2c drafts) and look at the `li`/`lfs`
+  immediates of `modcmp -m`.
+- **Init and `_unresolved` bodies are templates.** The effect function of a family is the same code with other constants: macros for the
+  init names, the texture ids (`GRU_TEXS`, `CH_TEXS`, `BM_TEXS`), the frames of the stage steps and a few statement hooks
+  (`GRU_POS`, `CH_POS`, `BM_POS`, `BM_SRCSUB`, `CH_DONE_ELSE`) for the modules that average two to four attachment points of the first target
+  into the source point (the extra Vec locals are declared before `Vec dir`, in descending address order).
+  An init body is called `(ctl, cmd, work)`: one that the m2c draft of its caller shows with the work area alone (`fx_chain_init(temp_r31)`)
+  still takes it in r5.
+- **A `u8 sc[N]` scratch plus a pointer variable** (`u8* scp = sc;`, used only where the original reads the scratch through a register)
+  reproduces the original's `addi r31, r1, 0x18` kept across the calls of `fx_chain_step`; the place and draw bodies get `(T*)sc`.
+  Bodies defined later in the module are declared by their `struct Tag;` names
+  (`static void fx_pairs128_place(void*, struct FxPairs128Work*, ...)`) and called with casts; the later `typedef struct Tag {...} Tag;` is
+  compatible. A retargeted body has suffixed tags (`struct FxPairs128DrawWork_fxpairs128drawr1`): the module's copy of the step names them.
+- **Compare operand order.** The original's `v >= 0x4000` is `cmpw const, v; bgt` when the constant register is shared with a store: write
+  `0x4000 <= v` (fx_chain_step); `stage < 0xFFFF` stays as written. Sum order decides which operand is loaded first
+  (`(prog + step * tick) + rate`). `x + 0.0f` is folded unless the zero is a local (`f32 zero = 0.0f;`, b127). A light description
+  `HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };` declared in the block is a pool copy (three `lwz`), assigned field by field it is three `lfs`.
+- **The unfolded compare puzzle again.** `fx_beam_init` (`sel = 0; if (sel == 0) f7c4 = f7b8 else f7c4 = f7b8 * size`) has the dead branch in the
+  original: ten words short, same as the sphere-shell bodies; not reproduced.
+- **Loop counters.** A loop that CW unrolls by 8 without an entry guard needs `u32` and `((s32)(u * -0x4000)) / n`; a `float` conversion in the
+  same loop is `(f32)(s32)u`; an `s32` counter adds the guard. A byte array written through a pointer the original forms as `w + (i + 0x1248)`
+  (`fx_motes256_init`) stays a displacement here.
+- Tools added in `build/cw/worker_tools/effect_modules/run5/`: `chk.py` (ninja plus the equiv rows of a module), `cm.py` (commit), `pi.py`
+  (patch_init or retarget with commit/reset), `ru.py`/`gru.py`/`gt.py` (append a `#define` block and include a template; instantiate the trail
+  init), `fixloop.py`, `dm.py` (diff of two m2c drafts), `cover.py` (which missing classes complete the most modules), `listcl.py` (clusters
+  with C bodies), and the patched `retarget.py`/`patch_init.py`.

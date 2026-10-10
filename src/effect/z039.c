@@ -17,7 +17,7 @@
 #include "effect/lib/sprite/fx_sprites64_draw_r2.inc" /* @text 0x1630 */
 /* @text 0x19D4 fn_14_19D4 (size 0x45C) */
 /* @text 0x1E30 fn_14_1E30 (size 0x4FC) */
-/* @text 0x232C fn_14_232C (size 0x5E8) */
+#include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x232C */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2914 */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2BA0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

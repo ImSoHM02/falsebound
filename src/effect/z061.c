@@ -19,9 +19,9 @@
 /* @text 0x2538 fn_18_2538 (size 0x470) */
 /* @text 0x29A8 fn_18_29A8 (size 0x22C) */
 /* @text 0x2BD4 fn_18_2BD4 (size 0x430) */
-/* @text 0x3004 fn_18_3004 (size 0x2C8) */
+#include "effect/lib/wave/fx_wave_fields_r1.inc" /* @text 0x3004 */
 /* @text 0x32CC fn_18_32CC (size 0x33C) */
-/* @text 0x3608 fn_18_3608 (size 0x2D8) */
+#include "effect/lib/wave/fx_wave_helices_r1.inc" /* @text 0x3608 */
 /* @text 0x38E0 fn_18_38E0 (size 0x368) */
 /* Work area of the wave table in this module (fields at this module's offsets; see wave/fx_wave_table_v.inc). */
 typedef struct FxWaveTblWork {
@@ -44,9 +44,9 @@ typedef struct FxWaveTblScratch {
 } FxWaveTblScratch;
 
 #include "effect/lib/wave/fx_wave_table_v.inc" /* @text 0x3C48 */
-/* @text 0x3D5C fn_18_3D5C (size 0x3E4) */
+#include "effect/lib/wave/fx_wave_table_draw_r1.inc" /* @text 0x3D5C */
 /* @text 0x4140 fn_18_4140 (size 0x1EC) */
-/* @text 0x432C fn_18_432C (size 0x314) */
+#include "effect/lib/wave/fx_wave_ring_draw_r1.inc" /* @text 0x432C */
 #include "effect/lib/ring/fx_halo33_place_r4.inc" /* @text 0x4640 */
 #include "effect/lib/ring/fx_halo33_draw_r5.inc" /* @text 0x4804 */
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x4B10 */

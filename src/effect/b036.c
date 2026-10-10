@@ -9,16 +9,26 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x34C fn_86_34C (size 0x5BC) */
-/* @text 0x908 fn_86_908 (size 0x21C) */
+#include "effect/lib/init/fx_grid_init_p6.inc" /* @text 0x34C */
+#include "effect/lib/init/fx_motes256_init_p1.inc" /* @text 0x908 */
 #include "effect/lib/grid/fx_grid_step.inc" /* @text 0xB24 */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x10A4 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x1434 */
 #include "effect/lib/grid/fx_grid24_place.inc" /* @text 0x17D8 */
 #include "effect/lib/grid/fx_grid24_draw.inc" /* @text 0x1C6C */
-/* @text 0x2124 fn_86_2124 (size 0x5E8) */
+#include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x2124 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x270C */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2998 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x31C) */
+
+#define GM_GRID_INIT fx_grid_init_p6
+#define GM_MOTES_INIT fx_motes256_init_p1
+#define GM_INIT_RUNNING
+#define GM_TEX 4
+#define GM_MSTEP if (w->ctl.done == 0) { fx_motes256_step(&w->ctl, cmd, (FxMotes256bWork*)m); }
+#define GM_MEND if (w->ctl.frame >= 0x14 && m->w1210 < 0xFFFF) { m->w1210 = 0xFFFF; }
+#define GM_SWITCH if (w->ctl.frame >= 0x23) { w->ctl.done = 1; }
+#define GM_G_END 0x64
+#include "effect/lib/grid/gm_unresolved.inc"

@@ -1,9 +1,9 @@
 _prolog = .text:0x00000000; // type:function size:0x4 scope:global
 _epilog = .text:0x00000004; // type:function size:0x2C scope:global
 _unresolved = .text:0x00000030; // type:function size:0x3D8 scope:global
-fn_150_408 = .text:0x00000408; // type:function size:0x76C scope:local
+fx_beam_init_p2 = .text:0x00000408; // type:function size:0x76C scope:local
 fx_strip_quad = .text:0x00000B74; // type:function size:0x260 scope:local
-fn_150_DD4 = .text:0x00000DD4; // type:function size:0xE64 scope:local
+fx_beam_step = .text:0x00000DD4; // type:function size:0xE64 scope:local
 fx_orbit64c_place = .text:0x00001C38; // type:function size:0x3F4 scope:local
 fx_orbit64c_draw = .text:0x0000202C; // type:function size:0x384 scope:local
 fx_band2_place = .text:0x000023B0; // type:function size:0x1C0 scope:local

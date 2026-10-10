@@ -9,8 +9,25 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3BC fn_103_3BC (size 0x4E8) */
+#include "effect/lib/rite/fx_rite_init_p2.inc" /* @text 0x3BC */
 /* @text 0x8A4 fn_103_8A4 (size 0x1F8) */
+
+#define FXTI_NAME fn_103_8A4
+#define FXTI_SPREAD 0x5800
+#define FXTI_BASE 0x200
+#define FXTI_SPEED 0x50
+#define FXTI_RADIUS 16.0f
+#define FXTI_WIDTH 0.4f
+#define FXTI_K32C 0.2f
+#define FXTI_STEP 0x600
+#define FXTI_COL_A0 0x40
+#define FXTI_COL_A1 0x80
+#define FXTI_COL_A2 0x40
+#define FXTI_COL_B0 0x40
+#define FXTI_COL_B1 0x80
+#define FXTI_COL_B2 0x40
+#include "effect/lib/trail/fx_trail_init.inc"
+
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0xA9C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD30 */
 #include "effect/lib/rite/fx_rite_update.inc" /* @text 0xF90 */
@@ -32,3 +49,13 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x38C) */
+
+#define RU_RITE_INIT fx_rite_init_p2
+#define RU_TRAIL_INIT fn_103_8A4
+#define RU_TEX 0x4B
+#define RU_TR_GATE w->ctl.frame >= 0 &&
+#define RU_RT_COND w->ctl.frame >= 0x19 && rt->stage < 0x10000
+#define RU_TR_END 0x23
+#define RU_S4 0x2C
+#define RU_S5 0x55
+#include "effect/lib/rite/rite_unresolved.inc"

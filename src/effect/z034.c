@@ -23,7 +23,7 @@
 /* @text 0x316C fn_12_316C (size 0x210) */
 /* @text 0x337C fn_12_337C (size 0x708) */
 #include "effect/lib/ring/fx_grid4x96_place_r2.inc" /* @text 0x3A84 */
-/* @text 0x3C90 fn_12_3C90 (size 0x468) */
+#include "effect/lib/ring/fx_grid4x96_draw_r2.inc" /* @text 0x3C90 */
 /* @text 0x40F8 fn_12_40F8 (size 0x188) */
 /* @text 0x4280 fn_12_4280 (size 0x108) */
 /* @text 0x4388 fn_12_4388 (size 0x36C) */

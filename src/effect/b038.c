@@ -9,8 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x324 fn_88_324 (size 0x5B4) */
-/* @text 0x8D8 fn_88_8D8 (size 0x218) */
+#include "effect/lib/init/fx_grid_init_p5.inc" /* @text 0x324 */
+#include "effect/lib/init/fx_motes256_init.inc" /* @text 0x8D8 */
 #include "effect/lib/grid/fx_grid_step.inc" /* @text 0xAF0 */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x1070 */
 #include "effect/lib/sprite/fx_sprites64_draw.inc" /* @text 0x1400 */
@@ -19,3 +19,10 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x2F4) */
+
+#define GM_GRID_INIT fx_grid_init_p5
+#define GM_MOTES_INIT fx_motes256_init
+#define GM_TEX 1
+#define GM_SWITCH if (w->ctl.frame >= 0xF && w->ctl.done == 0) { w->ctl.done = 1; }
+#define GM_G_END 0x3C
+#include "effect/lib/grid/gm_unresolved.inc"

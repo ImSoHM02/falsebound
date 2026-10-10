@@ -1,0 +1,109 @@
+/* Retargeted from fx_wave_ring_draw (same code at other offsets and constants). */
+/*
+ * Draws the helix of the wave ring (fx_wave_ring placed its 64 points) while it is live: the ring's origin
+ * is moved to view space and every point becomes a textured strip from the origin to the point
+ * (fx_strip_quad, widths swa/swb), the colour running from A (alpha = the ring's flag) at the origin to B
+ * (alpha 0) at the point.
+ */
+typedef struct FxWaveWork_fxwaveringdrawr2 {
+    /* 0x000 */ u8 pad0[0x4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0x6B0];
+    /* 0x6B8 */ f32 swa;
+    /* 0x6BC */ f32 swb;
+    /* 0x6C0 */ u8 pad6C0[0xC];
+    /* 0x6CC */ u8 sar;
+    /* 0x6CD */ u8 sag;
+    /* 0x6CE */ u8 sab;
+    /* 0x6CF */ u8 sbr;
+    /* 0x6D0 */ u8 sbg;
+    /* 0x6D1 */ u8 sbb;
+} FxWaveWork_fxwaveringdrawr2;
+
+typedef struct FxWaveScratch_fxwaveringdrawr2 {
+    /* 0x000 */ u8 pad0[0x429C];
+    /* 0x429C */ Vec origin;
+    /* 0x42A8 */ Vec ring[64];
+    /* 0x45A8 */ s32 live;
+    /* 0x45AC */ u8 flag;
+} FxWaveScratch_fxwaveringdrawr2;
+
+static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveWork_fxwaveringdrawr2* w, FxWaveScratch_fxwaveringdrawr2* s)
+{
+    f32 zr[2];
+    Vec vp;
+    Vec pc;
+    Vec tmp;
+    Vec cur;
+    Vec a;
+    Vec b;
+    Vec out[4];
+    FxQuadT q;
+    GfxPrim dead;
+    GfxOT* ot;
+    f32 wa;
+    f32 wb;
+    s32 k;
+
+    ot = fn_800A1998();
+    q.q.hdr.flags = 0x886;
+    q.q.hdr.count_m1 = 3;
+    q.q.hdr.tag = 0x78;
+    q.q.hdr.tex_layers = 0;
+    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.next = NULL;
+    fn_8009FAD4(&q.q.hdr, 1);
+    fn_8009F914(&q.q.hdr, w->tex, 0);
+    q.q.v[0].uv.u = 0.0f;
+    q.q.v[0].uv.v = 0.0f;
+    q.q.v[1].uv.u = 1.0f;
+    q.q.v[1].uv.v = 0.0f;
+    q.q.v[2].uv.u = 1.0f;
+    q.q.v[2].uv.v = 1.0f;
+    q.q.v[3].uv.u = 0.0f;
+    q.q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.q.hdr, 1);
+    fn_8009FB34(&q.q.hdr, 0x40000);
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    if (s->live != 0) {
+        wa = w->swa;
+        wb = w->swb;
+        fn_800A2768(&s->origin, host->view, &tmp, &zr[0]);
+        vp = tmp;
+        pc = vp;
+        for (k = 0; k < 64; k++) {
+            q.q.v[0].color.r = w->sar;
+            q.q.v[0].color.g = w->sag;
+            q.q.v[0].color.b = w->sab;
+            q.q.v[0].color.a = s->flag;
+            q.q.v[1].color.r = w->sar;
+            q.q.v[1].color.g = w->sag;
+            q.q.v[1].color.b = w->sab;
+            q.q.v[1].color.a = s->flag;
+            q.q.v[2].color.r = w->sbr;
+            q.q.v[2].color.g = w->sbg;
+            q.q.v[2].color.b = w->sbb;
+            q.q.v[2].color.a = 0;
+            q.q.v[3].color.r = w->sbr;
+            q.q.v[3].color.g = w->sbg;
+            q.q.v[3].color.b = w->sbb;
+            q.q.v[3].color.a = 0;
+            fn_800A2768(&s->ring[k], host->view, &tmp, &zr[1]);
+            cur = tmp;
+            b = tmp;
+            a = vp;
+            fx_strip_quad(out, a, b, zr, wa, wb);
+            q.q.v[0].pos = out[0];
+            q.q.v[1].pos = out[1];
+            q.q.v[2].pos = out[2];
+            q.q.v[3].pos = out[3];
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+        }
+    }
+}

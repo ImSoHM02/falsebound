@@ -24,7 +24,7 @@
 /* @text 0x3830 fn_38_3830 (size 0x594) */
 #include "effect/lib/orb/fx_helix64b_place_n1.inc" /* @text 0x3DC4 */
 #include "effect/lib/orb/fx_helix64b_draw_r5.inc" /* @text 0x4018 */
-/* @text 0x432C fn_38_432C (size 0x1C4) */
+#include "effect/lib/wave/fx_wave_shape_n1.inc" /* @text 0x432C */
 #include "effect/lib/ring/fx_halo33_draw_r7.inc" /* @text 0x44F0 */
 /* @text 0x47FC fn_38_47FC (size 0x464) */
 #include "effect/lib/trail/fx_streams80_draw_r2.inc" /* @text 0x4C60 */

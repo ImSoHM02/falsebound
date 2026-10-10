@@ -17,7 +17,8 @@
 typedef struct FxRiteWork {
     /* 0x000 */ GameTexBuf* tex0;
     /* 0x004 */ GameTexBuf* tex;
-    /* 0x008 */ u8 pad8[0x14 - 0x8];
+    /* 0x008 */ GameTexBuf* tex2;
+    /* 0x00C */ u8 padc[0x14 - 0xC];
     /* 0x014 */ Vec center;
     /* 0x020 */ s32 frame;
     /* 0x024 */ s32 stage;          /* 0xFFFF: closing, 0x10000: done */
@@ -41,7 +42,7 @@ typedef struct FxRiteWork {
     /* 0x060 */ f32 wlmax;
     /* 0x064 */ f32 wl;             /* width of the ribbon lines */
     /* 0x068 */ f32 kl;             /* outer band factor */
-    /* 0x06C */ u8 pad6c[0x78 - 0x6C];
+    /* 0x06C */ s16 s6c[6];
     /* 0x078 */ u8 cl1[4];
     /* 0x07C */ u8 cl2[4];
     /* 0x080 */ Vec org[2];
@@ -57,11 +58,11 @@ typedef struct FxRiteWork {
     /* 0x0BC */ s32 ph;
     /* 0x0C0 */ f32 amp;
     /* 0x0C4 */ s32 prog_b;
-    /* 0x0C8 */ u8 padC8[4];
+    /* 0x0C8 */ s32 wc8;
     /* 0x0CC */ s32 rate_b;
     /* 0x0D0 */ s32 prog_v[8];
     /* 0x0F0 */ s32 rate_v;
-    /* 0x0F4 */ u8 padF4[4];
+    /* 0x0F4 */ f32 rad_v0;
     /* 0x0F8 */ f32 rad_v[8];
     /* 0x118 */ f32 dvmax0;
     /* 0x11C */ f32 dvmax1;
@@ -71,7 +72,8 @@ typedef struct FxRiteWork {
     /* 0x12D */ u8 cv2[5];
     /* 0x132 */ u8 pad132[2];
     /* 0x134 */ s32 ph_v;
-    /* 0x138 */ u8 pad138[8];
+    /* 0x138 */ s32 w138;
+    /* 0x13C */ s32 w13c;
     /* 0x140 */ s32 prog_w[2];
     /* 0x148 */ s32 rate_w;
     /* 0x14C */ s16 f14c;
@@ -83,7 +85,7 @@ typedef struct FxRiteWork {
     /* 0x160 */ f32 rad_w[2];
     /* 0x168 */ f32 wa_w[2];
     /* 0x170 */ f32 wb_w[2];
-    /* 0x178 */ u8 pad178[0xC];
+    /* 0x178 */ s16 s178[6];
     /* 0x184 */ u8 cw[6][2];
     /* 0x190 */ u8 amax_w;
     /* 0x191 */ u8 amax_w_max;
