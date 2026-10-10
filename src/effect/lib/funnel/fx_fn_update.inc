@@ -49,7 +49,7 @@ typedef struct FxFnUpdWork {
 typedef struct FxFnUpdScratch {
     /* 0x000 */ Vec dir;
     /* 0x00C */ f32 unit;
-    /* 0x010 */ u8 pad10[0x1000];
+    /* 0x010 */ u8 pad10[0x14D4]; /* the original's frame has 0x14E4 bytes from the scratch to the saved registers (asm: addi r30, r1, 0x10c; stwu -0x1600); the views the callees take (FxFnLatticeScratch is 0x14C0 bytes) write that far */
 } FxFnUpdScratch;
 
 static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)

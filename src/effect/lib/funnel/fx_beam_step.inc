@@ -13,7 +13,7 @@ typedef struct FxBeamScratch {
     /* 0x000C */ Vec dst;
     /* 0x0018 */ Vec dir;
     /* 0x0024 */ f32 len;
-    /* 0x0028 */ u8 rest[0x6390 - 0x28];
+    /* 0x0028 */ u8 rest[0x63B0 - 0x28]; /* the original frame has 0x63B0 bytes from the scratch (r1 + 0x200) to the saved registers (0x65B0); the halo view is 0x6398 */
 } FxBeamScratch;
 
 struct FxOrbit64cWork;
