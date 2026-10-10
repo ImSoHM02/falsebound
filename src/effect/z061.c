@@ -46,7 +46,7 @@ typedef struct FxWaveTblScratch {
 #include "effect/lib/wave/fx_wave_table_v.inc" /* @text 0x3C48 */
 #include "effect/lib/wave/fx_wave_table_draw_r1.inc" /* @text 0x3D5C */
 /* @text 0x4140 fn_18_4140 (size 0x1EC) */
-/* @text 0x432C fn_18_432C (size 0x314) */
+#include "effect/lib/wave/fx_wave_ring_draw_r1.inc" /* @text 0x432C */
 #include "effect/lib/ring/fx_halo33_place_r4.inc" /* @text 0x4640 */
 #include "effect/lib/ring/fx_halo33_draw_r5.inc" /* @text 0x4804 */
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x4B10 */
