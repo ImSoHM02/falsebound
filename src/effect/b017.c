@@ -22,7 +22,7 @@
 /* @text 0x283C fn_67_283C (size 0x230) */
 #include "effect/lib/rite/fx_rite_w_draw_r1.inc" /* @text 0x2A6C */
 #include "effect/lib/ring/fx_halo33_place_r1.inc" /* @text 0x2DD0 */
-#include "effect/lib/wave/fx_wave_shape_draw_n1.inc" /* @text 0x2F94 */
+/* @text 0x2F94 fn_67_2F94 (size 0x304) */
 /* @text 0x3298 fn_67_3298 (size 0x194) */
 #include "effect/lib/trail/fx_trails_place_r1.inc" /* @text 0x342C */
 /* @text 0x35E8 fn_67_35E8 (size 0x574) */
