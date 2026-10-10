@@ -11,7 +11,7 @@
 
 /* @text 0x190 _unresolved (size 0x41C) */
 /* @text 0x5AC fn_14_5AC (size 0x554) */
-/* @text 0xB00 fn_14_B00 (size 0x21C) */
+#include "effect/lib/init/fx_motes256_init_p1_n1.inc" /* @text 0xB00 */
 /* @text 0xD1C fn_14_D1C (size 0x4BC) */
 /* @text 0x11D8 fn_14_11D8 (size 0x458) */
 #include "effect/lib/sprite/fx_sprites64_draw_r2.inc" /* @text 0x1630 */
