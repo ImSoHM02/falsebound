@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x404 fn_139_404 (size 0x5C0) */
+#include "effect/lib/init/fx_grid_init_p4.inc" /* @text 0x404 */
 #include "effect/lib/init/fx_dual128_init_p10.inc" /* @text 0x9C4 */
 #include "effect/lib/grid/fx_grid_step.inc" /* @text 0xD38 */
 #include "effect/lib/ring/fx_motes64_place.inc" /* @text 0x12B8 */
