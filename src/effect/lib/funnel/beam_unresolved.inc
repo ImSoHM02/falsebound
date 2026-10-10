@@ -4,13 +4,17 @@
  * step), BM_TEXS (the statements that ask for the model textures, with t0 the first target and t1 the second),
  * BM_POS (the statements that find the source point once the destination is known; the beam starts at the middle
  * of two attachment points of the first target and keeps a third one in the work area) and BM_STAGES (the
- * statements that advance the stage with the frame). Each module's constants differ, the code is the same.
+ * statements that advance the stage with the frame), optionally BM_START (the first frame of the step, 0). Each module's constants differ, the code is the same.
  */
 typedef struct FxBmWork {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxBeamTop beam;
 } FxBmWork;
+
+#ifndef BM_START
+#define BM_START 0
+#endif
 
 s32 _unresolved(FxBmWork* w, s32 cmd)
 {
@@ -60,7 +64,7 @@ s32 _unresolved(FxBmWork* w, s32 cmd)
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     BM_POS
-    if (w->ctl.frame >= 0 && b->stage < 0x10000) {
+    if (w->ctl.frame >= BM_START && b->stage < 0x10000) {
         BM_STEP(&w->ctl, cmd, b);
     }
     BM_STAGES
