@@ -13,9 +13,9 @@
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xDB0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF4C */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x11AC */
-/* @text 0x1528 fn_84_1528 (size 0xB88) */
+#include "effect/lib/scr/fx_scrmesh_step.inc" /* @text 0x1528 */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x20B0 */
-/* @text 0x238C fn_84_238C (size 0x5A8) */
+#include "effect/lib/scr/fx_scrgrid_draw.inc" /* @text 0x238C */
 #include "effect/lib/orb/fx_model8_mtx.inc" /* @text 0x2934 */
 #include "effect/lib/orb/fx_model8_draw.inc" /* @text 0x2C5C */
 #include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x2FCC */
@@ -25,7 +25,7 @@
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E50 */
 #include "effect/lib/orb/fx_helix64_draw.inc" /* @text 0x405C */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4370 */
-/* @text 0x44C0 fn_84_44C0 (size 0x3C0) */
+#include "effect/lib/scr/fx_scrband_draw.inc" /* @text 0x44C0 */
 #include "effect/lib/part/fx_swarm128b_place.inc" /* @text 0x4880 */
 #include "effect/lib/part/fx_swarm128_draw_r3.inc" /* @text 0x4AEC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

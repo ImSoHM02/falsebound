@@ -5,7 +5,7 @@
  * also stored in the scratch. The work area's position is set from the
  * scratch's first Vec.
  */
-static void fx_wave_pair(s32 unused, FxWavePairWork* w, FxWavePairScratch* s)
+static void fx_wave_pair(void* unused, FxWavePairWork* w, FxWavePairScratch* s)
 {
     f32 rad;
     f32 amp;

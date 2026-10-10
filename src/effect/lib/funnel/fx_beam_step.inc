@@ -52,50 +52,6 @@ static void fx_band2_draw(FxWaveHost230* host, struct FxBand2DrawWork* w, struct
 static void fx_discs16_draw(FxWaveHost230* host, struct FxDiscs16DrawWork* w, struct FxDiscs16Scratch* s);
 static void fx_helix64b_draw(FxWaveHost230* host, struct FxHelix64bDrawWork* w, struct FxHelix64bScratch* s);
 
-/* The aim of the effect: the two angles of the line from a to b. */
-static inline void fx_beam_aim(FxWaveCtl* ctl, Vec* a, Vec* b)
-{
-    Vec d;
-    f32 len;
-
-    PSVECSubtract(b, a, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
-    ctl->rz = 0;
-}
-
-/* The matrix of the effect from its position, angles and scale (or from the host's base matrix). */
-static inline void fx_beam_mtx(FxWaveCtl* ctl)
-{
-    Vec rot;
-    Mtx m1;
-    Mtx m2;
-    Mtx m3;
-    Mtx m4;
-
-    if (ctl->flags & 1) {
-        PSMTXCopy(ctl->base, m1);
-        if (ctl->flags & 2) {
-            fn_800A2A30(m1, &ctl->scale);
-        }
-        fn_800A2894(m1, &ctl->pos);
-        PSMTXConcat(ctl->view, m1, ctl->full);
-        if (ctl->flags & 4) {
-            MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-            PSMTXConcat(ctl->full, m2, ctl->full);
-        }
-    } else {
-        PSMTXCopy(ctl->view, m3);
-        rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
-        rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
-        rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
-        PSMTXConcat(m3, m4, ctl->full);
-    }
-    ctl->flags = 0;
-}
-
 static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
 {
     FxBeamScratch sc;

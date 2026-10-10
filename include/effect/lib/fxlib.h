@@ -331,6 +331,50 @@ static inline int fx_type_hidden(u8 type)
     return 0;
 }
 
+/* The aim of the effect: the two angles of the line from a to b. */
+static inline void fx_beam_aim(FxWaveCtl* ctl, Vec* a, Vec* b)
+{
+    Vec d;
+    f32 len;
+
+    PSVECSubtract(b, a, &d);
+    len = fx_sqrtf(d.x * d.x + d.z * d.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    ctl->rz = 0;
+}
+
+/* The matrix of the effect from its position, angles and scale (or from the host's base matrix). */
+static inline void fx_beam_mtx(FxWaveCtl* ctl)
+{
+    Vec rot;
+    Mtx m1;
+    Mtx m2;
+    Mtx m3;
+    Mtx m4;
+
+    if (ctl->flags & 1) {
+        PSMTXCopy(ctl->base, m1);
+        if (ctl->flags & 2) {
+            fn_800A2A30(m1, &ctl->scale);
+        }
+        fn_800A2894(m1, &ctl->pos);
+        PSMTXConcat(ctl->view, m1, ctl->full);
+        if (ctl->flags & 4) {
+            MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+            PSMTXConcat(ctl->full, m2, ctl->full);
+        }
+    } else {
+        PSMTXCopy(ctl->view, m3);
+        rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
+        rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
+        rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
+        fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+        PSMTXConcat(m3, m4, ctl->full);
+    }
+    ctl->flags = 0;
+}
+
 /* The state of the burst effects (src/effect/lib/burst): sprite and ring pools plus up to 8 timed bursts. */
 typedef struct FxBurst {
     /* 0x00 */ s32 mode;       /* low byte: sprite type; 2 = the ring variant */
@@ -1314,7 +1358,7 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count);
 static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count);
 
 /* misc */
-static void fx_wave_pair(s32 unused, FxWavePairWork* w, FxWavePairScratch* s);
+static void fx_wave_pair(void* unused, FxWavePairWork* w, FxWavePairScratch* s);
 static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
 static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s);
 
