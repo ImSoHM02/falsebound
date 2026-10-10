@@ -10,7 +10,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/init/fx_dual128_init_p9.inc" /* @text 0x450 */
-/* @text 0x7C4 fn_64_7C4 (size 0x898) */
+#include "effect/lib/ring/fx_chain8_init_p1.inc" /* @text 0x7C4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x105C */
 /* @text 0x12BC fn_64_12BC (size 0x92C) */
 #include "effect/lib/ring/fx_chain_place_r4.inc" /* @text 0x1BE8 */
