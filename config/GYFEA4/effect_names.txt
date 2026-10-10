@@ -555,3 +555,5 @@ b182 fn_164_440 fx_fn_init2e funnel/fx_fn_init2e.inc
 b181 fn_163_440 fx_fn_init2e_p1 funnel/fx_fn_init2e_p1.inc
 b181 fn_163_D1C fx_fn_init2d_p1 funnel/fx_fn_init2d_p1.inc
 b182 fn_164_D1C fx_fn_init2d_p2 funnel/fx_fn_init2d_p2.inc
+b006 fn_57_738 fx_chain8_init ring/fx_chain8_init.inc
+b006 fn_57_1228 fx_chain8_step ring/fx_chain8_step.inc
