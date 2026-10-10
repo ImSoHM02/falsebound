@@ -31,3 +31,29 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x40C) */
+
+#define BM_TOP FxScrMeshTop
+#define BM_INIT fx_scrmesh_init
+#define BM_STEP fx_scrmesh_step
+#define BM_LOCALS Vec vb; Vec va;
+#define BM_TEXS fn_800ACEB0(t0, 0, 0x32); fn_800ACEB0(t0, 1, 0x46); fn_800ACEB0(t0, 2, 0x64);
+#define BM_SRCSUB fn_800ACE40(t1, 0, &w->ctl.p2); \
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+#define BM_POS fn_800ACE40(t0, 0, &b->sel[0]); \
+    fn_800ACE40(t0, 1, &b->sel[1]); \
+    if (w->ctl.frame < 0x57) { \
+        fn_800ACE40(t0, 0, &va); \
+        fn_800ACE40(t0, 1, &vb); \
+        PSVECAdd(&va, &vb, &w->ctl.src); \
+        w->ctl.src.x = w->ctl.src.x * 0.5f; \
+        w->ctl.src.y = w->ctl.src.y * 0.5f; \
+        w->ctl.src.z = w->ctl.src.z * 0.5f; \
+    }
+#define BM_STAGES \
+    if (w->ctl.frame >= 0x23 && b->stage < 1) { b->stage = 1; } \
+    if (w->ctl.frame >= 0x41 && b->stage < 2) { b->stage = 2; } \
+    if (w->ctl.frame >= 0x55 && b->stage < 4) { b->stage = 4; } \
+    if (w->ctl.frame >= 0x96 && b->flag_a == 0) { b->flag_a = 1; } \
+    if (w->ctl.frame >= 0x96 && b->stage < 0xFFFF) { b->stage = 0xFFFF; } \
+    if (w->ctl.frame >= 0xBE && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
+#include "effect/lib/funnel/beam_unresolved.inc"

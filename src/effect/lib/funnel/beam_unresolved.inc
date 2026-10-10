@@ -7,10 +7,13 @@
  * statements that advance the stage with the frame), optionally BM_START (the first frame of the step, 0), BM_SRCSUB
  * (the statements that find both end points and their difference) and BM_INIT_LAST (the start runs the init last). Each module's constants differ, the code is the same.
  */
+#ifndef BM_TOP
+#define BM_TOP FxBeamTop
+#endif
 typedef struct FxBmWork {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
-    /* 0x30C */ FxBeamTop beam;
+    /* 0x30C */ BM_TOP beam;
 } FxBmWork;
 
 #ifndef BM_START
@@ -22,7 +25,7 @@ typedef struct FxBmWork {
 
 s32 _unresolved(FxBmWork* w, s32 cmd)
 {
-    FxBeamTop* b = &w->beam;
+    BM_TOP* b = &w->beam;
     BM_LOCALS
     Vec dir;
     s32 t0;
