@@ -13,15 +13,15 @@ typedef struct FxGridInitWork {
     /* 0x024 */ Vec dir;
     /* 0x030 */ Vec src;
     /* 0x03C */ s32 flags;
-    /* 0x040 */ s32 w40;
-    /* 0x044 */ s32 w44;
-    /* 0x048 */ s32 w48;
+    /* 0x040 */ s32 frame;
+    /* 0x044 */ s32 mode;
+    /* 0x048 */ s32 stage;
     /* 0x04C */ s32 w4c;
     /* 0x050 */ s32 n;
     /* 0x054 */ Vec a[64];
     /* 0x354 */ Vec b[64];
     /* 0x654 */ s32 prog[64];
-    /* 0x754 */ s32 k754;
+    /* 0x754 */ s32 mote_rate;
     /* 0x758 */ f32 f758;
     /* 0x75C */ f32 f75c;
     /* 0x760 */ f32 f760;
@@ -41,7 +41,7 @@ typedef struct FxGridInitWork {
     /* 0x777 */ u8 c777;
     /* 0x778 */ f32 f778;
     /* 0x77C */ s32 start[24];
-    /* 0x7DC */ s32 k7dc;
+    /* 0x7DC */ s32 row_rate;
     /* 0x7E0 */ f32 f7e0;
     /* 0x7E4 */ f32 f7e4;
     /* 0x7E8 */ f32 f7e8;
@@ -49,7 +49,7 @@ typedef struct FxGridInitWork {
     /* 0x7F0 */ u8 c7f0[4];
     /* 0x7F4 */ s32 lap[24][16];
     /* 0xDF4 */ s32 cell[24][16];
-    /* 0x13F4 */ s32 k13f4;
+    /* 0x13F4 */ s32 grid_rate;
     /* 0x13F8 */ f32 f13f8;
     /* 0x13FC */ f32 f13fc;
     /* 0x1400 */ u8 c1400[4];
@@ -71,9 +71,9 @@ static s32 fx_grid_init(FxWaveCtl* ctl, s32 unused, FxGridInitWork* w)
         ret = 5;
     }
     w->flags |= 0x10;
-    w->w44 = 0;
-    w->w48 = 0;
-    w->w40 = 0;
+    w->mode = 0;
+    w->stage = 0;
+    w->frame = 0;
     w->src = ctl->src;
     w->dir = ctl->dir;
     w->n = 0x40;
@@ -86,7 +86,7 @@ static s32 fx_grid_init(FxWaveCtl* ctl, s32 unused, FxGridInitWork* w)
         w->b[u] = ctl->p2;
     }
     w->w4c = 1;
-    w->k754 = 0x272;
+    w->mote_rate = 0x272;
     w->f75c = 10.0f;
     w->f760 = 2.0f;
     w->f758 = 10.0f;
@@ -112,8 +112,8 @@ static s32 fx_grid_init(FxWaveCtl* ctl, s32 unused, FxGridInitWork* w)
             w->cell[g][k] = w->start[g] - ((s32)(k << 14)) / 16;
         }
     }
-    w->k7dc = 0x180;
-    w->k13f4 = 0x200;
+    w->row_rate = 0x180;
+    w->grid_rate = 0x200;
     w->f7e0 = 45.0f;
     w->f7e4 = 32.0f;
     w->f7e8 = 12.0f;

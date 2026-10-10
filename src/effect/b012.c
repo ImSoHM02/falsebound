@@ -24,3 +24,13 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x33C) */
+
+#define GRU_GRID_INIT fx_grid_init
+#define GRU_ORB_INIT fx_dual128_init_p4
+#define GRU_TEX 0x50
+#define GRU_O_START 0
+#define GRU_G_START 0x2D
+#define GRU_O_END 0x16
+#define GRU_G_END 0x73
+#define GRU_END 0xB1
+#include "effect/lib/grid/gr_unresolved.inc"
