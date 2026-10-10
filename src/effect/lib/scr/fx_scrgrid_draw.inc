@@ -4,7 +4,7 @@
  * (x and y of the vertices at +0x88 and +0x8C8, then x and y of the screen-copy lookup points at +0x1108 and
  * +0x1948); the code walks them with a pointer per column, and the last row reads one row past the end of
  * each table, into the next one, as the original does. Row 0 of the first table overlaps the object's matrix
- * (+0xCC) and is never read, so `u` is a union of the tables and the matrix. The first row is a fan of 16 quads
+ * (+0xCC) and is never read (the matrix is addressed inside `g`). The first row is a fan of 16 quads
  * over column pairs, the other rows draw one quad per cell. Each quad takes its lookup coordinates from
  * fx_quad_screen_uv; the colour is w->rgb with the alpha of w->alpha[row] (top edge) and w->alpha[row + 1]
  * (bottom edge). `gb` is the start of the object seen as floats (the tables sit at fixed offsets from it).
@@ -15,13 +15,7 @@ typedef struct FxScrGridWork {
     /* 0x0008 */ u8 pad8[0x14 - 0x8];
     /* 0x0014 */ f32 prio;
     /* 0x0018 */ u8 pad18[0x88 - 0x18];
-    /* 0x0088 */ union {
-        f32 g[2146];
-        struct {
-            u8 padv[0x44];
-            Mtx view;
-        } m;
-    } u;
+    /* 0x0088 */ f32 g[2146]; /* the matrix at +0xCC (g[17]) lies inside the first row of the first table */
     /* 0x2210 */ u8 pad2210[0x2234 - 0x2210];
     /* 0x2234 */ u8 rgb[3];
     /* 0x2237 */ u8 pad2237;
@@ -52,7 +46,7 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
     s32 i;
     s32 j;
 
-    gb = &w->u.g[0] - 34;
+    gb = &w->g[0] - 34;
     ot = fn_800A1998();
     dead.flags = 0;
     dead.count_m1 = 0;
@@ -74,7 +68,7 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
         fx_quad_texture(&q.q, w->tex, 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     }
     fn_8009FB34(&q.q.hdr, 0x40000);
-    fn_800A2768(&s->pt, w->u.m.view, &vp, &depth);
+    fn_800A2768(&s->pt, (f32(*)[4])&w->g[17], &vp, &depth);
     rp = gb;
     for (i = 0; i < 16; i++) {
         cr = w->rgb[0];
