@@ -547,3 +547,4 @@ b162 fn_153_1544 fx_fn_init1_p3 funnel/fx_fn_init1_p3.inc
 b162 fn_153_440 fx_fn_init2_p3 funnel/fx_fn_init2_p3.inc
 b163 fn_154_1550 fx_fn_init1_p4 funnel/fx_fn_init1_p4.inc
 b163 fn_154_440 fx_fn_init2_p4 funnel/fx_fn_init2_p4.inc
+b181 fn_163_1548 fx_fn_init1_p5 funnel/fx_fn_init1_p5.inc
