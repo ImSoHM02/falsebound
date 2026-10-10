@@ -6,7 +6,8 @@
  * (frames at which the orb and grid steps are told to stop) and GRU_END (the frame at which the effect ends).
  * Each module's constants differ, the code is the same. Optional: GRU_TEXS (the statements that ask for the
  * model textures, default one call with GRU_TEX), GRU_POS (statements that move the source point after the
- * direction is derived, default none), GRU_LOCALS (their extra locals, declared before the rest).
+ * direction is derived, default none), GRU_LOCALS (their extra locals, declared before the rest)
+ * and GRU_NO_OSTEP (the module never steps its orb rings, only the grid).
  */
 #ifndef GRU_TEXS
 #define GRU_TEXS fn_800ACEB0(t0, 0, GRU_TEX);
@@ -70,9 +71,11 @@ s32 _unresolved(FxGrWork* w, s32 cmd)
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     GRU_POS
+#ifndef GRU_NO_OSTEP
     if (w->ctl.frame >= GRU_O_START && o->mode < 0x10000) {
         fx_orbs_step((FxOrbView*)w, cmd, o);
     }
+#endif
     if (w->ctl.frame >= GRU_G_START && g->mode < 0x10000) {
         fx_grid_step((FxGridTop*)w, cmd, (FxGridWork*)g);
     }
