@@ -15,7 +15,7 @@
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x16A4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1938 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1B98 */
-/* @text 0x1F14 fn_51_1F14 (size 0x420) */
+#include "effect/lib/funnel/fx_fn_init1.inc" /* @text 0x1F14 */
 #include "effect/lib/funnel/fx_fn_update.inc" /* @text 0x2334 */
 #include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C14 */
 #include "effect/lib/funnel/fx_rings2_draw.inc" /* @text 0x2E40 */

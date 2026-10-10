@@ -534,3 +534,4 @@ b092 fn_105_43C fx_scrmesh_init_p1 scr/fx_scrmesh_init_p1.inc
 b170 fn_156_408 fx_scrmesh_init_p2 scr/fx_scrmesh_init_p2.inc
 b171 fn_157_408 fx_scrmesh_init_p3 scr/fx_scrmesh_init_p3.inc
 b034 fn_84_408 fx_scrmesh_init_p4 scr/fx_scrmesh_init_p4.inc
+b000 fn_51_1F14 fx_fn_init1 funnel/fx_fn_init1.inc
