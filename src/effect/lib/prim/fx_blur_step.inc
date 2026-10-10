@@ -50,8 +50,7 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         if (fn_800AE47C(&mask, &side, &mon) == 0) {
             continue;
         }
-        fn_800AE52C(side, mon);
-        if (fn_80097990(0, 0) != NULL) {
+        if (fn_80097990(fn_800AE52C(side, mon), 0) != NULL) { /* the original passes the model slot that fn_800AE52C leaves in r3 */
             fn_8009784C();
         }
         fn_8009F260(fn_8009786C(3), 0, 1); /* the original calls fn_8009F260 with the texture of slot 3 that fn_8009786C leaves in r3 (it was written as a call with NULL, which crashes the host) */
