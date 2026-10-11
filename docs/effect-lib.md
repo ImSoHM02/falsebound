@@ -617,3 +617,68 @@ b097/b138: `_unresolved` 0xCA8 and 0xD58 (b097 has a spline, a burst, camera sha
 b053/b069: `fn_180_3E5C` (0x9CC) and the 0x106C/0xA48 `_unresolved`; b070/b160 (`fn_197_3730`/`fn_229_638C` 0x54C is 0.68 similar to
 `fx_coils_step`); z098 (`fn_166_1208` 0x604, `_unresolved` 0x11D8); z097/z149 (four shared draws 0x64C, 0x570, 0x49C, 0x3BC, one own
 0x5F8/0x610 body and an `_unresolved` of 0x350 each); z276/z278 (seven bodies, all shared by both).
+
+## Findings of the eighth C run (2026-10-12)
+
+The run completed two modules, **b097 and b138**: 113 of 233 modules are complete in C; 2,247 instances have C plus 588 matching, of 3,997
+(was 2,245 + 588). Fuzzy: both new `_unresolved` bodies rose from 0 (b097 92.6 percent, b138 96.3), nothing dropped; the module WARN
+total is unchanged (144 = 5 main.dol + 139 module). `scan_r3.py` (57 call pairs in the two modules) reports nothing, `scan_frames.py` lists
+only the known smaller frames of the old shared bodies (`fx_discs_step`, `fx_prisms_step`, `fx_splines_step`), and `effect_views.py` finds
+0 disagreeing views in b097 and b138.
+
+### Ranking: what is left, by module
+
+`run8/rank.py` (needs `build/bodies.tsv` from `module_bodies.py --tsv`) lists the incomplete modules by the bytes still missing. After the
+two done here, only modules that need draws, steps or inits remain: the modules with one missing body had only `_unresolved`
+(b097, b138). Cheapest next: b069/b053 (a shared 0x9CC draw, `fn_196_568C`/`fn_180_3E5C`, a coil/prim draw with trig and prim fills: the
+m2c draft is 450 lines; plus a 0x106C and a 0xA48 `_unresolved`), b070 (`fn_197_3730`, 0x54C, is 87 percent the same instruction multiset as
+`fx_coils_step`: a near sibling that needs the extra `fadds` at the start, no `flags & 1` branch and different offsets in the colour
+block; plus an `_unresolved` of 0xF4C), z098 (0x604 shared with four modules, `_unresolved` 0x11D8), z276/z278 (seven bodies, all shared by
+both: two inits of 0x4C4 that build the unrolled `(k << 14) / 64` tables, three draws, a step, an `_unresolved` of 0x3AC), z097/z149
+(four shared draws, a 0x5F8/0x610 init and a 0x350 `_unresolved`).
+
+### What the two `_unresolved` bodies showed
+
+* **An `_unresolved` is cheap when a sibling module has the same skeleton.** b097 follows b047/b111 (ribbon or debris plus shake plus
+  burst plus the inline light), b138 follows b090/b111 (the light prism: `fn_80093340`, `fn_800A2768` with `prio = (u32)(4.0f * depth) - 1`,
+  `fx_sqrtf`/`fx_atan2` and `fn_800A28F4` for the swing). Write the work struct from the offsets the step calls use
+  (`fx_xxx_step(w + K, ot, n)`: the array starts at K and ends where the next begins), then read the spawn code off the m2c draft
+  (`m2c_fn.py <module> _unresolved`). Both bodies came out at 0 differing instruction multiset words after the first fixes
+  (`run7/bag.py`), `.rodata` identical to the target, and 1 and 0 words short in the compiled size.
+* **The instruction multiset (`bag.py`) found every real difference at once; the positional diff did not.** The registers of `w`/`ot`
+  come out swapped against the target in b097 (`w` in r27, `ot` in r28; the same as b111, b047 and b143, whose `_unresolved` do not match
+  either), so a masked diff shows hundreds of words; no declaration order moved it.
+* **Three codegen details to remember.** (1) `(u8)(rand() >> 4)` stores through `srawi`, the original's `extrwi 8,20` is
+  `(rand() >> 4) & 0xFF` (beam seed). (2) A `Vec` copied component by component with `f32` stores differs from the original's `lwz/stw`
+  copy: assign the whole `Vec` (`prisms[0].start = w->pa`). (3) A float-to-`u32` cast is a call to `__cvt_fp2unsigned`; a cast to `s32` is
+  an inline `fctiwz` (prism `prio`).
+* **The b097 layout:** `tex[4]`, `debris[100]`, `hist[20]` and `ribbon[2]` at 0x1470/0x15B0 (the m2c showed the pointer to 0x1470 inside
+  the ribbon), `discs[3]`, `beams[2]`, `loops[4]`, `tails[4]`, two `Vec` and `prisms[2]` (0x19A8..0x1A18), the shake, the burst
+  (0x12F8 bytes) and the light; only `prisms[0]` is ever filled. b138: `debris[150]`, `discs[3]`, one beam, `tails[4]`, `prisms[3]`,
+  three `Vec` (start, end, step), the light.
+
+### Optional check: b080 and b119 draw nothing on PC
+
+`equiv_check` reports no WARN for either (b119: 4 OK, 4 NOTE; b080: 4 OK, 2 NOTE). The instruction-multiset differences of the b119 functions
+are register moves and scheduling only (`fn_122_80C`: one `lha` of `state[i]` and a `mr`, `fn_122_CB0`: two `mr`, `fn_122_1228` and
+`fn_122_174C`: the load order of a `Vec` copy); `_unresolved` differs in how `progress == 0x10000` and the `progress < 0xFFFF` clamp
+are compiled (the target: `subis`/`cmplwi`/`beq`; ours: a branchless sequence), which is the same test. `.rodata` is 0x60 bytes shorter
+than the target's only because the target keeps pool literals of code that no function of the module loads (the common prefix of the
+module family: 633.0, 640.0, 480.0, pi, 32768.0 ...). No wrong constant, swapped argument or missing store was found; the cause of the
+empty picture is not in the C that was compared (look at the textures and the prim guard on the PC side, or at the state words
+`fx->state[]`/`ring_state[]` that the draws wait for).
+
+### Tools of this run (`build/cw/worker_tools/effect_modules/run8/`)
+
+`rank.py` (incomplete modules by missing bytes, with how many modules share each missing class), `sc.sh MODULE FUNC` (build the module
+object and print the masked diff summary), `cmpfn.py M1 F1 M2 F2` (instruction diff of two functions of two modules after
+normalisation, with the similarity ratio: finds near siblings quickly), `fuzzcmp.py` (report.json against the one saved at the start,
+per unit and virtual address). A fresh worktree needs `orig/GYFEA4` and `build/{compilers,binutils,tools}` copied from the main
+checkout, and `build/cw/{sdk_tools,m2c,worker_tools/effect_modules}` for the tools (copy the folder itself: `cp -r` of the
+`effect_modules` directory into an existing `worker_tools/` put its files one level too high in this run).
+
+### Left for the next run
+
+The ranking above. The nearest sibling candidates found: `fn_197_3730`/`fn_229_638C` (0x54C) from `fx_coils_step` (87 percent); z276/z278 `fn_47_F54`
+(0x294) and `fn_47_1720` (0x28C) from `fx_funnel_orbs40` (0.67) and `fx_funnel_orbs` (0.46); z097/z149 `fn_26_17A8` (0x3BC) from `fx_sprites64_draw`
+(0.74); z162/b180/z180 `fn_167_18D4` (0x620) from `fx_beams_step` (0.77) (z162 also needs `fn_167_1278`, 0x65C, shared by five modules).
