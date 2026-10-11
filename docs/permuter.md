@@ -1,0 +1,123 @@
+# decomp-permuter (setup, speed, how to run)
+
+Status 2026-10-12: set up and proven (score 0 on a matched function). The permuter runs inside WSL (Ubuntu, user `<user>`, no sudo) against our CodeWarrior
+compiler (GC/1.3.2 `mwcceppc.exe`, a Windows exe that WSL runs through interop). Everything lives in the main checkout's gitignored `build/cw/`, so it
+survives worktree cleanup. Nothing here edits the build; a result is applied by hand to the C source and then goes through the usual gates.
+
+## Layout (all under the main checkout, gitignored)
+
+| Path | What |
+|---|---|
+| `build/cw/decomp-permuter/` | clone of simonlindholm/decomp-permuter plus `venv/` (pynacl, toml, Levenshtein) |
+| `build/cw/permuter_bin/cpp` | shim: the permuter calls `cpp -P -nostdinc -DPERMUTER file`, WSL has no cpp (no apt); our `base.c` is already preprocessed by mwcc, so the shim prints the file |
+| `build/cw/worker_tools/permuter/setup_fn.py` | makes a permuter directory for one function (see below) |
+| `build/cw/worker_tools/permuter/run.sh`, `status.sh`, `stop.sh` | start detached with a time limit, check, stop by PID |
+| `build/cw/permuter_runs/<unit>_<function>/` | one directory per target: `base.c`, `target.o`, `compile.sh`, `objdump.sh`, `settings.toml`, then `log`, `pid`, `done`, `output-<score>-<n>/source.c` |
+| `~/fbk` (in Ubuntu) | symlink to the main checkout, so no path with spaces reaches a script |
+
+## One-time setup (already done on this machine)
+
+1. WSL with Ubuntu, user `<user>`, Python 3.14 with venv/pip, git (the user installed these).
+2. `git clone https://github.com/simonlindholm/decomp-permuter` into `build/cw/`, `python3 -m venv venv`, `venv/bin/pip install pynacl toml Levenshtein`
+   (the repo has no requirements file).
+3. `ln -s "<project>" ~/fbk` and the `cpp` shim above.
+
+Calling Linux from the Windows shell: `wsl.exe -d Ubuntu -- bash ~/fbk/build/cw/worker_tools/permuter/<script>.sh ...`. Quoting a long `bash -c '...'` through
+PowerShell breaks easily; put the commands in a small `.sh` file and run that.
+
+## Making a target
+
+```
+python build/cw/worker_tools/permuter/setup_fn.py <module|src/path.c> <function> [--root DIR] [--obj target.o] [--out DIR]
+```
+
+* `<module>` is an effect module (`b164`, `z310`); other units give the `src` path and `--obj` (the dtk split object of that unit).
+* It runs `mwcc -E` with the exact flags of the unit's rule in `build.ninja`, strips comments, and **cuts the file after the target function**. The functions
+  before it stay: they decide the literal-pool offsets (`lfs fN, 0x10(r5)` displacements), so the candidate has the same pool as the real build. Later functions
+  cannot change an earlier function's code and are dropped to save compile time.
+* `target.o` is the dtk split object of the whole module; `objdump.sh` disassembles one function only (`objdump --disassemble=<function>`, Windows binutils from
+  `build/binutils`), for the target and the candidate alike. So the target needs no assembling and the pool/symbol names need not agree (the scorer treats
+  the compiler's `@123` labels as matching any relocation symbol).
+* `settings.toml`: `compiler_type = "mwcc"`, `func_name`, `objdump_command`. The permuter ignores branch targets by default.
+* Because the function sits inside the whole module's preprocessed source, `base.c` is 190-220 KB (the headers). The permuter parses it once; the printing of the
+  AST for each candidate costs about 14 percent of the time, acceptable.
+* The function must have been compiled in the unit with `-inline noauto` flags etc. as in the build; whatever `build.ninja` says is used. A function that is
+  currently exact gives a base score of 0 (checked, below).
+
+## Running
+
+All commands inside WSL (prefix `wsl.exe -d Ubuntu -- bash ~/fbk/build/cw/worker_tools/permuter/` and the script name).
+
+```
+run.sh    <dir> <minutes> [jobs]   # detached (setsid), `timeout -k 30 -s INT`, stops at the first score 0 (STOP_ON_ZERO=0 to keep going); prints the Linux PID
+status.sh <dir>                    # running / done, base score and last status line, best outputs
+stop.sh   <dir>                    # stops every process of that run (found by the PID file's session, never by name), writes <dir>/done
+```
+
+`<dir>` is the permuter directory (a relative or `~/fbk/...` path). Results are `<dir>/output-<score>-<n>/source.c` (only the function, `--no-context-output`) plus
+`diff.txt`. To wait for the end without polling: run `run.sh` and then `while [ ! -f <dir>/done ]; do sleep 15; done` in one command.
+
+Rules that matter:
+
+* Use **jobs 2** unless the PC is idle. A run needs the WSL path `/tmp` for its temp files: a temp dir on the Windows drive makes Python 3.14's multiprocessing
+  `forkserver` fail (`OSError: Operation not supported`, no unix sockets on drvfs) for `-j` above 1. `compile.sh` and `objdump.sh` therefore stage the candidate to
+  `build/cw/permuter_tmp/stage.<pid>/` on the Windows drive (the Windows compiler reads it fast) and copy the result back.
+* Stop only by PID (`stop.sh` does). `Ctrl+C` equivalents on the Windows side do not reach the WSL processes.
+* WSL has 4 CPUs and 7 GB; two jobs leave the PC usable.
+
+## Speed (measured 2026-10-12, `fx_orbs_place_a` in b001, 189-217 KB `base.c`)
+
+| Setup | Iterations (compiles) per second |
+|---|---|
+| `-j1`, temp dir on the Windows drive (F:) | 5.5 (221 in 40 s) |
+| `-j1`, temp dir in WSL `/tmp` with staging | 5.0 (199 in 40 s) |
+| `-j2`, temp dir in WSL `/tmp` with staging | about 9.5 (370 in 40 s, including about 3 s of start) |
+| `-j2`, temp dir on the Windows drive | does not run (forkserver socket), see above |
+
+Time split at `-j1`: 50 percent compiling (about 0.14 s per `mwcceppc.exe` call through interop, including the staging copies), 32 percent scoring (the
+`objdump.exe` call plus the diff), 14 percent turning the AST back into text, 5 percent permuting. A 25 minute run at `-j2` is therefore about 13,000 candidates.
+
+## Proof
+
+`b001` `fx_orbs_place_a` (exact in the real build): the permuter's base score is **0** and `--stop-on-zero` ends at iteration 1. The candidate object's bytes for the
+function equal the target's (relocations included).
+
+## First target: `fx_quad_screen_uv` (43 modules), run of 2026-10-12
+
+Directory `permuter_runs/b164_fx_quad_screen_uv` (b164 has it early, at `.text` 0x10FC). Base score 370 (74 register-field mismatches at 5 points: the f6/f7 swap), 25 minutes
+at `-j2`, **13,901 iterations (9.3 per second), 458 compile errors from random mutations, best score 105, no zero**. The scores found: 105, 115, 125, 160, 265, ...
+
+What the 105 result changed: it defines `inline float inline_fn(f32 a, float b) { return a * b; }` and routes **every float multiply** of the body through it
+(`0.5f + inline_fn(p[0].x, s0) / 640.0f`, `cu = inline_fn(sum, 0.25f)`, `cu + inline_fn(t, q->v[0].uv.u - cu)`). An inlined helper evaluates its arguments into temps
+first, which changes the operand order of the `fmuls` (the same family as the "named temp" lesson in `docs/effect-lib.md`). It is **not natural C** (and not 0), so it was not
+applied; it is in `docs/hard-functions.md` as a fakematch lead only. The useful information is that multiply operand order in the projection and the centroid
+arithmetic carries most of the 370 points; a hand search along that line (explicit temps for `p[i].x * s`, `x * 0.25f` written as `0.25f * x`) is the next move, or a
+longer run with `PERM_RANDOMIZE` around the projection block only.
+
+## Hang at the limit, and the fix
+
+The first 25 minute run did not end by itself: at the limit `timeout -s INT` interrupted the main process, which hit a second `KeyboardInterrupt` while printing
+"Exiting." and never exited (idle workers left). `run.sh` now starts `timeout -k 30 -s INT <secs>` (a KILL 30 s after the interrupt) and, when `timeout` returns, kills
+whatever is left of the run's session before writing `done`. A 1 minute test run ended after 65 s with no process left; `stop.sh` does the same kill by session.
+
+## Next targets (directories exist; base scores from `--debug`)
+
+| Directory | Function | Base score | Note |
+|---|---|---|---|
+| `b059_fx_discs_step` | `fx_discs_step` (72 modules, 96.0%) | 2130 | blocker |
+| `b059_fx_beams_step` | `fx_beams_step` (60 modules, 92.0%) | 3385 | blocker |
+| `b059_fx_debris_step` | `fx_debris_step` (50 modules, 88.1%) | 4405 | blocker |
+| `b059_fx_tails2_step` | `fx_tails2_step` | 7730 | blocker (big: expect a long run) |
+| `b013_fx_strip_quad` | `fx_strip_quad` (105 modules, 99.7%) | 85 | a 1 minute test run reached 85 -> 85 with 567 iterations; worth 25 minutes |
+| `b112_fx_rings_step` | `fx_rings_step` (55 modules, 97.2%) | 1070 | callee-saved registers one too high |
+| `b038_fx_grid_step` | `fx_grid_step` | 435 | r7/r8/r9 loop counter roles |
+
+Start one: `wsl.exe -d Ubuntu -- bash ~/fbk/build/cw/worker_tools/permuter/run.sh ~/fbk/build/cw/permuter_runs/<dir> 25 2`, then wait for `<dir>/done`
+(`while [ ! -f done ]; do sleep 15; done` in one command, no polling), `status.sh`, read `output-<score>-<n>/source.c`. More targets: `python
+build/cw/worker_tools/permuter/setup_fn.py <module> <function>`. Large bodies (the blockers are 600-2000 instructions) score in the thousands; a result counts only at 0
+with natural C, then it goes into the shared `.inc` and the usual gates (`ninja`, `equiv_check`, fuzzy comparison) apply.
+
+## Not needed from the user
+
+No apt package, Wine or sudo was needed: the Windows `mwcceppc.exe` and binutils run fast enough through WSL interop (about 0.14 s per compile), and the missing
+`cpp` is a one-line shim. The only host-specific fact is the `~/fbk` symlink and the user name `<user>` in the generated scripts.
