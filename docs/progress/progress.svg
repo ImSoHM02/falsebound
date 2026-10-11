@@ -766,7 +766,7 @@
 <g><title>z175/effect/z175: 2/15 functions, 0.1% matched code, 43.19% fuzzy, 24064 bytes, in progress</title><rect x="965.3" y="152.7" width="41.7" height="45.1" fill="#3b5a8a"/>
 <text x="968.3" y="164.2" font-size="10" fill="#ffffff">z175</text>
 </g>
-<g><title>b097/effect/b097: 2/14 functions, 0.2% matched code, 77.60% fuzzy, 23996 bytes, in progress</title><rect x="1008" y="152.7" width="41.6" height="45.1" fill="#4a93d8"/>
+<g><title>b097/effect/b097: 2/14 functions, 0.2% matched code, 90.10% fuzzy, 23996 bytes, in progress</title><rect x="1008" y="152.7" width="41.6" height="45.1" fill="#74b0ea"/>
 <text x="1011" y="164.2" font-size="10" fill="#0d1117">b097</text>
 </g>
 <g><title>b094/effect/b094: 2/14 functions, 0.2% matched code, 88.13% fuzzy, 23892 bytes, in progress</title><rect x="1050.6" y="152.7" width="41.4" height="45.1" fill="#4a93d8"/>
@@ -1282,8 +1282,8 @@
 <g><title>b012/effect/b012: 2/15 functions, 0.4% matched code, 91.52% fuzzy, 11920 bytes, in progress</title><rect x="1002.1" y="619.9" width="32.5" height="28.1" fill="#74b0ea"/>
 <text x="1005.1" y="631.4" font-size="10" fill="#0d1117">b012</text>
 </g>
-<g><title>b138/effect/b138: 2/8 functions, 0.4% matched code, 65.01% fuzzy, 11912 bytes, in progress</title><rect x="1002.1" y="649" width="32.5" height="28.1" fill="#3a78bd"/>
-<text x="1005.1" y="660.5" font-size="10" fill="#ffffff">b138</text>
+<g><title>b138/effect/b138: 2/8 functions, 0.4% matched code, 92.62% fuzzy, 11912 bytes, in progress</title><rect x="1002.1" y="649" width="32.5" height="28.1" fill="#74b0ea"/>
+<text x="1005.1" y="660.5" font-size="10" fill="#0d1117">b138</text>
 </g>
 <g><title>b080/effect/b080: 2/8 functions, 0.4% matched code, 91.47% fuzzy, 11816 bytes, in progress</title><rect x="1002.1" y="678.1" width="32.5" height="27.9" fill="#74b0ea"/>
 <text x="1005.1" y="689.6" font-size="10" fill="#0d1117">b080</text>
