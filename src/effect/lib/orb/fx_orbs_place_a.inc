@@ -31,8 +31,7 @@ static void fx_orbs_place_a(void* unused, FxOrbWorkA* w, FxOrbScratchA* s)
         k = w->radius * fn_800A99F4(r);
         ky = k * fn_800A99F4(a + 0x4000);
         kx = k * fn_800A99F4(a);
-        h = w->height + w->wobble * fn_800A99F4(c);
-        s->scale[i] = h * fn_800A99F4(r);
+        s->scale[i] = fn_800A99F4(r) * (w->height + w->wobble * fn_800A99F4(c));
         s->pos[i].x = kx * fn_800A99F4(b);
         s->pos[i].y = ky;
         s->pos[i].z = kx * fn_800A99F4(b + 0x4000);
@@ -42,8 +41,8 @@ static void fx_orbs_place_a(void* unused, FxOrbWorkA* w, FxOrbScratchA* s)
         } else {
             s->alpha[i] = w->alpha;
         }
+        c += 0x5853;
         a += 0x2358;
         b += 0x5358;
-        c += 0x5853;
     }
 }
