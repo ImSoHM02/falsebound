@@ -682,3 +682,88 @@ checkout, and `build/cw/{sdk_tools,m2c,worker_tools/effect_modules}` for the too
 The ranking above. The nearest sibling candidates found: `fn_197_3730`/`fn_229_638C` (0x54C) from `fx_coils_step` (87 percent); z276/z278 `fn_47_F54`
 (0x294) and `fn_47_1720` (0x28C) from `fx_funnel_orbs40` (0.67) and `fx_funnel_orbs` (0.46); z097/z149 `fn_26_17A8` (0x3BC) from `fx_sprites64_draw`
 (0.74); z162/b180/z180 `fn_167_18D4` (0x620) from `fx_beams_step` (0.77) (z162 also needs `fn_167_1278`, 0x65C, shared by five modules).
+
+## Matching trial (2026-10-12)
+
+A bounded run (about 1 hour) to see how hard it is to turn equivalent effect C into exact matches and what that does to "linked". Start: 588 of
+3,997 instances exact (almost all entry points), 1 of 233 modules linked (`z310`). End: **637 exact (+49), still 1 linked**. Fuzzy: 956 functions
+rose, none dropped (`run8/fuzzcmp.py`); `equiv_check` WARN total 144 -> 141 (the exact functions left the check; no new WARN).
+
+### What blocks a module (`build/match1/rank_exact.py`, `cover2.py`; copies in the main checkout's `worker_tools/effect_modules/match1/`)
+
+* Every module needs **all** its functions exact **and** `.rodata`/`.data` identical. After `z310`, the module with the fewest non-exact functions has
+  5 (b059, b167-b169: `_unresolved` plus `fx_discs_step`, `fx_beams_step`, `fx_debris_step`, `fx_tails2_step`); the typical complete-C module has 6-10, and its
+  `_unresolved` (module-specific, 2-4 KB, 85-96 percent) is always one of them. The generic steps sit in 25-72 modules each at 77-99 percent:
+  `fx_discs_step` 72 modules/96.0, `fx_beams_step` 60/92.0, `fx_rings_step` 55/97.2, `fx_sprites_step` 53/99.2, `fx_debris_step` 50/88.1, `fx_burst_step` 49/77.5,
+  `fx_spline3` 39/88.1, `fx_splines_step` 33/77.6, `fx_tails_step` 25/82.7; `fx_strip_quad` 105/99.7, `fx_quad_screen_uv` 43/98.7.
+* Cheapest modules by remaining differing words (fuzzy based): b143 (169 words in 7 bodies: `_unresolved` 55, `fx_debris_step` 46, `fx_beams_step` 28,
+  `fx_discs_step` 21, `fx_blur_step` 11, `fx_cones_step` 3, `fx_loops_step` 3), b138 (220), b167/b168/b169/b059 (222; the first three share one `_unresolved`, 51 words),
+  and the grid family b043 (128), b038 (163), b036 (211), b012/b033/b042/b139 (about 250): `_unresolved` is tiny there but the five shared grid bodies
+  (`fx_grid24_draw` 56, `fx_grid24_place` 30, `fx_sprites64_draw` 14, `fx_motes64_place` 11, `fx_grid_step` 8) are at 82-98 percent. The four generic steps
+  (`discs`, `beams`, `debris`, `tails`) exact would leave b138 and b143 one `_unresolved` away (b143 also `blur`), and b167-b169/b059 one `_unresolved` plus `tails2`.
+* **Data was the other blocker for about 150 modules.** `.rodata` differed in 192 of the 197 modules whose data was 0 percent. One systematic cause, fixed here:
+  `fxlib.h` defined `static const FxAtlas fx_atlas_tbl` (0xF0 bytes), and a file-scope `static const` is emitted into `.rodata` even when nothing reads it, so every
+  module that includes `fxlib.h` carried an atlas that the original only has in the b039 family. The table now lives in `lib/atlas_tbl.inc` (include guarded) and only the
+  six files that read it include it (`fx_debris_step`, `fx_motes_step`, `fx_strips_step`, `fx_tails_step`, `fx_tails2_step`, `pool_head_a.inc`). The 36 modules
+  with identical data are still identical; in the others ours is no longer 0xC4-0xF0 bytes too long and the first 0x50 bytes (the common prefix) agree; 956 functions
+  gained 0.01-0.1 percent because their pool displacements no longer shift. What still differs in `.rodata` of the complete-C modules is the function-literal
+  pool, which follows the exactness of the bodies (b043: 0xC0 bytes in the original against 0x94 in ours). `build/match1/rodata_classes.py` classifies.
+* No module flipped. A flip needs 5-8 hard shared bodies and a unique `_unresolved` together; that did not fit in one hour.
+
+### Bodies polished (time and attempts)
+
+| Body | Modules | Fuzzy before -> after | Exact | Attempts / time | What it was |
+|---|---|---|---|---|---|
+| `fx_orbs_place_a` | 24 | 99.5 -> 100.0 | yes | 3 / about 15 min | one `fmuls` operand order, the order of three counter updates |
+| `fx_orbs_place_b` | 24 | 99.5 -> 100.0 | yes | 1 (same recipe) / about 5 min | the same two, plus the operand order of a `* 1.4f` |
+| `fx_strip_quad` | 105 | 99.7, unchanged | no | 3 / about 10 min | operand order of `x * 0.5f` plus an f4/f5 swap: open |
+| `fx_rings_step` | 55 | 97.2, unchanged | no | 1 (5 declaration orders) / about 5 min | callee-saved registers one too high: open |
+| `fx_grid_step` | 7+ | 97.8, unchanged | no | 1 (hill climb over 9 declarations) / about 3 min | r7/r8/r9 loop counter roles: open |
+| `fx_sprites_step`, `fx_quad_screen_uv` | 53, 43 | analysed only | no | 0 | see below |
+
+Instances: 48 from the two orb bodies (24 modules each) plus one more function that reached 100 percent through the atlas change. Per exact body about 10-20 minutes and
+3-4 compiles per idea once the cause is known; finding the cause took most of the time.
+
+### Codegen lessons from the exact results
+
+* **A named temp changes the operand order of a multiply.** `h = a + b * f(c); s = h * f(r);` compiles to `fmuls f0, f31, f1` (variable first, call result second);
+  the original is `fmuls f0, f1, f31`. Writing it inline, `s = f(r) * (a + b * f(c));`, gives the original (and the original call order, c then r: the right operand
+  is evaluated first). The *source* order of the two factors (`h * f()` or `f() * h`) changes nothing. This is the "call result first in places" puzzle from the
+  fourth run: look for a temp that holds the other factor.
+* **The order of the independent loop-counter updates at the end of a loop is scheduling.** `a += ..; b += ..; c += ..;` came out b, c, a; the six
+  permutations scored 3, 2, 2, 5, **0**, 4 differing words (exact is `c, a, b`). Try all six (6 compiles).
+* **`x *= k` versus `x = k * x` or `x = x * k` with a float constant**: `*=` gives the (x, k) operand order, the other two (k, x). The original's
+  `lfs f1, scale; lfs f0, k; fmuls f0, f1, f0` is the `*=` form.
+* **Not helping** (3 tries on `fx_strip_quad`): `f32 half = 0.5f;` as a local at the top, at the declaration or before use (constant-propagated, identical code),
+  `s * (wa * 0.5f)` (two words more), the source order of the factors. The constant-first order of `s * wa * 0.5f` is the same family as the orb result, but there is
+  no temp to remove; the rest is the f4/f5 swap of the product and the constant.
+* **`fx_sprites_step` (analysis)**: the frame has the original's size, but the original has five `Vec` temps for the switch (three below `depth`, two between `corner`
+  and `depth`) and ours four, so `depth`, `corner`, `rot`... sit 0xC-0x24 bytes off and every stack displacement differs; the instruction multiset is identical
+  (0 words after masking registers and displacements). Which switch temps are function scope and which block scope is the lead.
+* **`fx_quad_screen_uv`**: only an f6/f7 swap of two temps (`p[3].z` and a constant) in 223 words; a permuter target. **`fx_rings_step`**: the original keeps `n` in
+  r31, above the pool anchor (r30), so `n` is allocated before the anchor; permuting `i`, `j`, `n` does not move it.
+
+### Cost estimate and recommendation
+
+* One polished body: 10-20 minutes when the difference is one operand order or one statement order (2 of the 5 tried), open-ended (an hour or more, often failing)
+  when it is register assignment or stack layout (3 of the 5, plus the two analysed). Matched instances per hour: about 50 in this run, from two bodies that sit in 24
+  modules each.
+* One linked module: not within an hour. The first flips need the four generic steps (`discs` 21 words, `beams` 28, `debris` 46, `tails` 89 or `tails2` 75, all
+  stack-frame or register puzzles, each in 25-72 modules) plus the module's own `_unresolved` (50-120 words). Estimate 4-8 hours of Sonnet time for the first module,
+  then each further module of the same family (b138/b143, b167-b169/b059) costs only its `_unresolved` (30-60 minutes if a sibling is exact), because the shared bodies
+  carry over.
+* What would make it cheaper: (1) a permuter run on the register-only bodies (`fx_strip_quad`, `fx_quad_screen_uv`, `fx_rings_step`, `fx_grid_step`, `fx_orbs_draw`);
+  single functions under 400 instructions are in range; (2) for the stack-layout cases, the switch-temp/`corner`/`depth` scope experiment on `fx_sprites_step` first, then the
+  same pattern on `fx_discs_step` (frame 0x2E0 against ours 0x2C0), `fx_burst_step` and `fx_debris_step`; (3) run `data_check` on every complete-C module after each body
+  (the `.rodata` of a complete module is a free check of its literals); (4) keep `-inline noauto`.
+* Recommendation: **alternate**. A polishing run on the shared near-misses with these recipes pays in matched instances now (each exact shared body is 24-105
+  instances), and coverage runs keep adding bodies that later become polishing targets. Do not expect linked modules before the four generic steps are exact: plan one
+  dedicated run on `fx_discs_step`, `fx_beams_step`, `fx_debris_step`, `fx_tails2_step` (with a permuter if there is one), then b167-b169 and b059 with the shared
+  `_unresolved`, then b138/b143.
+
+### Tools of this run (`build/cw/worker_tools/effect_modules/match1/`)
+
+`rank_exact.py` (non-exact functions per module and per body from `report.json`), `cover2.py` (cost per module in differing words, greedy flip plan), `survey.py MODULE FN..`
+(differing words, the same after masking registers and displacements, frame sizes), `side.py MODULE FN [lo hi]` (target and ours side by side), `dw.sh MODULE FN` (build and
+count differing words), `tv.py MODULE FN FILE OLD NEW1 NEW2..` (text variants scored by register-sensitive differing words, keeps the best), `users.py BODY` (modules using a
+body, with their data state), `rodata_classes.py` (`.rodata`/`.data` mismatch classes over all modules). Run them from the repo root of a worktree with the effect objects built.
