@@ -55,23 +55,8 @@ typedef struct FxAtlas {
     f32 c[15][4];
 } FxAtlas;
 
-static const FxAtlas fx_atlas_tbl = { {
-    { 0.0f, 0.0f, 0.0f, 0.0f },
-    { 0.0f, 0.125f, 0.0f, 0.25f },
-    { 0.125f, 0.25f, 0.0f, 0.25f },
-    { 0.25f, 0.375f, 0.0f, 0.25f },
-    { 0.375f, 0.5f, 0.0f, 0.25f },
-    { 0.0f, 0.125f, 0.25f, 0.5f },
-    { 0.125f, 0.25f, 0.25f, 0.5f },
-    { 0.25f, 0.375f, 0.25f, 0.5f },
-    { 0.375f, 0.5f, 0.25f, 0.5f },
-    { 0.5f, 0.75f, 0.0f, 0.5f },
-    { 0.75f, 1.0f, 0.0f, 0.5f },
-    { 0.0f, 0.25f, 0.5f, 1.0f },
-    { 0.25f, 0.5f, 0.5f, 1.0f },
-    { 0.5f, 0.75f, 0.5f, 1.0f },
-    { 0.75f, 1.0f, 0.5f, 1.0f },
-} };
+/* fx_atlas_tbl: src/effect/lib/atlas_tbl.inc (a static const is emitted into .rodata even when unreferenced, so only
+ * the bodies that read it include the file). */
 
 /* A vertex of the textured quads that the library builds: colour, texture coordinate, position (0x18 bytes). */
 typedef struct FxVtx {

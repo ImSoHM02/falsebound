@@ -9,6 +9,7 @@
  * trail fades out over its last 16 frames unless flag 0x40 is set; variant
  * selects an atlas cell, flag 0x04 the texture mode 2.
  */
+#include "effect/lib/atlas_tbl.inc"
 static const GfxUV fx_tail_uv2[4] = { { 0.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 2.0f }, { 0.0f, 2.0f } };
 static const GfxUV fx_tail_uv1[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 

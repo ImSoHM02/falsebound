@@ -10,6 +10,7 @@
  * 160 (f64 2^52 + 2^31, the int-to-float conversion constant), 168 200.0f,
  * 16C 100.0f, 170 180.0f, 174 pi.
  */
+#include "effect/lib/atlas_tbl.inc"
 static void fxlib_pool_head_a(f32* out, s32 n, f32 x)
 {
     f32 z[16] = { 0.0f };

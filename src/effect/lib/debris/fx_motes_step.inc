@@ -6,6 +6,7 @@
  * cell, blend, fade and corner rotation are as in fx_debris_step (flag 0x02
  * here selects texture mode 2 and also dims odd frames).
  */
+#include "effect/lib/atlas_tbl.inc"
 static const GfxUV fx_mote_uv2[4] = { { 0.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 2.0f }, { 0.0f, 2.0f } };
 static const GfxUV fx_mote_uv1[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 
