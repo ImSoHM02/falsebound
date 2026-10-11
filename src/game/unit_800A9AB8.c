@@ -866,8 +866,8 @@ void fn_800AADB0(TextBlock* block, int page, int slot, u16 msg, int style, int l
 #ifdef TARGET_PC
 /* Prompt rows of the text block, for the mouse (port/src/port_mouse_ui.c): row `slot` of page k (0 = page_a) was laid out with its frame at (x, y), width w (pixels), icon style, lit and alpha. */
 void port_text_prompt_note(const TextBlock* block, int page_k, int slot, int x, int y, int w, int style, int lit, int alpha);
-#endif
 
+#endif
 void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
 {
     GXColor shade = { 0, 0, 0x30, 0x80 };
