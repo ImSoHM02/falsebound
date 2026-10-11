@@ -863,10 +863,22 @@ void fn_800AADB0(TextBlock* block, int page, int slot, u16 msg, int style, int l
     s->valid = 1;
 }
 
+#ifdef TARGET_PC
+/* Prompt rows of the text block, for the mouse (port/src/port_mouse_ui.c): row `slot` of page k (0 = page_a) was laid out with its frame at (x, y), width w (pixels), icon style, lit and alpha. */
+void port_text_prompt_note(const TextBlock* block, int page_k, int slot, int x, int y, int w, int style, int lit, int alpha);
+#endif
+
 void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
 {
     GXColor shade = { 0, 0, 0x30, 0x80 };
     u8* pages[2];
+#ifdef TARGET_PC
+    /* x64: a TextSlot is 16 bytes (it holds a pointer) and its bit-fields are in host order, so the console's raw 8-byte slot offsets
+     * do not fit. The two pages are copied into the console layout (text pointer aside, bytes 4..7 = len, color, flags with valid in bit 0,
+     * lit in bit 1 and style in bits 2..7) and everything below reads that copy. */
+    u8 shadow[2][64];
+    void* texts[2][8];
+#endif
     int maxlen[2] = { 0, 0 };
     int indent[2] = { 0, 0 };
     TextLine lines[2][8];
@@ -878,8 +890,30 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     int yy;
 
     if (block != NULL && page_a >= 0 && page_a < 4 && page_b >= 0 && page_b < 4) {
+#ifdef TARGET_PC
+        {
+            int pg;
+
+            for (pg = 0; pg < 2; pg++) {
+                const TextSlot* ts = block->slot[pg == 0 ? page_a : page_b];
+                int si;
+
+                memset(shadow[pg], 0, sizeof(shadow[pg]));
+                for (si = 0; si < 8; si++, ts++) {
+                    u16 l = ts->len;
+
+                    texts[pg][si] = ts->text;
+                    memcpy(&shadow[pg][si * 8 + 4], &l, 2);
+                    shadow[pg][si * 8 + 6] = ts->color;
+                    shadow[pg][si * 8 + 7] = (u8) (ts->valid | (ts->lit << 1) | (ts->style << 2));
+                }
+                pages[pg] = shadow[pg];
+            }
+        }
+#else
         pages[0] = (u8*) block + (page_a << 6);
         pages[1] = (u8*) block + (page_b << 6);
+#endif
         for (p = 0; p < 2; p++) {
             ln = lines[p];
             off = 0;
@@ -904,7 +938,11 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                     ln->scale = 24.0f;
                     len = *(u16*) (sl + 4);
                     if (len & 0x4000) {
+#ifdef TARGET_PC
+                        u16* src = (u16*) texts[p][s];
+#else
                         u16* src = *(u16**) sl;
+#endif
                         u16* dst = ln->codes;
 
                         ln->count = len & 0x1FFF;
@@ -913,9 +951,15 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                         }
                     } else if (len & 0x1FFF) {
                         ln->count = fn_800911B8(0x100, ln->codes, len);
+#ifdef TARGET_PC
+                    } else if (texts[p][s] != NULL) {
+                        ln->count = fn_80090D1C(0x100, ln->codes, 0, texts[p][s]);
+                    }
+#else
                     } else if (*(void**) sl != NULL) {
                         ln->count = fn_80090D1C(0x100, ln->codes, 0, *(void**) sl);
                     }
+#endif
                     ln->width = ln->count * 12;
                     if (ln->count > 16) {
                         ln->scale = 384.0f / (f32) ln->count;
@@ -945,6 +989,14 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                 TextLine* lg = &lines[big][s];
                 TextLine* sm = &lines[small][s];
 
+#ifdef TARGET_PC
+                for (k = 0; k < 2; k++) {
+                    if (lines[k][s].count != 0) {
+                        port_text_prompt_note(block, k, s, x - indent[k], yy, lines[k][s].width + 0x38, (pages[k][off + 7] >> 2) & 0x3F,
+                                              (pages[k][off + 7] >> 1) & 1, lines[k][s].tint[0].a);
+                    }
+                }
+#endif
                 if (lg->count == sm->count && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1)) {
                     fn_800ACAE4(0, &lg->tint[1], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
                 } else {

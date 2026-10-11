@@ -29,6 +29,10 @@
    (extsb right after the call) would not match here. */
 int fn_80092B08(s32 port, s32 kind);
 u32 fn_80092C84(s32 port, s32 kind, u32 bits);
+#ifdef TARGET_PC
+/* PC: where the target marker of monster `mon` of `side` was drawn (prim units, port/src/port_mouse_ui.c). */
+void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
+#endif
 
 /* One popup that passed the visibility test in fn_800ADE38: its index and its position in camera space. */
 /* A 4-vertex textured prim with a colour per vertex (tag 0x78, vtx_prog 0x9DB9DB9DB9DB), the layout fn_800AF7EC and fn_800B0110 build. */
@@ -6878,6 +6882,10 @@ void fn_800B3080(void)
             while (fn_800AE47C(&mask, &side, &mon) != 0) {
                 if (fn_80095CF8(fn_800AE52C(side, mon), &pos) != 0 && fn_800A2768(&pos, view, &pos, NULL) != 0) {
                     fn_800B2ACC(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
+#ifdef TARGET_PC
+                    /* the mouse clicks a target marker (port/src/port_mouse_ui.c) */
+                    port_battle_marker_note(side, mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z));
+#endif
                 }
             }
         }
