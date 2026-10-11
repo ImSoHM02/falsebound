@@ -5,6 +5,7 @@
  * offset from a single byte, raised by 0.5 when it is below 0.5 and flag 0x01
  * is set, and scaled by zscale * scale).
  */
+#include "effect/lib/atlas_tbl.inc"
 static const GfxUV fx_tail2_uv2[4] = { { 0.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 2.0f }, { 0.0f, 2.0f } };
 static const GfxUV fx_tail2_uv1[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 

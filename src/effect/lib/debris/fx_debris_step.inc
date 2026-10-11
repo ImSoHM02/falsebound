@@ -7,6 +7,7 @@
  * own. The sprite fades out over its last 16 frames unless flag 0x40 is set;
  * flag 0x04 dims every second frame; flags bits 4..5 rotate the corners.
  */
+#include "effect/lib/atlas_tbl.inc"
 static const GfxUV fx_debris_uv2[4] = { { 0.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 2.0f }, { 0.0f, 2.0f } };
 static const GfxUV fx_debris_uv1[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 

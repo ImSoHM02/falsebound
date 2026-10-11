@@ -7,6 +7,7 @@
  * a 4 x 4 atlas (the table below). The strip fades out over its last 16
  * frames unless flag 0x40 is set; flag 0x01 keeps the screen-copy flag off.
  */
+#include "effect/lib/atlas_tbl.inc"
 static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
 {
     FxQuad1C q;
