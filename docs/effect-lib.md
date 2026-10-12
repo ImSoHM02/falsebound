@@ -716,7 +716,7 @@ rose, none dropped (`run8/fuzzcmp.py`); `equiv_check` WARN total 144 -> 141 (the
 |---|---|---|---|---|---|
 | `fx_orbs_place_a` | 24 | 99.5 -> 100.0 | yes | 3 / about 15 min | one `fmuls` operand order, the order of three counter updates |
 | `fx_orbs_place_b` | 24 | 99.5 -> 100.0 | yes | 1 (same recipe) / about 5 min | the same two, plus the operand order of a `* 1.4f` |
-| `fx_strip_quad` | 105 | 99.7, unchanged | no | 3 / about 10 min | operand order of `x * 0.5f` plus an f4/f5 swap: open |
+| `fx_strip_quad` | 105 | 99.7 -> 100.0 | yes | 3 by hand, then 1 (2026-10-12) / about 5 min | `x / 2.0f` instead of `x * 0.5f` (the same division-form rule as `fx_quad_screen_uv`) |
 | `fx_rings_step` | 55 | 97.2, unchanged | no | 1 (5 declaration orders) / about 5 min | callee-saved registers one too high: open |
 | `fx_grid_step` | 7+ | 97.8, unchanged | no | 1 (hill climb over 9 declarations) / about 3 min | r7/r8/r9 loop counter roles: open |
 | `fx_quad_screen_uv` | 43 | 98.7 -> 100.0 | yes | permuter 25 min, then 3 by hand / about 10 min | `/ 4.0f` instead of `* 0.25f` (see below) |
@@ -741,7 +741,7 @@ Instances: 48 from the two orb bodies (24 modules each) plus one more function t
 * **`fx_sprites_step` (analysis)**: the frame has the original's size, but the original has five `Vec` temps for the switch (three below `depth`, two between `corner`
   and `depth`) and ours four, so `depth`, `corner`, `rot`... sit 0xC-0x24 bytes off and every stack displacement differs; the instruction multiset is identical
   (0 words after masking registers and displacements). Which switch temps are function scope and which block scope is the lead.
-* **`fx_quad_screen_uv` is exact now (2026-10-12, 43 instances, about 10 minutes by hand after the permuter run, `docs/permuter.md`)**: the centroid is written `(sum) / 4.0f`, not `(sum) * 0.25f`. MWCC turns the division by a power of two into a multiply by the reciprocal with the operands in (x, k) order (the same order as `x *= k`), and the f6/f7 swap in the other 220 words follows from that one order. Lead, not tried: `fx_strip_quad`'s `x * 0.5f` operand-order puzzle may be `x / 2.0f`. **`fx_rings_step`**: the original keeps `n` in
+* **`fx_quad_screen_uv` is exact now (2026-10-12, 43 instances, about 10 minutes by hand after the permuter run, `docs/permuter.md`)**: the centroid is written `(sum) / 4.0f`, not `(sum) * 0.25f`. MWCC turns the division by a power of two into a multiply by the reciprocal with the operands in (x, k) order (the same order as `x *= k`), and the f6/f7 swap in the other 220 words follows from that one order. **`fx_strip_quad` is exact too (2026-10-12, 105 instances, 0 differing words):** the lead was right, all eight `x * 0.5f` are `x / 2.0f` (`s * wa / 2.0f`); the pool still holds 0.5, the operand order becomes (x, k) and the f4/f5 swap goes with it. No module flipped (the other bodies are still short). **`fx_rings_step`**: the original keeps `n` in
   r31, above the pool anchor (r30), so `n` is allocated before the anchor; permuting `i`, `j`, `n` does not move it.
 
 ### Cost estimate and recommendation
