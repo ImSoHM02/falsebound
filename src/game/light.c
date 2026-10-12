@@ -730,9 +730,7 @@ int fn_800A2C40(void)
     int k;
     MtxPtr camera_mtx;
     int result;
-    int i;
     int j;
-    int m;
     int n;
     int q;
     f32 depth;
@@ -745,7 +743,7 @@ int fn_800A2C40(void)
     lbl_801BC6BC = 0;
     j = 0;
     result = 0;
-    for (q = 0; q < LIGHT_SLOT_COUNT; q++, lp++) {
+    for (n = 0; n < LIGHT_SLOT_COUNT; n++, lp++) {
         if (lp->lobj != NULL && lp->shadow != NULL) {
             j++;
         }
@@ -753,11 +751,11 @@ int fn_800A2C40(void)
     if (j == 0) {
         return 0;
     }
-    for (m = 0; m < 40; m++) {
-        flags[m] = 0;
-        if (fn_80096DC8(m) != 0 && fn_80095CF8(m, &pos[m]) != 0) {
+    for (q = 0; q < 40; q++) {
+        flags[q] = 0;
+        if (fn_80096DC8(q) != 0 && fn_80095CF8(q, &pos[q]) != 0) {
             j++;
-            flags[m] |= 1;
+            flags[q] |= 1;
         }
     }
     if (j == 0) {
@@ -769,48 +767,48 @@ int fn_800A2C40(void)
         if (light->lobj == NULL || light->shadow == NULL) {
             continue;
         }
-        j = (light->type != GAMELIGHT_INFINITE);
+        j = light->type != GAMELIGHT_INFINITE ? 1 : 0;
         center = (Vec3) { 0 };
         HSD_LObjGetPosition(light->lobj, &lightpos);
         PSVECNormalize(&lightpos, &dir);
         n = 0;
-        for (i = 0; i < 40; i++) {
+        for (q = 0; q < 40; q++) {
             f32 t;
 
-            if (!(flags[i] & 1)) {
+            if (!(flags[q] & 1)) {
                 continue;
             }
             t = 0.0f;
             if (j) {
-                PSVECSubtract(&lightpos, &pos[i], &dir);
+                PSVECSubtract(&lightpos, &pos[q], &dir);
                 PSVECNormalize(&dir, &dir);
             }
             if (dir.y) {
-                t = pos[i].y / dir.y;
+                t = pos[q].y / dir.y;
             }
             shadow_vec.x = -(dir.x * t);
-            shadow_vec.y = -pos[i].y;
+            shadow_vec.y = -pos[q].y;
             shadow_vec.z = -(dir.z * t);
             if (lbl_801BC6B8 > 0.0f) {
                 f32 d1;
                 f32 d2;
 
-                d1 = PSVECDistance(&eye, &pos[i]);
-                candidate.x = shadow_vec.x + pos[i].x;
-                candidate.y = shadow_vec.y + pos[i].y;
-                candidate.z = shadow_vec.z + pos[i].z;
+                d1 = PSVECDistance(&eye, &pos[q]);
+                candidate.x = shadow_vec.x + pos[q].x;
+                candidate.y = shadow_vec.y + pos[q].y;
+                candidate.z = shadow_vec.z + pos[q].z;
                 d2 = PSVECDistance(&eye, &candidate);
                 if (d1 > lbl_801BC6B8 && d2 > lbl_801BC6B8) {
                     continue;
                 }
             }
-            if (fn_80097118(i, NULL, camera_mtx, 1.0f) == 0 && fn_80097118(i, &shadow_vec, camera_mtx, dir.y) == 0) {
+            if (fn_80097118(q, NULL, camera_mtx, 1.0f) == 0 && fn_80097118(q, &shadow_vec, camera_mtx, dir.y) == 0) {
                 continue;
             }
             n++;
-            flags[i] |= 2;
-            center.x += pos[i].x;
-            center.z += pos[i].z;
+            flags[q] |= 2;
+            center.x += pos[q].x;
+            center.z += pos[q].z;
         }
         if (n == 0) {
             continue;
@@ -825,31 +823,31 @@ int fn_800A2C40(void)
         HSD_ViewingRectAddSphere(&rect, &center, 16.0f);
         HSD_ShadowDeleteObject(light->shadow, NULL);
         shadow_mtx = HSD_CObjGetViewingMtxPtr(light->shadow->camera);
-        m = 0;
-        for (n = 0; n < 40; n++) {
+        n = 0;
+        for (q = 0; q < 40; q++) {
             HSD_JObj* jobj;
             f32 r;
 
-            if (!(flags[n] & 2)) {
+            if (!(flags[q] & 2)) {
                 continue;
             }
-            jobj = fn_80095694(n, 0);
-            if (jobj == NULL || fn_800959CC(n) <= 0) {
+            jobj = fn_80095694(q, 0);
+            if (jobj == NULL || fn_800959CC(q) <= 0) {
                 continue;
             }
-            r = fn_80095ED0(n);
+            r = fn_80095ED0(q);
             if (r > 0.0f) {
                 if (!j) {
                     r *= 1.2f;
                 }
-                HSD_ViewingRectAddSphere(&rect, &pos[n], r);
+                HSD_ViewingRectAddSphere(&rect, &pos[q], r);
                 HSD_ShadowAddObject(light->shadow, jobj);
-                m++;
-                radius[n] = r;
-                flags[n] |= 4;
+                n++;
+                radius[q] = r;
+                flags[q] |= 4;
             }
         }
-        if (m == 0) {
+        if (n == 0) {
             continue;
         }
         if (HSD_ViewingRectCheck(&rect) == 0) {
@@ -906,28 +904,26 @@ int fn_800A2C40(void)
             fn_8009F914(&quad, texlist, 0);
             fn_8009FAD4(&quad, 1);
             quad.color = (GXColor) { 0x80, 0x80, 0x80, 0x08 };
-            for (n = 0; n < 40; n++) {
+            for (q = 0; q < 40; q++) {
                 f32 half;
                 f32 step;
-                f32 scale;
                 f32 prev;
 
-                if (!(flags[n] & 4)) {
+                if (!(flags[q] & 4)) {
                     continue;
                 }
-                if (fn_800A2768(&pos[n], shadow_mtx, &view, &depth) == 0) {
+                if (fn_800A2768(&pos[q], shadow_mtx, &view, &depth) == 0) {
                     continue;
                 }
-                half = radius[n];
+                half = radius[q];
                 step = MAX(512.0f / width, 512.0f / height);
                 if (step > 1.0f) {
                     step = 1.0f;
                 }
-                scale = eye_dist / depth;
-                view.x *= scale;
-                view.y *= scale;
-                half *= scale;
-                depth = scale;
+                depth = eye_dist / depth;
+                view.x *= depth;
+                view.y *= depth;
+                half *= depth;
                 quad.x0 = view.x - half;
                 quad.y0 = view.y + half;
                 quad.z0 = -eye_dist;
@@ -939,7 +935,7 @@ int fn_800A2C40(void)
                 quad.u1 = (quad.x1 - rect.left) / width;
                 quad.v1 = 1.0f - (quad.y1 - rect.bottom) / height;
                 step *= lbl_8018C344;
-                for (i = 0; i < lbl_8018C340; i++) {
+                for (n = 0; n < lbl_8018C340; n++) {
                     prev = half;
                     half -= step;
                     if (half <= 0.0f) {
