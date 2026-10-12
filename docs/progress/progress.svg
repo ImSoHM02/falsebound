@@ -3,9 +3,9 @@
 <desc id="d">Treemap of every unit, area proportional to code size, coloured by fuzzy match percentage. Green units are fully matched; solid green with a bright border is linked into the rebuilt binary.</desc>
 <rect width="1200" height="760" rx="8" fill="#0d1117"/>
 <text x="16" y="28" font-size="18" font-weight="700" fill="#e6edf3">Yu-Gi-Oh! The Falsebound Kingdom: decompilation progress</text>
-<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 66.6% matched, 49.6% linked, 2428 / 2732 functions. Effect-module column narrowed (area not to scale between the two groups).</text>
+<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 66.7% matched, 51.2% linked, 2429 / 2732 functions. Effect-module column narrowed (area not to scale between the two groups).</text>
 <g><rect x="16" y="62" width="580" height="652" rx="4" fill="#161b22"/>
-<text x="21" y="76" font-size="13" font-weight="600" fill="#e6edf3">main.dol  66.6% matched / 49.6% linked</text>
+<text x="21" y="76" font-size="13" font-weight="600" fill="#e6edf3">main.dol  66.7% matched / 51.2% linked</text>
 <rect x="21.5" y="85.5" width="569" height="307.6" rx="3" fill="#1c2128"/>
 <text x="26.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Game code  38.1% matched / 9.9% linked</text>
 <g><title>main/game/unit_800060C8: 15/81 functions, 3.0% matched code, 93.39% fuzzy, 132688 bytes, in progress</title><rect x="24" y="104" width="158.5" height="286.6" fill="#74b0ea"/>
@@ -342,8 +342,9 @@
 <text x="251.1" y="426.1" font-size="10" fill="#ffffff">jobj</text>
 <path d="M324.2 485l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sysdolphin/baselib/texpdag: 10/11 functions, 92.7% matched code, 99.93% fuzzy, 14872 bytes, in progress</title><rect x="334.2" y="414.6" width="64.1" height="76.4" fill="#a9d2f5"/>
-<text x="337.2" y="426.1" font-size="10" fill="#0d1117">texpdag</text>
+<g><title>main/sysdolphin/baselib/texpdag: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 14872 bytes, linked</title><rect x="334.2" y="414.6" width="64.1" height="76.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="337.2" y="426.1" font-size="10" fill="#ffffff">texpdag</text>
+<path d="M389.3 485l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>main/sysdolphin/baselib/texp: 22/22 functions, 100.0% matched code, 100.00% fuzzy, 12728 bytes, linked</title><rect x="399.3" y="414.6" width="54.7" height="76.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="402.3" y="426.1" font-size="10" fill="#ffffff">texp</text>
