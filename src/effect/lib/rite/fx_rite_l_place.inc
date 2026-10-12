@@ -21,9 +21,9 @@ static void fx_rite_l_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
     fy = (s->dir.y * (f32)t) / 16384.0f;
     fz = (s->dir.z * (f32)t) / 16384.0f;
     for (j = 0; j <= 8; j++) {
-        s->line_l[j].x = fx * (f32)j * 0.125f;
-        s->line_l[j].y = fy * (f32)j * 0.125f;
-        s->line_l[j].z = fz * (f32)j * 0.125f;
+        s->line_l[j].x = fx * (f32)j / 8.0f;
+        s->line_l[j].y = fy * (f32)j / 8.0f;
+        s->line_l[j].z = fz * (f32)j / 8.0f;
         PSVECAdd(&w->center, &s->line_l[j], &s->line_l[j]);
     }
 }

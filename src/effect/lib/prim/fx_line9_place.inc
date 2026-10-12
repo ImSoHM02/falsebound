@@ -48,9 +48,9 @@ static void fx_line9_place(void* unused, FxLine9Work* w, FxLine9Scratch* s)
     fy = (s->dir.y * (f32)r) / 16384.0f;
     fz = (s->dir.z * (f32)r) / 16384.0f;
     for (k = 0; k <= 8; k++) {
-        s->pts[k].x = fx * (f32)k * 0.125f;
-        s->pts[k].y = fy * (f32)k * 0.125f;
-        s->pts[k].z = fz * (f32)k * 0.125f;
+        s->pts[k].x = fx * (f32)k / 8.0f;
+        s->pts[k].y = fy * (f32)k / 8.0f;
+        s->pts[k].z = fz * (f32)k / 8.0f;
         PSVECAdd(&e, &s->pts[k], &s->pts[k]);
     }
 }

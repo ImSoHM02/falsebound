@@ -10,6 +10,7 @@ static void fx_rite_u_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
     s32 a;
     f32 r;
     f32 h;
+    f32 y;
 
     t = w->prog_u;
     if (t > 0x4000) {
@@ -21,10 +22,11 @@ static void fx_rite_u_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
     r = w->radius_u;
     h = (s->k24 * (f32)t) / 16384.0f;
     for (j = 0; j <= 8; j++) {
+        y = h * (f32)j / 8.0f;
         for (k = 0; k <= 16; k++) {
             a = (k * 0x10000) / 16;
             s->ring_u[j][k].x = r * fn_800A99F4(a);
-            s->ring_u[j][k].y = h * (f32)j * 0.125f;
+            s->ring_u[j][k].y = y;
             s->ring_u[j][k].z = r * fn_800A99F4(a + 0x4000);
         }
     }
