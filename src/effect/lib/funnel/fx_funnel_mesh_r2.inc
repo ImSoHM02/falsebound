@@ -42,7 +42,7 @@ static void fx_funnel_mesh_r2(void* unused, FxFnWork_fxfunnelmeshr2* w, FxFnScra
     dy = s->origin.z * (f32)u / 16384.0f;
     r = w->rc4;
     for (row = 0; row <= 8; row++) {
-        y = y0 + dy * (f32)row * 0.125f;
+        y = y0 + dy * (f32)row / 8.0f;
         for (k = 0; k <= 8; k++) {
             a = (k << 16) / 8;
             s->grid[row][k].x = r * fn_800A99F4(a);

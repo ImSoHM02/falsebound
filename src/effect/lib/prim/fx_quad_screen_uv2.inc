@@ -29,8 +29,8 @@ static void fx_quad_screen_uv2(FxQuad* q, s32 flags, f32 t)
     q->v[3].uv.u = 0.5f + q->v[3].pos.x * s3 / 640.0f;
     q->v[3].uv.v = 1.0f - (0.5f + q->v[3].pos.y * s3 / 480.0f);
     if (flags & 2) {
-        cu = (q->v[3].uv.u + (q->v[2].uv.u + (q->v[0].uv.u + q->v[1].uv.u))) * 0.25f;
-        cv = (q->v[3].uv.v + (q->v[2].uv.v + (q->v[0].uv.v + q->v[1].uv.v))) * 0.25f;
+        cu = (q->v[3].uv.u + (q->v[2].uv.u + (q->v[0].uv.u + q->v[1].uv.u))) / 4.0f;
+        cv = (q->v[3].uv.v + (q->v[2].uv.v + (q->v[0].uv.v + q->v[1].uv.v))) / 4.0f;
         q->v[0].uv.u = cu + t * (q->v[0].uv.u - cu);
         q->v[0].uv.v = cv + t * (q->v[0].uv.v - cv);
         q->v[1].uv.u = cu + t * (q->v[1].uv.u - cu);
@@ -77,8 +77,7 @@ static void fx_quad_screen_uv2(FxQuad* q, s32 flags, f32 t)
     }
     if (q->v[3].uv.v < 0.0f) {
         q->v[3].uv.v = 0.0f;
-    }
-    if (1.0f < q->v[3].uv.v) {
+    } else if (1.0f < q->v[3].uv.v) {
         q->v[3].uv.v = 1.0f;
     }
 }

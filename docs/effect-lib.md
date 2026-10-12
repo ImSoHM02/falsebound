@@ -721,6 +721,14 @@ rose, none dropped (`run8/fuzzcmp.py`); `equiv_check` WARN total 144 -> 141 (the
 | `fx_grid_step` | 7+ | 97.8, unchanged | no | 1 (hill climb over 9 declarations) / about 3 min | r7/r8/r9 loop counter roles: open |
 | `fx_quad_screen_uv` | 43 | 98.7 -> 100.0 | yes | permuter 25 min, then 3 by hand / about 10 min | `/ 4.0f` instead of `* 0.25f` (see below) |
 | `fx_sprites_step` | 53 | analysed only | no | 0 | see below |
+| `fx_funnel_line`, `fx_funnel_line_r1-r3` | 12 | 99.8 -> 100.0 | yes | 1 / about 1 min | `d * (f32)k / 8.0f` instead of `* 0.125f` (division form) |
+| `fx_funnel_mesh`, `fx_funnel_mesh_r1-r2` | 9 | 99.91 -> 100.0 | yes | 1 / about 1 min | `dy * (f32)row / 8.0f` (division form) |
+| `fx_line9_place` | 5 | 99.8 -> 100.0 | yes | 1 / about 1 min | `f * (f32)k / 8.0f` (division form) |
+| `fx_rite_l_place` | 5 | 99.7 -> 100.0 | yes | 1 / about 1 min | `f * (f32)j / 8.0f` (division form) |
+| `fx_rite_u_place` | 5 | 99.5 -> 100.0 | yes | 3 / about 4 min | division alone made the registers worse (17 words); the row height as a loop temp `y = h * (f32)j / 8.0f;` before the k loop gives the original allocation |
+| `fx_quad_screen_uv2` | 10 | 98.8 -> 100.0 | yes | 3 / about 3 min | `/ 4.0f` for the centroid, and the last clamp written `} else if (1.0f < v)` like the other seven (it was a separate `if`, which kept a reload and a `blr` in the wrong place) |
+| `fx_grid9_place` | 5 | 99.6, unchanged | no | 3 / about 2 min | same shape as `fx_rite_u_place` but the allocation (f26-f29) stays off with division, temp or `*=` |
+| `fx_pairs128_place`, `fx_motes64_place`, `fx_motes128_place`, `fx_bounce_step`, `fx_sprites_step`, `fx_discs_step`, `fx_trails_draw` | 4 to 72 | unchanged | no | 1 each | division form changes at most 4 words; the differences are scheduling, register allocation or frame layout |
 
 Instances: 48 from the two orb bodies (24 modules each) plus one more function that reached 100 percent through the atlas change. Per exact body about 10-20 minutes and
 3-4 compiles per idea once the cause is known; finding the cause took most of the time.

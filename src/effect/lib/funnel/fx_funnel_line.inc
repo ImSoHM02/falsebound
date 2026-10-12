@@ -33,9 +33,9 @@ static void fx_funnel_line(void* unused, FxFnLineWork* w, FxFnLineScratch* s)
     dy = s->dir.y * (f32)u / 16384.0f;
     dz = s->dir.z * (f32)u / 16384.0f;
     for (k = 0; k <= 8; k++) {
-        s->pt[k].x = dx * (f32)k * 0.125f;
-        s->pt[k].y = dy * (f32)k * 0.125f;
-        s->pt[k].z = dz * (f32)k * 0.125f;
+        s->pt[k].x = dx * (f32)k / 8.0f;
+        s->pt[k].y = dy * (f32)k / 8.0f;
+        s->pt[k].z = dz * (f32)k / 8.0f;
         PSVECAdd(&v, &s->pt[k], &s->pt[k]);
     }
 }
