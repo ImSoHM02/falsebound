@@ -756,21 +756,60 @@ rose, none dropped (`run8/fuzzcmp.py`); `equiv_check` WARN total 144 -> 141 (the
 Instances: 48 from the two orb bodies (24 modules each) plus one more function that reached 100 percent through the atlas change. Per exact body about 10-20 minutes and
 3-4 compiles per idea once the cause is known; finding the cause took most of the time.
 
-### Stack holes (2026-10-13 run on the four blockers)
+### Stack holes (2026-10-13 run on the four blockers; cause found 2026-10-14)
 
-The four first-module blockers all have unexplained stack slots in the original. `fx_discs_step`: two 12-byte holes, between `depth` (sp+8)
-and `wpos` (sp+0x18) and between `c[4]` (sp+0x24..0x54) and `cam` (sp+0x60); with `Vec c[5]` plus `Vec wpos[2]` (element 0 used) the frame and every
-other slot become the original's (8 words left, `wpos` 12 bytes too low), but that is not natural C. `fx_beams_step`: 8 bytes between `c` and `depth`.
-`fx_debris_step`: 12 bytes between `depth` and case 1's swap temp. The ascending slot order is the reverse of the declaration order for function-scope
-objects, block-scope objects go lowest. Things tried that create no slot (MWCC 1.3.2 `-O4,p -inline noauto`, tested in small files and in the body):
-an unused `Vec`, a register-promoted `Vec` (fields only), a dead struct copy, `if (0)`/unreachable uses, `f64` locals, inline helpers with a return
-temp (`f32`/`f64`), `static inline` cos/sin wrappers, a block-scope `depth`, int and unsigned `vtx_prog` literals, several `__cvt_fp2unsigned`
-sites, declaration initialisers with int-to-float conversions; other compiler versions (1.3, 2.x: same frame) and flags (`-g`, `-sym on`,
-`-lang c++`, `-opt` sub-options). The holes match neither 8-aligned double temps (discs' second hole ends at the 12-byte boundary of `cam`) nor one
-object per prim. Scan of the library (`scan_frames.py`, run 7): 158 bodies are 16-64 bytes short, so one cause probably explains them all; finding it
-is worth more than any single body. Next ideas: a stack-slot sharing pass (block-scope temps of different switch cases or loops in one slot in ours,
-separate in the original), struct assignments through a temporary (`q.v[i].pos = t` where `t` is a by-value function result), and the original
-library's own inline helpers for the tick/translate prologue that every `*_step` shares.
+**Cause: the original's locals are bigger than ours, and MWCC 1.3.2 orders stack slots by size class.** No construct leaves an unused slot
+behind: every hole is the unused part of a real object (an array declared longer than the code uses, or a record around the used `Vec`).
+What hid this is the slot order, which is not plain reverse declaration:
+
+* **Slot order rule (GC/1.3.2, measured in small files, `build/cw/worker_tools/stack_holes/h13.c`, `h15.c`, `h16.c`):** address-taken locals
+  are sorted ascending by their size **rounded up to a power of two** (4, 8, 16, 32, 64, 128...), and equal keys go in **reverse declaration
+  order** (last declared lowest); block-scope locals and the locals of inlined helpers count as declared after the function-scope ones (inline
+  expansions after blocks, a later expansion lower). So `Vec` (12) and `f32 x[4]` (16) share a class, `Vec[4]` (48), `Mtx` (48) and `Vec[5]`
+  (60) share the 64 class, `FxTri` (72) and `FxQuadCP` (88) the 128 class. GC/1.1 to 1.2.5n do not sort (pure reverse declaration); the code
+  itself is 1.3.2's, so the compiler was right and the declarations were wrong.
+* **Read the original's sizes from its order.** An object that sits in another class than its declared size allows, or a gap after an
+  object, gives the original's size. Example `fx_beams_step`: the original has `depth` at sp+0x24, *between* the `Vec`s and `c` instead of at
+  sp+8 with the 4-byte objects, so it is in the 16 class, and the next object starts 12 bytes later: `f32 depth[3]`.
+
+**Hole kinds found so far and their constructs:**
+
+| Kind | How to recognise it | Construct | Bodies (verified) |
+|---|---|---|---|
+| A: depth array | The `f32*` passed as the 4th argument of `fn_800A2598` (prim projection) sits in the 16 class (among the `Vec`s, not at sp+8) and is followed by 4-12 unused bytes; only `depth[0]` is read | `f32 depth[N];`, pass `depth`, read `depth[0]`; N = 3 for a triangle (`FxTri`), 4 for a quad | `fx_beams_step` [3], `fx_discs_step` [4], `fx_debris_step` [4], `fx_tails2_step` [4] |
+| B: projected-point record | The `Vec*` out of `fn_800A2768` (point projection) has 4 unused bytes before and 4-8 after it (32 class, above a 16-byte prim), and the original keeps `&point` in a callee-saved register | `FxProjSlot vp;` (`fxlib.h`), pass `&vp.pos` (grid-family lane, 2026-10-13) | `fx_sprites64_draw`, `fx_grid24_draw`, trial `fx_orbs_draw_a`; checked here on `fx_halo33_draw` (160 -> 36 words, while `depth[4]` gives 49: B, not A, is the real one there) |
+| C: longer corner array | A 12-byte gap right above the corner array `c` (between `c` and the next `Mtx`, all in the 64 class) | `Vec c[5];` with four used | `fx_discs_step` |
+| D: separate small objects | The original keeps the four atlas UVs lowest of all (8 class) where ours puts `GfxUV uv[4]` in the 32 class above the `Vec`s | four `GfxUV` locals (declared `uv3`, `uv2`, `uv1`, `uv0` scored best) | `fx_tails2_step`, `fx_debris_step` |
+| E: function-scope temp | One `switch` case's swap temp sits above `depth` (function scope), the other cases' temps below it (blocks) | declare that temp at function scope (`Vec t;` after `c`) | `fx_debris_step` case 1 |
+
+**Results on the four blockers** (all four now have the original's stack slots, every offset equal; fuzzy rose in all 198 instances, none
+dropped; `equiv_check` total unchanged at 141): `fx_discs_step` 204 -> 4 differing words in most of its 72 modules (19 in b014, b059,
+b167, where 15 are pool displacements of other bodies): only `n` in r27 instead of r31 is left (moving the declaration of `n` changes
+nothing). `fx_beams_step` 216 -> 61 (also `beam->table[idx++]` for the one-byte z offset: the original adds 1 to the untruncated index after
+the load); left: the `len`/`idx`/`m` register numbers, the order of two `stfs` into `c`, the int-to-float temps. `fx_debris_step` 309 ->
+208-214 and `fx_tails2_step` 522 -> 321-325: left is the original saving r26-r31 (debris) or r23-r31 (tails2) where ours saves two more,
+because ours hoists the uv table addresses into registers; the frames are 0x10/0x20 bigger only for that reason. No module flipped.
+
+**Rollout recipe** (tools in `build/cw/worker_tools/stack_holes/`: `var2.py MODULE FUNC INC VARS.py [-s] [-apply NAME]` scores text
+variants on a copy of the `.inc` and module without touching either, `-s` prints the stack offsets of ours and of the original;
+`depthscan.py` tries kind A on every short body; `depthscan.txt` is its output):
+1. Take the short bodies from `scan_frames.py` (run 7). For each, print the original's offsets and map every `addi rX,r1,K` to the object
+   (the call it feeds tells which).
+2. Give each object its class (size rounded up to a power of two) and check the original's order against the rule. A `depth` that is not
+   at sp+8 is kind A (its size is the distance to the next object); a gap of 4 before and 4-8 after a projected `Vec` is kind B; a gap right
+   above an array is kind C; an object lower than its declared class allows is kind D; a block temp above function-scope objects is kind E.
+3. Apply the construct, then fix the declaration order inside each class (reverse declaration) until every offset agrees, and only then
+   look at registers.
+4. Kind A candidates from `depthscan.txt` (82 short bodies pass `&depth`): with the original frame and a big drop, calling `fn_800A2598`:
+   `fx_coils_step` [4] (193 -> 61 masked words), `fx_spinquads_step` [4] (172 -> 23), `fx_flips_step` [4] (225 -> 60), `fx_cones_step` [4]
+   (126 -> 38), `fx_streaks_step` [4] (184 -> 74), `fx_prisms_step` [4] (frame only, 150 -> 108). The point draws that also improve with
+   `depth[N]` (`fx_halo33_draw`, `fx_lattice5_draw`, `fx_band2_draw`, `fx_rite_b_draw`, `fx_rite_h_draw`, `fx_wave_discs_draw`,
+   `fx_wave_fields_draw`, `fx_wave_table_draw` [4]; `fx_part_draw`, `fx_swirl_a_draw` [5]; `fx_disc_draw` [2]; `fx_scrband_draw` [3]; and
+   their `_r*`/`_n*` copies) gain because 16 bytes move: try kind B there first (it won on `fx_halo33_draw`). Not explained by A (frame
+   wrong or worse for every N): `fx_swarm40_draw`, `fx_swarm128*_draw`, `fx_swirl_b/c_draw`, `fx_rite_v_draw`, `fx_bolts_step`,
+   `fx_tubes_step`, `fx_fnband_draw*`, `fx_rite_u_draw`, `fx_chain_draw`, `fx_orbs_draw_a`, `fx_rings2_draw`, `fx_discs16_draw`: classify
+   them with step 2. The 77 short bodies without `depth` need step 2 as well; some are not holes at all but register pressure (the original
+   saves more callee-saved registers: `fx_helix64b_place`, `fx_funnel_helix2`).
 
 ### Codegen lessons from the exact results
 
