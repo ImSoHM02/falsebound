@@ -574,7 +574,8 @@ Details: [game-structs.md](game-structs.md) 4.2, 4.7, 4.10, [save.c](../src/game
 
 ## 4. Data
 
-The static tables are in `.rodata` ([card_tables.c](../src/game/card_tables.c) defines them with their real types) and are read through range-checked getters. Field names are proposals; offsets are facts.
+The static tables are in `.rodata` ([card_tables.c](../src/game/card_tables.c) defines them with their real types) and are read through
+range-checked getters. Field names are proposals; offsets are facts.
 
 ### 4.1 Ids and sentinels
 
@@ -590,51 +591,114 @@ The static tables are in `.rodata` ([card_tables.c](../src/game/card_tables.c) d
 
 ### 4.2 Monsters
 
-`MonsterDef` ([card.h](../include/game/card.h), 0x3A bytes x 0xBB at `0x80175540`, getter `fn_800A58D4`): icon class and **growth class** (4 bits, row of the level table), `slot_mask` (bit n = usable in unit slot n; bit 2 = granted in
-challenge mode), start energy, **move kind** and **speed class** (0-4), size class (unit radius), start affinities `aff[3]`, the effect module of the special attack (12 bits + a 4-bit argument), base HP/ATK/DEF, model size x/y/z (tenths of a unit),
-two animation-frame windows (`anim_win`), the passive ability (`pas`: required level, kind 0 = status on hit, 1-7 = bonus against class kind-1, 8 = raises the target's initiative value, 9 = may drain energy; value), the special attack (`fx`: required level, target kind and
-mode, direction flag, values) and three **traits** (required level, kind, value). Trait kinds seen: 0 speed -1, 1 status at battle start, 2 immune, 3 attack bonus, 4 move kind reset, 5/6 terrain tests (no stat effect), 7-13 bonus on terrain 0-6,
-14 night bonus, 15 critical stat +10, 0x15 reduced damage taken. Bytes `+0x0A`, `+0x0B` and part of `+0x1A..` are unknown.
+`MonsterDef` ([card.h](../include/game/card.h), 0x3A bytes x 0xBB at `0x80175540`, getter `fn_800A58D4`) holds the following, in
+roughly this order:
 
-**Which ids are what.** `0..0xB0` (177) are playable; `0xB4..0xB6` are the second forms of the three Egyptian Gods `0xA1..0xA3` (summoned in battle); `0xB8..0xBA` are the title-screen models (card numbers `0x37A..0x37C`); `0xB1..0xB3` and `0xB7` are referenced by no code or script (open question 1).
-`0xB1..0xBA` all use the pictures of `0xA1..0xA3` (card numbers `0x372..0x37C` are remapped to `0x360..0x362` in the picture lookup).
+- the icon class and the growth class (4 bits, the row of the level table);
+- `slot_mask` (bit n = usable in unit slot n; bit 2 = granted in challenge mode) and the start energy;
+- the move kind and speed class (0-4), the size class (unit radius) and the start affinities `aff[3]`;
+- the effect module of the special attack (12 bits plus a 4-bit argument);
+- base HP/ATK/DEF and the model size x/y/z (tenths of a unit);
+- two animation-frame windows (`anim_win`);
+- the passive ability `pas`: required level, kind, value. Kind 0 is a status on hit, 1-7 a bonus against class kind-1, 8 raises
+  the target's initiative value and 9 may drain energy;
+- the special attack `fx`: required level, target kind and mode, direction flag, values;
+- three traits: required level, kind, value.
 
-**The card number is the key.** `fn_800A5580(id)` gives the card number; `fn_800A55C0(card)` returns the *first* table index with that number, which is the record in `MONSTER.MRG` / `PICTURE.MRG`. Two entries with the same card number therefore share model and picture.
+The trait kinds seen are 0 speed -1, 1 status at battle start, 2 immune, 3 attack bonus, 4 move kind reset, 5 and 6 terrain tests
+(no stat effect), 7-13 bonus on terrain 0-6, 14 night bonus, 15 critical stat +10 and 0x15 reduced damage taken. The bytes `+0x0A`,
+`+0x0B` and part of `+0x1A..` are unknown.
 
-**Levels and growth.** `exp` is a `u16`; `fn_800A54A8` returns the level (1..99) as the highest whose threshold in the 100-entry `u16` table at `0x801781D8` is reached, `fn_800A5460` is the inverse. A monster of level L (`fn_800A66F4`) copies base HP/ATK/DEF, energy and affinities, then replays the level-ups
-(`fn_800A63AC`): per level it takes row `(level - 1) / 5 + growth_class * 20` of the **growth table** (`0x801782A0`, 12 classes x 20 groups x `GrowthRec` {min, max, hp, ?, energy}), adds a random value in [min, max) to ATK and (separately) DEF and `hp + random` to HP when `max > min`
-(all capped at 9999, rolls from `HSD_Rand`), and +`energy` every fifth level (cap 12).
-**Computed stats** (`fn_800A5CFC` into `ArmySlotMonster.stats`) start from the roster values and add: trait effects (a matching-terrain trait gives -10 initiative, +500 ATK/DEF, +1 energy; the night trait smaller bonuses at time of day 2), the arena's **terrain bonus** (terrain 6),
-the **marshal affinity** (each of the three affinity bytes of monster and marshal is compared; the absolute difference is bucketed with five thresholds `u8[5]` at `0x801788B8`, and three 11 x 5 `u16` tables at `0x8017876E` add ATK/DEF (marshal stat A), HP (stat B), energy (stat C)), the marshal's ability, and equipped permanent cards; results are clamped (HP/ATK/DEF 0..9999, energy 1..12, speed 0..4).
+Ids `0..0xB0` (177) are the playable monsters. `0xB4..0xB6` are the second forms of the three Egyptian Gods `0xA1..0xA3`, summoned in
+battle. `0xB8..0xBA` are the title-screen models (card numbers `0x37A..0x37C`). `0xB1..0xB3` and `0xB7` are referenced by no code
+or script (open question 1). `0xB1..0xBA` all use the pictures of `0xA1..0xA3`: card numbers `0x372..0x37C` are remapped to
+`0x360..0x362` in the picture lookup.
+
+The card number is the key to the assets. `fn_800A5580(id)` gives the card number, and `fn_800A55C0(card)` returns the first table
+index with that number, which is the record in `MONSTER.MRG` / `PICTURE.MRG`. Two entries with the same card number therefore share
+model and picture.
+
+`exp` is a `u16`. `fn_800A54A8` returns the level (1..99) as the highest whose threshold in the 100-entry `u16` table at
+`0x801781D8` is reached, and `fn_800A5460` is the inverse. A monster of level L (`fn_800A66F4`) copies base HP/ATK/DEF, energy and
+affinities and then replays the level-ups (`fn_800A63AC`). Per level it takes row `(level - 1) / 5 + growth_class * 20` of the
+growth table (`0x801782A0`, 12 classes x 20 groups x `GrowthRec` {min, max, hp, ?, energy}). It adds a random value in [min, max)
+to ATK and, separately, to DEF, and adds `hp + random` to HP when `max > min` (all capped at 9999, rolls from `HSD_Rand`). Every
+fifth level it adds `energy` (cap 12).
+
+Computed stats (`fn_800A5CFC` into `ArmySlotMonster.stats`) start from the roster values and add several things:
+
+- trait effects: a matching-terrain trait gives -10 initiative, +500 ATK/DEF and +1 energy, and the night trait gives smaller bonuses at time of day 2;
+- the arena's terrain bonus (terrain 6);
+- the marshal affinity: each of the three affinity bytes of monster and marshal is compared, and the absolute difference is bucketed with five thresholds `u8[5]` at `0x801788B8`. Three 11 x 5 `u16` tables at `0x8017876E` then add ATK/DEF (marshal stat A), HP (stat B) and energy (stat C);
+- the marshal's ability and the equipped permanent cards.
+
+The results are clamped: HP/ATK/DEF to 0..9999, energy to 1..12 and speed to 0..4.
 
 ### 4.3 Marshals, formations, army slots
 
-`MarshalDef` (0x39 x 10 bytes at `0x80177F9E`, `fn_800A568C`): growth class (row of the 10 x 3 table at `0x80178750`), initial stats A/B/C, affinities, ability level and kind. `MarshalRec` (8 bytes, per story and slot, saved): unlocked/seen bits, deployed army slot (8 = none), stats 0..10 that grow with level through the same exp table, affinities, exp.
-`Formation` (4 bytes, 10 per side): marshal type and three monster ids. `ArmySlot` (0x80, runtime, 8 per side): pointers to `MarshalDef`/`MarshalRec`, marshal level/affinity/exp, three `ArmySlotMonster` (0x24: `MonsterDef*`, roster pointer, stats 0x1A, id) and `id = side << 4 | formation`. The map's units and the battle's monsters point into this array.
+`MarshalDef` (0x39 x 10 bytes at `0x80177F9E`, `fn_800A568C`) holds the growth class (a row of the 10 x 3 table at `0x80178750`), the
+initial stats A/B/C, the affinities, and the ability level and kind. `MarshalRec` is 8 bytes per story and slot, and it is saved: it
+holds unlocked/seen bits, the deployed army slot (8 = none), stats 0..10 that grow with level through the same exp table,
+affinities and exp.
+
+`Formation` is 4 bytes, 10 per side: a marshal type and three monster ids. `ArmySlot` (0x80, runtime, 8 per side) holds pointers to
+`MarshalDef`/`MarshalRec`, the marshal level, affinity and exp, three `ArmySlotMonster` and `id = side << 4 | formation`. An
+`ArmySlotMonster` is 0x24 bytes: `MonsterDef*`, a roster pointer, stats (0x1A) and the id. The map's units and the battle's monsters
+point into this array.
 
 ### 4.4 Skill cards
 
-`SkillDef` (0x3D x 0xE at `0x801788BE`, `fn_800A5660`): `category` (0 = permanent stat card adding `value` to ATK; 5-9 = usable attack cards that add the user's power), `target_mode` (0-13, shared with the special-attack target modes), `effect` (0 heal %, 1 revive, 3 status-related, 6 combination, ...; the computer player tests these; **inferred** from its use), `sub_effect`, `value`, `value2`,
-a start-stock bit, `price` (15 bits), `refill_price` and `max_uses` (3 bits), and an effect module id. 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
+`SkillDef` (0x3D x 0xE at `0x801788BE`, `fn_800A5660`) has a `category`: 0 is a permanent stat card adding `value` to ATK, and 5-9
+are usable attack cards that add the user's power. `target_mode` (0-13) is shared with the special-attack target modes. `effect`
+is 0 heal %, 1 revive, 3 status-related, 6 combination, and so on; the computer player tests these, and the meanings are inferred
+from that use. The rest of the record is `sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and
+`max_uses` (3 bits), and an effect module id. 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
 
 ### 4.5 Missions and start units
 
-`MissionDef` (0x8E bytes: map/stage number, two `u16`s, `UnitSetup enemy[8]`) in three arrays of 22, 21, 10 (`0x80159118`, `0x80159D4C`, `0x8015A8F4`; pointer table `0x8018C380`; counts `u8[3]` at `0x8015AFFC`). `UnitSetup` (0x11): a marshal byte and type, three monsters (a byte, id, three skill ids);
-the header calls the per-monster byte `exp`, but it is passed to the roster builder as a **level**. The player's start units are `UnitSetup[3][10]` at `0x8015B000`. When armies are built (`fn_800A7B1C` for the enemy, `fn_800A8280` for a further hero) **30 levels are added per story already cleared**, which is how later playthroughs get harder.
+`MissionDef` (0x8E bytes: map/stage number, two `u16`s, `UnitSetup enemy[8]`) exists in three arrays of 22, 21 and 10 entries
+(`0x80159118`, `0x80159D4C`, `0x8015A8F4`; pointer table `0x8018C380`; counts `u8[3]` at `0x8015AFFC`). `UnitSetup` (0x11) holds a
+marshal byte and type and three monsters (a byte, id, three skill ids). The header calls the per-monster byte `exp`, but it is
+passed to the roster builder as a level. The player's start units are `UnitSetup[3][10]` at `0x8015B000`.
+
+When armies are built (`fn_800A7B1C` for the enemy, `fn_800A8280` for a further hero), 30 levels are added per story already
+cleared. That is how later playthroughs get harder.
 
 ### 4.6 Arenas, stages, time of day
 
-`ArenaDef` (20 x 0x990 at `0x8015B230`) and `StageDef` (27 x 0x7A0 at `0x80167170`, then three empty `BlankStageDef`s; `StageTable`, [scene_def.h](../include/game/scene_def.h)): **20 scenery placements** (`ModelPlacement`, 0x1C: model id, position, rotation in degrees, flags, a joint mask per time of day; entry i goes to model slot `0x14 + i`),
-**three environments** (`SceneEnv`: fog and **8 lights** of 0x38 bytes), and for arenas the **battle camera** (10 x 3 eye positions for the first cursor, two groups of 5, allowed-position masks, a maximum offset). The three environments are the **time of day** (morning, day, night; `debug_var[7] % 3` in battles; the headers call them
-"stories", an old name). Arena i loads `Model/BATTLEii.MRG` (`BATTLE19` is empty); stage i loads `Model/LOCALii.MRG` (`LOCAL27-29` empty), model ids `5000 + 100 * stage + n`.
-Terrain per arena (`fn_800C1D08`): 0 -> 0, 1 -> 3, 2, 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, 10, 14, 17-19 -> 7 (none); terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11`, `0x12` are the God-summon arenas.
+`ArenaDef` (20 x 0x990 at `0x8015B230`) and `StageDef` (27 x 0x7A0 at `0x80167170`, then three empty `BlankStageDef`s; `StageTable`,
+[scene_def.h](../include/game/scene_def.h)) share most of their content. Both hold 20 scenery placements (`ModelPlacement`, 0x1C
+bytes: model id, position, rotation in degrees, flags, a joint mask per time of day; entry i goes to model slot `0x14 + i`) and three
+environments (`SceneEnv`: fog and 8 lights of 0x38 bytes). Arenas also hold the battle camera: 10 x 3 eye positions for the first
+cursor, two groups of 5, allowed-position masks and a maximum offset.
+
+The three environments are the times of day: morning, day and night (`debug_var[7] % 3` in battles). The headers call them
+"stories", an old name. Arena i loads `Model/BATTLEii.MRG` (`BATTLE19` is empty), and stage i loads `Model/LOCALii.MRG` (`LOCAL27-29`
+are empty), with model ids `5000 + 100 * stage + n`.
+
+`fn_800C1D08` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
+10, 14 and 17-19 -> 7 (none). Terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11` and `0x12` are the God-summon arenas.
 
 ### 4.7 Text ids
 
-4,791 messages (format: 2.6), packed by formula in adjacent blocks: monster name `id + 0xB7` (`0xB7..0x171`), marshal names `0x172 + marshal`, trait names `id * 3 + i + 0x321`, special-attack names `id + 0x1AB` / `id + 0x266`, their descriptions `id + 0x690` / `id + 0x747`, trait descriptions `kind + 0x7FE`,
-command menu labels `0x35..0x40`. There is **no per-monster flavour text**. The blocks are laid out for ids `0..0xB6`; ids `0xB7..0xBA` would read the next block.
+The 4,791 messages (format in 2.6) are packed by formula in adjacent blocks:
+
+| Text | Message id |
+|---|---|
+| monster name | `id + 0xB7` (`0xB7..0x171`) |
+| marshal names | `0x172 + marshal` |
+| trait names | `id * 3 + i + 0x321` |
+| special-attack names | `id + 0x1AB` / `id + 0x266` |
+| their descriptions | `id + 0x690` / `id + 0x747` |
+| trait descriptions | `kind + 0x7FE` |
+| command menu labels | `0x35..0x40` |
+
+There is no per-monster flavour text. The blocks are laid out for ids `0..0xB6`, so ids `0xB7..0xBA` would read the next block.
 
 ### 4.8 Fixed-size limits
+
+Many counts are baked into the code and data, so adding content (a monster, an arena, a script) means changing whatever holds the
+count.
 
 | Limit | Value |
 |---|---|
@@ -655,7 +719,8 @@ command menu labels `0x35..0x40`. There is **no per-monster flavour text**. The 
 
 ### 5.1 The disc
 
-179 files under `files/` plus boot data (`apploader.img`, `bi2.bin`, `boot.bin`, `fst.bin`, `main.dol`); everything is read by path through the DVD API. Disc image 1,459,978,240 bytes.
+The disc image is 1,459,978,240 bytes. It has 179 files under `files/` plus the boot data (`apploader.img`, `bi2.bin`, `boot.bin`,
+`fst.bin`, `main.dol`), and everything is read by path through the DVD API.
 
 | Path | Count | What |
 |---|---|---|
@@ -665,30 +730,39 @@ command menu labels `0x35..0x40`. There is **no per-monster flavour text**. The 
 | `Model/MONSTER.MRG` | 1 | 187 HSD archives of `0x80000` bytes (98,041,856), record = card-number table index |
 | `Model/SCENE.MRG` | 1 | 24 event-script models, cut by the offset table `lbl_8018CD94` |
 | `Model/BATTLE00..19.MRG`, `LOCAL00..29.MRG` | 50 | 20 scenery archives each, cut by 21-word offset tables in the DOL; `BATTLE19`, `LOCAL27-29` are 0 bytes |
-| `texture/*.MRG` | 7 | TPL archives (5.3) |
+| `texture/*.MRG` | 7 | TPL archives (5.2) |
 | `effect/B_MODULE.MRG`, `Z_MODULE.MRG` | 2 | REL modules (3.7) |
-| `sd_intr/SECTL.MRG`, `grp.pac`, `system.grp`; `sd_strm/str.pac` | 4 | sound (5.5) |
+| `sd_intr/SECTL.MRG`, `grp.pac`, `system.grp`; `sd_strm/str.pac` | 4 | sound (6.2) |
 | `Movie/fka_opmv.thp`, `fka_trial.thp` | 2 | THP movies |
 | `icon/card_y.bin`, `card_s.bin`, `card_j.bin` | 3 | memory-card banner and icons, 16,384 bytes (RGB5A3 as the card stores them) |
 | `opening.bnr` | 1 | GameCube menu banner, read by nothing |
 
-**MRG** archives have no header or table of contents: the game knows the layout. `MONSTER.MRG`, `PICTURE.MRG` and the module archives use a fixed stride (`0x80000`, `0x1240`, `0x8000`); the scenery, `SCENE`, `SYSTEM`, `EVENT`, `EFFECT` archives are cut by offset tables in `main.dol`'s `.data`; `SECTL.MRG` is 248 slots of 0x100 bytes.
+MRG archives have no header or table of contents; the game knows the layout. `MONSTER.MRG`, `PICTURE.MRG` and the module archives use
+a fixed stride (`0x80000`, `0x1240`, `0x8000`). The scenery, `SCENE`, `SYSTEM`, `EVENT` and `EFFECT` archives are cut by offset
+tables in `main.dol`'s `.data`. `SECTL.MRG` is 248 slots of 0x100 bytes.
 
 ### 5.2 HSD archives and TPL textures
 
-HSD archives: 2.2. **TPL**: magic `0x0020AF30`; `TplPalette` (12 bytes: magic, count, descriptor-table offset), `TplDescriptor` (8: image, palette offsets), `TplImage` (0x24: size, GX format, data offset, wrap, filters, LOD), `TplClut` (0xC). Offsets become pointers when `fn_8008FDBC` relocates a loaded TPL in place; texels and palettes are GameCube-native.
-Archives: `SYSTEM.MRG` 7 members (icon, loc_eff, worldmap, build, loading, title, demo), `MINIMAP.MRG` 23 x 0x1240, `PICTURE.MRG` 188 x 0x1240 (96 x 96 CMPR; 0xBB blank), `GENERAL.MRG` 57 and `BASE.MRG` 18 x 0x1840, `EVENT.MRG` 9, `EFFECT.MRG` 1.
-The **asset registry** ([asset_path.c](../src/game/asset_path.c), `0x801B7478`) lists 0x8C-byte entries keyed `(kind 0..8, sub 0..0xFE)`: 0 system, 1 picture, 2 minimap, 3 event, 4 effect, 5 general, 6 base, 8 the font. A load-mode word `{2, 0}` at `lbl_8018AD90` selects archive reads (2, retail) or a loose-file layout for development (0: `sys%03d`, `m%03d.dat`, `stage%04d.dat`, ...).
+HSD archives are described in 2.2. A TPL starts with the magic `0x0020AF30`. It has a `TplPalette` (12 bytes: magic, count,
+descriptor-table offset), `TplDescriptor` (8: image and palette offsets), `TplImage` (0x24: size, GX format, data offset, wrap,
+filters, LOD) and `TplClut` (0xC). The offsets become pointers when `fn_8008FDBC` relocates a loaded TPL in place; texels and
+palettes are GameCube-native.
 
-### 5.3 THP, scripts, terrain
+The texture archives are `SYSTEM.MRG` (7 members: icon, loc_eff, worldmap, build, loading, title, demo), `MINIMAP.MRG` (23 x 0x1240),
+`PICTURE.MRG` (188 x 0x1240, 96 x 96 CMPR; 0xBB is blank), `GENERAL.MRG` (57) and `BASE.MRG` (18) at 0x1840 each, `EVENT.MRG` (9)
+and `EFFECT.MRG` (1).
 
-THP 1.0: a 0x30-byte header (version, buffer sizes, fps as `f32`, frame count, offsets), a component table, video info (size) and audio info (channels, frequency, samples), then frames, each starting with the next frame's size, the previous size and one size per component. The opening movie is 640 x 480, 1,024 frames, 21,558,552 bytes.
-Scripts, terrain and movie headers are **big-endian**; the event-script player reads its bytes one at a time.
+The asset registry ([asset_path.c](../src/game/asset_path.c), `0x801B7478`) lists 0x8C-byte entries keyed `(kind 0..8, sub 0..0xFE)`:
+0 system, 1 picture, 2 minimap, 3 event, 4 effect, 5 general, 6 base, 8 the font. A load-mode word `{2, 0}` at `lbl_8018AD90`
+selects archive reads (2, retail) or a loose-file layout for development (0: `sys%03d`, `m%03d.dat`, `stage%04d.dat`, ...).
 
-### 5.4 Sound files
+### 5.3 THP movies and byte order
 
-`sd_intr/grp.pac` (60,596,544 bytes): a 0x300-byte header of 192 `u32` bank offsets (189 used: bank 0 = UI, `1..0xBB` = monster id + 1, `0xBC` common), then banks: a 0x6020-byte header (size, sound count, 256 `SndSound` entries of 0x60 bytes) plus ADPCM data for ARAM.
-`sd_strm/str.pac` (171,233,472 bytes): a 0x160-byte header of stream offsets, then streams (music, jingles) with 0xE0-byte headers (two sound entries). `SECTL.MRG` (0xF800 bytes): cue slots (6.3). `system.grp` (3.3 MB) is read by the driver; its role is not documented.
+THP 1.0 starts with a 0x30-byte header (version, buffer sizes, fps as `f32`, frame count, offsets), a component table, the video
+info (size) and the audio info (channels, frequency, samples). Frames follow, each starting with the next frame's size, the
+previous size and one size per component. The opening movie is 640 x 480, 1,024 frames, 21,558,552 bytes.
+
+Scripts, terrain and movie headers are big-endian, and the event-script player reads its bytes one at a time.
 
 ---
 
@@ -696,52 +770,84 @@ Scripts, terrain and movie headers are **big-endian**; the event-script player r
 
 ### 6.1 Structure
 
-The Konami driver ([src/sound/](../src/sound/), [include/sound/](../include/sound/)) keeps all state in one 0x32A28-byte object at `0x80251760` (pointer `g_sd`, `0x801D1704`): 6 stream banks, 8 **group banks** (0x6020 bytes: one loaded sound bank each), 64 **voices** (0x40 bytes: AX voice, flags, owner, volumes, fades), 6 **streams**
-(0xEC bytes: a pair of mono voices for stereo, an ARAM ring of two pieces, three volume fades, a pitch ramp), 8 group records, 6 pending stream requests, a 32-entry event queue, two volumes, the output mode and the reverb (`AXFXReverbStd`). It runs from the **AX frame callback** (every 5 ms = 160 samples at 32 kHz; `fn_800DC1E8`
--> `fn_800DC5FC`) and from the game's per-frame poll. Samples live in ARAM and move by ARQ requests; DVD reads land in main memory first. The driver never frees a voice to the SDK: finished voices are *parked* at priority 1 and stolen first, so the pool fills to 64 and stays there.
+The Konami driver ([src/sound/](../src/sound/), [include/sound/](../include/sound/)) keeps all state in one 0x32A28-byte object at
+`0x80251760` (pointer `g_sd`, `0x801D1704`). The object holds:
 
-### 6.2 Sound ids
+- 6 stream banks and 8 group banks (0x6020 bytes each, one loaded sound bank each);
+- 64 voices (0x40 bytes: AX voice, flags, owner, volumes, fades);
+- 6 streams (0xEC bytes: a pair of mono voices for stereo, an ARAM ring of two pieces, three volume fades, a pitch ramp);
+- 8 group records, 6 pending stream requests and a 32-entry event queue;
+- two volumes, the output mode and the reverb (`AXFXReverbStd`).
+
+The driver runs from the AX frame callback (every 5 ms = 160 samples at 32 kHz; `fn_800DC1E8` -> `fn_800DC5FC`) and from the game's
+per-frame poll. Samples live in ARAM and move by ARQ requests, and DVD reads land in main memory first. The driver never frees a
+voice to the SDK. Finished voices are parked at priority 1 and stolen first, so the pool fills to 64 and stays there.
+
+### 6.2 Sound files
+
+`sd_intr/grp.pac` (60,596,544 bytes) starts with a 0x300-byte header of 192 `u32` bank offsets, of which 189 are used: bank 0 is UI,
+`1..0xBB` are monster id + 1 and `0xBC` is the common bank. The banks follow, each with a 0x6020-byte header (size, sound count,
+256 `SndSound` entries of 0x60 bytes) plus ADPCM data for ARAM.
+
+`sd_strm/str.pac` (171,233,472 bytes) starts with a 0x160-byte header of stream offsets, followed by the streams (music and
+jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 bytes) holds the cue slots (6.4). The driver reads
+`system.grp` (3.3 MB), but its role is not documented.
+
+### 6.3 Sound ids
 
 `fn_800CA714(id)` ([sound_if.c](../src/game/sound_if.c)) dispatches on `id & 0xF000`:
 
 | Ids | Meaning |
 |---|---|
-| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run **sound event script** `nnn` (music and jingles streamed from `str.pac`; `0x1001` title jingle, `0x1036` played when a game starts, `0x1037` mission won, `0x1039`, `0x103A`, `0x1041` result jingles) |
+| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (music and jingles streamed from `str.pac`; `0x1001` title jingle, `0x1036` played when a game starts, `0x1037` mission won, `0x1039`, `0x103A`, `0x1041` result jingles) |
 | `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9021` in group 0: `0x9001` cancel, `0x9002` decide, `0x9005` done, `0x9006` cursor, `0x900A` error) |
 | `0x8nbb` | the same with volume B (looping music layers `0x8700-0x8705` in group 7) |
 | `0xFnnn` | timed random sequences (stepped every 16 frames) |
 | `0x3000`, `0x5000`, `0xA000` | ignored |
 
-`fn_800CA6C4(id, time, volume, flags)` fades a sound (flag `0x8000` stops it at the end). Group 0 holds the common bank `0xBC`, group 7 the music layers, groups 1-6 the six battle monsters (bank = monster id + 1, `fn_800B9BBC`). Two master volumes plus a mono/stereo switch live in the driver and the save.
-The event scripts are `-1`-terminated record lists (35 command kinds, a jump table; pointer table of 69 entries at `0x8018E118`).
+`fn_800CA6C4(id, time, volume, flags)` fades a sound (flag `0x8000` stops it at the end). Group 0 holds the common bank `0xBC`,
+group 7 the music layers, and groups 1-6 the six battle monsters (bank = monster id + 1, `fn_800B9BBC`). Two master volumes plus a
+mono/stereo switch live in the driver and the save. The event scripts are `-1`-terminated record lists (35 command kinds, a jump
+table; pointer table of 69 entries at `0x8018E118`).
 
-### 6.3 Cue tables (sounds that follow animations)
+### 6.4 Cue tables (sounds that follow animations)
 
-`SECTL.MRG` holds 248 cue slots (monsters `0..0xBA`, then 61 item slots; 8 "etc" slots stay empty) of 64 four-byte `SndCue`s: `type` (4 bits; files use 1 and 3; `0xF` ends the list), `mode` (2 bits: 1/2 restrict the cue to one value of a battle flag), `anim` (10 bits, the model animation id), `sound` (`0x9000 | index in the actor's bank`).
-When a model animation starts, battle and map code walk the actor's slot and play the cues for that animation (`fn_800B99B0`, `fn_800B9A90`, `fn_800D1BE4`).
+`SECTL.MRG` holds 248 cue slots: monsters `0..0xBA`, then 61 item slots, with 8 "etc" slots left empty. Each slot has 64 four-byte
+`SndCue`s: `type` (4 bits; files use 1 and 3; `0xF` ends the list), `mode` (2 bits: 1/2 restrict the cue to one value of a battle
+flag), `anim` (10 bits, the model animation id) and `sound` (`0x9000 | index in the actor's bank`). When a model animation starts,
+battle and map code walk the actor's slot and play the cues for that animation (`fn_800B99B0`, `fn_800B9A90`, `fn_800D1BE4`).
 
-### 6.4 Samples
+### 6.5 Samples and streams
 
-AX formats: ADPCM (0), PCM16 (10), PCM8 (25); each `SndSound` has sample rate, loop flag, start/loop/end nibble addresses, 16 ADPCM coefficients, predictor/scale and history, priority, volume, pan (0 left .. `0x80` right), surround. Streams play out of an **ARAM ring of two 256 KiB pieces** that the driver refills; the loop context at each wrap
-is built from raw bytes of the data just read (the click, 7.1). The title jingle is a looping pair of mono streams (left voice mixer L `0x7F00`/R `0x100`, right the reverse) of about 31 s with a fade over 2-3 s. The console's real sample rate is 32,028 Hz.
+The AX formats are ADPCM (0), PCM16 (10) and PCM8 (25). Each `SndSound` has a sample rate, loop flag, start/loop/end nibble
+addresses, 16 ADPCM coefficients, predictor/scale and history, priority, volume, pan (0 left .. `0x80` right) and surround.
+
+Streams play out of an ARAM ring of two 256 KiB pieces that the driver refills. The loop context at each wrap is built from raw
+bytes of the data just read, which causes the click described in 7.1. The title jingle is a looping pair of mono streams (left
+voice mixer L `0x7F00`/R `0x100`, right the reverse) of about 31 s, with a fade over 2-3 s. The console's real sample rate is
+32,028 Hz.
+
 Details: [sound-splits.md](sound-splits.md), [driver_state.h](../include/sound/driver_state.h), [driver.h](../include/sound/driver.h), [game-structs.md](game-structs.md) 4.14.
 
 ---
 
 ## 7. The original game's own quirks and bugs
 
-Everything below is in the retail code, found while rewriting it. "Visible" says whether a player can see it. The decompilation keeps these behaviours where it matters for equivalence.
+Everything below is in the retail code and was found while rewriting it. The decompilation keeps these behaviours where it matters
+for equivalence.
 
 ### 7.1 Bugs and undefined behaviour
 
+The last column says whether a player can see the effect.
+
 | Where | What | Visible? |
 |---|---|---|
-| `pad.c` `fn_80092DC8` | calls the SDK's `PADClamp` on **one** `PADStatus` local; the SDK function walks **four** records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
+| `pad.c` `fn_80092DC8` | calls the SDK's `PADClamp` on one `PADStatus` local; the SDK function walks four records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
 | sound driver `fn_800DFC90` | queues a stream event with `f3C = (f3C + 1) % f30`; `f30` is only set when the stream's header is parsed, after the first "start" event. On the PowerPC a divide by zero does not trap and the parse overwrites the result. | no |
-| sound driver, streams (`fn_800E1B44`) | **a click at every wrap of a streamed track's ARAM ring** (about every 20.8 s for the title jingle): the ADPCM loop context at the wrap is built from three raw bytes of the data just read, not from decoded samples, and the first wrap uses a zero context; the decoder needs about 100 samples to recover (6 ms of error, up to 6,300 LSB at the first wrap of the title jingle). A real console and an emulator's accurate AX produce the same samples. | **yes**, a faint tick in long music |
-| map script interpreter `fn_8002066C` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 advances `pc` twice on its finish path and **writes 0xBB back into the loaded script**; opcode 54 keeps scanning after a hit; opcode 61 branches and then still runs its next check. `fn_80025724` reads a model loop counter (`i = 0x27`, out of range) in its mode-9 branch. | not known to be hit |
+| sound driver, streams (`fn_800E1B44`) | a click at every wrap of a streamed track's ARAM ring (about every 20.8 s for the title jingle). The ADPCM loop context at the wrap is built from three raw bytes of the data just read, not from decoded samples, and the first wrap uses a zero context. The decoder needs about 100 samples to recover (6 ms of error, up to 6,300 LSB at the first wrap of the title jingle). A real console and an emulator's accurate AX produce the same samples. | yes, a faint tick in long music |
+| map script interpreter `fn_8002066C` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 advances `pc` twice on its finish path and writes 0xBB back into the loaded script; opcode 54 keeps scanning after a hit; opcode 61 branches and then still runs its next check. `fn_80025724` reads a model loop counter (`i = 0x27`, out of range) in its mode-9 branch. | not known to be hit |
 | map HUD (`fn_8000EEA4`, `fn_80010B28`, `fn_8001236C`) | `page` read uninitialised when the phase is 0xC-0xE and `info_kind != 2`; side 1 writes the colour to `d` but draws the name with `c`; a leftover loop counter in a threshold. | possible small HUD glitches (unconfirmed) |
-| `texp.c` `HSD_TExpSetReg` | assembles TEV constants in an **uninitialised local array** `GXColor reg[8]`, so some constant-colour calls carry stack garbage in channels the TEV does not use. | no |
+| `texp.c` `HSD_TExpSetReg` | assembles TEV constants in an uninitialised local array `GXColor reg[8]`, so some constant-colour calls carry stack garbage in channels the TEV does not use. | no |
 | `model.c` `fn_8009B414` | in a load mode other than 0, 1 or 2 (retail uses 2) the file-name buffer is left uninitialised. | not reachable in retail |
 | effect library: `fx_orbs100_draw` | adds an angle base that nothing sets (a caller register); `fx_bolts_step` mode 0 reads an uninitialised count (unreachable from the known spawns); b070 finds free sprite slots over 90 entries while its pool holds 60, b069 free tube slots over 4 of 6; the chain modules (b001, b003, b127) leave the orb area unset if their effect texture is missing; b053 searches free tails over 16 entries with a pool of 10, b160 free discs over 4 with a pool of 3; z098 spawns its big kite without checking the slot (a slot of -1 cannot happen in practice). | effect timing/looks only; not in normal play |
 | `thp.c` | after a read or decode error the movie thread spins until the scene exit cancels it. | only with a bad disc read |
@@ -749,57 +855,102 @@ Everything below is in the retail code, found while rewriting it. "Visible" says
 
 ### 7.2 Odd but by design
 
-DEF counts only against a guard (3.6); a battle can end with the foe alive when nobody has energy left (3.6); the effect work areas overlap the map files, so the map reloads them after every battle (1.2); random numbers follow retraces, not ticks (1.3); the player's `GameData` doubles as the script interpreter's state (flags `0x80`, `0x400` yield, bit 1 replay).
+Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6). A battle can end
+with the foe alive when nobody has energy left (3.6). The effect work areas overlap the map files, so the map reloads them after
+every battle (1.6). Random numbers follow retraces, not ticks (1.4). The player's `GameData` doubles as the script interpreter's
+state (flags `0x80`, `0x400` yield, bit 1 replay). The fixed-size limits in 4.8 are of the same kind: adding content means changing
+the code or data that holds the count.
 
-### 7.3 Fixed-size limits
+### 7.3 Dead and stripped code
 
-See 4.8. Adding content (a monster, an arena, a script) means changing the code or data that holds the count.
+Functions that only the effect modules call (`fn_800ACDB8`..`fn_800AD180`, the gxstate calls `fn_8009FB34`, `fn_8009FE20`,
+`fn_800A05A8`, `fn_800A0848`, and some camera and math helpers) have no caller in `main.dol`.
 
-### 7.4 Dead and stripped code
+The literal pools of several units contain constants that no remaining function loads (`math.c`, `camera.c`, `gxstate.c`,
+`model.c`, `text.c`, `unit_800A99F4.c`, `unit_800A9AB8.c`, and the first 0x50 bytes of 157 effect modules). The linker
+dead-stripped the functions that used them, so the original source had more code than the binary shows. `effect_module.c` still
+holds the loose-file name `"%sduel2.str"`, a development leftover.
 
-- Functions only the effect modules call (`fn_800ACDB8`..`fn_800AD180`, the gxstate calls `fn_8009FB34`, `fn_8009FE20`, `fn_800A05A8`, `fn_800A0848`, camera and math helpers) have no caller in `main.dol`.
-- The literal pools of several units contain constants that no remaining function loads (`math.c`, `camera.c`, `gxstate.c`, `model.c`, `text.c`, `unit_800A99F4.c`, `unit_800A9AB8.c`, and the first 0x50 bytes of 157 effect modules): **the linker dead-stripped functions** that used them, so the original source had more code than the binary shows. `effect_module.c` still holds the loose-file name `"%sduel2.str"`, a development leftover.
-- **Never used:** scene 0 (no update/draw handlers; dead except from the debug menu), the fog range adjustment (flags never set), `dbg.lsc` (the name is in the code, the file is not on the disc), `MAPnnnW.DAT` (no decompiled reader), `fka_trial.thp`, `opening.bnr`, kind 2 (`E_`) effect modules, `BlankStageDef` records, `BATTLE19` and `LOCAL27-29` (0-byte files), ids `0xB1-0xB3`, `0xB7`.
+Never used: scene 0 (no update/draw handlers; dead except from the debug menu), the fog range adjustment (flags never set),
+`dbg.lsc` (the name is in the code, the file is not on the disc), `MAPnnnW.DAT` (no decompiled reader), `fka_trial.thp`,
+`opening.bnr`, kind 2 (`E_`) effect modules, `BlankStageDef` records, `BATTLE19` and `LOCAL27-29` (0-byte files), and the ids
+`0xB1-0xB3` and `0xB7`.
 
 ---
 
 ## 8. Compiler facts that shape the code
 
-Short list; the full set with evidence is in [matching-notes.md](matching-notes.md) (sections 2-5) and [compiler-id.md](compiler-id.md).
+This is the short list. The full set with evidence is in [matching-notes.md](matching-notes.md) (sections 2-5) and
+[compiler-id.md](compiler-id.md).
 
-- **Inline modes differ per file.** Region D is mostly `-inline off`; `light.c`, `unit_8009C110.c` use `deferred`; `model.c`, `thp.c`, `unit_800A9AB8.c`, `effect.c`, `unit_800C204C.c`, `unit_800CFFBC.c` use `off,deferred` (functions emitted in **reverse source order**, so those files list functions from the highest address down); all of region A uses `deferred,auto`; effect modules use `noauto` (only functions declared `inline` are inlined). The mode explains where a helper was inlined and in which order literals appear.
-- **Stack layout (GC/1.3.2).** Address-taken locals are sorted ascending by their size **rounded up to a power of two** (4, 8, 16, 32, 64, 128 ...); equal sizes go in reverse declaration order (block-scope and inlined locals after function-scope ones). So an unused hole in a frame is always the unused part of a real object (an array declared longer than the code uses, such as `f32 depth[4]` passed as a one-float out-parameter, or a record around a used `Vec`). GC/1.1-1.2.5n do not sort.
-- **Division by a power of two.** `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as `x *= k`), while `x * 0.5f` puts the constant first; the effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only match with the division form. A named temporary for one factor of a product swaps the operand order.
-- **Literal pools.** `.rodata` holds strings (`-str reuse,readonly`) interleaved with float literals in first-use order; local aggregate templates are created at parse time (reverse function order under `deferred`); a function that references three or more objects of one section already defined in the unit gets one `lis/addi` **anchor** and displacements, otherwise each object is addressed by its own symbol. `extern const` lets loads move; a `const` table used before its definition lands in `.data`.
-- **`.bss` order**: uninitialised globals in reverse order of definition (statics: first use, including uses in stripped functions); `= 0` scalars first; `= {0}` arrays go to `.data`.
-- Bit-fields fill from the **most significant bit**; structs under 8 bytes return in `r3`; `crclr cr1eq` marks varargs calls (`snprintf` needs a prototype).
-- **Sound units** are built with C++ exceptions on (extab entries on every function with a frame; the unwinder needs the hidden pragmas `exception_terminate` and `extab_padding`), but contain no destructors or `try`.
-- Game data tables are `-O0` data-only units where the compiler would pad objects (`card_tables.c`).
-- PowerPC specifics that appear in source: `psq_st/psq_l` for saving float registers in effect modules (compiler output, not hand-written); paired-single math in `math.c` is hand-written `asm`.
+### 8.1 Compilers by part
+
+Each part was built with Metrowerks CodeWarrior, a different version per library:
+
+| Part | Compiler |
+|---|---|
+| Game code, HSD, sound driver, effect modules, linker | GC/1.3.2 (game: `-O4,p -sdata 0 -sdata2 0 -use_lmw_stmw on -str reuse,readonly`; modules: no `lmw/stmw`, `-fp_contract off`, `-inline noauto`) |
+| Dolphin SDK (OS, GX, DVD, CARD, AX, ...), built 5 Jun 2002, "Dolphin OS revision 54" | GC/1.2.5n (`mtx.c`, THP: 1.2.5) |
+| MSL C library, MetroTRK, PPC runtime | GC/1.3 |
+
+### 8.2 What shapes the source
+
+Inline modes differ per file. Region D is mostly `-inline off`. `light.c` and `unit_8009C110.c` use `deferred`. `model.c`, `thp.c`,
+`unit_800A9AB8.c`, `effect.c`, `unit_800C204C.c` and `unit_800CFFBC.c` use `off,deferred`, which emits functions in reverse source
+order, so those files list their functions from the highest address down. All of region A uses `deferred,auto`, and the effect
+modules use `noauto` (only functions declared `inline` are inlined). The mode explains where a helper was inlined and in which
+order literals appear.
+
+Stack layout under GC/1.3.2: address-taken locals are sorted ascending by their size rounded up to a power of two (4, 8, 16, 32, 64,
+128 ...). Equal sizes go in reverse declaration order, and block-scope and inlined locals come after function-scope ones. So an
+unused hole in a frame is always the unused part of a real object, such as an array declared longer than the code uses (`f32 depth[4]`
+passed as a one-float out-parameter) or a record around a used `Vec`. GC/1.1-1.2.5n do not sort.
+
+Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
+`x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
+match with the division form. A named temporary for one factor of a product swaps the operand order.
+
+Literal pools: `.rodata` holds strings (`-str reuse,readonly`) interleaved with float literals in first-use order. Local aggregate
+templates are created at parse time (reverse function order under `deferred`). A function that references three or more objects of
+one section already defined in the unit gets one `lis/addi` anchor and displacements; otherwise each object is addressed by its own
+symbol. `extern const` lets loads move, and a `const` table used before its definition lands in `.data`.
+
+`.bss` order: uninitialised globals come in reverse order of definition (statics: first use, including uses in stripped functions),
+`= 0` scalars first, and `= {0}` arrays go to `.data`.
+
+Other facts: bit-fields fill from the most significant bit. Structs under 8 bytes return in `r3`. `crclr cr1eq` marks varargs calls
+(`snprintf` needs a prototype). The sound units are built with C++ exceptions on (extab entries on every function with a frame; the
+unwinder needs the hidden pragmas `exception_terminate` and `extab_padding`) but contain no destructors or `try`. Game data tables
+are `-O0` data-only units where the compiler would pad objects (`card_tables.c`). Among PowerPC specifics, the `psq_st/psq_l` pairs
+that save float registers in effect modules are compiler output, not hand-written, while the paired-single math in `math.c` is
+hand-written `asm`.
 
 ---
 
-## Open questions
+## 9. Open questions
 
-Things the code and disc do not tell us yet.
+These are things the code and the disc do not tell us yet.
 
-**Content and data**
-1. What are the display models `0xB1-0xB3` and `0xB7`? Name messages decode to Obelisk, Slifer and Ra; they carry the title models' placeholder stats (9999 HP, 0 ATK/DEF) and archive sizes like the title models; no code or script names them; swapped into the title they are not in the title camera's view (`0xB7` only shows its bottom). Probably unused display models of an earlier or alternate title/cut-scene set; a model viewer is needed to settle it.
+### Content and data
+
+1. What are the display models `0xB1-0xB3` and `0xB7`? Name messages decode to Obelisk, Slifer and Ra. They carry the title models' placeholder stats (9999 HP, 0 ATK/DEF) and archive sizes like the title models, and no code or script names them. Swapped into the title they are not in the title camera's view (`0xB7` only shows its bottom). They are probably unused display models of an earlier or alternate title/cut-scene set; a model viewer is needed to settle it.
 2. The meaning of `MonsterDef` bytes `+0x0A` and `+0x0B`, the `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
 3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies, and `MissionDef` `unk1/unk2/unk4`.
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
-5. What reads `MAPnnnW.DAT` (103 vectors, identical in all 26 files): no decompiled function does; a REL effect module may.
+5. What reads `MAPnnnW.DAT` (103 vectors, identical in all 26 files). No decompiled function does; a REL effect module may.
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
 7. `debug_var` slots other than 3 (arena), 5 (hub), 6 (map stage), 7 (time of day / start hour; value 3 = hour 12 plus map mode `0x3E7`) and 11 (overlay level); `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
 8. Whether scene 0 and the debug menu are reachable at all, and whether `fka_trial.thp` / `opening.bnr` are used by anything outside `main.dol`.
 9. The exact conditions of the computer player's rules 4 (`fn_800BB4EC`, `fn_800BB354`, `fn_800BB2BC`, `fn_800BB224`) and the fleeing formula's constants.
 10. Why `BATTLE19` and `LOCAL27-29` exist as empty files, and what the three `BlankStageDef` records are for.
 
-**Effects (pending a console comparison)**
-11. Compared with the console (Dolphin, 2026-10-14): b080, b097 and b119 do draw (b080 a faint glow on the attacker plus floor haze, then a burst; b119 a white-blue puff; b097 a big flash, rings and an orange cloud), but only from about tick 90 to 130 of the effect, so a picture taken earlier shows nothing. b111, b112 and b138 keep the camera above the ground on the console. The modules that showed a low camera, a black lower half or a camera that ends away from the monsters in the recovered C (b047, b097, b111, b148, b165) are all in the group that saves the camera (see 3.7); a wrong saved pose in the recovered build is suspected, not proven. Not yet run on the console: b018, b049, b050, b113. Long thin shadows from a low sun (dusk) and the thin weapon shadows of arena 1 by day are the console's own.
-12. (Answered 2026-10-14.) The `{0, 0, 2}` light descriptor in the middle of many modules' pools comes from a `static inline` light-update helper that the original source defined between two library bodies: the compiler creates the template where the helper is parsed, so its pool position shows where the helper sat. Still unexplained: modules where the template is at the very end of the pool (b049, b074, b076, b086, b167-b169), and the swirl family (b114, b117, b118), whose pool has a 0x1C-byte block `00FF00FF 0 0 0 0 0.1 0` and four literals no recovered body uses (a function-scope static or a stripped body?).
+### Effects (pending a console comparison)
+
+11. Compared with the console (Dolphin, 2026-10-14): b080, b097 and b119 do draw, but only from about tick 90 to 130 of the effect, so a picture taken earlier shows nothing. b080 shows a faint glow on the attacker plus floor haze, then a burst; b119 a white-blue puff; b097 a big flash, rings and an orange cloud. b111, b112 and b138 keep the camera above the ground on the console. The modules that showed a low camera, a black lower half or a camera that ends away from the monsters in the recovered C (b047, b097, b111, b148, b165) are all in the group that saves the camera (see 3.7). A wrong saved pose in the recovered build is suspected, not proven. b018, b049, b050 and b113 have not been run on the console yet. Long thin shadows from a low sun (dusk) and the thin weapon shadows of arena 1 by day are the console's own.
+12. (Answered 2026-10-14.) The `{0, 0, 2}` light descriptor in the middle of many modules' pools comes from a `static inline` light-update helper that the original source defined between two library bodies: the compiler creates the template where the helper is parsed, so its pool position shows where the helper sat. Still unexplained: the modules where the template is at the very end of the pool (b049, b074, b076, b086, b167-b169), and the swirl family (b114, b117, b118), whose pool has a 0x1C-byte block `00FF00FF 0 0 0 0 0.1 0` and four literals no recovered body uses (a function-scope static or a stripped body?).
 13. About half of the 233 modules have not been rewritten yet; what those attacks look like has not been inspected.
 
-**Engine and tools**
+### Engine and tools
+
 14. The exact compiler version above 1.3.2 (1.3.2 through 2.7 emit the same code for everything tested), and whether the sound driver is C or C++.
 15. How the HSD light and fog animation lists of the 83 light sets and 10 fogs in the archives are used (the game reads only the first two of the four archive roots).
