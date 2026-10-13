@@ -9,8 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/swirl/fx_swirl_init_p3.inc" /* @text 0x3B4 */
-#include "effect/lib/swirl/fx_swirl2_init.inc" /* @text 0x9C4 */
+#include "effect/lib/swirl/fx_swirl_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xC54 */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xDF0 */
 #include "effect/lib/swirl/fx_swirl_update.inc" /* @text 0x1178 */
@@ -22,6 +21,7 @@
 #include "effect/lib/swirl/fx_swirl_c_draw.inc" /* @text 0x2E48 */
 #include "effect/lib/swirl/fx_swirl_a_place.inc" /* @text 0x3244 */
 #include "effect/lib/swirl/fx_swirl_a_draw.inc" /* @text 0x33DC */
+#include "effect/lib/swirl/fx_swirl2_init.inc" /* @text 0x9C4 */
 #include "effect/lib/swirl/fx_swirl2_update.inc" /* @text 0x37B4 */
 #include "effect/lib/swirl/fx_swirl2_place.inc" /* @text 0x3944 */
 #include "effect/lib/swirl/fx_swirl2_draw.inc" /* @text 0x3B38 */
@@ -43,6 +43,9 @@ typedef struct B118Work {
 
 s32 _unresolved(B118Work* w, s32 cmd)
 {
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     Vec dir;
     FxSwirlWork* sv = &w->sw;
     FxSwirl2Work* sv2 = (FxSwirl2Work*)(sv + 1);
@@ -122,3 +125,5 @@ s32 _unresolved(B118Work* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/swirl/fx_swirl_init_p3.inc" /* @text 0x3B4 */

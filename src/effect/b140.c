@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/swirl/fx_swirl_init.inc" /* @text 0x364 */
+#include "effect/lib/swirl/fx_swirl_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x968 */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB04 */
 #include "effect/lib/swirl/fx_swirl_update.inc" /* @text 0xE8C */
@@ -37,6 +37,9 @@ typedef struct B140Work {
 
 s32 _unresolved(B140Work* w, s32 cmd)
 {
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     Vec dir;
     FxSwirlWork* sv = &w->sw;
     s32 t0;
@@ -109,3 +112,5 @@ s32 _unresolved(B140Work* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/swirl/fx_swirl_init.inc" /* @text 0x364 */
