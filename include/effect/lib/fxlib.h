@@ -356,8 +356,8 @@ static inline void fx_beam_aim(FxWaveCtl* ctl, Vec* a, Vec* b)
 static inline void fx_beam_mtx(FxWaveCtl* ctl)
 {
     Vec rot;
-    Mtx m1;
     Mtx m2;
+    Mtx m1;
     Mtx m3;
     Mtx m4;
 
