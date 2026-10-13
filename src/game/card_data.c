@@ -411,6 +411,7 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
     int b0;
     int b1;
     int b2;
+    int trait_terrain;
 
     terrain = fn_800A714C();
     if (def == NULL || roster == NULL || out == NULL) {
@@ -438,10 +439,19 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
             case 4:
                 move_kind = 0;
                 break;
+            /*
+             * Kinds 5 and 6 change nothing here; their terrain tests only show up as
+             * leftover branches (case 5: a lone branch, case 6: one compare with 5
+             * whose two targets are the same). Any condition gives that shape, so the
+             * constants other than case 6's first 5 are not recoverable.
+             */
             case 5:
-                continue;
-            case 6:
                 if (terrain == 5) {
+                    continue;
+                }
+                break;
+            case 6:
+                if (terrain == 5 || terrain == 6) {
                     continue;
                 }
                 break;
@@ -452,7 +462,8 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
             case 11:
             case 12:
             case 13:
-                if (terrain != 7 && terrain == t->trait[0].kind - 7) {
+                trait_terrain = t->trait[0].kind - 7;
+                if (terrain != 7 && terrain == trait_terrain) {
                     unk2 -= 10;
                     atk += 500;
                     df += 500;
