@@ -1595,7 +1595,6 @@ void fn_800A8280(void)
     int i;
     const UnitSetupMonster* mon;
     int id;
-    int j;
 
     story = fn_800A7218();
     clear = (u8) fn_800A6D1C();
@@ -1612,8 +1611,8 @@ void fn_800A8280(void)
     for (i = 0; i < MARSHAL_SLOTS; i++) {
         fn_800A6AE8(0, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
     }
-    u = lbl_8015B000[story];
-    for (i = 0; i < MARSHAL_SLOTS; i++, u++) {
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        u = &lbl_8015B000[story][i];
         if (u->marshal < MARSHAL_COUNT) {
             for (k = 0; k < ARMY_MONSTERS; k++) {
                 mon = &u->monster[k];
@@ -1624,13 +1623,13 @@ void fn_800A8280(void)
             }
         }
     }
-    for (j = 0; j < MARSHAL_SLOTS; j++) {
-        fn_800A75D8(0, j, 0);
-        fn_800A7228(0, j, MARSHAL_UNDEPLOYED);
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        fn_800A75D8(0, i, 0);
+        fn_800A7228(0, i, MARSHAL_UNDEPLOYED);
     }
-    for (j = 0; j < ROSTER_COUNT; j++) {
-        fn_800A6C94(0, j);
-        fn_800A73AC(0, j, ROSTER_UNASSIGNED);
+    for (i = 0; i < ROSTER_COUNT; i++) {
+        fn_800A6C94(0, i);
+        fn_800A73AC(0, i, ROSTER_UNASSIGNED);
     }
     fn_800A6E80();
 }
