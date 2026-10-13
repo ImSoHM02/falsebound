@@ -74,19 +74,20 @@ then the render-to-texture pre-pass for shadow maps (`fn_8009E150`), the 3D pass
 a snapshot capture if one was requested. The iteration ends by finishing the XFB copy, flipping, waiting until the elapsed
 retraces are a multiple of `min_retraces` (`fn_8009E094`) and counting the frame.
 
-Anything that re-times the game has to respect four things.
+Anything that re-times the game has to respect four things. First, `frame_retraces`, the number of retraces the last frame took, is
+effectively constant at 2. Lock-step is on from the second frame, so a slow frame slows the game down instead of raising `dt`.
+Camera moves, model animation and the fade advance by it, so they count in 60 Hz units but step at 30 Hz.
 
-- `frame_retraces`, the number of retraces the last frame took, is effectively constant at 2. Lock-step is on from the second
-  frame, so a slow frame slows the game down instead of raising `dt`. Camera moves, model animation and the fade advance by it, so
-  they count in 60 Hz units but step at 30 Hz.
-- Logic counts frames (`u8`/`u16` timers). The map clock advances 2 game seconds per tick, so 30 ticks make one game minute, a game
-  hour lasts 60 real seconds and a day 24 minutes.
-- The draw passes are not pure drawing. The map's HUD pass (`fn_8002478C`) advances the map clock (`fn_80024008`) and HUD state
-  machines. The 3D pass and `fn_8009360C` advance camera animations, and `fn_80094E50` advances the fade. Model animation
-  (`fn_800986C0`) runs from both the tick and the draw path, and the 3D pass animates placeholder wall quads for slots with model
-  id `0x2710`. Drawing a frame twice would change game state.
-- Both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback `fn_8009D970`, so
-  random outcomes depend on elapsed retraces, not on ticks.
+Second, logic counts frames (`u8`/`u16` timers). The map clock advances 2 game seconds per tick, so 30 ticks make one game minute,
+a game hour lasts 60 real seconds and a day 24 minutes.
+
+Third, the draw passes are not pure drawing. The map's HUD pass (`fn_8002478C`) advances the map clock (`fn_80024008`) and HUD state
+machines. The 3D pass and `fn_8009360C` advance camera animations, and `fn_80094E50` advances the fade. Model animation
+(`fn_800986C0`) runs from both the tick and the draw path, and the 3D pass animates placeholder wall quads for slots with model id
+`0x2710`. Drawing a frame twice would change game state.
+
+Fourth, both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback `fn_8009D970`,
+so random outcomes depend on elapsed retraces, not on ticks.
 
 Details: [game-structs.md](game-structs.md) section 2, [game.h](../include/game/game.h).
 
@@ -625,14 +626,12 @@ growth table (`0x801782A0`, 12 classes x 20 groups x `GrowthRec` {min, max, hp, 
 to ATK and, separately, to DEF, and adds `hp + random` to HP when `max > min` (all capped at 9999, rolls from `HSD_Rand`). Every
 fifth level it adds `energy` (cap 12).
 
-Computed stats (`fn_800A5CFC` into `ArmySlotMonster.stats`) start from the roster values and add several things:
-
-- trait effects: a matching-terrain trait gives -10 initiative, +500 ATK/DEF and +1 energy, and the night trait gives smaller bonuses at time of day 2;
-- the arena's terrain bonus (terrain 6);
-- the marshal affinity: each of the three affinity bytes of monster and marshal is compared, and the absolute difference is bucketed with five thresholds `u8[5]` at `0x801788B8`. Three 11 x 5 `u16` tables at `0x8017876E` then add ATK/DEF (marshal stat A), HP (stat B) and energy (stat C);
-- the marshal's ability and the equipped permanent cards.
-
-The results are clamped: HP/ATK/DEF to 0..9999, energy to 1..12 and speed to 0..4.
+Computed stats (`fn_800A5CFC` into `ArmySlotMonster.stats`) start from the roster values. Trait effects come first: a
+matching-terrain trait gives -10 initiative, +500 ATK/DEF and +1 energy, and the night trait gives smaller bonuses at time of day 2.
+Next come the arena's terrain bonus (terrain 6) and the marshal affinity. For the affinity, each of the three affinity bytes of
+monster and marshal is compared, and the absolute difference is bucketed with five thresholds `u8[5]` at `0x801788B8`. Three
+11 x 5 `u16` tables at `0x8017876E` then add ATK/DEF (marshal stat A), HP (stat B) and energy (stat C). The marshal's ability and the
+equipped permanent cards come last, and the results are clamped: HP/ATK/DEF to 0..9999, energy to 1..12 and speed to 0..4.
 
 ### 4.3 Marshals, formations, army slots
 
