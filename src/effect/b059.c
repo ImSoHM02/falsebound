@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_head_a.inc"
 
-#include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0xC2C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1458 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x19D0 */
@@ -60,6 +60,7 @@ s32 _unresolved(B059Work* w, s32 cmd)
     Vec va;
     Vec tv;
     Vec v;
+    GXColor col;
     f32 dx;
     f32 dz;
     f32 len;
@@ -248,7 +249,7 @@ s32 _unresolved(B059Work* w, s32 cmd)
     case 0x64:
         return 5;
     }
-    fx_light_step(&w->light);
+    fx_light_step_c(&w->light, &col);
     fx_discs_step(w->discs, ot, 4);
     fx_beams_step(w->beams, ot, 2);
     fx_tails2_step(w->tails, ot, 18);

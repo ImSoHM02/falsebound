@@ -15,7 +15,7 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1C60 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x248C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2A04 */
-#include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x3020 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
@@ -62,6 +62,7 @@ s32 _unresolved(B109Work* w, s32 cmd)
     Vec va;
     Vec tv;
     Vec v;
+    GXColor col;
     f32 dx;
     f32 dz;
     f32 len;
@@ -237,7 +238,7 @@ s32 _unresolved(B109Work* w, s32 cmd)
     case 0x4C:
         return 5;
     }
-    fx_light_step(&w->light);
+    fx_light_step_c(&w->light, &col);
     fx_burst_step(&w->burst, ot, w->frame);
     fx_discs_step(w->discs, ot, 4);
     fx_beams_step(w->beams, ot, 2);
