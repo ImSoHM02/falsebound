@@ -28,6 +28,7 @@
 #include <effect/lib/fxrite.h>
 #include <effect/lib/fxmesh.h>
 #include <effect/lib/fxorb64.h>
+#include <effect/lib/fxpath.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -1537,6 +1538,15 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count);
 static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
 static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count);
 static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count);
+
+/* path */
+static void fx_motes128f_place_n1(void* unused, FxPathWork* w, FxPathScratch* s);
+static s32 fx_path_init(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w);
+static s32 fx_path_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w);
+static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w);
+static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
+static void fx_path_draw_a(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
+static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 
 /* orb64 */
 static s32 fx_orbs64_init(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);

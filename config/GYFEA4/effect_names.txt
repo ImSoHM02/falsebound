@@ -586,3 +586,13 @@ z278 fn_48_F54 fx_orbs64_place_a orb64/fx_orbs64_place_a.inc
 z278 fn_48_11E8 fx_orbs64_draw_a orb64/fx_orbs64_draw_a.inc
 z278 fn_48_1720 fx_orbs64_place_b orb64/fx_orbs64_place_b.inc
 z278 fn_48_19AC fx_orbs64_draw_b orb64/fx_orbs64_draw_b.inc
+z097 fn_26_830 fx_path_init path/fx_path_init.inc
+z149 fn_31_830 fx_path_init_p1 path/fx_path_init_p1.inc
+z097 fn_26_E28 fx_path_update path/fx_path_update.inc
+z149 fn_31_E40 fx_path_update path/fx_path_update.inc
+z097 fn_26_17A8 fx_path_draw_a path/fx_path_draw_a.inc
+z149 fn_31_17C0 fx_path_draw_a path/fx_path_draw_a.inc
+z097 fn_26_1B64 fx_path_place_bc path/fx_path_place_bc.inc
+z149 fn_31_1B7C fx_path_place_bc path/fx_path_place_bc.inc
+z097 fn_26_2000 fx_path_draw_bc path/fx_path_draw_bc.inc
+z149 fn_31_2018 fx_path_draw_bc path/fx_path_draw_bc.inc

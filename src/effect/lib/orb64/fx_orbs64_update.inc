@@ -17,7 +17,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
     fn_800A1998();
     w->c98 = ctl->src;
     w->c14 = ctl->src;
-    w->c2c = ctl->mean0;
+    w->c2c = ctl->p20;
     if (w->stage < 2) {
         sb.org = w->c14;
         sb.org2 = w->c20;

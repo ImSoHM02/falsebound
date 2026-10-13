@@ -21,11 +21,11 @@ typedef struct FxOrb64Ctl {
     /* 0x01C */ s32 b[6]; /* model slots of the second target mask */
     /* 0x034 */ s32 nb;
     /* 0x038 */ Vec src;  /* attachment point of a[0] */
-    /* 0x044 */ Vec mean; /* mean of the attachment points of the b slots */
-    /* 0x050 */ Vec dir;  /* mean - src */
+    /* 0x044 */ Vec p2;   /* second point (z276: the mean of the attachment points of the b slots) */
+    /* 0x050 */ Vec dir;  /* p2 - src */
     /* 0x05C */ Vec dirs; /* dir scaled by t / 65536 */
     /* 0x068 */ Vec src0;  /* first-frame copies */
-    /* 0x074 */ Vec mean0;
+    /* 0x074 */ Vec p20;
     /* 0x080 */ Vec dir0;
     /* 0x08C */ u8 pad8c[0x230 - 0x8C];
     /* 0x230 */ Mtx view;

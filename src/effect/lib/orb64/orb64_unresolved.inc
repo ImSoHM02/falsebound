@@ -35,19 +35,19 @@ s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
             fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
         }
     }
-    ctl->mean.x = 0.0f;
-    ctl->mean.y = 0.0f;
-    ctl->mean.z = 0.0f;
+    ctl->p2.x = 0.0f;
+    ctl->p2.y = 0.0f;
+    ctl->p2.z = 0.0f;
     for (i = 0; i < ctl->nb; i++) {
-        PSVECAdd(&w->bpos[i], &ctl->mean, &ctl->mean);
+        PSVECAdd(&w->bpos[i], &ctl->p2, &ctl->p2);
     }
-    ctl->mean.x = ctl->mean.x / (f32)ctl->nb;
-    ctl->mean.y = ctl->mean.y / (f32)ctl->nb;
-    ctl->mean.z = ctl->mean.z / (f32)ctl->nb;
-    PSVECSubtract(&ctl->mean, &ctl->src, &ctl->dir);
+    ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
+    ctl->p2.y = ctl->p2.y / (f32)ctl->nb;
+    ctl->p2.z = ctl->p2.z / (f32)ctl->nb;
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->src0 = ctl->src;
-        ctl->mean0 = ctl->mean;
+        ctl->p20 = ctl->p2;
         ctl->dir0 = ctl->dir;
     }
     dir = ctl->dir;

@@ -1,0 +1,112 @@
+/*
+ * Draws the sprites of rings B and C of a path stream (placed by fx_path_place_bc) as rotated squares with the
+ * whole texture: ring B in its own colour, ring C in another; a sprite is drawn only while its progress is strictly
+ * between 0 and 0x4000.
+ */
+static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
+{
+    FxQuad1C q;
+    FxProjSlot vpx;
+    GfxPrim p2;
+    Vec vp2;
+    f32 depth;
+    GfxOT* ot;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 blend;
+    s32 a;
+    f32 sz;
+    f32 su;
+    f32 sv;
+
+    ot = fn_800A1998();
+    p2.flags = 0;
+    p2.tag = 0x28;
+    p2.count_m1 = 0;
+    p2.tex_layers = 0;
+    p2.vtx_prog = 0x9B;
+    p2.next = NULL;
+    fn_8009FAD4(&p2, 1);
+    q.hdr.flags = 0x806;
+    q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    blend = w->blend_b;
+    fn_8009F914(&q.hdr, w->tex1, 0);
+    q.v[0].uv.u = 0.0f;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = 1.0f;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = 1.0f;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = 0.0f;
+    q.v[3].uv.v = 1.0f;
+    if (blend != -1) {
+        fn_8009FA6C(&q.hdr, blend);
+    }
+    fn_8009FB34(&q.hdr, 0x40000);
+    for (j = 0; j < ctl->nb; j++) {
+        for (k = 0; k < 24; k++) {
+            if (w->prog_b[j][k] > 0 && w->prog_b[j][k] < 0x4000) {
+                q.color.r = w->col_b[0];
+                q.color.g = w->col_b[1];
+                q.color.b = w->col_b[2];
+                q.color.a = sc->alpha_b[j][k];
+                a = k * 0x6580 + (k % 5) * 0x6983;
+                fn_800A2768(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
+                vp2 = vpx.pos;
+                sz = sc->size_b[j][k];
+                su = sz * fn_800A99F4(a - 0x2000);
+                sv = sz * fn_800A99F4(a + 0x2000);
+                q.v[0].pos = vp2;
+                q.v[1].pos = vp2;
+                q.v[2].pos = vp2;
+                q.v[3].pos = vp2;
+                q.v[0].pos.x = q.v[0].pos.x + su;
+                q.v[0].pos.y = q.v[0].pos.y + sv;
+                q.v[1].pos.x = q.v[1].pos.x - sv;
+                q.v[1].pos.y = q.v[1].pos.y + su;
+                q.v[2].pos.x = q.v[2].pos.x - su;
+                q.v[2].pos.y = q.v[2].pos.y - sv;
+                q.v[3].pos.x = q.v[3].pos.x + sv;
+                q.v[3].pos.y = q.v[3].pos.y - su;
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            }
+        }
+    }
+    for (j = 0; j < ctl->nb; j++) {
+        for (i = 0; i < 24; i++) {
+            a = i * 0x6580 + (i % 5) * 0x6983;
+            for (k = 0; k < 10; k++) {
+                if (w->prog_c[j][i][k] > 0 && w->prog_c[j][i][k] < 0x4000) {
+                    q.color.r = w->col_c[0];
+                    q.color.g = w->col_c[1];
+                    q.color.b = w->col_c[2];
+                    q.color.a = sc->alpha_c[j][i][k];
+                    fn_800A2768(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
+                    vp2 = vpx.pos;
+                    sz = sc->size_c[j][i][k];
+                    su = sz * fn_800A99F4(a - 0x2000);
+                    sv = sz * fn_800A99F4(a + 0x2000);
+                    q.v[0].pos = vp2;
+                    q.v[1].pos = vp2;
+                    q.v[2].pos = vp2;
+                    q.v[3].pos = vp2;
+                    q.v[0].pos.x = q.v[0].pos.x + su;
+                    q.v[0].pos.y = q.v[0].pos.y + sv;
+                    q.v[1].pos.x = q.v[1].pos.x - sv;
+                    q.v[1].pos.y = q.v[1].pos.y + su;
+                    q.v[2].pos.x = q.v[2].pos.x - su;
+                    q.v[2].pos.y = q.v[2].pos.y - sv;
+                    q.v[3].pos.x = q.v[3].pos.x + sv;
+                    q.v[3].pos.y = q.v[3].pos.y - su;
+                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                }
+            }
+        }
+    }
+}
