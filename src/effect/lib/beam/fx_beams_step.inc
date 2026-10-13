@@ -11,14 +11,14 @@
 static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
 {
     FxTri q;
-    Mtx view;
-    Mtx mv;
-    Mtx turn;
     Mtx mt;
+    Mtx view;
+    Mtx turn;
+    Mtx mv;
     Vec c[3];
+    f32 depth;
     Vec dir;
     Vec rot;
-    f32 depth;
     s32 i;
     s32 m;
     s32 tick;
