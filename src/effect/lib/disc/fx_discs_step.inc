@@ -10,13 +10,13 @@
  */
 static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
 {
-    FxQuadCP qb;
     FxTri qa;
+    FxQuadCP qb;
+    Mtx mm;
     Mtx view;
     Mtx cam;
-    Mtx mm;
-    Vec wpos;
     Vec c[4];
+    Vec wpos;
     f32 depth;
     s32 i;
     s32 j;
@@ -129,8 +129,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         }
         p0x = disc->radius * (f32)cos(0.0);
         p0y = disc->radius * (f32)sin(0.0);
-        p1x = (disc->radius - disc->width * 0.5f) * (f32)cos(0.0);
-        p1y = (disc->radius - disc->width * 0.5f) * (f32)sin(0.0);
+        p1x = (disc->radius - disc->width / 2.0f) * (f32)cos(0.0);
+        p1y = (disc->radius - disc->width / 2.0f) * (f32)sin(0.0);
         p2x = (disc->radius - disc->width) * (f32)cos(0.0);
         p2y = (disc->radius - disc->width) * (f32)sin(0.0);
         c[3].z = 0.0f;
@@ -147,8 +147,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             ang = 3.1415927f * (rate * j) / 180.0f;
             p0x = disc->radius * (f32)cos(ang);
             p0y = disc->radius * (f32)sin(ang);
-            p1x = (disc->radius - disc->width * 0.5f) * (f32)cos(ang);
-            p1y = (disc->radius - disc->width * 0.5f) * (f32)sin(ang);
+            p1x = (disc->radius - disc->width / 2.0f) * (f32)cos(ang);
+            p1y = (disc->radius - disc->width / 2.0f) * (f32)sin(ang);
             p2x = (disc->radius - disc->width) * (f32)cos(ang);
             p2y = (disc->radius - disc->width) * (f32)sin(ang);
             c[0].x = q0x;
