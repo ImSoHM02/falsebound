@@ -68,7 +68,6 @@ s32 _unresolved(u8* np, s32 cmd)
     s32 j;
     s32 tick;
     s32 slot;
-    s8 dly;
     B059Work* w;
     GfxOT* ot;
 
@@ -108,14 +107,13 @@ s32 _unresolved(u8* np, s32 cmd)
     case 0x28:
         fn_800AD180(w->source, &v);
         v.y = 12.0f;
-        for (i = 0; i < 4; i++) {
-            dly = 0;
-            for (j = 0; j < 3; j++) {
+        for (j = 0; j < 4; j++) {
+            for (k = 0; k < 3; k++) {
                 slot = fx_find_free_tail2(w->tails, 18);
                 if (slot >= 0) {
                     w->tails[slot].life_max = 0x1A;
                     w->tails[slot].life = 0x1A;
-                    w->tails[slot].delay = dly;
+                    w->tails[slot].delay = k * 4;
                     w->tails[slot].flags = 3;
                     w->tails[slot].tex = w->tex1;
                     w->tails[slot].variant = 0;
@@ -139,13 +137,12 @@ s32 _unresolved(u8* np, s32 cmd)
                     w->tails[slot].rot.y = fx_atan2(dx, dz);
                     w->tails[slot].rot.z = 0.0f;
                     w->tails[slot].rot.x -= 0.523598790f;
-                    if ((i & 1) != 0) {
+                    if ((j & 1) != 0) {
                         w->tails[slot].rot.y += 0.872664630f;
                     } else {
                         w->tails[slot].rot.y -= 0.872664630f;
                     }
                 }
-                dly += 4;
             }
         }
         slot = fx_find_free_disc(w->discs, 4);
@@ -179,8 +176,7 @@ s32 _unresolved(u8* np, s32 cmd)
         for (k = 0; k < 8; k++) {
             slot = fx_find_free_debris(w->debris, 100);
             if (slot >= 0) {
-                w->debris[slot].life_max = 0x22;
-                w->debris[slot].life = 0x22;
+                w->debris[slot].life = w->debris[slot].life_max = 0x22;
                 w->debris[slot].delay = 0;
                 w->debris[slot].flags = rand() & 0x30;
                 w->debris[slot].tex = w->tex4;
