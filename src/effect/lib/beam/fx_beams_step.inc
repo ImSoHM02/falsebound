@@ -55,8 +55,8 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
         beam->rot.y = beam->rot.y + beam->drot.y;
         beam->rot.z = beam->rot.z + beam->drot.z;
         q.hdr.flags = 0x83;
-        q.hdr.count_m1 = 2;
         q.hdr.tag = 0x48;
+        q.hdr.count_m1 = 2;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9B9B9B;
         q.hdr.next = NULL;
