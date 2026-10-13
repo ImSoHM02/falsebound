@@ -19,18 +19,18 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
     Vec d;
     Vec rot;
     s32 i;
-    s32 j;
     s32 tick;
     s32 age;
     u8 idx;
-    f32 lim;
+    s32 j;
     f32 dx;
     f32 dy;
     f32 dz;
+    f32 z;
+    f32 lim;
     f32 len;
     f32 mag1;
     f32 mag2;
-    u8* p;
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
@@ -104,18 +104,17 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
         fn_800A2894(m, &t->pos);
         PSMTXConcat(view, m, m);
         for (j = 0; j < t->nseg; j++) {
-            p = t->table + idx;
+            dx = t->scale * (f32)(t->table[idx] - t->table[idx + 1]) / 255.0f;
+            dy = t->scale * (f32)(t->table[idx + 2] - t->table[idx + 3]) / 255.0f;
             idx += 4;
-            dx = t->scale * (f32)(p[0] - p[1]) / 255.0f;
-            dy = t->scale * (f32)(p[2] - p[3]) / 255.0f;
-            dz = (f32)t->table[idx++] / 255.0f;
-            if ((t->flags & 1) && dz < 0.5f) {
-                dz += 0.5f;
+            z = (f32)t->table[idx++] / 255.0f;
+            if ((t->flags & 1) && z < 0.5f) {
+                z += 0.5f;
             }
-            dz = dz * (t->zscale * t->scale);
+            dz = z * (t->zscale * t->scale);
             d.x = dx * (f32)age;
-            d.z = dy * (f32)age;
             d.y = dz * (f32)age;
+            d.z = dy * (f32)age;
             len = fx_sqrtf(d.x * d.x + d.z * d.z);
             rot.x = fx_atan2(len, d.y);
             rot.y = fx_atan2(d.x, d.z);
@@ -128,20 +127,22 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
             d.z = d.z - dy * lim;
             mag2 = PSVECMag(&d);
             c[0].x = c[1].x = c[2].x = c[3].x = 0.0f;
+            len = t->length;
             c[1].z = 0.0f;
-            c[2].z = t->length;
-            c[0].z = -t->length;
+            c[2].z = len;
+            c[0].z = -len;
             c[3].z = 0.0f;
             c[0].y = c[2].y = mag1;
-            c[1].y = mag1 + t->length;
+            c[1].y = mag1 + len;
             c[3].y = mag2;
             if (fn_800A2598(c, m3, &q.hdr, depth) != 0) {
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+            len = t->length;
             c[1].x = 0.0f;
-            c[2].x = t->length;
-            c[0].x = -t->length;
+            c[2].x = len;
+            c[0].x = -len;
             c[3].x = 0.0f;
             if (fn_800A2598(c, m3, &q.hdr, depth) != 0) {
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
