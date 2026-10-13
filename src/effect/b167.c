@@ -56,7 +56,6 @@ s32 _unresolved(B167Work* w, s32 cmd)
     static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
     static const GXColor c_debris = { 0xC0, 0x10, 0x20, 0x80 };
     static const GXColor c_light = { 0xFF, 0x20, 0x60, 0xFF };
-    s8 dly;
     GfxOT* ot;
     Vec pt[2];
     Vec tv;
@@ -104,13 +103,12 @@ s32 _unresolved(B167Work* w, s32 cmd)
     case 0x46:
         fn_800AD180(w->source, &v);
         v.y = 15.0f;
-        dly = 0;
         for (k = 0; k < 8; k++) {
             slot = fx_find_free_tail2(w->tails, 16);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x16;
                 w->tails[slot].life = 0x16;
-                w->tails[slot].delay = dly;
+                w->tails[slot].delay = k * 2;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex2;
                 w->tails[slot].variant = 3;
@@ -143,7 +141,6 @@ s32 _unresolved(B167Work* w, s32 cmd)
                     w->tails[slot].rot.y -= 0.785398185f;
                 }
             }
-            dly += 2;
         }
         slot = fx_find_free_disc(w->discs, 4);
         if (slot >= 0) {
