@@ -556,6 +556,76 @@ typedef struct FxBolt {
     /* 0x28 */ Vec end;
 } FxBolt; /* size 0x34 */
 
+/*
+ * Pool entry of the attached bolt effects (0x20 bytes), see src/effect/lib/bolt/fx_cbolts_step.inc: a lightning
+ * bolt between two attachment points (`attach_a`, `attach_b`) of the battle model `handle`, like FxBolt but drawn
+ * as a ribbon of square sections of half width `width`.
+ */
+typedef struct FxCBolt {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x02 fade both ends */
+    /* 0x04 */ u8 chance; /* drawn only when a random byte is >= chance */
+    /* 0x05 */ u8 npts;
+    /* 0x06 */ u8 mode;   /* 0 = straight segments, else samples per spline segment */
+    /* 0x07 */ u8 attach_a;
+    /* 0x08 */ u8 attach_b;
+    /* 0x09 */ u8 pad9[3];
+    /* 0x0C */ f32 t;     /* how far the end point is along a..b */
+    /* 0x10 */ f32 width;
+    /* 0x14 */ s32 handle;
+    /* 0x18 */ GXColor color_a; /* colour at the side of the previous point */
+    /* 0x1C */ GXColor color_b;
+} FxCBolt; /* size 0x20 */
+
+/*
+ * Pool entry of the vertical bolt bursts (0x2C bytes), see src/effect/lib/bolt/fx_vbolts_step.inc: every frame
+ * `count` jagged bolts from `pos` up by `height`, drawn as a ribbon of square sections whose half width grows by
+ * `dwidth` per frame.
+ */
+typedef struct FxVBolt {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x02 fade both ends */
+    /* 0x04 */ u8 pad4;
+    /* 0x05 */ u8 npts;
+    /* 0x06 */ u8 mode;   /* 0 = straight segments, else samples per spline segment */
+    /* 0x07 */ u8 count;  /* bolts per frame */
+    /* 0x08 */ f32 amp;   /* jitter amplitude */
+    /* 0x0C */ f32 width;
+    /* 0x10 */ f32 dwidth;
+    /* 0x14 */ f32 height;
+    /* 0x18 */ GXColor color_a;
+    /* 0x1C */ GXColor color_b;
+    /* 0x20 */ Vec pos;
+} FxVBolt; /* size 0x2C */
+
+static inline s16 fx_find_free_cbolt(FxCBolt* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_vbolt(FxVBolt* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 /* Pool entry of the disc effects (0x40 bytes), see src/effect/lib/disc. */
 typedef struct FxDisc {
     /* 0x00 */ u8 life;
@@ -1045,6 +1115,40 @@ static inline s16 fx_find_free_coil(FxCoil* p, s32 n)
 }
 
 /*
+ * Pool entry of the kite effects (0x30 bytes), see src/effect/lib/debris/fx_kites_step.inc: a turning kite
+ * (corners at angle a, a + 90, a + 180, a + 270 with radii 2 * size_a, 2 * size_b, size_a, size_b), drawn as
+ * four triangles from its centre to each edge.
+ */
+typedef struct FxKite {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 size_b and 0x02 size_a shrink after `flat`, 0x40 no fade-out, 0x80 priority 1 */
+    /* 0x04 */ GXColor color_a; /* centre vertex */
+    /* 0x08 */ GXColor color_b; /* edge vertices */
+    /* 0x0C */ u8 flat;         /* age up to which size_a keeps growing */
+    /* 0x0D */ u8 pad0d[3];
+    /* 0x10 */ f32 size_b;
+    /* 0x14 */ f32 size_a;
+    /* 0x18 */ f32 ang;         /* degrees */
+    /* 0x1C */ f32 dsize_a;
+    /* 0x20 */ f32 dang;
+    /* 0x24 */ Vec pos;
+} FxKite; /* size 0x30 */
+
+static inline s16 fx_find_free_kite(FxKite* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
  * Pool entry of the turning diamond effects (0x20 bytes), see src/effect/lib/debris/fx_halos_step.inc.
  */
 typedef struct FxHalo {
@@ -1317,6 +1421,8 @@ static void fx_swirl_b_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_c_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static void fx_swirl2_place(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s);
+static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s);
 static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_b_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
@@ -1399,6 +1505,9 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count);
 
 /* halo */
 static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count);
+
+/* kite */
+static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count);
 
 /* spinquad */
 static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count);

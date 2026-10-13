@@ -15,6 +15,7 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1C40 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x246C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x29E4 */
+#include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x3000 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
@@ -46,7 +47,6 @@ typedef struct B112Work {
 
 s32 _unresolved(B112Work* w, s32 cmd)
 {
-    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
     static const GXColor c_tail_a = { 0xC0, 0x40, 0x20, 0x80 };
     static const GXColor c_tail_b = { 0xC0, 0x40, 0x20, 0x40 };
     static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
@@ -233,42 +233,7 @@ s32 _unresolved(B112Work* w, s32 cmd)
     case 0x48:
         return 5;
     }
-    if (w->light.life == 0) {
-        tick = 0;
-    } else if (w->light.delay != 0) {
-        w->light.delay--;
-        tick = 0;
-    } else {
-        w->light.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
-            fn_800A4B94(3);
-            fn_800A36B0(3);
-        } else {
-            if (w->light.flags & 2) {
-                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
-            }
-            if (w->light.life < 8) {
-                col.r = (w->light.color.r >> 3) * w->light.life;
-                col.g = (w->light.color.g >> 3) * w->light.life;
-                col.b = (w->light.color.b >> 3) * w->light.life;
-            } else {
-                col = w->light.color;
-            }
-            {
-                HSD_LightPointDesc desc = desc_tpl;
-                HSD_LightPointDesc desc2;
-
-                desc.ref_br = w->light.ref_br;
-                desc.ref_dist = w->light.ref_dist;
-                desc2 = desc;
-                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
-            }
-            fn_800A3740(3);
-        }
-    }
+    fx_light_step_c(&w->light, &col);
     fx_burst_step(&w->burst, ot, w->frame);
     fx_discs_step(w->discs, ot, 4);
     fx_beams_step(w->beams, ot, 2);

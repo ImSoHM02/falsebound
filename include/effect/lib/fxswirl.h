@@ -92,4 +92,52 @@ typedef struct FxSwirlScratch {
     /* 0x5D00 */ f32 sizeA[2][48];
 } FxSwirlScratch;
 
+/*
+ * The second state of effect b118 (src/effect/lib/swirl/fx_swirl2_*.inc), right after the swirl state: 64 glowing
+ * squares that fall from the source point along a sine curve. `prog` is the progress of each square (0x4000 = one
+ * lap), `hit` marks the ones that have started.
+ */
+typedef struct FxSwirl2Work {
+    /* 0x000 */ GameTexBuf* tex0;
+    /* 0x004 */ GameTexBuf* tex1;
+    /* 0x008 */ GameTexBuf* tex2;
+    /* 0x00C */ u8 padc[0x24 - 0xC];
+    /* 0x024 */ Vec b;
+    /* 0x030 */ Vec a;
+    /* 0x03C */ u32 flags;
+    /* 0x040 */ s32 frame;
+    /* 0x044 */ s32 stage;        /* 0xFFFF: closing, 0x10000: done */
+    /* 0x048 */ f32 k48;
+    /* 0x04C */ Vec pos[64];      /* where each square restarts */
+    /* 0x34C */ s32 prog[64];
+    /* 0x44C */ s32 rate;
+    /* 0x450 */ s16 hit[64];
+    /* 0x4D0 */ f32 k4d0;
+    /* 0x4D4 */ f32 k4d4;
+    /* 0x4D8 */ f32 k4d8;
+    /* 0x4DC */ f32 k4dc;
+    /* 0x4E0 */ f32 k4e0;
+    /* 0x4E4 */ u8 col[3];
+    /* 0x4E7 */ u8 alpha;
+    /* 0x4E8 */ f32 tex_w;
+    /* 0x4EC */ f32 tex_h;
+    /* 0x4F0 */ s16 tx;
+    /* 0x4F2 */ s16 ty;
+    /* 0x4F4 */ s16 tw;
+    /* 0x4F6 */ s16 th;
+    /* 0x4F8 */ s32 k4f8;
+    /* 0x4FC */ s32 k4fc;
+    /* 0x500 */ s32 k500;
+    /* 0x504 */ u8 c504;
+    /* 0x505 */ u8 c505;
+    /* 0x506 */ u8 c506;
+} FxSwirl2Work;
+
+typedef struct FxSwirl2Scratch {
+    /* 0x000 */ Vec pos[64];
+    /* 0x300 */ f32 scale[64];
+    /* 0x400 */ u8 alpha[64];
+    /* 0x440 */ f32 k;
+} FxSwirl2Scratch;
+
 #endif /* EFFECT_LIB_FXSWIRL_H */

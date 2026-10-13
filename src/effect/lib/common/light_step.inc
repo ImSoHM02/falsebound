@@ -34,8 +34,8 @@ static inline void fx_light_step(FxLight* l)
                 col = l->color;
             }
             {
-                HSD_LightPointDesc desc = desc_tpl;
                 HSD_LightPointDesc desc2;
+                HSD_LightPointDesc desc = desc_tpl;
 
                 desc.ref_br = l->ref_br;
                 desc.ref_dist = l->ref_dist;
