@@ -18,7 +18,7 @@
 /* @text 0x4678 fn_229_4678 (size 0x990) */
 #include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x5008 */
 /* @text 0x5A40 fn_229_5A40 (size 0x94C) */
-/* @text 0x638C fn_229_638C (size 0x54C) */
+#include "effect/lib/ring/fx_rcoils_step.inc" /* @text 0x638C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x11FC) */
