@@ -46,17 +46,16 @@ typedef struct B168Work {
 s32 _unresolved(B168Work* w, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_tail_a = { 0x80, 0x80, 0x30, 0x80 };
-    static const GXColor c_tail_b = { 0x80, 0x80, 0x30, 0x40 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_beam0 = { 0x00, 0xC0, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_debris = { 0x80, 0x80, 0x10, 0x80 };
-    static const GXColor c_light = { 0xFF, 0xC0, 0x20, 0xFF };
-    s8 dly;
+    static GXColor c_tail_a = { 0x80, 0x80, 0x30, 0x80 };
+    static GXColor c_tail_b = { 0x80, 0x80, 0x30, 0x40 };
+    static GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_beam0 = { 0x00, 0xC0, 0x00, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_debris = { 0x80, 0x80, 0x10, 0x80 };
+    static GXColor c_light = { 0xFF, 0xC0, 0x20, 0xFF };
     GfxOT* ot;
     Vec pt[2];
     Vec tv;
@@ -104,13 +103,12 @@ s32 _unresolved(B168Work* w, s32 cmd)
     case 0x46:
         fn_800AD180(w->source, &v);
         v.y = 15.0f;
-        dly = 0;
         for (k = 0; k < 8; k++) {
             slot = fx_find_free_tail2(w->tails, 16);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x16;
                 w->tails[slot].life = 0x16;
-                w->tails[slot].delay = dly;
+                w->tails[slot].delay = k * 2;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex2;
                 w->tails[slot].variant = 1;
@@ -143,7 +141,6 @@ s32 _unresolved(B168Work* w, s32 cmd)
                     w->tails[slot].rot.y -= 0.785398185f;
                 }
             }
-            dly += 2;
         }
         slot = fx_find_free_disc(w->discs, 4);
         if (slot >= 0) {
@@ -264,5 +261,8 @@ s32 _unresolved(B168Work* w, s32 cmd)
     fx_discs_step(w->discs, ot, 4);
     fx_beams_step(w->beams, ot, 2);
     fx_tails2_step(w->tails, ot, 16);
-    return w->frame == 0x3B || w->frame == 0x46;
+    if (w->frame == 0x3B || w->frame == 0x46) {
+        return 1;
+    }
+    return 0;
 }
