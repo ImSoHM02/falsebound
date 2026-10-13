@@ -24,10 +24,10 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
     s32 tick;
     s32 age;
     u32 prio;
-    f32 rate;
-    f32 ang;
     f32 p0x, p0y, p1x, p1y, p2x, p2y;
     f32 q0x, q0y, q1x, q1y, q2x, q2y;
+    f32 ang;
+    f32 rate;
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
@@ -62,8 +62,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         fn_800A2894(cam, &wpos);
         PSMTXConcat(view, cam, mm);
         qa.hdr.flags = 0x83;
-        qa.hdr.count_m1 = 2;
         qa.hdr.tag = 0x48;
+        qa.hdr.count_m1 = 2;
         qa.hdr.tex_layers = 0;
         qa.hdr.vtx_prog = 0x9B9B9B;
         qa.hdr.next = NULL;
@@ -96,8 +96,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             qa.v[0].color.a = qa.v[0].color.a >> 1;
         }
         qb.hdr.flags = 0x86;
-        qb.hdr.count_m1 = 3;
         qb.hdr.tag = 0x58;
+        qb.hdr.count_m1 = 3;
         qb.hdr.tex_layers = 0;
         qb.hdr.vtx_prog = 0x9B9B9B9Bull;
         qb.hdr.next = NULL;
@@ -114,15 +114,15 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         qb.v[2].color = disc->c1;
         if (!(disc->flags & 0x40)) {
             if (disc->life < 8) {
-                qb.v[3].color.a = qb.v[2].color.a = (disc->c1.a >> 3) * disc->life;
+                qb.v[2].color.a = qb.v[3].color.a = (disc->c1.a >> 3) * disc->life;
             } else {
                 age = disc->life_max - disc->life;
                 if (age < 8) {
-                    qb.v[3].color.a = qb.v[2].color.a = (disc->c1.a >> 3) * age;
+                    qb.v[2].color.a = qb.v[3].color.a = (disc->c1.a >> 3) * age;
                 }
             }
         }
-        if ((disc->flags & 8) && ((rand() >> 12) & 0xFF) > 0xD0) {
+        if ((disc->flags & 8) && ((rand() >> 4) & 0xFF) > 0xD0) {
             qa.v[0].color.a = qa.v[0].color.a >> 1;
             qb.v[2].color.a = qb.v[2].color.a >> 1;
             qb.v[3].color.a = qb.v[3].color.a >> 1;
@@ -140,15 +140,15 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         for (j = 1; j < n * 4 + 1; j++) {
             q0x = p0x;
             q0y = p0y;
-            q1x = p1x;
-            q1y = p1y;
-            q2x = p2x;
-            q2y = p2y;
             ang = 3.1415927f * (rate * j) / 180.0f;
             p0x = disc->radius * (f32)cos(ang);
             p0y = disc->radius * (f32)sin(ang);
+            q1x = p1x;
+            q1y = p1y;
             p1x = (disc->radius - disc->width / 2.0f) * (f32)cos(ang);
             p1y = (disc->radius - disc->width / 2.0f) * (f32)sin(ang);
+            q2x = p2x;
+            q2y = p2y;
             p2x = (disc->radius - disc->width) * (f32)cos(ang);
             p2y = (disc->radius - disc->width) * (f32)sin(ang);
             c[0].x = q0x;
@@ -177,7 +177,6 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
                     fn_800A0BE4(&qb.hdr, ot, (u32)(4.0f * depth));
                 }
             }
-            c[1].y = 0.0f;
             c[0].y = 0.0f;
             c[0].x = 0.0f;
             c[1].x = q2x;
