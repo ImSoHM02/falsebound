@@ -24,9 +24,9 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
     s32 len;
     u8 idx;
     s32 m;
-    u8* p;
     f32 x, y, z;
     f32 mag;
+    f32 sc;
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
@@ -81,13 +81,14 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
         fn_800A2894(mv, &beam->pos);
         PSMTXConcat(view, mv, mv);
         for (m = 0; m < beam->nseg; m++) {
-            x = beam->scale * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
-            y = beam->scale * (f32)(beam->table[idx + 2] - beam->table[idx + 3]) / 255.0f;
+            sc = beam->scale;
+            x = sc * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
+            y = sc * (f32)(beam->table[idx + 2] - beam->table[idx + 3]) / 255.0f;
             idx += 4;
             if (beam->flags & 1) {
-                z = beam->scale * (f32)beam->table[idx++] / 255.0f;
+                z = sc * (f32)beam->table[idx++] / 255.0f;
             } else {
-                z = beam->scale * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
+                z = sc * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
                 idx += 2;
             }
             if (beam->zscale != 0.0f) {

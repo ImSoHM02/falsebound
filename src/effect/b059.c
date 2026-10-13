@@ -56,7 +56,6 @@ s32 _unresolved(u8* np, s32 cmd)
     static const GXColor c_beam0 = { 0x00, 0x00, 0x80, 0x00 };
     static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x60 };
     static const GXColor c_light = { 0x60, 0x60, 0xFF, 0xFF };
-    GfxOT* ot;
     Vec pt[2];
     Vec tv;
     Vec v;
@@ -65,12 +64,13 @@ s32 _unresolved(u8* np, s32 cmd)
     f32 dz;
     f32 len;
     s32 i;
-    s32 j;
     s32 k;
+    s32 j;
     s32 tick;
     s32 slot;
     s8 dly;
     B059Work* w;
+    GfxOT* ot;
 
     w = (B059Work*)np;
     ot = fn_800A1998();
