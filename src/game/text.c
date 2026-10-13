@@ -9,7 +9,7 @@ int fn_80090AA8(u8 kind, u8 sub, u8* name, void* table);       /* asset_path.c: 
 f32 fn_80093064(int slot);                                      /* camera.c: depth of the slot's camera */
 
 /* Message index and text blob (rodata of a data-only unit, see text.h). */
-extern u32 lbl_800ECAA0[];
+extern const u32 lbl_800ECAA0[];
 extern u16 lbl_800F157C[];
 extern u8 lbl_80148EBC[];
 
