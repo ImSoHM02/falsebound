@@ -344,12 +344,13 @@ s32 fn_8009F774(GfxPrim* prim, s32 n)
 
 s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u32 d)
 {
-    u32 flags = prim->flags;
+    u32 tm;
     u8* data = GFX_PRIM_DATA(prim);
-    u32 tm = flags & 0x800;
+    u32 flags = prim->flags;
     u32 count = prim->count_m1 + 1;
     int hc = (flags >> 7) & 1;
     u8* q;
+    tm = flags & 0x800;
     q = data + count * 12 + (hc ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8 + 2;
     if ((flags & 0xF) == 0xF) {
         return 0;
@@ -380,12 +381,13 @@ s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u
 
 s32 fn_8009F914(GfxPrim* prim, GameTexBuf* tex, u32 mode)
 {
-    u32 flags = prim->flags;
+    u32 tm;
     u8* data = GFX_PRIM_DATA(prim);
-    u32 tm = flags & 0x800;
+    u32 flags = prim->flags;
     u32 count = prim->count_m1 + 1;
     int hc = (flags >> 7) & 1;
     u8* q;
+    tm = flags & 0x800;
     q = data + count * 12 + (hc ? count : 1) * 4 + (((flags >> 11) & 1) ? count : 0) * 8 + 4;
     if ((flags & 0xF) == 0xF) {
         return 0;
