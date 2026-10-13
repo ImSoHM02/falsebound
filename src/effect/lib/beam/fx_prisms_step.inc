@@ -19,23 +19,24 @@ static s32 fx_prisms_step(FxPrism* e, GfxOT* ot, s32 count)
     static const GfxUV uv1 = { 2.0f, 1.0f };
     static const GfxUV uv2 = { 2.0f, 0.0f };
     static const GfxUV uv3 = { 0.0f, 0.0f };
-    FxQuad78 q;
+    Vec* pp;
+    s32 k;
+    Vec* pq;
     FxPrismPts pts;
+    FxQuad78 q;
     Mtx rm;
     Mtx view;
     Vec c[4];
     Vec d;
+    f32 depth[4];
     Vec rot;
-    f32 depth;
-    GameTexBuf* tex;
     s32 i;
+    GameTexBuf* tex;
     s32 j;
     s32 tick;
     f32 w;
     f32 len;
     f32 lxz;
-    Vec* pp;
-    Vec* pq;
 
     tex = (GameTexBuf*)fn_8008FC84(4, 0, 2);
     fn_80093340(view);
@@ -56,8 +57,8 @@ static s32 fx_prisms_step(FxPrism* e, GfxOT* ot, s32 count)
             continue;
         }
         q.hdr.flags = 0x886;
-        q.hdr.count_m1 = 3;
         q.hdr.tag = 0x78;
+        q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.hdr.next = NULL;
@@ -71,8 +72,8 @@ static s32 fx_prisms_step(FxPrism* e, GfxOT* ot, s32 count)
         q.v[3].color = e->c2;
         q.v[2].color = e->c2;
         if (!(e->flags & 0x40) && e->life < 4) {
-            q.v[1].color.a = q.v[0].color.a = (e->c1.a >> 2) * e->life;
-            q.v[3].color.a = q.v[2].color.a = (e->c2.a >> 2) * e->life;
+            q.v[0].color.a = q.v[1].color.a = (e->c1.a >> 2) * e->life;
+            q.v[2].color.a = q.v[3].color.a = (e->c2.a >> 2) * e->life;
         }
         fn_8009F7DC(&q.hdr, tex, 0, 2, 2, 1, 1);
         q.v[0].uv = uv0;
@@ -121,15 +122,16 @@ static s32 fx_prisms_step(FxPrism* e, GfxOT* ot, s32 count)
         }
         c[0] = pts.lo.v[4];
         c[1] = pts.hi.v[4];
-        for (j = 0; j < 4; j++) {
-            c[2] = pp[j + 5];
-            c[3] = pp[j];
-            fn_800A2598(c, view, &q.hdr, &depth);
+        for (k = 0; k < 4; k++) {
+            c[2] = pp[5];
+            c[3] = pp[0];
+            fn_800A2598(c, view, &q.hdr, depth);
             if (e->flags & 2) {
                 fn_800A0BE4(&q.hdr, ot, e->prio);
             } else {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
+            pp++;
         }
     }
     return 1;
