@@ -379,7 +379,7 @@ shell count, an extra call).
   `fn_800A2768(..., &slot.pos, ...)`, copy `vp2 = slot.pos`) gives all three at once: the frame, the `addi rN, r1, off` hoisted before the loop and the
   loads through `rN`. `fx_sprites64_draw` 161 -> 22 differing words, `fx_grid24_draw` 260 -> 161, and on trial (not applied, not mine) `fx_orbs_draw_a`
   142 -> 66 and `fx_orbs_draw` 196 -> 190 (masked). Every draw that calls `fn_800A2768` with a local `Vec` (about 40 bodies in `funnel/`, `orb/`, `trail/`, ...)
-  should try it. The meaning of the two floats is unknown (the shape of a 20-byte record that has a Vec in the middle).
+  should try it (done 2026-10-13, see "FxProjSlot rollout" below). The meaning of the two floats is unknown (the shape of a 20-byte record that has a Vec in the middle).
 - **Counters that the original derives from the loop index are induction variables, and their registers come in the order of first use.** A
   user counter updated in the loop (`c += 0x865;`) is a plain variable and gets a register below all pointer induction variables; the original's
   `fn_800A99F4(i * 0x865)` (or a variable assigned `a = i * K;` at the top of the loop body) is strength-reduced like an array pointer and takes its
@@ -854,6 +854,61 @@ variants on a copy of the `.inc` and module without touching either, `-s` prints
 (differing words, the same after masking registers and displacements, frame sizes), `side.py MODULE FN [lo hi]` (target and ours side by side), `dw.sh MODULE FN` (build and
 count differing words), `tv.py MODULE FN FILE OLD NEW1 NEW2..` (text variants scored by register-sensitive differing words, keeps the best), `users.py BODY` (modules using a
 body, with their data state), `rodata_classes.py` (`.rodata`/`.data` mismatch classes over all modules). Run them from the repo root of a worktree with the effect objects built.
+
+## FxProjSlot rollout (2026-10-13)
+
+A bounded run (about 2.5 hours, `decomp-worker`) that applied the `FxProjSlot` finding to every draw body that projects a point with `fn_800A2768`, then swept the cheap levers per
+body. Start: 838 of 3,997 instances exact. End: **897 exact (+59, 15 bodies)**; fuzzy: 0 dropped (`fuzzcmp`); `equiv_check` WARN total 138 (141 at the start, no new WARN);
+no module flipped (b059/b167-b169 and the grid modules still need their `_unresolved`).
+
+**FxProjSlot.** 120 of the 131 bodies tried take it (`Vec vp;` -> `FxProjSlot vpx;`, `&vpx.pos` at the call, `vpx.pos` at every use). The differing-word count fell in all of them
+(raw words: `fx_rings2_draw` 236 -> 25, `fx_band2_draw` 230 -> 29, `fx_discs16_draw` 237 -> 27, `fx_wave_discs_draw` 232 -> 21, `fx_lattice5_draw` 177 -> 65, `fx_orbs_draw_a` 160 -> 59,
+`fx_halo33_draw` 166 -> 136, `fx_rite_b_draw` 232 -> 74, `fx_sprites64_draw_r1/r2` 161 -> 40). Not kept: `fx_helix64_draw`, `fx_helix64b_draw` (+ 7 copies) and `fx_wave_ring_draw` (+ 2 copies), 34
+instances, because the word counts fall there too but objdiff's fuzzy dropped by 0.4 percent (they stay on a bare `Vec`); `fx_orbs3_draw`, `fx_blur_step`, `fx_grid4x96_draw`, `fx_swirl_*_draw`,
+`fx_trails_draw`, `fx_scrmesh_step` (the count rose or stayed; they take other levers below). `fx_streaks_step` keeps the point inside a prim. Bodies that project prims with `fn_800A2598` are kind A (a depth array),
+not this.
+
+**Levers found by scoring** (each applied to every body where it lowered the count; natural C, no helper):
+
+1. **`tag` before `count_m1` in every prim header** (`q.hdr.tag = 0x58; q.hdr.count_m1 = 3;`, also `dead.` and `p2.`): 8 words in about 57 bodies (the same order the discs/beams/tails2 steps need).
+2. **`GfxOT* ot;` declared last**, after the loop counters: `ot` then takes the lowest of the callee-saved registers like the original (`fx_lattice5_draw`, `fx_rings2_draw`, `fx_band2_draw`,
+   `fx_discs16_draw`, `fx_rite_b_draw`, the fnline family, `fx_orbs_draw_a_r*`: 48 bodies). The rest of the block is then a normal size-class and declaration-order problem (`dh.py`).
+3. **A `for (m = 0; m < 1; m++)` loop that contains the k loop** (not followed by it) in `fx_lattice5_draw`, `fx_wave_fields_draw`, `fx_halo33_draw`, `fx_wave_shape_draw`: the pooled `4.0f` is then loaded above the m loop,
+   and the table index is `[m]` / `[m + 1]` instead of `[0]` / `[1]`. Removes the whole structure difference (56 raw words in `fx_wave_fields_draw`).
+4. **Fan copy order.** In loops that draw a fan (three vertices that move, `v[0]` the centre) the four copies are `v[0], v[1], v[2], v[3]`, not `v[1], v[2], v[3], v[0]`: the scheduler keeps stores that nobody loads
+   in source order, so the centre's three stores come before the z stores of the others. This was the last difference of `fx_rite_b_draw`, `fx_wave_discs_draw`, `fx_rings2_draw`, `fx_band2_draw` and `fx_discs16_draw`.
+5. **Four vertices: the four copies first, then the eight modifications** (`q.v[0].pos = vp2; q.v[1].pos = vp2; ...; q.v[0].pos.x = q.v[0].pos.x + su; ...`), not copy-and-modify per vertex (same scheduler rule as 4):
+   `fx_orbs_draw_a` 31 -> 22 words, `fx_grid24_draw` -21, `fx_orbs3_draw` -39, `fx_grid4x96_draw` -11.
+6. `base = w->spin * w->frame;` right after `ot = fn_800A1998();`, before the header stores (`fx_orbs_draw_a`).
+7. Carried to the `_r*`/`_n*` copies of the grid-family bodies (as patches, each copy scored): `acc = i * 0x6580;` / `seed = i * 0x6580;` at the top of the body in `fx_grid24_draw_r1/r2` and `fx_sprites64_draw_r1/r2`
+   (161 -> 21 words in `fx_sprites64_draw_r1/r2`), index-derived angles in `fx_grid24_place_r1-r3` (1 pool word each, like the base) and `_n1/_n2`, which also need
+   `if (p < 0) { p = 0; } else if (p > 0x4000) { ... }` (the same for `q`): the original has the `else`, one `b` less per clamp.
+
+**A behaviour bug found by the scoring.** `fx_band2_draw` and `fx_discs16_draw` (and their `_r*` copies) set the colour of vertices 2 and 3 in the `m == 1` band to `0, 0, 0, 0`; the original loads the second
+colour's rgb (`w->cb[0..2]`) and clears only the alpha (black rgb at alpha 0 against the colour at alpha 0 changes the gradient across the band). `equiv_check` did not see it (stores of constants).
+
+**Results** (representative module, raw / difflib-aligned words with `fsc.py`, before -> after; n = modules).
+Exact: `fx_lattice5_draw` (+ `_r1-_r4`, 13 modules), `fx_band2_draw` (+ `_r1-_r2`, 10), `fx_discs16_draw` (+ `_r1`, 9), `fx_rite_b_draw` (+ `_r1`, 6), `fx_wave_discs_draw` (10), `fx_wave_fields_draw` (+ `_r1`, 11): 59 instances.
+`fx_rings2_draw` (7): 236 -> 3 (three `lfs` displacements into the module pool: masked exact). Near: `fx_rite_h_draw` (5) 182 -> 5 (`ot`/`k` registers), `fx_sprites64_draw` (7) 19 and `_r1/_r2` 21,
+`fx_orbs_draw_a` (24) and `_r1-_r4` (8) 160 -> 22, `fx_scrband_draw` (5) 19 differing (structural 179), `fx_halo33_draw` (20 with copies) and `fx_wave_shape_draw` (10) 26 differing (structural 81), `fx_wave_table_draw` (11) 27,
+`fx_bands5_draw` (5) 30, `fx_grid24_draw` 79 (`_r1/_r2` 81), `fx_wave_rings16_draw` 90, `fx_fnline_draw*` 90, `fx_pairs128_draw*` 112, `fx_orbs3_draw*` 133, `fx_swarm40_draw*` 219, `fx_swarm128f_draw*` 197,
+`fx_orbs_draw` (24) 175, `fx_trails_draw` (18) 290.
+
+**Open (tried, not solved).**
+* `fx_halo33_draw` / `fx_wave_shape_draw`: the original increments the scratch parameter `s` itself (`addi r31,r31,4` in the k loop, no copy); ours copies it into a free register. The original has `ot` r30 and `s` r31,
+  ours the other way round; no declaration order, `ot` position or loop shape changed it.
+* `fx_wave_table_draw`, `fx_scrband_draw`: the original copies `s` into a second callee-saved register before the first call (`mr r30,r26`) and reuses the parameter register for a constant that is tested
+  (`li r26,0; cmpwi r26,0`; the coverage worker's `first = 0; if (first == 0)`). That is what an inlined helper with a constant argument looks like. A `static inline` helper was not inlined under `-inline noauto`
+  (body too big) and the experiment was dropped.
+* `fx_orbs_draw_a`, `fx_sprites64_draw`: the original issues the colour loads as g, b, alpha, r (ours r, g, b, alpha), and adds `a = (i % 3) * 0x850 + base + i * 0x1850` as `(x + base) + ind` (ours `(x + ind) + base`);
+  about 20 statement-order and expression variants changed neither.
+* `fx_rite_h_draw`: `ot` r20 and `k` r22 in the original, the other way round in ours; the declaration hill climb ends at 5 words.
+
+**Tools** (`build/cw/worker_tools/effect_modules/rollout/`; copy them to `build/blockers/` of a worktree, `fsc.py` finds the repo root from its own location): `base_scan.py` (score every body that calls `fn_800A2768`
+in one module), `proj_try.py` (the `FxProjSlot` transform with scoring), `dh.py` (declaration-order hill climb of the leading block, scored by `fsc`), `vr.py` (text-variant runner, `--apply=NAME`), `pb.py` (all permutations
+of N consecutive statements), `hdrswap.py`, `movedecl.py`, `fanfix.py`, `copiesfirst.py`, `kinside.py` (the lever scripts above; each scores before and after and keeps only an improvement with `--keep`), `carry2.py` /
+`declcopy.py` (carry an edit of a base body to its `_r*`/`_n*` copies as a patch; check each copy's score), `exactcnt.py`, `fuzzcmp.py`. `fsc.py MOD FN -d` compiles one module (0.35 s) and diffs one function; the masked
+"pool displacement" words of a module that is not complete show up as 1-3 raw words and are not real differences.
 
 ## Findings of the ninth C run (2026-10-13)
 
