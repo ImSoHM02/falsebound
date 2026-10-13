@@ -18,9 +18,10 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
     Vec c[5];
     Vec wpos;
     f32 depth[4];
+    s32 n;
+    s32 segs;
     s32 i;
     s32 j;
-    s32 n;
     s32 tick;
     s32 age;
     u32 prio;
@@ -137,7 +138,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        for (j = 1; j < n * 4 + 1; j++) {
+        segs = n * 4 + 1;
+        for (j = 1; j < segs; j++) {
             q0x = p0x;
             q0y = p0y;
             ang = 3.1415927f * (rate * j) / 180.0f;
