@@ -80,7 +80,7 @@ s32 _unresolved(B118Work* w, s32 cmd)
     fn_800ACE40(t0, 0, &w->ctl.src);
     fn_800ACE40(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
-    w->ctl.src.y = w->ctl.src.y + 4.0f;
+    w->ctl.src.y += 4.0f;
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
         w->ctl.dst = w->ctl.p2;
