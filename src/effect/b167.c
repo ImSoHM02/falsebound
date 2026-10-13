@@ -261,5 +261,8 @@ s32 _unresolved(B167Work* w, s32 cmd)
     fx_discs_step(w->discs, ot, 4);
     fx_beams_step(w->beams, ot, 2);
     fx_tails2_step(w->tails, ot, 16);
-    return w->frame == 0x3B || w->frame == 0x46;
+    if (w->frame == 0x3B || w->frame == 0x46) {
+        return 1;
+    }
+    return 0;
 }
