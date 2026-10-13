@@ -833,3 +833,85 @@ where a static lands in the target's pool).
 * b160 needs `fn_229_4678` (0x990), `fn_229_5A40` (0x94C) and its `_unresolved` (0x11FC).
 * z098: `_unresolved` 0x11D8 contains a jump table (m2c cannot decompile it: the table has to be passed in) plus `fn_166_1208` (0x604, shared by b161, b177, z168).
 * z276/z278: seven bodies (`run9` drafts show that the funnel-like 0x294/0x28C bodies are 64-orb draws with `fn_800A99F4` sine calls and `fabs`); z097/z149: four draws, an init and a 0x350 `_unresolved`.
+
+## Findings of the tenth C run (2026-10-14)
+
+The run completed **b053, z098, b160 and b118**: 119 of 233 modules are complete in C (was 115); 2,857 instances have C or match, of 3,997 (838 match, 2,019 C, 1,140 none; was 2,841).
+Fuzzy against the start build (`run8/fuzzcmp.py`, the start rebuilt from `a009b07c` in a scratch directory, see "Tools"): 91 instances rose (the four new `_unresolved`, `fx_kites_step`
+in z098/z168 and the swirl2 bodies among them), **5 dropped by 0.002-0.023 percent, all in b118** (the shared swirl bodies `fx_swirl_update`, `fx_swirl_cyl_place`/`_draw`,
+`fx_swirl_b_draw`, `fx_swirl_c_draw`): the two literals that `fx_swirl2_init` adds (5.0 and 128.0) shift the pool displacements those bodies read, see "Swirl family pool". `equiv_check` WARN
+total 141 -> 138, no new row (the three that left are b160 `fx_motes_step` and z098 `fx_debris_step`/`fx_tails_step`). `scan_r3.py` finds nothing in the new bodies (b053 39 pairs,
+z098 47, b160 40, b118 11); `scan_frames.py` lists only known frames (see "Frames").
+
+### The light template: a `static inline` helper at the original's source position (the lead of run 9, solved)
+
+The `{0, 0, 2}` `HSD_LightPointDesc` of `_unresolved` sits in the middle of the target's `.rodata` because the original had the light update as a **`static inline` helper defined between two
+library bodies** and inlined into `_unresolved` (so it is not emitted); the template is created where the helper is *parsed*. `src/effect/lib/common/light_step.inc` is that helper
+(`fx_light_step(FxLight*)`); a module includes it right before the first body whose pool entries come after the template. How to find the place: read the template's offset `T` from the
+target `.rodata` (the three words `0, 0, 2` that `_unresolved` loads), compute for every body in address order (`_unresolved` excluded) the pool offsets it is the first to use
+(`run9_poolowner.py`), and include the helper before the first body whose largest new offset is above `T` (`run10/lightfix.py` does this and checks the result). Examples: z098 is
+`.rodata`-identical with the helper right after `pool_head_a.inc` (`T` = 0x178, the end of the head), b160 with it between `fx_discs_step` and `fx_motes_step` (`T` = 0x2AC).
+The helper declares `desc2` before `desc` (the frame layout of the inline form). `light_step_c.inc` (`fx_light_step_c(FxLight*, GXColor*)`) takes the colour from a caller local instead,
+for the modules where the original's `col` sits above the volatile slot of an earlier inlined `fx_sqrtf` (b059, b108, b109, b112, b144, b176; a helper-owned `col` swaps the two slots and
+costs 0.01-0.03 percent of fuzzy). **Sweep result (`run10/lightfix.py`, `lightfix2.py`, `rocmp.py`): 26 modules' `.rodata` got closer to the target and 13 more became identical
+(36 -> 49 modules with an identical `.rodata`), none got worse**: b014, b047, b051, b053, b059, b062, b067, b069, b070, b077, b080, b081, b095, b104, b108, b109, b111, b112, b144, b160, b166,
+b176, z098 (b161, b177 and z168 improved through `fx_kites_step`). Modules where the template is at the very end of the pool (b049, b074, b076, b086, b167-b169) keep their inline light: their
+mismatch is something else.
+
+### New bodies
+
+* `lib/debris/fx_kites_step.inc` (z098 `fn_166_1208`, also in b161, b177, z168; `FxKite`, 0x30 bytes): a turning kite (corners at a, a+90, a+180, a+270 degrees on radii 2*size_a, 2*size_b,
+  size_a, size_b) drawn as four triangles from the middle of two projected corners to each edge. 0x61C against the target's 0x604: the stack hole between `c` and `depth` is an aggregate
+  (`Vec mid`) that the compiler optimises away but keeps the slot of; declaring `mid` and assigning it fixes the frame and costs six words (the version with direct stores has the target's
+  size and a worse frame, 41 points). `fx_kites_step` 97.8 percent in z098.
+* `lib/bolt/fx_cbolts_step.inc` (b160 `fn_229_4678`, `FxCBolt`, 0x20 bytes) and `fx_vbolts_step.inc` (`fn_229_5A40`, `FxVBolt`, 0x2C): clones of `fx_bolts_step` with the same drawing (a ribbon
+  of projected sections), another front end (two attachment points of a model / a vertical burst with `count` bolts per frame) and a **square** section (`c[] = (-w,-w),(w,-w),(w,w),(-w,w)`, middle
+  `qc.pos[0] + 0.5 * (qc.pos[1] - qc.pos[0])` in x and `qc.pos[2].y + 0.5 * (qc.pos[1].y - qc.pos[2].y)` in y). Like `fx_bolts_step` they are about 0x28 bytes short of the target and their
+  frame 0x20 smaller (the original hoists the stack addresses into callee-saved registers: `r27 = &qc`, `r30 = &p0`, ...; not reproduced).
+* `lib/swirl/fx_swirl2_{init,update,place,draw}.inc` (b118; `place` and `draw` also in b117; `FxSwirl2Work`/`FxSwirl2Scratch` in `fxswirl.h`): the second state of b118, 64 glowing squares that fall
+  along a sine curve from the source point. In `init`, `s32 i; w->prog[i] = (i * -16384) / 64;` gives the target's running negative induction variable (the `-(i << 14) / 64` and `u32`
+  forms leave a `neg` and flip the sign of the constant, which `equiv_check` reports as a WARN); the loop keeps its entry guard (a `do/while` or `!=` form breaks the unrolling). `draw` keeps the
+  dead `GfxPrim` of the swirl draws (`dead.tag = 0x28`, `vtx_prog = 0x9B`) and a `Vec tmp` copied into `vp` (`fn_800A2768` writes `tmp`); a local `sz = s->scale[i]` is needed (the target
+  loads it once into f28).
+* `_unresolved` of b053, z098, b160 and b118 follow the b069/b097/b114 skeletons. b118 is b114 plus a second state (`sv2 = (FxSwirl2Work*)(sv + 1)`: the original adds `sizeof(FxSwirlWork)` = 0x2D0
+  to the swirl pointer, `&w->sw2` would put 0x5DC in the code and `equiv_check` flags the constant). z098 has a jump table: `run10/m2c_jt.py` appends the module's `jumptable_*` data to the
+  function for m2c (the switch is `switch (u)` over a `u32` loop counter 0..7: cases 1/3/5/7, 2/6, 4 and 0). Fuzzy of the `_unresolved`: b053 93.1, z098 93.4, b160 93.3, b118 98.9 percent.
+* Original quirks kept: b053 finds free tails over 16 entries (the pool has 10: the search runs into the coil pool); b160 searches free discs over 4 entries (the pool has 3, the fourth is the first
+  ring) and writes `w->discs[0]` and the three cylinders by index without a search; z098 spawns its big kite without testing the slot (`w->kites[slot]` with `slot` = -1 would write before the
+  array; it cannot happen, nine kites are spawned once at frame 0x30 and live 0x1A frames).
+
+### Codegen lessons
+
+* A local aggregate that is written and then fully forwarded (`mid.x = ...; qa.v[0].pos = mid;`) keeps its stack slot after optimisation; a declared-but-unused one does not. This is where
+  some "stack holes" come from.
+* Register numbering of the long-lived locals (loop counters, slot, the delay byte) followed the order the webs are created and could not be moved by declaration order (`declhc.py`), by sharing
+  or splitting loop counters, or by `s8`/`u8`/`s32` types in b053, z098 and b160.
+* `FxTwist` and `FxRing` have `pad2` where the other pool entries have `life_max`.
+* A `s8` temp for a delay byte gives an `extsb` that the target does not have (b160 `_unresolved`); `u8`/`s32` removes it but moves registers.
+
+### Frames and the swirl family pool
+
+* `scan_frames.py`: z098 `_unresolved` frame 0xE0 against 0xF0 (the target has two more int-to-float slots), `fx_kites_step` equal, b160's three bolt bodies 0x20 smaller (see above), b118
+  `fx_swirl_update` equal. The `FxSpline` scratch of the bolts is 0x260 in ours and 0x268 in the target (`EXTENT` lines; nothing can write past it).
+* **Swirl family pool (b114, b117, b118):** the target pool holds the literals 3.0, 0.3 and 1.5 (b118 offsets 0xB0, 0xD8, 0xDC) at the *end* (they are read by the swirl `init`), a 0x1C-byte block
+  `00FF00FF 0 0 0 0 0.1 0` before `_unresolved`'s 65536.0, and an unowned 6.0 at 0x5C. Ours creates 3.0/0.3/1.5 inside the init's own run and has neither the 6.0 nor the block, so `.rodata` is 0x24 bytes
+  short and every later literal is displaced; `fx_swirl2_init` adds 5.0 and 128.0 and displaces two more words, which is the origin of the five tiny drops in b118. The block and the late
+  constants look like a function-scope static or a stripped body between `init` and `_unresolved` in the original (same shape in b114: `rodiff.py b114`). Worth an hour before the swirl modules go to
+  polishing.
+
+### Tools of this run (`build/cw/worker_tools/effect_modules/run10/`, copies in the main checkout)
+
+`lightfix.py [--apply] MODULE...` (moves the inline light into `fx_light_step` at the position the target pool shows, keeps it when `.rodata` gets closer), `lightfix2.py` (switches to the `_c` helper),
+`rocmp.py` (`.rodata` differing words per module against a start build in `build/base0`), `objdiff2.py MODULE FUNC` (instruction diff of one function between `build/base0` and the current build),
+`m2c_jt.py MODULE FUNC` (m2c draft with the module's jump tables), `vals2.py` (`vals.py` for the `lbl_N_rodata_0` naming of z098 and others), `variants.py` + `vdef_*.py` (text variants of a body against the
+diff score, nothing is kept), `sc.py` (score of one function), `rank.py` (modules by missing bytes, shared classes divided out), `fx_noauto.py` (`fx.py` with the real `-inline noauto` flags; the old `fx.py`
+compiles with `-inline auto`). **A baseline of the start commit without a second worktree:** `git archive -o build/base0.tar <commit>`, untar into `build/base0`, copy `orig/GYFEA4` and
+`build/{compilers,binutils,tools}` in, `python configure.py && ninja -j3` there (about 6 minutes), then `cp build/base0/build/GYFEA4/report.json build/report_start.json` for `fuzzcmp.py`.
+
+### Left for the next run
+
+* `rank.py`, smallest first: **z162** (4 bodies: `fn_167_7E0` 0x3A4 is a camera-facing kite-like quad with an area test; `fn_167_1278` 0x65C x5 and `fn_167_18D4` 0x620 x4 are screen-space
+  textured quads shared with b161, b180, z168, b177; plus `_unresolved` 0x7AC), z276/z278 (7 bodies each, all shared by the pair; the 64-orb placers `fn_47_F54`/`fn_47_1720` are variants of
+  `fx_orbs_place_a` with `fabs` terms and three running angles), z097/z149 (six bodies plus two siblings), b100/b099 (the 0xFDC/0x554/0x464/0x428 x4 family).
+* The swirl pool block (above), the six words of `fx_kites_step`, the bolt family's hoisted stack addresses.
+* Modules whose `.rodata` differs by a few words only after this run: b104 (4), b014 (8), b059 (16): look at `rodiff.py`.
