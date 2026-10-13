@@ -12,18 +12,18 @@ static void fx_orbs_draw_a(FxOrbView* view3d, FxOrbWorkA* w, FxOrbScratchA* sc)
     GfxPrim p2;
     Vec vp2;
     f32 depth;
-    s32 base;
     s32 t;
     GfxOT* ot;
     s32 i;
+    s32 base;
     s32 a;
     f32 su;
     f32 sz;
     f32 sv;
 
     ot = fn_800A1998();
-    q.hdr.flags = 0x806;
     base = w->spin * w->frame;
+    q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;

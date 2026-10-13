@@ -5,13 +5,13 @@
  */
 static void fx_rite_h_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
 {
+    s32 m;
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
     FxProjSlot vpx;
     f32 depth;
     s32 i;
-    s32 m;
     s32 k;
 
     ot = fn_800A1998();
