@@ -14,8 +14,8 @@ static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s
     s32 e;
     s32 m;
     s32 i;
-    s32 bias;
     GfxOT* ot;
+    s32 bias;
 
     ot = fn_800A1998();
     dead.flags = 0;
@@ -61,10 +61,10 @@ static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s
                     q.v[3].color.b = q.v[1].color.b;
                     q.v[3].color.a = q.v[1].color.a;
                     for (i = 0; i < 16; i += 2) {
+                        q.v[0].pos = vpx.pos;
                         q.v[1].pos = vpx.pos;
                         q.v[2].pos = vpx.pos;
                         q.v[3].pos = vpx.pos;
-                        q.v[0].pos = vpx.pos;
                         q.v[1].pos.x += s->sin16[e][0][i];
                         q.v[1].pos.y += s->cos16[e][0][i];
                         q.v[2].pos.x += s->sin16[e][0][i + 1];

@@ -13,8 +13,8 @@ static void fx_rite_b_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     s32 j;
     s32 m;
     s32 i;
-    s32 bias;
     GfxOT* ot;
+    s32 bias;
 
     ot = fn_800A1998();
     dead.flags = 0;
@@ -59,10 +59,10 @@ static void fx_rite_b_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
                 q.v[3].color.b = w->cb2[2];
                 q.v[3].color.a = w->cb2[3];
                 for (i = 0; i < 16; i += 2) {
+                    q.v[0].pos = vpx.pos;
                     q.v[1].pos = vpx.pos;
                     q.v[2].pos = vpx.pos;
                     q.v[3].pos = vpx.pos;
-                    q.v[0].pos = vpx.pos;
                     q.v[1].pos.x += s->sin_b[j][0][i];
                     q.v[1].pos.y += s->cos_b[j][0][i];
                     q.v[2].pos.x += s->sin_b[j][0][i + 1];

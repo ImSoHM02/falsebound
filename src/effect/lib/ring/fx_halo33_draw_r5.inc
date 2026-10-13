@@ -87,21 +87,21 @@ static void fx_halo33_draw_r5(FxWaveHost230* host, FxHalo33DrawWork_fxhalo33draw
                 q.v[3].color.b = w->c2[2];
                 q.v[3].color.a = 0;
             }
-        }
-        for (k = 0; k < 32; k++) {
-            q.v[0].pos = vpx.pos;
-            q.v[1].pos = vpx.pos;
-            q.v[2].pos = vpx.pos;
-            q.v[3].pos = vpx.pos;
-            q.v[0].pos.x += s->xo[k];
-            q.v[0].pos.y += s->yo[k];
-            q.v[1].pos.x += s->xo[k + 1];
-            q.v[1].pos.y += s->yo[k + 1];
-            q.v[2].pos.x += s->xi[k + 1];
-            q.v[2].pos.y += s->yi[k + 1];
-            q.v[3].pos.x += s->xi[k];
-            q.v[3].pos.y += s->yi[k];
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+            for (k = 0; k < 32; k++) {
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
+                q.v[0].pos.x += s->xo[k];
+                q.v[0].pos.y += s->yo[k];
+                q.v[1].pos.x += s->xo[k + 1];
+                q.v[1].pos.y += s->yo[k + 1];
+                q.v[2].pos.x += s->xi[k + 1];
+                q.v[2].pos.y += s->yi[k + 1];
+                q.v[3].pos.x += s->xi[k];
+                q.v[3].pos.y += s->yi[k];
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+            }
         }
     }
 }

@@ -74,10 +74,10 @@ static void fx_discs16_draw_r1(FxWaveHost230* host, FxDiscs16DrawWork_fxdiscs16d
                 q.v[3].color.b = w->cb[2];
                 q.v[3].color.a = s->alpha_b[j];
                 for (i = 0; i < 16; i += 2) {
+                    q.v[0].pos = vpx.pos;
                     q.v[1].pos = vpx.pos;
                     q.v[2].pos = vpx.pos;
                     q.v[3].pos = vpx.pos;
-                    q.v[0].pos = vpx.pos;
                     q.v[1].pos.x += s->sin_t[j][0][i];
                     q.v[1].pos.y += s->cos_t[j][0][i];
                     q.v[2].pos.x += s->sin_t[j][0][i + 1];
@@ -95,13 +95,13 @@ static void fx_discs16_draw_r1(FxWaveHost230* host, FxDiscs16DrawWork_fxdiscs16d
                 q.v[1].color.g = w->cb[1];
                 q.v[1].color.b = w->cb[2];
                 q.v[1].color.a = s->alpha_b[j];
-                q.v[2].color.r = 0;
-                q.v[2].color.g = 0;
-                q.v[2].color.b = 0;
+                q.v[2].color.r = w->cb[0];
+                q.v[2].color.g = w->cb[1];
+                q.v[2].color.b = w->cb[2];
                 q.v[2].color.a = 0;
-                q.v[3].color.r = 0;
-                q.v[3].color.g = 0;
-                q.v[3].color.b = 0;
+                q.v[3].color.r = w->cb[0];
+                q.v[3].color.g = w->cb[1];
+                q.v[3].color.b = w->cb[2];
                 q.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {
                     q.v[0].pos = vpx.pos;

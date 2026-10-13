@@ -59,10 +59,10 @@ static void fx_rings2_draw(void* unused, FxRings2DrawWork* w, FxFnRingsScratch* 
                 q.v[3].color.b = w->cb[2];
                 q.v[3].color.a = s->alpha[1][j];
                 for (i = 0; i < 16; i += 2) {
+                    q.v[0].pos = vpx.pos;
                     q.v[1].pos = vpx.pos;
                     q.v[2].pos = vpx.pos;
                     q.v[3].pos = vpx.pos;
-                    q.v[0].pos = vpx.pos;
                     q.v[1].pos.x += s->sin_tab[j][0][i];
                     q.v[1].pos.y += s->cos_tab[j][0][i];
                     q.v[2].pos.x += s->sin_tab[j][0][i + 1];

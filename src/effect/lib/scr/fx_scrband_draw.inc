@@ -69,10 +69,10 @@ static void fx_scrband_draw(FxWaveHost230* host, FxScrBandWork* w, FxScrBandScra
             q.v[3].color.b = w->cb[2];
             q.v[3].color.a = w->cb[3];
             for (k = 0; k < 16; k += 2) {
+                q.v[0].pos = vpx.pos;
                 q.v[1].pos = vpx.pos;
                 q.v[2].pos = vpx.pos;
                 q.v[3].pos = vpx.pos;
-                q.v[0].pos = vpx.pos;
                 q.v[1].pos.x += s->x[k];
                 q.v[1].pos.y += s->y[k];
                 q.v[2].pos.x += s->x[k + 1];

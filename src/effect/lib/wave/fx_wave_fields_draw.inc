@@ -35,56 +35,56 @@ static void fx_wave_fields_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* 
         if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
             fn_800A2768(&w->pos418[e], host->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
-            if (m == 0) {
-                q.v[0].color.r = w->colb_r[e];
-                q.v[0].color.g = w->colb_g[e];
-                q.v[0].color.b = w->colb_b[e];
-                q.v[0].color.a = 0;
-                q.v[1].color.r = w->colb_r[e];
-                q.v[1].color.g = w->colb_g[e];
-                q.v[1].color.b = w->colb_b[e];
-                q.v[1].color.a = 0;
-                q.v[2].color.r = w->cola_r[e];
-                q.v[2].color.g = w->cola_g[e];
-                q.v[2].color.b = w->cola_b[e];
-                q.v[2].color.a = s->shape_alpha16[e];
-                q.v[3].color.r = w->cola_r[e];
-                q.v[3].color.g = w->cola_g[e];
-                q.v[3].color.b = w->cola_b[e];
-                q.v[3].color.a = s->shape_alpha16[e];
-            } else {
-                q.v[0].color.r = w->cola_r[e];
-                q.v[0].color.g = w->cola_g[e];
-                q.v[0].color.b = w->cola_b[e];
-                q.v[0].color.a = s->shape_alpha16[e];
-                q.v[1].color.r = w->cola_r[e];
-                q.v[1].color.g = w->cola_g[e];
-                q.v[1].color.b = w->cola_b[e];
-                q.v[1].color.a = s->shape_alpha16[e];
-                q.v[2].color.r = w->colb_r[e];
-                q.v[2].color.g = w->colb_g[e];
-                q.v[2].color.b = w->colb_b[e];
-                q.v[2].color.a = 0;
-                q.v[3].color.r = w->colb_r[e];
-                q.v[3].color.g = w->colb_g[e];
-                q.v[3].color.b = w->colb_b[e];
-                q.v[3].color.a = 0;
-            }
-            }
-            for (k = 0; k < 32; k++) {
-                q.v[0].pos = vpx.pos;
-                q.v[1].pos = vpx.pos;
-                q.v[2].pos = vpx.pos;
-                q.v[3].pos = vpx.pos;
-                q.v[0].pos.x += s->shape_sin[e][0][k];
-                q.v[0].pos.y += s->shape_cos[e][0][k];
-                q.v[1].pos.x += s->shape_sin[e][0][k + 1];
-                q.v[1].pos.y += s->shape_cos[e][0][k + 1];
-                q.v[2].pos.x += s->shape_sin[e][1][k + 1];
-                q.v[2].pos.y += s->shape_cos[e][1][k + 1];
-                q.v[3].pos.x += s->shape_sin[e][1][k];
-                q.v[3].pos.y += s->shape_cos[e][1][k];
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+                if (m == 0) {
+                    q.v[0].color.r = w->colb_r[e];
+                    q.v[0].color.g = w->colb_g[e];
+                    q.v[0].color.b = w->colb_b[e];
+                    q.v[0].color.a = 0;
+                    q.v[1].color.r = w->colb_r[e];
+                    q.v[1].color.g = w->colb_g[e];
+                    q.v[1].color.b = w->colb_b[e];
+                    q.v[1].color.a = 0;
+                    q.v[2].color.r = w->cola_r[e];
+                    q.v[2].color.g = w->cola_g[e];
+                    q.v[2].color.b = w->cola_b[e];
+                    q.v[2].color.a = s->shape_alpha16[e];
+                    q.v[3].color.r = w->cola_r[e];
+                    q.v[3].color.g = w->cola_g[e];
+                    q.v[3].color.b = w->cola_b[e];
+                    q.v[3].color.a = s->shape_alpha16[e];
+                } else {
+                    q.v[0].color.r = w->cola_r[e];
+                    q.v[0].color.g = w->cola_g[e];
+                    q.v[0].color.b = w->cola_b[e];
+                    q.v[0].color.a = s->shape_alpha16[e];
+                    q.v[1].color.r = w->cola_r[e];
+                    q.v[1].color.g = w->cola_g[e];
+                    q.v[1].color.b = w->cola_b[e];
+                    q.v[1].color.a = s->shape_alpha16[e];
+                    q.v[2].color.r = w->colb_r[e];
+                    q.v[2].color.g = w->colb_g[e];
+                    q.v[2].color.b = w->colb_b[e];
+                    q.v[2].color.a = 0;
+                    q.v[3].color.r = w->colb_r[e];
+                    q.v[3].color.g = w->colb_g[e];
+                    q.v[3].color.b = w->colb_b[e];
+                    q.v[3].color.a = 0;
+                }
+                for (k = 0; k < 32; k++) {
+                    q.v[0].pos = vpx.pos;
+                    q.v[1].pos = vpx.pos;
+                    q.v[2].pos = vpx.pos;
+                    q.v[3].pos = vpx.pos;
+                    q.v[0].pos.x += s->shape_sin[e][m][k];
+                    q.v[0].pos.y += s->shape_cos[e][m][k];
+                    q.v[1].pos.x += s->shape_sin[e][m][k + 1];
+                    q.v[1].pos.y += s->shape_cos[e][m][k + 1];
+                    q.v[2].pos.x += s->shape_sin[e][m + 1][k + 1];
+                    q.v[2].pos.y += s->shape_cos[e][m + 1][k + 1];
+                    q.v[3].pos.x += s->shape_sin[e][m + 1][k];
+                    q.v[3].pos.y += s->shape_cos[e][m + 1][k];
+                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+                }
             }
         }
     }

@@ -77,10 +77,10 @@ static void fx_rite_b_draw_r1(FxWaveHost230* host, FxRiteWork_fxritebdrawr1* w, 
                 q.v[3].color.b = w->cb2[2];
                 q.v[3].color.a = w->cb2[3];
                 for (i = 0; i < 24; i += 2) {
+                    q.v[0].pos = vpx.pos;
                     q.v[1].pos = vpx.pos;
                     q.v[2].pos = vpx.pos;
                     q.v[3].pos = vpx.pos;
-                    q.v[0].pos = vpx.pos;
                     q.v[1].pos.x += s->sin_b[j][0][i];
                     q.v[1].pos.y += s->cos_b[j][0][i];
                     q.v[2].pos.x += s->sin_b[j][0][i + 1];

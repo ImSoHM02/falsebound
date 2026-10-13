@@ -69,21 +69,21 @@ static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
                 q.v[3].color.b = w->cb_b;
                 q.v[3].color.a = 0;
             }
-        }
-        for (k = 0; k < 32; k++) {
-            q.v[0].pos = vpx.pos;
-            q.v[1].pos = vpx.pos;
-            q.v[2].pos = vpx.pos;
-            q.v[3].pos = vpx.pos;
-            q.v[0].pos.x += s->out_sin[k];
-            q.v[0].pos.y += s->out_cos[k];
-            q.v[1].pos.x += s->out_sin[k + 1];
-            q.v[1].pos.y += s->out_cos[k + 1];
-            q.v[2].pos.x += s->in_sin[k + 1];
-            q.v[2].pos.y += s->in_cos[k + 1];
-            q.v[3].pos.x += s->in_sin[k];
-            q.v[3].pos.y += s->in_cos[k];
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+            for (k = 0; k < 32; k++) {
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
+                q.v[0].pos.x += s->out_sin[k];
+                q.v[0].pos.y += s->out_cos[k];
+                q.v[1].pos.x += s->out_sin[k + 1];
+                q.v[1].pos.y += s->out_cos[k + 1];
+                q.v[2].pos.x += s->in_sin[k + 1];
+                q.v[2].pos.y += s->in_cos[k + 1];
+                q.v[3].pos.x += s->in_sin[k];
+                q.v[3].pos.y += s->in_cos[k];
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+            }
         }
     }
 }
