@@ -1,0 +1,145 @@
+/*
+ * Variant of fx_beams_step with its own colour fade and priority rules (same FxBeam entries): flag 0x04 selects
+ * texture mode 0 instead of 2 and, in the fade-out, makes the alpha of the base colours (and of the tip) shrink
+ * by itself; without it all four channels of the base colour shrink and the tip keeps its colour. Flag 0x80
+ * draws the triangles at priority 0 instead of by depth.
+ */
+static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
+{
+    FxTri q;
+    Mtx mt;
+    Mtx view;
+    Mtx turn;
+    Mtx mv;
+    Vec c[3];
+    f32 depth[3];
+    Vec dir;
+    Vec rot;
+    s32 i;
+    s32 tick;
+    s32 len;
+    u8 idx;
+    s32 m;
+    u8* p;
+    f32 x, y, z;
+    f32 mag;
+
+    fn_80093340(view);
+    for (i = 0; i < count; i++) {
+        if (i != 0) {
+            beam++;
+        }
+        if (beam->life == 0) {
+            tick = 0;
+        } else if (beam->delay != 0) {
+            beam->delay--;
+            tick = 0;
+        } else {
+            beam->life--;
+            tick = 1;
+        }
+        if (tick == 0) {
+            continue;
+        }
+        idx = beam->seed;
+        if (beam->life < beam->grow_end) {
+            len = beam->life_max - beam->grow_end;
+        } else {
+            len = beam->life_max - beam->life;
+        }
+        beam->rot.x = beam->rot.x + beam->drot.x;
+        beam->rot.y = beam->rot.y + beam->drot.y;
+        beam->rot.z = beam->rot.z + beam->drot.z;
+        q.hdr.flags = 0x83;
+        q.hdr.tag = 0x48;
+        q.hdr.count_m1 = 2;
+        q.hdr.tex_layers = 0;
+        q.hdr.vtx_prog = 0x9B9B9B;
+        q.hdr.next = NULL;
+        if (beam->flags & 4) {
+            fn_8009FA6C(&q.hdr, 0);
+        } else {
+            fn_8009FA6C(&q.hdr, 2);
+        }
+        fn_8009FAD4(&q.hdr, 1);
+        if (beam->flags & 2) {
+            q.hdr.flags |= 0x40000;
+        }
+        q.v[0].color = beam->c0;
+        q.v[1].color = beam->c0;
+        q.v[2].color = beam->c1;
+        if (beam->life < 16 && !(beam->flags & 0x40)) {
+            if (beam->flags & 4) {
+                q.v[0].color.a = q.v[1].color.a = (beam->c0.a >> 4) * beam->life;
+                q.v[2].color.a = (beam->c1.a >> 4) * beam->life;
+            } else {
+                q.v[0].color.r = q.v[1].color.r = (beam->c0.r >> 4) * beam->life;
+                q.v[0].color.g = q.v[1].color.g = (beam->c0.g >> 4) * beam->life;
+                q.v[0].color.b = q.v[1].color.b = (beam->c0.b >> 4) * beam->life;
+                q.v[0].color.a = q.v[1].color.a = (beam->c0.a >> 4) * beam->life;
+            }
+        }
+        fn_800A28F4(mv, &beam->rot);
+        fn_800A2894(mv, &beam->pos);
+        PSMTXConcat(view, mv, mv);
+        for (m = 0; m < beam->nseg; m++) {
+            p = beam->table + idx;
+            idx += 4;
+            x = beam->scale * (f32)(p[0] - p[1]) / 255.0f;
+            y = beam->scale * (f32)(p[2] - p[3]) / 255.0f;
+            if (beam->flags & 1) {
+                z = beam->scale * (f32)beam->table[idx++] / 255.0f;
+            } else {
+                z = beam->scale * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
+                idx += 2;
+            }
+            if (beam->zscale != 0.0f) {
+                z = z * beam->zscale;
+            }
+            dir.x = x * (f32)len;
+            dir.z = y * (f32)len;
+            dir.y = z * (f32)len;
+            mag = fx_sqrtf(dir.x * dir.x + dir.z * dir.z);
+            rot.x = fx_atan2(mag, dir.y);
+            rot.y = fx_atan2(dir.x, dir.z);
+            rot.z = 0.0f;
+            fn_800A28F4(turn, &rot);
+            PSMTXConcat(mv, turn, mt);
+            c[2].x = 0.0f;
+            c[1].x = 0.0f;
+            c[0].x = 0.0f;
+            c[0].z = beam->half;
+            c[2].z = 0.0f;
+            c[1].z = -beam->half;
+            mag = PSVECMag(&dir);
+            c[1].y = mag;
+            c[0].y = mag;
+            c[2].y = 0.0f;
+            if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
+                if (beam->flags & 0x80) {
+                    fn_800A0BE4(&q.hdr, ot, 0);
+                } else {
+                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                }
+            }
+            c[2].z = 0.0f;
+            c[1].z = 0.0f;
+            c[0].z = 0.0f;
+            c[0].x = beam->half;
+            c[2].y = 0.0f;
+            c[1].x = -beam->half;
+            mag = PSVECMag(&dir);
+            c[1].y = mag;
+            c[0].y = mag;
+            c[2].x = 0.0f;
+            if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
+                if (beam->flags & 0x80) {
+                    fn_800A0BE4(&q.hdr, ot, 0);
+                } else {
+                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                }
+            }
+        }
+    }
+    return 1;
+}

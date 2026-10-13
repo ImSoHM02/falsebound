@@ -417,6 +417,41 @@ typedef struct FxStrip {
     /* 0x2C */ Vec rot;
 } FxStrip; /* size 0x38 */
 
+/* Prim with one colour and three positions: tag 0x40, vertex program B 9 9 9. */
+typedef struct FxTriC {
+    GfxPrim hdr;
+    GXColor color;
+    Vec pos[3];
+    u8 pad[8];
+} FxTriC;
+
+/* Pool entry of the tumbling shard effects (0x34 bytes), see src/effect/lib/debris/fx_shards_step.inc. */
+typedef struct FxShard {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x80: priority 0 */
+    /* 0x04 */ u8 spin[3]; /* degrees per frame about x, y, z */
+    /* 0x07 */ u8 blend;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ GXColor color;
+    /* 0x10 */ Vec pos;
+    /* 0x1C */ Vec vel;
+    /* 0x28 */ Vec rot;
+} FxShard; /* size 0x34 */
+
+static inline s16 fx_find_free_shard(FxShard* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 /* Pool entry of the beam effects (0x44 bytes), see src/effect/lib/beam. */
 typedef struct FxBeam {
     /* 0x00 */ u8 life;
@@ -942,7 +977,7 @@ static inline s16 fx_find_free_tube(FxTube* p, s32 n)
 typedef struct FxBlur {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;
-    /* 0x02 */ u8 pad2;
+    /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x01: priority behind the model, 0x02: priority 2, 0x80: priority 0 */
     /* 0x04 */ u8 count;
     /* 0x05 */ u8 blend;
@@ -951,6 +986,23 @@ typedef struct FxBlur {
     /* 0x0C */ f32 step;   /* texture coordinate shift per layer */
     /* 0x10 */ GXColor color;
 } FxBlur; /* size 0x14 */
+
+/*
+ * Pool entry of the screen-glow effects (0x20 bytes), see src/effect/lib/prim/fx_screenglow_step.inc: four screen
+ * quads that meet in the projected screen position of `pos`, colour 1 at that position and colour 2 elsewhere.
+ */
+typedef struct FxScreenGlow {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: fade the alpha out over the last 16 frames */
+    /* 0x04 */ u8 blend;
+    /* 0x05 */ u8 pad5[3];
+    /* 0x08 */ f32 inset; /* texture coordinate shift at the screen border */
+    /* 0x0C */ GXColor color1; /* vertex at the projected position */
+    /* 0x10 */ GXColor color2; /* the other vertices */
+    /* 0x14 */ Vec pos;
+} FxScreenGlow; /* size 0x20 */
 
 /*
  * Pool entry of the twisted band effects (0x48 bytes), see src/effect/lib/ring/fx_twists_step.inc.
@@ -1482,12 +1534,17 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count);
 
 /* beam */
 static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
+static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count);
+static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count);
 
 /* disc */
 static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
 /* blur */
 static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
+
+/* screenglow */
+static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count);
 
 /* twist */
 static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count);

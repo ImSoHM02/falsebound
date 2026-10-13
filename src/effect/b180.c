@@ -9,9 +9,9 @@
 
 #include "effect/lib/pool_head_a.inc"
 
-/* @text 0x8C4 fn_239_8C4 (size 0x65C) */
+#include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x8C4 */
 /* @text 0xF20 fn_239_F20 (size 0x6F0) */
-/* @text 0x1610 fn_239_1610 (size 0x620) */
+#include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1610 */
 /* @text 0x1C30 fn_239_1C30 (size 0x5B8) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */

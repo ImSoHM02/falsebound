@@ -18,7 +18,7 @@
 /* @text 0x49B4 fn_168_49B4 (size 0x6B0) */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5064 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x55DC */
-/* @text 0x5E08 fn_168_5E08 (size 0x65C) */
+#include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x5E08 */
 #include "effect/lib/debris/fx_kites_step.inc" /* @text 0x6464 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */

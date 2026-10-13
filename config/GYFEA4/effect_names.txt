@@ -571,3 +571,6 @@ b118 fn_121_9C4 fx_swirl2_init swirl/fx_swirl2_init.inc
 b118 fn_121_37B4 fx_swirl2_update swirl/fx_swirl2_update.inc
 b118 fn_121_3944 fx_swirl2_place swirl/fx_swirl2_place.inc
 b118 fn_121_3B38 fx_swirl2_draw swirl/fx_swirl2_draw.inc
+z162 fn_167_1278 fx_screenglow_step prim/fx_screenglow_step.inc
+z162 fn_167_18D4 fx_beams2_step beam/fx_beams2_step.inc
+z162 fn_167_7E0 fx_shards_step debris/fx_shards_step.inc
