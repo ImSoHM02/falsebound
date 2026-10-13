@@ -718,7 +718,7 @@ rose, none dropped (`run8/fuzzcmp.py`); `equiv_check` WARN total 144 -> 141 (the
 | `fx_orbs_place_b` | 24 | 99.5 -> 100.0 | yes | 1 (same recipe) / about 5 min | the same two, plus the operand order of a `* 1.4f` |
 | `fx_strip_quad` | 105 | 99.7 -> 100.0 | yes | 3 by hand, then 1 (2026-10-12) / about 5 min | `x / 2.0f` instead of `x * 0.5f` (the same division-form rule as `fx_quad_screen_uv`) |
 | `fx_rings_step` | 55 | 97.2, unchanged | no | 1 (5 declaration orders) / about 5 min | callee-saved registers one too high: open |
-| `fx_grid_step` | 7+ | 97.8, unchanged | no | 1 (hill climb over 9 declarations) / about 3 min | r7/r8/r9 loop counter roles: open |
+| `fx_grid_step` | 7 | 97.8 -> 100.0 | yes | 1 (hill climb over 9 declarations), then permuter overnight 2026-10-13 and a role search / about 15 min | `flag = phase = 0;` (not two statements), the rows loop counts with `j`, and the grid cell count reuses the motes counter `done` (permuter hint: variable reuse); b012, b033, b036, b038, b042, b043, b139 each +1 function, no module complete yet |
 | `fx_quad_screen_uv` | 43 | 98.7 -> 100.0 | yes | permuter 25 min, then 3 by hand / about 10 min | `/ 4.0f` instead of `* 0.25f` (see below) |
 | `fx_sprites_step` | 53 | analysed only | no | 0 | see below |
 | `fx_funnel_line`, `fx_funnel_line_r1-r3` | 12 | 99.8 -> 100.0 | yes | 1 / about 1 min | `d * (f32)k / 8.0f` instead of `* 0.125f` (division form) |
