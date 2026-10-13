@@ -10,38 +10,31 @@
  * selects an atlas cell, flag 0x04 the texture mode 2.
  */
 #include "effect/lib/atlas_tbl.inc"
-static const GfxUV fx_tail_uv2[4] = { { 0.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 2.0f }, { 0.0f, 2.0f } };
-static const GfxUV fx_tail_uv1[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 
 static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
 {
-    FxAtlas atlas;
     FxQuad78 q;
     Mtx m3;
     Mtx view;
     Mtx m2;
     Mtx m;
     Vec c[4];
-    f32 depth;
+    f32 depth[4];
     Vec d;
     Vec rot;
-    GfxUV uvt[4];
     s32 i;
-    s32 j;
     s32 tick;
     s32 age;
     u8 idx;
-    f32 lim;
+    s32 j;
     f32 dx;
     f32 dy;
     f32 dz;
+    f32 lim;
     f32 len;
     f32 mag1;
     f32 mag2;
-    f32 x;
-    f32 y;
-    f32 z;
-    u8* p;
+    f32 sc;
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
@@ -69,8 +62,8 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
         }
         t->length = t->length + t->dlength;
         q.hdr.flags = 0x886;
-        q.hdr.count_m1 = 3;
         q.hdr.tag = 0x78;
+        q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.hdr.next = NULL;
@@ -80,41 +73,35 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
             q.hdr.flags |= 0x40000;
         }
         if (t->variant != 0) {
-            atlas = fx_atlas_tbl;
             fn_8009F7DC(&q.hdr, t->tex, 0, 0, 0, 1, 1);
-            uvt[0].u = atlas.c[t->variant][0];
-            uvt[0].v = atlas.c[t->variant][2];
-            uvt[1].u = atlas.c[t->variant][1];
-            uvt[1].v = atlas.c[t->variant][2];
-            uvt[2].u = atlas.c[t->variant][1];
-            uvt[2].v = atlas.c[t->variant][3];
-            uvt[3].u = atlas.c[t->variant][0];
-            uvt[3].v = atlas.c[t->variant][3];
-            q.v[0].uv = uvt[0];
-            q.v[1].uv = uvt[1];
-            q.v[2].uv = uvt[2];
-            q.v[3].uv = uvt[3];
+            fx_cell_uv78(&q, t->variant);
         } else if (t->flags & 4) {
+            static const GfxUV a0 = { 0.0f, 0.0f };
+            static const GfxUV a1 = { 2.0f, 0.0f };
+            static const GfxUV a2 = { 2.0f, 2.0f };
+            static const GfxUV a3 = { 0.0f, 2.0f };
+
             fn_8009F7DC(&q.hdr, t->tex, 0, 2, 2, 1, 1);
-            q.v[0].uv = fx_tail_uv2[0];
-            q.v[1].uv = fx_tail_uv2[1];
-            q.v[2].uv = fx_tail_uv2[2];
-            q.v[3].uv = fx_tail_uv2[3];
+            q.v[0].uv = a0;
+            q.v[1].uv = a1;
+            q.v[2].uv = a2;
+            q.v[3].uv = a3;
         } else {
+            static const GfxUV b0 = { 0.0f, 0.0f };
+            static const GfxUV b1 = { 1.0f, 0.0f };
+            static const GfxUV b2 = { 1.0f, 1.0f };
+            static const GfxUV b3 = { 0.0f, 1.0f };
+
             fn_8009F7DC(&q.hdr, t->tex, 0, 0, 0, 1, 1);
-            q.v[0].uv = fx_tail_uv1[0];
-            q.v[1].uv = fx_tail_uv1[1];
-            q.v[2].uv = fx_tail_uv1[2];
-            q.v[3].uv = fx_tail_uv1[3];
+            q.v[0].uv = b0;
+            q.v[1].uv = b1;
+            q.v[2].uv = b2;
+            q.v[3].uv = b3;
         }
-        q.v[0].color = t->color_a;
-        q.v[1].color = t->color_a;
-        q.v[2].color = t->color_a;
+        q.v[0].color = q.v[1].color = q.v[2].color = t->color_a;
         q.v[3].color = t->color_b;
         if (t->life < 16 && !(t->flags & 0x40)) {
-            q.v[2].color.a = (t->color_a.a >> 4) * t->life;
-            q.v[1].color.a = (t->color_a.a >> 4) * t->life;
-            q.v[0].color.a = (t->color_a.a >> 4) * t->life;
+            q.v[0].color.a = q.v[1].color.a = q.v[2].color.a = (t->color_a.a >> 4) * t->life;
             q.v[3].color.a = (t->color_b.a >> 4) * t->life;
         }
         c[0].z = 0.0f;
@@ -124,66 +111,53 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
         fn_800A2894(m, &t->pos);
         PSMTXConcat(view, m, m);
         for (j = 0; j < t->nseg; j++) {
-            p = t->table + idx;
-            dx = t->scale * (f32)(p[0] - p[1]) / 255.0f;
-            dy = t->scale * (f32)(p[2] - p[3]) / 255.0f;
+            sc = t->scale;
+            dx = sc * (f32)(t->table[idx] - t->table[idx + 1]) / 255.0f;
+            dy = sc * (f32)(t->table[idx + 2] - t->table[idx + 3]) / 255.0f;
             idx += 4;
             if (t->flags & 1) {
-                dz = t->scale * (f32)t->table[idx] / 255.0f;
-                idx += 1;
+                dz = sc * (f32)t->table[idx++] / 255.0f;
             } else {
-                dz = t->scale * (f32)(t->table[idx] - t->table[idx + 1]) / 255.0f;
+                dz = sc * (f32)(t->table[idx] - t->table[idx + 1]) / 255.0f;
                 idx += 2;
             }
             if (t->zfactor != 0.0f) {
                 dz = dz * t->zfactor;
             }
             d.x = dx * (f32)age;
-            d.z = dy * (f32)age;
             d.y = dz * (f32)age;
-            len = d.x * d.x + d.z * d.z;
-            if (len > 0.0f) {
-                len = fx_sqrtf(len);
-            }
+            d.z = dy * (f32)age;
+            len = fx_sqrtf(d.x * d.x + d.z * d.z);
             rot.x = fx_atan2(len, d.y);
             rot.y = fx_atan2(d.x, d.z);
             rot.z = 0.0f;
             fn_800A28F4(m2, &rot);
             PSMTXConcat(m, m2, m3);
-            x = d.x - dx * lim;
-            y = d.y - dz * lim;
-            z = d.z - dy * lim;
             mag1 = PSVECMag(&d);
-            d.x = x;
-            d.y = y;
-            d.z = z;
+            d.x = d.x - dx * lim;
+            d.y = d.y - dz * lim;
+            d.z = d.z - dy * lim;
             mag2 = PSVECMag(&d);
-            c[3].z = 0.0f;
-            c[2].z = 0.0f;
+            c[0].x = c[1].x = c[2].x = c[3].x = 0.0f;
+            len = t->length;
             c[1].z = 0.0f;
-            c[0].x = 0.0f;
-            c[0].y = mag1;
-            c[0].z = -t->length;
-            c[1].x = 0.0f;
-            c[1].y = mag1 + t->length;
-            c[2].x = 0.0f;
-            c[2].y = mag1;
-            c[2].z = t->length;
-            c[3].x = 0.0f;
+            c[2].z = len;
+            c[0].z = -len;
+            c[3].z = 0.0f;
+            c[0].y = c[2].y = mag1;
+            c[1].y = mag1 + len;
             c[3].y = mag2;
-            if (fn_800A2598(c, m3, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (fn_800A2598(c, m3, &q.hdr, depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            c[3].z = 0.0f;
-            c[2].z = 0.0f;
-            c[1].z = 0.0f;
-            c[0].z = 0.0f;
-            c[2].x = t->length;
-            c[0].x = -t->length;
+            c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+            len = t->length;
             c[1].x = 0.0f;
+            c[2].x = len;
+            c[0].x = -len;
             c[3].x = 0.0f;
-            if (fn_800A2598(c, m3, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (fn_800A2598(c, m3, &q.hdr, depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
