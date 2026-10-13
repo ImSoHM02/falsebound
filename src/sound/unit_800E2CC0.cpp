@@ -2,6 +2,8 @@
 // Reverb set-up and the timed sound sequences ("jingles": lists of one-shot sounds that start with a probability and a
 // random volume / pan). Written in descending address order (-inline deferred,auto emits functions in reverse source
 // order).
+/* The original unit saw fn_800E0C4C with an int slot (it passes a voice's slot untruncated). */
+#define SND_FADE_INT_SLOT
 #include <sound/driver_internal.h>
 
 /* One reverb preset (0x18 bytes): the fields go to the AXFX reverb at +0x327B0 of the driver state. */
@@ -32,31 +34,94 @@ u16* lbl_8018E270[1] = { lbl_8018E268 };
 
 extern "C" {
 
-// 0x800E2F58: start timed sequence `cmd` (0xFnnn): free the slot of the same key (fading its sounds out) and play the entries
-int fn_800E2F58(int cmd)
+/* Free every running sequence slot with this key; returns whether one was found. */
+static inline int snd_seq_kill(int key)
 {
-    int key;
-    u16 w0;
-    int i;
-    SndSlot08* slot;
-    u16* p;
-    int en;
-    int time;
-    int en2;
-    int hit;
+    int hit = 0;
     int j;
-    int prob;
-    int ok;
+
+    for (j = 0; j < 4; j++) {
+        SndSlotRow* t = SND_ROW(SndSlotRow, j, 8);
+        if (t->s.b == key) {
+            t->s.a = 0;
+            t->s.b = 0;
+            hit = 1;
+        }
+    }
+    return hit;
+}
+
+/* Play sound `slot` of group `group` as a one-shot of a sequence (volume class A, like fn_800E0F68). */
+static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u16 pan)
+{
+    SndState* sd = g_sd;
+    int a;
+    u16 v;
+
+    a = (sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
+    v = fn_800E16C0(sd->group[group].fade[1].cur) * a / 1024;
+    return fn_800E10BC(group, slot, 0x10220000, key, id, v, vol, pan);
+}
+
+/*
+ * Run the entries of a sequence: `p` points at the probability of the first entry. Each entry whose probability hits
+ * plays at once; returns 0 when an entry is not a 0x9nbb sound or fails to play, 1 at the 0xFFFF end.
+ */
+static inline int snd_seq_run(u16* p, int key)
+{
+    u16 prob;
+    u16 w0;
     u16 a;
     u16 b;
     u16 c;
     u16 d;
 
+    prob = *p;
+    p += 1;
+    while (prob != 0xFFFF) {
+        if (fn_800DC190() < prob) {
+            w0 = p[0];
+            a = p[1];
+            b = p[2];
+            c = p[3];
+            d = p[4];
+            p += 5;
+            switch (w0 & 0xF000) {
+            case 0x9000:
+                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, fn_800DC138(a, b), fn_800DC138(c, d)) == 0) {
+                    return 0;
+                }
+                break;
+            default:
+                return 0;
+            }
+        } else {
+            p += 5;
+        }
+        prob = *p;
+        p += 1;
+    }
+    return 1;
+}
+
+// 0x800E2F58: start timed sequence `cmd` (0xFnnn): free the slot of the same key (fading its sounds out) and play the entries
+int fn_800E2F58(int cmd)
+{
+    int i;
+    SndSlot08* slot;
+    u16* p;
+    int key;
+    int en;
+    int time;
+    int en2;
+    int j;
+    int ok;
+
     en = OSDisableInterrupts();
     if ((u16)cmd <= 0xF000) {
         for (i = 0; i < 4; i++) {
-            if (SND_TAIL(SndSlotTail, i, 8)->s.a == 0) {
-                slot = &SND_TAIL(SndSlotTail, i, 8)->s;
+            if (g_sd->f32A08[i].a == 0) {
+                slot = &g_sd->f32A08[i];
                 break;
             }
         }
@@ -66,16 +131,7 @@ int fn_800E2F58(int cmd)
             if (key != 0) {
                 time = p[1];
                 en2 = OSDisableInterrupts();
-                hit = 0;
-                for (j = 0; j < 4; j++) {
-                    SndSlotRow* t = SND_ROW(SndSlotRow, j, 8);
-                    if (t->s.b == key) {
-                        t->s.a = 0;
-                        t->s.b = 0;
-                        hit = 1;
-                    }
-                }
-                if (hit != 0) {
+                if (snd_seq_kill(key) != 0) {
                     for (j = 0; j < 64; j++) {
                         if (g_sd->voice[j].f3C == key) {
                             fn_800E0C4C(g_sd->voice[j].owner, g_sd->voice[j].slot, time, 0, 0x8000);
@@ -86,46 +142,13 @@ int fn_800E2F58(int cmd)
             }
             slot->a = cmd;
             slot->b = key;
-            prob = p[2];
-            p += 3;
-            ok = 1;
-            while ((u16)prob != 0xFFFF) {
-                if (fn_800DC190() < (u16)prob) {
-                    w0 = p[0];
-                    a = p[1];
-                    b = p[2];
-                    c = p[3];
-                    d = p[4];
-                    p += 5;
-                    switch (w0 & 0xF000) {
-                    case 0x9000:
-                        if (fn_800E10BC((w0 >> 8) & 0xF, w0 & 0xFF, 0x10220000, key, w0,
-                                        fn_800E16C0(g_sd->group[(w0 >> 8) & 0xF].fade[1].cur) *
-                                            ((g_sd->volume_a * 0x3FFF) / 127 *
-                                             fn_800E16C0(g_sd->group[(w0 >> 8) & 0xF].fade[0].cur) / 1024) /
-                                            1024,
-                                        fn_800DC138(a, b), fn_800DC138(c, d)) == 0) {
-                            ok = 0;
-                            goto done;
-                        }
-                        break;
-                    default:
-                        ok = 0;
-                        goto done;
-                    }
-                } else {
-                    p += 5;
-                }
-                prob = *p;
-                p += 1;
-            }
+            ok = snd_seq_run(p + 2, key);
         } else {
             ok = 0;
         }
     } else {
         ok = 0;
     }
-done:
     OSRestoreInterrupts(en);
     return ok;
 }
@@ -133,59 +156,17 @@ done:
 // 0x800E2DA4: every 16th frame step the running sequences: start the entries whose probability hits
 int fn_800E2DA4(void)
 {
-    u16 w0;
-    u16* p;
-    int key;
-    u16 b;
     int i;
-    u16 a;
-    int prob;
-    u16 c;
-    u16 d;
-    u32 tick;
+    u16* p;
 
-    tick = g_sd->f32A04 + 1;
-    g_sd->f32A04 = tick;
-    if ((tick & 0xF) != 0) {
+    if ((++g_sd->f32A04 & 0xF) != 0) {
         return 1;
     }
     for (i = 0; i < 4; i++) {
-        if (SND_TAIL(SndSlotTail, i, 8)->s.a == 0) {
-            continue;
+        if (g_sd->f32A08[i].a != 0) {
+            p = lbl_8018E270[g_sd->f32A08[i].a & 0xFFF];
+            snd_seq_run(p + 1, p[0]);
         }
-        p = lbl_8018E270[SND_TAIL(SndSlotTail, i, 8)->s.a & 0xFFF];
-        key = p[0];
-        prob = p[1];
-        p += 2;
-        while ((u16)prob != 0xFFFF) {
-            if (fn_800DC190() < (u16)prob) {
-                w0 = p[0];
-                a = p[1];
-                b = p[2];
-                c = p[3];
-                d = p[4];
-                p += 5;
-                switch (w0 & 0xF000) {
-                case 0x9000:
-                    if (fn_800E10BC((w0 >> 8) & 0xF, w0 & 0xFF, 0x10220000, key, w0,
-                                    fn_800E16C0(g_sd->group[(w0 >> 8) & 0xF].fade[1].cur) *
-                                        ((g_sd->volume_a * 0x3FFF) / 127 *
-                                         fn_800E16C0(g_sd->group[(w0 >> 8) & 0xF].fade[0].cur) / 1024) /
-                                        1024,
-                                    fn_800DC138(a, b), fn_800DC138(c, d)) == 0) {
-                        goto next;
-                    }
-                    break;
-                default:
-                    goto next;
-                }
-            } else {
-                p += 5;
-            }
-            prob = *p;
-            p += 1;
-        }
-    next:;
     }
     return 1;
 }
