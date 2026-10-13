@@ -18,10 +18,13 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
     Mtx m2;
     Mtx m;
     Vec c[4];
-    f32 depth;
+    f32 depth[4];
     Vec d;
     Vec rot;
-    GfxUV uvt[4];
+    GfxUV uv3;
+    GfxUV uv2;
+    GfxUV uv1;
+    GfxUV uv0;
     s32 i;
     s32 j;
     s32 tick;
@@ -78,18 +81,18 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
         if (t->variant != 0) {
             atlas = fx_atlas_tbl;
             fn_8009F7DC(&q.hdr, t->tex, 0, 0, 0, 1, 1);
-            uvt[0].u = atlas.c[t->variant][0];
-            uvt[0].v = atlas.c[t->variant][2];
-            uvt[1].u = atlas.c[t->variant][1];
-            uvt[1].v = atlas.c[t->variant][2];
-            uvt[2].u = atlas.c[t->variant][1];
-            uvt[2].v = atlas.c[t->variant][3];
-            uvt[3].u = atlas.c[t->variant][0];
-            uvt[3].v = atlas.c[t->variant][3];
-            q.v[0].uv = uvt[0];
-            q.v[1].uv = uvt[1];
-            q.v[2].uv = uvt[2];
-            q.v[3].uv = uvt[3];
+            uv0.u = atlas.c[t->variant][0];
+            uv0.v = atlas.c[t->variant][2];
+            uv1.u = atlas.c[t->variant][1];
+            uv1.v = atlas.c[t->variant][2];
+            uv2.u = atlas.c[t->variant][1];
+            uv2.v = atlas.c[t->variant][3];
+            uv3.u = atlas.c[t->variant][0];
+            uv3.v = atlas.c[t->variant][3];
+            q.v[0].uv = uv0;
+            q.v[1].uv = uv1;
+            q.v[2].uv = uv2;
+            q.v[3].uv = uv3;
         } else if (t->flags & 4) {
             fn_8009F7DC(&q.hdr, t->tex, 0, 2, 2, 1, 1);
             q.v[0].uv = fx_tail2_uv2[0];
@@ -159,8 +162,8 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
             c[2].z = t->length;
             c[3].x = 0.0f;
             c[3].y = mag2;
-            if (fn_800A2598(c, m3, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (fn_800A2598(c, m3, &q.hdr, depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             c[3].z = 0.0f;
             c[2].z = 0.0f;
@@ -170,8 +173,8 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
             c[0].x = -t->length;
             c[1].x = 0.0f;
             c[3].x = 0.0f;
-            if (fn_800A2598(c, m3, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (fn_800A2598(c, m3, &q.hdr, depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
