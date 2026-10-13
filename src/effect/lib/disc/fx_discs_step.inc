@@ -15,9 +15,9 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
     Mtx mm;
     Mtx view;
     Mtx cam;
-    Vec c[4];
+    Vec c[5];
     Vec wpos;
-    f32 depth;
+    f32 depth[4];
     s32 i;
     s32 j;
     s32 n;
@@ -159,22 +159,22 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             c[2].y = p1y;
             c[3].x = q1x;
             c[3].y = q1y;
-            if (fn_800A2598(c, mm, &qb.hdr, &depth) != 0) {
+            if (fn_800A2598(c, mm, &qb.hdr, depth) != 0) {
                 if (disc->flags & 0x80) {
                     fn_800A0BE4(&qb.hdr, ot, 1);
                 } else {
-                    fn_800A0BE4(&qb.hdr, ot, (u32)(4.0f * depth));
+                    fn_800A0BE4(&qb.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
             c[0].x = q2x;
             c[0].y = q2y;
             c[1].x = p2x;
             c[1].y = p2y;
-            if (fn_800A2598(c, mm, &qb.hdr, &depth) != 0) {
+            if (fn_800A2598(c, mm, &qb.hdr, depth) != 0) {
                 if (disc->flags & 0x80) {
                     fn_800A0BE4(&qb.hdr, ot, 1);
                 } else {
-                    fn_800A0BE4(&qb.hdr, ot, (u32)(4.0f * depth));
+                    fn_800A0BE4(&qb.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
             c[0].y = 0.0f;
@@ -183,8 +183,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             c[1].y = q2y;
             c[2].x = p2x;
             c[2].y = p2y;
-            if (fn_800A2598(c, mm, &qa.hdr, &depth) != 0) {
-                prio = (u32)(4.0f * depth);
+            if (fn_800A2598(c, mm, &qa.hdr, depth) != 0) {
+                prio = (u32)(4.0f * depth[0]);
                 if (disc->flags & 0x80) {
                     prio = 1;
                 }

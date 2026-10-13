@@ -16,7 +16,7 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
     Mtx turn;
     Mtx mv;
     Vec c[3];
-    f32 depth;
+    f32 depth[3];
     Vec dir;
     Vec rot;
     s32 i;
@@ -86,8 +86,7 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
             x = beam->scale * (f32)(p[0] - p[1]) / 255.0f;
             y = beam->scale * (f32)(p[2] - p[3]) / 255.0f;
             if (beam->flags & 1) {
-                z = beam->scale * (f32)beam->table[idx] / 255.0f;
-                idx += 1;
+                z = beam->scale * (f32)beam->table[idx++] / 255.0f;
             } else {
                 z = beam->scale * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
                 idx += 2;
@@ -114,8 +113,8 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
             c[1].y = mag;
             c[0].y = mag;
             c[2].y = 0.0f;
-            if (fn_800A2598(c, mt, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             c[2].z = 0.0f;
             c[1].z = 0.0f;
@@ -127,8 +126,8 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
             c[1].y = mag;
             c[0].y = mag;
             c[2].x = 0.0f;
-            if (fn_800A2598(c, mt, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

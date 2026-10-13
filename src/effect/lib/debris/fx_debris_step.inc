@@ -19,7 +19,8 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
     Mtx cam;
     Mtx mv;
     Vec c[4];
-    f32 depth;
+    Vec t;
+    f32 depth[4];
     s32 i;
     s32 tick;
     f32 sz;
@@ -64,22 +65,25 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->variant != 0) {
-            GfxUV t[4];
+            GfxUV t3;
+            GfxUV t2;
+            GfxUV t1;
+            GfxUV t0;
 
             fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
             atlas = fx_atlas_tbl;
-            t[0].u = atlas.c[d->variant][0];
-            t[0].v = atlas.c[d->variant][2];
-            t[1].u = atlas.c[d->variant][1];
-            t[1].v = atlas.c[d->variant][2];
-            t[2].u = atlas.c[d->variant][1];
-            t[2].v = atlas.c[d->variant][3];
-            t[3].u = atlas.c[d->variant][0];
-            t[3].v = atlas.c[d->variant][3];
-            q.v[0].uv = t[0];
-            q.v[1].uv = t[1];
-            q.v[2].uv = t[2];
-            q.v[3].uv = t[3];
+            t0.u = atlas.c[d->variant][0];
+            t0.v = atlas.c[d->variant][2];
+            t1.u = atlas.c[d->variant][1];
+            t1.v = atlas.c[d->variant][2];
+            t2.u = atlas.c[d->variant][1];
+            t2.v = atlas.c[d->variant][3];
+            t3.u = atlas.c[d->variant][0];
+            t3.v = atlas.c[d->variant][3];
+            q.v[0].uv = t0;
+            q.v[1].uv = t1;
+            q.v[2].uv = t2;
+            q.v[3].uv = t3;
         } else if (d->flags & 2) {
             fn_8009F7DC(&q.hdr, d->tex, 0, 2, 2, 1, 1);
             q.v[0].uv = fx_debris_uv2[0];
@@ -116,18 +120,17 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         c[3].x = -sz;
         c[3].y = -sz;
         c[3].z = 0.0f;
-        if (fn_800A2598(c, mv, &q.hdr, &depth) == 0) {
+        if (fn_800A2598(c, mv, &q.hdr, depth) == 0) {
             continue;
         }
         switch ((d->flags >> 4) & 3) {
-        case 1: {
-            Vec t = q.v[3].pos;
+        case 1:
+            t = q.v[3].pos;
             q.v[3].pos = q.v[2].pos;
             q.v[2].pos = q.v[1].pos;
             q.v[1].pos = q.v[0].pos;
             q.v[0].pos = t;
             break;
-        }
         case 2: {
             Vec t0 = q.v[0].pos;
             Vec t1 = q.v[1].pos;
@@ -146,7 +149,7 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
             break;
         }
         }
-        fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+        fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
     }
     return 1;
 }

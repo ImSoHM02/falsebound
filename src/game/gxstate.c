@@ -936,9 +936,10 @@ u8* fn_800A0A24(void)
 
 u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 {
+    GfxPrim* dst = (GfxPrim*)cursor;
     u32 size;
     u32 flags = prim->flags;
-    u8* end;
+
     size = prim->tag;
 #ifdef TARGET_PC
     /* PC: 32-bit handle, see port/docs/prim-handles.md. A GfxCmd (type 8, 9) holds host pointers: 0x20 bytes, not the 0x18 of its tag. */
@@ -952,42 +953,40 @@ u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
     if (cursor + size > game_arena_base + 0xC0000) {
         return cursor;
     }
-    end = fn_800A0B60(cursor, (u8*)prim, (size & 0xFE) >> 1);
+    cursor = fn_800A0B60(cursor, (u8*)prim, (size & 0xFE) >> 1);
 #ifdef TARGET_PC
     if ((flags & 0xE) == 8) {
-        ((GfxPrim*)cursor)->tag = size; /* the list walk (fn_800A181C, type 0xA) steps by the stored tag */
+        dst->tag = size; /* the list walk (fn_800A181C, type 0xA) steps by the stored tag */
     }
 #endif
     if (ot != NULL) {
-        {
-            s32 n = 1 << ot->shift;
-            if (flags & 0x20000) {
-                if (prio == 0xFFFFFFFF) {
+        s32 n = 1 << ot->shift;
+        u32 off;
+
+        if (flags & 0x20000) {
+            if (prio == 0xFFFFFFFF) {
                 prio = n - 1;
             } else {
                 prio = n - 2;
             }
-            } else {
-                if (prio == 0xFFFFFFFF) {
+        } else {
+            if (prio == 0xFFFFFFFF) {
                 prio = n - 3;
             } else if (prio > n - 4) {
                 prio = n - 4;
             }
-            }
         }
-        {
-        u32 off = prio * 8 + 4;
+        off = prio * 8 + 4;
 #ifdef TARGET_PC
-            /* PC: 32-bit handle, see port/docs/prim-handles.md */
-            ((GfxPrim*)cursor)->next = *(GfxLink*)((u8*)ot->buckets + off);
-            *(GfxLink*)((u8*)ot->buckets + off) = gfx_link_encode((GfxPrim*)cursor);
+        /* PC: 32-bit handle, see port/docs/prim-handles.md */
+        dst->next = *(GfxLink*)((u8*)ot->buckets + off);
+        *(GfxLink*)((u8*)ot->buckets + off) = gfx_link_encode(dst);
 #else
-            ((GfxPrim*)cursor)->next = *(GfxPrim**)((u8*)ot->buckets + off);
-            *(GfxPrim**)((u8*)ot->buckets + off) = (GfxPrim*)cursor;
+        dst->next = *(GfxPrim**)((u8*)ot->buckets + off);
+        *(GfxPrim**)((u8*)ot->buckets + off) = dst;
 #endif
     }
-    }
-    return end;
+    return cursor;
 }
 
 u8* fn_800A0B60(u8* dst, u8* src, u32 n)

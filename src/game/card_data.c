@@ -411,6 +411,7 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
     int b0;
     int b1;
     int b2;
+    int trait_terrain;
 
     terrain = fn_800A714C();
     if (def == NULL || roster == NULL || out == NULL) {
@@ -438,10 +439,19 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
             case 4:
                 move_kind = 0;
                 break;
+            /*
+             * Kinds 5 and 6 change nothing here; their terrain tests only show up as
+             * leftover branches (case 5: a lone branch, case 6: one compare with 5
+             * whose two targets are the same). Any condition gives that shape, so the
+             * constants other than case 6's first 5 are not recoverable.
+             */
             case 5:
-                continue;
-            case 6:
                 if (terrain == 5) {
+                    continue;
+                }
+                break;
+            case 6:
+                if (terrain == 5 || terrain == 6) {
                     continue;
                 }
                 break;
@@ -452,7 +462,8 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
             case 11:
             case 12:
             case 13:
-                if (terrain != 7 && terrain == t->trait[0].kind - 7) {
+                trait_terrain = t->trait[0].kind - 7;
+                if (terrain != 7 && terrain == trait_terrain) {
                     unk2 -= 10;
                     atk += 500;
                     df += 500;
@@ -1595,7 +1606,6 @@ void fn_800A8280(void)
     int i;
     const UnitSetupMonster* mon;
     int id;
-    int j;
 
     story = fn_800A7218();
     clear = (u8) fn_800A6D1C();
@@ -1612,8 +1622,8 @@ void fn_800A8280(void)
     for (i = 0; i < MARSHAL_SLOTS; i++) {
         fn_800A6AE8(0, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
     }
-    u = lbl_8015B000[story];
-    for (i = 0; i < MARSHAL_SLOTS; i++, u++) {
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        u = &lbl_8015B000[story][i];
         if (u->marshal < MARSHAL_COUNT) {
             for (k = 0; k < ARMY_MONSTERS; k++) {
                 mon = &u->monster[k];
@@ -1624,13 +1634,13 @@ void fn_800A8280(void)
             }
         }
     }
-    for (j = 0; j < MARSHAL_SLOTS; j++) {
-        fn_800A75D8(0, j, 0);
-        fn_800A7228(0, j, MARSHAL_UNDEPLOYED);
+    for (i = 0; i < MARSHAL_SLOTS; i++) {
+        fn_800A75D8(0, i, 0);
+        fn_800A7228(0, i, MARSHAL_UNDEPLOYED);
     }
-    for (j = 0; j < ROSTER_COUNT; j++) {
-        fn_800A6C94(0, j);
-        fn_800A73AC(0, j, ROSTER_UNASSIGNED);
+    for (i = 0; i < ROSTER_COUNT; i++) {
+        fn_800A6C94(0, i);
+        fn_800A73AC(0, i, ROSTER_UNASSIGNED);
     }
     fn_800A6E80();
 }
