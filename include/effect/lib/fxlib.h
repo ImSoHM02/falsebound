@@ -842,6 +842,18 @@ typedef struct FxTube {
     /* 0x44 */ Vec drot;
 } FxTube; /* size 0x50 */
 
+static inline s16 fx_find_free_tube(FxTube* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 /*
  * Pool entry of the zoom-blur effects (0x14 bytes), see src/effect/lib/prim/fx_blur_step.inc: `count` layers of
  * the screen copy drawn round the screen position of the battle model `handle`.
