@@ -574,3 +574,15 @@ b118 fn_121_3B38 fx_swirl2_draw swirl/fx_swirl2_draw.inc
 z162 fn_167_1278 fx_screenglow_step prim/fx_screenglow_step.inc
 z162 fn_167_18D4 fx_beams2_step beam/fx_beams2_step.inc
 z162 fn_167_7E0 fx_shards_step debris/fx_shards_step.inc
+z276 fn_47_5CC fx_orbs64_init orb64/fx_orbs64_init.inc
+z276 fn_47_A90 fx_orbs64_update orb64/fx_orbs64_update.inc
+z276 fn_47_F54 fx_orbs64_place_a orb64/fx_orbs64_place_a.inc
+z276 fn_47_11E8 fx_orbs64_draw_a orb64/fx_orbs64_draw_a.inc
+z276 fn_47_1720 fx_orbs64_place_b orb64/fx_orbs64_place_b.inc
+z276 fn_47_19AC fx_orbs64_draw_b orb64/fx_orbs64_draw_b.inc
+z278 fn_48_5CC fx_orbs64_init orb64/fx_orbs64_init.inc
+z278 fn_48_A90 fx_orbs64_update orb64/fx_orbs64_update.inc
+z278 fn_48_F54 fx_orbs64_place_a orb64/fx_orbs64_place_a.inc
+z278 fn_48_11E8 fx_orbs64_draw_a orb64/fx_orbs64_draw_a.inc
+z278 fn_48_1720 fx_orbs64_place_b orb64/fx_orbs64_place_b.inc
+z278 fn_48_19AC fx_orbs64_draw_b orb64/fx_orbs64_draw_b.inc

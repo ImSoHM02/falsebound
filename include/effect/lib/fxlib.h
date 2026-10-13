@@ -27,6 +27,7 @@
 #include <effect/lib/fxswirl.h>
 #include <effect/lib/fxrite.h>
 #include <effect/lib/fxmesh.h>
+#include <effect/lib/fxorb64.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -1537,6 +1538,14 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
 static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count);
 static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count);
 
+/* orb64 */
+static s32 fx_orbs64_init(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);
+static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);
+static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s);
+static void fx_orbs64_place_b(void* unused, FxOrb64Work* w, FxOrb64Scratch* s);
+static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s);
+static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s);
+
 /* disc */
 static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
@@ -1594,7 +1603,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count);
 /* misc */
 static void fx_wave_pair(void* unused, FxWavePairWork* w, FxWavePairScratch* s);
 static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
-static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s);
+static s32 fx_init_tex23(void* unused, s32 unused2, FxTexInit* s);
 
 /* spline */
 static s32 fx_spline3(FxSpline* sp);
