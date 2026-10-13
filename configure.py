@@ -1029,7 +1029,7 @@ config.libs = [
             Object(Matching, "game/unit_800A2BA8.c"),
             Object(Matching, "game/light.c", cflags=cflags_game_deferred),
             Object(Matching, "game/fog.c"),
-            Object(NonMatching, "game/card_data.c"),
+            Object(Matching, "game/card_data.c"),
             Object(Matching, "game/card_tables.c", cflags=cflags_game_data),
             Object(Matching, "game/effect_module.c"),
             Object(Matching, "game/unit_800A99F4.c"),
