@@ -8,9 +8,11 @@
 #include <effect/lib/fxlib.h>
 
 #include "effect/lib/pool_head_a.inc"
+#include "effect/lib/ring/fx_rings_step.inc" /* not called: the linker strips it; its literals stay in the pool */
 
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0xA0C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1238 */
+#include "effect/lib/tail/fx_tails_step.inc" /* not called: the linker strips it; its uv tables stay in the pool */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x17B0 */
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x1DCC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

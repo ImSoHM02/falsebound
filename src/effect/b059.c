@@ -12,6 +12,7 @@
 #include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0xC2C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1458 */
+#include "effect/lib/tail/fx_tails_step.inc" /* not called: the linker strips it; its uv tables stay in the pool */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x19D0 */
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x1FEC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
