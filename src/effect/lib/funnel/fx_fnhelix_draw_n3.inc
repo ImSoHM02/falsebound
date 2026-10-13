@@ -22,11 +22,10 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
 {
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     f32 zr[2];
     Vec vp;
     Vec pc;
-    Vec tmp;
+    FxProjSlot tmpx;
     Vec cur;
     Vec a;
     Vec b;
@@ -35,6 +34,7 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     f32 wb;
     s32 j;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;
@@ -66,8 +66,8 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
         if (w->n[0] > 0 && w->fade[0] > 0) {
             wa = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
             wb = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
-            fn_800A2768(&s->org[j], host->view, &tmp, &zr[0]);
-            vp = tmp;
+            fn_800A2768(&s->org[j], host->view, &tmpx.pos, &zr[0]);
+            vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 64; k++) {
                 q.q.v[0].color.r = w->cw[0][j];
@@ -86,9 +86,9 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
                 q.q.v[3].color.g = w->cw[4][j];
                 q.q.v[3].color.b = w->cw[5][j];
                 q.q.v[3].color.a = 0;
-                fn_800A2768(&s->pts[j][k], host->view, &tmp, &zr[1]);
-                cur = tmp;
-                b = tmp;
+                fn_800A2768(&s->pts[j][k], host->view, &tmpx.pos, &zr[1]);
+                cur = tmpx.pos;
+                b = tmpx.pos;
                 a = vp;
                 fx_strip_quad(out, a, b, zr, wa, wb);
                 q.q.v[0].pos = out[0];

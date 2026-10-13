@@ -9,16 +9,16 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     f32 zr[2];
     Vec vp;
     Vec pc;
-    Vec tmp;
+    FxProjSlot tmpx;
     Vec cur;
     Vec a;
     Vec b;
     Vec out[4];
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     s32 e;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;
@@ -48,8 +48,8 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     fn_8009FB34(&q.q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         if (w->n16[e] > 0 && w->n16[e] < 0x4000) {
-            fn_800A2768(&w->pos5d0[e], host->view, &tmp, &zr[0]);
-            vp = tmp;
+            fn_800A2768(&w->pos5d0[e], host->view, &tmpx.pos, &zr[0]);
+            vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 32; k++) {
                 q.q.v[0].color.r = w->hela_r[e];
@@ -68,9 +68,9 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
                 q.q.v[3].color.g = w->helb_g[e];
                 q.q.v[3].color.b = w->helb_b[e];
                 q.q.v[3].color.a = 0;
-                fn_800A2768(&s->helix[e][k], host->view, &tmp, &zr[1]);
-                cur = tmp;
-                b = tmp;
+                fn_800A2768(&s->helix[e][k], host->view, &tmpx.pos, &zr[1]);
+                cur = tmpx.pos;
+                b = tmpx.pos;
                 a = vp;
                 fx_strip_quad(out, a, b, zr, w->wa16[e], w->wb16[e]);
                 q.q.v[0].pos = out[0];

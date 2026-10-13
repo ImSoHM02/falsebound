@@ -33,24 +33,24 @@ static void fx_lattice5_draw_r2(FxWaveHost230_fxlattice5drawr2* host, FxLat5Draw
 {
     FxQuadCP q;
     GfxPrim dead;
-    GfxOT* ot;
-    Vec vp;
+    FxProjSlot vpx;
     f32 depth;
     s32 i;
     s32 m;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;
-    dead.count_m1 = 0;
     dead.tag = 0x28;
+    dead.count_m1 = 0;
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     fn_8009FAD4(&dead, 1);
     q.hdr.flags = 0x86;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
@@ -59,7 +59,7 @@ static void fx_lattice5_draw_r2(FxWaveHost230_fxlattice5drawr2* host, FxLat5Draw
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 6; i++) {
         if (w->prog[i] > 0) {
-            fn_800A2768(&s->org[i], host->view, &vp, &depth);
+            fn_800A2768(&s->org[i], host->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->c4[i];
@@ -96,21 +96,21 @@ static void fx_lattice5_draw_r2(FxWaveHost230_fxlattice5drawr2* host, FxLat5Draw
                     q.v[3].color.b = w->c6[i];
                     q.v[3].color.a = 0;
                 }
-            }
-            for (k = 0; k < 24; k++) {
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
-                q.v[0].pos.x += s->sin_tab[i][0][k];
-                q.v[0].pos.y += s->cos_tab[i][0][k];
-                q.v[1].pos.x += s->sin_tab[i][0][k + 1];
-                q.v[1].pos.y += s->cos_tab[i][0][k + 1];
-                q.v[2].pos.x += s->sin_tab[i][1][k + 1];
-                q.v[2].pos.y += s->cos_tab[i][1][k + 1];
-                q.v[3].pos.x += s->sin_tab[i][1][k];
-                q.v[3].pos.y += s->cos_tab[i][1][k];
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+                for (k = 0; k < 24; k++) {
+                    q.v[0].pos = vpx.pos;
+                    q.v[1].pos = vpx.pos;
+                    q.v[2].pos = vpx.pos;
+                    q.v[3].pos = vpx.pos;
+                    q.v[0].pos.x += s->sin_tab[i][m][k];
+                    q.v[0].pos.y += s->cos_tab[i][m][k];
+                    q.v[1].pos.x += s->sin_tab[i][m][k + 1];
+                    q.v[1].pos.y += s->cos_tab[i][m][k + 1];
+                    q.v[2].pos.x += s->sin_tab[i][m + 1][k + 1];
+                    q.v[2].pos.y += s->cos_tab[i][m + 1][k + 1];
+                    q.v[3].pos.x += s->sin_tab[i][m + 1][k];
+                    q.v[3].pos.y += s->cos_tab[i][m + 1][k];
+                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+                }
             }
         }
     }

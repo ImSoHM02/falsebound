@@ -13,29 +13,29 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     Vec pa;
     Vec pb;
     f32 dp[2];
-    Vec tmp;
+    FxProjSlot tmpx;
     FxQuadCP q;
     GfxPrim dead;
-    GfxOT* ot;
     Vec* pts;
     s32 e;
     s32 m;
     s32 k;
     s32 n;
+    GfxOT* ot;
     u8 r0, g0, b0, r1, g1, b1;
     u8 x1, x2, x3, x4;
 
     ot = fn_800A1998();
     dead.flags = 0;
-    dead.count_m1 = 0;
     dead.tag = 0x28;
+    dead.count_m1 = 0;
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     fn_8009FAD4(&dead, 1);
     q.hdr.flags = 0x86;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
@@ -51,8 +51,8 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
         b1 = w->col1.b;
         pts = &s->rec[e].v34;
         for (k = 0; k <= 16; k++) {
-            fn_800A2768(&pts[k], host->view, &tmp, &depth[e][k]);
-            pts[k] = tmp;
+            fn_800A2768(&pts[k], host->view, &tmpx.pos, &depth[e][k]);
+            pts[k] = tmpx.pos;
         }
         for (m = 0; m < 4; m++) {
             for (k = 0; k < 16; k++) {

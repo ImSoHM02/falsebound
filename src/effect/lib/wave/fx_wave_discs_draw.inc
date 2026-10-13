@@ -8,13 +8,13 @@
 static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s)
 {
     f32 depth;
-    Vec vp;
+    FxProjSlot vpx;
     FxQuadCP q;
     GfxPrim dead;
-    GfxOT* ot;
     s32 e;
     s32 m;
     s32 i;
+    GfxOT* ot;
     s32 bias;
 
     ot = fn_800A1998();
@@ -26,8 +26,8 @@ static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s
     dead.next = NULL;
     fn_8009FAD4(&dead, 1);
     q.hdr.flags = 0x86;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
@@ -36,7 +36,7 @@ static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s
     fn_8009FB34(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         if (w->life16[e] > 0 && w->prog16[e] < 0x4000) {
-            fn_800A2768(&w->v268[e], host->view, &vp, &depth);
+            fn_800A2768(&w->v268[e], host->view, &vpx.pos, &depth);
             if (e == 0) {
                 bias = 0;
             } else {
@@ -61,10 +61,10 @@ static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s
                     q.v[3].color.b = q.v[1].color.b;
                     q.v[3].color.a = q.v[1].color.a;
                     for (i = 0; i < 16; i += 2) {
-                        q.v[1].pos = vp;
-                        q.v[2].pos = vp;
-                        q.v[3].pos = vp;
-                        q.v[0].pos = vp;
+                        q.v[0].pos = vpx.pos;
+                        q.v[1].pos = vpx.pos;
+                        q.v[2].pos = vpx.pos;
+                        q.v[3].pos = vpx.pos;
                         q.v[1].pos.x += s->sin16[e][0][i];
                         q.v[1].pos.y += s->cos16[e][0][i];
                         q.v[2].pos.x += s->sin16[e][0][i + 1];
@@ -91,10 +91,10 @@ static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s
                     q.v[3].color.b = q.v[2].color.b;
                     q.v[3].color.a = q.v[2].color.a;
                     for (i = 0; i < 16; i++) {
-                        q.v[0].pos = vp;
-                        q.v[1].pos = vp;
-                        q.v[2].pos = vp;
-                        q.v[3].pos = vp;
+                        q.v[0].pos = vpx.pos;
+                        q.v[1].pos = vpx.pos;
+                        q.v[2].pos = vpx.pos;
+                        q.v[3].pos = vpx.pos;
                         q.v[0].pos.x += s->sin16[e][0][i];
                         q.v[0].pos.y += s->cos16[e][0][i];
                         q.v[1].pos.x += s->sin16[e][0][i + 1];

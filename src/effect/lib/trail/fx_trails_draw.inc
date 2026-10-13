@@ -47,15 +47,15 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
 
     ot = fn_800A1998();
     p0.flags = 0;
-    p0.count_m1 = 0;
     p0.tag = 0x28;
+    p0.count_m1 = 0;
     p0.tex_layers = 0;
     p0.vtx_prog = 0x9B;
     p0.next = NULL;
     fn_8009FAD4(&p0, 1);
     q.hdr.flags = 0x886;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x78;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.hdr.next = NULL;

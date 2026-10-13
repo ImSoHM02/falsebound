@@ -114,15 +114,15 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
                 q.v[0].pos = vp2;
+                q.v[1].pos = vp2;
+                q.v[2].pos = vp2;
+                q.v[3].pos = vp2;
                 q.v[0].pos.x = q.v[0].pos.x + su;
                 q.v[0].pos.y = q.v[0].pos.y + sv;
-                q.v[1].pos = vp2;
                 q.v[1].pos.x = q.v[1].pos.x - sv;
                 q.v[1].pos.y = q.v[1].pos.y + su;
-                q.v[2].pos = vp2;
                 q.v[2].pos.x = q.v[2].pos.x - su;
                 q.v[2].pos.y = q.v[2].pos.y - sv;
-                q.v[3].pos = vp2;
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - s->size[g][j])));

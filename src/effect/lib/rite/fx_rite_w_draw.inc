@@ -7,11 +7,10 @@ static void fx_rite_w_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
 {
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     f32 zr[2];
     Vec vp;
     Vec pc;
-    Vec tmp;
+    FxProjSlot tmpx;
     Vec cur;
     Vec a;
     Vec b;
@@ -20,6 +19,7 @@ static void fx_rite_w_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     f32 wb;
     s32 i;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     q.q.hdr.flags = 0x886;
@@ -51,8 +51,8 @@ static void fx_rite_w_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
         if (s->live_w[i] != 0) {
             wa = w->wa_w[i];
             wb = w->wb_w[i];
-            fn_800A2768(&s->org_w[i], host->view, &tmp, &zr[0]);
-            vp = tmp;
+            fn_800A2768(&s->org_w[i], host->view, &tmpx.pos, &zr[0]);
+            vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 64; k++) {
                 q.q.v[0].color.r = w->cw[0][i];
@@ -71,9 +71,9 @@ static void fx_rite_w_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
                 q.q.v[3].color.g = w->cw[4][i];
                 q.q.v[3].color.b = w->cw[5][i];
                 q.q.v[3].color.a = 0;
-                fn_800A2768(&s->helix_w[i][k], host->view, &tmp, &zr[1]);
-                cur = tmp;
-                b = tmp;
+                fn_800A2768(&s->helix_w[i][k], host->view, &tmpx.pos, &zr[1]);
+                cur = tmpx.pos;
+                b = tmpx.pos;
                 a = vp;
                 fx_strip_quad(out, a, b, zr, wa, wb);
                 q.q.v[0].pos = out[0];

@@ -35,7 +35,7 @@ static void fx_pairs128_draw_r3(FxWaveHost230* host, FxPairs128DrawWork_fxpairs1
     GfxOT* ot;
     f32 zr[2];
     Vec pc;
-    Vec tmp;
+    FxProjSlot tmpx;
     Vec cur;
     Vec out[4];
     f32 u0;
@@ -92,10 +92,10 @@ static void fx_pairs128_draw_r3(FxWaveHost230* host, FxPairs128DrawWork_fxpairs1
             q.q.v[3].color.g = w->col[1];
             q.q.v[3].color.b = w->col[2];
             q.q.v[3].color.a = 0;
-            fn_800A2768(&s->pts[i][0], host->view, &tmp, &zr[0]);
-            pc = tmp;
-            fn_800A2768(&s->pts[i][1], host->view, &tmp, &zr[1]);
-            cur = tmp;
+            fn_800A2768(&s->pts[i][0], host->view, &tmpx.pos, &zr[0]);
+            pc = tmpx.pos;
+            fn_800A2768(&s->pts[i][1], host->view, &tmpx.pos, &zr[1]);
+            cur = tmpx.pos;
             fx_strip_quad(out, pc, cur, zr, s->size[i], 0.7f * s->size[i]);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];

@@ -13,7 +13,7 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
     f32 tx[2][17];
     f32 ty[2][17];
     FxQuadCP q;
-    Vec vp;
+    FxProjSlot vpx;
     struct {
         GfxPrim hdr;
         u32 pad;
@@ -33,15 +33,15 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
     n = w->count;
     ot = fn_800A1998();
     p2.hdr.flags = 0;
-    p2.hdr.count_m1 = 0;
     p2.hdr.tag = 0x28;
+    p2.hdr.count_m1 = 0;
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
     fn_8009FAD4(&p2.hdr, 1);
     q.hdr.flags = 0x86;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
@@ -64,7 +64,7 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                         ty[k][m] = s->size[i][j][k] * fn_800A99F4(ang + 0x4000);
                     }
                 }
-                fn_800A2768(&s->pts[i][j], view3d->view, &vp, &depth);
+                fn_800A2768(&s->pts[i][j], view3d->view, &vpx.pos, &depth);
                 for (k = 0; k < 2; k++) {
                     if (k == 0) {
                         wd = 4.0f;
@@ -79,10 +79,10 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                         q.v[2].color = q.v[1].color;
                         q.v[3].color = q.v[1].color;
                         for (m = 0; m < 16; m += 2) {
-                            q.v[0].pos = vp;
-                            q.v[1].pos = vp;
-                            q.v[2].pos = vp;
-                            q.v[3].pos = vp;
+                            q.v[0].pos = vpx.pos;
+                            q.v[1].pos = vpx.pos;
+                            q.v[2].pos = vpx.pos;
+                            q.v[3].pos = vpx.pos;
                             q.v[1].pos.x = q.v[1].pos.x + tx[0][m];
                             q.v[1].pos.y = q.v[1].pos.y + ty[0][m];
                             q.v[2].pos.x = q.v[2].pos.x + tx[0][m + 1];
@@ -104,10 +104,10 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                         q.v[2].color.a = s->col[i][j][2];
                         q.v[3].color = q.v[2].color;
                         for (m = 0; m < 16; m++) {
-                            q.v[0].pos = vp;
-                            q.v[1].pos = vp;
-                            q.v[2].pos = vp;
-                            q.v[3].pos = vp;
+                            q.v[0].pos = vpx.pos;
+                            q.v[1].pos = vpx.pos;
+                            q.v[2].pos = vpx.pos;
+                            q.v[3].pos = vpx.pos;
                             q.v[0].pos.x = q.v[0].pos.x + tx[0][m];
                             q.v[0].pos.y = q.v[0].pos.y + ty[0][m];
                             q.v[1].pos.x = q.v[1].pos.x + tx[0][m + 1];

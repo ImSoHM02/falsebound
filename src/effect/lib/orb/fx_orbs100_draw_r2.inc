@@ -32,7 +32,7 @@ static void fx_orbs100_draw_r2(FxOrbView* view3d, FxOrbs100Work_fxorbs100drawr2*
         GfxPrim hdr;
         u8 pad[0x18];
     } p2;
-    Vec vp;
+    FxProjSlot vpx;
     Vec vp2;
     f32 depth;
     s32 i;
@@ -84,8 +84,8 @@ static void fx_orbs100_draw_r2(FxOrbView* view3d, FxOrbs100Work_fxorbs100drawr2*
             q.color.a = s->alpha[i];
             for (j = 0; j < 8; j++) {
                 a = (j % 3) * 0x850 + (idx * 0x1850 + base);
-                fn_800A2768(&s->pos[i][j], view3d->view, &vp, &depth);
-                vp2 = vp;
+                fn_800A2768(&s->pos[i][j], view3d->view, &vpx.pos, &depth);
+                vp2 = vpx.pos;
                 sz = s->size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
