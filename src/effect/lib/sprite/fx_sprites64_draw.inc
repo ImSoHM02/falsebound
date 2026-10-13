@@ -7,18 +7,18 @@
 static void fx_sprites64_draw(FxWaveHost230* host, FxSprites64Work* w, FxSprites64Scratch* s)
 {
     FxQuad1C q;
+    f32 sn;
     FxQuad1C q2;
-    Vec tmp;
+    FxProjSlot tmpx;
     GfxPrim dead;
+    s32 i;
     Vec c;
     f32 zr;
     GfxOT* ot;
     f32 sz;
-    f32 sn;
     f32 cs;
-    s32 i;
-    s32 seed;
     s32 t;
+    s32 seed;
 
     ot = fn_800A1998();
     q.hdr.flags = 0x806;
@@ -64,16 +64,16 @@ static void fx_sprites64_draw(FxWaveHost230* host, FxSprites64Work* w, FxSprites
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     fn_8009FAD4(&dead, 1);
-    seed = 0;
     for (i = 0; i < 64; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             q.color.r = w->col[0];
             q.color.g = w->col[1];
             q.color.b = w->col[2];
             q.color.a = s->alpha[i];
+            seed = i * 0x6580;
             t = seed + (i % 5) * 0x6983;
-            fn_800A2768(&s->pts[i], host->view, &tmp, &zr);
-            c = tmp;
+            fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
+            c = tmpx.pos;
             sz = s->size[i];
             sn = sz * fn_800A99F4(t - 0x2000);
             cs = sz * fn_800A99F4(t + 0x2000);
@@ -91,6 +91,5 @@ static void fx_sprites64_draw(FxWaveHost230* host, FxSprites64Work* w, FxSprites
             q.v[3].pos.y -= sn;
             fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr));
         }
-        seed += 0x6580;
     }
 }

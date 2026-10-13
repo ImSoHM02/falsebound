@@ -373,9 +373,24 @@ shell count, an extra call).
   `depth`; and their locals are `s16` where the base has `s32`: six `extsh`, size 0x590 exactly with `tsu, tsv, a, b, c, e` as `s16`).
 - **A struct that ends before a documented field is a bug in the type, not in the code**: `FxStreams80Scratch` had `alpha` right
   after `pts` and compiled to `0x4698` instead of `0x4F58` (a `live[80][7]` table sits between); only `equiv_check` showed it.
-- **Prims set up with a hole**: in every draw of the b001/b012/b164 families the original keeps 8 unknown bytes between the
-  prim `q` and the projected point `vp` on the stack (frame 0x10 to 0x20 bigger than ours); an unused local does not reproduce it
-  (it is optimised away). Not solved; the instruction stream is otherwise close.
+- **Prims set up with a hole -- solved 2026-10-13 (`FxProjSlot`).** The projected point is not a bare `Vec` on the stack: the original has 4 bytes
+  before it and 4 more (plus alignment) after it, 0x14 bytes in all, and keeps the address of the point in a callee-saved register across the
+  loop, reading the copy `vp2 = vp` through that register. `typedef struct FxProjSlot { f32 pre; Vec pos; f32 post; }` (`fxlib.h`; call
+  `fn_800A2768(..., &slot.pos, ...)`, copy `vp2 = slot.pos`) gives all three at once: the frame, the `addi rN, r1, off` hoisted before the loop and the
+  loads through `rN`. `fx_sprites64_draw` 161 -> 22 differing words, `fx_grid24_draw` 260 -> 161, and on trial (not applied, not mine) `fx_orbs_draw_a`
+  142 -> 66 and `fx_orbs_draw` 196 -> 190 (masked). Every draw that calls `fn_800A2768` with a local `Vec` (about 40 bodies in `funnel/`, `orb/`, `trail/`, ...)
+  should try it. The meaning of the two floats is unknown (the shape of a 20-byte record that has a Vec in the middle).
+- **Counters that the original derives from the loop index are induction variables, and their registers come in the order of first use.** A
+  user counter updated in the loop (`c += 0x865;`) is a plain variable and gets a register below all pointer induction variables; the original's
+  `fn_800A99F4(i * 0x865)` (or a variable assigned `a = i * K;` at the top of the loop body) is strength-reduced like an array pointer and takes its
+  place among them in the order of first use in the body (prog, c1, c3, c4, start, pts, c5, size in `fx_motes64_place`). Tell-tale: the target
+  has the loop-end increments of several counters next to the array-pointer increments, and the counters are numbered between pointer registers.
+  Placement matters: `g = j * K;` before the first use that creates the pointers' order, not at the top. `+ 0x4000` stays a plain `addi` of the
+  variable only if the product is assigned to a variable (`g + 0x4000`); writing `j * K + 0x4000` inline makes a second induction variable.
+- **Pool-masked exact is not objdiff exact in a module that is not complete.** The two or one remaining words of `fx_motes64_place` /
+  `fx_grid24_place` are `lfs` displacements into `.rodata`: the module's own pool (the `_unresolved` and `fx_grid_init_pN` constants before them)
+  differs, so these bodies stay at 99.99 percent until the module's `_unresolved`, `fx_grid_init_pN` and `fx_dual128_init_pN` match too.
+  `modcmp.py MODULE @FUNC -m` (hunks cover 2 words = only the pool anchor) is the test to use for a shared body.
 - **A loop of 8 or more `u32`-counted copies needs an unsigned counter** (again, `fx_grid_step`): with `s32` the compiler adds an
   entry guard. Declaration order of the locals (`permdecl3.py`, all permutations of a block) took `fx_motes128f_place` from 46 to 9
   differing words and `fx_chain_place` from 18 to 7.
@@ -728,11 +743,15 @@ rose, none dropped (`run8/fuzzcmp.py`); `equiv_check` WARN total 144 -> 141 (the
 | `fx_rite_u_place` | 5 | 99.5 -> 100.0 | yes | 3 / about 4 min | division alone made the registers worse (17 words); the row height as a loop temp `y = h * (f32)j / 8.0f;` before the k loop gives the original allocation |
 | `fx_quad_screen_uv2` | 10 | 98.8 -> 100.0 | yes | 3 / about 3 min | `/ 4.0f` for the centroid, and the last clamp written `} else if (1.0f < v)` like the other seven (it was a separate `if`, which kept a reload and a `blr` in the wrong place) |
 | `fx_grid9_place` | 5 | 99.6, unchanged | no | 3 / about 2 min | same shape as `fx_rite_u_place` but the allocation (f26-f29) stays off with division, temp or `*=` |
-| `fx_pairs128_place`, `fx_motes64_place`, `fx_motes128_place`, `fx_bounce_step`, `fx_sprites_step`, `fx_trails_draw` | 4 to 53 | unchanged | no | 1 each | division form changes at most 4 words; the differences are scheduling, register allocation or frame layout |
+| `fx_pairs128_place`, `fx_motes128_place`, `fx_bounce_step`, `fx_sprites_step`, `fx_trails_draw` | 4 to 53 | unchanged | no | 1 each | division form changes at most 4 words; the differences are scheduling, register allocation or frame layout |
 | `fx_discs_step` (2026-10-13) | 72 | 96.0 -> 99.6 | no | about 10 / 60 min | 270 -> 8 differing words plus the frame (0x2C0 against 0x2E0): `width / 2.0f`; the previous-point copies interleaved (`q0 = p0` before the angle, `q1 = p1` after `p0`, `q2 = p2` after `p1`; the scheduler cannot move them over the `cos`/`sin` calls); the float locals declared `p0x..p2y, q0x..q2y, ang, rate` (FPR order follows the declaration order: the original has `rate` in f14 and `ang` in f15); header `tag` before `count_m1`; the `qb` alpha chain written `v[2] = v[3] = ...` (rightmost stored first); the triangle clears only `c[0]` (no dead `c[1].y = 0`). **Behaviour fix:** the flicker test is `((rand() >> 4) & 0xFF) > 0xD0` (ours had `>> 12`; `equiv_check` did not flag the shift). Left: two 12-byte stack holes (see "Stack holes" below) and `n` in r31 instead of r27 (declaration orders, `int`, ternary and reuse of `tick`/`age` did not move it) |
 | `fx_beams_step` (2026-10-13) | 60 | 92.0 -> 92.1 | no | about 6 / 25 min | declaration order `q, mt, view, turn, mv, c, depth, dir, rot` gives the original's object order (the frame was already 0x1D0); header `tag` before `count_m1`. Left: an 8-byte hole between `c` and `depth`, the `u8 idx` updates (the original adds 4 at once, `addi r28,r28,4` before the loads, then 1 or 2; ours folds them into +5/+6), register numbers (`len` r31, `idx` r28, `m` r27 in the original) and the int-to-float temp order |
 | `fx_debris_step` (2026-10-13) | 50 | 88.1 -> 92.4 | no | 3 / 15 min | `FxAtlas atlas;` declared first (it is the top object of the original frame) and assigned after `fn_8009F7DC` (the original calls first, then copies the atlas); `vel.y + accel` and `pos.x + vel.x` operand order. Left: the original saves r26-r31 (ours r24-r31: ours hoists `&fx_debris_uv2[1]`/`&fx_debris_uv1[1]` into r30/r29, the original addresses every uv word from the pool anchor), the atlas row through a pointer (`add r10; lfs 0(r10)` against our `lfsx`), the switch temps' slots (case 1's temp above `depth`, cases 2/3 below, 12-byte hole) |
 | `fx_tails2_step` (2026-10-13) | 16 | 84.9 -> 85.0 | no | 1 / 2 min | header `tag` before `count_m1` only; frame 0x380 against the original's 0x370, not analysed further |
+| `fx_motes64_place` (grid family, 2026-10-13) | 7 | 95.2 -> 99.99 | masked exact (2 pool-displacement words) | 3 variant sweeps / about 25 min | the five angle counters (`c1`, `c3`, `c4`, `c5`) are products of the loop index (`fn_800A99F4(i * 0x3358)`, `i * 0x865`, `i * 0x865 + 0x4000`, `i * 0x7500`), `ra` is inline (`rad = f(c) * (kA * (1 - f(q)))`), `Vec d` declared before `Vec off`, `rb` before `half` |
+| `fx_grid24_place` (2026-10-13) | 7 | 89.7 -> 99.99 | masked exact (1 pool word) | 5 sweeps / about 30 min | `a = i * 0x14E13; b = i * 0x7865;` at the top of the row loop and `g = j * 0x14E13;` right before `rr = (g_r * q) / 16384.0f` (its position decides the induction-variable order), the `y` product of both position blocks through a float temp (`v = my * f(...)` before the three stores), `s32 p, j, i` declaration order |
+| `fx_sprites64_draw` (2026-10-13) | 7 | 94.1 -> 96.3 (20-21 words left) | no | 3 sweeps / about 20 min | `FxProjSlot` (see below), `seed = i * 0x6580` in the loop, declaration order (`f32 sn` first); what is left is the schedule of the four colour byte loads/stores |
+| `fx_grid24_draw` (2026-10-13) | 7 | 81.6 -> 83.1 (161 words left, 0x4B4 against 0x4B8) | no | 4 sweeps / about 25 min | `FxProjSlot`, `acc = i * 0x6580` in the loops; the register numbering of `a`, the projected-point pointer and `s` is still off, and the second loop's setup is one instruction short |
 
 Instances: 48 from the two orb bodies (24 modules each) plus one more function that reached 100 percent through the atlas change. Per exact body about 10-20 minutes and
 3-4 compiles per idea once the cause is known; finding the cause took most of the time.

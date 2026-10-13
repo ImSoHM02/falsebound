@@ -8,15 +8,15 @@
  */
 static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s)
 {
+    s32 acc;
     GfxOT* ot;
     FxQuad1C q;
-    Vec vp;
+    FxProjSlot vpx;
     GfxPrim p2;
     Vec vp2;
     f32 depth;
     s32 i;
     s32 j;
-    s32 acc;
     s32 a;
     f32 sz;
     f32 su;
@@ -48,16 +48,16 @@ static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s)
     q.v[3].uv.v = 1.0f;
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    acc = 0;
     for (i = 0; i < 24; i++) {
         if (w->row_prog[i] > 0) {
             q.color.r = w->row_color[0];
             q.color.g = w->row_color[1];
             q.color.b = w->row_color[2];
             q.color.a = s->row_alpha[i];
+            acc = i * 0x6580;
             a = acc + (i % 5) * 0x6983;
-            fn_800A2768(&s->row_pos[i], view3d->view, &vp, &depth);
-            vp2 = vp;
+            fn_800A2768(&s->row_pos[i], view3d->view, &vpx.pos, &depth);
+            vp2 = vpx.pos;
             sz = s->row_y[i];
             su = sz * fn_800A99F4(a - 0x2000);
             sv = sz * fn_800A99F4(a + 0x2000);
@@ -75,10 +75,9 @@ static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s)
             q.v[3].pos.y = q.v[3].pos.y - su;
             fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
         }
-        acc += 0x6580;
     }
-    acc = 0;
     for (i = 0; i < 24; i++) {
+        acc = i * 0x6580;
         a = acc + (i % 5) * 0x6983;
         for (j = 0; j < 16; j++) {
             if (w->prog_b[i][j] > 0 && w->prog_b[i][j] < 0x4000) {
@@ -86,8 +85,8 @@ static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s)
                 q.color.g = w->g_color[1];
                 q.color.b = w->g_color[2];
                 q.color.a = s->alpha[i][j];
-                fn_800A2768(&s->pos[i][j], view3d->view, &vp, &depth);
-                vp2 = vp;
+                fn_800A2768(&s->pos[i][j], view3d->view, &vpx.pos, &depth);
+                vp2 = vpx.pos;
                 sz = s->y[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
@@ -106,6 +105,5 @@ static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s)
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
-        acc += 0x6580;
     }
 }
