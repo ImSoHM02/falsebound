@@ -61,9 +61,9 @@ int fn_800D380C(void)
 void fn_800D3834(void)
 {
     SaveCtx* ctx = fn_8002B7EC();
-    u32 anim = (fn_8009D960() / 10) % 3;
     int msg = ctx->shown_message;
-    int count;
+    u32 anim = (fn_8009D960() / 10) % 3;
+    s32 count;
     int arrow = 0;
     u16 buf[0x12C];
     f32 text_w;

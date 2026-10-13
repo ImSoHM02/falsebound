@@ -1041,7 +1041,7 @@ config.libs = [
             Object(NonMatching, "game/thp.c", cflags=cflags_game_off_deferred),
             Object(NonMatching, "game/unit_800CCF1C.c", cflags=cflags_game_off_deferred),
             Object(NonMatching, "game/unit_800CFFBC.c", cflags=cflags_game_off_deferred),
-            Object(NonMatching, "game/save.c"),
+            Object(Matching, "game/save.c"),
         ],
     ),
     # Konami sound driver (region F, 0x800DAF34-0x800E3264). See docs/sound-splits.md
