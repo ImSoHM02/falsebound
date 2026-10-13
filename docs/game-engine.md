@@ -914,6 +914,21 @@ templates are created at parse time (reverse function order under `deferred`). A
 one section already defined in the unit gets one `lis/addi` anchor and displacements; otherwise each object is addressed by its own
 symbol. `extern const` lets loads move, and a `const` table used before its definition lands in `.data`.
 
+Float literals are pooled when a function is compiled (literals of dead branches and of uncalled `static inline` helpers create
+nothing), but the initialiser template of a local aggregate is created when its declaration is parsed, even if the local is never
+used and gets no code. The effect modules' `.rodata` shows both: every module of the pool-prefix family (157 of 233) ends its pool
+with an unused 0x1C-byte template block (`GXColor {0, 0xFF, 0, 0xFF}`, `Vec {0, 0, 0}`, `Vec {0, 0.1, 0}`) right before
+`_unresolved`'s own literals, which is three unused initialised locals at the top of `_unresolved`; and in the swirl family the
+module's own start-state function was compiled after `_unresolved` (its new literals end the pool), while a fixed run of start-value
+literals right after the common prefix comes from the family's library default start state, which nothing calls (stripped). So the
+original module sources defined their own tuned start state at the bottom, after the entry points, next to an unused library
+default. A function placed in `.text` right after `_unresolved` is a sign of this.
+
+MWCC keeps the source operand order of a comparison against a constant that needs a register (`0xFFFF <= w->stage` gives
+`cmpw rK, rX; bgt`, `w->stage >= 0xFFFF` gives `cmpw rX, rK; blt`). A running angle that the original wrote as an index product
+(`a = i * K`, `j * K1 + k * K2`) is strength-reduced into an induction variable created before the loop's pointer variables (high
+callee-saved register), unlike a hand-written accumulator (`a += K`). `0.0f + x` is folded unless the zero is a variable.
+
 `.bss` order: uninitialised globals come in reverse order of definition (statics: first use, including uses in stripped functions),
 `= 0` scalars first, and `= {0}` arrays go to `.data`.
 
