@@ -56,6 +56,7 @@ s32 _unresolved(B167Work* w, s32 cmd)
     static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
     static const GXColor c_debris = { 0xC0, 0x10, 0x20, 0x80 };
     static const GXColor c_light = { 0xFF, 0x20, 0x60, 0xFF };
+    s8 dly;
     GfxOT* ot;
     Vec pt[2];
     Vec tv;
@@ -68,7 +69,6 @@ s32 _unresolved(B167Work* w, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    s8 dly;
     u8 ddly;
     s32 lf;
     u8* np;

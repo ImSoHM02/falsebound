@@ -276,7 +276,7 @@ static inline s16 fx_find_free_sprite(FxSprite* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -288,7 +288,7 @@ static inline s16 fx_find_free_ring(FxRing* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -488,7 +488,7 @@ static inline s16 fx_find_free_flip(FxFlip* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -524,7 +524,7 @@ static inline s16 fx_find_free_streak(FxStreak* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -606,7 +606,7 @@ static inline s16 fx_find_free_cbolt(FxCBolt* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -618,7 +618,7 @@ static inline s16 fx_find_free_vbolt(FxVBolt* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -759,7 +759,7 @@ static inline s16 fx_find_free_hist(FxHist* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -791,7 +791,7 @@ static inline s16 fx_find_free_ribbon2(FxRibbon2* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -927,7 +927,7 @@ static inline s16 fx_find_free_tube(FxTube* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1004,7 +1004,7 @@ static inline s16 fx_find_free_bounce(FxBounce* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1037,7 +1037,7 @@ static inline s16 fx_find_free_loop(FxLoop* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1049,7 +1049,7 @@ static inline s16 fx_find_free_twist(FxTwist* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1106,7 +1106,7 @@ static inline s16 fx_find_free_coil(FxCoil* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1140,7 +1140,7 @@ static inline s16 fx_find_free_kite(FxKite* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1184,7 +1184,7 @@ static inline s16 fx_find_free_spinquad(FxSpinQuad* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1196,7 +1196,7 @@ static inline s16 fx_find_free_halo(FxHalo* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1208,7 +1208,7 @@ static inline s16 fx_find_free_disc(FxDisc* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1220,7 +1220,7 @@ static inline s16 fx_find_free_bolt(FxBolt* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1267,7 +1267,7 @@ static inline s16 fx_find_free_tail2(FxTail2* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1279,7 +1279,7 @@ static inline s16 fx_find_free_beam(FxBeam* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1291,7 +1291,7 @@ static inline s16 fx_find_free_tail(FxTail* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1303,7 +1303,7 @@ static inline s16 fx_find_free_strip(FxStrip* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1315,7 +1315,7 @@ static inline s16 fx_find_free_debris(FxDebris* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1327,7 +1327,7 @@ static inline s16 fx_find_free_mote(FxMote* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
