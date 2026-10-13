@@ -73,7 +73,12 @@ void fn_800E09D8(int group);
 int fn_800E164C(SndVoice* v, int cmd);
 int fn_800E10BC(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
 int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
+#ifdef SND_FADE_INT_SLOT
+/* unit_800E2CC0.cpp calls it through an int-slot prototype (it passes a voice's s32 slot without truncating) */
+int fn_800E0C4C(int group, int slot, int time, int volume, int cmd);
+#else
 int fn_800E0C4C(int group, u8 slot, int time, int volume, int cmd);
+#endif
 int fn_800E0E14(int group, u8 slot);
 int fn_800E2DA4(void);
 int fn_800E2F58(int cmd);

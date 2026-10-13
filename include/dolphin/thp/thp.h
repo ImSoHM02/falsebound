@@ -69,7 +69,9 @@ typedef struct _THPAudioDecodeInfo {
     /* 0x4 */ u32 offsetNibbles;
     /* 0x8 */ u8 pred;
     /* 0x9 */ u8 scale;
-} THPAudioDecodeInfo;
+    /* 0xA */ s16 yn1; // unused by the decoder; size 0x10 sets THPAudioDecode's frame
+    /* 0xC */ s16 yn2;
+} THPAudioDecodeInfo; // size = 0x10
 
 u32 THPVideoDecode(void* file, void* tileY, void* tileU, void* tileV,
                    void* workArea);

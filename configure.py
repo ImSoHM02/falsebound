@@ -652,9 +652,10 @@ config.warn_missing_source = False
 # - Runtime/Gecko_ExceptionPPC.cp (the C++ exception unwinder) also needs
 #   -str nopool (4-aligned adjacent literals) and extab_padding=[0x25, 0x00]
 #   for the trailing bytes of its extab; its source keeps the unit alive with
-#   #pragma force_active (its functions only reference each other). 11 of its
-#   13 functions match; ExPPC_PopStackFrame (5 words) and __unexpected (1
-#   instruction) are in docs/hard-functions.md, so the unit stays NonMatching.
+#   #pragma force_active (its functions only reference each other). It is
+#   built with GC/1.3.2, not the GC/1.3 of the other runtime units: under 1.3
+#   __unexpected loads its offset-0 literal with `mr` instead of the original's
+#   `addi r3,r30,0`; under 1.3.2 every function matches.
 # - Runtime/global_destructor_chain.c keeps __register_global_object under
 #   #pragma force_active: nothing in the DOL references it, yet the original
 #   link kept it. A force_active entry in config.yml would do the same.
@@ -875,7 +876,7 @@ config.libs = [
             Object(Matching, "Runtime/NMWException.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
             Object(Matching, "Runtime/runtime.c"),
             Object(Matching, "Runtime/__init_cpp_exceptions.cpp"),
-            Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on", "-str nopool"], extab_padding=[0x25, 0x00]),
+            Object(Matching, "Runtime/Gecko_ExceptionPPC.cp", mw_version="GC/1.3.2", extra_cflags=["-Cpp_exceptions on", "-RTTI on", "-str nopool"], extab_padding=[0x25, 0x00]),
             Object(Matching, "Runtime/GCN_mem_alloc.c", extra_cflags=["-str nopool"]),
             Object(Matching, "Runtime/__mem.c"),
         ],
@@ -1054,7 +1055,7 @@ config.libs = [
             Object(NonMatching, "sound/unit_800E00AC.cpp"),
             Object(Matching, "sound/unit_800E16C0.cpp"),
             Object(Matching, "sound/unit_800E2494.cpp"),
-            Object(NonMatching, "sound/unit_800E25F4.cpp"),
+            Object(Matching, "sound/unit_800E25F4.cpp"),
             Object(NonMatching, "sound/unit_800E2CC0.cpp"),
         ],
     ),
@@ -1068,7 +1069,7 @@ config.libs = [
             # Compiled with plain GC/1.2.5: the 1.2.5n scheduler fix changes the
             # epilogue order of __THPReadQuantizationTable and friends.
             Object(Matching, "dolphin/thp/THPDec.c", mw_version="GC/1.2.5"),
-            Object(NonMatching, "dolphin/thp/THPAudio.c", mw_version="GC/1.2.5"),
+            Object(Matching, "dolphin/thp/THPAudio.c", mw_version="GC/1.2.5"),
         ],
     ),
     # Effect REL modules, one object per module (src/effect/<name>.c).

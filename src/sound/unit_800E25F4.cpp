@@ -254,6 +254,7 @@ int fn_800E2758(void)
 // 0x8nbb / 0x9nbb: one-shot sound bb of group n, 0xFnnn: timed sequence nnn), run with interrupts off
 int fn_800E25F4(int cmd)
 {
+    int ret;
     int en = OSDisableInterrupts();
     int kind = cmd & 0xF000;
     u16 id = cmd;
@@ -263,44 +264,44 @@ int fn_800E25F4(int cmd)
     case 0x1000:
         n = id & 0xFFF;
         if (n <= 0x44) {
-            cmd = fn_800DEC44(cmd, n | 0x90000);
+            ret = fn_800DEC44(cmd, n | 0x90000);
         } else {
-            cmd = 0;
+            ret = 0;
         }
         break;
     case 0x2000:
         n = id & 0xFFF;
         if (n <= 0x44) {
-            cmd = fn_800DEC44(cmd, n | 0xA0000);
+            ret = fn_800DEC44(cmd, n | 0xA0000);
         } else {
-            cmd = 0;
+            ret = 0;
         }
         break;
     case 0x3000:
-        cmd = 0;
+        ret = 0;
         break;
     case 0x5000:
-        cmd = 0;
+        ret = 0;
         break;
     case 0x8000:
         n = (id >> 8) & 0xF;
-        cmd = fn_800E0E14(n, id & 0xFF);
+        ret = fn_800E0E14(n, id & 0xFF);
         break;
     case 0x9000:
         n = (id >> 8) & 0xF;
-        cmd = fn_800E0F68(n, id & 0xFF);
+        ret = fn_800E0F68(n, id & 0xFF);
         break;
     case 0xA000:
-        cmd = 0;
+        ret = 0;
         break;
     case 0xF000:
-        cmd = fn_800E2F58(cmd);
+        ret = fn_800E2F58(cmd);
         break;
     default:
-        cmd = 0;
+        ret = 0;
         break;
     }
     OSRestoreInterrupts(en);
-    return cmd;
+    return ret;
 }
 }
