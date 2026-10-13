@@ -7,8 +7,12 @@
  */
 static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
 {
-    s32 prio;
+    s32 i;
     s32 k;
+    s32 l;
+    s32 tex;
+    s32 tick;
+    u32 prio;
     FxQuadT q;
     Mtx view;
     Vec pv[2];
@@ -16,14 +20,9 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
     s32 side;
     s32 mon;
     s32 mask;
-    s32 l;
-    s32 i;
-    s32 tick;
-    s32 tex;
     f32 fx;
     f32 fy;
     f32 u1;
-    f32 su;
     f32 c;
     f32 a;
     f32 v1;
@@ -63,10 +62,9 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         fn_800A0480(-1);
         fn_800AD120(b->handle, &pv[0]);
         fn_800A2768(&pv[0], view, &pv[1], &depth);
-        su = 633.0f / depth;
         fl = b->flags;
-        fx = pv[1].x * su;
-        fy = -pv[1].y * su;
+        fx = pv[1].x * (633.0f / depth);
+        fy = -pv[1].y * (633.0f / depth);
         if (fl & 1) {
             prio = (u32)(4.0f * depth) + 10;
         } else {
