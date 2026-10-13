@@ -68,7 +68,9 @@ once the common bank is loaded.
 
 Each iteration first reads the drive state, the pause flag and the retrace count, polls the pads and the soft-reset switch (a reset
 waits while the memory card screen saves). On a disc error it draws the error screen and skips the game. When the game is paused it
-draws the pause screen over a snapshot of the last frame, and START resumes. Otherwise it runs one logic tick (`fn_8009C268`),
+draws the pause screen over a snapshot of the last frame, and START resumes. Only the map scene can pause (START in scene 6 sets the
+paused flag and asks for the snapshot; the screen is the snapshot dimmed with the message `0x68` in the middle), and neither it nor
+the disc error screen reads anything but START. Otherwise it runs one logic tick (`fn_8009C268`),
 then the render-to-texture pre-pass for shadow maps (`fn_8009E150`), the 3D pass (`fn_8009360C` camera animation, lights on,
 `fn_8009C72C` scene 3D draw, flush) and the HUD pass (`fn_8009C598` scene 2D draw, debug overlay, screen fade `fn_80094E50`), and
 a snapshot capture if one was requested. The iteration ends by finishing the XFB copy, flipping, waiting until the elapsed
@@ -407,6 +409,25 @@ The HUD (minimap, gauge, status pages, base panels, popups) uses the shared libr
 [unit_80026718.c](../src/game/unit_80026718.c) and [unit_800A9AB8.c](../src/game/unit_800A9AB8.c): a selection-rectangle animator
 with 32 gliding rectangles, four-page dialog text blocks, an analog clock, an icon font and a nine-patch window frame.
 
+The controls. Mode 0 phase 0 is the free cursor: the stick moves the pointer (the camera scrolls when it pushes past the box), the C
+stick turns the camera (0.002 radians a unit of yaw, 0.0025 of pitch), the analog triggers zoom it (distance 100 to 700, 0.1 a unit),
+A acts on the unit or base under the pointer (a player unit: the move order, phase 1; an enemy unit: its info; a base: the base menu,
+mode 2), Y opens the info window of that unit (phase 0xA, Y again 0xB the three monsters, 0xC, 0x15 and 0x16 the skill rows) and Z
+opens the unit list. The unit list (mode 1, called ICON MODE on the Z plate) is a panel of three tabs, P (the player's units), E
+(the enemy's) and C (the bases) in a row at `(378 + 48 i, 72)` and one icon per unit of the tab below them at `(302, 80 + 48 i)`;
+the rows slide in over `sel_step`, 0 to 48. Left and right change the tab, up and down the unit (`sel_side`, `sel_unit`); A on a
+player unit starts a move (phase 2: choose the destination among the units and bases of any tab, A sends the queue), X queues a
+unit (phase 1, up to eight leave together), Y opens the status window (phase 0xA, then 0xB to browse the three monsters with left
+and right, L and R change the page), B steps back, and Z leaves. The base menu (mode 2) lists five commands, `menu_kind` 0 to 4,
+named TEAM COMMAND, EQUIPMENT, REPLENISH, TRADER and HEALING on the screen, each enabled by the base: 0 (phase 0xA the garrison
+tiles, 4 by 2; A 0xB chooses the destination with the pointer), 1 (the build window, phase 0x14: up and down step the seven
+facilities, left and right pick one of the base's two facility slots, A asks in 0x16, A builds in 0x1D), 2 (0x1E the garrison, 0x1F
+the unit's monsters, 0x20 three rows, 0x21 the question, 0x27 done), 3 (the trader, 0x28: three shop rows, A asks in 0x29, A buys in
+0x31, X marks rows to buy together) and 4 (0x32 the garrison, 0x33 the monsters, 0x34 the question, 0x3B done). `MapScene.unk8`
+counts HUD animations that are running (cursor frames moving, windows sliding): the input handler does nothing while it is not 0.
+The button plates at the right (A COMMAND, Z ICON MODE ...) are two `HudPanel`s that swap when the hovered thing changes; a row both
+panels agree on is drawn at full alpha through the fade.
+
 Details: [game-structs.md](game-structs.md) 4.5, [game-splits-a.md](game-splits-a.md).
 
 ### 3.6 The battle (scene 3)
@@ -475,7 +496,15 @@ The computer player (`fn_800BBF48`; every enemy and both demo sides) works throu
 
 #### Presentation
 
-Each arena has camera positions (`ArenaDef.cam_pos_*`, masks, a maximum offset). A lunge follows the monster's animation window
+Each arena has camera positions (`ArenaDef.cam_pos_*`, masks, a maximum offset). In the command menu and the skill list (phases 5
+and 8) the player moves the camera: the D-pad steps a viewpoint through a grid of 10 columns by 3 rows (`unk416[0]`, `unk416[1]`,
+the allowed cells are `ArenaDef.cursor_mask`; each step re-enters phase 4) and the main stick's Y changes the camera's depth at that
+viewpoint by `4 * stick / 72` units a tick (`fn_800B8FF4`), never closer than `cam_min`, never farther than `ArenaDef.cam_max` (140
+and 240 in the arena where it was measured) and never so close that a monster leaves the view (`fn_800B8DD8`). While a target is chosen (phases 0x15 and
+0x16) left and right step the camera through the groups of pickable monsters (`unk416[2]`, `unk416[3]`). Y in the command menu opens
+the monsters' info (phase 9, then 0x7D): the Team Make Up detail window on the left, the three monsters of one side in tiles at the
+bottom (left and right pick one, `unk3F8`; Y flips to the other side; L and R change the window's page, `unk3FC`), A in 0x7E shows
+the page's rows (up and down pick one, `unk3FD`), B goes back. A lunge follows the monster's animation window
 (`MonsterDef.anim_win`, `fn_800B3958`). Damage numbers (18 `BattlePopup`s) count up and fade. Sound cue slots and banks (id + 1)
 are prepared at the start, and the battle waits until every monster's sound group has loaded.
 
@@ -516,7 +545,11 @@ Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-tabl
 The card menu ([unit_800C204C.c](../src/game/unit_800C204C.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid
 (3 columns, up to 55 scroll rows, nine sort comparators: level, HP, ATK, DEF, energy, affinity, class, ...; unowned monsters last),
 the formation editor (10 formations of a marshal and three monsters), the skill-card list (512 cards, three equipped per monster with
-uses left), detail windows and a unit view. There are eight menu pages of four rows, one per face button.
+uses left), detail windows and a unit view. There are eight menu pages of four rows, one per face button. Besides the face buttons,
+the shoulder buttons L and R step the grid's sort key (`unk1446[0]`, nine keys shown as icons in the header row between an L and an
+R icon; with X held they step the second key, `unk1446[1]`, which breaks ties) and, in the unit and formation views, turn the detail
+window's page (`unk1443`, three pages, marked by two small orange arrows at the ends of the row of monster tiles). The C stick turns
+the 3D preview of the selected monster in modes 3 to 7 (`unk143C` yaw, `unk1438` pitch up to `0x3900`).
 
 Fusion has 7 rules (`lbl_8017A9E8`): a {monster, skill card, result} triple transforms a monster given that card. Some cards fit
 only certain monsters (`SkillDef.target_mode` 9-11 name `0xA7-0xA9`, `0x67`, `0x54`).
