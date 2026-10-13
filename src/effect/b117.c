@@ -23,8 +23,8 @@
 #include "effect/lib/swirl/fx_swirl_a_place_r1.inc" /* @text 0x339C */
 /* @text 0x3534 fn_120_3534 (size 0x3E0) */
 /* @text 0x3914 fn_120_3914 (size 0x190) */
-/* @text 0x3AA4 fn_120_3AA4 (size 0x1F4) */
-/* @text 0x3C98 fn_120_3C98 (size 0x3D4) */
+#include "effect/lib/swirl/fx_swirl2_place.inc" /* @text 0x3AA4 */
+#include "effect/lib/swirl/fx_swirl2_draw.inc" /* @text 0x3C98 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x43C) */

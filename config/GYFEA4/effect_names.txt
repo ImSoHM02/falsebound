@@ -567,3 +567,7 @@ b069 fn_196_568C fx_tubes_step ring/fx_tubes_step.inc
 z098 fn_166_1208 fx_kites_step debris/fx_kites_step.inc
 b160 fn_229_4678 fx_cbolts_step bolt/fx_cbolts_step.inc
 b160 fn_229_5A40 fx_vbolts_step bolt/fx_vbolts_step.inc
+b118 fn_121_9C4 fx_swirl2_init swirl/fx_swirl2_init.inc
+b118 fn_121_37B4 fx_swirl2_update swirl/fx_swirl2_update.inc
+b118 fn_121_3944 fx_swirl2_place swirl/fx_swirl2_place.inc
+b118 fn_121_3B38 fx_swirl2_draw swirl/fx_swirl2_draw.inc
