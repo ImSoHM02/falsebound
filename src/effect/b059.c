@@ -43,7 +43,7 @@ typedef struct B059Work {
     /* 0x1AA0 */ u8 noise[256];
 } B059Work;
 
-s32 _unresolved(B059Work* w, s32 cmd)
+s32 _unresolved(u8* np, s32 cmd)
 {
     static const GXColor c_tail_a = { 0xC0, 0x30, 0x10, 0x90 };
     static const GXColor c_tail_b = { 0xC0, 0x30, 0x10, 0x60 };
@@ -57,8 +57,7 @@ s32 _unresolved(B059Work* w, s32 cmd)
     static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x60 };
     static const GXColor c_light = { 0x60, 0x60, 0xFF, 0xFF };
     GfxOT* ot;
-    Vec vb;
-    Vec va;
+    Vec pt[2];
     Vec tv;
     Vec v;
     GXColor col;
@@ -71,14 +70,15 @@ s32 _unresolved(B059Work* w, s32 cmd)
     s32 tick;
     s32 slot;
     s8 dly;
-    u8* np;
+    B059Work* w;
 
+    w = (B059Work*)np;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B059Work));
+        memset(np, 0, sizeof(B059Work));
         w->target = fn_800A8684();
         w->source = fn_800A86A4();
         fn_800AD120(w->target, &tv);
@@ -130,19 +130,19 @@ s32 _unresolved(B059Work* w, s32 cmd)
                     w->tails[slot].color_a = c_tail_a;
                     w->tails[slot].color_b = c_tail_b;
                     w->tails[slot].pos = v;
-                    fn_800AD120(w->target, &va);
-                    fn_800AD120(w->source, &vb);
-                    dx = va.x - vb.x;
-                    dz = va.z - vb.z;
+                    fn_800AD120(w->target, &pt[0]);
+                    fn_800AD120(w->source, &pt[1]);
+                    dx = pt[0].x - pt[1].x;
+                    dz = pt[0].z - pt[1].z;
                     len = fx_sqrtf(dx * dx + dz * dz);
                     w->tails[slot].rot.x = fx_atan2(len, 0.0f);
                     w->tails[slot].rot.y = fx_atan2(dx, dz);
                     w->tails[slot].rot.z = 0.0f;
-                    w->tails[slot].rot.x = w->tails[slot].rot.x - 0.523598790f;
+                    w->tails[slot].rot.x -= 0.523598790f;
                     if ((i & 1) != 0) {
-                        w->tails[slot].rot.y = w->tails[slot].rot.y + 0.872664630f;
+                        w->tails[slot].rot.y += 0.872664630f;
                     } else {
-                        w->tails[slot].rot.y = w->tails[slot].rot.y - 0.872664630f;
+                        w->tails[slot].rot.y -= 0.872664630f;
                     }
                 }
                 dly += 4;
@@ -230,7 +230,7 @@ s32 _unresolved(B059Work* w, s32 cmd)
             w->beams[slot].c0 = c_beam0;
             w->beams[slot].c1 = c_beam1;
             w->beams[slot].nseg = 0x3C;
-            w->beams[slot].seed = (u8)(rand() >> 4);
+            w->beams[slot].seed = (rand() >> 4) & 0xFF;
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 2.5f;
             w->beams[slot].half = 0.699999988f;
