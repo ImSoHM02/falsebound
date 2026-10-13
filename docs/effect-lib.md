@@ -776,3 +776,40 @@ Instances: 48 from the two orb bodies (24 modules each) plus one more function t
 (differing words, the same after masking registers and displacements, frame sizes), `side.py MODULE FN [lo hi]` (target and ours side by side), `dw.sh MODULE FN` (build and
 count differing words), `tv.py MODULE FN FILE OLD NEW1 NEW2..` (text variants scored by register-sensitive differing words, keeps the best), `users.py BODY` (modules using a
 body, with their data state), `rodata_classes.py` (`.rodata`/`.data` mismatch classes over all modules). Run them from the repo root of a worktree with the effect objects built.
+
+## Findings of the ninth C run (2026-10-13)
+
+The run completed **b069 and b070**: 115 of 233 modules are complete in C (was 113); 2,841 instances have C or match, of 3,997 (838 match, 2,003 have C, 1,156 have none; was 2,835). Fuzzy: six
+instances rose from 0 (b070 `_unresolved` 86.5, `fx_rcoils_step` 98.5 in b070 and b160, b069 `_unresolved` 91.0, `fx_tubes_step` 95.9 in b069 and b053), nothing dropped
+(`run8/fuzzcmp.py`); the `equiv_check` WARN total is unchanged (141 = 5 main.dol + 136 module), no new WARN. `scan_r3.py` finds nothing in b069, b070, b160 (77 and 40 pairs).
+`scan_frames.py` lists only the known `fx_discs_step`/`fx_bolts_step` frames and one new frame difference, `fx_tubes_step` (ours 0x2E0, target 0x3E0: the original keeps the saved cross sections in
+larger Vec arrays; the callees only get pointers to `v[]`, `mm` and `rm`, whose sizes are right, so nothing can write past a scratch area).
+
+* **`fx_rcoils_step` (b070 `fn_197_3730`, b160 `fn_229_638C`)**: a copy of `fx_coils_step` with the radius growing instead of the height, 339 words like the target, 3 words of bag
+  difference. Differences against `fx_coils_step`: `c->y += c->vy` each tick, `age >= flat` selects `rad = (radius / (life_max - flat)) * life` (otherwise `radius`), no texture scroll, the
+  UV templates are `{0,0.5},{0,0.5},{0,0},{0,0}` (**the v values of the templates are part of the pool: read them from `m2c` before copying a sibling**), the sort depth is
+  `4.0f * ((d[3] + (d[2] + (d[0] + d[1]))) * 0.25f)` of a four-float depth array. `declhc.py` took the declaration order from 118 to 102 differing words (it needs the right line range).
+* **`fx_tubes_step` (b069 `fn_196_568C`, b053 `fn_180_3E5C`)**: the 0x9CC draw is a ribbon loop: for each chord of a circle (4 * nseg chords), two cross sections of two quads each, rotated onto
+  the chord (`fx_atan2(len, d.y)`, `fx_atan2(d.x, d.z)`), each joined to the previous chord's and the last to the first. The instruction multiset is within 4 words of 627 (an inline
+  `fx_sqrtf` that merges with one `b`, one `fmr`, one `lfs`); `-t->half` computed once per cross section in a temp (a second `fneg` otherwise).
+* **`_unresolved` of b070 and b069** follow the b097/b138 skeleton (spawn frame, `memset`, noise table, textures, `fn_800ACEB0` stage calls, `FxBurst`, the inline light, the steps); see the two
+  sources for the layouts. Two quirks of the originals, kept: b070 finds free sprite slots over 90 entries while the pool has 60, and b069 finds free tube slots over 4 of 6; b070 sets
+  `v.y = 0.0f` right after reading the target position (a store of a pool zero that the m2c draft showed as `sp34 = 0.0`); b070's ring puts `pos.y = 0.5f` after copying `v`.
+* **Open: the `HSD_LightPointDesc` `{0, 0, 2}` of `_unresolved` sits elsewhere in `.rodata`.** In both new modules the target keeps it in the middle of the shared bodies' pools (b070 between
+  `fx_discs_step` and `fx_beams_step`, b069 between `fx_strips_step` and `fx_tails_step`) while ours is in front of the colours at the end; the other 3 words and the whole rest of `.rodata`
+  are identical (`run9/rodiff.py`). It is the reason `.rodata` of these modules does not match; b097 and b138 do not show it (their pool matches), so the position depends on something in the
+  neighbours (the pool order of an earlier body that was compiled with the descriptor pooled). A lead for whoever makes these modules exact.
+* `_unresolved` of b070: ours 4 words larger than the target (two extra int-to-float constant loads: the target keeps the `0x4330...` magic in a register through the sprite loops).
+
+### Tools of this run (`build/cw/worker_tools/effect_modules/run9/`, copies in the main checkout)
+
+`vals.py MODULE DRAFT.c` (replaces `lbl_N_section4_0.unkXXX` of an m2c draft by `/*offset:float|hexword*/` from the module's `.rodata`: colours show as hex words, so
+`80808060` is `{0x80,0x80,0x80,0x60}`), `rodiff.py MODULE` (aligned diff of the `.rodata` words, target against compiled), `run9_poolowner.py MODULE` (which function reads which pool offsets: shows
+where a static lands in the target's pool).
+
+### Left for the next run
+
+* **b053**: only its `_unresolved` (0x106C, the m2c draft is 659 lines: phases at frames 0x28/0x3C spawn tails2 (`fx_tails2_step`), coils (`fx_coils_step`), debris and discs, plus the camera shake and burst) is missing now that `fx_tubes_step` exists.
+* b160 needs `fn_229_4678` (0x990), `fn_229_5A40` (0x94C) and its `_unresolved` (0x11FC).
+* z098: `_unresolved` 0x11D8 contains a jump table (m2c cannot decompile it: the table has to be passed in) plus `fn_166_1208` (0x604, shared by b161, b177, z168).
+* z276/z278: seven bodies (`run9` drafts show that the funnel-like 0x294/0x28C bodies are 64-orb draws with `fn_800A99F4` sine calls and `fabs`); z097/z149: four draws, an init and a 0x350 `_unresolved`.
