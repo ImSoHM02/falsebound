@@ -6,9 +6,11 @@
 static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
 {
     FxQuad1C q;
+    FxProjSlot vp;
     GfxPrim dead;
+    Vec tmp;
     GfxOT* ot;
-    Vec vp;
+    s32 n;
     f32 depth;
     f32 dx;
     f32 dy;
@@ -16,10 +18,15 @@ static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
     f32 u0;
     f32 u1;
     s32 j;
-    s32 k;
-    s32 r;
+    s16 r;
     s32 a;
-    s32 n;
+    s32 k;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+    s32 jj;
+    s32 kk;
 
     ot = fn_800A1998();
     n = 2;
@@ -48,36 +55,41 @@ static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
     q.v[3].uv.v = 1.0f;
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    q.color.r = w->colA[0];
-    q.color.g = w->colA[1];
-    q.color.b = w->colA[2];
-    q.color.a = w->colA[3];
+    cr = w->colA[0];
+    cg = w->colA[1];
+    cb = w->colA[2];
+    ca = w->colA[3];
+    q.color.r = cr;
+    q.color.g = cg;
+    q.color.b = cb;
+    q.color.a = ca;
     if (w->phase <= 0) {
         n = 1;
     }
-    for (j = 0; j < n; j++) {
-        for (k = 0; k < 48; k++) {
+    for (j = 0, jj = 7; j < n; j++, jj++) {
+        for (k = 0, kk = 7; k < 48; k++, kk++) {
             if (w->progA[k] > 0 && w->progA[k] < 0x4000) {
-                r = (((7 + j + 7 + k) % 3) << 5) + 0x20;
+                a = (k % 3) * 0x850 + (jj + kk) * 0x4850;
+                r = (((jj + kk) % 3) << 5) + 0x20;
+                u0 = (f32)r / 128.0f;
+                u1 = (f32)(r + 0x20) / 128.0f;
                 q.v[0].uv.v = 0.0f;
                 q.v[1].uv.v = 0.0f;
                 q.v[2].uv.v = 1.0f;
                 q.v[3].uv.v = 1.0f;
-                u0 = (f32)r * 0.0078125f;
-                u1 = (f32)(r + 0x20) * 0.0078125f;
                 q.v[0].uv.u = u0;
                 q.v[1].uv.u = u1;
                 q.v[2].uv.u = u1;
                 q.v[3].uv.u = u0;
-                a = (k % 3) * 0x850 + (7 + j + 7 + k) * 0x4850;
-                fn_800A2768(&s->ringA[j][k], host->view, &vp, &depth);
+                fn_800A2768(&s->ringA[j][k], host->view, &vp.pos, &depth);
+                tmp = vp.pos;
                 sz = s->sizeA[j][k];
                 dx = sz * fn_800A99F4(a - 0x2000);
                 dy = sz * fn_800A99F4(a + 0x2000);
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
+                q.v[0].pos = tmp;
+                q.v[1].pos = tmp;
+                q.v[2].pos = tmp;
+                q.v[3].pos = tmp;
                 q.v[0].pos.x += dx;
                 q.v[0].pos.y += dy;
                 q.v[1].pos.x -= dy;
