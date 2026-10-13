@@ -565,3 +565,5 @@ b097 fn_211_45B8 fx_prisms_step beam/fx_prisms_step.inc
 b070 fn_197_3730 fx_rcoils_step ring/fx_rcoils_step.inc
 b069 fn_196_568C fx_tubes_step ring/fx_tubes_step.inc
 z098 fn_166_1208 fx_kites_step debris/fx_kites_step.inc
+b160 fn_229_4678 fx_cbolts_step bolt/fx_cbolts_step.inc
+b160 fn_229_5A40 fx_vbolts_step bolt/fx_vbolts_step.inc

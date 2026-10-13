@@ -545,6 +545,76 @@ typedef struct FxBolt {
     /* 0x28 */ Vec end;
 } FxBolt; /* size 0x34 */
 
+/*
+ * Pool entry of the attached bolt effects (0x20 bytes), see src/effect/lib/bolt/fx_cbolts_step.inc: a lightning
+ * bolt between two attachment points (`attach_a`, `attach_b`) of the battle model `handle`, like FxBolt but drawn
+ * as a ribbon of square sections of half width `width`.
+ */
+typedef struct FxCBolt {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x02 fade both ends */
+    /* 0x04 */ u8 chance; /* drawn only when a random byte is >= chance */
+    /* 0x05 */ u8 npts;
+    /* 0x06 */ u8 mode;   /* 0 = straight segments, else samples per spline segment */
+    /* 0x07 */ u8 attach_a;
+    /* 0x08 */ u8 attach_b;
+    /* 0x09 */ u8 pad9[3];
+    /* 0x0C */ f32 t;     /* how far the end point is along a..b */
+    /* 0x10 */ f32 width;
+    /* 0x14 */ s32 handle;
+    /* 0x18 */ GXColor color_a; /* colour at the side of the previous point */
+    /* 0x1C */ GXColor color_b;
+} FxCBolt; /* size 0x20 */
+
+/*
+ * Pool entry of the vertical bolt bursts (0x2C bytes), see src/effect/lib/bolt/fx_vbolts_step.inc: every frame
+ * `count` jagged bolts from `pos` up by `height`, drawn as a ribbon of square sections whose half width grows by
+ * `dwidth` per frame.
+ */
+typedef struct FxVBolt {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x02 fade both ends */
+    /* 0x04 */ u8 pad4;
+    /* 0x05 */ u8 npts;
+    /* 0x06 */ u8 mode;   /* 0 = straight segments, else samples per spline segment */
+    /* 0x07 */ u8 count;  /* bolts per frame */
+    /* 0x08 */ f32 amp;   /* jitter amplitude */
+    /* 0x0C */ f32 width;
+    /* 0x10 */ f32 dwidth;
+    /* 0x14 */ f32 height;
+    /* 0x18 */ GXColor color_a;
+    /* 0x1C */ GXColor color_b;
+    /* 0x20 */ Vec pos;
+} FxVBolt; /* size 0x2C */
+
+static inline s16 fx_find_free_cbolt(FxCBolt* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_vbolt(FxVBolt* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 /* Pool entry of the disc effects (0x40 bytes), see src/effect/lib/disc. */
 typedef struct FxDisc {
     /* 0x00 */ u8 life;
