@@ -905,6 +905,13 @@ Stack layout under GC/1.3.2: address-taken locals are sorted ascending by their 
 unused hole in a frame is always the unused part of a real object, such as an array declared longer than the code uses (`f32 depth[4]`
 passed as a one-float out-parameter) or a record around a used `Vec`. GC/1.1-1.2.5n do not sort.
 
+Register choice under GC/1.3.2 follows the order in which locals get their places, not only the declaration order: a local declared
+without an initialiser takes its place at the declaration, one with an initialiser where its value is created, and block-scope
+locals when their block is entered. So the original's choice between `T x = e;` and `T x; ... x = e;`, between function and block
+scope, and between one variable reused across `switch` cases or loops and separate ones is visible in the registers, and the
+matched sources keep those shapes (for example `fn_800A0C3C`, the prim drawer, declares most of its locals at function scope and
+assigns them after the declarations).
+
 Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
 `x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
 match with the division form. A named temporary for one factor of a product swaps the operand order.
