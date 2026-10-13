@@ -1013,21 +1013,33 @@ void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio)
  */
 void fn_800A0C3C(GfxPrim* prim)
 {
-    u8* data = GFX_PRIM_DATA(prim);
-    u8* extra = NULL;
-    u32 stride = 0;
-    s32 layers = 0;
-    u8* col = NULL;
-    u8* uv = NULL;
-    u32 flags = prim->flags;
-    u32 type = flags & 0xF;
+    int hc;
+    int tm;
+    u8* data;
+    u32 count;
     u64 prog = prim->vtx_prog;
+    u8* extra = NULL;
+    u32 type;
     s32 zfmt = 0;
-    u32 count = prim->count_m1 + 1;
-    int hc = (flags >> 7) & 1;
-    int tm = (flags >> 11) & 1;
-    int ext = (flags >> 15) & 1;
+    u8* cur;
+    u32 stride = 0;
+    s32 layers;
+    int ntex;
+    u8* col;
+    int ext;
+    u8* uv;
+    u32 flags;
 
+    flags = prim->flags;
+    type = flags & 0xF;
+    count = prim->count_m1 + 1;
+    hc = (flags >> 7) & 1;
+    tm = (flags >> 11) & 1;
+    ext = (flags >> 15) & 1;
+    data = GFX_PRIM_DATA(prim);
+    layers = 0;
+    col = NULL;
+    uv = NULL;
     if (type != 0xF) {
         if (flags & 0x4000) {
             fn_8009F518(3, 0, 1);
@@ -1041,29 +1053,28 @@ void fn_800A0C3C(GfxPrim* prim)
         fn_800A166C((flags >> 4) & 7);
         fn_8009FF10(((flags & 0x40000) ? 2 : 0) | ((flags >> 16) & 1));
         if (tm) {
-            u8* q = data + count * 12 + (hc ? count : 1) * 4 + (tm ? count : 0) * 8 + 2;
-            GfxNib* nib = (GfxNib*)q;
-            u8* p = (u8*)(nib + 2);
+            int tidx;
+            int i;
+            u8* p;
+            GameTexBuf* tex;
+            GameTexImage* img;
+            GameTevIn* tev;
+            GfxNib* nib = (GfxNib*)(data + count * 12 + (hc ? count : 1) * 4 + (tm ? count : 0) * 8 + 2);
+            s32 mtx;
+
+            p = (u8*)(nib + 2);
+            mtx = (flags >> 8) & 7;
 #ifdef TARGET_PC
             /* PC: 32-bit handle, see port/docs/prim-handles.md */
-            GameTexBuf* tex = gfx_tex_deref(*(GfxTexRef*)p);
-            GameTexImage* img = (tex != NULL) ? tex->image : NULL;
-#else
-            GameTexBuf* tex = *(GameTexBuf**)p;
-            GameTexImage* img = tex->image;
-#endif
-            int mtx = (flags >> 8) & 7;
-            int ntex;
-            int tidx;
-            GameTevIn* tev;
-            int i;
-            u8* cur;
-
-#ifdef TARGET_PC
+            tex = gfx_tex_deref(*(GfxTexRef*)p);
+            img = (tex != NULL) ? tex->image : NULL;
             if (img == NULL) {
                 gfx_tex_missing(0);
                 return;
             }
+#else
+            tex = *(GameTexBuf**)p;
+            img = tex->image;
 #endif
             if (!(flags & 0x2000)) {
                 nib = NULL;
@@ -1125,16 +1136,20 @@ void fn_800A0C3C(GfxPrim* prim)
         }
         if (type == 7) {
             if (tm) {
+                /* The extra texture layers of a rectangle: one (u, v) per corner and layer. The last corner walks
+                 * `base` itself. */
                 GfxQuadPrim* r = (GfxQuadPrim*)prim;
-                GfxRectLayer* base = (extra != NULL) ? (GfxRectLayer*)extra : NULL;
+                GfxRectLayer* base;
+                GfxRectLayer* l;
 
+                base = (extra != NULL) ? (GfxRectLayer*)extra : NULL;
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(r->p0.x, r->p0.y, r->p0.z);
                 GXTexCoord2f32(r->uv0.u, r->uv0.v);
                 {
-                    GfxRectLayer* l = base;
                     int k;
 
+                    l = base;
                     for (k = 0; k < layers; l++, k++) {
                         GXTexCoord2f32(l->uv0.u, l->uv0.v);
                     }
@@ -1142,9 +1157,9 @@ void fn_800A0C3C(GfxPrim* prim)
                 GXPosition3f32(r->p1.x, r->p0.y, r->p1.z);
                 GXTexCoord2f32(r->uv1.u, r->uv0.v);
                 {
-                    GfxRectLayer* l = base;
                     int k;
 
+                    l = base;
                     for (k = 0; k < layers; l++, k++) {
                         GXTexCoord2f32(l->uv1.u, l->uv0.v);
                     }
@@ -1152,9 +1167,9 @@ void fn_800A0C3C(GfxPrim* prim)
                 GXPosition3f32(r->p1.x, r->p1.y, r->p1.z);
                 GXTexCoord2f32(r->uv1.u, r->uv1.v);
                 {
-                    GfxRectLayer* l = base;
                     int k;
 
+                    l = base;
                     for (k = 0; k < layers; l++, k++) {
                         GXTexCoord2f32(l->uv1.u, l->uv1.v);
                     }
@@ -1162,11 +1177,10 @@ void fn_800A0C3C(GfxPrim* prim)
                 GXPosition3f32(r->p0.x, r->p1.y, r->p1.z);
                 GXTexCoord2f32(r->uv0.u, r->uv1.v);
                 {
-                    GfxRectLayer* l = base;
                     int k;
 
-                    for (k = 0; k < layers; l++, k++) {
-                        GXTexCoord2f32(l->uv0.u, l->uv1.v);
+                    for (k = 0; k < layers; base++, k++) {
+                        GXTexCoord2f32(base->uv0.u, base->uv1.v);
                     }
                 }
                 GXEnd();
@@ -1197,8 +1211,8 @@ void fn_800A0C3C(GfxPrim* prim)
                     if (tm) {
                         GXTexCoord2f32(((GfxUV*)uv)->u, ((GfxUV*)uv)->v);
                         if (extra != NULL) {
-                            u8* t = extra + 8 + off;
                             int i;
+                            u8* t = extra + 8 + off;
 
                             off += 8;
                             for (i = 0; i < layers; i++) {
