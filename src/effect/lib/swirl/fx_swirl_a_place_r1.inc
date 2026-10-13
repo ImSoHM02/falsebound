@@ -26,14 +26,15 @@ typedef struct FxSwirlScratch_fxswirlaplacer1 {
 static void fx_swirl_a_place_r1(void* unused, FxSwirlWork_fxswirlaplacer1* w, FxSwirlScratch_fxswirlaplacer1* s)
 {
     s32 j;
-    s32 k;
     s32 a;
-    s32 a2 = 0x423;
+    s32 k;
+    s32 a2;
     s32 p;
     f32 y;
-    f32 f;
+    f64 f;
     f32 r;
 
+    a2 = 0x423;
     for (j = 0; j < 2; j++) {
         if (j == 0) {
             y = s->k24;
@@ -48,9 +49,11 @@ static void fx_swirl_a_place_r1(void* unused, FxSwirlWork_fxswirlaplacer1* w, Fx
             } else if (p < 0) {
                 p = 0;
             }
-            s->sizeA[j][k] = w->ka[3] + (f32)__fabs(w->ka[2] * fn_800A99F4(a));
-            f = (f32)__fabs(w->ka[0] * fn_800A99F4(a2));
-            r = fn_800A99F4(p) * (w->ka[1] + f);
+            f = __fabs(w->ka[2] * fn_800A99F4(a));
+            s->sizeA[j][k] = w->ka[3] + (f32)f;
+            f = __fabs(w->ka[0] * fn_800A99F4(a2));
+            r = fn_800A99F4(p);
+            r = r * (w->ka[1] + (f32)f);
             s->ringA[j][k].x = r * fn_800A99F4(a);
             s->ringA[j][k].y = y;
             s->ringA[j][k].z = r * fn_800A99F4(a + 0x4000);
