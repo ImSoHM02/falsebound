@@ -16,7 +16,7 @@ static void fx_halo33_draw(FxWaveHost230* host, FxHalo33DrawWork* w, FxHalo33Scr
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
-    Vec vp;
+    FxProjSlot vpx;
     f32 depth;
     s32 m;
     s32 k;
@@ -39,7 +39,7 @@ static void fx_halo33_draw(FxWaveHost230* host, FxHalo33DrawWork* w, FxHalo33Scr
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     if (w->prog > 0 && w->prog < 0x4000) {
-        fn_800A2768(&s->cen, host->view, &vp, &depth);
+        fn_800A2768(&s->cen, host->view, &vpx.pos, &depth);
         for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->c2[0];
@@ -78,10 +78,10 @@ static void fx_halo33_draw(FxWaveHost230* host, FxHalo33DrawWork* w, FxHalo33Scr
             }
         }
         for (k = 0; k < 32; k++) {
-            q.v[0].pos = vp;
-            q.v[1].pos = vp;
-            q.v[2].pos = vp;
-            q.v[3].pos = vp;
+            q.v[0].pos = vpx.pos;
+            q.v[1].pos = vpx.pos;
+            q.v[2].pos = vpx.pos;
+            q.v[3].pos = vpx.pos;
             q.v[0].pos.x += s->xo[k];
             q.v[0].pos.y += s->yo[k];
             q.v[1].pos.x += s->xo[k + 1];

@@ -34,7 +34,7 @@ static void fx_grid24_draw_r1(FxOrbView* view3d, FxGridWork_fxgrid24drawr1* w, F
 {
     GfxOT* ot;
     FxQuad1C q;
-    Vec vp;
+    FxProjSlot vpx;
     GfxPrim p2;
     Vec vp2;
     f32 depth;
@@ -80,8 +80,8 @@ static void fx_grid24_draw_r1(FxOrbView* view3d, FxGridWork_fxgrid24drawr1* w, F
             q.color.b = w->row_color[2];
             q.color.a = s->row_alpha[i];
             a = acc + (i % 5) * 0x6983;
-            fn_800A2768(&s->row_pos[i], view3d->view, &vp, &depth);
-            vp2 = vp;
+            fn_800A2768(&s->row_pos[i], view3d->view, &vpx.pos, &depth);
+            vp2 = vpx.pos;
             sz = s->row_y[i];
             su = sz * fn_800A99F4(a - 0x2000);
             sv = sz * fn_800A99F4(a + 0x2000);
@@ -110,8 +110,8 @@ static void fx_grid24_draw_r1(FxOrbView* view3d, FxGridWork_fxgrid24drawr1* w, F
                 q.color.g = w->g_color[1];
                 q.color.b = w->g_color[2];
                 q.color.a = s->alpha[i][j];
-                fn_800A2768(&s->pos[i][j], view3d->view, &vp, &depth);
-                vp2 = vp;
+                fn_800A2768(&s->pos[i][j], view3d->view, &vpx.pos, &depth);
+                vp2 = vpx.pos;
                 sz = s->y[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);

@@ -25,7 +25,7 @@ static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64Work_fxsprites6
 {
     FxQuad1C q;
     FxQuad1C q2;
-    Vec tmp;
+    FxProjSlot tmpx;
     GfxPrim dead;
     Vec c;
     f32 zr;
@@ -89,8 +89,8 @@ static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64Work_fxsprites6
             q.color.b = w->col[2];
             q.color.a = s->alpha[i];
             t = seed + (i % 5) * 0x6983;
-            fn_800A2768(&s->pts[i], host->view, &tmp, &zr);
-            c = tmp;
+            fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
+            c = tmpx.pos;
             sz = s->size[i];
             sn = sz * fn_800A99F4(t - 0x2000);
             cs = sz * fn_800A99F4(t + 0x2000);

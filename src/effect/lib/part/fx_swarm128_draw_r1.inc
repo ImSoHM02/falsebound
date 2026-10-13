@@ -36,7 +36,7 @@ static void fx_swarm128_draw_r1(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
     FxQuad1C q;
     GfxPrim dead;
     GfxOT* ot;
-    Vec vp;
+    FxProjSlot vpx;
     f32 depth;
     f32 dx;
     f32 dy;
@@ -89,14 +89,14 @@ static void fx_swarm128_draw_r1(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
             q.color.g = w->col[1];
             q.color.b = w->col[2];
             q.color.a = s->alpha[i];
-            fn_800A2768(&s->pts[i], host->view, &vp, &depth);
+            fn_800A2768(&s->pts[i], host->view, &vpx.pos, &depth);
             sz = s->size[i];
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);
-            q.v[0].pos = vp;
-            q.v[1].pos = vp;
-            q.v[2].pos = vp;
-            q.v[3].pos = vp;
+            q.v[0].pos = vpx.pos;
+            q.v[1].pos = vpx.pos;
+            q.v[2].pos = vpx.pos;
+            q.v[3].pos = vpx.pos;
             q.v[0].pos.x += dx;
             q.v[0].pos.y += dy;
             q.v[1].pos.x -= dy;

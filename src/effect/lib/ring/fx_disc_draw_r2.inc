@@ -23,7 +23,7 @@ static void fx_disc_draw_r2(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr2* w, F
 {
     GfxOT* ot;
     FxQuadCP q;
-    Vec vp;
+    FxProjSlot vpx;
     struct {
         GfxPrim hdr;
         u32 pad;
@@ -49,7 +49,7 @@ static void fx_disc_draw_r2(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr2* w, F
     fn_8009FAD4(&q.hdr, 1);
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    fn_800A2768(&w->pos, view3d->view, &vp, &depth);
+    fn_800A2768(&w->pos, view3d->view, &vpx.pos, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             q.v[0].color.r = w->ca[0];
@@ -69,10 +69,10 @@ static void fx_disc_draw_r2(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr2* w, F
             q.v[3].color.b = w->cb[2];
             q.v[3].color.a = w->cb[3];
             for (m = 0; m < 16; m += 2) {
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
                 q.v[1].pos.x = q.v[1].pos.x + s->tx[0][m];
                 q.v[1].pos.y = q.v[1].pos.y + s->ty[0][m];
                 q.v[2].pos.x = q.v[2].pos.x + s->tx[0][m + 1];
@@ -99,10 +99,10 @@ static void fx_disc_draw_r2(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr2* w, F
             q.v[3].color.b = w->cb[2];
             q.v[3].color.a = 0;
             for (m = 0; m < 16; m++) {
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
                 q.v[0].pos.x = q.v[0].pos.x + s->tx[0][m];
                 q.v[0].pos.y = q.v[0].pos.y + s->ty[0][m];
                 q.v[1].pos.x = q.v[1].pos.x + s->tx[0][m + 1];

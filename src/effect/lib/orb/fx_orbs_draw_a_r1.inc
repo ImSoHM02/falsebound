@@ -30,7 +30,7 @@ typedef struct FxOrbScratchA_fxorbsdrawar1 {
 static void fx_orbs_draw_a_r1(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar1* w, FxOrbScratchA_fxorbsdrawar1* sc)
 {
     FxQuad1C q;
-    Vec vp;
+    FxProjSlot vpx;
     GfxPrim p2;
     Vec vp2;
     f32 depth;
@@ -78,8 +78,8 @@ static void fx_orbs_draw_a_r1(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar1* w, Fx
             q.color.b = w->color[2];
             q.color.a = sc->alpha[i];
             a = (i % 3) * 0x850 + base + i * 0x1850;
-            fn_800A2768(&sc->pos[i], view3d->view, &vp, &depth);
-            vp2 = vp;
+            fn_800A2768(&sc->pos[i], view3d->view, &vpx.pos, &depth);
+            vp2 = vpx.pos;
             sz = sc->scale[i];
             su = sz * fn_800A99F4(a - 0x2000);
             sv = sz * fn_800A99F4(a + 0x2000);

@@ -26,7 +26,7 @@ static void fx_fnline_draw_n3(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
     f32 depth[8];
     f32 dp[2];
     f32 d;
-    Vec vp;
+    FxProjSlot vpx;
     Vec pa;
     Vec pb;
     f32 wl;
@@ -50,7 +50,7 @@ static void fx_fnline_draw_n3(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
-        fn_800A2768(&s->pt[i], host->view, &vp, &depth[i]);
+        fn_800A2768(&s->pt[i], host->view, &vpx.pos, &depth[i]);
     }
     for (i = 0; i < 8; i++) {
         wl = w->ke0;

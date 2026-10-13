@@ -18,7 +18,7 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
-    Vec vp;
+    FxProjSlot vpx;
     f32 depth;
     f32 bias;
     s32 j;
@@ -43,7 +43,7 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     for (j = 0; j < 16; j++) {
-        fn_800A2768(&w->org[j], host->view, &vp, &depth);
+        fn_800A2768(&w->org[j], host->view, &vpx.pos, &depth);
         bias = 2.0f * s->zr[j];
         for (m = 0; m < 2; m++) {
             if (m == 0) {
@@ -64,10 +64,10 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
                 q.v[3].color.b = w->cb[2];
                 q.v[3].color.a = s->alpha_b[j];
                 for (i = 0; i < 16; i += 2) {
-                    q.v[1].pos = vp;
-                    q.v[2].pos = vp;
-                    q.v[3].pos = vp;
-                    q.v[0].pos = vp;
+                    q.v[1].pos = vpx.pos;
+                    q.v[2].pos = vpx.pos;
+                    q.v[3].pos = vpx.pos;
+                    q.v[0].pos = vpx.pos;
                     q.v[1].pos.x += s->sin_t[j][0][i];
                     q.v[1].pos.y += s->cos_t[j][0][i];
                     q.v[2].pos.x += s->sin_t[j][0][i + 1];
@@ -94,10 +94,10 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
                 q.v[3].color.b = 0;
                 q.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {
-                    q.v[0].pos = vp;
-                    q.v[1].pos = vp;
-                    q.v[2].pos = vp;
-                    q.v[3].pos = vp;
+                    q.v[0].pos = vpx.pos;
+                    q.v[1].pos = vpx.pos;
+                    q.v[2].pos = vpx.pos;
+                    q.v[3].pos = vpx.pos;
                     q.v[0].pos.x += s->sin_t[j][0][i];
                     q.v[0].pos.y += s->cos_t[j][0][i];
                     q.v[1].pos.x += s->sin_t[j][0][i + 1];

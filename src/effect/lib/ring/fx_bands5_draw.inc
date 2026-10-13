@@ -23,7 +23,7 @@ typedef struct FxBands5Scratch {
 static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch* s)
 {
     FxQuadCP q;
-    Vec c;
+    FxProjSlot cx;
     GfxPrim dead;
     f32 zr[2];
     GfxOT* ot;
@@ -50,7 +50,7 @@ static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch
     fn_8009FB34(&q.hdr, 0x40000);
     for (g = 0; g < 5; g++) {
         if (w->live[g] > 0) {
-            fn_800A2768(&s->centre[g], host->view, &c, &zr[0]);
+            fn_800A2768(&s->centre[g], host->view, &cx.pos, &zr[0]);
             sel = 0;
             if (sel == 0) {
                 q.v[0].color.r = w->cb[0][g];
@@ -88,10 +88,10 @@ static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch
                 q.v[3].color.a = 0;
             }
             for (k = 0; k < 24; k++) {
-                q.v[0].pos = c;
-                q.v[1].pos = c;
-                q.v[2].pos = c;
-                q.v[3].pos = c;
+                q.v[0].pos = cx.pos;
+                q.v[1].pos = cx.pos;
+                q.v[2].pos = cx.pos;
+                q.v[3].pos = cx.pos;
                 q.v[0].pos.x += s->x[g][k];
                 q.v[0].pos.y += s->y[g][k];
                 q.v[1].pos.x += s->x[g][k + 1];

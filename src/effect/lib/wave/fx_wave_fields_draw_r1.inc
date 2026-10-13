@@ -28,7 +28,7 @@ typedef struct FxWaveScratch_fxwavefieldsdrawr1 {
 static void fx_wave_fields_draw_r1(FxWaveHost* host, FxWaveWork_fxwavefieldsdrawr1* w, FxWaveScratch_fxwavefieldsdrawr1* s)
 {
     f32 depth;
-    Vec vp;
+    FxProjSlot vpx;
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
@@ -55,7 +55,7 @@ static void fx_wave_fields_draw_r1(FxWaveHost* host, FxWaveWork_fxwavefieldsdraw
     fn_8009FB34(&q.hdr, 0x40000);
     for (e = 0; e < 12; e++) {
         if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
-            fn_800A2768(&w->pos418[e], host->view, &vp, &depth);
+            fn_800A2768(&w->pos418[e], host->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->colb_r[e];
@@ -94,10 +94,10 @@ static void fx_wave_fields_draw_r1(FxWaveHost* host, FxWaveWork_fxwavefieldsdraw
             }
             }
             for (k = 0; k < 32; k++) {
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
                 q.v[0].pos.x += s->shape_sin[e][0][k];
                 q.v[0].pos.y += s->shape_cos[e][0][k];
                 q.v[1].pos.x += s->shape_sin[e][0][k + 1];

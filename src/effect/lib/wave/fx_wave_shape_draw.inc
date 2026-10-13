@@ -7,7 +7,7 @@
 static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s)
 {
     f32 depth;
-    Vec vp;
+    FxProjSlot vpx;
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
@@ -32,7 +32,7 @@ static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     if (w->t > 0 && w->t < 0x4000) {
-        fn_800A2768(&s->point0, host->view, &vp, &depth);
+        fn_800A2768(&s->point0, host->view, &vpx.pos, &depth);
         for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->cb_r;
@@ -71,10 +71,10 @@ static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
             }
         }
         for (k = 0; k < 32; k++) {
-            q.v[0].pos = vp;
-            q.v[1].pos = vp;
-            q.v[2].pos = vp;
-            q.v[3].pos = vp;
+            q.v[0].pos = vpx.pos;
+            q.v[1].pos = vpx.pos;
+            q.v[2].pos = vpx.pos;
+            q.v[3].pos = vpx.pos;
             q.v[0].pos.x += s->out_sin[k];
             q.v[0].pos.y += s->out_cos[k];
             q.v[1].pos.x += s->out_sin[k + 1];

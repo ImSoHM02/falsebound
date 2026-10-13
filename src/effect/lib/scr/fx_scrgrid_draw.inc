@@ -34,7 +34,7 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
     FxQuadT q;
     GfxPrim dead;
     GfxOT* ot;
-    Vec vp;
+    FxProjSlot vpx;
     Vec p[4];
     f32 depth;
     f32* gb;
@@ -68,7 +68,7 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
         fx_quad_texture(&q.q, w->tex, 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     }
     fn_8009FB34(&q.q.hdr, 0x40000);
-    fn_800A2768(&s->pt, (f32(*)[4])&w->g[17], &vp, &depth);
+    fn_800A2768(&s->pt, (f32(*)[4])&w->g[17], &vpx.pos, &depth);
     rp = gb;
     for (i = 0; i < 16; i++) {
         cr = w->rgb[0];
@@ -93,10 +93,10 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
             q.q.v[3].color.a = w->alpha[i + 1];
             cp = rp;
             for (j = 0; j < 32; j += 2) {
-                p[1] = vp;
-                p[2] = vp;
-                p[3] = vp;
-                p[0] = vp;
+                p[1] = vpx.pos;
+                p[2] = vpx.pos;
+                p[3] = vpx.pos;
+                p[0] = vpx.pos;
                 p[1].x += cp[1123];
                 p[1].y += cp[1651];
                 p[2].x += cp[1124];
@@ -104,10 +104,10 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
                 p[3].x += cp[1125];
                 p[3].y += cp[1653];
                 fx_quad_screen_uv(&q.q, p, 1.0f);
-                q.q.v[1].pos = vp;
-                q.q.v[2].pos = vp;
-                q.q.v[3].pos = vp;
-                q.q.v[0].pos = vp;
+                q.q.v[1].pos = vpx.pos;
+                q.q.v[2].pos = vpx.pos;
+                q.q.v[3].pos = vpx.pos;
+                q.q.v[0].pos = vpx.pos;
                 q.q.v[1].pos.x += cp[67];
                 q.q.v[1].pos.y += cp[595];
                 q.q.v[2].pos.x += cp[68];
@@ -136,10 +136,10 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
             q.q.v[3].color.a = w->alpha[i + 1];
             cp = rp;
             for (j = 0; j < 32; j++) {
-                p[0] = vp;
-                p[1] = vp;
-                p[2] = vp;
-                p[3] = vp;
+                p[0] = vpx.pos;
+                p[1] = vpx.pos;
+                p[2] = vpx.pos;
+                p[3] = vpx.pos;
                 p[0].x += cp[1090];
                 p[0].y += cp[1618];
                 p[1].x += cp[1091];
@@ -149,10 +149,10 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
                 p[3].x += cp[1123];
                 p[3].y += cp[1651];
                 fx_quad_screen_uv(&q.q, p, 1.0f);
-                q.q.v[0].pos = vp;
-                q.q.v[1].pos = vp;
-                q.q.v[2].pos = vp;
-                q.q.v[3].pos = vp;
+                q.q.v[0].pos = vpx.pos;
+                q.q.v[1].pos = vpx.pos;
+                q.q.v[2].pos = vpx.pos;
+                q.q.v[3].pos = vpx.pos;
                 q.q.v[0].pos.x += cp[34];
                 q.q.v[0].pos.y += cp[562];
                 q.q.v[1].pos.x += cp[35];

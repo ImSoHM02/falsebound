@@ -26,7 +26,7 @@ static void fx_orbit64c_draw_r1(FxWaveHost230* host, FxOrbit64cDrawWork_fxorbit6
     f32 zr[2];
     Vec vp;
     Vec pc;
-    Vec tmp;
+    FxProjSlot tmpx;
     Vec cur;
     Vec out[4];
     f32 u0;
@@ -76,10 +76,10 @@ static void fx_orbit64c_draw_r1(FxWaveHost230* host, FxOrbit64cDrawWork_fxorbit6
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts[i][k], host->view, &tmp, &zr[0]);
-            pc = tmp;
-            fn_800A2768(&s->pts[i][k + 1], host->view, &tmp, &zr[1]);
-            cur = tmp;
+            fn_800A2768(&s->pts[i][k], host->view, &tmpx.pos, &zr[0]);
+            pc = tmpx.pos;
+            fn_800A2768(&s->pts[i][k + 1], host->view, &tmpx.pos, &zr[1]);
+            cur = tmpx.pos;
             fx_strip_quad(out, pc, cur, zr, w->k244, w->k244);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];

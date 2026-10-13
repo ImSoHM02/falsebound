@@ -13,7 +13,7 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     Vec pa;
     Vec pb;
     f32 dp[2];
-    Vec tmp;
+    FxProjSlot tmpx;
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
@@ -51,8 +51,8 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
         b1 = w->col1.b;
         pts = &s->rec[e].v34;
         for (k = 0; k <= 16; k++) {
-            fn_800A2768(&pts[k], host->view, &tmp, &depth[e][k]);
-            pts[k] = tmp;
+            fn_800A2768(&pts[k], host->view, &tmpx.pos, &depth[e][k]);
+            pts[k] = tmpx.pos;
         }
         for (m = 0; m < 4; m++) {
             for (k = 0; k < 16; k++) {

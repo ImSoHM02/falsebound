@@ -32,7 +32,7 @@ typedef struct FxWaveScratch_fxwavetabledrawr1 {
 static void fx_wave_table_draw_r1(FxWaveHost230* host, FxWaveWork_fxwavetabledrawr1* w, FxWaveScratch_fxwavetabledrawr1* s)
 {
     f32 depth;
-    Vec vp;
+    FxProjSlot vpx;
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
@@ -58,7 +58,7 @@ static void fx_wave_table_draw_r1(FxWaveHost230* host, FxWaveWork_fxwavetabledra
     fn_8009FAD4(&q.hdr, 1);
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    fn_800A2768(&w->center2, host->view, &vp, &depth);
+    fn_800A2768(&w->center2, host->view, &vpx.pos, &depth);
     first = 0;
     if (first == 0) {
         bias = 0;
@@ -84,10 +84,10 @@ static void fx_wave_table_draw_r1(FxWaveHost230* host, FxWaveWork_fxwavetabledra
             q.v[3].color.b = w->d1b;
             q.v[3].color.a = w->d1a;
             for (i = 0; i < 16; i += 2) {
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
-                q.v[0].pos = vp;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
+                q.v[0].pos = vpx.pos;
                 q.v[1].pos.x += s->sin_tab[0][i];
                 q.v[1].pos.y += s->cos_tab[0][i];
                 q.v[2].pos.x += s->sin_tab[0][i + 1];
@@ -114,10 +114,10 @@ static void fx_wave_table_draw_r1(FxWaveHost230* host, FxWaveWork_fxwavetabledra
             q.v[3].color.b = 0;
             q.v[3].color.a = 0;
             for (i = 0; i < 16; i++) {
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
                 q.v[0].pos.x += s->sin_tab[0][i];
                 q.v[0].pos.y += s->cos_tab[0][i];
                 q.v[1].pos.x += s->sin_tab[0][i + 1];

@@ -30,7 +30,7 @@ static void fx_sparks128_draw(FxWaveHost230* host, FxSparks128Work* w, FxSparks1
     GfxOT* ot;
     f32 zr;
     Vec c;
-    Vec tmp;
+    FxProjSlot tmpx;
     f32 sz;
     f32 sn;
     f32 cs;
@@ -75,9 +75,9 @@ static void fx_sparks128_draw(FxWaveHost230* host, FxSparks128Work* w, FxSparks1
             q.color.b = w->col[2];
             q.color.a = s->alpha[i];
             t = seed + ((i % 3) * 0x850 + base);
-            fn_800A2768(&s->pts[i], host->view, &tmp, &zr);
+            fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
             sz = s->size[i];
-            c = tmp;
+            c = tmpx.pos;
             sn = sz * fn_800A99F4(t - 0x2000);
             cs = sz * fn_800A99F4(t + 0x2000);
             q.v[0].pos = c;

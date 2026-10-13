@@ -11,7 +11,7 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     GfxOT* ot;
     f32 depth[9];
     f32 dp[2];
-    Vec vp;
+    FxProjSlot vpx;
     Vec pa;
     Vec pb;
     f32 wl;
@@ -36,7 +36,7 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
-        fn_800A2768(&s->line_l[i], host->view, &vp, &depth[i]);
+        fn_800A2768(&s->line_l[i], host->view, &vpx.pos, &depth[i]);
     }
     if (w->frame % 2 != 0) {
         wl *= 1.05f;

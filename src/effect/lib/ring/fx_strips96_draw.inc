@@ -28,7 +28,7 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
     GfxOT* ot;
     f32 zr[2];
     Vec pc;
-    Vec tmp;
+    FxProjSlot tmpx;
     Vec cur;
     Vec out[4];
     s32 i;
@@ -77,10 +77,10 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
             q.q.v[3].color.g = w->ca[1];
             q.q.v[3].color.b = w->ca[2];
             q.q.v[3].color.a = s->alpha[i];
-            fn_800A2768(&s->seg[i][0], host->view, &tmp, &zr[0]);
-            pc = tmp;
-            fn_800A2768(&s->seg[i][1], host->view, &tmp, &zr[1]);
-            cur = tmp;
+            fn_800A2768(&s->seg[i][0], host->view, &tmpx.pos, &zr[0]);
+            pc = tmpx.pos;
+            fn_800A2768(&s->seg[i][1], host->view, &tmpx.pos, &zr[1]);
+            cur = tmpx.pos;
             fx_strip_quad(out, pc, cur, zr, w->wd, w->wd);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];

@@ -25,7 +25,7 @@ typedef struct FxScrBandScratch {
 static void fx_scrband_draw(FxWaveHost230* host, FxScrBandWork* w, FxScrBandScratch* s)
 {
     FxQuadCP q;
-    Vec vp;
+    FxProjSlot vpx;
     GfxPrim dead;
     GfxOT* ot;
     f32 depth;
@@ -49,7 +49,7 @@ static void fx_scrband_draw(FxWaveHost230* host, FxScrBandWork* w, FxScrBandScra
     fn_8009FAD4(&q.hdr, 1);
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    fn_800A2768(&w->pt, host->view, &vp, &depth);
+    fn_800A2768(&w->pt, host->view, &vpx.pos, &depth);
     for (pass = 0; pass < 2; pass++) {
         if (pass == 0) {
             q.v[0].color.r = w->ca[0];
@@ -69,10 +69,10 @@ static void fx_scrband_draw(FxWaveHost230* host, FxScrBandWork* w, FxScrBandScra
             q.v[3].color.b = w->cb[2];
             q.v[3].color.a = w->cb[3];
             for (k = 0; k < 16; k += 2) {
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
-                q.v[0].pos = vp;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
+                q.v[0].pos = vpx.pos;
                 q.v[1].pos.x += s->x[k];
                 q.v[1].pos.y += s->y[k];
                 q.v[2].pos.x += s->x[k + 1];
@@ -99,10 +99,10 @@ static void fx_scrband_draw(FxWaveHost230* host, FxScrBandWork* w, FxScrBandScra
             q.v[3].color.b = w->cb[2];
             q.v[3].color.a = 0;
             for (k = 0; k < 16; k++) {
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
                 q.v[0].pos.x += s->x[k];
                 q.v[0].pos.y += s->y[k];
                 q.v[1].pos.x += s->x[k + 1];

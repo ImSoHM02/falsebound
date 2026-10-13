@@ -8,7 +8,7 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
     FxQuad1C q;
     GfxPrim dead;
     GfxOT* ot;
-    Vec vp;
+    FxProjSlot vpx;
     f32 depth;
     f32 dx;
     f32 dy;
@@ -53,14 +53,14 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
             q.color.g = (w->col[1] * al) / w->amax;
             q.color.r = (w->col[0] * al) / w->amax;
             a = (i % 3) * 0x850 + spin + i * 0x1850;
-            fn_800A2768(&s->pos[i], host->view, &vp, &depth);
+            fn_800A2768(&s->pos[i], host->view, &vpx.pos, &depth);
             sz = s->size[i];
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);
-            q.v[0].pos = vp;
-            q.v[1].pos = vp;
-            q.v[2].pos = vp;
-            q.v[3].pos = vp;
+            q.v[0].pos = vpx.pos;
+            q.v[1].pos = vpx.pos;
+            q.v[2].pos = vpx.pos;
+            q.v[3].pos = vpx.pos;
             q.v[0].pos.x += dx;
             q.v[0].pos.y += dy;
             q.v[1].pos.x -= dy;

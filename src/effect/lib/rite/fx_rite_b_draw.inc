@@ -9,7 +9,7 @@ static void fx_rite_b_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
-    Vec vp;
+    FxProjSlot vpx;
     f32 depth;
     s32 j;
     s32 m;
@@ -34,7 +34,7 @@ static void fx_rite_b_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
-        fn_800A2768(&w->org[j], host->view, &vp, &depth);
+        fn_800A2768(&w->org[j], host->view, &vpx.pos, &depth);
         if (j == 0) {
             bias = 0;
         } else {
@@ -59,10 +59,10 @@ static void fx_rite_b_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
                 q.v[3].color.b = w->cb2[2];
                 q.v[3].color.a = w->cb2[3];
                 for (i = 0; i < 16; i += 2) {
-                    q.v[1].pos = vp;
-                    q.v[2].pos = vp;
-                    q.v[3].pos = vp;
-                    q.v[0].pos = vp;
+                    q.v[1].pos = vpx.pos;
+                    q.v[2].pos = vpx.pos;
+                    q.v[3].pos = vpx.pos;
+                    q.v[0].pos = vpx.pos;
                     q.v[1].pos.x += s->sin_b[j][0][i];
                     q.v[1].pos.y += s->cos_b[j][0][i];
                     q.v[2].pos.x += s->sin_b[j][0][i + 1];
@@ -89,10 +89,10 @@ static void fx_rite_b_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
                 q.v[3].color.b = 0;
                 q.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {
-                    q.v[0].pos = vp;
-                    q.v[1].pos = vp;
-                    q.v[2].pos = vp;
-                    q.v[3].pos = vp;
+                    q.v[0].pos = vpx.pos;
+                    q.v[1].pos = vpx.pos;
+                    q.v[2].pos = vpx.pos;
+                    q.v[3].pos = vpx.pos;
                     q.v[0].pos.x += s->sin_b[j][0][i];
                     q.v[0].pos.y += s->cos_b[j][0][i];
                     q.v[1].pos.x += s->sin_b[j][0][i + 1];

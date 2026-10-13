@@ -9,7 +9,7 @@ static void fx_rings2_draw(void* unused, FxRings2DrawWork* w, FxFnRingsScratch* 
     FxQuadCP q;
     GfxPrim dead;
     GfxOT* ot;
-    Vec vp;
+    FxProjSlot vpx;
     f32 depth;
     f32 bias;
     s32 j;
@@ -34,7 +34,7 @@ static void fx_rings2_draw(void* unused, FxRings2DrawWork* w, FxFnRingsScratch* 
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
-        fn_800A2768(&s->stage[j], w->view, &vp, &depth);
+        fn_800A2768(&s->stage[j], w->view, &vpx.pos, &depth);
         if (j == 0) {
             bias = 0.0f;
         } else {
@@ -59,10 +59,10 @@ static void fx_rings2_draw(void* unused, FxRings2DrawWork* w, FxFnRingsScratch* 
                 q.v[3].color.b = w->cb[2];
                 q.v[3].color.a = s->alpha[1][j];
                 for (i = 0; i < 16; i += 2) {
-                    q.v[1].pos = vp;
-                    q.v[2].pos = vp;
-                    q.v[3].pos = vp;
-                    q.v[0].pos = vp;
+                    q.v[1].pos = vpx.pos;
+                    q.v[2].pos = vpx.pos;
+                    q.v[3].pos = vpx.pos;
+                    q.v[0].pos = vpx.pos;
                     q.v[1].pos.x += s->sin_tab[j][0][i];
                     q.v[1].pos.y += s->cos_tab[j][0][i];
                     q.v[2].pos.x += s->sin_tab[j][0][i + 1];
@@ -89,10 +89,10 @@ static void fx_rings2_draw(void* unused, FxRings2DrawWork* w, FxFnRingsScratch* 
                 q.v[3].color.b = w->cb[2];
                 q.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {
-                    q.v[0].pos = vp;
-                    q.v[1].pos = vp;
-                    q.v[2].pos = vp;
-                    q.v[3].pos = vp;
+                    q.v[0].pos = vpx.pos;
+                    q.v[1].pos = vpx.pos;
+                    q.v[2].pos = vpx.pos;
+                    q.v[3].pos = vpx.pos;
                     q.v[0].pos.x += s->sin_tab[j][0][i];
                     q.v[0].pos.y += s->cos_tab[j][0][i];
                     q.v[1].pos.x += s->sin_tab[j][0][i + 1];
