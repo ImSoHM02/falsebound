@@ -6,6 +6,14 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -15,6 +23,14 @@
 #include "effect/lib/tail/fx_tails_step.inc" /* not called: the linker strips it; its uv tables stay in the pool */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x19D0 */
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x1FEC */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xBFC) */
@@ -43,6 +59,11 @@ typedef struct B059Work {
     /* 0x1AA0 */ u8 noise[256];
 } B059Work;
 
+/*
+ * The work area comes in as a byte pointer that the function reuses as the cursor of the noise
+ * table (the original keeps the parameter and its B059Work view in two registers, memset gets the
+ * parameter); the colour tables are writable statics (include/effect/effect.h).
+ */
 s32 _unresolved(u8* np, s32 cmd)
 {
     static GXColor c_tail_a = { 0xC0, 0x30, 0x10, 0x90 };
@@ -187,6 +208,7 @@ s32 _unresolved(u8* np, s32 cmd)
                 w->debris[slot].dsize = 0.5f;
                 w->debris[slot].accel = -0.00999999978f;
                 w->debris[slot].pos = v;
+                /* the original indexes the velocity by the loop counter, not by slot */
                 w->debris[k].vel.x = (f32)((rand() >> 4) % 80 - 0x28) / 100.0f;
                 w->debris[k].vel.y = 0.200000003f + (f32)((rand() >> 4) % 80 - 0x28) / 100.0f;
                 w->debris[k].vel.z = (f32)((rand() >> 4) % 80 - 0x28) / 100.0f;

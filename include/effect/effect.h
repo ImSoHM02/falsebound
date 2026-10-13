@@ -52,18 +52,4 @@
 /* The effect entry function (_unresolved of the module). */
 typedef int (*EffectEntry)(void* work, int cmd);
 
-/*
- * The modules have no .data or .bss: their initialised statics share .rodata with the literal pool
- * (one pool anchor reaches both), and the colour tables of the entry functions are writable objects
- * there, not const ones. The evidence is in the code: MWCC moves a load of a const static above
- * earlier stores through a pointer, but keeps a load of a writable static behind them, and every
- * spawn block of the retail entry functions (b056, b059, b167-b169, ...) copies its colours with
- * `lwz r0` right after the preceding field store (docs/effect-lib.md, "Writable colour statics").
- * The original build therefore placed initialised and uninitialised data in .rodata; this pragma
- * does the same. MWCC only (the PC build keeps its usual sections).
- */
-#ifdef __MWERKS__
-#pragma section data_type ".rodata" ".rodata"
-#endif
-
 #endif /* EFFECT_EFFECT_H */
