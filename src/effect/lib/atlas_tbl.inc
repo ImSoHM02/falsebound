@@ -36,21 +36,25 @@ static inline void fx_cell_uv78(FxQuad78* q, s32 cell)
     GfxUV t1 = { 0.0f, 0.0f };
     GfxUV t2 = { 0.0f, 0.0f };
     GfxUV t3 = { 0.0f, 0.0f };
+    f32 v1, v0, u1, u0;
 
-    t0.u = c[0];
-    t0.v = c[2];
-    t1.u = c[1];
-    t1.v = c[2];
-    t2.u = c[1];
-    t2.v = c[3];
-    t3.u = c[0];
-    t3.v = c[3];
+    u0 = c[0];
+    u1 = c[1];
+    v0 = c[2];
+    v1 = c[3];
+    t0.u = u0;
+    t0.v = v0;
+    t1.u = u1;
+    t1.v = v0;
+    t2.u = u1;
+    t2.v = v1;
+    t3.u = u0;
+    t3.v = v1;
     q->v[0].uv = t0;
     q->v[1].uv = t1;
     q->v[2].uv = t2;
     q->v[3].uv = t3;
 }
-
 static inline void fx_cell_uv1c(FxQuad1C* q, s32 cell)
 {
     FxAtlas atlas = fx_atlas_tbl;
