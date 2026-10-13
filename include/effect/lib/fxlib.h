@@ -93,6 +93,17 @@ typedef struct FxQuad1C {
 } FxQuad1C;
 
 /*
+ * Stack slot of a projected point in the draw bodies: the original keeps a float on each side of the Vec (0x14 bytes in
+ * all; the meaning of the two floats is unknown). Declaring the point as a bare Vec leaves the frame 0x10 bytes short and
+ * the address of the point is not kept in a register across the loop. Only the Vec is used.
+ */
+typedef struct FxProjSlot {
+    f32 pre;
+    Vec pos;
+    f32 post;
+} FxProjSlot;
+
+/*
  * Pool entry of the billboard sprite effects (0x28 bytes). `life` counts down to 0 (free), after
  * `delay` frames of waiting; `tint` and `alpha` are added to the per-type colour.
  */
