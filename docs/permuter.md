@@ -121,3 +121,15 @@ with natural C, then it goes into the shared `.inc` and the usual gates (`ninja`
 
 No apt package, Wine or sudo was needed: the Windows `mwcceppc.exe` and binutils run fast enough through WSL interop (about 0.14 s per compile), and the missing
 `cpp` is a one-line shim. The only host-specific fact is the `~/fbk` symlink and the user name `<user>` in the generated scripts.
+
+## Chain scripts (chains 2 and 3)
+
+`build/cw/permuter_runs/chain2.sh` / `chain3.sh` run several dirs one after another (`timeout -k 30 -s INT <secs>`, `--stop-on-zero`, kill the session leftovers, write
+`<dir>/done`, log to `chain_log` / `chain3_log`, `chainN_done` at the end, PID of the script in `chain_pid` / `chain3_pid`). `chain_status.sh` lists chain 3's dirs and
+chain 2's (log, base score, last status line, three best outputs). `skip_current.sh [chain3_pid]` ends the current run early (the chain moves on; default pidfile is
+`chain_pid`). Stop a whole chain: `kill -INT -<pid in the pid file>` inside WSL, or `wsl --terminate Ubuntu`. Call them as `wsl.exe -d Ubuntu -- bash ~/fbk/build/cw/permuter_runs/<script>`
+(from Git Bash with `MSYS_NO_PATHCONV=1`). Base score of a fresh dir: run the permuter 25 s with `--stop-on-zero` and read the `base score` line of the log.
+
+Chain 3 (started 2026-10-14 09:12 WSL time, 120 min per run at `-j2`, base score in brackets, ascending): `b046_fx_rite_h_draw` (30), `b032_fx_scrband_draw` (140),
+`b008_fx_halo33_draw` (260), `b018_fx_wave_table_draw` (360), `b001_fx_orbs_draw_a` (975), `b012_fx_sprites64_draw` (1185). One module instance per body; a
+result applies to the shared `.inc` and so to every instance.
