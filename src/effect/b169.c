@@ -56,20 +56,19 @@ s32 _unresolved(B169Work* w, s32 cmd)
     static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
     static const GXColor c_debris = { 0x10, 0x40, 0x80, 0x80 };
     static const GXColor c_light = { 0x20, 0x80, 0xFF, 0xFF };
+    s8 dly;
     GfxOT* ot;
-    Vec vb;
-    Vec va;
+    Vec pt[2];
     Vec tv;
     Vec v;
     GXColor col;
     f32 dx;
     f32 dz;
-    f32 len;
+    f32 dy;
     s32 i;
     s32 k;
     s32 tick;
     s32 slot;
-    s8 dly;
     u8 ddly;
     s32 lf;
     u8* np;
@@ -126,22 +125,22 @@ s32 _unresolved(B169Work* w, s32 cmd)
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
                 w->tails[slot].pos = v;
-                fn_800AD120(w->source, &vb);
-                vb.y = 0.0f;
-                fn_800AD120(w->target, &va);
-                va.y = 0.0f;
-                dx = va.x - vb.x;
-                dz = va.z - vb.z;
-                len = fx_sqrtf(dx * dx + dz * dz);
-                w->tails[slot].rot.x = fx_atan2(len, va.y - vb.y);
+                fn_800AD120(w->source, &pt[1]);
+                pt[1].y = 0.0f;
+                fn_800AD120(w->target, &pt[0]);
+                pt[0].y = 0.0f;
+                dx = pt[0].x - pt[1].x;
+                dz = pt[0].z - pt[1].z;
+                dy = pt[0].y - pt[1].y;
+                w->tails[slot].rot.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), dy);
                 w->tails[slot].rot.y = fx_atan2(dx, dz);
                 w->tails[slot].rot.z = 0.0f;
                 if (w->frame == 0x3B) {
-                    w->tails[slot].rot.x = w->tails[slot].rot.x - 0.523598790f;
-                    w->tails[slot].rot.y = w->tails[slot].rot.y + 0.785398185f;
+                    w->tails[slot].rot.x -= 0.523598790f;
+                    w->tails[slot].rot.y += 0.785398185f;
                 } else {
-                    w->tails[slot].rot.x = w->tails[slot].rot.x - 0.523598790f;
-                    w->tails[slot].rot.y = w->tails[slot].rot.y - 0.785398185f;
+                    w->tails[slot].rot.x -= 0.523598790f;
+                    w->tails[slot].rot.y -= 0.785398185f;
                 }
             }
             dly += 2;
