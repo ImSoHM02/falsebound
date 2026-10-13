@@ -820,6 +820,29 @@ typedef struct FxLoop {
 } FxLoop; /* size 0x50 */
 
 /*
+ * Pool entry of the ribbon-loop effects (0x50 bytes), see src/effect/lib/ring/fx_tubes_step.inc: a circle of radius
+ * `radius` on the XZ plane of a frame at `pos` turned by `rot`, drawn as a ribbon of width 2 * `half` whose cross
+ * section is two flat quads at right angles; radius, position and rotation change by their rates every frame.
+ */
+typedef struct FxTube {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag on the prim, 0x40: no fade-out */
+    /* 0x04 */ u8 pad4[4];
+    /* 0x08 */ GXColor color_a; /* second pair of vertices */
+    /* 0x0C */ GXColor color_b; /* first pair of vertices */
+    /* 0x10 */ s32 nseg;        /* quarter-circle segments, clamped to 9 */
+    /* 0x14 */ f32 radius;
+    /* 0x18 */ f32 dradius;
+    /* 0x1C */ f32 half;        /* half the width of the ribbon */
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec dpos;
+    /* 0x38 */ Vec rot;
+    /* 0x44 */ Vec drot;
+} FxTube; /* size 0x50 */
+
+/*
  * Pool entry of the zoom-blur effects (0x14 bytes), see src/effect/lib/prim/fx_blur_step.inc: `count` layers of
  * the screen copy drawn round the screen position of the battle model `handle`.
  */
@@ -1348,6 +1371,7 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count);
 
 /* coil */
 static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count);
+static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count);
 static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count);
 
 /* halo */
