@@ -21,11 +21,12 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
     s32 tick;
     s32 tex;
     f32 fx;
-    f32 u1;
     f32 fy;
-    f32 v1;
+    f32 u1;
     f32 su;
-    f32 sv;
+    f32 c;
+    f32 a;
+    f32 v1;
     u8 fl;
 
     fn_80093340(view);
@@ -93,9 +94,8 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         u1 = (320.0f + fx) / 640.0f;
         v1 = (240.0f + fy) / 480.0f;
         for (l = 0; l < b->count; l++) {
-            f32 a = b->step * (f32)l;
-            f32 c = 1.0f - a;
-
+            a = b->step * (f32)l;
+            c = 1.0f - a;
             for (k = 0; k < 4; k++) {
                 switch (k) {
                 case 0: {
