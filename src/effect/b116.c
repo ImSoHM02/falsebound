@@ -45,6 +45,7 @@ s32 _unresolved(B116Work* w, s32 cmd)
     Vec a;
     Vec dir;
     FxSwirlWork* sv = &w->sw;
+    s32 s1;
     s32 t0;
     s32 t1;
     s32 ret;
@@ -60,12 +61,12 @@ s32 _unresolved(B116Work* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        fn_800ACEB0(t0, 0, 0xA);
-        fn_800ACEB0(t0, 1, 8);
-        fn_800ACEB0(t0, 2, 0xB);
-        fn_800ACEB0(t1, 0, 1);
+        cmd = fn_800A8684();
+        s1 = fn_800A86A4();
+        fn_800ACEB0(cmd, 0, 0xA);
+        fn_800ACEB0(cmd, 1, 8);
+        fn_800ACEB0(cmd, 2, 0xB);
+        fn_800ACEB0(s1, 0, 1);
         return 0;
     }
     w->ctl.running = 0;
