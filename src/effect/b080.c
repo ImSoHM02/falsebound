@@ -9,6 +9,7 @@
 
 #include "effect/lib/pool_head_a.inc"
 
+#include "effect/lib/common/light_step.inc"
 #include "effect/lib/prim/fx_blur_step.inc" /* @text 0xB78 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x126C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1A98 */
@@ -46,7 +47,6 @@ typedef struct B080Work {
 
 s32 _unresolved(B080Work* w, s32 cmd)
 {
-    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
     static const GXColor c_blur = { 0x80, 0x80, 0x80, 0x20 };
     static const GXColor c_light = { 0x60, 0x80, 0xFF, 0xFF };
     static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
@@ -62,7 +62,6 @@ s32 _unresolved(B080Work* w, s32 cmd)
     GfxOT* ot;
     Vec tv;
     Vec v;
-    GXColor col;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -266,42 +265,7 @@ s32 _unresolved(B080Work* w, s32 cmd)
             }
         }
     }
-    if (w->light.life == 0) {
-        tick = 0;
-    } else if (w->light.delay != 0) {
-        w->light.delay--;
-        tick = 0;
-    } else {
-        w->light.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
-            fn_800A4B94(3);
-            fn_800A36B0(3);
-        } else {
-            if (w->light.flags & 2) {
-                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
-            }
-            if (w->light.life < 8) {
-                col.r = (w->light.color.r >> 3) * w->light.life;
-                col.g = (w->light.color.g >> 3) * w->light.life;
-                col.b = (w->light.color.b >> 3) * w->light.life;
-            } else {
-                col = w->light.color;
-            }
-            {
-                HSD_LightPointDesc desc = desc_tpl;
-                HSD_LightPointDesc desc2;
-
-                desc.ref_br = w->light.ref_br;
-                desc.ref_dist = w->light.ref_dist;
-                desc2 = desc;
-                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
-            }
-            fn_800A3740(3);
-        }
-    }
+    fx_light_step(&w->light);
     fx_debris_step(w->debris, ot, 180);
     fx_blur_step(w->blur, ot, 2);
     fx_discs_step(w->discs, ot, 3);
