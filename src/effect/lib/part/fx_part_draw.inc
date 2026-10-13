@@ -21,8 +21,8 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
     ot = fn_800A1998();
     spin = w->spin * w->tick;
     q.hdr.flags = 0x806;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
@@ -39,8 +39,8 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     dead.flags = 0;
-    dead.count_m1 = 0;
     dead.tag = 0x28;
+    dead.count_m1 = 0;
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;

@@ -29,13 +29,13 @@ static void fx_sprites64_draw_r1(FxWaveHost230* host, FxSprites64Work_fxsprites6
     GfxPrim dead;
     Vec c;
     f32 zr;
-    GfxOT* ot;
     f32 sz;
     f32 sn;
     f32 cs;
     s32 i;
     s32 seed;
     s32 t;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     q.hdr.flags = 0x806;

@@ -49,8 +49,8 @@ static void fx_swarm128_draw_r3(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
     ot = fn_800A1998();
     tk = w->spin * w->frame;
     q.hdr.flags = 0x806;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
@@ -67,8 +67,8 @@ static void fx_swarm128_draw_r3(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     dead.flags = 0;
-    dead.count_m1 = 0;
     dead.tag = 0x28;
+    dead.count_m1 = 0;
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;

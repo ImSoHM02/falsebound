@@ -22,7 +22,6 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
 {
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     f32 zr[2];
     Vec vp;
     Vec pc;
@@ -35,6 +34,7 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     f32 wb;
     s32 j;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;

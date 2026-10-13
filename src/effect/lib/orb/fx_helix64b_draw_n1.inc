@@ -29,7 +29,6 @@ static void fx_helix64b_draw_n1(FxWaveHost230* host, FxHelix64bDrawWork_fxhelix6
 {
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     f32 zr[2];
     Vec vp;
     Vec pc;
@@ -41,6 +40,7 @@ static void fx_helix64b_draw_n1(FxWaveHost230* host, FxHelix64bDrawWork_fxhelix6
     f32 wa;
     f32 wb;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;

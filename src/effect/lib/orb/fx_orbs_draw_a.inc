@@ -24,8 +24,8 @@ static void fx_orbs_draw_a(FxOrbView* view3d, FxOrbWorkA* w, FxOrbScratchA* sc)
     ot = fn_800A1998();
     base = w->spin * w->frame;
     q.hdr.flags = 0x806;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
@@ -42,8 +42,8 @@ static void fx_orbs_draw_a(FxOrbView* view3d, FxOrbWorkA* w, FxOrbScratchA* sc)
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     p2.flags = 0;
-    p2.count_m1 = 0;
     p2.tag = 0x28;
+    p2.count_m1 = 0;
     p2.tex_layers = 0;
     p2.vtx_prog = 0x9B;
     p2.next = NULL;

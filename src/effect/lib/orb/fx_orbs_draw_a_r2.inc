@@ -36,12 +36,12 @@ static void fx_orbs_draw_a_r2(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar2* w, Fx
     f32 depth;
     s32 base;
     s32 t;
-    GfxOT* ot;
     s32 i;
     s32 a;
     f32 su;
     f32 sz;
     f32 sv;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     q.hdr.flags = 0x806;

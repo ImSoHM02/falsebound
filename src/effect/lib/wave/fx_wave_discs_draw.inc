@@ -11,11 +11,11 @@ static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s
     FxProjSlot vpx;
     FxQuadCP q;
     GfxPrim dead;
-    GfxOT* ot;
     s32 e;
     s32 m;
     s32 i;
     s32 bias;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;

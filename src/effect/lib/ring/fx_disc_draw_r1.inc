@@ -34,15 +34,15 @@ static void fx_disc_draw_r1(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr1* w, F
 
     ot = fn_800A1998();
     p2.hdr.flags = 0;
-    p2.hdr.count_m1 = 0;
     p2.hdr.tag = 0x28;
+    p2.hdr.count_m1 = 0;
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
     fn_8009FAD4(&p2.hdr, 1);
     q.hdr.flags = 0x86;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;

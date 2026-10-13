@@ -26,7 +26,6 @@ static void fx_rite_w_draw_r1(FxWaveHost230* host, FxRiteWork_fxritewdrawr1* w, 
 {
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     f32 zr[2];
     Vec vp;
     Vec pc;
@@ -39,6 +38,7 @@ static void fx_rite_w_draw_r1(FxWaveHost230* host, FxRiteWork_fxritewdrawr1* w, 
     f32 wb;
     s32 i;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     q.q.hdr.flags = 0x886;

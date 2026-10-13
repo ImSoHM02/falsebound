@@ -25,13 +25,13 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
 {
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     f32 zr[2];
     Vec pc;
     FxProjSlot tmpx;
     Vec cur;
     Vec out[4];
     s32 i;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;

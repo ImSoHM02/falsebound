@@ -16,9 +16,9 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     Vec out[4];
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     s32 e;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;

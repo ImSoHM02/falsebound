@@ -28,7 +28,6 @@ static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks12
 {
     FxQuad1C q;
     GfxPrim dead;
-    GfxOT* ot;
     f32 zr;
     Vec c;
     FxProjSlot tmpx;
@@ -39,6 +38,7 @@ static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks12
     s32 seed;
     s32 i;
     s32 t;
+    GfxOT* ot;
 
     base = w->spin;
     ot = fn_800A1998();

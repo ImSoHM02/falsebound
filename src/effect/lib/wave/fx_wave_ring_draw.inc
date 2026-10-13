@@ -16,10 +16,10 @@ static void fx_wave_ring_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch*
     Vec out[4];
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     f32 wa;
     f32 wb;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     q.q.hdr.flags = 0x886;

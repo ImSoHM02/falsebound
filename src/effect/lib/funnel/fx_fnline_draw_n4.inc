@@ -22,7 +22,6 @@ static void fx_fnline_draw_n4(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
     FxQuadCP q;
     GfxPrim dead;
     FxLineOut out;
-    GfxOT* ot;
     f32 depth[8];
     f32 dp[2];
     f32 d;
@@ -32,18 +31,19 @@ static void fx_fnline_draw_n4(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
     f32 wl;
     s32 i;
     s32 m;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.flags = 0;
-    dead.count_m1 = 0;
     dead.tag = 0x28;
+    dead.count_m1 = 0;
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     fn_8009FAD4(&dead, 1);
     q.hdr.flags = 0x86;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
