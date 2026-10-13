@@ -92,10 +92,10 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
         n4 = n * 4;
         step = c->len / (f32)n4;
         for (j = 1; j < n4 + 1; j++) {
-            GfxUV t0 = { 0.0f, 0.0f };
-            GfxUV t1 = { 0.0f, 0.0f };
-            GfxUV t2 = { 0.0f, 1.0f };
-            GfxUV t3 = { 0.0f, 1.0f };
+            GfxUV t0 = { 0.0f, 0.5f };
+            GfxUV t1 = { 0.0f, 0.5f };
+            GfxUV t2 = { 0.0f, 0.0f };
+            GfxUV t3 = { 0.0f, 0.0f };
 
             ang = 3.14159274f * (rate * (f32)j) / 180.0f;
             t0.u = step * (f32)(j - 1);
