@@ -1034,6 +1034,40 @@ static inline s16 fx_find_free_coil(FxCoil* p, s32 n)
 }
 
 /*
+ * Pool entry of the kite effects (0x30 bytes), see src/effect/lib/debris/fx_kites_step.inc: a turning kite
+ * (corners at angle a, a + 90, a + 180, a + 270 with radii 2 * size_a, 2 * size_b, size_a, size_b), drawn as
+ * four triangles from its centre to each edge.
+ */
+typedef struct FxKite {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 size_b and 0x02 size_a shrink after `flat`, 0x40 no fade-out, 0x80 priority 1 */
+    /* 0x04 */ GXColor color_a; /* centre vertex */
+    /* 0x08 */ GXColor color_b; /* edge vertices */
+    /* 0x0C */ u8 flat;         /* age up to which size_a keeps growing */
+    /* 0x0D */ u8 pad0d[3];
+    /* 0x10 */ f32 size_b;
+    /* 0x14 */ f32 size_a;
+    /* 0x18 */ f32 ang;         /* degrees */
+    /* 0x1C */ f32 dsize_a;
+    /* 0x20 */ f32 dang;
+    /* 0x24 */ Vec pos;
+} FxKite; /* size 0x30 */
+
+static inline s16 fx_find_free_kite(FxKite* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
  * Pool entry of the turning diamond effects (0x20 bytes), see src/effect/lib/debris/fx_halos_step.inc.
  */
 typedef struct FxHalo {
@@ -1388,6 +1422,9 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count);
 
 /* halo */
 static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count);
+
+/* kite */
+static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count);
 
 /* spinquad */
 static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count);
