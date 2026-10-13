@@ -29,6 +29,7 @@
 #include <effect/lib/fxmesh.h>
 #include <effect/lib/fxorb64.h>
 #include <effect/lib/fxpath.h>
+#include <effect/lib/fxstreams.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -1538,6 +1539,47 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count);
 static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
 static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count);
 static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count);
+
+/* streams */
+struct FxOrbit64cWork_fxorbit64cplacer2;
+struct FxOrbit64cScratch_fxorbit64cplacer2;
+struct FxBand2cWork;
+struct FxBand2cScratch;
+struct FxRings16x2Work;
+struct FxRings16x2Scratch;
+struct FxSphere64Work;
+struct FxSphere64Scratch;
+struct FxHalo33bWork;
+struct FxHalo33bScratch;
+struct FxOrbit64cDrawWork_fxorbit64cdrawr3;
+struct FxOrbit64cScratch_fxorbit64cdrawr3;
+struct FxStreams80Work;
+struct FxStreams80Scratch;
+struct FxHalo33DrawWork_fxhalo33drawr3;
+struct FxHalo33Scratch_fxhalo33drawr3;
+struct FxBand2DrawWork_fxband2drawr1;
+struct FxBand2Scratch_fxband2drawr1;
+struct FxDiscs16DrawWork_fxdiscs16drawr1;
+struct FxDiscs16Scratch_fxdiscs16drawr1;
+struct FxHelix64bDrawWork_fxhelix64bdrawr3;
+struct FxHelix64bScratch_fxhelix64bdrawr3;
+static void fx_orbit64c_place_r2(void* unused, struct FxOrbit64cWork_fxorbit64cplacer2* w, struct FxOrbit64cScratch_fxorbit64cplacer2* s);
+static void fx_band2c_place(void* unused, struct FxBand2cWork* w, struct FxBand2cScratch* s);
+static void fx_rings16x2_place(void* unused, struct FxRings16x2Work* w, struct FxRings16x2Scratch* s);
+static void fx_sphere64_place(void* unused, struct FxSphere64Work* w, struct FxSphere64Scratch* s);
+static void fx_halo33b_place(void* unused, struct FxHalo33bWork* w, struct FxHalo33bScratch* s);
+static void fx_orbit64c_draw_r3(FxWaveHost230* host, struct FxOrbit64cDrawWork_fxorbit64cdrawr3* w, struct FxOrbit64cScratch_fxorbit64cdrawr3* s);
+static void fx_streams80_draw(FxWaveHost230* host, struct FxStreams80Work* w, struct FxStreams80Scratch* s);
+static void fx_halo33_draw_r3(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr3* w, struct FxHalo33Scratch_fxhalo33drawr3* s);
+static void fx_band2_draw_r1(FxWaveHost230* host, struct FxBand2DrawWork_fxband2drawr1* w, struct FxBand2Scratch_fxband2drawr1* s);
+static void fx_discs16_draw_r1(FxWaveHost230* host, struct FxDiscs16DrawWork_fxdiscs16drawr1* w, struct FxDiscs16Scratch_fxdiscs16drawr1* s);
+static void fx_helix64b_draw_r3(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawr3* w, struct FxHelix64bScratch_fxhelix64bdrawr3* s);
+static s32 fx_streams_init(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
+static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
+static void fx_streams32_draw(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
 
 /* path */
 static void fx_motes128f_place_n1(void* unused, FxPathWork* w, FxPathScratch* s);

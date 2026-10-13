@@ -1,0 +1,114 @@
+/*
+ * Parameters of the stream burst modules: STR_INIT (the module's init body), STR_TEX (the effect id that is asked
+ * of the model of the first target) and STR_T3, STR_T4, STR_T5, STR_TA, STR_TB, STR_TEND (the frames at which the
+ * stage is pushed to 3, 4, 5, 0xFFFE, 0xFFFF and 0x10000).
+ */
+#ifndef STR_INIT
+#define STR_INIT fx_streams_init
+#define STR_TEX 0x59
+#define STR_T3 0x26
+#define STR_T4 0x28
+#define STR_T5 0x41
+#define STR_TA 0x64
+#define STR_TB 0x87
+#define STR_TEND 0xAA
+#endif
+
+/*
+ * The effect function of the stream burst modules (b099, b100 and their library mates): the controller with the two
+ * end points (taken from the attachment points of the two targets) and the effect's work area at +0x30C. The
+ * start runs the init and, when it works, clears the controller and asks the first target's model for its effect
+ * (STR_TEX) and the second for effect 1. Each frame it updates the end points and their difference, takes the
+ * third attachment point of the first target for the streams S, runs the update from frame 10 and pushes the stage on
+ * at fixed frames; the effect ends at frame 0x12C, or when the stage reaches 0x10000.
+ */
+s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
+{
+    FxStreamsWork* w = (FxStreamsWork*)((u8*)ctl + 0x30C);
+    Vec dir;
+    s32 a;
+    s32 b;
+    s32 ret;
+
+    if (cmd >= 0) {
+        ret = STR_INIT(ctl, cmd, w);
+        if (ret == 0) {
+            ctl->done = 0;
+            ctl->running = 0;
+            ctl->frame = 0;
+            ctl->t = 0;
+            ctl->scale.x = 1.0f;
+            ctl->scale.y = 1.0f;
+            ctl->scale.z = 1.0f;
+            ctl->rx = 0;
+            ctl->ry = 0;
+            ctl->rz = 0;
+            a = fn_800A8684();
+            b = fn_800A86A4();
+            fn_800ACEB0(a, 0, STR_TEX);
+            fn_800ACEB0(a, 1, STR_TEX);
+            fn_800ACEB0(a, 2, 1);
+            fn_800ACEB0(b, 0, 1);
+        }
+        return ret;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    a = fn_800A8684();
+    b = fn_800A86A4();
+    fn_800ACE40(a, 0, &ctl->src);
+    fn_800ACE40(b, 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->mid0 = ctl->src;
+        ctl->dst = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    fn_800ACE40(a, 2, &w->org_s);
+    if (ctl->frame >= 10 && w->stage < 0x10000) {
+        fx_streams_update(ctl, cmd, w);
+    }
+    if (ctl->frame >= 10 && w->stage < 1) {
+        w->stage = 1;
+    }
+    if (ctl->frame >= STR_T3 && w->stage < 3) {
+        w->stage = 3;
+    }
+    if (ctl->frame >= STR_T4 && w->stage < 4) {
+        w->stage = 4;
+    }
+    if (ctl->frame >= STR_T5 && w->stage < 5) {
+        w->stage = 5;
+    }
+    if (ctl->frame >= STR_TA && w->stage < 0xFFFE) {
+        w->stage = 0xFFFE;
+    }
+    if (ctl->frame >= STR_TB && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (ctl->frame >= STR_TEND && w->stage < 0x10000) {
+        w->stage = 0x10000;
+        ctl->running = 0;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame >= 0x12C) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

@@ -596,3 +596,9 @@ z097 fn_26_1B64 fx_path_place_bc path/fx_path_place_bc.inc
 z149 fn_31_1B7C fx_path_place_bc path/fx_path_place_bc.inc
 z097 fn_26_2000 fx_path_draw_bc path/fx_path_draw_bc.inc
 z149 fn_31_2018 fx_path_draw_bc path/fx_path_draw_bc.inc
+b100 fn_110_40C fx_streams_init streams/fx_streams_init.inc
+b099 fn_109_40C fx_streams_init_p1 streams/fx_streams_init_p1.inc
+b100 fn_110_ED0 fx_streams_update streams/fx_streams_update.inc
+b100 fn_110_2C04 fx_streams32_place streams/fx_streams32_place.inc
+b100 fn_110_302C fx_streams32_draw streams/fx_streams32_draw.inc
+b100 fn_110_3FB8 fx_streams80_place streams/fx_streams80_place.inc
