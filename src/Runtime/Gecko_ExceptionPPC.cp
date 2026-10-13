@@ -876,9 +876,11 @@ static char* ExPPC_PopStackFrame(ThrowContext* context, ExceptionInfo* info)
     }
     {
         int ngprs = EXFLAGS_GPRS(info->exception_record->flags);
-        int k = 0;
-        for (i = 32 - ngprs; i < 32; ++i, ++k) {
-            context->GPR[i] = ((unsigned long*)gprs - ngprs)[k];
+        unsigned long* saved = (unsigned long*)gprs;
+        int k;
+        saved -= ngprs;
+        for (i = 32 - ngprs, k = 0; i < 32; ++i, ++k) {
+            context->GPR[i] = saved[k];
         }
     }
     context->SP = newSP;
