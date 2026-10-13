@@ -13,6 +13,7 @@ static const GfxUV fx_debris_uv1[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 
 
 static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
 {
+    FxAtlas atlas;
     FxQuad1C q;
     Mtx view;
     Mtx cam;
@@ -40,8 +41,8 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        d->vel.y = d->accel + d->vel.y;
-        d->pos.x = d->vel.x + d->pos.x;
+        d->vel.y = d->vel.y + d->accel;
+        d->pos.x = d->pos.x + d->vel.x;
         d->pos.y = d->pos.y + d->vel.y;
         d->pos.z = d->pos.z + d->vel.z;
         if (d->pos.y < 0.0f) {
@@ -57,16 +58,16 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         fn_800A2894(cam, &d->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;
-        q.hdr.count_m1 = 3;
         q.hdr.tag = 0x70;
+        q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->variant != 0) {
-            FxAtlas atlas = fx_atlas_tbl;
             GfxUV t[4];
 
             fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
+            atlas = fx_atlas_tbl;
             t[0].u = atlas.c[d->variant][0];
             t[0].v = atlas.c[d->variant][2];
             t[1].u = atlas.c[d->variant][1];

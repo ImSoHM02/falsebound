@@ -65,8 +65,8 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
         }
         t->length = t->length + t->dlength;
         q.hdr.flags = 0x886;
-        q.hdr.count_m1 = 3;
         q.hdr.tag = 0x78;
+        q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.hdr.next = NULL;

@@ -728,10 +728,30 @@ rose, none dropped (`run8/fuzzcmp.py`); `equiv_check` WARN total 144 -> 141 (the
 | `fx_rite_u_place` | 5 | 99.5 -> 100.0 | yes | 3 / about 4 min | division alone made the registers worse (17 words); the row height as a loop temp `y = h * (f32)j / 8.0f;` before the k loop gives the original allocation |
 | `fx_quad_screen_uv2` | 10 | 98.8 -> 100.0 | yes | 3 / about 3 min | `/ 4.0f` for the centroid, and the last clamp written `} else if (1.0f < v)` like the other seven (it was a separate `if`, which kept a reload and a `blr` in the wrong place) |
 | `fx_grid9_place` | 5 | 99.6, unchanged | no | 3 / about 2 min | same shape as `fx_rite_u_place` but the allocation (f26-f29) stays off with division, temp or `*=` |
-| `fx_pairs128_place`, `fx_motes64_place`, `fx_motes128_place`, `fx_bounce_step`, `fx_sprites_step`, `fx_discs_step`, `fx_trails_draw` | 4 to 72 | unchanged | no | 1 each | division form changes at most 4 words; the differences are scheduling, register allocation or frame layout |
+| `fx_pairs128_place`, `fx_motes64_place`, `fx_motes128_place`, `fx_bounce_step`, `fx_sprites_step`, `fx_trails_draw` | 4 to 53 | unchanged | no | 1 each | division form changes at most 4 words; the differences are scheduling, register allocation or frame layout |
+| `fx_discs_step` (2026-10-13) | 72 | 96.0 -> 99.6 | no | about 10 / 60 min | 270 -> 8 differing words plus the frame (0x2C0 against 0x2E0): `width / 2.0f`; the previous-point copies interleaved (`q0 = p0` before the angle, `q1 = p1` after `p0`, `q2 = p2` after `p1`; the scheduler cannot move them over the `cos`/`sin` calls); the float locals declared `p0x..p2y, q0x..q2y, ang, rate` (FPR order follows the declaration order: the original has `rate` in f14 and `ang` in f15); header `tag` before `count_m1`; the `qb` alpha chain written `v[2] = v[3] = ...` (rightmost stored first); the triangle clears only `c[0]` (no dead `c[1].y = 0`). **Behaviour fix:** the flicker test is `((rand() >> 4) & 0xFF) > 0xD0` (ours had `>> 12`; `equiv_check` did not flag the shift). Left: two 12-byte stack holes (see "Stack holes" below) and `n` in r31 instead of r27 (declaration orders, `int`, ternary and reuse of `tick`/`age` did not move it) |
+| `fx_beams_step` (2026-10-13) | 60 | 92.0 -> 92.1 | no | about 6 / 25 min | declaration order `q, mt, view, turn, mv, c, depth, dir, rot` gives the original's object order (the frame was already 0x1D0); header `tag` before `count_m1`. Left: an 8-byte hole between `c` and `depth`, the `u8 idx` updates (the original adds 4 at once, `addi r28,r28,4` before the loads, then 1 or 2; ours folds them into +5/+6), register numbers (`len` r31, `idx` r28, `m` r27 in the original) and the int-to-float temp order |
+| `fx_debris_step` (2026-10-13) | 50 | 88.1 -> 92.4 | no | 3 / 15 min | `FxAtlas atlas;` declared first (it is the top object of the original frame) and assigned after `fn_8009F7DC` (the original calls first, then copies the atlas); `vel.y + accel` and `pos.x + vel.x` operand order. Left: the original saves r26-r31 (ours r24-r31: ours hoists `&fx_debris_uv2[1]`/`&fx_debris_uv1[1]` into r30/r29, the original addresses every uv word from the pool anchor), the atlas row through a pointer (`add r10; lfs 0(r10)` against our `lfsx`), the switch temps' slots (case 1's temp above `depth`, cases 2/3 below, 12-byte hole) |
+| `fx_tails2_step` (2026-10-13) | 16 | 84.9 -> 85.0 | no | 1 / 2 min | header `tag` before `count_m1` only; frame 0x380 against the original's 0x370, not analysed further |
 
 Instances: 48 from the two orb bodies (24 modules each) plus one more function that reached 100 percent through the atlas change. Per exact body about 10-20 minutes and
 3-4 compiles per idea once the cause is known; finding the cause took most of the time.
+
+### Stack holes (2026-10-13 run on the four blockers)
+
+The four first-module blockers all have unexplained stack slots in the original. `fx_discs_step`: two 12-byte holes, between `depth` (sp+8)
+and `wpos` (sp+0x18) and between `c[4]` (sp+0x24..0x54) and `cam` (sp+0x60); with `Vec c[5]` plus `Vec wpos[2]` (element 0 used) the frame and every
+other slot become the original's (8 words left, `wpos` 12 bytes too low), but that is not natural C. `fx_beams_step`: 8 bytes between `c` and `depth`.
+`fx_debris_step`: 12 bytes between `depth` and case 1's swap temp. The ascending slot order is the reverse of the declaration order for function-scope
+objects, block-scope objects go lowest. Things tried that create no slot (MWCC 1.3.2 `-O4,p -inline noauto`, tested in small files and in the body):
+an unused `Vec`, a register-promoted `Vec` (fields only), a dead struct copy, `if (0)`/unreachable uses, `f64` locals, inline helpers with a return
+temp (`f32`/`f64`), `static inline` cos/sin wrappers, a block-scope `depth`, int and unsigned `vtx_prog` literals, several `__cvt_fp2unsigned`
+sites, declaration initialisers with int-to-float conversions; other compiler versions (1.3, 2.x: same frame) and flags (`-g`, `-sym on`,
+`-lang c++`, `-opt` sub-options). The holes match neither 8-aligned double temps (discs' second hole ends at the 12-byte boundary of `cam`) nor one
+object per prim. Scan of the library (`scan_frames.py`, run 7): 158 bodies are 16-64 bytes short, so one cause probably explains them all; finding it
+is worth more than any single body. Next ideas: a stack-slot sharing pass (block-scope temps of different switch cases or loops in one slot in ours,
+separate in the original), struct assignments through a temporary (`q.v[i].pos = t` where `t` is a by-value function result), and the original
+library's own inline helpers for the tick/translate prologue that every `*_step` shares.
 
 ### Codegen lessons from the exact results
 
