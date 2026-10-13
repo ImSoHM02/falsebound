@@ -9,8 +9,7 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
 {
     FxQuadT q;
     Mtx view;
-    Vec vp;
-    Vec p;
+    Vec pv[2];
     f32 depth;
     s32 side;
     s32 mon;
@@ -61,12 +60,12 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         fn_8009FEF0(-1);
         fn_800A0300(-1);
         fn_800A0480(-1);
-        fn_800AD120(b->handle, &p);
-        fn_800A2768(&p, view, &vp, &depth);
+        fn_800AD120(b->handle, &pv[0]);
+        fn_800A2768(&pv[0], view, &pv[1], &depth);
         su = 633.0f / depth;
         fl = b->flags;
-        fx = vp.x * su;
-        fy = -vp.y * su;
+        fx = pv[1].x * su;
+        fy = -pv[1].y * su;
         if (fl & 1) {
             prio = (u32)(4.0f * depth) + 10;
         } else {
@@ -80,8 +79,8 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         }
         tex = (s32)fn_8009786C(3);
         q.q.hdr.flags = 0x886;
-        q.q.hdr.count_m1 = 3;
         q.q.hdr.tag = 0x78;
+        q.q.hdr.count_m1 = 3;
         q.q.hdr.tex_layers = 0;
         q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.q.hdr.next = NULL;
@@ -89,14 +88,8 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         fn_8009FAD4(&q.q.hdr, 2);
         fn_8009FA6C(&q.q.hdr, b->blend);
         fn_8009F7DC(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
-        q.q.v[0].pos.z = 633.0f;
-        q.q.v[1].pos.z = 633.0f;
-        q.q.v[2].pos.z = 633.0f;
-        q.q.v[3].pos.z = 633.0f;
-        q.q.v[0].color = b->color;
-        q.q.v[1].color = b->color;
-        q.q.v[2].color = b->color;
-        q.q.v[3].color = b->color;
+        q.q.v[0].pos.z = q.q.v[1].pos.z = q.q.v[2].pos.z = q.q.v[3].pos.z = 633.0f;
+        q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = b->color;
         u1 = (320.0f + fx) / 640.0f;
         v1 = (240.0f + fy) / 480.0f;
         for (l = 0; l < b->count; l++) {
