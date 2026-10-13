@@ -51,22 +51,22 @@ static void fx_grid24_place_r2(FxGridTop* top, FxGridWork_fxgrid24placer2* w, Fx
     f32 rr;
     f32 u;
     f32 v;
-    s32 i;
+    s32 p;
     s32 j;
+    s32 i;
     s32 a;
     s32 b;
     s32 g;
     s32 t;
-    s32 p;
     s32 q;
     s32 al;
 
     c = top->center;
-    a = 0;
-    b = 0;
     k = 0.5f * w->row_k;
     m = w->row_m;
     for (i = 0; i < 24; i++) {
+        a = i * 0x14E13;
+        b = i * 0x7865;
         sa = fn_800A99F4(a);
         ca = fn_800A99F4(a + 0x4000);
         kx = k + FX_ABS(k * fn_800A99F4(b));
@@ -79,8 +79,9 @@ static void fx_grid24_place_r2(FxGridTop* top, FxGridWork_fxgrid24placer2* w, Fx
             t = 0x4000;
         }
         rr = kx * fn_800A99F4(t);
+        v = my * fn_800A99F4(t * 0x5000 / 0x4000);
         s->row_pos[i].x = sa * rr;
-        s->row_pos[i].y = my * fn_800A99F4(t * 0x5000 / 0x4000);
+        s->row_pos[i].y = v;
         s->row_pos[i].z = ca * rr;
         s->row_y[i] = w->row_y - (w->row_dy * (f32)t) / 16384.0f;
         PSVECAdd(&c, &s->row_pos[i], &s->row_pos[i]);
@@ -89,7 +90,6 @@ static void fx_grid24_place_r2(FxGridTop* top, FxGridWork_fxgrid24placer2* w, Fx
         } else {
             s->row_alpha[i] = w->row_alpha * (0x4000 - t) / 4096;
         }
-        g = 0;
         for (j = 0; j < 16; j++) {
             if (w->prog_b[i][j] < 0) {
                 w->prog_a[i][j] = w->row_prog[i];
@@ -109,9 +109,11 @@ static void fx_grid24_place_r2(FxGridTop* top, FxGridWork_fxgrid24placer2* w, Fx
                 q = 0x4000;
             }
             rr = kx * fn_800A99F4(p);
+            v = my * fn_800A99F4(p * 0x5000 / 0x4000);
             s->pos[i][j].x = sa * rr;
-            s->pos[i][j].y = my * fn_800A99F4(p * 0x5000 / 0x4000);
+            s->pos[i][j].y = v;
             s->pos[i][j].z = ca * rr;
+            g = j * 0x14E13;
             rr = (w->g_r * (f32)q) / 16384.0f;
             u = rr * fn_800A99F4(g);
             v = rr * fn_800A99F4(g + 0x4000);
@@ -131,9 +133,6 @@ static void fx_grid24_place_r2(FxGridTop* top, FxGridWork_fxgrid24placer2* w, Fx
             } else {
                 s->alpha[i][j] = al * (0x4000 - q) / 8192;
             }
-            g += 0x14E13;
         }
-        a += 0x14E13;
-        b += 0x7865;
     }
 }
