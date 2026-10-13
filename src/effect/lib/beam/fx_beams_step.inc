@@ -94,8 +94,8 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
                 z = z * beam->zscale;
             }
             dir.x = x * (f32)len;
-            dir.z = y * (f32)len;
             dir.y = z * (f32)len;
+            dir.z = y * (f32)len;
             mag = fx_sqrtf(dir.x * dir.x + dir.z * dir.z);
             rot.x = fx_atan2(mag, dir.y);
             rot.y = fx_atan2(dir.x, dir.z);
