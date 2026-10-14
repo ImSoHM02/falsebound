@@ -729,3 +729,8 @@ z064 fn_19_5270 fx_trail_place_p1 orb64/fx_trail_place_p1.inc
 z064 fn_19_5684 fx_trail_draw_p1 orb64/fx_trail_draw_p1.inc
 z064 fn_19_40CC fx_orbs64_update_p1 orb64/fx_orbs64_update_p1.inc
 b136 fn_137_914 fx_motes256_init_p3 init/fx_motes256_init_p3.inc
+b136 fn_137_358 fx_grid_init_p7 grid128/fx_grid_init_p7.inc
+b136 fn_137_B34 fx_grid_step_n1 grid128/fx_grid_step_n1.inc
+b136 fn_137_10B4 fx_motes128n_place grid128/fx_motes128n_place.inc
+b136 fn_137_145C fx_sprites128_draw grid128/fx_sprites128_draw.inc
+b136 fn_137_1CB0 fx_grid24_draw_n1 grid128/fx_grid24_draw_n1.inc
