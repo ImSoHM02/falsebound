@@ -1,0 +1,134 @@
+/*
+ * Start state of the multi-target motes burst (z270, z299): loads five effect textures (the result is 5 when one is
+ * missing, else 0) and sets the band, the 8 rings of the shell (alpha ramp), the 40 streams and 48 motes (progress of
+ * element i is -i * 0x4000 / n, so they follow each other), the texture cells of the sprites, colours and rates.
+ */
+static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
+{
+    s32 ret;
+    u32 i;
+    s32 k;
+    u8 c;
+
+    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
+    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
+    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
+    w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
+    if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    w->w38 = 0;
+    w->frame = 0;
+    w->stage = 0;
+    w->nCC = 0x150;
+    w->nD0 = 0x800;
+    w->fD4 = 24.0f;
+    w->fD8 = 16.0f;
+    w->tF8 = 0;
+    w->rFC = 0x200;
+    w->fE8 = 2.0f;
+    w->fEC = 2.0f;
+    w->fEC = 2.0f;
+    w->col100[0] = 0x80;
+    w->col100[1] = 0x60;
+    w->col100[2] = 0xFF;
+    w->col100[3] = 0x80;
+    w->col104[0] = 0x60;
+    w->col104[1] = 0;
+    w->col104[2] = 0xFF;
+    w->col104[3] = 0x40;
+    w->nF0 = 0xAAA;
+    w->fF4 = 1.05f;
+    w->mode = 0;
+    w->tc0 = 0x500;
+    w->rc4 = 0x200;
+    w->tc8 = 0;
+    w->rcc = 0x200;
+    w->s21d0 = 0;
+    w->m21d4 = 0x6000;
+    w->r21d8 = 0x180;
+    w->f21dc = 30.0f;
+    w->f21e0 = 30.0f;
+    w->s21e4 = 0x4000;
+    w->m21e8 = 0x4000;
+    w->r21ec = 0x400;
+    w->shell_col[0] = 0xA0;
+    w->shell_col[1] = 0x80;
+    w->shell_col[2] = 0xFF;
+    w->shell_col[3] = 0xFF;
+    for (k = 0; k < 9; k++) {
+        if (k < 0) {
+            w->ramp[k] = w->shell_col[3];
+        } else {
+            c = w->shell_col[3];
+            w->ramp[k] = c - (c * k) / 8;
+        }
+    }
+    w->n240c = 0x300;
+    for (i = 0; i < 40; i++) {
+        w->p40[i] = ((s32)(i * -16384)) / 40;
+        w->l40[i] = 0;
+    }
+    w->r2408 = 0x480;
+    w->f2410 = 60.0f;
+    w->f2414 = 0.5f;
+    w->c2418[0] = 0x80;
+    w->c2418[1] = 0x80;
+    w->c2418[2] = 0x80;
+    w->c2418[3] = 0x60;
+    for (i = 0; i < 48; i++) {
+        w->p48[i] = ((s32)(i * -16384)) / 48;
+        w->l48[i] = 0;
+    }
+    w->w241c = 1;
+    w->f2720 = 0.0f;
+    w->s2724 = 0;
+    w->b2758 = 0x60;
+    w->b2759 = 0x20;
+    w->b275a = 0x80;
+    w->light_max = 0x20;
+    w->light = 0x20;
+    w->light_rate = 1;
+    w->r2728 = 0x100;
+    w->r272c = 0;
+    w->n2730 = 0x152;
+    w->n2734 = 0;
+    w->f2738 = 32.0f;
+    w->f2740 = 8.0f;
+    w->f2744 = 12.0f;
+    w->f2748 = 4.0f;
+    w->f2754 = 1.0f;
+    w->f273c = 4.0f;
+    w->s274c = 0;
+    w->r2750 = 0x680;
+    w->f2764 = 64.0f;
+    w->f2768 = 64.0f;
+    w->n2760 = 1;
+    w->cx[0] = 0;
+    w->cx[4] = 0;
+    w->cw[0] = 0x40;
+    w->cw[4] = 0x40;
+    w->cx[1] = 0x20;
+    w->cx[5] = 0x20;
+    w->cw[1] = 0x20;
+    w->cw[5] = 0x20;
+    w->cx[2] = 0x40;
+    w->cx[6] = 0x20;
+    w->cw[2] = 0x20;
+    w->cw[6] = 0x20;
+    w->cx[3] = 0x60;
+    w->cx[7] = 0x20;
+    w->cw[3] = 0x20;
+    w->cw[7] = 0x20;
+    w->n278c = 0;
+    w->n2790 = 0;
+    w->n2794 = 3;
+    w->n2798 = 4;
+    w->b279c[0] = 0xFF;
+    w->b279c[1] = 0x20;
+    w->b279c[2] = 0;
+    return ret;
+}

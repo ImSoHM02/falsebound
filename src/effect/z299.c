@@ -23,10 +23,10 @@
 /* @text 0x2654 fn_50_2654 (size 0x810) */
 /* @text 0x2E64 fn_50_2E64 (size 0x1E8) */
 /* @text 0x304C fn_50_304C (size 0x46C) */
-/* @text 0x34B8 fn_50_34B8 (size 0x648) */
-/* @text 0x3B00 fn_50_3B00 (size 0x680) */
-/* @text 0x4180 fn_50_4180 (size 0x278) */
-/* @text 0x43F8 fn_50_43F8 (size 0x598) */
+#include "effect/lib/mz/fx_mz_init.inc" /* @text 0x34B8 */
+#include "effect/lib/mz/fx_mz_update.inc" /* @text 0x3B00 */
+#include "effect/lib/mz/fx_mz_place.inc" /* @text 0x4180 */
+#include "effect/lib/mz/fx_mz_draw.inc" /* @text 0x43F8 */
 #include "effect/lib/ring/fx_motes128e_place_r1.inc" /* @text 0x4990 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r4.inc" /* @text 0x4BD0 */
 #include "effect/lib/funnel/fx_orbit64b_place_r4.inc" /* @text 0x4FF8 */
