@@ -1754,7 +1754,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     spr->y = -240.0f + (f32) (y + 0xA8);
     spr->w = 48.0f;
     spr->h = 48.0f;
-    spr->color[3] = (u8) ((f32) lbl_80182328 * ((f32) alpha * 0.0078125f));
+    spr->color[3] = (u8) ((f32) lbl_80182328 * ((f32) alpha / 128.0f));
     fn_8002B1D4(spr);
     if (lbl_80195DC0 % 30 < 15) {
         if ((int) lbl_80182328 >= 0x62) {
@@ -1833,7 +1833,7 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
         spr->y = -240.0f + (f32) (y + 0xA8);
         spr->w = 48.0f;
         spr->h = 48.0f;
-        spr->color[3] = (u8) ((f32) lbl_80182329 * ((f32) alpha * 0.0078125f));
+        spr->color[3] = (u8) ((f32) lbl_80182329 * ((f32) alpha / 128.0f));
         fn_8002B1D4(spr);
         if (lbl_80195DC4 % 30 < 15) {
             if ((int) lbl_80182329 >= 0x62) {
