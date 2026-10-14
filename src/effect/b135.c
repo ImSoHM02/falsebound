@@ -35,6 +35,6 @@
 #define BM_START 0xA
 #define BM_LOCALS Vec p1; Vec p0;
 #define BM_POS fn_800ACE40(t0, 0, &p0);     fn_800ACE40(t0, 1, &p1);     PSVECAdd(&p0, &p1, &w->ctl.src);     w->ctl.src.x = w->ctl.src.x * 0.5f;     w->ctl.src.y = w->ctl.src.y * 0.5f;     w->ctl.src.z = w->ctl.src.z * 0.5f;     fn_800ACE40(t0, 2, &b->p24c);
-#define BM_TEXS fn_800ACEB0(t0, 0, 0x4A); fn_800ACEB0(t0, 1, 0x4B); fn_800ACEB0(t0, 2, 1);
+#define BM_JOINTS fx_set_target_joints3(0x4A, 0x4B, 1, 1);
 #define BM_STAGES     if (w->ctl.frame >= 0xA && b->stage < 1) { b->stage = 1; }     if (w->ctl.frame >= 0x59 && b->stage < 3) { b->stage = 3; }     if (w->ctl.frame >= 0x5A && b->stage < 4) { b->stage = 4; }     if (w->ctl.frame >= 0x66 && b->stage < 5) { b->stage = 5; }     if (w->ctl.frame >= 0x8C && b->stage < 0xFFFE) { b->stage = 0xFFFE; }     if (w->ctl.frame >= 0x96 && b->stage < 0xFFFF) { b->stage = 0xFFFF; }     if (w->ctl.frame >= 0xAA && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
 #include "effect/lib/funnel/beam_unresolved.inc"

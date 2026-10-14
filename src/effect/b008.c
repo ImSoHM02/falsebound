@@ -33,7 +33,7 @@
 #define BM_INIT fx_beam_init
 #define BM_STEP fx_beam_step
 #define BM_LOCALS Vec p1; Vec p0;
-#define BM_TEXS fn_800ACEB0(t0, 0, 0x5F); fn_800ACEB0(t0, 1, 0x5F); fn_800ACEB0(t0, 2, 1);
+#define BM_JOINTS fx_set_target_joints3(0x5F, 0x5F, 1, 1);
 #define BM_POS fn_800ACE40(t0, 0, &p0); \
     fn_800ACE40(t0, 1, &p1); \
     PSVECAdd(&p0, &p1, &w->ctl.src); \
