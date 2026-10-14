@@ -701,8 +701,8 @@ void fn_8002B8A0(HudPanel* p)
                 w = p->len[i] * 0xC;
             }
             fn_800ACB0C(0, (f32) p->x, (f32) (p->y + dy), (f32) (w + 0x38), 32.0f, p->alpha);
-            fn_8002C8CC(p->x + 0x28, p->y + dy + 4, 6, 24, &color, p->msg[i]);
-            fn_800ABB84(p->icon[i], (f32) (p->x + 0x10), (f32) (p->y + dy + 0x10), -32.0f, -32.0f, p->alpha);
+            fn_8002C8CC(p->x + 0x28, p->y + 4 + dy, 6, 24, &color, p->msg[i]);
+            fn_800ABB84(p->icon[i], (f32) (p->x + 0x10), (f32) (p->y + 0x10 + dy), -32.0f, -32.0f, p->alpha);
         }
     }
 }
@@ -1379,7 +1379,7 @@ void fn_80029EA4(HudBillboards* w, MtxPtr view)
     q.v[3].uv.u = w->u0;
     q.v[3].uv.v = w->v1;
     for (; i < w->count; i++) {
-        fn_800A28F4(m, (Vec*) ((u8*) w->rots + off));
+        fn_800A28F4(m, (Vec*) ((u8*) w->rots + off)); /* x64-safe: off steps over pointer-free Vec records */
         for (k = 0; k < 4; k++) {
             PSMTXMultVec(m, &w->corners[k], &pts[k]);
         }
