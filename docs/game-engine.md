@@ -531,6 +531,7 @@ The saved pose is the camera's at the module's start: if the battle moves the ca
 `fn_80093C50`), the end of the shake puts it back where it was. The battle waits for its effect: while any effect module runs, the battle (and the attract demo's battle script)
 does not advance, so the same battle state is reached whichever module ran before. The console loads a module asynchronously, so a
 module becomes runnable a few ticks after its load is requested (`fn_800A90AC`, polled with `fn_800A9504(kind, id)`).
+Two module families (b149/b157/b130 and b015/z039) follow a list of path points rather than the two end points: the funnel is placed and drawn once per point of the first target (attachment slots 1 and 2), the first helix alone until the last point, and the 192 sparks of b015 restart at the next point and fly away from the third. The start of such an effect ignores a failed texture load (b015) or reports it (b149 family).
 
 | Item | Detail |
 |---|---|
