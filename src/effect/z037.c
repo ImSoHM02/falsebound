@@ -9,14 +9,14 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x160 _unresolved (size 0x370) */
+/* @text 0x160 _unresolved */
 #include "effect/lib/init/fx_dual128_init_p8.inc" /* @text 0x4D0 */
-/* @text 0x848 fn_13_848 (size 0x5F8) */
-/* @text 0xE40 fn_13_E40 (size 0x64C) */
-/* @text 0x148C fn_13_148C (size 0x340) */
-/* @text 0x17CC fn_13_17CC (size 0x4B4) */
-/* @text 0x1C80 fn_13_1C80 (size 0x53C) */
-/* @text 0x21BC fn_13_21BC (size 0x9A8) */
+#include "effect/lib/path2/fx_path2_init.inc" /* @text 0x848 */
+#include "effect/lib/path2/fx_path2_update.inc" /* @text 0xE40 */
+#include "effect/lib/path2/fx_path2_place_a.inc" /* @text 0x148C */
+#include "effect/lib/path2/fx_path2_draw_a.inc" /* @text 0x17CC */
+#include "effect/lib/path2/fx_path2_place_bc.inc" /* @text 0x1C80 */
+#include "effect/lib/path2/fx_path2_draw_bc.inc" /* @text 0x21BC */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2B64 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2D94 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2F3C */
@@ -25,3 +25,15 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
+
+#define PTH_COLLECT fx_collect_targets
+#define PTH_INIT fx_path2_init
+#define PTH_DUAL fx_dual128_init_p8
+#define PTH_UPDATE fx_path2_update
+#define PTH_T_PATH 0x46
+#define PTH_T_ORBEND 0x78
+#define PTH_T_MOVE 0x50
+#define PTH_T_MOVE2 0x5A
+#define PTH_T_S1 0x82
+#define PTH_T_S2 0xA0
+#include "effect/lib/path2/path2_unresolved.inc"

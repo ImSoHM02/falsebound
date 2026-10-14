@@ -30,6 +30,7 @@
 #include <effect/lib/fxmesh.h>
 #include <effect/lib/fxorb64.h>
 #include <effect/lib/fxpath.h>
+#include <effect/lib/fxpath2.h>
 #include <effect/lib/fxstreams.h>
 #include <effect/lib/fxflare.h>
 #include <effect/lib/fxarc.h>
@@ -1612,6 +1613,14 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w);
 static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 static void fx_path_draw_a(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
+
+/* path2 */
+static s32 fx_path2_init(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w);
+static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w);
+static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s);
+static void fx_path2_draw_a(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
+static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
+static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
 
 /* orb64 */
 static s32 fx_orbs64_init(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);
