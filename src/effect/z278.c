@@ -9,14 +9,16 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x168 _unresolved (size 0x3AC) */
-#include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x514 */
-/* @text 0x5CC fn_48_5CC (size 0x4C4) */
-/* @text 0xA90 fn_48_A90 (size 0x4C4) */
-/* @text 0xF54 fn_48_F54 (size 0x294) */
-/* @text 0x11E8 fn_48_11E8 (size 0x538) */
-/* @text 0x1720 fn_48_1720 (size 0x28C) */
-/* @text 0x19AC fn_48_19AC (size 0x43C) */
+#include "effect/lib/orb64/fx_orbs64_init.inc" /* @text 0x5CC */
+#include "effect/lib/orb64/fx_orbs64_update.inc" /* @text 0xA90 */
+#include "effect/lib/orb64/fx_orbs64_place_a.inc" /* @text 0xF54 */
+#include "effect/lib/orb64/fx_orbs64_draw_a.inc" /* @text 0x11E8 */
+#include "effect/lib/orb64/fx_orbs64_place_b.inc" /* @text 0x1720 */
+#include "effect/lib/orb64/fx_orbs64_draw_b.inc" /* @text 0x19AC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
+/* @text 0x168 _unresolved */
+
+#include "effect/lib/orb64/orb64_unresolved.inc"
+#include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x514 */

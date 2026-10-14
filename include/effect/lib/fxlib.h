@@ -27,6 +27,9 @@
 #include <effect/lib/fxswirl.h>
 #include <effect/lib/fxrite.h>
 #include <effect/lib/fxmesh.h>
+#include <effect/lib/fxorb64.h>
+#include <effect/lib/fxpath.h>
+#include <effect/lib/fxstreams.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -356,8 +359,8 @@ static inline void fx_beam_aim(FxWaveCtl* ctl, Vec* a, Vec* b)
 static inline void fx_beam_mtx(FxWaveCtl* ctl)
 {
     Vec rot;
-    Mtx m1;
     Mtx m2;
+    Mtx m1;
     Mtx m3;
     Mtx m4;
 
@@ -416,6 +419,41 @@ typedef struct FxStrip {
     /* 0x20 */ Vec pos;
     /* 0x2C */ Vec rot;
 } FxStrip; /* size 0x38 */
+
+/* Prim with one colour and three positions: tag 0x40, vertex program B 9 9 9. */
+typedef struct FxTriC {
+    GfxPrim hdr;
+    GXColor color;
+    Vec pos[3];
+    u8 pad[8];
+} FxTriC;
+
+/* Pool entry of the tumbling shard effects (0x34 bytes), see src/effect/lib/debris/fx_shards_step.inc. */
+typedef struct FxShard {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x80: priority 0 */
+    /* 0x04 */ u8 spin[3]; /* degrees per frame about x, y, z */
+    /* 0x07 */ u8 blend;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ GXColor color;
+    /* 0x10 */ Vec pos;
+    /* 0x1C */ Vec vel;
+    /* 0x28 */ Vec rot;
+} FxShard; /* size 0x34 */
+
+static inline s16 fx_find_free_shard(FxShard* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; i++, p++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 /* Pool entry of the beam effects (0x44 bytes), see src/effect/lib/beam. */
 typedef struct FxBeam {
@@ -942,7 +980,7 @@ static inline s16 fx_find_free_tube(FxTube* p, s32 n)
 typedef struct FxBlur {
     /* 0x00 */ u8 life;
     /* 0x01 */ u8 delay;
-    /* 0x02 */ u8 pad2;
+    /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x01: priority behind the model, 0x02: priority 2, 0x80: priority 0 */
     /* 0x04 */ u8 count;
     /* 0x05 */ u8 blend;
@@ -951,6 +989,23 @@ typedef struct FxBlur {
     /* 0x0C */ f32 step;   /* texture coordinate shift per layer */
     /* 0x10 */ GXColor color;
 } FxBlur; /* size 0x14 */
+
+/*
+ * Pool entry of the screen-glow effects (0x20 bytes), see src/effect/lib/prim/fx_screenglow_step.inc: four screen
+ * quads that meet in the projected screen position of `pos`, colour 1 at that position and colour 2 elsewhere.
+ */
+typedef struct FxScreenGlow {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: fade the alpha out over the last 16 frames */
+    /* 0x04 */ u8 blend;
+    /* 0x05 */ u8 pad5[3];
+    /* 0x08 */ f32 inset; /* texture coordinate shift at the screen border */
+    /* 0x0C */ GXColor color1; /* vertex at the projected position */
+    /* 0x10 */ GXColor color2; /* the other vertices */
+    /* 0x14 */ Vec pos;
+} FxScreenGlow; /* size 0x20 */
 
 /*
  * Pool entry of the twisted band effects (0x48 bytes), see src/effect/lib/ring/fx_twists_step.inc.
@@ -1426,6 +1481,10 @@ static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s);
 static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_b_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+static s32 fx_swirl_init(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static s32 fx_swirl_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static s32 fx_swirl_init_p2(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static s32 fx_swirl_init_p3(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
 
 /* rite */
 static void fx_rite_u_place(void* unused, FxRiteWork* w, FxRiteScratch* s);
@@ -1482,12 +1541,75 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count);
 
 /* beam */
 static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count);
+static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count);
+static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count);
+
+/* streams */
+struct FxOrbit64cWork_fxorbit64cplacer2;
+struct FxOrbit64cScratch_fxorbit64cplacer2;
+struct FxBand2cWork;
+struct FxBand2cScratch;
+struct FxRings16x2Work;
+struct FxRings16x2Scratch;
+struct FxSphere64Work;
+struct FxSphere64Scratch;
+struct FxHalo33bWork;
+struct FxHalo33bScratch;
+struct FxOrbit64cDrawWork_fxorbit64cdrawr3;
+struct FxOrbit64cScratch_fxorbit64cdrawr3;
+struct FxStreams80Work;
+struct FxStreams80Scratch;
+struct FxHalo33DrawWork_fxhalo33drawr3;
+struct FxHalo33Scratch_fxhalo33drawr3;
+struct FxBand2DrawWork_fxband2drawr1;
+struct FxBand2Scratch_fxband2drawr1;
+struct FxDiscs16DrawWork_fxdiscs16drawr1;
+struct FxDiscs16Scratch_fxdiscs16drawr1;
+struct FxHelix64bDrawWork_fxhelix64bdrawr3;
+struct FxHelix64bScratch_fxhelix64bdrawr3;
+static void fx_orbit64c_place_r2(void* unused, struct FxOrbit64cWork_fxorbit64cplacer2* w, struct FxOrbit64cScratch_fxorbit64cplacer2* s);
+static void fx_band2c_place(void* unused, struct FxBand2cWork* w, struct FxBand2cScratch* s);
+static void fx_rings16x2_place(void* unused, struct FxRings16x2Work* w, struct FxRings16x2Scratch* s);
+static void fx_sphere64_place(void* unused, struct FxSphere64Work* w, struct FxSphere64Scratch* s);
+static void fx_halo33b_place(void* unused, struct FxHalo33bWork* w, struct FxHalo33bScratch* s);
+static void fx_orbit64c_draw_r3(FxWaveHost230* host, struct FxOrbit64cDrawWork_fxorbit64cdrawr3* w, struct FxOrbit64cScratch_fxorbit64cdrawr3* s);
+static void fx_streams80_draw(FxWaveHost230* host, struct FxStreams80Work* w, struct FxStreams80Scratch* s);
+static void fx_halo33_draw_r3(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr3* w, struct FxHalo33Scratch_fxhalo33drawr3* s);
+static void fx_band2_draw_r1(FxWaveHost230* host, struct FxBand2DrawWork_fxband2drawr1* w, struct FxBand2Scratch_fxband2drawr1* s);
+static void fx_discs16_draw_r1(FxWaveHost230* host, struct FxDiscs16DrawWork_fxdiscs16drawr1* w, struct FxDiscs16Scratch_fxdiscs16drawr1* s);
+static void fx_helix64b_draw_r3(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawr3* w, struct FxHelix64bScratch_fxhelix64bdrawr3* s);
+static s32 fx_streams_init(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
+static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
+static void fx_streams32_draw(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
+
+/* path */
+static void fx_motes128f_place_n1(void* unused, FxPathWork* w, FxPathScratch* s);
+static s32 fx_path_init(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w);
+static s32 fx_path_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w);
+static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w);
+static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
+static void fx_path_draw_a(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
+static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
+
+/* orb64 */
+static s32 fx_orbs64_init(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);
+static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);
+static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s);
+static void fx_orbs64_place_b(void* unused, FxOrb64Work* w, FxOrb64Scratch* s);
+static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s);
+static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s);
 
 /* disc */
 static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
 /* blur */
 static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
+
+/* screenglow */
+static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count);
 
 /* twist */
 static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count);
@@ -1537,7 +1659,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count);
 /* misc */
 static void fx_wave_pair(void* unused, FxWavePairWork* w, FxWavePairScratch* s);
 static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
-static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s);
+static s32 fx_init_tex23(void* unused, s32 unused2, FxTexInit* s);
 
 /* spline */
 static s32 fx_spline3(FxSpline* sp);

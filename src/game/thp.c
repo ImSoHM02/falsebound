@@ -329,6 +329,12 @@ int fn_800CC0B4(void)
 {
     MoviePlayer* p = MOVIE();
     MovieState* s = &p->st;
+    MovieVideoInfo* video;
+    MovieAudioInfo* audio;
+    u32 comp_off;
+    MovieCompInfo* comp;
+    u32 off;
+    u32 i;
 
     if (lbl_801D1078[0] == 0) {
         return 0;
@@ -350,9 +356,8 @@ int fn_800CC0B4(void)
         }
         s->stage++;
         break;
-    case 5: {
-        u32 off = s->hdr.component_offset;
-
+    case 5:
+        comp_off = s->hdr.component_offset;
         if (strcmp((char*) s, "THP") != 0) {
             s->error = 1;
             return 0;
@@ -362,25 +367,17 @@ int fn_800CC0B4(void)
             return 0;
         }
         s->pending = 1;
-        if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0x14, off, fn_800CC020, &s->comp) == NULL) {
+        if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0x14, comp_off, fn_800CC020, &s->comp) == NULL) {
             s->error = 1;
             return 0;
         }
         s->stage++;
         break;
-    }
-    case 7: {
-        MovieVideoInfo* video;
-        MovieAudioInfo* audio;
-        MovieCompInfo* comp;
-        u32 off;
-        u32 i;
-
+    case 7:
         video = &s->video;
         comp = &s->comp;
         off = s->hdr.component_offset + 0x14;
         audio = &s->audio;
-
         s->pending = comp->num_components;
         for (i = 0; i < comp->num_components; i++) {
             switch (comp->frame_comp[i]) {
@@ -406,7 +403,6 @@ int fn_800CC0B4(void)
         }
         s->stage++;
         break;
-    }
     case 9:
         if (fn_80092488(5, 1) != NULL) {
             break;

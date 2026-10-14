@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/swirl/fx_swirl_init_p1.inc" /* @text 0x3EC */
+#include "effect/lib/swirl/fx_swirl_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x9EC */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xB88 */
 #include "effect/lib/swirl/fx_swirl_update.inc" /* @text 0xF10 */
@@ -37,11 +37,17 @@ typedef struct B116Work {
 
 s32 _unresolved(B116Work* w, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     Vec c;
     Vec b;
     Vec a;
     Vec dir;
     FxSwirlWork* sv = &w->sw;
+    s32 s1;
     s32 t0;
     s32 t1;
     s32 ret;
@@ -57,12 +63,12 @@ s32 _unresolved(B116Work* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        fn_800ACEB0(t0, 0, 0xA);
-        fn_800ACEB0(t0, 1, 8);
-        fn_800ACEB0(t0, 2, 0xB);
-        fn_800ACEB0(t1, 0, 1);
+        cmd = fn_800A8684();
+        s1 = fn_800A86A4();
+        fn_800ACEB0(cmd, 0, 0xA);
+        fn_800ACEB0(cmd, 1, 8);
+        fn_800ACEB0(cmd, 2, 0xB);
+        fn_800ACEB0(s1, 0, 1);
         return 0;
     }
     w->ctl.running = 0;
@@ -122,3 +128,5 @@ s32 _unresolved(B116Work* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/swirl/fx_swirl_init_p1.inc" /* @text 0x3EC */

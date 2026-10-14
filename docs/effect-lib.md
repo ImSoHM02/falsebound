@@ -1010,7 +1010,7 @@ mismatch is something else.
   `00FF00FF 0 0 0 0 0.1 0` before `_unresolved`'s 65536.0, and an unowned 6.0 at 0x5C. Ours creates 3.0/0.3/1.5 inside the init's own run and has neither the 6.0 nor the block, so `.rodata` is 0x24 bytes
   short and every later literal is displaced; `fx_swirl2_init` adds 5.0 and 128.0 and displaces two more words, which is the origin of the five tiny drops in b118. The block and the late
   constants look like a function-scope static or a stripped body between `init` and `_unresolved` in the original (same shape in b114: `rodiff.py b114`). Worth an hour before the swirl modules go to
-  polishing.
+  polishing. **Solved 2026-10-14**, see "Swirl family pool and polishing".
 
 ### Tools of this run (`build/cw/worker_tools/effect_modules/run10/`, copies in the main checkout)
 
@@ -1028,3 +1028,179 @@ compiles with `-inline auto`). **A baseline of the start commit without a second
   `fx_orbs_place_a` with `fabs` terms and three running angles), z097/z149 (six bodies plus two siblings), b100/b099 (the 0xFDC/0x554/0x464/0x428 x4 family).
 * The swirl pool block (above), the six words of `fx_kites_step`, the bolt family's hoisted stack addresses.
 * Modules whose `.rodata` differs by a few words only after this run: b104 (4), b014 (8), b059 (16): look at `rodiff.py`.
+
+## Findings of the eleventh C run (2026-10-14)
+
+The run completed **z162, z276, z278, z097, z149, b099 and b100**: 126 of 233 modules are complete in C (was 119); 2,915 of 3,997 instances have C or match (902 match, 2,013 C, 1,082 none).
+Fuzzy against the start build (`run8/fuzzcmp.py`, the start rebuilt in the same worktree before the first edit, `build/report_start.json`): 78 instances rose, **0 dropped**; `equiv_check` WARN total
+unchanged at 135 (no new row); `scan_r3.py` finds nothing in the new bodies; `scan_frames.py` lists only the known smaller frames of bodies written earlier (`fx_sphere64_place`, `fx_helix64b_draw_r3`,
+`fx_streams80_draw`) and `fx_streams32_place` (0x10 short: the original saves one more hoisted float constant, not a smaller object). Almost every new body is within a handful of words of the target
+after the pool displacements (`masked(regs+stack)` column of `fsc.py`).
+
+### New bodies
+
+* `lib/prim/fx_screenglow_step.inc` (z162 `fn_167_1278`, also b161, b180, z168, z180; `FxScreenGlow`, 0x20 bytes): a screen-space radial glow, four quads that meet in the projected screen position of `pos`,
+  colour 1 at that corner and colour 2 elsewhere; `fx_blur_step` with its layer loop replaced by the glow. Exact apart from the pool displacements once the stack follows the size-class rule:
+  the four `GfxUV` of each switch case are **separate locals** (`t0`..`t3`, each `= { 0.0f, 0.0f }`; the pool holds four 8-byte templates in a row, not one 32-byte array), the projected point is
+  `FxProjSlot` read in place (`vp.x = vp.x * su`), `c2` is declared before `c1` and `depth` first of the three. (`FxBlur.pad2` is now `life_max`: the blur modules set it to the same value as `life`.)
+* `lib/beam/fx_beams2_step.inc` (z162 `fn_167_18D4`, also b161, b180, z180): `fx_beams_step` for the same 0x44-byte `FxBeam` entries with its own fade (flag 0x04: texture mode 0 instead of 2 and only the
+  base colours' alpha shrinks, else all four channels of the base colour; the tip keeps its colour) and priority rule (flag 0x80: priority 0). The chained alpha stores are written `v[0] = v[1] = ...`
+  (rightmost first). 44 words differ from the target (the same `len`/`idx` register numbers as `fx_beams_step`).
+* `lib/debris/fx_shards_step.inc` (z162 `fn_167_7E0`): 0x34-byte tumbling triangles (3-4-5 proportions, `FxTriC` in `fxlib.h`, one colour); only front-facing triangles are drawn, dimmed by `>> 2` in blend
+  mode 2 and doubled otherwise. **Exact apart from the pool.** The doubling is written `(c & 0x7F) << 1`; `(c * 2) & 0xFE` schedules the first `rlwinm` one slot late.
+* z162 `_unresolved`: a zoom blur at frame 0x28, from frame 0x62 a screen glow, 200 shards (ten signed `(rand() >> 4) % n * 200 - k) / 100` draws each), a beam and a camera shake; follows the b053 skeleton.
+* `lib/orb64/` (z276/z278, the **double orb ring**: two rings of 64 orbs that fly out of the points between the targets): `fx_orbs64_init`, `fx_orbs64_update` (**exact** apart from one pool template name),
+  `fx_orbs64_place_a/b` (exact apart from pool displacements; the `fabs` of the first ring stays in double until its use), `fx_orbs64_draw_a/b` (ring A has a dimmer trail quad behind every orb whose number is not a
+  multiple of four), `orb64_unresolved.inc`; types `FxOrb64Ctl`, `FxOrb64Work`, `FxOrb64Scratch` in `fxorb64.h`. The scratch of the update is 0xBAC bytes (the fields end at 0xB9C; ten more bytes are in the original frame).
+* `lib/path/` (z097/z149, the **path stream**: 128 motes along a path of up to three segments plus 24 sprites round every corner and ten trailing off each of those): `fx_path_init`/`_p1`, `fx_path_update`,
+  `fx_path_place_bc`, `fx_path_draw_a`, `fx_path_draw_bc`, `path_unresolved.inc` (parameters `PTH_COLLECT`, `PTH_INIT`, `PTH_T_PATH`, `PTH_T_ORBEND`, `PTH_T_MOVE`); types in `fxpath.h`. `fx_motes128f_place_n1`
+  (the existing ring A placer) now takes `FxPathWork`/`FxPathScratch` (same offsets, no code change). `fx_path_update` is within 7 masked words of the target after `seg = w->seg` is read first and the
+  stage test is written `0xFFFE <= w->stage`.
+* `lib/streams/` (b099/b100; b048/b082 share all but the init and `_unresolved`: the **stream burst**): `fx_streams_init`/`_p1`, `fx_streams_update` (the 14-part update of the beam; the shape of
+  `fx_beam_step`, with `fx_beam_aim`/`fx_beam_mtx` for the whole beam and for its two end frames), `fx_streams80_place`, `fx_streams32_place`, `fx_streams32_draw`, `streams_unresolved.inc` (parameters `STR_INIT`,
+  `STR_TEX`, `STR_T3`..`STR_TEND`); types in `fxstreams.h`. The existing bodies that the update calls are declared in `fxlib.h` through **struct tags** (`struct FxBand2cWork*`, ...), which works because
+  each `.inc` defines `typedef struct Tag { ... } Tag;`; the calls cast `w` and `&sc` as `fx_beam_step` does.
+* `fx_orbit64c_place_r2` had its stream progress at 0x38 (the real code reads 100 words from 0x3C, the laps from 0x1CC; `equiv_check` NOTE "56: 1/3, 60: 3/1"); fixed.
+
+### Codegen and layout lessons
+
+* **Pool order is not text order.** In the originals `_unresolved` and the init-style functions it calls (`fx_dual128_init_p1` in z097/z149, `fx_init_tex23` in z276/z278) have their literals **last** although they sit
+  early in `.text` (z098 and z162 showed it for `_unresolved`). The `module_bodies.py --init` order (address order, the prolog/epilog/collect includes at the end) is wrong for the pool of such modules:
+  move the include after the bodies whose literals the pool puts first (`build/blockers/movebefore.py`), and put `_unresolved` (and `fx_init_tex23` in z276, whose 80.0 is the very last word) at the end of the file.
+  Check with `run9/rodiff.py`: the whole `.rodata` of z097, z149, z276, z278, b099 and b100 is then identical to the target except for the block below.
+* **The `.rodata` tail block (a fakematch class not yet done).** All 157 modules that start with `pool_prefix.inc` have, just before the literals of `_unresolved`, the same 7 words
+  `00FF00FF 00000000 00000000 00000000 00000000 3DCCCCCD 00000000` (a `GXColor` {0, 255, 0, 255}, zeros and 0.1), preceded by a module-specific stretch (b034: `10.0 -320.0 240.0 0.03125`; z276/z278:
+  `2.0 -100.0 320.0 240.0 16384.0`). That is a dead (stripped) static function per module that loads those literals. No completed module has it (`run9/rodiff.py` on b034, b133, ...), so every
+  `_unresolved` and every later pool entry of those modules is displaced by 0x1C bytes plus the module-specific part. `build/blockers/findblock.py HEXWORDS...` lists the modules that contain a word sequence.
+* **MWCC splits a frame larger than 32 KB into two `stwu`** (`stwu r1,-0x280(r1)` ... `lwz r0,0(r1); stwu r0,-0x7F10(r1)`): the big scratch struct is in the second chunk, small locals in the first. The
+  scratch of `fx_streams_update` is 0x7F0C bytes (`FxStreamsScratch`).
+* **Pointer variable versus `&sc`.** In `fx_streams_update` the original keeps the scratch address in a register for the field accesses of the second half (`sp = &sc;` set after the declarations, `sp->src`, `sp->dst`)
+  and re-materialises `addis/addi` for every call argument and in the first statements (`&sc`, `sc.src`); the pointer everywhere gave 1001 words, the mix gives the target's 1015. In `fx_orbs64_update` the
+  pointer is used for the calls too (`FxOrb64Scratch* sp = &sc;`), which also fixes the saved-register count.
+* **A block-scope `HSD_LightPointDesc desc = {...}`** sits *above* function-scope Vecs in the original: use `static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };` at function scope, `HSD_LightPointDesc desc;`
+  declared among the Vec locals and `desc = desc_tpl;` in the block.
+* **Statement order of a lock-step loop:** a loop that advances three angle seeds (`a += ..; b += ..; c += ..;`) gets the original's instruction order in the two orb64 placers only with the statements written
+  `c, a, b` (`pb.py`, 3 statements = 6 compiles).
+* **`u32` loop counters drop the entry guard** of unrolled init loops; the 100-count loop then ends with `cmplwi` where the target has `cmpwi` (9 masked words left in `fx_streams_init`). A signed counter keeps an
+  entry guard; a do/while does not unroll at all. A function-scope `s32 zero = 0;` that the original uses for one `if (zero == 0)` costs a callee-saved register: declare it in a block.
+* `(rand() >> 4) % 4 * 200 - 400` is a signed modulo of a power of two (the `slwi/srwi/rotlwi` pattern); `% 3`, `% 30` and `% 80` use `mulhw`; both come out of the plain C.
+* A `fabs` of a product that is used later as a double: declare the variable `f64` (`h`, `cs` in the orb64 placers); `(f32)__fabs(...)` rounds at once.
+
+### Original quirks seen
+
+* z097/z149 `_unresolved` builds the direction vector from `ctl->p2 - ctl->src` although nothing in the function (nor `fx_collect_targets_r1/2`) sets `p2`.
+* `fx_path_draw_a` sets up a second quad prim for `tex2` (texture, blend, flags) and never draws it. `fx_streams32_place` (b099/b100) calls the sine function twice and discards both results.
+* z276/z278's `fx_orbs64_update` rewrites the first branch of its `if (stage < 2)` origin choice right after (dead assignment).
+
+### Tools of this run (`build/cw/worker_tools/effect_modules/run11/`, copies in the main checkout)
+
+`reg.py MODULE OLD NEW FILE [...]` (appends to `effect_names.txt`, `--apply-names`, `--sync`, `configure.py`, `ninja`), `addu.py MODULE FILE` / `addpath.py` / `addstr.py` (put an `_unresolved` and its `#define`
+parameters into a module), `movebefore.py MODULE 'moved include' 'anchor include'` (pool-order experiments), `textorder.py MODULE` (function order in the target and in ours), `findblock.py HEXWORDS...` (which
+modules carry a pool sequence), `showrange.py MODULE FUNC A B` (words A..B of ours and the target side by side). `fsc.py`, `dh.py`, `pb.py` are from `rollout/`; copy them to `build/blockers/` of the worktree (they find the repo
+root from there). A worktree needs `build/{compilers,binutils,tools}`, `orig/GYFEA4` and `build/cw/sdk_tools` copied in (about 0.8 GB); the first full `ninja` takes under a minute. The Bash tool's guard refuses some
+heredoc forms (`python - <<EOF` with quotes and braces): write helper scripts and long text with the Write tool.
+
+### Left for the next run
+
+* b048 (`fn_94_5800` x8, shared by b035, b096, b130, b149, b151, b157 and b048; `fn_94_694`; `fn_94_EF4`; `_unresolved`) and b082 (the streams are in; `fn_98_5ED4`, `fn_98_5650`, `fn_98_12FC`, `fn_98_5C3C` x2 each,
+  `fn_98_CBC`, `_unresolved`): `fn_94_5800` is a screen-space draw that takes the model's screen copy (`fn_80097990`, `fn_8009784C`, `fx_quad_texture`, `fx_quad_screen_uv`), a sibling of `fx_blur_step` with a 3D point.
+* The `.rodata` tail block above (one stand-in per module family would fix the pool of 157 modules at once).
+* Polishing: `fx_orbs64_draw_a/b` (the colour-load order puzzle of `fx_orbs_draw_a`), `fx_path_place_bc`, `fx_path_draw_bc` (32-42 masked words), `fx_streams32_place` (the original hoists 2816, 768, 1.2, 16384, 4.0 and
+  one more constant into f26-f31), `fx_streams32_draw` (54), `fx_streams80_place` (82), `fx_streams_update` (22: the local order of the two `fx_beam_mtx` expansions).
+## Swirl family pool and polishing (2026-10-14, Opus lane)
+
+### Cause of the swirl `.rodata` difference (solved)
+
+Two independent things, both shown with toy compiles (`build/wt/toys/`, copied to `build/cw/worker_tools/effect_modules/swirl/`):
+
+* **Float literals are pooled when a function is compiled; templates when a declaration is parsed.** Literals in dead branches or in
+  an uncalled `static inline` helper create nothing, but the initialiser template of a local aggregate is created at parse time even when
+  the local is unused and gets no code. The 0x1C-byte block `00FF00FF 0 0 0 0 0.1 0` is three such templates: `GXColor {0, 0xFF, 0, 0xFF}`,
+  `Vec {0, 0, 0}`, `Vec {0, 0.1, 0}`, unused locals at the top of `_unresolved` (created at parse, so before `_unresolved`'s own 65536.0).
+  It is in **all 157 pool-prefix modules and in none of the 76 `pool_head_a` modules**, with any epilog (`blkcorr.py`), so it belongs to the
+  family's `_unresolved` skeleton, not to a library body. Whether the three locals sat in `_unresolved` or in `_prolog`/`_epilog` (also
+  parsed just before) cannot be told; `_unresolved` is used here. They are written as plain unused locals with a comment
+  (`GXColor col`, `Vec pos`, `Vec up`).
+* **The module's own start state is compiled after `_unresolved`.** In every swirl module (b037, b114, b116, b117, b118, b140, b142) the
+  literals that only the init uses (3.0, 1.5; 0.3, 1.5 for `_p2`/`_p3`) end the pool, after `_unresolved`'s, and the run right after the
+  common prefix is the **same in all of them** (30, 2.5, 10, 6, 15, 4, 2, 5, 24, 16, 48, 32, 20, 8; b117: 30, 2.5, 10, 8, 6, ...) whichever
+  init variant the module has, with values no init of that module uses (6, 5, 8). So the original module defined its tuned start state at
+  the bottom (after the entry points), and the early run is a library default start state that nothing calls (stripped):
+  `lib/swirl/fx_swirl_init_dead.inc` is that stand-in (fakematch class, `docs/hard-functions.md`), included at the init's old place; the
+  module's own init include moves to the end of the module source (prototypes in `fxlib.h`). `fx_swirl2_init` stays before `_unresolved`
+  (its 3.0/128.0 come before the block), right before `fx_swirl2_update`. With `-inline noauto` a big `inline` function not inlined is also
+  emitted after its first user (toy `t3.c`), which would give the same pool; a plain function defined after `_unresolved` is the simpler
+  reading. In `.text` the original puts that init right after `_unresolved` (`fn_120_46C`, `fx_dual128_init_p12`, b115 `fn_118_5E8` ...):
+  a body at `_unresolved`'s end address is the sign of this pattern in other modules too.
+
+**Result:** b037, b114, b116, b118, b140, b142 `.rodata` identical (b117 needs its eight missing bodies first). Sweep of the block
+(`blksweep.py`: the three locals added to every `_unresolved` template of the family, kept only where no user module got worse): ten
+templates (`beam_`, `fn_`, `gm_`, `gr_`, `rib_`, `chain_`, `rite_`, `wr_`, `wr_..._p`, `wr_..._q unresolved.inc`, 47 modules), `.rodata`
+differing words of those modules 1,233 -> 920; b018 got worse and was left out. All modules: 49 -> 58 with an identical `.rodata` (new:
+b008, b037, b114, b116, b118, b134, b135, b140, b142), differing words 6,451 -> 6,026; `data_check --modules`: ORIG-ONLY 610 -> 571, six
+modules now only REORDER (b000, b003, b006, b013, b172 + one: all contents present, the late init literals not yet at the end).
+The late-init move was tried as a sweep (`latesweep.py`) but the init bodies' work-area typedefs live in their `.inc`, so a prototype
+before `_unresolved` needs the types moved to a header first; and most modules also need a default-init stand-in for the early run
+(b001's 0.7/24/0.8 run is unowned). Left for a later run.
+
+### Swirl bodies: what made them exact
+
+35 instances became exact (1,008 -> 1,043 exact effect functions; fuzzy 91 rose, 0 dropped): `fx_swirl_update` x6, `fx_swirl_cyl_draw` x6,
+`fx_swirl_b_draw` x6, `fx_swirl_a_draw` x6, `fx_swirl_init`/`_p1`/`_p2`/`_p3` (all six), `fx_swirl2_init`, `fx_swirl2_update`,
+`fx_swirl2_place` x2 (b117 too), `fx_swirl2_draw` (b118; b117's is one pool word off). The b117 `_r1` copies follow (resynced from the main
+bodies with `resib.py`) and are a pool displacement or two off until b117's `.rodata` is right. The `constant 14` WARNs of the swirl draws
+are gone (`equiv_check` total 135 -> 113 in this branch).
+
+* `fx_swirl_update`: the aim and the matrix are the `fxlib.h` helpers `fx_beam_aim(ctl, &a, &b)` / `fx_beam_mtx(ctl)` (their locals sort
+  below the function's in the 16 and 64 classes, which is where the target has `d`, `rot` and the matrices); the function's own locals are
+  `Vec d; HSD_LightPointDesc desc; Vec b; Vec a;` in that order (the fade block's `Vec` is the highest 16-class slot); the scratch fields are
+  written through `FxSwirlScratch* s = &sc` (the target keeps `&sc` in r30 and adds 0xC/0x18), while the place/draw calls pass `&sc`; the
+  two `>=` tests against 0xFFFF and 0x10000 are written constant first (`0xFFFF <= w->stage`: `cmpw rK, rX; bgt`); `t` (the clamped fade)
+  is reused as the finished-ring counter; colour stores in r, g, b, a order. **`fx_beam_mtx` now declares `m2` before `m1`** (matrix order
+  of the target in the swirl, rib and beam steps: `fx_rib_step` 101 -> 95, `fx_beam_step` 151 -> 139 words).
+* Draws (`cyl`, `b`, `c`, `a`, `swirl2`): `FxProjSlot vp` + `Vec tmp = vp.pos` (as in the grid family), `f32 depth[2]` in the cylinder draw
+  (the 8 class: `pts` starts at sp+0x10), **the colour bytes read into four `u8` locals first** (`cr = w->colB[0]; ...; q.color.r = cr;`:
+  the target loads all four bytes before the stores; an inline setter with four `u8` parameters gives the same loads in another order) --
+  this is also the open "four colour byte loads/stores" of `fx_sprites64_draw`; the ring index sum as two induction variables
+  (`for (j = 0, jj = 7; ...; j++, jj++)`, `for (k = 0, kk = 7; ...; k++, kk++)`, `(jj + kk) % 3`; `7 + j + 7 + k` folds to `j + k + 14`);
+  `s16 r`; `(f32)r / 128.0f`; statement order `r`, `a`, `u0`, `u1`, uv.v stores, uv.u stores. `fx_swirl_cyl_draw`: `du`/`dv` copied to
+  `s16` locals after the texture scroll, `s16 a, c` (the target sign-extends them) with `s32 b, d`, the colours of `qa` *and* `qb` stored in
+  each of the three branches (no `aa` selector), `tsu`/`tsv` `s16`. `fx_swirl2_draw`: the row `vv = v0 + kv` with `v0` a variable (a
+  literal `0.0f + kv` is folded away), the angle `a = i * 0x9580` from the index.
+* Inits: the 48-entry loop has its own `u32` counter (`v`), not the one of the 32- and 16-entry loops (a reused counter coalesces with the
+  zero of the stores before it). `fx_swirl2_init`: `u32` counter and `((s32)(u * -0x4000)) / 64` (no entry guard, as the swirl inits; with the
+  `.rodata` right this is exact, unlike in run 10).
+* `fx_swirl2_place`: angle `i * 0x3268` (no accumulator), `t = 0x4000; w->prog[i] -= 0x4000;` (the target keeps the old `t` in a copy).
+  `fx_swirl2_update`: no `t`, `w->prog[i] -= 0x4000`; `cnt`/`fin` set after `fn_800A1998()`.
+* Places, closer: `fx_swirl_cyl_place` 76 -> 1 word (`span * (f32)j / 32.0f`, `y` before the angle, declaration order; left: the operand
+  order of `ang = (j * 0x18000) / 32 + off`), `fx_swirl_a_place` 54 -> 3 (`f64 f` for both `__fabs` terms, `r = fn(p); r = r * (...)`,
+  angle `a = j * 0x7538 + k * 0x6983`; left: the order of two induction updates), `fx_swirl_b_place` 66 -> 6 and `fx_swirl_c_place` 39 -> 6
+  (same `f64` and split-multiply forms, one `y` expression; left: two GPR roles, `j`/`a2` and `k`/hoisted conversion).
+* `fx_swirl_c_draw` 184 -> 22: the sum `jj + kk` lands in r7 in the target, r0 in ours (no declaration order, expression form or
+  statement order moved it; a 35-minute permuter run found nothing better than 245 -> 235 weighted).
+* `_unresolved`: the start path (`cmd >= 0`) uses its own temporaries (`cmd` reused for the first getter result, a new `s1`), so they do not
+  share one colouring node with the frame path's `t0`/`t1` (b114 22 -> 3, b118 16 -> 5, b140 22 -> 3, b037 6 -> 3, b116 41 -> 17, b142 40 ->
+  15); left: `s1` still goes through r0. b116/b142 keep `&b`, `&c` in callee-saved registers in the target (hoisted stack addresses; not
+  reproduced). b118: `w->ctl.src.y += 4.0f`.
+
+Lessons that carry over: an angle or phase that advances by a constant per iteration was usually written as an index product in the
+original (`i * K`, also two-index sums), and comparisons against a register constant keep the source order. Check a function's text
+neighbour of `_unresolved` before trusting the pool order.
+
+### Tools (`build/cw/worker_tools/effect_modules/swirl/`)
+
+`var.py MODULE FUNC FILE VDEF.py [--apply NAME] [-v NAME]` (text variants scored unmasked; a variant can build on another with `("@", name)`),
+`declhill.py MODULE FUNC FILE FIRST LAST` (declaration hill climb), `try.py`, `tryall.py FUNC[,FUNC] MODULE...` (pool symbol names ignored, so
+0 means exact), `fd.py MODULE FUNC [-a]` (side by side), `stk.py` (stack offsets of target and ours), `pool.py MODULE` (target pool with the
+functions that read each word), `tt.py` (two target functions against each other: b117's `fn_120_3914` is `fx_swirl2_update`, `fn_120_A80`
+is 7 words from `fx_swirl2_init`), `resib.py MAIN.inc SIB.inc [REPS]` (resync a retargeted sibling's body), `roall.py [--block]`,
+`findblk.py WORD...`, `blkcorr.py`, `blksweep.py`, `latesweep.py`, `exactgain.py`, `toy.py FILE.c [-inline MODE]` (toy compile showing pool
+and `.text` order).
+
+### Left
+
+* b117: eight bodies without C (`_unresolved`, `fn_120_46C` init, `fn_120_A80`, `fn_120_1234` update at other offsets, `fn_120_1D58`,
+  `fn_120_2770`, `fn_120_3534` ~ `fx_swirl_a_draw`, `fn_120_3914` = `fx_swirl2_update`); needs symbol renames in `config/GYFEA4/b117/symbols.txt`.
+  Then the same stand-in/late-init layout (its early run differs: 30, 2.5, 10, 8, 6, ...; late 3.5, 0.8).
+* The late-init layout for the other pool-prefix modules (move the work-area typedefs of the init bodies into headers first).
+* The small register leftovers above (`c_draw`, `b_place`, `c_place`, `a_place`, `cyl_place`, `_unresolved`).

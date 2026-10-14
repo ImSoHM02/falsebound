@@ -117,7 +117,7 @@ s32 _unresolved(B143Work* w, s32 cmd)
     fr = w->frame;
     switch (fr) {
     case 1:
-        w->blur[0].pad2 = 0x65;
+        w->blur[0].life_max = 0x65;
         w->blur[0].life = 0x65;
         w->blur[0].delay = 0;
         w->blur[0].count = 0;

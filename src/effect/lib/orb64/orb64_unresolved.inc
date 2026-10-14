@@ -1,0 +1,83 @@
+/*
+ * The effect function of the double orb ring modules z276 and z278. The start loads the textures (the halo state
+ * first, then the rings). Each frame it takes the first attachment point of the first target mask and the mean of
+ * the attachment points of the second one (taken on the first frame), turns them into the direction scaled by
+ * t / 65536, and runs the update; from frame 0x1E the effect is allowed to end (the rings stop restarting) and it
+ * finishes after 0x38 frames, or when the stage reaches 0x10000.
+ */
+s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
+{
+    FxOrb64Work* w = (FxOrb64Work*)(ctl + 1);
+    FxOrb64Tex* tex = (FxOrb64Tex*)(w + 1);
+    Vec dir;
+    s32 a;
+    s32 i;
+    s32 ret;
+
+    if (cmd >= 0) {
+        ret = fx_collect_targets_v((FxTargets*)ctl);
+        if (ret == 0) {
+            ret = fx_init_tex23(ctl, cmd, (FxTexInit*)tex);
+        }
+        if (ret == 0) {
+            ret = fx_orbs64_init(ctl, cmd, w);
+        }
+        return ret;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    a = fn_800A8684();
+    fn_800A86A4();
+    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    if (ctl->frame == 0) {
+        for (i = 0; i < ctl->nb; i++) {
+            fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
+        }
+    }
+    ctl->p2.x = 0.0f;
+    ctl->p2.y = 0.0f;
+    ctl->p2.z = 0.0f;
+    for (i = 0; i < ctl->nb; i++) {
+        PSVECAdd(&w->bpos[i], &ctl->p2, &ctl->p2);
+    }
+    ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
+    ctl->p2.y = ctl->p2.y / (f32)ctl->nb;
+    ctl->p2.z = ctl->p2.z / (f32)ctl->nb;
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    fn_8009E1C4(1);
+    if (ctl->frame >= 0 && tex->v1c < 0x10000) {
+        tex->target = a;
+    }
+    if (ctl->frame >= 0 && w->stage < 0x10000) {
+        fx_orbs64_update(ctl, cmd, w);
+    }
+    if (ctl->frame >= 0x1E && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame >= 0x39) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
