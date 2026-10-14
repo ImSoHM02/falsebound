@@ -7,6 +7,8 @@
  */
 static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
 {
+    static const GfxUV uv0 = { 0.0f, 0.0f };
+    static const GfxUV uv1 = { 1.0f, 0.0f };
     FxQuadT qa;
     FxQuad78 qb;
     Mtx mm;
@@ -27,6 +29,8 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
+        GfxUV t2 = { 1.0f, 0.0f };
+        GfxUV t3 = { 0.0f, 0.0f };
         if (i != 0) {
             st++;
         }
@@ -73,14 +77,12 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
         }
         fn_8009F7DC(&qa.q.hdr, st->tex, 0, 0, 1, 1, 1);
         vm = st->vmax;
-        qa.q.v[0].uv.u = 0.0f;
-        qa.q.v[0].uv.v = 0.0f;
-        qa.q.v[1].uv.u = 1.0f;
-        qa.q.v[1].uv.v = 0.0f;
-        qa.q.v[2].uv.u = 1.0f;
-        qa.q.v[2].uv.v = vm;
-        qa.q.v[3].uv.u = 0.0f;
-        qa.q.v[3].uv.v = vm;
+        t2.v = vm;
+        t3.v = vm;
+        qa.q.v[0].uv = uv0;
+        qa.q.v[1].uv = uv1;
+        qa.q.v[2].uv = t2;
+        qa.q.v[3].uv = t3;
         fn_800930D8(m);
         fn_800A2894(m, &st->pos);
         PSMTXConcat(view, m, mm);
@@ -135,7 +137,7 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
                 c[3].y = -st->half;
                 c[3].z = 0.0f;
                 if (fn_800A2598(c, mm, &qb.hdr, &depth2) != 0) {
-                    if ((f32)fabs(qb.v[0].pos.x - qa.q.v[2].pos.x) > (f32)fabs(qb.v[0].pos.y - qa.q.v[2].pos.y)) {
+                    if ((f32)__fabs(qb.v[0].pos.x - qa.q.v[2].pos.x) > (f32)__fabs(qb.v[0].pos.y - qa.q.v[2].pos.y)) {
                         qa.q.v[0].pos = qb.v[1].pos;
                         qa.q.v[1].pos = qb.v[3].pos;
                     } else {

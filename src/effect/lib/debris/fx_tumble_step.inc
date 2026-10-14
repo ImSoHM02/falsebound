@@ -11,6 +11,10 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
     static const GfxUV uv1 = { 1.0f, 0.0f };
     static const GfxUV uv2 = { 1.0f, 1.0f };
     static const GfxUV uv3 = { 0.0f, 1.0f };
+    static const GfxUV ub0 = { 0.0f, 0.0f };
+    static const GfxUV ub1 = { 2.0f, 0.0f };
+    static const GfxUV ub2 = { 2.0f, 2.0f };
+    static const GfxUV ub3 = { 0.0f, 2.0f };
     FxQuad1C q;
     Mtx mv;
     Mtx view;
@@ -74,14 +78,10 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
             fn_8009FA6C(&q.hdr, 0);
         } else {
             fn_8009F7DC(&q.hdr, (GameTexBuf*)fn_8008FC84(4, 0, 2), 0, 2, 2, 1, 1);
-            q.v[0].uv.u = 0.0f;
-            q.v[0].uv.v = 0.0f;
-            q.v[1].uv.u = 2.0f;
-            q.v[1].uv.v = 0.0f;
-            q.v[2].uv.u = 2.0f;
-            q.v[2].uv.v = 2.0f;
-            q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = 2.0f;
+            q.v[0].uv = ub0;
+            q.v[1].uv = ub1;
+            q.v[2].uv = ub2;
+            q.v[3].uv = ub3;
             fn_8009FA6C(&q.hdr, 1);
         }
         fn_8009FAD4(&q.hdr, 1);

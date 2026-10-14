@@ -6,23 +6,29 @@
  */
 static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
 {
+    static const GfxUV uv0 = { 0.0f, 0.0f };
+    static const GfxUV uv1 = { 1.0f, 0.0f };
+    static const GfxUV uv2 = { 1.0f, 1.0f };
+    static const GfxUV uv3 = { 0.0f, 1.0f };
     FxQuadT q;
     Mtx view;
     s32 i;
     s32 tex;
     s32 tick;
+    f32 ny;
+    f32 hh;
     f32 hw;
     f32 z;
-    f32 gr;
-    f32 ny;
     f32 x1;
-    f32 x0;
     f32 y0;
+    f32 x0;
+    f32 gr;
     f32 y1;
     u8 a;
 
     fn_80093340(view);
-    ny = -240.0f;
+    hh = 240.0f;
+    ny = -hh;
     for (i = 0; i < count; i++) {
         if (i != 0) {
             b++;
@@ -50,44 +56,40 @@ static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
         fn_8009FAD4(&q.q.hdr, 2);
         fn_8009FA6C(&q.q.hdr, b->blend);
         fn_8009F7DC(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
-        q.q.v[0].color = b->color;
-        q.q.v[1].color = b->color;
-        q.q.v[2].color = b->color;
         q.q.v[3].color = b->color;
+        q.q.v[2].color = b->color;
+        q.q.v[1].color = b->color;
+        q.q.v[0].color = b->color;
         if (b->life < 0x10 && (b->flags & 1)) {
             a = (b->color.a >> 4) * b->life;
-            q.q.v[0].color.a = a;
-            q.q.v[1].color.a = a;
-            q.q.v[2].color.a = a;
             q.q.v[3].color.a = a;
+            q.q.v[2].color.a = a;
+            q.q.v[1].color.a = a;
+            q.q.v[0].color.a = a;
         }
-        q.q.v[0].uv.u = 0.0f;
-        q.q.v[0].uv.v = 0.0f;
-        q.q.v[1].uv.u = 1.0f;
-        q.q.v[1].uv.v = 0.0f;
-        q.q.v[2].uv.u = 1.0f;
-        q.q.v[2].uv.v = 1.0f;
-        q.q.v[3].uv.u = 0.0f;
-        q.q.v[3].uv.v = 1.0f;
-        hw = 240.0f * fn_800933BC(-1);
+        q.q.v[0].uv = uv0;
+        q.q.v[1].uv = uv1;
+        q.q.v[2].uv = uv2;
+        q.q.v[3].uv = uv3;
+        hw = hh * fn_800933BC(-1);
         z = fn_80093470(-1);
         gr = b->grow;
         x1 = hw + gr;
         x0 = -hw - gr;
         y0 = ny - gr;
-        y1 = 240.0f + gr;
+        y1 = hh + gr;
         q.q.v[3].pos.z = z;
-        q.q.v[0].pos.z = z;
         q.q.v[2].pos.z = z;
-        q.q.v[1].pos.z = z;
-        q.q.v[1].pos.x = x1;
         q.q.v[2].pos.x = x1;
-        q.q.v[0].pos.x = x0;
         q.q.v[3].pos.x = x0;
-        q.q.v[0].pos.y = y0;
+        q.q.v[0].pos.x = x0;
+        q.q.v[1].pos.x = x1;
         q.q.v[1].pos.y = y0;
-        q.q.v[2].pos.y = y1;
+        q.q.v[0].pos.y = y0;
         q.q.v[3].pos.y = y1;
+        q.q.v[2].pos.y = y1;
+        q.q.v[1].pos.z = z;
+        q.q.v[0].pos.z = z;
         fn_800A0BE4(&q.q.hdr, ot, 1);
     }
     return 1;
