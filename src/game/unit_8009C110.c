@@ -204,13 +204,6 @@ void fn_8009EEB4(void)
         s->debug_digits[i] = 0;
         s->debug_base[i] = 10;
     }
-    s->flag_unk80 = 1;
-    s->flag_lockstep = 0;
-    s->flag_step = 1;
-    s->flag_disc_error = 0;
-    s->flag_paused = 0;
-    s->flag_fatal_error = 0;
-    s->flag_fade_enabled = 0;
     s->debug_max[0] = 0x14;
     s->debug_digits[0] = 2;
     s->debug_max[1] = 2;
@@ -252,6 +245,13 @@ void fn_8009EEB4(void)
     s->cur_scene = -3;
     s->next_scene = -3;
     s->scene_stack[0] = -3;
+    s->flag_unk80 = 1;
+    s->flag_lockstep = 0;
+    s->flag_step = 1;
+    s->flag_disc_error = 0;
+    s->flag_paused = 0;
+    s->flag_fatal_error = 0;
+    s->flag_fade_enabled = 0;
     s->flag_fade_color = 0;
     s->started = 0;
     s->fade_level = 0;
@@ -365,8 +365,8 @@ void fn_8009E4CC(void)
         return;
     }
     if (repeat & 0x3000C) {
-        dir = 1;
         wrap = 16;
+        dir = 1;
         old = s->debug_row;
         if (repeat & 0x10008) {
             dir = -1;
