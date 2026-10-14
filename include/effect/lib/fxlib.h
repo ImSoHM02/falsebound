@@ -33,6 +33,7 @@
 #include <effect/lib/fxstreams.h>
 #include <effect/lib/fxflare.h>
 #include <effect/lib/fxarc.h>
+#include <effect/lib/fxmb.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>

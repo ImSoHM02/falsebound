@@ -59,6 +59,8 @@ typedef struct FxFlareScratch {
 } FxFlareScratch;
 
 static s32 fx_flare_init(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
+static s32 fx_flare_init_p1(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
+static s32 fx_flare_init_p2(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s);
 
 #endif /* EFFECT_LIB_FXFLARE_H */
