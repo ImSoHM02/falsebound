@@ -13,23 +13,27 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
     Mtx mm;
     Mtx view;
     Mtx cam;
+#ifdef TARGET_PC
     Vec c[4];
-    f32 depth;
+#else
+    Vec c[3]; /* one short in the original: c[3] lands on cam, which is dead by then (PC: a real fourth corner) */
+#endif
+    f32 depth[4];
     s32 n;
     s32 i;
     s32 segs;
     s32 j;
     s32 tick;
     f32 oy;
+    f32 pox;
+    f32 pix;
+    f32 poy;
+    f32 piy;
+    f32 rate;
     f32 ox;
     f32 ix;
     f32 iy;
     f32 ang;
-    f32 pox;
-    f32 poy;
-    f32 pix;
-    f32 rate;
-    f32 piy;
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
@@ -110,8 +114,8 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
             c[3].x = poy;
             c[3].y = 0.0f;
             c[3].z = piy;
-            if (fn_800A2598(c, mm, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
