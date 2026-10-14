@@ -9,6 +9,7 @@
 #include <dolphin/vi.h>
 #include <game/asset_path.h>
 #include <game/camera.h>
+#include <game/gdiv.h>
 #include <game/card_data.h>
 #include <game/dvd_file.h>
 #include <game/game.h>
@@ -403,7 +404,7 @@ void fn_8009E4CC(void)
             if (repeat & 1) {
                 dir = -1;
             }
-            s->debug_digit_sel = (old + digits + dir) % digits;
+            s->debug_digit_sel = GAME_MOD((old + digits + dir), digits);
             if (s->debug_digit_sel != old) {
                 fn_800CA714(0x9006);
             }
@@ -426,21 +427,21 @@ void fn_8009E4CC(void)
             while (--n != 0) {
                 mul *= base;
             }
-            q = (max - 1) / mul;
-            top = q % base;
+            q = GAME_DIVU((max - 1), mul);
+            top = GAME_MOD(q, base);
             if (top == 0) {
                 if (max < mul * base) {
                     goto done;
                 }
                 top = base - 1;
             }
-            q = cur / mul;
-            digit = q % base;
+            q = GAME_DIVU(cur, mul);
+            digit = GAME_MOD(q, base);
             rest = cur - digit * mul;
             if (repeat & 0x100000) {
-                nd = (digit + base + 1) % base;
+                nd = GAME_MOD((digit + base + 1), base);
             } else {
-                nd = (digit + base - 1) % base;
+                nd = GAME_MOD((digit + base - 1), base);
                 if (rest + nd * mul >= max) {
                     nd = top;
                 }
@@ -734,7 +735,7 @@ u32 fn_8009E094(u32 start)
     do {
         VIWaitForRetrace();
         elapsed = VIGetRetraceCount() - start;
-    } while (elapsed < g_sys.min_retraces || (g_sys.flag_lockstep && elapsed % g_sys.min_retraces != 0));
+    } while (elapsed < g_sys.min_retraces || (g_sys.flag_lockstep && GAME_MODU(elapsed, g_sys.min_retraces) != 0));
     return elapsed;
 }
 

@@ -370,7 +370,7 @@ void fn_800DC1E8(void)
                         AXSetVoiceEndAddr(vp, s->end_off + s->aram_addr * 2);
                     }
                 }
-                s->f38 = ((s->pos >> 1) - s->aram_addr) / s->f34;
+                s->f38 = GAME_DIVU(((s->pos >> 1) - s->aram_addr), s->f34);
                 if (s->f38 != s->f3C && s->fC0 != 0) {
                     fn_800DFC90(i, s->id, 0x64, s->flags);
                 }
@@ -406,7 +406,7 @@ int fn_800DC190(void)
 // 0x800DC138: random number in [lo, hi]
 int fn_800DC138(int lo, int hi)
 {
-    return lo + fn_800DC190() % ((hi - lo) + 1);
+    return lo + GAME_MOD(fn_800DC190(), ((hi - lo) + 1));
 }
 
 // 0x800DC094: A

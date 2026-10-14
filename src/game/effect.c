@@ -1,6 +1,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include <game/battle.h>
+#include <game/gdiv.h>
 #include <game/asset_path.h>
 #include <game/camera.h>
 #include <game/card_data.h>
@@ -3387,7 +3388,7 @@ s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
         while (fn_800AE47C(&m, &side, &mon) != 0) {
             if (fn_800B799C(side, mon) != 0) {
                 slot = b->side[side].monster[mon].slot;
-                val = slot->stats.hp * 100 / slot->stats.hp_max;
+                val = GAME_DIV(slot->stats.hp * 100, slot->stats.hp_max);
                 if (fn_800BAD14(op, val, ref) != 0) {
                     if (pick != 0) {
                         ref = val;
@@ -5344,7 +5345,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
                 alive++;
             }
         }
-        share = (s32) rating / alive;
+        share = GAME_DIV((s32) rating, alive);
         if (st->level >= ts->stats.level) {
             fn_800BA474(side, mon, 4);
         } else {
@@ -5410,7 +5411,7 @@ void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon)
                 alive++;
             }
         }
-        share = (s32) rating / alive;
+        share = GAME_DIV((s32) rating, alive);
         if (as->stats.level >= ts->stats.level) {
             fn_800BA474(side, mon, 4);
         } else {
@@ -5583,7 +5584,7 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
                 alive++;
             }
         }
-        share = (s32) rating / alive;
+        share = GAME_DIV((s32) rating, alive);
         if (as->stats.level >= ts->stats.level) {
             fn_800BA474(side, mon, 4);
         } else {
@@ -5710,7 +5711,7 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
                 alive++;
             }
         }
-        share = (s32) rating / alive;
+        share = GAME_DIV((s32) rating, alive);
         if (as->stats.level >= ts->stats.level) {
             fn_800BA474(side, mon, 4);
         } else {
@@ -6227,7 +6228,7 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
                 alive++;
             }
         }
-        share = (s32) rating / alive;
+        share = GAME_DIV((s32) rating, alive);
         if (st->level >= ts->stats.level) {
             fn_800BA474(side, mon, 4);
         } else {
@@ -8566,9 +8567,9 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     } else {
         y = 0x1B8;
     }
-    a = (p->age << 7) / p->age_max;
+    a = GAME_DIV((p->age << 7), p->age_max);
     if (a >= 0x80) {
-        a = (p->hold << 7) / p->hold_initial;
+        a = GAME_DIV((p->hold << 7), p->hold_initial);
     }
     col.a = a;
     switch (p->kind) {

@@ -156,11 +156,11 @@ void fn_800E1B44(void)
         st->fC0 = 1;
         st->fC4 = bank->sound[0].loop_flag;
         st->f30 = st->aram_size / 0x40000;
-        st->f34 = st->aram_size / (s32)st->f30;
+        st->f34 = GAME_DIV(st->aram_size, (s32)st->f30);
         st->fC8 = bank->sound[0].loop_addr;
         st->fCC = bank->sound[0].end_addr;
         if (st->fC4 == 0) {
-            if ((u32)st->fCC % (u32)(st->aram_size * 2) < 0x200) {
+            if (GAME_MODU((u32)st->fCC, (u32)(st->aram_size * 2)) < 0x200) {
                 st->fCC = bank->sound[0].end_addr - 0x200;
             } else {
                 st->fCC = bank->sound[0].end_addr;

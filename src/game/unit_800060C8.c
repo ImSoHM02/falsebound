@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
+#include <game/gdiv.h>
 #include <sysdolphin/baselib/random.h>
 #include <game/card_data.h>
 #include <game/effect.h>
@@ -1382,7 +1383,7 @@ void fn_8002066C(void)
         cmd = ctx->cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             g->fade_r = g->fade_g = g->fade_b = 0;
-            g->fade_step = 0x80 / (int) CB_066c(3);
+            g->fade_step = GAME_DIV(0x80, (int) CB_066c(3));
             if (CB_066c(2) == 0) {
                 g->fade_flags |= 1;
                 g->fade_flags |= 0x8000;
@@ -1403,7 +1404,7 @@ void fn_8002066C(void)
         cmd = ctx->cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             g->fade_r = g->fade_g = g->fade_b = 0x80;
-            g->fade_step = 0x80 / (int) CB_066c(3);
+            g->fade_step = GAME_DIV(0x80, (int) CB_066c(3));
             if (CB_066c(2) == 0) {
                 g->fade_flags |= 1;
                 g->fade_flags |= 0x8000;

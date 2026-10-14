@@ -119,7 +119,7 @@ int fn_800DFC90(int stream, int id, int code, u32 flags)
     e->code = code;
     e->flags = flags;
     e->serial = s->f3C;
-    s->f3C = (s->f3C + 1) % s->f30;
+    s->f3C = GAME_MODU((s->f3C + 1), s->f30);
     g_sd->ev_tail = next;
     return 1;
 }

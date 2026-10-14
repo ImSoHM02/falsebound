@@ -17,6 +17,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
+#include <game/gdiv.h>
 #include <stdio.h>
 #include <game/camera.h>
 #include <game/dvd_file.h>
@@ -2184,10 +2185,10 @@ void fn_80097338(s32 slot)
             age = aux->age;
             life = aux->life;
             rest = life - age;
-            color.r = (aux->color_from.r * rest + aux->color_to.r * age) / life;
-            color.g = (aux->color_from.g * rest + aux->color_to.g * age) / life;
-            color.b = (aux->color_from.b * rest + aux->color_to.b * age) / life;
-            color.a = (aux->color_from.a * rest + aux->color_to.a * age) / life;
+            color.r = GAME_DIV((aux->color_from.r * rest + aux->color_to.r * age), life);
+            color.g = GAME_DIV((aux->color_from.g * rest + aux->color_to.g * age), life);
+            color.b = GAME_DIV((aux->color_from.b * rest + aux->color_to.b * age), life);
+            color.a = GAME_DIV((aux->color_from.a * rest + aux->color_to.a * age), life);
             mask = NULL;
             if (aux->has_mask) {
                 mask = aux->mask;

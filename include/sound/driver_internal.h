@@ -25,6 +25,7 @@ extern "C" {
 
 int sprintf(char* s, const char* fmt, ...);
 
+#include <game/gdiv.h> /* GAME_DIV / GAME_MOD: divisions whose divisor can be 0 (console divw does not trap) */
 #include <sound/driver.h>
 #include <sound/driver_state.h>
 

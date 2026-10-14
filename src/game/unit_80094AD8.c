@@ -6,6 +6,7 @@
 #include <game/unit_80094AD8.h>
 
 #include <game/camera.h>
+#include <game/gdiv.h>
 #include <game/gxstate.h>
 #include <game/text.h>
 
@@ -119,7 +120,7 @@ int fn_80094D1C(int slot)
     c.r = f->color.r;
     c.g = f->color.g;
     c.b = f->color.b;
-    c.a = (f->color.a * t) / f->max;
+    c.a = GAME_DIV((f->color.a * t), f->max);
     fn_80094C24(0, &c, 0);
     if (f->cur >= f->max) {
         if (f->auto_idle) {

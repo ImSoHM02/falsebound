@@ -13,6 +13,7 @@
  */
 #include <stdio.h>
 #include <game/card.h>
+#include <game/gdiv.h>
 #include <game/dvd_file.h>
 #include <game/map.h>
 #include <game/marshal.h>
@@ -564,7 +565,7 @@ void fn_8002E738(void)
         HubCmd* c = g_script.cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
-            h->fade.step = 0x80 / c->arg.b[1];
+            h->fade.step = GAME_DIV(0x80, c->arg.b[1]);
             if (c->arg.b[0] == 0) {
                 h->fade.flags |= 1;
                 h->fade.flags |= 0x8000;
@@ -583,7 +584,7 @@ void fn_8002E738(void)
         HubCmd* c = g_script.cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0x80;
-            h->fade.step = 0x80 / c->arg.b[1];
+            h->fade.step = GAME_DIV(0x80, c->arg.b[1]);
             if (c->arg.b[0] == 0) {
                 h->fade.flags |= 1;
                 h->fade.flags |= 0x8000;
