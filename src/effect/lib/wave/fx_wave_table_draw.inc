@@ -34,8 +34,8 @@ static void fx_wave_table_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
     fn_8009FAD4(&q.hdr, 1);
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    fn_800A2768(&w->center2, host->view, &vpx.pos, &depth);
     first = 0;
+    fn_800A2768(&w->center2, host->view, &vpx.pos, &depth);
     if (first == 0) {
         bias = 0;
     } else {

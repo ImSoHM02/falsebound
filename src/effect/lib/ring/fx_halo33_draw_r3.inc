@@ -29,6 +29,7 @@ static void fx_halo33_draw_r3(FxWaveHost230* host, FxHalo33DrawWork_fxhalo33draw
     GfxOT* ot;
     FxProjSlot vpx;
     f32 depth;
+    Vec* vp;
     s32 m;
     s32 k;
 
@@ -49,8 +50,9 @@ static void fx_halo33_draw_r3(FxWaveHost230* host, FxHalo33DrawWork_fxhalo33draw
     fn_8009FAD4(&q.hdr, 1);
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
+    vp = &vpx.pos;
     if (w->prog > 0 && w->prog < 0x4000) {
-        fn_800A2768(&s->cen, host->view, &vpx.pos, &depth);
+        fn_800A2768(&s->cen, host->view, vp, &depth);
         for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->c2[0];

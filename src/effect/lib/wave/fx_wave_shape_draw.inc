@@ -7,6 +7,7 @@
 static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch* s)
 {
     f32 depth;
+    Vec* vp;
     FxProjSlot vpx;
     FxQuadCP q;
     GfxPrim dead;
@@ -31,8 +32,9 @@ static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
     fn_8009FAD4(&q.hdr, 1);
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
+    vp = &vpx.pos;
     if (w->t > 0 && w->t < 0x4000) {
-        fn_800A2768(&s->point0, host->view, &vpx.pos, &depth);
+        fn_800A2768(&s->point0, host->view, vp, &depth);
         for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->cb_r;
