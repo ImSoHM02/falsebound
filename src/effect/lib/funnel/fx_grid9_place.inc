@@ -26,9 +26,10 @@ static void fx_grid9_place(void* unused, FxGrid9Work* w, FxGrid9Scratch* s)
     s32 j;
     s32 k;
     s32 a;
-    f32 y0;
-    f32 dy;
     f32 r;
+    f32 y;
+    f32 dy;
+    f32 y0;
 
     t = w->kf0;
     if (t < 0) {
@@ -46,10 +47,11 @@ static void fx_grid9_place(void* unused, FxGrid9Work* w, FxGrid9Scratch* s)
     dy = (s->scale * (f32)u) / 16384.0f;
     r = w->k130;
     for (j = 0; j <= 8; j++) {
+        y = y0 + dy * (f32)j / 8.0f;
         for (k = 0; k <= 8; k++) {
             a = (k * 0x10000) / 8;
             s->grid[j][k].x = r * fn_800A99F4(a);
-            s->grid[j][k].y = y0 + dy * (f32)j * 0.125f;
+            s->grid[j][k].y = y;
             s->grid[j][k].z = r * fn_800A99F4(a + 0x4000);
         }
     }
