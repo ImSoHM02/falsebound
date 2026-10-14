@@ -655,10 +655,11 @@ int fn_800DE948(u32 mask, int slot, int volume)
 // 0x800DE6C8: start a fade of slot `slot` of the selected streams to `volume` over `time`; mode 1 linear, 2 timed
 int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
 {
-    int ok = 1;
+    int ok;
     int i;
     int en = OSDisableInterrupts();
 
+    ok = 1;
     if (mask == -1) {
         mask = 0;
         for (i = 5; i >= 0; i--) {
