@@ -34,6 +34,7 @@
 #include <effect/lib/fxflare.h>
 #include <effect/lib/fxarc.h>
 #include <effect/lib/fxmb.h>
+#include <effect/lib/fxfnfl.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
