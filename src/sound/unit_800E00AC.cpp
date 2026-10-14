@@ -446,14 +446,15 @@ int fn_800E0360(int group, int offset, int size)
 int fn_800E0248(int group)
 {
     SndGroup* gr = &g_sd->group[group];
+    int j;
     int en;
-    int i;
+    int ret;
 
     en = OSDisableInterrupts();
     if (group < 8) {
         g_sd->group_bank[group].count = 0;
-        for (i = 0; i < 64; i++) {
-            SndVoice* v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
+        for (j = 0; j < 64; j++) {
+            SndVoice* v = &SND_ROW(SndVoiceRow, j, 0x40)->v;
             if (v->flags & SND_VF_GROUP_MASK) {
                 if (v->owner == group) {
                     fn_800DBBA4(v);
@@ -478,12 +479,12 @@ int fn_800E0248(int group)
         gr->fade[2].delta = 0;
         gr->fade[2].timer = 0;
         gr->fade[2].mode = 0;
-        i = 1;
+        ret = 1;
     } else {
-        i = 0;
+        ret = 0;
     }
     OSRestoreInterrupts(en);
-    return i;
+    return ret;
 }
 
 // 0x800E0224: does group `group` hold a bank?
