@@ -606,6 +606,16 @@ roughly this order:
 - the special attack `fx`: required level, target kind and mode, direction flag, values;
 - three traits: required level, kind, value.
 
+Byte layout (all multi-byte values big-endian, bit-fields from the top): the 20 bytes at `+0x1A..+0x2D` are one flat run, not three
+overlapping views: `anim_win[2][2]` (4 `u16`, `+0x1A..+0x21`), `pas` (`req_level`, `kind`, `u16 value`, `+0x22..+0x25`) and `fx`
+(`req_level`, `target_kind`, `target_mode`, `eff_up`, `u16 eff_val`, `u16 eff_val2`, `+0x26..+0x2D`); a monster can use all three
+at once. The effect module is the top 12 bits of the halfword at `+0x0C`; its 4-bit argument is the low nibble of the byte at `+0x0D`
+(the low 4 bits of the halfword), so the byte at `+0x0D` is (low 4 module bits << 4) | argument. `SkillDef` has the same halfword at
+`+0x0C`. A trait is `{u8 req_level, u8 kind, u16 value}` (a +1200 attack bonus is bytes `04 B0`). The tables in `card_tables.c` are
+written with these real values, so the typed members read the same on every platform; the exception is the `fxm.b` byte view, which
+relies on bit-fields being allocated from the top (console) or from the bottom (clang, gcc, MSVC), both of which put the argument on
+the same four bits.
+
 The trait kinds seen are 0 speed -1, 1 status at battle start, 2 immune, 3 attack bonus, 4 move kind reset, 5 and 6 terrain tests
 (no stat effect), 7-13 bonus on terrain 0-6, 14 night bonus, 15 critical stat +10 and 0x15 reduced damage taken. The bytes `+0x0A`,
 `+0x0B` and part of `+0x1A..` are unknown.

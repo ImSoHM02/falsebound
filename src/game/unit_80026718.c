@@ -1759,14 +1759,14 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
             break;
         case 1:
             fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0xFE), 24.0f, 24.0f, alpha);
-            req = v->m.def->unk1A[12];
+            req = v->m.def->fx.req_level;
             if (req != 0 && v->m.stats.level >= req) {
                 fn_800ABB84(0x35, (f32) (x + 0x14), (f32) (y + 0x11A), 24.0f, 24.0f, alpha);
             }
             ty = y + 0xF2;
             for (i = 0; i < 2; i++) {
                 if (i == 0) {
-                    req = v->m.def->unk1A[8];
+                    req = v->m.def->pas.req_level;
                     if (req != 0 && v->m.stats.level >= req) {
                         white.r = 0x80;
                         white.g = 0x80;
@@ -1781,7 +1781,7 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
                     white.r = 0x80;
                     white.g = 0x80;
                     white.b = 0x10;
-                    req = v->m.def->unk1A[12];
+                    req = v->m.def->fx.req_level;
                     if (req != 0 && v->m.stats.level >= req) {
                         fn_8002C8CC(x + 0x20, ty, 10, 24, &white, v->m.id + 0x266);
                         white.r = 0x80;

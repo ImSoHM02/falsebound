@@ -3416,12 +3416,12 @@ void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
     }
     case 1:
         if (idx == 0) {
-            if (def->unk1A[8] != 0 && def->unk1A[8] <= m->stats.level) {
+            if (def->pas.req_level != 0 && def->pas.req_level <= m->stats.level) {
                 a = m->id + 0x1AB;
                 b = m->id + 0x690;
             }
         } else if (idx == 1) {
-            if (def->unk1A[12] != 0 && def->unk1A[12] <= m->stats.level) {
+            if (def->fx.req_level != 0 && def->fx.req_level <= m->stats.level) {
                 a = m->id + 0x266;
                 b = m->id + 0x747;
             }
