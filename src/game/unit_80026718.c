@@ -1677,6 +1677,20 @@ void hud_dead_uv(f32* out)
     memcpy(out + 24, d, sizeof(d));
 }
 
+int hud_dead_wws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
+{
+    GXColor icon = { 0x80, 0x80, 0x80, 0 };
+    GXColor white = { 0x80, 0x80, 0x80, 0 };
+    GXColor shadow = { 0, 0, 0x30, 0 };
+
+    icon.a = alpha;
+    white.a = alpha;
+    shadow.a = alpha;
+    fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
+    fn_80091810(&icon, len, buf, x, y, size, size, spacing);
+    return fn_80091810(&white, len, buf, x, y, size, size, spacing);
+}
+
 int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 {
     GXColor cell = { 0x80, 0x80, 0x80, 0 };
@@ -1911,20 +1925,6 @@ int hud_dead_ws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha
     white.a = alpha;
     shadow.a = alpha;
     fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
-    return fn_80091810(&white, len, buf, x, y, size, size, spacing);
-}
-
-int hud_dead_wws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
-{
-    GXColor icon = { 0x80, 0x80, 0x80, 0 };
-    GXColor white = { 0x80, 0x80, 0x80, 0 };
-    GXColor shadow = { 0, 0, 0x30, 0 };
-
-    icon.a = alpha;
-    white.a = alpha;
-    shadow.a = alpha;
-    fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
-    fn_80091810(&icon, len, buf, x, y, size, size, spacing);
     return fn_80091810(&white, len, buf, x, y, size, size, spacing);
 }
 
