@@ -1370,9 +1370,9 @@ int fn_800C782C(int formation)
     for (i = 0; i < 3; i++) {
         fn_800C770C(formation, i);
     }
+    m->rect[2].x = m->sel * 0x57 + 0x1D;
     m->rect[2].y = 0x15A;
     m->rect[2].w = 0x50;
-    m->rect[2].x = m->sel * 0x57 + 0x1D;
     m->rect[2].h = 0x50;
     m->rect[3].x = 0x16;
     m->rect[3].y = m->unk144C * 0x1C + 0xFE;
