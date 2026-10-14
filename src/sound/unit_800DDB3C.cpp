@@ -617,8 +617,8 @@ int fn_800DE948(u32 mask, int slot, int volume)
         }
         for (i = 0; i < 6; i++) {
             if (mask & 1) {
-                SndStream* s = &g_sd->stream[i];
-                if (s->flags != 0) {
+                if (g_sd->stream[i].flags != 0) {
+                    SndStream* s = &g_sd->stream[i];
                     int master;
                     SndFade* f = &s->fade[slot];
                     f->cur = volume;
