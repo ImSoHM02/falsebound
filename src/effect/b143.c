@@ -6,6 +6,14 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
 #include "effect/lib/common/light_step.inc"
@@ -16,6 +24,14 @@
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x21DC */
 #include "effect/lib/debris/fx_cones_step.inc" /* @text 0x27F8 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x2E38 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xD14) */
@@ -43,20 +59,20 @@ typedef struct B143Work {
 
 s32 _unresolved(B143Work* w, s32 cmd)
 {
-    static const GXColor c_blur = { 0x60, 0x60, 0xA0, 0x28 };
-    static const GXColor c_beam1a = { 0x80, 0x80, 0x00, 0x00 };
-    static const GXColor c_beam1b = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0xC0, 0x40 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_cone = { 0x80, 0x80, 0x80, 0x40 };
-    static const GXColor c_loopa = { 0x00, 0x40, 0x80, 0x00 };
-    static const GXColor c_loopb = { 0x00, 0x40, 0x80, 0x38 };
-    static const GXColor c_light = { 0x40, 0x60, 0xFF, 0xFF };
-    static const GXColor c_debris = { 0x60, 0x60, 0x80, 0x80 };
-    static const GXColor c_beam2a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_beam2b = { 0x80, 0x80, 0x80, 0x30 };
-    static const GXColor c_disc2a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc2b = { 0x90, 0x90, 0x90, 0x50 };
+    static GXColor c_blur = { 0x60, 0x60, 0xA0, 0x28 };
+    static GXColor c_beam1a = { 0x80, 0x80, 0x00, 0x00 };
+    static GXColor c_beam1b = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_disc1a = { 0x00, 0x00, 0xC0, 0x40 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_cone = { 0x80, 0x80, 0x80, 0x40 };
+    static GXColor c_loopa = { 0x00, 0x40, 0x80, 0x00 };
+    static GXColor c_loopb = { 0x00, 0x40, 0x80, 0x38 };
+    static GXColor c_light = { 0x40, 0x60, 0xFF, 0xFF };
+    static GXColor c_debris = { 0x60, 0x60, 0x80, 0x80 };
+    static GXColor c_beam2a = { 0x00, 0x00, 0x80, 0x00 };
+    static GXColor c_beam2b = { 0x80, 0x80, 0x80, 0x30 };
+    static GXColor c_disc2a = { 0x00, 0x00, 0x80, 0x00 };
+    static GXColor c_disc2b = { 0x90, 0x90, 0x90, 0x50 };
     GfxOT* ot;
     Vec rv;
     Vec v;
