@@ -1,0 +1,90 @@
+/* Patched from fx_spray_b_init: same layout, other start values. */
+/*
+ * Start state of part B of the spray effects (b004 family): loads three textures (5 when one is missing, else 0),
+ * sets the controller's scale to 1 and starts the ten sprite groups (progress -i * 0x4000 / 10), the six rings
+ * (0, -0xAAA, -0x1555, -0x2000, -0x2AAA, -0x3555) and the 96 sparks (-i * 0x4000 / 96), with the constants of
+ * each and of the light.
+ */
+static s32 fx_spray_b_init_p1(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
+{
+    s32 ret;
+    u32 u;
+
+    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x29);
+    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 7);
+    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+    if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    ctl->scale.x = 1.0f;
+    ctl->scale.y = 1.0f;
+    ctl->scale.z = 1.0f;
+    w->frame = 0;
+    w->stage = 0;
+    w->pad28 = 0;
+    for (u = 0; u < 10; u++) {
+        w->prog10[u] = ((s32)(u * -0x4000)) / 10;
+        w->lap10[u] = 0;
+    }
+    w->rate10 = 0x200;
+    w->spin_a = 0x50;
+    w->spin_b = 0x80;
+    w->k90 = 20.0f;
+    w->k94 = 4.0f;
+    w->k98 = 0.8f;
+    w->kA0 = 4.0f;
+    w->k9C = 20.0f;
+    w->col10[0] = 0x80;
+    w->col10[1] = 0x38;
+    w->col10[2] = 0x28;
+    w->amax10a = 0x60;
+    w->col10b[0] = 0x10;
+    w->col10b[1] = 0x20;
+    w->col10b[2] = 0x20;
+    w->amax10b = 0x80;
+    w->prog6[0] = 0;
+    w->lap6[0] = 0;
+    w->prog6[1] = -0xAAA;
+    w->lap6[1] = 0;
+    w->prog6[2] = -0x1555;
+    w->lap6[2] = 0;
+    w->prog6[3] = -0x2000;
+    w->lap6[3] = 0;
+    w->prog6[4] = -0x2AAA;
+    w->lap6[4] = 0;
+    w->prog6[5] = -0x3555;
+    w->lap6[5] = 0;
+    w->rate6 = 0x200;
+    w->kD8 = 50.0f;
+    w->kDC = 12.0f;
+    w->col6a[0] = 0x80;
+    w->col6a[1] = 0x50;
+    w->col6a[2] = 0x40;
+    w->col6b[0] = 0x80;
+    w->col6b[1] = 0x50;
+    w->col6b[2] = 0x40;
+    w->amax6 = 0x40;
+    for (u = 0; u < 96; u++) {
+        w->prog96[u] = ((s32)(u * -0x4000)) / 96;
+        w->lap96[u] = 0;
+    }
+    w->rate96 = 0x300;
+    w->k3EC = 64.0f;
+    w->wd = 2.0f;
+    w->ca[0] = 0x80;
+    w->ca[1] = 0x20;
+    w->ca[2] = 0;
+    w->cb[0] = 0x80;
+    w->cb[1] = 0x40;
+    w->cb[2] = 0x20;
+    w->amax = 0xFF;
+    w->light_lv = 0;
+    w->light_slot = 4;
+    w->light_flags = 4;
+    w->lcol[0] = 0xFF;
+    w->lcol[1] = 0x20;
+    w->lcol[2] = 0;
+    return ret;
+}

@@ -40,6 +40,9 @@
 #include <effect/lib/fxmb.h>
 #include <effect/lib/fxfnfl.h>
 #include <effect/lib/fxgi24.h>
+#include <effect/lib/fxspray.h>
+#include <effect/lib/fxburst.h>
+#include <effect/lib/fxspire.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -104,6 +107,14 @@ typedef struct FxQuad1C {
     FxVtxUV v[4];
     u8 pad[0xC];
 } FxQuad1C;
+
+/* Rectangle prim with one colour and two textured corners (tag 0x48, count 2, vertex program 9D9DB). */
+typedef struct FxRect1C {
+    GfxPrim hdr;
+    GXColor color;
+    FxVtxUV v[2];
+    u8 pad[0xC];
+} FxRect1C;
 
 /*
  * Stack slot of a projected point in the draw bodies: the original keeps a float on each side of the Vec (0x14 bytes in

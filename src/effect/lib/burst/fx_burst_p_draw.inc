@@ -1,0 +1,143 @@
+/*
+ * Draws the motes of part P of the burst effects (placed by fx_burst_p_place) on each line while their progress is
+ * inside (0, 0x4000): the point is moved to view space and the quad is a square of the stored glow size turned by an
+ * angle that depends on the mote number (0x6580 per mote, 0x6983 per number modulo 5). The texture window of mote i
+ * is a cell of an atlas that slides with the frame (cell width times the frame, wrapped at the atlas width, plus
+ * the mote number times the cell width). The second quad prim (texture 2) is set up but never drawn.
+ */
+static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s)
+{
+    FxQuad1C q;
+    f32 sn;
+    FxQuad1C q2;
+    FxProjSlot tmpx;
+    GfxPrim dead;
+    s32 l;
+    s32 i;
+    Vec c;
+    f32 zr;
+    GfxOT* ot;
+    f32 sz;
+    f32 cs;
+    s32 t;
+    s32 seed;
+    s32 k;
+    s16 cw;
+    s16 tw;
+    s16 th;
+    s16 v0;
+    s16 ch;
+    s16 rem;
+    s16 cell;
+    f32 fu0;
+    f32 fu1;
+    f32 fv0;
+    f32 fv1;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+
+    cw = w->atlas[4];
+    tw = w->atlas[0];
+    th = w->atlas[1];
+    v0 = w->atlas[3];
+    ch = w->atlas[5];
+    rem = FX_MOD(cw * w->frame, tw);
+    cell = w->atlas[2] + rem;
+    ot = fn_800A1998();
+    q.hdr.flags = 0x806;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x70;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    q2.hdr.flags = 0x806;
+    q2.hdr.count_m1 = 3;
+    q2.hdr.tag = 0x70;
+    q2.hdr.tex_layers = 0;
+    q2.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q2.hdr.next = NULL;
+    fn_8009FAD4(&q2.hdr, 1);
+    fn_8009F914(&q.hdr, w->tex[0], 0);
+    fu0 = (f32)cell / (f32)tw;
+    fv0 = (f32)v0 / (f32)th;
+    fu1 = (f32)(cell + cw) / (f32)tw;
+    fv1 = (f32)(v0 + ch) / (f32)th;
+    q.v[0].uv.u = fu0;
+    q.v[0].uv.v = fv0;
+    q.v[1].uv.v = fv0;
+    q.v[3].uv.u = fu0;
+    q.v[1].uv.u = fu1;
+    q.v[2].uv.u = fu1;
+    q.v[2].uv.v = fv1;
+    q.v[3].uv.v = fv1;
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009F914(&q2.hdr, w->tex[2], 0);
+    q2.v[0].uv.u = 0.0f;
+    q2.v[0].uv.v = 0.0f;
+    q2.v[1].uv.u = 1.0f;
+    q2.v[1].uv.v = 0.0f;
+    q2.v[2].uv.u = 1.0f;
+    q2.v[2].uv.v = 1.0f;
+    q2.v[3].uv.u = 0.0f;
+    q2.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q2.hdr, 0);
+    fn_8009FB34(&q.hdr, 0x40000);
+    fn_8009FB34(&q2.hdr, 0x40000);
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    for (l = 0; l < w->npts; l++) {
+        for (i = 0, k = 0; i < 192; i++, k += cw) {
+            if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
+                cell = w->atlas[2] + FX_MOD(rem + k, tw);
+                fu0 = (f32)cell / (f32)tw;
+                fu1 = (f32)(cell + cw) / (f32)tw;
+                fv0 = (f32)v0 / (f32)th;
+                fv1 = (f32)(v0 + ch) / (f32)th;
+                q.v[0].uv.u = fu0;
+                q.v[0].uv.v = fv0;
+                q.v[1].uv.v = fv0;
+                q.v[3].uv.u = fu0;
+                q.v[1].uv.u = fu1;
+                q.v[2].uv.u = fu1;
+                q.v[2].uv.v = fv1;
+                q.v[3].uv.v = fv1;
+                seed = i * 0x6580;
+                t = seed + (i % 5) * 0x6983;
+                cr = w->col[0];
+                cg = w->col[1];
+                cb = w->col[2];
+                ca = s->alpha1[i];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                fn_800A2768(&s->pts[l][i], host->view, &tmpx.pos, &zr);
+                c = tmpx.pos;
+                sz = s->size[i];
+                sn = sz * fn_800A99F4(t - 0x2000);
+                cs = sz * fn_800A99F4(t + 0x2000);
+                q.v[0].pos = c;
+                q.v[1].pos = c;
+                q.v[2].pos = c;
+                q.v[3].pos = c;
+                q.v[0].pos.x += sn;
+                q.v[0].pos.y += cs;
+                q.v[1].pos.x -= cs;
+                q.v[1].pos.y += sn;
+                q.v[2].pos.x -= sn;
+                q.v[2].pos.y -= cs;
+                q.v[3].pos.x += cs;
+                q.v[3].pos.y -= sn;
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr));
+            }
+        }
+    }
+}
