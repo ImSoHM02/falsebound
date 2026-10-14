@@ -9,10 +9,10 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x450 fn_65_450 (size 0x554) */
-/* @text 0x9A4 fn_65_9A4 (size 0x21C) */
-/* @text 0xBC0 fn_65_BC0 (size 0x4A0) */
-/* @text 0x1060 fn_65_1060 (size 0x458) */
+#include "effect/lib/gi24/fx_gi24_init.inc" /* @text 0x450 */
+#include "effect/lib/init/fx_motes256_init_p2.inc" /* @text 0x9A4 */
+#include "effect/lib/gi24/fx_gi24_update.inc" /* @text 0xBC0 */
+#include "effect/lib/gi24/fx_gi24_place.inc" /* @text 0x1060 */
 #include "effect/lib/sprite/fx_sprites64_draw_r1.inc" /* @text 0x14B8 */
 #include "effect/lib/grid/fx_grid24_place_r1.inc" /* @text 0x185C */
 #include "effect/lib/grid/fx_grid24_draw_r1.inc" /* @text 0x1CF0 */
@@ -22,3 +22,110 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x420) */
+
+/*
+ * The effect function of b015 (z039 has the same): the controller with the two end points, the 192-spark grid part
+ * (FxGi24Work, +0x30C) and the 256-mote whirl behind it (+0x2520, fx_motes256_step). The start runs both inits (their
+ * results are ignored: a missing texture only hides that part). Each frame updates the end points, runs the whirl
+ * from frame 18 (its origin is the middle of the first target's slots 1 and 3), takes the first target's three
+ * attachment points as the sparks' path and runs the sparks from frame 90; stage pushes: whirl fade-out at 50, grid at
+ * 122, sparks' fade-out at 155; it ends after 193 frames.
+ */
+s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxGi24Work* w = (FxGi24Work*)((u8*)ctl + 0x30C);
+    FxMotes256bWork* m = (FxMotes256bWork*)((u8*)w + 0x2214);
+    Vec dir;
+    Vec va;
+    Vec vb;
+    s32 a;
+    s32 b;
+    s32 ret;
+
+    if (cmd >= 0) {
+        fx_gi24_init(ctl, cmd, w);
+        fx_motes256_init_p2(ctl, cmd, (FxMotes256Work*)m);
+        ctl->done = 0;
+        ctl->running = 0;
+        ctl->frame = 0;
+        ctl->t = 0;
+        ctl->scale.x = 1.0f;
+        ctl->scale.y = 1.0f;
+        ctl->scale.z = 1.0f;
+        ctl->rx = 0;
+        ctl->ry = 0;
+        ctl->rz = 0;
+        a = fn_800A8684();
+        b = fn_800A86A4();
+        fn_800ACEB0(a, 0, 0x13);
+        fn_800ACEB0(a, 1, 0x14);
+        fn_800ACEB0(a, 2, 0xF);
+        fn_800ACEB0(a, 3, 0x11);
+        fn_800ACEB0(b, 0, 1);
+        return 0;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    a = fn_800A8684();
+    b = fn_800A86A4();
+    fn_800ACE40(a, 0, &ctl->src);
+    fn_800ACE40(b, 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->mid0 = ctl->src;
+        ctl->dst = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    fn_800ACE40(a, 2, &ctl->v8c);
+    fn_800ACE40(a, 3, &ctl->v14c);
+    if (ctl->frame >= 0x12 && m->mode < 0x10000) {
+        fn_800ACE40(a, 3, &va);
+        fn_800ACE40(a, 1, &vb);
+        PSVECAdd(&va, &vb, &ctl->src);
+        ctl->src.x = ctl->src.x * 0.5f;
+        ctl->src.y = ctl->src.y * 0.5f;
+        ctl->src.z = ctl->src.z * 0.5f;
+        fx_motes256_step(ctl, cmd, m);
+    }
+    fn_800ACE40(a, 2, &w->path[2]);
+    fn_800ACE40(a, 0, &w->path[0]);
+    fn_800ACE40(a, 1, &w->path[1]);
+    if (ctl->frame >= 0x5A) {
+        fx_gi24_update(ctl, cmd, w);
+    }
+    if (ctl->frame >= 0x32 && m->mode < 0xFFFF) {
+        m->mode = 0xFFFF;
+    }
+    if (ctl->frame >= 0x7A && w->k54 == 0) {
+        w->k54 = 1;
+    }
+    if (ctl->frame >= 0x9B && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame >= 0xC2) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

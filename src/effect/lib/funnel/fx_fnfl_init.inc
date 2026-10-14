@@ -1,0 +1,217 @@
+/*
+ * Start state of the funnel-and-flare effect (b149, b157, b130): loads three textures (the result is 5 when one is
+ * missing, else 0), sets the scale of the controller, the stage of the two helices (the n/fade/colour columns
+ * [0] and [1], the second one scaled by k98), the 5 x 7 colour table of the sparks and the progress tables of the
+ * 40 streams and the 128 motes (point u starts at -u * 0x4000 / n). The flare part's own start (fx_flare_init_p*)
+ * is a separate function.
+ */
+static s32 fx_fnfl_init(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
+{
+    u32 u;
+    s32 i;
+    s32 k;
+    s32 ret;
+
+    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
+    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
+    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 2);
+    if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    ctl->scale.x = 1.0f;
+    ctl->scale.y = 1.0f;
+    ctl->scale.z = 1.0f;
+    w->frame = 0;
+    w->stage = 0;
+    w->k58 = -1;
+    w->idx = 0;
+    w->npts = 1;
+    w->k98 = 1.5f;
+    w->t9c = 0;
+    w->ra0 = 0x800;
+    w->ta4 = 0;
+    w->ra8 = 0x800;
+    w->k5c = 1.1f;
+    w->tac = 0;
+    w->k[0][0] = 5.0f;
+    w->k[0][1] = 10.0f;
+    w->tb0 = 0;
+    w->k[1][0] = 10.0f;
+    w->k[1][1] = 20.0f;
+    w->rb4 = 0x300;
+    w->td0 = 0x4000;
+    w->rd4 = 0x400;
+    w->ca[0] = 0xFF;
+    w->ca[1] = 0xC0;
+    w->ca[2] = 0xA0;
+    w->ca[3] = 0xFF;
+    w->cb[0] = 0xFF;
+    w->cb[1] = 0x40;
+    w->cb[2] = 0;
+    w->cb[3] = 0x80;
+    w->kd8 = 0x80;
+    w->kdc = 128.0f;
+    w->ke0 = 4.0f;
+    w->ke4 = w->ke0;
+    w->he8[0] = 1;
+    w->he8[1] = 0x10;
+    w->he8[2] = 0x40;
+    w->he8[3] = 0x40;
+    w->he8[4] = (s16)((w->he8[2] / 8) * 2);
+    w->he8[5] = (s16)((w->he8[3] / 8) * 2);
+    w->cf4[0] = 0x80;
+    w->cf4[1] = 0x40;
+    w->cf4[2] = 0x10;
+    w->cf4[3] = 0xFF;
+    w->cf4[4] = 0x80;
+    w->cf4[5] = 0x40;
+    w->cf4[6] = 0x10;
+    w->cf4[7] = 0xFF;
+    w->kfc = 2.0f;
+    w->k100 = w->kfc;
+    w->k104 = 3.0f;
+    w->h108[0] = 1;
+    w->h108[1] = 0x10;
+    w->h108[2] = 0x80;
+    w->h108[3] = 0x80;
+    w->h108[4] = 0;
+    w->h108[5] = 0;
+    w->c114[0] = 0x80;
+    w->c114[1] = 0x60;
+    w->c114[2] = 0x40;
+    w->c114[3] = 0x80;
+    w->c114[4] = 0x80;
+    w->c114[5] = 0x30;
+    w->c114[6] = 0;
+    w->c114[7] = 0x80;
+    w->k138 = 40.0f;
+    w->k13c = 1.0f;
+    w->k140 = 2.0f;
+    for (i = 0; i < 2; i++) {
+        w->fade[i] = 0x4000;
+        w->n[i] = 0;
+        if (i == 0) {
+            w->kx[i] = w->k138;
+            w->ky[i] = w->k13c;
+            w->kz[i] = w->k140;
+        } else {
+            w->kx[i] = w->k138 * w->k98;
+            w->ky[i] = w->k13c * w->k98;
+            w->kz[i] = w->k140 * w->k98;
+        }
+        w->cw[0][i] = 0x80;
+        w->cw[1][i] = 0x70;
+        w->cw[2][i] = 0x60;
+        w->cw[3][i] = 0x80;
+        w->cw[4][i] = 0x40;
+        w->cw[5][i] = 0;
+    }
+    w->k169 = 0x80;
+    w->k168 = w->k169;
+    w->k124 = 0x1000;
+    w->k130 = 0x400;
+    w->k134 = 0x200;
+    w->h16a[0] = 0x80;
+    w->h16a[1] = 0x80;
+    w->h16a[2] = 0;
+    w->h16a[3] = 0;
+    w->h16a[4] = 0x20;
+    w->h16a[5] = 0x20;
+    for (k = 0; k < 5; k++) {
+        w->t1a8[k] = 0;
+        w->cs[0][k] = 0x80;
+        w->cs[1][k] = 0x40;
+        w->cs[2][k] = 0x40;
+        w->cs[3][k] = 0xFF;
+        w->cs[4][k] = 0x60;
+        w->cs[5][k] = 0;
+        w->cs[6][k] = 0x80;
+    }
+    w->k178 = 64.0f;
+    w->k17c = 10.0f;
+    w->k1a4 = 0x555;
+    w->k1bc = 0x300;
+    for (u = 0; u < 40; u++) {
+        w->prog40[u] = ((s32)(u * -0x4000)) / 40;
+    }
+    w->k440 = 0.0f;
+    w->c460[0] = 0x80;
+    w->c460[1] = 0x60;
+    w->c460[2] = 0x40;
+    w->c460[3] = 0x28;
+    w->c460[4] = 0x10;
+    w->c460[5] = 0x18;
+    w->c460[6] = 0x20;
+    w->c460[7] = 0x80;
+    w->k444 = 0x280;
+    w->k448 = 0x152;
+    w->k44c = 0x50;
+    w->k450 = 32.0f;
+    w->k454 = 8.0f;
+    w->k458 = 10.0f;
+    w->k45c = 3.0f;
+    w->k46c = 128.0f;
+    w->k470 = 64.0f;
+    w->k468 = 4;
+    w->h474[0] = 0;
+    w->h474[4] = 0x20;
+    w->h474[8] = 0x20;
+    w->h474[12] = 0x20;
+    w->h474[1] = 0x20;
+    w->h474[5] = 0x20;
+    w->h474[9] = 0x20;
+    w->h474[13] = 0x20;
+    w->h474[2] = 0x40;
+    w->h474[6] = 0x20;
+    w->h474[10] = 0x20;
+    w->h474[14] = 0x20;
+    w->h474[3] = 0x60;
+    w->h474[7] = 0x20;
+    w->h474[11] = 0x20;
+    w->h474[15] = 0x20;
+    for (u = 0; u < 128; u++) {
+        w->prog128[u] = ((s32)(u * -0x4000)) / 128;
+    }
+    w->kd94 = 1.0f;
+    w->cdbc[0] = 0x80;
+    w->cdbc[1] = 0x80;
+    w->cdbc[2] = 0x80;
+    w->cdbc[3] = 0x80;
+    w->kd98 = 0x487;
+    w->kd9c = 0x152;
+    w->kda0 = 0x100;
+    w->kda4 = 8.0f;
+    w->kda8 = 48.0f;
+    w->kdac = 8.0f;
+    w->kdb0 = 1.0f;
+    w->kdb4 = 0.5f;
+    w->kdb8 = 1.0f;
+    w->kdc0 = 1;
+    w->kdc4 = 128.0f;
+    w->kdc8 = 64.0f;
+    w->hdcc[0] = 0x20;
+    w->hdcc[4] = 0x20;
+    w->hdcc[8] = 0x20;
+    w->hdcc[12] = 0x20;
+    w->hdcc[1] = 0x20;
+    w->hdcc[5] = 0x20;
+    w->hdcc[9] = 0x20;
+    w->hdcc[13] = 0x20;
+    w->hdcc[2] = 0x40;
+    w->hdcc[6] = 0;
+    w->hdcc[10] = 0x20;
+    w->hdcc[14] = 0x20;
+    w->hdcc[3] = 0;
+    w->hdcc[7] = 0x20;
+    w->hdcc[11] = 0x20;
+    w->hdcc[15] = 0x20;
+    w->light_lv = 0;
+    w->light_slot = 3;
+    w->light_flags = 4;
+    w->light_rgb[0] = 0xFF;
+    w->light_rgb[1] = 0x40;
+    w->light_rgb[2] = 0;
+    return ret;
+}
