@@ -264,19 +264,18 @@ void fn_800DC5FC(void)
         if (v->flags & SND_VF_GROUP_MASK) {
             if (((vmask[i / 32] >> i) & 1) || ((gmask >> v->owner) & 1)) {
                 if (v->vpb != 0) {
-                    int a;
                     switch (v->flags & SND_VF_VOL_MASK) {
                     case SND_VF_VOL_B:
-                        a = (g_sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                        ve.currentVolume = (g_sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
+                                           fn_800E16C0(v->vol) / 1024;
                         break;
                     case SND_VF_VOL_A:
-                        a = (g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                        ve.currentVolume = (g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
+                                           fn_800E16C0(v->vol) / 1024;
                         break;
                     case SND_VF_VOL_C:
-                        a = (g_sd->volume_c * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                        ve.currentVolume = (g_sd->volume_c * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
+                                           fn_800E16C0(v->vol) / 1024;
                         break;
                     }
                     ve.currentDelta = 0;
@@ -288,19 +287,18 @@ void fn_800DC5FC(void)
         } else if (v->flags & SND_VF_STREAM_MASK) {
             if ((smask >> v->owner) & 1) {
                 if (v->vpb != 0) {
-                    int a;
                     switch (v->flags & SND_VF_VOL_MASK) {
                     case SND_VF_VOL_B:
-                        a = (g_sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                        ve.currentVolume = (g_sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
+                                           fn_800E16C0(v->vol) / 1024;
                         break;
                     case SND_VF_VOL_A:
-                        a = (g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                        ve.currentVolume = (g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
+                                           fn_800E16C0(v->vol) / 1024;
                         break;
                     case SND_VF_VOL_C:
-                        a = (g_sd->volume_c * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                        ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                        ve.currentVolume = (g_sd->volume_c * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
+                                           fn_800E16C0(v->vol) / 1024;
                         break;
                     }
                     ve.currentDelta = 0;
