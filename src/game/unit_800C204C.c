@@ -1001,19 +1001,18 @@ void fn_800C85A4(void)
 {
     int i;
 
+    i = 0;
     {
         GXColor ambient = { 0xFF, 0xFF, 0xFF, 0xFF };
 
-        fn_800A4A68(0, 4, &ambient);
+        fn_800A4A68(i++, 4, &ambient);
     }
     {
         GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
         Vec3 pos = { 0.0f, 0.0f, 0.0f };
         HSD_LightPointDesc point = { 0.99f, 1.0f, 0 };
 
-        i = 2;
-
-        fn_800A46E4(1, 0xC, &color, &pos, &point);
+        fn_800A46E4(i++, 0xC, &color, &pos, &point);
     }
     for (; i < 8; i++) {
         fn_800A4B94(i);
