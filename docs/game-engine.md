@@ -215,6 +215,12 @@ four 640x480 EFB copy textures (`0x801BC07C`; prim flag bit 14 captures the EFB)
 origin (x -320..320, y 240..-240). The HUD camera is orthographic, full-screen quads are hard-coded to those bounds, and the text and
 window code subtracts (320, 240) from top-left pixel coordinates.
 
+The selection cursor of the lists and tile grids (`fn_80026D88(mode, x, y, w, h, alpha)`) is two square pieces cut from the HUD sheet
+(`fn_8008FC84(0, 0, 7)`), drawn just outside the selected rectangle: one at each end (mode 1: left of `x` and right of `x + w`) or
+above and below it (mode 0). The pieces are 16 units square and 18 on the frames where the global frame counter (`fn_8009D960`)
+modulo 20 is above 12, 7 of every 20, so the cursor pulses and sticks out of its window by up to 18 units; a window laid out 8 units
+from another (the map's REPLENISH and HEALING screens) gets the cursor's piece within 2 units of its neighbour's frame.
+
 Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [unit_800A9AB8.h](../include/game/unit_800A9AB8.h).
 
 ### 2.5 Cameras, lights, fog, shadows, fades
