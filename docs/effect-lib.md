@@ -1370,3 +1370,39 @@ and a second stand-in `fx_mb_dead.inc` (12, 1.4) after it; `.rodata` of all thre
 * The other `b` modules by missing bytes: b015 (five unique bodies), b122/b005/b016 (`fn_124_1870` etc. x5), b091/b093/b147 (x4/x3), b025/b026/b040 (x3).
 * Original-code division by a work-area value in functions without C: 103 `divw` (see "Part 1"); `FX_MOD`/`FX_DIV` on every one.
 * `fx_mb_update` loop counter (13 masked words), `fx_mb_init` (1), `_unresolved` templates (10): the same two register/stack leftovers as the flare.
+
+## Findings of the thirteenth C run (2026-10-15)
+
+The run completed **z037, z048, z071, z047, z039 and z111** in C (137 of 233 modules; 0 fuzzy drops against the start build, `equiv_check` WARNs unchanged at 112, `233 files OK`, `main.dol: OK`). z-modules only.
+
+### Lever: the controller pointer in a typed local (`_unresolved`, exact for three templates)
+The original `_unresolved(void* arg, s32 cmd)` copies its first parameter into a typed local first (`FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;`, declared before the other
+locals). Compared with a typed parameter this puts the controller in r31 (the highest callee-saved register), the work pointers below it and `cmd` in r28, which is what
+the target has. Applied to `path_unresolved.inc`, `path2_unresolved.inc`, `orb64_unresolved.inc` and the own `_unresolved` of z039 and z111: `_unresolved` of **z097, z149, z037,
+z048, z071, z276, z278, z039** went from 80-84 register words to **0 differing words** (`.rodata` identical too). Tried on every other `_unresolved` template (`run13/unrvoid.py`,
+scan `unrscan.py`): worse for all of them (the b-module templates keep the typed parameter), reverted.
+
+### Path streams of the second and third kind (`fxpath2.h`, `src/effect/lib/path2/`, `path3/`)
+z037/z048 (`FxPath2Work`) and z071/z047 (`FxPath3Work`: the same without the fourth ring-A radius `r3`, so everything after the sizes sits 4 bytes lower) are the z097
+path stream with 18 sprites per segment in ring B, 6 trailing sprites per ring-B sprite in ring C, a ring D of glints (one per ring C sprite, lifted by 15 sin(progress)),
+a texture-atlas window for rings A and C that slides with the frame, and a `moving` counter 0..2. Bodies: `fx_path2_init`/`_p1`, `fx_path2_update` (shared by z037 and z048: the
+classes differ only in callee identity), `fx_path2_place_a`, `fx_path2_draw_a`, `fx_path2_place_bc`, `fx_path2_draw_bc`; the path3 bodies are text copies on the other struct
+(`mk_path3.py`) and `fx_path3_place_a` is `fx_motes128f_place_n1` on it. `path2_unresolved.inc` takes `PTH_WORK`, `PTH_ORBS`, `PTH_DUAL`, `PTH_T_*` and `PTH_SRC_MEAN` (z047: the start
+point is the mean of attachment points 0 and 1, written `x / 2.0f`). Words differing after the pool: init 14, update 7, place_a 13, place_bc 17, draw_a 52, draw_bc 137 (registers).
+`fx_path2_draw_a` and z047's `_unresolved` keep a 16-byte smaller frame than the target (it saves one more callee-saved register); `scan_frames.py` lists them.
+
+### The mote grid (`fxgrid2.h`, `src/effect/lib/grid2/`, z039)
+24 x 16 grid (b012 family) plus 192 motes that start at the attachment points: `fx_grid2_init`, `fx_grid2_step`, `fx_grid2_motes_place`, `fx_grid2_place` (**1 word** from the target),
+`fx_grid2_draw`, `fx_motes256_init_p2` (a patch of `_p1`), `fx_collect_targets_2_p1` (four joint-set calls; takes the unused `cmd` the `_unresolved` passes) and its own `_unresolved` in `z039.c`
+(exact). Original quirk: the restart end point has the unscaled y of the vector to the centre (`game-engine.md` 7.1). `fx_grid2_restart` is a `static inline` in `fxgrid2.h` used by the step
+(the motes placer repeats the code by hand because the inlined copy added a second set of `Vec` locals to its frame).
+
+### The double path (`fxdpath.h`, `fxdual256.h`, `src/effect/lib/dpath/`, `dual256/`, z111)
+Two stream ends on the corners of the path (`fx_dpath_step`), 256 motes along the first (`fx_dpath_place_a`, `fx_dpath_draw_a`), 128 and 256 sparks along the second (existing
+`fx_motes128d_place_r1`, `fx_dpath_swarm_place`), and a double 256 cloud (`fx_dual256_init`, `fx_dual256_step`, shared with b091/b093/b147). The stage field is one counter (0, 1, 0xFFFF,
+0x10000). The callees that sit later in the module than the step are declared in `fxlib.h` through struct tags (as before).
+
+### Not done / left
+* Remaining z modules by hard bytes (`run13/plan.py`): z270 (+z299: `mb` family, hard bodies `fn_44_14B4`, `fn_44_E6C`, `fn_44_3148`, `_unresolved`), z180 (the shared draws of b161/b180/z168), z061, z273/z261 (share two classes), z064/z154/z068, z075/z150/z030.
+* `effect_views.py` was not run (needs a CMake build dir); the new structs have only `GameTexBuf*` pointers (4 bytes on PC) and `Vec`/scalar members.
+* Tools of this run: `build/cw/worker_tools/effect_modules/run13/` (`rankz.py`, `nearq.py`, `allnear.py`, `unrnear.py`, `plan.py`, `unrscan.py`, `unrvoid.py`, `mk_path3.py`, `mk_path3_init.py`).
