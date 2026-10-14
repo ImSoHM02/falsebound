@@ -21,10 +21,24 @@
 #include "effect/lib/swirl/fx_swirl_c_draw.inc" /* @text 0x2E48 */
 #include "effect/lib/swirl/fx_swirl_a_place.inc" /* @text 0x3244 */
 #include "effect/lib/swirl/fx_swirl_a_draw.inc" /* @text 0x33DC */
-#include "effect/lib/swirl/fx_swirl2_init.inc" /* @text 0x9C4 */
+/*
+ * The second swirl's library start state with rate 0x300 (b117 uses it): nothing in b118 calls it, the linker drops
+ * it, but its new literals (3.0, 128.0) sit here in the pool, before _unresolved's. b118's own start state (rate
+ * 0x200) is defined after fx_swirl_init_p3, in .init, where the retail code has it (0x9C4) (docs/effect-lib.md,
+ * "Swirl modules linked").
+ */
+#include "effect/lib/swirl/fx_swirl2_init_p1.inc"
 #include "effect/lib/swirl/fx_swirl2_update.inc" /* @text 0x37B4 */
 #include "effect/lib/swirl/fx_swirl2_place.inc" /* @text 0x3944 */
 #include "effect/lib/swirl/fx_swirl2_draw.inc" /* @text 0x3B38 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x384) */
@@ -44,6 +58,7 @@ typedef struct B118Work {
 /* Defined after _unresolved, in .init with it: declared here, after the .init pragma, because a static function
  * stays in the section of its first declaration. */
 static s32 fx_swirl_init_p3(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static s32 fx_swirl2_init(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w);
 
 s32 _unresolved(B118Work* w, s32 cmd)
 {
@@ -130,3 +145,4 @@ s32 _unresolved(B118Work* w, s32 cmd)
 }
 
 #include "effect/lib/swirl/fx_swirl_init_p3.inc" /* @text 0x3B4 */
+#include "effect/lib/swirl/fx_swirl2_init.inc" /* @text 0x9C4 */
