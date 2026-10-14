@@ -688,21 +688,19 @@ f32 hud_dead_span(f32 v)
 void fn_8002B8A0(HudPanel* p)
 {
     GXColor color = { 0x80, 0x80, 0x80, 0x80 };
-    int dy;
     int i;
     int w;
 
-    dy = 0;
-    for (i = 0; i < 6; i++, dy += 0x20) {
+    for (i = 0; i < 6; i++) {
         if (p->len[i] != 0) {
             color.a = p->alpha;
             w = 0x90;
             if (p->len[i] <= 0xC) {
                 w = p->len[i] * 0xC;
             }
-            fn_800ACB0C(0, (f32) p->x, (f32) (p->y + dy), (f32) (w + 0x38), 32.0f, p->alpha);
-            fn_8002C8CC(p->x + 0x28, p->y + 4 + dy, 6, 24, &color, p->msg[i]);
-            fn_800ABB84(p->icon[i], (f32) (p->x + 0x10), (f32) (p->y + 0x10 + dy), -32.0f, -32.0f, p->alpha);
+            fn_800ACB0C(0, (f32) p->x, (f32) (p->y + i * 0x20), (f32) (w + 0x38), 32.0f, p->alpha);
+            fn_8002C8CC(p->x + 0x28, p->y + 4 + i * 0x20, 6, 24, &color, p->msg[i]);
+            fn_800ABB84(p->icon[i], (f32) (p->x + 0x10), (f32) (p->y + 0x10 + i * 0x20), -32.0f, -32.0f, p->alpha);
         }
     }
 }
