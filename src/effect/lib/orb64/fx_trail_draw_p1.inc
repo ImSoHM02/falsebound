@@ -21,13 +21,13 @@ typedef struct FxTrailDrawScratch {
 static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDrawScratch* s)
 {
     FxQuadCP q;
-    Vec out[16];
     Vec sv[4][4];
+    Vec out[16];
     Vec a;
     Vec b;
-    f32 depth;
-    s32 i;
+    f32 depth[2];
     s32 j;
+    s32 i;
     GfxOT* ot;
 
     ot = fn_800A1998();
@@ -80,7 +80,7 @@ static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDra
                 q.v[3].color.b = w->col[2][1];
                 q.v[3].color.a = 0;
             }
-            fn_800A2598(&out[j * 4], host->view, &q.hdr, &depth);
+            fn_800A2598(&out[j * 4], host->view, &q.hdr, depth);
             if (i > 0 && w->ok[i - 1] != 0) {
                 q.v[0].pos = sv[j][3];
                 q.v[1].pos = sv[j][2];
@@ -90,7 +90,7 @@ static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDra
             sv[j][2] = q.v[2].pos;
             sv[j][3] = q.v[3].pos;
             if (w->ok[i] != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
