@@ -5,8 +5,9 @@
  * t / 65536, and runs the update; from frame 0x1E the effect is allowed to end (the rings stop restarting) and it
  * finishes after 0x38 frames, or when the stage reaches 0x10000.
  */
-s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
+    FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxOrb64Work* w = (FxOrb64Work*)(ctl + 1);
     FxOrb64Tex* tex = (FxOrb64Tex*)(w + 1);
     Vec dir;
