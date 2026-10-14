@@ -21,7 +21,7 @@
 #include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x2704 */
 /* @text 0x28EC fn_144_28EC (size 0x300) */
 /* @text 0x2BEC fn_144_2BEC (size 0x378) */
-/* @text 0x2F64 fn_144_2F64 (size 0x294) */
+#include "effect/lib/dual256/fx_dual256_step.inc" /* @text 0x2F64 */
 #include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x31F8 */
 #include "effect/lib/orb/fx_orbs256_draw.inc" /* @text 0x3410 */
 #include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x37B8 */

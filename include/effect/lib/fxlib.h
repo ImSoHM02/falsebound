@@ -30,6 +30,8 @@
 #include <effect/lib/fxmesh.h>
 #include <effect/lib/fxorb64.h>
 #include <effect/lib/fxgrid2.h>
+#include <effect/lib/fxdpath.h>
+#include <effect/lib/fxdual256.h>
 #include <effect/lib/fxpath.h>
 #include <effect/lib/fxpath2.h>
 #include <effect/lib/fxstreams.h>
@@ -1614,6 +1616,22 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w);
 static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 static void fx_path_draw_a(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
+
+/* dpath, dual256 */
+static s32 fx_dpath_init(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w);
+static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w);
+static void fx_dpath_place_a(FxOrb64Ctl* host, FxDPathWork* w, FxDPathScratch* s);
+static void fx_dpath_draw_a(FxOrb64Ctl* ctl, FxDPathWork* w, FxDPathScratch* sc);
+static void fx_dpath_swarm_place(void* unused, FxDPathWork* w, FxDPathScratch* s);
+static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
+static void fx_dual256_step(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
+static void fx_motes128d_place_r1(void* unused, struct FxMotes128dWork_fxmotes128dplacer1* w, struct FxMotes128dScratch_fxmotes128dplacer1* s);
+static void fx_orbs256_draw_n4(FxOrbView* view3d, struct FxOrbs256Work_fxorbs256drawn4* w, struct FxOrbs256Scratch_fxorbs256drawn4* sc);
+static void fx_orbs_draw_a_r2(FxOrbView* view3d, struct FxOrbWorkA_fxorbsdrawar2* w, struct FxOrbScratchA_fxorbsdrawar2* sc);
+static void fx_motes256_place(void* unused, struct FxMotes256Work* w, struct FxMotes256Scratch* s);
+static void fx_swarm256_place(void* unused, struct FxSwarm256Work* w, struct FxSwarm256Scratch* s);
+static void fx_orbs256_draw(FxOrbView* view3d, struct FxOrbs256Work* w, struct FxOrbs256Scratch* sc);
+static void fx_orbs_draw_a_r1(FxOrbView* view3d, struct FxOrbWorkA_fxorbsdrawar1* w, struct FxOrbScratchA_fxorbsdrawar1* sc);
 
 /* grid2 */
 static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w);
