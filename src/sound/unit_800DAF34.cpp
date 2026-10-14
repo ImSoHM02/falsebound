@@ -153,9 +153,9 @@ void fn_800DD1F0(void)
                 s->pitch = s->pitch_target;
                 fn_800DB604(0x180000, i, 0, s->pitch_flags & SND_VF_VOL_MASK);
             }
-            u32 x = s->pitch << 16;
-            hi = x / 2097152000;
-            lo = x / 32000;
+            u32 ratio = ((u32)s->pitch << 16) / 32000;
+            hi = ratio >> 16;
+            lo = ratio;
             for (j = 0; j < 2; j++) {
                 int vi = s->voice[j];
                 if (vi != -1) {
