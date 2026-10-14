@@ -30,6 +30,7 @@
 #define PTH_INIT fx_path2_init
 #define PTH_DUAL fx_dual128_init_p8
 #define PTH_UPDATE fx_path2_update
+#define PTH_T_ORB 0
 #define PTH_T_PATH 0x46
 #define PTH_T_ORBEND 0x78
 #define PTH_T_MOVE 0x50

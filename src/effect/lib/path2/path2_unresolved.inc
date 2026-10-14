@@ -1,6 +1,6 @@
 /*
  * Parameters of the second kind of path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path init body),
- * PTH_DUAL (its orb ring init), PTH_UPDATE (its path update body), PTH_T_PATH the first frame of the path update, PTH_T_ORBEND
+ * PTH_DUAL (its orb ring init), PTH_UPDATE (its path update body), PTH_T_ORB the first frame of the orb rings, PTH_T_PATH the first frame of the path update, PTH_T_ORBEND
  * the frame at which the orbs are told to stop, PTH_T_MOVE and PTH_T_MOVE2 the frames at which the end of the path and then
  * its tail start to move, PTH_T_S1 and PTH_T_S2 the frames at which the stage is pushed on to 0xFFFE and 0xFFFF.
  */
@@ -49,7 +49,7 @@ s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && o->mode < 0x10000) {
+    if (ctl->frame >= PTH_T_ORB && o->mode < 0x10000) {
         fx_orbs_step((FxOrbView*)ctl, cmd, o);
     }
     if (ctl->frame >= PTH_T_PATH && w->stage < 0x10000) {

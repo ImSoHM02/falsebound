@@ -624,3 +624,5 @@ z037 fn_13_17CC fx_path2_draw_a path2/fx_path2_draw_a.inc
 z037 fn_13_1C80 fx_path2_place_bc path2/fx_path2_place_bc.inc
 z037 fn_13_21BC fx_path2_draw_bc path2/fx_path2_draw_bc.inc
 z037 fn_13_E40 fx_path2_update path2/fx_path2_update.inc
+z048 fn_17_83C fx_path2_init_p1 path2/fx_path2_init_p1.inc
+z048 fn_17_E34 fx_path2_update path2/fx_path2_update.inc
