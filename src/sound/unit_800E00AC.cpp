@@ -221,21 +221,17 @@ int fn_800E10BC(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u1
 int fn_800E0F68(int group, u8 slot)
 {
     int en;
-    int ok;
-    u16 vol;
     SndState* sd;
     int s;
-    int a;
-    int v;
+    int ok;
 
     en = OSDisableInterrupts();
     sd = g_sd;
     s = slot;
-    a = (sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
-    v = fn_800E16C0(sd->group[group].fade[1].cur);
-    v = v * a / 1024;
-    vol = v;
-    ok = fn_800E10BC(group, s, 0x10220000, 0, 0, vol, 0xFFFF, 0xFFFF);
+    ok = fn_800E10BC(group, s, 0x10220000, 0, 0,
+                     (sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024 *
+                         fn_800E16C0(sd->group[group].fade[1].cur) / 1024,
+                     0xFFFF, 0xFFFF);
     OSRestoreInterrupts(en);
     return ok;
 }
@@ -244,21 +240,17 @@ int fn_800E0F68(int group, u8 slot)
 int fn_800E0E14(int group, u8 slot)
 {
     int en;
-    int ok;
-    u16 vol;
     SndState* sd;
     int s;
-    int a;
-    int v;
+    int ok;
 
     en = OSDisableInterrupts();
     sd = g_sd;
     s = slot;
-    a = (sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
-    v = fn_800E16C0(sd->group[group].fade[1].cur);
-    v = v * a / 1024;
-    vol = v;
-    ok = fn_800E10BC(group, s, 0x10210000, 0, 0, vol, 0xFFFF, 0xFFFF);
+    ok = fn_800E10BC(group, s, 0x10210000, 0, 0,
+                     (sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024 *
+                         fn_800E16C0(sd->group[group].fade[1].cur) / 1024,
+                     0xFFFF, 0xFFFF);
     OSRestoreInterrupts(en);
     return ok;
 }
