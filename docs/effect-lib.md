@@ -1482,3 +1482,17 @@ The natural hints, and what a hand search added (difflib-aligned differing words
 * Still open: `fx_scrband_draw` (inlined-helper copy of `s`; variants with an `sp` copy or a `first` constant change nothing), `fx_rite_h_draw` (5 words, `ot`/`k` registers, not retried), `fx_orbs64_draw_b` (72 words, size differs).
 
 Effect: exact instances in the report 1248 -> 1258 (10 more; fuzzy of 20 bodies rose, 0 dropped), 109 `equiv_check` WARNs unchanged. Lever to try first on any other draw with a `q.color.r/g/b/a = w->x[..]` block followed by index arithmetic: u8 locals + hoist the arithmetic above them. Scripts (in `build/blockers/` of this lane's checkout, with `vr.py`/`fsc.py` from `rollout/`): `v_halo.py`, `gen_orbs*.py`, `gen_spr.py`, `v_wt.py`, `v_scr.py`, `v_o64*.py`, `ptrfix.py`, `orbs_copies.py`, `spr_copies.py`, `wt_r1.py`.
+
+## `fx_sqrtf` and the intrinsic `__frsqrte` (2026-10-14, found on a 64-bit host)
+
+`fx_sqrtf` (`fxlib.h`) is the refined `sqrtf` the original inlines everywhere an effect takes a length: `frsqrte` and three Newton steps. `__frsqrte` is a CodeWarrior intrinsic (the instruction), so the
+decomp never declared it in the effect library (`src/game/math.c` and `MetroTRK/intrinsics.h` declare it by hand); CodeWarrior accepts the call and emits `frsqrte`. A host compiler has no such function in scope, assumes `int __frsqrte()`, reads the
+result from the wrong place and `fx_sqrtf` returned infinity. Every length taken through it was infinite, which made the aim of an effect level (`atan2(inf, dy)` is exactly pi/2) and its splines NaN
+(`fx_spline3` normalises by it). `fxlib.h` now carries `extern f64 __frsqrte(f64 x);`. The 486 GameCube objects (233 modules included) are byte-identical with and without the declaration, `ninja` prints `233 files OK` and `main.dol: OK`, the
+objdiff report is unchanged.
+
+* 109 of the 126 modules that are complete in C instantiate `fx_sqrtf` (the others inline none of its callers): the funnel (`fx_fn_update`: b000, b162, b163, b172, b173, b181, b182), the beam steps (`fx_beam_step` b008 b133-b135 b156; `fx_beams_step`/`fx_beams2_step`:
+  about 60 modules), wave (`fx_wave_update`), swirl, scrmesh, streams, rib and rite updates, the tails (`fx_tails_step`, `fx_tails2_step`, `fx_tailgen_step`), `fx_motes256_step`, `fx_tubes_step`, `fx_prisms_step`, `fx_cones_step`, `fx_spline3`, and the module bodies
+  b041 b053 b059 b076 b090 b103 b104 b108 b109 b112 b131 b138 b144 b145 b148 b167-b169 b176 z098 that take a length themselves.
+* A scan of all 126 module sources for undeclared functions (clang `-Wimplicit-function-declaration` over every wrapper) found no other: `__frsqrte` was the only one. `src/game` and `src/sysdolphin` have none either (`compile_survey.py --warn implicit-function-declaration`).
+* A host build refuses a call to an undeclared function in a module source, so a new body that calls an intrinsic or a game function without a prototype is rejected at once.
