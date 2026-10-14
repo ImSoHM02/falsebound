@@ -133,3 +133,40 @@ chain 2's (log, base score, last status line, three best outputs). `skip_current
 Chain 3 (started 2026-10-14 09:12 WSL time, 120 min per run at `-j2`, base score in brackets, ascending): `b046_fx_rite_h_draw` (30), `b032_fx_scrband_draw` (140),
 `b008_fx_halo33_draw` (260), `b018_fx_wave_table_draw` (360), `b001_fx_orbs_draw_a` (975), `b012_fx_sprites64_draw` (1185). One module instance per body; a
 result applies to the shared `.inc` and so to every instance.
+
+## Output filter (`tools/permuter_filter.py`, 2026-10-15)
+
+Policy (user decision 2026-10-14): the permuter is a free overnight job; a worker reviews a chain only when something survives this filter.
+
+```
+python tools/permuter_filter.py <run dir>... [--all] [--limit N]
+python tools/permuter_filter.py --selftest
+```
+
+Plain Python 3, reads the run dirs only. A permuter output dir has `source.c` (the function plus the preamble up to it, printed by the permuter) and `diff.txt`
+(printed base -> output, whole-file hunks). The filter reverse-applies `diff.txt` onto `source.c` to rebuild the printed base function (a hunk that is not in
+`source.c` edited a prototype or struct outside the function: rule `OUTSIDE`), tokenizes both functions and compares them. Per dir it prints base score, best score,
+outputs, CLEAN, and CLEAN-and-better (score below the base), then the short diff of each distinct CLEAN-and-better output (`--all` lists every output with its rules).
+
+| Rule | Rejects an output that |
+|---|---|
+| `VOLATILE` | adds `volatile` (also in a prototype outside the function) |
+| `EMPTY` | adds an empty block, an empty `if`/`for`/`while` body, a lone `;` |
+| `SELFASSIGN` | adds `x = x;` |
+| `CAST` | adds a cast to an integer type |
+| `NEWIDX` | uses a new local inside an array index (`w->c2[new_var]`) |
+| `IDXASSIGN` | assigns inside an index (`a[t = i]`) |
+| `UNINIT` | reads a local (new, or one that lost its initialiser) before its first write, by textual order |
+| `GOTO`, `COMMA` | adds `goto` or a comma expression |
+| `NEWCALL` | calls a function the base body does not call (the invented `inline_fn` helpers) |
+| `OUTSIDE` | edits a line outside the function |
+| `MASK` | adds `& 0xFF/0xFFFF/0xFFFFFFFF/0xFFFFFFFFFFFFFFFF`: a no-op mask. Rejected, but the detail is a hint: the compiler saw a width or signedness change (try an unsigned or narrower type) |
+| `SEMANTIC` | changes the multiset of literal values or operators (moves and swapped comparisons are fine; `!x` against `x == 0` too). Misses: a variable replaced by another, and constant folding (`0x6580` as `3248 * 8` is flagged though equal) |
+| `ODDLIT` | changes a literal's type (`0.5f` to `0.5`) |
+
+CLEAN is not "correct": it means no junk pattern. Notes printed under a CLEAN output: `extra write to existing local x` (a reused local; check the value is not read afterwards,
+as in `fx_swirl_c_draw` output 235-2, where `kk = ...` changes the later `jj + kk`). Test it by hand with the unit's flags; the usual gates apply.
+
+Calibration on chain 3 (2026-10-14, 186 outputs in six dirs): 19 CLEAN, 17 CLEAN-and-better; the human review had found one natural permuter hint (`fx_halo33_draw`: named pointer
+`Vec* vp = &vpx.pos;` before the guarding `if`); the filter's best survivor there is exactly that (`output-200-1`), plus the `first = 0;` move in `fx_wave_table_draw` and the
+`u8` local loads in `fx_sprites64_draw`/`fx_orbs_draw_a`, which the review also used. Everything else the review called junk is rejected.
