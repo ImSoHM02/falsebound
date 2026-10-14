@@ -29,7 +29,7 @@
 /* @text 0x4120 fn_34_4120 (size 0x358) */
 #include "effect/lib/orb64/fx_orbs64_place_a_r1.inc" /* @text 0x4478 */
 #include "effect/lib/funnel/fx_swarm40_draw_r2.inc" /* @text 0x4724 */
-/* @text 0x4C38 fn_34_4C38 (size 0x260) */
+#include "effect/lib/orb64/fx_orbs64_place_b_r1.inc" /* @text 0x4C38 */
 #include "effect/lib/funnel/fx_swarm128f_draw_t1.inc" /* @text 0x4E98 */
 /* @text 0x52C4 fn_34_52C4 (size 0x414) */
 /* @text 0x56D8 fn_34_56D8 (size 0x2F0) */
