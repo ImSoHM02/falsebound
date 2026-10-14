@@ -595,7 +595,7 @@ skips it from movie frame 240. One video frame is decoded per 30 Hz tick, not at
 6-slot audio ring holds unplayed samples. A detached thread (priority 9) opens the file and DVD callbacks prefetch up to 20
 frames. The picture is a quad from Y/U/V planes (4:2:0, `GX_TF_I8`) through a four-stage TEV. The audio is mixed into the sound
 driver's DMA buffers by the AI callback (every 5 ms). Scene 10 is a viewer for the same table. `fka_trial.thp` is on the disc, named
-by nothing.
+by nothing. It is a 2 min 8 s English promotional trailer (640x480, about 30 fps, stereo ADPCM, 3,840 frames): Konami and KCEJ logos, the story pitch ("Yugi & friends are lured into a virtual reality experiment & trapped in an imaginary world field with monsters"), "It's up to you", "Escape from alternate reality", "A wildly expansive field and monsters so realistic", "The best VFX", "Combo attack", anime portraits of Kaiba, Yugi, Joey and Marik, and the title logo. Several gameplay shots still show Japanese interface text (katakana skill names and button labels), so it was cut from Japanese-version footage, probably for kiosks or a demo disc; the shipped game never plays it (the title would stop it at frame 880 anyway).
 
 Details: [thp.h](../include/game/thp.h); the file format is in 5.3.
 
@@ -1150,7 +1150,7 @@ These are things the code and the disc do not tell us yet.
 5. What reads `MAPnnnW.DAT` (103 vectors, identical in all 26 files). No decompiled function does; a REL effect module may.
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
 7. `debug_var` slots other than 3 (arena), 5 (hub), 6 (map stage), 7 (time of day / start hour; value 3 = hour 12 plus map mode `0x3E7`) and 11 (overlay level); `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
-8. Whether scene 0 and the debug menu are reachable at all, and whether `fka_trial.thp` / `opening.bnr` are used by anything outside `main.dol`.
+8. Whether scene 0 and the debug menu are reachable at all, (`fka_trial.thp` is a promotional trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
 9. The exact conditions of the computer player's rules 4 (`fn_800BB4EC`, `fn_800BB354`, `fn_800BB2BC`, `fn_800BB224`) and the fleeing formula's constants.
 10. Why `BATTLE19` and `LOCAL27-29` exist as empty files, and what the three `BlankStageDef` records are for.
 
