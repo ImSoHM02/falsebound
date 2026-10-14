@@ -57,7 +57,8 @@ typedef struct B143Work {
     /* 0x32BC */ u8 noise[256];
 } B143Work;
 
-s32 _unresolved(B143Work* w, s32 cmd)
+/* The work area comes in as a byte pointer that is reused as the noise cursor (as in b059). */
+s32 _unresolved(u8* np, s32 cmd)
 {
     static GXColor c_blur = { 0x60, 0x60, 0xA0, 0x28 };
     static GXColor c_beam1a = { 0x80, 0x80, 0x00, 0x00 };
@@ -73,7 +74,6 @@ s32 _unresolved(B143Work* w, s32 cmd)
     static GXColor c_beam2b = { 0x80, 0x80, 0x80, 0x30 };
     static GXColor c_disc2a = { 0x00, 0x00, 0x80, 0x00 };
     static GXColor c_disc2b = { 0x90, 0x90, 0x90, 0x50 };
-    GfxOT* ot;
     Vec rv;
     Vec v;
     FxLoop* lp;
@@ -82,14 +82,16 @@ s32 _unresolved(B143Work* w, s32 cmd)
     s32 j;
     s32 slot;
     s32 fr;
-    u8* np;
+    B143Work* w;
+    GfxOT* ot;
 
+    w = (B143Work*)np;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B143Work));
+        memset(np, 0, sizeof(B143Work));
         w->target = fn_800A8684();
         w->source = fn_800A86A4();
         fn_800AD120(w->target, &rv);
@@ -225,14 +227,13 @@ s32 _unresolved(B143Work* w, s32 cmd)
     if (w->frame >= 0x5B && w->frame < 0x66 && (w->frame & 1)) {
         w->blur[0].count--;
     }
-    for (i = 0; i < 0x20; i++) {
-        cn = &w->cones[i];
+    for (j = 0; j < 0x20; j++) {
+        cn = &w->cones[j];
         if (cn->life == 8) {
-            for (j = 0; j < 2; j++) {
+            for (i = 0; i < 2; i++) {
                 slot = fx_find_free_debris(w->debris, 0x50);
                 if (slot >= 0) {
-                    w->debris[slot].life_max = 0x16;
-                    w->debris[slot].life = 0x16;
+                    w->debris[slot].life = w->debris[slot].life_max = 0x16;
                     w->debris[slot].delay = 0;
                     w->debris[slot].flags = rand() & 0x30;
                     w->debris[slot].tex = w->tex[4];
@@ -243,9 +244,9 @@ s32 _unresolved(B143Work* w, s32 cmd)
                     w->debris[slot].dsize = 0.7f;
                     w->debris[slot].accel = 0.0f;
                     w->debris[slot].pos = cn->pos;
-                    w->debris[j].vel.x = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
-                    w->debris[j].vel.y = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
-                    w->debris[j].vel.z = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
+                    w->debris[i].vel.x = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
+                    w->debris[i].vel.y = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
+                    w->debris[i].vel.z = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
                 }
             }
             slot = fx_find_free_beam(w->beams, 0x22);
