@@ -1276,3 +1276,17 @@ only fits that way). Kept under `#ifndef TARGET_PC` with a real `Vec c[4]` on PC
 [--keep=|--apply=]` (text variants; the source file must have LF line endings), `permlines.py`, `hc.py` (declaration hill climb over N
 lines), `modscore.py MODULE`, `rankmods.py [report]`, `fuzzcmp.py OLD NEW` (fuzzy rose/dropped), `prepmod.py MODULE` (adds both pragmas),
 `flip.py MODULE` (config.yml `ldscript_template`), `relexp.py` (REL byte compare), `sync167.py` (b167 -> b168/b169).
+
+## `fx_sqrtf` and the intrinsic `__frsqrte` (2026-10-14, found on a 64-bit host)
+
+`fx_sqrtf` (`fxlib.h`) is the refined `sqrtf` the original inlines everywhere an effect takes a length: `frsqrte` and three Newton steps. `__frsqrte` is a CodeWarrior intrinsic (the instruction), so the
+decomp never declared it in the effect library (`src/game/math.c` and `MetroTRK/intrinsics.h` declare it by hand); CodeWarrior accepts the call and emits `frsqrte`. A host compiler has no such function in scope, assumes `int __frsqrte()`, reads the
+result from the wrong place and `fx_sqrtf` returned infinity. Every length taken through it was infinite, which made the aim of an effect level (`atan2(inf, dy)` is exactly pi/2) and its splines NaN
+(`fx_spline3` normalises by it). `fxlib.h` now carries `extern f64 __frsqrte(f64 x);`. The 486 GameCube objects (233 modules included) are byte-identical with and without the declaration, `ninja` prints `233 files OK` and `main.dol: OK`, the
+objdiff report is unchanged.
+
+* 109 of the 126 modules that are complete in C instantiate `fx_sqrtf` (the others inline none of its callers): the funnel (`fx_fn_update`: b000, b162, b163, b172, b173, b181, b182), the beam steps (`fx_beam_step` b008 b133-b135 b156; `fx_beams_step`/`fx_beams2_step`:
+  about 60 modules), wave (`fx_wave_update`), swirl, scrmesh, streams, rib and rite updates, the tails (`fx_tails_step`, `fx_tails2_step`, `fx_tailgen_step`), `fx_motes256_step`, `fx_tubes_step`, `fx_prisms_step`, `fx_cones_step`, `fx_spline3`, and the module bodies
+  b041 b053 b059 b076 b090 b103 b104 b108 b109 b112 b131 b138 b144 b145 b148 b167-b169 b176 z098 that take a length themselves.
+* A scan of all 126 module sources for undeclared functions (clang `-Wimplicit-function-declaration` over every wrapper) found no other: `__frsqrte` was the only one. `src/game` and `src/sysdolphin` have none either (`compile_survey.py --warn implicit-function-declaration`).
+* A host build refuses a call to an undeclared function in a module source, so a new body that calls an intrinsic or a game function without a prototype is rejected at once.

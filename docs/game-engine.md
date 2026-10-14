@@ -555,6 +555,13 @@ to start the end, and 0x10000 when everything has stopped, which sets `done`): a
 that. Rings of orbs and streams use a progress per element of `-i * 0x4000 / n` at the start, so the elements follow each other, and an angle built from the lap count for a different shape on every lap. The big beam effects
 (b099, b100, b008 and their families) put a scratch area of up to 0x7F0C bytes on the stack (two `stwu` for a frame over 32 KB) and call a dozen place and draw bodies on it.
 
+**Aim.** An effect that goes from one monster to another (the funnel of b000, b172 and b173 (Blue-Eyes White Dragon's basic attack), b162, b163, b181, b182; the beam, wave, swirl, scrmesh, streams, rib and rite families; the tails and the beam steps of about 60 other modules)
+takes the two attachment points `src` and `dst` (`fn_800ACE40` for joint 0 of each target) and aims with two angles in units of 32768 = pi: the pitch `rx = atan2(sqrt(dx*dx + dz*dz), dy)` (from +Y down to the line) and the heading `ry = atan2(dx, dz)`,
+where `atan2(y, 0)` is answered as +-pi/2 (`fn_800A2B58`, the helper `fx_atan2`). `fn_800A27F8` turns them into the matrix `T * Ry * Rx * S` (the effect's local +Y axis lies along the line), which is concatenated behind the camera's view matrix. What
+the effect draws through that matrix (in the funnel: the mesh band and the two ring fans) follows the line; what it places in world space (the funnel's guide line, the helices at the end points, the orbs and
+streams, which move relative to a point) is projected by the camera's view directly. The square root is the refined `frsqrte` (`fx_sqrtf`, the code of `sqrtf` in `math.h`); `__frsqrte` is a compiler intrinsic, and `fxlib.h` declares it
+(`double __frsqrte(double)`, as `math.c` does) so that a host compiler passes the argument and takes the result correctly. The same root is the length that normalises the direction of `fx_spline3` and the hull of `fx_cones_step`.
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
