@@ -626,3 +626,7 @@ b149 fn_145_7C8 fx_fnfl_init funnel/fx_fnfl_init.inc
 b149 fn_145_197C fx_fnfl_update funnel/fx_fnfl_update.inc
 b149 fn_145_2744 fx_fnfl_rings_draw funnel/fx_fnfl_rings_draw.inc
 b130 fn_132_7E8 fx_fnfl_init_b funnel/fx_fnfl_init_b.inc
+b015 fn_65_9A4 fx_motes256_init_p2 init/fx_motes256_init_p2.inc
+b015 fn_65_450 fx_gi24_init gi24/fx_gi24_init.inc
+b015 fn_65_BC0 fx_gi24_update gi24/fx_gi24_update.inc
+b015 fn_65_1060 fx_gi24_place gi24/fx_gi24_place.inc
