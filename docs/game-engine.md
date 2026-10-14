@@ -968,7 +968,13 @@ assigns them after the declarations).
 
 Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
 `x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
-match with the division form. A named temporary for one factor of a product swaps the operand order.
+match with the division form. A named temporary for one factor of a product swaps the operand order. In particular a product of a
+call result and a variable compiles with the variable first (`mullw rD,x,r3`) whichever way it is written, under every GC version;
+the original's call-first form (`mullw rD,r3,x`, all the sound driver's volume products `fn_800E16C0(vol) * a / 1024`) means the
+source kept the call result in its own variable first (`v = fn_800E16C0(...); v = v * a / 1024;`).
+
+Loops over a table inside a struct are written as explicit pointer walks in the original (`ap = adef->place; for (i = 0; i < 0x14;
+i++, ap++)`), even where an index would do, and the scene loader `fn_8009B7FC` uses a separate pointer per `switch` case.
 
 Literal pools: `.rodata` holds strings (`-str reuse,readonly`) interleaved with float literals in first-use order. Local aggregate
 templates are created at parse time (reverse function order under `deferred`). A function that references three or more objects of

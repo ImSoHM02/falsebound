@@ -227,30 +227,32 @@ s32 fn_8009BC54(s32 slot, s32 model_id)
 s32 fn_8009B7FC(s32 category, s32 index, s32 force)
 {
     char name[0x80];
-    const ArenaDef* adef;
-    const StageDef* sdef;
-    const ModelPlacement* p;
-    ModelSlot* m;
     s32 i;
-    s32 slot;
     s32 prev;
+    const ArenaDef* adef;
+    const ModelPlacement* ap;
+    const StageDef* sdef;
+    const ModelPlacement* sp;
+    ModelSlot* m;
+    s32 slot;
 
     switch (category) {
     case 0:
         adef = fn_800A592C(index);
         if (adef != NULL) {
-            p = adef->place;
+            ap = adef->place;
             if (force == 0) {
-                for (i = 0; i < 0x14; i++, p++) {
-                    if (p->model_id != fn_8009A29C(i + 0x14)) {
+                for (i = 0; i < 0x14; i++, ap++) {
+                    if (ap->model_id != fn_8009A29C(i + 0x14)) {
                         force = 1;
                         break;
                     }
                 }
             }
             if (force != 0) {
-                for (i = 0; i < 0x14; i++) {
-                    fn_8009BC54(i + 0x14, adef->place[i].model_id);
+                ap = adef->place;
+                for (i = 0; i < 0x14; i++, ap++) {
+                    fn_8009BC54(i + 0x14, ap->model_id);
                 }
                 snprintf(name, sizeof(name), "Model/BATTLE%02d.MRG", index);
                 prev = fn_80092404(1);
@@ -276,18 +278,19 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
     case 1:
         sdef = fn_800A5900(index);
         if (sdef != NULL) {
-            p = sdef->place;
+            sp = sdef->place;
             if (force == 0) {
-                for (i = 0; i < 0x14; i++, p++) {
-                    if (p->model_id != fn_8009A29C(i + 0x14)) {
+                for (i = 0; i < 0x14; i++, sp++) {
+                    if (sp->model_id != fn_8009A29C(i + 0x14)) {
                         force = 1;
                         break;
                     }
                 }
             }
             if (force != 0) {
-                for (i = 0; i < 0x14; i++) {
-                    fn_8009BC54(i + 0x14, sdef->place[i].model_id);
+                sp = sdef->place;
+                for (i = 0; i < 0x14; i++, sp++) {
+                    fn_8009BC54(i + 0x14, sp->model_id);
                 }
                 snprintf(name, sizeof(name), "Model/LOCAL%02d.MRG", index);
                 prev = fn_80092404(1);
