@@ -16,13 +16,11 @@ void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u3
 
     if (rq->pending == 0 && st->key == key) {
         if (kind & 0x40000000) {
-            char* q = (char*)st;
             for (j = 0; j < 3; j++) {
-                if (((SndStream*)q)->fade[0].cmd & 0x2000) {
+                if (st->fade[j].cmd & 0x2000) {
                     fn_800DE6C8(mask, j, a18, a1C, 0x1000, 1);
                     found = 1;
                 }
-                q += 0x1C;
             }
             if (found == 0) {
                 if (delay != 0) {
