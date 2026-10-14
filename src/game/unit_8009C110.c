@@ -417,9 +417,9 @@ void fn_8009E4CC(void)
                 fn_800CA714(0x9006);
             }
         } else if (repeat & 0x300000) {
-            base = s->debug_base[id];
             digits = s->debug_digits[id];
             cur = s->debug_var[id];
+            base = s->debug_base[id];
             mul = 1;
             n = digits - s->debug_digit_sel;
             while (--n != 0) {
