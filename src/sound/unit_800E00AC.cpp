@@ -220,15 +220,22 @@ int fn_800E10BC(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u1
 // 0x800E0F68: play sound `slot` of group `group` as a one-shot (volume class A)
 int fn_800E0F68(int group, u8 slot)
 {
-    int en = OSDisableInterrupts();
-    SndState* sd = g_sd;
-    int a;
+    int en;
     int ok;
     u16 vol;
+    SndState* sd;
+    int s;
+    int a;
+    int v;
 
+    en = OSDisableInterrupts();
+    sd = g_sd;
+    s = slot;
     a = (sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
-    vol = fn_800E16C0(sd->group[group].fade[1].cur) * a / 1024;
-    ok = fn_800E10BC(group, slot, 0x10220000, 0, 0, vol, 0xFFFF, 0xFFFF);
+    v = fn_800E16C0(sd->group[group].fade[1].cur);
+    v = v * a / 1024;
+    vol = v;
+    ok = fn_800E10BC(group, s, 0x10220000, 0, 0, vol, 0xFFFF, 0xFFFF);
     OSRestoreInterrupts(en);
     return ok;
 }
@@ -236,18 +243,27 @@ int fn_800E0F68(int group, u8 slot)
 // 0x800E0E14: play sound `slot` of group `group` (volume class B)
 int fn_800E0E14(int group, u8 slot)
 {
-    int en = OSDisableInterrupts();
-    SndState* sd = g_sd;
-    int a;
+    int en;
     int ok;
     u16 vol;
+    SndState* sd;
+    int s;
+    int a;
+    int v;
 
+    en = OSDisableInterrupts();
+    sd = g_sd;
+    s = slot;
     a = (sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
-    vol = fn_800E16C0(sd->group[group].fade[1].cur) * a / 1024;
-    ok = fn_800E10BC(group, slot, 0x10210000, 0, 0, vol, 0xFFFF, 0xFFFF);
+    v = fn_800E16C0(sd->group[group].fade[1].cur);
+    v = v * a / 1024;
+    vol = v;
+    ok = fn_800E10BC(group, s, 0x10210000, 0, 0, vol, 0xFFFF, 0xFFFF);
     OSRestoreInterrupts(en);
     return ok;
-}// Fade command for one voice (inlined into fn_800E0C4C; a static helper in the original too): clamp the target volume and
+}
+
+// Fade command for one voice (inlined into fn_800E0C4C; a static helper in the original too): clamp the target volume and
 // the time, set up the ramp and finish it at once when it needs no steps
 static int snd_voice_fade(SndVoice* v, int time, int volume, int cmd)
 {
