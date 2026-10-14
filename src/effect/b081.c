@@ -83,7 +83,6 @@ s32 _unresolved(B081Work* w, s32 cmd)
     f32 dz;
     s32 i;
     s32 j;
-    s32 k;
     s32 r;
     s32 tick;
     s32 slot;

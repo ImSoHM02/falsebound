@@ -83,12 +83,10 @@ s32 _unresolved(B080Work* w, s32 cmd)
     f32 dz;
     s32 i;
     s32 j;
-    s32 k;
     s32 n;
     s32 r;
     s32 tick;
     s32 slot;
-    u8 dly;
     u8* np;
 
     ot = fn_800A1998();
@@ -150,7 +148,7 @@ s32 _unresolved(B080Work* w, s32 cmd)
         w->beam.c0 = c_beam0;
         w->beam.c1 = c_beam1;
         w->beam.nseg = 0x3C;
-        w->beam.seed = (u8)(rand() >> 4);
+        w->beam.seed = (rand() >> 4) & 0xFF;
         w->beam.table = w->noise;
         w->beam.scale = 2.79999995f;
         w->beam.half = 1.0f;
@@ -181,13 +179,12 @@ s32 _unresolved(B080Work* w, s32 cmd)
             w->discs[slot].dradius = 0.0f;
             w->discs[slot].pos = v;
         }
-        dly = 0;
-        for (j = 0; j < 4; j++) {
+        for (i = 0; i < 4; i++) {
             slot = fx_find_free_tail(w->tails, 4);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x1C;
                 w->tails[slot].life = 0x1C;
-                w->tails[slot].delay = dly;
+                w->tails[slot].delay = i;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex1;
                 w->tails[slot].variant = 0;
@@ -202,9 +199,8 @@ s32 _unresolved(B080Work* w, s32 cmd)
                 w->tails[slot].color_b = c_tail_b;
                 w->tails[slot].pos = v;
             }
-            dly++;
         }
-        for (k = 0; k < 100; k++) {
+        for (i = 0; i < 100; i++) {
             slot = fx_find_free_debris(w->debris, 180);
             if (slot >= 0) {
                 u8 ddly;
@@ -253,7 +249,7 @@ s32 _unresolved(B080Work* w, s32 cmd)
             } else {
                 n = 2;
             }
-            for (k = 0; k < n; k++) {
+            for (i = 0; i < n; i++) {
                 slot = fx_find_free_debris(w->debris, 180);
                 if (slot >= 0) {
                     u8 lf;
