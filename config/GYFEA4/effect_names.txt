@@ -617,3 +617,4 @@ b096 fn_107_17C0 fx_mb_update mb/fx_mb_update.inc
 b096 fn_107_204C fx_mb_place mb/fx_mb_place.inc
 b096 fn_107_22C4 fx_mb_draw mb/fx_mb_draw.inc
 b151 fn_147_E64 fx_flare_init_p2 flare/fx_flare_init_p2.inc
+b035 fn_85_121C fx_mb_init_p1 mb/fx_mb_init_p1.inc

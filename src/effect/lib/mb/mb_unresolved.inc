@@ -1,6 +1,6 @@
 /*
- * Parameters of the motes burst modules: MB_FLARE_INIT (the module's flare init body) and the frames MB_T_MC, MB_T_FL (the
- * third part's and the flares' fade-out), MB_T2, MB_T3, MB_T5, MB_T6, MB_TB (stage pushes 2, 3, 5, 6 and 0xFFFF) and MB_TEND.
+ * Parameters of the motes burst modules: MB_FLARE_INIT (the module's flare init body) and the frames MB_T_FLRUN and MB_T_RUN (first frame of the flares' and the burst's update), MB_T_MC, MB_T_FL (the
+ * third part's and the flares' fade-out), MB_T1, MB_T2, MB_T3, MB_T5, MB_T6, MB_TB (stage pushes 1, 2, 3, 5, 6 and 0xFFFF) and MB_TEND.
  */
 /*
  * The effect function of the motes burst modules (b096, b151; a motes burst with ten flares, see fxmb.h and fxflare.h): the controller with the two end
@@ -34,7 +34,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     s32 p;
 
     if (cmd >= 0) {
-        ret = fx_mb_init(ctl, cmd, w);
+        ret = MB_INIT(ctl, cmd, w);
         if (ret == 0) {
             ret = MB_FLARE_INIT(ctl, cmd, fl);
         }
@@ -80,7 +80,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         fn_800ACE40(a, 1, &mc->p1);
         fn_800ACE40(a, 2, &mc->p2);
     }
-    if (ctl->frame >= 0 && fl->stage < 0x10000) {
+    if (ctl->frame >= MB_T_FLRUN && fl->stage < 0x10000) {
         fl->mask = a;
         fn_800A1998();
         sc.pos = ctl->src;
@@ -131,7 +131,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         }
         fl->frame = fl->frame + 1;
     }
-    if (ctl->frame >= 0 && w->stage < 0x10000) {
+    if (ctl->frame >= MB_T_RUN && w->stage < 0x10000) {
         fn_800ACE40(a, 1, &va);
         fn_800ACE40(a, 2, &vb[0]);
         PSVECAdd(&va, &vb[0], &ctl->src);
@@ -147,7 +147,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= MB_T_FL && fl->stage < 0xFFFF) {
         fl->stage = 0xFFFF;
     }
-    if (ctl->frame >= 0x14 && w->stage < 1) {
+    if (ctl->frame >= MB_T1 && w->stage < 1) {
         w->stage = 1;
     }
     if (ctl->frame >= MB_T2 && w->stage < 2) {

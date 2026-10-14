@@ -29,7 +29,11 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
+#define MB_INIT fx_mb_init
 #define MB_FLARE_INIT fx_flare_init_p1
+#define MB_T_FLRUN 0
+#define MB_T_RUN 0
+#define MB_T1 0x14
 #define MB_T_MC 0x78
 #define MB_T_FL 0x7D
 #define MB_T2 0x2D
