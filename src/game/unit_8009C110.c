@@ -376,10 +376,11 @@ void fn_8009E4CC(void)
         }
         s->debug_row = (old + wrap + dir) % wrap;
         if (s->debug_row != old) {
-            old = s->debug_row + s->debug_page * 0x14;
+            wrap = s->debug_page * 0x14;
+            old = s->debug_row + wrap;
             if (old >= 0x10) {
                 s->debug_row = 0;
-                old = s->debug_page * 0x14;
+                old = wrap;
             }
             id = debug_menu[old].id;
             if (s->debug_max[id] != 0 && s->debug_digit_sel >= s->debug_digits[id]) {
