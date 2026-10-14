@@ -868,13 +868,13 @@ int fn_800DDEF0(u32 mask)
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
             SndStream* s = &g_sd->stream[i];
-            AXVPB* vp = g_sd->voice[s->voice[0]].vpb;
-            vp->pb.state = 1;
-            vp->sync |= 4;
+            SndVoice* v = &g_sd->voice[s->voice[0]];
+            v->vpb->pb.state = 1;
+            v->vpb->sync |= 4;
             if (s->flags & 0x20000000) {
-                vp = g_sd->voice[s->voice[1]].vpb;
-                vp->pb.state = 1;
-                vp->sync |= 4;
+                v = &g_sd->voice[s->voice[1]];
+                v->vpb->pb.state = 1;
+                v->vpb->sync |= 4;
             }
         }
         mask >>= 1;
