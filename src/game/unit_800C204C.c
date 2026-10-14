@@ -294,10 +294,8 @@ void fn_800C9B08(void)
         }
     }
     if (m->unk1459_b6) {
-        int k;
-
-        for (k = 0; k < 5; k++) {
-            RankEntry* e = fn_800A4F74(k);
+        for (i = 0; i < 5; i++) {
+            RankEntry* e = fn_800A4F74(i);
 
             if (e != NULL) {
                 fn_8009005C(5, e->marshal_id, e->marshal_id);
