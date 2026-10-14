@@ -12,7 +12,7 @@
 /* @text 0x15C _unresolved (size 0x454) */
 #include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5B0 */
 /* @text 0x928 fn_19_928 (size 0x460) */
-/* @text 0xD88 fn_19_D88 (size 0x534) */
+#include "effect/lib/orb64/fx_orbs64_init_p1.inc" /* @text 0xD88 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x12BC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1550 */
 #include "effect/lib/funnel/fx_fnp_update.inc" /* @text 0x17B0 */
