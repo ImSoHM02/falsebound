@@ -2126,7 +2126,7 @@ void fn_800C5ED0(u8 alpha)
     }
 }
 
-void fn_800C5CC0(int x, int y, int row, int kind, int alpha)
+void fn_800C5CC0(int x, int y, int row, int kind, u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     u8 cells[0x100];
@@ -2148,13 +2148,13 @@ void fn_800C5CC0(int x, int y, int row, int kind, int alpha)
         spacing *= s;
     }
     if (kind == 10) {
-        fn_80091A30(alpha, 0x65, (f32) (x + 0x80), (f32) (y + row * 0x1C + 0x26));
+        fn_80091A30(alpha, 0x65, (f32) (x + 0x80), (f32) (y + 0x26 + row * 0x1C));
     } else {
         len = fn_800911B8(0x100, buf, 0x66);
         len += fn_80090D1C(0x100 - len, &buf[len], 1, "%2d", row + 1);
-        fn_800918E0(alpha, len, buf, (f32) (x + 0x80), (f32) (y + row * 0x1C + 0x28));
+        fn_800918E0(alpha, len, buf, (f32) (x + 0x80), (f32) (y + 0x28 + row * 0x1C));
     }
-    fn_800AC2A4(0, alpha, n, cells, (f32) (x + 0x104), (f32) (y + row * 0x1C + 0x28), sx, -1.0f, spacing);
+    fn_800AC2A4(0, alpha, n, cells, (f32) (x + 0x104), (f32) (y + 0x28 + row * 0x1C), sx, -1.0f, spacing);
 }
 
 void fn_800C5910(u8 alpha)

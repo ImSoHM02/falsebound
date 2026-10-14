@@ -347,7 +347,7 @@ int fn_800AC2F0(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w,
     return fn_800ABF40(flags, 0, color, fn_800ABBC4(flags, 0x100, cells, buf), cells, x, y, w, h, spacing);
 }
 
-void fn_800AC2A4(int flags, int alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
+void fn_800AC2A4(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;

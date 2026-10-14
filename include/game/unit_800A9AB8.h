@@ -146,7 +146,7 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...);
 /* 0x800ABF40: draws count font cells, right to left. */
 int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
 void fn_800AC26C(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
-void fn_800AC2A4(int flags, int alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
+void fn_800AC2A4(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
 int fn_800AC2F0(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
 int fn_800AC410(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
 
