@@ -21,6 +21,14 @@
 #include "effect/lib/swirl/fx_swirl_c_draw.inc" /* @text 0x2BE0 */
 #include "effect/lib/swirl/fx_swirl_a_place.inc" /* @text 0x2FDC */
 #include "effect/lib/swirl/fx_swirl_a_draw.inc" /* @text 0x3174 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3BC) */
@@ -34,6 +42,10 @@ typedef struct B116Work {
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxSwirlWork sw;
 } B116Work;
+
+/* Defined after _unresolved, in .init with it: declared here, after the .init pragma, because a static function
+ * stays in the section of its first declaration. */
+static s32 fx_swirl_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
 
 s32 _unresolved(B116Work* w, s32 cmd)
 {

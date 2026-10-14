@@ -41,6 +41,10 @@ typedef struct B118Work {
     /* 0x5DC */ FxSwirl2Work sw2;
 } B118Work;
 
+/* Defined after _unresolved, in .init with it: declared here, after the .init pragma, because a static function
+ * stays in the section of its first declaration. */
+static s32 fx_swirl_init_p3(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+
 s32 _unresolved(B118Work* w, s32 cmd)
 {
     /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
