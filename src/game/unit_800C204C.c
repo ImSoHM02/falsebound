@@ -2842,15 +2842,16 @@ void fn_800C3B70(int id, u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     ArmySlot a;
+    ArmySlotMonster* mon;
     s32 name;
-    s32 desc;
     Formation* f;
-    int i;
-    int y2;
-    ArmySlotMonster* mon = a.monster;
     ArmySlotMonster* p;
+    int y2;
+    s32 desc;
+    int i;
 
     f = fn_800A6A88(m->side, m->cur);
+    mon = a.monster;
 
     name = -1;
     desc = -1;
