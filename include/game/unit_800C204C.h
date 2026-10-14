@@ -148,12 +148,12 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
 void fn_800C48C8(int alpha);
 void fn_800C49FC(int alpha);
 void fn_800C4BF4(int alpha);
-void fn_800C4E98(int alpha);
+void fn_800C4E98(u8 alpha);
 void fn_800C33F8(int id, int x, int y, int w, int h, u32 color);
 void fn_800C36D8(int slot, int x, int y, int w, int h, u32 color);
 void fn_800C551C(u8 alpha, u8 gray);
 void fn_800C5910(u8 alpha);
-void fn_800C5CC0(int x, int y, int row, int kind, int alpha);
+void fn_800C5CC0(int x, int y, int row, int kind, u8 alpha);
 void fn_800C5ED0(u8 alpha);
 void fn_800C62EC(void);
 void fn_800C6714(void);
