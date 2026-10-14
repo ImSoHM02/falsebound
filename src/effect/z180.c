@@ -11,7 +11,7 @@
 
 #include "effect/lib/prim/fx_flash_step.inc" /* @text 0xC08 */
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0xE88 */
-/* @text 0x14E4 fn_170_14E4 (size 0x6F0) */
+#include "effect/lib/prim/fx_blur_step_n1.inc" /* @text 0x14E4 */
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1BD4 */
 /* @text 0x21F4 fn_170_21F4 (size 0x58C) */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x2780 */

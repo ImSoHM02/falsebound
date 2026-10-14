@@ -10,7 +10,7 @@
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x8C4 */
-/* @text 0xF20 fn_239_F20 (size 0x6F0) */
+#include "effect/lib/prim/fx_blur_step_n1.inc" /* @text 0xF20 */
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1610 */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x1C30 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

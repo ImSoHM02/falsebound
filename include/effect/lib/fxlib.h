@@ -1059,6 +1059,21 @@ typedef struct FxFlash {
     /* 0x0C */ GXColor color;
 } FxFlash; /* size 0x10 */
 
+/* The same with a world position (0x20 bytes), see src/effect/lib/prim/fx_blur_step_n1.inc. */
+typedef struct FxBlur2 {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x80: priority 0 */
+    /* 0x04 */ u8 count;
+    /* 0x05 */ u8 blend;
+    /* 0x06 */ u8 pad6[2];
+    /* 0x08 */ s32 handle; /* battle model mask */
+    /* 0x0C */ f32 step;
+    /* 0x10 */ GXColor color;
+    /* 0x14 */ Vec pos;
+} FxBlur2; /* size 0x20 */
+
 /*
  * Pool entry of the screen-glow effects (0x20 bytes), see src/effect/lib/prim/fx_screenglow_step.inc: four screen
  * quads that meet in the projected screen position of `pos`, colour 1 at that position and colour 2 elsewhere.
@@ -1770,6 +1785,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
 /* blur */
 static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
+static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count);
 
 /* screenglow */
 static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count);
