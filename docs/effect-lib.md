@@ -1207,7 +1207,7 @@ and `.text` order).
 
 ## Findings of the twelfth C run (2026-10-14)
 
-The run added the integer-division guard (part 1) and completed **b048 and b082** in C (128 of 233 modules; fuzzy: 43+ rose, 0 dropped against the start build; `equiv_check` WARNs unchanged at 113).
+The run added the integer-division guard (part 1) and completed **b048, b082, b096, b151 and b035** in C (131 of 233 modules; 940 instances match, 2,016 more have C, 1,041 have none; fuzzy: 75 rose, 0 dropped against the start build; `equiv_check` WARNs unchanged at 113).
 
 ### Part 1: division and remainder by a variable (`FX_DIV` / `FX_MOD`, `include/effect/lib/fxdiv.h`)
 
@@ -1272,3 +1272,29 @@ in a frame-shifted shuffled order, light fade, width shrink from stage 0xFFFF) a
 and branch offsets and **pool-anchor displacements masked**: the right score for modules whose `.rodata` is not complete; `fsc.py` counts the displacements),
 `vrun.py MOD FUNC FILE VDEF.py [--apply NAME] [-v NAME]` (text variants of a body scored with `mscore`), `dh2.py MOD FUNC FILE [--metric=m|dw]` (random
 hill climb of the declaration block). Scoring a module function needs `build/blockers/{fsc,reg,textorder}.py` (copy `rollout/` and `run11/`).
+
+### b096, b151, b035: the motes burst (`include/effect/lib/fxmb.h`, `src/effect/lib/mb/`)
+
+Three modules share a "motes burst": a beam between the targets with a shell of 16 rings x 33 points, a 64-mote orbit, a 128-mote swarm, a disc and bands (the
+older bodies `fx_band2b_place`, `fx_orbit64b_place_r3`, `fx_motes128e_place`, `fx_disc_draw_r1`, `fx_orbit64_draw_r2`, `fx_swarm128g_draw`), the ten flares of
+b048 (`fx_flare_draw`) and a third part (256 motes) that is initialised and then ignored. New bodies: `fx_mb_init` (`fn_107_918`; `fx_mb_init_p1` for b035 is
+the same body with three start values), `fx_mc_init` (`fn_107_6A8`, the third part, **exact** apart from the pool), `fx_mb_update` (`fn_107_17C0`, the swirl/funnel update skeleton:
+`fx_beam_aim`, the effect sits at the end point, `PSMTXCopy(full, w->view)`, then place/draw calls and the state machine; 13 masked words left, the 64-mote loop wants a
+counter next to its pointers), `fx_mb_place` (`fn_107_204C`, 5 masked words: the four 16 x 33 tables of the shell), `fx_mb_draw` (`fn_107_22C4`, **masked 0**: the
+projected origin is copied as a `Vec` (`pts[k] = tmp.pos`), not stored by component, and the view matrix is the work area's own `w->view`) and the
+`_unresolved` template `lib/mb/mb_unresolved.inc` (parameters `MB_INIT`, `MB_FLARE_INIT`, `MB_T_FLRUN`, `MB_T_RUN`, `MB_T1`, `MB_T_MC`, `MB_T_FL`, `MB_T2`, `MB_T3`, `MB_T5`,
+`MB_T6`, `MB_TB`, `MB_TEND`; 10 masked words, the same two as b048: `Vec vb[2]` and the 0x90-byte flare scratch). The start always reports success (the init results are
+ignored by the original after the third init). b035's flare init is expanded inside its `_unresolved` (a `static inline fx_flare_init_p3`). Pools: the literals of
+`fx_mb_init` come first (the third part's init after it), the flare family's stripped default start state (`fx_flare_init_dead.inc`, now `14, 10, -10, 5`) before the flare draw,
+and a second stand-in `fx_mb_dead.inc` (12, 1.4) after it; `.rodata` of all three modules is identical to the target.
+* **u32 versus s32 loop counters again** (`fx_mb_init`): the 64- and 128-mote progress loops need a `u32` counter and `(s32)(i * -16384) / n` (no entry guard); the alpha ramp
+  loop in the same function needs a **signed** counter (`cmpwi`, `srawi`/`addze`), so it is a different variable (`k`). The ten-bias loop of b035's inlined init compares `i == 0`.
+
+### Left for the next run
+
+* The funnel-and-flare family b149, b157, b130: `fn_145_197C` (0xB9C, x3), `fn_145_2744` (0x48C, x3), `fn_145_3B00` (0x3CC, x3), `fn_145_7C8` (0x7A8, b149/b157; b130 has its own
+  0x7B0), a flare init each (0x1E8) and an `_unresolved` each (0x5B0, 0x5B0, 0x5D0); `fx_flare_draw` and the stand-ins are ready. `fn_145_197C` follows a list of path points
+  (`unk60 < unk64`, table at +0x68) rather than `fx_fn_update`'s two end points.
+* The other `b` modules by missing bytes: b015 (five unique bodies), b122/b005/b016 (`fn_124_1870` etc. x5), b091/b093/b147 (x4/x3), b025/b026/b040 (x3).
+* Original-code division by a work-area value in functions without C: 103 `divw` (see "Part 1"); `FX_MOD`/`FX_DIV` on every one.
+* `fx_mb_update` loop counter (13 masked words), `fx_mb_init` (1), `_unresolved` templates (10): the same two register/stack leftovers as the flare.

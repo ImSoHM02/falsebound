@@ -1,7 +1,7 @@
 /*
  * Draws the shell of the motes burst (FxMbWork): 16 rings of 32 segments round the projected origin (`s->org`) as
- * textured quads. Ring 0 is a fan: 16 quads of two segments (the origin, the outer points i and i + 1 and i + 2 of the
- * inner edge...); ring r > 0 joins ring r - 1 and ring r, one quad per segment. The positions come from the tables
+ * textured quads. Ring 0 is a fan: 16 quads of two segments each (the origin and points i, i + 1, i + 2 of the ring);
+ * ring r > 0 joins ring r - 1 and ring r, one quad per segment. The positions come from the tables
  * of fx_mb_place (ta/tb: the polygon, tc/td: the texture window source through fx_quad_screen_uv), the vertex
  * alphas from the ramp (ring r: ramp[r] on the inner side and ramp[r + 1] on the outer).
  */
