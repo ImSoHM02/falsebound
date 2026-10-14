@@ -975,6 +975,11 @@ scope, and between one variable reused across `switch` cases or loops and separa
 matched sources keep those shapes (for example `fn_800A0C3C`, the prim drawer, declares most of its locals at function scope and
 assigns them after the declarations).
 
+Draw bodies that fill a vertex colour from byte fields and then compute an angle (`i % 3` through `mulhw`): the original loads all four colour
+bytes before storing any and computes the angle first. The source that gives this is four `u8` locals loaded in r, g, b, a order and stored
+after the loads, with the angle arithmetic written above them (`fx_orbs_draw_a`, `fx_sprites64_draw`). A pointer to a stack `Vec` that the
+original forms before a branch (`addi r5,r1,N` above the test) is a named pointer local assigned before the `if` (`fx_halo33_draw`).
+
 Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
 `x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
 match with the division form. A named temporary for one factor of a product swaps the operand order. In particular a product of a

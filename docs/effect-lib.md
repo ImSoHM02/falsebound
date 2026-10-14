@@ -1468,3 +1468,17 @@ to `*_JOINTS`, per-module fallback), `gsweep.py RULE FILES` (regex rewrite kept 
 worse), `ptsweep.py`, `modleft.py MODULE...` (non-exact functions per module), `order.py MODULE` (`.text` order, target vs ours),
 and the `cd*.py` variant files of the `fx_swirl_c_draw` attempts. They use the swirl lane's `var.py`/`fx.py`/`mscore.py` from
 `build/wt/` and `build/cw/sdk_tools`.
+
+## Permuter chain 3 review (2026-10-14)
+
+Outputs of the six draw bodies reviewed against the current sources (`build/cw/permuter_runs/b0*_*`, best 200 / 205 / 895; the other three found nothing).
+Most outputs were junk (`volatile int new_var`, empty `if (k) {}`, `(unsigned long)1` casts, `sc->alpha[new_var = i]`) and are not applied.
+The natural hints, and what a hand search added (difflib-aligned differing words, `fsc.py`):
+
+* `fx_halo33_draw` / `_r1`-`_r7` / `fx_wave_shape_draw` 26 -> 24: **`Vec* vp = &vpx.pos;` as a named pointer assigned before the `if`** that guards the projection call, then `fn_800A2768(..., vp, &depth)` (the permuter's `new_var = &vpx.pos`). The original computes `addi r5,r1,36` before the progress test. Not fixed: `ot`/`s` registers (r30/r31) and the in-place increment of `s` in the k loop (ours copies it). The original has no `m` loop at all (`li r0,0; cmpwi r0,0` is a constant-argument inline helper); a `static inline` helper is not inlined under `noauto` (tried again: a call, 82 words instead of 195).
+* `fx_wave_table_draw` (+ `_r1`) 27 -> 27: `first = 0;` before the call matches the original's `li r26,0` position (raw 192 -> 190); the register numbering stays (the inlined-helper copy of `s`). The permuter's score drop (360 -> 205) was register noise.
+* `fx_orbs_draw_a` (+ `_r1`-`_r4`) 20 -> 1 (the one word is a pool displacement: masked exact): **colour bytes loaded into four `u8` locals (`cr`, `cg`, `cb`, `ca`, loaded in that order, then stored r, g, b, a) and `a = (i * 0x1850 + (i % 3) * 0x850) + base;` hoisted above the loads.** The same two levers made `fx_sprites64_draw` (+ `_r1`, `_r2`) exact (19 -> 0): `seed`/`t` first, then the u8 loads and stores. So the "colour byte loads/stores" puzzle of the draws is: the original computes the angle (`mulhw` for `i % N`) first and loads all four bytes before the first store; u8 locals force the loads first, the hoist puts the angle before them.
+* `fx_orbs64_draw_a` 45 -> 27 (`u8` locals + `a` first for the first colour block; the `tq` block's `FX_DIV` operands are loaded in another order in the original; writing `tq.color.a` after the three `FX_DIV` lines helps by 3).
+* Still open: `fx_scrband_draw` (inlined-helper copy of `s`; variants with an `sp` copy or a `first` constant change nothing), `fx_rite_h_draw` (5 words, `ot`/`k` registers, not retried), `fx_orbs64_draw_b` (72 words, size differs).
+
+Effect: exact instances in the report 1248 -> 1258 (10 more; fuzzy of 20 bodies rose, 0 dropped), 109 `equiv_check` WARNs unchanged. Lever to try first on any other draw with a `q.color.r/g/b/a = w->x[..]` block followed by index arithmetic: u8 locals + hoist the arithmetic above them. Scripts (in `build/blockers/` of this lane's checkout, with `vr.py`/`fsc.py` from `rollout/`): `v_halo.py`, `gen_orbs*.py`, `gen_spr.py`, `v_wt.py`, `v_scr.py`, `v_o64*.py`, `ptrfix.py`, `orbs_copies.py`, `spr_copies.py`, `wt_r1.py`.

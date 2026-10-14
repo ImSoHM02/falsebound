@@ -39,6 +39,10 @@ static void fx_orbs_draw_a_r3(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar3* w, Fx
     s32 i;
     s32 base;
     s32 a;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     f32 su;
     f32 sz;
     f32 sv;
@@ -73,11 +77,15 @@ static void fx_orbs_draw_a_r3(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar3* w, Fx
     for (i = 0; i < 128; i++) {
         t = w->prog[i];
         if (t > 0 && t < 0x4000) {
-            q.color.r = w->color[0];
-            q.color.g = w->color[1];
-            q.color.b = w->color[2];
-            q.color.a = sc->alpha[i];
-            a = (i % 3) * 0x850 + base + i * 0x1850;
+            a = (i * 0x1850 + (i % 3) * 0x850) + base;
+            cr = w->color[0];
+            cg = w->color[1];
+            cb = w->color[2];
+            ca = sc->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             fn_800A2768(&sc->pos[i], view3d->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->scale[i];
