@@ -7,8 +7,7 @@ static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
 {
     FxQuadT q;
     Vec pts[4];
-    f32 depth;
-    GfxOT* ot;
+    f32 depth[2];
     s32 j;
     s32 k;
     s32 tsu;
@@ -20,6 +19,7 @@ static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
     s32 d;
     s32 e;
     s32 g;
+    GfxOT* ot;
 
     fr = w->frame;
     ot = fn_800A1998();
@@ -79,8 +79,8 @@ static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
             pts[1] = s->ring_u[j][k + 1];
             pts[2] = s->ring_u[j + 1][k + 1];
             pts[3] = s->ring_u[j + 1][k];
-            fn_800A2598(pts, host->view, &q.q.hdr, &depth);
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+            fn_800A2598(pts, host->view, &q.q.hdr, depth);
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             a = k * w->du - tsu;
             b = a + w->du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
@@ -91,7 +91,7 @@ static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
             q.q.v[2].uv.v = (f32)g / (f32)w->th;
             q.q.v[3].uv.u = (f32)a / (f32)w->tw;
             q.q.v[3].uv.v = (f32)g / (f32)w->th;
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
 }

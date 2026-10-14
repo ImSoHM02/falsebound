@@ -2,7 +2,7 @@
 /*
  * Draws the mesh of a funnel (fx_funnel_mesh placed the 9 x 9 grid) as 8 x 8 textured quads, scrolled with the
  * frame counter, coloured from colour 1 (row above) to colour 2; every quad is drawn twice, the second time with
- * the texture mirrored. The view matrix is the one kept in the work area (+0x14); the depth is pushed back by 10.
+ * the texture mirrored. The view matrix is the one kept in the work area (+0x14); the depth[0] is pushed back by 10.
  */
 typedef struct FxFnBandDrawWork_fxfnbanddrawn4 {
     /* 0x000 */ GameTexBuf* tex0;
@@ -24,10 +24,10 @@ static void fx_fnband_draw_n4(void* unused, FxFnBandDrawWork_fxfnbanddrawn4* w, 
 {
     FxQuadT q;
     Vec pts[4];
-    f32 depth;
-    GfxOT* ot;
+    f32 depth[2];
     s32 j;
     s32 k;
+    GfxOT* ot;
     s16 tsu;
     s16 tsv;
     s32 fr;
@@ -96,8 +96,8 @@ static void fx_fnband_draw_n4(void* unused, FxFnBandDrawWork_fxfnbanddrawn4* w, 
             pts[1] = s->grid[j][k + 1];
             pts[2] = s->grid[j + 1][k + 1];
             pts[3] = s->grid[j + 1][k];
-            fn_800A2598(pts, w->view, &q.q.hdr, &depth);
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+            fn_800A2598(pts, w->view, &q.q.hdr, depth);
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             a = k * w->du - tsu;
             b = a + w->du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
@@ -108,7 +108,7 @@ static void fx_fnband_draw_n4(void* unused, FxFnBandDrawWork_fxfnbanddrawn4* w, 
             q.q.v[2].uv.v = (f32)g / (f32)w->th;
             q.q.v[3].uv.u = (f32)a / (f32)w->tw;
             q.q.v[3].uv.v = (f32)g / (f32)w->th;
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
 }
