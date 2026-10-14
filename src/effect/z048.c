@@ -27,6 +27,7 @@
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
 
 #define PTH_WORK FxPath2Work
+#define PTH_ORBS fx_orbs_step
 #define PTH_COLLECT fx_collect_targets
 #define PTH_INIT fx_path2_init_p1
 #define PTH_DUAL fx_dual128_init_p15

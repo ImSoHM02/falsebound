@@ -632,3 +632,5 @@ z071 fn_22_148C fx_path3_place_a path3/fx_path3_place_a.inc
 z071 fn_22_17C0 fx_path3_draw_a path3/fx_path3_draw_a.inc
 z071 fn_22_1C74 fx_path3_place_bc path3/fx_path3_place_bc.inc
 z071 fn_22_21B0 fx_path3_draw_bc path3/fx_path3_draw_bc.inc
+z047 fn_16_8B0 fx_path3_init_p1 path3/fx_path3_init_p1.inc
+z047 fn_16_EA0 fx_path3_update path3/fx_path3_update.inc

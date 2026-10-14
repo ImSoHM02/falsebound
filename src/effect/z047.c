@@ -9,10 +9,10 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x170 _unresolved (size 0x3C0) */
+/* @text 0x170 _unresolved */
 #include "effect/lib/init/fx_dual128_init_p1.inc" /* @text 0x530 */
-/* @text 0x8B0 fn_16_8B0 (size 0x5F0) */
-/* @text 0xEA0 fn_16_EA0 (size 0x64C) */
+#include "effect/lib/path3/fx_path3_init_p1.inc" /* @text 0x8B0 */
+#include "effect/lib/path3/fx_path3_update.inc" /* @text 0xEA0 */
 #include "effect/lib/path3/fx_path3_place_a.inc" /* @text 0x14EC */
 #include "effect/lib/path3/fx_path3_draw_a.inc" /* @text 0x1820 */
 #include "effect/lib/path3/fx_path3_place_bc.inc" /* @text 0x1CD4 */
@@ -25,3 +25,19 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_r3.inc" /* @text 0x30 */
+
+#define PTH_WORK FxPath3Work
+#define PTH_ORBS fx_orbs_step_r1
+#define PTH_SRC_MEAN
+#define PTH_COLLECT fx_collect_targets_2_r3
+#define PTH_INIT fx_path3_init_p1
+#define PTH_DUAL fx_dual128_init_p1
+#define PTH_UPDATE fx_path3_update
+#define PTH_T_ORB 0
+#define PTH_T_PATH 0x43
+#define PTH_T_ORBEND 0x28
+#define PTH_T_MOVE 0x5A
+#define PTH_T_MOVE2 0x64
+#define PTH_T_S1 0xB4
+#define PTH_T_S2 0xC8
+#include "effect/lib/path2/path2_unresolved.inc"

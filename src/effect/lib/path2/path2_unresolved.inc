@@ -1,6 +1,6 @@
 /*
  * Parameters of the second kind of path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path init body),
- * PTH_DUAL (its orb ring init), PTH_UPDATE (its path update body), PTH_T_ORB the first frame of the orb rings, PTH_T_PATH the first frame of the path update, PTH_T_ORBEND
+ * PTH_DUAL (its orb ring init), PTH_ORBS (its orb ring step body), PTH_SRC_MEAN (defined: the first target's start point is the mean of its attachment points 0 and 1), PTH_UPDATE (its path update body), PTH_T_ORB the first frame of the orb rings, PTH_T_PATH the first frame of the path update, PTH_T_ORBEND
  * the frame at which the orbs are told to stop, PTH_T_MOVE and PTH_T_MOVE2 the frames at which the end of the path and then
  * its tail start to move, PTH_T_S1 and PTH_T_S2 the frames at which the stage is pushed on to 0xFFFE and 0xFFFF.
  */
@@ -17,6 +17,10 @@ s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
     PTH_WORK* w = (PTH_WORK*)(ctl + 1);
     FxOrbSet* o = (FxOrbSet*)(w + 1);
     Vec dir;
+#ifdef PTH_SRC_MEAN
+    Vec ps0;
+    Vec ps1;
+#endif
     s32 i;
     s32 ret;
 
@@ -35,7 +39,16 @@ s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
     fn_800930D8(ctl->base);
     fn_800A8684();
     fn_800A86A4();
+#ifdef PTH_SRC_MEAN
+    fn_8009575C(ctl->a[0], 0, &ps0);
+    fn_8009575C(ctl->a[0], 1, &ps1);
+    PSVECAdd(&ps0, &ps1, &ctl->src);
+    ctl->src.x = ctl->src.x * 0.5f;
+    ctl->src.y = ctl->src.y * 0.5f;
+    ctl->src.z = ctl->src.z * 0.5f;
+#else
     fn_8009575C(ctl->a[0], 0, &ctl->src);
+#endif
     for (i = 0; i < ctl->nb; i++) {
         fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
     }
@@ -50,7 +63,7 @@ s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= PTH_T_ORB && o->mode < 0x10000) {
-        fx_orbs_step((FxOrbView*)ctl, cmd, o);
+        PTH_ORBS((FxOrbView*)ctl, cmd, o);
     }
     if (ctl->frame >= PTH_T_PATH && w->stage < 0x10000) {
         PTH_UPDATE(ctl, cmd, w);
