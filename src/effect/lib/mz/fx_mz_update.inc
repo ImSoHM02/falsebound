@@ -20,7 +20,7 @@ static void fx_mz_update(FxWaveCtl* ctl, s32 unused, FxMzWork* w)
     sc.pos.y = 0.0f;
     sc.pos.z = 0.0f;
     fx_band2b_place_r2(ctl, (struct FxBand2bWork_fxband2bplacer2*)w, (struct FxBand2bScratch_fxband2bplacer2*)&sc);
-    fx_orbit64b_place_r4(ctl, (struct FxOrbit64bWork_fxorbit64bplacer4*)w, (struct FxOrbit64bScratch_fxorbit64bplacer4*)&sc);
+    fx_orbit64b_place_r5(ctl, (struct FxOrbit64bWork_fxorbit64bplacer5*)w, (struct FxOrbit64bScratch_fxorbit64bplacer5*)&sc);
     fx_mz_place(ctl, w, &sc);
     fx_motes128e_place_r1(ctl, (struct FxMotes128eWork_fxmotes128eplacer1*)w, (struct FxMotes128eScratch_fxmotes128eplacer1*)&sc);
     for (i = 0; i < ((FxTargets*)ctl)->nb; i++) {

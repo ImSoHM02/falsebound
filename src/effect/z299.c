@@ -29,7 +29,7 @@
 #include "effect/lib/mz/fx_mz_draw.inc" /* @text 0x43F8 */
 #include "effect/lib/ring/fx_motes128e_place_r1.inc" /* @text 0x4990 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r4.inc" /* @text 0x4BD0 */
-#include "effect/lib/funnel/fx_orbit64b_place_r4.inc" /* @text 0x4FF8 */
+#include "effect/lib/funnel/fx_orbit64b_place_r5.inc" /* @text 0x4FF8 */
 #include "effect/lib/funnel/fx_orbit64_draw_r5.inc" /* @text 0x53DC */
 #include "effect/lib/ring/fx_band2b_place_r2.inc" /* @text 0x5794 */
 #include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x58F8 */

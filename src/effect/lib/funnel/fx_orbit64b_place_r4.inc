@@ -1,27 +1,37 @@
+/* Retargeted from fx_orbit64b_place (same code at other offsets and constants). */
 /*
- * The 40 orbiting streams of fx_orbit64b_place_r3 at the layout of the z270 family: no centre offset and no extra
- * vector (the seven points of a stream are the offsets themselves), 40 streams (the work area's tables sit at
- * +0x9FC and +0xA9C), the glow size is always 4.
+ * The 64 orbiting streams of fx_orbit64_place at the offsets of the b032 family: the shell scale is
+ * k2454 * k2218 / k2224, every point is also moved by the vector k30 / k34 / k38 scaled by kfc / 16384, the
+ * effect centre is at +0x18 and the stream alpha fades over 4096 like the other.
  */
 typedef struct FxOrbit64bWork_fxorbit64bplacer4 {
-    /* 0x000 */ u8 pad0[0x9E0];
-    /* 0x9E0 */ s32 k2218;
-    /* 0x9E4 */ s32 k2224;
-    /* 0x9E8 */ u8 pad9E8[0x14];
-    /* 0x9FC */ s32 prog[40];
-    /* 0xA9C */ s32 laps[40];
-    /* 0xB3C */ u8 padB3C[4];
-    /* 0xB40 */ s32 rate;
-    /* 0xB44 */ f32 k2454;
-    /* 0xB48 */ u8 padB48[7];
-    /* 0xB4F */ u8 amax;
+    /* 0x000 */ u8 pad0[0x18];
+    /* 0x018 */ Vec center;
+    /* 0x024 */ u8 pad24[0x18];
+    /* 0x03C */ f32 k30;
+    /* 0x040 */ f32 k34;
+    /* 0x044 */ f32 k38;
+    /* 0x048 */ u8 pad48[0x298];
+    /* 0x2E0 */ s32 kfc;
+    /* 0x2E4 */ u8 pad2E4[0x2118];
+    /* 0x23FC */ s32 k2218;
+    /* 0x2400 */ u8 pad2400[0x8];
+    /* 0x2408 */ s32 k2224;
+    /* 0x240C */ u8 pad240C[0x24];
+    /* 0x2430 */ s32 prog[32];
+    /* 0x24B0 */ s32 laps[32];
+    /* 0x2530 */ u8 pad2530[0x4];
+    /* 0x2534 */ s32 rate;
+    /* 0x2538 */ f32 k2454;
+    /* 0x253C */ u8 pad253C[0x7];
+    /* 0x2543 */ u8 amax;
 } FxOrbit64bWork_fxorbit64bplacer4;
 
 typedef struct FxOrbit64bScratch_fxorbit64bplacer4 {
-    /* 0x000 */ u8 pad0[0x42C];
-    /* 0x42C */ Vec pts[40][7];
-    /* 0x114C */ f32 size[40][7];
-    /* 0x15AC */ u8 alpha[40];
+    /* 0x000 */ u8 pad0[0x1BE4];
+    /* 0x1BE4 */ Vec pts[32][9];
+    /* 0x2964 */ f32 size[32][9];
+    /* 0x2DE4 */ u8 alpha[32];
 } FxOrbit64bScratch_fxorbit64bplacer4;
 
 static void fx_orbit64b_place_r4(void* unused, FxOrbit64bWork_fxorbit64bplacer4* w, FxOrbit64bScratch_fxorbit64bplacer4* s)
@@ -51,9 +61,13 @@ static void fx_orbit64b_place_r4(void* unused, FxOrbit64bWork_fxorbit64bplacer4*
     f32 g;
     Vec pt;
     Vec cam;
+    Vec off;
 
     fn_8009312C(&cam);
-    for (i = 0; i < 40; i++) {
+    off.x = (w->k30 * (f32)w->kfc) / 16384.0f;
+    off.y = (w->k34 * (f32)w->kfc) / 16384.0f;
+    off.z = (w->k38 * (f32)w->kfc) / 16384.0f;
+    for (i = 0; i < 32; i++) {
         n = w->laps[i];
         q = w->prog[i];
         t23 = c2 + n * 0x7956;
@@ -61,7 +75,7 @@ static void fx_orbit64b_place_r4(void* unused, FxOrbit64bWork_fxorbit64bplacer4*
         t22 = c1 + n * 0x7623;
         t27 = t24 + t23 % 0x3000;
         t28 = t24 % 0x10000;
-        for (k = 0; k <= 6; k++) {
+        for (k = 0; k <= 8; k++) {
             if (q <= 0) {
                 q = 0;
             } else if (q > 0x4000) {
@@ -94,8 +108,9 @@ static void fx_orbit64b_place_r4(void* unused, FxOrbit64bWork_fxorbit64bplacer4*
             pt.x = f * fn_800A99F4(a);
             pt.y = g;
             pt.z = f * fn_800A99F4(a + 0x4000);
-            s->pts[i][k] = pt;
+            PSVECAdd(&pt, &off, &pt);
             s->size[i][k] = 4.0f;
+            PSVECAdd(&w->center, &pt, &s->pts[i][k]);
             q -= w->rate;
         }
         if (w->prog[i] < 0x3000) {
