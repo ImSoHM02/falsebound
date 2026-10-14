@@ -116,7 +116,6 @@ int fn_800E2F58(int cmd)
     int en;
     int time;
     int en2;
-    int j;
     int ok;
 
     en = OSDisableInterrupts();
@@ -134,9 +133,9 @@ int fn_800E2F58(int cmd)
                 time = p[1];
                 en2 = OSDisableInterrupts();
                 if (snd_seq_kill(key) != 0) {
-                    for (j = 0; j < 64; j++) {
-                        if (g_sd->voice[j].f3C == key) {
-                            fn_800E0C4C(g_sd->voice[j].owner, g_sd->voice[j].slot, time, 0, 0x8000);
+                    for (i = 0; i < 64; i++) {
+                        if (g_sd->voice[i].f3C == key) {
+                            fn_800E0C4C(g_sd->voice[i].owner, g_sd->voice[i].slot, time, 0, 0x8000);
                         }
                     }
                 }

@@ -320,6 +320,9 @@ order) does not carry over.
   the trail init gets `neg/or/srawi/andc` in front of the loop.
 - CW puts the call result second in a commutative multiply regardless of source order (`sin(q) * k` and `k * sin(q)`
   compile the same); the original has the call result first in places, a one-word difference that stayed open.
+  2026-10-14 (main.dol polishing): the call-first order comes from the result held in a named local
+  (`f32 s = sin(q); ... s * k`, or `s = sin(q); s = s * k;`), checked with game flags for `fmuls` and `mullw`; not tried on
+  the effect bodies yet.
 - **Open puzzle, 9 words**: `fx_helix64b_place`, `fx_sphere64_place` and the other "sphere shell" bodies have an
   unfolded `cmpwi rN, 0` on a register loaded with 0 (`sel = 0; if (sel == 0)` in the original); every spelling tried
   (`sel` local, literal `0 == 0`, inline helper with a constant argument, loop `for (sel = 0; sel < 1; ...)`) either
