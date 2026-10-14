@@ -3,7 +3,7 @@
  * that go with it (a table of angles 0x1000 .. 0x4000, a colour, zeros).
  * Returns 5 (finished) if the image is not available, else 0.
  */
-static s32 fx_init_tex23(s32 unused, s32 unused2, FxTexInit* s)
+static s32 fx_init_tex23(void* unused, s32 unused2, FxTexInit* s)
 {
     s32 r;
 

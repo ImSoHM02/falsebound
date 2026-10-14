@@ -10,9 +10,9 @@
 #include "effect/lib/pool_head_a.inc"
 
 /* @text 0xC08 fn_170_C08 (size 0x280) */
-/* @text 0xE88 fn_170_E88 (size 0x65C) */
+#include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0xE88 */
 /* @text 0x14E4 fn_170_14E4 (size 0x6F0) */
-/* @text 0x1BD4 fn_170_1BD4 (size 0x620) */
+#include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1BD4 */
 /* @text 0x21F4 fn_170_21F4 (size 0x58C) */
 /* @text 0x2780 fn_170_2780 (size 0x5B8) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
