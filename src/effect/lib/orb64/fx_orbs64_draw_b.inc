@@ -15,6 +15,10 @@ static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     s32 idx;
     s32 base;
     s32 a;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     f32 sz;
     f32 su;
     f32 sv;
@@ -48,6 +52,7 @@ static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         if (w->prog2[i] > 0 && w->prog2[i] < 0x4000) {
+            a = (i * 0x1850 + (i % 3) * 0x850) + base;
             idx = FX_MOD(i, w->ncell2);
             q.v[0].uv.u = (f32)w->cells2.u[idx] / w->tw2;
             q.v[0].uv.v = (f32)w->cells2.v[idx] / w->th2;
@@ -57,11 +62,14 @@ static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
             q.v[2].uv.v = (f32)(w->cells2.v[idx] + w->cells2.dv[idx]) / w->th2;
             q.v[3].uv.u = (f32)w->cells2.u[idx] / w->tw2;
             q.v[3].uv.v = (f32)(w->cells2.v[idx] + w->cells2.dv[idx]) / w->th2;
-            q.color.r = w->col2[0];
-            q.color.g = w->col2[1];
-            q.color.b = w->col2[2];
-            q.color.a = s->alpha2[i];
-            a = i * 0x1850 + ((i % 3) * 0x850 + base);
+            cr = w->col2[0];
+            cg = w->col2[1];
+            cb = w->col2[2];
+            ca = s->alpha2[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             PSVECAdd(&s->org, &s->pos2[i], &p);
             fn_800A2768(&p, ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
