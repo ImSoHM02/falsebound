@@ -886,7 +886,6 @@ int fn_800DDD20(u16 id)
 {
     int i;
     u32 m;
-    int j;
 
     for (i = 0; i < 6; i++) {
         if (g_sd->stream[i].f14 == id) {
@@ -897,9 +896,9 @@ int fn_800DDD20(u16 id)
         return 0;
     }
     m = g_sd->stream[i].mask;
-    for (j = 0; j < 6; j++) {
+    for (i = 0; i < 6; i++) {
         if (m & 1) {
-            SndStream* s = &g_sd->stream[j];
+            SndStream* s = &g_sd->stream[i];
             if ((s->state & 0xA0) != 0xA0) {
                 return 0;
             }
