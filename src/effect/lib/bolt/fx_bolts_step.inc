@@ -81,9 +81,9 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
         pp[0] = p0;
         pp++;
         for (k = 1; k < npts - 1; k++) {
-            pp->x = p0.x + step.x * (f32)k + (f32)(((rand() >> 4) % n) - half) / 100.0f;
-            pp->y = p0.y + step.y * (f32)k + (f32)(((rand() >> 4) % n) - half) / 100.0f;
-            pp->z = p0.z + step.z * (f32)k + (f32)(((rand() >> 4) % n) - half) / 100.0f;
+            pp->x = p0.x + step.x * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+            pp->y = p0.y + step.y * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+            pp->z = p0.z + step.z * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
             pp++;
         }
         *pp = p1;

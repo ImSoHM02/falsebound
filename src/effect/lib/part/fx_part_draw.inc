@@ -49,9 +49,9 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
         if (s->live[i] != 0) {
             al = w->alpha[i];
             q.color.a = al;
-            q.color.b = (w->col[2] * al) / w->amax;
-            q.color.g = (w->col[1] * al) / w->amax;
-            q.color.r = (w->col[0] * al) / w->amax;
+            q.color.b = FX_DIV(w->col[2] * al, w->amax);
+            q.color.g = FX_DIV(w->col[1] * al, w->amax);
+            q.color.r = FX_DIV(w->col[0] * al, w->amax);
             a = (i % 3) * 0x850 + spin + i * 0x1850;
             fn_800A2768(&s->pos[i], host->view, &vpx.pos, &depth);
             sz = s->size[i];

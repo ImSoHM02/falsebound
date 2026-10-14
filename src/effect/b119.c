@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/imports.h>
+#include <effect/lib/fxdiv.h>
 #include <game/asset_path.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
@@ -342,7 +343,7 @@ static void fn_122_80C(B119Work* w, int cmd, B119Fx* fx)
             }
             if (fx->progress < 0xFFFF) {
                 fx->prog[i] = fx->prog[i] - 0x4000;
-                fx->target[i] = fx->joint[i % fx->joint_count];
+                fx->target[i] = fx->joint[FX_MOD(i, fx->joint_count)];
             } else {
                 fx->state[i] = 0xA;
                 done++;
@@ -449,7 +450,7 @@ static void fn_122_CB0(B119Work* w, B119Fx* fx, B119Scratch* s)
             p = 0x4000;
         } else if (p <= 0) {
             p = 0;
-            fx->target[i] = fx->joint[i % fx->joint_count];
+            fx->target[i] = fx->joint[FX_MOD(i, fx->joint_count)];
         }
         q = p;
         for (k = 0; k < 2; k++) {

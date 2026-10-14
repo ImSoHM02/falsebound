@@ -20,6 +20,7 @@
 #include <dolphin/mtx.h>
 #include <stdlib.h>
 #include <effect/imports.h>
+#include <effect/lib/fxdiv.h>
 #include <game/effect.h>
 #include <game/asset_path.h>
 #include <effect/lib/fxfunnel.h>
