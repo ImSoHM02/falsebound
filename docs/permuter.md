@@ -169,4 +169,5 @@ as in `fx_swirl_c_draw` output 235-2, where `kk = ...` changes the later `jj + k
 
 Calibration on chain 3 (2026-10-14, 186 outputs in six dirs): 19 CLEAN, 17 CLEAN-and-better; the human review had found one natural permuter hint (`fx_halo33_draw`: named pointer
 `Vec* vp = &vpx.pos;` before the guarding `if`); the filter's best survivor there is exactly that (`output-200-1`), plus the `first = 0;` move in `fx_wave_table_draw` and the
-`u8` local loads in `fx_sprites64_draw`/`fx_orbs_draw_a`, which the review also used. Everything else the review called junk is rejected.
+`u8` local loads in `fx_sprites64_draw` (the review's colour-byte lever; the `fx_orbs_draw_a` outputs carrying that idea also carried `volatile`, `& 0xFFFFFFFFu` and similar, so they are
+rejected there). Everything else the review called junk is rejected.
