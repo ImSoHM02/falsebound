@@ -22,7 +22,7 @@
 #include "effect/lib/swirl/fx_swirl_c_draw_r1.inc" /* @text 0x2FA0 */
 #include "effect/lib/swirl/fx_swirl_a_place_r1.inc" /* @text 0x339C */
 /* @text 0x3534 fn_120_3534 (size 0x3E0) */
-/* @text 0x3914 fn_120_3914 (size 0x190) */
+#include "effect/lib/swirl/fx_swirl2_update.inc" /* @text 0x3914 */
 #include "effect/lib/swirl/fx_swirl2_place.inc" /* @text 0x3AA4 */
 #include "effect/lib/swirl/fx_swirl2_draw.inc" /* @text 0x3C98 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
