@@ -5,6 +5,8 @@
  * progress of part i is -i * 0x4000 / 128 (the parts follow each other), the lap counters are 0, and the group
  * constants (rates, sizes, colours) are the effect's own.
  */
+#ifndef FX_DUAL128_WORK_DEFINED
+#define FX_DUAL128_WORK_DEFINED
 typedef struct FxDual128Work {
     /* 0x000 */ GameTexBuf* tex0;
     /* 0x004 */ GameTexBuf* tex1;
@@ -40,6 +42,7 @@ typedef struct FxDual128Work {
     /* 0x66C */ f32 f66c;
     /* 0x670 */ u8 col1[4];
 } FxDual128Work;
+#endif
 
 static s32 fx_dual128_init_p6(FxWaveCtl* ctl, s32 unused, FxDual128Work* w)
 {
@@ -72,8 +75,8 @@ static s32 fx_dual128_init_p6(FxWaveCtl* ctl, s32 unused, FxDual128Work* w)
     w->a32c = 0x152;
     w->a330 = 0x200;
     w->f334 = 24.0f;
-    w->f33c = 1.0f;
     w->f338 = 0.600000024f;
+    w->f33c = 1.0f;
     w->f344 = 128.0f;
     w->f348 = 64.0f;
     w->h34c = 0x40;
