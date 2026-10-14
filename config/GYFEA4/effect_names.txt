@@ -728,3 +728,9 @@ z064 fn_19_D88 fx_orbs64_init_p1 orb64/fx_orbs64_init_p1.inc
 z064 fn_19_5270 fx_trail_place_p1 orb64/fx_trail_place_p1.inc
 z064 fn_19_5684 fx_trail_draw_p1 orb64/fx_trail_draw_p1.inc
 z064 fn_19_40CC fx_orbs64_update_p1 orb64/fx_orbs64_update_p1.inc
+z064 fn_19_928 fx_fnp_init funnel/fx_fnp_init.inc
+z068 fn_20_928 fx_fnp_init_p1 funnel/fx_fnp_init_p1.inc
+z154 fn_34_97C fx_fnp_init_p2 funnel/fx_fnp_init_p2.inc
+z068 fn_20_D88 fx_orbs64_init_p2 orb64/fx_orbs64_init_p2.inc
+z068 fn_20_40CC fx_orbs64_update_p1 orb64/fx_orbs64_update_p1.inc
+z068 fn_20_5270 fx_trail_place_p1 orb64/fx_trail_place_p1.inc

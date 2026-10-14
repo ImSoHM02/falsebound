@@ -8,11 +8,8 @@
 #include <effect/lib/fxlib.h>
 
 #include "effect/lib/pool_prefix.inc"
+#include "effect/lib/funnel/fx_fnp_dead_a.inc"
 
-/* @text 0x15C _unresolved (size 0x454) */
-#include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5B0 */
-/* @text 0x928 fn_19_928 (size 0x460) */
-#include "effect/lib/orb64/fx_orbs64_init_p1.inc" /* @text 0xD88 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x12BC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1550 */
 #include "effect/lib/funnel/fx_fnp_update.inc" /* @text 0x17B0 */
@@ -23,6 +20,8 @@
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x300C */
 #include "effect/lib/funnel/fx_fnline_draw_n2.inc" /* @text 0x3264 */
 #include "effect/lib/ring/fx_shells2_place_r2.inc" /* @text 0x35B0 */
+#include "effect/lib/funnel/fx_fnp_dead_b.inc"
+#include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5B0 */
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x37E0 */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3B80 */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DA0 */
@@ -34,6 +33,7 @@
 #include "effect/lib/orb64/fx_trail_place_p1.inc" /* @text 0x5270 */
 #include "effect/lib/orb64/fx_trail_draw_p1.inc" /* @text 0x5684 */
 #include "effect/lib/billboard/fx_ribbon_quads_n1.inc" /* @text 0x5974 */
+#include "effect/lib/funnel/fx_fnp_dead_c.inc"
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x5C04 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5E34 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5FDC */
@@ -42,3 +42,7 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_n.inc" /* @text 0x30 */
+
+#include "effect/lib/funnel/fnp_unresolved.inc" /* @text 0x15C */
+#include "effect/lib/funnel/fx_fnp_init.inc" /* @text 0x928 */
+#include "effect/lib/orb64/fx_orbs64_init_p1.inc" /* @text 0xD88 */
