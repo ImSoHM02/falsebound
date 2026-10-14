@@ -39,10 +39,7 @@ s32 _unresolved(FxRibMainWork* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        a = fn_800A8684();
-        b = fn_800A86A4();
-        fn_800ACEB0(a, 0, RIB_TEX);
-        fn_800ACEB0(b, 0, 1);
+        fx_set_target_joints(RIB_TEX, 1);
         return 0;
     }
     w->ctl.running = 0;
