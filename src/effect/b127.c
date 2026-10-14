@@ -31,6 +31,7 @@
 /* @text 0x38 _unresolved (size 0x53C) */
 
 #define CH_INIT fx_chain_init_p2
+#define CH_LOCALS s32 f;
 #define CH_ORB_INIT fx_dual128_init_p7
 #define CH_STEP fx_chain_step_p1
 #define CH_TEX 0x19
@@ -39,7 +40,7 @@
     if (w->ctl.src.z < 0.0f) { \
         w->ctl.src.x = w->ctl.src.x - 2.0f; \
     } else { \
-        w->ctl.src.x = w->ctl.src.x + 2.0f; \
+        w->ctl.src.x += 2.0f; \
     }
 #define CH_AFTER_STEP fn_8009E1C4(1);
 #define CH_O_START 0xA
@@ -51,11 +52,11 @@
 #define CH_SB 0x96
 #define CH_END 0x12C
 #define CH_DONE_ELSE else { \
-        s32 f = w->ctl.frame; \
         f32 t; \
         f32 amp; \
         f32 s2; \
         f32 zero = 0.0f; \
+        f = w->ctl.frame; \
         if (f >= 0x76 && f < 0x9B) { \
             fn_800A99F4(f << 13); \
             s2 = fn_800A99F4((w->ctl.frame << 14) + 0x4000); \
