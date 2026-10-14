@@ -53,10 +53,10 @@ static void fx_swarm256_place(void* unused, FxSwarm256Work* w, FxSwarm256Scratch
         r = w->k24cc * fn_800A99F4(p);
         y = r * fn_800A99F4(a1 + 0x4000);
         x = r * fn_800A99F4(a1);
-        f2 = w->k24d0;
-        f1 = f2 * fn_800A99F4(a3);
-        r = w->k24d4 + f1;
-        s->size[i] = fn_800A99F4(p) * r;
+        f2 = w->k24d0 * fn_800A99F4(a3);
+        f2 = w->k24d4 + f2;
+        f1 = fn_800A99F4(p);
+        s->size[i] = f1 * f2;
         s->pts[i].x = x * fn_800A99F4(a2);
         s->pts[i].y = y;
         s->pts[i].z = x * fn_800A99F4(a2 + 0x4000);
@@ -66,8 +66,8 @@ static void fx_swarm256_place(void* unused, FxSwarm256Work* w, FxSwarm256Scratch
         } else {
             s->alpha[i] = (w->amax * (0x4000 - p)) / 8192;
         }
+        a3 += 0x5853;
         a1 += 0x2358;
         a2 += 0x5358;
-        a3 += 0x5853;
     }
 }
