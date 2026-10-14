@@ -663,3 +663,4 @@ z111 fn_28_528 fx_dual256_init dual256/fx_dual256_init.inc
 z270 fn_44_514 fx_flare_init_p7 flare/fx_flare_init_p7.inc
 z270 fn_44_2584 fx_swarm128f_draw_r4 funnel/fx_swarm128f_draw_r4.inc
 z270 fn_44_2D90 fx_orbit64_draw_r5 funnel/fx_orbit64_draw_r5.inc
+z270 fn_44_3148 fx_band2b_place_r2 ring/fx_band2b_place_r2.inc

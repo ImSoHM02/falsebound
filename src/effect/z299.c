@@ -31,7 +31,7 @@
 #include "effect/lib/funnel/fx_swarm128f_draw_r4.inc" /* @text 0x4BD0 */
 /* @text 0x4FF8 fn_50_4FF8 (size 0x3E4) */
 #include "effect/lib/funnel/fx_orbit64_draw_r5.inc" /* @text 0x53DC */
-/* @text 0x5794 fn_50_5794 (size 0x164) */
+#include "effect/lib/ring/fx_band2b_place_r2.inc" /* @text 0x5794 */
 #include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x58F8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
