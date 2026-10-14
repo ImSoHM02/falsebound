@@ -36,23 +36,24 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
     FxQuadT qa;
     FxQuadT qb;
     Vec pts[4];
-    f32 depth;
-    GfxOT* ot;
+    f32 depth[2];
     s32 j;
     s32 k;
-    s32 tsu;
-    s32 tsv;
-    s32 fr;
-    s32 a;
+    GfxOT* ot;
+    s16 tsu;
+    s16 tsv;
+    s16 a;
     s32 b;
-    s32 c;
+    s16 c;
     s32 d;
-    u8 aa;
+    s16 du;
+    s16 dv;
 
-    fr = w->k20;
     ot = fn_800A1998();
-    tsu = (s16)(w->su * fr);
-    tsv = (s16)(w->sv * fr);
+    tsu = (s16)(w->su * w->k20);
+    tsv = (s16)(w->sv * w->k20);
+    du = w->du;
+    dv = w->dv;
     qa.q.hdr.flags = 0x886;
     qa.q.hdr.count_m1 = 3;
     qa.q.hdr.tag = 0x78;
@@ -100,7 +101,22 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
                 qa.q.v[3].color.g = w->cB[1];
                 qa.q.v[3].color.b = w->cB[2];
                 qa.q.v[3].color.a = w->cB[3];
-                aa = 0;
+                qb.q.v[0].color.r = 0x80;
+                qb.q.v[0].color.g = 0x90;
+                qb.q.v[0].color.b = 0xA0;
+                qb.q.v[0].color.a = 0;
+                qb.q.v[1].color.r = 0x80;
+                qb.q.v[1].color.g = 0x90;
+                qb.q.v[1].color.b = 0xA0;
+                qb.q.v[1].color.a = 0;
+                qb.q.v[2].color.r = 0x80;
+                qb.q.v[2].color.g = 0x90;
+                qb.q.v[2].color.b = 0xA0;
+                qb.q.v[2].color.a = 0x60;
+                qb.q.v[3].color.r = 0x80;
+                qb.q.v[3].color.g = 0x90;
+                qb.q.v[3].color.b = 0xA0;
+                qb.q.v[3].color.a = 0x60;
             } else if (j + 1 == 0x10) {
                 qa.q.v[0].color.r = w->cA[0];
                 qa.q.v[0].color.g = w->cA[1];
@@ -118,7 +134,22 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
                 qa.q.v[3].color.g = w->cB[1];
                 qa.q.v[3].color.b = w->cB[2];
                 qa.q.v[3].color.a = 0;
-                aa = 1;
+                qb.q.v[0].color.r = 0x80;
+                qb.q.v[0].color.g = 0x90;
+                qb.q.v[0].color.b = 0xA0;
+                qb.q.v[0].color.a = 0x60;
+                qb.q.v[1].color.r = 0x80;
+                qb.q.v[1].color.g = 0x90;
+                qb.q.v[1].color.b = 0xA0;
+                qb.q.v[1].color.a = 0x60;
+                qb.q.v[2].color.r = 0x80;
+                qb.q.v[2].color.g = 0x90;
+                qb.q.v[2].color.b = 0xA0;
+                qb.q.v[2].color.a = 0;
+                qb.q.v[3].color.r = 0x80;
+                qb.q.v[3].color.g = 0x90;
+                qb.q.v[3].color.b = 0xA0;
+                qb.q.v[3].color.a = 0;
             } else {
                 qa.q.v[0].color.r = w->cA[0];
                 qa.q.v[0].color.g = w->cA[1];
@@ -136,40 +167,27 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
                 qa.q.v[3].color.g = w->cB[1];
                 qa.q.v[3].color.b = w->cB[2];
                 qa.q.v[3].color.a = w->cB[3];
-                aa = 2;
-            }
-            qb.q.v[0].color.r = 0x80;
-            qb.q.v[0].color.g = 0x90;
-            qb.q.v[0].color.b = 0xA0;
-            qb.q.v[1].color.r = 0x80;
-            qb.q.v[1].color.g = 0x90;
-            qb.q.v[1].color.b = 0xA0;
-            qb.q.v[2].color.r = 0x80;
-            qb.q.v[2].color.g = 0x90;
-            qb.q.v[2].color.b = 0xA0;
-            qb.q.v[3].color.r = 0x80;
-            qb.q.v[3].color.g = 0x90;
-            qb.q.v[3].color.b = 0xA0;
-            if (aa == 0) {
-                qb.q.v[0].color.a = 0;
-                qb.q.v[1].color.a = 0;
-                qb.q.v[2].color.a = 0x60;
-                qb.q.v[3].color.a = 0x60;
-            } else if (aa == 1) {
+                qb.q.v[0].color.r = 0x80;
+                qb.q.v[0].color.g = 0x90;
+                qb.q.v[0].color.b = 0xA0;
                 qb.q.v[0].color.a = 0x60;
+                qb.q.v[1].color.r = 0x80;
+                qb.q.v[1].color.g = 0x90;
+                qb.q.v[1].color.b = 0xA0;
                 qb.q.v[1].color.a = 0x60;
-                qb.q.v[2].color.a = 0;
-                qb.q.v[3].color.a = 0;
-            } else {
-                qb.q.v[0].color.a = 0x60;
-                qb.q.v[1].color.a = 0x60;
+                qb.q.v[2].color.r = 0x80;
+                qb.q.v[2].color.g = 0x90;
+                qb.q.v[2].color.b = 0xA0;
                 qb.q.v[2].color.a = 0x60;
+                qb.q.v[3].color.r = 0x80;
+                qb.q.v[3].color.g = 0x90;
+                qb.q.v[3].color.b = 0xA0;
                 qb.q.v[3].color.a = 0x60;
             }
-            d = c + w->dv;
+            d = c + dv;
             for (k = 0; k < 12; k++) {
                 a = tsu + k * w->du;
-                b = a + w->du;
+                b = a + du;
                 qa.q.v[0].uv.u = (f32)a / (f32)w->tw;
                 qa.q.v[0].uv.v = (f32)c / (f32)w->th;
                 qa.q.v[1].uv.u = (f32)b / (f32)w->tw;
@@ -182,23 +200,23 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
                 pts[1] = s->cylA[j][k + 1];
                 pts[2] = s->cylA[j + 1][k + 1];
                 pts[3] = s->cylA[j + 1][k];
-                fn_800A2598(pts, host->view, &qa.q.hdr, &depth);
-                fn_800A0BE4(&qa.q.hdr, ot, (u32)(4.0f * (depth - w->zoff)));
+                fn_800A2598(pts, host->view, &qa.q.hdr, depth);
+                fn_800A0BE4(&qa.q.hdr, ot, (u32)(4.0f * (depth[0] - w->zoff)));
                 pts[0] = s->cylB[j][k];
                 pts[1] = s->cylB[j][k + 1];
                 pts[2] = s->cylB[j + 1][k + 1];
                 pts[3] = s->cylB[j + 1][k];
-                fn_800A2598(pts, host->view, &qb.q.hdr, &depth);
+                fn_800A2598(pts, host->view, &qb.q.hdr, depth);
                 fx_quad_screen_uv2(&qb.q, 0, 0.9f);
                 pts[0] = s->cylA[j][k];
                 pts[1] = s->cylA[j][k + 1];
                 pts[2] = s->cylA[j + 1][k + 1];
                 pts[3] = s->cylA[j + 1][k];
-                fn_800A2598(pts, host->view, &qb.q.hdr, &depth);
-                if (w->zmax < depth) {
-                    w->zmax = depth;
+                fn_800A2598(pts, host->view, &qb.q.hdr, depth);
+                if (w->zmax < depth[0]) {
+                    w->zmax = depth[0];
                 }
-                fn_800A0BE4(&qb.q.hdr, ot, (u32)(4.0f * (depth - w->zoff)));
+                fn_800A0BE4(&qb.q.hdr, ot, (u32)(4.0f * (depth[0] - w->zoff)));
             }
         }
     }

@@ -5,13 +5,14 @@
  */
 static void fx_swirl_b_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
 {
-    s32 j;
+    s32 a2 = 0x423;
     s32 k;
     s32 a;
-    s32 a2 = 0x423;
     s32 p;
+    s32 j;
     f32 y;
     f32 r;
+    f64 f;
 
     for (j = 0; j < 32; j++) {
         p = w->progB[j];
@@ -23,8 +24,10 @@ static void fx_swirl_b_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
         y = s->k24 + (s->k28 * (f32)p) / 16384.0f;
         for (k = 0; k < 16; k++) {
             a = (k * 0x10000) / 16 + j * 0x7538;
-            s->sizeB[j][k] = w->kb[3] + (f32)__fabs(w->kb[2] * fn_800A99F4(a));
-            r = w->kb[1] + (f32)__fabs(w->kb[0] * fn_800A99F4(a2));
+            f = __fabs(w->kb[2] * fn_800A99F4(a));
+            s->sizeB[j][k] = w->kb[3] + (f32)f;
+            f = __fabs(w->kb[0] * fn_800A99F4(a2));
+            r = w->kb[1] + (f32)f;
             s->ringB[j][k].x = r * fn_800A99F4(a);
             s->ringB[j][k].y = y;
             s->ringB[j][k].z = r * fn_800A99F4(a + 0x4000);

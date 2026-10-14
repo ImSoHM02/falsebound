@@ -7,12 +7,13 @@
 static void fx_swirl2_update(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
 {
     FxSwirl2Scratch sc;
-    s32 cnt = 0;
-    s32 fin = 0;
+    s32 cnt;
+    s32 fin;
     s32 i;
-    s32 t;
 
     fn_800A1998();
+    cnt = 0;
+    fin = 0;
     if (w->stage <= 2) {
         w->k48 = ctl->src.y;
         if (w->stage == 2) {
@@ -27,10 +28,9 @@ static void fx_swirl2_update(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
             w->hit[i] = 1;
         }
         w->prog[i] += w->rate;
-        t = w->prog[i];
-        if (t > 0x4000) {
+        if (w->prog[i] > 0x4000) {
             if (w->stage < 0xFFFF) {
-                w->prog[i] = t - 0x4000;
+                w->prog[i] -= 0x4000;
                 w->pos[i] = ctl->src;
                 if (w->stage >= 2) {
                     w->hit[i] = 1;

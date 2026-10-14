@@ -359,8 +359,8 @@ static inline void fx_beam_aim(FxWaveCtl* ctl, Vec* a, Vec* b)
 static inline void fx_beam_mtx(FxWaveCtl* ctl)
 {
     Vec rot;
-    Mtx m1;
     Mtx m2;
+    Mtx m1;
     Mtx m3;
     Mtx m4;
 
@@ -1481,6 +1481,10 @@ static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s);
 static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_b_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
 static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s);
+static s32 fx_swirl_init(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static s32 fx_swirl_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static s32 fx_swirl_init_p2(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
+static s32 fx_swirl_init_p3(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w);
 
 /* rite */
 static void fx_rite_u_place(void* unused, FxRiteWork* w, FxRiteScratch* s);

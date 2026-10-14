@@ -7,6 +7,7 @@
 static s32 fx_swirl_init(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
 {
     u32 u;
+    u32 v;
     s32 ret;
 
     w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
@@ -89,8 +90,8 @@ static s32 fx_swirl_init(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     w->colC[2] = 0x80;
     w->amaxC = 0x40;
     w->zoffA = 20.0f;
-    for (u = 0; u < 48; u++) {
-        w->progA[u] = ((s32)(u * -0x4000)) / 48;
+    for (v = 0; v < 48; v++) {
+        w->progA[v] = ((s32)(v * -0x4000)) / 48;
     }
     w->rate_a = 0x400;
     w->ka[1] = 8.0f;
