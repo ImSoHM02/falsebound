@@ -393,6 +393,14 @@ def notes_for(base_fn, out_fn):
         return c
     more = {k: v for k, v in counter_diff(writes(bb), writes(ob)).items() if v > 0}
     out = []
+    new = set(locals_of(ob)) - names
+    wo = collections.Counter()
+    for i in range(len(ob) - 1):
+        if ob[i].kind == 'id' and ob[i].text in new and ob[i + 1].text == '=':
+            wo[ob[i].text] += 1
+    multi = sorted(k for k, v in wo.items() if v > 1)
+    if multi:
+        out.append('new local %s is written more than once: check that every read sees the intended write' % ', '.join(multi))
     if more:
         out.append('extra write to existing local %s: check the value is not read later' % ', '.join(sorted(more)))
     return out
@@ -816,6 +824,11 @@ def selftest():
     nt = notes_for(BASE_FN, _case([('q.c.r = w->col[0];', 'base = w->col[0];' + chr(10) + '    q.c.r = base;')]))
     ok = len(nt) == 1 and 'base' in nt[0]
     print('%-4s %-28s -> %s' % ('ok' if ok else 'FAIL', 'note: extra write', nt))
+    bad += not ok
+    nt = notes_for(BASE_FN, _case([('  s32 base;', '  s32 base;' + chr(10) + '  s32 t;'),
+                                   ('q.c.r = w->col[0];', 't = w->col[0];' + chr(10) + '    q.c.r = t;' + chr(10) + '    t = base;')]))
+    ok = len(nt) == 1 and 'new local t' in nt[0]
+    print('%-4s %-28s -> %s' % ('ok' if ok else 'FAIL', 'note: new local reused', nt))
     bad += not ok
 
     # diff reconstruction

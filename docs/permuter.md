@@ -164,7 +164,7 @@ outputs, CLEAN, and CLEAN-and-better (score below the base), then the short diff
 | `SEMANTIC` | changes the multiset of literal values or operators (moves and swapped comparisons are fine; `!x` against `x == 0` too). Misses: a variable replaced by another, and constant folding (`0x6580` as `3248 * 8` is flagged though equal) |
 | `ODDLIT` | changes a literal's type (`0.5f` to `0.5`) |
 
-CLEAN is not "correct": it means no junk pattern. Notes printed under a CLEAN output: `extra write to existing local x` (a reused local; check the value is not read afterwards,
+CLEAN is not "correct": it means no junk pattern. Notes printed under a CLEAN output: `new local x is written more than once` (e.g. `thp_fn_800CBF2C` output 45-2 reuses one temp for `intr` and `id`, so `OSRestoreInterrupts` would get the wrong value) and `extra write to existing local x` (a reused local; check the value is not read afterwards,
 as in `fx_swirl_c_draw` output 235-2, where `kk = ...` changes the later `jj + kk`). Test it by hand with the unit's flags; the usual gates apply.
 
 Calibration on chain 3 (2026-10-14, 186 outputs in six dirs): 19 CLEAN, 17 CLEAN-and-better; the human review had found one natural permuter hint (`fx_halo33_draw`: named pointer
