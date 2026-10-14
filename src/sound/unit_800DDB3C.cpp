@@ -620,8 +620,9 @@ int fn_800DE948(u32 mask, int slot, int volume)
                 SndStream* s = &g_sd->stream[i];
                 if (s->flags != 0) {
                     int master;
-                    s->fade[slot].cur = volume;
-                    s->fade[slot].delta = 0;
+                    SndFade* f = &s->fade[slot];
+                    f->cur = volume;
+                    f->delta = 0;
                     switch (s->flags & SND_VF_VOL_MASK) {
                     case SND_VF_VOL_B:
                         master = g_sd->volume_b;
@@ -637,8 +638,8 @@ int fn_800DE948(u32 mask, int slot, int volume)
                         SndVoice* v = &g_sd->voice[s->voice[j]];
                         if (v->vpb != 0) {
                             AXPBVE ve;
-                            int a = (master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(s->flags, i)) / 1024;
-                            ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                            ve.currentVolume = (master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(s->flags, i)) / 1024 *
+                                               fn_800E16C0(v->vol) / 1024;
                             ve.currentDelta = 0;
                             AXSetVoiceVe(v->vpb, &ve);
                         }
