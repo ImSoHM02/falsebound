@@ -1943,21 +1943,26 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     f32 top;
     f32 bottom;
     int i;
+    f32 tw;
+    f32 th;
     int acc_s;
     int acc_h;
     int acc_w;
 
     fn_800A1998();
-    size = 0x10;
     if (fn_8009D960() % 20 > 12) {
         size = 0x12;
+    } else {
+        size = 0x10;
     }
     half = size / 2;
     img = fn_8008FC84(0, 0, 7);
-    ua = 144.0f / (f32) (*img)->width;
-    ub = 160.0f / (f32) (*img)->width;
-    va = 48.0f / (f32) (*img)->height;
-    vb = 64.0f / (f32) (*img)->height;
+    tw = (f32) (*img)->width;
+    th = (f32) (*img)->height;
+    ua = 144.0f / tw;
+    va = 48.0f / th;
+    ub = 160.0f / tw;
+    vb = 64.0f / th;
     q.flags = 0x806;
     q.tag = 0x70;
     q.layers = 3;
