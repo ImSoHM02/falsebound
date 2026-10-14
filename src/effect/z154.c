@@ -26,13 +26,13 @@
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x3834 */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3BD4 */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DF4 */
-/* @text 0x4120 fn_34_4120 (size 0x358) */
+#include "effect/lib/orb64/fx_orbs64_update_p1.inc" /* @text 0x4120 */
 #include "effect/lib/orb64/fx_orbs64_place_a_r1.inc" /* @text 0x4478 */
 #include "effect/lib/funnel/fx_swarm40_draw_r2.inc" /* @text 0x4724 */
 #include "effect/lib/orb64/fx_orbs64_place_b_r1.inc" /* @text 0x4C38 */
 #include "effect/lib/funnel/fx_swarm128f_draw_t1.inc" /* @text 0x4E98 */
-/* @text 0x52C4 fn_34_52C4 (size 0x414) */
-/* @text 0x56D8 fn_34_56D8 (size 0x2F0) */
+#include "effect/lib/orb64/fx_trail_place_p1.inc" /* @text 0x52C4 */
+#include "effect/lib/orb64/fx_trail_draw_p1.inc" /* @text 0x56D8 */
 #include "effect/lib/billboard/fx_ribbon_quads_n1.inc" /* @text 0x59C8 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x5C58 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5E88 */
