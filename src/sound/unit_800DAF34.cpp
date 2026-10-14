@@ -176,7 +176,6 @@ void fn_800DC5FC(void)
     u32 gmask;
     u32 smask;
     int i;
-    int g;
     int k;
     AXPBVE ve;
 
@@ -184,9 +183,9 @@ void fn_800DC5FC(void)
     smask = 0;
     vmask[0] = 0;
     vmask[1] = 0;
-    for (g = 0; g < 8; g++) {
+    for (i = 0; i < 8; i++) {
         for (k = 0; k < 3; k++) {
-            SndGroup* gr = &g_sd->group[g];
+            SndGroup* gr = &g_sd->group[i];
             SndFade* f = &gr->fade[k];
             if (f->delta != 0 && !(gr->flags & 0x7F0)) {
                 f->fixed += f->delta;
@@ -198,15 +197,15 @@ void fn_800DC5FC(void)
                 f->cur = f->fixed >> 16;
                 if ((f->delta < 0 && f->cur <= f->target) || (f->delta > 0 && f->cur >= f->target)) {
                     f->cur = f->target;
-                    fn_800DB604(SND_VF_GROUP_MASK, g, k, f->cmd & 0xF000);
+                    fn_800DB604(SND_VF_GROUP_MASK, i, k, f->cmd & 0xF000);
                 }
-                gmask |= 1 << g;
+                gmask |= 1 << i;
             }
         }
     }
-    for (g = 0; g < 6; g++) {
+    for (i = 0; i < 6; i++) {
         for (k = 0; k < 3; k++) {
-            SndStream* s = &g_sd->stream[g];
+            SndStream* s = &g_sd->stream[i];
             SndFade* f = &s->fade[k];
             int d = f->delta;
             if ((d != 0 || f->timer != 0) && !(s->state & 0x7F0) && s->flags != 0) {
@@ -224,17 +223,17 @@ void fn_800DC5FC(void)
                 case 1:
                     if ((f->delta < 0 && f->cur <= f->target) || (f->delta > 0 && f->cur >= f->target)) {
                         f->cur = f->target;
-                        fn_800DB604(SND_VF_STREAM_MASK, g, k, f->cmd & 0xF000);
+                        fn_800DB604(SND_VF_STREAM_MASK, i, k, f->cmd & 0xF000);
                     }
                     break;
                 case 2:
                     if (f->timer == 0) {
                         f->cur = f->target;
-                        fn_800DB604(SND_VF_STREAM_MASK, g, k, f->cmd & 0xF000);
+                        fn_800DB604(SND_VF_STREAM_MASK, i, k, f->cmd & 0xF000);
                     }
                     break;
                 }
-                smask |= 1 << g;
+                smask |= 1 << i;
             }
         }
     }
