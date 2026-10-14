@@ -486,9 +486,14 @@ Details: [battle.h](../include/game/battle.h), [game-structs.md](game-structs.md
 The visuals of every attack, spell and hit flash are code, in 233 relocatable modules (REL) in two archives, loaded on demand:
 3,997 functions and 4.17 MB of `.text`. Nothing in `main.dol` knows what an effect looks like.
 
-Nine modules (b014, b047, b070, b097, b111, b127, b148, b165, b166) save the battle camera's eye and interest when they start
-(`fn_800943E8`, `fn_80094298`), shake the camera for 10 ticks and write the saved pose back at the end (`fn_8009436C`,
-`fn_8009421C`). The battle waits for its effect: while any effect module runs, the battle (and the attract demo's battle script)
+Eleven modules (b014, b047, b053, b070, b097, b111, b127, b148, b160, b165, b166) save the battle camera's eye and interest when
+they start (`fn_800943E8`, `fn_80094298`), shake the camera for a number of ticks (10 to 60) and write the saved pose back at the
+end (`fn_8009436C`, `fn_8009421C`). Ten of them ask for "the camera in use" (slot -1, which `fn_800944B4` resolves to the camera
+pushed on the camera stack, else the model camera playing, else the slot `g_cur_cam_slot` selected last); b127 asks for the 3D
+camera (slot 0) by number. The game starts an effect inside the scene's update, where the 3D camera is selected, so slot -1 is the
+battle camera; the same call made with the HUD camera selected would save the HUD camera's pose and later put it on the 3D camera.
+The saved pose is the camera's at the module's start: if the battle moves the camera while the effect runs (timed moves,
+`fn_80093C50`), the end of the shake puts it back where it was. The battle waits for its effect: while any effect module runs, the battle (and the attract demo's battle script)
 does not advance, so the same battle state is reached whichever module ran before. The console loads a module asynchronously, so a
 module becomes runnable a few ticks after its load is requested (`fn_800A90AC`, polled with `fn_800A9504(kind, id)`).
 
@@ -983,7 +988,7 @@ These are things the code and the disc do not tell us yet.
 
 ### Effects (pending a console comparison)
 
-11. Compared with the console (Dolphin, 2026-10-14): b080, b097 and b119 do draw, but only from about tick 90 to 130 of the effect, so a picture taken earlier shows nothing. b080 shows a faint glow on the attacker plus floor haze, then a burst; b119 a white-blue puff; b097 a big flash, rings and an orange cloud. b111, b112 and b138 keep the camera above the ground on the console. The modules that showed a low camera, a black lower half or a camera that ends away from the monsters in the recovered C (b047, b097, b111, b148, b165) are all in the group that saves the camera (see 3.7). A wrong saved pose in the recovered build is suspected, not proven. b018, b049, b050 and b113 have not been run on the console yet. Long thin shadows from a low sun (dusk) and the thin weapon shadows of arena 1 by day are the console's own.
+11. Compared with the console (Dolphin, 2026-10-14): b080, b097 and b119 do draw, but only from about tick 90 to 130 of the effect, so a picture taken earlier shows nothing. b080 shows a faint glow on the attacker plus floor haze, then a burst; b119 a white-blue puff; b097 a big flash, rings and an orange cloud. b111, b112 and b138 keep the camera above the ground on the console, and so do all the camera-saving modules (3.7) when they are started the way the game starts them (inside the scene update, 3D camera selected; compared with a console run only for b111). The low camera, black lower half and camera away from the monsters that the recovered modules showed (b047, b097, b111, b148, b165, and modules run after them) came from starting them with the HUD camera selected, not from the recovered C. b018, b049, b050 and b113 have not been run on the console yet. Long thin shadows from a low sun (dusk) and the thin weapon shadows of arena 1 by day are the console's own.
 12. (Answered 2026-10-14.) The `{0, 0, 2}` light descriptor in the middle of many modules' pools comes from a `static inline` light-update helper that the original source defined between two library bodies: the compiler creates the template where the helper is parsed, so its pool position shows where the helper sat. Still unexplained: the modules where the template is at the very end of the pool (b049, b074, b076, b086, b167-b169), and the swirl family (b114, b117, b118), whose pool has a 0x1C-byte block `00FF00FF 0 0 0 0 0.1 0` and four literals no recovered body uses (a function-scope static or a stripped body?).
 13. About half of the 233 modules have not been rewritten yet; what those attacks look like has not been inspected.
 
