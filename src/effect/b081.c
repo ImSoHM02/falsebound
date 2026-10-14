@@ -180,12 +180,12 @@ s32 _unresolved(B081Work* w, s32 cmd)
             w->discs[slot].dradius = 0.0f;
             w->discs[slot].pos = v;
         }
-        for (j = 0; j < 4; j++) {
+        for (i = 0; i < 4; i++) {
             slot = fx_find_free_tail(w->tails, 4);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x1C;
                 w->tails[slot].life = 0x1C;
-                w->tails[slot].delay = j;
+                w->tails[slot].delay = i;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex1;
                 w->tails[slot].variant = 0;
@@ -201,7 +201,7 @@ s32 _unresolved(B081Work* w, s32 cmd)
                 w->tails[slot].pos = v;
             }
         }
-        for (k = 0; k < 100; k++) {
+        for (i = 0; i < 100; i++) {
             slot = fx_find_free_debris(w->debris, 180);
             if (slot >= 0) {
                 u8 ddly;
@@ -245,7 +245,7 @@ s32 _unresolved(B081Work* w, s32 cmd)
             dx = (w->pa.x - w->pb.x) / 15.0f;
             dy = (w->pa.y - w->pb.y) / 15.0f;
             dz = (w->pa.z - w->pb.z) / 15.0f;
-            for (k = 0; k < 3; k++) {
+            for (i = 0; i < 3; i++) {
                 slot = fx_find_free_debris(w->debris, 180);
                 if (slot >= 0) {
                     u8 lf;
