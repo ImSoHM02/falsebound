@@ -1699,6 +1699,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     int i;
     int row;
     int col;
+    u32 req;
 
     text.a = alpha;
     cell.a = alpha;
@@ -1768,7 +1769,8 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     }
     HUD_TEXT(0, (f32) (x + 0x59), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x60\x82\x61\x82\x68\x82\x6B\x82\x68\x82\x73\x82\x78");
     for (i = 0; i < 1; i++) {
-        if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
+        req = a->marshal_def->ability_level;
+        if (req != 0 && a->marshal.level >= req) {
             fn_8002C8CC(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &text, a->marshal_def->ability + 0x29);
         }
     }
