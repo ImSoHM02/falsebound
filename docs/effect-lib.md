@@ -1330,7 +1330,9 @@ b034, b092, b134, b135, b170, b171). b003, b013, b127 are pool displacements onl
 The wave and rite templates' fade clamp is written constant first, `if (0x8000 <= wv->fade)` (target `cmpw rK, rX; bgt`), as in
 the swirl `_unresolved`. The streams template returns 0 after a failed start as well (the original's code; ours returned the init
 result: a behaviour fix); one branch target is left there (the original's failure path jumps into the `ret = 0` block at the end).
-b127's camera-shake frame `f` is a function-scope local (`CH_LOCALS`) and its source x shift is `+= 2.0f`.
+b127's camera-shake frame `f` is a function-scope local (`CH_LOCALS`) and its source x shift is `+= 2.0f`. The beam template's start ends with `ret = 0;` inside the success branch and one `return ret;` after it (the failure path
+then branches straight to the epilogue with the init's result in r3): b034, b170, b171 exact; b008, b134, b135 also take `Vec pt[2]`
+and `/ 2.0f` for their two-joint average (17 words left: an 0x10-byte larger frame and two int-to-float temporaries).
 
 ### Call-first multiplies in the library (`fmuls` operand order)
 
