@@ -20,6 +20,7 @@
 #include <dolphin/mtx.h>
 #include <stdlib.h>
 #include <effect/imports.h>
+#include <effect/lib/fxdiv.h>
 #include <game/effect.h>
 #include <game/asset_path.h>
 #include <effect/lib/fxfunnel.h>
@@ -30,6 +31,9 @@
 #include <effect/lib/fxorb64.h>
 #include <effect/lib/fxpath.h>
 #include <effect/lib/fxstreams.h>
+#include <effect/lib/fxflare.h>
+#include <effect/lib/fxarc.h>
+#include <effect/lib/fxmb.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -279,7 +283,7 @@ static inline s16 fx_find_free_sprite(FxSprite* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -291,7 +295,7 @@ static inline s16 fx_find_free_ring(FxRing* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -331,6 +335,46 @@ static inline f32 fx_atan2(f32 y, f32 x)
         return -1.5707964f;
     }
     return (f32)atan2(y, x);
+}
+
+/*
+ * Sets attachment point 0 of the first target (fn_800A8684) to `va` and of the second (fn_800A86A4) to `vb`. An
+ * inlined helper in the original: the swirl modules' start keeps both results in fresh registers (the second in the
+ * dead work pointer's register), which locals of _unresolved itself do not give (docs/effect-lib.md, "Inline helpers").
+ */
+static inline void fx_set_target_joints(s32 va, s32 vb)
+{
+    s32 a = fn_800A8684();
+    s32 b = fn_800A86A4();
+
+    fn_800ACEB0(a, 0, va);
+    fn_800ACEB0(b, 0, vb);
+}
+
+/* The same with two attachment points of the first target (0 and 1 set to `a0` and `a1`). */
+static inline void fx_set_target_joints2(s32 a0, s32 a1, s32 vb)
+{
+    s32 a = fn_800A8684();
+    s32 b = fn_800A86A4();
+
+    fn_800ACEB0(a, 0, a0);
+    fn_800ACEB0(a, 1, a1);
+    fn_800ACEB0(b, 0, vb);
+}
+
+/*
+ * The same with three attachment points of the first target (0, 1, 2 set to `a0`, `a1`, `a2`): the start of the swirl
+ * modules that aim at the centre of three joints (b116, b142) and of the chain modules b003 and b013.
+ */
+static inline void fx_set_target_joints3(s32 a0, s32 a1, s32 a2, s32 vb)
+{
+    s32 a = fn_800A8684();
+    s32 b = fn_800A86A4();
+
+    fn_800ACEB0(a, 0, a0);
+    fn_800ACEB0(a, 1, a1);
+    fn_800ACEB0(a, 2, a2);
+    fn_800ACEB0(b, 0, vb);
 }
 
 /* Effect variants 14 and above 16 draw nothing. */
@@ -526,7 +570,7 @@ static inline s16 fx_find_free_flip(FxFlip* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -562,7 +606,7 @@ static inline s16 fx_find_free_streak(FxStreak* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -644,7 +688,7 @@ static inline s16 fx_find_free_cbolt(FxCBolt* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -656,7 +700,7 @@ static inline s16 fx_find_free_vbolt(FxVBolt* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -797,7 +841,7 @@ static inline s16 fx_find_free_hist(FxHist* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -829,7 +873,7 @@ static inline s16 fx_find_free_ribbon2(FxRibbon2* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -965,7 +1009,7 @@ static inline s16 fx_find_free_tube(FxTube* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1059,7 +1103,7 @@ static inline s16 fx_find_free_bounce(FxBounce* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1092,7 +1136,7 @@ static inline s16 fx_find_free_loop(FxLoop* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1104,7 +1148,7 @@ static inline s16 fx_find_free_twist(FxTwist* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1161,7 +1205,7 @@ static inline s16 fx_find_free_coil(FxCoil* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1195,7 +1239,7 @@ static inline s16 fx_find_free_kite(FxKite* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1239,7 +1283,7 @@ static inline s16 fx_find_free_spinquad(FxSpinQuad* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1251,7 +1295,7 @@ static inline s16 fx_find_free_halo(FxHalo* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1263,7 +1307,7 @@ static inline s16 fx_find_free_disc(FxDisc* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1275,7 +1319,7 @@ static inline s16 fx_find_free_bolt(FxBolt* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1322,7 +1366,7 @@ static inline s16 fx_find_free_tail2(FxTail2* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1334,7 +1378,7 @@ static inline s16 fx_find_free_beam(FxBeam* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1346,7 +1390,7 @@ static inline s16 fx_find_free_tail(FxTail* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1358,7 +1402,7 @@ static inline s16 fx_find_free_strip(FxStrip* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1370,7 +1414,7 @@ static inline s16 fx_find_free_debris(FxDebris* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1382,7 +1426,7 @@ static inline s16 fx_find_free_mote(FxMote* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
@@ -1580,6 +1624,7 @@ static void fx_discs16_draw_r1(FxWaveHost230* host, struct FxDiscs16DrawWork_fxd
 static void fx_helix64b_draw_r3(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawr3* w, struct FxHelix64bScratch_fxhelix64bdrawr3* s);
 static s32 fx_streams_init(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
 static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
 static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
 static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
 static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
@@ -1674,6 +1719,7 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count);
 static f32 fx_strip_quad(Vec* out, Vec a, Vec b, f32* zrange, f32 wa, f32 wb);
 static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f32 k);
 static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k);
+static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k);
 
 /* grid (fourth run) */
 static void fx_grid24_place(FxGridTop* top, FxGridWork* w, FxGridScratch* s);

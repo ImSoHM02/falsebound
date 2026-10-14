@@ -57,7 +57,9 @@ static void fx_motes128d_place_r2(void* unused, FxMotes128dWork_fxmotes128dplace
         h = f * fn_800A99F4(c3);
         m = w->k2F34 * fn_800A99F4(c1);
         m = w->k2F30 + m;
-        s->size[i] = w->k2F2C + fn_800A99F4(q) * m;
+        f = fn_800A99F4(q);
+        f = f * m;
+        s->size[i] = w->k2F2C + f;
         s->pts[i].x = h * fn_800A99F4(c2);
         s->pts[i].y = g;
         s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);
@@ -69,11 +71,11 @@ static void fx_motes128d_place_r2(void* unused, FxMotes128dWork_fxmotes128dplace
         }
         if (w->k2F14 != zero) {
             if (w->frame % 2 != 0) {
-                s->size[i] = s->size[i] * 1.4f;
+                s->size[i] *= 1.4f;
             }
         }
+        c1 += 0x5853;
         c3 += 0x2358;
         c2 += 0x5358;
-        c1 += 0x5853;
     }
 }

@@ -91,7 +91,7 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
         a = acc + ((g % 3) * 0x850 + base);
         for (j = 0; j < 32; j++) {
             if (w->prog[g][j] > 0 && w->prog[g][j] < 0x4000) {
-                c = g % w->cells;
+                c = FX_MOD(g, w->cells);
                 x0 = w->tx[c];
                 q.v[0].uv.u = (f32)x0 / w->tex_w;
                 y0 = w->ty[c];

@@ -6,13 +6,31 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
+#include "effect/lib/ring/fx_rings_step.inc" /* not called: the linker strips it; its literals stay in the pool */
 
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0xA0C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1238 */
+#include "effect/lib/tail/fx_tails_step.inc" /* not called: the linker strips it; its uv tables stay in the pool */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x17B0 */
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x1DCC */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x9DC) */
@@ -44,30 +62,28 @@ typedef struct B167Work {
 s32 _unresolved(B167Work* w, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_tail_a = { 0x80, 0x10, 0x30, 0x80 };
-    static const GXColor c_tail_b = { 0x80, 0x10, 0x30, 0x40 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_beam0 = { 0x00, 0x40, 0x80, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_debris = { 0xC0, 0x10, 0x20, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x20, 0x60, 0xFF };
+    static GXColor c_tail_a = { 0x80, 0x10, 0x30, 0x80 };
+    static GXColor c_tail_b = { 0x80, 0x10, 0x30, 0x40 };
+    static GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_beam0 = { 0x00, 0x40, 0x80, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_debris = { 0xC0, 0x10, 0x20, 0x80 };
+    static GXColor c_light = { 0xFF, 0x20, 0x60, 0xFF };
     GfxOT* ot;
-    Vec vb;
-    Vec va;
+    Vec pt[2];
     Vec tv;
     Vec v;
     GXColor col;
     f32 dx;
     f32 dz;
-    f32 len;
+    f32 dy;
     s32 i;
     s32 k;
     s32 tick;
     s32 slot;
-    s8 dly;
     u8 ddly;
     s32 lf;
     u8* np;
@@ -103,13 +119,12 @@ s32 _unresolved(B167Work* w, s32 cmd)
     case 0x46:
         fn_800AD180(w->source, &v);
         v.y = 15.0f;
-        dly = 0;
         for (k = 0; k < 8; k++) {
             slot = fx_find_free_tail2(w->tails, 16);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x16;
                 w->tails[slot].life = 0x16;
-                w->tails[slot].delay = dly;
+                w->tails[slot].delay = k * 2;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex2;
                 w->tails[slot].variant = 3;
@@ -124,25 +139,24 @@ s32 _unresolved(B167Work* w, s32 cmd)
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
                 w->tails[slot].pos = v;
-                fn_800AD120(w->source, &vb);
-                vb.y = 0.0f;
-                fn_800AD120(w->target, &va);
-                va.y = 0.0f;
-                dx = va.x - vb.x;
-                dz = va.z - vb.z;
-                len = fx_sqrtf(dx * dx + dz * dz);
-                w->tails[slot].rot.x = fx_atan2(len, va.y - vb.y);
+                fn_800AD120(w->source, &pt[1]);
+                pt[1].y = 0.0f;
+                fn_800AD120(w->target, &pt[0]);
+                pt[0].y = 0.0f;
+                dx = pt[0].x - pt[1].x;
+                dz = pt[0].z - pt[1].z;
+                dy = pt[0].y - pt[1].y;
+                w->tails[slot].rot.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), dy);
                 w->tails[slot].rot.y = fx_atan2(dx, dz);
                 w->tails[slot].rot.z = 0.0f;
                 if (w->frame == 0x3B) {
-                    w->tails[slot].rot.x = w->tails[slot].rot.x - 0.523598790f;
-                    w->tails[slot].rot.y = w->tails[slot].rot.y + 0.785398185f;
+                    w->tails[slot].rot.x -= 0.523598790f;
+                    w->tails[slot].rot.y += 0.785398185f;
                 } else {
-                    w->tails[slot].rot.x = w->tails[slot].rot.x - 0.523598790f;
-                    w->tails[slot].rot.y = w->tails[slot].rot.y - 0.785398185f;
+                    w->tails[slot].rot.x -= 0.523598790f;
+                    w->tails[slot].rot.y -= 0.785398185f;
                 }
             }
-            dly += 2;
         }
         slot = fx_find_free_disc(w->discs, 4);
         if (slot >= 0) {
@@ -181,7 +195,7 @@ s32 _unresolved(B167Work* w, s32 cmd)
             w->beams[slot].c0 = c_beam0;
             w->beams[slot].c1 = c_beam1;
             w->beams[slot].nseg = 0x50;
-            w->beams[slot].seed = (u8)(rand() >> 4);
+            w->beams[slot].seed = (rand() >> 4) & 0xFF;
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 3.0f;
             w->beams[slot].half = 0.800000012f;
@@ -263,5 +277,8 @@ s32 _unresolved(B167Work* w, s32 cmd)
     fx_discs_step(w->discs, ot, 4);
     fx_beams_step(w->beams, ot, 2);
     fx_tails2_step(w->tails, ot, 16);
-    return w->frame == 0x3B || w->frame == 0x46;
+    if (w->frame == 0x3B || w->frame == 0x46) {
+        return 1;
+    }
+    return 0;
 }

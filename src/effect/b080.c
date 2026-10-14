@@ -6,6 +6,14 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -15,6 +23,14 @@
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1A98 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2010 */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x262C */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xB48) */
@@ -47,18 +63,18 @@ typedef struct B080Work {
 
 s32 _unresolved(B080Work* w, s32 cmd)
 {
-    static const GXColor c_blur = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_light = { 0x60, 0x80, 0xFF, 0xFF };
-    static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc0a = { 0x10, 0x30, 0x80, 0x30 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail_a = { 0xC0, 0x70, 0x40, 0xA0 };
-    static const GXColor c_tail_b = { 0xC0, 0x70, 0x40, 0x60 };
-    static const GXColor c_debris = { 0x40, 0x60, 0xC0, 0x80 };
-    static const GXColor c_spark = { 0x40, 0x60, 0xC0, 0x80 };
+    static GXColor c_blur = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_light = { 0x60, 0x80, 0xFF, 0xFF };
+    static GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_disc0a = { 0x10, 0x30, 0x80, 0x30 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_tail_a = { 0xC0, 0x70, 0x40, 0xA0 };
+    static GXColor c_tail_b = { 0xC0, 0x70, 0x40, 0x60 };
+    static GXColor c_debris = { 0x40, 0x60, 0xC0, 0x80 };
+    static GXColor c_spark = { 0x40, 0x60, 0xC0, 0x80 };
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -67,12 +83,10 @@ s32 _unresolved(B080Work* w, s32 cmd)
     f32 dz;
     s32 i;
     s32 j;
-    s32 k;
     s32 n;
     s32 r;
     s32 tick;
     s32 slot;
-    u8 dly;
     u8* np;
 
     ot = fn_800A1998();
@@ -134,7 +148,7 @@ s32 _unresolved(B080Work* w, s32 cmd)
         w->beam.c0 = c_beam0;
         w->beam.c1 = c_beam1;
         w->beam.nseg = 0x3C;
-        w->beam.seed = (u8)(rand() >> 4);
+        w->beam.seed = (rand() >> 4) & 0xFF;
         w->beam.table = w->noise;
         w->beam.scale = 2.79999995f;
         w->beam.half = 1.0f;
@@ -165,13 +179,12 @@ s32 _unresolved(B080Work* w, s32 cmd)
             w->discs[slot].dradius = 0.0f;
             w->discs[slot].pos = v;
         }
-        dly = 0;
-        for (j = 0; j < 4; j++) {
+        for (i = 0; i < 4; i++) {
             slot = fx_find_free_tail(w->tails, 4);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x1C;
                 w->tails[slot].life = 0x1C;
-                w->tails[slot].delay = dly;
+                w->tails[slot].delay = i;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex1;
                 w->tails[slot].variant = 0;
@@ -186,9 +199,8 @@ s32 _unresolved(B080Work* w, s32 cmd)
                 w->tails[slot].color_b = c_tail_b;
                 w->tails[slot].pos = v;
             }
-            dly++;
         }
-        for (k = 0; k < 100; k++) {
+        for (i = 0; i < 100; i++) {
             slot = fx_find_free_debris(w->debris, 180);
             if (slot >= 0) {
                 u8 ddly;
@@ -237,7 +249,7 @@ s32 _unresolved(B080Work* w, s32 cmd)
             } else {
                 n = 2;
             }
-            for (k = 0; k < n; k++) {
+            for (i = 0; i < n; i++) {
                 slot = fx_find_free_debris(w->debris, 180);
                 if (slot >= 0) {
                     u8 lf;

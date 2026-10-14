@@ -26,9 +26,10 @@ static void fx_lattice9_place(void* unused, FxLattice9Work* w, FxLattice9Scratch
     s32 row;
     s32 k;
     s32 t;
-    f32 ka;
-    f32 kb;
     f32 rad;
+    f32 y;
+    f32 kb;
+    f32 ka;
 
     q = w->prog;
     if (q < 0) {
@@ -46,10 +47,11 @@ static void fx_lattice9_place(void* unused, FxLattice9Work* w, FxLattice9Scratch
     rad = w->kE4;
     kb = (s->size * (f32)r) / 16384.0f;
     for (row = 0; row <= 8; row++) {
+        y = ka + (kb * (f32)row) / 8.0f;
         for (k = 0; k <= 8; k++) {
             t = (k * 0x10000) / 8;
             s->pts[row][k].x = rad * fn_800A99F4(t);
-            s->pts[row][k].y = ka + (kb * (f32)row) * 0.125f;
+            s->pts[row][k].y = y;
             s->pts[row][k].z = rad * fn_800A99F4(t + 0x4000);
         }
     }

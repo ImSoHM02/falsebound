@@ -33,7 +33,7 @@
 #define GRU_O_END 0x3C
 #define GRU_G_END 0xDC
 #define GRU_END 0x118
-#define GRU_TEXS fn_800ACEB0(t0, 0, 0x40); fn_800ACEB0(t0, 1, 0x41);
+#define GRU_JOINTS fx_set_target_joints2(0x40, 0x41, 1);
 #define GRU_LOCALS Vec p1; Vec p0;
 #define GRU_POS fn_800ACE40(t0, 0, &p0);     fn_800ACE40(t0, 1, &p1);     PSVECAdd(&p0, &p1, &w->ctl.src);     w->ctl.src.x = w->ctl.src.x * 0.5f;     w->ctl.src.y = w->ctl.src.y * 0.5f;     w->ctl.src.z = w->ctl.src.z * 0.5f;     w->ctl.src.y = w->ctl.src.y + 2.0f;
 #include "effect/lib/grid/gr_unresolved.inc"

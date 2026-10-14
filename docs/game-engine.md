@@ -215,6 +215,12 @@ four 640x480 EFB copy textures (`0x801BC07C`; prim flag bit 14 captures the EFB)
 origin (x -320..320, y 240..-240). The HUD camera is orthographic, full-screen quads are hard-coded to those bounds, and the text and
 window code subtracts (320, 240) from top-left pixel coordinates.
 
+The selection cursor of the lists and tile grids (`fn_80026D88(mode, x, y, w, h, alpha)`) is two square pieces cut from the HUD sheet
+(`fn_8008FC84(0, 0, 7)`), drawn just outside the selected rectangle: one at each end (mode 1: left of `x` and right of `x + w`) or
+above and below it (mode 0). The pieces are 16 units square and 18 on the frames where the global frame counter (`fn_8009D960`)
+modulo 20 is above 12, 7 of every 20, so the cursor pulses and sticks out of its window by up to 18 units; a window laid out 8 units
+from another (the map's REPLENISH and HEALING screens) gets the cursor's piece within 2 units of its neighbour's frame.
+
 Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [unit_800A9AB8.h](../include/game/unit_800A9AB8.h).
 
 ### 2.5 Cameras, lights, fog, shadows, fades
@@ -548,6 +554,8 @@ view and base matrices, `done` and `running`) followed by the effect's own work 
 to start the end, and 0x10000 when everything has stopped, which sets `done`): a part whose progress reaches 0x4000 starts over and counts a lap while the stage is below its closing stage, and stays at 0x4000 after
 that. Rings of orbs and streams use a progress per element of `-i * 0x4000 / n` at the start, so the elements follow each other, and an angle built from the lap count for a different shape on every lap. The big beam effects
 (b099, b100, b008 and their families) put a scratch area of up to 0x7F0C bytes on the stack (two `stwu` for a frame over 32 KB) and call a dozen place and draw bodies on it.
+
+Two more stream-burst variants add their own part behind the streams' work area (at controller +0x30C + 0xA20): b048 draws **ten flares** on the first target (screen-space quads that grow with a progress value, shifted against the target's offset from the screen centre and wobbled by two sines; the colour is a fixed blue-white, the alpha fades with the stage) and b082 draws **six lightning ribbons** between the first target's attachment points (25 points per ribbon with two sine wobbles, 24 textured flat segments each, a light that fades in and out, the model asked again every frame for 11 of 21 effect id pairs in a frame-shifted order). b137 shares four of b082's bodies. b096, b151 and b035 are a "motes burst": a beam between the targets with a 16-ring x 33-point shell, a 64-mote orbit, a 128-mote swarm, a disc, bands and the b048 flares; their third part (256 motes) is initialised and never updated or drawn, and their start function always reports success whatever the inits returned. Details: `docs/effect-lib.md`, "Findings of the twelfth C run".
 
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
@@ -902,7 +910,8 @@ The last column says whether a player can see the effect.
 | map HUD (`fn_8000EEA4`, `fn_80010B28`, `fn_8001236C`) | `page` read uninitialised when the phase is 0xC-0xE and `info_kind != 2`; side 1 writes the colour to `d` but draws the name with `c`; a leftover loop counter in a threshold. | possible small HUD glitches (unconfirmed) |
 | `texp.c` `HSD_TExpSetReg` | assembles TEV constants in an uninitialised local array `GXColor reg[8]`, so some constant-colour calls carry stack garbage in channels the TEV does not use. | no |
 | `model.c` `fn_8009B414` | in a load mode other than 0, 1 or 2 (retail uses 2) the file-name buffer is left uninitialised. | not reachable in retail |
-| effect library: `fx_orbs100_draw` | adds an angle base that nothing sets (a caller register); `fx_bolts_step` mode 0 reads an uninitialised count (unreachable from the known spawns); b070 finds free sprite slots over 90 entries while its pool holds 60, b069 free tube slots over 4 of 6; the chain modules (b001, b003, b127) leave the orb area unset if their effect texture is missing; b053 searches free tails over 16 entries with a pool of 10, b160 free discs over 4 with a pool of 3; z098 spawns its big kite without checking the slot (a slot of -1 cannot happen in practice); the path stream (z097, z149) builds its direction vector from a point nothing sets and sets up a second quad prim that it never draws; b099/b100's 32-stream placer discards two sine results. | effect timing/looks only; not in normal play |
+| effect library: `fx_orbs100_draw` | adds an angle base that nothing sets (a caller register); `fx_bolts_step` mode 0 reads an uninitialised count (unreachable from the known spawns); b070 finds free sprite slots over 90 entries while its pool holds 60, b069 free tube slots over 4 of 6; the chain modules (b001, b003, b127) leave the orb area unset if their effect texture is missing; b053 searches free tails over 16 entries with a pool of 10, b160 free discs over 4 with a pool of 3; z098 spawns its big kite without checking the slot (a slot of -1 cannot happen in practice); the path stream (z097, z149) builds its direction vector from a point nothing sets and sets up a second quad prim that it never draws; b099/b100's 32-stream placer discards two sine results. The streams modules' `_unresolved` (b099, b100) returns 0 from the start call even when the init failed to load its textures (the caller cannot tell a failed start from a good one). | effect timing/looks only; not in normal play |
+| integer division by zero (effect library and others) | `a / n` and `a % n` compile to `divw` (and `mullw`/`subf` for the remainder), which does not trap on the Gekko: for `n == 0` (and `INT_MIN / -1`) the quotient is -1 for a negative dividend and 0 otherwise (Dolphin's `divwx`), so the remainder is the dividend. The bolt effects (`fx_bolts_step`, `fx_cbolts_step`, `fx_vbolts_step`) draw `(rand() >> 4) % n` with `n = 200 * length` of a segment, which is 0 when the bolt's two ends coincide: the console then jitters every point by `rand() >> 4` hundredths (up to about 20 units) instead of trapping. Other divisors that a data value can make zero: the colour-times-alpha divisions by a module's colour maximum (`amax`, `col2_max`), `i % ncell` and the like in the swarm, grid and motes draws. The PC build reproduces the console result through `FX_DIV`/`FX_MOD` (`include/effect/lib/fxdiv.h`); x64 `idiv` traps. | the bolt jitter, when it happens |
 | `thp.c` | after a read or decode error the movie thread spins until the scene exit cancels it. | only with a bad disc read |
 | `card_data.c`, sound driver | `fn_800A7F74` treats the getter's `-1` ("bad id") as true; the growth table has 12 rows while `growth_class` has 4 bits; the driver reads `lbl_802841A0[bank]` unbounded (bank `>= 0xC0`) and monster id `0xBB` would map onto the common bank; `fn_800A63AC` computes the HP gain from the ATK/DEF range, so a growth row with `min == max` gives no growth. | latent; no shipped data is known to trigger them |
 
@@ -966,9 +975,50 @@ scope, and between one variable reused across `switch` cases or loops and separa
 matched sources keep those shapes (for example `fn_800A0C3C`, the prim drawer, declares most of its locals at function scope and
 assigns them after the declarations).
 
+Draw bodies that fill a vertex colour from byte fields and then compute an angle (`i % 3` through `mulhw`): the original loads all four colour
+bytes before storing any and computes the angle first. The source that gives this is four `u8` locals loaded in r, g, b, a order and stored
+after the loads, with the angle arithmetic written above them (`fx_orbs_draw_a`, `fx_sprites64_draw`). A pointer to a stack `Vec` that the
+original forms before a branch (`addi r5,r1,N` above the test) is a named pointer local assigned before the `if` (`fx_halo33_draw`).
+
 Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
 `x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
-match with the division form. A named temporary for one factor of a product swaps the operand order.
+match with the division form. A named temporary for one factor of a product swaps the operand order. In particular a product of a
+call result and a variable compiles with the variable first (`mullw rD,x,r3`) whichever way it is written, under every GC version;
+the original's call-first form (`mullw rD,r3,x`, all the sound driver's volume products `fn_800E16C0(vol) * a / 1024`) means the
+source kept the call result in its own variable first (`v = fn_800E16C0(...); v = v * a / 1024;`). The effect library's place
+bodies follow the same rule for `fmuls` (`f = sin(q); f = f * k;`), and their companions: `x *= k` (not `x = x * k`) for the
+(x, k) order, `zero` as a local in float tests against 0, an addition whose quotient comes first only through `ang = j * K;
+ang = ang / 32 + off;`, and a counter that steps with a loop written in the loop header (`for (k = 0; k < 48; k++, a2 += K)`),
+which decides the order of the induction updates at the loop end.
+
+An array of locals is addressed differently from separate locals: `&pt[1]` and `&pt[2]` of a `Vec pt[3]` are CSE'd expressions
+that MWCC keeps in callee-saved registers across calls, while `&pt[0]` and a plain local's address are rematerialised (`addi rX,
+r1, K`) at each use. The effect modules' three-joint averages are such arrays. A local helper that is inlined keeps its own
+variables, so the effect start code that sets the target joints (`fx_set_target_joints`, `_2`, `_3` in `fxlib.h`) keeps the two
+getter results in fresh registers; the same statements written in `_unresolved` itself route the second result through r0.
+
+The sound driver's volume products also come out call-first when the whole product is one expression whose left factor is itself
+an expression: `(master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(...)) / 1024 * fn_800E16C0(v->vol) / 1024` (the volume setters
+`fn_800DB058`/`23C`/`420`, `fn_800DC5FC`, `fn_800DE948`; `fn_800E0F68`/`fn_800E0E14` even pass it straight as the argument of the
+inlined `fn_800E10BC`). Many driver functions declare every local at the top in C89 style, block-scope pointers included, with the
+interrupt state assigned after the declarations (`fn_800DE948` declares `s, v, f, master, i, j, ok, en` and only matches that way),
+and `fn_800DB604` keeps one function-scope `SndFade* f` for both the stream and the group branch. A sample-rate ratio is written
+`((u32)pitch << 16) / 32000` with the cast on the signed field (`fn_800DD1F0`). The driver addresses voice/stream records through
+a pointer to the record and re-reads `v->vpb` after each store through it (`fn_800DDEF0`, `fn_800DE348`), and tests
+`g_sd->stream[i].flags` before taking `&g_sd->stream[i]` (`fn_800DE948`).
+
+Prototype types of callees matter: `fn_8009A29C` takes an `int` slot, and with the `s32` (`long`) prototype the scene loader
+`fn_8009CB8C` coloured its slot temporary ahead of every local (43 words); `int` and `u32` give the original. In a straight run of
+stores MWCC loads each constant once and colours the constant registers in first-use order, so the position of the bit-field
+flag stores in `fn_8009EEB4` (the scene-state reset) decided 59 words: the original stores the flags between `scene_stack[0]` and
+`flag_fade_color`. Four flag setters (`fn_8009D814` and its siblings, `g_sys.flag = on != 0;`) fold the `srwi` of the `!= 0` test into
+the bit insert (`rlwimi r0,r3,4,28,28`); GC/1.3.2 only does that under `-proc 601` or in GC/3.0a3 and later, never at `-proc gekko`
+with any source form tried, so they stay unmatched. A `u8` parameter that the original extends in place (`clrlwi r30,r30,24` on the
+parameter's own register: `fn_800E0F68`, `fn_800E0E14`, `fn_800E0C4C`) comes only from the no-op `slot = (u8)slot;` among the forms
+tried, which is not accepted as source; how the original got it is open.
+
+Loops over a table inside a struct are written as explicit pointer walks in the original (`ap = adef->place; for (i = 0; i < 0x14;
+i++, ap++)`), even where an index would do, and the scene loader `fn_8009B7FC` uses a separate pointer per `switch` case.
 
 Literal pools: `.rodata` holds strings (`-str reuse,readonly`) interleaved with float literals in first-use order. Local aggregate
 templates are created at parse time (reverse function order under `deferred`). A function that references three or more objects of
@@ -989,6 +1039,25 @@ MWCC keeps the source operand order of a comparison against a constant that need
 `cmpw rK, rX; bgt`, `w->stage >= 0xFFFF` gives `cmpw rX, rK; blt`). A running angle that the original wrote as an index product
 (`a = i * K`, `j * K1 + k * K2`) is strength-reduced into an induction variable created before the loop's pointer variables (high
 callee-saved register), unlike a hand-written accumulator (`a += K`). `0.0f + x` is folded unless the zero is a variable.
+
+Chained assignments store the rightmost target first: `c[1].x = c[2].x = h;` stores `c[2].x`, then `c[1].x`, and the effect library's
+corner, colour and alpha stores (debris, cones, halos, loops, twists, prisms, blur, tails) only match with the original's chains (corners
+often in x, z, y order). A named local changes colouring order against compiler temporaries: `segs = n * 4 + 1` declared after `n`
+(discs), `sc = beam->scale` declared after the other floats (beams, tails), a quotient temp `f = size / (f32)(max - flat); sa = f * life`
+(kites) each moved a value into the original's register. The address of an array element on the stack (`Vec pt[2]`, `&pt[1]`) is
+computed once and kept in a callee-saved register, which a separate `Vec` local does not do; that is how the modules that fetch two
+target positions show their `Vec pt[2]`.
+
+A `const` static's load can be moved above the stores before it; a writable static's load cannot. The effect modules' spawn blocks load
+their colour tables right after the preceding field stores, so the original's colour statics are writable, yet they sit in `.rodata`
+with the literals: the module sources used `#pragma section data_type ".rodata" ".rodata"` (or an equivalent default section). Every one
+of the 233 retail modules has `_prolog` at offset 0, `_epilog` at 4 and `_unresolved` after them while their literals come last in the
+pool, which is what compiling the entry points into `.init` and linking `.init` in front of `.text` gives (MWCC's default section
+pragma, `config/GYFEA4/module_init.lcf`). Some draw loops declare a corner array one element short (`Vec c[3]` written up to `c[3]`): the
+fourth corner lands on a dead matrix next to it in the frame (`fx_loops_step`, `fx_twists_step`; an original bug, harmless on the
+console, given a real fourth element on PC).
+
+Integer division and remainder by a variable compile to `divw`/`divwu` (constants become multiplications), so a divide-by-zero in the source is silent on the console and a crash on x64. The effect library writes every integer division whose divisor is not a non-zero constant as `FX_DIV(a, n)` / `FX_MOD(a, n)` (`include/effect/lib/fxdiv.h`): the plain operators on CodeWarrior (object files byte-identical), the console's result (quotient 0 or -1, remainder = dividend) under `TARGET_PC`. Tool: `build/cw/worker_tools/effect_modules/run12/divscan.py` lists every `divw`/`divwu` of the compiled objects (`ours`) and of the original module objects (`orig`); the counts per function agree wherever C exists, so a new body only needs the macro where the scan shows a `divw`.
 
 `.bss` order: uninitialised globals come in reverse order of definition (statics: first use, including uses in stripped functions),
 `= 0` scalars first, and `= {0}` arrays go to `.data`.

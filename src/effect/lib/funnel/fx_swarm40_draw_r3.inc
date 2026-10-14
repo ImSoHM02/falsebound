@@ -116,9 +116,9 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
             fn_800A0BE4(&q1.hdr, ot, (u32)(4.0f * (depth - s->scale[i])));
             if (i % 2 != 0) {
                 al = s->alpha[i];
-                q2.color.r = (w->cb[0] * al) / w->amax;
-                q2.color.g = (w->cb[1] * al) / w->amax;
-                q2.color.b = (w->cb[2] * al) / w->amax;
+                q2.color.r = FX_DIV(w->cb[0] * al, w->amax);
+                q2.color.g = FX_DIV(w->cb[1] * al, w->amax);
+                q2.color.b = FX_DIV(w->cb[2] * al, w->amax);
                 q2.color.a = al;
                 fn_800A2768(&s->pos3[i], host->view, &vpx.pos, &depth);
                 sz = s->scale[i];

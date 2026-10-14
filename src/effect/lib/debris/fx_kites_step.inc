@@ -14,11 +14,11 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
     Mtx view;
     Mtx cam;
     Vec c[4];
-    Vec mid;
-    f32 depth;
-    f32 sa;
+    f32 depth[4];
     f32 sb;
+    f32 sa;
     f32 ang;
+    f32 f;
     s32 i;
     s32 j;
     s32 tick;
@@ -47,12 +47,14 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
             k->size_a = k->size_a + k->dsize_a;
         }
         if ((k->flags & 2) && !(age < k->flat)) {
-            sa = (k->size_a / (f32)(k->life_max - k->flat)) * (f32)k->life;
+            f = k->size_a / (f32)(k->life_max - k->flat);
+            sa = f * (f32)k->life;
         } else {
             sa = k->size_a;
         }
         if ((k->flags & 1) && !(age < k->flat)) {
-            sb = (k->size_b / (f32)(k->life_max - k->flat)) * (f32)k->life;
+            f = k->size_b / (f32)(k->life_max - k->flat);
+            sb = f * (f32)k->life;
         } else {
             sb = k->size_b;
         }
@@ -73,17 +75,17 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
         fn_800A2894(cam, &k->pos);
         PSMTXConcat(view, cam, mm);
         qc.hdr.flags = 6;
-        qc.hdr.count_m1 = 3;
         qc.hdr.tag = 0x48;
+        qc.hdr.count_m1 = 3;
         qc.hdr.tex_layers = 0;
         qc.hdr.vtx_prog = 0x9999Bull;
         qc.hdr.next = NULL;
         fn_8009FAD4(&qc.hdr, 1);
         qc.hdr.flags |= 0x40000;
-        if (fn_800A2598(c, mm, &qc.hdr, &depth) != 0) {
+        if (fn_800A2598(c, mm, &qc.hdr, depth) != 0) {
             qa.hdr.flags = 0x83;
-            qa.hdr.count_m1 = 2;
             qa.hdr.tag = 0x48;
+            qa.hdr.count_m1 = 2;
             qa.hdr.tex_layers = 0;
             qa.hdr.vtx_prog = 0x9B9B9Bull;
             qa.hdr.next = NULL;
@@ -98,10 +100,9 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
                     qa.v[1].color.a = qa.v[2].color.a = (k->color_b.a >> 4) * k->life;
                 }
             }
-            mid.z = qc.pos[0].z;
-            mid.x = qc.pos[0].x + 0.5f * (qc.pos[2].x - qc.pos[0].x);
-            mid.y = qc.pos[0].y + 0.5f * (qc.pos[2].y - qc.pos[0].y);
-            qa.v[0].pos = mid;
+            qa.v[0].pos.x = qc.pos[0].x + 0.5f * (qc.pos[2].x - qc.pos[0].x);
+            qa.v[0].pos.y = qc.pos[0].y + 0.5f * (qc.pos[2].y - qc.pos[0].y);
+            qa.v[0].pos.z = qc.pos[0].z;
             for (j = 0; j < 4; j++) {
                 switch (j) {
                 case 0:
@@ -124,7 +125,7 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
                 if (k->flags & 0x80) {
                     fn_800A0BE4(&qa.hdr, ot, 1);
                 } else {
-                    fn_800A0BE4(&qa.hdr, ot, (u32)(4.0f * depth));
+                    fn_800A0BE4(&qa.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
         }

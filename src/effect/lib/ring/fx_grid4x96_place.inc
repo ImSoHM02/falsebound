@@ -53,25 +53,25 @@ static void fx_grid4x96_place(void* unused, FxGrid4Work* w, FxGrid4Scratch* s)
     f32 b;
     f32 k;
     f32 m;
-    Vec* org;
 
     for (g = 0; g < 4; g++) {
-        org = (Vec*)((u8*)s + g * 0xC0 + 0x10);
         for (j = 0; j < 96; j++) {
             q = w->prog[g][j];
             if (q > 0x4000) {
                 q = 0x4000;
             } else if (q <= 0) {
                 q = 0;
-                w->start[g][j] = *org;
+                w->start[g][j] = *(Vec*)((u8*)s + g * 0xC0 + 0x10);
             }
             fa = __fabs(w->k1D90 * fn_800A99F4(c1));
-            k = w->k1D88 + fn_800A99F4(q) * (w->k1D8C + (f32)fa);
+            k = fn_800A99F4(q);
+            k = k * (w->k1D8C + (f32)fa);
+            k = w->k1D88 + k;
             a = k * fn_800A99F4(c3 + 0x4000);
             b = k * fn_800A99F4(c3);
             fa = __fabs(w->k1D9C * fn_800A99F4(c1));
-            m = w->k1D98 + (f32)fa;
-            m = fn_800A99F4(q) * m;
+            m = fn_800A99F4(q);
+            m = m * (w->k1D98 + (f32)fa);
             s->size[g][j] = w->k1D94 + m;
             s->pts[g][j].x = b * fn_800A99F4(c2);
             s->pts[g][j].y = a;
@@ -82,9 +82,9 @@ static void fx_grid4x96_place(void* unused, FxGrid4Work* w, FxGrid4Scratch* s)
             } else {
                 s->alpha[g][j] = (w->amax * (0x4000 - q)) / 8192;
             }
+            c1 += 0x5853;
             c3 += 0x2358;
             c2 += 0x5358;
-            c1 += 0x5853;
         }
     }
 }

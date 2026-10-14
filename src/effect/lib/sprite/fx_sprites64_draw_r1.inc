@@ -36,6 +36,10 @@ static void fx_sprites64_draw_r1(FxWaveHost230* host, FxSprites64Work_fxsprites6
     f32 cs;
     s32 t;
     s32 seed;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = fn_800A1998();
     q.hdr.flags = 0x806;
@@ -83,12 +87,16 @@ static void fx_sprites64_draw_r1(FxWaveHost230* host, FxSprites64Work_fxsprites6
     fn_8009FAD4(&dead, 1);
     for (i = 0; i < 192; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            q.color.r = w->col[0];
-            q.color.g = w->col[1];
-            q.color.b = w->col[2];
-            q.color.a = s->alpha[i];
             seed = i * 0x6580;
             t = seed + (i % 5) * 0x6983;
+            cr = w->col[0];
+            cg = w->col[1];
+            cb = w->col[2];
+            ca = s->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
             c = tmpx.pos;
             sz = s->size[i];

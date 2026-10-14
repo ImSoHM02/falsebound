@@ -7,6 +7,9 @@
  * statements that advance the stage with the frame), optionally BM_START (the first frame of the step, 0), BM_SRCSUB
  * (the statements that find both end points and their difference) and BM_INIT_LAST (the start runs the init last). Each module's constants differ, the code is the same.
  */
+#ifndef BM_JOINTS
+#define BM_JOINTS fx_set_target_joints(BM_TEX, 1);
+#endif
 #ifndef BM_TOP
 #define BM_TOP FxBeamTop
 #endif
@@ -49,10 +52,7 @@ s32 _unresolved(FxBmWork* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        BM_TEXS
-        fn_800ACEB0(t1, 0, 1);
+        BM_JOINTS
         return BM_INIT(&w->ctl, cmd, b);
 #endif
         ret = BM_INIT(&w->ctl, cmd, b);
@@ -67,11 +67,8 @@ s32 _unresolved(FxBmWork* w, s32 cmd)
             w->ctl.rx = 0;
             w->ctl.ry = 0;
             w->ctl.rz = 0;
-            t0 = fn_800A8684();
-            t1 = fn_800A86A4();
-            BM_TEXS
-            fn_800ACEB0(t1, 0, 1);
-            return 0;
+            BM_JOINTS
+            ret = 0;
         }
         return ret;
     }

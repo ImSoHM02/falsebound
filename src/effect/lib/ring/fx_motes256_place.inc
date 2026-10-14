@@ -50,14 +50,15 @@ static void fx_motes256_place(void* unused, FxMotes256Work* w, FxMotes256Scratch
             q = 0x4000;
         } else if (q <= 0) {
             q = 0;
-            w->start[i] = w->src[i % w->nsrc];
+            w->start[i] = w->src[FX_MOD(i, w->nsrc)];
         }
         f = w->k129C * fn_800A99F4(q);
         g = f * fn_800A99F4(c3 + 0x4000);
         h = f * fn_800A99F4(c3);
         k = w->k12A0 * fn_800A99F4(c1);
         m = w->k12A4 + k;
-        s->size[i] = fn_800A99F4(q) * m;
+        f = fn_800A99F4(q);
+        s->size[i] = f * m;
         s->pts[i].x = h * fn_800A99F4(c2);
         s->pts[i].y = g;
         s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);
@@ -69,7 +70,7 @@ static void fx_motes256_place(void* unused, FxMotes256Work* w, FxMotes256Scratch
         }
         if (w->k1288 != zero) {
             if (w->frame % 2 != 0) {
-                s->size[i] = s->size[i] * 1.4f;
+                s->size[i] *= 1.4f;
             }
         }
         c1 += w->nsrc * 0x5853;

@@ -20,13 +20,13 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
     Vec dir;
     Vec rot;
     s32 i;
-    s32 m;
     s32 tick;
     s32 len;
     u8 idx;
-    u8* p;
+    s32 m;
     f32 x, y, z;
     f32 mag;
+    f32 sc;
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
@@ -81,22 +81,22 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
         fn_800A2894(mv, &beam->pos);
         PSMTXConcat(view, mv, mv);
         for (m = 0; m < beam->nseg; m++) {
-            p = beam->table + idx;
+            sc = beam->scale;
+            x = sc * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
+            y = sc * (f32)(beam->table[idx + 2] - beam->table[idx + 3]) / 255.0f;
             idx += 4;
-            x = beam->scale * (f32)(p[0] - p[1]) / 255.0f;
-            y = beam->scale * (f32)(p[2] - p[3]) / 255.0f;
             if (beam->flags & 1) {
-                z = beam->scale * (f32)beam->table[idx++] / 255.0f;
+                z = sc * (f32)beam->table[idx++] / 255.0f;
             } else {
-                z = beam->scale * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
+                z = sc * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
                 idx += 2;
             }
             if (beam->zscale != 0.0f) {
                 z = z * beam->zscale;
             }
             dir.x = x * (f32)len;
-            dir.z = y * (f32)len;
             dir.y = z * (f32)len;
+            dir.z = y * (f32)len;
             mag = fx_sqrtf(dir.x * dir.x + dir.z * dir.z);
             rot.x = fx_atan2(mag, dir.y);
             rot.y = fx_atan2(dir.x, dir.z);
@@ -120,12 +120,12 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
             c[1].z = 0.0f;
             c[0].z = 0.0f;
             c[0].x = beam->half;
-            c[2].y = 0.0f;
+            c[2].x = 0.0f;
             c[1].x = -beam->half;
             mag = PSVECMag(&dir);
             c[1].y = mag;
             c[0].y = mag;
-            c[2].x = 0.0f;
+            c[2].y = 0.0f;
             if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }

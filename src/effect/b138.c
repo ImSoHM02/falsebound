@@ -6,6 +6,14 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -14,6 +22,14 @@
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x1B2C */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x2148 */
 #include "effect/lib/beam/fx_prisms_step.inc" /* @text 0x2944 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xD58) */
@@ -45,28 +61,28 @@ typedef struct B138Work {
 s32 _unresolved(B138Work* w, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_pr_a = { 0x20, 0x20, 0x80, 0x40 };
-    static const GXColor c_pr_b = { 0x50, 0x50, 0x80, 0x80 };
-    static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail_a = { 0xC0, 0x70, 0x40, 0xA0 };
-    static const GXColor c_tail_b = { 0xC0, 0x70, 0x40, 0x60 };
-    static const GXColor c_debris = { 0x40, 0x60, 0xC0, 0x80 };
-    static const GXColor c_spark = { 0x40, 0x60, 0xC0, 0x80 };
-    static const GXColor c_light = { 0x6F, 0x80, 0xFF, 0xFF };
+    static GXColor c_pr_a = { 0x20, 0x20, 0x80, 0x40 };
+    static GXColor c_pr_b = { 0x50, 0x50, 0x80, 0x80 };
+    static GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_tail_a = { 0xC0, 0x70, 0x40, 0xA0 };
+    static GXColor c_tail_b = { 0xC0, 0x70, 0x40, 0x60 };
+    static GXColor c_debris = { 0x40, 0x60, 0xC0, 0x80 };
+    static GXColor c_spark = { 0x40, 0x60, 0xC0, 0x80 };
+    static GXColor c_light = { 0x6F, 0x80, 0xFF, 0xFF };
     GfxOT* ot;
+    Mtx m;
+    Vec vp;
+    Vec tp;
     Vec tv;
     Vec v;
     Vec dv;
     Vec rv;
-    Vec o;
-    Vec vp;
-    Mtx m;
+    f32 depth;
     GXColor col;
     f32 len;
-    f32 depth;
     s32 i;
     s32 j;
     s32 k;
@@ -128,13 +144,13 @@ s32 _unresolved(B138Work* w, s32 cmd)
         dv.x = w->pa.x - w->pb.x;
         dv.y = w->pa.y - w->pb.y;
         dv.z = w->pa.z - w->pb.z;
-        o.y = PSVECMag(&dv);
-        o.z = 0.0f;
-        o.x = 0.0f;
-        PSMTXMultVec(m, &o, &o);
-        w->pa.x = o.x + w->pb.x;
-        w->pa.y = o.y + w->pb.y;
-        w->pa.z = o.z + w->pb.z;
+        tv.y = PSVECMag(&dv);
+        tv.z = 0.0f;
+        tv.x = 0.0f;
+        PSMTXMultVec(m, &tv, &tv);
+        w->pa.x = tv.x + w->pb.x;
+        w->pa.y = tv.y + w->pb.y;
+        w->pa.z = tv.z + w->pb.z;
         break;
     case 0x22:
         fn_800AD120(w->source, &v);
@@ -211,11 +227,11 @@ s32 _unresolved(B138Work* w, s32 cmd)
         return 5;
     }
     if (w->frame >= 1 && w->frame < 0xF) {
-        w->prisms[0].half = w->prisms[0].half + 0.200000003f;
+        w->prisms[0].half += 0.200000003f;
     }
     fn_80093340(m);
-    fn_800AD120(w->target, &tv);
-    fn_800A2768(&tv, m, &vp, &depth);
+    fn_800AD120(w->target, &tp);
+    fn_800A2768(&tp, m, &vp, &depth);
     w->prisms[0].prio = (u32)(4.0f * depth) - 1;
     if (w->frame < 0x18) {
         fn_800ACE40(w->target, 0, &w->pa);

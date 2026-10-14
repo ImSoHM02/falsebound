@@ -48,7 +48,7 @@ static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         if (w->prog2[i] > 0 && w->prog2[i] < 0x4000) {
-            idx = i % w->ncell2;
+            idx = FX_MOD(i, w->ncell2);
             q.v[0].uv.u = (f32)w->cells2.u[idx] / w->tw2;
             q.v[0].uv.v = (f32)w->cells2.v[idx] / w->th2;
             q.v[1].uv.u = (f32)(w->cells2.u[idx] + w->cells2.du[idx]) / w->tw2;

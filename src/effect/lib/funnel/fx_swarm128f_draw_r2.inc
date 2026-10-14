@@ -73,7 +73,7 @@ static void fx_swarm128f_draw_r2(FxWaveHost230* host, FxSwarm128fWork_fxswarm128
     fn_8009FAD4(&dead, 1);
     for (i = 0; i < 16; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            c = i % w->ncell;
+            c = FX_MOD(i, w->ncell);
             a = i * 0x1850 + ((i % 3) * 0x850 + tk);
             q.v[0].uv.u = (f32)w->cx[c] / w->tw;
             q.v[0].uv.v = (f32)w->cx[c + 4] / w->th;

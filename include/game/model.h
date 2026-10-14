@@ -430,7 +430,7 @@ s32 fn_8009BC54(s32 slot, s32 model_id);                /* empty the slot and re
 s32 fn_80099D64(s32 slot, s32 sorted);                  /* fn_80099958 with default arguments */
 s32 fn_80099DB4(s32 slot);                              /* per frame update: pose, animation step, bounds, attachment points */
 s32 fn_8009A25C(s32 slot);                              /* index of the slot's model id in the card-number table, -1 = none */
-s32 fn_8009A29C(s32 slot);                              /* the slot's model id, -1 = none */
+s32 fn_8009A29C(int slot);                              /* the slot's model id, -1 = none */
 void fn_8009B20C(struct DvdRequest* req, int ok);       /* read callback of fn_8009B2C8: parse the archive, mark the slot loaded */
 s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset); /* start loading an archive into the slot */
 void fn_8009B610(struct DvdRequest* req, int ok);       /* read callback of fn_8009B7FC: split the scene archive into slots 0x14..0x27 */

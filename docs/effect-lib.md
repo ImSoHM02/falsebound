@@ -320,6 +320,9 @@ order) does not carry over.
   the trail init gets `neg/or/srawi/andc` in front of the loop.
 - CW puts the call result second in a commutative multiply regardless of source order (`sin(q) * k` and `k * sin(q)`
   compile the same); the original has the call result first in places, a one-word difference that stayed open.
+  2026-10-14 (main.dol polishing): the call-first order comes from the result held in a named local
+  (`f32 s = sin(q); ... s * k`, or `s = sin(q); s = s * k;`), checked with game flags for `fmuls` and `mullw`; not tried on
+  the effect bodies yet.
 - **Open puzzle, 9 words**: `fx_helix64b_place`, `fx_sphere64_place` and the other "sphere shell" bodies have an
   unfolded `cmpwi rN, 0` on a register loaded with 0 (`sel = 0; if (sel == 0)` in the original); every spelling tried
   (`sel` local, literal `0 == 0`, inline helper with a constant argument, loop `for (sel = 0; sel < 1; ...)`) either
@@ -1204,3 +1207,278 @@ and `.text` order).
   Then the same stand-in/late-init layout (its early run differs: 30, 2.5, 10, 8, 6, ...; late 3.5, 0.8).
 * The late-init layout for the other pool-prefix modules (move the work-area typedefs of the init bodies into headers first).
 * The small register leftovers above (`c_draw`, `b_place`, `c_place`, `a_place`, `cyl_place`, `_unresolved`).
+
+## First linked modules after z310 (2026-10-14, Opus lane)
+
+**Linked (Matching in `configure.py`, REL byte-identical, `.rodata` clean): b059, b080, b081, b138, b167, b168, b169** (with z310: 8 of
+233). Exact effect functions 3,383 -> 3,586 against main after the run-11 merge (fuzzy: 0 dropped). Shared bodies made exact in every
+module that has them: `fx_discs_step` (72 modules), `fx_beams_step` (60), `fx_debris_step` (50), `fx_tails_step` (25), `fx_tails2_step`
+(16), `fx_prisms_step`, `fx_blur_step`, `fx_cones_step`, `fx_halos_step` (b049/z175: pool displacements only), `fx_kites_step` (z168: pool
+displacements only); `_unresolved` exact in b059, b080, b081, b138, b143, b167-b169 and the swirl family b037, b114, b118, b140.
+
+### Entry points in .init
+
+All 233 retail RELs have `_prolog` at 0, `_epilog` at 4 and `_unresolved` next, while the literal pool has the library's literals first
+and `_unresolved`'s last. Compiling the entry points into `.init` gives both: a flipped module has `#pragma section code_type ".init"`
+(under `__MWERKS__`) before the prolog include, and its `config.yml` entry gets `ldscript_template: config/GYFEA4/module_init.lcf`
+(`.text` = `*(.init) *(.text)`). The REL is then byte-identical. **Only in flipped modules:** in an unlinked module the pragma hides the
+entry points from objdiff (fuzzy 0; b143 was reverted for that), and a global pragma dropped 583 functions.
+
+### Writable colour statics
+
+A `const` static's load is moved above the field stores before it; the retail spawn blocks load each colour right after the store
+before it, so the colour statics are writable (`static GXColor c = {...}`) yet in `.rodata`: flipped modules (and b143) carry
+`#pragma section data_type ".rodata" ".rodata"` after the `fxlib.h` include. Not global: `equiv_check` then sees the pool as a writable
+section and flags every non-exact function of the module (one such WARN is left: b143 `fx_loops_step`, code identical up to registers;
+it goes away when that body matches). Without the pragma the statics land in `.data` (b143 `_unresolved` 98.99%, `.data` WARN).
+
+### One-short corner arrays
+
+`fx_loops_step` and `fx_twists_step` declare `Vec c[3]` and write `c[3]`; the fourth corner lands on a dead `Mtx` next to it (the frame
+only fits that way). Kept under `#ifndef TARGET_PC` with a real `Vec c[4]` on PC.
+
+### Levers that made the bodies exact
+
+* Chained assignments (rightmost stored first): corners (`c[1].x = c[2].x = h; c[0].x = c[3].x = -h; ...`, often x, z, y order), colours
+  and alphas (`v1 = v2 = colour_b`), life fields (`life = life_max = 0x22`).
+* A named local declared at the right place: `segs = n * 4 + 1` after `n` (discs), `sc = beam->scale` after the other floats (beams,
+  tails), a quotient temp `f` in kites (`f = size_a / (f32)(life_max - flat); sa = f * (f32)life;`, floats declared `sb, sa, ang, f`).
+* `f32 depth[4]` for the one-float out-parameter; `tag` before `count_m1` in every prim header; kites stores the triangle middle straight
+  into `qa.v[0].pos` x, y, z (no `Vec mid`).
+* uv cells through the inline atlas helpers `fx_cell_uv78`/`fx_cell_uv1c` in `atlas_tbl.inc` (the pool-head zero blocks are their
+  templates); per-vertex function-scope `static const GfxUV a0..a3` instead of tables.
+* A stripped library body included but not called restores a pool: `fx_tails_step` after `fx_beams_step` in b059/b167-b169,
+  `fx_rings_step` after `pool_head_a` in b167-b169.
+* `_unresolved`: the work area as `u8* np` (memset gets the parameter, `np` is reused as the noise cursor, `w = (BxxxWork*)np`), `Vec pt[2]`
+  for the two target positions (the element address is hoisted), delays as loop expressions (`k * 2`, `j * 4`, `j`) instead of counters,
+  `(rand() >> 4) & 0xFF` seeds, loop-variable role searches, `if (...) return 1; return 0;`.
+* All 24 `fx_find_free_*` helpers in `fxlib.h` are `for (; i < n; p++, i++)`.
+* Swirl family start (the "Inline helpers" case): `fx_set_target_joints(va, vb)` in `fxlib.h` keeps both getter results in fresh
+  registers, the second in the dead work pointer's register; no form of locals in `_unresolved` itself gives that (b116/b142 call
+  `fn_800ACEB0` several times on the first target and keep their own locals).
+
+### Left per module
+
+* b143: `fx_loops_step` only (29 register words, `docs/hard-functions.md`).
+* b131: `fx_twists_step` (24 register words) and `_unresolved` (523 of 822 words; the target spills `pp = w->path` to the stack and walks
+  `p = &pp[1]` with a pointer, and computes `mag / n` and `180 / n` right after `PSVECMag`; the `hx` record and the stack layout differ:
+  `d` at sp+0x38 in the target).
+* z098: `fx_twists_step` and `_unresolved` (about 800 words, not started).
+* b166: `fx_loops_step`, `fx_rings_step` (175), `fx_coils_step` (245), `_unresolved` (749).
+* Swirl b037/b114/b118/b140: `_unresolved` exact; left the shared places/draw: `fx_swirl_cyl_place` 1 word (operand order of
+  `(j * 0x18000) / 32 + off`; `off + ...` and a split statement do not move it), `fx_swirl_b_place` 6 and `fx_swirl_c_place` 6 (two GPR
+  roles), `fx_swirl_a_place` 3 (induction update order), `fx_swirl_c_draw` 22. These four modules link as soon as those five bodies match.
+* b180, z162: `fx_beams2_step` (44), `fx_screenglow_step` (46); b180 has two bodies without C.
+
+### Tools (`build/cw/worker_tools/effect_modules/link1/`)
+
+`fsc.py MODULE FUNC [-d|-m]` (compile one module with its build flags and diff one function), `vr.py MODULE FUNC FILE VARFILE
+[--keep=|--apply=]` (text variants; the source file must have LF line endings), `permlines.py`, `hc.py` (declaration hill climb over N
+lines), `modscore.py MODULE`, `rankmods.py [report]`, `fuzzcmp.py OLD NEW` (fuzzy rose/dropped), `prepmod.py MODULE` (adds both pragmas),
+`flip.py MODULE` (config.yml `ldscript_template`), `relexp.py` (REL byte compare), `sync167.py` (b167 -> b168/b169).
+
+## Findings of the twelfth C run (2026-10-14)
+
+The run added the integer-division guard (part 1) and completed **b048, b082, b096, b151 and b035** in C (131 of 233 modules; 940 instances match, 2,016 more have C, 1,041 have none; fuzzy: 75 rose, 0 dropped against the start build; `equiv_check` WARNs unchanged at 113).
+
+### Part 1: division and remainder by a variable (`FX_DIV` / `FX_MOD`, `include/effect/lib/fxdiv.h`)
+
+`a / n` and `a % n` with a variable divisor compile to `divw` (plus `mullw`/`subf` for the remainder), which does not trap on the Gekko: for `n == 0` (and
+`INT_MIN / -1`) the quotient is -1 for a negative dividend and 0 otherwise (Dolphin's `divwx`), so the remainder of a non-negative dividend is the
+dividend. On x64 `idiv` traps. `FX_DIV(a, n)` / `FX_MOD(a, n)` are the plain operators on CodeWarrior (all 233 modules' objects are byte-identical) and
+call `fx_div_pc`/`fx_mod_pc` under `TARGET_PC`, which return the console's values (self-checked with all combinations of 0, 5, -5, INT_MAX, INT_MIN against
+0, 1, -1, 3, -3). Use them for **every** divisor that is not a non-zero constant (constant divisors become multiplications).
+* Sites: `(rand() >> 4) % n` in `fx_bolts_step`, `fx_cbolts_step`, `fx_vbolts_step` (`n` is 0 when the bolt's two ends coincide; the console then offsets every point
+  by up to about 20 units), `i % w->ncell` / `g % w->cells` / `i % w->ncell2` / `i % w->nsrc` in the swarm, grid, orb64 and motes draws, `i % fx->joint_count` in
+  b119 (two sites), and the integer `colour * alpha / max` divisions (`w->amax`, `w->col2_max`, `w->col1[3]`) of `fx_swarm40_draw*`, `fx_part_draw*`,
+  `fx_orbs3_draw*`, `fx_orbs64_draw_a`; 31 sites in 36 source files. New in this run: `fx_arc_init`/`fx_arc_step` (`% w->nids`) and `fx_arc_draw`
+  (`FX_DIV(tex_w, tex_cells)`).
+* Scan: `build/cw/worker_tools/effect_modules/run12/divscan.py ours|orig` lists every `divw`/`divwu` of the compiled objects (ours) or of the original module
+  objects; the counts per function agree wherever C exists (`divcheck.py` checks that each has an `FX_` use). The original objects have 103 more `divw` in
+  functions without C (one each): every new body must use the macros where the scan shows a `divw`.
+* `src/game/` battle code (report only, not edited): divisions by a data value in `effect.c` (`fn_800AD6E4`: `age / age_max`, `hold / hold_initial`,
+  `shown / target`; `fn_800AE1F0`: `(d + target - 1) / d`; `fn_800B3DB8`/`fn_800B40A8`: `sum / (u32) n`; `fn_800B4A40`, `fn_800B5EF8`, `fn_800B6414`,
+  `fn_800B6B3C`, `fn_800B6E00`: `rating / alive`; `fn_800BAA78`: `total / count`, `diff / count`; `fn_800BADC0`: `hp * 100 / hp_max`), `model.c`
+  `fn_80097338` (`/ life`), `unit_800060C8.c` `fn_8002066C` (`0x80 / script byte`, `HSD_Rand() % (byte + 1)`), `unit_8002D674.c` (`0x80 / b[1]`, `0x288 / n`),
+  `card_data.c` `fn_800A5A08` (guarded by `grow[k] != 0`), `unit_800CCF1C.c` `fn_800CE854` (`% n` of a list length), `unit_800A9AB8.c` `fn_800AB06C` (`% mb[i]`);
+  the sound driver has `% f30` in `fn_800DFC90` (game-engine 7.1). None is known to see a zero in normal play; a script byte of 0 or an empty list would trap on x64.
+
+### b048: the flare (`include/effect/lib/fxflare.h`, `src/effect/lib/flare/`)
+
+b048 is a stream burst (the b099/b100 family: `fx_streams_*`) with ten **flares** on the first target: textured screen-space quads that grow with their
+progress, shifted against the point's offset from the screen centre and wobbled by two sines. `fx_flare_init` (`fn_94_EF4`, exact except pool displacements),
+`fx_flare_draw` (`fn_94_5800`, shared by eight modules: b035, b048, b096, b130, b149, b151, b157, b164; 61 differing words before the pool, all registers),
+`fx_streams_init_p2` (`fx_streams_init` patched with `patch_init.py`: other start values, plus `w->w638 = 16.0f`) and the module's `_unresolved`
+(written in `b048.c`, 9 structural words differ).
+* **Stack slots again** ("Stack holes"): the projected point is a 24-byte slot (`FxProjSlot24 { f32 pre; Vec pos; f32 post[2]; }`, a 4-byte hole before
+  the next 64-class array), `q` is declared before `p3` (the quad prims share the 128 class and the textured one sits higher), the effect function's scratch
+  is `FxFlareScratch` padded to 0x90 bytes (`pad16`) and `vb` is a `Vec vb[2]` (the 32 class, between the Vecs and the scratch).
+* **Register order**: the original loads `w->phase` into the register that the loop counter reuses later, so `i` is assigned `w->phase` first
+  (`i = w->phase; ... a = i; b = i; for (i = 0; ...)`): declaration order alone did not give it (a 200-iteration hill climb of the declaration order
+  found nothing; the shared temp did: masked words 25 -> 10). `e.x`/`e.y` are kept in locals (`ex`, `ey`) next to the stored `Vec e`.
+* **Pool of b048**: the stream burst family with its own start values has the *library default start state* as a stripped function: the run
+  `2.5, 60, 0.6, 20, 0.3, 6, 12, 2, 1.05, 10, 32, 4, 30, 80, 8` right after the pool prefix is `fx_streams_init`'s, the module's own init
+  (`fx_streams_init_p2`: 40, 3, 16, 48) and `fx_flare_init` (50, 0.05) are compiled after `_unresolved`. `lib/streams/fx_streams_init_dead.inc` includes
+  `fx_streams_init.inc` under another name at the old place, `lib/flare/fx_flare_init_dead.inc` stores the flare family's `14, -10, 5` (stand-ins,
+  fakematch class, `hard-functions.md`); `.rodata` of b048 is identical to the target. The unused-locals trick of the swirl run (`GXColor col`, `Vec pos`,
+  `Vec up` at the top of `_unresolved`) is now in `streams_unresolved.inc` too: `.rodata` of b099, b100 and b082 became identical as well.
+
+### b082: the arc (`include/effect/lib/fxarc.h`, `src/effect/lib/arc/`)
+
+b082 (and b137 for four of the bodies) is a stream burst with six **lightning ribbons** between the targets' attachment points. `fx_arc_init` (`fn_98_CBC`),
+`fx_arc_place` (`fn_98_5C3C`: 25 points per ribbon on the line between `a[j]` and `b[j]`, two sine wobbles; on even ribbons the second wobble's y uses the
+x phase, an original quirk), `fx_arc_draw` (`fn_98_5ED4`: projects the points, 24 textured segments per ribbon through `fx_line_quads3`; the original
+tests an always-zero variable `m` (`m == 0`, `0 <= m < 3`) that the compiler folded in the data but not in the branches, kept as `m = 0`; a second,
+untextured prim is set up and never drawn), `fx_arc_step` (`fn_98_5650`, the swirl-update skeleton: `fx_beam_aim`/`fx_beam_mtx`, ids re-asked from the model
+in a frame-shifted shuffled order, light fade, width shrink from stage 0xFFFF) and `_unresolved` (in `b082.c`, 2 masked words). `fx_line_quads3` (`fn_98_12FC`) is `fx_line_quads` with three quads.
+* **Lesson (`fx_line_quads`, `fx_line_quads3`): four products into temps first.** The original computes `a->x * ka / 640`, `a->y * ka / 480`, `b->x * kb / 640`,
+  `b->y * kb / 480` into four `f32` temps and only then stores `pa.z = a->z; pb.z = b->z; pa.x = t0; ...` (the z stores after the temps); that gave masked 0 for
+  both bodies (the old `fx_line_quads` had 44 masked words in b018 and its siblings).
+* The init's `(j + 7) * 13 % w->nids` and the step's `(w->frame + (j + 7) * 0x11) % w->nids` use `FX_MOD` (the count is a work-area field).
+* Pool: `fx_arc_init` goes before `fx_arc_step` in the source (init-style literals late), b082's `.rodata` is identical to the target.
+
+### Tools of this run (`build/cw/worker_tools/effect_modules/run12/`, copies in the main checkout)
+
+`divscan.py ours|orig`, `divcheck.py`, `fixdiv.py` (the mechanical `FX_MOD`/`FX_DIV` edit), `gamediv.py` (division lines of the game functions that contain a
+`divw`), `cls.py MODULE...` (missing classes and every module that carries each), `mscore.py MOD FUNC [-d]` (diff words with registers, stack offsets, call
+and branch offsets and **pool-anchor displacements masked**: the right score for modules whose `.rodata` is not complete; `fsc.py` counts the displacements),
+`vrun.py MOD FUNC FILE VDEF.py [--apply NAME] [-v NAME]` (text variants of a body scored with `mscore`), `dh2.py MOD FUNC FILE [--metric=m|dw]` (random
+hill climb of the declaration block). Scoring a module function needs `build/blockers/{fsc,reg,textorder}.py` (copy `rollout/` and `run11/`).
+
+### b096, b151, b035: the motes burst (`include/effect/lib/fxmb.h`, `src/effect/lib/mb/`)
+
+Three modules share a "motes burst": a beam between the targets with a shell of 16 rings x 33 points, a 64-mote orbit, a 128-mote swarm, a disc and bands (the
+older bodies `fx_band2b_place`, `fx_orbit64b_place_r3`, `fx_motes128e_place`, `fx_disc_draw_r1`, `fx_orbit64_draw_r2`, `fx_swarm128g_draw`), the ten flares of
+b048 (`fx_flare_draw`) and a third part (256 motes) that is initialised and then ignored. New bodies: `fx_mb_init` (`fn_107_918`; `fx_mb_init_p1` for b035 is
+the same body with three start values), `fx_mc_init` (`fn_107_6A8`, the third part, **exact** apart from the pool), `fx_mb_update` (`fn_107_17C0`, the swirl/funnel update skeleton:
+`fx_beam_aim`, the effect sits at the end point, `PSMTXCopy(full, w->view)`, then place/draw calls and the state machine; 13 masked words left, the 64-mote loop wants a
+counter next to its pointers), `fx_mb_place` (`fn_107_204C`, 5 masked words: the four 16 x 33 tables of the shell), `fx_mb_draw` (`fn_107_22C4`, **masked 0**: the
+projected origin is copied as a `Vec` (`pts[k] = tmp.pos`), not stored by component, and the view matrix is the work area's own `w->view`) and the
+`_unresolved` template `lib/mb/mb_unresolved.inc` (parameters `MB_INIT`, `MB_FLARE_INIT`, `MB_T_FLRUN`, `MB_T_RUN`, `MB_T1`, `MB_T_MC`, `MB_T_FL`, `MB_T2`, `MB_T3`, `MB_T5`,
+`MB_T6`, `MB_TB`, `MB_TEND`; 10 masked words, the same two as b048: `Vec vb[2]` and the 0x90-byte flare scratch). The start always reports success (the init results are
+ignored by the original after the third init). b035's flare init is expanded inside its `_unresolved` (a `static inline fx_flare_init_p3`). Pools: the literals of
+`fx_mb_init` come first (the third part's init after it), the flare family's stripped default start state (`fx_flare_init_dead.inc`, now `14, 10, -10, 5`) before the flare draw,
+and a second stand-in `fx_mb_dead.inc` (12, 1.4) after it; `.rodata` of all three modules is identical to the target.
+* **u32 versus s32 loop counters again** (`fx_mb_init`): the 64- and 128-mote progress loops need a `u32` counter and `(s32)(i * -16384) / n` (no entry guard); the alpha ramp
+  loop in the same function needs a **signed** counter (`cmpwi`, `srawi`/`addze`), so it is a different variable (`k`). The ten-bias loop of b035's inlined init compares `i == 0`.
+
+### Left for the next run
+
+* The funnel-and-flare family b149, b157, b130: `fn_145_197C` (0xB9C, x3), `fn_145_2744` (0x48C, x3), `fn_145_3B00` (0x3CC, x3), `fn_145_7C8` (0x7A8, b149/b157; b130 has its own
+  0x7B0), a flare init each (0x1E8) and an `_unresolved` each (0x5B0, 0x5B0, 0x5D0); `fx_flare_draw` and the stand-ins are ready. `fn_145_197C` follows a list of path points
+  (`unk60 < unk64`, table at +0x68) rather than `fx_fn_update`'s two end points.
+* The other `b` modules by missing bytes: b015 (five unique bodies), b122/b005/b016 (`fn_124_1870` etc. x5), b091/b093/b147 (x4/x3), b025/b026/b040 (x3).
+* Original-code division by a work-area value in functions without C: 103 `divw` (see "Part 1"); `FX_MOD`/`FX_DIV` on every one.
+* `fx_mb_update` loop counter (13 masked words), `fx_mb_init` (1), `_unresolved` templates (10): the same two register/stack leftovers as the flare.
+
+## Swirl linking lane and call-first multiplies (2026-10-14, Opus lane 2)
+
+### Swirl family bodies
+
+Four of the five shared swirl bodies are exact in all their modules (b037, b114, b116, b117 `_r1` copies, b118, b140, b142):
+
+* `fx_swirl_cyl_place`: `ang = j * 0x18000; ang = ang / 32 + off;` (the quotient then comes first in the `add`; `(j * 0x18000) / 32 + off`
+  and every other spelling put `off` first).
+* `fx_swirl_a_place`: the second angle advances in the loop header (`for (k = 0; k < 48; k++, a2 += 0x1853)`); the order of the
+  induction updates at the loop end follows from it.
+* `fx_swirl_b_place`: declaration order only (`p, j, k, a, a2 = 0x423`; all 120 orders tried, one exact).
+* `fx_swirl_c_place`: the height `s->k24 + (s->k28 + (h * sin(a2) + w->kc[4] * sin(p)))` written in one expression (the right
+  operand of `+` is evaluated first, so the `sin(p)` call comes before `sin(a2)`, and the sum keeps the product first); the z wobble's
+  angle converted once per ring into a named `q = (s32)(k17 * (f32)p);` declared between `k` and `a` (the hoisted conversion and the
+  ring counter `k` then take the target's r17/r18).
+* `fx_swirl_c_draw` is still 22 words off (register-only, see below). **It is the only function left in b037, b114, b116, b118,
+  b140 and b142** (their `.rodata` is identical, `data_check --modules` clean), so these six modules link as soon as it matches. b118
+  also needs `fx_swirl2_init` moved in `.text` (it sits at 0x9C4 right after `fx_swirl_init_p3` in the target; ours compiles it
+  after `fx_swirl_a_draw`) without moving its literals.
+
+`fx_swirl_c_draw`: the instruction stream is identical; the sum `jj + kk` lands in r7 in the target (the `% 3` temporaries and the
+`s16` cell get r0/r8/r9), in r0 in ours. No source form tried moves it: declaration order (climb over all GPR locals, `ot` positions,
+`int` against `s32`), the sum as a named variable (function or block scope, before or after the uses), `% 3` as `x - x / 3 * 3`,
+shifts as multiplies, statement order of the cell, the angle and the uv stores (all 60 dependency-respecting orders), the uv cell as
+an inline helper, `continue` forms of both tests, colour stores through an inline setter, loops on `jj`/`kk` with `j`/`k` derived.
+The same lines compile with the sum in r0 in `fx_swirl_b_draw` (exact, target r0 too), while the target's `fx_swirl_a_draw` has it in
+r7 (there the `% 3` magic constant is in r0), so the choice depends on something outside these lines. A permuter run (`-j1`) reached
+nothing better than the base (its 245 -> 235 was a weighting artefact, checked by hand). Left for a human or a long permuter run
+(`docs/hard-functions.md`).
+
+### `_unresolved` of the joint families (start helpers, three-joint arrays)
+
+The swirl modules b116/b142 and the chain modules b003/b013 aim at the centre of three joints of the first target. Two things made
+their `_unresolved` exact:
+
+* The start keeps both getter results in fresh registers only through an inlined helper (as `fx_set_target_joints` for the swirls):
+  `fx_set_target_joints3(a0, a1, a2, vb)` and `fx_set_target_joints2(a0, a1, vb)` are in `fxlib.h` next to it.
+* The three joint positions are one array, `Vec pt[3]`: the target keeps `&pt[1]` and `&pt[2]` in callee-saved registers (an
+  element address is a CSE'd expression, used twice across calls) and recomputes `&pt[0]` (the frame address itself). Three separate
+  `Vec` locals give `addi rX, r1, K` at every use. Recognise it by two of three stack addresses held in r25/r26.
+* b142 halves its two-joint sum with `/ 2.0f` (the (x, k) operand order).
+
+A sweep (`jsweep.py`, `texsweep.py`) put the helpers into every `_unresolved` template whose start is
+`t0 = fn_800A8684(); t1 = fn_800A86A4(); fn_800ACEB0(t0, ...); fn_800ACEB0(t1, 0, 1);` (the templates' `*_TEXS` macros became
+`*_JOINTS`, `fx_set_target_joints`/`_2`/`_3` by the number of slots; b133 asks for four and keeps the plain statements), file by file,
+keeping a change only when no module got worse. Exact now: chain (b001, b006), fn (b000, b162, b163, b172, b173, b181, b182), gm
+(b036, b038), rib (b073, b146), wr (b020, b021, b024, b029, b098, b101, with the fade test below), wr_p (b153), grid (b012, b033), rite
+(b046, b089, b121, b175), beam (b156); closer: streams (b099, b100), wr_q (b030, b158), b018, b042, b043, b139, b087, beam (b008, b032,
+b034, b092, b134, b135, b170, b171). b003, b013, b127 are pool displacements only.
+
+The wave and rite templates' fade clamp is written constant first, `if (0x8000 <= wv->fade)` (target `cmpw rK, rX; bgt`), as in
+the swirl `_unresolved`. The streams template returns 0 after a failed start as well (the original's code; ours returned the init
+result: a behaviour fix); one branch target is left there (the original's failure path jumps into the `ret = 0` block at the end).
+b127's camera-shake frame `f` is a function-scope local (`CH_LOCALS`) and its source x shift is `+= 2.0f`. The beam template's start ends with `ret = 0;` inside the success branch and one `return ret;` after it (the failure path
+then branches straight to the epilogue with the init's result in r3): b034, b170, b171 exact; b008, b134, b135 also take `Vec pt[2]`
+and `/ 2.0f` for their two-joint average (17 words left: an 0x10-byte larger frame and two int-to-float temporaries).
+
+### Call-first multiplies in the library (`fmuls` operand order)
+
+The sound driver's lesson holds for the effect bodies: a product of a call result and a variable puts the call result first only
+when the call result was stored in a variable before the multiply. Found with `fmscan.py`/`fmscan2.py` (target and ours aligned, a
+commutative pair with swapped operands), then fixed by hand. Exact now in every module that has them: `fx_motes128b_place`
+(`f = fn(q); f = f * k; size = k2A1C + f;`), `fx_motes96_place`, `fx_motes256_place`, `fx_motes128d_place` and its `_n1/_r1/_r2`
+copies, `fx_swarm128_place`, `fx_swarm128b_place`, `fx_swarm256_place`, `fx_grid4x96_place`, `fx_orbs64_place_b`,
+`fx_lattice9_place`, `fx_grid9_place` (the swarm/pairs bodies in b032/b034/b170/b171/b027/b028 and the pairs in all its modules are
+pool displacements of their modules only); `fx_orbs64_place_a` closer (25 -> 9 words: the FPR choice of `cx` and the f64 `cs`, and an
+`fabs` temporary). The companion forms in the same bodies:
+
+* `s->size[i] *= 1.4f;` and `s->alpha[i] *= 0.7f;` (not `x = x * k`): the (x, k) order.
+* `if (w->flag != zero)` with `f32 zero = 0.0f;` a local (a literal `0.0f` puts the constant first in `fcmpu`).
+* The three angle seeds advance in the order the target shows (`c1, c3, c2` in the b009 family; try the six orders); an inner
+  counter that steps with the loop goes in the header (`for (k = 0; k < 2; k++, qq -= 0xD00)` in `fx_pairs128_place`).
+* A row height that is invariant in the inner loop is a named local computed in the outer loop (`fx_lattice9_place`,
+  `fx_grid9_place`: `f32 rad; f32 y; f32 kb; f32 ka;`, `y = ka + kb * (f32)row / 8.0f;`).
+* `fx_grid4x96_place`: the group's source point is read where it is used (`*(Vec*)((u8*)s + g * 0xC0 + 0x10)`), not through a pointer
+  set at the top of the group loop (that pointer became an induction variable created first).
+* `fx_orbs64_place_b`: one temp `v` reused for three call results and `r` reused for the products (`v = sin(t); r = v * r; v = sin(a +
+  0x4000); h = fabs(v * r); ...; g = sin(a); y = 10.0f + g * k; r = ...; v = sin(t); scale = r2c + fabs(v * r)`); the variable
+  identity decides which products share a register in the target.
+
+Behaviour fix found on the way: `fx_motes128d_place_n1` (b073, b146) also halves the mote alpha on odd frames (`s->alpha[i] /= 2;`),
+which our C was missing.
+
+### b117
+
+`fn_120_3914` is `fx_swirl2_update` (exact) and `fn_120_A80` is `fx_swirl2_init_p1` (the start state with rate 0x300; pool
+displacements only until b117's `.rodata` is right); both renamed in `config/GYFEA4/b117/symbols.txt`. Six bodies without C are left
+(`_unresolved`, `fn_120_46C` init, `fn_120_1234` update, `fn_120_1D58`, `fn_120_2770`, `fn_120_3534`).
+
+### Tools (`build/v/` of this lane's worktree; the orchestrator copies them to `build/cw/worker_tools/effect_modules/swirl2/`)
+
+`dperm.py MODULE FUNC FILE FIRST LAST [--exh|--iters N]` (exhaustive or climbing declaration order), `fmscan.py`/`fmscan2.py`
+(swapped commutative operands per function, all modules), `jsweep.py` (start-helper sweep), `texsweep.py PREFIX TEMPLATE` (`*_TEXS`
+to `*_JOINTS`, per-module fallback), `gsweep.py RULE FILES` (regex rewrite kept per file only when no function of any user module gets
+worse), `ptsweep.py`, `modleft.py MODULE...` (non-exact functions per module), `order.py MODULE` (`.text` order, target vs ours),
+and the `cd*.py` variant files of the `fx_swirl_c_draw` attempts. They use the swirl lane's `var.py`/`fx.py`/`mscore.py` from
+`build/wt/` and `build/cw/sdk_tools`.
+
+## Permuter chain 3 review (2026-10-14)
+
+Outputs of the six draw bodies reviewed against the current sources (`build/cw/permuter_runs/b0*_*`, best 200 / 205 / 895; the other three found nothing).
+Most outputs were junk (`volatile int new_var`, empty `if (k) {}`, `(unsigned long)1` casts, `sc->alpha[new_var = i]`) and are not applied.
+The natural hints, and what a hand search added (difflib-aligned differing words, `fsc.py`):
+
+* `fx_halo33_draw` / `_r1`-`_r7` / `fx_wave_shape_draw` 26 -> 24: **`Vec* vp = &vpx.pos;` as a named pointer assigned before the `if`** that guards the projection call, then `fn_800A2768(..., vp, &depth)` (the permuter's `new_var = &vpx.pos`). The original computes `addi r5,r1,36` before the progress test. Not fixed: `ot`/`s` registers (r30/r31) and the in-place increment of `s` in the k loop (ours copies it). The original has no `m` loop at all (`li r0,0; cmpwi r0,0` is a constant-argument inline helper); a `static inline` helper is not inlined under `noauto` (tried again: a call, 82 words instead of 195).
+* `fx_wave_table_draw` (+ `_r1`) 27 -> 27: `first = 0;` before the call matches the original's `li r26,0` position (raw 192 -> 190); the register numbering stays (the inlined-helper copy of `s`). The permuter's score drop (360 -> 205) was register noise.
+* `fx_orbs_draw_a` (+ `_r1`-`_r4`) 20 -> 1 (the one word is a pool displacement: masked exact): **colour bytes loaded into four `u8` locals (`cr`, `cg`, `cb`, `ca`, loaded in that order, then stored r, g, b, a) and `a = (i * 0x1850 + (i % 3) * 0x850) + base;` hoisted above the loads.** The same two levers made `fx_sprites64_draw` (+ `_r1`, `_r2`) exact (19 -> 0): `seed`/`t` first, then the u8 loads and stores. So the "colour byte loads/stores" puzzle of the draws is: the original computes the angle (`mulhw` for `i % N`) first and loads all four bytes before the first store; u8 locals force the loads first, the hoist puts the angle before them.
+* `fx_orbs64_draw_a` 45 -> 27 (`u8` locals + `a` first for the first colour block; the `tq` block's `FX_DIV` operands are loaded in another order in the original; writing `tq.color.a` after the three `FX_DIV` lines helps by 3).
+* Still open: `fx_scrband_draw` (inlined-helper copy of `s`; variants with an `sp` copy or a `first` constant change nothing), `fx_rite_h_draw` (5 words, `ot`/`k` registers, not retried), `fx_orbs64_draw_b` (72 words, size differs).
+
+Effect: exact instances in the report 1248 -> 1258 (10 more; fuzzy of 20 bodies rose, 0 dropped), 109 `equiv_check` WARNs unchanged. Lever to try first on any other draw with a `q.color.r/g/b/a = w->x[..]` block followed by index arithmetic: u8 locals + hoist the arithmetic above them. Scripts (in `build/blockers/` of this lane's checkout, with `vr.py`/`fsc.py` from `rollout/`): `v_halo.py`, `gen_orbs*.py`, `gen_spr.py`, `v_wt.py`, `v_scr.py`, `v_o64*.py`, `ptrfix.py`, `orbs_copies.py`, `spr_copies.py`, `wt_r1.py`.

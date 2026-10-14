@@ -56,7 +56,9 @@ static void fx_motes96_place_r1(void* unused, FxMotes96Work_fxmotes96placer1* w,
         h = f * fn_800A99F4(c3);
         k = w->k2564 * fn_800A99F4(c1);
         k = w->k2560 + k;
-        s->size[i] = w->k255C + fn_800A99F4(q) * k;
+        f = fn_800A99F4(q);
+        f = f * k;
+        s->size[i] = w->k255C + f;
         s->pts[i].x = h * fn_800A99F4(c2);
         s->pts[i].y = g;
         s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);

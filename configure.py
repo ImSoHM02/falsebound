@@ -666,9 +666,9 @@ config.warn_missing_source = False
 # name to effect_matching once src/effect/<name>.c reproduces it (the check of
 # its rebuilt REL is config/<version>/modules.sha1). All 233 modules are
 # configured (tools/module_setup.py add --all); src/effect/<name>.c includes the
-# shared library bodies from src/effect/lib (docs/effect-lib.md). z310 is the
-# only module that matches so far.
-effect_matching = {"z310"}
+# shared library bodies from src/effect/lib (docs/effect-lib.md). z310 matched
+# first; b059 and b167-b169 (discs, beams, debris, tails2) followed on 2026-10-14.
+effect_matching = {"z310", "b059", "b080", "b081", "b138", "b167", "b168", "b169"}
 effect_names = re.findall(
     r"^- object: modules/(\w+)\.rel", config.config_path.read_text(), re.M
 )
@@ -1023,7 +1023,7 @@ config.libs = [
             Object(Matching, "game/pad.c"),
             Object(Matching, "game/camera.c"),
             Object(Matching, "game/unit_80094AD8.c"),
-            Object(NonMatching, "game/model.c", cflags=cflags_game_off_deferred),
+            Object(Matching, "game/model.c", cflags=cflags_game_off_deferred),
             Object(NonMatching, "game/unit_8009C110.c", cflags=cflags_game_deferred),
             Object(NonMatching, "game/gxstate.c"),
             Object(Matching, "game/math.c"),

@@ -18,15 +18,17 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
     static const GXColor c_tint1 = { 0x40, 0x00, 0xA0, 0x40 };
     static const GXColor c_tint2 = { 0x10, 0x20, 0xC0, 0x40 };
     FxQuad1C q;
+    Mtx mm;
     Mtx view;
     Mtx cam;
-    Mtx mm;
     Vec c[4];
-    f32 depth;
-    GameTexBuf* tex;
+    Vec t;
+    f32 depth[4];
+    Vec u;
     s32 i;
-    s32 tick;
     s32 age;
+    GameTexBuf* tex;
+    s32 tick;
     s32 v;
 
     tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
@@ -51,8 +53,8 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
         fn_800A2894(cam, &h->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x806;
-        q.hdr.count_m1 = 3;
         q.hdr.tag = 0x70;
+        q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
@@ -112,35 +114,36 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, &depth) != 0) {
+        if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
             switch ((h->flags >> 4) & 3) {
-            case 1: {
-                Vec t = q.v[3].pos;
+            case 1:
+                t = q.v[3].pos;
                 q.v[3].pos = q.v[2].pos;
                 q.v[2].pos = q.v[1].pos;
                 q.v[1].pos = q.v[0].pos;
                 q.v[0].pos = t;
                 break;
-            }
             case 2: {
-                Vec t0 = q.v[0].pos;
-                Vec t1 = q.v[1].pos;
+                Vec t1;
+                Vec t0;
+
+                t0 = q.v[0].pos;
                 q.v[0].pos = q.v[2].pos;
                 q.v[2].pos = t0;
+                t1 = q.v[1].pos;
                 q.v[1].pos = q.v[3].pos;
                 q.v[3].pos = t1;
                 break;
             }
-            case 3: {
-                Vec t = q.v[0].pos;
+            case 3:
+                u = q.v[0].pos;
                 q.v[0].pos = q.v[1].pos;
                 q.v[1].pos = q.v[2].pos;
                 q.v[2].pos = q.v[3].pos;
-                q.v[3].pos = t;
+                q.v[3].pos = u;
                 break;
             }
-            }
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;

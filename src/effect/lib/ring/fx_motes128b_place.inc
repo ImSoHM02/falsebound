@@ -53,7 +53,9 @@ static void fx_motes128b_place(void* unused, FxMotes128bWork* w, FxMotes128bScra
         h = f * fn_800A99F4(c3);
         k = w->k2A24 * fn_800A99F4(c1);
         k = w->k2A20 + k;
-        s->size[i] = w->k2A1C + fn_800A99F4(q) * k;
+        f = fn_800A99F4(q);
+        f = f * k;
+        s->size[i] = w->k2A1C + f;
         s->pts[i].x = h * fn_800A99F4(c2);
         s->pts[i].y = g;
         s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);

@@ -56,10 +56,12 @@ static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u1
 {
     SndState* sd = g_sd;
     int a;
-    u16 v;
+    int v;
 
     a = (sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
-    v = fn_800E16C0(sd->group[group].fade[1].cur) * a / 1024;
+    /* the curve value first, then scaled: the original multiplies it as the left operand (mullw rD,r3,a) */
+    v = fn_800E16C0(sd->group[group].fade[1].cur);
+    v = v * a / 1024;
     return fn_800E10BC(group, slot, 0x10220000, key, id, v, vol, pan);
 }
 
@@ -114,7 +116,6 @@ int fn_800E2F58(int cmd)
     int en;
     int time;
     int en2;
-    int j;
     int ok;
 
     en = OSDisableInterrupts();
@@ -132,9 +133,9 @@ int fn_800E2F58(int cmd)
                 time = p[1];
                 en2 = OSDisableInterrupts();
                 if (snd_seq_kill(key) != 0) {
-                    for (j = 0; j < 64; j++) {
-                        if (g_sd->voice[j].f3C == key) {
-                            fn_800E0C4C(g_sd->voice[j].owner, g_sd->voice[j].slot, time, 0, 0x8000);
+                    for (i = 0; i < 64; i++) {
+                        if (g_sd->voice[i].f3C == key) {
+                            fn_800E0C4C(g_sd->voice[i].owner, g_sd->voice[i].slot, time, 0, 0x8000);
                         }
                     }
                 }

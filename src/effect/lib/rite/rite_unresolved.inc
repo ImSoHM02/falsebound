@@ -9,8 +9,8 @@
  * call with RU_TEX), RU_SRC (the statements that find the source point, default the first attachment point),
  * RU_LOCALS (their locals). Each module's constants differ, the code is the same.
  */
-#ifndef RU_TEXS
-#define RU_TEXS fn_800ACEB0(t0, 0, RU_TEX);
+#ifndef RU_JOINTS
+#define RU_JOINTS fx_set_target_joints(RU_TEX, 1);
 #endif
 #ifndef RU_SRC
 #define RU_SRC fn_800ACE40(t0, 0, &w->ctl.src);
@@ -58,10 +58,7 @@ s32 _unresolved(FxRuWork* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        RU_TEXS
-        fn_800ACEB0(t1, 0, 1);
+        RU_JOINTS
         return 0;
     }
     w->ctl.running = 0;
@@ -102,7 +99,7 @@ s32 _unresolved(FxRuWork* w, s32 cmd)
         } else {
             rt->fade += 0x300;
         }
-        if (rt->fade >= 0x8000) {
+        if (0x8000 <= rt->fade) {
             rt->fade = 0x8000;
         }
     }

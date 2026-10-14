@@ -14,15 +14,15 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
     Mtx view;
     Mtx cam;
     Vec c[4];
-    f32 depth;
-    GameTexBuf* tex;
+    f32 depth[4];
     s32 i;
+    GameTexBuf* tex;
     s32 tick;
     s32 age;
+    f32 f;
     f32 h;
     f32 ry;
     f32 rx;
-    f32 f;
     f32 w;
 
     fn_80093340(view);
@@ -45,7 +45,8 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         }
         age = e->life_max - e->life;
         if (age < e->dur) {
-            f = 0.5f * (1.0f + (f32)cos(3.1415927f * ((180.0f / (f32)e->dur) * (f32)age) / 180.0f));
+            f = (f32)cos(3.1415927f * ((180.0f / (f32)e->dur) * (f32)age) / 180.0f);
+            f = 0.5f * (1.0f + f);
             e->pos.x = e->pos.x + e->vel.x * f;
             e->pos.y = e->pos.y + e->vel.y * f;
             e->pos.z = e->pos.z + e->vel.z * f;
@@ -62,17 +63,15 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         }
         if (e->pos.y < rx) {
             h = fx_sqrtf(ry * ry - (ry * ry * (e->pos.y * e->pos.y)) / (rx * rx));
-            c[0].x = 0.0f;
-            c[0].y = 0.0f;
-            c[0].z = 0.0f;
+            c[0].x = c[0].y = c[0].z = 0.0f;
             c[1] = e->pos;
             c[1].y = 0.01f;
             fn_800A28F4(mv, &c[0]);
             fn_800A2894(mv, &c[1]);
             PSMTXConcat(view, mv, mv);
             q.hdr.flags = 0x806;
-            q.hdr.count_m1 = 3;
             q.hdr.tag = 0x70;
+            q.hdr.count_m1 = 3;
             q.hdr.tex_layers = 0;
             q.hdr.vtx_prog = 0x9D9D9D9DBull;
             q.hdr.next = NULL;
@@ -95,28 +94,21 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             if (!(e->flags & 0x40) && e->life < 0x10) {
                 q.color.a = (e->color.a >> 4) * e->life;
             }
-            c[0].x = -h;
-            c[0].y = 0.0f;
-            c[0].z = h;
-            c[1].x = h;
-            c[1].y = 0.0f;
-            c[1].z = h;
-            c[2].x = h;
-            c[2].y = 0.0f;
-            c[2].z = -h;
-            c[3].x = -h;
-            c[3].y = 0.0f;
-            c[3].z = -h;
-            if (fn_800A2598(c, mv, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            c[0].x = c[3].x = -h;
+            c[1].x = c[2].x = h;
+            c[0].z = c[1].z = h;
+            c[2].z = c[3].z = -h;
+            c[0].y = c[1].y = c[2].y = c[3].y = 0.0f;
+            if (fn_800A2598(c, mv, &q.hdr, depth) != 0) {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
         fn_800930D8(cam);
         fn_800A2894(cam, &e->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;
-        q.hdr.count_m1 = 3;
         q.hdr.tag = 0x70;
+        q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
@@ -141,20 +133,13 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         if (!(e->flags & 0x40) && e->life < 0x10) {
             q.color.a = (e->color.a >> 4) * e->life;
         }
-        c[0].x = -ry;
-        c[0].y = rx;
-        c[0].z = 0.0f;
-        c[1].x = ry;
-        c[1].y = rx;
-        c[1].z = 0.0f;
-        c[2].x = ry;
-        c[2].y = -rx;
-        c[2].z = 0.0f;
-        c[3].x = -ry;
-        c[3].y = -rx;
-        c[3].z = 0.0f;
-        if (fn_800A2598(c, mv, &q.hdr, &depth) != 0) {
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+        c[0].x = c[3].x = -ry;
+        c[1].x = c[2].x = ry;
+        c[0].y = c[1].y = rx;
+        c[2].y = c[3].y = -rx;
+        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+        if (fn_800A2598(c, mv, &q.hdr, depth) != 0) {
+            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;

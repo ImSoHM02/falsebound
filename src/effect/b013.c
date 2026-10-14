@@ -34,9 +34,9 @@
 #define CH_INIT fx_chain8_init_p1
 #define CH_ORB_INIT fx_dual128_init_p9
 #define CH_STEP fx_chain8_step_p1
-#define CH_TEXS fn_800ACEB0(t0, 0, 0x1F); fn_800ACEB0(t0, 1, 0x20); fn_800ACEB0(t0, 2, 0x21);
-#define CH_LOCALS Vec p2; Vec p1; Vec p0;
-#define CH_POS fn_800ACE40(t0, 0, &p0);     fn_800ACE40(t0, 1, &p1);     fn_800ACE40(t0, 2, &p2);     PSVECAdd(&p0, &p1, &w->ctl.src);     PSVECAdd(&p2, &w->ctl.src, &w->ctl.src);     w->ctl.src.x = w->ctl.src.x / 3.0f;     w->ctl.src.y = w->ctl.src.y / 3.0f;     w->ctl.src.z = w->ctl.src.z / 3.0f;
+#define CH_TEX3 0x1F, 0x20, 0x21
+#define CH_LOCALS Vec pt[3];
+#define CH_POS fn_800ACE40(t0, 0, &pt[0]);     fn_800ACE40(t0, 1, &pt[1]);     fn_800ACE40(t0, 2, &pt[2]);     PSVECAdd(&pt[0], &pt[1], &w->ctl.src);     PSVECAdd(&pt[2], &w->ctl.src, &w->ctl.src);     w->ctl.src.x = w->ctl.src.x / 3.0f;     w->ctl.src.y = w->ctl.src.y / 3.0f;     w->ctl.src.z = w->ctl.src.z / 3.0f;
 #define CH_O_START 0
 #define CH_C_START 0x28
 #define CH_O_END 0x1C

@@ -7,26 +7,25 @@
  */
 static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
 {
+    s32 i;
+    s32 k;
+    s32 l;
+    s32 tex;
+    s32 tick;
+    u32 prio;
     FxQuadT q;
     Mtx view;
-    Vec vp;
-    Vec p;
+    Vec pv[2];
     f32 depth;
     s32 side;
     s32 mon;
     s32 mask;
-    s32 i;
-    s32 l;
-    s32 k;
-    s32 tick;
-    s32 prio;
-    s32 tex;
     f32 fx;
     f32 fy;
     f32 u1;
+    f32 c;
+    f32 a;
     f32 v1;
-    f32 su;
-    f32 sv;
     u8 fl;
 
     fn_80093340(view);
@@ -61,12 +60,11 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         fn_8009FEF0(-1);
         fn_800A0300(-1);
         fn_800A0480(-1);
-        fn_800AD120(b->handle, &p);
-        fn_800A2768(&p, view, &vp, &depth);
-        su = 633.0f / depth;
+        fn_800AD120(b->handle, &pv[0]);
+        fn_800A2768(&pv[0], view, &pv[1], &depth);
         fl = b->flags;
-        fx = vp.x * su;
-        fy = -vp.y * su;
+        fx = pv[1].x * (633.0f / depth);
+        fy = -pv[1].y * (633.0f / depth);
         if (fl & 1) {
             prio = (u32)(4.0f * depth) + 10;
         } else {
@@ -80,8 +78,8 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         }
         tex = (s32)fn_8009786C(3);
         q.q.hdr.flags = 0x886;
-        q.q.hdr.count_m1 = 3;
         q.q.hdr.tag = 0x78;
+        q.q.hdr.count_m1 = 3;
         q.q.hdr.tex_layers = 0;
         q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.q.hdr.next = NULL;
@@ -89,33 +87,29 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         fn_8009FAD4(&q.q.hdr, 2);
         fn_8009FA6C(&q.q.hdr, b->blend);
         fn_8009F7DC(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
-        q.q.v[0].pos.z = 633.0f;
-        q.q.v[1].pos.z = 633.0f;
-        q.q.v[2].pos.z = 633.0f;
-        q.q.v[3].pos.z = 633.0f;
-        q.q.v[0].color = b->color;
-        q.q.v[1].color = b->color;
-        q.q.v[2].color = b->color;
-        q.q.v[3].color = b->color;
+        q.q.v[0].pos.z = q.q.v[1].pos.z = q.q.v[2].pos.z = q.q.v[3].pos.z = 633.0f;
+        q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = b->color;
         u1 = (320.0f + fx) / 640.0f;
         v1 = (240.0f + fy) / 480.0f;
         for (l = 0; l < b->count; l++) {
-            f32 a = b->step * (f32)l;
-            f32 c = 1.0f - a;
-
+            a = b->step * (f32)l;
+            c = 1.0f - a;
             for (k = 0; k < 4; k++) {
                 switch (k) {
                 case 0: {
-                    GfxUV t[4] = { { 0.0f, 0.0f } };
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    GfxUV t1 = { 0.0f, 0.0f };
+                    GfxUV t2 = { 0.0f, 0.0f };
+                    GfxUV t3 = { 0.0f, 0.0f };
 
-                    t[0].u = a;
-                    t[0].v = a;
-                    t[1].u = u1;
-                    t[1].v = a;
-                    t[2].u = u1;
-                    t[2].v = v1;
-                    t[3].u = a;
-                    t[3].v = v1;
+                    t0.u = a;
+                    t0.v = a;
+                    t1.u = u1;
+                    t1.v = a;
+                    t2.u = u1;
+                    t2.v = v1;
+                    t3.u = a;
+                    t3.v = v1;
                     q.q.v[3].pos.x = -320.0f;
                     q.q.v[0].pos.x = -320.0f;
                     q.q.v[2].pos.x = fx;
@@ -124,23 +118,26 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
                     q.q.v[0].pos.y = -240.0f;
                     q.q.v[3].pos.y = fy;
                     q.q.v[2].pos.y = fy;
-                    q.q.v[0].uv = t[0];
-                    q.q.v[1].uv = t[1];
-                    q.q.v[2].uv = t[2];
-                    q.q.v[3].uv = t[3];
+                    q.q.v[0].uv = t0;
+                    q.q.v[1].uv = t1;
+                    q.q.v[2].uv = t2;
+                    q.q.v[3].uv = t3;
                     break;
                 }
                 case 1: {
-                    GfxUV t[4] = { { 0.0f, 0.0f } };
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    GfxUV t1 = { 0.0f, 0.0f };
+                    GfxUV t2 = { 0.0f, 0.0f };
+                    GfxUV t3 = { 0.0f, 0.0f };
 
-                    t[0].u = u1;
-                    t[0].v = a;
-                    t[1].u = c;
-                    t[1].v = a;
-                    t[2].u = c;
-                    t[2].v = v1;
-                    t[3].u = u1;
-                    t[3].v = v1;
+                    t0.u = u1;
+                    t0.v = a;
+                    t1.u = c;
+                    t1.v = a;
+                    t2.u = c;
+                    t2.v = v1;
+                    t3.u = u1;
+                    t3.v = v1;
                     q.q.v[2].pos.x = 320.0f;
                     q.q.v[1].pos.x = 320.0f;
                     q.q.v[3].pos.x = fx;
@@ -149,23 +146,26 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
                     q.q.v[0].pos.y = -240.0f;
                     q.q.v[3].pos.y = fy;
                     q.q.v[2].pos.y = fy;
-                    q.q.v[0].uv = t[0];
-                    q.q.v[1].uv = t[1];
-                    q.q.v[2].uv = t[2];
-                    q.q.v[3].uv = t[3];
+                    q.q.v[0].uv = t0;
+                    q.q.v[1].uv = t1;
+                    q.q.v[2].uv = t2;
+                    q.q.v[3].uv = t3;
                     break;
                 }
                 case 2: {
-                    GfxUV t[4] = { { 0.0f, 0.0f } };
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    GfxUV t1 = { 0.0f, 0.0f };
+                    GfxUV t2 = { 0.0f, 0.0f };
+                    GfxUV t3 = { 0.0f, 0.0f };
 
-                    t[0].u = a;
-                    t[0].v = v1;
-                    t[1].u = u1;
-                    t[1].v = v1;
-                    t[2].u = u1;
-                    t[2].v = c;
-                    t[3].u = a;
-                    t[3].v = c;
+                    t0.u = a;
+                    t0.v = v1;
+                    t1.u = u1;
+                    t1.v = v1;
+                    t2.u = u1;
+                    t2.v = c;
+                    t3.u = a;
+                    t3.v = c;
                     q.q.v[3].pos.x = -320.0f;
                     q.q.v[0].pos.x = -320.0f;
                     q.q.v[2].pos.x = fx;
@@ -174,23 +174,26 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
                     q.q.v[2].pos.y = 240.0f;
                     q.q.v[1].pos.y = fy;
                     q.q.v[0].pos.y = fy;
-                    q.q.v[0].uv = t[0];
-                    q.q.v[1].uv = t[1];
-                    q.q.v[2].uv = t[2];
-                    q.q.v[3].uv = t[3];
+                    q.q.v[0].uv = t0;
+                    q.q.v[1].uv = t1;
+                    q.q.v[2].uv = t2;
+                    q.q.v[3].uv = t3;
                     break;
                 }
                 case 3: {
-                    GfxUV t[4] = { { 0.0f, 0.0f } };
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    GfxUV t1 = { 0.0f, 0.0f };
+                    GfxUV t2 = { 0.0f, 0.0f };
+                    GfxUV t3 = { 0.0f, 0.0f };
 
-                    t[0].u = u1;
-                    t[0].v = v1;
-                    t[1].u = c;
-                    t[1].v = v1;
-                    t[2].u = c;
-                    t[2].v = c;
-                    t[3].u = u1;
-                    t[3].v = c;
+                    t0.u = u1;
+                    t0.v = v1;
+                    t1.u = c;
+                    t1.v = v1;
+                    t2.u = c;
+                    t2.v = c;
+                    t3.u = u1;
+                    t3.v = c;
                     q.q.v[3].pos.x = fx;
                     q.q.v[0].pos.x = fx;
                     q.q.v[2].pos.x = 320.0f;
@@ -199,10 +202,10 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
                     q.q.v[0].pos.y = fy;
                     q.q.v[3].pos.y = 240.0f;
                     q.q.v[2].pos.y = 240.0f;
-                    q.q.v[0].uv = t[0];
-                    q.q.v[1].uv = t[1];
-                    q.q.v[2].uv = t[2];
-                    q.q.v[3].uv = t[3];
+                    q.q.v[0].uv = t0;
+                    q.q.v[1].uv = t1;
+                    q.q.v[2].uv = t2;
+                    q.q.v[3].uv = t3;
                     break;
                 }
                 }

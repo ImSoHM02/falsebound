@@ -6,7 +6,7 @@
  * the orb and chain steps), CH_O_END (the frame at which the orbs are told to stop), CH_ON (the frame at which
  * the first chain starts to grow), CH_S5, CH_SA and CH_SB (the frames at which the chain jumps to stage 5, 0xFFFE
  * and 0xFFFF) and CH_END (the frame at which the effect ends). Each module's constants differ, the code is the
- * same. Optional: CH_TEXS (the statements that ask for the model textures, default one call with CH_TEX),
+ * same. Optional: CH_TEX3 (three slots of the first target asked for instead of CH_TEX: b003, b013),
  * CH_LOCALS and CH_POS (extra locals and the statements that move the source point once the direction is
  * derived), CH_ONS (the statements that start the chains), CH_INIT_PRE (statements before the init), CH_AFTER_STEP
  * (statements after the chain step), CH_DONE_ELSE (`else { ... }` of the test for the end stage) and CH_TOP (the
@@ -14,9 +14,6 @@
  */
 #ifndef CH_TOP
 #define CH_TOP FxChainTop
-#endif
-#ifndef CH_TEXS
-#define CH_TEXS fn_800ACEB0(t0, 0, CH_TEX);
 #endif
 #ifndef CH_LOCALS
 #define CH_LOCALS
@@ -76,10 +73,11 @@ s32 _unresolved(FxChWork* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        CH_TEXS
-        fn_800ACEB0(t1, 0, 1);
+#ifdef CH_TEX3
+        fx_set_target_joints3(CH_TEX3, 1);
+#else
+        fx_set_target_joints(CH_TEX, 1);
+#endif
         return 0;
     }
     w->ctl.running = 0;

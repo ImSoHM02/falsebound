@@ -8,19 +8,17 @@
  * flag 0x04 dims every second frame; flags bits 4..5 rotate the corners.
  */
 #include "effect/lib/atlas_tbl.inc"
-static const GfxUV fx_debris_uv2[4] = { { 0.0f, 0.0f }, { 2.0f, 0.0f }, { 2.0f, 2.0f }, { 0.0f, 2.0f } };
-static const GfxUV fx_debris_uv1[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 
 static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
 {
-    FxAtlas atlas;
     FxQuad1C q;
+    Mtx mv;
     Mtx view;
     Mtx cam;
-    Mtx mv;
     Vec c[4];
     Vec t;
     f32 depth[4];
+    Vec u;
     s32 i;
     s32 tick;
     f32 sz;
@@ -65,37 +63,30 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->variant != 0) {
-            GfxUV t3;
-            GfxUV t2;
-            GfxUV t1;
-            GfxUV t0;
+            fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
+            fx_cell_uv1c(&q, d->variant);
+        } else if (d->flags & 2) {
+            static const GfxUV a0 = { 0.0f, 0.0f };
+            static const GfxUV a1 = { 2.0f, 0.0f };
+            static const GfxUV a2 = { 2.0f, 2.0f };
+            static const GfxUV a3 = { 0.0f, 2.0f };
+
+            fn_8009F7DC(&q.hdr, d->tex, 0, 2, 2, 1, 1);
+            q.v[0].uv = a0;
+            q.v[1].uv = a1;
+            q.v[2].uv = a2;
+            q.v[3].uv = a3;
+        } else {
+            static const GfxUV b0 = { 0.0f, 0.0f };
+            static const GfxUV b1 = { 1.0f, 0.0f };
+            static const GfxUV b2 = { 1.0f, 1.0f };
+            static const GfxUV b3 = { 0.0f, 1.0f };
 
             fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
-            atlas = fx_atlas_tbl;
-            t0.u = atlas.c[d->variant][0];
-            t0.v = atlas.c[d->variant][2];
-            t1.u = atlas.c[d->variant][1];
-            t1.v = atlas.c[d->variant][2];
-            t2.u = atlas.c[d->variant][1];
-            t2.v = atlas.c[d->variant][3];
-            t3.u = atlas.c[d->variant][0];
-            t3.v = atlas.c[d->variant][3];
-            q.v[0].uv = t0;
-            q.v[1].uv = t1;
-            q.v[2].uv = t2;
-            q.v[3].uv = t3;
-        } else if (d->flags & 2) {
-            fn_8009F7DC(&q.hdr, d->tex, 0, 2, 2, 1, 1);
-            q.v[0].uv = fx_debris_uv2[0];
-            q.v[1].uv = fx_debris_uv2[1];
-            q.v[2].uv = fx_debris_uv2[2];
-            q.v[3].uv = fx_debris_uv2[3];
-        } else {
-            fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
-            q.v[0].uv = fx_debris_uv1[0];
-            q.v[1].uv = fx_debris_uv1[1];
-            q.v[2].uv = fx_debris_uv1[2];
-            q.v[3].uv = fx_debris_uv1[3];
+            q.v[0].uv = b0;
+            q.v[1].uv = b1;
+            q.v[2].uv = b2;
+            q.v[3].uv = b3;
         }
         fn_8009FA6C(&q.hdr, d->blend);
         fn_8009FAD4(&q.hdr, 1);
@@ -108,18 +99,11 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
             q.color.a = d->color.a >> 1;
         }
         sz = d->size;
-        c[0].x = -sz;
-        c[0].y = sz;
-        c[0].z = 0.0f;
-        c[1].x = sz;
-        c[1].y = sz;
-        c[1].z = 0.0f;
-        c[2].x = sz;
-        c[2].y = -sz;
-        c[2].z = 0.0f;
-        c[3].x = -sz;
-        c[3].y = -sz;
-        c[3].z = 0.0f;
+        c[1].x = c[2].x = sz;
+        c[0].x = c[3].x = -sz;
+        c[0].y = c[1].y = sz;
+        c[2].y = c[3].y = -sz;
+        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
         if (fn_800A2598(c, mv, &q.hdr, depth) == 0) {
             continue;
         }
@@ -132,22 +116,24 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
             q.v[0].pos = t;
             break;
         case 2: {
-            Vec t0 = q.v[0].pos;
-            Vec t1 = q.v[1].pos;
+            Vec t1;
+            Vec t0;
+
+            t0 = q.v[0].pos;
             q.v[0].pos = q.v[2].pos;
             q.v[2].pos = t0;
+            t1 = q.v[1].pos;
             q.v[1].pos = q.v[3].pos;
             q.v[3].pos = t1;
             break;
         }
-        case 3: {
-            Vec t = q.v[0].pos;
+        case 3:
+            u = q.v[0].pos;
             q.v[0].pos = q.v[1].pos;
             q.v[1].pos = q.v[2].pos;
             q.v[2].pos = q.v[3].pos;
-            q.v[3].pos = t;
+            q.v[3].pos = u;
             break;
-        }
         }
         fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
     }
