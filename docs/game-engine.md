@@ -549,6 +549,8 @@ to start the end, and 0x10000 when everything has stopped, which sets `done`): a
 that. Rings of orbs and streams use a progress per element of `-i * 0x4000 / n` at the start, so the elements follow each other, and an angle built from the lap count for a different shape on every lap. The big beam effects
 (b099, b100, b008 and their families) put a scratch area of up to 0x7F0C bytes on the stack (two `stwu` for a frame over 32 KB) and call a dozen place and draw bodies on it.
 
+Two more stream-burst variants add their own part behind the streams' work area (at controller +0x30C + 0xA20): b048 draws **ten flares** on the first target (screen-space quads that grow with a progress value, shifted against the target's offset from the screen centre and wobbled by two sines; the colour is a fixed blue-white, the alpha fades with the stage) and b082 draws **six lightning ribbons** between the first target's attachment points (25 points per ribbon with two sine wobbles, 24 textured flat segments each, a light that fades in and out, the model asked again every frame for 11 of 21 effect id pairs in a frame-shifted order). b137 shares four of b082's bodies. Details: `docs/effect-lib.md`, "Findings of the twelfth C run".
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode

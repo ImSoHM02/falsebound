@@ -1204,3 +1204,71 @@ and `.text` order).
   Then the same stand-in/late-init layout (its early run differs: 30, 2.5, 10, 8, 6, ...; late 3.5, 0.8).
 * The late-init layout for the other pool-prefix modules (move the work-area typedefs of the init bodies into headers first).
 * The small register leftovers above (`c_draw`, `b_place`, `c_place`, `a_place`, `cyl_place`, `_unresolved`).
+
+## Findings of the twelfth C run (2026-10-14)
+
+The run added the integer-division guard (part 1) and completed **b048 and b082** in C (128 of 233 modules; fuzzy: 43+ rose, 0 dropped against the start build; `equiv_check` WARNs unchanged at 113).
+
+### Part 1: division and remainder by a variable (`FX_DIV` / `FX_MOD`, `include/effect/lib/fxdiv.h`)
+
+`a / n` and `a % n` with a variable divisor compile to `divw` (plus `mullw`/`subf` for the remainder), which does not trap on the Gekko: for `n == 0` (and
+`INT_MIN / -1`) the quotient is -1 for a negative dividend and 0 otherwise (Dolphin's `divwx`), so the remainder of a non-negative dividend is the
+dividend. On x64 `idiv` traps. `FX_DIV(a, n)` / `FX_MOD(a, n)` are the plain operators on CodeWarrior (all 233 modules' objects are byte-identical) and
+call `fx_div_pc`/`fx_mod_pc` under `TARGET_PC`, which return the console's values (self-checked with all combinations of 0, 5, -5, INT_MAX, INT_MIN against
+0, 1, -1, 3, -3). Use them for **every** divisor that is not a non-zero constant (constant divisors become multiplications).
+* Sites: `(rand() >> 4) % n` in `fx_bolts_step`, `fx_cbolts_step`, `fx_vbolts_step` (`n` is 0 when the bolt's two ends coincide; the console then offsets every point
+  by up to about 20 units), `i % w->ncell` / `g % w->cells` / `i % w->ncell2` / `i % w->nsrc` in the swarm, grid, orb64 and motes draws, `i % fx->joint_count` in
+  b119 (two sites), and the integer `colour * alpha / max` divisions (`w->amax`, `w->col2_max`, `w->col1[3]`) of `fx_swarm40_draw*`, `fx_part_draw*`,
+  `fx_orbs3_draw*`, `fx_orbs64_draw_a`; 31 sites in 36 source files. New in this run: `fx_arc_init`/`fx_arc_step` (`% w->nids`) and `fx_arc_draw`
+  (`FX_DIV(tex_w, tex_cells)`).
+* Scan: `build/cw/worker_tools/effect_modules/run12/divscan.py ours|orig` lists every `divw`/`divwu` of the compiled objects (ours) or of the original module
+  objects; the counts per function agree wherever C exists (`divcheck.py` checks that each has an `FX_` use). The original objects have 103 more `divw` in
+  functions without C (one each): every new body must use the macros where the scan shows a `divw`.
+* `src/game/` battle code (report only, not edited): divisions by a data value in `effect.c` (`fn_800AD6E4`: `age / age_max`, `hold / hold_initial`,
+  `shown / target`; `fn_800AE1F0`: `(d + target - 1) / d`; `fn_800B3DB8`/`fn_800B40A8`: `sum / (u32) n`; `fn_800B4A40`, `fn_800B5EF8`, `fn_800B6414`,
+  `fn_800B6B3C`, `fn_800B6E00`: `rating / alive`; `fn_800BAA78`: `total / count`, `diff / count`; `fn_800BADC0`: `hp * 100 / hp_max`), `model.c`
+  `fn_80097338` (`/ life`), `unit_800060C8.c` `fn_8002066C` (`0x80 / script byte`, `HSD_Rand() % (byte + 1)`), `unit_8002D674.c` (`0x80 / b[1]`, `0x288 / n`),
+  `card_data.c` `fn_800A5A08` (guarded by `grow[k] != 0`), `unit_800CCF1C.c` `fn_800CE854` (`% n` of a list length), `unit_800A9AB8.c` `fn_800AB06C` (`% mb[i]`);
+  the sound driver has `% f30` in `fn_800DFC90` (game-engine 7.1). None is known to see a zero in normal play; a script byte of 0 or an empty list would trap on x64.
+
+### b048: the flare (`include/effect/lib/fxflare.h`, `src/effect/lib/flare/`)
+
+b048 is a stream burst (the b099/b100 family: `fx_streams_*`) with ten **flares** on the first target: textured screen-space quads that grow with their
+progress, shifted against the point's offset from the screen centre and wobbled by two sines. `fx_flare_init` (`fn_94_EF4`, exact except pool displacements),
+`fx_flare_draw` (`fn_94_5800`, shared by eight modules: b035, b048, b096, b130, b149, b151, b157, b164; 61 differing words before the pool, all registers),
+`fx_streams_init_p2` (`fx_streams_init` patched with `patch_init.py`: other start values, plus `w->w638 = 16.0f`) and the module's `_unresolved`
+(written in `b048.c`, 9 structural words differ).
+* **Stack slots again** ("Stack holes"): the projected point is a 24-byte slot (`FxProjSlot24 { f32 pre; Vec pos; f32 post[2]; }`, a 4-byte hole before
+  the next 64-class array), `q` is declared before `p3` (the quad prims share the 128 class and the textured one sits higher), the effect function's scratch
+  is `FxFlareScratch` padded to 0x90 bytes (`pad16`) and `vb` is a `Vec vb[2]` (the 32 class, between the Vecs and the scratch).
+* **Register order**: the original loads `w->phase` into the register that the loop counter reuses later, so `i` is assigned `w->phase` first
+  (`i = w->phase; ... a = i; b = i; for (i = 0; ...)`): declaration order alone did not give it (a 200-iteration hill climb of the declaration order
+  found nothing; the shared temp did: masked words 25 -> 10). `e.x`/`e.y` are kept in locals (`ex`, `ey`) next to the stored `Vec e`.
+* **Pool of b048**: the stream burst family with its own start values has the *library default start state* as a stripped function: the run
+  `2.5, 60, 0.6, 20, 0.3, 6, 12, 2, 1.05, 10, 32, 4, 30, 80, 8` right after the pool prefix is `fx_streams_init`'s, the module's own init
+  (`fx_streams_init_p2`: 40, 3, 16, 48) and `fx_flare_init` (50, 0.05) are compiled after `_unresolved`. `lib/streams/fx_streams_init_dead.inc` includes
+  `fx_streams_init.inc` under another name at the old place, `lib/flare/fx_flare_init_dead.inc` stores the flare family's `14, -10, 5` (stand-ins,
+  fakematch class, `hard-functions.md`); `.rodata` of b048 is identical to the target. The unused-locals trick of the swirl run (`GXColor col`, `Vec pos`,
+  `Vec up` at the top of `_unresolved`) is now in `streams_unresolved.inc` too: `.rodata` of b099, b100 and b082 became identical as well.
+
+### b082: the arc (`include/effect/lib/fxarc.h`, `src/effect/lib/arc/`)
+
+b082 (and b137 for four of the bodies) is a stream burst with six **lightning ribbons** between the targets' attachment points. `fx_arc_init` (`fn_98_CBC`),
+`fx_arc_place` (`fn_98_5C3C`: 25 points per ribbon on the line between `a[j]` and `b[j]`, two sine wobbles; on even ribbons the second wobble's y uses the
+x phase, an original quirk), `fx_arc_draw` (`fn_98_5ED4`: projects the points, 24 textured segments per ribbon through `fx_line_quads3`; the original
+tests an always-zero variable `m` (`m == 0`, `0 <= m < 3`) that the compiler folded in the data but not in the branches, kept as `m = 0`; a second,
+untextured prim is set up and never drawn), `fx_arc_step` (`fn_98_5650`, the swirl-update skeleton: `fx_beam_aim`/`fx_beam_mtx`, ids re-asked from the model
+in a frame-shifted shuffled order, light fade, width shrink from stage 0xFFFF) and `_unresolved` (in `b082.c`, 2 masked words). `fx_line_quads3` (`fn_98_12FC`) is `fx_line_quads` with three quads.
+* **Lesson (`fx_line_quads`, `fx_line_quads3`): four products into temps first.** The original computes `a->x * ka / 640`, `a->y * ka / 480`, `b->x * kb / 640`,
+  `b->y * kb / 480` into four `f32` temps and only then stores `pa.z = a->z; pb.z = b->z; pa.x = t0; ...` (the z stores after the temps); that gave masked 0 for
+  both bodies (the old `fx_line_quads` had 44 masked words in b018 and its siblings).
+* The init's `(j + 7) * 13 % w->nids` and the step's `(w->frame + (j + 7) * 0x11) % w->nids` use `FX_MOD` (the count is a work-area field).
+* Pool: `fx_arc_init` goes before `fx_arc_step` in the source (init-style literals late), b082's `.rodata` is identical to the target.
+
+### Tools of this run (`build/cw/worker_tools/effect_modules/run12/`, copies in the main checkout)
+
+`divscan.py ours|orig`, `divcheck.py`, `fixdiv.py` (the mechanical `FX_MOD`/`FX_DIV` edit), `gamediv.py` (division lines of the game functions that contain a
+`divw`), `cls.py MODULE...` (missing classes and every module that carries each), `mscore.py MOD FUNC [-d]` (diff words with registers, stack offsets, call
+and branch offsets and **pool-anchor displacements masked**: the right score for modules whose `.rodata` is not complete; `fsc.py` counts the displacements),
+`vrun.py MOD FUNC FILE VDEF.py [--apply NAME] [-v NAME]` (text variants of a body scored with `mscore`), `dh2.py MOD FUNC FILE [--metric=m|dw]` (random
+hill climb of the declaration block). Scoring a module function needs `build/blockers/{fsc,reg,textorder}.py` (copy `rollout/` and `run11/`).
