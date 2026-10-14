@@ -1555,14 +1555,14 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     spr.s.w = 270.0f;
     spr.s.h = 438.0f;
     fn_8002B1D4(&spr.s);
+    spr.s.color[3] = alpha;
+    spr.s.u0 = 0.0f;
+    spr.s.u1 = 1.0f;
     ys[0] = -240.0f + (f32) (y + 0x2C);
     ys[1] = -240.0f + (f32) (y + 0x50);
     ys[2] = -240.0f + (f32) (y + 0xE2);
     ys[3] = -240.0f + (f32) (y + 0xE5);
     ys[4] = -240.0f + (f32) (y + 0xE8);
-    spr.s.color[3] = alpha;
-    spr.s.u0 = 0.0f;
-    spr.s.u1 = 1.0f;
     for (i = 0; i < 5; i++) {
         pts[0].y = pts[1].y = ys[i];
         if (i > 1 && mode != 3) {
