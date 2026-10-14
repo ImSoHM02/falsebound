@@ -1777,25 +1777,27 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 }
 
 /*
- * Stand-in: a shadow template ({0, 0, 0x30, 0}) of a stripped status-window sibling, between the templates of
- * fn_80028848 and fn_80027218.
+ * Stand-in: the shadow and white colour templates ({0, 0, 0x30, 0}, {0x80, 0x80, 0x80, 0}) of a stripped status-window
+ * sibling; they sit in the original .rodata between the templates of fn_80028848 and fn_80027218.
  */
-int hud_dead_shadow_b(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
+int hud_dead_sw(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
+    GXColor white = { 0x80, 0x80, 0x80, 0 };
 
-    shadow.a = color->a;
-    return fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
+    shadow.a = alpha;
+    white.a = alpha;
+    fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
+    return fn_80091810(&white, len, buf, x, y, size, size, spacing);
 }
 
 int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr)
 {
     GXColor white = { 0x80, 0x80, 0x80, 0 };
-    HudMonView* v;
     int i;
     int ty;
     int tx;
-    u8 req;
+    u32 req;
 
     white.a = alpha;
     fn_800ABB84(0x40, (f32) (x + 0x34), (f32) (y + 0x3C), 48.0f, 24.0f, alpha);
@@ -1812,22 +1814,21 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
     } else {
         HUD_TEXT(0, (f32) (x + 0x74), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x68\x82\x73\x82\x64\x82\x6C");
     }
-    v = (HudMonView*) ((u8*) a + mon * sizeof(ArmySlotMonster));
-    if (v->m.id != MONSTER_NONE) {
-        fn_8002C8CC(x + 0x2C, y + 0xC, 9, 24, &white, v->m.id + 0xB7);
-        fn_800ABB84(v->m.stats.move_kind + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
-        HUD_TEXT(0, (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", v->m.stats.exp);
-        HUD_TEXT(0, (f32) (x + 0xDC), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", v->m.stats.level);
-        HUD_TEXT(0, (f32) (x + 0x44), (f32) (y + 0x58), 24.0f, 24.0f, 6.0f, alpha, "%4d\x81\x5E%4d", v->m.stats.hp, v->m.stats.hp_max);
-        HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0x7C), 24.0f, 24.0f, 6.0f, alpha, "%4d", v->m.stats.atk);
-        HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0x9C), 24.0f, 24.0f, 6.0f, alpha, "%4d", v->m.stats.def);
-        HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0xBC), 24.0f, 24.0f, 6.0f, alpha, "%2d", v->m.stats.energy_max);
-        HUD_TEXT(0, (f32) (x + 0xB8), (f32) (y + 0x84), 24.0f, 24.0f, 6.0f, alpha, "%4d", v->m.stats.rating);
-        fn_800ABB84(v->m.def->unk0_hi + 0xB, (f32) (x + 0xAC), (f32) (y + 0xC0), 32.0f, 32.0f, alpha);
+    if (a->monster[mon].id != MONSTER_NONE) {
+        fn_8002C8CC(x + 0x2C, y + 0xC, 9, 24, &white, a->monster[mon].id + 0xB7);
+        fn_800ABB84(a->monster[mon].stats.move_kind + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
+        HUD_TEXT(0, (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", a->monster[mon].stats.exp);
+        HUD_TEXT(0, (f32) (x + 0xDC), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", a->monster[mon].stats.level);
+        HUD_TEXT(0, (f32) (x + 0x44), (f32) (y + 0x58), 24.0f, 24.0f, 6.0f, alpha, "%4d\x81\x5E%4d", a->monster[mon].stats.hp, a->monster[mon].stats.hp_max);
+        HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0x7C), 24.0f, 24.0f, 6.0f, alpha, "%4d", a->monster[mon].stats.atk);
+        HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0x9C), 24.0f, 24.0f, 6.0f, alpha, "%4d", a->monster[mon].stats.def);
+        HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0xBC), 24.0f, 24.0f, 6.0f, alpha, "%2d", a->monster[mon].stats.energy_max);
+        HUD_TEXT(0, (f32) (x + 0xB8), (f32) (y + 0x84), 24.0f, 24.0f, 6.0f, alpha, "%4d", a->monster[mon].stats.rating);
+        fn_800ABB84(a->monster[mon].def->unk0_hi + 0xB, (f32) (x + 0xAC), (f32) (y + 0xC0), 32.0f, 32.0f, alpha);
         spr->image = fn_8008FC84(0, 0, 9);
-        spr->color[0] = v->m.stats.aff[0];
-        spr->color[1] = v->m.stats.aff[1];
-        spr->color[2] = v->m.stats.aff[2];
+        spr->color[0] = a->monster[mon].stats.aff[0];
+        spr->color[1] = a->monster[mon].stats.aff[1];
+        spr->color[2] = a->monster[mon].stats.aff[2];
         spr->x = -320.0f + (f32) (x + 0xCC);
         spr->y = -240.0f + (f32) (y + 0xA8);
         spr->w = 48.0f;
@@ -1846,28 +1847,25 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
             lbl_80182329 = 0x80;
         }
         spr->color[3] = alpha;
-        switch (page) {
-        case 0:
+        if (page == 0) {
             ty = y + 0xF2;
-            for (i = 0; i < 3; i++) {
-                req = v->m.def->trait[i].req_level;
-                if (req != 0 && v->m.stats.level >= req) {
-                    fn_8002C8CC(x + 8, ty, 11, 24, &white, v->m.id * 3 + i + 0x321);
+            for (i = 0; i < 3; i++, ty += 0x1C) {
+                req = a->monster[mon].def->trait[i].req_level;
+                if (req != 0 && a->monster[mon].stats.level >= req) {
+                    fn_8002C8CC(x + 8, ty, 11, 24, &white, a->monster[mon].id * 3 + i + 0x321);
                 }
-                ty += 0x1C;
             }
-            break;
-        case 1:
+        } else if (page == 1) {
             fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0xFE), 24.0f, 24.0f, alpha);
-            req = v->m.def->fx.req_level;
-            if (req != 0 && v->m.stats.level >= req) {
+            req = a->monster[mon].def->fx.req_level;
+            if (req != 0 && a->monster[mon].stats.level >= req) {
                 fn_800ABB84(0x35, (f32) (x + 0x14), (f32) (y + 0x11A), 24.0f, 24.0f, alpha);
             }
             ty = y + 0xF2;
-            for (i = 0; i < 2; i++) {
+            for (i = 0; i < 2; i++, ty += 0x1C) {
                 if (i == 0) {
-                    req = v->m.def->pas.req_level;
-                    if (req != 0 && v->m.stats.level >= req) {
+                    req = a->monster[mon].def->pas.req_level;
+                    if (req != 0 && a->monster[mon].stats.level >= req) {
                         white.r = 0x80;
                         white.g = 0x80;
                         white.b = 0x10;
@@ -1876,37 +1874,33 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
                         white.g = 0x80;
                         white.b = 0x80;
                     }
-                    fn_8002C8CC(x + 0x20, ty, 10, 24, &white, v->m.id + 0x1AB);
+                    fn_8002C8CC(x + 0x20, ty, 10, 24, &white, a->monster[mon].id + 0x1AB);
                 } else {
                     white.r = 0x80;
                     white.g = 0x80;
                     white.b = 0x10;
-                    req = v->m.def->fx.req_level;
-                    if (req != 0 && v->m.stats.level >= req) {
-                        fn_8002C8CC(x + 0x20, ty, 10, 24, &white, v->m.id + 0x266);
+                    req = a->monster[mon].def->fx.req_level;
+                    if (req != 0 && a->monster[mon].stats.level >= req) {
+                        fn_8002C8CC(x + 0x20, ty, 10, 24, &white, a->monster[mon].id + 0x266);
                         white.r = 0x80;
                         white.g = 0x80;
                         white.b = 0x80;
                     }
                 }
-                ty += 0x1C;
             }
-            break;
-        case 2:
+        } else if (page == 2) {
             ty = y + 0xF2;
-            for (i = 0; i < 3; i++) {
-                if (v->m.stats.skill[i].id != SKILL_NONE) {
-                    fn_800ABB84(fn_8002B6D0(v->m.stats.skill[i].id), (f32) (x + 0x14), (f32) (ty + 0xC), 24.0f, 24.0f, alpha);
-                    if (fn_8002B6D0(v->m.stats.skill[i].id) != 0x41 && fn_8002B6D0(v->m.stats.skill[i].id) != 0x43) {
+            for (i = 0; i < 3; i++, ty += 0x1C) {
+                if (a->monster[mon].stats.skill[i].id != SKILL_NONE) {
+                    fn_800ABB84(fn_8002B6D0(a->monster[mon].stats.skill[i].id), (f32) (x + 0x14), (f32) (ty + 0xC), 24.0f, 24.0f, alpha);
+                    if (fn_8002B6D0(a->monster[mon].stats.skill[i].id) != 0x41 && fn_8002B6D0(a->monster[mon].stats.skill[i].id) != 0x43) {
                         HUD_TEXT(0, (f32) (x + 0x20), (f32) (ty + 6), 18.0f, 18.0f, 4.0f, alpha, "\x81\x7C");
                     } else {
-                        HUD_TEXT(0, (f32) (x + 0x20), (f32) (ty + 6), 18.0f, 18.0f, 4.0f, alpha, "%d", v->m.stats.skill[i].uses);
+                        HUD_TEXT(0, (f32) (x + 0x20), (f32) (ty + 6), 18.0f, 18.0f, 4.0f, alpha, "%d", a->monster[mon].stats.skill[i].uses);
                     }
-                    fn_8002C8CC(x + 0x34, ty, 9, 24, &white, v->m.stats.skill[i].id + 0x552);
+                    fn_8002C8CC(x + 0x34, ty, 9, 24, &white, a->monster[mon].stats.skill[i].id + 0x552);
                 }
-                ty += 0x1C;
             }
-            break;
         }
     }
     lbl_80195DC4 += 1;
@@ -1914,18 +1908,15 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
 }
 
 /*
- * Stand-ins: the colour templates of two more stripped status-window functions (white and shadow; white, white and
- * shadow) that follow fn_80027218's in the original .rodata.
+ * Stand-in: the shadow template ({0, 0, 0x30, 0}) of one more stripped status-window sibling, right after the white
+ * template of fn_80027218 in the original .rodata.
  */
-int hud_dead_ws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
+int hud_dead_shadow_c(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
 {
-    GXColor white = { 0x80, 0x80, 0x80, 0 };
     GXColor shadow = { 0, 0, 0x30, 0 };
 
-    white.a = alpha;
-    shadow.a = alpha;
-    fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
-    return fn_80091810(&white, len, buf, x, y, size, size, spacing);
+    shadow.a = color->a;
+    return fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
 }
 
 void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
