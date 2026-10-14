@@ -65,7 +65,8 @@ static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
             for (k = 0, kk = 7; k < 16; k++, kk++) {
                 a = (k % 3) * 0x850 + (jj + kk) * 0x4850;
                 r = (((jj + kk) % 3) << 5) + 0x20;
-                u0 = (f32)r / 128.0f;
+                /* the cell's two edges as r + 0x00 and r + 0x20 (with a plain `(f32)r` the sum jj + kk gets r0, not r7) */
+                u0 =(f32)(r + 0x00) / 128.0f;
                 u1 = (f32)(r + 0x20) / 128.0f;
                 q.v[0].uv.v = 0.0f;
                 q.v[1].uv.v = 0.0f;

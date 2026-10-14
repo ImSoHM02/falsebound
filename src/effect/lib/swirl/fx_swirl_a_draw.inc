@@ -71,7 +71,7 @@ static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
             if (w->progA[k] > 0 && w->progA[k] < 0x4000) {
                 a = (k % 3) * 0x850 + (jj + kk) * 0x4850;
                 r = (((jj + kk) % 3) << 5) + 0x20;
-                u0 = (f32)r / 128.0f;
+                u0 = (f32)(r + 0x00) / 128.0f;
                 u1 = (f32)(r + 0x20) / 128.0f;
                 q.v[0].uv.v = 0.0f;
                 q.v[1].uv.v = 0.0f;
