@@ -1300,7 +1300,6 @@ int fn_800C798C(int formation, int slot, int inv)
     MonsterRoster* roster;
     int i;
     int k;
-    MonsterRoster* nr;
 
     if (f == NULL) {
         return 0;
@@ -1334,8 +1333,7 @@ int fn_800C798C(int formation, int slot, int inv)
     pm[1] = id;
     fn_800A7770(m->side, id, 1);
     fn_800A73AC(m->side, id, formation);
-    nr = fn_800A6C94(m->side, id);
-    fn_800A63AC(roster->exp, fn_800A58D4(id), nr);
+    fn_800A63AC(roster->exp, fn_800A58D4(id), fn_800A6C94(m->side, id));
     fn_800C770C(formation, slot);
     fn_800A6F10(inv, SKILL_NONE);
     return fn_800C7C78(formation, slot);
