@@ -38,11 +38,7 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        fn_800ACEB0(t0, 0, WRU_TEX0);
-        fn_800ACEB0(t0, 1, WRU_TEX1);
-        fn_800ACEB0(t1, 0, 1);
+        fx_set_target_joints2(WRU_TEX0, WRU_TEX1, 1);
         return 0;
     }
     w->ctl.running = 0;

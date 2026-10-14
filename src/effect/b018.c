@@ -107,11 +107,7 @@ s32 _unresolved(B018Work* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        fn_800ACEB0(t0, 0, 0x50);
-        fn_800ACEB0(t0, 1, 0x26);
-        fn_800ACEB0(t1, 0, 1);
+        fx_set_target_joints2(0x50, 0x26, 1);
         return 0;
     }
     w->ctl.running = 0;
