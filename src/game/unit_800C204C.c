@@ -123,8 +123,8 @@ void fn_800CA068(int arg)
                 fail = 1;
             }
         }
-        m->mode[0] = 0;
         m->side = (arg & 0xF) != 0;
+        m->mode[0] = 0;
         m->mode[1] = 8;
         for (i = 0; i < 11; i++) {
             m->unk134C[i] = 0;
@@ -132,10 +132,6 @@ void fn_800CA068(int arg)
         for (i = 0; i < ROSTER_COUNT; i++) {
             m->list[i] = i;
         }
-        m->unit_view = 0;
-        m->unk1459_b6 = rank_mode;
-        m->unk1459_b5 = 0;
-        m->hint_view = 0;
         m->unk1443 = 2;
         m->sel = 1;
         m->cur = 0;
@@ -157,6 +153,10 @@ void fn_800CA068(int arg)
         m->unk1456 = 0;
         m->unk1457 = 0;
         m->unk1458 = 0;
+        m->unit_view = 0;
+        m->unk1459_b6 = rank_mode;
+        m->unk1459_b5 = 0;
+        m->hint_view = 0;
         m->hint_b3 = fail;
         m->rect[0].x = 0x130;
         m->rect[0].y = 0xB8;
