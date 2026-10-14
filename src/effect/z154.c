@@ -27,7 +27,7 @@
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3BD4 */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DF4 */
 /* @text 0x4120 fn_34_4120 (size 0x358) */
-/* @text 0x4478 fn_34_4478 (size 0x2AC) */
+#include "effect/lib/orb64/fx_orbs64_place_a_r1.inc" /* @text 0x4478 */
 #include "effect/lib/funnel/fx_swarm40_draw_r2.inc" /* @text 0x4724 */
 /* @text 0x4C38 fn_34_4C38 (size 0x260) */
 #include "effect/lib/funnel/fx_swarm128f_draw_t1.inc" /* @text 0x4E98 */
