@@ -16,13 +16,11 @@ void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u3
 
     if (rq->pending == 0 && st->key == key) {
         if (kind & 0x40000000) {
-            char* q = (char*)st;
             for (j = 0; j < 3; j++) {
-                if (((SndStream*)q)->fade[0].cmd & 0x2000) {
+                if (st->fade[j].cmd & 0x2000) {
                     fn_800DE6C8(mask, j, a18, a1C, 0x1000, 1);
                     found = 1;
                 }
-                q += 0x1C;
             }
             if (found == 0) {
                 if (delay != 0) {
@@ -600,11 +598,17 @@ int fn_800DEBDC(int stream, int offset, int size)
 // 0x800DE948: set the volume of fade `slot` of the selected streams and push it to their voices
 int fn_800DE948(u32 mask, int slot, int volume)
 {
-    int en = OSDisableInterrupts();
-    int ok = 1;
+    SndStream* s;
+    SndVoice* v;
+    SndFade* f;
+    int master;
     int i;
     int j;
+    int ok;
+    int en;
 
+    en = OSDisableInterrupts();
+    ok = 1;
     if (volume < 0 || volume > 0x7F) {
         ok = 0;
     } else {
@@ -619,11 +623,11 @@ int fn_800DE948(u32 mask, int slot, int volume)
         }
         for (i = 0; i < 6; i++) {
             if (mask & 1) {
-                SndStream* s = &g_sd->stream[i];
-                if (s->flags != 0) {
-                    int master;
-                    s->fade[slot].cur = volume;
-                    s->fade[slot].delta = 0;
+                if (g_sd->stream[i].flags != 0) {
+                    s = &g_sd->stream[i];
+                    f = &s->fade[slot];
+                    f->cur = volume;
+                    f->delta = 0;
                     switch (s->flags & SND_VF_VOL_MASK) {
                     case SND_VF_VOL_B:
                         master = g_sd->volume_b;
@@ -636,11 +640,11 @@ int fn_800DE948(u32 mask, int slot, int volume)
                         break;
                     }
                     for (j = 0; j < 2; j++) {
-                        SndVoice* v = &g_sd->voice[s->voice[j]];
+                        v = &g_sd->voice[s->voice[j]];
                         if (v->vpb != 0) {
                             AXPBVE ve;
-                            int a = (master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(s->flags, i)) / 1024;
-                            ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                            ve.currentVolume = (master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(s->flags, i)) / 1024 *
+                                               fn_800E16C0(v->vol) / 1024;
                             ve.currentDelta = 0;
                             AXSetVoiceVe(v->vpb, &ve);
                         }
@@ -657,10 +661,11 @@ int fn_800DE948(u32 mask, int slot, int volume)
 // 0x800DE6C8: start a fade of slot `slot` of the selected streams to `volume` over `time`; mode 1 linear, 2 timed
 int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
 {
-    int ok = 1;
+    int ok;
     int i;
     int en = OSDisableInterrupts();
 
+    ok = 1;
     if (mask == -1) {
         mask = 0;
         for (i = 5; i >= 0; i--) {
@@ -770,13 +775,13 @@ int fn_800DE348(u32 mask)
         for (i = 0; i < 6; i++) {
             if (m & 1) {
                 SndStream* s = &g_sd->stream[i];
-                AXVPB* vp = g_sd->voice[s->voice[0]].vpb;
-                vp->pb.state = 1;
-                vp->sync |= 4;
+                SndVoice* v = &g_sd->voice[s->voice[0]];
+                v->vpb->pb.state = 1;
+                v->vpb->sync |= 4;
                 if (s->flags & 0x20000000) {
-                    vp = g_sd->voice[s->voice[1]].vpb;
-                    vp->pb.state = 1;
-                    vp->sync |= 4;
+                    v = &g_sd->voice[s->voice[1]];
+                    v->vpb->pb.state = 1;
+                    v->vpb->sync |= 4;
                 }
             }
             m >>= 1;
@@ -869,13 +874,13 @@ int fn_800DDEF0(u32 mask)
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
             SndStream* s = &g_sd->stream[i];
-            AXVPB* vp = g_sd->voice[s->voice[0]].vpb;
-            vp->pb.state = 1;
-            vp->sync |= 4;
+            SndVoice* v = &g_sd->voice[s->voice[0]];
+            v->vpb->pb.state = 1;
+            v->vpb->sync |= 4;
             if (s->flags & 0x20000000) {
-                vp = g_sd->voice[s->voice[1]].vpb;
-                vp->pb.state = 1;
-                vp->sync |= 4;
+                v = &g_sd->voice[s->voice[1]];
+                v->vpb->pb.state = 1;
+                v->vpb->sync |= 4;
             }
         }
         mask >>= 1;
@@ -888,7 +893,6 @@ int fn_800DDD20(u16 id)
 {
     int i;
     u32 m;
-    int j;
 
     for (i = 0; i < 6; i++) {
         if (g_sd->stream[i].f14 == id) {
@@ -899,9 +903,9 @@ int fn_800DDD20(u16 id)
         return 0;
     }
     m = g_sd->stream[i].mask;
-    for (j = 0; j < 6; j++) {
+    for (i = 0; i < 6; i++) {
         if (m & 1) {
-            SndStream* s = &g_sd->stream[j];
+            SndStream* s = &g_sd->stream[i];
             if ((s->state & 0xA0) != 0xA0) {
                 return 0;
             }

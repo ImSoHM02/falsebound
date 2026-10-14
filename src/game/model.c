@@ -928,7 +928,7 @@ s32 fn_8009A2DC(ModelSlot* m)
 }
 
 /* The slot's model id, -1 when there is no model. */
-s32 fn_8009A29C(s32 slot)
+s32 fn_8009A29C(int slot)
 {
     ModelSlot* m;
 
