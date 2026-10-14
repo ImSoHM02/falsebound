@@ -13,10 +13,10 @@
 #include "effect/lib/init/fx_dual128_init_p1.inc" /* @text 0x530 */
 /* @text 0x8B0 fn_16_8B0 (size 0x5F0) */
 /* @text 0xEA0 fn_16_EA0 (size 0x64C) */
-/* @text 0x14EC fn_16_14EC (size 0x334) */
-/* @text 0x1820 fn_16_1820 (size 0x4B4) */
-/* @text 0x1CD4 fn_16_1CD4 (size 0x53C) */
-/* @text 0x2210 fn_16_2210 (size 0x9A8) */
+#include "effect/lib/path3/fx_path3_place_a.inc" /* @text 0x14EC */
+#include "effect/lib/path3/fx_path3_draw_a.inc" /* @text 0x1820 */
+#include "effect/lib/path3/fx_path3_place_bc.inc" /* @text 0x1CD4 */
+#include "effect/lib/path3/fx_path3_draw_bc.inc" /* @text 0x2210 */
 #include "effect/lib/orb/fx_orbs_step_r1.inc" /* @text 0x2BB8 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2DE8 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2F90 */

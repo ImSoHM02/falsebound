@@ -26,6 +26,7 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
 
+#define PTH_WORK FxPath2Work
 #define PTH_COLLECT fx_collect_targets
 #define PTH_INIT fx_path2_init
 #define PTH_DUAL fx_dual128_init_p8

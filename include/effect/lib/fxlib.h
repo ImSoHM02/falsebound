@@ -1621,6 +1621,12 @@ static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s);
 static void fx_path2_draw_a(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
 static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
 static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
+static s32 fx_path3_init(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w);
+static void fx_path3_update(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w);
+static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s);
+static void fx_path3_draw_a(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc);
+static void fx_path3_place_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc);
+static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc);
 
 /* orb64 */
 static s32 fx_orbs64_init(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);

@@ -14,7 +14,7 @@
  */
 s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
 {
-    FxPath2Work* w = (FxPath2Work*)(ctl + 1);
+    PTH_WORK* w = (PTH_WORK*)(ctl + 1);
     FxOrbSet* o = (FxOrbSet*)(w + 1);
     Vec dir;
     s32 i;

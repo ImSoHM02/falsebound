@@ -76,6 +76,68 @@ typedef struct FxPath2Work {
     /* 0x27D8 */ u8 col_d[4];
 } FxPath2Work; /* size 0x27DC */
 
+/*
+ * The third layout of the path stream (z071 and z047): FxPath2Work without the fourth ring A radius (r3), so every member
+ * from the sprite sizes on sits 4 bytes lower. Ring A is a sphere again (fx_path3_place_a is fx_motes128f_place_n1 on
+ * this layout), the scratch is FxPath2Scratch.
+ */
+typedef struct FxPath3Work {
+    /* 0x0000 */ GameTexBuf* tex[4]; /* ring A sprite, ring B/C atlas sprite, glint sprite, atlas of ring C */
+    /* 0x0010 */ Vec bpos[6];
+    /* 0x0058 */ Vec cur;
+    /* 0x0064 */ s32 nseg;
+    /* 0x0068 */ s32 tail_t;
+    /* 0x006C */ s32 t;
+    /* 0x0070 */ s32 moving;
+    /* 0x0074 */ s32 seg;
+    /* 0x0078 */ s32 rate;
+    /* 0x007C */ Vec v7c;
+    /* 0x0088 */ Vec v84;
+    /* 0x0094 */ Vec v90;
+    /* 0x00A0 */ s32 w9c;
+    /* 0x00A4 */ s32 frame;
+    /* 0x00A8 */ s32 stage;
+    /* 0x00AC */ s32 sub;
+    /* 0x00B0 */ s32 blend_a;
+    /* 0x00B4 */ s32 wb0;
+    /* 0x00B8 */ s32 wb4;
+    /* 0x00BC */ Vec start[128];
+    /* 0x06BC */ Vec end[128];
+    /* 0x0CBC */ s32 prog_a[128];
+    /* 0x0EBC */ s16 live_a[128];
+    /* 0x0FBC */ s32 rate_a;
+    /* 0x0FC0 */ f32 r0;
+    /* 0x0FC4 */ f32 r1;
+    /* 0x0FC8 */ f32 r2;
+    /* 0x0FCC */ f32 s0;
+    /* 0x0FD0 */ f32 s1;
+    /* 0x0FD4 */ f32 s2;
+    /* 0x0FD8 */ f32 fd8;
+    /* 0x0FDC */ s16 atlas_a[6];
+    /* 0x0FE8 */ u8 col_a[4];
+    /* 0x0FEC */ s32 blend_b;
+    /* 0x0FF0 */ s32 prog_b[3][18];
+    /* 0x10C8 */ s32 rate_b;
+    /* 0x10CC */ f32 b0;
+    /* 0x10D0 */ f32 b1;
+    /* 0x10D4 */ f32 b2;
+    /* 0x10D8 */ f32 b3;
+    /* 0x10DC */ u8 col_b[4];
+    /* 0x10E0 */ Vec org_c[3][18][6];
+    /* 0x2010 */ s16 live_c[3][18][6];
+    /* 0x2298 */ s32 prog_c[3][18][6];
+    /* 0x27A8 */ s32 rate_c;
+    /* 0x27AC */ f32 c0;
+    /* 0x27B0 */ f32 c1;
+    /* 0x27B4 */ f32 c2;
+    /* 0x27B8 */ f32 c3;
+    /* 0x27BC */ u8 col_c[4];
+    /* 0x27C0 */ s16 atlas_c[6];
+    /* 0x27CC */ f32 d0;
+    /* 0x27D0 */ f32 d1;
+    /* 0x27D4 */ u8 col_d[4];
+} FxPath3Work; /* size 0x27D8 */
+
 typedef struct FxPath2Scratch {
     /* 0x0000 */ Vec pts_a[128];
     /* 0x0600 */ f32 size_a[128];
