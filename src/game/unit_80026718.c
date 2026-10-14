@@ -2211,6 +2211,9 @@ int fn_80026718(u8* state)
             break;
         }
     }
-    return *state == 0xFF;
+    if (*state == 0xFF) {
+        return 1;
+    }
+    return 0;
 }
 
