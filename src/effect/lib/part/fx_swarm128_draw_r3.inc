@@ -45,6 +45,10 @@ static void fx_swarm128_draw_r3(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
     s32 c;
     s32 a;
     s32 tk;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = fn_800A1998();
     tk = w->spin * w->frame;
@@ -85,10 +89,14 @@ static void fx_swarm128_draw_r3(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
             q.v[2].uv.v = (f32)(w->cx[c + 4] + w->cw[c + 4]) / w->th;
             q.v[3].uv.u = (f32)w->cx[c] / w->tw;
             q.v[3].uv.v = (f32)(w->cx[c + 4] + w->cw[c + 4]) / w->th;
-            q.color.r = w->col[0];
-            q.color.g = w->col[1];
-            q.color.b = w->col[2];
-            q.color.a = s->alpha[i];
+            cr = w->col[0];
+            cg = w->col[1];
+            cb = w->col[2];
+            ca = s->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             fn_800A2768(&s->pts[i], host->view, &vpx.pos, &depth);
             sz = s->size[i];
             dx = sz * fn_800A99F4(a - 0x2000);

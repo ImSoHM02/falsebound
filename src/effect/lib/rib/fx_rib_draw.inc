@@ -13,7 +13,7 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
     FxQuadCP q2;
     Vec pts[4];
     Vec p[4];
-    f32 depth;
+    f32 depth[2];
     GfxOT* ot;
     f32 zero;
     f32 rad;
@@ -92,7 +92,7 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
                 pts[1] = rb[0][j + 1];
                 pts[2] = rb[1][j + 1];
                 pts[3] = rb[1][j];
-                fn_800A2598(pts, ctl->full, &q.q.hdr, &depth);
+                fn_800A2598(pts, ctl->full, &q.q.hdr, depth);
                 p[0] = q.q.v[0].pos;
                 p[1] = q.q.v[1].pos;
                 p[2] = q.q.v[2].pos;
@@ -102,7 +102,7 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
                 pts[1] = ra[0][j + 1];
                 pts[2] = ra[1][j + 1];
                 pts[3] = ra[1][j];
-                fn_800A2598(pts, ctl->full, &q.q.hdr, &depth);
+                fn_800A2598(pts, ctl->full, &q.q.hdr, depth);
                 fn_800A0BE4(&q.q.hdr, ot, 0);
             }
             q2.v[0].color.r = w->col[8];
@@ -126,8 +126,8 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
                 pts[1] = ra[1][(i + 1) % 32];
                 pts[2] = ra[1][(i + 2) % 32];
                 pts[3] = ra[1][(i + 3) % 32];
-                fn_800A2598(pts, ctl->full, &q2.hdr, &depth);
-                fn_800A0BE4(&q2.hdr, ot, (u32)(4.0f * depth));
+                fn_800A2598(pts, ctl->full, &q2.hdr, depth);
+                fn_800A0BE4(&q2.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

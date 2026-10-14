@@ -25,10 +25,10 @@ static void fx_model8_draw(void* unused, FxModel8DrawWork* w, FxModel8Scratch* s
     FxQuadT q;
     Vec pts[4];
     Vec p[4];
-    f32 depth;
-    GfxOT* ot;
+    f32 depth[2];
     s32 i;
     s32 k;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     q.q.hdr.flags = 0x886;
@@ -67,7 +67,7 @@ static void fx_model8_draw(void* unused, FxModel8DrawWork* w, FxModel8Scratch* s
                 pts[1] = w->outer[0][k + 1];
                 pts[2] = w->outer[1][k + 1];
                 pts[3] = w->outer[1][k];
-                fn_800A2598(pts, w->mtx[i], &q.q.hdr, &depth);
+                fn_800A2598(pts, w->mtx[i], &q.q.hdr, depth);
                 p[0] = q.q.v[0].pos;
                 p[1] = q.q.v[1].pos;
                 p[2] = q.q.v[2].pos;
@@ -77,7 +77,7 @@ static void fx_model8_draw(void* unused, FxModel8DrawWork* w, FxModel8Scratch* s
                 pts[1] = w->inner[0][k + 1];
                 pts[2] = w->inner[1][k + 1];
                 pts[3] = w->inner[1][k];
-                fn_800A2598(pts, w->mtx[i], &q.q.hdr, &depth);
+                fn_800A2598(pts, w->mtx[i], &q.q.hdr, depth);
                 fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * w->k14));
             }
         }

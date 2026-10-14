@@ -31,18 +31,20 @@ static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks12
     f32 zr;
     Vec c;
     FxProjSlot tmpx;
-    f32 sz;
     f32 sn;
+    f32 sz;
     f32 cs;
     s32 base;
-    s32 seed;
     s32 i;
     s32 t;
     GfxOT* ot;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
-    base = w->spin;
     ot = fn_800A1998();
-    base = base * w->frame;
+    base = w->spin * w->frame;
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -68,14 +70,17 @@ static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks12
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     fn_8009FAD4(&dead, 1);
-    seed = 0;
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            q.color.r = w->col[0];
-            q.color.g = w->col[1];
-            q.color.b = w->col[2];
-            q.color.a = s->alpha[i];
-            t = seed + ((i % 3) * 0x850 + base);
+            t = (i * 0x1850 + (i % 3) * 0x850) + base;
+            cr = w->col[0];
+            cg = w->col[1];
+            cb = w->col[2];
+            ca = s->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
             sz = s->size[i];
             c = tmpx.pos;
@@ -95,6 +100,5 @@ static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks12
             q.v[3].pos.y -= sn;
             fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (zr - s->size[i])));
         }
-        seed += 0x1850;
     }
 }

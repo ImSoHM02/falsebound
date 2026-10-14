@@ -16,12 +16,15 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     f32 depth;
     GfxOT* ot;
     s32 i;
-    s32 base;
     s32 a;
+    s32 base;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
+    u8 tr;
+    u8 tg;
+    u8 tb;
     f32 sz;
     f32 su;
     f32 sv;
@@ -73,7 +76,7 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     fn_8009FB34(&tq.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         if (w->prog1[i] > 0 && w->prog1[i] < 0x4000) {
-            a = i * 0x1850 + ((i % 3) * 0x850 + base);
+            a = (i * 0x1850 + (i % 3) * 0x850) + base;
             cr = w->col1[0];
             cg = w->col1[1];
             cb = w->col1[2];
@@ -102,10 +105,13 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
             q.v[3].pos.y = q.v[3].pos.y - su;
             fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - s->scale1[i])));
             if (i % 4 != 0) {
-                tq.color.r = FX_DIV(w->tint1[0] * s->alpha1[i], w->col1[3]);
-                tq.color.g = FX_DIV(w->tint1[1] * s->alpha1[i], w->col1[3]);
-                tq.color.b = FX_DIV(w->tint1[2] * s->alpha1[i], w->col1[3]);
+                tr = FX_DIV(w->tint1[0] * s->alpha1[i], w->col1[3]);
+                tg = FX_DIV(w->tint1[1] * s->alpha1[i], w->col1[3]);
+                tb = FX_DIV(w->tint1[2] * s->alpha1[i], w->col1[3]);
                 tq.color.a = s->alpha1[i];
+                tq.color.r = tr;
+                tq.color.g = tg;
+                tq.color.b = tb;
                 PSVECAdd(&s->org, &s->trail1[i], &p);
                 fn_800A2768(&p, ctl->view, &vpx.pos, &depth);
                 vp3 = vpx.pos;
