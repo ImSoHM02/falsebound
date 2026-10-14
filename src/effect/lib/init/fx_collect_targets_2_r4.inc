@@ -6,7 +6,7 @@
  * arguments published by fn_800A8684 / fn_800A86A4) and tells each of them
  * to use the joint set 0 (fn_80095844 with value 1). Returns 0.
  */
-static s32 fx_collect_targets_2_r4(FxTargets* w)
+static s32 fx_collect_targets_2_r4(FxTargets* w, s32 cmd)
 {
     s32 mask_a;
     s32 mask_b;

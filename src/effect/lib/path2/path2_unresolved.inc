@@ -1,0 +1,103 @@
+/*
+ * Parameters of the second kind of path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path init body),
+ * PTH_DUAL (its orb ring init), PTH_ORBS (its orb ring step body), PTH_SRC_MEAN (defined: the first target's start point is the mean of its attachment points 0 and 1), PTH_UPDATE (its path update body), PTH_T_ORB the first frame of the orb rings, PTH_T_PATH the first frame of the path update, PTH_T_ORBEND
+ * the frame at which the orbs are told to stop, PTH_T_MOVE and PTH_T_MOVE2 the frames at which the end of the path and then
+ * its tail start to move, PTH_T_S1 and PTH_T_S2 the frames at which the stage is pushed on to 0xFFFE and 0xFFFF.
+ */
+/*
+ * The effect function of the second kind of path stream modules (z037): the controller, the path stream's work area (+0x30C)
+ * and the dual orb ring's (+0x46E8, two 128-orb rings, run by fx_orbs_step). The start runs the collect, the path
+ * init and, when they work, the orb ring init. Each frame it takes the first attachment point of the first target
+ * mask and the second mask's points, turns the first two into the direction scaled by t / 65536, and runs the orb
+ * rings from frame 0 and the path from PTH_T_PATH; the stages are pushed on at fixed frames and the effect finishes
+ * at frame 0x12C or when the path stage reaches 0x10000.
+ */
+s32 _unresolved(void* arg, s32 cmd)
+{
+    FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
+    PTH_WORK* w = (PTH_WORK*)(ctl + 1);
+    FxOrbSet* o = (FxOrbSet*)(w + 1);
+#ifdef PTH_SRC_MEAN
+    Vec ps1;
+    Vec ps0;
+#endif
+    Vec dir;
+    s32 i;
+    s32 ret;
+
+    if (cmd >= 0) {
+        ret = PTH_COLLECT((FxTargets*)ctl);
+        if (ret == 0) {
+            ret = PTH_INIT(ctl, cmd, w);
+        }
+        if (ret == 0) {
+            ret = PTH_DUAL((FxWaveCtl*)ctl, cmd, (FxDual128Work*)o);
+        }
+        return ret;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    fn_800A8684();
+    fn_800A86A4();
+#ifdef PTH_SRC_MEAN
+    fn_8009575C(ctl->a[0], 0, &ps0);
+    fn_8009575C(ctl->a[0], 1, &ps1);
+    PSVECAdd(&ps0, &ps1, &ctl->src);
+    ctl->src.x = ctl->src.x / 2.0f;
+    ctl->src.y = ctl->src.y / 2.0f;
+    ctl->src.z = ctl->src.z / 2.0f;
+#else
+    fn_8009575C(ctl->a[0], 0, &ctl->src);
+#endif
+    for (i = 0; i < ctl->nb; i++) {
+        fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
+    }
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    if (ctl->frame >= PTH_T_ORB && o->mode < 0x10000) {
+        PTH_ORBS((FxOrbView*)ctl, cmd, o);
+    }
+    if (ctl->frame >= PTH_T_PATH && w->stage < 0x10000) {
+        PTH_UPDATE(ctl, cmd, w);
+    }
+    if (ctl->frame >= PTH_T_ORBEND && o->mode < 0xFFFF) {
+        o->mode = 0xFFFF;
+    }
+    if (ctl->frame >= PTH_T_MOVE && w->moving < 1) {
+        w->moving = 1;
+    }
+    if (ctl->frame >= PTH_T_MOVE2 && w->moving < 2) {
+        w->moving = 2;
+    }
+    if (ctl->frame >= PTH_T_S1 && w->stage < 0xFFFE) {
+        w->stage = 0xFFFE;
+    }
+    if (ctl->frame >= PTH_T_S2 && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame >= 0x12C) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

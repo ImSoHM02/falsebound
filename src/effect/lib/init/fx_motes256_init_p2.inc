@@ -1,12 +1,11 @@
 /* Patched from fx_motes256_init_p1: same layout, other start values. */
-/* Patched from fx_motes256_init: same layout, other start values. */
 /*
  * Start state of the 256-mote group that the grid modules b036 and b038 carry after the grid effect's work area:
  * loads one texture (the result is 5 when it is missing, else 0), resets the controller's scale and gives every
  * mote its start progress (-i * 0x4000 / 256: the motes follow each other), lap counter 0 and alpha 0, then sets
  * the group's constants (rates, sizes, colour).
  */
-typedef struct FxMotes256Work {
+typedef struct FxMotes256Work_p2 {
     /* 0x000 */ GameTexBuf* tex;
     /* 0x004 */ u8 pad4[0xC];
     /* 0x010 */ s32 prog[256];
@@ -27,9 +26,9 @@ typedef struct FxMotes256Work {
     /* 0x1240 */ f32 f1240;
     /* 0x1244 */ u8 col[4];
     /* 0x1248 */ u8 alpha[256];
-} FxMotes256Work;
+} FxMotes256Work_p2;
 
-static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
+static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, FxMotes256Work_p2* w)
 {
     u32 i;
     s32 ret;
@@ -43,7 +42,7 @@ static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
     w->w1218 = 0;
     w->w121c = 0x100;
     w->w1220 = 0x300;
-    w->w1224 = 0x5;
+    w->w1224 = 5;
     for (i = 0; i < 256; i++) {
         w->prog[i] = ((s32)(i * -0x4000)) / 256;
         w->laps[i] = 0;
@@ -59,7 +58,7 @@ static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
     w->f1238 = 10.0f;
     w->f123c = 0.0f;
     w->f1240 = 15.0f;
-    w->w122c = 0x0;
+    w->w122c = 0;
     w->w1228 = 0x653;
     if (w->tex != NULL) {
         ret = 0;

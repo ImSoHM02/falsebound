@@ -29,7 +29,11 @@
 #include <effect/lib/fxrite.h>
 #include <effect/lib/fxmesh.h>
 #include <effect/lib/fxorb64.h>
+#include <effect/lib/fxgrid2.h>
+#include <effect/lib/fxdpath.h>
+#include <effect/lib/fxdual256.h>
 #include <effect/lib/fxpath.h>
+#include <effect/lib/fxpath2.h>
 #include <effect/lib/fxstreams.h>
 #include <effect/lib/fxflare.h>
 #include <effect/lib/fxarc.h>
@@ -1644,6 +1648,43 @@ static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 static void fx_path_draw_a(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 
+/* dpath, dual256 */
+static s32 fx_dpath_init(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w);
+static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w);
+static void fx_dpath_place_a(FxOrb64Ctl* host, FxDPathWork* w, FxDPathScratch* s);
+static void fx_dpath_draw_a(FxOrb64Ctl* ctl, FxDPathWork* w, FxDPathScratch* sc);
+static void fx_dpath_swarm_place(void* unused, FxDPathWork* w, FxDPathScratch* s);
+static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
+static void fx_dual256_step(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
+static void fx_motes128d_place_r1(void* unused, struct FxMotes128dWork_fxmotes128dplacer1* w, struct FxMotes128dScratch_fxmotes128dplacer1* s);
+static void fx_orbs256_draw_n4(FxOrbView* view3d, struct FxOrbs256Work_fxorbs256drawn4* w, struct FxOrbs256Scratch_fxorbs256drawn4* sc);
+static void fx_orbs_draw_a_r2(FxOrbView* view3d, struct FxOrbWorkA_fxorbsdrawar2* w, struct FxOrbScratchA_fxorbsdrawar2* sc);
+static void fx_motes256_place(void* unused, struct FxMotes256Work* w, struct FxMotes256Scratch* s);
+static void fx_swarm256_place(void* unused, struct FxSwarm256Work* w, struct FxSwarm256Scratch* s);
+static void fx_orbs256_draw(FxOrbView* view3d, struct FxOrbs256Work* w, struct FxOrbs256Scratch* sc);
+static void fx_orbs_draw_a_r1(FxOrbView* view3d, struct FxOrbWorkA_fxorbsdrawar1* w, struct FxOrbScratchA_fxorbsdrawar1* sc);
+
+/* grid2 */
+static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w);
+static void fx_grid2_step(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w);
+static void fx_grid2_motes_place(FxOrb64Ctl* host, FxGrid2Work* w, FxGrid2Scratch* s);
+static void fx_grid2_place(void* unused, FxGrid2Work* w, FxGrid2Scratch* s);
+static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc);
+
+/* path2 */
+static s32 fx_path2_init(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w);
+static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w);
+static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s);
+static void fx_path2_draw_a(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
+static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
+static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
+static s32 fx_path3_init(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w);
+static void fx_path3_update(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w);
+static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s);
+static void fx_path3_draw_a(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc);
+static void fx_path3_place_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc);
+static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc);
+
 /* orb64 */
 static s32 fx_orbs64_init(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);
 static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w);
@@ -1731,6 +1772,7 @@ static void fx_grid24_place(FxGridTop* top, FxGridWork* w, FxGridScratch* s);
 static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s);
 static void fx_motes64_place(FxMotes64Host* host, FxMotes64Work* w, FxMotes64Scratch* s);
 static void fx_sprites64_draw(FxWaveHost230* host, FxSprites64Work* w, FxSprites64Scratch* s);
+static void fx_sprites64_draw_r2(FxWaveHost230* host, struct FxSprites64Work_fxsprites64drawr2* w, struct FxSprites64Scratch_fxsprites64drawr2* s);
 static void fx_grid_step(FxGridTop* top, s32 unused, FxGridWork* w);
 
 static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s);

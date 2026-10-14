@@ -49,7 +49,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 
     if (cmd >= 0) {
         fx_gi24_init(ctl, cmd, w);
-        fx_motes256_init_p2(ctl, cmd, (FxMotes256Work*)m);
+        fx_motes256_init_p2(ctl, cmd, (FxMotes256Work_p2*)m);
         ctl->done = 0;
         ctl->running = 0;
         ctl->frame = 0;
