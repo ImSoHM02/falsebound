@@ -347,6 +347,21 @@ static inline void fx_set_target_joints(s32 va, s32 vb)
     fn_800ACEB0(b, 0, vb);
 }
 
+/*
+ * The same with three attachment points of the first target (0, 1, 2 set to `a0`, `a1`, `a2`): the start of the swirl
+ * modules that aim at the centre of three joints (b116, b142).
+ */
+static inline void fx_set_target_joints3(s32 a0, s32 a1, s32 a2, s32 vb)
+{
+    s32 a = fn_800A8684();
+    s32 b = fn_800A86A4();
+
+    fn_800ACEB0(a, 0, a0);
+    fn_800ACEB0(a, 1, a1);
+    fn_800ACEB0(a, 2, a2);
+    fn_800ACEB0(b, 0, vb);
+}
+
 /* Effect variants 14 and above 16 draw nothing. */
 static inline int fx_type_hidden(u8 type)
 {

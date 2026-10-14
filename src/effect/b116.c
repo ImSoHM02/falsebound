@@ -42,12 +42,9 @@ s32 _unresolved(B116Work* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    Vec c;
-    Vec b;
-    Vec a;
+    Vec pt[3];
     Vec dir;
     FxSwirlWork* sv = &w->sw;
-    s32 s1;
     s32 t0;
     s32 t1;
     s32 ret;
@@ -63,12 +60,7 @@ s32 _unresolved(B116Work* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        cmd = fn_800A8684();
-        s1 = fn_800A86A4();
-        fn_800ACEB0(cmd, 0, 0xA);
-        fn_800ACEB0(cmd, 1, 8);
-        fn_800ACEB0(cmd, 2, 0xB);
-        fn_800ACEB0(s1, 0, 1);
+        fx_set_target_joints3(0xA, 8, 0xB, 1);
         return 0;
     }
     w->ctl.running = 0;
@@ -88,11 +80,11 @@ s32 _unresolved(B116Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    fn_800ACE40(t0, 0, &a);
-    fn_800ACE40(t0, 1, &b);
-    fn_800ACE40(t0, 2, &c);
-    PSVECAdd(&a, &b, &w->ctl.src);
-    PSVECAdd(&c, &w->ctl.src, &w->ctl.src);
+    fn_800ACE40(t0, 0, &pt[0]);
+    fn_800ACE40(t0, 1, &pt[1]);
+    fn_800ACE40(t0, 2, &pt[2]);
+    PSVECAdd(&pt[0], &pt[1], &w->ctl.src);
+    PSVECAdd(&pt[2], &w->ctl.src, &w->ctl.src);
     w->ctl.src.x = w->ctl.src.x / 3.0f;
     w->ctl.src.y = w->ctl.src.y / 3.0f;
     w->ctl.src.z = w->ctl.src.z / 3.0f;
