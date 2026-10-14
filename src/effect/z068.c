@@ -17,7 +17,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1550 */
 /* @text 0x17B0 fn_20_17B0 (size 0xA74) */
 #include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x2224 */
-/* @text 0x2450 fn_20_2450 (size 0x460) */
+#include "effect/lib/funnel/fx_rings2_draw_r1.inc" /* @text 0x2450 */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x28B0 */
 #include "effect/lib/funnel/fx_fnband_draw_n2.inc" /* @text 0x2A7C */
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x300C */
