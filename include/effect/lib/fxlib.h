@@ -612,6 +612,28 @@ typedef struct FxStreak {
     /* 0x30 */ Vec vel;
 } FxStreak; /* size 0x3C */
 
+/*
+ * Pool entry of the six-ray streak effects (0x38 bytes), see src/effect/lib/bolt/fx_streaks_step_n1.inc: a point in
+ * space with a streak quad drawn along each of the six axis directions (turned by `rot`).
+ */
+typedef struct FxStreak2 {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x40 no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor c0; /* colour of the two near vertices (faded in all four channels) */
+    /* 0x0C */ GXColor c1; /* colour of the two far vertices */
+    /* 0x10 */ u8 blend;
+    /* 0x11 */ u8 bias;    /* added to the age of the entry */
+    /* 0x12 */ u8 pad12[2];
+    /* 0x14 */ f32 speed;  /* distance covered by a ray per frame of age */
+    /* 0x18 */ f32 half;   /* half width of the cross */
+    /* 0x1C */ f32 vmax;   /* texture v of the far vertices */
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec rot;
+} FxStreak2; /* size 0x38 */
+
 static inline s16 fx_find_free_streak(FxStreak* p, s32 n)
 {
     s16 i = 0;

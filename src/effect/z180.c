@@ -13,7 +13,7 @@
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0xE88 */
 #include "effect/lib/prim/fx_blur_step_n1.inc" /* @text 0x14E4 */
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1BD4 */
-/* @text 0x21F4 fn_170_21F4 (size 0x58C) */
+#include "effect/lib/bolt/fx_streaks_step_n1.inc" /* @text 0x21F4 */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x2780 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */

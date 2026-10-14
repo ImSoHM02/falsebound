@@ -672,3 +672,4 @@ z270 fn_44_1DAC fx_mz_draw mz/fx_mz_draw.inc
 z180 fn_170_2780 fx_tumble_step debris/fx_tumble_step.inc
 z180 fn_170_C08 fx_flash_step prim/fx_flash_step.inc
 z180 fn_170_14E4 fx_blur_step_n1 prim/fx_blur_step_n1.inc
+z180 fn_170_21F4 fx_streaks_step_n1 bolt/fx_streaks_step_n1.inc
