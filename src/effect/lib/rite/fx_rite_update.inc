@@ -190,10 +190,10 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     if (w->stage >= 0xFFFF) {
         t = w->fade;
         t2 = t;
-        if (t >= 0x4000) {
+        if (0x4000 <= t) {
             t = 0x4000;
         }
-        if (t2 >= 0x7000) {
+        if (0x7000 <= t2) {
             t2 = 0x7000;
         }
         i = 0x4000 - t;
@@ -234,7 +234,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
             w->fade += 0x10;
         }
     }
-    if (w->fade >= 0x8000) {
+    if (0x8000 <= w->fade) {
         w->fade = 0x8000;
         w->stage = 0x10000;
         ctl->running = 0;

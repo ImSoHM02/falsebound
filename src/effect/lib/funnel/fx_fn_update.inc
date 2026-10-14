@@ -155,7 +155,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
     }
     if (w->stage >= 4) {
         w->t7c += w->r80;
-        if (w->t7c >= 0x4000) {
+        if (0x4000 <= w->t7c) {
             w->t7c = 0x4000;
             if (w->stage < 5) {
                 w->stage = 5;
@@ -164,13 +164,13 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
     }
     if (w->stage >= 0xFFFE) {
         w->t84 += w->r88;
-        if (w->t84 >= 0x4000) {
+        if (0x4000 <= w->t84) {
             w->t84 = 0x4000;
         }
     }
     if (w->stage >= 0) {
         w->t8c += w->r94;
-        if (w->t8c >= 0x4000) {
+        if (0x4000 <= w->t8c) {
             w->t8c = 0x4000;
         }
     }
@@ -216,7 +216,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
     }
     if (w->stage >= 0xFFFF) {
         w->t100 += w->r110;
-        if (w->t100 >= 0x8000) {
+        if (0x8000 <= w->t100) {
             w->t100 = 0x8000;
         }
         w->t10c -= w->r110;
