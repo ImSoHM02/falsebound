@@ -1916,8 +1916,8 @@ void fn_800C62EC(void)
                 case 1:
                     col = 0x80;
                     b1 = 0x80;
-                    b2 = 0x80 - ((t >> 1) & 0x7F);
                     b3 = 0;
+                    b2 = 0x80 - ((t >> 1) & 0x7F);
                     b4 = 0;
                     break;
                 case 2:
@@ -1943,8 +1943,8 @@ void fn_800C62EC(void)
                     b4 = 0;
                     break;
                 case 11:
-                    b3 = t;
                     col = 0;
+                    b3 = t;
                     b1 = 0;
                     b2 = 0x80;
                     b4 = 0;
@@ -1976,19 +1976,19 @@ void fn_800C62EC(void)
         case 6:
         case 7: {
             u8 col = t;
-            u8 a1 = t;
             u8 a2 = 0;
+            u32 color;
+            u8 a1 = t;
             u8 a3 = 0;
             u8 a4 = 0;
-            u32 color;
 
             if (two != 0) {
                 switch (mode) {
                 case 4:
-                    a2 = t;
-                    a1 = 0x80 - t;
                     col = 0x80;
+                    a2 = t;
                     a3 = 0;
+                    a1 = 0x80 - t;
                     a4 = 0;
                     break;
                 case 5:
@@ -1999,10 +1999,10 @@ void fn_800C62EC(void)
                     a4 = 0;
                     break;
                 case 6:
-                    a4 = t;
                     a1 = 0x80 - t;
                     col = 0x80;
                     a2 = 0;
+                    a4 = t;
                     a3 = 0;
                     break;
                 case 7:
@@ -2324,7 +2324,7 @@ void fn_800C551C(u8 alpha, u8 gray)
     }
 }
 
-void fn_800C4E98(int alpha)
+void fn_800C4E98(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     GXColor c1;
