@@ -16,12 +16,12 @@
 /* @text 0x1220 fn_116_1220 (size 0x59C) */
 /* @text 0x17BC fn_116_17BC (size 0x240) */
 /* @text 0x19FC fn_116_19FC (size 0x570) */
-/* @text 0x1F6C fn_116_1F6C (size 0x510) */
-/* @text 0x247C fn_116_247C (size 0x478) */
+#include "effect/lib/burst/fx_burst_q_init.inc" /* @text 0x1F6C */
+#include "effect/lib/burst/fx_burst_q_update.inc" /* @text 0x247C */
 #include "effect/lib/ring/fx_rings12_place.inc" /* @text 0x28F4 */
-/* @text 0x2B34 fn_116_2B34 (size 0x4F0) */
+#include "effect/lib/burst/fx_burst_q_rings_draw.inc" /* @text 0x2B34 */
 #include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x3024 */
-/* @text 0x320C fn_116_320C (size 0x300) */
+#include "effect/lib/burst/fx_burst_q_pairs_draw.inc" /* @text 0x320C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3A8) */

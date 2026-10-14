@@ -1,0 +1,119 @@
+/*
+ * Parameters of the burst modules (b091 family): BST_INIT_P, BST_INIT_Q and BST_INIT_R (the module's three init bodies),
+ * BST_UPD_P and BST_UPD_Q (the update bodies of parts P and Q), BST_ATT_A (attachment id of the first target mask),
+ * BST_ATT3 (defined: the effect uses three attachment points, ids BST_ATT_A, BST_ATT_B, BST_ATT_C, and hands points 1 and
+ * 2 to parts R and P), BST_T_R, BST_T_P1, BST_T_P2 and BST_T_Q (the frames at which part R's stage is pushed to 0xFFFF,
+ * part P's to 2 and 0xFFFF, and part Q's to 0xFFFF), BST_DONE_P (defined: the effect is over when part P is, else when
+ * part Q is).
+ */
+/*
+ * The effect function of the burst modules: the controller with the two end points and the three parts: P (FxBurstP,
+ * +0x30C), Q (FxBurstQ, after P) and R (FxDual256Work, after Q). The start runs the three inits (their results are
+ * ignored). Each frame updates the end points, runs part R and part P from the start, part Q once part P has reached
+ * stage 4, and pushes the stages on at fixed frames; it ends when the last part is over, or after frame 250.
+ */
+s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
+{
+    FxBurstP* p = (FxBurstP*)((u8*)ctl + 0x30C);
+    FxBurstQ* q = (FxBurstQ*)((u8*)p + 0x1EB8);
+    FxDual256Work* r = (FxDual256Work*)((u8*)q + 0x7F8);
+    Vec dir;
+    s32 ha;
+    s32 hb;
+    s32 ret;
+
+    if (cmd >= 0) {
+        BST_INIT_P(ctl, cmd, p);
+        BST_INIT_Q(ctl, cmd, q);
+        BST_INIT_R((FxOrb64Ctl*)ctl, cmd, r);
+        ctl->done = 0;
+        ctl->frame = 0;
+        ctl->t = 0;
+        ctl->scale.x = 1.0f;
+        ctl->scale.y = 1.0f;
+        ctl->scale.z = 1.0f;
+        ctl->rx = 0;
+        ctl->ry = 0;
+        ctl->rz = 0;
+        ha = fn_800A8684();
+        hb = fn_800A86A4();
+        fn_800ACEB0(ha, 0, BST_ATT_A);
+#ifdef BST_ATT3
+        fn_800ACEB0(ha, 1, BST_ATT_B);
+        fn_800ACEB0(ha, 2, BST_ATT_C);
+#endif
+        fn_800ACEB0(hb, 0, 1);
+        return 0;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    ha = fn_800A8684();
+    hb = fn_800A86A4();
+    fn_800ACE40(ha, 0, &ctl->src);
+    fn_800ACE40(hb, 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->mid0 = ctl->src;
+        ctl->dst = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    if (ctl->frame >= 0 && r->stage < 0x10000) {
+        fn_800ACE40(ha, 0, &r->src[0]);
+#ifdef BST_ATT3
+        fn_800ACE40(ha, 1, &r->src[1]);
+        fn_800ACE40(ha, 2, &r->src[2]);
+#endif
+        fx_dual256_step((FxOrb64Ctl*)ctl, cmd, r);
+    }
+    if (ctl->frame >= 0 && p->stage < 0x10000) {
+        fn_800ACE40(ha, 0, &p->path[0]);
+#ifdef BST_ATT3
+        fn_800ACE40(ha, 1, &p->path[1]);
+        fn_800ACE40(ha, 2, &p->path[2]);
+#endif
+        BST_UPD_P(ctl, cmd, p);
+    }
+    if (p->stage >= 4 && q->stage < 0x10000) {
+        BST_UPD_Q(ctl, cmd, q);
+    }
+    if (ctl->frame >= BST_T_R && r->stage < 0xFFFF) {
+        r->stage = 0xFFFF;
+    }
+    if (ctl->frame >= BST_T_P1 && p->stage < 2) {
+        p->stage = 2;
+    }
+    if (ctl->frame >= BST_T_P2 && p->stage < 0xFFFF) {
+        p->stage = 0xFFFF;
+    }
+    if (ctl->frame >= BST_T_Q && q->stage < 0xFFFF) {
+        q->stage = 0xFFFF;
+    }
+#ifdef BST_DONE_P
+    if (p->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+#else
+    if (q->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+#endif
+    if (ctl->frame > 0xFA) {
+        ctl->done = 0x10000;
+        ctl->running = 0;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

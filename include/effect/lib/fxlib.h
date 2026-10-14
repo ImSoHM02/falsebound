@@ -41,6 +41,7 @@
 #include <effect/lib/fxfnfl.h>
 #include <effect/lib/fxgi24.h>
 #include <effect/lib/fxspray.h>
+#include <effect/lib/fxburst.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
