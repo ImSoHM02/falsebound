@@ -670,3 +670,4 @@ z270 fn_44_14B4 fx_mz_update mz/fx_mz_update.inc
 z270 fn_44_1B34 fx_mz_place mz/fx_mz_place.inc
 z270 fn_44_1DAC fx_mz_draw mz/fx_mz_draw.inc
 z180 fn_170_2780 fx_tumble_step debris/fx_tumble_step.inc
+z180 fn_170_C08 fx_flash_step prim/fx_flash_step.inc

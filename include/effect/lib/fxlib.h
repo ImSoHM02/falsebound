@@ -1045,6 +1045,21 @@ typedef struct FxBlur {
 } FxBlur; /* size 0x14 */
 
 /*
+ * Pool entry of the screen-flash effects (0x10 bytes), see src/effect/lib/prim/fx_flash_step.inc: a screen-wide
+ * rectangle in one colour.
+ */
+typedef struct FxFlash {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: fade the alpha out over the last 16 frames */
+    /* 0x04 */ u8 blend;
+    /* 0x05 */ u8 pad5[3];
+    /* 0x08 */ f32 grow; /* how far the rectangle reaches past the screen border */
+    /* 0x0C */ GXColor color;
+} FxFlash; /* size 0x10 */
+
+/*
  * Pool entry of the screen-glow effects (0x20 bytes), see src/effect/lib/prim/fx_screenglow_step.inc: four screen
  * quads that meet in the projected screen position of `pos`, colour 1 at that position and colour 2 elsewhere.
  */
@@ -1758,6 +1773,9 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
 
 /* screenglow */
 static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count);
+
+/* flash */
+static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count);
 
 /* twist */
 static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count);
