@@ -623,9 +623,13 @@ u32 fn_800DB8A0(u32 flags, int owner)
 // 0x800DB604: finish a fade command (cmd = 0x1000 .. 0x8000 fades, 0x10000 .. 0x80000 pitch/volume class changes)
 int fn_800DB604(u32 kind, int index, int slot, int cmd)
 {
+    SndStream* s;
+    SndGroup* g;
+    SndFade* f;
+
     if (kind & SND_VF_STREAM_MASK) {
-        SndStream* s = &g_sd->stream[index];
-        SndFade* f = &s->fade[slot];
+        s = &g_sd->stream[index];
+        f = &s->fade[slot];
         switch (cmd) {
         case 0x1000:
             f->cmd &= ~0x1000;
@@ -669,7 +673,8 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
             return 0;
         }
     } else {
-        SndGroup* g = &g_sd->group[index]; SndFade* f = &g->fade[slot];
+        g = &g_sd->group[index];
+        f = &g->fade[slot];
         switch (cmd) {
         case 0x1000:
             f->cmd &= ~0x1000;
