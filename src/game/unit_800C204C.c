@@ -198,7 +198,6 @@ void fn_800C9DB0(void)
     CardMenu* m = &lbl_801BFC00;
     int i;
     int n;
-    int j;
 
     n = fn_800A52C0();
     if (!m->unk1459_b6 && m->side == 0) {
@@ -244,11 +243,11 @@ void fn_800C9DB0(void)
                 }
             }
         }
-        for (j = 0; j < 10; j++) {
-            fn_800A7228(m->side, j, 8);
+        for (i = 0; i < 10; i++) {
+            fn_800A7228(m->side, i, 8);
         }
-        for (j = 0; j < 8; j++) {
-            fn_800A69F4(m->side, j, 10, 1);
+        for (i = 0; i < 8; i++) {
+            fn_800A69F4(m->side, i, 10, 1);
         }
     }
 }
@@ -1389,8 +1388,8 @@ void fn_800C770C(int formation, int slot)
     CardMenu* m = &lbl_801BFC00;
     Formation* f = fn_800A6A88(m->side, formation);
     f32 scale;
-    int mslot;
     int model;
+    int mslot;
 
     if (f == NULL || slot < 0 || slot >= 3) {
         return;
@@ -1682,20 +1681,12 @@ int fn_800C6E80(const void* pa, const void* pb)
     int kb;
 
     if (fn_800A7550(m->side, a) != 0) {
-        int d1 = CARD_ABS(sa->aff[1] - ref->aff[1]);
-        int d0 = CARD_ABS(sa->aff[0] - ref->aff[0]);
-        int d2 = CARD_ABS(sa->aff[2] - ref->aff[2]);
-
-        ka = d1 + d2 + d0;
+        ka = CARD_ABS(sa->aff[0] - ref->aff[0]) + CARD_ABS(sa->aff[1] - ref->aff[1]) + CARD_ABS(sa->aff[2] - ref->aff[2]);
     } else {
         ka = 0x7FFFFFFF;
     }
     if (fn_800A7550(m->side, b) != 0) {
-        int d1 = CARD_ABS(sb->aff[1] - ref->aff[1]);
-        int d0 = CARD_ABS(sb->aff[0] - ref->aff[0]);
-        int d2 = CARD_ABS(sb->aff[2] - ref->aff[2]);
-
-        kb = d1 + d2 + d0;
+        kb = CARD_ABS(sb->aff[0] - ref->aff[0]) + CARD_ABS(sb->aff[1] - ref->aff[1]) + CARD_ABS(sb->aff[2] - ref->aff[2]);
     } else {
         kb = 0x7FFFFFFF;
     }
@@ -2814,7 +2805,7 @@ int fn_800C3EFC(int skill, int x, int y, int w, int h, u32 color, int with_uses)
         } else {
             n = fn_80090D1C(0x100, buf, 0, "\x81\x7C");
         }
-        fn_80091810(&c2, n, buf, (f32) (x + (w + 4)), (f32) y, (f32) w, (f32) h, 0.0f);
+        fn_80091810(&c2, n, buf, (f32) (x + w + 4), (f32) y, (f32) w, (f32) h, 0.0f);
         x2 += w * n;
     }
     len = fn_800911B8(0x100, buf, skill + 0x552);
