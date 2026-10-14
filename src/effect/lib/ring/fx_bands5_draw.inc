@@ -28,7 +28,7 @@ static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch
     f32 zr[2];
     s32 g;
     s32 k;
-    s32 sel;
+    s32 m;
     GfxOT* ot;
 
     ot = fn_800A1998();
@@ -51,8 +51,8 @@ static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch
     for (g = 0; g < 5; g++) {
         if (w->live[g] > 0) {
             fn_800A2768(&s->centre[g], host->view, &cx.pos, &zr[0]);
-            sel = 0;
-            if (sel == 0) {
+            for (m = 0; m < 1; m++) {
+            if (m == 0) {
                 q.v[0].color.r = w->cb[0][g];
                 q.v[0].color.g = w->cb[1][g];
                 q.v[0].color.b = w->cb[2][g];
@@ -101,6 +101,7 @@ static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch
                 q.v[3].pos.x += s->x[g][k + 25];
                 q.v[3].pos.y += s->y[g][k + 25];
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr[0]) - 1);
+            }
             }
         }
     }
