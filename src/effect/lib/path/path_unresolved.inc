@@ -11,8 +11,9 @@
  * rings from frame 0 and the path from PTH_T_PATH; the stages are pushed on at fixed frames and the effect finishes
  * at frame 0x12C or when the path stage reaches 0x10000.
  */
-s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
+    FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxPathWork* w = (FxPathWork*)(ctl + 1);
     FxOrbSet* o = (FxOrbSet*)(w + 1);
     Vec dir;

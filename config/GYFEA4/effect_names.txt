@@ -634,3 +634,10 @@ z071 fn_22_1C74 fx_path3_place_bc path3/fx_path3_place_bc.inc
 z071 fn_22_21B0 fx_path3_draw_bc path3/fx_path3_draw_bc.inc
 z047 fn_16_8B0 fx_path3_init_p1 path3/fx_path3_init_p1.inc
 z047 fn_16_EA0 fx_path3_update path3/fx_path3_update.inc
+z039 fn_14_30 fx_collect_targets_2_p1 init/fx_collect_targets_2_p1.inc
+z039 fn_14_B00 fx_motes256_init_p2 init/fx_motes256_init_p2.inc
+z039 fn_14_5AC fx_grid2_init grid2/fx_grid2_init.inc
+z039 fn_14_D1C fx_grid2_step grid2/fx_grid2_step.inc
+z039 fn_14_11D8 fx_grid2_motes_place grid2/fx_grid2_motes_place.inc
+z039 fn_14_19D4 fx_grid2_place grid2/fx_grid2_place.inc
+z039 fn_14_1E30 fx_grid2_draw grid2/fx_grid2_draw.inc

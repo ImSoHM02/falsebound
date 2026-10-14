@@ -12,15 +12,16 @@
  * rings from frame 0 and the path from PTH_T_PATH; the stages are pushed on at fixed frames and the effect finishes
  * at frame 0x12C or when the path stage reaches 0x10000.
  */
-s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
+    FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     PTH_WORK* w = (PTH_WORK*)(ctl + 1);
     FxOrbSet* o = (FxOrbSet*)(w + 1);
-    Vec dir;
 #ifdef PTH_SRC_MEAN
-    Vec ps0;
     Vec ps1;
+    Vec ps0;
 #endif
+    Vec dir;
     s32 i;
     s32 ret;
 
@@ -43,9 +44,9 @@ s32 _unresolved(FxOrb64Ctl* ctl, s32 cmd)
     fn_8009575C(ctl->a[0], 0, &ps0);
     fn_8009575C(ctl->a[0], 1, &ps1);
     PSVECAdd(&ps0, &ps1, &ctl->src);
-    ctl->src.x = ctl->src.x * 0.5f;
-    ctl->src.y = ctl->src.y * 0.5f;
-    ctl->src.z = ctl->src.z * 0.5f;
+    ctl->src.x = ctl->src.x / 2.0f;
+    ctl->src.y = ctl->src.y / 2.0f;
+    ctl->src.z = ctl->src.z / 2.0f;
 #else
     fn_8009575C(ctl->a[0], 0, &ctl->src);
 #endif

@@ -9,17 +9,107 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x190 _unresolved (size 0x41C) */
-/* @text 0x5AC fn_14_5AC (size 0x554) */
-/* @text 0xB00 fn_14_B00 (size 0x21C) */
-/* @text 0xD1C fn_14_D1C (size 0x4BC) */
-/* @text 0x11D8 fn_14_11D8 (size 0x458) */
+/* @text 0x190 _unresolved */
+#include "effect/lib/grid2/fx_grid2_init.inc" /* @text 0x5AC */
+#include "effect/lib/init/fx_motes256_init_p2.inc" /* @text 0xB00 */
+#include "effect/lib/grid2/fx_grid2_step.inc" /* @text 0xD1C */
+#include "effect/lib/grid2/fx_grid2_motes_place.inc" /* @text 0x11D8 */
 #include "effect/lib/sprite/fx_sprites64_draw_r2.inc" /* @text 0x1630 */
-/* @text 0x19D4 fn_14_19D4 (size 0x45C) */
-/* @text 0x1E30 fn_14_1E30 (size 0x4FC) */
+#include "effect/lib/grid2/fx_grid2_place.inc" /* @text 0x19D4 */
+#include "effect/lib/grid2/fx_grid2_draw.inc" /* @text 0x1E30 */
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x232C */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2914 */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2BA0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_14_30 (size 0x160) */
+#include "effect/lib/init/fx_collect_targets_2_p1.inc" /* @text 0x30 */
+
+/*
+ * The effect function of z039 (the mote grid): the controller, the grid's work area (+0x30C) and the 256-mote whirl's
+ * (fx_motes256_step) behind it. The start runs the grid init, the whirl init and the collect (whose result is the
+ * result). Each frame it takes the first target's attachment point and the second mask's positions (on the first
+ * frame), their mean as the second point, turns the two into the direction scaled by t / 65536, runs the whirl from
+ * frame 0x12 and the grid from frame 0x5A; the stages are pushed on at fixed frames and the effect finishes when the
+ * grid stage reaches 0x10000.
+ */
+s32 _unresolved(void* arg, s32 cmd)
+{
+    FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
+    FxGrid2Work* w;
+    FxMotes256bWork* o;
+    Vec dir;
+    s32 i;
+    s32 ret;
+
+    w = (FxGrid2Work*)(ctl + 1);
+    o = (FxMotes256bWork*)(w + 1);
+    if (cmd >= 0) {
+        fx_grid2_init(ctl, cmd, w);
+        fx_motes256_init_p2((FxWaveCtl*)ctl, cmd, (void*)o);
+        return fx_collect_targets_2_p1((FxTargets*)ctl, cmd);
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    fn_800A8684();
+    fn_800A86A4();
+    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    if (ctl->frame == 0) {
+        for (i = 0; i < ctl->nb; i++) {
+            fn_8009575C(ctl->b[i], 0, &w->mpos[i]);
+        }
+    }
+    ctl->p2.x = 0.0f;
+    ctl->p2.y = 0.0f;
+    ctl->p2.z = 0.0f;
+    for (i = 0; i < ctl->nb; i++) {
+        PSVECAdd(&w->mpos[i], &ctl->p2, &ctl->p2);
+    }
+    ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
+    ctl->p2.y = ctl->p2.y / (f32)ctl->nb;
+    ctl->p2.z = ctl->p2.z / (f32)ctl->nb;
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    fn_8009575C(ctl->a[0], 2, (Vec*)&ctl->pad8c[0]);
+    fn_8009575C(ctl->a[0], 3, (Vec*)&ctl->pad8c[0xC0]);
+    if (ctl->frame >= 0x12 && o->mode < 0x10000) {
+        fn_8009575C(ctl->a[0], 3, &ctl->src);
+        fx_motes256_step((FxWaveCtl*)ctl, cmd, o);
+    }
+    fn_8009575C(ctl->a[0], 2, &w->far_pos);
+    fn_8009575C(ctl->a[0], 0, &w->bpos[0]);
+    fn_8009575C(ctl->a[0], 1, &w->bpos[1]);
+    if (ctl->frame >= 0x5A) {
+        fx_grid2_step(ctl, cmd, w);
+    }
+    if (ctl->frame >= 0x32 && o->mode < 0xFFFF) {
+        o->mode = 0xFFFF;
+    }
+    if (ctl->frame >= 0x7A && w->sub == 0) {
+        w->sub = 1;
+    }
+    if (ctl->frame >= 0x9B && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

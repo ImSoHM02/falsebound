@@ -29,6 +29,7 @@
 #include <effect/lib/fxrite.h>
 #include <effect/lib/fxmesh.h>
 #include <effect/lib/fxorb64.h>
+#include <effect/lib/fxgrid2.h>
 #include <effect/lib/fxpath.h>
 #include <effect/lib/fxpath2.h>
 #include <effect/lib/fxstreams.h>
@@ -1614,6 +1615,13 @@ static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 static void fx_path_draw_a(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc);
 
+/* grid2 */
+static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w);
+static void fx_grid2_step(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w);
+static void fx_grid2_motes_place(FxOrb64Ctl* host, FxGrid2Work* w, FxGrid2Scratch* s);
+static void fx_grid2_place(void* unused, FxGrid2Work* w, FxGrid2Scratch* s);
+static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc);
+
 /* path2 */
 static s32 fx_path2_init(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w);
 static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w);
@@ -1715,6 +1723,7 @@ static void fx_grid24_place(FxGridTop* top, FxGridWork* w, FxGridScratch* s);
 static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s);
 static void fx_motes64_place(FxMotes64Host* host, FxMotes64Work* w, FxMotes64Scratch* s);
 static void fx_sprites64_draw(FxWaveHost230* host, FxSprites64Work* w, FxSprites64Scratch* s);
+static void fx_sprites64_draw_r2(FxWaveHost230* host, struct FxSprites64Work_fxsprites64drawr2* w, struct FxSprites64Scratch_fxsprites64drawr2* s);
 static void fx_grid_step(FxGridTop* top, s32 unused, FxGridWork* w);
 
 static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s);
