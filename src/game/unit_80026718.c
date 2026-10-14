@@ -1268,11 +1268,10 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
 void fn_8002A048(HudTrail* t)
 {
     HudQuad2 q;
-    GfxOT* ot;
+    Vec* pp[2];
     u8* cursor;
+    GfxOT* ot;
     int i;
-    Vec* a;
-    Vec* b;
     f32 d;
     f32 dy;
     f32 dx;
@@ -1320,11 +1319,11 @@ void fn_8002A048(HudTrail* t)
     for (i = 0; i < t->count - 1; i++) {
         if (t->flags & 0x10000000) {
             q.v[0].uv.v = t->phase;
-            b = &t->pts[i + 1];
-            a = &t->pts[i];
-            dx = b->x - a->x;
-            dy = b->y - a->y;
-            dz = b->z - a->z;
+            pp[0] = &t->pts[i];
+            pp[1] = &t->pts[i + 1];
+            dx = pp[1]->x - pp[0]->x;
+            dy = pp[1]->y - pp[0]->y;
+            dz = pp[1]->z - pp[0]->z;
             sx = dx * dx;
             sy = dy * dy;
             sz = dz * dz;
