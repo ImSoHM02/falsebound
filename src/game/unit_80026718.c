@@ -339,6 +339,55 @@ int fn_8002CB6C(f32* p, f32 limit, f32 step)
     return 0;
 }
 
+void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    u16 buf[0x64];
+    u16 ft[2];
+    int len;
+    int i;
+    f32 scale;
+
+    shadow.a = color->a;
+    len = fn_800911B8(0x64, buf, msg);
+    fn_800911B8(1, &ft[0], 0);
+    fn_800911B8(1, &ft[1], 1);
+    for (i = 0; i < 0x64; i++) {
+        if (ft[0] == buf[i]) {
+            buf[i] = ft[1];
+        }
+    }
+    if (len > half * 2) {
+        scale = (f32) (h * half * 2) / (f32) len;
+    } else {
+        scale = (f32) h;
+    }
+    fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), scale, (f32) h, 0.0f);
+    fn_80091810(color, len, buf, (f32) x, (f32) y, scale, (f32) h, 0.0f);
+}
+
+f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+    u16 buf[0x28];
+    int len;
+    f32 scale;
+    f32 off;
+
+    shadow.a = color->a;
+    len = fn_800911B8(0x28, buf, msg);
+    if (len > a * 2) {
+        scale = (f32) (b * a * 2) / (f32) len;
+        off = (f32) (b * a) / 2.0f;
+    } else {
+        scale = (f32) b;
+        off = (f32) b / 2.0f * (f32) len / 2.0f;
+    }
+    fn_80091810(&shadow, len, buf, (f32) (x + 2) - off, (f32) (y + 2), scale, (f32) b, 0.0f);
+    fn_80091810(color, len, buf, (f32) x - off, (f32) y, scale, (f32) b, 0.0f);
+    return off;
+}
+
 void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int msg)
 {
     u16 buf[0x100];
@@ -443,6 +492,18 @@ void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int m
         fn_80091810(&shadow, ln->count, &buf[ln->start], (f32) (x + 2), base + off, fh, scale, 0.0f);
         fn_80091810(color, ln->count, &buf[ln->start], (f32) x, (f32) y + off, fh, scale, 0.0f);
     }
+}
+
+/*
+ * Stand-in: a sixth shadow-text sibling ({0, 0, 0x30, 0} template) of fn_8002C2B0/fn_8002BE78/fn_8002C8CC/fn_8002C6C4/
+ * fn_8002BCCC whose code the linker stripped; only its template is in the original .rodata.
+ */
+int hud_dead_shadow(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
+{
+    GXColor shadow = { 0, 0, 0x30, 0 };
+
+    shadow.a = color->a;
+    return fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
 }
 
 void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2)
@@ -552,55 +613,6 @@ void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     }
 }
 
-void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
-{
-    GXColor shadow = { 0, 0, 0x30, 0 };
-    u16 buf[0x64];
-    u16 ft[2];
-    int len;
-    int i;
-    f32 scale;
-
-    shadow.a = color->a;
-    len = fn_800911B8(0x64, buf, msg);
-    fn_800911B8(1, &ft[0], 0);
-    fn_800911B8(1, &ft[1], 1);
-    for (i = 0; i < 0x64; i++) {
-        if (ft[0] == buf[i]) {
-            buf[i] = ft[1];
-        }
-    }
-    if (len > half * 2) {
-        scale = (f32) (h * half * 2) / (f32) len;
-    } else {
-        scale = (f32) h;
-    }
-    fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), scale, (f32) h, 0.0f);
-    fn_80091810(color, len, buf, (f32) x, (f32) y, scale, (f32) h, 0.0f);
-}
-
-f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
-{
-    GXColor shadow = { 0, 0, 0x30, 0 };
-    u16 buf[0x28];
-    int len;
-    f32 scale;
-    f32 off;
-
-    shadow.a = color->a;
-    len = fn_800911B8(0x28, buf, msg);
-    if (len > a * 2) {
-        scale = (f32) (b * a * 2) / (f32) len;
-        off = (f32) (b * a) / 2.0f;
-    } else {
-        scale = (f32) b;
-        off = (f32) b / 2.0f * (f32) len / 2.0f;
-    }
-    fn_80091810(&shadow, len, buf, (f32) (x + 2) - off, (f32) (y + 2), scale, (f32) b, 0.0f);
-    fn_80091810(color, len, buf, (f32) x - off, (f32) y, scale, (f32) b, 0.0f);
-    return off;
-}
-
 void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, int msg2)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
@@ -618,18 +630,6 @@ void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, in
     len += fn_800911B8(0x64 - len, &buf[len], msg2);
     fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), (f32) size, (f32) size, 0.0f);
     fn_80091810(color, len, buf, (f32) x, (f32) y, (f32) size, (f32) size, 0.0f);
-}
-
-/*
- * Stand-in: a sixth shadow-text sibling ({0, 0, 0x30, 0} template) of fn_8002C2B0/fn_8002BE78/fn_8002C8CC/fn_8002C6C4/
- * fn_8002BCCC whose code the linker stripped; only its template is in the original .rodata.
- */
-int hud_dead_shadow(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
-{
-    GXColor shadow = { 0, 0, 0x30, 0 };
-
-    shadow.a = color->a;
-    return fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
 }
 
 void fn_8002BC50(HudPanel* panel, int x, int y, int alpha)
