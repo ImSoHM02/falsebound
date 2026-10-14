@@ -38,6 +38,8 @@
 #include <effect/lib/fxflare.h>
 #include <effect/lib/fxarc.h>
 #include <effect/lib/fxmb.h>
+#include <effect/lib/fxmz.h>
+#include <effect/lib/fxfnp.h>
 #include <effect/lib/fxfnfl.h>
 #include <effect/lib/fxgi24.h>
 #include <effect/lib/fxspray.h>
@@ -622,6 +624,28 @@ typedef struct FxStreak {
     /* 0x30 */ Vec vel;
 } FxStreak; /* size 0x3C */
 
+/*
+ * Pool entry of the six-ray streak effects (0x38 bytes), see src/effect/lib/bolt/fx_streaks_step_n1.inc: a point in
+ * space with a streak quad drawn along each of the six axis directions (turned by `rot`).
+ */
+typedef struct FxStreak2 {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x40 no fade-out */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor c0; /* colour of the two near vertices (faded in all four channels) */
+    /* 0x0C */ GXColor c1; /* colour of the two far vertices */
+    /* 0x10 */ u8 blend;
+    /* 0x11 */ u8 bias;    /* added to the age of the entry */
+    /* 0x12 */ u8 pad12[2];
+    /* 0x14 */ f32 speed;  /* distance covered by a ray per frame of age */
+    /* 0x18 */ f32 half;   /* half width of the cross */
+    /* 0x1C */ f32 vmax;   /* texture v of the far vertices */
+    /* 0x20 */ Vec pos;
+    /* 0x2C */ Vec rot;
+} FxStreak2; /* size 0x38 */
+
 static inline s16 fx_find_free_streak(FxStreak* p, s32 n)
 {
     s16 i = 0;
@@ -1055,6 +1079,36 @@ typedef struct FxBlur {
 } FxBlur; /* size 0x14 */
 
 /*
+ * Pool entry of the screen-flash effects (0x10 bytes), see src/effect/lib/prim/fx_flash_step.inc: a screen-wide
+ * rectangle in one colour.
+ */
+typedef struct FxFlash {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: fade the alpha out over the last 16 frames */
+    /* 0x04 */ u8 blend;
+    /* 0x05 */ u8 pad5[3];
+    /* 0x08 */ f32 grow; /* how far the rectangle reaches past the screen border */
+    /* 0x0C */ GXColor color;
+} FxFlash; /* size 0x10 */
+
+/* The same with a world position (0x20 bytes), see src/effect/lib/prim/fx_blur_step_n1.inc. */
+typedef struct FxBlur2 {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x80: priority 0 */
+    /* 0x04 */ u8 count;
+    /* 0x05 */ u8 blend;
+    /* 0x06 */ u8 pad6[2];
+    /* 0x08 */ s32 handle; /* battle model mask */
+    /* 0x0C */ f32 step;
+    /* 0x10 */ GXColor color;
+    /* 0x14 */ Vec pos;
+} FxBlur2; /* size 0x20 */
+
+/*
  * Pool entry of the screen-glow effects (0x20 bytes), see src/effect/lib/prim/fx_screenglow_step.inc: four screen
  * quads that meet in the projected screen position of `pos`, colour 1 at that position and colour 2 elsewhere.
  */
@@ -1118,6 +1172,34 @@ typedef struct FxBounce {
     /* 0x20 */ Vec pos;
     /* 0x2C */ Vec vel;
 } FxBounce; /* size 0x38 */
+
+/*
+ * Pool entry of the tumbling sprite effects (0x28 bytes), see src/effect/lib/debris/fx_tumble_step.inc: a flat
+ * sprite that flies on its velocity, optionally pulled down, and draws with one of two built-in textures.
+ */
+typedef struct FxTumble {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01 texture 1 (else texture 2, repeated twice), 0x02 cosine-scaled velocity, 0x04 gravity, 0x08 priority, 0x40 no fade, bits 4..5 corner rotation, 0x80 sort depth 1 */
+    /* 0x04 */ GXColor color;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ f32 dsize;
+    /* 0x10 */ Vec pos;
+    /* 0x1C */ Vec vel;
+} FxTumble; /* size 0x28 */
+
+static inline s16 fx_find_free_tumble(FxTumble* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; p++, i++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 static inline s16 fx_find_free_bounce(FxBounce* p, s32 n)
 {
@@ -1745,15 +1827,20 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count);
 
 /* blur */
 static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count);
+static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count);
 
 /* screenglow */
 static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count);
+
+/* flash */
+static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count);
 
 /* twist */
 static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count);
 
 /* bounce */
 static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count);
+static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count);
 
 /* tailgen */
 static s32 fx_tailgen_step(FxTailGen* g, s32 count);

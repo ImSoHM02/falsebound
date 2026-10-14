@@ -12,28 +12,28 @@
 /* @text 0x15C _unresolved (size 0x454) */
 #include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5B0 */
 /* @text 0x928 fn_19_928 (size 0x460) */
-/* @text 0xD88 fn_19_D88 (size 0x534) */
+#include "effect/lib/orb64/fx_orbs64_init_p1.inc" /* @text 0xD88 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x12BC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1550 */
-/* @text 0x17B0 fn_19_17B0 (size 0xA74) */
+#include "effect/lib/funnel/fx_fnp_update.inc" /* @text 0x17B0 */
 #include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x2224 */
-/* @text 0x2450 fn_19_2450 (size 0x460) */
+#include "effect/lib/funnel/fx_rings2_draw_r1.inc" /* @text 0x2450 */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x28B0 */
 #include "effect/lib/funnel/fx_fnband_draw_n2.inc" /* @text 0x2A7C */
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x300C */
 #include "effect/lib/funnel/fx_fnline_draw_n2.inc" /* @text 0x3264 */
-/* @text 0x35B0 fn_19_35B0 (size 0x230) */
+#include "effect/lib/ring/fx_shells2_place_r2.inc" /* @text 0x35B0 */
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x37E0 */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3B80 */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DA0 */
-/* @text 0x40CC fn_19_40CC (size 0x358) */
-/* @text 0x4424 fn_19_4424 (size 0x2AC) */
+#include "effect/lib/orb64/fx_orbs64_update_p1.inc" /* @text 0x40CC */
+#include "effect/lib/orb64/fx_orbs64_place_a_r1.inc" /* @text 0x4424 */
 #include "effect/lib/funnel/fx_swarm40_draw_r2.inc" /* @text 0x46D0 */
-/* @text 0x4BE4 fn_19_4BE4 (size 0x260) */
+#include "effect/lib/orb64/fx_orbs64_place_b_r1.inc" /* @text 0x4BE4 */
 #include "effect/lib/funnel/fx_swarm128f_draw_t1.inc" /* @text 0x4E44 */
-/* @text 0x5270 fn_19_5270 (size 0x414) */
-/* @text 0x5684 fn_19_5684 (size 0x2F0) */
-/* @text 0x5974 fn_19_5974 (size 0x290) */
+#include "effect/lib/orb64/fx_trail_place_p1.inc" /* @text 0x5270 */
+#include "effect/lib/orb64/fx_trail_draw_p1.inc" /* @text 0x5684 */
+#include "effect/lib/billboard/fx_ribbon_quads_n1.inc" /* @text 0x5974 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x5C04 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5E34 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5FDC */

@@ -1,0 +1,290 @@
+/*
+ * One frame of the path funnel effect (z064, z154, z068): the funnel of fx_fn_update whose far end moves along a path
+ * of up to six points (`seg` is the leg, `t` the progress on it, 0x4000 = the next point; `moving` starts the
+ * walk). The near end follows the source point until the effect closes (stage 0xFFFF). The transform, the placing and
+ * drawing of the parts, the light and the stage machine are those of fx_fn_update at other offsets.
+ */
+typedef struct FxFnPWork {
+    /* 0x000 */ u8 pad0[0x14];
+    /* 0x014 */ Vec path[6];
+    /* 0x05C */ Vec b;
+    /* 0x068 */ s32 cnt;
+    /* 0x06C */ s32 cnt2;
+    /* 0x070 */ s32 t;
+    /* 0x074 */ s32 moving;
+    /* 0x078 */ s32 seg;
+    /* 0x07C */ s32 rate;
+    /* 0x080 */ Vec a;
+    /* 0x08C */ u8 pad8c[0xA4 - 0x8C];
+    /* 0x0A4 */ Mtx view;
+    /* 0x0D4 */ s32 frame;
+    /* 0x0D8 */ s32 stage;
+    /* 0x0DC */ u8 padDC[0xE4 - 0xDC];
+    /* 0x0E4 */ f32 f78;
+    /* 0x0E8 */ s32 t7c;
+    /* 0x0EC */ s32 r80;
+    /* 0x0F0 */ s32 t84;
+    /* 0x0F4 */ s32 r88;
+    /* 0x0F8 */ s32 t8c;
+    /* 0x0FC */ s32 t90;
+    /* 0x100 */ s32 r94;
+    /* 0x104 */ u8 pad104[0x11C - 0x104];
+    /* 0x11C */ s32 tb0;
+    /* 0x120 */ s32 rb4;
+    /* 0x124 */ u8 pad124[0x168 - 0x124];
+    /* 0x168 */ s32 tfc;
+    /* 0x16C */ s32 t100;
+    /* 0x170 */ s32 r104;
+    /* 0x174 */ s32 t108;
+    /* 0x178 */ s32 t10c;
+    /* 0x17C */ s32 r110;
+    /* 0x180 */ u8 pad180[0x1F4 - 0x180];
+    /* 0x1F4 */ s32 t188;
+    /* 0x1F8 */ u8 pad1f8[0x208 - 0x1F8];
+    /* 0x208 */ s32 r19c;
+    /* 0x20C */ s32 light_lv;
+    /* 0x210 */ s32 light_slot;
+    /* 0x214 */ s32 light_flags;
+    /* 0x218 */ u8 lr;
+    /* 0x219 */ u8 lg;
+    /* 0x21A */ u8 lb;
+    /* 0x21B */ u8 pad21b;
+    /* 0x21C */ Vec light_pos;
+} FxFnPWork;
+
+typedef struct FxFnPScratch {
+    /* 0x000 */ Vec dir;
+    /* 0x00C */ f32 unit;
+    /* 0x010 */ u8 pad10[0x14A4]; /* the original's frame: 0x1610 */
+} FxFnPScratch;
+
+static void fx_fnp_update(FxOrb64Ctl* ctl, s32 unused, FxFnPWork* w)
+{
+    static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
+    FxFnPScratch sc;
+    Mtx m4;
+    Mtx m3;
+    Mtx m1;
+    Mtx m2;
+    Vec dl;
+    HSD_LightPointDesc desc;
+    Vec pb;
+    Vec pa;
+    Vec d;
+    Vec rot;
+    GXColor col;
+    f32 len;
+    f32 f1;
+    s32 seg;
+    s32 t;
+    FxWaveCtl* wc;
+    FxFnPScratch* sp;
+
+    sp = &sc;
+    wc = (FxWaveCtl*)ctl;
+    seg = w->seg;
+    t = w->t;
+    if (w->stage < 0xFFFF) {
+        w->a = ctl->src;
+    }
+    if (t < 0) {
+        t = 0;
+    } else if (t > 0x4000) {
+        t = 0x4000;
+    }
+    if (ctl->nb <= 1) {
+        w->b = w->path[0];
+        w->cnt = 1;
+    } else {
+        PSVECSubtract(&w->path[seg + 1], &w->path[seg], &dl);
+        w->b.x = (dl.x * (f32)t) / 16384.0f;
+        w->b.y = (dl.y * (f32)t) / 16384.0f;
+        w->b.z = (dl.z * (f32)t) / 16384.0f;
+        PSVECAdd(&w->path[seg], &w->b, &w->b);
+        if (w->moving != 0) {
+            w->t += w->rate;
+        }
+        if (w->t >= 0x4000) {
+            if (w->seg < ctl->nb - 2) {
+                w->t -= 0x4000;
+                w->seg++;
+            } else {
+                w->t = 0x4000;
+            }
+        }
+        if (w->moving == 0) {
+            w->cnt = 1;
+        } else {
+            w->cnt2 += w->rate;
+            if (w->cnt2 >= 0x4000) {
+                if (w->cnt < ctl->nb) {
+                    w->cnt2 -= 0x4000;
+                    w->cnt++;
+                } else {
+                    w->cnt2 = 0x4000;
+                }
+            }
+        }
+    }
+    PSVECSubtract(&w->b, &w->a, &sp->dir);
+    sp->unit = PSVECMag(&sp->dir);
+    wc->pos = w->a;
+    pa = w->a;
+    pb = w->b;
+    PSVECSubtract(&pb, &pa, &d);
+    len = fx_sqrtf(d.x * d.x + d.z * d.z);
+    wc->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
+    wc->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    wc->rz = 0;
+    wc->scale.x = 1.0f;
+    wc->scale.y = 1.0f;
+    wc->scale.z = 1.0f;
+    if (wc->flags & 1) {
+        PSMTXCopy(wc->base, m1);
+        if (wc->flags & 2) {
+            fn_800A2A30(m1, &wc->scale);
+        }
+        fn_800A2894(m1, &wc->pos);
+        PSMTXConcat(wc->view, m1, wc->full);
+        if (wc->flags & 4) {
+            MTXRotRad(m2, 'z', 3.1415927f * (f32)wc->rz / 32768.0f);
+            PSMTXConcat(wc->full, m2, wc->full);
+        }
+    } else {
+        PSMTXCopy(wc->view, m3);
+        rot.x = 3.1415927f * (f32)wc->rx / 32768.0f;
+        rot.y = 3.1415927f * (f32)wc->ry / 32768.0f;
+        rot.z = 3.1415927f * (f32)wc->rz / 32768.0f;
+        fn_800A27F8(m4, &wc->scale, &rot, &wc->pos);
+        PSMTXConcat(m3, m4, wc->full);
+    }
+    wc->flags = 0;
+    PSMTXCopy(wc->full, w->view);
+    fx_rings2_place(ctl, (struct FxRings2Work*)w, (struct FxRings2Scratch*)sp);
+    fx_line9_place(ctl, (struct FxLine9Work*)w, (struct FxLine9Scratch*)sp);
+    fx_grid9_place(ctl, (struct FxGrid9Work*)w, (struct FxGrid9Scratch*)sp);
+    fx_shells2_place_r2(ctl, (struct FxShells2Work_fxshells2placer2*)w, (struct FxShells2Scratch_fxshells2placer2*)sp);
+    fx_lattice5_place(ctl, (struct FxLattice5Work*)w, (struct FxLattice5Scratch*)sp);
+    fx_rings2_draw_r1(ctl, (struct FxRings2DrawWorkR1*)w, (struct FxRings2ScratchR1*)sp);
+    fx_fnline_draw_n2((FxWaveHost230*)ctl, (struct FxFnLineDrawWork_fxfnlinedrawn2*)w, (struct FxFnLineScratch*)sp);
+    fx_fnband_draw_n2(ctl, (struct FxFnBandDrawWork_fxfnbanddrawn2*)w, (struct FxFnScratch*)sp);
+    fx_fnhelix_draw_r1((FxWaveHost230*)ctl, (struct FxFnHelixDrawWork_fxfnhelixdrawr1*)w, (struct FxFnHelixScratch*)sp);
+    fx_bands5_draw((FxWaveHost230*)ctl, (struct FxBands5Work*)w, (struct FxBands5Scratch*)sp);
+    if (w->stage < 0x10000) {
+        desc = desc_tpl;
+        w->light_pos = ctl->src;
+        if (w->stage < 1) {
+            if (w->light_lv < 0x1000) {
+                w->light_lv += 0x400;
+                if (w->light_lv > 0x1000) {
+                    w->light_lv = 0x1000;
+                }
+            }
+        } else if (w->stage < 4) {
+            if (w->light_lv < 0x1800) {
+                w->light_lv += 0x800;
+                if (w->light_lv > 0x1800) {
+                    w->light_lv = 0x1800;
+                }
+            }
+        } else if (w->stage < 0xFFFF) {
+            if (w->stage < 5) {
+                w->light_lv = 0x2000;
+            } else {
+                w->light_lv = 0x4000;
+            }
+        } else if (w->light_lv > 0) {
+            w->light_lv -= 0x200;
+            if (w->light_lv < 0) {
+                w->light_lv = 0;
+            }
+        }
+        col.r = (w->lr * w->light_lv) / 16384;
+        col.g = (w->lg * w->light_lv) / 16384;
+        col.b = (w->lb * w->light_lv) / 16384;
+        col.a = 0xFF;
+        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        fn_800A3740(w->light_slot);
+    }
+    if (w->stage >= 4) {
+        w->t7c += w->r80;
+        if (w->t7c >= 0x4000) {
+            w->t7c = 0x4000;
+            if (w->stage < 5) {
+                w->stage = 5;
+            }
+        }
+    }
+    if (0xFFFE <= w->stage) {
+        w->t84 += w->r88;
+        if (w->t84 >= 0x4000) {
+            w->t84 = 0x4000;
+        }
+    }
+    if (w->stage >= 0) {
+        w->t8c += w->r94;
+        if (w->t8c >= 0x4000) {
+            w->t8c = 0x4000;
+        }
+    }
+    if (w->stage >= 4) {
+        if (w->stage < 5) {
+            w->t90 = 0x4000;
+        } else {
+            w->t90 = (s32)(16384.0f * w->f78);
+        }
+    }
+    if (0xFFFF <= w->stage) {
+        w->t8c -= w->r94;
+        if (w->t8c < 0) {
+            w->t8c = 0;
+        }
+        w->t90 = (s32)((f32)w->t90 + (f32)w->r94 * w->f78);
+        f1 = 32768.0f * w->f78;
+        if (f1 <= (f32)w->t90) {
+            w->t90 = (s32)f1;
+        }
+        w->tb0 -= w->rb4;
+        if (w->tb0 < 0) {
+            w->tb0 = 0;
+        }
+    }
+    if (w->stage >= 1) {
+        w->tfc += w->r104;
+        if (w->tfc > 0x4000) {
+            w->tfc = 0x4000;
+        }
+    }
+    if (0xFFFD <= w->stage) {
+        w->t108 -= w->r110;
+        if (w->t108 < 0) {
+            w->t108 = 0;
+        }
+    }
+    if (w->stage >= 5) {
+        w->t100 += w->r104;
+        if (w->t100 > 0x4000) {
+            w->t100 = 0x4000;
+        }
+    }
+    if (0xFFFF <= w->stage) {
+        w->t100 += w->r110;
+        if (0x8000 <= w->t100) {
+            w->t100 = 0x8000;
+        }
+        w->t10c -= w->r110;
+        if (w->t10c < 0) {
+            w->t10c = 0;
+        }
+    }
+    if (w->stage >= 1) {
+        w->t188 += w->r19c;
+        if (w->t188 > 0x4000) {
+            w->t188 = 0x4000;
+        }
+    }
+    if (w->stage >= 5 && w->stage <= 0xFFFF) {
+        wc->running = 1;
+    }
+    w->frame++;
+}

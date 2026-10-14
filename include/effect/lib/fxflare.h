@@ -64,6 +64,7 @@ static s32 fx_flare_init_p2(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static s32 fx_flare_init_p4(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static s32 fx_flare_init_p5(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static s32 fx_flare_init_p6(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
+static s32 fx_flare_init_p7(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s);
 
 #endif /* EFFECT_LIB_FXFLARE_H */

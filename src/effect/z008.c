@@ -16,7 +16,7 @@
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x2DF8 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x32A0 */
 /* @text 0x3814 fn_165_3814 (size 0x4BC) */
-/* @text 0x3CD0 fn_165_3CD0 (size 0x280) */
+#include "effect/lib/prim/fx_flash_step.inc" /* @text 0x3CD0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3F50 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x44C8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

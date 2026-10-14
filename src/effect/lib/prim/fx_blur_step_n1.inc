@@ -1,0 +1,213 @@
+/*
+ * The blur of fx_blur_step (b080 family) for a pool of 0x20-byte entries (b180, z180): every entry takes the model
+ * capture, but only the last entry of the pool draws; the centre is the world position stored in the entry (`pos`),
+ * the priority is the depth minus 10 (flag 0x80: first) and the alpha fades over the last 16 frames of life.
+ */
+static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count)
+{
+    s32 i;
+    s32 k;
+    s32 l;
+    s32 tex;
+    s32 tick;
+    u32 prio;
+    FxQuadT q;
+    Mtx view;
+    Vec vp;
+    f32 depth;
+    s32 side;
+    s32 mon;
+    s32 mask;
+    f32 fx;
+    f32 fy;
+    f32 u1;
+    f32 c;
+    f32 a;
+    f32 v1;
+    u8 fl;
+
+    fn_80093340(view);
+    for (i = 0; i < count; i++) {
+        if (i != 0) {
+            b++;
+        }
+        if (b->life == 0) {
+            tick = 0;
+        } else if (b->delay != 0) {
+            b->delay--;
+            tick = 0;
+        } else {
+            b->life--;
+            tick = 1;
+        }
+        if (tick == 0) {
+            continue;
+        }
+        mask = b->handle;
+        if (fn_800AE47C(&mask, &side, &mon) == 0) {
+            continue;
+        }
+        if (fn_80097990(fn_800AE52C(side, mon), 0) != NULL) { /* the original passes the model slot that fn_800AE52C leaves in r3 */
+            fn_8009784C();
+        }
+        if (i < count - 1) {
+            continue;
+        }
+        fn_8009F260(fn_8009786C(3), 0, 1); /* the original calls fn_8009F260 with the texture of slot 3 that fn_8009786C leaves in r3 (it was written as a call with NULL, which crashes the host) */
+        fn_800A0480(1);
+        fn_800A0300(1);
+        fn_8009FEF0(3);
+        fn_8009FE20();
+        fn_8009FEF0(-1);
+        fn_800A0300(-1);
+        fn_800A0480(-1);
+        fn_800A2768(&b->pos, view, &vp, &depth);
+        fl = b->flags;
+        fx = vp.x * (633.0f / depth);
+        fy = -vp.y * (633.0f / depth);
+        prio = (u32)(4.0f * depth) - 10;
+        if (fl & 0x80) {
+            prio = 0;
+        }
+        tex = (s32)fn_8009786C(3);
+        q.q.hdr.flags = 0x886;
+        q.q.hdr.tag = 0x78;
+        q.q.hdr.count_m1 = 3;
+        q.q.hdr.tex_layers = 0;
+        q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        q.q.hdr.next = NULL;
+        q.q.hdr.flags |= 0x40000;
+        fn_8009FAD4(&q.q.hdr, 2);
+        fn_8009FA6C(&q.q.hdr, b->blend);
+        fn_8009F7DC(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
+        q.q.v[0].pos.z = q.q.v[1].pos.z = q.q.v[2].pos.z = q.q.v[3].pos.z = 633.0f;
+        q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = b->color;
+        if (b->life < 0x10) {
+            q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = (b->color.a >> 4) * b->life;
+        }
+        u1 = (320.0f + fx) / 640.0f;
+        v1 = (240.0f + fy) / 480.0f;
+        for (l = 0; l < b->count; l++) {
+            a = b->step * (f32)l;
+            c = 1.0f - a;
+            for (k = 0; k < 4; k++) {
+                switch (k) {
+                case 0: {
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    GfxUV t1 = { 0.0f, 0.0f };
+                    GfxUV t2 = { 0.0f, 0.0f };
+                    GfxUV t3 = { 0.0f, 0.0f };
+
+                    t0.u = a;
+                    t0.v = a;
+                    t1.u = u1;
+                    t1.v = a;
+                    t2.u = u1;
+                    t2.v = v1;
+                    t3.u = a;
+                    t3.v = v1;
+                    q.q.v[3].pos.x = -320.0f;
+                    q.q.v[0].pos.x = -320.0f;
+                    q.q.v[2].pos.x = fx;
+                    q.q.v[1].pos.x = fx;
+                    q.q.v[1].pos.y = -240.0f;
+                    q.q.v[0].pos.y = -240.0f;
+                    q.q.v[3].pos.y = fy;
+                    q.q.v[2].pos.y = fy;
+                    q.q.v[0].uv = t0;
+                    q.q.v[1].uv = t1;
+                    q.q.v[2].uv = t2;
+                    q.q.v[3].uv = t3;
+                    break;
+                }
+                case 1: {
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    GfxUV t1 = { 0.0f, 0.0f };
+                    GfxUV t2 = { 0.0f, 0.0f };
+                    GfxUV t3 = { 0.0f, 0.0f };
+
+                    t0.u = u1;
+                    t0.v = a;
+                    t1.u = c;
+                    t1.v = a;
+                    t2.u = c;
+                    t2.v = v1;
+                    t3.u = u1;
+                    t3.v = v1;
+                    q.q.v[2].pos.x = 320.0f;
+                    q.q.v[1].pos.x = 320.0f;
+                    q.q.v[3].pos.x = fx;
+                    q.q.v[0].pos.x = fx;
+                    q.q.v[1].pos.y = -240.0f;
+                    q.q.v[0].pos.y = -240.0f;
+                    q.q.v[3].pos.y = fy;
+                    q.q.v[2].pos.y = fy;
+                    q.q.v[0].uv = t0;
+                    q.q.v[1].uv = t1;
+                    q.q.v[2].uv = t2;
+                    q.q.v[3].uv = t3;
+                    break;
+                }
+                case 2: {
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    GfxUV t1 = { 0.0f, 0.0f };
+                    GfxUV t2 = { 0.0f, 0.0f };
+                    GfxUV t3 = { 0.0f, 0.0f };
+
+                    t0.u = a;
+                    t0.v = v1;
+                    t1.u = u1;
+                    t1.v = v1;
+                    t2.u = u1;
+                    t2.v = c;
+                    t3.u = a;
+                    t3.v = c;
+                    q.q.v[3].pos.x = -320.0f;
+                    q.q.v[0].pos.x = -320.0f;
+                    q.q.v[2].pos.x = fx;
+                    q.q.v[1].pos.x = fx;
+                    q.q.v[3].pos.y = 240.0f;
+                    q.q.v[2].pos.y = 240.0f;
+                    q.q.v[1].pos.y = fy;
+                    q.q.v[0].pos.y = fy;
+                    q.q.v[0].uv = t0;
+                    q.q.v[1].uv = t1;
+                    q.q.v[2].uv = t2;
+                    q.q.v[3].uv = t3;
+                    break;
+                }
+                case 3: {
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    GfxUV t1 = { 0.0f, 0.0f };
+                    GfxUV t2 = { 0.0f, 0.0f };
+                    GfxUV t3 = { 0.0f, 0.0f };
+
+                    t0.u = u1;
+                    t0.v = v1;
+                    t1.u = c;
+                    t1.v = v1;
+                    t2.u = c;
+                    t2.v = c;
+                    t3.u = u1;
+                    t3.v = c;
+                    q.q.v[3].pos.x = fx;
+                    q.q.v[0].pos.x = fx;
+                    q.q.v[2].pos.x = 320.0f;
+                    q.q.v[1].pos.x = 320.0f;
+                    q.q.v[1].pos.y = fy;
+                    q.q.v[0].pos.y = fy;
+                    q.q.v[3].pos.y = 240.0f;
+                    q.q.v[2].pos.y = 240.0f;
+                    q.q.v[0].uv = t0;
+                    q.q.v[1].uv = t1;
+                    q.q.v[2].uv = t2;
+                    q.q.v[3].uv = t3;
+                    break;
+                }
+                }
+                fn_800A0BE4(&q.q.hdr, ot, prio);
+            }
+        }
+    }
+    return 1;
+}
