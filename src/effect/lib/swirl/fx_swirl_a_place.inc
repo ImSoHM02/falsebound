@@ -22,7 +22,7 @@ static void fx_swirl_a_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
         } else {
             y = s->k24 + (s->k28 * (f32)w->phase) / 16384.0f;
         }
-        for (k = 0; k < 48; k++) {
+        for (k = 0; k < 48; k++, a2 += 0x1853) {
             p = w->progA[k];
             if (p > 0x4000) {
                 p = 0x4000;
@@ -38,7 +38,6 @@ static void fx_swirl_a_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
             s->ringA[j][k].x = r * fn_800A99F4(a);
             s->ringA[j][k].y = y;
             s->ringA[j][k].z = r * fn_800A99F4(a + 0x4000);
-            a2 += 0x1853;
         }
     }
 }
