@@ -161,7 +161,7 @@ s32 _unresolved(B018Work* w, s32 cmd)
         } else {
             wv->fade += 0x300;
         }
-        if (wv->fade >= 0x8000) {
+        if (0x8000 <= wv->fade) {
             wv->fade = 0x8000;
         }
     }

@@ -99,7 +99,7 @@ s32 _unresolved(FxRuWork* w, s32 cmd)
         } else {
             rt->fade += 0x300;
         }
-        if (rt->fade >= 0x8000) {
+        if (0x8000 <= rt->fade) {
             rt->fade = 0x8000;
         }
     }
