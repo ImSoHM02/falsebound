@@ -40,6 +40,10 @@ static void fx_streams80_draw_r1(FxWaveHost230* host, FxStreams80Work_fxstreams8
     s32 i;
     s16 off;
     s32 k;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = fn_800A1998();
     dead.flags = 0;
@@ -69,10 +73,14 @@ static void fx_streams80_draw_r1(FxWaveHost230* host, FxStreams80Work_fxstreams8
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 48; i++) {
         if (w->prog[i] >= 0 && w->prog[i] < 0x4000) {
-            q.color.r = w->col[0];
-            q.color.g = w->col[1];
-            q.color.b = w->col[2];
-            q.color.a = s->alpha[i];
+            cr = w->col[0];
+            cg = w->col[1];
+            cb = w->col[2];
+            ca = s->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             off = 0;
             for (k = 0; k < 6; k++) {
                 q.v[0].uv.u = 0.0f;
