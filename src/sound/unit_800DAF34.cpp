@@ -205,9 +205,10 @@ void fn_800DC5FC(void)
     }
     for (i = 0; i < 6; i++) {
         for (k = 0; k < 3; k++) {
+            int d;
             SndStream* s = &g_sd->stream[i];
             SndFade* f = &s->fade[k];
-            int d = f->delta;
+            d = f->delta;
             if ((d != 0 || f->timer != 0) && !(s->state & 0x7F0) && s->flags != 0) {
                 f->fixed += d;
                 if (f->fixed < 0) {
