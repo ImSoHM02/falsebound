@@ -1594,3 +1594,48 @@ Method notes: (1) read the diff first; a colour block that sits next to arithmet
 rule, a pure register renaming means `dh.py --metric=dw`; (2) `for (m = 0; m < 1; m++)` is the source form of a constant-argument helper wherever the original loads a pool
 constant above a test of a constant (`li r0,0; cmpwi r0,0`); (3) `autou8.py` (generic u8 transform with and without hoisting the next `a = ...;` statement) is a cheap first try
 but only the bodies whose angle is computed right after the colour block improve a lot.
+
+## Swirl modules linked (2026-10-15, Opus lane)
+
+**Linked: b037, b114, b116, b118, b140, b142** (REL byte-identical, `.rodata` clean in `data_check --modules`; 14 of 233 modules
+linked with z310, b059, b080, b081, b138, b167-b169). Exact effect functions 3,765 -> 3,771 (`fx_swirl_c_draw` in six modules,
+`fx_swirl_c_draw_r1` in b117), fuzzy: 0 dropped, `equiv_check` WARNs 109 unchanged.
+
+* `fx_swirl_c_draw`: the cell's left edge is `u0 = (f32)(r + 0x00) / 128.0f;` next to `u1 = (f32)(r + 0x20) / 128.0f;`. With a plain
+  `(f32)r` the sum `jj + kk` got r0 and the `% 3` temporaries r7/r6; the extra expression node gives the target's r7 for the sum. The
+  hint was chain 4's best permuter output (`(f32)(r & 0xFFFFFFFFFFFFFFFF)`, score 245 -> 40, the filter's `MASK` rule: a no-op mask
+  means "the compiler saw another expression here"). `(r + 0)`, `(r * 1)` and `(r + 0 * 0x20)` with `(r + 1 * 0x20)` all match;
+  `(f32)(u32)r`, `(f32)(u16)r`, other types of `r` and `(f64)` do not. `fx_swirl_a_draw`, `fx_swirl_b_draw` (and `_r1`) compile
+  identically with either form and use the same one now.
+* **Linking** (`build/link1/initonly.py` adds only the `.init` pragma; these modules have no writable colour statics, so no data
+  pragma): the module init (`fx_swirl_init`, `_p1`, `_p2`, `_p3`) is defined after `_unresolved` and must be in `.init` too, but a
+  `static` function stays in the section that was current at its **first declaration**, and its prototype was in `fxlib.h` (before
+  the pragma): the init went to the end of `.text`. The four prototypes moved from `fxlib.h` into the modules, right before
+  `_unresolved` (after the pragma).
+* **b118**: the retail `.text` has `fx_swirl2_init` (rate 0x200) right after `fx_swirl_init_p3`, i.e. defined after `_unresolved` like
+  the module inits, but its new literals (3.0, 128.0) sit before `_unresolved`'s templates in the pool. Both are explained by the
+  second swirl library's start state with rate 0x300 (b117's `fx_swirl2_init_p1`) being in b118's source at the old place, unused
+  and stripped by the linker, while b118's own variant is defined after `fx_swirl_init_p3` (prototype after the pragma). The same
+  pattern as `fx_swirl_init_dead.inc`, but with a real library body. (A `static inline` `fx_swirl2_init` is inlined into
+  `_unresolved`; a definition before `_unresolved` puts its code before `_prolog` or before `_unresolved`.)
+
+Not solved (this lane):
+
+* `fx_loops_step` (b143's only function): `docs/hard-functions.md` has the experiments. The difference is the colouring order of
+  the hoisted constants (ours 180.0 first, the target 180.0 last next to 0.0) and, in the GPRs, the pool base before the
+  conversion word. Neither declaration order, scope, types, angle forms, inline helpers nor neutral nodes move 180.0; a toy with
+  the real inner loop shows that the position of a constant's uses among the variable stores decides it (0.0 stores placed
+  before the x/z stores colour 0.0 above 180.0).
+* `fx_twists_step` (b131, z098): the register order of the four `GfxUV` template words (target u0 v0 u1 v1 u2 j v2 u3 v3) does not
+  follow from declaration order (all 24 orders: worse, they move the stack), copy-statement orders, an array `GfxUV t[4]` or the
+  chain 4 hints (`t2` before `t1`: 24 -> 25). It does not link anything alone (b131 and z098 also need `_unresolved`).
+* `fx_scrband_draw`, `fx_wave_table_draw`, `fx_halo33_draw`: the original shows a per-call copy of `s` (`mr r30,r26`) and a constant
+  `first`, i.e. an inlined helper with a constant argument. Moving the body into a `static inline` helper gives a call: under
+  `-inline noauto` MWCC inlines `inline` functions only below a size limit (toy `build/toy/toy3.py`: 8 loop bodies inlined, 16 not),
+  and these helpers are above it. Neither the `for (m = 0; m < 1; m++)` form nor a copy of `s` reproduces the inliner's copy.
+
+Tools (in `build/` of this lane's worktree; copy them to `build/cw/worker_tools/effect_modules/swirl3/`): `rollout/sbs.py MOD FN A B`
+(index-aligned side by side), `link1/initonly.py`, `link1/initproto.py`, `link1/relcmp.py MOD` (REL header, section table and first
+differing bytes against the original), `link1/b118exp*.py` (placement experiments), `lpclimb.py` (declaration/scope climb of
+`fx_loops_step`), `toy/creg.py` (callee-saved FPR of each pool constant), `toy/bis.py VARFILE` (variants of `fx_loops_step` with
+the constants' registers), `toy/toy*.py` (colouring and inlining toys), `v_cd*.py`, `v_lp*.py`, `v_tw1.py`, `v_wt1.py` (variant files).

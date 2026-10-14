@@ -1038,6 +1038,14 @@ the pooled `4.0f` is then loaded above the test, as in the original (`fx_bands5_
 quad prim (`fn_800A2598`) whose out-depth the original keeps in an 8-byte slot is `f32 depth[2]` passed as `depth` (not `&depth`, which gives a 4-byte
 object and a 12-byte hole): `fx_fnscreen_draw`, `fx_model8_draw`.
 
+Three facts from the swirl linking lane (2026-10-15): an int-to-float conversion of a plain local and of an expression on it give the same
+instructions but other registers elsewhere in the function, so `(f32)(r + 0x00) / 128.0f` next to `(f32)(r + 0x20) / 128.0f` (a cell's two edges)
+is a real source shape (`fx_swirl_c_draw`; its two siblings compile identically either way). Under `#pragma section code_type`, a `static`
+function stays in the section that was current at its first declaration: a module init that the original defines after `_unresolved`, in
+`.init`, needs its prototype after the pragma, not in a shared header. And under `-inline noauto` a `static inline` helper is inlined only
+below a size limit (a toy inlined 8 loop bodies but not 16): the draw bodies whose original shows an inlined helper with a constant argument
+(`fx_wave_table_draw`, `fx_scrband_draw`, `fx_halo33_draw`) are above it, so those helpers cannot be written as such with the module flags.
+
 Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
 `x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
 match with the division form. A named temporary for one factor of a product swaps the operand order. In particular a product of a
