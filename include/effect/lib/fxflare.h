@@ -55,6 +55,7 @@ typedef struct FxProjSlot24 {
 typedef struct FxFlareScratch {
     /* 0x00 */ Vec pos;       /* world position of the flares */
     /* 0x0C */ u8 alpha[10];
+    /* 0x16 */ u8 pad16[0x90 - 0x16]; /* the effect function's local is 0x90 bytes (its frame says so); only the first 0x16 are used */
 } FxFlareScratch;
 
 static s32 fx_flare_init(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
