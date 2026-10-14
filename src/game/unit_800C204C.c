@@ -2049,7 +2049,6 @@ void fn_800C5ED0(u8 alpha)
     f32 mw;
     f32 mh;
     u16 title[0x100];
-
     u16 buf[0x100];
     u8 cells[0x100];
     Formation* f;
@@ -2062,7 +2061,6 @@ void fn_800C5ED0(u8 alpha)
     int n2;
     int title_w;
     int i;
-    int y;
 
     f = fn_800A6A88(m->side, m->cur);
     army = fn_800A67E8(m->side, 0);
@@ -2106,17 +2104,15 @@ void fn_800C5ED0(u8 alpha)
         fn_800C36D8(m->cur, 0x68, 0x68, 0x68, 0x50, color);
         n = fn_800ABBC4(0, 0x100, cells, "%d", army->marshal.level);
         fn_800AC26C(0, &ca, n, cells, (f32) (0xC6 - n * 10), 164.0f, 16.0f, 16.0f, 6.0f);
-        y = 0xBC;
         for (i = 0; i < ARMY_MONSTERS; i++) {
             mon = &army->monster[lbl_8017AA38[i]];
             if (mon->id < ROSTER_COUNT) {
-                fn_800C323C(mon->id, 0x78, y, 0x48, 0x48, color);
+                fn_800C323C(mon->id, 0x78, 0xBC + i * 0x48, 0x48, 0x48, color);
                 n = fn_800ABBC4(0, 0x100, cells, "%d", mon->stats.level);
                 fn_800AC26C(0, &ca, n, cells, (f32) (0xB6 - n * 10), (f32) (0xF0 + i * 0x48), 16.0f, 16.0f, 6.0f);
             } else {
-                fn_800ACAE4(2, &ca, 120.0f, (f32) y, 72.0f, 72.0f);
+                fn_800ACAE4(2, &ca, 120.0f, (f32) (0xBC + i * 0x48), 72.0f, 72.0f);
             }
-            y += 0x48;
         }
         for (i = 0; i < m->unk1457; i++) {
             fn_800C5CC0(0x60, 0x40, i, i, alpha);
