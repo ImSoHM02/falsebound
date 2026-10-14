@@ -1023,7 +1023,7 @@ config.libs = [
             Object(Matching, "game/pad.c"),
             Object(Matching, "game/camera.c"),
             Object(Matching, "game/unit_80094AD8.c"),
-            Object(NonMatching, "game/model.c", cflags=cflags_game_off_deferred),
+            Object(Matching, "game/model.c", cflags=cflags_game_off_deferred),
             Object(NonMatching, "game/unit_8009C110.c", cflags=cflags_game_deferred),
             Object(NonMatching, "game/gxstate.c"),
             Object(Matching, "game/math.c"),
