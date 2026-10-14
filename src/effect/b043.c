@@ -29,7 +29,7 @@
 #define GRU_G_END 0xA5
 #define GRU_END 0xE2
 #define GRU_NO_OSTEP
-#define GRU_TEXS fn_800ACEB0(t0, 0, 0x56); fn_800ACEB0(t0, 1, 0x55);
+#define GRU_JOINTS fx_set_target_joints2(0x56, 0x55, 1);
 #define GRU_LOCALS Vec p1; Vec p0;
 #define GRU_POS fn_800ACE40(t0, 0, &p0);     fn_800ACE40(t0, 1, &p1);     PSVECAdd(&p0, &p1, &w->ctl.src);     PSVECAdd(&p1, &w->ctl.src, &w->ctl.src);     w->ctl.src.x = w->ctl.src.x / 3.0f;     w->ctl.src.y = w->ctl.src.y / 3.0f;     w->ctl.src.z = w->ctl.src.z / 3.0f;
 #include "effect/lib/grid/gr_unresolved.inc"

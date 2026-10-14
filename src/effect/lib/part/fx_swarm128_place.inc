@@ -58,10 +58,10 @@ static void fx_swarm128_place(void* unused, FxSwarm128Work* w, FxSwarm128Scratch
         r = w->k3468 * fn_800A99F4(p);
         y = r * fn_800A99F4(a1 + 0x4000);
         x = r * fn_800A99F4(a1);
-        f2 = w->k3474;
-        f1 = f2 * fn_800A99F4(a3);
-        r = w->k3470 + f1;
-        f1 = fn_800A99F4(p) * r;
+        f2 = w->k3474 * fn_800A99F4(a3);
+        f2 = w->k3470 + f2;
+        f1 = fn_800A99F4(p);
+        f1 = f1 * f2;
         s->size[i] = w->k346c + f1;
         s->pts[i].x = x * fn_800A99F4(a2);
         s->pts[i].y = y;
@@ -74,12 +74,12 @@ static void fx_swarm128_place(void* unused, FxSwarm128Work* w, FxSwarm128Scratch
         }
         if (w->k3450 != zero) {
             if (w->frame % 2 != 0) {
-                s->size[i] = s->size[i] * 1.2f;
-                s->alpha[i] = (f32)s->alpha[i] * 0.7f;
+                s->size[i] *= 1.2f;
+                s->alpha[i] *= 0.7f;
             }
         }
+        a3 += 0x5853;
         a1 += 0x2358;
         a2 += 0x5358;
-        a3 += 0x5853;
     }
 }

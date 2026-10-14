@@ -52,7 +52,7 @@
 
 #define RU_RITE_INIT fx_rite_init
 #define RU_TRAIL_INIT fn_101_910
-#define RU_TEXS fn_800ACEB0(t0, 0, 0x24); fn_800ACEB0(t0, 1, 0x1B);
+#define RU_JOINTS fx_set_target_joints2(0x24, 0x1B, 1);
 #define RU_LOCALS Vec p0; Vec p1;
 #define RU_SRC fn_800ACE40(t0, 0, &p0); \
     fn_800ACE40(t0, 1, &p1); \

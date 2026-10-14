@@ -34,7 +34,7 @@
 #define BM_INIT_LAST
 #define BM_STEP fx_beam_step
 #define BM_START 0xA
-#define BM_TEXS fn_800ACEB0(t0, 0, 1); fn_800ACEB0(t0, 1, 1); fn_800ACEB0(t0, 2, 1);
+#define BM_JOINTS fx_set_target_joints3(1, 1, 1, 1);
 #define BM_LOCALS
 #define BM_POS fn_800ACE40(t0, 2, &b->p24c);
 #define BM_STAGES \

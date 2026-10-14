@@ -9,8 +9,8 @@
  * direction is derived, default none), GRU_LOCALS (their extra locals, declared before the rest)
  * and GRU_NO_OSTEP (the module never steps its orb rings, only the grid).
  */
-#ifndef GRU_TEXS
-#define GRU_TEXS fn_800ACEB0(t0, 0, GRU_TEX);
+#ifndef GRU_JOINTS
+#define GRU_JOINTS fx_set_target_joints(GRU_TEX, 1);
 #endif
 #ifndef GRU_POS
 #define GRU_POS
@@ -52,10 +52,7 @@ s32 _unresolved(FxGrWork* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        GRU_TEXS
-        fn_800ACEB0(t1, 0, 1);
+        GRU_JOINTS
         return 0;
     }
     w->ctl.running = 0;

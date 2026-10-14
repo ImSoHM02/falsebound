@@ -36,7 +36,7 @@
 #define BM_INIT fx_scrmesh_init
 #define BM_STEP fx_scrmesh_step
 #define BM_LOCALS Vec vb; Vec va;
-#define BM_TEXS fn_800ACEB0(t0, 0, 0x32); fn_800ACEB0(t0, 1, 0x46); fn_800ACEB0(t0, 2, 0x64);
+#define BM_JOINTS fx_set_target_joints3(0x32, 0x46, 0x64, 1);
 #define BM_SRCSUB fn_800ACE40(t1, 0, &w->ctl.p2); \
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
 #define BM_POS fn_800ACE40(t0, 0, &b->sel[0]); \
@@ -45,9 +45,9 @@
         fn_800ACE40(t0, 0, &va); \
         fn_800ACE40(t0, 1, &vb); \
         PSVECAdd(&va, &vb, &w->ctl.src); \
-        w->ctl.src.x = w->ctl.src.x * 0.5f; \
-        w->ctl.src.y = w->ctl.src.y * 0.5f; \
-        w->ctl.src.z = w->ctl.src.z * 0.5f; \
+        w->ctl.src.x = w->ctl.src.x / 2.0f; \
+        w->ctl.src.y = w->ctl.src.y / 2.0f; \
+        w->ctl.src.z = w->ctl.src.z / 2.0f; \
     }
 #define BM_STAGES \
     if (w->ctl.frame >= 0x23 && b->stage < 1) { b->stage = 1; } \

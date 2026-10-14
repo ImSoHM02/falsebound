@@ -36,8 +36,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        ret = STR_INIT(ctl, cmd, w);
-        if (ret == 0) {
+        if (STR_INIT(ctl, cmd, w) == 0) {
             ctl->done = 0;
             ctl->running = 0;
             ctl->frame = 0;
@@ -48,14 +47,9 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
             ctl->rx = 0;
             ctl->ry = 0;
             ctl->rz = 0;
-            a = fn_800A8684();
-            b = fn_800A86A4();
-            fn_800ACEB0(a, 0, STR_TEX);
-            fn_800ACEB0(a, 1, STR_TEX);
-            fn_800ACEB0(a, 2, 1);
-            fn_800ACEB0(b, 0, 1);
+            fx_set_target_joints3(STR_TEX, STR_TEX, 1, 1);
         }
-        return ret;
+        return 0;
     }
     ctl->running = 0;
     fn_80093340(ctl->view);

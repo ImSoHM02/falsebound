@@ -12,11 +12,12 @@ static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s)
     s32 a = 0x4863;
     s32 b = 0x3356;
     s32 c = 0x5423;
+    f32 k;
     f32 r;
     f32 h;
-    f32 k;
     f32 cx;
     f64 cs;
+    f32 zero = 0.0f;
 
     for (i = 0; i < 64; i++) {
         t = w->prog1[i];
@@ -27,11 +28,16 @@ static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s)
             t = 0x4000;
         }
         r = w->r1a + w->r1b * fn_800A99F4(a);
-        h = (f32)__fabs(r * fn_800A99F4(t));
-        k = w->r1b * fn_800A99F4(t);
-        cx = w->r1c + fn_800A99F4(a) * k;
+        k = fn_800A99F4(t);
+        h = (f32)__fabs(k * r);
+        r = w->r1b * fn_800A99F4(t);
+        cx = fn_800A99F4(a);
+        cx = cx * r;
+        cx = w->r1c + cx;
         cs = __fabs(w->r1f * fn_800A99F4(c));
-        s->scale1[i] = w->r1d + fn_800A99F4(t) * (w->r1e + (f32)cs);
+        r = fn_800A99F4(t);
+        r = r * (w->r1e + (f32)cs);
+        s->scale1[i] = w->r1d + r;
         s->pos1[i].x = cx * fn_800A99F4(b);
         s->pos1[i].y = h;
         s->pos1[i].z = cx * fn_800A99F4(b + 0x4000);
@@ -43,10 +49,10 @@ static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s)
         } else {
             s->alpha1[i] = w->col1[3] * (0x4000 - t) / 8192;
         }
-        if (w->flick1 != 0.0f) {
+        if (w->flick1 != zero) {
             if (w->frame % 2 != 0) {
                 s->scale1[i] *= 1.2f;
-                s->alpha1[i] = (f32)s->alpha1[i] * 0.7f;
+                s->alpha1[i] *= 0.7f;
             }
         }
         c += 0x4853;

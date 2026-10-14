@@ -5,11 +5,11 @@
  */
 static void fx_swirl_b_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
 {
-    s32 a2 = 0x423;
-    s32 k;
-    s32 a;
     s32 p;
     s32 j;
+    s32 k;
+    s32 a;
+    s32 a2 = 0x423;
     f32 y;
     f32 r;
     f64 f;

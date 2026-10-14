@@ -89,7 +89,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
             t = w->wa04;
             if (t < 0) {
                 t = 0;
-            } else if (t >= 0x8000) {
+            } else if (0x8000 <= t) {
                 t = 0x8000;
             }
             PSVECSubtract(&sp->dst, &sp->src, &d2);
@@ -132,7 +132,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     if (w->stage >= 2) {
         if (w->stage < 0xFFFE) {
             w->w63c += w->rate_w;
-            if (w->w63c >= 0x4000) {
+            if (0x4000 <= w->w63c) {
                 w->w63c = 0x4000;
             }
         } else {
@@ -174,7 +174,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     if (w->stage >= 5) {
         if (w->stage < 0xFFFF) {
             w->w640 += w->rate_w;
-            if (w->w640 >= 0x4000) {
+            if (0x4000 <= w->w640) {
                 w->w640 = 0x4000;
             }
         } else {
@@ -192,7 +192,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
                     w->prog_h[i] -= 0x4000;
                     w->laps_h[i] += 1;
                 }
-            } else if (w->prog_h[i] >= 0x4000) {
+            } else if (0x4000 <= w->prog_h[i]) {
                 w->prog_h[i] = 0x4000;
             }
         }
@@ -207,7 +207,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         } else {
             w->w9ac = 0x4000;
             w->w9b8 += w->w9b0 / 4;
-            if (w->w9b8 >= 0x4000) {
+            if (0x4000 <= w->w9b8) {
                 w->w9b8 = 0x4000;
             }
         }
@@ -220,7 +220,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     }
     if (w->stage >= 0xFFFF) {
         w->fade += w->rate_end;
-        if (w->fade >= 0x4000) {
+        if (0x4000 <= w->fade) {
             w->fade = 0x4000;
             w->stage = 0x10000;
             ctl->running = 0;

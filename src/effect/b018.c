@@ -107,11 +107,7 @@ s32 _unresolved(B018Work* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
-        fn_800ACEB0(t0, 0, 0x50);
-        fn_800ACEB0(t0, 1, 0x26);
-        fn_800ACEB0(t1, 0, 1);
+        fx_set_target_joints2(0x50, 0x26, 1);
         return 0;
     }
     w->ctl.running = 0;
@@ -123,9 +119,9 @@ s32 _unresolved(B018Work* w, s32 cmd)
     fn_800ACE40(t0, 1, &p1);
     if (w->ctl.frame < 0x3C) {
         PSVECAdd(&p0, &p1, &w->ctl.src);
-        w->ctl.src.x = w->ctl.src.x * 0.5f;
-        w->ctl.src.y = w->ctl.src.y * 0.5f;
-        w->ctl.src.z = w->ctl.src.z * 0.5f;
+        w->ctl.src.x = w->ctl.src.x / 2.0f;
+        w->ctl.src.y = w->ctl.src.y / 2.0f;
+        w->ctl.src.z = w->ctl.src.z / 2.0f;
     }
     fn_800ACE40(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
@@ -165,7 +161,7 @@ s32 _unresolved(B018Work* w, s32 cmd)
         } else {
             wv->fade += 0x300;
         }
-        if (wv->fade >= 0x8000) {
+        if (0x8000 <= wv->fade) {
             wv->fade = 0x8000;
         }
     }
