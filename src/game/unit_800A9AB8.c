@@ -147,7 +147,7 @@ int fn_800ACB4C(int style, u16* p0, u16* p1, u16* p2, u16* p3)
     return -1;
 }
 
-void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha)
+void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
@@ -523,7 +523,7 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
     return n;
 }
 
-void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, int alpha)
+void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;

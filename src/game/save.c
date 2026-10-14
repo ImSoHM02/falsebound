@@ -23,8 +23,8 @@ void fn_80091A30(u8 alpha, s32 msg, f32 x, f32 y);
 
 /* Other callees (units not matched yet). */
 u32 fn_8009D960(void);                                                 /* GameSysState.frame_count */
-void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, int alpha);    /* sprite */
-void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);   /* message window frame */
+void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);     /* sprite */
+void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);   /* message window frame */
 void fn_800A9AB8(int x, int y, int w, int h, u32 color);              /* filled rectangle */
 void* fn_8002B7EC(void);                                              /* SaveCtx of the arena */
 void* fn_800A520C(u32* size);                                         /* GameData* and the size to save */

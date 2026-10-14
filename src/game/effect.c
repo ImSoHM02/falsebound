@@ -7364,7 +7364,7 @@ void fn_800B0F58(s32 x, s32 y, u8 alpha)
 }
 
 /* @fn fn_800B0DC4 */
-s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, s32 alpha)
+s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     Formation* f;
@@ -7385,7 +7385,7 @@ s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, s32 alpha)
 }
 
 /* @fn fn_800B0C74 */
-s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, s32 alpha)
+s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     ArmySlotMonster* m;
@@ -7571,7 +7571,7 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 }
 
 /* @fn fn_800B0110 */
-s32 fn_800B0110(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc;
     TplImage* img;
@@ -7638,7 +7638,7 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
 }
 
 /* @fn fn_800B03E8 */
-s32 fn_800B03E8(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h)
+s32 fn_800B03E8(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return fn_800B0110(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }

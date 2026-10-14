@@ -2455,7 +2455,7 @@ void fn_800C4E98(u8 alpha)
     }
 }
 
-void fn_800C4BF4(int alpha)
+void fn_800C4BF4(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     GXColor ca;
@@ -2519,7 +2519,7 @@ void fn_800C4BF4(int alpha)
     }
 }
 
-void fn_800C49FC(int alpha)
+void fn_800C49FC(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     int i;
@@ -2532,9 +2532,9 @@ void fn_800C49FC(int alpha)
     fn_800ACB0C(1, 16.0f, 16.0f, 280.0f, 448.0f, alpha);
     for (i = 0; i < 15; i++) {
         v = fn_800A7000(m->unk144E + i);
-        color = (alpha & 0xFF) | 0x80808000;
+        color = alpha | 0x80808000;
         if (!(m->skill_seen[v / 8] & (1 << (v % 8)))) {
-            color = (alpha & 0xFF) | 0x20202000;
+            color = alpha | 0x20202000;
         }
         fn_800C3EFC(v, 0x1D, 0x1D + i * 0x1B, 0x18, 0x18, color, 1);
     }
@@ -2550,12 +2550,12 @@ void fn_800C49FC(int alpha)
         col = tmp;
     }
     thumb = (int) (222.0f * frac);
-    fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, (alpha & 0xFF) | 0x808000);
+    fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, alpha | 0x808000);
     fn_800ACAE4(2, &col, (f32) (thumb + 0x1D), 440.0f, 32.0f, -1.0f);
     fn_800ACB0C(2, 29.0f, 440.0f, 254.0f, -1.0f, alpha);
 }
 
-void fn_800C48C8(int alpha)
+void fn_800C48C8(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     int id = 0xFF;
@@ -3422,7 +3422,7 @@ void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
     }
 }
 
-void fn_800C204C(int kind, int flag, int msg_a, int msg_b, int alpha)
+void fn_800C204C(int kind, int flag, int msg_a, int msg_b, u8 alpha)
 {
     fn_800ACB0C(1, 304.0f, 88.0f, 320.0f, 156.0f, alpha);
     if (msg_a < 0 || msg_b < 0) {
