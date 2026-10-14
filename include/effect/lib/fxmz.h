@@ -15,6 +15,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <game/card_data.h>
 
 typedef struct FxMzWork {
     /* 0x000 */ GameTexBuf* tex[5];
