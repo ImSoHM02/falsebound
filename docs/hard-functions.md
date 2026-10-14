@@ -78,3 +78,14 @@ Units that match byte for byte, but where the source contains an artifact that t
 | `game/text.c` | `text_msg_alpha_dead` (unlinked stand-in) | The alpha variant of `fn_800919C4` (`u8 alpha, int msg, x, y, sx, sy, spacing`), the one member missing from the family `fn_80091810`/`fn_80091848`/`fn_80091894`/`fn_800918E0`/`fn_800919C4`/`fn_800919F0`/`fn_80091A30`. Its colour template `{0x80, 0x80, 0x80, 0}` is the unused one in `.rodata` (0x800EC248) between the templates of `fn_80091A30` and `fn_800918E0` (reversed source). Nothing calls it, so the linker drops it. Probably real code, but unverifiable against the DOL. | save/asset_path/text polishing worker (2026-10-13) |
 | `game/model.c` | `model_dead_xform_default`, `model_dead_quad`, `model_dead_lobj` (unlinked stand-ins) | Invented functions that restore `.rodata` entries of code the linker dropped: four `Vec` templates (three zero, one `{1,1,1}`) plus the `"jobj.h"`/`"jobj"` assert strings before the first float; a zero colour and a quad texture/UV pair with colour 0x80808000; the `"lobj.h"`/`"lobj"` strings. The linker removes them and the two inline copies they pull in (`HSD_JObjGetTranslationX`, `HSD_LObjGetPriority`). Unverifiable against the DOL. | model batch 2 worker |
 | `effect/lib/common/light_step.inc` | `fx_light_step` (static inline), used by b155 only | Not a stand-in but a placement fact: in b155 the `HSD_LightPointDesc` template of the light update sits between the pools of `fx_discs_step` and `fx_debris_step`, which an inline helper defined there reproduces (`.rodata` identical). The other modules (b049, b054, b072, ...) keep the light update in `_unresolved` itself (the template then comes first among its statics); there the helper gives the same pool and a worse score (404 to 429 differing lines on b049). | effect-module worker |
+
+## Effect draws left after the u8 colour locals sweep (2026-10-15)
+
+| Body | Instances | State | Note |
+|---|---|---|---|
+| `fx_sparks128_draw` (+`_r1`-`_r3`) | 8 | 19 words | `ot`/`base` register swap (original: `ot` r25, `base` r23) and the prologue header-store order; declaration hill climb and 10 placements of the `base` statement did nothing |
+| `fx_path_draw_bc` | 2 | 30 words | register numbers only; the original initialises the angle's induction register with `mr r21,r19` (copy of `i`) |
+| `fx_orbs64_draw_b` | 2 | 50 words | `cells2.u[idx]` first loads as `addi; lhax`, later ones `add; lha disp` in the original |
+| `fx_grid24_draw` (+`_r1`/`_r2`) | 9 | 54 words | registers (`acc`/`i`/`j` numbering), original has one more instruction (`mr r20,r18`) |
+| `fx_swarm40_draw` (+4 copies) | 12 | 200 words | frame 368 against 400 bytes: a stack object missing |
+| `fx_fnband_draw` (+6 copies), `fx_rite_u_draw`, `fx_rib_draw` | 20 | 109-234 words | structural (frame 544 against 560 for `fx_fnband_draw`) |

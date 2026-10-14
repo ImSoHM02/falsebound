@@ -1482,3 +1482,40 @@ The natural hints, and what a hand search added (difflib-aligned differing words
 * Still open: `fx_scrband_draw` (inlined-helper copy of `s`; variants with an `sp` copy or a `first` constant change nothing), `fx_rite_h_draw` (5 words, `ot`/`k` registers, not retried), `fx_orbs64_draw_b` (72 words, size differs).
 
 Effect: exact instances in the report 1248 -> 1258 (10 more; fuzzy of 20 bodies rose, 0 dropped), 109 `equiv_check` WARNs unchanged. Lever to try first on any other draw with a `q.color.r/g/b/a = w->x[..]` block followed by index arithmetic: u8 locals + hoist the arithmetic above them. Scripts (in `build/blockers/` of this lane's checkout, with `vr.py`/`fsc.py` from `rollout/`): `v_halo.py`, `gen_orbs*.py`, `gen_spr.py`, `v_wt.py`, `v_scr.py`, `v_o64*.py`, `ptrfix.py`, `orbs_copies.py`, `spr_copies.py`, `wt_r1.py`.
+
+## u8 colour locals sweep (2026-10-15)
+
+A bounded run (about 1.5 hours, `decomp-worker`) that applied the lever of "Permuter chain 3 review" (colour bytes in four `u8` locals, loaded r, g, b, a
+and stored after, the angle or index arithmetic above them) to every draw body that fills a vertex colour from byte fields, then tried the other known
+levers on the bodies it touched. Start: 1,258 exact effect instances (HEAD `7bb5ca32`); end **1,281 (+23)**, fuzzy: 0 dropped (`fuzzcmp`), `equiv_check` WARN
+109 unchanged, `data_check --modules` unchanged, no module became fully exact (the nearest ones still wait for `fx_swirl_c_draw`, `fx_loops_step`,
+`fx_twists_step`). Scripts in `build/blockers/` of the worker's checkout (copied by the orchestrator): `scan_col.py`, `inst.py`, `sbs.py`, `autou8.py`, `keepu8.sh`,
+`dtry.py`, `depth2.py`, `v_*.py` (variant files for `vr.py`).
+
+Exact (instances; words before -> after, `fsc.py` aligned): `fx_bands5_draw` (5; 30 -> 0: the `for (m = 0; m < 1; m++)` wrapper around the colour block and the k
+loop, `sel` removed), `fx_path_draw_a` (2; 38 -> 0: angle first, `u8` locals, then `su`/`sz` declaration order by `dh.py`), `fx_orbs64_draw_a` (2; 27 -> 0:
+`u8` locals, the `tq` block's three `FX_DIV` results first into locals and `tq.color.a = alpha` after them, the angle written `(i * 0x1850 + (i % 3) * 0x850) + base`),
+`fx_fnscreen_draw` + `_r1`-`_r3` (12; 49 -> 0) and `fx_model8_draw` + `_r1`-`_r3` (50 -> 1 pool displacement; exact in b092 and b125): the frame was 4 bytes short and
+the register numbers of `ot`/`i`/`k` swapped, both from `f32 depth;` -> **`f32 depth[2];`** passed as `depth` (the original's out-depth slot is 8 bytes; "Stack holes" rule,
+class A) plus `GfxOT* ot;` declared last.
+
+Closer, not exact (words before -> after): `fx_sparks128_draw` (+3 copies, 71 -> 19: `base = w->spin * w->frame;` right after `ot`, `u8` locals, no `seed` counter: the
+angle is `(i * 0x1850 + (i % 3) * 0x850) + base` and the compiler makes the induction variable; left: `ot` is r23 and `base` r25, the original has them the other way,
+and the header-store order of the prologue), `fx_path_draw_bc` (67 -> 30, register numbers only; the original copies `i` into the angle's induction register
+(`mr r21,r19`) which no loop shape reproduced), `fx_orbs64_draw_b` (72 -> 50 aligned; the original forms the first `cells2.u[idx]`/`du[idx]` loads as `addi; lhax` and later
+ones as `add; lha disp`, ours always `add; lha`), `fx_grid24_draw` (+2 copies, 79 -> 54, registers only), `fx_swarm40_draw`
+(219 -> 200; its frame is 32 bytes short, 368 against 400: a missing stack object), `fx_helix64b_draw`/`fx_helix64_draw` (-8), `fx_pairs128_draw` (-7), `fx_wave_ring_draw`
+(-8), `fx_streams80_draw` (-13), `fx_orbs_draw`/`fx_orbs256_draw` (-14), `fx_rite_w_draw` (-6), `fx_wave_helices_draw`, `fx_grid4x96_draw`, `fx_swarm128_draw`, `fx_swarm128f_draw`
+(-5 each), `fx_fnband_draw`/`fx_rite_u_draw`/`fx_rib_draw` (`depth[2]` and `ot` last: -15, -16, -86 aligned words; their remaining difference is a bigger structural one, `fx_fnband_draw`
+has a 544-byte frame against 560).
+
+No effect (tried): the generic `u8` transform on `fx_disc_draw`, `fx_chain_draw`, `fx_wave_rings16_draw`, `fx_trails_draw`, `fx_orbit64*_draw`, `fx_rite_v_draw`,
+`fx_rite_l_draw`, `fx_scrgrid_draw`, `fx_mb_draw`, `fx_orbs3_draw`, `fx_strands32_draw`, `fx_sprites_step` (their colour blocks are loaded per vertex in the original, not through locals);
+`fx_scrband_draw` and `fx_wave_table_draw` (the constant-argument helper that `noauto` does not inline; `fx_bands5_draw` shows the `m` loop form works where the helper has no
+second use of `s`: untried on those two with the loop, worth one more look). Not touched on purpose: `fx_flare_draw` (run 14 works on
+its modules), `fx_swirl_c_draw`, `fx_loops_step`, `fx_twists_step`.
+
+Method notes: (1) read the diff first; a colour block that sits next to arithmetic and a load-order difference means the lever, a frame size difference means the stack
+rule, a pure register renaming means `dh.py --metric=dw`; (2) `for (m = 0; m < 1; m++)` is the source form of a constant-argument helper wherever the original loads a pool
+constant above a test of a constant (`li r0,0; cmpwi r0,0`); (3) `autou8.py` (generic u8 transform with and without hoisting the next `a = ...;` statement) is a cheap first try
+but only the bodies whose angle is computed right after the colour block improve a lot.

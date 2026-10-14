@@ -980,6 +980,12 @@ bytes before storing any and computes the angle first. The source that gives thi
 after the loads, with the angle arithmetic written above them (`fx_orbs_draw_a`, `fx_sprites64_draw`). A pointer to a stack `Vec` that the
 original forms before a branch (`addi r5,r1,N` above the test) is a named pointer local assigned before the `if` (`fx_halo33_draw`).
 
+Two more facts from the u8 colour locals sweep: a draw whose original reads `m` as a loop over one pass (the colour block chosen by an `m == 0` test,
+a constant argument of an inlined helper in the original) is written as `for (m = 0; m < 1; m++) { if (m == 0) { colours } else { colours } k loop }`:
+the pooled `4.0f` is then loaded above the test, as in the original (`fx_bands5_draw`, like `fx_lattice5_draw`). And a prim projection into a
+quad prim (`fn_800A2598`) whose out-depth the original keeps in an 8-byte slot is `f32 depth[2]` passed as `depth` (not `&depth`, which gives a 4-byte
+object and a 12-byte hole): `fx_fnscreen_draw`, `fx_model8_draw`.
+
 Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
 `x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
 match with the division form. A named temporary for one factor of a product swaps the operand order. In particular a product of a
