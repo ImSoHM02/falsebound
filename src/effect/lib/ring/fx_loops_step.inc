@@ -103,17 +103,17 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
             ix = lp->rx * (f32)sin(ang);
             iy = lp->ry * (f32)sin(ang);
             c[0].x = pox;
-            c[0].y = 0.0f;
             c[0].z = pix;
+            c[0].y = 0.0f;
             c[1].x = ox;
-            c[1].y = 0.0f;
             c[1].z = ix;
+            c[1].y = 0.0f;
             c[2].x = oy;
-            c[2].y = 0.0f;
             c[2].z = iy;
+            c[2].y = 0.0f;
             c[3].x = poy;
-            c[3].y = 0.0f;
             c[3].z = piy;
+            c[3].y = 0.0f;
             if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
