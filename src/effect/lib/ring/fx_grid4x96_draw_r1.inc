@@ -38,6 +38,10 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
 {
     GfxOT* ot;
     FxQuad1C q;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     struct {
         GfxPrim hdr;
         u32 pad;
@@ -104,10 +108,14 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
                 q.v[3].uv.u = (f32)x0 / w->tex_w;
                 q.v[2].uv.v = (f32)y1 / w->tex_h;
                 q.v[3].uv.v = (f32)y1 / w->tex_h;
-                q.color.r = w->col[0];
-                q.color.g = w->col[1];
-                q.color.b = w->col[2];
-                q.color.a = s->alpha[g][j];
+                cr = w->col[0];
+                cg = w->col[1];
+                cb = w->col[2];
+                ca = s->alpha[g][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
                 fn_800A2768(&s->pts[g][j], view3d->view, &vp, &depth);
                 vp2 = vp;
                 sz = s->size[g][j];
