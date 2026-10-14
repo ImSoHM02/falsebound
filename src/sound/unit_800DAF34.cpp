@@ -698,9 +698,10 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
 // 0x800DB420: set master volume B (0x325B4) and rescale its voices
 int fn_800DB420(int volume)
 {
+    SndVoice* v;
+    int i;
     int en = OSDisableInterrupts();
     int ok;
-    int i;
 
     if (volume > 0x7F || volume < 0) {
         ok = 0;
@@ -709,10 +710,9 @@ int fn_800DB420(int volume)
         ok = 0;
         g_sd->volume_b = volume;
         for (i = 0; i < 64; i++) {
-            SndVoice* v = &g_sd->voice[i];
+            v = &g_sd->voice[i];
             if ((v->flags & SND_VF_VOL_B) && !(v->state & 1)) {
-                int a = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                ve.currentVolume = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 * fn_800E16C0(v->vol) / 1024;
                 ve.currentDelta = 0;
                 AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
@@ -726,9 +726,10 @@ int fn_800DB420(int volume)
 // 0x800DB23C: set master volume A (0x325B8) and rescale its voices
 int fn_800DB23C(int volume)
 {
+    SndVoice* v;
+    int i;
     int en = OSDisableInterrupts();
     int ok;
-    int i;
 
     if (volume > 0x7F || volume < 0) {
         ok = 0;
@@ -737,10 +738,9 @@ int fn_800DB23C(int volume)
         ok = 0;
         g_sd->volume_a = volume;
         for (i = 0; i < 64; i++) {
-            SndVoice* v = &g_sd->voice[i];
+            v = &g_sd->voice[i];
             if ((v->flags & SND_VF_VOL_A) && !(v->state & 1)) {
-                int a = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                ve.currentVolume = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 * fn_800E16C0(v->vol) / 1024;
                 ve.currentDelta = 0;
                 AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
@@ -754,9 +754,10 @@ int fn_800DB23C(int volume)
 // 0x800DB058: set master volume C (0x325BC) and rescale its voices
 int fn_800DB058(int volume)
 {
+    SndVoice* v;
+    int i;
     int en = OSDisableInterrupts();
     int ok;
-    int i;
 
     if (volume > 0x7F || volume < 0) {
         ok = 0;
@@ -765,10 +766,9 @@ int fn_800DB058(int volume)
         ok = 0;
         g_sd->volume_c = volume;
         for (i = 0; i < 64; i++) {
-            SndVoice* v = &g_sd->voice[i];
+            v = &g_sd->voice[i];
             if ((v->flags & SND_VF_VOL_C) && !(v->state & 1)) {
-                int a = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024;
-                ve.currentVolume = fn_800E16C0(v->vol) * a / 1024;
+                ve.currentVolume = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 * fn_800E16C0(v->vol) / 1024;
                 ve.currentDelta = 0;
                 AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
