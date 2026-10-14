@@ -424,7 +424,7 @@ void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     sp = fn_80091B60();
     shadow.a = color->a;
     ln = lines;
-    word = width = n = i = 0;
+    i = n = width = word = 0;
     for (j = 0; j < 10; j++) {
         lines[j].start = 0;
         lines[j].count = 0;
@@ -542,7 +542,7 @@ void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     sp = fn_80091B60();
     shadow.a = color->a;
     ln = lines;
-    word = width = n = i = 0;
+    i = n = width = word = 0;
     for (j = 0; j < 10; j++) {
         lines[j].start = 0;
         lines[j].count = 0;
