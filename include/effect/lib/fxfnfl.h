@@ -133,6 +133,26 @@ typedef struct FxFnFlRingsScratch {
     /* 0xF68 */ u8 alpha[2][2];
 } FxFnFlRingsScratch;
 
+/* File-scope tags, so the prototypes below name the same types as the definitions (a tag first seen in a parameter list would be local to it). */
+struct FxFnBandDrawWork_fxfnbanddrawn1;
+struct FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4;
+struct FxFnHelixScratch_fxfnhelixdrawn4;
+struct FxFnLatticeScratch_fxfunnellatticer2;
+struct FxFnLatticeScratch_fxlattice5drawr3;
+struct FxFnLatticeWork_fxfunnellatticer2;
+struct FxFnLineDrawWork_fxfnlinedrawn1;
+struct FxFnLineScratch_fxfnlinedrawn1;
+struct FxFnLineScratch_fxfunnelliner2;
+struct FxFnLineWork_fxfunnelliner2;
+struct FxFnRingsScratch_fxfunnelrings2r2;
+struct FxFnRingsWork_fxfunnelrings2r2;
+struct FxFnScratch_fxfnbanddrawn1;
+struct FxLat5DrawWork_fxlattice5drawr3;
+struct FxLattice9Scratch;
+struct FxLattice9Work;
+struct FxShells2Scratch_fxshells2placer1;
+struct FxShells2Work_fxshells2placer1;
+
 /* Callees of the update, defined after it (their views are the retargeted ones of the funnel family). */
 static void fx_funnel_rings2_r2(void* unused, struct FxFnRingsWork_fxfunnelrings2r2* w, struct FxFnRingsScratch_fxfunnelrings2r2* s);
 static void fx_funnel_line_r2(void* unused, struct FxFnLineWork_fxfunnelliner2* w, struct FxFnLineScratch_fxfunnelliner2* s);
