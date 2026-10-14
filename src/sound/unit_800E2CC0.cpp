@@ -56,10 +56,12 @@ static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u1
 {
     SndState* sd = g_sd;
     int a;
-    u16 v;
+    int v;
 
     a = (sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
-    v = fn_800E16C0(sd->group[group].fade[1].cur) * a / 1024;
+    /* the curve value first, then scaled: the original multiplies it as the left operand (mullw rD,r3,a) */
+    v = fn_800E16C0(sd->group[group].fade[1].cur);
+    v = v * a / 1024;
     return fn_800E10BC(group, slot, 0x10220000, key, id, v, vol, pan);
 }
 
