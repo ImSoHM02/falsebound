@@ -9,21 +9,36 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x4A4 fn_102_4A4 (size 0x42C) */
-/* @text 0x8D0 fn_102_8D0 (size 0x5D8) */
+#include "effect/lib/spray/fx_spray_b_init.inc" /* @text 0x4A4 */
+#include "effect/lib/spray/fx_spray_a_init_p4.inc" /* @text 0x8D0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xEA8 */
-/* @text 0x1108 fn_102_1108 (size 0x4A4) */
+#include "effect/lib/spray/fx_spray_a_update.inc" /* @text 0x1108 */
 #include "effect/lib/ring/fx_motes128_place.inc" /* @text 0x15AC */
-/* @text 0x1918 fn_102_1918 (size 0x578) */
+#include "effect/lib/spray/fx_spray_a_draw.inc" /* @text 0x1918 */
 #include "effect/lib/ring/fx_motes48_place.inc" /* @text 0x1E90 */
-/* @text 0x210C fn_102_210C (size 0x50C) */
-/* @text 0x2618 fn_102_2618 (size 0x498) */
-/* @text 0x2AB0 fn_102_2AB0 (size 0x3E8) */
-/* @text 0x2E98 fn_102_2E98 (size 0x564) */
+#include "effect/lib/spray/fx_spray_a_draw48.inc" /* @text 0x210C */
+#include "effect/lib/spray/fx_spray_b_update.inc" /* @text 0x2618 */
+#include "effect/lib/spray/fx_spray_b_place10.inc" /* @text 0x2AB0 */
+#include "effect/lib/spray/fx_spray_b_draw10.inc" /* @text 0x2E98 */
 #include "effect/lib/ring/fx_rings6_place.inc" /* @text 0x33FC */
-/* @text 0x3654 fn_102_3654 (size 0x500) */
+#include "effect/lib/spray/fx_spray_b_draw6.inc" /* @text 0x3654 */
 #include "effect/lib/part/fx_swarm96_place.inc" /* @text 0x3B54 */
 #include "effect/lib/ring/fx_strips96_draw.inc" /* @text 0x3D3C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
-/* @text 0x48 _unresolved (size 0x45C) */
+#define SPR_ATT3
+#define SPR_SRC_UP
+#define SPR_DBG
+#define SPR_INIT_A fx_spray_a_init_p4
+#define SPR_INIT_B fx_spray_b_init
+#define SPR_UPD_B fx_spray_b_update
+#define SPR_ATT_A 0x18
+#define SPR_T_A 0
+#define SPR_T_B 0x30
+#define SPR_T_S0 0x15
+#define SPR_T_S1 0x16
+#define SPR_T_S2 0xA0
+#define SPR_T_S3 0xA5
+#define SPR_T_BEND 0xB9
+#define SPR_T_END 0x12C
+#include "effect/lib/spray/spray_unresolved.inc"

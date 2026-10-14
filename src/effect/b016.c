@@ -9,21 +9,34 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3FC fn_66_3FC (size 0x42C) */
-/* @text 0x828 fn_66_828 (size 0x5D4) */
+#include "effect/lib/spray/fx_spray_b_init_p3.inc" /* @text 0x3FC */
+#include "effect/lib/spray/fx_spray_a_init_p2.inc" /* @text 0x828 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xDFC */
-/* @text 0x105C fn_66_105C (size 0x4A4) */
+#include "effect/lib/spray/fx_spray_a_update.inc" /* @text 0x105C */
 #include "effect/lib/ring/fx_motes128_place.inc" /* @text 0x1500 */
-/* @text 0x186C fn_66_186C (size 0x578) */
+#include "effect/lib/spray/fx_spray_a_draw.inc" /* @text 0x186C */
 #include "effect/lib/ring/fx_motes48_place.inc" /* @text 0x1DE4 */
-/* @text 0x2060 fn_66_2060 (size 0x50C) */
-/* @text 0x256C fn_66_256C (size 0x498) */
-/* @text 0x2A04 fn_66_2A04 (size 0x3E8) */
-/* @text 0x2DEC fn_66_2DEC (size 0x564) */
+#include "effect/lib/spray/fx_spray_a_draw48.inc" /* @text 0x2060 */
+#include "effect/lib/spray/fx_spray_b_update.inc" /* @text 0x256C */
+#include "effect/lib/spray/fx_spray_b_place10.inc" /* @text 0x2A04 */
+#include "effect/lib/spray/fx_spray_b_draw10.inc" /* @text 0x2DEC */
 #include "effect/lib/ring/fx_rings6_place.inc" /* @text 0x3350 */
-/* @text 0x35A8 fn_66_35A8 (size 0x500) */
+#include "effect/lib/spray/fx_spray_b_draw6.inc" /* @text 0x35A8 */
 #include "effect/lib/part/fx_swarm96_place.inc" /* @text 0x3AA8 */
 #include "effect/lib/ring/fx_strips96_draw.inc" /* @text 0x3C90 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
-/* @text 0x48 _unresolved (size 0x3B4) */
+#define SPR_INIT_A fx_spray_a_init_p2
+#define SPR_INIT_B fx_spray_b_init_p3
+#define SPR_UPD_B fx_spray_b_update
+#define SPR_ATT_A 0x42
+#define SPR_DBG
+#define SPR_T_A 5
+#define SPR_T_B 0x41
+#define SPR_T_S0 0x2A
+#define SPR_T_S1 0x2B
+#define SPR_T_S2 0x62
+#define SPR_T_S3 0x64
+#define SPR_T_BEND 0x73
+#define SPR_T_END 0xC8
+#include "effect/lib/spray/spray_unresolved.inc"
