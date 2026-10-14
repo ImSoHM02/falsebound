@@ -675,3 +675,4 @@ z180 fn_170_14E4 fx_blur_step_n1 prim/fx_blur_step_n1.inc
 z180 fn_170_21F4 fx_streaks_step_n1 bolt/fx_streaks_step_n1.inc
 z064 fn_19_4424 fx_orbs64_place_a_r1 orb64/fx_orbs64_place_a_r1.inc
 z064 fn_19_4BE4 fx_orbs64_place_b_r1 orb64/fx_orbs64_place_b_r1.inc
+z064 fn_19_5974 fx_ribbon_quads_n1 billboard/fx_ribbon_quads_n1.inc

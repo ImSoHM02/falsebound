@@ -33,7 +33,7 @@
 #include "effect/lib/funnel/fx_swarm128f_draw_t1.inc" /* @text 0x4E44 */
 /* @text 0x5270 fn_20_5270 (size 0x414) */
 /* @text 0x5684 fn_20_5684 (size 0x2F0) */
-/* @text 0x5974 fn_20_5974 (size 0x290) */
+#include "effect/lib/billboard/fx_ribbon_quads_n1.inc" /* @text 0x5974 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x5C04 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5E34 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5FDC */
