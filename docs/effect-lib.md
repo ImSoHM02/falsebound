@@ -1296,7 +1296,7 @@ call `fx_div_pc`/`fx_mod_pc` under `TARGET_PC`, which return the console's value
 * Scan: `build/cw/worker_tools/effect_modules/run12/divscan.py ours|orig` lists every `divw`/`divwu` of the compiled objects (ours) or of the original module
   objects; the counts per function agree wherever C exists (`divcheck.py` checks that each has an `FX_` use). The original objects have 103 more `divw` in
   functions without C (one each): every new body must use the macros where the scan shows a `divw`.
-* `src/game/` battle code (report only, not edited): divisions by a data value in `effect.c` (`fn_800AD6E4`: `age / age_max`, `hold / hold_initial`,
+* `src/game/` battle code (listed here at the time; the game, sound and HSD sites were wrapped in `GAME_DIV`/`GAME_MOD` on 2026-10-15, verdicts in `game-engine.md` 7.1 "Division sites"): divisions by a data value in `effect.c` (`fn_800AD6E4`: `age / age_max`, `hold / hold_initial`,
   `shown / target`; `fn_800AE1F0`: `(d + target - 1) / d`; `fn_800B3DB8`/`fn_800B40A8`: `sum / (u32) n`; `fn_800B4A40`, `fn_800B5EF8`, `fn_800B6414`,
   `fn_800B6B3C`, `fn_800B6E00`: `rating / alive`; `fn_800BAA78`: `total / count`, `diff / count`; `fn_800BADC0`: `hp * 100 / hp_max`), `model.c`
   `fn_80097338` (`/ life`), `unit_800060C8.c` `fn_8002066C` (`0x80 / script byte`, `HSD_Rand() % (byte + 1)`), `unit_8002D674.c` (`0x80 / b[1]`, `0x288 / n`),

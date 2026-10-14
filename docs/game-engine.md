@@ -924,6 +924,49 @@ The last column says whether a player can see the effect.
 | `thp.c` | after a read or decode error the movie thread spins until the scene exit cancels it. | only with a bad disc read |
 | `card_data.c`, sound driver | `fn_800A7F74` treats the getter's `-1` ("bad id") as true; the growth table has 12 rows while `growth_class` has 4 bits; the driver reads `lbl_802841A0[bank]` unbounded (bank `>= 0xC0`) and monster id `0xBB` would map onto the common bank; `fn_800A63AC` computes the HP gain from the ATK/DEF range, so a growth row with `min == max` gives no growth. | latent; no shipped data is known to trigger them |
 
+#### Division sites in the game code, the sound driver and HSD
+
+`include/game/gdiv.h` (`GAME_DIV`, `GAME_MOD`, `GAME_DIVU`, `GAME_MODU`; the effect library's `FX_DIV`/`FX_MOD` are the same operations) writes
+a division whose divisor can be zero the way the console computes it: `divw` by 0 (and `INT_MIN / -1`) gives -1 for a negative dividend and 0
+otherwise, `divwu` by 0 gives 0, and `mullw`/`subf` then make the remainder the dividend. They are the plain `/` and `%` on CodeWarrior (every
+object file of the GameCube build is byte-identical to the build before the macros) and call small functions under `TARGET_PC`. The scan of
+all compiled `game`, `sound` and `sysdolphin` objects (`build/cw/worker_tools/effect_modules/run12/divscan.py ours`) found 66 `divw`/`divwu`;
+the verdicts per source site (the "console" column says what the original does when the divisor is 0):
+
+| Where | Divisor | Verdict |
+|---|---|---|
+| `effect.c` `fn_800AD6E4` (popup alpha) | `age_max`, `hold_initial` (u8, stored by `fn_800AE1F0` as at least 1) | guarded by `GAME_DIV`: a value of 256 or more wraps the byte to 0; console alpha 0 |
+| `effect.c` `fn_800AD6E4` | `p->target` | already guarded (`target != 0`) |
+| `effect.c` `fn_800AE1F0` | `d`, set to 1 or the duration | proven: clamped to at least 1 |
+| `effect.c` `fn_800B3DB8`, `fn_800B40A8` | `n`, count of the summoned monsters | already guarded (`n != 0`) |
+| `effect.c` `fn_800B4A40`, `fn_800B5EF8`, `fn_800B6414`, `fn_800B6B3C`, `fn_800B6E00` | `alive`, the monsters of the attacking side with hit points left (`fn_800B799C`), who share the defeated monster's rating | `GAME_DIV`: 0 only if no monster of that side is standing when the blow lands; console `share = 0`, nobody gets the share |
+| `effect.c` `fn_800BAA78` | `count` | already guarded (`count != 0`) |
+| `effect.c` `fn_800BADC0` | `hp_max` of a battle monster (energy percentage) | `GAME_DIV`: a record with `hp_max == 0` gives 0 on the console |
+| `model.c` `fn_80097338` (four colour channels) | `life` of an aux model (u16) | `GAME_DIV`: an entry whose life is 0 gives colour 0 on the console |
+| `unit_800060C8.c` `fn_8002066C` opcodes 13 and 14 | script byte `0x80 / b[1]` | `GAME_DIV`: step 0 on the console (fade of length 0 never advances) |
+| `unit_800060C8.c` `fn_8002066C` opcode 18 | `% (byte + 1)` | proven: a byte plus one |
+| `unit_800060C8.c` `fn_80009414` | `(k * 6 + 0x60) / (k + 1)`, `k` counts digits from 0 | proven: at least 1 |
+| `unit_8002D674.c` `fn_8002E738` opcodes 13 and 14 | `0x80 / b[1]` (hub script) | `GAME_DIV`: same as the map script fade |
+| `unit_8002D674.c` `fn_8002D674` | `0x288 / n` | proven: only under `n > 0x12` |
+| `unit_80026718.c` `fn_8002BE78`, `fn_8002C2B0` | `n + 1`, `n` the line count from 0 | proven: at least 1 |
+| `unit_80094AD8.c` `fn_80094D1C` (fade alpha) | `f->max` (u8) | `GAME_DIV`: a fade slot of length 0 gives alpha 0 on the console |
+| `unit_8009C110.c` `fn_8009E094` (frame wait) | `% min_retraces` with the lockstep flag | `GAME_MODU`: `min_retraces` is 2 by default; 0 would give remainder = elapsed and the wait would never end on the console either |
+| `unit_8009C110.c` `fn_8009E4CC` (debug menu) | `digits`, `base`, `mul` (product of bases) of the selected variable | `GAME_MOD`/`GAME_DIVU`/`GAME_MODU` at all six; `% wrap` (always 16) and `% max` (guarded by `debug_max[id] != 0`) are left |
+| `unit_800A9AB8.c` `fn_800AB06C` (clock) | `mb[]`, `ma[]` local arrays of 60, 3600, 43200, 12 | proven: constants kept in arrays |
+| `unit_800CCF1C.c` `fn_800CE854` | `% n`, `n` is 2 or 3 | proven |
+| `card_data.c` `fn_800A5A08` | `grow[k]` | already guarded (`!= 0`) |
+| sound `fn_800DC138` (random in `[lo, hi]`) | `hi - lo + 1` | `GAME_MOD`: 0 for `hi = lo - 1`; console result `lo + raw random number` |
+| sound `fn_800DFC90` (also inlined in `fn_800DFD28`) | `% f30`, the number of 256 KB ARAM stream chunks | `GAME_MODU`: the quirk in the first table (`f30` is 0 until the stream header is parsed) |
+| sound `fn_800DC1E8` | `/ f34` (`aram_size / f30`) | `GAME_DIVU` |
+| sound `fn_800E1B44` | `aram_size / f30`, `fCC % (aram_size * 2)` | `GAME_DIV` / `GAME_MODU` (a stream area smaller than 256 KB gives `f30 = 0`) |
+| sound `fn_800DE6C8`, `fadePitch` (in `fn_800DEC70`), `snd_voice_fade` (in `fn_800E0A5C`, `fn_800E0C4C`) | `time / 5` after `time = max(time, 5)` | proven: at least 1 |
+| HSD `bytecode.c` `HSD_ByteCodeEval` opcodes 0x1F, 0x20 | operands from the script stack (data in model archives) | `GAME_DIV`/`GAME_MOD` |
+| HSD `controller.c` `HSD_PadRawQueueShift` (four inlined uses) | `% qnum` | proven for the game: `pad.c` is the only caller of `HSD_PadInit` and passes 5 (left plain) |
+| HSD `objalloc.c` `HSD_ObjAllocAddFree` | `% size`, `/ size` (`uintptr_t`, 64-bit on PC) | proven: `size` is a class size rounded up; left plain (an uninitialised `HSD_ObjAllocData` would be the only way to a zero) |
+
+The SDK and MSL objects (`dolphin/`, `MSL/`) have 48 more `divw`/`divwu` (VI timing, CARD sector arithmetic, `printf`, the font code); they
+divide by values that come from the hardware setup or from constant tables and are not part of this list.
+
 ### 7.2 Odd but by design
 
 Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6). A battle can end
@@ -1072,7 +1115,7 @@ pragma, `config/GYFEA4/module_init.lcf`). Some draw loops declare a corner array
 fourth corner lands on a dead matrix next to it in the frame (`fx_loops_step`, `fx_twists_step`; an original bug, harmless on the
 console, given a real fourth element on PC).
 
-Integer division and remainder by a variable compile to `divw`/`divwu` (constants become multiplications), so a divide-by-zero in the source is silent on the console and a crash on x64. The effect library writes every integer division whose divisor is not a non-zero constant as `FX_DIV(a, n)` / `FX_MOD(a, n)` (`include/effect/lib/fxdiv.h`): the plain operators on CodeWarrior (object files byte-identical), the console's result (quotient 0 or -1, remainder = dividend) under `TARGET_PC`. Tool: `build/cw/worker_tools/effect_modules/run12/divscan.py` lists every `divw`/`divwu` of the compiled objects (`ours`) and of the original module objects (`orig`); the counts per function agree wherever C exists, so a new body only needs the macro where the scan shows a `divw`.
+Integer division and remainder by a variable compile to `divw`/`divwu` (constants become multiplications), so a divide-by-zero in the source is silent on the console and a crash on x64. The game code, the sound driver and HSD use `GAME_DIV`/`GAME_MOD`/`GAME_DIVU`/`GAME_MODU` (`include/game/gdiv.h`, sites and verdicts in 7.1). The effect library writes every integer division whose divisor is not a non-zero constant as `FX_DIV(a, n)` / `FX_MOD(a, n)` (`include/effect/lib/fxdiv.h`): the plain operators on CodeWarrior (object files byte-identical), the console's result (quotient 0 or -1, remainder = dividend) under `TARGET_PC`. Tool: `build/cw/worker_tools/effect_modules/run12/divscan.py` lists every `divw`/`divwu` of the compiled objects (`ours`) and of the original module objects (`orig`); the counts per function agree wherever C exists, so a new body only needs the macro where the scan shows a `divw`.
 
 `.bss` order: uninitialised globals come in reverse order of definition (statics: first use, including uses in stripped functions),
 `= 0` scalars first, and `= {0}` arrays go to `.data`.
