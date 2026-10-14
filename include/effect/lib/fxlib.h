@@ -333,6 +333,20 @@ static inline f32 fx_atan2(f32 y, f32 x)
     return (f32)atan2(y, x);
 }
 
+/*
+ * Sets attachment point 0 of the first target (fn_800A8684) to `va` and of the second (fn_800A86A4) to `vb`. An
+ * inlined helper in the original: the swirl modules' start keeps both results in fresh registers (the second in the
+ * dead work pointer's register), which locals of _unresolved itself do not give (docs/effect-lib.md, "Inline helpers").
+ */
+static inline void fx_set_target_joints(s32 va, s32 vb)
+{
+    s32 a = fn_800A8684();
+    s32 b = fn_800A86A4();
+
+    fn_800ACEB0(a, 0, va);
+    fn_800ACEB0(b, 0, vb);
+}
+
 /* Effect variants 14 and above 16 draw nothing. */
 static inline int fx_type_hidden(u8 type)
 {

@@ -50,7 +50,6 @@ s32 _unresolved(B118Work* w, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     Vec dir;
     FxSwirlWork* sv = &w->sw;
-    s32 s1;
     FxSwirl2Work* sv2 = (FxSwirl2Work*)(sv + 1);
     s32 t0;
     s32 t1;
@@ -68,10 +67,7 @@ s32 _unresolved(B118Work* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        cmd = fn_800A8684();
-        s1 = fn_800A86A4();
-        fn_800ACEB0(cmd, 0, 0x3A);
-        fn_800ACEB0(s1, 0, 1);
+        fx_set_target_joints(0x3A, 1);
         return 0;
     }
     w->ctl.running = 0;
