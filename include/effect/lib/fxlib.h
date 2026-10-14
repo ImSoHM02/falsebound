@@ -302,6 +302,9 @@ static inline s16 fx_find_free_ring(FxRing* p, s32 n)
 extern f64 atan2(f64 y, f64 x);
 extern f64 sin(f64 x);
 extern f64 cos(f64 x);
+/* CodeWarrior intrinsic (the frsqrte instruction). Without a prototype the host compiler assumes `int __frsqrte()`, reads the result
+ * from the wrong register and fx_sqrtf returns garbage (infinity) on the PC. src/game/math.c declares it the same way. */
+extern f64 __frsqrte(f64 x);
 
 /* sqrtf with the frsqrte refinement (the libc extern inline body, instantiated where it is first used). */
 static inline f32 fx_sqrtf(f32 x)
