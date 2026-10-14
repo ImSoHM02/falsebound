@@ -973,6 +973,26 @@ call result and a variable compiles with the variable first (`mullw rD,x,r3`) wh
 the original's call-first form (`mullw rD,r3,x`, all the sound driver's volume products `fn_800E16C0(vol) * a / 1024`) means the
 source kept the call result in its own variable first (`v = fn_800E16C0(...); v = v * a / 1024;`).
 
+The sound driver's volume products also come out call-first when the whole product is one expression whose left factor is itself
+an expression: `(master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(...)) / 1024 * fn_800E16C0(v->vol) / 1024` (the volume setters
+`fn_800DB058`/`23C`/`420`, `fn_800DC5FC`, `fn_800DE948`; `fn_800E0F68`/`fn_800E0E14` even pass it straight as the argument of the
+inlined `fn_800E10BC`). Many driver functions declare every local at the top in C89 style, block-scope pointers included, with the
+interrupt state assigned after the declarations (`fn_800DE948` declares `s, v, f, master, i, j, ok, en` and only matches that way),
+and `fn_800DB604` keeps one function-scope `SndFade* f` for both the stream and the group branch. A sample-rate ratio is written
+`((u32)pitch << 16) / 32000` with the cast on the signed field (`fn_800DD1F0`). The driver addresses voice/stream records through
+a pointer to the record and re-reads `v->vpb` after each store through it (`fn_800DDEF0`, `fn_800DE348`), and tests
+`g_sd->stream[i].flags` before taking `&g_sd->stream[i]` (`fn_800DE948`).
+
+Prototype types of callees matter: `fn_8009A29C` takes an `int` slot, and with the `s32` (`long`) prototype the scene loader
+`fn_8009CB8C` coloured its slot temporary ahead of every local (43 words); `int` and `u32` give the original. In a straight run of
+stores MWCC loads each constant once and colours the constant registers in first-use order, so the position of the bit-field
+flag stores in `fn_8009EEB4` (the scene-state reset) decided 59 words: the original stores the flags between `scene_stack[0]` and
+`flag_fade_color`. Four flag setters (`fn_8009D814` and its siblings, `g_sys.flag = on != 0;`) fold the `srwi` of the `!= 0` test into
+the bit insert (`rlwimi r0,r3,4,28,28`); GC/1.3.2 only does that under `-proc 601` or in GC/3.0a3 and later, never at `-proc gekko`
+with any source form tried, so they stay unmatched. A `u8` parameter that the original extends in place (`clrlwi r30,r30,24` on the
+parameter's own register: `fn_800E0F68`, `fn_800E0E14`, `fn_800E0C4C`) comes only from the no-op `slot = (u8)slot;` among the forms
+tried, which is not accepted as source; how the original got it is open.
+
 Loops over a table inside a struct are written as explicit pointer walks in the original (`ap = adef->place; for (i = 0; i < 0x14;
 i++, ap++)`), even where an index would do, and the scene loader `fn_8009B7FC` uses a separate pointer per `switch` case.
 
