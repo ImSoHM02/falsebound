@@ -5,6 +5,8 @@
  * columns of 16 cells (progress 0 and -k * 0x4000 / 16 below the column's own start), and sets the effect's
  * constants (sizes, colours, rates).
  */
+#ifndef FX_GRID_INIT_WORK_DEFINED
+#define FX_GRID_INIT_WORK_DEFINED
 typedef struct FxGridInitWork {
     /* 0x000 */ GameTexBuf* tex0;
     /* 0x004 */ GameTexBuf* tex1;
@@ -54,6 +56,7 @@ typedef struct FxGridInitWork {
     /* 0x13FC */ f32 f13fc;
     /* 0x1400 */ u8 c1400[4];
 } FxGridInitWork;
+#endif
 
 static s32 fx_grid_init(FxWaveCtl* ctl, s32 unused, FxGridInitWork* w)
 {
