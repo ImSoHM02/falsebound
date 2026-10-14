@@ -17,6 +17,10 @@ static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f
     f32 wk0;
     f32 wk1;
     f32 ang;
+    f32 t0;
+    f32 t1;
+    f32 t2;
+    f32 t3;
     s32 idx;
     f32 c;
     f32 s;
@@ -24,12 +28,16 @@ static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f
 
     ka = 633.0f / -a->z;
     kb = 633.0f / -b->z;
+    t0 = (a->x * ka) / 640.0f;
+    t1 = (a->y * ka) / 480.0f;
+    t2 = (b->x * kb) / 640.0f;
+    t3 = (b->y * kb) / 480.0f;
     pa.z = a->z;
     pb.z = b->z;
-    pa.x = (a->x * ka) / 640.0f;
-    pa.y = (a->y * ka) / 480.0f;
-    pb.x = (b->x * kb) / 640.0f;
-    pb.y = (b->y * kb) / 480.0f;
+    pa.x = t0;
+    pa.y = t1;
+    pb.x = t2;
+    pb.y = t3;
     wk0 = w0 * k;
     wk1 = w1 * k;
     PSVECSubtract(&pa, &pb, &d);

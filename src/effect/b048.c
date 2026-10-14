@@ -9,8 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/streams/fx_streams_init_p2.inc" /* @text 0x694 */
-#include "effect/lib/flare/fx_flare_init.inc" /* @text 0xEF4 */
+#include "effect/lib/streams/fx_streams_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10D8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1274 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x14D4 */
@@ -29,6 +28,7 @@
 #include "effect/lib/trail/fx_streams80_draw.inc" /* @text 0x4D9C */
 #include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x513C */
 #include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x53DC */
+#include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x5800 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
@@ -43,6 +43,11 @@
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     FxStreamsWork* w = (FxStreamsWork*)((u8*)ctl + 0x30C);
     FxFlareWork* fl = (FxFlareWork*)((u8*)w + 0xA20);
     FxFlareScratch sc;
@@ -207,3 +212,6 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/streams/fx_streams_init_p2.inc" /* @text 0x694 */
+#include "effect/lib/flare/fx_flare_init.inc" /* @text 0xEF4 */

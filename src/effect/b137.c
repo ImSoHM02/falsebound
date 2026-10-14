@@ -12,7 +12,7 @@
 /* @text 0x410 fn_138_410 (size 0x3E8) */
 /* @text 0x7F8 fn_138_7F8 (size 0x734) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF2C */
-/* @text 0x118C fn_138_118C (size 0x3A4) */
+#include "effect/lib/line/fx_line_quads3.inc" /* @text 0x118C */
 /* @text 0x1530 fn_138_1530 (size 0xC30) */
 /* @text 0x2160 fn_138_2160 (size 0x424) */
 /* @text 0x2584 fn_138_2584 (size 0x788) */
@@ -48,9 +48,9 @@ typedef struct FxWaveTblScratch {
 #include "effect/lib/wave/fx_wave_ring_draw_r2.inc" /* @text 0x4634 */
 #include "effect/lib/ring/fx_halo33_place_r3.inc" /* @text 0x4948 */
 #include "effect/lib/ring/fx_halo33_draw_r4.inc" /* @text 0x4B0C */
-/* @text 0x4E18 fn_138_4E18 (size 0x5EC) */
-/* @text 0x5404 fn_138_5404 (size 0x298) */
-/* @text 0x569C fn_138_569C (size 0x784) */
+#include "effect/lib/arc/fx_arc_step.inc" /* @text 0x4E18 */
+#include "effect/lib/arc/fx_arc_place.inc" /* @text 0x5404 */
+#include "effect/lib/arc/fx_arc_draw.inc" /* @text 0x569C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3E0) */

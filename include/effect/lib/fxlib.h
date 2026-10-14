@@ -32,6 +32,7 @@
 #include <effect/lib/fxpath.h>
 #include <effect/lib/fxstreams.h>
 #include <effect/lib/fxflare.h>
+#include <effect/lib/fxarc.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -1582,6 +1583,7 @@ static void fx_discs16_draw_r1(FxWaveHost230* host, struct FxDiscs16DrawWork_fxd
 static void fx_helix64b_draw_r3(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawr3* w, struct FxHelix64bScratch_fxhelix64bdrawr3* s);
 static s32 fx_streams_init(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
 static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
 static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
 static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
 static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);
@@ -1676,6 +1678,7 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count);
 static f32 fx_strip_quad(Vec* out, Vec a, Vec b, f32* zrange, f32 wa, f32 wb);
 static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f32 k);
 static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k);
+static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k);
 
 /* grid (fourth run) */
 static void fx_grid24_place(FxGridTop* top, FxGridWork* w, FxGridScratch* s);

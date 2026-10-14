@@ -605,3 +605,8 @@ b100 fn_110_3FB8 fx_streams80_place streams/fx_streams80_place.inc
 b048 fn_94_694 fx_streams_init_p2 streams/fx_streams_init_p2.inc
 b048 fn_94_EF4 fx_flare_init flare/fx_flare_init.inc
 b048 fn_94_5800 fx_flare_draw flare/fx_flare_draw.inc
+b082 fn_98_12FC fx_line_quads3 line/fx_line_quads3.inc
+b082 fn_98_CBC fx_arc_init arc/fx_arc_init.inc
+b082 fn_98_5C3C fx_arc_place arc/fx_arc_place.inc
+b082 fn_98_5ED4 fx_arc_draw arc/fx_arc_draw.inc
+b082 fn_98_5650 fx_arc_step arc/fx_arc_step.inc
