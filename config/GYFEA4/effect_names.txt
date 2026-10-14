@@ -661,3 +661,4 @@ z111 fn_28_2240 fx_dpath_swarm_place dpath/fx_dpath_swarm_place.inc
 z111 fn_28_26E8 fx_dual256_step dual256/fx_dual256_step.inc
 z111 fn_28_528 fx_dual256_init dual256/fx_dual256_init.inc
 z270 fn_44_514 fx_flare_init_p7 flare/fx_flare_init_p7.inc
+z270 fn_44_2584 fx_swarm128f_draw_r4 funnel/fx_swarm128f_draw_r4.inc

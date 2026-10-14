@@ -28,7 +28,7 @@
 /* @text 0x4180 fn_50_4180 (size 0x278) */
 /* @text 0x43F8 fn_50_43F8 (size 0x598) */
 #include "effect/lib/ring/fx_motes128e_place_r1.inc" /* @text 0x4990 */
-/* @text 0x4BD0 fn_50_4BD0 (size 0x428) */
+#include "effect/lib/funnel/fx_swarm128f_draw_r4.inc" /* @text 0x4BD0 */
 /* @text 0x4FF8 fn_50_4FF8 (size 0x3E4) */
 /* @text 0x53DC fn_50_53DC (size 0x3B8) */
 /* @text 0x5794 fn_50_5794 (size 0x164) */

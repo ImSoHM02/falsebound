@@ -19,7 +19,7 @@
 /* @text 0x1B34 fn_44_1B34 (size 0x278) */
 /* @text 0x1DAC fn_44_1DAC (size 0x598) */
 #include "effect/lib/ring/fx_motes128e_place_r1.inc" /* @text 0x2344 */
-/* @text 0x2584 fn_44_2584 (size 0x428) */
+#include "effect/lib/funnel/fx_swarm128f_draw_r4.inc" /* @text 0x2584 */
 /* @text 0x29AC fn_44_29AC (size 0x3E4) */
 /* @text 0x2D90 fn_44_2D90 (size 0x3B8) */
 /* @text 0x3148 fn_44_3148 (size 0x164) */
