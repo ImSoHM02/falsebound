@@ -1177,6 +1177,18 @@ typedef struct FxTumble {
     /* 0x1C */ Vec vel;
 } FxTumble; /* size 0x28 */
 
+static inline s16 fx_find_free_tumble(FxTumble* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; p++, i++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static inline s16 fx_find_free_bounce(FxBounce* p, s32 n)
 {
     s16 i = 0;
