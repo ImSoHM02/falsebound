@@ -2901,10 +2901,9 @@ void fn_800C3B70(int id, u8 alpha)
 int fn_800C3AC8(int id, int x, int y, u32 color)
 {
     CardMenu* m = &lbl_801BFC00;
-    int held;
+    int held = fn_80092C84(0, 0, 0x400) ? 1 : 0;
 
-    held = fn_80092C84(0, 0, 0x400) != 0;
-    if (fn_800A7814(lbl_801BFC00.side, id) == 0 && fn_800A7550(lbl_801BFC00.side, id) == 0) {
+    if (fn_800A7814(m->side, id) == 0 && fn_800A7550(m->side, id) == 0) {
         return 0;
     }
     return fn_800C3770(id, held, x, y, 0x50, 0x50, color);
