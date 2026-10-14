@@ -170,16 +170,17 @@ f32 fn_8002D0E4(Vec* a, Vec* b)
 
 void fn_8002D088(Vec* a, Vec* b, Vec* out)
 {
-    f32 dx = b->x - a->x;
-    f32 dy = b->y - a->y;
-    f32 dz = b->z - a->z;
+    Vec d;
 
-    dx /= 2.0f;
-    dy /= 2.0f;
-    dz /= 2.0f;
-    out->x = dx + a->x;
-    out->y = a->y + dy;
-    out->z = a->z + dz;
+    d.x = b->x - a->x;
+    d.y = b->y - a->y;
+    d.z = b->z - a->z;
+    d.x /= 2.0f;
+    d.y /= 2.0f;
+    d.z /= 2.0f;
+    out->x = a->x + d.x;
+    out->y = a->y + d.y;
+    out->z = a->z + d.z;
 }
 
 int fn_8002CFE0(Vec* a, Vec* b, f32 r1, f32 r2)
