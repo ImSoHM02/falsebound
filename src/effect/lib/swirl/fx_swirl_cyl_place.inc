@@ -27,7 +27,8 @@ static void fx_swirl_cyl_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
     span = (s->k28 * (f32)t) / 16384.0f;
     for (j = 0; j <= 32; j++) {
         y = s->k24 + span * (f32)j / 32.0f;
-        ang = (j * 0x18000) / 32 + off;
+        ang = j * 0x18000;
+        ang = ang / 32 + off;
         ra = w->cr + w->wob * fn_800A99F4(ang);
         rb = w->cr + 0.7f * w->wob * fn_800A99F4(ang + 0x4000);
         for (k = 0; k <= 12; k++) {
