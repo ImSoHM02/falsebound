@@ -677,3 +677,5 @@ z064 fn_19_4424 fx_orbs64_place_a_r1 orb64/fx_orbs64_place_a_r1.inc
 z064 fn_19_4BE4 fx_orbs64_place_b_r1 orb64/fx_orbs64_place_b_r1.inc
 z064 fn_19_5974 fx_ribbon_quads_n1 billboard/fx_ribbon_quads_n1.inc
 z064 fn_19_2450 fx_rings2_draw_r1 funnel/fx_rings2_draw_r1.inc
+z064 fn_19_35B0 fx_shells2_place_r2 ring/fx_shells2_place_r2.inc
+z064 fn_19_17B0 fx_fnp_update funnel/fx_fnp_update.inc

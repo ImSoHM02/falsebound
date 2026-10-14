@@ -39,6 +39,7 @@
 #include <effect/lib/fxarc.h>
 #include <effect/lib/fxmb.h>
 #include <effect/lib/fxmz.h>
+#include <effect/lib/fxfnp.h>
 #include <effect/lib/fxfnfl.h>
 #include <effect/lib/fxgi24.h>
 #include <game/camera.h>

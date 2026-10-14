@@ -15,14 +15,14 @@
 /* @text 0xD88 fn_19_D88 (size 0x534) */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x12BC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1550 */
-/* @text 0x17B0 fn_19_17B0 (size 0xA74) */
+#include "effect/lib/funnel/fx_fnp_update.inc" /* @text 0x17B0 */
 #include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x2224 */
 #include "effect/lib/funnel/fx_rings2_draw_r1.inc" /* @text 0x2450 */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x28B0 */
 #include "effect/lib/funnel/fx_fnband_draw_n2.inc" /* @text 0x2A7C */
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x300C */
 #include "effect/lib/funnel/fx_fnline_draw_n2.inc" /* @text 0x3264 */
-/* @text 0x35B0 fn_19_35B0 (size 0x230) */
+#include "effect/lib/ring/fx_shells2_place_r2.inc" /* @text 0x35B0 */
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x37E0 */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3B80 */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DA0 */
