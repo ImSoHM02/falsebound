@@ -17,9 +17,9 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    Vec p1;
-    Vec p0;
     Vec dir;
+    Vec p0;
+    Vec p1;
     FxWaveWork* wv = &w->wave;
     FxTrailWork* tr = (FxTrailWork*)(wv + 1);
     s32 t0;
@@ -50,9 +50,9 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
     fn_800ACE40(t0, 1, &p1);
     if (w->ctl.frame < WRU_SRC_END) {
         PSVECAdd(&p0, &p1, &w->ctl.src);
-        w->ctl.src.x = w->ctl.src.x * 0.5f;
-        w->ctl.src.y = w->ctl.src.y * 0.5f;
-        w->ctl.src.z = w->ctl.src.z * 0.5f;
+        w->ctl.src.x = w->ctl.src.x / 2.0f;
+        w->ctl.src.y = w->ctl.src.y / 2.0f;
+        w->ctl.src.z = w->ctl.src.z / 2.0f;
     }
     fn_800ACE40(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
@@ -92,7 +92,7 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
         } else {
             wv->fade += 0x300;
         }
-        if (wv->fade >= 0x8000) {
+        if (0x8000 <= wv->fade) {
             wv->fade = 0x8000;
         }
     }

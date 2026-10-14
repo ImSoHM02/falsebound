@@ -119,9 +119,9 @@ s32 _unresolved(B018Work* w, s32 cmd)
     fn_800ACE40(t0, 1, &p1);
     if (w->ctl.frame < 0x3C) {
         PSVECAdd(&p0, &p1, &w->ctl.src);
-        w->ctl.src.x = w->ctl.src.x * 0.5f;
-        w->ctl.src.y = w->ctl.src.y * 0.5f;
-        w->ctl.src.z = w->ctl.src.z * 0.5f;
+        w->ctl.src.x = w->ctl.src.x / 2.0f;
+        w->ctl.src.y = w->ctl.src.y / 2.0f;
+        w->ctl.src.z = w->ctl.src.z / 2.0f;
     }
     fn_800ACE40(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
