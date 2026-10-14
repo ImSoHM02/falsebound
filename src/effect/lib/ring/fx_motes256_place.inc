@@ -50,7 +50,7 @@ static void fx_motes256_place(void* unused, FxMotes256Work* w, FxMotes256Scratch
             q = 0x4000;
         } else if (q <= 0) {
             q = 0;
-            w->start[i] = w->src[i % w->nsrc];
+            w->start[i] = w->src[FX_MOD(i, w->nsrc)];
         }
         f = w->k129C * fn_800A99F4(q);
         g = f * fn_800A99F4(c3 + 0x4000);

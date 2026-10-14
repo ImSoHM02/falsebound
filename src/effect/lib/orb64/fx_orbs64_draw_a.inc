@@ -95,9 +95,9 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
             fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - s->scale1[i])));
             if (i % 4 != 0) {
                 tq.color.a = s->alpha1[i];
-                tq.color.r = w->tint1[0] * s->alpha1[i] / w->col1[3];
-                tq.color.g = w->tint1[1] * s->alpha1[i] / w->col1[3];
-                tq.color.b = w->tint1[2] * s->alpha1[i] / w->col1[3];
+                tq.color.r = FX_DIV(w->tint1[0] * s->alpha1[i], w->col1[3]);
+                tq.color.g = FX_DIV(w->tint1[1] * s->alpha1[i], w->col1[3]);
+                tq.color.b = FX_DIV(w->tint1[2] * s->alpha1[i], w->col1[3]);
                 PSVECAdd(&s->org, &s->trail1[i], &p);
                 fn_800A2768(&p, ctl->view, &vpx.pos, &depth);
                 vp3 = vpx.pos;

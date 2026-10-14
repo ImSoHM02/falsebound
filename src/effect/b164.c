@@ -24,7 +24,7 @@
 /* @text 0x366C fn_155_366C (size 0x538) */
 /* @text 0x3BA4 fn_155_3BA4 (size 0x2E8) */
 #include "effect/lib/orb/fx_orbs100_draw.inc" /* @text 0x3E8C */
-/* @text 0x41D4 fn_155_41D4 (size 0x84C) */
+#include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x41D4 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x4FC) */

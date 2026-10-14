@@ -180,9 +180,9 @@ static void fx_orbs3_draw_r1(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr1* w, Fx
                 if (i % 2 != 0) {
                     vc = vp;
                     q3.color.a = s->alpha2[i];
-                    q3.color.r = w->col2[0] * s->alpha2[i] / w->col2_max;
-                    q3.color.g = w->col2[1] * s->alpha2[i] / w->col2_max;
-                    q3.color.b = w->col2[2] * s->alpha2[i] / w->col2_max;
+                    q3.color.r = FX_DIV(w->col2[0] * s->alpha2[i], w->col2_max);
+                    q3.color.g = FX_DIV(w->col2[1] * s->alpha2[i], w->col2_max);
+                    q3.color.b = FX_DIV(w->col2[2] * s->alpha2[i], w->col2_max);
                     sz = 1.5f * s->size[i];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
