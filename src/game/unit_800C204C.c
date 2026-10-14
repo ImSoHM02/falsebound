@@ -2969,7 +2969,7 @@ int fn_800C3770(int id, int page, int x, int y, int w, int h, u32 color)
         break;
     }
     }
-    fn_800AC26C(0, &col, n, cells, (f32) (x + (w - 10) - n * 10), (f32) (y + (h - 20)), 16.0f, 16.0f, 6.0f);
+    fn_800AC26C(0, &col, n, cells, (f32) (x + w - 10 - n * 10), (f32) (y + h - 20), 16.0f, 16.0f, 6.0f);
     return 1;
 }
 
