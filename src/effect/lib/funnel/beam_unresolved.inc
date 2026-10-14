@@ -68,7 +68,7 @@ s32 _unresolved(FxBmWork* w, s32 cmd)
             w->ctl.ry = 0;
             w->ctl.rz = 0;
             BM_JOINTS
-            return 0;
+            ret = 0;
         }
         return ret;
     }

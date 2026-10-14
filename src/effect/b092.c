@@ -45,9 +45,9 @@
         fn_800ACE40(t0, 0, &va); \
         fn_800ACE40(t0, 1, &vb); \
         PSVECAdd(&va, &vb, &w->ctl.src); \
-        w->ctl.src.x = w->ctl.src.x * 0.5f; \
-        w->ctl.src.y = w->ctl.src.y * 0.5f; \
-        w->ctl.src.z = w->ctl.src.z * 0.5f; \
+        w->ctl.src.x = w->ctl.src.x / 2.0f; \
+        w->ctl.src.y = w->ctl.src.y / 2.0f; \
+        w->ctl.src.z = w->ctl.src.z / 2.0f; \
     }
 #define BM_STAGES \
     if (w->ctl.frame >= 0x2A && b->stage < 1) { b->stage = 1; } \
