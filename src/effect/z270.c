@@ -20,7 +20,7 @@
 /* @text 0x1DAC fn_44_1DAC (size 0x598) */
 #include "effect/lib/ring/fx_motes128e_place_r1.inc" /* @text 0x2344 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r4.inc" /* @text 0x2584 */
-/* @text 0x29AC fn_44_29AC (size 0x3E4) */
+#include "effect/lib/funnel/fx_orbit64b_place_r4.inc" /* @text 0x29AC */
 #include "effect/lib/funnel/fx_orbit64_draw_r5.inc" /* @text 0x2D90 */
 #include "effect/lib/ring/fx_band2b_place_r2.inc" /* @text 0x3148 */
 #include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x32AC */
