@@ -162,17 +162,22 @@ f32 fn_8002D0E4(Vec* a, Vec* b)
     f32 sx = dx * dx;
     f32 sy = dy * dy;
     f32 sz = dz * dz;
+    f32 d = sx + sy;
 
-    return sqrtf(sx + sy + sz);
+    d = sz + d;
+    return sqrtf(d);
 }
 
 void fn_8002D088(Vec* a, Vec* b, Vec* out)
 {
-    f32 dx = (b->x - a->x) / 2.0f;
-    f32 dy = (b->y - a->y) / 2.0f;
-    f32 dz = (b->z - a->z) / 2.0f;
+    f32 dx = b->x - a->x;
+    f32 dy = b->y - a->y;
+    f32 dz = b->z - a->z;
 
-    out->x = a->x + dx;
+    dx /= 2.0f;
+    dy /= 2.0f;
+    dz /= 2.0f;
+    out->x = dx + a->x;
     out->y = a->y + dy;
     out->z = a->z + dz;
 }
@@ -267,9 +272,12 @@ int fn_8002CC8C(Vec* a, Vec* b, s32* n)
         f32 dx = b->x - a->x;
         f32 dy = b->y - a->y;
         f32 dz = b->z - a->z;
-        a->x = a->x + dx / (f32) c;
-        a->y = a->y + dy / (f32) c;
-        a->z = a->z + dz / (f32) c;
+        dx /= (f32) c;
+        dy /= (f32) c;
+        dz /= (f32) c;
+        a->x = a->x + dx;
+        a->y = a->y + dy;
+        a->z = a->z + dz;
         *n = *n - 1;
         return 1;
     }
@@ -2055,11 +2063,11 @@ void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor*
     s.image = fn_8008FC84(group, index, 0);
     s.u0 = 0.0f;
     s.v0 = 0.0f;
-    s.v1 = 1.0f;
     s.u1 = 1.0f;
-    s.color[2] = color->b;
-    s.color[1] = color->g;
+    s.v1 = 1.0f;
     s.color[0] = color->r;
+    s.color[1] = color->g;
+    s.color[2] = color->b;
     s.color[3] = color->a;
     s.x = -320.0f + (f32) (x + 4);
     s.y = -240.0f + (f32) (y + 4);
