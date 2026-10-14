@@ -56,9 +56,11 @@ static void fx_pairs128_place(void* unused, FxPairs128Work* w, FxPairs128Scratch
         }
         m = w->k26F0 * fn_800A99F4(c1);
         m = w->k26EC + m;
+        f = fn_800A99F4(q);
+        f = f * m;
         qq = q;
-        s->size[i] = w->k26E8 + fn_800A99F4(q) * m;
-        for (k = 0; k < 2; k++) {
+        s->size[i] = w->k26E8 + f;
+        for (k = 0; k < 2; k++, qq -= 0xD00) {
             f = (w->k26E4 * (f32)qq) / 16384.0f;
             if (qq < 0) {
                 qq = 0;
@@ -71,7 +73,6 @@ static void fx_pairs128_place(void* unused, FxPairs128Work* w, FxPairs128Scratch
             s->pts[i][k].y = g;
             s->pts[i][k].z = h * fn_800A99F4(c2 + 0x4000);
             PSVECAdd(&w->start[i], &s->pts[i][k], &s->pts[i][k]);
-            qq -= 0xD00;
         }
         if (q < 0x2000) {
             s->alpha[i] = w->amax;
@@ -80,11 +81,11 @@ static void fx_pairs128_place(void* unused, FxPairs128Work* w, FxPairs128Scratch
         }
         if (w->k26D0 != zero) {
             if (w->frame % 2 != 0) {
-                s->alpha[i] = (f32)s->alpha[i] * 0.5f;
+                s->alpha[i] *= 0.5f;
             }
         }
+        c1 += 0x5853;
         c3 += 0x2358;
         c2 += 0x5358;
-        c1 += 0x5853;
     }
 }
