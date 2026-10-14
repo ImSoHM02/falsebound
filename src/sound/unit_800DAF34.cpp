@@ -567,12 +567,12 @@ int fn_800DB9B4(int stereo)
             }
             b->v.pan = fn_800DB99C() == 0 ? 0x40 : snd->pan;
             b->v.span = fn_800DB99C() == 0 ? 0x7F : snd->span;
+            mix.vL = (b->v.mix_vol * (0x80 - b->v.pan) * 4) & 0xFFFC;
             mix.vDeltaL = 0;
+            mix.vR = (b->v.mix_vol * b->v.pan * 4) & 0xFFFC;
             mix.vDeltaR = 0;
             mix.vAuxAL = 0;
-            mix.vL = (b->v.mix_vol * (0x80 - b->v.pan) * 4) & 0xFFFC;
             mix.vDeltaAuxAL = 0;
-            mix.vR = (b->v.mix_vol * b->v.pan * 4) & 0xFFFC;
             mix.vAuxAR = 0;
             mix.vDeltaAuxAR = 0;
             mix.vAuxBL = 0;
