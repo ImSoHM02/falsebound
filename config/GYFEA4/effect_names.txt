@@ -696,3 +696,12 @@ b093 fn_106_424 fx_burst_q_init_p1 burst/fx_burst_q_init_p1.inc
 b093 fn_106_C18 fx_dual256_init_p2 dual256/fx_dual256_init_p2.inc
 b147 fn_144_2BEC fx_dual256_init_p3 dual256/fx_dual256_init_p3.inc
 b147 fn_144_9C0 fx_burst_p_update burst/fx_burst_p_update.inc
+b025 fn_75_3F8 fx_spire_init spire/fx_spire_init.inc
+b025 fn_75_C18 fx_spire_update spire/fx_spire_update.inc
+b025 fn_75_1D58 fx_spire_sprites_draw spire/fx_spire_sprites_draw.inc
+b025 fn_75_1FB0 fx_spire_tip_draw spire/fx_spire_tip_draw.inc
+b025 fn_75_2C3C fx_spire_rings_draw spire/fx_spire_rings_draw.inc
+b025 fn_75_30A8 fx_spire_bolts_place spire/fx_spire_bolts_place.inc
+b025 fn_75_347C fx_spire_bolts_draw spire/fx_spire_bolts_draw.inc
+b026 fn_76_3F8 fx_spire_init_p1 spire/fx_spire_init_p1.inc
+b040 fn_89_3F8 fx_spire_init_p2 spire/fx_spire_init_p2.inc

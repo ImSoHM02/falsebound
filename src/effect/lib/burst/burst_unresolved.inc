@@ -35,14 +35,11 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        ha = fn_800A8684();
-        hb = fn_800A86A4();
-        fn_800ACEB0(ha, 0, BST_ATT_A);
 #ifdef BST_ATT3
-        fn_800ACEB0(ha, 1, BST_ATT_B);
-        fn_800ACEB0(ha, 2, BST_ATT_C);
+        fx_set_target_joints3(BST_ATT_A, BST_ATT_B, BST_ATT_C, 1);
+#else
+        fx_set_target_joints(BST_ATT_A, 1);
 #endif
-        fn_800ACEB0(hb, 0, 1);
         return 0;
     }
     ctl->running = 0;

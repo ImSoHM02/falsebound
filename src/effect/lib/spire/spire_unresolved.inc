@@ -1,0 +1,97 @@
+/*
+ * Parameters of the spire modules (b025 family): SPIRE_INIT and SPIRE_UPD (the module's init and update bodies),
+ * SPIRE_T_S2, SPIRE_T_S3, SPIRE_T_S4, SPIRE_T_S5, SPIRE_T_FADE and SPIRE_T_OVER (the frames at which the stage is
+ * pushed to 2, 3, 4, 5, 0xFFFF and 0x10000), SPIRE_T_END (the frame at which the effect ends). The stage is pushed to 1
+ * and the update starts at frame 10 in every module.
+ */
+/*
+ * The effect function of the spire modules: the controller with the two end points and the spire's work area
+ * (FxSpire, +0x30C). The start runs the init and, when it works, resets the controller and marks the first
+ * attachment point (twice) of the first target mask and the first of the second. Each frame updates the end points,
+ * runs the spire from frame 10 and pushes the stage on at fixed frames; at stage 0x10000 the effect ends.
+ */
+s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
+{
+    FxSpire* w = (FxSpire*)((u8*)ctl + 0x30C);
+    Vec dir;
+    s32 ha;
+    s32 hb;
+    s32 ret;
+
+    if (cmd >= 0) {
+        ret = SPIRE_INIT(ctl, cmd, w);
+        if (ret == 0) {
+            ctl->done = 0;
+            ctl->running = 0;
+            ctl->frame = 0;
+            ctl->t = 0;
+            ctl->scale.x = 1.0f;
+            ctl->scale.y = 1.0f;
+            ctl->scale.z = 1.0f;
+            ctl->rx = 0;
+            ctl->ry = 0;
+            ctl->rz = 0;
+            fx_set_target_joints2(1, 1, 1);
+            return 0;
+        }
+        return ret;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    ha = fn_800A8684();
+    hb = fn_800A86A4();
+    fn_800ACE40(ha, 0, &ctl->src);
+    fn_800ACE40(hb, 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->mid0 = ctl->src;
+        ctl->dst = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    if (ctl->frame >= 0xA && w->stage < 0x10000) {
+        SPIRE_UPD(ctl, cmd, w);
+    }
+    if (ctl->frame >= 0xA && w->stage < 1) {
+        w->stage = 1;
+    }
+    if (ctl->frame >= SPIRE_T_S2 && w->stage < 2) {
+        w->stage = 2;
+    }
+    if (ctl->frame >= SPIRE_T_S3 && w->stage < 3) {
+        w->stage = 3;
+    }
+    if (ctl->frame >= SPIRE_T_S4 && w->stage < 4) {
+        w->stage = 4;
+    }
+    if (ctl->frame >= SPIRE_T_S5 && w->stage < 5) {
+        w->stage = 5;
+    }
+    if (ctl->frame >= SPIRE_T_FADE && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (ctl->frame >= SPIRE_T_OVER && w->stage < 0x10000) {
+        w->stage = 0x10000;
+        ctl->running = 0;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame >= SPIRE_T_END) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
