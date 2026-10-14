@@ -19,9 +19,9 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
     s32 n2;
     s32 tick;
     GameTexBuf* tex;
-    f32 ix;
-    f32 oy;
     f32 ox;
+    f32 oy;
+    f32 ix;
     f32 iy;
     f32 pox;
     f32 pix;
@@ -31,6 +31,7 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
     f32 step;
     f32 a;
     f32 b;
+    f32 ang;
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
@@ -122,23 +123,23 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
             q.q.v[1].uv = t1;
             q.q.v[2].uv = t2;
             q.q.v[3].uv = t3;
-            a = rate * (f32)j;
-            ox = tw->rx * (f32)cos(3.14159274f * (tw->phase + a) / 180.0f);
-            oy = tw->ry * (f32)cos(3.14159274f * (tw->phase + a) / 180.0f);
-            ix = tw->rx * (f32)sin(3.14159274f * (tw->phase + a) / 180.0f);
-            iy = tw->ry * (f32)sin(3.14159274f * (tw->phase + a) / 180.0f);
+            ang = rate * (f32)j;
+            ox = tw->rx * (f32)cos(3.14159274f * (tw->phase + ang) / 180.0f);
+            oy = tw->ry * (f32)cos(3.14159274f * (tw->phase + ang) / 180.0f);
+            ix = tw->rx * (f32)sin(3.14159274f * (tw->phase + ang) / 180.0f);
+            iy = tw->ry * (f32)sin(3.14159274f * (tw->phase + ang) / 180.0f);
             c[0].x = poy * (f32)cos(3.14159274f * tw->twist / 180.0f);
-            c[0].y = piy;
             c[0].z = poy * (f32)sin(3.14159274f * tw->twist / 180.0f);
+            c[0].y = piy;
             c[1].x = pox * (f32)cos(3.14159274f * tw->twist / 180.0f);
-            c[1].y = pix;
             c[1].z = pox * (f32)sin(3.14159274f * tw->twist / 180.0f);
+            c[1].y = pix;
             c[2].x = ox * (f32)cos(3.14159274f * tw->twist / 180.0f);
-            c[2].y = ix;
             c[2].z = ox * (f32)sin(3.14159274f * tw->twist / 180.0f);
+            c[2].y = ix;
             c[3].x = oy * (f32)cos(3.14159274f * tw->twist / 180.0f);
-            c[3].y = iy;
             c[3].z = oy * (f32)sin(3.14159274f * tw->twist / 180.0f);
+            c[3].y = iy;
             if (fn_800A2598(c, mm, &q.q.hdr, depth) != 0) {
                 fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
