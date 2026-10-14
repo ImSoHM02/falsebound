@@ -1204,3 +1204,72 @@ and `.text` order).
   Then the same stand-in/late-init layout (its early run differs: 30, 2.5, 10, 8, 6, ...; late 3.5, 0.8).
 * The late-init layout for the other pool-prefix modules (move the work-area typedefs of the init bodies into headers first).
 * The small register leftovers above (`c_draw`, `b_place`, `c_place`, `a_place`, `cyl_place`, `_unresolved`).
+
+## First linked modules after z310 (2026-10-14, Opus lane)
+
+**Linked (Matching in `configure.py`, REL byte-identical, `.rodata` clean): b059, b080, b081, b138, b167, b168, b169** (with z310: 8 of
+233). Exact effect functions 3,383 -> 3,586 against main after the run-11 merge (fuzzy: 0 dropped). Shared bodies made exact in every
+module that has them: `fx_discs_step` (72 modules), `fx_beams_step` (60), `fx_debris_step` (50), `fx_tails_step` (25), `fx_tails2_step`
+(16), `fx_prisms_step`, `fx_blur_step`, `fx_cones_step`, `fx_halos_step` (b049/z175: pool displacements only), `fx_kites_step` (z168: pool
+displacements only); `_unresolved` exact in b059, b080, b081, b138, b143, b167-b169 and the swirl family b037, b114, b118, b140.
+
+### Entry points in .init
+
+All 233 retail RELs have `_prolog` at 0, `_epilog` at 4 and `_unresolved` next, while the literal pool has the library's literals first
+and `_unresolved`'s last. Compiling the entry points into `.init` gives both: a flipped module has `#pragma section code_type ".init"`
+(under `__MWERKS__`) before the prolog include, and its `config.yml` entry gets `ldscript_template: config/GYFEA4/module_init.lcf`
+(`.text` = `*(.init) *(.text)`). The REL is then byte-identical. **Only in flipped modules:** in an unlinked module the pragma hides the
+entry points from objdiff (fuzzy 0; b143 was reverted for that), and a global pragma dropped 583 functions.
+
+### Writable colour statics
+
+A `const` static's load is moved above the field stores before it; the retail spawn blocks load each colour right after the store
+before it, so the colour statics are writable (`static GXColor c = {...}`) yet in `.rodata`: flipped modules (and b143) carry
+`#pragma section data_type ".rodata" ".rodata"` after the `fxlib.h` include. Not global: `equiv_check` then sees the pool as a writable
+section and flags every non-exact function of the module (one such WARN is left: b143 `fx_loops_step`, code identical up to registers;
+it goes away when that body matches). Without the pragma the statics land in `.data` (b143 `_unresolved` 98.99%, `.data` WARN).
+
+### One-short corner arrays
+
+`fx_loops_step` and `fx_twists_step` declare `Vec c[3]` and write `c[3]`; the fourth corner lands on a dead `Mtx` next to it (the frame
+only fits that way). Kept under `#ifndef TARGET_PC` with a real `Vec c[4]` on PC.
+
+### Levers that made the bodies exact
+
+* Chained assignments (rightmost stored first): corners (`c[1].x = c[2].x = h; c[0].x = c[3].x = -h; ...`, often x, z, y order), colours
+  and alphas (`v1 = v2 = colour_b`), life fields (`life = life_max = 0x22`).
+* A named local declared at the right place: `segs = n * 4 + 1` after `n` (discs), `sc = beam->scale` after the other floats (beams,
+  tails), a quotient temp `f` in kites (`f = size_a / (f32)(life_max - flat); sa = f * (f32)life;`, floats declared `sb, sa, ang, f`).
+* `f32 depth[4]` for the one-float out-parameter; `tag` before `count_m1` in every prim header; kites stores the triangle middle straight
+  into `qa.v[0].pos` x, y, z (no `Vec mid`).
+* uv cells through the inline atlas helpers `fx_cell_uv78`/`fx_cell_uv1c` in `atlas_tbl.inc` (the pool-head zero blocks are their
+  templates); per-vertex function-scope `static const GfxUV a0..a3` instead of tables.
+* A stripped library body included but not called restores a pool: `fx_tails_step` after `fx_beams_step` in b059/b167-b169,
+  `fx_rings_step` after `pool_head_a` in b167-b169.
+* `_unresolved`: the work area as `u8* np` (memset gets the parameter, `np` is reused as the noise cursor, `w = (BxxxWork*)np`), `Vec pt[2]`
+  for the two target positions (the element address is hoisted), delays as loop expressions (`k * 2`, `j * 4`, `j`) instead of counters,
+  `(rand() >> 4) & 0xFF` seeds, loop-variable role searches, `if (...) return 1; return 0;`.
+* All 24 `fx_find_free_*` helpers in `fxlib.h` are `for (; i < n; p++, i++)`.
+* Swirl family start (the "Inline helpers" case): `fx_set_target_joints(va, vb)` in `fxlib.h` keeps both getter results in fresh
+  registers, the second in the dead work pointer's register; no form of locals in `_unresolved` itself gives that (b116/b142 call
+  `fn_800ACEB0` several times on the first target and keep their own locals).
+
+### Left per module
+
+* b143: `fx_loops_step` only (29 register words, `docs/hard-functions.md`).
+* b131: `fx_twists_step` (24 register words) and `_unresolved` (523 of 822 words; the target spills `pp = w->path` to the stack and walks
+  `p = &pp[1]` with a pointer, and computes `mag / n` and `180 / n` right after `PSVECMag`; the `hx` record and the stack layout differ:
+  `d` at sp+0x38 in the target).
+* z098: `fx_twists_step` and `_unresolved` (about 800 words, not started).
+* b166: `fx_loops_step`, `fx_rings_step` (175), `fx_coils_step` (245), `_unresolved` (749).
+* Swirl b037/b114/b118/b140: `_unresolved` exact; left the shared places/draw: `fx_swirl_cyl_place` 1 word (operand order of
+  `(j * 0x18000) / 32 + off`; `off + ...` and a split statement do not move it), `fx_swirl_b_place` 6 and `fx_swirl_c_place` 6 (two GPR
+  roles), `fx_swirl_a_place` 3 (induction update order), `fx_swirl_c_draw` 22. These four modules link as soon as those five bodies match.
+* b180, z162: `fx_beams2_step` (44), `fx_screenglow_step` (46); b180 has two bodies without C.
+
+### Tools (`build/cw/worker_tools/effect_modules/link1/`)
+
+`fsc.py MODULE FUNC [-d|-m]` (compile one module with its build flags and diff one function), `vr.py MODULE FUNC FILE VARFILE
+[--keep=|--apply=]` (text variants; the source file must have LF line endings), `permlines.py`, `hc.py` (declaration hill climb over N
+lines), `modscore.py MODULE`, `rankmods.py [report]`, `fuzzcmp.py OLD NEW` (fuzzy rose/dropped), `prepmod.py MODULE` (adds both pragmas),
+`flip.py MODULE` (config.yml `ldscript_template`), `relexp.py` (REL byte compare), `sync167.py` (b167 -> b168/b169).

@@ -990,6 +990,23 @@ MWCC keeps the source operand order of a comparison against a constant that need
 (`a = i * K`, `j * K1 + k * K2`) is strength-reduced into an induction variable created before the loop's pointer variables (high
 callee-saved register), unlike a hand-written accumulator (`a += K`). `0.0f + x` is folded unless the zero is a variable.
 
+Chained assignments store the rightmost target first: `c[1].x = c[2].x = h;` stores `c[2].x`, then `c[1].x`, and the effect library's
+corner, colour and alpha stores (debris, cones, halos, loops, twists, prisms, blur, tails) only match with the original's chains (corners
+often in x, z, y order). A named local changes colouring order against compiler temporaries: `segs = n * 4 + 1` declared after `n`
+(discs), `sc = beam->scale` declared after the other floats (beams, tails), a quotient temp `f = size / (f32)(max - flat); sa = f * life`
+(kites) each moved a value into the original's register. The address of an array element on the stack (`Vec pt[2]`, `&pt[1]`) is
+computed once and kept in a callee-saved register, which a separate `Vec` local does not do; that is how the modules that fetch two
+target positions show their `Vec pt[2]`.
+
+A `const` static's load can be moved above the stores before it; a writable static's load cannot. The effect modules' spawn blocks load
+their colour tables right after the preceding field stores, so the original's colour statics are writable, yet they sit in `.rodata`
+with the literals: the module sources used `#pragma section data_type ".rodata" ".rodata"` (or an equivalent default section). Every one
+of the 233 retail modules has `_prolog` at offset 0, `_epilog` at 4 and `_unresolved` after them while their literals come last in the
+pool, which is what compiling the entry points into `.init` and linking `.init` in front of `.text` gives (MWCC's default section
+pragma, `config/GYFEA4/module_init.lcf`). Some draw loops declare a corner array one element short (`Vec c[3]` written up to `c[3]`): the
+fourth corner lands on a dead matrix next to it in the frame (`fx_loops_step`, `fx_twists_step`; an original bug, harmless on the
+console, given a real fourth element on PC).
+
 `.bss` order: uninitialised globals come in reverse order of definition (statics: first use, including uses in stripped functions),
 `= 0` scalars first, and `= {0}` arrays go to `.data`.
 
