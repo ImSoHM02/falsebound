@@ -10,8 +10,8 @@ static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
     GfxPrim p2;
     Vec vp2;
     f32 depth;
-    GfxOT* ot;
     s32 i;
+    GfxOT* ot;
     s32 j;
     s32 k;
     s32 blend;
@@ -19,6 +19,10 @@ static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
     f32 sz;
     f32 su;
     f32 sv;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = fn_800A1998();
     p2.flags = 0;
@@ -52,11 +56,15 @@ static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
     for (j = 0; j < ctl->nb; j++) {
         for (k = 0; k < 24; k++) {
             if (w->prog_b[j][k] > 0 && w->prog_b[j][k] < 0x4000) {
-                q.color.r = w->col_b[0];
-                q.color.g = w->col_b[1];
-                q.color.b = w->col_b[2];
-                q.color.a = sc->alpha_b[j][k];
                 a = k * 0x6580 + (k % 5) * 0x6983;
+                cr = w->col_b[0];
+                cg = w->col_b[1];
+                cb = w->col_b[2];
+                ca = sc->alpha_b[j][k];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
                 fn_800A2768(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = sc->size_b[j][k];
@@ -83,10 +91,14 @@ static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
             a = i * 0x6580 + (i % 5) * 0x6983;
             for (k = 0; k < 10; k++) {
                 if (w->prog_c[j][i][k] > 0 && w->prog_c[j][i][k] < 0x4000) {
-                    q.color.r = w->col_c[0];
-                    q.color.g = w->col_c[1];
-                    q.color.b = w->col_c[2];
-                    q.color.a = sc->alpha_c[j][i][k];
+                    cr = w->col_c[0];
+                    cg = w->col_c[1];
+                    cb = w->col_c[2];
+                    ca = sc->alpha_c[j][i][k];
+                    q.color.r = cr;
+                    q.color.g = cg;
+                    q.color.b = cb;
+                    q.color.a = ca;
                     fn_800A2768(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
                     vp2 = vpx.pos;
                     sz = sc->size_c[j][i][k];
