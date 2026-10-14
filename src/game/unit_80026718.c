@@ -1851,7 +1851,7 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
             for (i = 0; i < 3; i++) {
                 req = a->monster[mon].def->trait[i].req_level;
                 if (req != 0 && a->monster[mon].stats.level >= req) {
-                    fn_8002C8CC(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &white, a->monster[mon].id * 3 + i + 0x321);
+                    fn_8002C8CC(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &white, 0x321 + a->monster[mon].id * 3 + i);
                 }
             }
         } else if (page == 1) {
@@ -1890,10 +1890,10 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
             for (i = 0; i < 3; i++) {
                 if (a->monster[mon].stats.skill[i].id != SKILL_NONE) {
                     fn_800ABB84(fn_8002B6D0(a->monster[mon].stats.skill[i].id), (f32) (x + 0x14), (f32) ((y + 0xF2 + i * 0x1C) + 0xC), 24.0f, 24.0f, alpha);
-                    if (fn_8002B6D0(a->monster[mon].stats.skill[i].id) != 0x41 && fn_8002B6D0(a->monster[mon].stats.skill[i].id) != 0x43) {
-                        HUD_TEXT(0, (f32) (x + 0x20), (f32) ((y + 0xF2 + i * 0x1C) + 6), 18.0f, 18.0f, 4.0f, alpha, "\x81\x7C");
+                    if (fn_8002B6D0(a->monster[mon].stats.skill[i].id) == 0x41 || fn_8002B6D0(a->monster[mon].stats.skill[i].id) == 0x43) {
+                        HUD_TEXT(0, (f32) (x + 0x20), (f32) (y + 0xF2 + i * 0x1C + 6), 18.0f, 18.0f, 4.0f, alpha, "%d", a->monster[mon].stats.skill[i].uses);
                     } else {
-                        HUD_TEXT(0, (f32) (x + 0x20), (f32) ((y + 0xF2 + i * 0x1C) + 6), 18.0f, 18.0f, 4.0f, alpha, "%d", a->monster[mon].stats.skill[i].uses);
+                        HUD_TEXT(0, (f32) (x + 0x20), (f32) (y + 0xF2 + i * 0x1C + 6), 18.0f, 18.0f, 4.0f, alpha, "\x81\x7C");
                     }
                     fn_8002C8CC(x + 0x34, y + 0xF2 + i * 0x1C, 9, 24, &white, a->monster[mon].stats.skill[i].id + 0x552);
                 }
