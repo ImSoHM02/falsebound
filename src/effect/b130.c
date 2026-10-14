@@ -26,7 +26,7 @@
 /* @text 0x3B28 fn_132_3B28 (size 0x3CC) */
 #include "effect/lib/funnel/fx_funnel_lattice_r2.inc" /* @text 0x3EF4 */
 #include "effect/lib/funnel/fx_lattice5_draw_r3.inc" /* @text 0x4114 */
-/* @text 0x4440 fn_132_4440 (size 0x84C) */
+#include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x4440 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x5D0) */

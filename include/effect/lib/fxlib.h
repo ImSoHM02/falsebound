@@ -31,6 +31,7 @@
 #include <effect/lib/fxorb64.h>
 #include <effect/lib/fxpath.h>
 #include <effect/lib/fxstreams.h>
+#include <effect/lib/fxflare.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>

@@ -9,8 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x694 fn_94_694 (size 0x860) */
-/* @text 0xEF4 fn_94_EF4 (size 0x1E4) */
+#include "effect/lib/streams/fx_streams_init_p2.inc" /* @text 0x694 */
+#include "effect/lib/flare/fx_flare_init.inc" /* @text 0xEF4 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10D8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1274 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x14D4 */
@@ -29,7 +29,7 @@
 #include "effect/lib/trail/fx_streams80_draw.inc" /* @text 0x4D9C */
 #include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x513C */
 #include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x53DC */
-/* @text 0x5800 fn_94_5800 (size 0x84C) */
+#include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x5800 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x664) */

@@ -602,3 +602,6 @@ b100 fn_110_ED0 fx_streams_update streams/fx_streams_update.inc
 b100 fn_110_2C04 fx_streams32_place streams/fx_streams32_place.inc
 b100 fn_110_302C fx_streams32_draw streams/fx_streams32_draw.inc
 b100 fn_110_3FB8 fx_streams80_place streams/fx_streams80_place.inc
+b048 fn_94_694 fx_streams_init_p2 streams/fx_streams_init_p2.inc
+b048 fn_94_EF4 fx_flare_init flare/fx_flare_init.inc
+b048 fn_94_5800 fx_flare_draw flare/fx_flare_draw.inc

@@ -24,7 +24,7 @@
 #include "effect/lib/funnel/fx_orbit64_draw_r2.inc" /* @text 0x3320 */
 #include "effect/lib/ring/fx_band2b_place.inc" /* @text 0x36DC */
 #include "effect/lib/ring/fx_disc_draw_r1.inc" /* @text 0x382C */
-/* @text 0x3BB0 fn_147_3BB0 (size 0x84C) */
+#include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x3BB0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x678) */
