@@ -2526,7 +2526,6 @@ void fn_800C4BF4(int alpha)
 void fn_800C49FC(int alpha)
 {
     CardMenu* m = &lbl_801BFC00;
-    int y;
     int i;
     int v;
     int thumb;
@@ -2534,17 +2533,14 @@ void fn_800C49FC(int alpha)
     u32 color;
     GXColor col;
 
-
     fn_800ACB0C(1, 16.0f, 16.0f, 280.0f, 448.0f, alpha);
-    y = 0x1D;
     for (i = 0; i < 15; i++) {
         v = fn_800A7000(m->unk144E + i);
-        color = (u8) alpha | 0x80808000;
+        color = (alpha & 0xFF) | 0x80808000;
         if (!(m->skill_seen[v / 8] & (1 << (v % 8)))) {
-            color = (u8) alpha | 0x20202000;
+            color = (alpha & 0xFF) | 0x20202000;
         }
-        fn_800C3EFC(v, 0x1D, y, 0x18, 0x18, color, 1);
-        y += 0x1B;
+        fn_800C3EFC(v, 0x1D, 0x1D + i * 0x1B, 0x18, 0x18, color, 1);
     }
     if (MAX(fn_800A6F54() - 15, 0) != 0) {
         frac = (f32) m->unk144E / (f32) MAX(fn_800A6F54() - 15, 0);
@@ -2558,7 +2554,7 @@ void fn_800C49FC(int alpha)
         col = tmp;
     }
     thumb = (int) (222.0f * frac);
-    fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, (u8) alpha | 0x808000);
+    fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, (alpha & 0xFF) | 0x808000);
     fn_800ACAE4(2, &col, (f32) (thumb + 0x1D), 440.0f, 32.0f, -1.0f);
     fn_800ACB0C(2, 29.0f, 440.0f, 254.0f, -1.0f, alpha);
 }
