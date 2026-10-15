@@ -27,7 +27,7 @@
 #include "effect/lib/funnel/fx_fnhelix_draw_n5.inc" /* @text 0x4338 */
 #include "effect/lib/funnel/fx_funnel_lattice_r1.inc" /* @text 0x4704 */
 #include "effect/lib/funnel/fx_lattice5_draw_r1.inc" /* @text 0x4924 */
-/* @text 0x4C50 fn_53_4C50 (size 0x70C) */
+#include "effect/lib/funnel/fx_fn_update2_r1.inc" /* @text 0x4C50 */
 #include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x535C */
 #include "effect/lib/funnel/fx_fnscreen_draw_r1.inc" /* @text 0x5684 */
 #include "effect/lib/funnel/fx_funnel_orbs40_r1.inc" /* @text 0x59EC */
