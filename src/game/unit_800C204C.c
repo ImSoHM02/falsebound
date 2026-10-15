@@ -2227,32 +2227,32 @@ void fn_800C551C(u8 alpha, u8 gray)
     s32 name;
     s32 desc;
     GXColor col;
+    u32 dim_color;
     u32 base;
     u32 sel_color;
-    u32 dim_color;
     u32 color2;
-    u32 c;
-    int bit;
     int i;
+    int bit;
+    u32 c;
     int x;
     int y;
     int w;
     int h;
     int sel;
 
+    base = (gray << 24) | (gray << 16) | (gray << 8) | alpha;
     name = -1;
     desc = -1;
-    base = (gray << 24) | (gray << 16) | (gray << 8) | alpha;
+    sel_color = alpha | 0x80808000;
+    color2 = alpha | 0x808000;
+    dim_color = alpha | 0x40404000;
     for (i = 0; i < 10; i++) {
-        c = base;
         bit = 1 << i;
-        if (m->cur == i) {
-            c = alpha | 0x80808000;
-        }
+        c = m->cur == i ? sel_color : base;
         x = (i / 5) * 0x48 + 0x130;
         y = (i % 5) * 0x38 + 0xB8;
         if (!(m->unk1432 & bit)) {
-            c = alpha | 0x40404000;
+            c = dim_color;
         }
         fn_800C36D8(i, x, y, 0x48, 0x38, c);
         if (m->unk1436 & bit) {
@@ -2278,9 +2278,7 @@ void fn_800C551C(u8 alpha, u8 gray)
         }
         fn_800293D0(&slot, 0x10, 0x10, sel, m->unk1443, alpha);
         if (m->unit_view) {
-            /* x64: ArmySlotMonster holds pointers, so the stride and the offset of monster[] are not the GameCube's 0x24 and 0x10 */
-            fn_800C21E0((ArmySlotMonster*) ((u8*) &slot + (sel * sizeof(ArmySlotMonster) + GAME_OFFSETOF(ArmySlot, monster))), m->unk1443,
-                        m->unk144C, &name, &desc);
+            fn_800C21E0(&slot.monster[sel], m->unk1443, m->unk144C, &name, &desc);
             if (name >= 0 && desc >= 0 && m->mode[0] == 2) {
                 int t = m->unk144D + 0x10;
 
@@ -2316,7 +2314,6 @@ void fn_800C551C(u8 alpha, u8 gray)
             h = 0x20;
             y = m->unk144C * 0x1C + 0xFE;
         }
-        color2 = alpha | 0x808000;
         fn_800AA404(0, m->rect[0].x + 2, m->rect[0].y + 2, m->rect[0].w - 4, m->rect[0].h - 4, x + 2, y + 2, w - 4, h - 4,
                     color2);
         m->rect[0].x = x;
