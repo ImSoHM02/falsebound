@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x398 fn_60_398 (size 0x514) */
+#include "effect/lib/scr9/fx_scr9_init.inc" /* @text 0x398 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x8AC */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA48 */
 #include "effect/lib/scr9/fx_scr9_step.inc" /* @text 0xDC4 */

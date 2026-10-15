@@ -38,8 +38,8 @@ static void fx_scr9_draw(void* unused, FxScr9Work* w, FxScr9Scratch* s)
     qb.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     qb.q.hdr.next = NULL;
     fn_8009FAD4(&qb.q.hdr, 1);
-    fx_quad_texture(&qa.q, w->tex, 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fx_quad_texture(&qb.q, w->tex, 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&qa.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&qb.q, w->tex[1], 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     fn_8009FB34(&qa.q.hdr, 0x40000);
     fn_8009FB34(&qb.q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
