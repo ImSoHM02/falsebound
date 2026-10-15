@@ -847,6 +847,29 @@ MRG archives have no header or table of contents; the game knows the layout. `MO
 a fixed stride (`0x80000`, `0x1240`, `0x8000`). The scenery, `SCENE`, `SYSTEM`, `EVENT` and `EFFECT` archives are cut by offset
 tables in `main.dol`'s `.data`. `SECTL.MRG` is 248 slots of 0x100 bytes.
 
+Layout of the retail image (found 2026-10-15): `main.dol` at 0x1E000, the FST at 0x1AA200 (0x1130 bytes, also its maximum size). The files
+are packed at the **end** of the disc in FST order, 4-byte aligned with no gaps beyond alignment (the last ends 16 bytes before the end
+of the image); between the FST and the first file (`effect/B_MODULE.MRG` at 0x342F72F0) about 870 MB hold filler, not data. 165 of
+the 187 `MONSTER.MRG` records are zero after the archive; the other 22 carry a `0x30` byte every 1 KB there (filler of the packing
+tool; the loader clamps the read to the archive's size word and never looks past it).
+
+### 5.1.1 The monster model archives
+
+What the archives look like inside (2026-10-15, from writing them back): cutting an archive at every pointer target and public symbol
+and writing the pieces back in order with a relocation table rebuilt in ascending offset order and a string table of the public names
+(`scene_data`) reproduces all 601 model archives of the disc (187 monsters, 24 scenes, 390 scenery pieces) byte for byte, so the
+original tool wrote the tables that way. In arena 8 piece 3 (the shape-animated forest) pointers lead into the middle of a PObj's vertex descriptor list, so such a list is not always one separate object. Monster geometry: positions, normals and UVs are `GX_F32` arrays indexed by 16 bits, and one set of arrays is
+shared by every PObj of the model (Blue-Eyes: one position, one normal and one UV array for 41 PObjs; `TEX0` and `TEX2` of a material
+read the same UV array). Display lists use quads (`0x80`) and triangle strips (`0x98`) with vertex format 0. Skinned monsters keep all
+their DObjs on the skeleton root (`JOBJ_SKELETON_ROOT`; Blue-Eyes' joint 2, flags `0x00050186`, its ancestors `JOBJ_ROOT_OPA` only) as
+envelope PObjs of up to ten envelopes; a vertex's `TEX0MTXIDX` is `30 + PNMTXIDX` (`GX_TEXMTX0 + 3 * slot`, the matrix
+`SetupEnvelopeModelMtx` loads for normal-projection texture layers). PObj flags are `0xA002` for envelope PObjs culled at the back: bits
+0 and 1 copy the cull bits 14 and 15 (`fn_80095318` restores the cull flags from them after a PObj mask was applied). Rigid monsters
+(Robotic Knight: 46 joints, 55 DObjs) have no skeleton root and hang each piece on its joint. Textures can share texel data between
+image descriptors (the title Obelisk, 0xB8: one 768x384 texel block behind seven descriptors), and non-power-of-two sizes occur on
+clamped layers. The game can hide parts of a model with a 256-bit mask over its PObjs in visiting order (`fn_80095398`, masks from
+battle placements in `effect.c`, event scripts and `unit_8009C110.c`), so PObj order is part of a model's contract with the game.
+
 ### 5.2 HSD archives and TPL textures
 
 HSD archives are described in 2.2. A TPL starts with the magic `0x0020AF30`. It has a `TplPalette` (12 bytes: magic, count,
