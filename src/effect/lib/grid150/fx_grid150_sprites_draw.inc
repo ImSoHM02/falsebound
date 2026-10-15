@@ -9,15 +9,14 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
     FxQuad1C q;
     f32 sn;
     FxQuad1C q2;
-    FxProjSlot tmpx;
-    GfxPrim dead;
+    FxPrim1 dead; /* the projected points go into its vertex */
     s32 i;
     Vec c;
     f32 zr;
-    GfxOT* ot;
     f32 sz;
     f32 cs;
     s32 t;
+    GfxOT* ot;
     s32 seed;
     u8 cr;
     u8 cg;
@@ -27,6 +26,13 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
     f32 cs2;
 
     ot = fn_800A1998();
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -63,13 +69,6 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
     fn_8009FA6C(&q2.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     fn_8009FB34(&q2.hdr, 0x40000);
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
     for (i = 0; i < 64; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             seed = i * 0x6580;
@@ -82,8 +81,8 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
-            c = tmpx.pos;
+            fn_800A2768(&s->pts[i], host->view, &dead.pos, &zr);
+            c = dead.pos;
             sz = s->size[i];
             sn = sz * fn_800A99F4(t - 0x2000);
             cs = sz * fn_800A99F4(t + 0x2000);
@@ -109,7 +108,7 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                c = tmpx.pos;
+                c = dead.pos;
                 sz = s->size[i];
                 sn2 = sz * fn_800A99F4(t - 0x2000);
                 cs2 = sz * fn_800A99F4(t + 0x2000);
