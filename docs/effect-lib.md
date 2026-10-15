@@ -1955,3 +1955,36 @@ back), `gen_upd1.py`, `gen_mbdraw.py`, `gen_m8draw.py` (transform a donor `.inc`
 b031: 74C (init, 65/231), C94 (update, 149/250), 18C4 (place_bc, 175/196), 1D08 (draw_bc, 329/394), 1410 (`fx_path3_draw_a` copy: types only, same size, needs a work-area struct with the head cut by 0x78/0x90 bytes),
 U; b110: all seven are the burst family's part P with 128 motes and a combined work area (init 638 sets P and the second part together); the triple b078/b106/b164 and the pair b132/b129
 share their missing bodies (one set of hand-written bodies completes several modules), as do b124/b115/b126 (duet) with 9 fresh bodies each.
+
+## Small fixes: `.rodata` of seven complete modules identical (2026-10-16)
+
+`.rodata` of **b002, b009, b079, b117, b136, b141 and b150** is now identical to the original (`data_check --modules` clean, word diff
+equal); fuzzy 40 rose in these modules (16 to 100%), 0 dropped; `equiv_check` WARNs unchanged at 109. None links yet: each still has
+non-exact functions (b002 16, b009/b079 5 each, b117 3, b136 7, b141 7, b150 6). Every fix follows the known pool rules:
+
+* **The module's own inits are compiled after `_unresolved`** (their new literals end the pool); the first literals after the pool prefix
+  belong to a library start state. Moved after `_unresolved` (with a prototype before it): b002 `fx_fn_init2_r1`/`fx_fn_init2b_r1`
+  (`fn2_unresolved.inc` declares them with `struct` tags), b079 `fx_scr9_init_p1`, b117 `fx_swirl_init_p4`, b136 `fx_motes256_init_p3`
+  (its work type is now in `init/fx_motes256_work.inc`, guarded), b141 `fx_dp1b_init`, b150 `fx_grid_init_p8` and `fx_dp1b_init_p1`.
+  Where the module's own init equals the library default (b002 `fx_fn_init1_r1`, b009 `fx_scr9_init`, b136 `fx_grid_init_p7`, b141
+  `fx_dp1_init`), the init stays at the top: the pool is the same either way (the `.text` order is the link lane's business; b117's
+  `fx_swirl2_init_p1` sits in `.init` at 0xA80 but its literals come before `_unresolved`'s, as in b118).
+* **Real library bodies included but not called:** b079 includes `fx_scr9_init.inc` (b009's start, 40/35) at the top, b150 includes
+  `grid128/fx_grid_init_p7.inc` (b136's start: 16, 2, 48, 32, 10, 12, 4; b150's own `fx_grid_init_p8` has 8 where the pool has 2).
+* **New stand-ins** (rows in `hard-functions.md`): `funnel/fx_fn_dead_b.inc` (1.05, 24, 16, 40, 60, 1.3, 0.7, 32, 8, 48 after
+  `fx_funnel_mesh_r1`; the same store order also explains b000/b172/b173's run 1.05, 16, 40, ..., so the funnel lane can include it there),
+  `swirl/fx_swirl4_init_dead.inc` (b117: the swirl run with the extra float's 8 early), `init/fx_motes256_init_dead.inc` (b136: 24, 20 before
+  the cloud's step), `dpath1/fx_dp1b_init_dead.inc` (b141/b150: 24, 0.8, 128, 64, 8, 3 before `fx_dp1b_step`).
+* **b009/b079:** the 0x1C block is the three unused initialised locals (`col`, `pos`, `up`) at the top of `_unresolved`
+  (`scr9/scr9_unresolved.inc`), as in the pool-prefix family. The other difference (240 and 1/32 before 10 and -320) was
+  `fx_scr9_place`: `(480.0f * (f32)i) / 32.0f` and `(640.0f * (f32)j) / 2.0f` instead of `* 0.03125f` / `* 0.5f` give the original's
+  literal order and 11 fewer differing words (47 -> 36). A multiply by a reciprocal constant written as such enters the pool where the
+  hoisted loop-invariant expression lands; the division form enters it in source order.
+* **b002's 4 extra bytes** (0x104 against 0x100): our pool had the init run first, which moved the zero padding word before the 8-byte
+  `0x4330` double; with the inits after `_unresolved` and the stand-in the pool is identical. b000, b172 and b173 show the same +4
+  (`data_check` SIZE); the stand-in and the init move should fix them too (not touched: another lane owns `fx_fn_update`).
+* `effect.c` (main.dol): its two swapped literal pairs came from the argument order of the number helpers; `BATTLE_NUM_C`/`_A` (float-first
+  console prototypes, the real order under `TARGET_PC`, like `HUD_TEXT`) make its `.rodata` identical.
+* Tools in `build/cw/worker_tools/small_fixes/`: `rodiff2.py` (word diff of one section of two objects), `vro.py` (variant runner that also
+  reports whether the module's `.rodata` is identical), `secsizes.py` (raw section sizes), `fuzzcmp.py` (per-function fuzzy changes between two
+  reports), `floatfirst.py` (call-argument reorderer).

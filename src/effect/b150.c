@@ -9,13 +9,13 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/grid150/fx_grid_init_p8.inc" /* @text 0x3CC */
-#include "effect/lib/dpath1/fx_dp1b_init_p1.inc" /* @text 0x984 */
+#include "effect/lib/grid128/fx_grid_init_p7.inc" /* not called: the grid library start state (b136's), stripped by the linker; its literals stay */
 #include "effect/lib/grid150/fx_grid150_step.inc" /* @text 0xD04 */
 #include "effect/lib/grid150/fx_grid150_motes_place.inc" /* @text 0x1450 */
 #include "effect/lib/grid150/fx_grid150_sprites_draw.inc" /* @text 0x17E8 */
 #include "effect/lib/grid/fx_grid24_place_r3.inc" /* @text 0x1CA8 */
 #include "effect/lib/grid/fx_grid24_draw_r2.inc" /* @text 0x213C */
+#include "effect/lib/dpath1/fx_dp1b_init_dead.inc"
 #include "effect/lib/dpath1/fx_dp1b_step.inc" /* @text 0x25F4 */
 #include "effect/lib/dpath1/fx_dp1b_place.inc" /* @text 0x2864 */
 #include "effect/lib/orb/fx_orbs256_draw_r1.inc" /* @text 0x2A50 */
@@ -23,6 +23,10 @@
 #include "effect/lib/orb/fx_orbs_draw_a_r3.inc" /* @text 0x2F94 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+
+/* The module's own inits are defined after _unresolved (their new literals 20 and 5 end the pool). */
+static s32 fx_grid_init_p8(FxWaveCtl* ctl, s32 unused, FxGB150Work* w);
+static s32 fx_dp1b_init_p1(FxWaveCtl* ctl, s32 unused, FxDP1bWork* w);
 
 /*
  * The effect function of b150: the controller with the two end points, b150's grid effect (FxGB150Work, 0x1420 bytes at
@@ -118,3 +122,7 @@ s32 _unresolved(FxB150Work* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/grid150/fx_grid_init_p8.inc" /* @text 0x3CC */
+
+#include "effect/lib/dpath1/fx_dp1b_init_p1.inc" /* @text 0x984 */

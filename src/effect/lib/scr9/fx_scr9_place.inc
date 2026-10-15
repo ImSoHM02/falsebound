@@ -54,8 +54,8 @@ static void fx_scr9_place(void* unused, FxScr9Work* w, FxScr9Scratch* s)
                 b.y = 10.0f * fn_800A99F4(v2);
                 b.z = 0.0f;
             }
-            s->p0[j][i].x = -320.0f + (640.0f * (f32)j) * 0.5f;
-            s->p0[j][i].y = 240.0f - (480.0f * (f32)i) * 0.03125f;
+            s->p0[j][i].x = -320.0f + (640.0f * (f32)j) / 2.0f;
+            s->p0[j][i].y = 240.0f - (480.0f * (f32)i) / 32.0f;
             s->p0[j][i].z = -633.0f;
             PSVECAdd(&a, &s->p0[j][i], &s->p1[j][i]);
             PSVECAdd(&b, &s->p0[j][i], &s->p2[j][i]);

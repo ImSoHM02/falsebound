@@ -147,8 +147,11 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...);
 int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
 void fn_800AC26C(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
 void fn_800AC2A4(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
+/* A unit that calls these through a float-first console prototype (effect.c) defines UNIT_800A9AB8_TEXT_FLOAT_FIRST and declares them itself. */
+#ifndef UNIT_800A9AB8_TEXT_FLOAT_FIRST
 int fn_800AC2F0(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
 int fn_800AC410(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
+#endif
 
 /* 0x800AC534: palette entries 0, 14 and 15 of the font image `flags & 0x7FFF`; returns the palette format or -1. */
 int fn_800AC534(int flags, u16* c0, u16* c14, u16* c15);

@@ -9,8 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_fn_init2_r1.inc" /* @text 0x4FC */
-#include "effect/lib/funnel/fx_fn_init2b_r1.inc" /* @text 0xDB0 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x15C4 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1760 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x19F4 */
@@ -20,6 +18,7 @@
 #include "effect/lib/funnel/fx_funnel_rings2_r1.inc" /* @text 0x2D4C */
 #include "effect/lib/funnel/fx_fnfl_rings_draw_r1.inc" /* @text 0x2F78 */
 #include "effect/lib/funnel/fx_funnel_mesh_r1.inc" /* @text 0x3408 */
+#include "effect/lib/funnel/fx_fn_dead_b.inc"
 #include "effect/lib/funnel/fx_fnband_draw_n3.inc" /* @text 0x35D4 */
 #include "effect/lib/funnel/fx_funnel_line_r1.inc" /* @text 0x3B64 */
 #include "effect/lib/funnel/fx_fnline_draw_n4.inc" /* @text 0x3DBC */
@@ -41,3 +40,5 @@
 /* @text 0x30 _unresolved (size 0x4CC) */
 
 #include "effect/lib/funnel/fn2_unresolved.inc"
+#include "effect/lib/funnel/fx_fn_init2_r1.inc" /* @text 0x4FC */
+#include "effect/lib/funnel/fx_fn_init2b_r1.inc" /* @text 0xDB0 */

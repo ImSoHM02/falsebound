@@ -6,6 +6,12 @@
  * their stage is below 0x10000). The stage steps come at frames 0x14, 0x1E, 0x31, 0x37 (second init), 0x8C,
  * 0x96, 0xA0, 0xAA; the effect closes at 0xAF and ends after 0xC8 frames.
  */
+/* The module's own inits are defined after _unresolved (their new literals end the pool). */
+struct FxFnInit2Work_fxfninit2r1;
+struct FxFnInit2Work_fxfninit2br1;
+static s32 fx_fn_init2_r1(void* unused0, s32 unused1, struct FxFnInit2Work_fxfninit2r1* w);
+static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, struct FxFnInit2Work_fxfninit2br1* w);
+
 typedef struct FxFn2MainWork {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
@@ -39,7 +45,7 @@ s32 _unresolved(FxFn2MainWork* w, s32 cmd)
         fx_set_target_joints3(0x30, 0x38, 0x42, 1);
         ret = fx_fn_init1_r1(&w->ctl, cmd, (FxFnInit1Work_fxfninit1r1*)t1);
         if (ret == 0) {
-            return fx_fn_init2_r1(&w->ctl, cmd, (FxFnInit2Work_fxfninit2r1*)t2);
+            return fx_fn_init2_r1(&w->ctl, cmd, (struct FxFnInit2Work_fxfninit2r1*)t2);
         }
         return ret;
     }
@@ -86,7 +92,7 @@ s32 _unresolved(FxFn2MainWork* w, s32 cmd)
         t1->stage = 4;
     }
     if (w->ctl.frame >= 0x37 && t2->stage < 2) {
-        fx_fn_init2b_r1(&w->ctl, cmd, (FxFnInit2Work_fxfninit2br1*)t2);
+        fx_fn_init2b_r1(&w->ctl, cmd, (struct FxFnInit2Work_fxfninit2br1*)t2);
         t2->stage = 2;
     }
     if (w->ctl.frame >= 0x8C && t1->stage < 0xFFFD) {

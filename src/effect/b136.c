@@ -10,12 +10,12 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/grid128/fx_grid_init_p7.inc" /* @text 0x358 */
-#include "effect/lib/init/fx_motes256_init_p3.inc" /* @text 0x914 */
 #include "effect/lib/grid128/fx_grid_step_n1.inc" /* @text 0xB34 */
 #include "effect/lib/grid128/fx_motes128n_place.inc" /* @text 0x10B4 */
 #include "effect/lib/grid128/fx_sprites128_draw.inc" /* @text 0x145C */
 #include "effect/lib/grid/fx_grid24_place_r2.inc" /* @text 0x181C */
 #include "effect/lib/grid128/fx_grid24_draw_n1.inc" /* @text 0x1CB0 */
+#include "effect/lib/init/fx_motes256_init_dead.inc"
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x21A0 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2788 */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2A14 */
@@ -27,6 +27,10 @@
  * the start, the grid joins them at frame 0x41; both are told to stop later (frames 0x19 and 0x6E). The effect is
  * over when the grid is.
  */
+/* The module's own cloud init is defined after _unresolved (its new literal 30 ends the pool). */
+#include "effect/lib/init/fx_motes256_work.inc"
+static s32 fx_motes256_init_p3(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w);
+
 typedef struct FxG128Work {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
@@ -106,3 +110,5 @@ s32 _unresolved(FxG128Work* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/init/fx_motes256_init_p3.inc" /* @text 0x914 */

@@ -1205,6 +1205,16 @@ bodies follow the same rule for `fmuls` (`f = sin(q); f = f * k;`), and their co
 ang = ang / 32 + off;`, and a counter that steps with a loop written in the loop header (`for (k = 0; k < 48; k++, a2 += K)`),
 which decides the order of the induction updates at the loop end.
 
+The two forms also place literals differently: inside a loop, `240.0f - (480.0f * (f32)i) * 0.03125f` puts the new constants 240 and
+1/32 of that row expression ahead of earlier literals of the loop body (where the hoisted loop-invariant row expression lands), while `/ 32.0f` keeps them in
+source order, as the original's pool has them (`fx_scr9_place`, b009/b079). Argument order shows in the pool too: the battle unit's
+number helpers `fn_800AC2F0`/`fn_800AC410` take colour or alpha and the format before the floats, but the original's calls created
+the float literals first (4.0 before `"%2d"`, 6.0 before `"/%4d"`), so the callers saw a float-first prototype, like the HUD panels of
+region A (`effect.c` `BATTLE_NUM_C/_A`, `unit_80026718.c` `HUD_TEXT`). Effect modules: every complete module checked so far (b002, b009,
+b079, b117, b136, b141, b150) compiles its own init bodies after `_unresolved`, and the run of literals right after the pool prefix
+belongs to a library start state with the family's default values, compiled first and stripped by the linker when the module's
+own init has other values.
+
 An array of locals is addressed differently from separate locals: `&pt[1]` and `&pt[2]` of a `Vec pt[3]` are CSE'd expressions
 that MWCC keeps in callee-saved registers across calls, while `&pt[0]` and a plain local's address are rematerialised (`addi rX,
 r1, K`) at each use. The effect modules' three-joint averages are such arrays. A local helper that is inlined keeps its own
