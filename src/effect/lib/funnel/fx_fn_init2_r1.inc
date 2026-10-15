@@ -220,9 +220,9 @@ static s32 fx_fn_init2_r1(void* unused0, s32 unused1, FxFnInit2Work_fxfninit2r1*
     w->cc38[1] = 0x68;
     w->cc38[2] = 0x80;
     w->cc38[3] = 0x10;
-    w->cc38[4] = 4;
-    w->cc38[5] = 4;
-    w->cc38[6] = 4;
+    w->cc38[4] = 0x10;
+    w->cc38[5] = 0x10;
+    w->cc38[6] = 0x10;
     w->cc38[7] = 0x80;
     w->kc1c = 0x580;
     w->kc20 = 0x152;
