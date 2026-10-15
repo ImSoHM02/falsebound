@@ -2175,6 +2175,7 @@ void fn_800C5910(u8 alpha)
     int y;
     int x2;
 
+    color = alpha | 0x80808000;
     t1.a = alpha;
     t2.a = alpha;
     c1 = t1;
@@ -2182,10 +2183,9 @@ void fn_800C5910(u8 alpha)
     n = fn_800911B8(0x100, buf, 0x67);
     sx = 24.0f;
     spacing = 0.0f;
-    color = alpha | 0x80808000;
     fn_800ACB0C(1, 16.0f, 16.0f, 608.0f, 448.0f, alpha);
     w = (f32) n * sx + spacing;
-    fn_80091894(&c2, n, buf, 320.0f - w * 0.5f, 24.0f);
+    fn_80091894(&c2, n, buf, 320.0f - w / 2.0f, 24.0f);
     fn_800C29E0(0xC, 0x1A, 0x34, 0x266, 0x34, color);
     y = 0x38;
     for (i = 0; i < RANK_ENTRIES; i++) {
@@ -2196,9 +2196,11 @@ void fn_800C5910(u8 alpha)
             fn_800AC26C(0, &c1, n, cells, (f32) (0x76 - n * 10), (f32) (0x74 + i * 0x50), 16.0f, 16.0f, 6.0f);
             x2 = 0x80;
             for (j = 0; j < ARMY_MONSTERS; j++) {
-                if (e->monster[lbl_8017AA38[j]].id < ROSTER_COUNT) {
-                    fn_800C323C(e->monster[lbl_8017AA38[j]].id, x2, y, 0x50, 0x50, color);
-                    n = fn_800ABBC4(0, 0x100, cells, "%d", e->monster[lbl_8017AA38[j]].level);
+                RankMonster* em = &e->monster[lbl_8017AA38[j]];
+
+                if (em->id < ROSTER_COUNT) {
+                    fn_800C323C(em->id, x2, y, 0x50, 0x50, color);
+                    n = fn_800ABBC4(0, 0x100, cells, "%d", em->level);
                     fn_800AC26C(0, &c1, n, cells, (f32) ((j + 1) * 0x50 + 0x76 - n * 10), (f32) ((i + 1) * 0x50 + 0x24), 16.0f,
                                 16.0f, 6.0f);
                 } else {
