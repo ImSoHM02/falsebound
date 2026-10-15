@@ -13,6 +13,7 @@
 
 #include <dolphin/types.h>
 
+struct FxOrbView;
 struct FxBand2dWork;
 struct FxBand2dScratch;
 struct FxRings3Work;

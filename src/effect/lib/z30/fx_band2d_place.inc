@@ -1,6 +1,6 @@
 /*
  * The two-row 17-point band that follows the effect's target (z030 family): the centre moves from the previous
- * centre towards the target by the progress, row 0 and row 1 have their own radius, a flag doubles the radius.
+ * centre towards the target by the progress, row 0 and row 1 have their own radius, a flag quadruples the radius.
  */
 typedef struct FxBand2dWork {
     /* 0x000 */ u8 pad0[0x38];
@@ -69,7 +69,7 @@ static void fx_band2d_place(FxWaveCtl* ctl, FxBand2dWork* w, FxBand2dScratch* s)
             f = amp * ((w->r1 * (f32)u) / 16384.0f);
         }
         if (w->mode == 1) {
-            f *= 2.0f;
+            f *= 4.0f;
         }
         for (k = 0; k <= 16; k++) {
             v = off + (k * 0x10000) / 16;
