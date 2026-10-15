@@ -10,6 +10,7 @@ static s32 fx_fn_init2b(void* unused0, s32 unused1, FxFnInit2Work* w)
     s32 ang;
     f32 r;
     f32 zero;
+    s32 ret; /* never set: fx_fn_init2 without its texture loads; the original returns whatever r30 holds (the caller ignores it) */
 
     w->k38 = 0;
     w->k3c = 0;
@@ -186,5 +187,8 @@ static s32 fx_fn_init2b(void* unused0, s32 unused1, FxFnInit2Work* w)
     w->c15d4[0] = 0xFF;
     w->c15d4[1] = 0x20;
     w->c15d4[2] = 0;
-    return 0;
+#ifdef TARGET_PC
+    ret = 0;
+#endif
+    return ret;
 }
