@@ -2042,3 +2042,105 @@ block-scope and statement-order searches done). Permuter candidates. b002's `_r*
 Tools: `build/cw/worker_tools/fn_update/` (`pv.py`: parallel variant scorer and line hill climb through an overlay include directory, about 8
 compiles/s at `-j 15`; `stk.py` stack-offset map; `stconst.py` constant-store compare; `rochk.py` `.rodata` + scores; `move_inits.py`,
 `move_init1.py`, `try_orders.py`; the `v_*.py` variant files).
+
+## Near links lane (2026-10-16, Opus): b117, b141, b150 linked
+
+**Linked: b117, b141, b150** (REL byte-identical, `data_check --modules` clean; 20 of 233 with z310, b037, b043, b059, b080, b081,
+b114, b116, b118, b138, b140, b142, b167-b169, z276, z278). Fuzzy 114 rose (56 to 100%), 0 dropped; `equiv_check` WARNs 109
+(unchanged); the `.rodata`/`.data` of every other module whose shared bodies changed compile byte-identical before and after
+(`near_links/rocmp.py`). Each link: `#pragma section code_type ".init"` before the prolog include (no data pragma needed), the module
+inits declared after it and defined after `_unresolved`, `effect_matching`, `ldscript_template`.
+
+* **b117**: `fx_swirl2_init_p1` (its own start state, rate 0x300) moves after `fx_swirl_init_p4` into `.init`; b118's library start
+  `fx_swirl2_init.inc` (rate 0x200, same literals) is included unused at the old place for its 3.0/128.0 (the mirror image of b118).
+  `_unresolved`: `Vec dir; Vec sum;` (reverse declaration order puts `sum` at sp+8). `fx_swirl_cyl_place_n1`: the progress angle
+  `p = (t << 14) / 16384;` in a local before the loop, `ang = j * 0x18000;` after `q`, then `fn_800A99F4(ang / 16 + off)` (the split
+  form again gives the quotient first in the `add`), the flare term `w->kx * (1.0f - cos(q))` inline. `fx_swirl_b_place_n1`:
+  `q = (p << 14) / 16384;` as a local after `y`, and **`fx_fabs` for both glow terms** (`__fabs` gave the right GPRs but coloured the
+  hoisted 16384/double/y/1.0 in another order; the inline wrapper's own temporary fixed all four). **Real fix:** `fx_swirl_cyl_draw_r1`'s
+  work view had `k20` at 0x10 and `phase` at 0x44 (the retarget had shifted them; `FxSwirl4Work` keeps them at 0x20/0x40), so the
+  cylinder texture scroll and the phase test read other fields.
+* **b141** (dpath1): `fx_dp1_step`/`fx_dp1b_step` (shared with b150): `w->prog[i] += w->step * w->frame + w->rate;` and the
+  constant-first stage test. `fx_dp1_place_a`: call-first radius (`rb = 1.0f - fn(..); rb *= g;`), `Vec d; Vec off;`, the angle
+  `i * 0x5853 + 0x5423` as a user counter `k` stepped in the loop header. `fx_dp1_draw_a`: u8 colour locals after the angle, `GfxOT* ot`
+  after `i`. `fx_dp1_swarm_place`: the radius in one expression (`w->c2 + w->c3 * fn(a3)`), `f1 = fn(p); f1 = f1 * r;` (call first),
+  the angle updates in the order `a3, a1, a2`.
+* **b150** (grid150): `fx_grid150_sprites_draw`: `FxPrim1 dead` set up first (tag before count). `fx_grid150_motes_place`: one `Vec d`
+  for both differences (the original reuses it; the frame was 0x10 too big) and `q = 0x4000 - q;` before the fades. `fx_grid150_step`:
+  `u32 u` for the start loop (drops the entry guard, as in `fx_grid_step`), then declaration order. `fx_grid24_draw_r2` is the exact
+  library `fx_grid24_draw` body.
+
+### Shared bodies made exact (every includer checked)
+
+* **`fx_orbs256_draw` family (11 instances: b023, b073, b091, b093, b141 x2, b146, b147, b150, z111 x2)**: the dead prim is an
+  `FxPrim1` (it was `GfxPrim` + a 0x18-byte pad + `FxProjSlot`), the angle `(i * 0x1850 + (i % 3) * 0x850) + base` with `base`
+  computed right after the `ot` call, the uv quotients computed in the order v1, u0, u1, v0, tag before count_m1, the four corner
+  copies first and the offsets after. **Real fix:** the `_n1`/`_n2` copies (b023, b073, b146) sort by `4 * (depth - scale)` like the
+  swarms, not `4 * depth`.
+* **`fx_sparks128_draw` family (8 instances)**: `FxPrim1`, tag before count_m1, the declaration order of `fx_orbs256_draw`
+  (`ot, q, cr, cg, cb, ca, dead, c, zr, i, base, t, sn, cs, sz`); b027/b028/b123/b129/b132/b107 differ in pool displacements only.
+* **`fx_model8_mtx` and `_r1`..`_r7` (16 instances)**: matrices declared `m4, m3, m1, m2` and `p` before `i`, as in the exact
+  `fx_fnmodel8_mtx` (exact up to pool displacements in the unlinked modules).
+* **`fx_motes256b_place` (b015, b036, b136, z039)**: the two angle counters `c1`/`c2` were user variables stepped per mote; the
+  original has induction variables (`t1 = i * 0x3850 + (lap * 0x3586 + base)`, `t2 = i * 0xA235 + lap * 0x1503`), the size sum
+  `k34 + k38 * fn(r) + m * fn(t1)` inline, then declaration order.
+* **`fx_motes256_step` (same four)**: the matrix block is the inline `fx_beam_mtx(ctl)` (its `Vec rot` then sits below the two aim
+  helpers' `d`, its matrices in the original's slots), constant-first stage test, `prog += step * frame + rate`.
+* **`fx_part_draw` / `_r1` (8 modules)**: 85.5% -> about 4 scheduling words (`FxPrim1`, u8 colour locals, angle form); see "Left".
+* **`fx_shells2_place` and `_r1`/`_r2`**: `amax` is a byte at 0x174/0x168/0x1B4 (the original loads it with `lbz`, ours read a word:
+  **real fix**, the alpha was wrong whenever the bytes after it were non-zero); `kr = 1.05f * kr;`; declaration order.
+* **`fx_orbit64_place` / `_r1`** (funnel family and b002): the three per-orbit counters as `i * K` induction variables and `t24` first:
+  108 -> 47 register words, structure now equal (see "Left").
+* **`fx_funnel_helix2`**: the radius written inline in both products (41 -> 32 words).
+
+### b009/b079, b136, b002 (not linked)
+
+* **b009/b079**: `fx_scr9_draw` exact: the "unexplained 24-byte hole" is the dead prim as an `FxPrim1` (40 bytes, 64 class, declared
+  after `Vec p[4]`), plus u8 colour locals loaded once per layer. `fx_scr9_step`: the eight shell counters are **one loop of 8**
+  (`for (i = 0; i < 8; i++)`: MWCC unrolls it by 2 and keeps `i` in a register; the two-per-iteration `i * 2` form loses it), `i`
+  declared first, constant-first test, `prog128 += rate_b * frame + rate_a`. `fx_scr9_place`: the angles inline in the calls
+  (`fn(u2 + ph2)`, `fn(u2 + ph2 + 0x4000)`, no `t`/`v` locals), declaration and init order by climb, `ph1` updated before `ph2`.
+  `fx_mb_place_r1`: the ring radii in the division form (`(r0 * (f32)(j + 1)) / 16.0f`, no `sc`): 20 -> 6 words.
+  **Only `fx_mb_place_r1` is left** (6 words: `ph` r27 against the row walker r28; `ph = tmpph` must stay after the ramp loop, a copy
+  before it coalesces both into one callee-saved register; `ph` as `j * 0x2453 + tmpph` gives the same 6).
+* **b136**: `fx_motes256_init_p3` exact: `int i` (`s32` keeps an entry guard, `u32` changes the alpha addressing), `w->alpha[i] = 0`,
+  `return fx_tex_status(w->tex);` (the original returns the loop's zero register, `mr r3,r0`). `fx_motes128n_place` exact through
+  `fx_fabs`. **Real fixes:** `fx_sprites128_draw` and `fx_grid24_draw_n1` blend their first quad with mode 2
+  (`fn_8009FA6C(&q.hdr, 2)`, ours had 1). `fx_grid24_draw_n1` is now the library body with this copy's differences (`tex[1]`,
+  colours `FX_DIV(col * alpha, amax)` in r, g, b order).
+* **b002**: exact now: `fx_fn_init2_r1` (**real fix:** `cc38[4..6]` are 0x10, not 4), `fx_fn_init2b_r1` (uninitialised `ret` like
+  `fx_fn_init2b`, `ret = 0` under `TARGET_PC`), `fx_funnel_lattice_r1`, `fx_funnel_orbs_r1`, `fx_funnel_orbs40_r1`, `fx_swarm40_draw_r1`,
+  `fx_orbit64_draw_r1`, `fx_swarm128f_draw_r1` (the exact library bodies as they are), `fx_fnline_draw_n4` (library body; this copy
+  sorts by `dp[0]`, the first point's depth, without the max), `fx_fnband_draw_n3` (library body; sort key `4 * depth[0]` without the
+  10-unit bias), `fx_fnhelix_draw_n5` (library body plus this copy's `cnt`: one helix when `live + 1 < total`), `fx_model8_mtx_r1`.
+  Left: `fx_funnel_rings2_r1` (8), `fx_shells2_place` (about 30 raw), `fx_orbit64_place_r1` (47), the funnel family's leftovers.
+
+### Levers (new or confirmed)
+
+* **A counter variable stepped in the loop is not the original when the original's register is an induction variable**, and the
+  other way round: `fx_motes256b_place` and `fx_orbit64_place` had `i * K` where we had counters, `fx_dp1_place_a` had a counter where
+  we had `i * K`. An induction variable is created where the loop body first uses it and colours below the user variables; a counter
+  takes its place at its first assignment. Try both forms.
+* **`fx_fabs` against `__fabs`** decides the FPR colouring of hoisted constants elsewhere in the function (`fx_swirl_b_place_n1`: four
+  FPR words, nothing else moved them).
+* **`FxPrim1`** explained the frames of `fx_scr9_draw`, `fx_orbs256_draw`, `fx_sparks128_draw`, `fx_grid150_sprites_draw` and
+  `fx_part_draw`: try it first in any draw with `GfxPrim dead` plus `FxProjSlot` or a padded prim struct.
+* **Retargeted `_r`/`_n` copies of a body made exact since**: replace the copy's body with the library body, keep its own signature
+  (`near_links/rebody.py`; `rebody_try.py` keeps the result only when it scores better), then diff the rest against the original:
+  sort keys, counts, blend modes and constants were the copies' real differences.
+* **`stconst.py`** (`fn_update/`) found the wrong init constants of `fx_fn_init2_r1` at once; run it on every non-exact init.
+
+### Left (permuter candidates for a night run)
+
+* `fx_part_draw` / `_r1` (8 modules), `fx_sprites128_draw`, `fx_grid24_draw_n1` (b136): the same 4-word scheduling difference: the
+  original materialises the `% 3` / `% 5` magic constant (`lis/addi r3`) before the colour loads, ours after the first one, when the
+  colours go through `FX_DIV` (with plain colour loads, as in `fx_orbs256_draw`, both agree). Statement orders, types, an inline colour
+  helper and the angle in a block did not move it. b136 links when these three match.
+* `fx_mb_place_r1` (b009/b079 link with it).
+* Funnel family: `fx_funnel_rings2` (8: `base` against `j`), `fx_funnel_helix2` (32: `a1`/`a2` against the pts walker, as in
+  `fx_shells2_place`), `fx_orbit64_place` (47: the parameters `w`/`s` take r30/r31 where the original has them lowest, r15/r16, with the
+  spilled scratch walkers in r30/r31). b000, b162, b163, b172, b173, b181, b182 link when these match; b002 also needs `fx_shells2_place`.
+* Tools: `build/cw/worker_tools/near_links/` (`combo.py`: product of text alternatives; `rhc.py`: random-restart climb over a line
+  block, `--split` for declarations plus statements; `near.py`: nearest zero by single-line moves; `rebody.py`/`rebody_try.py`;
+  `modstat.py`; `nearmods.py`: unlinked modules by non-exact count; `sbs.py`; `linkmod.py`: pragma, config line, `effect_matching`;
+  `rocmp.py`: data sections of modules from a base tree against the worktree).

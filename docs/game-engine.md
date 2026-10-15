@@ -681,6 +681,14 @@ The **three-effect module family** (z030, z075, z150; 0x420-0x458-byte entry fun
 
 **Path funnel and screen ribbon (b002, b009, b079).** b002 is the b000 funnel (two parts, work areas at controller +0x30C and +0x4F4) whose first part follows a list of three path points: before stage 2 the aim, matrix and draws of the first part run once per point (the end point is the target) and the entry function asks the target for the three points every frame; at the start it sets three attachment points of the first target (0x30, 0x38, 0x42), pushes the stages on at frames 0x14, 0x1E, 0x31, 0x37 (the second part's second init), 0x8C, 0x96, 0xA0, 0xAA, 0xAF and ends after 0xC8 frames. b009 and b079 are a model-chain effect (eight model shells, a 16-ring shell of motes, 128 trail motes, a spark layer) with a **screen-space ribbon**: 3 columns x 33 rows of points in 640 x 480 screen units (z = -633) plus two jittered copies used as texture look-up points of the screen copy, drawn as two columns of 32 quads; the stages 1, 2, 3 and 0xFFFF come at frames 0x4B/0x5C/0x87/0x96 (b009) or 0x5F/0x76/0x96/0xA0 (b079, whose step starts at frame 0x3A and whose start ignores the init's result). Details: `docs/effect-lib.md`, "Findings of the twentieth C run".
 
+Small differences between the copies of one library body are real and per module (found when the copies were matched,
+`docs/effect-lib.md`, "Near links lane"): the 256-orb draw of b023, b073 and b146 sorts each orb by `4 * (depth - size)` (the others
+by `4 * depth`); b002's funnel line sorts each segment by its first point's depth (the library body by the deeper of the two ends)
+and its band without the library's 10-unit bias; b002's second funnel part starts with row sizes 0x10 (the library's 4); b136's sprites
+and grid motes blend with mode 2 (`fn_8009FA6C(prim, 2)`, the others with 1); the helix and shell counts of b002 drop to one when
+`live + 1 < total`; b117's cylinders (17 rings) flare outwards by `kx * (1 - cos(progress))` towards the far end. The shells' alpha
+scale (`amax` of the shell layer) is a byte.
+
 **Aim.** An effect that goes from one monster to another (the funnel of b000, b172 and b173 (Blue-Eyes White Dragon's basic attack), b162, b163, b181, b182; the beam, wave, swirl, scrmesh, streams, rib and rite families; the tails and the beam steps of about 60 other modules)
 takes the two attachment points `src` and `dst` (`fn_800ACE40` for joint 0 of each target) and aims with two angles in units of 32768 = pi: the pitch `rx = atan2(sqrt(dx*dx + dz*dz), dy)` (from +Y down to the line) and the heading `ry = atan2(dx, dz)`,
 where `atan2(y, 0)` is answered as +-pi/2 (`fn_800A2B58`, the helper `fx_atan2`). `fn_800A27F8` turns them into the matrix `T * Ry * Rx * S` (the effect's local +Y axis lies along the line), which is concatenated behind the camera's view matrix. What
