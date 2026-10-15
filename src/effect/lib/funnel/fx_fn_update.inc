@@ -49,22 +49,27 @@ typedef struct FxFnUpdWork {
 typedef struct FxFnUpdScratch {
     /* 0x000 */ Vec dir;
     /* 0x00C */ f32 unit;
-    /* 0x010 */ u8 pad10[0x14D4]; /* the original's frame has 0x14E4 bytes from the scratch to the saved registers (asm: addi r30, r1, 0x10c; stwu -0x1600); the views the callees take (FxFnLatticeScratch is 0x14C0 bytes) write that far */
+#ifdef TARGET_PC
+    /* 0x010 */ u8 pad10[0x14D4]; /* PC: the callees' views (FxFnLatticeScratch is 0x14C0 bytes) reach that far; the console frame has the room as padding */
+#else
+    /* 0x010 */ u8 pad10[0x14B4]; /* asm: addi r30, r1, 0x10c; stwu -0x1600; the conversion temps follow at 0x15d0 */
+#endif
 } FxFnUpdScratch;
 
 static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     FxFnUpdScratch sc;
-    Vec pa;
+    FxFnUpdScratch* sp = &sc;
+    HSD_LightPointDesc desc;
     Vec pb;
+    Vec pa;
     Vec d;
     Vec rot;
+    Mtx m4;
+    Mtx m3;
     Mtx m1;
     Mtx m2;
-    Mtx m3;
-    Mtx m4;
-    HSD_LightPointDesc desc;
     GXColor col;
     f32 len;
     f32 f1;
@@ -73,8 +78,8 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
         w->a = ctl->src;
         w->b = ctl->dst;
     }
-    PSVECSubtract(&w->b, &w->a, &sc.dir);
-    sc.unit = PSVECMag(&sc.dir);
+    PSVECSubtract(&w->b, &w->a, &sp->dir);
+    sp->unit = PSVECMag(&sp->dir);
     ctl->pos = w->a;
     pa = w->a;
     pb = w->b;
@@ -107,16 +112,16 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
     }
     ctl->flags = 0;
     PSMTXCopy(ctl->full, w->view);
-    fx_funnel_rings2(ctl, (FxFnRingsWork*)w, (FxFnRingsScratch*)&sc);
-    fx_funnel_line(ctl, (FxFnLineWork*)w, (FxFnLineScratch*)&sc);
-    fx_funnel_mesh(ctl, (FxFnWork*)w, (FxFnScratch*)&sc);
-    fx_funnel_helix2(ctl, (FxFnHelixWork*)w, (FxFnHelixScratch*)&sc);
-    fx_funnel_lattice(ctl, (FxFnLatticeWork*)w, (FxFnLatticeScratch*)&sc);
-    fx_rings2_draw(ctl, (FxRings2DrawWork*)w, (FxFnRingsScratch*)&sc);
-    fx_fnline_draw((FxWaveHost230*)ctl, (FxFnLineDrawWork*)w, (FxFnLineScratch*)&sc);
-    fx_fnband_draw(ctl, (FxFnBandDrawWork*)w, (FxFnScratch*)&sc);
-    fx_fnhelix_draw((FxWaveHost230*)ctl, (FxFnHelixDrawWork*)w, (FxFnHelixScratch*)&sc);
-    fx_lattice5_draw((FxWaveHost230*)ctl, (FxLat5DrawWork*)w, (FxFnLatticeScratch*)&sc);
+    fx_funnel_rings2(ctl, (FxFnRingsWork*)w, (FxFnRingsScratch*)sp);
+    fx_funnel_line(ctl, (FxFnLineWork*)w, (FxFnLineScratch*)sp);
+    fx_funnel_mesh(ctl, (FxFnWork*)w, (FxFnScratch*)sp);
+    fx_funnel_helix2(ctl, (FxFnHelixWork*)w, (FxFnHelixScratch*)sp);
+    fx_funnel_lattice(ctl, (FxFnLatticeWork*)w, (FxFnLatticeScratch*)sp);
+    fx_rings2_draw(ctl, (FxRings2DrawWork*)w, (FxFnRingsScratch*)sp);
+    fx_fnline_draw((FxWaveHost230*)ctl, (FxFnLineDrawWork*)w, (FxFnLineScratch*)sp);
+    fx_fnband_draw(ctl, (FxFnBandDrawWork*)w, (FxFnScratch*)sp);
+    fx_fnhelix_draw((FxWaveHost230*)ctl, (FxFnHelixDrawWork*)w, (FxFnHelixScratch*)sp);
+    fx_lattice5_draw((FxWaveHost230*)ctl, (FxLat5DrawWork*)w, (FxFnLatticeScratch*)sp);
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
@@ -162,7 +167,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             }
         }
     }
-    if (w->stage >= 0xFFFE) {
+    if (0xFFFE <= w->stage) {
         w->t84 += w->r88;
         if (0x4000 <= w->t84) {
             w->t84 = 0x4000;
@@ -181,7 +186,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             w->t90 = (s32)(16384.0f * w->f78);
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         w->t8c -= w->r94;
         if (w->t8c < 0) {
             w->t8c = 0;
@@ -202,7 +207,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             w->tfc = 0x4000;
         }
     }
-    if (w->stage >= 0xFFFD) {
+    if (0xFFFD <= w->stage) {
         w->t108 -= w->r110;
         if (w->t108 < 0) {
             w->t108 = 0;
@@ -214,7 +219,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             w->t100 = 0x4000;
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         w->t100 += w->r110;
         if (0x8000 <= w->t100) {
             w->t100 = 0x8000;
