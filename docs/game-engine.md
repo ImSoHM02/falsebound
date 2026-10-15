@@ -858,7 +858,7 @@ tool; the loader clamps the read to the archive's size word and never looks past
 What the archives look like inside (2026-10-15, from writing them back): cutting an archive at every pointer target and public symbol
 and writing the pieces back in order with a relocation table rebuilt in ascending offset order and a string table of the public names
 (`scene_data`) reproduces all 601 model archives of the disc (187 monsters, 24 scenes, 390 scenery pieces) byte for byte, so the
-original tool wrote the tables that way. Shape-animated PObjs (arena 8 piece 3) have pointers into the middle of display lists. Monster geometry: positions, normals and UVs are `GX_F32` arrays indexed by 16 bits, and one set of arrays is
+original tool wrote the tables that way. In arena 8 piece 3 (the shape-animated forest) pointers lead into the middle of a PObj's vertex descriptor list, so such a list is not always one separate object. Monster geometry: positions, normals and UVs are `GX_F32` arrays indexed by 16 bits, and one set of arrays is
 shared by every PObj of the model (Blue-Eyes: one position, one normal and one UV array for 41 PObjs; `TEX0` and `TEX2` of a material
 read the same UV array). Display lists use quads (`0x80`) and triangle strips (`0x98`) with vertex format 0. Skinned monsters keep all
 their DObjs on the skeleton root (`JOBJ_SKELETON_ROOT`; Blue-Eyes' joint 2, flags `0x00050186`, its ancestors `JOBJ_ROOT_OPA` only) as
