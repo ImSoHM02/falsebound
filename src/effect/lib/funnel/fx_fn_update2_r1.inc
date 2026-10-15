@@ -139,12 +139,15 @@ static void fx_fn_update2_r1(FxWaveCtl* ctl, s32 unused, FxFnUpd2bWork* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFF) {
-            w->t7c = 0x4000;
-        } else {
-            w->t7c -= w->r80;
-            if (w->t7c < 0) {
-                w->t7c = 0;
+        /* a one-pass loop, as in fx_fn_update2 */
+        for (i = 0; i < 1; i++) {
+            if (w->stage < 0xFFFF) {
+                w->t7c = 0x4000;
+            } else {
+                w->t7c -= w->r80;
+                if (w->t7c < 0) {
+                    w->t7c = 0;
+                }
             }
         }
     }
