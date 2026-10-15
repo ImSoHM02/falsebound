@@ -864,6 +864,21 @@ passed to the roster builder as a level. The player's start units are `UnitSetup
 When armies are built (`fn_800A7B1C` for the enemy, `fn_800A8280` for a further hero), 30 levels are added per story already
 cleared. That is how later playthroughs get harder.
 
+The three `MissionDef` fields after `stage` drive the unit screen before a mission (`fn_800C9DB0` in the card menu):
+
+| Field | Getter | Meaning |
+|---|---|---|
+| `unk1` (u8) | `fn_800A52C0` | how many of the player's units may go (the "n/max" counter, `CardMenu.unk1456`, when the menu is the player's own pre-mission screen) |
+| `unk2` (u16) | `fn_800A53D0` | the units that may be picked: bit n = the player's unit (formation) n; units without the bit are drawn dimmed and cannot be marked; `0xFFFF` = all (the retail data also has masks such as `0xFF75` with the high bits set) |
+| `unk4` (u16) | `fn_800A5348` | the units that always go: preselected (their "GO" is drawn red), and their row in the unit menu is disabled so they cannot be taken off; the debug mission start (`unit_8009C110.c`, cases 4 to 6) deploys exactly these units (all ten when the mask is 0 or the button with mask `0x20` is held) |
+
+Unit records (`UnitSetup`, also the debug duels' `BattleSetup.foe`) use these values: a marshal byte of `0x39` or more leaves the slot
+empty (the retail tables use 99 in the start units and 255 in the enemy armies; the readers only test `marshal < MARSHAL_COUNT`), and a
+monster id of `0xFF` in an enemy unit is an empty place (`fn_800A58D4` and `fn_800A6C94` return NULL for it, so no stats are built).
+Both "exp" bytes are levels: the marshal's goes to `fn_800A5C28` (or `fn_800A5B7C`), each monster's to `fn_800A66F4`; the retail
+levels are 1 to 99. The debug duels (`BattleSetup[2][10]` at `0x8015AE80`) are offered by `fn_800A789C` for set 0 entries 0 to 6 and
+set 1 entries 0 to 9; set 0's entries 7 to 9 are never reached.
+
 ### 4.6 Arenas, stages, time of day
 
 `ArenaDef` (20 x 0x990 at `0x8015B230`) and `StageDef` (27 x 0x7A0 at `0x80167170`, then three empty `BlankStageDef`s; `StageTable`,
@@ -878,6 +893,29 @@ are empty), with model ids `5000 + 100 * stage + n`.
 
 `fn_800C1D08` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
 10, 14 and 17-19 -> 7 (none). Terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11` and `0x12` are the God-summon arenas.
+
+**How the readers use the records.** The battle (`effect.c`, the arena set-up before `fn_800C13C4`) and the map (`fn_8009CB8C`,
+`fn_8001B968`, `fn_8001C464`) read the same layout differently:
+
+- Placement flags in a battle, for time of day t (0 to 2): `flags_e` bit `2t + 1` shows the object, bit `2t + 2` shows it in one
+  battle of ten (`HSD_Rand`); the fog flag (`fn_80096D20`) of time t is bit `6 + t` of the halfword `flags_e << 8 | flags_f` (so
+  `flags_f` bits 6, 7 and `flags_e` bit 0), the shadow-pass flag (`fn_80096D74`) is `flags_f` bit `3 + t`. Model slots 0 to 19 (the
+  battle's other models) then get the fog flag set to whether any placement takes fog and the user flag (`fn_80096E18`) to whether
+  any casts shadows. `joint_mask[t]` is a culling mask of the model's first 32 PObjs (`fn_80095584`), 0 = no mask. The map reads only
+  the time-0 bits (`flags_e` bit 1 shown, `flags_f` bit 6 fog, bit 3 shadow, `joint_mask[0]`) and never hides an object.
+- Lights in a battle: all eight, the type from the high nibble of `flags` (light.h types 0 to 6), creator flags from the low bits
+  (bit 0 -> `LOBJ_DIFFUSE`, 1 -> `LOBJ_SPECULAR`, 2 -> `LOBJ_ALPHA`, 3 -> the shadow map `0x8000`). `desc` is read as the record of that
+  type: 3 `HSD_LightPointDesc` {ref_br, ref_dist, dist_func}, 5 `HSD_LightSpotDesc` {cutoff, spot_func, ref_br, ref_dist, dist_func},
+  4 and 6 `HSD_LightAttn` {a0, a1, a2, k0, k1, k2}. The retail arenas' 480 lights are 303 empty, 57 ambient, 55 infinite, 59 point,
+  2 point with attenuation and 4 spot lights (all `0x51`, cutoff 90); no type 6.
+- Lights on the map: only lights 0, 1 and 2 of each environment, always created as ambient, infinite and point (`fn_800A4A68`,
+  `fn_800A48BC`, `fn_800A46E4`; the type nibble and the shadow bit are not read), light 2's `desc` as an `HSD_LightPointDesc`;
+  slots 4 to 7 are removed (slot 3 is left as it was). The three environments become clock keys that start at 07:00, 17:00 and
+  19:00 and blend into the next one during the last 1, 1 and 2 hours (the time triples `{7, 1, 17}`, `{17, 1, 19}`, `{19, 2, 7}` in
+  `fn_8001B968`): light colour and position and the point light's `ref_br` and `ref_dist` step linearly; of the fog, `fn_8001BB30`
+  sets and steps only the colour (RGB, the alpha is not used) and the end distance, not the type and the start.
+- Fog types (`fn_800A4D38`): 0 none, 1 -> `GX_FOG_PERSP_LIN`, 2 exp, 3 exp2, 4 reverse exp, 5 reverse exp2; a type of 6 or more is
+  refused and leaves the previous fog in place.
 
 ### 4.7 Text ids
 
@@ -1322,7 +1360,7 @@ These are things the code and the disc do not tell us yet.
 
 1. (Answered 2026-10-15, see 4.2.) The display models `0xB1-0xB3` and `0xB7` are cut-scene models: three God appearance animations (the same meshes and textures as the battle and title Gods, one long animation each) and Ra's golden sphere opening. Nothing in the game starts them; why they were left on the disc is not known.
 2. The meaning of `MonsterDef` bytes `+0x0A` and `+0x0B`, the `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
-3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies, and `MissionDef` `unk1/unk2/unk4`.
+3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies (`MissionDef` `unk1/unk2/unk4` are answered in 4.5).
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
 5. What reads `MAPnnnW.DAT` (103 vectors, identical in all 26 files). No decompiled function does; a REL effect module may.
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
