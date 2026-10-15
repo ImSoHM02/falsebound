@@ -19,8 +19,8 @@
 #include "effect/lib/orb/fx_model8_draw_r1.inc" /* @text 0x2108 */
 #include "effect/lib/ring/fx_motes128d_place.inc" /* @text 0x23FC */
 #include "effect/lib/sprite/fx_sparks128_draw_r2.inc" /* @text 0x25F0 */
-/* @text 0x28FC fn_60_28FC (size 0x324) */
-/* @text 0x2C20 fn_60_2C20 (size 0x450) */
+#include "effect/lib/scr9/fx_scr9_place.inc" /* @text 0x28FC */
+#include "effect/lib/scr9/fx_scr9_draw.inc" /* @text 0x2C20 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x368) */
