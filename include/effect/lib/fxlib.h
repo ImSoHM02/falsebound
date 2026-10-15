@@ -350,6 +350,24 @@ static inline f32 fx_sqrtf(f32 x)
     return x;
 }
 
+/* fabs through an inline wrapper: the call's return value is its own double temporary, so an f32 result is rounded
+ * from a scratch register (`fabs f0,f0; frsp fN,f0`) instead of in place (fx_orbs64_place_a's ring height). */
+static inline f64 fx_fabs(f64 x)
+{
+    return __fabs(x);
+}
+
+/* Start status of an effect that needs a texture: 0 when it loaded, 5 (finished) when not. An inline helper in the original: its
+ * result variable is a temporary of its own, so the 0 is a copy of the caller's zero register (`mr r3,r10` in fx_init_tex23). */
+static inline s32 fx_tex_status(GameTexBuf* t)
+{
+    s32 r = 5;
+    if (t != NULL) {
+        r = 0;
+    }
+    return r;
+}
+
 /* atan2(y, x) with the x == 0 case handled (+-pi/2): the body of fn_800A2B58, inlined into the library bodies. */
 static inline f32 fx_atan2(f32 y, f32 x)
 {
@@ -1867,7 +1885,7 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
 
 /* init */
 static s32 fx_collect_targets(FxTargets* w);
-static s32 fx_collect_targets_v(FxTargets* w);
+static s32 fx_collect_targets_v(void* arg);
 
 /* funnel */
 static void fx_funnel_mesh(void* unused, FxFnWork* w, FxFnScratch* s);

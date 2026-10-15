@@ -12,15 +12,14 @@ static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     f32 depth;
     GfxOT* ot;
     s32 i;
-    s32 idx;
-    s32 base;
     s32 a;
+    s32 base;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
-    f32 sz;
     f32 su;
+    f32 sz;
     f32 sv;
 
     ot = fn_800A1998();
@@ -53,15 +52,14 @@ static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     for (i = 0; i < 64; i++) {
         if (w->prog2[i] > 0 && w->prog2[i] < 0x4000) {
             a = (i * 0x1850 + (i % 3) * 0x850) + base;
-            idx = FX_MOD(i, w->ncell2);
-            q.v[0].uv.u = (f32)w->cells2.u[idx] / w->tw2;
-            q.v[0].uv.v = (f32)w->cells2.v[idx] / w->th2;
-            q.v[1].uv.u = (f32)(w->cells2.u[idx] + w->cells2.du[idx]) / w->tw2;
-            q.v[1].uv.v = (f32)w->cells2.v[idx] / w->th2;
-            q.v[2].uv.u = (f32)(w->cells2.u[idx] + w->cells2.du[idx]) / w->tw2;
-            q.v[2].uv.v = (f32)(w->cells2.v[idx] + w->cells2.dv[idx]) / w->th2;
-            q.v[3].uv.u = (f32)w->cells2.u[idx] / w->tw2;
-            q.v[3].uv.v = (f32)(w->cells2.v[idx] + w->cells2.dv[idx]) / w->th2;
+            q.v[0].uv.u = (f32)w->cells2.u[FX_MOD(i, w->ncell2)] / w->tw2;
+            q.v[0].uv.v = (f32)w->cells2.v[FX_MOD(i, w->ncell2)] / w->th2;
+            q.v[1].uv.u = (f32)(w->cells2.u[FX_MOD(i, w->ncell2)] + w->cells2.du[FX_MOD(i, w->ncell2)]) / w->tw2;
+            q.v[1].uv.v = (f32)w->cells2.v[FX_MOD(i, w->ncell2)] / w->th2;
+            q.v[2].uv.u = (f32)(w->cells2.u[FX_MOD(i, w->ncell2)] + w->cells2.du[FX_MOD(i, w->ncell2)]) / w->tw2;
+            q.v[2].uv.v = (f32)(w->cells2.v[FX_MOD(i, w->ncell2)] + w->cells2.dv[FX_MOD(i, w->ncell2)]) / w->th2;
+            q.v[3].uv.u = (f32)w->cells2.u[FX_MOD(i, w->ncell2)] / w->tw2;
+            q.v[3].uv.v = (f32)(w->cells2.v[FX_MOD(i, w->ncell2)] + w->cells2.dv[FX_MOD(i, w->ncell2)]) / w->th2;
             cr = w->col2[0];
             cg = w->col2[1];
             cb = w->col2[2];

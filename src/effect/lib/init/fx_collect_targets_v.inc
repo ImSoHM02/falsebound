@@ -6,8 +6,9 @@
  * to use the joint set 0 (fn_80095844 with value 1). Returns 0. This variant starts the first model with
  * the value 0x11 instead.
  */
-static s32 fx_collect_targets_v(FxTargets* w)
+static s32 fx_collect_targets_v(void* arg)
 {
+    FxTargets* w = (FxTargets*)arg;
     s32 mask_a;
     s32 mask_b;
     s32 side;

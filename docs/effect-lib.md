@@ -1727,3 +1727,45 @@ stand-ins of the family's default start states would be needed before any of the
   `plan_b.py`, `pairs_*.txt`.
 * Left (b-modules by missing bytes, `rankz.py b`): b110 (burst_p draw .96, five fresh), b002 (fn_init2 variants .95-.99, four fresh), b031 (path3/path2 draws .85-.98, three fresh),
   b045, b102/b107 (`fx_grid24_draw` .92), the duet family b124/b115/b126 (six shared draws), b105/b084 (all fresh).
+
+## b043 linked, z276/z278 closer (2026-10-15, Opus lane)
+
+**Linked: b043** (REL byte-identical, `data_check --modules` clean; 15 of 233 with z310, b037, b059, b080, b081, b114, b116, b118,
+b138, b140, b142, b167-b169). The previous lane's `.init` move (inits declared after the pragma) stays; the transitional 0% of b043's
+`.init` functions is gone with the link.
+
+* `fx_grid24_draw` (b012, b033, b036, b038, b042, b043, b139; exact in all but b033, where two `lfs` displacements of the module pool
+  differ): the second loop reuses `i` (a fresh `k` gives `li` for the hoisted angle base where the target copies the counter, `mr r20,r18`)
+  and the angle is written **inside the progress test of the inner loop** (`a = i * 0x6580 + (i % 5) * 0x6983;` right after the `if`);
+  MWCC hoists it to the outer loop, and the induction variables are then created in the target's order. In the first loop the angle
+  (`acc`, `a`) comes before the colour block.
+* `fx_orbs64_place_a` (z276, z278): the ring height is `h = fx_fabs(k * r);` through a new `static inline f64 fx_fabs(f64)` in `fxlib.h`:
+  the inline's return value is its own double temporary, so the target rounds from a scratch register (`fabs f0,f0; frsp f28,f0`) where
+  `h = (f32)__fabs(...)` rounds in place (`fabs f28,f0; frsp f28,f28`); a block-scope `f64 d = __fabs(...); h = d;` compiles the same.
+  Plus the call-first product through the reused `k` (`k = fn_800A99F4(a); k = k * r; cx = w->r1c + k;`) and a declaration order.
+* `fx_orbs64_draw_b` (z276, z278): the target loads the cell's `u`/`v` alone with `lhax` (index `idx * 2 + 0x9C4`) and again, for the
+  `u + du` / `v + dv` sums, from a shared `w + idx * 2` base; ours shared one base for all eight loads and lost four instructions. The
+  original has **no index local**: every access is written `w->cells2.u[i % w->ncell2]` (`FX_MOD`); the `divw` is still computed once,
+  but the address trees differ and the lone loads keep their own form. Pointer forms, casts, `s16*` views and a second index local all
+  compile like the local `idx`. The same split (lone `lhax`, sums from a base) is in the target of `fx_swarm128_draw` (and its funnel
+  copies) and `fx_grid4x96_draw` (ten and seven words short there); try the inline index on them (those bodies have other differences:
+  a grid4x96 trial went 435 -> 400 only and was not kept).
+* `fx_collect_targets_v` (z163, z181, z271, z276, z278, z298): the parameter is `void* arg` copied into `FxTargets* w` (the `_unresolved`
+  lever): the target's pool `lis` then gets r4 and is scheduled into the prologue (17 -> 4 words). Left: the first loop's pointer in r30
+  instead of r31 (declaration orders, block-scope pointers, `q = arg`, loop forms, counter placements and 10-statement store orders all
+  tried). The other `fx_collect_targets*` bodies (about 30 modules) show the same masked words and probably take the same `void*` lever.
+
+* `fx_init_tex23` (z163, z181, z276, z278) and `fx_init_tex23_p1` (z271): the target returns `mr r3,r10` (a copy of the zero register
+  of the field stores) on the texture-found path where every plain form gives `li r3,0` (`r = 0` at several places, a zero local used by
+  all stores, returning a zeroed field, ternaries, early returns, a `void*` parameter). It ends with `return fx_tex_status(s->tex);`,
+  a `static inline` helper in `fxlib.h` (`s32 r = 5; if (t != NULL) r = 0; return r;`): the inlined result variable is a temporary of its
+  own and takes the caller's zero as a copy. Same lever as `fx_fabs`.
+
+Left in z276/z278 (both stay unlinked): only `fx_collect_targets_v`, 2 register words (above). Every other function of both modules is
+exact (the `desc_tpl` relocation name of `fx_orbs64_update` is 100% in objdiff, as in the linked swirl modules).
+
+Tools (`build/cw/worker_tools/effect_modules/link3/`): `rhc.py SPEC [--exhaustive] [--iters=N] [--seed=S] [--start=name:i]` (parallel
+random hill climb, or the exhaustive product, over text variants of one `.inc` compiled inside its module: a SPEC gives MOD, FN, INC, a
+block of lines to permute (`DECLS`) and `CHOICES` of replacement lists or callables; it writes `SPEC.best.inc`; note that the random
+climb may switch a `--start` choice back), `apply1.py SPEC name:i ...`, `ordtry.py` (score given line orders), `multi.py FUNC MOD...`,
+`odis.py MOD FUNC`, the `s_*.py` specs of this lane; `fsc.py` (from `link1`) gained `score_obj`.
