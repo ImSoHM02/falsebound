@@ -372,7 +372,14 @@ the +30 per cleared story of 4.5: in `y01.lsc` the squad of monster 0x49 (Silver
 The final missions add a super boss: in `Y22.lsc` (Yugi's last mission) command 219 ends the mission with the ending movie on a first
 playthrough, and on a later one has Nitemare (marshal 0x1D) appear with Obelisk the Tormentor (0xA1) at level 99, then a cut-scene,
 and the mission continues until that unit is beaten; `S21.lsc` (Seto's last) does the same with Slifer the Sky Dragon (0xA2).
-A script can use the same test to make anything depend on a finished playthrough, for example a recruitment through opcode 35.
+A script can use the same test to make anything depend on a finished playthrough, for example a recruitment through opcode 35. No opcode tests a single story's bit: only the title code does (Joey is offered when bits 0 and 1 are both set, `unit_800CCF1C.c`).
+NEW GAME clears `story_clear` with the rest of `GameData` (`fn_800A8428`); a further story is started from a loaded save
+(`fn_800A8280`), which keeps the roster, the skill cards and the gold, resets the mission, the flags and the army assignments, and
+adds the new hero's start monsters (those not owned yet, +30 levels per cleared story). Any hero can be picked again there, so inside
+Seto's scripts "a story is cleared" may mean Yugi's or an earlier Seto run. Something the player keeps (a monster only one final mission
+gives, tested with opcode 59) can stand for one specific story. Every mission script is 0x4130 bytes with 0x400 command slots and
+uses 85 to 293 of them; the rest is zero, so new command blocks fit after the last used command without moving any jump target.
+The 56 scripts give monsters through opcode 35 at 110 places.
 
 ### 3.4 Event scripts (cut-scenes)
 
