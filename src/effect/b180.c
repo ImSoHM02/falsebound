@@ -15,4 +15,200 @@
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x1C30 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
-/* @text 0x34 _unresolved (size 0x890) */
+
+/*
+ * The state of effect b180 (a screen glow and two zoom blurs round the model, a beam, 200 tumbling sprites and a camera
+ * shake: the effect z180 without its flash, streaks and camera pan), in the slot's work area. It is an image of nothing
+ * on disc: the module lays it out itself (0x2128 bytes, cleared when the effect starts).
+ */
+typedef struct B180Work {
+    /* 0x0000 */ s32 frame;
+    /* 0x0004 */ s32 target; /* first target mask (fn_800A8684) */
+    /* 0x0008 */ s32 source; /* second target mask (fn_800A86A4) */
+    /* 0x000C */ f32 scale;
+    /* 0x0010 */ GameTexBuf* tex[4];
+    /* 0x0020 */ FxScreenGlow glow;
+    /* 0x0040 */ FxBlur2 blur[2];
+    /* 0x0080 */ FxBeam beam;
+    /* 0x00C4 */ FxTumble tumble[200];
+    /* 0x2004 */ FxCamShake shake;
+    /* 0x2028 */ u8 noise[256];
+} B180Work; /* size 0x2128 */
+
+s32 _unresolved(B180Work* w, s32 cmd)
+{
+    static const GXColor c_blur2a = { 0x80, 0x80, 0x80, 0x20 };
+    static const GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x70 };
+    static const GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
+    static const GXColor c_blur1 = { 0x80, 0x80, 0x80, 0x20 };
+    static const GXColor c_blur2 = { 0x80, 0x80, 0x80, 0x20 };
+    static const GXColor c_beam0 = { 0x10, 0x10, 0x10, 0x10 };
+    static const GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
+    static const GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
+    GfxOT* ot;
+    Vec v;
+    Vec tv;
+    Vec sv;
+    f32 d;
+    s32 i;
+    s32 j;
+    s32 tick;
+    s32 slot;
+    u8* np;
+
+    ot = fn_800A1998();
+    if (cmd == -2 || cmd == -3) {
+        return 5;
+    }
+    if (cmd >= 0) {
+        memset(w, 0, sizeof(B180Work));
+        w->target = fn_800A8684();
+        w->source = fn_800A86A4();
+        fn_800AD120(w->target, &tv);
+        if (tv.z >= 0.0f) {
+            w->scale = -1.0f;
+        } else {
+            w->scale = 1.0f;
+        }
+        np = w->noise;
+        for (i = 0; i < 256; i++) {
+            *np = (rand() >> 4) & 0xFF;
+            np++;
+        }
+        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
+        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+        w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x36);
+        fn_800ACEB0(w->target, 0, 0x16);
+        fn_800943E8(-1, &w->shake.eye);
+        fn_80094298(-1, &w->shake.interest);
+        return 0;
+    }
+    w->frame++;
+    switch (w->frame) {
+    case 0x28:
+        fn_800AD120(w->target, &v);
+        w->blur[1].life_max = 0x4C;
+        w->blur[1].life = 0x4C;
+        w->blur[1].delay = 0;
+        w->blur[1].flags = 0x80;
+        w->blur[1].color = c_blur2a;
+        w->blur[1].step = 0.01f;
+        w->blur[1].count = 0;
+        w->blur[1].blend = 1;
+        w->blur[1].handle = w->target;
+        w->blur[1].pos = v;
+        break;
+    case 0x64:
+        fn_800ACE40(w->target, 0, &v);
+        v.x = 0.0f;
+        v.z = 120.0f * w->scale;
+        w->glow.life_max = 0x24;
+        w->glow.life = 0x24;
+        w->glow.delay = 0;
+        w->glow.flags = 1;
+        w->glow.color1 = c_glow1;
+        w->glow.color2 = c_glow2;
+        w->glow.inset = 0.01f;
+        w->glow.blend = 1;
+        w->glow.pos = v;
+        w->blur[0].life_max = 0x24;
+        w->blur[0].life = 0x24;
+        w->blur[0].delay = 0;
+        w->blur[0].flags = 0x80;
+        w->blur[0].color = c_blur1;
+        w->blur[0].step = 0.01f;
+        w->blur[0].count = 4;
+        w->blur[0].blend = 1;
+        w->blur[0].handle = w->target;
+        w->blur[1].life_max = 0x24;
+        w->blur[1].life = 0x24;
+        w->blur[1].delay = 0;
+        w->blur[1].flags = 0x80;
+        w->blur[1].color = c_blur2;
+        w->blur[1].step = 0.01f;
+        w->blur[1].count = 4;
+        w->blur[1].blend = 1;
+        w->blur[1].handle = w->source;
+        w->blur[1].pos = v;
+        w->beam.life_max = 0x20;
+        w->beam.life = 0x20;
+        w->beam.delay = 0;
+        w->beam.flags = 2;
+        w->beam.c0 = c_beam0;
+        w->beam.c1 = c_beam1;
+        w->beam.nseg = 0xC8;
+        w->beam.seed = (rand() >> 4) & 0xFF;
+        w->beam.table = w->noise;
+        w->beam.scale = 70.0f;
+        w->beam.half = 3.0f;
+        w->beam.pos = v;
+        for (j = 0; j < 200; j++) {
+            slot = fx_find_free_tumble(w->tumble, 200);
+            if (slot >= 0) {
+                w->tumble[slot].delay = (rand() >> 4) & 3;
+                w->tumble[slot].life_max = ((rand() >> 4) & 7) + 0x12;
+                w->tumble[slot].life = w->tumble[slot].life_max;
+                w->tumble[slot].flags = 0xC3;
+                w->tumble[slot].flags |= rand() & 0x30;
+                w->tumble[slot].color = c_tumble;
+                w->tumble[slot].color.g += (rand() >> 4) & 0x1F;
+                w->tumble[slot].size = 8.0f + (f32)((rand() >> 4) % 6 * 100 - 300) / 100.0f;
+                w->tumble[slot].dsize = -(w->tumble[slot].size / (f32)w->tumble[slot].life_max);
+                w->tumble[slot].pos = v;
+                w->tumble[slot].pos.x += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->tumble[slot].pos.y += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->tumble[slot].pos.z += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->tumble[slot].vel.x = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
+                w->tumble[slot].vel.y = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
+                w->tumble[slot].vel.z = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
+            }
+        }
+        w->shake.life_max = 0xE;
+        w->shake.life = 0xE;
+        w->shake.delay = 0;
+        w->shake.amp = 100.0f;
+        w->shake.factor = 0.7f;
+        break;
+    case 0xB4:
+        return 5;
+    }
+    if (w->frame < 0x64 && (w->frame & 1) && w->blur[1].count < 8) {
+        w->blur[1].count++;
+    }
+    if (w->shake.life == 0) {
+        tick = 0;
+    } else if (w->shake.delay != 0) {
+        w->shake.delay--;
+        tick = 0;
+    } else {
+        w->shake.life--;
+        tick = 1;
+    }
+    if (tick != 0) {
+        if (w->shake.life == 0) {
+            fn_8009436C(-1, &w->shake.eye);
+            fn_8009421C(-1, &w->shake.interest);
+        } else {
+            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
+                if (w->shake.factor != 0.0f) {
+                    w->shake.amp = w->shake.amp * w->shake.factor;
+                }
+                d = -w->shake.amp;
+            } else {
+                d = w->shake.amp;
+            }
+            sv = w->shake.eye;
+            sv.y += d;
+            fn_8009436C(-1, &sv);
+            sv = w->shake.interest;
+            sv.y += d;
+            fn_8009421C(-1, &sv);
+        }
+    }
+    fx_tumble_step(w->tumble, ot, 200);
+    fx_beams2_step(&w->beam, ot, 1);
+    fx_blur_step_n1(w->blur, ot, 2);
+    fx_screenglow_step(&w->glow, ot, 1);
+    return w->frame == 0x63;
+}
