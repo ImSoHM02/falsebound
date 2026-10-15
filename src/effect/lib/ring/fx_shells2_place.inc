@@ -22,7 +22,8 @@ typedef struct FxShells2Work {
     /* 0x144 */ u8 pad144[0x150 - 0x144];
     /* 0x150 */ f32 kr[2];
     /* 0x158 */ u8 pad158[0x174 - 0x158];
-    /* 0x174 */ s32 amax;
+    /* 0x174 */ u8 amax;           /* read as a byte by the original */
+    /* 0x175 */ u8 amax_pad[3];
 } FxShells2Work;
 
 typedef struct FxShells2Scratch {
