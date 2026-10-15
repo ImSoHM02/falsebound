@@ -1805,6 +1805,49 @@ None of the other 34 modules is near linking (8 or more non-exact functions each
   (unlinked modules with at most N non-exact functions), `fuzzcmp.py OLD NEW` (fuzzy rises and drops between two reports), `v_idx.py`
   (score one body text from stdin).
 
+## b143, b131, z098 lane (2026-10-15, Opus)
+
+No module linked; one shared body made exact, the three blockers much closer (fuzzy 15 rose, 4 to 100%, 0 dropped; WARNs
+unchanged at 109; `233 files OK`, `main.dol: OK`; the three modules' data clean).
+
+* **`fx_twists_step` exact** (b131, z098): one block per corner, each with its own uv template, and the v written into it in the
+  block: `{ GfxUV uv = { 1.0f, 0.0f }; uv.v = 1.0f + step * (f32)(j - 1); q.q.v[1].uv = uv; }` (four blocks, no `a`/`b` locals).
+  Four templates at the top of the loop block (`GfxUV t0..t3`) gave the u-words of all four registers before the v-words; the
+  blocks interleave them like the target (24 words to 0). Sibling `fx_rings_step` (b166, 97%) has the same template block: try it there.
+* **`fx_loops_step`** (b143, b161, b166): 29 -> 18 words. The FPR side is exact: the cos/sin results go through a named temporary
+  (`t = cos(ang); ox = lp->rx * t;` x4) and the floats are declared `ox, oy, pox, pix, poy, piy, rate, ix, iy, ang, t`. The direct form
+  `ox = lp->rx * (f32)cos(ang)` made the divisor 180.0 the first-coloured constant (f31) in every declaration, angle, store and scope
+  form; in a toy, removing the four initial `cos(0.0)` calls *and* the `__cvt_fp2unsigned` call restored the target's order, i.e. it is
+  the degree/simplify-sweep order, not the expression. Left: the pool base takes r31 and `n`/the `0x4330` word r30 (target swapped;
+  in the target the `0x4330` node is coloured before the pool base, as in `fx_twists_step` where `step`'s conversion creates it in
+  the outer body). Robust to all 120 int declaration orders, block scope, `rate = 90.0f; rate = rate / n;`, `prio` locals, segs
+  forms, extra loop temps (diagnostic). `fx_discs_step` (exact) gets the same order only through its third quad's `prio` logic.
+* **z098 `_unresolved`**: 800 -> 272 words (of 1142). The kite loop counter is signed (`i` reused; the target's `cmpwi`/`xoris`
+  conversion), the light step takes the caller's colour (`light_step_c.inc`, `GXColor col;` among the locals, as in b059: the
+  original's `col` sits above both `fx_sqrtf` temporaries), `w->ang_b += 6.28318548f;`, `(w->ang_b - w->ang_a) / 32.0f`,
+  `a.y += 2.0f;` (operand orders), chained twist stores (`drx = dry = 0.0f; phase = dphase = 0.0f; len = 2.0f;`). Left: (1) the
+  colour statics: writable statics (`#pragma section data_type ".rodata" ".rodata"`) take it to **91 words**, but the pragma also
+  moves the kite `switch`'s jump table from `.data` (where the original has it) to `.rodata`, so it is not applied (a reset pragma is
+  ignored inside a function and a reset at the end of the file changes nothing: the table is placed when the function is compiled);
+  (2) the frame is 0x10 smaller: the original's conversion temporaries start at sp+0x78, ours at 0x60 (an unaccessed 24-28 byte object
+  between `b` and the temporaries: unused locals, dead stores, dead conversions and dead inline-helper arrays all vanish; only a
+  *used* inline-helper `Vec t[2]` reproduced the frame); (3) case 0x2A colours `dy, dx*dx+dz*dz, dx, dz` as f31, f30, f29, f28 (ours
+  the sum first), robust to declaration order.
+* **b131 `_unresolved`**: 523 -> 144 words (of 822); with the writable-colour pragma (no jump table here: the frame `switch` is a
+  compare chain) **27 words**, all registers, but the pragma makes `equiv_check` WARN on the non-exact function (total 110), so the
+  committed version keeps `const` colours. Levers: the arch's parameter block holds the output pointer (`struct { s32 n; f32 amp, a0,
+  da; Vec a, b; Vec* pp; } hx;`, `hx.pp = w->path`: the target reloads n/amp/a0/da from the frame every iteration and keeps `pp` in the
+  block); the arch code itself inline in `_unresolved` (`pp = hx.pp; *pp = hx.a; pp++;` then `PSMTXMultVec(m, &lp, pp); pp->x +=
+  hx.a.x; ... pp++;`, `dy = mag / (f32)hx.n;` and `stepdeg` before the square root); the rotation part as a `static inline void
+  fx_aim_mtx(Mtx m, Vec* d)` (its `rv` and square-root temporary below the light block's `desc`, as in the target frame); `void* arg`
+  copied into `B131Work* w` first; the twist spawn indexes `w->twists[slot]` and `w->path[idx]` (no `FxTwist* tw`, no `pp`), with the
+  y difference in `dy` before the square root; the tails loop counts with `idx` (`delay = idx`) and the debris loop's slot is `tick`
+  (both reused locals). Left (with the pragma): the arch loop's `k` and pointer take r26/r30 where the target has r30/r26 (pointer forms,
+  block scope, declaration order, roles tried), and the twist spawn's `idx` and the find-free pointer swap r4/r5.
+* Tools (worktree `build/vt/`): `vt.py` (score a body variant inside its module, or a whole module variant with `INC = None`),
+  `try.py SPEC [-d NAME [-w]]` (parallel variants of a spec, optional register signature), `rs.py SPEC N SEED` (random permutations of
+  line blocks plus choices), `show.py MOD FUNC SRC [S E]` (side-by-side), `toy/gen*.py` (constant-colouring toys).
+
 ## Findings of the nineteenth C run (2026-10-15)
 
 z-modules only (run 17 did the b-modules; z276/z278 and b043 belong to another lane). Completed **z030, z075, z150 (the three-effect family)** in C: 162 of 233

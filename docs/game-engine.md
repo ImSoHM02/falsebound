@@ -603,6 +603,14 @@ the effect draws through that matrix (in the funnel: the mesh band and the two r
 streams, which move relative to a point) is projected by the camera's view directly. The square root is the refined `frsqrte` (`fx_sqrtf`, the code of `sqrtf` in `math.h`); `__frsqrte` is a compiler intrinsic, and `fxlib.h` declares it
 (`double __frsqrte(double)`, as `math.c` does) so that a host compiler passes the argument and takes the result correctly. The same root is the length that normalises the direction of `fx_spline3` and the hull of `fx_cones_step`.
 
+**Arches.** b131 strings its sixteen twisted bands along an arch: a parameter block `{ n, amp, a0, da, a, b, pp }` (n = 15 segments,
+height 30, angle 180 + k * 0 degrees, end points a and b, output array) is filled at frame 0x18 (first target's joint to the second
+target) and again at 0x28 (second target back to the saved joint position); the code writes pp[0] = a and then, for k = 1..n, a point
+`r = amp * sin(k * 180/n deg)` out from the chord, turned about it by `a0 + k * da` degrees, at height `k * |b - a| / n` along it,
+through the aim matrix of the chord (the pitch/heading pair above, built by a small inline `fx_aim_mtx`), plus a. Each band is then
+spawned on one chord piece `path[idx]..path[idx + 1]` per frame (frames 0x18-0x37), aimed at the next point. The block lives in the
+frame and is read back every iteration (the original passes it by address).
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
