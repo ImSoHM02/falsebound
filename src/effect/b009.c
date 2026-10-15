@@ -13,7 +13,7 @@
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x8AC */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA48 */
 /* @text 0xDC4 fn_60_DC4 (size 0x8B4) */
-/* @text 0x1678 fn_60_1678 (size 0x264) */
+#include "effect/lib/mb/fx_mb_place_r1.inc" /* @text 0x1678 */
 #include "effect/lib/mb/fx_mb_draw_r1.inc" /* @text 0x18DC */
 #include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x1E2C */
 #include "effect/lib/orb/fx_model8_draw_r1.inc" /* @text 0x2108 */

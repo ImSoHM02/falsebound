@@ -1,21 +1,11 @@
+#include <effect/lib/fxmb2.h>
+
 /*
  * The shell of b009's motes burst (see fx_mb_draw): the same 16 rings of 32 segments, but the origin is kept in the
  * work area (+0x44) and projected with the controller's own view matrix, the tables sit 0x68 bytes lower, and the
  * texture always uses the additive blend.
  */
-typedef struct FxMbWork_r1 {
-    /* 0x0000 */ GameTexBuf* tex[5];
-    /* 0x0014 */ u8 pad14[0x44 - 0x14];
-    /* 0x0044 */ Vec org;
-    /* 0x0050 */ u8 pad50[0x68 - 0x50];
-    /* 0x0068 */ f32 ta[16][33];
-    /* 0x08A8 */ f32 tb[16][33];
-    /* 0x10E8 */ f32 tc[16][33];
-    /* 0x1928 */ f32 td[16][33];
-    /* 0x2168 */ u8 pad2168[0x2180 - 0x2168];
-    /* 0x2180 */ u8 shell_col[4];
-    /* 0x2184 */ u8 ramp[17];
-} FxMbWork_r1;
+
 
 static void fx_mb_draw_r1(FxWaveCtl* ctl, FxMbWork_r1* w, void* unused)
 {
