@@ -36,6 +36,9 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
     for (i = 0; i < 8; i++) {
         fn_800A2768(&s->pt[i], host->view, &dead.pos, &depth[i]);
     }
+#ifdef TARGET_PC
+    depth[8] = depth[7]; /* PC: the console reads stack garbage here (only a sort key of the last segment) */
+#endif
     for (i = 0; i < 8; i++) {
         wl = w->ke0;
         if (w->frame % 2 != 0) {

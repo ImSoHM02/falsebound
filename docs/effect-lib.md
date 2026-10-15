@@ -1988,3 +1988,57 @@ non-exact functions (b002 16, b009/b079 5 each, b117 3, b136 7, b141 7, b150 6).
 * Tools in `build/cw/worker_tools/small_fixes/`: `rodiff2.py` (word diff of one section of two objects), `vro.py` (variant runner that also
   reports whether the module's `.rodata` is identical), `secsizes.py` (raw section sizes), `fuzzcmp.py` (per-function fuzzy changes between two
   reports), `floatfirst.py` (call-argument reorderer).
+
+## Funnel family polishing (2026-10-16, Opus lane): b000, b162, b163, b172, b173, b181, b182
+
+All seven modules are now exact except three shared bodies (`fx_funnel_rings2` 8 masked words, `fx_funnel_helix2` 41, `fx_orbit64_place`
+108); their `.rodata` is identical (`data_check --modules` clean). None links yet: those three bodies are the only blockers of all seven.
+Exact effect functions 3,961 -> 4,092 against the start of the lane (this includes the small-fixes merge); fuzzy 0 dropped; `equiv_check`
+WARNs unchanged at 109; `effect_views.py` 259 views, 0 disagree, 0 oversize (the `fx_fn_update` oversize view is gone).
+
+Made exact in every includer (masked words before): `fx_fn_update` 412, `fx_fn_update2` 69 (and b002's `fx_fn_update2_r1`), `fx_fnmodel8_mtx` 26,
+`fx_funnel_lattice` 29, `fx_funnel_orbs` 32, `fx_funnel_orbs40` 50, `fx_fnline_draw` 127, `fx_fnhelix_draw` 123, `fx_fnband_draw` 261,
+`fx_swarm40_draw` 223, `fx_swarm128f_draw` 218, `fx_orbit64_draw` 162, the module inits `fx_fn_init2b`/`2c`/`2d`/`2d_p1`/`2d_p2` (about 200 each)
+and `fx_fn_init1_p3`..`p6` (52 each).
+
+* **`fx_fn_update` / `fx_fn_update2`:** the run-20 levers (size-class stack order `desc, pb, pa, d, rot, m4, m3, m1, m2, col`; `sp = &sc`; constant-first
+  0xFFFE/0xFFFF/0xFFFD tests; console scratch 0x14B4 / 0x2CE0 with the bigger callee size under `TARGET_PC`; `fin` after the `fn_800A1998()` call,
+  `done` just before its loop). The shared `fx_fn_update2` keeps `w->org8[i] = w->dst` (only b002's copy reads `ctl->dst`). The `t7c` block's
+  constants (0x4000, 0xFFFF, 0), which the original loads above the `stage >= 2` test, come from a one-pass loop around the block
+  (`for (i = 0; i < 1; i++)`, as in `fx_bands5_draw`: a loop preheader). Ternary, local-copy, `else if` and `static inline` helper forms did not move them.
+* **`FxPrim1`, the dead prim (new type in `fxlib.h`):** the draws set up a one-vertex prim (tag 0x28, program 0x9B) that they hand to `fn_8009FAD4`
+  and never draw. It is 0x28 bytes (header, colour, position, uv), and the funnel draws project their points straight into its vertex position. That
+  is the FxProjSlot pattern: "pre" is the vertex colour, "post" its uv, and the 0x10-byte header sits right below. As one 40-byte object (64 class)
+  it lands where the original has it; as `GfxPrim dead` plus `FxProjSlot` the pieces sort into the 16 and 32 classes and the offsets above move.
+  Made `fx_fnhelix_draw` (with `Vec pv[2]`), `fx_fnline_draw`, `fx_swarm40_draw`, `fx_swarm128f_draw` and `fx_orbit64_draw` (with `pv[2]`) exact.
+  Bodies whose `FxProjSlot` version already matches are equivalent layouts; others with a frame difference around the dead prim are candidates.
+* **Named copies of the projected point:** `fx_swarm40_draw` keeps `c1 = dead.pos` / `c2 = dead.pos` (two `Vec`s, 16 class) and assigns the four
+  vertices from them. Separate `Vec` copies passed straight to `fx_strip_quad` are folded into its argument temporaries; a `Vec pv[2]` array is not.
+* **`fx_fnband_draw`:** the texture offsets are `s16` locals (`tsu`, `tsv`, `a`, `c`, `e`: the original `extsh`es them) and the sums use cached
+  `s16 du, dv` (assigned after the `ot` call, declared before `a`) while the products read `w->du`/`w->dv` (the original reloads the field for the
+  multiply and keeps the cached copy for the add).
+* **`fx_fnline_draw`:** `f32 depth[9]` (the projection loop fills 8, the last segment reads `depth[8]` uninitialised, as in the original); the band
+  colour chain is `switch (m) { case 0: case 1: ... case 2: case 3: ... }` (range tree); the sort key is `dp[0] = (depth[i] < depth[i + 1]) ? depth[i + 1]
+  : depth[i];` (the `<` form gives `fcmpo` in the original's operand order without `cror`).
+* **`fx_funnel_orbs` / `fx_funnel_orbs40`:** angle locals initialised at their declaration after `e, t, r`; `if (w->flicker && ...)` with `s->scale[e] *= 1.2f;
+  s->alpha[e] *= 0.7f;`; counters updated `c, a, b`; the height inline (`fn(r) * (kh1 + kh2 * fn(c))`; orbs40 `(f32)fx_fabs(...)` inline); orbs40 tests `t <= 0` first.
+* **`fx_swarm128f_draw`:** the cell index written at every use (`w->cx[FX_MOD(i, w->ncell)]`), the angle `(i * 0x1850 + (i % 3) * 0x850) + tk`, the dead prim set up before the quad.
+* **`fx_orbit64_draw`:** `(f32)(s16)(k * 0x20) / 128.0f` for the texture rows, `u8` colour locals, `wd` read after the `ot` call, statement order by hill climb.
+* **Module inits:** `fx_fn_init2b` and its copies return a `ret` that nothing sets: the body is `fx_fn_init2` with the texture loads removed, and the
+  original returns whatever r30 holds (r30 is saved but never written; the caller ignores the result). `ret = 0` under `TARGET_PC`. `fx_fn_init1_p3`..`p6`
+  had wrong constants from their generation (first texture id 0x31 instead of 0x12, the six per-stage colours), found with `stconst.py`; `k90` is
+  stored right after `k8c`.
+* **`.rodata` (the small-fixes lane's finding, applied here):** the module's own inits come after `_unresolved` (prototypes with `struct FxFnInit1Work`/
+  `FxFnInit2Work` tags before it; `fn_unresolved.inc` casts to the tags), `fx_fn_dead_b.inc` follows `fx_funnel_mesh.inc`, and the four modules with
+  their own `fx_fn_init1_pN` (b162, b163, b181, b182) include the library `fx_fn_init1.inc` uncalled at the old place (its literals start the pool, as
+  b009's `fx_scr9_init` does in b079). The `FxFnInit1Work` typedef is guarded so both can be included. Tail order: init2, init2b, init1.
+
+**Left:** `fx_funnel_rings2` (8 words: `base` r18 and `j` r21 swapped; declaration order, initialiser, ternary, if/else, parameter reuse and block
+scope tried); `fx_funnel_helix2` (94 -> 41: the original keeps per-helix angle copies `t1 = a1; t2 = a2;` like `fx_shells2_place`, which has the
+same unsolved register pattern: the original creates `a1`/`a2` before the `pts` walker; spin forms, header increments and pointer forms tried);
+`fx_orbit64_place` (139 -> 108: the original spills `c1..c3` and both scratch walkers in another slot order and keeps `q` in r17; declaration,
+block-scope and statement-order searches done). Permuter candidates. b002's `_r*`/`_n*` copies can take the same levers (not touched: other lane).
+
+Tools: `build/cw/worker_tools/fn_update/` (`pv.py`: parallel variant scorer and line hill climb through an overlay include directory, about 8
+compiles/s at `-j 15`; `stk.py` stack-offset map; `stconst.py` constant-store compare; `rochk.py` `.rodata` + scores; `move_inits.py`,
+`move_init1.py`, `try_orders.py`; the `v_*.py` variant files).
