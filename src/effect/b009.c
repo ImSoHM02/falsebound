@@ -15,8 +15,8 @@
 #include "effect/lib/scr9/fx_scr9_step.inc" /* @text 0xDC4 */
 #include "effect/lib/mb/fx_mb_place_r1.inc" /* @text 0x1678 */
 #include "effect/lib/mb/fx_mb_draw_r1.inc" /* @text 0x18DC */
-#include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x1E2C */
-#include "effect/lib/orb/fx_model8_draw_r1.inc" /* @text 0x2108 */
+#include "effect/lib/orb/fx_model8_mtx_r8.inc" /* @text 0x1E2C */
+#include "effect/lib/orb/fx_model8_draw_r4.inc" /* @text 0x2108 */
 #include "effect/lib/ring/fx_motes128d_place.inc" /* @text 0x23FC */
 #include "effect/lib/sprite/fx_sparks128_draw_r2.inc" /* @text 0x25F0 */
 #include "effect/lib/scr9/fx_scr9_place.inc" /* @text 0x28FC */

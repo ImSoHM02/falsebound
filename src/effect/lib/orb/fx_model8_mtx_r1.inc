@@ -1,14 +1,15 @@
+/* Retargeted from fx_model8_mtx (same code at other offsets and constants). */
 /*
  * Builds the eight model matrices of a model-chain effect (the b032 family): model i is turned by fixed
  * angle steps per model, scaled by its progress / 16384 and placed at its origin (reset to the effect's end
  * point while the progress is 0 or less); the matrix is built as the controller builds its own and copied to
- * the work area. The two alphas of model i stay at their maximum over the first three quarters of the progress and fade out over
- * the last quarter (in this variant both stay at their maximum until 0x3000).
+ * the work area. The two alphas of model i ramp up over the first quarter of the progress and down over
+ * the last quarter.
  */
 typedef struct FxWaveCtl_fxmodel8mtxr1 {
-    /* 0x000 */ u8 pad0[0x38];
-    /* 0x038 */ Vec p2;
-    /* 0x044 */ u8 pad44[0x1C8];
+    /* 0x000 */ u8 pad0[0x74];
+    /* 0x074 */ Vec p2;
+    /* 0x080 */ u8 pad80[0x18C];
     /* 0x20C */ Vec pos;
     /* 0x218 */ Vec scale;
     /* 0x224 */ s32 rx;
@@ -22,30 +23,30 @@ typedef struct FxWaveCtl_fxmodel8mtxr1 {
 } FxWaveCtl_fxmodel8mtxr1;
 
 typedef struct FxModel8Work_fxmodel8mtxr1 {
-    /* 0x000 */ u8 pad0[0x2198];
-    /* 0x2198 */ Mtx mtx[8];
-    /* 0x2318 */ Vec org[8];
-    /* 0x2378 */ u8 pad2378[0x258];
-    /* 0x25D0 */ s32 prog[8];
-    /* 0x25F0 */ u8 pad25F0[0xA];
-    /* 0x25FA */ u8 c2b1e;
-    /* 0x25FB */ u8 c2b1f;
+    /* 0x000 */ u8 pad0[0x304];
+    /* 0x304 */ Mtx mtx[8];
+    /* 0x484 */ Vec org[8];
+    /* 0x4E4 */ u8 pad4E4[0x4B0];
+    /* 0x994 */ s32 prog[8];
+    /* 0x9B4 */ u8 pad9B4[0xA];
+    /* 0x9BE */ u8 c2b1e;
+    /* 0x9BF */ u8 c2b1f;
 } FxModel8Work_fxmodel8mtxr1;
 
 typedef struct FxModel8Scratch_fxmodel8mtxr1 {
-    /* 0x000 */ u8 pad0[0x898];
-    /* 0x898 */ u8 alpha[8][2];
+    /* 0x000 */ u8 pad0[0x2CC8];
+    /* 0x2CC8 */ u8 alpha[8][2];
 } FxModel8Scratch_fxmodel8mtxr1;
 
 static void fx_model8_mtx_r1(FxWaveCtl_fxmodel8mtxr1* ctl, FxModel8Work_fxmodel8mtxr1* w, FxModel8Scratch_fxmodel8mtxr1* s)
 {
-    Mtx m4;
-    Mtx m3;
     Mtx m1;
     Mtx m2;
+    Mtx m3;
+    Mtx m4;
     Vec rot;
-    s32 p;
     s32 i;
+    s32 p;
     s32 a1 = 0x5863;
     s32 a2 = 0x2356;
     s32 q;
@@ -89,11 +90,18 @@ static void fx_model8_mtx_r1(FxWaveCtl_fxmodel8mtxr1* ctl, FxModel8Work_fxmodel8
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->mtx[i]);
         q = 0x4000 - p;
-        if (p < 0x3000) {
+        if (p < 0x1000) {
+            s->alpha[i][0] = (w->c2b1e * p) / 4096;
+        } else if (p < 0x3000) {
             s->alpha[i][0] = w->c2b1e;
-            s->alpha[i][1] = w->c2b1f;
         } else {
             s->alpha[i][0] = (w->c2b1e * q) / 4096;
+        }
+        if (p < 0x1000) {
+            s->alpha[i][1] = (w->c2b1f * p) / 4096;
+        } else if (p < 0x3000) {
+            s->alpha[i][1] = w->c2b1f;
+        } else {
             s->alpha[i][1] = (w->c2b1f * q) / 4096;
         }
         a1 += 0x2358;
