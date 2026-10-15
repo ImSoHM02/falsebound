@@ -1668,13 +1668,15 @@ int fn_800C6E80(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
     int a = *(const u8*) pa;
+    MonsterStats* sa;
+    MonsterStats* sb;
     int b = *(const u8*) pb;
     MarshalRec* ref = fn_800A6BF0(m->side, m->cur);
-    MonsterStats* sa = &m->stats[a];
-    MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
 
+    sa = &m->stats[a];
+    sb = &m->stats[b];
     if (fn_800A7550(m->side, a) != 0) {
         ka = CARD_ABS(sa->aff[0] - ref->aff[0]) + CARD_ABS(sa->aff[1] - ref->aff[1]) + CARD_ABS(sa->aff[2] - ref->aff[2]);
     } else {
@@ -2053,13 +2055,13 @@ void fn_800C5ED0(u8 alpha)
     u8 cells[0x100];
     Formation* f;
     ArmySlot* army;
-    ArmySlotMonster* mon;
     u32 color;
     f32 sx;
-    f32 spacing;
     int n;
-    int n2;
     int title_w;
+    int n2;
+    ArmySlotMonster* mon;
+    f32 spacing;
     int i;
 
     f = fn_800A6A88(m->side, m->cur);
@@ -2084,8 +2086,8 @@ void fn_800C5ED0(u8 alpha)
     }
     {
         if (m->hint_view) {
-            sx = 24.0f;
             n2 = fn_800911B8(0x100, buf, 0x63);
+            sx = 24.0f;
             spacing = 0.0f;
             fn_80091250(n2, buf, &mw, &mh, 24.0f, -1.0f, spacing);
             if (mw > 448.0f) {
@@ -2095,8 +2097,8 @@ void fn_800C5ED0(u8 alpha)
                 sx *= s;
                 spacing *= s;
             }
-            fn_80091810(&cb, n2, buf, 2.0f + (320.0f - mw * 0.5f), 34.0f, sx, -1.0f, spacing);
-            fn_80091810(&ca, n2, buf, 320.0f - mw * 0.5f, 32.0f, sx, -1.0f, spacing);
+            fn_80091810(&cb, n2, buf, 2.0f + (320.0f - mw / 2.0f), 34.0f, sx, -1.0f, spacing);
+            fn_80091810(&ca, n2, buf, 320.0f - mw / 2.0f, 32.0f, sx, -1.0f, spacing);
         }
         fn_800ACB0C(1, 96.0f, 64.0f, 448.0f, 356.0f, alpha);
         fn_80091894(&cc, n, title, (f32) (0x140 - title_w / 2), 72.0f);
