@@ -27,8 +27,8 @@ static void fx_scr9_place(void* unused, FxScr9Work* w, FxScr9Scratch* s)
     u2 = w->spin2 * w->frame;
     u1 = w->spin1 * w->frame;
     for (i = 0; i <= 32; i++) {
-        t2 = u2 + ph2;
         t1 = u1 + ph1;
+        t2 = u2 + ph2;
         v2 = t2 + 0x4000;
         v1 = t1 + 0x4000;
         for (j = 0; j <= 2; j++) {
