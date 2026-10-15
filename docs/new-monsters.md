@@ -430,7 +430,8 @@ objects before the change; `equiv_check` 109 WARNs as before). Under `TARGET_PC`
 | `MON_IS_ROSTER(id)` / `MON_NOT_ROSTER(id)` | `(id) < ROSTER_COUNT` / `(id) >= ROSTER_COUNT` | a table of defined ids: 0..0xB0 and the defined new ids (a negative id is not "not roster", as the comparison) |
 | `MON_NOT_DEF(id)` | `(id) >= MONSTER_COUNT` | not 0..0xBA and not a defined new id |
 | `MON_MSG(id, msg)` | `(msg)` | the message of the new monster that the formula value stands for (the six formulas give disjoint ranges for ids 0xBB..0xFE, section 3.3) |
-| `MON_ART(id)` | `(id)` | the donor whose sound bank, cue slot and B module a new monster uses |
+| `MON_ART(id)` | `(id)` | the donor whose sound bank and cue slot a new monster uses |
+| `MON_FX_B(id)` | `(id)` | the basic-attack module (B_MODULE.MRG slot): a PC table, the id itself for retail monsters and the art donor's for new ones unless a mod chooses another (`basic_effect`, stage 3b, 2026-10-16) |
 | `MON_FOR_ROSTER(i)` | `for ((i) = 0; (i) < ROSTER_COUNT; (i)++)` | every id up to `ROSTER_CAP` that is a roster monster (skips 0xB1..0xBA, whose aliases 0xB4..0xB6 would reach the records of 0xA1..0xA3, hazard 4.2) |
 
 **Sites** (line numbers of the implementing commit; L-rows of section 4):
@@ -450,7 +451,7 @@ objects before the change; `equiv_check` 109 WARNs as before). Under `TARGET_PC`
 | | 1854-1860, 1971, 1987, 2003 | `MONSTER_NONE` | L03 (opcodes 36 and 41) |
 | | 6332, 7469, 7480, 7509, 7516, 8246, 8269, 8271, 8286, 8288, 9507 | `MON_MSG` | T24, T25, T27, T28 |
 | `src/game/effect.c` | 374, 548, 801, 811, 825, 841, 8028 | `MONSTER_NONE` | L02 |
-| | 802, 812, 1692, 1711 | `MON_ART` | the B module (T19) |
+| | 802, 812, 1692, 1711 | `MON_FX_B` (was `MON_ART` until stage 3b) | the B module (T19) |
 | | 4000, 4001, 4024 | `MON_ART` | sound bank, cue slot (T17, T18) |
 | | 7285, 7912, 7938 | `MON_MSG` | T24, T27, T28 |
 | `src/game/unit_800C204C.c` | 132-145 | `TARGET_PC`: the list of the roster ids that exist and its count | T05, L12 |
@@ -495,5 +496,6 @@ donor), 5 (test run: challenge mode grid, formation, 3D preview, info, battle), 
 driver's header array under `TARGET_PC` and let the mod loader append bank records to a virtual `grp.pac`, or keep the donor's bank and
 only allow new cue tables (`SECTL.MRG` slot after the items; `sound_if.c` maps kind 0 indices `>= 0xBB` onto items today, so a PC branch
 in `fn_800CA88C`/`fn_800CA944` would be needed). Own effects: a B module is code; a new monster's basic attack can only be another
-decompiled module, chosen through `MON_ART` or a separate effect donor (a second PC table), never mod data. Event scripts: redirect
+decompiled module, never mod data. **Done in stage 3b (2026-10-16):** the separate effect table (`MON_FX_B`, `basic_effect` for retail
+and new monsters) and effect skins (textures and colour tint of a monster's attack effects; the port's mods documentation, "Mods, stage 3b"). Event scripts: redirect
 `unit_800CFFBC.c:333` (kind 7) and `:1002` through `MON_ART` if event mods should show new monsters.
