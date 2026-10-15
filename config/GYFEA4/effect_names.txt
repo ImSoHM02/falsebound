@@ -835,3 +835,4 @@ b009 fn_60_28FC fx_scr9_place scr9/fx_scr9_place.inc
 b009 fn_60_2C20 fx_scr9_draw scr9/fx_scr9_draw.inc
 b009 fn_60_DC4 fx_scr9_step scr9/fx_scr9_step.inc
 b009 fn_60_398 fx_scr9_init scr9/fx_scr9_init.inc
+b079 fn_97_388 fx_scr9_init_p1 scr9/fx_scr9_init_p1.inc

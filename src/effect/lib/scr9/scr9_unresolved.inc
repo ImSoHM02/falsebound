@@ -1,8 +1,14 @@
 /*
- * Parameters of the screen-ribbon modules (b009, b079): SC9_T_STEP (the frame at which the step starts), SC9_T1 .. SC9_T4 (the
- * frames at which the stage is pushed to 1, 2, 3 and 0xFFFF), SC9_END (the frame count at which the effect ends).
+ * Parameters of the screen-ribbon modules (b009, b079): SC9_INIT (the init body), SC9_INIT_CHECK (defined: the start fails
+ * when the init does, else its result is ignored), SC9_JOINT (the id of the first attachment point of the first target),
+ * SC9_CLOSE_STOPS (defined: the end of the effect also stops it), SC9_T_STEP (the frame at which the step starts), SC9_T1 ..
+ * SC9_T4 (the frames at which the stage is pushed to 1, 2, 3 and 0xFFFF), SC9_END (the frame count at which the effect ends).
  */
 #ifndef SC9_T_STEP
+#define SC9_INIT fx_scr9_init
+#define SC9_INIT_CHECK
+#define SC9_JOINT 1
+#define SC9_CLOSE_STOPS
 #define SC9_T_STEP 0xA
 #define SC9_T1 0x4B
 #define SC9_T2 0x5C
@@ -33,8 +39,13 @@ s32 _unresolved(FxScr9Main* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fx_scr9_init(&w->ctl, cmd, t);
+#ifdef SC9_INIT_CHECK
+        ret = SC9_INIT(&w->ctl, cmd, t);
         if (ret == 0) {
+#else
+        SC9_INIT(&w->ctl, cmd, t);
+        {
+#endif
             w->ctl.done = 0;
             w->ctl.running = 0;
             w->ctl.frame = 0;
@@ -45,10 +56,16 @@ s32 _unresolved(FxScr9Main* w, s32 cmd)
             w->ctl.rx = 0;
             w->ctl.ry = 0;
             w->ctl.rz = 0;
-            fx_set_target_joints2(1, 1, 1);
+            fx_set_target_joints2(SC9_JOINT, 1, 1);
+#ifdef SC9_INIT_CHECK
             ret = 0;
+#else
+            return 0;
+#endif
         }
+#ifdef SC9_INIT_CHECK
         return ret;
+#endif
     }
     w->ctl.running = 0;
     fn_80093340(w->ctl.view);
@@ -84,7 +101,9 @@ s32 _unresolved(FxScr9Main* w, s32 cmd)
     }
     if (t->stage == 0x10000) {
         w->ctl.done = 0x10000;
+#ifdef SC9_CLOSE_STOPS
         w->ctl.running = 0;
+#endif
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;

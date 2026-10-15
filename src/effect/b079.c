@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x388 fn_97_388 (size 0x514) */
+#include "effect/lib/scr9/fx_scr9_init_p1.inc" /* @text 0x388 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x89C */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA38 */
 #include "effect/lib/scr9/fx_scr9_step.inc" /* @text 0xDB4 */
@@ -24,3 +24,12 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x358) */
+#define SC9_INIT fx_scr9_init_p1
+#define SC9_JOINT 0x5A
+#define SC9_T_STEP 0x3A
+#define SC9_T1 0x5F
+#define SC9_T2 0x76
+#define SC9_T3 0x96
+#define SC9_T4 0xA0
+#define SC9_END 0x12C
+#include "effect/lib/scr9/scr9_unresolved.inc"
