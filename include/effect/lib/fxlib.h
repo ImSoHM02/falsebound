@@ -41,6 +41,7 @@
 #include <effect/lib/fxmz.h>
 #include <effect/lib/fxfnp.h>
 #include <effect/lib/fxosb.h>
+#include <effect/lib/fxz30.h>
 #include <effect/lib/fxfnfl.h>
 #include <effect/lib/fxgi24.h>
 #include <effect/lib/fxspray.h>
