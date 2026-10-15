@@ -359,10 +359,20 @@ returns, and anything else is a call. The opcodes 12-65 are:
 | 42, 44, 45, 46 | a player unit appears from a formation / switch a unit on / place a unit (into a base, or onto the map heading for another unit) / remove a unit |
 | 43 | load the model of a monster or marshal |
 | 47 | AI of an enemy unit (kind, state, target) |
-| 48-63 | conditions: clock at 00:00:00; time limit reached; base owned by side; engagement at base; flag equals; marshal meets enemy; a unit near a point; garrison contains monster; count of bases owned; clock equals; player owns skill / monster; unit defeated; monster in a marshal's team; map-mode bit; "script yielded" |
+| 48-63 | conditions: clock at 00:00:00; time limit reached; base owned by side; engagement at base; flag equals; marshal meets enemy; a unit near a point; garrison contains monster; count of bases owned; clock equals; player owns skill / monster; unit defeated; monster in a marshal's team; map-mode bit (`unk90` bit 11); at least one story cleared (63, `GameData.story_clear != 0` through `fn_800A6D1C`) |
 | 64, 65 | play sound `w2` / copy HP between two units |
 
 Details: [map.h](../include/game/map.h), [game-structs.md](game-structs.md) 4.4, [matching-log.md](matching-log.md) (`unit_800060C8.c`).
+
+**Later playthroughs in the scripts (opcode 63).** `GameData.story_clear` holds one bit per finished story (Yugi 1, Seto 2, Joey 4,
+set by the hub at a story's end). Opcode 63 only asks whether any bit is set, so the scripts know two cases: first playthrough or
+later. 22 commands in 13 mission scripts use it (none in Joey's, which can only be played after the other two stories). Most pick
+between two versions of a scripted enemy squad (opcode 41), because squads placed by a script carry their own levels and do not get
+the +30 per cleared story of 4.5: in `y01.lsc` the squad of monster 0x49 (Silver Fang) is level 1, or 31 when a story is cleared.
+The final missions add a super boss: in `Y22.lsc` (Yugi's last mission) command 219 ends the mission with the ending movie on a first
+playthrough, and on a later one has Nitemare (marshal 0x1D) appear with Obelisk the Tormentor (0xA1) at level 99, then a cut-scene,
+and the mission continues until that unit is beaten; `S21.lsc` (Seto's last) does the same with Slifer the Sky Dragon (0xA2).
+A script can use the same test to make anything depend on a finished playthrough, for example a recruitment through opcode 35.
 
 ### 3.4 Event scripts (cut-scenes)
 
