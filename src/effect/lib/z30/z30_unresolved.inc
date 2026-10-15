@@ -39,7 +39,7 @@ s32 _unresolved(void* arg, s32 cmd)
             ret = Z30_INIT_B((FxWaveCtl*)ctl, cmd, (struct FxZ30InitBWork*)w2);
         }
         if (ret == 0) {
-            ret = fx_dual128_init((FxWaveCtl*)ctl, cmd, (FxDual128Work*)dw);
+            ret = fx_dual128_init((FxWaveCtl*)ctl, cmd, (struct FxDual128Work*)dw);
         }
         return Z30_COLLECT((FxTargets*)ctl, cmd);
     }

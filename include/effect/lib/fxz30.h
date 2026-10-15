@@ -128,8 +128,10 @@ typedef struct FxZ30UpdBWork {
     /* 0x1344 */ Vec light_pos;
 } FxZ30UpdBWork;
 
+struct FxDual128Work;
 struct FxZ30InitAWork;
 struct FxZ30InitBWork;
+static s32 fx_dual128_init(FxWaveCtl* ctl, s32 unused, struct FxDual128Work* w);
 static s32 fx_z30_init_a(FxWaveCtl* ctl, s32 cmd, struct FxZ30InitAWork* w);
 static s32 fx_z30_init_b(FxWaveCtl* ctl, s32 cmd, struct FxZ30InitBWork* w);
 static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w);
