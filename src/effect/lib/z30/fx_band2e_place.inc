@@ -2,7 +2,7 @@
  * The two-row 17-point band of the z030 family (fx_band2b_place_r2 with 17 points and a five-way switch for the radius
  * of the row): row j's circle radius is the progress radius moved by one of two offsets.
  */
-typedef struct FxBand2cWork {
+typedef struct FxBand2eWork {
     /* 0x000 */ u8 pad0[0x38];
     /* 0x038 */ Vec org;
     /* 0x044 */ u8 pad44[4];
@@ -20,16 +20,16 @@ typedef struct FxBand2cWork {
     /* 0x3C9 */ u8 cb;
     /* 0x3CA */ u8 pad3CA[2];
     /* 0x3CC */ s32 off;
-} FxBand2cWork;
+} FxBand2eWork;
 
-typedef struct FxBand2cScratch {
+typedef struct FxBand2eScratch {
     /* 0x000 */ u8 pad0[0x568];
     /* 0x568 */ f32 sin_t[2][17];
     /* 0x5F0 */ f32 cos_t[2][17];
     /* 0x678 */ u8 alpha[2];
-} FxBand2cScratch;
+} FxBand2eScratch;
 
-static void fx_band2c_place(void* unused, FxBand2cWork* w, FxBand2cScratch* s)
+static void fx_band2e_place(void* unused, FxBand2eWork* w, FxBand2eScratch* s)
 {
     s32 t;
     s32 off = 0;

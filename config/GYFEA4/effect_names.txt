@@ -752,10 +752,11 @@ z257 fn_40_3360 fx_sphere13_draw funnel/fx_sphere13_draw.inc
 z257 fn_40_FEC fx_osb_init osb/fx_osb_init.inc
 z257 fn_40_14D4 fx_osb_update osb/fx_osb_update.inc
 z257 fn_40_37CC fx_flare_draw_n1 flare/fx_flare_draw_n1.inc
-z030 fn_11_267C fx_band2c_place z30/fx_band2c_place.inc
+z030 fn_11_267C fx_band2e_place z30/fx_band2e_place.inc
 z030 fn_11_1444 fx_band2d_place z30/fx_band2d_place.inc
 z030 fn_11_2C88 fx_orbs16_place z30/fx_orbs16_place.inc
 z030 fn_11_4874 fx_orbs64_place_c z30/fx_orbs64_place_c.inc
 z030 fn_11_5048 fx_orbs64_place_d z30/fx_orbs64_place_d.inc
 z030 fn_11_4004 fx_orbs48_place z30/fx_orbs48_place.inc
 z030 fn_11_1ADC fx_rings3_place z30/fx_rings3_place.inc
+z030 fn_11_16A4 fx_band2f_draw z30/fx_band2f_draw.inc

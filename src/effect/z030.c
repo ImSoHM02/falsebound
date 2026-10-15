@@ -14,10 +14,10 @@
 /* @text 0x94C fn_11_94C (size 0x560) */
 /* @text 0xEAC fn_11_EAC (size 0x598) */
 #include "effect/lib/z30/fx_band2d_place.inc" /* @text 0x1444 */
-/* @text 0x16A4 fn_11_16A4 (size 0x438) */
+#include "effect/lib/z30/fx_band2f_draw.inc" /* @text 0x16A4 */
 #include "effect/lib/z30/fx_rings3_place.inc" /* @text 0x1ADC */
 /* @text 0x1F50 fn_11_1F50 (size 0x72C) */
-#include "effect/lib/z30/fx_band2c_place.inc" /* @text 0x267C */
+#include "effect/lib/z30/fx_band2e_place.inc" /* @text 0x267C */
 /* @text 0x2880 fn_11_2880 (size 0x408) */
 #include "effect/lib/z30/fx_orbs16_place.inc" /* @text 0x2C88 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r2.inc" /* @text 0x2ECC */
