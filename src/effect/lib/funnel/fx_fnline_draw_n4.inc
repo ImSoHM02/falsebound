@@ -108,7 +108,6 @@ static void fx_fnline_draw_n4(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
             q.v[1].pos = out.v[m * 4 + 1];
             q.v[2].pos = out.v[m * 4 + 2];
             q.v[3].pos = out.v[m * 4 + 3];
-            dp[0] = (depth[i] < depth[i + 1]) ? depth[i + 1] : depth[i];
             fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * dp[0]));
         }
     }
