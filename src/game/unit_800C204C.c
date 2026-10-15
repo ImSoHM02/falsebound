@@ -2338,7 +2338,6 @@ void fn_800C4E98(u8 alpha)
     GXColor t2 = { 0x20, 0x20, 0x20, 0 };
     GXColor t3 = { 0x80, 0x80, 0x80, 0 };
     static const u8 stat_icon[9] = { 0x3D, 0x3E, 0x0B, 0x3F, 0x34, 0x36, 0x37, 0x38, 0x49 };
-    GXColor tmp = { 0, 0x80, 0x80, 0 };
     u16 buf1[0x100];
     u16 buf2[0x100];
     Formation* f;
@@ -2355,8 +2354,6 @@ void fn_800C4E98(u8 alpha)
     int py;
     int idx;
     int thumb;
-    f32 sx;
-    f32 spacing;
     f32 frac;
 
     t1.a = alpha;
@@ -2369,10 +2366,12 @@ void fn_800C4E98(u8 alpha)
     if (fn_800A76B8(m->side, m->cur) != 0) {
         f = fn_800A6A88(m->side, m->cur);
         if (f != NULL && f->marshal < MARSHAL_COUNT) {
+            f32 sx;
+            f32 spacing;
+
             n = fn_800911B8(0x100, buf1, f->marshal + 0x172);
-            sx = 24.0f;
+            sx = mh = 24.0f;
             spacing = 0.0f;
-            mh = 24.0f;
             mw = (f32) (n * 0x14 + 4);
             fn_80091250(n, buf1, &mw, &mh, 24.0f, -1.0f, spacing);
             if (mw > 260.0f) {
@@ -2382,19 +2381,19 @@ void fn_800C4E98(u8 alpha)
                 sx *= s;
                 spacing *= s;
             }
-            fn_80091810(&c1, n, buf1, 2.0f + (156.0f - mw * 0.5f), 26.0f, sx, -1.0f, spacing);
-            fn_80091810(&c3, n, buf1, 156.0f - mw * 0.5f, 24.0f, sx, -1.0f, spacing);
+            fn_80091810(&c1, n, buf1, 2.0f + (156.0f - mw / 2.0f), 26.0f, sx, -1.0f, spacing);
+            fn_80091810(&c3, n, buf1, 156.0f - mw / 2.0f, 24.0f, sx, -1.0f, spacing);
         }
     }
-    color = (u8) alpha | 0x80808000;
+    color = alpha | 0x80808000;
     fn_800C29E0(0xC, 0x1A, 0x34, 0x11E, 0x34, color);
     rec = fn_800A6BF0(m->side, m->cur);
     col_sel = color;
-    col_dim = (u8) alpha | 0x20202000;
+    col_dim = alpha | 0x20202000;
     held = fn_80092C84(0, 0, 0x400) != 0;
     if (rec != NULL) {
-        col_sel = (u8) alpha | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
-        col_dim = (u8) alpha | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
+        col_sel = alpha | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
+        col_dim = alpha | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
     }
     fn_800ABB84(5, 42.0f, 68.0f, 32.0f, 32.0f, alpha);
     for (i = 0; i < 9; i++) {
@@ -2406,12 +2405,15 @@ void fn_800C4E98(u8 alpha)
     }
     fn_800ABB84(6, 270.0f, 68.0f, 32.0f, 32.0f, alpha);
     fn_800C29E0(0xC, 0x1A, 0x54, 0x11E, 0x54, color);
-    id = m->list[m->unk144A + (m->unk1449 + m->unk144B) * 3];
+    idx = m->unk144A + (m->unk1449 + m->unk144B) * 3;
+    id = m->list[idx];
     if (fn_800A7550(m->side, id) != 0) {
+        f32 sx;
+        f32 spacing;
+
         n = fn_800911B8(0x100, buf2, id + 0xB7);
-        sx = 24.0f;
+        sx = mh2 = 24.0f;
         spacing = 0.0f;
-        mh2 = 24.0f;
         mw2 = (f32) (n * 0x14 + 4);
         fn_80091250(n, buf2, &mw2, &mh2, 24.0f, -1.0f, spacing);
         if (mw2 > 260.0f) {
@@ -2421,8 +2423,8 @@ void fn_800C4E98(u8 alpha)
             sx *= s;
             spacing *= s;
         }
-        fn_80091810(&c1, n, buf2, 2.0f + (156.0f - mw2 * 0.5f), 90.0f, sx, -1.0f, spacing);
-        fn_80091810(&c3, n, buf2, 156.0f - mw2 * 0.5f, 88.0f, sx, -1.0f, spacing);
+        fn_80091810(&c1, n, buf2, 2.0f + (156.0f - mw2 / 2.0f), 90.0f, sx, -1.0f, spacing);
+        fn_80091810(&c3, n, buf2, 156.0f - mw2 / 2.0f, 88.0f, sx, -1.0f, spacing);
     }
     fn_800C29E0(0xC, 0x1A, 0x74, 0x11E, 0x74, color);
     for (i = 0; i < 12; i++) {
@@ -2434,9 +2436,13 @@ void fn_800C4E98(u8 alpha)
             fn_800C3AC8(m->list[idx], px, py, color);
         }
     }
-    color2 = (u8) alpha | 0x808000;
-    tmp.a = alpha;
-    col = tmp;
+    color2 = alpha | 0x808000;
+    {
+        GXColor tmp = { 0, 0x80, 0x80, 0 };
+
+        tmp.a = alpha;
+        col = tmp;
+    }
     frac = (f32) m->unk1449 / 55.0f;
     thumb = (int) (222.0f * frac);
     fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, color2);
