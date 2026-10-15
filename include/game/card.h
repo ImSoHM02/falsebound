@@ -70,9 +70,10 @@ extern u8 port_mon_flags[0x100];
 int port_mon_msg(int id, int msg);
 /* The id whose sound bank, cue slot and basic-attack module a monster uses (retail ids: the id itself). */
 int port_mon_art(int id);
-/* The record of Texture/PICTURE.MRG for a table index of fn_800A55C0 (retail ids: the index; MONSTER_NONE: the blank picture 0xBB;
- * a new monster: its own record after the blank one), -1 for none. */
-int port_mon_picture(int index);
+/* The record of Texture/PICTURE.MRG for picture `sub` (the monster id the asset is registered under) whose card number gave the table
+ * index `index` of fn_800A55C0: retail ids the index, MONSTER_NONE the blank picture 0xBB, a new monster with a picture of its own its
+ * record after the blank one; -1 for none. */
+int port_mon_picture(int sub, int index);
 static inline int mon_flag(int id, int flag)
 {
     return (unsigned)id < 0x100u && (port_mon_flags[id] & flag) != 0;

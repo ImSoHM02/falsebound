@@ -367,7 +367,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
 #ifdef TARGET_PC
             /* PC: the record of the picture archive: MONSTER_NONE (0xFF on PC) is the blank picture 0xBB, and the pictures of
              * new monsters follow it (card.h, port/src/port_monsters.c) */
-            index = port_mon_picture(index);
+            index = port_mon_picture(sub, index);
             if (index < 0) {
                 return 0;
             }
