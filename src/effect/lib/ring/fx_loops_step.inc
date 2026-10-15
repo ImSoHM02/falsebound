@@ -24,16 +24,17 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
     s32 segs;
     s32 j;
     s32 tick;
+    f32 ox;
     f32 oy;
     f32 pox;
     f32 pix;
     f32 poy;
     f32 piy;
     f32 rate;
-    f32 ox;
     f32 ix;
     f32 iy;
     f32 ang;
+    f32 t;
 
     fn_80093340(view);
     for (i = 0; i < count; i++) {
@@ -98,10 +99,14 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
             poy = oy;
             piy = iy;
             ang = 3.1415927f * (rate * j) / 180.0f;
-            ox = lp->rx * (f32)cos(ang);
-            oy = lp->ry * (f32)cos(ang);
-            ix = lp->rx * (f32)sin(ang);
-            iy = lp->ry * (f32)sin(ang);
+            t = cos(ang);
+            ox = lp->rx * t;
+            t = cos(ang);
+            oy = lp->ry * t;
+            t = sin(ang);
+            ix = lp->rx * t;
+            t = sin(ang);
+            iy = lp->ry * t;
             c[0].x = pox;
             c[0].z = pix;
             c[0].y = 0.0f;

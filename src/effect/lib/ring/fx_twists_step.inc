@@ -29,8 +29,6 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
     f32 piy;
     f32 rate;
     f32 step;
-    f32 a;
-    f32 b;
     f32 ang;
 
     fn_80093340(view);
@@ -104,25 +102,36 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
             Vec c[3]; /* one short in the original: c[3] lands on the dead cam matrix (PC: a real fourth corner) */
 #endif
             f32 depth[4];
-            GfxUV t0 = { 0.0f, 0.0f };
-            GfxUV t1 = { 1.0f, 0.0f };
-            GfxUV t2 = { 1.0f, 0.0f };
-            GfxUV t3 = { 0.0f, 0.0f };
 
             pox = ox;
             pix = ix;
             poy = oy;
             piy = iy;
-            a = 1.0f + step * (f32)(j - 1);
-            t0.v = a;
-            t1.v = a;
-            b = 1.0f + step * (f32)j;
-            t2.v = b;
-            t3.v = b;
-            q.q.v[0].uv = t0;
-            q.q.v[1].uv = t1;
-            q.q.v[2].uv = t2;
-            q.q.v[3].uv = t3;
+            /* One block per corner, each with its own uv template (the u is fixed, the v runs along the band). */
+            {
+                GfxUV uv = { 0.0f, 0.0f };
+
+                uv.v = 1.0f + step * (f32)(j - 1);
+                q.q.v[0].uv = uv;
+            }
+            {
+                GfxUV uv = { 1.0f, 0.0f };
+
+                uv.v = 1.0f + step * (f32)(j - 1);
+                q.q.v[1].uv = uv;
+            }
+            {
+                GfxUV uv = { 1.0f, 0.0f };
+
+                uv.v = 1.0f + step * (f32)j;
+                q.q.v[2].uv = uv;
+            }
+            {
+                GfxUV uv = { 0.0f, 0.0f };
+
+                uv.v = 1.0f + step * (f32)j;
+                q.q.v[3].uv = uv;
+            }
             ang = rate * (f32)j;
             ox = tw->rx * (f32)cos(3.14159274f * (tw->phase + ang) / 180.0f);
             oy = tw->ry * (f32)cos(3.14159274f * (tw->phase + ang) / 180.0f);
