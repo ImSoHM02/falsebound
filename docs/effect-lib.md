@@ -1761,7 +1761,7 @@ b138, b140, b142, b167-b169). The previous lane's `.init` move (inits declared a
   a `static inline` helper in `fxlib.h` (`s32 r = 5; if (t != NULL) r = 0; return r;`): the inlined result variable is a temporary of its
   own and takes the caller's zero as a copy. Same lever as `fx_fabs`.
 
-Left in z276/z278 (both stay unlinked): only `fx_collect_targets_v`, 2 register words (above). Every other function of both modules is
+Left in z276/z278 (both stay unlinked): only `fx_collect_targets_v`, 2 register words (above). **Solved and linked the same day: see "z276/z278 linked, `fx_collect_targets*` exact" below.** Every other function of both modules is
 exact (the `desc_tpl` relocation name of `fx_orbs64_update` is 100% in objdiff, as in the linked swirl modules).
 
 Tools (`build/cw/worker_tools/effect_modules/link3/`): `rhc.py SPEC [--exhaustive] [--iters=N] [--seed=S] [--start=name:i]` (parallel
@@ -1769,6 +1769,41 @@ random hill climb, or the exhaustive product, over text variants of one `.inc` c
 block of lines to permute (`DECLS`) and `CHOICES` of replacement lists or callables; it writes `SPEC.best.inc`; note that the random
 climb may switch a `--start` choice back), `apply1.py SPEC name:i ...`, `ordtry.py` (score given line orders), `multi.py FUNC MOD...`,
 `odis.py MOD FUNC`, the `s_*.py` specs of this lane; `fsc.py` (from `link1`) gained `score_obj`.
+
+## z276/z278 linked, `fx_collect_targets*` exact (2026-10-15, Opus lane)
+
+**Linked: z276, z278** (REL byte-identical, `data_check --modules` clean; 17 of 233 with z310, b037, b043, b059, b080, b081, b114,
+b116, b118, b138, b140, b142, b167-b169). **All 19 `fx_collect_targets*` bodies exact in all their 36 instances** (z009, z010, z030,
+z034, z037, z039, z042, z047, z048, z064, z068, z069, z071, z075, z097, z110, z111, z121, z132, z149, z150, z151, z154, z163, z181,
+z257, z261, z267, z269, z270, z271, z273, z276, z278, z298, z299; fuzzy 36 rose, all to 100%, 0 dropped; WARNs unchanged at 109).
+None of the other 34 modules is near linking (8 or more non-exact functions each).
+
+* **Lever: index the arrays, don't walk a pointer.** The target's `stwu r3,4(r31)` (first mask) and `stw r3,0x1C(r31); addi r31,r31,4`
+  (second mask, third loop) look like a user pointer (`*++q = ...`, `q[7] = ...; q++`), and the earlier C wrote them that way. The
+  original indexes the arrays: `i = 0; while (fn_800AE47C(&mask_a, &side, &mon) != 0) { w->a[i] = fn_800AE52C(side, mon); i++; }`, the
+  same with `j` and `w->b[j]` (then `w->nb = j;`), and `for (j = 0; j < w->nb; j++) fn_80095844(w->b[j], 0, 1);`. MWCC strength-reduces
+  each index into a pointer induction variable (base `w`, the `+4`/`+0x1C` folded into the displacement, the update form `stwu` where the
+  store comes first) and drops the dead `i`; those compiler-made variables take r31 in every loop, where the first loop's user pointer
+  took r30 (the `void*` lever had left 2 register words in `fx_collect_targets_v`; this one closes them, and the other variants
+  go from 11 differing words to 0 with both levers). The loop counter of the first loop
+  is not stored anywhere in the original.
+* **`void* arg` copied into `FxTargets* w`** (the `_unresolved` lever, already in `fx_collect_targets_v`) is needed in all variants: with
+  the indexed loops but a typed parameter every variant stays at 9 words (the pool `lis` is not scheduled into the prologue). The callers
+  keep their `(FxTargets*)ctl` casts.
+* **No prototypes in `fxlib.h` any more** for `fx_collect_targets`, `fx_collect_targets_v` and `fx_init_tex23`: a static function stays
+  in the section of its first declaration, so a linked module needs its `.init` bodies declared after the pragma. Every includer defines
+  the collect bodies before their callers; z276/z278 declare `fx_init_tex23` after the pragma, z163/z181 define it before `_unresolved`.
+* **z276/z278 `.rodata`**: besides the code, two pool pieces were missing (0x30 bytes before `_unresolved`'s 65536.0): the pool-prefix
+  family's template block `00FF00FF 0 0 0 0 0.1 0` (the unused `GXColor col`, `Vec pos`, `Vec up` at the top of `orb64_unresolved.inc`,
+  as in the other `_unresolved` skeletons, "Swirl family pool and polishing") and the five literals `2.0, -100.0, 320.0, 240.0, 16384.0`
+  that no function of either module loads and that no other module has: a stripped body between `fx_orbs64_draw_b` and the entry points,
+  restored by the stand-in `lib/orb64/fx_orb64_dead.inc` (fakematch class, `docs/hard-functions.md`). The `.init` pragma goes before the
+  prolog include as in b043.
+* Tools (`build/link3/` of the worktree, copied to `build/cw/worker_tools/effect_modules/link4/`): `ctall.py [--apply] [--force] [NAME...]`
+  (rewrites every `fx_collect_targets*` body to the indexed form, with the typed or the `void*` parameter, and scores each in all its
+  modules), `litfind.py HEXWORD...` (original functions whose referenced `.rodata` symbols hold the given words), `near.py REPORT N`
+  (unlinked modules with at most N non-exact functions), `fuzzcmp.py OLD NEW` (fuzzy rises and drops between two reports), `v_idx.py`
+  (score one body text from stdin).
 
 ## Findings of the nineteenth C run (2026-10-15)
 
