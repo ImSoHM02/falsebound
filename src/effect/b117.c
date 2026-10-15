@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/swirl/fx_swirl_init_p4.inc" /* @text 0x46C */
+#include "effect/lib/swirl/fx_swirl4_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xD10 */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xEAC */
 #include "effect/lib/swirl/fx_swirl_update_n1.inc" /* @text 0x1234 */
@@ -33,6 +33,9 @@
  * controller with the two end points and the view matrices, then the swirl state (FxSwirl4Work) and the second state.
  * It is an image of nothing on disc: the module lays it out itself.
  */
+/* The module's own swirl init is defined after _unresolved (its new literals 3.5 and 0.8 end the pool). */
+static s32 fx_swirl_init_p4(FxWaveCtl* ctl, s32 unused, FxSwirl4Work* w);
+
 typedef struct B117Work {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
@@ -134,3 +137,5 @@ s32 _unresolved(B117Work* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/swirl/fx_swirl_init_p4.inc" /* @text 0x46C */
