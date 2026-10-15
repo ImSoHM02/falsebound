@@ -6,8 +6,6 @@
  */
 static s32 fx_init_tex23_p1(void* unused, s32 unused2, FxTexInit* s)
 {
-    s32 r;
-
     s->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
     s->v1c = 0;
     s->v18 = 0;
@@ -25,9 +23,5 @@ static s32 fx_init_tex23_p1(void* unused, s32 unused2, FxTexInit* s)
     s->color.b = 0xFF;
     s->color.a = 0x20;
     s->v44 = 0;
-    r = 5;
-    if (s->tex != NULL) {
-        r = 0;
-    }
-    return r;
+    return fx_tex_status(s->tex);
 }
