@@ -7,6 +7,9 @@
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include <game/asset_path.h>
+#ifdef TARGET_PC
+#include <game/card.h>
+#endif
 #include <game/dvd_file.h>
 #include <game/sys_init.h>
 #include <string.h>
@@ -361,9 +364,18 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         if (lbl_8018AD90.mode != 0) {
             int index = fn_800A55C0(id);
 
+#ifdef TARGET_PC
+            /* PC: the record of the picture archive: MONSTER_NONE (0xFF on PC) is the blank picture 0xBB, and the pictures of
+             * new monsters follow it (card.h, port/src/port_monsters.c) */
+            index = port_mon_picture(index);
+            if (index < 0) {
+                return 0;
+            }
+#else
             if (index > 0xBB) {
                 return 0;
             }
+#endif
             size = 0x1240;
             offset = index * 0x1240;
             path = (char*)lbl_8018ADBC[kind];

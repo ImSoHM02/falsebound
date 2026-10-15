@@ -1811,7 +1811,7 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
         HUD_TEXT(0, (f32) (x + 0x74), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x68\x82\x73\x82\x64\x82\x6C");
     }
     if (a->monster[mon].id != MONSTER_NONE) {
-        fn_8002C8CC(x + 0x2C, y + 0xC, 9, 24, &white, a->monster[mon].id + 0xB7);
+        fn_8002C8CC(x + 0x2C, y + 0xC, 9, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0xB7));
         fn_800ABB84(a->monster[mon].stats.move_kind + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
         HUD_TEXT(0, (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", a->monster[mon].stats.exp);
         HUD_TEXT(0, (f32) (x + 0xDC), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", a->monster[mon].stats.level);
@@ -1847,7 +1847,7 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
             for (i = 0; i < 3; i++) {
                 req = a->monster[mon].def->trait[i].req_level;
                 if (req != 0 && a->monster[mon].stats.level >= req) {
-                    fn_8002C8CC(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &white, 0x321 + a->monster[mon].id * 3 + i);
+                    fn_8002C8CC(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &white, MON_MSG(a->monster[mon].id, 0x321 + a->monster[mon].id * 3 + i));
                 }
             }
         } else if (page == 1) {
@@ -1868,14 +1868,14 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
                         white.g = 0x80;
                         white.b = 0x80;
                     }
-                    fn_8002C8CC(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, a->monster[mon].id + 0x1AB);
+                    fn_8002C8CC(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0x1AB));
                 } else {
                     white.r = 0x80;
                     white.g = 0x80;
                     white.b = 0x10;
                     req = a->monster[mon].def->fx.req_level;
                     if (req != 0 && a->monster[mon].stats.level >= req) {
-                        fn_8002C8CC(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, a->monster[mon].id + 0x266);
+                        fn_8002C8CC(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0x266));
                         white.r = 0x80;
                         white.g = 0x80;
                         white.b = 0x80;
@@ -2063,7 +2063,7 @@ void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor*
     s.w = (f32) (w - 8);
     s.h = (f32) (h - 8);
     fn_800ACAE4(a, color, (f32) x, (f32) y, (f32) w, (f32) h);
-    if ((group == 5 && index != 0x39) || (group == 1 && index != 0xBB)) {
+    if ((group == 5 && index != 0x39) || (group == 1 && index != MONSTER_NONE)) {
         fn_8002B1D4(&s);
     }
 }
