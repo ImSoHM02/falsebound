@@ -15,7 +15,7 @@
 /* @text 0xDC4 fn_60_DC4 (size 0x8B4) */
 /* @text 0x1678 fn_60_1678 (size 0x264) */
 /* @text 0x18DC fn_60_18DC (size 0x550) */
-/* @text 0x1E2C fn_60_1E2C (size 0x2DC) */
+#include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x1E2C */
 /* @text 0x2108 fn_60_2108 (size 0x2F4) */
 #include "effect/lib/ring/fx_motes128d_place.inc" /* @text 0x23FC */
 #include "effect/lib/sprite/fx_sparks128_draw_r2.inc" /* @text 0x25F0 */
