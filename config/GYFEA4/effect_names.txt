@@ -754,3 +754,5 @@ z257 fn_40_14D4 fx_osb_update osb/fx_osb_update.inc
 z257 fn_40_37CC fx_flare_draw_n1 flare/fx_flare_draw_n1.inc
 z030 fn_11_267C fx_band2c_place z30/fx_band2c_place.inc
 z030 fn_11_1444 fx_band2d_place z30/fx_band2d_place.inc
+z030 fn_11_2C88 fx_orbs16_place z30/fx_orbs16_place.inc
+z030 fn_11_4874 fx_orbs64_place_c z30/fx_orbs64_place_c.inc

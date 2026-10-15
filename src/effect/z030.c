@@ -19,13 +19,13 @@
 /* @text 0x1F50 fn_11_1F50 (size 0x72C) */
 #include "effect/lib/z30/fx_band2c_place.inc" /* @text 0x267C */
 /* @text 0x2880 fn_11_2880 (size 0x408) */
-/* @text 0x2C88 fn_11_2C88 (size 0x244) */
+#include "effect/lib/z30/fx_orbs16_place.inc" /* @text 0x2C88 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r2.inc" /* @text 0x2ECC */
 /* @text 0x32F8 fn_11_32F8 (size 0x684) */
 /* @text 0x397C fn_11_397C (size 0x688) */
 /* @text 0x4004 fn_11_4004 (size 0x35C) */
 #include "effect/lib/funnel/fx_swarm40_draw_r4.inc" /* @text 0x4360 */
-/* @text 0x4874 fn_11_4874 (size 0x2C0) */
+#include "effect/lib/z30/fx_orbs64_place_c.inc" /* @text 0x4874 */
 #include "effect/lib/funnel/fx_swarm40_draw_r3.inc" /* @text 0x4B34 */
 /* @text 0x5048 fn_11_5048 (size 0x274) */
 #include "effect/lib/funnel/fx_swarm128f_draw_r3.inc" /* @text 0x52BC */
