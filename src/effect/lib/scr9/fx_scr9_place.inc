@@ -9,49 +9,41 @@
  */
 static void fx_scr9_place(void* unused, FxScr9Work* w, FxScr9Scratch* s)
 {
-    Vec a;
-    Vec b;
-    s32 ph2;
-    s32 t1;
-    s32 ph1;
-    s32 t2;
     s32 j;
     s32 i;
-    s32 u2;
+    Vec a;
+    Vec b;
     s32 u1;
-    s32 v1;
-    s32 v2;
+    s32 ph1;
+    s32 ph2;
+    s32 u2;
 
     ph1 = 0x3583;
-    ph2 = 0x7886;
-    u2 = w->spin2 * w->frame;
     u1 = w->spin1 * w->frame;
+    u2 = w->spin2 * w->frame;
+    ph2 = 0x7886;
     for (i = 0; i <= 32; i++) {
-        t1 = u1 + ph1;
-        t2 = u2 + ph2;
-        v2 = t2 + 0x4000;
-        v1 = t1 + 0x4000;
         for (j = 0; j <= 2; j++) {
             if (j == 0 || j == 2) {
                 a.x = 0.0f;
-                a.y = 10.0f * fn_800A99F4(t2);
+                a.y = 10.0f * fn_800A99F4(u2 + ph2);
                 a.z = 0.0f;
                 b.x = 0.0f;
-                b.y = 10.0f * fn_800A99F4(v2);
+                b.y = 10.0f * fn_800A99F4(u2 + ph2 + 0x4000);
                 b.z = 0.0f;
             } else if (i == 0 || i == 32) {
-                a.x = 10.0f * fn_800A99F4(t1);
+                a.x = 10.0f * fn_800A99F4(u1 + ph1);
                 a.y = 0.0f;
                 a.z = 0.0f;
-                b.x = 10.0f * fn_800A99F4(v1);
+                b.x = 10.0f * fn_800A99F4(u1 + ph1 + 0x4000);
                 b.y = 0.0f;
                 b.z = 0.0f;
             } else {
-                a.x = 10.0f * fn_800A99F4(t1);
-                a.y = 10.0f * fn_800A99F4(t2);
+                a.x = 10.0f * fn_800A99F4(u1 + ph1);
+                a.y = 10.0f * fn_800A99F4(u2 + ph2);
                 a.z = 0.0f;
-                b.x = 10.0f * fn_800A99F4(v1);
-                b.y = 10.0f * fn_800A99F4(v2);
+                b.x = 10.0f * fn_800A99F4(u1 + ph1 + 0x4000);
+                b.y = 10.0f * fn_800A99F4(u2 + ph2 + 0x4000);
                 b.z = 0.0f;
             }
             s->p0[j][i].x = -320.0f + (640.0f * (f32)j) / 2.0f;
@@ -60,8 +52,8 @@ static void fx_scr9_place(void* unused, FxScr9Work* w, FxScr9Scratch* s)
             PSVECAdd(&a, &s->p0[j][i], &s->p1[j][i]);
             PSVECAdd(&b, &s->p0[j][i], &s->p2[j][i]);
         }
-        ph2 += 0x1353;
         ph1 += 0x2353;
+        ph2 += 0x1353;
     }
     s->alpha_a = (w->amax_a * w->fade) / 16384;
     s->alpha_b = (w->amax_b * w->fade) / 16384;
