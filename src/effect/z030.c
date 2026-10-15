@@ -27,7 +27,7 @@
 #include "effect/lib/funnel/fx_swarm40_draw_r4.inc" /* @text 0x4360 */
 #include "effect/lib/z30/fx_orbs64_place_c.inc" /* @text 0x4874 */
 #include "effect/lib/funnel/fx_swarm40_draw_r3.inc" /* @text 0x4B34 */
-/* @text 0x5048 fn_11_5048 (size 0x274) */
+#include "effect/lib/z30/fx_orbs64_place_d.inc" /* @text 0x5048 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r3.inc" /* @text 0x52BC */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x56E8 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x5918 */
