@@ -742,3 +742,8 @@ b117 fn_120_1D58 fx_swirl_cyl_place_n1 swirl/fx_swirl_cyl_place_n1.inc
 b117 fn_120_2770 fx_swirl_b_place_n1 swirl/fx_swirl_b_place_n1.inc
 b117 fn_120_3534 fx_swirl_a_draw_n1 swirl/fx_swirl_a_draw_n1.inc
 b117 fn_120_1234 fx_swirl_update_n1 swirl/fx_swirl_update_n1.inc
+b141 fn_141_71C fx_dp1_init dpath1/fx_dp1_init.inc
+b141 fn_141_D1C fx_dp1_step dpath1/fx_dp1_step.inc
+b141 fn_141_108C fx_dp1_place_a dpath1/fx_dp1_place_a.inc
+b141 fn_141_1380 fx_dp1_draw_a dpath1/fx_dp1_draw_a.inc
+b141 fn_141_1CC0 fx_dp1_swarm_place dpath1/fx_dp1_swarm_place.inc

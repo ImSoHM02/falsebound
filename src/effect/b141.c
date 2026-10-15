@@ -10,13 +10,13 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x3AC fn_141_3AC (size 0x370) */
-/* @text 0x71C fn_141_71C (size 0x600) */
-/* @text 0xD1C fn_141_D1C (size 0x370) */
-/* @text 0x108C fn_141_108C (size 0x2F4) */
-/* @text 0x1380 fn_141_1380 (size 0x3A4) */
+#include "effect/lib/dpath1/fx_dp1_init.inc" /* @text 0x71C */
+#include "effect/lib/dpath1/fx_dp1_step.inc" /* @text 0xD1C */
+#include "effect/lib/dpath1/fx_dp1_place_a.inc" /* @text 0x108C */
+#include "effect/lib/dpath1/fx_dp1_draw_a.inc" /* @text 0x1380 */
 #include "effect/lib/ring/fx_motes128d_place_r2.inc" /* @text 0x1724 */
 #include "effect/lib/orb/fx_orbs256_draw_n3.inc" /* @text 0x1918 */
-/* @text 0x1CC0 fn_141_1CC0 (size 0x1A4) */
+#include "effect/lib/dpath1/fx_dp1_swarm_place.inc" /* @text 0x1CC0 */
 #include "effect/lib/orb/fx_orbs_draw_a_r4.inc" /* @text 0x1E64 */
 /* @text 0x2168 fn_141_2168 (size 0x270) */
 /* @text 0x23D8 fn_141_23D8 (size 0x1EC) */
