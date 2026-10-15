@@ -763,3 +763,4 @@ z030 fn_11_16A4 fx_band2f_draw z30/fx_band2f_draw.inc
 z030 fn_11_2880 fx_band3_draw z30/fx_band3_draw.inc
 z030 fn_11_1F50 fx_rings3_draw z30/fx_rings3_draw.inc
 z030 fn_11_94C fx_z30_init_a z30/fx_z30_init_a.inc
+z030 fn_11_32F8 fx_z30_init_b z30/fx_z30_init_b.inc
