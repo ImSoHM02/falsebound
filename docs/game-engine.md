@@ -288,8 +288,26 @@ marks a half-width glyph (12 px). Printf text is formatted into 256 bytes and co
 
 Messages number 4,791. `lbl_800ECAA0` is a table of `u32` indices (in `u16` units) into the `u16` blob `lbl_800F157C`. A message
 is a run of 16-bit nodes: bit 15 marks the last node, bit 14 marks a reference (copy N `u16` from offset O of another message,
-recursively, so names are built from shared parts), and anything else is a glyph code. Messages 0-3 are special (the line-break
-code, space, and the base codes for ASCII and Shift-JIS). `fn_800911B8(max, out, id)` expands one message.
+recursively), and anything else is a glyph code. Messages 0-3 are special: the newline code (100), the space (`0x2000`), the 95
+half-width ASCII glyphs and the 95 full-width ones; `fn_80090D1C` takes its character bases from message 2 (style 0) and message 3
+(style 1; Shift-JIS full-width ASCII maps to the same cells). `fn_800911B8(max, out, id)` expands one message, clamped to `max`.
+
+The retail bank (checked over all 4,791 messages):
+
+- It has **no reference nodes**: the decoder supports them, but every message is plain glyph codes.
+- The messages lie back to back in id order and fill the blob exactly: 179,360 codes, no gap, no overlap, no slack at the end.
+  21,666 of those codes belong to messages identical to an earlier message.
+- Only three kinds of codes occur: half-width ASCII (`0x2000` + cell 0..94, 176,566 codes), the newline (cell 100, 2,425) and full-width
+  ASCII (cells 101..195, 369 codes). 40 messages (3 included) are wholly full-width (headings, PUSH START); no message mixes the two
+  sets, and no glyph outside these appears (the font has 200 cells: two pages of 10 x 10).
+- The longest message has 193 codes.
+
+The game reads a message only through the start table and `fn_800911B8` (`text.c` also reads the first code of messages 0-3 for
+its bases); nothing measures a message by the distance to the next start. So a rewritten bank may give two entries the same codes,
+or point an entry into the middle of another message at a run that ends with bit 15: a bank rewritten that way (identical messages
+and message endings stored once, about 44,900 bytes freed) ran in Dolphin with the edited title and battle words shown. The callers'
+`max` values are 0x100 codes in most places, 0x12C in `save.c`, and 0x64, 0x28 or 0x14 in some HUD panels, the battle command menu's
+skill names and the hub's mission titles: a longer message is cut there, not overrun.
 
 The font is a TPL in the DOL at `0x80148EBC` (two 256x256 I4 pages, 0x10084 bytes). Window text is drawn glyph by glyph as
 textured quads, with a dark shadow first.
@@ -886,6 +904,7 @@ count.
 |---|---|
 | monsters in the table / roster | 187 / 177 (`CardMenu.stats[0xB1]` and `list` are written unbounded) |
 | model per monster | `0x80000` bytes (the largest model uses 98.8 percent); 40 model slots |
+| text bank | 4,791 messages (fixed-size start table) in 0x57940 bytes of codes, which the retail text fills exactly (2.6) |
 | map | 3 x 8 units, 8 bases, 0x400 script commands, 16 flags |
 | battle | 2 x 3 monsters, 18 damage popups, 6-entry turn queue |
 | army slots / formations per side; skill cards carried / equipped; ranking | 8 / 10; 512 / 3; 5 |
