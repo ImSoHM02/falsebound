@@ -16,7 +16,6 @@ static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s
     s32 t2;
     s32 k;
     f32 amp;
-    f32 rad;
     f32 sa;
     f32 sb;
 
@@ -39,10 +38,9 @@ static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s
         }
         t1 = a1;
         t2 = a2;
-        rad = amp * (f32)n / 16384.0f;
         for (k = 0; k < 64; k++) {
-            sb = rad * fn_800A99F4(t1);
-            sa = rad * fn_800A99F4(t1 + 0x4000);
+            sb = (amp * (f32)n / 16384.0f) * fn_800A99F4(t1);
+            sa = (amp * (f32)n / 16384.0f) * fn_800A99F4(t1 + 0x4000);
             s->pts[j][k].x = sa * fn_800A99F4(t2);
             s->pts[j][k].y = sb;
             s->pts[j][k].z = sa * fn_800A99F4(t2 + 0x4000);
