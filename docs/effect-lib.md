@@ -2144,3 +2144,65 @@ inits declared after it and defined after `_unresolved`, `effect_matching`, `lds
   block, `--split` for declarations plus statements; `near.py`: nearest zero by single-line moves; `rebody.py`/`rebody_try.py`;
   `modstat.py`; `nearmods.py`: unlinked modules by non-exact count; `sbs.py`; `linkmod.py`: pragma, config line, `effect_matching`;
   `rocmp.py`: data sections of modules from a base tree against the worktree).
+
+## Findings of the twenty-first C run (2026-10-16, b-modules)
+
+Completed **b110, b129 and b132** in C (173 of 233 modules now have C for every function; functions without C 673 -> 645;
+`233 files OK`, `main.dol: OK`; `equiv_check` WARNs unchanged at 109, the three modules 0 WARN, 0 MISSING; `pcchk.py` clean for
+b110, b123, b129, b132; `stconst.py` finds no differing constant store). Fuzzy 6 rose (2 to 100%), 0 dropped. No stand-ins.
+
+### b110: part P2 of the burst family (`fxburst.h` `FxBurstP2`, `src/effect/lib/burst/fx_burst_p2_*`)
+Part P of the b091 family cut to 128 motes on two fixed lines plus 64 spray motes (the b004 family's small motes) in one work area
+(0x1648 bytes); part Q at +0x1648 is the family's own body, no part R; `_unresolved` written in `b110.c` (one pool word off: the
+module's `.rodata` is 0x20 short). Exact in the masked comparison: `fx_burst_p2_init`, `_update`, `_place`, `_motes_place`,
+`_spray_draw`. `fx_burst_p2_draw` (a copy of `fx_burst_p_draw` with `l < 2` and 128 motes) stays at about 150 masked words: the target
+spills `l` and the scratch row pointer and keeps `rem` in r19, ours spills `rem` (the shared `fx_burst_p_draw` of b091/b093/b147 has the
+same problem, 355 words there).
+* Levers: the three wobble angles of the place bodies are induction variables (`fn(i * 0x9265)`, `fn(i * 0x7863 + 0x4000)`), not
+  counters (65 -> 6 words); `(f32)fx_fabs(...)` instead of `(f32)__fabs(...)` in the glow-size sum (6 -> 0 in both place bodies; the
+  bare `fx_fabs` without the cast was worse); the two line starts of a restarting mote are a two-iteration loop
+  `for (k = 0; k < 2; k++) w->start[k][i] = w->path[k];` that MWCC unrolls into the original's `add rX, w, off` addressing (63 -> 15
+  words in the update; with the old `ang` counter replaced by `i * 0x3565` it reached 0); `q = 0x4000; w->prog64[i] -= 0x4000;` (the
+  wrap reuses the loaded value); `k = w->k1614; kw = 0.2f * w->k1614;` (one load CSE'd into two registers, `fmr`); the scratch passed to
+  the four callees is 0x1660 bytes (frame 0x16C0; the views use 0x165C). In the spray draw the colour of each kind is set with u8 locals
+  inside each branch (not after the join), then a declaration climb gave 0.
+
+### b129, b132: the surge family (`include/effect/lib/fxsurge.h`, `src/effect/lib/surge/`)
+New family header `fxsurge.h` (`FxSurgeWork` 0x2094 bytes, `FxSurgeScratch` 0x9A18 bytes; included from `fxlib.h`); bodies
+`fx_surge_init` (b132) / `fx_surge_init_p1` (b129: rad1 8, size1 4, wob1 1.5, gsize 1.4, glag 0xF00), `fx_surge_step` (both),
+`fx_surge_sparks_place`, `fx_surge_streak_draw`, `fx_surge_bursts_place`, `fx_surge_bursts_draw`, `fx_surge_pulses_draw` (the last five
+are shared with b123, which now misses 10 functions), and the `_unresolved` template `surge_unresolved.inc` (`SRG_INIT`, `SRG_ATT_A/B`,
+`SRG_T_RUN/CLOSE/FADE`, `SRG_END`, `SRG_CLOSE_LT`): **exact at the first compile** in both modules. Masked words left: pulses draw 0,
+streak draw 0, sparks place 9, bursts place 19, step 23, bursts draw 61, init 139 (r7/r8 swapped throughout: the plap temporary and the
+128-loop counter).
+* **Shared body changed (code-neutral):** `fx_pulses4_step` takes a third, unused `void* scratch` parameter because the surge step passes
+  its scratch (r5) to it; its only includers are b123, b129, b132 and its code is unchanged (fuzzy unchanged). The step is defined
+  before `fx_streak1_place`, `fx_pulses4_step` and `fx_sparks128_draw_r1`, so it declares them with file-scope `struct` tags.
+* Levers: **two projected points that the original stores although nothing reads one of them are a `Vec pp[2]` array** (an array element
+  store is not dropped; 300 -> 110 words in the bursts draw, and with `Vec p[2]` the streak draw's extra copy disappeared: 22 -> 9 -> 0
+  after a declaration climb); `f32 z[4]` for the three depths of the pulses draw (one 16-byte slot, 271 -> 8 -> 0 after a climb); `u32 j`
+  for the fully unrolled 16- and 96-element loops (no entry guard; 240 -> 23 in the step); `y = r * fn(...); ... off.y = y;` (the
+  original stores the burst offset's y after x); the colour of the second ring square through u8 locals and `base = w->rspin * w->frame`
+  after `ot` (110 -> 72); stack slots ordered by the size-class rule throughout (quads in the 128 class: `q, q3, qs`; `out` before `dead` in
+  the 64 class).
+* `.rodata`: the init's literals sit in two places in the original (12.0 ... 1.5 at 0x50-0x80 before the step's, 0.8 and 5.0 (b129 also
+  1.4) after `_unresolved`'s 65536): the module init is compiled after `_unresolved` as in the pool-prefix family, and the earlier block
+  belongs to a stripped library start with the same values (a `*_dead.inc` stand-in will be needed before either module can link).
+* Original quirk: `fx_surge_bursts_draw` draws only the first 16 of each burst's 96 strip pairs (handbook 3.7).
+
+### Tools (`build/run21/` of this worktree)
+`missing.py [prefix]` (per incomplete module: its missing functions with the class and the other modules sharing each class; reads
+`module_bodies.py --tsv build/run21/classes.tsv`), `shape.py MODULE FUNC [-v]` (registers and pool/branch displacements masked: only
+structural differences), `fuzzy.py [BASE.json]` (fuzzy drops/rises against a saved report), `vtry.py` (run 20's, with a third tuple
+element meaning replace-all), `rhc.py`/`pcchk.py` copies (rhc needs `build/fnu/` = `fn_update/`), variant files `v_*.py`.
+
+### Left for the next run
+* **The triple b078/b106/b164** (looked at, not started): six shared draw/place bodies (2754 0x3B0, 2B04 0x67C, 3180 0x2CC orbs 16x16
+  place, 344C 0x390 orbs 16x16 draw (the `fx_orbs100_draw` shape with a blend-mode switch on +0x6C), 3EDC 0x538, 4414 0x2E8 orbs 10x10
+  place), plus per module an A6C update (aim matrix like `fx_beam_mtx`, then the part's counters), an 0x858 init (it also calls
+  `fx_fn_init2`/`_init2b` for a second part that nothing updates), a 0x2B0 model draw and `_unresolved` (b164: own 52C init, D80 flare
+  init .89 to `fx_flare_init_p6`). z069, z121, z269 have near siblings of the same bodies (0x2CC/0x2B0/0x538 etc.).
+* **b123** now misses 10 (its own 5 plus 5 shared with b128: 1A4C 0x554, 2200 0x364, 177C 0x2D0, 1FA0 0x260, 2564 0x218); writing those
+  completes b128 too (plus b128's init 548, step E0C, `_unresolved`).
+* z151 has near siblings of the surge bodies (2A4, 400, 570, 7E4, 650: retarget candidates from `src/effect/lib/surge/`).
+* b031, b102/b107, the duet family b124/b115/b126 as in run 20's list.

@@ -1,0 +1,88 @@
+/*
+ * Parameters: SRG_INIT (the module's init body), SRG_ATT_A and SRG_ATT_B (attachment ids of the first target's points 0
+ * and 1), SRG_T_RUN, SRG_T_CLOSE, SRG_T_FADE (frames at which the effect starts running and its stage is pushed to
+ * 0xFFFE and 0xFFFF), SRG_END (the last frame), SRG_CLOSE_LT (optional: the stage below which SRG_T_CLOSE pushes it to
+ * 0xFFFE; default 0xFFFE).
+ */
+#ifndef SRG_CLOSE_LT
+#define SRG_CLOSE_LT 0xFFFE
+#endif
+/*
+ * The effect function of the surge modules (b129, b132): the controller with the two end points and one work area
+ * (FxSurgeWork, +0x30C). The start saves the camera's eye and interest and runs the init. Each frame takes the end
+ * points and the streak's two attachment points, runs the effect from frame SRG_T_RUN until it is over, pushes the stage
+ * on at fixed frames and writes the saved camera back until the effect is over; it ends after SRG_END frames.
+ */
+s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
+{
+    FxSurgeWork* w = (FxSurgeWork*)((u8*)ctl + 0x30C);
+    Vec dir;
+    s32 ha;
+    s32 hb;
+    s32 ret;
+
+    if (cmd >= 0) {
+        fn_800943E8(0, &w->cam_eye);
+        fn_80094298(0, &w->cam_at);
+        SRG_INIT(ctl, cmd, w);
+        ctl->done = 0;
+        ctl->running = 0;
+        ctl->frame = 0;
+        ctl->t = 0;
+        ctl->scale.x = 1.0f;
+        ctl->scale.y = 1.0f;
+        ctl->scale.z = 1.0f;
+        ctl->rx = 0;
+        ctl->ry = 0;
+        ctl->rz = 0;
+        fx_set_target_joints2(SRG_ATT_A, SRG_ATT_B, 1);
+        return 0;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    ha = fn_800A8684();
+    hb = fn_800A86A4();
+    fn_800ACE40(ha, 0, &ctl->src);
+    fn_800ACE40(hb, 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->mid0 = ctl->src;
+        ctl->dst = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    fn_800ACE40(ha, 0, &w->sb);
+    fn_800ACE40(ha, 1, &w->sa);
+    if (ctl->frame >= SRG_T_RUN && w->stage < 0x10000) {
+        fx_surge_step(ctl, cmd, w);
+    }
+    if (ctl->frame >= SRG_T_CLOSE && w->stage < SRG_CLOSE_LT) {
+        w->stage = 0xFFFE;
+    }
+    if (ctl->frame >= SRG_T_FADE && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    } else {
+        fn_8009436C(0, &w->cam_eye);
+        fn_8009421C(0, &w->cam_at);
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame >= SRG_END) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

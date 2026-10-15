@@ -10,12 +10,12 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x3D8 */
-/* @text 0x638 fn_116_638 (size 0x400) */
-/* @text 0xA38 fn_116_A38 (size 0x468) */
-/* @text 0xEA0 fn_116_EA0 (size 0x380) */
-/* @text 0x1220 fn_116_1220 (size 0x59C) */
-/* @text 0x17BC fn_116_17BC (size 0x240) */
-/* @text 0x19FC fn_116_19FC (size 0x570) */
+#include "effect/lib/burst/fx_burst_p2_init.inc" /* @text 0x638 */
+#include "effect/lib/burst/fx_burst_p2_update.inc" /* @text 0xA38 */
+#include "effect/lib/burst/fx_burst_p2_place.inc" /* @text 0xEA0 */
+#include "effect/lib/burst/fx_burst_p2_draw.inc" /* @text 0x1220 */
+#include "effect/lib/burst/fx_burst_p2_motes_place.inc" /* @text 0x17BC */
+#include "effect/lib/burst/fx_burst_p2_spray_draw.inc" /* @text 0x19FC */
 #include "effect/lib/burst/fx_burst_q_init.inc" /* @text 0x1F6C */
 #include "effect/lib/burst/fx_burst_q_update.inc" /* @text 0x247C */
 #include "effect/lib/ring/fx_rings12_place.inc" /* @text 0x28F4 */
@@ -24,4 +24,89 @@
 #include "effect/lib/burst/fx_burst_q_pairs_draw.inc" /* @text 0x320C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 _unresolved (size 0x3A8) */
+
+/*
+ * The effect function of b110: the controller with the two end points and two parts, P (FxBurstP2, +0x30C: 128 motes
+ * and 64 spray motes on two lines from the first target's attachment points 0 and 1, both lifted by 2) and Q (FxBurstQ,
+ * after P). The start runs both inits (their results are ignored). Each frame updates the end points and line starts,
+ * runs part P until it is over and part Q once part P has reached stage 4, and pushes the stages on at fixed frames;
+ * it ends when part P is over, or after frame 250.
+ */
+s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
+{
+    FxBurstP2* p = (FxBurstP2*)((u8*)ctl + 0x30C);
+    FxBurstQ* q = (FxBurstQ*)((u8*)p + 0x1648);
+    Vec dir;
+    s32 ha;
+    s32 hb;
+    s32 ret;
+
+    if (cmd >= 0) {
+        fx_burst_p2_init(ctl, cmd, p);
+        fx_burst_q_init(ctl, cmd, q);
+        ctl->done = 0;
+        ctl->frame = 0;
+        ctl->t = 0;
+        ctl->scale.x = 1.0f;
+        ctl->scale.y = 1.0f;
+        ctl->scale.z = 1.0f;
+        ctl->rx = 0;
+        ctl->ry = 0;
+        ctl->rz = 0;
+        fx_set_target_joints2(0x3F, 0x49, 1);
+        return 0;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    ha = fn_800A8684();
+    hb = fn_800A86A4();
+    fn_800ACE40(ha, 0, &ctl->src);
+    fn_800ACE40(hb, 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->mid0 = ctl->src;
+        ctl->dst = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    fn_800ACE40(ha, 0, &p->path[0]);
+    p->path[0].y += 2.0f;
+    fn_800ACE40(ha, 1, &p->path[1]);
+    p->path[1].y += 2.0f;
+    if (ctl->frame >= 0 && p->stage < 0x10000) {
+        fx_burst_p2_update(ctl, cmd, p);
+    }
+    if (p->stage >= 4 && q->stage < 0x10000) {
+        fx_burst_q_update(ctl, cmd, q);
+    }
+    if (ctl->frame >= 0x32 && p->stage < 2) {
+        p->stage = 2;
+    }
+    if (ctl->frame >= 0x9B && p->stage < 0xFFFF) {
+        p->stage = 0xFFFF;
+    }
+    if (ctl->frame >= 0xAA && q->stage < 0xFFFF) {
+        q->stage = 0xFFFF;
+    }
+    if (p->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    if (ctl->frame > 0xFA) {
+        ctl->done = 0x10000;
+        ctl->running = 0;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
