@@ -18,6 +18,7 @@ static void fx_grid24_draw_r2(struct FxOrbView* view3d, struct FxGridWork_fxgrid
 
 static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
 {
+    s32 i;
     FxGB150Scratch sc;
     Vec d2;
     Vec b;
@@ -25,13 +26,12 @@ static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
     Vec dd;
     f32 len;
     f32 flight;
-    s32 phase;
     s32 done;
+    s32 phase;
     s32 flag;
     s32 rows_done;
-    s32 i;
     s32 j;
-    s32 u;
+    u32 u;
 
     fn_800A1998();
     flag = phase = 0;
