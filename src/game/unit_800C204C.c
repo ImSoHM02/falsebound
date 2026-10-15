@@ -2398,9 +2398,13 @@ void fn_800C4E98(u8 alpha)
     fn_800ABB84(5, 42.0f, 68.0f, 32.0f, 32.0f, alpha);
     for (i = 0; i < 9; i++) {
         if (i == 8) {
-            fn_800C3204(0, 0, 9, m->unk1446[held] == i ? col_sel : col_dim, (f32) (0x3E + i * 0x15), 58.0f, 21.0f, 21.0f);
+            f32 fx = (f32) (0x3E + i * 0x15);
+
+            fn_800C3204(0, 0, 9, m->unk1446[held] == i ? col_sel : col_dim, fx, 58.0f, 21.0f, 21.0f);
         } else {
-            fn_800ABB5C(stat_icon[i], m->unk1446[held] == i ? &c3 : &c2, (f32) (0x48 + i * 0x15), 68.0f, 21.0f, 21.0f);
+            GXColor* cp = m->unk1446[held] == i ? &c3 : &c2;
+
+            fn_800ABB5C(stat_icon[i], cp, (f32) (0x48 + i * 0x15), 68.0f, 21.0f, 21.0f);
         }
     }
     fn_800ABB84(6, 270.0f, 68.0f, 32.0f, 32.0f, alpha);
