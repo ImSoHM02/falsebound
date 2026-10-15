@@ -39,5 +39,5 @@ compile_commands.json
 # Agent worktrees
 .claude/worktrees/
 
-# fk_modelview (model viewer/extractor) is its own repository, checked out here when present (port/CMakeLists.txt builds it then)
-/port/modelview/
+# The Falsebound Kingdom Toolkit (fk_toolkit, formerly fk_modelview) is its own repository, checked out here when present
+/port/toolkit/
