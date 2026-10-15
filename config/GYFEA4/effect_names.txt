@@ -747,3 +747,6 @@ b141 fn_141_D1C fx_dp1_step dpath1/fx_dp1_step.inc
 b141 fn_141_108C fx_dp1_place_a dpath1/fx_dp1_place_a.inc
 b141 fn_141_1380 fx_dp1_draw_a dpath1/fx_dp1_draw_a.inc
 b141 fn_141_1CC0 fx_dp1_swarm_place dpath1/fx_dp1_swarm_place.inc
+b141 fn_141_3AC fx_dp1b_init dpath1/fx_dp1b_init.inc
+b141 fn_141_2168 fx_dp1b_step dpath1/fx_dp1b_step.inc
+b141 fn_141_23D8 fx_dp1b_place dpath1/fx_dp1b_place.inc

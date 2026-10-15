@@ -16,8 +16,8 @@
 /* @text 0x17E8 fn_146_17E8 (size 0x4C0) */
 #include "effect/lib/grid/fx_grid24_place_r3.inc" /* @text 0x1CA8 */
 #include "effect/lib/grid/fx_grid24_draw_r2.inc" /* @text 0x213C */
-/* @text 0x25F4 fn_146_25F4 (size 0x270) */
-/* @text 0x2864 fn_146_2864 (size 0x1EC) */
+#include "effect/lib/dpath1/fx_dp1b_step.inc" /* @text 0x25F4 */
+#include "effect/lib/dpath1/fx_dp1b_place.inc" /* @text 0x2864 */
 #include "effect/lib/orb/fx_orbs256_draw_r1.inc" /* @text 0x2A50 */
 #include "effect/lib/part/fx_swarm256_place_r1.inc" /* @text 0x2DF8 */
 #include "effect/lib/orb/fx_orbs_draw_a_r3.inc" /* @text 0x2F94 */

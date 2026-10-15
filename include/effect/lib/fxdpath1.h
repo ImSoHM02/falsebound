@@ -71,4 +71,54 @@ typedef struct FxDP1Work {
     /* 0x2BD8 */ u8 col_c[4];
 } FxDP1Work; /* size 0x2BDC */
 
+/*
+ * The second state of b141 (a pair of 128-mote clouds, src/effect/lib/dpath1), right after the FxDP1Work state: each
+ * cloud is a progress counter, a lap counter and a start point per mote and the constants of its glow; `src` is the
+ * controller's start point, copied in every frame. FxDP1bScratch is the scratch the update builds on its stack
+ * (0x1500 bytes: the draws of the 256-spark part see the same area through their own views).
+ */
+typedef struct FxDP1bWork {
+    /* 0x000 */ GameTexBuf* tex[3];   /* [2] is tested but never loaded */
+    /* 0x00C */ s32 stage;            /* 0xFFFF: stopping, 0x10000: over */
+    /* 0x010 */ s32 w10;
+    /* 0x014 */ s32 frame;
+    /* 0x018 */ Vec src;
+    /* cloud D */
+    /* 0x024 */ Vec org[128];
+    /* 0x624 */ s32 prog[128];
+    /* 0x824 */ s16 laps[128];
+    /* 0x924 */ f32 flicker;          /* nonzero: every other frame the glow is 1.4 times larger */
+    /* 0x928 */ s32 rate;
+    /* 0x92C */ s32 step;
+    /* 0x930 */ s32 w930;
+    /* 0x934 */ s32 w934;
+    /* 0x938 */ f32 kA;
+    /* 0x93C */ f32 kB;
+    /* 0x940 */ f32 kC;
+    /* 0x944 */ u8 col[4];
+    /* 0x948 */ f32 f948;
+    /* 0x94C */ f32 f94c;
+    /* 0x950 */ s16 atlas[4];
+    /* cloud E */
+    /* 0x958 */ Vec org_e[128];
+    /* 0xF58 */ s32 prog_e[128];
+    /* 0x1158 */ s16 laps_e[128];
+    /* 0x1258 */ s32 rate_e;
+    /* 0x125C */ s32 step_e;
+    /* 0x1260 */ s32 w1260;
+    /* 0x1264 */ s32 w1264;
+    /* 0x1268 */ f32 f1268;
+    /* 0x126C */ f32 f126c;
+    /* 0x1270 */ f32 f1270;
+    /* 0x1274 */ u8 col_e[4];
+} FxDP1bWork; /* size 0x1278 */
+
+typedef struct FxDP1bScratch {
+    /* 0x000 */ Vec pts[128];
+    /* 0x600 */ f32 size[128];
+    /* 0x800 */ u8 pad800[0x200];
+    /* 0xA00 */ u8 alpha[128];
+    /* 0xA80 */ u8 pad_a80[0x1500 - 0xA80];
+} FxDP1bScratch;
+
 #endif /* EFFECT_LIB_FXDPATH1_H */
