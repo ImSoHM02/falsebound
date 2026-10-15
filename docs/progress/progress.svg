@@ -676,11 +676,11 @@
 </g>
 </g>
 <g><rect x="604" y="62" width="580" height="652" rx="4" fill="#161b22"/>
-<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  22.6% matched / 4.3% linked</text>
+<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  22.9% matched / 4.3% linked</text>
 <rect x="609.5" y="85.5" width="569" height="623" rx="3" fill="#1c2128"/>
-<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  22.6% matched / 4.3% linked</text>
-<g><title>b002/effect/b002: 10/30 functions, 18.7% matched code, 51.55% fuzzy, 28568 bytes, in progress</title><rect x="612" y="104" width="47" height="47.7" fill="#3a78bd"/>
-<text x="615" y="115.5" font-size="10" fill="#ffffff">b002</text>
+<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  22.9% matched / 4.3% linked</text>
+<g><title>b002/effect/b002: 12/30 functions, 27.1% matched code, 96.49% fuzzy, 28568 bytes, in progress</title><rect x="612" y="104" width="47" height="47.7" fill="#74b0ea"/>
+<text x="615" y="115.5" font-size="10" fill="#0d1117">b002</text>
 </g>
 <g><title>z088/effect/z088: 10/30 functions, 18.8% matched code, 52.80% fuzzy, 28416 bytes, in progress</title><rect x="660" y="104" width="46.8" height="47.7" fill="#3a78bd"/>
 <text x="663" y="115.5" font-size="10" fill="#ffffff">z088</text>
@@ -1273,11 +1273,11 @@
 <g><title>z097/effect/z097: 8/16 functions, 29.5% matched code, 97.22% fuzzy, 12640 bytes, in progress</title><rect x="1002.1" y="527" width="29" height="33.5" fill="#74b0ea"/>
 <text transform="translate(1013.6 530) rotate(90)" font-size="10" fill="#0d1117">z097</text>
 </g>
-<g><title>b009/effect/b009: 5/15 functions, 14.9% matched code, 20.72% fuzzy, 12400 bytes, in progress</title><rect x="1032.1" y="527" width="28.4" height="33.5" fill="#3d4455"/>
-<text transform="translate(1043.6 530) rotate(90)" font-size="10" fill="#ffffff">b009</text>
+<g><title>b009/effect/b009: 10/15 functions, 55.4% matched code, 98.43% fuzzy, 12400 bytes, in progress</title><rect x="1032.1" y="527" width="28.4" height="33.5" fill="#74b0ea"/>
+<text transform="translate(1043.6 530) rotate(90)" font-size="10" fill="#0d1117">b009</text>
 </g>
-<g><title>b079/effect/b079: 5/15 functions, 14.9% matched code, 20.75% fuzzy, 12384 bytes, in progress</title><rect x="1061.5" y="527" width="28.4" height="33.5" fill="#3d4455"/>
-<text transform="translate(1073 530) rotate(90)" font-size="10" fill="#ffffff">b079</text>
+<g><title>b079/effect/b079: 9/15 functions, 44.8% matched code, 98.43% fuzzy, 12384 bytes, in progress</title><rect x="1061.5" y="527" width="28.4" height="33.5" fill="#74b0ea"/>
+<text transform="translate(1073 530) rotate(90)" font-size="10" fill="#0d1117">b079</text>
 </g>
 <g><title>b131/effect/b131: 6/8 functions, 58.6% matched code, 96.07% fuzzy, 12196 bytes, in progress</title><rect x="1090.9" y="527" width="27.9" height="33.5" fill="#74b0ea"/>
 <text transform="translate(1102.4 530) rotate(90)" font-size="10" fill="#0d1117">b131</text>

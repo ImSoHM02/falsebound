@@ -9,25 +9,25 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x4FC fn_53_4FC (size 0x8B4) */
-/* @text 0xDB0 fn_53_DB0 (size 0x814) */
+#include "effect/lib/funnel/fx_fn_init2_r1.inc" /* @text 0x4FC */
+#include "effect/lib/funnel/fx_fn_init2b_r1.inc" /* @text 0xDB0 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x15C4 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1760 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x19F4 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1C54 */
-/* @text 0x1FD0 fn_53_1FD0 (size 0x42C) */
-/* @text 0x23FC fn_53_23FC (size 0x950) */
+#include "effect/lib/funnel/fx_fn_init1_r1.inc" /* @text 0x1FD0 */
+#include "effect/lib/funnel/fx_fn_update_r1.inc" /* @text 0x23FC */
 #include "effect/lib/funnel/fx_funnel_rings2_r1.inc" /* @text 0x2D4C */
-/* @text 0x2F78 fn_53_2F78 (size 0x490) */
+#include "effect/lib/funnel/fx_fnfl_rings_draw_r1.inc" /* @text 0x2F78 */
 #include "effect/lib/funnel/fx_funnel_mesh_r1.inc" /* @text 0x3408 */
 #include "effect/lib/funnel/fx_fnband_draw_n3.inc" /* @text 0x35D4 */
 #include "effect/lib/funnel/fx_funnel_line_r1.inc" /* @text 0x3B64 */
 #include "effect/lib/funnel/fx_fnline_draw_n4.inc" /* @text 0x3DBC */
 #include "effect/lib/ring/fx_shells2_place.inc" /* @text 0x4108 */
-/* @text 0x4338 fn_53_4338 (size 0x3CC) */
+#include "effect/lib/funnel/fx_fnhelix_draw_n5.inc" /* @text 0x4338 */
 #include "effect/lib/funnel/fx_funnel_lattice_r1.inc" /* @text 0x4704 */
 #include "effect/lib/funnel/fx_lattice5_draw_r1.inc" /* @text 0x4924 */
-/* @text 0x4C50 fn_53_4C50 (size 0x70C) */
+#include "effect/lib/funnel/fx_fn_update2_r1.inc" /* @text 0x4C50 */
 #include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x535C */
 #include "effect/lib/funnel/fx_fnscreen_draw_r1.inc" /* @text 0x5684 */
 #include "effect/lib/funnel/fx_funnel_orbs40_r1.inc" /* @text 0x59EC */
@@ -39,3 +39,5 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x4CC) */
+
+#include "effect/lib/funnel/fn2_unresolved.inc"

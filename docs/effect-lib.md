@@ -1893,3 +1893,65 @@ modules have C for every function (+3). All three modules' `.rodata` is identica
 z061 (wave family), z298, z273/z261, z269, z088, z009, z008, z271, z121, z175, z168 (`build/zplan.py`): none shares a body class with the finished modules; z061 has seven near siblings at
 0.85-0.97 and three hard bodies. `fx_rings3_place`, `fx_rings3_draw`, `fx_band3_draw` (z030, z075, z150) are the closest to exact: a register-colouring search over the loop variables and the
 shared temporaries.
+
+## Findings of the twentieth C run (2026-10-15, b-modules)
+
+Completed **b002, b009 and b079** in C (170 of 233 modules now have C for every function; functions without C 699 -> 673; `233 files OK`, `main.dol: OK`;
+`equiv_check` WARNs unchanged at 109, the three modules have 0 WARN and 0 MISSING; `pcchk.py` clean for all three). No shared body was changed: every new body has its own
+file and name (see "Hazard" below), so no other module's code moved and no fuzzy value can have dropped. Stand-ins: none. `.rodata` of the three modules is still short (b002
+0x104 against 0x100 long, b009/b079 0xA8 against 0xC4: a 0x1C-byte block of unused initialised locals is missing, as in the pool-prefix family's `_unresolved`), so none can link yet.
+
+### b002: the path funnel (`src/effect/lib/funnel/*_r1`, `fx_fn_update_r1`, `fn2_unresolved.inc`)
+b002 is the b000 funnel with the first part following a path of three points and the pieces of b130's funnel-and-flare family. All 30 functions have C; 12 are exact in
+the masked comparison (pool displacements only).
+* **Sibling retargets, hand-fixed** (the generated `.inc` used the donor's types because they live in headers; every offset was remapped by hand):
+  `fx_fn_init2_r1` / `fx_fn_init2b_r1` (`retarget.py --near`, exact except the pool), `fx_fnhelix_draw_n5` (`--near`), `fx_fn_init1_r1` (retarget plus two stores `k60 = 0; k64 = 3`
+  and a constant 24 -> 40), `fx_fnfl_rings_draw_r1` (own work type `FxFnRingsDrawWork_r1`: the `k` pair sits at 0xC4, the bias is `(s32)k[j][1] * 2`; **exact** after `declhc`).
+* **`fx_fn_update_r1` (0x950, masked exact)** = `fx_fn_update` with a loop over the path points (`n` at +0x64, points at +0x68, every later member 0x2C higher; generator
+  `build/gen_upd1.py` shifts the struct and wraps the aim/matrix/draw block in `for (w->j = 0; w->j < w->n; w->j++)`). Levers: the stack slots follow the size-class rule
+  (`desc`, `pb`, `pa`, `d`, `rot`, then `Mtx m4, m3, m1, m2`, then `col`: reverse of the original's ascending addresses); `FxFnUpdbScratch* sp = &sc;` (the scratch address in
+  a callee-saved register) and a scratch sized for the frame (`pad10[0x14B4]`, 0x14D4 under `TARGET_PC` for the callees' views); **the stage tests with a constant of 0xFFFE/0xFFFF/0xFFFD
+  are written constant first (`0xFFFE <= w->stage`)**, which gives `cmpw rConst, rStage; bgt` (the plain form gives `cmpw rStage, rConst; blt`).
+* **`fx_fn_update2_r1` (0x70C, 17 masked words)**: `fx_fn_update2` with `j`, `pt[3]` inserted at +0x14 (0x28 bytes, later members shifted: generator-style struct copy) and the
+  first part running three times before stage 2 (once per point). Levers: `FxFnOrbScratch_r1* sp = &sc;`, `fin` assigned **after** the `fn_800A1998()` call, `done` assigned
+  just before its loop, `w->org8[i] = ctl->dst` (not the work copy), scratch of 0x2CE0 bytes (frame 0x2D00; under `TARGET_PC` 0x2CF8). What stays: the `stage >= 2` block of `t7c`
+  loads its three constants (0xFFFF, 0x4000, 0) before the compare in the original (same in `fx_fn_update2`; ternary, local copy and `else if` forms did not move it).
+* **`fn2_unresolved.inc`**: `fn_unresolved.inc` with `fx_set_target_joints3(0x30, 0x38, 0x42, 1)`, the three path-point asks (`fn_800ACE40(a, 0..2, &t->pts[0..2])`, for the
+  second part `&t2->pt[]`) before each update while the first part's stage is below 0xFFFE, and the frames 0x14/0x1E/0x31/0x37/0x8C/0x96/0xA0/0xAA/0xAF/0xC8. **Exact at the first compile.**
+* **Finding for the funnel family (b000, b162, b163, b172, b173, b181, b182):** the same levers should lift the shared `fx_fn_update2` (frame 0x2D20 instead of 0x2D00: its scratch is 0x20
+  bytes too big; `sp = &sc`; `fin` after the call; `done` late) and `fx_fn_update` (stack order, `sp`, constant-first stage tests) from about 123 differing words to about 17 each in 7 modules. Not
+  done here because the rule is never to rewrite a shared `.inc`; the generated `fx_fn_update_r1`/`fx_fn_update2_r1` show the exact edits. (The shared `fx_model8_mtx` has the same Mtx
+  declaration order as `fx_model8_mtx_r8`: `m4, m3, m1, m2`.)
+* The shared `fx_swarm40_draw_r1`, `fx_orbit64_place_r1`, `fx_orbit64_draw_r1`, `fx_swarm128f_draw_r1` of b002 are size-wrong (0x4E4 against 0x514, 0x398/0x390, 0x3B0/0x3BC, 0x404/0x42C); they
+  have C and no equivalence WARN, but are not the original's shape (leftover of an earlier near-sibling run).
+
+### b009 and b079: the screen ribbon (`src/effect/lib/scr9`, `mb/*_r1`, `fxscr9.h`, `fxmb2.h`)
+b079 uses the same bodies at other offsets (the class registry hands them out), plus `fx_scr9_init_p1`. b009 has 15 functions, b079 15, all with C.
+* **`fx_scr9_init` (exact)**, **`_unresolved` (exact, template `scr9_unresolved.inc`, parameters `SC9_INIT`, `SC9_INIT_CHECK`, `SC9_JOINT`, `SC9_CLOSE_STOPS`, `SC9_T_*`, `SC9_END`)**,
+  `fx_mb_draw_r1` (exact), `fx_model8_mtx_r8` and `fx_model8_draw_r4` (exact), `fx_mb_place_r1` (20 register words), `fx_scr9_step` (75), `fx_scr9_place` (49), `fx_scr9_draw` (130).
+* The model is the b032 family's (eight model shells, a 16-ring shell, 128 trail motes) with a screen-space ribbon of 3 x 33 points instead of the big grid: `fx_scr9_place` builds the base points
+  (x = -320, 0, 320; y from 240 down by 480/32 per row; z = -633) and two jittered copies (10 units times a sine; outer columns in y, first and last rows in x, the rest in both; the second
+  copy a quarter turn ahead), `fx_scr9_draw` draws two columns of 32 quads (the second layer's quad is filled in and never drawn, depth key 0).
+* **Levers:** (1) a stage test `w->stage == 0xFFFF` on an `s32` compiles to `addis r0,r3,0; cmplwi r0,0xffff` when the stage is already in r3 (m2c shows it as `(u32) x == -1U`, which is wrong:
+  the fade-out runs at stage 0xFFFF, not -1). (2) `_unresolved`: `ret = init(); if (ret == 0) {...; ret = 0;} return ret;` avoids the extra `b` that `return 0; ... return ret;` leaves (the
+  variant search of `build/vtry.py` found it: 31 -> 0 words). (3) Two names for the two counters of `fx_scr9_step` (`fin`, `cnt`) did not reproduce the original's registers. (4) `fx_mb_place_r1`
+  takes a third (unused) scratch parameter because the step passes it; `ph = w->spin * w->frame` goes through a separate `tmpph` assigned before the loops (20 words, from 39).
+* **Unexplained stack hole:** in `fx_scr9_draw` the original has 24 bytes (0x18..0x30) between the dead prim and `p[4]`; no construct tried reproduced it (an unused `FxProjSlot24`
+  is dropped by the compiler). The frame is 0x170 against 0x180 and every offset above is 0x18 lower; the draw is otherwise instruction for instruction.
+* `fx_mb_draw_r1`: the original's ring 0 uses `ramp[r]` for the second vertex (the shared `fx_mb_draw` has `ramp[r + 1]` there); `FxProjSlot24 tmp` (not `FxProjSlot`).
+
+### Hazard found (and fixed in this run)
+`reg.py`/`retarget.py` write the new body to the file name they are given; I passed `fx_model8_mtx_r1.inc` / `fx_model8_draw_r1.inc`, which already existed (b002, b023, z088 use them), and overwrote
+them: b023 stopped compiling and b002/z088 silently got the wrong code. Restored from `b6eb6116`, the b009 bodies renamed `fx_model8_mtx_r8` / `fx_model8_draw_r4`. **Always `ls src/effect/lib/*/<name>.inc`
+(and `grep <name> config/GYFEA4/effect_names.txt`) before registering a retarget under a numbered suffix.** `module_bodies.py --sync` also rewrites z088 and z269 on every call (already
+registered bodies): `git checkout` them; `patch_init.py` fails with "typedef not found" for bodies whose work type is in a header (copy the `.inc` and edit the constants by hand, as for `fx_scr9_init_p1`).
+
+### Tools (`build/` of this worktree; the orchestrator copies them)
+`vtry.py MODULE FUNC INC VARIANTS.py [--apply NAME]` (text variants of an `.inc` scored with `fx.py`, file restored), `perm.py MODULE FUNC INC FIRST LAST` (all permutations of a line range, best written
+back), `gen_upd1.py`, `gen_mbdraw.py`, `gen_m8draw.py` (transform a donor `.inc` into a shifted-offset variant), `pairs_*.txt`. The cheap triage for the next lane: `retarget.py A fa B fb x y --dry | head -3` prints
+"lines A B unaligned N" for a candidate pair; N below about 6% of the lines is a retarget, N above 25% is a rewrite.
+
+### Left for the next run (dry-run "unaligned" counts against the closest donor)
+b031: 74C (init, 65/231), C94 (update, 149/250), 18C4 (place_bc, 175/196), 1D08 (draw_bc, 329/394), 1410 (`fx_path3_draw_a` copy: types only, same size, needs a work-area struct with the head cut by 0x78/0x90 bytes),
+U; b110: all seven are the burst family's part P with 128 motes and a combined work area (init 638 sets P and the second part together); the triple b078/b106/b164 and the pair b132/b129
+share their missing bodies (one set of hand-written bodies completes several modules), as do b124/b115/b126 (duet) with 9 fresh bodies each.

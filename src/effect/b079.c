@@ -9,18 +9,27 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x388 fn_97_388 (size 0x514) */
+#include "effect/lib/scr9/fx_scr9_init_p1.inc" /* @text 0x388 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x89C */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA38 */
-/* @text 0xDB4 fn_97_DB4 (size 0x8B4) */
-/* @text 0x1668 fn_97_1668 (size 0x264) */
-/* @text 0x18CC fn_97_18CC (size 0x550) */
-/* @text 0x1E1C fn_97_1E1C (size 0x2DC) */
-/* @text 0x20F8 fn_97_20F8 (size 0x2F4) */
+#include "effect/lib/scr9/fx_scr9_step.inc" /* @text 0xDB4 */
+#include "effect/lib/mb/fx_mb_place_r1.inc" /* @text 0x1668 */
+#include "effect/lib/mb/fx_mb_draw_r1.inc" /* @text 0x18CC */
+#include "effect/lib/orb/fx_model8_mtx_r8.inc" /* @text 0x1E1C */
+#include "effect/lib/orb/fx_model8_draw_r4.inc" /* @text 0x20F8 */
 #include "effect/lib/ring/fx_motes128d_place.inc" /* @text 0x23EC */
 #include "effect/lib/sprite/fx_sparks128_draw_r2.inc" /* @text 0x25E0 */
-/* @text 0x28EC fn_97_28EC (size 0x324) */
-/* @text 0x2C10 fn_97_2C10 (size 0x450) */
+#include "effect/lib/scr9/fx_scr9_place.inc" /* @text 0x28EC */
+#include "effect/lib/scr9/fx_scr9_draw.inc" /* @text 0x2C10 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x358) */
+#define SC9_INIT fx_scr9_init_p1
+#define SC9_JOINT 0x5A
+#define SC9_T_STEP 0x3A
+#define SC9_T1 0x5F
+#define SC9_T2 0x76
+#define SC9_T3 0x96
+#define SC9_T4 0xA0
+#define SC9_END 0x12C
+#include "effect/lib/scr9/scr9_unresolved.inc"
