@@ -139,7 +139,7 @@ int fn_800AB654(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 s
 void fn_800ABB34(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
 void fn_800ABB5C(int icon, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
 /* 0x800ABB84: icon with a neutral colour of the given alpha (alpha is last in the prototype, it travels in r4). */
-void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, int alpha);
+void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 
 /* 0x800ABBC4: formats (fmt, ...) and converts the text to cells of the icon font; returns the cell count (bit 0x8000 of flags selects the second digit row). */
 int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...);
@@ -158,7 +158,7 @@ int fn_800AC5FC(int flags, int c0, int c14, int c15);
 int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h);
 void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h);
 /* 0x800ACB0C: window frame with a neutral colour of the given alpha (alpha is last in the prototype, it travels in r4). */
-void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
+void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 /* 0x800ACB4C: palette entries 0..3 of the window image `style`; returns the palette format or -1. */
 int fn_800ACB4C(int style, u16* c3, u16* c0, u16* c1, u16* c2);
 /* 0x800ACC30: sets palette entries 0..3 of the window image (< 0: default); returns 0 when the image is missing. */

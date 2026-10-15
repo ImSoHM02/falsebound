@@ -1054,6 +1054,12 @@ function stays in the section that was current at its first declaration: a modul
 below a size limit (a toy inlined 8 loop bodies but not 16): the draw bodies whose original shows an inlined helper with a constant argument
 (`fx_wave_table_draw`, `fx_scrband_draw`, `fx_halo33_draw`) are above it, so those helpers cannot be written as such with the module flags.
 
+Two facts from the card-menu polishing (2026-10-15): the window and icon helpers `fn_800ACB0C` and `fn_800ABB84` take their alpha as a
+`u8` (their bodies match only so), and the HUD panels that pass an alpha through (card menu, battle results, map status panels) take
+`u8 alpha` as well. And an all-zero local array initialiser is still a `.rodata` template: `s32 score[2] = { 0, 0 };` in a block of the
+battle loop `fn_800BF650` is an 8-byte object of zeros copied with two `lwz`/`stw` pairs where the block starts, not two `li`/`stw` stores
+(writing the stores leaves the unit's `.rodata` 8 bytes short and shifts every later literal).
+
 Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
 `x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
 match with the division form. A named temporary for one factor of a product swaps the operand order. In particular a product of a

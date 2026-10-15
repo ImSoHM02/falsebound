@@ -3,18 +3,18 @@
 <desc id="d">Treemap of every unit, area proportional to code size, coloured by fuzzy match percentage. Green units are fully matched; solid green with a bright border is linked into the rebuilt binary.</desc>
 <rect width="1200" height="760" rx="8" fill="#0d1117"/>
 <text x="16" y="28" font-size="18" font-weight="700" fill="#e6edf3">Yu-Gi-Oh! The Falsebound Kingdom: decompilation progress</text>
-<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 70.8% matched, 58.9% linked, 2486 / 2732 functions. Effect-module column narrowed (area not to scale between the two groups).</text>
+<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 71.4% matched, 58.9% linked, 2497 / 2732 functions. Effect-module column narrowed (area not to scale between the two groups).</text>
 <g><rect x="16" y="62" width="580" height="652" rx="4" fill="#161b22"/>
-<text x="21" y="76" font-size="13" font-weight="600" fill="#e6edf3">main.dol  70.8% matched / 58.9% linked</text>
+<text x="21" y="76" font-size="13" font-weight="600" fill="#e6edf3">main.dol  71.4% matched / 58.9% linked</text>
 <rect x="21.5" y="85.5" width="569" height="307.6" rx="3" fill="#1c2128"/>
-<text x="26.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Game code  45.1% matched / 23.7% linked</text>
-<g><title>main/game/unit_800060C8: 15/81 functions, 3.0% matched code, 93.39% fuzzy, 132688 bytes, in progress</title><rect x="24" y="104" width="158.5" height="286.6" fill="#74b0ea"/>
+<text x="26.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Game code  46.5% matched / 23.7% linked</text>
+<g><title>main/game/unit_800060C8: 15/81 functions, 3.0% matched code, 93.60% fuzzy, 132688 bytes, in progress</title><rect x="24" y="104" width="158.5" height="286.6" fill="#74b0ea"/>
 <text x="27" y="115.5" font-size="10" fill="#0d1117">unit_800060C8</text>
 </g>
-<g><title>main/game/effect: 87/173 functions, 20.1% matched code, 94.89% fuzzy, 86676 bytes, in progress</title><rect x="183.5" y="104" width="143.6" height="206.1" fill="#74b0ea"/>
+<g><title>main/game/effect: 93/173 functions, 24.3% matched code, 95.38% fuzzy, 86676 bytes, in progress</title><rect x="183.5" y="104" width="143.6" height="206.1" fill="#74b0ea"/>
 <text x="186.5" y="115.5" font-size="10" fill="#0d1117">effect</text>
 </g>
-<g><title>main/game/unit_800C204C: 52/62 functions, 59.2% matched code, 97.97% fuzzy, 33656 bytes, in progress</title><rect x="183.5" y="311.1" width="143.6" height="79.4" fill="#74b0ea"/>
+<g><title>main/game/unit_800C204C: 55/62 functions, 67.3% matched code, 99.49% fuzzy, 33656 bytes, in progress</title><rect x="183.5" y="311.1" width="143.6" height="79.4" fill="#a9d2f5"/>
 <text x="186.5" y="322.6" font-size="10" fill="#0d1117">unit_800C204C</text>
 </g>
 <g><title>main/game/model: 125/125 functions, 100.0% matched code, 100.00% fuzzy, 29096 bytes, linked</title><rect x="328.1" y="104" width="100.2" height="98.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
@@ -34,7 +34,7 @@
 <text x="331.1" y="280.1" font-size="10" fill="#ffffff">card_data</text>
 <path d="M394.4 325.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/game/unit_800A9AB8: 20/31 functions, 35.8% matched code, 95.22% fuzzy, 13056 bytes, in progress</title><rect x="328.1" y="332.5" width="75.3" height="58.1" fill="#74b0ea"/>
+<g><title>main/game/unit_800A9AB8: 22/31 functions, 36.8% matched code, 95.41% fuzzy, 13056 bytes, in progress</title><rect x="328.1" y="332.5" width="75.3" height="58.1" fill="#74b0ea"/>
 </g>
 <g><title>main/game/unit_800CCF1C: 5/14 functions, 3.9% matched code, 96.45% fuzzy, 12448 bytes, in progress</title><rect x="404.4" y="203.4" width="61.6" height="67.7" fill="#74b0ea"/>
 </g>

@@ -1668,13 +1668,15 @@ int fn_800C6E80(const void* pa, const void* pb)
 {
     CardMenu* m = &lbl_801BFC00;
     int a = *(const u8*) pa;
+    MonsterStats* sa;
+    MonsterStats* sb;
     int b = *(const u8*) pb;
     MarshalRec* ref = fn_800A6BF0(m->side, m->cur);
-    MonsterStats* sa = &m->stats[a];
-    MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
 
+    sa = &m->stats[a];
+    sb = &m->stats[b];
     if (fn_800A7550(m->side, a) != 0) {
         ka = CARD_ABS(sa->aff[0] - ref->aff[0]) + CARD_ABS(sa->aff[1] - ref->aff[1]) + CARD_ABS(sa->aff[2] - ref->aff[2]);
     } else {
@@ -2053,13 +2055,13 @@ void fn_800C5ED0(u8 alpha)
     u8 cells[0x100];
     Formation* f;
     ArmySlot* army;
-    ArmySlotMonster* mon;
     u32 color;
     f32 sx;
-    f32 spacing;
     int n;
-    int n2;
     int title_w;
+    int n2;
+    ArmySlotMonster* mon;
+    f32 spacing;
     int i;
 
     f = fn_800A6A88(m->side, m->cur);
@@ -2084,8 +2086,8 @@ void fn_800C5ED0(u8 alpha)
     }
     {
         if (m->hint_view) {
-            sx = 24.0f;
             n2 = fn_800911B8(0x100, buf, 0x63);
+            sx = 24.0f;
             spacing = 0.0f;
             fn_80091250(n2, buf, &mw, &mh, 24.0f, -1.0f, spacing);
             if (mw > 448.0f) {
@@ -2095,8 +2097,8 @@ void fn_800C5ED0(u8 alpha)
                 sx *= s;
                 spacing *= s;
             }
-            fn_80091810(&cb, n2, buf, 2.0f + (320.0f - mw * 0.5f), 34.0f, sx, -1.0f, spacing);
-            fn_80091810(&ca, n2, buf, 320.0f - mw * 0.5f, 32.0f, sx, -1.0f, spacing);
+            fn_80091810(&cb, n2, buf, 2.0f + (320.0f - mw / 2.0f), 34.0f, sx, -1.0f, spacing);
+            fn_80091810(&ca, n2, buf, 320.0f - mw / 2.0f, 32.0f, sx, -1.0f, spacing);
         }
         fn_800ACB0C(1, 96.0f, 64.0f, 448.0f, 356.0f, alpha);
         fn_80091894(&cc, n, title, (f32) (0x140 - title_w / 2), 72.0f);
@@ -2173,6 +2175,7 @@ void fn_800C5910(u8 alpha)
     int y;
     int x2;
 
+    color = alpha | 0x80808000;
     t1.a = alpha;
     t2.a = alpha;
     c1 = t1;
@@ -2180,29 +2183,27 @@ void fn_800C5910(u8 alpha)
     n = fn_800911B8(0x100, buf, 0x67);
     sx = 24.0f;
     spacing = 0.0f;
-    color = alpha | 0x80808000;
     fn_800ACB0C(1, 16.0f, 16.0f, 608.0f, 448.0f, alpha);
     w = (f32) n * sx + spacing;
-    fn_80091894(&c2, n, buf, 320.0f - w * 0.5f, 24.0f);
+    fn_80091894(&c2, n, buf, 320.0f - w / 2.0f, 24.0f);
     fn_800C29E0(0xC, 0x1A, 0x34, 0x266, 0x34, color);
-    y = 0x38;
     for (i = 0; i < RANK_ENTRIES; i++) {
         e = fn_800A4F74(i);
         if (e != NULL && e->marshal_id < MARSHAL_COUNT) {
-            fn_800C3514(e->marshal_id, 0x18, y, 0x68, 0x50, color);
+            fn_800C3514(e->marshal_id, 0x18, 0x38 + i * 0x50, 0x68, 0x50, color);
             n = fn_800ABBC4(0, 0x100, cells, "%d", e->marshal_level);
             fn_800AC26C(0, &c1, n, cells, (f32) (0x76 - n * 10), (f32) (0x74 + i * 0x50), 16.0f, 16.0f, 6.0f);
-            x2 = 0x80;
             for (j = 0; j < ARMY_MONSTERS; j++) {
-                if (e->monster[lbl_8017AA38[j]].id < ROSTER_COUNT) {
-                    fn_800C323C(e->monster[lbl_8017AA38[j]].id, x2, y, 0x50, 0x50, color);
-                    n = fn_800ABBC4(0, 0x100, cells, "%d", e->monster[lbl_8017AA38[j]].level);
+                RankMonster* em = &e->monster[lbl_8017AA38[j]];
+
+                if (em->id < ROSTER_COUNT) {
+                    fn_800C323C(em->id, 0x80 + j * 0x50, 0x38 + i * 0x50, 0x50, 0x50, color);
+                    n = fn_800ABBC4(0, 0x100, cells, "%d", em->level);
                     fn_800AC26C(0, &c1, n, cells, (f32) ((j + 1) * 0x50 + 0x76 - n * 10), (f32) ((i + 1) * 0x50 + 0x24), 16.0f,
                                 16.0f, 6.0f);
                 } else {
-                    fn_800ACAE4(2, &c1, (f32) x2, (f32) y, 80.0f, 80.0f);
+                    fn_800ACAE4(2, &c1, (f32) (0x80 + j * 0x50), (f32) (0x38 + i * 0x50), 80.0f, 80.0f);
                 }
-                x2 += 0x50;
             }
             n = fn_800ABBC4(0, 0x100, cells, "%10u", e->score);
             w = (f32) n * (sx - spacing) + spacing;
@@ -2214,7 +2215,6 @@ void fn_800C5910(u8 alpha)
             }
             fn_800AC26C(0, &c1, n, cells, 384.0f, (f32) (0x60 + i * 0x50) - 32.0f, sx, 64.0f, spacing);
         }
-        y += 0x50;
     }
 }
 
@@ -2225,32 +2225,32 @@ void fn_800C551C(u8 alpha, u8 gray)
     s32 name;
     s32 desc;
     GXColor col;
+    u32 dim_color;
     u32 base;
     u32 sel_color;
-    u32 dim_color;
     u32 color2;
-    u32 c;
-    int bit;
     int i;
+    int bit;
+    u32 c;
     int x;
     int y;
     int w;
     int h;
     int sel;
 
+    base = (gray << 24) | (gray << 16) | (gray << 8) | alpha;
     name = -1;
     desc = -1;
-    base = (gray << 24) | (gray << 16) | (gray << 8) | alpha;
+    sel_color = alpha | 0x80808000;
+    color2 = alpha | 0x808000;
+    dim_color = alpha | 0x40404000;
     for (i = 0; i < 10; i++) {
-        c = base;
         bit = 1 << i;
-        if (m->cur == i) {
-            c = alpha | 0x80808000;
-        }
+        c = m->cur == i ? sel_color : base;
         x = (i / 5) * 0x48 + 0x130;
         y = (i % 5) * 0x38 + 0xB8;
         if (!(m->unk1432 & bit)) {
-            c = alpha | 0x40404000;
+            c = dim_color;
         }
         fn_800C36D8(i, x, y, 0x48, 0x38, c);
         if (m->unk1436 & bit) {
@@ -2276,9 +2276,7 @@ void fn_800C551C(u8 alpha, u8 gray)
         }
         fn_800293D0(&slot, 0x10, 0x10, sel, m->unk1443, alpha);
         if (m->unit_view) {
-            /* x64: ArmySlotMonster holds pointers, so the stride and the offset of monster[] are not the GameCube's 0x24 and 0x10 */
-            fn_800C21E0((ArmySlotMonster*) ((u8*) &slot + (sel * sizeof(ArmySlotMonster) + GAME_OFFSETOF(ArmySlot, monster))), m->unk1443,
-                        m->unk144C, &name, &desc);
+            fn_800C21E0(&slot.monster[sel], m->unk1443, m->unk144C, &name, &desc);
             if (name >= 0 && desc >= 0 && m->mode[0] == 2) {
                 int t = m->unk144D + 0x10;
 
@@ -2314,7 +2312,6 @@ void fn_800C551C(u8 alpha, u8 gray)
             h = 0x20;
             y = m->unk144C * 0x1C + 0xFE;
         }
-        color2 = alpha | 0x808000;
         fn_800AA404(0, m->rect[0].x + 2, m->rect[0].y + 2, m->rect[0].w - 4, m->rect[0].h - 4, x + 2, y + 2, w - 4, h - 4,
                     color2);
         m->rect[0].x = x;
@@ -2339,7 +2336,6 @@ void fn_800C4E98(u8 alpha)
     GXColor t2 = { 0x20, 0x20, 0x20, 0 };
     GXColor t3 = { 0x80, 0x80, 0x80, 0 };
     static const u8 stat_icon[9] = { 0x3D, 0x3E, 0x0B, 0x3F, 0x34, 0x36, 0x37, 0x38, 0x49 };
-    GXColor tmp = { 0, 0x80, 0x80, 0 };
     u16 buf1[0x100];
     u16 buf2[0x100];
     Formation* f;
@@ -2356,8 +2352,6 @@ void fn_800C4E98(u8 alpha)
     int py;
     int idx;
     int thumb;
-    f32 sx;
-    f32 spacing;
     f32 frac;
 
     t1.a = alpha;
@@ -2370,10 +2364,12 @@ void fn_800C4E98(u8 alpha)
     if (fn_800A76B8(m->side, m->cur) != 0) {
         f = fn_800A6A88(m->side, m->cur);
         if (f != NULL && f->marshal < MARSHAL_COUNT) {
+            f32 sx;
+            f32 spacing;
+
             n = fn_800911B8(0x100, buf1, f->marshal + 0x172);
-            sx = 24.0f;
+            sx = mh = 24.0f;
             spacing = 0.0f;
-            mh = 24.0f;
             mw = (f32) (n * 0x14 + 4);
             fn_80091250(n, buf1, &mw, &mh, 24.0f, -1.0f, spacing);
             if (mw > 260.0f) {
@@ -2383,36 +2379,43 @@ void fn_800C4E98(u8 alpha)
                 sx *= s;
                 spacing *= s;
             }
-            fn_80091810(&c1, n, buf1, 2.0f + (156.0f - mw * 0.5f), 26.0f, sx, -1.0f, spacing);
-            fn_80091810(&c3, n, buf1, 156.0f - mw * 0.5f, 24.0f, sx, -1.0f, spacing);
+            fn_80091810(&c1, n, buf1, 2.0f + (156.0f - mw / 2.0f), 26.0f, sx, -1.0f, spacing);
+            fn_80091810(&c3, n, buf1, 156.0f - mw / 2.0f, 24.0f, sx, -1.0f, spacing);
         }
     }
-    color = (u8) alpha | 0x80808000;
+    color = alpha | 0x80808000;
     fn_800C29E0(0xC, 0x1A, 0x34, 0x11E, 0x34, color);
     rec = fn_800A6BF0(m->side, m->cur);
     col_sel = color;
-    col_dim = (u8) alpha | 0x20202000;
+    col_dim = alpha | 0x20202000;
     held = fn_80092C84(0, 0, 0x400) != 0;
     if (rec != NULL) {
-        col_sel = (u8) alpha | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
-        col_dim = (u8) alpha | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
+        col_sel = alpha | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
+        col_dim = alpha | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
     }
     fn_800ABB84(5, 42.0f, 68.0f, 32.0f, 32.0f, alpha);
     for (i = 0; i < 9; i++) {
         if (i == 8) {
-            fn_800C3204(0, 0, 9, m->unk1446[held] == i ? col_sel : col_dim, (f32) (0x3E + i * 0x15), 58.0f, 21.0f, 21.0f);
+            f32 fx = (f32) (0x3E + i * 0x15);
+
+            fn_800C3204(0, 0, 9, m->unk1446[held] == i ? col_sel : col_dim, fx, 58.0f, 21.0f, 21.0f);
         } else {
-            fn_800ABB5C(stat_icon[i], m->unk1446[held] == i ? &c3 : &c2, (f32) (0x48 + i * 0x15), 68.0f, 21.0f, 21.0f);
+            GXColor* cp = m->unk1446[held] == i ? &c3 : &c2;
+
+            fn_800ABB5C(stat_icon[i], cp, (f32) (0x48 + i * 0x15), 68.0f, 21.0f, 21.0f);
         }
     }
     fn_800ABB84(6, 270.0f, 68.0f, 32.0f, 32.0f, alpha);
     fn_800C29E0(0xC, 0x1A, 0x54, 0x11E, 0x54, color);
-    id = m->list[m->unk144A + (m->unk1449 + m->unk144B) * 3];
+    idx = m->unk144A + (m->unk1449 + m->unk144B) * 3;
+    id = m->list[idx];
     if (fn_800A7550(m->side, id) != 0) {
+        f32 sx;
+        f32 spacing;
+
         n = fn_800911B8(0x100, buf2, id + 0xB7);
-        sx = 24.0f;
+        sx = mh2 = 24.0f;
         spacing = 0.0f;
-        mh2 = 24.0f;
         mw2 = (f32) (n * 0x14 + 4);
         fn_80091250(n, buf2, &mw2, &mh2, 24.0f, -1.0f, spacing);
         if (mw2 > 260.0f) {
@@ -2422,8 +2425,8 @@ void fn_800C4E98(u8 alpha)
             sx *= s;
             spacing *= s;
         }
-        fn_80091810(&c1, n, buf2, 2.0f + (156.0f - mw2 * 0.5f), 90.0f, sx, -1.0f, spacing);
-        fn_80091810(&c3, n, buf2, 156.0f - mw2 * 0.5f, 88.0f, sx, -1.0f, spacing);
+        fn_80091810(&c1, n, buf2, 2.0f + (156.0f - mw2 / 2.0f), 90.0f, sx, -1.0f, spacing);
+        fn_80091810(&c3, n, buf2, 156.0f - mw2 / 2.0f, 88.0f, sx, -1.0f, spacing);
     }
     fn_800C29E0(0xC, 0x1A, 0x74, 0x11E, 0x74, color);
     for (i = 0; i < 12; i++) {
@@ -2435,9 +2438,13 @@ void fn_800C4E98(u8 alpha)
             fn_800C3AC8(m->list[idx], px, py, color);
         }
     }
-    color2 = (u8) alpha | 0x808000;
-    tmp.a = alpha;
-    col = tmp;
+    color2 = alpha | 0x808000;
+    {
+        GXColor tmp = { 0, 0x80, 0x80, 0 };
+
+        tmp.a = alpha;
+        col = tmp;
+    }
     frac = (f32) m->unk1449 / 55.0f;
     thumb = (int) (222.0f * frac);
     fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, color2);
@@ -2455,16 +2462,14 @@ void fn_800C4E98(u8 alpha)
     }
 }
 
-void fn_800C4BF4(int alpha)
+void fn_800C4BF4(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     GXColor ca;
     GXColor cb;
     f32 mw;
     f32 mh;
-    GXColor tc1 = { 0, 0, 0x30, 0 };
-    GXColor tc2 = { 0x80, 0x80, 0x80, 0 };
-    static const u8 icons[3] = { 0, 3, 2 };
+    int k;
     Formation* f;
     MonsterRoster* r;
     u16 buf[0x100];
@@ -2472,28 +2477,34 @@ void fn_800C4BF4(int alpha)
     f32 spacing;
     u32 color;
     int i;
-    int y;
+    int j;
     int n;
     int id;
 
     f = fn_800A6A88(m->side, m->cur);
-    tc1.a = alpha;
-    tc2.a = alpha;
-    ca = tc1;
-    cb = tc2;
+    {
+        GXColor tc1 = { 0, 0, 0x30, 0 };
+        GXColor tc2 = { 0x80, 0x80, 0x80, 0 };
+
+        tc1.a = alpha;
+        tc2.a = alpha;
+        ca = tc1;
+        cb = tc2;
+    }
+    k = lbl_8017AA38[m->sel];
     if (f != NULL) {
-        r = fn_800A6C94(m->side, f->monster[lbl_8017AA38[m->sel]]);
+        r = fn_800A6C94(m->side, f->monster[k]);
         if (r != NULL) {
-            y = 0x9D;
-            for (i = 0; i < 3; i++) {
-                fn_800ABB84(icons[i], 444.0f, (f32) y, 32.0f, 32.0f, (alpha >> 1) & 0x7F);
-                y += 0x1B;
+            static const u8 icons[3] = { 0, 3, 2 };
+
+            for (j = 0; j < 3; j++) {
+                fn_800ABB84(icons[j], 444.0f, (f32) (0x9D + j * 0x1B), 32.0f, 32.0f, (alpha >> 1) & 0x7F);
             }
             fn_800ACB0C(1, 304.0f, 96.0f, 280.0f, 136.0f, alpha);
             id = f->monster[lbl_8017AA38[m->sel]];
             if (id < ROSTER_COUNT) {
                 n = fn_800911B8(0x100, buf, id + 0xB7);
-                mh = sx = 24.0f;
+                sx = mh = 24.0f;
                 spacing = 0.0f;
 
                 mw = (f32) (n * 0x14 + 4);
@@ -2505,21 +2516,19 @@ void fn_800C4BF4(int alpha)
                     sx *= s;
                     spacing *= s;
                 }
-                fn_80091810(&ca, n, buf, 2.0f + (444.0f - mw * 0.5f), 106.0f, sx, -1.0f, spacing);
-                fn_80091810(&cb, n, buf, 444.0f - mw * 0.5f, 104.0f, sx, -1.0f, spacing);
+                fn_80091810(&ca, n, buf, 2.0f + (444.0f - mw / 2.0f), 106.0f, sx, -1.0f, spacing);
+                fn_80091810(&cb, n, buf, 444.0f - mw / 2.0f, 104.0f, sx, -1.0f, spacing);
             }
             color = (u8) alpha | 0x80808000;
             fn_800C29E0(0xC, 0x13A, 0x84, 0x23E, 0x84, color);
-            y = 0x8D;
             for (i = 0; i < ARMY_MONSTERS; i++) {
-                fn_800C3EFC(r->skill[i].id, 0x13D, y, 0x18, 0x18, color, 1);
-                y += 0x1B;
+                fn_800C3EFC(r->skill[i].id, 0x13D, 0x8D + i * 0x1B, 0x18, 0x18, color, 1);
             }
         }
     }
 }
 
-void fn_800C49FC(int alpha)
+void fn_800C49FC(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     int i;
@@ -2532,9 +2541,9 @@ void fn_800C49FC(int alpha)
     fn_800ACB0C(1, 16.0f, 16.0f, 280.0f, 448.0f, alpha);
     for (i = 0; i < 15; i++) {
         v = fn_800A7000(m->unk144E + i);
-        color = (alpha & 0xFF) | 0x80808000;
+        color = alpha | 0x80808000;
         if (!(m->skill_seen[v / 8] & (1 << (v % 8)))) {
-            color = (alpha & 0xFF) | 0x20202000;
+            color = alpha | 0x20202000;
         }
         fn_800C3EFC(v, 0x1D, 0x1D + i * 0x1B, 0x18, 0x18, color, 1);
     }
@@ -2550,12 +2559,12 @@ void fn_800C49FC(int alpha)
         col = tmp;
     }
     thumb = (int) (222.0f * frac);
-    fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, (alpha & 0xFF) | 0x808000);
+    fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, alpha | 0x808000);
     fn_800ACAE4(2, &col, (f32) (thumb + 0x1D), 440.0f, 32.0f, -1.0f);
     fn_800ACB0C(2, 29.0f, 440.0f, 254.0f, -1.0f, alpha);
 }
 
-void fn_800C48C8(int alpha)
+void fn_800C48C8(u8 alpha)
 {
     CardMenu* m = &lbl_801BFC00;
     int id = 0xFF;
@@ -2590,7 +2599,6 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
     u16 bufs[10][0x100];
     int newline;
     int space;
-
     int n_kin;
     int n_text;
     int nk;
@@ -2599,7 +2607,6 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
     int* lenp;
     u16* bufp;
     int cur;
-
     int lines;
     int idx;
     int i;
@@ -2629,12 +2636,11 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
         if (newline == (text[idx] & 0x1FFF)) {
             brk = 1;
         } else {
-            for (j = idx; j < n_text; j++) {
+            for (j = idx; j < n_text; j++, wlen++) {
                 c = text[j] & 0x1FFF;
                 if (newline == c || space == c) {
                     break;
                 }
-                wlen++;
             }
             if (cur + wlen > max_cols) {
                 for (i = 0; i < nk; i++) {
@@ -2663,9 +2669,7 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
         for (j = 0; j < count; j++, idx++) {
             c = text[idx];
             if (newline != (c & 0x1FFF)) {
-                bufp[cur] = c;
-
-                cur++;
+                bufp[cur++] = c;
             }
         }
     }
@@ -2677,7 +2681,7 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
     if (h > max_h) {
         sy *= max_h / h;
     }
-    for (i = 0; i < lines; i++, lp++, bp += 0x100) {
+    for (i = 0; i < lines; bp += 0x100, lp++, i++) {
         fn_800C4364(*lp, bp, color, shadow, x, sy * (f32) i + y, sx, sy, spacing, max_w, max_h);
     }
     return 1;
@@ -3422,7 +3426,7 @@ void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
     }
 }
 
-void fn_800C204C(int kind, int flag, int msg_a, int msg_b, int alpha)
+void fn_800C204C(int kind, int flag, int msg_a, int msg_b, u8 alpha)
 {
     fn_800ACB0C(1, 304.0f, 88.0f, 320.0f, 156.0f, alpha);
     if (msg_a < 0 || msg_b < 0) {

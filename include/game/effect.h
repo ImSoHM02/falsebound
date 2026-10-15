@@ -76,21 +76,21 @@ void fn_800AEA74(u8 t); /* intro transition frame t (0..50): fades a black scree
 void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, s32 alpha); /* result window for one monster: name, level and experience before the battle, stat rows that changed (before -> after), a level-up marker */
 void fn_800B0F58(s32 x, s32 y, u8 alpha); /* two-sided summary panel: both formations' portraits and their scores */
 s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color); /* portrait of the monster in a window (x, y, w, h) with the window colour; 0 if there is none */
-s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, s32 alpha);       /* the same with a neutral window of the given alpha */
-s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, s32 alpha);                /* portrait of the side's marshal in a window; 0 if the formation has none */
+s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha);       /* the same with a neutral window of the given alpha */
+s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, u8 alpha);                /* portrait of the side's marshal in a window; 0 if the formation has none */
 void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim); /* filled rectangle (x, y, w, h) with an RGBA colour, the RGB scaled by BattleState.hud_dim when dim != 0; mode = fn_8009FA6C mode */
 void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale);  /* highlight bar: two gradient quads (dark edges, bright middle row), width w * scale */
 void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);       /* line (x0, y0)-(x1, y1) of the given width (fn_800A00FC) with an RGBA colour */
 void fn_800AF4E0(u8 alpha, u8 fade_alpha); /* action HUD: the acting side's formation window, the selection marker and the sliding selection frame */
 void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc); /* (unit_800C204C.c) message ids of the selected monster's marker window, -1 = none; must match include/game/unit_800C204C.h */
-void fn_800C204C(int kind, int flag, int msg_a, int msg_b, int alpha);      /* (unit_800C204C.c) draw the marker window; must match include/game/unit_800C204C.h */
+void fn_800C204C(int kind, int flag, int msg_a, int msg_b, u8 alpha);      /* (unit_800C204C.c) draw the marker window; must match include/game/unit_800C204C.h */
 void fn_800AEEF0(u8 alpha);     /* command banner: window and text for the selected monster (name, class, skill name or a fixed message) */
 s32 fn_800AED60(void);          /* draw the intro transition if it is running (1) */
 s32 fn_800AEDA0(void);          /* advance the intro transition, 1 while it (or a pending load of category 3) is running */
 s32 fn_800AEE20(s32 load);      /* load the formation's marshal and monster assets (when load != 0), reset the intro; returns 1 */
 s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
-s32 fn_800B0110(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
-s32 fn_800B03E8(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800B0110 with the whole image */
+s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
+s32 fn_800B03E8(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800B0110 with the whole image */
 s32 fn_800B00D8(s32 kind, s32 id, s32 flag, s32 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800AF7EC with no offset and natural scale */
 
 /* Monster handles and per-side accessors. */

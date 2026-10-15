@@ -88,10 +88,10 @@ void fn_8000EEA4(void);
 void fn_8000F748(void);
 void fn_8000F808(void);
 void fn_8001068C(void);
-void fn_80010B28(int alpha);
-void fn_80011988(int alpha);
-void fn_8001236C(int alpha);
-void fn_80012AF4(int alpha);
+void fn_80010B28(u8 alpha);
+void fn_80011988(u8 alpha);
+void fn_8001236C(u8 alpha);
+void fn_80012AF4(u8 alpha);
 
 /* Functions of this unit, batch 3. */
 void fn_80013614(void);

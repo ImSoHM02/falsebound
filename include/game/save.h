@@ -26,11 +26,13 @@
  * (descending, insertion by fn_800A4FA0, empty records have 0xFF ids).
  * Filled from the marshal slot at the end of a mission (fn_800C8664).
  */
+typedef struct RankMonster {
+    u8 level;
+    u8 id;                      /* monster id, 0xFF = empty */
+} RankMonster;
+
 typedef struct RankEntry {
-    struct {
-        u8 level;
-        u8 id;                  /* monster id, 0xFF = empty */
-    } monster[ARMY_MONSTERS];   /* 0x00..0x05 */
+    RankMonster monster[ARMY_MONSTERS]; /* 0x00..0x05 */
     /* 0x06 */ u8 marshal_level;
     /* 0x07 */ u8 marshal_id;   /* MarshalDef index, >= MARSHAL_COUNT = empty */
     /* 0x08 */ u32 score;

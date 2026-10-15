@@ -9,8 +9,9 @@
 
 /* Functions of other units (not matched yet). */
 /*
- * The alpha of fn_800ACB0C / fn_800ABB84 / fn_800AC410 is an int in their definitions (unit_800A9AB8.h); it is declared u8
- * here because the original call sites pass the byte without re-extending it (an int prototype adds a clrlwi per call).
+ * The alpha of fn_800ACB0C / fn_800ABB84 is a u8 in their definitions too (unit_800A9AB8.h; both bodies match only so).
+ * The alpha of fn_800AC410 is an int in its definition; it is declared u8 here because the original call sites pass the
+ * byte without re-extending it (an int prototype adds a clrlwi per call).
  * fn_800AC410 takes the alpha second in its definition (unit_800A9AB8), but the original's calls evaluate the float
  * arguments before alpha and the format (the float literals enter the pool before the string), so the console build
  * declares it with the floats first (same registers: floats in f1-f5, alpha in r4, format in r5) and the calls are
@@ -19,13 +20,8 @@
  * in the definition's order.
  */
 GameTexImage** fn_8008FC84(u8 group, u8 index, int sub);
-#ifdef TARGET_PC
-void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, int alpha);
-void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, int alpha);
-#else
 void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
-#endif
 void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h);
 u32 fn_8009D960(void);
 SkillDef* fn_800A5660(int id);
