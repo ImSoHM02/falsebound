@@ -1687,3 +1687,49 @@ Remaining z modules by hard bytes (`build/zplan.py`, `run13/plan.py` with a fres
 `fn_18_2220` and `fn_18_50C` hard), z269 (shares the flare draw and three variants of this run's bodies: `fn_43_1E50` ~ orbit24, `fn_43_26F8` ~ scrband2, `fn_43_25A8` ~ band2b; six hard bodies of
 0x1D0-0x744 bytes and its own `_unresolved`), z298, z273/z261 (share only 0x378 bytes), z075/z150/z030 (share 0x3B1C bytes). Each needs about 7-8 KB of hand-written C: budget about 0.2M tokens per module family.
 Tools: `build/reg.py` (register a body: names, symbols, `@text` line, LF-safe), `build/zplan.py`, `build/slotusers.py`, `build/ophist.py` (opcode histogram ours/target), `build/poolown.py`, `build/m2cdiff2.py`.
+
+## Findings of the nineteenth C run (2026-10-15)
+
+z-modules only (run 17 did the b-modules; z276/z278 and b043 belong to another lane). Completed **z030, z075, z150 (the three-effect family)** in C: 162 of 233
+modules have C for every function (+3). All three modules' `.rodata` is identical to the original. Fuzzy: 0 dropped against the start build, 63 functions rose,
+`equiv_check` WARNs unchanged at 111 (it found one wrong constant in `fx_band2d_place`, fixed: `modcmp -m` masks pool displacements, so a pool constant read as 2.0 instead of
+4.0 shows only in `equiv_check`), `233 files OK`, `main.dol: OK`. A native x64 `clang -fsyntax-only` of the three wrappers (TARGET_PC, effect prelude,
+`-Werror=implicit-function-declaration`) is clean (`build/pcchk.py` of the worktree).
+
+### The three-effect family (z030, z075, z150; `include/effect/lib/fxz30.h`, `src/effect/lib/z30/`)
+* 14 bodies shared by the three modules (identical code): `fx_z30_init_a`/`_init_b` (start states), `fx_z30_update_a`/`_update_b` (the two effects' frame bodies), `fx_band2d_place`,
+  `fx_band2e_place` (**`fx_band2c_place` is an existing different body of b048, hence `e`**), `fx_band2f_draw`, `fx_band3_draw` (the ring between the two circles),
+  `fx_rings3_place`/`_draw` (three rings of 16 points), `fx_orbs16_place`, `fx_orbs48_place`, `fx_orbs64_place_c`, `fx_orbs64_place_d`, and the entry function template
+  `z30_unresolved.inc` (parameters `Z30_NOMEAN`, `Z30_COLLECT` and the seven frame constants `Z30_F_*`; z030 uses the defaults). `fxz30.h` holds the work-area types of the two
+  update bodies (`_unresolved` reads their stages) and the prototypes, with file-scope struct tags, so any include order compiles on clang.
+* **Exact** (masked): `fx_z30_update_a`, `fx_z30_update_b`, `fx_z30_init_a`, `fx_z30_init_b`, `fx_band2d_place`, `fx_band2e_place`, `fx_band2f_draw`, `fx_orbs16_place`, `fx_orbs48_place`,
+  `fx_orbs64_place_c`, `fx_orbs64_place_d`, `_unresolved` of all three modules. **Not exact**: `fx_rings3_place` (257 words: callee-saved register numbering, one word shorter;
+  the target keeps `i`, `j = 7` and `a = i * 0x3268` as three loop variables and shares `ph * 0x7358`, `ph * 0x9358`, `(j + 7) * 0x6865`, `(j + 7) * 0x4635` across the three ring
+  blocks; ours shares them too but colours the registers in another order; 720 declaration orders did not help), `fx_rings3_draw` (40 words, register colouring only),
+  `fx_band3_draw` (63 words: the live pass is exact, the dead second pass differs in registers).
+* **Levers found**: (1) an init body's loops use `u32 i` and `((s32)(i * -16384)) / n`, which compiles unrolled by 8 like the orbs64 inits; whether a later loop that fills another
+  table needs another loop variable depends on the body (`fx_z30_init_a`: `i` then `j`; `fx_z30_init_b`: `i` three times: try all assignments, 9 compiles); the chained byte stores
+  `w->c[3] = w->c[4]` read the byte back, so write `w->c[4] = 0xFF; w->c[3] = w->c[4];` (a chained assignment gives another shape). (2) The three-ring draw is `fx_orbs3_draw`
+  per ring: colours through `u8 cr, cg, cb, al` locals loaded first, the scale in a local `sz`, `FxProjSlot vpx` (not a bare `Vec`) for the projected point (it moves the frame by
+  the slot's 20 bytes), `GfxPrim p2` without pad, `acc = 0x41680; acc += 0x9580` and `j = 7; j++` as separate induction variables. (3) `static const HSD_LightPointDesc desc_tpl = {...};
+  desc = desc_tpl;` as in `fx_arc_step`; the colour is stored `r, g, b, a = 0xFF` (alpha last in the source: the scheduler moves the `stb`). (4) A scratch struct's size comes from the
+  frame: `frame - saved registers - 0x18`; a callee's view may reach past it into frame padding on the console, so under `TARGET_PC` the second effect's scratch is padded to 0x1138
+  (its callees reach 0x1118). (5) A leftover first call `fn_800A99F4(ang);` with its result unused stays in `fx_rings3_place` (the call is not elided). (6) `fx_band3_draw` keeps a
+  never-taken second pass: the target tests `li r0,0; cmpwi r0,2`, which `j = 0;` right before `if (j < 2)` reproduces (initialised at the declaration, `j` lives in a callee-saved register).
+  (7) Ordering `mulli`s: `a = ph * 0x4358 + (j + 7) * 0x6635` has to come before the sine argument expression in the source. (8) Call-first products: `v = fn(x); y = v * k;`.
+* **Pool order**: the target's pool is init_a, update_a's light template, the band and ring literals, init_b, update_b's template, `fx_orbs_place_b`, then `_unresolved` and
+  **`fx_dual128_init` last** (its 20.0 ends the pool). Source order: library bodies in address order, but `fx_dual128_init` after `_unresolved`, plus the existing stand-in
+  `funnel/fx_fnp_dead_c.inc` (literals 0.8 and 12; reused, not new) before `fx_orbs_step`. **z075 shows init_b before update_a in `.text`** but its pool needs init_b after update_a; the
+  source puts init_b after `fx_swarm128f_draw_r2` (as z030 and z150 have it), so z075's `.text` order differs from the original: look at this before linking z075.
+* `fx_collect_targets_n2_r2`, `_n_r2`, `_n2_r3` take an unused second parameter (`s32 cmd`): the entry function passes `(ctl, cmd)` to them.
+* Behaviour notes (game): the second effect's `phase` is the controller's target count (`ctl->nb`); both effects' lights fade in until the stage reaches 0xFFFF, then out; the 48-orb swarm ends
+  the effect when its time is up (`stage = 0xFFFF`, `running = 0`).
+* Tools (`build/` of the worktree; copies listed in the report): `spread.py SRC DST...` (registers every C body of SRC in the DST modules by class; needs `build/bodies.tsv` from
+  `module_bodies.py --tsv`), `mc.sh MODULE FUNC` (rebuild the module object, masked diff of one function), `callg.py MODULE` (calls per function), `pcchk.py MODULE...` (x64 clang syntax check
+  of a module wrapper). `effect_modules/fx.py` said `-inline auto`: every score from `permdecl.py`/`declhc.py` before this run was for another inline mode (fixed to `noauto` in the worktree copy;
+  the main checkout's copy still has `auto`).
+
+### Left for the next run
+z061 (wave family), z298, z273/z261, z269, z088, z009, z008, z271, z121, z175, z168 (`build/zplan.py`): none shares a body class with the finished modules; z061 has seven near siblings at
+0.85-0.97 and three hard bodies. `fx_rings3_place`, `fx_rings3_draw`, `fx_band3_draw` (z030, z075, z150) are the closest to exact: a register-colouring search over the loop variables and the
+shared temporaries.
