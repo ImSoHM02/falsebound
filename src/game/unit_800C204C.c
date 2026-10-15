@@ -2187,26 +2187,23 @@ void fn_800C5910(u8 alpha)
     w = (f32) n * sx + spacing;
     fn_80091894(&c2, n, buf, 320.0f - w / 2.0f, 24.0f);
     fn_800C29E0(0xC, 0x1A, 0x34, 0x266, 0x34, color);
-    y = 0x38;
     for (i = 0; i < RANK_ENTRIES; i++) {
         e = fn_800A4F74(i);
         if (e != NULL && e->marshal_id < MARSHAL_COUNT) {
-            fn_800C3514(e->marshal_id, 0x18, y, 0x68, 0x50, color);
+            fn_800C3514(e->marshal_id, 0x18, 0x38 + i * 0x50, 0x68, 0x50, color);
             n = fn_800ABBC4(0, 0x100, cells, "%d", e->marshal_level);
             fn_800AC26C(0, &c1, n, cells, (f32) (0x76 - n * 10), (f32) (0x74 + i * 0x50), 16.0f, 16.0f, 6.0f);
-            x2 = 0x80;
             for (j = 0; j < ARMY_MONSTERS; j++) {
                 RankMonster* em = &e->monster[lbl_8017AA38[j]];
 
                 if (em->id < ROSTER_COUNT) {
-                    fn_800C323C(em->id, x2, y, 0x50, 0x50, color);
+                    fn_800C323C(em->id, 0x80 + j * 0x50, 0x38 + i * 0x50, 0x50, 0x50, color);
                     n = fn_800ABBC4(0, 0x100, cells, "%d", em->level);
                     fn_800AC26C(0, &c1, n, cells, (f32) ((j + 1) * 0x50 + 0x76 - n * 10), (f32) ((i + 1) * 0x50 + 0x24), 16.0f,
                                 16.0f, 6.0f);
                 } else {
-                    fn_800ACAE4(2, &c1, (f32) x2, (f32) y, 80.0f, 80.0f);
+                    fn_800ACAE4(2, &c1, (f32) (0x80 + j * 0x50), (f32) (0x38 + i * 0x50), 80.0f, 80.0f);
                 }
-                x2 += 0x50;
             }
             n = fn_800ABBC4(0, 0x100, cells, "%10u", e->score);
             w = (f32) n * (sx - spacing) + spacing;
@@ -2218,7 +2215,6 @@ void fn_800C5910(u8 alpha)
             }
             fn_800AC26C(0, &c1, n, cells, 384.0f, (f32) (0x60 + i * 0x50) - 32.0f, sx, 64.0f, spacing);
         }
-        y += 0x50;
     }
 }
 
