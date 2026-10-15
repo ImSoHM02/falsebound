@@ -193,7 +193,19 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
   `joint.mtx * joint.envelopemtx` (`HSD_Joint.mtx` is the inverse bind matrix). When the first entry of the envelope has weight 1 and the DObj sits on the
   skeleton root (`JOBJ_SKELETON_ROOT`) the vertex uses `joint.mtx` alone: its coordinates are local to the joint, not in bind space. A DObj on any other joint
   multiplies the matrix by `inverse(skeleton) * joint` of that DObj (the skeleton is the nearest ancestor with `JOBJ_SKELETON` or `JOBJ_SKELETON_ROOT`; 55
-  of the 187 monsters have such DObjs).
+  of the 187 monsters and 2 scenery pieces have such DObjs). That matrix is recomputed every frame, so it changes when an animation moves the DObj's joint
+  relative to the skeleton: of all 601 archives only Hercules Beetle (104) does that, for the DObjs on joints 45 and 53, and the change is a stretch
+  along turned axes (scales about 0.87 and 1.18), almost constant in animation sets 0 and 2-4 and moving in set 1. When the DObj's joint is itself the skeleton
+  joint, the matrix is `inverse(joint.envelopemtx)`, a constant.
+* Rigid PObjs (`POBJ_SKIN` with no joint of their own) are drawn with their joint's matrix alone (`SetupRigidModelMtx` loads `vmtx * joint.mtx`,
+  `HSD_JObjMakePositionMtx`; billboard joints excepted). Dark Magician's staff (joint 88, a child of the one-bone IK joint 87) and Dark Magician Girl's
+  (joint 99) are such PObjs; Robotic Knight is built of them. A `POBJ_SKIN` PObj with a joint of its own (`u.joint`, "shared vertex") would use two
+  matrices (`SetupSharedVtxModelMtx`: matrix 0 the DObj's joint, matrix 1 that joint, picked per vertex); none of the 601 archives has one.
+* Joints without an inverse bind matrix (`HSD_Joint.mtx` NULL, such as the joints of rigid pieces) have no bind pose in the file; the renderer needs
+  none for them, since only envelope weights below 1 and DObjs on a non-root joint read `envelopemtx`.
+* The animation sets do not start from the archive's rest pose: they pose many joints at values other than the descriptor's and hold them there for
+  the whole set (186 of the 187 monsters have such joints; Dark Magician's staff joint 88 is one), and 198 of the monsters' 902 animation sets hold
+  every joint still (one pose).
 * The camera's viewport call for the interlaced render mode is `GXSetViewportJitter(..., VIGetNextField())`; field 0 shifts the top edge by half a pixel.
 * The 601 model archives are 187 monsters, 24 event scenes and 390 non-empty scenery pieces (`BATTLEnn`/`LOCALnn` members); the ones looked at all carry a camera and two to five lights, and most scenery pieces are a handful of textured meshes. A few pieces are single quads with animations of thousands of frames (texture scrolls).
 
