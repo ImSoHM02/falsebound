@@ -7,7 +7,7 @@
  * to use the joint set 0 (fn_80095844 with value 1). Returns 0. This variant does not clear the running flag, and the
  * first model starts with another value.
  */
-static s32 fx_collect_targets_n2_r3(FxTargets* w)
+static s32 fx_collect_targets_n2_r3(FxTargets* w, s32 cmd)
 {
     s32 mask_a;
     s32 mask_b;

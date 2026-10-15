@@ -16,6 +16,18 @@
 #ifndef Z30_COLLECT
 #define Z30_COLLECT fx_collect_targets_n2_r2
 #endif
+#ifndef Z30_F_ORBS
+/* frames: the 128-orb rings start (ORBS), the first effect (UA) and the second (UB) start updating, the rings'
+ * stage gate (DUAL), the first effect's stage (A4), the second effect's (B), the end of running (END). Z30_NOMEAN: the
+ * source point is the first attachment point of the first mask (z075, z150). */
+#define Z30_F_ORBS 8
+#define Z30_F_UA 0x28
+#define Z30_F_UB 0x46
+#define Z30_F_DUAL 0x1E
+#define Z30_F_A4 0x37
+#define Z30_F_B 0x6E
+#define Z30_F_END 0x8C
+#endif
 
 s32 _unresolved(void* arg, s32 cmd)
 {
@@ -48,12 +60,16 @@ s32 _unresolved(void* arg, s32 cmd)
     fn_800930D8(ctl->base);
     fn_800A8684();
     fn_800A86A4();
+#ifdef Z30_NOMEAN
+    fn_8009575C(ctl->a[0], 0, &ctl->src);
+#else
     fn_8009575C(ctl->a[0], 0, &pt[0]);
     fn_8009575C(ctl->a[0], 1, &pt[1]);
     PSVECAdd(&pt[0], &pt[1], &ctl->src);
     ctl->src.x = ctl->src.x / 2.0f;
     ctl->src.y = ctl->src.y / 2.0f;
     ctl->src.z = ctl->src.z / 2.0f;
+#endif
     if (ctl->frame == 0) {
         pt[0].x = 0.0f;
         pt[0].y = 0.0f;
@@ -77,25 +93,25 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 8 && dw->mode < 0x10000) {
+    if (ctl->frame >= Z30_F_ORBS && dw->mode < 0x10000) {
         fx_orbs_step((FxOrbView*)ctl, cmd, dw);
     }
-    if (ctl->frame >= 0x28 && fw->stage < 0x10000) {
+    if (ctl->frame >= Z30_F_UA && fw->stage < 0x10000) {
         fx_z30_update_a((FxWaveCtl*)ctl, cmd, fw);
     }
-    if (ctl->frame >= 0x46 && w2->stage < 0x10000) {
+    if (ctl->frame >= Z30_F_UB && w2->stage < 0x10000) {
         fx_z30_update_b(ctl, cmd, w2);
     }
-    if (ctl->frame >= 0x1E && dw->mode < 0xFFFF) {
+    if (ctl->frame >= Z30_F_DUAL && dw->mode < 0xFFFF) {
         dw->mode = 0xFFFF;
     }
-    if (ctl->frame >= 0x37 && fw->stage < 4) {
+    if (ctl->frame >= Z30_F_A4 && fw->stage < 4) {
         fw->stage = 0xFFFE;
     }
-    if (ctl->frame >= 0x6E && w2->stage < 0xFFFE) {
+    if (ctl->frame >= Z30_F_B && w2->stage < 0xFFFE) {
         w2->stage = 0xFFFE;
     }
-    if (ctl->frame == 0x8C) {
+    if (ctl->frame == Z30_F_END) {
         ctl->done = 0x10000;
         ctl->running = 0;
     }
