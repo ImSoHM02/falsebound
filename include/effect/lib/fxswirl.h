@@ -139,6 +139,25 @@ typedef struct FxSwirl4Work {
     /* 0x2C8 */ Vec light_pos;
 } FxSwirl4Work;
 
+/* The scratch of b117's swirl update: the b037 family's with 17 cylinder rings instead of 33. */
+typedef struct FxSwirl4Scratch {
+    /* 0x0000 */ Vec src;
+    /* 0x000C */ Vec dst;
+    /* 0x0018 */ Vec dir;
+    /* 0x0024 */ f32 k24;          /* base height */
+    /* 0x0028 */ f32 k28;          /* height span */
+    /* 0x002C */ u8 pad2c[0x38 - 0x2C];
+    /* 0x0038 */ Vec cylA[17][13];
+    /* 0x0A94 */ Vec cylB[17][13];
+    /* 0x14F0 */ Vec ringB[32][16];
+    /* 0x2CF0 */ f32 sizeB[32][16];
+    /* 0x34F0 */ Vec ringC[16][16];
+    /* 0x40F0 */ f32 sizeC[16][16];
+    /* 0x44F0 */ u8 alphaC[16];
+    /* 0x4500 */ Vec ringA[2][48];
+    /* 0x4980 */ f32 sizeA[2][48];
+} FxSwirl4Scratch;
+
 typedef struct FxSwirlScratch {
     /* 0x0000 */ Vec src;
     /* 0x000C */ Vec dst;

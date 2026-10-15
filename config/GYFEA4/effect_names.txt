@@ -738,3 +738,6 @@ b117 fx_swirl2_init_p1 fx_swirl2_init_p1 swirl/fx_swirl2_init_p1.inc
 b117 fn_120_3914 fx_swirl2_update_r1 swirl/fx_swirl2_update_r1.inc
 b117 fn_120_3914 fx_swirl2_update_r1 swirl/fx_swirl2_update_r1.inc
 b117 fn_120_46C fx_swirl_init_p4 swirl/fx_swirl_init_p4.inc
+b117 fn_120_1D58 fx_swirl_cyl_place_n1 swirl/fx_swirl_cyl_place_n1.inc
+b117 fn_120_2770 fx_swirl_b_place_n1 swirl/fx_swirl_b_place_n1.inc
+b117 fn_120_3534 fx_swirl_a_draw_n1 swirl/fx_swirl_a_draw_n1.inc
