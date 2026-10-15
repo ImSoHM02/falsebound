@@ -9,17 +9,25 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3B4 fn_131_3B4 (size 0x604) */
+#include "effect/lib/surge/fx_surge_init_p1.inc" /* @text 0x3B4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x9B8 */
-/* @text 0xC18 fn_131_C18 (size 0xA1C) */
-/* @text 0x1634 fn_131_1634 (size 0x2A4) */
+#include "effect/lib/surge/fx_surge_step.inc" /* @text 0xC18 */
+#include "effect/lib/surge/fx_surge_sparks_place.inc" /* @text 0x1634 */
 #include "effect/lib/sprite/fx_sparks128_draw_r1.inc" /* @text 0x18D8 */
 #include "effect/lib/misc/fx_streak1_place.inc" /* @text 0x1BE4 */
-/* @text 0x1CAC fn_131_1CAC (size 0x400) */
-/* @text 0x20AC fn_131_20AC (size 0x570) */
-/* @text 0x261C fn_131_261C (size 0x7E0) */
+#include "effect/lib/surge/fx_surge_streak_draw.inc" /* @text 0x1CAC */
+#include "effect/lib/surge/fx_surge_bursts_place.inc" /* @text 0x20AC */
+#include "effect/lib/surge/fx_surge_bursts_draw.inc" /* @text 0x261C */
 #include "effect/lib/prim/fx_pulses4_step.inc" /* @text 0x2DFC */
-/* @text 0x2FA4 fn_131_2FA4 (size 0x650) */
+#include "effect/lib/surge/fx_surge_pulses_draw.inc" /* @text 0x2FA4 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
-/* @text 0x48 _unresolved (size 0x36C) */
+#define SRG_INIT fx_surge_init_p1
+#define SRG_ATT_A 0x24
+#define SRG_ATT_B 0x23
+#define SRG_T_RUN 0x48
+#define SRG_T_CLOSE 0x73
+#define SRG_CLOSE_LT 0xFFFF
+#define SRG_T_FADE 0x91
+#define SRG_END 0x12C
+#include "effect/lib/surge/surge_unresolved.inc"

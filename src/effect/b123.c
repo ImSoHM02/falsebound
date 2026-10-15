@@ -13,14 +13,14 @@
 /* @text 0xC30 fn_125_C30 (size 0x670) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x12A0 */
 /* @text 0x1500 fn_125_1500 (size 0xA1C) */
-/* @text 0x1F1C fn_125_1F1C (size 0x2A4) */
+#include "effect/lib/surge/fx_surge_sparks_place.inc" /* @text 0x1F1C */
 #include "effect/lib/sprite/fx_sparks128_draw_r1.inc" /* @text 0x21C0 */
 #include "effect/lib/misc/fx_streak1_place.inc" /* @text 0x24CC */
-/* @text 0x2594 fn_125_2594 (size 0x400) */
-/* @text 0x2994 fn_125_2994 (size 0x570) */
-/* @text 0x2F04 fn_125_2F04 (size 0x7E0) */
+#include "effect/lib/surge/fx_surge_streak_draw.inc" /* @text 0x2594 */
+#include "effect/lib/surge/fx_surge_bursts_place.inc" /* @text 0x2994 */
+#include "effect/lib/surge/fx_surge_bursts_draw.inc" /* @text 0x2F04 */
 #include "effect/lib/prim/fx_pulses4_step.inc" /* @text 0x36E4 */
-/* @text 0x388C fn_125_388C (size 0x650) */
+#include "effect/lib/surge/fx_surge_pulses_draw.inc" /* @text 0x388C */
 /* @text 0x3EDC fn_125_3EDC (size 0x970) */
 /* @text 0x484C fn_125_484C (size 0x2D0) */
 /* @text 0x4B1C fn_125_4B1C (size 0x554) */

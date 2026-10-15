@@ -21,7 +21,7 @@ typedef struct FxPulses4Work {
     /* 0x206A */ s16 lap;
 } FxPulses4Work;
 
-static void fx_pulses4_step(void* unused, FxPulses4Work* w)
+static void fx_pulses4_step(void* unused, FxPulses4Work* w, void* scratch)
 {
     f32 zero = 0.0f;
     s32 c1 = 0;
