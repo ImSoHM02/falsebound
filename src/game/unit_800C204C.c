@@ -129,9 +129,20 @@ void fn_800CA068(int arg)
         for (i = 0; i < 11; i++) {
             m->unk134C[i] = 0;
         }
+#ifdef TARGET_PC
+        /* PC: the roster ids that exist, retail and new monsters of mods (card.h), then empty cells */
+        m->list_count = 0;
+        MON_FOR_ROSTER(i) {
+            m->list[m->list_count++] = i;
+        }
+        for (i = m->list_count; i < 0x100; i++) {
+            m->list[i] = MONSTER_NONE;
+        }
+#else
         for (i = 0; i < ROSTER_COUNT; i++) {
             m->list[i] = i;
         }
+#endif
         m->unk1443 = 2;
         m->sel = 1;
         m->cur = 0;
@@ -556,7 +567,7 @@ void fn_800C8664(void)
                     } else {
                         int t = old + 4;
 
-                        m->unk1449 = t < 0x37 ? t : 0x37;
+                        m->unk1449 = t < CARD_GRID_LAST ? t : CARD_GRID_LAST;
                     }
                     if (m->unk1449 != old) {
                         fn_800CA714(0x9004);
@@ -600,7 +611,7 @@ void fn_800C8664(void)
                         }
                         y = 0;
                     } else if (y >= 4) {
-                        if (m->unk1449 < 0x37) {
+                        if (m->unk1449 < CARD_GRID_LAST) {
                             m->unk1449 += 1;
                         }
                         y = 3;
@@ -1138,7 +1149,7 @@ int fn_800C80AC(int formation)
 
     if (fn_800A6848(&as, lbl_801BFC00.side, formation, 1) != 0) {
         for (i = 0; i < ARMY_MONSTERS; i++) {
-            if (as.monster[i].id < ROSTER_COUNT) {
+            if (MON_IS_ROSTER(as.monster[i].id)) {
                 sum += as.monster[i].stats.rating;
             }
         }
@@ -1279,7 +1290,7 @@ int fn_800C7BE4(int formation)
         return 0;
     }
     for (i = 0; i < 3; i++) {
-        if (f->monster[i] < ROSTER_COUNT) {
+        if (MON_IS_ROSTER(f->monster[i])) {
             break;
         }
     }
@@ -1358,7 +1369,7 @@ int fn_800C782C(int formation)
         return 0;
     }
     fn_800A5958(1, def, rec, &lv);
-    for (i = 0, p = m->stats; i < ROSTER_COUNT; i++, p++) {
+    for (i = 0, p = m->stats; i < ROSTER_CAP; i++, p++) {
         const MonsterDef* md = fn_800A58D4(i);
 
         fn_800A5CFC(1, m->side, def, rec, &lv.level, md, fn_800A6C94(m->side, i), p);
@@ -1412,7 +1423,7 @@ void fn_800C770C(int formation, int slot)
 
 void fn_800C76D0(void)
 {
-    qsort(lbl_801BFC00.list, ROSTER_COUNT, 1, fn_800C7604);
+    qsort(lbl_801BFC00.list, CARD_LIST_COUNT, 1, fn_800C7604);
 }
 
 int fn_800C7604(const void* pa, const void* pb)
@@ -2108,7 +2119,7 @@ void fn_800C5ED0(u8 alpha)
         fn_800AC26C(0, &ca, n, cells, (f32) (0xC6 - n * 10), 164.0f, 16.0f, 16.0f, 6.0f);
         for (i = 0; i < ARMY_MONSTERS; i++) {
             mon = &army->monster[lbl_8017AA38[i]];
-            if (mon->id < ROSTER_COUNT) {
+            if (MON_IS_ROSTER(mon->id)) {
                 fn_800C323C(mon->id, 0x78, 0xBC + i * 0x48, 0x48, 0x48, color);
                 n = fn_800ABBC4(0, 0x100, cells, "%d", mon->stats.level);
                 fn_800AC26C(0, &ca, n, cells, (f32) (0xB6 - n * 10), (f32) (0xF0 + i * 0x48), 16.0f, 16.0f, 6.0f);
@@ -2196,7 +2207,7 @@ void fn_800C5910(u8 alpha)
             for (j = 0; j < ARMY_MONSTERS; j++) {
                 RankMonster* em = &e->monster[lbl_8017AA38[j]];
 
-                if (em->id < ROSTER_COUNT) {
+                if (MON_IS_ROSTER(em->id)) {
                     fn_800C323C(em->id, 0x80 + j * 0x50, 0x38 + i * 0x50, 0x50, 0x50, color);
                     n = fn_800ABBC4(0, 0x100, cells, "%d", em->level);
                     fn_800AC26C(0, &c1, n, cells, (f32) ((j + 1) * 0x50 + 0x76 - n * 10), (f32) ((i + 1) * 0x50 + 0x24), 16.0f,
@@ -2413,7 +2424,7 @@ void fn_800C4E98(u8 alpha)
         f32 sx;
         f32 spacing;
 
-        n = fn_800911B8(0x100, buf2, id + 0xB7);
+        n = fn_800911B8(0x100, buf2, MON_MSG(id, id + 0xB7));
         sx = mh2 = 24.0f;
         spacing = 0.0f;
         mw2 = (f32) (n * 0x14 + 4);
@@ -2433,7 +2444,7 @@ void fn_800C4E98(u8 alpha)
         idx = i + m->unk1449 * 3;
         px = (i % 3) * 0x57 + 0x1D;
         py = (i / 3) * 0x50 + 0x78;
-        if (idx < ROSTER_COUNT) {
+        if (idx < CARD_LIST_COUNT) {
             fn_800C33F8(m->list[idx], px, py, 0x50, 0x50, color);
             fn_800C3AC8(m->list[idx], px, py, color);
         }
@@ -2445,7 +2456,7 @@ void fn_800C4E98(u8 alpha)
         tmp.a = alpha;
         col = tmp;
     }
-    frac = (f32) m->unk1449 / 55.0f;
+    frac = (f32) m->unk1449 / CARD_GRID_LAST_F;
     thumb = (int) (222.0f * frac);
     fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, color2);
     fn_800ACAE4(2, &col, (f32) (thumb + 0x1D), 440.0f, 32.0f, -1.0f);
@@ -2502,8 +2513,8 @@ void fn_800C4BF4(u8 alpha)
             }
             fn_800ACB0C(1, 304.0f, 96.0f, 280.0f, 136.0f, alpha);
             id = f->monster[lbl_8017AA38[m->sel]];
-            if (id < ROSTER_COUNT) {
-                n = fn_800911B8(0x100, buf, id + 0xB7);
+            if (MON_IS_ROSTER(id)) {
+                n = fn_800911B8(0x100, buf, MON_MSG(id, id + 0xB7));
                 sx = mh = 24.0f;
                 spacing = 0.0f;
 
@@ -3269,7 +3280,7 @@ void fn_800C243C(TextBlock* block, int page, u8 alpha)
                     Formation* f;
                     if (row->code == 0) {
                         f = fn_800A6A88(m->side, m->cur);
-                        if (f == NULL || f->marshal >= MARSHAL_COUNT || f->monster[t] >= ROSTER_COUNT) {
+                        if (f == NULL || f->marshal >= MARSHAL_COUNT || MON_NOT_ROSTER(f->monster[t])) {
                             row->enabled = 0;
                         }
                     }
@@ -3279,7 +3290,7 @@ void fn_800C243C(TextBlock* block, int page, u8 alpha)
                     Formation* f;
                     if (row->code == 2 || row->code == 4) {
                         f = fn_800A6A88(m->side, m->cur);
-                        if (f == NULL || f->marshal >= MARSHAL_COUNT || f->monster[t] >= ROSTER_COUNT) {
+                        if (f == NULL || f->marshal >= MARSHAL_COUNT || MON_NOT_ROSTER(f->monster[t])) {
                             row->enabled = 0;
                         }
                     }
@@ -3392,20 +3403,20 @@ void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
         const u8* t = (const u8*) &def->trait[idx];
         if (t[0] != 0 && t[0] <= m->stats.level) {
             b = t[1] + 0x7FE;
-            a = 0x321 + m->id * 3 + idx;
+            a = MON_MSG(m->id, 0x321 + m->id * 3 + idx);
         }
         break;
     }
     case 1:
         if (idx == 0) {
             if (def->pas.req_level != 0 && def->pas.req_level <= m->stats.level) {
-                a = m->id + 0x1AB;
-                b = m->id + 0x690;
+                a = MON_MSG(m->id, m->id + 0x1AB);
+                b = MON_MSG(m->id, m->id + 0x690);
             }
         } else if (idx == 1) {
             if (def->fx.req_level != 0 && def->fx.req_level <= m->stats.level) {
-                a = m->id + 0x266;
-                b = m->id + 0x747;
+                a = MON_MSG(m->id, m->id + 0x266);
+                b = MON_MSG(m->id, m->id + 0x747);
             }
         }
         break;

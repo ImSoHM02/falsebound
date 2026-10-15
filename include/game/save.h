@@ -45,15 +45,20 @@ GAME_STATIC_ASSERT(assert_sizeof_RankEntry, sizeof(RankEntry) == 0x10);
  * marshals[] is indexed [story][formation] (fn_800A6BF0: 0x1034 + story*0x50 + i*8).
  */
 typedef struct PlayerData {
-    /* 0x000 */ MonsterRoster roster[ROSTER_COUNT];
+    /* 0x000 */ MonsterRoster roster[ROSTER_CAP];
     /* 0xDD4 */ MarshalRec marshals[STORY_COUNT][MARSHAL_SLOTS];
     /* 0xEC4 */ Formation formation[MARSHAL_SLOTS];
+#ifdef TARGET_PC
+    /* PC save v2 (PC-native saves): the key hash (8 bytes, 0 = none) of the new monster held by each id from MONSTER_COUNT, so a load can
+     * find each monster again when the mods change (port/src/port_monsters.c). Part of the saved payload, which ends at `slot`. */
+    u8 mon_key[ROSTER_CAP - MONSTER_COUNT][8];
+#endif
     /* 0xEEC */ ArmySlot slot[ARMY_SLOTS];
 } PlayerData;                    /* size 0x12EC */
 
 /* The opponent's side (GameData.opponent, 0x124C bytes at GameData+0x154C): same layout with one marshal row. */
 typedef struct OpponentData {
-    /* 0x000 */ MonsterRoster roster[ROSTER_COUNT];
+    /* 0x000 */ MonsterRoster roster[ROSTER_CAP];
     /* 0xDD4 */ MarshalRec marshals[MARSHAL_SLOTS];
     /* 0xE24 */ Formation formation[MARSHAL_SLOTS];
     /* 0xE4C */ ArmySlot slot[ARMY_SLOTS];
@@ -100,9 +105,15 @@ GAME_STATIC_ASSERT(assert_GameData_terrain, GAME_OFFSETOF(GameData, terrain) == 
 GAME_STATIC_ASSERT(assert_sizeof_GameData, sizeof(GameData) == 0x27A0);
 
 /* The saved payload ends where the player's runtime ArmySlots begin (GameData+0x114C). */
+#ifdef TARGET_PC
+/* PC: the roster has ROSTER_CAP records and the key table follows the formations (save version 2). */
+#define GAMEDATA_SAVE_SIZE ((u32) GAME_OFFSETOF(GameData, player.slot))
+#define GAMEDATA_SAVE_FILE_SIZE ((GAMEDATA_SAVE_SIZE + 0x1F) & ~0x1F)
+#else
 #define GAMEDATA_SAVE_SIZE 0x114C
 /* fn_800A520C rounds it up to 32 bytes for the card file, so 0x14 bytes of slot[0] are written too. */
 #define GAMEDATA_SAVE_FILE_SIZE 0x1160
+#endif
 
 /*
  * Memory card file image (fn_800D41C4 write, fn_800D4FE4 read, fn_800D797C
@@ -132,7 +143,11 @@ typedef struct SaveFileHeader {
 #define SAVEFILE_HEADER_OFFSET 0x4200
 #define SAVEFILE_DATA_OFFSET 0x4400
 #define SAVEFILE_CHECKSUM_KEY 0x4C6B
+#ifdef TARGET_PC
+#define SAVEFILE_VERSION 2 /* PC-native layout (roster of ROSTER_CAP, key table); version 1 files of earlier PC builds are converted at load */
+#else
 #define SAVEFILE_VERSION 1
+#endif
 #define SAVEFILE_SIZE 0x6000
 
 /*

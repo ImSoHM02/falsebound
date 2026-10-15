@@ -371,7 +371,7 @@ void fn_800C1BC0(s32 flags)
         for (side = 0, bs = b->side; side < 2; side++, bs++) {
             bm = bs->monster;
             for (mon = 0; mon < 3; mon++, bm++) {
-                if (bm->slot != NULL && bm->slot->id < 0xBB) {
+                if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
                     fn_8009005C(1, bm->slot->id, fn_800A5580(bm->slot->id));
                 }
             }
@@ -545,7 +545,7 @@ void fn_800C13C4(s32 flags)
         bm = bs->monster;
         for (mon = 0; mon < 3; mon++, bm++) {
             ms = fn_800AE52C(side, mon);
-            if (bm->slot != NULL && bm->slot->id < 0xBB) {
+            if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
                 id = fn_800A5580(bm->slot->id);
                 frames = fn_800964E8(ms, -1);
                 fn_80096FB8(ms, 1);
@@ -798,8 +798,8 @@ void fn_800C0B8C(s32 mask)
     mk = mask;
     while (fn_800AE47C(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
-        if (bm->slot != NULL && bm->slot->id < 0xBB) {
-            fn_800A9498(0, bm->slot->id);
+        if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
+            fn_800A9498(0, MON_ART(bm->slot->id));
             if (bm->slot->def->fxm.w.fx_module < 0xFFF) {
                 fn_800A9498(1, bm->slot->def->fxm.w.fx_module);
             }
@@ -808,8 +808,8 @@ void fn_800C0B8C(s32 mask)
     mk = mask;
     while (fn_800AE47C(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
-        if (bm->slot != NULL && bm->slot->id < 0xBB) {
-            fn_800A90AC(0, bm->slot->id, 2, 0);
+        if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
+            fn_800A90AC(0, MON_ART(bm->slot->id), 2, 0);
             if (bm->slot->def->fxm.w.fx_module < 0xFFF) {
                 fn_800A90AC(1, bm->slot->def->fxm.w.fx_module, 1, 0);
             }
@@ -822,7 +822,7 @@ void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
         fn_80090918(m, 0, sizeof(BattleMonster));
-        if (from != NULL && from->id < 0xBB) {
+        if (from != NULL && from->id < MONSTER_NONE) {
             m->slot = from;
             m->hp_shown = from->stats.hp;
             m->energy = from->stats.energy_max;
@@ -838,7 +838,7 @@ void fn_800C0A0C(BattleMonster* m, ArmySlotMonster* from)
     if (m != NULL) {
         if (from != NULL) {
             m->slot = NULL;
-            if (from->id < 0xBB) {
+            if (from->id < MONSTER_NONE) {
                 m->slot = from;
                 m->hp_shown = from->stats.hp;
                 m->energy = from->stats.energy_max;
@@ -1689,7 +1689,7 @@ void fn_800BC070(s32 side, s32 mon)
             fn_800C0F48(side, mon, 0);
             fn_800BA474(side, mon, 4);
             fn_800BA328(side, 0x64);
-            fn_800A90AC(0, bm->slot->id, 2, 0);
+            fn_800A90AC(0, MON_ART(bm->slot->id), 2, 0);
             b->phase = 0x18;
             b->timer = 6;
             b->fl.hud4 = 0;
@@ -1708,7 +1708,7 @@ void fn_800BC070(s32 side, s32 mon)
                 ms = fn_800AE52C(side, mon);
                 sel = b->unk3D8;
                 fn_80096B14(ms, 1);
-                b->unk3F0 = fn_800A8D74(0, bm->slot->id, 0, b->unk3D8, b->acting_latch);
+                b->unk3F0 = fn_800A8D74(0, MON_ART(bm->slot->id), 0, b->unk3D8, b->acting_latch);
                 fn_800A86C4(b->unk3F0, 1);
                 b->unk3EC = 0;
                 while (fn_800AE47C(&sel, &s, &m) != 0) {
@@ -3997,8 +3997,8 @@ s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
         return 0;
     }
     id = as->id;
-    if (fn_800CAB1C(group, id + 1, force) != 0 && (force != 0 || lbl_8018AD90.mode == 0)) {
-        fn_800CA944(0, id, force);
+    if (fn_800CAB1C(group, MON_ART(id) + 1, force) != 0 && (force != 0 || lbl_8018AD90.mode == 0)) {
+        fn_800CA944(0, MON_ART(id), force);
     }
     return 1;
 }
@@ -4021,7 +4021,7 @@ s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
     if (fn_800CA814(group) == 0) {
         return 0;
     }
-    cue = fn_800CA88C(0, am->slot->id);
+    cue = fn_800CA88C(0, MON_ART(am->slot->id));
     if (cue == NULL) {
         return 0;
     }
@@ -7282,7 +7282,7 @@ void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
     cd2 = cd;
     before = &sd->roster_before[mon];
     now = m->roster;
-    n = fn_800911B8(0x100, codes, m->id + 0xB7);
+    n = fn_800911B8(0x100, codes, MON_MSG(m->id, m->id + 0xB7));
     sx = 24.0f;
     spacing = 0.0f;
     h = sx;
@@ -7909,7 +7909,7 @@ void fn_800AEEF0(u8 alpha)
         f32 sp;
         s32 n;
 
-        n = fn_800911B8(0x100, buf, m->id + 0x1AB);
+        n = fn_800911B8(0x100, buf, MON_MSG(m->id, m->id + 0x1AB));
         sx = 24.0f;
         sp = 0.0f;
         fn_80091250(n, buf, &tw, &th, sx, -1.0f, sp);
@@ -7935,7 +7935,7 @@ void fn_800AEEF0(u8 alpha)
         f32 sp;
         s32 n;
 
-        n = fn_800911B8(0x100, buf, m->id + 0x266);
+        n = fn_800911B8(0x100, buf, MON_MSG(m->id, m->id + 0x266));
         sx = 24.0f;
         sp = 0.0f;
         fn_80091250(n, buf, &tw, &th, sx, -1.0f, sp);
@@ -8025,7 +8025,7 @@ s32 fn_800AEE20(s32 load)
             }
             for (j = 0; j < BATTLE_MONSTERS; j++) {
                 k = j + 1;
-                if (f->monster[k - 1] < 0xBB) {
+                if (f->monster[k - 1] < MONSTER_NONE) {
                     fn_8009005C(1, f->monster[k - 1], fn_800A5580(f->monster[k - 1]));
                 }
             }

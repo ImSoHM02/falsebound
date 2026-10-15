@@ -180,7 +180,7 @@ int fn_800A5580(int id)
 {
     int num;
 
-    if (id < 0 || id >= MONSTER_COUNT) {
+    if (id < 0 || id >= MONSTER_CAP) {
         return 9999;
     }
     num = lbl_80179092[id];
@@ -198,7 +198,7 @@ int fn_800A55C0(int card)
     if (card < 0 || card >= 9999) {
         return MONSTER_NONE;
     }
-    for (i = 0; i < MONSTER_COUNT + 1; i++, p++) {
+    for (i = 0; i < MONSTER_CAP + 1; i++, p++) {
         if (*p == card) {
             return i;
         }
@@ -224,7 +224,7 @@ const MarshalDef* fn_800A568C(int id)
 
 int fn_800A56B8(int id, int bit)
 {
-    if (id < 0 || id >= MONSTER_COUNT) {
+    if (id < 0 || MON_NOT_DEF(id)) {
         return -1;
     }
     if (bit < 0 || bit >= 3) {
@@ -263,7 +263,7 @@ int fn_800A5828(int id, f32* out)
 {
     const MonsterDef* def;
 
-    if (id < 0 || id >= MONSTER_COUNT) {
+    if (id < 0 || MON_NOT_DEF(id)) {
         return 0;
     }
     if (out != NULL) {
@@ -277,7 +277,7 @@ int fn_800A5828(int id, f32* out)
 
 const MonsterDef* fn_800A58D4(int id)
 {
-    if (id < 0 || id >= MONSTER_COUNT) {
+    if (id < 0 || MON_NOT_DEF(id)) {
         return NULL;
     }
     return &lbl_80175540[id];
@@ -749,7 +749,7 @@ int fn_800A6848(ArmySlot* slot, int side, int formation, int init)
         for (i = 0; i < ARMY_MONSTERS; i++, m++) {
             id = f->monster[i];
             m->id = id;
-            if (id >= ROSTER_COUNT) {
+            if (MON_NOT_ROSTER(id)) {
                 m->def = NULL;
                 m->roster = NULL;
                 fn_80090918(&m->stats, 0, sizeof(MonsterStats));
@@ -806,13 +806,13 @@ Formation* fn_800A6AE8(int side, int formation, int marshal, int m0, int m1, int
     ROSTER_ALIAS(m0);
     ROSTER_ALIAS(m1);
     ROSTER_ALIAS(m2);
-    if (m0 >= ROSTER_COUNT) {
+    if (MON_NOT_ROSTER(m0)) {
         m0 = MONSTER_NONE;
     }
-    if (m1 >= ROSTER_COUNT) {
+    if (MON_NOT_ROSTER(m1)) {
         m1 = MONSTER_NONE;
     }
-    if (m2 >= ROSTER_COUNT) {
+    if (MON_NOT_ROSTER(m2)) {
         m2 = MONSTER_NONE;
     }
     if (marshal > MARSHAL_COUNT) {
@@ -861,7 +861,7 @@ MonsterRoster* fn_800A6C94(int side, int id)
         return NULL;
     }
     ROSTER_ALIAS(id);
-    if (id < 0 || id >= ROSTER_COUNT) {
+    if (id < 0 || MON_NOT_ROSTER(id)) {
         return NULL;
     }
     if (side == SIDE_PLAYER) {
@@ -1177,7 +1177,7 @@ int fn_800A73AC(int side, int id, int formation)
         return 0;
     }
     ROSTER_ALIAS(id);
-    if (id < 0 || id >= ROSTER_COUNT) {
+    if (id < 0 || MON_NOT_ROSTER(id)) {
         return 0;
     }
     if (formation < 0 || formation > ROSTER_UNASSIGNED) {
@@ -1201,7 +1201,7 @@ int fn_800A7448(int side, int id)
         return -1;
     }
     ROSTER_ALIAS(id);
-    if (id < 0 || id >= ROSTER_COUNT) {
+    if (id < 0 || MON_NOT_ROSTER(id)) {
         return -1;
     }
     if (side == SIDE_PLAYER) {
@@ -1221,7 +1221,7 @@ int fn_800A74C4(int side, int id, int on)
         return 0;
     }
     ROSTER_ALIAS(id);
-    if (id < 0 || id >= ROSTER_COUNT) {
+    if (id < 0 || MON_NOT_ROSTER(id)) {
         return 0;
     }
     if (side == SIDE_PLAYER) {
@@ -1242,7 +1242,7 @@ int fn_800A7550(int side, int id)
         return 0;
     }
     ROSTER_ALIAS(id);
-    if (id < 0 || id >= ROSTER_COUNT) {
+    if (id < 0 || MON_NOT_ROSTER(id)) {
         return 0;
     }
     if (side == SIDE_PLAYER) {
@@ -1306,7 +1306,7 @@ int fn_800A7770(int side, int id, int on)
         return 0;
     }
     ROSTER_ALIAS(id);
-    if (id < 0 || id >= ROSTER_COUNT) {
+    if (id < 0 || MON_NOT_ROSTER(id)) {
         return 0;
     }
     if (side == SIDE_PLAYER) {
@@ -1330,7 +1330,7 @@ int fn_800A7814(int side, int id)
         return 0;
     }
     ROSTER_ALIAS(id);
-    if (id < 0 || id >= ROSTER_COUNT) {
+    if (id < 0 || MON_NOT_ROSTER(id)) {
         return 0;
     }
     if (side == SIDE_PLAYER) {
@@ -1365,7 +1365,7 @@ int fn_800A789C(int set, int index)
     if ((set == 0 && index >= 7) || (set == 1 && index >= 10)) {
         return 0;
     }
-    for (i = 0; i < ROSTER_COUNT; i++) {
+    MON_FOR_ROSTER(i) {
         fn_800A66F4(1, fn_800A58D4(i), fn_800A6C94(1, i));
     }
     for (j = 0; j < MARSHAL_SLOTS; j++) {
@@ -1439,7 +1439,7 @@ int fn_800A7B1C(void)
         }
     }
     bonus = cleared * 30;
-    for (i = 0; i < ROSTER_COUNT; i++) {
+    MON_FOR_ROSTER(i) {
         fn_800A66F4(1, fn_800A58D4(i), fn_800A6C94(1, i));
     }
     for (i = 0; i < MARSHAL_SLOTS; i++) {
@@ -1539,7 +1539,7 @@ void fn_800A7F74(int flags)
     if (flags >= 0) {
         if (flags & 0x80) {
             flags = flags & 0x7F;
-            for (i = 0; i < ROSTER_COUNT; i++) {
+            MON_FOR_ROSTER(i) {
                 fn_800A6648(flags, fn_800A58D4(i), fn_800A6C94(0, i));
             }
             for (i = 0; i < MARSHAL_SLOTS; i++) {
@@ -1551,10 +1551,10 @@ void fn_800A7F74(int flags)
             fn_800A6AE8(0, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
         }
         flags = flags & 0x7F;
-        for (i = 0; i < ROSTER_COUNT; i++) {
+        MON_FOR_ROSTER(i) {
             fn_800A66F4(flags, fn_800A58D4(i), fn_800A6C94(0, i));
         }
-        for (i = 0; i < ROSTER_COUNT; i++) {
+        MON_FOR_ROSTER(i) {
             if (fn_800A56B8(i, 2)) {
                 fn_800A7770(0, i, 1);
             }
@@ -1585,7 +1585,7 @@ void fn_800A7F74(int flags)
     for (i = 0; i < MARSHAL_SLOTS; i++) {
         fn_800A6AE8(0, i, MARSHAL_COUNT, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
     }
-    for (i = 0; i < ROSTER_COUNT; i++) {
+    MON_FOR_ROSTER(i) {
         fn_800A73AC(0, i, ROSTER_UNASSIGNED);
     }
     for (i = 0; i < MARSHAL_SLOTS; i++) {
@@ -1638,7 +1638,7 @@ void fn_800A8280(void)
         fn_800A75D8(0, i, 0);
         fn_800A7228(0, i, MARSHAL_UNDEPLOYED);
     }
-    for (i = 0; i < ROSTER_COUNT; i++) {
+    MON_FOR_ROSTER(i) {
         fn_800A6C94(0, i);
         fn_800A73AC(0, i, ROSTER_UNASSIGNED);
     }
@@ -1682,7 +1682,7 @@ void fn_800A8428(void)
         fn_800A6F10(i, SKILL_NONE);
     }
     for (i = 0; i < SIDE_COUNT; i++) {
-        for (j = 0; j < ROSTER_COUNT; j++) {
+        MON_FOR_ROSTER(j) {
             fn_800A66F4(1, fn_800A58D4(j), fn_800A6C94(i, j));
         }
     }

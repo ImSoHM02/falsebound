@@ -483,7 +483,7 @@ done:
             fn_800A6D98(0);
             for (i = 0; i < 10; i++) {
                 fn_800A75D8(0, i, 0);
-                fn_800A6AE8(0, i, 0x39, 0xBB, 0xBB, 0xBB);
+                fn_800A6AE8(0, i, 0x39, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
             }
             mask = fn_800A5348();
             if ((held & 0x20) || mask == 0) {
@@ -517,7 +517,7 @@ done:
             fn_800A6D98(0);
             for (i = 0; i < 10; i++) {
                 fn_800A75D8(0, i, 0);
-                fn_800A6AE8(0, i, 0x39, 0xBB, 0xBB, 0xBB);
+                fn_800A6AE8(0, i, 0x39, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
             }
             mask = fn_800A5348();
             if ((held & 0x20) || mask == 0) {
@@ -1233,7 +1233,7 @@ void fn_8009D048(int scene)
                     fn_8009005C(5, f->marshal, f->marshal);
                 }
                 for (k = 0; k < ARMY_MONSTERS; k++) {
-                    if (a->monster[k].id < ROSTER_COUNT) {
+                    if (MON_IS_ROSTER(a->monster[k].id)) {
                         fn_8009005C(1, a->monster[k].id, fn_800A5580(a->monster[k].id));
                     }
                 }
@@ -1362,7 +1362,7 @@ void fn_8009CB8C(int arg)
                     for (k = 0; k < ARMY_MONSTERS; k++) {
                         int id = a->monster[k].id;
 
-                        if (id < ROSTER_COUNT) {
+                        if (MON_IS_ROSTER(id)) {
                             model = fn_800A5580(id);
                             fn_80096FB8(i * 8 + j, 1);
                             if (model != fn_8009A29C(i * 8 + j)) {

@@ -675,11 +675,11 @@ void fn_80025724(int resume)
         for (k = 0; k < g->player_units; k++) {
             ArmySlot* s = fn_800A69F4(0, k, -1, 0);
             idx = 0;
-            if (s->monster[0].id < 0xB1) {
+            if (MON_IS_ROSTER(s->monster[0].id)) {
                 idx = 0;
-            } else if (s->monster[1].id < 0xB1) {
+            } else if (MON_IS_ROSTER(s->monster[1].id)) {
                 idx = 1;
-            } else if (s->monster[2].id < 0xB1) {
+            } else if (MON_IS_ROSTER(s->monster[2].id)) {
                 idx = 2;
             }
             g_map_units[i][k].move_kind = s->monster[idx].stats.move_kind;
@@ -1465,7 +1465,7 @@ void fn_8002066C(void)
         frac = (f32) CB_066c(4) / 100.0f;
         if (slot != NULL) {
             for (i = 0; i < 3; i++) {
-                if (slot->monster[i].id != 0xBB) {
+                if (slot->monster[i].id != MONSTER_NONE) {
                     u16 hp = slot->monster[i].stats.hp;
                     int dmg = (s32) ((f32) slot->monster[i].stats.hp_max * frac);
                     if (hp > (u16) dmg) {
@@ -1494,7 +1494,7 @@ void fn_8002066C(void)
             slot = fn_800A67E8(node->owner, node->garrison[i]);
             if (slot != NULL) {
                 for (k = 0; k < 3; k++) {
-                    if (slot->monster[k].id != 0xBB) {
+                    if (slot->monster[k].id != MONSTER_NONE) {
                         u16 hp = slot->monster[k].stats.hp;
                         int dmg = (s32) ((f32) slot->monster[k].stats.hp_max * frac);
                         if (hp > (u16) dmg) {
@@ -1851,13 +1851,13 @@ void fn_8002066C(void)
             do {
                 Formation* f = fn_800A6A88(0, i);
                 if (f->monster[0] == CB_066c(3)) {
-                    f->monster[0] = 0xBB;
+                    f->monster[0] = MONSTER_NONE;
                 }
                 if (f->monster[1] == CB_066c(3)) {
-                    f->monster[1] = 0xBB;
+                    f->monster[1] = MONSTER_NONE;
                 }
                 if (f->monster[2] == CB_066c(3)) {
-                    f->monster[2] = 0xBB;
+                    f->monster[2] = MONSTER_NONE;
                 }
                 i++;
             } while (i < 0xA);
@@ -1968,7 +1968,7 @@ void fn_8002066C(void)
                 fn_8009B414(CB_066c(3) + 8, fn_800A5580(slot->monster[0].id));
                 fn_800A5C28(CB_066c(4), slot->marshal_def, slot->marshal_rec);
                 if (CB_066c(7) == 0xFF) {
-                    CB_066c(7) = 0xBB;
+                    CB_066c(7) = MONSTER_NONE;
                 } else {
                     const SkillDef* sk;
 
@@ -1984,7 +1984,7 @@ void fn_8002066C(void)
                     slot->monster[0].roster->skill[2].uses = sk != NULL ? sk->max_uses : 0;
                 }
                 if (CB_066c(0xC) == 0xFF) {
-                    CB_066c(0xC) = 0xBB;
+                    CB_066c(0xC) = MONSTER_NONE;
                 } else {
                     const SkillDef* sk;
 
@@ -2000,7 +2000,7 @@ void fn_8002066C(void)
                     slot->monster[1].roster->skill[2].uses = sk != NULL ? sk->max_uses : 0;
                 }
                 if (CB_066c(0x11) == 0xFF) {
-                    CB_066c(0x11) = 0xBB;
+                    CB_066c(0x11) = MONSTER_NONE;
                 } else {
                     const SkillDef* sk;
 
@@ -2047,7 +2047,7 @@ void fn_8002066C(void)
                     fn_8009005C(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
                 }
                 for (i = 0; i < 3; i++) {
-                    if (slot->monster[i].id != 0xBB) {
+                    if (slot->monster[i].id != MONSTER_NONE) {
                         fn_8009B414(CB_066c(3), fn_800A5580(slot->monster[i].id));
                         break;
                     }
@@ -2990,7 +2990,7 @@ void fn_8001CFEC(void)
                 goto done_cfec;
             } else if (g->phase == 0xB) {
                 if (g->info_kind == 2 && g->unk30 == 0) {
-                    if (MON_ID_cfec() != 0xBB) {
+                    if (MON_ID_cfec() != MONSTER_NONE) {
                         fn_800CA714(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
@@ -2999,7 +2999,7 @@ void fn_8001CFEC(void)
                         fn_800CA714(0x900A);
                     }
                 } else if (g->info_kind == 0 && g->unk30 == 0) {
-                    if (MON_ID_cfec() != 0xBB) {
+                    if (MON_ID_cfec() != MONSTER_NONE) {
                         fn_800CA714(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
@@ -3008,7 +3008,7 @@ void fn_8001CFEC(void)
                         fn_800CA714(0x900A);
                     }
                 } else if (g->info_kind == 1 && g->unk30 == 0) {
-                    if (MON_ID_cfec() != 0xBB) {
+                    if (MON_ID_cfec() != MONSTER_NONE) {
                         fn_800CA714(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
@@ -4620,11 +4620,11 @@ void fn_8001A27C(void)
                         }
                     } else {
                         m = 0;
-                        if (a->monster[0].id < 0xB1) {
+                        if (MON_IS_ROSTER(a->monster[0].id)) {
                             m = 0;
-                        } else if (a->monster[1].id < 0xB1) {
+                        } else if (MON_IS_ROSTER(a->monster[1].id)) {
                             m = 1;
-                        } else if (a->monster[2].id < 0xB1) {
+                        } else if (MON_IS_ROSTER(a->monster[2].id)) {
                             m = 2;
                         }
                         if (s == 0) {
@@ -4733,15 +4733,15 @@ void fn_80019CE0(void)
                         g_map_units[s][i].flags &= ~1;
                         fn_80096FB8(slot, 0);
                         a = (ArmySlot*) g_map_units[s][i].data;
-                        if (a->monster[0].id < 0xB1) {
+                        if (MON_IS_ROSTER(a->monster[0].id)) {
                             a->monster[0].stats.hp = (u32) a->monster[0].stats.hp_max >> 1;
                         }
                         a = (ArmySlot*) g_map_units[s][i].data;
-                        if (a->monster[1].id < 0xB1) {
+                        if (MON_IS_ROSTER(a->monster[1].id)) {
                             a->monster[1].stats.hp = (u32) a->monster[1].stats.hp_max >> 1;
                         }
                         a = (ArmySlot*) g_map_units[s][i].data;
-                        if (a->monster[2].id < 0xB1) {
+                        if (MON_IS_ROSTER(a->monster[2].id)) {
                             a->monster[2].stats.hp = (u32) a->monster[2].stats.hp_max >> 1;
                         }
                         g_map_units[s][i].flags &= ~0x10;
@@ -4760,15 +4760,15 @@ void fn_80019CE0(void)
                     g_map_units[s][i].flags &= ~1;
                     fn_80096FB8(slot, 0);
                     a = (ArmySlot*) g_map_units[s][i].data;
-                    if (a->monster[0].id < 0xB1) {
+                    if (MON_IS_ROSTER(a->monster[0].id)) {
                         a->monster[0].stats.hp = (u32) a->monster[0].stats.hp_max >> 1;
                     }
                     a = (ArmySlot*) g_map_units[s][i].data;
-                    if (a->monster[1].id < 0xB1) {
+                    if (MON_IS_ROSTER(a->monster[1].id)) {
                         a->monster[1].stats.hp = (u32) a->monster[1].stats.hp_max >> 1;
                     }
                     a = (ArmySlot*) g_map_units[s][i].data;
-                    if (a->monster[2].id < 0xB1) {
+                    if (MON_IS_ROSTER(a->monster[2].id)) {
                         a->monster[2].stats.hp = (u32) a->monster[2].stats.hp_max >> 1;
                     }
                     g_map_units[s][i].flags &= ~0x10;
@@ -4782,7 +4782,7 @@ void fn_80019CE0(void)
                         || (s == 1 && BASE_NODE(&g_map_units[s][i])->unk11 == 0 && g->minute % 2 == 0 && g->second == 0))) {
                     for (k = 0; k < 3; k++) {
                         a = (ArmySlot*) g_map_units[s][i].data;
-                        if (a->monster[k].id < 0xB1 && a->monster[k].stats.hp != 0) {
+                        if (MON_IS_ROSTER(a->monster[k].id) && a->monster[k].stats.hp != 0) {
                             a->monster[k].stats.hp++;
                             if (BASE_NODE(&g_map_units[s][i])->facility_a == 4) {
                                 a->monster[k].stats.hp += 2;
@@ -5773,7 +5773,7 @@ done:
             }
             if (a != NULL) {
                 for (k = 0; k < 3; k++) {
-                    if (a->monster[k].id != 0xBB) {
+                    if (a->monster[k].id != MONSTER_NONE) {
                         int dmg = (int) (0.7 * (f64) a->monster[k].stats.hp_max);
                         if (a->monster[k].stats.hp > (u16) dmg) {
                             a->monster[k].stats.hp = a->monster[k].stats.hp - dmg;
@@ -5820,7 +5820,7 @@ u16 fn_80016A48(void)
         a = fn_800A67E8(0, i);
         if (a != NULL) {
             for (j = 0; j < 3; j++) {
-                if (a->monster[j].id < 0xBB) {
+                if (a->monster[j].id < MONSTER_NONE) {
                     total += a->monster[j].stats.rating;
                 }
             }
@@ -5844,7 +5844,7 @@ int fn_800168E0(int side, int unit, int amount)
     s = (ArmySlot*) g_map_units[side][unit].data;
     if (s != NULL) {
         for (i = 0; i < 3; i++) {
-            if (s->monster[i].id < 0xBB && s->monster[i].stats.hp != 0) {
+            if (s->monster[i].id < MONSTER_NONE && s->monster[i].stats.hp != 0) {
                 for (k = 0; k < 3; k++) {
                     if (k == 0) {
                         a = s->marshal_rec->aff[0];
@@ -6329,7 +6329,7 @@ void fn_80015464(void)
     c.a = g->popup[1].alpha;
     if (g->popup[1].mode == 0) {
         c.b = 0x10;
-        fn_8002C8CC(g->popup[1].x + 0x10, g->popup[1].y + 0x19, 0xC, 0x18, &c, g->popup[1].value + 0xB7);
+        fn_8002C8CC(g->popup[1].x + 0x10, g->popup[1].y + 0x19, 0xC, 0x18, &c, MON_MSG(g->popup[1].value, g->popup[1].value + 0xB7));
         c.b = 0x80;
         fn_8002C2B0(g->popup[1].x + 0x10, g->popup[1].y + 0x40, 1, 0xC, 0x18, &c, 0x5BB);
     } else if (g->popup[1].mode == 1) {
@@ -7466,7 +7466,7 @@ void fn_80010B28(u8 alpha)
     }
     if (m->id != MONSTER_NONE) {
         fn_800ABB84(m->stats.move_kind + 0x44, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f, alpha);
-        fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, m->id + 0xB7);
+        fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, MON_MSG(m->id, m->id + 0xB7));
     }
     if (g->stat_side == 0) {
         fn_800AC410(0, alpha, "ＡＢＩＬＩＴＹ", (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f);
@@ -7477,7 +7477,7 @@ void fn_80010B28(u8 alpha)
             do {
                 req = m->def->trait[i].req_level;
                 if (req != 0 && m->stats.level >= req) {
-                    fn_8002C8CC(g->stat_x + 8, g->stat_y + j + 0xF2, 0xB, 0x18, &c, m->id * 3 + i + 0x321);
+                    fn_8002C8CC(g->stat_x + 8, g->stat_y + j + 0xF2, 0xB, 0x18, &c, MON_MSG(m->id, m->id * 3 + i + 0x321));
                 }
                 i++;
                 j += 0x1C;
@@ -7506,14 +7506,14 @@ void fn_80010B28(u8 alpha)
                         d.g = 0x80;
                         d.b = 0x80;
                     }
-                    fn_8002C8CC(g->stat_x + 0x20, g->stat_y + j + 0xF2, 0xA, 0x18, &c, m->id + 0x1AB);
+                    fn_8002C8CC(g->stat_x + 0x20, g->stat_y + j + 0xF2, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x1AB));
                 } else {
                     d.r = 0x80;
                     d.g = 0x80;
                     d.b = 0x80;
                     req = ((u8*) m->def)[0x26];  /* x64-safe: pointer-free */
                     if (req != 0 && m->stats.level >= req) {
-                        fn_8002C8CC(g->stat_x + 0x20, g->stat_y + j + 0xF2, 0xA, 0x18, &c, m->id + 0x266);
+                        fn_8002C8CC(g->stat_x + 0x20, g->stat_y + j + 0xF2, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x266));
                     }
                 }
                 i++;
@@ -8236,14 +8236,14 @@ void fn_8000E704(void)
     }
     if (g->phase == 0x15) {
         a = (ArmySlot*) g_map_units[g->unk30][g->unk31].data;
-        if (a->monster[fn_8002CD64(g->tip_mon)].id < 0xBB) {
+        if (a->monster[fn_8002CD64(g->tip_mon)].id < MONSTER_NONE) {
             if (a->monster[fn_8002CD64(g->tip_mon)].def->trait[g->tip_skill].req_level != 0) {
                 req = a->monster[fn_8002CD64(g->tip_mon)].def->trait[g->tip_skill].req_level;
                 if (a->monster[fn_8002CD64(g->tip_mon)].stats.level >= req) {
                     fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
                     name_col.a = desc_col.a = g->tip_alpha;
                     fn_8002C8CC(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col,
-                                a->monster[fn_8002CD64(g->tip_mon)].id * 3 + (g->tip_skill + 0x321));
+                                MON_MSG(a->monster[fn_8002CD64(g->tip_mon)].id, a->monster[fn_8002CD64(g->tip_mon)].id * 3 + (g->tip_skill + 0x321)));
                     fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
                                 a->monster[fn_8002CD64(g->tip_mon)].def->trait[g->tip_skill].kind + 0x7FE);
                     return;
@@ -8257,7 +8257,7 @@ void fn_8000E704(void)
     }
     if (g->phase == 0x16) {
         a = (ArmySlot*) g_map_units[g->unk30][g->unk31].data;
-        if (a->monster[fn_8002CD64(g->tip_mon)].id < 0xBB) {
+        if (a->monster[fn_8002CD64(g->tip_mon)].id < MONSTER_NONE) {
             if (g->tip_skill == 0) {
                 if (((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x22] != 0) {  /* x64-safe: pointer-free */
                     req = ((u8*) a->monster[fn_8002CD64(g->tip_mon)].def)[0x22];  /* x64-safe: pointer-free */
@@ -8266,9 +8266,9 @@ void fn_8000E704(void)
                         name_col.a = desc_col.a = g->tip_alpha;
                         fn_800ABB84(0x36, (f32) (g->tip_x + 0x18), (f32) (g->tip_y + 0x18), 24.0f, 24.0f, g->tip_alpha);
                         fn_8002C8CC(g->tip_x + 0x24, g->tip_y + 0xC, 0xA, 0x18, &name_col,
-                                    a->monster[fn_8002CD64(g->tip_mon)].id + 0x1AB);
+                                    MON_MSG(a->monster[fn_8002CD64(g->tip_mon)].id, a->monster[fn_8002CD64(g->tip_mon)].id + 0x1AB));
                         fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
-                                    a->monster[fn_8002CD64(g->tip_mon)].id + 0x690);
+                                    MON_MSG(a->monster[fn_8002CD64(g->tip_mon)].id, a->monster[fn_8002CD64(g->tip_mon)].id + 0x690));
                         return;
                     }
                 }
@@ -8283,9 +8283,9 @@ void fn_8000E704(void)
                         name_col.a = desc_col.a = g->tip_alpha;
                         fn_800ABB84(0x35, (f32) (g->tip_x + 0x18), (f32) (g->tip_y + 0x18), 24.0f, 24.0f, g->tip_alpha);
                         fn_8002C8CC(g->tip_x + 0x20, g->tip_y + 0xC, 0xA, 0x18, &name_col,
-                                    a->monster[fn_8002CD64(g->tip_mon)].id + 0x266);
+                                    MON_MSG(a->monster[fn_8002CD64(g->tip_mon)].id, a->monster[fn_8002CD64(g->tip_mon)].id + 0x266));
                         fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
-                                    a->monster[fn_8002CD64(g->tip_mon)].id + 0x747);
+                                    MON_MSG(a->monster[fn_8002CD64(g->tip_mon)].id, a->monster[fn_8002CD64(g->tip_mon)].id + 0x747));
                         return;
                     }
                 }
@@ -8785,7 +8785,7 @@ void fn_8000BBA8(void)
                         }
                     }
                 }
-                if (ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(v)).id < 0xBB) {
+                if (ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(v)).id < MONSTER_NONE) {
                     fn_8002B1D4(&g->portrait);
                 }
             }
@@ -9504,7 +9504,7 @@ void fn_80009414(void)
                             id = 0;
                             d.a = 0;
                         }
-                        fn_8002C8CC(g->win_x + 0xC, g->win_y + k * 0x1C + 0xC, 0xC, 0x18, &d, id + 0xB7);
+                        fn_8002C8CC(g->win_x + 0xC, g->win_y + k * 0x1C + 0xC, 0xC, 0x18, &d, MON_MSG(id, id + 0xB7));
                         d.a = g->menu_alpha_a;
                     }
                     c.r = 0x80;
