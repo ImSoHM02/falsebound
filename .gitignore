@@ -38,3 +38,6 @@ compile_commands.json
 
 # Agent worktrees
 .claude/worktrees/
+
+# fk_modelview (model viewer/extractor) is its own repository, checked out here when present (port/CMakeLists.txt builds it then)
+/port/modelview/
