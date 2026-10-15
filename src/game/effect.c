@@ -1,3 +1,13 @@
+/*
+ * The number helpers fn_800AC2F0 (colour) and fn_800AC410 (alpha) take the colour or alpha and the format before the floats in their
+ * definitions (unit_800A9AB8.h), but the original's calls evaluate the float arguments first: their literals enter the .rodata pool before
+ * the format strings (4.0 before "%2d", 6.0 before "/%4d"). So the console build declares them with the floats first (same registers:
+ * floats in f1-f5, colour/alpha in r4, format in r5) and the calls are written BATTLE_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...),
+ * like HUD_TEXT in unit_80026718.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
+ */
+#ifndef TARGET_PC
+#define UNIT_800A9AB8_TEXT_FLOAT_FIRST
+#endif
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include <game/battle.h>
@@ -25,6 +35,15 @@
 #include <game/unit_80094AD8.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/random.h>
+#ifdef TARGET_PC
+#define BATTLE_NUM_C(flags, x, y, w, h, sp, color, fmt, ...) fn_800AC2F0(flags, color, fmt, x, y, w, h, sp, ##__VA_ARGS__)
+#define BATTLE_NUM_A(flags, x, y, w, h, sp, alpha, fmt, ...) fn_800AC410(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
+#else
+int fn_800AC2F0(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, GXColor* color, const char* fmt, ...);
+int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, int alpha, const char* fmt, ...);
+#define BATTLE_NUM_C fn_800AC2F0
+#define BATTLE_NUM_A fn_800AC410
+#endif
 
 /* Pad queries (defined in pad.c, see game/pad.h). The battle code reads the stick as a plain int and sign-extends at the use, so a pad.h s8 prototype
    (extsb right after the call) would not match here. */
@@ -7124,8 +7143,8 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
                 }
             }
         }
-        fn_800AC2F0(0, &c2, "%4d", (f32) (x + 0x4C), (f32) (y + 6), 18.0f, 22.0f, 8.0f, m->hp_shown);
-        fn_800AC410(0, alpha, "/%4d", (f32) (x + 0x78), (f32) (y + 8), 16.0f, 18.0f, 6.0f, slot->stats.hp_max);
+        BATTLE_NUM_C(0, (f32) (x + 0x4C), (f32) (y + 6), 18.0f, 22.0f, 8.0f, &c2, "%4d", m->hp_shown);
+        BATTLE_NUM_A(0, (f32) (x + 0x78), (f32) (y + 8), 16.0f, 18.0f, 6.0f, alpha, "/%4d", slot->stats.hp_max);
         fn_800B0C74(side, mon, x + 8, y + 8, 0x40, 0x40, alpha);
         bar = EFFECT_MIN(EFFECT_MAX(ratio, 0.0f), 1.0f);
         fn_800B07F0(x + 0x54, y + 0x20, 0x48, 8, (u8) alpha | 0x800000, bar >= 1.0f ? 1 : 0, bar);
@@ -7198,26 +7217,26 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
         fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w * 0.5f, (f32) (y + 8), sx, -1.0f, spacing);
         gap = 4.0f;
         fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
-        fn_800AC2F0(0, &cc2, "%2d", (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, fn_800A54A8(now->exp));
+        BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", fn_800A54A8(now->exp));
         fn_800ABB84(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
-        fn_800AC2F0(0, &cc2, "%5d", (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, now->exp);
+        BATTLE_NUM_C(0, (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%5d", now->exp);
         if (now->stat_a != before->stat_a) {
             fn_800ABB84(0x39, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
-            fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, now->stat_a);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_a);
             fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
-            fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, before->stat_a);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_a);
         }
         if (now->stat_b != before->stat_b) {
             fn_800ABB84(0x34, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
-            fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, now->stat_b);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_b);
             fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
-            fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, before->stat_b);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_b);
         }
         if (now->stat_c != before->stat_c) {
             fn_800ABB84(0x38, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
-            fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, now->stat_c);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_c);
             fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
-            fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, before->stat_c);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_c);
         }
         if (fn_800A54A8(before->exp) > slot->marshal.level) {
             fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (u8) (((u8) alpha * (b->hud_dim >> 1)) / 64));
@@ -7284,32 +7303,32 @@ void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
     fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w * 0.5f, (f32) (y + 8), sx, -1.0f, spacing);
     fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
     gap = 4.0f;
-    fn_800AC2F0(0, &cc2, "%2d", (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, fn_800A54A8(before->exp));
+    BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", fn_800A54A8(before->exp));
     fn_800ABB84(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
-    fn_800AC2F0(0, &cc2, "%5d", (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, before->exp);
+    BATTLE_NUM_C(0, (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%5d", before->exp);
     if (before->hp != now->hp) {
         fn_800ABB84(0x34, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
-        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, before->hp);
+        BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, alpha, "%4d", before->hp);
         fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
-        fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, now->hp);
+        BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, &cd2, "%4d", now->hp);
     }
     if (before->atk != now->atk) {
         fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
-        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, before->atk);
+        BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, alpha, "%4d", before->atk);
         fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
-        fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, now->atk);
+        BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, &cd2, "%4d", now->atk);
     }
     if (before->def != now->def) {
         fn_800ABB84(0x37, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
-        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, before->def);
+        BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, alpha, "%4d", before->def);
         fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
-        fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, now->def);
+        BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", now->def);
     }
     if (before->energy != now->energy) {
         fn_800ABB84(0x38, (f32) (x + 0x14), (f32) (y + 0x90), 24.0f, 24.0f, alpha);
-        fn_800AC410(0, alpha, "%4d", (f32) (x + 0x20), (f32) (y + 0x88), 20.0f, 20.0f, gap, before->energy);
+        BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x88), 20.0f, 20.0f, gap, alpha, "%4d", before->energy);
         fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x90), 16.0f, 16.0f, 1.5707964f);
-        fn_800AC2F0(0, &cd2, "%4d", (f32) (x + 0x74), (f32) (y + 0x88), 20.0f, 20.0f, gap, now->energy);
+        BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x88), 20.0f, 20.0f, gap, &cd2, "%4d", now->energy);
     }
     if (fn_800A54A8(now->exp) > m->stats.level) {
         fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, ((u8) alpha * (b->hud_dim >> 1)) / 64);
