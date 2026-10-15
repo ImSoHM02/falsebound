@@ -829,3 +829,4 @@ b002 fn_53_4C50 fx_fn_update2_r1 funnel/fx_fn_update2_r1.inc
 b002 fn_53_23FC fx_fn_update_r1 funnel/fx_fn_update_r1.inc
 b009 fn_60_1E2C fx_model8_mtx_r1 orb/fx_model8_mtx_r1.inc
 b009 fn_60_18DC fx_mb_draw_r1 mb/fx_mb_draw_r1.inc
+b009 fn_60_2108 fx_model8_draw_r1 orb/fx_model8_draw_r1.inc

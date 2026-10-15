@@ -1,32 +1,21 @@
-/* Retargeted from fx_model8_draw (same code at other offsets and constants). */
 /*
- * Draws the eight model shells of a model-chain effect (fx_model8_mtx built the matrices): for every model
- * whose progress is in (0, 0x4000) 24 quads, each taking its texture coordinates from the screen copy at the
- * outer grid (fx_quad_screen_uv) and its geometry from the inner grid, in the model's matrix, tinted with
- * the two shell colours. The depth of every quad is the work area's k14.
+ * The model shells of b009's model-chain effect (see fx_model8_draw): one pass only, over the outer grid, with
+ * the quads' texture window taken from the screen copy at 0.6 of the full scale; the depth key of every quad is 0.
+ * The work area is the one fx_model8_mtx_r1 builds (matrices at +0x2198, progress at +0x25D0).
  */
-typedef struct FxModel8DrawWork_fxmodel8drawr1 {
-    /* 0x000 */ u8 pad0[0x4];
-    /* 0x004 */ GameTexBuf* tex;
-    /* 0x008 */ u8 pad8[0xC];
-    /* 0x014 */ f32 k14;
-    /* 0x018 */ u8 pad18[0x25F8];
-    /* 0x2610 */ s32 k2460;
-    /* 0x2614 */ Mtx mtx[8];
-    /* 0x2794 */ u8 pad2794[0x60];
-    /* 0x27F4 */ Vec inner[2][25];
-    /* 0x2A4C */ Vec outer[2][25];
-    /* 0x2CA4 */ s32 prog[8];
-    /* 0x2CC4 */ u8 pad2CC4[0x4];
-    /* 0x2CC8 */ u8 col[3][2];
-} FxModel8DrawWork_fxmodel8drawr1;
+typedef struct FxModel8DrawWork_r1 {
+    /* 0x0000 */ u8 pad0[4];
+    /* 0x0004 */ GameTexBuf* tex;
+    /* 0x0008 */ u8 pad8[0x2198 - 0x8];
+    /* 0x2198 */ Mtx mtx[8];
+    /* 0x2318 */ u8 pad2318[0x2378 - 0x2318];
+    /* 0x2378 */ Vec outer[2][25];
+    /* 0x25D0 */ s32 prog[8];
+    /* 0x25F0 */ u8 pad25f0[4];
+    /* 0x25F4 */ u8 col[3][2];
+} FxModel8DrawWork_r1;
 
-typedef struct FxModel8Scratch_fxmodel8drawr1 {
-    /* 0x000 */ u8 pad0[0x25B4];
-    /* 0x25B4 */ u8 alpha[8][2];
-} FxModel8Scratch_fxmodel8drawr1;
-
-static void fx_model8_draw_r1(void* unused, FxModel8DrawWork_fxmodel8drawr1* w, FxModel8Scratch_fxmodel8drawr1* s)
+static void fx_model8_draw_r1(void* unused, FxModel8DrawWork_r1* w, FxModel8Scratch_fxmodel8mtxr1* s)
 {
     FxQuadT q;
     Vec pts[4];
@@ -44,11 +33,7 @@ static void fx_model8_draw_r1(void* unused, FxModel8DrawWork_fxmodel8drawr1* w, 
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
     fn_8009FAD4(&q.q.hdr, 1);
-    if (w->k2460 == 0) {
-        fx_quad_texture(&q.q, w->tex, 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    } else {
-        fx_quad_texture(&q.q, w->tex, 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    }
+    fx_quad_texture(&q.q, w->tex, 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     fn_8009FB34(&q.q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
@@ -78,13 +63,12 @@ static void fx_model8_draw_r1(void* unused, FxModel8DrawWork_fxmodel8drawr1* w, 
                 p[1] = q.q.v[1].pos;
                 p[2] = q.q.v[2].pos;
                 p[3] = q.q.v[3].pos;
-                fx_quad_screen_uv(&q.q, p, 1.0f);
-                pts[0] = w->inner[0][k];
-                pts[1] = w->inner[0][k + 1];
-                pts[2] = w->inner[1][k + 1];
-                pts[3] = w->inner[1][k];
-                fn_800A2598(pts, w->mtx[i], &q.q.hdr, depth);
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * w->k14));
+                fx_quad_screen_uv(&q.q, p, 0.6f);
+                q.q.v[0].pos = p[0];
+                q.q.v[1].pos = p[1];
+                q.q.v[2].pos = p[2];
+                q.q.v[3].pos = p[3];
+                fn_800A0BE4(&q.q.hdr, ot, 0);
             }
         }
     }
