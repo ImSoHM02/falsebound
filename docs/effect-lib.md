@@ -1642,6 +1642,12 @@ the constants' registers), `toy/toy*.py` (colouring and inlining toys), `v_cd*.p
 
 ## Findings of the eighteenth C run (2026-10-15)
 
+**Scratch size fixed at merge (orchestrator).** `fx_fnp_update` first had a 0x14B4-byte scratch; `fx_lattice5_place` and
+`fx_bands5_draw` write their alpha bytes up to 0x14BD of it, so on PC the stack cookie check stopped the self test in
+`fxmod_z064_unresolved` (on the console those bytes land in the rest of the frame). 0x14C0 both covers the views and makes
+`fx_fnp_update` exact in z064, z068 and z154. `port/tools/effect_views.py` did not list this case (it reported only the 7
+known oversize views): its scratch scan misses this caller; check every new scratch against the largest view its callees take.
+
 z-modules only (run 17 did the b-modules). Completed **z064, z068, z154 (path funnel)** and **z299, z257 (orbit-and-sphere burst)** in C: 159 of 233 modules
 have C for every function (+5; the totals include the lanes that merged meanwhile). Fuzzy: 0 dropped against the start build, 18 more functions exact
 (3,807 -> 3,826), `equiv_check` WARNs unchanged at 111, `233 files OK`, `main.dol: OK`; all new bodies use `FX_DIV`/`FX_MOD` where the divisor is a work
