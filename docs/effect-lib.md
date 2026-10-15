@@ -1639,3 +1639,43 @@ Tools (in `build/` of this lane's worktree; copy them to `build/cw/worker_tools/
 differing bytes against the original), `link1/b118exp*.py` (placement experiments), `lpclimb.py` (declaration/scope climb of
 `fx_loops_step`), `toy/creg.py` (callee-saved FPR of each pool constant), `toy/bis.py VARFILE` (variants of `fx_loops_step` with
 the constants' registers), `toy/toy*.py` (colouring and inlining toys), `v_cd*.py`, `v_lp*.py`, `v_tw1.py`, `v_wt1.py` (variant files).
+
+## Findings of the seventeenth C run (2026-10-15, b-modules)
+
+The run completed **b136, b180, b117, b141 and b150** in C (the duet family of run 15 was not started: its six draws, three inits and three
+`_unresolved` are all fresh code; `fxduet.h` and `duet/fx_duet_init.inc` from the stopped lane stay in the hand-off folder). Fuzzy: 8 rose
+(`_unresolved` x5, `fx_swirl2_init_p1`, `fx_part_draw_r1`, `fx_grid24_draw_r2`, `fx_orbs_draw_a_r3`), 0 dropped; exact functions 3,807 -> 3,815;
+`equiv_check` WARNs 111 (unchanged); `233 files OK`, `main.dol: OK`. `.rodata` differences left (none of these modules is linked): b136 one literal (20.0),
+b117 two (6.0, 24.0), b141 one block (24.0, 0.8, 128.0) and b150 three (the literals of library start functions that no body of the module uses;
+stand-ins of the family's default start states would be needed before any of them can link).
+
+* **b136** (`include/effect/lib/fxgrid128.h`, `src/effect/lib/grid128/`): the b012 grid family with 128 motes (`FxGrid128Work`, `FxGrid128Scratch`):
+  `fx_grid_init_p7`, `fx_grid_step_n1` (a text copy of `fx_grid_step` with 128 motes), `fx_motes128n_place` (13 words: the glow size grows with the
+  progress, `half = 0.4f * kB` is the first statement of the loop), `fx_sprites128_draw` and `fx_grid24_draw_n1` (colour `col * alpha / amax` through
+  `FX_DIV`), own `_unresolved` in `b136.c`; `fx_motes256_init_p3` is a patch of the b036 start. Init and step are exact.
+* **b180**: `_unresolved` is z180's without flash, streaks and camera pan (`B180Work`, 0x2128 bytes); `w->tumble[slot].field` (not a pointer local) gives
+  the original's displacement addressing.
+* **b117** (`FxSwirl4Work`, `FxSwirl4Scratch` in `fxswirl.h`): the swirl family with one more float at 0x48 (everything behind sits 4 bytes higher) and 17
+  cylinder rings instead of 33 (smaller scratch, the ring tables at other offsets): `fx_swirl_init_p4` (masked 0), `fx_swirl_update_n1`, `fx_swirl_cyl_place_n1` (radius
+  plus `kx * (1 - cos(j * phase / 16))`, `q = (j * ((t << 14) / 16384)) / 16`), `fx_swirl_b_place_n1` (`fn_800A99F4((p << 14) / 16384 + 0x4000)`), `fx_swirl_a_draw_n1`
+  (`1.5f * zmin < depth`), `fx_swirl2_update_r1`, own `_unresolved` (masked 0). `retarget.py` fails on this family ("overlap in FxSwirlWork"): a struct with one
+  inserted field is faster by hand (a new typedef with shifted offsets, then the family's bodies copied with the type names swapped).
+* **b141, b150** (`fxdpath1.h`, `src/effect/lib/dpath1/`): b141 is the double-path effect with one stream (`fx_dp1_init`, `_step`, `_place_a`, `_draw_a`,
+  `_swarm_place`: copies of z111's bodies without the `end[]` array, the stream end in `w->end`) plus a second state of two 128-mote clouds (`FxDP1bWork`:
+  `fx_dp1b_init`, `_step`, `_place`; `_place` exact, `_unresolved` exact). b150 reuses the second state (`fx_dp1b_init_p1` has other values; `fx_dp1b_step` and
+  `_place` come from b141 through the class registry) behind its own grid (`FxGB150Work` in `fxgrid128.h`: the b012 `FxGridInitWork` behind a header 0x18/0x1C bytes
+  longer, 64 motes; `fx_grid_init_p8` (1 word), `fx_grid150_step`, `fx_grid150_motes_place`, `fx_grid150_sprites_draw` (host view at +0x230, `FxWaveHost230`)).
+* **Scratch sizes** (coordinator's rule from run 18): a step body that hands a stack scratch to callees has a scratch at least as big as the largest view of any
+  callee: `FxDP1bScratch` 0x1500, `FxGB150Scratch` 0x1FB4 (the grid views' 0x1E34 + 0x180; 0x1FC0 made the frame 0x10 too big), `FxGrid128Scratch` 0x2418,
+  `FxSwirl4Scratch` 0x4B00. Every new step frame (`stwu`) equals the original's; `effect_views.py` was not run (needs a CMake build dir): the new structs hold only
+  `GameTexBuf*` pointers (handles on PC) and scalars.
+* **Process notes**: `try_pairs.py` rolls a failed attempt back with `git checkout` but leaves the build tree stale: run `ninja` before the next pair (stale asm made later
+  pairs fail with "function missing in the compiled or target object"); a function that already carries a shared name (an earlier lane had renamed `fn_120_3914` to
+  `fx_swirl2_update`) gets its default `fn_<id>_<off>` name back before the registry can rename it; `module_bodies.py --sync` hands a registered body to every module with
+  the same class (b150 received two when b141 registered them); the gate of `try_pairs.py` rejects bodies whose layout differs (all six b141 retargets failed it, the
+  hand-written struct copies matched at once).
+* Tools (`build/b/` of this worktree, copied by the orchestrator to `build/cw/worker_tools/effect_modules/run17/`): `reg.py MOD fn:name:path...` (registry, names, sync, build and the
+  masked comparison), `fdis2.py MOD FN ours|orig [from to]` (listing of one function), `mdiff.py MA FA MB FB [n]` (line diff of two m2c drafts: shows which offsets differ),
+  `plan_b.py`, `pairs_*.txt`.
+* Left (b-modules by missing bytes, `rankz.py b`): b110 (burst_p draw .96, five fresh), b002 (fn_init2 variants .95-.99, four fresh), b031 (path3/path2 draws .85-.98, three fresh),
+  b045, b102/b107 (`fx_grid24_draw` .92), the duet family b124/b115/b126 (six shared draws), b105/b084 (all fresh).

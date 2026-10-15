@@ -4,7 +4,7 @@
  * the mote's running seed (0x6580 per mote, 0x6983 per number modulo 5). A second quad with the second texture and
  * colour is drawn at the same place when the effect's `w64` is set.
  */
-static void fx_grid150_sprites_draw(FxWaveHost* host, FxGB150Work* w, FxGB150Scratch* s)
+static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150Scratch* s)
 {
     FxQuad1C q;
     f32 sn;

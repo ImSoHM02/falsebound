@@ -12,7 +12,7 @@ struct FxGridScratch_fxgrid24placer3;
 struct FxGridWork_fxgrid24drawr2;
 struct FxGridScratch_fxgrid24drawr2;
 static void fx_grid150_motes_place(FxGridTop* host, FxGB150Work* w, FxGB150Scratch* s);
-static void fx_grid150_sprites_draw(FxWaveHost* host, FxGB150Work* w, FxGB150Scratch* s);
+static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150Scratch* s);
 static void fx_grid24_place_r3(FxGridTop* top, struct FxGridWork_fxgrid24placer3* w, struct FxGridScratch_fxgrid24placer3* s);
 static void fx_grid24_draw_r2(struct FxOrbView* view3d, struct FxGridWork_fxgrid24drawr2* w, struct FxGridScratch_fxgrid24drawr2* s);
 
@@ -52,7 +52,7 @@ static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
     }
     fx_grid150_motes_place(top, w, &sc);
     fx_grid24_place_r3(top, (struct FxGridWork_fxgrid24placer3*)w, (struct FxGridScratch_fxgrid24placer3*)&sc);
-    fx_grid150_sprites_draw((FxWaveHost*)top, w, &sc);
+    fx_grid150_sprites_draw((FxWaveHost230*)top, w, &sc);
     fx_grid24_draw_r2((struct FxOrbView*)top, (struct FxGridWork_fxgrid24drawr2*)w, (struct FxGridScratch_fxgrid24drawr2*)&sc);
     done = 0;
     for (i = 0; i < 64; i++) {
