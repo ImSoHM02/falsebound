@@ -8,15 +8,12 @@
 static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s)
 {
     f32 k2cc = w->k2cc;
-    s32 c1;
-    s32 c2;
-    s32 c3;
     s32 i;
     s32 k;
-    s32 n;
-    s32 t22;
-    s32 t23;
     s32 t24;
+    s32 n;
+    s32 t23;
+    s32 t22;
     s32 t27;
     s32 v2;
     s32 t28;
@@ -34,15 +31,12 @@ static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s
     Vec cam;
 
     fn_8009312C(&cam);
-    c1 = 0;
-    c2 = 0;
-    c3 = 0;
     for (i = 0; i < 64; i++) {
         n = w->laps[i];
         q = w->prog[i];
-        t23 = c2 + n * 0x7956;
-        t24 = c3 + n * 0x7863;
-        t22 = c1 + n * 0x7623;
+        t23 = i * 0x2356 + n * 0x7956;
+        t24 = i * 0x5863 + n * 0x7863;
+        t22 = i * 0x5423 + n * 0x7623;
         t28 = t24 % 0x10000;
         t27 = t24 + t23 % 0x3000;
         for (k = 0; k <= 6; k++) {
@@ -87,8 +81,5 @@ static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s
         } else {
             s->alpha[i] = (w->amax * (0x4000 - w->prog[i])) / 4096;
         }
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }
