@@ -10,8 +10,7 @@
 
 static s32 fx_motes256_init_p3(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
 {
-    u32 i;
-    s32 ret;
+    int i;
 
     w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0);
     ctl->scale.x = 1.0f;
@@ -26,11 +25,10 @@ static s32 fx_motes256_init_p3(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
     for (i = 0; i < 256; i++) {
         w->prog[i] = ((s32)(i * -0x4000)) / 256;
         w->laps[i] = 0;
-        ((u8*)w)[0x1248 + i] = 0; /* w->alpha[i]; the pointer form keeps the original schedule */
+        w->alpha[i] = 0;
     }
     w->col[0] = 0x60;
     w->col[1] = 0x80;
-    ret = 5;
     w->col[2] = 0xA0;
     w->col[3] = 0x80;
     w->f1230 = 24.0f;
@@ -40,8 +38,5 @@ static s32 fx_motes256_init_p3(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
     w->f1240 = 30.0f;
     w->w122c = 0x58;
     w->w1228 = 0x653;
-    if (w->tex != NULL) {
-        ret = 0;
-    }
-    return ret;
+    return fx_tex_status(w->tex);
 }
