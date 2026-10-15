@@ -24,13 +24,13 @@ typedef struct FxModel8Scratch_fxmodel8mtxr3 {
 
 static void fx_model8_mtx_r3(FxWaveCtl* ctl, FxModel8Work_fxmodel8mtxr3* w, FxModel8Scratch_fxmodel8mtxr3* s)
 {
+    Mtx m4;
+    Mtx m3;
     Mtx m1;
     Mtx m2;
-    Mtx m3;
-    Mtx m4;
     Vec rot;
-    s32 i;
     s32 p;
+    s32 i;
     s32 a1 = 0x5863;
     s32 a2 = 0x2356;
     s32 q;
