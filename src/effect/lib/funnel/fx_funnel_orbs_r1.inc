@@ -30,20 +30,16 @@ typedef struct FxFnWork_fxfunnelorbsr1 {
 
 static void fx_funnel_orbs_r1(void* unused, FxFnWork_fxfunnelorbsr1* w, FxFnScratch* s)
 {
-    s32 a;
-    s32 b;
-    s32 c;
     s32 e;
     s32 t;
     s32 r;
+    s32 a = 0x5863;
+    s32 b = 0x2356;
+    s32 c = 0x5423;
     f32 rad;
-    f32 sx;
     f32 sy;
-    f32 hh;
+    f32 sx;
 
-    a = 0x5863;
-    b = 0x2356;
-    c = 0x5423;
     for (e = 0; e < 128; e++) {
         t = w->prog[e];
         if (t > 0x4000) {
@@ -61,8 +57,7 @@ static void fx_funnel_orbs_r1(void* unused, FxFnWork_fxfunnelorbsr1* w, FxFnScra
         rad = w->kr0 + w->kr1 * fn_800A99F4(r);
         sy = rad * fn_800A99F4(a + 0x4000);
         sx = rad * fn_800A99F4(a);
-        hh = w->kh1 + w->kh2 * fn_800A99F4(c);
-        s->scale[e] = w->kh0 + fn_800A99F4(r) * hh;
+        s->scale[e] = w->kh0 + fn_800A99F4(r) * (w->kh1 + w->kh2 * fn_800A99F4(c));
         s->pos2[e].x = sx * fn_800A99F4(b);
         s->pos2[e].y = sy;
         s->pos2[e].z = sx * fn_800A99F4(b + 0x4000);
@@ -72,12 +67,12 @@ static void fx_funnel_orbs_r1(void* unused, FxFnWork_fxfunnelorbsr1* w, FxFnScra
         } else {
             s->alpha[e] = w->alpha * (0x4000 - r) / 8192;
         }
-        if (w->flicker != 0.0f && w->frame % 2 != 0) {
-            s->scale[e] = s->scale[e] * 1.2f;
-            s->alpha[e] = (u8)((f32)s->alpha[e] * 0.7f);
+        if (w->flicker && w->frame % 2 != 0) {
+            s->scale[e] *= 1.2f;
+            s->alpha[e] *= 0.7f;
         }
+        c += 0x5853;
         a += 0x2358;
         b += 0x5358;
-        c += 0x5853;
     }
 }

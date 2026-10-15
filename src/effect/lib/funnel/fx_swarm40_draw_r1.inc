@@ -25,31 +25,31 @@ static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
 {
     FxQuad1C q1;
     FxQuad1C q2;
-    GfxPrim dead;
+    FxPrim1 dead; /* the projected points go into its vertex */
     GfxOT* ot;
-    FxProjSlot vpx;
+    Vec c1;
+    Vec c2;
     f32 depth;
-    f32 dx;
     f32 dy;
     f32 sz;
+    f32 dx;
     s32 i;
     s32 a;
     s32 tk;
-    s32 al;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
 
-    tk = w->spin * w->frame;
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    tk = w->spin * w->frame;
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
     q1.hdr.flags = 0x806;
     q1.hdr.count_m1 = 3;
     q1.hdr.tag = 0x70;
@@ -88,7 +88,7 @@ static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
     fn_8009FB34(&q2.hdr, 0x40000);
     for (i = 0; i < 40; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            a = (i % 3) * 0x850 + tk + i * 0x1850;
+            a = (i * 0x1850 + (i % 3) * 0x850) + tk;
             cr = w->ca[0];
             cg = w->ca[1];
             cb = w->ca[2];
@@ -97,14 +97,15 @@ static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
             q1.color.g = cg;
             q1.color.b = cb;
             q1.color.a = ca;
-            fn_800A2768(&s->pos2[i], host->view, &vpx.pos, &depth);
+            fn_800A2768(&s->pos2[i], host->view, &dead.pos, &depth);
+            c1 = dead.pos;
             sz = s->scale[i];
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);
-            q1.v[0].pos = vpx.pos;
-            q1.v[1].pos = vpx.pos;
-            q1.v[2].pos = vpx.pos;
-            q1.v[3].pos = vpx.pos;
+            q1.v[0].pos = c1;
+            q1.v[1].pos = c1;
+            q1.v[2].pos = c1;
+            q1.v[3].pos = c1;
             q1.v[0].pos.x += dx;
             q1.v[0].pos.y += dy;
             q1.v[1].pos.x -= dy;
@@ -115,23 +116,23 @@ static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
             q1.v[3].pos.y -= dx;
             fn_800A0BE4(&q1.hdr, ot, (u32)(4.0f * (depth - s->scale[i])));
             if (i % 2 != 0) {
-                al = s->alpha[i];
-                cr = FX_DIV(w->cb[0] * al, w->amax);
-                cg = FX_DIV(w->cb[1] * al, w->amax);
-                cb = FX_DIV(w->cb[2] * al, w->amax);
-                ca = al;
+                cr = FX_DIV(w->cb[0] * s->alpha[i], w->amax);
+                cg = FX_DIV(w->cb[1] * s->alpha[i], w->amax);
+                cb = FX_DIV(w->cb[2] * s->alpha[i], w->amax);
+                ca = s->alpha[i];
                 q2.color.r = cr;
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                fn_800A2768(&s->pos3[i], host->view, &vpx.pos, &depth);
+                fn_800A2768(&s->pos3[i], host->view, &dead.pos, &depth);
+                c2 = dead.pos;
                 sz = s->scale[i];
                 dx = sz * fn_800A99F4(a - 0x2000);
                 dy = sz * fn_800A99F4(a + 0x2000);
-                q2.v[0].pos = vpx.pos;
-                q2.v[1].pos = vpx.pos;
-                q2.v[2].pos = vpx.pos;
-                q2.v[3].pos = vpx.pos;
+                q2.v[0].pos = c2;
+                q2.v[1].pos = c2;
+                q2.v[2].pos = c2;
+                q2.v[3].pos = c2;
                 q2.v[0].pos.x += dx;
                 q2.v[0].pos.y += dy;
                 q2.v[1].pos.x -= dy;

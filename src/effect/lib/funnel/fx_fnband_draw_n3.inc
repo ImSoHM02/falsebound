@@ -31,18 +31,17 @@ static void fx_fnband_draw_n3(void* unused, FxFnBandDrawWork_fxfnbanddrawn3* w, 
     GfxOT* ot;
     s16 tsu;
     s16 tsv;
-    s32 fr;
+    s16 du;
+    s16 dv;
     s16 a;
-    s16 b;
     s16 c;
-    s32 d;
     s16 e;
-    s32 g;
 
-    fr = w->frame;
     ot = fn_800A1998();
-    tsu = w->su * fr;
-    tsv = w->sv * fr;
+    tsu = w->su * w->frame;
+    tsv = w->sv * w->frame;
+    du = w->du;
+    dv = w->dv;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -79,37 +78,33 @@ static void fx_fnband_draw_n3(void* unused, FxFnBandDrawWork_fxfnbanddrawn3* w, 
     q.q.v[3].color.a = w->c2[3];
     for (j = 0; j < 8; j++) {
         c = j * w->dv - tsv;
-        d = c + w->dv;
         e = (j + 1) * w->dv - tsv;
-        g = e + w->dv;
         for (k = 0; k < 8; k++) {
             a = tsu + k * w->du;
-            b = a + w->du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
             q.q.v[0].uv.v = (f32)c / (f32)w->th;
-            q.q.v[1].uv.u = (f32)b / (f32)w->tw;
+            q.q.v[1].uv.u = (f32)(a + du) / (f32)w->tw;
             q.q.v[1].uv.v = (f32)c / (f32)w->th;
-            q.q.v[2].uv.u = (f32)b / (f32)w->tw;
-            q.q.v[2].uv.v = (f32)d / (f32)w->th;
+            q.q.v[2].uv.u = (f32)(a + du) / (f32)w->tw;
+            q.q.v[2].uv.v = (f32)(c + dv) / (f32)w->th;
             q.q.v[3].uv.u = (f32)a / (f32)w->tw;
-            q.q.v[3].uv.v = (f32)d / (f32)w->th;
+            q.q.v[3].uv.v = (f32)(c + dv) / (f32)w->th;
             pts[0] = s->grid[j][k];
             pts[1] = s->grid[j][k + 1];
             pts[2] = s->grid[j + 1][k + 1];
             pts[3] = s->grid[j + 1][k];
             fn_800A2598(pts, w->view, &q.q.hdr, depth);
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * (10.0f + depth[0])));
             a = k * w->du - tsu;
-            b = a + w->du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
             q.q.v[0].uv.v = (f32)e / (f32)w->th;
-            q.q.v[1].uv.u = (f32)b / (f32)w->tw;
+            q.q.v[1].uv.u = (f32)(a + du) / (f32)w->tw;
             q.q.v[1].uv.v = (f32)e / (f32)w->th;
-            q.q.v[2].uv.u = (f32)b / (f32)w->tw;
-            q.q.v[2].uv.v = (f32)g / (f32)w->th;
+            q.q.v[2].uv.u = (f32)(a + du) / (f32)w->tw;
+            q.q.v[2].uv.v = (f32)(e + dv) / (f32)w->th;
             q.q.v[3].uv.u = (f32)a / (f32)w->tw;
-            q.q.v[3].uv.v = (f32)g / (f32)w->th;
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            q.q.v[3].uv.v = (f32)(e + dv) / (f32)w->th;
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * (10.0f + depth[0])));
         }
     }
 }

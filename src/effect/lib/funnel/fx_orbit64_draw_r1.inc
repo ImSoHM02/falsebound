@@ -17,31 +17,30 @@ typedef struct FxOrbit64DrawWork_fxorbit64drawr1 {
 static void fx_orbit64_draw_r1(FxWaveHost230* host, FxOrbit64DrawWork_fxorbit64drawr1* w, FxOrbit64Scratch* s)
 {
     FxQuad1C q;
-    GfxPrim dead;
     GfxOT* ot;
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    FxProjSlot tmpx;
-    Vec cur;
-    Vec a;
-    Vec b;
+    Vec pv[2];
     Vec out[4];
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 wd;
     f32 u0;
     f32 u1;
     s32 i;
     s32 k;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
-    wd = w->kd0;
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    wd = w->kd0;
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -64,28 +63,30 @@ static void fx_orbit64_draw_r1(FxWaveHost230* host, FxOrbit64DrawWork_fxorbit64d
         wd = 0.3f * w->kd0;
     }
     for (i = 0; i < 64; i++) {
-        q.color.r = w->col[0];
-        q.color.g = w->col[1];
-        q.color.b = w->col[2];
-        q.color.a = s->alpha[i];
+        cr = w->col[0];
+        cg = w->col[1];
+        cb = w->col[2];
+        ca = s->alpha[i];
+        q.color.r = cr;
+        q.color.g = cg;
+        q.color.b = cb;
+        q.color.a = ca;
         for (k = 0; k < 6; k++) {
             q.v[0].uv.u = 0.0f;
+            u0 = (f32)(s16)(k * 0x20) / 128.0f;
             q.v[1].uv.u = 1.0f;
             q.v[2].uv.u = 1.0f;
-            q.v[3].uv.u = 0.0f;
-            u0 = (f32)(k * 0x20) * 0.0078125f;
-            u1 = (f32)(k * 0x20 + 0x20) * 0.0078125f;
+            u1 = (f32)((s16)(k * 0x20) + 0x20) / 128.0f;
             q.v[0].uv.v = u0;
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
+            q.v[3].uv.u = 0.0f;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts[i][k], host->view, &tmpx.pos, &zr[0]);
-            pc = tmpx.pos;
-            a = tmpx.pos;
-            fn_800A2768(&s->pts[i][k + 1], host->view, &tmpx.pos, &zr[1]);
-            cur = tmpx.pos;
-            b = tmpx.pos;
-            fx_strip_quad(out, a, b, zr, wd, wd);
+            fn_800A2768(&s->pts[i][k], host->view, &dead.pos, &zr[0]);
+            pv[0] = dead.pos;
+            fn_800A2768(&s->pts[i][k + 1], host->view, &dead.pos, &zr[1]);
+            pv[1] = dead.pos;
+            fx_strip_quad(out, pv[0], pv[1], zr, wd, wd);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
