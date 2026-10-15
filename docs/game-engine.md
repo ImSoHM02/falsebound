@@ -370,7 +370,7 @@ returns, and anything else is a call. The opcodes 12-65 are:
 | 32, 33, 34 | engagement triggers: marshal `b3` meets enemy `b5` / a player unit comes within `w6` of a point (enemy `b10`, arena `b11`, 0xFF = from the terrain) / at a base. The command starts the battle, runs again when the map scene comes back, and then calls its first target when the player won (`fn_800AE69C() == 0`; 0 = carry on, 0xFFFF = return) and its second otherwise (lost or drawn) |
 | 35, 36 | give: `b4` 0 = monster `w2` at level `b5` (marked owned and seen; `b6` nonzero shows the "has joined your army" popup), 1 = skill card `w2` (`fn_800A6EBC`), 2 = the story's start unit number `w2` (`fn_800A7DD8`: its marshal and monsters) / remove: `b2` 0 = marshal `b3` (taken out of the army and locked), else monster `b3` (out of every formation, owned flag cleared) |
 | 37, 38 | show / hide location icon (hub only) |
-| 39 | end of mission (`b2` 0 = lost). On a win: gold = the last byte of node record 7 (file offset 0x98) x 10 minus an amount from `fn_80016A48`, up to three skill cards, sound `0x1037`, pop to the hub |
+| 39 | end of mission (`b2` 0 = lost). On a win: gold = the last byte of node record 7 (file offset 0x98) x 10 minus the army's rating / 10 (`fn_80016A48`), up to three skill cards (bytes `0x99`-`0x9B`, "Mission rewards" below), sound `0x1037`, pop to the hub |
 | 40 | `b2` on: close the map windows; off: open them |
 | 41 | enemy squad appears as unit `b3` (marshal `b5`; monsters `b7`, `b12`, `b17` with levels and skills); spans two records, the second is data |
 | 42, 44, 45, 46 | a player unit appears from a formation / switch a unit on / place a unit (into a base, or onto the map heading for another unit) / remove a unit |
@@ -416,6 +416,25 @@ Seto's scripts "a story is cleared" may mean Yugi's or an earlier Seto run. Some
 gives, tested with opcode 59) can stand for one specific story. Every mission script is 0x4130 bytes with 0x400 command slots and
 uses 85 to 293 of them; the rest is zero, so new command blocks fit after the last used command without moving any jump target.
 The 56 scripts give monsters through opcode 35 at 110 places. The idiom for "run this block now" is an opcode 63 whose two targets are the same offset (a call either way), used by no original script; `Y23`, `S22` and `J11` (no map entry, hub entry 0xFFF0) are the story ending scenes. Facility kind bytes in the node records are stored as they are, those set by opcode 29 are value + 1 (0..6).
+
+**Mission rewards (header `0x98`-`0x9B`, opcode 39).** A won mission pays gold and up to three skill cards, all fixed by the file: no
+rank, turn count, choice or random roll. The map interpreter `fn_8002066C` ([unit_800060C8.c](../src/game/unit_800060C8.c), case 39) does it
+on the first frame of `end_mission` with `b2` nonzero: gold = node record 7's last byte (file `0x98`) x 10 minus `fn_80016A48()` (the summed
+`stats.rating` of the player's living monsters on the map, / 10; floored at 0), added to `MapScene.gold` (written to `GameData.gold` through
+`fn_800A702C` when the scene ends); then for each of the three bytes at `0x99` (`MissionScript.pad99`) that is not 0xFF it calls
+`fn_800A6EBC(id)`, which puts the card into the first empty slot (0xFF) of `GameData.skill_cards[0x200]`. A listed id is one card: the
+same id twice is two copies (`y01`: Monster Reborn 0x1B, Blue Medicine 0x11 twice). `fn_800A6EBC` ignores ids outside 0..0x3C and
+drops the card when the 512 slots are full. The same three bytes are copied to `popup[0].id[]` for the results window (`fn_80014D94`,
+mode 1: gold, then per card the icon `fn_8002B6D0(id)` and text `0x552 + id`, the skill's name), so an out-of-range id gives nothing but
+shows an unrelated text-bank line. The bytes are only ever skill ids: there is no type byte, and a monster id there would be read as the
+skill of that number (or ignored above 0x3C). Monsters are given by opcode 35 (`b4` = 0): `fn_800A66F4(level, MonsterDef, roster)`
+then `fn_800A7770(0, id, 1)` (owned and seen), popup when `b6` is nonzero. The roster has one record per monster id (0..0xB0; 0xB4-0xB6
+alias 0xA1-0xA3), so a second gift of an owned monster rebuilds its record: level reset to the given one, exp 0, formation field
+"unassigned" and its three equipped skill cards cleared (not returned to the inventory); ids 0xB1-0xB3 and 0xB7-0xBA have no roster
+record and give nothing. The original scripts guard every such gift with opcode 59 (`y01` commands 276-284: Blackland Fire Dragon 0x04
+is given before `end_mission` only when not owned yet). Rewards in the 56 originals: 16 scripts list skill cards (Polymerization 0x2A,
+Monster Reborn 0x1B, Blue/Red Medicine 0x11/0x12, Eye of Ra 0x38, Slifer's Orb 0x36, Soul of Obelisk 0x37, Black Luster Ritual 0x1A,
+Raigeki 0x10, Riryoku 0x2B, Silver Bow and Arrow 0x04); the rest list none.
 
 ### 3.4 Event scripts (cut-scenes)
 
