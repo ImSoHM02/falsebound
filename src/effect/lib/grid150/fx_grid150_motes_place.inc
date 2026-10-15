@@ -14,7 +14,6 @@ static void fx_grid150_motes_place(FxGridTop* host, FxGB150Work* w, FxGB150Scrat
     f32 fl;
     Vec d;
     Vec off;
-    Vec d2;
 
     for (i = 0; i < 64; i++) {
         half = 0.4f * w->f75c;
@@ -35,8 +34,8 @@ static void fx_grid150_motes_place(FxGridTop* host, FxGB150Work* w, FxGB150Scrat
         if (q <= 0) {
             w->a[i] = host->src;
             w->b[i] = host->p2;
-            PSVECSubtract(&w->b[i], &w->a[i], &d2);
-            fl = PSVECMag(&d2);
+            PSVECSubtract(&w->b[i], &w->a[i], &d);
+            fl = PSVECMag(&d);
             w->b[i].x = w->a[i].x + fl * fn_800A99F4(s->rot[1]);
             w->b[i].z = w->a[i].z + fl * fn_800A99F4(s->rot[1] + 0x4000);
         }
@@ -51,8 +50,9 @@ static void fx_grid150_motes_place(FxGridTop* host, FxGB150Work* w, FxGB150Scrat
             s->alpha1[i] = w->c773;
             s->alpha2[i] = w->c777;
         } else {
-            s->alpha1[i] = (w->c773 * (0x4000 - q)) / 4096;
-            s->alpha2[i] = (w->c777 * (0x4000 - q)) / 4096;
+            q = 0x4000 - q;
+            s->alpha1[i] = (w->c773 * q) / 4096;
+            s->alpha2[i] = (w->c777 * q) / 4096;
         }
     }
 }
