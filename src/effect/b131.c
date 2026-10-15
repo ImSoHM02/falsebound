@@ -44,7 +44,20 @@ typedef struct B131Work {
     /* 0x1C50 */ u8 noise[256];
 } B131Work;
 
-s32 _unresolved(B131Work* w, s32 cmd)
+/* The rotation that turns the Y axis onto the direction d (about X by its elevation, about Y by its heading). */
+static inline void fx_aim_mtx(Mtx m, Vec* d)
+{
+    Vec rv;
+    f32 len;
+
+    len = fx_sqrtf(d->x * d->x + d->z * d->z);
+    rv.x = fx_atan2(len, d->y);
+    rv.y = fx_atan2(d->x, d->z);
+    rv.z = 0.0f;
+    fn_800A28F4(m, &rv);
+}
+
+s32 _unresolved(void* arg, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
     static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
@@ -58,8 +71,10 @@ s32 _unresolved(B131Work* w, s32 cmd)
     static const GXColor c_tw_b = { 0xA0, 0xA0, 0xA0, 0xA0 };
     static const GXColor c_tw_a = { 0x80, 0x20, 0xC0, 0x00 };
     GfxOT* ot;
+    B131Work* w;
     Vec tv;
     Vec v;
+    /* The arch's parameter block (address-taken: the arch code reads n, amp, a0 and da back from the frame). */
     struct {
         s32 n;
         f32 amp;
@@ -67,16 +82,17 @@ s32 _unresolved(B131Work* w, s32 cmd)
         f32 da;
         Vec a;
         Vec b;
+        Vec* pp;
     } hx;
-    Vec d;
     Vec lp;
-    Vec rv;
+    Vec d;
     Vec* pp;
     Mtx m;
     GXColor col;
     f32 mag;
     f32 len;
     f32 stepdeg;
+    f32 dy;
     f32 r;
     f32 ang;
     f32 dx;
@@ -86,9 +102,9 @@ s32 _unresolved(B131Work* w, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    u8 dly;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
@@ -125,7 +141,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
         hx.amp = 30.0f;
         hx.a0 = 180.0f;
         hx.da = 0.0f;
-        pp = w->path;
+        hx.pp = w->path;
         if (w->frame == 0x18) {
             fn_800ACE40(w->target, 0, &hx.a);
             fn_800AD120(w->source, &hx.b);
@@ -133,27 +149,27 @@ s32 _unresolved(B131Work* w, s32 cmd)
             fn_800AD120(w->source, &hx.a);
             hx.b = w->saved;
         }
-        pp[0] = hx.a;
+        pp = hx.pp;
+        *pp = hx.a;
+        pp++;
         d.x = hx.b.x - hx.a.x;
         d.y = hx.b.y - hx.a.y;
         d.z = hx.b.z - hx.a.z;
         mag = PSVECMag(&d);
-        len = fx_sqrtf(d.x * d.x + d.z * d.z);
+        dy = mag / (f32)hx.n;
         stepdeg = 180.0f / (f32)hx.n;
-        rv.x = fx_atan2(len, d.y);
-        rv.y = fx_atan2(d.x, d.z);
-        rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        fx_aim_mtx(m, &d);
         for (k = 1; k < hx.n + 1; k++) {
             r = hx.amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
             ang = 3.14159274f * (hx.a0 + (f32)k * hx.da) / 180.0f;
             lp.x = r * (f32)cos(ang);
             lp.z = r * (f32)sin(ang);
-            lp.y = (mag / (f32)hx.n) * (f32)k;
-            PSMTXMultVec(m, &lp, &pp[k]);
-            pp[k].x = pp[k].x + hx.a.x;
-            pp[k].y = pp[k].y + hx.a.y;
-            pp[k].z = pp[k].z + hx.a.z;
+            lp.y = dy * (f32)k;
+            PSMTXMultVec(m, &lp, pp);
+            pp->x += hx.a.x;
+            pp->y += hx.a.y;
+            pp->z += hx.a.z;
+            pp++;
         }
         break;
     case 0x26:
@@ -165,7 +181,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
         w->beam.c0 = c_beam0;
         w->beam.c1 = c_beam1;
         w->beam.nseg = 0x3C;
-        w->beam.seed = (u8)(rand() >> 4);
+        w->beam.seed = (rand() >> 4) & 0xFF;
         w->beam.table = w->noise;
         w->beam.scale = 2.79999995f;
         w->beam.half = 1.0f;
@@ -182,13 +198,12 @@ s32 _unresolved(B131Work* w, s32 cmd)
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 1.20000005f;
         w->discs[0].pos = v;
-        dly = 0;
-        for (k = 0; k < 4; k++) {
+        for (idx = 0; idx < 4; idx++) {
             slot = fx_find_free_tail(w->tails, 4);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x1C;
                 w->tails[slot].life = 0x1C;
-                w->tails[slot].delay = dly;
+                w->tails[slot].delay = idx;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex1;
                 w->tails[slot].variant = 0;
@@ -203,29 +218,28 @@ s32 _unresolved(B131Work* w, s32 cmd)
                 w->tails[slot].color_b = c_tail_b;
                 w->tails[slot].pos = v;
             }
-            dly++;
         }
         for (k = 0; k < 100; k++) {
-            slot = fx_find_free_debris(w->debris, 100);
-            if (slot >= 0) {
+            tick = fx_find_free_debris(w->debris, 100);
+            if (tick >= 0) {
                 u8 ddly;
 
                 ddly = (rand() >> 4) & 0xF;
-                w->debris[slot].life_max = 0x24;
-                w->debris[slot].life = 0x24;
-                w->debris[slot].delay = ddly;
-                w->debris[slot].flags = 0x41;
-                w->debris[slot].tex = w->tex1;
-                w->debris[slot].variant = 0;
-                w->debris[slot].blend = 1;
-                w->debris[slot].color = c_debris;
-                w->debris[slot].size = 1.5f;
-                w->debris[slot].dsize = -0.0299999993f;
-                w->debris[slot].accel = -0.0299999993f;
-                w->debris[slot].pos = v;
-                w->debris[slot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
-                w->debris[slot].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
-                w->debris[slot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[tick].life_max = 0x24;
+                w->debris[tick].life = 0x24;
+                w->debris[tick].delay = ddly;
+                w->debris[tick].flags = 0x41;
+                w->debris[tick].tex = w->tex1;
+                w->debris[tick].variant = 0;
+                w->debris[tick].blend = 1;
+                w->debris[tick].color = c_debris;
+                w->debris[tick].size = 1.5f;
+                w->debris[tick].dsize = -0.0299999993f;
+                w->debris[tick].accel = -0.0299999993f;
+                w->debris[tick].pos = v;
+                w->debris[tick].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[tick].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
+                w->debris[tick].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
             }
         }
         w->light.life_max = 0x1E;
@@ -247,33 +261,30 @@ s32 _unresolved(B131Work* w, s32 cmd)
         }
         slot = fx_find_free_twist(w->twists, 0x10);
         if (slot >= 0) {
-            FxTwist* tw = &w->twists[slot];
-
-            tw->pad2 = 8;
-            tw->life = 8;
-            tw->delay = 0;
-            tw->flags = 1;
-            tw->color_b = c_tw_b;
-            tw->color_a = c_tw_a;
-            tw->blend = 0;
-            tw->n = 0x12;
-            tw->tex = 0x2B;
-            tw->twist = 30.0f;
-            tw->rx = 5.0f;
-            tw->ry = 0.5f;
-            tw->drx = 0.0f;
-            tw->dry = 0.0f;
-            tw->len = 2.0f;
-            tw->phase = -60.0f * (f32)idx;
-            tw->dphase = -60.0f;
-            pp = &w->path[idx];
-            tw->pos = pp[0];
-            dx = pp[1].x - pp[0].x;
-            dz = pp[1].z - pp[0].z;
+            w->twists[slot].pad2 = 8;
+            w->twists[slot].life = 8;
+            w->twists[slot].delay = 0;
+            w->twists[slot].flags = 1;
+            w->twists[slot].color_b = c_tw_b;
+            w->twists[slot].color_a = c_tw_a;
+            w->twists[slot].blend = 0;
+            w->twists[slot].n = 0x12;
+            w->twists[slot].tex = 0x2B;
+            w->twists[slot].twist = 30.0f;
+            w->twists[slot].rx = 5.0f;
+            w->twists[slot].ry = 0.5f;
+            w->twists[slot].drx = w->twists[slot].dry = 0.0f;
+            w->twists[slot].phase = -60.0f * (f32)idx;
+            w->twists[slot].dphase = -60.0f;
+            w->twists[slot].len = 2.0f;
+            w->twists[slot].pos = w->path[idx];
+            dx = w->path[idx + 1].x - w->path[idx].x;
+            dz = w->path[idx + 1].z - w->path[idx].z;
+            dy = w->path[idx + 1].y - w->path[idx].y;
             len = fx_sqrtf(dx * dx + dz * dz);
-            tw->rot.x = fx_atan2(len, pp[1].y - pp[0].y);
-            tw->rot.y = fx_atan2(dx, dz);
-            tw->rot.z = 0.0f;
+            w->twists[slot].rot.x = fx_atan2(len, dy);
+            w->twists[slot].rot.y = fx_atan2(dx, dz);
+            w->twists[slot].rot.z = 0.0f;
         }
     }
     if (w->light.life == 0) {
