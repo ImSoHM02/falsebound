@@ -11,9 +11,9 @@
 
 #include "effect/lib/grid150/fx_grid_init_p8.inc" /* @text 0x3CC */
 #include "effect/lib/dpath1/fx_dp1b_init_p1.inc" /* @text 0x984 */
-/* @text 0xD04 fn_146_D04 (size 0x74C) */
-/* @text 0x1450 fn_146_1450 (size 0x398) */
-/* @text 0x17E8 fn_146_17E8 (size 0x4C0) */
+#include "effect/lib/grid150/fx_grid150_step.inc" /* @text 0xD04 */
+#include "effect/lib/grid150/fx_grid150_motes_place.inc" /* @text 0x1450 */
+#include "effect/lib/grid150/fx_grid150_sprites_draw.inc" /* @text 0x17E8 */
 #include "effect/lib/grid/fx_grid24_place_r3.inc" /* @text 0x1CA8 */
 #include "effect/lib/grid/fx_grid24_draw_r2.inc" /* @text 0x213C */
 #include "effect/lib/dpath1/fx_dp1b_step.inc" /* @text 0x25F4 */
@@ -23,4 +23,98 @@
 #include "effect/lib/orb/fx_orbs_draw_a_r3.inc" /* @text 0x2F94 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 _unresolved (size 0x39C) */
+
+/*
+ * The effect function of b150: the controller with the two end points, b150's grid effect (FxGB150Work, 0x1420 bytes at
+ * +0x30C) and b141's second state with its two clouds (FxDP1bWork). The clouds run from the start, the grid joins at
+ * frame 0x30 (the clouds are told to stop at 0x32); the grid gets mode 1 at 0x5D and is told to stop at 0x73. The effect
+ * is over when the grid is.
+ */
+typedef struct FxB150Work {
+    /* 0x000 */ FxWaveCtl ctl;
+    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
+    /* 0x30C */ FxGB150Work grid;
+    /* 0x72C */ FxDP1bWork dpb;
+} FxB150Work;
+
+s32 _unresolved(FxB150Work* w, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxGB150Work* g = &w->grid;
+    FxDP1bWork* m = (FxDP1bWork*)(g + 1);
+    Vec dir;
+    s32 t0;
+    s32 t1;
+    s32 ret;
+
+    if (cmd >= 0) {
+        fx_grid_init_p8(&w->ctl, cmd, g);
+        fx_dp1b_init_p1(&w->ctl, cmd, m);
+        w->ctl.done = 0;
+        w->ctl.running = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        fx_set_target_joints3(0x2A, 0x20, 0x31, 1);
+        return 0;
+    }
+    w->ctl.running = 0;
+    fn_80093340(w->ctl.view);
+    fn_800930D8(w->ctl.base);
+    t0 = fn_800A8684();
+    t1 = fn_800A86A4();
+    fn_800ACE40(t0, 0, &w->ctl.src);
+    fn_800ACE40(t1, 0, &w->ctl.p2);
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    if (w->ctl.frame == 0) {
+        w->ctl.mid0 = w->ctl.src;
+        w->ctl.dst = w->ctl.p2;
+        w->ctl.dir0 = w->ctl.dir;
+    }
+    dir = w->ctl.dir;
+    w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    fn_800ACE40(t0, 1, &g->bpos[0]);
+    fn_800ACE40(t0, 2, &g->bpos[1]);
+    if (w->ctl.frame >= 0 && m->stage < 0x10000) {
+        fx_dp1b_step((FxGridTop*)w, cmd, m);
+    }
+    if (w->ctl.frame >= 0x30 && g->mode < 0x10000) {
+        fx_grid150_step((FxGridTop*)w, cmd, g);
+    }
+    if (w->ctl.frame >= 0x32 && m->stage < 0xFFFF) {
+        m->stage = 0xFFFF;
+    }
+    if (w->ctl.frame >= 0x5D && g->mode < 1) {
+        g->mode = 1;
+    }
+    if (w->ctl.frame >= 0x73 && g->mode < 0xFFFF) {
+        g->mode = 0xFFFF;
+    }
+    if (g->mode == 0x10000) {
+        w->ctl.done = 0x10000;
+    }
+    w->ctl.frame++;
+    w->ctl.frame = w->ctl.frame % 0x1000000;
+    if (w->ctl.frame >= 0xC8) {
+        return 5;
+    }
+    if (w->ctl.running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (w->ctl.done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

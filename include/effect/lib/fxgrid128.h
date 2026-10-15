@@ -135,4 +135,17 @@ typedef struct FxGB150Work {
     /* 0x141C */ u8 c1400[4];
 } FxGB150Work;
 
+/* The scratch of b150's grid update (0x1FC0 bytes on its stack): the aim and the mote tables; the grid's own place and
+ * draw bodies see the part from 0x49C on through their own views. */
+typedef struct FxGB150Scratch {
+    /* 0x000 */ Vec d;
+    /* 0x00C */ f32 flight;
+    /* 0x010 */ s32 rot[3];          /* [1] is the yaw the motes fly along */
+    /* 0x01C */ Vec pts[64];
+    /* 0x31C */ f32 size[64];
+    /* 0x41C */ u8 alpha1[64];
+    /* 0x45C */ u8 alpha2[64];
+    /* 0x49C */ u8 pad49c[0x1FC0 - 0x49C];
+} FxGB150Scratch;
+
 #endif /* EFFECT_LIB_FXGRID128_H */

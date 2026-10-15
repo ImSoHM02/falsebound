@@ -1,0 +1,132 @@
+/*
+ * Draws the 64 glow sprites of fx_grid150_motes_place while their progress is inside (0, 0x4000): the point is moved to
+ * view space and the quad is a square of the stored glow size turned by an angle that depends on the mote number and
+ * the mote's running seed (0x6580 per mote, 0x6983 per number modulo 5). A second quad with the second texture and
+ * colour is drawn at the same place when the effect's `w64` is set.
+ */
+static void fx_grid150_sprites_draw(FxWaveHost* host, FxGB150Work* w, FxGB150Scratch* s)
+{
+    FxQuad1C q;
+    f32 sn;
+    FxQuad1C q2;
+    FxProjSlot tmpx;
+    GfxPrim dead;
+    s32 i;
+    Vec c;
+    f32 zr;
+    GfxOT* ot;
+    f32 sz;
+    f32 cs;
+    s32 t;
+    s32 seed;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+    f32 sn2;
+    f32 cs2;
+
+    ot = fn_800A1998();
+    q.hdr.flags = 0x806;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x70;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    q2.hdr.flags = 0x806;
+    q2.hdr.count_m1 = 3;
+    q2.hdr.tag = 0x70;
+    q2.hdr.tex_layers = 0;
+    q2.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q2.hdr.next = NULL;
+    fn_8009FAD4(&q2.hdr, 1);
+    fn_8009F914(&q.hdr, w->tex0, 0);
+    q.v[0].uv.u = 0.0f;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = 1.0f;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = 1.0f;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = 0.0f;
+    q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009F914(&q2.hdr, w->tex2, 0);
+    q2.v[0].uv.u = 0.0f;
+    q2.v[0].uv.v = 0.0f;
+    q2.v[1].uv.u = 1.0f;
+    q2.v[1].uv.v = 0.0f;
+    q2.v[2].uv.u = 1.0f;
+    q2.v[2].uv.v = 1.0f;
+    q2.v[3].uv.u = 0.0f;
+    q2.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q2.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    fn_8009FB34(&q2.hdr, 0x40000);
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    for (i = 0; i < 64; i++) {
+        if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
+            seed = i * 0x6580;
+            t = seed + (i % 5) * 0x6983;
+            cg = w->c771;
+            cb = w->c772;
+            ca = s->alpha1[i];
+            cr = w->c770;
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
+            fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
+            c = tmpx.pos;
+            sz = s->size[i];
+            sn = sz * fn_800A99F4(t - 0x2000);
+            cs = sz * fn_800A99F4(t + 0x2000);
+            q.v[0].pos = c;
+            q.v[1].pos = c;
+            q.v[2].pos = c;
+            q.v[3].pos = c;
+            q.v[0].pos.x += sn;
+            q.v[0].pos.y += cs;
+            q.v[1].pos.x -= cs;
+            q.v[1].pos.y += sn;
+            q.v[2].pos.x -= sn;
+            q.v[2].pos.y -= cs;
+            q.v[3].pos.x += cs;
+            q.v[3].pos.y -= sn;
+            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr));
+            if (w->w64 != 0) {
+                cg = w->c775;
+                cb = w->c776;
+                ca = s->alpha2[i];
+                cr = w->c774;
+                q2.color.r = cr;
+                q2.color.g = cg;
+                q2.color.b = cb;
+                q2.color.a = ca;
+                c = tmpx.pos;
+                sz = s->size[i];
+                sn2 = sz * fn_800A99F4(t - 0x2000);
+                cs2 = sz * fn_800A99F4(t + 0x2000);
+                q2.v[0].pos = c;
+                q2.v[1].pos = c;
+                q2.v[2].pos = c;
+                q2.v[3].pos = c;
+                q2.v[0].pos.x += sn2;
+                q2.v[0].pos.y += cs2;
+                q2.v[1].pos.x -= cs2;
+                q2.v[1].pos.y += sn2;
+                q2.v[2].pos.x -= sn2;
+                q2.v[2].pos.y -= cs2;
+                q2.v[3].pos.x += cs2;
+                q2.v[3].pos.y -= sn2;
+                fn_800A0BE4(&q2.hdr, ot, (u32)(4.0f * zr));
+            }
+        }
+    }
+}

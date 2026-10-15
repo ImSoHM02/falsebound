@@ -752,3 +752,6 @@ b141 fn_141_2168 fx_dp1b_step dpath1/fx_dp1b_step.inc
 b141 fn_141_23D8 fx_dp1b_place dpath1/fx_dp1b_place.inc
 b150 fn_146_984 fx_dp1b_init_p1 dpath1/fx_dp1b_init_p1.inc
 b150 fn_146_3CC fx_grid_init_p8 grid150/fx_grid_init_p8.inc
+b150 fn_146_D04 fx_grid150_step grid150/fx_grid150_step.inc
+b150 fn_146_1450 fx_grid150_motes_place grid150/fx_grid150_motes_place.inc
+b150 fn_146_17E8 fx_grid150_sprites_draw grid150/fx_grid150_sprites_draw.inc
