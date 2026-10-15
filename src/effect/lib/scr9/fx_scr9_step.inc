@@ -198,10 +198,10 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
             ctl->running = 1;
         }
         for (i = 0; i < 128; i++) {
-            if (w->stage >= 0xFFFF && w->prog128[i] < 0) {
+            if (0xFFFF <= w->stage && w->prog128[i] < 0) {
                 w->prog128[i] = 0x4000;
             } else {
-                w->prog128[i] = w->rate_a + (w->rate_b * w->frame + w->prog128[i]);
+                w->prog128[i] += w->rate_b * w->frame + w->rate_a;
             }
             if (w->prog128[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
