@@ -399,6 +399,10 @@ writes into flag bytes 0 and 1) and the target runs until opcode 30 pops it (31 
 byte offsets in the file (`fn_8002B7C8`: `(offset - 0x130) / 16`). Unused records are all zero and make the interpreter yield forever (it does nothing
 for opcode 0), so every block must end in a return, a jump or a skip. The scripts are plain data, the bytes of a command that no opcode reads are
 whatever the authoring tool had in memory (ASCII fragments of its own file names, float bit patterns): they are not zero, and not meaningful.
+Some unread bytes are regular in all 56 files: byte +1 of every marker is 0x6B (819 markers, so a marker starts with the bytes `4C 6B`, the
+same pair as the save checksum constant 0x4C6B of 3.10), a skip record starts with five 0xFF bytes (284 records), the last byte of nodes 0-6
+is the node number + 1, and the first two bytes of placement P are the side (0 for P 0-7, 1 for 8-15) and P. On the USA disc every `.lsc`
+starts at a multiple of 16 bytes in the image (offsets `0x352732F0` for `J01` to `0x57053EC0` for `Y23`).
 
 **Later playthroughs in the scripts (opcode 63).** `GameData.story_clear` holds one bit per finished story (Yugi 1, Seto 2, Joey 4,
 set by the hub at a story's end). Opcode 63 only asks whether any bit is set, so the scripts know two cases: first playthrough or
@@ -414,7 +418,8 @@ NEW GAME clears `story_clear` with the rest of `GameData` (`fn_800A8428`); a fur
 adds the new hero's start monsters (those not owned yet, +30 levels per cleared story). Any hero can be picked again there, so inside
 Seto's scripts "a story is cleared" may mean Yugi's or an earlier Seto run. Something the player keeps (a monster only one final mission
 gives, tested with opcode 59) can stand for one specific story. Every mission script is 0x4130 bytes with 0x400 command slots and
-uses 85 to 293 of them; the rest is zero, so new command blocks fit after the last used command without moving any jump target.
+uses 72 (`Y20`) to 305 (`y01`) of them, the three ending scripts 10 to 30, with no empty slot inside the used part; the rest is zero, so new
+command blocks fit after the last used command without moving any jump target.
 The 56 scripts give monsters through opcode 35 at 110 places. The idiom for "run this block now" is an opcode 63 whose two targets are the same offset (a call either way), used by no original script; `Y23`, `S22` and `J11` (no map entry, hub entry 0xFFF0) are the story ending scenes. Facility kind bytes in the node records are stored as they are, those set by opcode 29 are value + 1 (0..6).
 
 **Mission rewards (header `0x98`-`0x9B`, opcode 39).** A won mission pays gold and up to three skill cards, all fixed by the file: no
