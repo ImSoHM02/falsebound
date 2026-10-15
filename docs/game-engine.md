@@ -969,6 +969,12 @@ the verdicts per source site (the "console" column says what the original does w
 The SDK and MSL objects (`dolphin/`, `MSL/`) have 48 more `divw`/`divwu` (VI timing, CARD sector arithmetic, `printf`, the font code); they
 divide by values that come from the hardware setup or from constant tables and are not part of this list.
 
+Effect quirks found by the seventeenth C run (all reproduced in C): b117's `_unresolved` computes the mean of attachment points 0 to 2 of the first
+target as the start point and then overwrites it with attachment point 1 (`fn_800ACE40(t0, 1, &ctl.src)`), so the mean is dead; the second state's
+start function of b141 and b150 (`fx_dp1b_init*`) tests a third texture slot that nothing loads (the work area is cleared, so the start reports 5
+unless the slot is filled elsewhere); b150's grid step aims along the line between the first target's attachment points 1 and 2 and sends every
+restarting mote along that yaw.
+
 ### 7.2 Odd but by design
 
 Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6). A battle can end

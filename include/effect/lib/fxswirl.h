@@ -74,6 +74,90 @@ typedef struct FxSwirlWork {
     /* 0x2C4 */ Vec light_pos;
 } FxSwirlWork;
 
+/*
+ * The swirl work area of b117's variant: the b037 family's FxSwirlWork with one more float (`kx`) at 0x48, so that
+ * everything behind it sits 4 bytes higher (the bodies of b117 are the family's with this type).
+ */
+typedef struct FxSwirl4Work {
+    /* 0x000 */ GameTexBuf* tex0;
+    /* 0x004 */ GameTexBuf* tex1;
+    /* 0x008 */ GameTexBuf* tex;
+    /* 0x00C */ u8 padc[0x14 - 0xC];
+    /* 0x014 */ Vec center;
+    /* 0x020 */ s32 k20;           /* frame counter */
+    /* 0x024 */ s32 stage;         /* 4: rings, 5: all, 0xFFFF: closing, 0x10000: done */
+    /* 0x028 */ s32 autop;         /* < 0: the stage follows the frame counter */
+    /* 0x02C */ f32 k2c;
+    /* 0x030 */ s32 fade;
+    /* 0x034 */ f32 zmin;          /* quads nearer than this are not drawn */
+    /* 0x038 */ f32 zmax;         /* the largest depth drawn by the cylinders */
+    /* 0x03C */ f32 zoff;
+    /* 0x040 */ s32 phase;
+    /* 0x044 */ s32 rate_cyl;
+    /* 0x048 */ f32 kx;
+    /* 0x04C */ f32 k48;
+    /* 0x050 */ f32 cr;            /* radius of the cylinders */
+    /* 0x054 */ f32 wob;           /* wobble of the radius */
+    /* 0x058 */ f32 k54;
+    /* 0x05C */ s32 k58;
+    /* 0x060 */ s16 su;           /* texture scroll of the cylinders per frame (u, v) */
+    /* 0x062 */ s16 sv;
+    /* 0x064 */ s16 tw;           /* texture size */
+    /* 0x066 */ s16 th;
+    /* 0x068 */ s16 du;           /* texture step per quad */
+    /* 0x06A */ s16 dv;
+    /* 0x06C */ u8 cA[4];         /* cylinder colours: A (top), B (bottom) */
+    /* 0x070 */ u8 cB[4];
+    /* 0x074 */ f32 zoff2;
+    /* 0x078 */ s32 progB[32];
+    /* 0x0F8 */ s32 rate_b;
+    /* 0x0FC */ f32 kb[4];
+    /* 0x10C */ s16 tb[6];
+    /* 0x118 */ u8 colB[4];
+    /* 0x11C */ s32 progC[16];
+    /* 0x15C */ s32 doneC[16];
+    /* 0x19C */ s32 rate_c;
+    /* 0x1A0 */ f32 kc[6];
+    /* 0x1B8 */ s16 tc[6];
+    /* 0x1C4 */ u8 colC[3];
+    /* 0x1C7 */ u8 amaxC;
+    /* 0x1C8 */ f32 zoffA;
+    /* 0x1CC */ s32 progA[48];
+    /* 0x28C */ s32 rate_a;
+    /* 0x290 */ f32 ka[4];
+    /* 0x2A0 */ f32 f29c;
+    /* 0x2A4 */ f32 f2a0;
+    /* 0x2A8 */ s16 ts[6];
+    /* 0x2B4 */ u8 colA[4];
+    /* 0x2B8 */ s32 light_lv;
+    /* 0x2BC */ s32 light_slot;
+    /* 0x2C0 */ s32 light_flags;
+    /* 0x2C4 */ u8 lr;
+    /* 0x2C5 */ u8 lg;
+    /* 0x2C6 */ u8 lb;
+    /* 0x2C7 */ u8 pad2c3;
+    /* 0x2C8 */ Vec light_pos;
+} FxSwirl4Work;
+
+/* The scratch of b117's swirl update: the b037 family's with 17 cylinder rings instead of 33. */
+typedef struct FxSwirl4Scratch {
+    /* 0x0000 */ Vec src;
+    /* 0x000C */ Vec dst;
+    /* 0x0018 */ Vec dir;
+    /* 0x0024 */ f32 k24;          /* base height */
+    /* 0x0028 */ f32 k28;          /* height span */
+    /* 0x002C */ u8 pad2c[0x38 - 0x2C];
+    /* 0x0038 */ Vec cylA[17][13];
+    /* 0x0A94 */ Vec cylB[17][13];
+    /* 0x14F0 */ Vec ringB[32][16];
+    /* 0x2CF0 */ f32 sizeB[32][16];
+    /* 0x34F0 */ Vec ringC[16][16];
+    /* 0x40F0 */ f32 sizeC[16][16];
+    /* 0x44F0 */ u8 alphaC[16];
+    /* 0x4500 */ Vec ringA[2][48];
+    /* 0x4980 */ f32 sizeA[2][48];
+} FxSwirl4Scratch;
+
 typedef struct FxSwirlScratch {
     /* 0x0000 */ Vec src;
     /* 0x000C */ Vec dst;
