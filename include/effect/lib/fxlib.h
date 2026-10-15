@@ -1871,7 +1871,7 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
 
 /* init */
 static s32 fx_collect_targets(FxTargets* w);
-static s32 fx_collect_targets_v(FxTargets* w);
+static s32 fx_collect_targets_v(void* arg);
 
 /* funnel */
 static void fx_funnel_mesh(void* unused, FxFnWork* w, FxFnScratch* s);
