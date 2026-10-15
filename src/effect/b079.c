@@ -12,7 +12,7 @@
 /* @text 0x388 fn_97_388 (size 0x514) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x89C */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA38 */
-/* @text 0xDB4 fn_97_DB4 (size 0x8B4) */
+#include "effect/lib/scr9/fx_scr9_step.inc" /* @text 0xDB4 */
 #include "effect/lib/mb/fx_mb_place_r1.inc" /* @text 0x1668 */
 #include "effect/lib/mb/fx_mb_draw_r1.inc" /* @text 0x18CC */
 #include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x1E1C */

@@ -833,3 +833,4 @@ b009 fn_60_2108 fx_model8_draw_r1 orb/fx_model8_draw_r1.inc
 b009 fn_60_1678 fx_mb_place_r1 mb/fx_mb_place_r1.inc
 b009 fn_60_28FC fx_scr9_place scr9/fx_scr9_place.inc
 b009 fn_60_2C20 fx_scr9_draw scr9/fx_scr9_draw.inc
+b009 fn_60_DC4 fx_scr9_step scr9/fx_scr9_step.inc
