@@ -34,8 +34,8 @@ static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s
     for (i = 0; i < 64; i++) {
         n = w->laps[i];
         q = w->prog[i];
-        t23 = i * 0x2356 + n * 0x7956;
         t24 = i * 0x5863 + n * 0x7863;
+        t23 = i * 0x2356 + n * 0x7956;
         t22 = i * 0x5423 + n * 0x7623;
         t28 = t24 % 0x10000;
         t27 = t24 + t23 % 0x3000;
