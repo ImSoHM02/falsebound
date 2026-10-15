@@ -5,6 +5,8 @@
  * five parts (rings, line, mesh, helices, lattice): sizes, rates, colours and texture cells, with the two ring
  * records (+0xFC / +0x108 and the paired floats and colour bytes) filled in a loop.
  */
+#ifndef FX_FN_INIT1_WORK
+#define FX_FN_INIT1_WORK
 typedef struct FxFnInit1Work {
     /* 0x0000 */ GameTexBuf* tex[3];
     /* 0x000C */ u8 padc[0x44];
@@ -76,13 +78,14 @@ typedef struct FxFnInit1Work {
     /* 0x01A8 */ s32 k1a8;
     /* 0x01AC */ u8 c1ac[3];
 } FxFnInit1Work;
+#endif
 
 static s32 fx_fn_init1_p3(FxWaveCtl* ctl, s32 unused1, FxFnInit1Work* w)
 {
     s32 i;
     s32 ret;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
+    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
     w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
     w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 2);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
@@ -103,9 +106,9 @@ static s32 fx_fn_init1_p3(FxWaveCtl* ctl, s32 unused1, FxFnInit1Work* w)
     w->k88 = 0x800;
     w->k5c = 1.10000002f;
     w->k8c = 0;
+    w->k90 = 0;
     w->k98 = 20.0f;
     w->k9c = 40.0f;
-    w->k90 = 0;
     w->ka0 = 20.0f;
     w->ka4 = 40.0f;
     w->k94 = 0x300;
@@ -169,12 +172,12 @@ static s32 fx_fn_init1_p3(FxWaveCtl* ctl, s32 unused1, FxFnInit1Work* w)
             w->f12c[i] = w->k11c * w->k78;
             w->f134[i] = w->k120 * w->k78;
         }
-        w->c13c[i] = 0x70;
-        w->c13e[i] = 0x70;
-        w->c140[i] = 0x80;
-        w->c142[i] = 0;
-        w->c144[i] = 0x40;
-        w->c146[i] = 0xFF;
+        w->c13c[i] = 0x80;
+        w->c13e[i] = 0x60;
+        w->c140[i] = 0x60;
+        w->c142[i] = 0xFF;
+        w->c144[i] = 0x30;
+        w->c146[i] = 0x10;
     }
     w->k149 = 0x80;
     w->k148 = w->k149;

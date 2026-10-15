@@ -47,35 +47,41 @@ typedef struct FxFnUpd2Work {
 typedef struct FxFnOrbScratch {
     /* 0x0000 */ u8 pad0[4];
     /* 0x0004 */ Vec origin;
-    /* 0x0010 */ u8 pad10[0x2CF8 - 0x10];
+#ifdef TARGET_PC
+    /* 0x0010 */ u8 pad10[0x2CF8 - 0x10]; /* PC: the callees' views reach 0x2CF8; the console frame has that room as padding */
+#else
+    /* 0x0010 */ u8 pad10[0x2CE0 - 0x10];
+#endif
 } FxFnOrbScratch;
 
 static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
 {
     FxFnOrbScratch sc;
+    FxFnOrbScratch* sp = &sc;
     GfxOT* ot;
-    s32 fin = 0;
-    s32 done = 0;
+    s32 fin;
+    s32 done;
     s32 i;
 
     ot = fn_800A1998();
+    fin = 0;
     w->p44 = ctl->src;
     w->center = ctl->src;
     w->dst = ctl->dst;
     if (w->stage < 2) {
-        sc.origin = w->center;
+        sp->origin = w->center;
     } else {
-        sc.origin = w->dst;
+        sp->origin = w->dst;
     }
     fn_800A0848(3, ot, -1);
-    fx_funnel_orbs40(ctl, (FxFn40Work*)w, (FxFn40Scratch*)&sc);
-    fx_funnel_orbs(ctl, (FxFnWork*)w, (FxFnScratch*)&sc);
-    fx_orbit64_place(ctl, (FxOrbit64Work*)w, (FxOrbit64Scratch*)&sc);
-    fx_fnmodel8_mtx(ctl, (FxFnModel8Work*)w, (FxFnModel8Scratch*)&sc);
-    fx_swarm40_draw((FxWaveHost230*)ctl, (FxSwarm40DrawWork*)w, (FxFn40Scratch*)&sc);
-    fx_swarm128f_draw((FxWaveHost230*)ctl, (FxSwarm128fWork*)w, (FxSwarm128fScratch*)&sc);
-    fx_orbit64_draw((FxWaveHost230*)ctl, (FxOrbit64DrawWork*)w, (FxOrbit64Scratch*)&sc);
-    fx_fnscreen_draw(ctl, (FxFnScreenDrawWork*)w, (FxFnScreenScratch*)&sc);
+    fx_funnel_orbs40(ctl, (FxFn40Work*)w, (FxFn40Scratch*)sp);
+    fx_funnel_orbs(ctl, (FxFnWork*)w, (FxFnScratch*)sp);
+    fx_orbit64_place(ctl, (FxOrbit64Work*)w, (FxOrbit64Scratch*)sp);
+    fx_fnmodel8_mtx(ctl, (FxFnModel8Work*)w, (FxFnModel8Scratch*)sp);
+    fx_swarm40_draw((FxWaveHost230*)ctl, (FxSwarm40DrawWork*)w, (FxFn40Scratch*)sp);
+    fx_swarm128f_draw((FxWaveHost230*)ctl, (FxSwarm128fWork*)w, (FxSwarm128fScratch*)sp);
+    fx_orbit64_draw((FxWaveHost230*)ctl, (FxOrbit64DrawWork*)w, (FxOrbit64Scratch*)sp);
+    fx_fnscreen_draw(ctl, (FxFnScreenDrawWork*)w, (FxFnScreenScratch*)sp);
     fn_800A0848(3, ot, 0);
     for (i = 0; i < 40; i++) {
         w->prog40[i] += w->rate40;
@@ -84,7 +90,7 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
                 w->prog40[i] = 0x4000;
             } else if (w->stage < 0xFFFF) {
                 w->prog40[i] -= 0x4000;
-                w->pos40[i] = sc.origin;
+                w->pos40[i] = sp->origin;
             } else {
                 w->prog40[i] = 0x4000;
             }
@@ -97,19 +103,23 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
                 w->prog128[i] = 0x4000;
             } else if (w->stage < 0xFFFF) {
                 w->prog128[i] -= 0x4000;
-                w->pos128[i] = sc.origin;
+                w->pos128[i] = sp->origin;
             } else {
                 w->prog128[i] = 0x4000;
             }
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFF) {
-            w->t7c = 0x4000;
-        } else {
-            w->t7c -= w->r80;
-            if (w->t7c < 0) {
-                w->t7c = 0;
+        /* a one-pass loop: the original loads 0x4000, 0xFFFF and 0 above the stage test, as a loop preheader does
+           (probably a loop over a part count that is 1 in this library) */
+        for (i = 0; i < 1; i++) {
+            if (w->stage < 0xFFFF) {
+                w->t7c = 0x4000;
+            } else {
+                w->t7c -= w->r80;
+                if (w->t7c < 0) {
+                    w->t7c = 0;
+                }
             }
         }
     }
@@ -141,6 +151,7 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
             }
         }
     }
+    done = 0;
     if (w->stage >= 2) {
         for (i = 0; i < 8; i++) {
             w->prog8[i] += w->rate8;

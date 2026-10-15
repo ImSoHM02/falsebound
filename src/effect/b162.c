@@ -9,9 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_fn_init2_p3.inc" /* @text 0x440 */
-#include "effect/lib/funnel/fx_fn_init2c.inc" /* @text 0xD20 */
-#include "effect/lib/funnel/fx_fn_init1_p3.inc" /* @text 0x1544 */
+#include "effect/lib/funnel/fx_fn_init1.inc" /* the library's default start state: not called (its literals start the pool) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1968 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1B04 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1D98 */
@@ -20,6 +18,7 @@
 #include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C54 */
 #include "effect/lib/funnel/fx_rings2_draw.inc" /* @text 0x2E80 */
 #include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x329C */
+#include "effect/lib/funnel/fx_fn_dead_b.inc"
 #include "effect/lib/funnel/fx_fnband_draw.inc" /* @text 0x3468 */
 #include "effect/lib/funnel/fx_funnel_line.inc" /* @text 0x3A14 */
 #include "effect/lib/funnel/fx_fnline_draw.inc" /* @text 0x3C6C */
@@ -55,4 +54,13 @@
 #define FNU_INIT2 fx_fn_init2_p3
 #define FNU_INIT2B fx_fn_init2c
 
+struct FxFnInit1Work;
+struct FxFnInit2Work;
+static s32 fx_fn_init1_p3(FxWaveCtl* ctl, s32 unused1, struct FxFnInit1Work* w);
+static s32 fx_fn_init2_p3(void* unused0, s32 unused1, struct FxFnInit2Work* w);
+static s32 fx_fn_init2c(void* unused0, s32 unused1, struct FxFnInit2Work* w);
+
 #include "effect/lib/funnel/fn_unresolved.inc"
+#include "effect/lib/funnel/fx_fn_init2_p3.inc" /* @text 0x440 */
+#include "effect/lib/funnel/fx_fn_init2c.inc" /* @text 0xD20 */
+#include "effect/lib/funnel/fx_fn_init1_p3.inc" /* @text 0x1544 */
