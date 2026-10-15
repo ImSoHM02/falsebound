@@ -85,7 +85,7 @@ static s32 fx_fn_init1_p5(FxWaveCtl* ctl, s32 unused1, FxFnInit1Work* w)
     s32 i;
     s32 ret;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
+    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
     w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
     w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 2);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
@@ -106,9 +106,9 @@ static s32 fx_fn_init1_p5(FxWaveCtl* ctl, s32 unused1, FxFnInit1Work* w)
     w->k88 = 0x800;
     w->k5c = 1.10000002f;
     w->k8c = 0;
+    w->k90 = 0;
     w->k98 = 20.0f;
     w->k9c = 40.0f;
-    w->k90 = 0;
     w->ka0 = 20.0f;
     w->ka4 = 40.0f;
     w->k94 = 0x300;
@@ -172,12 +172,12 @@ static s32 fx_fn_init1_p5(FxWaveCtl* ctl, s32 unused1, FxFnInit1Work* w)
             w->f12c[i] = w->k11c * w->k78;
             w->f134[i] = w->k120 * w->k78;
         }
-        w->c13c[i] = 0x70;
-        w->c13e[i] = 0x70;
-        w->c140[i] = 0x80;
-        w->c142[i] = 0;
-        w->c144[i] = 0x40;
-        w->c146[i] = 0xFF;
+        w->c13c[i] = 0x80;
+        w->c13e[i] = 0x60;
+        w->c140[i] = 0x60;
+        w->c142[i] = 0xFF;
+        w->c144[i] = 0x30;
+        w->c146[i] = 0x10;
     }
     w->k149 = 0x80;
     w->k148 = w->k149;
