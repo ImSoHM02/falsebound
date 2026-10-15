@@ -67,7 +67,7 @@ class Elf:
         for i in range(shnum):
             o = shoff + i * shentsize
             name, typ, flags, addr, off, size, link, info, align, entsize = struct.unpack(">IIIIIIIIII", d[o:o + 40])
-            secs.append(dict(name=name, type=typ, flags=flags, off=off, size=size, link=link, info=info))
+            secs.append(dict(name=name, type=typ, flags=flags, off=off, size=size, link=link, info=info, align=align))
         stro = secs[shstrndx]["off"]
         for s in secs:
             e = d.index(b"\0", stro + s["name"])

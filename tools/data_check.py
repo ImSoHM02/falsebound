@@ -24,7 +24,12 @@ order is reported as REORDER, not DIFF. What remains is reported:
   DIFF       one of our objects has no counterpart in the original (wrong or placeholder contents,
              wrong relocation target); the nearest original candidate is shown
   ORIG-ONLY  original bytes that no object of ours covers (missing object / table too small)
-  SIZE       .bss/.sbss/section size differs beyond alignment padding
+  SIZE       a section's size differs by more than the other findings explain (data sections: our
+             objects without a counterpart minus the ORIG-ONLY bytes, plus alignment padding; a zero
+             tail of the original below 32 bytes is the linker's gap before the next unit), or the
+             .bss/.sbss size differs beyond the original's gaps. It catches what the content search
+             cannot: a missing or extra small zero template (pool entries pair by content and short
+             zero runs pass as padding; effect.c's .rodata was once 8 bytes short and came out clean)
   REORDER    everything is present but laid out differently (pool or object order, naming)
 
 Usage (after `ninja`, from the repo root):
@@ -309,6 +314,41 @@ class Findings:
         self.counts[sev] += 1
 
 
+def section_size_check(T, C, ti, ci, secname, fnd, explained=0, n_extra=0, n_orig=0):
+    """Section sizes: the content search pairs anonymous pool entries by contents and tolerates short zero
+    runs as padding, so a pool that lacks a small zero template (or has one too many) can pass it (effect.c's
+    .rodata was 8 bytes short and came out clean). `explained` is the size difference the other findings
+    account for (our objects without a counterpart minus the reported ORIG-ONLY bytes: dead-stripped strings
+    and stand-ins make ours longer); what is left beyond alignment padding is a SIZE finding."""
+    tsz = T.e.secs[ti]["size"]
+    csz = C.e.secs[ci]["size"]
+    if tsz == csz:
+        return
+    al = max(4, T.e.secs[ti].get("align", 4) or 4, C.e.secs[ci].get("align", 4) or 4)
+    if not explained and not n_extra and not n_orig:
+        side, idx, n = (T, ti, csz) if tsz > csz else (C, ci, tsz)
+        tail = side.bytes_masked(idx)[n:]
+        has_rel = any(off >= n for off in side.e.relocs.get(idx, {}))
+        # a zero tail of the original split object below 32 bytes is the linker's alignment gap before the next
+        # unit (it depends on absolute addresses: linked units show 8-0xB bytes), so only a missing zero object
+        # at the very end of a section goes unseen
+        if is_zero(tail) and not has_rel and len(tail) < (32 if side is T else al):
+            return
+        # every object is paired (in place or reordered): only alignment of the section end may differ
+        if (tsz + al - 1) // al == (csz + al - 1) // al:
+            return
+        fnd.add("SIZE", secname, "section size 0x%X (original) vs 0x%X (ours): ours is 0x%X bytes %s although every object pairs up" % (
+            tsz, csz, abs(tsz - csz), "shorter" if csz < tsz else "longer"))
+        return
+    left = (csz - tsz) - explained
+    # each unpaired object (either side) can carry up to al-1 bytes of alignment padding of its own
+    if abs(left) < al + (al - 1) * (n_extra + n_orig):
+        return
+    fnd.add("SIZE", secname, "section size 0x%X (original) vs 0x%X (ours): ours is 0x%X bytes %s%s" % (
+        tsz, csz, abs(tsz - csz), "shorter" if csz < tsz else "longer",
+        (", 0x%X bytes %s than the other findings explain" % (abs(left), "shorter" if left < 0 else "longer")) if explained or n_extra or n_orig else ""))
+
+
 def check_data_section(ck, secname, fnd, verbose):
     T, C = ck.T, ck.C
     ti, ci = T.sec.get(secname), C.sec.get(secname)
@@ -334,6 +374,7 @@ def check_data_section(ck, secname, fnd, verbose):
         if (not tail_o or (is_zero(tail_o) and len(tail_o) < PAD_TOL + 1)) and (not tail_c or (is_zero(tail_c) and len(tail_c) < PAD_TOL + 1)):
             if tsz != csz and verbose:
                 fnd.add("info", secname, "identical; size 0x%X vs 0x%X (alignment padding)" % (tsz, csz))
+            section_size_check(T, C, ti, ci, secname, fnd)
             return
     # 2) blob search
     ob = T.bytes_masked(ti)
@@ -499,6 +540,8 @@ def check_data_section(ck, secname, fnd, verbose):
             q += 1
         left.append((p, q))
         p = q
+    orig_only_bytes = 0
+    n_orig = 0
     for p, q in left:
         chunk = ob[p:q]
         has_rel = any(p <= off < q for off in T.e.relocs.get(ti, {}))
@@ -506,6 +549,8 @@ def check_data_section(ck, secname, fnd, verbose):
             continue
         if is_zero(chunk) and not has_rel and not missing and q == tsz and q - p < 32:
             continue
+        orig_only_bytes += q - p
+        n_orig += 1
         s = T.sym_cover(ti, p)
         names = []
         for v in sorted(tdefs):
@@ -529,10 +574,8 @@ def check_data_section(ck, secname, fnd, verbose):
                 fnd.add("info", secname, "  %s ours +0x%X, original +0x%X (size 0x%X)" % (nm, off, p, sz))
     elif reordered and verbose:
         fnd.add("info", secname, "%d objects at a different offset" % len(reordered))
-    if missing == [] and not left and not reordered and r is not None:
-        # in-place compare failed but blobs all matched in place: only padding/size differences
-        if abs(tsz - csz) > PAD_TOL:
-            fnd.add("SIZE", secname, "size 0x%X vs 0x%X" % (tsz, csz))
+    extra_bytes = sum(len(cb) for msg, cb in extra_list)
+    section_size_check(T, C, ti, ci, secname, fnd, extra_bytes - orig_only_bytes, len(extra_list), n_orig)
 
 
 def check_bss(ck, secname, fnd, verbose):
