@@ -13,7 +13,6 @@ static void fx_dp1_swarm_place(void* unused, FxDP1Work* w, FxDPathScratch* s)
     f32 y;
     f32 x;
     f32 f1;
-    f32 f2;
 
     a1 = 0x5863;
     a2 = 0x2356;
@@ -42,8 +41,8 @@ static void fx_dp1_swarm_place(void* unused, FxDP1Work* w, FxDPathScratch* s)
         } else {
             s->alpha2[i] = (w->col_c[3] * (0x4000 - p)) / 8192;
         }
+        a3 += 0x5853;
         a1 += 0x2358;
         a2 += 0x5358;
-        a3 += 0x5853;
     }
 }
