@@ -2599,7 +2599,6 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
     u16 bufs[10][0x100];
     int newline;
     int space;
-
     int n_kin;
     int n_text;
     int nk;
@@ -2608,7 +2607,6 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
     int* lenp;
     u16* bufp;
     int cur;
-
     int lines;
     int idx;
     int i;
@@ -2683,7 +2681,7 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
     if (h > max_h) {
         sy *= max_h / h;
     }
-    for (i = 0; i < lines; i++, lp++, bp += 0x100) {
+    for (i = 0; i < lines; bp += 0x100, lp++, i++) {
         fn_800C4364(*lp, bp, color, shadow, x, sy * (f32) i + y, sx, sy, spacing, max_w, max_h);
     }
     return 1;
