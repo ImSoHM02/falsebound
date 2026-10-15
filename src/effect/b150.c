@@ -9,8 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3CC fn_146_3CC (size 0x5B8) */
-/* @text 0x984 fn_146_984 (size 0x380) */
+#include "effect/lib/grid150/fx_grid_init_p8.inc" /* @text 0x3CC */
+#include "effect/lib/dpath1/fx_dp1b_init_p1.inc" /* @text 0x984 */
 /* @text 0xD04 fn_146_D04 (size 0x74C) */
 /* @text 0x1450 fn_146_1450 (size 0x398) */
 /* @text 0x17E8 fn_146_17E8 (size 0x4C0) */

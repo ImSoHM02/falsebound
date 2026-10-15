@@ -1,8 +1,8 @@
 _prolog = .text:0x00000000; // type:function size:0x4 scope:global
 _epilog = .text:0x00000004; // type:function size:0x2C scope:global
 _unresolved = .text:0x00000030; // type:function size:0x39C scope:global
-fn_146_3CC = .text:0x000003CC; // type:function size:0x5B8 scope:local
-fn_146_984 = .text:0x00000984; // type:function size:0x380 scope:local
+fx_grid_init_p8 = .text:0x000003CC; // type:function size:0x5B8 scope:local
+fx_dp1b_init_p1 = .text:0x00000984; // type:function size:0x380 scope:local
 fn_146_D04 = .text:0x00000D04; // type:function size:0x74C scope:local
 fn_146_1450 = .text:0x00001450; // type:function size:0x398 scope:local
 fn_146_17E8 = .text:0x000017E8; // type:function size:0x4C0 scope:local

@@ -750,3 +750,5 @@ b141 fn_141_1CC0 fx_dp1_swarm_place dpath1/fx_dp1_swarm_place.inc
 b141 fn_141_3AC fx_dp1b_init dpath1/fx_dp1b_init.inc
 b141 fn_141_2168 fx_dp1b_step dpath1/fx_dp1b_step.inc
 b141 fn_141_23D8 fx_dp1b_place dpath1/fx_dp1b_place.inc
+b150 fn_146_984 fx_dp1b_init_p1 dpath1/fx_dp1b_init_p1.inc
+b150 fn_146_3CC fx_grid_init_p8 grid150/fx_grid_init_p8.inc

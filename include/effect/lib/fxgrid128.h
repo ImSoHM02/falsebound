@@ -77,4 +77,62 @@ static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128S
 static void fx_grid24_place_r2(FxGridTop* top, struct FxGridWork_fxgrid24placer2* w, struct FxGridScratch_fxgrid24placer2* s);
 static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid128Scratch* s);
 
+
+/*
+ * The work area of b150's grid effect (src/effect/lib/grid150): the b012 family's 24 x 16 grid with 64 motes
+ * (FxGridInitWork) behind a longer header: two attachment points of the first target at 0x3C and everything from
+ * the flags on sits 0x18 bytes higher, and from the pattern mode on 0x1C (one more word at 0x64). 0x1420 bytes.
+ */
+typedef struct FxGB150Work {
+    /* 0x000 */ GameTexBuf* tex0;
+    /* 0x004 */ GameTexBuf* tex1;
+    /* 0x008 */ GameTexBuf* tex2;
+    /* 0x00C */ u8 pad0c[0x24 - 0xC];
+    /* 0x024 */ Vec dir;
+    /* 0x030 */ Vec src;
+    /* 0x03C */ Vec bpos[2];          /* attachment points 1 and 2 of the first target, every frame */
+    /* 0x054 */ s32 flags;
+    /* 0x058 */ s32 frame;
+    /* 0x05C */ s32 mode;
+    /* 0x060 */ s32 stage;
+    /* 0x064 */ s32 w64;
+    /* 0x068 */ s32 w4c;
+    /* 0x06C */ s32 n;
+    /* 0x070 */ Vec a[64];
+    /* 0x370 */ Vec b[64];
+    /* 0x670 */ s32 prog[64];
+    /* 0x770 */ s32 mote_rate;
+    /* 0x774 */ f32 f758;
+    /* 0x778 */ f32 f75c;
+    /* 0x77C */ f32 f760;
+    /* 0x780 */ s16 h764;
+    /* 0x782 */ s16 h766;
+    /* 0x784 */ s16 h768;
+    /* 0x786 */ s16 h76a;
+    /* 0x788 */ s16 h76c;
+    /* 0x78A */ s16 h76e;
+    /* 0x78C */ u8 c770;
+    /* 0x78D */ u8 c771;
+    /* 0x78E */ u8 c772;
+    /* 0x78F */ u8 c773;
+    /* 0x790 */ u8 c774;
+    /* 0x791 */ u8 c775;
+    /* 0x792 */ u8 c776;
+    /* 0x793 */ u8 c777;
+    /* 0x794 */ f32 f778;
+    /* 0x798 */ s32 start[24];
+    /* 0x7F8 */ s32 row_rate;
+    /* 0x7FC */ f32 f7e0;
+    /* 0x800 */ f32 f7e4;
+    /* 0x804 */ f32 f7e8;
+    /* 0x808 */ f32 f7ec;
+    /* 0x80C */ u8 c7f0[4];
+    /* 0x810 */ s32 lap[24][16];
+    /* 0xE10 */ s32 cell[24][16];
+    /* 0x1410 */ s32 grid_rate;
+    /* 0x1414 */ f32 f13f8;
+    /* 0x1418 */ f32 f13fc;
+    /* 0x141C */ u8 c1400[4];
+} FxGB150Work;
+
 #endif /* EFFECT_LIB_FXGRID128_H */
