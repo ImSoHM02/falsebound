@@ -38,18 +38,20 @@ typedef struct FxRings3Scratch {
 
 static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
 {
-    s32 i;
+    s32 a1;
     s32 j = 7;
-    s32 a = 0;
-    s32 t;
-    s32 ph;
-    s32 ang;
-    f32 amp;
-    f32 base;
-    f32 amp2;
-    f32 base2;
     f32 y;
+    s32 ang;
+    s32 t;
+    s32 over;
     f64 cs;
+    f32 base;
+    s32 ph;
+    s32 a = 0;
+    f32 amp2;
+    f32 amp;
+    f32 base2;
+    s32 i;
 
     for (i = 0; i < 16; i++) {
         t = w->prog[i];
@@ -58,8 +60,9 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             t = 0;
             w->org[i] = s->org;
         } else if (t > 0x4000) {
-            w->prog[i] = t - 0x4000;
+            over = t;
             t = 0x4000;
+            w->prog[i] = over - 0x4000;
             w->org[i] = s->org;
         }
         {
@@ -67,8 +70,9 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             base = w->cfg[0].base;
             amp2 = w->cfg[0].amp2;
             base2 = w->cfg[0].base2;
+            a1 = ph * 0x7358 + (j + 7) * 0x5865;
             ang = ph * 0x4358 + (j + 7) * 0x6635;
-            base = base + (f32)__fabs(amp * fn_800A99F4(ph * 0x7358 + (j + 7) * 0x5865));
+            base = base + (f32)__fabs(amp * fn_800A99F4(a1));
             fn_800A99F4(ang);
             y = base * fn_800A99F4(ang + 0x4000);
             s->out[0].pos[i].x = base * fn_800A99F4(ang);
@@ -88,8 +92,9 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             base = w->cfg[1].base;
             amp2 = w->cfg[1].amp2;
             base2 = w->cfg[1].base2;
+            a1 = ph * 0x9358 + (j + 7) * 0x6865;
             ang = ph * 0x6358 + (j + 7) * 0x4635;
-            base = base + (f32)__fabs(amp * fn_800A99F4(ph * 0x9358 + (j + 7) * 0x6865));
+            base = base + (f32)__fabs(amp * fn_800A99F4(a1));
             fn_800A99F4(ang);
             y = base * fn_800A99F4(ang + 0x4000);
             s->out[1].pos[i].x = base * fn_800A99F4(ang);
@@ -109,8 +114,9 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             base = w->cfg[2].base;
             amp2 = w->cfg[2].amp2;
             base2 = w->cfg[2].base2;
+            a1 = ph * 0x7358 + (j + 7) * 0x6865;
             ang = ph * 0x9358 + (j + 7) * 0x4635;
-            base = base + (f32)__fabs(amp * fn_800A99F4(ph * 0x7358 + (j + 7) * 0x6865));
+            base = base + (f32)__fabs(amp * fn_800A99F4(a1));
             fn_800A99F4(ang);
             y = base * fn_800A99F4(ang + 0x4000);
             s->out[2].pos[i].x = base * fn_800A99F4(ang);
