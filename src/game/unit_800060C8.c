@@ -7008,7 +7008,7 @@ void fn_80013614(void)
 
 /* The portraits of the status window: the three monsters of a unit (with HP gauges) or the facilities of a base
  * (with build timers), the frames around them, the outline of the selected monster, and the monsters' levels. */
-void fn_80012AF4(int alpha)
+void fn_80012AF4(u8 alpha)
 {
     MapScene* g = &g_map;
     GXColor c = { 0x80, 0x80, 0x80, 0x80 };
@@ -7193,7 +7193,7 @@ void fn_80012AF4(int alpha)
 
 /* The base status window (the base selected in the selection panel): its name, the empty garrison cells,
  * the garrisoned units, and the comment text, each part appearing as stat_prog grows. */
-void fn_8001236C(int alpha)
+void fn_8001236C(u8 alpha)
 {
     MapScene* g = &g_map;
     GXColor d = { 0x80, 0x80, 0x80, 0x80 };
@@ -7321,7 +7321,7 @@ void fn_8001236C(int alpha)
 
 /* The marshal status window: name, move kind, level and experience, the three point bars (battle, life, action,
  * ten pips each) and the affinity icon and ability, each row appearing as stat_prog grows. */
-void fn_80011988(int alpha)
+void fn_80011988(u8 alpha)
 {
     MapScene* g = &g_map;
     GXColor d = { 0x80, 0x80, 0x80, 0 };
@@ -7416,7 +7416,7 @@ void fn_80011988(int alpha)
 
 /* The monster status window: the move kind, name, the ability / battle arts / item page selected by stat_side,
  * and the numbers (level, experience, HP, attack, defence, energy, rating) with the affinity icon. */
-void fn_80010B28(int alpha)
+void fn_80010B28(u8 alpha)
 {
     MapScene* g = &g_map;
     GXColor d = { 0x80, 0x80, 0x80, 0 };
