@@ -68,9 +68,9 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
         if (w->prog[i] > 0) {
             for (k = 0; k < 10; k++) {
                 if (w->blend == 2) {
-                    r = (w->cr * s->alpha[i][k]) / w->amax;
-                    g = (w->cg * s->alpha[i][k]) / w->amax;
-                    bl = (w->cb * s->alpha[i][k]) / w->amax;
+                    r = FX_DIV(w->cr * s->alpha[i][k], w->amax);
+                    g = FX_DIV(w->cg * s->alpha[i][k], w->amax);
+                    bl = FX_DIV(w->cb * s->alpha[i][k], w->amax);
                 } else {
                     r = w->cr;
                     g = w->cg;
