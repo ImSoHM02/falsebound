@@ -9,7 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/dpath1/fx_dp1b_init.inc" /* @text 0x3AC */
 #include "effect/lib/dpath1/fx_dp1_init.inc" /* @text 0x71C */
 #include "effect/lib/dpath1/fx_dp1_step.inc" /* @text 0xD1C */
 #include "effect/lib/dpath1/fx_dp1_place_a.inc" /* @text 0x108C */
@@ -18,6 +17,7 @@
 #include "effect/lib/orb/fx_orbs256_draw_n3.inc" /* @text 0x1918 */
 #include "effect/lib/dpath1/fx_dp1_swarm_place.inc" /* @text 0x1CC0 */
 #include "effect/lib/orb/fx_orbs_draw_a_r4.inc" /* @text 0x1E64 */
+#include "effect/lib/dpath1/fx_dp1b_init_dead.inc"
 #include "effect/lib/dpath1/fx_dp1b_step.inc" /* @text 0x2168 */
 #include "effect/lib/dpath1/fx_dp1b_place.inc" /* @text 0x23D8 */
 #include "effect/lib/orb/fx_orbs256_draw_r1.inc" /* @text 0x25C4 */
@@ -25,6 +25,9 @@
 #include "effect/lib/orb/fx_orbs_draw_a_r3.inc" /* @text 0x2B08 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+
+/* The module's init of the second state is defined after _unresolved (no new literal). */
+static s32 fx_dp1b_init(FxWaveCtl* ctl, s32 unused, FxDP1bWork* w);
 
 /*
  * The effect function of b141: the controller with the two end points, the single-stream double path's work area
@@ -118,3 +121,5 @@ s32 _unresolved(FxB141Work* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/dpath1/fx_dp1b_init.inc" /* @text 0x3AC */
