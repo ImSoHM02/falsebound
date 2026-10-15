@@ -6,11 +6,10 @@
 static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScratch* s)
 {
     FxQuadCP q;
-    GfxPrim dead;
     FxLineOut out;
     f32 depth[9]; /* the projection loop fills 8; depth[8] is read uninitialised for the last segment (as in the original) */
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 dp[2];
-    FxProjSlot24 vpx;
     Vec pa;
     Vec pb;
     f32 wl;
@@ -19,13 +18,13 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
     GfxOT* ot;
 
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
@@ -35,7 +34,7 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
-        fn_800A2768(&s->pt[i], host->view, &vpx.pos, &depth[i]);
+        fn_800A2768(&s->pt[i], host->view, &dead.pos, &depth[i]);
     }
     for (i = 0; i < 8; i++) {
         wl = w->ke0;

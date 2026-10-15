@@ -134,6 +134,19 @@ typedef struct FxProjSlot {
 } FxProjSlot;
 
 /*
+ * The one-vertex "dead" prim of the draw bodies (tag 0x28: header, colour, position, uv; vertex program 0x9B). The body
+ * sets up its header, hands it to fn_8009FAD4 and never draws it; the funnel draws project their points into its vertex
+ * position. That is where the FxProjSlot pattern comes from: the "pre" float is this vertex's colour, the "post" floats
+ * its uv, and the 0x10-byte header sits right below (2026-10-16, fx_fnhelix_draw and fx_fnline_draw).
+ */
+typedef struct FxPrim1 {
+    GfxPrim hdr;
+    GXColor color;
+    Vec pos;
+    GfxUV uv;
+} FxPrim1; /* size 0x28 */
+
+/*
  * Pool entry of the billboard sprite effects (0x28 bytes). `life` counts down to 0 (free), after
  * `delay` frames of waiting; `tint` and `alpha` are added to the per-type colour.
  */
