@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_fn_init1_p4.inc" /* @text 0x1550 */
+#include "effect/lib/funnel/fx_fn_init1.inc" /* the library's default start state: not called (its literals start the pool) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1970 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1B0C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1DA0 */
@@ -54,10 +54,13 @@
 #define FNU_INIT2 fx_fn_init2_p4
 #define FNU_INIT2B fx_fn_init2d
 
+struct FxFnInit1Work;
 struct FxFnInit2Work;
+static s32 fx_fn_init1_p4(FxWaveCtl* ctl, s32 unused1, struct FxFnInit1Work* w);
 static s32 fx_fn_init2_p4(void* unused0, s32 unused1, struct FxFnInit2Work* w);
 static s32 fx_fn_init2d(void* unused0, s32 unused1, struct FxFnInit2Work* w);
 
 #include "effect/lib/funnel/fn_unresolved.inc"
 #include "effect/lib/funnel/fx_fn_init2_p4.inc" /* @text 0x440 */
 #include "effect/lib/funnel/fx_fn_init2d.inc" /* @text 0xD20 */
+#include "effect/lib/funnel/fx_fn_init1_p4.inc" /* @text 0x1550 */
