@@ -61,9 +61,9 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
         w->ctl.ry = 0;
         w->ctl.rz = 0;
         fx_set_target_joints(FNU_SND, 1);
-        ret = FNU_INIT1(&w->ctl, cmd, (FxFnInit1Work*)t1);
+        ret = FNU_INIT1(&w->ctl, cmd, (struct FxFnInit1Work*)t1);
         if (ret == 0) {
-            return FNU_INIT2(&w->ctl, cmd, (FxFnInit2Work*)t2);
+            return FNU_INIT2(&w->ctl, cmd, (struct FxFnInit2Work*)t2);
         }
         return ret;
     }
@@ -100,7 +100,7 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
         t1->stage = 4;
     }
     if (w->ctl.frame >= FNU_T4 && t2->stage < 2) {
-        FNU_INIT2B(&w->ctl, cmd, (FxFnInit2Work*)t2);
+        FNU_INIT2B(&w->ctl, cmd, (struct FxFnInit2Work*)t2);
         t2->stage = 2;
     }
     if (w->ctl.frame >= FNU_T5 && t1->stage < 0xFFFD) {

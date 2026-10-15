@@ -9,8 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_fn_init2.inc" /* @text 0x440 */
-#include "effect/lib/funnel/fx_fn_init2b.inc" /* @text 0xCF4 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1508 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x16A4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1938 */
@@ -20,6 +18,7 @@
 #include "effect/lib/funnel/fx_funnel_rings2.inc" /* @text 0x2C14 */
 #include "effect/lib/funnel/fx_rings2_draw.inc" /* @text 0x2E40 */
 #include "effect/lib/funnel/fx_funnel_mesh.inc" /* @text 0x325C */
+#include "effect/lib/funnel/fx_fn_dead_b.inc"
 #include "effect/lib/funnel/fx_fnband_draw.inc" /* @text 0x3428 */
 #include "effect/lib/funnel/fx_funnel_line.inc" /* @text 0x39D4 */
 #include "effect/lib/funnel/fx_fnline_draw.inc" /* @text 0x3C2C */
@@ -40,4 +39,10 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x410) */
 
+struct FxFnInit2Work;
+static s32 fx_fn_init2(void* unused0, s32 unused1, struct FxFnInit2Work* w);
+static s32 fx_fn_init2b(void* unused0, s32 unused1, struct FxFnInit2Work* w);
+
 #include "effect/lib/funnel/fn_unresolved.inc"
+#include "effect/lib/funnel/fx_fn_init2.inc" /* @text 0x440 */
+#include "effect/lib/funnel/fx_fn_init2b.inc" /* @text 0xCF4 */
