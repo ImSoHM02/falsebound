@@ -24,3 +24,5 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x368) */
+
+#include "effect/lib/scr9/scr9_unresolved.inc"
