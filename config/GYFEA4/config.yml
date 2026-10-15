@@ -969,10 +969,12 @@ modules:
   hash: 29373d1b536aa0e08d72755e5492501ba4c71db0
   symbols: config/GYFEA4/z276/symbols.txt
   splits: config/GYFEA4/z276/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/z278.rel
   hash: 56ce3c71c4af42a18964be0ff5cf26c4d0aa0ff5
   symbols: config/GYFEA4/z278/symbols.txt
   splits: config/GYFEA4/z278/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/z298.rel
   hash: b98149601b5f38dc843fd67d90e5bea38e2542ce
   symbols: config/GYFEA4/z298/symbols.txt

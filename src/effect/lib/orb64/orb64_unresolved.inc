@@ -7,6 +7,11 @@
  */
 s32 _unresolved(void* arg, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "Swirl family pool and polishing"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxOrb64Work* w = (FxOrb64Work*)(ctl + 1);
     FxOrb64Tex* tex = (FxOrb64Tex*)(w + 1);

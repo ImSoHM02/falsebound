@@ -1884,9 +1884,8 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count);
 /* loop */
 static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count);
 
-/* init */
-static s32 fx_collect_targets(FxTargets* w);
-static s32 fx_collect_targets_v(void* arg);
+/* init: the fx_collect_targets* bodies are defined before their callers (no prototypes here, so a linked module can
+ * place them in .init; docs/effect-lib.md, "Entry points in .init"). */
 
 /* funnel */
 static void fx_funnel_mesh(void* unused, FxFnWork* w, FxFnScratch* s);
@@ -1906,7 +1905,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count);
 /* misc */
 static void fx_wave_pair(void* unused, FxWavePairWork* w, FxWavePairScratch* s);
 static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
-static s32 fx_init_tex23(void* unused, s32 unused2, FxTexInit* s);
+/* fx_init_tex23 is declared by its callers (z276/z278 declare it after their .init pragma). */
 
 /* spline */
 static s32 fx_spline3(FxSpline* sp);

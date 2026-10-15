@@ -6,13 +6,14 @@
  * arguments published by fn_800A8684 / fn_800A86A4) and tells each of them
  * to use the joint set 0 (fn_80095844 with value 1). Returns 0.
  */
-static s32 fx_collect_targets_r1(FxTargets* w)
+static s32 fx_collect_targets_r1(void* arg)
 {
+    FxTargets* w = (FxTargets*)arg;
     s32 mask_a;
     s32 mask_b;
     s32 side;
     s32 mon;
-    s32* q;
+    s32 i;
     s32 j;
 
     w->finished = 0;
@@ -27,25 +28,20 @@ static s32 fx_collect_targets_r1(FxTargets* w)
     w->v224[2] = 0;
     mask_a = fn_800A8684();
     mask_b = fn_800A86A4();
-    q = (s32*)w;
+    i = 0;
     while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
-        *++q = fn_800AE52C(side, mon);
+        w->a[i] = fn_800AE52C(side, mon);
+        i++;
     }
-    q = (s32*)w;
     j = 0;
     while (fn_800AE47C(&mask_b, &side, &mon) != 0) {
-        q[7] = fn_800AE52C(side, mon);
-        q++;
+        w->b[j] = fn_800AE52C(side, mon);
         j++;
     }
     w->nb = j;
     fn_80095844(w->a[0], 0, 0x5C);
-    q = (s32*)w;
-    j = 0;
-    while (j < w->nb) {
-        fn_80095844(q[7], 0, 1);
-        q++;
-        j++;
+    for (j = 0; j < w->nb; j++) {
+        fn_80095844(w->b[j], 0, 1);
     }
     return 0;
 }
