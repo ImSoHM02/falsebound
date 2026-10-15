@@ -21,7 +21,7 @@
 #include "effect/lib/swirl/fx_swirl_c_draw_r1.inc" /* @text 0x2FA0 */
 #include "effect/lib/swirl/fx_swirl_a_place_r1.inc" /* @text 0x339C */
 /* @text 0x3534 fn_120_3534 (size 0x3E0) */
-/* @text 0xA80 fx_swirl2_init_p1 (size 0x290) */
+#include "effect/lib/swirl/fx_swirl2_init_p1.inc" /* @text 0xA80 */
 /* @text 0x3914 fx_swirl2_update (size 0x190) */
 #include "effect/lib/swirl/fx_swirl2_place.inc" /* @text 0x3AA4 */
 #include "effect/lib/swirl/fx_swirl2_draw.inc" /* @text 0x3C98 */
