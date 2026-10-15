@@ -39,7 +39,7 @@ static void fx_motes128n_place(FxGridTop* host, FxGrid128Work* w, FxGrid128Scrat
         s->pts[i].x = (d.x * (f32)q) / 12288.0f;
         s->pts[i].y = (d.y * (f32)q) / 12288.0f;
         s->pts[i].z = (d.z * (f32)q) / 12288.0f;
-        s->size[i] = w->kC + (((f32)q * (rb + (f32)__fabs(half * fn_800A99F4(i * 0x7500)))) / 12288.0f);
+        s->size[i] = w->kC + (((f32)q * (rb + (f32)fx_fabs(half * fn_800A99F4(i * 0x7500)))) / 12288.0f);
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         if (q < 0x3000) {
             s->alpha1[i] = w->amax1;

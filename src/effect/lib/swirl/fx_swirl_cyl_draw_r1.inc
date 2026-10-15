@@ -7,14 +7,13 @@
  */
 typedef struct FxSwirlWork_fxswirlcyldrawr1 {
     /* 0x000 */ GameTexBuf* tex0;
-    /* 0x004 */ u8 pad4[0xC];
-    /* 0x010 */ s32 k20;
-    /* 0x014 */ u8 pad14[0x24];
+    /* 0x004 */ u8 pad4[0x1C];
+    /* 0x020 */ s32 k20;
+    /* 0x024 */ u8 pad24[0x14];
     /* 0x038 */ f32 zmax;
     /* 0x03C */ f32 zoff;
-    /* 0x040 */ u8 pad40[0x4];
-    /* 0x044 */ s32 phase;
-    /* 0x048 */ u8 pad48[0x18];
+    /* 0x040 */ s32 phase;
+    /* 0x044 */ u8 pad44[0x1C];
     /* 0x060 */ s16 su;
     /* 0x062 */ s16 sv;
     /* 0x064 */ s16 tw;

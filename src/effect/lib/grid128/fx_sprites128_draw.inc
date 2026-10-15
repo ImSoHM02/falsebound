@@ -48,7 +48,7 @@ static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128S
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FA6C(&q.hdr, 2);
     fn_8009F914(&q2.hdr, w->tex[2], 0);
     q2.v[0].uv.u = 0.0f;
     q2.v[0].uv.v = 0.0f;

@@ -19,7 +19,8 @@ typedef struct FxShells2Work_fxshells2placer2 {
     /* 0x184 */ u8 pad184[0xC];
     /* 0x190 */ f32 kr[2];
     /* 0x198 */ u8 pad198[0x1B4 - 0x198];
-    /* 0x1B4 */ s32 amax;
+    /* 0x1B4 */ u8 amax;           /* read as a byte by the original */
+    /* 0x1B5 */ u8 amax_pad[3];
 } FxShells2Work_fxshells2placer2;
 
 typedef struct FxShells2Scratch_fxshells2placer2 {

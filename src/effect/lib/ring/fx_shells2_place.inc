@@ -22,7 +22,8 @@ typedef struct FxShells2Work {
     /* 0x144 */ u8 pad144[0x150 - 0x144];
     /* 0x150 */ f32 kr[2];
     /* 0x158 */ u8 pad158[0x174 - 0x158];
-    /* 0x174 */ s32 amax;
+    /* 0x174 */ u8 amax;           /* read as a byte by the original */
+    /* 0x175 */ u8 amax_pad[3];
 } FxShells2Work;
 
 typedef struct FxShells2Scratch {
@@ -34,19 +35,19 @@ typedef struct FxShells2Scratch {
 
 static void fx_shells2_place(void* unused, FxShells2Work* w, FxShells2Scratch* s)
 {
-    s32 n = 2;
     s32 base = w->seed * w->frame;
-    s32 g;
-    s32 k;
     s32 q;
     s32 c1;
     s32 c2;
+    s32 n = 2;
+    s32 g;
     s32 t1;
     s32 t2;
+    s32 k;
     f32 kr;
-    f32 rad;
     f32 f;
     f32 h;
+    f32 rad;
 
     if (w->k60 + 1 < w->k64) {
         n = 1;
@@ -60,7 +61,7 @@ static void fx_shells2_place(void* unused, FxShells2Work* w, FxShells2Scratch* s
         }
         kr = w->kr[g];
         if (w->frame % 2 != 0) {
-            kr *= 1.05f;
+            kr = 1.05f * kr;
         }
         if (g == 0) {
             s->org[g] = w->start0;

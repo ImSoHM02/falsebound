@@ -43,9 +43,9 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     f32 len;
     GfxOT* ot;
     s32 done;
-    s32 fin;
     s32 cnt;
     s32 i;
+    s32 fin;
 
     ot = fn_800A1998();
     done = 0;
@@ -153,25 +153,15 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     }
     fin = 0;
     if (w->stage >= 1) {
-        for (i = 0; i < 4; i++) {
-            w->prog8[i * 2] += w->rate8;
-            if (w->prog8[i * 2] >= 0x4000) {
+        for (i = 0; i < 8; i++) {
+            w->prog8[i] += w->rate8;
+            if (w->prog8[i] >= 0x4000) {
                 if (w->stage < 3) {
-                    w->prog8[i * 2] -= 0x4000;
-                    w->org8[i * 2] = ctl->src;
+                    w->prog8[i] -= 0x4000;
+                    w->org8[i] = ctl->src;
                 } else {
                     fin++;
-                    w->prog8[i * 2] = 0x4000;
-                }
-            }
-            w->prog8[i * 2 + 1] += w->rate8;
-            if (w->prog8[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 3) {
-                    w->prog8[i * 2 + 1] -= 0x4000;
-                    w->org8[i * 2 + 1] = ctl->src;
-                } else {
-                    fin++;
-                    w->prog8[i * 2 + 1] = 0x4000;
+                    w->prog8[i] = 0x4000;
                 }
             }
         }
@@ -198,10 +188,10 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
             ctl->running = 1;
         }
         for (i = 0; i < 128; i++) {
-            if (w->stage >= 0xFFFF && w->prog128[i] < 0) {
+            if (0xFFFF <= w->stage && w->prog128[i] < 0) {
                 w->prog128[i] = 0x4000;
             } else {
-                w->prog128[i] = w->rate_a + (w->rate_b * w->frame + w->prog128[i]);
+                w->prog128[i] += w->rate_b * w->frame + w->rate_a;
             }
             if (w->prog128[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {

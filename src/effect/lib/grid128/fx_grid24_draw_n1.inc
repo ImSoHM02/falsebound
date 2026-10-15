@@ -50,20 +50,20 @@ static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FA6C(&q.hdr, 2);
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 24; i++) {
         if (w->row_prog[i] > 0) {
+            acc = i * 0x6580;
+            a = acc + (i % 5) * 0x6983;
             ca = s->row_alpha[i];
+            cr = FX_DIV(w->row_color[0] * ca, w->row_amax);
             cg = FX_DIV(w->row_color[1] * ca, w->row_amax);
             cb = FX_DIV(w->row_color[2] * ca, w->row_amax);
-            cr = FX_DIV(w->row_color[0] * ca, w->row_amax);
             q.color.r = cr;
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            acc = i * 0x6580;
-            a = acc + (i % 5) * 0x6983;
             fn_800A2768(&s->row_pos[i], view3d->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = s->row_y[i];
@@ -85,14 +85,13 @@ static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid
         }
     }
     for (i = 0; i < 24; i++) {
-        acc = i * 0x6580;
-        a = acc + (i % 5) * 0x6983;
         for (j = 0; j < 16; j++) {
             if (w->prog_b[i][j] > 0 && w->prog_b[i][j] < 0x4000) {
+                a = i * 0x6580 + (i % 5) * 0x6983;
                 ca = s->alpha[i][j];
+                cr = FX_DIV(w->g_color[0] * ca, w->g_amax);
                 cg = FX_DIV(w->g_color[1] * ca, w->g_amax);
                 cb = FX_DIV(w->g_color[2] * ca, w->g_amax);
-                cr = FX_DIV(w->g_color[0] * ca, w->g_amax);
                 q.color.r = cr;
                 q.color.g = cg;
                 q.color.b = cb;

@@ -29,11 +29,6 @@ static void fx_motes256_step(FxWaveCtl* ctl, s32 unused, FxMotes256bWork* w)
     Vec a;
     Vec b2;
     Vec a2;
-    Vec rot;
-    Mtx m1;
-    Mtx m2;
-    Mtx m3;
-    Mtx m4;
     s32 i;
     s32 fin;
 
@@ -50,33 +45,14 @@ static void fx_motes256_step(FxWaveCtl* ctl, s32 unused, FxMotes256bWork* w)
         b2 = ctl->v14c;
         fx_motes256_aim(ctl, &a2, &b2);
     }
-    if (ctl->flags & 1) {
-        PSMTXCopy(ctl->base, m1);
-        if (ctl->flags & 2) {
-            fn_800A2A30(m1, &ctl->scale);
-        }
-        fn_800A2894(m1, &ctl->pos);
-        PSMTXConcat(ctl->view, m1, ctl->full);
-        if (ctl->flags & 4) {
-            MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-            PSMTXConcat(ctl->full, m2, ctl->full);
-        }
-    } else {
-        PSMTXCopy(ctl->view, m3);
-        rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
-        rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
-        rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
-        PSMTXConcat(m3, m4, ctl->full);
-    }
-    ctl->flags = 0;
+    fx_beam_mtx(ctl);
     fx_motes256b_place((FxMotes256bHost*)ctl, w, &sc);
     fx_part_draw_r1((struct FxWaveHost230_fxpartdrawr1*)ctl, (struct FxPartWork_fxpartdrawr1*)w, (FxPartScratch*)&sc);
     for (i = 0; i < 256; i++) {
-        if (w->mode >= 0xFFFF && w->prog[i] < 0) {
+        if (0xFFFF <= w->mode && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
         } else {
-            w->prog[i] = w->k1220 + (w->k1218 * w->k1224 + w->prog[i]);
+            w->prog[i] += w->k1218 * w->k1224 + w->k1220;
         }
         if (w->prog[i] > 0x4000) {
             w->start[i] = ctl->src;

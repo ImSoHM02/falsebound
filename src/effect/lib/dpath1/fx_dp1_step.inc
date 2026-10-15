@@ -65,7 +65,7 @@ static void fx_dp1_step(FxGridTop* top, s32 unused, FxDP1Work* w)
             if (flag != 0 && w->prog_b[i] < 0) {
                 w->prog_b[i] = 0x4000;
             } else {
-                w->prog_b[i] = w->rate_b + (w->step_b * w->frame + w->prog_b[i]);
+                w->prog_b[i] += w->step_b * w->frame + w->rate_b;
             }
             if (w->prog_b[i] >= 0x4000) {
                 if (flag == 0) {
@@ -86,7 +86,7 @@ static void fx_dp1_step(FxGridTop* top, s32 unused, FxDP1Work* w)
             if (flag != 0 && w->prog_c[i] < 0) {
                 w->prog_c[i] = 0x4000;
             } else {
-                w->prog_c[i] = w->rate_c + (w->step_c * w->frame + w->prog_c[i]);
+                w->prog_c[i] += w->step_c * w->frame + w->rate_c;
             }
             if (w->prog_c[i] > 0x4000) {
                 if (flag == 0) {

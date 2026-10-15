@@ -26,28 +26,27 @@ typedef struct FxSparks128Scratch_fxsparks128drawr2 {
 
 static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks128drawr2* w, FxSparks128Scratch_fxsparks128drawr2* s)
 {
-    FxQuad1C q;
-    GfxPrim dead;
-    f32 zr;
-    Vec c;
-    FxProjSlot tmpx;
-    f32 sn;
-    f32 sz;
-    f32 cs;
-    s32 base;
-    s32 i;
-    s32 t;
     GfxOT* ot;
+    FxQuad1C q;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
+    FxPrim1 dead; /* the projected points go into its vertex */
+    Vec c;
+    f32 zr;
+    s32 i;
+    s32 base;
+    s32 t;
+    f32 sn;
+    f32 cs;
+    f32 sz;
 
     ot = fn_800A1998();
     base = w->spin * w->frame;
     q.hdr.flags = 0x806;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
@@ -63,13 +62,13 @@ static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks12
     q.v[3].uv.v = 1.0f;
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             t = (i * 0x1850 + (i % 3) * 0x850) + base;
@@ -81,9 +80,9 @@ static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks12
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
+            fn_800A2768(&s->pts[i], host->view, &dead.pos, &zr);
             sz = s->size[i];
-            c = tmpx.pos;
+            c = dead.pos;
             sn = sz * fn_800A99F4(t - 0x2000);
             cs = sz * fn_800A99F4(t + 0x2000);
             q.v[0].pos = c;

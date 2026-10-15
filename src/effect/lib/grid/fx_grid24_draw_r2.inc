@@ -78,6 +78,8 @@ static void fx_grid24_draw_r2(FxOrbView* view3d, FxGridWork_fxgrid24drawr2* w, F
     fn_8009FB34(&q.hdr, 0x40000);
     for (i = 0; i < 24; i++) {
         if (w->row_prog[i] > 0) {
+            acc = i * 0x6580;
+            a = acc + (i % 5) * 0x6983;
             cr = w->row_color[0];
             cg = w->row_color[1];
             cb = w->row_color[2];
@@ -86,8 +88,6 @@ static void fx_grid24_draw_r2(FxOrbView* view3d, FxGridWork_fxgrid24drawr2* w, F
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            acc = i * 0x6580;
-            a = acc + (i % 5) * 0x6983;
             fn_800A2768(&s->row_pos[i], view3d->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = s->row_y[i];
@@ -109,10 +109,9 @@ static void fx_grid24_draw_r2(FxOrbView* view3d, FxGridWork_fxgrid24drawr2* w, F
         }
     }
     for (i = 0; i < 24; i++) {
-        acc = i * 0x6580;
-        a = acc + (i % 5) * 0x6983;
         for (j = 0; j < 16; j++) {
             if (w->prog_b[i][j] > 0 && w->prog_b[i][j] < 0x4000) {
+                a = i * 0x6580 + (i % 5) * 0x6983;
                 cr = w->g_color[0];
                 cg = w->g_color[1];
                 cb = w->g_color[2];

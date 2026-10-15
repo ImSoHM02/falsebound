@@ -13,7 +13,6 @@ static void fx_dp1_swarm_place(void* unused, FxDP1Work* w, FxDPathScratch* s)
     f32 y;
     f32 x;
     f32 f1;
-    f32 f2;
 
     a1 = 0x5863;
     a2 = 0x2356;
@@ -29,10 +28,10 @@ static void fx_dp1_swarm_place(void* unused, FxDP1Work* w, FxDPathScratch* s)
         r = w->c0 * fn_800A99F4(p);
         y = r * fn_800A99F4(a1 + 0x4000);
         x = r * fn_800A99F4(a1);
-        f2 = w->c3;
-        f1 = f2 * fn_800A99F4(a3);
-        r = w->c2 + f1;
-        s->size2[i] = w->c1 + fn_800A99F4(p) * r;
+        r = w->c2 + w->c3 * fn_800A99F4(a3);
+        f1 = fn_800A99F4(p);
+        f1 = f1 * r;
+        s->size2[i] = w->c1 + f1;
         s->pts2[i].x = x * fn_800A99F4(a2);
         s->pts2[i].y = y;
         s->pts2[i].z = x * fn_800A99F4(a2 + 0x4000);
@@ -42,8 +41,8 @@ static void fx_dp1_swarm_place(void* unused, FxDP1Work* w, FxDPathScratch* s)
         } else {
             s->alpha2[i] = (w->col_c[3] * (0x4000 - p)) / 8192;
         }
+        a3 += 0x5853;
         a1 += 0x2358;
         a2 += 0x5358;
-        a3 += 0x5853;
     }
 }

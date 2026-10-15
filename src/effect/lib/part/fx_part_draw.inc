@@ -5,10 +5,10 @@
  */
 static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
 {
-    FxQuad1C q;
-    GfxPrim dead;
     GfxOT* ot;
-    FxProjSlot vpx;
+    FxQuad1C q;
+    FxPrim1 dead; /* the projected points go into its vertex */
+    Vec vp2;
     f32 depth;
     f32 dx;
     f32 dy;
@@ -16,7 +16,10 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
     s32 i;
     s32 a;
     s32 spin;
-    s32 al;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = fn_800A1998();
     spin = w->spin * w->tick;
@@ -38,29 +41,33 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
     q.v[3].uv.v = 1.0f;
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
     for (i = 0; i < 256; i++) {
         if (s->live[i] != 0) {
-            al = w->alpha[i];
-            q.color.a = al;
-            q.color.b = FX_DIV(w->col[2] * al, w->amax);
-            q.color.g = FX_DIV(w->col[1] * al, w->amax);
-            q.color.r = FX_DIV(w->col[0] * al, w->amax);
-            a = (i % 3) * 0x850 + spin + i * 0x1850;
-            fn_800A2768(&s->pos[i], host->view, &vpx.pos, &depth);
+            a = (i * 0x1850 + (i % 3) * 0x850) + spin;
+            ca = w->alpha[i];
+            cr = FX_DIV(w->col[0] * ca, w->amax);
+            cg = FX_DIV(w->col[1] * ca, w->amax);
+            cb = FX_DIV(w->col[2] * ca, w->amax);
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
+            fn_800A2768(&s->pos[i], host->view, &dead.pos, &depth);
+            vp2 = dead.pos;
             sz = s->size[i];
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);
-            q.v[0].pos = vpx.pos;
-            q.v[1].pos = vpx.pos;
-            q.v[2].pos = vpx.pos;
-            q.v[3].pos = vpx.pos;
+            q.v[0].pos = vp2;
+            q.v[1].pos = vp2;
+            q.v[2].pos = vp2;
+            q.v[3].pos = vp2;
             q.v[0].pos.x += dx;
             q.v[0].pos.y += dy;
             q.v[1].pos.x -= dy;

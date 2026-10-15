@@ -12,8 +12,9 @@ static void fx_swirl_cyl_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch
     s32 off;
     s32 a;
     s32 q;
-    f32 span;
+    s32 p;
     f32 ra;
+    f32 span;
     f32 rb;
     f32 y;
 
@@ -25,13 +26,14 @@ static void fx_swirl_cyl_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch
     if (t < 0) {
         t = 0;
     }
+    p = (t << 14) / 16384;
     span = (s->k28 * (f32)t) / 16384.0f;
     for (j = 0; j <= 16; j++) {
-        q = (j * ((t << 14) / 16384)) / 16;
         y = s->k24 + span * (f32)j / 16.0f;
-        ang = (j * 0x18000) / 16 + off;
-        ra = w->cr + w->wob * fn_800A99F4(ang) + w->kx * (1.0f - fn_800A99F4(q + 0x4000));
-        rb = w->cr + 0.7f * w->wob * fn_800A99F4(ang + 0x4000) + w->kx * (1.0f - fn_800A99F4(q + 0x4000));
+        q = (j * p) / 16;
+        ang = j * 0x18000;
+        ra = w->cr + w->wob * fn_800A99F4(ang / 16 + off) + w->kx * (1.0f - fn_800A99F4(q + 0x4000));
+        rb = w->cr + 0.7f * w->wob * fn_800A99F4(ang / 16 + off + 0x4000) + w->kx * (1.0f - fn_800A99F4(q + 0x4000));
         for (k = 0; k <= 12; k++) {
             a = (k * 0x10000) / 12;
             s->cylA[j][k].x = ra * fn_800A99F4(a);

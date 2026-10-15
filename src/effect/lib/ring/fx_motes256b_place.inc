@@ -7,21 +7,19 @@
  */
 static void fx_motes256b_place(FxMotes256bHost* host, FxMotes256bWork* w, FxMotes256bScratch* s)
 {
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 i;
-    s32 q;
-    s32 lap;
-    s32 t2;
-    s32 t1;
-    s32 t3;
-    s32 r;
-    s32 base = w->k122C * w->k1218;
     f32 k38 = w->k1238;
     f32 k30 = w->k1230;
+    s32 r;
+    s32 lap;
+    f32 a;
     f32 k34 = w->k1234;
     f32 m = 0.2f * k38;
-    f32 a;
+    s32 i;
+    s32 base = w->k122C * w->k1218;
+    s32 t1;
+    s32 q;
+    s32 t2;
+    s32 t3;
     f32 b;
     f32 c;
     f32 d;
@@ -29,8 +27,8 @@ static void fx_motes256b_place(FxMotes256bHost* host, FxMotes256bWork* w, FxMote
 
     for (i = 0; i < 256; i++) {
         lap = w->lap[i];
-        t1 = c1 + (lap * 0x3586 + base);
-        t2 = c2 + lap * 0x1503;
+        t1 = i * 0x3850 + lap * 0x3586 + base;
+        t2 = i * 0xA235 + lap * 0x1503;
         if (w->prog[i] < 0) {
             w->start[i] = host->src;
         }
@@ -57,12 +55,9 @@ static void fx_motes256b_place(FxMotes256bHost* host, FxMotes256bWork* w, FxMote
         c = a * fn_800A99F4(t2);
         d = w->k123C * fn_800A99F4(r + 0x4000);
         e = w->k1240 * fn_800A99F4(t3);
-        a = m * fn_800A99F4(t1);
-        s->size[i] = k34 + k38 * fn_800A99F4(r) + a;
+        s->size[i] = k34 + k38 * fn_800A99F4(r) + m * fn_800A99F4(t1);
         s->pts[i].x = c * fn_800A99F4(t1);
         s->pts[i].y = b + e;
         s->pts[i].z = d + c * fn_800A99F4(t1 + 0x4000);
-        c2 += 0xA235;
-        c1 += 0x3850;
     }
 }

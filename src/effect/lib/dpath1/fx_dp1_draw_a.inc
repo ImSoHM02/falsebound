@@ -11,12 +11,16 @@ static void fx_dp1_draw_a(FxOrb64Ctl* ctl, FxDP1Work* w, FxDPathScratch* sc)
     GfxPrim p2;
     Vec vp2;
     f32 depth;
-    GfxOT* ot;
     s32 i;
+    GfxOT* ot;
     s32 a;
-    f32 sz;
     f32 su;
     f32 sv;
+    f32 sz;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = fn_800A1998();
     p2.flags = 0;
@@ -64,11 +68,15 @@ static void fx_dp1_draw_a(FxOrb64Ctl* ctl, FxDP1Work* w, FxDPathScratch* sc)
     fn_8009FB34(&q2.hdr, 0x40000);
     for (i = 0; i < 256; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            q.color.r = w->col[0];
-            q.color.g = w->col[1];
-            q.color.b = w->col[2];
-            q.color.a = sc->alpha[i];
             a = i * 0x6580 + (i % 5) * 0x6983;
+            cr = w->col[0];
+            cg = w->col[1];
+            cb = w->col[2];
+            ca = sc->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             fn_800A2768(&sc->pts[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size[i];

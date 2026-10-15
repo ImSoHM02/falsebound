@@ -7,11 +7,10 @@
  */
 static void fx_mb_place_r1(void* unused, FxMbWork_r1* w, void* s)
 {
-    f32 r1;
     f32 r0;
+    f32 r1;
     f32 ra;
     f32 rb;
-    f32 sc;
     s32 k;
     s32 ph;
     s32 ang;
@@ -32,12 +31,11 @@ static void fx_mb_place_r1(void* unused, FxMbWork_r1* w, void* s)
             w->ramp[k] = (w->fade * (c - (c * (k - 8)) / 8)) / 16384;
         }
     }
-    sc = 0.0625f;
     ph = tmpph;
 
     for (j = 0; j < 16; j++) {
-        ra = r0 * (f32)(j + 1) * sc;
-        rb = r1 * (f32)(j + 1) * sc;
+        ra = (r0 * (f32)(j + 1)) / 16.0f;
+        rb = (r1 * (f32)(j + 1)) / 16.0f;
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
             ang2 = (s32)((f32)ang + 16384.0f * fn_800A99F4(ph));

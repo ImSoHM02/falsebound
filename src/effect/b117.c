@@ -21,10 +21,24 @@
 #include "effect/lib/swirl/fx_swirl_c_draw_r1.inc" /* @text 0x2FA0 */
 #include "effect/lib/swirl/fx_swirl_a_place_r1.inc" /* @text 0x339C */
 #include "effect/lib/swirl/fx_swirl_a_draw_n1.inc" /* @text 0x3534 */
-#include "effect/lib/swirl/fx_swirl2_init_p1.inc" /* @text 0xA80 */
+/*
+ * The second swirl's library start state with rate 0x200 (b118 uses it): nothing in b117 calls it, the linker drops
+ * it, but its new literals (3.0, 128.0) sit here in the pool, before _unresolved's. b117's own start state (rate
+ * 0x300) is defined after fx_swirl_init_p4, in .init, where the retail code has it (0xA80) (docs/effect-lib.md,
+ * "Swirl modules linked").
+ */
+#include "effect/lib/swirl/fx_swirl2_init.inc"
 #include "effect/lib/swirl/fx_swirl2_update_r1.inc" /* @text 0x3914 */
 #include "effect/lib/swirl/fx_swirl2_place.inc" /* @text 0x3AA4 */
 #include "effect/lib/swirl/fx_swirl2_draw.inc" /* @text 0x3C98 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
@@ -33,15 +47,17 @@
  * controller with the two end points and the view matrices, then the swirl state (FxSwirl4Work) and the second state.
  * It is an image of nothing on disc: the module lays it out itself.
  */
-/* The module's own swirl init is defined after _unresolved (its new literals 3.5 and 0.8 end the pool). */
-static s32 fx_swirl_init_p4(FxWaveCtl* ctl, s32 unused, FxSwirl4Work* w);
-
 typedef struct B117Work {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxSwirl4Work sw;
     /* 0x5E0 */ FxSwirl2Work sw2;
 } B117Work;
+
+/* Defined after _unresolved, in .init with it (the own swirl init's new literals 3.5 and 0.8 end the pool): declared
+ * here, after the .init pragma, because a static function stays in the section of its first declaration. */
+static s32 fx_swirl_init_p4(FxWaveCtl* ctl, s32 unused, FxSwirl4Work* w);
+static s32 fx_swirl2_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w);
 
 s32 _unresolved(B117Work* w, s32 cmd)
 {
@@ -51,8 +67,8 @@ s32 _unresolved(B117Work* w, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     Vec pt[3];
-    Vec sum;
     Vec dir;
+    Vec sum;
     FxSwirl4Work* sv = &w->sw;
     FxSwirl2Work* sv2 = (FxSwirl2Work*)(sv + 1);
     s32 t0;
@@ -139,3 +155,4 @@ s32 _unresolved(B117Work* w, s32 cmd)
 }
 
 #include "effect/lib/swirl/fx_swirl_init_p4.inc" /* @text 0x46C */
+#include "effect/lib/swirl/fx_swirl2_init_p1.inc" /* @text 0xA80 */
