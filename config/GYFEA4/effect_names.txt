@@ -760,3 +760,4 @@ z030 fn_11_5048 fx_orbs64_place_d z30/fx_orbs64_place_d.inc
 z030 fn_11_4004 fx_orbs48_place z30/fx_orbs48_place.inc
 z030 fn_11_1ADC fx_rings3_place z30/fx_rings3_place.inc
 z030 fn_11_16A4 fx_band2f_draw z30/fx_band2f_draw.inc
+z030 fn_11_2880 fx_band3_draw z30/fx_band3_draw.inc

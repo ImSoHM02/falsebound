@@ -18,7 +18,7 @@
 #include "effect/lib/z30/fx_rings3_place.inc" /* @text 0x1ADC */
 /* @text 0x1F50 fn_11_1F50 (size 0x72C) */
 #include "effect/lib/z30/fx_band2e_place.inc" /* @text 0x267C */
-/* @text 0x2880 fn_11_2880 (size 0x408) */
+#include "effect/lib/z30/fx_band3_draw.inc" /* @text 0x2880 */
 #include "effect/lib/z30/fx_orbs16_place.inc" /* @text 0x2C88 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r2.inc" /* @text 0x2ECC */
 /* @text 0x32F8 fn_11_32F8 (size 0x684) */
