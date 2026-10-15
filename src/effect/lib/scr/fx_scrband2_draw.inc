@@ -1,0 +1,117 @@
+/*
+ * Screen-space ribbon of the z299 family (fn_50_1E74, z299 and z257): fx_scrband_draw with 12 segments over two rings
+ * of 13 points (the tables x[] / y[] hold 26 entries each, written by fx_band2b_place_r3), the anchor at +0x210 of the
+ * work area and a draw priority taken from the scratch (4 * (depth - 8 * zr)). Pass 0 draws 6 quads that share the
+ * first corner at the anchor, pass 1 draws 12 quads whose corners come from the two rings.
+ */
+typedef struct FxScrBand2Work {
+    /* 0x000 */ u8 pad0[0x210];
+    /* 0x210 */ Vec pt;
+    /* 0x21C */ u8 pad21C[0x234 - 0x21C];
+    /* 0x234 */ u8 ca[4];
+    /* 0x238 */ u8 cb[4];
+} FxScrBand2Work;
+
+typedef struct FxScrBand2Scratch {
+    /* 0x0000 */ u8 pad0[0x247C];
+    /* 0x247C */ f32 zr;
+    /* 0x2480 */ f32 x[26];
+    /* 0x24E8 */ f32 y[26];
+} FxScrBand2Scratch;
+
+static void fx_scrband2_draw(FxWaveHost230* host, FxScrBand2Work* w, FxScrBand2Scratch* s)
+{
+    FxQuadCP q;
+    FxProjSlot vpx;
+    GfxPrim dead;
+    GfxOT* ot;
+    f32 depth;
+    f32 zb;
+    s32 pass;
+    s32 k;
+
+    ot = fn_800A1998();
+    dead.flags = 0;
+    dead.tag = 0x28;
+    dead.count_m1 = 0;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    q.hdr.flags = 0x86;
+    q.hdr.tag = 0x58;
+    q.hdr.count_m1 = 3;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    fn_800A2768(&w->pt, host->view, &vpx.pos, &depth);
+    zb = 8.0f * s->zr;
+    for (pass = 0; pass < 2; pass++) {
+        if (pass == 0) {
+            q.v[0].color.r = w->ca[0];
+            q.v[0].color.g = w->ca[1];
+            q.v[0].color.b = w->ca[2];
+            q.v[0].color.a = w->ca[3];
+            q.v[1].color.r = w->cb[0];
+            q.v[1].color.g = w->cb[1];
+            q.v[1].color.b = w->cb[2];
+            q.v[1].color.a = w->cb[3];
+            q.v[2].color.r = w->cb[0];
+            q.v[2].color.g = w->cb[1];
+            q.v[2].color.b = w->cb[2];
+            q.v[2].color.a = w->cb[3];
+            q.v[3].color.r = w->cb[0];
+            q.v[3].color.g = w->cb[1];
+            q.v[3].color.b = w->cb[2];
+            q.v[3].color.a = w->cb[3];
+            for (k = 0; k < 12; k += 2) {
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
+                q.v[1].pos.x += s->x[k];
+                q.v[1].pos.y += s->y[k];
+                q.v[2].pos.x += s->x[k + 1];
+                q.v[2].pos.y += s->y[k + 1];
+                q.v[3].pos.x += s->x[k + 2];
+                q.v[3].pos.y += s->y[k + 2];
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - zb)));
+            }
+        } else {
+            q.v[0].color.r = w->cb[0];
+            q.v[0].color.g = w->cb[1];
+            q.v[0].color.b = w->cb[2];
+            q.v[0].color.a = w->cb[3];
+            q.v[1].color.r = w->cb[0];
+            q.v[1].color.g = w->cb[1];
+            q.v[1].color.b = w->cb[2];
+            q.v[1].color.a = w->cb[3];
+            q.v[2].color.r = w->cb[0];
+            q.v[2].color.g = w->cb[1];
+            q.v[2].color.b = w->cb[2];
+            q.v[2].color.a = 0;
+            q.v[3].color.r = w->cb[0];
+            q.v[3].color.g = w->cb[1];
+            q.v[3].color.b = w->cb[2];
+            q.v[3].color.a = 0;
+            for (k = 0; k < 12; k++) {
+                q.v[0].pos = vpx.pos;
+                q.v[1].pos = vpx.pos;
+                q.v[2].pos = vpx.pos;
+                q.v[3].pos = vpx.pos;
+                q.v[0].pos.x += s->x[k];
+                q.v[0].pos.y += s->y[k];
+                q.v[1].pos.x += s->x[k + 1];
+                q.v[1].pos.y += s->y[k + 1];
+                q.v[2].pos.x += s->x[k + 14];
+                q.v[2].pos.y += s->y[k + 14];
+                q.v[3].pos.x += s->x[k + 13];
+                q.v[3].pos.y += s->y[k + 13];
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - zb)));
+            }
+        }
+    }
+}

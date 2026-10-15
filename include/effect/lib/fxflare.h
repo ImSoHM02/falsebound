@@ -45,6 +45,38 @@ typedef struct FxFlareWork {
     /* 0xB0 */ s32 fade;
 } FxFlareWork; /* size 0xB4 */
 
+/* The flare work area of z257 and z269: a count and a blend mode before the phase rate (everything from there on sits 8 bytes later). */
+typedef struct FxFlareWorkC {
+    /* 0x00 */ GameTexBuf* tex;
+    /* 0x04 */ u8 pad4[8];
+    /* 0x0C */ s32 mask;
+    /* 0x10 */ s32 side;
+    /* 0x14 */ s32 mon;
+    /* 0x18 */ s32 slot;
+    /* 0x1C */ s32 count;
+    /* 0x20 */ s32 blend;
+    /* 0x24 */ u8 pad24[0xC];
+    /* 0x30 */ s32 phase_rate;
+    /* 0x34 */ u8 pad34[4];
+    /* 0x38 */ s32 frame;
+    /* 0x3C */ s32 stage;
+    /* 0x40 */ f32 bias[10];
+    /* 0x68 */ f32 half_w;
+    /* 0x6C */ f32 half_h;
+    /* 0x70 */ s32 fade_rate;
+    /* 0x74 */ f32 grow_x;
+    /* 0x78 */ f32 grow_y;
+    /* 0x7C */ s32 prog[10];
+    /* 0xA4 */ f32 wob_x;
+    /* 0xA8 */ f32 wob_y;
+    /* 0xAC */ s32 phase;
+    /* 0xB0 */ u8 col[3];
+    /* 0xB3 */ u8 alpha;
+    /* 0xB4 */ u8 alpha_max;
+    /* 0xB5 */ u8 padb5[3];
+    /* 0xB8 */ s32 fade;
+} FxFlareWorkC; /* size 0xBC */
+
 /* FxProjSlot with 8 bytes behind the point (the original's frame has 4 more bytes there than the 0x14-byte slot). */
 typedef struct FxProjSlot24 {
     f32 pre;
@@ -66,5 +98,6 @@ static s32 fx_flare_init_p5(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static s32 fx_flare_init_p6(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static s32 fx_flare_init_p7(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s);
+static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratch* s);
 
 #endif /* EFFECT_LIB_FXFLARE_H */

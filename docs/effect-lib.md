@@ -1639,3 +1639,51 @@ Tools (in `build/` of this lane's worktree; copy them to `build/cw/worker_tools/
 differing bytes against the original), `link1/b118exp*.py` (placement experiments), `lpclimb.py` (declaration/scope climb of
 `fx_loops_step`), `toy/creg.py` (callee-saved FPR of each pool constant), `toy/bis.py VARFILE` (variants of `fx_loops_step` with
 the constants' registers), `toy/toy*.py` (colouring and inlining toys), `v_cd*.py`, `v_lp*.py`, `v_tw1.py`, `v_wt1.py` (variant files).
+
+## Findings of the eighteenth C run (2026-10-15)
+
+**Scratch size fixed at merge (orchestrator).** `fx_fnp_update` first had a 0x14B4-byte scratch; `fx_lattice5_place` and
+`fx_bands5_draw` write their alpha bytes up to 0x14BD of it, so on PC the stack cookie check stopped the self test in
+`fxmod_z064_unresolved` (on the console those bytes land in the rest of the frame). 0x14C0 both covers the views and makes
+`fx_fnp_update` exact in z064, z068 and z154. `port/tools/effect_views.py` did not list this case (it reported only the 7
+known oversize views): its scratch scan misses this caller; check every new scratch against the largest view its callees take.
+
+z-modules only (run 17 did the b-modules). Completed **z064, z068, z154 (path funnel)** and **z299, z257 (orbit-and-sphere burst)** in C: 159 of 233 modules
+have C for every function (+5; the totals include the lanes that merged meanwhile). Fuzzy: 0 dropped against the start build, 18 more functions exact
+(3,807 -> 3,826), `equiv_check` WARNs unchanged at 111, `233 files OK`, `main.dol: OK`; all new bodies use `FX_DIV`/`FX_MOD` where the divisor is a work
+field (`fx_orbit16_draw`, `fx_sphere13_draw`), declare every callee through headers (`fxosb.h`) and use no pointer members except texture pointers.
+
+### Path funnel (z064, z068, z154; `fxfnp.h`, `src/effect/lib/funnel/fnp_unresolved.inc`)
+* The run took over run 16's uncommitted z064 work (`fx_fnp_init`) and finished it: **`_unresolved` is exact in z064 and z068** and 4 words off in z154 (anchor register only).
+  The template `fnp_unresolved.inc` has parameters `FNP_INIT`, `FNP_ORB_INIT`, `FNP_ORB_UPD`, `FNP_COLLECT` and the frame constants `FNP_F_*` (all or none of them: the
+  `#ifndef` guards the first); `FNP_MEAN` selects z154's source point (mean of slots 0 and 1: `Vec pt[2]` with `PSVECAdd` and `x / 2.0f`; the array keeps `&pt[1]` in a
+  callee-saved register, two separate `Vec` locals or a pointer variable do not, and `x * 0.5f` gives the other operand order, the division form gives the target's).
+  The own inits (`fx_fnp_init`, `_p1`, `_p2` by `patch_init.py`; `fx_orbs64_init_p1`, `_p2`) are defined **after** `_unresolved`, so the template forward-declares them with
+  struct tags.
+* **`.rodata` identical in all three modules** through three dead stand-ins (`fx_fnp_dead_a/b/c.inc`, fakematch class, `hard-functions.md`): the pool shows the library start
+  states of this family (stripped by the linker) at three places, between the prefix and `fx_fnp_update`'s light descriptor (1.5, 1.1, 5, 10, 20, 128, 4, 2, 3, 24, 64),
+  after `fx_shells2_place_r2` (16, 32, 8, 48, which `fx_dual128_init` therefore does not allocate: it is compiled after that block) and after `fx_ribbon_quads_n1` (0.8, 12). The
+  per-function "who first uses slot X" table (`build/slotusers.py`) found the placement: a slot whose only users are inits, sitting between two library bodies, is a stripped start
+  state at that position. The unused-locals trick (`GXColor`, zero `Vec`, `up`) is in the template as in the other `_unresolved` bodies.
+* `module_bodies.py --sync` (run by `retarget.py`/`patch_init.py`) turns every `#include ... /* @text 0x15C */` of a function without a registered name back into a comment
+  and drops the include: the convention is `/* @text 0x15C _unresolved (size 0x454) */` followed by a plain `#include` line without the marker (as in b149), or the code inline. It also
+  rewrites `b117.c`: `git checkout src/effect/b117.c` after every tool run.
+
+### Orbit-and-sphere burst (z299, z257; `fxosb.h`, `src/effect/lib/osb/`)
+* The two modules share nine bodies (identical code: only the names differ, so z257 includes the same files): `fx_osb_init` (`fn_50_CD8`, work area `FxOsbWork` with every
+  field of the family), `fx_osb_update` (`fn_50_11C0`, 16 words off), `fx_orbit16_place` / `fx_orbit16_draw` (16 streams of 11 points, ribbons drawn as two strip quads per segment
+  with the previous segment end corners reused; **both branches of `k == 0` / else must be written out in full**: one shared tail was 0x15C bytes too small, the duplicated form is
+  exactly 0x810 bytes), `fx_orbit24_place` (24 streams: the `fx_orbit64b_place_r5` skeleton with `PSVECAdd(&w->center, ...)` and 11 points), `fx_sphere13_place` / `fx_sphere13_draw`
+  (13 x 13 points, 12 x 12 textured quads each drawn twice), `fx_band2b_place_r3` (the 13-point band at other offsets) and `fx_scrband2_draw` (`fx_scrband_draw` with 12 segments over
+  two 13-point rings, priority `4 * (depth - 8 * zr)`). Masked word differences are registers and scheduling only (`fx_sphere13_place` 17 words, `fx_osb_update` 16, `fx_band2b_place_r3` 9).
+* Entry functions: z299 (`_unresolved` exact) is the z270 motes burst (`fx_mz_*` at +0x568) plus this part; z257 (`osb_unresolved.inc`, 0x518 against 0x520 bytes) has the flares of
+  the b048 family behind it (`FxFlareWorkC`, `fx_flare_draw_n1`: count and blend mode are work fields, everything after +0x1C sits 8 bytes later; `fx_ten_init_p1` is its init). The target
+  keeps an empty loop over the target count (`for (i = 0; i < ctl->nb; i++) {}`, unrolled by 8): the remains of a removed statement, kept because the compiled shape has it.
+* Lessons: an `i * -0x4000 / 24` progress table gives the original constants (`-(i << 14)` produced a different set and an `equiv_check` WARN); `FxOsbWork` copies are views per body
+  (pad arrays), the update calls its siblings through struct-tag prototypes (`fxosb.h`).
+
+### Left for the next run
+Remaining z modules by hard bytes (`build/zplan.py`, `run13/plan.py` with a fresh `allnear.py z` / `unrnear.py z`): z061 (the wave family: seven near siblings of 0.85-0.97, but `fn_18_15BC` 0xC64 at 0.53,
+`fn_18_2220` and `fn_18_50C` hard), z269 (shares the flare draw and three variants of this run's bodies: `fn_43_1E50` ~ orbit24, `fn_43_26F8` ~ scrband2, `fn_43_25A8` ~ band2b; six hard bodies of
+0x1D0-0x744 bytes and its own `_unresolved`), z298, z273/z261 (share only 0x378 bytes), z075/z150/z030 (share 0x3B1C bytes). Each needs about 7-8 KB of hand-written C: budget about 0.2M tokens per module family.
+Tools: `build/reg.py` (register a body: names, symbols, `@text` line, LF-safe), `build/zplan.py`, `build/slotusers.py`, `build/ophist.py` (opcode histogram ours/target), `build/poolown.py`, `build/m2cdiff2.py`.
