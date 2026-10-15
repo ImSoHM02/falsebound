@@ -56,7 +56,8 @@
 #define FNP_F_FF 0x9B
 #define FNP_F_ORBSTOP 0xA5
 #define FNP_F_RUN 0xAF
-#include "effect/lib/funnel/fnp_unresolved.inc" /* @text 0x16C */
+/* @text 0x16C _unresolved (size 0x498) */
+#include "effect/lib/funnel/fnp_unresolved.inc"
 
 #include "effect/lib/funnel/fx_fnp_init_p2.inc" /* @text 0x97C */
 #include "effect/lib/orb64/fx_orbs64_init_p1.inc" /* @text 0xDDC */

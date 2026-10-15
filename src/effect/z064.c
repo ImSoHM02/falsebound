@@ -43,6 +43,7 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_n.inc" /* @text 0x30 */
 
-#include "effect/lib/funnel/fnp_unresolved.inc" /* @text 0x15C */
+/* @text 0x15C _unresolved (size 0x454) */
+#include "effect/lib/funnel/fnp_unresolved.inc"
 #include "effect/lib/funnel/fx_fnp_init.inc" /* @text 0x928 */
 #include "effect/lib/orb64/fx_orbs64_init_p1.inc" /* @text 0xD88 */
