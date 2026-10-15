@@ -2,7 +2,7 @@
 
 Status: read-only audit (2026-10-08, base commit `f8f8aa1`). Nothing here is implemented. Every claim cites a `file:line`
 in this tree or a measurement taken from the user's own disc files (`orig/GYFEA4/files`, read only); a statement taken from
-an older doc and not re-checked says so. Goal (CLAUDE.md, "New monsters"): add monsters to the PC version without
+an older doc and not re-checked says so. Goal (`docs/contributing.md`): add monsters to the PC version without
 replacing existing ones.
 
 ## 1. Summary

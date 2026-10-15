@@ -2,7 +2,7 @@ Yu-Gi-Oh! The Falsebound Kingdom
 =================================
 
 A work-in-progress decompilation of Yu-Gi-Oh! The Falsebound Kingdom (GameCube), the basis for a native PC port.
-See `CLAUDE.md` for project goals and `docs/recon.md` for the binary layout.
+See `docs/contributing.md` for project goals and rules and `docs/recon.md` for the binary layout.
 
 This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
 

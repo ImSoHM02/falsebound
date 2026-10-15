@@ -36,8 +36,11 @@ compile_commands.json
 /*.txt
 *.exe
 
-# Agent worktrees
-.claude/worktrees/
+# AI assistant files (local only, not part of the project)
+/.claude/
+/CLAUDE.md
+CLAUDE.local.md
+.mcp.json
 
 # The Falsebound Kingdom Toolkit (fk_toolkit, formerly fk_modelview) is its own repository, checked out here when present
 /port/toolkit/

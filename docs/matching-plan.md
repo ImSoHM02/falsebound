@@ -15,7 +15,7 @@ Status: **approved by the user (2026-10-04).** Start with step 1 (calibration), 
    - Small units: one worker per unit.
    - Big units (up to 173 functions): workers take turns on the same unit, each taking the next batch of about 15-25 functions **in address order**. `.rodata` pool layout depends on first use across the whole unit, so going in order keeps data matching. Commit after every batch. The unit flips to `Matching` when everything matches.
    - Different units run in parallel, **at most 4-5 workers at a time** (user preference).
-3. **Order** (driven by the port goals in `CLAUDE.md`):
+3. **Order** (driven by the port goals in `docs/contributing.md`):
    1. Main loop and timing: `game/main.c`, `game/sys_init.c`. The 30 Hz loop and the retrace wait (`fn_8009E094`) are where update and render get decoupled.
    2. Input: `game/pad.c`. Then `game/camera.c`.
    3. Rendering: `game/gxstate.c`, `game/model.c`, `game/light.c`, `game/fog.c`. This is what Aurora replaces.
@@ -33,9 +33,9 @@ The port does not wait for a 100% match. Functionally equivalent C is enough for
   2. Load one HSD `.dat` archive on PC and decide how to handle 32-bit pointers in relocated archive data (build a 32-bit executable, or rewrite the loaders for 64-bit).
   3. Decide how to handle big-endian game data (byte-swapping at load time versus in accessors).
   4. List what else blocks booting: REL effect modules to link statically, SDK calls Aurora lacks, EFB copies and render-to-texture.
-- **Where:** all spike code goes under `port/` (the decomp and the port become separate repos later; see the repo rules in `CLAUDE.md`).
-- **Result (merged 2026-10-07):** see `port/docs/spike-report.md` and the user's decisions in `CLAUDE.md` (64-bit with load-time struct rebuild, typed byte-swap at load, the seven PC port rules; the REL translator trial was replaced by "Effect REL modules" below).
-- **Output:** a short report with the decisions for the user to approve, plus any rules the decomp workers should follow from then on (for example, avoiding assumptions that break on 64-bit). Port-layer code is reviewed by the user before merge (`CLAUDE.md`).
+- **Where:** all spike code goes under `port/` (the decomp and the port become separate repos later; see the repo rules in `docs/contributing.md`).
+- **Result (merged 2026-10-07):** see `port/docs/spike-report.md` and the user's decisions in `docs/contributing.md` (64-bit with load-time struct rebuild, typed byte-swap at load, the seven PC port rules; the REL translator trial was replaced by "Effect REL modules" below).
+- **Output:** a short report with the decisions for the user to approve, plus any rules the decomp workers should follow from then on (for example, avoiding assumptions that break on 64-bit). Port-layer code is reviewed by the user before merge (`docs/contributing.md`).
 
 ## Order from 2026-10-07 (user decision, to save usage)
 
@@ -45,7 +45,7 @@ The port does not wait for a 100% match. Functionally equivalent C is enough for
 
 ## Effect REL modules (user decision, 2026-10-07)
 
-The 233 effect modules (about a million PowerPC instructions, roughly three times `main.dol`; facts in `docs/rel-modules.md`) are decompiled and matched with dtk like the rest of the game. No PPC-to-C translator, interpreter or recompiler: static recompilation stays out of scope (`CLAUDE.md`). This replaces recommendation (c) of the port spike.
+The 233 effect modules (about a million PowerPC instructions, roughly three times `main.dol`; facts in `docs/rel-modules.md`) are decompiled and matched with dtk like the rest of the game. No PPC-to-C translator, interpreter or recompiler: static recompilation stays out of scope (`docs/contributing.md`). This replaces recommendation (c) of the port spike.
 
 1. **Setup** (one `decomp-worker`; the orchestrator applies the config changes it proposes):
    - A script in `tools/` that cuts each valid slot out of `B_MODULE.MRG` and `Z_MODULE.MRG` on the user's disc at build time into its own `.rel` (trimmed as described in `docs/rel-modules.md`). Nothing extracted is committed.

@@ -6,7 +6,7 @@ The original introduction of the notes read: "Practical lessons from matching th
 
 ## Table of contents
 
-- [PC port rules](#pc-port-rules): pointer to `CLAUDE.md`
+- [PC port rules](#pc-port-rules): pointer to `docs/contributing.md`
 - [The gate](#the-gate): dead-stripped extras, `.bss` not compared
 - [Register allocation (GC/1.3.2 and 1.2.5n)](#register-allocation-gc132-and-125n): library-phase register lessons (SDK, HSD)
 - [Inlining](#inlining): `static inline` helpers, `-inline auto` behaviour
@@ -47,7 +47,7 @@ The original introduction of the notes read: "Practical lessons from matching th
 
 ## PC port rules
 
-Since 2026-10-07 every worker also follows the seven PC port rules in `CLAUDE.md` ("Rules for workers") and `.claude/agents/decomp-worker.md`: prototypes for every call, `uintptr_t` for pointer values, file-image structs marked, `DAT_*` annotations on archive structs, layout asserts for pointer-free structs only, no reliance on CodeWarrior inline linkage, platform side effects kept in the small units. Matching always wins.
+Since 2026-10-07 every worker also follows the seven PC port rules in `docs/contributing.md`: prototypes for every call, `uintptr_t` for pointer values, file-image structs marked, `DAT_*` annotations on archive structs, layout asserts for pointer-free structs only, no reliance on CodeWarrior inline linkage, platform side effects kept in the small units. Matching always wins.
 
 ## The gate
 
