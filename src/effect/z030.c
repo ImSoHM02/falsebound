@@ -11,7 +11,7 @@
 
 /* @text 0x17C _unresolved (size 0x458) */
 #include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5D4 */
-/* @text 0x94C fn_11_94C (size 0x560) */
+#include "effect/lib/z30/fx_z30_init_a.inc" /* @text 0x94C */
 /* @text 0xEAC fn_11_EAC (size 0x598) */
 #include "effect/lib/z30/fx_band2d_place.inc" /* @text 0x1444 */
 #include "effect/lib/z30/fx_band2f_draw.inc" /* @text 0x16A4 */
