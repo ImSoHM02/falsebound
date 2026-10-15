@@ -9,8 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x4FC fn_53_4FC (size 0x8B4) */
-/* @text 0xDB0 fn_53_DB0 (size 0x814) */
+#include "effect/lib/funnel/fx_fn_init2_r1.inc" /* @text 0x4FC */
+#include "effect/lib/funnel/fx_fn_init2b_r1.inc" /* @text 0xDB0 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x15C4 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1760 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x19F4 */

@@ -821,3 +821,5 @@ z150 fn_32_2C50 fx_orbs16_place z30/fx_orbs16_place.inc
 z075 fn_23_2CB8 fx_band2e_place z30/fx_band2e_place.inc
 z150 fn_32_2644 fx_band2e_place z30/fx_band2e_place.inc
 b002 fn_53_4338 fx_fnhelix_draw_n5 funnel/fx_fnhelix_draw_n5.inc
+b002 fn_53_4FC fx_fn_init2_r1 funnel/fx_fn_init2_r1.inc
+b002 fn_53_DB0 fx_fn_init2b_r1 funnel/fx_fn_init2b_r1.inc
