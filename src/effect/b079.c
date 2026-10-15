@@ -14,7 +14,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA38 */
 /* @text 0xDB4 fn_97_DB4 (size 0x8B4) */
 /* @text 0x1668 fn_97_1668 (size 0x264) */
-/* @text 0x18CC fn_97_18CC (size 0x550) */
+#include "effect/lib/mb/fx_mb_draw_r1.inc" /* @text 0x18CC */
 #include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x1E1C */
 /* @text 0x20F8 fn_97_20F8 (size 0x2F4) */
 #include "effect/lib/ring/fx_motes128d_place.inc" /* @text 0x23EC */
