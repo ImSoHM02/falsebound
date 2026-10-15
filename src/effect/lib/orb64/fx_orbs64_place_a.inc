@@ -8,16 +8,16 @@
 static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s)
 {
     s32 i;
-    s32 t;
     s32 a = 0x4863;
-    s32 b = 0x3356;
-    s32 c = 0x5423;
-    f32 k;
+    f32 zero = 0.0f;
     f32 r;
     f32 h;
-    f32 cx;
     f64 cs;
-    f32 zero = 0.0f;
+    s32 t;
+    s32 b = 0x3356;
+    s32 c = 0x5423;
+    f32 cx;
+    f32 k;
 
     for (i = 0; i < 64; i++) {
         t = w->prog1[i];
@@ -29,11 +29,11 @@ static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s)
         }
         r = w->r1a + w->r1b * fn_800A99F4(a);
         k = fn_800A99F4(t);
-        h = (f32)__fabs(k * r);
+        h = fx_fabs(k * r);
         r = w->r1b * fn_800A99F4(t);
-        cx = fn_800A99F4(a);
-        cx = cx * r;
-        cx = w->r1c + cx;
+        k = fn_800A99F4(a);
+        k = k * r;
+        cx = w->r1c + k;
         cs = __fabs(w->r1f * fn_800A99F4(c));
         r = fn_800A99F4(t);
         r = r * (w->r1e + (f32)cs);

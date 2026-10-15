@@ -347,6 +347,13 @@ static inline f32 fx_sqrtf(f32 x)
     return x;
 }
 
+/* fabs through an inline wrapper: the call's return value is its own double temporary, so an f32 result is rounded
+ * from a scratch register (`fabs f0,f0; frsp fN,f0`) instead of in place (fx_orbs64_place_a's ring height). */
+static inline f64 fx_fabs(f64 x)
+{
+    return __fabs(x);
+}
+
 /* atan2(y, x) with the x == 0 case handled (+-pi/2): the body of fn_800A2B58, inlined into the library bodies. */
 static inline f32 fx_atan2(f32 y, f32 x)
 {
