@@ -39,10 +39,15 @@ typedef struct FxRings3Scratch {
 static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
 {
     s32 i;
+    s32 j = 7;
+    s32 a = 0;
     s32 t;
     s32 ph;
     s32 ang;
-    f32 r;
+    f32 amp;
+    f32 base;
+    f32 amp2;
+    f32 base2;
     f32 y;
     f64 cs;
 
@@ -57,54 +62,72 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             t = 0x4000;
             w->org[i] = s->org;
         }
-        r = w->cfg[0].base + (f32)__fabs(w->cfg[0].amp * fn_800A99F4(ph * 0x7358 + (i + 14) * 0x5865));
-        ang = ph * 0x4358 + (i + 14) * 0x6635;
-        fn_800A99F4(ang);
-        y = r * fn_800A99F4(ang + 0x4000);
-        s->out[0].pos[i].x = r * fn_800A99F4(ang);
-        s->out[0].pos[i].y = y;
-        s->out[0].pos[i].z = r * fn_800A99F4(ang + 0x4000);
-        cs = __fabs(0.4f * w->cfg[0].amp2 * fn_800A99F4(i * 0x3268));
-        s->out[0].scale[i] = w->cfg[0].base2 + ((f32)t * (w->cfg[0].amp2 + (f32)cs)) / 16384.0f;
-        PSVECAdd(&w->org[i], &s->out[0].pos[i], &s->out[0].pos[i]);
-        if (t < 0x2000) {
-            s->out[0].alpha[i] = w->cfg[0].col[3];
-        } else {
-            s->out[0].alpha[i] = w->cfg[0].col[3] * (0x4000 - t) / 8192;
+        {
+            amp = w->cfg[0].amp;
+            base = w->cfg[0].base;
+            amp2 = w->cfg[0].amp2;
+            base2 = w->cfg[0].base2;
+            ang = ph * 0x4358 + (j + 7) * 0x6635;
+            base = base + (f32)__fabs(amp * fn_800A99F4(ph * 0x7358 + (j + 7) * 0x5865));
+            fn_800A99F4(ang);
+            y = base * fn_800A99F4(ang + 0x4000);
+            s->out[0].pos[i].x = base * fn_800A99F4(ang);
+            s->out[0].pos[i].y = y;
+            s->out[0].pos[i].z = base * fn_800A99F4(ang + 0x4000);
+            cs = __fabs(0.4f * amp2 * fn_800A99F4(a));
+            s->out[0].scale[i] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
+            PSVECAdd(&w->org[i], &s->out[0].pos[i], &s->out[0].pos[i]);
+            if (t < 0x2000) {
+                s->out[0].alpha[i] = w->cfg[0].col[3];
+            } else {
+                s->out[0].alpha[i] = w->cfg[0].col[3] * (0x4000 - t) / 8192;
+            }
         }
-
-        r = w->cfg[1].base + (f32)__fabs(w->cfg[1].amp * fn_800A99F4(ph * 0x9358 + (i + 14) * 0x6865));
-        ang = ph * 0x6358 + (i + 14) * 0x4635;
-        fn_800A99F4(ang);
-        y = r * fn_800A99F4(ang + 0x4000);
-        s->out[1].pos[i].x = r * fn_800A99F4(ang);
-        s->out[1].pos[i].y = y;
-        s->out[1].pos[i].z = r * fn_800A99F4(ang + 0x4000);
-        cs = __fabs(0.4f * w->cfg[1].amp2 * fn_800A99F4(i * 0x3268));
-        s->out[1].scale[i] = w->cfg[1].base2 + ((f32)t * (w->cfg[1].amp2 + (f32)cs)) / 16384.0f;
-        PSVECAdd(&w->org[i], &s->out[1].pos[i], &s->out[1].pos[i]);
-        if (t < 0x2000) {
-            s->out[1].alpha[i] = w->cfg[1].col[3];
-        } else {
-            s->out[1].alpha[i] = w->cfg[1].col[3] * (0x4000 - t) / 8192;
+        {
+            amp = w->cfg[1].amp;
+            base = w->cfg[1].base;
+            amp2 = w->cfg[1].amp2;
+            base2 = w->cfg[1].base2;
+            ang = ph * 0x6358 + (j + 7) * 0x4635;
+            base = base + (f32)__fabs(amp * fn_800A99F4(ph * 0x9358 + (j + 7) * 0x6865));
+            fn_800A99F4(ang);
+            y = base * fn_800A99F4(ang + 0x4000);
+            s->out[1].pos[i].x = base * fn_800A99F4(ang);
+            s->out[1].pos[i].y = y;
+            s->out[1].pos[i].z = base * fn_800A99F4(ang + 0x4000);
+            cs = __fabs(0.4f * amp2 * fn_800A99F4(a));
+            s->out[1].scale[i] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
+            PSVECAdd(&w->org[i], &s->out[1].pos[i], &s->out[1].pos[i]);
+            if (t < 0x2000) {
+                s->out[1].alpha[i] = w->cfg[1].col[3];
+            } else {
+                s->out[1].alpha[i] = w->cfg[1].col[3] * (0x4000 - t) / 8192;
+            }
         }
-
-        r = w->cfg[2].base + (f32)__fabs(w->cfg[2].amp * fn_800A99F4(ph * 0x7358 + (i + 14) * 0x6865));
-        ang = ph * 0x9358 + (i + 14) * 0x4635;
-        fn_800A99F4(ang);
-        y = r * fn_800A99F4(ang + 0x4000);
-        s->out[2].pos[i].x = r * fn_800A99F4(ang);
-        s->out[2].pos[i].y = y;
-        s->out[2].pos[i].z = r * fn_800A99F4(ang + 0x4000);
-        cs = __fabs(0.4f * w->cfg[2].amp2 * fn_800A99F4(i * 0x3268));
-        s->out[2].scale[i] = w->cfg[2].base2 + ((f32)t * (w->cfg[2].amp2 + (f32)cs)) / 16384.0f;
-        PSVECAdd(&w->org[i], &s->out[2].pos[i], &s->out[2].pos[i]);
-        if (t < 0x1000) {
-            s->out[2].alpha[i] = 0;
-        } else if (t < 0x3000) {
-            s->out[2].alpha[i] = w->cfg[2].col[3] * (t - 0x1000) / 8192;
-        } else {
-            s->out[2].alpha[i] = w->cfg[2].col[3] * (0x4000 - t) / 4096;
+        {
+            amp = w->cfg[2].amp;
+            base = w->cfg[2].base;
+            amp2 = w->cfg[2].amp2;
+            base2 = w->cfg[2].base2;
+            ang = ph * 0x9358 + (j + 7) * 0x4635;
+            base = base + (f32)__fabs(amp * fn_800A99F4(ph * 0x7358 + (j + 7) * 0x6865));
+            fn_800A99F4(ang);
+            y = base * fn_800A99F4(ang + 0x4000);
+            s->out[2].pos[i].x = base * fn_800A99F4(ang);
+            s->out[2].pos[i].y = y;
+            s->out[2].pos[i].z = base * fn_800A99F4(ang + 0x4000);
+            cs = __fabs(0.4f * amp2 * fn_800A99F4(a));
+            s->out[2].scale[i] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
+            PSVECAdd(&w->org[i], &s->out[2].pos[i], &s->out[2].pos[i]);
+            if (t < 0x1000) {
+                s->out[2].alpha[i] = 0;
+            } else if (t < 0x3000) {
+                s->out[2].alpha[i] = w->cfg[2].col[3] * (t - 0x1000) / 8192;
+            } else {
+                s->out[2].alpha[i] = w->cfg[2].col[3] * (0x4000 - t) / 4096;
+            }
         }
+        j++;
+        a += 0x3268;
     }
 }
