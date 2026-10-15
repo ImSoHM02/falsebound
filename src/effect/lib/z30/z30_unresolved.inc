@@ -1,0 +1,115 @@
+/*
+ * Parameters (z030's are the defaults): Z30_INIT_A / Z30_INIT_B / Z30_COLLECT the module's start bodies. The effect
+ * function of the z030 modules: the controller (FxOrb64Ctl, 0x30C bytes) is followed by the first effect's work
+ * area (FxZ30UpdWork, 0x3F4 bytes), the second effect's (FxZ30UpdBWork, 0x1350 bytes) and the two 128-orb rings. The
+ * start runs the inits (each only while the previous ones succeeded), then collects the targets. Each frame takes the
+ * mean of the first two attachment points of the first target mask as the source, the mean of the attachment points of
+ * the second mask (taken on the first frame, y cleared) as the second point, runs the rings and both effects, pushes
+ * their stages with the frame number and stops after 0x12C frames or when its time is up.
+ */
+#ifndef Z30_INIT_A
+#define Z30_INIT_A fx_z30_init_a
+#endif
+#ifndef Z30_INIT_B
+#define Z30_INIT_B fx_z30_init_b
+#endif
+#ifndef Z30_COLLECT
+#define Z30_COLLECT fx_collect_targets_n2_r2
+#endif
+
+s32 _unresolved(void* arg, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec zero = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
+    FxZ30UpdWork* fw = (FxZ30UpdWork*)((u8*)ctl + 0x30C);
+    FxZ30UpdBWork* w2 = (FxZ30UpdBWork*)((u8*)fw + 0x3F4);
+    FxOrbSet* dw = (FxOrbSet*)((u8*)w2 + 0x1350);
+    Vec pt[2];
+    Vec dir;
+    s32 i;
+    s32 ret;
+
+    if (cmd >= 0) {
+        ret = Z30_INIT_A((FxWaveCtl*)ctl, cmd, (struct FxZ30InitAWork*)fw);
+        if (ret == 0) {
+            ret = Z30_INIT_B((FxWaveCtl*)ctl, cmd, (struct FxZ30InitBWork*)w2);
+        }
+        if (ret == 0) {
+            ret = fx_dual128_init((FxWaveCtl*)ctl, cmd, (FxDual128Work*)dw);
+        }
+        return Z30_COLLECT((FxTargets*)ctl, cmd);
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    fn_800A8684();
+    fn_800A86A4();
+    fn_8009575C(ctl->a[0], 0, &pt[0]);
+    fn_8009575C(ctl->a[0], 1, &pt[1]);
+    PSVECAdd(&pt[0], &pt[1], &ctl->src);
+    ctl->src.x = ctl->src.x / 2.0f;
+    ctl->src.y = ctl->src.y / 2.0f;
+    ctl->src.z = ctl->src.z / 2.0f;
+    if (ctl->frame == 0) {
+        pt[0].x = 0.0f;
+        pt[0].y = 0.0f;
+        pt[0].z = 0.0f;
+        for (i = 0; i < ctl->nb; i++) {
+            fn_8009575C(ctl->b[i], 0, &w2->bpos[i]);
+            PSVECAdd(&pt[0], &w2->bpos[i], &pt[0]);
+        }
+        ctl->p2 = pt[0];
+        ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
+        ctl->p2.y = 0.0f;
+        ctl->p2.z = ctl->p2.z / (f32)ctl->nb;
+    }
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    if (ctl->frame >= 8 && dw->mode < 0x10000) {
+        fx_orbs_step((FxOrbView*)ctl, cmd, dw);
+    }
+    if (ctl->frame >= 0x28 && fw->stage < 0x10000) {
+        fx_z30_update_a((FxWaveCtl*)ctl, cmd, fw);
+    }
+    if (ctl->frame >= 0x46 && w2->stage < 0x10000) {
+        fx_z30_update_b(ctl, cmd, w2);
+    }
+    if (ctl->frame >= 0x1E && dw->mode < 0xFFFF) {
+        dw->mode = 0xFFFF;
+    }
+    if (ctl->frame >= 0x37 && fw->stage < 4) {
+        fw->stage = 0xFFFE;
+    }
+    if (ctl->frame >= 0x6E && w2->stage < 0xFFFE) {
+        w2->stage = 0xFFFE;
+    }
+    if (ctl->frame == 0x8C) {
+        ctl->done = 0x10000;
+        ctl->running = 0;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame > 0x12C) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

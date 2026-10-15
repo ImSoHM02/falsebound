@@ -9,7 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x17C _unresolved (size 0x458) */
 #include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5D4 */
 #include "effect/lib/z30/fx_z30_init_a.inc" /* @text 0x94C */
 #include "effect/lib/z30/fx_z30_update_a.inc" /* @text 0xEAC */
@@ -37,3 +36,6 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_n2_r2.inc" /* @text 0x40 */
+
+/* @text 0x17C _unresolved (size 0x458) */
+#include "effect/lib/z30/z30_unresolved.inc"

@@ -5,71 +5,6 @@
  * that passes its end starts again at its birth point while the effect runs, else it stays at the end; the swarm ends
  * the effect when its time is up).
  */
-struct FxOrbs48Work;
-struct FxOrbs48Scratch;
-struct FxOrbs64WorkC;
-struct FxOrbs64ScratchC;
-struct FxOrbs64WorkD;
-struct FxOrbs64ScratchD;
-struct FxSwarm40DrawWork_fxswarm40drawr4;
-struct FxFn40Scratch_fxswarm40drawr4;
-struct FxSwarm40DrawWork_fxswarm40drawr3;
-struct FxFn40Scratch_fxswarm40drawr3;
-struct FxSwarm128fWork_fxswarm128fdrawr3;
-struct FxSwarm128fScratch_fxswarm128fdrawr3;
-static void fx_orbs48_place(void* unused, struct FxOrbs48Work* w, struct FxOrbs48Scratch* s);
-static void fx_orbs64_place_c(void* unused, struct FxOrbs64WorkC* w, struct FxOrbs64ScratchC* s);
-static void fx_orbs64_place_d(void* unused, struct FxOrbs64WorkD* w, struct FxOrbs64ScratchD* s);
-static void fx_swarm40_draw_r4(FxWaveHost230* host, struct FxSwarm40DrawWork_fxswarm40drawr4* w, struct FxFn40Scratch_fxswarm40drawr4* s);
-static void fx_swarm40_draw_r3(FxWaveHost230* host, struct FxSwarm40DrawWork_fxswarm40drawr3* w, struct FxFn40Scratch_fxswarm40drawr3* s);
-static void fx_swarm128f_draw_r3(FxWaveHost230* host, struct FxSwarm128fWork_fxswarm128fdrawr3* w, struct FxSwarm128fScratch_fxswarm128fdrawr3* s);
-
-typedef struct FxZ30UpdBCtl {
-    /* 0x000 */ u8 pad0[0x34];
-    /* 0x034 */ s32 phase;
-    /* 0x038 */ u8 pad38[0x74 - 0x38];
-    /* 0x074 */ Vec dst;
-    /* 0x080 */ u8 pad80[0x2CC - 0x80];
-    /* 0x2CC */ s32 running;
-} FxZ30UpdBCtl;
-
-typedef struct FxZ30UpdBWork {
-    /* 0x000 */ u8 pad0[0x14];
-    /* 0x014 */ Vec dst;
-    /* 0x020 */ Vec cur;
-    /* 0x02C */ u8 pad2C[0x3C - 0x2C];
-    /* 0x03C */ s32 frame;
-    /* 0x040 */ s32 stage;
-    /* 0x044 */ u8 pad44[0x60 - 0x44];
-    /* 0x060 */ s32 sec;
-    /* 0x064 */ Vec p64;
-    /* 0x070 */ Vec p70;
-    /* 0x07C */ Vec p7c;
-    /* 0x088 */ u8 pad88[0xAC - 0x88];
-    /* 0x0AC */ Vec org1[48];
-    /* 0x2EC */ s32 prog1[48];
-    /* 0x3AC */ u8 pad3AC[4];
-    /* 0x3B0 */ s32 rate1;
-    /* 0x3B4 */ u8 pad3B4[0x404 - 0x3B4];
-    /* 0x404 */ Vec org2[2][64];
-    /* 0xA04 */ s32 prog2[64];
-    /* 0xB04 */ u8 padB04[4];
-    /* 0xB08 */ s32 rate2;
-    /* 0xB0C */ u8 padB0C[0xB5C - 0xB0C];
-    /* 0xB5C */ Vec org3[2][64];
-    /* 0x115C */ s32 prog3[64];
-    /* 0x125C */ u8 pad125C[0x12E0 - 0x125C];
-    /* 0x12E0 */ s32 rate3;
-    /* 0x12E4 */ u8 pad12E4[0x1330 - 0x12E4];
-    /* 0x1330 */ s32 light_mode;
-    /* 0x1334 */ s32 light_lv;
-    /* 0x1338 */ s32 light_slot;
-    /* 0x133C */ s32 light_flags;
-    /* 0x1340 */ u8 light_rgb[3];
-    /* 0x1343 */ u8 pad1343;
-    /* 0x1344 */ Vec light_pos;
-} FxZ30UpdBWork;
-
 typedef struct FxZ30UpdBScratch {
     /* 0x000 */ u8 pad0[4];
     /* 0x004 */ Vec org[2];
@@ -78,7 +13,7 @@ typedef struct FxZ30UpdBScratch {
     /* 0x034 */ u8 pad34[0x110C - 0x34];
 } FxZ30UpdBScratch;
 
-static void fx_z30_update_b(FxZ30UpdBCtl* ctl, s32 cmd, FxZ30UpdBWork* w)
+static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     FxZ30UpdBScratch sb;
@@ -91,24 +26,24 @@ static void fx_z30_update_b(FxZ30UpdBCtl* ctl, s32 cmd, FxZ30UpdBWork* w)
     s32 i;
 
     ot = fn_800A1998();
-    w->dst = ctl->dst;
+    w->dst = ctl->p20;
     w->dst.y = zero;
     for (m = 0; m < 2; m++) {
         w->sec = m;
-        if (ctl->phase >= 3) {
+        if (ctl->nb >= 3) {
             if (m == 0) {
-                w->cur = w->p70;
+                w->cur = w->bpos[1];
             } else {
-                w->cur = w->p7c;
+                w->cur = w->bpos[2];
             }
-        } else if (ctl->phase == 2) {
+        } else if (ctl->nb == 2) {
             if (m == 0) {
-                w->cur = w->p64;
+                w->cur = w->bpos[0];
             } else {
-                w->cur = w->p70;
+                w->cur = w->bpos[1];
             }
         } else {
-            w->cur = w->p64;
+            w->cur = w->bpos[0];
             if (m == 0) {
                 w->cur.x += 32.0f;
             } else {

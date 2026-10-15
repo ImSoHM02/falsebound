@@ -5,67 +5,6 @@
  * the progress of the band, the rings and the orbs (a point that passes its end starts again while the effect runs,
  * else it stays at the end) and fades the point light in and out.
  */
-struct FxBand2dWork;
-struct FxBand2dScratch;
-struct FxRings3Work;
-struct FxRings3Scratch;
-struct FxOrbs16Work;
-struct FxOrbs16Scratch;
-struct FxBand2eWork;
-struct FxBand2eScratch;
-struct FxBand2fDrawWork;
-struct FxBand2fDrawScratch;
-struct FxRings3DrawWork;
-struct FxRings3DrawScratch;
-struct FxSwarm128fWork_fxswarm128fdrawr2;
-struct FxSwarm128fScratch_fxswarm128fdrawr2;
-struct FxBand3DrawWork;
-struct FxBand3DrawScratch;
-static void fx_band2d_place(FxWaveCtl* ctl, struct FxBand2dWork* w, struct FxBand2dScratch* s);
-static void fx_rings3_place(void* unused, struct FxRings3Work* w, struct FxRings3Scratch* s);
-static void fx_orbs16_place(void* unused, struct FxOrbs16Work* w, struct FxOrbs16Scratch* s);
-static void fx_band2e_place(void* unused, struct FxBand2eWork* w, struct FxBand2eScratch* s);
-static void fx_band2f_draw(FxWaveHost230* host, struct FxBand2fDrawWork* w, struct FxBand2fDrawScratch* s);
-static void fx_rings3_draw(struct FxOrbView* view3d, struct FxRings3DrawWork* w, struct FxRings3DrawScratch* s);
-static void fx_swarm128f_draw_r2(FxWaveHost230* host, struct FxSwarm128fWork_fxswarm128fdrawr2* w, struct FxSwarm128fScratch_fxswarm128fdrawr2* s);
-static void fx_band3_draw(FxWaveHost230* host, struct FxBand3DrawWork* w, struct FxBand3DrawScratch* s);
-
-typedef struct FxZ30UpdWork {
-    /* 0x000 */ u8 pad0[0x38];
-    /* 0x038 */ Vec src;
-    /* 0x044 */ u8 pad44[4];
-    /* 0x048 */ s32 frame;
-    /* 0x04C */ s32 stage;
-    /* 0x050 */ Vec org_a;
-    /* 0x05C */ s32 size;
-    /* 0x060 */ s32 size_rate;
-    /* 0x064 */ s32 prog_b;
-    /* 0x068 */ s32 rate_b;
-    /* 0x06C */ s32 mode;
-    /* 0x070 */ u8 pad70[0x94 - 0x70];
-    /* 0x094 */ Vec org_r[16];
-    /* 0x154 */ s32 prog_r[16];
-    /* 0x194 */ s32 phase_r[16];
-    /* 0x1D4 */ s32 rate_r;
-    /* 0x1D8 */ u8 pad1D8[0x22C - 0x1D8];
-    /* 0x22C */ Vec org_o[16];
-    /* 0x2EC */ s32 prog_o[16];
-    /* 0x32C */ u8 pad32C[0x350 - 0x32C];
-    /* 0x350 */ s32 rate_o;
-    /* 0x354 */ u8 pad354[0x3A0 - 0x354];
-    /* 0x3A0 */ Vec org_b;
-    /* 0x3AC */ s32 prog_c;
-    /* 0x3B0 */ s32 rate_c;
-    /* 0x3B4 */ u8 pad3B4[0x3D4 - 0x3B4];
-    /* 0x3D4 */ s32 light_mode;
-    /* 0x3D8 */ s32 light_lv;
-    /* 0x3DC */ s32 light_slot;
-    /* 0x3E0 */ s32 light_flags;
-    /* 0x3E4 */ u8 light_rgb[3];
-    /* 0x3E7 */ u8 pad3E7;
-    /* 0x3E8 */ Vec light_pos;
-} FxZ30UpdWork;
-
 typedef struct FxZ30UpdScratch {
     /* 0x000 */ Vec start;
     /* 0x00C */ Vec org;
