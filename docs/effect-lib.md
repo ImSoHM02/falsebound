@@ -1715,10 +1715,14 @@ b138, b140, b142, b167-b169). The previous lane's `.init` move (inits declared a
   instead of r31 (declaration orders, block-scope pointers, `q = arg`, loop forms, counter placements and 10-statement store orders all
   tried). The other `fx_collect_targets*` bodies (about 30 modules) show the same masked words and probably take the same `void*` lever.
 
-Left in z276/z278 (both stay unlinked): `fx_collect_targets_v` (above) and `fx_init_tex23` (also in z163, z181; `_p1` in z271): the target
-returns `mr r3,r10` (a copy of the zero register of the field stores) on the texture-found path where every form tried gives `li r3,0`:
-`r = 0` at several places, a zero local used by all stores, returning a zeroed field (forwarded as a constant), ternaries, early
-returns, a `void*` parameter. Some construct keeps the zero from being treated as a constant there.
+* `fx_init_tex23` (z163, z181, z276, z278) and `fx_init_tex23_p1` (z271): the target returns `mr r3,r10` (a copy of the zero register
+  of the field stores) on the texture-found path where every plain form gives `li r3,0` (`r = 0` at several places, a zero local used by
+  all stores, returning a zeroed field, ternaries, early returns, a `void*` parameter). It ends with `return fx_tex_status(s->tex);`,
+  a `static inline` helper in `fxlib.h` (`s32 r = 5; if (t != NULL) r = 0; return r;`): the inlined result variable is a temporary of its
+  own and takes the caller's zero as a copy. Same lever as `fx_fabs`.
+
+Left in z276/z278 (both stay unlinked): only `fx_collect_targets_v`, 2 register words (above). Every other function of both modules is
+exact (the `desc_tpl` relocation name of `fx_orbs64_update` is 100% in objdiff, as in the linked swirl modules).
 
 Tools (`build/cw/worker_tools/effect_modules/link3/`): `rhc.py SPEC [--exhaustive] [--iters=N] [--seed=S] [--start=name:i]` (parallel
 random hill climb, or the exhaustive product, over text variants of one `.inc` compiled inside its module: a SPEC gives MOD, FN, INC, a
