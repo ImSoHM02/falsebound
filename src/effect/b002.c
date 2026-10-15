@@ -16,7 +16,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x19F4 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1C54 */
 #include "effect/lib/funnel/fx_fn_init1_r1.inc" /* @text 0x1FD0 */
-/* @text 0x23FC fn_53_23FC (size 0x950) */
+#include "effect/lib/funnel/fx_fn_update_r1.inc" /* @text 0x23FC */
 #include "effect/lib/funnel/fx_funnel_rings2_r1.inc" /* @text 0x2D4C */
 #include "effect/lib/funnel/fx_fnfl_rings_draw_r1.inc" /* @text 0x2F78 */
 #include "effect/lib/funnel/fx_funnel_mesh_r1.inc" /* @text 0x3408 */
