@@ -13,11 +13,11 @@
 #include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5D4 */
 /* @text 0x94C fn_11_94C (size 0x560) */
 /* @text 0xEAC fn_11_EAC (size 0x598) */
-/* @text 0x1444 fn_11_1444 (size 0x260) */
+#include "effect/lib/z30/fx_band2d_place.inc" /* @text 0x1444 */
 /* @text 0x16A4 fn_11_16A4 (size 0x438) */
 /* @text 0x1ADC fn_11_1ADC (size 0x474) */
 /* @text 0x1F50 fn_11_1F50 (size 0x72C) */
-/* @text 0x267C fn_11_267C (size 0x204) */
+#include "effect/lib/z30/fx_band2c_place.inc" /* @text 0x267C */
 /* @text 0x2880 fn_11_2880 (size 0x408) */
 /* @text 0x2C88 fn_11_2C88 (size 0x244) */
 #include "effect/lib/funnel/fx_swarm128f_draw_r2.inc" /* @text 0x2ECC */
