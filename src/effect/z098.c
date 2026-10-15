@@ -7,8 +7,14 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
+/*
+ * The colour statics of _unresolved stay const here although the retail spawn blocks load each colour right after
+ * the store before it (writable statics): the accepted `#pragma section data_type ".rodata" ".rodata"` would also
+ * move the kite switch's jump table, which the original keeps in .data, into .rodata (docs/effect-lib.md,
+ * "b143, b131, z098 lane").
+ */
 #include "effect/lib/pool_head_a.inc"
-#include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/light_step_c.inc"
 
 #include "effect/lib/debris/fx_kites_step.inc" /* @text 0x1208 */
 #include "effect/lib/ring/fx_twists_step.inc" /* @text 0x180C */
@@ -72,13 +78,13 @@ s32 _unresolved(Z098Work* w, s32 cmd)
     Vec a;
     Vec tv;
     Vec v;
+    GXColor col;
     f32 dx;
     f32 dy;
     f32 dz;
     f32 len;
     s32 i;
     s32 j;
-    u32 u;
     s32 slot;
     u8* np;
 
@@ -118,9 +124,9 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         a.z = 0.0f;
         w->ang_b = a.y;
         if (w->ang_b < -1.5707964f) {
-            w->ang_b = w->ang_b + 6.28318548f;
+            w->ang_b += 6.28318548f;
         }
-        w->ang_step = (w->ang_b - w->ang_a) * 0.03125f;
+        w->ang_step = (w->ang_b - w->ang_a) / 32.0f;
         w->tpos = b;
         return 0;
     }
@@ -130,7 +136,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         fn_800AD120(w->target, &a);
         fn_800AD180(w->source, &b);
         i = 0;
-        a.y = a.y + 2.0f;
+        a.y += 2.0f;
         dx = 0.01f * (b.x - a.x);
         b.y = a.y;
         dz = 0.01f * (b.z - a.z);
@@ -150,11 +156,9 @@ s32 _unresolved(Z098Work* w, s32 cmd)
                 w->twists[slot].twist = 0.0f;
                 w->twists[slot].rx = 25.0f;
                 w->twists[slot].ry = 14.0f;
-                w->twists[slot].drx = 0.0f;
-                w->twists[slot].dry = 0.0f;
+                w->twists[slot].drx = w->twists[slot].dry = 0.0f;
+                w->twists[slot].phase = w->twists[slot].dphase = 0.0f;
                 w->twists[slot].len = 2.0f;
-                w->twists[slot].phase = 0.0f;
-                w->twists[slot].dphase = 0.0f;
                 w->twists[slot].pos = a;
                 w->twists[slot].pos.x = w->twists[slot].pos.x + dx * (f32)i;
                 w->twists[slot].pos.y = w->twists[slot].pos.y + dy * (f32)i;
@@ -224,7 +228,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         w->kites[slot].dsize_a = 5.0f;
         w->kites[slot].dang = 0.0f;
         w->kites[slot].pos = v;
-        for (u = 0; u < 8; u++) {
+        for (i = 0; i < 8; i++) {
             slot = fx_find_free_kite(w->kites, 9);
             if (slot >= 0) {
                 w->kites[slot].life_max = 0x14;
@@ -234,11 +238,11 @@ s32 _unresolved(Z098Work* w, s32 cmd)
                 w->kites[slot].flat = 0x10;
                 w->kites[slot].color_a = c_k1a;
                 w->kites[slot].color_b = c_k1b;
-                w->kites[slot].ang = -30.0f + 22.5f * (f32)u;
+                w->kites[slot].ang = -30.0f + 22.5f * (f32)i;
                 w->kites[slot].pos = v;
                 w->kites[slot].size_b = 0.600000024f;
                 w->kites[slot].dang = -3.0f;
-                switch (u) {
+                switch (i) {
                 case 0:
                     w->kites[slot].size_a = 10.0f;
                     w->kites[slot].dsize_a = 2.5999999f;
@@ -358,7 +362,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
             }
         }
     }
-    fx_light_step(&w->light);
+    fx_light_step_c(&w->light, &col);
     fx_discs_step(w->discs, ot, 3);
     fx_halos_step(w->halos, ot, 50);
     fx_twists_step(w->twists, ot, 16);
