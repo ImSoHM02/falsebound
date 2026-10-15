@@ -342,10 +342,11 @@ entries). Each story has one more script than `MissionDef` entries, probably the
 
 | Offset | Content |
 |---|---|
-| `0x00` | header: start day/hour/minute at +2..+4, end (time limit) at +5..+7 |
-| `0x11` | eight 0x11-byte node records (bases: owner, kind, garrison, facilities, event chance, value, three shop entries), then three reward skill ids (0xFF none), `win_msg[3]`, `lose_msg[3]` (u16 message ids, 0xFFFF none) |
+| `0x00` | header: byte 0 = 1 plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 = the mission's number in its story (not read), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.unk36`), byte 0x10 unknown |
+| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (0xFF none), value / 10 (gold), a byte stored as `unk24`, event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]`, `lose_msg[3]` (u16 message ids, 0xFFFF none) |
 | `0xA8` | sixteen 8-byte unit placements: mode 0 = in a base, mode 1 = on the map at s16 (x, z) |
-| `0x128`, `0x12A` | two u16 entry points (intro, mission lost); 0xFFF0 or 0 = none |
+| `0x128`, `0x12A` | two u16 entry points: `0x128` where the story hub resumes (the skip record that ends the intro, 3.3 "How a script runs"), `0x12A` the start of the map part (the interpreter begins three commands earlier on the debug and challenge path); 0xFFF0 or 0 = none |
+| `0x12C` | four bytes, always `00 00 00 5A`, not read |
 | `0x130` | 0x400 commands of 16 bytes: `u8 kind` (0 command, 0x4C marker whose u16 at +2 is the map mode, 0xFF skipped), `u8 op`, 14 argument bytes |
 
 16-bit fields are big-endian. The map interpreter is `fn_8002066C` ([unit_800060C8.c](../src/game/unit_800060C8.c)); the hub has a
@@ -366,19 +367,38 @@ returns, and anything else is a call. The opcodes 12-65 are:
 | 25, 26, 27 | wait `w2` frames (0 = until loaded) / popup / goto |
 | 29 | the two facility slots of a base (value + 1; above 6 none; kinds 1, 2 get a random build timer) |
 | 30, 31 | return from a call / to the base level; in an engagement (mode 9) only in its first 90 frames, else yield |
-| 32, 33, 34 | engagement triggers: marshal `b3` meets enemy `b5` / near a point / at a base |
-| 35, 36 | give monster `w2` at level `b5` / remove a marshal or monster |
+| 32, 33, 34 | engagement triggers: marshal `b3` meets enemy `b5` / a player unit comes within `w6` of a point (enemy `b10`, arena `b11`, 0xFF = from the terrain) / at a base. The command starts the battle, runs again when the map scene comes back, and then calls its first target when the player won (`fn_800AE69C() == 0`; 0 = carry on, 0xFFFF = return) and its second otherwise (lost or drawn) |
+| 35, 36 | give: `b4` 0 = monster `w2` at level `b5` (marked owned and seen; `b6` nonzero shows the "has joined your army" popup), 1 = skill card `w2` (`fn_800A6EBC`), 2 = the story's start unit number `w2` (`fn_800A7DD8`: its marshal and monsters) / remove: `b2` 0 = marshal `b3` (taken out of the army and locked), else monster `b3` (out of every formation, owned flag cleared) |
 | 37, 38 | show / hide location icon (hub only) |
-| 39 | end of mission (`b2` 0 = lost). On a win: gold = reward byte x 10 minus an amount from `fn_80016A48`, up to three skill cards, sound `0x1037`, pop to the hub |
+| 39 | end of mission (`b2` 0 = lost). On a win: gold = the last byte of node record 7 (file offset 0x98) x 10 minus an amount from `fn_80016A48`, up to three skill cards, sound `0x1037`, pop to the hub |
 | 40 | `b2` on: close the map windows; off: open them |
 | 41 | enemy squad appears as unit `b3` (marshal `b5`; monsters `b7`, `b12`, `b17` with levels and skills); spans two records, the second is data |
 | 42, 44, 45, 46 | a player unit appears from a formation / switch a unit on / place a unit (into a base, or onto the map heading for another unit) / remove a unit |
-| 43 | load the model of a monster or marshal |
+| 43 | load the model and portrait of a marshal (`b4` 0) or monster (`w2`); a dialogue shows a face only for a marshal or monster loaded this way (then wait with opcode 25, `w2` = 0) |
 | 47 | AI of an enemy unit (kind, state, target) |
-| 48-63 | conditions: clock at 00:00:00; time limit reached; base owned by side; engagement at base; flag equals; marshal meets enemy; a unit near a point; garrison contains monster; count of bases owned; clock equals; player owns skill / monster; unit defeated; monster in a marshal's team; map-mode bit (`unk90` bit 11); at least one story cleared (63, `GameData.story_clear != 0` through `fn_800A6D1C`) |
+| 48-63 | conditions: clock at 00:00:00; clock equals the end time; base owned by side; engagement at base; flag equals; marshal meets enemy; a unit near a point; garrison contains unit; count of bases owned; clock equals; marshal unlocked (58, `fn_800A76B8`); monster owned (59, `fn_800A7814`); unit defeated; monster in a marshal's team; map-mode bit (`unk90` bit 11); at least one story cleared (63, `GameData.story_clear != 0` through `fn_800A6D1C`; its first target is the "no" one, at `w2`, the second the "yes" one at `w4`, the reverse of the others) |
 | 64, 65 | play sound `w2` / copy HP between two units |
 
 Details: [map.h](../include/game/map.h), [game-structs.md](game-structs.md) 4.4, [matching-log.md](matching-log.md) (`unit_800060C8.c`).
+
+**How a script runs.** The file is read by two interpreters that share one context (`HubScript`/`MapScriptCtx` at `0x80195F7C`: command index `pc`,
+script mode, call stack depth `sp`, wait counter, 16 flag bytes). The story hub (`fn_8002E738`) runs it first and knows only 12, 13, 14, 22, 25,
+27, 28, 30, 31, 35, 36, 37, 38, 40, 43, 64 and the end-of-section record; any other opcode makes it yield forever. On the hub's first entry
+for a mission it starts at command 0 in mode 0; later entries (flag 2 of `GameData.flags`) resume at the hub entry point in mode 2. The map
+scene (`fn_8002066C`) carries on from where the hub stopped, with all the opcodes, one command per frame until a command yields.
+
+A command is 16 bytes: `kind`, `op`, 14 argument bytes. Kind 0 is a command, kind 0x4C a **marker** (a block header: the halfword at +2 becomes the
+script mode while the mode is below 4; the map's main loop sits behind the marker of mode 4, the blocks it calls carry markers of mode 5 and up),
+kind 0xFF a **skip** record that ends a section (`fn_8002B758` returns -1: in the hub at mode 2 it waits there until the player presses START and
+opens the card menu once; in the map at mode 4 it jumps back to the map entry point (so the commands in front of it are the polling loop), in any other
+mode it moves on). A mission file has this shape: markers of mode 0 and 1 with empty sections, mode 2 holding the hub intro (dialogues, models,
+icons) that ends in a skip, mode 3 the map set-up (enemy AI, camera, fade, briefing popup) that ends with a `goto` to the mode 4 marker, the polling
+loop of conditions that each call a block, and the blocks (each ends with a return). Opcode 27 jumps (no stack); a condition target is 0 = fall
+through, 0xFFFF = return, anything else a **call**: the address after the condition is pushed on a four-entry stack (`HubScript.stack`; a fifth call
+writes into flag bytes 0 and 1) and the target runs until opcode 30 pops it (31 drops the whole stack and returns to the first call site). Targets are
+byte offsets in the file (`fn_8002B7C8`: `(offset - 0x130) / 16`). Unused records are all zero and make the interpreter yield forever (it does nothing
+for opcode 0), so every block must end in a return, a jump or a skip. The scripts are plain data, the bytes of a command that no opcode reads are
+whatever the authoring tool had in memory (ASCII fragments of its own file names, float bit patterns): they are not zero, and not meaningful.
 
 **Later playthroughs in the scripts (opcode 63).** `GameData.story_clear` holds one bit per finished story (Yugi 1, Seto 2, Joey 4,
 set by the hub at a story's end). Opcode 63 only asks whether any bit is set, so the scripts know two cases: first playthrough or
@@ -395,7 +415,7 @@ adds the new hero's start monsters (those not owned yet, +30 levels per cleared 
 Seto's scripts "a story is cleared" may mean Yugi's or an earlier Seto run. Something the player keeps (a monster only one final mission
 gives, tested with opcode 59) can stand for one specific story. Every mission script is 0x4130 bytes with 0x400 command slots and
 uses 85 to 293 of them; the rest is zero, so new command blocks fit after the last used command without moving any jump target.
-The 56 scripts give monsters through opcode 35 at 110 places.
+The 56 scripts give monsters through opcode 35 at 110 places. The idiom for "run this block now" is an opcode 63 whose two targets are the same offset (a call either way), used by no original script; `Y23`, `S22` and `J11` (no map entry, hub entry 0xFFF0) are the story ending scenes. Facility kind bytes in the node records are stored as they are, those set by opcode 29 are value + 1 (0..6).
 
 ### 3.4 Event scripts (cut-scenes)
 
@@ -985,7 +1005,7 @@ The last column says whether a player can see the effect.
 | `pad.c` `fn_80092DC8` | calls the SDK's `PADClamp` on one `PADStatus` local; the SDK function walks four records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
 | sound driver `fn_800DFC90` | queues a stream event with `f3C = (f3C + 1) % f30`; `f30` is only set when the stream's header is parsed, after the first "start" event. On the PowerPC a divide by zero does not trap and the parse overwrites the result. | no |
 | sound driver, streams (`fn_800E1B44`) | a click at every wrap of a streamed track's ARAM ring (about every 20.8 s for the title jingle). The ADPCM loop context at the wrap is built from three raw bytes of the data just read, not from decoded samples, and the first wrap uses a zero context. The decoder needs about 100 samples to recover (6 ms of error, up to 6,300 LSB at the first wrap of the title jingle). A real console and an emulator's accurate AX produce the same samples. | yes, a faint tick in long music |
-| map script interpreter `fn_8002066C` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 advances `pc` twice on its finish path and writes 0xBB back into the loaded script; opcode 54 keeps scanning after a hit; opcode 61 branches and then still runs its next check. `fn_80025724` reads a model loop counter (`i = 0x27`, out of range) in its mode-9 branch. | not known to be hit |
+| map script interpreter `fn_8002066C` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 advances `pc` twice on its finish path and writes 0xBB back into the loaded script; opcode 54 keeps scanning after a hit, and with `taken` = 0 advances `pc` once per matching unit and still runs `not_taken` afterwards (`S07.lsc` command 43 is such a command); opcode 61 ignores its test when `taken` = 0 (it then always runs `not_taken`), and when the test holds and `not_taken` = 0 it steps `pc` past the first command of the `taken` block (the two scripts that use it, `S12.lsc` and `y09.lsc`, start that block with a marker), and with both set it calls both; opcodes 13/14 divide 0x80 by the frame count (0 divides by zero, guarded in the PC build); a call made with four calls open writes into the script flags. `fn_80025724` reads a model loop counter (`i = 0x27`, out of range) in its mode-9 branch. | not known to be hit |
 | map HUD (`fn_8000EEA4`, `fn_80010B28`, `fn_8001236C`) | `page` read uninitialised when the phase is 0xC-0xE and `info_kind != 2`; side 1 writes the colour to `d` but draws the name with `c`; a leftover loop counter in a threshold. | possible small HUD glitches (unconfirmed) |
 | `texp.c` `HSD_TExpSetReg` | assembles TEV constants in an uninitialised local array `GXColor reg[8]`, so some constant-colour calls carry stack garbage in channels the TEV does not use. | no |
 | `model.c` `fn_8009B414` | in a load mode other than 0, 1 or 2 (retail uses 2) the file-name buffer is left uninitialised. | not reachable in retail |
