@@ -12,7 +12,7 @@
 #include "effect/lib/swirl/fx_swirl_init_p4.inc" /* @text 0x46C */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xD10 */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0xEAC */
-/* @text 0x1234 fn_120_1234 (size 0xB24) */
+#include "effect/lib/swirl/fx_swirl_update_n1.inc" /* @text 0x1234 */
 #include "effect/lib/swirl/fx_swirl_cyl_place_n1.inc" /* @text 0x1D58 */
 #include "effect/lib/swirl/fx_swirl_cyl_draw_r1.inc" /* @text 0x1FCC */
 #include "effect/lib/swirl/fx_swirl_b_place_n1.inc" /* @text 0x2770 */
