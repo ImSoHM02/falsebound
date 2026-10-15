@@ -206,6 +206,15 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
 * The animation sets do not start from the archive's rest pose: they pose many joints at values other than the descriptor's and hold them there for
   the whole set (186 of the 187 monsters have such joints; Dark Magician's staff joint 88 is one), and 198 of the monsters' 902 animation sets hold
   every joint still (one pose).
+* A joint without `JOBJ_CLASSICAL_SCALE` compensates its parent's accumulated scale per axis (`HSD_MtxSRT` divides by the parent's `scl`),
+  so under a parent scaled unevenly its local matrix (`inverse(parent.mtx) * joint.mtx`) is a stretch along turned axes, not a translation,
+  rotation and scale: 32 of the 187 monsters (513 joints) and 3 other archives have such joints at some frame. Models hide parts by
+  scaling a joint to 0 along an axis (Larvae Moth, 105, joint 33); the compensation then divides by 0, and a child of such a joint can get
+  a matrix that is not finite (105's joint 34, which carries no mesh, in 264 frames of its animation sets): harmless, nothing is drawn with it.
+* Envelope matrices (`HSD_Joint.mtx`, the inverse bind matrices) map from the skeleton root's own space (bind space), not from the world:
+  at the rest pose `joint.mtx * envelopemtx` has the skeleton root's scale and lies near its matrix (event scene 03: scale 15 at about
+  -22,000 units; Blue-Eyes: 0.70). Skinned vertices are stored in that space. They can hold a scale of their own: 1,312 joints that carry
+  vertex weights in 56 of the 187 monsters have one.
 * The camera's viewport call for the interlaced render mode is `GXSetViewportJitter(..., VIGetNextField())`; field 0 shifts the top edge by half a pixel.
 * The 601 model archives are 187 monsters, 24 event scenes and 390 non-empty scenery pieces (`BATTLEnn`/`LOCALnn` members); the ones looked at all carry a camera and two to five lights, and most scenery pieces are a handful of textured meshes. A few pieces are single quads with animations of thousands of frames (texture scrolls).
 
