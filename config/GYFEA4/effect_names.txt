@@ -735,3 +735,4 @@ b136 fn_137_10B4 fx_motes128n_place grid128/fx_motes128n_place.inc
 b136 fn_137_145C fx_sprites128_draw grid128/fx_sprites128_draw.inc
 b136 fn_137_1CB0 fx_grid24_draw_n1 grid128/fx_grid24_draw_n1.inc
 b117 fx_swirl2_init_p1 fx_swirl2_init_p1 swirl/fx_swirl2_init_p1.inc
+b117 fn_120_3914 fx_swirl2_update_r1 swirl/fx_swirl2_update_r1.inc
