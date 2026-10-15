@@ -2638,12 +2638,11 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
         if (newline == (text[idx] & 0x1FFF)) {
             brk = 1;
         } else {
-            for (j = idx; j < n_text; j++) {
+            for (j = idx; j < n_text; j++, wlen++) {
                 c = text[j] & 0x1FFF;
                 if (newline == c || space == c) {
                     break;
                 }
-                wlen++;
             }
             if (cur + wlen > max_cols) {
                 for (i = 0; i < nk; i++) {
@@ -2672,9 +2671,7 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
         for (j = 0; j < count; j++, idx++) {
             c = text[idx];
             if (newline != (c & 0x1FFF)) {
-                bufp[cur] = c;
-
-                cur++;
+                bufp[cur++] = c;
             }
         }
     }
