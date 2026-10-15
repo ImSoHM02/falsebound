@@ -704,6 +704,20 @@ through the aim matrix of the chord (the pitch/heading pair above, built by a sm
 spawned on one chord piece `path[idx]..path[idx + 1]` per frame (frames 0x18-0x37), aimed at the next point. The block lives in the
 frame and is read back every iteration (the original passes it by address).
 
+**Surge (b129, b132; b123 adds a second part).** One work area at +0x30C (`FxSurgeWork`, 0x2094 bytes): a streak from the first target's
+attachment point 0 towards point 1, 128 sparks that spiral up from the source (they turn into a second, rising kind once the stage reaches
+0xFFFE), four pulses that travel from the source to the target as two-piece strips, and 12 bursts round the target, each a ring of 16 glow
+sprites plus 96 strip pairs; a burst restarts at the target with a new seed (+0x7576) when its last ring sprite is through, until stage
+0xFFFE. The bursts only run once the pulses have arrived (`pflag`, set by `fx_pulses4_step` when a pulse passes 0x3000). Of each burst's
+96 strips only the first 16 are ever drawn (the draw loop runs to 16, the place loop to 96: an original quirk, visible as sparser bursts
+than the data allow). The light alternates between the source and the target every frame. Like b014 and the other camera-shake modules,
+the effect saves the camera's eye and interest at the start (`fn_800943E8`/`fn_80094298`) and writes them back every frame
+(`fn_8009436C`/`fn_8009421C`) until it is over. The per-frame scratch is 0x9A18 bytes (the step function allocates a 0x9A98-byte frame).
+
+**b110** is the burst family (b091) with part P cut to 128 motes on two fixed lines (attachment points 0x3F and 0x49 of the first target,
+each lifted by 2) plus 64 spray motes of two kinds that bob on a sine round their start points (`FxBurstP2`, 0x1648 bytes); part Q is the
+family's own, and there is no part R.
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
