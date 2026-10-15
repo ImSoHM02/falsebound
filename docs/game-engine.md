@@ -181,6 +181,22 @@ Two subclasses of the material class (`custom_hsd_mobj0/1`, library `custom_clas
 `mobj1` builds a colour/blend effect into the TEV expression (0 modulate, 1 add, 2 subtract, 3 reverse subtract, 4 off), and the
 model code recompiles every material's TEV when the effect changes.
 
+Joint matrices and skinning, as the rendering code uses them (found by exporting every monster and comparing with the renderer):
+
+* A joint's local matrix is `T * Rz * Ry * Rx * S` from the descriptor's translation, XYZ Euler angles (radians) and scale, but a joint with the
+  classical-scale flag (`JOBJ_CLASSICAL_SCALE`) compensates its parent's accumulated scale, and the IK joints and effectors (`JOBJ_JOINT1`, `JOBJ_JOINT2`,
+  `JOBJ_JOINT`) get their matrices from the constraint solver of their `HSD_RObj` (in Dark Witch, 34 joints, the IK chain and what hangs off it, differ from
+  the plain translation/rotation/scale pose): the rest pose cannot be computed from the descriptor alone.
+* An *instance* joint (`JOBJ_INSTANCE`) has no children of its own; its `child` is another joint of the same archive (found through the ID table), drawn with
+  `instance.mtx * inverse(target.mtx)` in front of the target's own matrices, so the shared tree takes the instance's place.
+* Envelope (skinned) PObjs: the vertex's matrix index divided by 3 picks an envelope of the PObj (up to ten); the vertex matrix is the weighted sum of
+  `joint.mtx * joint.envelopemtx` (`HSD_Joint.mtx` is the inverse bind matrix). When the first entry of the envelope has weight 1 and the DObj sits on the
+  skeleton root (`JOBJ_SKELETON_ROOT`) the vertex uses `joint.mtx` alone: its coordinates are local to the joint, not in bind space. A DObj on any other joint
+  multiplies the matrix by `inverse(skeleton) * joint` of that DObj (the skeleton is the nearest ancestor with `JOBJ_SKELETON` or `JOBJ_SKELETON_ROOT`; 55
+  of the 187 monsters have such DObjs).
+* The camera's viewport call for the interlaced render mode is `GXSetViewportJitter(..., VIGetNextField())`; field 0 shifts the top edge by half a pixel.
+* The 601 model archives are 187 monsters, 24 event scenes and 390 non-empty scenery pieces (`BATTLEnn`/`LOCALnn` members); the ones looked at all carry a camera and two to five lights, and most scenery pieces are a handful of textured meshes. A few pieces are single quads with animations of thousands of frames (texture scrolls).
+
 Details: [src/sysdolphin/baselib/](../src/sysdolphin/baselib/), [hsd/jobj.h](../include/game/hsd/jobj.h), [model-recon.md](model-recon.md), [game-structs.md](game-structs.md) 4.8, 4.16.
 
 ### 2.3 Model slots
@@ -703,7 +719,7 @@ The trait kinds seen are 0 speed -1, 1 status at battle start, 2 immune, 3 attac
 
 Ids `0..0xB0` (177) are the playable monsters. `0xB4..0xB6` are the second forms of the three Egyptian Gods `0xA1..0xA3`, summoned in
 battle. `0xB8..0xBA` are the title-screen models (card numbers `0x37A..0x37C`). `0xB1..0xB3` and `0xB7` are referenced by no code
-or script (open question 1). `0xB1..0xBA` all use the pictures of `0xA1..0xA3`: card numbers `0x372..0x37C` are remapped to
+or script; they are cut-scene models: `0xB1`, `0xB2` and `0xB3` hold the same meshes and textures as `0xA1..0xA3` (and the title models `0xB8..0xBA`) with a single long animation each (Obelisk 330 frames, Slifer 200, Ra 120) and the archive's own camera and lights (the title models: 124, 90 and 155 frames, five lights; the battle models carry four to five animation sets): the God appears off-screen, rises or unfolds and settles into its standing pose. `0xB7` is Ra's golden sphere (28 DObjs, 54 textures, one 740-frame animation): the sphere rotates and its shell splits open to show feathered wings inside. `0xB1..0xBA` all use the pictures of `0xA1..0xA3`: card numbers `0x372..0x37C` are remapped to
 `0x360..0x362` in the picture lookup.
 
 The card number is the key to the assets. `fn_800A5580(id)` gives the card number, and `fn_800A55C0(card)` returns the first table
@@ -1176,7 +1192,7 @@ These are things the code and the disc do not tell us yet.
 
 ### Content and data
 
-1. What are the display models `0xB1-0xB3` and `0xB7`? Name messages decode to Obelisk, Slifer and Ra. They carry the title models' placeholder stats (9999 HP, 0 ATK/DEF) and archive sizes like the title models, and no code or script names them. Swapped into the title they are not in the title camera's view (`0xB7` only shows its bottom). They are probably unused display models of an earlier or alternate title/cut-scene set; a model viewer is needed to settle it.
+1. (Answered 2026-10-15, see 4.2.) The display models `0xB1-0xB3` and `0xB7` are cut-scene models: three God appearance animations (the same meshes and textures as the battle and title Gods, one long animation each) and Ra's golden sphere opening. Nothing in the game starts them; why they were left on the disc is not known.
 2. The meaning of `MonsterDef` bytes `+0x0A` and `+0x0B`, the `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
 3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies, and `MissionDef` `unk1/unk2/unk4`.
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
