@@ -1,0 +1,101 @@
+#include <effect/lib/fxscr9.h>
+
+/*
+ * Draws the screen ribbon placed by fx_scr9_place: two columns of 32 quads, each cell once with the ribbon's first layer
+ * (the quad that is drawn) and set up a second time for the second layer (colour B, additive blend), which is filled in
+ * and never drawn. The texture window of both comes from the jittered copies p1 and p2 through fx_quad_screen_uv, the
+ * vertex positions are the base points p0. The depth key is 0.
+ */
+static void fx_scr9_draw(void* unused, FxScr9Work* w, FxScr9Scratch* s)
+{
+    FxQuadT qa;
+    FxQuadT qb;
+    GfxPrim dead;
+    Vec p[4];
+    GfxOT* ot;
+    s32 i;
+    s32 j;
+
+    ot = fn_800A1998();
+    dead.flags = 0;
+    dead.tag = 0x28;
+    dead.count_m1 = 0;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    qa.q.hdr.flags = 0x886;
+    qa.q.hdr.count_m1 = 3;
+    qa.q.hdr.tag = 0x78;
+    qa.q.hdr.tex_layers = 0;
+    qa.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    qa.q.hdr.next = NULL;
+    fn_8009FAD4(&qa.q.hdr, 1);
+    qb.q.hdr.flags = 0x886;
+    qb.q.hdr.count_m1 = 3;
+    qb.q.hdr.tag = 0x78;
+    qb.q.hdr.tex_layers = 0;
+    qb.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    qb.q.hdr.next = NULL;
+    fn_8009FAD4(&qb.q.hdr, 1);
+    fx_quad_texture(&qa.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&qb.q, w->tex[1], 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fn_8009FB34(&qa.q.hdr, 0x40000);
+    fn_8009FB34(&qb.q.hdr, 0x40000);
+    for (j = 0; j < 2; j++) {
+        for (i = 0; i < 32; i++) {
+            qa.q.v[0].color.r = w->col_a[0];
+            qa.q.v[0].color.g = w->col_a[1];
+            qa.q.v[0].color.b = w->col_a[2];
+            qa.q.v[0].color.a = s->alpha_a;
+            qa.q.v[1].color.r = w->col_a[0];
+            qa.q.v[1].color.g = w->col_a[1];
+            qa.q.v[1].color.b = w->col_a[2];
+            qa.q.v[1].color.a = s->alpha_a;
+            qa.q.v[2].color.r = w->col_a[0];
+            qa.q.v[2].color.g = w->col_a[1];
+            qa.q.v[2].color.b = w->col_a[2];
+            qa.q.v[2].color.a = s->alpha_a;
+            qa.q.v[3].color.r = w->col_a[0];
+            qa.q.v[3].color.g = w->col_a[1];
+            qa.q.v[3].color.b = w->col_a[2];
+            qa.q.v[3].color.a = s->alpha_a;
+            qb.q.v[0].color.r = w->col_b[0];
+            qb.q.v[0].color.g = w->col_b[1];
+            qb.q.v[0].color.b = w->col_b[2];
+            qb.q.v[0].color.a = s->alpha_b;
+            qb.q.v[1].color.r = w->col_b[0];
+            qb.q.v[1].color.g = w->col_b[1];
+            qb.q.v[1].color.b = w->col_b[2];
+            qb.q.v[1].color.a = s->alpha_b;
+            qb.q.v[2].color.r = w->col_b[0];
+            qb.q.v[2].color.g = w->col_b[1];
+            qb.q.v[2].color.b = w->col_b[2];
+            qb.q.v[2].color.a = s->alpha_b;
+            qb.q.v[3].color.r = w->col_b[0];
+            qb.q.v[3].color.g = w->col_b[1];
+            qb.q.v[3].color.b = w->col_b[2];
+            qb.q.v[3].color.a = s->alpha_b;
+            p[0] = s->p1[j][i];
+            p[1] = s->p1[j + 1][i];
+            p[2] = s->p1[j + 1][i + 1];
+            p[3] = s->p1[j][i + 1];
+            fx_quad_screen_uv(&qa.q, p, 1.0f);
+            p[0] = s->p2[j][i];
+            p[1] = s->p2[j + 1][i];
+            p[2] = s->p2[j + 1][i + 1];
+            p[3] = s->p2[j][i + 1];
+            fx_quad_screen_uv(&qb.q, p, 1.0f);
+            qa.q.v[0].pos = s->p0[j][i];
+            qa.q.v[1].pos = s->p0[j + 1][i];
+            qa.q.v[2].pos = s->p0[j + 1][i + 1];
+            qa.q.v[3].pos = s->p0[j][i + 1];
+            qb.q.v[0].pos = s->p0[j][i];
+            qb.q.v[1].pos = s->p0[j + 1][i];
+            qb.q.v[2].pos = s->p0[j + 1][i + 1];
+            qb.q.v[3].pos = s->p0[j][i + 1];
+            fn_800A0BE4(&qa.q.hdr, ot, 0);
+        }
+    }
+    fn_800A0848(3, ot, 0);
+}

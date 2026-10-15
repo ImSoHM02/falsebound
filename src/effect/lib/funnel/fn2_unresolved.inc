@@ -1,0 +1,123 @@
+/*
+ * The effect function of b002: the funnel of b000 (fn_unresolved.inc) with the first part following a path of three
+ * points. The start sets three attachment points of the first target (0x30, 0x38, 0x42) and one of the second, then
+ * runs the two inits; each frame re-asks the target for the three path points (for the first part until stage
+ * 0xFFFE, for the second part while the first part's stage is below it) before the two updates run (only while
+ * their stage is below 0x10000). The stage steps come at frames 0x14, 0x1E, 0x31, 0x37 (second init), 0x8C,
+ * 0x96, 0xA0, 0xAA; the effect closes at 0xAF and ends after 0xC8 frames.
+ */
+typedef struct FxFn2MainWork {
+    /* 0x000 */ FxWaveCtl ctl;
+    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
+    /* 0x30C */ FxFnUpdbWork top1;
+} FxFn2MainWork;
+
+s32 _unresolved(FxFn2MainWork* w, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxFnUpdbWork* t1 = &w->top1;
+    FxFnUpd2bWork* t2 = (FxFnUpd2bWork*)(t1 + 1);
+    Vec dir;
+    s32 a;
+    s32 b;
+    s32 ret;
+
+    if (cmd >= 0) {
+        w->ctl.done = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        fx_set_target_joints3(0x30, 0x38, 0x42, 1);
+        ret = fx_fn_init1_r1(&w->ctl, cmd, (FxFnInit1Work_fxfninit1r1*)t1);
+        if (ret == 0) {
+            return fx_fn_init2_r1(&w->ctl, cmd, (FxFnInit2Work_fxfninit2r1*)t2);
+        }
+        return ret;
+    }
+    w->ctl.running = 0;
+    fn_80093340(w->ctl.view);
+    fn_800930D8(w->ctl.base);
+    a = fn_800A8684();
+    b = fn_800A86A4();
+    fn_800ACE40(a, 0, &w->ctl.src);
+    fn_800ACE40(b, 0, &w->ctl.p2);
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    if (w->ctl.frame == 0) {
+        w->ctl.mid0 = w->ctl.src;
+        w->ctl.dst = w->ctl.p2;
+        w->ctl.dir0 = w->ctl.dir;
+    }
+    dir = w->ctl.dir;
+    w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    if (w->ctl.frame >= 0 && t1->stage < 0x10000) {
+        if (t1->stage < 0xFFFE) {
+            fn_800ACE40(a, 0, &t1->pts[0]);
+            fn_800ACE40(a, 1, &t1->pts[1]);
+            fn_800ACE40(a, 2, &t1->pts[2]);
+        }
+        fx_fn_update_r1(&w->ctl, cmd, t1);
+    }
+    if (w->ctl.frame >= 0 && t2->stage < 0x10000) {
+        if (t1->stage < 0xFFFE) {
+            fn_800ACE40(a, 0, &t2->pt[0]);
+            fn_800ACE40(a, 1, &t2->pt[1]);
+            fn_800ACE40(a, 2, &t2->pt[2]);
+        }
+        fx_fn_update2_r1(&w->ctl, cmd, t2);
+    }
+    if (w->ctl.frame >= 0x14 && t2->stage < 1) {
+        t2->stage = 1;
+    }
+    if (w->ctl.frame >= 0x1E && t1->stage < 2) {
+        t1->stage = 2;
+    }
+    if (w->ctl.frame >= 0x31 && t1->stage < 4) {
+        t1->stage = 4;
+    }
+    if (w->ctl.frame >= 0x37 && t2->stage < 2) {
+        fx_fn_init2b_r1(&w->ctl, cmd, (FxFnInit2Work_fxfninit2br1*)t2);
+        t2->stage = 2;
+    }
+    if (w->ctl.frame >= 0x8C && t1->stage < 0xFFFD) {
+        t1->stage = 0xFFFD;
+    }
+    if (w->ctl.frame >= 0x96 && t1->stage < 0xFFFE) {
+        t1->stage = 0xFFFE;
+    }
+    if (w->ctl.frame >= 0xA0 && t1->stage < 0xFFFF) {
+        t1->stage = 0xFFFF;
+    }
+    if (w->ctl.frame >= 0xAA && t2->stage < 0xFFFF) {
+        t2->stage = 0xFFFF;
+    }
+    if (w->ctl.frame >= 0xAF) {
+        w->ctl.running = 0;
+    }
+    if (t1->stage == 0x10000) {
+        w->ctl.done = 0x10000;
+    }
+    w->ctl.frame++;
+    w->ctl.frame = w->ctl.frame % 0x1000000;
+    if (w->ctl.frame > 0xC8) {
+        return 5;
+    }
+    if (w->ctl.running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (w->ctl.done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
