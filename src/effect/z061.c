@@ -31,7 +31,7 @@
 
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0x704 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xB08 */
-/* @text 0xD68 fn_18_D68 (size 0x854) */
+#include "effect/lib/wave/fx_wave_init_z061.inc" /* @text 0xD68 */
 #include "effect/lib/wave/fx_wave_update_z061.inc" /* @text 0x15BC */
 #include "effect/lib/wave/fx_wave_rings16_pts_z061.inc" /* @text 0x2220 */
 #include "effect/lib/wave/fx_wave_rings16_draw_z061.inc" /* @text 0x2538 */

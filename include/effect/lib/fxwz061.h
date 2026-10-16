@@ -227,6 +227,7 @@ static void fx_wave_helices_draw_z061(FxWaveHost* host, struct FxWaveWork_fxwave
 static void fx_wave_table_draw_r1(FxWaveHost230* host, struct FxWaveWork_fxwavetabledrawr1* w, struct FxWaveScratch_fxwavetabledrawr1* s);
 static void fx_wave_ring_draw_r1(FxWaveHost230* host, struct FxWaveWork_fxwaveringdrawr1* w, struct FxWaveScratch_fxwaveringdrawr1* s);
 static void fx_halo33_draw_r5(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr5* w, struct FxHalo33Scratch_fxhalo33drawr5* s);
+static s32 fx_wave_init_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w);
 static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w);
 
 #endif /* EFFECT_LIB_FXWZ061_H */
