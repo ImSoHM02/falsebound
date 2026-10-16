@@ -2761,3 +2761,54 @@ new bodies add literals in front of theirs).
 * `fx_burst_step` (b039, b044, z175) is 11 words longer than the target in all three: the anchor addresses each pool entry through an
   element pointer where the target uses the base with large displacements.
 * `fx_trail_init.inc` (the trail-init WARN in about 18 modules): the target builds the unrolled progress step `-0x2C000` with one `addis`.
+
+## Correctness audit (2026-10-17)
+
+The sibling sweep found that `gate.py` masks every float load displacement and `equiv_check` compares no field offsets.
+This lane checked every function instance present in both objects (3,636, of which 567 are retargeted or patched bodies:
+`*_rN`, `*_nN`, `*_pN`, `*_tN`, `*_<module>`) with two new checks (scripts in `build/audit/` of the lane's worktree, to go to
+`build/cw/worker_tools/effect_modules/audit/`):
+
+* **`fcheck2.py`**: aligns target and ours (registers masked), drops pool accesses (anchor register, also through spills),
+  stack accesses (r1 and registers holding r1 + k), then compares displacements of loads, stores and `addi` field
+  addresses by width class (`lwz`/`lfs` alike). A displacement only one side uses is class **H**; groups moved by one
+  constant (element pointer against base + displacement) are **S**; accesses that agree once the base is followed as
+  parameter + offset are taken out; count-only (reload/CSE) **C**, order-only **P**, `addi`-only **A**. Only H needs reading.
+* **`constchk.py`**: constant stores keyed by displacement and width (not base register) and constant arguments per callee
+  (texture ids of `fn_8008FC84`). Linear register tracking: values set before a branch and stores reached by another path
+  give noise (checked: `fx_beam_step`, `fx_path*_update`, `fx_rings6/12_place`, b070).
+
+Real fixes (all GameCube objects of linked modules unchanged; the fixed bodies are in no linked module):
+
+| Module(s) | Body | Was | Now | Effect |
+|---|---|---|---|---|
+| b001 b003 b006 b013 b125 b127 z034 | `fx_chain_draw` (+`_r1`, `_r2`) | ring layer: middle colour inside, rim outside | centre colour inside, middle outside; rim entry never read | chain discs' outer ring colour |
+| b023 | `fx_orbit64b_draw_r1` | frame at +0x30 | +0x40 | odd-frame stream width |
+| z132 | `fx_orbit64c_place_r3` | progress at +0x38 | +0x54 | stream positions and alpha |
+| z088 | `fx_fnhelix_draw_n3` | struct misaligned (`u8 pad0` then the texture pointer: every field 4 late), always 2 helices | fields at the original offsets; the second helix only while `ke4 + 1 >= ke8` | helix widths, colours, count |
+| b018 b020 b021 b024 b029 b030 b098 b101 b153 b158 | `fx_wave_update` | ring spread from `rate_life` (+0x238) | `step` (+0x23C), like `fx_wave_init` | ring life spacing (0x6000 instead of 0xA000) |
+| b020 b021 b024 b029 b030 b098 b101 b158 | `fx_wave_init_b` (+`_p1`.._p8`, `fx_wave_init_p2`) | per-ring colours copied from `fx_wave_init` (0x20 0x40 0x80 / 0 0 0x80) | each module's own seven bytes (+0x518..+0x578) | ring shape colours |
+| b073 b146 | `fx_rib_draw` | second ring radius `uv.v` | both rings `uv.u` (`uv.v` never read) | outer ribbon ring size |
+| b013 | `fx_chain8_init_p1` | texture id 0x28 | 0x29 | second texture |
+| b084 | `fn_99_3A0` | trail colour 0x40 0x80 0xFF (b119's) | 0xFF 0x60 0x20 | trail colour |
+| b021 | `fn_71_B88` (trail init template) | alphas 0xFF | 0x80 (`FXTI_ALPHA`) | trail alpha |
+| b075 | `_unresolved` | ribbon spawn skips `mode` | `rb->mode = 0` (work is cleared at start, so no visible change) | none |
+| b018 b020 ... (10) | `fx_wave_ring` | dead `else` copies `ring[0]` | `rec[0].dst` (+0xC); `sel` is always 0 | none |
+
+Equivalent hits (kinds): base register or element pointer against base + displacement (`fx_scrgrid_draw_r1/_r3`,
+`fx_burst_step` + `_z175`, `_unresolved` pool spawns, `fx_b7_part_init*`, `fx_motes256_init*`, `fx_trails_draw`,
+`fx_wave_rings16_draw`, `fx_b19_*`, `fx_arc_*`, `fx_dual256_step`); byte copies against one word copy (`fx_b19_rings_draw`,
+`fx_spire_rings_draw`); pointer walks and pre-decrements (`fx_spline3`, `fx_splines_step`, `fx_motes_step`, `fx_*bolts_step`);
+dead branches the original keeps (`fx_beam_init` + `_p1/_p2`: the `else` scaling by +0x2C is never taken; `fx_sphere64_place`);
+loop unrolling (`fx_wave_init*` stores); `fx_wave_update`/`fx_wave_init*` store `done_n` (+0x874) as a halfword (`sth`): typing
+it `s16` is right and lowers the word diff by one, but objdiff's fuzzy for `fx_wave_update` drops (97.24 -> 96.58), so it
+stays `s32` (never read; lead for polishing).
+
+Fuzzy: every fix rose except the wave colour fixes (`fx_wave_init_b`, `_b_p1`, `_p3`, `_p5`, `_p6`, `_p8`: -0.2 to -1.0,
+register allocation of the now distinct constants); kept because the old values were wrong.
+
+`layout.py` (struct offset comments against the layout CodeWarrior gives) found only the z088 struct; it does not parse
+`FX_P32` members (false hits in `fxlib.h`).
+
+Left for the coverage lanes (only their modules include them): b137 `fx_wave_ring_r1` (same dead-branch copy as
+`fx_wave_ring`, `ring[0]` for `rec[0].dst`), z175 `fx_burst_step_z175` (element-pointer hits, equivalent as in the anchor).
