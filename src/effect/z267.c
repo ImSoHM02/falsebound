@@ -21,7 +21,7 @@
 /* @text 0x2AB0 fn_42_2AB0 (size 0x314) */
 /* @text 0x2DC4 fn_42_2DC4 (size 0x1E4) */
 /* @text 0x2FA8 fn_42_2FA8 (size 0x318) */
-/* @text 0x32C0 fn_42_32C0 (size 0x324) */
+#include "effect/lib/scr9/fx_scr9_place_r2.inc" /* @text 0x32C0 */
 /* @text 0x35E4 fn_42_35E4 (size 0x460) */
 /* @text 0x3A44 fn_42_3A44 (size 0x208) */
 #include "effect/lib/orb/fx_helix64b_draw_n1.inc" /* @text 0x3C4C */
