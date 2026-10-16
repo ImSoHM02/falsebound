@@ -26,7 +26,7 @@
 #include "effect/lib/ring/fx_halo33_draw_r6.inc" /* @text 0x3B28 */
 #include "effect/lib/slf/fx_streams48_place_z110.inc" /* @text 0x3E34 */
 #include "effect/lib/trail/fx_streams80_draw_r1.inc" /* @text 0x4298 */
-/* @text 0x4638 fn_27_4638 (size 0x280) */
+#include "effect/lib/slf/fx_discs10_place_z110.inc" /* @text 0x4638 */
 /* @text 0x48B8 fn_27_48B8 (size 0x4B8) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
