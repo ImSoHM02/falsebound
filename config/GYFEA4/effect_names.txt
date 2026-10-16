@@ -915,3 +915,4 @@ z151 fn_33_1FE4 fx_streak1_place_r1 misc/fx_streak1_place_r1.inc
 b125 fn_127_1808 fx_chain_step_b125 ring/fx_chain_step_b125.inc
 b027 fn_77_25A4 fx_mb_draw_r2 mb/fx_mb_draw_r2.inc
 z132 fn_30_293C fx_mb_draw_r3 mb/fx_mb_draw_r3.inc
+z151 fn_33_20AC fx_surge_streak_draw_r1 surge/fx_surge_streak_draw_r1.inc
