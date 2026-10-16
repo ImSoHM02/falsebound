@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxb7.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -13,13 +14,13 @@
 /* @text 0x604 fn_61_604 (size 0x314) */
 /* @text 0x918 fn_61_918 (size 0x500) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xE18 */
-/* @text 0x1078 fn_61_1078 (size 0x540) */
-/* @text 0x15B8 fn_61_15B8 (size 0x24C) */
-/* @text 0x1804 fn_61_1804 (size 0x40C) */
-/* @text 0x1C10 fn_61_1C10 (size 0x4E0) */
-/* @text 0x20F0 fn_61_20F0 (size 0x774) */
-/* @text 0x2864 fn_61_2864 (size 0x254) */
-/* @text 0x2AB8 fn_61_2AB8 (size 0x430) */
+#include "effect/lib/b7/fx_b7_a_update.inc" /* @text 0x1078 */
+#include "effect/lib/b7/fx_b7_disc_place.inc" /* @text 0x15B8 */
+#include "effect/lib/b7/fx_b7_disc_draw.inc" /* @text 0x1804 */
+#include "effect/lib/b7/fx_b7_rings_place.inc" /* @text 0x1C10 */
+#include "effect/lib/b7/fx_b7_rings_draw.inc" /* @text 0x20F0 */
+#include "effect/lib/b7/fx_b7_band_place.inc" /* @text 0x2864 */
+#include "effect/lib/b7/fx_b7_band_draw.inc" /* @text 0x2AB8 */
 /* @text 0x2EE8 fn_61_2EE8 (size 0x3E8) */
 /* @text 0x32D0 fn_61_32D0 (size 0x464) */
 /* @text 0x3734 fn_61_3734 (size 0x5A8) */

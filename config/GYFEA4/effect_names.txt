@@ -905,3 +905,11 @@ z273 fn_46_21B8 fx_heal_motes_draw sup/fx_heal_motes_draw.inc
 z273 fn_46_25AC fx_heal_streaks_place sup/fx_heal_streaks_place.inc
 z273 fn_46_2784 fx_heal_streaks_draw sup/fx_heal_streaks_draw.inc
 z069 fn_21_3AF8 fx_orbrings16_place_z069 orb/fx_orbrings16_place_z069.inc
+b007 fn_58_998 fx_b7_a_init b7/fx_b7_a_init.inc
+b007 fn_58_10F8 fx_b7_a_update b7/fx_b7_a_update.inc
+b007 fn_58_1638 fx_b7_disc_place b7/fx_b7_disc_place.inc
+b007 fn_58_1884 fx_b7_disc_draw b7/fx_b7_disc_draw.inc
+b007 fn_58_1C90 fx_b7_rings_place b7/fx_b7_rings_place.inc
+b007 fn_58_2170 fx_b7_rings_draw b7/fx_b7_rings_draw.inc
+b007 fn_58_28E4 fx_b7_band_place b7/fx_b7_band_place.inc
+b007 fn_58_2B38 fx_b7_band_draw b7/fx_b7_band_draw.inc
