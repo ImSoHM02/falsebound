@@ -19,7 +19,7 @@
 /* @text 0x2584 fn_138_2584 (size 0x788) */
 /* @text 0x2D0C fn_138_2D0C (size 0x1D8) */
 #include "effect/lib/b7/fx_b7_disc_draw_b137.inc" /* @text 0x2EE4 */
-/* @text 0x32F4 fn_138_32F4 (size 0x2F8) */
+#include "effect/lib/wave/fx_wave_fields_b137.inc" /* @text 0x32F4 */
 #include "effect/lib/wave/fx_wave_fields_draw_r1.inc" /* @text 0x35EC */
 /* @text 0x3920 fn_138_3920 (size 0x2F0) */
 #include "effect/lib/rite/fx_rite_w_draw_b137.inc" /* @text 0x3C10 */
