@@ -1026,3 +1026,5 @@ b017 fn_67_2F94 fx_halo33_draw_n4 ring/fx_halo33_draw_n4.inc
 b120 fn_219_3300 fx_rkt_tubes_step rkt/fx_rkt_tubes_step.inc
 b120 fn_219_39C0 fx_rkt_sparks_step rkt/fx_rkt_sparks_step.inc
 b161 fn_230_1E5C fx_rkt_hprisms_step rkt/fx_rkt_hprisms_step.inc
+b161 fn_230_2BB4 fx_rkt_beams_step rkt/fx_rkt_beams_step.inc
+b161 fn_230_2518 fx_rkt_rings_step rkt/fx_rkt_rings_step.inc

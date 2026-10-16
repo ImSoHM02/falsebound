@@ -91,8 +91,54 @@ typedef struct FxRktPrismPts {
     FxRktVec5 hi;
 } FxRktPrismPts;
 
+/* Pool entry of the still beams (0x3C bytes), see src/effect/lib/rkt/fx_rkt_beams_step.inc: FxBeam without drot. */
+typedef struct FxRktBeam {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: 3-byte steps, 0x02: screen-copy flag, 0x40: no fade-out */
+    /* 0x04 */ GXColor c0; /* colour of the two base vertices */
+    /* 0x08 */ GXColor c1; /* colour of the tip */
+    /* 0x0C */ u8 nseg;
+    /* 0x0D */ u8 seed;     /* start index into the table */
+    /* 0x0E */ u8 grow_end; /* the beam stops growing when life drops to this */
+    /* 0x0F */ u8 pad_f;
+    /* 0x10 */ u8* FX_P32 table;
+    /* 0x14 */ f32 zscale;  /* up component, 0 = none */
+    /* 0x18 */ f32 xzscale; /* sideways components, 0 = none */
+    /* 0x1C */ f32 scale;
+    /* 0x20 */ f32 half;    /* half width of the triangles */
+    /* 0x24 */ Vec pos;
+    /* 0x30 */ Vec rot;
+} FxRktBeam; /* size 0x3C */
+
+/*
+ * Pool entry of the facing rings (0x3C bytes), see src/effect/lib/rkt/fx_rkt_rings_step.inc: a flat ring turned to the
+ * camera, optionally riding on an attachment point.
+ */
+typedef struct FxRktRing {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x01: screen-copy flag, 0x02: follows attachment point `joint` of `target`, 0x40: no fade-out, 0x80: priority 1 */
+    /* 0x04 */ GameTexBuf* tex;
+    /* 0x08 */ GXColor color_b; /* outer rim */
+    /* 0x0C */ GXColor color_a; /* inner rim */
+    /* 0x10 */ s32 segs;    /* quarter-circle segments, clamped to 9 */
+    /* 0x14 */ s32 target;  /* target mask of fn_800ACE40 */
+    /* 0x18 */ s32 joint;
+    /* 0x1C */ f32 inner;
+    /* 0x20 */ f32 outer;
+    /* 0x24 */ f32 d_inner;
+    /* 0x28 */ f32 d_outer;
+    /* 0x2C */ f32 du;      /* texture u per segment */
+    /* 0x30 */ Vec pos;
+} FxRktRing; /* size 0x3C */
+
 static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count);
 static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count);
 static s32 fx_rkt_hprisms_step(FxRktPrism* e, GfxOT* ot, s32 count);
+static s32 fx_rkt_beams_step(FxRktBeam* beam, GfxOT* ot, s32 count);
+static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count);
 
 #endif /* EFFECT_LIB_FXRKT_H */
