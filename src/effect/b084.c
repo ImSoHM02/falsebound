@@ -265,9 +265,9 @@ static int fn_99_3A0(B084Work* w, int cmd, B084Fx* fx)
     fx->speed = 0x380;
     fx->step = 0x700;
     fx->radius = 16.0f;
-    fx->color[0] = 0x40;
-    fx->color[1] = 0x80;
-    fx->color[2] = 0xFF;
+    fx->color[0] = 0xFF; /* orange trails (b119 has 0x40, 0x80, 0xFF) */
+    fx->color[1] = 0x60;
+    fx->color[2] = 0x20;
     fx->color[3] = 0x80;
     for (i = 0; i < B084_N; i++) {
         int j;

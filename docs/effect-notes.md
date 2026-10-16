@@ -64,6 +64,11 @@ work struct from the offsets the step calls use, then read the spawn code off th
 - Fuzzy: no function dropped against a report saved at the start (`fuzzcmp.py OLD NEW`; a baseline build of the start commit
   is described in effect-lib "Findings of the tenth C run", Tools).
 - `equiv_check` WARN total unchanged (113 since the sibling sweep on 2026-10-17: the accepted `fx_kuri_fade_draw` `_savegpr` WARN and three more `fx_trail_init` template instances), no new row; new bodies have none.
+- `audit/fcheck2.py MODULE FUNC` (field displacements, class H = a displacement only one side uses; pool, stack, base
+  shifts, reload counts and parameter-relative addresses are taken out) and `audit/constchk.py MODULE FUNC` (constant stores by
+  displacement, texture ids in calls) on every new or retargeted body: `gate.py` masks float load displacements and
+  `equiv_check` sees neither, so wrong float fields and constants passed both (audit of 2026-10-17, effect-lib "Correctness
+  audit"). The audit copy of `gate.py` runs fcheck2 as check 4 (rejects more H displacements than the anchor has).
 - `stconst.py MODULE FUNC` on every init, `_unresolved` and copied body: `equiv_check` cannot see constant stores (wrong
   texture ids, colours and stage values were found only this way).
 - `tools/data_check.py --modules --unit <m>` for `.rodata` (also reports `SIZE`); a word diff (`run9/rodiff.py`) for order.
@@ -95,7 +100,8 @@ worktree's `build/` (they find the repo root from their own place or from the cw
 | `vr.py`, `dh.py`, `pb.py` | `rollout/` | Text variants; declaration hill climb; all permutations of N statements. Source must have LF endings. |
 | `rhc.py`, `combo.py` | `link3/`, `near_links/` | Random-restart climb / product over text alternatives. |
 | `stconst.py`, `stk.py`, `rochk.py` | `fn_update/` | Constant-store compare; stack-offset map; `.rodata` plus scores. |
-| `gate.py` | top | Acceptance test used by the batch drivers (size, masked instruction multiset, `equiv_check` kinds vs the anchor, linked shift/mask constants). |
+| `gate.py` | top (`audit/` copy) | Acceptance test used by the batch drivers (size, masked instruction multiset, `equiv_check` kinds vs the anchor, linked shift/mask constants; the `audit/` copy adds the fcheck2 field check). |
+| `fcheck2.py`, `constchk.py`, `sbs.py`, `layout.py` | `audit/` | Field-displacement check (`--all [--retargets]`, `-l` locates, `-v`; classes H/S/C/P/A, read H); constant stores; side-by-side diff; struct offset comments vs real layout. |
 | `retarget.py A_mod A_fn B_mod B_fn new group/file.inc` | top (`run4`/`run5` older) | Same code at other offsets/constants. Options `--o=A:B`, `--at=NAME:OFF`, `--keepdim=a,b`, `--near`, `--dry`. Needs the instance's current (renamed) name and `build/bodies.tsv`. Types in headers outside its `HEADERS` list are kept silently (wrong offsets). Fails on structs with an inserted field ("overlap"): copy by hand. |
 | `patch_init.py` | top | Init bodies: patches constants per store (repeated stores fixed in run 7). Misses call literals (texture ids), indexed loop stores, helix colour loops. Searches every `include/effect/lib/*.h` for the work type since 2026-10-17. |
 | `batch_near.py`, `batch_retarget.py`, `batch_init.py` | top | Commit per success, roll back with `git checkout -- src config`. A full `batch_near`/`batch_init` pass takes over an hour: use `run6/try_pairs.py` for chosen pairs (run `ninja` after a rolled-back pair). Treat output below 0.95 similarity as a draft. |

@@ -109,6 +109,7 @@ s32 _unresolved(B075Work* w, s32 cmd)
         rb->hist = w->hist;
         rb->hist_count = 0x14;
         rb->n = 8;
+        rb->mode = 0;
         rb->attach[0] = 1;
         rb->attach[1] = 0;
         rb->handle = w->target;
