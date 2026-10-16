@@ -1030,3 +1030,4 @@ b161 fn_230_2BB4 fx_rkt_beams_step rkt/fx_rkt_beams_step.inc
 b161 fn_230_2518 fx_rkt_rings_step rkt/fx_rkt_rings_step.inc
 z175 fn_169_4C54 fx_rkt_flakes_step rkt/fx_rkt_flakes_step.inc
 b105 fn_113_728 fx_b7_part_init_b105 b7/fx_b7_part_init_b105.inc
+b159 fn_228_52F0 fx_strips_step_b159 strip/fx_strips_step_b159.inc
