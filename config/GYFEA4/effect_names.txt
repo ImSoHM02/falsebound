@@ -867,3 +867,14 @@ b164 fn_155_52C fx_vortex_init_p2 orb/fx_vortex_init_p2.inc
 b164 fn_155_1478 fx_vortex_update orb/fx_vortex_update.inc
 b164 fn_155_320C fx_cyls16_draw ring/fx_cyls16_draw.inc
 b164 fn_155_D80 fx_flare_init_p8 flare/fx_flare_init_p8.inc
+z261 fn_41_4C0 fx_dual256_init_z261 dual256/fx_dual256_init_z261.inc
+z261 fn_41_838 fx_sup_init sup/fx_sup_init.inc
+z261 fn_41_FCC fx_sup_update sup/fx_sup_update.inc
+z261 fn_41_1640 fx_sup_disc_place sup/fx_sup_disc_place.inc
+z261 fn_41_17C0 fx_sup_disc_draw sup/fx_sup_disc_draw.inc
+z261 fn_41_1AE4 fx_sup_rings_place sup/fx_sup_rings_place.inc
+z261 fn_41_1CAC fx_sup_rings_draw sup/fx_sup_rings_draw.inc
+z261 fn_41_1F64 fx_sup_dome_place sup/fx_sup_dome_place.inc
+z261 fn_41_20F4 fx_sup_dome_draw sup/fx_sup_dome_draw.inc
+z261 fn_41_25E4 fx_sup_motes_place sup/fx_sup_motes_place.inc
+z261 fn_41_28A4 fx_sup_motes_draw sup/fx_sup_motes_draw.inc

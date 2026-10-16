@@ -1,0 +1,133 @@
+/*
+ * One frame of the support aura (z261, fn_41_FCC): places the disc, the rings and the dome once, then for every target
+ * of the second mask moves the effect onto that target's point on the ground, scales it by the target's model size
+ * (the larger of width and depth, / 30; three times that upwards), builds the effect's matrix (fx_beam_mtx), places
+ * the sparkles and draws the four parts. Then the counters: the disc grows in stage 0 (stage 1 when full), the rings
+ * run from stage 1 (the first ring's wrap sets stage 2; from stage 3 they stop at the top), the dome grows from stage 2
+ * (stage 3 when full), the sparkles run from stage 1 (from 0xFFFE they stop), two counters that nothing draws run from
+ * stage 2, and from stage 0xFFFF the alpha level falls; at 0 the stage becomes 0x10000 (over).
+ */
+static void fx_sup_update(FxSupCtl* ctl, s32 cmd, FxSupWork* w)
+{
+    FxSupScratch sc;
+    f32 sz[3];
+    Vec rot;
+    Mtx m4;
+    Mtx m3;
+    Mtx m1;
+    Mtx m2;
+    s32 i;
+    s32 j;
+
+    fx_sup_disc_place(ctl, w, &sc);
+    fx_sup_rings_place(ctl, w, &sc);
+    fx_sup_dome_place(ctl, w, &sc);
+    for (i = 0; i < ctl->nb; i++) {
+        w->cur = i;
+        w->pos = w->bpos[i];
+        w->pos.y = 0.0f;
+        fn_800A5828(fn_8009A25C(ctl->b[i]), sz);
+        if (sz[0] < sz[2]) {
+            w->size = sz[2] / 30.0f;
+        } else {
+            w->size = sz[0] / 30.0f;
+        }
+        ctl->pos = w->pos;
+        ctl->rx = 0;
+        ctl->ry = 0;
+        ctl->rz = 0;
+        ctl->scale.x = w->size;
+        ctl->scale.y = 3.0f * w->size;
+        ctl->scale.z = w->size;
+        if (ctl->flags & 1) {
+            PSMTXCopy(ctl->base, m1);
+            if (ctl->flags & 2) {
+                fn_800A2A30(m1, &ctl->scale);
+            }
+            fn_800A2894(m1, &ctl->pos);
+            PSMTXConcat(ctl->view, m1, ctl->full);
+            if (ctl->flags & 4) {
+                MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+                PSMTXConcat(ctl->full, m2, ctl->full);
+            }
+        } else {
+            PSMTXCopy(ctl->view, m3);
+            rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
+            rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
+            rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
+            fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+            PSMTXConcat(m3, m4, ctl->full);
+        }
+        ctl->flags = 0;
+        fx_sup_motes_place(ctl, w, &sc);
+        fx_sup_disc_draw(ctl, w, &sc);
+        fx_sup_rings_draw(ctl, w, &sc);
+        fx_sup_dome_draw(ctl, w, &sc);
+        fx_sup_motes_draw(ctl, w, &sc);
+    }
+    if (w->stage >= 0 && w->stage < 1) {
+        w->grow += w->grow_rate;
+        if (w->grow >= 0x4000) {
+            w->grow = 0x4000;
+            if (w->stage == 0) {
+                w->stage = 1;
+            }
+        }
+    }
+    if (w->stage >= 1) {
+        for (j = 0; j < 8; j++) {
+            w->rprog[j] += w->rrate;
+            if (w->rprog[j] >= 0x4000) {
+                if (w->stage < 3) {
+                    w->rprog[j] -= 0x4000;
+                } else {
+                    w->rprog[j] = 0x4000;
+                }
+                if (j == 0 && w->stage == 1) {
+                    w->stage = 2;
+                }
+            }
+        }
+    }
+    if (w->stage >= 2 && w->stage < 0xFFFF) {
+        w->dome += w->dome_rate;
+        if (w->dome >= 0x4000) {
+            w->dome = 0x4000;
+            if (w->stage < 3) {
+                w->stage = 3;
+            }
+        }
+    }
+    if (w->stage >= 1) {
+        for (j = 0; j < 60; j++) {
+            w->mprog[j] += w->mrate;
+            if (w->mprog[j] >= 0x4000) {
+                if (w->stage < 0xFFFE) {
+                    w->mprog[j] -= 0x4000;
+                } else {
+                    w->mprog[j] = 0x4000;
+                }
+            }
+        }
+    }
+    if (w->stage >= 2) {
+        for (j = 0; j < 2; j++) {
+            w->kc[j] += w->k238;
+            if (w->kc[j] >= 0x4000) {
+                if (w->stage < 0xFFFF) {
+                    w->kc[j] -= 0x4000;
+                } else {
+                    w->kc[j] = 0x4000;
+                }
+            }
+        }
+    }
+    if (0xFFFF <= w->stage) {
+        w->level -= w->fade;
+        if (w->level < 0) {
+            w->level = 0;
+            w->stage = 0x10000;
+        }
+    }
+    w->frame++;
+}
