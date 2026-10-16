@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/surge/fx_surge_init.inc" /* @text 0x3B0 */
+#include "effect/lib/surge/fx_surge_init_dead.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x9B4 */
 #include "effect/lib/surge/fx_surge_step.inc" /* @text 0xC14 */
 #include "effect/lib/surge/fx_surge_sparks_place.inc" /* @text 0x1630 */
@@ -22,6 +22,8 @@
 #include "effect/lib/surge/fx_surge_pulses_draw.inc" /* @text 0x2FA0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
+/* The module's own init is defined after _unresolved (its new literals end the pool). */
+static s32 fx_surge_init(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w);
 #define SRG_INIT fx_surge_init
 #define SRG_ATT_A 0x23
 #define SRG_ATT_B 0x24
@@ -30,3 +32,4 @@
 #define SRG_T_FADE 0xA0
 #define SRG_END 0x12C
 #include "effect/lib/surge/surge_unresolved.inc"
+#include "effect/lib/surge/fx_surge_init.inc" /* @text 0x3B0 */
