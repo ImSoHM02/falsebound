@@ -9,8 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/orb/fx_vortex_init_p2.inc" /* @text 0x52C */
-#include "effect/lib/flare/fx_flare_init_p8.inc" /* @text 0xD80 */
+#include "effect/lib/orb/fx_vortex_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF60 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x10FC */
 #include "effect/lib/orb/fx_vortex_update.inc" /* @text 0x1478 */
@@ -24,10 +23,14 @@
 #include "effect/lib/ring/fx_pairs160_draw.inc" /* @text 0x366C */
 #include "effect/lib/orb/fx_orbrings10_place.inc" /* @text 0x3BA4 */
 #include "effect/lib/orb/fx_orbs100_draw.inc" /* @text 0x3E8C */
+#include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x41D4 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x4FC) */
+/* The module's own inits are defined after _unresolved (their new literals end the pool). */
+static s32 fx_vortex_init_p2(FxWaveCtl* ctl, s32 unused, FxVortexWork* w);
+static s32 fx_flare_init_p8(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 
 /*
  * The effect function of b164 (the vortex with ten flares on the first target, see fxvortex.h and fxflare.h): the
@@ -39,6 +42,11 @@
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block before this function's own literals
+     * (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     FxFlareWork* fl = (FxFlareWork*)((u8*)ctl + 0x30C);
     FxVortexWork* w = (FxVortexWork*)((u8*)fl + 0xB4);
     s32 b;
@@ -152,3 +160,5 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     return ret;
 }
+#include "effect/lib/orb/fx_vortex_init_p2.inc" /* @text 0x52C */
+#include "effect/lib/flare/fx_flare_init_p8.inc" /* @text 0xD80 */

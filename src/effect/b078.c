@@ -9,9 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_fn_init2.inc" /* @text 0x3C8 */
-#include "effect/lib/funnel/fx_fn_init2b.inc" /* @text 0xC7C */
-#include "effect/lib/orb/fx_vortex_init.inc" /* @text 0x1490 */
+#include "effect/lib/funnel/fx_fn_init2_work.inc"
+#include "effect/lib/orb/fx_vortex_init_dead.inc"
 #include "effect/lib/orb/fx_vortex_update.inc" /* @text 0x1CE8 */
 #include "effect/lib/orb/fx_band32_place.inc" /* @text 0x2754 */
 #include "effect/lib/orb/fx_band32_draw.inc" /* @text 0x2B04 */
@@ -23,8 +22,27 @@
 #include "effect/lib/ring/fx_pairs160_draw.inc" /* @text 0x3EDC */
 #include "effect/lib/orb/fx_orbrings10_place.inc" /* @text 0x4414 */
 #include "effect/lib/orb/fx_orbs100_draw.inc" /* @text 0x46FC */
+#include "effect/lib/funnel/fx_fn_init2_dead.inc"
+/* The funnel part that the start sets up (+0x870) but nothing updates or draws: its bodies are not called (the
+ * linker strips them); their literals stay in the pool. */
+#include "effect/lib/funnel/fx_fn_update2.inc"
+#include "effect/lib/funnel/fx_fnmodel8_mtx.inc"
+#include "effect/lib/funnel/fx_fnscreen_draw.inc"
+#include "effect/lib/funnel/fx_funnel_orbs40.inc"
+#include "effect/lib/funnel/fx_swarm40_draw.inc"
+#include "effect/lib/funnel/fx_orbit64_place.inc"
+#include "effect/lib/funnel/fx_orbit64_draw.inc"
+#include "effect/lib/funnel/fx_funnel_orbs.inc"
+#include "effect/lib/funnel/fx_swarm128f_draw.inc"
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x398) */
 
+/* The module's own inits are defined after _unresolved (their new literals end the pool). */
+static s32 fx_fn_init2(void* unused0, s32 unused1, FxFnInit2Work* w);
+static s32 fx_fn_init2b(void* unused0, s32 unused1, FxFnInit2Work* w);
+static s32 fx_vortex_init(FxWaveCtl* ctl, s32 unused, FxVortexWork* w);
 #include "effect/lib/orb/vortex_unresolved.inc"
+#include "effect/lib/funnel/fx_fn_init2.inc" /* @text 0x3C8 */
+#include "effect/lib/funnel/fx_fn_init2b.inc" /* @text 0xC7C */
+#include "effect/lib/orb/fx_vortex_init.inc" /* @text 0x1490 */
