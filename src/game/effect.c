@@ -799,7 +799,7 @@ void fn_800C0B8C(s32 mask)
     while (fn_800AE47C(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
         if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-            fn_800A9498(0, MON_ART(bm->slot->id));
+            fn_800A9498(0, MON_FX_B(bm->slot->id));
             if (bm->slot->def->fxm.w.fx_module < 0xFFF) {
                 fn_800A9498(1, bm->slot->def->fxm.w.fx_module);
             }
@@ -809,7 +809,7 @@ void fn_800C0B8C(s32 mask)
     while (fn_800AE47C(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
         if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-            fn_800A90AC(0, MON_ART(bm->slot->id), 2, 0);
+            fn_800A90AC(0, MON_FX_B(bm->slot->id), 2, 0);
             if (bm->slot->def->fxm.w.fx_module < 0xFFF) {
                 fn_800A90AC(1, bm->slot->def->fxm.w.fx_module, 1, 0);
             }
@@ -1689,7 +1689,7 @@ void fn_800BC070(s32 side, s32 mon)
             fn_800C0F48(side, mon, 0);
             fn_800BA474(side, mon, 4);
             fn_800BA328(side, 0x64);
-            fn_800A90AC(0, MON_ART(bm->slot->id), 2, 0);
+            fn_800A90AC(0, MON_FX_B(bm->slot->id), 2, 0);
             b->phase = 0x18;
             b->timer = 6;
             b->fl.hud4 = 0;
@@ -1708,7 +1708,7 @@ void fn_800BC070(s32 side, s32 mon)
                 ms = fn_800AE52C(side, mon);
                 sel = b->unk3D8;
                 fn_80096B14(ms, 1);
-                b->unk3F0 = fn_800A8D74(0, MON_ART(bm->slot->id), 0, b->unk3D8, b->acting_latch);
+                b->unk3F0 = fn_800A8D74(0, MON_FX_B(bm->slot->id), 0, b->unk3D8, b->acting_latch);
                 fn_800A86C4(b->unk3F0, 1);
                 b->unk3EC = 0;
                 while (fn_800AE47C(&sel, &s, &m) != 0) {

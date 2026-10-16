@@ -40,7 +40,8 @@
  *   MON_NOT_ROSTER(id)  "id >= ROSTER_COUNT" (false for a negative id, as the original comparison)
  *   MON_NOT_DEF(id)     "id >= MONSTER_COUNT": the id has no definition (callers test id < 0 first)
  *   MON_MSG(id, msg)    a text message of monster `id` computed by the game's formula `msg` (name id + 0xB7, ...)
- *   MON_ART(id)         the id whose sound bank, cue slot and basic-attack effect module the monster uses
+ *   MON_ART(id)         the id whose sound bank and cue slot the monster uses
+ *   MON_FX_B(id)        the basic-attack effect module (B_MODULE.MRG slot) of monster `id`: the id itself on the console
  *   MON_FOR_ROSTER(i)   the loop over every roster id
  *
  * The PC build (PC-native saves, user decisions 2026-10-08 and 2026-10-16) keeps ids 8-bit and moves MONSTER_NONE to 0xFF,
@@ -56,6 +57,7 @@
 #define MON_NOT_DEF(id) ((id) >= MONSTER_COUNT)
 #define MON_MSG(id, msg) (msg)
 #define MON_ART(id) (id)
+#define MON_FX_B(id) (id)
 /* `MON_FOR_ROSTER(i) { ... }`: the original loop over every roster id */
 #define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_COUNT; (i)++)
 #else
@@ -68,8 +70,10 @@
 extern u8 port_mon_flags[0x100];
 /* The message of monster `id` that the formula value `msg` stands for (retail ids: `msg` itself). */
 int port_mon_msg(int id, int msg);
-/* The id whose sound bank, cue slot and basic-attack module a monster uses (retail ids: the id itself). */
+/* The id whose sound bank and cue slot a monster uses (retail ids: the id itself; new monsters: their donor). */
 int port_mon_art(int id);
+/* The basic-attack effect module of monster `id` (retail ids: the id itself unless a mod chose another; new monsters: their donor's). */
+int port_mon_fx_b(int id);
 /* The record of Texture/PICTURE.MRG for picture `sub` (the monster id the asset is registered under) whose card number gave the table
  * index `index` of fn_800A55C0: retail ids the index, MONSTER_NONE the blank picture 0xBB, a new monster with a picture of its own its
  * record after the blank one; -1 for none. */
@@ -83,6 +87,7 @@ static inline int mon_flag(int id, int flag)
 #define MON_NOT_DEF(id) (!mon_flag((id), MON_FLAG_DEF))
 #define MON_MSG(id, msg) port_mon_msg((id), (msg))
 #define MON_ART(id) port_mon_art(id)
+#define MON_FX_B(id) port_mon_fx_b(id)
 /* every id up to ROSTER_CAP, skipping the ones that are not roster monsters (the model-only ids 0xB1..0xBA, whose aliases
  * 0xB4..0xB6 would reach the roster records of 0xA1..0xA3, and the new ids no mod defines) */
 #define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_CAP; (i)++) if (!MON_IS_ROSTER(i)) {} else
