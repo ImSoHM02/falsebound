@@ -1,0 +1,47 @@
+/*
+ * Create-time setup of the Ra effects (z164, z182): fx_collect_targets_2_p1 without the running flag clear and with six
+ * start calls for the first model (joint sets 0x23, 0x5F..0x63).
+ */
+static s32 fx_collect_targets_2_z164(void* arg, s32 cmd)
+{
+    FxTargets* w = (FxTargets*)arg;
+    s32 mask_a;
+    s32 mask_b;
+    s32 side;
+    s32 mon;
+    s32 i;
+    s32 j;
+
+    w->finished = 0;
+    w->frame = 0;
+    w->spread = 0;
+    w->scale[0] = 1.0f;
+    w->scale[1] = 1.0f;
+    w->scale[2] = 1.0f;
+    w->v224[0] = 0;
+    w->v224[1] = 0;
+    w->v224[2] = 0;
+    mask_a = fn_800A8684();
+    mask_b = fn_800A86A4();
+    i = 0;
+    while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
+        w->a[i] = fn_800AE52C(side, mon);
+        i++;
+    }
+    j = 0;
+    while (fn_800AE47C(&mask_b, &side, &mon) != 0) {
+        w->b[j] = fn_800AE52C(side, mon);
+        j++;
+    }
+    w->nb = j;
+    fn_80095844(w->a[0], 0, 0x23);
+    fn_80095844(w->a[0], 1, 0x5F);
+    fn_80095844(w->a[0], 2, 0x60);
+    fn_80095844(w->a[0], 3, 0x61);
+    fn_80095844(w->a[0], 4, 0x62);
+    fn_80095844(w->a[0], 5, 0x63);
+    for (j = 0; j < w->nb; j++) {
+        fn_80095844(w->b[j], 0, 1);
+    }
+    return 0;
+}
