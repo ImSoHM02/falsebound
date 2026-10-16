@@ -1033,3 +1033,9 @@ b124 fn_126_2294 fx_duet_rings_place duet/fx_duet_rings_place.inc
 b124 fn_126_342C fx_duet_motes_place duet/fx_duet_motes_place.inc
 b124 fn_126_372C fx_duet_motes_draw duet/fx_duet_motes_draw.inc
 b124 fn_126_3BB0 fx_duet_streaks_draw duet/fx_duet_streaks_draw.inc
+b028 fn_78_BB4 fx_scr80_init scr80/fx_scr80_init.inc
+b027 fn_77_4E4 fx_scr80_init_p1 scr80/fx_scr80_init_p1.inc
+b028 fn_78_15DC fx_scr80_step scr80/fx_scr80_step.inc
+b028 fn_78_3BE4 fx_scr80_orbit_draw scr80/fx_scr80_orbit_draw.inc
+b028 fn_78_418C fx_scr80_helix_draw scr80/fx_scr80_helix_draw.inc
+b028 fn_78_4958 fx_scr80_swarm_place scr80/fx_scr80_swarm_place.inc
