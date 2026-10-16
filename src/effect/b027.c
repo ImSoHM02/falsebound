@@ -15,7 +15,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1310 */
 /* @text 0x168C fn_77_168C (size 0xC3C) */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x22C8 */
-/* @text 0x25A4 fn_77_25A4 (size 0x598) */
+#include "effect/lib/mb/fx_mb_draw_r2.inc" /* @text 0x25A4 */
 #include "effect/lib/orb/fx_model8_mtx_r3.inc" /* @text 0x2B3C */
 #include "effect/lib/funnel/fx_fnscreen_draw_r2.inc" /* @text 0x2E64 */
 #include "effect/lib/part/fx_swarm128_place_r1.inc" /* @text 0x31CC */
