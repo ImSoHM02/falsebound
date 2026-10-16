@@ -51,10 +51,10 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
     for (i = 0; i < 256; i++) {
         if (s->live[i] != 0) {
             a = (i * 0x1850 + (i % 3) * 0x850) + spin;
+            cr = FX_DIV(w->col[0] * w->alpha[i], w->amax);
+            cg = FX_DIV(w->col[1] * w->alpha[i], w->amax);
+            cb = FX_DIV(w->col[2] * w->alpha[i], w->amax);
             ca = w->alpha[i];
-            cr = FX_DIV(w->col[0] * ca, w->amax);
-            cg = FX_DIV(w->col[1] * ca, w->amax);
-            cb = FX_DIV(w->col[2] * ca, w->amax);
             q.color.r = cr;
             q.color.g = cg;
             q.color.b = cb;
