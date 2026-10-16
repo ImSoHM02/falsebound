@@ -63,7 +63,7 @@ work struct from the offsets the step calls use, then read the spawn code off th
 - `ninja` prints `233 files OK` and `build/GYFEA4/main.dol: OK`.
 - Fuzzy: no function dropped against a report saved at the start (`fuzzcmp.py OLD NEW`; a baseline build of the start commit
   is described in effect-lib "Findings of the tenth C run", Tools).
-- `equiv_check` WARN total unchanged (109 on 2026-10-17), no new row; new bodies have none.
+- `equiv_check` WARN total unchanged (110 since run 28 on 2026-10-17: the accepted `fx_kuri_fade_draw` `_savegpr` WARN), no new row; new bodies have none.
 - `stconst.py MODULE FUNC` on every init, `_unresolved` and copied body: `equiv_check` cannot see constant stores (wrong
   texture ids, colours and stage values were found only this way).
 - `tools/data_check.py --modules --unit <m>` for `.rodata` (also reports `SIZE`); a word diff (`run9/rodiff.py`) for order.
