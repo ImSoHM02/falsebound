@@ -24,7 +24,7 @@
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x406C */
 #include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4380 */
 #include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x4544 */
-/* @text 0x4850 fn_69_4850 (size 0x26C) */
+#include "effect/lib/b19/fx_b19_swarm_place.inc" /* @text 0x4850 */
 #include "effect/lib/part/fx_swarm128_draw_r1.inc" /* @text 0x4ABC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
