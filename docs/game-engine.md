@@ -737,7 +737,9 @@ ring's top edge is the next ring's bottom edge, drawn twice with two texture scr
 pushed out by `kB4 * kB8 / 16384` in a direction that turns with the progress), 16 cylinders and 160 spark pairs (every odd spark draws its
 second point 1.5 times as big with another texture). Every ring set starts with its progress counters spread one cycle behind zero
 (`-i * 0x4000 / count`), so the rings appear one after another and then loop. b078 and b106 also start the funnel's second part
-(`fx_fn_init2`/`fx_fn_init2b` at +0x870, restarted at frame 0x37) but never update or draw it: dead work in the original. b164 has no
+(`fx_fn_init2`/`fx_fn_init2b` at +0x870, restarted at frame 0x37) but never update or draw it: dead work in the original. The modules
+were even built with the second part's update and draw code (`fx_fn_update2` and its eight callees): the linker stripped it because
+nothing calls it, but its literals (1.2, 1792, 336, 1536, 1/128, ...) stay in both modules' literal pools. b164 has no
 second part; it puts ten flares on the first target (`FxFlareWork` at +0x30C, the vortex behind it at +0x3C0) and its centre starts at the
 target (phase 0x8000, no wobble). The orb draws add an angle base that is never set (an uninitialised register in the original; 0 on the PC).
 The per-frame scratch is 0x7B74 bytes (the update allocates a 0x7CC0-byte frame and addresses it through r31).

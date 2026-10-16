@@ -2256,3 +2256,72 @@ name no longer empties the file), `v_perm.py` (all permutations of a line block,
   completes b128 too (plus b128's init 548, step E0C, `_unresolved`).
 * b007/b010/b011 share 14 bodies (about 0x4300 bytes) plus 2-4 own each; b027/b028 share five; b019 shares eight with z010.
 * b031, b102/b107, the duet family b124/b115/b126 as in run 20's list.
+
+## Near links 2 (2026-10-17, Opus): b009, b079, b129, b132, b136 linked
+
+**Linked: b009, b079, b129, b132, b136** (REL byte-identical, `data_check --modules` clean; 25 of 233 with the 20 before). Fuzzy 64
+rose (35 to 100%), 0 dropped; `equiv_check` WARNs 109 (unchanged). `.rodata` identical also for b078, b106, b110 and b164 (not linked:
+bodies left). Each link as before: `#pragma section code_type ".init"` before the prolog include (no data pragma needed), the module's
+inits declared after it and defined after `_unresolved`, `effect_matching`, `ldscript_template`.
+
+* **b009/b079**: `fx_mb_place_r1` exact through **`u32 ph`** (the running phase as an unsigned value; the chain-6 permuter hint, without
+  its constant-first loop test). Same lead as `fx_swirl_c_draw`: when a lone register pair is swapped round a value that only feeds calls,
+  try it unsigned.
+* **b129/b132 (surge)**: `fx_pulses4_step`: the two wobble angles are induction variables (`fn(i * 0x5357)`, `fn(i * 0x3862 + 0x4000)`),
+  not counters (33 -> 0; b123 too). `fx_surge_sparks_place`: counters stepped `a3, a1, a2` and the glow size in one expression
+  (`w->size0 + fn(q) * (w->size2 + w->wob2 * fn(a3))`, no `sz` local: the call-first `fmuls`). `fx_surge_bursts_place`: the same glow form
+  and `fn(c1 + w->seed[i] + 0x4000)` (left to right, not `c1 + (seed + 0x4000)`). `fx_surge_step`: `w->prog[i] += w->rate_f * w->frame +
+  w->rate;` and the burst element count kept in the reused `i` (the 128-loop index), the 12-loop on its own `k`: the count and the loop
+  counter swapped registers until the count shared a variable with the earlier loop. `fx_surge_init`/`_p1`: the burst base
+  `(s32)(i * -0x4000) / 12` written inline at both uses (no `base` local: the seed pointer, the ring row pointer, then the base induction
+  are created in body order) and the ring loop on the reused `u32 u` of the 128 loop (126 -> 0). `fx_surge_bursts_draw`: tag before
+  count in the dead prim, the angle `t = (j * 0x1850 + (j % 3) * 0x850) + base; k = j % 3;` before the colour loads, and the second ring
+  colour's alpha read in the test (`if (s->ralpha2[i][j] != 0 && k != 0) { a2 = s->ralpha2[i][j]; ...`) instead of a local loaded before it.
+* **b136**: `fx_part_draw_r1`, `fx_sprites128_draw` and `fx_grid24_draw_n1` (the `% 3`/`% 5` magic constant in r0 instead of r3): **the
+  alpha is read in each colour division and assigned to its local after them** (`cr = FX_DIV(w->col[0] * w->alpha[i], w->amax); ... ca =
+  w->alpha[i];`), not loaded into `ca` first. The alpha load is then CSE'd into a temporary that is live across the magic constant, which
+  pushes the constant out of r0. Same fix for the library `fx_part_draw` (b007, b010, b011, b105: pool displacements only now) and both
+  colour blocks of `fx_grid24_draw_n1`. `build/nearlinks2/calate.py` generates the variants (`CALATE_INC=<inc>`).
+* **Funnel**: `fx_funnel_helix2` 32 -> 22 words: the point angles are `t1 + k * 0x6385` (induction variables from the helix start), the
+  running angles `a1`/`a2` still stepped in the loop. Left: `a1`/`a2` against the `s->pts[j]` row pointer (the target creates the two
+  angles before the row pointer) and the radius FPR. `fx_funnel_rings2` (base/j registers) and `fx_orbit64_place` unchanged: no form of
+  role reuse, types, loop forms, parameter reuse or base placement moved them.
+
+### `.rodata` of the near modules (stand-ins, rows in `hard-functions.md`)
+
+* **Surge (b129, b132)**: `surge/fx_surge_init_dead.inc` (12, 8, 3, 15, 2, 2.5, 0.2, 20, 10, 24, 1.2, 6, 1.5: the library start), the
+  module's own init after `_unresolved`, and the three unused initialised locals (`col`, `pos`, `up`) at the top of `surge_unresolved.inc`
+  for the `00FF00FF` block.
+* **Vortex (b078, b106, b164)**: `orb/fx_vortex_init_dead.inc` (1.5, 1.1, 20, 8, 10, 150, 4, 2, 12, 16, 64), the inits after
+  `_unresolved` (b164: `fx_vortex_init_p2` then `fx_flare_init_p8`; b078/b106: `fx_fn_init2`, `fx_fn_init2b`, then the vortex init), the
+  template block in `vortex_unresolved.inc` and in b164's own `_unresolved`. b164 also includes the existing `flare/fx_flare_init_dead.inc`
+  before `fx_flare_draw`. **b078/b106** carry the funnel's second part as it was compiled into them: `funnel/fx_fn_init2_dead.inc` (24, 3,
+  1.05, 40, 60, 1.3, 0.7, 32, 128, 48) and then the real, uncalled second-part bodies `fx_fn_update2`, `fx_fnmodel8_mtx`, `fx_fnscreen_draw`,
+  `fx_funnel_orbs40`, `fx_swarm40_draw`, `fx_orbit64_place`, `fx_orbit64_draw`, `fx_funnel_orbs`, `fx_swarm128f_draw` (their 1.2, 1792,
+  336, 1536 and 1/128; the minimal set orbs40 + orbit64 place/draw gives the same pool, the whole chain is what b000 has). The work type of
+  `fx_fn_init2` moved into the guarded `funnel/fx_fn_init2_work.inc` (included by `fx_fn_init2.inc`, so b000/b172/b173 are unchanged) because
+  the vortex `_unresolved` needs it before the init.
+* **b110**: `common/fx_tail03_dead.inc` (a lone 0.3 between the last body's literals and the template block: about twenty pool-prefix modules
+  have that run) and the template block in b110's `_unresolved`.
+* **b136** (for the link): its own `fx_grid_init_p7` sits right after `_unresolved` in `.text`, so it moves after `_unresolved` into
+  `.init`; its literal run (16, 2, 48, 32, 10, 12, 4, the library start) stays at the top through `grid128/fx_grid128_init_dead.inc`.
+
+### Left per module
+
+* b078, b106, b164 (vortex): `fx_orbs100_draw` (about 199 masked words, the uninitialised base), `fx_pairs160_draw` (169),
+  `fx_orbrings16_draw` (73), `fx_vortex_init`/`_p1`/`_p2` (9-10), `fx_pairs160_place` (6), `fx_cyls16_place` (2 masked, 44 raw: the seed
+  counter `c` and the per-cylinder radii; induction forms of `c` were worse), `fx_band32_draw` (2), `fx_cyls16_draw` (1: `fadds` operand
+  order of `u + 0.125f`, every written form gives the constant first); b164 also `_unresolved` (18 raw, 0 masked), `fx_flare_init_p8` (1),
+  `fx_flare_draw` (49 raw, 7 masked; shared by 8 modules).
+* b110: `fx_burst_p2_draw` (298 masked), `fx_burst_q_pairs_draw` (115), `fx_burst_q_rings_draw` (130), `fx_burst_q_init` (309),
+  `fx_rings12_place` (14), `fx_pairs192_place` (8), `fx_burst_q_update` (6).
+* Funnel (b000, b162, b163, b172, b173, b181, b182): `fx_funnel_rings2` (8), `fx_funnel_helix2` (22), `fx_orbit64_place` (47); b002 also
+  `fx_shells2_place`.
+* The new lever (alpha read in the division) probably fixes the z-family bodies `fx_swarm40_draw_r2`/`_r3`/`_r4` (90.9%: `al = ...; ...
+  FX_DIV(w->cb[N] * al, ...)`) and `fx_rings3_draw`; not tried (outside this lane's modules).
+
+Tools in the lane worktree's `build/nearlinks2/` (for `build/cw/worker_tools/near_links2/`; they expect `build/fnu` = `fn_update/`, `build/link1` = `effect_modules/link1/`, `build/nl` = `near_links/`, `build/sf` = `small_fixes/`): `gate.sh` (full rebuild plus fuzzy,
+WARN and module data gates), `rodump.py MODULE` (target/ours `.rodata` side by side as floats), `rorefs.py OBJ` (pool anchors per
+function), `rofind.py HEXWORDS` (modules whose original pool holds a word run), `calate.py` (alpha-read variants for `pv.py`),
+`fz.py REGEX` (fuzzy of matching functions per module), the edit scripts (`edit_surge.py`, `edit_vx.py`, `edit_b164.py`, `edit_b110.py`,
+`edit_b136.py`) and the variant files `v_*.py` for `pv.py` (a copy of `fn_update/pv.py` whose `apply_reps` takes a third element: replace all).
