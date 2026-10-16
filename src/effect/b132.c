@@ -20,6 +20,14 @@
 #include "effect/lib/surge/fx_surge_bursts_draw.inc" /* @text 0x2618 */
 #include "effect/lib/prim/fx_pulses4_step.inc" /* @text 0x2DF8 */
 #include "effect/lib/surge/fx_surge_pulses_draw.inc" /* @text 0x2FA0 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
 /* The module's own init is defined after _unresolved (its new literals end the pool). */
