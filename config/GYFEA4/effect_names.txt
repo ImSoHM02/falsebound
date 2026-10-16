@@ -912,3 +912,4 @@ z269 fn_43_33C0 fx_cyls16_draw_r1 ring/fx_cyls16_draw_r1.inc
 z061 fn_18_29A8 fx_wave_rings16_r1 wave/fx_wave_rings16_r1.inc
 b045 fn_92_3B8 fx_motes256_init_p4 init/fx_motes256_init_p4.inc
 z151 fn_33_1FE4 fx_streak1_place_r1 misc/fx_streak1_place_r1.inc
+b125 fn_127_1808 fx_chain_step_b125 ring/fx_chain_step_b125.inc
