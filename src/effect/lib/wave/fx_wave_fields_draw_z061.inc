@@ -1,5 +1,5 @@
 /* z061's copy of fx_wave_fields_draw: the work offsets of z061, and the fields drawn through the work area's matrix
- * w->mtx[w->cur] instead of the host's view (the host is unused). */
+ * w->mtx[w->tgt16[e]] instead of the host's view (the host is unused). */
 /*
  * Draws the 16 shape rings of the wave field (fx_wave_fields filled the tables) whose progress prog58c is in
  * (0, 0x4000): the ring's position is moved to view space and the band between the two radii is drawn as 32
@@ -8,8 +8,8 @@
 typedef struct FxWaveWork_fxwavefieldsdrawz061 {
     /* 0x000 */ u8 pad0[0x78];
     /* 0x078 */ Mtx mtx[6];
-    /* 0x198 */ s32 cur;
-    /* 0x19C */ u8 pad19C[0x5C4 - 0x19C];
+    /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
+    /* 0x1D8 */ u8 pad1D8[0x5C4 - 0x1D8];
     /* 0x5C4 */ Vec pos5c4[16];
     /* 0x684 */ u8 pad684[0x6C4 - 0x684];
     /* 0x6C4 */ u8 cola_r[16];
@@ -59,7 +59,7 @@ static void fx_wave_fields_draw_z061(FxWaveHost* host, FxWaveWork_fxwavefieldsdr
     fn_8009FB34(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
-            fn_800A2768(&w->pos5c4[e], w->mtx[w->cur], &vpx.pos, &depth);
+            fn_800A2768(&w->pos5c4[e], w->mtx[w->tgt16[e]], &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->colb_r[e];

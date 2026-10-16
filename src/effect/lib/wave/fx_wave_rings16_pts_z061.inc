@@ -1,12 +1,12 @@
 /*
  * z061's copy of fx_wave_rings16_pts: the work offsets of z061, the ring points at +0x78 of each 0xCC-byte scratch
- * record, and the height scale taken from the beam length of the current target (s->u.hdr.mag[w->cur], kept by address per ring) instead of
+ * record, and the height scale taken from the beam length of the ring's target (s->u.hdr.mag[w->tgt16[e]], kept by address per ring) instead of
  * the first record's k24.
  */
 typedef struct FxWaveWork_z061pts {
     /* 0x000 */ u8 pad0[0x198];
-    /* 0x198 */ s32 cur;
-    /* 0x19C */ u8 pad19C[0x1E0 - 0x19C];
+    /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
+    /* 0x1D8 */ u8 pad1D8[0x1E0 - 0x1D8];
     /* 0x1E0 */ s32 mode;
     /* 0x1E4 */ u8 pad1E4[0x3A4 - 0x1E4];
     /* 0x3A4 */ s32 life16[16];
@@ -51,7 +51,7 @@ static void fx_wave_rings16_pts_z061(void* unused, FxWaveWork_z061pts* w, FxWave
         if (t < 0) {
             t = 0;
         }
-        mk = &s->u.hdr.mag[w->cur];
+        mk = &s->u.hdr.mag[w->tgt16[e]];
         for (k = 0; k <= 16; k++) {
             tt = t;
             if (t > 0x4000) {

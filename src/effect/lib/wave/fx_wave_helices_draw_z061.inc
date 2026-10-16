@@ -1,5 +1,5 @@
 /* z061's copy of fx_wave_helices_draw: the work offsets of z061, and the helices drawn through the work area's matrix
- * w->mtx[w->cur] instead of the host's view (the host is unused). */
+ * w->mtx[w->tgt16[e]] instead of the host's view (the host is unused). */
 /*
  * Draws the 16 helices of the wave field (fx_wave_helices built their 32 points each) whose progress n16 is
  * in (0, 0x4000): the helix position is moved to view space, and every one of its points becomes a textured
@@ -11,8 +11,8 @@ typedef struct FxWaveWork_fxwavehelicesdrawz061 {
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x70];
     /* 0x078 */ Mtx mtx[6];
-    /* 0x198 */ s32 cur;
-    /* 0x19C */ u8 pad19C[0x77C - 0x19C];
+    /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
+    /* 0x1D8 */ u8 pad1D8[0x77C - 0x1D8];
     /* 0x77C */ Vec pos77c[16];
     /* 0x83C */ s32 n16[16];
     /* 0x87C */ u8 pad87C[0x74];
@@ -87,7 +87,7 @@ static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveWork_fxwavehelices
         if (w->n16[e] > 0 && w->n16[e] < 0x4000) {
             wa = w->wa16[e];
             wb = w->wb16[e];
-            mt = w->mtx[w->cur];
+            mt = w->mtx[w->tgt16[e]];
             fn_800A2768(&w->pos77c[e], mt, &tmpx.pos, &zr[0]);
             vp = tmpx.pos;
             pc = vp;

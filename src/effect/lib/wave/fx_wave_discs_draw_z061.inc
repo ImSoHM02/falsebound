@@ -1,5 +1,5 @@
 /* z061's copy of fx_wave_discs_draw: the work offsets of z061, and the rings drawn through the work area's matrix
- * w->mtx[w->cur] instead of the host's view (the host is unused). */
+ * w->mtx[w->tgt16[e]] instead of the host's view (the host is unused). */
 /*
  * Draws the 16 discs of the wave field (fx_wave_rings16 filled the sine tables) for the rings whose life16 is
  * positive and whose progress is below 0x4000: the centre of ring e is moved to view space and the first
@@ -10,8 +10,8 @@
 typedef struct FxWaveWork_fxwavediscsdrawz061 {
     /* 0x000 */ u8 pad0[0x78];
     /* 0x078 */ Mtx mtx[6];
-    /* 0x198 */ s32 cur;
-    /* 0x19C */ u8 pad19C[0x3A4 - 0x19C];
+    /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
+    /* 0x1D8 */ u8 pad1D8[0x3A4 - 0x1D8];
     /* 0x3A4 */ s32 life16[16];
     /* 0x3E4 */ u8 pad3E4[0x414 - 0x3E4];
     /* 0x414 */ Vec v414[16];
@@ -67,7 +67,7 @@ static void fx_wave_discs_draw_z061(FxWaveHost* host, FxWaveWork_fxwavediscsdraw
     fn_8009FB34(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         if (w->life16[e] > 0 && w->prog16[e] < 0x4000) {
-            fn_800A2768(&w->v414[e], w->mtx[w->cur], &vpx.pos, &depth);
+            fn_800A2768(&w->v414[e], w->mtx[w->tgt16[e]], &vpx.pos, &depth);
             if (e == 0) {
                 bias = 0;
             } else {
