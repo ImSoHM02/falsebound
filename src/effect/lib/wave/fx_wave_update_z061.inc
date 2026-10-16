@@ -6,6 +6,7 @@
  */
 static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
 {
+    static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     FxWaveScratch_z061 sc;
     Vec a;
     Vec b;
@@ -88,9 +89,7 @@ static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
     fx_halo33_draw_r5((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawr5*)w,
                       (struct FxHalo33Scratch_fxhalo33drawr5*)&sc);
     if (w->stage < 0x10000) {
-        desc.ref_br = 0.99000001f;
-        desc.ref_dist = 3.5f;
-        desc.dist_func = 2;
+        desc = desc_tpl;
         w->light_pos = ctl->src;
         st = w->stage;
         if (st < 1) {

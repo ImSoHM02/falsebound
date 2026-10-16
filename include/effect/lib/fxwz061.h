@@ -15,6 +15,9 @@
 #include <dolphin/mtx.h>
 #include <effect/lib/fxwave.h>
 
+/* Size of the update's scratch (the original frame's scratch area). */
+#define FX_WZ061_SCRATCH 0x5E10
+
 typedef struct FxWaveWork_z061 {
     /* 0x000 */ GameTexBuf* tex_a;
     /* 0x004 */ GameTexBuf* tex;
@@ -180,6 +183,7 @@ typedef struct FxWaveScratch_z061 {
             /* 0x00 */ u8 pad0[0x44];
             /* 0x44 */ FxWaveScratch w;
         } b;
+        u8 all[FX_WZ061_SCRATCH];
     } u;
 } FxWaveScratch_z061;
 
