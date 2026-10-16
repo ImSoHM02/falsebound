@@ -2169,11 +2169,10 @@ void fn_800C5910(u8 alpha)
 {
     GXColor c1;
     GXColor c2;
-    GXColor t1 = { 0x80, 0x80, 0x80, 0 };
-    GXColor t2 = { 0x80, 0x80, 0, 0 };
     u8 cells[0x100];
     u16 buf[0x100];
     RankEntry* e;
+    RankMonster* em;
     u32 color;
     f32 sx;
     f32 spacing;
@@ -2186,10 +2185,15 @@ void fn_800C5910(u8 alpha)
     int x2;
 
     color = alpha | 0x80808000;
-    t1.a = alpha;
-    t2.a = alpha;
-    c1 = t1;
-    c2 = t2;
+    {
+        GXColor t1 = { 0x80, 0x80, 0x80, 0 };
+        GXColor t2 = { 0x80, 0x80, 0, 0 };
+
+        t1.a = alpha;
+        t2.a = alpha;
+        c1 = t1;
+        c2 = t2;
+    }
     n = fn_800911B8(0x100, buf, 0x67);
     sx = 24.0f;
     spacing = 0.0f;
@@ -2204,8 +2208,7 @@ void fn_800C5910(u8 alpha)
             n = fn_800ABBC4(0, 0x100, cells, "%d", e->marshal_level);
             fn_800AC26C(0, &c1, n, cells, (f32) (0x76 - n * 10), (f32) (0x74 + i * 0x50), 16.0f, 16.0f, 6.0f);
             for (j = 0; j < ARMY_MONSTERS; j++) {
-                RankMonster* em = &e->monster[lbl_8017AA38[j]];
-
+                em = &e->monster[lbl_8017AA38[j]];
                 if (MON_IS_ROSTER(em->id)) {
                     fn_800C323C(em->id, 0x80 + j * 0x50, 0x38 + i * 0x50, 0x50, 0x50, color);
                     n = fn_800ABBC4(0, 0x100, cells, "%d", em->level);
