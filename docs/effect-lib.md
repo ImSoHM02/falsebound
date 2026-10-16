@@ -256,7 +256,8 @@ Each is a property of the shared body, so it shows in every module that includes
   and extra constants 633.0/640.0/480.0/...): gone since `-inline noauto` (the function is no longer inlined into the callers).
 - **Trail init (`fn_70_B94` and the eight siblings, `fn_68_BD4`)**: `0xfffd8000` etc. missing, `0xfffe0000` and
   `0xffff8000` extra: the unrolled-by-8 loop's step `8 * -spread` is `lis/addi` in the original and `addis/addi` in
-  ours (same sum).
+  ours (same sum). The `fx_trail_init` template instances the sibling sweep added (b152, z061, b017 and the b022 variant) carry the
+  same WARN (accepted 2026-10-17; WARN total 110 -> 113).
 - **`fx_sphere32_place*`, `fx_cyls16_place_n1`, `fx_motes128d_place_n1`** (`0x800` extra, `0x10000` and `>>5`/`>>1` missing):
   the original keeps `(i << 16) / 32` per iteration, ours strength-reduces it to a step of `0x800`. Same values.
 - **`fx_swirl_a/b/c_draw*`** (`constant 14` extra): ours folds `7 + j + 7 + k` into `j + k + 14`; the original adds the two
