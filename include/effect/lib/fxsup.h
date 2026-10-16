@@ -43,7 +43,8 @@ typedef struct FxSupCtl {
     /* 0x2C4 */ u32 flags;
     /* 0x2C8 */ s32 done;
     /* 0x2CC */ s32 running;
-} FxSupCtl; /* size 0x2D0 */
+    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
+} FxSupCtl; /* size 0x30C */
 
 typedef struct FxSupWork {
     /* 0x000 */ GameTexBuf* tex[4];   /* (unused), (unused), sparkle atlas, dome */

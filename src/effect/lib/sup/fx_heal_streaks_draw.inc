@@ -1,0 +1,95 @@
+/*
+ * Draws the 32 streaks of the healing aura (z273, fn_46_2784): each streak's two points are projected and joined by a
+ * textured quad (one cell of the atlas, inset by a texel) as wide as the streak's size on the screen, in the streak
+ * colour with the scratch alpha, sorted by the depth of the lower point.
+ */
+static void fx_heal_streaks_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
+{
+    GfxOT* ot;
+    FxQuadT q;
+    FxPrim1 dead; /* the projected points go into its vertex */
+    Vec pp[2];
+    f32 depth;
+    s32 i;
+    s32 tx;
+    s32 ty;
+    s32 tw;
+    s32 th;
+    f32 sz;
+    f32 v1, u1, v0, u0;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+
+    tx = w->stx;
+    ty = w->sty;
+    ot = fn_800A1998();
+    tw = w->stxw;
+    th = w->stxh;
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
+    q.q.hdr.flags = 0x886;
+    q.q.hdr.count_m1 = 3;
+    q.q.hdr.tag = 0x78;
+    q.q.hdr.tex_layers = 0;
+    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.next = NULL;
+    fn_8009FAD4(&q.q.hdr, 1);
+    v1 = (f32)(ty + (th - 1)) / (f32)w->stex_h;
+    u1 = (f32)(tx + (tw - 1)) / (f32)w->stex_w;
+    u0 = (f32)(tx + 1) / (f32)w->stex_w;
+    v0 = (f32)(ty + 1) / (f32)w->stex_h;
+    fn_8009F914(&q.q.hdr, w->tex[2], 0);
+    q.q.v[0].uv.u = u0;
+    q.q.v[0].uv.v = v0;
+    q.q.v[1].uv.u = u1;
+    q.q.v[1].uv.v = v0;
+    q.q.v[2].uv.u = u1;
+    q.q.v[2].uv.v = v1;
+    q.q.v[3].uv.u = u0;
+    q.q.v[3].uv.v = v1;
+    fn_8009FA6C(&q.q.hdr, 1);
+    fn_8009FB34(&q.q.hdr, 0x40000);
+    for (i = 0; i < 32; i++) {
+        cr = w->sc[0];
+        cg = w->sc[1];
+        cb = w->sc[2];
+        ca = s->sa[i];
+        q.q.v[0].color.r = cr;
+        q.q.v[0].color.g = cg;
+        q.q.v[0].color.b = cb;
+        q.q.v[0].color.a = ca;
+        q.q.v[1].color.r = cr;
+        q.q.v[1].color.g = cg;
+        q.q.v[1].color.b = cb;
+        q.q.v[1].color.a = ca;
+        q.q.v[2].color.r = cr;
+        q.q.v[2].color.g = cg;
+        q.q.v[2].color.b = cb;
+        q.q.v[2].color.a = ca;
+        q.q.v[3].color.r = cr;
+        q.q.v[3].color.g = cg;
+        q.q.v[3].color.b = cb;
+        q.q.v[3].color.a = ca;
+        fn_800A2768(&s->spos[i][0], ctl->full, &dead.pos, &depth);
+        pp[0] = dead.pos;
+        fn_800A2768(&s->spos[i][1], ctl->full, &dead.pos, &depth);
+        pp[1] = dead.pos;
+        sz = s->ssz[i];
+        q.q.v[0].pos = pp[0];
+        q.q.v[1].pos = pp[0];
+        q.q.v[2].pos = pp[1];
+        q.q.v[3].pos = pp[1];
+        q.q.v[0].pos.x -= sz;
+        q.q.v[1].pos.x += sz;
+        q.q.v[2].pos.x += sz;
+        q.q.v[3].pos.x -= sz;
+        fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+    }
+}

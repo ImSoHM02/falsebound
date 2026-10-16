@@ -878,3 +878,13 @@ z261 fn_41_1F64 fx_sup_dome_place sup/fx_sup_dome_place.inc
 z261 fn_41_20F4 fx_sup_dome_draw sup/fx_sup_dome_draw.inc
 z261 fn_41_25E4 fx_sup_motes_place sup/fx_sup_motes_place.inc
 z261 fn_41_28A4 fx_sup_motes_draw sup/fx_sup_motes_draw.inc
+z273 fn_46_838 fx_heal_init sup/fx_heal_init.inc
+z273 fn_46_E90 fx_heal_update sup/fx_heal_update.inc
+z273 fn_46_1468 fx_heal_disc_place sup/fx_heal_disc_place.inc
+z273 fn_46_15E8 fx_heal_disc_draw sup/fx_heal_disc_draw.inc
+z273 fn_46_18FC fx_heal_wall_place sup/fx_heal_wall_place.inc
+z273 fn_46_1A4C fx_heal_wall_draw sup/fx_heal_wall_draw.inc
+z273 fn_46_1F28 fx_heal_motes_place sup/fx_heal_motes_place.inc
+z273 fn_46_21B8 fx_heal_motes_draw sup/fx_heal_motes_draw.inc
+z273 fn_46_25AC fx_heal_streaks_place sup/fx_heal_streaks_place.inc
+z273 fn_46_2784 fx_heal_streaks_draw sup/fx_heal_streaks_draw.inc

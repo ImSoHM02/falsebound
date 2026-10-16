@@ -56,7 +56,7 @@ static void fx_sup_motes_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             s->ma[i] = a0 * (0x4000 - q) / 8192;
         }
         if (w->frame % 2 != 0) {
-            s->msz[i] = s->msz[i] * 1.5f;
+            s->msz[i] *= 1.5f;
             s->ma[i] /= 2;
         }
         t3 += d3;
