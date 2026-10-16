@@ -189,8 +189,8 @@ static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 typedef struct FxB7PartInitWork {
     /* 0x000 */ GameTexBuf* tex;
     /* 0x004 */ Vec center;        /* the source */
-    /* 0x010 */ Vec joint1;        /* attachment point 1 of the first target */
-    /* 0x01C */ Vec joint0;        /* attachment point 0 */
+    /* 0x010 */ Vec pa;            /* attachment points of the first target the module copies (b007: 1, b010: 1) */
+    /* 0x01C */ Vec pb;            /* (b007: 0, b010: 2) */
     /* 0x028 */ s32 prog[256];
     /* 0x428 */ s16 laps[256];
     /* 0x628 */ u8 pad628[0x1228 - 0x628];

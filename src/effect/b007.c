@@ -34,98 +34,18 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/b7/epilog_light34_dbg.inc" /* @text 0x4 */
 /* @text 0x48 _unresolved (size 0x408) */
-/*
- * The effect function of b007 (fxb7.h): part A (+0x30C) sends ten beams from the source (attachment point 0x31 of the
- * first target, lifted by 4) to the target, part B (after it) answers each hit with sprites, rings and strips at the
- * target, part C (the particle swarm, after part B) circles round the source from frame 0x13 and stops from frame
- * 0x1E. The start runs the three inits (their results are ignored). The beams leave at frames 0x2F, 0x39, 0x43 and
- * 0x4D (only the first four of the ten); the effect reports itself done at frame 0x99 and ends after frame 0x12C.
- */
-s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
-{
-    FxB7AWork* a = (FxB7AWork*)((u8*)ctl + 0x30C);
-    FxB7BWork* b = (FxB7BWork*)((u8*)a + 0x15D8);
-    FxB7PartInitWork* c = (FxB7PartInitWork*)((u8*)b + 0x1D4);
-    Vec dir;
-    s32 ha;
-    s32 hb;
-    s32 ret;
-
-    if (cmd >= 0) {
-        fx_b7_a_init(ctl, cmd, a);
-        fx_b7_b_init(ctl, cmd, b);
-        fx_b7_part_init(ctl, cmd, c);
-        ctl->done = 0;
-        ctl->frame = 0;
-        ctl->t = 0;
-        ctl->scale.x = 1.0f;
-        ctl->scale.y = 1.0f;
-        ctl->scale.z = 1.0f;
-        ctl->rx = 0;
-        ctl->ry = 0;
-        ctl->rz = 0;
-        fx_set_target_joints2(0x31, 0x32, 1);
-        return 0;
-    }
-    ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
-    ha = fn_800A8684();
-    hb = fn_800A86A4();
-    fn_800ACE40(ha, 0, &ctl->src);
-    fn_800ACE40(hb, 0, &ctl->p2);
-    ctl->src.y += 4.0f;
-    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
-    if (ctl->frame == 0) {
-        ctl->mid0 = ctl->src;
-        ctl->dst = ctl->p2;
-        ctl->dir0 = ctl->dir;
-    }
-    dir = ctl->dir;
-    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
-    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
-    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    c->center = ctl->src;
-    fn_800ACE40(ha, 0, &c->joint0);
-    fn_800ACE40(ha, 1, &c->joint1);
-    if (a->stage < 0x10000) {
-        fx_b7_a_update(ctl, cmd, a);
-        fx_b7_b_step(ctl, cmd, b);
-        if (ctl->frame >= 0x13 && c->mode < 0x10000) {
-            fx_part_step((FxWaveHost230*)ctl, cmd, (FxPartWork*)c);
-        }
-    }
-    fn_8009E1C4(1);
-    if (ctl->frame >= 0x1E && c->mode < 0xFFFF) {
-        c->mode = 0xFFFF;
-    }
-    if (ctl->frame == 0x2F && a->state[0] == 0) {
-        a->state[0] = 1;
-    }
-    if (ctl->frame == 0x39 && a->state[1] == 0) {
-        a->state[1] = 1;
-    }
-    if (ctl->frame == 0x43 && a->state[2] == 0) {
-        a->state[2] = 1;
-    }
-    if (ctl->frame == 0x4D && a->state[3] == 0) {
-        a->state[3] = 1;
-    }
-    if (ctl->frame == 0x99) {
-        ctl->done = 0x10000;
-        ctl->running = 0;
-    }
-    ctl->frame++;
-    ctl->frame = ctl->frame % 0x1000000;
-    if (ctl->frame > 0x12C) {
-        return 5;
-    }
-    if (ctl->running != 0) {
-        return 1;
-    }
-    ret = 5;
-    if (ctl->done != 0x10000) {
-        ret = 0;
-    }
-    return ret;
-}
+#define B7U_AINIT fx_b7_a_init
+#define B7U_BINIT fx_b7_b_init
+#define B7U_CINIT fx_b7_part_init
+#define B7U_JOINTS fx_set_target_joints2(0x31, 0x32, 1)
+#define B7U_CPOINTS c->center = ctl->src; fn_800ACE40(ha, 0, &c->pb); fn_800ACE40(ha, 1, &c->pa)
+#define B7U_CRUN 0x13
+#define B7U_CSTOP 0x1E
+#define B7U_DONE 0x99
+#define B7U_DBG 1
+#define B7U_BEAMS \
+    if (ctl->frame == 0x2F && a->state[0] == 0) { a->state[0] = 1; } \
+    if (ctl->frame == 0x39 && a->state[1] == 0) { a->state[1] = 1; } \
+    if (ctl->frame == 0x43 && a->state[2] == 0) { a->state[2] = 1; } \
+    if (ctl->frame == 0x4D && a->state[3] == 0) { a->state[3] = 1; }
+#include "effect/lib/b7/b7_unresolved.inc"

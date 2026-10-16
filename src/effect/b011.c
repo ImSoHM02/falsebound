@@ -11,7 +11,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/b7/fx_b7_part_init.inc" /* @text 0x420 */
-/* @text 0x640 fn_62_640 (size 0x310) */
+#include "effect/lib/b7/fx_b7_b_init_p2.inc" /* @text 0x640 */
 #include "effect/lib/b7/fx_b7_a_init.inc" /* @text 0x950 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xE50 */
 #include "effect/lib/b7/fx_b7_a_update.inc" /* @text 0x10B0 */
@@ -34,3 +34,17 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 _unresolved (size 0x3E0) */
+#define B7U_AINIT fx_b7_a_init
+#define B7U_BINIT fx_b7_b_init_p2
+#define B7U_CINIT fx_b7_part_init
+#define B7U_JOINTS fx_set_target_joints2(0x23, 0x24, 1)
+#define B7U_CPOINTS c->center = ctl->src; fn_800ACE40(ha, 0, &c->pb); fn_800ACE40(ha, 1, &c->pa)
+#define B7U_CRUN 0x19
+#define B7U_CSTOP 0x2D
+#define B7U_DONE 0xB4
+#define B7U_DBG 0
+#define B7U_BEAMS \
+    if (ctl->frame == 0x32 && a->state[0] == 0) { a->state[0] = 1; } \
+    if (ctl->frame == 0x48 && a->state[1] == 0) { a->state[1] = 1; } \
+    if (ctl->frame == 0x73 && a->state[2] == 0) { a->state[2] = 1; }
+#include "effect/lib/b7/b7_unresolved.inc"

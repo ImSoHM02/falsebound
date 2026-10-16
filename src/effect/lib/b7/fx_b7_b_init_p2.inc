@@ -1,0 +1,86 @@
+/* fx_b7_b_init of b011: b010's start values with b007's light (slot 4). */
+static s32 fx_b7_b_init_p2(FxWaveCtl* ctl, s32 cmd, FxB7BWork* w)
+{
+    s32 ret;
+    int i;
+    int m;
+
+    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x29);
+    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 7);
+    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+    if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    ctl->scale.x = 1.0f;
+    ctl->scale.y = 1.0f;
+    ctl->scale.z = 1.0f;
+    w->frame = 0;
+    w->stage = 0;
+    w->k28 = 0;
+    for (i = 0; i < 5; i++) {
+        w->active[i] = 0;
+    }
+    for (i = 0; i < 5; i++) {
+        w->prog_a[i] = 0;
+        w->done_a[i] = 0;
+    }
+    w->rate_a = 0x300;
+    w->spin_a = 0x50;
+    w->spin_b = 0x80;
+    w->k7c = 18.0f;
+    w->k80 = 2.0f;
+    w->k84 = 0.8f;
+    w->k88 = 20.0f;
+    w->k8c = 2.0f;
+    w->col_a[0] = 0x80;
+    w->col_a[1] = 0x38;
+    w->col_a[2] = 0x28;
+    w->col_a[3] = 0x60;
+    w->col_b[0] = 0x18;
+    w->col_b[1] = 0x20;
+    w->col_b[2] = 0x20;
+    w->col_b[3] = 0x80;
+    for (i = 0; i < 5; i++) {
+        for (m = 0; m < 5; m++) {
+            w->prog_b[i][m] = m * -0x800;
+            w->done_b[i][m] = 0;
+        }
+    }
+    w->rate_b = 0x300;
+    w->rad_b = 50.0f;
+    w->wid_b = 10.0f;
+    w->col_r1[0] = 0x80;
+    w->col_r1[1] = 0x50;
+    w->col_r1[2] = 0x40;
+    w->col_r2[0] = 0xFF;
+    w->col_r2[1] = 0x40;
+    w->col_r2[2] = 0x20;
+    w->amax_r = 0x40;
+    for (i = 0; i < 5; i++) {
+        w->prog_c[i] = 0;
+        w->done_c[i] = 0;
+    }
+    w->rate_c = 0x200;
+    w->k19c = 32.0f;
+    w->k198 = 32.0f;
+    w->width_c = 2.0f;
+    w->lag_c = 2048.0f;
+    w->k1a8 = 8.0f;
+    w->col_c1[0] = 0xFF;
+    w->col_c1[1] = 0x40;
+    w->col_c1[2] = 0;
+    w->col_c2[0] = 0xFF;
+    w->col_c2[1] = 0x20;
+    w->col_c2[2] = 0;
+    w->amax_c = 0xFF;
+    w->light_mode = 0;
+    w->light_lv = 0;
+    w->light_slot = 4;
+    w->light_flags = 4;
+    w->light_rgb[0] = 0xFF;
+    w->light_rgb[1] = 0x20;
+    w->light_rgb[2] = 0;
+    return ret;
+}
