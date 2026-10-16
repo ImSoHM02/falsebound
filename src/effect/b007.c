@@ -11,7 +11,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x450 fn_58_450 (size 0x220) */
-/* @text 0x670 fn_58_670 (size 0x328) */
+#include "effect/lib/b7/fx_b7_b_init.inc" /* @text 0x670 */
 #include "effect/lib/b7/fx_b7_a_init.inc" /* @text 0x998 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xE98 */
 #include "effect/lib/b7/fx_b7_a_update.inc" /* @text 0x10F8 */
@@ -21,13 +21,13 @@
 #include "effect/lib/b7/fx_b7_rings_draw.inc" /* @text 0x2170 */
 #include "effect/lib/b7/fx_b7_band_place.inc" /* @text 0x28E4 */
 #include "effect/lib/b7/fx_b7_band_draw.inc" /* @text 0x2B38 */
-/* @text 0x2F68 fn_58_2F68 (size 0x3E8) */
-/* @text 0x3350 fn_58_3350 (size 0x464) */
-/* @text 0x37B4 fn_58_37B4 (size 0x5A8) */
-/* @text 0x3D5C fn_58_3D5C (size 0x318) */
-/* @text 0x4074 fn_58_4074 (size 0x574) */
-/* @text 0x45E8 fn_58_45E8 (size 0x2F8) */
-/* @text 0x48E0 fn_58_48E0 (size 0x33C) */
+#include "effect/lib/b7/fx_b7_b_step.inc" /* @text 0x2F68 */
+#include "effect/lib/b7/fx_b7_sprites_place.inc" /* @text 0x3350 */
+#include "effect/lib/b7/fx_b7_sprites_draw.inc" /* @text 0x37B4 */
+#include "effect/lib/b7/fx_b7_rings5_place.inc" /* @text 0x3D5C */
+#include "effect/lib/b7/fx_b7_rings5_draw.inc" /* @text 0x4074 */
+#include "effect/lib/b7/fx_b7_pairs_place.inc" /* @text 0x45E8 */
+#include "effect/lib/b7/fx_b7_pairs_draw.inc" /* @text 0x48E0 */
 #include "effect/lib/part/fx_part_step.inc" /* @text 0x4C1C */
 #include "effect/lib/part/fx_part_place.inc" /* @text 0x4D20 */
 #include "effect/lib/part/fx_part_draw.inc" /* @text 0x5118 */

@@ -21,13 +21,13 @@
 #include "effect/lib/b7/fx_b7_rings_draw.inc" /* @text 0x2128 */
 #include "effect/lib/b7/fx_b7_band_place.inc" /* @text 0x289C */
 #include "effect/lib/b7/fx_b7_band_draw.inc" /* @text 0x2AF0 */
-/* @text 0x2F20 fn_62_2F20 (size 0x3E8) */
-/* @text 0x3308 fn_62_3308 (size 0x464) */
-/* @text 0x376C fn_62_376C (size 0x5A8) */
-/* @text 0x3D14 fn_62_3D14 (size 0x318) */
-/* @text 0x402C fn_62_402C (size 0x574) */
-/* @text 0x45A0 fn_62_45A0 (size 0x2F8) */
-/* @text 0x4898 fn_62_4898 (size 0x33C) */
+#include "effect/lib/b7/fx_b7_b_step.inc" /* @text 0x2F20 */
+#include "effect/lib/b7/fx_b7_sprites_place.inc" /* @text 0x3308 */
+#include "effect/lib/b7/fx_b7_sprites_draw.inc" /* @text 0x376C */
+#include "effect/lib/b7/fx_b7_rings5_place.inc" /* @text 0x3D14 */
+#include "effect/lib/b7/fx_b7_rings5_draw.inc" /* @text 0x402C */
+#include "effect/lib/b7/fx_b7_pairs_place.inc" /* @text 0x45A0 */
+#include "effect/lib/b7/fx_b7_pairs_draw.inc" /* @text 0x4898 */
 #include "effect/lib/part/fx_part_step.inc" /* @text 0x4BD4 */
 #include "effect/lib/part/fx_part_place.inc" /* @text 0x4CD8 */
 #include "effect/lib/part/fx_part_draw.inc" /* @text 0x50D0 */

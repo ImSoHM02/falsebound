@@ -102,13 +102,87 @@ typedef struct FxB7AScratch {
     /* 0x7E68 */ u8 balpha[2][10];
 } FxB7AScratch;
 
-struct FxB7AWork;
-struct FxB7AScratch;
 static void fx_b7_disc_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_disc_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_band_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
+
+/* Part B: five groups of a spray (ten sprite clusters of five), five expanding three-row rings and forty strip pairs each. */
+typedef struct FxB7BWork {
+    /* 0x000 */ GameTexBuf* tex[3];  /* sprite, ring, strip */
+    /* 0x00C */ u8 pad0C[8];
+    /* 0x014 */ Vec center;          /* the controller's target */
+    /* 0x020 */ s32 frame;
+    /* 0x024 */ s32 stage;
+    /* 0x028 */ s32 k28;
+    /* 0x02C */ s32 active[5];       /* a group starts when part A first reports a hit */
+    /* 0x040 */ s32 prog_a[5];       /* the sprite clusters */
+    /* 0x054 */ s32 done_a[5];
+    /* 0x068 */ s32 rate_a;
+    /* 0x06C */ s32 spin_a;
+    /* 0x070 */ s32 spin_b;
+    /* 0x074 */ u8 col_a[4];         /* [3]: maximum alpha of the sprites */
+    /* 0x078 */ u8 col_b[4];         /* [3]: maximum alpha of the glows */
+    /* 0x07C */ f32 k7c;
+    /* 0x080 */ f32 k80;
+    /* 0x084 */ f32 k84;
+    /* 0x088 */ f32 k88;
+    /* 0x08C */ f32 k8c;
+    /* 0x090 */ s32 prog_b[5][5];    /* the rings */
+    /* 0x0F4 */ s32 done_b[5][5];
+    /* 0x158 */ s32 rate_b;
+    /* 0x15C */ f32 rad_b;
+    /* 0x160 */ f32 wid_b;
+    /* 0x164 */ u8 col_r1[3];
+    /* 0x167 */ u8 col_r2[3];
+    /* 0x16A */ u8 amax_r;
+    /* 0x16B */ u8 pad16B;
+    /* 0x16C */ s32 prog_c[5];       /* the strip pairs */
+    /* 0x180 */ s32 done_c[5];
+    /* 0x194 */ s32 rate_c;
+    /* 0x198 */ f32 k198;
+    /* 0x19C */ f32 k19c;
+    /* 0x1A0 */ f32 width_c;
+    /* 0x1A4 */ f32 lag_c;
+    /* 0x1A8 */ f32 k1a8;
+    /* 0x1AC */ u8 col_c1[3];
+    /* 0x1AF */ u8 col_c2[3];
+    /* 0x1B2 */ u8 amax_c;
+    /* 0x1B3 */ u8 pad1B3;
+    /* 0x1B4 */ s32 light_mode;
+    /* 0x1B8 */ s32 light_lv;
+    /* 0x1BC */ s32 light_slot;
+    /* 0x1C0 */ s32 light_flags;
+    /* 0x1C4 */ u8 light_rgb[3];
+    /* 0x1C7 */ u8 pad1C7;
+    /* 0x1C8 */ Vec light_pos;
+} FxB7BWork;
+
+/* The per-frame scratch of fx_b7_b_step. */
+typedef struct FxB7BScratch {
+    /* 0x0000 */ Vec pts[5][10][5];       /* sprites */
+    /* 0x0BB8 */ f32 size[5][10][5];
+    /* 0x0FA0 */ u8 alpha1[5];
+    /* 0x0FA5 */ u8 alpha2[5];
+    /* 0x0FAA */ u8 pad0FAA[2];
+    /* 0x0FAC */ Vec ring[5][5][3][13];   /* ring rows */
+    /* 0x3D60 */ u8 ralpha[5][5];
+    /* 0x3D79 */ u8 pad3D79[3];
+    /* 0x3D7C */ s32 rx[5][5];            /* ring tilts */
+    /* 0x3DE0 */ s32 ry[5][5];
+    /* 0x3E44 */ Vec pairs[5][40][2];     /* strips */
+    /* 0x5104 */ f32 one[5];
+    /* 0x5118 */ u8 calpha[5];
+    /* 0x511D */ u8 pad511D[3];
+} FxB7BScratch;
+
+static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
+static void fx_b7_rings5_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
+static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
+static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
+static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
+static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 
 #endif /* EFFECT_LIB_FXB7_H */

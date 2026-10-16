@@ -913,3 +913,11 @@ b007 fn_58_1C90 fx_b7_rings_place b7/fx_b7_rings_place.inc
 b007 fn_58_2170 fx_b7_rings_draw b7/fx_b7_rings_draw.inc
 b007 fn_58_28E4 fx_b7_band_place b7/fx_b7_band_place.inc
 b007 fn_58_2B38 fx_b7_band_draw b7/fx_b7_band_draw.inc
+b007 fn_58_670 fx_b7_b_init b7/fx_b7_b_init.inc
+b007 fn_58_2F68 fx_b7_b_step b7/fx_b7_b_step.inc
+b007 fn_58_3350 fx_b7_sprites_place b7/fx_b7_sprites_place.inc
+b007 fn_58_37B4 fx_b7_sprites_draw b7/fx_b7_sprites_draw.inc
+b007 fn_58_3D5C fx_b7_rings5_place b7/fx_b7_rings5_place.inc
+b007 fn_58_4074 fx_b7_rings5_draw b7/fx_b7_rings5_draw.inc
+b007 fn_58_45E8 fx_b7_pairs_place b7/fx_b7_pairs_place.inc
+b007 fn_58_48E0 fx_b7_pairs_draw b7/fx_b7_pairs_draw.inc
