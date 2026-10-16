@@ -1023,3 +1023,13 @@ z171 fn_37_333C fx_scrgrid_draw_r3 scr/fx_scrgrid_draw_r3.inc
 z151 fn_33_1A34 fx_surge_sparks_place_r1 surge/fx_surge_sparks_place_r1.inc
 z175 fn_169_2448 fx_burst_step_z175 burst/fx_burst_step_z175.inc
 b017 fn_67_2F94 fx_halo33_draw_n4 ring/fx_halo33_draw_n4.inc
+b124 fn_126_574 fx_duet_init duet/fx_duet_init.inc
+b115 fn_118_5E8 fx_duet_init_p1 duet/fx_duet_init_p1.inc
+b126 fn_128_48C fx_duet_init_p2 duet/fx_duet_init_p2.inc
+b124 fn_126_F98 fx_duet_step duet/fx_duet_step.inc
+b126 fn_128_EAC fx_duet_step_r1 duet/fx_duet_step_r1.inc
+b124 fn_126_1ABC fx_duet_place duet/fx_duet_place.inc
+b124 fn_126_2294 fx_duet_rings_place duet/fx_duet_rings_place.inc
+b124 fn_126_342C fx_duet_motes_place duet/fx_duet_motes_place.inc
+b124 fn_126_372C fx_duet_motes_draw duet/fx_duet_motes_draw.inc
+b124 fn_126_3BB0 fx_duet_streaks_draw duet/fx_duet_streaks_draw.inc

@@ -6,24 +6,160 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxduet.h>
 #include <effect/lib/fxvolley.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x5E8 fn_118_5E8 (size 0x7C8) */
+#include "effect/lib/duet/fx_duet_init_p1.inc" /* @text 0x5E8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xDB0 */
-/* @text 0x1010 fn_118_1010 (size 0xB24) */
-/* @text 0x1B34 fn_118_1B34 (size 0x284) */
+#include "effect/lib/duet/fx_duet_step.inc" /* @text 0x1010 */
+#include "effect/lib/duet/fx_duet_place.inc" /* @text 0x1B34 */
 #include "effect/lib/volley/fx_volley_disc_draw_r2.inc" /* @text 0x1DB8 */
-/* @text 0x230C fn_118_230C (size 0x244) */
+#include "effect/lib/duet/fx_duet_rings_place.inc" /* @text 0x230C */
 #include "effect/lib/ring/fx_pairs128_place_r2.inc" /* @text 0x2550 */
 #include "effect/lib/ring/fx_pairs128_draw_r4.inc" /* @text 0x27D8 */
 #include "effect/lib/ring/fx_motes96_place.inc" /* @text 0x2BA0 */
 #include "effect/lib/orb/fx_orbs3_draw_r2.inc" /* @text 0x2DC0 */
-/* @text 0x34A4 fn_118_34A4 (size 0x300) */
-/* @text 0x37A4 fn_118_37A4 (size 0x350) */
+#include "effect/lib/duet/fx_duet_motes_place.inc" /* @text 0x34A4 */
+#include "effect/lib/duet/fx_duet_motes_draw.inc" /* @text 0x37A4 */
 #include "effect/lib/misc/fx_streaks_place.inc" /* @text 0x3AF4 */
-/* @text 0x3C28 fn_118_3C28 (size 0x40C) */
+#include "effect/lib/duet/fx_duet_streaks_draw.inc" /* @text 0x3C28 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
-/* @text 0x38 _unresolved (size 0x5B0) */
+/*
+ * The effect function of b115: three shots from attachment points 0x30, 0x18 and 0x17 of the first target (the streaks
+ * follow the lines 0x2F-0x30, 0x17-0x18 and 0x1E-0x20) at attachment point 1 of the second. The start saves the
+ * camera's eye and interest. All three streaks grow from frame 0x55 (the first one's test reads the second's stage, a
+ * slip of the original that changes nothing since both count together); the duet runs from frame 0x32, its impact from
+ * 0x63, the streaks end and the fade-out starts at 0x78. From frame 0x64 to 0x86 the camera bobs by
+ * (8 - 8 (f - 0x64) / 35) sin(f * 0x4000); the effect ends at frame 0x12C.
+ */
+s32 _unresolved(FxDuetTop* w, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxDuetWork* d = &w->d;
+    Vec dir;
+    s32 t0;
+    s32 t1;
+    s32 f;
+    s32 ret;
+
+    if (cmd >= 0) {
+        fn_800943E8(0, &d->cam[0]);
+        fn_80094298(0, &d->cam[1]);
+        fx_duet_init_p1(&w->ctl, cmd, d);
+        w->ctl.done = 0;
+        w->ctl.running = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        t0 = fn_800A8684();
+        t1 = fn_800A86A4();
+        fn_800ACEB0(t0, 0, 0x30);
+        fn_800ACEB0(t0, 1, 0x2F);
+        fn_800ACEB0(t0, 2, 0x18);
+        fn_800ACEB0(t0, 3, 0x17);
+        fn_800ACEB0(t0, 4, 0x20);
+        fn_800ACEB0(t0, 5, 0x1E);
+        fn_800ACEB0(t1, 0, 1);
+    }
+    w->ctl.running = 0;
+    fn_80093340(w->ctl.view);
+    fn_800930D8(w->ctl.base);
+    t0 = fn_800A8684();
+    t1 = fn_800A86A4();
+    fn_800ACE40(t0, 0, &w->ctl.src);
+    fn_800ACE40(t1, 0, &w->ctl.p2);
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    if (w->ctl.frame == 0) {
+        w->ctl.mid0 = w->ctl.src;
+        w->ctl.dst = w->ctl.p2;
+        w->ctl.dir0 = w->ctl.dir;
+    }
+    dir = w->ctl.dir;
+    w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    fn_800ACE40(t0, 0, &d->b[0]);
+    fn_800ACE40(t0, 1, &d->a[0]);
+    fn_800ACE40(t0, 2, &d->b[1]);
+    fn_800ACE40(t0, 3, &d->a[1]);
+    fn_800ACE40(t0, 4, &d->b[2]);
+    fn_800ACE40(t0, 5, &d->a[2]);
+    fn_800ACE40(t0, 0, &d->pos[0]);
+    fn_800ACE40(t0, 2, &d->pos[1]);
+    fn_800ACE40(t0, 3, &d->pos[2]);
+    if (w->ctl.frame >= 0x55 && d->on[1] < 13) {
+        d->on[0]++;
+    }
+    if (w->ctl.frame >= 0x55 && d->on[1] < 13) {
+        d->on[1]++;
+    }
+    if (w->ctl.frame >= 0x55 && d->on[2] < 13) {
+        d->on[2]++;
+    }
+    if (w->ctl.frame >= 0x32 && d->stage < 0x10000) {
+        fx_duet_step(&w->ctl, cmd, d);
+    }
+    if (w->ctl.frame >= 0x63 && d->stage < 5) {
+        d->stage = 5;
+    }
+    if (w->ctl.frame >= 0x78 && d->stage < 0xFFFE) {
+        d->stage = 0xFFFE;
+    }
+    if (w->ctl.frame >= 0x78 && d->stage < 0xFFFF) {
+        d->stage = 0xFFFF;
+    }
+    if (d->stage == 0x10000) {
+        w->ctl.done = 0x10000;
+    } else {
+        f = w->ctl.frame;
+        if (f >= 0x64 && f < 0x87) {
+            f32 amp;
+            f32 t;
+            f32 zero;
+
+            fn_800A99F4(f << 13);
+            zero = 0.0f;
+            t = 8.0f * (f32)(f - 0x64);
+            amp = (8.0f - t / 35.0f) * fn_800A99F4((w->ctl.frame << 14) + 0x4000);
+            fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
+            d->cam[2] = d->cam[0];
+            d->cam[3] = d->cam[1];
+            d->cam[2].y = d->cam[2].y + amp;
+            d->cam[3].y = d->cam[3].y + amp;
+            d->cam[2].x = d->cam[2].x + zero;
+            d->cam[3].x = d->cam[3].x + zero;
+            d->cam[2].z = d->cam[2].z + zero;
+            d->cam[3].z = d->cam[3].z + zero;
+            fn_8009436C(0, &d->cam[2]);
+            fn_8009421C(0, &d->cam[3]);
+        } else {
+            fn_8009436C(0, &d->cam[0]);
+            fn_8009421C(0, &d->cam[1]);
+        }
+    }
+    w->ctl.frame++;
+    w->ctl.frame = w->ctl.frame % 0x1000000;
+    if (w->ctl.frame >= 0x12C) {
+        return 5;
+    }
+    if (w->ctl.running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (w->ctl.done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
