@@ -1,0 +1,140 @@
+/* z061's copy of fx_wave_helices_draw: the work offsets of z061, and the helices drawn through the work area's matrix
+ * w->mtx[w->cur] instead of the host's view (the host is unused). */
+/*
+ * Draws the 16 helices of the wave field (fx_wave_helices built their 32 points each) whose progress n16 is
+ * in (0, 0x4000): the helix position is moved to view space, and every one of its points becomes a textured
+ * strip from the helix position to the point (fx_strip_quad, widths wa16/wb16 of the helix), the colour
+ * running from the helix colour A (with the helix alpha) at the position to colour B (alpha 0) at the point.
+ */
+typedef struct FxWaveWork_fxwavehelicesdrawz061 {
+    /* 0x000 */ u8 pad0[0x4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0x70];
+    /* 0x078 */ Mtx mtx[6];
+    /* 0x198 */ s32 cur;
+    /* 0x19C */ u8 pad19C[0x77C - 0x19C];
+    /* 0x77C */ Vec pos77c[16];
+    /* 0x83C */ s32 n16[16];
+    /* 0x87C */ u8 pad87C[0x74];
+    /* 0x8F0 */ f32 wa16[16];
+    /* 0x930 */ f32 wb16[16];
+    /* 0x970 */ u8 pad970[0xC];
+    /* 0x97C */ u8 hela_r[16];
+    /* 0x98C */ u8 hela_g[16];
+    /* 0x99C */ u8 hela_b[16];
+    /* 0x9AC */ u8 helb_r[16];
+    /* 0x9BC */ u8 helb_g[16];
+    /* 0x9CC */ u8 helb_b[16];
+} FxWaveWork_fxwavehelicesdrawz061;
+
+typedef struct FxWaveScratch_fxwavehelicesdrawz061 {
+    /* 0x000 */ u8 pad0[0x3F68];
+    /* 0x3F68 */ Vec helix[16][32];
+    /* 0x5768 */ u8 pad5768[0x40];
+    /* 0x57A8 */ u8 helix_alpha[16];
+} FxWaveScratch_fxwavehelicesdrawz061;
+
+static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveWork_fxwavehelicesdrawz061* w, FxWaveScratch_fxwavehelicesdrawz061* s)
+{
+    f32 zr[2];
+    Vec vp;
+    Vec pc;
+    FxProjSlot tmpx;
+    Vec cur;
+    Vec a;
+    Vec b;
+    Vec out[4];
+    FxQuadT q;
+    GfxPrim dead;
+    s32 e;
+    s32 k;
+    GfxOT* ot;
+    MtxPtr mt;
+    f32 wa;
+    f32 wb;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+
+    ot = fn_800A1998();
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    fn_8009FAD4(&dead, 1);
+    q.q.hdr.flags = 0x886;
+    q.q.hdr.count_m1 = 3;
+    q.q.hdr.tag = 0x78;
+    q.q.hdr.tex_layers = 0;
+    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.next = NULL;
+    fn_8009FAD4(&q.q.hdr, 1);
+    fn_8009F914(&q.q.hdr, w->tex, 0);
+    q.q.v[0].uv.u = 0.0f;
+    q.q.v[0].uv.v = 0.0f;
+    q.q.v[1].uv.u = 1.0f;
+    q.q.v[1].uv.v = 0.0f;
+    q.q.v[2].uv.u = 1.0f;
+    q.q.v[2].uv.v = 1.0f;
+    q.q.v[3].uv.u = 0.0f;
+    q.q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.q.hdr, 1);
+    fn_8009FB34(&q.q.hdr, 0x40000);
+    for (e = 0; e < 16; e++) {
+        if (w->n16[e] > 0 && w->n16[e] < 0x4000) {
+            wa = w->wa16[e];
+            wb = w->wb16[e];
+            mt = w->mtx[w->cur];
+            fn_800A2768(&w->pos77c[e], mt, &tmpx.pos, &zr[0]);
+            vp = tmpx.pos;
+            pc = vp;
+            for (k = 0; k < 32; k++) {
+                cr = w->hela_r[e];
+                cg = w->hela_g[e];
+                cb = w->hela_b[e];
+                ca = s->helix_alpha[e];
+                q.q.v[0].color.r = cr;
+                q.q.v[0].color.g = cg;
+                q.q.v[0].color.b = cb;
+                q.q.v[0].color.a = ca;
+                cr = w->hela_r[e];
+                cg = w->hela_g[e];
+                cb = w->hela_b[e];
+                ca = s->helix_alpha[e];
+                q.q.v[1].color.r = cr;
+                q.q.v[1].color.g = cg;
+                q.q.v[1].color.b = cb;
+                q.q.v[1].color.a = ca;
+                cr = w->helb_r[e];
+                cg = w->helb_g[e];
+                cb = w->helb_b[e];
+                ca = 0;
+                q.q.v[2].color.r = cr;
+                q.q.v[2].color.g = cg;
+                q.q.v[2].color.b = cb;
+                q.q.v[2].color.a = ca;
+                cr = w->helb_r[e];
+                cg = w->helb_g[e];
+                cb = w->helb_b[e];
+                ca = 0;
+                q.q.v[3].color.r = cr;
+                q.q.v[3].color.g = cg;
+                q.q.v[3].color.b = cb;
+                q.q.v[3].color.a = ca;
+                fn_800A2768(&s->helix[e][k], mt, &tmpx.pos, &zr[1]);
+                cur = tmpx.pos;
+                b = tmpx.pos;
+                a = vp;
+                fx_strip_quad(out, a, b, zr, wa, wb);
+                q.q.v[0].pos = out[0];
+                q.q.v[1].pos = out[1];
+                q.q.v[2].pos = out[2];
+                q.q.v[3].pos = out[3];
+                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+            }
+        }
+    }
+}

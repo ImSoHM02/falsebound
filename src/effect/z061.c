@@ -39,7 +39,7 @@
 #include "effect/lib/wave/fx_wave_fields_r1.inc" /* @text 0x3004 */
 #include "effect/lib/wave/fx_wave_fields_draw_z061.inc" /* @text 0x32CC */
 #include "effect/lib/wave/fx_wave_helices_r1.inc" /* @text 0x3608 */
-/* @text 0x38E0 fn_18_38E0 (size 0x368) */
+#include "effect/lib/wave/fx_wave_helices_draw_z061.inc" /* @text 0x38E0 */
 /* Work area of the wave table in this module (fields at this module's offsets; see wave/fx_wave_table_v.inc). */
 typedef struct FxWaveTblWork {
     /* 0x000 */ u8 pad0[0x14];
