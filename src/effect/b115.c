@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxvolley.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -13,7 +14,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xDB0 */
 /* @text 0x1010 fn_118_1010 (size 0xB24) */
 /* @text 0x1B34 fn_118_1B34 (size 0x284) */
-/* @text 0x1DB8 fn_118_1DB8 (size 0x554) */
+#include "effect/lib/volley/fx_volley_disc_draw_r2.inc" /* @text 0x1DB8 */
 /* @text 0x230C fn_118_230C (size 0x244) */
 #include "effect/lib/ring/fx_pairs128_place_r2.inc" /* @text 0x2550 */
 #include "effect/lib/ring/fx_pairs128_draw_r4.inc" /* @text 0x27D8 */
