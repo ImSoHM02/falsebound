@@ -872,6 +872,18 @@ one per target point: with four or more targets the fourth matrix lands on the f
 
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
+Rocket Warrior's special attack (z175, sharing its pool steps with b120 and b161): the attacker turns over 40 ticks to face the target
+(`fn_800ACF80`/`fn_800ACF20`, the turn kept in the work area and undone at tick 0x78), fires spark bursts from four of its attachment points
+(ticks 0x28, 0x2E, 0x38, 0x42), lights four exhaust tubes from attachment point 1 towards point 0 (tick 0x37), pulls homing prisms into point 0
+(ticks 0x46 to 0x5B), then explodes at the target at tick 0x6A (the hit tick: `_unresolved` returns 1 there): eight debris, forty tumbling
+flakes, six rising columns of diamonds, a turning beam, discs, an elliptic loop and a camera shake, ending at tick 0x99. The shared steps
+(`src/effect/lib/rkt/`): elliptic tubes standing on an attachment point (`fx_rkt_tubes_step`), falling sparks drawn as textured line strips
+with their own line width (`fx_rkt_sparks_step`, between two prim-buffer cursor marks, `fn_800A0A24`/`fn_800A0958`), homing prisms whose head
+covers 1/life of the remaining way each tick (`fx_rkt_hprisms_step`), still beams (`fx_rkt_beams_step`), camera-facing rings that may ride on an
+attachment point (`fx_rkt_rings_step`) and tumbling flakes of four shapes (`fx_rkt_flakes_step`). b120 is the rocket launch (exhaust tubes from
+the arm points 6 and 7 at tick 0x16, sprites from the arm points, sparks and debris from attachment point 1 from tick 0x23); b161 is a charge
+(turn, a hundred homing prisms, closing rings, a screen glow and a zoom blur of the target, returns 3 from tick 0x68 to 0x97).
+
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
 The card menu ([unit_800C204C.c](../src/game/unit_800C204C.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid
@@ -1443,6 +1455,11 @@ bursts, 60 sprites, 3 rings) but its free-slot searches still scan 100 sprites a
 step calls got the new counts), so a search can run past the end of z175's pools into the rest of the work area; b017's halo draw is
 `fx_halo33_draw` without the upper progress test (drawn for any positive progress, not only below 0x4000); b022's trail start uses alpha 0x80
 for both trail colours where the other rite modules use 0xFF.
+
+Effect quirks found by effect run 30 (2026-10-17, reproduced in C): z175 (Rocket Warrior's special attack) stores both exhaust-tube colours into
+the first colour field (`color_a` gets 0x80808000 and then 0x80808080; `color_b` stays 0 from the start's clear), and of its eight burst debris
+entries 6 and 7 are both moved 5 units towards -z (no +z entry); b161 searches its kite pool for a free entry but then always fills entry 1;
+b159's bridge step tests `(flags | 1) != 0`, so the screen-copy flag is always set.
 
 ### 7.2 Odd but by design
 

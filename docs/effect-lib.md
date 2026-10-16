@@ -2812,3 +2812,62 @@ register allocation of the now distinct constants); kept because the old values 
 
 Left for the coverage lanes (only their modules include them): b137 `fx_wave_ring_r1` (same dead-branch copy as
 `fx_wave_ring`, `ring[0]` for `rec[0].dst`), z175 `fx_burst_step_z175` (element-pointer hits, equivalent as in the anchor).
+
+## Findings of the thirtieth C run (2026-10-17, rocket family lane: b120, b161, z175, b159, b105)
+
+Completed **b120, b161 and z175** (Rocket Warrior's special attack) in C: 195 of 233 modules have C for every function (192 at the start).
+b159 is down to its `_unresolved` (0x13C4), b105 to seven functions. `233 files OK`, `main.dol: OK` (after merging main at `fa12de86`);
+`pcchk.py` clean for all five modules; `fcheck2.py` on every new body and the three `_unresolved`: no hit (only perm/count/shift-only pairs:
+store order, and the pointer form of the alpha loop in the b105 init). Fuzzy against this lane's start report: 42 rose, 0 dropped in this lane's
+modules (6 `fx_wave_init_b*` instances dropped by up to 1% through the audit merge, not this lane). `equiv_check`: 0 WARN in b120, b161, z175,
+b105; **one WARN in b159 `fx_b159_bridges_step`** (total 114, see below).
+
+### New files (all hand-written from m2c drafts and the asm; no retargets)
+* `include/effect/lib/fxrkt.h`: `FxTri60` (three colour/uv/pos vertices, tag 0x60), `FxQuadC` (one colour, four positions, tag 0x48),
+  pool entries `FxRktTube` (0x34), `FxRktSpark` (0x20), `FxRktPrism` (0x24), `FxRktBeam` (0x3C), `FxRktRing` (0x3C), `FxRktFlake` (0x34),
+  `FxRktPrismPts`, the free-slot searches `fx_find_free_rkt_tube`/`_spark`.
+* `src/effect/lib/rkt/`: `fx_rkt_tubes_step` (b120, z175; 36 masked words), `fx_rkt_sparks_step` (b120, z175; colours through an inline
+  `fx_rkt_mix` helper with by-value colour parameters, which gives the original's extra colour slots), `fx_rkt_hprisms_step` (b161, z175;
+  **exact**, `fx_prisms_step` with a homing head; the target point is read into `c[0]`, which the original reuses), `fx_rkt_beams_step`
+  (b161; **exact**, `fx_beams_step` without `drot` and with a sideways scale), `fx_rkt_rings_step` (b161; two quads per segment meeting at the
+  middle circle, each with its own block of UV templates; 43 words), `fx_rkt_flakes_step` (z175; 4 words, division form for the halves).
+* `include/effect/lib/fxb159.h`: `FxStripB` (0x34, `FxStrip` without the texture pointer), `FxB159Bridge` (0x2C).
+  `strip/fx_strips_step_b159.inc` (82.6%, NOTE), `strip/fx_b159_bridges_step.inc` (96%, WARN).
+* `b7/fx_b7_part_init_b105.inc` (b105 `fn_113_728`): `fx_b7_part_init_p1` with base 0x150, rate 0x10, alpha 0x20, wave height 10.
+* `_unresolved` of b120 (`B120Work`, 0x3F04), b161 (`B161Work`, 0x1DD8, plus a module `.bss` pointer `fx_b161_last` that the start writes and
+  nothing reads), z175 (`Z175Work`, 0x3898) in the module sources: equiv OK, fuzzy 93-95%. b120 includes `common/light_step.inc` after the
+  sparks step (the `{0, 0, 2}` template sits right before `_unresolved`'s literals). The colours are `static const` in pool order.
+
+### The WARN in b159 `fx_b159_bridges_step`
+`H store widths: target 2x stw, ours 0x stw` (and one `stb`): the store set is identical, but the original keeps the address of the second
+position prim (`qb`, at r1+0x190) in r30 and writes its header word through `0(r30)`, which `equiv_check` counts as a non-stack store; ours
+addresses it from r1. The original also saves one more FPR (frame 0x250 against 0x240). Tried: `FxQuadPos* pb = &qb` (folded back to r1),
+`FxQuadPos qe[2]` (same), a `GfxPrim* hb = &qb.hdr` for the header (gets r30, but MWCC then hoists the reads of `qb.pos` out of the loop:
+not equivalent, rejected). The C is behaviourally equal (checked store by store with `run30/ops.py`); a link lane should find the shape.
+
+### Stand-ins needed before linking
+Not checked with `rodiff` (none of the three is close to linking: the step bodies are 94-97%).
+
+### Leads for polishing
+* `fx_rkt_sparks_step`: the original stores five colour words (A, B, B, B, A at sp8..sp18); the inline mix helper gives four. Perhaps a second
+  helper level or a third colour local.
+* `fx_rkt_rings_step`: register order only after the block split; try the u8-colour and counter levers.
+* `fx_strips_step_b159`: the atlas branch loads the UV template words before the cell (`lwz` from the pool), unlike `fx_strips_step`: the
+  original has `GfxUV t[4]` initialised from a template here.
+* b161/z175 `_unresolved`: the original frames are 0x10 larger (an extra 16-class object: probably a separate Vec for the start's angle
+  computation).
+
+### Left
+* b159 `_unresolved` (0x13C4): one spline (`fx_splines_step`, x1, with a point list at +0x28 and an `s16` index table cleared to -1 at
+  tick 0x1C), debris spawned from a table of ten point pairs at +0x2208 with `((rand() >> 4) % 2) * 200 - 200` offsets, a light, a shake and
+  `fx_burst_step`; returns `frame == 0x26`. m2c draft in `build/run30/m2c/b159__unresolved.c`.
+* b105: `_unresolved` (0.86 to b019's), `fn_113_404`, `944`, `C24`, `1130` (0.82 to b084 `fn_99_F2C`), `12A8`, `1648` (0.76 to
+  `fx_volley_trail_draw`).
+
+### Tools (`build/run30/` of this worktree)
+`rep.py` (literal multi-line replacements from a spec file: the Bash tool refuses `sed` with variables in worktree agents), `splice.py` (puts
+an `_unresolved` body file at a module's marker), `sync.py` (`module_bodies.py --apply-names` and `--sync`, then restores every other
+module's source: the sync also rewrites z034, z163 and z181 now), `reg.py` (registry lines, refuses duplicates), `addhdr.py` (family header
+include), `calls.py`/`ops.py` (n-th call or matching lines of target and ours), `rowords.py` (original `.rodata` words), `m2cpj.py` (`m2cp.py`
+over `run10/m2c_jt.py`: pool-resolved drafts of functions with jump tables), copies of run 28's tools with `build/run30/` paths, m2c drafts in
+`m2c/`, `start_report.json`.
