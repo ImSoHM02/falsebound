@@ -23,7 +23,7 @@
 /* @text 0x2AE4 fn_43_2AE4 (size 0x1D0) */
 /* @text 0x2CB4 fn_43_2CB4 (size 0x468) */
 #include "effect/lib/ring/fx_cyls16_place_n1.inc" /* @text 0x311C */
-/* @text 0x33C0 fn_43_33C0 (size 0x2B0) */
+#include "effect/lib/ring/fx_cyls16_draw_r1.inc" /* @text 0x33C0 */
 #include "effect/lib/ring/fx_pairs160_place_r1.inc" /* @text 0x3670 */
 /* @text 0x3820 fn_43_3820 (size 0x4D8) */
 #include "effect/lib/flare/fx_flare_draw_n1.inc" /* @text 0x3CF8 */
