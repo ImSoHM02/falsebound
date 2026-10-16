@@ -1680,28 +1680,27 @@ int fn_800C6E80(const void* pa, const void* pb)
     CardMenu* m = &lbl_801BFC00;
     int a = *(const u8*) pa;
     MonsterStats* sa;
-    MonsterStats* sb;
     int b = *(const u8*) pb;
+    MonsterStats* sb;
     MarshalRec* ref = fn_800A6BF0(m->side, m->cur);
-    int ka;
-    int kb;
+    int key[2];
 
     sa = &m->stats[a];
     sb = &m->stats[b];
     if (fn_800A7550(m->side, a) != 0) {
-        ka = CARD_ABS(sa->aff[0] - ref->aff[0]) + CARD_ABS(sa->aff[1] - ref->aff[1]) + CARD_ABS(sa->aff[2] - ref->aff[2]);
+        key[0] = CARD_ABS(sa->aff[0] - ref->aff[0]) + CARD_ABS(sa->aff[1] - ref->aff[1]) + CARD_ABS(sa->aff[2] - ref->aff[2]);
     } else {
-        ka = 0x7FFFFFFF;
+        key[0] = 0x7FFFFFFF;
     }
     if (fn_800A7550(m->side, b) != 0) {
-        kb = CARD_ABS(sb->aff[0] - ref->aff[0]) + CARD_ABS(sb->aff[1] - ref->aff[1]) + CARD_ABS(sb->aff[2] - ref->aff[2]);
+        key[1] = CARD_ABS(sb->aff[0] - ref->aff[0]) + CARD_ABS(sb->aff[1] - ref->aff[1]) + CARD_ABS(sb->aff[2] - ref->aff[2]);
     } else {
-        kb = 0x7FFFFFFF;
+        key[1] = 0x7FFFFFFF;
     }
-    if (ka > kb) {
+    if (key[0] > key[1]) {
         return 1;
     }
-    return ka < kb ? -1 : 0;
+    return key[0] < key[1] ? -1 : 0;
 }
 
 void fn_800C6D3C(void)

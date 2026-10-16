@@ -24,12 +24,12 @@ for now.
 
 | Category | Functions matched | Matched code | Fuzzy match | Linked code |
 |---|---:|---:|---:|---:|
-| Game code | 900 / 1112 | 46.55% | 96.66% | 23.71% |
+| Game code | 901 / 1112 | 46.63% | 96.67% | 23.71% |
 | HSD (sysdolphin) | 518 / 518 | 100.00% | 100.00% | 100.00% |
 | Dolphin SDK | 753 / 754 | 99.84% | 99.99% | 98.71% |
 | Runtime / MSL / TRK | 272 / 272 | 100.00% | 100.00% | 100.00% |
 | Sound driver | 54 / 76 | 44.55% | 96.37% | 16.76% |
-| **Total** | 2497 / 2732 | 71.49% | 98.21% | 58.95% |
+| **Total** | 2498 / 2732 | 71.52% | 98.21% | 58.95% |
 
 **Effect modules (REL)**
 
