@@ -16,7 +16,7 @@
 /* @text 0xD4C fn_30_D4C (size 0x904) */
 /* @text 0x1650 fn_30_1650 (size 0x1010) */
 /* @text 0x2660 fn_30_2660 (size 0x2DC) */
-/* @text 0x293C fn_30_293C (size 0x598) */
+#include "effect/lib/mb/fx_mb_draw_r3.inc" /* @text 0x293C */
 #include "effect/lib/orb/fx_model8_mtx_r6.inc" /* @text 0x2ED4 */
 #include "effect/lib/funnel/fx_fnscreen_draw_r3.inc" /* @text 0x31FC */
 #include "effect/lib/funnel/fx_orbit64b_place_r4.inc" /* @text 0x3564 */
