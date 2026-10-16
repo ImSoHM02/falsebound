@@ -32,7 +32,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     s32 h;
     f32 len;
 
-    step16 = w->rate_life * 16 + 0x4000;
+    step16 = w->step * 16 + 0x4000;
     sc.rec[0].src = ctl->src;
     fin = 0;
     ctl->pos = ctl->src;

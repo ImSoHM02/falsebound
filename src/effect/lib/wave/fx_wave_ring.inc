@@ -35,7 +35,7 @@ static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s)
     if (sel == 0) {
         s->origin = a->origin;
     } else {
-        s->origin = s->ring[0];
+        s->origin = s->rec[0].dst; /* dead: sel is always 0 */
     }
     rad = amp * (f32)n / 16384.0f;
     for (k = 0; k < 64; k++) {

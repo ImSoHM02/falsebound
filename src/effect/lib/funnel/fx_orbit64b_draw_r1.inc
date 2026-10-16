@@ -7,9 +7,9 @@ typedef struct FxOrbit64bDrawWork_fxorbit64bdrawr1 {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ f32 k14;
-    /* 0x018 */ u8 pad18[0x18];
-    /* 0x030 */ s32 frame;
-    /* 0x034 */ u8 pad34[0x25D4];
+    /* 0x018 */ u8 pad18[0x28];
+    /* 0x040 */ s32 frame;
+    /* 0x044 */ u8 pad44[0x25C4];
     /* 0x2608 */ f32 k2458;
     /* 0x260C */ u8 col[3];
 } FxOrbit64bDrawWork_fxorbit64bdrawr1;
