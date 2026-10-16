@@ -16,7 +16,7 @@
 /* @text 0xF9C fn_25_F9C (size 0xB0C) */
 #include "effect/lib/volley/fx_volley_place_r1.inc" /* @text 0x1AA8 */
 /* @text 0x1D78 fn_25_1D78 (size 0x554) */
-/* @text 0x22CC fn_25_22CC (size 0x260) */
+#include "effect/lib/volley/fx_volley_trail_place_r1.inc" /* @text 0x22CC */
 /* @text 0x252C fn_25_252C (size 0x364) */
 /* @text 0x2890 fn_25_2890 (size 0x1E4) */
 /* @text 0x2A74 fn_25_2A74 (size 0x3D4) */
