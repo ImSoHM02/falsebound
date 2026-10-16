@@ -71,4 +71,4 @@ typedef struct FxWaveTblScratch {
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4E64 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_18_30 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets_n_z061.inc" /* @text 0x30 */
