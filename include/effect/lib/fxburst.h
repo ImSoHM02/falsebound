@@ -116,4 +116,68 @@ typedef struct FxBurstQScratch {
     /* 0x3E8C */ u8 palpha[192];
 } FxBurstQScratch;
 
+/*
+ * Part P of b110 (FxBurstP2, at +0x30C; part Q follows at +0x1954): part P of the b091 family cut to 128 motes on two
+ * fixed lines, plus 64 small spray motes (two lines as well, two kinds: kind 1 is set when a mote restarts after stage 2)
+ * that rise and fall on a sine round their start point, with their own rate, sizes, colours and light.
+ */
+typedef struct FxBurstP2 {
+    /* 0x000 */ GameTexBuf* tex[3];  /* big glow, small glow, spray glow */
+    /* 0x00C */ Vec path[3];         /* start points of the two lines (the third is not used) */
+    /* 0x030 */ Vec dirv;
+    /* 0x03C */ Vec center;
+    /* 0x048 */ s32 flags;
+    /* 0x04C */ s32 frame;
+    /* 0x050 */ s32 stage;           /* 0xFFFF starts the fade-out, 0x10000 means over */
+    /* 0x054 */ f32 lift;
+    /* 0x058 */ Vec start[2][128];
+    /* 0xC58 */ s32 prog[128];
+    /* 0xE58 */ s32 rate;
+    /* 0xE5C */ s32 rate_sin;
+    /* 0xE60 */ f32 kE60;
+    /* 0xE64 */ f32 kE64;
+    /* 0xE68 */ f32 kE68;
+    /* 0xE6C */ f32 kE6C;
+    /* 0xE70 */ s16 atlas[6];        /* width, height, first cell u, v, cell width, height (texels) */
+    /* 0xE7C */ u8 col[3];
+    /* 0xE7F */ u8 amax1;
+    /* 0xE80 */ u8 cb[3];
+    /* 0xE83 */ u8 amax2;
+    /* 0xE84 */ f32 kE84;
+    /* 0xE88 */ Vec start64[2][64];
+    /* 0x1488 */ s32 prog64[64];
+    /* 0x1588 */ s32 rate64;
+    /* 0x158C */ s16 kind[64];
+    /* 0x160C */ f32 k160C;
+    /* 0x1610 */ f32 k1610;
+    /* 0x1614 */ f32 k1614;
+    /* 0x1618 */ f32 k1618;
+    /* 0x161C */ f32 k161C;
+    /* 0x1620 */ u8 col64a[3];
+    /* 0x1623 */ u8 amax64;
+    /* 0x1624 */ u8 col64b[3];
+    /* 0x1627 */ u8 amax64b;
+    /* 0x1628 */ u8 col64c[3];
+    /* 0x162B */ u8 amax64c;
+    /* 0x162C */ s32 light_lv;
+    /* 0x1630 */ s32 light_slot;
+    /* 0x1634 */ s32 light_flags;
+    /* 0x1638 */ u8 lcol[3];
+    /* 0x163B */ u8 pad163b;
+    /* 0x163C */ Vec light_pos;
+} FxBurstP2; /* size 0x1648 */
+
+typedef struct FxBurstP2Scratch {
+    /* 0x0000 */ u8 pad0[0x18];
+    /* 0x0018 */ Vec pts[2][128];
+    /* 0x0C18 */ f32 size[128];
+    /* 0x0E18 */ u8 alpha1[128];
+    /* 0x0E98 */ u8 alpha2[128];
+    /* 0x0F18 */ Vec pts64[2][64];
+    /* 0x1518 */ f32 size64[64];
+    /* 0x1618 */ u8 alpha64[64];
+    /* 0x1658 */ f32 bob;            /* height of the spray motes' sine (15) */
+    /* 0x165C */ u8 pad165c[0x1660 - 0x165C];
+} FxBurstP2Scratch;
+
 #endif /* EFFECT_LIB_FXBURST_H */

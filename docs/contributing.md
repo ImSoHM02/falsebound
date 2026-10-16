@@ -61,6 +61,8 @@ unchanged and the match is checked. Plain `sizeof` replacements that keep the ma
 - Mission scripts and map files are converted at load with a per-opcode layout table.
 - PC saves are PC-native (no GameCube save compatibility).
 - New monsters use 8-bit ids on PC: the "no monster" marker moves from `0xBB` to `0xFF`, which frees 68 ids (`docs/new-monsters.md`).
+- PC saves are version 2 since new monsters (a key table maps each new id to its mod's monster); builds from before that cannot load them.
+- Mods are data only: effect modules (code) are never loaded from a mod; a mod picks and reskins existing effects instead.
 
 ## Repository rules
 

@@ -706,6 +706,20 @@ through the aim matrix of the chord (the pitch/heading pair above, built by a sm
 spawned on one chord piece `path[idx]..path[idx + 1]` per frame (frames 0x18-0x37), aimed at the next point. The block lives in the
 frame and is read back every iteration (the original passes it by address).
 
+**Surge (b129, b132; b123 adds a second part).** One work area at +0x30C (`FxSurgeWork`, 0x2094 bytes): a streak from the first target's
+attachment point 0 towards point 1, 128 sparks that spiral up from the source (they turn into a second, rising kind once the stage reaches
+0xFFFE), four pulses that travel from the source to the target as two-piece strips, and 12 bursts round the target, each a ring of 16 glow
+sprites plus 96 strip pairs; a burst restarts at the target with a new seed (+0x7576) when its last ring sprite is through, until stage
+0xFFFE. The bursts only run once the pulses have arrived (`pflag`, set by `fx_pulses4_step` when a pulse passes 0x3000). Of each burst's
+96 strips only the first 16 are ever drawn (the draw loop runs to 16, the place loop to 96: an original quirk, visible as sparser bursts
+than the data allow). The light alternates between the source and the target every frame. Like b014 and the other camera-shake modules,
+the effect saves the camera's eye and interest at the start (`fn_800943E8`/`fn_80094298`) and writes them back every frame
+(`fn_8009436C`/`fn_8009421C`) until it is over. The per-frame scratch is 0x9A18 bytes (the step function allocates a 0x9A98-byte frame).
+
+**b110** is the burst family (b091) with part P cut to 128 motes on two fixed lines (attachment points 0x3F and 0x49 of the first target,
+each lifted by 2) plus 64 spray motes of two kinds that bob on a sine round their start points (`FxBurstP2`, 0x1648 bytes); part Q is the
+family's own, and there is no part R.
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
@@ -802,7 +816,7 @@ roughly this order:
 - the icon class and the growth class (4 bits, the row of the level table);
 - `slot_mask` (bit n = usable in unit slot n; bit 2 = granted in challenge mode) and the start energy;
 - the move kind and speed class (0-4), the size class (unit radius) and the start affinities `aff[3]`;
-- the effect module of the special attack (12 bits plus a 4-bit argument);
+- the effect module of the special attack (12 bits plus a 4-bit argument; which monster uses which module: 4.4);
 - base HP/ATK/DEF and the model size x/y/z (tenths of a unit);
 - two animation-frame windows (`anim_win`);
 - the passive ability `pas`: required level, kind, value. Kind 0 is a status on hit, 1-7 a bonus against class kind-1, 8 raises
@@ -867,6 +881,71 @@ is 0 heal %, 1 revive, 3 status-related, 6 combination, and so on; the computer 
 from that use. The rest of the record is `sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and
 `max_uses` (3 bits), and an effect module id. 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
 
+**Effect modules of special attacks and skill cards.** `MonsterDef` and `SkillDef` name their effect the same way: the 12-bit
+`fx_module` is a slot of `effect/Z_MODULE.MRG` (module `z<n>`, kind 1 of the loader; 0xFFF = none) and the 4-bit `fx_arg` is passed to
+the module as its start argument (the third argument of `fn_800A8D74`). A basic attack has no entry: monster *n* always plays `b<n>`
+(3.7). 67 of the 187 monster entries and 42 of the 61 skill cards name a module. Every one of the 50 modules on the disc is used, and
+one entry names a slot that holds no module: skill card 50 (Electro-Whip) names `z306`, whose 0x8000 bytes are all zero on the disc
+(what the console does when that card is used is not checked). Only `z261` and `z273` are started with an argument other than 0
+(`z261` 0-3, `z273` 0-2); what the argument changes inside them is not known yet. Several entries share one module: `z261` is the
+common one of support effects (9 monsters, 13 cards), `z270` of binding and status spells, `z273` of healing and revival. The table
+lists the retail values (monster names are message `0xB7 + id`, skill names `0x552 + id`):
+
+| Module | Monsters (id) | Skill cards (id) |
+|---|---|---|
+| z008 | Swamp Battleguard (51), Lava Battleguard (62) | - |
+| z009 | Flame Swordsman (50) | - |
+| z010 | Time Wizard (19) | - |
+| z020 | Dark Magician (24), Magician of Black Chaos (29), Dark Magician #2 (175) | - |
+| z030 | Basic Insect (103) | - |
+| z034 | Kuriboh (84) | - |
+| z037 | Perfectly Ultimate Great Moth (106) | - |
+| z039 | Thousand Dragon (15) | - |
+| z042 | Aqua Madoor (37), Kairyu-Shin (116), Octoberser (138) | - |
+| z047 | Red-Eyes B. Dragon (6) | - |
+| z048 | Castle of Dark Illusions (85) | - |
+| z061 | Orion the Battle King (99) | - |
+| z064 | Dark King of the Abyss (89) | - |
+| z068 | Midnight Fiend (90) | - |
+| z069 | Enchanting Mermaid (114) | - |
+| z071 | Mavelus (79) | - |
+| z075 | Seiyaryu (1) | - |
+| z088 | Blue-Eyes Ultimate Dragon (2) | - |
+| z094 | Launcher Spider (128) | - |
+| z097 | Dancing Elf (101) | - |
+| z098 | Swordsman from a Foreign Land (61) | - |
+| z110 | Spike Seadra (119) | - |
+| z111 | Kanikabuto (143) | - |
+| z121 | Hane-Hane (75) | - |
+| z132 | Skull Knight (27) | - |
+| z149 | The Illusory Gentleman (33) | - |
+| z150 | Kryuel (97) | - |
+| z151 | Robotic Knight (129) | - |
+| z154 | Jinzo (153) | - |
+| z162 | Obelisk the Tormentor (161) | - |
+| z163 | Slifer the Sky Dragon (162) | - |
+| z164 | The Winged Dragon of Ra (163) | - |
+| z168 | Harpie Lady (Airo) (167), Harpie Lady (Ocupete) (168), Harpie Lady (Keraino) (169) | - |
+| z171 | Gemini Elf (Kachua) (170), Gemini Elf (Lora) (171) | - |
+| z175 | Rocket Warrior (174) | - |
+| z180 | Obelisk the Tormentor (180) | - |
+| z181 | Slifer the Sky Dragon (181) | - |
+| z182 | The Winged Dragon of Ra (182) | - |
+| z257 | Swordstalker (49), Beast of Gilfer (164), Mystical Beast Serket (166) | - |
+| z261 | Mystical Elf (18), Tao the Chanter (35, arg 2), Pumpking the King of Ghosts (43, arg 3), Monster Tamer (60), Gyakutenno Megami (98), Cyber Commander (123), Machine King (130), Moisture Creature (152, arg 1), Insect Queen (157) | Dark Energy (1, arg 3), Dragon Treasure (5), Violet Crystal (7, arg 3), Chaos Blaze (10, arg 3), Bless of Moonlight (12, arg 1), Black Shield (30), Mirror Force (39, arg 1), Mirror Wall (40, arg 1), Quick Attack (41), Super Rejuvenation (45, arg 1), Dragonic Fury (47), Destruction Punch (49), Mage Power (51) |
+| z267 | Giltia the D. Knight (46), Dunames Dark Witch (158) | Solar Shine (11) |
+| z269 | Twin-Headed Thunder Dragon (135) | Power of Nature (13) |
+| z270 | Illusionist Faceless Mage (25), Dark Elf (30), Invitation to a Dark Sleep (32) | Dragon Capture Jar (14), Swords of Revealing Light (23), Spellbinding Circle (24), Yami (28), Magic Jammer (29), Shadow Spell (36), Mesmeric Control (37), Gravity Bind (38), Snake Fang (46), Germ Infection (52) |
+| z271 | - | Raimei (15), Raigeki (16) |
+| z273 | Fairy's Gift (21), Magician of Faith (22, arg 1), Dragon Piper (146, arg 2) | Blue Medicine (17), Red Medicine (18, arg 2), Goblin's Secret Remedy (19, arg 2), Monster Reborn (27, arg 1), Gift of The Mystical Elf (32), Dian Keto the Cure Master (33) |
+| z276 | - | Sparks (20), Hinotama (21) |
+| z278 | - | Final Flame (22) |
+| z298 | - | Polymerization (42) |
+| z299 | - | Riryoku (43) |
+| z306 | - | Electro-Whip (50) |
+| z310 | - | Slifer's Orb (54), Soul of Obelisk (55), Eye of Ra (56) |
+
+
 ### 4.5 Missions and start units
 
 `MissionDef` (0x8E bytes: map/stage number, two `u16`s, `UnitSetup enemy[8]`) exists in three arrays of 22, 21 and 10 entries
@@ -876,6 +955,21 @@ passed to the roster builder as a level. The player's start units are `UnitSetup
 
 When armies are built (`fn_800A7B1C` for the enemy, `fn_800A8280` for a further hero), 30 levels are added per story already
 cleared. That is how later playthroughs get harder.
+
+The three `MissionDef` fields after `stage` drive the unit screen before a mission (`fn_800C9DB0` in the card menu):
+
+| Field | Getter | Meaning |
+|---|---|---|
+| `unk1` (u8) | `fn_800A52C0` | how many of the player's units may go (the "n/max" counter, `CardMenu.unk1456`, when the menu is the player's own pre-mission screen) |
+| `unk2` (u16) | `fn_800A53D0` | the units that may be picked: bit n = the player's unit (formation) n; units without the bit are drawn dimmed and cannot be marked; `0xFFFF` = all (the retail data also has masks such as `0xFF75` with the high bits set) |
+| `unk4` (u16) | `fn_800A5348` | the units that always go: preselected (their "GO" is drawn red), and their row in the unit menu is disabled so they cannot be taken off; the debug mission start (`unit_8009C110.c`, cases 4 to 6) deploys exactly these units (all ten when the mask is 0 or the button with mask `0x20` is held) |
+
+Unit records (`UnitSetup`, also the debug duels' `BattleSetup.foe`) use these values: a marshal byte of `0x39` or more leaves the slot
+empty (the retail tables use 99 in the start units and 255 in the enemy armies; the readers only test `marshal < MARSHAL_COUNT`), and a
+monster id of `0xFF` in an enemy unit is an empty place (`fn_800A58D4` and `fn_800A6C94` return NULL for it, so no stats are built).
+Both "exp" bytes are levels: the marshal's goes to `fn_800A5C28` (or `fn_800A5B7C`), each monster's to `fn_800A66F4`; the retail
+levels are 1 to 99. The debug duels (`BattleSetup[2][10]` at `0x8015AE80`) are offered by `fn_800A789C` for set 0 entries 0 to 6 and
+set 1 entries 0 to 9; set 0's entries 7 to 9 are never reached.
 
 ### 4.6 Arenas, stages, time of day
 
@@ -891,6 +985,29 @@ are empty), with model ids `5000 + 100 * stage + n`.
 
 `fn_800C1D08` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
 10, 14 and 17-19 -> 7 (none). Terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11` and `0x12` are the God-summon arenas.
+
+**How the readers use the records.** The battle (`effect.c`, the arena set-up before `fn_800C13C4`) and the map (`fn_8009CB8C`,
+`fn_8001B968`, `fn_8001C464`) read the same layout differently:
+
+- Placement flags in a battle, for time of day t (0 to 2): `flags_e` bit `2t + 1` shows the object, bit `2t + 2` shows it in one
+  battle of ten (`HSD_Rand`); the fog flag (`fn_80096D20`) of time t is bit `6 + t` of the halfword `flags_e << 8 | flags_f` (so
+  `flags_f` bits 6, 7 and `flags_e` bit 0), the shadow-pass flag (`fn_80096D74`) is `flags_f` bit `3 + t`. Model slots 0 to 19 (the
+  battle's other models) then get the fog flag set to whether any placement takes fog and the user flag (`fn_80096E18`) to whether
+  any casts shadows. `joint_mask[t]` is a culling mask of the model's first 32 PObjs (`fn_80095584`), 0 = no mask. The map reads only
+  the time-0 bits (`flags_e` bit 1 shown, `flags_f` bit 6 fog, bit 3 shadow, `joint_mask[0]`) and never hides an object.
+- Lights in a battle: all eight, the type from the high nibble of `flags` (light.h types 0 to 6), creator flags from the low bits
+  (bit 0 -> `LOBJ_DIFFUSE`, 1 -> `LOBJ_SPECULAR`, 2 -> `LOBJ_ALPHA`, 3 -> the shadow map `0x8000`). `desc` is read as the record of that
+  type: 3 `HSD_LightPointDesc` {ref_br, ref_dist, dist_func}, 5 `HSD_LightSpotDesc` {cutoff, spot_func, ref_br, ref_dist, dist_func},
+  4 and 6 `HSD_LightAttn` {a0, a1, a2, k0, k1, k2}. The retail arenas' 480 lights are 303 empty, 57 ambient, 55 infinite, 59 point,
+  2 point with attenuation and 4 spot lights (all `0x51`, cutoff 90); no type 6.
+- Lights on the map: only lights 0, 1 and 2 of each environment, always created as ambient, infinite and point (`fn_800A4A68`,
+  `fn_800A48BC`, `fn_800A46E4`; the type nibble and the shadow bit are not read), light 2's `desc` as an `HSD_LightPointDesc`;
+  slots 4 to 7 are removed (slot 3 is left as it was). The three environments become clock keys that start at 07:00, 17:00 and
+  19:00 and blend into the next one during the last 1, 1 and 2 hours (the time triples `{7, 1, 17}`, `{17, 1, 19}`, `{19, 2, 7}` in
+  `fn_8001B968`): light colour and position and the point light's `ref_br` and `ref_dist` step linearly; of the fog, `fn_8001BB30`
+  sets and steps only the colour (RGB, the alpha is not used) and the end distance, not the type and the start.
+- Fog types (`fn_800A4D38`): 0 none, 1 -> `GX_FOG_PERSP_LIN`, 2 exp, 3 exp2, 4 reverse exp, 5 reverse exp2; a type of 6 or more is
+  refused and leaves the previous fog in place.
 
 ### 4.7 Text ids
 
@@ -1339,7 +1456,7 @@ These are things the code and the disc do not tell us yet.
 
 1. (Answered 2026-10-15, see 4.2.) The display models `0xB1-0xB3` and `0xB7` are cut-scene models: three God appearance animations (the same meshes and textures as the battle and title Gods, one long animation each) and Ra's golden sphere opening. Nothing in the game starts them; why they were left on the disc is not known.
 2. The meaning of `MonsterDef` bytes `+0x0A` and `+0x0B`, the `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
-3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies, and `MissionDef` `unk1/unk2/unk4`.
+3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies (`MissionDef` `unk1/unk2/unk4` are answered in 4.5).
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
 5. What reads `MAPnnnW.DAT` (103 vectors, identical in all 26 files). No decompiled function does; a REL effect module may.
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
