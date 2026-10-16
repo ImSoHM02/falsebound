@@ -6,11 +6,12 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxb7.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x404 fn_113_404 (size 0x324) */
-/* @text 0x728 fn_113_728 (size 0x21C) */
+#include "effect/lib/b7/fx_b7_part_init_b105.inc" /* @text 0x728 */
 /* @text 0x944 fn_113_944 (size 0x2E0) */
 /* @text 0xC24 fn_113_C24 (size 0x50C) */
 /* @text 0x1130 fn_113_1130 (size 0x178) */
