@@ -49,7 +49,13 @@ GAME_STATIC_ASSERT(assert_sizeof_BattleSetup, sizeof(BattleSetup) == 0x13);
  */
 extern const ArenaDef lbl_8015B230[ARENA_DEF_COUNT];         /* 0x990 bytes each (fn_800A592C) */
 extern const StageTable lbl_80167170;                       /* 27 stages of 0x7A0 bytes (fn_800A5900) and three empty records */
+#ifdef TARGET_PC
+/* PC: the port defines the tables the game reads as writable copies with room for new monsters (MONSTER_CAP definitions,
+ * MONSTER_CAP + 1 card numbers, the last one the blank card); card_tables.c's originals keep their own sizes. */
+extern const MonsterDef lbl_80175540[];
+#else
 extern const MonsterDef lbl_80175540[MONSTER_COUNT];
+#endif
 extern const MarshalDef lbl_80177F9E[MARSHAL_COUNT];
 extern const u16 lbl_801781D8[100];               /* experience needed per level */
 extern const GrowthRec lbl_801782A0[12 * 20];     /* monster growth */
@@ -58,7 +64,11 @@ extern const u16 lbl_8017876E[3][11][5];          /* affinity bonuses */
 extern const u8 lbl_801788B8[5];                  /* affinity difference thresholds */
 extern const SkillDef lbl_801788BE[SKILL_COUNT];
 extern const char* const lbl_80178C14[SKILL_COUNT]; /* names of the skill cards */
+#ifdef TARGET_PC
+extern const u16 lbl_80179092[];                  /* monster id -> card number (MONSTER_CAP + 1 entries on PC) */
+#else
 extern const u16 lbl_80179092[0xBC];              /* monster id -> card number */
+#endif
 
 /* 0x800A4F74: ranking entry i (0..4) or NULL. */
 RankEntry* fn_800A4F74(int rank);

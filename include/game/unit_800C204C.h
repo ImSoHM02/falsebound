@@ -51,12 +51,20 @@ typedef struct CardMenuRect {
  * several functions), meanings low.
  */
 typedef struct CardMenu {
+#ifdef TARGET_PC
+    MonsterStats stats[0x100];                 /* PC: every id up to ROSTER_CAP, and MONSTER_NONE (an empty grid cell) */
+#else
     /* 0x0000 */ MonsterStats stats[ROSTER_COUNT]; /* computed stats of every roster monster, by monster id (fn_800C3770) */
+#endif
     /* 0x11FA */ u8 pad_11FA[2];
     /* 0x11FC */ TextBlock text;         /* four pages of message slots (fn_800C2944) */
     /* 0x12FC */ CardMenuRect rect[5];   /* selection rectangles: where the animated cursor (fn_800AA404) is now */
     /* 0x134C */ s32 unk134C[11];              /* ranking: points of each round [0..9], the running total in [10] (0x1374) */
+#ifdef TARGET_PC
+    u8 list[0x100];                      /* PC: the roster ids that exist (list_count of them), then MONSTER_NONE */
+#else
     /* 0x1378 */ u8 list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
+#endif
     /* 0x1429 */ u8 skill_seen[8];       /* bit set of skill card ids (id / 8, id % 8) */
     /* 0x1431 */ u8 unk1431;
     /* 0x1432 */ u16 unk1432;            /* formation bit sets (bit n = formation n): the formations that exist (fn_800C9DB0) */
@@ -92,6 +100,9 @@ typedef struct CardMenu {
     u8 hint_b3 : 1;        /* bit 3: draw the ranking page (fn_800C5910) */
     u8 unk1459_lo : 3;
     /* 0x145A */ u8 unk145A[6];
+#ifdef TARGET_PC
+    u16 list_count; /* PC: entries of list[] that hold a monster (ROSTER_COUNT plus the new monsters that mods define) */
+#endif
 } CardMenu;                              /* size 0x1460 */
 GAME_STATIC_ASSERT(assert_sizeof_CardMenu, sizeof(CardMenu) == 0x1460);
 GAME_STATIC_ASSERT(assert_CardMenu_pad_11FA, GAME_OFFSETOF(CardMenu, pad_11FA) == 0x11FA);
@@ -110,6 +121,27 @@ extern int (*lbl_8018CAD0[9])(const void*, const void*);
 extern const u16 lbl_8017A9E8[7][3]; /* fusion rules: {monster id, skill id, result monster id} */
 extern const Vec lbl_8017AA14[3];
 extern CardMenu lbl_801BFC00;
+
+/*
+ * The monster grid's list: how many entries it has, and the last first-visible row (3 columns, 4 rows visible). On the console
+ * the list is every roster id (0xB1: 59 rows, the last first row is 0x37); the PC list holds the roster ids that exist, so a
+ * mod's new monsters make it longer.
+ */
+#ifndef TARGET_PC
+#define CARD_LIST_COUNT ROSTER_COUNT
+#define CARD_GRID_LAST 0x37
+#define CARD_GRID_LAST_F 55.0f
+#else
+#define CARD_LIST_COUNT ((int) lbl_801BFC00.list_count)
+static inline int card_grid_last(void)
+{
+    int last = ((int) lbl_801BFC00.list_count + 2) / 3 - 4;
+
+    return last > 0 ? last : 0;
+}
+#define CARD_GRID_LAST card_grid_last()
+#define CARD_GRID_LAST_F ((f32) (card_grid_last() > 0 ? card_grid_last() : 1))
+#endif
 extern CardMenuRow lbl_8018C950[CARD_MENU_PAGES][CARD_MENU_ROWS];
 
 void fn_800C204C(int kind, int flag, int msg_a, int msg_b, u8 alpha);

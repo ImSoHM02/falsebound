@@ -420,7 +420,7 @@ s32 fn_8009B414(s32 slot, s32 model_id)
         case 1:
         case 2:
             index = fn_800A55C0(model_id);
-            if (index >= 0xBB) {
+            if (MON_NOT_DEF(index)) {
                 fn_8009BC54(slot, model_id);
                 return 0;
             }

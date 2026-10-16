@@ -25,9 +25,68 @@
 
 /* Number of monsters in the static table (ids 0..0xBA); MONSTER_NONE marks an empty slot. */
 #define MONSTER_COUNT 0xBB
-#define MONSTER_NONE 0xBB
-/* The per-player roster only covers ids 0..0xB0. Ids 0xB4..0xB6 are aliases of 0xA1..0xA3. */
+/* The per-player roster only covers ids 0..0xB0. Ids 0xB4..0xB6 are aliases of 0xA1..0xA3. ROSTER_COUNT is also the asset
+ * registry's sub of the blank card picture (unit_800C204C.c, asset_path.c). */
 #define ROSTER_COUNT 0xB1
+
+/*
+ * Monster ids as the game code tests and uses them (docs/new-monsters.md). On the GameCube build every macro below is the
+ * original constant or expression, so the objects are byte-identical:
+ *
+ *   MONSTER_NONE        the empty slot (formations, army slots)
+ *   MONSTER_CAP         entries of the tables indexed by monster id (definitions; the card numbers have one more)
+ *   ROSTER_CAP          entries of the per-player roster and of the card menu's arrays indexed by id
+ *   MON_IS_ROSTER(id)   "id < ROSTER_COUNT": the id is a monster a player can own and field
+ *   MON_NOT_ROSTER(id)  "id >= ROSTER_COUNT" (false for a negative id, as the original comparison)
+ *   MON_NOT_DEF(id)     "id >= MONSTER_COUNT": the id has no definition (callers test id < 0 first)
+ *   MON_MSG(id, msg)    a text message of monster `id` computed by the game's formula `msg` (name id + 0xB7, ...)
+ *   MON_ART(id)         the id whose sound bank, cue slot and basic-attack effect module the monster uses
+ *   MON_FOR_ROSTER(i)   the loop over every roster id
+ *
+ * The PC build (PC-native saves, user decisions 2026-10-08 and 2026-10-16) keeps ids 8-bit and moves MONSTER_NONE to 0xFF,
+ * so ids 0xBB..0xFE can hold new monsters that the port defines at start-up from mod data (port/docs/mods.md, "Mods, stage
+ * 3"). The tests then ask the port's table of defined ids; ids 0xB1..0xBA stay model-only entries as on the console.
+ */
+#ifndef TARGET_PC
+#define MONSTER_NONE 0xBB
+#define MONSTER_CAP MONSTER_COUNT
+#define ROSTER_CAP ROSTER_COUNT
+#define MON_IS_ROSTER(id) ((id) < ROSTER_COUNT)
+#define MON_NOT_ROSTER(id) ((id) >= ROSTER_COUNT)
+#define MON_NOT_DEF(id) ((id) >= MONSTER_COUNT)
+#define MON_MSG(id, msg) (msg)
+#define MON_ART(id) (id)
+/* `MON_FOR_ROSTER(i) { ... }`: the original loop over every roster id */
+#define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_COUNT; (i)++)
+#else
+#define MONSTER_NONE 0xFF
+#define MONSTER_CAP 0xFF
+#define ROSTER_CAP 0xFF
+#define MON_FLAG_ROSTER 1 /* a roster monster: 0..0xB0, or a defined new id */
+#define MON_FLAG_DEF 2    /* has a definition: 0..0xBA, or a defined new id */
+/* Filled by the port (port/src/port_monsters.c) before the game reads a table; retail ids are set from the start. */
+extern u8 port_mon_flags[0x100];
+/* The message of monster `id` that the formula value `msg` stands for (retail ids: `msg` itself). */
+int port_mon_msg(int id, int msg);
+/* The id whose sound bank, cue slot and basic-attack module a monster uses (retail ids: the id itself). */
+int port_mon_art(int id);
+/* The record of Texture/PICTURE.MRG for picture `sub` (the monster id the asset is registered under) whose card number gave the table
+ * index `index` of fn_800A55C0: retail ids the index, MONSTER_NONE the blank picture 0xBB, a new monster with a picture of its own its
+ * record after the blank one; -1 for none. */
+int port_mon_picture(int sub, int index);
+static inline int mon_flag(int id, int flag)
+{
+    return (unsigned)id < 0x100u && (port_mon_flags[id] & flag) != 0;
+}
+#define MON_IS_ROSTER(id) mon_flag((id), MON_FLAG_ROSTER)
+#define MON_NOT_ROSTER(id) ((int)(id) >= 0 && !mon_flag((id), MON_FLAG_ROSTER))
+#define MON_NOT_DEF(id) (!mon_flag((id), MON_FLAG_DEF))
+#define MON_MSG(id, msg) port_mon_msg((id), (msg))
+#define MON_ART(id) port_mon_art(id)
+/* every id up to ROSTER_CAP, skipping the ones that are not roster monsters (the model-only ids 0xB1..0xBA, whose aliases
+ * 0xB4..0xB6 would reach the roster records of 0xA1..0xA3, and the new ids no mod defines) */
+#define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_CAP; (i)++) if (!MON_IS_ROSTER(i)) {} else
+#endif
 #define MARSHAL_COUNT 0x39 /* marshal ("leader") types 0..0x38 */
 #define MARSHAL_NONE 0xFF
 #define SKILL_COUNT 0x3D   /* skill/magic card types 0..0x3C */

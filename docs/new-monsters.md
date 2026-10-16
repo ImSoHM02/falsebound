@@ -1,9 +1,11 @@
 # Adding new monsters to the PC port: audit and plan
 
-Status: read-only audit (2026-10-08, base commit `f8f8aa1`). Nothing here is implemented. Every claim cites a `file:line`
-in this tree or a measurement taken from the user's own disc files (`orig/GYFEA4/files`, read only); a statement taken from
-an older doc and not re-checked says so. Goal (`docs/contributing.md`): add monsters to the PC version without
-replacing existing ones.
+Status: audit of 2026-10-08 (base commit `f8f8aa1`; its line numbers are of that tree). **Phase 1 implemented on 2026-10-16**
+(steps 1 to 7 of section 9, user decision of 2026-10-16: ids stay 8-bit, `MONSTER_NONE` is 0xFF on the PC build only): section 11
+lists what the game code got and every site; the PC-side layer (mod format, saves, tests) is described in the port's mods documentation
+("Mods, stage 3"). Every claim of the audit cites a `file:line` or a measurement taken from the user's own disc files
+(`orig/GYFEA4/files`, read only); a statement taken from an older doc and not re-checked says so. Goal (`docs/contributing.md`): add
+monsters to the PC version without replacing existing ones.
 
 ## 1. Summary
 
@@ -382,8 +384,7 @@ battle 1). Checks: no hang at the battle intro (bank loaded), stats from the new
 
 ## 10. Open questions
 
-1. **Id scheme decision (user):** accept `MONSTER_NONE = 0xFF` on PC and a 68-id ceiling for phase 1, or go straight to 16-bit
-   ids (section 7.4)?
+1. **Id scheme decision (user):** decided 2026-10-16: `MONSTER_NONE = 0xFF` on PC and a 68-id ceiling (no 16-bit ids).
 2. What exactly are ids `0xB1..0xBA` and are all of `0..0xB0` playable? Known: `0xB4..0xB6` second forms, `0xB8..0xBA` title models.
    Monster 0 has card number 0 (`fn_800A55C0(0)` returns 0, not `MONSTER_NONE`).
 3. The meaning of `MonsterDef` bytes `+0x1A..+0x2D` (`anim_win`, passive/special unions) and of `unkA`/`unkB` (shown as numbers in the card
@@ -404,7 +405,8 @@ battle 1). Checks: no hang at the battle intro (bank loaded), stats from the new
 10. Event scripts (`lbl_8017AF80`/`lbl_8017AFE8`, extracted from the DOL) name monsters (kind 7/8 load a module and bank for a
     cutscene model, unit_800CFFBC.c:333); mods cannot extend them unless the extracted data can be patched.
 11. Is the choice of the `slot_mask`-bit-2 route for the test monster acceptable (it also puts the monster into new-game and
-    challenge-mode teams)? The alternative is a port debug hook only.
+    challenge-mode teams)? The alternative is a port debug hook only. (Done that way: a new monster copies its donor's `slot_mask`,
+    which a mod can change; bit 2 owns it in challenge mode only. In a story it is owned once a script gives it.)
 
 ### Oddities noticed while reading (no change made)
 
@@ -414,3 +416,84 @@ battle 1). Checks: no hang at the battle intro (bank loaded), stats from the new
 * `fn_800A6F10` (card_data.c:980) accepts `id == SKILL_COUNT` (`id > SKILL_COUNT` instead of `>=`); other skill getters use `>=`.
   Possibly the original's behaviour.
 * `fn_800E00AC` indexes `lbl_802841A0[bank]` unbounded (unit_800E00AC.cpp:530); only reachable with ids above 0xBE today.
+
+## 11. What was implemented (2026-10-16, phase 1)
+
+**Macro layer** (`include/game/card.h`). On the GameCube build every macro is the original constant or expression; the build stays
+byte-identical (`ninja`: `main.dol: OK`, `233 files OK`; all 31 game objects, linked and unlinked, compared byte for byte with the
+objects before the change; `equiv_check` 109 WARNs as before). Under `TARGET_PC`:
+
+| Macro | GameCube | PC |
+|---|---|---|
+| `MONSTER_NONE` | `0xBB` | `0xFF` |
+| `MONSTER_CAP` (definitions; card numbers `+ 1`) / `ROSTER_CAP` | `MONSTER_COUNT` / `ROSTER_COUNT` | `0xFF` / `0xFF` |
+| `MON_IS_ROSTER(id)` / `MON_NOT_ROSTER(id)` | `(id) < ROSTER_COUNT` / `(id) >= ROSTER_COUNT` | a table of defined ids: 0..0xB0 and the defined new ids (a negative id is not "not roster", as the comparison) |
+| `MON_NOT_DEF(id)` | `(id) >= MONSTER_COUNT` | not 0..0xBA and not a defined new id |
+| `MON_MSG(id, msg)` | `(msg)` | the message of the new monster that the formula value stands for (the six formulas give disjoint ranges for ids 0xBB..0xFE, section 3.3) |
+| `MON_ART(id)` | `(id)` | the donor whose sound bank, cue slot and B module a new monster uses |
+| `MON_FOR_ROSTER(i)` | `for ((i) = 0; (i) < ROSTER_COUNT; (i)++)` | every id up to `ROSTER_CAP` that is a roster monster (skips 0xB1..0xBA, whose aliases 0xB4..0xB6 would reach the records of 0xA1..0xA3, hazard 4.2) |
+
+**Sites** (line numbers of the implementing commit; L-rows of section 4):
+
+| File | Lines | Change | Why |
+|---|---|---|---|
+| `include/game/card.h` | 26-89 | macro block, PC block with the hook declarations | the layer itself |
+| `include/game/card_data.h` | 52-58, 67-71 | `TARGET_PC`: the monster and card-number tables declared without a size | the PC tables have room for new ids (`MONSTER_CAP`, `MONSTER_CAP + 1`; the blank card 0x378 at `MONSTER_NONE`) |
+| `include/game/save.h` | 48, 51-55, 61, 108-116, 146-150 | roster `[ROSTER_CAP]`; `TARGET_PC`: key table `mon_key[0x44][8]` before `slot`, `GAMEDATA_SAVE_SIZE` by offset, `SAVEFILE_VERSION` 2 | PC save version 2 (T03, 7.5) |
+| `include/game/unit_800C204C.h` | 54-58, 63-67, 103-105, 124-144 | `TARGET_PC`: `stats[0x100]`, `list[0x100]`, `list_count`; `CARD_LIST_COUNT`, `CARD_GRID_LAST`, `CARD_GRID_LAST_F` | T05, T06, L09, L12 |
+| `src/game/card_data.c` | 183, 201 | `MONSTER_CAP`, `MONSTER_CAP + 1` | card-number getter and the inverse scan (T02) |
+| | 227, 266, 280 | `MON_NOT_DEF` | the three definition getters (T01, L07) |
+| | 752, 809-815, 864, 1180, 1204, 1224, 1245, 1309, 1333 | `MON_NOT_ROSTER` | army slot build, the formation clamp of `fn_800A6AE8`, the seven roster accessors (T03, T04) |
+| | 1368, 1442, 1542, 1554, 1557, 1588, 1641, 1685 | `MON_FOR_ROSTER` | every loop over the roster (L10, hazard 4.2) |
+| `src/game/unit_800060C8.c` | 678-682, 4623-4627, 4736-4744, 4763-4771, 4785 | `MON_IS_ROSTER` | L01 |
+| | 1468, 1497, 2050, 2993, 3002, 3011, 5776, 5823, 5847, 8239, 8260, 8788 | `MONSTER_NONE` for the literal 0xBB | L02 |
+| | 1854-1860, 1971, 1987, 2003 | `MONSTER_NONE` | L03 (opcodes 36 and 41) |
+| | 6332, 7469, 7480, 7509, 7516, 8246, 8269, 8271, 8286, 8288, 9507 | `MON_MSG` | T24, T25, T27, T28 |
+| `src/game/effect.c` | 374, 548, 801, 811, 825, 841, 8028 | `MONSTER_NONE` | L02 |
+| | 802, 812, 1692, 1711 | `MON_ART` | the B module (T19) |
+| | 4000, 4001, 4024 | `MON_ART` | sound bank, cue slot (T17, T18) |
+| | 7285, 7912, 7938 | `MON_MSG` | T24, T27, T28 |
+| `src/game/unit_800C204C.c` | 132-145 | `TARGET_PC`: the list of the roster ids that exist and its count | T05, L12 |
+| | 570, 614 | `CARD_GRID_LAST` | L09 |
+| | 1152, 1293, 2122, 2210, 2516 | `MON_IS_ROSTER` | L05 |
+| | 1372 | `ROSTER_CAP` | stats loop |
+| | 1426, 2447 | `CARD_LIST_COUNT` | the grid's sort and drawing |
+| | 2459 | `CARD_GRID_LAST_F` | the scroll bar |
+| | 3283, 3293 | `MON_NOT_ROSTER` | L05 |
+| | 2427, 2517, 3406, 3413, 3414, 3418, 3419 | `MON_MSG` | T24, T25, T27, T28 |
+| `src/game/unit_80026718.c` | 1814, 1850, 1871, 1878 | `MON_MSG` | T24, T25, T27, T28 |
+| | 2066 | `MONSTER_NONE` | L06 (the none-picture skip) |
+| `src/game/unit_8009C110.c` | 486, 520 | `MONSTER_NONE` | L03 |
+| | 1236, 1365 | `MON_IS_ROSTER` | L05 |
+| `src/game/model.c` | 423 | `MON_NOT_DEF` | the model bound (T14) |
+| `src/game/asset_path.c` | 10-12, 367-378 | `TARGET_PC`: the picture record from the PC table (blank picture for `MONSTER_NONE`, a new monster's own record after it) | T15 (S-row B8) |
+| `src/game/save.c` | 34-39, 344-346, 765-769 | `TARGET_PC`: two hooks around the checksum (the key table into the image; at a load the key remap and the conversion of version 1 files) | 7.5 |
+
+Totals: 117 changed lines in 13 decomp files (9 sources, 4 headers) and 16 `#ifdef TARGET_PC` blocks (card.h's macro block included); the
+changed lines of the sources outside those blocks are literal-to-macro substitutions.
+Not changed: `asset_path.c`'s archive-mode picture preload (`fn_80090654`, L06) and the loose-mode loop of `unit_800C204C.c:319`
+(the PC build replaces the first and does not use the second), `sound_if.c` (the art donor is chosen at the call sites), the common
+bank `0xBC` (L08), and `unit_800CFFBC.c` (event scripts load a module and bank by id for a cut-scene model; not redirected, see below).
+
+**Remaining hazards and notes (verified while implementing):**
+
+* Opcode 41 writes `MONSTER_NONE` back into the loaded script where the script had `0xFF` (L03, and handbook 7.1). On the PC build that
+  value is `0xFF`, so a second run of the same command (not seen in retail) takes the empty-slot path again instead of the console's
+  path, which would write the skill slots through a NULL roster pointer.
+* `CardMenu.list` is filled with `MONSTER_NONE` past its count on PC; a cell past the count is never drawn, and the A row of the grid
+  is disabled for it by the game's own "not owned" test (`fn_800A7814` returns 0).
+* The card-number table's entry for the blank card (`0x378`) is only reached by `fn_800A55C0(0x378)` in the loose-file load mode;
+  `fn_800A5580` never returns it (its bound is 0xBB). On PC it sits at `MONSTER_NONE`, so the lookup of `0x378` and of unknown cards
+  still gives `MONSTER_NONE`, which `asset_path.c` reads as the blank picture.
+
+**Steps done**: 1 (macros), 2 (PC tables, roster and card-menu arrays at `ROSTER_CAP`, lists of the defined ids), 3 (texts), 4 (art
+donor), 5 (test run: challenge mode grid, formation, 3D preview, info, battle), 6 (own model and picture as records `id` and `id + 1`),
+7 (save version 2 with the key table; giving a monster by opcode 35 of an overridden mission script).
+
+**Step 8 (not done) plan.** Own sounds: a bank of the monster's own needs a bank number past the 192-entry header of `sd_intr/grp.pac`
+(`lbl_802841A0[0xC0]`, read unbounded by `fn_800E00AC`) and the battle-intro wait (`effect.c:1227`) to see it loaded: either widen the
+driver's header array under `TARGET_PC` and let the mod loader append bank records to a virtual `grp.pac`, or keep the donor's bank and
+only allow new cue tables (`SECTL.MRG` slot after the items; `sound_if.c` maps kind 0 indices `>= 0xBB` onto items today, so a PC branch
+in `fn_800CA88C`/`fn_800CA944` would be needed). Own effects: a B module is code; a new monster's basic attack can only be another
+decompiled module, chosen through `MON_ART` or a separate effect donor (a second PC table), never mod data. Event scripts: redirect
+`unit_800CFFBC.c:333` (kind 7) and `:1002` through `MON_ART` if event mods should show new monsters.

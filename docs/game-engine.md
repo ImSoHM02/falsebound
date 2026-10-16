@@ -779,7 +779,10 @@ bytes in total. Other sector sizes are refused with message 0x63F, and saving ne
 | `0x4200` | header: u16 checksum, u16 version 1 |
 | `0x4400` | payload, written rounded up to `0x1160`; the extra 0x14 bytes are the first bytes of the player's runtime `ArmySlot[0]`, i.e. pointers, and are ignored |
 
-The checksum is the XOR of every big-endian halfword of the payload, XOR `0x4C6B`, computed with the checksum field zeroed. The UI
+The checksum is the XOR of every big-endian halfword of the payload, XOR `0x4C6B`, computed with the checksum field zeroed. The version
+halfword is written after the checksum and is not covered by it. (The PC build's saves are PC-native: its `GameData` has a roster of
+`ROSTER_CAP` records and a key table of new monsters before `player.slot`, and it writes version 2; [save.h](../include/game/save.h) under
+`TARGET_PC`.) The UI
 flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased, and `save_busy` blocks the soft reset.
 
 Details: [game-structs.md](game-structs.md) 4.2, 4.7, 4.10, [save.c](../src/game/save.c).
@@ -795,8 +798,8 @@ range-checked getters. Field names are proposals; offsets are facts.
 
 | Thing | Type and range | Empty / invalid |
 |---|---|---|
-| monster id | `u8` in `Formation`, `ArmySlotMonster`, `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the asset-registry key and script opcodes 36, 41 (opcodes 35, 43 use `u16`); table `0..0xBA` (187), roster `0..0xB0` | `MONSTER_NONE` = `0xBB` in formations and army slots; `0xFF` in rankings and script data (opcode 41 turns a script `0xFF` into `0xBB`); `0` is a valid id |
-| card number | `u16`, table `lbl_80179092[0xBC]` | `9999`; entry `0xBB` is the blank card `0x378` |
+| monster id | `u8` in `Formation`, `ArmySlotMonster`, `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the asset-registry key and script opcodes 36, 41 (opcodes 35, 43 use `u16`); table `0..0xBA` (187), roster `0..0xB0` | `MONSTER_NONE` = `0xBB` in formations and army slots; `0xFF` in rankings and script data (opcode 41 turns a script `0xFF` into `0xBB`); `0` is a valid id. The PC build moves `MONSTER_NONE` to `0xFF` and lets ids `0xBB..0xFE` hold new monsters ([card.h](../include/game/card.h) `MON_*`, [new-monsters.md](new-monsters.md) 11) |
+| card number | `u16`, table `lbl_80179092[0xBC]` | `9999`; entry `0xBB` is the blank card `0x378`. `fn_800A5580` never returns it (its bound is `0xBB`); only `fn_800A55C0(0x378)` reaches it, from the card menu's loose-file picture loop (`unit_800C204C.c`), and the index it gives, `0xBB` = `MONSTER_NONE`, is what `asset_path.c` reads as the blank picture, as it does for any unknown card |
 | marshal | `u8` index of `MarshalDef`, `0..0x38` | `>= 0x39` or `0xFF` |
 | skill card | `u8` index of `SkillDef`, `0..0x3C` | `SKILL_NONE` = `0xFF` |
 | model id | `s16` | `0x270F` |
@@ -1019,6 +1022,10 @@ The 4,791 messages (format in 2.6) are packed by formula in adjacent blocks:
 | command menu labels | `0x35..0x40` |
 
 There is no per-monster flavour text. The blocks are laid out for ids `0..0xB6`, so ids `0xB7..0xBA` would read the next block.
+For ids `0xBB..0xFE` the six formulas land in six ranges that do not overlap (names `0x172..0x1B5`, special 1 `0x266..0x2A9`, special 2
+`0x321..0x364`, traits `0x552..0x61D`, descriptions `0x74B..0x78E` and `0x802..0x845`), all of them other texts of the retail bank (marshal
+names, other monsters' texts, skill names): a formula's value and the id together tell which text of which monster a call site means,
+which the PC build's `MON_MSG` uses to give new monsters texts of their own.
 
 ### 4.8 Fixed-size limits
 
@@ -1194,7 +1201,7 @@ The last column says whether a player can see the effect.
 | `pad.c` `fn_80092DC8` | calls the SDK's `PADClamp` on one `PADStatus` local; the SDK function walks four records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
 | sound driver `fn_800DFC90` | queues a stream event with `f3C = (f3C + 1) % f30`; `f30` is only set when the stream's header is parsed, after the first "start" event. On the PowerPC a divide by zero does not trap and the parse overwrites the result. | no |
 | sound driver, streams (`fn_800E1B44`) | a click at every wrap of a streamed track's ARAM ring (about every 20.8 s for the title jingle). The ADPCM loop context at the wrap is built from three raw bytes of the data just read, not from decoded samples, and the first wrap uses a zero context. The decoder needs about 100 samples to recover (6 ms of error, up to 6,300 LSB at the first wrap of the title jingle). A real console and an emulator's accurate AX produce the same samples. | yes, a faint tick in long music |
-| map script interpreter `fn_8002066C` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 advances `pc` twice on its finish path and writes 0xBB back into the loaded script; opcode 54 keeps scanning after a hit, and with `taken` = 0 advances `pc` once per matching unit and still runs `not_taken` afterwards (`S07.lsc` command 43 is such a command); opcode 61 ignores its test when `taken` = 0 (it then always runs `not_taken`), and when the test holds and `not_taken` = 0 it steps `pc` past the first command of the `taken` block (the two scripts that use it, `S12.lsc` and `y09.lsc`, start that block with a marker), and with both set it calls both; opcodes 13/14 divide 0x80 by the frame count (0 divides by zero, guarded in the PC build); a call made with four calls open writes into the script flags. `fn_80025724` reads a model loop counter (`i = 0x27`, out of range) in its mode-9 branch. | not known to be hit |
+| map script interpreter `fn_8002066C` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 advances `pc` twice on its finish path and writes 0xBB back into the loaded script where a monster byte was 0xFF (a second run of the same command in one mission would then take the "monster present" path for an empty slot and write its three skill slots through the slot's NULL roster pointer; no retail script is known to run one command twice); opcode 54 keeps scanning after a hit, and with `taken` = 0 advances `pc` once per matching unit and still runs `not_taken` afterwards (`S07.lsc` command 43 is such a command); opcode 61 ignores its test when `taken` = 0 (it then always runs `not_taken`), and when the test holds and `not_taken` = 0 it steps `pc` past the first command of the `taken` block (the two scripts that use it, `S12.lsc` and `y09.lsc`, start that block with a marker), and with both set it calls both; opcodes 13/14 divide 0x80 by the frame count (0 divides by zero, guarded in the PC build); a call made with four calls open writes into the script flags. `fn_80025724` reads a model loop counter (`i = 0x27`, out of range) in its mode-9 branch. | not known to be hit |
 | map HUD (`fn_8000EEA4`, `fn_80010B28`, `fn_8001236C`) | `page` read uninitialised when the phase is 0xC-0xE and `info_kind != 2`; side 1 writes the colour to `d` but draws the name with `c`; a leftover loop counter in a threshold. | possible small HUD glitches (unconfirmed) |
 | `texp.c` `HSD_TExpSetReg` | assembles TEV constants in an uninitialised local array `GXColor reg[8]`, so some constant-colour calls carry stack garbage in channels the TEV does not use. | no |
 | `model.c` `fn_8009B414` | in a load mode other than 0, 1 or 2 (retail uses 2) the file-name buffer is left uninitialised. | not reachable in retail |

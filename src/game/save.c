@@ -31,6 +31,12 @@ void* fn_800A520C(u32* size);                                         /* GameDat
 int fn_800A7218(void);                                                 /* GameData.story */
 
 void fn_800D4860(DvdRequest* req, int ok);
+#ifdef TARGET_PC
+/* PC-native saves (port/src/port_monsters.c): the key table of new monsters goes into the image before the checksum; a load checks
+ * the image, converts a version 1 file of earlier PC builds and finds the new monsters again by key. Returns what fn_800D40E4 would. */
+void port_save_image_out(u8* data, u32 size);
+int port_save_image_in(SaveCtx* ctx, u8* header, u8* data);
+#endif
 void fn_800D7B68(s32 chan, s32 result);
 void fn_800D7BBC(s32 chan, s32 result);
 
@@ -335,6 +341,9 @@ int fn_800D41C4(SaveCtx* ctx)
             strcpy((char*)image, ctx->comment1);
             strcpy((char*)comment2, ctx->comment2);
             memcpy(data, ctx->data, ctx->data_size);
+#ifdef TARGET_PC
+            port_save_image_out(data, ctx->data_size);
+#endif
             fn_800D40E4(ctx);
             ((SaveFileHeader*)header)->version = SAVEFILE_VERSION;
             size = (ctx->file_size + (ctx->sector_size - 1)) & ~(ctx->sector_size - 1);
@@ -753,7 +762,11 @@ int fn_800D4FE4(SaveCtx* ctx)
                 ret = 1;
                 ctx->step = 0;
                 ctx->substep = 0;
+#ifdef TARGET_PC
+                if (port_save_image_in(ctx, header, data)) {
+#else
                 if (fn_800D40E4(ctx)) {
+#endif
                     if (((SaveFileHeader*)header)->version == SAVEFILE_VERSION) {
                         memcpy(ctx->data, data, ctx->data_size);
                     } else {
