@@ -162,6 +162,11 @@ void _epilog(void)
 
 int _unresolved(B084Work* w, int cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     B084Fx* fx = &w->fx;
     s32 h0;
     s32 h1;

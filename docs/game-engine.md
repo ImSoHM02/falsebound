@@ -742,6 +742,27 @@ second part; it puts ten flares on the first target (`FxFlareWork` at +0x30C, th
 target (phase 0x8000, no wobble). The orb draws add an angle base that is never set (an uninitialised register in the original; 0 on the PC).
 The per-frame scratch is 0x7B74 bytes (the update allocates a 0x7CC0-byte frame and addresses it through r31).
 
+**Volley (b128; b123 after its surge).** Up to 12 shots fly from attachment points of the first target to the second target one after
+the other (`FxVolleyWork`, 0x2C8C bytes; b128: 12 shots from joints 0x3B, 0x44, 0x3C, 0x45, 0x3D, 0x46, 0x3F, 0x47, 0x40, 0x39, 0x41, 0x3A, started
+`-i * 0x6000 / 12` apart; b123: 4 shots from joints 0x23..0x26, `-i * 0x1800 / 4` apart, blue instead of green). Each shot has its own aim
+matrix (the controller's matrix built from the shot's start point and the pitch/heading of the line to the target, unit scale, kept in the
+work area), and everything of the shot is projected with it: a two-ring disc that travels the shot's length as `1 - cos(progress)` with a
+sideways swing `24 sin(2p)` round a per-shot angle (`i * 0x3832`) and a rise `16 sin(2p)`, then widens over the impact half
+(progress 0x4000..0x8000) and fades; on odd frames the rings are 1.15 times larger and turned by 1/8 turn (a flicker). Each shot trails 32
+sprites that restart at the disc's current position. A shot that has not started yet takes its start point again every frame. The impact
+(stage 5, set at a fixed frame) adds 128 spark pairs, 96 two-layer orbs and a point light at the target that rises by 0x1000 a frame and falls
+by 0x300 when the stage reaches 0xFFFF. From a fixed frame window the camera's eye and interest bob together (b128: `3 sin(frame * 0x4000)`;
+b123: `(8 - 8 (f - 0x7D) / 50) sin(f * 0x4000)`, with a dead first branch for frames 0x1F..0x47 that the window never reaches) and are put back
+afterwards. The step's scratch is 0x3494 bytes.
+
+**b084** is b119's trail of 48 particles with other joints (0x25, 0x2C, 0x23, 0x4A, 0x17, 0x4D, 0x53, 0x55), earlier frames (update from
+0x22, stop at 0x60) and other colours (ring points `{FF, 60, 10, 08}`, sparks `{FF, 40, 10, 80}`, spark texture cell u 0x60, v 0).
+
+**b031** is the path stream of z037/z047 without the path (`FxPb31Work`, 0x1B50 bytes): ring A is the 128-mote spray of `fx_motes128f_place`
+between the host's two points, ring B 20 sprites round the target point, ring C eight trailing sprites per ring B sprite and ring D a glint
+on each; the dual orb rings (`fx_dual128_init_p2`, `fx_orbs_step`) run from frame 10 from the first target's attachment point 0 (joint 0x33),
+the stream from frame 0x3C from its point 1 (joint 0x7B).
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode

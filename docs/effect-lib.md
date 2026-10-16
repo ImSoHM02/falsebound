@@ -2256,3 +2256,65 @@ name no longer empties the file), `v_perm.py` (all permutations of a line block,
   completes b128 too (plus b128's init 548, step E0C, `_unresolved`).
 * b007/b010/b011 share 14 bodies (about 0x4300 bytes) plus 2-4 own each; b027/b028 share five; b019 shares eight with z010.
 * b031, b102/b107, the duet family b124/b115/b126 as in run 20's list.
+
+## Findings of the twenty-third C run (2026-10-17, b-modules)
+
+Completed **b084, b031, b128 and b123** in C (180 of 233 modules now have C for every function; `233 files OK`, `main.dol: OK`;
+`equiv_check` WARNs unchanged at 109, the four modules 0 WARN, 0 MISSING; `pcchk.py` clean for all four; `stconst.py` finds no differing
+constant store in the inits, `_unresolved` and steps). Fuzzy 17 rose (4 to 100%), 0 dropped (no existing shared body was changed). No stand-ins.
+
+### b084: b119's code (`src/effect/b084.c`)
+b084 is b119 (the 48-particle trail, a hand-written module whose bodies live in `b119.c`, not in the library) with other joints, frames
+and colours: every function but the init and `_unresolved` is the same instruction for instruction (`build/run23/tcmp.py b084 F b119 G`
+compares two target functions). Because b119 is complete and keeps its bodies local, b084 is a copy of `b119.c` with the module's own
+`fn_99_*` names and constants (joints 0x25, 0x2C, 0x23, 0x4A, 0x17, 0x4D, 0x53, 0x55; frames 0x22/0x60; ring colour FF 60 10 08; spark
+colour FF 40 10 80; texture cell u 0x60, v 0), plus `pool_prefix.inc` and the unused `_unresolved` templates. Its masked scores are b119's
+(b119 itself is 85-100% fuzzy). `tcmp.py` missed the ring colour (it compares registers, and both modules load their bytes into the same
+registers in a different order); `stconst.py` caught it: always run it on a copied init. A later polishing lane could move the b119/b084
+bodies into a shared family (`.rodata` of both: the literals 12.0 and 3.0 at 0x54/0x5C belong to a stripped body).
+
+### b031: the path stream without the path (`include/effect/lib/fxpb31.h`, `src/effect/lib/pb31/`)
+`FxPb31Work` (0x1B50 bytes) is `FxPath3Work` without the corners and segment counters; its head is `FxMotes128fWork`'s (two points at
++0x20/+0x2C), so ring A is the existing `fx_motes128f_place`. Bodies: `fx_pb31_init` (**masked exact**), `fx_pb31_update` (10 words: one
+`li 0` CSE), `fx_pb31_draw_a` (= `fx_path3_draw_a` on the new struct; 134, the same as the z047 original's own score), `fx_pb31_place_bc`
+(49), `fx_pb31_draw_bc` (221; one `FxPrim1` instead of `GfxPrim` + `FxProjSlot`, three `Vec` copies, one per ring); `_unresolved` in
+`b031.c` (**masked exact**: the gr_unresolved shape with `fx_set_target_joints2(0x33, 0x7B, 1)`, init then the dual orb init only when
+the init worked, orbs from frame 10 at attachment point 0, the stream from 0x3C at point 1). Levers: ring C of the update's loop on the
+reused `i` (13 -> 10). `.rodata`: one literal (2.5 at 0x64, `fx_path3_init`'s c1) of a stripped body is missing.
+
+### b128, b123: the volley family (`include/effect/lib/fxvolley.h`, `src/effect/lib/volley/`)
+`FxVolleyWork` (0x2C8C bytes) and `FxVolleyScratch` (0x3494 bytes; the step keeps its int-to-float temporaries right behind it, which is
+how the size was found: with 0x34AC the frame was 0x20 too big and `equiv_check` warned about the FPR save offsets). Bodies (b128 names;
+b123 shares all but the init and the step): `fx_volley_init` (**masked exact** with `int` loop counters; `s32` gave entry guards) and
+`fx_volley_init_p1` (b123: 4 shots, `-i * 0x1800 / 4`, blue colours; 1 word), `volley_step.inc` (template: `VLY_STEP`,
+`VLY_PAIRS_DRAW`; thin files `fx_volley_step.inc` (b128, `fx_pairs128_draw_r8`) and `fx_volley_step_r1.inc` (b123, `_r5`); 73 words),
+`fx_volley_place` (45), `fx_volley_disc_draw` (39), `fx_volley_trail_place` (3), `fx_volley_trail_draw` (82), `fx_volley_sparks_place` (8),
+`_unresolved` of b128 (158, mostly the camera-bob block) and b123 (119), and for b123 `fx_surge_init_p2` (= `fx_surge_init` with a red light;
+126, b132's own init is at 139) plus the existing `fx_surge_step` (b123's step is a separate class only by registry noise; 23 words).
+* Levers: the aim block of the step is `fx_beam_aim` with the two points copied into locals inside an inline helper
+  (`fx_volley_aim(ctl, &a, &b)`: `Vec b; Vec a; Vec d; a = *pa; b = *pb;` gives the target's copy order and slots), followed by the shared
+  `fx_beam_mtx` (379 -> 163 words); constant-first tests `0x8000 <= w->hit[i]`, `0xFFFF <= w->stage` (163 -> 125); per-byte colour stores
+  from the work fields instead of copying a filled `GXColor` (the disc draw 103 -> 39, size exact); a separate `zb = sc->size_t[i][j]` read
+  before the projection for the depth bias and `sz` read after it (the trail draw's size).
+* `.rodata` of b128 is byte-identical to the original's; b123's has every entry but in another order (its inits are compiled in address
+  order here; the original pool puts them elsewhere).
+* Original quirks (handbook 3.7): b123's camera bob has a dead first branch (frames 0x1F..0x47 inside a 0x7D..0xAE window); the disc's
+  depth bias is the outer radius truncated to an integer.
+
+### Tools (`build/run23/` of this worktree)
+`tcmp.py MODA FA MODB FB [-r]` (diff two target functions, `ours:MOD` for a compiled one), `tdis.py MODULE FUNC [o]` (disassembly with
+pool values), `cpinc.py SRC DST HEADER OLD=NEW...` (copy an `.inc` with replacements; the first `=` splits, so do not use it for text that
+contains `=`), `edits.py FILE SPEC.py` (list of (old, new) edits, each must occur once), `splice.py MODULE BODY [HEADER]` (replace the
+`_unresolved` `@text` line with a written body), `gate.sh` (the full gate with fuzzy and WARN totals), edit specs `e_*.py`, m2c drafts in
+`m2c/`.
+
+### Left for the next run
+* b085 is b119's trail with 64 particles and 10 ring points (`fn_100_1658` = b119's `fn_122_1228` with other strides, `fn_100_149C` its
+  `fn_122_1074`, `fn_100_10F4` .84 to `fx_orbs_draw_a_r1`, `_unresolved` .71 to b079's): moderate.
+* b028 (with b027): `fn_78_24F4` is a `fx_mz_draw` retarget (1 unaligned of 244 lines; `retarget.py` needs `build/bodies.tsv`, from
+  `tools/module_bodies.py --tsv build/bodies.tsv`), `fn_78_4958` near `fx_swarm128b_place` (15/77), init `fn_78_BB4` near
+  `fx_scrmesh_init_p1` (36/342), `_unresolved` .84 to b032's; the step `fn_78_15DC` is a rewrite (100/387 against `fx_scrmesh_step`),
+  `fn_78_3BE4` (.66 `fx_orbit64_draw_n1`) and `fn_78_418C` (.56 `fx_helix64b_draw_n1`) too.
+* The duet family b124/b115/b126: `fn_126_1D40` (0x554) is `fx_volley_disc_draw` at other offsets (24 differing words); their steps,
+  inits and `_unresolved` resemble the volley ones (b124's 0xB24 step against the volley step: 507 words) but cover two parts.
+* b007/b010/b011, b019 + z010, b102/b107, b045, b105 as before (`near.py` lists the closest bodies).
