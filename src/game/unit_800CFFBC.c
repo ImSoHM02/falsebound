@@ -75,6 +75,22 @@ static const u32 evt_ids[EVT_SCRIPT_COUNT] = {
     0x055D4A83, 0x055D4A84, 0x055D4A85,
 };
 
+#ifdef TARGET_PC
+/* PC: the ids and the script count are read from the disc image at start (a modified image may have more scripts than these 51; NULL
+ * keeps this table). The 3D pass picks the god scenes' lights from the first 51 ids by script number; past them the console reads
+ * whatever .rodata follows the table (no god id there in the retail game), so the PC answers 0 instead of reading past the array. */
+extern const u32* port_evt_ids;
+extern int port_evt_count;
+extern const u32* port_evt_light_ids;
+#define EVT_ID_TABLE (port_evt_ids != NULL ? port_evt_ids : evt_ids)
+#define EVT_ID_COUNT (port_evt_ids != NULL ? port_evt_count : EVT_SCRIPT_COUNT)
+#define EVT_LIGHT_ID(s) ((s) < EVT_SCRIPT_COUNT ? (port_evt_light_ids != NULL ? port_evt_light_ids : evt_ids)[s] : 0u)
+#else
+#define EVT_ID_TABLE evt_ids
+#define EVT_ID_COUNT EVT_SCRIPT_COUNT
+#define EVT_LIGHT_ID(s) evt_ids[s]
+#endif
+
 /* Default top-left corners of the three portrait windows. */
 static const s16 evt_win_pos[3][2] = { { 0x10, 0x170 }, { 0x10, 0xC0 }, { 0x10, 0x10 } };
 
@@ -114,12 +130,12 @@ int fn_800D378C(u32 id)
 {
     int i;
 
-    for (i = 0; i < EVT_SCRIPT_COUNT; i++) {
-        if (id == evt_ids[i]) {
+    for (i = 0; i < EVT_ID_COUNT; i++) {
+        if (id == EVT_ID_TABLE[i]) {
             break;
         }
     }
-    if (i >= EVT_SCRIPT_COUNT) {
+    if (i >= EVT_ID_COUNT) {
         return 0;
     }
     return fn_800D34AC(i);
@@ -134,7 +150,7 @@ int fn_800D34AC(int index)
     u32 u;
     int i;
 
-    if (index >= EVT_SCRIPT_COUNT) {
+    if (index >= EVT_ID_COUNT) {
         return 0;
     }
     /* up to the trailing padding (0x1D4 on the GameCube); the pointer members make the struct larger on x64 */
@@ -1026,7 +1042,7 @@ int fn_800D176C(void)
     }
     if (fn_80093F48(NULL, NULL, NULL, NULL) != 0) {
         fn_800A36B0(-1);
-        switch (evt_ids[g->script]) {
+        switch (EVT_LIGHT_ID(g->script)) {
         case 0x55D4A83:
         case 0x55D4A80: {
             GXColor c0 = { 0x4E, 0x48, 0x1E, 0xFF };
