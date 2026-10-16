@@ -482,10 +482,10 @@ void fn_800CC020(DvdRequest* req, int ok)
 int fn_800CBF2C(int n)
 {
     MoviePlayer* p = MOVIE();
+    int intr;
     MovieState* s;
     MovieBuf* rb;
-    u32 id;
-    int intr;
+    s32 id;
 
     intr = OSDisableInterrupts();
     s = &p->st;
