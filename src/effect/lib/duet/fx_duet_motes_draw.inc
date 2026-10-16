@@ -1,0 +1,79 @@
+/*
+ * Draws the 64 motes of every shot of the duet family while their progress is inside (0, 0x4000): a square of the
+ * stored size turned by an angle that runs with the frame (spin_m) and the mote, in the kind-0 colour with the mote's
+ * alpha (texture 1), sorted by depth minus the size.
+ */
+static void fx_duet_motes_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)
+{
+    FxQuad1C q;
+    FxPrim1 dead;
+    Vec c;
+    f32 depth;
+    GfxOT* ot;
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 spin;
+    s32 ang;
+    f32 sz;
+    f32 sn;
+    f32 cs;
+
+    spin = w->spin_m * w->frame;
+    ot = fn_800A1998();
+    n = w->count;
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
+    q.hdr.flags = 0x806;
+    q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x70;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009F914(&q.hdr, w->tex[1], 0);
+    q.v[0].uv.u = 0.0f;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = 1.0f;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = 1.0f;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = 0.0f;
+    q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < 64; j++) {
+            if (w->prog_m[i][j] > 0 && w->prog_m[i][j] < 0x4000) {
+                q.color.r = w->col_m[0];
+                q.color.g = w->col_m[1];
+                q.color.b = w->col_m[2];
+                q.color.a = sc->alpha_m[i][j];
+                ang = j * 0x1850 + ((j % 3) * 0x850 + spin);
+                fn_800A2768(&sc->pos_m[i][j], ctl->view, &dead.pos, &depth);
+                c = dead.pos;
+                sz = sc->size_m[i][j];
+                sn = sz * fn_800A99F4(ang - 0x2000);
+                cs = sz * fn_800A99F4(ang + 0x2000);
+                q.v[0].pos = c;
+                q.v[1].pos = c;
+                q.v[2].pos = c;
+                q.v[3].pos = c;
+                q.v[0].pos.x += sn;
+                q.v[0].pos.y += cs;
+                q.v[1].pos.x -= cs;
+                q.v[1].pos.y += sn;
+                q.v[2].pos.x -= sn;
+                q.v[2].pos.y -= cs;
+                q.v[3].pos.x += cs;
+                q.v[3].pos.y -= sn;
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - sc->size_m[i][j])));
+            }
+        }
+    }
+}

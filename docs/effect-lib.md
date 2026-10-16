@@ -2812,3 +2812,54 @@ register allocation of the now distinct constants); kept because the old values 
 
 Left for the coverage lanes (only their modules include them): b137 `fx_wave_ring_r1` (same dead-branch copy as
 `fx_wave_ring`, `ring[0]` for `rec[0].dst`), z175 `fx_burst_step_z175` (element-pointer hits, equivalent as in the anchor).
+
+## Findings of the twenty-ninth C run (2026-10-17, duet and scr80 family lane)
+
+Completed **b115, b124, b126** (the duet family) and **b027, b028** (the scr80 family) in C: 197 of 233 modules have C for every function
+(192 at the start + 5). `233 files OK`, `main.dol: OK`; fuzzy against the start build: 19 rose (7 to 100%), 0 dropped; `equiv_check` total
+WARN unchanged at 113 (0 WARN in the five modules; NOTEs only: counts of `0x4000`, `32`, `4`, the orbit draw's `extsh`); `pcchk.py` clean for
+all five; `fcheck.py` clean on every new body except one benign hit (`fx_scr80_helix_draw`: the target copies the origin from registers where
+ours reloads it from the stack); `stconst.py` shows only base-register differences on the inits and `_unresolved`; the only original `divw`s of
+the new bodies (`fx_s80b_draw`'s atlas scroll) are `FX_MOD`s. No stand-ins, no new pragmas, no shared `.inc` changed. Every body was written by
+hand from the m2c drafts and the nearest sibling (`build/run26/dd.py` diffs); no retarget.
+
+### Duet (b124, b115, b126; `include/effect/lib/fxduet.h`, `src/effect/lib/duet/`)
+* `FxDuetWork` (0x2590 at +0x30C; the earlier stopped duet attempt's hand-off header, checked against the init and step drafts and renamed
+  after the volley family) and `FxDuetScratch` (0x279C; the shared callees' views end at 0x279C). `FxDuetTop` is the module argument.
+* Bodies: `duet_init.inc` template with the wrappers `fx_duet_init` (b124), `_p1` (b115), `_p2` (b126) (`DUET_I_*` constants; 99.3%),
+  `duet_step.inc` template with `fx_duet_step` (b124, b115; spark-pair draw `_r4`) and `fx_duet_step_r1` (b126; `_r7`) (98.2%; the volley step
+  with the streaks, motes, rings and the motes' kind switch; the aim helper is a local copy `fx_duet_aim` of `fx_volley_aim`),
+  `fx_duet_place` (85.0%), `fx_duet_rings_place` (99.8%, `fx_volley_trail_place` with two rings per shot), `fx_duet_motes_place` (99.6%),
+  `fx_duet_motes_draw` (84.4%), `fx_duet_streaks_draw` (92.0%, the surge streak draw per shot). The three `_unresolved` bodies are in their
+  modules (97.6-97.7%); all three keep going after the start (no `return` in the `cmd >= 0` branch), b126 has no camera code.
+
+### scr80 (b028, b027; `include/effect/lib/fxscr80.h`, `src/effect/lib/scr80/`)
+* `FxScr80Top` (0x3EA8) is `FxScrMeshTop` with `pb[80]`/`lapb[80]`, everything after them 0x80 further on, `tex[6]` (no sort depth) and the
+  light position at the end; generated from fxmesh.h by `build/run29/mk_scr80.py` (member names keep the b032 family's numbers).
+* `fx_scr80_step` (97.8%): `fx_scrmesh_step` without the depth projection, other callees, the volley light (at the trail head) and the
+  light-phase slip of handbook 3.7. Scratch `FxScr80Scratch` 0x50B0 (frame 0x51F0 like the target; the b032 family's 0x3FB0 left the frame 0x1100 short of the callee views).
+* Copies: `fx_scr80_orbit_draw` (`fx_orbit64b_draw`, 80 x 8, sort key 0, `s16` uv counter; 88.5%), `fx_scr80_helix_draw` (key 0; 91.1%),
+  `fx_scr80_swarm_place` (`fx_swarm128b_place` +0x80, flagged sparks double the wobble base; 99.6%). Inits: `scr80_init.inc` template from
+  `fx_scrmesh_init_p3` with `fx_scr80_init` (b028) and `fx_scr80_init_p1` (b027) (96.0%; `build/run29/mk_scr80_init.py`).
+* b028 `_unresolved`: `funnel/beam_unresolved.inc` with `BM_TOP FxScr80Top`, `BM_START 0xA`, the joints 0x50/0x32 and the source raised by 12
+  (97.4%).
+* b027's second part `FxS80BWork` (0x2FA0, right after the beam): `fx_s80b_init` (97.5%), `fx_s80b_step` (98.3%), `fx_s80b_place` (98.4%),
+  `fx_s80b_draw` (92.2%; `fx_pb31_draw_bc` without ring B); b027 `_unresolved` **exact** once the second area is addressed as
+  `(FxS80BWork*)(b + 1)` (the target adds 0x3EA8 to the beam pointer; `&w->part` added 0x41B4 to the controller and gave a WARN).
+
+### Stand-ins needed before linking (`data_check.py --modules`)
+* b124, b126: 8 bytes `12.0f, 3.0f` at `.rodata` 0x68; b115: `3.0f` at 0x6C and `10.0f` at 0x74 (stripped library start states).
+* b027, b028: 16 bytes `10.0f, -320.0f, 240.0f, 0.03125f` at 0xB0 (a stripped screen-space body); b027 also `12.0f, 1.5f` at 0xD4.
+
+### Leads for polishing
+* `fx_duet_place` (85%) and `fx_duet_motes_draw` (84%): registers and the order of the clamps; the place's disc point is written x, y, z with
+  the `sin` call between y and z in the target.
+* `fx_scr80_orbit_draw`: the target's frame is 8 bytes larger (another 8-class local) and keeps the uv base in f28.
+* `fx_scr80_helix_draw`: frame 0x170 vs ours 0x150 and one more saved GPR (r17): the target keeps the projected origin in r29-r31.
+* `fx_scr80_init`/`_p1` (96%): the 80-band loop is unrolled by 8 ten times in the target; try `int`/`s32` counters.
+
+### Tools (`build/run29/` of this worktree)
+`setup.py` (copies of the run 26 tools with run29 paths: `dd.py`, `drafts.py`, `asm.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, `missing.py`,
+`pv.py`), `wire_duet.py` (duet markers to includes and the three `_unresolved` bodies), `mk_scr80.py` (FxScr80Top from FxScrMeshTop),
+`mk_scr80_bodies.py` (the orbit/helix/swarm copies), `mk_scr80_init.py` (init template from `fx_scrmesh_init_p3`), `wire_scr80.py`,
+`start_report.json`, m2c drafts `m2c/`.

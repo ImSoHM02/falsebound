@@ -870,6 +870,25 @@ source's z), so its aim depends on where the battle sits on the z axis; the halo
 update wraps at `lag * 40 + 0x4000`. Kuriboh's work area has room for three per-target matrices (`FxKuriWork.mtx[3]`) but the finale writes
 one per target point: with four or more targets the fourth matrix lands on the first motes' progress values (not seen in play).
 
+**The duet (b124, b115, b126; `include/effect/lib/fxduet.h`).** A relative of the volley (b123/b128) with two (b124) or three shots from
+attachment points of the first target at point 1 of the second: each shot has an aim matrix, the volley's two-ring disc (it dips by `arc_h
+sin(2p)` instead of swinging), 64 motes that restart at the shot's start, two rings that follow its disc and a streak (glow square plus
+strip) along one of the first target's limbs; the impact adds the shared 128 spark pairs, 96 two-layer orbs and a light. A streak's stage
+(`on[i]`) counts up to 13 once its frame is reached; from 10 on the shot's motes restart as "kind 1" motes (another path that rises by
+`mb_rise`) until the fade-out, and a shot only flies while its streak runs. b124 and b115 save the camera and bob it (b124 frames 0x46-0x77 by
+`8 - 8 (f - 0x46) / 50`, b115 frames 0x64-0x86 with `/ 35`); b126 has no camera shake. The effect ends when the motes and one of the two impact
+groups are over. Original slip: b115's first streak tests the second streak's stage before counting (`on[1] < 13` then `on[0]++`); both start on
+the same frame, so nothing changes.
+
+**The scr80 beam (b028, b027; `include/effect/lib/fxscr80.h`).** The b032 family's screen-space beam (`FxScrMeshTop`) with 80 bands instead of
+64, a sixth texture where b032 keeps its sort depth (every part draws with sort key 0 between two `fn_800A0848(3, ...)` calls instead), a mesh
+band (`fx_mb_draw_r2`), the screen copy and sparks in place of the grid and the second swarm, and a point light at the trail head. Original
+slip: the step sets the light's phase to 1 once the stage reaches 4 and at once to 2 while the stage is below 0xFFFF (meant: from 0xFFFF on),
+so the light only ever "fades" from level 0 and stays dark. b027 adds a second part (`FxS80BWork`, right after the beam's area): a column of 16
+rings of ten atlas sprites with glints that rises from attachment point 0x34 to 0x36 of the first target (ring i starts once the column passed
+i/16 of the way), plus 12 x 20 timers of a ring that nothing places or draws; b027 also sets debug variable 11 to 2 every frame
+(`fn_8009E1C4(2)`).
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
