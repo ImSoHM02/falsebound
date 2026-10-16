@@ -921,3 +921,6 @@ b007 fn_58_3D5C fx_b7_rings5_place b7/fx_b7_rings5_place.inc
 b007 fn_58_4074 fx_b7_rings5_draw b7/fx_b7_rings5_draw.inc
 b007 fn_58_45E8 fx_b7_pairs_place b7/fx_b7_pairs_place.inc
 b007 fn_58_48E0 fx_b7_pairs_draw b7/fx_b7_pairs_draw.inc
+b007 fn_58_450 fx_b7_part_init b7/fx_b7_part_init.inc
+b007 _epilog _epilog b7/epilog_light34_dbg.inc
+b010 fn_61_3E8 fx_b7_part_init_p1 b7/fx_b7_part_init_p1.inc

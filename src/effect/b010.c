@@ -10,7 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3E8 fn_61_3E8 (size 0x21C) */
+#include "effect/lib/b7/fx_b7_part_init_p1.inc" /* @text 0x3E8 */
 /* @text 0x604 fn_61_604 (size 0x314) */
 /* @text 0x918 fn_61_918 (size 0x500) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xE18 */

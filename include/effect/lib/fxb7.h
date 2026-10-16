@@ -185,4 +185,31 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 
+/* Part C as its start and the module see it: FxPartWork (src/effect/lib/part) with the words the swarm bodies do not read. */
+typedef struct FxB7PartInitWork {
+    /* 0x000 */ GameTexBuf* tex;
+    /* 0x004 */ Vec center;        /* the source */
+    /* 0x010 */ Vec joint1;        /* attachment point 1 of the first target */
+    /* 0x01C */ Vec joint0;        /* attachment point 0 */
+    /* 0x028 */ s32 prog[256];
+    /* 0x428 */ s16 laps[256];
+    /* 0x628 */ u8 pad628[0x1228 - 0x628];
+    /* 0x1228 */ s32 mode;
+    /* 0x122C */ s32 k122c;
+    /* 0x1230 */ s32 tick;
+    /* 0x1234 */ s32 k1234;
+    /* 0x1238 */ s32 base;
+    /* 0x123C */ s32 rate;
+    /* 0x1240 */ s32 spin;
+    /* 0x1244 */ s32 spin2;
+    /* 0x1248 */ f32 radius;
+    /* 0x124C */ f32 hgt;
+    /* 0x1250 */ f32 scale;
+    /* 0x1254 */ f32 k1254;
+    /* 0x1258 */ f32 k1258;
+    /* 0x125C */ u8 col[3];
+    /* 0x125F */ u8 amax;
+    /* 0x1260 */ u8 alpha[256];
+} FxB7PartInitWork;
+
 #endif /* EFFECT_LIB_FXB7_H */
