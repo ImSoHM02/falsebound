@@ -1064,6 +1064,16 @@ lists the retail values (monster names are message `0xB7 + id`, skill names `0x5
 | z306 | - | Electro-Whip (50) |
 | z310 | - | Slifer's Orb (54), Soul of Obelisk (55), Eye of Ra (56) |
 
+The gods' attacks (decompiled 2026-10-17, `docs/effect-lib.md` run 26). The Winged Dragon of Ra (`z164` for monster 163, `z182` for 182; the first
+target mask is the source, as in `z064`) is one program in two copies that differ only in sizes and rates (`z182`'s funnel, orbits and rings are
+4-8 times larger): the path funnel of `z064` (`fx_fnp_update`'s body, its far end walking the second target mask's points from frame 0xA0) whose
+near end follows the source's attachment point 0, a second funnel part whose orbiting streams circle the source's attachment point 1
+(restarted with fresh textures at frame 0x94), and 256 sparks spiralling out of the source's attachment points 1..5 (spark *i* from point
+*i* mod 5). It ends at frame 0x118 at the latest. Slifer the Sky Dragon (`z163` for 162, `z181` for 181; `z181`'s disc offsets are ten times
+larger) draws, besides streams, strands and discs around every target point, a screen halo: four rectangles at the screen plane textured
+with the screen copy of the source monster's model (`fn_80097990` of the first monster of the first target mask, taken every frame),
+grown by the halo's progress, so the monster's picture seems to swell out of itself.
+
 
 ### 4.5 Missions and start units
 

@@ -2451,3 +2451,63 @@ every `include/effect/lib/*.h` for the work type.
   `fx_cyls16_draw`-like `fn_43_33C0` (0.80) with z069.
 * Polishing: the two update register rotations, the `extsh` puzzle of the textured row draws (shared with `fx_sphere13_draw`), the
   `.rodata` stand-ins of z261/z273 before either can link.
+
+## Findings of the twenty-sixth C run (2026-10-17, gods' family lane)
+
+Completed **z164 and z182** (The Winged Dragon of Ra) in C: 180 + 2 = 182 of 233 modules have C for every function (counted on this lane's
+base). **z163 and z181** (Slifer the Sky Dragon) have C for everything but their own three functions (`_unresolved`, the 0x924 start body
+`fn_35_708`/`fn_38_708` and the 0xD60 update `fn_35_18B4`/`fn_38_18B0`); **z034** (Kuriboh) got only the shared `fx_quad_screen_uvc`.
+`233 files OK`, `main.dol: OK`; `equiv_check` WARNs unchanged at 109 (0 in the five modules); `pcchk.py` clean for all five; `stconst.py` finds no
+differing constant store into a work area (only frame-slot positions). Fuzzy: no new function dropped except `fx_fnband_draw_r1` in z164/z182
+(80.110 -> 80.107: a pool displacement moved when the module's `.rodata` grew; the body was not touched). No stand-ins, no existing shared
+`.inc` changed, the automatic retargets (`run6/try_pairs.py`) all failed (overlaps in the work-type solver, size or WARN gate): every body was
+written by hand as a copy of its nearest sibling with the offsets and constants of the m2c diff (`build/run26/dd.py`).
+
+### Ra (z164, z182; `include/effect/lib/fxra.h`, `src/effect/lib/funnel/*_ra.inc`, `*_z164.inc`, `src/effect/lib/ra/`)
+* Layout: controller (`FxOrb64Ctl`) + path funnel (`FxFnPWork_z164`, 0x228) + second part (`FxFnUpd2Work_ra`, 0x14DC) + 256 sparks
+  (`FxRaSparkWork`). Entry function template `ra/ra_unresolved.inc` (identical in both modules).
+* Path funnel: `fx_fnp_update_z164` is `fx_fnp_update` with another callee set and order (helix instead of shells; helix, band, line, rings draw);
+  `fx_rings2_draw_z164` is `fx_rings2_draw` at the funnel offsets with a first-fan bias of 10; start `fx_fnp_init_ra`; collect
+  `fx_collect_targets_2_z164` (six start calls 0x23, 0x5F-0x63, no running clear). Exact (masked): update, rings draw, collect, `fx_fn_update2_ra`,
+  `fx_fnscreen_draw_ra`, `fx_ra_sparks_draw`, `fx_funnel_orbs40_ra`/`_orbs_ra`/`fx_swarm128f_draw_ra` (2 words), `fx_fnmodel8_mtx_ra` (2).
+* Second part: `fx_fn_update2_ra` (fixed rates instead of work fields; the scratch has a second origin at +0x10, so every scratch field of the b000
+  funnel sits 0xC later), `fx_fn_init2_ra`, `fx_funnel_orbs40_ra`, `fx_funnel_orbs_ra`, `fx_orbit64_place_ra` (streams centred on the second origin),
+  `fx_fnmodel8_mtx_ra`, `fx_swarm40_draw_ra`, `fx_swarm128f_draw_ra`, `fx_orbit64_draw_ra`, `fx_fnscreen_draw_ra`.
+* Sparks: `ra/fx_ra_sparks_init/_update/_place/_draw.inc` (the `fx_dpath_swarm_place` spiral and the `fx_orbs_draw_a` squares).
+* z182 differs only in constants: macros `RA_O40_*`, `RA_OB_*`, `RA_OP_K`, `RA_OD_W*`, `RA_FA_*`, `RA_FI_*`, `RA_FA_SAME_HELIX` defined in `z182.c`
+  (z164's values are the defaults in each `.inc`). Both modules register the same names for their own classes (one `.inc` per body).
+* Lever: the alphas of `fx_fnmodel8_mtx_ra` test a variable that holds a constant flag (`li r0,0; cmpwi r0,0`): written as
+  `on = 0; c = 0; if (on != 0) c = 0x80;` and `if (on == 0) a = 0; else a = 0x80;` (a ternary of constants compiles branchless).
+
+### Slifer (z163, z181) and z034 (`include/effect/lib/fxslf.h`, `src/effect/lib/slf/`, `prim/fx_quad_screen_uvc.inc`)
+* `fx_quad_screen_uvc` (z034, z163, z181; exact): `fx_quad_screen_uv` with a fifth point whose screen coordinates are returned and which is replaced
+  by its projection on the screen plane.
+* Screen halo (`fx_slf_halo_place`, `fx_slf_halo_draw`, state `FxSlfHalo` = the `fx_init_tex23` part): four rectangles on the screen plane
+  textured with the source monster's model copy.
+* Main part bodies (views `FxSlfStreamsWork`, `FxSlfStrandsWork`, `FxSlfOrbitWork`, `FxSlfDiscsWork`, `FxSlfRingsWork` and their scratches; the
+  scratch keeps per target and beam a direction and length at +0x18/+0xA8, and the matrices are `Mtx mtx[2][6]` at +0x84):
+  `fx_streams48_place_slf`, `fx_strands40_place_slf`, `fx_streams40_draw_slf`, `fx_orbit64e_place_slf`, `fx_orbit64e_draw_slf`,
+  `fx_discs10_place_slf` (`SLF_DISC_R`, z181 240), `fx_discs10_draw_slf`, `fx_rings2x2_draw_slf`. All draw once per target point
+  (`ctl->nb`; `FX_MOD(i, ctl->nb)` where the target index is a remainder).
+* Lever: two projected points kept as `Vec pv[2]` (array stores are not dropped) cleared the `stw` WARN of `fx_orbit64e_draw_slf`, with an `s16`
+  texture offset counter as in `fx_streams32_draw`.
+
+### Tools (`build/run26/` of this worktree)
+`dd.py AMOD AFN BMOD BFN` (diff of two m2cp drafts with declarations dropped: the main tool of this run), `movetype.py` (moves a typedef from an
+`.inc` into a header), `fixdoc.py`/`finddoc.py` (doc edits), `pairs_z164.txt`/`pairs_z163.txt` (the failed try_pairs inputs), copies of the
+run 24 tools with `build/run26/` paths (`reg.py`, `drafts.py`, `asm.py`, `fuzzy.py`, `pcchk19.py`), `start_report.json`.
+
+### Left for the next run
+* z163/z181: `_unresolved` (0x5A0; z276's `orb64_unresolved.inc` shape plus the halo block that calls `fx_slf_halo_place`/`_draw` and two
+  level ramps; z181 the same with its own callees), the start body `fn_35_708` (0x924, near nothing: 0.55 to `fx_beam_init_p1`) and the update
+  `fn_35_18B4` (0xD60, frame 0x62C0: per target the two beam matrices as in `fx_beam_mtx`, then the 14 place/draw calls in the order of the
+  m2c draft, the light, and the progress of the streams, strands, orbits, discs and rings; 0.84 to `fx_streams_update` but structurally new).
+  m2c drafts: `build/run26/m2c/z163_*.c`.
+* z034: 11 functions (the chain family `fx_chain8_step`/`_init_p1` near 0.80-0.88, `fn_12_2D98` 0.98 to `fx_pairs128_draw`, `fn_12_337C` 0.95
+  to `fx_orbs3_draw_r3`, `fn_12_21BC` 0.96 to `fx_chain_place_r4`, `fn_12_2B04` 0.95 to `fx_pairs128_place_r2`, and three without siblings).
+* `.rodata` stand-ins for z164/z182 before they can link (not checked).
+
+### Leads for polishing
+* `fx_fnp_init_ra` in z182: the target keeps a test with two equal branches around `f104/f108` and `f10C/f110` (a `cmpw` of two registers).
+* `fx_orbit64_place_ra` 76 words, `fx_swarm40_draw_ra` 26: registers only, like their b000/b002 siblings.
+* `fx_slf_halo_place`: the target negates the two half sizes once (`fneg` of loaded constants) where ours loads negated literals (2 words short).
