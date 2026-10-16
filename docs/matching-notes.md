@@ -2,6 +2,8 @@
 
 Rules and techniques for matching work, by topic. Evidence and per-unit detail are in `docs/matching-log.md` (verbatim write-ups; "log: X" names the section for unit X, "log: library" the SDK/HSD-phase sections at its top). Flags per file are summarised at the top of `docs/compiler-id.md`; the fakematch list is in `docs/hard-functions.md`. Where this digest and an old log section disagree, this digest wins.
 
+Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest that indexes `docs/effect-lib.md`.
+
 ## 1. The gate and what to trust
 
 - A unit is matched only when it is `Matching` in `configure.py` and `ninja` itself prints `build/GYFEA4/main.dol: OK` (`rm -f build/GYFEA4/ok` first; never trust a `sha1sum` of a possibly stale DOL). `check_all.py` doesn't compare `.bss`/`.sbss`, so a "FULL" unit can still break the SHA.
