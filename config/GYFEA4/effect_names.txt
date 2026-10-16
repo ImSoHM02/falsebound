@@ -931,3 +931,9 @@ b019 fn_69_4850 fx_b19_swarm_place b19/fx_b19_swarm_place.inc
 b019 fn_69_39AC fx_b19_rings_draw b19/fx_b19_rings_draw.inc
 b019 fn_69_307C fx_b19_orbit_place b19/fx_b19_orbit_place.inc
 b019 fn_69_263C fx_b19_grid_place b19/fx_b19_grid_place.inc
+b019 fn_69_3F8 fx_b19_init b19/fx_b19_init.inc
+z010 fn_9_5BC fx_b19_init_p1 b19/fx_b19_init_p1.inc
+b019 fn_69_E08 fx_b19_step b19/fx_b19_step.inc
+b019 fn_69_1A6C fx_b19_clock_place b19/fx_b19_clock_place.inc
+b019 fn_69_1F24 fx_b19_hands_draw b19/fx_b19_hands_draw.inc
+b019 fn_69_2910 fx_b19_grid_draw b19/fx_b19_grid_draw.inc

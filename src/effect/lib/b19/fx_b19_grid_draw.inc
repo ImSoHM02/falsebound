@@ -1,0 +1,162 @@
+/*
+ * Draws the grid of the b019 family (b019, z010) placed by fx_b19_grid_place: 12 x 12 textured cells round the centre
+ * (moved to view space), each a quad of the grid colour with the grid alpha and a 1/6-wide window of the texture
+ * (u from 1 + 2 * row / 12, v from 2 * column / 12). While the wave runs the corners are the placed points; otherwise
+ * each cell is a flat cell-size square at its point. Once the clock breaks up (mode 2) each corner also wobbles on an
+ * ellipse of half the cell size by its own running seed. Two two-vertex prims are set up and never drawn.
+ */
+static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
+{
+    FxRect1C r1;
+    FxRect1C r2;
+    FxQuad1C q;
+    Vec p[4];
+    Vec off[4];
+    FxPrim1 dead;
+    f32 depth[2];
+    GfxOT* ot;
+    GameTexBuf* tex;
+    s32 spin;
+    f32 hx;
+    f32 hy;
+    f32 u;
+    f32 v;
+    s32 seed;
+    s32 i;
+    s32 j;
+    s32 a0;
+    s32 a1;
+    s32 a2;
+    s32 a3;
+    Vec* row;
+
+    ot = fn_800A1998();
+    spin = w->spin2;
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    hx = 0.5f * w->cell.x;
+    hy = 0.5f * w->cell.y;
+    seed = 0x8532;
+    fn_8009FAD4(&dead.hdr, 1);
+    r1.hdr.flags = 0x807;
+    r1.hdr.tag = 0x48;
+    r1.hdr.count_m1 = 1;
+    r1.hdr.tex_layers = 0;
+    r1.hdr.vtx_prog = 0x9D9DB;
+    r1.hdr.next = NULL;
+    fn_8009FAD4(&r1.hdr, 1);
+    r2.hdr.flags = 0x807;
+    r2.hdr.tag = 0x48;
+    r2.hdr.count_m1 = 1;
+    r2.hdr.tex_layers = 0;
+    r2.hdr.vtx_prog = 0x9D9DB;
+    r2.hdr.next = NULL;
+    fn_8009FAD4(&r2.hdr, 1);
+    q.hdr.flags = 0x806;
+    q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    tex = w->tex[3];
+    fn_8009F914(&q.hdr, tex, 0);
+    fn_8009F7DC(&q.hdr, tex, 0, 2, 2, 1, 1);
+    q.v[0].uv.u = 0.0f;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = 1.0f;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = 1.0f;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = 0.0f;
+    q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.hdr, 1);
+    tex = w->tex[3];
+    fn_8009F914(&r1.hdr, tex, 0);
+    fn_8009F7DC(&r1.hdr, tex, 0, 2, 2, 1, 1);
+    r1.v[0].uv.u = 1.0f;
+    r1.v[0].uv.v = 0.0f;
+    r1.v[1].uv.u = 3.0f;
+    r1.v[1].uv.v = 2.0f;
+    fn_8009FA6C(&r1.hdr, 0);
+    tex = w->tex[3];
+    fn_8009F914(&r2.hdr, tex, 0);
+    fn_8009F7DC(&r2.hdr, tex, 0, 2, 2, 1, 1);
+    r2.v[0].uv.u = 1.0f;
+    r2.v[0].uv.v = 0.0f;
+    r2.v[1].uv.u = 3.0f;
+    r2.v[1].uv.v = 2.0f;
+    fn_8009FA6C(&r2.hdr, 1);
+    fn_8009FB34(&q.hdr, 0x40000);
+    fn_8009FB34(&r1.hdr, 0x40000);
+    fn_8009FB34(&r2.hdr, 0x40000);
+    fn_800A2768(&w->org, host->view, &dead.pos, depth);
+    for (i = 0; i < 12; i++) {
+        row = s->pts[i];
+        for (j = 0; j < 12; j++) {
+            if (s->galpha != 0) {
+                u = 1.0f + 2.0f * (f32)i / 12.0f;
+                v = 2.0f * (f32)j / 12.0f;
+                q.color.r = w->gcol[0];
+                q.color.g = w->gcol[1];
+                q.color.b = w->gcol[2];
+                q.color.a = s->galpha;
+                q.v[0].uv.u = u;
+                q.v[0].uv.v = v;
+                q.v[1].uv.u = u + 0.16666667f;
+                q.v[1].uv.v = v;
+                q.v[2].uv.u = u + 0.16666667f;
+                q.v[2].uv.v = v + 0.16666667f;
+                q.v[3].uv.u = u;
+                q.v[3].uv.v = v + 0.16666667f;
+                if (w->wave != 0) {
+                    p[0] = row[j];
+                    p[1] = row[j + 13];
+                    p[2] = row[j + 14];
+                    p[3] = row[j + 1];
+                } else {
+                    p[0] = row[j];
+                    p[1] = row[j];
+                    p[2] = row[j];
+                    p[3] = row[j];
+                    p[1].x += w->cell.x;
+                    p[2].x += w->cell.x;
+                    p[2].y += w->cell.y;
+                    p[3].y += w->cell.y;
+                }
+                if (w->mode > 1) {
+                    a0 = spin * (seed % 6) + seed;
+                    off[0].x = hx * fn_800A99F4(a0);
+                    off[0].y = hy * fn_800A99F4(a0);
+                    off[0].z = hx * fn_800A99F4(a0 + 0x4000);
+                    a1 = spin * (seed % 5) + 0x4358 + seed;
+                    off[1].x = hx * fn_800A99F4(a1);
+                    off[1].y = hy * fn_800A99F4(a1);
+                    off[1].z = hx * fn_800A99F4(a1 + 0x4000);
+                    a2 = spin * (seed % 7) + 0x3314 + seed;
+                    off[2].x = hx * fn_800A99F4(a2);
+                    off[2].y = hy * fn_800A99F4(a2);
+                    off[2].z = hx * fn_800A99F4(a2 + 0x4000);
+                    a3 = spin * (seed % 4) + 0x7872 + seed;
+                    off[3].x = hx * fn_800A99F4(a3);
+                    off[3].y = hy * fn_800A99F4(a3);
+                    off[3].z = hx * fn_800A99F4(a3 + 0x4000);
+                    PSVECAdd(&off[0], &p[0], &p[0]);
+                    PSVECAdd(&off[1], &p[1], &p[1]);
+                    PSVECAdd(&off[2], &p[2], &p[2]);
+                    PSVECAdd(&off[3], &p[3], &p[3]);
+                }
+                PSVECAdd(&dead.pos, &p[0], &q.v[0].pos);
+                PSVECAdd(&dead.pos, &p[1], &q.v[1].pos);
+                PSVECAdd(&dead.pos, &p[2], &q.v[2].pos);
+                PSVECAdd(&dead.pos, &p[3], &q.v[3].pos);
+                fn_800A0BE4(&q.hdr, ot, 0);
+                seed += 0x9863;
+            }
+        }
+    }
+}
