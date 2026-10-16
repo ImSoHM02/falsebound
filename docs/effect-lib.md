@@ -2786,7 +2786,7 @@ hand from the m2c drafts and the nearest sibling (`build/run26/dd.py` diffs); no
 * `FxScr80Top` (0x3EA8) is `FxScrMeshTop` with `pb[80]`/`lapb[80]`, everything after them 0x80 further on, `tex[6]` (no sort depth) and the
   light position at the end; generated from fxmesh.h by `build/run29/mk_scr80.py` (member names keep the b032 family's numbers).
 * `fx_scr80_step` (97.8%): `fx_scrmesh_step` without the depth projection, other callees, the volley light (at the trail head) and the
-  light-phase slip of handbook 3.7. Scratch `FxScr80Scratch` 0x3FB0 (frame 0x51F0 like the target).
+  light-phase slip of handbook 3.7. Scratch `FxScr80Scratch` 0x50B0 (frame 0x51F0 like the target; the b032 family's 0x3FB0 left the frame 0x1100 short of the callee views).
 * Copies: `fx_scr80_orbit_draw` (`fx_orbit64b_draw`, 80 x 8, sort key 0, `s16` uv counter; 88.5%), `fx_scr80_helix_draw` (key 0; 91.1%),
   `fx_scr80_swarm_place` (`fx_swarm128b_place` +0x80, flagged sparks double the wobble base; 99.6%). Inits: `scr80_init.inc` template from
   `fx_scrmesh_init_p3` with `fx_scr80_init` (b028) and `fx_scr80_init_p1` (b027) (96.0%; `build/run29/mk_scr80_init.py`).

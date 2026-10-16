@@ -141,7 +141,7 @@ typedef struct FxScr80Top {
 typedef struct FxScr80Scratch {
     /* 0x0000 */ f32 len;
     /* 0x0004 */ Vec head;
-    /* 0x0010 */ u8 rest[0x3FB0 - 0x10];
+    /* 0x0010 */ u8 rest[0x50B0 - 0x10];
 } FxScr80Scratch;
 
 /*
