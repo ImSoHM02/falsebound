@@ -424,7 +424,11 @@ Details: [map.h](../include/game/map.h), [game-structs.md](game-structs.md) 4.4,
 script mode, call stack depth `sp`, wait counter, 16 flag bytes). The story hub (`fn_8002E738`) runs it first and knows only 12, 13, 14, 22, 25,
 27, 28, 30, 31, 35, 36, 37, 38, 40, 43, 64 and the end-of-section record; any other opcode makes it yield forever. On the hub's first entry
 for a mission it starts at command 0 in mode 0; later entries (flag 2 of `GameData.flags`) resume at the hub entry point in mode 2. The map
-scene (`fn_8002066C`) carries on from where the hub stopped, with all the opcodes, one command per frame until a command yields.
+scene (`fn_8002066C`) carries on from where the hub stopped, with all the opcodes. Each frame the map update calls it in a loop until a command
+yields (sets bit 0x400 of the state word, `fn_800A6D98`): the waiting commands (12-14, 22-26, 30-35, 39-42, 45, the end-of-section record and
+any unknown opcode) can yield; markers, 15-21, 27-29, 36, 43, 44, 46, 47, the conditions 48-63 (and the calls they make), 64 and 65 never do.
+So a jump or call to its own command, or any loop without a yielding command, freezes the game inside one frame (seen in a test: a raw
+16-byte insert in `y01` shifted the set-up part's closing `goto` so that it pointed at itself, and the game stopped at the end of the briefing).
 
 A command is 16 bytes: `kind`, `op`, 14 argument bytes. Kind 0 is a command, kind 0x4C a **marker** (a block header: the halfword at +2 becomes the
 script mode while the mode is below 4; the map's main loop sits behind the marker of mode 4, the blocks it calls carry markers of mode 5 and up),
@@ -436,7 +440,11 @@ loop of conditions that each call a block, and the blocks (each ends with a retu
 through, 0xFFFF = return, anything else a **call**: the address after the condition is pushed on a four-entry stack (`HubScript.stack`; a fifth call
 writes into flag bytes 0 and 1) and the target runs until opcode 30 pops it (31 drops the whole stack and returns to the first call site). Targets are
 byte offsets in the file (`fn_8002B7C8`: `(offset - 0x130) / 16`). Unused records are all zero and make the interpreter yield forever (it does nothing
-for opcode 0), so every block must end in a return, a jump or a skip. The scripts are plain data, the bytes of a command that no opcode reads are
+for opcode 0), so every block must end in a return, a jump or a skip. Because a marker sets the mode only while it is below 4, a block
+headed by a marker of mode 5 or more that the set-up part (mode 3) calls leaves the mode at that value for the rest of the mission: the
+mode 4 marker no longer resets it, and the main loop's skip (a jump back only in mode 4) runs on into the command after it (seen in a test).
+Inserting commands anywhere is otherwise safe when every target is recomputed: a 0x4130-byte file with 11 new commands in the middle of
+`y01` (one in the set-up part, a 10-command block between the main loop and its blocks) played mission 1 to its win unchanged. The scripts are plain data, the bytes of a command that no opcode reads are
 whatever the authoring tool had in memory (ASCII fragments of its own file names, float bit patterns): they are not zero, and not meaningful.
 Some unread bytes are regular in all 56 files: byte +1 of every marker is 0x6B (819 markers, so a marker starts with the bytes `4C 6B`, the
 same pair as the save checksum constant 0x4C6B of 3.10), a skip record starts with five 0xFF bytes (284 records), the last byte of nodes 0-6
