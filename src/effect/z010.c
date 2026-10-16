@@ -17,10 +17,10 @@
 /* @text 0x20DC fn_9_20DC (size 0x718) */
 /* @text 0x27F4 fn_9_27F4 (size 0x2D4) */
 /* @text 0x2AC8 fn_9_2AC8 (size 0x76C) */
-/* @text 0x3234 fn_9_3234 (size 0x3EC) */
+#include "effect/lib/b19/fx_b19_orbit_place.inc" /* @text 0x3234 */
 #include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3620 */
 #include "effect/lib/ring/fx_rings2x2b_place.inc" /* @text 0x39A4 */
-/* @text 0x3B64 fn_9_3B64 (size 0x46C) */
+#include "effect/lib/b19/fx_b19_rings_draw.inc" /* @text 0x3B64 */
 #include "effect/lib/orb/fx_helix64b_place_r1.inc" /* @text 0x3FD0 */
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x4224 */
 #include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4538 */
