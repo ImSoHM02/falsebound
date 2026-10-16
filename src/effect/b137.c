@@ -21,7 +21,7 @@
 #include "effect/lib/b7/fx_b7_disc_draw_b137.inc" /* @text 0x2EE4 */
 #include "effect/lib/wave/fx_wave_fields_b137.inc" /* @text 0x32F4 */
 #include "effect/lib/wave/fx_wave_fields_draw_r1.inc" /* @text 0x35EC */
-/* @text 0x3920 fn_138_3920 (size 0x2F0) */
+#include "effect/lib/wave/fx_wave_helices_b137.inc" /* @text 0x3920 */
 #include "effect/lib/rite/fx_rite_w_draw_b137.inc" /* @text 0x3C10 */
 /* Work area of the wave table in this module (fields at this module's offsets; see wave/fx_wave_table_v.inc). */
 typedef struct FxWaveTblWork {
