@@ -7,6 +7,7 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb7.h>
+#include <effect/lib/fxslf.h>
 #include <effect/lib/fxwb137.h>
 
 #include "effect/lib/pool_prefix.inc"
@@ -71,7 +72,7 @@ s32 _unresolved(void* arg, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxWaveCtl* ctl = (FxWaveCtl*)arg;
+    FxSlfCtl* ctl = (FxSlfCtl*)arg;
     FxWaveWork_b137* wv = (FxWaveWork_b137*)(ctl + 1);
     FxArcWork* ar = (FxArcWork*)(wv + 1);
     Vec dir;
@@ -80,8 +81,8 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fx_wave_init_b137(ctl, cmd, wv);
-        fx_arc_init_b137(ctl, cmd, ar);
+        fx_wave_init_b137((FxWaveCtl*)ctl, cmd, wv);
+        fx_arc_init_b137((FxWaveCtl*)ctl, cmd, ar);
         ctl->done = 0;
         ctl->frame = 0;
         ctl->t = 0;
@@ -103,8 +104,8 @@ s32 _unresolved(void* arg, s32 cmd)
     fn_800ACE40(t1, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
-        ctl->mid0 = ctl->src;
-        ctl->dst = ctl->p2;
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
         ctl->dir0 = ctl->dir;
     }
     dir = ctl->dir;
@@ -112,10 +113,10 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && ar->stage < 0x10000) {
-        fx_arc_step(ctl, cmd, ar);
+        fx_arc_step((FxWaveCtl*)ctl, cmd, ar);
     }
     if (ctl->frame >= 0x19 && wv->stage < 0x10000) {
-        fx_wave_update_b137(ctl, cmd, wv);
+        fx_wave_update_b137((FxWaveCtl*)ctl, cmd, wv);
     }
     if (ctl->frame >= 0x78 && ar->stage < 0xFFFF) {
         ar->stage = 0xFFFF;
