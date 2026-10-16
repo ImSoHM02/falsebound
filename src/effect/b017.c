@@ -10,6 +10,23 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x448 fn_67_448 (size 0x1FC) */
+
+#define FXTI_NAME fn_67_448
+#define FXTI_SPREAD 0x4B00
+#define FXTI_BASE 0x400
+#define FXTI_SPEED 0x14
+#define FXTI_RADIUS 32.0f
+#define FXTI_WIDTH 0.8f
+#define FXTI_K32C 0.3f
+#define FXTI_STEP 0xB00
+#define FXTI_COL_A0 0xFF
+#define FXTI_COL_A1 0x80
+#define FXTI_COL_A2 0x40
+#define FXTI_COL_B0 0x80
+#define FXTI_COL_B1 0x20
+#define FXTI_COL_B2 0x10
+#include "effect/lib/trail/fx_trail_init.inc"
+
 /* @text 0x644 fn_67_644 (size 0x324) */
 /* @text 0x968 fn_67_968 (size 0x234) */
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xB9C */
@@ -22,7 +39,7 @@
 /* @text 0x283C fn_67_283C (size 0x230) */
 #include "effect/lib/rite/fx_rite_w_draw_r1.inc" /* @text 0x2A6C */
 #include "effect/lib/ring/fx_halo33_place_r1.inc" /* @text 0x2DD0 */
-/* @text 0x2F94 fn_67_2F94 (size 0x304) */
+#include "effect/lib/ring/fx_halo33_draw_n4.inc" /* @text 0x2F94 */
 /* @text 0x3298 fn_67_3298 (size 0x194) */
 #include "effect/lib/trail/fx_trails_place_r1.inc" /* @text 0x342C */
 /* @text 0x35E8 fn_67_35E8 (size 0x574) */

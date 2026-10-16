@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3B8 fn_92_3B8 (size 0x220) */
+#include "effect/lib/init/fx_motes256_init_p4.inc" /* @text 0x3B8 */
 /* @text 0x5D8 fn_92_5D8 (size 0x4E0) */
 /* @text 0xAB8 fn_92_AB8 (size 0x400) */
 /* @text 0xEB8 fn_92_EB8 (size 0x38C) */

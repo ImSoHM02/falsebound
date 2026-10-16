@@ -17,7 +17,7 @@
 /* @text 0x1DD8 fn_37_1DD8 (size 0x290) */
 /* @text 0x2068 fn_37_2068 (size 0x102C) */
 /* @text 0x3094 fn_37_3094 (size 0x2A8) */
-/* @text 0x333C fn_37_333C (size 0x5A8) */
+#include "effect/lib/scr/fx_scrgrid_draw_r3.inc" /* @text 0x333C */
 #include "effect/lib/orb/fx_model8_mtx_r7.inc" /* @text 0x38E4 */
 #include "effect/lib/orb/fx_model8_draw_r3.inc" /* @text 0x3C0C */
 /* @text 0x3F7C fn_37_3F7C (size 0x3CC) */

@@ -13,7 +13,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x7D4 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA34 */
 #include "effect/lib/ring/fx_chain_init.inc" /* @text 0xDB0 */
-/* @text 0x1808 fn_127_1808 (size 0x738) */
+#include "effect/lib/ring/fx_chain_step_b125.inc" /* @text 0x1808 */
 #include "effect/lib/ring/fx_chain_place.inc" /* @text 0x1F40 */
 #include "effect/lib/ring/fx_chain_draw.inc" /* @text 0x2200 */
 #include "effect/lib/ring/fx_pairs128_place.inc" /* @text 0x2848 */

@@ -1957,4 +1957,19 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count);
 
 static s32 fx_prisms_step(FxPrism* e, GfxOT* ot, s32 count);
 
+/* FxBurst cut to 2 bursts, 60 sprites and 3 rings (z175, fx_burst_step_z175). */
+typedef struct FxBurst2 {
+    /* 0x00 */ s32 mode;
+    /* 0x04 */ s32 target;
+    /* 0x08 */ f32 side;
+    /* 0x0C */ s32 trigger[2];
+    /* 0x14 */ u8 kind[2];
+    /* 0x16 */ u8 pad16[2];
+    /* 0x18 */ f32 off_x;
+    /* 0x1C */ f32 off_y;
+    /* 0x20 */ f32 off_z;
+    /* 0x24 */ FxSprite sprites[60];
+    /* 0x984 */ FxRing rings[3];
+} FxBurst2;
+
 #endif /* EFFECT_LIB_FXLIB_H */

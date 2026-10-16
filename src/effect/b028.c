@@ -15,7 +15,7 @@
 /* @text 0xBB4 fn_78_BB4 (size 0xA28) */
 /* @text 0x15DC fn_78_15DC (size 0xC3C) */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x2218 */
-/* @text 0x24F4 fn_78_24F4 (size 0x598) */
+#include "effect/lib/mb/fx_mb_draw_r2.inc" /* @text 0x24F4 */
 #include "effect/lib/orb/fx_model8_mtx_r3.inc" /* @text 0x2A8C */
 #include "effect/lib/funnel/fx_fnscreen_draw_r2.inc" /* @text 0x2DB4 */
 #include "effect/lib/part/fx_swarm128_place_r1.inc" /* @text 0x311C */

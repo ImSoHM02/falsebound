@@ -13,7 +13,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xC4C */
 /* @text 0xEAC fn_128_EAC (size 0xB24) */
 /* @text 0x19D0 fn_128_19D0 (size 0x284) */
-/* @text 0x1C54 fn_128_1C54 (size 0x554) */
+#include "effect/lib/volley/fx_volley_disc_draw_r2.inc" /* @text 0x1C54 */
 /* @text 0x21A8 fn_128_21A8 (size 0x244) */
 #include "effect/lib/ring/fx_pairs128_place_r2.inc" /* @text 0x23EC */
 #include "effect/lib/ring/fx_pairs128_draw_r7.inc" /* @text 0x2674 */

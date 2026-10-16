@@ -2689,3 +2689,74 @@ otherwise equivalent, see Leads). No stand-ins; no existing shared `.inc` change
 Copies of run 26's tools with `build/run28/` paths (`dd.py`, `asm.py`, `drafts.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, ...), `fsc.py` and
 `fuzzcmp.py` (link1), `stconst.py`, `stk.py` (fn_update), `divscan.py`, `mscore.py`, `wire_z034.py` (z034's markers to includes plus the
 name registrations), `start_report.json` (this lane's base), m2c drafts `m2c/z034_*.c`.
+
+## Sibling sweep (2026-10-17)
+
+Near copies of bodies that already have C, for 41 incomplete modules (list from the orchestrator's opcode scan
+`near_scan/pairs_20261017.tsv`). **42 functions got C** (`equiv_check` MISSING 556 -> 514), no module completed (the closest are
+b120, b159, b161 with 3-4 large functions and no sibling, then z088, b028, z269 with 5-6). Of them: 29 bodies by `retarget.py`
+(33 instances: b027/b028 and b115/b124/b126 share a class), 1 init by `patch_init.py` (`fx_motes256_init_p4`, b045), 4 trail inits through the
+`trail/fx_trail_init.inc` template (b152, z061, b017; b022 needs alpha 0x80: `fx_trail_init_b022.inc`), 2 free completions (z269
+`fn_43_3CF8` and z088 `fn_24_4BB8` joined the classes of `fx_flare_draw_n1` and `fx_fn_update2_r1` once their callees were renamed:
+class hashes include the callee names), and hand variants `fx_chain_step_b125` (calls b125's `fx_pairs128_draw_r6`), `fx_burst_step_z175`
+(new type `FxBurst2` at the end of `fxlib.h`), `fx_halo33_draw_n4` (b017: no upper progress test), plus hand edits of retarget output
+(`fx_scr9_place_r2` wobble radius 8.0, `fx_scrgrid_draw_r3` texture mode 8 and matrix `g[15]`). `233 files OK`, `main.dol: OK`; the 25
+linked modules unchanged. No stand-ins, no new pragmas.
+
+### Why the first passes failed, and what was fixed in the tools (copies in `build/sweep/` of this lane's worktree)
+The first two passes (`try_pairs.py` over the 1.000 and >= 0.95 rows, 92 attempts) gave 7 bodies. Causes and fixes:
+* **`m2cp.py`** resolved only `lbl_N_section4_*` pool symbols; some modules (b152, b177, z008, z175) name their pool `lbl_N_rodata_*`, so
+  the drafts had no float values. Both namings (and accesses relative to a later pool symbol) are resolved now.
+* **Field offsets from the asm.** `build/sweep/offmap.py MODA FNA MODB FNB` aligns the two *target* functions (registers masked) and
+  prints every changed displacement and immediate plus `OARGS`: `--o=A:B` for every load/store/addi displacement (unchanged ones pin a
+  field where it is; a number seen with two partners is left out) and `--i=A:B` for constants >= 0x10. `retarget.py` takes them: forced
+  offsets are placed even when a sibling orders its fields differently (b027's `mode` at +0x24E0), a field only reached through an element
+  (`shell_col[3]`) is placed from that element, `--i` overrides the draft-derived integer map. This alone turned most 1.000 rows from
+  wrong C into exact-size bodies (the m2c-line alignment had mapped scratch offsets and angle seeds to the wrong partners).
+* **`retarget.py` fixes:** an empty regenerated struct keeps the original type; comment-only lines and `#ifdef TARGET_PC` branches inside
+  a struct are skipped (the GameCube layout is mapped); local `Fx*View` typedefs are regenerated like `*Work`/`*Scratch`; types such as
+  `FxMbWork_r1` (family headers) are found in every `include/effect/lib/*.h`; a skipped type is reported instead of being dropped silently;
+  `--nodim` keeps every array dimension and `--dim=FIELD:a,b` sets one (the volley siblings have 2 or 4 shots of 64 sprites where b123 has
+  12 of 32; the shot count is a runtime field, so nothing in the code gives the dimension); `--at=FIELD:OFF` resolves a number that is a
+  field offset in two structs (z151's `src` at +0xCC while the scratch's `pts` stays at +0x18).
+* **`build/sweep/tp.py`** (driver, same line format as `try_pairs.py`): adds the `offmap` arguments, copies the anchor module's family
+  header includes into the target module, registers a draft with no mapping at all under the anchor's own `.inc` ("reuse"), retries once with
+  `--nodim`, re-splits the module after a rollback (a rollback restores `symbols.txt` but the split asm kept the failed attempt's names, and
+  the next m2c draft of that module came out empty), and refuses a pair whose target draft is empty.
+* **`near2.py`** ranks the anchors per missing class by a finer score (masked words that differ outside loads/stores x 10 + differing
+  displacements): the scan's best sibling was often a family member with other dimensions (`fx_mz_draw` for the full-density `fx_mb_draw`
+  siblings of z132/b027/b028, which differ only by a constant shift). `mk2.py` writes `tp.py` lines from it; `mkpairs.py` from the scan;
+  `variant.py` writes a variant `.inc` with plain/regex substitutions and an optional struct block.
+* **A gate blind spot:** `gate.py` masks every float load/store displacement as a pool access, and `equiv_check` does not compare float
+  field offsets either, so two accepted retargets had wrong float fields (`fx_wave_rings16_r1`: the copied point of each 0xCC-byte
+  record is at +0x78 in z061, not +0x34; `fx_scrband2_draw_r1`: z269's rings have 17 points, so the tables hold 34 entries and the
+  second loop reads `k + 18`/`k + 17`). Both fixed. `build/sweep/fcheck.py MODULE FUNC ...` aligns target and ours and lists differing
+  non-pool displacements; it also flags a different base register (z171's grid tables, z175's pools addressed per element, both checked by
+  hand and equivalent), so read its hits. **Run it on every retarget**; the batch drivers should get it as a fifth gate check.
+
+### Rows tried and rejected
+About 330 attempts over 155 rows (several anchors per row). Most rejections: "poor alignment" of `--near` rows (about 90: real code
+differences, which `retarget.py` cannot write; these need a hand edit like `fx_halo33_draw_n4`), "instruction mismatch"/"size differs"
+(dimension or count changes: z151's bursts 12 -> 16, z069/z121's ring counts 8 -> 16 and 10 -> 12/16 with the `/10` divisions, z094's
+pairs draw, the orbit64 draws), `equiv_check` WARNs (other constants), and the volley family's overlaps before `--dim`.
+
+### WARNs and fuzzy
+`equiv_check` WARN total 112 (start 109): the four new trail inits carry the documented trail-init WARN of the template (`0xfffd4000`
+built as `lis`/`addi`, see "Known WARNs", rite family trail inits); every other new body is OK or NOTE. Fuzzy against the start
+build: 7 rose, 2 dropped by pool displacements only (z132 `fx_orbit64c_place_r3` 88.328 -> 88.324, b152 `fx_trails_draw` 92.362 -> 92.359:
+new bodies add literals in front of theirs).
+
+### Left for the next run
+* **z151** (6 left): the step `fn_33_E30` (0xC04, larger than `fx_surge_step`), the init `fn_33_59C`, `fn_33_1CD8` (0.93 to b084's
+  `fn_99_1234`), the bursts place/draw (16 bursts where the surge family has 12: `offmap` gives the map; dimensions by `--dim`) and
+  `_unresolved`. Its work area is `FxSurgeWork` with the head re-laid (src at +0xCC, the rest +0x78).
+* **z269** `_unresolved` is `osb/osb_unresolved.inc` with other frames (0x19/0x50/0x64 -> 0x46/0x8C/0x96), the flare part at +0x614 and
+  its own update/init (`fn_43_FF0`, `fn_43_1734`, both still without C).
+* z069/z121 orb rings (8 -> 16 rings, 10 -> 12/16 with `/10` -> `/12`): hand variants with `--dim`; b105/b045 init near rows.
+* Near rows with one or two structural differences (like the halo draw): `offmap.py` lists the unaligned instructions; write the variant
+  with `retarget.py` plus the pins, then edit the condition by hand.
+
+### Leads for polishing
+* `fx_burst_step` (b039, b044, z175) is 11 words longer than the target in all three: the anchor addresses each pool entry through an
+  element pointer where the target uses the base with large displacements.
+* `fx_trail_init.inc` (the trail-init WARN in about 18 modules): the target builds the unrolled progress step `-0x2C000` with one `addis`.

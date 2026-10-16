@@ -15,13 +15,13 @@
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x944 */
 /* @text 0xCC0 fn_42_CC0 (size 0x68C) */
 /* @text 0x134C fn_42_134C (size 0xCB8) */
-/* @text 0x2004 fn_42_2004 (size 0x264) */
+#include "effect/lib/mb/fx_mb_place_r2.inc" /* @text 0x2004 */
 /* @text 0x2268 fn_42_2268 (size 0x56C) */
-/* @text 0x27D4 fn_42_27D4 (size 0x2DC) */
+#include "effect/lib/orb/fx_model8_mtx_r9.inc" /* @text 0x27D4 */
 /* @text 0x2AB0 fn_42_2AB0 (size 0x314) */
 /* @text 0x2DC4 fn_42_2DC4 (size 0x1E4) */
 /* @text 0x2FA8 fn_42_2FA8 (size 0x318) */
-/* @text 0x32C0 fn_42_32C0 (size 0x324) */
+#include "effect/lib/scr9/fx_scr9_place_r2.inc" /* @text 0x32C0 */
 /* @text 0x35E4 fn_42_35E4 (size 0x460) */
 /* @text 0x3A44 fn_42_3A44 (size 0x208) */
 #include "effect/lib/orb/fx_helix64b_draw_n1.inc" /* @text 0x3C4C */
