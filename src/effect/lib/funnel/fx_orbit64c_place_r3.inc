@@ -5,9 +5,8 @@
  * scaled by the progress, then overwritten by centre plus offset), the stream alpha fades over 4096.
  */
 typedef struct FxOrbit64cWork_fxorbit64cplacer3 {
-    /* 0x000 */ u8 pad0[0x38];
-    /* 0x038 */ s32 prog[16];
-    /* 0x078 */ u8 pad78[0x1C];
+    /* 0x000 */ u8 pad0[0x54];
+    /* 0x054 */ s32 prog[16];
     /* 0x094 */ s32 laps[16];
     /* 0x0D4 */ u8 padD4[0x4];
     /* 0x0D8 */ s32 rate;
