@@ -1381,6 +1381,12 @@ start function of b141 and b150 (`fx_dp1b_init*`) tests a third texture slot tha
 unless the slot is filled elsewhere); b150's grid step aims along the line between the first target's attachment points 1 and 2 and sends every
 restarting mote along that yaw.
 
+Effect quirks found by the sibling sweep (2026-10-17, reproduced in C): z175's explosion step is b039's `fx_burst_step` on a smaller pool (2
+bursts, 60 sprites, 3 rings) but its free-slot searches still scan 100 sprites and 9 rings (the inlined searches keep b039's limits; only the
+step calls got the new counts), so a search can run past the end of z175's pools into the rest of the work area; b017's halo draw is
+`fx_halo33_draw` without the upper progress test (drawn for any positive progress, not only below 0x4000); b022's trail start uses alpha 0x80
+for both trail colours where the other rite modules use 0xFF.
+
 ### 7.2 Odd but by design
 
 Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6). A battle can end
