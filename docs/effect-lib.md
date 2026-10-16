@@ -2256,3 +2256,63 @@ name no longer empties the file), `v_perm.py` (all permutations of a line block,
   completes b128 too (plus b128's init 548, step E0C, `_unresolved`).
 * b007/b010/b011 share 14 bodies (about 0x4300 bytes) plus 2-4 own each; b027/b028 share five; b019 shares eight with z010.
 * b031, b102/b107, the duet family b124/b115/b126 as in run 20's list.
+
+## Findings of the twenty-fourth C run (2026-10-17, z-modules)
+
+Completed **z261 (support aura) and z273 (healing aura)** in C: 178 of 233 modules have C for every function (+2). Both are the only
+modules started with a non-zero `fx_arg`; the argument is only a colour choice (handbook 4.4). `233 files OK`, `main.dol: OK`; fuzzy:
+2 rose (2 to 100%), 0 dropped against the start build; `equiv_check` WARNs unchanged at 109 (z261 0 WARN, z273 0 WARN and one soft NOTE
+in `fx_heal_wall_draw`: "s constant missing in ours 255", no 255 in the target's code, not explained); `pcchk.py z261 z273` clean;
+`stconst.py` finds no differing constant store in the two inits. No stand-ins; no existing shared `.inc` changed. Neither module can
+link yet: both `.rodata` are short (z261 0x8C against 0xB0, z273 0x80 against 0xA8), the usual stripped library start states.
+
+### The aura family (`include/effect/lib/fxsup.h`, `fxheal.h`, `src/effect/lib/sup/`, `dual256/fx_dual256_init_z261.inc`)
+* New files: `fxsup.h` (`FxSupCtl` = the controller with both target masks and the transform, 0x30C; `FxSupWork` 0x280,
+  `FxSupScratch` 0x2028), `fxheal.h` (`FxHealWork` 0x288, `FxHealScratch` 0xF70), both included only by their module's `.c`;
+  `sup/fx_sup_{init,update,disc_place,disc_draw,rings_place,rings_draw,dome_place,dome_draw,motes_place,motes_draw}.inc`,
+  `sup/fx_heal_{init,update,disc_place,disc_draw,wall_place,wall_draw,motes_place,motes_draw,streaks_place,streaks_draw}.inc`,
+  the entry template `sup/sup_unresolved.inc` (`SUP_WORK`, `SUP_INIT`, `SUP_UPDATE`, `SUP_CLOUD_INIT`, `SUP_CLOSE`, `SUP_T_END`; exact in
+  both modules) and `dual256/fx_dual256_init_z261.inc` (the cloud start shared by both modules: `patch_init.py` from `fx_dual256_init`
+  plus the two texture ids by hand; exact).
+* Masked scores (registers kept): exact `fx_sup_init`, `_disc_place`, `_disc_draw`, `_rings_place`, `_rings_draw`, `fx_heal_init`,
+  `_disc_place`, `_disc_draw`, `_wall_place`, `_streaks_place`, both `_unresolved`, `fx_dual256_init_z261`. Register-only: both updates
+  (103/123 words: ctl, w and the loop counter take r26/r27/r28 in another order; declaration, arg-copy and loop-variable variants did not
+  move it), `fx_sup_dome_place` 12, `fx_sup_motes_place` 24, `fx_sup_motes_draw` 17, `fx_heal_motes_place` 5, `fx_heal_motes_draw` 28,
+  `fx_heal_streaks_draw` 36. Structural: `fx_sup_dome_draw` (114) and `fx_heal_wall_draw` (92) are two words short like the existing
+  `fx_sphere13_draw` (126, z257/z299): the target sign-extends the two s16 texture steps (`extsh` of `du`/`dv` hoisted before the loops) and
+  reloads `w->tw` inside the loop; `s32` locals with `(s16)` casts, `s16` sums and other types did not produce it.
+* **Lever: write the matrix block out instead of using `fx_beam_mtx` inside a loop.** In a per-target loop the inlined helper's
+  addresses (`&ctl->base`, `&ctl->scale`, `&ctl->pos`, `ctl->view`, `ctl->full`) were hoisted into five callee-saved registers; with the
+  same statements written in the loop body MWCC recomputes them as the target does (274 -> 0 masked words in `fx_sup_update`), and the Mtx
+  locals then sort by the size-class rule as `m4, m3, m1, m2` (declaration order). The same probably holds for `fx_mz_update` (z270, 189
+  words), which calls `fx_beam_mtx` in its target loop.
+* Other levers: a counter for the ring offset (`for (j = 0, n = -2; ...; j++, n++)` and `(f32)n`) instead of `(f32)(j - 2)` (62 -> 0 after
+  a declaration climb); `y = 0.0f` hoisted into a float local for the ring points; one variable reused for the clamped row angle and the
+  inner loop counter (`fx_sup_dome_place`); the colour expressions with `s->da[k]` written at every use instead of `u8 a0 = s->da[0]`
+  locals (6 -> 0 in both band draws); an if/else-if chain, not a `switch`, for the four band colourings; the 60-entry progress table
+  `(i * -0x4000) / 60` with an `int` counter; the reads of the texture steps after `ot = fn_800A1998()`; `vv += w->dv` (not the local);
+  `s->ma[i] /= 2` (the target's signed-division sequence on a `u8`); `s->msz[i] *= 1.5f`; the quadratic angle sequences of the sparkles are
+  user counters whose steps grow every sparkle (`t += d; d += K`), with the step increments in the `for` header.
+* Original quirks (handbook 4.4, 3.7): z261's sparkle cell test asks for argument 1 twice (argument 2 gets the violet cell); z261's blend
+  mode and sparkle colour tests have identical branches; z273's streak placement has two identical branches; both modules start a double
+  256 cloud that nothing runs.
+
+### Tools (`build/run24/` of this worktree)
+`drafts.py MODULE [FUNC...]` (m2cp drafts of every function without C into `build/run24/m2c/`), `sim.py MODA MODB` (similarity matrix of
+the functions without C of two modules), `asm.py MODULE FUNC [FROM TO]` (target asm with function-relative offsets), `modtpl.py MODULE
+HEADER TEMPLATE NAME=VALUE...` (adds the family header include and the `_unresolved` template block to a module), `sw2if.py FILE`
+(turns a `switch (j)` with case 0/1/2/default into an if/else-if chain; fix the indentation after), `lf.py` (LF line endings for every
+changed file), `fixpaths.py`, the run 21/22 tools with `build/run24/` paths, variant files `v_*.py`. `patch_init.py` now also searches
+every `include/effect/lib/*.h` for the work type.
+
+### Left for the next run
+* **z069 and z121** (vortex siblings; `_unresolved` 0.99 alike, update 0.78, init 0.40). Clean retargets (dry run "unaligned 1"):
+  `fx_orbrings16_place` -> z069 `fn_21_3AF8` and z121 `fn_29_2AA4` (and `fn_29_3C9C` with an array-overlap warning: other ring counts),
+  `fx_orbrings10_place` -> z069 `fn_21_28EC` (overlap warning), `fx_orbs100_draw_r2` -> z121 `fn_29_2D70` (unaligned 6),
+  `fx_cyls16_draw` -> z121 `fn_29_3360` (5), z069 `fn_21_31C4` (9); `fx_pairs160_draw` -> z121 `fn_29_37C4` (27) and z069 `fn_21_35F8`
+  (47) are near rewrites. Hand-written: the updates (0x9E4 / 0x92C), inits, z069 `fn_21_2284` (0x668), `fn_21_4484` (0x48C), `fn_21_410C`
+  (0x378), `fn_21_1DF4` / z121 `fn_29_1DCC` (0x490 / 0x480, 0.73 alike), z121 `fn_29_224C` (0x858).
+* z151 (surge-body retargets), z061 (wave family), z298, z088, z009, z008, z271, z175, z168 as in the brief; z269 shares only the
+  `fx_cyls16_draw`-like `fn_43_33C0` (0.80) with z069.
+* Polishing: the two update register rotations, the `extsh` puzzle of the textured row draws (shared with `fx_sphere13_draw`), the
+  `.rodata` stand-ins of z261/z273 before either can link.
