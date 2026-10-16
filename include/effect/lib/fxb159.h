@@ -31,6 +31,21 @@ typedef struct FxStripB {
     /* 0x28 */ Vec rot;
 } FxStripB; /* size 0x34 */
 
+/* Pool entry of the bridges (0x2C bytes), see src/effect/lib/strip/fx_b159_bridges_step.inc. */
+typedef struct FxB159Bridge {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags; /* 0x40: no fade, 0x80: priority 1 */
+    /* 0x04 */ u8 pad4[4];
+    /* 0x08 */ f32 size;      /* half size of the square at each end */
+    /* 0x0C */ GXColor color_b; /* edge vertices */
+    /* 0x10 */ GXColor color_a; /* middle vertices */
+    /* 0x14 */ Vec a;
+    /* 0x20 */ Vec b;
+} FxB159Bridge; /* size 0x2C */
+
 static s32 fx_strips_step_b159(FxStripB* strip, GfxOT* ot, s32 count);
+static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count);
 
 #endif /* EFFECT_LIB_FXB159_H */

@@ -19,7 +19,7 @@
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x475C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4CD4 */
 #include "effect/lib/strip/fx_strips_step_b159.inc" /* @text 0x52F0 */
-/* @text 0x58F8 fn_228_58F8 (size 0x564) */
+#include "effect/lib/strip/fx_b159_bridges_step.inc" /* @text 0x58F8 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x5E5C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
