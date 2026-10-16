@@ -23,7 +23,7 @@
 #include "effect/lib/funnel/fx_fnband_draw_n4.inc" /* @text 0x353C */
 #include "effect/lib/funnel/fx_funnel_line_r3.inc" /* @text 0x3ACC */
 #include "effect/lib/funnel/fx_fnline_draw_n5.inc" /* @text 0x3D24 */
-/* @text 0x4070 fn_24_4070 (size 0x230) */
+#include "effect/lib/ring/fx_shells2_place_r3.inc" /* @text 0x4070 */
 #include "effect/lib/funnel/fx_fnhelix_draw_n3.inc" /* @text 0x42A0 */
 #include "effect/lib/funnel/fx_funnel_lattice_r4.inc" /* @text 0x466C */
 #include "effect/lib/funnel/fx_lattice5_draw_r4.inc" /* @text 0x488C */
