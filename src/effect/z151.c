@@ -15,7 +15,7 @@
 /* @text 0xE30 fn_33_E30 (size 0xC04) */
 /* @text 0x1A34 fn_33_1A34 (size 0x2A4) */
 /* @text 0x1CD8 fn_33_1CD8 (size 0x30C) */
-/* @text 0x1FE4 fn_33_1FE4 (size 0xC8) */
+#include "effect/lib/misc/fx_streak1_place_r1.inc" /* @text 0x1FE4 */
 /* @text 0x20AC fn_33_20AC (size 0x400) */
 /* @text 0x24AC fn_33_24AC (size 0x570) */
 /* @text 0x2A1C fn_33_2A1C (size 0x7E4) */
