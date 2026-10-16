@@ -1,0 +1,83 @@
+/*
+ * Draws the four screen halo rings (z163, z181): takes the first monster of the target mask, uses its model texture
+ * (the screen copy of the model, texture mode 4) and draws each ring as two quads between the grown rectangle and the
+ * projected source point; the texture coordinates come from the screen-sized rectangle (fx_quad_screen_uvc), the
+ * corner at the source point takes the source's own screen coordinates. Colour: the halo colour with the ring alpha.
+ */
+static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch* s)
+{
+    FxQuadT q;
+    FxPrim1 dead; /* the projected source goes into its vertex */
+    Vec pts[4];
+    Vec c;
+    GfxUV keep;
+    f32 depth;
+    f32 cu;
+    f32 cv;
+    s32 i;
+    GfxOT* ot;
+
+    ot = fn_800A1998();
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    fn_8009FAD4(&dead.hdr, 1);
+    q.q.hdr.flags = 0x886;
+    q.q.hdr.count_m1 = 3;
+    q.q.hdr.tag = 0x78;
+    q.q.hdr.tex_layers = 0;
+    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.next = NULL;
+    fn_8009FAD4(&q.q.hdr, 1);
+    fn_8009FB34(&q.q.hdr, 0x40000);
+    fn_800AE5FC(w->side);
+    fn_800AE47C(&w->mask, &w->side, &w->mon);
+    w->model = fn_800AE52C(w->side, w->mon);
+    w->tex = (GameTexBuf*)fn_80097990(w->model, 0);
+    fn_8009784C();
+    fx_quad_texture(&q.q, w->tex, 4, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    for (i = 0; i < 4; i++) {
+        q.q.v[0].color.r = w->color.r;
+        q.q.v[0].color.g = w->color.g;
+        q.q.v[0].color.b = w->color.b;
+        q.q.v[0].color.a = s->alpha[i];
+        q.q.v[1].color.r = w->color.r;
+        q.q.v[1].color.g = w->color.g;
+        q.q.v[1].color.b = w->color.b;
+        q.q.v[1].color.a = s->alpha[i];
+        q.q.v[2].color.r = w->color.r;
+        q.q.v[2].color.g = w->color.g;
+        q.q.v[2].color.b = w->color.b;
+        q.q.v[2].color.a = s->alpha[i];
+        q.q.v[3].color.r = w->color.r;
+        q.q.v[3].color.g = w->color.g;
+        q.q.v[3].color.b = w->color.b;
+        q.q.v[3].color.a = s->alpha[i];
+        pts[0] = s->screen[i][0];
+        pts[1] = s->screen[i][1];
+        pts[2] = s->screen[i][2];
+        pts[3] = s->screen[i][3];
+        fn_800A2768(&s->src, host->view, &dead.pos, &depth);
+        c = dead.pos;
+        fx_quad_screen_uvc(&q.q, pts, &c, &cu, &cv, 1.0f);
+        keep = q.q.v[2].uv;
+        q.q.v[2].uv.u = cu;
+        q.q.v[2].uv.v = cv;
+        q.q.v[0].pos = s->grown[i][0];
+        q.q.v[1].pos = s->grown[i][1];
+        q.q.v[2].pos = c;
+        q.q.v[3].pos = s->grown[i][3];
+        fn_800A0BE4(&q.q.hdr, ot, -1);
+        q.q.v[2].uv = keep;
+        q.q.v[0].uv.u = cu;
+        q.q.v[0].uv.v = cv;
+        q.q.v[0].pos = c;
+        q.q.v[1].pos = s->grown[i][1];
+        q.q.v[2].pos = s->grown[i][2];
+        q.q.v[3].pos = s->grown[i][3];
+        fn_800A0BE4(&q.q.hdr, ot, -1);
+    }
+}

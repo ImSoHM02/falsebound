@@ -931,3 +931,16 @@ z164 fn_36_63C fx_fn_init2_ra funnel/fx_fn_init2_ra.inc
 z164 fn_36_C5C fx_fnp_init_ra funnel/fx_fnp_init_ra.inc
 z182 fn_39_63C fx_fn_init2_ra funnel/fx_fn_init2_ra.inc
 z182 fn_39_C5C fx_fnp_init_ra funnel/fx_fnp_init_ra.inc
+z163 fn_35_14E0 fx_quad_screen_uvc prim/fx_quad_screen_uvc.inc
+z163 fn_35_573C fx_slf_halo_place slf/fx_slf_halo_place.inc
+z163 fn_35_5858 fx_slf_halo_draw slf/fx_slf_halo_draw.inc
+z163 fn_35_4800 fx_streams48_place_slf slf/fx_streams48_place_slf.inc
+z163 fn_35_340C fx_strands40_place_slf slf/fx_strands40_place_slf.inc
+z163 fn_35_3834 fx_streams40_draw_slf slf/fx_streams40_draw_slf.inc
+z163 fn_35_2614 fx_orbit64e_place_slf slf/fx_orbit64e_place_slf.inc
+z163 fn_35_29A8 fx_orbit64e_draw_slf slf/fx_orbit64e_draw_slf.inc
+z163 fn_35_5004 fx_discs10_place_slf slf/fx_discs10_place_slf.inc
+z163 fn_35_5284 fx_discs10_draw_slf slf/fx_discs10_draw_slf.inc
+z163 fn_35_2F34 fx_rings2x2_draw_slf slf/fx_rings2x2_draw_slf.inc
+z181 fn_38_29A4 fx_orbit64e_draw_slf slf/fx_orbit64e_draw_slf.inc
+z181 fn_38_5000 fx_discs10_place_slf slf/fx_discs10_place_slf.inc

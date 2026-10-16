@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxslf.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -14,7 +15,7 @@
 #include "effect/lib/init/fx_fade_init_p1.inc" /* @text 0xE98 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF38 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x10D4 */
-/* @text 0x1334 fn_12_1334 (size 0x3D4) */
+#include "effect/lib/prim/fx_quad_screen_uvc.inc" /* @text 0x1334 */
 /* @text 0x1708 fn_12_1708 (size 0xAB4) */
 /* @text 0x21BC fn_12_21BC (size 0x300) */
 #include "effect/lib/ring/fx_chain_draw_r2.inc" /* @text 0x24BC */
