@@ -10,16 +10,24 @@
 
 /* z181's constants of the Slifer bodies (z163's are the defaults) */
 #define SLF_DISC_R 240.0f
+#define SLF_O_WIDTH 2.0f
+#define SLF_D_R 200.0f
+#define SLF_I_K 200.0f
+#define SLF_I_WIDTH 20.0f
+#define SLF_H_R 800.0f
+#define SLF_H_W 20.0f
+#define SLF_BEAM_A_UP 400.0f
+#define SLF_BEAM_B_UP 500.0f
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x168 _unresolved (size 0x5A0) */
-/* @text 0x708 fn_38_708 (size 0x920) */
+/* @text 0x168 _unresolved (size 0x5A0): after fx_collect_targets_v below */
+/* @text 0x708 fn_38_708: fx_slf_init, after _unresolved below */
 #include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x1028 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10E0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x127C */
 #include "effect/lib/prim/fx_quad_screen_uvc.inc" /* @text 0x14DC */
-/* @text 0x18B0 fn_38_18B0 (size 0xD60) */
+#include "effect/lib/slf/fx_slf_update.inc" /* @text 0x18B0 */
 #include "effect/lib/slf/fx_orbit64e_place_slf.inc" /* @text 0x2610 */
 #include "effect/lib/slf/fx_orbit64e_draw_slf.inc" /* @text 0x29A4 */
 #include "effect/lib/ring/fx_rings2x2b_place_n1.inc" /* @text 0x2D70 */
@@ -39,3 +47,5 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
+#include "effect/lib/slf/slf_unresolved.inc" /* @text 0x168 */
+#include "effect/lib/slf/fx_slf_init.inc" /* @text 0x708 */

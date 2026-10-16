@@ -275,6 +275,9 @@ Each is a property of the shared body, so it shows in every module that includes
 - **Rite family trail inits** (`fn_123_89C`, `fn_93_890`, `fn_103_8A4`, `fn_160_8C4`, `fn_101_910`): the same WARN as the wave-ring trail
   init above (`0xfffd4000`/`0xfffd8000` missing, `0xfffd0000`/`0xfffe0000` extra: `lis` versus `addis` for the same step sum).
 - **`_unresolved` of b038** (`_savegpr_*`/`_restgpr_*` extra): as b114/b140, the original saves four registers with `stw`, ours five with the helper.
+- **`fx_kuri_fade_draw`** (z034, run 28; `_savegpr`/`_restgpr` missing in ours): the other direction of the same class. The original keeps the
+  address of the 1.0f literal in r27 across the projection call and saves five registers through `_savegpr_27`; ours saves four inline.
+  Equivalent; accepted by the orchestrator (WARN total 109 -> 110). Shapes tried are under run 28's "Leads for polishing".
 - Retargeted bodies (`*_rN`, `*_nN`, `*_pN` from `retarget.py` / `patch_init.py`) carry the WARN of the body they come from; any other WARN of a
   retargeted body is a real difference (a small number mapped two ways, a structural difference): fix or
   `unregister.py` it. Checked on 2026-10-09: none left except the benign ones above.
@@ -2631,3 +2634,58 @@ No retargets: the near-scan donors (`fx_beam_step` .79, `fx_spray_b_draw10` .56)
 ### Tools (`build/run27/` of this worktree)
 `report_start.json` (objdiff report at the start), `fixcomment.py`. The run used `run24/drafts.py`, `run24/asm.py`, `run23/tcmp.py`,
 `run25/stc.py`, `run9/run9_poolowner.py`, `run9/rodiff.py`, `run12/divscan.py`, `run21/pcchk.py`, `rollout/fuzzcmp.py` unchanged.
+
+## Findings of the twenty-eighth C run (2026-10-17, Slifer and Kuriboh lane)
+
+Completed **z163, z181** (Slifer the Sky Dragon) and **z034** (Kuriboh) in C: 190 of 233 modules have C for every function (187 at the
+start of the lane + 3). `233 files OK`, `main.dol: OK`; fuzzy: no function dropped against the start report; `pcchk.py` clean for all three;
+`stconst.py` finds no differing constant store into a work area; every original `divw` of the new bodies is an `FX_MOD`/`FX_DIV` in ours.
+`equiv_check`: 0 WARNs in z163/z181, one in z034 (`fx_kuri_fade_draw`: `_savegpr`/`_restgpr` missing in ours; the target keeps the address of
+the pool's 1.0f in r27 across the projection call and so saves r27..r31 through `_savegpr_27`, ours saves r28..r31 inline; the code is
+otherwise equivalent, see Leads). No stand-ins; no existing shared `.inc` changed except a code-neutral extra parameter of
+`fx_collect_targets_2_r1` (only z034 includes it; still exact).
+
+### Slifer (z163, z181; `src/effect/lib/slf/`, `fxslf.h`)
+* `slf/slf_unresolved.inc` (z276's shape: the pool-prefix unused locals, collect / `fx_init_tex23` / start, then the halo block that sets the
+  halo's target mask, places and draws the halo on a scratch whose first Vec is the source, and ramps its four levels), `slf/fx_slf_init.inc`
+  (0x924 start: textures 1, 0x25, 0x41, 0x17; progress `(s32)(i * -(lag * K + 0x4000)) / n` with a `u32` counter for the orbit, stream and
+  strand sets, `(i * -0x4000) / 10` for the discs; the streams family's zero block with `s32 zero`), `slf/fx_slf_update.inc` (0xD60: the
+  per-target loop of two beams with the `fx_beam_aim`/`fx_beam_mtx` statements written out, as in `fx_sup_update`, then the 14 calls and the
+  streams family's light and progress code). New types `FxSlfCtl` (the FxOrb64Ctl fields plus the FxWaveCtl transform), `FxSlfWork` (0xA2C),
+  `FxSlfScratch` (0x6180 = the frame's scratch area; the wave-shape and halo views reach 0x617C). z181's constants are `SLF_*` macros
+  (`SLF_O_WIDTH`, `SLF_D_R`, `SLF_I_K`, `SLF_I_WIDTH`, `SLF_H_R`, `SLF_H_W`, `SLF_BEAM_A_UP`, `SLF_BEAM_B_UP`) in `z181.c`; one `.inc` per body
+  serves both modules (registered under the same names).
+* Fuzzy: `_unresolved` 99.69, `fx_slf_init` 96.4 (registers and one extra saved register), `fx_slf_update` 99.61.
+
+### Kuriboh (z034; `src/effect/lib/kuri/`, `fxkuri.h`)
+* A variant of the eight-chain effect (`fx_chain8_init_p1`/`fx_chain8_step`, b006/b013) at other offsets (`FxKuriWork`, 0x1DDC) with 80
+  instead of 128 finale items, chains aimed at target `i mod nb`, per-target draws through a matrix kept in the work area (`mtx[3]`), and a
+  screen fade (`FxFadeWork` of `fx_fade_init_p1`) drawn like one ring of `fx_slf_halo_draw`. Bodies: `kuri_unresolved.inc`, `fx_kuri_init`,
+  `fx_kuri_step`, `fx_kuri_chain_place` (`fx_chain_place_r4`), `fx_kuri_pairs_place`/`_draw` (`fx_pairs128_place_r2`/`fx_pairs128_draw`
+  without the start offset, drawn with `w->mtx[w->cur]`), `fx_kuri_motes_place` (`fx_motes128b_place` plus a second point at 1.2x on angles
+  +0x4358), `fx_kuri_orbs_draw` (`fx_orbs3_draw_r3`, its second layer projected at its own point), `fx_kuri_fade_update`/`_place`/`_draw`.
+  All written as text copies of their siblings (replacement lists), checked against the m2c diffs (`dd.py`).
+* Fuzzy: `_unresolved` 99.96, init 98.1, step 99.98, chain place 99.93, pairs place 99.99, pairs draw 98.2, motes 99.89, orbs draw 91.5,
+  fade update 99.69, fade place 49.7 (same code, other schedule), fade draw 90.0.
+* Lever confirmed: two attachment points read into `Vec pt[2]` (not two Vecs) keep the second element's address in a callee-saved register
+  (`_unresolved` 59 -> 9 words; the rest is an 8-byte offset of the int-to-float temporaries).
+
+### Stand-ins needed before linking
+* z163: `.rodata` ORIG-ONLY literals 40.0f, 0.4f (0x54..0x5C), 32.0f (0x6C), 8.0f (0x7C): a stripped library start state.
+* z181: the same plus 10.0f (0x5C) and 64.0f (0xBC) (z163's start uses those two, z181's 20/200).
+* z034: ORIG-ONLY 1.5f at 0x7C (probably the size factor of a stripped `fx_orbs3_draw`-family body).
+
+### Leads for polishing
+* `fx_kuri_fade_draw`: the target holds the 1.0f literal's address (`addi r27, r4, lbl_40@l` right after `fx_quad_texture`) and has an 8-byte
+  bigger frame; one-pass loops, a `[1][4]` scratch with an indexed loop, a float local for the 1.0 argument (initialised or assigned) did not
+  reproduce it (the halo draw gets the same hoist from its four-ring loop). `Vec pts[4]` declared before `FxPrim1 dead`, `u8` colour locals
+  and two `f32` locals for the kept uv took it from 208 to 69 words.
+* `fx_kuri_pairs_draw`: 8 bytes of frame short (an 8-class object below the dead prim); reading `w->cur` after `fn_800A1998` helped.
+* `fx_kuri_fade_place`: same code, other schedule (the target computes the alpha first); try the halo-place lead (negated half sizes).
+* `fx_slf_init`: registers only plus one saved register; `s32` counters were worse than `u32`.
+* z034 `_unresolved`: the int-to-float temporaries sit 8 bytes higher in the target (an unused 8-class object?).
+
+### Tools (`build/run28/` of this worktree)
+Copies of run 26's tools with `build/run28/` paths (`dd.py`, `asm.py`, `drafts.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, ...), `fsc.py` and
+`fuzzcmp.py` (link1), `stconst.py`, `stk.py` (fn_update), `divscan.py`, `mscore.py`, `wire_z034.py` (z034's markers to includes plus the
+name registrations), `start_report.json` (this lane's base), m2c drafts `m2c/z034_*.c`.

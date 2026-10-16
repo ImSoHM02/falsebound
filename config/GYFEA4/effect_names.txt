@@ -976,3 +976,17 @@ b019 fn_69_E08 fx_b19_step b19/fx_b19_step.inc
 b019 fn_69_1A6C fx_b19_clock_place b19/fx_b19_clock_place.inc
 b019 fn_69_1F24 fx_b19_hands_draw b19/fx_b19_hands_draw.inc
 b019 fn_69_2910 fx_b19_grid_draw b19/fx_b19_grid_draw.inc
+z163 fn_35_708 fx_slf_init slf/fx_slf_init.inc
+z181 fn_38_708 fx_slf_init slf/fx_slf_init.inc
+z163 fn_35_18B4 fx_slf_update slf/fx_slf_update.inc
+z181 fn_38_18B0 fx_slf_update slf/fx_slf_update.inc
+z034 fn_12_54C fx_kuri_init kuri/fx_kuri_init.inc
+z034 fn_12_1708 fx_kuri_step kuri/fx_kuri_step.inc
+z034 fn_12_21BC fx_kuri_chain_place kuri/fx_kuri_chain_place.inc
+z034 fn_12_2B04 fx_kuri_pairs_place kuri/fx_kuri_pairs_place.inc
+z034 fn_12_2D98 fx_kuri_pairs_draw kuri/fx_kuri_pairs_draw.inc
+z034 fn_12_316C fx_kuri_motes_place kuri/fx_kuri_motes_place.inc
+z034 fn_12_337C fx_kuri_orbs_draw kuri/fx_kuri_orbs_draw.inc
+z034 fn_12_40F8 fx_kuri_fade_update kuri/fx_kuri_fade_update.inc
+z034 fn_12_4280 fx_kuri_fade_place kuri/fx_kuri_fade_place.inc
+z034 fn_12_4388 fx_kuri_fade_draw kuri/fx_kuri_fade_draw.inc

@@ -864,6 +864,12 @@ and a swarm. The step's scratch is 0x43C8 bytes. Stage frames: b019 1/2/3/5/0xFF
 but 3 at 0x6E, 5 at 0x78, 0xFFFF at 0x8C, 0x10000 at 0x96; both end at frame 0x190. z010 aims at the mean of the second mask's attachment
 points (taken on the first frame) like the z-module path effects.
 
+Original quirks of the God and Kuriboh effects (run 28): Slifer's first beam ends at the source raised by 100 with its z set to 0 (not the
+source's z), so its aim depends on where the battle sits on the z axis; the halo's levels, when they fall below 0 in stage 2, jump back to
+0x4000 instead of stopping at 0 (the halo fades out again and again until the effect ends); the strands' start spread uses `lag * 40 + 0x8000` while their
+update wraps at `lag * 40 + 0x4000`. Kuriboh's work area has room for three per-target matrices (`FxKuriWork.mtx[3]`) but the finale writes
+one per target point: with four or more targets the fourth matrix lands on the first motes' progress values (not seen in play).
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
@@ -1103,7 +1109,17 @@ near end follows the source's attachment point 0, a second funnel part whose orb
 *i* mod 5). It ends at frame 0x118 at the latest. Slifer the Sky Dragon (`z163` for 162, `z181` for 181; `z181`'s disc offsets are ten times
 larger) draws, besides streams, strands and discs around every target point, a screen halo: four rectangles at the screen plane textured
 with the screen copy of the source monster's model (`fn_80097990` of the first monster of the first target mask, taken every frame),
-grown by the halo's progress, so the monster's picture seems to swell out of itself.
+grown by the halo's progress, so the monster's picture seems to swell out of itself. Its timeline (effect function, 0x12C frames at most):
+the halo is on from frame 0 and fades from 0xC8 (its four levels move by 0x100 a frame); the main part starts its streams at frame 0x28
+(stage 1), its rings at 0x32, its helix and wave block at 0x78 together with the strands (stages 3 and 4, both at 0x78), its orbiting
+sprites, second ring pair and discs at 0xA5 (stage 5, which also marks the effect as running so the battle waits) and closes at 0xC8. Every
+frame it builds two beams per target point (one rising 100 units from the source, one coming down 150 units onto the target; `z181`
+400 and 500) and keeps their matrices for the draws; the light (slot 3, type 4) grows in stages 0..2, rises in 3, travels from the source
+to the first-frame target point during stage 4 and fades at the end. Kuriboh (`z034`) is the eight-chain effect of `b006`/`b013` with the
+chains running from the midpoint of the source's attachment points 0 and 1 to the target points in turn (chain *i* to target *i* mod the
+target count), a finale of 80 spark pairs and 80 two-layer motes drawn once at every target (each with the effect matrix moved onto that
+target), and a full-screen fade (the halo code with one ring and its own texture). The fade runs from frame 0 and closes at 0xAA; the
+chains start at frame 0x4A, the finale at 0x5A, and they close at 0x6E / 0x96; the effect is done when both parts are over.
 
 
 ### 4.5 Missions and start units

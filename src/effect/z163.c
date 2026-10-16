@@ -10,13 +10,13 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x168 _unresolved (size 0x5A0) */
-/* @text 0x708 fn_35_708 (size 0x924) */
+/* @text 0x168 _unresolved (size 0x5A0): after fx_collect_targets_v below */
+/* @text 0x708 fn_35_708: fx_slf_init, after _unresolved below */
 #include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x102C */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10E4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1280 */
 #include "effect/lib/prim/fx_quad_screen_uvc.inc" /* @text 0x14E0 */
-/* @text 0x18B4 fn_35_18B4 (size 0xD60) */
+#include "effect/lib/slf/fx_slf_update.inc" /* @text 0x18B4 */
 #include "effect/lib/slf/fx_orbit64e_place_slf.inc" /* @text 0x2614 */
 #include "effect/lib/slf/fx_orbit64e_draw_slf.inc" /* @text 0x29A8 */
 #include "effect/lib/ring/fx_rings2x2b_place_n1.inc" /* @text 0x2D74 */
@@ -36,3 +36,5 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
+#include "effect/lib/slf/slf_unresolved.inc" /* @text 0x168 */
+#include "effect/lib/slf/fx_slf_init.inc" /* @text 0x708 */
