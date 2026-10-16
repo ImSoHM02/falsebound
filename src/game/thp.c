@@ -767,12 +767,14 @@ int fn_800CB6F4(void)
 
 int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
 {
-    MoviePlayer* p = MOVIE();
+    MovieState* s = &MOVIE()->st;
     Mtx m;
     GXTexObj tex_y;
     GXTexObj tex_u;
     GXTexObj tex_v;
-    int tw;
+    int hh;
+    int hw;
+    u16 tw;
     u16 th;
     f32 x2;
     f32 y2;
@@ -780,14 +782,14 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     if (lbl_801D1078[0] == 0) {
         return 0;
     }
-    if (p->st.stage != MOVIE_STAGE_PLAYING) {
+    if (s->stage != MOVIE_STAGE_PLAYING) {
         return 0;
     }
-    if (p->st.planes.cur_frame < 0) {
+    if (s->planes.cur_frame < 0) {
         return 0;
     }
-    tw = (u16) p->st.video.width;
-    th = p->st.video.height;
+    tw = s->video.width;
+    th = s->video.height;
     fn_800A1A78();
     GXSetDither(GX_FALSE);
     PSMTXIdentity(m);
@@ -862,17 +864,17 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     }
     GXInvalidateTexAll();
 
-    GXInitTexObj(&tex_y, p->st.planes.y, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&tex_y, s->planes.y, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&tex_y, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tex_y, GX_TEXMAP0);
 
-    tw = tw >> 1;
-    th = (u32) th >> 1;
-    GXInitTexObj(&tex_u, p->st.planes.u, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    hw = tw >> 1;
+    hh = th >> 1;
+    GXInitTexObj(&tex_u, s->planes.u, hw, hh, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&tex_u, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tex_u, GX_TEXMAP1);
 
-    GXInitTexObj(&tex_v, p->st.planes.v, tw, th, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&tex_v, s->planes.v, hw, hh, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&tex_v, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&tex_v, GX_TEXMAP2);
 
