@@ -35,7 +35,7 @@ for now.
 
 | Modules | Functions matched | Matched code | Fuzzy match | Linked code |
 |---|---:|---:|---:|---:|
-| 233 modules configured (20 linked) | 1677 / 3997 | 29.00% | 78.61% | 5.38% |
+| 233 modules configured (25 linked) | 1713 / 3997 | 30.20% | 78.63% | 6.92% |
 
 *Matched code* counts bytes of functions that match exactly; *fuzzy* is objdiff's partial-match score; *linked* is code in units built from C into the rebuilt binary. Generated locally by `tools/progress_report.py` from the build's objdiff report (`build/GYFEA4/report.json`) on every `ninja`; the output depends only on that report.
 <!-- progress:end -->
