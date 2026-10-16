@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxrkt.h>
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -14,8 +15,8 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1F40 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x276C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2CE4 */
-/* @text 0x3300 fn_219_3300 (size 0x6C0) */
-/* @text 0x39C0 fn_219_39C0 (size 0x374) */
+#include "effect/lib/rkt/fx_rkt_tubes_step.inc" /* @text 0x3300 */
+#include "effect/lib/rkt/fx_rkt_sparks_step.inc" /* @text 0x39C0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x1334) */

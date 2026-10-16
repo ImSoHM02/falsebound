@@ -6,15 +6,16 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxrkt.h>
 
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x186C */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x1ED4 */
 #include "effect/lib/burst/fx_burst_step_z175.inc" /* @text 0x2448 */
-/* @text 0x2AAC fn_169_2AAC (size 0x6C0) */
-/* @text 0x316C fn_169_316C (size 0x374) */
-/* @text 0x34E0 fn_169_34E0 (size 0x6BC) */
+#include "effect/lib/rkt/fx_rkt_tubes_step.inc" /* @text 0x2AAC */
+#include "effect/lib/rkt/fx_rkt_sparks_step.inc" /* @text 0x316C */
+#include "effect/lib/rkt/fx_rkt_hprisms_step.inc" /* @text 0x34E0 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3B9C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4044 */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x4660 */
