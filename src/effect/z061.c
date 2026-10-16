@@ -17,7 +17,7 @@
 /* @text 0x15BC fn_18_15BC (size 0xC64) */
 /* @text 0x2220 fn_18_2220 (size 0x318) */
 /* @text 0x2538 fn_18_2538 (size 0x470) */
-/* @text 0x29A8 fn_18_29A8 (size 0x22C) */
+#include "effect/lib/wave/fx_wave_rings16_r1.inc" /* @text 0x29A8 */
 /* @text 0x2BD4 fn_18_2BD4 (size 0x430) */
 #include "effect/lib/wave/fx_wave_fields_r1.inc" /* @text 0x3004 */
 /* @text 0x32CC fn_18_32CC (size 0x33C) */
