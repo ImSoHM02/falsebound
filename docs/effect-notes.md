@@ -1,0 +1,272 @@
+# Effect notes (digest)
+
+The short version of `docs/effect-lib.md` (a run-by-run log of 24 coverage runs and the polishing lanes) for anyone writing or
+polishing effect-module C. Read this instead of the log; section 9 says where the details are. Module format and imports:
+`docs/rel-modules.md`. Compiler lessons that also apply to main.dol: `docs/matching-notes.md`. Facts here are the latest ones;
+where an early run said otherwise, the later fact won (the report of the digest lists the corrections).
+
+## 1. Layout
+
+| Path | What |
+|---|---|
+| `src/effect/<module>.c` | One source per module (`b000`..`b182`, `z...`): a list of `@text` lines in address order, each an `#include` of a shared body, own code, or a `/* @text 0x30 _unresolved */` marker. |
+| `src/effect/lib/<family>/<name>.inc` | One shared body per file, `static`, included by every module that has it. `_prolog`/`_epilog` (in `common/`) are the only non-static ones. |
+| `src/effect/lib/<family>/*_unresolved.inc` | `_unresolved` templates: the module writes `#define XXX_*` parameters, then includes the template under its `@text` marker. |
+| `src/effect/lib/pool_prefix.inc`, `pool_head_a.inc` | Stand-ins for the two common `.rodata` heads (157 and 75 modules). |
+| `src/effect/lib/atlas_tbl.inc` | The 4x4 texture atlas (`fx_atlas_tbl`) and the `fx_cell_uv*` helpers; include-guarded, included only by the bodies that read it. |
+| `include/effect/lib/fxlib.h` | Common types (`GfxPrim`, `FxProjSlot`, `FxPrim1`, ...), prototypes, `static inline` helpers, `FX_P32`, `__frsqrte`. |
+| `include/effect/lib/fx<family>.h` | Family work/scratch types (`fxmesh.h`, `fxswirl.h`, `fxsurge.h`, `fxvortex.h`, ...). |
+| `include/effect/lib/fxdiv.h` | `FX_DIV`/`FX_MOD` (on top of `include/game/gdiv.h`). |
+| `config/GYFEA4/effect_names.txt` | Registry: `<module> <dtk name> <shared name> [<group>/<file>.inc]`. One instance names its body class. |
+| `config/GYFEA4/<module>/symbols.txt` | dtk names; shared bodies renamed to their shared name so objdiff pairs them. |
+| `config/GYFEA4/module_init.lcf` | Link script for linked modules (`.text` = `*(.init) *(.text)`). |
+
+**How a body becomes shared.** Write the `.inc`, put its types in a family header (or in `fxlib.h`), register it in
+`effect_names.txt`, then `python tools/module_bodies.py --apply-names` (renames every instance of the class in the
+`symbols.txt` files) and `--sync` (turns `@text` lines of bodies with a file into includes), then `ninja`. Body classes
+are recomputed from the disc on every run (1,528 classes for 3,997 instances); other commands: `--classes`, `--module <m>`,
+`--status`, `--tsv FILE`, `--init <m>|all`.
+
+**Source order and pool.** The `.rodata` pool is built in definition order, so the include order decides the pool.
+Library bodies come first in address order, then `_prolog`, `_epilog`, `_unresolved`. Exceptions found later: the module's
+own init (start state) is usually compiled **after** `_unresolved` (its literals end the pool), and `_unresolved`'s callees
+that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it. Check with a word diff of `.rodata`.
+
+**Linking a module** (all functions exact, `.rodata`/`.data` identical, `data_check --modules` clean):
+1. `#pragma section code_type ".init"` (under `__MWERKS__`) right before the prolog include. All retail RELs have `_prolog`
+   at 0, `_epilog` at 4, `_unresolved` next, while the pool has the library first.
+2. Functions that belong in `.init` too (the module inits defined after `_unresolved`, `fx_collect_targets*`,
+   `fx_init_tex23`) must be **declared after the pragma**: a `static` function stays in the section current at its first
+   declaration. So their prototypes are in the module source, not in `fxlib.h`.
+3. Only if the module has writable colour statics: `#pragma section data_type ".rodata" ".rodata"` after the `fxlib.h`
+   include (see section 5).
+4. Add the module to `effect_matching` in `configure.py` and `ldscript_template: config/GYFEA4/module_init.lcf` to its
+   `config.yml` entry. The rebuilt REL must be byte-identical.
+5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
+   dropped 583 functions.
+
+25 of 233 modules are linked (2026-10-17): z310, b009, b037, b043, b059, b079, b080, b081, b114, b116, b117, b118, b129, b132,
+b136, b138, b140, b141, b142, b150, b167-b169, z276, z278.
+
+## 2. Workflow and gates
+
+**One body:** find the class (`module_bodies.py --classes`, `--module <m>`), read the asm and an m2c draft, write the `.inc`,
+add types and prototype, register, `--apply-names`, `--sync`, build the module object, compare (masked diff), `ninja`, then
+`python tools/equiv_check.py --unit <m>` (unit names are `<m>/effect/<m>`): no WARN for the new function.
+
+**One module (coverage):** pick modules whose missing functions share classes with others (`near_scan/near.py`, `rank.py`,
+`missing.py`), write the module-unique bodies and `_unresolved` (cheap when a sibling module has the same skeleton: write the
+work struct from the offsets the step calls use, then read the spawn code off the m2c draft), spread siblings with
+`retarget.py`/`patch_init.py`, check, commit.
+
+**Gates before reporting a run:**
+- `ninja` prints `233 files OK` and `build/GYFEA4/main.dol: OK`.
+- Fuzzy: no function dropped against a report saved at the start (`fuzzcmp.py OLD NEW`; a baseline build of the start commit
+  is described in effect-lib "Findings of the tenth C run", Tools).
+- `equiv_check` WARN total unchanged (109 on 2026-10-17), no new row; new bodies have none.
+- `stconst.py MODULE FUNC` on every init, `_unresolved` and copied body: `equiv_check` cannot see constant stores (wrong
+  texture ids, colours and stage values were found only this way).
+- `tools/data_check.py --modules --unit <m>` for `.rodata` (also reports `SIZE`); a word diff (`run9/rodiff.py`) for order.
+- `divscan.py` (run 12): every `divw` in the original must be an `FX_DIV`/`FX_MOD` in our C.
+- `pcchk.py MODULE...` (run 19/21/24): x64 clang syntax check of the module (see section 7).
+- Optional scans: `run7/scan_r3.py` (an argument taken from a call result left in r3, which `equiv_check` cannot see) and
+  `run7/scan_frames.py` (frames smaller than the original's).
+
+**Coverage-only rule (user decision 2026-10-17).** Coverage runs aim for complete C. A function is done when it builds,
+passes `gate.py` (for batch output) or `equiv_check` with no new WARN, and has a high fuzzy score. Spend at most one quick
+try on exactness; write leads into a "Leads for polishing" list in the run's effect-lib section. Correctness is never relaxed:
+wrong constants, offsets, sort keys or blend modes are bugs. Exact matching is the job of link and polishing lanes.
+
+## 3. Tools
+
+All in the main checkout's gitignored `build/cw/worker_tools/effect_modules/` (subfolders per run). Copy them into the
+worktree's `build/` (they find the repo root from their own place or from the cwd; some expect `build/fnu` = `fn_update/`,
+`build/link1`, `build/nl` = `near_links/`, `build/sf` = `small_fixes/`). A worktree also needs `orig/GYFEA4`,
+`build/{compilers,binutils,tools}` and `build/cw/{sdk_tools,m2c}` copied in.
+
+| Tool | Where | What / pitfalls |
+|---|---|---|
+| `modcmp.py MOD [@FN] [-m]` | top | Aligned diff; `-m` masks pool displacements and **hides wrong pool constants** (use `equiv_check`). |
+| `m2c_fn.py`, `m2cp.py`, `run10/m2c_jt.py` | top | m2c draft of one function (`m2c_jt.py`: with jump tables); **`m2cp.py` pool literals are decimal** (`P[78=64f]` is 64.0f). |
+| `fx.py` | top | Fast compile and score helpers; scores with `-inline noauto` (before 2026-10-15 it used `auto`: older `permdecl`/`declhc` scores are void). |
+| `fsc.py MOD FN [-d\|-m]` | `rollout/`, `link1/` | Compile one module (0.35 s), diff one function; counts pool displacements in unlinked modules. |
+| `mscore.py` | `run12/` | Score with registers, stack, branch and pool-anchor displacements masked (right for incomplete modules). |
+| `pv.py` | `fn_update/` (copies in `run22/`, `run24/`, `near_links2/`) | Parallel variant scorer and line hill climb; `run22` copy fixed so `--apply` of an unknown name no longer empties the file. |
+| `vr.py`, `dh.py`, `pb.py` | `rollout/` | Text variants; declaration hill climb; all permutations of N statements. Source must have LF endings. |
+| `rhc.py`, `combo.py` | `link3/`, `near_links/` | Random-restart climb / product over text alternatives. |
+| `stconst.py`, `stk.py`, `rochk.py` | `fn_update/` | Constant-store compare; stack-offset map; `.rodata` plus scores. |
+| `gate.py` | top | Acceptance test used by the batch drivers (size, masked instruction multiset, `equiv_check` kinds vs the anchor, linked shift/mask constants). |
+| `retarget.py A_mod A_fn B_mod B_fn new group/file.inc` | top (`run4`/`run5` older) | Same code at other offsets/constants. Options `--o=A:B`, `--at=NAME:OFF`, `--keepdim=a,b`, `--near`, `--dry`. Needs the instance's current (renamed) name and `build/bodies.tsv`. Types in headers outside its `HEADERS` list are kept silently (wrong offsets). Fails on structs with an inserted field ("overlap"): copy by hand. |
+| `patch_init.py` | top | Init bodies: patches constants per store (repeated stores fixed in run 7). Misses call literals (texture ids), indexed loop stores, helix colour loops. Searches every `include/effect/lib/*.h` for the work type since 2026-10-17. |
+| `batch_near.py`, `batch_retarget.py`, `batch_init.py` | top | Commit per success, roll back with `git checkout -- src config`. A full `batch_near`/`batch_init` pass takes over an hour: use `run6/try_pairs.py` for chosen pairs (run `ninja` after a rolled-back pair). Treat output below 0.95 similarity as a draft. |
+| `module_bodies.py --sync` | `tools/` | **Rewrites z088, z269 and b117.c on every call** and drops `@text` includes of unregistered bodies: `git checkout` them after. Hands a registered body to every module of the class. |
+| `run8/rank.py`, `run21/missing.py`, `run13/plan.py`, `run22/near.py` | | What is left per module, shared classes, nearest C body. |
+| `near_scan/near.py` | `near_scan/` | Orchestrator's sibling scan: each class without C against the nearest with C; writes `pairs_<date>.tsv`, `summary_<date>.txt`. |
+| `run9/rodiff.py`, `run9/run9_poolowner.py`, `run18/slotusers.py` | | `.rodata` word diff; first user of each pool slot (finds stripped start states). |
+| `run10/lightfix.py`, `run12/divscan.py` | | Light helper placement; `divw` per function (ours or original). |
+| `run23/tcmp.py`, `run23/cpinc.py`, `run24/drafts.py`, `run24/modtpl.py` | | Diff two target functions; copy an `.inc` with replacements; m2c drafts of all missing functions; add header and template to a module. |
+| `link1/flip.py`, `near_links/linkmod.py`, `swirl3/relcmp.py` | | Link a module; REL byte compare. |
+
+Triage of a retarget candidate: `retarget.py A fa B fb x y --dry | head -3` prints "unaligned N": under about 6% of the lines is a
+retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write helper scripts with the Write tool.
+
+## 4. Matching levers by symptom
+
+| Symptom | Lever (example; run) |
+|---|---|
+| **Constant-multiply operand order** (`fmuls` k, x vs x, k) | Division form: `x / 2.0f`, `/ 4.0f`, `/ 8.0f` instead of `* 0.5f` etc. (`fx_strip_quad` 105 instances, `fx_quad_screen_uv`; matching trial). Also fixes pool literal order (`fx_scr9_place`, small fixes). `x *= k` gives (x, k) too. |
+| **Call result second in a product** | Store the call result first: `f = fn(q); f = f * k;` (`fx_motes128b_place`, swirl lane 2). Inline `s = f(r) * (a + b * f(c));` when a temp holds the other factor (matching trial). |
+| **`+`/sum operand order** | The right operand of `+` is evaluated first; split forms: `ang = j * 0x18000; ang = ang / 32 + off;` (`fx_swirl_cyl_place`). |
+| **Compare against a constant** | Constant first: `0xFFFE <= w->stage`, `0x8000 <= x` gives `cmpw rK, rX; bgt` (funnel, swirl, chain8). Progress clamps may be the plain form: check. |
+| **Registers permuted among identical code** | Change the shape around them: named temp for a call result (`t = cos(a); ox = rx * t;`, `fx_loops_step`), one block per template (`fx_twists_step`), a reused loop counter (`i`, `idx`, `tick`). Declarations rarely help then (b143/b131 lane). |
+| **Register order of locals** | First declared local gets the highest callee-saved register (`fx_motes128b_place`); `GfxOT* ot` declared last (FxProjSlot rollout); hill climb (`dh.py`). |
+| **Counter vs induction variable** | A value stepped per iteration may be `i * K` (induction variable, created at first use, coloured below user variables) or a user counter: try both (`fx_motes256b_place`, `fx_dp1_place_a`; near links). Lock-step updates: try all 6 orders (`c, a, b` in the orb placers). |
+| **Loop unrolled by 8 without entry guard** | `u32 u` counter and `((s32)(u * -0x4000)) / n` (trail and swirl inits); some loops want `int` (`fx_motes256_init_p3`), some `s32` (alpha ramps): try all three. Progress tables `(i * -0x4000) / 32`, not `-(i << 14)`. |
+| **Loop of identical statements** | One loop of 8 that MWCC unrolls by 2 (`fx_scr9_step`); a two-iteration loop for paired copies (`fx_burst_p2_update`); `for (m = 0; m < 1; m++)` around a block where the original loads a constant above a test of a constant (`fx_bands5_draw`, `fx_fn_update2`). |
+| **Colour byte loads in the wrong order** | Load the four bytes into `u8 cr, cg, cb, ca` first, store after; put the angle arithmetic (`(i * 0x1850 + (i % 3) * 0x850) + base`) above them (chain 3 review, u8 sweep). Only where the original loads the colour once. |
+| **`% 3` magic constant in r0 vs r3** | Read the alpha inside each colour division and name it after: `cr = FX_DIV(w->col[0] * w->alpha[i], w->amax); ... ca = w->alpha[i];` (`fx_part_draw`; near links 2). |
+| **Running value swapped with a lone register** | Try it unsigned (`u32 ph`, `fx_mb_place_r1`) or an extra expression node (`(f32)(r + 0x00) / 128.0f`, `fx_swirl_c_draw`). |
+| **`_unresolved` controller in the wrong register** | `void* arg` copied first into a typed local (`FxOrb64Ctl* ctl = arg;`): z-module templates (run 13). The b-module templates keep the typed parameter. Same for `fx_collect_targets*` (`FxTargets* w = arg;`). |
+| **Walking pointer vs indexed array** | Index the arrays (`w->a[i] = ...; i++;`) and let MWCC make the pointer (`fx_collect_targets*`, 36 instances). An index written at every use (`w->cells2.u[i % n]`, no `idx`) keeps lone `lhax` loads apart (`fx_orbs64_draw_b`). |
+| **Scratch address not kept in a register** | `FxXxxScratch* sp = &sc;` and access through `sp->` (`fx_fnfl_update`, `fx_fn_update`, `fx_orbs64_update`). |
+| **`fabs` rounding / FPR colouring** | `fx_fabs(x)` (inline wrapper) instead of `__fabs`; keep `f64` until the use; `(f32)fx_fabs(...)` in sums (`fx_orbs64_place_a`, `fx_burst_p2_place`). |
+| **`mr r3, rX` return of a zero** | `return fx_tex_status(w->tex);` (inline helper's own temp; `fx_init_tex23`, `fx_motes256_init_p3`). |
+| **Start keeps getter results in fresh registers** | `fx_set_target_joints(va, vb)` / `_2` / `_3` (swirl, chain, funnel templates). Joint positions as `Vec pt[3]`/`pt[2]` (element addresses kept in callee-saved registers). |
+| **Inlined matrix helper hoists addresses in a loop** | Write the `fx_beam_mtx` statements out in the loop body (`fx_sup_update` 274 -> 0; run 24). Outside loops use `fx_beam_aim`/`fx_beam_mtx` (`m2` declared before `m1`). |
+| **Stack layout** | Size-class rule (section 4a). |
+| **Prim header stores** | `tag` before `count_m1` in every prim (57 bodies). Fan draws copy `v[0]` first; four-vertex draws copy all four then modify. Chained stores are stored rightmost first (`v[2] = v[3] = ...`, `life = life_max = 0x22`). |
+| **Write-only copy dropped** | A `Vec pp[2]` array element store survives where a plain local is eliminated (surge draws, `fx_fnfl_update`). |
+| **Small idioms** | `w->c[4] = 0xFF; w->c[3] = w->c[4];` (byte read back); `int == 0xFFFF` is `addis r0,r3,0; cmplwi` (m2c's `== -1U` is wrong); int ternary of constants for branchless masks; `(rand() >> 4) & 0xFF` for `extrwi`; float to `u32` is a call, to `s32` inline. |
+| **Template order / place** | Templates of a body come before its literals, in declaration order; a block-scope light descriptor sits above function-scope Vecs: `static const HSD_LightPointDesc desc_tpl = {...};` plus `desc = desc_tpl;` in the block. |
+| **Light descriptor `{0, 0, 2}` in the middle of the pool** | `common/light_step.inc` (`fx_light_step`) or `light_step_c.inc` included at the original's position (`run10/lightfix.py`). |
+
+### 4a. Stack layout (GC/1.3.2)
+
+Address-taken locals are sorted ascending by size **rounded up to a power of two** (4, 8, 16, 32, 64, 128...); within a class
+in reverse declaration order; block-scope and inlined locals after function-scope ones. Every "hole" is the unused part of a
+real object. Map each original offset to an object (the call it feeds), give each its class, then:
+
+| Hole | Construct |
+|---|---|
+| Depth out-parameter of `fn_800A2598` in the 16 class | `f32 depth[3]` (triangle) / `[4]` (quad); `f32 depth[2]` for an 8-byte slot (`fx_model8_draw`). |
+| 4 bytes before / after a projected point (`fn_800A2768`) | `FxProjSlot vp;` pass `&vp.pos` (`FxProjSlot24` in the flare). |
+| Dead one-vertex prim (tag 0x28) next to the point | `FxPrim1 dead;` (40 bytes, 64 class): the projected point is its vertex position. Try it first wherever `GfxPrim dead` + `FxProjSlot` or a padded prim appears. |
+| 12 bytes above a corner array | `Vec c[5]` with four used. |
+| UVs lowest of all | Separate `GfxUV` locals (8 class), not `GfxUV uv[4]`. |
+| One switch case's temp above others | That temp at function scope. |
+| Scratch struct size | `frame - saved registers - 0x18`; at least as big as the largest callee view (see section 7). |
+
+A local aggregate that is written and fully forwarded keeps its slot; one declared but unused does not. Frames larger than
+32 KB are split into two `stwu`.
+
+### 4b. Pool and `.rodata`
+
+- Literals are pooled when a function is compiled; local aggregate templates when the declaration is parsed (even unused).
+- The pool-prefix family's 0x1C block `00FF00FF 0 0 0 0 0.1 0` = three unused initialised locals at the top of `_unresolved`
+  (`GXColor col`, `Vec pos`, `Vec up`); in all 157 pool-prefix modules, in none of the `pool_head_a` ones. The templates carry them.
+- An unowned run of literals right after the pool prefix is a stripped library start state: a `*_dead.inc` stand-in, or the
+  real library init included uncalled (section 5). A slot whose only users are inits, between two library bodies, is one.
+- A stripped library body can also be restored by including a real body nothing calls (`fx_tails_step` in b059/b167-b169).
+- A file-scope `static const` is emitted even unused: keep shared tables out of `fxlib.h` (`atlas_tbl.inc` lesson).
+- A shared table is a file-scope `static const` struct copied into a local (`FxAtlas atlas = fx_atlas_tbl;`).
+- Do not include `<libc/math.h>` in a module; use `fx_sqrtf`.
+- A product with a reciprocal constant in a loop puts its literal where the hoisted invariant lands; the division form keeps
+  source order.
+
+### 4c. Inline mode
+
+`cflags_effect` is `-inline noauto` (only `inline`-declared helpers inline; `deferred` breaks b039's pool; `auto` inlines
+`fx_strip_quad` into its callers, which the original calls). Under `noauto` MWCC inlines `inline` functions only below a size
+limit, so bodies that look like an inlined constant-argument helper (`fx_scrband_draw`, `fx_wave_table_draw`,
+`fx_halo33_draw`: `li r0,0; cmpwi r0,0` and a copy of `s`) cannot be written that way: open question, no change without evidence.
+
+## 5. Accepted and not accepted
+
+Accepted (rows in `docs/hard-functions.md` "Fakematches" where they are stand-ins):
+- Pool stand-ins: `pool_prefix.inc`, `pool_head_a.inc`, and the `*_dead.inc` family (`fx_swirl_init_dead`,
+  `fx_swirl4_init_dead`, `fx_streams_init_dead`, `fx_flare_init_dead`, `fx_mb_dead`, `fx_orb64_dead`, `fx_fnp_dead_a/b/c`,
+  `fx_fn_dead_b`, `fx_fn_init2_dead`, `fx_motes256_init_dead`, `fx_dp1b_init_dead`, `fx_surge_init_dead`, `fx_vortex_init_dead`,
+  `fx_grid128_init_dead`, `fx_tail03_dead`). Name a new one `<family>/fx_<family>_..._dead.inc`, add its row.
+- Real library bodies included but not called (b079 `fx_scr9_init`, b150 `fx_grid_init_p7`, b118 `fx_swirl2_init_p1`,
+  b162/b163/b181/b182 `fx_fn_init1`, b078/b106 the funnel second part, b075 `fx_rings_step`).
+- The two section pragmas in linked modules only (section 1).
+- Helpers in `fxlib.h`: `fx_fabs`, `fx_tex_status`, `fx_sqrtf`, `fx_atan2`, `fx_find_free_*`, `fx_set_target_joints`/`_2`/`_3`,
+  `fx_beam_aim`, `fx_beam_mtx`; module-local inline helpers that do real work (`fx_aim_mtx` in b131, `fx_volley_aim`,
+  `fx_light_step`).
+- One-pass loops `for (m = 0; m < 1; m++)` / `for (i = 0; i < 1; i++)` (a loop preheader), and empty loops the target really has
+  (z257's `for (i = 0; i < ctl->nb; i++) {}`, unrolled in the target).
+- Original bugs reproduced: uninitialised reads and returns (`fx_orbs100_draw` base, `fx_fn_init2b` ret, `fx_fnline_draw`
+  `depth[8]`), out-of-bounds `Vec c[3]` writes, all under `#ifndef TARGET_PC` with a safe PC branch.
+
+Not accepted: empty `if`s, `volatile`, invented wrappers whose only job is operand order, no-op casts or masks, self-assignments,
+comma tricks (permuter junk; `tools/permuter_filter.py` flags them). A permuter output is only a hint (e.g. a no-op mask meant
+"another expression node here"); check it for changed semantics.
+
+## 6. Known WARN classes of `equiv_check` (modules)
+
+Benign, listed in effect-lib "Known WARNs": dead induction variables stepped by 3 (`constant 3 missing`: `fx_wave_fields`,
+`fx_wave_helices`, `fx_rite_v_place`); `lis` vs `addis` of the same step sum (trail inits); strength-reduced `(i << 16) / 32`
+(`0x800` extra); `mulli` folded (`fx_trails_draw`, `fx_orbs100_draw` family); constants read through a spilled pool anchor
+(field offsets 88/8/28/96: wave and rite draws); `str '?}p'` from the atlas copy loop (`subi rN, anchor, 4`); `_savegpr` extra
+(one more saved register); the b143 writable-`.rodata` pragma. Retargeted `_rN`/`_nN`/`_pN` copies inherit their source's WARN;
+any other WARN on them is real. A WARN on a constant or offset is a bug until shown otherwise. `equiv_check` does not see:
+constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scratch sizes, wrong shifts in some cases.
+
+## 7. PC-build hazards (keep the GameCube object byte-identical)
+
+- **Division by a variable:** `FX_DIV(a, n)` / `FX_MOD(a, n)` for every divisor that is not a non-zero constant (x64 traps on
+  zero; the console gives quotient 0/-1, remainder = dividend). `divscan.py` lists the original's `divw`.
+- **Pointer members** of effect structs are `T* FX_P32 p` (4 bytes on PC, so every view keeps the console layout). Texture
+  pointers (`GameTexBuf*`) are handled by the PC build itself. Avoid other pointer members.
+- **Scratch sizes:** a body that hands a stack scratch to callees declares it at least as big as the largest callee view. When
+  the console frame is smaller (callees write into its padding), pad under `TARGET_PC` only (`FxZ30UpdBScratch`,
+  `fx_fn_update`). An undersized scratch crashed the PC self test (`fx_fnp_update`, run 18).
+- **Prototypes before use**, always: the PC build compiles effect sources with `-Werror=implicit-function-declaration`.
+  Intrinsics too (`extern f64 __frsqrte(f64)` is in `fxlib.h`; without it every `fx_sqrtf` was infinite on PC and every aim
+  went vertical). Game functions through their headers (`game/card_data.h` for `fn_800A5828`).
+- **Struct tags:** a prototype whose parameter names a `struct Tag` not yet declared makes the tag local to that prototype in
+  C (clang rejects the later call). Put `struct Tag;` at file scope first (`fxfnfl.h`, `fxlib.h`, `fxz30.h` do).
+- **Original uninitialised reads/returns and out-of-bounds writes** stay under `#ifndef TARGET_PC`, with a defined value or a
+  bigger array on PC (`base = 0`, `ret = 0`, `Vec c[4]`).
+- A struct that copies part of a pointer-bearing struct must be typed with its members under `TARGET_PC`, not a byte block
+  (matching-notes section 8).
+- Run `pcchk.py MODULE...` (x64 clang syntax check with `TARGET_PC` and `-Werror=implicit-function-declaration`).
+
+## 8. Lane hygiene
+
+- **Never rewrite a shared `.inc` that other modules include.** Add a variant (`_rN`, `_nN`, `_pN`, a family name, or a
+  `_<module>` suffix such as `fx_dual256_init_z261.inc`). A rewrite of `fx_orbit64b_place_r4` broke z132's copy once.
+  Code-neutral signature changes (an unused extra parameter) are fine if every includer still compiles identically.
+- **Check a name is free** before registering: `git ls-files 'src/effect/lib/*/<name>.inc'` and
+  `grep <name> config/GYFEA4/effect_names.txt` (run 20 overwrote `fx_model8_mtx_r1.inc`). Parallel b and z lanes: use distinctive
+  family names.
+- Commit `src/`, `include/` and `config/` together (the batch rollback is `git checkout -- src config`; a body committed without
+  its registry entry loses it). Never edit while a batch driver runs. Take back failed batch commits with `git revert`, newest
+  first, or a reset (not `unregister.py` once later retargets sit on top).
+- After any `module_bodies.py --sync`: `git checkout` z088, z269 and b117.c if they changed.
+- Read the template's v values of UV templates and pool colours from the draft (`run9/vals.py`) before copying a sibling.
+- Keep scripts in the worktree's `build/` and list them in the report; the orchestrator copies them to
+  `build/cw/worker_tools/effect_modules/<run>/`.
+- New facts about the game go into `docs/game-engine.md` (original quirks: handbook 3.7, effect modules 4.4).
+
+## 9. Index into `docs/effect-lib.md`
+
+| Topic | Sections |
+|---|---|
+| Layout, registry, workflow, early compiler facts | "Layout", "Registry and renaming", "Workflow for a body", "What the bodies showed about the compiler", "Inline mode" |
+| Pool prefix, tail block, unused locals, stand-ins | "The common `.rodata` prefix", eleventh run (Codegen), "Swirl family pool and polishing", "Small fixes", "Near links 2", eighteenth run |
+| Known WARNs | "Known WARNs of `tools/equiv_check.py`" |
+| Sibling tools and `gate.py` | "Shared source for siblings", fourth to sixth runs |
+| Scans (r3, frames) | seventh run |
+| Stack holes, `FxProjSlot`, `FxPrim1` | "Stack holes" (in "Matching trial"), "FxProjSlot rollout", "Funnel family polishing" |
+| Division form, operand order | "Matching trial" |
+| Call-first products, start helpers | "Swirl linking lane and call-first multiplies" |
+| Light template | tenth run |
+| Linking, pragmas | "First linked modules after z310", "Swirl modules linked", "Near links lane" |
+| `FX_DIV`, `__frsqrte` | twelfth run Part 1, "`fx_sqrtf` and the intrinsic `__frsqrte`" |
+| `void* arg`, indexed arrays | thirteenth run, "z276/z278 linked" |
+| u8 colour locals, alpha read in use | "Permuter chain 3 review", "u8 colour locals sweep", "Near links 2" |
+| Shape levers for colouring | "b143, b131, z098 lane" |
+| Counter vs induction variable, `fx_fabs` | "Near links lane" (Levers) |
+| Matrix block written out | twenty-fourth run |
+| What is left | each lane's last "Left" list; `docs/hard-functions.md` |

@@ -1,5 +1,7 @@
 # Effect module library (shared bodies)
 
+**Start with the digest `docs/effect-notes.md`** (rules, tools, levers and hazards in about 27 KB); this page is the run-by-run log it indexes.
+
 The 233 effect REL modules hold 3,997 functions but only 1,630 distinct bodies
 (`tools/module_bodies.py`; 522 bodies occur in two or more modules and cover 2,889
 instances). Each shared body is written once. This page describes the layout, the
