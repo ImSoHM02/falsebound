@@ -811,7 +811,7 @@ roughly this order:
 - the icon class and the growth class (4 bits, the row of the level table);
 - `slot_mask` (bit n = usable in unit slot n; bit 2 = granted in challenge mode) and the start energy;
 - the move kind and speed class (0-4), the size class (unit radius) and the start affinities `aff[3]`;
-- the effect module of the special attack (12 bits plus a 4-bit argument);
+- the effect module of the special attack (12 bits plus a 4-bit argument; which monster uses which module: 4.4);
 - base HP/ATK/DEF and the model size x/y/z (tenths of a unit);
 - two animation-frame windows (`anim_win`);
 - the passive ability `pas`: required level, kind, value. Kind 0 is a status on hit, 1-7 a bonus against class kind-1, 8 raises
@@ -875,6 +875,71 @@ are usable attack cards that add the user's power. `target_mode` (0-13) is share
 is 0 heal %, 1 revive, 3 status-related, 6 combination, and so on; the computer player tests these, and the meanings are inferred
 from that use. The rest of the record is `sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and
 `max_uses` (3 bits), and an effect module id. 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
+
+**Effect modules of special attacks and skill cards.** `MonsterDef` and `SkillDef` name their effect the same way: the 12-bit
+`fx_module` is a slot of `effect/Z_MODULE.MRG` (module `z<n>`, kind 1 of the loader; 0xFFF = none) and the 4-bit `fx_arg` is passed to
+the module as its start argument (the third argument of `fn_800A8D74`). A basic attack has no entry: monster *n* always plays `b<n>`
+(3.7). 67 of the 187 monster entries and 42 of the 61 skill cards name a module. Every one of the 50 modules on the disc is used, and
+one entry names a slot that holds no module: skill card 50 (Electro-Whip) names `z306`, whose 0x8000 bytes are all zero on the disc
+(what the console does when that card is used is not checked). Only `z261` and `z273` are started with an argument other than 0
+(`z261` 0-3, `z273` 0-2); what the argument changes inside them is not known yet. Several entries share one module: `z261` is the
+common one of support effects (9 monsters, 13 cards), `z270` of binding and status spells, `z273` of healing and revival. The table
+lists the retail values (monster names are message `0xB7 + id`, skill names `0x552 + id`):
+
+| Module | Monsters (id) | Skill cards (id) |
+|---|---|---|
+| z008 | Swamp Battleguard (51), Lava Battleguard (62) | - |
+| z009 | Flame Swordsman (50) | - |
+| z010 | Time Wizard (19) | - |
+| z020 | Dark Magician (24), Magician of Black Chaos (29), Dark Magician #2 (175) | - |
+| z030 | Basic Insect (103) | - |
+| z034 | Kuriboh (84) | - |
+| z037 | Perfectly Ultimate Great Moth (106) | - |
+| z039 | Thousand Dragon (15) | - |
+| z042 | Aqua Madoor (37), Kairyu-Shin (116), Octoberser (138) | - |
+| z047 | Red-Eyes B. Dragon (6) | - |
+| z048 | Castle of Dark Illusions (85) | - |
+| z061 | Orion the Battle King (99) | - |
+| z064 | Dark King of the Abyss (89) | - |
+| z068 | Midnight Fiend (90) | - |
+| z069 | Enchanting Mermaid (114) | - |
+| z071 | Mavelus (79) | - |
+| z075 | Seiyaryu (1) | - |
+| z088 | Blue-Eyes Ultimate Dragon (2) | - |
+| z094 | Launcher Spider (128) | - |
+| z097 | Dancing Elf (101) | - |
+| z098 | Swordsman from a Foreign Land (61) | - |
+| z110 | Spike Seadra (119) | - |
+| z111 | Kanikabuto (143) | - |
+| z121 | Hane-Hane (75) | - |
+| z132 | Skull Knight (27) | - |
+| z149 | The Illusory Gentleman (33) | - |
+| z150 | Kryuel (97) | - |
+| z151 | Robotic Knight (129) | - |
+| z154 | Jinzo (153) | - |
+| z162 | Obelisk the Tormentor (161) | - |
+| z163 | Slifer the Sky Dragon (162) | - |
+| z164 | The Winged Dragon of Ra (163) | - |
+| z168 | Harpie Lady (Airo) (167), Harpie Lady (Ocupete) (168), Harpie Lady (Keraino) (169) | - |
+| z171 | Gemini Elf (Kachua) (170), Gemini Elf (Lora) (171) | - |
+| z175 | Rocket Warrior (174) | - |
+| z180 | Obelisk the Tormentor (180) | - |
+| z181 | Slifer the Sky Dragon (181) | - |
+| z182 | The Winged Dragon of Ra (182) | - |
+| z257 | Swordstalker (49), Beast of Gilfer (164), Mystical Beast Serket (166) | - |
+| z261 | Mystical Elf (18), Tao the Chanter (35, arg 2), Pumpking the King of Ghosts (43, arg 3), Monster Tamer (60), Gyakutenno Megami (98), Cyber Commander (123), Machine King (130), Moisture Creature (152, arg 1), Insect Queen (157) | Dark Energy (1, arg 3), Dragon Treasure (5), Violet Crystal (7, arg 3), Chaos Blaze (10, arg 3), Bless of Moonlight (12, arg 1), Black Shield (30), Mirror Force (39, arg 1), Mirror Wall (40, arg 1), Quick Attack (41), Super Rejuvenation (45, arg 1), Dragonic Fury (47), Destruction Punch (49), Mage Power (51) |
+| z267 | Giltia the D. Knight (46), Dunames Dark Witch (158) | Solar Shine (11) |
+| z269 | Twin-Headed Thunder Dragon (135) | Power of Nature (13) |
+| z270 | Illusionist Faceless Mage (25), Dark Elf (30), Invitation to a Dark Sleep (32) | Dragon Capture Jar (14), Swords of Revealing Light (23), Spellbinding Circle (24), Yami (28), Magic Jammer (29), Shadow Spell (36), Mesmeric Control (37), Gravity Bind (38), Snake Fang (46), Germ Infection (52) |
+| z271 | - | Raimei (15), Raigeki (16) |
+| z273 | Fairy's Gift (21), Magician of Faith (22, arg 1), Dragon Piper (146, arg 2) | Blue Medicine (17), Red Medicine (18, arg 2), Goblin's Secret Remedy (19, arg 2), Monster Reborn (27, arg 1), Gift of The Mystical Elf (32), Dian Keto the Cure Master (33) |
+| z276 | - | Sparks (20), Hinotama (21) |
+| z278 | - | Final Flame (22) |
+| z298 | - | Polymerization (42) |
+| z299 | - | Riryoku (43) |
+| z306 | - | Electro-Whip (50) |
+| z310 | - | Slifer's Orb (54), Soul of Obelisk (55), Eye of Ra (56) |
+
 
 ### 4.5 Missions and start units
 
