@@ -1028,3 +1028,4 @@ z110 fn_27_25B4 fx_rings2x2_draw_z110 slf/fx_rings2x2_draw_z110.inc
 z110 fn_27_3E34 fx_streams48_place_z110 slf/fx_streams48_place_z110.inc
 z110 fn_27_4638 fx_discs10_place_z110 slf/fx_discs10_place_z110.inc
 z110 fn_27_48B8 fx_discs10_draw_z110 slf/fx_discs10_draw_z110.inc
+z110 fn_27_2028 fx_orbit64e_draw_z110 slf/fx_orbit64e_draw_z110.inc
