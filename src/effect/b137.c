@@ -15,7 +15,7 @@
 #include "effect/lib/wave/fx_wave_init_b137.inc" /* @text 0x7F8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF2C */
 #include "effect/lib/line/fx_line_quads3.inc" /* @text 0x118C */
-/* @text 0x1530 fn_138_1530 (size 0xC30) */
+#include "effect/lib/wave/fx_wave_update_b137.inc" /* @text 0x1530 */
 #include "effect/lib/wave/fx_wave_twist12_b137.inc" /* @text 0x2160 */
 #include "effect/lib/arc/fx_arc_draw_b137.inc" /* @text 0x2584 */
 #include "effect/lib/wave/fx_wave_rings12_b137.inc" /* @text 0x2D0C */
@@ -55,4 +55,107 @@ typedef struct FxWaveTblScratch {
 #include "effect/lib/arc/fx_arc_draw.inc" /* @text 0x569C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 _unresolved (size 0x3E0) */
+/* @text 0x30 _unresolved (size 0x3E0): below */
+
+/*
+ * The effect function of b137: the start runs the wave start (fx_wave_init_b137) and the arc start
+ * (fx_arc_init_b137), resets the controller and selects joint set 1 on both masks. Each frame the source is the first
+ * mask's attachment point 0 and the second point the second mask's; the arc part steps from the first frame and is
+ * closed at frame 120, the wave part runs from frame 25 (stage 1 at 54, 2 at 55, 4 at 56, 0xFFFF at 120, then its fade
+ * grows by 0x800 a frame up to 0x8000); the effect ends after frame 300.
+ */
+s32 _unresolved(void* arg, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxWaveCtl* ctl = (FxWaveCtl*)arg;
+    FxWaveWork_b137* wv = (FxWaveWork_b137*)(ctl + 1);
+    FxArcWork* ar = (FxArcWork*)(wv + 1);
+    Vec dir;
+    s32 t0;
+    s32 t1;
+    s32 ret;
+
+    if (cmd >= 0) {
+        fx_wave_init_b137(ctl, cmd, wv);
+        fx_arc_init_b137(ctl, cmd, ar);
+        ctl->done = 0;
+        ctl->frame = 0;
+        ctl->t = 0;
+        ctl->scale.x = 1.0f;
+        ctl->scale.y = 1.0f;
+        ctl->scale.z = 1.0f;
+        ctl->rx = 0;
+        ctl->ry = 0;
+        ctl->rz = 0;
+        fx_set_target_joints(1, 1);
+        return 0;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    t0 = fn_800A8684();
+    t1 = fn_800A86A4();
+    fn_800ACE40(t0, 0, &ctl->src);
+    fn_800ACE40(t1, 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->mid0 = ctl->src;
+        ctl->dst = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    if (ctl->frame >= 0 && ar->stage < 0x10000) {
+        fx_arc_step(ctl, cmd, ar);
+    }
+    if (ctl->frame >= 0x19 && wv->stage < 0x10000) {
+        fx_wave_update_b137(ctl, cmd, wv);
+    }
+    if (ctl->frame >= 0x78 && ar->stage < 0xFFFF) {
+        ar->stage = 0xFFFF;
+    }
+    if (ctl->frame >= 0x36 && wv->stage < 1) {
+        wv->stage = 1;
+    }
+    if (ctl->frame >= 0x37 && wv->stage < 2) {
+        wv->stage = 2;
+    }
+    if (ctl->frame >= 0x38 && wv->stage < 4) {
+        wv->stage = 4;
+    }
+    if (ctl->frame >= 0x78 && wv->stage < 0xFFFF) {
+        wv->stage = 0xFFFF;
+    }
+    if (wv->stage == 0xFFFF) {
+        if (wv->fade < 0x4000) {
+            wv->fade += 0x800;
+        } else {
+            wv->fade += 0x800;
+        }
+        if (0x8000 <= wv->fade) {
+            wv->fade = 0x8000;
+        }
+    }
+    if (wv->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame > 0x12C) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

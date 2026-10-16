@@ -1052,3 +1052,4 @@ b137 fn_138_2D0C fx_wave_rings12_b137 wave/fx_wave_rings12_b137.inc
 b137 fn_138_7F8 fx_wave_init_b137 wave/fx_wave_init_b137.inc
 b137 fn_138_2160 fx_wave_twist12_b137 wave/fx_wave_twist12_b137.inc
 b137 fn_138_2584 fx_arc_draw_b137 arc/fx_arc_draw_b137.inc
+b137 fn_138_1530 fx_wave_update_b137 wave/fx_wave_update_b137.inc
