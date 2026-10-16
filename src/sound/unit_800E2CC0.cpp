@@ -112,7 +112,7 @@ int fn_800E2F58(int cmd)
     int i;
     SndSlot08* slot;
     u16* p;
-    int key;
+    s32 key;
     int en;
     int time;
     int en2;

@@ -1451,11 +1451,12 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     Vec pts[2];
     f32 ys[6];
     Formation* fm;
-    int i;
     int idx;
     int cx1;
-    int cx0;
     int ty;
+    HudMonView* slot;
+    int cx0;
+    int i;
     f32 fx0;
     f32 fx1;
     f32 fy0;
@@ -1464,7 +1465,6 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     f32 end;
     f32 by0;
     f32 by1;
-    HudMonView* slot;
 
     spr.s.flags = 0x88000;
     spr.s.draw_count = 0;
@@ -1924,14 +1924,14 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     f32 vb;
     f32 left;
     f32 right;
-    f32 top;
     f32 bottom;
+    f32 top;
+    int acc_w;
+    int acc_s;
+    int acc_h;
     int i;
     f32 tw;
     f32 th;
-    int acc_s;
-    int acc_h;
-    int acc_w;
 
     fn_800A1998();
     if (fn_8009D960() % 20 > 12) {
