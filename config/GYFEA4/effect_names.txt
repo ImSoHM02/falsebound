@@ -905,3 +905,4 @@ z273 fn_46_21B8 fx_heal_motes_draw sup/fx_heal_motes_draw.inc
 z273 fn_46_25AC fx_heal_streaks_place sup/fx_heal_streaks_place.inc
 z273 fn_46_2784 fx_heal_streaks_draw sup/fx_heal_streaks_draw.inc
 z069 fn_21_3AF8 fx_orbrings16_place_z069 orb/fx_orbrings16_place_z069.inc
+z269 fn_43_26F8 fx_scrband2_draw_r1 scr/fx_scrband2_draw_r1.inc
