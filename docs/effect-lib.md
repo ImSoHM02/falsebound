@@ -2206,3 +2206,53 @@ element meaning replace-all), `rhc.py`/`pcchk.py` copies (rhc needs `build/fnu/`
   completes b128 too (plus b128's init 548, step E0C, `_unresolved`).
 * z151 has near siblings of the surge bodies (2A4, 400, 570, 7E4, 650: retarget candidates from `src/effect/lib/surge/`).
 * b031, b102/b107, the duet family b124/b115/b126 as in run 20's list.
+
+## Findings of the twenty-second C run (2026-10-16, b-modules)
+
+Completed **b078, b106 and b164** in C (176 of 233 modules now have C for every function; `233 files OK`, `main.dol: OK`;
+`equiv_check` WARNs unchanged at 109: the three modules carry only the documented `fx_orbs100_draw` WARN, 0 MISSING; `pcchk.py` clean for
+all three; `stconst.py` finds no differing constant store in the new inits, `_unresolved` and update). Fuzzy 3 rose (2 to 100%), 0 dropped
+(no shared body was changed). No stand-ins.
+
+### The vortex family (`include/effect/lib/fxvortex.h`, `src/effect/lib/orb/fx_vortex_*`, `fx_band32_*`, `fx_orbrings*`, `ring/fx_cyls16_draw`, `ring/fx_pairs160_draw`)
+`FxVortexWork` (0x564 bytes at +0x30C) is shared by the three modules; the update is the same code in all three (it calls the model draw,
+`fx_cyls16_draw`, which is the same body in all three though the class registry gave it three classes), so one `.inc` serves them.
+Masked scores (registers and pool displacements only): **exact** `fx_vortex_update` (all three), `fx_band32_place`, `fx_orbrings16_place`,
+`fx_orbrings10_place`, the `_unresolved` of b078 and b106 (template `orb/vortex_unresolved.inc`: `VXU_INIT`, `VXU_T1..VXU_T3`; exact at the
+first compile); `fx_cyls16_draw` 1 word (`fadds` operand order of `u + 0.125f`), `fx_flare_init_p8` 1, `fx_vortex_init` 13 and its
+`_p1`/`_p2` 12 (a `li`/`mr` CSE at the cyls loop start), b164 `_unresolved` 19 (volatile registers of the flare alpha loop),
+`fx_band32_draw` 20 (the four scroll offsets' registers), `fx_orbrings16_draw` 35, `fx_pairs160_draw` 67 (see below).
+* **Levers:** (1) the inner loop's angle in its own variable (`a = base + (j * 0x10000) / 16;`, `a` declared next to the outer `t`) took
+  `fx_band32_place` 6 -> 0 and `fx_orbrings10_place` 15 -> 0 after a declaration climb, where `fx_orbrings16_place` wanted one variable
+  for both (`t`); (2) the second loop of `fx_band32_place` loads `w->prog[i]` into a local before choosing the next ring (93 -> 27 in the pv
+  metric); (3) progress tables `w->band[i] = (i * -0x4000) / 32;` (a negative multiplier, strength-reduced straight into the first element's
+  induction variable) where `-(i * 0x4000)` and `-(i << 14)` gave a `neg` on every element (175 -> 13); `int i` for the init's loops (no
+  entry guard); (4) the flare alpha loop of b164 is one loop of ten (`prog[k]`, `alpha[k]`), not five pairs: the target keeps the dead
+  counter of a loop of ten unrolled by two (58 -> 19); (5) `u = (f32)j / 8.0f` (division form) for the variable-first `fmuls`; (6) the
+  update's 0x7CC0-byte frame is addressed through r31 (`mr r31, r1; lwz r0, 0(r1); stwu r0, 0(r1)`): MWCC chose that by itself once the
+  scratch had the original's size (`FxVortexScratch` 0x7B74; the views reach 0x7B14).
+* **The uninitialised angle base** of the orb draws (`fx_orbs100_draw`'s r14 note): in the target the base is added to the strength-reduced
+  `idx * 0x1850` every iteration instead of being folded into the induction variable. `idx++` inside the angle expression plus a
+  block-scope `s32 base;` in the inner loop reproduced the target's structure in `fx_orbrings16_draw` (148 -> 46 -> 35 after a declaration
+  climb); in `fx_pairs160_draw` (no inner loop, `i * 0x48F0`) neither block nor function scope stops the fold (67). The same applies to the
+  `fx_orbs100_draw` copies (b078, b106, b164, z069, z121) and is why they are 160-205 words away.
+* **Original quirks:** b078 and b106 start the funnel's second part (`fx_fn_init2` at +0x870 and its restart at frame 0x37) but never update
+  or draw it; b164's start ignores the vortex init's result and always reports success; the orb draws read an uninitialised angle base
+  (`base = 0` under `TARGET_PC`, as in `fx_orbs100_draw`).
+* `.rodata` (not linked): each module's is short (b078 0xC4 against 0x100) and the init literals sit in two places as in the surge modules
+  (1.5 ... 64.0 early at 0x50-0x78, 6.0/30.0 at 0xF0-0xFC): a stripped library start or the init compiled after `_unresolved`; stand-ins
+  will be needed before linking.
+
+### Tools (`build/run22/` of this worktree)
+`near.py MODULE [N] [FUNC...]` (closest covered classes of a module's functions without C, masked target disassembly), `d.py MODULE FUNC [-c] [-r]`
+(target-vs-ours diff with pool anchors masked, `-c` recompiles, `-r` masks registers), `reg.py` (run 17's registry helper that also reverts the
+`--sync` noise in z088/z269 and appends LF lines), `pv.py` (`build/fnu/pv.py` with replace-all variants and a guard so `--apply` of an unknown
+name no longer empties the file), `v_perm.py` (all permutations of a line block, `PERM_BLOCK` env), variant files `v_*.py`.
+
+### Left for the next run
+* Polishing: `fx_pairs160_draw` (67: the base fold), `fx_orbrings16_draw` (35), `fx_band32_draw` (20, registers of `tsa..tsd`), the inits
+  (12-13), b164 `_unresolved` (19); z069, z121, z269 have near siblings of the vortex bodies (retarget from `src/effect/lib/orb/`).
+* **b123** misses 10 (its own 5 plus 5 shared with b128: 1A4C 0x554, 2200 0x364, 177C 0x2D0, 1FA0 0x260, 2564 0x218); writing those
+  completes b128 too (plus b128's init 548, step E0C, `_unresolved`).
+* b007/b010/b011 share 14 bodies (about 0x4300 bytes) plus 2-4 own each; b027/b028 share five; b019 shares eight with z010.
+* b031, b102/b107, the duet family b124/b115/b126 as in run 20's list.
