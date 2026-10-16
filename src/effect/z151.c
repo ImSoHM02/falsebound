@@ -14,7 +14,7 @@
 /* @text 0x59C fn_33_59C (size 0x634) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xBD0 */
 /* @text 0xE30 fn_33_E30 (size 0xC04) */
-/* @text 0x1A34 fn_33_1A34 (size 0x2A4) */
+#include "effect/lib/surge/fx_surge_sparks_place_r1.inc" /* @text 0x1A34 */
 /* @text 0x1CD8 fn_33_1CD8 (size 0x30C) */
 #include "effect/lib/misc/fx_streak1_place_r1.inc" /* @text 0x1FE4 */
 #include "effect/lib/surge/fx_surge_streak_draw_r1.inc" /* @text 0x20AC */

@@ -935,3 +935,4 @@ b102 fn_112_22D0 fx_volley_trail_place_r3 volley/fx_volley_trail_place_r3.inc
 b115 fn_118_1DB8 fx_volley_disc_draw_r2 volley/fx_volley_disc_draw_r2.inc
 z267 fn_42_32C0 fx_scr9_place_r2 scr9/fx_scr9_place_r2.inc
 z171 fn_37_333C fx_scrgrid_draw_r3 scr/fx_scrgrid_draw_r3.inc
+z151 fn_33_1A34 fx_surge_sparks_place_r1 surge/fx_surge_sparks_place_r1.inc
