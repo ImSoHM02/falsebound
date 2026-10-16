@@ -2516,3 +2516,58 @@ differences); the patch of the part A init for b010 and the b019 swarm place pas
 * `fx_b7_a_update`: the original computes the scratch address once (`addis r4,r31,0; addi r30,r4,0x18`) before the first call.
 * `fx_b7_part_init*`: the alpha loop's pointer form (shared with `fx_motes256_init_p2`).
 * Linking: b007's inits after `_unresolved` (the pool order), b010/b011 a stand-in for 80.0/2560.0.
+
+## Findings of the twenty-seventh C run (2026-10-17, b019 family lane)
+
+Completed **b019 and z010** in C (the clock family, handbook 3.7 "The clock"). `233 files OK`, `main.dol: OK`; `equiv_check` WARNs
+unchanged at 109 (both modules 0 WARN, 0 MISSING); fuzzy 0 dropped against the start build, 14 rose, exact functions 4232 -> 4235;
+`pcchk.py` clean; every original `divw` of the two modules is an `FX_DIV` (`divscan.py`); `stc.py` 0 constant-store differences on the inits,
+`_unresolved`, step, clock and hands (the grid draw's two lines are its spilled `% 7` magic constant and a leftover r5 at a two-argument call).
+
+### New files (all hand-written from m2c drafts and the asm)
+* `include/effect/lib/fxb19.h`: `FxB19Work` (0xEC4 bytes at +0x30C, the fields the step, clock, hands, grid draw and starts use; the older
+  place/draw bodies keep their own views in their `.inc` files) and `FxB19Scratch` (0x43C8 bytes: the original frame from r1 + 0x1F0 to the
+  int-to-float temporaries at 0x45B8, which is also the "frame - saved registers - 0x18" rule; the largest callee view, `fx_b19_rings_draw`,
+  ends at 0x3D74).
+* `b19/fx_b19_step.inc` (`fn_69_E08`/`fn_9_FC0`, 99.4%): `fx_beam_step`'s set-up twice, seven places and seven draws, then the advances.
+  Levers: the four aim Vecs declared `b, a, b2, a2` (size-class rule: `a` below `b`, the second pair below the first), `w->org`/`w->p` copied
+  member-wise from the scratch (the original uses `lfs/stfs`, a struct copy gives `lwz/stw`), `ctl->pos = sc.src` (not `ctl->src`), scratch
+  0x43C8. Left: prologue scheduling and the load order of `w->srate`/`w->sprog[i]` in the streams loop.
+* `b19/fx_b19_clock_place.inc` (`fn_69_1A6C`): **exact** in both. Levers: `t = w->time % 86400` in a local (the original computes it once and
+  stores sec, min, hour after), the seeds assigned after the first `fn_800A99F4` call, the loop counter `i` declared first (highest register).
+* `b19/fx_b19_hands_draw.inc` (`fn_69_1F24`, 85.2%): two `FxQuad1C` (hands, digit plate; `q` declared before `qd`), the dead `FxPrim1` whose
+  `pos` takes the projected centre, `f32 depth`, a block-scope `Vec c` per branch. Left: one FPR too many (f22, frame 0x220 vs 0x210): the
+  original reuses the length register for `cb` and `sa`'s register for `x1`.
+* `b19/fx_b19_grid_draw.inc` (`fn_69_2910`, 72.9%): `FxRect1C r1, r2` (two two-vertex prims set up and never drawn), `FxQuad1C q`, `Vec p[4]`,
+  `Vec off[4]`, `FxPrim1 dead`, `f32 depth[2]` (stack slots as in the original). Left: register allocation; the original runs out of GPRs
+  (r14-r31) and spills the row counter, the row pointer and the `% 7` magic constant (frame 0x250 vs ours 0x240).
+* `b19/fx_b19_init.inc` (b019, 99.8%) and `b19/fx_b19_init_p1.inc` (z010, 99.8%; other clock constants). The halo radius is a one-pass
+  `for (i = 0; i < 1; i++) { if (i == 0) ... else ... * w->size; }` like `fx_rite_init` (the original's `li r29, 0; cmpwi r29, 0`);
+  `w->gcol2[3] = w->gcol[3]` and `w->hcol_b[2] = w->hcol_b[3]` read the byte back; the two progress tables are the `u32 u` loops.
+* b019 `_unresolved` (in `b019.c`, 99.5%): the streams template with `fx_set_target_joints2(0x15, 1, 1)`, point 1 of the first target into
+  `w->tip`, the `stop` flag at 0x8C and its own stage frames; the init's result is returned when it fails. z010 `_unresolved` (in `z010.c`):
+  **exact**, the `void* arg` z-template with a local `Vec pts[6]` for the second mask's points and their mean on the first frame.
+* `init/fx_collect_targets_2.inc` gained an unused `s32 cmd` parameter (z010 passes `cmd` in r4). z010 is its only includer (checked with
+  `grep`), and the change is code-neutral: z010's `fx_collect_targets_2` stays exact.
+
+No retargets: the near-scan donors (`fx_beam_step` .79, `fx_spray_b_draw10` .56) served as templates only.
+
+### Stand-ins needed before linking
+* Both modules: 8 bytes `1.5f, 1.3f` (`.rodata` 0xBC) that no function reads, between the orbit draw's 1/128 and the swarm place's 1.2/0.7.
+  b025/b026/b040 have the same pair in `fx_spire_bolts_place` (`1.5f * q` angle, `1.3f * len` height): a stripped bolts place. A
+  `b19/fx_b19_bolts_dead.inc` stand-in (or the real `fx_spire_bolts_place` included uncalled, if its other literals are already pooled) at
+  the position after `fx_orbit64c_draw_r1`.
+* Linking also needs the `_unresolved` 3 words (below), the hands/grid draws and the older bodies at 81-94% (`fx_b19_orbit_place`,
+  `fx_b19_rings_draw`, `fx_orbit64c_draw_r1`, `fx_helix64b_*_r1`, `fx_halo33_*`, `fx_swarm128_draw_r1`).
+
+### Leads for polishing
+* b019 `_unresolved`: 3 words; the original returns the failed init's value straight from r3 (`bne` to the epilogue), ours keeps `ret` in r27
+  with `if (ret == 0) {...} return ret;`; `return 0` inside plus `return ret` outside adds a branch, `if (ret != 0) return ret;` is worse.
+* `fx_b19_step`: `w->sprog[i] = w->srate + (w->sacc * w->frame + w->sprog[i])` loads `srate` before `sprog[i]`; the original loads it after.
+* `fx_b19_hands_draw`: try the corner sums inline (`q.v[0].pos.x += sa + wid * sin(...)`) or reusing locals so the allocator coalesces.
+* `fx_helix64b_place_r1` reads 15.4% in `equiv_check` but is the same algorithm as the original (checked by hand against the asm: duplicated
+  induction variables for the two angles).
+
+### Tools (`build/run27/` of this worktree)
+`report_start.json` (objdiff report at the start), `fixcomment.py`. The run used `run24/drafts.py`, `run24/asm.py`, `run23/tcmp.py`,
+`run25/stc.py`, `run9/run9_poolowner.py`, `run9/rodiff.py`, `run12/divscan.py`, `run21/pcchk.py`, `rollout/fuzzcmp.py` unchanged.

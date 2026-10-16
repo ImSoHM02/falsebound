@@ -849,6 +849,21 @@ first target's attachment point 1, which it copies twice), started at frames 0x1
 also sets debug level 1 every frame and clears it in its `_epilog`. b010 and b011 start all their part B groups at progress 0 (b007 spreads
 them), b010 uses light slot 3 for part B and its swarm has no wave height.
 
+**The clock (b019 Time Wizard's attack, z010 its special attack; `include/effect/lib/fxb19.h`).** One work area (`FxB19Work`, 0xEC4 bytes
+at +0x30C) runs a real clock: a time of day in seconds that advances by `time_rate` per frame from stage 2 until it reaches an end time
+(24:00:00 in both). b019 starts at 23:45:00, 20 seconds a frame, all hands jumping in twelve steps (step 5), and shows a centre plate with the
+last digit of the count of 5-minute steps left (digit texture 6 of bank 0, cells 24 x 24 texels from v 0x1F8); z010 starts at 18:00:00,
+480 seconds a frame, smooth hands, no plate. Neither draws the second hand. The hour hand is computed as `(t % 86400) / 60 / 12 % 1440`, i.e. in
+12-minute steps; a hand with step n != 5, 0 jumps in `60 / n` steps (`(x / n << 16) / (60 / n)`; n > 60 would divide by zero: unreachable,
+both modules use 5 or 0). When the time reaches the end the clock goes to mode 1, then mode 2 once the stage is 5: the hands spin by a growing
+angle and drift on a sphere, a 13 x 13 grid of textured cells under the clock (the second texture window per cell, 1/6 wide) fades out with
+its corners wobbling on ellipses of half the cell size, and the plate/hands fade (`alpha_prog` falls by `fade_rate`). Around it: 128 streams
+from the first target's attachment point 1 that restart until frame 0x8C (their rate grows by `sacc * frame`, 0 in both modules), the
+96-point orbit shell (stage 5 on, the effect reports itself running), two flat rings (grow at stage 2, shrink from 3), the helix, the halo
+and a swarm. The step's scratch is 0x43C8 bytes. Stage frames: b019 1/2/3/5/0xFFFF/0x10000 at 0x36/0x46/0x78/0x82/0x96/0xA0, z010 the same
+but 3 at 0x6E, 5 at 0x78, 0xFFFF at 0x8C, 0x10000 at 0x96; both end at frame 0x190. z010 aims at the mean of the second mask's attachment
+points (taken on the first frame) like the z-module path effects.
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
