@@ -1,4 +1,5 @@
 /* Retargeted from fx_scrband2_draw (same code at other offsets and constants). */
+/* z269: 17 points per ring (x[] / y[] hold 34 entries), 16 segments. */
 /*
  * Screen-space ribbon of the z299 family (fn_50_1E74, z299 and z257): fx_scrband_draw with 12 segments over two rings
  * of 13 points (the tables x[] / y[] hold 26 entries each, written by fx_band2b_place_r3), the anchor at +0x210 of the
@@ -16,9 +17,8 @@ typedef struct FxScrBand2Work_fxscrband2drawr1 {
 typedef struct FxScrBand2Scratch_fxscrband2drawr1 {
     /* 0x000 */ u8 pad0[0x4E44];
     /* 0x4E44 */ f32 zr;
-    /* 0x4E48 */ f32 x[26];
-    /* 0x4EB0 */ u8 pad4EB0[0x20];
-    /* 0x4ED0 */ f32 y[26];
+    /* 0x4E48 */ f32 x[34];
+    /* 0x4ED0 */ f32 y[34];
 } FxScrBand2Scratch_fxscrband2drawr1;
 
 static void fx_scrband2_draw_r1(FxWaveHost230* host, FxScrBand2Work_fxscrband2drawr1* w, FxScrBand2Scratch_fxscrband2drawr1* s)
@@ -108,10 +108,10 @@ static void fx_scrband2_draw_r1(FxWaveHost230* host, FxScrBand2Work_fxscrband2dr
                 q.v[0].pos.y += s->y[k];
                 q.v[1].pos.x += s->x[k + 1];
                 q.v[1].pos.y += s->y[k + 1];
-                q.v[2].pos.x += s->x[k + 14];
-                q.v[2].pos.y += s->y[k + 14];
-                q.v[3].pos.x += s->x[k + 13];
-                q.v[3].pos.y += s->y[k + 13];
+                q.v[2].pos.x += s->x[k + 18];
+                q.v[2].pos.y += s->y[k + 18];
+                q.v[3].pos.x += s->x[k + 17];
+                q.v[3].pos.y += s->y[k + 17];
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - zb)));
             }
         }

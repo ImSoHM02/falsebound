@@ -1,4 +1,5 @@
 /* Retargeted from fx_wave_rings16 (same code at other offsets and constants). */
+/* z061: the copied point sits at +0x78 of each 0xCC-byte record (b018: +0x34). */
 /*
  * The 16 rings of the wave field: ring e copies a position from its scratch
  * record, derives its two radii from its progress prog16[e] (k0 + k2 * t /
@@ -33,9 +34,9 @@ typedef struct FxWaveScratch_fxwaverings16r1 {
         Vec dst;
         Vec dir;
         f32 k24;
-        u8 pad28[0x34 - 0x28];
+        u8 pad28[0x78 - 0x28];
         Vec v34;
-        u8 pad40[0xCC - 0x40];
+        u8 pad84[0xCC - 0x84];
     } rec[16];
     /* 0xCC0 */ u8 padCC0[0x78];
     /* 0xD38 */ f32 sin16[16][2][17];
