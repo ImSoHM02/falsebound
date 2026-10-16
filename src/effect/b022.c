@@ -10,6 +10,23 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x388 fn_72_388 (size 0x1F8) */
+
+#define FXTI_NAME fn_72_388
+#define FXTI_SPREAD 0x5000
+#define FXTI_BASE 0x200
+#define FXTI_SPEED 0x28
+#define FXTI_RADIUS 24.0f
+#define FXTI_WIDTH 0.8f
+#define FXTI_K32C 0.3f
+#define FXTI_STEP 0x400
+#define FXTI_COL_A0 0x40
+#define FXTI_COL_A1 0x60
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x40
+#define FXTI_COL_B1 0x60
+#define FXTI_COL_B2 0x80
+#include "effect/lib/trail/fx_trail_init_b022.inc"
+
 /* @text 0x580 fn_72_580 (size 0x7CC) */
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xD4C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1150 */
