@@ -1,14 +1,18 @@
 /* Retargeted from fx_fnhelix_draw (same code at other offsets and constants). */
 /*
+ * z088 variant: the second helix is left out while ke4 + 1 < ke8 (the original's loop count).
  * Draws the two helices of a funnel (fx_funnel_helix2 placed the 64 points each) while the first one is live:
  * the helix origin is moved to view space and every point becomes a textured strip from the origin to the point
  * (fx_strip_quad; widths k12c[j] / k134[j] times the helix progress), the colour running from colour A (with the
  * helix alpha) at the origin to colour B (alpha 0) at the point.
  */
 typedef struct FxFnHelixDrawWork_fxfnhelixdrawn3 {
-    /* 0x000 */ u8 pad0;
-    /* 0x001 */ GameTexBuf* tex;
-    /* 0x005 */ u8 pad5[0x18F];
+    /* 0x000 */ u8 pad0[0x4];
+    /* 0x004 */ GameTexBuf* tex;
+    /* 0x008 */ u8 pad8[0xDC];
+    /* 0x0E4 */ s32 ke4;        /* the second helix is drawn only while ke4 + 1 >= ke8 */
+    /* 0x0E8 */ s32 ke8;
+    /* 0x0EC */ u8 padEC[0xA8];
     /* 0x194 */ s32 n[2];
     /* 0x19C */ u8 pad19C[0x4];
     /* 0x1A0 */ s32 fade[2];
@@ -34,6 +38,7 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     f32 wb;
     s32 j;
     s32 k;
+    s32 cnt;
     GfxOT* ot;
 
     ot = fn_800A1998();
@@ -62,7 +67,11 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     q.q.v[3].uv.v = 1.0f;
     fn_8009FA6C(&q.q.hdr, 1);
     fn_8009FB34(&q.q.hdr, 0x40000);
-    for (j = 0; j < 2; j++) {
+    cnt = 2;
+    if (w->ke4 + 1 < w->ke8) {
+        cnt = 1;
+    }
+    for (j = 0; j < cnt; j++) {
         if (w->n[0] > 0 && w->fade[0] > 0) {
             wa = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
             wb = (w->k134[j] * (f32)w->n[j]) / 16384.0f;

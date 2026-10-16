@@ -29,6 +29,10 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
     s32 ang;
     f32 wd;
     f32 dk;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     n = w->count;
     ot = fn_800A1998();
@@ -72,12 +76,22 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                         q.v[0].color.g = w->rgb[1][0];
                         q.v[0].color.b = w->rgb[2][0];
                         q.v[0].color.a = s->col[i][j][0];
-                        q.v[1].color.r = w->rgb[0][1];
-                        q.v[1].color.g = w->rgb[1][1];
-                        q.v[1].color.b = w->rgb[2][1];
-                        q.v[1].color.a = s->col[i][j][1];
-                        q.v[2].color = q.v[1].color;
-                        q.v[3].color = q.v[1].color;
+                        cr = w->rgb[0][1];
+                        q.v[1].color.r = cr;
+                        cg = w->rgb[1][1];
+                        q.v[1].color.g = cg;
+                        cb = w->rgb[2][1];
+                        q.v[1].color.b = cb;
+                        ca = s->col[i][j][1];
+                        q.v[1].color.a = ca;
+                        q.v[2].color.r = cr;
+                        q.v[2].color.g = cg;
+                        q.v[2].color.b = cb;
+                        q.v[2].color.a = ca;
+                        q.v[3].color.r = cr;
+                        q.v[3].color.g = cg;
+                        q.v[3].color.b = cb;
+                        q.v[3].color.a = ca;
                         for (m = 0; m < 16; m += 2) {
                             q.v[0].pos = vpx.pos;
                             q.v[1].pos = vpx.pos;
@@ -93,16 +107,31 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                         }
                     } else {
                         wd = 4.0f;
-                        q.v[0].color.r = w->rgb[0][1];
-                        q.v[0].color.g = w->rgb[1][1];
-                        q.v[0].color.b = w->rgb[2][1];
-                        q.v[0].color.a = s->col[i][j][1];
-                        q.v[1].color = q.v[0].color;
-                        q.v[2].color.r = w->rgb[0][2];
-                        q.v[2].color.g = w->rgb[1][2];
-                        q.v[2].color.b = w->rgb[2][2];
-                        q.v[2].color.a = s->col[i][j][2];
-                        q.v[3].color = q.v[2].color;
+                        /* the ring uses the centre colour inside and the middle colour outside; the third colour is not read */
+                        cr = w->rgb[0][0];
+                        q.v[0].color.r = cr;
+                        cg = w->rgb[1][0];
+                        q.v[0].color.g = cg;
+                        cb = w->rgb[2][0];
+                        q.v[0].color.b = cb;
+                        ca = s->col[i][j][0];
+                        q.v[0].color.a = ca;
+                        q.v[1].color.r = cr;
+                        q.v[1].color.g = cg;
+                        q.v[1].color.b = cb;
+                        q.v[1].color.a = ca;
+                        cr = w->rgb[0][1];
+                        q.v[2].color.r = cr;
+                        cg = w->rgb[1][1];
+                        q.v[2].color.g = cg;
+                        cb = w->rgb[2][1];
+                        q.v[2].color.b = cb;
+                        ca = s->col[i][j][1];
+                        q.v[2].color.a = ca;
+                        q.v[3].color.r = cr;
+                        q.v[3].color.g = cg;
+                        q.v[3].color.b = cb;
+                        q.v[3].color.a = ca;
                         for (m = 0; m < 16; m++) {
                             q.v[0].pos = vpx.pos;
                             q.v[1].pos = vpx.pos;

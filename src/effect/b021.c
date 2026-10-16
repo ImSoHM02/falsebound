@@ -26,6 +26,7 @@
 #define FXTI_COL_B0 0x30
 #define FXTI_COL_B1 0x80
 #define FXTI_COL_B2 0x40
+#define FXTI_ALPHA 0x80
 #include "effect/lib/trail/fx_trail_init.inc"
 
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xD88 */

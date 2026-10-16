@@ -100,7 +100,7 @@ static s32 fx_chain8_init_p1(void* unused0, s32 unused1, FxChain8Top* w)
     u8 al;
 
     w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 5);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
+    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x29);
     w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
     w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x16);
     w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
