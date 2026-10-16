@@ -135,10 +135,37 @@ typedef struct FxRktRing {
     /* 0x30 */ Vec pos;
 } FxRktRing; /* size 0x3C */
 
+/* Prim with one colour and four positions (tag 0x48, vertex program 9 99 9B). */
+typedef struct FxQuadC {
+    GfxPrim hdr;
+    GXColor color;
+    Vec pos[4];
+    u8 pad[4];
+} FxQuadC;
+
+/*
+ * Pool entry of the tumbling flakes (0x34 bytes), see src/effect/lib/rkt/fx_rkt_flakes_step.inc (laid out like
+ * FxShard, with a shape instead of the blend mode and a fall acceleration instead of the colour).
+ */
+typedef struct FxRktFlake {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 flags;
+    /* 0x04 */ u8 spin[3]; /* degrees per frame about x, y, z */
+    /* 0x07 */ u8 shape;   /* 0 triangle, 1 sliver, 2 square, 3 rectangle */
+    /* 0x08 */ f32 size;
+    /* 0x0C */ f32 accel;  /* added to vel.y every frame */
+    /* 0x10 */ Vec pos;
+    /* 0x1C */ Vec vel;
+    /* 0x28 */ Vec rot;
+} FxRktFlake; /* size 0x34 */
+
 static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count);
 static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count);
 static s32 fx_rkt_hprisms_step(FxRktPrism* e, GfxOT* ot, s32 count);
 static s32 fx_rkt_beams_step(FxRktBeam* beam, GfxOT* ot, s32 count);
 static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count);
+static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count);
 
 #endif /* EFFECT_LIB_FXRKT_H */

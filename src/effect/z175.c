@@ -19,7 +19,7 @@
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3B9C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4044 */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x4660 */
-/* @text 0x4C54 fn_169_4C54 (size 0x408) */
+#include "effect/lib/rkt/fx_rkt_flakes_step.inc" /* @text 0x4C54 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x505C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5888 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
