@@ -931,3 +931,4 @@ z094 fn_25_252C fx_volley_trail_draw_r1 volley/fx_volley_trail_draw_r1.inc
 z151 fn_33_33A8 fx_surge_pulses_draw_r1 surge/fx_surge_pulses_draw_r1.inc
 b023 fn_73_366C fx_scr9_place_r1 scr9/fx_scr9_place_r1.inc
 b107 fn_115_281C fx_volley_trail_place_r2 volley/fx_volley_trail_place_r2.inc
+b102 fn_112_22D0 fx_volley_trail_place_r3 volley/fx_volley_trail_place_r3.inc

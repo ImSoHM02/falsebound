@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxvolley.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -15,7 +16,7 @@
 /* @text 0x1734 fn_112_1734 (size 0x558) */
 /* @text 0x1C8C fn_112_1C8C (size 0x2CC) */
 /* @text 0x1F58 fn_112_1F58 (size 0x378) */
-/* @text 0x22D0 fn_112_22D0 (size 0x260) */
+#include "effect/lib/volley/fx_volley_trail_place_r3.inc" /* @text 0x22D0 */
 /* @text 0x2530 fn_112_2530 (size 0x378) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
