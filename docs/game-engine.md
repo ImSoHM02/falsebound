@@ -444,7 +444,8 @@ for opcode 0), so every block must end in a return, a jump or a skip. Because a 
 headed by a marker of mode 5 or more that the set-up part (mode 3) calls leaves the mode at that value for the rest of the mission: the
 mode 4 marker no longer resets it, and the main loop's skip (a jump back only in mode 4) runs on into the command after it (seen in a test).
 Inserting commands anywhere is otherwise safe when every target is recomputed: a 0x4130-byte file with 11 new commands in the middle of
-`y01` (one in the set-up part, a 10-command block between the main loop and its blocks) played mission 1 to its win unchanged. The scripts are plain data, the bytes of a command that no opcode reads are
+`y01` (one in the set-up part, a 10-command block between the main loop and its blocks) played mission 1 to its win unchanged, also
+on the console version from a patched disc image (Dolphin, 2026-10-16). The scripts are plain data, the bytes of a command that no opcode reads are
 whatever the authoring tool had in memory (ASCII fragments of its own file names, float bit patterns): they are not zero, and not meaningful.
 Some unread bytes are regular in all 56 files: byte +1 of every marker is 0x6B (819 markers, so a marker starts with the bytes `4C 6B`, the
 same pair as the save checksum constant 0x4C6B of 3.10), a skip record starts with five 0xFF bytes (284 records), the last byte of nodes 0-6
