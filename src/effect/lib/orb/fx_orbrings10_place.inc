@@ -42,9 +42,10 @@ typedef struct FxOrbRings10Scratch {
 static void fx_orbrings10_place(void* unused, FxOrbRings10Work* w, FxOrbRings10Scratch* s)
 {
     Vec off;
-    s32 i;
     s32 q;
+    s32 i;
     s32 j;
+    s32 u;
     s32 t;
     s32 base = w->spin * w->frame;
     s32 c = 0x5423;
@@ -67,10 +68,10 @@ static void fx_orbrings10_place(void* unused, FxOrbRings10Work* w, FxOrbRings10S
         off.y = 0.0f;
         off.z = d * fn_800A99F4(t + 0x4000);
         for (j = 0; j < 10; j++) {
-            t = base + (j * 0x10000) / 10;
-            s->pos[i][j].x = r * fn_800A99F4(t);
+            u = base + (j * 0x10000) / 10;
+            s->pos[i][j].x = r * fn_800A99F4(u);
             s->pos[i][j].y = y;
-            s->pos[i][j].z = r * fn_800A99F4(t + 0x4000);
+            s->pos[i][j].z = r * fn_800A99F4(u + 0x4000);
             PSVECAdd(&off, &s->pos[i][j], &s->pos[i][j]);
             PSVECAdd(&w->pos, &s->pos[i][j], &s->pos[i][j]);
             s->size[i][j] = w->k1D0 + ((f32)q * (w->k1D4 + (f32)fx_fabs(w->k1D8 * fn_800A99F4(c)))) / 16384.0f;
