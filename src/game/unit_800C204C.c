@@ -2346,26 +2346,27 @@ void fn_800C4E98(u8 alpha)
     f32 mh2;
     GXColor col;
     GXColor t1 = { 0, 0, 0x30, 0 };
+    u32 color;
     GXColor t2 = { 0x20, 0x20, 0x20, 0 };
     GXColor t3 = { 0x80, 0x80, 0x80, 0 };
     static const u8 stat_icon[9] = { 0x3D, 0x3E, 0x0B, 0x3F, 0x34, 0x36, 0x37, 0x38, 0x49 };
     u16 buf1[0x100];
     u16 buf2[0x100];
+    u32 color2;
     Formation* f;
     MarshalRec* rec;
-    u32 color;
-    u32 col_sel;
-    u32 col_dim;
-    u32 color2;
-    int held;
+    u32 a;
     int n;
+    f32 frac;
+    int held;
     int id;
     int i;
     int px;
+    int thumb;
     int py;
     int idx;
-    int thumb;
-    f32 frac;
+    u32 col_sel;
+    u32 col_dim;
 
     t1.a = alpha;
     t2.a = alpha;
@@ -2396,15 +2397,16 @@ void fn_800C4E98(u8 alpha)
             fn_80091810(&c3, n, buf1, 156.0f - mw / 2.0f, 24.0f, sx, -1.0f, spacing);
         }
     }
-    color = alpha | 0x80808000;
+    a = alpha;
+    color = a | 0x80808000;
     fn_800C29E0(0xC, 0x1A, 0x34, 0x11E, 0x34, color);
     rec = fn_800A6BF0(m->side, m->cur);
     col_sel = color;
-    col_dim = alpha | 0x20202000;
+    col_dim = a | 0x20202000;
     held = fn_80092C84(0, 0, 0x400) != 0;
     if (rec != NULL) {
-        col_sel = alpha | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
-        col_dim = alpha | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
+        col_sel = a | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
+        col_dim = a | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
     }
     fn_800ABB84(5, 42.0f, 68.0f, 32.0f, 32.0f, alpha);
     for (i = 0; i < 9; i++) {
@@ -2451,15 +2453,15 @@ void fn_800C4E98(u8 alpha)
             fn_800C3AC8(m->list[idx], px, py, color);
         }
     }
-    color2 = alpha | 0x808000;
+    color2 = a | 0x808000;
+    frac = (f32) m->unk1449 / CARD_GRID_LAST_F;
+    thumb = (int) (222.0f * frac);
     {
         GXColor tmp = { 0, 0x80, 0x80, 0 };
 
         tmp.a = alpha;
         col = tmp;
     }
-    frac = (f32) m->unk1449 / CARD_GRID_LAST_F;
-    thumb = (int) (222.0f * frac);
     fn_800C2BBC(thumb + 0x21, 0x1BC, 0x18, 8, color2);
     fn_800ACAE4(2, &col, (f32) (thumb + 0x1D), 440.0f, 32.0f, -1.0f);
     fn_800ACB0C(2, 29.0f, 440.0f, 254.0f, -1.0f, alpha);
