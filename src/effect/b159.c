@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxb159.h>
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -17,8 +18,8 @@
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x3F30 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x475C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4CD4 */
-/* @text 0x52F0 fn_228_52F0 (size 0x608) */
-/* @text 0x58F8 fn_228_58F8 (size 0x564) */
+#include "effect/lib/strip/fx_strips_step_b159.inc" /* @text 0x52F0 */
+#include "effect/lib/strip/fx_b159_bridges_step.inc" /* @text 0x58F8 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x5E5C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

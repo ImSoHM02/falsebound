@@ -1043,3 +1043,12 @@ b027 fn_77_4FC8 fx_s80b_init scr80/fx_s80b_init.inc
 b027 fn_77_53E8 fx_s80b_step scr80/fx_s80b_step.inc
 b027 fn_77_5698 fx_s80b_place scr80/fx_s80b_place.inc
 b027 fn_77_5A64 fx_s80b_draw scr80/fx_s80b_draw.inc
+b120 fn_219_3300 fx_rkt_tubes_step rkt/fx_rkt_tubes_step.inc
+b120 fn_219_39C0 fx_rkt_sparks_step rkt/fx_rkt_sparks_step.inc
+b161 fn_230_1E5C fx_rkt_hprisms_step rkt/fx_rkt_hprisms_step.inc
+b161 fn_230_2BB4 fx_rkt_beams_step rkt/fx_rkt_beams_step.inc
+b161 fn_230_2518 fx_rkt_rings_step rkt/fx_rkt_rings_step.inc
+z175 fn_169_4C54 fx_rkt_flakes_step rkt/fx_rkt_flakes_step.inc
+b105 fn_113_728 fx_b7_part_init_b105 b7/fx_b7_part_init_b105.inc
+b159 fn_228_52F0 fx_strips_step_b159 strip/fx_strips_step_b159.inc
+b159 fn_228_58F8 fx_b159_bridges_step strip/fx_b159_bridges_step.inc

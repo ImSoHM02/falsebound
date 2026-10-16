@@ -63,7 +63,7 @@ work struct from the offsets the step calls use, then read the spawn code off th
 - `ninja` prints `233 files OK` and `build/GYFEA4/main.dol: OK`.
 - Fuzzy: no function dropped against a report saved at the start (`fuzzcmp.py OLD NEW`; a baseline build of the start commit
   is described in effect-lib "Findings of the tenth C run", Tools).
-- `equiv_check` WARN total unchanged (113 since the sibling sweep on 2026-10-17: the accepted `fx_kuri_fade_draw` `_savegpr` WARN and three more `fx_trail_init` template instances), no new row; new bodies have none.
+- `equiv_check` WARN total unchanged (114 since run 30 on 2026-10-17: the accepted `fx_kuri_fade_draw` `_savegpr` WARN, three more `fx_trail_init` template instances and `fx_b159_bridges_step`), no new row; new bodies have none.
 - `audit/fcheck2.py MODULE FUNC` (field displacements, class H = a displacement only one side uses; pool, stack, base
   shifts, reload counts and parameter-relative addresses are taken out) and `audit/constchk.py MODULE FUNC` (constant stores by
   displacement, texture ids in calls) on every new or retargeted body: `gate.py` masks float load displacements and
