@@ -15,17 +15,17 @@
 /* @text 0xFC0 fn_9_FC0 (size 0xC64) */
 /* @text 0x1C24 fn_9_1C24 (size 0x4B8) */
 /* @text 0x20DC fn_9_20DC (size 0x718) */
-/* @text 0x27F4 fn_9_27F4 (size 0x2D4) */
+#include "effect/lib/b19/fx_b19_grid_place.inc" /* @text 0x27F4 */
 /* @text 0x2AC8 fn_9_2AC8 (size 0x76C) */
-/* @text 0x3234 fn_9_3234 (size 0x3EC) */
+#include "effect/lib/b19/fx_b19_orbit_place.inc" /* @text 0x3234 */
 #include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3620 */
 #include "effect/lib/ring/fx_rings2x2b_place.inc" /* @text 0x39A4 */
-/* @text 0x3B64 fn_9_3B64 (size 0x46C) */
+#include "effect/lib/b19/fx_b19_rings_draw.inc" /* @text 0x3B64 */
 #include "effect/lib/orb/fx_helix64b_place_r1.inc" /* @text 0x3FD0 */
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x4224 */
 #include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4538 */
 #include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x46FC */
-/* @text 0x4A08 fn_9_4A08 (size 0x26C) */
+#include "effect/lib/b19/fx_b19_swarm_place.inc" /* @text 0x4A08 */
 #include "effect/lib/part/fx_swarm128_draw_r1.inc" /* @text 0x4C74 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */

@@ -26,7 +26,7 @@
 /* @text 0x33C0 fn_43_33C0 (size 0x2B0) */
 #include "effect/lib/ring/fx_pairs160_place_r1.inc" /* @text 0x3670 */
 /* @text 0x3820 fn_43_3820 (size 0x4D8) */
-/* @text 0x3CF8 fn_43_3CF8 (size 0x854) */
+#include "effect/lib/flare/fx_flare_draw_n1.inc" /* @text 0x3CF8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */

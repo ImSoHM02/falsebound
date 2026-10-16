@@ -833,6 +833,22 @@ between the host's two points, ring B 20 sprites round the target point, ring C 
 on each; the dual orb rings (`fx_dual128_init_p2`, `fx_orbs_step`) run from frame 10 from the first target's attachment point 0 (joint 0x33),
 the stream from frame 0x3C from its point 1 (joint 0x7B).
 
+**Beams (b007, b010, b011; `include/effect/lib/fxb7.h`).** Three parts in one work area. Part A (`FxB7AWork`, 0x15D8 bytes at
++0x30C) has room for ten beams that fly from the source (the first target's attachment point, lifted by 4) to the target, each a
+two-ring disc (8 + 16 quads, radii 2 and 6, four times as large on its first frame; on odd frames the rims turn by 0x800 and grow by 1.2);
+when a beam's progress passes 0x4000 it tells the controller that it hit (`running = 1`) and restarts at the source, and from then on a burst
+of three rings of 24 textured points and a five-row band of 33-point circles grows round the beam's point. The modules only ever start some
+of the ten beams (b007: four, at frames 0x2F, 0x39, 0x43, 0x4D; b011: three, at 0x32, 0x48, 0x73; b010: one, at 0x32), so the part's own
+end test (all ten beams done) can never pass: the effect ends through the module's frame tests instead (done at 0x99 / 0x8C / 0xB4, over
+after frame 0x12C). Part A's light (slot 3) rises by 0x1000 a frame while any beam flies and falls by 0x800 once one arrived; the last beam
+in the loop decides the mode. Part B (`FxB7BWork`, 0x1D4 bytes) runs five groups at the target, each started (at most one per frame) when part
+A reports a hit: 10 clusters of 5 sprites with glows, 5 expanding three-circle rings tilted by two running angles (drawn through the
+controller's matrix) and 40 strips from arcs round the target; a group is free again once its sprites, its last ring and its strips are done
+(light slot 4, rising by 0x2000). Part C is the particle swarm of `src/effect/lib/part` (256 particles) round the source (b010: round the
+first target's attachment point 1, which it copies twice), started at frames 0x13 / 8 / 0x19 and told to stop at 0x1E / 0x28 / 0x2D. b007
+also sets debug level 1 every frame and clears it in its `_epilog`. b010 and b011 start all their part B groups at progress 0 (b007 spreads
+them), b010 uses light slot 3 for part B and its swarm has no wave height.
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode

@@ -2453,3 +2453,66 @@ every `include/effect/lib/*.h` for the work type.
   `fx_cyls16_draw`-like `fn_43_33C0` (0.80) with z069.
 * Polishing: the two update register rotations, the `extsh` puzzle of the textured row draws (shared with `fx_sphere13_draw`), the
   `.rodata` stand-ins of z261/z273 before either can link.
+
+## Findings of the twenty-fifth C run (2026-10-17, b007 family lane)
+
+Completed **b007, b010 and b011** in C (183 of 233 modules now have C for every function); b019 and z010 got four of their eight shared
+bodies. `233 files OK`, `main.dol: OK`; `equiv_check` WARNs unchanged at 109 (the five modules 0 WARN; b007/b010/b011 0 MISSING, b019/z010
+6 MISSING each); fuzzy 0 dropped against the start build (the new bodies carry new names, so the tool counts only the unchanged functions); `pcchk.py` clean for all five. No stand-ins; no existing
+shared `.inc` changed.
+
+### The b007 family (`include/effect/lib/fxb7.h`, `src/effect/lib/b7/`)
+Three parts in one work area (handbook 3.7, "Beams"): part A `FxB7AWork` (0x15D8 bytes at +0x30C; scratch `FxB7AScratch` 0x7E7C bytes,
+the update's frame 0x7EB0 as in the original), part B `FxB7BWork` (0x1D4 bytes; scratch `FxB7BScratch` 0x5120, frame 0x5140), part C the
+library particle swarm (`FxPartWork`, seen by its start as `FxB7PartInitWork` with the words the swarm bodies leave unnamed).
+* Bodies (all hand-written from the m2c drafts and the asm; the near-scan donors served as templates): part A `fx_b7_a_init` (`_p1` for
+  b010 by `patch_init.py`), `fx_b7_a_update`, `fx_b7_disc_place`, `fx_b7_disc_draw` (= `fx_wave_discs_draw` for ten beams, **exact**),
+  `fx_b7_rings_place` / `fx_b7_rings_draw` (= `fx_rings3_place/_draw` for 10 x 24 points), `fx_b7_band_place` (exact in the masked
+  comparison), `fx_b7_band_draw` (**exact**); part B `fx_b7_b_init` (`_p1` b010, `_p2` b011: script-made copies with the changed start
+  values), `fx_b7_b_step`, `fx_b7_sprites_place` / `_draw` (= `fx_spray_b_place10/_draw10` for 5 x 10 x 5), `fx_b7_rings5_place` /
+  `_draw` (= `fx_burst_q_rings_draw` with a matrix per ring), `fx_b7_pairs_place` / `_draw` (= `fx_burst_q_pairs_draw`); part C
+  `fx_b7_part_init` (`_p1` b010) = `fx_motes256_init_p2` at the swarm's offsets; b007's `_epilog` (`b7/epilog_light34_dbg.inc`: the lights
+  first, then `fn_8009E1C4(0)`); the entry template `b7/b7_unresolved.inc` (`B7U_AINIT/BINIT/CINIT`, `B7U_JOINTS`, `B7U_CPOINTS`,
+  `B7U_CRUN/CSTOP/DONE`, `B7U_DBG`, `B7U_BEAMS`; masked exact in all three modules, only the two pool displacements of the short pool differ).
+* Fuzzy: 100 `fx_b7_disc_draw`, `fx_b7_band_draw`, `fx_b7_b_init*`, `_unresolved` x3, `_epilog`; 96-99.7 the part A bodies, `fx_b7_b_step`,
+  `fx_b7_rings5_draw`; 86-88 `fx_b7_sprites_draw`, `fx_b7_rings5_place`, `fx_b7_pairs_place`; 83 `fx_b7_pairs_draw`; 77.5
+  `fx_b7_sprites_place`; 76 `fx_b7_part_init*` (the same loop schedule as `fx_motes256_init_p2`'s own).
+* Levers: `w->x.amax = K; w->x.c[3] = w->x.amax;` (the original reloads the byte; a chained assignment stores the constant twice: 13 -> 5 words
+  in the init); `int` loop counters in the inits (no entry guard; 10 straight stores for a fully unrolled clear).
+* **`equiv_check` false positive found:** two constants built from one `lis` (`lis r6,4; addi rA,r6,0x305E; addi rB,r6,0x45`) are tracked
+  as one value, so whichever `addi` comes last wins and a different scheduling order reports "constant missing/extra" for two constants that
+  are both there. `fx_b7_sprites_place` hit it; initialising both counters at their declarations (`s32 cb = 0x4305E; s32 c1 = 0x40045;`)
+  gave the original's order and cleared it. Check the asm before taking such a pair of WARNs as a wrong constant.
+* `.rodata`: b007's now has every original entry (the three unused initialised locals of the template give the 00FF00FF block) but
+  reordered: the part C start's 15.0 sits after `_unresolved`'s 65536, so the module's inits are compiled after `_unresolved` as in the
+  pool-prefix family. b010/b011 also miss 80.0 and 2560.0 (b007's part B start values: a stripped library start; a `*_dead.inc` stand-in
+  before linking).
+* Original quirks (handbook 3.7): part A has room for ten beams but the modules start four, one and three, so its own end test never passes;
+  b010 copies attachment point 1 twice into the swarm and gives part B the light slot of part A (3).
+
+### b019 and z010 (`src/effect/lib/b19/`)
+`fx_b19_swarm_place` (retarget of `fx_swarm128b_place` by `try_pairs.py`, 99.9%), `fx_b19_rings_draw` (`fx_spire_rings_draw` with the work
+and scratch at other offsets, written by `build/run25/mk_rings19.py`; 81.6%, the donor's own score in b025), `fx_b19_orbit_place`
+(`fx_orbit64c_place_r2` for 96 streams without the camera fetch, `mk_orbit19.py`; 88.6%, the donor's own level), `fx_b19_grid_place`
+(hand-written: a 13 x 13 grid with a sphere push and a wave; scheduling only). `retarget.py` mapped the
+rings draw's offsets wrongly (`equiv_check` refused it) and failed on the orbit place's size: both are plain offset shifts, quicker by hand.
+
+### Tools (`build/run25/` of this worktree)
+`stc.py MODULE FUNC...` (`fn_update/stconst.py` keyed by offset and width only, so a different base register neither hides nor invents a
+difference; the stack-slot lines it prints for draws are frame-layout noise), `mk_unr.py` (writes the three `B7U_*` blocks), `mk_rings19.py`,
+`mk_orbit19.py`, `pairs1-3.txt` (the `try_pairs.py` attempts: of nine b007 retargets none passed (overlap and unknown-type refusals, size
+differences); the patch of the part A init for b010 and the b019 swarm place passed).
+
+### Left for the next run
+* **b019/z010** miss four shared bodies: `fn_69_E08` (0xC64, the step; .79 to `fx_beam_step`), `fn_69_1A6C` (0x4B8), `fn_69_1F24` (0x718,
+  .56 `fx_spray_b_draw10`), `fn_69_2910` (0x76C; it draws the grid of `fx_b19_grid_place`, scratch +0x68..0x868); plus each module's init (b019 `fn_69_3F8`
+  0x7B0, z010 `fn_9_5BC` 0x7A4) and `_unresolved` (b019 .98 to the streams template of b100, z010 .81 to z270's).
+
+### Leads for polishing
+* `fx_b7_sprites_place`: the original keeps three copies of each running seed (one per loop level) and steps them in the inner loop; the
+  donor family (`fx_spray_b_place10`) has the same shape.
+* `fx_b7_pairs_draw`, `fx_b7_rings5_draw`, `fx_b7_sprites_draw`: frame sizes differ (0x170 vs 0x160 and others): map the stack slots by the
+  size-class rule first (the `pc`/`cur` copies and the `FxProjSlot`).
+* `fx_b7_a_update`: the original computes the scratch address once (`addis r4,r31,0; addi r30,r4,0x18`) before the first call.
+* `fx_b7_part_init*`: the alpha loop's pointer form (shared with `fx_motes256_init_p2`).
+* Linking: b007's inits after `_unresolved` (the pool order), b010/b011 a stand-in for 80.0/2560.0.
