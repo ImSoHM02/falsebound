@@ -21,7 +21,7 @@
 /* @text 0x24AC fn_33_24AC (size 0x570) */
 /* @text 0x2A1C fn_33_2A1C (size 0x7E4) */
 #include "effect/lib/prim/fx_pulses4_step_r1.inc" /* @text 0x3200 */
-/* @text 0x33A8 fn_33_33A8 (size 0x650) */
+#include "effect/lib/surge/fx_surge_pulses_draw_r1.inc" /* @text 0x33A8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_r2.inc" /* @text 0x30 */
