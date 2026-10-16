@@ -923,3 +923,4 @@ z088 fn_24_2EE0 fx_fnfl_rings_draw_n1 funnel/fx_fnfl_rings_draw_n1.inc
 z088 fn_24_4070 fx_shells2_place_r3 ring/fx_shells2_place_r3.inc
 z094 fn_25_1AA8 fx_volley_place_r1 volley/fx_volley_place_r1.inc
 z110 fn_27_3964 fx_wave_shape_n1_r1 wave/fx_wave_shape_n1_r1.inc
+z121 fn_29_3C9C fx_orbrings16_place_z069_r2 orb/fx_orbrings16_place_z069_r2.inc
