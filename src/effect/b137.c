@@ -17,7 +17,7 @@
 #include "effect/lib/line/fx_line_quads3.inc" /* @text 0x118C */
 /* @text 0x1530 fn_138_1530 (size 0xC30) */
 #include "effect/lib/wave/fx_wave_twist12_b137.inc" /* @text 0x2160 */
-/* @text 0x2584 fn_138_2584 (size 0x788) */
+#include "effect/lib/arc/fx_arc_draw_b137.inc" /* @text 0x2584 */
 #include "effect/lib/wave/fx_wave_rings12_b137.inc" /* @text 0x2D0C */
 #include "effect/lib/b7/fx_b7_disc_draw_b137.inc" /* @text 0x2EE4 */
 #include "effect/lib/wave/fx_wave_fields_b137.inc" /* @text 0x32F4 */
