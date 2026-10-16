@@ -17,7 +17,7 @@
 /* @text 0x134C fn_42_134C (size 0xCB8) */
 /* @text 0x2004 fn_42_2004 (size 0x264) */
 /* @text 0x2268 fn_42_2268 (size 0x56C) */
-/* @text 0x27D4 fn_42_27D4 (size 0x2DC) */
+#include "effect/lib/orb/fx_model8_mtx_r9.inc" /* @text 0x27D4 */
 /* @text 0x2AB0 fn_42_2AB0 (size 0x314) */
 /* @text 0x2DC4 fn_42_2DC4 (size 0x1E4) */
 /* @text 0x2FA8 fn_42_2FA8 (size 0x318) */

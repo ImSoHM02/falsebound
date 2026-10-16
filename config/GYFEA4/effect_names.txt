@@ -907,3 +907,4 @@ z273 fn_46_2784 fx_heal_streaks_draw sup/fx_heal_streaks_draw.inc
 z069 fn_21_3AF8 fx_orbrings16_place_z069 orb/fx_orbrings16_place_z069.inc
 z269 fn_43_26F8 fx_scrband2_draw_r1 scr/fx_scrband2_draw_r1.inc
 z269 fn_43_1E50 fx_orbit24_place_r1 funnel/fx_orbit24_place_r1.inc
+z267 fn_42_27D4 fx_model8_mtx_r9 orb/fx_model8_mtx_r9.inc
