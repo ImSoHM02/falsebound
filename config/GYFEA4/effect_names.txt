@@ -867,3 +867,8 @@ b164 fn_155_52C fx_vortex_init_p2 orb/fx_vortex_init_p2.inc
 b164 fn_155_1478 fx_vortex_update orb/fx_vortex_update.inc
 b164 fn_155_320C fx_cyls16_draw ring/fx_cyls16_draw.inc
 b164 fn_155_D80 fx_flare_init_p8 flare/fx_flare_init_p8.inc
+b031 fn_81_74C fx_pb31_init pb31/fx_pb31_init.inc
+b031 fn_81_C94 fx_pb31_update pb31/fx_pb31_update.inc
+b031 fn_81_1410 fx_pb31_draw_a pb31/fx_pb31_draw_a.inc
+b031 fn_81_18C4 fx_pb31_place_bc pb31/fx_pb31_place_bc.inc
+b031 fn_81_1D08 fx_pb31_draw_bc pb31/fx_pb31_draw_bc.inc
