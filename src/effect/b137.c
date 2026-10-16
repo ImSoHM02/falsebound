@@ -7,11 +7,12 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb7.h>
+#include <effect/lib/fxwb137.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/arc/fx_arc_init_b137.inc" /* @text 0x410 */
-/* @text 0x7F8 fn_138_7F8 (size 0x734) */
+#include "effect/lib/wave/fx_wave_init_b137.inc" /* @text 0x7F8 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF2C */
 #include "effect/lib/line/fx_line_quads3.inc" /* @text 0x118C */
 /* @text 0x1530 fn_138_1530 (size 0xC30) */

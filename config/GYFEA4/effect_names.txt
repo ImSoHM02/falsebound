@@ -1049,3 +1049,4 @@ b137 fn_138_410 fx_arc_init_b137 arc/fx_arc_init_b137.inc
 b137 fn_138_32F4 fx_wave_fields_b137 wave/fx_wave_fields_b137.inc
 b137 fn_138_3920 fx_wave_helices_b137 wave/fx_wave_helices_b137.inc
 b137 fn_138_2D0C fx_wave_rings12_b137 wave/fx_wave_rings12_b137.inc
+b137 fn_138_7F8 fx_wave_init_b137 wave/fx_wave_init_b137.inc
