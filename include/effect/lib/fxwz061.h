@@ -128,7 +128,8 @@ typedef struct FxWaveWork_z061 {
     /* 0xA14 */ s32 rate_a;
     /* 0xA18 */ s32 n;            /* ring progress, clamped at 0 (fx_wave_ring) */
     /* 0xA1C */ s32 rate_n;
-    /* 0xA20 */ s32 done_n;
+    /* 0xA20 */ s16 done_n;      /* a halfword (sth in the init and the update; fxwave.h says s32) */
+    /* 0xA22 */ u8 padA22[2];
     /* 0xA24 */ s32 spin;
     /* 0xA28 */ f32 amp2_base;
     /* 0xA2C */ f32 swa0;        /* full strip widths of the ring draw */
