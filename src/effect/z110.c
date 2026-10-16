@@ -17,7 +17,7 @@
 #include "effect/lib/slf/fx_orbit64e_place_z110.inc" /* @text 0x1C94 */
 /* @text 0x2028 fn_27_2028 (size 0x3CC) */
 #include "effect/lib/ring/fx_rings2x2b_place_n2.inc" /* @text 0x23F4 */
-/* @text 0x25B4 fn_27_25B4 (size 0x4D8) */
+#include "effect/lib/slf/fx_rings2x2_draw_z110.inc" /* @text 0x25B4 */
 /* @text 0x2A8C fn_27_2A8C (size 0x400) */
 /* @text 0x2E8C fn_27_2E8C (size 0x570) */
 #include "effect/lib/orb/fx_helix64b_place_n2.inc" /* @text 0x33FC */

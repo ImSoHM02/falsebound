@@ -1024,3 +1024,4 @@ z151 fn_33_1A34 fx_surge_sparks_place_r1 surge/fx_surge_sparks_place_r1.inc
 z175 fn_169_2448 fx_burst_step_z175 burst/fx_burst_step_z175.inc
 b017 fn_67_2F94 fx_halo33_draw_n4 ring/fx_halo33_draw_n4.inc
 z110 fn_27_1C94 fx_orbit64e_place_z110 slf/fx_orbit64e_place_z110.inc
+z110 fn_27_25B4 fx_rings2x2_draw_z110 slf/fx_rings2x2_draw_z110.inc
