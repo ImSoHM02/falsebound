@@ -505,6 +505,57 @@ the camera stack (2.5). A script flag skips the shadow pre-pass.
 
 Details: [unit_800CFFBC.h](../include/game/unit_800CFFBC.h).
 
+**The block.** Three tables, back to back in `.rodata`: the offset table `0x8017AF80` (52 big-endian u16; entry 0 starts the script
+played by number -1, entry *n* + 1 script *n*; `fn_800D34AC` takes entry 0 for any negative number), the commands `0x8017AFE8` (0x60D0
+bytes; table offsets and `jump`/`call`/`mark` targets count from here, unsigned 16 bits) and the id table `0x801810B8` (51 u32, the
+start of the unit's own `.rodata`). Retail uses 24,780 of the 24,784 command bytes (5,909 commands, then 4 zero bytes of padding); the
+scripts lie in number order with no gap, every script has exactly one `end`, and scripts 35-37 share one subroutine at offset 0x5947
+(321 bytes, `call` from all three). There is no free room and no unused script number.
+
+**Commands** (opcode, operand bytes; every operand byte is read, so a rebuilt block is the original byte for byte):
+
+| Op | Bytes | Command |
+|---|---|---|
+| 0 | 4 | load: kind, slot, id (u16). kind 0 = model slot (slot >= 0x14: member `id` of `Model/SCENE.MRG` into the scene arena), 1..6 = image group of asset kind kind - 1, 4 = an `EVENT.MRG` texture group (ids 0x17, 0x19, 0x65, 0xCA..0xCE, 0x190 only), 7/8 = effect module (b/z) `slot`, 7 also assigns sound bank slot + 1 to group id + 1, 9 = the map scene's model |
+| 1 | 2 | unload: kind 0 empties a model slot, 1..6 releases an image group |
+| 2 | 2 | wait: 0 one frame, 1 loads, 2 curtain, 3 picture, 4 window, 5 button A (the window waits for it), 6 model animation, 7 n frames, 8 A closes the waiting portrait window; other modes go on |
+| 3 | 4 | picture slot (0..9): kind 1..6 shows image `index` of group `sub`; kind 0 puts model slot `sub` in the scene's draw list |
+| 4 | 4 | anim: slot, mode (0 play and default, 1 default, 2 cross-fade, 3 play, 4 none), direction, set |
+| 5 | 3 | joint mask: slot, bit (0xFF all), on |
+| 6 | 2 | camera animation of a model slot (`fn_8009386C`) |
+| 7 | 8 | effect: place, kind, id, arg, u16, u16 (`fn_800A8D74`); arg 0xFF stops the place, or all places when place >= 10 |
+| 8 | 4 | talk: window, face (0xFF none), message (u16, 0xFFFF none) |
+| 9 | 9 | window: index, flags (bit 7 wide, 6 closing, 5 wrap, 0..4 portrait kind), r, g, b, x, y (s16; drawn at y - 10) |
+| 10 / 11 / 12 | 3 / 4 / 3 | curtain alpha and goal / curtain colour / picture alpha and goal |
+| 13 / 14 | 2 / 6 | sound id / sound fade (volume, mode 0 stop at the end, id, time) |
+| 15 / 16 / 17 / 18 | 2 / 2 / 0 / 0 | jump / call / return / end |
+| 19 | 2 | mark: stores a target in `EvtState.mark`, which nothing reads (every script has one; removing all 51 frees 153 bytes) |
+| 20 | 1 | no_shadow flag |
+
+The run loop stops on `wait` only (result 1 advances and yields, 2 yields and repeats the command, 3 ends). `return` outside a call
+does nothing; a fifth nested `call` is skipped. A face is image group N of the window's portrait kind (5 = `general` by default): story 1's
+opening loads its portraits with `load kind=6`; there face 0 is Yugi, 1 Joey, 2 Tristan, 3 Tea, 7 Bakura.
+
+**Quirks.** A handler that returns NULL (load kind 0 into slot >= 0x14 with id >= 24, kind 4 with an unknown id, or the scene arena
+exhausted: loads go downward from base + 0xD38000 and refuse below base + 0xB68000, 0x1D0000 bytes per script) leaves `pc` NULL with result
+0, so the loop reads its next opcode at address 0: a crash on the console. `wait` mode 7 with 0 frames never ends. Opcodes 21 and up index
+past the handler table. Script -1 makes the 3D pass read `evt_ids[255]`, past the id table (harmless: it is no god id).
+
+**Ids and who starts what.** `fn_800D378C` searches the 51 ids (loop unrolled 17 x 3), first match wins, and returns 0 for an unknown id,
+so a mission's `event` with an id that is not there plays nothing and the mission goes on. Started by number: -1 (hub opcode 40 and the
+map: close the portrait window after A), 0 and 1 (the map: a base facility of kind 1 / 2 engages a unit, `fn_800D34AC(facility - 1)`).
+By id from code: 35-37 (8010/0, 8010/10, 8010/20: the story hub's three endings), 45-50 (9000/0..5: a battle's god card, `value - 0xA1 +
+side * 3`, Obelisk, Slifer, Ra for the player then the enemy; 48-50 also from the last missions). The hub's mode 7 asks for 0x04A19BA0
+(7770/0), which is not in the table: a leftover that plays nothing. All other ids come from mission scripts (opcode 12). The 3D pass
+lights the six god scenes with their own light sets, chosen by `evt_ids[script]`.
+
+**Where the code reads the tables** (what moving the block or adding scripts would have to change): the offset table only in
+`fn_800D34AC` (`lis`/`addi` at 0x800D34F8/0x800D3508); the commands in `fn_800D34AC` (0x800D3510/0x800D3518), `call` (0x800D2110/
+0x800D211C), `jump` (0x800D2138/0x800D2148) and `mark` (0x800D2074/0x800D2084); the ids in `fn_800D378C` (0x800D3794/0x800D37A4) and
+`fn_800D176C` (through the unit's `.rodata` base); the count 51 in `cmpwi` at 0x800D34D0 and 0x800D37E4 and the search count `li r0,17`
+at 0x800D37A0. A wider id table could sit at the end of the command block (every `lis` stays 0x8018): two `addi`, two `cmpwi` and the `li`
+change; the 3D pass keeps reading the god ids from the old table. Not tried.
+
 ### 3.5 The map scene (scene 6)
 
 `MapScene` ([map.h](../include/game/map.h), `0x8018E280`, 0x7B48 bytes) is the strategy layer. The player moves a pointer over the
@@ -1066,7 +1117,7 @@ count.
 | army slots / formations per side; skill cards carried / equipped; ranking | 8 / 10; 512 / 3; 5 |
 | effect modules in memory / running effects | 16 / 4 |
 | lights / camera stack / timed camera moves | 8 / 4 / 8 |
-| event scripts | 51 scripts, 16 windows, 10 pictures, 10 models, call depth 4 |
+| event scripts | 51 ids plus script -1, 0x60D0 command bytes (4 free), 16 windows, 10 pictures, 10 models, call depth 4, 0x1D0000 bytes of scene arena per script |
 | sound | 64 voices, 8 groups, 6 streams, 32 queued events, 256 cue slots, 192-entry bank table (189 used) |
 | asset registry | kinds 0-8, sub ids 0..0xFE |
 
