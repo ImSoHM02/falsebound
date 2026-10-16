@@ -79,10 +79,10 @@ static s32 fx_wave_init_b_p3(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     for (e = 0; e < 16; e++) {
         w->prog58c[e] = 0;
         w->valid[e] = 0;
-        w->cola_r[e] = 0x20;
-        w->cola_g[e] = 0x40;
+        w->cola_r[e] = 0x70;
+        w->cola_g[e] = 0x60;
         w->cola_b[e] = 0x80;
-        w->colb_r[e] = 0;
+        w->colb_r[e] = 0x40;
         w->colb_g[e] = 0;
         w->colb_b[e] = 0x80;
         w->al578[e] = 0x80;
