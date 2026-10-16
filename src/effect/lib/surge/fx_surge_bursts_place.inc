@@ -21,7 +21,6 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
     f32 r;
     f32 y;
     f32 h;
-    f32 sz;
     Vec off;
 
     a1 = 0x4863;
@@ -31,11 +30,11 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
     c2 = 0x1856;
     for (i = 0; i < 12; i++) {
         r = w->rrad;
-        y = r * fn_800A99F4(c1 + (w->seed[i] + 0x4000));
+        y = r * fn_800A99F4(c1 + w->seed[i] + 0x4000);
         h = r * fn_800A99F4(c1 + w->seed[i]);
         off.x = h * fn_800A99F4(c2 + w->seed[i]);
         off.y = y;
-        off.z = h * fn_800A99F4(c2 + (w->seed[i] + 0x4000));
+        off.z = h * fn_800A99F4(c2 + w->seed[i] + 0x4000);
         for (j = 0; j < 16; j++) {
             q = w->rprog[i][j];
             if (q > 0x4000) {
@@ -49,8 +48,7 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
             r = w->rrad2 * fn_800A99F4(q);
             y = r * fn_800A99F4(a1 + 0x4000);
             h = r * fn_800A99F4(a1);
-            sz = w->rsize + w->rwob * fn_800A99F4(a3);
-            s->rsize[i][j] = fn_800A99F4(q) * sz;
+            s->rsize[i][j] = fn_800A99F4(q) * (w->rsize + w->rwob * fn_800A99F4(a3));
             s->rpts[i][j].x = h * fn_800A99F4(a2);
             s->rpts[i][j].y = y;
             s->rpts[i][j].z = h * fn_800A99F4(a2 + 0x4000);
@@ -82,11 +80,11 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
     c2 = 0x1856;
     for (i = 0; i < 12; i++) {
         r = w->rrad;
-        y = r * fn_800A99F4(c1 + (w->seed[i] + 0x4000));
+        y = r * fn_800A99F4(c1 + w->seed[i] + 0x4000);
         h = r * fn_800A99F4(c1 + w->seed[i]);
         off.x = h * fn_800A99F4(c2 + w->seed[i]);
         off.y = y;
-        off.z = h * fn_800A99F4(c2 + (w->seed[i] + 0x4000));
+        off.z = h * fn_800A99F4(c2 + w->seed[i] + 0x4000);
         for (j = 0; j < 96; j++) {
             q = w->gprog[i][j];
             if (q > 0x4000) {
@@ -97,8 +95,7 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
                     w->ctr[i] = w->dst;
                 }
             }
-            sz = w->gsize + w->gwob * fn_800A99F4(a3);
-            s->gsize[i][j] = fn_800A99F4(q) * sz;
+            s->gsize[i][j] = fn_800A99F4(q) * (w->gsize + w->gwob * fn_800A99F4(a3));
             qq = q;
             for (k = 0; k < 2; k++) {
                 if (qq > 0x4000) {

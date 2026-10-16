@@ -11,7 +11,6 @@ static s32 fx_surge_init(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
     u32 u;
     s32 i;
     u32 j;
-    s32 base;
 
     w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 5);
     w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
@@ -65,12 +64,11 @@ static s32 fx_surge_init(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
     w->wob2 = 0.2f;
     for (i = 0; i < 12; i++) {
         w->seed[i] = 0;
-        base = (s32)(i * -0x4000) / 12;
-        for (j = 0; j < 16; j++) {
-            w->rprog[i][j] = base + (s32)(j * -0x1000) / 16;
+        for (u = 0; u < 16; u++) {
+            w->rprog[i][u] = (s32)(i * -0x4000) / 12 + (s32)(u * -0x1000) / 16;
         }
         for (j = 0; j < 96; j++) {
-            w->gprog[i][j] = base;
+            w->gprog[i][j] = (s32)(i * -0x4000) / 12;
         }
     }
     w->rrate = 0x513;
