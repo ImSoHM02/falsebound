@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxslf.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -14,24 +15,24 @@
 #include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x102C */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10E4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1280 */
-/* @text 0x14E0 fn_35_14E0 (size 0x3D4) */
+#include "effect/lib/prim/fx_quad_screen_uvc.inc" /* @text 0x14E0 */
 /* @text 0x18B4 fn_35_18B4 (size 0xD60) */
-/* @text 0x2614 fn_35_2614 (size 0x394) */
-/* @text 0x29A8 fn_35_29A8 (size 0x3CC) */
+#include "effect/lib/slf/fx_orbit64e_place_slf.inc" /* @text 0x2614 */
+#include "effect/lib/slf/fx_orbit64e_draw_slf.inc" /* @text 0x29A8 */
 #include "effect/lib/ring/fx_rings2x2b_place_n1.inc" /* @text 0x2D74 */
-/* @text 0x2F34 fn_35_2F34 (size 0x4D8) */
-/* @text 0x340C fn_35_340C (size 0x428) */
-/* @text 0x3834 fn_35_3834 (size 0x594) */
+#include "effect/lib/slf/fx_rings2x2_draw_slf.inc" /* @text 0x2F34 */
+#include "effect/lib/slf/fx_strands40_place_slf.inc" /* @text 0x340C */
+#include "effect/lib/slf/fx_streams40_draw_slf.inc" /* @text 0x3834 */
 #include "effect/lib/orb/fx_helix64b_place_n1.inc" /* @text 0x3DC8 */
 #include "effect/lib/orb/fx_helix64b_draw_r5.inc" /* @text 0x401C */
 #include "effect/lib/wave/fx_wave_shape_n1.inc" /* @text 0x4330 */
 #include "effect/lib/ring/fx_halo33_draw_r7.inc" /* @text 0x44F4 */
-/* @text 0x4800 fn_35_4800 (size 0x464) */
+#include "effect/lib/slf/fx_streams48_place_slf.inc" /* @text 0x4800 */
 #include "effect/lib/trail/fx_streams80_draw_r2.inc" /* @text 0x4C64 */
-/* @text 0x5004 fn_35_5004 (size 0x280) */
-/* @text 0x5284 fn_35_5284 (size 0x4B8) */
-/* @text 0x573C fn_35_573C (size 0x11C) */
-/* @text 0x5858 fn_35_5858 (size 0x3C8) */
+#include "effect/lib/slf/fx_discs10_place_slf.inc" /* @text 0x5004 */
+#include "effect/lib/slf/fx_discs10_draw_slf.inc" /* @text 0x5284 */
+#include "effect/lib/slf/fx_slf_halo_place.inc" /* @text 0x573C */
+#include "effect/lib/slf/fx_slf_halo_draw.inc" /* @text 0x5858 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */

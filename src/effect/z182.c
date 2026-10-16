@@ -6,19 +6,45 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxra.h>
+
+/* z182's constants of the Ra bodies (z164's are the defaults) */
+#define RA_O40_KR 300.0f
+#define RA_O40_KW 60.0f
+#define RA_O40_KH1 100.0f
+#define RA_O40_KH0 60.0f
+#define RA_OB_KR0 80.0f
+#define RA_OB_KR1 300.0f
+#define RA_OB_KH0 4.0f
+#define RA_OB_H(x) (8.0f + 4.0f * (x))
+#define RA_OP_K 1280.0f
+#define RA_OD_W0 8.0f
+#define RA_OD_W1 2.4f
+#define RA_FA_F104 30.0f
+#define RA_FA_F108 60.0f
+#define RA_FA_F10C 30.0f
+#define RA_FA_F110 60.0f
+#define RA_FA_F184 400.0f
+#define RA_FA_F188 20.0f
+#define RA_FA_F18C 20.0f
+#define RA_FA_SAME_HELIX
+#define RA_FI_K78 256.0f
+#define RA_FI_R0 500.0f
+#define RA_FI_RD 200.0f
 
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x1B4 _unresolved (size 0x488) */
-/* @text 0x63C fn_39_63C (size 0x620) */
-/* @text 0xC5C fn_39_C5C (size 0x444) */
+#include "effect/lib/ra/ra_unresolved.inc"
+#include "effect/lib/funnel/fx_fn_init2_ra.inc" /* @text 0x63C */
+#include "effect/lib/funnel/fx_fnp_init_ra.inc" /* @text 0xC5C */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10A0 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x123C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x14D0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1730 */
-/* @text 0x1AAC fn_39_1AAC (size 0xA74) */
+#include "effect/lib/funnel/fx_fnp_update_z164.inc" /* @text 0x1AAC */
 #include "effect/lib/ring/fx_rings2_place.inc" /* @text 0x2520 */
-/* @text 0x274C fn_39_274C (size 0x41C) */
+#include "effect/lib/funnel/fx_rings2_draw_z164.inc" /* @text 0x274C */
 #include "effect/lib/funnel/fx_grid9_place.inc" /* @text 0x2B68 */
 #include "effect/lib/funnel/fx_fnband_draw_r1.inc" /* @text 0x2D34 */
 #include "effect/lib/prim/fx_line9_place.inc" /* @text 0x32E0 */
@@ -27,19 +53,19 @@
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x3ACC */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3E6C */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x408C */
-/* @text 0x43B8 fn_39_43B8 (size 0x630) */
-/* @text 0x49E8 fn_39_49E8 (size 0x388) */
-/* @text 0x4D70 fn_39_4D70 (size 0x314) */
-/* @text 0x5084 fn_39_5084 (size 0x2E4) */
-/* @text 0x5368 fn_39_5368 (size 0x4F0) */
-/* @text 0x5858 fn_39_5858 (size 0x388) */
-/* @text 0x5BE0 fn_39_5BE0 (size 0x3B4) */
-/* @text 0x5F94 fn_39_5F94 (size 0x27C) */
-/* @text 0x6210 fn_39_6210 (size 0x330) */
-/* @text 0x6540 fn_39_6540 (size 0x1F8) */
-/* @text 0x6738 fn_39_6738 (size 0x198) */
-/* @text 0x68D0 fn_39_68D0 (size 0x1D0) */
-/* @text 0x6AA0 fn_39_6AA0 (size 0x2F8) */
+#include "effect/lib/funnel/fx_fn_update2_ra.inc" /* @text 0x43B8 */
+#include "effect/lib/funnel/fx_fnmodel8_mtx_ra.inc" /* @text 0x49E8 */
+#include "effect/lib/funnel/fx_fnscreen_draw_ra.inc" /* @text 0x4D70 */
+#include "effect/lib/funnel/fx_funnel_orbs40_ra.inc" /* @text 0x5084 */
+#include "effect/lib/funnel/fx_swarm40_draw_ra.inc" /* @text 0x5368 */
+#include "effect/lib/funnel/fx_orbit64_place_ra.inc" /* @text 0x5858 */
+#include "effect/lib/funnel/fx_orbit64_draw_ra.inc" /* @text 0x5BE0 */
+#include "effect/lib/funnel/fx_funnel_orbs_ra.inc" /* @text 0x5F94 */
+#include "effect/lib/funnel/fx_swarm128f_draw_ra.inc" /* @text 0x6210 */
+#include "effect/lib/ra/fx_ra_sparks_init.inc" /* @text 0x6540 */
+#include "effect/lib/ra/fx_ra_sparks_update.inc" /* @text 0x6738 */
+#include "effect/lib/ra/fx_ra_sparks_place.inc" /* @text 0x68D0 */
+#include "effect/lib/ra/fx_ra_sparks_draw.inc" /* @text 0x6AA0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
-/* @text 0x38 fn_39_38 (size 0x17C) */
+#include "effect/lib/init/fx_collect_targets_2_z164.inc" /* @text 0x38 */
