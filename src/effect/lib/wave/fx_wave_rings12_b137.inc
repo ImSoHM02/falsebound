@@ -1,0 +1,66 @@
+/*
+ * b137's twelve rings (fx_wave_rings16_r1 without the alpha fade): ring e copies its position from its scratch
+ * record, derives its two radii from its progress and fills the sine and cosine tables of 17 points per radius.
+ */
+typedef struct FxWaveWork_b137r {
+    /* 0x000 */ u8 pad0[0x20];
+    /* 0x020 */ s32 frame;
+    /* 0x024 */ u8 pad24[0x1F0 - 0x24];
+    /* 0x1F0 */ Vec pos[12];
+    /* 0x280 */ f32 ra16[12];
+    /* 0x2B0 */ f32 rb16[12];
+    /* 0x2E0 */ f32 k0;
+    /* 0x2E4 */ f32 k1;
+    /* 0x2E8 */ f32 k2;
+    /* 0x2EC */ f32 k3;
+    /* 0x2F0 */ u8 pad2F0[0x2FC - 0x2F0];
+    /* 0x2FC */ s32 ph;
+    /* 0x300 */ f32 phamp;
+    /* 0x304 */ s32 prog16[12];
+} FxWaveWork_b137r;
+
+typedef struct FxWaveScratch_b137r {
+    /* 0x0000 */ struct {
+        u8 pad0[0x34];
+        Vec v34;
+        u8 pad40[0xCC - 0x40];
+    } rec[12];
+    /* 0x0990 */ u8 pad990[0x9C4 - 0x990];
+    /* 0x09C4 */ f32 sin16[12][2][17];
+    /* 0x1024 */ f32 cos16[12][2][17];
+} FxWaveScratch_b137r;
+
+static void fx_wave_rings12_b137(void* unused, FxWaveWork_b137r* w, FxWaveScratch_b137r* s)
+{
+    f32 amp;
+    s32 e;
+    s32 m;
+    s32 base;
+    s32 k;
+    s32 a;
+    f32 r;
+
+    base = 0;
+    amp = 1.0f;
+    if (w->frame % 2 != 0) {
+        base = w->ph;
+        amp = w->phamp;
+    }
+    for (e = 0; e < 12; e++) {
+        w->pos[e] = s->rec[e].v34;
+        w->ra16[e] = w->k0 + w->k2 * (f32)w->prog16[e] / 16384.0f;
+        w->rb16[e] = w->k1 + w->k3 * (f32)w->prog16[e] / 16384.0f;
+        for (m = 0; m < 2; m++) {
+            if (m == 0) {
+                r = w->ra16[e] * amp;
+            } else {
+                r = w->rb16[e] * amp;
+            }
+            for (k = 0; k <= 16; k++) {
+                a = base + (k << 16) / 16;
+                s->sin16[e][m][k] = r * fn_800A99F4(a);
+                s->cos16[e][m][k] = r * fn_800A99F4(a + 0x4000);
+            }
+        }
+    }
+}
