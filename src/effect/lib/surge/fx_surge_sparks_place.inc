@@ -14,7 +14,6 @@ static void fx_surge_sparks_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
     f32 r;
     f32 y;
     f32 h;
-    f32 sz;
 
     a1 = 0x5863;
     a2 = 0x2356;
@@ -31,8 +30,7 @@ static void fx_surge_sparks_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
             r = w->rad2 * fn_800A99F4(q);
             y = r * fn_800A99F4(a1 + 0x4000);
             h = r * fn_800A99F4(a1);
-            sz = w->size2 + w->wob2 * fn_800A99F4(a3);
-            s->size[i] = w->size0 + fn_800A99F4(q) * sz;
+            s->size[i] = w->size0 + fn_800A99F4(q) * (w->size2 + w->wob2 * fn_800A99F4(a3));
             s->pts[i].x = h * fn_800A99F4(a2);
             s->pts[i].y = y + (w->rise2 * (f32)q) / 16384.0f;
             s->pts[i].z = h * fn_800A99F4(a2 + 0x4000);
@@ -45,8 +43,7 @@ static void fx_surge_sparks_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
             r = w->rad1 * fn_800A99F4(q);
             y = r * fn_800A99F4(a1 + 0x4000);
             h = r * fn_800A99F4(a1);
-            sz = w->size1 + w->wob1 * fn_800A99F4(a3);
-            s->size[i] = w->size0 + fn_800A99F4(q) * sz;
+            s->size[i] = w->size0 + fn_800A99F4(q) * (w->size1 + w->wob1 * fn_800A99F4(a3));
             s->pts[i].x = h * fn_800A99F4(a2);
             s->pts[i].y = y;
             s->pts[i].z = h * fn_800A99F4(a2 + 0x4000);
@@ -57,8 +54,8 @@ static void fx_surge_sparks_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
             }
         }
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
+        a3 += 0x5853;
         a1 += 0x2358;
         a2 += 0x5358;
-        a3 += 0x5853;
     }
 }

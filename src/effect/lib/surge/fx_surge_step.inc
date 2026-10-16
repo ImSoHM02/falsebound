@@ -30,7 +30,7 @@ static void fx_surge_step(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
     u32 j;
     s32 fin;
     s32 done;
-    s32 cnt;
+    s32 k;
 
     fin = 0;
     done = 0;
@@ -84,7 +84,7 @@ static void fx_surge_step(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
         if (0xFFFF <= w->stage && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
         } else if (w->kind[i] == 0) {
-            w->prog[i] = w->rate + (w->rate_f * w->frame + w->prog[i]);
+            w->prog[i] += w->rate_f * w->frame + w->rate;
         } else {
             w->prog[i] += w->rate;
         }
@@ -105,45 +105,45 @@ static void fx_surge_step(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
     if (fin == 0x80) {
         done = 1;
     }
-    cnt = 0;
+    i = 0;
     if (w->pflag != 0) {
         ctl->running = 1;
-        for (i = 0; i < 12; i++) {
+        for (k = 0; k < 12; k++) {
             for (j = 0; j < 16; j++) {
-                w->rprog[i][j] += w->rrate;
+                w->rprog[k][j] += w->rrate;
             }
             for (j = 0; j < 96; j++) {
-                w->gprog[i][j] += w->grate;
+                w->gprog[k][j] += w->grate;
             }
             if (w->stage < 0xFFFE) {
                 w->light_state = 1;
-                if (w->rprog[i][15] >= 0x4000) {
+                if (w->rprog[k][15] >= 0x4000) {
                     for (j = 0; j < 16; j++) {
-                        w->rprog[i][j] = (s32)(j * -0x1000) / 16;
+                        w->rprog[k][j] = (s32)(j * -0x1000) / 16;
                     }
                     for (j = 0; j < 96; j++) {
-                        w->gprog[i][j] = (s32)(j * -0x1000) / 96;
+                        w->gprog[k][j] = (s32)(j * -0x1000) / 96;
                     }
-                    w->ctr[i] = w->dst;
-                    w->seed[i] += 0x7576;
+                    w->ctr[k] = w->dst;
+                    w->seed[k] += 0x7576;
                 }
             } else {
                 w->light_state = 2;
                 for (j = 0; j < 16; j++) {
-                    if (w->rprog[i][j] >= 0x4000) {
-                        w->rprog[i][j] = 0x4000;
-                        cnt++;
+                    if (w->rprog[k][j] >= 0x4000) {
+                        w->rprog[k][j] = 0x4000;
+                        i++;
                     }
                 }
                 for (j = 0; j < 96; j++) {
-                    if (w->gprog[i][j] >= 0x4000) {
-                        w->gprog[i][j] = 0x4000;
-                        cnt++;
+                    if (w->gprog[k][j] >= 0x4000) {
+                        w->gprog[k][j] = 0x4000;
+                        i++;
                     }
                 }
             }
         }
-        if (cnt == 0x540) {
+        if (i == 0x540) {
             done++;
             ctl->running = 0;
         }

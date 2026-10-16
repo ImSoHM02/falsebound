@@ -24,15 +24,13 @@ typedef struct FxPulses4Work {
 static void fx_pulses4_step(void* unused, FxPulses4Work* w, void* scratch)
 {
     f32 zero = 0.0f;
-    s32 c1 = 0;
-    s32 c2 = 0x4000;
     s32 lim = w->lap + 0x4000;
     s32 i;
     Vec off;
 
     for (i = 0; i < 4; i++) {
-        off.x = w->k * fn_800A99F4(c1);
-        off.y = w->k * fn_800A99F4(c2);
+        off.x = w->k * fn_800A99F4(i * 0x5357);
+        off.y = w->k * fn_800A99F4(i * 0x3862 + 0x4000);
         off.z = zero;
         if (w->prog[i] <= 0) {
             w->start[i] = w->src;
@@ -54,7 +52,5 @@ static void fx_pulses4_step(void* unused, FxPulses4Work* w, void* scratch)
             w->end[i] = w->dst;
             PSVECAdd(&w->end[i], &off, &w->end[i]);
         }
-        c2 += 0x3862;
-        c1 += 0x5357;
     }
 }
