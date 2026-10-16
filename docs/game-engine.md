@@ -553,8 +553,24 @@ lights the six god scenes with their own light sets, chosen by `evt_ids[script]`
 `fn_800D34AC` (`lis`/`addi` at 0x800D34F8/0x800D3508); the commands in `fn_800D34AC` (0x800D3510/0x800D3518), `call` (0x800D2110/
 0x800D211C), `jump` (0x800D2138/0x800D2148) and `mark` (0x800D2074/0x800D2084); the ids in `fn_800D378C` (0x800D3794/0x800D37A4) and
 `fn_800D176C` (through the unit's `.rodata` base); the count 51 in `cmpwi` at 0x800D34D0 and 0x800D37E4 and the search count `li r0,17`
-at 0x800D37A0. A wider id table could sit at the end of the command block (every `lis` stays 0x8018): two `addi`, two `cmpwi` and the `li`
-change; the 3D pass keeps reading the god ids from the old table. Not tried.
+at 0x800D37A0. Those 15 instructions are all D-form (the table addresses, counts and rounds sit in their 16-bit immediates); nothing else
+in the code reads the three tables or addresses inside them (every `lis`/`addi` pair and data word of the DOL checked).
+
+**What limits a larger block** (checked 2026-10-17 against the code and by running a relocated block):
+
+* Offsets in the table and in `jump`/`call`/`mark` are unsigned 16 bits from the command base, so the commands are at most 64 KB and
+  the base is their lowest address.
+* `EvtState.script` is one byte and script -1 is stored as 255, so 255 scripts with an id is the most. The 3D pass reads
+  `evt_ids[script]` from the old table whatever the count: for scripts 51..255 it reads the player's other `.rodata` (0x80181184 up to
+  0x801814B4), and no word there is one of the six god ids, so such scripts get the default lights (script -1 reads index 255 the same way).
+  A larger id table must therefore leave the first 51 ids where they are.
+* The id search runs `li r0,N` rounds of 3 and gives up at `cmpwi r5,count`; with a count that is not a multiple of 3, entries past it are
+  harmless (a hit there is at or past the count: "not found").
+* There is no free room next to the block. The largest region the game leaves free on demand is the end of the text bank's region
+  (`0x800F157C..0x80148EBC`): the game reads messages only through their u32 start index (5.3), so storing identical messages and endings
+  of other messages once leaves 44,944 bytes at its end that nothing reads. The three tables moved there (header, ids, offsets, commands;
+  the 15 immediates changed, the first 51 ids kept at 0x801810B8 as well) play as before, and new scripts 51 and up with new ids start from
+  a mission's `event` command (tried on PC, 2026-10-17; not on a console yet).
 
 ### 3.5 The map scene (scene 6)
 
@@ -1147,7 +1163,7 @@ count.
 | army slots / formations per side; skill cards carried / equipped; ranking | 8 / 10; 512 / 3; 5 |
 | effect modules in memory / running effects | 16 / 4 |
 | lights / camera stack / timed camera moves | 8 / 4 / 8 |
-| event scripts | 51 ids plus script -1, 0x60D0 command bytes (4 free), 16 windows, 10 pictures, 10 models, call depth 4, 0x1D0000 bytes of scene arena per script |
+| event scripts | 51 ids plus script -1, 0x60D0 command bytes (4 free), 16 windows, 10 pictures, 10 models, call depth 4, 0x1D0000 bytes of scene arena per script; with the tables moved (3.4): 255 scripts (one-byte script number) and 64 KB of commands (16-bit offsets) |
 | sound | 64 voices, 8 groups, 6 streams, 32 queued events, 256 cue slots, 192-entry bank table (189 used) |
 | asset registry | kinds 0-8, sub ids 0..0xFE |
 
