@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxz110.h>
 #include <effect/lib/fxslf.h>
 
 #include "effect/lib/pool_prefix.inc"
@@ -18,8 +19,8 @@
 #include "effect/lib/slf/fx_orbit64e_draw_z110.inc" /* @text 0x2028 */
 #include "effect/lib/ring/fx_rings2x2b_place_n2.inc" /* @text 0x23F4 */
 #include "effect/lib/slf/fx_rings2x2_draw_z110.inc" /* @text 0x25B4 */
-/* @text 0x2A8C fn_27_2A8C (size 0x400) */
-/* @text 0x2E8C fn_27_2E8C (size 0x570) */
+#include "effect/lib/slf/fx_strands32_place_z110.inc" /* @text 0x2A8C */
+#include "effect/lib/slf/fx_streams32_draw_z110.inc" /* @text 0x2E8C */
 #include "effect/lib/orb/fx_helix64b_place_n2.inc" /* @text 0x33FC */
 #include "effect/lib/orb/fx_helix64b_draw_r4.inc" /* @text 0x3650 */
 #include "effect/lib/wave/fx_wave_shape_n1_r1.inc" /* @text 0x3964 */
