@@ -11,7 +11,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x168 _unresolved (size 0x5A0): after fx_collect_targets_v below */
-/* @text 0x708 fn_35_708: fx_slf_init, after _unresolved below */
+#include "effect/lib/slf/fx_slf_init.inc" /* @text 0x708 */
 #include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x102C */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10E4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1280 */
@@ -36,5 +36,5 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
-#include "effect/lib/slf/slf_unresolved.inc" /* @text 0x168 */
+/* @text 0x168 _unresolved (size 0x5A0) */
 #include "effect/lib/slf/fx_slf_init.inc" /* @text 0x708 */

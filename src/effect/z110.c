@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxslf.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -13,7 +14,7 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x564 */
 /* @text 0x7C4 fn_27_7C4 (size 0x860) */
 /* @text 0x1024 fn_27_1024 (size 0xC70) */
-/* @text 0x1C94 fn_27_1C94 (size 0x394) */
+#include "effect/lib/slf/fx_orbit64e_place_z110.inc" /* @text 0x1C94 */
 /* @text 0x2028 fn_27_2028 (size 0x3CC) */
 #include "effect/lib/ring/fx_rings2x2b_place_n2.inc" /* @text 0x23F4 */
 /* @text 0x25B4 fn_27_25B4 (size 0x4D8) */

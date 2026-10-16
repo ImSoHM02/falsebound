@@ -12,7 +12,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x170 _unresolved (size 0x3DC): after fx_collect_targets_2_r1 below */
-/* @text 0x54C fn_12_54C: fx_kuri_init, after _unresolved below */
+#include "effect/lib/kuri/fx_kuri_init.inc" /* @text 0x54C */
 #include "effect/lib/init/fx_fade_init_p1.inc" /* @text 0xE98 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF38 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x10D4 */
@@ -32,5 +32,5 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_r1.inc" /* @text 0x30 */
-#include "effect/lib/kuri/kuri_unresolved.inc" /* @text 0x170 */
+/* @text 0x170 _unresolved (size 0x3DC) */
 #include "effect/lib/kuri/fx_kuri_init.inc" /* @text 0x54C */
