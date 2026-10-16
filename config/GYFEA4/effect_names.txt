@@ -1034,3 +1034,4 @@ z110 fn_27_2E8C fx_streams32_draw_z110 slf/fx_streams32_draw_z110.inc
 z110 fn_27_7C4 fx_z110_init z110/fx_z110_init.inc
 z110 fn_27_1024 fx_z110_update z110/fx_z110_update.inc
 z061 fn_18_2BD4 fx_wave_discs_draw_z061 wave/fx_wave_discs_draw_z061.inc
+z061 fn_18_32CC fx_wave_fields_draw_z061 wave/fx_wave_fields_draw_z061.inc
