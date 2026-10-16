@@ -12,7 +12,7 @@
 
 #include "effect/lib/b7/fx_b7_part_init_p1.inc" /* @text 0x3E8 */
 /* @text 0x604 fn_61_604 (size 0x314) */
-/* @text 0x918 fn_61_918 (size 0x500) */
+#include "effect/lib/b7/fx_b7_a_init_p1.inc" /* @text 0x918 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xE18 */
 #include "effect/lib/b7/fx_b7_a_update.inc" /* @text 0x1078 */
 #include "effect/lib/b7/fx_b7_disc_place.inc" /* @text 0x15B8 */
