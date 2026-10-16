@@ -970,3 +970,9 @@ z163 fn_35_5284 fx_discs10_draw_slf slf/fx_discs10_draw_slf.inc
 z163 fn_35_2F34 fx_rings2x2_draw_slf slf/fx_rings2x2_draw_slf.inc
 z181 fn_38_29A4 fx_orbit64e_draw_slf slf/fx_orbit64e_draw_slf.inc
 z181 fn_38_5000 fx_discs10_place_slf slf/fx_discs10_place_slf.inc
+b019 fn_69_3F8 fx_b19_init b19/fx_b19_init.inc
+z010 fn_9_5BC fx_b19_init_p1 b19/fx_b19_init_p1.inc
+b019 fn_69_E08 fx_b19_step b19/fx_b19_step.inc
+b019 fn_69_1A6C fx_b19_clock_place b19/fx_b19_clock_place.inc
+b019 fn_69_1F24 fx_b19_hands_draw b19/fx_b19_hands_draw.inc
+b019 fn_69_2910 fx_b19_grid_draw b19/fx_b19_grid_draw.inc
