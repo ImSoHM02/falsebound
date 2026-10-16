@@ -27,7 +27,7 @@
 #include "effect/lib/slf/fx_streams48_place_z110.inc" /* @text 0x3E34 */
 #include "effect/lib/trail/fx_streams80_draw_r1.inc" /* @text 0x4298 */
 #include "effect/lib/slf/fx_discs10_place_z110.inc" /* @text 0x4638 */
-/* @text 0x48B8 fn_27_48B8 (size 0x4B8) */
+#include "effect/lib/slf/fx_discs10_draw_z110.inc" /* @text 0x48B8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
