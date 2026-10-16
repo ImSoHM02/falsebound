@@ -1039,3 +1039,7 @@ b028 fn_78_15DC fx_scr80_step scr80/fx_scr80_step.inc
 b028 fn_78_3BE4 fx_scr80_orbit_draw scr80/fx_scr80_orbit_draw.inc
 b028 fn_78_418C fx_scr80_helix_draw scr80/fx_scr80_helix_draw.inc
 b028 fn_78_4958 fx_scr80_swarm_place scr80/fx_scr80_swarm_place.inc
+b027 fn_77_4FC8 fx_s80b_init scr80/fx_s80b_init.inc
+b027 fn_77_53E8 fx_s80b_step scr80/fx_s80b_step.inc
+b027 fn_77_5698 fx_s80b_place scr80/fx_s80b_place.inc
+b027 fn_77_5A64 fx_s80b_draw scr80/fx_s80b_draw.inc

@@ -144,4 +144,79 @@ typedef struct FxScr80Scratch {
     /* 0x0010 */ u8 rest[0x3FB0 - 0x10];
 } FxScr80Scratch;
 
+/*
+ * b027's second part (right after FxScr80Top, at +0x30C + 0x3EA8 of the controller): a column of 16 rings of ten
+ * sprites (ring C, each with a glint, ring D) that rises from the first attachment point (p2C) towards the second (p38)
+ * as `rise` grows, ring i starting once rise passes i/16 of the way; plus 12 x 20 timers of a third ring (ring B) that
+ * the step advances but nothing places or draws. The sprite atlas (atlas_c) scrolls by one cell width per frame.
+ */
+typedef struct FxS80BWork {
+    /* 0x0000 */ GameTexBuf* tex[4];  /* unused, ring C atlas sprite, glint sprite, unused */
+    /* 0x0010 */ s32 flags;
+    /* 0x0014 */ s32 frame;
+    /* 0x0018 */ s32 stage;           /* 1: ring B runs, 2: ring B ends, 3, 0xFFFF fade-out, 0x10000 over */
+    /* 0x001C */ s32 sub;             /* ring C runs while >= 0 */
+    /* 0x0020 */ Vec dst;             /* the host's destination (copied every frame) */
+    /* 0x002C */ Vec p2C;             /* attachment point 1 of the first target: the column's start */
+    /* 0x0038 */ Vec p38;             /* attachment point 0: the column's end */
+    /* 0x0044 */ u8 pad44[0x50 - 0x44];
+    /* ring B: 12 x 20 timers */
+    /* 0x0050 */ s32 n_b;
+    /* 0x0054 */ s32 base_b;
+    /* 0x0058 */ s32 span_b;
+    /* 0x005C */ s32 ang_b[12][20];
+    /* 0x041C */ u8 pad41c[0x1A9C - 0x41C];
+    /* 0x1A9C */ s16 live_b[12][20];
+    /* 0x1C7C */ s32 b1c7c[12][20];
+    /* 0x203C */ s32 prog_b[12][20];
+    /* 0x23FC */ s32 rate_b;
+    /* 0x2400 */ f32 b0;
+    /* 0x2404 */ f32 b1;
+    /* 0x2408 */ f32 b2;
+    /* 0x240C */ f32 b3;
+    /* 0x2410 */ u8 col_b[4];
+    /* ring C: 16 rings of 10 sprites */
+    /* 0x2414 */ s32 blend_c;         /* blend mode of ring C, -1 = none */
+    /* 0x2418 */ s32 rise;            /* 0..0x4000: how far the column has risen */
+    /* 0x241C */ s32 rise_rate;
+    /* 0x2420 */ f32 f2420;
+    /* 0x2424 */ f32 f2424;
+    /* 0x2428 */ f32 f2428;
+    /* 0x242C */ f32 f242c;
+    /* 0x2430 */ Vec org_c[16][10];
+    /* 0x2BB0 */ s16 live_c[16][10];
+    /* 0x2CF0 */ s32 prog_c[16][10];
+    /* 0x2F70 */ s32 rate_c;
+    /* 0x2F74 */ f32 c0;              /* radius at the start and its growth */
+    /* 0x2F78 */ f32 c1;
+    /* 0x2F7C */ f32 c2;              /* size at the start and its growth */
+    /* 0x2F80 */ f32 c3;
+    /* 0x2F84 */ u8 col_c[4];
+    /* 0x2F88 */ s16 atlas_c[6];      /* width, height, first cell u, v, cell width, height (texels) */
+    /* 0x2F94 */ f32 d0;              /* glint size at the start and its growth */
+    /* 0x2F98 */ f32 d1;
+    /* 0x2F9C */ u8 col_d[4];
+} FxS80BWork; /* size 0x2FA0 */
+
+typedef struct FxS80BScratch {
+    /* 0x0000 */ u8 pad0[0xFF0];
+    /* 0x0FF0 */ Vec pos_c[16][10];
+    /* 0x1770 */ f32 size_c[16][10];
+    /* 0x19F0 */ u8 alpha_c[16][10];
+    /* 0x1A90 */ Vec pos_d[16][10];
+    /* 0x2210 */ f32 size_d[16][10];
+    /* 0x2490 */ u8 alpha_d[16][10];
+} FxS80BScratch; /* size 0x2530 */
+
+/* b027's controller and its two work areas. */
+typedef struct FxB027Top {
+    /* 0x0000 */ FxWaveCtl ctl;
+    /* 0x02D0 */ u8 pad2d0[0x30C - 0x2D0];
+    /* 0x030C */ FxScr80Top beam;
+    /* 0x41B4 */ FxS80BWork part;
+} FxB027Top;
+
+static void fx_s80b_place(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc);
+static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc);
+
 #endif /* EFFECT_LIB_FXSCR80_H */
