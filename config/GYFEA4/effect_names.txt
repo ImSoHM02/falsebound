@@ -930,3 +930,4 @@ b011 fn_62_640 fx_b7_b_init_p2 b7/fx_b7_b_init_p2.inc
 b019 fn_69_4850 fx_b19_swarm_place b19/fx_b19_swarm_place.inc
 b019 fn_69_39AC fx_b19_rings_draw b19/fx_b19_rings_draw.inc
 b019 fn_69_307C fx_b19_orbit_place b19/fx_b19_orbit_place.inc
+b019 fn_69_263C fx_b19_grid_place b19/fx_b19_grid_place.inc

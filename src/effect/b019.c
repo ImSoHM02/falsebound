@@ -14,7 +14,7 @@
 /* @text 0xE08 fn_69_E08 (size 0xC64) */
 /* @text 0x1A6C fn_69_1A6C (size 0x4B8) */
 /* @text 0x1F24 fn_69_1F24 (size 0x718) */
-/* @text 0x263C fn_69_263C (size 0x2D4) */
+#include "effect/lib/b19/fx_b19_grid_place.inc" /* @text 0x263C */
 /* @text 0x2910 fn_69_2910 (size 0x76C) */
 #include "effect/lib/b19/fx_b19_orbit_place.inc" /* @text 0x307C */
 #include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3468 */

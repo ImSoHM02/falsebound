@@ -14,6 +14,11 @@
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block before this function's own literals
+     * (docs/effect-lib.md, "Float literals are pooled when a function is compiled"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     FxB7AWork* a = (FxB7AWork*)((u8*)ctl + 0x30C);
     FxB7BWork* b = (FxB7BWork*)((u8*)a + 0x15D8);
     FxB7PartInitWork* c = (FxB7PartInitWork*)((u8*)b + 0x1D4);
