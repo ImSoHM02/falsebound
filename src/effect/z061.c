@@ -33,7 +33,7 @@
 /* @text 0xD68 fn_18_D68 (size 0x854) */
 /* @text 0x15BC fn_18_15BC (size 0xC64) */
 #include "effect/lib/wave/fx_wave_rings16_pts_z061.inc" /* @text 0x2220 */
-/* @text 0x2538 fn_18_2538 (size 0x470) */
+#include "effect/lib/wave/fx_wave_rings16_draw_z061.inc" /* @text 0x2538 */
 #include "effect/lib/wave/fx_wave_rings16_r1.inc" /* @text 0x29A8 */
 #include "effect/lib/wave/fx_wave_discs_draw_z061.inc" /* @text 0x2BD4 */
 #include "effect/lib/wave/fx_wave_fields_r1.inc" /* @text 0x3004 */

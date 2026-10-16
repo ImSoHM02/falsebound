@@ -1038,3 +1038,4 @@ z061 fn_18_32CC fx_wave_fields_draw_z061 wave/fx_wave_fields_draw_z061.inc
 z061 fn_18_38E0 fx_wave_helices_draw_z061 wave/fx_wave_helices_draw_z061.inc
 z061 fn_18_30 fx_collect_targets_n_z061 init/fx_collect_targets_n_z061.inc
 z061 fn_18_2220 fx_wave_rings16_pts_z061 wave/fx_wave_rings16_pts_z061.inc
+z061 fn_18_2538 fx_wave_rings16_draw_z061 wave/fx_wave_rings16_draw_z061.inc
