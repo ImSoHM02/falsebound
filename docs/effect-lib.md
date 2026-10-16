@@ -2306,7 +2306,11 @@ changed file), `fixpaths.py`, the run 21/22 tools with `build/run24/` paths, var
 every `include/effect/lib/*.h` for the work type.
 
 ### Left for the next run
-* **z069 and z121** (vortex siblings; `_unresolved` 0.99 alike, update 0.78, init 0.40). Clean retargets (dry run "unaligned 1"):
+* **z069 and z121** (vortex siblings; `_unresolved` 0.99 alike, update 0.78, init 0.40). Done in this run: `orb/fx_orbrings16_place_z069.inc`
+  (z069 `fn_21_3AF8`, retarget of `fx_orbrings16_place`, exact). Tried and reverted (wrong C, `equiv_check` WARNs): `fx_orbrings16_place` -> z121
+  `fn_29_2AA4` (the tool's offset mapping hit the `i` 8/16 conflict: five work offsets wrong), `fx_orbs100_draw_r2` -> z121 `fn_29_2D70`
+  (0x24 bytes short, other angle constants) and `fx_cyls16_draw` -> z121 `fn_29_3360` (one submit call and a `fn_8009FB34` differ):
+  write these by hand from the asm. Candidates from the dry runs:
   `fx_orbrings16_place` -> z069 `fn_21_3AF8` and z121 `fn_29_2AA4` (and `fn_29_3C9C` with an array-overlap warning: other ring counts),
   `fx_orbrings10_place` -> z069 `fn_21_28EC` (overlap warning), `fx_orbs100_draw_r2` -> z121 `fn_29_2D70` (unaligned 6),
   `fx_cyls16_draw` -> z121 `fn_29_3360` (5), z069 `fn_21_31C4` (9); `fx_pairs160_draw` -> z121 `fn_29_37C4` (27) and z069 `fn_21_35F8`
