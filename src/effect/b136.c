@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/grid128/fx_grid_init_p7.inc" /* @text 0x358 */
+#include "effect/lib/grid128/fx_grid128_init_dead.inc"
 #include "effect/lib/grid128/fx_grid_step_n1.inc" /* @text 0xB34 */
 #include "effect/lib/grid128/fx_motes128n_place.inc" /* @text 0x10B4 */
 #include "effect/lib/grid128/fx_sprites128_draw.inc" /* @text 0x145C */
@@ -19,6 +19,14 @@
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x21A0 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2788 */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2A14 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /*
@@ -27,8 +35,10 @@
  * the start, the grid joins them at frame 0x41; both are told to stop later (frames 0x19 and 0x6E). The effect is
  * over when the grid is.
  */
-/* The module's own cloud init is defined after _unresolved (its new literal 30 ends the pool). */
+/* The module's own inits are defined after _unresolved (the cloud init's new literal 30 ends the pool; the grid init
+ * adds none). */
 #include "effect/lib/init/fx_motes256_work.inc"
+static s32 fx_grid_init_p7(FxWaveCtl* ctl, s32 unused, FxGrid128Work* w);
 static s32 fx_motes256_init_p3(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w);
 
 typedef struct FxG128Work {
@@ -111,4 +121,5 @@ s32 _unresolved(FxG128Work* w, s32 cmd)
     return ret;
 }
 
+#include "effect/lib/grid128/fx_grid_init_p7.inc" /* @text 0x358 */
 #include "effect/lib/init/fx_motes256_init_p3.inc" /* @text 0x914 */

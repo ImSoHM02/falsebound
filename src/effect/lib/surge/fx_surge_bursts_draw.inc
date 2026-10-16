@@ -35,8 +35,8 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     ot = fn_800A1998();
     base = w->rspin * w->frame;
     dead.hdr.flags = 0;
-    dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
@@ -98,6 +98,8 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 16; j++) {
             if (w->rprog[i][j] > 0 && w->rprog[i][j] < 0x4000) {
+                t = (j * 0x1850 + (j % 3) * 0x850) + base;
+                k = j % 3;
                 cr = w->rcol[0];
                 cg = w->rcol[1];
                 cb = w->rcol[2];
@@ -106,8 +108,6 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                k = j % 3;
-                t = j * 0x1850 + (k * 0x850 + base);
                 fn_800A2768(&s->rpts[i][j], host->view, &dead.pos, &z[0]);
                 c = dead.pos;
                 sz = s->rsize[i][j];
@@ -126,8 +126,8 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
                 q.v[3].pos.x += cs;
                 q.v[3].pos.y -= sn;
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (z[0] - s->rsize[i][j])));
-                a2 = s->ralpha2[i][j];
-                if (a2 != 0 && k != 0) {
+                if (s->ralpha2[i][j] != 0 && k != 0) {
+                    a2 = s->ralpha2[i][j];
                     cr = FX_DIV(w->rcol2[0] * a2, w->ramax2);
                     cg = FX_DIV(w->rcol2[1] * a2, w->ramax2);
                     cb = FX_DIV(w->rcol2[2] * a2, w->ramax2);

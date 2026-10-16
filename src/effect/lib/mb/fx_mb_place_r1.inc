@@ -12,7 +12,7 @@ static void fx_mb_place_r1(void* unused, FxMbWork_r1* w, void* s)
     f32 ra;
     f32 rb;
     s32 k;
-    s32 ph;
+    u32 ph;
     s32 ang;
     s32 j;
     s32 i;

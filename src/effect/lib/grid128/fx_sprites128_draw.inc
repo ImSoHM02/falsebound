@@ -72,10 +72,10 @@ static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128S
         if (w->mote_prog[i] > 0 && w->mote_prog[i] < 0x4000) {
             seed = i * 0x6580;
             t = seed + (i % 5) * 0x6983;
+            cg = FX_DIV(w->col[1] * s->alpha1[i], w->amax1);
+            cb = FX_DIV(w->col[2] * s->alpha1[i], w->amax1);
+            cr = FX_DIV(w->col[0] * s->alpha1[i], w->amax1);
             ca = s->alpha1[i];
-            cg = FX_DIV(w->col[1] * ca, w->amax1);
-            cb = FX_DIV(w->col[2] * ca, w->amax1);
-            cr = FX_DIV(w->col[0] * ca, w->amax1);
             q.color.r = cr;
             q.color.g = cg;
             q.color.b = cb;

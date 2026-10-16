@@ -39,15 +39,13 @@ static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s
         t1 = a1;
         t2 = a2;
         for (k = 0; k < 64; k++) {
-            sb = (amp * (f32)n / 16384.0f) * fn_800A99F4(t1);
-            sa = (amp * (f32)n / 16384.0f) * fn_800A99F4(t1 + 0x4000);
-            s->pts[j][k].x = sa * fn_800A99F4(t2);
+            sb = (amp * (f32)n / 16384.0f) * fn_800A99F4(t1 + k * 0x6385);
+            sa = (amp * (f32)n / 16384.0f) * fn_800A99F4(t1 + k * 0x6385 + 0x4000);
+            s->pts[j][k].x = sa * fn_800A99F4(t2 + k * 0x9364);
             s->pts[j][k].y = sb;
-            s->pts[j][k].z = sa * fn_800A99F4(t2 + 0x4000);
+            s->pts[j][k].z = sa * fn_800A99F4(t2 + k * 0x9364 + 0x4000);
             PSVECAdd(&s->org[j], &s->pts[j][k], &s->pts[j][k]);
             a2 += 0x9364;
-            t1 += 0x6385;
-            t2 += 0x9364;
             a1 += 0x6385;
         }
         s->alpha[j] = w->alpha * w->fade[j] / 16384;

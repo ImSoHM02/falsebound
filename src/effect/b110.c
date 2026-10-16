@@ -22,6 +22,7 @@
 #include "effect/lib/burst/fx_burst_q_rings_draw.inc" /* @text 0x2B34 */
 #include "effect/lib/ring/fx_pairs192_place.inc" /* @text 0x3024 */
 #include "effect/lib/burst/fx_burst_q_pairs_draw.inc" /* @text 0x320C */
+#include "effect/lib/common/fx_tail03_dead.inc"
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
@@ -34,6 +35,11 @@
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block before this function's own literals
+     * (docs/effect-lib.md, "Float literals are pooled when a function is compiled"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     FxBurstP2* p = (FxBurstP2*)((u8*)ctl + 0x30C);
     FxBurstQ* q = (FxBurstQ*)((u8*)p + 0x1648);
     Vec dir;
