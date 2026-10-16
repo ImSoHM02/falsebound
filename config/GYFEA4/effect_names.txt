@@ -1045,3 +1045,4 @@ z061 fn_18_D68 fx_wave_init_z061 wave/fx_wave_init_z061.inc
 b137 fn_138_3C10 fx_rite_w_draw_b137 rite/fx_rite_w_draw_b137.inc
 b137 fn_138_4088 fx_wave_table_draw_b137 wave/fx_wave_table_draw_b137.inc
 b137 fn_138_2EE4 fx_b7_disc_draw_b137 b7/fx_b7_disc_draw_b137.inc
+b137 fn_138_410 fx_arc_init_b137 arc/fx_arc_init_b137.inc

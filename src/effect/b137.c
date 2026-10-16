@@ -10,7 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x410 fn_138_410 (size 0x3E8) */
+#include "effect/lib/arc/fx_arc_init_b137.inc" /* @text 0x410 */
 /* @text 0x7F8 fn_138_7F8 (size 0x734) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF2C */
 #include "effect/lib/line/fx_line_quads3.inc" /* @text 0x118C */
