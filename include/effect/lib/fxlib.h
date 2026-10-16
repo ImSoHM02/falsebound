@@ -50,6 +50,7 @@
 #include <effect/lib/fxgrid128.h>
 #include <effect/lib/fxdpath1.h>
 #include <effect/lib/fxsurge.h>
+#include <effect/lib/fxvortex.h>
 #include <game/camera.h>
 #include <game/gxstate.h>
 #include <game/light.h>

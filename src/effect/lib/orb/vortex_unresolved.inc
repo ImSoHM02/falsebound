@@ -1,0 +1,107 @@
+/*
+ * Parameters (the defaults are b078's): VXU_INIT the start of the vortex, VXU_T1..VXU_T3 the frames of its stage steps.
+ */
+#ifndef VXU_INIT
+#define VXU_INIT fx_vortex_init
+#endif
+#ifndef VXU_T1
+#define VXU_T1 0x14
+#define VXU_T2 0x32
+#define VXU_T3 0x96
+#endif
+
+/*
+ * The effect function of the vortex modules: the controller with the two end points, the vortex (fx_vortex_update,
+ * work area at +0x30C) and a second part (the funnel's fx_fn_init2 start state at +0x870) that is started and
+ * restarted but never drawn. The vortex runs from frame 0x14; its travel starts at frame VXU_T1, its rings at VXU_T2, it
+ * fades out from VXU_T3; the effect ends after 0x190 frames or when the vortex is done.
+ */
+typedef struct FxVortexMainWork {
+    /* 0x000 */ FxWaveCtl ctl;
+    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
+    /* 0x30C */ FxVortexWork top1;
+    /* 0x870 */ FxFnInit2Work top2;
+} FxVortexMainWork;
+
+s32 _unresolved(FxVortexMainWork* w, s32 cmd)
+{
+    FxVortexWork* t1 = &w->top1;
+    FxFnInit2Work* t2 = (FxFnInit2Work*)(t1 + 1);
+    Vec dir;
+    s32 a;
+    s32 b;
+    s32 ret;
+
+    if (cmd >= 0) {
+        w->ctl.done = 0;
+        w->ctl.frame = 0;
+        w->ctl.t = 0;
+        w->ctl.scale.x = 1.0f;
+        w->ctl.scale.y = 1.0f;
+        w->ctl.scale.z = 1.0f;
+        w->ctl.rx = 0;
+        w->ctl.ry = 0;
+        w->ctl.rz = 0;
+        fx_set_target_joints(1, 1);
+        ret = VXU_INIT(&w->ctl, cmd, t1);
+        if (ret == 0) {
+            return fx_fn_init2(&w->ctl, cmd, t2);
+        }
+        return ret;
+    }
+    w->ctl.running = 0;
+    fn_80093340(w->ctl.view);
+    fn_800930D8(w->ctl.base);
+    a = fn_800A8684();
+    b = fn_800A86A4();
+    fn_800ACE40(a, 0, &w->ctl.src);
+    fn_800ACE40(b, 0, &w->ctl.p2);
+    PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+    if (w->ctl.frame == 0) {
+        w->ctl.mid0 = w->ctl.src;
+        w->ctl.dst = w->ctl.p2;
+        w->ctl.dir0 = w->ctl.dir;
+    }
+    dir = w->ctl.dir;
+    w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
+    w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
+    if (w->ctl.frame >= 0x14) {
+        fx_vortex_update(&w->ctl, cmd, t1);
+    }
+    if (w->ctl.frame >= VXU_T1 && t1->stage1 < 1) {
+        t1->stage1 = 1;
+    }
+    if (w->ctl.frame >= VXU_T2 && t1->stage < 1) {
+        t1->stage = 1;
+    }
+    if (w->ctl.frame >= VXU_T3 && t1->stage < 0xFFFF) {
+        t1->stage = 0xFFFF;
+    }
+    if (w->ctl.frame >= 0x14 && t2->k40 < 1) {
+        t2->k40 = 1;
+    }
+    if (w->ctl.frame >= 0x37 && t2->k40 < 2) {
+        fx_fn_init2b(&w->ctl, cmd, t2);
+        t2->k40 = 2;
+    }
+    if (w->ctl.frame >= 0x8C && t2->k40 < 0xFFFF) {
+        t2->k40 = 0xFFFF;
+    }
+    if (t1->stage == 0x10000) {
+        w->ctl.done = 0x10000;
+    }
+    w->ctl.frame++;
+    w->ctl.frame = w->ctl.frame % 0x1000000;
+    if (w->ctl.frame > 0x190) {
+        return 5;
+    }
+    if (w->ctl.running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (w->ctl.done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
