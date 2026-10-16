@@ -872,3 +872,14 @@ b031 fn_81_C94 fx_pb31_update pb31/fx_pb31_update.inc
 b031 fn_81_1410 fx_pb31_draw_a pb31/fx_pb31_draw_a.inc
 b031 fn_81_18C4 fx_pb31_place_bc pb31/fx_pb31_place_bc.inc
 b031 fn_81_1D08 fx_pb31_draw_bc pb31/fx_pb31_draw_bc.inc
+b128 fn_130_548 fx_volley_init volley/fx_volley_init.inc
+b128 fn_130_E0C fx_volley_step volley/fx_volley_step.inc
+b128 fn_130_177C fx_volley_place volley/fx_volley_place.inc
+b128 fn_130_1A4C fx_volley_disc_draw volley/fx_volley_disc_draw.inc
+b128 fn_130_1FA0 fx_volley_trail_place volley/fx_volley_trail_place.inc
+b128 fn_130_2200 fx_volley_trail_draw volley/fx_volley_trail_draw.inc
+b128 fn_130_2564 fx_volley_sparks_place volley/fx_volley_sparks_place.inc
+b123 fn_125_62C fx_surge_init_p2 surge/fx_surge_init_p2.inc
+b123 fn_125_C30 fx_volley_init_p1 volley/fx_volley_init_p1.inc
+b123 fn_125_3EDC fx_volley_step_r1 volley/fx_volley_step_r1.inc
+b123 fn_125_1500 fx_surge_step surge/fx_surge_step.inc
