@@ -161,6 +161,30 @@ typedef struct FxRktFlake {
     /* 0x28 */ Vec rot;
 } FxRktFlake; /* size 0x34 */
 
+static inline s16 fx_find_free_rkt_tube(FxRktTube* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; p++, i++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_rkt_spark(FxRktSpark* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; p++, i++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count);
 static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count);
 static s32 fx_rkt_hprisms_step(FxRktPrism* e, GfxOT* ot, s32 count);
