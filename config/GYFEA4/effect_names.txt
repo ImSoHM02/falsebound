@@ -917,3 +917,4 @@ b027 fn_77_25A4 fx_mb_draw_r2 mb/fx_mb_draw_r2.inc
 z132 fn_30_293C fx_mb_draw_r3 mb/fx_mb_draw_r3.inc
 z151 fn_33_20AC fx_surge_streak_draw_r1 surge/fx_surge_streak_draw_r1.inc
 z267 fn_42_2004 fx_mb_place_r2 mb/fx_mb_place_r2.inc
+b023 fn_73_2190 fx_disc_tables_place_r1 orb/fx_disc_tables_place_r1.inc
