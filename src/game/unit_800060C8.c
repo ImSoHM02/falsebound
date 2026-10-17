@@ -1176,7 +1176,7 @@ void fn_800240F4(void)
         return;
     }
     if (TestBit(g->flags, 0)) {
-        if (fn_80092C84(0, 1, 0x100) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
+        if (game_pad_query(0, 1, 0x100) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
             g->popup[1].flags |= 0x8000;
         }
     } else {
@@ -2635,7 +2635,7 @@ void fn_800205C4(u16 target)
 
 
 /* pad 0 button test: kind 1 = pressed this frame, 2 = repeating (stick/d-pad edges), 0 = held */
-#define PAD_cfec(kind, bits) fn_80092C84(0, (kind), (bits))
+#define PAD_cfec(kind, bits) game_pad_query(0, (kind), (bits))
 
 /* The pad snapshot of the map scene is cleared while a window owns the input. */
 #define PAD_CLEAR_cfec()                                                                                           \
@@ -2673,7 +2673,7 @@ void fn_8001CFEC(void)
     int row;
 
     if (TestBit(g->flags2, 0)) {
-        step = fn_80092B08(0, 1);
+        step = game_pad_get_stick(0, 1);
         if (step > 0) {
             if (g->unk1244[3] == 0xFF) {
                 step = 0;
@@ -3785,17 +3785,17 @@ done_cfec:
         }
     }
     if ((g->mode == 0 && g->phase < 0xA) || (g->mode == 2 && g->phase == 0xB)) {
-        g_map_pad.stick_x = fn_80092B08(0, 0);
-        g_map_pad.stick_y = fn_80092B08(0, 1);
-        g_map_pad.cstick_x = fn_80092B08(0, 2);
-        g_map_pad.cstick_y = fn_80092B08(0, 3);
-        g_map_pad.analog_l = fn_80092A08(0, 2);
-        g_map_pad.analog_r = fn_80092A08(0, 3);
+        g_map_pad.stick_x = game_pad_get_stick(0, 0);
+        g_map_pad.stick_y = game_pad_get_stick(0, 1);
+        g_map_pad.cstick_x = game_pad_get_stick(0, 2);
+        g_map_pad.cstick_y = game_pad_get_stick(0, 3);
+        g_map_pad.analog_l = game_pad_get_analog(0, 2);
+        g_map_pad.analog_r = game_pad_get_analog(0, 3);
     } else if (g->mode == 0x3E7) {
-        g_map_pad.cstick_x = fn_80092B08(0, 2);
-        g_map_pad.cstick_y = fn_80092B08(0, 3);
-        g_map_pad.analog_l = fn_80092A08(0, 2);
-        g_map_pad.analog_r = fn_80092A08(0, 3);
+        g_map_pad.cstick_x = game_pad_get_stick(0, 2);
+        g_map_pad.cstick_y = game_pad_get_stick(0, 3);
+        g_map_pad.analog_l = game_pad_get_analog(0, 2);
+        g_map_pad.analog_r = game_pad_get_analog(0, 3);
     }
 }
 

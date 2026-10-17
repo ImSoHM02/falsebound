@@ -75,7 +75,7 @@ void main(void) {
         volatile u32 elapsed;
 
         /* Soft reset, unless the memory card screen is busy writing. */
-        if (fn_80092FC0()) {
+        if (game_pad_update()) {
             int do_reset = 1;
             if (fn_8009E25C() && fn_800D380C()) {
                 do_reset = 0;
@@ -116,7 +116,7 @@ void main(void) {
                 disc_error = 1;
                 goto again;
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, HSD_PAD_START)) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, HSD_PAD_START)) {
                 fn_8009D814(0);
             }
             if (fn_80094460(1)) {

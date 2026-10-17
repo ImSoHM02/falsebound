@@ -2109,18 +2109,18 @@ int fn_80026718(u8* state)
 {
     u32 held;
 
-    held = fn_80092C84(0, 1, 8);
-    held |= fn_80092C84(0, 1, 4);
-    held |= fn_80092C84(0, 1, 1);
-    held |= fn_80092C84(0, 1, 2);
-    held |= fn_80092C84(0, 1, 0x100);
-    held |= fn_80092C84(0, 1, 0x200);
-    held |= fn_80092C84(0, 1, 0x400);
-    held |= fn_80092C84(0, 1, 0x800);
-    held |= fn_80092C84(0, 1, 0x10);
-    held |= fn_80092C84(0, 1, 0x40);
-    held |= fn_80092C84(0, 1, 0x20);
-    held |= fn_80092C84(0, 1, 0x1000);
+    held = game_pad_query(0, 1, 8);
+    held |= game_pad_query(0, 1, 4);
+    held |= game_pad_query(0, 1, 1);
+    held |= game_pad_query(0, 1, 2);
+    held |= game_pad_query(0, 1, 0x100);
+    held |= game_pad_query(0, 1, 0x200);
+    held |= game_pad_query(0, 1, 0x400);
+    held |= game_pad_query(0, 1, 0x800);
+    held |= game_pad_query(0, 1, 0x10);
+    held |= game_pad_query(0, 1, 0x40);
+    held |= game_pad_query(0, 1, 0x20);
+    held |= game_pad_query(0, 1, 0x1000);
     if (held != 0) {
         switch (*state) {
         case 0:

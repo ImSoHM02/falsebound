@@ -123,7 +123,7 @@ extern GameSysState lbl_801BBC70;
 #define g_sys lbl_801BBC70
 
 /*
- * Pad query used throughout the game (fn_80092C84). kind selects which
+ * Pad query used throughout the game (game_pad_query). kind selects which
  * HSD_PadStatus word is tested against mask (HSD_PAD_* bits, plus the
  * game's analog-stick-as-digital bits above 0x10000, see docs).
  */

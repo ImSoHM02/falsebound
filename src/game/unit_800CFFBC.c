@@ -485,7 +485,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         }
         break;
     case 5:
-        if (fn_80092C84(0, 1, 0x100) != 0) {
+        if (game_pad_query(0, 1, 0x100) != 0) {
             g->sel = 0xFF;
             *wait = 1;
             fn_800CA714(0x9003);
@@ -524,7 +524,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     case 8:
         *wait = 2;
-        if (g->sel < 3 && fn_800CFFE8(g->sel) == 0 && fn_80092C84(0, 1, 0x100) != 0) {
+        if (g->sel < 3 && fn_800CFFE8(g->sel) == 0 && game_pad_query(0, 1, 0x100) != 0) {
             EvtWindow* w = &g->win[g->sel];
 
             fn_800D00D8(g->sel, 0xFFFF, w->kind, w->face, w->wide);

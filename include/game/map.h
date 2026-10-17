@@ -309,7 +309,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x84);
  */
 typedef struct MapPadSnap {
     /* 0x00 */ u8 unk0[8];
-    /* 0x08 */ s8 stick_x;         /* fn_80092B08(0, axis 0..3) and fn_80092A08(0, 2/3) */
+    /* 0x08 */ s8 stick_x;         /* game_pad_get_stick(0, axis 0..3) and game_pad_get_analog(0, 2/3) */
     /* 0x09 */ s8 stick_y;
     /* 0x0A */ s8 cstick_x;
     /* 0x0B */ s8 cstick_y;

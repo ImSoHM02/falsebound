@@ -791,7 +791,7 @@ void hub_update_menu(void)
     HubScene* h = &g_hub;
 
     if (h->mode == 0 && (fn_800A6DAC() & 2) && !(fn_800A6DAC() & 0x80)) {
-        if (fn_80092C84(0, 1, 0x100)) {
+        if (game_pad_query(0, 1, 0x100)) {
             if (TestBit(h->info_flags, 0)) {
                 fn_800CA714(0x9003);
                 h->info_flags |= 0x8000;
@@ -800,7 +800,7 @@ void hub_update_menu(void)
                 h->flags |= HUBFLAG_OPEN_CARDS;
             }
         }
-        if (fn_80092C84(0, 1, 0x800) && !TestBit(h->info_flags, 0)) {
+        if (game_pad_query(0, 1, 0x800) && !TestBit(h->info_flags, 0)) {
             fn_800CA714(0x9002);
             h->mode = 2;
             h->opt_flags |= 1;
@@ -809,13 +809,13 @@ void hub_update_menu(void)
             h->opt_flags |= 2;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
-        if (fn_80092C84(0, 1, 0x10) && !TestBit(h->info_flags, 0)) {
+        if (game_pad_query(0, 1, 0x10) && !TestBit(h->info_flags, 0)) {
             fn_800CA714(0x9002);
             h->mode = 1;
             h->flags |= HUBFLAG_SAVE_A;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
-        if (fn_80092C84(0, 1, 0x1000)) {
+        if (game_pad_query(0, 1, 0x1000)) {
             if (hub_army_ready()) {
                 fn_800CA714(0x9002);
                 h->flags |= HUBFLAG_START_MISSION;
@@ -828,21 +828,21 @@ void hub_update_menu(void)
         }
     }
     if (h->mode == 2) {
-        if (fn_80092C84(0, 2, 8)) {
+        if (game_pad_query(0, 2, 8)) {
             fn_800CA714(0x9006);
             h->opt_row--;
             if (h->opt_row == 0xFF) {
                 h->opt_row = 3;
             }
         }
-        if (fn_80092C84(0, 2, 4)) {
+        if (game_pad_query(0, 2, 4)) {
             fn_800CA714(0x9006);
             h->opt_row++;
             if (h->opt_row == 4) {
                 h->opt_row = 0;
             }
         }
-        if (fn_80092C84(0, 2, 1)) {
+        if (game_pad_query(0, 2, 1)) {
             int v;
             fn_800CA714(0x9006);
             if (h->opt_row == 0) {
@@ -869,7 +869,7 @@ void hub_update_menu(void)
                 }
             }
         }
-        if (fn_80092C84(0, 2, 2)) {
+        if (game_pad_query(0, 2, 2)) {
             int v;
             fn_800CA714(0x9006);
             if (h->opt_row == 0) {
@@ -896,14 +896,14 @@ void hub_update_menu(void)
                 }
             }
         }
-        if (fn_80092C84(0, 1, 0x100)) {
+        if (game_pad_query(0, 1, 0x100)) {
             fn_800CA714(0x9002);
             h->mode = 0;
             h->opt_flags |= 0x8000;
             h->opt_flags &= ~0x4000;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
-        if (fn_80092C84(0, 1, 0x200)) {
+        if (game_pad_query(0, 1, 0x200)) {
             fn_800CA714(0x9001);
             h->mode = 0;
             h->opt_flags |= 0x8000;

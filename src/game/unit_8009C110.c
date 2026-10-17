@@ -348,9 +348,9 @@ void fn_8009E4CC(void)
     int wrap;
 
     id = debug_menu[s->debug_row + s->debug_page * 0x14].id;
-    held = fn_80092C18(5, 0, -1);
-    pressed = fn_80092C18(5, 1, -1);
-    repeat = fn_80092C18(5, 2, -1);
+    held = game_pad_query_ports(5, 0, -1);
+    pressed = game_pad_query_ports(5, 1, -1);
+    repeat = game_pad_query_ports(5, 2, -1);
     if (fn_8009E2AC() >= 1) {
         return;
     }
@@ -1674,7 +1674,7 @@ void fn_8009C268(void)
             hub_update();
             break;
         case 6:
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x1000) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
                 fn_8009D814(1);
                 fn_8009D854(1);
             }
@@ -1684,22 +1684,22 @@ void fn_8009C268(void)
             fn_800CE854();
             break;
         case 10:
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x1000) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
                 fn_8009D660();
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x100) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x100) != 0) {
                 fn_800CBD28();
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x200) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x200) != 0) {
                 fn_800CBD9C();
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x800) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x800) != 0) {
                 fn_800CBC88(1);
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x400) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x400) != 0) {
                 fn_800CBC88(0);
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x10) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x10) != 0) {
                 Vec eye = { 0.0f, 0.0f, 633.0f };
                 Vec interest = { 0.0f, 0.0f, 0.0f };
                 fn_80094100(-1, &eye, &interest);

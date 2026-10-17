@@ -56,7 +56,7 @@ typedef struct SaveComments {
 static const SaveName save_name = { "Yu_Gi_Oh_FK" };
 static const SaveComments save_comments = { { "Yu-Gi-Oh!", "The Falsebound Kingdom" } };
 
-#define TRIGGER(bits) fn_80092C84(0, PAD_Q_TRIGGER, (bits))
+#define TRIGGER(bits) game_pad_query(0, PAD_Q_TRIGGER, (bits))
 
 int fn_800D380C(void)
 {

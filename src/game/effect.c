@@ -47,8 +47,8 @@ int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, int alpha, c
 
 /* Pad queries (defined in pad.c, see game/pad.h). The battle code reads the stick as a plain int and sign-extends at the use, so a pad.h s8 prototype
    (extsb right after the call) would not match here. */
-int fn_80092B08(s32 port, s32 kind);
-u32 fn_80092C84(s32 port, s32 kind, u32 bits);
+int game_pad_get_stick(s32 port, s32 kind);
+u32 game_pad_query(s32 port, s32 kind, u32 bits);
 #ifdef TARGET_PC
 /* PC: where the target marker of monster `mon` of `side` was drawn (prim units, port/src/port_mouse_ui.c). */
 void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
@@ -1052,9 +1052,9 @@ void fn_800BF650(void)
     ArmySlot* as1;
     u8 u;
 
-    pressed = fn_80092C84(0, 1, -1);
-    fn_80092C84(0, 2, -1);
-    held = fn_80092C84(0, 0, -1);
+    pressed = game_pad_query(0, 1, -1);
+    game_pad_query(0, 2, -1);
+    held = game_pad_query(0, 0, -1);
     if (scene == 8) {
         if ((pressed & 0x1000) || b->order_head > 2) {
             fn_8009D660();
@@ -1487,8 +1487,8 @@ void fn_800BC070(s32 side, s32 mon)
     BattleSide* bs = &b->side[side];
     BattleMonster* bm = &bs->monster[mon];
     s32 ai = fn_800AE5FC(side);
-    u32 pressed = fn_80092C84(0, 1, -1);
-    u32 rep = fn_80092C84(0, 2, -1);
+    u32 pressed = game_pad_query(0, 1, -1);
+    u32 rep = game_pad_query(0, 2, -1);
     const MonsterDef* def;
     MonsterStats* st;
     BattleMenuEntry* e;
@@ -1566,7 +1566,7 @@ void fn_800BC070(s32 side, s32 mon)
                     }
                 }
                 if (handled == 0 && fn_8009E1E8() == 0) {
-                    stick = fn_80092B08(0, 1);
+                    stick = game_pad_get_stick(0, 1);
                     dx = 0;
                     dy = 0;
                     if (rep & 2) {
@@ -2256,7 +2256,7 @@ void fn_800BC070(s32 side, s32 mon)
                 }
             }
             if (handled == 0 && fn_8009E1E8() == 0) {
-                stick = fn_80092B08(0, 1);
+                stick = game_pad_get_stick(0, 1);
                 dx = 0;
                 dy = 0;
                 if (rep & 2) {

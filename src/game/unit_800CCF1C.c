@@ -160,9 +160,9 @@ void fn_800CE854(void)
     u32 trig;
     u32 rep;
 
-    fn_80092C84(0, 0, -1);
-    trig = fn_80092C84(0, 1, -1);
-    rep = fn_80092C84(0, 2, -1);
+    game_pad_query(0, 0, -1);
+    trig = game_pad_query(0, 1, -1);
+    rep = game_pad_query(0, 2, -1);
     if (lbl_801D1084 != 0 && (s->movie_fullscreen || s->movie_playing)) {
         fn_800CB8A4();
         if (s->movie_stopping) {

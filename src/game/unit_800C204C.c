@@ -344,9 +344,9 @@ void fn_800C9AA4(void)
 void fn_800C8664(void)
 {
     CardMenu* m = &lbl_801BFC00;
-    u32 held = fn_80092C84(0, PAD_Q_HELD, -1);
-    u32 trig = fn_80092C84(0, PAD_Q_TRIGGER, -1);
-    u32 rep = fn_80092C84(0, PAD_Q_REPEAT, -1);
+    u32 held = game_pad_query(0, PAD_Q_HELD, -1);
+    u32 trig = game_pad_query(0, PAD_Q_TRIGGER, -1);
+    u32 rep = game_pad_query(0, PAD_Q_REPEAT, -1);
     u8 mode = m->mode[0];
 
     if (m->unk1453 == 0 || m->unk1453 >= 0x80) {
@@ -360,8 +360,8 @@ void fn_800C8664(void)
     fn_800AA484();
     if (m->unk1451 >= 0x80) {
         if (mode >= 3 && mode < 8) {
-            s8 a = fn_80092B08(0, 2);
-            s8 b = fn_80092B08(0, 3);
+            s8 a = game_pad_get_stick(0, 2);
+            s8 b = game_pad_get_stick(0, 3);
 
             if (b != 0) {
                 int t = m->unk1438 + (b << 9) / 59;
@@ -2403,7 +2403,7 @@ void fn_800C4E98(u8 alpha)
     rec = fn_800A6BF0(m->side, m->cur);
     col_sel = color;
     col_dim = a | 0x20202000;
-    held = fn_80092C84(0, 0, 0x400) != 0;
+    held = game_pad_query(0, 0, 0x400) != 0;
     if (rec != NULL) {
         col_sel = a | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
         col_dim = a | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
@@ -2913,7 +2913,7 @@ void fn_800C3B70(int id, u8 alpha)
 int fn_800C3AC8(int id, int x, int y, u32 color)
 {
     CardMenu* m = &lbl_801BFC00;
-    int held = fn_80092C84(0, 0, 0x400) ? 1 : 0;
+    int held = game_pad_query(0, 0, 0x400) ? 1 : 0;
 
     if (fn_800A7814(m->side, id) == 0 && fn_800A7550(m->side, id) == 0) {
         return 0;
