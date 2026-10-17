@@ -68,7 +68,7 @@ void game_init(void)
     cam_init();
     fn_800A4C1C();
     fog_init();
-    fn_80094F40();
+    fade_init();
     model_init_all();
     fn_800A2BA8();
     fn_800A98C4();
@@ -92,9 +92,9 @@ void game_init(void)
     }
     HSD_VISetBlack(0);
     fn_8009D51C(8, 0);
-    fn_80094EB4(1, 0, 0, 0, 0x5A, 0);
-    fn_80094BD4(1);
-    fn_80094B88(1, 1);
+    fade_start(1, 0, 0, 0, 0x5A, 0);
+    fade_set_auto_idle(1);
+    fade_set_paused(1, 1);
 }
 
 void game_set_clear_color(GXColor* color)

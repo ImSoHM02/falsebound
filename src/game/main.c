@@ -164,7 +164,7 @@ void main(void) {
                         gfx_draw_main_tex_fullscreen(0, &color);
                     }
                 }
-                fn_80094E50();
+                fade_draw();
                 fn_8009D9A8();
                 gfx_end_frame(0);
                 cam_end_current();

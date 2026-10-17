@@ -1,7 +1,7 @@
 /*
  * Screen fade overlay: two layers of a full-screen translucent rectangle that
- * the scene switcher arms (fn_80094EB4) and the HUD pass draws and advances
- * once per frame (fn_80094E50). See unit_80094AD8.h.
+ * the scene switcher arms (fade_start) and the HUD pass draws and advances
+ * once per frame (fade_draw). See unit_80094AD8.h.
  */
 #include <game/unit_80094AD8.h>
 
@@ -18,20 +18,20 @@ static const f32 fade_rect[4] = { -320.0f, -240.0f, 320.0f, 240.0f };
 
 FadeSlot g_fade[FADE_SLOT_COUNT];
 
-int fn_80094AD8(int unfinished)
+int fade_is_active(int unfinished)
 {
     int want = unfinished != 0;
     int i;
 
     for (i = 0; i < FADE_SLOT_COUNT; i++) {
-        if (fn_80094B3C(i) >= want) {
+        if (fade_frames_left(i) >= want) {
             return 1;
         }
     }
     return 0;
 }
 
-int fn_80094B3C(int slot)
+int fade_frames_left(int slot)
 {
     FadeSlot* f;
 
@@ -45,7 +45,7 @@ int fn_80094B3C(int slot)
     return f->max - f->cur;
 }
 
-int fn_80094B88(int slot, int pause)
+int fade_set_paused(int slot, int pause)
 {
     FadeSlot* f;
 
@@ -60,7 +60,7 @@ int fn_80094B88(int slot, int pause)
     return 1;
 }
 
-int fn_80094BD4(int slot)
+int fade_set_auto_idle(int slot)
 {
     FadeSlot* f;
 
@@ -75,7 +75,7 @@ int fn_80094BD4(int slot)
     return 1;
 }
 
-void fn_80094C24(int blend, GXColor* color, u32 priority)
+void fade_draw_rect(int blend, GXColor* color, u32 priority)
 {
     const f32* rect = (const f32*) fade_rect; /* the cast keeps the address in a register across the calls, as the original does */
     DrawRect r;
@@ -100,7 +100,7 @@ void fn_80094C24(int blend, GXColor* color, u32 priority)
     gfx_draw_prim((GfxPrim*) &r);
 }
 
-int fn_80094D1C(int slot)
+int fade_update_slot(int slot)
 {
     FadeSlot* f;
     GXColor c;
@@ -121,7 +121,7 @@ int fn_80094D1C(int slot)
     c.g = f->color.g;
     c.b = f->color.b;
     c.a = GAME_DIV((f->color.a * t), f->max);
-    fn_80094C24(0, &c, 0);
+    fade_draw_rect(0, &c, 0);
     if (f->cur >= f->max) {
         if (f->auto_idle) {
             f->idle = 1;
@@ -140,23 +140,23 @@ int fn_80094D1C(int slot)
     return 1;
 }
 
-void fn_80094E50(void)
+void fade_draw(void)
 {
     int i = 0;
 
     do {
-        fn_80094D1C(i);
+        fade_update_slot(i);
         i++;
     } while (i < FADE_SLOT_COUNT);
 }
 
-int fn_80094E8C(int slot)
+int fade_clear(int slot)
 {
     g_fade[slot].idle = 1;
     return 1;
 }
 
-int fn_80094EB4(int slot, int mode, int speed, int cur, int max, GXColor* color)
+int fade_start(int slot, int mode, int speed, int cur, int max, GXColor* color)
 {
     FadeSlot* f = &g_fade[slot];
 
@@ -181,7 +181,7 @@ int fn_80094EB4(int slot, int mode, int speed, int cur, int max, GXColor* color)
     return 1;
 }
 
-void fn_80094F40(void)
+void fade_init(void)
 {
     FadeSlot* f = g_fade;
     int i;

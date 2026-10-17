@@ -354,14 +354,14 @@ void fn_8009E4CC(void)
     if (fn_8009E2AC() >= 1) {
         return;
     }
-    if (fn_80094B3C(0) == 0) {
+    if (fade_frames_left(0) == 0) {
         if (dvd_any_pending() == 0) {
             fn_8009D51C(s->next_scene, s->next_op);
-            fn_80094BD4(0);
-            fn_80094E8C(1);
-            fn_80094EB4(1, 0, 0, 0, 0x3C, 0);
-            fn_80094BD4(1);
-            fn_80094B88(1, 1);
+            fade_set_auto_idle(0);
+            fade_clear(1);
+            fade_start(1, 0, 0, 0, 0x3C, 0);
+            fade_set_auto_idle(1);
+            fade_set_paused(1, 1);
         }
         return;
     }
@@ -1016,7 +1016,7 @@ void fn_8009D764(int scene, int arg)
 {
     GameSysState* s = &g_sys;
 
-    fn_80094EB4(0, 1, 0, 0, 0x3C, 0);
+    fade_start(0, 1, 0, 0, 0x3C, 0);
     g_sys.cur_scene = -2;
     g_sys.next_scene = scene;
     g_sys.next_op = 0;
@@ -1030,7 +1030,7 @@ void fn_8009D6D4(int scene, int arg)
     GameSysState* s = &g_sys;
 
     if (s->stack_depth + 1 < SCENE_STACK_MAX) {
-        fn_80094EB4(0, 1, 0, 0, 0x3C, 0);
+        fade_start(0, 1, 0, 0, 0x3C, 0);
         s->cur_scene = -2;
         s->next_scene = scene;
         s->next_op = 1;
@@ -1043,7 +1043,7 @@ void fn_8009D660(void)
     GameSysState* s = &g_sys;
 
     if (s->stack_depth != 0) {
-        fn_80094EB4(0, 1, 0, 0, 0x3C, 0);
+        fade_start(0, 1, 0, 0, 0x3C, 0);
         s->cur_scene = -2;
         s->next_scene = s->scene_stack[s->stack_depth - 1];
         s->next_op = -1;
@@ -1637,7 +1637,7 @@ void fn_8009C268(void)
         if (ready == 0) {
             return;
         }
-        fn_80094B88(1, 0);
+        fade_set_paused(1, 0);
         s->fade_state--;
         break;
     default:
@@ -1655,7 +1655,7 @@ void fn_8009C268(void)
             fn_800D3480();
         }
     }
-    if (fn_80094AD8(1) == 0) {
+    if (fade_is_active(1) == 0) {
         switch (scene) {
         case -3:
             break;

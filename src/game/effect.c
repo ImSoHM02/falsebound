@@ -6814,7 +6814,7 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
     }
     tint = -1;
     ret = v != 0;
-    if (fn_80094AD8(0) != 0) {
+    if (fade_is_active(0) != 0) {
         fade = 0;
     }
     if (fn_800B799C(side, mon) != 0) {
