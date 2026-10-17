@@ -939,6 +939,18 @@ attachment point (`fx_rkt_rings_step`) and tumbling flakes of four shapes (`fx_r
 the arm points 6 and 7 at tick 0x16, sprites from the arm points, sparks and debris from attachment point 1 from tick 0x23); b161 is a charge
 (turn, a hundred homing prisms, closing rings, a screen glow and a zoom blur of the target, returns 3 from tick 0x68 to 0x97).
 
+b177 (decompiled 2026-10-17, `docs/effect-lib.md` runs 35 and 40) follows only the second target mask's first model: the start points its
+attachment points 0..9 at joints 0x6A, 0x53, 0x54, 0x27, 0x32, 0x35, 0x0C, 0x0E, 0x52, 0x55, and the model's bounds centre is the centre of
+its discs and quarter-cylinder shells. Timeline (ticks): 2 eight kites fanned out from -30 degrees and a large disc; 0x0E 36 textured shells
+and a second disc; 0x1E-0x33 tumbling sparks round the centre; 0x34 twenty eased tiles on an arc in front of the model (centre at the
+height of attachment point 0); 0x36 a zoom blur of the model (texture slot 3) whose colour brightens from tick 0xB4 to 0xD3; 0x36-0x41
+falling sparks under attachment point 0; 0x68 two thin kites on attachment points 1 and 2 (kites 0 and 1 follow those points from 0x64 to
+0x149); 0xD4 a screen flash; 0xD6-0xD8 three
+rows of six turning screen squares; 0xD7-0xE8 sparks between attachment points 4/8 and 7/8; 0x104-0x149 one slow spark a tick from points
+3, 4, 5, 7 in turn; 0x120 nine more tiles; 0x123 a short flash; 0x124 a second zoom blur whose layer count grows every tick; it ends at 0x14A.
+Original slip: the slow sparks of ticks 0x104-0x149 take their start delay from a loop counter that only tick 0x120's loop sets (9), so on
+the other ticks the delay is whatever the caller left in that register (the PC build uses 0).
+
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
 The card menu ([unit_800C204C.c](../src/game/unit_800C204C.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid
@@ -1215,6 +1227,16 @@ at frame 0xC2 and reports "running" (3) from 0x87 to 0xB2. `z168` raises a ring 
 attachment points 0 and 1, which the start points at joints 0x3D and 0x57), joins the three with light bars (0x8C) and bolts (0x93), sends
 bolts to their centre, gathers homing prisms there (0x97-0xB1) and from 0xD2 to 0x171 strikes the point mirrored in z with discs, kites,
 bolts and beams; glows ride on every Harpie's two attachment points from 0x1D to 0x177; it ends at 0x1A2 and reports 3 from 0xD2 to 0x181.
+
+Raimei and Raigeki (`z271`, skill cards 15 and 16; decompiled 2026-10-17, `docs/effect-lib.md` run 40) run Slifer's program (`z163`) without
+the screen halo and with other sets: 32 orbiting streams of 7 points (texture window and colour 80 80 FF), 64 strands of 11 points (stripe
+frequencies 10 and 20, amplitude 1792, colour 80 80 FF) and 12 discs (radius 10, disc 0 at the target point itself, the others 16 units
+round it; a disc is drawn only while its progress is inside (0, 0x4000)); the ring and helix blocks of the work area are filled and stepped
+but nothing draws them, and a set of 32 streams is stepped without a draw. Both beams of every target come down 150 units onto the target
+point (the two branches of the beam loop are the same code). The effect function pushes the stages from the frame number: 4 (strands) at
+once, 5 (orbiting streams, discs, "running") at frame 0xA, 0xFFFE at 0x1E and 0xFFFF at 0x28; the strands that have not started when the
+effect starts to end jump to their end, and a strand that wraps sets its lap value to 1 (Slifer counts laps). The light is Slifer's (slot 3,
+type 4, colour 20 40 FF).
 
 
 ### 4.5 Missions and start units

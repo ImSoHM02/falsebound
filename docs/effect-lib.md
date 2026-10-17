@@ -3251,3 +3251,58 @@ Not checked (no module of this lane is close to linking; z008's `.rodata` has a 
 modules from the report), `near.py` (the orchestrator's sibling scan writing `pairs_now.tsv`), `mk_hrp.py`, `mk_hrp_portrait.py`,
 `z008_unres.c`, `z168_unres.c` (the spliced bodies), `cracks_v0.inc`/`cracks_v1.inc` (two cracks shapes), `report_base.json`, m2c drafts in
 `m2c/`.
+
+## Findings of the fortieth C run (2026-10-17, b177 and z271)
+
+Completed **b177** (its `_unresolved`, 0x22F8) and **z271** (Raimei / Raigeki, all nine functions) in C: 216 of 233 modules have C for every
+function (214 at the start). `233 files OK`, `main.dol: OK`; fuzzy against this lane's start report: 2 rose, 0 dropped (the eight renamed z271
+bodies are not in that count); `equiv_check` total WARN 116 (unchanged; 0 WARN in b177 and z271, MISSING 193 -> 183); `pcchk.py` clean for
+both; `fcheck2.py` on every new body: no H hit in z271; in b177 `_unresolved` one H line whose "unexplained" displacements are the kite stores
+through the work base (`0xFC..0x104`, `0xE4`) against ours through the kite pointer (equivalent, read against the asm); `constchk.py` and
+`stconst.py` show only base-register and stack-slot differences; the original's `divw`s in z271 (strand/stream `i % nb`) are the donors'
+`FX_MOD`s (b177's `_unresolved` has none). No stand-ins, no pragmas, no shared `.inc` changed.
+
+### b177 `_unresolved` (hand-written from run 35's m2c draft and the asm)
+* `B177Work` (0x3810, in `b177.c`): frame, the second target mask used directly as a model slot, four textures, `FxDisc discs[3]`, `FxKite
+  kites[8]`, `FxB177Tile tiles[30]`, `FxB177Shell shells[36]`, one `FxB177Zoom`, one `FxFlash`, `FxTumble tumbles[200]`, `FxB177Square
+  squares[30]`, the centre and 256 noise bytes. Free-slot searches `fx_find_free_b177_tile`/`_square` added to `fxb177.h` (the s16 helpers'
+  shape; kites and tumbles use the existing ones). 24 function-scope `static const GXColor` in pool order (0x384..0x3E0); the jump table of
+  the kite sizes is the `switch (i)` over 0..7.
+* The switch cases are 2, 0xE, 0x34, 0x36, 0x68, 0xD4, **0xD6** (m2c printed it as `default`), 0xD7, 0xD8, 0x120, 0x123, 0x124 and 0x14A
+  (returns 5 before the steps); 0x35 and 0xD5 are explicit branches to the common tail.
+* Original uninitialised read: the slow sparks of frames 0x104..0x149 store `delay = i * 2` with `i` set only by frame 0x120's loop
+  (`clrlslwi r3, r28, 25, 1` on the caller's r28). `s32 i = 0;` under `TARGET_PC` (comment at the declaration).
+* Fuzzy 92.59 (2252 words against 2238; ours saves r23..r31, the target r24..r31).
+* `data_check` caught a wrong colour that `equiv_check`/`constchk` cannot see (pool colours): `c_kite2_a` is C0 20 20 **60**; m2c printed it
+  as the float -2.50197601. Read pool colours as bytes (`objdump -s -j .rodata` of the target object) when an m2c draft shows them as floats.
+
+### z271 (`include/effect/lib/fxslf271.h`, `src/effect/lib/slf/*slf271*.inc`)
+* `FxSlf271Work` (0x99C; the `fx_init_tex23_p1` state follows it) is FxSlfWork with the sets O = 32 x 7, S = 32 (stepped, never drawn),
+  the ring block (filled, never drawn), D = 12 discs and I = 64 strands of 11 points; the beam pair at +0x6C4/+0x6DC; the helix block and light
+  0x90 earlier than in Slifer. Views `FxSlf271OrbitWork/Scratch`, `FxSlf271StrandsWork/Scratch`, `FxSlf271DiscsWork/Scratch`; update
+  scratch `FxSlf271Scratch` = 0x5988 bytes (the frame's scratch: frame 0x5B30; the largest callee view, the strands' `alpha_i`, ends at
+  0x5514; the orbit views end at 0xF04, the disc views at 0x28D4).
+* Copies with checked replacements (`build/run40/mk_slf271.py`): `fx_orbit32_place_slf271`, `fx_orbit32_draw_slf271` (counts 64 -> 32, 5 ->
+  7 points), `fx_strands64_place_slf271` (40 -> 64 strands, 16 -> 11 points, amplitude 2816 -> 1792, frequencies 9/27 -> 10/20),
+  `fx_streams64_draw_slf271` (15 -> 10 strips), `fx_discs12_place_slf271` (12 discs, radius 16, disc 0 without offset), `fx_discs12_draw_slf271`
+  (a disc only while `0 < prog < 0x4000`). Their fuzzy equals the donors' (86.85, 88.36, 74.94, 87.54; discs 94.66 / 99.67).
+* Hand-written: `fx_slf271_init` (97.52; texture 0x24 instead of 0x41, z271's constants and colours), `fx_slf271_update` (99.56; both beam
+  branches are the target-point form, six calls, the strands' wrap sets the lap value to 1 and an unstarted strand jumps to its end while the
+  effect ends), `_unresolved` in `z271.c` (fuzzy 100, 2 pool words: the Slifer function without the halo place/draw, `fn_8009E1C4(1)`,
+  stages 4 / 5 at 0xA / 0xFFFE at 0x1E / 0xFFFF at 0x28).
+
+### Stand-ins needed before linking
+* z271: ORIG-ONLY literals 40.0f, 0.4f (`.rodata` 0x54..0x5C), 32.0f (0x6C), 30.0f (0x74), 8.0f (0x7C), 64.0f, 320.0f, 240.0f (0xB4..0xC0): a
+  stripped library start state (z163/z181 have the same kind of run).
+* b177: ORIG-ONLY zero blocks at 0x214..0x2CC, 1.0f at 0x314, 0x37C..0x384, and a DIFF at the `uv2` template (0x2E4): all in the library
+  bodies' part of the pool (before `_unresolved`'s colours at 0x384), from runs 34/35.
+
+### Leads for polishing
+* b177 `_unresolved` (92.6%): one register too many (`_savegpr_23`); merging the angle and delay counters (`a`) did not change it. Try the
+  tumble/tile `life`/`delay` locals as block-scope temporaries, or the shell loop's direction as a block-scope Vec.
+* z271 copies inherit the donors' leads (run 28): `fx_strands*_place` 74.9% is the weakest Slifer body.
+
+### Tools (`build/run40/` of this worktree)
+`copytools.py` (copies the effect tool folders into a worktree), run 35's scripts with run40 paths, `mk_slf271.py` (writes the six z271 copies
+with checked replacements), `chk.py MODULE FUNC...` (fcheck2 + constchk + stconst per function), `b177_unres.c` (the spliced body),
+`report_base.json` (this lane's start).
