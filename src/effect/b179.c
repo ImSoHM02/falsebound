@@ -34,7 +34,7 @@ typedef struct B179Fx {
     /* 0x0070 */ s32 k70;
     /* 0x0074 */ s32 k74;
     /* 0x0078 */ u8 pad78[0x84 - 0x78];
-    /* 0x0084 */ s32 target;                  /* the second target (fn_800A86A4), written every frame */
+    /* 0x0084 */ s32 target;                  /* the second target (effect_get_arg_b), written every frame */
     /* 0x0088 */ u8 pad88[0x94 - 0x88];
     /* 0x0094 */ s32 phase_rate;              /* added to phase every frame once the shell is gone */
     /* 0x0098 */ u8 pad98[0xA4 - 0x98];
@@ -1365,8 +1365,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        ha = fn_800A8684();
-        hb = fn_800A86A4();
+        ha = effect_get_arg_c();
+        hb = effect_get_arg_b();
         fn_80095844(ha, 0, 1);
         fn_80095844(hb, 0, 1);
         ret = fx_fade_init(ctl, cmd, fd);
@@ -1378,8 +1378,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    ha = fn_800A8684();
-    hb = fn_800A86A4();
+    ha = effect_get_arg_c();
+    hb = effect_get_arg_b();
     fn_8009575C(ha, 0, &ctl->src);
     fn_8009575C(hb, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);

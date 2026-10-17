@@ -31,7 +31,7 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
     b = sc.dst;
     fx_beam_aim(ctl, &a, &b);
     fx_beam_mtx(ctl);
-    h = fn_800A8684();
+    h = effect_get_arg_c();
     for (j = 0; j < 6; j++) {
         fn_800ACE40(h, j * 2 + 1, &w->a[j]);
         fn_800ACE40(h, j * 2 + 2, &w->b[j]);

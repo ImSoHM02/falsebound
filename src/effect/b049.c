@@ -30,8 +30,8 @@
  */
 typedef struct B049Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
-    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x0004 */ s32 target;  /* first target mask (effect_get_arg_c) */
+    /* 0x0008 */ s32 source;  /* second target mask (effect_get_arg_b) */
     /* 0x000C */ f32 scale;
     /* 0x0010 */ GameTexBuf* tex[7];
     /* 0x002C */ u8 pad2c[4];
@@ -84,8 +84,8 @@ s32 _unresolved(B049Work* w, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B049Work));
-        w->target = fn_800A8684();
-        w->source = fn_800A86A4();
+        w->target = effect_get_arg_c();
+        w->source = effect_get_arg_b();
         fn_800AD120(w->target, &rv);
         if (rv.z >= 0.0f) {
             w->scale = -1.0f;

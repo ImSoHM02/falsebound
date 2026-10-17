@@ -109,7 +109,7 @@ static s32 fx_arc_init(FxWaveCtl* ctl, s32 cmd, FxArcWork* w)
     w->ids[20][0] = 0x11;
     w->ids[20][1] = 0x16;
     w->nids = 0x15;
-    h = fn_800A8684();
+    h = effect_get_arg_c();
     slot = 1;
     for (j = 0; j < w->nids; j++) {
         id = &w->ids[FX_MOD((j + 7) * 13, w->nids)][0];

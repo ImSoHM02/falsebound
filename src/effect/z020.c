@@ -1940,8 +1940,8 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
     ctl->rx = 0;
     ctl->ry = 0;
     ctl->rz = 0;
-    mask_a = fn_800A8684();
-    mask_b = fn_800A86A4();
+    mask_a = effect_get_arg_c();
+    mask_b = effect_get_arg_b();
     i = 0;
     n = 0;
     while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
@@ -2039,8 +2039,8 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = fn_800A8684();
-    fn_800A86A4();
+    a = effect_get_arg_c();
+    effect_get_arg_b();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         ctl->p2.x = 0.0f;

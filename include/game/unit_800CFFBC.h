@@ -76,7 +76,7 @@ typedef struct EvtScreen {
     /* 0x04 */ u8 goal;
 } EvtScreen;
 
-/* A model or effect the script started: the arguments of fn_800A8D74 and the slot it returned. */
+/* A model or effect the script started: the arguments of effect_start_simple and the slot it returned. */
 typedef struct EvtModel {
     /* 0x00 */ u8 kind; /* 3 = free */
     /* 0x01 */ u8 id;

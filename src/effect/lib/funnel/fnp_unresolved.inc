@@ -79,8 +79,8 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    fn_800A8684();
-    fn_800A86A4();
+    effect_get_arg_c();
+    effect_get_arg_b();
 #ifdef FNP_MEAN
     fn_8009575C(ctl->a[0], 0, &pt[0]);
     fn_8009575C(ctl->a[0], 1, &pt[1]);

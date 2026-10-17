@@ -345,7 +345,7 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         break;
     case 7:
     case 8:
-        fn_800A90AC(kind - 7, sub, 0, 0);
+        effect_module_load(kind - 7, sub, 0, 0);
         if (kind - 7 == 0 && snd_set_group_bank(id + 1, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
             snd_load_cues(0, sub, 0);
         }
@@ -422,7 +422,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
                     break;
                 case 7:
                 case 8:
-                    if (fn_800A9700(-1, -1, 1) != NULL) {
+                    if (effect_module_search(-1, -1, 1) != NULL) {
                         busy = 1;
                     }
                     break;
@@ -651,19 +651,19 @@ u8* fn_800D2684(u8* pc, int* wait)
             m->kind = kind;
             m->id = id;
             m->arg = arg;
-            m->handle = fn_800A8D74(kind, id, arg, arg_b, arg_c);
+            m->handle = effect_start_simple(kind, id, arg, arg_b, arg_c);
         }
     } else if (i < EVT_MODEL_COUNT) {
         m = &g->model[i];
         if (m->handle < 0xFF) {
-            fn_800A8A7C(m->handle);
+            effect_slot_free(m->handle);
             m->kind = 3;
             m->id = 0xFF;
             m->arg = 0xFF;
             m->handle = 0xFF;
         }
     } else {
-        fn_800A89F4(-1, -1);
+        effect_free_slots(-1, -1);
         m = g->model;
         for (n = 0; n < EVT_MODEL_COUNT; n++, m++) {
             m->kind = 3;
@@ -1006,9 +1006,9 @@ int fn_800D1BE4(int i)
 {
     EvtModel* m = &lbl_801D10B8.model[i];
 
-    if (m->handle < 0xFF && m->kind == 0 && fn_800A88F0(m->handle) != 0) {
+    if (m->handle < 0xFF && m->kind == 0 && effect_slot_status(m->handle) != 0) {
         int group = m->arg + 1;
-        u16 anim = fn_800A8750(m->handle);
+        u16 anim = effect_slot_age(m->handle);
         SndCue* cue;
         int n;
 
@@ -1132,7 +1132,7 @@ int fn_800D176C(void)
         }
         for (i = 0; i < EVT_MODEL_COUNT; i++) {
             if (g->model[i].handle < 0xFF) {
-                fn_800A8D9C(g->model[i].kind, g->model[i].id);
+                effect_update(g->model[i].kind, g->model[i].id);
             }
         }
         cam_pop();

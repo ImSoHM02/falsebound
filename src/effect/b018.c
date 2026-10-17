@@ -113,8 +113,8 @@ s32 _unresolved(B018Work* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    t0 = fn_800A8684();
-    t1 = fn_800A86A4();
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
     fn_800ACE40(t0, 0, &p0);
     fn_800ACE40(t0, 1, &p1);
     if (w->ctl.frame < 0x3C) {

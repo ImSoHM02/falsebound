@@ -29,7 +29,7 @@
  */
 typedef struct B177Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 slot;              /* second target mask (fn_800A86A4), used as the model slot */
+    /* 0x0004 */ s32 slot;              /* second target mask (effect_get_arg_b), used as the model slot */
     /* 0x0008 */ GameTexBuf* tex[4];    /* textures 0x2F, 0x26, 0x2D, 0x36 of kind 4 (only tex[0] is used, by the shells) */
     /* 0x0018 */ FxDisc discs[3];
     /* 0x00D8 */ FxKite kites[8];
@@ -98,7 +98,7 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B177Work));
-        w->slot = fn_800A86A4();
+        w->slot = effect_get_arg_b();
         np = w->noise;
         for (i = 0; i < 256; i++) {
             *np = rand() >> 4;

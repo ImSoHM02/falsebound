@@ -397,14 +397,14 @@ static inline f32 fx_atan2(f32 y, f32 x)
 }
 
 /*
- * Sets attachment point 0 of the first target (fn_800A8684) to `va` and of the second (fn_800A86A4) to `vb`. An
+ * Sets attachment point 0 of the first target (effect_get_arg_c) to `va` and of the second (effect_get_arg_b) to `vb`. An
  * inlined helper in the original: the swirl modules' start keeps both results in fresh registers (the second in the
  * dead work pointer's register), which locals of _unresolved itself do not give (docs/effect-lib.md, "Inline helpers").
  */
 static inline void fx_set_target_joints(s32 va, s32 vb)
 {
-    s32 a = fn_800A8684();
-    s32 b = fn_800A86A4();
+    s32 a = effect_get_arg_c();
+    s32 b = effect_get_arg_b();
 
     fn_800ACEB0(a, 0, va);
     fn_800ACEB0(b, 0, vb);
@@ -413,8 +413,8 @@ static inline void fx_set_target_joints(s32 va, s32 vb)
 /* The same with two attachment points of the first target (0 and 1 set to `a0` and `a1`). */
 static inline void fx_set_target_joints2(s32 a0, s32 a1, s32 vb)
 {
-    s32 a = fn_800A8684();
-    s32 b = fn_800A86A4();
+    s32 a = effect_get_arg_c();
+    s32 b = effect_get_arg_b();
 
     fn_800ACEB0(a, 0, a0);
     fn_800ACEB0(a, 1, a1);
@@ -427,8 +427,8 @@ static inline void fx_set_target_joints2(s32 a0, s32 a1, s32 vb)
  */
 static inline void fx_set_target_joints3(s32 a0, s32 a1, s32 a2, s32 vb)
 {
-    s32 a = fn_800A8684();
-    s32 b = fn_800A86A4();
+    s32 a = effect_get_arg_c();
+    s32 b = effect_get_arg_b();
 
     fn_800ACEB0(a, 0, a0);
     fn_800ACEB0(a, 1, a1);

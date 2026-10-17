@@ -46,8 +46,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    ha = fn_800A8684();
-    hb = fn_800A86A4();
+    ha = effect_get_arg_c();
+    hb = effect_get_arg_b();
     fn_800ACE40(ha, 0, &ctl->src);
     fn_800ACE40(hb, 0, &ctl->p2);
     ctl->src.y += 4.0f;

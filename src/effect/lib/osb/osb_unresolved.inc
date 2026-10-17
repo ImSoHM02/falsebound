@@ -45,8 +45,8 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = fn_800A8684();
-    fn_800A86A4();
+    a = effect_get_arg_c();
+    effect_get_arg_b();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
     for (i = 0; i < ctl->nb; i++) {
     }

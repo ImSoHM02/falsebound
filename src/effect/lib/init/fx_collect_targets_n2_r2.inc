@@ -3,7 +3,7 @@
  * Create-time setup of the effects that animate battle models: clears the
  * frame counter and the effect's scalars (three scales of 1.0), then lists
  * the model slots of the two target masks the effect was started with (the
- * arguments published by fn_800A8684 / fn_800A86A4) and tells each of them
+ * arguments published by effect_get_arg_c / effect_get_arg_b) and tells each of them
  * to use the joint set 0 (fn_80095844 with value 1). Returns 0. This variant does not clear the running flag, and the
  * first model starts with another value.
  */
@@ -26,8 +26,8 @@ static s32 fx_collect_targets_n2_r2(void* arg, s32 cmd)
     w->v224[0] = 0;
     w->v224[1] = 0;
     w->v224[2] = 0;
-    mask_a = fn_800A8684();
-    mask_b = fn_800A86A4();
+    mask_a = effect_get_arg_c();
+    mask_b = effect_get_arg_b();
     i = 0;
     while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
         w->a[i] = fn_800AE52C(side, mon);

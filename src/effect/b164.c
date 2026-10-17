@@ -77,8 +77,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = fn_800A8684();
-    b = fn_800A86A4();
+    a = effect_get_arg_c();
+    b = effect_get_arg_b();
     fn_800ACE40(a, 0, &ctl->src);
     fn_800ACE40(b, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);

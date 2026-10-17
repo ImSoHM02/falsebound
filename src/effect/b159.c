@@ -82,8 +82,8 @@ s32 _unresolved(B159Work* w, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B159Work));
-        w->target = fn_800A8684();
-        w->source = fn_800A86A4();
+        w->target = effect_get_arg_c();
+        w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;

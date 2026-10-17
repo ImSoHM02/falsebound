@@ -25,7 +25,7 @@ void fn_800A4C1C(void);
 void fog_init(void);
 void model_init_all(void);
 void particle_init(void);
-void fn_800A98C4(void);
+void effect_module_init(void);
 void sys_core_init(void);
 void fn_80091B2C(void);
 void model_create(s32 index);
@@ -71,7 +71,7 @@ void game_init(void)
     fade_init();
     model_init_all();
     particle_init();
-    fn_800A98C4();
+    effect_module_init();
     sys_core_init();
     fn_80091B2C();
     for (i = 0; i < 0x14; i++) {

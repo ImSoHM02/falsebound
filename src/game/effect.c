@@ -799,9 +799,9 @@ void fn_800C0B8C(s32 mask)
     while (fn_800AE47C(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
         if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-            fn_800A9498(0, MON_FX_B(bm->slot->id));
+            effect_module_revive(0, MON_FX_B(bm->slot->id));
             if (bm->slot->def->fxm.w.fx_module < 0xFFF) {
-                fn_800A9498(1, bm->slot->def->fxm.w.fx_module);
+                effect_module_revive(1, bm->slot->def->fxm.w.fx_module);
             }
         }
     }
@@ -809,9 +809,9 @@ void fn_800C0B8C(s32 mask)
     while (fn_800AE47C(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
         if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-            fn_800A90AC(0, MON_FX_B(bm->slot->id), 2, 0);
+            effect_module_load(0, MON_FX_B(bm->slot->id), 2, 0);
             if (bm->slot->def->fxm.w.fx_module < 0xFFF) {
-                fn_800A90AC(1, bm->slot->def->fxm.w.fx_module, 1, 0);
+                effect_module_load(1, bm->slot->def->fxm.w.fx_module, 1, 0);
             }
         }
     }
@@ -1689,7 +1689,7 @@ void fn_800BC070(s32 side, s32 mon)
             fn_800C0F48(side, mon, 0);
             fn_800BA474(side, mon, 4);
             fn_800BA328(side, 0x64);
-            fn_800A90AC(0, MON_FX_B(bm->slot->id), 2, 0);
+            effect_module_load(0, MON_FX_B(bm->slot->id), 2, 0);
             b->phase = 0x18;
             b->timer = 6;
             b->fl.hud4 = 0;
@@ -1699,7 +1699,7 @@ void fn_800BC070(s32 side, s32 mon)
             f = (f32) (6 - b->timer) * 0.25f;
             fn_800B3AB0(side, mon, f < 1.0f ? f : 1.0f);
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x19;
         case 0x19: {
                 s32 sel;
@@ -1708,8 +1708,8 @@ void fn_800BC070(s32 side, s32 mon)
                 ms = fn_800AE52C(side, mon);
                 sel = b->unk3D8;
                 fn_80096B14(ms, 1);
-                b->unk3F0 = fn_800A8D74(0, MON_FX_B(bm->slot->id), 0, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(0, MON_FX_B(bm->slot->id), 0, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->unk3EC = 0;
                 while (fn_800AE47C(&sel, &s, &m) != 0) {
                     if (fn_800B76F0(side, mon, s, m) != 0) {
@@ -1840,14 +1840,14 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x25;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x25:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x26;
         case 0x26:
                 {
@@ -1857,8 +1857,8 @@ void fn_800BC070(s32 side, s32 mon)
                     ms = fn_800AE52C(side, mon);
                     all = b->unk3D8;
                     fn_80096B14(ms, 3);
-                    b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                    fn_800A86C4(b->unk3F0, 1);
+                    b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                    effect_set_delay(b->unk3F0, 1);
                     b->unk3EC = 0;
                     while (fn_800AE47C(&all, &s, &m) != 0) {
                         if (fn_800B6A4C(side, mon, s, m) != 0) {
@@ -1918,14 +1918,14 @@ void fn_800BC070(s32 side, s32 mon)
                 }
                 fn_800B8938(side, bm->f29.link_b);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x29;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x29:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x2A;
         case 0x2A:
                 fn_800AE52C(side, mon);
@@ -1938,8 +1938,8 @@ void fn_800BC070(s32 side, s32 mon)
                 if (lk < 3) {
                     mask |= (1 << lk) << (side * 8);
                 }
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, mask);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, mask);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x2B;
         case 0x2B:
                 if (fn_800B62F8(side, mon, b->unk3D8) != 0) {
@@ -1968,20 +1968,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x2D;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x2D:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x2E;
         case 0x2E:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x2F;
         case 0x2F:
                 if (fn_800B5E0C(side, mon, b->unk3D8) != 0) {
@@ -2010,14 +2010,14 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x31;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x31:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x32;
         case 0x32:
                 {
@@ -2027,8 +2027,8 @@ void fn_800BC070(s32 side, s32 mon)
                     ms = fn_800AE52C(side, mon);
                     all = b->unk3D8;
                     fn_80096B14(ms, 3);
-                    b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                    fn_800A86C4(b->unk3F0, 1);
+                    b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                    effect_set_delay(b->unk3F0, 1);
                     b->unk3EC = 0;
                     while (fn_800AE47C(&all, &s, &m) != 0) {
                         if (fn_800B5C1C(side, mon, s, m) != 0) {
@@ -2066,20 +2066,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x35;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x35:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x36;
         case 0x36:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x37;
         case 0x37:
                 if (fn_800B5918(side, mon, b->unk3D8) != 0) {
@@ -2108,20 +2108,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x39;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x39:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x3A;
         case 0x3A:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x3B;
         case 0x3B:
                 if (fn_800B5730(side, mon, b->unk3D8) != 0) {
@@ -2150,20 +2150,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x3D;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x3D:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x3E;
         case 0x3E:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x3F;
         case 0x3F:
                 if (fn_800B55C4(side, mon, b->unk3D8) != 0) {
@@ -2192,20 +2192,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x41;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x41:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x42;
         case 0x42:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x43;
         case 0x43:
                 if (fn_800B5458(side, mon, b->unk3D8) != 0) {
@@ -2397,19 +2397,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x4E;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x4E:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x4F;
         case 0x4F:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x50;
         case 0x50:
                 if (fn_800B52E4(side, mon, b->unk3D8) != 0) {
@@ -2439,19 +2439,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x52;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x52:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x53;
         case 0x53:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x54;
         case 0x54:
                 if (fn_800B50CC(side, mon, b->unk3D8) != 0) {
@@ -2481,19 +2481,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x56;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x56:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x57;
         case 0x57:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x58;
         case 0x58:
                 if (fn_800B4E44(side, mon, b->unk3D8) != 0) {
@@ -2523,19 +2523,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x5A;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x5A:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x5B;
         case 0x5B:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x5C;
         case 0x5C:
                 if (fn_800B494C(side, mon, b->unk3D8) != 0) {
@@ -2565,14 +2565,14 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x5E;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x5E:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x5F;
         case 0x5F:
                 mask = b->unk3D8;
@@ -2587,8 +2587,8 @@ void fn_800BC070(s32 side, s32 mon)
                         mask |= (1 << v) << (side * 8);
                     }
                 }
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x60;
         case 0x60:
                 if (fn_800B4760(side, mon, b->unk3D8) != 0) {
@@ -2618,19 +2618,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x62;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x62:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x63;
         case 0x63:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x64;
         case 0x64:
                 if (fn_800B43F0(side, mon, b->unk3D8) != 0) {
@@ -2677,7 +2677,7 @@ void fn_800BC070(s32 side, s32 mon)
                 b->timer = 0;
                 return;
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->unk3F8 = combo;
             b->unk3F4 = b->acting_latch | ((1 << m) << (s * 8));
             b->unk3FC = mon;
@@ -2695,19 +2695,19 @@ void fn_800BC070(s32 side, s32 mon)
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
             fn_800BA328(side, 0x96);
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x66;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x66:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x67;
         case 0x67:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x68;
         case 0x68:
                 if (fn_800B4264(side, mon, b->unk3FC) != 0) {
@@ -2721,7 +2721,7 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x69:
             if (snd_group_loaded(b->unk3FC + (side * 3 + 1)) != 0 && dvd_any_pending() == 0) {
-                fn_800A8974(b->unk3F0, 0);
+                effect_slot_set_pause(b->unk3F0, 0);
                 fn_800C10B4();
                 fn_800B9698(0, 0, 0);
                 b->phase = 0x6A;
@@ -2730,7 +2730,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x6A:
-            if (fn_800A88F0(b->unk3F0) == 0) {
+            if (effect_slot_status(b->unk3F0) == 0) {
                 b->fl.hud4 = 1;
                 BC_WAIT();
                 fn_800B8918();
@@ -2763,7 +2763,7 @@ void fn_800BC070(s32 side, s32 mon)
                 return;
             }
             fn_800C0F48(side, mon, sk->value + 7);
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             v = sk->value;
             b->unk3F4 = v;
             b->phase = 0x6B;
@@ -2774,12 +2774,12 @@ void fn_800BC070(s32 side, s32 mon)
             }
         case 0x6B:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x6C;
         case 0x6C:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x6D;
         case 0x6D:
                 if (fn_800B3FF8(side, 0, mon) != 0) {
@@ -2807,7 +2807,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x70:
-            if (fn_800A88F0(b->unk3F0) == 0) {
+            if (effect_slot_status(b->unk3F0) == 0) {
                 b->fl.hud4 = 1;
                 BC_WAIT();
                 fn_800B8918();
@@ -4013,7 +4013,7 @@ s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
     s32 group;
     s32 i;
 
-    anim = fn_800A8750(b->unk3F0);
+    anim = effect_slot_age(b->unk3F0);
     group = mon + (side * 3 + 1);
     if (am->slot == NULL) {
         return 0;
@@ -4057,7 +4057,7 @@ s32 fn_800B99B0(s32 side, s32 mon, s32 skill)
     u16 anim;
     s32 i;
 
-    anim = fn_800A8750(b->unk3F0);
+    anim = effect_slot_age(b->unk3F0);
     if (snd_group_loaded(0) == 0) {
         return 0;
     }
@@ -5169,9 +5169,9 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     if (fn_800AE47C(&mask_b, &tside, &tmon) != 0) {
         found = 1;
     }
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         if (found != 0) {
-            fn_800B3C00(tside, tmon, fn_800A879C(b->unk3F0));
+            fn_800B3C00(tside, tmon, effect_slot_result(b->unk3F0));
         }
         fn_800B9A90(1, side, mon);
         return 0;
@@ -5486,8 +5486,8 @@ s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
     s32 busy;
     s32 r;
 
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
             fn_800B3C00(tside, tmon, r);
         }
@@ -5635,8 +5635,8 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
     s32 busy;
     s32 r;
 
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
             fn_800B3C00(tside, tmon, r);
         }
@@ -5760,7 +5760,7 @@ s32 fn_800B5E0C(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5831,7 +5831,7 @@ s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b)
     rest = mask & ~mask_b;
     sub = mask_b;
     mask2 = lbl_801BF7E0.unk3E8 | rest;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5883,7 +5883,7 @@ s32 fn_800B5918(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5933,7 +5933,7 @@ s32 fn_800B5730(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5954,7 +5954,7 @@ s32 fn_800B55C4(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5975,7 +5975,7 @@ s32 fn_800B5458(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -6049,7 +6049,7 @@ s32 fn_800B52E4(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6095,7 +6095,7 @@ s32 fn_800B50CC(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6156,8 +6156,8 @@ s32 fn_800B4E44(s32 side, s32 mon, s32 mask)
 
     mask_copy = mask;
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         while (fn_800AE47C(&mask_copy, &tside, &tmon) != 0) {
             fn_800B3C00(tside, tmon, r);
         }
@@ -6283,7 +6283,7 @@ s32 fn_800B494C(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6331,7 +6331,7 @@ s32 fn_800B4760(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6419,7 +6419,7 @@ s32 fn_800B43F0(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6462,12 +6462,12 @@ s32 fn_800B4264(s32 side, s32 arg, s32 mon)
     BattleState* b = &lbl_801BF7E0;
     s32 r;
 
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         fn_800B99B0(side, arg, b->skill_slot);
         if (r == 1) {
             fn_800B40A8(side, mon);
-            fn_800A8974(b->unk3F0, 1);
+            effect_slot_set_pause(b->unk3F0, 1);
             return 1;
         }
         return 0;
@@ -6482,8 +6482,8 @@ s32 fn_800B3FF8(s32 side, s32 arg, s32 mon)
     BattleState* b = &lbl_801BF7E0;
     s32 r;
 
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         fn_800B99B0(side, arg, b->skill_slot);
         if (r == 1) {
             fn_800B3DB8(side, mon);

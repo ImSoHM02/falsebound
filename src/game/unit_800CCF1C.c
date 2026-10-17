@@ -73,7 +73,7 @@ void fn_800CFD84(int arg)
         int movie = 0;
 
         fn_800CFC70();
-        fn_800A95EC(-1, -1);
+        effect_module_unload(-1, -1);
         for (i = 0; i < 40; i++) {
             model_empty(i, 0x270F);
         }

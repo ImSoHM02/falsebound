@@ -131,10 +131,10 @@ void sys_core_init(void);
 
 /* Functions of units that are not matched yet; move to their headers later. */
 void game_memset(void* ptr, u8 value, u32 size);
-void fn_800A8D9C(s32 a, s32 b);
-void fn_800A89F4(s32 a, s32 b);
-void fn_800A93E0(s32 a, s32 b);
-void fn_800A95EC(s32 a, s32 b);
+void effect_update(s32 a, s32 b);
+void effect_free_slots(s32 a, s32 b);
+void effect_module_mark_idle(s32 a, s32 b);
+void effect_module_unload(s32 a, s32 b);
 void fn_800AA484(void);
 void fn_800AA4B0(void);
 s32 fn_800D02CC(void);
@@ -1119,7 +1119,7 @@ void scene_reset_common(void)
         fn_8009660C(i, -1.0f);
     }
     cam_stop_model_cam();
-    fn_800A89F4(-1, -1);
+    effect_free_slots(-1, -1);
     fn_800D3480();
 }
 
@@ -1187,7 +1187,7 @@ void scene_enter(int scene)
         if (snd_is_active() != 0) {
             found = 1;
         }
-        fn_800A95EC(-1, -1);
+        effect_module_unload(-1, -1);
         for (i = 0; i < MODEL_SLOT_COUNT; i++) {
             model_empty(i, MODEL_ID_NONE);
         }
@@ -1517,7 +1517,7 @@ void scene_draw_3d(void)
                 model_blob_shadow(i);
             }
             model_draw_afterimages(-1);
-            fn_800A8D9C(-1, -1);
+            effect_update(-1, -1);
             fn_800D176C();
         }
     }
@@ -1644,7 +1644,7 @@ void scene_update(void)
         s->started = 1;
         break;
     }
-    fn_800A93E0(-1, -1);
+    effect_module_mark_idle(-1, -1);
     if (fn_800D02FC() != 0) {
         if (fn_800D33C8() != 0) {
             fn_800D1CEC();

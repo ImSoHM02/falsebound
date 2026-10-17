@@ -44,7 +44,7 @@ static void fx_hrp_portrait_draw(void)
     f32 frame;
     s32 set;
 
-    mask = fn_800A8684();
+    mask = effect_get_arg_c();
     while (fn_800AE47C(&mask, &side, &mon) != 0) {
         slot = fn_800AE52C(side, mon);
         id = model_get_id(slot);

@@ -183,8 +183,8 @@ int _unresolved(B085Work* w, int cmd)
     w->running = 0;
     cam_copy_view_mtx(w->view);
     cam_get_billboard_mtx(w->facing);
-    h0 = fn_800A8684();
-    h1 = fn_800A86A4();
+    h0 = effect_get_arg_c();
+    h1 = effect_get_arg_b();
     fn_800ACE40(h0, 0, &w->a);
     fn_800ACE40(h1, 0, &w->b);
     PSVECSubtract(&w->b, &w->a, &w->d);

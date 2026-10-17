@@ -59,8 +59,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
+        t0 = effect_get_arg_c();
+        t1 = effect_get_arg_b();
         fn_800ACEB0(t0, 0, 0x28);
         fn_800ACEB0(t0, 1, 0x29);
         fn_800ACEB0(t0, 2, 0x2D);
@@ -72,8 +72,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    t0 = fn_800A8684();
-    t1 = fn_800A86A4();
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
     fn_800ACE40(t0, 0, &w->ctl.src);
     fn_800ACE40(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
