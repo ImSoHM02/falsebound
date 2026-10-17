@@ -1130,3 +1130,9 @@ z088 fn_24_30 fx_collect_targets_z088 init/fx_collect_targets_z088.inc
 z088 fn_24_6D0 fx_fn_init2_z088 funnel/fx_fn_init2_z088.inc
 z088 fn_24_1D30 fx_fnp_init_z088 funnel/fx_fnp_init_z088.inc
 z088 fn_24_21A8 fx_fnp_update_z088 funnel/fx_fnp_update_z088.inc
+b045 fn_92_5D8 fx_gr45_init gr45/fx_gr45_init.inc
+b045 fn_92_AB8 fx_gr45_update gr45/fx_gr45_update.inc
+b045 fn_92_EB8 fx_gr45_place gr45/fx_gr45_place.inc
+b045 fn_92_1244 fx_gr45_sprites_draw gr45/fx_gr45_sprites_draw.inc
+b045 fn_92_1614 fx_gr45_grid_place gr45/fx_gr45_grid_place.inc
+b045 fn_92_1B18 fx_gr45_grid_draw gr45/fx_gr45_grid_draw.inc
