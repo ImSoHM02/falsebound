@@ -1185,3 +1185,11 @@ b125 fn_127_4CB0 fx_ch125_shell_draw ch125/fx_ch125_shell_draw.inc
 b125 fn_127_5AD4 fx_ch125_rays_draw ch125/fx_ch125_rays_draw.inc
 b125 fn_127_5E68 fx_ch125_sparks_place ch125/fx_ch125_sparks_place.inc
 b125 fn_127_613C fx_ch125_sparks_draw ch125/fx_ch125_sparks_draw.inc
+z271 fn_45_578 fx_slf271_init slf/fx_slf271_init.inc
+z271 fn_45_1154 fx_slf271_update slf/fx_slf271_update.inc
+z271 fn_45_1E80 fx_orbit32_place_slf271 slf/fx_orbit32_place_slf271.inc
+z271 fn_45_2214 fx_orbit32_draw_slf271 slf/fx_orbit32_draw_slf271.inc
+z271 fn_45_25E0 fx_strands64_place_slf271 slf/fx_strands64_place_slf271.inc
+z271 fn_45_2A08 fx_streams64_draw_slf271 slf/fx_streams64_draw_slf271.inc
+z271 fn_45_2F9C fx_discs12_place_slf271 slf/fx_discs12_place_slf271.inc
+z271 fn_45_322C fx_discs12_draw_slf271 slf/fx_discs12_draw_slf271.inc
