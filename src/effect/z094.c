@@ -7,21 +7,143 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxvolley.h>
+#include <effect/lib/fxslf.h>
+#include <effect/lib/fxvk.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x21C _unresolved (size 0x4C4) */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x6E0 */
-/* @text 0x940 fn_25_940 (size 0x65C) */
-/* @text 0xF9C fn_25_F9C (size 0xB0C) */
+#include "effect/lib/vk/fx_vk_init.inc" /* @text 0x940 */
+#include "effect/lib/vk/fx_vk_step.inc" /* @text 0xF9C */
 #include "effect/lib/volley/fx_volley_place_r1.inc" /* @text 0x1AA8 */
 #include "effect/lib/volley/fx_volley_disc_draw_r1.inc" /* @text 0x1D78 */
 #include "effect/lib/volley/fx_volley_trail_place_r1.inc" /* @text 0x22CC */
 #include "effect/lib/volley/fx_volley_trail_draw_r1.inc" /* @text 0x252C */
-/* @text 0x2890 fn_25_2890 (size 0x1E4) */
-/* @text 0x2A74 fn_25_2A74 (size 0x3D4) */
-/* @text 0x2E48 fn_25_2E48 (size 0x20C) */
-/* @text 0x3054 fn_25_3054 (size 0x708) */
+#include "effect/lib/vk/fx_vk_pairs_place.inc" /* @text 0x2890 */
+#include "effect/lib/vk/fx_vk_pairs_draw.inc" /* @text 0x2A74 */
+#include "effect/lib/vk/fx_vk_motes_place.inc" /* @text 0x2E48 */
+#include "effect/lib/vk/fx_vk_orbs_draw.inc" /* @text 0x3054 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
-/* @text 0x40 fn_25_40 (size 0x1DC) */
+#include "effect/lib/init/fx_collect_targets_2_z094.inc" /* @text 0x40 */
+/* @text 0x21C _unresolved (size 0x4C4) */
+
+static s32 fx_collect_targets_2_z094(void* arg, s32 cmd);
+
+/*
+ * z094: twelve shots from the first target's attachment points 0..11 (joint sets 0x39..0x47) fly to the targets in turn
+ * (shot i to target i % the target count, staggered per round of targets), from frame 0x28; the impact (stage 5) from
+ * frame 0x58 draws the spark pairs and motes at every target, the fade-out starts at 0xAA. The camera shakes up and down
+ * from frame 0x5A to 0xB4 (amplitude 3, falling to 0 over the last 30 frames) round the pose saved at the start.
+ */
+s32 _unresolved(void* arg, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxSlfCtl* ctl = (FxSlfCtl*)arg;
+    FxVkWork* w = (FxVkWork*)(ctl + 1);
+    Vec dir;
+    s32 i;
+    s32 f;
+    f32 k;
+    f32 amp;
+    f32 zero;
+    s32 ret;
+
+    if (cmd >= 0) {
+        fn_800943E8(0, &w->cam[0]);
+        fn_80094298(0, &w->cam[1]);
+        ret = fx_vk_init((FxWaveCtl*)ctl, cmd, w);
+        if (ret == 0) {
+            ret = fx_collect_targets_2_z094(ctl, cmd);
+        }
+        return ret;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    fn_800A8684();
+    fn_800A86A4();
+    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    if (ctl->frame == 0) {
+        for (i = 0; i < ctl->nb; i++) {
+            fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
+        }
+        for (i = 0; i < w->count; i++) {
+            if (ctl->nb != 0) {
+                w->hit[i] = FX_DIV(FX_DIV(i, ctl->nb) * -0x6000, FX_DIV(w->count, ctl->nb));
+            } else {
+                w->hit[i] = FX_DIV(i * -0x6000, w->count);
+            }
+        }
+    }
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    for (i = 0; i < w->count; i++) {
+        if (w->hit[i] <= 0) {
+            fn_8009575C(ctl->a[0], i, &w->pos[i]);
+        }
+    }
+    if (ctl->frame >= 0x28 && w->stage < 0x10000) {
+        fx_vk_step(ctl, cmd, w);
+    }
+    if (ctl->frame >= 0x58 && w->stage < 5) {
+        w->stage = 5;
+    }
+    if (ctl->frame >= 0xAA && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    } else {
+        f = ctl->frame;
+        if (f >= 0x5A && f < 0xB4) {
+            if (f >= 0x96) {
+                k = (3.0f * (f32)(0xB4 - f)) / 30.0f;
+            } else {
+                k = 3.0f;
+            }
+            fn_800A99F4(f << 13);
+            amp = k * fn_800A99F4((ctl->frame << 14) + 0x4000);
+            fn_800A99F4(ctl->frame * 0x3000 + 0x4000);
+            zero = 0.0f;
+            w->cam[2] = w->cam[0];
+            w->cam[3] = w->cam[1];
+            w->cam[2].y = w->cam[2].y + amp;
+            w->cam[3].y = w->cam[3].y + amp;
+            w->cam[2].x = w->cam[2].x + zero;
+            w->cam[3].x = w->cam[3].x + zero;
+            w->cam[2].z = w->cam[2].z + zero;
+            w->cam[3].z = w->cam[3].z + zero;
+            fn_8009436C(0, &w->cam[2]);
+            fn_8009421C(0, &w->cam[3]);
+        } else {
+            fn_8009436C(0, &w->cam[0]);
+            fn_8009421C(0, &w->cam[1]);
+        }
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame > 0xFA) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

@@ -1056,3 +1056,10 @@ b107 fn_115_21D8 fx_vgrid_place_b107 vgrid/fx_vgrid_place_b107.inc
 b107 fn_115_24A4 fx_vgrid_trail1_draw_b107 vgrid/fx_vgrid_trail1_draw_b107.inc
 b107 fn_115_2A7C fx_vgrid_trail2_draw_b107 vgrid/fx_vgrid_trail2_draw_b107.inc
 b107 fn_115_2DF4 fx_vgrid_sparks_place_b107 vgrid/fx_vgrid_sparks_place_b107.inc
+z094 fn_25_940 fx_vk_init vk/fx_vk_init.inc
+z094 fn_25_F9C fx_vk_step vk/fx_vk_step.inc
+z094 fn_25_2890 fx_vk_pairs_place vk/fx_vk_pairs_place.inc
+z094 fn_25_2A74 fx_vk_pairs_draw vk/fx_vk_pairs_draw.inc
+z094 fn_25_2E48 fx_vk_motes_place vk/fx_vk_motes_place.inc
+z094 fn_25_3054 fx_vk_orbs_draw vk/fx_vk_orbs_draw.inc
+z094 fn_25_40 fx_collect_targets_2_z094 init/fx_collect_targets_2_z094.inc
