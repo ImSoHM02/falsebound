@@ -11,6 +11,8 @@ struct FxPairs128Work;
 struct FxPairs128Scratch;
 struct FxPairs128DrawWork;
 struct FxPairs128DrawScratch;
+struct FxPairs128DrawWork_fxpairs128drawr6;
+struct FxPairs128DrawScratch_fxpairs128drawr6;
 struct FxMotes128bWork;
 struct FxMotes128bScratch;
 struct FxGrid4Work;

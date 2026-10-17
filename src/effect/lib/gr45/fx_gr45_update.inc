@@ -1,0 +1,96 @@
+/*
+ * One frame of b045's spark grid (fn_92_AB8; fx_gi24_update with 384 sparks): places the sparks and the grid, draws
+ * them, then advances the progress of everything. A spark that passes the end (0x4000) restarts at the next path
+ * point, flying straight to the controller's second point, while the effect runs (stage below 0xFFFF) and otherwise
+ * stops and counts as done. The rows and grid points start once the first spark is three quarters along. The effect
+ * ends (stage 0x10000) when the sparks, the rows and the points are all done; the fade-out starts after 200 frames.
+ */
+static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
+{
+    FxGr45Scratch sc;
+    s32 fin;
+    s32 done;
+    s32 i;
+    s32 j;
+    s32 n;
+
+    fn_800A1998();
+    fin = 0;
+    if (w->npts == 0) {
+        w->npts = 1;
+    }
+    fx_gr45_place(ctl, w, &sc);
+    fx_gr45_grid_place(ctl, w, &sc);
+    fx_gr45_sprites_draw(ctl, w, &sc);
+    fx_gr45_grid_draw(ctl, w, &sc);
+    done = 0;
+    for (i = 0; i < 384; i++) {
+        if (0xFFFF <= w->stage && w->prog[i] < 0) {
+            w->prog[i] = 0x4000;
+        } else {
+            w->prog[i] += w->rate;
+        }
+        if (w->prog[i] > 0x4000) {
+            if (w->stage < 0xFFFF) {
+                w->prog[i] -= 0x4000;
+            } else {
+                done++;
+                w->prog[i] = 0x4000;
+            }
+            w->start[i] = w->path[FX_MOD(i, w->npts)];
+            w->end[i] = ctl->p2;
+        }
+    }
+    if (w->prog[0] > 0x3000 && w->grid_on == 0) {
+        w->grid_on = 1;
+    }
+    if (done >= 384) {
+        fin = 1;
+    }
+    if (w->grid_on >= 1) {
+        n = 0;
+        for (i = 0; i < 24; i++) {
+            w->row_prog[i] += w->row_rate;
+            if (w->row_prog[i] > 0x4000) {
+                if (w->stage < 0xFFFF) {
+                    w->row_prog[i] -= 0x4000;
+                } else {
+                    w->row_prog[i] = 0x4000;
+                    n++;
+                }
+            }
+        }
+        if (n >= 24) {
+            fin++;
+        }
+        n = 0;
+        for (i = 0; i < 24; i++) {
+            for (j = 0; j < 16; j++) {
+                w->prog_b[i][j] += w->grid_rate;
+                if (w->prog_b[i][j] > 0x4000) {
+                    if (fin < 2) {
+                        w->prog_b[i][j] -= 0x4000;
+                    } else {
+                        w->prog_b[i][j] = 0x4000;
+                        n++;
+                    }
+                    w->prog_a[i][j] = w->row_prog[i];
+                }
+            }
+        }
+        if (n >= 384) {
+            fin++;
+        }
+    }
+    w->frame++;
+    if (w->grid_on >= 1) {
+        ctl->running = 1;
+    }
+    if (w->frame >= 200) {
+        w->stage = 0xFFFF;
+    }
+    if (fin == 3) {
+        w->stage = 0x10000;
+        ctl->running = 0;
+    }
+}
