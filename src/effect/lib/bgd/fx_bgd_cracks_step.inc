@@ -32,7 +32,7 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     s32 age;
     f32 s;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     tex = (GameTexBuf*)fn_8008FC84(4, 0, 0xB);
     for (i = 0; i < count; i++) {
         if (i != 0) {
@@ -105,7 +105,7 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
             pt.x = e->xs[k];
             pt.z = e->zs[k];
             pt.y = 0.1f;
-            fn_800930D8(m);
+            cam_get_billboard_mtx(m);
             fn_800A2894(m, &pt);
             PSMTXConcat(view, m, mm);
             fn_800A2598(c, mm, &qp[0].hdr, depth);
@@ -114,7 +114,7 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
             pa.x = qp[0].pos[1].x;
             pa.y = qp[0].pos[0].y;
             pa.z = qp[0].pos[0].z;
-            fn_800930D8(m);
+            cam_get_billboard_mtx(m);
             fn_800A2894(m, &pt);
             PSMTXConcat(view, m, mm);
             fn_800A2598(c, mm, &pb2->hdr, depth);

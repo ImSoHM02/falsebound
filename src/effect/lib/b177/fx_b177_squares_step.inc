@@ -31,7 +31,7 @@ static s32 fx_b177_squares_step(FxB177Square* e, GfxOT* ot, s32 count)
     f32 by;
     f32 z;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;
@@ -104,7 +104,7 @@ static s32 fx_b177_squares_step(FxB177Square* e, GfxOT* ot, s32 count)
         q.v[1].pos.y = by + 2.0f * e->size * s1;
         q.v[2].pos.y = by + 2.0f * e->size * s2;
         q.v[3].pos.y = by + 2.0f * e->size * s3;
-        z = fn_80093470(-1);
+        z = cam_get_focal_length(-1);
         q.v[3].pos.z = z;
         q.v[2].pos.z = z;
         q.v[1].pos.z = z;

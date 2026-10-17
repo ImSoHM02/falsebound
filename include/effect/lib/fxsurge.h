@@ -24,8 +24,8 @@ typedef struct FxSurgeWork {
     /* 0x0014 */ s32 frame;
     /* 0x0018 */ Vec src;
     /* 0x0024 */ Vec dst;
-    /* 0x0030 */ Vec cam_eye;         /* camera saved at the start (fn_800943E8) */
-    /* 0x003C */ Vec cam_at;          /* (fn_80094298) */
+    /* 0x0030 */ Vec cam_eye;         /* camera saved at the start (cam_get_eye) */
+    /* 0x003C */ Vec cam_at;          /* (cam_get_interest) */
     /* 0x0048 */ u8 pad48[0x60 - 0x48];
     /* 0x0060 */ Vec sa;              /* streak end points (attachment points 1 and 0 of the first target) */
     /* 0x006C */ Vec sb;

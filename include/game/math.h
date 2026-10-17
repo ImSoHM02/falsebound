@@ -9,7 +9,7 @@
  * plane tests, the "view space" transforms the 3D effect code uses to place
  * things on the HUD, Euler-angle matrices and the pitch/yaw of a direction.
  * Angles are radians. A NULL view matrix means the current camera's view
- * matrix (fn_8009331C).
+ * matrix (cam_get_view_mtx_ptr).
  */
 #ifndef GAME_MATH_H
 #define GAME_MATH_H
@@ -42,7 +42,7 @@ s32 fn_800A2310(s32 count, Vec* points, Vec* out);
 f32 fn_800A24CC(MtxPtr view, Vec* v);
 /* out = the camera-space point (x, y, z) in world space (current camera's inverse view matrix); 0 when out is NULL. */
 s32 fn_800A2514(Vec* out, f32 x, f32 y, f32 z);
-/* The same for a point (x, y) on the image plane, z = -633 (the focal length of a 640 x 480 screen, see fn_80093470). */
+/* The same for a point (x, y) on the image plane, z = -633 (the focal length of a 640 x 480 screen, see cam_get_focal_length). */
 s32 fn_800A2570(Vec* out, f32 x, f32 y);
 /*
  * Takes count_m1 + 1 vertices from src through view, writes them over the

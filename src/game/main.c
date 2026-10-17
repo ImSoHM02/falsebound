@@ -98,14 +98,14 @@ void main(void) {
                 disc_error = 0;
                 goto again;
             }
-            if (fn_80094460(1)) {
+            if (cam_select(1)) {
                 fn_800A1E80(0);
                 if (snapshot_valid && fn_8009F6CC()) {
                     draw_snapshot_quad();
                 }
                 fn_8009DD88(disc);
                 fn_800A1A44(0);
-                fn_80094440();
+                cam_end_current();
             }
         } else if (paused) {
             /* Pause screen: START unpauses. */
@@ -119,14 +119,14 @@ void main(void) {
             if (game_pad_query(0, PAD_Q_TRIGGER, HSD_PAD_START)) {
                 fn_8009D814(0);
             }
-            if (fn_80094460(1)) {
+            if (cam_select(1)) {
                 fn_800A1E80(0);
                 if (snapshot_valid && fn_8009F6CC()) {
                     draw_snapshot_quad();
                 }
                 fn_8009DB5C();
                 fn_800A1A44(0);
-                fn_80094440();
+                cam_end_current();
             }
         } else {
             /* Normal frame: one logic tick, then the 3D passes, then the HUD pass. */
@@ -134,12 +134,12 @@ void main(void) {
                 fn_800CA43C();
                 fn_8009D854(1);
                 disc_error = 1;
-            } else if (fn_80094460(0)) {
+            } else if (cam_select(0)) {
                 fn_8009C268(); /* scene update */
             }
             fn_8009E150();
-            if (fn_80094460(0)) {
-                fn_8009360C();
+            if (cam_select(0)) {
+                cam_update_model_cam();
                 light_begin(-1);
                 fn_800A1E80(1);
                 fn_8009C72C(); /* scene 3D pass */
@@ -148,9 +148,9 @@ void main(void) {
                 fn_8009C6E0();
                 fn_800A1A44(0);
                 light_end(-1);
-                fn_80094440();
+                cam_end_current();
             }
-            if (fn_80094460(1)) {
+            if (cam_select(1)) {
                 fn_800A1E80(0);
                 fn_8009C598(); /* scene 2D / HUD pass */
                 if (fn_8009E1A8()) {
@@ -167,7 +167,7 @@ void main(void) {
                 fn_80094E50();
                 fn_8009D9A8();
                 fn_800A1A44(0);
-                fn_80094440();
+                cam_end_current();
             }
             /* Capture the finished frame for the pause / disc error screens. */
             if (fn_8009D874() || fn_8009D834()) {

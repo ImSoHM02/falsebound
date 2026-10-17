@@ -43,7 +43,7 @@ int fog_disable(void);
 /*
  * 0x800A4CD8: applies the current fog to the current camera. When the fog has
  * a screen-space adjustment its matrix is refreshed from the current GX
- * projection first (fn_80093180). Returns 0 when there is no fog object, else 1.
+ * projection first (cam_get_projection_mtx44). Returns 0 when there is no fog object, else 1.
  */
 int fog_apply(void);
 

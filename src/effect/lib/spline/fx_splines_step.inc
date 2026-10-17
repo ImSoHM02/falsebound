@@ -32,7 +32,7 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
     f32 t1;
 
     hist = rb->hist;
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             rb++;

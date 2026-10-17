@@ -550,7 +550,7 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             vp = vp_c;
             break;
         }
-        if (fn_80093F48(&eye, &interest, &sc, &vp) != 0) {
+        if (cam_push(&eye, &interest, &sc, &vp) != 0) {
             light_end(-1);
             col = c_white;
             desc = desc_tpl;
@@ -571,7 +571,7 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
                 fn_8009784C();
             }
 #endif
-            fn_80093E40();
+            cam_pop();
         }
     }
     w->tex[6] = (GameTexBuf*)fn_8009786C(3);
@@ -1147,7 +1147,7 @@ static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 
     b = w->beam;
     ksc = (w->k2880 * (f32)w->grow[b]) / 16384.0f;
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         n = w->laps2[b][i];
         q = w->prog2[b][i];
@@ -1623,7 +1623,7 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     s32 lv;
     Vec* c;
 
-    foc = fn_80093470(-1);
+    foc = cam_get_focal_length(-1);
     hh = 240.0f;
     ot = fn_800A1998();
     dead.hdr.flags = 0;
@@ -1679,7 +1679,7 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
         q3.v[3].color.g = 0x80;
         q3.v[3].color.b = 0x80;
         q3.v[3].color.a = a;
-        hw = 240.0f * fn_800933BC(-1);
+        hw = 240.0f * cam_get_aspect(-1);
         q3.v[0].pos.x = -hw;
         q3.v[0].pos.y = 240.0f;
         q3.v[0].pos.z = -foc;
@@ -1714,7 +1714,7 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q1.q.v[3].color.g = 0x80;
             q1.q.v[3].color.b = 0x80;
             q1.q.v[3].color.a = a;
-            hw = 240.0f * fn_800933BC(-1);
+            hw = 240.0f * cam_get_aspect(-1);
             if (h == 0) {
                 x0 = 0.0f;
                 q1.q.v[0].uv.u = 0.0f;
@@ -1735,7 +1735,7 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q1.q.v[2].uv.v = 1.0f;
                 q1.q.v[3].uv.u = 0.5f;
                 q1.q.v[3].uv.v = 1.0f;
-                x0 = 240.0f * fn_800933BC(-1);
+                x0 = 240.0f * cam_get_aspect(-1);
                 dy = (-480.0f * (f32)w->slide[h]) / 16384.0f;
             }
             top = 240.0f + dy;
@@ -2037,8 +2037,8 @@ s32 _unresolved(void* arg, s32 cmd)
         return ret;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
     a = fn_800A8684();
     fn_800A86A4();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
@@ -2120,7 +2120,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 30 && ctl->frame <= 30 && ctl->frame == 30) {
         mask = a >> 16;
         if (fn_800AE47C(&mask, &side, &mon) != 0) {
-            fn_8009386C(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+            cam_start_model_cam(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
         }
     }
     if (ctl->frame >= 0xB9 && w->bstage[0] < 1) {
@@ -2151,7 +2151,7 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 3; i++) {
             fn_80095C74(w->h[i], &w->pos[i]);
         }
-        fn_800935A8();
+        cam_stop_model_cam();
     }
     if (ctl->frame == 0x1AC) {
         ctl->done = 0x10000;

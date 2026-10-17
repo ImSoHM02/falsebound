@@ -550,8 +550,8 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     if (w->shell_on != 0) {
         fn_162_1E90(ctl, w, &sc);
     }
-    focal = fn_80093470(-1);
-    aspect = fn_800933BC(-1);
+    focal = cam_get_focal_length(-1);
+    aspect = cam_get_aspect(-1);
     cursor = fn_800A0A24();
     bg.hdr.flags = 7;
     bg.hdr.count_m1 = 1;
@@ -1376,8 +1376,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return ret;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
     ha = fn_800A8684();
     hb = fn_800A86A4();
     fn_8009575C(ha, 0, &ctl->src);

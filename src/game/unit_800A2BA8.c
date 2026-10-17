@@ -6,7 +6,7 @@
 
 /* Functions of units that are not matched yet; move to their headers later. */
 void fn_80090918(void* ptr, u8 value, u32 size);
-HSD_CObj* fn_800944B4(s32 slot);
+HSD_CObj* cam_get_cobj(s32 slot);
 
 /* 0x620 bytes of particle-system state; nothing else in main.dll refers to it (the REL modules might). */
 u8 lbl_801BC098[0x620];
@@ -21,5 +21,5 @@ void fn_800A2BA8(void)
     HSD_JObjSetSPtclCallback((void (*)(s32, s32, s32, HSD_JObj*)) psAddGeneratorJObjTracked);
     HSD_JObjSetDPtclCallback((DPCtlCallback) psAddGeneratorJObj);
     HSD_JObjSetPtclTgtCallback((void (*)(HSD_JObj*, s32)) psSetPointJObjNodup);
-    psSetCamera(fn_800944B4(0));
+    psSetCamera(cam_get_cobj(0));
 }

@@ -20,7 +20,7 @@ void fn_800A517C(void);
 void fn_80092944(void);
 void fn_80090B94(void);
 void game_pad_init(void);
-void fn_800949A8(void);
+void cam_init(void);
 void fn_800A4C1C(void);
 void fog_init(void);
 void fn_8009BFD0(void);
@@ -65,7 +65,7 @@ void game_init(void)
     fn_80092944();
     fn_80090B94();
     game_pad_init();
-    fn_800949A8();
+    cam_init();
     fn_800A4C1C();
     fog_init();
     fn_80094F40();

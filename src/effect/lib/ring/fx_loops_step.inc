@@ -36,7 +36,7 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
     f32 ang;
     f32 t;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             lp++;

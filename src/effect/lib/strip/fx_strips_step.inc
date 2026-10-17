@@ -24,7 +24,7 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
     f32 u0, u1, v0, v1;
     f32 span;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             strip++;

@@ -99,8 +99,8 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
         w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x36);
         fn_800ACEB0(w->target, 0, 0x16);
-        fn_800943E8(-1, &w->shake.eye);
-        fn_80094298(-1, &w->shake.interest);
+        cam_get_eye(-1, &w->shake.eye);
+        cam_get_interest(-1, &w->shake.interest);
         s = w->scale;
         a = c0;
         a.x = 116.2f * s;
@@ -253,8 +253,8 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         w->blur[1].count++;
     }
     if (w->frame >= 1 && w->frame < 0x63) {
-        fn_8009436C(-1, &w->eye0);
-        fn_8009421C(-1, &w->int0);
+        cam_set_eye(-1, &w->eye0);
+        cam_set_interest(-1, &w->int0);
         w->eye0.x = w->eye0.x + w->eye_step.x;
         w->eye0.y = w->eye0.y + w->eye_step.y;
         w->eye0.z = w->eye0.z + w->eye_step.z;
@@ -273,8 +273,8 @@ s32 _unresolved(Z180Work* w, s32 cmd)
     }
     if (tick != 0) {
         if (w->shake.life == 0) {
-            fn_8009436C(-1, &w->shake.eye);
-            fn_8009421C(-1, &w->shake.interest);
+            cam_set_eye(-1, &w->shake.eye);
+            cam_set_interest(-1, &w->shake.interest);
         } else {
             if (((w->shake.life_max - w->shake.life) & 1) != 0) {
                 if (w->shake.factor != 0.0f) {
@@ -286,10 +286,10 @@ s32 _unresolved(Z180Work* w, s32 cmd)
             }
             sv = w->shake.eye;
             sv.y += d;
-            fn_8009436C(-1, &sv);
+            cam_set_eye(-1, &sv);
             sv = w->shake.interest;
             sv.y += d;
-            fn_8009421C(-1, &sv);
+            cam_set_interest(-1, &sv);
         }
     }
     fx_tumble_step(w->tumble, ot, 200);

@@ -26,7 +26,7 @@ static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count)
     f32 v1;
     u8 fl;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             b++;

@@ -340,7 +340,7 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
     fn_800ACC30(2, -1, -1, -1, -1);
     fn_800AC5FC(0, -1, -1, -1);
     fn_800AA4B0();
-    fn_80093DD4();
+    cam_fx_clear_all();
     fn_800C0F4C();
 }
 
@@ -637,16 +637,16 @@ void fn_800C10B4(void)
     s32 i;
     s32 j;
 
-    fn_800943E8(0, &eye);
-    fn_80094298(0, &interest);
+    cam_get_eye(0, &eye);
+    cam_get_interest(0, &interest);
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
-            fn_8009436C(0, (Vec*) &arena->cam_pos_a[i][j]);
+            cam_set_eye(0, (Vec*) &arena->cam_pos_a[i][j]);
             fn_800B8DD8(i, j, -1000.0f);
             fn_800B8DD8(i, j, 20.0f);
         }
     }
-    fn_8009436C(0, &eye);
+    cam_set_eye(0, &eye);
 }
 
 /* @fn fn_800C0F4C */
@@ -1064,15 +1064,15 @@ void fn_800BF650(void)
             fn_800B9024(0, 1, 1);
         }
     } else {
-        t = fn_800935F8() == 0;
+        t = cam_is_model_cam_playing() == 0;
         if (b->fl.wait_load) {
             t = 0;
         }
         fn_80096FB8(0x27, t);
     }
     fn_800AA484();
-    anyfx = fn_800939B8(0, 0);
-    anyfx = anyfx | fn_800939B8(0, 1);
+    anyfx = cam_fx_update(0, 0);
+    anyfx = anyfx | cam_fx_update(0, 1);
     if (anyfx != 0) {
         if (b->fl.slow && dbg < 6) {
             fn_8009E1C4(dbg + 1);
@@ -4123,7 +4123,7 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
     }
     if (target_mask != 0) {
         frames = 0x14;
-        fn_80093548(0, &fwd);
+        cam_get_eye_distance(0, &fwd);
         PSVECNormalize(&fwd, &fwd);
         PSVECSubtract(&center, &eye, &dir);
         PSVECNormalize(&dir, &dirn);
@@ -4132,12 +4132,12 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
             d = d >= 0.0f ? d : -d;
             frames = (s32) (20.0f * d) + 0x14;
         }
-        fn_800938FC(0, 0);
-        fn_800938FC(0, 1);
-        fn_80093C50(0, 0, 1, frames, &center);
-        fn_80093C50(0, 1, 2, frames, &dir);
+        cam_fx_cancel(0, 0);
+        cam_fx_cancel(0, 1);
+        cam_fx_start(0, 0, 1, frames, &center);
+        cam_fx_start(0, 1, 2, frames, &dir);
     } else {
-        fn_80094100(0, &eye, &center);
+        cam_set_eye_interest(0, &eye, &center);
     }
     b->fl.slow = slow;
 }
@@ -4352,7 +4352,7 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
     s32 i;
 
     maxd = 0.0f;
-    mtx = fn_80093290();
+    mtx = cam_get_inv_view_mtx_ptr();
     mask = 0xFFFF;
     for (i = 0; i < 3; i++) {
         pts[i].z = depth;
@@ -6896,7 +6896,7 @@ void fn_800B3080(void)
         }
     } else {
         if (b->phase >= 0x13 && b->phase <= 0x16) {
-            view = HSD_CObjGetViewingMtxPtrDirect(fn_800944B4(0));
+            view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
             mask = b->unk3F4;
             while (fn_800AE47C(&mask, &side, &mon) != 0) {
                 if (fn_80095CF8(fn_800AE52C(side, mon), &pos) != 0 && fn_800A2768(&pos, view, &pos, NULL) != 0) {
@@ -8471,7 +8471,7 @@ void fn_800ADE38(void)
     s32 rank[BATTLE_POPUPS];
     Vec pos;
 
-    view = HSD_CObjGetViewingMtxPtrDirect(fn_800944B4(0));
+    view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
     n = 0;
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
         if (p->kind != BATTLE_POPUP_FREE && fn_80095CF8(p->model_slot, &pos) != 0

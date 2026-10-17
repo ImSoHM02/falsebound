@@ -17,7 +17,7 @@ static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f3
     Vec v2;
     Vec ab;
 
-    fn_800943E8(-1, &eye);
+    cam_get_eye(-1, &eye);
     PSVECSubtract(a, &eye, &da);
     PSVECSubtract(b, &eye, &db);
     PSVECSubtract(a, b, &ab);

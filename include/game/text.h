@@ -76,7 +76,7 @@ typedef struct TextState {
     /* 0x3A */ u16 screen_h;      /* screen height rounded up to 32 (480) */
     /* 0x3C */ u16 newline_code;  /* glyph code that ends a line (first glyph of message 0) */
     /* 0x3E */ u16 space_code;    /* first glyph of message 1 */
-    /* 0x40 */ f32 depth;         /* fn_80093064(0), see fn_80091B00 */
+    /* 0x40 */ f32 depth;         /* cam_hud_depth(0), see fn_80091B00 */
     /* 0x44 */ u8 unused44[0x1C];
 } TextState;                      /* size 0x60 */
 
@@ -127,7 +127,7 @@ void fn_80091A84(u32* dst, u32 value, u32 count);
 /* 0x80091ADC: sets the screen size used by the text layer, rounded up to a multiple of 32. */
 void fn_80091ADC(int w, int h);
 
-/* 0x80091B00: stores fn_80093064(arg) as the depth of the text quads. */
+/* 0x80091B00: stores cam_hud_depth(arg) as the depth of the text quads. */
 void fn_80091B00(int arg);
 
 /* 0x80091B2C: registers the message/text asset table (fn_80090AA8(8, 0, 0, lbl_80148EBC)). */

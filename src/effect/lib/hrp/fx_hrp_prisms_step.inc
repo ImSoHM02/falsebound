@@ -22,7 +22,7 @@ static s32 fx_hrp_prisms_step(FxHrpBar* e, GfxOT* ot, s32 count)
     f32 len;
     f32 lxz;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;

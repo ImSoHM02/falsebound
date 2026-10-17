@@ -193,7 +193,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         mask = w->target >> 16;
         if (fn_800AE47C(&mask, &side, &mon) != 0) {
-            fn_8009386C(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+            cam_start_model_cam(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
         }
         break;
     case 0x76:
@@ -415,7 +415,7 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 3; i++) {
             fn_80095C74(w->slot[i], &w->mpos[i]);
         }
-        fn_800935A8();
+        cam_stop_model_cam();
         w->fade_life = w->fade_max = 0x10;
         w->fade_delay = 0;
         break;

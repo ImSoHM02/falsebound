@@ -914,7 +914,7 @@ s32 fn_8009A2DC(ModelSlot* m)
         return 0;
     }
     if (m->cobj != NULL) {
-        fn_80094718(m->cobj);
+        game_obj_unref(m->cobj);
         m->cobj = NULL;
     }
     if (m->lobj != NULL) {

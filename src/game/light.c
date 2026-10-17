@@ -65,7 +65,7 @@ typedef struct Draw2DQuad {
 } Draw2DQuad; /* size 0x48 */
 
 /* Functions of units that are not matched yet; move to their headers later. */
-HSD_CObj* fn_800944B4(int slot);
+HSD_CObj* cam_get_cobj(int slot);
 void fn_80090918(void* ptr, u8 value, u32 size);
 int fn_80096DC8(int model);
 int fn_80095CF8(int model, Vec3* position);
@@ -738,7 +738,7 @@ int fn_800A2C40(void)
     MtxPtr shadow_mtx;
     HSD_CObj* camera;
 
-    camera = fn_800944B4(0);
+    camera = cam_get_cobj(0);
     camera_mtx = HSD_CObjGetViewingMtxPtr(camera);
     lbl_801BC6BC = 0;
     j = 0;

@@ -55,8 +55,8 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fn_800943E8(0, &v->cam[0]);
-        fn_80094298(0, &v->cam[1]);
+        cam_get_eye(0, &v->cam[0]);
+        cam_get_interest(0, &v->cam[1]);
         fx_volley_init(&w->ctl, cmd, v);
         w->ctl.done = 0;
         w->ctl.frame = 0;
@@ -85,8 +85,8 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
         return 0;
     }
     w->ctl.running = 0;
-    fn_80093340(w->ctl.view);
-    fn_800930D8(w->ctl.base);
+    cam_copy_view_mtx(w->ctl.view);
+    cam_get_billboard_mtx(w->ctl.base);
     t0 = fn_800A8684();
     t1 = fn_800A86A4();
     fn_800ACE40(t0, 0, &w->ctl.src);
@@ -134,11 +134,11 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
             v->cam[3].x = v->cam[3].x + zero;
             v->cam[2].z = v->cam[2].z + zero;
             v->cam[3].z = v->cam[3].z + zero;
-            fn_8009436C(0, &v->cam[2]);
-            fn_8009421C(0, &v->cam[3]);
+            cam_set_eye(0, &v->cam[2]);
+            cam_set_interest(0, &v->cam[3]);
         } else {
-            fn_8009436C(0, &v->cam[0]);
-            fn_8009421C(0, &v->cam[1]);
+            cam_set_eye(0, &v->cam[0]);
+            cam_set_interest(0, &v->cam[1]);
         }
     }
     w->ctl.frame++;

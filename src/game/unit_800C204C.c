@@ -1054,7 +1054,7 @@ void fn_800C8448(void)
     PSVECSubtract(&eye, &center, &eye);
     PSMTXMultVec(rotm, &eye, &eye);
     PSVECAdd(&eye, &center, &eye);
-    fn_80094100(0, &eye, &center);
+    cam_set_eye_interest(0, &eye, &center);
     fn_800A3A20(1, &eye);
 }
 

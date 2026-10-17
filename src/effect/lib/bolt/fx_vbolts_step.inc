@@ -35,7 +35,7 @@ static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)
     s32 tick;
     s32 w;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             b++;
@@ -138,7 +138,7 @@ static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)
                 c[3].x = -b->width;
                 c[3].y = b->width;
                 c[3].z = 0.0f;
-                fn_800930D8(m);
+                cam_get_billboard_mtx(m);
                 fn_800A2894(m, &sp.out[0]);
                 PSMTXConcat(view, m, mm);
                 fn_800A2598(c, mm, &qc.hdr, &depth);
@@ -148,7 +148,7 @@ static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)
                 for (k = 1; k < nout; k++) {
                     qb = qc;
                     prev = mid;
-                    fn_800930D8(m);
+                    cam_get_billboard_mtx(m);
                     fn_800A2894(m, &sp.out[k]);
                     PSMTXConcat(view, m, mm);
                     fn_800A2598(c, mm, &qc.hdr, &depth);

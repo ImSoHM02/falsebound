@@ -686,8 +686,8 @@ void fn_80025724(int resume)
             g_map_units[i][k].speed_class = s->monster[idx].stats.speed;
         }
     }
-    fn_8009436C(0, (Vec*) g_map_camera.eye);
-    fn_8009421C(0, (Vec*) g_map_camera.offset);
+    cam_set_eye(0, (Vec*) g_map_camera.eye);
+    cam_set_interest(0, (Vec*) g_map_camera.offset);
     fn_800166B8();
     fn_800ACC30(0, 0, 0x386C, 0xDAFA, 0xFFFF);
     fn_800ACC30(1, 0, 0x386C, 0xDAFA, 0xFFFF);
@@ -3905,8 +3905,8 @@ void fn_8001C97C(void)
         }
     }
     TestBit(g->flags2, 0);
-    fn_80094298(0, (Vec*) g_map_camera.offset);
-    fn_800943E8(0, (Vec*) g_map_camera.eye);
+    cam_get_interest(0, (Vec*) g_map_camera.offset);
+    cam_get_eye(0, (Vec*) g_map_camera.eye);
 }
 
 /* Per-frame update of the map camera: moves the focus toward the pointer (at most 25 units a frame), keeps it on the ground,
@@ -3945,7 +3945,7 @@ void fn_8001C74C(void)
     g_map_camera.offset[0] = g_map_camera.focus[0];
     g_map_camera.offset[2] = g_map_camera.focus[2];
     fn_8001B768((Vec*) g_map_camera.offset);
-    fn_8009421C(0, (Vec*) g_map_camera.offset);
+    cam_set_interest(0, (Vec*) g_map_camera.offset);
     g_map_camera.eye[0] = out.x + g_map_camera.offset[0];
     g_map_camera.eye[1] = out.y + g_map_camera.offset[1];
     g_map_camera.eye[2] = out.z + g_map_camera.offset[2];
@@ -3966,7 +3966,7 @@ void fn_8001C74C(void)
     if (g_map_camera.eye[1] < 1.0f + eye.y) {
         g_map_camera.eye[1] = 1.0f + eye.y;
     }
-    fn_8009436C(0, (Vec*) g_map_camera.eye);
+    cam_set_eye(0, (Vec*) g_map_camera.eye);
 }
 
 void fn_8001C464(void)

@@ -31,7 +31,7 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
     f32 u1;
     f32 u0;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             ring++;

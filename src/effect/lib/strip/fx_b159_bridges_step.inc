@@ -22,7 +22,7 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
     s32 age;
     f32 s;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;
@@ -83,14 +83,14 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
         c[3].x = -s;
         c[3].y = s;
         c[3].z = 0.0f;
-        fn_800930D8(m);
+        cam_get_billboard_mtx(m);
         fn_800A2894(m, &e->a);
         PSMTXConcat(view, m, mm);
         fn_800A2598(c, mm, &qa.hdr, depth);
         pq[0].x = qa.pos[0].x + 0.5f * (qa.pos[1].x - qa.pos[0].x);
         pq[0].y = qa.pos[2].y + 0.5f * (qa.pos[1].y - qa.pos[2].y);
         pq[0].z = qa.pos[0].z;
-        fn_800930D8(m);
+        cam_get_billboard_mtx(m);
         fn_800A2894(m, &e->b);
         PSMTXConcat(view, m, mm);
         fn_800A2598(c, mm, &qb.hdr, depth);

@@ -24,7 +24,7 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
     s32 tick;
     s32 age;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             k++;
@@ -71,7 +71,7 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        fn_800930D8(cam);
+        cam_get_billboard_mtx(cam);
         fn_800A2894(cam, &k->pos);
         PSMTXConcat(view, cam, mm);
         qc.hdr.flags = 6;

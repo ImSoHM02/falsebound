@@ -133,7 +133,7 @@ void fn_8002D210(HudXform* t)
 {
     Mtx tmp;
 
-    fn_80093340(t->m);
+    cam_copy_view_mtx(t->m);
     fn_800A27F8(tmp, &t->scale, &t->rot, &t->pos);
     PSMTXConcat(t->m, tmp, t->m);
 }
@@ -143,7 +143,7 @@ f32 fn_8002D188(Vec* world, Vec* out)
     Mtx view;
     f32 depth;
 
-    fn_80093374(0, view);
+    cam_copy_slot_view_mtx(0, view);
     fn_800A2768(world, view, out, &depth);
     out->x *= 633.0f / depth;
     out->y *= 633.0f / depth;
@@ -228,7 +228,7 @@ int fn_8002CD8C(Vec* center, f32 radius)
     pts[3].z -= radius;
     pts[4].z += radius;
     pts[5].y += radius;
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     i = 0;
     do {
         f32 scale;

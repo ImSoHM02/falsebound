@@ -628,7 +628,7 @@ u8* fn_800D286C(u8* pc, int* wait)
 u8* fn_800D2814(u8* pc, int* wait)
 {
     *wait = 0;
-    fn_8009386C(pc[0], pc[1], 0.0f, 1.0f);
+    cam_start_model_cam(pc[0], pc[1], 0.0f, 1.0f);
     return pc + 2;
 }
 
@@ -1040,7 +1040,7 @@ int fn_800D176C(void)
     if (g->pc == NULL) {
         return 0;
     }
-    if (fn_80093F48(NULL, NULL, NULL, NULL) != 0) {
+    if (cam_push(NULL, NULL, NULL, NULL) != 0) {
         light_end(-1);
         switch (EVT_LIGHT_ID(g->script)) {
         case 0x55D4A83:
@@ -1135,7 +1135,7 @@ int fn_800D176C(void)
                 fn_800A8D9C(g->model[i].kind, g->model[i].id);
             }
         }
-        fn_80093E40();
+        cam_pop();
     }
     return 1;
 }

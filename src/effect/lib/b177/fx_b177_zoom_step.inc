@@ -24,7 +24,7 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
     f32 t;
     f32 u;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;
@@ -73,8 +73,8 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
         fn_8009F7DC(&q.q.hdr, tex, 0, 0, 0, 1, 1);
         q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = e->color;
         hh = 240.0f;
-        hw = 240.0f * fn_800933BC(-1);
-        z = fn_80093470(-1);
+        hw = 240.0f * cam_get_aspect(-1);
+        z = cam_get_focal_length(-1);
         if (e->flags & 4) {
             hw *= 2.0f;
             hh *= 2.0f;

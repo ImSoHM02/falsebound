@@ -18,8 +18,8 @@ typedef struct FxSurge16Work {
     /* 0x000C */ s32 stage;
     /* 0x0010 */ s32 k10;
     /* 0x0014 */ s32 frame;
-    /* 0x0018 */ Vec cam_eye;         /* camera saved at the start (fn_800943E8) */
-    /* 0x0024 */ Vec cam_at;          /* (fn_80094298) */
+    /* 0x0018 */ Vec cam_eye;         /* camera saved at the start (cam_get_eye) */
+    /* 0x0024 */ Vec cam_at;          /* (cam_get_interest) */
     /* 0x0030 */ Vec shake_eye;       /* shaken copies written back while the camera bobs */
     /* 0x003C */ Vec shake_at;
     /* 0x0048 */ Vec path[6];         /* attachment point 0 of each model of the second mask */

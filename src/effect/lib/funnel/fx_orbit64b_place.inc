@@ -62,7 +62,7 @@ static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch
     Vec cam;
     Vec off;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     off.x = (w->k30 * (f32)w->kfc) / 16384.0f;
     off.y = (w->k34 * (f32)w->kfc) / 16384.0f;
     off.z = (w->k38 * (f32)w->kfc) / 16384.0f;

@@ -43,7 +43,7 @@ static void fx_motes128c_place(void* unused, FxMotes128cWork* w, FxMotes128cScra
     Vec u;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     ang = -(s32)((32768.0f * cam.y) / 3.1415927f);
     for (i = 0; i < 128; i++) {
         f = w->k78;

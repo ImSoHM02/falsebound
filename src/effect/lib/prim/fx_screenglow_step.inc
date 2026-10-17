@@ -22,7 +22,7 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
     GXColor c2;
     GXColor c1;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             b++;

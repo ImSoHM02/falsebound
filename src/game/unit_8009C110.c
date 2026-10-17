@@ -1093,7 +1093,7 @@ void fn_8009D3B0(void)
 {
     int i;
 
-    fn_80094100(0, NULL, NULL);
+    cam_set_eye_interest(0, NULL, NULL);
     fn_800A3670(0.0f);
     fn_800A363C(0);
     fn_800A35EC(0.5f);
@@ -1118,7 +1118,7 @@ void fn_8009D3B0(void)
         fn_80096630(i, 1);
         fn_8009660C(i, -1.0f);
     }
-    fn_800935A8();
+    cam_stop_model_cam();
     fn_800A89F4(-1, -1);
     fn_800D3480();
 }
@@ -1193,7 +1193,7 @@ void fn_8009D180(int scene)
         }
         fn_800CCD4C(found);
         fn_800CC74C(s->debug_var[scene], 1);
-        fn_80094100(-1, &eye, &interest);
+        cam_set_eye_interest(-1, &eye, &interest);
         break;
     }
     }
@@ -1702,7 +1702,7 @@ void fn_8009C268(void)
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x10) != 0) {
                 Vec eye = { 0.0f, 0.0f, 633.0f };
                 Vec interest = { 0.0f, 0.0f, 0.0f };
-                fn_80094100(-1, &eye, &interest);
+                cam_set_eye_interest(-1, &eye, &interest);
             }
             fn_800CB8A4();
             break;

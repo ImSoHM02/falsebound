@@ -30,7 +30,7 @@ static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s
     f32 g;
     s32 a;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 64; i++) {
         n = w->laps[i];
         q = w->prog[i];

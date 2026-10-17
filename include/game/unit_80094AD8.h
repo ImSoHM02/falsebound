@@ -60,7 +60,7 @@ int fn_80094BD4(int slot);
 
 /*
  * 0x80094C24: draws one full-screen rectangle (HUD space -320..320 x -240..240) with the given colour
- * under blend mode `blend` (fn_8009FA6C) at the depth of layer `priority` (fn_80093064).
+ * under blend mode `blend` (fn_8009FA6C) at the depth of layer `priority` (cam_hud_depth).
  */
 void fn_80094C24(int blend, GXColor* color, u32 priority);
 

@@ -33,7 +33,7 @@ static void fx_spire_bolts_place(void* unused, FxSpire* w, FxSpireScratch* s)
     f32 f22;
     f32 f1;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     sa = 0;
     sb = 0;
     sc = 0;

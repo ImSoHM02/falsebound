@@ -30,7 +30,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
     f32 ang;
     f32 rate;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             disc++;
@@ -59,7 +59,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             n = disc->nseg;
         }
         rate = 90.0f / n;
-        fn_800930D8(cam);
+        cam_get_billboard_mtx(cam);
         fn_800A2894(cam, &wpos);
         PSMTXConcat(view, cam, mm);
         qa.hdr.flags = 0x83;

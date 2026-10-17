@@ -36,7 +36,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
     f32 k;
     f32 w;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x37);
     for (i = 0; i < count; i++) {
         if (i != 0) {
@@ -77,7 +77,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         }
         sz = f->size;
         f->size = sz + f->dsize;
-        fn_800930D8(cam);
+        cam_get_billboard_mtx(cam);
         fn_800A2894(cam, &f->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x806;

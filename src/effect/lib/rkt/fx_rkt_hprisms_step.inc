@@ -33,7 +33,7 @@ static s32 fx_rkt_hprisms_step(FxRktPrism* e, GfxOT* ot, s32 count)
     f32 lxz;
 
     tex = (GameTexBuf*)fn_8008FC84(4, 0, 2);
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;

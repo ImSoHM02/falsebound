@@ -89,7 +89,7 @@ static void fx_hrp_portrait_draw(void)
         default:
             continue;
         }
-        if (fn_80093F48(&eye, &interest, &sc, &vp) != 0) {
+        if (cam_push(&eye, &interest, &sc, &vp) != 0) {
             light_end(-1);
             col = c_white;
             desc = desc_tpl;
@@ -101,7 +101,7 @@ static void fx_hrp_portrait_draw(void)
             if (fn_8009788C(slot, &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
                 fn_8009784C();
             }
-            fn_80093E40();
+            cam_pop();
         }
     }
     fn_8009F260((GameTexBuf*)fn_8009786C(3), 0, 1);

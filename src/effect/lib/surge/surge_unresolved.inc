@@ -27,8 +27,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fn_800943E8(0, &w->cam_eye);
-        fn_80094298(0, &w->cam_at);
+        cam_get_eye(0, &w->cam_eye);
+        cam_get_interest(0, &w->cam_at);
         SRG_INIT(ctl, cmd, w);
         ctl->done = 0;
         ctl->running = 0;
@@ -44,8 +44,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return 0;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
     ha = fn_800A8684();
     hb = fn_800A86A4();
     fn_800ACE40(ha, 0, &ctl->src);
@@ -74,8 +74,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (w->stage == 0x10000) {
         ctl->done = 0x10000;
     } else {
-        fn_8009436C(0, &w->cam_eye);
-        fn_8009421C(0, &w->cam_at);
+        cam_set_eye(0, &w->cam_eye);
+        cam_set_interest(0, &w->cam_at);
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;

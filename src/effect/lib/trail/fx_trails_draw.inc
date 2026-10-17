@@ -123,7 +123,7 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
             prev = c;
             pb = bcopy;
             pa = acopy;
-            fn_800943E8(-1, &eye);
+            cam_get_eye(-1, &eye);
             PSVECSubtract(&pa, &eye, &da);
             PSVECSubtract(&pb, &eye, &db);
             PSVECSubtract(&pa, &pb, &ab);

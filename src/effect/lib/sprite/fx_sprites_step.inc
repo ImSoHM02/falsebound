@@ -35,7 +35,7 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
     f32 k;
     TplDescriptor* desc;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             sprites++;
@@ -85,7 +85,7 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
                 s->life = 0;
             }
         }
-        fn_800930D8(rot);
+        cam_get_billboard_mtx(rot);
         fn_800A2894(rot, &s->pos);
         PSMTXConcat(view, rot, mv);
         q.hdr.flags = 0x806;

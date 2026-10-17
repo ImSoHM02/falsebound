@@ -22,7 +22,7 @@ static s32 fx_rkt_beams_step(FxRktBeam* beam, GfxOT* ot, s32 count)
     f32 mag;
     f32 sc;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             beam++;

@@ -229,7 +229,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
     if (w->frame >= 1 && w->frame < 0xF) {
         w->prisms[0].half += 0.200000003f;
     }
-    fn_80093340(m);
+    cam_copy_view_mtx(m);
     fn_800AD120(w->target, &tp);
     fn_800A2768(&tp, m, &vp, &depth);
     w->prisms[0].prio = (u32)(4.0f * depth) - 1;

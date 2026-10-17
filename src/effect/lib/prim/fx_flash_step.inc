@@ -26,7 +26,7 @@ static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
     f32 y1;
     u8 a;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     hh = 240.0f;
     ny = -hh;
     for (i = 0; i < count; i++) {
@@ -71,8 +71,8 @@ static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
         q.q.v[1].uv = uv1;
         q.q.v[2].uv = uv2;
         q.q.v[3].uv = uv3;
-        hw = hh * fn_800933BC(-1);
-        z = fn_80093470(-1);
+        hw = hh * cam_get_aspect(-1);
+        z = cam_get_focal_length(-1);
         gr = b->grow;
         x1 = hw + gr;
         x0 = -hw - gr;

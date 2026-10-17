@@ -860,7 +860,7 @@ static void fn_30_4228(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
     f32 g;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         q = w->pb[i];
         n = w->lapb[i];
@@ -1316,7 +1316,7 @@ static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     f32 g;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         q = w->pb[i];
         n = w->lapb[i];
@@ -1517,8 +1517,8 @@ s32 _unresolved(void* arg, s32 cmd)
         return fx_collect_targets_n2(ctl, cmd);
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
     fn_800A8684();
     fn_800A86A4();
     fn_8009575C(ctl->a[0], 0, &ctl->src);

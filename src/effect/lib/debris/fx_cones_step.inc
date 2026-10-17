@@ -25,7 +25,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
     f32 rx;
     f32 w;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x13);
     for (i = 0; i < count; i++) {
         if (i != 0) {
@@ -103,7 +103,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
                 fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
-        fn_800930D8(cam);
+        cam_get_billboard_mtx(cam);
         fn_800A2894(cam, &e->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;

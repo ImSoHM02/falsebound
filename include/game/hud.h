@@ -21,7 +21,7 @@
  * viewport and scissor 640 x 480, near 0.1, far 16384 and bounds
  * left -320, right 320, top 240, bottom -240, i.e. the 4:3 screen is fixed at
  * build time. The bounds live at CamSlot[1] + 0x30 (top), +0x34 (bottom),
- * +0x38 (left) and +0x3C (right) as f32 after initialisation by fn_80094584.
+ * +0x38 (left) and +0x3C (right) as f32 after initialisation by cam_init_hud_slot.
  */
 #define HUD_WIDTH 640
 #define HUD_HEIGHT 480

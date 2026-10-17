@@ -23,7 +23,7 @@ static s32 fx_strips_step_z008(FxStripB* strip, GfxOT* ot, s32 count)
     s32 grow;
     GameTexBuf* tex;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
     for (i = 0; i < count; i++) {
         if (i != 0) {

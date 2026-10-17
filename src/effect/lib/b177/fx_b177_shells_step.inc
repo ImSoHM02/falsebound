@@ -34,7 +34,7 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
     f32 y1;
     f32 v;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;

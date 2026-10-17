@@ -30,7 +30,7 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count)
     s32 tick;
     s32 age;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             s++;
@@ -48,7 +48,7 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count)
             continue;
         }
         s->r = s->r + s->dr;
-        fn_800930D8(cam);
+        cam_get_billboard_mtx(cam);
         fn_800A2894(cam, &s->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x806;

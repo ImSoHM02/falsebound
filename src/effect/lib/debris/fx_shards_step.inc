@@ -16,7 +16,7 @@ static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count)
     s32 tick;
     f32 s;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             f++;

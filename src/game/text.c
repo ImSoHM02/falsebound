@@ -6,7 +6,7 @@
 /* From other game units (not matched yet); move to their headers later. */
 u16** fn_8008FC84(u8 kind, u8 sub, int index);                 /* asset_path.c: image entry (first word points at a {height, width} header) */
 int fn_80090AA8(u8 kind, u8 sub, u8* name, void* table);       /* asset_path.c: registers an asset table */
-f32 fn_80093064(int slot);                                      /* camera.c: depth of the slot's camera */
+f32 cam_hud_depth(int slot);                                      /* camera.c: depth of the slot's camera */
 
 /* Message index and text blob (rodata of a data-only unit, see text.h). */
 extern const u32 lbl_800ECAA0[];
@@ -59,7 +59,7 @@ void fn_80091B2C(void)
 
 void fn_80091B00(int arg)
 {
-    text_state.depth = fn_80093064(arg);
+    text_state.depth = cam_hud_depth(arg);
 }
 
 void fn_80091ADC(int w, int h)

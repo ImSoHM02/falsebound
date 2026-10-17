@@ -189,8 +189,8 @@ int _unresolved(B119Work* w, int cmd)
         return 0;
     }
     w->running = 0;
-    fn_80093340(w->view);
-    fn_800930D8(w->facing);
+    cam_copy_view_mtx(w->view);
+    cam_get_billboard_mtx(w->facing);
     h0 = fn_800A8684();
     h1 = fn_800A86A4();
     fn_800ACE40(h0, 0, &w->a);

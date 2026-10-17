@@ -32,7 +32,7 @@ const GfxUV lbl_800EC9D4 = { 1.0f, 1.0f };
 const GXColor lbl_800EC9DC = { 0, 0, 0, 0 };
 
 /* Functions of units that are not matched yet. */
-f32 fn_80093064(u32 layer);
+f32 cam_hud_depth(u32 layer);
 void fn_8008FC38(void);
 s32 fn_8008F8D4(GameTexBuf* tex, s32 map, GfxNib* nib);
 void fn_800A0C3C(GfxPrim* prim);
@@ -496,7 +496,7 @@ s32 fn_8009FB84(GXColor* color, f32 x, f32 y)
     fn_8009F4A0(&w.q.hdr, 3, 0);
     fn_8009FAD4(&w.q.hdr, 2);
     {
-        f32 z = fn_80093064(0);
+        f32 z = cam_hud_depth(0);
         w.q.color = *color;
         w.q.uv0 = lbl_800EC9CC;
         w.q.p0.x = -320.0f + x;
@@ -545,7 +545,7 @@ s32 fn_8009FCE8(s32 blend, GXColor* color)
     fn_8009F69C(&q.hdr, 0);
     fn_8009FAD4(&q.hdr, 2);
     {
-        f32 z = fn_80093064(8);
+        f32 z = cam_hud_depth(8);
         q.color = *color;
         q.uv0 = lbl_800EC9B8;
         q.p0.x = -320.0f;

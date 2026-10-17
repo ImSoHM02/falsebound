@@ -31,7 +31,7 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
     f32 step;
     f32 ang;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             tw++;

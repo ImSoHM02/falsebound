@@ -12,8 +12,8 @@ float sinf(float x);
 float cosf(float x);
 float atan2f(float y, float x);
 double __frsqrte(double x);
-MtxPtr fn_8009331C(void);
-void fn_800932B4(Mtx out);
+MtxPtr cam_get_view_mtx_ptr(void);
+void cam_copy_inv_view_mtx(Mtx out);
 
 /*
  * The original unit had an `extern inline float sqrtf` in scope (plain C, so
@@ -156,7 +156,7 @@ f32 fn_800A24CC(MtxPtr view, Vec* v)
     Vec p;
 
     if (view == NULL) {
-        view = fn_8009331C();
+        view = cam_get_view_mtx_ptr();
     }
     PSMTXMultVec(view, v, &p);
     return -p.z;
@@ -172,7 +172,7 @@ s32 fn_800A2514(Vec* out, f32 x, f32 y, f32 z)
     out->x = x;
     out->y = y;
     out->z = z;
-    fn_800932B4(m);
+    cam_copy_inv_view_mtx(m);
     PSMTXMultVec(m, out, out);
     return 1;
 }
@@ -192,7 +192,7 @@ s32 fn_800A2598(register Vec* src, register MtxPtr view, GfxPrim* prim, f32* dep
 
     sum = 0.0f;
     if (view == NULL) {
-        view = fn_8009331C();
+        view = cam_get_view_mtx_ptr();
     }
     asm {
         psq_l f4, 0(view), 0, 0
@@ -249,7 +249,7 @@ s32 fn_800A2768(Vec* pos, MtxPtr view, Vec* view_pos, f32* depth)
     f32 d;
 
     if (view == NULL) {
-        view = fn_8009331C();
+        view = cam_get_view_mtx_ptr();
     }
     PSMTXMultVec(view, pos, view_pos);
     d = -view_pos->z;

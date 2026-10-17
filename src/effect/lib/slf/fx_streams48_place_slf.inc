@@ -32,7 +32,7 @@ static void fx_streams48_place_slf(void* unused, FxSlfStreamsWork* w, FxSlfStrea
     Vec pt;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 48; i++) {
         n = w->laps_s[i];
         q = w->prog_s[i];

@@ -1346,15 +1346,15 @@ s32 _unresolved(void* arg, s32 cmd)
         if (ret == 0) {
             ret = fn_15_E74(ctl, cmd, w);
         }
-        fn_800943E8(0, &w->eye0);
-        fn_80094298(0, &w->int0);
-        fn_8009436C(0, &w->eye);
-        fn_8009421C(0, &w->interest);
+        cam_get_eye(0, &w->eye0);
+        cam_get_interest(0, &w->int0);
+        cam_set_eye(0, &w->eye);
+        cam_set_interest(0, &w->interest);
         return ret;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
     fn_800A8684();
     fn_800A86A4();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
@@ -1373,8 +1373,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->interest.y = 30.0f;
         w->interest.z = 4.2f;
     }
-    fn_8009436C(0, &w->eye);
-    fn_8009421C(0, &w->interest);
+    cam_set_eye(0, &w->eye);
+    cam_set_interest(0, &w->interest);
     if (ctl->frame == 0) {
         for (i = 0; i < ctl->nb; i++) {
             fn_8009575C(ctl->b[i], 0, &w->path[i]);
@@ -1413,8 +1413,8 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (w->stage == 0x10000) {
         ctl->done = 0x10000;
-        fn_8009436C(0, &w->eye0);
-        fn_8009421C(0, &w->int0);
+        cam_set_eye(0, &w->eye0);
+        cam_set_interest(0, &w->int0);
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;

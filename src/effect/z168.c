@@ -190,7 +190,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         mask = w->target >> 16;
         if (fn_800AE47C(&mask, &side, &mon) != 0) {
-            fn_8009386C(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+            cam_start_model_cam(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
         }
         break;
     case 0x78:
@@ -378,7 +378,7 @@ s32 _unresolved(void* arg, s32 cmd)
             n = (rand() >> 4) % 32 * 200;
             fn_80096418(w->slot[i], 32.0f + (f32)(n - 3200) / 100.0f);
         }
-        fn_800935A8();
+        cam_stop_model_cam();
         break;
     case 0x1A2:
         return 5;

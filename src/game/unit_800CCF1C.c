@@ -151,7 +151,7 @@ void fn_800CFBC0(void)
     for (i = 0; i < 3; i++) {
         fn_8009BC54(i + 0x11, 0x270F);
     }
-    fn_800935A8();
+    cam_stop_model_cam();
 }
 
 void fn_800CE854(void)
@@ -851,7 +851,7 @@ void fn_800CE6EC(void)
     TitleState* s = &lbl_801D108C;
 
     if (!s->camera_on) {
-        if (fn_8009386C(s->sel[2] + 0x11, -1, 0.0f, 0.0f) != 0) {
+        if (cam_start_model_cam(s->sel[2] + 0x11, -1, 0.0f, 0.0f) != 0) {
             s->camera_on = 1;
         }
     }

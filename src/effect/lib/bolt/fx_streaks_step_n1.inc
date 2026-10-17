@@ -27,7 +27,7 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
     u8 lmax;
     f32 vm;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         GfxUV t2 = { 1.0f, 0.0f };
         GfxUV t3 = { 0.0f, 0.0f };
@@ -83,7 +83,7 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
         qa.q.v[1].uv = uv1;
         qa.q.v[2].uv = t2;
         qa.q.v[3].uv = t3;
-        fn_800930D8(m);
+        cam_get_billboard_mtx(m);
         fn_800A2894(m, &st->pos);
         PSMTXConcat(view, m, mm);
         c[0].x = 0.0f;
@@ -121,7 +121,7 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
                 c[0].x = st->pos.x + d.x * (f32)age;
                 c[0].y = st->pos.y + d.y * (f32)age;
                 c[0].z = st->pos.z + d.z * (f32)age;
-                fn_800930D8(m);
+                cam_get_billboard_mtx(m);
                 fn_800A2894(m, &c[0]);
                 PSMTXConcat(view, m, mm);
                 c[0].x = -st->half;

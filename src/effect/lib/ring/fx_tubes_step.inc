@@ -45,7 +45,7 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
     s32 n4;
     s32 tick;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             t++;

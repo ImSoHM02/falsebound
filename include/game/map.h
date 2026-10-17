@@ -286,7 +286,7 @@ GAME_STATIC_ASSERT(assert_MapUnit_dust_alpha, GAME_OFFSETOF(MapUnit, dust_alpha)
 /*
  * Map camera, 0x84 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
  * fn_8001C74C and fn_8001C97C and pushed to the HSD camera with
- * fn_8009421C (interest) and fn_8009436C (eye).
+ * cam_set_interest (interest) and cam_set_eye (eye).
  */
 typedef struct MapCamera {
     /* 0x00 */ u32 flags;          /* bit 10 and 11: cycle to previous/next unit */
@@ -294,7 +294,7 @@ typedef struct MapCamera {
     /* 0x08 */ u8 unk8[0x48];
     /* 0x50 */ f32 focus[3];       /* point the camera looks at (x, y, z) */
     /* 0x5C */ f32 eye[3];         /* camera position */
-    /* 0x68 */ f32 offset[3];      /* the focus put on the ground (fn_8001B768): the interest point handed to fn_8009421C */
+    /* 0x68 */ f32 offset[3];      /* the focus put on the ground (fn_8001B768): the interest point handed to cam_set_interest */
     /* 0x74 */ f32 pitch;          /* Euler angles handed to fn_800A28F4, with yaw */
     /* 0x78 */ f32 yaw;
     /* 0x7C */ f32 distance;       /* length of the vector from the focus to the eye (rotated by pitch and yaw) */

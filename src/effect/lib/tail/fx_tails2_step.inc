@@ -32,7 +32,7 @@ static s32 fx_tails2_step(FxTail2* t, GfxOT* ot, s32 count)
     f32 mag1;
     f32 mag2;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             t++;

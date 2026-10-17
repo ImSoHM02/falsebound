@@ -23,7 +23,7 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
     f32 r;
     f32 s;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3F);
     for (i = 0; i < count; i++) {
         if (i != 0) {
@@ -48,7 +48,7 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
         } else {
             r = s * (f32)e->life;
         }
-        fn_800930D8(m);
+        cam_get_billboard_mtx(m);
         fn_800A2894(m, &e->pos);
         PSMTXConcat(view, m, mm);
         q.hdr.flags = 0x806;

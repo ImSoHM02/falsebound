@@ -158,8 +158,8 @@ s32 _unresolved(B161Work* w, s32 cmd)
         fn_800ACEB0(w->target, 0, 0x54);
         fn_800ACEB0(w->target, 1, 0x55);
         fn_800ACEB0(w->target, 2, 0x52);
-        fn_800943E8(-1, &w->shake.eye);
-        fn_80094298(-1, &w->shake.interest);
+        cam_get_eye(-1, &w->shake.eye);
+        cam_get_interest(-1, &w->shake.interest);
         fn_800ACF80(w->target, &tv);
         w->ang0 = tv.y;
         fn_800AD120(w->target, &p1);
@@ -402,8 +402,8 @@ s32 _unresolved(B161Work* w, s32 cmd)
     }
     if (tick != 0) {
         if (w->shake.life == 0) {
-            fn_8009436C(-1, &w->shake.eye);
-            fn_8009421C(-1, &w->shake.interest);
+            cam_set_eye(-1, &w->shake.eye);
+            cam_set_interest(-1, &w->shake.interest);
         } else {
             if (((w->shake.life_max - w->shake.life) & 1) != 0) {
                 if (w->shake.factor != 0.0f) {
@@ -415,10 +415,10 @@ s32 _unresolved(B161Work* w, s32 cmd)
             }
             sv = w->shake.eye;
             sv.y += amp;
-            fn_8009436C(-1, &sv);
+            cam_set_eye(-1, &sv);
             sv = w->shake.interest;
             sv.y += amp;
-            fn_8009421C(-1, &sv);
+            cam_set_interest(-1, &sv);
         }
     }
     fx_discs_step(w->discs, ot, 3);

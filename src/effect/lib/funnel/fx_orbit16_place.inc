@@ -58,7 +58,7 @@ static void fx_orbit16_place(void* unused, FxOrbit16Work* w, FxOrbit16Scratch* s
     Vec pt;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 16; i++) {
         n = w->laps[i];
         q = 0x4000 - w->prog[i];

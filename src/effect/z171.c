@@ -621,7 +621,7 @@ static void fn_37_1DD8(Z171Ctl* ctl, s32 cmd, Z171Work* w)
             set = 4;
             frame = 0.0f;
         }
-        if (fn_80093F48(&eye, &interest, &sc, &vp) != 0) {
+        if (cam_push(&eye, &interest, &sc, &vp) != 0) {
             light_end(-1);
             col = c_white;
             desc = desc_tpl;
@@ -634,7 +634,7 @@ static void fn_37_1DD8(Z171Ctl* ctl, s32 cmd, Z171Work* w)
             if (w->cap != NULL) {
                 fn_8009784C();
             }
-            fn_80093E40();
+            cam_pop();
         }
     }
     w->cap = (GameTexBuf*)fn_8009786C(3);
@@ -1097,7 +1097,7 @@ static void fn_37_3F7C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     f32 g;
     s32 a;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         n = w->lapo[cur][i];
         q = w->po[cur][i];
@@ -2125,8 +2125,8 @@ s32 _unresolved(void* arg, s32 cmd)
         return ret;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
     mask = fn_800A8684();
     fn_800A86A4();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
@@ -2186,7 +2186,7 @@ s32 _unresolved(void* arg, s32 cmd)
         if (ctl->frame == 0x1E) {
             m = mask >> 16;
             if (fn_800AE47C(&m, &side, &mon) != 0) {
-                fn_8009386C(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+                cam_start_model_cam(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
             }
         }
     }
@@ -2233,7 +2233,7 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 3; i++) {
             fn_80095C74(w->slot[i], &w->home[i]);
         }
-        fn_800935A8();
+        cam_stop_model_cam();
     }
     if (ctl->frame == 0x103) {
         ctl->done = 0x10000;

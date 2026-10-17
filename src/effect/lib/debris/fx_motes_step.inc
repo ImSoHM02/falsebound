@@ -26,7 +26,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
     f32 ang;
     f32 side;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             m++;
@@ -52,7 +52,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
             m->pos.y = 0.0f;
         }
         m->size = m->size + m->dsize;
-        fn_800930D8(cam);
+        cam_get_billboard_mtx(cam);
         fn_800A2894(cam, &m->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;

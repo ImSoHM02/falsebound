@@ -271,9 +271,9 @@ extern ModelSlot* lbl_801BBBC8[MODEL_SLOT_COUNT];
  * Camera slot, 0x6C bytes, two of them at 0x801BA8B4: [0] the 3D scene camera
  * (frustum projection), [1] the orthographic HUD camera. The first 0x40 bytes
  * are a private copy of an HSD_CObjDesc (built from a const template in
- * .rodata by fn_800947E4 for [0] and fn_80094584 for [1]), followed by the eye
+ * .rodata by cam_init_3d_slot for [0] and cam_init_hud_slot for [1]), followed by the eye
  * and interest WObj descriptors that the copy points to (+0x18 and +0x1C).
- * fn_80094460(n) selects slot n and makes its camera current (returns 0 if none).
+ * cam_select(n) selects slot n and makes its camera current (returns 0 if none).
  */
 typedef struct CamSlot {
     /* 0x00 */ HSD_CObjDesc cobj_desc;
