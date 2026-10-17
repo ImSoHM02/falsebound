@@ -58,7 +58,7 @@ static const SaveComments save_comments = { { "Yu-Gi-Oh!", "The Falsebound Kingd
 
 #define TRIGGER(bits) game_pad_query(0, PAD_Q_TRIGGER, (bits))
 
-int fn_800D380C(void)
+int save_is_busy(void)
 {
     SaveCtx* ctx = fn_8002B7EC();
     return ctx->writing;

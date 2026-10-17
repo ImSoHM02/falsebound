@@ -77,7 +77,7 @@ void main(void) {
         /* Soft reset, unless the memory card screen is busy writing. */
         if (game_pad_update()) {
             int do_reset = 1;
-            if (fn_8009E25C() && fn_800D380C()) {
+            if (fn_8009E25C() && save_is_busy()) {
                 do_reset = 0;
             }
             if (do_reset) {

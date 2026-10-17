@@ -224,7 +224,7 @@ GAME_STATIC_ASSERT(assert_sizeof_SaveCtx, sizeof(SaveCtx) == 0xA148);
  * that fn_8002B7EC returns. main asks it while GameSysState.save_busy is set;
  * a non-zero answer, together with save_busy, blocks the soft reset.
  */
-int fn_800D380C(void);
+int save_is_busy(void);
 
 /* 0x800D797C: resets the save context (card channel, buffer sizes, file name and comments, state machine) before a save, load or card check. Always returns 0. */
 int fn_800D797C(void);
