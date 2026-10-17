@@ -6,6 +6,7 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxvz.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -15,7 +16,7 @@
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0x878 */
 /* @text 0xC00 fn_29_C00 (size 0x8A0) */
 /* @text 0x14A0 fn_29_14A0 (size 0x92C) */
-/* @text 0x1DCC fn_29_1DCC (size 0x480) */
+#include "effect/lib/vz/fx_vz121_band_place.inc" /* @text 0x1DCC */
 /* @text 0x224C fn_29_224C (size 0x858) */
 /* @text 0x2AA4 fn_29_2AA4 (size 0x2CC) */
 /* @text 0x2D70 fn_29_2D70 (size 0x350) */
