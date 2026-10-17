@@ -1142,3 +1142,14 @@ b178 fn_161_1C0C fx_b178_sparks_place b178/fx_b178_sparks_place.inc
 b178 fn_161_1E24 fx_b178_sparks_draw b178/fx_b178_sparks_draw.inc
 b178 fn_161_2138 fx_b178_field_step b178/fx_b178_field_step.inc
 b178 fn_161_2230 fx_b178_field_draw b178/fx_b178_field_draw.inc
+z298 fn_49_C7C fx_z298_init z298/fx_z298_init.inc
+z298 fn_49_FD8 fx_z298_step z298/fx_z298_step.inc
+z298 fn_49_1390 fx_z298_swirl_place z298/fx_z298_swirl_place.inc
+z298 fn_49_1544 fx_z298_swirl_draw z298/fx_z298_swirl_draw.inc
+z298 fn_49_1974 fx_z298_ball_place z298/fx_z298_ball_place.inc
+z298 fn_49_1BA0 fx_z298_ball_draw z298/fx_z298_ball_draw.inc
+z298 fn_49_1E78 fx_z298_disc_place z298/fx_z298_disc_place.inc
+z298 fn_49_1FD0 fx_z298_disc_draw z298/fx_z298_disc_draw.inc
+z298 fn_49_2348 fx_z298_sparks_place z298/fx_z298_sparks_place.inc
+z298 fn_49_25A0 fx_z298_sparks_draw z298/fx_z298_sparks_draw.inc
+z298 fn_49_29AC fx_z298_fade_draw z298/fx_z298_fade_draw.inc

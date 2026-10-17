@@ -6,24 +6,114 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxorb64.h>
+#include <effect/lib/fxz298.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x168 _unresolved (size 0x39C) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x504 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x6A0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x900 */
-/* @text 0xC7C fn_49_C7C (size 0x35C) */
-/* @text 0xFD8 fn_49_FD8 (size 0x3B8) */
-/* @text 0x1390 fn_49_1390 (size 0x1B4) */
-/* @text 0x1544 fn_49_1544 (size 0x430) */
-/* @text 0x1974 fn_49_1974 (size 0x22C) */
-/* @text 0x1BA0 fn_49_1BA0 (size 0x2D8) */
-/* @text 0x1E78 fn_49_1E78 (size 0x158) */
-/* @text 0x1FD0 fn_49_1FD0 (size 0x378) */
-/* @text 0x2348 fn_49_2348 (size 0x258) */
-/* @text 0x25A0 fn_49_25A0 (size 0x40C) */
-/* @text 0x29AC fn_49_29AC (size 0x240) */
+#include "effect/lib/z298/fx_z298_init.inc" /* @text 0xC7C */
+#include "effect/lib/z298/fx_z298_step.inc" /* @text 0xFD8 */
+#include "effect/lib/z298/fx_z298_swirl_place.inc" /* @text 0x1390 */
+#include "effect/lib/z298/fx_z298_swirl_draw.inc" /* @text 0x1544 */
+#include "effect/lib/z298/fx_z298_ball_place.inc" /* @text 0x1974 */
+#include "effect/lib/z298/fx_z298_ball_draw.inc" /* @text 0x1BA0 */
+#include "effect/lib/z298/fx_z298_disc_place.inc" /* @text 0x1E78 */
+#include "effect/lib/z298/fx_z298_disc_draw.inc" /* @text 0x1FD0 */
+#include "effect/lib/z298/fx_z298_sparks_place.inc" /* @text 0x2348 */
+#include "effect/lib/z298/fx_z298_sparks_draw.inc" /* @text 0x25A0 */
+#include "effect/lib/z298/fx_z298_fade_draw.inc" /* @text 0x29AC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
+/* @text 0x168 _unresolved */
+
+/*
+ * The effect function of z298 (Polymerization): the start collects the targets and runs the init. Each frame it takes
+ * the first attachment point of the first target and the mean of the second targets' attachment points (taken on the
+ * first frame), turns them into the direction scaled by t / 65536 and runs the step; the stage goes to 4 at frame 0xA,
+ * and at frame 0x32 the effect closes (the parts stop and the fade runs out). A call with cmd -2 does not advance the
+ * frame; the effect ends after 0x12C frames, or when the stage reaches 0x10000.
+ */
+s32 _unresolved(void* arg, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block before this function's own literals
+     * (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
+    FxZ298Work* w = (FxZ298Work*)(ctl + 1);
+    Vec dir;
+    s32 i;
+    s32 ret;
+
+    if (cmd >= 0) {
+        ret = fx_collect_targets_v((FxTargets*)ctl);
+        if (ret == 0) {
+            return fx_z298_init((FxWaveCtl*)ctl, cmd, w);
+        }
+        return ret;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    fn_800A8684();
+    fn_800A86A4();
+    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    if (ctl->frame == 0) {
+        for (i = 0; i < ctl->nb; i++) {
+            fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
+        }
+    }
+    ctl->p2.x = 0.0f;
+    ctl->p2.y = 0.0f;
+    ctl->p2.z = 0.0f;
+    for (i = 0; i < ctl->nb; i++) {
+        PSVECAdd(&w->bpos[i], &ctl->p2, &ctl->p2);
+    }
+    ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
+    ctl->p2.y = ctl->p2.y / (f32)ctl->nb;
+    ctl->p2.z = ctl->p2.z / (f32)ctl->nb;
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    fn_8009E1C4(1);
+    if (ctl->frame >= 0 && w->stage < 0x10000) {
+        fx_z298_step((FxWaveCtl*)ctl, cmd, w);
+    }
+    if (ctl->frame >= 0xA && w->stage < 4) {
+        w->stage = 4;
+    }
+    if (ctl->frame >= 0x32 && w->stage < 0xFFFF) {
+        w->closing = 1;
+        w->stage = 0xFFFF;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    if (cmd != -2) {
+        ctl->frame++;
+        ctl->frame = ctl->frame % 0x1000000;
+    }
+    if (ctl->frame >= 0x12C) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 1;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
