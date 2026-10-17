@@ -1136,3 +1136,10 @@ b045 fn_92_EB8 fx_gr45_place gr45/fx_gr45_place.inc
 b045 fn_92_1244 fx_gr45_sprites_draw gr45/fx_gr45_sprites_draw.inc
 b045 fn_92_1614 fx_gr45_grid_place gr45/fx_gr45_grid_place.inc
 b045 fn_92_1B18 fx_gr45_grid_draw gr45/fx_gr45_grid_draw.inc
+b125 fn_127_3DF0 fx_ch125_init ch125/fx_ch125_init.inc
+b125 fn_127_4494 fx_ch125_step ch125/fx_ch125_step.inc
+b125 fn_127_4A18 fx_ch125_mb_place ch125/fx_ch125_mb_place.inc
+b125 fn_127_4CB0 fx_ch125_shell_draw ch125/fx_ch125_shell_draw.inc
+b125 fn_127_5AD4 fx_ch125_rays_draw ch125/fx_ch125_rays_draw.inc
+b125 fn_127_5E68 fx_ch125_sparks_place ch125/fx_ch125_sparks_place.inc
+b125 fn_127_613C fx_ch125_sparks_draw ch125/fx_ch125_sparks_draw.inc
