@@ -701,12 +701,12 @@ u8* fn_800A01D4(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio)
 #endif
     cmd.fn = fn_800A01A4;
     cmd.arg = (offs << 16) | width;
-    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+    return fn_800A0A5C(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
 void fn_800A0298(s16 width, s16 offs, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A01D4(fn_8008F79C(), width, offs, ot, prio));
+    game_cmdbuf_set_cursor(fn_800A01D4(game_cmdbuf_get_cursor(), width, offs, ot, prio));
 }
 
 void fn_800A0300(uintptr_t alpha)
@@ -744,12 +744,12 @@ u8* fn_800A0374(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
 #endif
     cmd.fn = fn_800A0300;
     cmd.arg = alpha;
-    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+    return fn_800A0A5C(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
 void fn_800A0428(u32 alpha, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A0374(fn_8008F79C(), alpha, ot, prio));
+    game_cmdbuf_set_cursor(fn_800A0374(game_cmdbuf_get_cursor(), alpha, ot, prio));
 }
 
 void fn_800A0480(uintptr_t color)
@@ -787,12 +787,12 @@ u8* fn_800A04F4(u8* cursor, u32 color, GfxOT* ot, u32 prio)
 #endif
     cmd.fn = fn_800A0480;
     cmd.arg = color;
-    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+    return fn_800A0A5C(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
 void fn_800A05A8(u32 color, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A04F4(fn_8008F79C(), color, ot, prio));
+    game_cmdbuf_set_cursor(fn_800A04F4(game_cmdbuf_get_cursor(), color, ot, prio));
 }
 
 void fn_800A0600(s32 stage, s32 ras, s32 tex)
@@ -855,12 +855,12 @@ u8* fn_800A077C(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
 #endif
     cmd.fn = fn_800A0754;
     cmd.arg = slot;
-    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+    return fn_800A0A5C(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
 void fn_800A0848(s32 slot, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A077C(fn_8008F79C(), slot, ot, prio));
+    game_cmdbuf_set_cursor(fn_800A077C(game_cmdbuf_get_cursor(), slot, ot, prio));
 }
 
 u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
@@ -904,7 +904,7 @@ u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 
 void fn_800A0958(GfxPrim* prim, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A08A0(fn_8008F79C(), prim, ot, prio));
+    game_cmdbuf_set_cursor(fn_800A08A0(game_cmdbuf_get_cursor(), prim, ot, prio));
 }
 
 u8* fn_800A09B0(u8* cursor)
@@ -930,9 +930,9 @@ u8* fn_800A09B0(u8* cursor)
 
 u8* fn_800A0A24(void)
 {
-    u8* cursor = fn_8008F79C();
+    u8* cursor = game_cmdbuf_get_cursor();
 
-    fn_8008F760(fn_800A09B0(cursor));
+    game_cmdbuf_set_cursor(fn_800A09B0(cursor));
     return cursor;
 }
 
@@ -1003,7 +1003,7 @@ u8* fn_800A0B60(u8* dst, u8* src, u32 n)
 
 void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A0A5C(fn_8008F79C(), prim, ot, prio));
+    game_cmdbuf_set_cursor(fn_800A0A5C(game_cmdbuf_get_cursor(), prim, ot, prio));
 }
 
 /*
@@ -1607,7 +1607,7 @@ void fn_800A1E80(s32 init)
     GfxState* st = &lbl_801BBD74;
 
     if (init != 0) {
-        fn_8008F7AC(game_arena_base, game_arena_base + 0xC0000);
+        game_cmdbuf_init(game_arena_base, game_arena_base + 0xC0000);
         fn_800A19A4(&lbl_801BC08C, (GfxBucket*)(game_arena_base + 0xC0000), 12);
 #ifdef TARGET_PC
         gfx_tex_table_reset(); /* PC: 32-bit handle, see port/docs/prim-handles.md */

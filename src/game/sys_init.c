@@ -35,7 +35,7 @@ void fn_800CAD98(void);
 s32 fn_8009005C(u8 kind, u8 sub, int id);
 void fn_8009D51C(s32 a, s32 b);
 
-void fn_8008F5A8(void)
+void game_shutdown(void)
 {
     fn_800CC794();
     fn_800CAC0C();
@@ -88,7 +88,7 @@ void game_init(void)
     HSD_SetPixelFmt(1, 0);
     {
         GXColor clear = { 0, 0, 0, 0 };
-        fn_8008F74C(&clear);
+        game_set_clear_color(&clear);
     }
     HSD_VISetBlack(0);
     fn_8009D51C(8, 0);
@@ -97,12 +97,12 @@ void game_init(void)
     fn_80094B88(1, 1);
 }
 
-void fn_8008F74C(GXColor* color)
+void game_set_clear_color(GXColor* color)
 {
     HSD_VIData.current.vi.clear_clr = *color;
 }
 
-void fn_8008F760(u8* cursor)
+void game_cmdbuf_set_cursor(u8* cursor)
 {
     BOOL enabled = OSDisableInterrupts();
 
@@ -110,12 +110,12 @@ void fn_8008F760(u8* cursor)
     OSRestoreInterrupts(enabled);
 }
 
-u8* fn_8008F79C(void)
+u8* game_cmdbuf_get_cursor(void)
 {
     return game_cmdbuf.cursor;
 }
 
-void fn_8008F7AC(u8* base, u8* end)
+void game_cmdbuf_init(u8* base, u8* end)
 {
     BOOL enabled = OSDisableInterrupts();
 

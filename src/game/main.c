@@ -82,7 +82,7 @@ void main(void) {
             }
             if (do_reset) {
                 int no_disc = DVDCheckDisk() == 0;
-                fn_8008F5A8();
+                game_shutdown();
                 OSResetSystem(no_disc, 0, 0);
             }
         }
