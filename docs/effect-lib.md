@@ -2865,8 +2865,9 @@ the colour loop by 4, ours by 6; same stores, checked with `stconst.py` and `fch
 mulli 12), b137 its `fx_wave_ring_draw_r2` one.
 
 ### Stand-ins needed before linking
-Not checked (`data_check --modules` not run for these three); z061/b137 have the pool-prefix head; b137's arc ids and z110's sets are
-real code.
+`data_check --modules`: z110 clean (47 objects); z061 ORIG-ONLY literals 32.0, 0.8, 0.3 (`.rodata` 0x90..0x9C) and 30.0, 5.0, 20.0,
+1.5, ... (0xBC..0xD0): stripped library start states, need a `*_dead.inc` stand-in or the real library init included uncalled; b137
+all contents present but 24 of 44 objects in another order (source order of the inits/`_unresolved` to be found).
 
 ### Left for the next run
 * **z121, z069** (ring variants of the vortex family): untouched; see the sibling sweep's notes (8 -> 16 and 10 -> 12/16 rings with
