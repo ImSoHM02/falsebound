@@ -1027,8 +1027,8 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     f32 su;
     f32 sv;
 
-    spin = w->sspin * w->frame;
     ot = fn_800A1998();
+    spin = w->sspin * w->frame;
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
     p2.hdr.count_m1 = 0;

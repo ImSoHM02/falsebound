@@ -995,6 +995,27 @@ target in the second closing step), a disc pair at both ends of every column, a 
 helices round the column bases, each part coloured by a six-entry table (one entry per column); it opens at frame 0x28, closes in three steps
 from 0x46 and reports the end at frame 0x12C at the latest. Original slip: the helix place only ever clears the helices' "draw" flag (when a
 helix's progress is below 0), so whether a helix is drawn otherwise depends on what the stack held there (the PC build sets the flag first).
+b017 (decompiled 2026-10-17, runs 39 and 41) is a rite variant in two parts. The first part (`B017Fx` at +0x30C) has a sagging guide line of
+17 points from the source towards the target (the target's height clamped to 16), drawn as four bands per segment that fade in over the first
+segment and out over the last, two bands at the line's ends, two helices of 48 points, a halo and a blue light; unlike the rite it centres
+its parts on the source, while the effect centre still slides to the target when closing. Timeline: trails from frame 0 (told to stop at
+0x1E), first helix at 0x20, halo at 0x21, line and both bands at 0x44, the second helix and the second part once the line is complete
+(stage 5), both parts closing at 0xC8, done when both are done or after frame 0x1F4. The second part (`B017Fx2` at +0x448) is centred on the
+target at ground height: a growing half dome of 17 x 17 points (radius 40, raised 16, texture 0x2E drawn twice, the second time mirrored and
+shifted by (0x10, 0x20)), five ring pairs (a flat and a raised half circle) and five flat ring triples that run outwards and wrap; when
+closing the dome's alphas fall by 4 a frame and every ring runs to its end. `_unresolved` steps the first part while `ctl->done >= 0`
+(always).
+
+b179 (decompiled 2026-10-17, run 41) is laid out like b178 and b125's second part: 192 sparks rising from the target on spirals, a
+screen-copy shell of 16 x 33 points round the target that grows from stage 2 and fades when a counter started at stage 4 runs out, a sphere
+of 32 rays from stage 5 (frame 0x1D6), and once the shell is gone eight quads of a screen copy (the target's model texture slot is released
+first) that grow round the target. Every frame it also draws a black full-screen layer at alpha 0x80 at the camera's focal plane, between
+two prim-buffer cursor marks (`fn_800A0A24` / `fn_800A0958`), so the screen darkens for the whole effect. Stages by frame: 2 at 0x1E, 4 at
+0x31, 5 at 0x1D6, 10 at 0x2E4 (the centre points switch from the target to the source, the glow quads grow to 300, the spark alpha drops
+to 0x10 and the fade work is told to start). Nothing in the module sets stage 0xFFFF, so the step's glow fade-out and its done state are
+never reached and the effect ends by its frame limit (`_unresolved` returns 5 after frame 0x7D0). The start also fills orbit streams
+(64), a second spark pool (128), two point rings and a light that no function of the module reads, stores the float at +0x3C78 twice
+(3.0, then 2.0), and the glow draw clamps the texture rectangle's corners to the screen and then overwrites them.
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
