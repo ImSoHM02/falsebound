@@ -32,9 +32,117 @@
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xB9C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xFA0 */
 /* @text 0x1200 fn_67_1200 (size 0xB68) */
-/* @text 0x1D68 fn_67_1D68 (size 0x140) */
+/* @text 0x1D68 */
+/* Views of b017's work area and scratch for its line, band and ring placers (only the members each one uses). */
+typedef struct B017LPlaceWork {
+    /* 0x000 */ u8 pad0[0x14];
+    /* 0x014 */ Vec center;
+    /* 0x020 */ u8 pad20[0x34 - 0x20];
+    /* 0x034 */ f32 sag;
+    /* 0x038 */ s32 prog_l;
+} B017LPlaceWork;
+
+typedef struct B017LPlaceScratch {
+    /* 0x000 */ u8 pad0[0x18];
+    /* 0x018 */ Vec dir;
+    /* 0x024 */ u8 pad24[0x34 - 0x24];
+    /* 0x034 */ Vec line[17];
+    /* 0x100 */ s32 live_l[17];
+} B017LPlaceScratch;
+
+/*
+ * Places the 17 points of the line from the centre towards the target (proposed name fx_b017_line_place): point j
+ * lags 0x400 behind the one before it; the line sags by sag * sin(2 t). A point whose progress is below 0 is marked
+ * not to be drawn.
+ */
+static void fn_67_1D68(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
+{
+    s32 j;
+    s32 t0;
+    s32 t;
+    f32 h;
+
+    t0 = w->prog_l;
+    for (j = 0; j <= 16; j++) {
+        t = t0;
+        if (t0 > 0x4000) {
+            t = 0x4000;
+        } else if (t0 < 0) {
+            t = 0;
+            s->live_l[j] = 0;
+        }
+        h = w->sag * fn_800A99F4(t * 2);
+        s->line[j].x = (s->dir.x * (f32)t) / 16384.0f;
+        s->line[j].y = (s->dir.y * (f32)t) / 16384.0f - h;
+        s->line[j].z = (s->dir.z * (f32)t) / 16384.0f;
+        PSVECAdd(&w->center, &s->line[j], &s->line[j]);
+        t0 -= 0x400;
+    }
+}
+
 /* @text 0x1EA8 fn_67_1EA8 (size 0x41C) */
-/* @text 0x22C4 fn_67_22C4 (size 0x170) */
+/* @text 0x22C4 */
+typedef struct B017BPlaceWork {
+    /* 0x000 */ u8 pad0[0x20];
+    /* 0x020 */ s32 frame;
+    /* 0x024 */ u8 pad24[0x60 - 0x24];
+    /* 0x060 */ Vec org[2];
+    /* 0x078 */ f32 ra[2];
+    /* 0x080 */ f32 rb[2];
+    /* 0x088 */ u8 pad88[0x9C - 0x88];
+    /* 0x09C */ s32 ph;
+    /* 0x0A0 */ f32 amp;
+} B017BPlaceWork;
+
+typedef struct B017BPlaceScratch {
+    /* 0x000 */ u8 pad0[0x34];
+    /* 0x034 */ Vec line[17];
+    /* 0x100 */ u8 pad100[0x5E8 - 0x100];
+    /* 0x5E8 */ f32 sin_b[2][2][25];
+    /* 0x778 */ f32 cos_b[2][2][25];
+} B017BPlaceScratch;
+
+/*
+ * Places the two bands of b017 (proposed name fx_b017_band_place): band 0 at the far end of the line, band 1 at its
+ * start, each with two circles of 25 points (radius ra/rb, times amp and turned by ph on odd frames).
+ */
+static void fn_67_22C4(void* unused, B017BPlaceWork* w, B017BPlaceScratch* s)
+{
+    s32 off;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 a;
+    f32 amp;
+    f32 r;
+
+    amp = 1.0f;
+    off = 0;
+    if (w->frame % 2 != 0) {
+        off = w->ph;
+        amp = w->amp;
+    }
+    for (i = 0; i < 2; i++) {
+        if (i == 0) {
+            w->org[i] = s->line[16];
+        } else {
+            w->org[i] = s->line[0];
+        }
+        for (j = 0; j < 2; j++) {
+            if (j == 0) {
+                r = w->ra[i] * amp;
+            } else {
+                r = w->rb[i] * amp;
+            }
+            for (k = 0; k <= 24; k++) {
+                a = off + (k * 0x10000) / 24;
+                s->sin_b[i][j][k] = r * fn_800A99F4(a);
+                s->cos_b[i][j][k] = r * fn_800A99F4(a + 0x4000);
+            }
+        }
+    }
+}
+
 #include "effect/lib/rite/fx_rite_b_draw_r1.inc" /* @text 0x2434 */
 /* @text 0x283C */
 /* fx_rite_w_place for b017 (views of the module's work area and scratch, only the members it uses). */
@@ -53,9 +161,9 @@ typedef struct B017WPlaceWork {
 
 typedef struct B017WPlaceScratch {
     /* 0x000 */ u8 pad0[0x34];
-    /* 0x034 */ Vec dst;
+    /* 0x034 */ Vec line0;            /* first and last point of the line (fn_67_1D68) */
     /* 0x040 */ u8 pad40[0xF4 - 0x40];
-    /* 0x0F4 */ Vec src;
+    /* 0x0F4 */ Vec line16;
     /* 0x100 */ u8 pad100[0x144 - 0x100];
     /* 0x144 */ Vec org_w[2];
     /* 0x15C */ Vec helix_w[2][48];
@@ -64,8 +172,8 @@ typedef struct B017WPlaceScratch {
 } B017WPlaceScratch;
 
 /*
- * Places the two helices of b017 (proposed name fx_rite_w_place_b017): 48 points each, round the source (helix 0)
- * or the target (helix 1); the second angle turns at a quarter of the spin.
+ * Places the two helices of b017 (proposed name fx_rite_w_place_b017): 48 points each, round the far end of the line
+ * (helix 0) or its start (helix 1); the second angle turns at a quarter of the spin.
  */
 static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
 {
@@ -95,9 +203,9 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
             s->live_w[i] = 1;
         }
         if (i == 0) {
-            s->org_w[i] = s->src;
+            s->org_w[i] = s->line16;
         } else {
-            s->org_w[i] = s->dst;
+            s->org_w[i] = s->line0;
         }
         f = (rr * (f32)p) / 16384.0f;
         for (k = 0; k < 48; k++) {
@@ -329,9 +437,159 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
 /* @text 0x3B5C fn_67_3B5C (size 0x458) */
 /* @text 0x3FB4 fn_67_3FB4 (size 0x1C0) */
 /* @text 0x4174 fn_67_4174 (size 0x598) */
-/* @text 0x470C fn_67_470C (size 0x228) */
+/* @text 0x470C */
+typedef struct B017R1Work {
+    /* 0x000 */ u8 pad0[0x14];
+    /* 0x014 */ Vec center;
+    /* 0x020 */ u8 pad20[0x58 - 0x20];
+    /* 0x058 */ s32 prog[5];
+    /* 0x06C */ u8 pad6c[0x70 - 0x6C];
+    /* 0x070 */ f32 kr;
+    /* 0x074 */ f32 kh;
+    /* 0x078 */ u8 pad78[0x87 - 0x78];
+    /* 0x087 */ u8 a0;
+    /* 0x088 */ u8 pad88[0x8B - 0x88];
+    /* 0x08B */ u8 a1;
+} B017R1Work;
+
+typedef struct B017R1Scratch {
+    /* 0x0000 */ u8 pad0[0xD8C];
+    /* 0x0D8C */ Vec ring[5][2][9];
+    /* 0x11C4 */ u8 alpha[5][2];
+} B017R1Scratch;
+
+/*
+ * Places five ring pairs round the centre (proposed name fx_b017_rings_a_place): ring i has a flat circle of
+ * radius kr * t and a raised one of 1.2 times that radius at the height kh * t (t its progress); each circle is a
+ * half turn of 9 points. The two alphas fade over the second half of the progress.
+ */
+static void fn_67_470C(void* unused, B017R1Work* w, B017R1Scratch* s)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 t;
+    s32 a;
+    s32 d;
+    f32 r0;
+    f32 r1;
+    f32 h;
+    f32 r;
+    f32 y;
+
+    for (i = 0; i < 5; i++) {
+        t = w->prog[i];
+        if (t > 0x4000) {
+            t = 0x4000;
+        }
+        if (t < 0) {
+            t = 0;
+        }
+        r0 = (w->kr * (f32)t) / 16384.0f;
+        r1 = 1.2f * r0;
+        h = (w->kh * (f32)t) / 16384.0f;
+        for (j = 0; j < 2; j++) {
+            if (j == 0) {
+                r = r0;
+                y = 0.0f;
+            } else {
+                y = h;
+                r = r1;
+            }
+            for (k = 0; k <= 8; k++) {
+                a = (k * 0x8000) / 8;
+                s->ring[i][j][k].x = r * fn_800A99F4(a);
+                s->ring[i][j][k].y = y;
+                s->ring[i][j][k].z = r * fn_800A99F4(a + 0x4000);
+                PSVECAdd(&w->center, &s->ring[i][j][k], &s->ring[i][j][k]);
+            }
+        }
+        if (t < 0x2000) {
+            s->alpha[i][0] = w->a0;
+            s->alpha[i][1] = w->a1;
+        } else {
+            d = 0x4000 - t;
+            s->alpha[i][0] = (w->a0 * d) / 8192;
+            s->alpha[i][1] = (w->a1 * d) / 8192;
+        }
+    }
+}
+
 /* @text 0x4934 fn_67_4934 (size 0x5C8) */
-/* @text 0x4EFC fn_67_4EFC (size 0x234) */
+/* @text 0x4EFC */
+typedef struct B017R2Work {
+    /* 0x000 */ u8 pad0[0x14];
+    /* 0x014 */ Vec center;
+    /* 0x020 */ u8 pad20[0x8C - 0x20];
+    /* 0x08C */ s32 prog[5];
+    /* 0x0A0 */ u8 pada0[0xA4 - 0xA0];
+    /* 0x0A4 */ f32 kr;
+    /* 0x0A8 */ u8 pada8[0xBB - 0xA8];
+    /* 0x0BB */ u8 a0;
+    /* 0x0BC */ u8 padbc[0xBF - 0xBC];
+    /* 0x0BF */ u8 a1;
+} B017R2Work;
+
+typedef struct B017R2Scratch {
+    /* 0x0000 */ u8 pad0[0x11D0];
+    /* 0x11D0 */ Vec ring[5][3][17];
+    /* 0x1DC4 */ u8 alpha[5][2];
+} B017R2Scratch;
+
+/*
+ * Places five flat ring triples round the centre (proposed name fx_b017_rings_b_place): circles of 0.6, 1 and 1.4
+ * times kr * t (17 points each, t the ring's progress); the two alphas fade over the second half of the progress.
+ */
+static void fn_67_4EFC(void* unused, B017R2Work* w, B017R2Scratch* s)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 t;
+    s32 a;
+    s32 d;
+    f32 r;
+    f32 r0;
+    f32 r2;
+    f32 rr;
+
+    for (i = 0; i < 5; i++) {
+        t = w->prog[i];
+        if (t > 0x4000) {
+            t = 0x4000;
+        }
+        if (t < 0) {
+            t = 0;
+        }
+        r = (w->kr * (f32)t) / 16384.0f;
+        r0 = 0.6f * r;
+        r2 = 1.4f * r;
+        for (j = 0; j <= 2; j++) {
+            if (j == 0) {
+                rr = r0;
+            } else if (j == 1) {
+                rr = r;
+            } else {
+                rr = r2;
+            }
+            for (k = 0; k <= 16; k++) {
+                a = (k * 0x10000) / 16;
+                s->ring[i][j][k].x = rr * fn_800A99F4(a);
+                s->ring[i][j][k].y = 0.0f;
+                s->ring[i][j][k].z = rr * fn_800A99F4(a + 0x4000);
+                PSVECAdd(&w->center, &s->ring[i][j][k], &s->ring[i][j][k]);
+            }
+        }
+        if (t < 0x2000) {
+            s->alpha[i][0] = w->a0;
+            s->alpha[i][1] = w->a1;
+        } else {
+            d = 0x4000 - t;
+            s->alpha[i][0] = (w->a0 * d) / 8192;
+            s->alpha[i][1] = (w->a1 * d) / 8192;
+        }
+    }
+}
 /* @text 0x5130 fn_67_5130 (size 0x4BC) */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
