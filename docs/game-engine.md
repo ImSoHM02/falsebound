@@ -1361,6 +1361,38 @@ effect starts to end jump to their end, and a strand that wraps sets its lap val
 type 4, colour 20 40 FF).
 
 
+Dark Magician's special (`z020`, monsters 24, 29 Magician of Black Chaos and 175 Dark Magician #2; decompiled 2026-10-18,
+`docs/effect-lib.md` run 42) is a two-mage attack on the same "split screen" opening: its controller start walks the first target mask,
+takes Dark Magician (model id 0x306) as the first model and the first model with id 0x22, 0x2D1 or 0x371 as his partner, and then takes
+every monster index of the attacker's side that the mask did not name as a third model (the last such index wins). On the first frame the
+two mages are drawn into the left (Dark Magician) and right (partner) half of the screen with their own cameras and copied into texture slot
+3; the halves then slide off, the left one up and the right one down (0x500 a frame from 0x4000), a grey flash rises and falls (stages 1 and
+2) and the picture fades (stage 3). At frame 30 the models are put on a stage: Dark Magician 20 units to one side (the sign from his side),
+the partner at x 0, the third model 800 units up out of sight; both mages start animation set 3, and the camera of the first monster of the
+other side's group starts. Two beams then run from a point between Dark Magician's attachment point 1 and the partner's hand (10 units
+higher; it follows them until frame 0xB9) to the targets' mean point, with 80 hand sparks per beam (beam 0 from Dark Magician's point 0,
+beam 1 from the partner's), orbiting streams, two rings and a trail head that travels along the beam; beam stages 1 at frame 0xB9 and 4
+at 0x136, the burst at the target at 0x145 (stage 5: a sphere of 32 rays, a screen-copy shell of 16 x 33 points, 96 sparks, eight model
+shells; the effect counts as running), closing at 0x18A/0x19A (the models go back to their places and the model camera stops), done at
+frame 0x1AC; the screen copy is on from frame 0x23 to 0x144 and the effect gives up after 0x1C2 frames. A point light (slot 3, type 4,
+colour FF 20 FF) follows the trail head. Original quirks: the update counts the model shells that reached their end but ends the effect
+only when its flag is 2 while it only ever sets it to 1, so the effect ends through the effect function's done frame; each of the 96
+target sparks computes a second point and then overwrites it with the origin plus the first point after the origin was already added to
+it (the second sprite sits at twice the origin offset); the picture capture keeps the model draw result in the picture's texture slot
+(overwritten by the screen copy right after) and leaves the camera undefined for a partner id outside the three cases.
+
+Aqua Madoor's special (`z042`, monsters 37, 116 Kairyu-Shin and 138 Octoberser; run 42) moves the camera: the start keeps the camera's
+eye and interest, and every frame the eye is put at (60, 50, 147.4) looking at (-9.7, 30, 4.2), mirrored in z when the source stands on
+the negative z side; the old camera comes back when the effect is over. A water surface (17 x 17 points over 1000 x 1200 units, two layers
+moved by sine waves, the second drawn as a screen copy) and a sloping sheet of water (flat up to column 0, rising over columns 0..8 by up
+to 100 units and curling back over the rest, its top edge falling as the effect runs; two layers like the water) rise from frame 0x1E
+(stage 1), with sixteen drop rings of two sprites each on every row of the sheet. At frame 0x91 (stage 5) a wall of water covers the screen:
+a 17 x 17 screen-copy grid on the screen plane whose edges wobble, drawn twice (blue tones), and 80 drops rising out of it; it fades in to
+half (stage 6) and then fully (stage 7), and the effect counts as running meanwhile. Closing starts at frame 0xB4 (0xFFFF): the wall fades
+as the closing level grows by 0x200 a frame and the effect is done when it reaches 0x8000; it gives up after 0x12C frames. Original quirk:
+the sheet's first column takes the water colour and the water surface's first alpha (`galpha[0][0]`) for every row instead of a per-row
+value.
+
 ### 4.5 Missions and start units
 
 `MissionDef` (0x8E bytes: map/stage number, two `u16`s, `UnitSetup enemy[8]`) exists in three arrays of 22, 21 and 10 entries
