@@ -226,7 +226,7 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
   (swaps) and Labyrinth Tank (120, scrolling treads) animate materials at all; no monster has an eye or mouth texture swap or a blend
   shape, so faces move only where a model has jaw or head joints. Joints carry no names in the archives.
 * IK chains (`JOBJ_JOINT1`/`JOBJ_JOINT2` joints aimed by HSD's solver at an `JOBJ_EFFECTOR` target, with `REFTYPE_IKHINT` bone lengths):
-  71 of the 187 monsters carry them, 1,700 IK joints in all (Dark Magician 024 and Ra 175: 42 each; 044: 47). The solve
+  71 of the 187 monsters carry them, 1,700 IK joints in all (Dark Magician 024 and its second model 175: 42 each; Shadow Ghoul 044: 47). The solve
   (`resolveIKJoint1/2`, `jobj.c`) overwrites the IK joints' rotations every frame, so changing them has no effect, and it copies the
   target's translation from the target's position constraint (`HSD_RObjGetGlobalPosition` type 1, a `REFTYPE_JOBJ` RObj) when it has
   one: in Dark Magician only targets 43, 91, 100, 101, 122 and 123 have one, following joints 130, 131, 136, 138, 141 and 143; moving
