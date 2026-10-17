@@ -44,20 +44,20 @@ s32 fn_800A5828(s32 model_index, Vec* out);
 s32 fn_800A56B8(s32 model_index, s32 kind);
 s32 fn_8009D914(void); /* retraces per logic frame */
 
-/* Methods of the game's MObj classes (fn_8009AD58 / fn_8009AE0C install them); the source is in reverse address order, see the top. */
-HSD_TExp* fn_8009AA04(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list);
-int fn_8009ADB4(HSD_MObj* mobj, HSD_MObjDesc* desc);
+/* Methods of the game's MObj classes (model_mobj1_init / model_mobj0_init install them); the source is in reverse address order, see the top. */
+HSD_TExp* model_mobj1_make_texp(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list);
+int model_mobj0_load(HSD_MObj* mobj, HSD_MObjDesc* desc);
 
-extern ModelSlot* lbl_801BA9A8;
-extern s32 lbl_8018AD90; /* loader mode of fn_8009B414 / fn_8009B7FC (0 = one file per model, 1 and 2 = bundled) */
+extern ModelSlot* g_model_building;
+extern s32 lbl_8018AD90; /* loader mode of model_load / model_load_scene (0 = one file per model, 1 and 2 = bundled) */
 s32 fn_800A55C0(s32 model_id);
 const ArenaDef* fn_800A592C(s32 arena);
 const StageDef* fn_800A5900(s32 stage);
-extern u32* lbl_8018B69C[20]; /* offsets of the 20 scenery models inside Model/BATTLE%02d.MRG, per arena (21 words each) */
-extern u32* lbl_8018C0C4[30]; /* the same for Model/LOCAL%02d.MRG, per stage */
-extern s32 lbl_801BA9AC;
-extern Vec lbl_801BA9B0[2];
-extern GXColor lbl_8018C13C;
+extern u32* g_arena_scene_offsets[20]; /* offsets of the 20 scenery models inside Model/BATTLE%02d.MRG, per arena (21 words each) */
+extern u32* g_stage_scene_offsets[30]; /* the same for Model/LOCAL%02d.MRG, per stage */
+extern s32 g_model_pass_active;
+extern Vec g_model_bounds_box[2];
+extern GXColor g_model_gray;
 
 /* One vertex of the blob shadow: colour first, then position (vtx_prog 0x9B9B9B). */
 typedef struct ModelBlobVert {
@@ -71,12 +71,12 @@ typedef struct ModelBlobVert {
 #define MODEL_CLAMP(x, lo, hi) (MODEL_MAX(x, lo) < (hi) ? MODEL_MAX(x, lo) : (hi))
 
 /* Table of pixel engine descriptors indexed by the rendermode bits (vertex colour, XLU, z always, no z update). */
-extern HSD_PEDesc lbl_8018AF4C[16];
+extern HSD_PEDesc g_pe_default_table[16];
 
 /*
  * The game's two HSD MObj subclasses ("custom_hsd_mobj0", "custom_hsd_mobj1", registered in the
  * "custom_class_library"): an HSD_MObj with the owning ModelSlot stored behind it. mobj0 records the slot that
- * fn_8009AF68 is building (lbl_801BA9A8) when the MObj is loaded, mobj1 additionally builds the colour/blend effect
+ * model_parse_archive is building (g_model_building) when the MObj is loaded, mobj1 additionally builds the colour/blend effect
  * of the slot (blend_b_cur, color_b_cur) into the MObj's TEV expression.
  */
 typedef struct ModelMObj {
@@ -84,14 +84,14 @@ typedef struct ModelMObj {
     /* 0x20 */ ModelSlot* slot;
 } ModelMObj; /* size 0x24 */
 
-extern HSD_MObjInfo lbl_8018AEA0; /* "custom_hsd_mobj0" */
-extern HSD_MObjInfo lbl_8018AEF4; /* "custom_hsd_mobj1" */
+extern HSD_MObjInfo g_mobj0_info; /* "custom_hsd_mobj0" */
+extern HSD_MObjInfo g_mobj1_info; /* "custom_hsd_mobj1" */
 
 /* Table of the first slot index of each category (0: 0x00..0x13, 1: 0x14..0x27), see ModelSlot.category. */
-extern u8 lbl_8018AF48[4];
+extern u8 g_model_category_starts[4];
 
 /* Clears the slot table and frees all afterimages. */
-s32 fn_8009BFD0(void)
+s32 model_init_all(void)
 {
     u32 i;
 
@@ -99,13 +99,13 @@ s32 fn_8009BFD0(void)
         g_model_slots[i] = NULL;
     }
     for (i = 0; i < MODEL_AUX_COUNT; i++) {
-        g_model_aux[i].slot = -1;
+        g_model_afterimages[i].slot = -1;
     }
     return 1;
 }
 
 /* Creates the model slot with the given index (0..0x27): allocates and clears it, picks its category, sets the defaults. 1 = created. */
-s32 fn_8009BE24(s32 slot)
+s32 model_create(s32 slot)
 {
     ModelSlot* m;
     s32 category;
@@ -123,8 +123,8 @@ s32 fn_8009BE24(s32 slot)
     g_model_slots[slot] = m;
     fn_80090918(m, 0, sizeof(ModelSlot));
     category = 0;
-    while (slot >= lbl_8018AF48[category]) {
-        if (slot < lbl_8018AF48[category + 1]) {
+    while (slot >= g_model_category_starts[category]) {
+        if (slot < g_model_category_starts[category + 1]) {
             break;
         }
         category++;
@@ -157,13 +157,13 @@ s32 fn_8009BE24(s32 slot)
     m->fog = 1;
     m->paused = 0;
     m->has_mask = 0;
-    fn_8009BD44(m);
-    fn_80096C5C(&m->anim);
+    model_reset_state(m);
+    model_anim_init(&m->anim);
     return 1;
 }
 
-/* Resets the state of a slot for a freshly parsed archive (fn_8009AF68 / fn_8009B20C call it first). */
-void fn_8009BD44(ModelSlot* m)
+/* Resets the state of a slot for a freshly parsed archive (model_parse_archive / model_load_done call it first). */
+void model_reset_state(ModelSlot* m)
 {
     u32 i;
 
@@ -189,7 +189,7 @@ void fn_8009BD44(ModelSlot* m)
 }
 
 /* Empties the slot (waits for a running load first) and records model_id as the model it is meant to hold. */
-s32 fn_8009BC54(s32 slot, s32 model_id)
+s32 model_empty(s32 slot, s32 model_id)
 {
     ModelSlot* m;
     s32 irq;
@@ -211,7 +211,7 @@ s32 fn_8009BC54(s32 slot, s32 model_id)
         dvd_loader_pause(paused);
         OSRestoreInterrupts(irq);
     }
-    fn_8009A2DC(m);
+    model_release_resources(m);
     m->state = -1;
     m->released = 1;
     m->model_id = model_id;
@@ -223,9 +223,9 @@ s32 fn_8009BC54(s32 slot, s32 model_id)
  * Loads the scenery of a scene into slots 0x14..0x27: category 0 = battle arena (Model/BATTLE%02d.MRG), 1 = map
  * stage (Model/LOCAL%02d.MRG). The slots are only reloaded when their models differ from the scene's placements
  * (or force != 0); the old ones are released first. The archive goes into the arena at +0xB70000 - 0x8000 and
- * fn_8009B610 splits it. 1 = request queued.
+ * model_scene_load_done splits it. 1 = request queued.
  */
-s32 fn_8009B7FC(s32 category, s32 index, s32 force)
+s32 model_load_scene(s32 category, s32 index, s32 force)
 {
     char name[0x80];
     s32 i;
@@ -244,7 +244,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
             ap = adef->place;
             if (force == 0) {
                 for (i = 0; i < 0x14; i++, ap++) {
-                    if (ap->model_id != fn_8009A29C(i + 0x14)) {
+                    if (ap->model_id != model_get_id(i + 0x14)) {
                         force = 1;
                         break;
                     }
@@ -253,11 +253,11 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
             if (force != 0) {
                 ap = adef->place;
                 for (i = 0; i < 0x14; i++, ap++) {
-                    fn_8009BC54(i + 0x14, ap->model_id);
+                    model_empty(i + 0x14, ap->model_id);
                 }
                 snprintf(name, sizeof(name), "Model/BATTLE%02d.MRG", index);
                 prev = dvd_loader_pause(1);
-                if (dvd_request_queue((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
+                if (dvd_request_queue((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, model_scene_load_done,
                                 (void*) (uintptr_t) ((category << 16) | index)) == NULL) {
                     dvd_loader_pause(prev);
                     break;
@@ -282,7 +282,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
             sp = sdef->place;
             if (force == 0) {
                 for (i = 0; i < 0x14; i++, sp++) {
-                    if (sp->model_id != fn_8009A29C(i + 0x14)) {
+                    if (sp->model_id != model_get_id(i + 0x14)) {
                         force = 1;
                         break;
                     }
@@ -291,11 +291,11 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
             if (force != 0) {
                 sp = sdef->place;
                 for (i = 0; i < 0x14; i++, sp++) {
-                    fn_8009BC54(i + 0x14, sp->model_id);
+                    model_empty(i + 0x14, sp->model_id);
                 }
                 snprintf(name, sizeof(name), "Model/LOCAL%02d.MRG", index);
                 prev = dvd_loader_pause(1);
-                if (dvd_request_queue((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
+                if (dvd_request_queue((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, model_scene_load_done,
                                 (void*) (uintptr_t) ((category << 16) | index)) == NULL) {
                     dvd_loader_pause(prev);
                     break;
@@ -323,7 +323,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
  * 20 scenery models (offsets from the table of the scene) and parses each into slots 0x14..0x27. After a failed read the
  * slots are just marked as not loading.
  */
-void fn_8009B610(DvdRequest* req, int ok)
+void model_scene_load_done(DvdRequest* req, int ok)
 {
     s32 user = (s32) (uintptr_t) req->user;
     s32 category = user >> 16;
@@ -344,9 +344,9 @@ void fn_8009B610(DvdRequest* req, int ok)
         if (category >= 2 || category < 0) {
             return;
         }
-        offsets = lbl_8018B69C[index];
+        offsets = g_arena_scene_offsets[index];
         if (category == 1) {
-            offsets = lbl_8018C0C4[index];
+            offsets = g_stage_scene_offsets[index];
         }
         p = offsets;
         for (i = 0; i < 0x14; i++, p++) {
@@ -357,8 +357,8 @@ void fn_8009B610(DvdRequest* req, int ok)
                 size = p[1] - start;
                 buf = (u32*) ((u8*) req->dest + start);
                 if ((p[1] - start) >= 0x20) {
-                    fn_8009BD44(m);
-                    if (fn_8009AF68(m, buf, size) != 0) {
+                    model_reset_state(m);
+                    if (model_parse_archive(m, buf, size) != 0) {
                         m->state = slot;
                     }
                 }
@@ -384,7 +384,7 @@ void fn_8009B610(DvdRequest* req, int ok)
  * their 512 KB part of Model/MONSTER.MRG in the bundled load modes 1 and 2), category 1 slots "stage%04d.dat";
  * ids from 0x270F on (and unusable combinations) just release the slot. 1 = load started.
  */
-s32 fn_8009B414(s32 slot, s32 model_id)
+s32 model_load(s32 slot, s32 model_id)
 {
     char name[0x80];
     ModelSlot* m;
@@ -407,7 +407,7 @@ s32 fn_8009B414(s32 slot, s32 model_id)
         model_id = m->model_id;
     }
     if (model_id >= MODEL_ID_NONE) {
-        fn_8009BC54(slot, model_id);
+        model_empty(slot, model_id);
         return 0;
     }
     switch (m->category) {
@@ -421,7 +421,7 @@ s32 fn_8009B414(s32 slot, s32 model_id)
         case 2:
             index = fn_800A55C0(model_id);
             if (MON_NOT_DEF(index)) {
-                fn_8009BC54(slot, model_id);
+                model_empty(slot, model_id);
                 return 0;
             }
             offset = index << 19;
@@ -433,10 +433,10 @@ s32 fn_8009B414(s32 slot, s32 model_id)
     case 1:
         switch (lbl_8018AD90) {
         case 1:
-            fn_8009BC54(slot, MODEL_ID_NONE);
+            model_empty(slot, MODEL_ID_NONE);
             return 0;
         case 2:
-            fn_8009BC54(slot, MODEL_ID_NONE);
+            model_empty(slot, MODEL_ID_NONE);
             return 0;
         case 0:
         default:
@@ -445,17 +445,17 @@ s32 fn_8009B414(s32 slot, s32 model_id)
         }
         break;
     default:
-        fn_8009BC54(slot, MODEL_ID_NONE);
+        model_empty(slot, MODEL_ID_NONE);
         return 0;
     }
-    return fn_8009B2C8(slot, name, dest, size, offset);
+    return model_request_load(slot, name, dest, size, offset);
 }
 
 /*
  * Starts loading the archive `path` (offset/size select a part of it, dest == NULL lets the loader allocate the buffer)
  * for the slot. A load that is still running is waited for first (the loader is drained by hand). 1 = queued.
  */
-s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset)
+s32 model_request_load(s32 slot, char* path, void* dest, s32 size, s32 offset)
 {
     ModelSlot* m;
     s32 irq;
@@ -478,11 +478,11 @@ s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset)
         dvd_loader_pause(paused);
         OSRestoreInterrupts(irq);
     }
-    fn_8009A2DC(m);
+    model_release_resources(m);
     m->state = -1;
     m->released = 0;
     prev = dvd_loader_pause(1);
-    if (dvd_request_queue(slot, 0, path, dest, size, offset, fn_8009B20C, (void*) (uintptr_t) slot) == NULL) {
+    if (dvd_request_queue(slot, 0, path, dest, size, offset, model_load_done, (void*) (uintptr_t) slot) == NULL) {
         dvd_loader_pause(prev);
         return 0;
     }
@@ -493,7 +493,7 @@ s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset)
 }
 
 /* Completion callback of the archive read (req->user is the slot index): parses the archive and marks the slot loaded. */
-void fn_8009B20C(DvdRequest* req, int ok)
+void model_load_done(DvdRequest* req, int ok)
 {
     s32 slot = (s32) (uintptr_t) req->user;
     ModelSlot* m;
@@ -509,8 +509,8 @@ void fn_8009B20C(DvdRequest* req, int ok)
         ok = 0;
     }
     if (ok != 0) {
-        fn_8009BD44(m);
-        if (fn_8009AF68(m, (u32*) req->dest, req->size) != 0) {
+        model_reset_state(m);
+        if (model_parse_archive(m, (u32*) req->dest, req->size) != 0) {
             m->state = slot;
         }
     }
@@ -522,7 +522,7 @@ void fn_8009B20C(DvdRequest* req, int ok)
  * scene data, measures the animation sets (anim_length), builds the joint tree and numbers its joints and pobjs.
  * 0 = the archive is bad.
  */
-s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
+s32 model_parse_archive(ModelSlot* m, u32* file, u32 size)
 {
     ModelSetDesc* desc;
     f32 anim_len;
@@ -542,11 +542,11 @@ s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
     m->scene_data = HSD_ArchiveGetPublicAddress(&m->archive, "scene_data");
     if (m->scene_data->models != NULL) {
         for (i = 0; (desc = m->scene_data->models[i]) != NULL; i++) {
-            fn_8009A7E8(desc->joint);
+            model_joint_pe_defaults(desc->joint);
             if (desc->anim != NULL) {
                 for (j = 0; desc->anim[j] != NULL; j++) {
                     anim_len = 0.0f;
-                    fn_8009A758(desc->anim[j], &anim_len);
+                    model_anim_length(desc->anim[j], &anim_len);
                     frames = (u32) anim_len;
                     if (m->anim_length[j] < frames) {
                         m->anim_length[j] = frames;
@@ -556,7 +556,7 @@ s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
             if (desc->matanim != NULL) {
                 for (j = 0; desc->matanim[j] != NULL; j++) {
                     mat_len = 0.0f;
-                    fn_8009A59C(desc->matanim[j], &mat_len);
+                    model_matanim_length(desc->matanim[j], &mat_len);
                     frames = (u32) mat_len;
                     if (m->anim_length[j] < frames) {
                         m->anim_length[j] = frames;
@@ -566,7 +566,7 @@ s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
             if (desc->shapeanim != NULL) {
                 for (j = 0; desc->shapeanim[j] != NULL; j++) {
                     shape_len = 0.0f;
-                    fn_8009A4C4(desc->shapeanim[j], &shape_len);
+                    model_shapeanim_length(desc->shapeanim[j], &shape_len);
                     frames = (u32) shape_len;
                     if (m->anim_length[j] < frames) {
                         m->anim_length[j] = frames;
@@ -575,12 +575,12 @@ s32 fn_8009AF68(ModelSlot* m, u32* file, u32 size)
             }
         }
     }
-    lbl_801BA9A8 = m;
-    m->jobj = fn_8009AE68(m->scene_data);
+    g_model_building = m;
+    m->jobj = model_build_joints(m->scene_data);
     m->joint_count = 0;
-    fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, -1, &m->joint_count, NULL);
+    model_find_joint(m->jobj != NULL ? m->jobj->child : NULL, -1, &m->joint_count, NULL);
     m->pobj_count = 0;
-    fn_8009514C(m->jobj != NULL ? m->jobj->child : NULL, NULL, &m->pobj_count, fn_80095318);
+    model_for_each_pobj(m->jobj != NULL ? m->jobj->child : NULL, NULL, &m->pobj_count, fn_80095318);
     for (i = 0; i < 9; i++) {
         if (m->anim_length[i] != 0) {
             m->anim.set[0] = i;
@@ -603,7 +603,7 @@ u8 model_dead_lobj(HSD_LObj* lobj)
     return HSD_LObjGetPriority(lobj);
 }
 
-HSD_CObj* fn_8009AF34(SceneData* scene_data)
+HSD_CObj* model_load_camera(SceneData* scene_data)
 {
     HSD_CObj* cobj = NULL;
 
@@ -614,7 +614,7 @@ HSD_CObj* fn_8009AF34(SceneData* scene_data)
 }
 
 /* Builds the joint tree of the archive: one root with the joint tree of every model set as children. */
-HSD_JObj* fn_8009AE68(SceneData* scene_data)
+HSD_JObj* model_build_joints(SceneData* scene_data)
 {
     HSD_JObj* root = NULL;
     HSD_ClassInfo* saved;
@@ -622,9 +622,9 @@ HSD_JObj* fn_8009AE68(SceneData* scene_data)
 
     if (scene_data->models != NULL) {
         saved = NULL;
-        if (lbl_801BA9A8 != NULL) {
+        if (g_model_building != NULL) {
             saved = HSD_MObjGetDefaultClass();
-            HSD_MObjSetDefaultClass(&lbl_8018AEF4.parent);
+            HSD_MObjSetDefaultClass(&g_mobj1_info.parent);
         }
         root = HSD_JObjAlloc();
         if (root != NULL) {
@@ -640,33 +640,33 @@ HSD_JObj* fn_8009AE68(SceneData* scene_data)
 }
 
 /* Class init of "custom_hsd_mobj0" (child of hsdMObj): overrides load. */
-void fn_8009AE0C(void)
+void model_mobj0_init(void)
 {
-    hsdInitClassInfo(&lbl_8018AEA0.parent, &hsdMObj.parent, "custom_class_library", "custom_hsd_mobj0", sizeof(HSD_MObjInfo), sizeof(ModelMObj));
-    lbl_8018AEA0.load = fn_8009ADB4;
+    hsdInitClassInfo(&g_mobj0_info.parent, &hsdMObj.parent, "custom_class_library", "custom_hsd_mobj0", sizeof(HSD_MObjInfo), sizeof(ModelMObj));
+    g_mobj0_info.load = model_mobj0_load;
 }
 
 /* load of "custom_hsd_mobj0": the parent's load, then remember the slot that is being built. */
-int fn_8009ADB4(HSD_MObj* mobj, HSD_MObjDesc* desc)
+int model_mobj0_load(HSD_MObj* mobj, HSD_MObjDesc* desc)
 {
     int result = hsdMObj.load(mobj, desc);
 
     if (result != 0) {
         return result;
     }
-    ((ModelMObj*) mobj)->slot = lbl_801BA9A8;
+    ((ModelMObj*) mobj)->slot = g_model_building;
     return 0;
 }
 
 /* Class init of "custom_hsd_mobj1" (child of mobj0): overrides make_texp. */
-void fn_8009AD58(void)
+void model_mobj1_init(void)
 {
-    hsdInitClassInfo(&lbl_8018AEF4.parent, &lbl_8018AEA0.parent, "custom_class_library", "custom_hsd_mobj1", sizeof(HSD_MObjInfo), sizeof(ModelMObj));
-    lbl_8018AEF4.make_texp = fn_8009AA04;
+    hsdInitClassInfo(&g_mobj1_info.parent, &g_mobj0_info.parent, "custom_class_library", "custom_hsd_mobj1", sizeof(HSD_MObjInfo), sizeof(ModelMObj));
+    g_mobj1_info.make_texp = model_mobj1_make_texp;
 }
 
 /* make_texp of "custom_hsd_mobj1": the parent's expression combined with the slot's colour (blend_b_cur: 0 modulate, 1 add, 2 subtract, 3 reverse subtract, 4 none). */
-HSD_TExp* fn_8009AA04(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list)
+HSD_TExp* model_mobj1_make_texp(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list)
 {
     HSD_TExp* orig;
     HSD_TExp* texp;
@@ -720,7 +720,7 @@ HSD_TExp* fn_8009AA04(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list)
 }
 
 /* Recompiles the TEV of every material of the tree and adds a TObj made from desc to it. */
-void fn_8009A924(HSD_JObj* jobj, HSD_TObjDesc* desc)
+void model_retev_tree(HSD_JObj* jobj, HSD_TObjDesc* desc)
 {
     HSD_DObj* dobj;
 
@@ -733,14 +733,14 @@ void fn_8009A924(HSD_JObj* jobj, HSD_TObjDesc* desc)
         }
         if (!(jobj->flags & JOBJ_INSTANCE)) {
             for (jobj = jobj != NULL ? jobj->child : NULL; jobj != NULL; jobj = jobj != NULL ? jobj->next : NULL) {
-                fn_8009A924(jobj, desc);
+                model_retev_tree(jobj, desc);
             }
         }
     }
 }
 
-/* Gives every material of the joint description tree a pixel engine descriptor: the file's own one is made opaque-safe, a missing one is taken from lbl_8018AF4C. */
-void fn_8009A7E8(HSD_Joint* joint)
+/* Gives every material of the joint description tree a pixel engine descriptor: the file's own one is made opaque-safe, a missing one is taken from g_pe_default_table. */
+void model_joint_pe_defaults(HSD_Joint* joint)
 {
     HSD_MObjDesc* mobj;
     HSD_DObjDesc* dobj;
@@ -777,21 +777,21 @@ void fn_8009A7E8(HSD_Joint* joint)
                         if (rendermode & RENDER_NO_ZUPDATE) {
                             index |= 8;
                         }
-                        mobj->pedesc = &lbl_8018AF4C[index];
+                        mobj->pedesc = &g_pe_default_table[index];
                     }
                 }
             }
         }
         if (!(joint->flags & JOBJ_INSTANCE)) {
             for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
-                fn_8009A7E8(joint);
+                model_joint_pe_defaults(joint);
             }
         }
     }
 }
 
 /* Raises *max to the longest end frame of the joint animations under joint. */
-void fn_8009A758(HSD_AnimJoint* joint, f32* max)
+void model_anim_length(HSD_AnimJoint* joint, f32* max)
 {
 
     if (joint->aobjdesc != NULL) {
@@ -800,12 +800,12 @@ void fn_8009A758(HSD_AnimJoint* joint, f32* max)
         }
     }
     for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
-        fn_8009A758(joint, max);
+        model_anim_length(joint, max);
     }
 }
 
 /* Raises *max to the longest end frame of the material animations under joint (only the first kind present per material is read). */
-void fn_8009A59C(HSD_MatAnimJoint* joint, f32* max)
+void model_matanim_length(HSD_MatAnimJoint* joint, f32* max)
 {
     HSD_MatAnim* mat;
     HSD_TexAnim* tex;
@@ -846,12 +846,12 @@ void fn_8009A59C(HSD_MatAnimJoint* joint, f32* max)
         }
     }
     for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
-        fn_8009A59C(joint, max);
+        model_matanim_length(joint, max);
     }
 }
 
 /* Raises *max to the longest end frame of the shape animations under joint. */
-void fn_8009A4C4(HSD_ShapeAnimJoint* joint, f32* max)
+void model_shapeanim_length(HSD_ShapeAnimJoint* joint, f32* max)
 {
     HSD_ShapeAnimDObj* dobj;
     HSD_ShapeAnim* shape;
@@ -866,7 +866,7 @@ void fn_8009A4C4(HSD_ShapeAnimJoint* joint, f32* max)
         }
     }
     for (joint = joint != NULL ? joint->child : NULL; joint != NULL; joint = joint != NULL ? joint->next : NULL) {
-        fn_8009A4C4(joint, max);
+        model_shapeanim_length(joint, max);
     }
 }
 
@@ -874,7 +874,7 @@ void fn_8009A4C4(HSD_ShapeAnimJoint* joint, f32* max)
  * Walks the joint tree in traversal order (the count is kept in *counter). index >= 0 returns the joint with that number
  * (calling cb(index, jobj) on it); index == -1 calls cb for every joint and returns NULL.
  */
-HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*))
+HSD_JObj* model_find_joint(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*))
 {
     HSD_JObj* found;
 
@@ -895,7 +895,7 @@ HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, H
         return NULL;
     }
     for (jobj = jobj != NULL ? jobj->child : NULL; jobj != NULL; jobj = jobj != NULL ? jobj->next : NULL) {
-        found = fn_8009A39C(jobj, index, counter, cb);
+        found = model_find_joint(jobj, index, counter, cb);
         if (found != NULL) {
             return found;
         }
@@ -904,7 +904,7 @@ HSD_JObj* fn_8009A39C(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, H
 }
 
 /* Drops everything the slot holds (archive buffer, camera, lights, joint tree). 1 = it had been loaded. */
-s32 fn_8009A2DC(ModelSlot* m)
+s32 model_release_resources(ModelSlot* m)
 {
     if (m->owns_file && (uintptr_t) m->file >= (uintptr_t) (game_arena_base + 0xD38000)) {
         game_free(m->file);
@@ -929,7 +929,7 @@ s32 fn_8009A2DC(ModelSlot* m)
 }
 
 /* The slot's model id, -1 when there is no model. */
-s32 fn_8009A29C(int slot)
+s32 model_get_id(int slot)
 {
     ModelSlot* m;
 
@@ -944,7 +944,7 @@ s32 fn_8009A29C(int slot)
 }
 
 /* Index of the slot's model in the card-number table, -1 when there is no model. */
-s32 fn_8009A25C(s32 slot)
+s32 model_get_index(s32 slot)
 {
     ModelSlot* m;
 
@@ -959,11 +959,11 @@ s32 fn_8009A25C(s32 slot)
 }
 
 /*
- * Per frame update of a model that is not drawn through fn_8009927C: settles a pending pose change, steps the
+ * Per frame update of a model that is not drawn through model_draw: settles a pending pose change, steps the
  * animation, pushes the transform into the joint tree and refreshes the derived data (bounds centre and corners,
  * attachment point positions).
  */
-s32 fn_80099DB4(s32 slot)
+s32 model_update(s32 slot)
 {
     ModelSlot* m;
     ModelAnim* a;
@@ -992,13 +992,13 @@ s32 fn_80099DB4(s32 slot)
         a = &m->anim;
         xf = &m->xform;
         if (m->pose_overridden) {
-            fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
+            model_select_anim(m, a->set[0], a->chan[0].frame, 0.0f);
             fn_80098130(m);
             m->pose_overridden = 0;
             m->bounds_dirty = 1;
         }
         if (!m->paused) {
-            fn_800986C0(m, a, m->stepping);
+            model_tick_anim(m, a, m->stepping);
             if (a->dir == 1) {
                 m->stepping = 1;
             }
@@ -1020,14 +1020,14 @@ s32 fn_80099DB4(s32 slot)
         }
         small = least >= 0.0f ? least : -least;
         if (small > 0.000001f) {
-            if (fn_8009562C(slot, 1, &m->center) != 0) {
+            if (model_get_joint_pos(slot, 1, &m->center) != 0) {
                 if (m->track_bounds) {
                     counter = 0;
-                    lbl_801BA9B0[0] = m->center;
-                    lbl_801BA9B0[1] = m->center;
-                    fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, -1, &counter, fn_80099090);
-                    m->bounds[0] = lbl_801BA9B0[0];
-                    m->bounds[1] = lbl_801BA9B0[1];
+                    g_model_bounds_box[0] = m->center;
+                    g_model_bounds_box[1] = m->center;
+                    model_find_joint(m->jobj != NULL ? m->jobj->child : NULL, -1, &counter, model_bounds_joint_cb);
+                    m->bounds[0] = g_model_bounds_box[0];
+                    m->bounds[1] = g_model_bounds_box[1];
                 }
                 m->bounds_valid = 1;
             } else {
@@ -1035,7 +1035,7 @@ s32 fn_80099DB4(s32 slot)
             }
             for (i = 0; i < 16; i++) {
                 if ((m->attach_joint[i] & 0x7FFF) < 0x7FFF) {
-                    if (fn_8009562C(slot, m->attach_joint[i] & 0x7FFF, &m->attach_pos[i]) != 0) {
+                    if (model_get_joint_pos(slot, m->attach_joint[i] & 0x7FFF, &m->attach_pos[i]) != 0) {
                         m->attach_joint[i] |= 0x8000;
                     } else {
                         m->attach_joint[i] &= 0x7FFF;
@@ -1052,17 +1052,17 @@ s32 fn_80099DB4(s32 slot)
     return 1;
 }
 
-/* Queues the model with default arguments (fn_80099958). */
-s32 fn_80099D64(s32 slot, s32 sorted)
+/* Queues the model with default arguments (model_draw_request). */
+s32 model_draw_request_default(s32 slot, s32 sorted)
 {
-    return fn_80099958(slot, NULL, NULL, -1, NULL, -1, NULL, NULL, NULL, NULL, sorted, NULL);
+    return model_draw_request(slot, NULL, NULL, -1, NULL, -1, NULL, NULL, NULL, NULL, sorted, NULL);
 }
 
 /*
  * Queues a draw of the model for the ordering table instead of drawing it now: culls what is not visible, packs the
- * arguments that differ from the slot's own into a ModelDrawReq and hands it to fn_800997A4.
+ * arguments that differ from the slot's own into a ModelDrawReq and hands it to model_draw_queue.
  */
-s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
+s32 model_draw_request(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 sorted, Vec* pos)
 {
     ModelDrawReq req;
@@ -1107,12 +1107,12 @@ s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXCol
     } else if (m->color_a.a == 0) {
         skip = 1;
     }
-    if (fn_80097118(slot, NULL, NULL, 0.0f) == 0) {
+    if (model_is_in_view(slot, NULL, NULL, 0.0f) == 0) {
         skip = 1;
     }
     if (skip != 0) {
         if (anim == NULL) {
-            fn_80097338(slot);
+            model_draw_afterimages(slot);
         }
         return 1;
     }
@@ -1165,15 +1165,15 @@ s32 fn_80099958(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXCol
     req.cb = cb;
     req.cb2 = cb2;
     req.slot = m;
-    return fn_800997A4(&req, sorted, pos);
+    return model_draw_queue(&req, sorted, pos);
 }
 
 /*
- * Queues a copy of req as a deferred call of fn_800996B8 in the ordering table. With `sorted` the priority is the
+ * Queues a copy of req as a deferred call of model_draw_queued_cb in the ordering table. With `sorted` the priority is the
  * depth of pos (the bounds centre moved along with the model when pos is NULL) times 4, else the command is flagged
  * (0x20000) and goes to the last bucket.
  */
-s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
+s32 model_draw_queue(ModelDrawReq* req, s32 sorted, Vec* pos)
 {
     GfxCmd cmd;
     ModelDrawReq* copy;
@@ -1198,7 +1198,7 @@ s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
 #else
     cmd.hdr.next = NULL;
 #endif
-    cmd.fn = fn_800996B8;
+    cmd.fn = model_draw_queued_cb;
     cmd.arg = (uintptr_t) copy;
     if (sorted != 0) {
         if (pos == NULL) {
@@ -1220,8 +1220,8 @@ s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
     return 1;
 }
 
-/* Replays a queued draw request (fn_800997A4 made it) and frees it. */
-void fn_800996B8(uintptr_t arg)
+/* Replays a queued draw request (model_draw_queue made it) and frees it. */
+void model_draw_queued_cb(uintptr_t arg)
 {
     ModelDrawReq* req = (ModelDrawReq*) arg;
     ModelSlot* m = req->slot;
@@ -1235,7 +1235,7 @@ void fn_800996B8(uintptr_t arg)
     if (req->has_anim) {
         anim = &req->anim;
     } else {
-        fn_80097338(m->state);
+        model_draw_afterimages(m->state);
     }
     if (req->has_mask) {
         mask = req->mask;
@@ -1248,18 +1248,18 @@ void fn_800996B8(uintptr_t arg)
         color_b = &req->color_b;
         blend_b = req->blend_b;
     }
-    fn_8009927C(m, anim, &req->xform, blend_a, color_a, blend_b, color_b, mask, req->cb, req->cb2, 1, 0);
-    fn_80098C0C();
+    model_draw(m, anim, &req->xform, blend_a, color_a, blend_b, color_b, mask, req->cb, req->cb2, 1, 0);
+    model_pass_end();
     game_free(req);
 }
 
 /*
  * Draws one model now. blend_a/color_a and blend_b/color_b (NULL/-1 = the slot's own) are the two colour effects; when either
- * is active the model is drawn into the capture pass (fn_8009903C) and composited back by fn_80098D90. anim and xform
+ * is active the model is drawn into the capture pass (model_pass_begin) and composited back by model_pass_composite. anim and xform
  * (NULL = the slot's own) override the pose, mask the culling flags of the pobjs, cb runs after the capture copy, cb2
- * before the composite. center != 0 sizes the composite quad to the model's sphere, keep is passed on to fn_80098F84.
+ * before the composite. center != 0 sizes the composite quad to the model's sphere, keep is passed on to model_pass_capture.
  */
-s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
+s32 model_draw(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep)
 {
     s32 slot = m->state;
@@ -1308,31 +1308,31 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
     }
     if (blend_a != 0 || color_a->r != 0x80 || color_a->g != 0x80 || color_a->b != 0x80 || color_a->a != 0x80 || cb != NULL ||
         cb2 != NULL) {
-        if (fn_8009903C() != 0) {
+        if (model_pass_begin() != 0) {
             capture = 1;
         } else {
             return 0;
         }
     } else {
-        fn_80098C28(1);
-        fn_80098C0C();
+        model_pass_clear_quad(1);
+        model_pass_end();
     }
     if (!m->no_anim) {
         if (anim != NULL) {
-            fn_80098618(m, anim->set[0], anim->chan[0].frame, 0.0f);
+            model_select_anim(m, anim->set[0], anim->chan[0].frame, 0.0f);
             fn_80098130(m);
-            fn_800986C0(m, anim, 0);
+            model_tick_anim(m, anim, 0);
             m->pose_overridden = 1;
         } else if (m->pose_overridden) {
-            fn_80098618(m, m->anim.set[0], m->anim.chan[0].frame, 0.0f);
+            model_select_anim(m, m->anim.set[0], m->anim.chan[0].frame, 0.0f);
             fn_80098130(m);
-            fn_800986C0(m, &m->anim, 0);
+            model_tick_anim(m, &m->anim, 0);
             m->pose_overridden = 0;
             m->bounds_dirty = 1;
         }
     }
     if (capture != 0) {
-        fn_80098F84(cb, keep);
+        model_pass_capture(cb, keep);
     }
     if (mask == NULL && m->has_mask) {
         mask = m->mask;
@@ -1341,16 +1341,16 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
         fog_apply();
     }
     if (mask != NULL) {
-        fn_80095398(slot, mask, 1);
+        model_set_cull_flags(slot, mask, 1);
     }
     if (shadow != 0) {
-        fn_80099190(m->jobj, 1);
+        model_set_shadow_flag(m->jobj, 1);
     }
     if (m->blend_b_cur != blend_b || m->color_b_cur.r != color_b->r || m->color_b_cur.g != color_b->g ||
         m->color_b_cur.b != color_b->b || m->color_b_cur.a != color_b->a) {
         m->blend_b_cur = blend_b;
         m->color_b_cur = *color_b;
-        fn_8009A924(m->jobj, 0);
+        model_retev_tree(m->jobj, 0);
     }
     HSD_JObjSetScale(m->jobj, &xform->scale);
     HSD_JObjSetRotation(m->jobj, (Quaternion*) &xform->rot);
@@ -1358,10 +1358,10 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
     HSD_JObjDispAll(m->jobj, NULL, 5, 0);
     HSD_JObjDispAll(m->jobj, NULL, 2, 0);
     if (shadow != 0) {
-        fn_80099190(m->jobj, 0);
+        model_set_shadow_flag(m->jobj, 0);
     }
     if (mask != NULL) {
-        fn_80095398(slot, NULL, 0);
+        model_set_cull_flags(slot, NULL, 0);
     }
     if (m->fog) {
         fog_disable();
@@ -1370,17 +1370,17 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
         at = NULL;
         if (center != 0 && blend_a < 4) {
             at = &xform->pos;
-            if (fn_8009562C(slot, 1, &joint) != 0) {
+            if (model_get_joint_pos(slot, 1, &joint) != 0) {
                 at = &joint;
             }
         }
-        fn_80098D90(blend_a, color_a, blend_b, color_b, cb2, at);
+        model_pass_composite(blend_a, color_a, blend_b, color_b, cb2, at);
     }
     return 1;
 }
 
 /* Sets or clears RENDER_SHADOW on every mobj under jobj. */
-void fn_80099190(HSD_JObj* jobj, s32 on)
+void model_set_shadow_flag(HSD_JObj* jobj, s32 on)
 {
     HSD_MObj* mobj;
     HSD_DObj* dobj;
@@ -1404,12 +1404,12 @@ void fn_80099190(HSD_JObj* jobj, s32 on)
         return;
     }
     for (jobj = jobj != NULL ? jobj->child : NULL; jobj != NULL; jobj = jobj != NULL ? jobj->next : NULL) {
-        fn_80099190(jobj, on);
+        model_set_shadow_flag(jobj, on);
     }
 }
 
-/* Grows the bounds box lbl_801BA9B0 by the world position of a joint (depth >= 1, not a spline/particle joint, not hidden). */
-void fn_80099090(s32 depth, HSD_JObj* jobj)
+/* Grows the bounds box g_model_bounds_box by the world position of a joint (depth >= 1, not a spline/particle joint, not hidden). */
+void model_bounds_joint_cb(s32 depth, HSD_JObj* jobj)
 {
     Vec pos;
 
@@ -1421,38 +1421,38 @@ void fn_80099090(s32 depth, HSD_JObj* jobj)
     }
     HSD_JObjSetupMatrix(jobj);
     HSD_MtxGetTranslate(jobj->mtx, &pos);
-    if (lbl_801BA9B0[0].x > pos.x) {
-        lbl_801BA9B0[0].x = pos.x;
+    if (g_model_bounds_box[0].x > pos.x) {
+        g_model_bounds_box[0].x = pos.x;
     }
-    if (lbl_801BA9B0[0].y > pos.y) {
-        lbl_801BA9B0[0].y = pos.y;
+    if (g_model_bounds_box[0].y > pos.y) {
+        g_model_bounds_box[0].y = pos.y;
     }
-    if (lbl_801BA9B0[0].z > pos.z) {
-        lbl_801BA9B0[0].z = pos.z;
+    if (g_model_bounds_box[0].z > pos.z) {
+        g_model_bounds_box[0].z = pos.z;
     }
-    if (lbl_801BA9B0[1].x < pos.x) {
-        lbl_801BA9B0[1].x = pos.x;
+    if (g_model_bounds_box[1].x < pos.x) {
+        g_model_bounds_box[1].x = pos.x;
     }
-    if (lbl_801BA9B0[1].y < pos.y) {
-        lbl_801BA9B0[1].y = pos.y;
+    if (g_model_bounds_box[1].y < pos.y) {
+        g_model_bounds_box[1].y = pos.y;
     }
-    if (lbl_801BA9B0[1].z < pos.z) {
-        lbl_801BA9B0[1].z = pos.z;
+    if (g_model_bounds_box[1].z < pos.z) {
+        g_model_bounds_box[1].z = pos.z;
     }
 }
 
-s32 fn_8009903C(void)
+s32 model_pass_begin(void)
 {
-    if (lbl_801BA9AC == 0 && tex_slot_get(1) != NULL) {
-        lbl_801BA9AC = 1;
+    if (g_model_pass_active == 0 && tex_slot_get(1) != NULL) {
+        g_model_pass_active = 1;
     }
-    return lbl_801BA9AC;
+    return g_model_pass_active;
 }
 
 /* Copies the frame into EFB copy texture 1 (and 2 unless `keep`) with the 2D state set up, then calls cb. */
-void fn_80098F84(void (*cb)(void), s32 keep)
+void model_pass_capture(void (*cb)(void), s32 keep)
 {
-    if (lbl_801BA9AC != 0) {
+    if (g_model_pass_active != 0) {
         gfx_set_2d_state();
         fn_800A0480(1);
         fn_800A0300(1);
@@ -1473,7 +1473,7 @@ void fn_80098F84(void (*cb)(void), s32 keep)
 
 /*
  * Stand-in for dropped code (fakematch): unreferenced, removed by the linker. Its templates (a zero colour and a quad
- * texture/UV pair with colour 0x80808000) sit in .rodata between those of fn_80098D90 and fn_8009BD44.
+ * texture/UV pair with colour 0x80808000) sit in .rodata between those of model_pass_composite and model_reset_state.
  */
 void model_dead_quad(DrawQuad* q, GXColor* c)
 {
@@ -1487,14 +1487,14 @@ void model_dead_quad(DrawQuad* q, GXColor* c)
 }
 
 /* Composites the captured pass over the frame: a full-screen quad (or one the size of the model's sphere when `center` is given). */
-void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, void (*cb2)(void), Vec* center)
+void model_pass_composite(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, void (*cb2)(void), Vec* center)
 {
     DrawQuad q;
     f32 w = 8282.59f;
     f32 h = 6211.943f;
     f32 z = 16383.999f;
 
-    if (lbl_801BA9AC != 0) {
+    if (g_model_pass_active != 0) {
         gfx_set_2d_state();
         if (cb2 != NULL) {
             cb2();
@@ -1533,7 +1533,7 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
                 f32 hw;
                 f32 hh;
 
-                fn_80098C28(0);
+                model_pass_clear_quad(0);
                 depth = fn_800A24CC(0, center);
                 scale = depth / 633.0f;
                 q.z0 = depth;
@@ -1550,21 +1550,21 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
             q.tex0.color = *color_a;
             gfx_draw_prim((GfxPrim*) &q);
         } else {
-            fn_80098C28(0);
+            model_pass_clear_quad(0);
         }
         fn_800A1A78();
     }
 }
 
 /* Quad that covers the screen (Z texture on, colour update off): the capture pass is cleared with it. */
-void fn_80098C28(s32 restore)
+void model_pass_clear_quad(s32 restore)
 {
     DrawQuad q;
     f32 w = 8282.59f;
     f32 h = 6211.943f;
     f32 z = 16383.999f;
 
-    if (lbl_801BA9AC != 0) {
+    if (g_model_pass_active != 0) {
         if (restore != 0) {
             gfx_set_2d_state();
         }
@@ -1602,10 +1602,10 @@ void fn_80098C28(s32 restore)
     }
 }
 
-void fn_80098C0C(void)
+void model_pass_end(void)
 {
-    if (lbl_801BA9AC != 0) {
-        lbl_801BA9AC = 0;
+    if (g_model_pass_active != 0) {
+        g_model_pass_active = 0;
     }
 }
 
@@ -1616,7 +1616,7 @@ void fn_80098C0C(void)
  * The step is scaled by the number of retraces per frame (fn_8009D914), so
  * animations run in 60 Hz time.
  */
-void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
+void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
 {
     f32 dt;
     f32 step;
@@ -1658,7 +1658,7 @@ void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
                     if (a->set[1] < 0 && a->set[0] != a->set[2]) {
                         a->set[0] = a->set[2];
                         a->unk1E = 0;
-                        fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
+                        model_select_anim(m, a->set[0], a->chan[0].frame, 0.0f);
                     } else {
                         fn_800982DC(m, step);
                     }
@@ -1675,7 +1675,7 @@ void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
                         a->set[0] = a->set[2];
                         a->chan[0].frame = (f32) m->anim_length[a->set[0]];
                         a->unk1E = 0;
-                        fn_80098618(m, a->set[0], a->chan[0].frame, 0.0f);
+                        model_select_anim(m, a->set[0], a->chan[0].frame, 0.0f);
                     } else {
                         fn_800981B0(m, -1.0f, -1.0f, a->chan[0].frame, 0.0f);
                     }
@@ -1727,12 +1727,12 @@ void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
                 a->chan[1].weight = 1.0f - a->chan[0].weight;
             }
             if (a->set[1] >= 0) {
-                lbl_801BA9A8 = NULL;
-                tmp = fn_8009AE68(m->scene_data);
+                g_model_building = NULL;
+                tmp = model_build_joints(m->scene_data);
                 if (tmp != NULL) {
-                    fn_80098308(tmp, m->scene_data, a->set[1], a->chan[1].frame, 0.0f);
+                    model_attach_anim(tmp, m->scene_data, a->set[1], a->chan[1].frame, 0.0f);
                     HSD_JObjAnimAll(tmp);
-                    fn_80097C80(m->jobj != NULL ? m->jobj->child : NULL, tmp != NULL ? tmp->child : NULL, a->chan[0].weight,
+                    model_jobj_blend_tree(m->jobj != NULL ? m->jobj->child : NULL, tmp != NULL ? tmp->child : NULL, a->chan[0].weight,
                                 a->chan[1].weight);
                     HSD_JObjUnref(tmp);
                 }
@@ -1741,7 +1741,7 @@ void fn_800986C0(ModelSlot* m, ModelAnim* a, s32 advance)
     }
 }
 
-s32 fn_80098618(ModelSlot* m, s32 set, f32 frame, f32 rate)
+s32 model_select_anim(ModelSlot* m, s32 set, f32 frame, f32 rate)
 {
     if (set < 0 || set >= 9) {
         return 0;
@@ -1752,14 +1752,14 @@ s32 fn_80098618(ModelSlot* m, s32 set, f32 frame, f32 rate)
     if (m->cur_set == set) {
         fn_800981B0(m, -1.0f, -1.0f, frame, rate);
     } else {
-        fn_80098308(m->jobj, m->scene_data, set, frame, rate);
+        model_attach_anim(m->jobj, m->scene_data, set, frame, rate);
         m->cur_set = set;
     }
     return 1;
 }
 
 /* Adds animation set `set` of the scene's camera to cobj and starts it. */
-s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 rate)
+s32 model_attach_cam_anim(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 rate)
 {
     HSD_CameraAnim** anim;
     s32 count;
@@ -1776,7 +1776,7 @@ s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 r
         }
         if (count > set) {
             HSD_CObjAddAnim(cobj, anim[set]);
-            fn_80098158(COBJ_TYPE, cobj, 0.0f, -1.0f, frame, rate);
+            model_anim_set_frames(COBJ_TYPE, cobj, 0.0f, -1.0f, frame, rate);
             return 1;
         }
     }
@@ -1784,7 +1784,7 @@ s32 fn_80098520(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 r
 }
 
 /* Attaches animation set `set` of every model set of scene_data to the joint tree under jobj, then starts it. */
-s32 fn_80098308(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 rate)
+s32 model_attach_anim(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 rate)
 {
     HSD_JObj* cur;
     ModelSetDesc* desc;
@@ -1825,7 +1825,7 @@ s32 fn_80098308(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 r
             cur = cur != NULL ? cur->child : NULL;
         }
         if (found) {
-            fn_80098158(JOBJ_TYPE, jobj, 0.0f, -1.0f, frame, rate);
+            model_anim_set_frames(JOBJ_TYPE, jobj, 0.0f, -1.0f, frame, rate);
             return 1;
         }
     }
@@ -1834,10 +1834,10 @@ s32 fn_80098308(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 r
 
 void fn_800982DC(ModelSlot* m, f32 rate)
 {
-    fn_80098298(JOBJ_TYPE, m->jobj, rate);
+    model_anim_set_rate(JOBJ_TYPE, m->jobj, rate);
 }
 
-void fn_80098298(HSD_Type type, void* obj, f32 rate)
+void model_anim_set_rate(HSD_Type type, void* obj, f32 rate)
 {
     HSD_ForeachAnim(obj, type, ALL_TYPE_MASK, HSD_AObjSetRate, AOBJ_ARG_AF, rate);
 }
@@ -1871,11 +1871,11 @@ void fn_800981DC(HSD_AObj* aobj, f32* args)
 
 void fn_800981B0(ModelSlot* m, f32 rewind, f32 end, f32 frame, f32 rate)
 {
-    fn_80098158(JOBJ_TYPE, m->jobj, rewind, end, frame, rate);
+    model_anim_set_frames(JOBJ_TYPE, m->jobj, rewind, end, frame, rate);
 }
 
 /* Calls fn_800981DC(aobj, args) for every animation object under obj; args[i] < 0 leaves a value alone. */
-void fn_80098158(HSD_Type type, void* obj, f32 rewind, f32 end, f32 frame, f32 rate)
+void model_anim_set_frames(HSD_Type type, void* obj, f32 rewind, f32 end, f32 frame, f32 rate)
 {
     f32 args[4];
 
@@ -1892,12 +1892,12 @@ s32 fn_80098130(ModelSlot* m)
     return 1;
 }
 
-f32 fn_80098124(f32 a, f32 wa, f32 b, f32 wb)
+f32 model_lerp2(f32 a, f32 wa, f32 b, f32 wb)
 {
     return a * wa + b * wb;
 }
 
-f32 fn_80098058(f32 a, f32 wa, f32 b, f32 wb)
+f32 model_blend_angle(f32 a, f32 wa, f32 b, f32 wb)
 {
     s32 ai;
     s32 bi;
@@ -1915,7 +1915,7 @@ f32 fn_80098058(f32 a, f32 wa, f32 b, f32 wb)
 }
 
 /* Blends the local transforms of two joint trees into the first one: a = a * wa + b * wb. */
-void fn_80097C80(HSD_JObj* a, HSD_JObj* b, f32 wa, f32 wb)
+void model_jobj_blend_tree(HSD_JObj* a, HSD_JObj* b, f32 wa, f32 wb)
 {
     Vec trans;
     Vec rot;
@@ -1924,15 +1924,15 @@ void fn_80097C80(HSD_JObj* a, HSD_JObj* b, f32 wa, f32 wb)
     if (a == NULL || b == NULL) {
         return;
     }
-    scale.x = fn_80098124(a->scale.x, wa, b->scale.x, wb);
-    scale.y = fn_80098124(a->scale.y, wa, b->scale.y, wb);
-    scale.z = fn_80098124(a->scale.z, wa, b->scale.z, wb);
-    rot.x = fn_80098058(a->rotate.x, wa, b->rotate.x, wb);
-    rot.y = fn_80098058(a->rotate.y, wa, b->rotate.y, wb);
-    rot.z = fn_80098058(a->rotate.z, wa, b->rotate.z, wb);
-    trans.x = fn_80098124(a->translate.x, wa, b->translate.x, wb);
-    trans.y = fn_80098124(a->translate.y, wa, b->translate.y, wb);
-    trans.z = fn_80098124(a->translate.z, wa, b->translate.z, wb);
+    scale.x = model_lerp2(a->scale.x, wa, b->scale.x, wb);
+    scale.y = model_lerp2(a->scale.y, wa, b->scale.y, wb);
+    scale.z = model_lerp2(a->scale.z, wa, b->scale.z, wb);
+    rot.x = model_blend_angle(a->rotate.x, wa, b->rotate.x, wb);
+    rot.y = model_blend_angle(a->rotate.y, wa, b->rotate.y, wb);
+    rot.z = model_blend_angle(a->rotate.z, wa, b->rotate.z, wb);
+    trans.x = model_lerp2(a->translate.x, wa, b->translate.x, wb);
+    trans.y = model_lerp2(a->translate.y, wa, b->translate.y, wb);
+    trans.z = model_lerp2(a->translate.z, wa, b->translate.z, wb);
     HSD_JObjSetScale(a, &scale);
     HSD_JObjSetRotation(a, (Quaternion*) &rot);
     HSD_JObjSetTranslate(a, &trans);
@@ -1942,13 +1942,13 @@ void fn_80097C80(HSD_JObj* a, HSD_JObj* b, f32 wa, f32 wb)
     a = a != NULL ? a->child : NULL;
     b = b != NULL ? b->child : NULL;
     while (a != NULL && b != NULL) {
-        fn_80097C80(a, b, wa, wb);
+        model_jobj_blend_tree(a, b, wa, wb);
         a = a != NULL ? a->next : NULL;
         b = b != NULL ? b->next : NULL;
     }
 }
 
-s32 fn_80097C08(ModelSlot* m, s32 set)
+s32 model_resolve_set(ModelSlot* m, s32 set)
 {
     if (set == 3 && fn_800A56B8(m->model_index, 1) == 0) {
         set = 1;
@@ -1960,7 +1960,7 @@ s32 fn_80097C08(ModelSlot* m, s32 set)
 }
 
 /* Ground blob shadow: a 32 step triangle fan in the XZ plane under the model's bounds, black in the middle, transparent at the rim. */
-s32 fn_800979D0(s32 slot)
+s32 model_blob_shadow(s32 slot)
 {
     struct {
         GfxPrim hdr;
@@ -1981,13 +1981,13 @@ s32 fn_800979D0(s32 slot)
     if (m == NULL) {
         return 0;
     }
-    if (fn_800970D0(slot) == 0) {
+    if (model_is_loaded(slot) == 0) {
         return 0;
     }
     if (!m->blob_shadow) {
         return 0;
     }
-    if (fn_800961AC(slot, bounds) != 0) {
+    if (model_get_bounds_recorded(slot, bounds) != 0) {
         ot = fn_800A1998();
         rx = (bounds[1].x - bounds[0].x) / 2.0f;
         rz = (bounds[1].z - bounds[0].z) / 2.0f;
@@ -2050,14 +2050,14 @@ void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, GXC
     if (m == NULL) {
         return NULL;
     }
-    if (fn_800970D0(slot) == 0) {
+    if (model_is_loaded(slot) == 0) {
         return NULL;
     }
     if (flag != 0) {
         blend = 4;
     }
     fn_800A1A78();
-    drawn = fn_8009927C(m, anim, xform, blend, &lbl_8018C13C, blend_b, color_b, mask, cb, cb2, 1, 0);
+    drawn = model_draw(m, anim, xform, blend, &g_model_gray, blend_b, color_b, mask, cb, cb2, 1, 0);
     gfx_set_2d_state();
     if (drawn != 0) {
         return tex_slot_get(3);
@@ -2072,10 +2072,10 @@ void* fn_8009786C(s32 index)
 
 void fn_8009784C(void)
 {
-    fn_80098C0C();
+    model_pass_end();
 }
 
-s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* mask, s32 flag)
+s32 model_spawn_afterimage(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* mask, s32 flag)
 {
     ModelAux* aux;
     ModelSlot* m;
@@ -2093,7 +2093,7 @@ s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* col
     if (m == NULL) {
         return 0;
     }
-    if (fn_8009700C(slot) == 0) {
+    if (model_is_visible(slot) == 0) {
         return 0;
     }
     if (m->category != 0) {
@@ -2110,7 +2110,7 @@ s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* col
         return 0;
     }
     for (i = 0; i < MODEL_AUX_COUNT; i++) {
-        aux = &g_model_aux[i];
+        aux = &g_model_afterimages[i];
         if (aux->slot >= 0) {
             continue;
         }
@@ -2153,7 +2153,7 @@ s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* col
     return 0;
 }
 
-void fn_80097338(s32 slot)
+void model_draw_afterimages(s32 slot)
 {
     ModelAux* aux;
     s32 drawn = 0;
@@ -2165,7 +2165,7 @@ void fn_80097338(s32 slot)
     u16 life;
     u16 rest;
 
-    aux = &g_model_aux[MODEL_AUX_COUNT - 1];
+    aux = &g_model_afterimages[MODEL_AUX_COUNT - 1];
     for (i = MODEL_AUX_COUNT - 1; i >= 0; i--, aux--) {
         cur = aux->slot;
         if (cur < 0) {
@@ -2181,7 +2181,7 @@ void fn_80097338(s32 slot)
         if (slot >= 0 && cur != slot) {
             continue;
         }
-        if (fn_80097118(cur, NULL, NULL, 0.0f) != 0) {
+        if (model_is_in_view(cur, NULL, NULL, 0.0f) != 0) {
             age = aux->age;
             life = aux->life;
             rest = life - age;
@@ -2194,9 +2194,9 @@ void fn_80097338(s32 slot)
                 mask = aux->mask;
             }
             if (aux->flag10) {
-                fn_80099958(aux->slot, &aux->anim, NULL, aux->blend, &color, -1, 0, mask, NULL, 0, 1, &aux->center);
+                model_draw_request(aux->slot, &aux->anim, NULL, aux->blend, &color, -1, 0, mask, NULL, 0, 1, &aux->center);
             } else if (g_model_slots[aux->slot] != NULL) {
-                fn_8009927C(g_model_slots[aux->slot], &aux->anim, &aux->xform, aux->blend, &color, -1, 0, mask, NULL, 0, 0,
+                model_draw(g_model_slots[aux->slot], &aux->anim, &aux->xform, aux->blend, &color, -1, 0, mask, NULL, 0, 0,
                             drawn);
                 drawn = 1;
             }
@@ -2206,12 +2206,12 @@ void fn_80097338(s32 slot)
         }
     }
     if (drawn != 0) {
-        fn_80098C28(1);
-        fn_80098C0C();
+        model_pass_clear_quad(1);
+        model_pass_end();
     }
 }
 
-s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
+s32 model_is_in_view(s32 slot, Vec* offset, Mtx view, f32 scale)
 {
     ModelSlot* m;
     Vec pos;
@@ -2228,7 +2228,7 @@ s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
     if (m == NULL) {
         return 0;
     }
-    if (fn_8009700C(slot) == 0) {
+    if (model_is_visible(slot) == 0) {
         return 0;
     }
     if (m->category != 0) {
@@ -2237,8 +2237,8 @@ s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
     if (!m->cull) {
         return 1;
     }
-    if (fn_80095CF8(slot, &pos) != 0) {
-        radius = fn_80095ED0(slot);
+    if (model_get_center(slot, &pos) != 0) {
+        radius = model_get_radius_bounds(slot);
         if (radius > 0.0f) {
             if (scale) {
                 radius /= (scale >= 0.0f) ? scale : -scale;
@@ -2264,7 +2264,7 @@ s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale)
     return 1;
 }
 
-s32 fn_800970D0(s32 slot)
+s32 model_is_loaded(s32 slot)
 {
     ModelSlot* m;
 
@@ -2278,7 +2278,7 @@ s32 fn_800970D0(s32 slot)
     return m->state >= 0;
 }
 
-s32 fn_80097080(s32 slot)
+s32 model_is_loading(s32 slot)
 {
     ModelSlot* m;
 
@@ -2292,7 +2292,7 @@ s32 fn_80097080(s32 slot)
     return m->loading != 0;
 }
 
-s32 fn_8009700C(s32 slot)
+s32 model_is_visible(s32 slot)
 {
     ModelSlot* m;
 
@@ -2460,7 +2460,7 @@ s32 fn_80096CCC(s32 slot, s32 on)
     return 1;
 }
 
-s32 fn_80096C5C(ModelAnim* anim)
+s32 model_anim_init(ModelAnim* anim)
 {
     if (anim == NULL) {
         return 0;
@@ -2483,10 +2483,10 @@ s32 fn_80096C5C(ModelAnim* anim)
 
 s32 fn_80096C38(s32 slot)
 {
-    return fn_80096BD8(slot, 0);
+    return model_get_set(slot, 0);
 }
 
-s32 fn_80096BD8(s32 slot, s32 channel)
+s32 model_get_set(s32 slot, s32 channel)
 {
     ModelSlot* m;
 
@@ -2503,7 +2503,7 @@ s32 fn_80096BD8(s32 slot, s32 channel)
     return m->anim.set[channel];
 }
 
-s32 fn_80096B38(s32 slot, s32 set)
+s32 model_set_default_set(s32 slot, s32 set)
 {
     ModelSlot* m;
 
@@ -2517,7 +2517,7 @@ s32 fn_80096B38(s32 slot, s32 set)
     if (m == NULL) {
         return 0;
     }
-    set = fn_80097C08(m, set);
+    set = model_resolve_set(m, set);
     if (m->anim_length[set] == 0) {
         return 0;
     }
@@ -2527,10 +2527,10 @@ s32 fn_80096B38(s32 slot, s32 set)
 
 s32 fn_80096B14(s32 slot, s32 set)
 {
-    return fn_8009699C(slot, set, 10);
+    return model_cross_fade(slot, set, 10);
 }
 
-s32 fn_8009699C(s32 slot, s32 set, s32 duration)
+s32 model_cross_fade(s32 slot, s32 set, s32 duration)
 {
     ModelSlot* m;
     ModelAnim* a;
@@ -2557,7 +2557,7 @@ s32 fn_8009699C(s32 slot, s32 set, s32 duration)
     back = &a->chan[1];
     set0 = &a->set[0];
     set1 = &a->set[1];
-    set = fn_80097C08(m, set);
+    set = model_resolve_set(m, set);
     length = m->anim_length[set];
     if (length != 0) {
         frames = length;
@@ -2584,10 +2584,10 @@ s32 fn_8009699C(s32 slot, s32 set, s32 duration)
 
 s32 fn_80096978(s32 slot)
 {
-    return fn_80096804(slot, 10);
+    return model_swap_anim(slot, 10);
 }
 
-s32 fn_80096804(s32 slot, s32 duration)
+s32 model_swap_anim(s32 slot, s32 duration)
 {
     ModelSlot* m;
     ModelAnim* a;
@@ -2629,7 +2629,7 @@ s32 fn_80096804(s32 slot, s32 duration)
     return 1;
 }
 
-s32 fn_800966B8(s32 slot, s32 set)
+s32 model_play_anim(s32 slot, s32 set)
 {
     ModelSlot* m;
     ModelAnim* a;
@@ -2654,7 +2654,7 @@ s32 fn_800966B8(s32 slot, s32 set)
     a = &m->anim;
     set0 = &a->set[0];
     set1 = &a->set[1];
-    set = fn_80097C08(m, set);
+    set = model_resolve_set(m, set);
     length = m->anim_length[set];
     if (length != 0) {
         frames = length;
@@ -2675,7 +2675,7 @@ s32 fn_800966B8(s32 slot, s32 set)
     return 1;
 }
 
-s32 fn_80096674(s32 slot)
+s32 model_get_dir(s32 slot)
 {
     ModelSlot* m;
 
@@ -2689,7 +2689,7 @@ s32 fn_80096674(s32 slot)
     return m->anim.dir;
 }
 
-s32 fn_80096630(s32 slot, s32 dir)
+s32 model_set_dir(s32 slot, s32 dir)
 {
     ModelSlot* m;
 
@@ -2706,10 +2706,10 @@ s32 fn_80096630(s32 slot, s32 dir)
 
 s32 fn_8009660C(s32 slot, f32 speed)
 {
-    return fn_80096578(slot, 0, speed);
+    return model_set_speed(slot, 0, speed);
 }
 
-s32 fn_80096578(s32 slot, s32 channel, f32 speed)
+s32 model_set_speed(s32 slot, s32 channel, f32 speed)
 {
     ModelSlot* m;
 
@@ -2733,7 +2733,7 @@ s32 fn_80096578(s32 slot, s32 channel, f32 speed)
     return 1;
 }
 
-s32 fn_800964E8(s32 slot, s32 set)
+s32 model_get_anim_length(s32 slot, s32 set)
 {
     ModelSlot* m;
 
@@ -2755,10 +2755,10 @@ s32 fn_800964E8(s32 slot, s32 set)
 
 f32 fn_800964C4(s32 slot)
 {
-    return fn_8009643C(slot, 0);
+    return model_get_frame(slot, 0);
 }
 
-f32 fn_8009643C(s32 slot, s32 channel)
+f32 model_get_frame(s32 slot, s32 channel)
 {
     ModelSlot* m;
 
@@ -2780,10 +2780,10 @@ f32 fn_8009643C(s32 slot, s32 channel)
 
 s32 fn_80096418(s32 slot, f32 frame)
 {
-    return fn_800962FC(slot, 0, frame);
+    return model_set_frame(slot, 0, frame);
 }
 
-s32 fn_800962FC(s32 slot, s32 channel, f32 frame)
+s32 model_set_frame(s32 slot, s32 channel, f32 frame)
 {
     ModelSlot* m;
     s32 set;
@@ -2825,7 +2825,7 @@ s32 fn_800962FC(s32 slot, s32 channel, f32 frame)
     return 1;
 }
 
-s32 fn_80096254(s32 slot, ModelXform* out)
+s32 model_get_xform(s32 slot, ModelXform* out)
 {
     ModelSlot* m;
 
@@ -2842,7 +2842,7 @@ s32 fn_80096254(s32 slot, ModelXform* out)
     return 1;
 }
 
-s32 fn_800961AC(s32 slot, Vec* out)
+s32 model_get_bounds_recorded(s32 slot, Vec* out)
 {
     ModelSlot* m;
 
@@ -2858,10 +2858,10 @@ s32 fn_800961AC(s32 slot, Vec* out)
         out[1] = m->bounds[1];
         return 1;
     }
-    return fn_80096068(slot, out);
+    return model_get_bounds(slot, out);
 }
 
-s32 fn_80096068(s32 slot, Vec* out)
+s32 model_get_bounds(s32 slot, Vec* out)
 {
     ModelSlot* m;
     Vec half;
@@ -2874,7 +2874,7 @@ s32 fn_80096068(s32 slot, Vec* out)
     if (m == NULL) {
         return 0;
     }
-    if (fn_80095CF8(slot, &center) != 0 && fn_800A5828(m->model_index, &half) != 0) {
+    if (model_get_center(slot, &center) != 0 && fn_800A5828(m->model_index, &half) != 0) {
         half.x *= 0.5f;
         half.y *= 0.5f;
         half.z *= 0.5f;
@@ -2892,7 +2892,7 @@ s32 fn_80096068(s32 slot, Vec* out)
     return 0;
 }
 
-f32 fn_80095ED0(s32 slot)
+f32 model_get_radius_bounds(s32 slot)
 {
     ModelSlot* m;
     f32 a, b, c, d, e, f;
@@ -2933,10 +2933,10 @@ f32 fn_80095ED0(s32 slot)
         }
         return radius;
     }
-    return fn_80095DCC(slot);
+    return model_get_radius(slot);
 }
 
-f32 fn_80095DCC(s32 slot)
+f32 model_get_radius(s32 slot)
 {
     ModelSlot* m;
     Vec size;
@@ -2991,7 +2991,7 @@ f32 model_dead_xform_default(HSD_JObj* jobj, ModelXform* x)
     return HSD_JObjGetTranslationX(jobj);
 }
 
-s32 fn_80095D6C(s32 slot, Vec* out)
+s32 model_get_pos(s32 slot, Vec* out)
 {
     ModelSlot* m;
 
@@ -3008,7 +3008,7 @@ s32 fn_80095D6C(s32 slot, Vec* out)
     return 1;
 }
 
-s32 fn_80095CF8(s32 slot, Vec* out)
+s32 model_get_center(s32 slot, Vec* out)
 {
     ModelSlot* m;
 
@@ -3028,7 +3028,7 @@ s32 fn_80095CF8(s32 slot, Vec* out)
     return 1;
 }
 
-s32 fn_80095C74(s32 slot, Vec* pos)
+s32 model_set_pos(s32 slot, Vec* pos)
 {
     ModelSlot* m;
 
@@ -3048,7 +3048,7 @@ s32 fn_80095C74(s32 slot, Vec* pos)
     return 1;
 }
 
-s32 fn_80095C14(s32 slot, Vec* out)
+s32 model_get_rot(s32 slot, Vec* out)
 {
     ModelSlot* m;
 
@@ -3065,7 +3065,7 @@ s32 fn_80095C14(s32 slot, Vec* out)
     return 1;
 }
 
-s32 fn_80095B90(s32 slot, Vec* rot)
+s32 model_set_rot(s32 slot, Vec* rot)
 {
     ModelSlot* m;
 
@@ -3085,7 +3085,7 @@ s32 fn_80095B90(s32 slot, Vec* rot)
     return 1;
 }
 
-s32 fn_80095B0C(s32 slot, Vec* v)
+s32 model_set_unk_c0(s32 slot, Vec* v)
 {
     ModelSlot* m;
 
@@ -3105,7 +3105,7 @@ s32 fn_80095B0C(s32 slot, Vec* v)
     return 1;
 }
 
-s32 fn_80095A88(s32 slot, Vec* scale)
+s32 model_set_scale(s32 slot, Vec* scale)
 {
     ModelSlot* m;
 
@@ -3125,7 +3125,7 @@ s32 fn_80095A88(s32 slot, Vec* scale)
     return 1;
 }
 
-s32 fn_80095A0C(s32 slot, s32 blend, GXColor* color)
+s32 model_set_color_a(s32 slot, s32 blend, GXColor* color)
 {
     ModelSlot* m;
 
@@ -3148,7 +3148,7 @@ s32 fn_80095A0C(s32 slot, s32 blend, GXColor* color)
     return 1;
 }
 
-s32 fn_800959CC(s32 slot)
+s32 model_get_alpha(s32 slot)
 {
     ModelSlot* m;
 
@@ -3162,7 +3162,7 @@ s32 fn_800959CC(s32 slot)
     return m->color_a.a;
 }
 
-s32 fn_80095988(s32 slot, u8 alpha)
+s32 model_set_alpha(s32 slot, u8 alpha)
 {
     ModelSlot* m;
 
@@ -3177,7 +3177,7 @@ s32 fn_80095988(s32 slot, u8 alpha)
     return 1;
 }
 
-s32 fn_8009590C(s32 slot, s32 blend, GXColor* color)
+s32 model_set_color_b(s32 slot, s32 blend, GXColor* color)
 {
     ModelSlot* m;
 
@@ -3217,7 +3217,7 @@ s32 fn_80095844(s32 slot, s32 index, s32 value)
     if (value < 0 || value >= 0x7FFF) {
         return 0;
     }
-    if (fn_800970D0(slot) == 0) {
+    if (model_is_loaded(slot) == 0) {
         return 0;
     }
     m->attach_joint[index] = value;
@@ -3238,7 +3238,7 @@ s32 fn_8009575C(s32 slot, s32 index, Vec* out)
     if (index < 0 || index >= 16) {
         return 0;
     }
-    if (fn_800970D0(slot) == 0) {
+    if (model_is_loaded(slot) == 0) {
         return 0;
     }
     if (!(m->attach_joint[index] & 0x8000)) {
@@ -3250,7 +3250,7 @@ s32 fn_8009575C(s32 slot, s32 index, Vec* out)
     return 1;
 }
 
-HSD_JObj* fn_80095694(s32 slot, s32 index)
+HSD_JObj* model_get_joint(s32 slot, s32 index)
 {
     ModelSlot* m;
     s32 counter = 0;
@@ -3265,17 +3265,17 @@ HSD_JObj* fn_80095694(s32 slot, s32 index)
     if (index < 0 || index >= m->joint_count) {
         return NULL;
     }
-    if (fn_800970D0(slot) == 0) {
+    if (model_is_loaded(slot) == 0) {
         return NULL;
     }
-    return fn_8009A39C(m->jobj != NULL ? m->jobj->child : NULL, index, &counter, NULL);
+    return model_find_joint(m->jobj != NULL ? m->jobj->child : NULL, index, &counter, NULL);
 }
 
-s32 fn_8009562C(s32 slot, s32 index, Vec* out)
+s32 model_get_joint_pos(s32 slot, s32 index, Vec* out)
 {
     HSD_JObj* jobj;
 
-    jobj = fn_80095694(slot, index);
+    jobj = model_get_joint(slot, index);
     if (jobj == NULL) {
         return 0;
     }
@@ -3287,7 +3287,7 @@ s32 fn_8009562C(s32 slot, s32 index, Vec* out)
     return 1;
 }
 
-s32 fn_80095584(s32 slot, u8* mask)
+s32 model_set_pobj_mask(s32 slot, u8* mask)
 {
     ModelSlot* m;
 
@@ -3319,7 +3319,7 @@ void fn_80095500(void* dst, void* src, u32 size)
     }
 }
 
-s32 fn_80095478(s32 slot, u8* out)
+s32 model_get_pobj_mask(s32 slot, u8* out)
 {
     ModelSlot* m;
 
@@ -3336,7 +3336,7 @@ s32 fn_80095478(s32 slot, u8* out)
     return m->has_mask != 0;
 }
 
-s32 fn_80095398(s32 slot, u8* mask, s32 set_flags)
+s32 model_set_cull_flags(s32 slot, u8* mask, s32 set_flags)
 {
     ModelSlot* m;
     void (*cb)(s32, HSD_PObj*) = fn_800952CC;
@@ -3349,13 +3349,13 @@ s32 fn_80095398(s32 slot, u8* mask, s32 set_flags)
     if (m == NULL) {
         return 0;
     }
-    if (fn_800970D0(slot) == 0) {
+    if (model_is_loaded(slot) == 0) {
         return 0;
     }
     if (set_flags != 0) {
         cb = fn_80095364;
     }
-    return fn_8009514C(m->jobj != NULL ? m->jobj->child : NULL, mask, &index, cb);
+    return model_for_each_pobj(m->jobj != NULL ? m->jobj->child : NULL, mask, &index, cb);
 }
 
 void fn_80095364(s32 index, HSD_PObj* pobj)
@@ -3402,7 +3402,7 @@ void fn_800952CC(s32 index, HSD_PObj* pobj)
 }
 
 /* Calls cb(index, pobj) for every pobj of the joint tree under jobj; mask (if given) selects pobjs by index. */
-s32 fn_8009514C(HSD_JObj* jobj, u8* mask, s32* index, void (*cb)(s32, HSD_PObj*))
+s32 model_for_each_pobj(HSD_JObj* jobj, u8* mask, s32* index, void (*cb)(s32, HSD_PObj*))
 {
     if (jobj == NULL) {
         return 0;
@@ -3432,12 +3432,12 @@ s32 fn_8009514C(HSD_JObj* jobj, u8* mask, s32* index, void (*cb)(s32, HSD_PObj*)
         return 0;
     }
     for (jobj = jobj != NULL ? jobj->child : NULL; jobj != NULL; jobj = jobj != NULL ? jobj->next : NULL) {
-        fn_8009514C(jobj, mask, index, cb);
+        model_for_each_pobj(jobj, mask, index, cb);
     }
     return 0;
 }
 
-HSD_CObj* fn_80095060(s32 slot, s32 set, f32 frame, f32 rate)
+HSD_CObj* model_start_cam_anim(s32 slot, s32 set, f32 frame, f32 rate)
 {
     ModelSlot* m;
 
@@ -3455,15 +3455,15 @@ HSD_CObj* fn_80095060(s32 slot, s32 set, f32 frame, f32 rate)
         return NULL;
     }
     if (m->cobj == NULL) {
-        m->cobj = fn_8009AF34(m->scene_data);
+        m->cobj = model_load_camera(m->scene_data);
     }
     if (set >= 0 && set < 9) {
-        fn_80098520(m->cobj, m->scene_data, set, frame, rate);
+        model_attach_cam_anim(m->cobj, m->scene_data, set, frame, rate);
     }
     return m->cobj;
 }
 
-HSD_CObj* fn_80094FF8(s32 slot)
+HSD_CObj* model_get_cobj(s32 slot)
 {
     ModelSlot* m;
 
@@ -3483,7 +3483,7 @@ HSD_CObj* fn_80094FF8(s32 slot)
     return m->cobj;
 }
 
-s32 fn_80094F68(s32 slot)
+s32 model_stop_cam_anim(s32 slot)
 {
     ModelSlot* m;
 
@@ -3506,21 +3506,21 @@ s32 fn_80094F68(s32 slot)
     return 1;
 }
 
-/* .bss objects are laid out in reverse order of definition: slots last, lbl_801BA9A8 first. */
+/* .bss objects are laid out in reverse order of definition: slots last, g_model_building first. */
 ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
-ModelAux g_model_aux[MODEL_AUX_COUNT];
-Vec lbl_801BA9B0[2];
-s32 lbl_801BA9AC;
-ModelSlot* lbl_801BA9A8;
+ModelAux g_model_afterimages[MODEL_AUX_COUNT];
+Vec g_model_bounds_box[2];
+s32 g_model_pass_active;
+ModelSlot* g_model_building;
 
-HSD_MObjInfo lbl_8018AEA0 = { { { fn_8009AE0C } } };
-HSD_MObjInfo lbl_8018AEF4 = { { { fn_8009AD58 } } };
+HSD_MObjInfo g_mobj0_info = { { { model_mobj0_init } } };
+HSD_MObjInfo g_mobj1_info = { { { model_mobj1_init } } };
 
-/* First slot index of each category (see fn_8009BE24). */
-u8 lbl_8018AF48[4] = { 0, 0x14, 0x28, 0 };
+/* First slot index of each category (see model_create). */
+u8 g_model_category_starts[4] = { 0, 0x14, 0x28, 0 };
 
-/* Pixel engine descriptors for materials without one, indexed by vertex colour | XLU << 1 | z always << 2 | no z update << 3 (fn_8009A7E8). */
-HSD_PEDesc lbl_8018AF4C[16] = {
+/* Pixel engine descriptors for materials without one, indexed by vertex colour | XLU << 1 | z always << 2 | no z update << 3 (model_joint_pe_defaults). */
+HSD_PEDesc g_pe_default_table[16] = {
     { 0x7F, 0x00, 0x00, 0xFF, 0x00, 0x04, 0x05, 0x0F, 0x03, 0x07, 0x00, 0x07 },
     { 0x7B, 0x00, 0x00, 0xFF, 0x00, 0x04, 0x05, 0x0F, 0x03, 0x07, 0x00, 0x07 },
     { 0x77, 0x00, 0x00, 0xFF, 0x01, 0x04, 0x05, 0x0F, 0x03, 0x04, 0x00, 0x04 },
@@ -3539,9 +3539,9 @@ HSD_PEDesc lbl_8018AF4C[16] = {
     { 0x53, 0x00, 0x00, 0xFF, 0x01, 0x04, 0x05, 0x0F, 0x07, 0x04, 0x00, 0x04 },
 };
 /*
- * Offsets of the 20 scenery models inside a scene archive (fn_8009B610): 21 words per scene, model i spans
+ * Offsets of the 20 scenery models inside a scene archive (model_scene_load_done): 21 words per scene, model i spans
  * [table[i], table[i + 1]). The first group belongs to Model/BATTLE%02d.MRG (20 arenas, pointer table
- * lbl_8018B69C), the second to Model/LOCAL%02d.MRG (30 stages, lbl_8018C0C4).
+ * g_arena_scene_offsets), the second to Model/LOCAL%02d.MRG (30 stages, g_stage_scene_offsets).
  */
 u32 lbl_8018B00C[21] = { 0x0, 0xC440, 0x17560, 0x71C40, 0x94C60, 0xB9300, 0xDEC40, 0xE7460, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0xEFA80, 0x1048A0 };
 u32 lbl_8018B060[21] = { 0x0, 0x2A4C0, 0xA2F80, 0xAB740, 0x10E200, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x116820, 0x12B640 };
@@ -3563,7 +3563,7 @@ u32 lbl_8018B54C[21] = { 0x0, 0xD8E0, 0xFEC0, 0x69F40, 0x8CF60, 0xB1600, 0xD6F40
 u32 lbl_8018B5A0[21] = { 0x0, 0x47040, 0x8DEA0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0x9D9C0, 0xB27E0 };
 u32 lbl_8018B5F4[21] = { 0x0, 0x47040, 0x8DEA0, 0x9D9C0, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xA8400, 0xBD220 };
 u32 lbl_8018B648[21] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
-u32* lbl_8018B69C[20] = {
+u32* g_arena_scene_offsets[20] = {
     lbl_8018B00C, lbl_8018B060, lbl_8018B0B4, lbl_8018B108,
     lbl_8018B15C, lbl_8018B1B0, lbl_8018B204, lbl_8018B258,
     lbl_8018B2AC, lbl_8018B300, lbl_8018B354, lbl_8018B3A8,
@@ -3600,7 +3600,7 @@ u32 lbl_8018BF74[21] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 
 u32 lbl_8018BFC8[21] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 u32 lbl_8018C01C[21] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 u32 lbl_8018C070[21] = { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
-u32* lbl_8018C0C4[30] = {
+u32* g_stage_scene_offsets[30] = {
     lbl_8018B6EC, lbl_8018B740, lbl_8018B794, lbl_8018B7E8,
     lbl_8018B83C, lbl_8018B890, lbl_8018B8E4, lbl_8018B938,
     lbl_8018B98C, lbl_8018B9E0, lbl_8018BA34, lbl_8018BA88,
@@ -3611,4 +3611,4 @@ u32* lbl_8018C0C4[30] = {
     lbl_8018C01C, lbl_8018C070,
 };
 
-GXColor lbl_8018C13C = { 0x80, 0x80, 0x80, 0x80 };
+GXColor g_model_gray = { 0x80, 0x80, 0x80, 0x80 };

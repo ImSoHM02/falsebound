@@ -34,13 +34,13 @@
  * its ModelSlot with fn_800AE52C and call the model.c function on it. They return 0 when the mask is empty. The
  * effect modules (effect/*_MODULE.MRG) import most of these.
  */
-s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag); /* fn_80097550: start an afterimage */
+s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag); /* model_spawn_afterimage: start an afterimage */
 s32 fn_800ACE40(s32 mask, s32 index, Vec* out);  /* fn_8009575C: world position of attachment point `index` */
 s32 fn_800ACEB0(s32 mask, s32 index, s32 value); /* fn_80095844: set the joint of attachment point `index` */
-s32 fn_800ACF20(s32 mask, Vec* rot);             /* fn_80095B90: set the model rotation (radians) */
-s32 fn_800ACF80(s32 mask, Vec* out);             /* fn_80095C14: get the model rotation */
-s32 fn_800ACFE0(s32 mask, Vec* out);             /* mean of fn_80095CF8 (bounds centre) over all monsters of mask; 0 if none had one */
-s32 fn_800AD120(s32 mask, Vec* out);             /* fn_80095CF8: bounds centre of the model */
+s32 fn_800ACF20(s32 mask, Vec* rot);             /* model_set_rot: set the model rotation (radians) */
+s32 fn_800ACF80(s32 mask, Vec* out);             /* model_get_rot: get the model rotation */
+s32 fn_800ACFE0(s32 mask, Vec* out);             /* mean of model_get_center (bounds centre) over all monsters of mask; 0 if none had one */
+s32 fn_800AD120(s32 mask, Vec* out);             /* model_get_center: bounds centre of the model */
 s32 fn_800AD180(s32 mask, Vec* out);             /* fn_800AD20C(monster, facing the way the battle camera looks, out) */
 
 /*
@@ -50,7 +50,7 @@ s32 fn_800AD180(s32 mask, Vec* out);             /* fn_800AD20C(monster, facing 
  */
 s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out); /* arena position of the monster plus half its model size rotated by rot (NULL = the model's own rotation); 0 on bad input */
 s32 fn_800AD378(s32 side, s32 mon, Vec* out);           /* the monster's place in the formation, 1 = ok */
-s32 fn_800AD684(s32 side, s32 mon);                     /* put the monster's model on its place in the formation (fn_80095C74) */
+s32 fn_800AD684(s32 side, s32 mon);                     /* put the monster's model on its place in the formation (model_set_pos) */
 
 /* Floating number popups (BattlePopup). */
 void fn_800AD6E4(BattlePopup* popup, Vec* pos); /* draw one popup (number or text) at the screen position of the world position pos */

@@ -627,7 +627,7 @@ static void fn_37_1DD8(Z171Ctl* ctl, s32 cmd, Z171Work* w)
             desc = desc_tpl;
             fn_800A46E4(3, 4, &col, &eye, &desc);
             light_begin(3);
-            fn_80096C5C(&anim);
+            model_anim_init(&anim);
             anim.set[0] = set;
             anim.chan[0].frame = frame;
             w->cap = (GameTexBuf*)fn_8009788C(w->slot[i], &anim, &xf, -1, NULL, NULL, NULL, NULL, 0);
@@ -2049,26 +2049,26 @@ static s32 fn_37_48(void* arg, s32 cmd)
     while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
         used[mon] = 1;
         ctl->a[i] = fn_800AE52C(side, mon);
-        id = fn_8009A29C(ctl->a[i]);
+        id = model_get_id(ctl->a[i]);
         if (id == 0x36A) {
             w->side = side;
             w->slot[0] = ctl->a[i];
             w->id[0] = id;
-            fn_80095D6C(w->slot[0], &w->home[0]);
+            model_get_pos(w->slot[0], &w->home[0]);
         } else if (id == 0x36B) {
             w->slot[1] = ctl->a[i];
             w->id[1] = id;
-            fn_80095D6C(w->slot[1], &w->home[1]);
+            model_get_pos(w->slot[1], &w->home[1]);
         }
         i++;
     }
     for (j = 0; j < 3; j++) {
         if (used[j] == 0) {
             ctl->a[j] = fn_800AE52C(side, j);
-            id = fn_8009A29C(ctl->a[j]);
+            id = model_get_id(ctl->a[j]);
             w->slot[2] = ctl->a[j];
             w->id[2] = id;
-            fn_80095D6C(w->slot[2], &w->home[2]);
+            model_get_pos(w->slot[2], &w->home[2]);
         }
     }
     j = 0;
@@ -2178,7 +2178,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 pos.y = 800.0f;
                 break;
             }
-            fn_80095C74(w->slot[i], &pos);
+            model_set_pos(w->slot[i], &pos);
             if (i < 2) {
                 fn_80096B14(w->slot[i], 3);
             }
@@ -2231,7 +2231,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0xEF && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
         for (i = 0; i < 3; i++) {
-            fn_80095C74(w->slot[i], &w->home[i]);
+            model_set_pos(w->slot[i], &w->home[i]);
         }
         cam_stop_model_cam();
     }

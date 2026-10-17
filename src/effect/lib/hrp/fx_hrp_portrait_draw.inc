@@ -47,7 +47,7 @@ static void fx_hrp_portrait_draw(void)
     mask = fn_800A8684();
     while (fn_800AE47C(&mask, &side, &mon) != 0) {
         slot = fn_800AE52C(side, mon);
-        id = fn_8009A29C(slot);
+        id = model_get_id(slot);
         hit = 0;
         if (id == ids[0][0]) {
             hit = 1;
@@ -95,7 +95,7 @@ static void fx_hrp_portrait_draw(void)
             desc = desc_tpl;
             fn_800A46E4(3, 4, &col, &eye, &desc);
             light_begin(3);
-            fn_80096C5C(&anim);
+            model_anim_init(&anim);
             anim.set[0] = set;
             anim.chan[0].frame = frame;
             if (fn_8009788C(slot, &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {

@@ -68,11 +68,11 @@ typedef struct Draw2DQuad {
 HSD_CObj* cam_get_cobj(int slot);
 void fn_80090918(void* ptr, u8 value, u32 size);
 int fn_80096DC8(int model);
-int fn_80095CF8(int model, Vec3* position);
-HSD_JObj* fn_80095694(int model, int index);
-int fn_800959CC(int model);
-f32 fn_80095ED0(int model);
-int fn_80097118(int model, Vec3* offset, MtxPtr view, f32 scale);
+int model_get_center(int model, Vec3* position);
+HSD_JObj* model_get_joint(int model, int index);
+int model_get_alpha(int model);
+f32 model_get_radius_bounds(int model);
+int model_is_in_view(int model, Vec3* offset, MtxPtr view, f32 scale);
 void gfx_begin_frame(int init);
 void gfx_end_frame(int release);
 int prim_set_blend_mode(Draw2DQuad* quad, int mode);
@@ -753,7 +753,7 @@ int fn_800A2C40(void)
     }
     for (q = 0; q < 40; q++) {
         flags[q] = 0;
-        if (fn_80096DC8(q) != 0 && fn_80095CF8(q, &pos[q]) != 0) {
+        if (fn_80096DC8(q) != 0 && model_get_center(q, &pos[q]) != 0) {
             j++;
             flags[q] |= 1;
         }
@@ -802,7 +802,7 @@ int fn_800A2C40(void)
                     continue;
                 }
             }
-            if (fn_80097118(q, NULL, camera_mtx, 1.0f) == 0 && fn_80097118(q, &shadow_vec, camera_mtx, dir.y) == 0) {
+            if (model_is_in_view(q, NULL, camera_mtx, 1.0f) == 0 && model_is_in_view(q, &shadow_vec, camera_mtx, dir.y) == 0) {
                 continue;
             }
             n++;
@@ -831,11 +831,11 @@ int fn_800A2C40(void)
             if (!(flags[q] & 2)) {
                 continue;
             }
-            jobj = fn_80095694(q, 0);
-            if (jobj == NULL || fn_800959CC(q) <= 0) {
+            jobj = model_get_joint(q, 0);
+            if (jobj == NULL || model_get_alpha(q) <= 0) {
                 continue;
             }
-            r = fn_80095ED0(q);
+            r = model_get_radius_bounds(q);
             if (r > 0.0f) {
                 if (!j) {
                     r *= 1.2f;

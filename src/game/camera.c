@@ -9,9 +9,9 @@
 void fn_800A2A90(Vec* dir, Mtx out);
 void fn_800A2ACC(Vec* dir, Vec* out);
 s32 fn_8009D914(void);
-HSD_CObj* fn_80094FF8(s32 model);
-s32 fn_80094F68(s32 model);
-HSD_CObj* fn_80095060(s32 model, s32 anim_set, f32 start, f32 rate);
+HSD_CObj* model_get_cobj(s32 model);
+s32 model_stop_cam_anim(s32 model);
+HSD_CObj* model_start_cam_anim(s32 model, s32 anim_set, f32 start, f32 rate);
 void fn_800A27F8(Mtx out, Vec* scale, Vec* rot, Vec* rot2);
 s32 light_end(s32 light);
 s32 light_begin(s32 light);
@@ -221,7 +221,7 @@ int cam_stop_model_cam(void)
     if (g_cur_model_cam < 0) {
         return 0;
     }
-    fn_80094F68(g_cur_model_cam);
+    model_stop_cam_anim(g_cur_model_cam);
     g_cur_model_cam = -1;
     return 1;
 }
@@ -259,7 +259,7 @@ int cam_update_model_cam(void)
     if (g_cur_model_cam < 0) {
         return 0;
     }
-    cobj = fn_80094FF8(g_cur_model_cam);
+    cobj = model_get_cobj(g_cur_model_cam);
     if (cobj != NULL) {
         aobj = cobj->aobj;
         if (aobj == NULL && cobj->eyepos != NULL) {
@@ -278,7 +278,7 @@ int cam_update_model_cam(void)
             HSD_ForeachAnim(cobj, COBJ_TYPE, 0xFFFF, HSD_AObjSetRate, 1, rate);
             HSD_CObjAnim(cobj);
         }
-        if (HSD_CObjMtxIsDirty(cobj) && fn_80096254(g_cur_model_cam, (ModelXform*) &xform)) {
+        if (HSD_CObjMtxIsDirty(cobj) && model_get_xform(g_cur_model_cam, (ModelXform*) &xform)) {
             fn_800A27F8(model_mtx, &xform.scale, &xform.rot, NULL);
             HSD_CObjGetEyePosition(cobj, &eye);
             HSD_CObjGetInterest(cobj, &interest);
@@ -302,7 +302,7 @@ int cam_start_model_cam(s32 model, s32 anim_set, f32 start, f32 rate)
     if (g_cur_model_cam >= 0) {
         cam_stop_model_cam();
     }
-    if (fn_80095060(model, anim_set, start, rate) == NULL) {
+    if (model_start_cam_anim(model, anim_set, start, rate) == NULL) {
         return 0;
     }
     g_cur_model_cam = model;
@@ -683,7 +683,7 @@ HSD_CObj* cam_get_cobj(s32 slot)
             return HSD_CObjGetCurrent();
         }
         if (g_cur_model_cam >= 0) {
-            return fn_80094FF8(g_cur_model_cam);
+            return model_get_cobj(g_cur_model_cam);
         }
         slot = g_cur_cam_slot;
     }

@@ -194,7 +194,7 @@ void fn_800CA068(int arg)
         }
         fn_800AE578(0);
         for (i = 0; i < 3; i++) {
-            fn_8009BC54(fn_800AE52C(0, i), 0x270F);
+            model_empty(fn_800AE52C(0, i), 0x270F);
         }
         fn_800C9DB0();
         fn_800C9B08();
@@ -1403,8 +1403,8 @@ void fn_800C770C(int formation, int slot)
     scale = fn_800A571C(f->monster[slot]);
     model = fn_800A5580(f->monster[slot]);
     mslot = fn_800AE52C(0, slot);
-    if (model != fn_8009A29C(mslot)) {
-        fn_8009B414(mslot, model);
+    if (model != model_get_id(mslot)) {
+        model_load(mslot, model);
     }
     if (scale > 0.0f) {
         f32 s = 20.0f / scale;
@@ -1416,9 +1416,9 @@ void fn_800C770C(int formation, int slot)
         v.z = s;
         v.y = s;
         v.x = s;
-        fn_80095A88(mslot, &v);
+        model_set_scale(mslot, &v);
     }
-    fn_80095C74(mslot, (Vec*) &lbl_8017AA14[slot]);
+    model_set_pos(mslot, (Vec*) &lbl_8017AA14[slot]);
 }
 
 void fn_800C76D0(void)
@@ -1715,12 +1715,12 @@ void fn_800C6D3C(void)
             int slot = fn_800AE52C(0, i);
 
             fn_800C6A14(i, lbl_8017AA38[m->sel] == i ? (u32) m->unk1453 / 2 + 0x40 : 0x80);
-            fn_8009590C(slot, 4, NULL);
+            model_set_color_b(slot, 4, NULL);
         }
         col.r = col.r * m->unk1453 / 128;
         col.g = col.g * m->unk1453 / 128;
         col.b = col.b * m->unk1453 / 128;
-        fn_8009590C(fn_800AE52C(0, lbl_8017AA38[m->sel]), 1, &col);
+        model_set_color_b(fn_800AE52C(0, lbl_8017AA38[m->sel]), 1, &col);
     }
 }
 
@@ -1802,7 +1802,7 @@ void fn_800C6714(void)
 
         if (m->mode[0] >= 3 && m->mode[0] < 8) {
             for (i = 0; i < 3; i++) {
-                if (fn_80097080(fn_800AE52C(0, i)) != 0) {
+                if (model_is_loading(fn_800AE52C(0, i)) != 0) {
                     ok = 0;
                     break;
                 }

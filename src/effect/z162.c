@@ -149,7 +149,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         w->shake.factor = 0.7f;
         break;
     case 0x8C:
-        fn_800966B8(0x16, 2);
+        model_play_anim(0x16, 2);
         break;
     case 0xAA:
         return 5;

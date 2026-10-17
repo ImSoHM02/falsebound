@@ -252,16 +252,16 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         fn_80096F14(slot, 1);
         fn_80096D20(slot, 0);
         fn_80096CCC(slot, 0);
-        fn_80095584(slot, NULL);
-        fn_80095C74(slot, NULL);
-        fn_80095B90(slot, NULL);
-        fn_80095B0C(slot, NULL);
-        fn_80095A88(slot, NULL);
-        fn_80095A0C(slot, 0, NULL);
-        fn_8009590C(slot, 4, NULL);
-        fn_80096B38(slot, 0);
-        fn_800966B8(slot, 0);
-        fn_80096630(slot, 1);
+        model_set_pobj_mask(slot, NULL);
+        model_set_pos(slot, NULL);
+        model_set_rot(slot, NULL);
+        model_set_unk_c0(slot, NULL);
+        model_set_scale(slot, NULL);
+        model_set_color_a(slot, 0, NULL);
+        model_set_color_b(slot, 4, NULL);
+        model_set_default_set(slot, 0);
+        model_play_anim(slot, 0);
+        model_set_dir(slot, 1);
         fn_8009660C(slot, -1.0f);
         if (slot >= 0x14) {
             if (lbl_8018AD90.mode != 0) {
@@ -270,17 +270,17 @@ u8* fn_800D2FA0(u8* pc, int* wait)
                 }
                 start = lbl_8018CD94[id];
                 size = lbl_8018CD94[id + 1] - start;
-                fn_8009BC54(slot, 0x270F);
+                model_empty(slot, 0x270F);
                 g->arena -= size;
                 if (g->arena < (uintptr_t) game_arena_base + 0xB68000) {
                     return NULL;
                 }
-                fn_8009B2C8(slot, "Model/SCENE.MRG", (void*) g->arena, size, start);
+                model_request_load(slot, "Model/SCENE.MRG", (void*) g->arena, size, start);
             } else {
-                fn_8009B414(slot, evt_model_ids[id]);
+                model_load(slot, evt_model_ids[id]);
             }
         } else {
-            fn_8009B414(slot, id);
+            model_load(slot, id);
         }
         break;
     }
@@ -330,7 +330,7 @@ u8* fn_800D2FA0(u8* pc, int* wait)
                 return NULL;
             }
             for (i = 0; i < 0x14; i++) {
-                fn_8009BC54(i + 0x14, 0x270F);
+                model_empty(i + 0x14, 0x270F);
             }
             start = lbl_8018CDF8[n];
             size = lbl_8018CDF8[n + 1] - start;
@@ -356,9 +356,9 @@ u8* fn_800D2FA0(u8* pc, int* wait)
 
         if (scene == 6) {
             fn_8009CB8C(v | 0x8000);
-            fn_80096B38(0x27, 0);
-            fn_800966B8(0x27, 0);
-            fn_80096630(0x27, 1);
+            model_set_default_set(0x27, 0);
+            model_play_anim(0x27, 0);
+            model_set_dir(0x27, 1);
         }
         break;
     }
@@ -377,7 +377,7 @@ u8* fn_800D2F30(u8* pc, int* wait)
             fn_8008FD14(a - 1, b);
         }
     } else {
-        fn_8009BC54(b, 0x270F);
+        model_empty(b, 0x270F);
     }
     return pc + 2;
 }
@@ -496,10 +496,10 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     case 6: {
         int slot = arg;
-        int a = fn_80096BD8(slot, 0);
-        int b = fn_80096BD8(slot, 2);
+        int a = model_get_set(slot, 0);
+        int b = model_get_set(slot, 2);
         int frame = (int) fn_800964C4(slot);
-        int last = fn_800964E8(slot, -1) - 1;
+        int last = model_get_anim_length(slot, -1) - 1;
 
         if (b >= 0 && b != a) {
             *wait = 2;
@@ -574,22 +574,22 @@ u8* fn_800D2960(u8* pc, int* wait)
     u8 set = pc[3];
 
     *wait = 0;
-    fn_80096630(slot, dir);
+    model_set_dir(slot, dir);
     switch (mode) {
     case 4:
         break;
     case 0:
-        fn_80096B38(slot, set);
-        fn_800966B8(slot, set);
+        model_set_default_set(slot, set);
+        model_play_anim(slot, set);
         break;
     case 1:
-        fn_80096B38(slot, set);
+        model_set_default_set(slot, set);
         break;
     case 2:
         fn_80096B14(slot, set);
         break;
     case 3:
-        fn_800966B8(slot, set);
+        model_play_anim(slot, set);
         break;
     }
     return pc + 4;
@@ -606,21 +606,21 @@ u8* fn_800D286C(u8* pc, int* wait)
     if (bit >= 0xFF) {
         if (on != 0) {
             fn_80090918(mask, 0xFF, 0x20); /* x64-safe: pointer-free */
-            fn_80095584(slot, mask);
+            model_set_pobj_mask(slot, mask);
         } else {
-            fn_80095584(slot, NULL);
+            model_set_pobj_mask(slot, NULL);
         }
     } else {
         int idx = bit / 8;
         int sh = bit % 8;
 
-        fn_80095478(slot, mask);
+        model_get_pobj_mask(slot, mask);
         if (on != 0) {
             mask[idx] |= 1 << sh;
         } else {
             mask[idx] &= ~(1 << sh);
         }
-        fn_80095584(slot, mask);
+        model_set_pobj_mask(slot, mask);
     }
     return pc + 3;
 }
@@ -936,7 +936,7 @@ int fn_800D1CEC(void)
     }
     for (i = 0; i < EVT_MODEL_COUNT; i++) {
         if (g->anim[i] < 0x28) {
-            fn_80099DB4(g->anim[i]);
+            model_update(g->anim[i]);
         }
     }
     for (i = 0; i < EVT_SCREEN_COUNT; i++, s++) {

@@ -89,7 +89,7 @@ typedef struct BarPrim {
 #define EFFECT_ABS(x) ((x) >= 0 ? (x) : -(x))
 
 typedef struct BattleStatusTint {
-    u8 blend;  /* blend mode of fn_8009590C */
+    u8 blend;  /* blend mode of model_set_color_b */
     u8 rgb[3]; /* colour, scaled by BattleState.hud_dim / 128 */
     u8 pad;
 } BattleStatusTint; /* size 5 */
@@ -490,28 +490,28 @@ void fn_800C159C(s32 arena_id, s32 story)
                     mask[k / 8] |= 1 << (k % 8);
                 }
             }
-            fn_80095584(slot, mask);
+            model_set_pobj_mask(slot, mask);
         } else {
-            fn_80095584(slot, NULL);
+            model_set_pobj_mask(slot, NULL);
         }
-        if (id != fn_8009A29C(slot)) {
+        if (id != model_get_id(slot)) {
             if (lbl_8018AD90.mode != 0) {
                 pending = 1;
             } else {
-                fn_8009B414(slot, id);
+                model_load(slot, id);
             }
         }
         pos.x = p->pos[0];
         pos.y = p->pos[1];
         pos.z = p->pos[2];
-        fn_80095C74(slot, &pos);
+        model_set_pos(slot, &pos);
         rot.x = 3.14159274f * (f32) p->rot_deg[0] / 180.0f;
         rot.y = 3.14159274f * (f32) p->rot_deg[1] / 180.0f;
         rot.z = 3.14159274f * (f32) p->rot_deg[2] / 180.0f;
-        fn_80095B90(slot, &rot);
+        model_set_rot(slot, &rot);
     }
     if (pending != 0) {
-        fn_8009B7FC(0, arena_id, 0);
+        model_load_scene(0, arena_id, 0);
     }
     for (i = 0; i < 20; i++) {
         fn_80096D20(i, has_a);
@@ -520,12 +520,12 @@ void fn_800C159C(s32 arena_id, s32 story)
     if (arena_id == 0xE || arena_id == 0x11 || arena_id == 0x12) {
         tp = tint[arena_id == 0x12][story];
         for (i = 0; i < 2; i++, tp++) {
-            fn_8009590C(i + 0x14, tp->blend, (GXColor*) tp->rgb);
+            model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
         }
     }
     c = t;
-    fn_8009590C(0x27, 1, &c);
-    fn_80095C74(0x27, &far);
+    model_set_color_b(0x27, 1, &c);
+    model_set_pos(0x27, &far);
     fn_80096FB8(0x27, 0);
 }
 
@@ -547,16 +547,16 @@ void fn_800C13C4(s32 flags)
             ms = fn_800AE52C(side, mon);
             if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
                 id = fn_800A5580(bm->slot->id);
-                frames = fn_800964E8(ms, -1);
+                frames = model_get_anim_length(ms, -1);
                 fn_80096FB8(ms, 1);
                 fn_80096F14(ms, 1);
-                if (id != fn_8009A29C(ms)) {
-                    fn_8009B414(ms, id);
+                if (id != model_get_id(ms)) {
+                    model_load(ms, id);
                 }
-                fn_80095B90(ms, side == 0 ? &rot : NULL);
+                model_set_rot(ms, side == 0 ? &rot : NULL);
                 fn_80096418(ms, (f32) (s32) ((f32) frames * ((f32) HSD_Rand() / 65536.0f)));
             } else {
-                fn_8009BC54(ms, 0x270F);
+                model_empty(ms, 0x270F);
             }
         }
     }
@@ -733,8 +733,8 @@ void fn_800C0DE8(s32 flags)
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL) {
                     ms = fn_800AE52C(side, mon);
-                    if (fn_8009A29C(ms) != fn_800A5580(bm->slot->id) || fn_800970D0(ms) == 0 || fn_800B799C(side, mon) == 0) {
-                        fn_80095988(ms, 0);
+                    if (model_get_id(ms) != fn_800A5580(bm->slot->id) || model_is_loaded(ms) == 0 || fn_800B799C(side, mon) == 0) {
+                        model_set_alpha(ms, 0);
                     }
                 }
             }
@@ -1113,9 +1113,9 @@ void fn_800BF650(void)
         }
         if (fn_800AE47C(&sel, &side, &mon) != 0) {
             ms = fn_800AE52C(side, mon);
-            if (fn_80095CF8(ms, &pos) != 0 && fn_800961AC(ms, bb) != 0) {
+            if (model_get_center(ms, &pos) != 0 && model_get_bounds_recorded(ms, bb) != 0) {
                 pos.y = 5.0f + bb[1].y;
-                fn_80095C74(0x27, &pos);
+                model_set_pos(0x27, &pos);
             } else {
                 fn_80096FB8(0x27, 0);
             }
@@ -1223,7 +1223,7 @@ void fn_800BF650(void)
             for (j = 0; j < 3; j++) {
                 if (fn_800B799C(i, j) != 0) {
                     ms = fn_800AE52C(i, j);
-                    dbg = fn_800959CC(ms);
+                    dbg = model_get_alpha(ms);
                     if (fn_800CA814(i * 3 + j + 1) == 0 || dbg < 0x80) {
                         return;
                     }
@@ -1331,7 +1331,7 @@ void fn_800BF650(void)
                     fn_800BA328(0, 0x1F4);
                 }
             }
-            fn_80096B38(0x27, 1);
+            model_set_default_set(0x27, 1);
             fn_80096B14(0x27, 1);
         } else if (res == 2) {
             fn_800BA658(0, 5);
@@ -1344,7 +1344,7 @@ void fn_800BF650(void)
                 fn_800C0F48(0, 0, 5);
                 delay = 0x1E;
             }
-            fn_80096B38(0x27, 2);
+            model_set_default_set(0x27, 2);
             fn_80096B14(0x27, 2);
         }
         if (bonus > 0) {
@@ -3772,7 +3772,7 @@ void fn_800BA328(s32 side, s32 v)
     u32 room;
 
     if (fn_8009C110(-1) == 2) {
-        idx = fn_8009A25C(fn_800AE52C(side, 0));
+        idx = model_get_index(fn_800AE52C(side, 0));
         if (idx >= 0xA1 && idx <= 0xA3) {
             return;
         }
@@ -4181,7 +4181,7 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     min_y = eye->y;
     while (fn_800AE47C(&mask_a, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
-            if (fn_80096068(fn_800AE52C(tside, tmon), bounds1) != 0) {
+            if (model_get_bounds(fn_800AE52C(tside, tmon), bounds1) != 0) {
                 if (box[0].x > bounds1[0].x) {
                     box[0].x = bounds1[0].x;
                 }
@@ -4266,8 +4266,8 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     while (fn_800AE47C(&mask_b, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
             i = fn_800AE52C(tside, tmon);
-            id = fn_8009A25C(i);
-            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && fn_80096068(i, bounds2) != 0) {
+            id = model_get_index(i);
+            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_bounds(i, bounds2) != 0) {
                 rect[0].x = bounds2[0].x;
                 rect[0].y = bounds2[0].z;
                 rect[1].x = bounds2[1].x;
@@ -4362,9 +4362,9 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
     while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
             i = fn_800AE52C(tside, tmon);
-            id = fn_8009A25C(i);
-            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && fn_80095CF8(i, &center) != 0) {
-                r = fn_80095ED0(i);
+            id = model_get_index(i);
+            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(i, &center) != 0) {
+                r = model_get_radius_bounds(i);
                 r = r - fn_800A2080(&plane, &center);
                 if (maxd < r) {
                     maxd = r;
@@ -5178,7 +5178,7 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     }
     busy = 0;
     slot = fn_800AE52C(side, mon);
-    if (fn_800970D0(slot) != 0) {
+    if (model_is_loaded(slot) != 0) {
         busy = fn_80096C38(slot);
     }
     if (busy == 0) {
@@ -5496,7 +5496,7 @@ s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
     }
     busy = 0;
     slot = fn_800AE52C(side, mon);
-    if (fn_800970D0(slot) != 0) {
+    if (model_is_loaded(slot) != 0) {
         busy = fn_80096C38(slot);
     }
     if (busy == 0) {
@@ -5645,7 +5645,7 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
     }
     busy = 0;
     slot = fn_800AE52C(side, mon);
-    if (fn_800970D0(slot) != 0) {
+    if (model_is_loaded(slot) != 0) {
         busy = fn_80096C38(slot);
     }
     if (busy == 0) {
@@ -6526,7 +6526,7 @@ void fn_800B40A8(s32 side, s32 mon)
         }
         fn_800C0B00(&b->side[side2].monster[mon2], NULL);
         a = (mon2 == mon) ? 0x80 : 0;
-        fn_80095988(fn_800AE52C(side2, mon2), (u8) a);
+        model_set_alpha(fn_800AE52C(side2, mon2), (u8) a);
     }
     if (n != 0) {
         sum = sum / (u32) n;
@@ -6577,7 +6577,7 @@ void fn_800B3DB8(s32 side, s32 mon)
         }
         fn_800C0B00(&b->side[side2].monster[mon2], NULL);
         a = (mon2 == mon) ? 0x80 : 0;
-        fn_80095988(fn_800AE52C(side2, mon2), (u8) a);
+        model_set_alpha(fn_800AE52C(side2, mon2), (u8) a);
     }
     if (n != 0) {
         b->arena = (side == 0) ? 0x11 : 0xE;
@@ -6620,8 +6620,8 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode)
 
     model = fn_800AE52C(side, mon);
     state = fn_80096C38(model);
-    set = fn_80096BD8(model, 1);
-    dir = fn_80096674(model);
+    set = model_get_set(model, 1);
+    dir = model_get_dir(model);
     frame = fn_800964C4(model);
     if ((u32) (mode - 1) <= 1 || mode == 3) {
         if (state == 2) {
@@ -6644,7 +6644,7 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode)
             if (set >= 0) {
                 fn_80096B14(model, 2);
             } else {
-                fn_800966B8(model, 2);
+                model_play_anim(model, 2);
             }
         }
     } else if (mode == 4 && state == 2) {
@@ -6652,7 +6652,7 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode)
         if (set >= 0) {
             fn_80096978(model);
         } else {
-            fn_8009699C(model, 0, 0x10);
+            model_cross_fade(model, 0, 0x10);
         }
         fn_8009660C(model, 0.5f);
     }
@@ -6666,7 +6666,7 @@ void fn_800B3AB0(s32 side, s32 mon, f32 t)
     s32 id;
 
     model = fn_800AE52C(side, mon);
-    id = fn_8009A25C(model);
+    id = model_get_index(model);
     {
         Vec dir;
         Vec rot;
@@ -6682,7 +6682,7 @@ void fn_800B3AB0(s32 side, s32 mon, f32 t)
                 dir.y = b->look_dir.y * s + dir.y * (1.0f - s);
                 dir.z = b->look_dir.z * s + dir.z * (1.0f - s);
                 fn_800A2ACC(&dir, &rot);
-                fn_80095B90(model, &rot);
+                model_set_rot(model, &rot);
             }
         }
     }
@@ -6698,7 +6698,7 @@ void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
     s32 i;
 
     model = fn_800AE52C(side_a, mon_a);
-    if (fn_800970D0(model) != 0 && fn_80096C38(model) == 1 && def->anim_win[0][0] < def->anim_win[0][1]
+    if (model_is_loaded(model) != 0 && fn_80096C38(model) == 1 && def->anim_win[0][0] < def->anim_win[0][1]
         && def->anim_win[1][0] < def->anim_win[1][1]) {
         frame = (s32) fn_800964C4(model);
         for (i = 0; i < 2; i++) {
@@ -6737,7 +6737,7 @@ void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
         pos.x += v.x * t;
         pos.y += v.y * t;
         pos.z += v.z * t;
-        fn_80095C74(fn_800AE52C(side_a, mon_a), &pos);
+        model_set_pos(fn_800AE52C(side_a, mon_a), &pos);
     }
 }
 
@@ -6780,7 +6780,7 @@ void fn_800B36EC(void)
 s32 fn_800B3494(s32 side, s32 mon, s32 fade)
 {
     /* Tint of the model while a status effect is active, indexed by BattleMonster status (8 entries of 5 bytes): the blend
-       mode of fn_8009590C and an RGB colour scaled by BattleState.hud_dim / 128. A function-local static (its place in .rodata is
+       mode of model_set_color_b and an RGB colour scaled by BattleState.hud_dim / 128. A function-local static (its place in .rodata is
        the parse position of this function). */
     static const BattleStatusTint battle_status_tint[8] = {
         { 0x01, { 0x80, 0x80, 0x80 }, 0x00 },
@@ -6807,7 +6807,7 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
     u8 sb;
 
     model = fn_800AE52C(side, mon);
-    alpha = fn_800959CC(model);
+    alpha = model_get_alpha(model);
     v = 0;
     if (alpha > 0 && alpha < 0x80) {
         v = 1;
@@ -6818,21 +6818,21 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
         fade = 0;
     }
     if (fn_800B799C(side, mon) != 0) {
-        if (fade != 0 && fn_8009700C(model) != 0) {
+        if (fade != 0 && model_is_visible(model) != 0) {
             if (alpha < 0x80) {
-                fn_80095988(model, (u8) EFFECT_MIN(alpha + 8, 0x80));
+                model_set_alpha(model, (u8) EFFECT_MIN(alpha + 8, 0x80));
                 ret = 1;
             }
-            fn_80096630(model, 1);
+            model_set_dir(model, 1);
         }
     } else {
-        if (fade != 0 && fn_8009700C(model) != 0) {
+        if (fade != 0 && model_is_visible(model) != 0) {
             if (alpha > 0) {
                 a = alpha - 8;
-                fn_80095988(model, (u8) (a & ((-a & ~a) >> 31)));
+                model_set_alpha(model, (u8) (a & ((-a & ~a) >> 31)));
                 ret = 1;
             } else {
-                fn_80096630(model, 0);
+                model_set_dir(model, 0);
             }
         }
         return ret;
@@ -6863,9 +6863,9 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
         c.r = (rgb[0] * b->hud_dim) / 128;
         c.g = (rgb[1] * b->hud_dim) / 128;
         c.b = (rgb[2] * b->hud_dim) / 128;
-        fn_8009590C(model, t->blend, &c);
+        model_set_color_b(model, t->blend, &c);
     } else {
-        fn_8009590C(model, 4, NULL);
+        model_set_color_b(model, 4, NULL);
     }
     return ret;
 }
@@ -6899,7 +6899,7 @@ void fn_800B3080(void)
             view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
             mask = b->unk3F4;
             while (fn_800AE47C(&mask, &side, &mon) != 0) {
-                if (fn_80095CF8(fn_800AE52C(side, mon), &pos) != 0 && fn_800A2768(&pos, view, &pos, NULL) != 0) {
+                if (model_get_center(fn_800AE52C(side, mon), &pos) != 0 && fn_800A2768(&pos, view, &pos, NULL) != 0) {
                     fn_800B2ACC(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
 #ifdef TARGET_PC
                     /* the mouse clicks a target marker (port/src/port_mouse_ui.c) */
@@ -8474,7 +8474,7 @@ void fn_800ADE38(void)
     view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
     n = 0;
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
-        if (p->kind != BATTLE_POPUP_FREE && fn_80095CF8(p->model_slot, &pos) != 0
+        if (p->kind != BATTLE_POPUP_FREE && model_get_center(p->model_slot, &pos) != 0
             && fn_800A2768(&pos, view, &e[n].view, NULL) != 0) {
             *(s32*) ((u8*) e + n * 16) = i;
             n++;
@@ -8683,7 +8683,7 @@ s32 fn_800AD684(s32 side, s32 mon)
     Vec pos;
 
     if (fn_800AD378(side, mon, &pos) != 0) {
-        return fn_80095C74(fn_800AE52C(side, mon), &pos);
+        return model_set_pos(fn_800AE52C(side, mon), &pos);
     }
     return 0;
 }
@@ -8704,9 +8704,9 @@ s32 fn_800AD378(s32 side, s32 mon, Vec* out)
     if (mon < 0 || mon >= BATTLE_MONSTERS) {
         return 0;
     }
-    id0 = fn_8009A25C(fn_800AE52C(side, 0));
-    id1 = fn_8009A25C(fn_800AE52C(side, 1));
-    id2 = fn_8009A25C(fn_800AE52C(side, 2));
+    id0 = model_get_index(fn_800AE52C(side, 0));
+    id1 = model_get_index(fn_800AE52C(side, 1));
+    id2 = model_get_index(fn_800AE52C(side, 2));
     d0 = fn_800A58D4(id0);
     d1 = fn_800A58D4(id1);
     d2 = fn_800A58D4(id2);
@@ -8775,12 +8775,12 @@ s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out)
         return 0;
     }
     if (rot == NULL) {
-        if (fn_80095C14(slot, &rot_local) == 0) {
+        if (model_get_rot(slot, &rot_local) == 0) {
             return 0;
         }
         rot = &rot_local;
     }
-    if (fn_800A5828(fn_8009A25C(slot), (f32*) &off) == 0) {
+    if (fn_800A5828(model_get_index(slot), (f32*) &off) == 0) {
         return 0;
     }
     off.x = 0.0f;
@@ -8825,7 +8825,7 @@ s32 fn_800AD120(s32 mask, Vec* out)
     s32 mon;
 
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095CF8(fn_800AE52C(side, mon), out);
+        return model_get_center(fn_800AE52C(side, mon), out);
     }
     return 0;
 }
@@ -8843,7 +8843,7 @@ s32 fn_800ACFE0(s32 mask, Vec* out)
     }
     out->x = out->y = out->z = 0.0f;
     while (fn_800AE47C(&mask, &side, &mon) != 0) {
-        if (fn_80095CF8(fn_800AE52C(side, mon), &v) != 0) {
+        if (model_get_center(fn_800AE52C(side, mon), &v) != 0) {
             n++;
             out->x += v.x;
             out->y += v.y;
@@ -8866,7 +8866,7 @@ s32 fn_800ACF80(s32 mask, Vec* out)
     s32 mon;
 
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095C14(fn_800AE52C(side, mon), out);
+        return model_get_rot(fn_800AE52C(side, mon), out);
     }
     return 0;
 }
@@ -8878,7 +8878,7 @@ s32 fn_800ACF20(s32 mask, Vec* rot)
     s32 mon;
 
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095B90(fn_800AE52C(side, mon), rot);
+        return model_set_rot(fn_800AE52C(side, mon), rot);
     }
     return 0;
 }
@@ -8914,7 +8914,7 @@ s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* col
     s32 mon;
 
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80097550(fn_800AE52C(side, mon), life, blend, color_from, color_to, part_mask, flag);
+        return model_spawn_afterimage(fn_800AE52C(side, mon), life, blend, color_from, color_to, part_mask, flag);
     }
     return 0;
 }

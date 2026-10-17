@@ -150,14 +150,14 @@ s32 _unresolved(void* arg, s32 cmd)
         mask = w->target;
         while (fn_800AE47C(&mask, &side, &mon) != 0) {
             slot = fn_800AE52C(side, mon);
-            i = fn_8009A29C(slot) - 0x367;
+            i = model_get_id(slot) - 0x367;
 #ifdef TARGET_PC
             if (i >= 0 && i < 3) {
 #else
             if (i < 3) { /* the original tests only the upper bound */
 #endif
                 w->slot[i] = slot;
-                fn_80095D6C(slot, &w->mpos[i]);
+                model_get_pos(slot, &w->mpos[i]);
                 fn_80095844(slot, 0, 0x3D);
                 fn_80095844(slot, 1, 0x57);
             }
@@ -185,7 +185,7 @@ s32 _unresolved(void* arg, s32 cmd)
             }
             v.y = 0.0f;
             v.z = -50.0f * w->scale;
-            fn_80095C74(w->slot[i], &v);
+            model_set_pos(w->slot[i], &v);
             fn_80096B14(w->slot[i], 3);
         }
         mask = w->target >> 16;
@@ -373,8 +373,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->fade_life = w->fade_max = 0x20;
         w->fade_delay = 0;
         for (i = 0; i < 3; i++) {
-            fn_80095C74(w->slot[i], &w->mpos[i]);
-            fn_800966B8(w->slot[i], 0);
+            model_set_pos(w->slot[i], &w->mpos[i]);
+            model_play_anim(w->slot[i], 0);
             n = (rand() >> 4) % 32 * 200;
             fn_80096418(w->slot[i], 32.0f + (f32)(n - 3200) / 100.0f);
         }

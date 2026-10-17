@@ -11,7 +11,7 @@
  *
  * These records are pointer-free, read-only data that is linked into the game
  * (not a file or memory card image): the typed definitions in card_tables.c
- * give them the host's byte order. The readers are fn_8009B7FC / fn_800C159C
+ * give them the host's byte order. The readers are model_load_scene / fn_800C159C
  * (placements), fn_800A402C..fn_800A4B94 and fn_8001B968 (lights, fog) and
  * the battle camera of effect.c (ArenaDef camera paths).
  */
@@ -28,15 +28,15 @@
 /*
  * Static scenery object of a stage or arena, 0x1C bytes. StageDef and ArenaDef
  * both start with 20 of these (0x230 bytes); entry i is loaded into model slot
- * 0x14 + i (fn_8009CB8C for stages, fn_8009B7FC / fn_800C159C for arenas).
+ * 0x14 + i (fn_8009CB8C for stages, model_load_scene / fn_800C159C for arenas).
  */
 typedef struct ModelPlacement {
-    /* 0x00 */ u16 model_id;       /* model id (loaded with fn_8009B414 into the slot), MODEL_ID_NONE = unused */
-    /* 0x02 */ s16 pos[3];         /* converted to f32 and stored with fn_80095C74 */
-    /* 0x08 */ s16 rot_deg[3];     /* degrees, radians = deg * PI / 180 (fn_80095B90) */
+    /* 0x00 */ u16 model_id;       /* model id (loaded with model_load into the slot), MODEL_ID_NONE = unused */
+    /* 0x02 */ s16 pos[3];         /* converted to f32 and stored with model_set_pos */
+    /* 0x08 */ s16 rot_deg[3];     /* degrees, radians = deg * PI / 180 (model_set_rot) */
     /* 0x0E */ u8 flags_e;         /* bit 1: visible */
     /* 0x0F */ u8 flags_f;         /* bit 6 and bit 3: extra render flags (fn_80096D20 / fn_80096D74) */
-    /* 0x10 */ u32 joint_mask[3];  /* one per story of the environment: bit per joint, handed to fn_80095584 */
+    /* 0x10 */ u32 joint_mask[3];  /* one per story of the environment: bit per joint, handed to model_set_pobj_mask */
 } ModelPlacement;                  /* size 0x1C */
 GAME_STATIC_ASSERT(assert_sizeof_ModelPlacement, sizeof(ModelPlacement) == 0x1C);
 #define MODEL_PLACEMENTS 20
@@ -73,7 +73,7 @@ GAME_STATIC_ASSERT(assert_SceneEnv_light, GAME_OFFSETOF(SceneEnv, light) == 0x10
 
 /* Static table of stages, 27 entries at 0x80167170 (.rodata, 0x7A0 bytes each); fn_800A5900(stage). */
 typedef struct StageDef {
-    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the stage index also selects Model/LOCAL%02d.MRG (fn_8009B7FC) */
+    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the stage index also selects Model/LOCAL%02d.MRG (model_load_scene) */
     /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* time-of-day presets (morning, day, night) read by fn_8001B968 */
 } StageDef;                                             /* size 0x7A0 */
 GAME_STATIC_ASSERT(assert_sizeof_StageDef, sizeof(StageDef) == 0x7A0);
@@ -110,7 +110,7 @@ GAME_STATIC_ASSERT(assert_sizeof_StageTable, sizeof(StageTable) == 0xE3D0);
 
 /* Static table of battle arenas, 20 entries at 0x8015B230 (.rodata, 0x990 bytes each); fn_800A592C(arena). */
 typedef struct ArenaDef {
-    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the arena index also selects Model/BATTLE%02d.MRG (fn_8009B7FC) */
+    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the arena index also selects Model/BATTLE%02d.MRG (model_load_scene) */
     /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* lights (fn_800A402C..fn_800A4B94) and fog (fog_set) of the three stories */
     /* 0x7A0 */ Vec cam_pos_a[10][3];   /* battle camera eye positions per cursor 0 position (0..9) and row (0..2), fn_800B9698 */
     /* 0x908 */ Vec cam_pos_b[5];       /* eye positions of cursor 1 */

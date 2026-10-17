@@ -139,16 +139,16 @@ s32 _unresolved(void* arg, s32 cmd)
         seen[0] = 0;
         while (fn_800AE47C(&mask, &side, &mon) != 0) {
             slot = fn_800AE52C(side, mon);
-            id = fn_8009A29C(slot);
+            id = model_get_id(slot);
             seen[mon] = 1;
             switch (id) {
             case 0x229:
                 w->slot[0] = slot;
-                fn_80095D6C(slot, &w->mpos[0]);
+                model_get_pos(slot, &w->mpos[0]);
                 break;
             case 0xB:
                 w->slot[1] = slot;
-                fn_80095D6C(slot, &w->mpos[1]);
+                model_get_pos(slot, &w->mpos[1]);
                 break;
             }
         }
@@ -156,7 +156,7 @@ s32 _unresolved(void* arg, s32 cmd)
             if (seen[i] == 0) {
                 slot = fn_800AE52C(side, i);
                 w->slot[2] = slot;
-                fn_80095D6C(slot, &w->mpos[2]);
+                model_get_pos(slot, &w->mpos[2]);
             }
         }
         w->center.y = 0.0f;
@@ -186,7 +186,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 v.y = 800.0f;
                 break;
             }
-            fn_80095C74(w->slot[i], &v);
+            model_set_pos(w->slot[i], &v);
             if (i < 2) {
                 fn_80096B14(w->slot[i], 3);
             }
@@ -413,7 +413,7 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0xB2:
         for (i = 0; i < 3; i++) {
-            fn_80095C74(w->slot[i], &w->mpos[i]);
+            model_set_pos(w->slot[i], &w->mpos[i]);
         }
         cam_stop_model_cam();
         w->fade_life = w->fade_max = 0x10;

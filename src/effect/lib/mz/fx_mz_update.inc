@@ -26,7 +26,7 @@ static void fx_mz_update(FxWaveCtl* ctl, s32 unused, FxMzWork* w)
     for (i = 0; i < ((FxTargets*)ctl)->nb; i++) {
         w->idx = i;
         w->cur = w->tgt[i];
-        fn_800A5828(fn_8009A25C(((FxTargets*)ctl)->b[i]), (f32*)&sz);
+        fn_800A5828(model_get_index(((FxTargets*)ctl)->b[i]), (f32*)&sz);
         if (sz.x < sz.z) {
             f = sz.z / 40.0f;
         } else {

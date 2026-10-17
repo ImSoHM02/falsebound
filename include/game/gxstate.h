@@ -237,7 +237,7 @@ void gfx_tex_table_reset(void);                /* frame begin (gfx_begin_frame w
 typedef struct GfxCmd {
     GfxPrim hdr;
     void (*fn)(uintptr_t);
-    uintptr_t arg; /* an integer or a pointer (fn_800996B8) */
+    uintptr_t arg; /* an integer or a pointer (model_draw_queued_cb) */
 } GfxCmd; /* size 0x18 */
 
 /* The matrices the HUD layer shadows (0x801BBD74, 0x308 bytes). */

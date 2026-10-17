@@ -75,11 +75,11 @@ void fn_800CFD84(int arg)
         fn_800CFC70();
         fn_800A95EC(-1, -1);
         for (i = 0; i < 40; i++) {
-            fn_8009BC54(i, 0x270F);
+            model_empty(i, 0x270F);
         }
         fn_8009005C(0, 5, 0);
         for (i = 0; i < 3; i++) {
-            fn_8009B414(i + 0x11, title_models[i]);
+            model_load(i + 0x11, title_models[i]);
         }
         if (fn_800CABE8() != 0) {
             movie = 1;
@@ -96,11 +96,11 @@ void fn_800CFD84(int arg)
 
         fn_80096FB8(slot, 0);
         fn_80096EC0(slot, 0);
-        fn_80096B38(slot, 0);
-        fn_800966B8(slot, 0);
-        fn_80096630(slot, 0);
-        fn_8009590C(slot, 4, NULL);
-        fn_80095C74(slot, NULL);
+        model_set_default_set(slot, 0);
+        model_play_anim(slot, 0);
+        model_set_dir(slot, 0);
+        model_set_color_b(slot, 4, NULL);
+        model_set_pos(slot, NULL);
     }
     fn_800AE63C(0, 0);
     fn_800AE63C(1, 1);
@@ -149,7 +149,7 @@ void fn_800CFBC0(void)
     }
     fn_8008FD14(0, 5);
     for (i = 0; i < 3; i++) {
-        fn_8009BC54(i + 0x11, 0x270F);
+        model_empty(i + 0x11, 0x270F);
     }
     cam_stop_model_cam();
 }
@@ -674,8 +674,8 @@ void fn_800CE854(void)
                         pos.x = -off;
                         break;
                     }
-                    fn_8009590C(slot, 0, &c);
-                    fn_80095C74(slot, (Vec*) &pos);
+                    model_set_color_b(slot, 0, &c);
+                    model_set_pos(slot, (Vec*) &pos);
                     if (c.r == 0) {
                         fn_80096FB8(slot, 0);
                     }
@@ -687,7 +687,7 @@ void fn_800CE854(void)
             break;
         }
         fn_8009E1C4(3);
-        fn_80096630(s->sel[2] + 0x11, 1);
+        model_set_dir(s->sel[2] + 0x11, 1);
         switch (s->sel[2]) {
         case 0:
             fn_800CA714(0x900E);
@@ -705,7 +705,7 @@ void fn_800CE854(void)
     case 16: {
         int slot = s->sel[2] + 0x11;
         int cur = (int) fn_800964C4(slot);
-        int total = fn_800964E8(slot, -1) - 0x1D;
+        int total = model_get_anim_length(slot, -1) - 0x1D;
 
         if (total > 0 && cur < total) {
             break;

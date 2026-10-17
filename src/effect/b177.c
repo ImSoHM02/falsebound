@@ -25,7 +25,7 @@
 /*
  * The state of effect b177, in the slot's work area. It is an image of nothing on disc: the module lays it out
  * itself (0x3810 bytes, cleared when the effect starts). The source model's attachment points 0..9 are set to the
- * joints the effect follows (fn_80095844); its bounds centre (fn_80095CF8) is the centre of the discs and shells.
+ * joints the effect follows (fn_80095844); its bounds centre (model_get_center) is the centre of the discs and shells.
  */
 typedef struct B177Work {
     /* 0x0000 */ s32 frame;
@@ -123,7 +123,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 2:
-        fn_80095CF8(w->slot, &pos);
+        model_get_center(w->slot, &pos);
         for (i = 0; i < 8; i++) {
             n = fx_find_free_kite(w->kites, 8);
             if (n >= 0) {
@@ -212,7 +212,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[1].dradius = 0.0f;
         break;
     case 0x34:
-        fn_80095CF8(w->slot, &w->center);
+        model_get_center(w->slot, &w->center);
         fn_8009575C(w->slot, 0, &pos);
         w->center.y = pos.y;
         for (i = 0, a = -90; i < 20; i++, a += 9) {
@@ -453,7 +453,7 @@ s32 _unresolved(void* arg, s32 cmd)
         fn_8009575C(w->slot, 1, &w->kites[0].pos);
         fn_8009575C(w->slot, 2, &w->kites[1].pos);
     }
-    fn_80095CF8(w->slot, &pos);
+    model_get_center(w->slot, &pos);
     for (i = 0; i < 36; i++) {
         w->shells[i].pos = pos;
     }

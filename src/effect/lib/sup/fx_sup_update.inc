@@ -26,7 +26,7 @@ static void fx_sup_update(FxSupCtl* ctl, s32 cmd, FxSupWork* w)
         w->cur = i;
         w->pos = w->bpos[i];
         w->pos.y = 0.0f;
-        fn_800A5828(fn_8009A25C(ctl->b[i]), sz);
+        fn_800A5828(model_get_index(ctl->b[i]), sz);
         if (sz[0] < sz[2]) {
             w->size = sz[2] / 30.0f;
         } else {

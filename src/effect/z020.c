@@ -556,7 +556,7 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             desc = desc_tpl;
             fn_800A46E4(3, 4, &col, &eye, &desc);
             light_begin(3);
-            fn_80096C5C(&anim);
+            model_anim_init(&anim);
             anim.set[0] = set;
             anim.chan[0].frame = frame;
 #ifdef TARGET_PC
@@ -1947,13 +1947,13 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
     while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
         used[mon] = 1;
         ctl->a[i] = fn_800AE52C(side, mon);
-        id = fn_8009A29C(ctl->a[i]);
+        id = model_get_id(ctl->a[i]);
         switch (id) {
         case 0x306:
             w->side = side;
             w->h[0] = ctl->a[i];
             w->id[0] = id;
-            fn_80095D6C(w->h[0], &w->pos[0]);
+            model_get_pos(w->h[0], &w->pos[0]);
             break;
         case 0x22:
         case 0x2D1:
@@ -1961,12 +1961,12 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
             if (n == 0) {
                 w->h[1] = ctl->a[i];
                 w->id[1] = id;
-                fn_80095D6C(w->h[1], &w->pos[1]);
+                model_get_pos(w->h[1], &w->pos[1]);
                 n++;
             } else {
                 w->h[2] = ctl->a[i];
                 w->id[2] = id;
-                fn_80095D6C(w->h[2], &w->pos[2]);
+                model_get_pos(w->h[2], &w->pos[2]);
             }
             break;
         }
@@ -1975,10 +1975,10 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
     for (i = 0; i < 3; i++) {
         if (used[i] == 0) {
             ctl->a[i] = fn_800AE52C(side, i);
-            id = fn_8009A29C(ctl->a[i]);
+            id = model_get_id(ctl->a[i]);
             w->h[2] = ctl->a[i];
             w->id[2] = id;
-            fn_80095D6C(w->h[2], &w->pos[2]);
+            model_get_pos(w->h[2], &w->pos[2]);
         }
     }
     n = 0;
@@ -2085,7 +2085,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 v.y = 800.0f;
                 break;
             }
-            fn_80095C74(w->h[i], &v);
+            model_set_pos(w->h[i], &v);
             if (i < 2) {
                 fn_80096B14(w->h[i], 3);
             }
@@ -2149,7 +2149,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x19A && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
         for (i = 0; i < 3; i++) {
-            fn_80095C74(w->h[i], &w->pos[i]);
+            model_set_pos(w->h[i], &w->pos[i]);
         }
         cam_stop_model_cam();
     }

@@ -23,12 +23,12 @@ void game_pad_init(void);
 void cam_init(void);
 void fn_800A4C1C(void);
 void fog_init(void);
-void fn_8009BFD0(void);
+void model_init_all(void);
 void fn_800A2BA8(void);
 void fn_800A98C4(void);
 void fn_8009EEB4(void);
 void fn_80091B2C(void);
-void fn_8009BE24(s32 index);
+void model_create(s32 index);
 void tex_slot_main_init(s32 arg);
 void tex_slots_init_scratch(void);
 void fn_800CAD98(void);
@@ -69,16 +69,16 @@ void game_init(void)
     fn_800A4C1C();
     fog_init();
     fn_80094F40();
-    fn_8009BFD0();
+    model_init_all();
     fn_800A2BA8();
     fn_800A98C4();
     fn_8009EEB4();
     fn_80091B2C();
     for (i = 0; i < 0x14; i++) {
-        fn_8009BE24(i);
+        model_create(i);
     }
     for (i = 0; i < 0x14; i++) {
-        fn_8009BE24(i + 0x14);
+        model_create(i + 0x14);
     }
     tex_slot_main_init(4);
     tex_slots_init_scratch();

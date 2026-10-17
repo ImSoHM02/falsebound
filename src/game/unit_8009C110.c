@@ -1106,16 +1106,16 @@ void fn_8009D3B0(void)
         fn_80096D74(i, 0);
         fn_80096D20(i, 0);
         fn_80096CCC(i, 0);
-        fn_80095584(i, NULL);
-        fn_80095C74(i, NULL);
-        fn_80095B90(i, NULL);
-        fn_80095B0C(i, NULL);
-        fn_80095A88(i, NULL);
-        fn_80095A0C(i, 0, NULL);
-        fn_8009590C(i, 4, NULL);
-        fn_80096B38(i, 0);
-        fn_800966B8(i, 0);
-        fn_80096630(i, 1);
+        model_set_pobj_mask(i, NULL);
+        model_set_pos(i, NULL);
+        model_set_rot(i, NULL);
+        model_set_unk_c0(i, NULL);
+        model_set_scale(i, NULL);
+        model_set_color_a(i, 0, NULL);
+        model_set_color_b(i, 4, NULL);
+        model_set_default_set(i, 0);
+        model_play_anim(i, 0);
+        model_set_dir(i, 1);
         fn_8009660C(i, -1.0f);
     }
     cam_stop_model_cam();
@@ -1189,7 +1189,7 @@ void fn_8009D180(int scene)
         }
         fn_800A95EC(-1, -1);
         for (i = 0; i < MODEL_SLOT_COUNT; i++) {
-            fn_8009BC54(i, MODEL_ID_NONE);
+            model_empty(i, MODEL_ID_NONE);
         }
         fn_800CCD4C(found);
         fn_800CC74C(s->debug_var[scene], 1);
@@ -1324,26 +1324,26 @@ void fn_8009CB8C(int arg)
                     mask[b / 8] |= 1 << (b % 8);
                 }
             }
-            fn_80095584(slot, mask);
+            model_set_pobj_mask(slot, mask);
         }
-        if (model_id != fn_8009A29C(slot)) {
+        if (model_id != model_get_id(slot)) {
             if (lbl_8018AD90.mode != 0) {
                 reload = 1;
             } else {
-                fn_8009B414(slot, model_id);
+                model_load(slot, model_id);
             }
         }
         pos.x = (f32)p->pos[0];
         pos.y = (f32)p->pos[1];
         pos.z = (f32)p->pos[2];
-        fn_80095C74(slot, &pos);
+        model_set_pos(slot, &pos);
         rot.x = pi * (f32)p->rot_deg[0] / deg;
         rot.y = pi * (f32)p->rot_deg[1] / deg;
         rot.z = pi * (f32)p->rot_deg[2] / deg;
-        fn_80095B90(slot, &rot);
+        model_set_rot(slot, &rot);
     }
     if (reload != 0) {
-        fn_8009B7FC(1, stage, 0);
+        model_load_scene(1, stage, 0);
     }
     if (skip_units == 0) {
         for (n = 0; n < MODEL_PLACEMENTS; n++) {
@@ -1365,8 +1365,8 @@ void fn_8009CB8C(int arg)
                         if (MON_IS_ROSTER(id)) {
                             model = fn_800A5580(id);
                             fn_80096FB8(i * 8 + j, 1);
-                            if (model != fn_8009A29C(i * 8 + j)) {
-                                fn_8009B414(i * 8 + j, model);
+                            if (model != model_get_id(i * 8 + j)) {
+                                model_load(i * 8 + j, model);
                             }
                             break;
                         }
@@ -1463,7 +1463,7 @@ void fn_8009C72C(void)
             }
             for (i = 0; i < 0x14; i++) {
                 slot = i + 0x14;
-                if (fn_8009A29C(slot) == 0x2710) {
+                if (model_get_id(slot) == 0x2710) {
                     static const Vec tab[3][4] = {
                         { { -124.294f, 114.0132f, -239.345f }, { -124.294f, 114.0132f, -363.089f }, { -124.294f, 35.9976f, -363.089f }, { -124.294f, 35.9976f, -239.345f } },
                         { { -218.75f, 114.0132f, -131.25f }, { -131.25f, 114.0132f, -218.75f }, { -131.25f, 35.9976f, -218.75f }, { -218.75f, 35.9976f, -131.25f } },
@@ -1509,14 +1509,14 @@ void fn_8009C72C(void)
                         angle += 0x4000;
                     }
                 } else {
-                    fn_80099D64(slot, 0);
+                    model_draw_request_default(slot, 0);
                 }
             }
             for (i = 0; i < 0x14; i++) {
-                fn_80099D64(i, 1);
-                fn_800979D0(i);
+                model_draw_request_default(i, 1);
+                model_blob_shadow(i);
             }
-            fn_80097338(-1);
+            model_draw_afterimages(-1);
             fn_800A8D9C(-1, -1);
             fn_800D176C();
         }
@@ -1709,8 +1709,8 @@ void fn_8009C268(void)
         }
     }
     for (i = 0; i < MODEL_SLOT_COUNT; i++) {
-        if (fn_8009700C(i) != 0) {
-            fn_80099DB4(i);
+        if (model_is_visible(i) != 0) {
+            model_update(i);
         }
     }
 }
@@ -1739,7 +1739,7 @@ void fn_8009C148(int scene)
 
     if (scene >= 0) {
         for (i = 0; i < 0x14; i++) {
-            fn_8009BC54(i + 0x14, MODEL_ID_NONE);
+            model_empty(i + 0x14, MODEL_ID_NONE);
         }
         fn_8009CFD0(scene);
         switch (scene) {
