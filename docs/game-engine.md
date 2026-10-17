@@ -1490,6 +1490,11 @@ the first colour field (`color_a` gets 0x80808000 and then 0x80808080; `color_b`
 entries 6 and 7 are both moved 5 units towards -z (no +z entry); b161 searches its kite pool for a free entry but then always fills entry 1;
 b159's bridge step tests `(flags | 1) != 0`, so the screen-copy flag is always set.
 
+Effect quirks found by effect run 34 (2026-10-17, reproduced in C): b159's start searches its loop pool for a free entry over 23 entries,
+but the pool holds 20 (the camera shake and the burst follow it in the work area); it never matters because the module spawns exactly 20
+loops, once. b159's result is 1 only on frame 0x26 (the hit), 5 from frame 0x5F; z267 searches all six target slots but lays its line to
+their mean point and draws one copy of the spark swarm at each target through the controller matrix placed there.
+
 ### 7.2 Odd but by design
 
 Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6). A battle can end

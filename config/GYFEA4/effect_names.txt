@@ -1082,3 +1082,12 @@ b137 fn_138_7F8 fx_wave_init_b137 wave/fx_wave_init_b137.inc
 b137 fn_138_2160 fx_wave_twist12_b137 wave/fx_wave_twist12_b137.inc
 b137 fn_138_2584 fx_arc_draw_b137 arc/fx_arc_draw_b137.inc
 b137 fn_138_1530 fx_wave_update_b137 wave/fx_wave_update_b137.inc
+z267 fn_42_CC0 fx_z267_init z267/fx_z267_init.inc
+z267 fn_42_134C fx_z267_step z267/fx_z267_step.inc
+z267 fn_42_2268 fx_mb_draw_z267 z267/fx_mb_draw_z267.inc
+z267 fn_42_2AB0 fx_model12_draw_z267 z267/fx_model12_draw_z267.inc
+z267 fn_42_2DC4 fx_motes64_place_z267 z267/fx_motes64_place_z267.inc
+z267 fn_42_2FA8 fx_sparks64_draw_z267 z267/fx_sparks64_draw_z267.inc
+z267 fn_42_35E4 fx_scr9_draw_z267 z267/fx_scr9_draw_z267.inc
+z267 fn_42_3A44 fx_helix32_place_z267 z267/fx_helix32_place_z267.inc
+z267 fn_42_3F60 fx_rings2x2_place_z267 z267/fx_rings2x2_place_z267.inc
