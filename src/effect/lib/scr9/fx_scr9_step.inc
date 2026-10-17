@@ -121,7 +121,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage == 0) {
         if (w->fade_c < 0x4000) {

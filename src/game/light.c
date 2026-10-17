@@ -641,7 +641,7 @@ int fn_800A37EC(int slot, f32* attn)
     return 1;
 }
 
-int fn_800A3740(int slot)
+int light_begin(int slot)
 {
     GameLight* light;
     int result;
@@ -673,7 +673,7 @@ int fn_800A370C(HSD_LObj* lobj)
     return 1;
 }
 
-int fn_800A36B0(int slot)
+int light_end(int slot)
 {
     GameLight* light;
 

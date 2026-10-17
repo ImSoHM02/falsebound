@@ -140,14 +140,14 @@ void main(void) {
             fn_8009E150();
             if (fn_80094460(0)) {
                 fn_8009360C();
-                fn_800A3740(-1);
+                light_begin(-1);
                 fn_800A1E80(1);
                 fn_8009C72C(); /* scene 3D pass */
                 fn_800A1A44(1);
                 fn_800A1E80(0);
                 fn_8009C6E0();
                 fn_800A1A44(0);
-                fn_800A36B0(-1);
+                light_end(-1);
                 fn_80094440();
             }
             if (fn_80094460(1)) {

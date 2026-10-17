@@ -248,7 +248,7 @@ s32 _unresolved(B086Work* w, s32 cmd)
     if (tick != 0) {
         if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
             fn_800A4B94(3);
-            fn_800A36B0(3);
+            light_end(3);
         } else {
             if (w->light.flags & 2) {
                 fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
@@ -269,7 +269,7 @@ s32 _unresolved(B086Work* w, s32 cmd)
                 desc2 = desc;
                 fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
             }
-            fn_800A3740(3);
+            light_begin(3);
         }
     }
     fx_debris_step(w->debris, ot, 75);

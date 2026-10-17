@@ -59,7 +59,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
         col.b = w->light_rgb[2] * w->light_level / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage < 0xFFFF) {
         ctl->running = 1;

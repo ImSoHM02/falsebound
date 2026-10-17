@@ -1041,53 +1041,53 @@ int fn_800D176C(void)
         return 0;
     }
     if (fn_80093F48(NULL, NULL, NULL, NULL) != 0) {
-        fn_800A36B0(-1);
+        light_end(-1);
         switch (EVT_LIGHT_ID(g->script)) {
         case 0x55D4A83:
         case 0x55D4A80: {
             GXColor c0 = { 0x4E, 0x48, 0x1E, 0xFF };
             fn_800A4A68(3, 4, &c0);
-            fn_800A3740(3);
+            light_begin(3);
         }
             {
                 Vec3 p1 = { 2000.0f, 900.0f, 2000.0f };
                 GXColor c1 = { 0xFF, 0xE1, 0xFF, 0xFF };
                 fn_800A48BC(4, 0xC, &c1, &p1);
-                fn_800A3740(4);
+                light_begin(4);
             }
             {
                 GXColor c2 = { 0xFF, 0x9B, 0xFF, 0xFF };
                 Vec3 p2 = { 0.0f, -100.0f, -100.0f };
                 HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
                 fn_800A46E4(5, 0xC, &c2, &p2, &d2);
-                fn_800A3740(5);
+                light_begin(5);
             }
             break;
         case 0x55D4A84:
         case 0x55D4A81: {
             GXColor c0 = { 0x12, 0x20, 0x0A, 0xFF };
             fn_800A4A68(3, 4, &c0);
-            fn_800A3740(3);
+            light_begin(3);
         }
             {
                 Vec3 p1 = { 2000.0f, 900.0f, 2000.0f };
                 GXColor c1 = { 0x00, 0xFF, 0x9B, 0xFF };
                 fn_800A48BC(4, 0xC, &c1, &p1);
-                fn_800A3740(4);
+                light_begin(4);
             }
             {
                 GXColor c2 = { 0xFF, 0x9B, 0x00, 0xFF };
                 Vec3 p2 = { 0.0f, -100.0f, -100.0f };
                 HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
                 fn_800A46E4(5, 0xC, &c2, &p2, &d2);
-                fn_800A3740(5);
+                light_begin(5);
             }
             {
                 GXColor c3 = { 0x9B, 0x9B, 0xFF, 0xFF };
                 Vec3 p3 = { -100.0f, 200.0f, -100.0f };
                 HSD_LightPointDesc d3 = { 0.99f, 1.0f, 0 };
                 fn_800A46E4(6, 0xC, &c3, &p3, &d3);
-                fn_800A3740(6);
+                light_begin(6);
             }
             break;
         case 0x55D4A85:
@@ -1095,34 +1095,34 @@ int fn_800D176C(void)
             Vec3 p0 = { 2000.0f, 900.0f, 2000.0f };
             GXColor c0 = { 0xFF, 0xFF, 0x00, 0xFF };
             fn_800A48BC(3, 0xC, &c0, &p0);
-            fn_800A3740(3);
+            light_begin(3);
         }
             {
                 GXColor c1 = { 0xFF, 0xFF, 0xFF, 0xFF };
                 Vec3 p1 = { 0.0f, -100.0f, 0.0f };
                 HSD_LightPointDesc d1 = { 0.99f, 1.0f, 0 };
                 fn_800A46E4(4, 0xC, &c1, &p1, &d1);
-                fn_800A3740(4);
+                light_begin(4);
             }
             {
                 GXColor c2 = { 0xFF, 0xFF, 0x00, 0xFF };
                 Vec3 p2 = { -400.0f, 200.0f, -400.0f };
                 HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
                 fn_800A46E4(5, 0xC, &c2, &p2, &d2);
-                fn_800A3740(5);
+                light_begin(5);
             }
             {
                 GXColor c3 = { 0xFF, 0xFF, 0xFF, 0xFF };
                 Vec3 p3 = { -5000.0f, 1000.0f, 4000.0f };
                 HSD_LightPointDesc d3 = { 0.99f, 1.0f, 0 };
                 fn_800A46E4(6, 0xC, &c3, &p3, &d3);
-                fn_800A3740(6);
+                light_begin(6);
             }
             break;
         default: {
             GXColor c0 = { 0xFF, 0xFF, 0xFF, 0xFF };
             fn_800A4A68(3, 4, &c0);
-            fn_800A3740(3);
+            light_begin(3);
         } break;
         }
         for (i = 0; i < EVT_MODEL_COUNT; i++) {

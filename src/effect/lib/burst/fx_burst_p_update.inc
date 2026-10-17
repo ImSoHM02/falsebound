@@ -58,7 +58,7 @@ static void fx_burst_p_update(FxWaveCtl* ctl, s32 unused, FxBurstP* w)
         col.a = 0xFF;
         col.b = (w->lcol[2] * w->light_lv) / 16384;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage >= 2) {
         ang = 0;

@@ -551,11 +551,11 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             break;
         }
         if (fn_80093F48(&eye, &interest, &sc, &vp) != 0) {
-            fn_800A36B0(-1);
+            light_end(-1);
             col = c_white;
             desc = desc_tpl;
             fn_800A46E4(3, 4, &col, &eye, &desc);
-            fn_800A3740(3);
+            light_begin(3);
             fn_80096C5C(&anim);
             anim.set[0] = set;
             anim.chan[0].frame = frame;
@@ -738,7 +738,7 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         col.a = 0xFF;
         col.b = w->light_rgb[2] * w->light_level / 16384;
         fn_800A46E4(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     for (i = 0; i < 2; i++) {
         if (w->stage == 0) {

@@ -13,8 +13,8 @@ HSD_CObj* fn_80094FF8(s32 model);
 s32 fn_80094F68(s32 model);
 HSD_CObj* fn_80095060(s32 model, s32 anim_set, f32 start, f32 rate);
 void fn_800A27F8(Mtx out, Vec* scale, Vec* rot, Vec* rot2);
-s32 fn_800A36B0(s32 light);
-s32 fn_800A3740(s32 light);
+s32 light_end(s32 light);
+s32 light_begin(s32 light);
 s32 fn_800A3BB0(s32 light, CamLightSave* saved);
 void* fn_800A3E1C(s32 light);
 f32 fn_800A99F4(s32 angle);
@@ -486,13 +486,13 @@ int fn_80093E40(void)
     HSD_CObjSetInterest(cobj, &save->interest);
     HSD_CObjSetScissor(cobj, &save->scissor);
     HSD_CObjSetViewportf(cobj, &save->viewport);
-    fn_800A36B0(-1);
+    light_end(-1);
     for (i = 0; i < CAM_LIGHT_COUNT; i++) {
         fn_800A3BB0(i, &save->lights[i]);
     }
-    fn_800A3740(-1);
+    light_begin(-1);
     ok = 0;
-    if (HSD_CObjSetCurrent(cobj) && fn_800A3740(-1)) {
+    if (HSD_CObjSetCurrent(cobj) && light_begin(-1)) {
         ok = 1;
     }
     return ok;
@@ -538,7 +538,7 @@ int fn_80093F48(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport
         HSD_CObjSetViewport(cobj, viewport);
     }
     ok = 0;
-    if (HSD_CObjSetCurrent(cobj) && fn_800A3740(-1)) {
+    if (HSD_CObjSetCurrent(cobj) && light_begin(-1)) {
         ok = 1;
     }
     return ok;

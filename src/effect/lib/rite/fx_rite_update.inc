@@ -123,7 +123,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
         col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage == 0) {
         w->ra[0] = (w->ra_max * (f32)w->prog_b) / 16384.0f;

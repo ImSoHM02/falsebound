@@ -91,7 +91,7 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
         col.b = (w->light_rgb[2] * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     ctl->running = 1;
     if (w->stage < 0xFFFF && w->light_mode == 0) {

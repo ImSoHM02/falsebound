@@ -575,7 +575,7 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
         col.b = (w->lcol[2] * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage >= 5) {
         span = (w->span_b << 5) + 0x4000;
