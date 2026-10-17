@@ -1,0 +1,76 @@
+/*
+ * Draws b178's field: every sprite of the 30 x 30 grid as a turned square of tex[5] round target + its position, in
+ * the field colour with the field alpha, at the last priority (-1). The sprite angle is
+ * (i % 5) x 0x6983 + (i + j) x 0x4580 + (j % 7) x 0x2569.
+ */
+static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
+{
+    FxQuad1C q;
+    FxPrim1 p2;
+    Vec pt;
+    Vec vp;
+    f32 depth;
+    GfxOT* ot;
+    s32 a;
+    s32 ai;
+    int i;
+    int j;
+    f32 sz;
+    f32 su;
+    f32 sv;
+
+    ot = fn_800A1998();
+    p2.hdr.flags = 0;
+    p2.hdr.tag = 0x28;
+    p2.hdr.count_m1 = 0;
+    p2.hdr.tex_layers = 0;
+    p2.hdr.vtx_prog = 0x9B;
+    p2.hdr.next = NULL;
+    fn_8009FAD4(&p2.hdr, 1);
+    q.hdr.flags = 0x806;
+    q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.next = NULL;
+    fn_8009FAD4(&q.hdr, 1);
+    fn_8009F914(&q.hdr, w->tex[5], 0);
+    q.v[0].uv.u = 0.0f;
+    q.v[0].uv.v = 0.0f;
+    q.v[1].uv.u = 1.0f;
+    q.v[1].uv.v = 0.0f;
+    q.v[2].uv.u = 1.0f;
+    q.v[2].uv.v = 1.0f;
+    q.v[3].uv.u = 0.0f;
+    q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.hdr, 0);
+    q.color.r = w->fcol[0];
+    q.color.g = w->fcol[1];
+    q.color.b = w->fcol[2];
+    q.color.a = s->falpha;
+    for (i = 0; i < 30; i++) {
+        ai = (i % 5) * 0x6983;
+        for (j = 0; j < 30; j++) {
+            PSVECAdd(&ctl->dst, &w->field[i][j], &pt);
+            a = ai + ((i + j) * 0x4580 + (j % 7) * 0x2569);
+            fn_800A2768(&pt, ctl->view, &p2.pos, &depth);
+            vp = p2.pos;
+            sz = w->fsize[i][j];
+            su = sz * fn_800A99F4(a - 0x2000);
+            sv = sz * fn_800A99F4(a + 0x2000);
+            q.v[0].pos = vp;
+            q.v[1].pos = vp;
+            q.v[2].pos = vp;
+            q.v[3].pos = vp;
+            q.v[0].pos.x = q.v[0].pos.x + su;
+            q.v[0].pos.y = q.v[0].pos.y + sv;
+            q.v[1].pos.x = q.v[1].pos.x - sv;
+            q.v[1].pos.y = q.v[1].pos.y + su;
+            q.v[2].pos.x = q.v[2].pos.x - su;
+            q.v[2].pos.y = q.v[2].pos.y - sv;
+            q.v[3].pos.x = q.v[3].pos.x + sv;
+            q.v[3].pos.y = q.v[3].pos.y - su;
+            fn_800A0BE4(&q.hdr, ot, -1);
+        }
+    }
+}

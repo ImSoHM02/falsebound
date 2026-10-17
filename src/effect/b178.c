@@ -6,18 +6,107 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxb178.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x484 */
-/* @text 0x6E4 fn_161_6E4 (size 0x8E0) */
-/* @text 0xFC4 fn_161_FC4 (size 0x49C) */
-/* @text 0x1460 fn_161_1460 (size 0x3FC) */
+#include "effect/lib/b178/fx_b178_init.inc" /* @text 0x6E4 */
+#include "effect/lib/b178/fx_b178_step.inc" /* @text 0xFC4 */
+#include "effect/lib/b178/fx_b178_orbit_place.inc" /* @text 0x1460 */
 #include "effect/lib/funnel/fx_orbit64_draw_n1.inc" /* @text 0x185C */
-/* @text 0x1C0C fn_161_1C0C (size 0x218) */
-/* @text 0x1E24 fn_161_1E24 (size 0x314) */
-/* @text 0x2138 fn_161_2138 (size 0xF8) */
-/* @text 0x2230 fn_161_2230 (size 0x31C) */
+#include "effect/lib/b178/fx_b178_sparks_place.inc" /* @text 0x1C0C */
+#include "effect/lib/b178/fx_b178_sparks_draw.inc" /* @text 0x1E24 */
+#include "effect/lib/b178/fx_b178_field_step.inc" /* @text 0x2138 */
+#include "effect/lib/b178/fx_b178_field_draw.inc" /* @text 0x2230 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg.inc" /* @text 0x4 */
-/* @text 0x28 _unresolved (size 0x45C) */
+/* @text 0x28 _unresolved */
+
+/*
+ * The effect function of b178: the start sets debug level 4, clears the controller, sets attachment point 0 of both
+ * targets to joint 1 and returns the result of the init. Each frame it updates the end points (the attachment points
+ * directly, not through the import wrappers), runs the step, drops the field to y = -1200 at frame 0x1D and pushes the
+ * stage to 10 at frame 0x3F; the effect reports itself done when the step sets the stage to 0x10000 and ends after
+ * frame 0x7D0.
+ */
+s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block before this function's own literals
+     * (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    B178Work* w = (B178Work*)((u8*)ctl + 0x30C);
+    Vec dir;
+    s32 ha;
+    s32 hb;
+    s32 ret;
+    int i;
+    int j;
+
+    if (cmd >= 0) {
+        fn_8009E1C4(4);
+        ctl->done = 0;
+        ctl->frame = 0;
+        ctl->t = 0;
+        ctl->scale.x = 1.0f;
+        ctl->scale.y = 1.0f;
+        ctl->scale.z = 1.0f;
+        ctl->rx = 0;
+        ctl->ry = 0;
+        ctl->rz = 0;
+        ha = fn_800A8684();
+        hb = fn_800A86A4();
+        fn_80095844(ha, 0, 1);
+        fn_80095844(hb, 0, 1);
+        return fx_b178_init(ctl, cmd, w);
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    ha = fn_800A8684();
+    hb = fn_800A86A4();
+    fn_8009575C(ha, 0, &ctl->src);
+    fn_8009575C(hb, 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->mid0 = ctl->src;
+        ctl->dst = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    if (ctl->frame >= 0) {
+        w->target = hb;
+        fx_b178_step(ctl, cmd, w);
+    }
+    if (ctl->frame == 0x1D) {
+        for (i = 0; i < 30; i++) {
+            for (j = 0; j < 30; j++) {
+                w->field[i][j].y = -1200.0f;
+            }
+        }
+    }
+    if (ctl->frame >= 0x3F && w->stage < 10) {
+        w->stage = 10;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame > 0x7D0) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
