@@ -3696,3 +3696,75 @@ goes to the end of the file, HEAD after the `fxlib.h` include), `rt.py` (retarge
 audit gate), `drys.py` + `pairs1.txt` (`retarget.py --dry` triage of a list), `drafts.py`/`dr.py`/`dd.py`/`sa.py`/`fsc.py` (copies with
 run42 paths), the body sources `z020_head.c`, `z020_b1.c`..`z020_b5.c`, `z042_head.c`, `z042_b1.c`..`z042_b3.c`, `pairs_20261018.tsv`
 (sibling scan of the four modules), `report_start.json`.
+
+## Findings of the forty-third C run (2026-10-18)
+
+Completed **z132 and z171** in C (`port/tools/gen_effect_modules.py`: 231 of 233 complete; only z020 and z042, run 42's, are left). All
+bodies are local to their module files (`src/effect/z132.c`, `src/effect/z171.c`) with module-local types (`Z132Ctl`, `Z132Beam` 0x3584,
+`Z132BeamScratch` 0x2E38, `Z132Col` 0x2C0, `Z132ColScratch` 0x1B80; `Z171Ctl`, `Z171Work` 0x4270, `Z171Scratch` 0x3FD8); dtk names kept,
+no new shared file, no family header. The only shared file touched is `init/fx_collect_targets_n2.inc`, which gained an unused `s32 cmd`
+parameter (z132 is its only includer; the object is unchanged: the original's `_unresolved` passes `cmd` in r4).
+Gates: 233 files OK / main.dol OK; fuzzy 33 rose (3 to 100%), 0 dropped; `equiv_check` total WARN 117 (unchanged; z171's only WARN is the
+known `fx_sphere32_place_r3` class); `fcheck2` 0 H hits on all 26 new bodies; `stconst` differences are base-register names only; `pcchk`
+clean; `effect_views.py` (wrappers generated into a scratch build dir) 30 views, 0 disagree, 0 oversize.
+
+### z132 (Skull Knight)
+* A scr80 relative (`fxscr80.h`): the beam step `fn_30_1650` is `fx_scr80_step` with other parts, a two-line strand loop after the draws
+  and the light at the destination; its start `fn_30_D4C` is `scr80_init.inc` at these offsets (32 bands whose progress wraps at
+  `span * 32 + 0x4000`, 32 orbit streams, the 128-point trail, no "a" group). The column (`fn_30_4C04` start, `fn_30_5000` step) shares the
+  beam's 0xE8..0x2AC layout (strand lines, strand progress) and adds 16 orbit streams.
+* Behaviour detail the sibling did not have: the strand places (`fn_30_4228`, `fn_30_60E8`) clamp a **copy** of the progress inside the
+  point loop and step the unclamped value (`r = q; clamp r; ...; q -= span`), where `fx_strands32_place_z110` clamps `q` itself. The
+  first draft copied z110's shape; the asm (`var_r16 = var_r17`) showed the copy.
+* Lever confirmed: the inline `fx_beam_mtx` in the strand-line loops hoisted the field addresses (`_savegpr_20` against `_savegpr_25`);
+  a module-local macro `Z132_BEAM_MTX` that writes the statements out fixed the register count (diff words 752 -> 414). `fx_beam_aim`
+  can stay inline in the loop.
+* `fn_30_39B8` is `fx_scr80_orbit_draw` at these offsets (texture 4, 32 streams); `fn_30_5D08` the same with halved width and alpha on odd
+  frames and depth sort; `fn_30_465C`/`fn_30_6508` are `fx_streams32_draw` with 8 segments, the line's matrix (`lmtx[line]` /
+  `lmtx[0]`) and halved width/alpha on odd frames.
+
+### z171 (Gemini Elf)
+* `fn_37_48` (collect variant) is exact: `s32 used[3] = {0, 0, 0}` (pool template at 0x188) marks the party members of the first mask; the
+  member not in it becomes `slot[2]`.
+* `fn_37_1DD8` is `fx_bgd_portrait_draw`'s body for the elves (static const eye/interest/scissor/viewport per id, `fn_8009788C` with
+  blend -1, the result kept in the work area): 99.9%.
+* The update `fn_37_2068` loops the beam parts once per elf (`cur`); per-elf arrays everywhere (`ptr[2][80]`, `po[2][32]`, colours
+  `dca[4][2]` indexed `[i][cur]`). Constant-first compares reproduced tests the compiler would otherwise fold or flip: `else if (0xFFFE <= ts)`
+  after `else if (ts < 0xFFFE)`, `0x8000 <= w->rprog[k]`, `0xFFFF <= w->stage`.
+* The update's scratch is 0x3FD8: the int-to-float temporaries start right after it (same rule as b179's `B179Sc`); with 0x4000 the frame
+  was 0x30 bigger and `equiv_check` warned about the psq offsets.
+* `sph_done` (+0x2F18) is an `s16` (both stores are `sth`; `equiv_check` reported the store width).
+* `fn_37_5210`: the overlay's corner coordinates come from two locals (`hw = 320`, `hh = 240`, used negated): with literal `-320.0f`
+  `equiv_check` warned about extra constants (the original has `fneg` of the pool value).
+* Quick wins taken: `fn_37_3094` computes `spin * tick` first (`tmpph`, like `fx_mb_place_r2`): 85.7 -> 99.8%; `fn_37_4E9C` reads `cur`
+  after `fn_800A1998`: 80.5 -> 92.3%.
+
+### Stand-ins needed before linking (`data_check.py --modules`)
+* z132: ORIG-ONLY 176.0f, 0.0f at `.rodata` 0xC0 (no user: a stripped body's literals, between `fn_30_60E8`'s 1.2 and `fn_30_4228`'s
+  1.8/2816/768; check the pool order there too).
+* z171: ORIG-ONLY 1.8f, 2816.0f, 768.0f at `.rodata` 0x160 (the stripped strand place of the per-elf strand tables +0x2A8/+0x3A8, which
+  the start still fills).
+
+### Leads for polishing
+* z132 `fn_30_4228` / `fn_30_60E8` (80.5%): the original keeps the three phase accumulators and the scratch walkers in stack slots
+  (`sp5C..sp64`, `sp54/58`) and its frame is 0x10 bigger; register allocation otherwise.
+* z132 `fn_30_39B8`, `fn_30_5D08`, z171 `fn_37_4348` (88.5-89.5%): the `fx_scr80_orbit_draw` shape is 0x10 short in the frame (two more
+  4-byte objects in the original; b027's own copy has the same miss).
+* z132 `fn_30_1650` (96.6%) / `fn_30_5000` (94.8%): the aim's `a`/`b` copies sit in the other order in the original frame (b declared
+  first?) and register colouring.
+* z171 `fn_37_4E9C` (92.3%), `fn_37_5C20` (83.9%): the original keeps the colour constants 0x80 in registers (`li r9,128` once) and reads
+  `spin * tick` before the OT call in 5C20; `fn_37_5210` (93.3%) scheduling of the overlay corners; `_unresolved` (96.6%).
+* Proposed names: z132 `fn_30_D4C` `fx_skull_beam_init`, `fn_30_1650` `fx_skull_beam_step`, `fn_30_39B8` `fx_skull_orbit_draw`,
+  `fn_30_4228` `fx_skull_strands_place`, `fn_30_465C` `fx_skull_strands_draw`, `fn_30_4C04` `fx_skull_col_init`, `fn_30_5000`
+  `fx_skull_col_step`, `fn_30_5D08` `fx_skull_col_orbit_draw`, `fn_30_60E8` `fx_skull_col_strands_place`, `fn_30_6508`
+  `fx_skull_col_strands_draw`; z171 `fn_37_48` `fx_gem_collect`, `fn_37_1068` `fx_gem_init`, `fn_37_1DD8` `fx_gem_portrait_draw`,
+  `fn_37_2068` `fx_gem_step`, `fn_37_3094` `fx_gem_grid_place`, `fn_37_3F7C` `fx_gem_orbit_place`, `fn_37_4348` `fx_gem_orbit_draw`,
+  `fn_37_4840` `fx_gem_disc_draw`, `fn_37_4BCC` `fx_gem_rise_place`, `fn_37_4E9C` `fx_gem_rise_draw`, `fn_37_5210` `fx_gem_overlay_draw`,
+  `fn_37_5944` `fx_gem_sparks_place`, `fn_37_5C20` `fx_gem_sparks_draw`, `fn_37_6294` `fx_gem_rays_draw`.
+
+### Tools (`build/run43/` of this worktree)
+`setup.py` (copies run40's helpers with paths rewritten: `asm.py`, `dd.py`, `drafts.py`, `fsc.py`, `pcchk.py`, `fuzzy.py`, `divscan.py`, ...),
+`near_scan.py` (the orchestrator's sibling scan writing `pairs_20261018.tsv`), `top.py MOD FN [N]` (nearest functions with C by opcode
+sequence, any size), `cg.py MOD` (callees of every original function), `mfz.py MOD...` (per-function fuzzy from the report), `opd.py MOD FN`
+(mnemonic-only diff: shows the structural differences that register and stack noise hide), `m2c/` (drafts of all 26 bodies),
+`start_report.json`.

@@ -1332,6 +1332,37 @@ attachment points 0 and 1, which the start points at joints 0x3D and 0x57), join
 bolts to their centre, gathers homing prisms there (0x97-0xB1) and from 0xD2 to 0x171 strikes the point mirrored in z with discs, kites,
 bolts and beams; glows ride on every Harpie's two attachment points from 0x1D to 0x177; it ends at 0x1A2 and reports 3 from 0xD2 to 0x181.
 
+Gemini Elf (`z171`, monsters 170 and 171; decompiled 2026-10-18, `docs/effect-lib.md` run 43) is the third user of the split-screen opening
+(row 0x36A/0x36B of the id table) with its own copy of the picture body: on frame 0 the elf with model id 0x36A is drawn into the left half
+and 0x36B into the right half (frame 0 of animation sets 3 and 4), copied to texture slot 3. The setup keeps the slot, model id and
+position of each elf and of the party member that is not in the first target mask, plus the attacker's side. The two halves of the picture
+(texture 1 left and right, then the same corners again with the screen texture 0x3E tinted blue-cyan / purple) slide in from below and
+above (0x500 a frame) over a grey full-screen fade; when both are in, the fade rises and falls (0x800 a frame) and the picture fades out
+(0x600). On frame 0x1E the elves are put 8 units either side of their places (mirrored by the attacker's side), the third member is moved
+800 units up out of view, both elves start animation set 3 and the model camera (set 3) of the first monster in the high half of the first
+target mask word starts; every frame from frame 1
+two scr80-like beams run, one per elf, from the middle of the elf's attachment points 0 and 1 to the targets' mean (the picture, grid,
+model shells, sphere burst and target sparks are drawn only in the first elf's pass; 80 rising sparks per elf, white and yellow round the
+first, white and cyan round the second; a disc and 32 orbiting streams per elf). The elves' beam parts start at frame 0x4B and reach stage 4
+at 0xAD (second elf) and 0xC9 (first); debug level 1 is set from frame 0x23 to 0xB6; the main stage goes to 5 at 0xB7, 0xFFFE at 0xDE and
+0xFFFF at 0xEF (the three models go back to their places, the model camera stops); done at 0x103. Original quirks: the per-elf strand
+tables (+0x2A8/+0x3A8 of the work area) are filled by the start but nothing places, steps or draws them (the strand body was stripped; its
+literals 1.8, 2816, 768 are still in the pool); the target sparks' second points (every odd spark draws a second, tinted square) are never
+moved to the spark's origin, so those squares are drawn round the world origin; the frame-0x1E block tests `frame >= 0x1E && frame <= 0x1E`;
+the grid growth `a500` advances once for each active elf (twice a frame); if a picture slot holds neither elf the picture body uses an
+uninitialised camera (defined under `TARGET_PC`).
+
+Skull Knight's special (`z132`, monster 27; decompiled 2026-10-18, run 43) is a scr80-family beam (32 bands, 32 orbiting streams, disc
+tables, model shells, the eight falling points, 128 trail points, the point light at the destination) plus two strand lines and a column
+at the attacker. The beam runs from the source (followed while its stage is below 4) to the first-frame mean of the targets; after its
+parts it aims two strand lines from the destination at attachment points of the targets (b1 and b2 with three or more targets, b0 and b1
+with two, b0 moved 32 units either way along x with one) and places and draws 32 strands of 9 points on each (radius 12 times the sine of
+the strand's phase plus 1.8 times its progress, height twice the line's length). The column (second work area) runs from frame 0: 16
+orbiting streams round the line from the attacker's attachment point 1 to 0 and one strand line on the same pair (it computes two
+identical lines and draws the first), ended at frame 0x6E with a 16-frame fade. The beam runs from frame 0x1E; its stage goes to 1, 4, 5 and
+0xFFFF at frames 0x28, 0x3F, 0x55 and 0x96; done at frame 0xC8. Unlike the scr80 family's slip (3.7) the light here brightens from stage 5
+and fades from 0xFFFF; the final `done == 2` test can never be true, as in that family. A stripped body left 176.0 and 0.0 in the pool.
+
 Hane-Hane's special (`z121`, monster 75) and Enchanting Mermaid's (`z069`, monster 114; run 36, `include/effect/lib/fxvz.h`) are the
 vortex of `b078` (above, 3.7) made to travel: on the first frame the entry function stores the attachment points of every model of the
 second target mask, and the vortex's centre walks along that chain of points (from target *k* to *k* + 1 by 0x200 per frame once frame
