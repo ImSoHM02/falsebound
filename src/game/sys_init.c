@@ -24,7 +24,7 @@ void cam_init(void);
 void fn_800A4C1C(void);
 void fog_init(void);
 void model_init_all(void);
-void fn_800A2BA8(void);
+void particle_init(void);
 void fn_800A98C4(void);
 void fn_8009EEB4(void);
 void fn_80091B2C(void);
@@ -70,7 +70,7 @@ void game_init(void)
     fog_init();
     fade_init();
     model_init_all();
-    fn_800A2BA8();
+    particle_init();
     fn_800A98C4();
     fn_8009EEB4();
     fn_80091B2C();
