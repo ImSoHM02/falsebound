@@ -6,10 +6,12 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxslf.h>
+#include <effect/lib/fxwz061.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x160 _unresolved (size 0x3AC) */
+/* @text 0x160 _unresolved (size 0x3AC): after fx_collect_targets_n_z061 below */
 /* @text 0x50C fn_18_50C (size 0x1F8) */
 
 #define FXTI_NAME fn_18_50C
@@ -30,16 +32,16 @@
 
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0x704 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xB08 */
-/* @text 0xD68 fn_18_D68 (size 0x854) */
-/* @text 0x15BC fn_18_15BC (size 0xC64) */
-/* @text 0x2220 fn_18_2220 (size 0x318) */
-/* @text 0x2538 fn_18_2538 (size 0x470) */
+#include "effect/lib/wave/fx_wave_init_z061.inc" /* @text 0xD68 */
+#include "effect/lib/wave/fx_wave_update_z061.inc" /* @text 0x15BC */
+#include "effect/lib/wave/fx_wave_rings16_pts_z061.inc" /* @text 0x2220 */
+#include "effect/lib/wave/fx_wave_rings16_draw_z061.inc" /* @text 0x2538 */
 #include "effect/lib/wave/fx_wave_rings16_r1.inc" /* @text 0x29A8 */
-/* @text 0x2BD4 fn_18_2BD4 (size 0x430) */
+#include "effect/lib/wave/fx_wave_discs_draw_z061.inc" /* @text 0x2BD4 */
 #include "effect/lib/wave/fx_wave_fields_r1.inc" /* @text 0x3004 */
-/* @text 0x32CC fn_18_32CC (size 0x33C) */
+#include "effect/lib/wave/fx_wave_fields_draw_z061.inc" /* @text 0x32CC */
 #include "effect/lib/wave/fx_wave_helices_r1.inc" /* @text 0x3608 */
-/* @text 0x38E0 fn_18_38E0 (size 0x368) */
+#include "effect/lib/wave/fx_wave_helices_draw_z061.inc" /* @text 0x38E0 */
 /* Work area of the wave table in this module (fields at this module's offsets; see wave/fx_wave_table_v.inc). */
 typedef struct FxWaveTblWork {
     /* 0x000 */ u8 pad0[0x14];
@@ -62,7 +64,7 @@ typedef struct FxWaveTblScratch {
 
 #include "effect/lib/wave/fx_wave_table_v.inc" /* @text 0x3C48 */
 #include "effect/lib/wave/fx_wave_table_draw_r1.inc" /* @text 0x3D5C */
-/* @text 0x4140 fn_18_4140 (size 0x1EC) */
+#include "effect/lib/wave/fx_wave_ring_z061.inc" /* @text 0x4140 */
 #include "effect/lib/wave/fx_wave_ring_draw_r1.inc" /* @text 0x432C */
 #include "effect/lib/ring/fx_halo33_place_r4.inc" /* @text 0x4640 */
 #include "effect/lib/ring/fx_halo33_draw_r5.inc" /* @text 0x4804 */
@@ -71,4 +73,102 @@ typedef struct FxWaveTblScratch {
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4E64 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_18_30 (size 0x130) */
+#include "effect/lib/init/fx_collect_targets_n_z061.inc" /* @text 0x30 */
+
+/*
+ * The effect function of z061: the start collects the targets (fx_collect_targets_n_z061), then runs the wave start
+ * (fx_wave_init_z061) and the trail start (fn_18_50C) while each works. On the first frame it takes the first target's
+ * attachment point 0 as the source and the second mask's points as the wave targets; each frame it runs the trails
+ * from frame 10 and the wave from frame 15, closes the trails at frame 40, pushes the wave's stage on (1 at 50, 2 at
+ * 58, 4 at 62, 0xFFFF at 122) and grows its closing fade (0x600 per frame up to 0x4000, then 0x300, to 0x8000).
+ */
+s32 _unresolved(void* arg, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxSlfCtl* ctl = (FxSlfCtl*)arg;
+    FxWaveWork_z061* wv = (FxWaveWork_z061*)(ctl + 1);
+    FxTrailWork* tr = (FxTrailWork*)(wv + 1);
+    Vec dir;
+    s32 i;
+    s32 ret;
+
+    if (cmd >= 0) {
+        ret = fx_collect_targets_n_z061(ctl, cmd);
+        if (ret == 0) {
+            ret = fx_wave_init_z061((FxWaveCtl*)ctl, cmd, wv);
+        }
+        if (ret == 0) {
+            ret = fn_18_50C(ctl, cmd, tr);
+        }
+        return ret;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    fn_800A8684();
+    fn_800A86A4();
+    if (ctl->frame == 0) {
+        fn_8009575C(ctl->a[0], 0, &ctl->src);
+        for (i = 0; i < ctl->nb; i++) {
+            fn_8009575C(ctl->b[i], 0, &wv->pts30[i]);
+        }
+    }
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    if (ctl->frame >= 0xA && tr->mode < 0x10000) {
+        fx_trails_step((FxTrailHost*)ctl, cmd, tr);
+    }
+    if (ctl->frame >= 0xF && wv->stage < 0x10000) {
+        fx_wave_update_z061((FxWaveCtl*)ctl, cmd, wv);
+    }
+    if (ctl->frame >= 0x28 && tr->mode < 0xFFFF) {
+        tr->mode = 0xFFFF;
+    }
+    if (ctl->frame >= 0x32 && wv->stage < 1) {
+        wv->stage = 1;
+    }
+    if (ctl->frame >= 0x3A && wv->stage < 2) {
+        wv->stage = 2;
+    }
+    if (ctl->frame >= 0x3E && wv->stage < 3) {
+        wv->stage = 4;
+    }
+    if (ctl->frame >= 0x7A && wv->stage < 0xFFFF) {
+        wv->stage = 0xFFFF;
+    }
+    if (wv->stage == 0xFFFF) {
+        if (wv->fade < 0x4000) {
+            wv->fade += 0x600;
+        } else {
+            wv->fade += 0x300;
+        }
+        if (0x8000 <= wv->fade) {
+            wv->fade = 0x8000;
+        }
+    }
+    if (wv->stage == 0x10000) {
+        ctl->done = 0x10000;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}

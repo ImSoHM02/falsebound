@@ -1,0 +1,151 @@
+/*
+ * Start state of z110 (fn_27_7C4): fx_slf_init (fxslf.h) for z110's sets: textures 1, 0x25, 0x24, 0x17 (the result is 5
+ * when one is missing, else 0); progress i * -(lag * 0x4000 / 32 + 0x4000) / 32 for the 32 orbiting sprites and the
+ * 32 strands, -i * 0x4000 / 48 for the streams and / 10 for the discs; blue ring and disc colours, the light off in
+ * slot 3, type 4.
+ */
+static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
+{
+    s32 ret;
+    u32 i;
+
+    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
+    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
+    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
+    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
+    if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    ctl->scale.x = 1.0f;
+    ctl->scale.y = 1.0f;
+    ctl->scale.z = 1.0f;
+    w->frame = 0;
+    w->stage = 0;
+    w->w28 = -1;
+    w->w38 = 0;
+    w->w2c = 2.5f;
+    w->fade = 0;
+    w->rate_end = 0x300;
+    w->lag_o = 0x300;
+    for (i = 0; i < 32; i++) {
+        w->prog_o[i] = (s32)(i * -(w->lag_o * 32 + 0x4000)) / 32;
+        w->laps_o[i] = 0;
+    }
+    w->rate_o = 0x480;
+    w->k_o = 60.0f;
+    w->width_o = 0.6f;
+    w->col_o[0] = 0x80;
+    w->col_o[1] = 0x80;
+    w->col_o[2] = 0x80;
+    w->col_o[3] = 0x60;
+    w->lag_s = 0x350;
+    for (i = 0; i < 48; i++) {
+        w->prog_s[i] = ((s32)(i * -0x4000)) / 48;
+        w->laps_s[i] = 0;
+    }
+    w->rate_s = 0x480;
+    w->k_s = 20.0f;
+    w->width_s = 0.3f;
+    w->col_s[0] = 0x80;
+    w->col_s[1] = 0x80;
+    w->col_s[2] = 0x80;
+    w->col_s[3] = 0x60;
+    w->grow_r1 = 0;
+    w->grow_r2 = 0;
+    w->rate_r = 0x200;
+    w->w464 = 6.0f;
+    w->w468 = 12.0f;
+    w->w46c = 2.0f;
+    w->col_ra[0] = 0xDF;
+    w->col_ra[1] = 0xEF;
+    w->col_ra[2] = 0xFF;
+    w->col_ra[3] = 0x80;
+    w->col_rb[0] = 0;
+    w->col_rb[1] = 0x20;
+    w->col_rb[2] = 0xFF;
+    w->col_rb[3] = 0x80;
+    w->w470 = 0x800;
+    w->w474 = 1.05f;
+    for (i = 0; i < 10; i++) {
+        w->prog_d[i] = ((s32)(i * -0x4000)) / 10;
+        w->r_d[i] = 10.0f;
+        w->laps_d[i] = 0;
+    }
+    w->rate_d = 0x600;
+    w->k_d = 2.0f;
+    w->col_da[0] = 0xDF;
+    w->col_da[1] = 0xEF;
+    w->col_da[2] = 0xFF;
+    w->col_da[3] = 0x80;
+    w->col_db[0] = 0;
+    w->col_db[1] = 0x20;
+    w->col_db[2] = 0xFF;
+    w->col_db[3] = 0x80;
+    w->ph_d = 0xAAA;
+    w->amp_d = 1.05f;
+    w->lag_i = 0x380;
+    for (i = 0; i < 32; i++) {
+        w->prog_i[i] = (s32)(i * -(w->lag_i * 32 + 0x4000)) / 32;
+        w->laps_i[i] = 0;
+    }
+    w->rate_i = 0x450;
+    w->k_i = 32.0f;
+    w->width_i = 4.0f;
+    w->col_i[0] = 0x80;
+    w->col_i[1] = 0x80;
+    w->col_i[2] = 0x80;
+    w->col_i[3] = 0x60;
+    w->w76c = 30.0f;
+    w->w770 = 0.5f;
+    w->w774 = 1.0f;
+    {
+        s32 zero = 0;
+
+        w->w758 = zero;
+        w->w760 = zero;
+        w->w764 = zero;
+        if (zero == 0) {
+            w->w778 = w->w76c;
+        } else {
+            w->w778 = w->w76c * w->w2c;
+        }
+    }
+    w->w788[0] = 0x70;
+    w->w788[1] = 0x78;
+    w->w788[2] = 0x80;
+    w->w788[3] = 0x10;
+    w->w78c[0] = 0x40;
+    w->w78c[1] = 0xFF;
+    w->w78c[3] = 0xFF;
+    w->w78c[2] = w->w78c[3];
+    w->w75c = 0x1000;
+    w->w768 = 0x200;
+    w->w77c[0] = 0x80;
+    w->w77c[1] = 0x80;
+    w->w77c[2] = 0;
+    w->w77c[3] = 0;
+    w->w77c[4] = 0x20;
+    w->w77c[5] = 0x20;
+    w->w7a4 = 0;
+    w->w798[0] = 0x60;
+    w->w798[1] = 0x70;
+    w->w798[2] = 0x80;
+    w->w798[3] = 0x10;
+    w->w79c[0] = 0x40;
+    w->w79c[1] = 0x80;
+    w->w79c[2] = 0x80;
+    w->w790 = 80.0f;
+    w->w794 = 8.0f;
+    w->w7a0 = 0x800;
+    w->w7a8 = 0x200;
+    w->light_level = 0;
+    w->light_t = 0;
+    w->light_slot = 3;
+    w->light_type = 4;
+    w->light_rgb[0] = 0x20;
+    w->light_rgb[1] = 0x40;
+    w->light_rgb[2] = 0xFF;
+    return ret;
+}

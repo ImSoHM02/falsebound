@@ -20,7 +20,9 @@ typedef struct FxWaveWork_fxwaveringr1 {
 } FxWaveWork_fxwaveringr1;
 
 typedef struct FxWaveScratch_fxwaveringr1 {
-    /* 0x000 */ u8 pad0[0x429C];
+    /* 0x000 */ u8 pad0[0xC];
+    /* 0x00C */ Vec dst;
+    /* 0x018 */ u8 pad18[0x429C - 0x18];
     /* 0x429C */ Vec origin;
     /* 0x42A8 */ Vec ring[64];
     /* 0x45A8 */ s32 live;
@@ -57,7 +59,7 @@ static void fx_wave_ring_r1(FxWaveOuter* a, FxWaveWork_fxwaveringr1* w, FxWaveSc
     if (sel == 0) {
         s->origin = a->origin;
     } else {
-        s->origin = s->ring[0];
+        s->origin = s->dst; /* dead: sel is always 0 */
     }
     rad = amp * (f32)n / 16384.0f;
     for (k = 0; k < 64; k++) {
