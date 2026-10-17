@@ -1,0 +1,104 @@
+/*
+ * The picture that z008 cuts in two (fx_bgd_split_draw): every monster of the first target mask that is Swamp
+ * Battleguard (model id 0x229) or Lava Battleguard (0xB) is drawn once with its own camera into a scissored half of the
+ * screen (0x229 the upper half, 0xB the lower), lit by a white point light at the eye, posed at frame 109 (0x229) or
+ * 66 (0xB) of animation set 3; then the screen is copied into texture slot 3 and cleared. The table holds the model
+ * ids of four other effects of the same family; only row 1 is read.
+ */
+static void fx_bgd_portrait_draw(void)
+{
+    ModelXform xf = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } };
+    s32 ids[5][3] = {
+        { 0x367, 0x368, 0x369 },
+        { 0x229, 0xB, -1 },
+        { 0x36A, 0x36B, -1 },
+        { 0x306, 0x22, -1 },
+        { 0x306, 0x2D1, -1 },
+    };
+    static const Vec eye_a = { 15.5f, 8.5f, -0.5f };
+    static const Vec int_a = { 0.0f, 8.5f, -0.5f };
+    static const Scissor sc_a = { 0, 0x280, 0, 0xF0 };
+    static const HSD_RectS16 vp_a = { 0, 0x280, 0, 0x1E0 };
+    static const Vec eye_b = { -18.5f, 13.0f, -8.0f };
+    static const Vec int_b = { 0.0f, 15.5f, -8.0f };
+    static const Scissor sc_b = { 0, 0x280, 0xF0, 0x1E0 };
+    static const HSD_RectS16 vp_b = { 0, 0x280, 0, 0x1E0 };
+    static const GXColor c_white = { 0xFF, 0xFF, 0xFF, 0xFF };
+    static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
+    ModelAnim anim;
+    Vec eye;
+    Vec interest;
+    HSD_LightPointDesc desc;
+    Scissor sc;
+    HSD_RectS16 vp;
+    s32 side;
+    s32 mon;
+    s32 mask;
+    GXColor col;
+    s32 slot;
+    s32 id;
+    s32 hit;
+    f32 frame;
+    s32 set;
+
+    mask = fn_800A8684();
+    while (fn_800AE47C(&mask, &side, &mon) != 0) {
+        slot = fn_800AE52C(side, mon);
+        id = fn_8009A29C(slot);
+        hit = 0;
+        if (id == ids[1][0]) {
+            hit = 1;
+        }
+        if (id == ids[1][1]) {
+            hit = 1;
+        }
+        if (id == ids[1][2]) {
+            hit = 1;
+        }
+        if (hit == 0) {
+            continue;
+        }
+        switch (id) {
+        case 0x229:
+            eye = eye_a;
+            interest = int_a;
+            sc = sc_a;
+            vp = vp_a;
+            set = 3;
+            frame = 109.0f;
+            break;
+        case 0xB:
+            eye = eye_b;
+            interest = int_b;
+            sc = sc_b;
+            vp = vp_b;
+            set = 3;
+            frame = 66.0f;
+            break;
+        default:
+            continue;
+        }
+        if (fn_80093F48(&eye, &interest, &sc, &vp) != 0) {
+            fn_800A36B0(-1);
+            col = c_white;
+            desc = desc_tpl;
+            fn_800A46E4(3, 4, &col, &eye, &desc);
+            fn_800A3740(3);
+            fn_80096C5C(&anim);
+            anim.set[0] = set;
+            anim.chan[0].frame = frame;
+            if (fn_8009788C(slot, &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
+                fn_8009784C();
+            }
+            fn_80093E40();
+        }
+    }
+    fn_8009F260((GameTexBuf*)fn_8009786C(3), 0, 1);
+    fn_800A0480(1);
+    fn_800A0300(1);
+    fn_8009FEF0(3);
+    fn_8009FE20();
+    fn_8009FEF0(-1);
+    fn_800A0300(-1);
+    fn_800A0480(-1);
+}

@@ -1052,3 +1052,8 @@ z175 fn_169_4C54 fx_rkt_flakes_step rkt/fx_rkt_flakes_step.inc
 b105 fn_113_728 fx_b7_part_init_b105 b7/fx_b7_part_init_b105.inc
 b159 fn_228_52F0 fx_strips_step_b159 strip/fx_strips_step_b159.inc
 b159 fn_228_58F8 fx_b159_bridges_step strip/fx_b159_bridges_step.inc
+z008 fn_165_21E0 fx_bgd_cracks_step bgd/fx_bgd_cracks_step.inc
+z008 fn_165_27F0 fx_strips_step_z008 strip/fx_strips_step_z008.inc
+z008 fn_165_3814 fx_bgd_chips_step bgd/fx_bgd_chips_step.inc
+z008 fn_165_1C70 fx_bgd_split_draw bgd/fx_bgd_split_draw.inc
+z008 fn_165_191C fx_bgd_portrait_draw bgd/fx_bgd_portrait_draw.inc

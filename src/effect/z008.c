@@ -6,19 +6,507 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxbgd.h>
 
 #include "effect/lib/pool_head_a.inc"
 
-/* @text 0x191C fn_165_191C (size 0x354) */
-/* @text 0x1C70 fn_165_1C70 (size 0x570) */
-/* @text 0x21E0 fn_165_21E0 (size 0x610) */
-/* @text 0x27F0 fn_165_27F0 (size 0x608) */
+#include "effect/lib/bgd/fx_bgd_portrait_draw.inc" /* @text 0x191C */
+#include "effect/lib/bgd/fx_bgd_split_draw.inc" /* @text 0x1C70 */
+#include "effect/lib/bgd/fx_bgd_cracks_step.inc" /* @text 0x21E0 */
+#include "effect/lib/strip/fx_strips_step_z008.inc" /* @text 0x27F0 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x2DF8 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x32A0 */
-/* @text 0x3814 fn_165_3814 (size 0x4BC) */
+#include "effect/lib/bgd/fx_bgd_chips_step.inc" /* @text 0x3814 */
 #include "effect/lib/prim/fx_flash_step.inc" /* @text 0x3CD0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3F50 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x44C8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 /* @text 0x34 _unresolved (size 0x18E8) */
+
+/*
+ * The state of effect z008 (the special attack of Swamp Battleguard and Lava Battleguard: the two Battleguards are
+ * shown side by side in a split screen that slides apart, then they strike the ground together; cracks run out from
+ * the impact, rock chips and shards rise, beams and rings flash, and the screen fades back), in the slot's work area.
+ * It is an image of nothing on disc: the module lays it out itself (0x3210 bytes, cleared when the effect starts).
+ */
+typedef struct Z008Work {
+    /* 0x0000 */ s32 frame;
+    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
+    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x000C */ f32 scale;   /* -1 or 1: the side the first target faces */
+    /* 0x0010 */ GameTexBuf* tex[5];
+    /* 0x0024 */ FxRing rings[4];       /* stepped, never started */
+    /* 0x0184 */ FxLoop loops[20];
+    /* 0x07C4 */ FxBgdCrack cracks[40];
+    /* 0x0CC4 */ FxStripB strips[40];
+    /* 0x14E4 */ FxBgdChip chips[120];
+    /* 0x27A4 */ FxFlash flash;
+    /* 0x27B4 */ u8 fade_life;          /* screen fade back at the end */
+    /* 0x27B5 */ u8 fade_delay;
+    /* 0x27B6 */ u8 fade_max;
+    /* 0x27B7 */ u8 pad27B7;
+    /* 0x27B8 */ FxBeam beams[12];
+    /* 0x2AE8 */ FxDisc discs[2];
+    /* 0x2B68 */ f32 cx[9][12];         /* the nine cracks from the impact (12 points each) */
+    /* 0x2D18 */ f32 cz[9][12];
+    /* 0x2EC8 */ f32 gx[6][8];          /* six cracks round the second point (8 points each); the chips rise from them */
+    /* 0x2F88 */ f32 gz[6][8];
+    /* 0x3048 */ f32 lx[16];            /* one long crack towards the Battleguards */
+    /* 0x3088 */ f32 lz[16];
+    /* 0x30C8 */ Vec center;            /* the impact point */
+    /* 0x30D4 */ Vec center2;
+    /* 0x30E0 */ s32 slot[3];           /* model slots: Swamp Battleguard, Lava Battleguard, the third monster */
+    /* 0x30EC */ Vec mpos[3];           /* their positions at the start */
+    /* 0x3110 */ u8 noise[256];
+} Z008Work; /* size 0x3210 */
+
+s32 _unresolved(void* arg, s32 cmd)
+{
+    static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
+    static const GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
+    static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xFF };
+    static const GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
+    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x20 };
+    static const GXColor c_loop0_b = { 0xC0, 0x50, 0x00, 0x00 };
+    static const GXColor c_loop0_a = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static const GXColor c_loop1_b = { 0x80, 0x80, 0x80, 0x60 };
+    static const GXColor c_loop1_a = { 0xC0, 0x60, 0x00, 0x00 };
+    static const GXColor c_crack0_a = { 0x80, 0x80, 0x80, 0x40 };
+    static const GXColor c_crack0_b = { 0x80, 0x80, 0x80, 0x00 };
+    static const GXColor c_crack1_a = { 0x80, 0x80, 0x80, 0x60 };
+    static const GXColor c_crack1_b = { 0x80, 0x80, 0x80, 0x00 };
+    static const GXColor c_crack2_a = { 0x80, 0x80, 0x80, 0x60 };
+    static const GXColor c_crack2_b = { 0x80, 0x80, 0x80, 0x00 };
+    static const GXColor c_crack3_a = { 0x80, 0x80, 0x80, 0x60 };
+    static const GXColor c_crack3_b = { 0x80, 0x80, 0x80, 0x00 };
+    static const GXColor c_strip = { 0x80, 0x60, 0x30, 0x18 };
+    static const GXColor c_flash = { 0x80, 0x78, 0x78, 0x00 };
+    Z008Work* w = arg;
+    GfxOT* ot;
+    FxQuadC fq;
+    Vec b;
+    Vec a;
+    Mtx m;
+    Vec v;
+    Vec p;
+    s32 seen[3];
+    Vec ang;
+    GXColor col;
+    s32 side;
+    s32 mon;
+    s32 mask;
+    f32 h;
+    f32 len;
+    f32 an;
+    f32 dx;
+    f32 dz;
+    s32 i;
+    s32 k;
+    s32 n;
+    s32 tick;
+    s32 slot;
+    s32 id;
+    u8* np;
+
+    ot = fn_800A1998();
+    if (cmd == -2 || cmd == -3) {
+        return 5;
+    }
+    if (cmd >= 0) {
+        memset(w, 0, sizeof(Z008Work));
+        w->target = fn_800A8684();
+        w->source = fn_800A86A4();
+        fn_800AD120(w->target, &v);
+        if (v.z >= 0.0f) {
+            w->scale = -1.0f;
+        } else {
+            w->scale = 1.0f;
+        }
+        np = w->noise;
+        for (i = 0; i < 256; i++) {
+            *np = rand() >> 4;
+            np++;
+        }
+        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
+        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+        w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x34);
+        w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 8);
+        seen[2] = 0;
+        mask = w->target;
+        seen[1] = 0;
+        seen[0] = 0;
+        while (fn_800AE47C(&mask, &side, &mon) != 0) {
+            slot = fn_800AE52C(side, mon);
+            id = fn_8009A29C(slot);
+            seen[mon] = 1;
+            switch (id) {
+            case 0x229:
+                w->slot[0] = slot;
+                fn_80095D6C(slot, &w->mpos[0]);
+                break;
+            case 0xB:
+                w->slot[1] = slot;
+                fn_80095D6C(slot, &w->mpos[1]);
+                break;
+            }
+        }
+        for (i = 0; i < 3; i++) {
+            if (seen[i] == 0) {
+                slot = fn_800AE52C(side, i);
+                w->slot[2] = slot;
+                fn_80095D6C(slot, &w->mpos[2]);
+            }
+        }
+        w->center.y = 0.0f;
+        w->center.x = 0.0f;
+        w->center2.y = 0.0f;
+        w->center2.x = 0.0f;
+        w->center.z = -39.0f * w->scale;
+        w->center2.z = 50.0f * w->scale;
+        return 0;
+    }
+    w->frame++;
+    switch (w->frame) {
+    case 1:
+        fx_bgd_portrait_draw();
+        break;
+    case 9:
+        for (i = 0; i < 3; i++) {
+            v = w->mpos[i];
+            switch (i) {
+            case 0:
+                v.x = 10.0f * w->scale;
+                break;
+            case 1:
+                v.x = -10.0f * w->scale;
+                break;
+            case 2:
+                v.y = 800.0f;
+                break;
+            }
+            fn_80095C74(w->slot[i], &v);
+            if (i < 2) {
+                fn_80096B14(w->slot[i], 3);
+            }
+        }
+        mask = w->target >> 16;
+        if (fn_800AE47C(&mask, &side, &mon) != 0) {
+            fn_8009386C(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+        }
+        break;
+    case 0x76:
+        w->discs[0].life = w->discs[0].life_max = 2;
+        w->discs[0].delay = 0;
+        w->discs[0].flags = 0xC0;
+        w->discs[0].nseg = 9;
+        w->discs[0].c1 = c_disc_a;
+        w->discs[0].c2 = c_disc_b;
+        w->discs[0].radius = 60.0f;
+        w->discs[0].width = 0.0f;
+        w->discs[0].dradius = 0.0f;
+        w->discs[0].pos = w->center;
+        break;
+    case 0x77:
+        for (i = 0; i < 6; i++) {
+            slot = fx_find_free_beam(w->beams, 12);
+            if (slot >= 0) {
+                w->beams[slot].life = w->beams[slot].life_max = 0x10;
+                w->beams[slot].delay = i;
+                w->beams[slot].flags = 1;
+                w->beams[slot].c0 = c_beam0;
+                w->beams[slot].c1 = c_beam1;
+                w->beams[slot].nseg = 0x1E;
+                w->beams[slot].seed = rand() >> 4;
+                w->beams[slot].table = w->noise;
+                w->beams[slot].scale = 18.0f;
+                w->beams[slot].half = 1.6f;
+                w->beams[slot].zscale = 0.35f;
+                w->beams[slot].drot.y = 3.1415927f * (1.0f + (f32)((rand() >> 4) % 100 - 0x32) / 100.0f) / 180.0f;
+                w->beams[slot].pos = w->center;
+                w->beams[slot].pos.y = 0.06f;
+            }
+        }
+        slot = fx_find_free_loop(w->loops, 20);
+        if (slot >= 0) {
+            w->loops[slot].life = w->loops[slot].life_max = 0x3B;
+            w->loops[slot].delay = 0;
+            w->loops[slot].flags = 0;
+            w->loops[slot].nseg = 9;
+            w->loops[slot].color_b = c_loop0_b;
+            w->loops[slot].color_a = c_loop0_a;
+            w->loops[slot].rx = 15.0f;
+            w->loops[slot].ry = 0.0f;
+            w->loops[slot].drx = 0.1f;
+            w->loops[slot].dry = 0.0f;
+            w->loops[slot].pos = w->center;
+            w->loops[slot].pos.y = 0.06f;
+        }
+        slot = fx_find_free_loop(w->loops, 20);
+        if (slot >= 0) {
+            w->loops[slot].life = w->loops[slot].life_max = 0x10;
+            w->loops[slot].delay = 0;
+            w->loops[slot].flags = 0;
+            w->loops[slot].nseg = 9;
+            w->loops[slot].color_b = c_loop1_b;
+            w->loops[slot].color_a = c_loop1_a;
+            w->loops[slot].rx = 10.0f;
+            w->loops[slot].ry = 0.0f;
+            w->loops[slot].drx = 20.0f;
+            w->loops[slot].dry = 10.0f;
+            w->loops[slot].pos = w->center;
+            w->loops[slot].pos.y = 0.05f;
+        }
+        for (i = 0; i < 9; i++) {
+            a = w->center;
+            b = w->center;
+            an = 3.1415927f * (180.0f + 20.0f * (f32)i) / 180.0f;
+            len = 70.0f * -w->scale + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+            b.x = b.x + len * (f32)cos(an);
+            b.z = b.z + len * (f32)sin(an);
+            w->cx[i][0] = a.x;
+            w->cz[i][0] = a.z;
+            w->cx[i][11] = b.x;
+            w->cz[i][11] = b.z;
+            for (k = 1; k < 11; k++) {
+                w->cx[i][k] = a.x + (b.x - a.x) / 11.0f * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+                w->cz[i][k] = a.z + (b.z - a.z) / 11.0f * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+            }
+            slot = fx_find_free_bgd_crack(w->cracks, 40);
+            if (slot >= 0) {
+                w->cracks[slot].life = w->cracks[slot].life_max = 0x3B;
+                w->cracks[slot].delay = 0;
+                w->cracks[slot].flags = 3;
+                w->cracks[slot].npts = 0xC;
+                w->cracks[slot].size = 1.2f;
+                w->cracks[slot].color_a = c_crack0_a;
+                w->cracks[slot].color_b = c_crack0_b;
+                w->cracks[slot].xs = w->cx[i];
+                w->cracks[slot].zs = w->cz[i];
+            }
+        }
+        a.x = 0.0f;
+        a.y = 0.0f;
+        a.z = -38.0f * w->scale;
+        b.x = 0.0f;
+        b.y = 0.0f;
+        b.z = 0.0f + w->scale;
+        dx = b.x - a.x;
+        dz = b.z - a.z;
+        h = fx_sqrtf(dx * dx + dz * dz);
+        ang.x = fx_atan2(h, 0.0f);
+        ang.y = fx_atan2(dx, dz);
+        ang.z = 0.0f;
+        fn_800A28F4(m, &ang);
+        p.x = 0.0f;
+        p.y = 7.0f;
+        p.z = 0.0f;
+        PSMTXMultVec(m, &p, &p);
+        for (k = 0; k < 16; k++) {
+            if (k == 0) {
+                w->lx[k] = a.x;
+                w->lz[k] = a.z;
+            } else {
+                w->lx[k] = a.x + (p.x * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f);
+                w->lz[k] = a.z + p.z * (f32)k;
+            }
+        }
+        slot = fx_find_free_bgd_crack(w->cracks, 30);
+        if (slot >= 0) {
+            w->cracks[slot].life = w->cracks[slot].life_max = 0x3B;
+            w->cracks[slot].delay = 0;
+            w->cracks[slot].flags = 3;
+            w->cracks[slot].npts = 0x10;
+            w->cracks[slot].size = 3.0f;
+            w->cracks[slot].dsize = 0.1f;
+            w->cracks[slot].color_a = c_crack1_a;
+            w->cracks[slot].color_b = c_crack1_b;
+            w->cracks[slot].xs = w->lx;
+            w->cracks[slot].zs = w->lz;
+        }
+        for (i = 0; i < 4; i++) {
+            a = w->center2;
+            b = w->center2;
+            an = 3.1415927f * (45.0f + 90.0f * (f32)i) / 180.0f;
+            b.x = b.x + 70.0f * (f32)cos(an);
+            b.z = b.z + 70.0f * (f32)sin(an);
+            w->gx[i][0] = a.x;
+            w->gz[i][0] = a.z;
+            w->gx[i][7] = b.x;
+            w->gz[i][7] = b.z;
+            for (k = 1; k < 7; k++) {
+                w->gx[i][k] = a.x + (b.x - a.x) / 7.0f * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gz[i][k] = a.z + (b.z - a.z) / 7.0f * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+            }
+            slot = fx_find_free_bgd_crack(w->cracks, 40);
+            if (slot >= 0) {
+                w->cracks[slot].life = w->cracks[slot].life_max = 0x2D;
+                w->cracks[slot].delay = 0xE;
+                w->cracks[slot].flags = 3;
+                w->cracks[slot].npts = 8;
+                w->cracks[slot].size = 4.0f;
+                w->cracks[slot].dsize = 0.1f;
+                w->cracks[slot].color_a = c_crack2_a;
+                w->cracks[slot].color_b = c_crack2_b;
+                w->cracks[slot].xs = w->gx[i];
+                w->cracks[slot].zs = w->gz[i];
+            }
+        }
+        for (i = 4; i < 6; i++) {
+            a = w->center2;
+            b = w->center2;
+            an = 3.1415927f * (180.0f * (f32)i) / 180.0f;
+            b.x = b.x + 80.0f * (f32)cos(an);
+            b.z = b.z + 80.0f * (f32)sin(an);
+            w->gx[i][0] = a.x;
+            w->gz[i][0] = a.z;
+            w->gx[i][7] = b.x;
+            w->gz[i][7] = b.z;
+            for (k = 1; k < 7; k++) {
+                w->gx[i][k] = a.x + (b.x - a.x) / 7.0f * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gz[i][k] = a.z + (b.z - a.z) / 7.0f * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+            }
+            slot = fx_find_free_bgd_crack(w->cracks, 40);
+            if (slot >= 0) {
+                w->cracks[slot].life = w->cracks[slot].life_max = 0x2D;
+                w->cracks[slot].delay = 0xE;
+                w->cracks[slot].flags = 3;
+                w->cracks[slot].npts = 8;
+                w->cracks[slot].size = 4.0f;
+                w->cracks[slot].dsize = 0.1f;
+                w->cracks[slot].color_a = c_crack3_a;
+                w->cracks[slot].color_b = c_crack3_b;
+                w->cracks[slot].xs = w->gx[i];
+                w->cracks[slot].zs = w->gz[i];
+            }
+        }
+        for (i = 0; i < 6; i++) {
+            for (k = 1; k < 7; k++) {
+                slot = fx_find_free_bgd_strip(w->strips, 40);
+                if (slot >= 0) {
+                    w->strips[slot].life = w->strips[slot].life_max = 0x2C - k;
+                    w->strips[slot].delay = k + 0xF;
+                    w->strips[slot].flags = 2;
+                    w->strips[slot].variant = 0xA;
+                    w->strips[slot].nseg = 0x12;
+                    w->strips[slot].seed = rand() >> 4;
+                    w->strips[slot].table = w->noise;
+                    w->strips[slot].color = c_strip;
+                    w->strips[slot].scale_b = 3.5f;
+                    w->strips[slot].half = 1.0f;
+                    w->strips[slot].scale_a = 9.0f;
+                    w->strips[slot].pos.x = w->gx[i][k];
+                    w->strips[slot].pos.z = w->gz[i][k];
+                    w->strips[slot].pos.y = 0.0f;
+                }
+            }
+        }
+        break;
+    case 0xA2:
+        w->flash.life = w->flash.life_max = 0x10;
+        w->flash.delay = 0;
+        w->flash.flags = 0;
+        w->flash.blend = 1;
+        w->flash.color = c_flash;
+        w->flash.grow = 1.0f;
+        break;
+    case 0xB2:
+        for (i = 0; i < 3; i++) {
+            fn_80095C74(w->slot[i], &w->mpos[i]);
+        }
+        fn_800935A8();
+        w->fade_life = w->fade_max = 0x10;
+        w->fade_delay = 0;
+        break;
+    case 0xC2:
+        return 5;
+    }
+    if (w->flash.life != 0) {
+        w->flash.color.a = w->flash.color.a + 0xA;
+    }
+    if (w->frame >= 0x8B && w->frame < 0xAA) {
+        for (n = 0; n < 9; n++) {
+            s32 r0 = rand() >> 4;
+            s32 r1 = (rand() >> 4) % 6 + 1;
+
+            slot = fx_find_free_bgd_chip(w->chips, 120);
+            if (slot >= 0) {
+                w->chips[slot].life = w->chips[slot].life_max = 0xC;
+                w->chips[slot].delay = 0;
+                w->chips[slot].flags = 0;
+                w->chips[slot].spin[0] = (rand() >> 4) & 0xF;
+                w->chips[slot].spin[1] = (rand() >> 4) & 0xF;
+                w->chips[slot].spin[2] = (rand() >> 4) & 0xF;
+                w->chips[slot].shape = (rand() >> 4) & 7;
+                w->chips[slot].size = 3.0f + (f32)((rand() >> 4) % 250 - 0x7D) / 100.0f;
+                w->chips[slot].vy = 5.5f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
+                w->chips[slot].pos.x = w->gx[r0 % 6][r1];
+                w->chips[slot].pos.z = w->gz[r0 % 6][r1];
+                w->chips[slot].pos.y = 0.0f;
+            }
+        }
+    }
+    if (w->frame >= 0x77 && w->frame <= 0x7F) {
+        for (n = 0; n < 15; n++) {
+            slot = fx_find_free_bgd_chip(w->chips, 120);
+            if (slot >= 0) {
+                w->chips[slot].life = w->chips[slot].life_max = 0xC;
+                w->chips[slot].delay = 0;
+                w->chips[slot].flags = 0;
+                w->chips[slot].spin[0] = (rand() >> 4) & 7;
+                w->chips[slot].spin[1] = (rand() >> 4) & 7;
+                w->chips[slot].spin[2] = (rand() >> 4) & 7;
+                w->chips[slot].shape = (rand() >> 4) & 7;
+                w->chips[slot].size = 1.0f + (f32)((rand() >> 4) % 100 - 0x32) / 100.0f;
+                w->chips[slot].vy = 3.5f + (f32)((rand() >> 4) % 150 - 0x4B) / 100.0f;
+                w->chips[slot].pos = w->center;
+                w->chips[slot].pos.x = w->chips[slot].pos.x + (f32)((rand() >> 4) % 15 * 200 - 1500) / 100.0f;
+                w->chips[slot].pos.z = w->chips[slot].pos.z + (f32)((rand() >> 4) % 15 * 200 - 1500) / 100.0f;
+                w->chips[slot].pos.y = 0.0f;
+            }
+        }
+    }
+    fx_bgd_split_draw(ot, w->frame - 1);
+    if (w->fade_life == 0) {
+        tick = 0;
+    } else if (w->fade_delay != 0) {
+        w->fade_delay--;
+        tick = 0;
+    } else {
+        w->fade_life--;
+        tick = 1;
+    }
+    if (tick != 0) {
+        fq.hdr.flags = 6;
+        fq.hdr.tag = 0x48;
+        fq.hdr.count_m1 = 3;
+        fq.hdr.tex_layers = 0;
+        fq.hdr.vtx_prog = 0x9999Bull;
+        fq.hdr.next = NULL;
+        fn_8009FA6C(&fq.hdr, 1);
+        fn_8009FAD4(&fq.hdr, 2);
+        fq.hdr.flags |= 0x40000;
+        fq.pos[0].x = fq.pos[3].x = -320.0f;
+        fq.pos[1].x = fq.pos[2].x = 320.0f;
+        fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
+        fq.pos[0].y = fq.pos[1].y = -240.0f;
+        fq.pos[2].y = fq.pos[3].y = 240.0f;
+        col = c_fade;
+        col.a = FX_DIV(0x80, w->fade_max) * w->fade_life;
+        fq.color = col;
+        fn_800A0BE4(&fq.hdr, ot, 0);
+    }
+    fx_flash_step(&w->flash, ot, 1);
+    fx_bgd_cracks_step(w->cracks, ot, 0x28);
+    fx_strips_step_z008(w->strips, ot, 0x28);
+    fx_loops_step(w->loops, ot, 0x14);
+    fx_rings_step(w->rings, ot, 4);
+    fx_bgd_chips_step(w->chips, ot, 0x78);
+    fx_beams_step(w->beams, ot, 0xC);
+    fx_discs_step(w->discs, ot, 2);
+    if (w->frame >= 0x87 && w->frame <= 0xB2) {
+        return 3;
+    }
+    return 0;
+}
