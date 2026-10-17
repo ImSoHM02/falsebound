@@ -1,0 +1,139 @@
+/*
+ * Draws z121's band (fx_vz121_band_place): for each of the 16 rings, 12 quads between the lower edge (band_c1 and
+ * the ring's lower alpha) and the upper edge (band_c2 and the upper alpha), each drawn twice with the texture
+ * scrolled by sa * frame (forwards, then backwards) and sb * frame (u steps tw / 12, v steps th / 16; blend mode
+ * +0x70 unless it is -1); then a third time as a screen-copy quad (fx_quad_texture mode 2): its texture coordinates
+ * come from the wobbled points band2 (fx_quad_screen_uv2), its positions are the band quad's, tinted 80 70 60 with
+ * 0x50 / band_c2[3] of the ring's alphas, sorted 2 units behind.
+ */
+static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch* s)
+{
+    FxQuadT q;
+    FxQuadT qs;
+    Vec pts[4];
+    f32 depth[2];
+    s32 i;
+    s32 j;
+    GfxOT* ot;
+    s32 blend;
+    s16 tsa;
+    s16 tsb;
+    s16 du;
+    s16 dv;
+    s16 a;
+    s16 b;
+    u8 a0;
+    u8 a1;
+
+    ot = fn_800A1998();
+    q.q.hdr.flags = 0x886;
+    q.q.hdr.count_m1 = 3;
+    q.q.hdr.tag = 0x78;
+    q.q.hdr.tex_layers = 0;
+    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.next = NULL;
+    du = w->tw / 12;
+    dv = w->th / 16;
+    fn_8009FAD4(&q.q.hdr, 1);
+    qs.q.hdr.flags = 0x886;
+    qs.q.hdr.count_m1 = 3;
+    qs.q.hdr.tag = 0x78;
+    qs.q.hdr.tex_layers = 0;
+    qs.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    qs.q.hdr.next = NULL;
+    fn_8009FAD4(&qs.q.hdr, 1);
+    blend = w->blend;
+    fn_8009F914(&q.q.hdr, w->tex[0], 0);
+    q.q.v[0].uv.u = 0.0f;
+    q.q.v[0].uv.v = 0.0f;
+    q.q.v[1].uv.u = 1.0f;
+    q.q.v[1].uv.v = 0.0f;
+    q.q.v[2].uv.u = 1.0f;
+    q.q.v[2].uv.v = 1.0f;
+    q.q.v[3].uv.u = 0.0f;
+    q.q.v[3].uv.v = 1.0f;
+    if (blend != -1) {
+        fn_8009FA6C(&q.q.hdr, blend);
+    }
+    fx_quad_texture(&qs.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fn_8009FB34(&q.q.hdr, 0x40000);
+    fn_8009FB34(&qs.q.hdr, 0x40000);
+    tsa = w->sa * w->frame;
+    tsb = w->sb * w->frame;
+    for (i = 0; i < 16; i++) {
+        q.q.v[0].color.r = w->band_c1[0];
+        q.q.v[0].color.g = w->band_c1[1];
+        q.q.v[0].color.b = w->band_c1[2];
+        q.q.v[0].color.a = s->band_alpha[i][0];
+        q.q.v[1].color.r = w->band_c1[0];
+        q.q.v[1].color.g = w->band_c1[1];
+        q.q.v[1].color.b = w->band_c1[2];
+        q.q.v[1].color.a = s->band_alpha[i][0];
+        q.q.v[2].color.r = w->band_c2[0];
+        q.q.v[2].color.g = w->band_c2[1];
+        q.q.v[2].color.b = w->band_c2[2];
+        q.q.v[2].color.a = s->band_alpha[i][1];
+        q.q.v[3].color.r = w->band_c2[0];
+        q.q.v[3].color.g = w->band_c2[1];
+        q.q.v[3].color.b = w->band_c2[2];
+        q.q.v[3].color.a = s->band_alpha[i][1];
+        for (j = 0; j < 12; j++) {
+            b = tsb + (w->th * i) / 16;
+            a = tsa + (w->tw * j) / 12;
+            q.q.v[0].uv.u = (f32)a / (f32)w->tw;
+            q.q.v[0].uv.v = (f32)b / (f32)w->th;
+            q.q.v[1].uv.u = (f32)(a + du) / (f32)w->tw;
+            q.q.v[1].uv.v = (f32)b / (f32)w->th;
+            q.q.v[2].uv.u = (f32)(a + du) / (f32)w->tw;
+            q.q.v[2].uv.v = (f32)(b + dv) / (f32)w->th;
+            q.q.v[3].uv.u = (f32)a / (f32)w->tw;
+            q.q.v[3].uv.v = (f32)(b + dv) / (f32)w->th;
+            pts[0] = s->band[i][j][0];
+            pts[1] = s->band[i][j + 1][0];
+            pts[2] = s->band[i][j + 1][1];
+            pts[3] = s->band[i][j][1];
+            fn_800A2598(pts, view3d->view, &q.q.hdr, depth);
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            b = tsb + (w->th * i) / 16;
+            a = (w->tw * j) / 12 - tsa;
+            q.q.v[0].uv.u = (f32)a / (f32)w->tw;
+            q.q.v[0].uv.v = (f32)b / (f32)w->th;
+            q.q.v[1].uv.u = (f32)(a + du) / (f32)w->tw;
+            q.q.v[1].uv.v = (f32)b / (f32)w->th;
+            q.q.v[2].uv.u = (f32)(a + du) / (f32)w->tw;
+            q.q.v[2].uv.v = (f32)(b + dv) / (f32)w->th;
+            q.q.v[3].uv.u = (f32)a / (f32)w->tw;
+            q.q.v[3].uv.v = (f32)(b + dv) / (f32)w->th;
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            a0 = FX_DIV(s->band_alpha[i][0] * 0x50, w->band_c2[3]);
+            a1 = FX_DIV(s->band_alpha[i][1] * 0x50, w->band_c2[3]);
+            qs.q.v[0].color.r = 0x80;
+            qs.q.v[0].color.g = 0x70;
+            qs.q.v[0].color.b = 0x60;
+            qs.q.v[0].color.a = a0;
+            qs.q.v[1].color.r = 0x80;
+            qs.q.v[1].color.g = 0x70;
+            qs.q.v[1].color.b = 0x60;
+            qs.q.v[1].color.a = a0;
+            qs.q.v[2].color.r = 0x80;
+            qs.q.v[2].color.g = 0x70;
+            qs.q.v[2].color.b = 0x60;
+            qs.q.v[2].color.a = a1;
+            qs.q.v[3].color.r = 0x80;
+            qs.q.v[3].color.g = 0x70;
+            qs.q.v[3].color.b = 0x60;
+            qs.q.v[3].color.a = a1;
+            pts[0] = s->band2[i][j][0];
+            pts[1] = s->band2[i][j + 1][0];
+            pts[2] = s->band2[i][j + 1][1];
+            pts[3] = s->band2[i][j][1];
+            fn_800A2598(pts, view3d->view, &qs.q.hdr, &depth[1]);
+            fx_quad_screen_uv2(&qs.q, 0, 0.0f);
+            qs.q.v[0].pos = q.q.v[0].pos;
+            qs.q.v[1].pos = q.q.v[1].pos;
+            qs.q.v[2].pos = q.q.v[2].pos;
+            qs.q.v[3].pos = q.q.v[3].pos;
+            fn_800A0BE4(&qs.q.hdr, ot, (u32)(4.0f * (2.0f + depth[0])));
+        }
+    }
+}

@@ -14,18 +14,23 @@
 #include "effect/lib/init/fx_ten_init.inc" /* @text 0x4E4 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x6DC */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0x878 */
-/* @text 0xC00 fn_29_C00 (size 0x8A0) */
-/* @text 0x14A0 fn_29_14A0 (size 0x92C) */
+#include "effect/lib/vz/fx_vz121_init.inc" /* @text 0xC00 */
+#include "effect/lib/vz/fx_vz121_update.inc" /* @text 0x14A0 */
 #include "effect/lib/vz/fx_vz121_band_place.inc" /* @text 0x1DCC */
-/* @text 0x224C fn_29_224C (size 0x858) */
-/* @text 0x2AA4 fn_29_2AA4 (size 0x2CC) */
-/* @text 0x2D70 fn_29_2D70 (size 0x350) */
+#include "effect/lib/vz/fx_vz121_band_draw.inc" /* @text 0x224C */
+#include "effect/lib/vz/fx_vz121_rings_place.inc" /* @text 0x2AA4 */
+#include "effect/lib/vz/fx_vz121_rings_draw.inc" /* @text 0x2D70 */
 #include "effect/lib/ring/fx_cyls16_place_r2.inc" /* @text 0x30C0 */
-/* @text 0x3360 fn_29_3360 (size 0x2B4) */
+#include "effect/lib/vz/fx_vz121_cyls_draw.inc" /* @text 0x3360 */
 #include "effect/lib/ring/fx_pairs160_place_r3.inc" /* @text 0x3614 */
-/* @text 0x37C4 fn_29_37C4 (size 0x4D8) */
+#include "effect/lib/vz/fx_vz121_pairs_draw.inc" /* @text 0x37C4 */
 #include "effect/lib/orb/fx_orbrings16_place_z069_r2.inc" /* @text 0x3C9C */
 #include "effect/lib/orb/fx_orbs100_draw_r2.inc" /* @text 0x3F68 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
+
+#define VZU_WORK FxVz121Work
+#define VZU_INIT fx_vz121_init
+#define VZU_UPDATE fx_vz121_update
+#include "effect/lib/vz/vz_unresolved.inc"

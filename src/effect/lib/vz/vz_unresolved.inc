@@ -1,0 +1,96 @@
+/*
+ * Parameters: VZU_WORK the work type of the vortex (+0x30C), VZU_INIT / VZU_UPDATE its start and frame bodies.
+ *
+ * The effect function of z121 and z069: the controller (FxOrb64Ctl), the travelling vortex (+0x30C) and the
+ * ten-part effect of fx_ten_init right behind it, which is started and never run. The start collects the targets,
+ * runs fx_ten_init and the vortex start. Each frame takes the attachment point of the first target mask and, on the
+ * first frame, of every model of the second mask (the chain the vortex walks), runs the vortex while it is not done
+ * and pushes its stages at fixed frames (rings from 0x14, their spread from 0x32, the travel phase from 0x46, the
+ * walk along the targets from 0x96, the closing stages at 0xDC and 0xF0); it finishes when the vortex is done and
+ * gives up after 300 frames.
+ */
+s32 _unresolved(void* arg, s32 cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
+    VZU_WORK* w;
+    Vec dir;
+    s32 i;
+    s32 ret;
+
+    w = (VZU_WORK*)(ctl + 1);
+    if (cmd >= 0) {
+        ret = fx_collect_targets((FxTargets*)ctl);
+        if (ret == 0) {
+            ret = fx_ten_init(ctl, cmd, (FxTenWork*)(w + 1));
+        }
+        if (ret == 0) {
+            return VZU_INIT((FxWaveCtl*)ctl, cmd, w);
+        }
+        return ret;
+    }
+    ctl->running = 0;
+    fn_80093340(ctl->view);
+    fn_800930D8(ctl->base);
+    fn_800A8684();
+    fn_800A86A4();
+    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    if (ctl->frame == 0) {
+        for (i = 0; i < ctl->nb; i++) {
+            fn_8009575C(ctl->b[i], 0, &w->tgt[i]);
+        }
+    }
+    fn_8009575C(ctl->b[0], 0, &ctl->p2);
+    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+    if (ctl->frame == 0) {
+        ctl->src0 = ctl->src;
+        ctl->p20 = ctl->p2;
+        ctl->dir0 = ctl->dir;
+    }
+    dir = ctl->dir;
+    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+    if (ctl->frame >= 0 && w->stage < 0x10000) {
+        VZU_UPDATE(ctl, cmd, w);
+    }
+    if (ctl->frame >= 0x14 && w->stage < 1) {
+        w->stage = 1;
+    }
+    if (ctl->frame >= 0x32 && w->stage < 2) {
+        w->stage = 2;
+    }
+    if (ctl->frame >= 0x46 && w->stage1 < 1) {
+        w->stage1 = 1;
+    }
+    if (ctl->frame >= 0x96 && w->moving < 1) {
+        w->moving = 1;
+    }
+    if (ctl->frame >= 0xDC && w->stage < 0xFFFE) {
+        w->stage = 0xFFFE;
+    }
+    if (ctl->frame >= 0xF0 && w->stage < 0xFFFF) {
+        w->stage = 0xFFFF;
+    }
+    if (w->stage == 0x10000) {
+        ctl->done = 0x10000;
+        ctl->running = 0;
+    }
+    ctl->frame++;
+    ctl->frame = ctl->frame % 0x1000000;
+    if (ctl->frame >= 0x12C) {
+        return 5;
+    }
+    if (ctl->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (ctl->done != 0x10000) {
+        ret = 0;
+    }
+    return ret;
+}
