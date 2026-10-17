@@ -1162,6 +1162,24 @@ built and drawn through its own target's beam matrix, so the rings rise around e
 frame 10 and close at 40, the wave from frame 15 (stages 1 at 50, 2 at 58, 4 at 62, the end at 122). Its start runs collect, wave start
 and trail start in turn and stops at the first that fails.
 
+Hane-Hane's special (`z121`, monster 75) and Enchanting Mermaid's (`z069`, monster 114; run 36, `include/effect/lib/fxvz.h`) are the
+vortex of `b078` (above, 3.7) made to travel: on the first frame the entry function stores the attachment points of every model of the
+second target mask, and the vortex's centre walks along that chain of points (from target *k* to *k* + 1 by 0x200 per frame once frame
+0x96 has passed, a second counter counting the targets reached), moved from the source towards the current point by the same
+1 - cos(phase) curve. Stages: rings at frame 0x14, their spread at 0x32, the travel phase at 0x46, the walk at 0x96, closing at 0xDC and
+0xF0; the effect ends at frame 300 at the latest. Both modules also start the ten-part effect of `fx_ten_init` right behind the vortex's
+work area and never run it. `z121` (16 rings in the band, 13 points each; a ring set of 16 x 8 orbs, one of 10 x 8, 160 spark pairs)
+draws its band a second time as a screen-copy quad over wobbled points (a heat-haze look). `z069` has 8 + 16 x 12 orb rings, 128 spark
+pairs and adds a water surface: a 17 x 17 grid 768 units wide round the effect origin, two layers moved by sine waves (the second sampled
+from the screen copy), faded in by 0x400 a frame. Original quirk: `z069`'s vortex never reports done (its fade sets the level to 0 and only
+then tests whether the level is below 0), so the effect always runs to its 300-frame limit. Both updates copy the source point into the
+work area twice, once only while the stage is below 0xFFFF and then always. Flame Swordsman's special (`z009`, monster 50;
+`include/effect/lib/fxfs9.h`) has four particle sets: 12 x 20 flames thrown from points along the line between the attacker's attachment
+points 0 and 1, each flying off at 1.5 times its distance to the targets' centre in its own direction; 16 x 10 flames growing row by row
+out of that line in two layers; 80 sparks per target on a sphere round each target point, in two sets (the second fades over the last
+quarter of its life instead of the second half). Stages at frames 0x1B, 0x1F, 0x36 and 0x5A; it ends when all four sets are over or at
+frame 200.
+
 
 ### 4.5 Missions and start units
 

@@ -91,7 +91,7 @@ typedef struct FxFs9Work {
     /* 0x37BC */ u8 d_col[4];
 } FxFs9Work; /* size 0x37C0 */
 
-/* The per-frame scratch of fx_fs9_update. */
+/* The per-frame scratch of fx_fs9_update as its callees see it. */
 typedef struct FxFs9Scratch {
     /* 0x0000 */ Vec a_pos[12][20];
     /* 0x0B40 */ f32 a_size[12][20];
@@ -108,7 +108,6 @@ typedef struct FxFs9Scratch {
     /* 0x3520 */ Vec d_pos[3][80];
     /* 0x4060 */ f32 d_size[3][80];
     /* 0x4420 */ u8 d_alpha[3][80];
-    /* 0x4510 */ u8 pad4510[0x4514 - 0x4510];
-} FxFs9Scratch; /* size 0x4514 */
+} FxFs9Scratch; /* size 0x4510 (fx_fs9_update's frame) */
 
 #endif
