@@ -1135,3 +1135,10 @@ b105 fn_113_C24 fx_b105_streams_place b105/fx_b105_streams_place.inc
 b105 fn_113_1130 fx_b105_streams_draw b105/fx_b105_streams_draw.inc
 b105 fn_113_12A8 fx_b105_sparks_place b105/fx_b105_sparks_place.inc
 b105 fn_113_1648 fx_b105_sparks_draw b105/fx_b105_sparks_draw.inc
+b178 fn_161_6E4 fx_b178_init b178/fx_b178_init.inc
+b178 fn_161_FC4 fx_b178_step b178/fx_b178_step.inc
+b178 fn_161_1460 fx_b178_orbit_place b178/fx_b178_orbit_place.inc
+b178 fn_161_1C0C fx_b178_sparks_place b178/fx_b178_sparks_place.inc
+b178 fn_161_1E24 fx_b178_sparks_draw b178/fx_b178_sparks_draw.inc
+b178 fn_161_2138 fx_b178_field_step b178/fx_b178_field_step.inc
+b178 fn_161_2230 fx_b178_field_draw b178/fx_b178_field_draw.inc
