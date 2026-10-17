@@ -19,7 +19,7 @@
 /* @text 0x30CC fn_10_30CC (size 0x2A8) */
 /* @text 0x3374 fn_10_3374 (size 0x560) */
 #include "effect/lib/orb/fx_model8_mtx_r5.inc" /* @text 0x38D4 */
-/* @text 0x3BFC fn_10_3BFC (size 0x33C) */
+#include "effect/lib/orb/fx_model8_draw_z020.inc" /* @text 0x3BFC */
 /* @text 0x3F38 fn_10_3F38 (size 0x3CC) */
 #include "effect/lib/scr80/fx_scr80_orbit_draw_z020.inc" /* @text 0x4304 */
 #include "effect/lib/ring/fx_rings2_pair_place.inc" /* @text 0x46A0 */
@@ -27,7 +27,7 @@
 /* @text 0x4C38 fn_10_4C38 (size 0x2D0) */
 /* @text 0x4F08 fn_10_4F08 (size 0x6EC) */
 /* @text 0x55F4 fn_10_55F4 (size 0x74C) */
-/* @text 0x5D40 fn_10_5D40 (size 0x2EC) */
+#include "effect/lib/scr80/fx_scr80_swarm_place_z020a.inc" /* @text 0x5D40 */
 /* @text 0x602C fn_10_602C (size 0x464) */
 #include "effect/lib/ring/fx_sphere32_place_r2.inc" /* @text 0x6490 */
 #include "effect/lib/ch125/fx_ch125_rays_draw_z020.inc" /* @text 0x6684 */
