@@ -667,7 +667,7 @@ void fn_80025724(int resume)
         g_map_fog.rgb_step[1] = 0.0f;
         g_map_fog.rgb_step[0] = 0.0f;
         g_map_fog.end = g_map_fog_keys[g_map_fog.key].end;
-        fn_800A4F18(g_map_fog_keys[g_map_fog.key].type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+        fog_set_simple(g_map_fog_keys[g_map_fog.key].type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
         fn_8001BB30();
     } else {
         fn_8001BE54();
@@ -4133,7 +4133,7 @@ void fn_8001BB30(void)
     g_map_fog.rgb[1] = (u8) g_map_fog.rgbf[1];
     g_map_fog.rgb[2] = (u8) g_map_fog.rgbf[2];
     g_map_fog.end = g_map_fog.end + g_map_fog.end_step;
-    fn_800A4F18(g_map_fog.type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+    fog_set_simple(g_map_fog.type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
 }
 
 /* Unpacks the environment of the stage (fog and the first three lights of each of its three stories) into the keys the map blends

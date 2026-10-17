@@ -171,7 +171,7 @@ typedef struct ModelSlot {
                 u16 blob_shadow : 1;    /* 0x01: draws the ground blob shadow (fn_800979D0) */
     /* 0x212 */ u8 user_flag : 1;         /* 0x80: plain flag with a getter and setter, unused in this unit */
                 u8 shadow_pass : 1;     /* 0x40: marks the mobjs RENDER_SHADOW while the shadow pass is active (fn_8009927C) */
-                u8 fog : 1;             /* 0x20: the draw runs between fn_800A4CD8 and fn_800A4CB0 (fog) */
+                u8 fog : 1;             /* 0x20: the draw runs between fog_apply and fog_disable (fog) */
                 u8 paused : 1;          /* 0x10: fn_80099DB4 does not step the animation */
                 u8 has_mask : 1;        /* 0x08: mask holds a pobj culling mask */
                 u8 no_anim : 1;         /* 0x04: the archive has no animation (fn_8009AF68 clears it when set 0 exists) */

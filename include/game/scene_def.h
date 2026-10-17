@@ -59,7 +59,7 @@ GAME_STATIC_ASSERT(assert_SceneLight_desc, GAME_OFFSETOF(SceneLight, desc) == 0x
 
 /* The environment of one story (time of day or phase), 0x1D0 bytes: a fog and eight lights. Three of them in a stage or arena. */
 typedef struct SceneEnv {
-    /* 0x00 */ u8 fog_type;           /* GXFogType (fn_800A4F18 / fn_800A4D38), 0 = none */
+    /* 0x00 */ u8 fog_type;           /* GXFogType (fog_set_simple / fog_set), 0 = none */
     /* 0x01 */ GXColor fog_color;
     /* 0x05 */ u8 pad5[3];
     /* 0x08 */ f32 fog_start;
@@ -111,7 +111,7 @@ GAME_STATIC_ASSERT(assert_sizeof_StageTable, sizeof(StageTable) == 0xE3D0);
 /* Static table of battle arenas, 20 entries at 0x8015B230 (.rodata, 0x990 bytes each); fn_800A592C(arena). */
 typedef struct ArenaDef {
     /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the arena index also selects Model/BATTLE%02d.MRG (fn_8009B7FC) */
-    /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* lights (fn_800A402C..fn_800A4B94) and fog (fn_800A4D38) of the three stories */
+    /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* lights (fn_800A402C..fn_800A4B94) and fog (fog_set) of the three stories */
     /* 0x7A0 */ Vec cam_pos_a[10][3];   /* battle camera eye positions per cursor 0 position (0..9) and row (0..2), fn_800B9698 */
     /* 0x908 */ Vec cam_pos_b[5];       /* eye positions of cursor 1 */
     /* 0x944 */ Vec cam_pos_c[5];       /* eye positions of cursor 2 */

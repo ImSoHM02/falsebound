@@ -458,7 +458,7 @@ void fn_800C159C(s32 arena_id, s32 story)
             break;
         }
     }
-    fn_800A4F18(env->fog_type, &env->fog_color, env->fog_start, env->fog_end);
+    fog_set_simple(env->fog_type, &env->fog_color, env->fog_start, env->fog_end);
     for (i = 0; i < 20; i++, p++) {
         slot = i + 0x14;
         id = p->model_id;

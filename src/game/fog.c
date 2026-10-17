@@ -11,13 +11,13 @@ void fn_80090918(void* p, u8 v, u32 n);  /* memset */
 
 GameFogState game_fog;
 
-int fn_800A4CB0(void)
+int fog_disable(void)
 {
     HSD_FogSet(NULL);
     return 1;
 }
 
-int fn_800A4CD8(void)
+int fog_apply(void)
 {
     if (game_fog.fog == NULL) {
         return 0;
@@ -29,7 +29,7 @@ int fn_800A4CD8(void)
     return 1;
 }
 
-int fn_800A4D38(int type, GXColor* color, int center, int width, f32 start, f32 end)
+int fog_set(int type, GXColor* color, int center, int width, f32 start, f32 end)
 {
     GameFogState* f = &game_fog;
     HSD_FogAdjDesc* adj = NULL;
@@ -41,7 +41,7 @@ int fn_800A4D38(int type, GXColor* color, int center, int width, f32 start, f32 
         return 0;
     }
     if (f->fog != NULL) {
-        fn_800A4ED8(f->fog);
+        fog_release(f->fog);
     }
     f->stage_type = type;
     switch (type) {
@@ -87,19 +87,19 @@ int fn_800A4D38(int type, GXColor* color, int center, int width, f32 start, f32 
     return 1;
 }
 
-void fn_800A4ED8(HSD_Fog* fog)
+void fog_release(HSD_Fog* fog)
 {
     if (fog != NULL && fn_800947A8(fog)) {
         fn_80094758(fog);
     }
 }
 
-int fn_800A4F18(int type, GXColor* color, f32 start, f32 end)
+int fog_set_simple(int type, GXColor* color, f32 start, f32 end)
 {
-    return fn_800A4D38(type, color, -1, -1, start, end);
+    return fog_set(type, color, -1, -1, start, end);
 }
 
-int fn_800A4F40(void)
+int fog_init(void)
 {
     /* everything up to and including the fog pointer (0x64 bytes on the GameCube; pointers make it larger on x64) */
     fn_80090918(&game_fog, 0, GAME_OFFSETOF(GameFogState, fog) + sizeof(game_fog.fog));

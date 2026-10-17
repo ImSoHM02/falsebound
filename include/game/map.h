@@ -141,7 +141,7 @@ typedef struct MapNodes {
 typedef struct MapFogKey {
     /* 0x00 */ u8 unk0[9];
     /* 0x09 */ u8 time[3];
-    /* 0x0C */ s32 type;           /* fog type (fn_800A4F18) */
+    /* 0x0C */ s32 type;           /* fog type (fog_set_simple) */
     /* 0x10 */ f32 start;
     /* 0x14 */ f32 end;
     /* 0x18 */ u8 unk18[4];
@@ -157,7 +157,7 @@ typedef struct MapFogState {
     /* 0x10 */ f32 start;
     /* 0x14 */ f32 end;
     /* 0x18 */ f32 end_step;       /* change of `end` per update while a blend runs */
-    /* 0x1C */ u8 rgb[3];          /* the colour as handed to fn_800A4F18 (GXColor) */
+    /* 0x1C */ u8 rgb[3];          /* the colour as handed to fog_set_simple (GXColor) */
     /* 0x1F */ u8 unk1F;
     /* 0x20 */ f32 rgbf[3];        /* the same colour as floats, stepped by rgb_step */
     /* 0x2C */ f32 rgb_step[3];

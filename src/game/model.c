@@ -1338,7 +1338,7 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
         mask = m->mask;
     }
     if (m->fog) {
-        fn_800A4CD8();
+        fog_apply();
     }
     if (mask != NULL) {
         fn_80095398(slot, mask, 1);
@@ -1364,7 +1364,7 @@ s32 fn_8009927C(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, G
         fn_80095398(slot, NULL, 0);
     }
     if (m->fog) {
-        fn_800A4CB0();
+        fog_disable();
     }
     if (capture != 0) {
         at = NULL;
