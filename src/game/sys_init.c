@@ -12,12 +12,12 @@
 /* Functions of units that are not matched yet; move to their headers later. */
 void fn_800CC794(void);
 void fn_800CAC0C(void);
-void fn_800928E8(void);
+void dvd_loader_shutdown(void);
 void fn_80091B80(void);
 void fn_800CAE14(void);
 void fn_800A8428(void);
 void fn_800A517C(void);
-void fn_80092944(void);
+void dvd_loader_init(void);
 void fn_80090B94(void);
 void game_pad_init(void);
 void cam_init(void);
@@ -39,7 +39,7 @@ void game_shutdown(void)
 {
     fn_800CC794();
     fn_800CAC0C();
-    fn_800928E8();
+    dvd_loader_shutdown();
     GXDrawDone();
     AISetStreamVolLeft(0);
     AISetStreamVolRight(0);
@@ -62,7 +62,7 @@ void game_init(void)
     fn_800CAE14();
     fn_800A8428();
     fn_800A517C();
-    fn_80092944();
+    dvd_loader_init();
     fn_80090B94();
     game_pad_init();
     cam_init();

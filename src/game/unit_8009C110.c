@@ -355,7 +355,7 @@ void fn_8009E4CC(void)
         return;
     }
     if (fn_80094B3C(0) == 0) {
-        if (fn_80092554() == 0) {
+        if (dvd_any_pending() == 0) {
             fn_8009D51C(s->next_scene, s->next_op);
             fn_80094BD4(0);
             fn_80094E8C(1);
@@ -744,7 +744,7 @@ int fn_8009E018(void)
     int status;
     int r;
 
-    status = fn_800928C8();
+    status = dvd_drive_status();
     r = -1;
     switch (status) {
     case -1:
@@ -1620,7 +1620,7 @@ void fn_8009C268(void)
         if (fn_800CAC84() == 0) {
             ready = 0;
         }
-        if (fn_80092554() != 0) {
+        if (dvd_any_pending() != 0) {
             ready = 0;
         }
         if (ready == 0) {

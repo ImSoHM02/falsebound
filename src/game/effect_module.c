@@ -422,9 +422,9 @@ int fn_800A90AC(int kind, int id, int priority, int force)
         snprintf(path, DVD_PATH_MAX, "effect/%c_MODULE.MRG", effect_kind_char[kind]);
         break;
     }
-    paused = fn_80092404(1);
-    if (fn_80092740(0x10000000, 0, path, dest, size, offset, fn_800A8F48, m) == NULL) {
-        fn_80092404(paused);
+    paused = dvd_loader_pause(1);
+    if (dvd_request_queue(0x10000000, 0, path, dest, size, offset, fn_800A8F48, m) == NULL) {
+        dvd_loader_pause(paused);
         OSRestoreInterrupts(level);
         return 0;
     }
@@ -432,7 +432,7 @@ int fn_800A90AC(int kind, int id, int priority, int force)
     m->id = id;
     m->priority = prio;
     m->state = EFFECT_MODULE_LOADING;
-    fn_80092404(paused);
+    dvd_loader_pause(paused);
     OSRestoreInterrupts(level);
     return 1;
 }

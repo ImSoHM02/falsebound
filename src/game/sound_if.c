@@ -241,7 +241,7 @@ int fn_800CA944(int kind, int index, int unused)
         snprintf(path, DVD_PATH_MAX, "%sSECTL.MRG", "sd_intr/");
         break;
     }
-    return fn_80092740(0x20000000, 0, path, s->cues[slot], size, offset, NULL, NULL) != NULL;
+    return dvd_request_queue(0x20000000, 0, path, s->cues[slot], size, offset, NULL, NULL) != NULL;
 }
 
 int fn_800CAAFC(int group, int bank)

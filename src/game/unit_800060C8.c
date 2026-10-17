@@ -415,18 +415,18 @@ void fn_80025724(int resume)
     if (!(fn_800A6DAC() & 2) && g->mode != 9) {
         g->mode = 3;
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
-        fn_80092884(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
+        dvd_request_queue_simple(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
         sprintf(buf, "map%003dW.dat", g->stage);
-        fn_80092884(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
-        fn_80092884(0x40000000, "dbg.lsc", fn_8002B848(), -1, (DvdRequestCallback) fn_8001AE84, 0);
+        dvd_request_queue_simple(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
+        dvd_request_queue_simple(0x40000000, "dbg.lsc", fn_8002B848(), -1, (DvdRequestCallback) fn_8001AE84, 0);
     }
     if (g->mode == 9) {
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
-        fn_80092884(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
+        dvd_request_queue_simple(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
         sprintf(buf, "map%003dW.dat", g->stage);
-        fn_80092884(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
+        dvd_request_queue_simple(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
         if (!(fn_800A6DAC() & 2)) {
-            fn_80092884(0x40000000, "dbg.lsc", fn_8002B848(), -1, NULL, 0);
+            dvd_request_queue_simple(0x40000000, "dbg.lsc", fn_8002B848(), -1, NULL, 0);
         } else {
             if (g->story == 0) {
                 sprintf(buf, "y%02d.lsc", g->mission + 1);
@@ -435,7 +435,7 @@ void fn_80025724(int resume)
             } else if (g->story == 2) {
                 sprintf(buf, "j%02d.lsc", g->mission + 1);
             }
-            fn_80092884(0x40000000, buf, fn_8002B848(), -1, NULL, 0);
+            dvd_request_queue_simple(0x40000000, buf, fn_8002B848(), -1, NULL, 0);
         }
     }
     if (resume == 0) {
@@ -1576,7 +1576,7 @@ void fn_8002066C(void)
     case 25:
         cmd = ctx->cmd;
         if (CW_066c(2) == 0) {
-            if (fn_80092488(3, 1) == 0) {
+            if (dvd_request_find(3, 1) == 0) {
                 ctx->pc++;
             }
         } else {
@@ -2021,7 +2021,7 @@ void fn_8002066C(void)
             fn_800A6D98(fn_800A6DAC() | 0x80);
             return;
         }
-        if (fn_80092488(3, 1) == 0) {
+        if (dvd_request_find(3, 1) == 0) {
             ctx->pc++;
             ctx->pc++;
             fn_800A6D98(fn_800A6DAC() & ~0x80);
@@ -2056,7 +2056,7 @@ void fn_8002066C(void)
             fn_800A6D98(fn_800A6DAC() | 0x80);
             return;
         }
-        if (fn_80092488(3, 1) == 0 && fn_80092488(0, 1) == 0) {
+        if (dvd_request_find(3, 1) == 0 && dvd_request_find(0, 1) == 0) {
             ctx->pc++;
             fn_800A6D98(fn_800A6DAC() & ~0x80);
             return;

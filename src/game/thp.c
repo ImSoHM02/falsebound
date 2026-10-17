@@ -280,7 +280,7 @@ int fn_800CC64C(char* path, int loop)
     if (lbl_801D1078[0] == 0) {
         return 0;
     }
-    if (!fn_80091BF4(path)) {
+    if (!dvd_file_exists(path)) {
         return 0;
     }
     fn_80090918(s, 0, sizeof(MovieState));
@@ -344,13 +344,13 @@ int fn_800CC0B4(void)
     }
     switch (s->stage) {
     case 2:
-        if (fn_80092488(5, 1) != NULL) {
+        if (dvd_request_find(5, 1) != NULL) {
             break;
         }
         s->stage++;
     case 3:
         s->pending = 1;
-        if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0x30, 0, fn_800CC020, s) == NULL) {
+        if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0x30, 0, fn_800CC020, s) == NULL) {
             s->error = 1;
             return 0;
         }
@@ -367,7 +367,7 @@ int fn_800CC0B4(void)
             return 0;
         }
         s->pending = 1;
-        if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0x14, comp_off, fn_800CC020, &s->comp) == NULL) {
+        if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0x14, comp_off, fn_800CC020, &s->comp) == NULL) {
             s->error = 1;
             return 0;
         }
@@ -382,14 +382,14 @@ int fn_800CC0B4(void)
         for (i = 0; i < comp->num_components; i++) {
             switch (comp->frame_comp[i]) {
             case 0:
-                if (fn_80092740(0x50000000, 0, s->path, p->scratch, 8, off, fn_800CC020, video) == NULL) {
+                if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 8, off, fn_800CC020, video) == NULL) {
                     s->error = 1;
                     return 0;
                 }
                 off += 8;
                 break;
             case 1:
-                if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0xC, off, fn_800CC020, audio) == NULL) {
+                if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0xC, off, fn_800CC020, audio) == NULL) {
                     s->error = 1;
                     return 0;
                 }
@@ -404,7 +404,7 @@ int fn_800CC0B4(void)
         s->stage++;
         break;
     case 9:
-        if (fn_80092488(5, 1) != NULL) {
+        if (dvd_request_find(5, 1) != NULL) {
             break;
         }
         s->stage++;
@@ -499,8 +499,8 @@ int fn_800CBF2C(int n)
     }
     if (rb->filled == 0) {
         id = s->read_frame | 0x50000000;
-        if (fn_80092530(id) == NULL) {
-            if (fn_80092740(id, 0, s->path, rb->data, s->next_size, s->next_off, fn_800CBE04, (void*) (uintptr_t) n) == NULL) {
+        if (dvd_request_find_id(id) == NULL) {
+            if (dvd_request_queue(id, 0, s->path, rb->data, s->next_size, s->next_off, fn_800CBE04, (void*) (uintptr_t) n) == NULL) {
                 OSRestoreInterrupts(intr);
                 return 0;
             }

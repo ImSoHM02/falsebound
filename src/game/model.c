@@ -204,11 +204,11 @@ s32 fn_8009BC54(s32 slot, s32 model_id)
     }
     if (m->loading) {
         irq = OSEnableInterrupts();
-        paused = fn_80092404(1);
+        paused = dvd_loader_pause(1);
         do {
-            fn_80092264();
+            dvd_loader_step();
         } while (m->loading);
-        fn_80092404(paused);
+        dvd_loader_pause(paused);
         OSRestoreInterrupts(irq);
     }
     fn_8009A2DC(m);
@@ -256,10 +256,10 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                     fn_8009BC54(i + 0x14, ap->model_id);
                 }
                 snprintf(name, sizeof(name), "Model/BATTLE%02d.MRG", index);
-                prev = fn_80092404(1);
-                if (fn_80092740((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
+                prev = dvd_loader_pause(1);
+                if (dvd_request_queue((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
                                 (void*) (uintptr_t) ((category << 16) | index)) == NULL) {
-                    fn_80092404(prev);
+                    dvd_loader_pause(prev);
                     break;
                 }
                 for (i = 0; i < 0x14; i++) {
@@ -271,7 +271,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                         m->loading = 1;
                     }
                 }
-                fn_80092404(prev);
+                dvd_loader_pause(prev);
                 return 1;
             }
         }
@@ -294,10 +294,10 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                     fn_8009BC54(i + 0x14, sp->model_id);
                 }
                 snprintf(name, sizeof(name), "Model/LOCAL%02d.MRG", index);
-                prev = fn_80092404(1);
-                if (fn_80092740((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
+                prev = dvd_loader_pause(1);
+                if (dvd_request_queue((category << 16) | index, 0, name, game_arena_base + 0xB70000 - 0x8000, -1, 0, fn_8009B610,
                                 (void*) (uintptr_t) ((category << 16) | index)) == NULL) {
-                    fn_80092404(prev);
+                    dvd_loader_pause(prev);
                     break;
                 }
                 for (i = 0; i < 0x14; i++) {
@@ -309,7 +309,7 @@ s32 fn_8009B7FC(s32 category, s32 index, s32 force)
                         m->loading = 1;
                     }
                 }
-                fn_80092404(prev);
+                dvd_loader_pause(prev);
                 return 1;
             }
         }
@@ -471,24 +471,24 @@ s32 fn_8009B2C8(s32 slot, char* path, void* dest, s32 size, s32 offset)
     }
     if (m->loading) {
         irq = OSEnableInterrupts();
-        paused = fn_80092404(1);
+        paused = dvd_loader_pause(1);
         do {
-            fn_80092264();
+            dvd_loader_step();
         } while (m->loading);
-        fn_80092404(paused);
+        dvd_loader_pause(paused);
         OSRestoreInterrupts(irq);
     }
     fn_8009A2DC(m);
     m->state = -1;
     m->released = 0;
-    prev = fn_80092404(1);
-    if (fn_80092740(slot, 0, path, dest, size, offset, fn_8009B20C, (void*) (uintptr_t) slot) == NULL) {
-        fn_80092404(prev);
+    prev = dvd_loader_pause(1);
+    if (dvd_request_queue(slot, 0, path, dest, size, offset, fn_8009B20C, (void*) (uintptr_t) slot) == NULL) {
+        dvd_loader_pause(prev);
         return 0;
     }
     m->owns_file = !dest;
     m->loading = 1;
-    fn_80092404(prev);
+    dvd_loader_pause(prev);
     return 1;
 }
 

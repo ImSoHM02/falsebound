@@ -143,9 +143,9 @@ void hub_enter(s32 arg)
     fn_8008FD14(0, 2);
     fn_8009005C(0, 2, 0);
     sprintf(name, "map%003d_map_%003d.dat", h->stage, h->stage);
-    fn_80092884(0x40000000, name, fn_8002B888(), -1, NULL, NULL);
+    dvd_request_queue_simple(0x40000000, name, fn_8002B888(), -1, NULL, NULL);
     sprintf(name, "map%003dW.dat", h->stage);
-    fn_80092884(0x40000000, name, fn_8002B86C(), -1, NULL, NULL);
+    dvd_request_queue_simple(0x40000000, name, fn_8002B86C(), -1, NULL, NULL);
     if (h->story == 0) {
         sprintf(name, "y%02d.lsc", h->mission + 1);
     } else if (h->story == 1) {
@@ -153,7 +153,7 @@ void hub_enter(s32 arg)
     } else if (h->story == 2) {
         sprintf(name, "j%02d.lsc", h->mission + 1);
     }
-    fn_80092884(0x40000000, name, fn_8002B848(), -1, hub_on_script_loaded, NULL);
+    dvd_request_queue_simple(0x40000000, name, fn_8002B848(), -1, hub_on_script_loaded, NULL);
     hub_panel_cur = 0;
     fn_8002BC50(&hub_panel[0], 0x1AA, 0xE4, 0x80);
     fn_8002BC50(&hub_panel[1], 0x1AA, 0xE4, 0);
@@ -621,7 +621,7 @@ void hub_script_step(void)
     case 25: { /* w[0] == 0: wait for the loading to finish, else wait w[0] frames */
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.w[0] == 0) {
-            if (fn_80092488(3, 1) == 0) {
+            if (dvd_request_find(3, 1) == 0) {
                 g_hub_script.pc++;
             }
         } else {

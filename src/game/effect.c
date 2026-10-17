@@ -1214,7 +1214,7 @@ void fn_800BF650(void)
     }
     if (b->fl.wait_load) {
         if (!b->fl.go_pending) {
-            if (fn_80092488(0, 1) != NULL) {
+            if (dvd_request_find(0, 1) != NULL) {
                 return;
             }
             b->fl.go_pending = 1;
@@ -1230,7 +1230,7 @@ void fn_800BF650(void)
                 }
             }
         }
-        if (fn_80092554() != 0) {
+        if (dvd_any_pending() != 0) {
             return;
         }
         b->fl.wait_load = 0;
@@ -2720,7 +2720,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x69:
-            if (fn_800CA814(b->unk3FC + (side * 3 + 1)) != 0 && fn_80092554() == 0) {
+            if (fn_800CA814(b->unk3FC + (side * 3 + 1)) != 0 && dvd_any_pending() == 0) {
                 fn_800A8974(b->unk3F0, 0);
                 fn_800C10B4();
                 fn_800B9698(0, 0, 0);
@@ -2791,14 +2791,14 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x6E:
-            if (fn_800CA814(side * 3 + 1) != 0 && fn_80092554() == 0) {
+            if (fn_800CA814(side * 3 + 1) != 0 && dvd_any_pending() == 0) {
                 fn_800C159C(b->arena, b->unk3F8);
                 b->phase = 0x6F;
                 return;
             }
             break;
         case 0x6F:
-            if (fn_80092554() == 0) {
+            if (dvd_any_pending() == 0) {
                 fn_800C1178();
                 fn_800D378C(b->unk3F8 + 0x055D4A80);
                 b->phase = 0x70;
@@ -8040,7 +8040,7 @@ s32 fn_800AEDA0(void)
 {
     BattleState* b = &lbl_801BF7E0;
 
-    if (fn_80092488(3, 1) != NULL) {
+    if (dvd_request_find(3, 1) != NULL) {
         return 1;
     }
     if (b->intro_frame < 0x32) {

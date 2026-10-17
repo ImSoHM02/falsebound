@@ -87,7 +87,7 @@ void main(void) {
             }
         }
         fn_8009D9A4();
-        fn_800923C0();
+        dvd_loader_tick();
 
     again:
         if (disc_error) {

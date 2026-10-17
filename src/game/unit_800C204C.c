@@ -1808,7 +1808,7 @@ void fn_800C6714(void)
                 }
             }
         }
-        if (m->mode[0] == 11 && fn_80092554() != 0) {
+        if (m->mode[0] == 11 && dvd_any_pending() != 0) {
             ok = 0;
         }
         if (ok != 0) {

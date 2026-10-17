@@ -258,19 +258,19 @@ int fn_800D41C4(SaveCtx* ctx)
     data = area + 0x200;
     ctx->message = 0x646;
     if (ctx->step == 0 && ctx->substep == 0) {
-        prev = fn_80092404(1);
+        prev = dvd_loader_pause(1);
         story = fn_800A7218();
         if (story == 0) {
-            req = fn_80092884(0x40000000, "icon/card_y.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_y.bin", banner, -1, fn_800D4860, NULL);
         } else if (story == 1) {
-            req = fn_80092884(0x40000000, "icon/card_s.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_s.bin", banner, -1, fn_800D4860, NULL);
         } else {
-            req = fn_80092884(0x40000000, "icon/card_j.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_j.bin", banner, -1, fn_800D4860, NULL);
         }
         if (req != NULL) {
             ctx->substep = 1;
         }
-        fn_80092404(prev);
+        dvd_loader_pause(prev);
     }
     if (ctx->step == 1) {
         ctx->card_result = CARDGetStatus(ctx->chan, ctx->file.fileNo, &ctx->stat);

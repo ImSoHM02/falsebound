@@ -406,7 +406,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
             if (sel < 0 || sel == i) {
                 switch (i) {
                 case 0:
-                    if (fn_80092488(0, 1) != NULL) {
+                    if (dvd_request_find(0, 1) != NULL) {
                         busy = 1;
                     }
                     break;
@@ -416,7 +416,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
                 case 4:
                 case 5:
                 case 6:
-                    if (fn_80092488(3, 1) != NULL) {
+                    if (dvd_request_find(3, 1) != NULL) {
                         busy = 1;
                     }
                     break;

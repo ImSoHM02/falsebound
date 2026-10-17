@@ -83,7 +83,7 @@ void fn_8009DB5C(void);
 void fn_8009DD88(int disc_status);
 
 /*
- * 0x8009E018: maps the DVD drive state (fn_800928C8) to a small code:
+ * 0x8009E018: maps the DVD drive state (dvd_drive_status) to a small code:
  * -1 = fine, 0 = fatal, 1 = busy, 2..6 = the different disc error screens
  * (4 = no disk ... see fn_8009DD88).
  */

@@ -264,10 +264,10 @@ int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    paused = fn_80092404(1);
-    if (fn_80092740(kind | 0x30000000, 0, path, dest, size, offset, fn_8008FE98, entry) == NULL) {
+    paused = dvd_loader_pause(1);
+    if (dvd_request_queue(kind | 0x30000000, 0, path, dest, size, offset, fn_8008FE98, entry) == NULL) {
         fn_80090790(entry);
-        fn_80092404(paused);
+        dvd_loader_pause(paused);
         OSRestoreInterrupts(enabled);
         return 0;
     }
@@ -276,7 +276,7 @@ int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
     entry->kind = kind;
     entry->sub = sub;
     entry->owns_buffer = !dest;
-    fn_80092404(paused);
+    dvd_loader_pause(paused);
     OSRestoreInterrupts(enabled);
     return 1;
 }
@@ -546,7 +546,7 @@ int fn_80090724(u8 kind, void* dest)
 {
     switch (kind) {
     case 0:
-        if (fn_80092740(kind | 0x30000000 | 0x8000, 0, (char*)lbl_8018ADBC[1], dest, -1, 0, fn_80090654,
+        if (dvd_request_queue(kind | 0x30000000 | 0x8000, 0, (char*)lbl_8018ADBC[1], dest, -1, 0, fn_80090654,
                         (void*)(uintptr_t)kind) != NULL) {
             return 1;
         }
