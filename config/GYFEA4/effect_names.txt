@@ -1217,3 +1217,6 @@ z298 fn_49_1FD0 fx_z298_disc_draw z298/fx_z298_disc_draw.inc
 z298 fn_49_2348 fx_z298_sparks_place z298/fx_z298_sparks_place.inc
 z298 fn_49_25A0 fx_z298_sparks_draw z298/fx_z298_sparks_draw.inc
 z298 fn_49_29AC fx_z298_fade_draw z298/fx_z298_fade_draw.inc
+z020 fn_10_4304 fx_scr80_orbit_draw_z020 scr80/fx_scr80_orbit_draw_z020.inc
+z020 fn_10_6684 fx_ch125_rays_draw_z020 ch125/fx_ch125_rays_draw_z020.inc
+z042 fn_15_40A0 fx_vz069_water_draw_z042 vz/fx_vz069_water_draw_z042.inc

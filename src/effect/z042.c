@@ -24,7 +24,7 @@
 /* @text 0x376C fn_15_376C (size 0x18C) */
 /* @text 0x38F8 fn_15_38F8 (size 0x35C) */
 /* @text 0x3C54 fn_15_3C54 (size 0x44C) */
-/* @text 0x40A0 fn_15_40A0 (size 0x48C) */
+#include "effect/lib/vz/fx_vz069_water_draw_z042.inc" /* @text 0x40A0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */

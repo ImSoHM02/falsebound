@@ -21,7 +21,7 @@
 #include "effect/lib/orb/fx_model8_mtx_r5.inc" /* @text 0x38D4 */
 /* @text 0x3BFC fn_10_3BFC (size 0x33C) */
 /* @text 0x3F38 fn_10_3F38 (size 0x3CC) */
-/* @text 0x4304 fn_10_4304 (size 0x39C) */
+#include "effect/lib/scr80/fx_scr80_orbit_draw_z020.inc" /* @text 0x4304 */
 #include "effect/lib/ring/fx_rings2_pair_place.inc" /* @text 0x46A0 */
 /* @text 0x47FC fn_10_47FC (size 0x43C) */
 /* @text 0x4C38 fn_10_4C38 (size 0x2D0) */
@@ -30,7 +30,7 @@
 /* @text 0x5D40 fn_10_5D40 (size 0x2EC) */
 /* @text 0x602C fn_10_602C (size 0x464) */
 #include "effect/lib/ring/fx_sphere32_place_r2.inc" /* @text 0x6490 */
-/* @text 0x6684 fn_10_6684 (size 0x394) */
+#include "effect/lib/ch125/fx_ch125_rays_draw_z020.inc" /* @text 0x6684 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
 /* @text 0x48 fn_10_48 (size 0x2A4) */
