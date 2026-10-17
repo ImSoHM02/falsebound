@@ -198,7 +198,7 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
   along turned axes (scales about 0.87 and 1.18), almost constant in animation sets 0 and 2-4 and moving in set 1. When the DObj's joint is itself the skeleton
   joint, the matrix is `inverse(joint.envelopemtx)`, a constant.
 * Rigid PObjs (`POBJ_SKIN` with no joint of their own) are drawn with their joint's matrix alone (`SetupRigidModelMtx` loads `vmtx * joint.mtx`,
-  `HSD_JObjMakePositionMtx`; billboard joints excepted). Dark Magician's staff (joint 88, a child of the one-bone IK joint 87) and Dark Magician Girl's
+  `HSD_JObjMakePositionMtx`; billboard joints excepted). Dark Magician's staff (joint 88, a child of the one-bone IK joint 87, which no solve turns: its effector 90 has no constraint; see the position constraints below) and Dark Magician Girl's
   (joint 99) are such PObjs; Robotic Knight is built of them. A `POBJ_SKIN` PObj with a joint of its own (`u.joint`, "shared vertex") would use two
   matrices (`SetupSharedVtxModelMtx`: matrix 0 the DObj's joint, matrix 1 that joint, picked per vertex); none of the 601 archives has one.
 * Joints without an inverse bind matrix (`HSD_Joint.mtx` NULL, such as the joints of rigid pieces) have no bind pose in the file; the renderer needs
@@ -230,8 +230,31 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
   (`resolveIKJoint1/2`, `jobj.c`) overwrites the IK joints' rotations every frame, so changing them has no effect, and it copies the
   target's translation from the target's position constraint (`HSD_RObjGetGlobalPosition` type 1, a `REFTYPE_JOBJ` RObj) when it has
   one: in Dark Magician only targets 43, 91, 100, 101, 122 and 123 have one, following joints 130, 131, 136, 138, 141 and 143; moving
-  such a goal joint turns the chain (43 -> 130 moves the staff arm), moving the target itself does not. Targets without a constraint
-  are placed by the chain's own pose.
+  such a goal joint turns the chain, moving the target itself does not. Dark Magician's staff arm is the chain 84 (`JOBJ_JOINT1`) /
+  85 (`JOBJ_JOINT2`) with target 91 on goal 131 (its hand 87 carries the staff); target 43 on goal 130 is the other arm (chain 29/30).
+  Targets without a constraint are placed by the chain's own pose. A solver reads only the first effector among the children of its
+  `JOBJ_JOINT2` (or of a one-bone `JOBJ_JOINT1`), and only when that effector has a position constraint (`jobj_get_effector_checked`):
+  over the 71 monsters 400 constrained targets are read and 38 constrained effectors elsewhere never are (the effector case of
+  `HSD_JObjSetupMatrixSub` does not run the constraints). A target with several position constraints sits at their average
+  (`HSD_RObjGetGlobalPosition` averages every one that is on; monster 144's target 99 sits between goals 139 and 144).
+  Every read target lands on its goal within 0.002 units in every frame of every animation set, apart from goals out of the chain's
+  reach (the chain then lies straight towards the goal). Some animation sets turn an IK joint by up to 174 degrees in one frame: in
+  each case found the goal itself jumps (set 2, the hit reaction, moves Dark Magician's goal 131 by 6 units in a frame) or the joint
+  is not solved at all and its own keys jump.
+* Position constraints on ordinary joints (an RObj of type `REFTYPE_JOBJ`, constraint 1, on a joint that is not an IK joint): every
+  frame `HSD_JObjSetupMatrixSub` (default case) runs `HSD_RObjUpdateAll`, which puts the joint's world position on the constraint's
+  joint (update 0x35, then 0x38 rewrites its translation in the parent's space); its rotation still comes from its own keys and its
+  parent. Animation sets switch such constraints on and off with an RObj animation (`HSD_AnimJoint.robj_anim`, robj.c
+  `RObjUpdateFunc`: value >= 0.5 sets the active bit 0x80000000). Dark Magician's staff (joint 88) is constrained to the hidden
+  joint 144: the file has the constraint on, so the rest pose (and any tree drawn without an animation) puts the staff on 144's rest
+  place, about 6 units from the hand; sets 0, 2, 3 and 4 switch it off (the staff stays at its own place in the hand, 1.20 units from
+  joint 87); set 1, the attack, keeps it on from frame 0 to 106: joint 144 starts on the grip, leaves the opening hand from frame 1,
+  arcs forward and up, holds still in the air (frames 51-80, 24 units in front of the hand), comes back and meets the grip again at
+  frame 107 (within 0.001 units), where the constraint goes off and the hand has the staff again. The same throw is in monster 131
+  (joint 37 on hidden joint 95, set 1 frames 24-55, up to 62 units away) and Rocket Warrior 174 keeps pieces 4 and 7 on joints 21
+  and 34/35 in sets 0-2 and parts of 3. The thrown staff in set 1 is the game's own animation, not a solver fault: the locator
+  meeting the hand's grip at both hand-overs only holds when the arm's IK solve (chain 84/85 on goal 131, which hangs below the
+  constrained hidden joints 127-129) matches the one the animation was made with.
 
 Details: [src/sysdolphin/baselib/](../src/sysdolphin/baselib/), [hsd/jobj.h](../include/game/hsd/jobj.h), [model-recon.md](model-recon.md), [game-structs.md](game-structs.md) 4.8, 4.16.
 
