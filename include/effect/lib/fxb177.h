@@ -83,4 +83,29 @@ typedef struct FxB177Shell {
     /* 0x38 */ Vec rot;
 } FxB177Shell; /* size 0x44 */
 
+/* Free-slot searches of b177's _unresolved (inlined in the original: the s16 index is tested with extsh). */
+static inline s16 fx_find_free_b177_tile(FxB177Tile* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; p++, i++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static inline s16 fx_find_free_b177_square(FxB177Square* p, s32 n)
+{
+    s16 i = 0;
+
+    for (; i < n; p++, i++) {
+        if (p->life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 #endif /* EFFECT_LIB_FXB177_H */
