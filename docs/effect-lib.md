@@ -3576,3 +3576,62 @@ scratch as a parameter, a cast pointer) and turns them into stack-relative store
 `wire.py MOD FILE` (inserts `//@@ NAME` blocks after their `@text` markers; `HEAD <anchor line>` for types), `splever.py MOD FN TYPE`
 (rewrites a function's scratch through `TYPE* sp = &sc;`), `wire_b152.py`, the body sources `b152_*.c`, `b022_all.c`, `b017_*.c`,
 `start_report.json`, m2c drafts `m2c/`.
+
+## Findings of the forty-first C run (2026-10-17, b017 and b179)
+
+Completed **b017 and b179** in C (229 of 233 modules have C for every function; the four left are z020, z042, z132, z171, on hold).
+`233 files OK`, `main.dol: OK`; fuzzy against the start build: 20 functions rose (b017 `_unresolved`, b179 `fn_162_21F8` and
+`fn_162_3200` to 100%), 0 dropped; `equiv_check` total WARN 117 (unchanged; the two module WARNs left are the old `fn_67_448`
+trail-init template and `fx_sphere32_place_r1`, neither touched); `fcheck2.py` 0 H hits on every new body except b179 `_unresolved`
+(five "orig-only" pool displacements, 300.0f/40.0f/20.0f/65536.0f and the int-to-float double: pool anchor, not fields; `fsc` shows one
+differing float load, 65536.0f at another pool slot); `constchk.py`/`stconst.py` show only stack offsets and leftover argument registers;
+`pcchk.py` clean for both; neither module has a `divw` in the original. All bodies hand-written; no retarget, no shared `.inc`, no new
+header (both keep their bodies local in `src/effect/<m>.c`, like b085, b152, b022).
+
+### b017 (the ten functions left by run 39)
+* Two work areas after the controller: `B017Fx` (0x13C at +0x30C; first part: guide line, bands, helices, halo, light; init `fn_67_644`,
+  update `fn_67_1200`) and `B017Fx2` (0xC0 at +0x448; second part: dome and two ring sets; init `fn_67_968`, update `fn_67_3B5C`); the trail
+  work area follows at +0x508. This answers run 39's question: the ring placers `fn_67_470C`/`fn_67_4EFC` get `B017Fx2`, the band placer
+  `B017Fx`. `B017Band` is a scroll block (su, sv, tw, th, du, dv) that `B017Fx2` holds three times.
+* `fn_67_1200` is `fx_rite_update` without the rings, columns and five-helix parts; its scratch `B017Sc` is exactly the original's 0xB78
+  (frame 0xCA0, scratch at r1+0x118 through `B017Sc* sp = &sc;`), bigger than every callee view (largest: `fx_halo33_draw_n4`, 0xB25).
+  Stage 4 sets stage 5 directly (`if (stage < 5) stage = 5`) and stage 5 sets 6 when the second helix is complete; closing advances the line
+  progress by the fade (`prog_l += fade`, capped at 0x8000).
+* `fn_67_1EA8` (line draw) is the `fx_wave_rings16_draw` shape with `fx_line_quads` and per-segment end alphas (`k == 0` / `k + 1 == 16`).
+* `fn_67_4174` (dome), `fn_67_4934` (ring pairs), `fn_67_5130` (ring triples) are `fx_rite_u_draw` variants; the `extsh` positions say which
+  temporaries are `s16`: the start of each texture interval (`a`, `c`, `e`), not its end (`b = a + du` stays `int`); the dome adds
+  `(ou, ov)` after the truncation. `B017Sc2` is 0x1DD8 (the original frame), views end at 0x1DCE.
+* `_unresolved` is exact (stage compares constant-first: `0xFFFF <= fx->stage`).
+
+### b179 (all ten)
+* Laid out like b178 and b125's `FxCh125Work`: `B179Fx` (0x438C) with the b178 spark block at +0x24B0..+0x3297 (same relative layout as
+  b178's +0x6A50 block), the `fx_ch125_mb_place` shell tables at +0x15C, the sphere block of `fx_sphere32_place_r1` at +0x32C0. `B179Sc`
+  is 0x5D00: the int-to-float temporaries of the step start right after it (r1+0x5D38), which fixed the frame (with 0x5D24 it was 32 bytes
+  bigger and `equiv_check` warned about the psq save offsets 0x5D78/0x5D88).
+* Bodies by origin: `fn_162_2CF0`/`fn_162_2F08` are `fx_b178_sparks_place/_draw` for this layout (the draw takes the spark colour as is, no
+  alpha scaling); `fn_162_1E90` is the `fx_ch125_mb_place` shape with a wobble scaled by `1 - cos(k144)` and a flat ramp; `fn_162_21F8` the
+  `fx_mb_draw_r1` shape with the colour scaled by `shell_lv` (exact); `fn_162_2968` `fx_ch125_rays_draw` without the `fn_8009FB34` call;
+  `fn_162_32FC` the `fx_flare_draw` shape (8 quads, screen copy via `fn_8009F260`, corners rebuilt at twice the depth); `fn_162_3200` exact.
+* The step draws a black full-screen layer each frame (`{GfxPrim; GXColor; Vec v[2]}`, tag 0x30, flags 7, count 1, vertex program 0x99B)
+  between `fn_800A0A24` and `fn_800A0958`; its colour template is block-scope (`GXColor bg_col = {0, 0, 0, 0x80}` copied in a block at the
+  use: the function-scope form moved the frame).
+* `_unresolved` follows b178's (`fn_8009E1C4(4)`, `fn_80095844`, `fn_8009575C`) with the fade start first (`fx_fade_init`, then the module
+  start when it returned 0). Nothing in the module sets stage 0xFFFF, so the step's done state is never reached (handbook 3.7).
+
+### Stand-ins needed before linking (`data_check.py --modules`)
+* b017: ORIG-ONLY 2.5f (0x40200000) at `.rodata` 0x50 (a stripped start's literal); also the init's literals sit later in the original
+  pool (2.0f at 0xC8): the init is compiled after other functions there.
+* b179: ORIG-ONLY at `.rodata` 0xC4..0xD0 (`0, 0x43300000, 0`), 0xD4..0xEC (0.03125f, 1792.0f, 336.0f, 1536.0f, ...) and 0x100..0x10C
+  (zeros): the literals of a stripped body, probably the draw of the unused orbit streams or the second spark pool.
+
+### Leads for polishing
+* b179 `fn_162_1774` (99.9%: register words only), `fn_162_2CF0` (98.5%, two counters swapped), `fn_162_BC8` (98.2%), `_unresolved`
+  (98.4%: the original saves one register fewer, `_savegpr_26`; the two attachment handles probably live in other variables in the start
+  and the frame branches), `fn_162_2F08` (scheduling of the colour bytes against the `i % 3` angle; the `u8` locals lever), `fn_162_1E90`
+  (92.6%, the 17-entry ramp loop unrolled by 8 in the target), `fn_162_32FC` and `fn_162_2968` (stack layout).
+* b017 `fn_67_1200` (99.5%: the frame is 0x50 bigger, local layout), `fn_67_1EA8` (96.8%: alpha temporaries), `fn_67_3B5C` (91.5%),
+  `fn_67_4174`, `fn_67_4934`, `fn_67_5130` (87-92%: scheduling of the `s16` temporaries).
+
+### Tools (`build/run41/` of this worktree)
+`dr.py MOD FN...` (m2c draft bodies without the declaration lines), the body sources `b017_a.c`, `b179_a.c` (`//@@` blocks for
+`run39/wire.py`), `s/` (target asm of every function from `run39/sa.py`), `start_report.json`.
