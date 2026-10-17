@@ -889,6 +889,29 @@ rings of ten atlas sprites with glints that rises from attachment point 0x34 to 
 i/16 of the way), plus 12 x 20 timers of a ring that nothing places or draws; b027 also sets debug variable 11 to 2 every frame
 (`fn_8009E1C4(2)`).
 
+**The vgrid shots (b102, b107; `include/effect/lib/fxvgrid.h`, run 33).** The volley's aimed shots without its disc draw and impact: each
+shot's point moves along its line and dips by `arc_h sin(2p)`; 32 sprites hang round the point (trail 1) and 64 drift out of where the point was
+when they restarted (trail 2); from stage 1 the shared 24 x 16 grid runs round the target. b102 has one shot (room for four in its work area;
+from attachment point 0x26, step from frame 0x32, the shot leaves at 0x3C, grid at 0x7B, fade-out at 0xA5). b107 has two shots (they leave at
+frames 0x24 and 0x43) and 128 sparks round the midpoint of the first target's attachment points 0x2F and 0x30 (the controller's source is moved
+there every frame after the direction is taken); the sparks burst at frame 0 and again at 0x28 and end from 0xF and 0x34. Neither step sets
+the light the start state configures. A shot only moves while its `go` flag is set; trail sprites of a shot that has not started stay unset.
+
+**z094 (volley at several targets, run 33; `include/effect/lib/fxvk.h`).** Twelve volley shots from the first target's attachment points 0..11
+(joint sets 0x3B, 0x44, 0x3C, 0x45, 0x3D, 0x46, 0x3F, 0x47, 0x40, 0x39, 0x41, 0x3A) fly to the targets in turn: shot i aims at target
+`i % n` (n = number of targets) and the shots are staggered per round of targets (`((i / n) * -0x6000) / (12 / n)`). The impact is the
+Kuriboh finale's: 128 spark pairs and 64 two-layer motes placed round the origin and drawn once per target with a matrix at that target
+(room for three matrices, as in Kuriboh: four or more targets would write the fourth over the motes' progress); the motes' second layer is
+1.5 times the size (Kuriboh: 1.2) and its z angle is `c - 0x358` (Kuriboh `c + 0x8358`). The camera bobs from frame 0x5A to 0xB4 (amplitude
+3, falling to 0 over the last 30 frames); the start state staggers the hits with the shot count as the target count (all 0), and the first
+frame of `_unresolved` sets them again.
+
+**b085 (run 33).** A b084/b119 relative with local bodies: 64 particles fly from the source's attachment point on wobbling spheres; an arrived
+particle is let go at frame 0x64 and then slides to the target along its second counter while fading, restarts at the source and, the first
+time, sheds two bursts at its position (10 rings of tex[2]; 10 two-point sparks that rise by `4 sin(1.5 p)`). Original quirk: the particle
+place computes a fade-out alpha and then overwrites it with the full colour alpha, so particles never fade; a particle whose first counter is
+0 or below is placed as if its flight were over (`p = 0x4000`), at its restarted start point.
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 Rocket Warrior's special attack (z175, sharing its pool steps with b120 and b161): the attacker turns over 40 ticks to face the target

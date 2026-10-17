@@ -3054,3 +3054,72 @@ most z267 pairs with "overlap", the work fields move into the gaps of the donors
 `cls.py` (class sharing per function from `build/bodies.tsv`), `show.py` (typedefs and signatures of library bodies), `td.py` (a typedef by
 name), `fc.py MOD FN...` (fcheck2 + constchk), `rep.py` (now writes LF), `sync.py` (restores every module source but this lane's), m2c drafts
 in `m2c/`, `start_report.json`.
+
+## Findings of the thirty-third C run (2026-10-17, vgrid, volley-kuri and b085 lane)
+
+Completed **b102, b107, z094, b085** in C: 201 of 233 modules have C for every function (197 at the start + 4). `233 files OK`,
+`main.dol: OK`; fuzzy against the start build: 16 rose (3 to 100%), 0 dropped; `equiv_check` total WARN unchanged at 113 (0 WARN in the four
+modules); `fcheck2.py` 0 H hits on every new body; `stconst.py` shows only base-register and stack-offset differences; `pcchk.py` clean for the
+four; the twelve original `divw`s of z094 are all `FX_DIV`/`FX_MOD` (b102, b107, b085 have none). No stand-ins, no new pragmas, no shared
+`.inc` of another lane changed. Every body was written by hand (templates or copies of the nearest sibling with replacements); no retarget.
+b125 was not started (see "Left for the next run").
+
+### vgrid (b102, b107; `include/effect/lib/fxvgrid.h`, `src/effect/lib/vgrid/`)
+* `FxVgWork102`/`FxVgWork107` (and the scratches) use the same member names with the module's shot dimension (4 and 2), so one set of
+  templates serves both: `vg_init.inc` (99.97%), `vg_step.inc` (99.1%), `vg_place.inc` (shots + trail 1, 99.8%), `vg_trail_draw.inc` (used
+  twice per module, 93.7%), `vg_grid_draw.inc` (`fx_grid24_draw` with two quads, 99.7%), wrappers `fx_vgrid_*_b102/_b107.inc` written by
+  `build/run33/mk_vgrid.py`, plus `fx_vgrid_sparks_place_b107.inc` (`fx_orbs_place_a` round the controller's source, **exact**). The step
+  wrappers carry `struct X;` declarations and prototypes of the shared callees defined later in the module. Every scratch is at least as
+  large as each callee's view type (`fx_grid24_place_n1`'s view ends exactly at `sizeof(FxVgScratch102)`).
+* `_unresolved`: b102 **exact** with `fx_set_target_joints(0x26, 1)` (writing the two getter calls out took one more callee-saved register:
+  the inline helper's own locals free the registers of `w`/`cmd` in the start branch); b107 95.9% with `fx_set_target_joints2`.
+* **Behaviour fix** (sibling sweep retargets): `fx_volley_trail_place_r3` (b102) and `_r2` (b107) restarted trail 2's sprites at
+  `sc->pos[i]` (the volley's scratch disc point at the same displacement); in these modules the disc point lives in the work area
+  (`w->disc[i]`, +0x15C / +0xD4), which is what the original reads. The views now have `disc` in the work, the scratch views start at the
+  trail arrays. `fcheck2.py` cannot see this kind of error (same displacement, other base: work against scratch); `stconst`/`equiv_check`
+  neither. Lead for the audit tools: compare the origin (parameter number) of every load/store base register.
+* b102 has **one** shot (`count = 1`), not four (the arrays have room for four); `stconst.py` caught the first draft's 4.
+
+### Volley-kuri (z094; `include/effect/lib/fxvk.h`, `src/effect/lib/vk/`)
+* `FxVkWork` = the volley work moved by 0x60 (target points `bpos[6]` at +0x320, `cur` at +0x374) with the Kuriboh finale's spark pairs and
+  motes in place of the volley impact (no start arrays; per-target matrices `mtx[3]` at +0x1FE4; the shot matrices are `smtx[12]`); member
+  names follow `FxVolleyWork` and `FxKuriWork` so the copies read like their sources. `FxVkScratch` (0x3550) is larger than `FxVolleyScratch`
+  (0x3494), the view type of the four shared `fx_volley_*_r1` callees.
+* Bodies: `fx_vk_init` (99.6%; the hit stagger is `_unresolved`'s with the shot count as the target count: four `divw`), `fx_vk_step`
+  (97.7%; FxSlfCtl for `nb`, `FX_MOD(i, nb)` for the target of shot i), copies `fx_vk_pairs_place` (from `fx_volley_sparks_place` without the
+  start points, 99.6%), `fx_vk_pairs_draw` (`fx_kuri_pairs_draw` x 128, 98.3%), `fx_vk_motes_place` (`fx_kuri_motes_place` x 64, z angle
+  `c2 - 0x358`, 98.5%), `fx_vk_orbs_draw` (`fx_kuri_orbs_draw` x 64, layer 2 at 1.5x, 91.6%), `init/fx_collect_targets_2_z094.inc` (twelve
+  joint sets, **exact**), `_unresolved` in the module (95.8%). z094's `.rodata` is identical.
+
+### b085 (local bodies, like b084)
+* All nine functions in `src/effect/b085.c` with module types `B085Fx` (0x2140), `B085Work`, `B085Scratch` (0x7840; the step's frame 0x7860).
+  `_unresolved` and `fn_100_149C` **exact**; init 97.1%, step 98.8%, place 96.5%, draws 84-94%. The burst A bodies are b084's ring bodies
+  with 10 per particle; burst B is b084's spark place with a sine rise. Original quirks kept: the particle alpha is overwritten with the full
+  colour alpha right after the fade-out value is computed; a particle with progress <= 0 is placed with `p = 0x4000`. `B085Scratch` has an
+  unread 64-float block at +0x400 (nothing in the module touches it).
+
+### Stand-ins needed before linking (`data_check.py --modules`)
+* None: b107 and z094 `.rodata` identical; b102 and b085 have every object but in another order (REORDER only: b102 15 of 32, b085 17 of
+  34; the source order of the bodies decides it).
+
+### Leads for polishing
+* `vg_trail_draw.inc` (93.7%, four instances): register colouring around the colour bytes; the `u8` colour locals lifted it from 85.5%.
+* b107 `_unresolved` (95.9%): the two identical spark restarts (frames 0 and 0x28); try a local inline helper.
+* `fx_vk_orbs_draw` (91.6%) and `fx_volley_trail_draw_r1` (85.3%, unchanged sweep body): the kuri orbs draw's own leads apply.
+* b085 `fn_100_198C` (84.2%) and `fn_100_10F4` (86.4%): b084's spark and particle bodies have the same shape; `fn_100_10F4` switches the
+  texture per particle (odd tex[0], even tex[1]) inside the progress test, `fn_100_1BF4` outside it.
+
+### Left for the next run: b125
+* b125 is the chain family's first part (`fx_chain_*` at +0x30C, 0x2A50 bytes) plus a funnel-like second part right after it (at least
+  0x32B0 bytes): `fn_127_3DF0` init (ctl, cmd, w2), `fn_127_4494` step (`fn_800A0848(3, ot, -1)` and `(4 * depth)` around the parts; its own
+  end counter only reaches 1, so the second part never sets 0x10000 itself: the chain part's done flag ends the effect), `fn_127_5E68`,
+  `4A18`, `613C`, `5AD4`, `4CB0` (siblings in `near_scan/pairs_20261017.tsv`: z171 `fx_scrgrid_draw_r3` 0.947, b002 `fx_swarm40_draw_r1`
+  0.935, z110 `fx_helix64b_draw_r4` 0.897, z267 `fx_mb_place_r2` 0.871), and `_unresolved` (the chain init then `fn_127_3DF0`; a 100-entry
+  restart table filled at frame 0x44). The existing views (`fx_model8_mtx_r4`, `fx_model8_draw_r2`, `fx_sphere32_place`) give part of the
+  second struct's layout.
+
+### Tools (`build/run33/` of this worktree)
+`setup.py` (copies of run 29's `dd.py`, `drafts.py`, `asm.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, `missing.py`, `pv.py`), `sc.py MOD [SUB]`
+(scores from the report), `chk.py MOD FN...` (fcheck2 summary with `-v` on H hits, plus `stconst.py`), `cp.py SRC DST 'a=>b'...` (copy an
+`.inc` with checked literal replacements), `mk_vgrid.py` (vgrid wrappers), `wire_b102.py`, `wire_b107.py`, `wire_z094.py` (+ the
+`*_unres.c` bodies they insert), `appdoc.py`, `start_report.json`, m2c drafts `m2c/`.

@@ -8,7 +8,9 @@
 typedef struct FxVolleyWork_fxvolleytrailplacer3 {
     /* 0x000 */ u8 pad0[0x128];
     /* 0x128 */ s32 count;
-    /* 0x12C */ u8 pad12C[0x480];
+    /* 0x12C */ u8 pad12C[0x30];
+    /* 0x15C */ Vec disc[4];
+    /* 0x18C */ u8 pad18C[0x420];
     /* 0x5AC */ Vec org[4][64];
     /* 0x11AC */ s32 prog_t[4][64];
     /* 0x15AC */ u8 pad15AC[0x8];
@@ -21,9 +23,7 @@ typedef struct FxVolleyWork_fxvolleytrailplacer3 {
 } FxVolleyWork_fxvolleytrailplacer3;
 
 typedef struct FxVolleyScratch_fxvolleytrailplacer3 {
-    /* 0x000 */ u8 pad0[0x15C];
-    /* 0x15C */ Vec pos[4];
-    /* 0x18C */ u8 pad18C[0x884];
+    /* 0x000 */ u8 pad0[0xA10];
     /* 0xA10 */ Vec pos_t[4][64];
     /* 0x1610 */ f32 size_t[4][64];
     /* 0x1A10 */ f32 alpha_t[4][64];
@@ -49,7 +49,7 @@ static void fx_volley_trail_place_r3(FxWaveCtl* ctl, FxVolleyWork_fxvolleytrailp
                 p = 0x4000;
             } else if (p <= 0) {
                 p = 0;
-                w->org[i][j] = sc->pos[i];
+                w->org[i][j] = w->disc[i];
             }
             r = w->t0 + (w->t1 * (f32)p) / 16384.0f;
             y = r * fn_800A99F4(a + 0x4000);
