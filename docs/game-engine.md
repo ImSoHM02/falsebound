@@ -217,6 +217,14 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
   vertex weights in 56 of the 187 monsters have one.
 * The camera's viewport call for the interlaced render mode is `GXSetViewportJitter(..., VIGetNextField())`; field 0 shifts the top edge by half a pixel.
 * The 601 model archives are 187 monsters, 24 event scenes and 390 non-empty scenery pieces (`BATTLEnn`/`LOCALnn` members); the ones looked at all carry a camera and two to five lights, and most scenery pieces are a handful of textured meshes. A few pieces are single quads with animations of thousands of frames (texture scrolls).
+* Material and shape animations (`ModelSetDesc.matanim[set]`, `shapeanim[set]`; census of all 601 archives, 2026-10-17): no archive animates
+  a material colour or alpha (`HSD_MatAnim.aobjdesc`) and none has a render (channel or TEV register) animation. 120 archives scroll
+  textures (translation, scale or rotation tracks of a `HSD_TexAnim`). Texture swaps (an image track, `HSD_A_T_TIMG`, over an image table)
+  occur in 7: Moisture Creature (152, its four screens: an 8-frame radar sweep of 32x32 I8 images, on joints 2, 32 and 112, with constant
+  colour tracks on joint 31), event scene models 16, 19 and 22 (flipbooks of smoke and flame) and arena pieces 6/1, 7/2 and 13/0. Shape
+  (blend-shape) animations are in event scene models 01, 11 and 14 and arena 8 piece 3 only. Among the monsters only Moisture Creature
+  (swaps) and Labyrinth Tank (120, scrolling treads) animate materials at all; no monster has an eye or mouth texture swap or a blend
+  shape, so faces move only where a model has jaw or head joints. Joints carry no names in the archives.
 
 Details: [src/sysdolphin/baselib/](../src/sysdolphin/baselib/), [hsd/jobj.h](../include/game/hsd/jobj.h), [model-recon.md](model-recon.md), [game-structs.md](game-structs.md) 4.8, 4.16.
 
