@@ -912,6 +912,19 @@ time, sheds two bursts at its position (10 rings of tex[2]; 10 two-point sparks 
 place computes a fade-out alpha and then overwrites it with the full colour alpha, so particles never fade; a particle whose first counter is
 0 or below is placed as if its flight were over (`p = 0x4000`), at its restarted start point.
 
+**z269, z151, b023 (run 32).** z269 is z257's orbit-and-sphere burst grown: 32 streams of the first kind, a 17 x 17 point sphere whose
+texture shows one cell of an 8 x 8 grid scrolling 4 texels a frame (two passes in opposite directions), 64 streams of the second kind, ten
+cylinders, 96 spark pairs and a point light (slot 3) at the second point that rises from stage 1 and falls from 0xFFFF; its stages come later
+than z257's (1 at frame 0x46, 0xFFFE at 0x8C, 0xFFFF at 0x96) while the flares keep z257's frames. Its spark-pair draw adds the same
+never-set angle base as `fx_pairs160_draw` (the second square is drawn on sparks whose number is not a multiple of 3). z151 is the surge of b123
+with 16 bursts that restart at a point walking along the second mask's models: attachment point 0 of every model of the second mask forms a
+path, and from frame 0x50 the burst target walks along it at 0x400 a frame per segment (the light alternates between the walker and the
+source); the camera bobs by 3 sin(f * 0x4000) from frame 0x4E to 0x80. b023 is a b032-family beam whose source is attachment point 2 of the
+first target, 20 units higher, until stage 2; it has 96 sparks that close in on a centre moving along the beam from stage 4, restart with a
+second size set while the stage is 4, 128 motes from attachment points 0 and 1, eight discs and the three rings of `fx_scr9_place_r1`; it ends at
+frame 0xFB (not 0x12C). Original slip (the whole b032 family, b023 included): the step can only set its "done" counter to 1 (the eight discs finishing), so its own end test
+(`done == 2`) never fires and the module's frame limit ends the effect.
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 Rocket Warrior's special attack (z175, sharing its pool steps with b120 and b161): the attacker turns over 40 ticks to face the target

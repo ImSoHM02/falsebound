@@ -3123,3 +3123,65 @@ b125 was not started (see "Left for the next run").
 (scores from the report), `chk.py MOD FN...` (fcheck2 summary with `-v` on H hits, plus `stconst.py`), `cp.py SRC DST 'a=>b'...` (copy an
 `.inc` with checked literal replacements), `mk_vgrid.py` (vgrid wrappers), `wire_b102.py`, `wire_b107.py`, `wire_z094.py` (+ the
 `*_unres.c` bodies they insert), `appdoc.py`, `start_report.json`, m2c drafts `m2c/`.
+
+## Findings of the thirty-second C run (2026-10-17, z269, z151, b023, z088)
+
+Completed **z269, z151, b023** in C (three more modules with C for every function). z088 got three of its five missing functions (its
+path-funnel update `fn_24_21A8` and `_unresolved` are left); b045 was not started. `233 files OK`, `main.dol: OK`; fuzzy against the start
+build: 5 rose, 0 dropped; `equiv_check` total WARN 113 (unchanged; 0 WARN in the four modules); `fcheck2.py` 0 H hits on all 18 new bodies;
+`constchk.py` clean except register leftovers before a one-argument call (`fn_800A99F4`); `pcchk.py` clean for z269, z151, b023, z088; every
+original `divw` of the new bodies is an `FX_DIV`/`FX_MOD`. Scratch sizes checked against every callee's declared scratch type (z269 0x62C0 >=
+`FxPairs160Scratch_fxpairs160placer1` 0x62B4; z151 0xCA98 >= `FxSurgeScratch` 0x9A18; b023 0x33B8 >= `FxScr9Scratch_fxscr9placer1` 0x33B4).
+No stand-ins, no new pragmas, no shared `.inc` changed.
+
+### New files
+* **z269 (`include/effect/lib/fxosb17.h`, `src/effect/lib/osb17/`)**: `FxOsb17Work` (0x614 at +0x30C, the flares of `fx_flare_draw_n1`
+  behind it) and `FxOsb17Scratch` (0x62C0). `fx_osb17_init` (hand-written from the draft, 94%), `fx_osb17_update` (masked exact after
+  `0xFFFF <= w->stage`, `r, g, b, a` colour order and a scratch pointer `sp` for the cylinder and spark-pair calls only),
+  `fx_osb17_sphere_place` (copy of `fx_sphere13_place` with 16 steps, 99.3%), `fx_osb17_sphere_draw` (hand-written, 78%),
+  `fx_osb17_pairs_draw` (copy of `fx_pairs160_draw` for 96 sparks, 97.4%). `_unresolved` is in `z269.c`: `osb/osb_unresolved.inc` expanded with
+  the flares at +0x614, `fx_ten_init` and the stage frames 0x46/0x8C/0x96 (97.4%).
+* **z151 (`include/effect/lib/fxsurge16.h`, `src/effect/lib/surge16/`)**: `FxSurge16Work` (0x284C: a new head with the camera copies, the
+  second mask's path and the walker, then `FxSurgeWork` from `start` on moved by 0x78, with 16 bursts) and `FxSurge16Scratch` (0xCA98).
+  `fx_surge16_bursts_place` (masked exact: `fx_surge_bursts_place` with 16 bursts and other angle constants, start 0x5863/0x2356/0x5423/
+  0x5863/0x2356, steps 0x5853/0x2358/0x5358/0x2358/0x5358), `fx_surge16_bursts_draw` (99.98%; second square on odd sprites),
+  `fx_surge16_sparks_draw` (99.99%, `fx_sparks128_draw_r1` with the dead prim first), `fx_surge16_init` (99.95%), `fx_surge16_step` (99.67%),
+  `_unresolved` in `z151.c` (98.8%). Generators `build/run32/mk_surge16.py`, `mk_surge16b.py`.
+* **b023 (`include/effect/lib/fxscr23.h`, `src/effect/lib/scr23/`)**: `FxScr23Top` (0x3650, a b032-family layout with the matrix at +0x68 and
+  the disc tables at +0xA8) and `FxScr23Scratch`. `fx_scr23_motes_place` and `fx_scr23_sparks_place` exact, `fx_scr23_sparks_draw` 98.8%
+  (`fx_orbs256_draw_n4` with the dead prim first), `fx_scr23_init` 94.2% (from `fx_scrmesh_init`), `fx_scr23_step` 97.9% (from
+  `fx_scrmesh_step`), `_unresolved` in `b023.c` 99.95% (the beam template expanded: its frame limit 0xFB has no parameter in
+  `beam_unresolved.inc`).
+* **z088 (`include/effect/lib/fxfnp88.h`)**: `init/fx_collect_targets_z088.inc` (exact; joint values 0x30, 0x38, 0x42 on three points),
+  `funnel/fx_fn_init2_z088.inc` (32 masked words: b002's `fx_fn_init2_r1` with a `cmd == 0` variant of the 40-orb and 128-mote settings; the
+  module calls it again with 1 at frame 0x37; `build/run32/mk_z088_init.py`), `funnel/fx_fnp_init_z088.inc` (12 masked words: z068's
+  `fx_fnp_init_p1` on the z088 layout `FxFnPWork_z088`; `build/run32/mk_fnp88.py`).
+
+### Stand-ins needed before linking (`data_check.py --modules`)
+* z269: `768.0f`, `14.0f`, `5.0f` at `.rodata` 0xB0, 0xBC, 0xC4 (a stripped library start state).
+* z151: `6.0f` at 0x88.
+* b023: nothing missing; 22 of 48 `.rodata` objects in another order (the module init probably belongs after `_unresolved`).
+
+### Left for the next run
+* **z088**: `fn_24_21A8` (0xB0C) is not `fx_fnp_update_z164` at other offsets: it loops over three source points (the first target's
+  attachment points 0-2, kept at +0xEC while the stage is below 0xFFFE; `ke4` is the loop counter, `ke8` = 3 the count) and builds the
+  transform once per point; the walker part is z164's moved by 0x40. `_unresolved` (0x554, Ra-like) averages the second mask's attachment
+  points into `ctl->p2` on the first frame, copies the walker point `b` (+0x9C) into `ctl->p20`, runs the update and `fx_fn_update2_r1`, and
+  restarts the second part with `fx_fn_init2_z088(ctl, cmd, w2, 1)` at frame 0x37; stage frames 0x14, 0x1E, 0x31, 0x37, 0x3C, 0x8C, 0x96, 0xA0,
+  0xAA, 0xAF, end after 0xC8. `fxfnp88.h` names only what the start writes.
+* **b045**: a b043-family module (grid24 place/draw, motes64 place, sprites64 draw, a grid step, a grid init) on another layout; none of the
+  b043 bodies retarget (50-100 unaligned lines each); `_unresolved` is b043's with `fn_92_5D8` and `fx_motes256_init_p4`, joints 0xE, 0x11,
+  0x14.
+
+### Leads for polishing
+* `fx_surge16_step` and z151 `_unresolved`: the target passes the scratch as a third argument to `fx_pulses4_step_r1` and `cmd` to
+  `fx_collect_targets_2_r2` (both `.inc` take fewer parameters; a code-neutral extra parameter would fix 2-4 words each).
+* `fx_osb17_init`: `u32` counters for the 32/64/96 loops (no entry guard) and `s32` for the ten-loop keep the target's two saved registers
+  (with four `u32` loops the init saves five and `equiv_check` warns). `fx_osb17_sphere_draw` (78%): `s16` row/column bases; the target keeps
+  fewer values in registers.
+* `fx_scr23_step`: the target saves r25-r31 (ours r27-r31). z269 `_unresolved`: the flare loop's counter is scheduled earlier in the target.
+
+### Tools (`build/run32/` of this worktree)
+`setup.py` (run 29's helpers with run32 paths: `dd.py`, `drafts.py`, `asm.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, `missing.py`, `pv.py`),
+`fz.py` (fuzzy of every function of given modules), `vtry.py` (text variants of an `.inc` scored with `link1/fsc.py`, flags `_savegpr`),
+`mk_surge16.py`, `mk_surge16b.py`, `mk_z088_init.py`, `mk_fnp88.py`, `start_report.json`, m2c drafts `m2c/`.

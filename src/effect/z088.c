@@ -6,16 +6,17 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#include <effect/lib/fxfnp88.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x17C _unresolved (size 0x554) */
-/* @text 0x6D0 fn_24_6D0 (size 0xC54) */
+#include "effect/lib/funnel/fx_fn_init2_z088.inc" /* @text 0x6D0 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1324 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x14C0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1754 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x19B4 */
-/* @text 0x1D30 fn_24_1D30 (size 0x478) */
+#include "effect/lib/funnel/fx_fnp_init_z088.inc" /* @text 0x1D30 */
 /* @text 0x21A8 fn_24_21A8 (size 0xB0C) */
 #include "effect/lib/funnel/fx_funnel_rings2_r3.inc" /* @text 0x2CB4 */
 #include "effect/lib/funnel/fx_fnfl_rings_draw_n1.inc" /* @text 0x2EE0 */
@@ -38,4 +39,4 @@
 #include "effect/lib/funnel/fx_swarm128f_draw_r1.inc" /* @text 0x6AD4 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 fn_24_30 (size 0x14C) */
+#include "effect/lib/init/fx_collect_targets_z088.inc" /* @text 0x30 */
