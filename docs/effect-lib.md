@@ -3185,3 +3185,73 @@ No stand-ins, no new pragmas, no shared `.inc` changed.
 `setup.py` (run 29's helpers with run32 paths: `dd.py`, `drafts.py`, `asm.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, `missing.py`, `pv.py`),
 `fz.py` (fuzzy of every function of given modules), `vtry.py` (text variants of an `.inc` scored with `link1/fsc.py`, flags `_savegpr`),
 `mk_surge16.py`, `mk_surge16b.py`, `mk_z088_init.py`, `mk_fnp88.py`, `start_report.json`, m2c drafts `m2c/`.
+
+## Findings of the thirty-seventh C run (2026-10-17, z088, b045, b125)
+
+Completed **z088, b045, b125** in C: 215 of 233 modules have C for every function (212 at the start + 3). `233 files OK`, `main.dol: OK`;
+fuzzy against the start build: 4 rose, 0 dropped, exact functions 4285 -> 4286 (`fx_ch125_mb_place`); `equiv_check` total WARN unchanged at
+115 (the only WARN in the three modules is b125's `fx_sphere32_place`, a known benign class that was counted before); `fcheck2.py` 0 H hits on
+all 21 new or changed bodies; `stconst.py` shows only base-register and stack-slot differences; `pcchk.py` clean for the three modules; every
+original `divw` of the new bodies (`fx_gr45_update`, `fx_gr45_place`: `i % npts`) is an `FX_MOD`. No new pragmas, no shared `.inc` of another
+lane changed. Every body was written by hand (copies of the nearest sibling with the offsets of the m2c diff, or from the asm); no retarget.
+
+### z088 (Blue-Eyes Ultimate Dragon's special attack; `include/effect/lib/fxfnp88.h`)
+* `funnel/fx_fnp_update_z088.inc` (`fn_24_21A8`, masked exact: only pool displacements differ): `fx_fnp_update_z164` on the z088 layout with
+  the transform and the ten place/draw calls inside `for (w->ke4 = 0; w->ke4 < w->ke8; w->ke4++)` (the counter lives in the work area),
+  `w->a = w->att[w->ke4]` while the stage is below 0x10000, and the first `w->a = ctl->src` unconditional. The scratch is 0x14C0 bytes on
+  the console (r1 + 0x118 up to the int-to-float temporaries at 0x15D8; "frame - saved registers - 0x18" overestimates it when the frame has
+  conversion temporaries) and 0x2088 under `TARGET_PC` (`FxFnScratch`, the type `fx_funnel_mesh_r2` and `fx_fnband_draw_n4` take).
+  `fxfnp88.h` gained `Mtx view` (+0x14), `Vec a` (+0xC0) and the callees' prototypes (file-scope `struct` tags first).
+* `_unresolved` (in `z088.c`, 99.4%): the `void* arg` z-template; on the first frame `ctl->p2` is cleared from a `static const Vec zero`
+  (the original copies a 12-byte `.rodata` object, `lbl_24_section4_F0`, word by word straight into the controller; a block-scope `Vec`
+  with an initialiser is copied through the stack instead) and the mean of the path points; the second part's points 0-2 are re-read while the
+  funnel's stage is below 0xFFFE. 4 words left: the two words of the zero copy are loaded into r0/r3 in the other order.
+* **Behaviour fix:** `fx_fn_init2_z088` (run 32) tested `cmd` (r4) for its "mode 0" settings, but the original reads a fourth parameter
+  (`mr r28, r6`): `_unresolved` passes 0 at the start and 1 at the frame-0x37 restart. Now `(void*, s32, FxFnInit2Work_z088*, s32 mode)`;
+  its fuzzy rose (99.96%).
+
+### b045 (`include/effect/lib/fxgr45.h`, `src/effect/lib/gr45/`)
+* `FxGr45Work` (0x373C at +0x30C; b015's `FxGi24Work` with 384 sparks, the head moved by 0x10, two depth limits `near_s` +0x64 and `near_g`
+  +0x2AA0, and three colour sets per part: `cr/cg/cb/ca[3]`, `row_r/g/b/a[3]`, `g_cr/cg/cb/ca[3]`, set i % 3) and `FxGr45Scratch` (0x3618, the
+  exact console scratch; every callee takes this type). The 256-mote group of `fx_motes256_init_p4` follows at +0x3A48.
+* Bodies: `fx_gr45_init` (97.4%; m2c dropped most of its stores, written from the asm), `fx_gr45_update` (99.4%, masked exact; restarts fly
+  straight to `ctl->p2`, the grid starts when `prog[0] > 0x3000`), `fx_gr45_place` (95.9%; `fx_gi24_place` with straight flights and
+  `(kC + rb) + (f32)fx_fabs(0.4f * kB * sin)`), `fx_gr45_sprites_draw` (80.7%, registers and scheduling only; `fx_dpath_draw_a` with the
+  colour set and `if (w->near_s < depth)` around the sort), `fx_gr45_grid_place` (99.997%, from `fx_grid24_place_r3`), `fx_gr45_grid_draw`
+  (99.8%, from `fx_grid24_draw_r2`); generated with `build/run37/` one-off edits of the donors. `_unresolved` (in `b045.c`, 98.4%): b015's
+  template with joints 0xE, 0x11, 0x14 of the first target (the three path points, 1.5 lower), grid from frame 0x32, motes told to fade at
+  0x23 (never run), fade-out at 0x6E, close at 0xAF.
+
+### b125 (`include/effect/lib/fxch125.h`, `src/effect/lib/ch125/`)
+* `FxCh125Work` (0x32C4 at +0x2D5C, after the chain's 0x2A50 bytes) names every field the init, step, entry and the new bodies use; the older
+  views (`fx_model8_mtx_r4`, `fx_model8_draw_r2`, `fx_sphere32_place`) agree with it. `FxCh125Scratch` 0x2A90 (r1 + 0x38; the largest callee
+  view ends at 0x2A84). The step's dead prim is an `FxPrim1` whose `pos` takes both projections (stack 0x10..0x38).
+* Bodies: `fx_ch125_init` (97.3%; from the asm, m2c lost stores again), `fx_ch125_step` (98.8%; member-wise `sc.origin` copy, the rest of
+  the console's lfs/stfs vs lwz/stw choices follow the asm), `fx_ch125_mb_place` (**exact**, from `fx_mb_place_r2` without the `1 +`),
+  `fx_ch125_shell_draw` (98.6%, `fx_scrgrid_draw_r3` walked from `&w->ta[0][0] - 67` with the colour computed once outside the loop),
+  `fx_ch125_rays_draw` (97.9%, `fx_helix64b_draw_r4` on the sphere scratch with an `FxQuadCP` that is set up and never drawn),
+  `fx_ch125_sparks_place` (99.0%, a 100-spark `fx_funnel_orbs40` relative with a boost of the alpha towards 0x80), `fx_ch125_sparks_draw`
+  (98.7%, `fx_swarm40_draw_r1` with 100 sparks; the second square's texture and blend depend on `stage < 500`). `_unresolved` (in `b125.c`,
+  97.6%): the chain template's frame part with the second part first (frame 0xF), the chain from 0x50, the spark restart table at 0x44.
+* `ring/fx_chain_step_b125.inc` (b125's own copy) gained file-scope `struct FxPairs128DrawWork_fxpairs128drawr6;` and `..Scratch..;`: its
+  prototype named them first inside the parameter list, which clang rejects (the PC build had not compiled b125 before it was complete).
+
+### Stand-ins needed before linking (`data_check.py --modules`)
+* z088: none missing; 36 of 53 `.rodata` objects in another order (the module's inits are compiled in address order here; the original
+  pools `fx_fn_init2_z088`/`fx_fnp_init_z088` around `_unresolved`).
+* b045: `0.2f` at `.rodata` 0x80 (no function reads it: a stripped library start state).
+* b125: `0.8f, 1.4f` at 0xA8 and `1792.0f, 336.0f, 1536.0f, 1/128` at 0xC0 (the same pattern as z269's stripped start literals).
+
+### Leads for polishing
+* `fx_gr45_sprites_draw` (80.7%): the original computes `(i % 5) * 0x6983` and `i % 3` interleaved with the colour loads and keeps the size
+  in f30 (ours f31); try the `u8` colour locals lever and declaration order.
+* `fx_ch125_rays_draw` (97.9%): frame 0x1D0 vs ours 0x1B0; the original keeps the projected-point address in r25 and has 0x18 more bytes
+  below `p3` (an unused local of the 16 class, or `FxProjSlot`).
+* z088 `_unresolved`: the zero copy's load order (try `ctl->p2 = zero;` with `zero` at file scope).
+* `fx_ch125_init` and `fx_gr45_init`: store order of the colour blocks.
+
+### Tools (`build/run37/` of this worktree)
+`setup.py` (copies run 33's helpers with run37 paths: `dd.py`, `drafts.py`, `asm.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, `missing.py`, `pv.py`,
+`chk.py`, `cp.py`, `sc.py`, and the run 32/33 m2c drafts into `m2c_run32/`, `m2c_run33/`), `ins.py MOD BODY [MARKER]` (insert a body after the
+`_unresolved` marker or in place of a marker line), `wire_b045.py`, `wire_b125.py` (+ `b045_unres.c`, `b125_unres.c`, `z088_unres.c`),
+`start_report.json`. Needs `build/link1` (copy of `link1/`) for `fsc.py`.

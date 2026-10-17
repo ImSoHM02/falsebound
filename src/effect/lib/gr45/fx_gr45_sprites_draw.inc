@@ -64,11 +64,11 @@ static void fx_gr45_sprites_draw(FxWaveCtl* ctl, FxGr45Work* w, FxGr45Scratch* s
     fn_8009FB34(&q2.hdr, 0x40000);
     for (i = 0; i < 384; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
+            a = i * 0x6580 + (i % 5) * 0x6983;
             q.color.r = w->cr[i % 3];
             q.color.g = w->cg[i % 3];
             q.color.b = w->cb[i % 3];
             q.color.a = sc->alpha[i];
-            a = i * 0x6580 + (i % 5) * 0x6983;
             fn_800A2768(&sc->pts[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size[i];

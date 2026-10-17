@@ -925,6 +925,23 @@ second size set while the stage is 4, 128 motes from attachment points 0 and 1, 
 frame 0xFB (not 0x12C). Original slip (the whole b032 family, b023 included): the step can only set its "done" counter to 1 (the eight discs finishing), so its own end test
 (`done == 2`) never fires and the module's frame limit ends the effect.
 
+**z088, b045, b125 (run 37).** z088 (Blue-Eyes Ultimate Dragon's special attack) is the Ra path funnel run three times a frame: the
+funnel's matrix, aim and ten place/draw calls run once for each of the first target's attachment points 0, 1 and 2 (the three heads; re-read
+every frame until the funnel's stage reaches 0xFFFE), each funnel going to one walker on the path through the second mask's models (the path
+points are read on the first frame only, their mean becomes the second point); the second part (the b002 funnel's) is centred on the same
+three points, started in mode 0 and restarted at frame 0x37 in mode 1, which switches its 40 orbs and 128 motes between two settings (the
+mode is a fourth argument of the start, not the command). Stages: second part 1 at 0x14, funnel 2 at 0x1E, 4 at 0x31, the walker moves
+from 0x3C, the funnel fades from 0x8C (0xFFFD, 0xFFFE, 0xFFFF at 0x96 and 0xA0), the second part's fade at 0xAA, the effect closes at 0xAF
+and ends after 0xC8 frames. b045 is b015's spark grid with 384 sparks flying straight from the first target's attachment points 0xE, 0x11, 0x14
+(1.5 lower) to the second target, three colour sets (spark, row and grid point i take set i % 3), and two depth limits (sparks and grid points
+nearer than 20 units are not drawn); the rows and the 24 x 16 grid start once the first spark is three quarters along, the grid part runs
+from frame 0x32 and fades from 0x6E; its 256-mote group is started and told to fade at frame 0x23 but never run, and the effect closes after
+0xAF frames. b125 is the chain effect (b001) with a second part: 100 sparks that fall into the source point (stage 1), rise from it (stage 2,
+when the entry function restarts them with smaller, slower settings at frame 0x44), and from stage 5 (frame 0x74) a burst at the target: a
+32-ray sphere, a screen-copy shell of 16 x 33 points that grows to full size at 0x800 a frame, and eight model shells. The part sorts all its
+prims at the source's depth when the source is nearer than the target (else at 0), between two `fn_800A0848(3, ...)` calls. Original
+slip: the part's own end counter only reaches 1 (the model shells done) while its end test wants 2, so the chain part ends the effect.
+
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 Rocket Warrior's special attack (z175, sharing its pool steps with b120 and b161): the attacker turns over 40 ticks to face the target
