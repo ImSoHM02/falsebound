@@ -57,15 +57,15 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
         qb.hdr.tex_layers = 0;
         qb.hdr.vtx_prog = 0x9999Bull;
         qb.hdr.next = NULL;
-        fn_8009FAD4(&q.hdr, 1);
-        fn_8009FAD4(&qa.hdr, 1);
-        fn_8009FAD4(&qb.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
+        prim_set_mtx(&qa.hdr, 1);
+        prim_set_mtx(&qb.hdr, 1);
         if ((e->flags | 1) != 0) {
             q.hdr.flags |= 0x40000;
             qa.hdr.flags |= 0x40000;
             qb.hdr.flags |= 0x40000;
         }
-        fn_8009FA6C(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
         q.v[1].color = e->color_a;
         q.v[0].color = e->color_a;
         q.v[3].color = e->color_b;
@@ -148,9 +148,9 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
                 q.v[2].color.a = q.v[3].color.a = (e->color_b.a >> 3) * age;
             }
             if (e->flags & 0x80) {
-                fn_800A0BE4(&q.hdr, ot, 1);
+                gfx_submit(&q.hdr, ot, 1);
             } else {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

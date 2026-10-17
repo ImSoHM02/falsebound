@@ -40,15 +40,15 @@ static void fx_fnline_draw_n3(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
         fn_800A2768(&s->pt[i], host->view, &vpx.pos, &depth[i]);
     }
@@ -109,7 +109,7 @@ static void fx_fnline_draw_n3(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
                 d = depth[i + 1];
             }
             dp[0] = d;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (10.0f + d)));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * (10.0f + d)));
         }
     }
 }

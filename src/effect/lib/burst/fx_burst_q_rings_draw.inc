@@ -33,15 +33,15 @@ static void fx_burst_q_rings_draw(FxWaveCtl* ctl, FxBurstQ* w, FxBurstQScratch* 
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex[1], 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex[1], 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -50,8 +50,8 @@ static void fx_burst_q_rings_draw(FxWaveCtl* ctl, FxBurstQ* w, FxBurstQScratch* 
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (r = 0; r < 12; r++) {
         if (w->prog12[r] > 0 && w->prog12[r] < 0x4000) {
             ctl->pos = w->center;
@@ -143,7 +143,7 @@ static void fx_burst_q_rings_draw(FxWaveCtl* ctl, FxBurstQ* w, FxBurstQScratch* 
                     pts[2] = s->ring[r][j + 1][k + 1];
                     pts[3] = s->ring[r][j + 1][k];
                     fn_800A2598(pts, ctl->full, &q.q.hdr, &depth);
-                    fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth) - 1);
+                    gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth) - 1);
                 }
             }
         }

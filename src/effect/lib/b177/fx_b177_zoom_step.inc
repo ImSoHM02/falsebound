@@ -54,7 +54,7 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
             fn_8009784C();
         }
         tex = (GameTexBuf*)fn_8009786C(3);
-        fn_8009F260(tex, 0, 1);
+        efb_tex_capture(tex, 0, 1);
         prio = 1;
         if (e->flags & 4) {
             prio = 0x14;
@@ -68,9 +68,9 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
         if (e->flags & 2) {
             q.q.hdr.flags |= 0x40000;
         }
-        fn_8009FAD4(&q.q.hdr, 2);
-        fn_8009FA6C(&q.q.hdr, e->blend);
-        fn_8009F7DC(&q.q.hdr, tex, 0, 0, 0, 1, 1);
+        prim_set_mtx(&q.q.hdr, 2);
+        prim_set_blend_mode(&q.q.hdr, e->blend);
+        prim_set_tex(&q.q.hdr, tex, 0, 0, 0, 1, 1);
         q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = e->color;
         hh = 240.0f;
         hw = 240.0f * cam_get_aspect(-1);
@@ -112,7 +112,7 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
             q.q.v[1].uv = t2;
             q.q.v[2].uv = t1;
             q.q.v[3].uv = t0;
-            fn_800A0BE4(&q.q.hdr, ot, prio);
+            gfx_submit(&q.q.hdr, ot, prio);
         }
     }
     return 1;

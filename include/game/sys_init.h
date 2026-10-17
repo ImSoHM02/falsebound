@@ -17,7 +17,7 @@
 
 /*
  * Base of the memory the game carves out of the top of the arena before HSD
- * starts (fn_8008F88C, 0xD38000 bytes). Read by 45 functions; fn_800A1E80
+ * starts (fn_8008F88C, 0xD38000 bytes). Read by 45 functions; gfx_begin_frame
  * puts a command buffer of 0xC0000 bytes at the start of it.
  */
 extern u8* game_arena_base;

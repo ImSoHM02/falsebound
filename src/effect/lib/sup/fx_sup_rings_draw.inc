@@ -25,9 +25,9 @@ static void fx_sup_rings_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, w->blend);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, w->blend);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
         if (w->rprog[i] > 0 && w->rprog[i] < 0x4000) {
             for (j = 0; j < 2; j++) {
@@ -78,7 +78,7 @@ static void fx_sup_rings_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
                     pts[2] = s->rings[i][j + 1][k + 1];
                     pts[3] = s->rings[i][j + 1][k];
                     fn_800A2598(pts, ctl->full, &q.hdr, &depth);
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
                 }
             }
         }

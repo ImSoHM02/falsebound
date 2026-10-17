@@ -454,7 +454,7 @@ static s32 fn_30_D4C(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
 /*
  * One frame of the beam: fx_scr80_step with other parts. The source follows the host's while the stage is below 4,
  * the beam is aimed from it to the destination and drawn (orbit shell, disc tables, band, model shells, disc, orbit
- * streams, screen copy, mesh band); then, between the same two fn_800A0848 calls, two strand lines from the
+ * streams, screen copy, mesh band); then, between the same two gfx_queue_tex_capture calls, two strand lines from the
  * destination are aimed at attachment points of the b slots (b1 and b2 with three or more targets, b0 and b1 with
  * two, b0 moved 32 units either way along x with one) and their strands placed and drawn. The point light sits at the
  * destination; its phase is pushed from stage 5. Then the progress of every part advances as in fx_scr80_step.
@@ -500,7 +500,7 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
     sc.head.x = w->src.x + w->dir.x * (f32)w->fc / 16384.0f;
     sc.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
     sc.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_orbit64b_place_r4(ctl, (struct FxOrbit64bWork_fxorbit64bplacer4*)w, (struct FxOrbit64bScratch_fxorbit64bplacer4*)&sc);
     fx_disc_tables_place_r2(ctl, (struct FxDiscTabWork_fxdisctablesplacer2*)w, (struct FxDiscTabScratch_fxdisctablesplacer2*)&sc);
     fx_band2b_place_r1(ctl, (struct FxBand2bWork_fxband2bplacer1*)w, (struct FxBand2bScratch_fxband2bplacer1*)&sc);
@@ -548,7 +548,7 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
         fn_30_4228(ctl, w, &sc);
         fn_30_465C(ctl, w, &sc);
     }
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
@@ -770,15 +770,15 @@ static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[4], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[4], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -787,8 +787,8 @@ static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->tick % 2 != 0) {
         wd = 0.3f * w->k2458;
     }
@@ -820,7 +820,7 @@ static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
-            fn_800A0BE4(&q.hdr, ot, 0);
+            gfx_submit(&q.hdr, ot, 0);
             t += 0x20;
         }
     }
@@ -953,15 +953,15 @@ static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[4], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[4], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -970,8 +970,8 @@ static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     wd = w->f2a4;
     if (w->tick % 2 != 0) {
         wd *= 0.5f;
@@ -1025,7 +1025,7 @@ static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
             prev[1] = out[1];
             prev[2] = out[2];
             prev[3] = out[3];
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
             off += 0x20;
         }
     }
@@ -1229,15 +1229,15 @@ static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[2], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[2], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -1246,8 +1246,8 @@ static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     wd = w->fe0;
     if (w->frame % 2 != 0) {
         wd *= 0.5f;
@@ -1284,7 +1284,7 @@ static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
             t += 0x20;
         }
     }
@@ -1405,15 +1405,15 @@ static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[2], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[2], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -1422,8 +1422,8 @@ static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     wd = w->f2a4;
     if (w->frame % 2 != 0) {
         wd *= 0.5f;
@@ -1477,7 +1477,7 @@ static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
             prev[1] = out[1];
             prev[2] = out[2];
             prev[3] = out[3];
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
             off += 0x20;
         }
     }

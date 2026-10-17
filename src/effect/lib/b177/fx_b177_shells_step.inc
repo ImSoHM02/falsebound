@@ -66,12 +66,12 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
         q.q.hdr.tex_layers = 0;
         q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.q.hdr.next = NULL;
-        fn_8009FA6C(&q.q.hdr, 1);
-        fn_8009FAD4(&q.q.hdr, 1);
+        prim_set_blend_mode(&q.q.hdr, 1);
+        prim_set_mtx(&q.q.hdr, 1);
         if (e->flags & 1) {
             q.q.hdr.flags |= 0x40000;
         }
-        fn_8009F7DC(&q.q.hdr, e->tex, 0, 1, 1, 1, 1);
+        prim_set_tex(&q.q.hdr, e->tex, 0, 1, 1, 1, 1);
         p[0].z = 0.0f;
         p[0].x = 0.0f;
         p[0].y = 3.1415927f * e->spin / 180.0f;
@@ -150,7 +150,7 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
             PSMTXMultVec(rm, &p[2], &p[2]);
             PSMTXMultVec(rm, &p[3], &p[3]);
             if (fn_800A2598(p, mm, &q.q.hdr, depth) != 0) {
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             if (e->flags & 2) {
                 GfxUV t0 = { 0.0f, 0.0f };
@@ -192,7 +192,7 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
             PSMTXMultVec(rm, &p[2], &p[2]);
             PSMTXMultVec(rm, &p[3], &p[3]);
             if (fn_800A2598(p, mm, &q.q.hdr, depth) != 0) {
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

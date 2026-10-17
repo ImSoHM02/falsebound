@@ -87,7 +87,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
         PSMTXConcat(m3, m4, ctl->full);
     }
     ctl->flags = 0;
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_motes128d_place(ctl, (struct FxMotes128dWork*)w, (struct FxMotes128dScratch*)&sc);
     fx_mb_place_r1(ctl, (FxMbWork_r1*)w, &sc);
     fx_model8_mtx_r8((struct FxWaveCtl_fxmodel8mtxr8*)ctl, (struct FxModel8Work_fxmodel8mtxr8*)w, (struct FxModel8Scratch_fxmodel8mtxr8*)&sc);
@@ -96,7 +96,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     fx_mb_draw_r1(ctl, (FxMbWork_r1*)w, &sc);
     fx_model8_draw_r4(ctl, (struct FxModel8DrawWork_r4*)w, (struct FxModel8Scratch_fxmodel8mtxr8*)&sc);
     fx_scr9_draw(ctl, w, &sc);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = w->b;

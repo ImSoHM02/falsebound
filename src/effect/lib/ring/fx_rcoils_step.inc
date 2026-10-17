@@ -68,8 +68,8 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.hdr.next = NULL;
-        fn_8009FAD4(&q.hdr, 1);
-        fn_8009FA6C(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
         q.v[1].color = c->color_b;
         q.v[0].color = c->color_b;
         q.v[3].color = c->color_a;
@@ -80,7 +80,7 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
                 q.v[3].color.a = q.v[2].color.a = (c->color_a.a >> 3) * c->life;
             }
         }
-        fn_8009F7DC(&q.hdr, c->tex, 0, 1, 1, 1, 1);
+        prim_set_tex(&q.hdr, c->tex, 0, 1, 1, 1, 1);
         x = rad * (f32)cos(0.0);
         pt[1].x = x;
         pt[1].y = 0.0f;
@@ -117,7 +117,7 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
             pt[1].z = z;
             pt[2].z = z;
             fn_800A2598(pt, mm, &q.hdr, depth);
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * ((depth[3] + (depth[2] + (depth[0] + depth[1]))) * 0.25f)));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * ((depth[3] + (depth[2] + (depth[0] + depth[1]))) * 0.25f)));
         }
     }
     return 1;

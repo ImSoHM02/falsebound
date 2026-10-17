@@ -33,15 +33,15 @@ static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid
     p2.tex_layers = 0;
     p2.vtx_prog = 0x9B;
     p2.next = NULL;
-    fn_8009FAD4(&p2, 1);
+    prim_set_mtx(&p2, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[1], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[1], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -50,8 +50,8 @@ static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 2);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 2);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 24; i++) {
         if (w->row_prog[i] > 0) {
             acc = i * 0x6580;
@@ -81,7 +81,7 @@ static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid
             q.v[2].pos.y = q.v[2].pos.y - sv;
             q.v[3].pos.x = q.v[3].pos.x + sv;
             q.v[3].pos.y = q.v[3].pos.y - su;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
     for (i = 0; i < 24; i++) {
@@ -113,7 +113,7 @@ static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid
                 q.v[2].pos.y = q.v[2].pos.y - sv;
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

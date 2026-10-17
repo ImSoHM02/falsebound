@@ -88,8 +88,8 @@ void fn_80094C24(int blend, GXColor* color, u32 priority)
     r.unkC = 0x99B;
     r.unk8 = 0;
     r.unk4 = 0;
-    fn_8009FA6C((GfxPrim*) &r, blend);
-    fn_8009FAD4((GfxPrim*) &r, 2);
+    prim_set_blend_mode((GfxPrim*) &r, blend);
+    prim_set_mtx((GfxPrim*) &r, 2);
     r.color = *color;
     r.x0 = rect[0];
     r.y0 = rect[1];
@@ -97,7 +97,7 @@ void fn_80094C24(int blend, GXColor* color, u32 priority)
     r.x1 = rect[2];
     r.y1 = rect[3];
     r.z1 = depth;
-    fn_800A0C3C((GfxPrim*) &r);
+    gfx_draw_prim((GfxPrim*) &r);
 }
 
 int fn_80094D1C(int slot)

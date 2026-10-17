@@ -51,7 +51,7 @@ static s32 fx_strips_step_z008(FxStripB* strip, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
-        fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 0, 0);
+        prim_set_tex(&q.hdr, tex, 0, 0, 0, 0, 0);
         if (strip->variant != 0) {
         FxAtlas atlas = fx_atlas_tbl;
         GfxUV t[4];
@@ -83,8 +83,8 @@ static s32 fx_strips_step_z008(FxStripB* strip, GfxOT* ot, s32 count)
             q.v[2].uv.v = q.v[0].uv.v + 0.5f * (q.v[2].uv.v - q.v[0].uv.v);
             q.v[3].uv.v = q.v[0].uv.v + 0.5f * (q.v[3].uv.v - q.v[0].uv.v);
         }
-        fn_8009FA6C(&q.hdr, 1);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         if (strip->flags & 1) {
             q.hdr.flags |= 0x40000;
         }
@@ -120,7 +120,7 @@ static s32 fx_strips_step_z008(FxStripB* strip, GfxOT* ot, s32 count)
             c[3].y = 0.0f;
             c[3].z = z;
             if (fn_800A2598(c, mv, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
             c[0].x = y;
             c[0].y = x;
@@ -135,7 +135,7 @@ static s32 fx_strips_step_z008(FxStripB* strip, GfxOT* ot, s32 count)
             c[3].y = 0.0f;
             c[3].z = -strip->half + z;
             if (fn_800A2598(c, mv, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

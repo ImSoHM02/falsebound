@@ -369,7 +369,7 @@ s32 fn_80097118(s32 slot, Vec* offset, Mtx view, f32 scale); /* sphere test of t
 void fn_80097338(s32 slot); /* draw and age the afterimages of `slot` (< 0: all with flag10), then flush */
 s32 fn_80097550(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* mask, s32 flag); /* start an afterimage */
 void fn_8009784C(void);       /* fn_80098C0C */
-void* fn_8009786C(s32 index); /* fn_8009F4EC */
+void* fn_8009786C(s32 index); /* tex_slot_get */
 void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, GXColor* color_b, u8* mask, void (*cb)(void),
                   void (*cb2)(void), s32 flag); /* draw one model now */
 void* fn_80097990(s32 slot, s32 flag);

@@ -114,15 +114,15 @@ static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)
                 qc.hdr.tex_layers = 0;
                 qc.hdr.vtx_prog = 0x9999Bull;
                 qc.hdr.next = NULL;
-                fn_8009FAD4(&qa.hdr, 1);
-                fn_8009FAD4(&qb.hdr, 1);
-                fn_8009FAD4(&qc.hdr, 1);
+                prim_set_mtx(&qa.hdr, 1);
+                prim_set_mtx(&qb.hdr, 1);
+                prim_set_mtx(&qc.hdr, 1);
                 if (b->flags | 1) {
                     qa.hdr.flags |= 0x40000;
                     qb.hdr.flags |= 0x40000;
                     qc.hdr.flags |= 0x40000;
                 }
-                fn_8009FA6C(&qa.hdr, 1);
+                prim_set_blend_mode(&qa.hdr, 1);
                 sp.out[nout - 1].x = sp.x[sp.n - 1];
                 sp.out[nout - 1].y = sp.y[sp.n - 1];
                 sp.out[nout - 1].z = sp.z[sp.n - 1];
@@ -184,7 +184,7 @@ static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)
                         if ((b->flags & 2) && k == 1) {
                             qa.v[0].color.a = 0;
                         }
-                        fn_800A0BE4(&qa.hdr, ot, (u32)(4.0f * depth));
+                        gfx_submit(&qa.hdr, ot, (u32)(4.0f * depth));
                     }
                 }
             }

@@ -96,7 +96,7 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     fn_800A2768(&w->src, ctl->view, &vp, &d1);
     fn_800A2768(&w->dst, ctl->view, &vp, &d2);
     if (d1 < d2) {
@@ -104,7 +104,7 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     } else {
         w->prio = 0.0f;
     }
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_orbit64b_place(ctl, (struct FxOrbit64bWork*)w, (struct FxOrbit64bScratch*)&sc);
     fx_disc_tables_place(ctl, (struct FxDiscTabWork*)w, (struct FxDiscTabScratch*)&sc);
     fx_wave_pair(ctl, (struct FxWavePairWork*)w, (struct FxWavePairScratch*)&sc);
@@ -120,7 +120,7 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
                         (struct FxSwarm128Scratch_fxswarm128drawr3*)&sc);
     fx_model8_draw(ctl, (struct FxModel8DrawWork*)w, (struct FxModel8Scratch*)&sc);
     fx_scrgrid_draw(ctl, (struct FxScrGridWork*)w, (struct FxScrGridScratch*)&sc);
-    fn_800A0848(3, ot, (u32)(4.0f * w->prio));
+    gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->prio));
     if (w->stage >= 0) {
         for (i = 0; i < 128; i++) {
             if (w->flag_a != 0 && w->pa[i] < 0) {

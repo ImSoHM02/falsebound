@@ -137,7 +137,7 @@ typedef struct FxProjSlot {
 
 /*
  * The one-vertex "dead" prim of the draw bodies (tag 0x28: header, colour, position, uv; vertex program 0x9B). The body
- * sets up its header, hands it to fn_8009FAD4 and never draws it; the funnel draws project their points into its vertex
+ * sets up its header, hands it to prim_set_mtx and never draws it; the funnel draws project their points into its vertex
  * position. That is where the FxProjSlot pattern comes from: the "pre" float is this vertex's colour, the "post" floats
  * its uv, and the 0x10-byte header sits right below (2026-10-16, fx_fnhelix_draw and fx_fnline_draw).
  */
@@ -167,7 +167,7 @@ typedef struct FxSprite {
     /* 0x1C */ Vec vel;
 } FxSprite; /* size 0x28 */
 
-/* FxQuad with the texture block that fn_8009F7DC fills in (tag 0x78). */
+/* FxQuad with the texture block that prim_set_tex fills in (tag 0x78). */
 typedef struct FxQuadT {
     FxQuad q;
     GfxPrimTex tex;
@@ -649,7 +649,7 @@ typedef struct FxStreak {
     /* 0x04 */ GameTexBuf* tex;
     /* 0x08 */ GXColor c0; /* colour of the two near vertices */
     /* 0x0C */ GXColor c1; /* colour of the two far vertices */
-    /* 0x10 */ u8 blend;   /* mode of fn_8009FA6C */
+    /* 0x10 */ u8 blend;   /* mode of prim_set_blend_mode */
     /* 0x11 */ u8 nseg;
     /* 0x12 */ u8 seed;    /* start index into the table (in bytes) */
     /* 0x13 */ u8 grow_end;

@@ -53,22 +53,22 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     dead.hdr.next = NULL;
     n = 4;
     u0 = du + dw * (w->count % 10);
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     qd.hdr.flags = 0x806;
     qd.hdr.tag = 0x70;
     qd.hdr.count_m1 = 3;
     qd.hdr.tex_layers = 0;
     qd.hdr.vtx_prog = 0x9D9D9D9DBull;
     qd.hdr.next = NULL;
-    fn_8009FAD4(&qd.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[0], 0);
+    prim_set_mtx(&qd.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[0], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -77,12 +77,12 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 0);
+    prim_set_blend_mode(&q.hdr, 0);
     vb = (f32)(dv + dh) / w->tex_h;
     ua = (f32)u0 / w->tex_w;
     ub = (f32)(u0 + dw) / w->tex_w;
     va = (f32)dv / w->tex_h;
-    fn_8009F914(&qd.hdr, w->tex[5], 0);
+    prim_set_tex_keep_mode(&qd.hdr, w->tex[5], 0);
     qd.v[0].uv.u = ua;
     qd.v[0].uv.v = va;
     qd.v[1].uv.u = ub;
@@ -91,9 +91,9 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     qd.v[2].uv.v = vb;
     qd.v[3].uv.u = ua;
     qd.v[3].uv.v = vb;
-    fn_8009FA6C(&qd.hdr, 0);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_8009FB34(&qd.hdr, 0x40000);
+    prim_set_blend_mode(&qd.hdr, 0);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_flag_bits(&qd.hdr, 0x40000);
     if (w->sec_hand == 0) {
         n = 3;
     }
@@ -139,7 +139,7 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
                 qd.v[2].pos.y += y2;
                 qd.v[3].pos.x += x3;
                 qd.v[3].pos.y += y3;
-                fn_800A0BE4(&qd.hdr, ot, 0);
+                gfx_submit(&qd.hdr, ot, 0);
             }
         } else {
             Vec c;
@@ -178,7 +178,7 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
             q.v[2].pos.y += y2;
             q.v[3].pos.x += x3;
             q.v[3].pos.y += y3;
-            fn_800A0BE4(&q.hdr, ot, 0);
+            gfx_submit(&q.hdr, ot, 0);
         }
     }
 }

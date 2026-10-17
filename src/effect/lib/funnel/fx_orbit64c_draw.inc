@@ -33,15 +33,15 @@ static void fx_orbit64c_draw(FxWaveHost230* host, FxOrbit64cDrawWork* w, FxOrbit
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex, 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -50,8 +50,8 @@ static void fx_orbit64c_draw(FxWaveHost230* host, FxOrbit64cDrawWork* w, FxOrbit
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         q.color.r = w->col[0];
         q.color.g = w->col[1];
@@ -77,7 +77,7 @@ static void fx_orbit64c_draw(FxWaveHost230* host, FxOrbit64cDrawWork* w, FxOrbit
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
         }
     }
 }

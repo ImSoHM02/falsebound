@@ -38,19 +38,19 @@ static void fx_sup_motes_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     v1 = (f32)(ty + th) / (f32)w->tex_h;
     u0 = (f32)tx / (f32)w->tex_w;
     u1 = (f32)(tx + tw) / (f32)w->tex_w;
     v0 = (f32)ty / (f32)w->tex_h;
-    fn_8009F914(&q.hdr, w->tex[2], 0);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[2], 0);
     q.v[0].uv.u = u0;
     q.v[0].uv.v = v0;
     q.v[1].uv.u = u1;
@@ -59,8 +59,8 @@ static void fx_sup_motes_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     q.v[2].uv.v = v1;
     q.v[3].uv.u = u0;
     q.v[3].uv.v = v1;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 60; i++) {
         if (w->mprog[i] > 0 && w->mprog[i] < 0x4000) {
             ca = s->ma[i];
@@ -89,7 +89,7 @@ static void fx_sup_motes_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             q.v[2].pos.y -= sv;
             q.v[3].pos.x += sv;
             q.v[3].pos.y -= su;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
 }

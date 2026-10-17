@@ -484,8 +484,8 @@ s32 _unresolved(void* arg, s32 cmd)
         fq.hdr.tex_layers = 0;
         fq.hdr.vtx_prog = 0x9999Bull;
         fq.hdr.next = NULL;
-        fn_8009FA6C(&fq.hdr, 1);
-        fn_8009FAD4(&fq.hdr, 2);
+        prim_set_blend_mode(&fq.hdr, 1);
+        prim_set_mtx(&fq.hdr, 2);
         fq.hdr.flags |= 0x40000;
         fq.pos[0].x = fq.pos[3].x = -320.0f;
         fq.pos[1].x = fq.pos[2].x = 320.0f;
@@ -495,7 +495,7 @@ s32 _unresolved(void* arg, s32 cmd)
         col = c_fade;
         col.a = FX_DIV(0x80, w->fade_max) * w->fade_life;
         fq.color = col;
-        fn_800A0BE4(&fq.hdr, ot, 0);
+        gfx_submit(&fq.hdr, ot, 0);
     }
     fx_flash_step(&w->flash, ot, 1);
     fx_bgd_cracks_step(w->cracks, ot, 0x28);

@@ -33,19 +33,19 @@ static void fx_heal_streaks_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     v1 = (f32)(ty + (th - 1)) / (f32)w->stex_h;
     u1 = (f32)(tx + (tw - 1)) / (f32)w->stex_w;
     u0 = (f32)(tx + 1) / (f32)w->stex_w;
     v0 = (f32)(ty + 1) / (f32)w->stex_h;
-    fn_8009F914(&q.q.hdr, w->tex[2], 0);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex[2], 0);
     q.q.v[0].uv.u = u0;
     q.q.v[0].uv.v = v0;
     q.q.v[1].uv.u = u1;
@@ -54,8 +54,8 @@ static void fx_heal_streaks_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     q.q.v[2].uv.v = v1;
     q.q.v[3].uv.u = u0;
     q.q.v[3].uv.v = v1;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 32; i++) {
         cr = w->sc[0];
         cg = w->sc[1];
@@ -90,6 +90,6 @@ static void fx_heal_streaks_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
         q.q.v[1].pos.x += sz;
         q.q.v[2].pos.x += sz;
         q.q.v[3].pos.x -= sz;
-        fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+        gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
     }
 }

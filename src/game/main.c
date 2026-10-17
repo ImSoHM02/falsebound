@@ -48,8 +48,8 @@ static inline void draw_snapshot_quad(void) {
     q.unk8 = 0;
     q.unk4 = 0;
     q.flags |= 0x40000;
-    fn_8009F69C((GfxPrim*)&q, 0);
-    fn_8009FAD4((GfxPrim*)&q, 2);
+    prim_set_main_tex((GfxPrim*)&q, 0);
+    prim_set_mtx((GfxPrim*)&q, 2);
     q.tex0 = snapshot_tex0;
     q.x0 = -320.0f;
     q.y0 = -240.0f;
@@ -58,7 +58,7 @@ static inline void draw_snapshot_quad(void) {
     q.x1 = 320.0f;
     q.y1 = 240.0f;
     q.z1 = 633.0f;
-    fn_800A0C3C((GfxPrim*)&q);
+    gfx_draw_prim((GfxPrim*)&q);
 }
 
 void main(void) {
@@ -99,12 +99,12 @@ void main(void) {
                 goto again;
             }
             if (cam_select(1)) {
-                fn_800A1E80(0);
-                if (snapshot_valid && fn_8009F6CC()) {
+                gfx_begin_frame(0);
+                if (snapshot_valid && tex_slot_main_get()) {
                     draw_snapshot_quad();
                 }
                 fn_8009DD88(disc);
-                fn_800A1A44(0);
+                gfx_end_frame(0);
                 cam_end_current();
             }
         } else if (paused) {
@@ -120,12 +120,12 @@ void main(void) {
                 fn_8009D814(0);
             }
             if (cam_select(1)) {
-                fn_800A1E80(0);
-                if (snapshot_valid && fn_8009F6CC()) {
+                gfx_begin_frame(0);
+                if (snapshot_valid && tex_slot_main_get()) {
                     draw_snapshot_quad();
                 }
                 fn_8009DB5C();
-                fn_800A1A44(0);
+                gfx_end_frame(0);
                 cam_end_current();
             }
         } else {
@@ -141,37 +141,37 @@ void main(void) {
             if (cam_select(0)) {
                 cam_update_model_cam();
                 light_begin(-1);
-                fn_800A1E80(1);
+                gfx_begin_frame(1);
                 fn_8009C72C(); /* scene 3D pass */
-                fn_800A1A44(1);
-                fn_800A1E80(0);
+                gfx_end_frame(1);
+                gfx_begin_frame(0);
                 fn_8009C6E0();
-                fn_800A1A44(0);
+                gfx_end_frame(0);
                 light_end(-1);
                 cam_end_current();
             }
             if (cam_select(1)) {
-                fn_800A1E80(0);
+                gfx_begin_frame(0);
                 fn_8009C598(); /* scene 2D / HUD pass */
                 if (fn_8009E1A8()) {
-                    fn_8009FB84(0, 0.0f, 0.5f);
+                    gfx_draw_screen_copy(0, 0.0f, 0.5f);
                 }
                 if (snapshot_valid) {
                     int level = fn_8009E1E8();
                     if (level > 0) {
                         GXColor color = overlay_color_for(level);
 
-                        fn_8009FCE8(0, &color);
+                        gfx_draw_main_tex_fullscreen(0, &color);
                     }
                 }
                 fn_80094E50();
                 fn_8009D9A8();
-                fn_800A1A44(0);
+                gfx_end_frame(0);
                 cam_end_current();
             }
             /* Capture the finished frame for the pause / disc error screens. */
             if (fn_8009D874() || fn_8009D834()) {
-                snapshot_valid = fn_8009F6DC(0, 1);
+                snapshot_valid = tex_slot_main_capture(0, 1);
                 fn_8009D854(0);
             } else {
                 snapshot_valid = 0;

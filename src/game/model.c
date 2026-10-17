@@ -1216,7 +1216,7 @@ s32 fn_800997A4(ModelDrawReq* req, s32 sorted, Vec* pos)
     } else {
         cmd.hdr.flags |= 0x20000;
     }
-    fn_800A0BE4(&cmd.hdr, fn_800A1998(), prio);
+    gfx_submit(&cmd.hdr, fn_800A1998(), prio);
     return 1;
 }
 
@@ -1443,7 +1443,7 @@ void fn_80099090(s32 depth, HSD_JObj* jobj)
 
 s32 fn_8009903C(void)
 {
-    if (lbl_801BA9AC == 0 && fn_8009F4EC(1) != NULL) {
+    if (lbl_801BA9AC == 0 && tex_slot_get(1) != NULL) {
         lbl_801BA9AC = 1;
     }
     return lbl_801BA9AC;
@@ -1453,15 +1453,15 @@ s32 fn_8009903C(void)
 void fn_80098F84(void (*cb)(void), s32 keep)
 {
     if (lbl_801BA9AC != 0) {
-        fn_800A1A9C();
+        gfx_set_2d_state();
         fn_800A0480(1);
         fn_800A0300(1);
-        fn_8009FEF0(3);
-        fn_8009F518(1, 1, 1);
+        gfx_set_z_mode(3);
+        tex_slot_capture(1, 1, 1);
         if (keep == 0) {
-            fn_8009F518(2, 0, 1);
+            tex_slot_capture(2, 0, 1);
         }
-        fn_8009FEF0(-1);
+        gfx_set_z_mode(-1);
         fn_800A0300(-1);
         fn_800A0480(-1);
         if (cb != NULL) {
@@ -1495,11 +1495,11 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
     f32 z = 16383.999f;
 
     if (lbl_801BA9AC != 0) {
-        fn_800A1A9C();
+        gfx_set_2d_state();
         if (cb2 != NULL) {
             cb2();
         }
-        fn_8009F518(3, 0, 1);
+        tex_slot_capture(3, 0, 1);
         q.flags = 0x807;
         q.tag = 0x48;
         q.layers = 1;
@@ -1509,7 +1509,7 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
         q.unk4 = 0;
         q.flags |= 0x40000;
         fn_8009F4A0((GfxPrim*) &q, 1, 0);
-        fn_8009FAD4((GfxPrim*) &q, 2);
+        prim_set_mtx((GfxPrim*) &q, 2);
         {
             DrawQuadTex tex0 = { { 0x7F, 0x7F, 0x7F, 0x80 }, 0.0f, 0.0f };
             DrawQuadUV uv1 = { 1.0f, 1.0f };
@@ -1524,7 +1524,7 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
             q.z1 = z;
         }
         fn_800A0000(0);
-        fn_800A0C3C((GfxPrim*) &q);
+        gfx_draw_prim((GfxPrim*) &q);
         fn_800A0000(-1);
         if (blend_a < 4) {
             if (center != NULL) {
@@ -1545,10 +1545,10 @@ void fn_80098D90(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, v
                 q.x0 = -hw;
                 q.y0 = -hh;
             }
-            fn_8009FA6C((GfxPrim*) &q, blend_a);
+            prim_set_blend_mode((GfxPrim*) &q, blend_a);
             fn_8009F4A0((GfxPrim*) &q, 3, 0);
             q.tex0.color = *color_a;
-            fn_800A0C3C((GfxPrim*) &q);
+            gfx_draw_prim((GfxPrim*) &q);
         } else {
             fn_80098C28(0);
         }
@@ -1566,7 +1566,7 @@ void fn_80098C28(s32 restore)
 
     if (lbl_801BA9AC != 0) {
         if (restore != 0) {
-            fn_800A1A9C();
+            gfx_set_2d_state();
         }
         q.flags = 0x807;
         q.tag = 0x48;
@@ -1577,7 +1577,7 @@ void fn_80098C28(s32 restore)
         q.unk4 = 0;
         q.flags |= 0x50000;
         fn_8009F4A0((GfxPrim*) &q, 2, 0);
-        fn_8009FAD4((GfxPrim*) &q, 2);
+        prim_set_mtx((GfxPrim*) &q, 2);
         {
             DrawQuadTex tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
             DrawQuadUV uv1 = { 1.0f, 1.0f };
@@ -1593,7 +1593,7 @@ void fn_80098C28(s32 restore)
         }
         fn_800A0480(0);
         GXSetZTexture(GX_ZT_REPLACE, GX_TF_Z24X8, 0);
-        fn_800A0C3C((GfxPrim*) &q);
+        gfx_draw_prim((GfxPrim*) &q);
         GXSetZTexture(GX_ZT_DISABLE, GX_TF_Z24X8, 0);
         fn_800A0480(-1);
         if (restore != 0) {
@@ -2002,7 +2002,7 @@ s32 fn_800979D0(s32 slot)
         p.hdr.next = NULL;
 #endif
         p.hdr.flags |= 0x40000;
-        fn_8009FA6C(&p.hdr, 0);
+        prim_set_blend_mode(&p.hdr, 0);
         {
             GXColor c = { 0, 0, 0, 0x80 };
             p.v[0].color = c;
@@ -2025,7 +2025,7 @@ s32 fn_800979D0(s32 slot)
             p.v[1].pos = p.v[2].pos;
             p.v[2].pos.x = p.v[0].pos.x + rx * fn_800A99F4(angle + 0x4000);
             p.v[2].pos.z = p.v[0].pos.z + rz * fn_800A99F4(angle);
-            fn_800A0BE4(&p.hdr, ot, -1);
+            gfx_submit(&p.hdr, ot, -1);
         }
     }
     return 1;
@@ -2058,16 +2058,16 @@ void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, GXC
     }
     fn_800A1A78();
     drawn = fn_8009927C(m, anim, xform, blend, &lbl_8018C13C, blend_b, color_b, mask, cb, cb2, 1, 0);
-    fn_800A1A9C();
+    gfx_set_2d_state();
     if (drawn != 0) {
-        return fn_8009F4EC(3);
+        return tex_slot_get(3);
     }
     return NULL;
 }
 
 void* fn_8009786C(s32 index)
 {
-    return fn_8009F4EC(index);
+    return tex_slot_get(index);
 }
 
 void fn_8009784C(void)

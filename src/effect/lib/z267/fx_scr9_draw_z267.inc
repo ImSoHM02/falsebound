@@ -27,25 +27,25 @@ static void fx_scr9_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     qa.q.hdr.flags = 0x886;
     qa.q.hdr.count_m1 = 3;
     qa.q.hdr.tag = 0x78;
     qa.q.hdr.tex_layers = 0;
     qa.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     qa.q.hdr.next = NULL;
-    fn_8009FAD4(&qa.q.hdr, 1);
+    prim_set_mtx(&qa.q.hdr, 1);
     qb.q.hdr.flags = 0x886;
     qb.q.hdr.count_m1 = 3;
     qb.q.hdr.tag = 0x78;
     qb.q.hdr.tex_layers = 0;
     qb.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     qb.q.hdr.next = NULL;
-    fn_8009FAD4(&qb.q.hdr, 1);
+    prim_set_mtx(&qb.q.hdr, 1);
     fx_quad_texture(&qa.q, w->tex[1], 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     fx_quad_texture(&qb.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fn_8009FB34(&qa.q.hdr, 0x40000);
-    fn_8009FB34(&qb.q.hdr, 0x40000);
+    prim_set_flag_bits(&qa.q.hdr, 0x40000);
+    prim_set_flag_bits(&qb.q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 32; i++) {
             cr = w->col_a[0];
@@ -106,9 +106,9 @@ static void fx_scr9_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
             qb.q.v[1].pos = s->p0[j + 1][i];
             qb.q.v[2].pos = s->p0[j + 1][i + 1];
             qb.q.v[3].pos = s->p0[j][i + 1];
-            fn_800A0BE4(&qa.q.hdr, ot, 0);
-            fn_800A0BE4(&qb.q.hdr, ot, 0);
+            gfx_submit(&qa.q.hdr, ot, 0);
+            gfx_submit(&qb.q.hdr, ot, 0);
         }
     }
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
 }

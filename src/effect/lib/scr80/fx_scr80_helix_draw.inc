@@ -45,15 +45,15 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex, 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -62,8 +62,8 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     if (w->k90 > 0) {
         wa = s->ka;
         wb = s->kb;
@@ -112,7 +112,7 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
             q.q.v[3].pos = out[3];
-            fn_800A0BE4(&q.q.hdr, ot, 0);
+            gfx_submit(&q.q.hdr, ot, 0);
         }
     }
 }

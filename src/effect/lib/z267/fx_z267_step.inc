@@ -107,7 +107,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     fn_800A2768(&w->a, ctl->view, &dead.pos, &z0);
     fn_800A2768(&w->b, ctl->view, &dead.pos, &z1);
     if (z0 < z1) {
@@ -115,7 +115,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     } else {
         w->ribbon_k = 0.0f;
     }
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_rings2x2_place_z267(ctl, w, &sc);
     fx_helix32_place_z267(ctl, w, &sc);
     fx_motes64_place_z267(ctl, w, &sc);
@@ -160,7 +160,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     fx_mb_draw_z267((FxWaveCtl*)ctl, w, &sc);
     fx_scr9_draw_z267(ctl, w, &sc);
     fx_model12_draw_z267(ctl, w, &sc);
-    fn_800A0848(3, ot, (u32)(4.0f * w->ribbon_k));
+    gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->ribbon_k));
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = w->b;

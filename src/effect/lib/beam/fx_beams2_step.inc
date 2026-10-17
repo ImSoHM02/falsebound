@@ -57,11 +57,11 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9B9B9B;
         q.hdr.next = NULL;
         if (beam->flags & 4) {
-            fn_8009FA6C(&q.hdr, 0);
+            prim_set_blend_mode(&q.hdr, 0);
         } else {
-            fn_8009FA6C(&q.hdr, 2);
+            prim_set_blend_mode(&q.hdr, 2);
         }
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         if (beam->flags & 2) {
             q.hdr.flags |= 0x40000;
         }
@@ -117,9 +117,9 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
             c[2].y = 0.0f;
             if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
                 if (beam->flags & 0x80) {
-                    fn_800A0BE4(&q.hdr, ot, 0);
+                    gfx_submit(&q.hdr, ot, 0);
                 } else {
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
             c[2].z = 0.0f;
@@ -134,9 +134,9 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
             c[2].x = 0.0f;
             if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
                 if (beam->flags & 0x80) {
-                    fn_800A0BE4(&q.hdr, ot, 0);
+                    gfx_submit(&q.hdr, ot, 0);
                 } else {
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
         }

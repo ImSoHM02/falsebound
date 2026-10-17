@@ -73,7 +73,7 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
     } else {
         sp->origin = w->dst;
     }
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_funnel_orbs40(ctl, (FxFn40Work*)w, (FxFn40Scratch*)sp);
     fx_funnel_orbs(ctl, (FxFnWork*)w, (FxFnScratch*)sp);
     fx_orbit64_place(ctl, (FxOrbit64Work*)w, (FxOrbit64Scratch*)sp);
@@ -82,7 +82,7 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
     fx_swarm128f_draw((FxWaveHost230*)ctl, (FxSwarm128fWork*)w, (FxSwarm128fScratch*)sp);
     fx_orbit64_draw((FxWaveHost230*)ctl, (FxOrbit64DrawWork*)w, (FxOrbit64Scratch*)sp);
     fx_fnscreen_draw(ctl, (FxFnScreenDrawWork*)w, (FxFnScreenScratch*)sp);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     for (i = 0; i < 40; i++) {
         w->prog40[i] += w->rate40;
         if (w->prog40[i] >= 0x4000) {

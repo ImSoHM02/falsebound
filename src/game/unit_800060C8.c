@@ -6153,8 +6153,8 @@ void fn_80015E98(HudXform* t)
         q.unkC = 0x9B9B9B9B;
         q.unk8 = 0;
         q.unk4 = 0;
-        fn_8009FA6C((GfxPrim*) &q, 1);
-        fn_8009FAD4((GfxPrim*) &q, 1);
+        prim_set_blend_mode((GfxPrim*) &q, 1);
+        prim_set_mtx((GfxPrim*) &q, 1);
         q.v[0].color.r = 0x80;
         q.v[0].color.g = 0x80;
         q.v[0].color.b = 0x80;

@@ -794,19 +794,19 @@ void fn_8002B59C(HudLineStrip* ls, MtxPtr view)
     q.unkC = 0x99B;
     q.unk8 = 0;
     q.unk4 = 0;
-    fn_800A0298(ls->width, 5, NULL, 0);
-    fn_8009FA6C((GfxPrim*) &q, ls->blend);
-    fn_8009FAD4((GfxPrim*) &q, 1);
+    gfx_queue_line_width(ls->width, 5, NULL, 0);
+    prim_set_blend_mode((GfxPrim*) &q, ls->blend);
+    prim_set_mtx((GfxPrim*) &q, 1);
     q.color.r = ls->color.r;
     q.color.g = ls->color.g;
     q.color.b = ls->color.b;
     q.color.a = ls->color.a;
     for (i = 0; i < 0x1F; i++) {
         if (fn_800A2598(&ls->pt[i], view, (GfxPrim*) &q, &depth)) {
-            fn_800A0BE4((GfxPrim*) &q, NULL, 0);
+            gfx_submit((GfxPrim*) &q, NULL, 0);
         }
     }
-    fn_800A0298(-1, 5, NULL, 0);
+    gfx_queue_line_width(-1, 5, NULL, 0);
     fn_800A0958((GfxPrim*) cursor, ot, -1);
 }
 
@@ -824,13 +824,13 @@ void fn_8002B388(HubBar* bar, MtxPtr view)
     q.unkC = 0x9B9B9B9B;
     q.unk8 = 0;
     q.unk4 = 0;
-    fn_8009FA6C((GfxPrim*) &q, bar->blend);
+    prim_set_blend_mode((GfxPrim*) &q, bar->blend);
     q.v[0].color = *(GXColor*) bar->c[0];
     q.v[1].color = *(GXColor*) bar->c[1];
     q.v[2].color = *(GXColor*) bar->c[2];
     q.v[3].color = *(GXColor*) bar->c[3];
     if (bar->flags & 0x80000) {
-        fn_8009FAD4((GfxPrim*) &q, 2);
+        prim_set_mtx((GfxPrim*) &q, 2);
         q.v[0].pos.x = bar->v[0].x;
         q.v[0].pos.y = bar->v[0].y;
         q.v[0].pos.z = 633.0f;
@@ -843,7 +843,7 @@ void fn_8002B388(HubBar* bar, MtxPtr view)
         q.v[3].pos.x = bar->v[3].x;
         q.v[3].pos.y = bar->v[3].y;
         q.v[3].pos.z = 633.0f;
-        fn_800A0C3C((GfxPrim*) &q);
+        gfx_draw_prim((GfxPrim*) &q);
         if (bar->flags & 0x100000) {
             q.v[0].pos.x = bar->v[0].x;
             q.v[0].pos.y = bar->v[3].y + (bar->v[3].y - bar->v[0].y);
@@ -857,12 +857,12 @@ void fn_8002B388(HubBar* bar, MtxPtr view)
             q.v[3].pos.x = bar->v[3].x;
             q.v[3].pos.y = bar->v[3].y;
             q.v[3].pos.z = 633.0f;
-            fn_800A0C3C((GfxPrim*) &q);
+            gfx_draw_prim((GfxPrim*) &q);
         }
     } else {
-        fn_8009FAD4((GfxPrim*) &q, 1);
+        prim_set_mtx((GfxPrim*) &q, 1);
         if (fn_800A2598((Vec*) &bar->v[0], view, (GfxPrim*) &q, depth)) {
-            fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
+            gfx_submit((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
         }
     }
     bar->draw_count++;
@@ -883,13 +883,13 @@ void fn_8002B1D4(Sprite2D* s)
     q.unk4 = 0;
     if (s->image != NULL) {
         q.flags |= 0x40000;
-        fn_8009F7DC((GfxPrim*) &q, s->image, 0, 0, 0, (s->flags >> 15) & 1, (s->flags >> 15) & 1);
+        prim_set_tex((GfxPrim*) &q, s->image, 0, 0, 0, (s->flags >> 15) & 1, (s->flags >> 15) & 1);
     } else {
         q.flags |= 0x40000 | 0x4000;
         fn_8009F4A0((GfxPrim*) &q, 1, 0);
     }
-    fn_8009FA6C((GfxPrim*) &q, s->blend);
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_blend_mode((GfxPrim*) &q, s->blend);
+    prim_set_mtx((GfxPrim*) &q, 2);
     q.color.r = s->color[0];
     q.color.g = s->color[1];
     q.color.b = s->color[2];
@@ -903,9 +903,9 @@ void fn_8002B1D4(Sprite2D* s)
     q.v[1].pos.y = s->y + s->h;
     q.v[1].pos.z = 633.0f;
     if (s->flags & 0x80000) {
-        fn_800A0C3C((GfxPrim*) &q);
+        gfx_draw_prim((GfxPrim*) &q);
     } else {
-        fn_800A0BE4((GfxPrim*) &q, ot, 0);
+        gfx_submit((GfxPrim*) &q, ot, 0);
     }
     s->draw_count++;
 }
@@ -932,10 +932,10 @@ void fn_8002AE84(HudRotSprite* r)
     q.unk4 = 0;
     if (r->s.image != NULL) {
         q.flags |= 0x40000;
-        fn_8009F7DC((GfxPrim*) &q, r->s.image, 0, 0, 0, (r->s.flags >> 15) & 1, (r->s.flags >> 15) & 1);
-        fn_8009FA6C((GfxPrim*) &q, r->s.blend);
+        prim_set_tex((GfxPrim*) &q, r->s.image, 0, 0, 0, (r->s.flags >> 15) & 1, (r->s.flags >> 15) & 1);
+        prim_set_blend_mode((GfxPrim*) &q, r->s.blend);
     }
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_mtx((GfxPrim*) &q, 2);
     q.color.r = r->s.color[0];
     q.color.g = r->s.color[1];
     q.color.b = r->s.color[2];
@@ -981,9 +981,9 @@ void fn_8002AE84(HudRotSprite* r)
     q.v[3].uv.u = r->s.u0;
     q.v[3].uv.v = r->s.v1;
     if (r->s.flags & 0x80000) {
-        fn_800A0C3C((GfxPrim*) &q);
+        gfx_draw_prim((GfxPrim*) &q);
     } else {
-        fn_800A0BE4((GfxPrim*) &q, ot, 0);
+        gfx_submit((GfxPrim*) &q, ot, 0);
     }
     r->s.draw_count++;
 }
@@ -1011,7 +1011,7 @@ void fn_8002ACF0(HubFade* fade)
     r.unkC = 0x99B;
     r.unk8 = 0;
     r.unk4 = 0;
-    fn_8009FAD4((GfxPrim*) &r, 2);
+    prim_set_mtx((GfxPrim*) &r, 2);
     r.color.r = fade->rgb[0];
     r.color.g = fade->rgb[1];
     r.color.b = fade->rgb[2];
@@ -1022,8 +1022,8 @@ void fn_8002ACF0(HubFade* fade)
     r.x1 = 320.0f;
     r.y1 = 240.0f;
     r.z1 = 633.0f;
-    fn_8009FA6C((GfxPrim*) &r, 0);
-    fn_800A0C3C((GfxPrim*) &r);
+    prim_set_blend_mode((GfxPrim*) &r, 0);
+    gfx_draw_prim((GfxPrim*) &r);
 }
 
 void fn_8002AB14(GXColor* color)
@@ -1039,7 +1039,7 @@ void fn_8002AB14(GXColor* color)
     r.unkC = 0x99B;
     r.unk8 = 0;
     r.unk4 = 0;
-    fn_8009FAD4((GfxPrim*) &r, 2);
+    prim_set_mtx((GfxPrim*) &r, 2);
     r.color.r = color->r;
     r.color.g = color->g;
     r.color.b = color->b;
@@ -1050,8 +1050,8 @@ void fn_8002AB14(GXColor* color)
     r.x1 = 320.0f;
     r.y1 = 240.0f;
     r.z1 = 633.0f;
-    fn_8009FA6C((GfxPrim*) &r, 3);
-    fn_800A0C3C((GfxPrim*) &r);
+    prim_set_blend_mode((GfxPrim*) &r, 3);
+    gfx_draw_prim((GfxPrim*) &r);
     q.flags = 0x807;
     q.tag = 0x48;
     q.layers = 1;
@@ -1061,7 +1061,7 @@ void fn_8002AB14(GXColor* color)
     q.unk4 = 0;
     q.flags |= 0x40000 | 0x4000;
     fn_8009F4A0((GfxPrim*) &q, 3, 0);
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_mtx((GfxPrim*) &q, 2);
     q.tex0.color.r = 0x80;
     q.tex0.color.g = 0x80;
     q.tex0.color.b = 0x80;
@@ -1076,8 +1076,8 @@ void fn_8002AB14(GXColor* color)
     q.x1 = 320.0f;
     q.y1 = 240.0f;
     q.z1 = 633.0f;
-    fn_8009FA6C((GfxPrim*) &q, 0);
-    fn_800A0C3C((GfxPrim*) &q);
+    prim_set_blend_mode((GfxPrim*) &q, 0);
+    gfx_draw_prim((GfxPrim*) &q);
 }
 
 void fn_8002A7B0(HudSparks* w, MtxPtr view)
@@ -1100,12 +1100,12 @@ void fn_8002A7B0(HudSparks* w, MtxPtr view)
     q.unkC = 0x9D9DB;
     q.unk8 = 0;
     q.unk4 = 0;
-    fn_8009FAD4((GfxPrim*) &q, 1);
-    fn_8009FA6C((GfxPrim*) &q, w->blend);
+    prim_set_mtx((GfxPrim*) &q, 1);
+    prim_set_blend_mode((GfxPrim*) &q, w->blend);
     *(u32*) &q.color = *(u32*) &w->color;
     q.v[0].uv = w->uv0;
     q.v[1].uv = w->uv1;
-    fn_8009F7DC((GfxPrim*) &q, w->tex, 0, 0, 0, 0, 0);
+    prim_set_tex((GfxPrim*) &q, w->tex, 0, 0, 0, 0, 0);
     if (w->flags & 0x10000000) {
         fn_800A28F4(m, &w->rot);
         for (i = 0; i < w->count; i++) {
@@ -1141,7 +1141,7 @@ void fn_8002A7B0(HudSparks* w, MtxPtr view)
             q.v[0].pos.x -= dx;
             q.v[0].pos.y += dy;
             if ((w->flags & 0x100000) && w->parts[i].age >= 0) {
-                fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth));
+                gfx_submit((GfxPrim*) &q, ot, (u32) (4.0f * depth));
             }
             w->flags &= ~0x100000;
         }
@@ -1170,10 +1170,10 @@ void fn_8002A63C(HudPolyline* pl)
     q.unkC = 0x9B9B;
     q.unk8 = 0;
     q.unk4 = 0;
-    fn_800A0298(pl->width, 5, NULL, 0);
-    fn_8009FA6C((GfxPrim*) &q, pl->blend);
+    gfx_queue_line_width(pl->width, 5, NULL, 0);
+    prim_set_blend_mode((GfxPrim*) &q, pl->blend);
     q.flags |= 0x40000;
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_mtx((GfxPrim*) &q, 2);
     q.v[0].color = pl->c0;
     q.v[1].color = pl->c1;
     for (i = 0; i < pl->count - 1; i++) {
@@ -1183,9 +1183,9 @@ void fn_8002A63C(HudPolyline* pl)
         q.v[1].pos.x = pl->pts[i + 1].x;
         q.v[1].pos.y = pl->pts[i + 1].y;
         q.v[1].pos.z = 633.0f;
-        fn_800A0C3C((GfxPrim*) &q);
+        gfx_draw_prim((GfxPrim*) &q);
     }
-    fn_800A0298(-1, 5, NULL, 0);
+    gfx_queue_line_width(-1, 5, NULL, 0);
     fn_800A0958((GfxPrim*) cursor, ot, -1);
 }
 
@@ -1216,15 +1216,15 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
     q.unk8 = 0;
     q.unk4 = 0;
     q.flags |= 0x40000;
-    fn_8009FAD4((GfxPrim*) &q, 1);
-    fn_800A0298(t->width, 5, NULL, 0);
-    fn_8009FA6C((GfxPrim*) &q, t->blend);
+    prim_set_mtx((GfxPrim*) &q, 1);
+    gfx_queue_line_width(t->width, 5, NULL, 0);
+    prim_set_blend_mode((GfxPrim*) &q, t->blend);
     q.color.r = t->color.r;
     q.color.g = t->color.g;
     q.color.b = t->color.b;
     q.color.a = t->color.a;
     if (t->flags & 0x10000000) {
-        fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
+        prim_set_tex((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
         if (!(t->flags & 0x20000000)) {
             t->phase += 0.1f;
         }
@@ -1234,7 +1234,7 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
         q.v[0].uv.u = t->u0;
         q.v[1].uv.u = t->u1;
     } else {
-        fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 0, 0, 0, 0);
+        prim_set_tex((GfxPrim*) &q, t->tex, 0, 0, 0, 0, 0);
         q.v[0].uv.u = t->u0;
         q.v[0].uv.v = t->v0;
         q.v[1].uv.u = t->u1;
@@ -1255,10 +1255,10 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
             q.v[1].uv.v = t->phase + d / t->length;
         }
         if (fn_800A2598(&t->pts[i], view, (GfxPrim*) &q, depth)) {
-            fn_800A0BE4((GfxPrim*) &q, NULL, 0);
+            gfx_submit((GfxPrim*) &q, NULL, 0);
         }
     }
-    fn_800A0298(-1, 5, NULL, 0);
+    gfx_queue_line_width(-1, 5, NULL, 0);
     fn_800A0958((GfxPrim*) cursor, ot, -1);
 }
 
@@ -1287,15 +1287,15 @@ void fn_8002A048(HudTrail* t)
     q.unk8 = 0;
     q.unk4 = 0;
     q.flags |= 0x40000;
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_mtx((GfxPrim*) &q, 2);
     fn_800A00FC(t->width, 5);
-    fn_8009FA6C((GfxPrim*) &q, t->blend);
+    prim_set_blend_mode((GfxPrim*) &q, t->blend);
     q.color.r = t->color.r;
     q.color.g = t->color.g;
     q.color.b = t->color.b;
     q.color.a = t->color.a;
     if (t->flags & 0x10000000) {
-        fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
+        prim_set_tex((GfxPrim*) &q, t->tex, 0, 1, 1, 0, 0);
         if (!(t->flags & 0x20000000)) {
             t->phase += 0.1f;
         } else {
@@ -1307,7 +1307,7 @@ void fn_8002A048(HudTrail* t)
         q.v[0].uv.u = t->u0;
         q.v[1].uv.u = t->u1;
     } else {
-        fn_8009F7DC((GfxPrim*) &q, t->tex, 0, 0, 0, 0, 0);
+        prim_set_tex((GfxPrim*) &q, t->tex, 0, 0, 0, 0, 0);
         q.v[0].uv.u = t->u0;
         q.v[0].uv.v = t->v0;
         q.v[1].uv.u = t->u1;
@@ -1333,7 +1333,7 @@ void fn_8002A048(HudTrail* t)
         q.v[1].pos.x = t->pts[i + 1].x;
         q.v[1].pos.y = t->pts[i + 1].y;
         q.v[1].pos.z = 633.0f;
-        fn_800A0C3C((GfxPrim*) &q);
+        gfx_draw_prim((GfxPrim*) &q);
     }
     fn_800A00FC(-1, 5);
     fn_800A0958((GfxPrim*) cursor, ot, -1);
@@ -1358,9 +1358,9 @@ void fn_80029EA4(HudBillboards* w, MtxPtr view)
     q.unkC = 0xDB9DB9DB;
     q.unk8 = 0x9DB9;
     q.unk4 = 0;
-    fn_8009FAD4((GfxPrim*) &q, 1);
-    fn_8009F7DC((GfxPrim*) &q, w->tex, 0, 0, 0, 1, 1);
-    fn_8009FA6C((GfxPrim*) &q, 1);
+    prim_set_mtx((GfxPrim*) &q, 1);
+    prim_set_tex((GfxPrim*) &q, w->tex, 0, 0, 0, 1, 1);
+    prim_set_blend_mode((GfxPrim*) &q, 1);
     i = 0;
     off = 0;
     *(u32*) &q.v[0].color = *(u32*) &q.v[1].color = *(u32*) &q.v[2].color = *(u32*) &q.v[3].color = w->color;
@@ -1378,7 +1378,7 @@ void fn_80029EA4(HudBillboards* w, MtxPtr view)
             PSMTXMultVec(m, &w->corners[k], &pts[k]);
         }
         if (fn_800A2598(pts, view, (GfxPrim*) &q, depth)) {
-            fn_800A0BE4((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
+            gfx_submit((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
         }
         off += sizeof(Vec);
     }
@@ -1955,9 +1955,9 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     q.unk8 = 9;
     q.unk4 = 0;
     q.flags |= 0x40000;
-    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) img, 0, 0, 0, 1, 1);
-    fn_8009FA6C((GfxPrim*) &q, 0);
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_tex((GfxPrim*) &q, (GameTexBuf*) img, 0, 0, 0, 1, 1);
+    prim_set_blend_mode((GfxPrim*) &q, 0);
+    prim_set_mtx((GfxPrim*) &q, 2);
     left = -320.0f + (f32) (x + w / 2 - half);
     right = -320.0f + (f32) (size + (x + w / 2 - half));
     bottom = -240.0f + (f32) (size + (y + h / 2 - half));
@@ -2035,7 +2035,7 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
             q.v[3].pos.y = bottom;
             q.v[3].pos.z = 633.0f;
         }
-        fn_800A0C3C((GfxPrim*) &q);
+        gfx_draw_prim((GfxPrim*) &q);
         acc_s += size;
         acc_h += h;
         acc_w += w;

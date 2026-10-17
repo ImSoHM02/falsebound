@@ -7071,9 +7071,9 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    prim_set_mtx(&prim.hdr, 2);
     {
         GXColor c = { 0x80, 0x80, 0x80, 0 };
 
@@ -7090,7 +7090,7 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
     prim.p1.x = (f32) (x + 0x20);
     prim.p1.y = (f32) (y + 0x20);
     prim.p1.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     return 1;
 }
 
@@ -7464,8 +7464,8 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_mtx(&prim.hdr, 2);
     if (dim != 0) {
         col.r = (col.r * b->hud_dim) / 128;
         col.g = (col.g * b->hud_dim) / 128;
@@ -7495,14 +7495,14 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
     prim.v[3].pos.x = (f32) xi;
     prim.v[3].pos.y = (f32) ym;
     prim.v[3].pos.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     prim.v[0].pos.x = (f32) xi;
     prim.v[0].pos.y = (f32) (yi + h);
     prim.v[0].pos.z = 633.0f;
     prim.v[1].pos.x = x1;
     prim.v[1].pos.y = (f32) (yi + h);
     prim.v[1].pos.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 }
 
 /* @fn fn_800B05FC */
@@ -7524,8 +7524,8 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, mode);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, mode);
+    prim_set_mtx(&prim.hdr, 2);
     c.r = color >> 24;
     c.g = color >> 16;
     c.b = color >> 8;
@@ -7544,7 +7544,7 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
     prim.p1.x = (f32) (xi + w);
     prim.p1.y = (f32) (yi + h);
     prim.p1.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 }
 
 /* @fn fn_800B0420 */
@@ -7571,8 +7571,8 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_mtx(&prim.hdr, 2);
     prim.color.r = color >> 24;
     prim.color.g = color >> 16;
     prim.color.b = color >> 8;
@@ -7583,7 +7583,7 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     prim.p1.x = (f32) bx;
     prim.p1.y = (f32) by;
     prim.p1.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     fn_800A00FC(-1, -1);
 }
 
@@ -7631,9 +7631,9 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    prim_set_mtx(&prim.hdr, 2);
     {
         GXColor c = { 0x80, 0x80, 0x80, 0 };
 
@@ -7650,7 +7650,7 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
     prim.p1.x = x0 + w;
     prim.p1.y = y0 + h;
     prim.p1.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     return 1;
 }
 
@@ -7719,9 +7719,9 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     prim.hdr.flags |= 0x40000;
     x0 = x - 320.0f;
     y0 = y - 240.0f;
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    prim_set_mtx(&prim.hdr, 2);
     x1 = x0 + w;
     y1 = y0 + h;
     ix0 = x0 + w * 0.15f;
@@ -7734,7 +7734,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 1, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
     FEATHER_VERT(prim, 2, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
     FEATHER_VERT(prim, 3, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 
     /* right edge fades out */
     FEATHER_VERT(prim, 0, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
@@ -7743,7 +7743,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 3, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
     prim.v[1].color.a = 0;
     prim.v[2].color.a = 0;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 
     /* bottom edge fades out */
     FEATHER_VERT(prim, 0, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
@@ -7752,7 +7752,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x0, y1);
     prim.v[2].color.a = 0;
     prim.v[3].color.a = 0;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 
     /* left edge fades out */
     FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x0, y0);
@@ -7761,7 +7761,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x0, y1);
     prim.v[3].color.a = 0;
     prim.v[0].color.a = 0;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 
     /* top edge fades out */
     FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x0, y0);
@@ -7770,7 +7770,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 3, c, 0.15f + ox / img->width, 0.15f + oy / img->height, ix0, iy0);
     prim.v[1].color.a = 0;
     prim.v[0].color.a = 0;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     return 1;
 }
 

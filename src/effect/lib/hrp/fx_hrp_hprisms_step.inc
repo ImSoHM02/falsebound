@@ -67,8 +67,8 @@ static s32 fx_hrp_hprisms_step(FxHrpPrism* e, GfxOT* ot, s32 count, Vec* dst)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.hdr.next = NULL;
-        fn_8009FAD4(&q.hdr, 1);
-        fn_8009FA6C(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
         if ((e->flags | 1) != 0) {
             q.hdr.flags |= 0x40000;
         }
@@ -80,7 +80,7 @@ static s32 fx_hrp_hprisms_step(FxHrpPrism* e, GfxOT* ot, s32 count, Vec* dst)
             q.v[0].color.a = q.v[1].color.a = (e->c1.a >> 2) * e->life;
             q.v[2].color.a = q.v[3].color.a = (e->c2.a >> 2) * e->life;
         }
-        fn_8009F7DC(&q.hdr, tex, 0, 2, 2, 1, 1);
+        prim_set_tex(&q.hdr, tex, 0, 2, 2, 1, 1);
         q.v[0].uv = uv0;
         q.v[1].uv = uv1;
         q.v[2].uv = uv2;
@@ -131,7 +131,7 @@ static s32 fx_hrp_hprisms_step(FxHrpPrism* e, GfxOT* ot, s32 count, Vec* dst)
             c[2] = pp[5];
             c[3] = pp[0];
             fn_800A2598(c, view, &q.hdr, depth);
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             pp++;
         }
     }

@@ -69,9 +69,9 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
         qa.q.hdr.tex_layers = 0;
         qa.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         qa.q.hdr.next = NULL;
-        fn_8009FA6C(&qa.q.hdr, st->blend);
-        fn_8009FAD4(&qa.q.hdr, 1);
-        fn_8009FAD4(&qb.hdr, 1);
+        prim_set_blend_mode(&qa.q.hdr, st->blend);
+        prim_set_mtx(&qa.q.hdr, 1);
+        prim_set_mtx(&qb.hdr, 1);
         qa.q.hdr.flags |= 0x40000;
         qb.hdr.flags |= 0x40000;
         qa.q.v[0].color = st->c0;
@@ -85,7 +85,7 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
             qa.q.v[1].color.a = qa.q.v[0].color.a = st->c0.a;
             qa.q.v[3].color.a = qa.q.v[2].color.a = st->c1.a;
         }
-        fn_8009F7DC(&qa.q.hdr, st->tex, 0, 0, 0, 1, 1);
+        prim_set_tex(&qa.q.hdr, st->tex, 0, 0, 0, 1, 1);
         qa.q.v[0].uv = uv0;
         qa.q.v[1].uv = uv1;
         if (st->flags & 1) {
@@ -130,10 +130,10 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
                 if (fn_800A2598(c, mm, &qb.hdr, &depth2) != 0) {
                     qa.q.v[0].pos = qb.v[0].pos;
                     qa.q.v[1].pos = qb.v[2].pos;
-                    fn_800A0BE4(&qa.q.hdr, ot, (u32)(4.0f * depth));
+                    gfx_submit(&qa.q.hdr, ot, (u32)(4.0f * depth));
                     qa.q.v[0].pos = qb.v[1].pos;
                     qa.q.v[1].pos = qb.v[3].pos;
-                    fn_800A0BE4(&qa.q.hdr, ot, (u32)(4.0f * depth));
+                    gfx_submit(&qa.q.hdr, ot, (u32)(4.0f * depth));
                 }
             }
         }

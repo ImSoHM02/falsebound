@@ -22,16 +22,16 @@ static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     vp = &vpx.pos;
     if (w->t > 0 && w->t < 0x4000) {
         fn_800A2768(&s->point0, host->view, vp, &depth);
@@ -84,7 +84,7 @@ static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
                 q.v[2].pos.y += s->in_cos[k + 1];
                 q.v[3].pos.x += s->in_sin[k];
                 q.v[3].pos.y += s->in_cos[k];
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
             }
         }
     }

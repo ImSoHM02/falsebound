@@ -51,8 +51,8 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9999Bull;
         q.hdr.next = NULL;
-        fn_8009FA6C(&q.hdr, 0);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 0);
+        prim_set_mtx(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
         c[3].z = 0.0f;
         c[2].z = 0.0f;
@@ -112,7 +112,7 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
                 q.color.g = 0x20;
                 q.color.b = 0x20;
             }
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;

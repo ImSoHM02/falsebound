@@ -18,12 +18,12 @@
 
 #define MOVIE() ((MoviePlayer*) (game_arena_base + MOVIE_ARENA_OFFSET))
 
-int fn_8009F518(s32 slot, u8 clear, u8 sync);
-void fn_8009FEF0(s32 mode);
+int tex_slot_capture(s32 slot, u8 clear, u8 sync);
+void gfx_set_z_mode(s32 mode);
 void fn_800A0300(uintptr_t alpha);
 void fn_800A0480(uintptr_t color);
 void fn_800A1A78(void);
-void fn_800A1A9C(void);
+void gfx_set_2d_state(void);
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);
 int fn_800CA634(void);
 void fn_80090918(void* dst, u8 value, u32 size);
@@ -890,7 +890,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     GXPosition3f32(x, y2, z);
     GXTexCoord2u16(0, 1);
     GXEnd();
-    fn_800A1A9C();
+    gfx_set_2d_state();
     return 1;
 }
 
@@ -904,10 +904,10 @@ int fn_800CAF74(s32 slot)
     }
     fn_800A0480(1);
     fn_800A0300(1);
-    fn_8009FEF0(3);
-    v[0] = fn_8009F518(slot, 1, 1);
+    gfx_set_z_mode(3);
+    v[0] = tex_slot_capture(slot, 1, 1);
     v[1] = -1;
-    fn_8009FEF0(v[1]);
+    gfx_set_z_mode(v[1]);
     fn_800A0300(v[1]);
     fn_800A0480(v[1]);
     return v[0];

@@ -52,16 +52,16 @@ static void fx_volley_disc_draw_r2(FxWaveCtl* ctl, FxVolleyWork_fxvolleydiscdraw
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
-    fn_8009FAD4(&p2.hdr, 1);
+    prim_set_mtx(&p2.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     base = (w->frame % 2 != 0) ? 0x800 : 0;
     for (i = 0; i < n; i++) {
         if (w->hit[i] > 0 && w->hit[i] < 0x8000) {
@@ -103,7 +103,7 @@ static void fx_volley_disc_draw_r2(FxWaveCtl* ctl, FxVolleyWork_fxvolleydiscdraw
                         q.v[2].pos.y = q.v[2].pos.y + c[0][j + 1];
                         q.v[3].pos.x = q.v[3].pos.x + s[0][j + 2];
                         q.v[3].pos.y = q.v[3].pos.y + c[0][j + 2];
-                        fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
+                        gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
                     }
                 } else {
                     q.v[0].color.r = w->col_mid[0];
@@ -135,7 +135,7 @@ static void fx_volley_disc_draw_r2(FxWaveCtl* ctl, FxVolleyWork_fxvolleydiscdraw
                         q.v[2].pos.y = q.v[2].pos.y + c[1][j + 1];
                         q.v[3].pos.x = q.v[3].pos.x + s[1][j];
                         q.v[3].pos.y = q.v[3].pos.y + c[1][j];
-                        fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
+                        gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
                     }
                 }
             }

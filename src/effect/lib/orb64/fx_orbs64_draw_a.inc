@@ -37,22 +37,22 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     p2.tex_layers = 0;
     p2.vtx_prog = 0x9B;
     p2.next = NULL;
-    fn_8009FAD4(&p2, 1);
+    prim_set_mtx(&p2, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     tq.hdr.flags = 0x806;
     tq.hdr.tag = 0x70;
     tq.hdr.count_m1 = 3;
     tq.hdr.tex_layers = 0;
     tq.hdr.vtx_prog = 0x9D9D9D9DBull;
     tq.hdr.next = NULL;
-    fn_8009FAD4(&tq.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[1], 0);
+    prim_set_mtx(&tq.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[1], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -61,8 +61,8 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009F914(&tq.hdr, w->tex[1], 0);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_tex_keep_mode(&tq.hdr, w->tex[1], 0);
     tq.v[0].uv.u = 0.0f;
     tq.v[0].uv.v = 0.0f;
     tq.v[1].uv.u = 1.0f;
@@ -71,9 +71,9 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     tq.v[2].uv.v = 1.0f;
     tq.v[3].uv.u = 0.0f;
     tq.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&tq.hdr, 2);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_8009FB34(&tq.hdr, 0x40000);
+    prim_set_blend_mode(&tq.hdr, 2);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_flag_bits(&tq.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         if (w->prog1[i] > 0 && w->prog1[i] < 0x4000) {
             a = (i * 0x1850 + (i % 3) * 0x850) + base;
@@ -103,7 +103,7 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
             q.v[2].pos.y = q.v[2].pos.y - sv;
             q.v[3].pos.x = q.v[3].pos.x + sv;
             q.v[3].pos.y = q.v[3].pos.y - su;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - s->scale1[i])));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - s->scale1[i])));
             if (i % 4 != 0) {
                 tr = FX_DIV(w->tint1[0] * s->alpha1[i], w->col1[3]);
                 tg = FX_DIV(w->tint1[1] * s->alpha1[i], w->col1[3]);
@@ -130,7 +130,7 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
                 tq.v[2].pos.y = tq.v[2].pos.y - sv;
                 tq.v[3].pos.x = tq.v[3].pos.x + sv;
                 tq.v[3].pos.y = tq.v[3].pos.y - su;
-                fn_800A0BE4(&tq.hdr, ot, (u32)(4.0f * (depth - s->scale1[i])));
+                gfx_submit(&tq.hdr, ot, (u32)(4.0f * (depth - s->scale1[i])));
             }
         }
     }

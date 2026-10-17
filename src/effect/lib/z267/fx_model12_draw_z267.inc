@@ -23,9 +23,9 @@ static void fx_model12_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 12; i++) {
         if (w->prog12[i] > 0 && w->prog12[i] < 0x4000) {
             q.q.v[0].color.r = w->mcol[0][0];
@@ -59,7 +59,7 @@ static void fx_model12_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
                 q.q.v[1].pos = p[1];
                 q.q.v[2].pos = p[2];
                 q.q.v[3].pos = p[3];
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * w->ribbon_k));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * w->ribbon_k));
             }
         }
     }

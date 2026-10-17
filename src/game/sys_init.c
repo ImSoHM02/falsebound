@@ -29,8 +29,8 @@ void fn_800A98C4(void);
 void fn_8009EEB4(void);
 void fn_80091B2C(void);
 void fn_8009BE24(s32 index);
-void fn_8009F728(s32 arg);
-void fn_8009F5F4(void);
+void tex_slot_main_init(s32 arg);
+void tex_slots_init_scratch(void);
 void fn_800CAD98(void);
 s32 fn_8009005C(u8 kind, u8 sub, int id);
 void fn_8009D51C(s32 a, s32 b);
@@ -80,8 +80,8 @@ void game_init(void)
     for (i = 0; i < 0x14; i++) {
         fn_8009BE24(i + 0x14);
     }
-    fn_8009F728(4);
-    fn_8009F5F4();
+    tex_slot_main_init(4);
+    tex_slots_init_scratch();
     fn_800CAD98();
     fn_8009005C(0, 0, 0);
     fn_8009005C(0, 1, 0);

@@ -73,12 +73,12 @@ HSD_JObj* fn_80095694(int model, int index);
 int fn_800959CC(int model);
 f32 fn_80095ED0(int model);
 int fn_80097118(int model, Vec3* offset, MtxPtr view, f32 scale);
-void fn_800A1E80(int init);
-void fn_800A1A44(int release);
-int fn_8009FA6C(Draw2DQuad* quad, int mode);
-int fn_8009F914(Draw2DQuad* quad, Draw2DTex** textures, int index);
-int fn_8009FAD4(Draw2DQuad* quad, int count);
-void fn_800A0C3C(Draw2DQuad* quad);
+void gfx_begin_frame(int init);
+void gfx_end_frame(int release);
+int prim_set_blend_mode(Draw2DQuad* quad, int mode);
+int prim_set_tex_keep_mode(Draw2DQuad* quad, Draw2DTex** textures, int index);
+int prim_set_mtx(Draw2DQuad* quad, int count);
+void gfx_draw_prim(Draw2DQuad* quad);
 int fn_800A2768(Vec3* position, MtxPtr view, Vec3* out, f32* depth);
 
 static f32 lbl_801BC6B8 = 0;
@@ -891,7 +891,7 @@ int fn_800A2C40(void)
             tex.unk22 = 0;
             texlist[0] = &tex;
             texlist[1] = NULL;
-            fn_800A1E80(0);
+            gfx_begin_frame(0);
             quad.flags = 0x807;
             quad.kind = 0x48;
             quad.vtx_a = 1;
@@ -900,9 +900,9 @@ int fn_800A2C40(void)
             quad.unk8 = 0;
             quad.unk4 = 0;
             quad.flags |= 0x40000;
-            fn_8009FA6C(&quad, 0);
-            fn_8009F914(&quad, texlist, 0);
-            fn_8009FAD4(&quad, 1);
+            prim_set_blend_mode(&quad, 0);
+            prim_set_tex_keep_mode(&quad, texlist, 0);
+            prim_set_mtx(&quad, 1);
             quad.color = (GXColor) { 0x80, 0x80, 0x80, 0x08 };
             for (q = 0; q < 40; q++) {
                 f32 half;
@@ -945,25 +945,25 @@ int fn_800A2C40(void)
                     quad.y0 = view.y + prev;
                     quad.x1 = view.x + half;
                     quad.y1 = view.y - half;
-                    fn_800A0C3C(&quad);
+                    gfx_draw_prim(&quad);
                     quad.x0 = view.x - half;
                     quad.y0 = view.y + prev;
                     quad.x1 = view.x + prev;
                     quad.y1 = view.y - half;
-                    fn_800A0C3C(&quad);
+                    gfx_draw_prim(&quad);
                     quad.x0 = view.x - half;
                     quad.y0 = view.y + half;
                     quad.x1 = view.x + prev;
                     quad.y1 = view.y - prev;
-                    fn_800A0C3C(&quad);
+                    gfx_draw_prim(&quad);
                     quad.x0 = view.x - prev;
                     quad.y0 = view.y + half;
                     quad.x1 = view.x + half;
                     quad.y1 = view.y - prev;
-                    fn_800A0C3C(&quad);
+                    gfx_draw_prim(&quad);
                 }
             }
-            fn_800A1A44(0);
+            gfx_end_frame(0);
         }
         HSD_CObjEndCurrent();
         HSD_ShadowEndRender(light->shadow);

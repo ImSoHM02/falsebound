@@ -67,8 +67,8 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
         q.q.hdr.tex_layers = 0;
         q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.q.hdr.next = NULL;
-        fn_8009FA6C(&q.q.hdr, tw->blend);
-        fn_8009FAD4(&q.q.hdr, 1);
+        prim_set_blend_mode(&q.q.hdr, tw->blend);
+        prim_set_mtx(&q.q.hdr, 1);
         if (tw->flags & 1) {
             q.q.hdr.flags |= 0x40000;
         }
@@ -85,7 +85,7 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
                 q.q.v[0].color.a = q.q.v[3].color.a = (tw->color_a.a >> 3) * tw->life;
             }
         }
-        fn_8009F7DC(&q.q.hdr, tex, 0, 0, 2, 1, 1);
+        prim_set_tex(&q.q.hdr, tex, 0, 0, 2, 1, 1);
         ox = tw->rx * (f32)cos(3.14159274f * tw->phase / 180.0f);
         oy = tw->ry * (f32)cos(3.14159274f * tw->phase / 180.0f);
         ix = tw->rx * (f32)sin(3.14159274f * tw->phase / 180.0f);
@@ -150,7 +150,7 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
             c[3].z = oy * (f32)sin(3.14159274f * tw->twist / 180.0f);
             c[3].y = iy;
             if (fn_800A2598(c, mm, &q.q.hdr, depth) != 0) {
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

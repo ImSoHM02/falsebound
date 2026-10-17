@@ -1232,7 +1232,7 @@ int fn_800D0F5C(void)
     }
     fn_800D0318(g->curtain_color[1] | g->curtain[1].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
     if (fn_8009D874() == 0) {
-        fn_8009F6DC(0, 1);
+        tex_slot_main_capture(0, 1);
     }
     return 1;
 }
@@ -1412,9 +1412,9 @@ int fn_800D0464(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0,
     q.unkC = 0x9D9DB;
     q.unk8 = 0;
     q.unk4 = 0;
-    fn_8009FA6C((GfxPrim*) &q, 0);
-    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_blend_mode((GfxPrim*) &q, 0);
+    prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
+    prim_set_mtx((GfxPrim*) &q, 2);
     q.tex0.color.r = color >> 24;
     q.tex0.color.g = color >> 16;
     q.tex0.color.b = color >> 8;
@@ -1429,7 +1429,7 @@ int fn_800D0464(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0,
     q.x1 = (f32) (x + w / 2);
     q.y1 = (f32) (y + h / 2);
     q.z1 = 633.0f;
-    fn_800A0C3C((GfxPrim*) &q);
+    gfx_draw_prim((GfxPrim*) &q);
     return 1;
 }
 
@@ -1447,8 +1447,8 @@ void fn_800D0318(u32 color, f32 x, f32 y, f32 w, f32 h)
     r.unkC = 0x99B;
     r.unk8 = 0;
     r.unk4 = 0;
-    fn_8009FA6C((GfxPrim*) &r, 0);
-    fn_8009FAD4((GfxPrim*) &r, 2);
+    prim_set_blend_mode((GfxPrim*) &r, 0);
+    prim_set_mtx((GfxPrim*) &r, 2);
     r.color.r = color >> 24;
     r.color.g = color >> 16;
     r.color.b = color >> 8;
@@ -1459,7 +1459,7 @@ void fn_800D0318(u32 color, f32 x, f32 y, f32 w, f32 h)
     r.x1 = x + w;
     r.y1 = y + h;
     r.z1 = 633.0f;
-    fn_800A0C3C((GfxPrim*) &r);
+    gfx_draw_prim((GfxPrim*) &r);
 }
 
 int fn_800D02FC(void)

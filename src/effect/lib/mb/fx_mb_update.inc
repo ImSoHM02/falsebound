@@ -47,7 +47,7 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
     fx_orbit64_draw_r2((FxWaveHost230*)ctl, (struct FxOrbit64DrawWork_fxorbit64drawr2*)w, (struct FxOrbit64Scratch_fxorbit64drawr2*)&sc);
     fx_swarm128g_draw((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128gdraw*)w, (struct FxSwarm128fScratch_fxswarm128gdraw*)&sc);
     fx_mb_draw(ctl, w, &sc);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {
         l = w->light;
         if (w->stage >= 5) {

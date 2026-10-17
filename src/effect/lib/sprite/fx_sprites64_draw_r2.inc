@@ -48,15 +48,15 @@ static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64Work_fxsprites6
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     q2.hdr.flags = 0x806;
     q2.hdr.count_m1 = 3;
     q2.hdr.tag = 0x70;
     q2.hdr.tex_layers = 0;
     q2.hdr.vtx_prog = 0x9D9D9D9DBull;
     q2.hdr.next = NULL;
-    fn_8009FAD4(&q2.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex0, 0);
+    prim_set_mtx(&q2.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex0, 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -65,8 +65,8 @@ static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64Work_fxsprites6
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009F914(&q2.hdr, w->tex1, 0);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q2.hdr, w->tex1, 0);
     q2.v[0].uv.u = 0.0f;
     q2.v[0].uv.v = 0.0f;
     q2.v[1].uv.u = 1.0f;
@@ -75,16 +75,16 @@ static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64Work_fxsprites6
     q2.v[2].uv.v = 1.0f;
     q2.v[3].uv.u = 0.0f;
     q2.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q2.hdr, 0);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_8009FB34(&q2.hdr, 0x40000);
+    prim_set_blend_mode(&q2.hdr, 0);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_flag_bits(&q2.hdr, 0x40000);
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     for (i = 0; i < 192; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             seed = i * 0x6580;
@@ -114,7 +114,7 @@ static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64Work_fxsprites6
             q.v[2].pos.y -= cs;
             q.v[3].pos.x += cs;
             q.v[3].pos.y -= sn;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr));
         }
     }
 }

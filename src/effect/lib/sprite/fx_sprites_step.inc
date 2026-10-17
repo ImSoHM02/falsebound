@@ -103,7 +103,7 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
         } else {
             desc = fn_8008FC84(4, 0, 0x33);
         }
-        fn_8009F7DC(&q.hdr, (GameTexBuf*)desc, 0, 0, 0, 1, 1);
+        prim_set_tex(&q.hdr, (GameTexBuf*)desc, 0, 0, 0, 1, 1);
         {
             GfxUV u0 = { 0.0f, 0.0f };
             GfxUV u1 = { 1.0f, 0.0f };
@@ -114,8 +114,8 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
             q.v[2].uv = u2;
             q.v[3].uv = u3;
         }
-        fn_8009FA6C(&q.hdr, tint[s->type].blend);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, tint[s->type].blend);
+        prim_set_mtx(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
         q.color.r = s->tint + tint[s->type].color[0];
         q.color.g = s->tint + tint[s->type].color[1];
@@ -166,7 +166,7 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
             break;
         }
         }
-        fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
     }
     return 1;
 }

@@ -45,15 +45,15 @@ static void fx_z298_swirl_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     q1.q.hdr.tex_layers = 0;
     q1.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q1.q.hdr.next = NULL;
-    fn_8009FAD4(&q1.q.hdr, 1);
+    prim_set_mtx(&q1.q.hdr, 1);
     q2.q.hdr.flags = 0x886;
     q2.q.hdr.tag = 0x78;
     q2.q.hdr.count_m1 = 3;
     q2.q.hdr.tex_layers = 0;
     q2.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q2.q.hdr.next = NULL;
-    fn_8009FAD4(&q2.q.hdr, 1);
-    fn_8009FB34(&q2.q.hdr, 0x40000);
+    prim_set_mtx(&q2.q.hdr, 1);
+    prim_set_flag_bits(&q2.q.hdr, 0x40000);
     fx_quad_texture(&q1.q, w->tex[0], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     fx_quad_texture(&q2.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     q2.q.v[0].color.r = 0x80;
@@ -83,7 +83,7 @@ static void fx_z298_swirl_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
             q2.q.v[1].pos = s->twisted[i][j + 1];
             q2.q.v[2].pos = s->twisted[i + 1][j + 1];
             q2.q.v[3].pos = s->twisted[i + 1][j];
-            fn_800A0BE4(&q2.q.hdr, ot, 0);
+            gfx_submit(&q2.q.hdr, ot, 0);
         }
     }
 }

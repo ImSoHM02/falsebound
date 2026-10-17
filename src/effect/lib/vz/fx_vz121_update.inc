@@ -96,7 +96,7 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
     w->centre.x = wob + (w->a.x + (sp->dir.x * (f32)t) / 32768.0f);
     w->centre.y = 0.0f;
     w->centre.z = w->a.z + (sp->dir.z * (f32)t) / 32768.0f;
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_vz121_band_place(ctl, w, sp);
     fx_vz121_rings_place(ctl, w, sp);
     fx_orbrings16_place_z069_r2(ctl, (struct FxOrbRings16Work_fxorbrings16placez069_fxorbrings16placez069r2*)w,

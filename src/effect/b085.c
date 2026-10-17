@@ -544,8 +544,8 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBULL;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, fx->tex[0], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
     q.uv0.u = 0.0f;
     q.uv0.v = 0.0f;
     q.uv1.u = 1.0f;
@@ -554,15 +554,15 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
     q.uv2.v = 1.0f;
     q.uv3.u = 0.0f;
     q.uv3.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 0);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     pt.hdr.flags = 0;
     pt.hdr.tag = 0x28;
     pt.hdr.count_m1 = 0;
     pt.hdr.tex_layers = 0;
     pt.hdr.vtx_prog = 0x9B;
     pt.hdr.next = NULL;
-    fn_8009FAD4(&pt.hdr, 1);
+    prim_set_mtx(&pt.hdr, 1);
     for (i = 0; i < 64; i++) {
         if (fx->prog_a[i] > 0 && fx->prog_b[i] < 0x4000) {
             int ang;
@@ -571,7 +571,7 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
             f32 d;
 
             if (i % 2 != 0) {
-                fn_8009F914(&q.hdr, fx->tex[0], 0);
+                prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
                 q.uv0.u = 0.0f;
                 q.uv0.v = 0.0f;
                 q.uv1.u = 1.0f;
@@ -580,9 +580,9 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.uv2.v = 1.0f;
                 q.uv3.u = 0.0f;
                 q.uv3.v = 1.0f;
-                fn_8009FA6C(&q.hdr, 0);
+                prim_set_blend_mode(&q.hdr, 0);
             } else {
-                fn_8009F914(&q.hdr, fx->tex[1], 0);
+                prim_set_tex_keep_mode(&q.hdr, fx->tex[1], 0);
                 q.uv0.u = 0.0f;
                 q.uv0.v = 0.0f;
                 q.uv1.u = 1.0f;
@@ -591,7 +591,7 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.uv2.v = 1.0f;
                 q.uv3.u = 0.0f;
                 q.uv3.v = 1.0f;
-                fn_8009FA6C(&q.hdr, 0);
+                prim_set_blend_mode(&q.hdr, 0);
             }
             q.color.r = fx->col[0];
             q.color.g = fx->col[1];
@@ -615,7 +615,7 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
             q.p2.y -= d;
             q.p3.x += d;
             q.p3.y -= c;
-            fn_800A0BE4(&q.hdr, ot, 4.0f * depth);
+            gfx_submit(&q.hdr, ot, 4.0f * depth);
         }
     }
 }
@@ -680,15 +680,15 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
     pt.hdr.tex_layers = 0;
     pt.hdr.vtx_prog = 0x9B;
     pt.hdr.next = NULL;
-    fn_8009FAD4(&pt.hdr, 1);
+    prim_set_mtx(&pt.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBULL;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, fx->tex[2], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, fx->tex[2], 0);
     q.uv0.u = 0.0f;
     q.uv0.v = 0.0f;
     q.uv1.u = 1.0f;
@@ -697,8 +697,8 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
     q.uv2.v = 1.0f;
     q.uv3.u = 0.0f;
     q.uv3.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 10; j++) {
             if (fx->aprog[i][j] > 0 && fx->aprog[i][j] < 0x4000) {
@@ -729,7 +729,7 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.p2.y -= d;
                 q.p3.x += d;
                 q.p3.y -= c;
-                fn_800A0BE4(&q.hdr, ot, 4.0f * depth);
+                gfx_submit(&q.hdr, ot, 4.0f * depth);
             }
         }
     }
@@ -812,22 +812,22 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
     pt.hdr.tex_layers = 0;
     pt.hdr.vtx_prog = 0x9B;
     pt.hdr.next = NULL;
-    fn_8009FAD4(&pt.hdr, 1);
+    prim_set_mtx(&pt.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBULL;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     ln.hdr.flags = 0x82;
     ln.hdr.tag = 0x38;
     ln.hdr.count_m1 = 1;
     ln.hdr.tex_layers = 0;
     ln.hdr.vtx_prog = 0x9B9B;
     ln.hdr.next = NULL;
-    fn_8009FAD4(&ln.hdr, 1);
-    fn_8009F914(&q.hdr, fx->tex[0], 0);
+    prim_set_mtx(&ln.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
     q.uv0.u = 0.0f;
     q.uv0.v = 0.0f;
     q.uv1.u = 1.0f;
@@ -836,14 +836,14 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
     q.uv2.v = 1.0f;
     q.uv3.u = 0.0f;
     q.uv3.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 0);
-    fn_8009FA6C(&ln.hdr, 0);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_8009FA6C(&ln.hdr, 0);
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_blend_mode(&ln.hdr, 0);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_blend_mode(&ln.hdr, 0);
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 10; j++) {
             if (j % 2 != 0) {
-                fn_8009F914(&q.hdr, fx->tex[0], 0);
+                prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
                 q.uv0.u = 0.0f;
                 q.uv0.v = 0.0f;
                 q.uv1.u = 1.0f;
@@ -852,9 +852,9 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.uv2.v = 1.0f;
                 q.uv3.u = 0.0f;
                 q.uv3.v = 1.0f;
-                fn_8009FA6C(&q.hdr, 0);
+                prim_set_blend_mode(&q.hdr, 0);
             } else {
-                fn_8009F914(&q.hdr, fx->tex[1], 0);
+                prim_set_tex_keep_mode(&q.hdr, fx->tex[1], 0);
                 q.uv0.u = 0.0f;
                 q.uv0.v = 0.0f;
                 q.uv1.u = 1.0f;
@@ -863,7 +863,7 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.uv2.v = 1.0f;
                 q.uv3.u = 0.0f;
                 q.uv3.v = 1.0f;
-                fn_8009FA6C(&q.hdr, 0);
+                prim_set_blend_mode(&q.hdr, 0);
             }
             if (fx->bprog[i][j] > 0 && fx->bprog[i][j] < 0x4000) {
                 int ang;
@@ -893,7 +893,7 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.p2.y -= d;
                 q.p3.x += d;
                 q.p3.y -= c;
-                fn_800A0BE4(&q.hdr, ot, 4.0f * depth);
+                gfx_submit(&q.hdr, ot, 4.0f * depth);
             }
         }
     }

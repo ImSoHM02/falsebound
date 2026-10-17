@@ -87,7 +87,7 @@ static void fx_swirl_update_n1(FxWaveCtl* ctl, s32 unused, FxSwirl4Work* w)
         fx_swirl_a_draw_n1((FxWaveHost*)ctl, w, &sc);
     }
     fx_swirl_c_draw_r1((FxWaveHost*)ctl, (struct FxSwirlWork_fxswirlcdrawr1*)w, (struct FxSwirlScratch_fxswirlcdrawr1*)&sc);
-    fn_800A0848(3, ot, (u32)(4.0f * (w->zmax - w->zoff)));
+    gfx_queue_tex_capture(3, ot, (u32)(4.0f * (w->zmax - w->zoff)));
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = w->center;

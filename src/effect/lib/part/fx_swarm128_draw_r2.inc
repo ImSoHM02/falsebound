@@ -58,8 +58,8 @@ static void fx_swarm128_draw_r2(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex, 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -68,15 +68,15 @@ static void fx_swarm128_draw_r2(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             c = FX_MOD(i, w->ncell);
@@ -113,7 +113,7 @@ static void fx_swarm128_draw_r2(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
             q.v[2].pos.y -= dy;
             q.v[3].pos.x += dy;
             q.v[3].pos.y -= dx;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - s->size[i])));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - s->size[i])));
         }
     }
 }

@@ -53,8 +53,8 @@ int _unresolved(Z310Work* work, int cmd)
         q.hdr.vtx_prog = 0x99B;
         q.hdr.next = NULL;
         q.hdr.flags |= 0x40000;
-        fn_8009FA6C(&q.hdr, 0);
-        fn_8009FAD4(&q.hdr, 2);
+        prim_set_blend_mode(&q.hdr, 0);
+        prim_set_mtx(&q.hdr, 2);
         {
             GXColor color = {0, 0, 0, 0};
 
@@ -67,7 +67,7 @@ int _unresolved(Z310Work* work, int cmd)
         q.p1.x = 320.0f;
         q.p1.y = 240.0f;
         q.p1.z = 633.0f;
-        fn_800A0BE4(&q.hdr, ot, 0);
+        gfx_submit(&q.hdr, ot, 0);
     }
     return result;
 }

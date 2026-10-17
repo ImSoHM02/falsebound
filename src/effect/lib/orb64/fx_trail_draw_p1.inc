@@ -37,9 +37,9 @@ static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDra
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 32; i++) {
         b = w->h[i + 1];
         a = w->h[i];
@@ -90,7 +90,7 @@ static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDra
             sv[j][2] = q.v[2].pos;
             sv[j][3] = q.v[3].pos;
             if (w->ok[i] != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

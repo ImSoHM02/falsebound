@@ -66,7 +66,7 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
         fx_swarm128f_draw_r3((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128fdrawr3*)w,
                              (struct FxSwarm128fScratch_fxswarm128fdrawr3*)sp);
     }
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = w->dst;

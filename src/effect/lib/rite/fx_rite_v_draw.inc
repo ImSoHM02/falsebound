@@ -21,16 +21,16 @@ static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x86;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 8; e++) {
         for (r = 0; r < 5; r++) {
             if (w->prog_v[e] > 0 && w->prog_v[e] < 0x4000) {
@@ -114,7 +114,7 @@ static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
                     pts[2] = s->ring_v[e][r + 1][k + 1];
                     pts[3] = s->ring_v[e][r + 1][k];
                     fn_800A2598(pts, host->view, &q.hdr, &depth);
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
                 }
             }
         }

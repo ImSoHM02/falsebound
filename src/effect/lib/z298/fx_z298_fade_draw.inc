@@ -21,16 +21,16 @@ static void fx_z298_fade_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
-    fn_8009FAD4(&p2.hdr, 1);
+    prim_set_mtx(&p2.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9B;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_8009FA6C(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
     fn_800A2768(&zero, ctl->view, &p2.pos, depth);
     if (w->fade != 0) {
         hw = 320.0f;
@@ -68,6 +68,6 @@ static void fx_z298_fade_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
         q.v[1].pos = c[1];
         q.v[2].pos = c[2];
         q.v[3].pos = c[3];
-        fn_800A0BE4(&q.hdr, ot, 0);
+        gfx_submit(&q.hdr, ot, 0);
     }
 }

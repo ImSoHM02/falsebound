@@ -11,10 +11,10 @@ static void fx_kuri_fade_update(FxSlfCtl* ctl, s32 cmd, FxFadeWork* w)
     ot = fn_800A1998();
     sc.src = ctl->src;
     fx_kuri_fade_place(ctl, w, &sc);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     fx_kuri_fade_draw((FxWaveHost230*)ctl, w, &sc);
     if (w->w18 == 0) {
-        fn_800A0848(3, ot, 0);
+        gfx_queue_tex_capture(3, ot, 0);
     }
     if (w->w1c == 1) {
         w->w30 += w->rate;

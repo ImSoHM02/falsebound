@@ -867,7 +867,7 @@ void fn_800CD904(void)
 
     if (s->alpha[0] < 0x80) {
         u8 a = 0x80 - s->alpha[0];
-        fn_800CD5C8(fn_8009F234(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
+        fn_800CD5C8(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
     }
     if (lbl_801D1084 != 0 && (s->movie_fullscreen || s->movie_playing)) {
         int t = fn_800CB738();
@@ -916,7 +916,7 @@ void fn_800CD904(void)
         }
         a = s->alpha[0xF];
         if (a != 0) {
-            fn_800CD5C8(fn_8009F234(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
+            fn_800CD5C8(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
         }
         if (s->movie_fullscreen) {
             return;
@@ -934,29 +934,29 @@ void fn_800CD904(void)
         u8 a = s->alpha[2];
 
         if (a != 0) {
-            fn_800CD2D4(1, fn_8009F234(1), a | 0x80808000, 94.0f, 45.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(1, game_blend_get(1), a | 0x80808000, 94.0f, 45.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
         u8 a = s->alpha[3];
 
         if (a != 0) {
-            fn_800CD2D4(2, fn_8009F234(0), a | 0x80808000, 45.0f, 13.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-            fn_800CCF1C(3, 4, fn_8009F234(1), fn_8009F10C(0, 1, 1), a | 0x80808000, 88.0f, 171.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.0f, s->scroll_b);
+            fn_800CD2D4(2, game_blend_get(0), a | 0x80808000, 45.0f, 13.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CCF1C(3, 4, game_blend_get(1), game_tev_get_stage(0, 1, 1), a | 0x80808000, 88.0f, 171.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, 0.0f, s->scroll_b);
         }
     }
     {
         u8 a = s->alpha[4];
 
         if (a != 0) {
-            fn_800CD2D4(5, fn_8009F234(0), a | 0x80808000, 204.0f, 97.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(5, game_blend_get(0), a | 0x80808000, 204.0f, 97.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
         u8 a = s->alpha[6];
 
         if (a != 0) {
-            fn_800CD2D4(9, fn_8009F234(0), a | 0x80808000, 381.0f, 193.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(9, game_blend_get(0), a | 0x80808000, 381.0f, 193.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
@@ -971,37 +971,37 @@ void fn_800CD904(void)
             GameTevIn tev = { 0, 8, 15, 15, 0, 0, 7, 7, 7, 0 };
             f32 dx = 320.0f * k;
 
-            fn_800CCF1C(7, 0x10, fn_8009F234(0), tev, a | 0x80808000, 373.0f + dx, 186.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
-            fn_800CCF1C(6, 0x10, fn_8009F234(0), tev, a | 0x80808000, 221.0f - w * 0.5f, 241.0f - h * 0.5f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
+            fn_800CCF1C(7, 0x10, game_blend_get(0), tev, a | 0x80808000, 373.0f + dx, 186.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
+            fn_800CCF1C(6, 0x10, game_blend_get(0), tev, a | 0x80808000, 221.0f - w * 0.5f, 241.0f - h * 0.5f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
         }
     }
     {
         u8 a = s->alpha[6];
 
         if (a != 0) {
-            fn_800CD2D4(8, fn_8009F234(0), a | 0x80808000, 86.0f, 255.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(8, game_blend_get(0), a | 0x80808000, 86.0f, 255.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
         u8 a = s->alpha[7];
 
         if (a != 0) {
-            fn_800CD2D4(10, fn_8009F234(1), a | 0x80808000, 0.0f, 176.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(10, game_blend_get(1), a | 0x80808000, 0.0f, 176.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
         u8 a = s->alpha[8];
 
         if (a != 0) {
-            fn_800CD2D4(12, fn_8009F234(0), a | 0x80808000, 136.0f, 425.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
-            fn_800CD2D4(0x11, fn_8009F234(0), a | 0x80808000, 540.0f, 285.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(12, game_blend_get(0), a | 0x80808000, 136.0f, 425.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(0x11, game_blend_get(0), a | 0x80808000, 540.0f, 285.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
         u8 a = s->alpha[9];
 
         if (a != 0) {
-            fn_800CD2D4(11, fn_8009F234(0), a | 0x80808000, 220.0f, 360.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(11, game_blend_get(0), a | 0x80808000, 220.0f, 360.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     if (s->alpha[0xA] != 0) {
@@ -1023,7 +1023,7 @@ void fn_800CD904(void)
                 if (s->sel[0] == i) {
                     c2 = 0x80606000;
                 }
-                fn_800CD2D4(0xB, fn_8009F234(0), a | 0x80808000, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+                fn_800CD2D4(0xB, game_blend_get(0), a | 0x80808000, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
                 fn_800CD8A0(i + 0x16, c2 | a, x, y);
             }
         }
@@ -1057,7 +1057,7 @@ void fn_800CD904(void)
                 f32 px = pts[j][0];
                 f32 py = pts[j][1];
 
-                fn_800CD2D4(j + 0xD, fn_8009F234(0), col, px, py, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+                fn_800CD2D4(j + 0xD, game_blend_get(0), col, px, py, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
             }
             for (j = 0; j < n; j++) {
                 f32 px = pts[j][2];
@@ -1067,10 +1067,10 @@ void fn_800CD904(void)
                 if (s->sel[2] == j) {
                     c2 = 0x80606000;
                 }
-                fn_800CD2D4(0xB, fn_8009F234(0), col, px - 100.0f, py - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+                fn_800CD2D4(0xB, game_blend_get(0), col, px - 100.0f, py - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
                 fn_800CD8A0(j + 0x22, c2 | a, px, py);
             }
-            fn_800CD2D4(0xB, fn_8009F234(0), col, 220.0f, 28.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(0xB, game_blend_get(0), col, 220.0f, 28.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
             fn_800CD8A0(msg, a | 0x60602000, 320.0f, 48.0f);
         }
     }
@@ -1090,7 +1090,7 @@ void fn_800CD904(void)
                 if (s->sel[1] == i) {
                     c2 = 0x80606000;
                 }
-                fn_800CD2D4(0xB, fn_8009F234(0), a | 0x80808000, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+                fn_800CD2D4(0xB, game_blend_get(0), a | 0x80808000, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
                 fn_800CD8A0(i + 0x19, c2 | a, x, y);
             }
         }
@@ -1112,10 +1112,10 @@ void fn_800CD904(void)
                 if (s->sel[3] == i) {
                     c2 = 0x80606000;
                 }
-                fn_800CD2D4(0xB, fn_8009F234(0), col, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+                fn_800CD2D4(0xB, game_blend_get(0), col, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
                 fn_800CD8A0(i + 0x1D, c2 | a, x, y);
             }
-            fn_800CD2D4(0xB, fn_8009F234(0), col, 220.0f, 28.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(0xB, game_blend_get(0), col, 220.0f, 28.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
             fn_800CD8A0(0x1C, a | 0x60602000, 320.0f, 48.0f);
         }
     }
@@ -1123,14 +1123,14 @@ void fn_800CD904(void)
         u8 a = s->alpha[0xF];
 
         if (a != 0) {
-            fn_800CD5C8(fn_8009F234(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
+            fn_800CD5C8(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
         }
     }
     {
         u8 a = s->alpha[0x10];
 
         if (a != 0) {
-            fn_800CD5C8(fn_8009F234(1), a | 0x80808000, 0.0f, 0.0f, 640.0f, 480.0f);
+            fn_800CD5C8(game_blend_get(1), a | 0x80808000, 0.0f, 0.0f, 640.0f, 480.0f);
         }
     }
     if (s->state == 7 || s->state == 10 || s->state == 12) {
@@ -1191,8 +1191,8 @@ int fn_800CD5C8(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
     r.unkC = 0x99B;
     r.unk8 = 0;
     r.unk4 = 0;
-    fn_8009F9EC((GfxPrim*) &r, &b);
-    fn_8009FAD4((GfxPrim*) &r, 2);
+    prim_set_blend((GfxPrim*) &r, &b);
+    prim_set_mtx((GfxPrim*) &r, 2);
     r.color.r = color >> 24;
     r.color.g = color >> 16;
     r.color.b = color >> 8;
@@ -1203,7 +1203,7 @@ int fn_800CD5C8(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
     r.x1 = x + w;
     r.y1 = y + h;
     r.z1 = 633.0f;
-    fn_800A0C3C((GfxPrim*) &r);
+    gfx_draw_prim((GfxPrim*) &r);
     return 1;
 }
 
@@ -1247,9 +1247,9 @@ int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 
     q.unk4 = 0;
     b = blend;
     q.flags |= 0x40000;
-    fn_8009F9EC((GfxPrim*) &q, &b);
-    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_blend((GfxPrim*) &q, &b);
+    prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
+    prim_set_mtx((GfxPrim*) &q, 2);
     q.tex0.color.r = color >> 24;
     q.tex0.color.g = color >> 16;
     q.tex0.color.b = color >> 8;
@@ -1264,7 +1264,7 @@ int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 
     q.x1 = x + w;
     q.y1 = y + h;
     q.z1 = 633.0f;
-    fn_800A0C3C((GfxPrim*) &q);
+    gfx_draw_prim((GfxPrim*) &q);
     return 1;
 }
 
@@ -1310,10 +1310,10 @@ void fn_800CCF1C(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f
     q.unk4 = 0;
     b = blend;
     q.flags |= 0x40000;
-    fn_8009F9EC((GfxPrim*) &q, &b);
-    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
-    fn_8009F774((GfxPrim*) &q, 1);
-    fn_8009FAD4((GfxPrim*) &q, 2);
+    prim_set_blend((GfxPrim*) &q, &b);
+    prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
+    prim_set_layers((GfxPrim*) &q, 1);
+    prim_set_mtx((GfxPrim*) &q, 2);
     q.tex0.color.r = color >> 24;
     q.tex0.color.g = color >> 16;
     q.tex0.color.b = color >> 8;
@@ -1342,5 +1342,5 @@ void fn_800CCF1C(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f
     q.layer.uv0.v -= oy;
     q.layer.uv1.u -= ox;
     q.layer.uv1.v -= oy;
-    fn_800A0C3C((GfxPrim*) &q);
+    gfx_draw_prim((GfxPrim*) &q);
 }

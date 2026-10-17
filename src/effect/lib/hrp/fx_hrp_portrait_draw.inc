@@ -104,12 +104,12 @@ static void fx_hrp_portrait_draw(void)
             cam_pop();
         }
     }
-    fn_8009F260((GameTexBuf*)fn_8009786C(3), 0, 1);
+    efb_tex_capture((GameTexBuf*)fn_8009786C(3), 0, 1);
     fn_800A0480(1);
     fn_800A0300(1);
-    fn_8009FEF0(3);
-    fn_8009FE20();
-    fn_8009FEF0(-1);
+    gfx_set_z_mode(3);
+    gfx_fill_backdrop();
+    gfx_set_z_mode(-1);
     fn_800A0300(-1);
     fn_800A0480(-1);
 }

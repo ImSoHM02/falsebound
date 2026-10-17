@@ -46,7 +46,7 @@ static void fx_mz_update(FxWaveCtl* ctl, s32 unused, FxMzWork* w)
         fx_swarm128f_draw_r4((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128fdrawr4*)w, (struct FxSwarm128fScratch_fxswarm128fdrawr4*)&sc);
         fx_mz_draw(ctl, w, &sc);
     }
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {
         l = w->light;
         if (w->stage >= 5) {

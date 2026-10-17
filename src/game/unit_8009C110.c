@@ -91,7 +91,7 @@ typedef struct GfxQuad4Prim {
         GfxUV uv;
         Vec pos;
     } v[4];
-    GfxPrimTex tex; /* blend and texture of the layer (fn_8009FA6C, fn_8009F43C) */
+    GfxPrimTex tex; /* blend and texture of the layer (prim_set_blend_mode, fn_8009F43C) */
     u32 pad;
 } GfxQuad4Prim; /* size 0x70, the tag of the prim */
 
@@ -812,8 +812,8 @@ void fn_8009DD88(int disc)
         q.hdr.next = NULL;
 #endif
         q.hdr.flags |= 0x40000;
-        fn_8009FA6C(&q.hdr, 0);
-        fn_8009FAD4(&q.hdr, 2);
+        prim_set_blend_mode(&q.hdr, 0);
+        prim_set_mtx(&q.hdr, 2);
         {
             GXColor dim = { 0, 0, 0, 0x40 };
 
@@ -825,7 +825,7 @@ void fn_8009DD88(int disc)
         q.p1.x = x;
         q.p1.y = y;
         q.p1.z = 633.0f;
-        fn_800A0C3C(&q.hdr);
+        gfx_draw_prim(&q.hdr);
         fn_80091250(n, buf, &w, &h, sx, sy, spacing);
         if (w > 576.0f) {
             f32 scale = 576.0f / w;
@@ -871,8 +871,8 @@ void fn_8009DB5C(void)
     q.hdr.next = NULL;
 #endif
     q.hdr.flags |= 0x40000;
-    fn_8009FA6C(&q.hdr, 0);
-    fn_8009FAD4(&q.hdr, 2);
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_mtx(&q.hdr, 2);
     {
         GXColor dim = { 0, 0, 0, 0x40 };
 
@@ -884,7 +884,7 @@ void fn_8009DB5C(void)
     q.p1.x = 320.0f;
     q.p1.y = 240.0f;
     q.p1.z = 633.0f;
-    fn_800A0C3C(&q.hdr);
+    gfx_draw_prim(&q.hdr);
     fn_800ACB0C(1, (f32)x, 224.0f, (f32)w, 32.0f, 0x80);
     fn_800AC5FC(0, -1, -1, 0xF800);
     fn_80091848(0x80, n, buf, (f32)(x + 8), 228.0f, -1.0f, -1.0f, 0.0f);
@@ -1434,7 +1434,7 @@ void fn_8009C72C(void)
 #else
                         p.hdr.next = NULL;
 #endif
-                        fn_8009FA6C(&p.hdr, 0);
+                        prim_set_blend_mode(&p.hdr, 0);
                         fn_8009F43C(&p.hdr, 3, 0, 0, 0, 1, 1);
                         p.color = tc;
                         p.v[0].uv = uv0;
@@ -1453,7 +1453,7 @@ void fn_8009C72C(void)
                         p.v[3].pos.x = -320.0f;
                         p.v[3].pos.y = -240.0f;
                         p.v[3].pos.z = 0.0f;
-                        fn_800A0BE4(&p.hdr, fn_800A1998(), 0);
+                        gfx_submit(&p.hdr, fn_800A1998(), 0);
                     }
                     if (a > 0) {
                         fn_800CBBD8(1);
@@ -1490,7 +1490,7 @@ void fn_8009C72C(void)
                     p.hdr.next = NULL;
 #endif
                     p.hdr.flags |= 0x20000;
-                    fn_8009F69C(&p.hdr, 0);
+                    prim_set_main_tex(&p.hdr, 0);
                     p.color = tc;
                     p.v[0].uv = uv0;
                     p.v[1].uv = uv1;
@@ -1504,7 +1504,7 @@ void fn_8009C72C(void)
                             PSMTXMultVec(mtx, (Vec*)&tab[k][1], &p.v[1].pos);
                             PSMTXMultVec(mtx, (Vec*)&tab[k][2], &p.v[2].pos);
                             PSMTXMultVec(mtx, (Vec*)&tab[k][3], &p.v[3].pos);
-                            fn_800A0BE4(&p.hdr, ot, -1);
+                            gfx_submit(&p.hdr, ot, -1);
                         }
                         angle += 0x4000;
                     }
@@ -1562,9 +1562,9 @@ void fn_8009C598(void)
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
                     GXColor color = overlay_color_for(&base, level);
 
-                    fn_8009FCE8(0, &color);
+                    gfx_draw_main_tex_fullscreen(0, &color);
                 }
-                fn_8009F6DC(0, 1);
+                tex_slot_main_capture(0, 1);
                 break;
             case 1:
             case 2:
@@ -1576,9 +1576,9 @@ void fn_8009C598(void)
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
                     GXColor color = overlay_color_for(&base, level);
 
-                    fn_8009FCE8(0, &color);
+                    gfx_draw_main_tex_fullscreen(0, &color);
                 }
-                fn_8009F6DC(0, 1);
+                tex_slot_main_capture(0, 1);
                 fn_800ADE38();
                 fn_800B3080();
                 break;

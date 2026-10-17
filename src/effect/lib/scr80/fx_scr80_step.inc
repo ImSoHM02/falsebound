@@ -3,7 +3,7 @@
  * points are moved to the host's (the source only while the effect is open), the transform is aimed along the line
  * and kept in the work area, the parts are placed and drawn on the stack scratch (orbit shell, disc tables, wave pair,
  * helix, the two swarms and the model shells; then the disc, helix, orbit, swarm, sparks, screen copy and the mesh
- * band, all between two fn_800A0848 calls of slot 3), and the point light at the trail head is lit. The light's phase
+ * band, all between two gfx_queue_tex_capture calls of slot 3), and the point light at the trail head is lit. The light's phase
  * becomes 1 from stage 4 and at once 2 while the stage is below 0xFFFF (an original slip: the light only ever fades,
  * from level 0, so it stays dark). Then the progress of every part advances as in fx_scrmesh_step (80 bands instead
  * of 64). (The final test `done == 2` can never be true, as in the b032 family.)
@@ -85,7 +85,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     sc.head.x = w->src.x + w->dir.x * (f32)w->fc / 16384.0f;
     sc.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
     sc.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_orbit64b_place_r2(ctl, (struct FxOrbit64bWork_fxorbit64bplacer2*)w, (struct FxOrbit64bScratch_fxorbit64bplacer2*)&sc);
     fx_disc_tables_place(ctl, (struct FxDiscTabWork*)w, (struct FxDiscTabScratch*)&sc);
     fx_wave_pair(ctl, (struct FxWavePairWork*)w, (struct FxWavePairScratch*)&sc);
@@ -101,7 +101,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     fx_sparks128_draw((FxWaveHost230*)ctl, (struct FxSparks128Work*)w, (struct FxSparks128Scratch*)&sc);
     fx_fnscreen_draw_r2(ctl, (struct FxFnScreenDrawWork_fxfnscreendrawr2*)w, (struct FxFnScreenScratch_fxfnscreendrawr2*)&sc);
     fx_mb_draw_r2(ctl, (struct FxMbWork_fxmbdrawr2*)w, (struct FxMbScratch_fxmbdrawr2*)&sc);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;

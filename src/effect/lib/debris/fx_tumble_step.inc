@@ -70,21 +70,21 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->flags & 1) {
-            fn_8009F7DC(&q.hdr, (GameTexBuf*)fn_8008FC84(4, 0, 1), 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, (GameTexBuf*)fn_8008FC84(4, 0, 1), 0, 0, 0, 1, 1);
             q.v[0].uv = uv0;
             q.v[1].uv = uv1;
             q.v[2].uv = uv2;
             q.v[3].uv = uv3;
-            fn_8009FA6C(&q.hdr, 0);
+            prim_set_blend_mode(&q.hdr, 0);
         } else {
-            fn_8009F7DC(&q.hdr, (GameTexBuf*)fn_8008FC84(4, 0, 2), 0, 2, 2, 1, 1);
+            prim_set_tex(&q.hdr, (GameTexBuf*)fn_8008FC84(4, 0, 2), 0, 2, 2, 1, 1);
             q.v[0].uv = ub0;
             q.v[1].uv = ub1;
             q.v[2].uv = ub2;
             q.v[3].uv = ub3;
-            fn_8009FA6C(&q.hdr, 1);
+            prim_set_blend_mode(&q.hdr, 1);
         }
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         if (d->flags & 8) {
             q.hdr.flags |= 0x40000;
         }
@@ -138,9 +138,9 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
         }
         }
         if (d->flags & 0x80) {
-            fn_800A0BE4(&q.hdr, ot, 1);
+            gfx_submit(&q.hdr, ot, 1);
         } else {
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;

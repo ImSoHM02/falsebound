@@ -57,7 +57,7 @@ typedef struct FxRktSpark {
     /* 0x01 */ u8 delay;
     /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x01: bounces off the ground, 0x02: falls through it */
-    /* 0x04 */ u8 width; /* line width (fn_800A0298) */
+    /* 0x04 */ u8 width; /* line width (gfx_queue_line_width) */
     /* 0x05 */ u8 grav;  /* vel.y -= grav / 100 per frame */
     /* 0x06 */ u8 pad06[2];
     /* 0x08 */ Vec pos;

@@ -36,9 +36,9 @@
 #include <game/gxstate.h>
 
 /*
- * Flat coloured rectangle record of the 2D layer (fn_800A0C3C with the
+ * Flat coloured rectangle record of the 2D layer (gfx_draw_prim with the
  * variant flags 7; a DrawQuad is the textured variant). Built on the stack
- * by fn_80090BC4 and passed to fn_8009FA6C / fn_8009FAD4 / fn_800A0C3C. The
+ * by fn_80090BC4 and passed to prim_set_blend_mode / prim_set_mtx / gfx_draw_prim. The
  * first word is the same bit field as DrawQuad.
  */
 typedef struct DrawRect {
@@ -107,7 +107,7 @@ int fn_800911B8(int max, u16* out, int index);
 /* 0x80091250: measures count glyphs. sx / sy are the glyph size scale (negative: natural size, 24 px high); spacing is subtracted from every advance. Returns 0 if nothing to measure, else 1 and the extent in *w / *h. */
 int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing);
 
-/* 0x800913E0: draws count glyph codes at (x, y) (screen pixels, origin top-left); layer is passed on to fn_8009FA6C. Returns 0 if color, count or codes is empty, else 1. */
+/* 0x800913E0: draws count glyph codes at (x, y) (screen pixels, origin top-left); layer is passed on to prim_set_blend_mode. Returns 0 if color, count or codes is empty, else 1. */
 int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
 
 int fn_80091810(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing); /* fn_800913E0 on layer 0 */

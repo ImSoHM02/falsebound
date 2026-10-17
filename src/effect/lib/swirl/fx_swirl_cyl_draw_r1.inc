@@ -59,15 +59,15 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
     qa.q.hdr.tex_layers = 0;
     qa.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     qa.q.hdr.next = NULL;
-    fn_8009FAD4(&qa.q.hdr, 1);
+    prim_set_mtx(&qa.q.hdr, 1);
     qb.q.hdr.flags = 0x886;
     qb.q.hdr.count_m1 = 3;
     qb.q.hdr.tag = 0x78;
     qb.q.hdr.tex_layers = 0;
     qb.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     qb.q.hdr.next = NULL;
-    fn_8009FAD4(&qb.q.hdr, 1);
-    fn_8009F914(&qa.q.hdr, w->tex0, 0);
+    prim_set_mtx(&qb.q.hdr, 1);
+    prim_set_tex_keep_mode(&qa.q.hdr, w->tex0, 0);
     qa.q.v[0].uv.u = 0.0f;
     qa.q.v[0].uv.v = 0.0f;
     qa.q.v[1].uv.u = 1.0f;
@@ -76,10 +76,10 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
     qa.q.v[2].uv.v = 1.0f;
     qa.q.v[3].uv.u = 0.0f;
     qa.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&qa.q.hdr, 1);
+    prim_set_blend_mode(&qa.q.hdr, 1);
     fx_quad_texture(&qb.q, w->tex0, 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fn_8009FB34(&qa.q.hdr, 0x40000);
-    fn_8009FB34(&qb.q.hdr, 0x40000);
+    prim_set_flag_bits(&qa.q.hdr, 0x40000);
+    prim_set_flag_bits(&qb.q.hdr, 0x40000);
     if (w->phase > 0) {
         for (j = 0; j < 16; j++) {
             c = j * w->dv - tsv;
@@ -200,7 +200,7 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
                 pts[2] = s->cylA[j + 1][k + 1];
                 pts[3] = s->cylA[j + 1][k];
                 fn_800A2598(pts, host->view, &qa.q.hdr, depth);
-                fn_800A0BE4(&qa.q.hdr, ot, (u32)(4.0f * (depth[0] - w->zoff)));
+                gfx_submit(&qa.q.hdr, ot, (u32)(4.0f * (depth[0] - w->zoff)));
                 pts[0] = s->cylB[j][k];
                 pts[1] = s->cylB[j][k + 1];
                 pts[2] = s->cylB[j + 1][k + 1];
@@ -215,7 +215,7 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
                 if (w->zmax < depth[0]) {
                     w->zmax = depth[0];
                 }
-                fn_800A0BE4(&qb.q.hdr, ot, (u32)(4.0f * (depth[0] - w->zoff)));
+                gfx_submit(&qb.q.hdr, ot, (u32)(4.0f * (depth[0] - w->zoff)));
             }
         }
     }

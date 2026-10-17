@@ -86,10 +86,10 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
-        fn_8009FA6C(&q.hdr, 1);
-        fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 1, 1);
+        prim_set_blend_mode(&q.hdr, 1);
+        prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
         switch ((f->life_max - f->life) & 3) {
         case 0:
             q.v[0].uv = a0;
@@ -166,7 +166,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
                 break;
             }
             }
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
     return 1;

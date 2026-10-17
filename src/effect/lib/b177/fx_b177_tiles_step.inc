@@ -62,17 +62,17 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
         q.hdr.next = NULL;
         if (e->flags & 1) {
             tex = (GameTexBuf*)fn_8008FC84(4, 0, 0);
-            fn_8009FA6C(&q.hdr, 1);
+            prim_set_blend_mode(&q.hdr, 1);
         } else {
             tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
-            fn_8009FA6C(&q.hdr, 0);
+            prim_set_blend_mode(&q.hdr, 0);
         }
-        fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 1, 1);
+        prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
         q.v[0].uv = uv0;
         q.v[1].uv = uv1;
         q.v[2].uv = uv2;
         q.v[3].uv = uv3;
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         if (e->flags & 2) {
             q.hdr.flags |= 0x40000;
         }
@@ -99,9 +99,9 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
         c[0].z = 0.0f;
         if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
             if (e->flags & 0x80) {
-                fn_800A0BE4(&q.hdr, ot, 1);
+                gfx_submit(&q.hdr, ot, 1);
             } else {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

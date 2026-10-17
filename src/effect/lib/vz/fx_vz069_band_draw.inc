@@ -33,16 +33,16 @@ static void fx_vz069_band_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratch
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     qs.q.hdr.flags = 0x886;
     qs.q.hdr.count_m1 = 3;
     qs.q.hdr.tag = 0x78;
     qs.q.hdr.tex_layers = 0;
     qs.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     qs.q.hdr.next = NULL;
-    fn_8009FAD4(&qs.q.hdr, 1);
+    prim_set_mtx(&qs.q.hdr, 1);
     blend = w->blend;
-    fn_8009F914(&q.q.hdr, w->tex[0], 0);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex[0], 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -52,11 +52,11 @@ static void fx_vz069_band_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratch
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
     if (blend != -1) {
-        fn_8009FA6C(&q.q.hdr, blend);
+        prim_set_blend_mode(&q.q.hdr, blend);
     }
     fx_quad_texture(&qs.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fn_8009FB34(&q.q.hdr, 0x40000);
-    fn_8009FB34(&qs.q.hdr, 0x40000);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
+    prim_set_flag_bits(&qs.q.hdr, 0x40000);
     tsa = w->sa * w->frame;
     tsb = w->sb * w->frame;
     for (i = 0; i < 16; i++) {
@@ -92,7 +92,7 @@ static void fx_vz069_band_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratch
             pts[2] = s->band[i][j + 1][1];
             pts[3] = s->band[i][j][1];
             fn_800A2598(pts, view3d->view, &q.q.hdr, depth);
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             a0 = FX_DIV(s->band_alpha[i][0] * 0x70, w->band_c2[3]);
             a1 = FX_DIV(s->band_alpha[i][1] * 0x70, w->band_c2[3]);
             qs.q.v[0].color.r = 0x80;
@@ -121,7 +121,7 @@ static void fx_vz069_band_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratch
             qs.q.v[1].pos = q.q.v[1].pos;
             qs.q.v[2].pos = q.q.v[2].pos;
             qs.q.v[3].pos = q.q.v[3].pos;
-            fn_800A0BE4(&qs.q.hdr, ot, (u32)(4.0f * (2.0f + depth[0])));
+            gfx_submit(&qs.q.hdr, ot, (u32)(4.0f * (2.0f + depth[0])));
         }
     }
 }

@@ -49,8 +49,8 @@ static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x999B;
         q.hdr.next = NULL;
-        fn_8009FA6C(&q.hdr, f->blend);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, f->blend);
+        prim_set_mtx(&q.hdr, 1);
         s = s / 5.0f;
         q.color = f->color;
         c[0].x = 0.0f;
@@ -79,9 +79,9 @@ static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count)
                 }
             }
             if (f->flags & 0x80) {
-                fn_800A0BE4(&q.hdr, ot, 0);
+                gfx_submit(&q.hdr, ot, 0);
             } else {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
