@@ -6,17 +6,19 @@
  * z088's path funnel (the first part of its work area, +0x30C of the controller, 0x254 bytes; src/effect/lib/funnel/
  * fx_fnp_init_z088.inc): the z068 family's funnel (FxFnPInitWork in fx_fnp_init_p1.inc) with another head: the frame and
  * stage counters sit at +0x44, the second mask's attachment points at +0x54, three of the first target's attachment
- * points at +0xEC, and everything from the band settings on is 0x2C further on. Only the fields the start writes are
- * named so far (the update, fn_24_21A8, has no C yet).
+ * points at +0xEC, and everything from the band settings on is 0x2C further on. Fields named from the start and the
+ * update (fx_fnp_update_z088).
  */
 #ifndef EFFECT_LIB_FXFNP88_H
 #define EFFECT_LIB_FXFNP88_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
 typedef struct FxFnPWork_z088 {
     /* 0x000 */ GameTexBuf* tex[3];
-    /* 0x00C */ u8 padC[0x44 - 0xC];
+    /* 0x00C */ u8 padC[0x14 - 0xC];
+    /* 0x014 */ Mtx view;
     /* 0x044 */ s32 frame;
     /* 0x048 */ s32 stage;
     /* 0x04C */ s32 k4c;
@@ -29,7 +31,7 @@ typedef struct FxFnPWork_z088 {
     /* 0x0B4 */ s32 moving;
     /* 0x0B8 */ s32 seg;
     /* 0x0BC */ s32 rate;
-    /* 0x0C0 */ u8 padC0[0xCC - 0xC0];
+    /* 0x0C0 */ Vec a;            /* source of the funnel this pass (one of att[]) */
     /* 0x0CC */ Vec dir;
     /* 0x0D8 */ Vec src;
     /* 0x0E4 */ s32 ke4;
@@ -91,5 +93,29 @@ typedef struct FxFnPWork_z088 {
     /* 0x247 */ u8 pad247;
     /* 0x248 */ Vec light_pos;
 } FxFnPWork_z088; /* size 0x254 */
+
+/* Callees of the update (fx_fnp_update_z088), defined later in z088.c. */
+struct FxFnRingsWork_fxfunnelrings2r3;
+struct FxFnLineWork_fxfunnelliner3;
+struct FxFnWork_fxfunnelmeshr2;
+struct FxShells2Work_fxshells2placer3;
+struct FxShells2Scratch_fxshells2placer3;
+struct FxFnLatticeWork_fxfunnellatticer4;
+struct FxFnFlWork_fxfnflringsdrawn1;
+struct FxFnFlRingsScratch_fxfnflringsdrawn1;
+struct FxFnLineDrawWork_fxfnlinedrawn5;
+struct FxFnBandDrawWork_fxfnbanddrawn4;
+struct FxFnHelixDrawWork_fxfnhelixdrawn3;
+struct FxLat5DrawWork_fxlattice5drawr4;
+static void fx_funnel_rings2_r3(void* unused, struct FxFnRingsWork_fxfunnelrings2r3* w, struct FxFnRingsScratch* s);
+static void fx_funnel_line_r3(void* unused, struct FxFnLineWork_fxfunnelliner3* w, struct FxFnLineScratch* s);
+static void fx_funnel_mesh_r2(void* unused, struct FxFnWork_fxfunnelmeshr2* w, struct FxFnScratch* s);
+static void fx_shells2_place_r3(void* unused, struct FxShells2Work_fxshells2placer3* w, struct FxShells2Scratch_fxshells2placer3* s);
+static void fx_funnel_lattice_r4(void* unused, struct FxFnLatticeWork_fxfunnellatticer4* w, struct FxFnLatticeScratch* s);
+static void fx_fnfl_rings_draw_n1(void* unused, struct FxFnFlWork_fxfnflringsdrawn1* w, struct FxFnFlRingsScratch_fxfnflringsdrawn1* s);
+static void fx_fnline_draw_n5(FxWaveHost230* host, struct FxFnLineDrawWork_fxfnlinedrawn5* w, struct FxFnLineScratch* s);
+static void fx_fnband_draw_n4(void* unused, struct FxFnBandDrawWork_fxfnbanddrawn4* w, struct FxFnScratch* s);
+static void fx_fnhelix_draw_n3(FxWaveHost230* host, struct FxFnHelixDrawWork_fxfnhelixdrawn3* w, struct FxFnHelixScratch* s);
+static void fx_lattice5_draw_r4(FxWaveHost230* host, struct FxLat5DrawWork_fxlattice5drawr4* w, struct FxFnLatticeScratch* s);
 
 #endif /* EFFECT_LIB_FXFNP88_H */

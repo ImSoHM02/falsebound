@@ -1,0 +1,249 @@
+/*
+ * One frame of z088's path funnel (fn_24_21A8; Blue-Eyes Ultimate Dragon's special attack): fx_fnp_update_z164 on the
+ * z088 layout, but the funnel transform and its ten place/draw calls run once for each of three source points
+ * (w->att[], the first target's attachment points, copied into w->a while the stage is below 0x10000; w->ke4 is the
+ * pass counter, w->ke8 = 3 the count): three funnels from the three heads to the walker point w->b.
+ */
+typedef struct FxFnPScratch_z088 {
+    /* 0x000 */ Vec dir;
+    /* 0x00C */ f32 unit;
+#ifndef TARGET_PC
+    /* 0x010 */ u8 pad10[0x14C0 - 0x10]; /* the original frame (0x118..0x15D8, then the int-to-float temporaries) */
+#else
+    /* 0x010 */ u8 pad10[0x2088 - 0x10]; /* PC: as large as FxFnScratch, the largest callee view type */
+#endif
+} FxFnPScratch_z088;
+
+static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
+{
+    static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
+    FxFnPScratch_z088 sc;
+    Mtx m4;
+    Mtx m3;
+    Mtx m1;
+    Mtx m2;
+    Vec dl;
+    HSD_LightPointDesc desc;
+    Vec pb;
+    Vec pa;
+    Vec d;
+    Vec rot;
+    GXColor col;
+    f32 len;
+    f32 f1;
+    s32 seg;
+    s32 t;
+    FxWaveCtl* wc;
+    FxFnPScratch_z088* sp;
+
+    sp = &sc;
+    wc = (FxWaveCtl*)ctl;
+    t = w->t;
+    seg = w->seg;
+    w->a = ctl->src;
+    if (t < 0) {
+        t = 0;
+    } else if (t > 0x4000) {
+        t = 0x4000;
+    }
+    if (ctl->nb <= 1) {
+        w->b = w->path[0];
+        w->cnt = 1;
+    } else {
+        PSVECSubtract(&w->path[seg + 1], &w->path[seg], &dl);
+        w->b.x = (dl.x * (f32)t) / 16384.0f;
+        w->b.y = (dl.y * (f32)t) / 16384.0f;
+        w->b.z = (dl.z * (f32)t) / 16384.0f;
+        PSVECAdd(&w->path[seg], &w->b, &w->b);
+        if (w->moving != 0) {
+            w->t += w->rate;
+        }
+        if (w->t >= 0x4000) {
+            if (w->seg < ctl->nb - 2) {
+                w->t -= 0x4000;
+                w->seg++;
+            } else {
+                w->t = 0x4000;
+            }
+        }
+        if (w->moving == 0) {
+            w->cnt = 1;
+        } else {
+            w->cnt2 += w->rate;
+            if (w->cnt2 >= 0x4000) {
+                if (w->cnt < ctl->nb) {
+                    w->cnt2 -= 0x4000;
+                    w->cnt++;
+                } else {
+                    w->cnt2 = 0x4000;
+                }
+            }
+        }
+    }
+    for (w->ke4 = 0; w->ke4 < w->ke8; w->ke4++) {
+        if (w->stage < 0x10000) {
+            w->a = w->att[w->ke4];
+        }
+        PSVECSubtract(&w->b, &w->a, &sp->dir);
+        sp->unit = PSVECMag(&sp->dir);
+        wc->pos = w->a;
+        pa = w->a;
+        pb = w->b;
+        PSVECSubtract(&pb, &pa, &d);
+        len = fx_sqrtf(d.x * d.x + d.z * d.z);
+        wc->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
+        wc->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+        wc->rz = 0;
+        wc->scale.x = 1.0f;
+        wc->scale.y = 1.0f;
+        wc->scale.z = 1.0f;
+        if (wc->flags & 1) {
+            PSMTXCopy(wc->base, m1);
+            if (wc->flags & 2) {
+                fn_800A2A30(m1, &wc->scale);
+            }
+            fn_800A2894(m1, &wc->pos);
+            PSMTXConcat(wc->view, m1, wc->full);
+            if (wc->flags & 4) {
+                MTXRotRad(m2, 'z', 3.1415927f * (f32)wc->rz / 32768.0f);
+                PSMTXConcat(wc->full, m2, wc->full);
+            }
+        } else {
+            PSMTXCopy(wc->view, m3);
+            rot.x = 3.1415927f * (f32)wc->rx / 32768.0f;
+            rot.y = 3.1415927f * (f32)wc->ry / 32768.0f;
+            rot.z = 3.1415927f * (f32)wc->rz / 32768.0f;
+            fn_800A27F8(m4, &wc->scale, &rot, &wc->pos);
+            PSMTXConcat(m3, m4, wc->full);
+        }
+        wc->flags = 0;
+        PSMTXCopy(wc->full, w->view);
+        fx_funnel_rings2_r3(ctl, (struct FxFnRingsWork_fxfunnelrings2r3*)w, (struct FxFnRingsScratch*)sp);
+        fx_funnel_line_r3(ctl, (struct FxFnLineWork_fxfunnelliner3*)w, (struct FxFnLineScratch*)sp);
+        fx_funnel_mesh_r2(ctl, (struct FxFnWork_fxfunnelmeshr2*)w, (struct FxFnScratch*)sp);
+        fx_shells2_place_r3(ctl, (struct FxShells2Work_fxshells2placer3*)w, (struct FxShells2Scratch_fxshells2placer3*)sp);
+        fx_funnel_lattice_r4(ctl, (struct FxFnLatticeWork_fxfunnellatticer4*)w, (struct FxFnLatticeScratch*)sp);
+        fx_fnfl_rings_draw_n1(ctl, (struct FxFnFlWork_fxfnflringsdrawn1*)w, (struct FxFnFlRingsScratch_fxfnflringsdrawn1*)sp);
+        fx_fnline_draw_n5((FxWaveHost230*)ctl, (struct FxFnLineDrawWork_fxfnlinedrawn5*)w, (struct FxFnLineScratch*)sp);
+        fx_fnband_draw_n4(ctl, (struct FxFnBandDrawWork_fxfnbanddrawn4*)w, (struct FxFnScratch*)sp);
+        fx_fnhelix_draw_n3((FxWaveHost230*)ctl, (struct FxFnHelixDrawWork_fxfnhelixdrawn3*)w, (struct FxFnHelixScratch*)sp);
+        fx_lattice5_draw_r4((FxWaveHost230*)ctl, (struct FxLat5DrawWork_fxlattice5drawr4*)w, (struct FxFnLatticeScratch*)sp);
+    }
+    if (w->stage < 0x10000) {
+        desc = desc_tpl;
+        w->light_pos = ctl->src;
+        if (w->stage < 1) {
+            if (w->n20C < 0x1000) {
+                w->n20C += 0x400;
+                if (w->n20C > 0x1000) {
+                    w->n20C = 0x1000;
+                }
+            }
+        } else if (w->stage < 4) {
+            if (w->n20C < 0x1800) {
+                w->n20C += 0x800;
+                if (w->n20C > 0x1800) {
+                    w->n20C = 0x1800;
+                }
+            }
+        } else if (w->stage < 0xFFFF) {
+            if (w->stage < 5) {
+                w->n20C = 0x2000;
+            } else {
+                w->n20C = 0x4000;
+            }
+        } else if (w->n20C > 0) {
+            w->n20C -= 0x200;
+            if (w->n20C < 0) {
+                w->n20C = 0;
+            }
+        }
+        col.r = (w->lcol[0] * w->n20C) / 16384;
+        col.g = (w->lcol[1] * w->n20C) / 16384;
+        col.b = (w->lcol[2] * w->n20C) / 16384;
+        col.a = 0xFF;
+        fn_800A46E4(w->n210, w->n214, &col, &w->light_pos, &desc);
+        fn_800A3740(w->n210);
+    }
+    if (w->stage >= 4) {
+        w->nE8 += w->nEC;
+        if (w->nE8 >= 0x4000) {
+            w->nE8 = 0x4000;
+            if (w->stage < 5) {
+                w->stage = 5;
+            }
+        }
+    }
+    if (0xFFFE <= w->stage) {
+        w->nF0 += w->nF4;
+        if (w->nF0 >= 0x4000) {
+            w->nF0 = 0x4000;
+        }
+    }
+    if (w->stage >= 0) {
+        w->nF8 += w->n100;
+        if (w->nF8 >= 0x4000) {
+            w->nF8 = 0x4000;
+        }
+    }
+    if (w->stage >= 4) {
+        if (w->stage < 5) {
+            w->nFC = 0x4000;
+        } else {
+            w->nFC = (s32)(16384.0f * w->fE4);
+        }
+    }
+    if (0xFFFF <= w->stage) {
+        w->nF8 -= w->n100;
+        if (w->nF8 < 0) {
+            w->nF8 = 0;
+        }
+        w->nFC = (s32)((f32)w->nFC + (f32)w->n100 * w->fE4);
+        f1 = 32768.0f * w->fE4;
+        if (f1 <= (f32)w->nFC) {
+            w->nFC = (s32)f1;
+        }
+        w->n11C -= w->n120;
+        if (w->n11C < 0) {
+            w->n11C = 0;
+        }
+    }
+    if (w->stage >= 1) {
+        w->n168[0] += w->n170;
+        if (w->n168[0] > 0x4000) {
+            w->n168[0] = 0x4000;
+        }
+    }
+    if (0xFFFD <= w->stage) {
+        w->n174[0] -= w->n17C;
+        if (w->n174[0] < 0) {
+            w->n174[0] = 0;
+        }
+    }
+    if (w->stage >= 5) {
+        w->n168[1] += w->n170;
+        if (w->n168[1] > 0x4000) {
+            w->n168[1] = 0x4000;
+        }
+    }
+    if (0xFFFF <= w->stage) {
+        w->n168[1] += w->n17C;
+        if (0x8000 <= w->n168[1]) {
+            w->n168[1] = 0x8000;
+        }
+        w->n174[1] -= w->n17C;
+        if (w->n174[1] < 0) {
+            w->n174[1] = 0;
+        }
+    }
+    if (w->stage >= 1) {
+        w->n1F4[0] += w->n208;
+        if (w->n1F4[0] > 0x4000) {
+            w->n1F4[0] = 0x4000;
+        }
+    }
+    if (w->stage >= 5 && w->stage <= 0xFFFF) {
+        wc->running = 1;
+    }
+    w->frame++;
+}

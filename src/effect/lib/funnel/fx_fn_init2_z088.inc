@@ -1,7 +1,8 @@
 /*
  * z088's copy of b002's fx_fn_init2_r1 (fn_24_6D0): the start of the funnel's second part, with other settings for the
- * 40 orbs and 128 motes when the effect is started with command 0 (rate 0x280, radius 32, colours 0x28/0x20/0x18, the
- * motes at rate 0x487 and sizes 8/48/8) and b002's otherwise.
+ * 40 orbs and 128 motes in mode 0 (rate 0x280, radius 32, colours 0x28/0x20/0x18, the motes at rate 0x487 and sizes
+ * 8/48/8) and b002's otherwise. The mode is a fourth parameter: _unresolved passes 0 at the start and 1 when it
+ * restarts the part at frame 0x37 (run 32 read the command in r4 instead; fixed in run 37).
  */
 /*
  * Start state of the second part of the funnel effect (b000, b172, b173; the part fx_fn_update2 runs): loads five
@@ -102,7 +103,7 @@ typedef struct FxFnInit2Work_z088 {
     /* 0x15FC */ u8 c15d4[3];
 } FxFnInit2Work_z088;
 
-static s32 fx_fn_init2_z088(void* unused0, s32 cmd, FxFnInit2Work_z088* w)
+static s32 fx_fn_init2_z088(void* unused0, s32 unused1, FxFnInit2Work_z088* w, s32 mode)
 {
     u32 u;
     s32 g;
@@ -216,7 +217,7 @@ static s32 fx_fn_init2_z088(void* unused0, s32 cmd, FxFnInit2Work_z088* w)
     w->c990[3] = 0xD0;
     w->c990[5] = 0xFF;
     w->c990[7] = 0x80;
-    if (cmd == 0) {
+    if (mode == 0) {
         for (u = 0; u < 40; u++) {
             w->prog40[u] = ((s32)(u * -0x4000)) / 40;
         }
