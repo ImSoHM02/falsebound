@@ -1043,3 +1043,13 @@ b027 fn_77_4FC8 fx_s80b_init scr80/fx_s80b_init.inc
 b027 fn_77_53E8 fx_s80b_step scr80/fx_s80b_step.inc
 b027 fn_77_5698 fx_s80b_place scr80/fx_s80b_place.inc
 b027 fn_77_5A64 fx_s80b_draw scr80/fx_s80b_draw.inc
+z269 fn_43_FF0 fx_osb17_init osb17/fx_osb17_init.inc
+z269 fn_43_1734 fx_osb17_update osb17/fx_osb17_update.inc
+z269 fn_43_2AE4 fx_osb17_sphere_place osb17/fx_osb17_sphere_place.inc
+z269 fn_43_2CB4 fx_osb17_sphere_draw osb17/fx_osb17_sphere_draw.inc
+z269 fn_43_3820 fx_osb17_pairs_draw osb17/fx_osb17_pairs_draw.inc
+z151 fn_33_59C fx_surge16_init surge16/fx_surge16_init.inc
+z151 fn_33_E30 fx_surge16_step surge16/fx_surge16_step.inc
+z151 fn_33_1CD8 fx_surge16_sparks_draw surge16/fx_surge16_sparks_draw.inc
+z151 fn_33_24AC fx_surge16_bursts_place surge16/fx_surge16_bursts_place.inc
+z151 fn_33_2A1C fx_surge16_bursts_draw surge16/fx_surge16_bursts_draw.inc
