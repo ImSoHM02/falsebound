@@ -705,7 +705,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MissionScript, sizeof(MissionScript) == 0x4130)
 
 /*
  * Script execution context, at 0x80195F7C while the map scene runs (it
- * overlays the lower part of the hub scene state, fn_8002F1CC returns it).
+ * overlays the lower part of the hub scene state, hub_get_script returns it).
  * fn_8002B758 fetches the opcode of the command at `pc`.
  */
 typedef struct MapScriptCtx {

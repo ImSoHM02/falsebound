@@ -15,7 +15,7 @@
  * card save screen and the ending movie and returns to the title.
  * The scene's state is one 0x2B8 byte block at 0x80195DC8 made of five
  * objects (see the .bss in the source): HubScene, the script context HubScript
- * (also used by the map scene through fn_8002F1CC), two menu panels with a
+ * (also used by the map scene through hub_get_script), two menu panels with a
  * selector, and a 0x14 byte array that this unit never touches.
  */
 #ifndef GAME_UNIT_8002D674_H
@@ -205,21 +205,21 @@ typedef struct HubIcon {
 } HubIcon;               /* size 6 */
 #define HUB_ICON_COUNT 20
 
-extern HubScene lbl_80195DC8;
+extern HubScene g_hub;
 extern HubScript lbl_80195F7C;
 
 /* Prototypes of this unit. */
-void fn_8002D674(void);  /* the intro text with a drop shadow */
-void fn_8002D8F8(void);  /* sound options window */
-void fn_8002E050(void);  /* options window init */
-void fn_8002E1C4(void);  /* pad input of the menu and the options window */
-void fn_8002E738(void);  /* script interpreter, one command */
-void fn_8002F0EC(DvdRequest* req, int ok); /* script file loaded callback */
-HubScript* fn_8002F1CC(void); /* script context accessor (used by the map scene) */
-void fn_8002F1D8(void);  /* scene exit */
-void fn_8002F200(void);  /* scene update */
-void fn_8002F4F4(void);  /* scene HUD pass */
-void fn_8002FDA8(void);  /* scene 3D pass, empty */
-void fn_8002FDAC(s32 arg);  /* scene enter */
+void hub_draw_intro_text(void);  /* the intro text with a drop shadow */
+void hub_draw_options(void);  /* sound options window */
+void hub_init_options(void);  /* options window init */
+void hub_update_menu(void);  /* pad input of the menu and the options window */
+void hub_script_step(void);  /* script interpreter, one command */
+void hub_on_script_loaded(DvdRequest* req, int ok); /* script file loaded callback */
+HubScript* hub_get_script(void); /* script context accessor (used by the map scene) */
+void hub_exit(void);  /* scene exit */
+void hub_update(void);  /* scene update */
+void hub_draw_hud(void);  /* scene HUD pass */
+void hub_draw_3d(void);  /* scene 3D pass, empty */
+void hub_enter(s32 arg);  /* scene enter */
 
 #endif /* GAME_UNIT_8002D674_H */

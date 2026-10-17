@@ -152,10 +152,10 @@ void fn_80025174(void);
 void fn_800240F0(void);
 void fn_800240F4(void);
 void fn_8002478C(void);
-void fn_8002F1D8(void);
-void fn_8002F200(void);
-void fn_8002F4F4(void);
-void fn_8002FDA8(void);
+void hub_exit(void);
+void hub_update(void);
+void hub_draw_hud(void);
+void hub_draw_3d(void);
 void fn_80025724(s32 arg);
 void fn_800ADE38(void);
 void fn_800B3080(void);
@@ -1158,7 +1158,7 @@ void fn_8009D180(int scene)
         }
         break;
     case 5:
-        fn_8002FDAC(s->debug_var[5]);
+        hub_enter(s->debug_var[5]);
         break;
     case 6:
         fn_8009CB8C(s->debug_var[6]);
@@ -1404,7 +1404,7 @@ void fn_8009C72C(void)
                 fn_800B3760();
                 break;
             case 5:
-                fn_8002FDA8();
+                hub_draw_3d();
                 break;
             case 6:
                 fn_80025174();
@@ -1583,7 +1583,7 @@ void fn_8009C598(void)
                 fn_800B3080();
                 break;
             case 5:
-                fn_8002F4F4();
+                hub_draw_hud();
                 break;
             case 6:
                 fn_8002478C();
@@ -1671,7 +1671,7 @@ void fn_8009C268(void)
             fn_800BF650();
             break;
         case 5:
-            fn_8002F200();
+            hub_update();
             break;
         case 6:
             if (fn_80092C84(0, PAD_Q_TRIGGER, 0x1000) != 0) {
@@ -1758,7 +1758,7 @@ void fn_8009C148(int scene)
             fn_800C0590();
             break;
         case 5:
-            fn_8002F1D8();
+            hub_exit();
             break;
         case 6:
             fn_800240F0();

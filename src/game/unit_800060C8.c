@@ -401,7 +401,7 @@ void fn_80025724(int resume)
     int ang;
     MapUnit* row;
 
-    ctx = fn_8002F1CC();
+    ctx = hub_get_script();
     script = fn_8002B848();
     {
     Vec scale_a = { 2.0f, 2.0f, 2.0f };
@@ -1136,7 +1136,7 @@ void fn_800240F4(void)
     MapScene* q3;
     int m;
 
-    ctx = fn_8002F1CC();
+    ctx = hub_get_script();
     if (fn_8002B848()->header.unk0[0] != 0) {
         if (g->hour == 6 && g->minute == 0xF && TestBit(g->flags, 0x14)) {
             fn_800CA714(0x100C);
@@ -1340,7 +1340,7 @@ void fn_8002066C(void)
     int op;
 
     script = fn_8002B848();
-    ctx = fn_8002F1CC();
+    ctx = hub_get_script();
     op = fn_8002B758((MapScriptCtx*) ctx);
     fn_8002D298(0x19, 0xC, fn_800A6DAC());
     g->unk1088 &= ~1;
@@ -2617,7 +2617,7 @@ void fn_8002066C(void)
  * offset pushes the command after the current one and jumps to `target`. */
 void fn_800205C4(u16 target)
 {
-    HubScript* ctx = fn_8002F1CC();
+    HubScript* ctx = hub_get_script();
 
     if (target == 0xFFFF) {
         if (ctx->sp != 0) {
@@ -2663,7 +2663,7 @@ void fn_800205C4(u16 target)
 void fn_8001CFEC(void)
 {
     MapScene* g = &g_map;
-    HubScript* ctx = fn_8002F1CC();
+    HubScript* ctx = hub_get_script();
     ArmySlot* slot;
     s8 step;
     int i;
@@ -3739,7 +3739,7 @@ done_cfec:
         }
     }
     if (g->unk8 == 0) {
-        fn_8002F1CC();
+        hub_get_script();
         if (PAD_cfec(1, 0x1000) != 0) {
             if (TestBit(g->flags, 1)) {
                 g->flags &= ~2;
@@ -4356,7 +4356,7 @@ void fn_8001B0B4(void)
  * builds the bases and units, shows their models and initialises the unit rings. */
 void fn_8001AE84(void)
 {
-    HubScript* ctx = fn_8002F1CC();
+    HubScript* ctx = hub_get_script();
     MissionScript* script = fn_8002B848();
     int s;
     int i;
@@ -5096,7 +5096,7 @@ void fn_80018F50(void)
 void fn_80018318(void)
 {
     MapScene* g = &g_map;
-    HubScript* ctx = fn_8002F1CC();
+    HubScript* ctx = hub_get_script();
     f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
     f32 dx;
     f32 dz;

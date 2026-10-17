@@ -9,7 +9,7 @@
  *  - The `static` helpers (hub_draw_*, hub_init_icons) are inlined into their callers
  *    but the compiler also emits them as functions; the linker strips those copies.
  *    The copies still matter: they are why the .rodata pool has the unsigned
- *    int-to-float constant and 1.0f ahead of fn_8002F4F4's own literals.
+ *    int-to-float constant and 1.0f ahead of hub_draw_hud's own literals.
  */
 #include <stdio.h>
 #include <game/card.h>
@@ -21,9 +21,8 @@
 #include <game/text.h>
 #include <game/unit_8002D674.h>
 
-/* symbols.txt still calls these lbl_80195DC8 / lbl_80195F7C (proposed names: g_hub, g_hub_script). */
-#define g_hub lbl_80195DC8
-#define g_script lbl_80195F7C
+/* symbols.txt still calls these g_hub / lbl_80195F7C (proposed names: g_hub, g_hub_script). */
+#define g_hub_script lbl_80195F7C
 
 /*
  * Functions of other units (not matched yet). fn_800ACB0C and fn_800ABB84 take the
@@ -112,11 +111,11 @@ static void hub_init_icons(HubScene* p);
 u8 hub_icon_state[HUB_ICON_COUNT];
 static int hub_panel_cur;      /* index of the panel that is shown; the other one slides out */
 static HudPanel hub_panel[2];
-HubScript g_script;
+HubScript g_hub_script;
 HubScene g_hub;
 
 /* The 20 location icons: position on the 640 x 480 hub picture and the image index. */
-HubIcon lbl_80182330[HUB_ICON_COUNT] = {
+HubIcon g_hub_icons[HUB_ICON_COUNT] = {
     { 0x41, 0x26, 1 },    { 0x54, 0x67, 2 },    { 0x72, 0x34, 3 },    { 0xB4, 0x28, 4 },
     { 0xE5, 0x42, 5 },    { 0x60, 0xC8, 0xC },  { 0xD5, 0xB1, 8 },    { 0x80, 0x134, 0x11 },
     { 0x93, 0xFC, 0xD },  { 0x122, 0x6A, 6 },   { 0xB4, 0x28, 4 },    { 0x123, 0xE5, 0xB },
@@ -124,7 +123,7 @@ HubIcon lbl_80182330[HUB_ICON_COUNT] = {
     { 0x149, 0xB1, 9 },   { 0x162, 0xEC, 0xF }, { 0x13B, 0x3B, 7 },   { 0x140, 0xDE, 0xA },
 };
 
-void fn_8002FDAC(s32 arg)
+void hub_enter(s32 arg)
 {
     HubScene* h = &g_hub;
     HubScene* p;
@@ -154,7 +153,7 @@ void fn_8002FDAC(s32 arg)
     } else if (h->story == 2) {
         sprintf(name, "j%02d.lsc", h->mission + 1);
     }
-    fn_80092884(0x40000000, name, fn_8002B848(), -1, fn_8002F0EC, NULL);
+    fn_80092884(0x40000000, name, fn_8002B848(), -1, hub_on_script_loaded, NULL);
     hub_panel_cur = 0;
     fn_8002BC50(&hub_panel[0], 0x1AA, 0xE4, 0x80);
     fn_8002BC50(&hub_panel[1], 0x1AA, 0xE4, 0);
@@ -202,17 +201,17 @@ void fn_8002FDAC(s32 arg)
     p->info_w = 0x1A4;
     p->info_h = 0x5A;
     p->info_msg = 0x583;
-    fn_8002E050();
+    hub_init_options();
     h->ui_alpha = 0;
     h->text_alpha = 0;
     h->timer = 0;
 }
 
-void fn_8002FDA8(void)
+void hub_draw_3d(void)
 {
 }
 
-void fn_8002F4F4(void)
+void hub_draw_hud(void)
 {
     HubScene* h = &g_hub;
     MissionScript* script = fn_8002B848(); /* unused, but the calls are in the original code */
@@ -316,13 +315,13 @@ void fn_8002F4F4(void)
         hub_draw_info(w = &g_hub);
     }
     if (TestBit(h->opt_flags, 0)) {
-        fn_8002D8F8();
+        hub_draw_options();
     }
     if (TestBit(h->fade.flags, 0)) {
         fn_8002ACF0(&h->fade);
     }
     if (h->mode == 4) {
-        fn_8002D674();
+        hub_draw_intro_text();
     }
     if (h->mode == 1) {
         fn_8009E26C();
@@ -388,7 +387,7 @@ static void hub_draw_icons(HubScene* hh)
         fn_8002CC58(&hh->blink, 0x40, 8);
     }
     hh->icon.color[3] = hh->blink;
-    ic = lbl_80182330;
+    ic = g_hub_icons;
     i = 0;
     for (; i < HUB_ICON_COUNT; i++, ic++) {
         if (TestBit(hh->icon_mask, i)) {
@@ -407,7 +406,7 @@ static void hub_draw_icons(HubScene* hh)
     }
 }
 
-void fn_8002F200(void)
+void hub_update(void)
 {
     HubScene* h = &g_hub;
 
@@ -430,11 +429,11 @@ void fn_8002F200(void)
         fn_800A7B1C();
         fn_8009D6D4(6, 0);
         h->flags &= ~HUBFLAG_START_MISSION;
-        g_script.pc++;
+        g_hub_script.pc++;
         return;
     }
     if (h->mode == 2) {
-        fn_8002E1C4();
+        hub_update_menu();
     } else if (h->mode == 1) {
         int r;
         if (TestBit(h->flags, 0x12)) {
@@ -487,41 +486,41 @@ void fn_8002F200(void)
     } else {
         fn_800A6D98(fn_800A6DAC() & ~0x400);
         while (!(fn_800A6DAC() & 0x400)) {
-            fn_8002E738();
+            hub_script_step();
         }
-        fn_8002E1C4();
+        hub_update_menu();
     }
 }
 
-void fn_8002F1D8(void)
+void hub_exit(void)
 {
     fn_8008FD14(0, 2);
 }
 
-HubScript* fn_8002F1CC(void)
+HubScript* hub_get_script(void)
 {
-    return &g_script;
+    return &g_hub_script;
 }
 
-void fn_8002F0EC(DvdRequest* req, int ok)
+void hub_on_script_loaded(DvdRequest* req, int ok)
 {
     MissionScript* script;
 
     script = fn_8002B848();
     if (ok == 1) {
-        g_script.entry_a = fn_8002B7C8(*(u16*)&script->pad128[0]);
-        g_script.entry_b = fn_8002B7C8(*(u16*)&script->pad128[2]);
+        g_hub_script.entry_a = fn_8002B7C8(*(u16*)&script->pad128[0]);
+        g_hub_script.entry_b = fn_8002B7C8(*(u16*)&script->pad128[2]);
         if (!(fn_800A6DAC() & 2)) {
-            g_script.pc = 0;
-            g_script.mode = 0;
-            g_script.sp = 0;
-            g_script.cmd = fn_8002B818(0);
+            g_hub_script.pc = 0;
+            g_hub_script.mode = 0;
+            g_hub_script.sp = 0;
+            g_hub_script.cmd = fn_8002B818(0);
             fn_800A6D98(fn_800A6DAC() | 1);
         } else {
-            g_script.mode = 2;
-            g_script.pc = g_script.entry_a;
-            g_script.sp = 0;
-            g_script.cmd = fn_8002B818(g_script.pc);
+            g_hub_script.mode = 2;
+            g_hub_script.pc = g_hub_script.entry_a;
+            g_hub_script.sp = 0;
+            g_hub_script.cmd = fn_8002B818(g_hub_script.pc);
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
     }
@@ -530,31 +529,31 @@ void fn_8002F0EC(DvdRequest* req, int ok)
 /*
  * One step of the story script interpreter. GameData.flags (fn_800A6DAC / fn_800A6D98) are
  * used as the interpreter's own state: bit 7 (0x80) a command is in progress, bit 10 (0x400)
- * the interpreter yields for this frame (fn_8002F200 loops until it is set).
+ * the interpreter yields for this frame (hub_update loops until it is set).
  */
-void fn_8002E738(void)
+void hub_script_step(void)
 {
     HubScene* h = &g_hub;
     int op;
     int story;
     int mission;
 
-    op = fn_8002B758(&g_script);
+    op = fn_8002B758(&g_hub_script);
     fn_8002D298(0x19, 0xC, fn_800A6DAC());
     g_hub.flags2 &= ~1;
     switch (op) {
     case 0x4C6B: /* end-of-script marker: remembers the mode in the command and steps on */
-        g_script.mode = g_script.cmd->arg.w[0];
-        g_script.pc++;
+        g_hub_script.mode = g_hub_script.cmd->arg.w[0];
+        g_hub_script.pc++;
         break;
     case 12: { /* play the movie at disc offset w[1] + w[0] * 10000 and wait for it to end */
-        HubCmd* c = g_script.cmd;
+        HubCmd* c = g_hub_script.cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             fn_800D378C(c->arg.w[1] + c->arg.w[0] * 0x2710);
             fn_800A6D98(fn_800A6DAC() | 0x80);
         }
         if (fn_800D02FC() == 0) {
-            g_script.pc++;
+            g_hub_script.pc++;
             fn_800A6D98(fn_800A6DAC() & ~0x80);
         } else {
             fn_800A6D98(fn_800A6DAC() | 0x400);
@@ -562,7 +561,7 @@ void fn_8002E738(void)
         break;
     }
     case 13: { /* b[0] 0: fade to black, 1: fade back in; b[1] frames (step 0x80 / b[1]) */
-        HubCmd* c = g_script.cmd;
+        HubCmd* c = g_hub_script.cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
             h->fade.step = GAME_DIV(0x80, c->arg.b[1]);
@@ -575,13 +574,13 @@ void fn_8002E738(void)
             fn_800A6D98(fn_800A6DAC() | 0x80);
         } else if ((c->arg.b[0] == 0 && h->fade.alpha == 0x80) || (c->arg.b[0] == 1 && h->fade.alpha == 0)) {
             fn_800A6D98(fn_800A6DAC() & ~0x80);
-            g_script.pc++;
+            g_hub_script.pc++;
         }
         fn_800A6D98(fn_800A6DAC() | 0x400);
         break;
     }
     case 14: { /* the same fade to white */
-        HubCmd* c = g_script.cmd;
+        HubCmd* c = g_hub_script.cmd;
         if (!(fn_800A6DAC() & 0x80)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0x80;
             h->fade.step = GAME_DIV(0x80, c->arg.b[1]);
@@ -594,13 +593,13 @@ void fn_8002E738(void)
             fn_800A6D98(fn_800A6DAC() | 0x80);
         } else if ((c->arg.b[0] == 0 && h->fade.alpha == 0x80) || (c->arg.b[0] == 1 && h->fade.alpha == 0)) {
             fn_800A6D98(fn_800A6DAC() & ~0x80);
-            g_script.pc++;
+            g_hub_script.pc++;
         }
         fn_800A6D98(fn_800A6DAC() | 0x400);
         break;
     }
     case 22: { /* dialogue window: message w[0], style b[3], waits until it is closed */
-        HubCmd* c = g_script.cmd;
+        HubCmd* c = g_hub_script.cmd;
         int v;
         if (!(fn_800A6DAC() & 0x80)) {
             if (c->arg.b[3] == 0) {
@@ -612,7 +611,7 @@ void fn_8002E738(void)
             fn_800A6D98(fn_800A6DAC() | 0x80);
         }
         if ((c->arg.w[0] == 0xFFFF && fn_800CFFE8(-1) == 0) || (c->arg.w[0] != 0xFFFF && fn_800CFFBC() == 0)) {
-            g_script.pc++;
+            g_hub_script.pc++;
             fn_800A6D98(fn_800A6DAC() & ~0x80);
         } else {
             fn_800A6D98(fn_800A6DAC() | 0x400);
@@ -620,45 +619,45 @@ void fn_8002E738(void)
         break;
     }
     case 25: { /* w[0] == 0: wait for the loading to finish, else wait w[0] frames */
-        HubCmd* c = g_script.cmd;
+        HubCmd* c = g_hub_script.cmd;
         if (c->arg.w[0] == 0) {
             if (fn_80092488(3, 1) == 0) {
-                g_script.pc++;
+                g_hub_script.pc++;
             }
         } else {
             if (!(fn_800A6DAC() & 0x80)) {
                 fn_800A6D98(fn_800A6DAC() | 0x80);
-                g_script.wait = c->arg.w[0];
+                g_hub_script.wait = c->arg.w[0];
             }
-            if (g_script.wait != 0) {
-                g_script.wait--;
+            if (g_hub_script.wait != 0) {
+                g_hub_script.wait--;
             } else {
                 fn_800A6D98(fn_800A6DAC() & ~0x80);
-                g_script.pc++;
+                g_hub_script.pc++;
             }
         }
         fn_800A6D98(fn_800A6DAC() | 0x400);
         break;
     }
     case 27: /* jump to the command at offset w[0] */
-        g_script.pc = fn_8002B7C8(g_script.cmd->arg.w[0]);
+        g_hub_script.pc = fn_8002B7C8(g_hub_script.cmd->arg.w[0]);
         break;
     case 28: /* script flag b[0] = b[1] */
-        g_script.flag[g_script.cmd->arg.b[0]] = g_script.cmd->arg.b[1];
-        g_script.pc++;
+        g_hub_script.flag[g_hub_script.cmd->arg.b[0]] = g_hub_script.cmd->arg.b[1];
+        g_hub_script.pc++;
         break;
     case 30: /* return from a subroutine */
-        if (g_script.sp != 0) {
-            g_script.sp--;
+        if (g_hub_script.sp != 0) {
+            g_hub_script.sp--;
         }
-        g_script.pc = fn_8002B7C8(g_script.stack[g_script.sp]);
+        g_hub_script.pc = fn_8002B7C8(g_hub_script.stack[g_hub_script.sp]);
         break;
     case 31: /* restart at the first return-stack entry */
-        g_script.sp = 0;
-        g_script.pc = fn_8002B7C8(g_script.stack[g_script.sp]);
+        g_hub_script.sp = 0;
+        g_hub_script.pc = fn_8002B7C8(g_hub_script.stack[g_hub_script.sp]);
         break;
     case 35: { /* b[2] 0: create monster w[0] (level b[3]) in the roster and mark it seen, 1 and 2: other roster changes */
-        HubCmd* c = g_script.cmd;
+        HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
             fn_800A66F4(c->arg.b[3], fn_800A58D4(c->arg.w[0]), fn_800A6C94(0, c->arg.w[0]));
             fn_800A7770(0, c->arg.w[0], 1);
@@ -667,11 +666,11 @@ void fn_8002E738(void)
         } else {
             fn_800A7DD8(c->arg.w[0]);
         }
-        g_script.pc++;
+        g_hub_script.pc++;
         break;
     }
     case 36: { /* b[0] 0: take marshal b[1] out of the army and lock it; else take monster b[1] out of every formation and clear its owned flag */
-        HubCmd* c = g_script.cmd;
+        HubCmd* c = g_hub_script.cmd;
         int i;
         Formation* f;
         if (c->arg.b[0] == 0) {
@@ -693,44 +692,44 @@ void fn_8002E738(void)
             fn_800A73AC(0, c->arg.b[1], 10);
             fn_800A7770(0, c->arg.b[1], 0);
         }
-        g_script.pc++;
+        g_hub_script.pc++;
         break;
     }
     case 37: /* show location icon b[0] */
-        h->icon_mask |= 1 << g_script.cmd->arg.b[0];
-        g_script.pc++;
+        h->icon_mask |= 1 << g_hub_script.cmd->arg.b[0];
+        g_hub_script.pc++;
         break;
     case 38: /* hide location icon b[0] */
-        h->icon_mask &= ~(1 << g_script.cmd->arg.b[0]);
-        g_script.pc++;
+        h->icon_mask &= ~(1 << g_hub_script.cmd->arg.b[0]);
+        g_hub_script.pc++;
         break;
     case 40:
-        if (g_script.cmd->arg.b[0] != 0) {
+        if (g_hub_script.cmd->arg.b[0] != 0) {
             fn_800D34AC(-1);
         } else {
             fn_800D3480();
         }
-        g_script.pc++;
+        g_hub_script.pc++;
         break;
     case 43: {
-        HubCmd* c = g_script.cmd;
+        HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
             fn_8009005C(5, (u8)c->arg.w[0], c->arg.w[0]);
         } else {
             fn_8009005C(1, (u8)c->arg.w[0], fn_800A5580(c->arg.w[0]));
         }
-        g_script.pc++;
+        g_hub_script.pc++;
         break;
     }
     case 64: /* play sound w[0] */
-        fn_800CA714(g_script.cmd->arg.w[0]);
-        g_script.pc++;
+        fn_800CA714(g_hub_script.cmd->arg.w[0]);
+        g_hub_script.pc++;
         break;
     case -1: /* end of the script: after the last mission of a story save and play the ending, else open the card menu once */
         story = fn_800A7218();
         mission = fn_800A71DC();
         if ((story == 0 && mission == 0x16) || (story == 1 && mission == 0x15) || (story == 2 && mission == 0xA)) {
-            if (g_script.mode == 2) {
+            if (g_hub_script.mode == 2) {
                 h->mode = 1;
                 fn_800A6D08((1 << story) | fn_800A6D1C());
                 h->flags |= HUBFLAG_SAVE_B;
@@ -738,8 +737,8 @@ void fn_8002E738(void)
                 fn_800A6D98(fn_800A6DAC() | 0x400);
                 return;
             }
-            g_script.pc++;
-        } else if (g_script.mode == 2) {
+            g_hub_script.pc++;
+        } else if (g_hub_script.mode == 2) {
             if (!(fn_800A6DAC() & 8)) {
                 fn_800A6D98(fn_800A6DAC() | 8);
                 h->flags |= HUBFLAG_OPEN_CARDS;
@@ -747,17 +746,17 @@ void fn_8002E738(void)
             if (!(fn_800A6DAC() & 2)) {
                 fn_800A6D98(fn_800A6DAC() | 2);
                 fn_800A6D98(fn_800A6DAC() | 0x80);
-                g_script.wait = 10;
+                g_hub_script.wait = 10;
             }
             if (fn_800A6DAC() & 0x80) {
-                if (g_script.wait != 0) {
-                    g_script.wait--;
+                if (g_hub_script.wait != 0) {
+                    g_hub_script.wait--;
                 } else {
                     fn_800A6D98(fn_800A6DAC() & ~0x80);
                 }
             }
         } else {
-            g_script.pc++;
+            g_hub_script.pc++;
         }
         fn_800A6D98(fn_800A6DAC() | 0x400);
         break;
@@ -787,7 +786,7 @@ static inline int hub_army_ready(void)
     return 1;
 }
 
-void fn_8002E1C4(void)
+void hub_update_menu(void)
 {
     HubScene* h = &g_hub;
 
@@ -915,7 +914,7 @@ void fn_8002E1C4(void)
     }
 }
 
-void fn_8002E050(void)
+void hub_init_options(void)
 {
     HubScene* h = &g_hub;
     int i;
@@ -964,7 +963,7 @@ void fn_8002E050(void)
 
 /* 1 when every deployed marshal still has at least one monster: no army slot with a valid marshal and no monsters. */
 
-void fn_8002D8F8(void)
+void hub_draw_options(void)
 {
     HubScene* h = &g_hub;
     GXColor color = { 0x80, 0x80, 0x80, 0x00 };
@@ -1068,7 +1067,7 @@ void fn_8002D8F8(void)
     }
 }
 
-void fn_8002D674(void)
+void hub_draw_intro_text(void)
 {
     HubScene* h = &g_hub;
     u16 buf[0x28];
