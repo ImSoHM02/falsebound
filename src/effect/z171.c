@@ -1026,7 +1026,9 @@ static void fn_37_3094(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     s32 i;
     s32 ang2;
     u8 c;
+    s32 tmpph;
 
+    tmpph = w->spin * w->tick;
     r0 = (w->gra * (f32)w->grow[w->cur]) / 16384.0f;
     r1 = (w->grb * (f32)w->grow[w->cur]) / 16384.0f;
     if (w->tick % 2 != 0) {
@@ -1041,7 +1043,7 @@ static void fn_37_3094(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             w->alpha[k] = (w->a500 * (c - (c * (k - 8)) / 8)) / 16384;
         }
     }
-    ph = w->spin * w->tick;
+    ph = tmpph;
     for (j = 0; j < 16; j++) {
         ra = (r0 * (f32)(j + 1)) / 16.0f;
         rb = (r1 * (f32)(j + 1)) / 16.0f;
@@ -1433,9 +1435,9 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     f32 cs;
     f32 sz;
 
+    ot = fn_800A1998();
     cur = w->cur;
     base = w->spin_tr * w->tick;
-    ot = fn_800A1998();
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
