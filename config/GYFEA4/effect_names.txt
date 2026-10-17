@@ -1090,3 +1090,13 @@ z121 fn_29_37C4 fx_vz121_pairs_draw vz/fx_vz121_pairs_draw.inc
 z121 fn_29_224C fx_vz121_band_draw vz/fx_vz121_band_draw.inc
 z121 fn_29_C00 fx_vz121_init vz/fx_vz121_init.inc
 z121 fn_29_14A0 fx_vz121_update vz/fx_vz121_update.inc
+z069 fn_21_C00 fx_vz069_init vz/fx_vz069_init.inc
+z069 fn_21_1410 fx_vz069_update vz/fx_vz069_update.inc
+z069 fn_21_1DF4 fx_vz069_band_place vz/fx_vz069_band_place.inc
+z069 fn_21_2284 fx_vz069_band_draw vz/fx_vz069_band_draw.inc
+z069 fn_21_28EC fx_vz069_rings_place vz/fx_vz069_rings_place.inc
+z069 fn_21_2BD4 fx_vz069_rings_draw vz/fx_vz069_rings_draw.inc
+z069 fn_21_31C4 fx_vz069_cyls_draw vz/fx_vz069_cyls_draw.inc
+z069 fn_21_35F8 fx_vz069_pairs_draw vz/fx_vz069_pairs_draw.inc
+z069 fn_21_410C fx_vz069_water_place vz/fx_vz069_water_place.inc
+z069 fn_21_4484 fx_vz069_water_draw vz/fx_vz069_water_draw.inc
