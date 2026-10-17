@@ -136,6 +136,6 @@ s32 fn_800AE710(s32 side, s32 slot); /* defined in effect.c: 1 if set, 0 if out 
 s32 fn_800AEE20(s32 load);
 s32 fn_800AEDA0(void);
 s32 fn_800AE69C(void);
-u32 fn_8009D960(void);   /* GameSysState.frame_count (unit_8009C110.h) */
+u32 sys_frame_count_get(void);   /* GameSysState.frame_count (unit_8009C110.h) */
 
 #endif /* GAME_UNIT_800060C8_H */

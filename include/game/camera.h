@@ -40,7 +40,7 @@ typedef enum CamEffectMode {
  * One timed camera move, 0x20 bytes, eight of them at 0x801B9AF4
  * (g_cam_effects). cam_fx_start starts one, cam_fx_update advances all of them
  * once per frame by the number of retraces the previous frame took
- * (fn_8009D914), eased with the sine table of fn_800A99F4 (sine ease-out from
+ * (sys_frame_retraces_get), eased with the sine table of fn_800A99F4 (sine ease-out from
  * start to end).
  */
 typedef struct CamEffect {

@@ -62,9 +62,9 @@ static const DebugMenuEntry debug_menu[16] = {
     { 15, "\x83\x5A\x81\x5B\x83\x75" },
 };
 
-GameSysState lbl_801BBC70;
+GameSysState g_sys;
 
-/* Position and velocity of the bouncing fade-screen logo (fn_8009D9A8). */
+/* Position and velocity of the bouncing fade-screen logo (fade_screen_text). */
 static s32 dbg_y;
 static s32 dbg_x;
 static s32 dbg_vx = 16;
@@ -104,30 +104,30 @@ typedef struct QuadTexTemplate {
 static inline Vec rotation_y(f32 angle);
 
 /* Functions of this unit (see also game/unit_8009C110.h). */
-void fn_8009C148(int scene);
-void fn_8009C208(int scene, int unused);
-void fn_8009CB8C(int arg);
-void fn_8009CFD0(int scene);
-void fn_8009D048(int scene);
-void fn_8009D180(int scene);
-void fn_8009D3B0(void);
-void fn_8009D51C(int scene, int op);
-void fn_8009D660(void);
-void fn_8009D6D4(int scene, int arg);
-void fn_8009D764(int scene, int arg);
-s32 fn_8009D914(void);
-u32 fn_8009D960(void);
-void fn_8009D970(u32 retrace);
-int fn_8009E2AC(void);
-void fn_8009E440(int mode);
-void fn_8009EC5C(int index, int size, char* buf);
-void fn_8009ED44(void);
-int fn_8009E1F8(int index, int value);
-void fn_8009E1C4(int level);
-int fn_8009E22C(int index);
-int fn_8009E26C(void);
-void fn_8009E4CC(void);
-void fn_8009EEB4(void);
+void scene_exit(int scene);
+void scene_exit_sound(int scene, int unused);
+void map_stage_setup(int arg);
+void scene_unload_assets(int scene);
+void scene_register_assets(int scene);
+void scene_enter(int scene);
+void scene_reset_common(void);
+void scene_switch(int scene, int op);
+void scene_request_pop(void);
+void scene_request_push(int scene, int arg);
+void scene_request_replace(int scene, int arg);
+s32 sys_frame_retraces_get(void);
+u32 sys_frame_count_get(void);
+void vi_retrace_callback(u32 retrace);
+int card_screen_step(void);
+void card_screen_start(int mode);
+void dbg_format_value(int index, int size, char* buf);
+void dbg_menu_draw(void);
+int dbg_var_set(int index, int value);
+void dbg_overlay_set(int level);
+int dbg_var_get(int index);
+int card_screen_draw(void);
+void scene_neg_update(void);
+void sys_core_init(void);
 
 /* Functions of units that are not matched yet; move to their headers later. */
 void game_memset(void* ptr, u8 value, u32 size);
@@ -191,7 +191,7 @@ void fn_800CFD84(s32 arg);
 void fn_800CCD4C(s32 arg);
 void fn_800CC74C(s32 a, s32 b);
 
-void fn_8009EEB4(void)
+void sys_core_init(void)
 {
     GameSysState* s = &g_sys;
     int i;
@@ -257,11 +257,11 @@ void fn_8009EEB4(void)
     s->started = 0;
     s->fade_level = 0;
     s->save_busy = 0;
-    HSD_VISetUserPostRetraceCallback(fn_8009D970);
+    HSD_VISetUserPostRetraceCallback(vi_retrace_callback);
     VIWaitForRetrace();
 }
 
-void fn_8009ED44(void)
+void dbg_menu_draw(void)
 {
     int width;
     GameSysState* s = &g_sys;
@@ -291,16 +291,16 @@ void fn_8009ED44(void)
             }
             fn_800918E0(0x80, n, buf, 0.0f, (f32)y);
             if (s->debug_max[id] != 0) {
-                fn_8009EC5C(id, 0x100, str);
+                dbg_format_value(id, 0x100, str);
                 fn_80090FE8(0x80, 1, str, 320.0f, (f32)y);
             }
         }
     }
-    fn_8009E26C();
+    card_screen_draw();
     fn_800AA010(-1);
 }
 
-void fn_8009EC5C(int index, int size, char* buf)
+void dbg_format_value(int index, int size, char* buf)
 {
     GameSysState* s = &g_sys;
 
@@ -320,7 +320,7 @@ void fn_8009EC5C(int index, int size, char* buf)
     }
 }
 
-void fn_8009E4CC(void)
+void scene_neg_update(void)
 {
     GameSysState* s = &g_sys;
     u32 held;
@@ -351,12 +351,12 @@ void fn_8009E4CC(void)
     held = game_pad_query_ports(5, 0, -1);
     pressed = game_pad_query_ports(5, 1, -1);
     repeat = game_pad_query_ports(5, 2, -1);
-    if (fn_8009E2AC() >= 1) {
+    if (card_screen_step() >= 1) {
         return;
     }
     if (fade_frames_left(0) == 0) {
         if (dvd_any_pending() == 0) {
-            fn_8009D51C(s->next_scene, s->next_op);
+            scene_switch(s->next_scene, s->next_op);
             fade_set_auto_idle(0);
             fade_clear(1);
             fade_start(1, 0, 0, 0, 0x3C, 0);
@@ -461,7 +461,7 @@ done:
     case 3:
         value = s->debug_var[id];
         if (pressed & 0x100) {
-            fn_8009D6D4(id, 0);
+            scene_request_push(id, 0);
             snd_play(0x9002);
         }
         if (pressed & 0x800) {
@@ -536,7 +536,7 @@ done:
                 found++;
             }
             fn_800A7B1C();
-            fn_8009D6D4(id, 0);
+            scene_request_push(id, 0);
             snd_play(0x9002);
         }
         break;
@@ -565,26 +565,26 @@ done:
         break;
     case 14:
         if (pressed & 0x100) {
-            fn_8009E440(2);
+            card_screen_start(2);
             snd_play(0x9002);
         }
         break;
     case 15:
         if (pressed & 0x100) {
-            fn_8009E440(3);
+            card_screen_start(3);
             snd_play(0x9002);
         }
         break;
     default:
         if (pressed & 0x100) {
-            fn_8009D6D4(id, 0);
+            scene_request_push(id, 0);
             snd_play(0x9002);
         }
         break;
     }
 }
 
-void fn_8009E440(int mode)
+void card_screen_start(int mode)
 {
     g_sys.save_busy = mode;
     fn_800ACC30(0, -1, -1, -1, -1);
@@ -595,7 +595,7 @@ void fn_8009E440(int mode)
     fn_800D797C();
 }
 
-int fn_8009E2AC(void)
+int card_screen_step(void)
 {
     GameSysState* s = &g_sys;
 
@@ -617,8 +617,8 @@ int fn_8009E2AC(void)
         case 0x100:
             snd_set_vol_b(fn_800A6D88());
             snd_set_vol_a(fn_800A6D64());
-            fn_8009E1F8(4, fn_800A7218());
-            fn_8009E1F8(5, fn_800A71DC());
+            dbg_var_set(4, fn_800A7218());
+            dbg_var_set(5, fn_800A71DC());
             s->save_busy = 0;
             return 2;
         case 0x300:
@@ -648,7 +648,7 @@ int fn_8009E2AC(void)
     }
 }
 
-int fn_8009E26C(void)
+int card_screen_draw(void)
 {
     if (g_sys.save_busy == 0) {
         return 0;
@@ -657,12 +657,12 @@ int fn_8009E26C(void)
     return 1;
 }
 
-int fn_8009E25C(void)
+int sys_save_busy(void)
 {
     return g_sys.save_busy;
 }
 
-int fn_8009E22C(int index)
+int dbg_var_get(int index)
 {
     GameSysState* s = &g_sys;
 
@@ -672,7 +672,7 @@ int fn_8009E22C(int index)
     return s->debug_var[index];
 }
 
-int fn_8009E1F8(int index, int value)
+int dbg_var_set(int index, int value)
 {
     GameSysState* s = &g_sys;
 
@@ -683,12 +683,12 @@ int fn_8009E1F8(int index, int value)
     return 1;
 }
 
-int fn_8009E1E8(void)
+int dbg_overlay_get(void)
 {
     return g_sys.debug_var[11];
 }
 
-void fn_8009E1C4(int level)
+void dbg_overlay_set(int level)
 {
     GameSysState* s = &g_sys;
 
@@ -697,12 +697,12 @@ void fn_8009E1C4(int level)
     }
 }
 
-int fn_8009E1A8(void)
+int dbg_rect_enabled(void)
 {
     return g_sys.debug_var[12] != 0;
 }
 
-void fn_8009E150(void)
+void frame_begin(void)
 {
     int run;
 
@@ -716,19 +716,19 @@ void fn_8009E150(void)
     HSD_StartRender(0);
 }
 
-void fn_8009E130(void)
+void frame_end_hsd(void)
 {
     HSD_Init_803755A8();
 }
 
-void fn_8009E100(void)
+void frame_end_xfb(void)
 {
     HSD_StateInvalidate(-1);
     HSD_VICopyXFBAsync(0);
     HSD_VIFinishXFBCopy();
 }
 
-u32 fn_8009E094(u32 start)
+u32 vi_wait_frame(u32 start)
 {
     u32 elapsed;
 
@@ -739,7 +739,7 @@ u32 fn_8009E094(u32 start)
     return elapsed;
 }
 
-int fn_8009E018(void)
+int disc_status_map(void)
 {
     int status;
     int r;
@@ -772,7 +772,7 @@ int fn_8009E018(void)
     return r;
 }
 
-void fn_8009DD88(int disc)
+void disc_error_draw(int disc)
 {
     u16 buf[0x100];
     u16 saved_a[4];
@@ -844,7 +844,7 @@ void fn_8009DD88(int disc)
     }
 }
 
-void fn_8009DB5C(void)
+void pause_overlay_draw(void)
 {
     u16 buf[0x100];
     u16 saved_a[4];
@@ -892,16 +892,16 @@ void fn_8009DB5C(void)
     fn_800AC5FC(0, saved_b[0], saved_b[1], saved_b[2]);
 }
 
-void fn_8009D9A8(void)
+void fade_screen_text(void)
 {
     GameSysState* s = &g_sys;
     int x;
     int y;
 
-    fn_8009C110(1);
+    sys_scene_get(1);
     if (s->fade_state != 0 && s->flag_fade_enabled) {
         if (s->flag_fade_color) {
-            fn_800AB618(fn_8009D960() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
+            fn_800AB618(sys_frame_count_get() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
             dbg_x += dbg_vx;
             x = dbg_x;
             dbg_y += dbg_vy;
@@ -924,36 +924,36 @@ void fn_8009D9A8(void)
     }
 }
 
-void fn_8009D9A4(void)
+void dbg_nop3(void)
 {
 }
 
-void fn_8009D9A0(void)
+void dbg_nop2(void)
 {
 }
 
-void fn_8009D99C(void)
+void dbg_nop1(void)
 {
 }
 
-void fn_8009D970(u32 retrace)
+void vi_retrace_callback(u32 retrace)
 {
     g_sys.vi_stamp = retrace;
     HSD_Rand();
     rand();
 }
 
-u32 fn_8009D960(void)
+u32 sys_frame_count_get(void)
 {
     return g_sys.frame_count;
 }
 
-u32 fn_8009D948(void)
+u32 sys_frame_count_inc(void)
 {
     return ++g_sys.frame_count;
 }
 
-int fn_8009D924(int elapsed)
+int sys_frame_retraces_set(int elapsed)
 {
     GameSysState* s = &g_sys;
     int v = MAX(elapsed, s->min_retraces);
@@ -962,57 +962,57 @@ int fn_8009D924(int elapsed)
     return v;
 }
 
-s32 fn_8009D914(void)
+s32 sys_frame_retraces_get(void)
 {
     return g_sys.frame_retraces;
 }
 
-int fn_8009D8F4(void)
+int sys_flag80_get(void)
 {
     return g_sys.flag_unk80 != 0;
 }
 
-void fn_8009D8D4(int on)
+void sys_lockstep_set(int on)
 {
     g_sys.flag_lockstep = on != 0;
 }
 
-int fn_8009D8B4(void)
+int sys_lockstep_get(void)
 {
     return g_sys.flag_lockstep != 0;
 }
 
-void fn_8009D894(int on)
+void sys_step_set(int on)
 {
     g_sys.flag_step = on != 0;
 }
 
-int fn_8009D874(void)
+int sys_step_get(void)
 {
     return g_sys.flag_step != 0;
 }
 
-void fn_8009D854(int on)
+void sys_disc_error_set(int on)
 {
     g_sys.flag_disc_error = on != 0;
 }
 
-int fn_8009D834(void)
+int sys_disc_error_get(void)
 {
     return g_sys.flag_disc_error != 0;
 }
 
-void fn_8009D814(int on)
+void sys_paused_set(int on)
 {
     g_sys.flag_paused = on != 0;
 }
 
-int fn_8009D7F4(void)
+int sys_paused_get(void)
 {
     return g_sys.flag_paused != 0;
 }
 
-void fn_8009D764(int scene, int arg)
+void scene_request_replace(int scene, int arg)
 {
     GameSysState* s = &g_sys;
 
@@ -1025,7 +1025,7 @@ void fn_8009D764(int scene, int arg)
     }
 }
 
-void fn_8009D6D4(int scene, int arg)
+void scene_request_push(int scene, int arg)
 {
     GameSysState* s = &g_sys;
 
@@ -1038,7 +1038,7 @@ void fn_8009D6D4(int scene, int arg)
     }
 }
 
-void fn_8009D660(void)
+void scene_request_pop(void)
 {
     GameSysState* s = &g_sys;
 
@@ -1050,7 +1050,7 @@ void fn_8009D660(void)
     }
 }
 
-void fn_8009D51C(int scene, int op)
+void scene_switch(int scene, int op)
 {
     GameSysState* s = &g_sys;
     int old_arg;
@@ -1062,11 +1062,11 @@ void fn_8009D51C(int scene, int op)
     s->scene_stack[s->stack_depth] = scene;
     s->cur_scene = scene;
     if (s->scene_stack_arg[s->stack_depth] == 0 || op <= 0) {
-        fn_8009C148(s->prev_scene);
+        scene_exit(s->prev_scene);
     }
-    fn_8009D3B0();
+    scene_reset_common();
     if (old_arg == 0 || op >= 0) {
-        fn_8009D180(s->cur_scene);
+        scene_enter(s->cur_scene);
     }
     fade = 0;
     switch (scene) {
@@ -1086,10 +1086,10 @@ void fn_8009D51C(int scene, int op)
     s->flag_fade_enabled = fade;
     s->flag_fade_color = fn_800ACD48(2, 0) != 0;
     s->fade_level = 0;
-    fn_8009C208(scene, 1);
+    scene_exit_sound(scene, 1);
 }
 
-void fn_8009D3B0(void)
+void scene_reset_common(void)
 {
     int i;
 
@@ -1123,15 +1123,15 @@ void fn_8009D3B0(void)
     fn_800D3480();
 }
 
-void fn_8009D180(int scene)
+void scene_enter(int scene)
 {
     GameSysState* s = &g_sys;
     int prev;
     int found;
     int i;
 
-    prev = fn_8009C110(-1);
-    fn_8009D048(scene);
+    prev = sys_scene_get(-1);
+    scene_register_assets(scene);
     switch (scene) {
     case -1:
         s->flag_fatal_error = 1;
@@ -1161,7 +1161,7 @@ void fn_8009D180(int scene)
         hub_enter(s->debug_var[5]);
         break;
     case 6:
-        fn_8009CB8C(s->debug_var[6]);
+        map_stage_setup(s->debug_var[6]);
         fn_80025724(prev == 3);
         break;
     case 8: {
@@ -1199,7 +1199,7 @@ void fn_8009D180(int scene)
     }
 }
 
-void fn_8009D048(int scene)
+void scene_register_assets(int scene)
 {
     int i;
     int j;
@@ -1247,7 +1247,7 @@ void fn_8009D048(int scene)
     }
 }
 
-void fn_8009CFD0(int scene)
+void scene_unload_assets(int scene)
 {
     switch (scene) {
     case 0:
@@ -1274,7 +1274,7 @@ void fn_8009CFD0(int scene)
     }
 }
 
-void fn_8009CB8C(int arg)
+void map_stage_setup(int arg)
 {
     int skip_units;
     int stage;
@@ -1377,7 +1377,7 @@ void fn_8009CB8C(int arg)
     }
 }
 
-void fn_8009C72C(void)
+void scene_draw_3d(void)
 {
     int i;
     GfxOT* ot;
@@ -1390,7 +1390,7 @@ void fn_8009C72C(void)
     int b;
     Mtx mtx;
 
-    scene = fn_8009C110(1);
+    scene = sys_scene_get(1);
     if (g_sys.fade_state == 0) {
         if (fn_800D02CC() == 0 || fn_800D176C() == 0) {
             switch (scene) {
@@ -1523,9 +1523,9 @@ void fn_8009C72C(void)
     }
 }
 
-void fn_8009C6E0(void)
+void scene_draw_3d_hudcam(void)
 {
-    fn_8009C110(1);
+    sys_scene_get(1);
     if (g_sys.fade_state == 0) {
         if (fn_800D02FC() != 0) {
             if (fn_800D02CC() != 0) {
@@ -1544,20 +1544,20 @@ static inline Vec rotation_y(f32 angle)
     return v;
 }
 
-void fn_8009C598(void)
+void scene_draw_hud(void)
 {
     int scene;
     int level;
 
-    scene = fn_8009C110(1);
+    scene = sys_scene_get(1);
     if (g_sys.fade_state == 0) {
         if (fn_800D02CC() == 0 || fn_800D0F5C() == 0) {
             switch (scene) {
             case -1:
-                fn_8009ED44();
+                dbg_menu_draw();
                 break;
             case 0:
-                level = fn_8009E1E8();
+                level = dbg_overlay_get();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
                     GXColor color = overlay_color_for(&base, level);
@@ -1571,7 +1571,7 @@ void fn_8009C598(void)
                 fn_800C6714();
                 break;
             case 3:
-                level = fn_8009E1E8();
+                level = dbg_overlay_get();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
                     GXColor color = overlay_color_for(&base, level);
@@ -1599,14 +1599,14 @@ void fn_8009C598(void)
     }
 }
 
-void fn_8009C268(void)
+void scene_update(void)
 {
     GameSysState* s = &g_sys;
     int scene;
     int i;
     int ready;
 
-    scene = fn_8009C110(0);
+    scene = sys_scene_get(0);
     switch (g_sys.fade_state) {
     case 2:
         ready = 1;
@@ -1614,7 +1614,7 @@ void fn_8009C268(void)
             ready = 0;
             s->fade_level += 8;
         }
-        if (!s->started && fn_8009D960() < 0x3C) {
+        if (!s->started && sys_frame_count_get() < 0x3C) {
             ready = 0;
         }
         if (snd_poll() == 0) {
@@ -1661,7 +1661,7 @@ void fn_8009C268(void)
             break;
         case -2:
         case -1:
-            fn_8009E4CC();
+            scene_neg_update();
             break;
         case 1:
         case 2:
@@ -1675,8 +1675,8 @@ void fn_8009C268(void)
             break;
         case 6:
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
-                fn_8009D814(1);
-                fn_8009D854(1);
+                sys_paused_set(1);
+                sys_disc_error_set(1);
             }
             fn_800240F4();
             break;
@@ -1685,7 +1685,7 @@ void fn_8009C268(void)
             break;
         case 10:
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
-                fn_8009D660();
+                scene_request_pop();
             }
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x100) != 0) {
                 fn_800CBD28();
@@ -1715,7 +1715,7 @@ void fn_8009C268(void)
     }
 }
 
-void fn_8009C208(int scene, int unused)
+void scene_exit_sound(int scene, int unused)
 {
     switch (scene) {
     case -2:
@@ -1733,7 +1733,7 @@ void fn_8009C208(int scene, int unused)
     }
 }
 
-void fn_8009C148(int scene)
+void scene_exit(int scene)
 {
     int i;
 
@@ -1741,7 +1741,7 @@ void fn_8009C148(int scene)
         for (i = 0; i < 0x14; i++) {
             model_empty(i + 0x14, MODEL_ID_NONE);
         }
-        fn_8009CFD0(scene);
+        scene_unload_assets(scene);
         switch (scene) {
         case -1:
             break;
@@ -1774,7 +1774,7 @@ void fn_8009C148(int scene)
     }
 }
 
-int fn_8009C110(int which)
+int sys_scene_get(int which)
 {
     GameSysState* s = &g_sys;
     u8 scene;

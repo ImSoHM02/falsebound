@@ -10,8 +10,8 @@
 
 /* From game/asset_path.c and the scene state (unit_8009C110); move to their headers when those units are matched. */
 void game_memset(void* ptr, u8 value, u32 size); /* memset */
-int fn_8009E1F8(int var, int value);             /* GameSysState.debug_var[var] = value */
-int fn_8009E22C(int var);                        /* GameSysState.debug_var[var] */
+int dbg_var_set(int var, int value);             /* GameSysState.debug_var[var] = value */
+int dbg_var_get(int var);                        /* GameSysState.debug_var[var] */
 /* From game/unit_800A9AB8.c / effect.c, sound_if.c and the sound driver. */
 s32 fn_800AE710(s32 a, s32 b);
 int snd_is_active(void);
@@ -1035,13 +1035,13 @@ int fn_800A7050(int v)
     if (v < 0 || v >= 3) {
         return 0;
     }
-    fn_8009E1F8(7, v);
+    dbg_var_set(7, v);
     return 1;
 }
 
 int fn_800A7094(void)
 {
-    return fn_8009E22C(7);
+    return dbg_var_get(7);
 }
 
 int fn_800A70B8(int v)
@@ -1401,7 +1401,7 @@ int fn_800A789C(int set, int index)
         fn_800A7770(1, u->monster[k].id, 1);
         fn_800A73AC(1, u->monster[k].id, 0);
     }
-    fn_8009E1F8(3, b->scene_arg);
+    dbg_var_set(3, b->scene_arg);
     fn_800A7050(b->variant);
     fn_800A69F4(1, 0, 0, 1);
     fn_800AE710(0, 0);

@@ -93,7 +93,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         SPR_UPD_B(ctl, cmd, b);
     }
 #ifdef SPR_DBG
-    fn_8009E1C4(1);
+    dbg_overlay_set(1);
 #endif
     if (ctl->frame >= SPR_T_S0 && a->stage == 0) {
         a->stage = 1;

@@ -36,7 +36,7 @@ struct DvdRequest;
 
 /*
  * Number of model slots. Slots 0x00..0x13 are one category (category index 0 in
- * the table at 0x8018AF48), 0x14..0x27 the other (1). fn_8009C148 releases the
+ * the table at 0x8018AF48), 0x14..0x27 the other (1). scene_exit releases the
  * second group when a scene is left (model_empty(slot + 0x14, 0x270F)). The map
  * scene uses slots 0..0x1D for units, 0x1E.. for bases/nodes and 0x27 for the
  * cursor model.

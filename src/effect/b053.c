@@ -110,7 +110,7 @@ s32 _unresolved(B053Work* w, s32 cmd)
         fn_800ACEB0(w->target, 3, 0x29);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
-        w->burst.mode = fn_8009E22C(3);
+        w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0x14;

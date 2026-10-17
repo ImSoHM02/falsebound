@@ -70,7 +70,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         }
     }
 #if B7U_DBG
-    fn_8009E1C4(1);
+    dbg_overlay_set(1);
 #endif
     if (ctl->frame >= B7U_CSTOP && c->mode < 0xFFFF) {
         c->mode = 0xFFFF;

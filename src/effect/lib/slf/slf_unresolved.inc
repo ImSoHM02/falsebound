@@ -66,7 +66,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_8009E1C4(4);
+    dbg_overlay_set(4);
     if (ctl->frame >= 0 && halo->stage < 0x10000) {
         halo->mask = a;
         fn_800A1998();

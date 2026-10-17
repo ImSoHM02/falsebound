@@ -32,7 +32,7 @@ typedef struct B165Work {
     /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
     /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
     /* 0x000C */ f32 scale;
-    /* 0x0010 */ s32 mode;    /* fn_8009E22C(3): 2 = the ring variant */
+    /* 0x0010 */ s32 mode;    /* dbg_var_get(3): 2 = the ring variant */
     /* 0x0014 */ GameTexBuf* tex0;
     /* 0x0018 */ GameTexBuf* tex1;
     /* 0x001C */ GameTexBuf* tex2;
@@ -108,7 +108,7 @@ s32 _unresolved(B165Work* w, s32 cmd)
         w->tex3 = (GameTexBuf*)asset_get_image(4, 0, 0x34);
         fn_800ACEB0(w->target, 0, 0x32);
         fn_800ACEB0(w->target, 1, 0x33);
-        w->mode = fn_8009E22C(3);
+        w->mode = dbg_var_get(3);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
         return 0;

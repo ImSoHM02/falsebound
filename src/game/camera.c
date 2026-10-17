@@ -8,7 +8,7 @@
 /* Functions of units that are not matched yet; move to their headers later. */
 void math_mtx_look_dir(Vec* dir, Mtx out);
 void math_dir_to_euler(Vec* dir, Vec* out);
-s32 fn_8009D914(void);
+s32 sys_frame_retraces_get(void);
 HSD_CObj* model_get_cobj(s32 model);
 s32 model_stop_cam_anim(s32 model);
 HSD_CObj* model_start_cam_anim(s32 model, s32 anim_set, f32 start, f32 rate);
@@ -269,7 +269,7 @@ int cam_update_model_cam(void)
             aobj = cobj->interest->aobj;
         }
         if (aobj != NULL) {
-            f32 rate = 0.5f * fn_8009D914();
+            f32 rate = 0.5f * sys_frame_retraces_get();
 
             if (aobj->curr_frame >= aobj->end_frame) {
                 cam_stop_model_cam();
@@ -333,7 +333,7 @@ int cam_fx_update(s32 slot, s32 tag)
     for (i = 0; i < CAM_EFFECT_COUNT; i++, e++) {
         if (e->active && !e->paused && (slot < 0 || e->slot == slot) && (tag < 0 || e->tag == tag)) {
             if (e->elapsed < e->duration) {
-                s32 next = e->elapsed + fn_8009D914();
+                s32 next = e->elapsed + sys_frame_retraces_get();
                 s32 value = e->duration;
                 f32 t;
 

@@ -11,7 +11,7 @@
 #include <game/text.h>
 
 /* From game/unit_8009C110.c, not matched yet; move to its header later. */
-s32 fn_8009D914(void); /* frame_retraces (retraces the previous frame took) */
+s32 sys_frame_retraces_get(void); /* frame_retraces (retraces the previous frame took) */
 
 /* The whole HUD screen (HUD camera: 640 x 480, origin in the middle): x0, y0, x1, y1. */
 static const f32 fade_rect[4] = { -320.0f, -240.0f, 320.0f, 240.0f };
@@ -129,7 +129,7 @@ int fade_update_slot(int slot)
     } else if (!f->paused) {
         u8 step = f->speed;
         if (step == 0) {
-            step = fn_8009D914();
+            step = sys_frame_retraces_get();
         }
         if (f->cur + step > f->max) {
             f->cur = f->max;

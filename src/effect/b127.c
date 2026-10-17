@@ -42,7 +42,7 @@
     } else { \
         w->ctl.src.x += 2.0f; \
     }
-#define CH_AFTER_STEP fn_8009E1C4(1);
+#define CH_AFTER_STEP dbg_overlay_set(1);
 #define CH_O_START 0xA
 #define CH_C_START 0x32
 #define CH_O_END 0x50

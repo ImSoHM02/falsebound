@@ -33,7 +33,7 @@ typedef struct B120Work {
     /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
     /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
     /* 0x000C */ f32 scale;   /* -1 or 1: the side the first target faces */
-    /* 0x0010 */ s32 mode;    /* fn_8009E22C(3) */
+    /* 0x0010 */ s32 mode;    /* dbg_var_get(3) */
     /* 0x0014 */ GameTexBuf* tex[5];
     /* 0x0028 */ FxDebris debris[50];
     /* 0x0A50 */ FxDisc discs[3];
@@ -110,7 +110,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
         fn_800ACEB0(w->target, 5, 0x1D);
         fn_800ACEB0(w->target, 6, 0x15);
         fn_800ACEB0(w->target, 7, 0x16);
-        w->mode = fn_8009E22C(3);
+        w->mode = dbg_var_get(3);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
         return 0;

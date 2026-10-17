@@ -29,7 +29,7 @@ extern u8 lbl_8017AFE8[];
 extern u16 lbl_8017AF80[];
 
 /* From other game units (not matched yet); move to their headers later. */
-int fn_8009C110(int which); /* unit_8009C110.c: scene getter (1: current scene) */
+int sys_scene_get(int which); /* unit_8009C110.c: scene getter (1: current scene) */
 
 /* The script commands (the handler table lbl_8018CD40 is indexed by the first byte of a command). */
 u8* fn_800D2044(u8* pc, int* wait);
@@ -351,11 +351,11 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         }
         break;
     case 9: {
-        int scene = fn_8009C110(1);
-        int v = fn_8009E22C(6);
+        int scene = sys_scene_get(1);
+        int v = dbg_var_get(6);
 
         if (scene == 6) {
-            fn_8009CB8C(v | 0x8000);
+            map_stage_setup(v | 0x8000);
             model_set_default_set(0x27, 0);
             model_play_anim(0x27, 0);
             model_set_dir(0x27, 1);
@@ -1225,13 +1225,13 @@ int fn_800D0F5C(void)
                 }
             }
             if (g->sel == i && w->face < 0xFF) {
-                u32 t = fn_8009D960() / 10;
+                u32 t = sys_frame_count_get() / 10;
                 fn_800ABB84(t % 3 + 0x4A, (f32) (w->x + 0x250), (f32) (w->y + 0x50), 16.0f, 16.0f, 0x80);
             }
         }
     }
     fn_800D0318(g->curtain_color[1] | g->curtain[1].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
-    if (fn_8009D874() == 0) {
+    if (sys_step_get() == 0) {
         tex_slot_main_capture(0, 1);
     }
     return 1;

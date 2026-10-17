@@ -15,15 +15,15 @@
 
 /*
  * Scenes. The scene id is a signed byte stored in GameSysState. Each scene has
- * an enter function (called by the scene switcher fn_8009D180), an update
- * function (fn_8009C268), two draw functions (3D pass fn_8009C72C, 2D/HUD pass
- * fn_8009C598) and an exit function (fn_8009C148). Ids without an entry in
+ * an enter function (called by the scene switcher scene_enter), an update
+ * function (scene_update), two draw functions (3D pass scene_draw_3d, 2D/HUD pass
+ * scene_draw_hud) and an exit function (scene_exit). Ids without an entry in
  * the dispatch switches (4, 7, 9, 11..15) are unused by the dispatchers; 7 is
  * only a debug-menu variable slot (see GameSysState.debug_var).
  */
 typedef enum GameScene {
     SCENE_NONE = -3,        /* initial value, no scene active */
-    SCENE_TRANSITION = -2,  /* fade/loading hand-over, update is fn_8009E4CC */
+    SCENE_TRANSITION = -2,  /* fade/loading hand-over, update is scene_neg_update */
     SCENE_DEBUG_MENU = -1,  /* editable table of GameSysState.debug_var[], same update as -2 */
     SCENE_BATTLE_DEBUG = 0, /* arena battle started from the debug menu (enter fn_800C1D08, flags 0x11) */
     SCENE_CARD_MENU_A = 1,  /* monster/card list menu, entered from the mission hub */
@@ -57,12 +57,12 @@ typedef enum SceneOp {
 
 /*
  * Global system/scene state, one instance at 0x801BBC70 (.bss, 0xC8 bytes).
- * Cleared and initialised by fn_8009EEB4. Confidence: high for the scene
+ * Cleared and initialised by sys_core_init. Confidence: high for the scene
  * stack, frame timing, flags and frame counter; medium for the debug tables.
  *
  * Frame timing. The retail main loop (main @ 0x80005BA0) runs one iteration
  * per displayed frame. It samples VIGetRetraceCount() at the top and, after
- * presenting, waits (fn_8009E094) until at least min_retraces vertical
+ * presenting, waits (vi_wait_frame) until at least min_retraces vertical
  * retraces have elapsed since that sample. min_retraces starts at 2, so
  * logic and rendering both run at 30 Hz (60/2). frame_retraces records how
  * many retraces the finished frame really took (never below min_retraces).
@@ -70,8 +70,8 @@ typedef enum SceneOp {
  * rendering (see docs/game-structs.md, "Main loop").
  */
 typedef struct GameSysState {
-    /* 0x00 */ u32 vi_stamp;       /* written each retrace by the VI post-retrace callback fn_8009D970 */
-    /* 0x04 */ u32 frame_count;    /* incremented once per main loop iteration (fn_8009D948) */
+    /* 0x00 */ u32 vi_stamp;       /* written each retrace by the VI post-retrace callback vi_retrace_callback */
+    /* 0x04 */ u32 frame_count;    /* incremented once per main loop iteration (sys_frame_count_inc) */
     /* 0x08 */ u32 debug_max[16];  /* exclusive upper bound of debug_var[i] (0 = entry unused) */
     /* 0x48 */ s32 debug_var[16];  /* debug menu values; [scene] doubles as the scene argument,
                                     * e.g. [SCENE_MAP] = map/stage number, [SCENE_HUB] = hub argument */
@@ -79,11 +79,11 @@ typedef struct GameSysState {
     /* 0x98 */ u8 debug_digits[16];/* number of digits of debug_var[i] */
     /* 0xA8 */ s8 scene_stack[SCENE_STACK_MAX];     /* scene id per stack level */
     /* 0xB0 */ u8 scene_stack_arg[SCENE_STACK_MAX]; /* per level argument (return value / debug-menu page) */
-    /* 0xB8 */ s8 prev_scene;      /* scene that was left by the last switch (read by fn_8009C110(-1)) */
-    /* 0xB9 */ s8 cur_scene;       /* scene being updated this frame (fn_8009C110(0)); -2 while a switch is pending */
+    /* 0xB8 */ s8 prev_scene;      /* scene that was left by the last switch (read by sys_scene_get(-1)) */
+    /* 0xB9 */ s8 cur_scene;       /* scene being updated this frame (sys_scene_get(0)); -2 while a switch is pending */
     /* 0xBA */ s8 next_scene;      /* target of the pending switch */
     /* 0xBB */ s8 next_op;         /* SceneOp of the pending switch */
-    /* 0xBC */ u8 stack_depth;     /* index into scene_stack of the scene shown (fn_8009C110(1)) */
+    /* 0xBC */ u8 stack_depth;     /* index into scene_stack of the scene shown (sys_scene_get(1)) */
     /* 0xBD */ u8 debug_digit_sel; /* digit being edited in the debug menu */
     /* 0xBE */ u8 debug_row;       /* selected row of the debug menu page */
     /* 0xBF */ u8 min_retraces;    /* retraces per frame, default 2 (30 fps) */
@@ -116,11 +116,10 @@ GAME_STATIC_ASSERT(assert_GameSysState_min_retraces, GAME_OFFSETOF(GameSysState,
 GAME_STATIC_ASSERT(assert_GameSysState_fade_level, GAME_OFFSETOF(GameSysState, fade_level) == 0xC4);
 
 /*
- * The system state (0x801BBC70). Still named lbl_801BBC70 in symbols.txt; g_sys is
+ * The system state (0x801BBC70). Still named g_sys in symbols.txt; g_sys is
  * the proposed name. Defined in game/unit_8009C110.c.
  */
-extern GameSysState lbl_801BBC70;
-#define g_sys lbl_801BBC70
+extern GameSysState g_sys;
 
 /*
  * Pad query used throughout the game (game_pad_query). kind selects which

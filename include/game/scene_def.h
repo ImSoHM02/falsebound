@@ -28,7 +28,7 @@
 /*
  * Static scenery object of a stage or arena, 0x1C bytes. StageDef and ArenaDef
  * both start with 20 of these (0x230 bytes); entry i is loaded into model slot
- * 0x14 + i (fn_8009CB8C for stages, model_load_scene / fn_800C159C for arenas).
+ * 0x14 + i (map_stage_setup for stages, model_load_scene / fn_800C159C for arenas).
  */
 typedef struct ModelPlacement {
     /* 0x00 */ u16 model_id;       /* model id (loaded with model_load into the slot), MODEL_ID_NONE = unused */

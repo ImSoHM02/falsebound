@@ -27,7 +27,7 @@
 #include <sysdolphin/baselib/random.h>
 
 /* From other game units (not matched yet); move to their headers later. */
-int fn_8009C110(int which);                      /* unit_8009C110.c: scene getter (1: current scene) */
+int sys_scene_get(int which);                      /* unit_8009C110.c: scene getter (1: current scene) */
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);   /* gxstate.c: copies words */
 
 #ifdef TARGET_PC
@@ -137,8 +137,8 @@ void fn_800CFBC0(void)
     int scene;
     int i;
 
-    scene = fn_8009C110(1);
-    fn_8009E1C4(0);
+    scene = sys_scene_get(1);
+    dbg_overlay_set(0);
     if (scene != 2 && lbl_801D1080 != NULL) {
         game_free(lbl_801D1080);
         lbl_801D1080 = NULL;
@@ -179,7 +179,7 @@ void fn_800CE854(void)
             }
             if (done) {
                 fn_800CBD9C();
-                fn_8009E1C4(0);
+                dbg_overlay_set(0);
                 s->movie_stopping = 0;
                 s->movie_fullscreen = 0;
                 s->movie_playing = 0;
@@ -408,11 +408,11 @@ void fn_800CE854(void)
         break;
     }
     case 6:
-        fn_8009E440(2);
+        card_screen_start(2);
         s->state = 7;
         /* fallthrough */
     case 7:
-        switch (fn_8009E2AC()) {
+        switch (card_screen_step()) {
         case 2:
             if (fn_800A6D1C() & 4) {
                 s->state = 8;
@@ -484,11 +484,11 @@ void fn_800CE854(void)
         break;
     }
     case 9:
-        fn_8009E440(1);
+        card_screen_start(1);
         s->state = 0xA;
         /* fallthrough */
     case 10:
-        switch (fn_8009E2AC()) {
+        switch (card_screen_step()) {
         case 2:
             s->state = 0xE;
             break;
@@ -498,11 +498,11 @@ void fn_800CE854(void)
         }
         break;
     case 11:
-        fn_8009E440(5);
+        card_screen_start(5);
         s->state = 0xC;
         /* fallthrough */
     case 12:
-        switch (fn_8009E2AC()) {
+        switch (card_screen_step()) {
         case 2:
             s->state = 8;
             break;
@@ -686,7 +686,7 @@ void fn_800CE854(void)
         if (!done) {
             break;
         }
-        fn_8009E1C4(3);
+        dbg_overlay_set(3);
         model_set_dir(s->sel[2] + 0x11, 1);
         switch (s->sel[2]) {
         case 0:
@@ -732,7 +732,7 @@ void fn_800CE854(void)
         break;
     }
     case 18:
-        fn_8009E1C4(0);
+        dbg_overlay_set(0);
         if (s->sel[0] == 0) {
             fn_800A8428();
             fn_800A71EC(s->sel[2]);
@@ -741,12 +741,12 @@ void fn_800CE854(void)
             fn_800A8280();
         }
         fn_800A7DD8(0);
-        fn_8009D764(5, 0);
+        scene_request_replace(5, 0);
         snd_play(0x1036);
         break;
     case 19:
         if (fn_800A7EB8() != 0) {
-            fn_8009D764(5, 0);
+            scene_request_replace(5, 0);
             snd_play(0x1036);
         } else {
             s->sel[1] = 0;
@@ -755,7 +755,7 @@ void fn_800CE854(void)
         }
         break;
     case 20:
-        fn_8009E1C4(0);
+        dbg_overlay_set(0);
         if (s->sel[0] == 1) {
             u32 size;
             u8* src = fn_800A51DC(&size);
@@ -768,11 +768,11 @@ void fn_800CE854(void)
         }
         fn_800A71EC(s->sel[2]);
         if (s->sel[0] == 0) {
-            fn_8009E1F8(2, s->sel[3]);
+            dbg_var_set(2, s->sel[3]);
         } else {
-            fn_8009E1F8(2, 5);
+            dbg_var_set(2, 5);
         }
-        fn_8009D6D4(2, 0);
+        scene_request_push(2, 0);
         s->state = 0xE;
         break;
     case 21: {
@@ -803,9 +803,9 @@ void fn_800CE854(void)
                 fn_800AE63C(1, 1);
                 fn_800AE710(0, (int) (5.0f * ((f32) HSD_Rand() / 65536.0f)));
                 fn_800AE710(1, 0);
-                fn_8009E1F8(3, (int) (10.0f * ((f32) HSD_Rand() / 65536.0f)));
+                dbg_var_set(3, (int) (10.0f * ((f32) HSD_Rand() / 65536.0f)));
                 fn_800A7050((int) (3.0f * ((f32) HSD_Rand() / 65536.0f)));
-                fn_8009D6D4(3, 0);
+                scene_request_push(3, 0);
                 lbl_801D1088 = 1;
             }
         }
@@ -883,18 +883,18 @@ void fn_800CD904(void)
                 fn_800CBBD8(1);
             }
             if (s->movie_playing) {
-                int lvl = fn_8009E1E8();
+                int lvl = dbg_overlay_get();
 
                 if (t < 0x168) {
-                    fn_8009E1C4(0);
+                    dbg_overlay_set(0);
                 } else if (t < 0x257) {
-                    fn_8009E1C4(1);
+                    dbg_overlay_set(1);
                 } else if (t < 0x294) {
                     if (lvl < 6) {
-                        fn_8009E1C4(lvl + 1);
+                        dbg_overlay_set(lvl + 1);
                     }
                 } else if (lvl > 0) {
-                    fn_8009E1C4(lvl - 1);
+                    dbg_overlay_set(lvl - 1);
                 }
                 if (t >= 0x2E5) {
                     snd_play(0x1001);
@@ -1134,7 +1134,7 @@ void fn_800CD904(void)
         }
     }
     if (s->state == 7 || s->state == 10 || s->state == 12) {
-        fn_8009E26C();
+        card_screen_draw();
     }
 }
 

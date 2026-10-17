@@ -69,15 +69,15 @@ void main(void) {
     game_init();
     frame_index = 0;
     for (;;) {
-        volatile int disc = fn_8009E018();   /* drive state: < 0 or 1 = fine, 0 fatal, 2..6 errors */
-        volatile int paused = fn_8009D7F4(); /* SYSFLAG_PAUSED */
+        volatile int disc = disc_status_map();   /* drive state: < 0 or 1 = fine, 0 fatal, 2..6 errors */
+        volatile int paused = sys_paused_get(); /* SYSFLAG_PAUSED */
         volatile u32 start_retrace = VIGetRetraceCount();
         volatile u32 elapsed;
 
         /* Soft reset, unless the memory card screen is busy writing. */
         if (game_pad_update()) {
             int do_reset = 1;
-            if (fn_8009E25C() && save_is_busy()) {
+            if (sys_save_busy() && save_is_busy()) {
                 do_reset = 0;
             }
             if (do_reset) {
@@ -86,13 +86,13 @@ void main(void) {
                 OSResetSystem(no_disc, 0, 0);
             }
         }
-        fn_8009D9A4();
+        dbg_nop3();
         dvd_loader_tick();
 
     again:
         if (disc_error) {
             /* Disc error screen: no game logic, the scene is not drawn. */
-            fn_8009E150();
+            frame_begin();
             if (disc < 0 || disc == 1) {
                 snd_resume();
                 disc_error = 0;
@@ -103,28 +103,28 @@ void main(void) {
                 if (snapshot_valid && tex_slot_main_get()) {
                     draw_snapshot_quad();
                 }
-                fn_8009DD88(disc);
+                disc_error_draw(disc);
                 gfx_end_frame(0);
                 cam_end_current();
             }
         } else if (paused) {
             /* Pause screen: START unpauses. */
-            fn_8009E150();
+            frame_begin();
             if (disc >= 0 && disc != 1) {
                 snd_pause();
-                fn_8009D854(1);
+                sys_disc_error_set(1);
                 disc_error = 1;
                 goto again;
             }
             if (game_pad_query(0, PAD_Q_TRIGGER, HSD_PAD_START)) {
-                fn_8009D814(0);
+                sys_paused_set(0);
             }
             if (cam_select(1)) {
                 gfx_begin_frame(0);
                 if (snapshot_valid && tex_slot_main_get()) {
                     draw_snapshot_quad();
                 }
-                fn_8009DB5C();
+                pause_overlay_draw();
                 gfx_end_frame(0);
                 cam_end_current();
             }
@@ -132,32 +132,32 @@ void main(void) {
             /* Normal frame: one logic tick, then the 3D passes, then the HUD pass. */
             if (disc >= 0 && disc != 1) {
                 snd_pause();
-                fn_8009D854(1);
+                sys_disc_error_set(1);
                 disc_error = 1;
             } else if (cam_select(0)) {
-                fn_8009C268(); /* scene update */
+                scene_update(); /* scene update */
             }
-            fn_8009E150();
+            frame_begin();
             if (cam_select(0)) {
                 cam_update_model_cam();
                 light_begin(-1);
                 gfx_begin_frame(1);
-                fn_8009C72C(); /* scene 3D pass */
+                scene_draw_3d(); /* scene 3D pass */
                 gfx_end_frame(1);
                 gfx_begin_frame(0);
-                fn_8009C6E0();
+                scene_draw_3d_hudcam();
                 gfx_end_frame(0);
                 light_end(-1);
                 cam_end_current();
             }
             if (cam_select(1)) {
                 gfx_begin_frame(0);
-                fn_8009C598(); /* scene 2D / HUD pass */
-                if (fn_8009E1A8()) {
+                scene_draw_hud(); /* scene 2D / HUD pass */
+                if (dbg_rect_enabled()) {
                     gfx_draw_screen_copy(0, 0.0f, 0.5f);
                 }
                 if (snapshot_valid) {
-                    int level = fn_8009E1E8();
+                    int level = dbg_overlay_get();
                     if (level > 0) {
                         GXColor color = overlay_color_for(level);
 
@@ -165,28 +165,28 @@ void main(void) {
                     }
                 }
                 fade_draw();
-                fn_8009D9A8();
+                fade_screen_text();
                 gfx_end_frame(0);
                 cam_end_current();
             }
             /* Capture the finished frame for the pause / disc error screens. */
-            if (fn_8009D874() || fn_8009D834()) {
+            if (sys_step_get() || sys_disc_error_get()) {
                 snapshot_valid = tex_slot_main_capture(0, 1);
-                fn_8009D854(0);
+                sys_disc_error_set(0);
             } else {
                 snapshot_valid = 0;
             }
         }
 
         /* End of frame: finish the XFB copy, then wait for the retraces. */
-        fn_8009E130();
-        fn_8009D9A0();
-        fn_8009E100();
-        fn_8009D99C();
-        elapsed = fn_8009E094(start_retrace);
-        fn_8009D924(fn_8009D8B4() ? 0 : elapsed);
-        fn_8009D8D4(fn_8009D8F4());
-        fn_8009D948();
+        frame_end_hsd();
+        dbg_nop2();
+        frame_end_xfb();
+        dbg_nop1();
+        elapsed = vi_wait_frame(start_retrace);
+        sys_frame_retraces_set(sys_lockstep_get() ? 0 : elapsed);
+        sys_lockstep_set(sys_flag80_get());
+        sys_frame_count_inc();
         frame_index++;
     }
 }

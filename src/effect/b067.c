@@ -95,7 +95,7 @@ s32 _unresolved(B067Work* w, s32 cmd)
         w->tex[7] = w->tex[6];
         fn_800ACEB0(w->target, 0, 0x17);
         fn_800ACEB0(w->target, 1, 0x18);
-        w->burst.mode = fn_8009E22C(3);
+        w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0x10;

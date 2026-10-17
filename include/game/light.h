@@ -7,7 +7,7 @@
  *
  * Game-side light and shadow layer (src/game/light.c): eight light slots on
  * top of HSD_LObj, an optional shadow map per slot, and the render-to-texture
- * pre-pass that draws the shadow casters (fn_800A2C40, called from fn_8009E150).
+ * pre-pass that draws the shadow casters (fn_800A2C40, called from frame_begin).
  */
 #ifndef GAME_LIGHT_H
 #define GAME_LIGHT_H

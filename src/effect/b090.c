@@ -111,7 +111,7 @@ s32 _unresolved(B090Work* w, s32 cmd)
         fn_800ACEB0(w->target, 1, 0x1F);
         fn_800ACEB0(w->target, 2, 0x4B);
         fn_800ACEB0(w->target, 3, 0x4E);
-        w->burst.mode = fn_8009E22C(3);
+        w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0x5B;

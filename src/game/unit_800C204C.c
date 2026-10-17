@@ -90,7 +90,7 @@ CardMenuRow lbl_8018C950[CARD_MENU_PAGES][CARD_MENU_ROWS] = {
     },
 };
 
-/* Bonus skill card per debug level (fn_8009E22C(2)), handed to fn_800A7F74 by the enter and ranking handlers. */
+/* Bonus skill card per debug level (dbg_var_get(2)), handed to fn_800A7F74 by the enter and ranking handlers. */
 static const u8 lbl_8017AAAC[5] = { 0x63, 0x50, 0x3C, 0x1E, 0x01 };
 
 /* Sort order comparators of the monster list (.data, 0x8018CAD0): the key shown in each of the three detail slots (CardMenu.unk1446) picks one. */
@@ -114,7 +114,7 @@ void fn_800CA068(int arg)
         rank_mode = (arg >> 7) & 1;
         fail = 0;
         if (rank_mode != 0) {
-            int dv = fn_8009E22C(2);
+            int dv = dbg_var_get(2);
 
             if (dv >= 0 && dv < 5) {
                 fn_800A7F74(lbl_8017AAAC[dv]);
@@ -469,7 +469,7 @@ void fn_800C8664(void)
                                 snd_play(0x9002);
                                 break;
                             case 0x200:
-                                fn_8009D660();
+                                scene_request_pop();
                                 snd_play(0x9001);
                                 break;
                             }
@@ -935,7 +935,7 @@ void fn_800C8664(void)
             case 9:
                 if (fn_800AEDA0() == 0) {
                     m->mode[0] = 10;
-                    fn_8009D6D4(3, 0);
+                    scene_request_push(3, 0);
                 }
                 break;
             case 10: {
@@ -967,7 +967,7 @@ void fn_800C8664(void)
                         e.unkC = 0;
                         m->unk1458 = fn_800A4FA0(&e);
                     } else {
-                        fn_800A7F74(lbl_8017AAAC[fn_8009E22C(2)] | 0x80);
+                        fn_800A7F74(lbl_8017AAAC[dbg_var_get(2)] | 0x80);
                     }
                     if (m->unk1457 >= lim && m->side == fn_800AE69C()) {
                         snd_play(0x8704);

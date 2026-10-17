@@ -97,7 +97,7 @@ s32 _unresolved(B054Work* w, s32 cmd)
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         fn_800ACEB0(w->target, 0, 0x22);
         fn_800ACEB0(w->target, 1, 0x21);
-        w->burst.mode = fn_8009E22C(3);
+        w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0x10;

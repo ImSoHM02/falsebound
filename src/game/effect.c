@@ -262,11 +262,11 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
     b->hud_dim = 0x80;
     b->icon_style = 4;
     b->unk415 = 2;
-    b->unk41B = fn_8009E1E8();
-    fn_8009E1C4(0);
+    b->unk41B = dbg_overlay_get();
+    dbg_overlay_set(0);
     b->fl.slow = 0;
-    b->fl.hud6 = fn_8009D874();
-    fn_8009D894(0);
+    b->fl.hud6 = sys_step_get();
+    sys_step_set(0);
     b->fl.go_done = 0;
     b->fl.hud4 = 1;
     b->fl.init_done = 0;
@@ -355,7 +355,7 @@ void fn_800C1BC0(s32 flags)
     s32 side;
     s32 mon;
 
-    scene = fn_8009C110(-1);
+    scene = sys_scene_get(-1);
     asset_load(4, 0, 0);
     if (scene == 8) {
         asset_load(0, 6, 0);
@@ -655,14 +655,14 @@ void fn_800C0F4C(void)
     static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
     BattleState* b = &lbl_801BF7E0;
     Formation* f = fn_800A6A88(1, fn_800A67E8(1, b->side[1].army_slot)->id & 0xF);
-    s32 scene = fn_8009C110(-1);
+    s32 scene = sys_scene_get(-1);
     const u16* row = battle_bgm[fn_800A7218()];
     s32 cue = row[b->side[1].army_slot == 0];
 
     if (scene != 8) {
         if (f != NULL) {
             if (scene == 2) {
-                if (fn_8009E22C(2) >= 5) {
+                if (dbg_var_get(2) >= 5) {
                     cue = row[0];
                     switch (f->marshal) {
                     case 0x30:
@@ -1001,22 +1001,22 @@ s32 fn_800C0604(MonsterStats* st)
 void fn_800C0590(void)
 {
     BattleState* b = &lbl_801BF7E0;
-    s32 scene = fn_8009C110(-1);
+    s32 scene = sys_scene_get(-1);
 
     asset_release(4, 0);
     if (scene == 8) {
         asset_release(0, 6);
     }
-    fn_8009E1C4(b->unk41B);
-    fn_8009D894(b->fl.hud6);
+    dbg_overlay_set(b->unk41B);
+    sys_step_set(b->fl.hud6);
 }
 
 /* @fn fn_800BF650 */
 void fn_800BF650(void)
 {
     BattleState* b = &lbl_801BF7E0;
-    s32 scene = fn_8009C110(-1);
-    s32 dbg = fn_8009E1E8();
+    s32 scene = sys_scene_get(-1);
+    s32 dbg = dbg_overlay_get();
     s32 popups = fn_800AE080();
     Vec bb[2];
     Vec pos;
@@ -1057,7 +1057,7 @@ void fn_800BF650(void)
     held = game_pad_query(0, 0, -1);
     if (scene == 8) {
         if ((pressed & 0x1000) || b->order_head > 2) {
-            fn_8009D660();
+            scene_request_pop();
             return;
         }
         if (b->phase == 5) {
@@ -1075,10 +1075,10 @@ void fn_800BF650(void)
     anyfx = anyfx | cam_fx_update(0, 1);
     if (anyfx != 0) {
         if (b->fl.slow && dbg < 6) {
-            fn_8009E1C4(dbg + 1);
+            dbg_overlay_set(dbg + 1);
         }
     } else if (dbg > 0) {
-        fn_8009E1C4(dbg - 1);
+        dbg_overlay_set(dbg - 1);
     } else {
         b->fl.slow = 0;
     }
@@ -1253,7 +1253,7 @@ void fn_800BF650(void)
         delay = 0;
         bonus = -1;
         if (scene == 8) {
-            fn_8009D660();
+            scene_request_pop();
             return;
         }
         res = fn_800BA01C(&out);
@@ -1458,7 +1458,7 @@ void fn_800BF650(void)
             b->timer = b->timer - 1;
             return;
         }
-        fn_8009D660();
+        scene_request_pop();
         return;
     default:
         if ((b->phase != 5 || popups == 0) && (b->phase < 0x17 || (popups == 0 && anyfx == 0)) && (b->hud_40E == 0 || b->hud_40E >= 0x80)
@@ -1565,7 +1565,7 @@ void fn_800BC070(s32 side, s32 mon)
                         break;
                     }
                 }
-                if (handled == 0 && fn_8009E1E8() == 0) {
+                if (handled == 0 && dbg_overlay_get() == 0) {
                     stick = game_pad_get_stick(0, 1);
                     dx = 0;
                     dy = 0;
@@ -1630,7 +1630,7 @@ void fn_800BC070(s32 side, s32 mon)
                 snd_play(0x9001);
                 return;
             }
-            if (fn_8009E1E8() == 0 && (rep & 3)) {
+            if (dbg_overlay_get() == 0 && (rep & 3)) {
                 v = -1;
                 if (rep & 1) {
                     v = 1;
@@ -2255,7 +2255,7 @@ void fn_800BC070(s32 side, s32 mon)
                     break;
                 }
             }
-            if (handled == 0 && fn_8009E1E8() == 0) {
+            if (handled == 0 && dbg_overlay_get() == 0) {
                 stick = game_pad_get_stick(0, 1);
                 dx = 0;
                 dy = 0;
@@ -3771,7 +3771,7 @@ void fn_800BA328(s32 side, s32 v)
     u32 amount;
     u32 room;
 
-    if (fn_8009C110(-1) == 2) {
+    if (sys_scene_get(-1) == 2) {
         idx = model_get_index(fn_800AE52C(side, 0));
         if (idx >= 0xA1 && idx <= 0xA3) {
             return;
@@ -6589,7 +6589,7 @@ void fn_800B3DB8(s32 side, s32 mon)
                 id += 0x13;
             }
         }
-        fn_8009E1F8(3, b->arena);
+        dbg_var_set(3, b->arena);
         fn_800A7124(7);
         sum = sum / (u32) n;
         sm->def = fn_800A58D4(id);
@@ -6886,7 +6886,7 @@ void fn_800B3080(void)
     s32 side2;
     s32 mon2;
 
-    scene = fn_8009C110(-1);
+    scene = sys_scene_get(-1);
 
     y1 = 0x18 - ((s32) (lbl_801BF7E0.hud_408 << 7) / 128);
     if (scene == 8) {

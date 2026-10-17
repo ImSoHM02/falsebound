@@ -22,7 +22,7 @@ void fn_800919F0(GXColor* color, s32 msg, f32 x, f32 y);
 void fn_80091A30(u8 alpha, s32 msg, f32 x, f32 y);
 
 /* Other callees (units not matched yet). */
-u32 fn_8009D960(void);                                                 /* GameSysState.frame_count */
+u32 sys_frame_count_get(void);                                                 /* GameSysState.frame_count */
 void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);     /* sprite */
 void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);   /* message window frame */
 void fn_800A9AB8(int x, int y, int w, int h, u32 color);              /* filled rectangle */
@@ -68,7 +68,7 @@ void fn_800D3834(void)
 {
     SaveCtx* ctx = fn_8002B7EC();
     int msg = ctx->shown_message;
-    u32 anim = (fn_8009D960() / 10) % 3;
+    u32 anim = (sys_frame_count_get() / 10) % 3;
     s32 count;
     int arrow = 0;
     u16 buf[0x12C];

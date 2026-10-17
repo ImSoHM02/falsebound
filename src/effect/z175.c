@@ -145,7 +145,7 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         fn_800ACEB0(w->target, 2, 0x4F);
         fn_800ACEB0(w->target, 3, 0x14);
         fn_800ACEB0(w->target, 4, 0x22);
-        w->burst.mode = fn_8009E22C(3);
+        w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0xD;

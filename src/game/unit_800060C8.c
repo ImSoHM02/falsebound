@@ -409,7 +409,7 @@ void fn_80025724(int resume)
     g->story = fn_800A7218();
     g->mission = fn_800A71DC();
     g->unk24 = fn_800A523C();
-    g->stage = fn_8009E22C(6);
+    g->stage = dbg_var_get(6);
     asset_release(2, 0);
     asset_load(2, 0, g->stage);
     if (!(fn_800A6DAC() & 2) && g->mode != 9) {
@@ -451,7 +451,7 @@ void fn_80025724(int resume)
         g->prev_unit = 0;
         g->prev_side = 0;
         if (!(fn_800A6DAC() & 2)) {
-            t = fn_8009E22C(7);
+            t = dbg_var_get(7);
             if (t == 3) {
                 g->mode = 0x3E7;
                 g->flags2 |= 1;
@@ -1150,9 +1150,9 @@ void fn_800240F4(void)
     if (TestBit(g->flags2, 0) == 0) {
         fn_800079D4();
         if (TestBit(g->flags, 0xA)) {
-            fn_8009E1F8(3, g->unk74);
-            fn_8009E1F8(7, g_map_lights[0].key);
-            fn_8009D6D4(3, 0);
+            dbg_var_set(3, g->unk74);
+            dbg_var_set(7, g_map_lights[0].key);
+            scene_request_push(3, 0);
             return;
         }
     }
@@ -1172,7 +1172,7 @@ void fn_800240F4(void)
         }
         g->flags &= ~0x1000;
         snd_play(0x1037);
-        fn_8009D660();
+        scene_request_pop();
         return;
     }
     if (TestBit(g->flags, 0)) {
@@ -5514,7 +5514,7 @@ void fn_80017780(int mode, u8 side, u8 unit, const char* text)
     u32 frame;
     int icon;
 
-    frame = fn_8009D960();
+    frame = sys_frame_count_get();
     u = &g_map_units[side][unit];
     fn_8002D188(&u->head, &screen);
     if (TestBit(u->flags, 0)) {
@@ -7758,7 +7758,7 @@ void fn_8000F808(void)
     int i;
     int j;
 
-    frame = fn_8009D960();
+    frame = sys_frame_count_get();
     if (TestBit(g->sel_state, 12) && fn_8002CC2C(&g->sel_step, 0x30, 5) == 0) {
         g->sel_state &= ~0x1000;
         g->unk8--;
@@ -8028,7 +8028,7 @@ void fn_8000EEA4(void)
     int y;
     int x;
 
-    frame = fn_8009D960();
+    frame = sys_frame_count_get();
     if (TestBit(g->info_state, 14) && fn_8002CC58(&g->info_alpha, 0x80, 0x20) == 0) {
         g->info_state &= ~0x4000;
         g->unk8--;
@@ -8515,7 +8515,7 @@ void fn_8000BBA8(void)
     u8 slot;
     u8 v;
 
-    frame = fn_8009D960();
+    frame = sys_frame_count_get();
     base = &g_map_units[2][g_map.menu_base];
     node0 = MENU_NODE(base);
     unit = &g_map_units[node0->owner][node0->garrison[g_map.menu_slot]];

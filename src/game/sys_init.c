@@ -26,14 +26,14 @@ void fog_init(void);
 void model_init_all(void);
 void particle_init(void);
 void fn_800A98C4(void);
-void fn_8009EEB4(void);
+void sys_core_init(void);
 void fn_80091B2C(void);
 void model_create(s32 index);
 void tex_slot_main_init(s32 arg);
 void tex_slots_init_scratch(void);
 void snd_init(void);
 s32 asset_load(u8 kind, u8 sub, int id);
-void fn_8009D51C(s32 a, s32 b);
+void scene_switch(s32 a, s32 b);
 
 void game_shutdown(void)
 {
@@ -72,7 +72,7 @@ void game_init(void)
     model_init_all();
     particle_init();
     fn_800A98C4();
-    fn_8009EEB4();
+    sys_core_init();
     fn_80091B2C();
     for (i = 0; i < 0x14; i++) {
         model_create(i);
@@ -91,7 +91,7 @@ void game_init(void)
         game_set_clear_color(&clear);
     }
     HSD_VISetBlack(0);
-    fn_8009D51C(8, 0);
+    scene_switch(8, 0);
     fade_start(1, 0, 0, 0, 0x5A, 0);
     fade_set_auto_idle(1);
     fade_set_paused(1, 1);

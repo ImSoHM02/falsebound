@@ -22,7 +22,7 @@
  * One fade layer, 0xC bytes, two of them at 0x801BA990 (g_fade). The overlay
  * colour is `color` with its alpha scaled by the progress: `cur` counts from 0
  * up to `max`, advancing by `speed` per tick (0 = the retrace count of the
- * previous frame, fn_8009D914), and the alpha that is drawn is
+ * previous frame, sys_frame_retraces_get), and the alpha that is drawn is
  *   mode == 0:  color.a * (max - cur) / max   (fade in: the cover clears)
  *   mode != 0:  color.a * cur / max           (fade out: the screen is covered)
  * Slot 0 is the scene switcher's fade out (mode 1), slot 1 its fade in

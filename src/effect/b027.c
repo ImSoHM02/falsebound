@@ -40,7 +40,7 @@
  * from attachment point 0x34 to 0x36 of the first target (FxS80BWork). The beam's source follows point 0x36 until frame
  * 0x40. Both parts run from frame 0; the column's ring B starts at frame 0x1B and ends at 0x1F, stage 3 at 0x36, its
  * fade-out at 0x5A; the beam reaches stage 2 at 0x38, 4 at 0x3C, its trail points stop restarting at 0x41, it fades
- * from 0x78 and is over at 0xA0. Each frame also sets debug variable 11 to 2 (fn_8009E1C4(2)).
+ * from 0x78 and is over at 0xA0. Each frame also sets debug variable 11 to 2 (dbg_overlay_set(2)).
  */
 s32 _unresolved(FxB027Top* w, s32 cmd)
 {
@@ -93,7 +93,7 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    fn_8009E1C4(2);
+    dbg_overlay_set(2);
     fn_800ACE40(t0, 0, &b->sel[0]);
     fn_800ACE40(t0, 1, &b->sel[1]);
     if (w->ctl.frame < 0x40) {

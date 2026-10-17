@@ -356,7 +356,7 @@ typedef struct DrawQuadUV {
  * variable-length record). The first word is a bit field set by assignment
  * (the compiler emits one rlwimi/stb per member), most significant member
  * first. Confidence: high for offsets and widths (identical set-up code in
- * main, fn_8009DB5C, fn_8009DD88, gfx_draw_screen_copy and gfx_draw_main_tex_fullscreen), medium for
+ * main, pause_overlay_draw, disc_error_draw, gfx_draw_screen_copy and gfx_draw_main_tex_fullscreen), medium for
  * the meanings.
  */
 typedef struct DrawQuad {

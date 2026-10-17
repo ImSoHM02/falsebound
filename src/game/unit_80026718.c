@@ -23,7 +23,7 @@ GameTexImage** asset_get_image(u8 group, u8 index, int sub);
 void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h);
-u32 fn_8009D960(void);
+u32 sys_frame_count_get(void);
 SkillDef* fn_800A5660(int id);
 Formation* fn_800A6A88(int side, int formation);
 void fn_800ABB5C(int id, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
@@ -1934,7 +1934,7 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     f32 th;
 
     fn_800A1998();
-    if (fn_8009D960() % 20 > 12) {
+    if (sys_frame_count_get() % 20 > 12) {
         size = 0x12;
     } else {
         size = 0x10;

@@ -72,12 +72,12 @@ int fn_800A71DC(void);
 int fn_800A523C(void);
 ArmySlot* fn_800A67E8(int side, int slot);
 Formation* fn_800A6A88(int side, int formation);
-void fn_8009E1F8(int scene, int value);
-void fn_8009D764(int scene, int arg);
-void fn_8009D6D4(int scene, int arg);
-void fn_8009E440(int mode);
-int fn_8009E2AC(void);
-void fn_8009E26C(void);
+void dbg_var_set(int scene, int value);
+void scene_request_replace(int scene, int arg);
+void scene_request_push(int scene, int arg);
+void card_screen_start(int mode);
+int card_screen_step(void);
+void card_screen_draw(void);
 void fn_800D378C(u32 id);
 int fn_800D02FC(void);
 void fn_800D00D8(int a, int b, int c, int d, int e);
@@ -97,7 +97,7 @@ void fn_800A73AC(int side, int id, int v);
 int fn_800A5580(int id);
 void fn_800A7EB8(void);
 void fn_800A7B1C(void);
-u32 fn_8009D960(void);
+u32 sys_frame_count_get(void);
 
 static void hub_draw_icons(HubScene* hh);
 static void hub_draw_bg(HubScene* hh);
@@ -215,7 +215,7 @@ void hub_draw_hud(void)
 {
     HubScene* h = &g_hub;
     MissionScript* script = fn_8002B848(); /* unused, but the calls are in the original code */
-    u32 frame = fn_8009D960();
+    u32 frame = sys_frame_count_get();
     GXColor col = { 0x80, 0x80, 0x80, 0x00 };
     int i;
     HubScene* q; /* separate pointer variables, assigned in the call, give the helpers' parameters */
@@ -324,7 +324,7 @@ void hub_draw_hud(void)
         hub_draw_intro_text();
     }
     if (h->mode == 1) {
-        fn_8009E26C();
+        card_screen_draw();
     }
 }
 
@@ -381,7 +381,7 @@ static void hub_draw_icons(HubScene* hh)
     HubIcon* ic;
     int i;
 
-    if (fn_8009D960() % 30 < 15) {
+    if (sys_frame_count_get() % 30 < 15) {
         fn_8002CBC8(&hh->blink, 0, 8);
     } else {
         fn_8002CC58(&hh->blink, 0x40, 8);
@@ -411,23 +411,23 @@ void hub_update(void)
     HubScene* h = &g_hub;
 
     if (TestBit(h->flags, 0xB)) {
-        fn_8009E1F8(8, 1);
-        fn_8009D764(8, 0);
+        dbg_var_set(8, 1);
+        scene_request_replace(8, 0);
         h->flags &= ~HUBFLAG_TO_TITLE;
         return;
     }
     if (TestBit(h->flags, 0xA)) {
-        fn_8009E1F8(1, 0);
-        fn_8009D6D4(1, 0);
+        dbg_var_set(1, 0);
+        scene_request_push(1, 0);
         h->flags &= ~HUBFLAG_OPEN_CARDS;
         return;
     }
     if (TestBit(h->flags, 0)) {
         snd_play(0x1036);
-        fn_8009E1F8(6, h->stage);
+        dbg_var_set(6, h->stage);
         fn_800A7EB8();
         fn_800A7B1C();
-        fn_8009D6D4(6, 0);
+        scene_request_push(6, 0);
         h->flags &= ~HUBFLAG_START_MISSION;
         g_hub_script.pc++;
         return;
@@ -437,14 +437,14 @@ void hub_update(void)
     } else if (h->mode == 1) {
         int r;
         if (TestBit(h->flags, 0x12)) {
-            fn_8009E440(3);
+            card_screen_start(3);
             h->flags &= ~HUBFLAG_SAVE_A;
         }
         if (TestBit(h->flags, 0x13)) {
-            fn_8009E440(4);
+            card_screen_start(4);
             h->flags &= ~HUBFLAG_SAVE_B;
         }
-        r = fn_8009E2AC();
+        r = card_screen_step();
         if (r >= 4 || r < 2) {
             return;
         }

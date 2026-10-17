@@ -1355,7 +1355,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fn_8009E1C4(4);
+        dbg_overlay_set(4);
         ctl->done = 0;
         ctl->frame = 0;
         ctl->t = 0;

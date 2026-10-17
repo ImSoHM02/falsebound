@@ -42,7 +42,7 @@ void game_memset(void* dst, u8 value, u32 size);
 f32 fn_800A99F4(s32 angle); /* sine of a 16 bit angle */
 s32 fn_800A5828(s32 model_index, Vec* out);
 s32 fn_800A56B8(s32 model_index, s32 kind);
-s32 fn_8009D914(void); /* retraces per logic frame */
+s32 sys_frame_retraces_get(void); /* retraces per logic frame */
 
 /* Methods of the game's MObj classes (model_mobj1_init / model_mobj0_init install them); the source is in reverse address order, see the top. */
 HSD_TExp* model_mobj1_make_texp(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list);
@@ -1613,7 +1613,7 @@ void model_pass_end(void)
  * Advances the animation state of one model by one logic tick (advance != 0) and
  * re-poses its joint tree: channel 0 drives the HSD animation, channel 1 is the
  * animation being faded out and is blended in through a temporary joint tree.
- * The step is scaled by the number of retraces per frame (fn_8009D914), so
+ * The step is scaled by the number of retraces per frame (sys_frame_retraces_get), so
  * animations run in 60 Hz time.
  */
 void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
@@ -1628,7 +1628,7 @@ void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
     s32 wrapped;
     HSD_JObj* tmp;
 
-    dt = (f32) fn_8009D914();
+    dt = (f32) sys_frame_retraces_get();
     if (advance != 0) {
         if (m->anim_length[a->set[0]] != 0) {
             step = a->chan[0].speed * dt;

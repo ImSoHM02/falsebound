@@ -2212,9 +2212,9 @@ s32 _unresolved(void* arg, s32 cmd)
         w->tstage[0] = 1;
     }
     if (ctl->frame >= 0x23 && ctl->frame < 0xB7) {
-        fn_8009E1C4(1);
+        dbg_overlay_set(1);
     } else {
-        fn_8009E1C4(0);
+        dbg_overlay_set(0);
     }
     if (ctl->frame >= 0xAD && w->tstage[1] < 4) {
         w->tstage[1] = 4;

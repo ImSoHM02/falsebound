@@ -233,7 +233,7 @@ int fn_800D797C(void);
 void fn_800D3834(void);
 
 /*
- * The three memory card state machines that fn_8009E2AC steps once per frame while GameSysState.save_busy is set (1 card check, 2 load,
+ * The three memory card state machines that card_screen_step steps once per frame while GameSysState.save_busy is set (1 card check, 2 load,
  * 3..5 save with mode = save_busy - 3). The result is 0x100 when the screen finished, 0x200 when it was cancelled or failed and
  * (load only) 0x300; any other value means it is still running. `unused` is not read.
  */

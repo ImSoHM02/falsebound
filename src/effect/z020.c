@@ -2009,7 +2009,7 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
  * Magician, 0 and 1/2/3 of the partner by its model id), and until frame 0xB9 the beam start `mid` between them, then
  * runs the update. Stages: both beams 1 at frame 0xB9 and 4 at 0x136; the work area 5 at 0x145, 0xFFFE at 0x18A,
  * 0xFFFF at 0x19A (the models go back to their places and the model camera stops); the effect is done at 0x1AC and
- * gives up after 0x1C2 frames. The screen copy (fn_8009E1C4) is on from frame 0x23 to 0x144.
+ * gives up after 0x1C2 frames. The screen copy (dbg_overlay_set) is on from frame 0x23 to 0x144.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {
@@ -2130,9 +2130,9 @@ s32 _unresolved(void* arg, s32 cmd)
         w->bstage[1] = 1;
     }
     if (ctl->frame >= 0x23 && ctl->frame < 0x145) {
-        fn_8009E1C4(1);
+        dbg_overlay_set(1);
     } else {
-        fn_8009E1C4(0);
+        dbg_overlay_set(0);
     }
     if (ctl->frame >= 0x136 && w->bstage[0] < 4) {
         w->bstage[0] = 4;
