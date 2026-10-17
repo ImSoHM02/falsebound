@@ -53,7 +53,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
         }
         m->size = m->size + m->dsize;
         cam_get_billboard_mtx(cam);
-        fn_800A2894(cam, &m->pos);
+        math_mtx_translate_apply(cam, &m->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -120,7 +120,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
         c[1].z = 0.0f;
         c[2].z = 0.0f;
         c[3].z = 0.0f;
-        if (fn_800A2598(c, mv, &q.hdr, &depth) == 0) {
+        if (math_prim_to_view(c, mv, &q.hdr, &depth) == 0) {
             continue;
         }
         switch ((m->flags >> 4) & 3) {

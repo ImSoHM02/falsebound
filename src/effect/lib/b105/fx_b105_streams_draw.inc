@@ -47,7 +47,7 @@ static void fx_b105_streams_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             q.v[3].color.g = cg;
             q.v[3].color.b = cb;
             q.v[3].color.a = ca;
-            fn_800A2598(&s->pts[i][j], ctl->view, &q.hdr, &depth);
+            math_prim_to_view(&s->pts[i][j], ctl->view, &q.hdr, &depth);
             gfx_submit(&q.hdr, ot, 4.0f * depth);
         }
     }

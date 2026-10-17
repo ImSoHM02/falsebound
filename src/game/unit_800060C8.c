@@ -3928,7 +3928,7 @@ void fn_8001C74C(void)
     rot.x = g_map_camera.pitch;
     rot.y = g_map_camera.yaw;
     rot.z = 0.0f;
-    fn_800A28F4(m, &rot);
+    math_mtx_euler(m, &rot);
     PSMTXMultVec(m, &dir, &out);
     if (TestBit(g->pointer.flags, 20)) {
         mag = PSVECMag(&g->pointer.delta);
@@ -6023,7 +6023,7 @@ void fn_80016058(void)
 #ifdef TARGET_PC
     port_map_pointer_begin();
 #endif
-    fn_800A20F4(&a, &b, &c, &plane);
+    math_plane_from_points(&a, &b, &c, &plane);
     if (g_map_pad.stick_x != 0 || g_map_pad.stick_y != 0) {
         g->pointer.screen_x = 0.3f * (f32) g_map_pad.stick_x + g->pointer.screen_x;
         g->pointer.screen_y = 0.3f * (f32) g_map_pad.stick_y + g->pointer.screen_y;
@@ -6067,10 +6067,10 @@ void fn_80016058(void)
         g->pointer.pos.x = g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].x;
         g->pointer.pos.z = g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].z;
     } else {
-        fn_800A2570(&g->pointer.ray, g->pointer.screen_x, g->pointer.screen_y);
-        fn_800A1FB8(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.pos);
-        fn_800A2570(&g->pointer.ray, g->pointer.prev_x, g->pointer.prev_y);
-        fn_800A1FB8(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.delta);
+        math_image_plane_to_world(&g->pointer.ray, g->pointer.screen_x, g->pointer.screen_y);
+        math_plane_intersect_line(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.pos);
+        math_image_plane_to_world(&g->pointer.ray, g->pointer.prev_x, g->pointer.prev_y);
+        math_plane_intersect_line(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.delta);
         lim = 1440.0f - (2.0f + g->pointer.margin);
         g->pointer.delta.y = 0.0f;
         g->pointer.delta.x = g->pointer.delta.x - g->pointer.pos.x;
@@ -6171,8 +6171,8 @@ void fn_80015E98(HudXform* t)
         q.v[3].color.g = 0x80;
         q.v[3].color.b = 0x80;
         q.v[3].color.a = 0x80;
-        fn_800A2598(pts[0], (MtxPtr) t, (GfxPrim*) &q, depth);
-        fn_800A2598(pts[1], (MtxPtr) t, (GfxPrim*) &q, depth);
+        math_prim_to_view(pts[0], (MtxPtr) t, (GfxPrim*) &q, depth);
+        math_prim_to_view(pts[1], (MtxPtr) t, (GfxPrim*) &q, depth);
     }
 }
 

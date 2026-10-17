@@ -86,7 +86,7 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
             }
         }
         cam_get_billboard_mtx(rot);
-        fn_800A2894(rot, &s->pos);
+        math_mtx_translate_apply(rot, &s->pos);
         PSMTXConcat(view, rot, mv);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -136,7 +136,7 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
         corner[3].x = -s->size;
         corner[3].y = -s->size;
         corner[3].z = 0.0f;
-        if (fn_800A2598(corner, mv, &q.hdr, &depth) == 0) {
+        if (math_prim_to_view(corner, mv, &q.hdr, &depth) == 0) {
             continue;
         }
         switch ((s->flags >> 4) & 3) {

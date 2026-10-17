@@ -55,7 +55,7 @@ static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc)
             q.color.b = w->row_color[2];
             q.color.a = sc->row_alpha[i];
             a = i * 0x6580 + (i % 5) * 0x6983;
-            fn_800A2768(&pt, ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&pt, ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->row_y[i];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -84,7 +84,7 @@ static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc)
                 q.color.g = w->g_color[1];
                 q.color.b = w->g_color[2];
                 q.color.a = sc->alpha[i][j];
-                fn_800A2768(&pt, ctl->view, &vpx.pos, &depth);
+                math_world_to_view(&pt, ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = sc->y[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

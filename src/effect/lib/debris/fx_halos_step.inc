@@ -50,7 +50,7 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
             continue;
         }
         cam_get_billboard_mtx(cam);
-        fn_800A2894(cam, &h->pos);
+        math_mtx_translate_apply(cam, &h->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
@@ -114,7 +114,7 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
             switch ((h->flags >> 4) & 3) {
             case 1:
                 t = q.v[3].pos;

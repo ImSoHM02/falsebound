@@ -103,7 +103,7 @@ static void fx_burst_p2_spray_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2S
                 }
                 seed = i * 0x9580;
                 t = seed + (i % 5) * 0x1383;
-                fn_800A2768(&s->pts64[l][i], host->view, &tmpx.pos, &zr);
+                math_world_to_view(&s->pts64[l][i], host->view, &tmpx.pos, &zr);
                 c = tmpx.pos;
                 sz = s->size64[i];
                 sn = sz * fn_800A99F4(t - 0x2000);

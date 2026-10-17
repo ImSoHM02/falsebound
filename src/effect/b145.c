@@ -145,7 +145,7 @@ s32 _unresolved(B145Work* w, s32 cmd)
         rv.x = fx_atan2(len, 0.0f);
         rv.y = fx_atan2(dx, dz);
         rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         p.z = 0.0f;
         p.y = 0.0f;
         p.x = 0.0f;

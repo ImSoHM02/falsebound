@@ -65,9 +65,9 @@ static void fx_orbit32_draw_slf271(FxOrb64Ctl* host, FxSlf271OrbitWork* w, FxSlf
                 q.v[1].uv.v = u0;
                 q.v[2].uv.v = u1;
                 q.v[3].uv.v = u1;
-                fn_800A2768(&pv[0], host->view, &tmpx.pos, &zr[0]);
+                math_world_to_view(&pv[0], host->view, &tmpx.pos, &zr[0]);
                 pv[0] = tmpx.pos;
-                fn_800A2768(&pv[1], host->view, &tmpx.pos, &zr[1]);
+                math_world_to_view(&pv[1], host->view, &tmpx.pos, &zr[1]);
                 pv[1] = tmpx.pos;
                 fx_strip_quad(out, pv[0], pv[1], zr, w->width, w->width);
                 q.v[0].pos = out[0];

@@ -35,7 +35,7 @@ static void fx_mb_draw_r1(FxWaveCtl* ctl, FxMbWork_r1* w, void* unused)
     prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[1], 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    fn_800A2768(&w->org, ctl->view, &tmp.pos, &depth);
+    math_world_to_view(&w->org, ctl->view, &tmp.pos, &depth);
     for (r = 0; r < 16; r++) {
         if (r == 0) {
             q.q.v[0].color.r = w->shell_col[0];

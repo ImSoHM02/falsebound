@@ -49,7 +49,7 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
             r = s * (f32)e->life;
         }
         cam_get_billboard_mtx(m);
-        fn_800A2894(m, &e->pos);
+        math_mtx_translate_apply(m, &e->pos);
         PSMTXConcat(view, m, mm);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
@@ -81,7 +81,7 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
         c[3].x = -r;
         c[3].y = -r;
         c[3].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
             if (e->flags & 0x80) {
                 gfx_submit(&q.hdr, ot, 0);
             } else {

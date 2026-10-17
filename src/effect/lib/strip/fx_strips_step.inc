@@ -42,8 +42,8 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             continue;
         }
         idx = strip->seed;
-        fn_800A28F4(mv, &strip->rot);
-        fn_800A2894(mv, &strip->pos);
+        math_mtx_euler(mv, &strip->rot);
+        math_mtx_translate_apply(mv, &strip->pos);
         PSMTXConcat(view, mv, mv);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -107,7 +107,7 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             c[3].x = -strip->half + y;
             c[3].y = -x;
             c[3].z = z;
-            if (fn_800A2598(c, mv, &q.hdr, &depth) != 0) {
+            if (math_prim_to_view(c, mv, &q.hdr, &depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
             c[0].x = y;
@@ -122,7 +122,7 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             c[3].x = y;
             c[3].y = -x;
             c[3].z = -strip->half + z;
-            if (fn_800A2598(c, mv, &q.hdr, &depth) != 0) {
+            if (math_prim_to_view(c, mv, &q.hdr, &depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }

@@ -69,7 +69,7 @@ static void fx_vz069_rings_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
                 base = 0;
 #endif
                 a = (j % 3) * 0x850 + (idx++ * 0x1850 + base);
-                fn_800A2768(&s->r16pos[i][j], view3d->view, &vpx.pos, &depth);
+                math_world_to_view(&s->r16pos[i][j], view3d->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = s->r16size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

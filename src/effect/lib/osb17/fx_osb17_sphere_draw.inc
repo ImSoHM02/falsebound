@@ -65,7 +65,7 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
             pts[1] = s->sph[i][c + 1];
             pts[2] = s->sph[i + 1][c + 1];
             pts[3] = s->sph[i + 1][c];
-            fn_800A2598(pts, host->view, &q.q.hdr, &depth);
+            math_prim_to_view(pts, host->view, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
                 if (j == 0) {
                     a = ur + fu;

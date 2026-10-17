@@ -78,7 +78,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         sz = f->size;
         f->size = sz + f->dsize;
         cam_get_billboard_mtx(cam);
-        fn_800A2894(cam, &f->pos);
+        math_mtx_translate_apply(cam, &f->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -138,7 +138,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         c[3].x = -sz;
         c[3].y = -sz;
         c[3].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, &depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, &depth) != 0) {
             switch ((f->flags >> 4) & 3) {
             case 1: {
                 Vec t = q.v[3].pos;

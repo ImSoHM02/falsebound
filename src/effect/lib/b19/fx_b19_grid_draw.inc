@@ -94,7 +94,7 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&r1.hdr, 0x40000);
     prim_set_flag_bits(&r2.hdr, 0x40000);
-    fn_800A2768(&w->org, host->view, &dead.pos, depth);
+    math_world_to_view(&w->org, host->view, &dead.pos, depth);
     for (i = 0; i < 12; i++) {
         row = s->pts[i];
         for (j = 0; j < 12; j++) {

@@ -45,7 +45,7 @@ static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRings
             if (j != 0) {
                 w->ctr[j] = w->path[t];
             }
-            fn_800A2768(&w->ctr[j], host->view, &vpx.pos, &depth);
+            math_world_to_view(&w->ctr[j], host->view, &vpx.pos, &depth);
             bias = 2.0f * s->zr[j];
             for (m = 0; m < 2; m++) {
                 if (m == 0) {

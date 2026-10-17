@@ -2,7 +2,7 @@
  * Draws the six expanding rings of part B of the spray effects (placed by fx_rings6_place: three circles of 13
  * points each) while their progress is inside (0, 0x4000): the controller's transform is set to the ring's centre
  * and its two angle seeds, the model matrix is built the way the controller builds its own, and the two bands
- * between the circles are drawn as twelve quads each (fn_800A2598 projects four points through the matrix). The
+ * between the circles are drawn as twelve quads each (math_prim_to_view projects four points through the matrix). The
  * inner band fades from colour B (alpha 0) to colour A with the ring's alpha, the outer one back again.
  */
 static void fx_spray_b_draw6(FxWaveCtl* ctl, FxSprayB* w, FxSprayScratchB* s)
@@ -63,9 +63,9 @@ static void fx_spray_b_draw6(FxWaveCtl* ctl, FxSprayB* w, FxSprayScratchB* s)
             if (ctl->flags & 1) {
                 PSMTXCopy(ctl->base, m1);
                 if (ctl->flags & 2) {
-                    fn_800A2A30(m1, &ctl->scale);
+                    math_mtx_scale_apply(m1, &ctl->scale);
                 }
-                fn_800A2894(m1, &ctl->pos);
+                math_mtx_translate_apply(m1, &ctl->pos);
                 PSMTXConcat(ctl->view, m1, ctl->full);
                 if (ctl->flags & 4) {
                     MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -76,7 +76,7 @@ static void fx_spray_b_draw6(FxWaveCtl* ctl, FxSprayB* w, FxSprayScratchB* s)
                 rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
                 rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
                 rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-                fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+                math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
                 PSMTXConcat(m3, m4, ctl->full);
             }
             ctl->flags = 0;
@@ -144,7 +144,7 @@ static void fx_spray_b_draw6(FxWaveCtl* ctl, FxSprayB* w, FxSprayScratchB* s)
                     pts[1] = s->ring[r][j][k + 1];
                     pts[2] = s->ring[r][j + 1][k + 1];
                     pts[3] = s->ring[r][j + 1][k];
-                    fn_800A2598(pts, ctl->full, &q.q.hdr, &depth);
+                    math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
                     if (20.0f < depth) {
                         gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (depth - 1.0f)));
                     }

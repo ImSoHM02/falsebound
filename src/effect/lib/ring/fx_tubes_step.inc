@@ -74,8 +74,8 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
             n = t->nseg;
         }
         rate = 90.0f / n;
-        fn_800A28F4(mm, &t->rot);
-        fn_800A2894(mm, &t->pos);
+        math_mtx_euler(mm, &t->rot);
+        math_mtx_translate_apply(mm, &t->pos);
         PSMTXConcat(view, mm, mm);
         q.hdr.flags = 0x86;
         q.hdr.count_m1 = 3;
@@ -116,8 +116,8 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
             rot.x = fx_atan2(len, d.y);
             rot.y = fx_atan2(d.x, d.z);
             rot.z = 0.0f;
-            fn_800A28F4(rm, &rot);
-            fn_800A2894(rm, &p);
+            math_mtx_euler(rm, &rot);
+            math_mtx_translate_apply(rm, &p);
 
             w = -t->half;
             v[0].x = w;
@@ -164,10 +164,10 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
                 fa3 = v[3];
                 fa4 = v[4];
             }
-            if (fn_800A2598(&v[0], mm, &q.hdr, &depth) != 0) {
+            if (math_prim_to_view(&v[0], mm, &q.hdr, &depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
-            if (fn_800A2598(&v[4], mm, &q.hdr, &depth) != 0) {
+            if (math_prim_to_view(&v[4], mm, &q.hdr, &depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
 
@@ -216,10 +216,10 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
                 fb3 = v[3];
                 fb4 = v[4];
             }
-            if (fn_800A2598(&v[0], mm, &q.hdr, &depth) != 0) {
+            if (math_prim_to_view(&v[0], mm, &q.hdr, &depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
-            if (fn_800A2598(&v[4], mm, &q.hdr, &depth) != 0) {
+            if (math_prim_to_view(&v[4], mm, &q.hdr, &depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }

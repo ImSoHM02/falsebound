@@ -59,7 +59,7 @@ static void fx_wave_table_draw_r1(FxWaveHost230* host, FxWaveWork_fxwavetabledra
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     first = 0;
-    fn_800A2768(&w->center2, host->view, &vpx.pos, &depth);
+    math_world_to_view(&w->center2, host->view, &vpx.pos, &depth);
     if (first == 0) {
         bias = 0;
     } else {

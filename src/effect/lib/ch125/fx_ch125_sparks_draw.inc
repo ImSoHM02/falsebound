@@ -92,7 +92,7 @@ static void fx_ch125_sparks_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch
             q1.color.g = cg;
             q1.color.b = cb;
             q1.color.a = ca;
-            fn_800A2768(&s->spos[i], host->view, &dead.pos, &depth);
+            math_world_to_view(&s->spos[i], host->view, &dead.pos, &depth);
             c1 = dead.pos;
             sz = s->sscale[i];
             dx = sz * fn_800A99F4(a - 0x2000);
@@ -119,7 +119,7 @@ static void fx_ch125_sparks_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                fn_800A2768(&s->spos2[i], host->view, &dead.pos, &depth);
+                math_world_to_view(&s->spos2[i], host->view, &dead.pos, &depth);
                 c2 = dead.pos;
                 sz = 1.5f * s->sscale[i];
                 dx = sz * fn_800A99F4(a - 0x2000);

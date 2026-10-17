@@ -60,7 +60,7 @@ static void fx_vz069_water_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
             pts[1] = s->grid[i + 1][j];
             pts[2] = s->grid[i + 1][j + 1];
             pts[3] = s->grid[i][j + 1];
-            fn_800A2598(pts, view3d->view, &q.q.hdr, &depth[1]);
+            math_prim_to_view(pts, view3d->view, &q.q.hdr, &depth[1]);
             q.q.v[0].uv.u = u0;
             q.q.v[0].uv.v = u1;
             q.q.v[1].uv.u = u1;
@@ -90,7 +90,7 @@ static void fx_vz069_water_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
             pts[1] = s->grid2[i + 1][j];
             pts[2] = s->grid2[i + 1][j + 1];
             pts[3] = s->grid2[i][j + 1];
-            fn_800A2598(pts, view3d->view, &qs.q.hdr, &depth[0]);
+            math_prim_to_view(pts, view3d->view, &qs.q.hdr, &depth[0]);
             fx_quad_screen_uv2(&qs.q, 0, 0.0f);
             qs.q.v[0].pos = q.q.v[0].pos;
             qs.q.v[1].pos = q.q.v[1].pos;

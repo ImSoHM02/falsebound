@@ -227,7 +227,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
         } else {
             rv.z = -0.785398185f * w->scale;
         }
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         for (k = 0; k < 80; k++) {
             slot = fx_find_free_mote(w->motes, 160);
             if (slot >= 0) {

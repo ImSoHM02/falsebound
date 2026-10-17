@@ -70,7 +70,7 @@ static void fx_wave_rings16_draw_z061(FxWaveHost* host, FxWaveWork_z061rd* w, Fx
         pts = s->rec[e].v;
         mt = w->mtx[w->tgt16[e]];
         for (k = 0; k <= 16; k++) {
-            fn_800A2768(&pts[k], mt, &tmpx.pos, &depth[e][k]);
+            math_world_to_view(&pts[k], mt, &tmpx.pos, &depth[e][k]);
             pts[k] = tmpx.pos;
         }
         for (m = 0; m < 4; m++) {

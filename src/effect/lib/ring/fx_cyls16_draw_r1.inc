@@ -77,7 +77,7 @@ static void fx_cyls16_draw_r1(FxOrbView* view3d, FxCyls16DrawWork_fxcyls16drawr1
             pts[1] = s->pts[i][j + 1][0];
             pts[2] = s->pts[i][j + 1][1];
             pts[3] = s->pts[i][j][1];
-            fn_800A2598(pts, view3d->view, &q.q.hdr, depth);
+            math_prim_to_view(pts, view3d->view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }

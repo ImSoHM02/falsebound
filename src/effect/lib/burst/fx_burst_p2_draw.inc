@@ -119,7 +119,7 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                fn_800A2768(&s->pts[l][i], host->view, &tmpx.pos, &zr);
+                math_world_to_view(&s->pts[l][i], host->view, &tmpx.pos, &zr);
                 c = tmpx.pos;
                 sz = s->size[i];
                 sn = sz * fn_800A99F4(t - 0x2000);

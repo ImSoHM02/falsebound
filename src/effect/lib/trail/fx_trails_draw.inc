@@ -115,9 +115,9 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
             q.v[3].color.g = g1;
             q.v[3].color.b = b1;
             q.v[3].color.a = a1;
-            fn_800A2768(psp, host->view, &vp, &zd[0]);
+            math_world_to_view(psp, host->view, &vp, &zd[0]);
             acopy = psp[0];
-            fn_800A2768(&psp[1], host->view, &vp, &zd[1]);
+            math_world_to_view(&psp[1], host->view, &vp, &zd[1]);
             bcopy = psp[1];
             width = w->width;
             prev = c;

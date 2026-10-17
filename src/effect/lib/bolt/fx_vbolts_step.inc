@@ -139,9 +139,9 @@ static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)
                 c[3].y = b->width;
                 c[3].z = 0.0f;
                 cam_get_billboard_mtx(m);
-                fn_800A2894(m, &sp.out[0]);
+                math_mtx_translate_apply(m, &sp.out[0]);
                 PSMTXConcat(view, m, mm);
-                fn_800A2598(c, mm, &qc.hdr, &depth);
+                math_prim_to_view(c, mm, &qc.hdr, &depth);
                 mid.x = qc.pos[0].x + 0.5f * (qc.pos[1].x - qc.pos[0].x);
                 mid.y = qc.pos[2].y + 0.5f * (qc.pos[1].y - qc.pos[2].y);
                 mid.z = qc.pos[0].z;
@@ -149,9 +149,9 @@ static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)
                     qb = qc;
                     prev = mid;
                     cam_get_billboard_mtx(m);
-                    fn_800A2894(m, &sp.out[k]);
+                    math_mtx_translate_apply(m, &sp.out[k]);
                     PSMTXConcat(view, m, mm);
-                    fn_800A2598(c, mm, &qc.hdr, &depth);
+                    math_prim_to_view(c, mm, &qc.hdr, &depth);
                     mid.x = qc.pos[0].x + 0.5f * (qc.pos[1].x - qc.pos[0].x);
                     mid.y = qc.pos[2].y + 0.5f * (qc.pos[1].y - qc.pos[2].y);
                     mid.z = qc.pos[0].z;

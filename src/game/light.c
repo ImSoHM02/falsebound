@@ -79,7 +79,7 @@ int prim_set_blend_mode(Draw2DQuad* quad, int mode);
 int prim_set_tex_keep_mode(Draw2DQuad* quad, Draw2DTex** textures, int index);
 int prim_set_mtx(Draw2DQuad* quad, int count);
 void gfx_draw_prim(Draw2DQuad* quad);
-int fn_800A2768(Vec3* position, MtxPtr view, Vec3* out, f32* depth);
+int math_world_to_view(Vec3* position, MtxPtr view, Vec3* out, f32* depth);
 
 static f32 lbl_801BC6B8 = 0;
 static s32 lbl_801BC6BC = 0;
@@ -912,7 +912,7 @@ int fn_800A2C40(void)
                 if (!(flags[q] & 4)) {
                     continue;
                 }
-                if (fn_800A2768(&pos[q], shadow_mtx, &view, &depth) == 0) {
+                if (math_world_to_view(&pos[q], shadow_mtx, &view, &depth) == 0) {
                     continue;
                 }
                 half = radius[q];

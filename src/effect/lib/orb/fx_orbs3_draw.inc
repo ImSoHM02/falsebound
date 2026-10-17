@@ -99,7 +99,7 @@ static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s)
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             a = acc + ((i % 3) * 0x850 + base);
-            fn_800A2768(&s->pos[i], view3d->view, &vp, &depth);
+            math_world_to_view(&s->pos[i], view3d->view, &vp, &depth);
             if (s->alpha1[i] != 0) {
                 cr = w->col1[0];
                 cg = w->col1[1];

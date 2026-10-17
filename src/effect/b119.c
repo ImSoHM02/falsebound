@@ -517,7 +517,7 @@ static void fn_122_F20(B119Work* w, B119Fx* fx, B119Scratch* s)
             q.c1.g = g;
             q.c1.b = b;
             q.c1.a = a;
-            fn_800A2598(s->trail[i], w->view, &q.hdr, &depth);
+            math_prim_to_view(s->trail[i], w->view, &q.hdr, &depth);
             gfx_submit(&q.hdr, ot, 4.0f * depth);
         }
     }
@@ -613,7 +613,7 @@ static void fn_122_1228(B119Work* w, B119Fx* fx, B119Scratch* s)
                 q.color.b = fx->ring_color[2];
                 q.color.a = s->ring_alpha[i][j];
                 ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                fn_800A2768(&s->ring_pos[i][j], w->view, &view, &depth);
+                math_world_to_view(&s->ring_pos[i][j], w->view, &view, &depth);
                 v = view;
                 sc = s->ring_scale[i][j];
                 c = sc * fn_800A99F4(ang - 0x2000);
@@ -753,7 +753,7 @@ static void fn_122_174C(B119Work* w, B119Fx* fx, B119Scratch* s)
                 q.color.b = fx->spark_color[2];
                 q.color.a = s->spark_alpha[i][j];
                 ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                fn_800A2768(&s->spark_pos[i][j][0], w->view, &view, &depth);
+                math_world_to_view(&s->spark_pos[i][j][0], w->view, &view, &depth);
                 v = view;
                 sc = s->spark_scale[i][j];
                 c = sc * fn_800A99F4(ang - 0x2000);
@@ -779,7 +779,7 @@ static void fn_122_174C(B119Work* w, B119Fx* fx, B119Scratch* s)
                 ln.c1.g = fx->spark_color[1];
                 ln.c1.b = fx->spark_color[2];
                 ln.c1.a = 0;
-                fn_800A2598(s->spark_pos[i][j], w->view, &ln.hdr, &depth);
+                math_prim_to_view(s->spark_pos[i][j], w->view, &ln.hdr, &depth);
                 gfx_submit(&ln.hdr, ot, 4.0f * depth);
             }
         }

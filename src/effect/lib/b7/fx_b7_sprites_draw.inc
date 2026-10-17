@@ -93,7 +93,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                 for (k = 0; k < 5; k++) {
                     ang = tc + t;
                     in = s->pts[i][j][k];
-                    fn_800A2768(&in, ctl->view, &tmpx.pos, &zr);
+                    math_world_to_view(&in, ctl->view, &tmpx.pos, &zr);
                     c = tmpx.pos;
                     gs = s->size[i][j][k];
                     sn = gs * fn_800A99F4(ang - 0x2000);

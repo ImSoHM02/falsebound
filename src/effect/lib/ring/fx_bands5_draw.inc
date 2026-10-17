@@ -50,7 +50,7 @@ static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (g = 0; g < 5; g++) {
         if (w->live[g] > 0) {
-            fn_800A2768(&s->centre[g], host->view, &cx.pos, &zr[0]);
+            math_world_to_view(&s->centre[g], host->view, &cx.pos, &zr[0]);
             for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->cb[0][g];

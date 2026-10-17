@@ -274,7 +274,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
         rot.x = fx_atan2(h, d.y);
         rot.y = fx_atan2(d.x, d.z);
         rot.z = 0.0f;
-        fn_800A28F4(m, &rot);
+        math_mtx_euler(m, &rot);
         for (i = 0, p = pts; i < 2; i++, p++) {
             if (w->mode == 2) {
                 if (side == 1) {

@@ -35,7 +35,7 @@ static void fx_spire_rings_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch*
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 2; i++) {
-        fn_800A2768(&w->org[i], host->view, &tmpx.pos, &depth);
+        math_world_to_view(&w->org[i], host->view, &tmpx.pos, &depth);
         c = tmpx.pos;
         n = (s32)(2.0f * s->rad[i]);
         for (j = 0; j < 2; j++) {

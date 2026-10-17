@@ -71,9 +71,9 @@ static void fx_orbit64_draw(FxWaveHost230* host, FxOrbit64DrawWork* w, FxOrbit64
             q.v[2].uv.v = u1;
             q.v[3].uv.u = 0.0f;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts[i][k], host->view, &dead.pos, &zr[0]);
+            math_world_to_view(&s->pts[i][k], host->view, &dead.pos, &zr[0]);
             pv[0] = dead.pos;
-            fn_800A2768(&s->pts[i][k + 1], host->view, &dead.pos, &zr[1]);
+            math_world_to_view(&s->pts[i][k + 1], host->view, &dead.pos, &zr[1]);
             pv[1] = dead.pos;
             fx_strip_quad(out, pv[0], pv[1], zr, wd, wd);
             q.v[0].pos = out[0];

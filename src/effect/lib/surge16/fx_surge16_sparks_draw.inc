@@ -59,7 +59,7 @@ static void fx_surge16_sparks_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurg
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->pts[i], host->view, &dead.pos, &zr);
+            math_world_to_view(&s->pts[i], host->view, &dead.pos, &zr);
             sz = s->size[i];
             c = dead.pos;
             sn = sz * fn_800A99F4(t - 0x2000);

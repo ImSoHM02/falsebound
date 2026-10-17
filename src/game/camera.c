@@ -6,13 +6,13 @@
 #include <sysdolphin/baselib/wobj.h>
 
 /* Functions of units that are not matched yet; move to their headers later. */
-void fn_800A2A90(Vec* dir, Mtx out);
-void fn_800A2ACC(Vec* dir, Vec* out);
+void math_mtx_look_dir(Vec* dir, Mtx out);
+void math_dir_to_euler(Vec* dir, Vec* out);
 s32 fn_8009D914(void);
 HSD_CObj* model_get_cobj(s32 model);
 s32 model_stop_cam_anim(s32 model);
 HSD_CObj* model_start_cam_anim(s32 model, s32 anim_set, f32 start, f32 rate);
-void fn_800A27F8(Mtx out, Vec* scale, Vec* rot, Vec* rot2);
+void math_build_srt(Mtx out, Vec* scale, Vec* rot, Vec* rot2);
 s32 light_end(s32 light);
 s32 light_begin(s32 light);
 s32 fn_800A3BB0(s32 light, CamLightSave* saved);
@@ -73,7 +73,7 @@ int cam_get_billboard_mtx(Mtx out)
         return 0;
     }
     HSD_CObjGetEyeVector(cobj, &eye);
-    fn_800A2A90(&eye, out);
+    math_mtx_look_dir(&eye, out);
     return 1;
 }
 
@@ -86,7 +86,7 @@ int cam_get_eye_angles(Vec* out)
         return 0;
     }
     HSD_CObjGetEyeVector(cobj, &eye);
-    fn_800A2ACC(&eye, out);
+    math_dir_to_euler(&eye, out);
     return 1;
 }
 
@@ -279,7 +279,7 @@ int cam_update_model_cam(void)
             HSD_CObjAnim(cobj);
         }
         if (HSD_CObjMtxIsDirty(cobj) && model_get_xform(g_cur_model_cam, (ModelXform*) &xform)) {
-            fn_800A27F8(model_mtx, &xform.scale, &xform.rot, NULL);
+            math_build_srt(model_mtx, &xform.scale, &xform.rot, NULL);
             HSD_CObjGetEyePosition(cobj, &eye);
             HSD_CObjGetInterest(cobj, &interest);
             HSD_CObjGetUpVector(cobj, &up);

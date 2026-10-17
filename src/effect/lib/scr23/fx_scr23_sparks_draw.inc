@@ -64,7 +64,7 @@ static void fx_scr23_sparks_draw(FxOrbView* view3d, FxScr23Top* w, FxScr23Scratc
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&sc->pts_a[i], view3d->view, &dead.pos, &depth);
+            math_world_to_view(&sc->pts_a[i], view3d->view, &dead.pos, &depth);
             vp2 = dead.pos;
             sz = sc->size_a[i];
             su = sz * fn_800A99F4(a - 0x2000);

@@ -85,7 +85,7 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
         p[0].x = p[1].x + s->vel.x;
         p[0].y = p[1].y + s->vel.y;
         p[0].z = p[1].z + s->vel.z;
-        if (fn_800A2598(p, view, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(p, view, &q.hdr, depth) != 0) {
             gfx_submit(&q.hdr, NULL, (u32)(4.0f * depth[0]));
         }
     }

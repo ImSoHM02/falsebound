@@ -53,7 +53,7 @@ static void fx_fs9_d_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q.color.b = w->d_col[2];
                 q.color.a = s->d_alpha[i][j];
                 a = j * 0x1850 + ((j % 3) * 0x850 + base);
-                fn_800A2768(&s->d_pos[i][j], ctl->view, &dead.pos, &depth);
+                math_world_to_view(&s->d_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->d_size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

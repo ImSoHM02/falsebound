@@ -751,7 +751,7 @@ static void fn_162_21F8(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    fn_800A2768(&s->mb_org, ctl->view, &tmp.pos, &depth);
+    math_world_to_view(&s->mb_org, ctl->view, &tmp.pos, &depth);
     cr = (w->shell_col[0] * w->shell_lv) / 16384;
     cg = (w->shell_col[1] * w->shell_lv) / 16384;
     cb = (w->shell_col[2] * w->shell_lv) / 16384;
@@ -913,7 +913,7 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
             wa *= 1.2f;
             wb *= 1.2f;
         }
-        fn_800A2768(&s->sph_org, host->view, &dead.pos, &zr[0]);
+        math_world_to_view(&s->sph_org, host->view, &dead.pos, &zr[0]);
         vp = dead.pos;
         pc = vp;
         for (k = 0; k < 32; k++) {
@@ -937,7 +937,7 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = 0;
-            fn_800A2768(&s->sph_pts[k], host->view, &dead.pos, &zr[1]);
+            math_world_to_view(&s->sph_pts[k], host->view, &dead.pos, &zr[1]);
             cur = dead.pos;
             b = dead.pos;
             a = vp;
@@ -1061,7 +1061,7 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
             q.color.b = w->scol[2];
             q.color.a = s->salpha[i];
             a = i * 0x1850 + ((i % 3) * 0x850 + spin);
-            fn_800A2768(&s->spos[i], ctl->view, &p2.pos, &depth);
+            math_world_to_view(&s->spos[i], ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = s->ssize[i];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -1202,7 +1202,7 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     p3.v[3].color.g = w->gcol[1];
     p3.v[3].color.b = w->gcol[2];
     p3.v[3].color.a = 0x20;
-    fn_800A2768(&w->start, host->view, &vp.pos, &depth);
+    math_world_to_view(&w->start, host->view, &vp.pos, &depth);
     c = vp.pos;
     su = 633.0f / -c.z;
     ex = c.x * su;

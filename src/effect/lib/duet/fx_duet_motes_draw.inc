@@ -55,7 +55,7 @@ static void fx_duet_motes_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)
                 q.color.b = w->col_m[2];
                 q.color.a = sc->alpha_m[i][j];
                 ang = j * 0x1850 + ((j % 3) * 0x850 + spin);
-                fn_800A2768(&sc->pos_m[i][j], ctl->view, &dead.pos, &depth);
+                math_world_to_view(&sc->pos_m[i][j], ctl->view, &dead.pos, &depth);
                 c = dead.pos;
                 sz = sc->size_m[i][j];
                 sn = sz * fn_800A99F4(ang - 0x2000);

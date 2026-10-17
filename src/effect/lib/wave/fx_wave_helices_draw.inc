@@ -52,7 +52,7 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         if (w->n16[e] > 0 && w->n16[e] < 0x4000) {
-            fn_800A2768(&w->pos5d0[e], host->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&w->pos5d0[e], host->view, &tmpx.pos, &zr[0]);
             vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 32; k++) {
@@ -88,7 +88,7 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
                 q.q.v[3].color.g = cg;
                 q.q.v[3].color.b = cb;
                 q.q.v[3].color.a = ca;
-                fn_800A2768(&s->helix[e][k], host->view, &tmpx.pos, &zr[1]);
+                math_world_to_view(&s->helix[e][k], host->view, &tmpx.pos, &zr[1]);
                 cur = tmpx.pos;
                 b = tmpx.pos;
                 a = vp;

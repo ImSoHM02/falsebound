@@ -89,7 +89,7 @@ static void fx_chain_draw_r2(FxOrbView* view3d, FxChainWork_fxchaindrawr2* w, Fx
                         ty[k][m] = s->size[i][j][k] * fn_800A99F4(ang + 0x4000);
                     }
                 }
-                fn_800A2768(&s->pts[i][j], view3d->view, &vpx.pos, &depth);
+                math_world_to_view(&s->pts[i][j], view3d->view, &vpx.pos, &depth);
                 for (k = 0; k < 2; k++) {
                     if (k == 0) {
                         wd = 4.0f;

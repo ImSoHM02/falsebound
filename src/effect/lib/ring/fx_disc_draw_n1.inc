@@ -52,7 +52,7 @@ static void fx_disc_draw_n1(void* unused, FxDiscDrawWork_fxdiscdrawr1_fxdiscdraw
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    fn_800A2768(&w->pos, w->view, &vpx.pos, &depth);
+    math_world_to_view(&w->pos, w->view, &vpx.pos, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             q.v[0].color.r = w->ca[0];

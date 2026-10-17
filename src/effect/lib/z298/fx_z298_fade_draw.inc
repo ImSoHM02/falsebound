@@ -31,7 +31,7 @@ static void fx_z298_fade_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     prim_set_mtx(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_blend_mode(&q.hdr, 1);
-    fn_800A2768(&zero, ctl->view, &p2.pos, depth);
+    math_world_to_view(&zero, ctl->view, &p2.pos, depth);
     if (w->fade != 0) {
         hw = 320.0f;
         hh = 240.0f;

@@ -116,7 +116,7 @@ static s32 fx_rkt_hprisms_step(FxRktPrism* e, GfxOT* ot, s32 count)
         rot.x = fx_atan2(lxz, d.y);
         rot.y = fx_atan2(d.x, d.z);
         rot.z = 0.0f;
-        fn_800A28F4(rm, &rot);
+        math_mtx_euler(rm, &rot);
         pp = (Vec*)&pts;
         pq = pp;
         for (j = 0; j < 10; j++) {
@@ -131,7 +131,7 @@ static s32 fx_rkt_hprisms_step(FxRktPrism* e, GfxOT* ot, s32 count)
         for (k = 0; k < 4; k++) {
             c[2] = pp[5];
             c[3] = pp[0];
-            fn_800A2598(c, view, &q.hdr, depth);
+            math_prim_to_view(c, view, &q.hdr, depth);
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             pp++;
         }

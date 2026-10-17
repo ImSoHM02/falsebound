@@ -88,7 +88,7 @@ static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveWork_fxwavehelices
             wa = w->wa16[e];
             wb = w->wb16[e];
             mt = w->mtx[w->tgt16[e]];
-            fn_800A2768(&w->pos77c[e], mt, &tmpx.pos, &zr[0]);
+            math_world_to_view(&w->pos77c[e], mt, &tmpx.pos, &zr[0]);
             vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 32; k++) {
@@ -124,7 +124,7 @@ static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveWork_fxwavehelices
                 q.q.v[3].color.g = cg;
                 q.q.v[3].color.b = cb;
                 q.q.v[3].color.a = ca;
-                fn_800A2768(&s->helix[e][k], mt, &tmpx.pos, &zr[1]);
+                math_world_to_view(&s->helix[e][k], mt, &tmpx.pos, &zr[1]);
                 cur = tmpx.pos;
                 b = tmpx.pos;
                 a = vp;

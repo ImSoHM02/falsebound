@@ -60,7 +60,7 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
         pts[1] = s->screen[i][1];
         pts[2] = s->screen[i][2];
         pts[3] = s->screen[i][3];
-        fn_800A2768(&s->src, host->view, &dead.pos, &depth);
+        math_world_to_view(&s->src, host->view, &dead.pos, &depth);
         c = dead.pos;
         fx_quad_screen_uvc(&q.q, pts, &c, &cu, &cv, 1.0f);
         keep = q.q.v[2].uv;

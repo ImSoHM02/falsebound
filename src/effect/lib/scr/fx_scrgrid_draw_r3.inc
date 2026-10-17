@@ -70,7 +70,7 @@ static void fx_scrgrid_draw_r3(void* unused, FxScrGridWork_fxscrgriddrawr3* w, F
         fx_quad_texture(&q.q, w->tex, 8, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     }
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    fn_800A2768(&s->pt, (f32(*)[4])&w->g[15], &vpx.pos, &depth);
+    math_world_to_view(&s->pt, (f32(*)[4])&w->g[15], &vpx.pos, &depth);
     rp = gb;
     for (i = 0; i < 16; i++) {
         cr = w->rgb[0];

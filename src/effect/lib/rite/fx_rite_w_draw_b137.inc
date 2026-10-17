@@ -75,7 +75,7 @@ static void fx_rite_w_draw_b137(FxWaveHost* host, FxRiteWork_fxritewdrawb137* w,
         if (s->live_w[i] != 0) {
             wa = w->wa_w[i];
             wb = w->wb_w[i];
-            fn_800A2768(&s->org_w[i], host->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->org_w[i], host->view, &tmpx.pos, &zr[0]);
             vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 32; k++) {
@@ -111,7 +111,7 @@ static void fx_rite_w_draw_b137(FxWaveHost* host, FxRiteWork_fxritewdrawb137* w,
                 q.q.v[3].color.g = cg;
                 q.q.v[3].color.b = cb;
                 q.q.v[3].color.a = ca;
-                fn_800A2768(&s->helix_w[i][k], host->view, &tmpx.pos, &zr[1]);
+                math_world_to_view(&s->helix_w[i][k], host->view, &tmpx.pos, &zr[1]);
                 cur = tmpx.pos;
                 b = tmpx.pos;
                 a = vp;

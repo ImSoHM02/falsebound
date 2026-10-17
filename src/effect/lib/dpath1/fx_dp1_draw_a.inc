@@ -77,7 +77,7 @@ static void fx_dp1_draw_a(FxOrb64Ctl* ctl, FxDP1Work* w, FxDPathScratch* sc)
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&sc->pts[i], ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&sc->pts[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size[i];
             su = sz * fn_800A99F4(a - 0x2000);

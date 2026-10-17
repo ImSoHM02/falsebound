@@ -43,7 +43,7 @@ static void fx_spire_sprites_draw(void* unused, FxSpire* w, FxSpireScratch* s)
             q.color.g = w->col_a[1];
             q.color.b = w->col_a[2];
             q.color.a = s->alpha128[i];
-            fn_800A2768(&s->pts128[i], w->mtx1, &tmpx.pos, &depth);
+            math_world_to_view(&s->pts128[i], w->mtx1, &tmpx.pos, &depth);
             c = tmpx.pos;
             sx = s->size1[i];
             sy = s->size2[i];

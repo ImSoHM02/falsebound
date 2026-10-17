@@ -97,7 +97,7 @@ static void fx_heal_disc_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
             pts[1] = s->disc[j][k + 1];
             pts[2] = s->disc[j + 1][k + 1];
             pts[3] = s->disc[j + 1][k];
-            fn_800A2598(pts, ctl->full, &q.hdr, &depth);
+            math_prim_to_view(pts, ctl->full, &q.hdr, &depth);
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }

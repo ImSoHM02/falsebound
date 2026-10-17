@@ -69,7 +69,7 @@ static void fx_gr45_sprites_draw(FxWaveCtl* ctl, FxGr45Work* w, FxGr45Scratch* s
             q.color.g = w->cg[i % 3];
             q.color.b = w->cb[i % 3];
             q.color.a = sc->alpha[i];
-            fn_800A2768(&sc->pts[i], ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&sc->pts[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size[i];
             su = sz * fn_800A99F4(a - 0x2000);

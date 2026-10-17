@@ -628,8 +628,8 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    fn_800A2768(&ctl->src, ctl->view, &dead.pos, &d1);
-    fn_800A2768(&ctl->p20, ctl->view, &dead.pos, &d2);
+    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &d1);
+    math_world_to_view(&ctl->p20, ctl->view, &dead.pos, &d2);
     if (d1 < d2) {
         w->depth = d1;
     } else {
@@ -661,9 +661,9 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         if (ctl->flags & 1) {
             PSMTXCopy(ctl->base, m1);
             if (ctl->flags & 2) {
-                fn_800A2A30(m1, &ctl->scale);
+                math_mtx_scale_apply(m1, &ctl->scale);
             }
-            fn_800A2894(m1, &ctl->pos);
+            math_mtx_translate_apply(m1, &ctl->pos);
             PSMTXConcat(ctl->view, m1, ctl->full);
             if (ctl->flags & 4) {
                 MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -674,7 +674,7 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
             rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
             rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-            fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+            math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
             PSMTXConcat(m3, m4, ctl->full);
         }
         ctl->flags = 0;
@@ -1036,7 +1036,7 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[1], 8, 0, w->k288c, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    fn_800A2768(&s->mb_org, w->mtx, &tmp.pos, &depth);
+    math_world_to_view(&s->mb_org, w->mtx, &tmp.pos, &depth);
     for (r = 0; r < 16; r++) {
         q.q.v[0].color.r = w->shell_col[0];
         q.q.v[0].color.g = w->shell_col[1];
@@ -1243,7 +1243,7 @@ static void fn_10_47FC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 2);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    fn_800A2768(&w->ring_org, ctl->view, &dead.pos, &depth);
+    math_world_to_view(&w->ring_org, ctl->view, &dead.pos, &depth);
     zb = 2.0f * s->ring_zr;
     for (pass = 0; pass < 2; pass++) {
         aa = w->ring_ca[3][b];
@@ -1475,7 +1475,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q1.color.g = cg;
             q1.color.b = cb;
             q1.color.a = s->alphaa[i];
-            fn_800A2768(&s->ptsa[i], ctl->view, &dead.pos, &depth);
+            math_world_to_view(&s->ptsa[i], ctl->view, &dead.pos, &depth);
             c1 = dead.pos;
             sz = s->sizea[i];
             dx = sz * fn_800A99F4(a - 0x2000);
@@ -1569,7 +1569,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q2.color.g = 0x80;
             q2.color.b = 0x80;
             q2.color.a = s->alphaa[i];
-            fn_800A2768(&s->ptsa[i], ctl->view, &dead.pos, &depth);
+            math_world_to_view(&s->ptsa[i], ctl->view, &dead.pos, &depth);
             c2 = dead.pos;
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);
@@ -1660,7 +1660,7 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     prim_set_flag_bits(&q2.q.hdr, 0x40000);
     prim_set_flag_bits(&q3.hdr, 0x40000);
     prim_set_blend_mode(&q3.hdr, 1);
-    fn_800A2768(&zero, ctl->view, &dead.pos, &depth);
+    math_world_to_view(&zero, ctl->view, &dead.pos, &depth);
     if (w->flash_level != 0) {
         a = (w->flash_alpha * w->flash_level) / 16384;
         q3.v[0].color.r = 0x80;
@@ -1862,7 +1862,7 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q.color.g = w->colb[1];
             q.color.b = w->colb[2];
             q.color.a = s->alphab[i];
-            fn_800A2768(&s->ptsb[i], ctl->view, &dead.pos, &depth);
+            math_world_to_view(&s->ptsb[i], ctl->view, &dead.pos, &depth);
             c = dead.pos;
             sz = s->sizeb[i];
             dx = sz * fn_800A99F4(a - 0x2000);
@@ -1881,7 +1881,7 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q.v[3].pos.y -= dx;
             gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - s->sizeb[i])));
             sz = s->sizeb[i];
-            fn_800A2768(&s->ptsb2[i], ctl->view, &dead.pos, &depth);
+            math_world_to_view(&s->ptsb2[i], ctl->view, &dead.pos, &depth);
             c = dead.pos;
             dx = s->sizeb[i] * fn_800A99F4(a - 0x2000);
             dy = s->sizeb[i] * fn_800A99F4(a + 0x2000);

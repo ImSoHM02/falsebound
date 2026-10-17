@@ -83,7 +83,7 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
                 s32 ang = tc + t;
 
                 in = s->pts[i][j];
-                fn_800A2768(&in, host->view, &tmpx.pos, &zr);
+                math_world_to_view(&in, host->view, &tmpx.pos, &zr);
                 c = tmpx.pos;
                 gs = s->size[i][j];
                 sz = gs;

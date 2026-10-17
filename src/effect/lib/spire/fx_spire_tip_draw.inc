@@ -57,7 +57,7 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
             q2.color.g = w->col_b2[1];
             q2.color.b = w->col_b2[2];
             q2.color.a = s->tipa;
-            fn_800A2768(&s->tip, host->view, &tmpx.pos, &depth);
+            math_world_to_view(&s->tip, host->view, &tmpx.pos, &depth);
             c = tmpx.pos;
             sx = s->tipw;
             sy = s->tiph;
@@ -73,7 +73,7 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
         q.color.g = w->col_b1[1];
         q.color.b = w->col_b1[2];
         q.color.a = s->tipa;
-        fn_800A2768(&s->tip, host->view, &tmpx.pos, &depth);
+        math_world_to_view(&s->tip, host->view, &tmpx.pos, &depth);
         c = tmpx.pos;
         sx = s->tipw;
         sy = s->tiph;

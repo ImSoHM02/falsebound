@@ -34,7 +34,7 @@ static void fx_b7_disc_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 10; e++) {
         if (w->prog[e] > 0 && w->prog[e] < 0x4000) {
-            fn_800A2768(&s->pos[e], ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&s->pos[e], ctl->view, &vpx.pos, &depth);
             bias = (s32)w->r2[e];
             for (m = 0; m < 2; m++) {
                 if (m == 0) {

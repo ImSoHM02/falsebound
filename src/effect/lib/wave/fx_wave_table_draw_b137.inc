@@ -57,7 +57,7 @@ static void fx_wave_table_draw_b137(FxWaveHost230* host, FxWaveWork_fxwavetabled
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    fn_800A2768(&w->center2, host->view, &vpx.pos, &depth);
+    math_world_to_view(&w->center2, host->view, &vpx.pos, &depth);
     bias = (s32)w->radius1;
     for (m = 0; m < 2; m++) {
         if (m == 0) {

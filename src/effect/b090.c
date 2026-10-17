@@ -168,7 +168,7 @@ s32 _unresolved(B090Work* w, s32 cmd)
         rv.x = fx_atan2(len, 0.0f);
         rv.y = fx_atan2(dx, dz);
         rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         pts[1].z = 0.0f;
         pts[1].y = 0.0f;
         pts[0].z = 0.0f;

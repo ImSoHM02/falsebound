@@ -49,7 +49,7 @@ static void fx_scrband2_draw_r1(FxWaveHost230* host, FxScrBand2Work_fxscrband2dr
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    fn_800A2768(&w->pt, host->view, &vpx.pos, &depth);
+    math_world_to_view(&w->pt, host->view, &vpx.pos, &depth);
     zb = 8.0f * s->zr;
     for (pass = 0; pass < 2; pass++) {
         if (pass == 0) {

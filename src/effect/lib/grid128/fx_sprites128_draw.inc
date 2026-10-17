@@ -80,7 +80,7 @@ static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128S
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->pts[i], host->view, &tmpx.pos, &zr);
+            math_world_to_view(&s->pts[i], host->view, &tmpx.pos, &zr);
             c = tmpx.pos;
             sz = s->size[i];
             sn = sz * fn_800A99F4(t - 0x2000);

@@ -50,9 +50,9 @@ static void fx_surge_streak_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    fn_800A2768(&s->sp, host->view, &dead.pos, &z[0]);
+    math_world_to_view(&s->sp, host->view, &dead.pos, &z[0]);
     p[0] = dead.pos;
-    fn_800A2768(&s->sv, host->view, &dead.pos, &z[1]);
+    math_world_to_view(&s->sv, host->view, &dead.pos, &z[1]);
     p[1] = dead.pos;
     q.color.r = w->colA4[0];
     q.color.g = w->colA4[1];

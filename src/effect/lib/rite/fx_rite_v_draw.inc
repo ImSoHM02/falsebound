@@ -113,7 +113,7 @@ static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
                     pts[1] = s->ring_v[e][r][k + 1];
                     pts[2] = s->ring_v[e][r + 1][k + 1];
                     pts[3] = s->ring_v[e][r + 1][k];
-                    fn_800A2598(pts, host->view, &q.hdr, &depth);
+                    math_prim_to_view(pts, host->view, &q.hdr, &depth);
                     gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
                 }
             }

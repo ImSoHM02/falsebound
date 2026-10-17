@@ -56,8 +56,8 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
         {
             Mtx cam;
 
-            fn_800A28F4(cam, &tw->rot);
-            fn_800A2894(cam, &tw->pos);
+            math_mtx_euler(cam, &tw->rot);
+            math_mtx_translate_apply(cam, &tw->pos);
             PSMTXConcat(view, cam, mm);
         }
         tex = (GameTexBuf*)fn_8008FC84(4, 0, tw->tex);
@@ -149,7 +149,7 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
             c[3].x = oy * (f32)cos(3.14159274f * tw->twist / 180.0f);
             c[3].z = oy * (f32)sin(3.14159274f * tw->twist / 180.0f);
             c[3].y = iy;
-            if (fn_800A2598(c, mm, &q.q.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mm, &q.q.hdr, depth) != 0) {
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }

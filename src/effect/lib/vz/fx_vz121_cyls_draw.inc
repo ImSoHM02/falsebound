@@ -62,7 +62,7 @@ static void fx_vz121_cyls_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
             pts[1] = s->cyl[i][j + 1][0];
             pts[2] = s->cyl[i][j + 1][1];
             pts[3] = s->cyl[i][j][1];
-            fn_800A2598(pts, view3d->view, &q.q.hdr, depth);
+            math_prim_to_view(pts, view3d->view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             gfx_submit(&q.q.hdr, ot, 0);
         }

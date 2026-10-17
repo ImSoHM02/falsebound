@@ -66,7 +66,7 @@ static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* 
             wa *= 1.2f;
             wb *= 1.2f;
         }
-        fn_800A2768(&s->sph_org, host->view, &dead.pos, &zr[0]);
+        math_world_to_view(&s->sph_org, host->view, &dead.pos, &zr[0]);
         vp = dead.pos;
         pc = vp;
         for (k = 0; k < 32; k++) {
@@ -90,7 +90,7 @@ static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* 
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = 0;
-            fn_800A2768(&s->sph_pts[k], host->view, &dead.pos, &zr[1]);
+            math_world_to_view(&s->sph_pts[k], host->view, &dead.pos, &zr[1]);
             cur = dead.pos;
             b = dead.pos;
             a = vp;

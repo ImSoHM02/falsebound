@@ -799,8 +799,8 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         corners[3].x = -hw;
         corners[3].y = -hh;
         corners[3].z = 0.0f;
-        fn_800A27F8(m, NULL, &rot2, &pos2);
-        if (fn_800A2598(corners, m, &p.hdr, NULL) != 0) {
+        math_build_srt(m, NULL, &rot2, &pos2);
+        if (math_prim_to_view(corners, m, &p.hdr, NULL) != 0) {
             gfx_draw_prim(&p.hdr);
         }
         t %= mb[i];

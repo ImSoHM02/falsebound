@@ -140,7 +140,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
         rv.x = fx_atan2(len, dv.y);
         rv.y = fx_atan2(dv.x, dv.z);
         rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         dv.x = w->pa.x - w->pb.x;
         dv.y = w->pa.y - w->pb.y;
         dv.z = w->pa.z - w->pb.z;
@@ -231,7 +231,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
     }
     cam_copy_view_mtx(m);
     fn_800AD120(w->target, &tp);
-    fn_800A2768(&tp, m, &vp, &depth);
+    math_world_to_view(&tp, m, &vp, &depth);
     w->prisms[0].prio = (u32)(4.0f * depth) - 1;
     if (w->frame < 0x18) {
         fn_800ACE40(w->target, 0, &w->pa);

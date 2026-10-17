@@ -81,7 +81,7 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->pts[i], host->view, &dead.pos, &zr);
+            math_world_to_view(&s->pts[i], host->view, &dead.pos, &zr);
             c = dead.pos;
             sz = s->size[i];
             sn = sz * fn_800A99F4(t - 0x2000);

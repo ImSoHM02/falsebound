@@ -298,7 +298,7 @@ s32 _unresolved(void* arg, s32 cmd)
         ang.x = fx_atan2(h, 0.0f);
         ang.y = fx_atan2(dx, dz);
         ang.z = 0.0f;
-        fn_800A28F4(m, &ang);
+        math_mtx_euler(m, &ang);
         p.x = 0.0f;
         p.y = 7.0f;
         p.z = 0.0f;

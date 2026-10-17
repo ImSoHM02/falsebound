@@ -102,7 +102,7 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
 #endif
                 a = idx++ * 0x1850 + base;
                 a = (j % 3) * 0x850 + a;
-                fn_800A2768(&s->pos[i][j], view3d->view, &dead.pos, &depth);
+                math_world_to_view(&s->pos[i][j], view3d->view, &dead.pos, &depth);
                 vp2 = dead.pos;
                 sz = s->size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

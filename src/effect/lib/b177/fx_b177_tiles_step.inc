@@ -52,7 +52,7 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
         e->size = e->size + e->dsize;
         e->ang = e->ang + e->dang;
         cam_get_billboard_mtx(m);
-        fn_800A2894(m, &e->pos);
+        math_mtx_translate_apply(m, &e->pos);
         PSMTXConcat(view, m, mm);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
@@ -97,7 +97,7 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
             if (e->flags & 0x80) {
                 gfx_submit(&q.hdr, ot, 1);
             } else {

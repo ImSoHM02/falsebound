@@ -57,9 +57,9 @@ static void fx_duet_streaks_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* s
             wd = w->glow_w * w->grow_k;
         }
         if (w->on[i] > 0 && sc->alpha_s[i] != 0) {
-            fn_800A2768(&sc->streak[i].p, ctl->view, &dead.pos, &z[0]);
+            math_world_to_view(&sc->streak[i].p, ctl->view, &dead.pos, &z[0]);
             p[0] = dead.pos;
-            fn_800A2768(&sc->streak[i].v, ctl->view, &dead.pos, &z[1]);
+            math_world_to_view(&sc->streak[i].v, ctl->view, &dead.pos, &z[1]);
             p[1] = dead.pos;
             q.color.r = w->col_s[0];
             q.color.g = w->col_s[1];

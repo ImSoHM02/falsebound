@@ -110,7 +110,7 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
             q.color.b = cb;
             q.color.a = ca;
             a = (i % 3) * 0x850 + (i * 0x48F0 + base);
-            fn_800A2768(&s->pts1[i], view3d->view, &dead.pos, &depth);
+            math_world_to_view(&s->pts1[i], view3d->view, &dead.pos, &depth);
             vp = dead.pos;
             sz = s->size[i];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -137,7 +137,7 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                fn_800A2768(&s->pts2[i], view3d->view, &dead.pos, &depth);
+                math_world_to_view(&s->pts2[i], view3d->view, &dead.pos, &depth);
                 vp2 = dead.pos;
                 sz = 1.5f * s->size[i];
                 su = sz * fn_800A99F4(a - 0x2000);

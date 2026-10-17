@@ -112,9 +112,9 @@ static void fx_pairs128_draw_r1(FxWaveHost230* host, FxPairs128DrawWork_fxpairs1
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = ca;
-            fn_800A2768(&s->pts[i][0], host->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pts[i][0], host->view, &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
-            fn_800A2768(&s->pts[i][1], host->view, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pts[i][1], host->view, &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             fx_strip_quad(out, pc, cur, zr, s->size[i], 0.7f * s->size[i]);
             q.q.v[0].pos = out[0];

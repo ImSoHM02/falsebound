@@ -40,8 +40,8 @@ static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count)
         f->rot.y = f->rot.y + 3.1415927f * (f32)f->spin[1] / 180.0f;
         f->rot.z = f->rot.z + 3.1415927f * (f32)f->spin[2] / 180.0f;
         s = (f32)f->life * (f->size / (f32)f->life_max);
-        fn_800A28F4(m, &f->rot);
-        fn_800A2894(m, &f->pos);
+        math_mtx_euler(m, &f->rot);
+        math_mtx_translate_apply(m, &f->pos);
         PSMTXConcat(view, m, mvp);
         q.hdr.flags = 3;
         q.hdr.tag = 0x40;
@@ -63,7 +63,7 @@ static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        if (fn_800A2598(c, mvp, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mvp, &q.hdr, depth) != 0) {
             q.color = f->color;
             if ((q.pos[0].x - q.pos[2].x) * (q.pos[1].y - q.pos[2].y) - (q.pos[1].x - q.pos[2].x) * (q.pos[0].y - q.pos[2].y) > 0.0f) {
                 if (f->blend == 2) {

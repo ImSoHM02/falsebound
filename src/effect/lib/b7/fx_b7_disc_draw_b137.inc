@@ -53,7 +53,7 @@ static void fx_b7_disc_draw_b137(FxWaveHost* host, FxB137DiscWork* w, FxB137Disc
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 12; e++) {
         if (w->life[e] > 0 && w->prog[e] < 0x4000) {
-            fn_800A2768(&w->pos[e], host->view, &vpx.pos, &depth);
+            math_world_to_view(&w->pos[e], host->view, &vpx.pos, &depth);
             bias = (s32)w->r2[e];
             for (m = 0; m < 2; m++) {
                 if (m == 0) {

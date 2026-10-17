@@ -64,9 +64,9 @@ static void fx_streams64_draw_slf271(FxOrb64Ctl* ctl, FxSlf271StrandsWork* w, Fx
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts_i[i][k], mt, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pts_i[i][k], mt, &tmpx.pos, &zr[0]);
             a = tmpx.pos;
-            fn_800A2768(&s->pts_i[i][k + 1], mt, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pts_i[i][k + 1], mt, &tmpx.pos, &zr[1]);
             b = tmpx.pos;
             if (k == 0) {
                 fx_strip_quad(out, a, b, zr, 0.0f, w->width_i);

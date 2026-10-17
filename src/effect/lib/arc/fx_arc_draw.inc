@@ -77,7 +77,7 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
         b1 = w->col1[2];
         a1 = w->col1[3];
         for (i = 0; i <= 24; i++) {
-            fn_800A2768(&s->pts[j][i], host->view, &tmp.pos, &depth[j][i]);
+            math_world_to_view(&s->pts[j][i], host->view, &tmp.pos, &depth[j][i]);
             s->pts[j][i] = tmp.pos;
         }
         rowv = (f32)j * dv;

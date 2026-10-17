@@ -81,7 +81,7 @@ static void fx_orbs100_draw(FxOrbView* view3d, FxOrbs100Work* w, FxOrbs100Scratc
             q.color.a = s->alpha[i];
             for (j = 0; j < 10; j++) {
                 a = (j % 3) * 0x850 + (idx * 0x1850 + base);
-                fn_800A2768(&s->pos[i][j], view3d->view, &vpx.pos, &depth);
+                math_world_to_view(&s->pos[i][j], view3d->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = s->size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

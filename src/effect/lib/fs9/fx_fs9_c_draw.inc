@@ -106,7 +106,7 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q.color.g = w->c_col[1];
                 q.color.b = w->c_col[2];
                 q.color.a = s->c_alpha[i][j];
-                fn_800A2768(&s->c_pos[i][j], ctl->view, &dead.pos, &depth);
+                math_world_to_view(&s->c_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->c_size[i][j];
                 su = sz * fn_800A99F4(-0x2000);
@@ -135,7 +135,7 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q2.color.g = w->c2_col[1];
                 q2.color.b = w->c2_col[2];
                 q2.color.a = s->c2_alpha[i][j];
-                fn_800A2768(&s->c2_pos[i][j], ctl->view, &dead.pos, &depth);
+                math_world_to_view(&s->c2_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->c2_size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

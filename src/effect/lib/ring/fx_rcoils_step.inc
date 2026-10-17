@@ -59,8 +59,8 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
             n = c->nseg;
         }
         rate = 90.0f / n;
-        fn_800A28F4(cam, &c->rot);
-        fn_800A2894(cam, &pt[0]);
+        math_mtx_euler(cam, &c->rot);
+        math_mtx_translate_apply(cam, &pt[0]);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x886;
         q.hdr.count_m1 = 3;
@@ -116,7 +116,7 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
             z = rad * (f32)sin(ang);
             pt[1].z = z;
             pt[2].z = z;
-            fn_800A2598(pt, mm, &q.hdr, depth);
+            math_prim_to_view(pt, mm, &q.hdr, depth);
             gfx_submit(&q.hdr, ot, (u32)(4.0f * ((depth[3] + (depth[2] + (depth[0] + depth[1]))) * 0.25f)));
         }
     }

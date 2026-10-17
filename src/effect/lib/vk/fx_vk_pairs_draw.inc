@@ -88,9 +88,9 @@ static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = ca;
-            fn_800A2768(&s->pair[i][0], w->mtx[tc], &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pair[i][0], w->mtx[tc], &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
-            fn_800A2768(&s->pair[i][1], w->mtx[tc], &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pair[i][1], w->mtx[tc], &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             fx_strip_quad(out, pc, cur, zr, s->pair_size[i], 0.7f * s->pair_size[i]);
             q.q.v[0].pos = out[0];

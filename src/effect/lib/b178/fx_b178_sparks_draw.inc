@@ -53,7 +53,7 @@ static void fx_b178_sparks_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
             q.color.r = FX_DIV(w->scol[0] * ca, w->scol[3]);
             q.color.g = FX_DIV(w->scol[1] * ca, w->scol[3]);
             a = i * 0x1850 + ((i % 3) * 0x850 + spin);
-            fn_800A2768(&s->spos[i], ctl->view, &p2.pos, &depth);
+            math_world_to_view(&s->spos[i], ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = s->ssize[i];
             su = sz * fn_800A99F4(a - 0x2000);

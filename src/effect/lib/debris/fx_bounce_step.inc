@@ -73,7 +73,7 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count)
         sz = d->size;
         d->size = sz + d->dsize;
         cam_get_billboard_mtx(cam);
-        fn_800A2894(cam, &d->pos);
+        math_mtx_translate_apply(cam, &d->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -108,7 +108,7 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count)
         c[3].x = -sz;
         c[3].y = -sz;
         c[3].z = 0.0f;
-        if (fn_800A2598(c, mv, &q.hdr, &depth) == 0) {
+        if (math_prim_to_view(c, mv, &q.hdr, &depth) == 0) {
             continue;
         }
         switch ((d->flags >> 4) & 3) {

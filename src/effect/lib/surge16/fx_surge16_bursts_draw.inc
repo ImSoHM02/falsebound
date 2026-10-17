@@ -102,7 +102,7 @@ static void fx_surge16_bursts_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurg
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                fn_800A2768(&s->rpts[i][j], host->view, &dead.pos, &z[0]);
+                math_world_to_view(&s->rpts[i][j], host->view, &dead.pos, &z[0]);
                 c = dead.pos;
                 sz = s->rsize[i][j];
                 sn = sz * fn_800A99F4(t - 0x2000);
@@ -173,9 +173,9 @@ static void fx_surge16_bursts_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurg
                 qs.q.v[3].color.g = cg;
                 qs.q.v[3].color.b = cb;
                 qs.q.v[3].color.a = 0;
-                fn_800A2768(&s->gpts[i][j][0], host->view, &dead.pos, &z[0]);
+                math_world_to_view(&s->gpts[i][j][0], host->view, &dead.pos, &z[0]);
                 pp[0] = dead.pos;
-                fn_800A2768(&s->gpts[i][j][1], host->view, &dead.pos, &z[1]);
+                math_world_to_view(&s->gpts[i][j][1], host->view, &dead.pos, &z[1]);
                 pp[1] = dead.pos;
                 fx_strip_quad(out, pp[0], pp[1], z, s->gsize[i][j], 0.7f * s->gsize[i][j]);
                 qs.q.v[0].pos = out[0];

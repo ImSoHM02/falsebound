@@ -54,7 +54,7 @@ static inline void fx_aim_mtx(Mtx m, Vec* d)
     rv.x = fx_atan2(len, d->y);
     rv.y = fx_atan2(d->x, d->z);
     rv.z = 0.0f;
-    fn_800A28F4(m, &rv);
+    math_mtx_euler(m, &rv);
 }
 
 s32 _unresolved(void* arg, s32 cmd)

@@ -104,7 +104,7 @@ static void fx_fs9_a_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q.color.g = w->a_col[1];
                 q.color.b = w->a_col[2];
                 q.color.a = s->a_alpha[i][j];
-                fn_800A2768(&s->a_pos[i][j], ctl->view, &dead.pos, &depth);
+                math_world_to_view(&s->a_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->a_size[i][j];
                 su = sz * fn_800A99F4(-0x2000);

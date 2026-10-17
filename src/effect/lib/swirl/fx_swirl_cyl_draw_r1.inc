@@ -199,19 +199,19 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1*
                 pts[1] = s->cylA[j][k + 1];
                 pts[2] = s->cylA[j + 1][k + 1];
                 pts[3] = s->cylA[j + 1][k];
-                fn_800A2598(pts, host->view, &qa.q.hdr, depth);
+                math_prim_to_view(pts, host->view, &qa.q.hdr, depth);
                 gfx_submit(&qa.q.hdr, ot, (u32)(4.0f * (depth[0] - w->zoff)));
                 pts[0] = s->cylB[j][k];
                 pts[1] = s->cylB[j][k + 1];
                 pts[2] = s->cylB[j + 1][k + 1];
                 pts[3] = s->cylB[j + 1][k];
-                fn_800A2598(pts, host->view, &qb.q.hdr, depth);
+                math_prim_to_view(pts, host->view, &qb.q.hdr, depth);
                 fx_quad_screen_uv2(&qb.q, 0, 0.9f);
                 pts[0] = s->cylA[j][k];
                 pts[1] = s->cylA[j][k + 1];
                 pts[2] = s->cylA[j + 1][k + 1];
                 pts[3] = s->cylA[j + 1][k];
-                fn_800A2598(pts, host->view, &qb.q.hdr, depth);
+                math_prim_to_view(pts, host->view, &qb.q.hdr, depth);
                 if (w->zmax < depth[0]) {
                     w->zmax = depth[0];
                 }

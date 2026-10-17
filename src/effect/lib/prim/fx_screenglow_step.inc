@@ -39,7 +39,7 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        fn_800A2768(&b->pos, view, &vp, &depth);
+        math_world_to_view(&b->pos, view, &vp, &depth);
         su = 633.0f / depth;
         vp.x = vp.x * su;
         vp.y = -vp.y * su;

@@ -64,7 +64,7 @@ static void fx_sparks64_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->pts64[i], w->tmtx[cur], &dead.pos, &zr);
+            math_world_to_view(&s->pts64[i], w->tmtx[cur], &dead.pos, &zr);
             sz = s->size64[i];
             c = dead.pos;
             sn = sz * fn_800A99F4(t - 0x2000);

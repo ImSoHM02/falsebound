@@ -34,7 +34,7 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
-        fn_800A2768(&s->pt[i], host->view, &dead.pos, &depth[i]);
+        math_world_to_view(&s->pt[i], host->view, &dead.pos, &depth[i]);
     }
 #ifdef TARGET_PC
     depth[8] = depth[7]; /* PC: the console reads stack garbage here (only a sort key of the last segment) */

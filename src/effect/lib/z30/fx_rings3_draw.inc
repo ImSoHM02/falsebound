@@ -134,7 +134,7 @@ static void fx_rings3_draw(FxOrbView* view3d, FxRings3DrawWork* w, FxRings3DrawS
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = al;
-            fn_800A2768(&s->out[0].pos[i], view3d->view, &vpx.pos, &depth);
+            math_world_to_view(&s->out[0].pos[i], view3d->view, &vpx.pos, &depth);
             va = vpx.pos;
             ang = (s32)((f32)a + w->cfg[0].spin);
             sz = s->out[0].scale[i];
@@ -162,7 +162,7 @@ static void fx_rings3_draw(FxOrbView* view3d, FxRings3DrawWork* w, FxRings3DrawS
             q2.color.g = cg;
             q2.color.b = cb;
             q2.color.a = al;
-            fn_800A2768(&s->out[1].pos[i], view3d->view, &vpx.pos, &depth);
+            math_world_to_view(&s->out[1].pos[i], view3d->view, &vpx.pos, &depth);
             vb = vpx.pos;
             ang = (s32)((f32)a + w->cfg[1].spin);
             sz = s->out[1].scale[i];
@@ -191,7 +191,7 @@ static void fx_rings3_draw(FxOrbView* view3d, FxRings3DrawWork* w, FxRings3DrawS
                 q3.color.r = cr;
                 q3.color.g = cg;
                 q3.color.b = cb;
-                fn_800A2768(&s->out[2].pos[i], view3d->view, &vpx.pos, &depth);
+                math_world_to_view(&s->out[2].pos[i], view3d->view, &vpx.pos, &depth);
                 vc = vpx.pos;
                 sz = s->out[2].scale[i];
                 su = sz * fn_800A99F4(a - 0x2000);

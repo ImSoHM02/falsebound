@@ -69,7 +69,7 @@ static void fx_orbs64_draw_b(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
             q.color.b = cb;
             q.color.a = ca;
             PSVECAdd(&s->org, &s->pos2[i], &p);
-            fn_800A2768(&p, ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&p, ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = s->scale2[i];
             su = sz * fn_800A99F4(a - 0x2000);

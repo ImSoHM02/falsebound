@@ -79,8 +79,8 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
                 q.v[0].color.a = q.v[1].color.a = (beam->c0.a >> 4) * beam->life;
             }
         }
-        fn_800A28F4(mv, &beam->rot);
-        fn_800A2894(mv, &beam->pos);
+        math_mtx_euler(mv, &beam->rot);
+        math_mtx_translate_apply(mv, &beam->pos);
         PSMTXConcat(view, mv, mv);
         for (m = 0; m < beam->nseg; m++) {
             p = beam->table + idx;
@@ -103,7 +103,7 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
             rot.x = fx_atan2(mag, dir.y);
             rot.y = fx_atan2(dir.x, dir.z);
             rot.z = 0.0f;
-            fn_800A28F4(turn, &rot);
+            math_mtx_euler(turn, &rot);
             PSMTXConcat(mv, turn, mt);
             c[2].x = 0.0f;
             c[1].x = 0.0f;
@@ -115,7 +115,7 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
             c[1].y = mag;
             c[0].y = mag;
             c[2].y = 0.0f;
-            if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mt, &q.hdr, depth) != 0) {
                 if (beam->flags & 0x80) {
                     gfx_submit(&q.hdr, ot, 0);
                 } else {
@@ -132,7 +132,7 @@ static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)
             c[1].y = mag;
             c[0].y = mag;
             c[2].x = 0.0f;
-            if (fn_800A2598(c, mt, &q.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mt, &q.hdr, depth) != 0) {
                 if (beam->flags & 0x80) {
                     gfx_submit(&q.hdr, ot, 0);
                 } else {

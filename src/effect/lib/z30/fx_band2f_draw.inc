@@ -51,7 +51,7 @@ static void fx_band2f_draw(FxWaveHost230* host, FxBand2fDrawWork* w, FxBand2fDra
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    fn_800A2768(&s->org, host->view, &vpx.pos, &depth);
+    math_world_to_view(&s->org, host->view, &vpx.pos, &depth);
     prog = w->prog;
     bias = (s32)w->bias;
     if (prog > 0 && prog < 0x4000) {

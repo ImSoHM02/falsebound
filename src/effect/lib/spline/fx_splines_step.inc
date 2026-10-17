@@ -156,7 +156,7 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
             c[2].x = sp[1].out[e + 1].x + rb->width * (sp[0].out[e + 1].x - sp[1].out[e + 1].x);
             c[2].y = sp[1].out[e + 1].y + rb->width * (sp[0].out[e + 1].y - sp[1].out[e + 1].y);
             c[2].z = sp[1].out[e + 1].z + rb->width * (sp[0].out[e + 1].z - sp[1].out[e + 1].z);
-            fn_800A2598(c, view, &q.q.hdr, &depth);
+            math_prim_to_view(c, view, &q.q.hdr, &depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             if (rb->flags & 1) {
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));

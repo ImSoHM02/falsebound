@@ -53,7 +53,7 @@ static void fx_band3_draw(FxWaveHost230* host, FxBand3DrawWork* w, FxBand3DrawSc
     prim_set_flag_bits(&q.hdr, 0x40000);
     prog = w->prog;
     if (prog > 0 && prog < 0x4000) {
-        fn_800A2768(&w->org, host->view, &vpx.pos, &depth);
+        math_world_to_view(&w->org, host->view, &vpx.pos, &depth);
         j = 0;
         if (j < 2) {
             q.v[0].color.r = w->ca[0];

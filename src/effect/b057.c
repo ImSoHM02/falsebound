@@ -220,7 +220,7 @@ s32 _unresolved(B057Work* w, s32 cmd)
         rv.y = 0.0f;
         rv.x = 0.0f;
         rv.z = 0.52359879f * w->scale;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         for (k = 0; k < 100; k++) {
             slot = fx_find_free_mote(w->motes, 140);
             if (slot >= 0) {

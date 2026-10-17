@@ -60,9 +60,9 @@ static void fx_burst_q_pairs_draw(FxWaveHost230* host, FxBurstQ* w, FxBurstQScra
             q.q.v[3].color.g = w->ca[1];
             q.q.v[3].color.b = w->ca[2];
             q.q.v[3].color.a = s->palpha[i];
-            fn_800A2768(&s->pairs[i][0], host->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pairs[i][0], host->view, &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
-            fn_800A2768(&s->pairs[i][1], host->view, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pairs[i][1], host->view, &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             fx_strip_quad(out, pc, cur, zr, 4.0f, 4.0f);
             q.q.v[0].pos = out[0];

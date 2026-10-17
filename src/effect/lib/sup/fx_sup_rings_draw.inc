@@ -77,7 +77,7 @@ static void fx_sup_rings_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
                     pts[1] = s->rings[i][j][k + 1];
                     pts[2] = s->rings[i][j + 1][k + 1];
                     pts[3] = s->rings[i][j + 1][k];
-                    fn_800A2598(pts, ctl->full, &q.hdr, &depth);
+                    math_prim_to_view(pts, ctl->full, &q.hdr, &depth);
                     gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
                 }
             }

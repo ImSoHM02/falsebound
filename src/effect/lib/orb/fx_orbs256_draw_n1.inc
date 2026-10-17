@@ -93,7 +93,7 @@ static void fx_orbs256_draw_n1(FxOrbView* view3d, FxOrbs256Work_fxorbs256drawn1*
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&sc->pos[i], view3d->view, &dead.pos, &depth);
+            math_world_to_view(&sc->pos[i], view3d->view, &dead.pos, &depth);
             vp2 = dead.pos;
             sz = sc->scale[i];
             su = sz * fn_800A99F4(a - 0x2000);

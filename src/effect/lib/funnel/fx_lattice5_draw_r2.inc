@@ -59,7 +59,7 @@ static void fx_lattice5_draw_r2(FxWaveHost230_fxlattice5drawr2* host, FxLat5Draw
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 6; i++) {
         if (w->prog[i] > 0) {
-            fn_800A2768(&s->org[i], host->view, &vpx.pos, &depth);
+            math_world_to_view(&s->org[i], host->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->c4[i];

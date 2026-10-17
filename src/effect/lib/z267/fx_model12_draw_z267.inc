@@ -49,7 +49,7 @@ static void fx_model12_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
                 pts[1] = w->outer[0][k + 1];
                 pts[2] = w->outer[1][k + 1];
                 pts[3] = w->outer[1][k];
-                fn_800A2598(pts, w->mtx12[i], &q.q.hdr, depth);
+                math_prim_to_view(pts, w->mtx12[i], &q.q.hdr, depth);
                 p[0] = q.q.v[0].pos;
                 p[1] = q.q.v[1].pos;
                 p[2] = q.q.v[2].pos;

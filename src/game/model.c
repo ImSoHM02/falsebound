@@ -1212,7 +1212,7 @@ s32 model_draw_queue(ModelDrawReq* req, s32 sorted, Vec* pos)
                 pos = &copy->xform.pos;
             }
         }
-        prio = 4.0f * fn_800A24CC(0, pos);
+        prio = 4.0f * math_view_depth(0, pos);
     } else {
         cmd.hdr.flags |= 0x20000;
     }
@@ -1534,7 +1534,7 @@ void model_pass_composite(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* c
                 f32 hh;
 
                 model_pass_clear_quad(0);
-                depth = fn_800A24CC(0, center);
+                depth = math_view_depth(0, center);
                 scale = depth / 633.0f;
                 q.z0 = depth;
                 q.z1 = depth;
@@ -2248,7 +2248,7 @@ s32 model_is_in_view(s32 slot, Vec* offset, Mtx view, f32 scale)
                 pos.y += offset->y;
                 pos.z += offset->z;
             }
-            fn_800A2768(&pos, view, &cam, &depth);
+            math_world_to_view(&pos, view, &cam, &depth);
             if (depth + radius < 0.1f || depth - radius > 16383.999f) {
                 return 0;
             }

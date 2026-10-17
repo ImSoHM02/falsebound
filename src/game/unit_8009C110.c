@@ -1498,7 +1498,7 @@ void fn_8009C72C(void)
                     p.v[3].uv = uv3;
                     for (j = 0; j < 4; j++) {
                         ry = rotation_y(3.1415927f * (f32)angle / 32768.0f);
-                        fn_800A28F4(mtx, &ry);
+                        math_mtx_euler(mtx, &ry);
                         for (k = 0; k < 3; k++) {
                             PSMTXMultVec(mtx, (Vec*)&tab[k][0], &p.v[0].pos);
                             PSMTXMultVec(mtx, (Vec*)&tab[k][1], &p.v[1].pos);
@@ -1535,7 +1535,7 @@ void fn_8009C6E0(void)
     }
 }
 
-/* Euler rotation vector (radians) for fn_800A28F4 that turns about the Y axis only. */
+/* Euler rotation vector (radians) for math_mtx_euler that turns about the Y axis only. */
 static inline Vec rotation_y(f32 angle)
 {
     Vec v = { 0.0f, 0.0f, 0.0f };

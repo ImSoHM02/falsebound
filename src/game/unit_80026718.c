@@ -134,7 +134,7 @@ void fn_8002D210(HudXform* t)
     Mtx tmp;
 
     cam_copy_view_mtx(t->m);
-    fn_800A27F8(tmp, &t->scale, &t->rot, &t->pos);
+    math_build_srt(tmp, &t->scale, &t->rot, &t->pos);
     PSMTXConcat(t->m, tmp, t->m);
 }
 
@@ -144,7 +144,7 @@ f32 fn_8002D188(Vec* world, Vec* out)
     f32 depth;
 
     cam_copy_slot_view_mtx(0, view);
-    fn_800A2768(world, view, out, &depth);
+    math_world_to_view(world, view, out, &depth);
     out->x *= 633.0f / depth;
     out->y *= 633.0f / depth;
     return depth;
@@ -232,7 +232,7 @@ int fn_8002CD8C(Vec* center, f32 radius)
     i = 0;
     do {
         f32 scale;
-        fn_800A2768(p, view, &out, &depth);
+        math_world_to_view(p, view, &out, &depth);
         scale = 633.0f / depth;
 
         out.x = out.x * scale;
@@ -802,7 +802,7 @@ void fn_8002B59C(HudLineStrip* ls, MtxPtr view)
     q.color.b = ls->color.b;
     q.color.a = ls->color.a;
     for (i = 0; i < 0x1F; i++) {
-        if (fn_800A2598(&ls->pt[i], view, (GfxPrim*) &q, &depth)) {
+        if (math_prim_to_view(&ls->pt[i], view, (GfxPrim*) &q, &depth)) {
             gfx_submit((GfxPrim*) &q, NULL, 0);
         }
     }
@@ -861,7 +861,7 @@ void fn_8002B388(HubBar* bar, MtxPtr view)
         }
     } else {
         prim_set_mtx((GfxPrim*) &q, 1);
-        if (fn_800A2598((Vec*) &bar->v[0], view, (GfxPrim*) &q, depth)) {
+        if (math_prim_to_view((Vec*) &bar->v[0], view, (GfxPrim*) &q, depth)) {
             gfx_submit((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
         }
     }
@@ -943,7 +943,7 @@ void fn_8002AE84(HudRotSprite* r)
     rot.y = 0.0f;
     rot.x = 0.0f;
     rot.z = r->angle;
-    fn_800A28F4(m, &rot);
+    math_mtx_euler(m, &rot);
     c.z = 633.0f;
     c.x = -hw;
     c.y = -hh;
@@ -1107,7 +1107,7 @@ void fn_8002A7B0(HudSparks* w, MtxPtr view)
     q.v[1].uv = w->uv1;
     prim_set_tex((GfxPrim*) &q, w->tex, 0, 0, 0, 0, 0);
     if (w->flags & 0x10000000) {
-        fn_800A28F4(m, &w->rot);
+        math_mtx_euler(m, &w->rot);
         for (i = 0; i < w->count; i++) {
             tmp.x = w->parts[i].pos.x;
             tmp.y = w->parts[i].pos.y;
@@ -1128,7 +1128,7 @@ void fn_8002A7B0(HudSparks* w, MtxPtr view)
         dx = scale * w->sx;
         dy = scale * w->sy;
         if (w->parts[i].age >= 0) {
-            if (fn_800A2768(&w->parts[i].pos, view, &q.v[0].pos, &depth)) {
+            if (math_world_to_view(&w->parts[i].pos, view, &q.v[0].pos, &depth)) {
                 w->flags |= 0x100000;
             }
             if (w->flags & 0x8000000) {
@@ -1254,7 +1254,7 @@ void fn_8002A350(HudTrail* t, MtxPtr view)
             d = sqrtf(sx + sy + sz);
             q.v[1].uv.v = t->phase + d / t->length;
         }
-        if (fn_800A2598(&t->pts[i], view, (GfxPrim*) &q, depth)) {
+        if (math_prim_to_view(&t->pts[i], view, (GfxPrim*) &q, depth)) {
             gfx_submit((GfxPrim*) &q, NULL, 0);
         }
     }
@@ -1373,11 +1373,11 @@ void fn_80029EA4(HudBillboards* w, MtxPtr view)
     q.v[3].uv.u = w->u0;
     q.v[3].uv.v = w->v1;
     for (; i < w->count; i++) {
-        fn_800A28F4(m, (Vec*) ((u8*) w->rots + off)); /* x64-safe: off steps over pointer-free Vec records */
+        math_mtx_euler(m, (Vec*) ((u8*) w->rots + off)); /* x64-safe: off steps over pointer-free Vec records */
         for (k = 0; k < 4; k++) {
             PSMTXMultVec(m, &w->corners[k], &pts[k]);
         }
-        if (fn_800A2598(pts, view, (GfxPrim*) &q, depth)) {
+        if (math_prim_to_view(pts, view, (GfxPrim*) &q, depth)) {
             gfx_submit((GfxPrim*) &q, ot, (u32) (4.0f * depth[0]));
         }
         off += sizeof(Vec);

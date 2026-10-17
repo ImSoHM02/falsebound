@@ -92,7 +92,7 @@ static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
             pts[1] = s->band[i][j + 1][0];
             pts[2] = s->band[i][j + 1][1];
             pts[3] = s->band[i][j][1];
-            fn_800A2598(pts, view3d->view, &q.q.hdr, depth);
+            math_prim_to_view(pts, view3d->view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             b = tsb + (w->th * i) / 16;
             a = (w->tw * j) / 12 - tsa;
@@ -127,7 +127,7 @@ static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
             pts[1] = s->band2[i][j + 1][0];
             pts[2] = s->band2[i][j + 1][1];
             pts[3] = s->band2[i][j][1];
-            fn_800A2598(pts, view3d->view, &qs.q.hdr, &depth[1]);
+            math_prim_to_view(pts, view3d->view, &qs.q.hdr, &depth[1]);
             fx_quad_screen_uv2(&qs.q, 0, 0.0f);
             qs.q.v[0].pos = q.q.v[0].pos;
             qs.q.v[1].pos = q.q.v[1].pos;

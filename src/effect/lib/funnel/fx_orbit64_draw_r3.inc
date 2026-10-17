@@ -86,10 +86,10 @@ static void fx_orbit64_draw_r3(FxWaveHost230* host, FxOrbit64DrawWork_fxorbit64d
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts[i][k], host->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pts[i][k], host->view, &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
             a = tmpx.pos;
-            fn_800A2768(&s->pts[i][k + 1], host->view, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pts[i][k + 1], host->view, &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             b = tmpx.pos;
             fx_strip_quad(out, a, b, zr, wd, wd);

@@ -61,8 +61,8 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
             n = ring->segs;
         }
         rate = 90.0f / n;
-        fn_800A28F4(rot, &ring->rot);
-        fn_800A2894(rot, &ring->pos);
+        math_mtx_euler(rot, &ring->rot);
+        math_mtx_translate_apply(rot, &ring->pos);
         PSMTXConcat(view, rot, mv);
         q.q.hdr.flags = 0x886;
         q.q.hdr.count_m1 = 3;
@@ -125,7 +125,7 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
             corner[3].x = iy;
             corner[3].y = 0.0f;
             corner[3].z = oy;
-            if (fn_800A2598(corner, mv, &q.q.hdr, &depth) != 0) {
+            if (math_prim_to_view(corner, mv, &q.q.hdr, &depth) != 0) {
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             }
         }

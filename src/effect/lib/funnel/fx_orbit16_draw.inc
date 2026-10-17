@@ -76,9 +76,9 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     g = w->cg;
                     bl = w->cb;
                 }
-                fn_800A2768(&s->pts[i][k], host->view, &vp.pos, &zr[0]);
+                math_world_to_view(&s->pts[i][k], host->view, &vp.pos, &zr[0]);
                 a = vp.pos;
-                fn_800A2768(&s->pts[i][k + 1], host->view, &vp.pos, &zr[1]);
+                math_world_to_view(&s->pts[i][k + 1], host->view, &vp.pos, &zr[1]);
                 b = vp.pos;
                 if (k == 0) {
                     wd = s->size[i][k] * w->kw;

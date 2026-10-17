@@ -75,7 +75,7 @@ static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleytraildr
                 q.color.g = w->col_t[1];
                 q.color.b = w->col_t[2];
                 q.color.a = sc->alpha_t[i][j];
-                fn_800A2768(&sc->pos_t[i][j], w->mtx[i], &p2.pos, &depth);
+                math_world_to_view(&sc->pos_t[i][j], w->mtx[i], &p2.pos, &depth);
                 vp = p2.pos;
                 sz = sc->size_t[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

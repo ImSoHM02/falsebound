@@ -146,7 +146,7 @@ s32 _unresolved(B159Work* w, s32 cmd)
         rv.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
         rv.y = fx_atan2(dx, dz);
         rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         v.z = 0.0f;
         v.y = 7.0f;
         v.x = 0.0f;
@@ -330,7 +330,7 @@ s32 _unresolved(B159Work* w, s32 cmd)
         rv.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
         rv.y = fx_atan2(dx, dz);
         rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         v.z = 0.0f;
         v.y = 1.0f;
         v.x = 0.0f;

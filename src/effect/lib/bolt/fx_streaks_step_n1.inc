@@ -84,12 +84,12 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
         qa.q.v[2].uv = t2;
         qa.q.v[3].uv = t3;
         cam_get_billboard_mtx(m);
-        fn_800A2894(m, &st->pos);
+        math_mtx_translate_apply(m, &st->pos);
         PSMTXConcat(view, m, mm);
         c[0].x = 0.0f;
         c[0].y = 0.0f;
         c[0].z = 0.0f;
-        if (fn_800A2768(&c[0], mm, &qa.q.v[2].pos, &depth) != 0) {
+        if (math_world_to_view(&c[0], mm, &qa.q.v[2].pos, &depth) != 0) {
             qa.q.v[3].pos = qa.q.v[2].pos;
             for (k = 0; k < 6; k++) {
                 d.x = 0.0f;
@@ -115,14 +115,14 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
                     d.z = -st->speed;
                     break;
                 }
-                fn_800A28F4(rm, &st->rot);
+                math_mtx_euler(rm, &st->rot);
                 PSMTXMultVec(rm, &d, &d);
                 age = (lmax - life) + st->bias;
                 c[0].x = st->pos.x + d.x * (f32)age;
                 c[0].y = st->pos.y + d.y * (f32)age;
                 c[0].z = st->pos.z + d.z * (f32)age;
                 cam_get_billboard_mtx(m);
-                fn_800A2894(m, &c[0]);
+                math_mtx_translate_apply(m, &c[0]);
                 PSMTXConcat(view, m, mm);
                 c[0].x = -st->half;
                 c[0].y = 0.0f;
@@ -136,7 +136,7 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
                 c[3].x = 0.0f;
                 c[3].y = -st->half;
                 c[3].z = 0.0f;
-                if (fn_800A2598(c, mm, &qb.hdr, &depth2) != 0) {
+                if (math_prim_to_view(c, mm, &qb.hdr, &depth2) != 0) {
                     if ((f32)__fabs(qb.v[0].pos.x - qa.q.v[2].pos.x) > (f32)__fabs(qb.v[0].pos.y - qa.q.v[2].pos.y)) {
                         qa.q.v[0].pos = qb.v[1].pos;
                         qa.q.v[1].pos = qb.v[3].pos;

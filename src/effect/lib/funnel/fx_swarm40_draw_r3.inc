@@ -105,7 +105,7 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
             q1.color.g = cg;
             q1.color.b = cb;
             q1.color.a = ca;
-            fn_800A2768(&s->pos2[i], host->view, &vpx.pos, &depth);
+            math_world_to_view(&s->pos2[i], host->view, &vpx.pos, &depth);
             sz = s->scale[i];
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);
@@ -132,7 +132,7 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                fn_800A2768(&s->pos3[i], host->view, &vpx.pos, &depth);
+                math_world_to_view(&s->pos3[i], host->view, &vpx.pos, &depth);
                 sz = s->scale[i];
                 dx = sz * fn_800A99F4(a - 0x2000);
                 dy = sz * fn_800A99F4(a + 0x2000);

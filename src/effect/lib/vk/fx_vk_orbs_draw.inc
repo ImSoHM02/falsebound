@@ -98,7 +98,7 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     for (i = 0; i < 64; i++) {
         if (w->prog3[i] > 0 && w->prog3[i] < 0x4000) {
             a = acc + ((i % 3) * 0x850 + base);
-            fn_800A2768(&s->mote[i], mtx, &vp, &depth);
+            math_world_to_view(&s->mote[i], mtx, &vp, &depth);
             if (s->mote_a1[i] != 0) {
                 cr = w->col3[0];
                 cg = w->col3[1];
@@ -151,7 +151,7 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
             }
             if (s->mote_a2[i] != 0) {
                 if (i % 2 != 0) {
-                    fn_800A2768(&s->mote2[i], mtx, &vp, &depth);
+                    math_world_to_view(&s->mote2[i], mtx, &vp, &depth);
                     vc = vp;
                     q3.color.a = s->mote_a2[i];
                     q3.color.r = FX_DIV(w->col3[4] * s->mote_a2[i], w->col3[7]);

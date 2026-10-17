@@ -95,7 +95,7 @@ static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc
                 q3.color.b = w->col_b[2];
                 q3.color.a = sc->alpha_b[j][k];
                 a = k * 0x6580 + (k % 5) * 0x6983;
-                fn_800A2768(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
+                math_world_to_view(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = sc->size_b[j][k];
                 su = sz * fn_800A99F4(a - 0x2000);
@@ -137,7 +137,7 @@ static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc
                     q.color.g = w->col_c[1];
                     q.color.b = w->col_c[2];
                     q.color.a = sc->alpha_c[j][i][k];
-                    fn_800A2768(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
+                    math_world_to_view(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
                     vp2 = vpx.pos;
                     sz = sc->size_c[j][i][k];
                     su = sz * fn_800A99F4(-0x2000);
@@ -168,7 +168,7 @@ static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc
                     q3.color.g = w->col_d[1];
                     q3.color.b = w->col_d[2];
                     q3.color.a = sc->alpha_d[j][i][k];
-                    fn_800A2768(&sc->pos_d[j][i][k], ctl->view, &vpx.pos, &depth);
+                    math_world_to_view(&sc->pos_d[j][i][k], ctl->view, &vpx.pos, &depth);
                     vp2 = vpx.pos;
                     sz = sc->size_d[j][i][k];
                     su = sz * fn_800A99F4(a - 0x2000);

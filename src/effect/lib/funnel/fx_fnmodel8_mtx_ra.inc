@@ -38,9 +38,9 @@ static void fx_fnmodel8_mtx_ra(FxWaveCtl* ctl, FxFnModel8Work_ra* w, FxFnModel8S
         if (ctl->flags & 1) {
             PSMTXCopy(ctl->base, m1);
             if (ctl->flags & 2) {
-                fn_800A2A30(m1, &ctl->scale);
+                math_mtx_scale_apply(m1, &ctl->scale);
             }
-            fn_800A2894(m1, &ctl->pos);
+            math_mtx_translate_apply(m1, &ctl->pos);
             PSMTXConcat(ctl->view, m1, ctl->full);
             if (ctl->flags & 4) {
                 MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -51,7 +51,7 @@ static void fx_fnmodel8_mtx_ra(FxWaveCtl* ctl, FxFnModel8Work_ra* w, FxFnModel8S
             rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
             rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
             rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-            fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+            math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
             PSMTXConcat(m3, m4, ctl->full);
         }
         ctl->flags = 0;

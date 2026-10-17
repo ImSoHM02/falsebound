@@ -42,8 +42,8 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
         f->rot.y = f->rot.y + 3.1415927f * (f32)f->spin[1] / 180.0f;
         f->rot.z = f->rot.z + 3.1415927f * (f32)f->spin[2] / 180.0f;
         s = (f32)f->life * (f->size / (f32)f->life_max);
-        fn_800A28F4(m, &f->rot);
-        fn_800A2894(m, &f->pos);
+        math_mtx_euler(m, &f->rot);
+        math_mtx_translate_apply(m, &f->pos);
         PSMTXConcat(view, m, mvp);
         q.hdr.flags = 6;
         q.hdr.tag = 0x48;
@@ -103,7 +103,7 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
             c[2].y = s / 2.0f;
             break;
         }
-        if (fn_800A2598(c, mvp, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mvp, &q.hdr, depth) != 0) {
             GXColor grey = { 0x80, 0x80, 0x80, 0x80 };
 
             q.color = grey;

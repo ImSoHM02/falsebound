@@ -39,7 +39,7 @@ static void fx_ch125_shell_draw(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* 
     prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    fn_800A2768(&s->mb_org, ctl->view, &vpx.pos, &depth);
+    math_world_to_view(&s->mb_org, ctl->view, &vpx.pos, &depth);
     cr = (w->shell_col[0] * w->shell_lv) / 16384;
     cg = (w->shell_col[1] * w->shell_lv) / 16384;
     cb = (w->shell_col[2] * w->shell_lv) / 16384;

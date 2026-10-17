@@ -106,7 +106,7 @@ static void fx_pb31_draw_a(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
             q.color.g = w->col_a[1];
             q.color.b = w->col_a[2];
             q.color.a = sc->alpha_a[i];
-            fn_800A2768(&sc->pts_a[i], ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&sc->pts_a[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size_a[i];
             su = sz * fn_800A99F4(-0x2000);

@@ -54,7 +54,7 @@ static void fx_fnfl_rings_draw_r1(void* unused, FxFnRingsDrawWork_r1* w, FxFnRin
         cnt = 1;
     }
     for (j = 0; j < cnt; j++) {
-        fn_800A2768(&s->stage[j], w->view, &vpx.pos, &depth);
+        math_world_to_view(&s->stage[j], w->view, &vpx.pos, &depth);
         if (j == 0) {
             bias = 0;
         } else {

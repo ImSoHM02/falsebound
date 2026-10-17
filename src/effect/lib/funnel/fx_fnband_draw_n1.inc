@@ -102,7 +102,7 @@ static void fx_fnband_draw_n1(void* unused, FxFnBandDrawWork_fxfnbanddrawn1* w, 
             pts[1] = s->grid[j][k + 1];
             pts[2] = s->grid[j + 1][k + 1];
             pts[3] = s->grid[j + 1][k];
-            fn_800A2598(pts, w->view, &q.q.hdr, depth);
+            math_prim_to_view(pts, w->view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             a = k * w->du - tsu;
             b = a + w->du;

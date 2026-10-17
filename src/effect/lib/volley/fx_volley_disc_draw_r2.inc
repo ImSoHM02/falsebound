@@ -65,7 +65,7 @@ static void fx_volley_disc_draw_r2(FxWaveCtl* ctl, FxVolleyWork_fxvolleydiscdraw
     base = (w->frame % 2 != 0) ? 0x800 : 0;
     for (i = 0; i < n; i++) {
         if (w->hit[i] > 0 && w->hit[i] < 0x8000) {
-            fn_800A2768(&sc->pos[i], w->mtx[i], &p2.pos, &depth);
+            math_world_to_view(&sc->pos[i], w->mtx[i], &p2.pos, &depth);
             bias = (s32)sc->size[i][1];
             for (k = 0; k < 2; k++) {
                 for (j = 0; j <= 16; j++) {

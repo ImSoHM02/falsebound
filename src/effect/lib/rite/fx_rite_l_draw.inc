@@ -36,7 +36,7 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
-        fn_800A2768(&s->line_l[i], host->view, &vpx.pos, &depth[i]);
+        math_world_to_view(&s->line_l[i], host->view, &vpx.pos, &depth[i]);
     }
     if (w->frame % 2 != 0) {
         wl *= 1.05f;

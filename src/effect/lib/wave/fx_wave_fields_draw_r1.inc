@@ -55,7 +55,7 @@ static void fx_wave_fields_draw_r1(FxWaveHost* host, FxWaveWork_fxwavefieldsdraw
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 12; e++) {
         if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
-            fn_800A2768(&w->pos418[e], host->view, &vpx.pos, &depth);
+            math_world_to_view(&w->pos418[e], host->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->colb_r[e];

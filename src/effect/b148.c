@@ -162,7 +162,7 @@ s32 _unresolved(B148Work* w, s32 cmd)
         rv.x = fx_atan2(len, 0.0f);
         rv.y = fx_atan2(dx, dz);
         rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         pts[1].z = 0.0f;
         pts[1].y = 0.0f;
         pts[0].z = 0.0f;
@@ -217,7 +217,7 @@ s32 _unresolved(B148Work* w, s32 cmd)
             } else {
                 rv2.z = 0.523598790f * w->scale;
             }
-            fn_800A28F4(m, &rv2);
+            math_mtx_euler(m, &rv2);
             for (k = 0; k < 80; k++) {
                 slot = fx_find_free_mote(w->motes, 160);
                 if (slot >= 0) {

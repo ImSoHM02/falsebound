@@ -57,8 +57,8 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
         }
         age = e->life_max - e->life;
         step = 90.0f / (f32)steps;
-        fn_800A28F4(m, &e->rot);
-        fn_800A2894(m, &e->pos);
+        math_mtx_euler(m, &e->rot);
+        math_mtx_translate_apply(m, &e->pos);
         PSMTXConcat(view, m, mm);
         q.q.hdr.flags = 0x886;
         q.q.hdr.tag = 0x78;
@@ -75,7 +75,7 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
         p[0].z = 0.0f;
         p[0].x = 0.0f;
         p[0].y = 3.1415927f * e->spin / 180.0f;
-        fn_800A28F4(rm, &p[0]);
+        math_mtx_euler(rm, &p[0]);
         e->v = e->v + e->dv;
         q.q.v[0].color = q.q.v[3].color = e->color_a;
         vstep = e->v_span / (f32)(steps * 2);
@@ -149,7 +149,7 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
             PSMTXMultVec(rm, &p[1], &p[1]);
             PSMTXMultVec(rm, &p[2], &p[2]);
             PSMTXMultVec(rm, &p[3], &p[3]);
-            if (fn_800A2598(p, mm, &q.q.hdr, depth) != 0) {
+            if (math_prim_to_view(p, mm, &q.q.hdr, depth) != 0) {
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             if (e->flags & 2) {
@@ -191,7 +191,7 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
             PSMTXMultVec(rm, &p[1], &p[1]);
             PSMTXMultVec(rm, &p[2], &p[2]);
             PSMTXMultVec(rm, &p[3], &p[3]);
-            if (fn_800A2598(p, mm, &q.q.hdr, depth) != 0) {
+            if (math_prim_to_view(p, mm, &q.q.hdr, depth) != 0) {
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }

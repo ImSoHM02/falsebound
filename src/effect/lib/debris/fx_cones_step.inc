@@ -66,8 +66,8 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             c[0].x = c[0].y = c[0].z = 0.0f;
             c[1] = e->pos;
             c[1].y = 0.01f;
-            fn_800A28F4(mv, &c[0]);
-            fn_800A2894(mv, &c[1]);
+            math_mtx_euler(mv, &c[0]);
+            math_mtx_translate_apply(mv, &c[1]);
             PSMTXConcat(view, mv, mv);
             q.hdr.flags = 0x806;
             q.hdr.tag = 0x70;
@@ -99,12 +99,12 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             c[0].z = c[1].z = h;
             c[2].z = c[3].z = -h;
             c[0].y = c[1].y = c[2].y = c[3].y = 0.0f;
-            if (fn_800A2598(c, mv, &q.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
         cam_get_billboard_mtx(cam);
-        fn_800A2894(cam, &e->pos);
+        math_mtx_translate_apply(cam, &e->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
@@ -138,7 +138,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         c[0].y = c[1].y = rx;
         c[2].y = c[3].y = -rx;
         c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
-        if (fn_800A2598(c, mv, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }

@@ -54,8 +54,8 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
         f->rot.y = f->rot.y + 3.1415927f * (f32)f->spin[1] / 180.0f;
         f->rot.z = f->rot.z + 3.1415927f * (f32)f->spin[2] / 180.0f;
         s = f->size;
-        fn_800A28F4(m, &f->rot);
-        fn_800A2894(m, &f->pos);
+        math_mtx_euler(m, &f->rot);
+        math_mtx_translate_apply(m, &f->pos);
         PSMTXConcat(view, m, mvp);
         c[3].z = 0.0f;
         c[2].z = 0.0f;
@@ -173,7 +173,7 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
         q.v[2].uv = uv2;
         q.v[3].uv = uv3;
         q.color = col;
-        if (fn_800A2598(c, mvp, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mvp, &q.hdr, depth) != 0) {
             gfx_submit(&q.hdr, ot, 1);
         }
     }

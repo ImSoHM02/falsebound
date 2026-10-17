@@ -95,7 +95,7 @@ static void fx_swarm128f_draw_r3(FxWaveHost230* host, FxSwarm128fWork_fxswarm128
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->pts[i], host->view, &vpx.pos, &depth);
+            math_world_to_view(&s->pts[i], host->view, &vpx.pos, &depth);
             sz = s->size[i];
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);

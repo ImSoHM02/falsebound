@@ -116,7 +116,7 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                fn_800A2768(&s->pts[g][j], view3d->view, &vp, &depth);
+                math_world_to_view(&s->pts[g][j], view3d->view, &vp, &depth);
                 vp2 = vp;
                 sz = s->size[g][j];
                 su = sz * fn_800A99F4(a - 0x2000);

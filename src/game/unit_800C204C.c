@@ -1048,9 +1048,9 @@ void fn_800C8448(void)
         off.z = 107.89773f;
         eye = off;
     }
-    fn_800A2310(3, (Vec*) lbl_8017AA14, &center);
+    math_centroid(3, (Vec*) lbl_8017AA14, &center);
     center.y = 10.0f;
-    fn_800A28F4(rotm, &rot_copy);
+    math_mtx_euler(rotm, &rot_copy);
     PSVECSubtract(&eye, &center, &eye);
     PSMTXMultVec(rotm, &eye, &eye);
     PSVECAdd(&eye, &center, &eye);
@@ -1780,7 +1780,7 @@ int fn_800C6A14(int idx, u8 alpha)
     corners[2].z += 10.0f;
     corners[3].x -= 10.0f;
     corners[3].z += 10.0f;
-    if (fn_800A2598(corners, NULL, (GfxPrim*) &q, &depth) != 0) {
+    if (math_prim_to_view(corners, NULL, (GfxPrim*) &q, &depth) != 0) {
         list = fn_800A0A24();
         gfx_queue_alpha_update(1, NULL, 0);
         gfx_submit((GfxPrim*) &q, NULL, 0);

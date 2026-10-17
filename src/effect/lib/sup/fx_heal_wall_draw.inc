@@ -60,7 +60,7 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
             pts[1].y += s->h[i];
             pts[2].y += s->h[i + 1];
             pts[3].y += s->h[i + 1];
-            fn_800A2598(pts, ctl->full, &q.q.hdr, &depth);
+            math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
                 if (i + 1 == 2) {
                     q.q.v[0].color.r = w->cr[j];

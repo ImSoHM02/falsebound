@@ -61,7 +61,7 @@ static void fx_kuri_fade_draw(FxWaveHost230* host, FxFadeWork* w, FxKuriFadeScra
     pts[1] = s->screen[1];
     pts[2] = s->screen[2];
     pts[3] = s->screen[3];
-    fn_800A2768(&s->src, host->view, &dead.pos, &depth);
+    math_world_to_view(&s->src, host->view, &dead.pos, &depth);
     c = dead.pos;
     fx_quad_screen_uvc(&q.q, pts, &c, &cu, &cv, 1.0f);
     ku = q.q.v[2].uv.u;

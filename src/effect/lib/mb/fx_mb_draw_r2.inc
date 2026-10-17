@@ -62,7 +62,7 @@ static void fx_mb_draw_r2(void* unused, FxMbWork_fxmbdrawr2* w, FxMbScratch_fxmb
         fx_quad_texture(&q.q, w->tex[1], 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     }
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    fn_800A2768(&s->org, w->view, &tmp.pos, &depth);
+    math_world_to_view(&s->org, w->view, &tmp.pos, &depth);
     for (r = 0; r < 16; r++) {
         cr = w->shell_col[0];
         cg = w->shell_col[1];

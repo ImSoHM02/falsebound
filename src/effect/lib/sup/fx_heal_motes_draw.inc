@@ -63,7 +63,7 @@ static void fx_heal_motes_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
             q.color.g = w->mc[1];
             q.color.b = w->mc[2];
             q.color.a = s->ma[i];
-            fn_800A2768(&s->mpos[i], ctl->full, &dead.pos, &depth);
+            math_world_to_view(&s->mpos[i], ctl->full, &dead.pos, &depth);
             vp2 = dead.pos;
             sz = s->msz[i] * w->size;
             a = ((i % 3) * 0x850 + base) + i * 0x4850;

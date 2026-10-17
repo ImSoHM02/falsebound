@@ -60,7 +60,7 @@ static void fx_ra_sparks_draw(FxOrbView* view3d, FxRaSparkWork* w, FxRaSparkScra
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&sc->pts[i], view3d->view, &vpx.pos, &depth);
+            math_world_to_view(&sc->pts[i], view3d->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size[i];
             su = sz * fn_800A99F4(a - 0x2000);

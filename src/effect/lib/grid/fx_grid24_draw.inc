@@ -64,7 +64,7 @@ static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s)
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->row_pos[i], view3d->view, &vpx.pos, &depth);
+            math_world_to_view(&s->row_pos[i], view3d->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = s->row_y[i];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -96,7 +96,7 @@ static void fx_grid24_draw(FxOrbView* view3d, FxGridWork* w, FxGridScratch* s)
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                fn_800A2768(&s->pos[i][j], view3d->view, &vpx.pos, &depth);
+                math_world_to_view(&s->pos[i][j], view3d->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = s->y[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

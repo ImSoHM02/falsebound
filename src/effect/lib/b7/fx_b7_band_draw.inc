@@ -33,7 +33,7 @@ static void fx_b7_band_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 10; e++) {
         if (w->prog3[e] > 0 && w->prog3[e] < 0x4000) {
-            fn_800A2768(&w->org3[e], ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&w->org3[e], ctl->view, &vpx.pos, &depth);
             for (j = 0; j < 4; j++) {
                 if (j < 2) {
                     q.v[0].color.r = w->bc0.c[0];

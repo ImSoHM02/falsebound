@@ -65,7 +65,7 @@ static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                fn_800A2768(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
+                math_world_to_view(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = sc->size_b[j][k];
                 su = sz * fn_800A99F4(a - 0x2000);
@@ -99,7 +99,7 @@ static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
                     q.color.g = cg;
                     q.color.b = cb;
                     q.color.a = ca;
-                    fn_800A2768(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
+                    math_world_to_view(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
                     vp2 = vpx.pos;
                     sz = sc->size_c[j][i][k];
                     su = sz * fn_800A99F4(a - 0x2000);

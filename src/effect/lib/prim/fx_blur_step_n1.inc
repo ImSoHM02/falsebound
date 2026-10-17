@@ -61,7 +61,7 @@ static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count)
         gfx_set_z_mode(-1);
         fn_800A0300(-1);
         fn_800A0480(-1);
-        fn_800A2768(&b->pos, view, &vp, &depth);
+        math_world_to_view(&b->pos, view, &vp, &depth);
         fl = b->flags;
         fx = vp.x * (633.0f / depth);
         fy = -vp.y * (633.0f / depth);

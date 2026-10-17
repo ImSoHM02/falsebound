@@ -705,7 +705,7 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     for (i = 0; i < 6; i++) {
         pts = s->col[i];
         for (k = 0; k <= 32; k++) {
-            fn_800A2768(&pts[k], ctl->full, &tmpx.pos, &depth[k]);
+            math_world_to_view(&pts[k], ctl->full, &tmpx.pos, &depth[k]);
             pts[k] = tmpx.pos;
         }
         r0 = w->cc[0][i];
@@ -944,7 +944,7 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 2; j++) {
-            fn_800A2768(&s->ends[i][j], ctl->full, &vpx.pos, &depth);
+            math_world_to_view(&s->ends[i][j], ctl->full, &vpx.pos, &depth);
             bias = j != 0;
             for (m = 0; m < 2; m++) {
                 if (m == 0) {
@@ -1108,7 +1108,7 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                 q.color.g = w->cr[1][c];
                 q.color.b = w->cr[2][c];
                 q.color.a = s->alpha_r[i];
-                fn_800A2768(&s->ring_r[i][k], ctl->full, &tmpx.pos, &depth);
+                math_world_to_view(&s->ring_r[i][k], ctl->full, &tmpx.pos, &depth);
                 vp = tmpx.pos;
                 sz = s->w_r[i];
                 sx = sz * fn_800A99F4(a - 0x2000);
@@ -1232,7 +1232,7 @@ static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 6; i++) {
         if (s->live_h[i] != 0) {
-            fn_800A2768(&s->org_h[i], ctl->full, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->org_h[i], ctl->full, &tmpx.pos, &zr[0]);
             vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 64; k++) {
@@ -1246,7 +1246,7 @@ static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                 q.q.v[2].color.b = w->ch2[2][i];
                 q.q.v[2].color.a = 0;
                 q.q.v[3].color = q.q.v[2].color;
-                fn_800A2768(&s->helix[i][k], ctl->full, &tmpx.pos, &zr[1]);
+                math_world_to_view(&s->helix[i][k], ctl->full, &tmpx.pos, &zr[1]);
                 cur = tmpx.pos;
                 b = tmpx.pos;
                 a = vp;

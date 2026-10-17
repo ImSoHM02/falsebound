@@ -65,9 +65,9 @@ static void fx_spire_bolts_draw(void* unused, FxSpire* w, FxSpireScratch* s)
             q.v[1].uv.v = v0;
             q.v[2].uv.v = v1;
             q.v[3].uv.v = v1;
-            fn_800A2768(&s->bolt[i][j], w->mtx2, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->bolt[i][j], w->mtx2, &tmpx.pos, &zr[0]);
             p0 = tmpx.pos;
-            fn_800A2768(&s->bolt[i][j + 1], w->mtx2, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->bolt[i][j + 1], w->mtx2, &tmpx.pos, &zr[1]);
             p1 = tmpx.pos;
             fx_strip_quad(out, p0, p1, zr, w->wd, w->wd);
             if (j == 0) {

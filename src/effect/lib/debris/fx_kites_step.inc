@@ -72,7 +72,7 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
         c[1].z = 0.0f;
         c[0].z = 0.0f;
         cam_get_billboard_mtx(cam);
-        fn_800A2894(cam, &k->pos);
+        math_mtx_translate_apply(cam, &k->pos);
         PSMTXConcat(view, cam, mm);
         qc.hdr.flags = 6;
         qc.hdr.tag = 0x48;
@@ -82,7 +82,7 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
         qc.hdr.next = NULL;
         prim_set_mtx(&qc.hdr, 1);
         qc.hdr.flags |= 0x40000;
-        if (fn_800A2598(c, mm, &qc.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mm, &qc.hdr, depth) != 0) {
             qa.hdr.flags = 0x83;
             qa.hdr.tag = 0x48;
             qa.hdr.count_m1 = 2;

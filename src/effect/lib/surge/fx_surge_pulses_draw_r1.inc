@@ -79,11 +79,11 @@ static void fx_surge_pulses_draw_r1(FxWaveHost230* host, FxSurgeWork_fxsurgepuls
             PSVECAdd(&w->pstart[i], &pt[0], &pt[0]);
             PSVECAdd(&w->pstart[i], &pt[1], &pt[1]);
             PSVECAdd(&w->pstart[i], &pt[2], &pt[2]);
-            fn_800A2768(&pt[0], host->view, &dead.pos, &z[0]);
+            math_world_to_view(&pt[0], host->view, &dead.pos, &z[0]);
             pt[0] = dead.pos;
-            fn_800A2768(&pt[1], host->view, &dead.pos, &z[1]);
+            math_world_to_view(&pt[1], host->view, &dead.pos, &z[1]);
             pt[1] = dead.pos;
-            fn_800A2768(&pt[2], host->view, &dead.pos, &z[2]);
+            math_world_to_view(&pt[2], host->view, &dead.pos, &z[2]);
             pt[2] = dead.pos;
             fx_strip_quad(out, pt[0], pt[1], &z[0], 0.0f, w->pw0);
             q.v[0].pos = out[0];

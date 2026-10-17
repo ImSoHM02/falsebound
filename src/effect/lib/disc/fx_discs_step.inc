@@ -60,7 +60,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         }
         rate = 90.0f / n;
         cam_get_billboard_mtx(cam);
-        fn_800A2894(cam, &wpos);
+        math_mtx_translate_apply(cam, &wpos);
         PSMTXConcat(view, cam, mm);
         qa.hdr.flags = 0x83;
         qa.hdr.tag = 0x48;
@@ -161,7 +161,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             c[2].y = p1y;
             c[3].x = q1x;
             c[3].y = q1y;
-            if (fn_800A2598(c, mm, &qb.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mm, &qb.hdr, depth) != 0) {
                 if (disc->flags & 0x80) {
                     gfx_submit(&qb.hdr, ot, 1);
                 } else {
@@ -172,7 +172,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             c[0].y = q2y;
             c[1].x = p2x;
             c[1].y = p2y;
-            if (fn_800A2598(c, mm, &qb.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mm, &qb.hdr, depth) != 0) {
                 if (disc->flags & 0x80) {
                     gfx_submit(&qb.hdr, ot, 1);
                 } else {
@@ -185,7 +185,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             c[1].y = q2y;
             c[2].x = p2x;
             c[2].y = p2y;
-            if (fn_800A2598(c, mm, &qa.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mm, &qa.hdr, depth) != 0) {
                 prio = (u32)(4.0f * depth[0]);
                 if (disc->flags & 0x80) {
                     prio = 1;

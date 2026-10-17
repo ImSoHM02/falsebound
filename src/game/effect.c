@@ -4277,7 +4277,7 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
                 rect[3].x = bounds2[0].x;
                 rect[3].y = bounds2[1].z;
                 for (i = 0; i < 4; i++) {
-                    if (fn_800A222C(&eye_xz, &tgt_xz, &rect[i], &rect[(i + 1) % 4], &hit) != 0) {
+                    if (math_segment_intersect_2d(&eye_xz, &tgt_xz, &rect[i], &rect[(i + 1) % 4], &hit) != 0) {
                         y = 20.0f + bounds2[1].y;
                         if (eye->y < y) {
                             eye->y = y;
@@ -4358,14 +4358,14 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
         pts[i].z = depth;
         PSMTXMultVec(mtx, &pts[i], &pts[i]);
     }
-    fn_800A20F4(&pts[0], &pts[1], &pts[2], &plane);
+    math_plane_from_points(&pts[0], &pts[1], &pts[2], &plane);
     while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
             i = fn_800AE52C(tside, tmon);
             id = model_get_index(i);
             if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(i, &center) != 0) {
                 r = model_get_radius_bounds(i);
-                r = r - fn_800A2080(&plane, &center);
+                r = r - math_plane_distance(&plane, &center);
                 if (maxd < r) {
                     maxd = r;
                 }
@@ -6681,7 +6681,7 @@ void fn_800B3AB0(s32 side, s32 mon, f32 t)
                 dir.x = b->look_dir.x * s + dir.x * (1.0f - s);
                 dir.y = b->look_dir.y * s + dir.y * (1.0f - s);
                 dir.z = b->look_dir.z * s + dir.z * (1.0f - s);
-                fn_800A2ACC(&dir, &rot);
+                math_dir_to_euler(&dir, &rot);
                 model_set_rot(model, &rot);
             }
         }
@@ -6725,7 +6725,7 @@ void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
     Vec rot;
     Vec v;
 
-    fn_800A2ACC(&b->look_dir, &rot);
+    math_dir_to_euler(&b->look_dir, &rot);
     rot.y += 3.1415927f;
     if (fn_800AD378(side_a, mon_a, &pos) != 0 && fn_800AD20C(side_a, mon_a, NULL, &pos_a) != 0
         && fn_800AD20C(side_b, mon_b, &rot, &pos_b) != 0) {
@@ -6899,7 +6899,7 @@ void fn_800B3080(void)
             view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
             mask = b->unk3F4;
             while (fn_800AE47C(&mask, &side, &mon) != 0) {
-                if (model_get_center(fn_800AE52C(side, mon), &pos) != 0 && fn_800A2768(&pos, view, &pos, NULL) != 0) {
+                if (model_get_center(fn_800AE52C(side, mon), &pos) != 0 && math_world_to_view(&pos, view, &pos, NULL) != 0) {
                     fn_800B2ACC(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
 #ifdef TARGET_PC
                     /* the mouse clicks a target marker (port/src/port_mouse_ui.c) */
@@ -8475,7 +8475,7 @@ void fn_800ADE38(void)
     n = 0;
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
         if (p->kind != BATTLE_POPUP_FREE && model_get_center(p->model_slot, &pos) != 0
-            && fn_800A2768(&pos, view, &e[n].view, NULL) != 0) {
+            && math_world_to_view(&pos, view, &e[n].view, NULL) != 0) {
             *(s32*) ((u8*) e + n * 16) = i;
             n++;
         }
@@ -8786,7 +8786,7 @@ s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out)
     off.x = 0.0f;
     off.y *= 0.5f;
     off.z *= 0.5f;
-    fn_800A28F4(m, rot);
+    math_mtx_euler(m, rot);
     PSMTXMultVec(m, &off, &off);
     out->x += off.x;
     out->y += off.y;
@@ -8810,7 +8810,7 @@ s32 fn_800AD180(s32 mask, Vec* out)
     s32 side;
     s32 mon;
 
-    fn_800A2ACC(&lbl_801BF7E0.look_dir, &v);
+    math_dir_to_euler(&lbl_801BF7E0.look_dir, &v);
     v.y += 3.1415927f;
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
         return fn_800AD20C(side, mon, &v, out);

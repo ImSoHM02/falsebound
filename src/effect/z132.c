@@ -215,7 +215,7 @@ typedef struct Z132ColScratch {
 } Z132ColScratch;
 
 /* fx_beam_mtx written out (the inline helper inside a loop makes MWCC hoist the field addresses; docs/effect-notes.md). */
-#define Z132_BEAM_MTX(ctl, m1, m2, m3, m4, rot)                                                  if ((ctl)->flags & 1) {                                                                          PSMTXCopy((ctl)->base, m1);                                                                  if ((ctl)->flags & 2) {                                                                          fn_800A2A30(m1, &(ctl)->scale);                                                          }                                                                                            fn_800A2894(m1, &(ctl)->pos);                                                                PSMTXConcat((ctl)->view, m1, (ctl)->full);                                                   if ((ctl)->flags & 4) {                                                                          MTXRotRad(m2, 'z', 3.1415927f * (f32)(ctl)->rz / 32768.0f);                                  PSMTXConcat((ctl)->full, m2, (ctl)->full);                                               }                                                                                        } else {                                                                                         PSMTXCopy((ctl)->view, m3);                                                                  rot.x = 3.1415927f * (f32)(ctl)->rx / 32768.0f;                                              rot.y = 3.1415927f * (f32)(ctl)->ry / 32768.0f;                                              rot.z = 3.1415927f * (f32)(ctl)->rz / 32768.0f;                                              fn_800A27F8(m4, &(ctl)->scale, &rot, &(ctl)->pos);                                           PSMTXConcat(m3, m4, (ctl)->full);                                                        }                                                                                            (ctl)->flags = 0
+#define Z132_BEAM_MTX(ctl, m1, m2, m3, m4, rot)                                                  if ((ctl)->flags & 1) {                                                                          PSMTXCopy((ctl)->base, m1);                                                                  if ((ctl)->flags & 2) {                                                                          math_mtx_scale_apply(m1, &(ctl)->scale);                                                          }                                                                                            math_mtx_translate_apply(m1, &(ctl)->pos);                                                                PSMTXConcat((ctl)->view, m1, (ctl)->full);                                                   if ((ctl)->flags & 4) {                                                                          MTXRotRad(m2, 'z', 3.1415927f * (f32)(ctl)->rz / 32768.0f);                                  PSMTXConcat((ctl)->full, m2, (ctl)->full);                                               }                                                                                        } else {                                                                                         PSMTXCopy((ctl)->view, m3);                                                                  rot.x = 3.1415927f * (f32)(ctl)->rx / 32768.0f;                                              rot.y = 3.1415927f * (f32)(ctl)->ry / 32768.0f;                                              rot.z = 3.1415927f * (f32)(ctl)->rz / 32768.0f;                                              math_build_srt(m4, &(ctl)->scale, &rot, &(ctl)->pos);                                           PSMTXConcat(m3, m4, (ctl)->full);                                                        }                                                                                            (ctl)->flags = 0
 
 struct FxOrbit64bWork_fxorbit64bplacer4;
 struct FxOrbit64bScratch_fxorbit64bplacer4;
@@ -809,10 +809,10 @@ static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts[i][k], ctl->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pts[i][k], ctl->view, &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
             a = tmpx.pos;
-            fn_800A2768(&s->pts[i][k + 1], ctl->view, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pts[i][k + 1], ctl->view, &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             b = tmpx.pos;
             fx_strip_quad(out, a, b, zr, wd, wd);
@@ -998,9 +998,9 @@ static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts[i][k], mt, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pts[i][k], mt, &tmpx.pos, &zr[0]);
             a = tmpx.pos;
-            fn_800A2768(&s->pts[i][k + 1], mt, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pts[i][k + 1], mt, &tmpx.pos, &zr[1]);
             b = tmpx.pos;
             if (k == 0) {
                 fx_strip_quad(out, a, b, zr, 0.0f, wd);
@@ -1273,10 +1273,10 @@ static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->opts[i][k], ctl->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->opts[i][k], ctl->view, &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
             a = tmpx.pos;
-            fn_800A2768(&s->opts[i][k + 1], ctl->view, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->opts[i][k + 1], ctl->view, &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             b = tmpx.pos;
             fx_strip_quad(out, a, b, zr, wd, wd);
@@ -1450,9 +1450,9 @@ static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts[i][k], mt, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pts[i][k], mt, &tmpx.pos, &zr[0]);
             a = tmpx.pos;
-            fn_800A2768(&s->pts[i][k + 1], mt, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pts[i][k + 1], mt, &tmpx.pos, &zr[1]);
             b = tmpx.pos;
             if (k == 0) {
                 fx_strip_quad(out, a, b, zr, 0.0f, wd);

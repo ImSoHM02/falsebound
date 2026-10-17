@@ -80,7 +80,7 @@ static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
             q.color.a = ca;
             a = i * 0x9580;
             b = a + (i % 5) * 0x1383;
-            fn_800A2768(&s->pos[i], ctl->view, &vp.pos, &depth);
+            math_world_to_view(&s->pos[i], ctl->view, &vp.pos, &depth);
             tmp = vp.pos;
             sz = s->scale[i];
             dx = sz * fn_800A99F4(b - 0x2000);

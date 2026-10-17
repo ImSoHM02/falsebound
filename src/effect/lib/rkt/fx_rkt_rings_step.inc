@@ -57,7 +57,7 @@ static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
         }
         rate = 90.0f / n;
         cam_get_billboard_mtx(rot);
-        fn_800A2894(rot, &ring->pos);
+        math_mtx_translate_apply(rot, &ring->pos);
         PSMTXConcat(view, rot, mv);
         q.q.hdr.flags = 0x886;
         q.q.hdr.count_m1 = 3;
@@ -120,7 +120,7 @@ static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
                 corner[3].x = iy + 0.5f * (ix - iy);
                 corner[3].z = 0.0f;
                 corner[3].y = oy + 0.5f * (ox - oy);
-                if (fn_800A2598(corner, mv, &q.q.hdr, depth) != 0) {
+                if (math_prim_to_view(corner, mv, &q.q.hdr, depth) != 0) {
                     if (ring->flags & 0x80) {
                         gfx_submit(&q.q.hdr, ot, 1);
                     } else {
@@ -148,7 +148,7 @@ static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
                 corner[0].x = iy;
                 corner[0].z = 0.0f;
                 corner[0].y = oy;
-                if (fn_800A2598(corner, mv, &q.q.hdr, depth) != 0) {
+                if (math_prim_to_view(corner, mv, &q.q.hdr, depth) != 0) {
                     if (ring->flags & 0x80) {
                         gfx_submit(&q.q.hdr, ot, 1);
                     } else {

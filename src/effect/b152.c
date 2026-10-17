@@ -632,7 +632,7 @@ static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
             pts[1] = s->ring_u[j][k + 1];
             pts[2] = s->ring_u[j + 1][k + 1];
             pts[3] = s->ring_u[j + 1][k];
-            fn_800A2598(pts, ctl->full, &q.q.hdr, depth);
+            math_prim_to_view(pts, ctl->full, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             a = k * w->du - tsu;
             b = a + w->du;
@@ -762,7 +762,7 @@ static void fn_148_2618(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
-        fn_800A2768(&w->org[j], ctl->view, &vpx.pos, &depth);
+        math_world_to_view(&w->org[j], ctl->view, &vpx.pos, &depth);
         if (j == 0) {
             bias = 0;
         } else {
@@ -959,7 +959,7 @@ static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                     pts[1] = s->ring_v[e][r][k + 1];
                     pts[2] = s->ring_v[e][r + 1][k + 1];
                     pts[3] = s->ring_v[e][r + 1][k];
-                    fn_800A2598(pts, ctl->full, &q.hdr, &depth);
+                    math_prim_to_view(pts, ctl->full, &q.hdr, &depth);
                     gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
                 }
             }
@@ -1066,7 +1066,7 @@ static void fn_148_3284(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (e = 0; e < 2; e++) {
         if (s->alpha_w[e] != 0 && w->prog_w[e] > 0) {
-            fn_800A2768(&s->org_w[e], ctl->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->org_w[e], ctl->view, &tmpx.pos, &zr[0]);
             vp = tmpx.pos;
             pc = vp;
             ca = s->alpha_w[e];
@@ -1088,7 +1088,7 @@ static void fn_148_3284(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                 q.q.v[3].color.g = w->cw[4][h];
                 q.q.v[3].color.b = w->cw[5][h];
                 q.q.v[3].color.a = 0;
-                fn_800A2768(&s->helix_w[e][k], ctl->view, &tmpx.pos, &zr[1]);
+                math_world_to_view(&s->helix_w[e][k], ctl->view, &tmpx.pos, &zr[1]);
                 cur = tmpx.pos;
                 b = tmpx.pos;
                 a = vp;
@@ -1142,7 +1142,7 @@ static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 5; e++) {
         if (w->prog_h[e] > 0 && w->prog_h[e] < 0x4000) {
-            fn_800A2768(&s->org_h[e], ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&s->org_h[e], ctl->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->ch[3][h];

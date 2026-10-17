@@ -53,7 +53,7 @@ static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
         for (j = 0; j < 30; j++) {
             PSVECAdd(&ctl->dst, &w->field[i][j], &pt);
             a = ai + ((i + j) * 0x4580 + (j % 7) * 0x2569);
-            fn_800A2768(&pt, ctl->view, &p2.pos, &depth);
+            math_world_to_view(&pt, ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = w->fsize[i][j];
             su = sz * fn_800A99F4(a - 0x2000);

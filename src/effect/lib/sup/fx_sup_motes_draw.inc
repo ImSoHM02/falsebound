@@ -71,7 +71,7 @@ static void fx_sup_motes_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             q.color.g = cg;
             q.color.a = ca;
             q.color.b = cb;
-            fn_800A2768(&s->mpos[i], ctl->full, &dead.pos, &depth);
+            math_world_to_view(&s->mpos[i], ctl->full, &dead.pos, &depth);
             vp2 = dead.pos;
             sz = s->msz[i];
             a = ((i % 3) * 0x850 + base) + i * 0x4850;

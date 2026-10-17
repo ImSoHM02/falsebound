@@ -67,7 +67,7 @@ static void fx_model8_draw(void* unused, FxModel8DrawWork* w, FxModel8Scratch* s
                 pts[1] = w->outer[0][k + 1];
                 pts[2] = w->outer[1][k + 1];
                 pts[3] = w->outer[1][k];
-                fn_800A2598(pts, w->mtx[i], &q.q.hdr, depth);
+                math_prim_to_view(pts, w->mtx[i], &q.q.hdr, depth);
                 p[0] = q.q.v[0].pos;
                 p[1] = q.q.v[1].pos;
                 p[2] = q.q.v[2].pos;
@@ -77,7 +77,7 @@ static void fx_model8_draw(void* unused, FxModel8DrawWork* w, FxModel8Scratch* s
                 pts[1] = w->inner[0][k + 1];
                 pts[2] = w->inner[1][k + 1];
                 pts[3] = w->inner[1][k];
-                fn_800A2598(pts, w->mtx[i], &q.q.hdr, depth);
+                math_prim_to_view(pts, w->mtx[i], &q.q.hdr, depth);
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * w->k14));
             }
         }

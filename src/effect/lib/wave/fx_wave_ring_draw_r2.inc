@@ -78,7 +78,7 @@ static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveWork_fxwaveringdrawr
     if (s->live != 0) {
         wa = w->swa;
         wb = w->swb;
-        fn_800A2768(&s->origin, host->view, &tmp, &zr[0]);
+        math_world_to_view(&s->origin, host->view, &tmp, &zr[0]);
         vp = tmp;
         pc = vp;
         for (k = 0; k < 64; k++) {
@@ -114,7 +114,7 @@ static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveWork_fxwaveringdrawr
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = ca;
-            fn_800A2768(&s->ring[k], host->view, &tmp, &zr[1]);
+            math_world_to_view(&s->ring[k], host->view, &tmp, &zr[1]);
             cur = tmp;
             b = tmp;
             a = vp;

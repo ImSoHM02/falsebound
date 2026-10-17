@@ -49,7 +49,7 @@ static void fx_rings2_draw_r1(void* unused, FxRings2DrawWorkR1* w, FxRings2Scrat
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
-        fn_800A2768(&s->stage[j], w->view, &vpx.pos, &depth);
+        math_world_to_view(&s->stage[j], w->view, &vpx.pos, &depth);
         if (j == 0) {
             bias = 0;
         } else {

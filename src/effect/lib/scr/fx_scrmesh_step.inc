@@ -97,8 +97,8 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    fn_800A2768(&w->src, ctl->view, &vp, &d1);
-    fn_800A2768(&w->dst, ctl->view, &vp, &d2);
+    math_world_to_view(&w->src, ctl->view, &vp, &d1);
+    math_world_to_view(&w->dst, ctl->view, &vp, &d2);
     if (d1 < d2) {
         w->prio = d1;
     } else {

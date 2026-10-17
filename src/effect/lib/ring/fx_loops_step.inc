@@ -66,8 +66,8 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
             n = lp->nseg;
         }
         rate = 90.0f / n;
-        fn_800A28F4(cam, &lp->rot);
-        fn_800A2894(cam, &lp->pos);
+        math_mtx_euler(cam, &lp->rot);
+        math_mtx_translate_apply(cam, &lp->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x86;
         q.hdr.tag = 0x58;
@@ -119,7 +119,7 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
             c[3].x = poy;
             c[3].z = piy;
             c[3].y = 0.0f;
-            if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }

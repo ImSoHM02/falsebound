@@ -36,7 +36,7 @@ static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         if (w->life16[e] > 0 && w->prog16[e] < 0x4000) {
-            fn_800A2768(&w->v268[e], host->view, &vpx.pos, &depth);
+            math_world_to_view(&w->v268[e], host->view, &vpx.pos, &depth);
             if (e == 0) {
                 bias = 0;
             } else {

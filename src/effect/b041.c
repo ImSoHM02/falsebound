@@ -166,7 +166,7 @@ s32 _unresolved(B041Work* w, s32 cmd)
         rv.x = fx_atan2(len, d.y);
         rv.y = fx_atan2(d.x, d.z);
         rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         for (k = 1; k < hx.n + 1; k++) {
             r = hx.amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
             ang = 3.14159274f * (hx.a0 + (f32)k * hx.da) / 180.0f;

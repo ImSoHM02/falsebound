@@ -77,9 +77,9 @@ static void fx_heal_streaks_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
         q.q.v[3].color.g = cg;
         q.q.v[3].color.b = cb;
         q.q.v[3].color.a = ca;
-        fn_800A2768(&s->spos[i][0], ctl->full, &dead.pos, &depth);
+        math_world_to_view(&s->spos[i][0], ctl->full, &dead.pos, &depth);
         pp[0] = dead.pos;
-        fn_800A2768(&s->spos[i][1], ctl->full, &dead.pos, &depth);
+        math_world_to_view(&s->spos[i][1], ctl->full, &dead.pos, &depth);
         pp[1] = dead.pos;
         sz = s->ssz[i];
         q.q.v[0].pos = pp[0];

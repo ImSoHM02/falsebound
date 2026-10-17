@@ -62,9 +62,9 @@ static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             q.q.v[3].color.b = w->col_c1[2];
             q.q.v[3].color.a = s->calpha[i];
             for (j = 0; j < 40; j++) {
-                fn_800A2768(&s->pairs[i][j][0], ctl->view, &tmpx.pos, &zr[0]);
+                math_world_to_view(&s->pairs[i][j][0], ctl->view, &tmpx.pos, &zr[0]);
                 pc = tmpx.pos;
-                fn_800A2768(&s->pairs[i][j][1], ctl->view, &tmpx.pos, &zr[1]);
+                math_world_to_view(&s->pairs[i][j][1], ctl->view, &tmpx.pos, &zr[1]);
                 cur = tmpx.pos;
                 fx_strip_quad(out, pc, cur, zr, w->width_c, w->width_c * 0.5f);
                 q.q.v[0].pos = out[0];

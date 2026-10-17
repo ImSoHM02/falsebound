@@ -81,7 +81,7 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->row_pos[i], ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&s->row_pos[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = s->row_y[i];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -113,7 +113,7 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                fn_800A2768(&s->gpos[i][j], ctl->view, &vpx.pos, &depth);
+                math_world_to_view(&s->gpos[i][j], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = s->gy[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

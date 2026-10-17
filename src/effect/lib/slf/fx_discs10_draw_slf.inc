@@ -36,7 +36,7 @@ static void fx_discs10_draw_slf(FxOrb64Ctl* host, FxSlfDiscsWork* w, FxSlfDiscsS
     for (j = 0; j < 10; j++) {
         for (t = 0; t < host->nb; t++) {
         PSVECAdd(&w->path[t], &w->org[j], &c);
-        fn_800A2768(&c, host->view, &vpx.pos, &depth);
+        math_world_to_view(&c, host->view, &vpx.pos, &depth);
         bias = 2.0f * s->zr[j];
         for (m = 0; m < 2; m++) {
             if (m == 0) {

@@ -43,7 +43,7 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (j = 0; j < 16; j++) {
-        fn_800A2768(&w->org[j], host->view, &vpx.pos, &depth);
+        math_world_to_view(&w->org[j], host->view, &vpx.pos, &depth);
         bias = 2.0f * s->zr[j];
         for (m = 0; m < 2; m++) {
             if (m == 0) {

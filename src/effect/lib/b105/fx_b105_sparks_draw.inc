@@ -51,7 +51,7 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             if (w->sprog[i][j] > 0 && w->sprog[i][j] < 0x4000) {
                 a = spin + (i * 0x5368 + j * 0x6856);
                 pt = s->spos[i][j];
-                fn_800A2768(&pt, ctl->view, &p2.pos, &depth);
+                math_world_to_view(&pt, ctl->view, &p2.pos, &depth);
                 vp = p2.pos;
                 sz = s->ssize[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);

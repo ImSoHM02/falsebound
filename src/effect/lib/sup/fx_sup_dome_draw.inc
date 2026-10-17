@@ -63,7 +63,7 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             pts[1] = s->dome[i][c + 1];
             pts[2] = s->dome[i + 1][c + 1];
             pts[3] = s->dome[i + 1][c];
-            fn_800A2598(pts, ctl->full, &q.q.hdr, &depth);
+            math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
                 al = s->doa[j];
                 cr = FX_DIV(w->cr[j] * al, w->ca[j]);

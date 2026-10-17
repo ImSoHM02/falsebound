@@ -71,9 +71,9 @@ static void fx_strands32_draw(void* unused, FxStrands32DrawWork* w, FxStrands32S
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->pts[i][k], w->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pts[i][k], w->view, &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
-            fn_800A2768(&s->pts[i][k + 1], w->view, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pts[i][k + 1], w->view, &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             if (k == 0) {
                 fx_strip_quad(out, pc, cur, zr, 0.0f, w->wd);

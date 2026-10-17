@@ -79,7 +79,7 @@ static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s
     p3.v[3].color.g = w->col[1];
     p3.v[3].color.b = w->col[2];
     p3.v[3].color.a = 0x20;
-    fn_800A2768(&s->pos, host->view, &vp.pos, &depth);
+    math_world_to_view(&s->pos, host->view, &vp.pos, &depth);
     c = vp.pos;
     su = 633.0f / -c.z;
     ex = c.x * su;

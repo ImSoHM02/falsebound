@@ -59,7 +59,7 @@ static void fx_part_draw(FxWaveHost230* host, FxPartWork* w, FxPartScratch* s)
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->pos[i], host->view, &dead.pos, &depth);
+            math_world_to_view(&s->pos[i], host->view, &dead.pos, &depth);
             vp2 = dead.pos;
             sz = s->size[i];
             dx = sz * fn_800A99F4(a - 0x2000);

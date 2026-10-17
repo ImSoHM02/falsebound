@@ -225,9 +225,9 @@ typedef struct Z171Scratch {
     if ((ctl)->flags & 1) {                                                                  \
         PSMTXCopy((ctl)->base, m1);                                                          \
         if ((ctl)->flags & 2) {                                                              \
-            fn_800A2A30(m1, &(ctl)->scale);                                                  \
+            math_mtx_scale_apply(m1, &(ctl)->scale);                                                  \
         }                                                                                    \
-        fn_800A2894(m1, &(ctl)->pos);                                                        \
+        math_mtx_translate_apply(m1, &(ctl)->pos);                                                        \
         PSMTXConcat((ctl)->view, m1, (ctl)->full);                                           \
         if ((ctl)->flags & 4) {                                                              \
             MTXRotRad(m2, 'z', 3.1415927f * (f32)(ctl)->rz / 32768.0f);                      \
@@ -238,7 +238,7 @@ typedef struct Z171Scratch {
         rot.x = 3.1415927f * (f32)(ctl)->rx / 32768.0f;                                      \
         rot.y = 3.1415927f * (f32)(ctl)->ry / 32768.0f;                                      \
         rot.z = 3.1415927f * (f32)(ctl)->rz / 32768.0f;                                      \
-        fn_800A27F8(m4, &(ctl)->scale, &rot, &(ctl)->pos);                                   \
+        math_build_srt(m4, &(ctl)->scale, &rot, &(ctl)->pos);                                   \
         PSMTXConcat(m3, m4, (ctl)->full);                                                    \
     }                                                                                        \
     (ctl)->flags = 0
@@ -689,8 +689,8 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    fn_800A2768(&ctl->src, ctl->view, &dead.pos, &za);
-    fn_800A2768(&ctl->dst, ctl->view, &dead.pos, &zb);
+    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &za);
+    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &zb);
     if (za < zb) {
         w->depth = za;
     } else {
@@ -1220,10 +1220,10 @@ static void fn_37_4348(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.v[1].uv.v = u0;
             q.v[2].uv.v = u1;
             q.v[3].uv.v = u1;
-            fn_800A2768(&s->opts[i][k], ctl->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->opts[i][k], ctl->view, &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
             a = tmpx.pos;
-            fn_800A2768(&s->opts[i][k + 1], ctl->view, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->opts[i][k + 1], ctl->view, &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             b = tmpx.pos;
             fx_strip_quad(out, a, b, zr, wd, wd);
@@ -1272,7 +1272,7 @@ static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    fn_800A2768(&w->rorg, ctl->view, &vpx.pos, &depth);
+    math_world_to_view(&w->rorg, ctl->view, &vpx.pos, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             q.v[0].color.r = w->dca[0][cur];
@@ -1487,7 +1487,7 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.color.g = 0x80;
             q.color.b = cb;
             q.color.a = s->tralpha[i];
-            fn_800A2768(&s->trpts[i], ctl->view, &dead.pos, &zr);
+            math_world_to_view(&s->trpts[i], ctl->view, &dead.pos, &zr);
             c = dead.pos;
             sz = s->trsize[i];
             sn = sz * fn_800A99F4(t - 0x2000);
@@ -1577,7 +1577,7 @@ static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     prim_set_flag_bits(&qb.q.hdr, 0x40000);
     prim_set_flag_bits(&fade.hdr, 0x40000);
     prim_set_blend_mode(&fade.hdr, 1);
-    fn_800A2768(&org, ctl->view, &dead.pos, &depth);
+    math_world_to_view(&org, ctl->view, &dead.pos, &depth);
     if (w->fade_lv != 0) {
         al = (w->fade_a * w->fade_lv) / 16384;
         c[0].x = -hw;
@@ -1858,7 +1858,7 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.color.g = w->ce[1];
             q.color.b = w->ce[2];
             q.color.a = ca;
-            fn_800A2768(&s->epts[i], ctl->view, &dead.pos, &zr);
+            math_world_to_view(&s->epts[i], ctl->view, &dead.pos, &zr);
             c = dead.pos;
             sz = s->esize[i];
             sn = sz * fn_800A99F4(t - 0x2000);
@@ -1878,7 +1878,7 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             sz0 = s->esize[i];
             gfx_submit(&q.hdr, ot, (u32)(4.0f * (zr - sz0)));
             if (i % 2 != 0) {
-                fn_800A2768(&s->epts2[i], ctl->view, &dead.pos, &zr);
+                math_world_to_view(&s->epts2[i], ctl->view, &dead.pos, &zr);
                 c = dead.pos;
                 sz = s->esize[i];
                 sn = sz * fn_800A99F4(t - 0x2000);
@@ -1973,7 +1973,7 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             wa *= 1.2f;
             wb *= 1.2f;
         }
-        fn_800A2768(&s->sph_org, ctl->view, &dead.pos, &zr[0]);
+        math_world_to_view(&s->sph_org, ctl->view, &dead.pos, &zr[0]);
         vp = dead.pos;
         pc = vp;
         for (k = 0; k < 32; k++) {
@@ -1997,7 +1997,7 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = 0;
-            fn_800A2768(&s->sph_pts[k], ctl->view, &dead.pos, &zr[1]);
+            math_world_to_view(&s->sph_pts[k], ctl->view, &dead.pos, &zr[1]);
             cur = dead.pos;
             b = dead.pos;
             a = vp;

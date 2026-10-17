@@ -105,7 +105,7 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
                 q.color.g = w->col_c[1];
                 q.color.b = w->col_c[2];
                 q.color.a = sc->alpha_c[i][k];
-                fn_800A2768(&sc->pos_c[i][k], ctl->view, &p2.pos, &depth);
+                math_world_to_view(&sc->pos_c[i][k], ctl->view, &p2.pos, &depth);
                 vc = p2.pos;
                 sz = sc->size_c[i][k];
                 su = sz * fn_800A99F4(-0x2000);
@@ -134,7 +134,7 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
                 q3.color.g = w->col_d[1];
                 q3.color.b = w->col_d[2];
                 q3.color.a = sc->alpha_d[i][k];
-                fn_800A2768(&sc->pos_d[i][k], ctl->view, &p2.pos, &depth);
+                math_world_to_view(&sc->pos_d[i][k], ctl->view, &p2.pos, &depth);
                 vd = p2.pos;
                 sz = sc->size_d[i][k];
                 su = sz * fn_800A99F4(a - 0x2000);

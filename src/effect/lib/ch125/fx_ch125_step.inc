@@ -31,8 +31,8 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    fn_800A2768(&ctl->src, ctl->view, &dead.pos, &d1);
-    fn_800A2768(&ctl->dst, ctl->view, &dead.pos, &d2);
+    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &d1);
+    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &d2);
     if (d1 < d2) {
         w->depth = d1;
     } else {

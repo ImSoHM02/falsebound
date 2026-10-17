@@ -33,7 +33,7 @@ static void fx_rite_h_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 5; i++) {
         if (w->prog_h[i] > 0) {
-            fn_800A2768(&s->cen_h[i], host->view, &vpx.pos, &depth);
+            math_world_to_view(&s->cen_h[i], host->view, &vpx.pos, &depth);
             for (m = 0; m < 2; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->ch4[i];

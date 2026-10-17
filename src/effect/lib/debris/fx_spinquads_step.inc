@@ -49,7 +49,7 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count)
         }
         s->r = s->r + s->dr;
         cam_get_billboard_mtx(cam);
-        fn_800A2894(cam, &s->pos);
+        math_mtx_translate_apply(cam, &s->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -96,7 +96,7 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, &depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, &depth) != 0) {
             switch ((s->flags >> 4) & 3) {
             case 1: {
                 ta = q.v[3].pos;

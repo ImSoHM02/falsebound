@@ -295,7 +295,7 @@ typedef struct MapCamera {
     /* 0x50 */ f32 focus[3];       /* point the camera looks at (x, y, z) */
     /* 0x5C */ f32 eye[3];         /* camera position */
     /* 0x68 */ f32 offset[3];      /* the focus put on the ground (fn_8001B768): the interest point handed to cam_set_interest */
-    /* 0x74 */ f32 pitch;          /* Euler angles handed to fn_800A28F4, with yaw */
+    /* 0x74 */ f32 pitch;          /* Euler angles handed to math_mtx_euler, with yaw */
     /* 0x78 */ f32 yaw;
     /* 0x7C */ f32 distance;       /* length of the vector from the focus to the eye (rotated by pitch and yaw) */
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */

@@ -62,8 +62,8 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
         rot.x = fx_atan2(h, d.y);
         rot.y = fx_atan2(d.x, d.z);
         rot.z = 0.0f;
-        fn_800A28F4(mm, &rot);
-        fn_800A2894(mm, &pt[0]);
+        math_mtx_euler(mm, &rot);
+        math_mtx_translate_apply(mm, &pt[0]);
         PSMTXConcat(view, mm, mm);
         q.hdr.flags = 0x886;
         q.hdr.count_m1 = 3;
@@ -126,7 +126,7 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
             pt[2].x = rz * (f32)cos(ang);
             pt[2].y = t->len;
             pt[2].z = rz * (f32)sin(ang);
-            fn_800A2598(pt, mm, &q.hdr, depth);
+            math_prim_to_view(pt, mm, &q.hdr, depth);
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             if (t->flags & 1) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));

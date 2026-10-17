@@ -48,7 +48,7 @@ static void fx_disc_draw(FxOrbView* view3d, FxDiscDrawWork* w, FxDiscDrawScratch
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    fn_800A2768(&w->pos, view3d->view, &vpx.pos, &depth);
+    math_world_to_view(&w->pos, view3d->view, &vpx.pos, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             q.v[0].color.r = w->ca[0];

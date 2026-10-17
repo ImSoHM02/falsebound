@@ -34,7 +34,7 @@ static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
     prim_set_flag_bits(&q.hdr, 0x40000);
     vp = &vpx.pos;
     if (w->t > 0 && w->t < 0x4000) {
-        fn_800A2768(&s->point0, host->view, vp, &depth);
+        math_world_to_view(&s->point0, host->view, vp, &depth);
         for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->cb_r;

@@ -692,7 +692,7 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             pts[1] = s->sheet[i + 1][j];
             pts[2] = s->sheet[i + 1][j + 1];
             pts[3] = s->sheet[i][j + 1];
-            fn_800A2598(pts, ctl->view, &q.q.hdr, &depth[1]);
+            math_prim_to_view(pts, ctl->view, &q.q.hdr, &depth[1]);
             if (depth[1] < w->depth) {
                 w->depth = depth[1];
             }
@@ -750,7 +750,7 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             pts[1] = s->sheet2[i + 1][j];
             pts[2] = s->sheet2[i + 1][j + 1];
             pts[3] = s->sheet2[i][j + 1];
-            fn_800A2598(pts, ctl->view, &qs.q.hdr, &depth[0]);
+            math_prim_to_view(pts, ctl->view, &qs.q.hdr, &depth[0]);
             fx_quad_screen_uv2(&qs.q, 0, 0.0f);
             qs.q.v[0].pos = q.q.v[0].pos;
             qs.q.v[1].pos = q.q.v[1].pos;
@@ -915,7 +915,7 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 qa.v[2].uv.u = ub;
                 qa.v[3].uv.u = ua;
                 a = (k % 3) * 0x850 + (nr + nk) * 0x4850;
-                fn_800A2768(&s->rpts[r][k], ctl->view, &dead.pos, &depth);
+                math_world_to_view(&s->rpts[r][k], ctl->view, &dead.pos, &depth);
                 c = dead.pos;
                 sz = s->rsize[r][k];
                 dx = sz * fn_800A99F4(a - 0x2000);
@@ -933,7 +933,7 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 qa.v[3].pos.x += dy;
                 qa.v[3].pos.y -= dx;
                 gfx_submit(&qa.hdr, ot, 0);
-                fn_800A2768(&s->rpts2[r][k], ctl->view, &dead.pos, &depth);
+                math_world_to_view(&s->rpts2[r][k], ctl->view, &dead.pos, &depth);
                 if (k % 2 != 0) {
                     c = dead.pos;
                     sz = s->rsize[r][k];

@@ -598,7 +598,7 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
             q.color.b = fx->col[2];
             q.color.a = s->alpha[i];
             ang = (i % 3) * 0x850 + spin + i * 0x1850;
-            fn_800A2768(&s->pos[i], w->view, &view, &depth);
+            math_world_to_view(&s->pos[i], w->view, &view, &depth);
             v = view;
             sc = s->size[i];
             c = sc * fn_800A99F4(ang - 0x2000);
@@ -712,7 +712,7 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.color.b = fx->acol[2];
                 q.color.a = s->aalpha[i][j];
                 ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                fn_800A2768(&s->apos[i][j], w->view, &view, &depth);
+                math_world_to_view(&s->apos[i][j], w->view, &view, &depth);
                 v = view;
                 sc = s->asize[i][j];
                 c = sc * fn_800A99F4(ang - 0x2000);
@@ -876,7 +876,7 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.color.b = fx->bcol[2];
                 q.color.a = s->balpha[i][j];
                 ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                fn_800A2768(&s->bpos[i][j][0], w->view, &view, &depth);
+                math_world_to_view(&s->bpos[i][j][0], w->view, &view, &depth);
                 v = view;
                 sc = s->bsize[i][j];
                 c = sc * fn_800A99F4(ang - 0x2000);

@@ -69,7 +69,7 @@ static void VG_TD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
                     q.color.g = cg;
                     q.color.b = cb;
                     q.color.a = ca;
-                    fn_800A2768(&sc->VG_TD_POS[i][j], w->mtx[i], &p2.pos, &depth);
+                    math_world_to_view(&sc->VG_TD_POS[i][j], w->mtx[i], &p2.pos, &depth);
                     vp = p2.pos;
                     sz = sc->VG_TD_SIZE[i][j];
                     su = sz * fn_800A99F4(a - 0x2000);

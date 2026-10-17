@@ -110,7 +110,7 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
                 qd.color.g = w->col[1];
                 qd.color.b = w->col[2];
                 qd.color.a = s->halpha[i];
-                fn_800A2768(&s->hpos[i], host->view, &dead.pos, &depth);
+                math_world_to_view(&s->hpos[i], host->view, &dead.pos, &depth);
                 ang2 = ang + 0x8000;
                 c = dead.pos;
                 len = w->len[i];
@@ -149,7 +149,7 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
             q.color.g = w->col[1];
             q.color.b = w->col[2];
             q.color.a = s->halpha[i];
-            fn_800A2768(&s->hpos[i], host->view, &dead.pos, &depth);
+            math_world_to_view(&s->hpos[i], host->view, &dead.pos, &depth);
             ang2 = ang + 0x8000;
             c = dead.pos;
             len = w->len[i];

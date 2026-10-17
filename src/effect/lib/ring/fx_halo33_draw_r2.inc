@@ -52,7 +52,7 @@ static void fx_halo33_draw_r2(FxWaveHost230* host, FxHalo33DrawWork_fxhalo33draw
     prim_set_flag_bits(&q.hdr, 0x40000);
     vp = &vpx.pos;
     if (w->prog > 0 && w->prog < 0x4000) {
-        fn_800A2768(&s->cen, host->view, vp, &depth);
+        math_world_to_view(&s->cen, host->view, vp, &depth);
         for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->c2[0];

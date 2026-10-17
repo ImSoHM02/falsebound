@@ -49,7 +49,7 @@ static void fx_band2_draw_r2(FxWaveHost230* host, FxBand2DrawWork_fxband2drawr2*
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
-        fn_800A2768(&w->org[j], host->view, &vpx.pos, &depth);
+        math_world_to_view(&w->org[j], host->view, &vpx.pos, &depth);
         bias = 2.0f * s->zr[j];
         for (m = 0; m < 2; m++) {
             if (m == 0) {
