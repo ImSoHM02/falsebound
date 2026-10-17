@@ -1058,3 +1058,6 @@ b023 fn_73_14A4 fx_scr23_step scr23/fx_scr23_step.inc
 b023 fn_73_30AC fx_scr23_motes_place scr23/fx_scr23_motes_place.inc
 b023 fn_73_3990 fx_scr23_sparks_place scr23/fx_scr23_sparks_place.inc
 b023 fn_73_3BD0 fx_scr23_sparks_draw scr23/fx_scr23_sparks_draw.inc
+z088 fn_24_30 fx_collect_targets_z088 init/fx_collect_targets_z088.inc
+z088 fn_24_6D0 fx_fn_init2_z088 funnel/fx_fn_init2_z088.inc
+z088 fn_24_1D30 fx_fnp_init_z088 funnel/fx_fnp_init_z088.inc
