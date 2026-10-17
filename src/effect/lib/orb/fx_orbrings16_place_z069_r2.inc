@@ -40,11 +40,9 @@ typedef struct FxOrbRings16Work_fxorbrings16placez069_fxorbrings16placez069r2 {
 
 typedef struct FxOrbRings16Scratch_fxorbrings16placez069_fxorbrings16placez069r2 {
     /* 0x000 */ u8 pad0[0x35C0];
-    /* 0x35C0 */ Vec pos[8][8];
-    /* 0x38C0 */ u8 pad38C0[0xC0];
-    /* 0x3980 */ f32 size[8][8];
-    /* 0x3A80 */ u8 pad3A80[0x40];
-    /* 0x3AC0 */ u8 alpha[8];
+    /* 0x35C0 */ Vec pos[10][8];
+    /* 0x3980 */ f32 size[10][8];
+    /* 0x3AC0 */ u8 alpha[10];
 } FxOrbRings16Scratch_fxorbrings16placez069_fxorbrings16placez069r2;
 
 static void fx_orbrings16_place_z069_r2(void* unused, FxOrbRings16Work_fxorbrings16placez069_fxorbrings16placez069r2* w, FxOrbRings16Scratch_fxorbrings16placez069_fxorbrings16placez069r2* s)
@@ -74,7 +72,7 @@ static void fx_orbrings16_place_z069_r2(void* unused, FxOrbRings16Work_fxorbring
         off.x = d * fn_800A99F4(t);
         off.y = 0.0f;
         off.z = d * fn_800A99F4(t + 0x4000);
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < 8; j++) {
             t = base + (j * 0x10000) / 8;
             s->pos[i][j].x = r * fn_800A99F4(t);
             s->pos[i][j].y = y;

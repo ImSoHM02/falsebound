@@ -1,0 +1,70 @@
+/*
+ * Draws z121's 16 cylinders (fx_cyls16_place_r2; fx_cyls16_draw without the fn_8009FB34 call): each of the 8
+ * sides is a textured quad between two columns, the texture spread once round the cylinder, all four vertices in
+ * cyl_col with the cylinder's alpha; each quad is submitted twice, the second time at sort key 0.
+ */
+static void fx_vz121_cyls_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch* s)
+{
+    FxQuadT q;
+    Vec pts[4];
+    f32 depth[2];
+    s32 i;
+    s32 j;
+    GfxOT* ot;
+    f32 u;
+
+    ot = fn_800A1998();
+    q.q.hdr.flags = 0x886;
+    q.q.hdr.count_m1 = 3;
+    q.q.hdr.tag = 0x78;
+    q.q.hdr.tex_layers = 0;
+    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.next = NULL;
+    fn_8009FAD4(&q.q.hdr, 1);
+    fn_8009F914(&q.q.hdr, w->tex[3], 0);
+    q.q.v[0].uv.u = 0.0f;
+    q.q.v[0].uv.v = 0.0f;
+    q.q.v[1].uv.u = 1.0f;
+    q.q.v[1].uv.v = 0.0f;
+    q.q.v[2].uv.u = 1.0f;
+    q.q.v[2].uv.v = 1.0f;
+    q.q.v[3].uv.u = 0.0f;
+    q.q.v[3].uv.v = 1.0f;
+    fn_8009FA6C(&q.q.hdr, 1);
+    for (i = 0; i < 16; i++) {
+        q.q.v[0].color.r = w->cyl_col[0];
+        q.q.v[0].color.g = w->cyl_col[1];
+        q.q.v[0].color.b = w->cyl_col[2];
+        q.q.v[0].color.a = s->cyl_alpha[i];
+        q.q.v[1].color.r = w->cyl_col[0];
+        q.q.v[1].color.g = w->cyl_col[1];
+        q.q.v[1].color.b = w->cyl_col[2];
+        q.q.v[1].color.a = s->cyl_alpha[i];
+        q.q.v[2].color.r = w->cyl_col[0];
+        q.q.v[2].color.g = w->cyl_col[1];
+        q.q.v[2].color.b = w->cyl_col[2];
+        q.q.v[2].color.a = s->cyl_alpha[i];
+        q.q.v[3].color.r = w->cyl_col[0];
+        q.q.v[3].color.g = w->cyl_col[1];
+        q.q.v[3].color.b = w->cyl_col[2];
+        q.q.v[3].color.a = s->cyl_alpha[i];
+        for (j = 0; j < 8; j++) {
+            u = (f32)j / 8.0f;
+            q.q.v[0].uv.u = u;
+            q.q.v[0].uv.v = 0.0f;
+            q.q.v[1].uv.u = u + 0.125f;
+            q.q.v[1].uv.v = 0.0f;
+            q.q.v[2].uv.u = u + 0.125f;
+            q.q.v[2].uv.v = 0.95f;
+            q.q.v[3].uv.u = u;
+            q.q.v[3].uv.v = 0.95f;
+            pts[0] = s->cyl[i][j][0];
+            pts[1] = s->cyl[i][j + 1][0];
+            pts[2] = s->cyl[i][j + 1][1];
+            pts[3] = s->cyl[i][j][1];
+            fn_800A2598(pts, view3d->view, &q.q.hdr, depth);
+            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            fn_800A0BE4(&q.q.hdr, ot, 0);
+        }
+    }
+}

@@ -3251,3 +3251,64 @@ Not checked (no module of this lane is close to linking; z008's `.rodata` has a 
 modules from the report), `near.py` (the orchestrator's sibling scan writing `pairs_now.tsv`), `mk_hrp.py`, `mk_hrp_portrait.py`,
 `z008_unres.c`, `z168_unres.c` (the spliced bodies), `cracks_v0.inc`/`cracks_v1.inc` (two cracks shapes), `report_base.json`, m2c drafts in
 `m2c/`.
+
+## Findings of the thirty-sixth C run (2026-10-17, travelling vortex and flame lane)
+
+Completed **z121, z069 and z009** in C (206 of 233 modules now have C for every function; 203 at the start). `233 files OK`,
+`main.dol: OK`; fuzzy against the start build: 5 rose, 0 dropped (the new bodies carry new names); `equiv_check` total WARN 115
+(unchanged; the new bodies 0 WARN; z069 and z121 keep the documented `fx_orbs100_draw` WARN of their `_r1`/`_r2` retargets, z009 one soft NOTE); `pcchk.py z121 z069 z009` clean; every original `divw` of the
+new bodies is an `FX_MOD`/`FX_DIV` (`divscan.py`); `fcheck2.py` 0 H on every new body (it found a wrong 0x20 pad in the first z009
+struct: every field from +0x1CC8 on was 0x20 late; fixed); `constchk.py`/`stconst.py` show only base-register and stack-slot noise.
+No stand-ins written, no pragmas, no existing shared `.inc` changed except the two z121-only retargets below.
+
+### z121 and z069: the travelling vortex (`include/effect/lib/fxvz.h`, `src/effect/lib/vz/`)
+* `FxVz121Work` (0x594) / `FxVz069Work` (0x528) at +0x30C of an `FxOrb64Ctl`: `FxVortexWork`'s head with six textures, then the
+  targets' points `tgt[6]` (+0x78), the current chain point and its counters (+0xC0..+0xE0), and the parts with the modules' own counts
+  (z121: band 16 x 13, rings 16 x 8 (rows of 12) and 10 x 8, 160 pairs; z069: band 16 x 13, rings 16 x 12 and 8 x 8, 128 pairs and the
+  water block at +0x130). Scratches `FxVz121Scratch` 0x5ADC and `FxVz069Scratch` 0x739C: the updates' frames come out as the originals'
+  (0x5B40, 0x7400); the largest callee views end at 0x5A7C (`fx_pairs160_place_r3`) and 0x7338 (`fx_pairs160_place_r2`).
+* Bodies, all written from the m2c drafts with the b078 bodies as templates (z121 by hand, z069 generated from z121's by
+  `build/run36/mk_z069*.py` and checked against z069's drafts): `fx_vz{121,069}_init`, `_update` (the b078 update without the matrix,
+  with the chain walk), `_band_place` (band32 with 13 points per ring and a wobbled copy `band2`: z121 scales x/z by
+  0.9 + 0.1 sin(seed), z069 by 1 - |0.2 sin(seed)|), `_band_draw` (the band plus a screen-copy quad: `fx_quad_texture` mode 2,
+  `fx_quad_screen_uv2` on the `band2` projection, positions copied from the band quad; z121 draws the band twice, the second time
+  scrolled backwards), `_rings_place`/`_rings_draw` (orbrings16/orbs100), `_cyls_draw` (z121: submitted twice, the second at key 0; z069:
+  only at key 0), `_pairs_draw` (z121: blend mode from +0x70 unless -1; z069: the b078 branch form, keys 0), z069's
+  `fx_vz069_water_place` (17 x 17 grid, two wave layers, alphas from the update's fade) and `_water_draw`. The `_unresolved` template
+  `vz/vz_unresolved.inc` (`VZU_WORK`, `VZU_INIT`, `VZU_UPDATE`) serves both modules (98.7%).
+* **Retarget fixes (z121 only):** `fx_orbrings16_place_z069_r2` placed 10 orbs per ring (target 8) and `fx_orbs100_draw_r2` drew 8 of the
+  10 rings; both counts and their scratch views fixed (`fx_orbrings16_place_z069_r2` now exact, `fx_orbs100_draw_r2` fuzzy rose).
+* Masked scores (registers and stack): `rings_place` exact in both, `cyls_draw` 2-3, `band_place` 4-6, `update` 10, `_unresolved` 9,
+  pairs draws 24-28, inits 33-48, band draws 38-60, `fx_vz069_water_place` 42, `_water_draw` 22, the rings draws 133 (the orbs100 base
+  fold, below).
+
+### z009: the flames (`include/effect/lib/fxfs9.h`, `src/effect/lib/fs9/`)
+* `FxFs9Work` (0x37C0) at +0x30C of an `FxOrb64Ctl` and `FxFs9Scratch` (0x4510; the update's frame 0x4530 comes out only up to that size,
+  and it is also where the last view, `d_alpha`, ends). Four sets (handbook 4.4): A 12 x 20 thrown flames, C 16 x 10 growing flames in two
+  layers, B and D 80 sparks per target; set A and C quads take a cell of an animated atlas (`atlas[6]` at +0x2FD4), B too (its prim starts
+  from `b_atlas`).
+* Bodies (hand-written from the drafts; donors only as idioms: the path2 draw for the atlas cells): `fx_fs9_init`, `_update`,
+  `_c_place`, `_c_draw`, `_a_place`, `_a_draw` (the second prim is set up and never drawn, as in `fx_path2_draw_a`), `_b_place`,
+  `_b_draw`, `_d_place`, `_d_draw`; `_unresolved` in `z009.c` is **exact**.
+* Masked scores: init 10 (after hoisting the row terms of set A into `t`/`p`), update 23, B/D places 5, D draw 21, C/A places 44/66,
+  C/A draws 89/64, B draw 455 (fuzzy 68%, see below).
+
+### Stand-ins needed before linking
+`data_check --modules`: z009 clean (33 objects); z121 ORIG-ONLY 14.0 (0x94) and 5.0, 320.0, 240.0, -320.0, -240.0 (0x9C..0xB0), z069 the
+same values at 0xB4 and 0xBC..0xCC: the literals of a stripped body of the ten-part effect (`fx_ten_init`'s family); a `*_dead.inc`
+stand-in (or the real body included uncalled) is needed before either links.
+
+### Leads for polishing
+* `fx_fs9_b_draw` (68%): the setup interleaves the prim header, the atlas reads and `rem` differently; the loop's uv stores follow the
+  draft order. Worth a statement-order pass.
+* The orb rings draws (`fx_vz{121,069}_rings_draw`, `fx_orbs100_draw_r1/_r2`): the never-set angle base as a block-scope `s32 base;` in the
+  inner loop with `idx++` in the angle (run 22's lever) makes the size exact and clears the `fx_orbs100_draw` WARN class, but lowered
+  objdiff's fuzzy of `_r1`/`_r2` by 0.5%, so it is used only in the new bodies.
+* `fx_vz121_band_draw`: `b` before `a` took it 164 -> 60; the rest is scheduling of the uv block.
+* `fx_fs9_c_draw`/`_a_draw`/`_c_place`/`_a_place` are 4-6 words short of the target: loop shape of the row/column walks not yet tried.
+
+### Tools (`build/run36/` of this worktree)
+`drafts.py` (m2c drafts into `build/run36/m2c/`), `reg.py` (register + apply-names + sync, restores sources outside z121/z069/z009),
+`sub.py` (copy a body with literal replacements, header file prepended), `debrace.py`, `basefix.py` (the orb-draw base lever),
+`mk_z069.py`, `mk_z069b.py`, `mk_z069c.py` (z069's bodies from z121's), `mk_fs9.py` (set A draw from set C's), `h_*.txt` (comment heads),
+`start_report.json`.

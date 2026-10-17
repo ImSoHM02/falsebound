@@ -10,18 +10,16 @@ typedef struct FxOrbs100Work_fxorbs100drawr2 {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ u8 pad14[0x1FC];
-    /* 0x210 */ s32 prog[8];
-    /* 0x230 */ u8 pad230[0x28];
+    /* 0x210 */ s32 prog[10];
+    /* 0x238 */ u8 pad238[0x20];
     /* 0x258 */ u8 col[3];
 } FxOrbs100Work_fxorbs100drawr2;
 
 typedef struct FxOrbs100Scratch_fxorbs100drawr2 {
     /* 0x000 */ u8 pad0[0x35C0];
-    /* 0x35C0 */ Vec pos[8][8];
-    /* 0x38C0 */ u8 pad38C0[0xC0];
-    /* 0x3980 */ f32 size[8][8];
-    /* 0x3A80 */ u8 pad3A80[0x40];
-    /* 0x3AC0 */ u8 alpha[8];
+    /* 0x35C0 */ Vec pos[10][8];
+    /* 0x3980 */ f32 size[10][8];
+    /* 0x3AC0 */ u8 alpha[10];
 } FxOrbs100Scratch_fxorbs100drawr2;
 
 static void fx_orbs100_draw_r2(FxOrbView* view3d, FxOrbs100Work_fxorbs100drawr2* w, FxOrbs100Scratch_fxorbs100drawr2* s)
@@ -75,7 +73,7 @@ static void fx_orbs100_draw_r2(FxOrbView* view3d, FxOrbs100Work_fxorbs100drawr2*
     fn_8009FA6C(&q.hdr, 1);
     fn_8009FB34(&q.hdr, 0x40000);
     row = 0;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 10; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             idx = row;
             q.color.r = w->col[0];
