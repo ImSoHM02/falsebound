@@ -3185,3 +3185,65 @@ No stand-ins, no new pragmas, no shared `.inc` changed.
 `setup.py` (run 29's helpers with run32 paths: `dd.py`, `drafts.py`, `asm.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, `missing.py`, `pv.py`),
 `fz.py` (fuzzy of every function of given modules), `vtry.py` (text variants of an `.inc` scored with `link1/fsc.py`, flags `_savegpr`),
 `mk_surge16.py`, `mk_surge16b.py`, `mk_z088_init.py`, `mk_fnp88.py`, `start_report.json`, m2c drafts `m2c/`.
+
+## Findings of the thirty-eighth C run (2026-10-17, b105, b178, z298)
+
+Completed **b105, b178 and z298** (Polymerization) in C: 215 of 233 modules have C for every function (212 at the start). `233 files OK`,
+`main.dol: OK`; fuzzy against this lane's start report: 4 rose (3 `_unresolved`, b178's `fx_orbit64_draw_n1` by 0.004), 0 dropped; exact
+functions 4285 -> 4290; `equiv_check` total WARN unchanged at 115 (0 WARN in the three modules; NOTEs only: b105 3, b178 2, z298 2);
+`pcchk.py` clean for all three. Every body hand-written from the m2c drafts of run 34 and the asm (no retargets; the near scan found
+nothing above 0.5 similarity). No shared `.inc` changed; no stand-ins, no pragmas. `fcheck2.py` on every new body: two H hits in b178
+(`fx_b178_init`: `k10c` was a word, it is a byte; fixed; `_unresolved`: three pool loads through the original's anchor only) and two in
+z298 (`fx_z298_ball_place` / `_draw`: the same displacement 0xCC88 used through `addi` against a direct load/store; benign);
+`constchk.py`/`stconst.py`: no difference left but the z298 step's `dprog` clamp (the original's zero sits in a register from before the
+branch). Original `divw`: only b178's and z298's spark draws (both through `FX_DIV`/`FX_MOD`) and the existing `fx_part_draw`.
+
+### New files
+* `include/effect/lib/fxb105.h`, `src/effect/lib/b105/`: `B105Work` (0xC9C at +0x30C; the swarm of `fx_b7_part_init_b105` follows at
+  +0xC9C), `B105Scratch` (0xAD00, the step's frame 0xAD20 as in the original). Bodies `fx_b105_init`, `fx_b105_step` (**exact**),
+  `fx_b105_streams_place` (64 streams x 49 points: flight with a sideways wobble, then a coil round the target), `fx_b105_streams_draw`
+  (16 quads per stream over every third point, `FxQuadCP`), `fx_b105_sparks_place` / `_draw` (12 x 16 sparks in a cone over the target's
+  foot point; the draw is `fx_volley_trail_draw`'s turned square with the source position copied into its own Vec first);
+  `_unresolved` **exact** (the b7 part swarm runs while the main part waits; the main part starts once all particles stopped).
+* `include/effect/lib/fxb178.h`, `src/effect/lib/b178/`: `B178Work` (0x7883 at +0x30C; many words set and stepped but read by nothing),
+  `B178Scratch` (0x2048; larger than `fx_orbit64_draw_n1`'s view, 0x2040). Bodies `fx_b178_init`, `fx_b178_step` (**exact**),
+  `fx_b178_orbit_place` (`fx_orbit64_place` with centres circling the target, 40 streams), `fx_b178_sparks_place` / `_draw` (192 sparks,
+  priority 0, colour scaled by alpha / colour alpha), `fx_b178_field_step` (**exact**) / `_draw` (30 x 30 sprites, priority -1),
+  `_unresolved` 98.9%. The step calls `fx_orbit64_draw_n1` before its include: its prototype in `fxb178.h` names the `.inc`'s struct tags
+  (file-scope `struct X;` first).
+* `include/effect/lib/fxz298.h`, `src/effect/lib/z298/`: `FxZ298Work` (0xA44 at +0x30C), `FxZ298Scratch` (0xD514 at sp + 0xC of a
+  0xD538-byte frame). Bodies `fx_z298_init`, `fx_z298_step`, `fx_z298_swirl_place` / `_draw` (screen texture twisted round the centre;
+  the draw rebuilds the controller's transform first), `fx_z298_disc_place` / `_draw`, `fx_z298_ball_place` / `_draw` (48 `fx_strip_quad`
+  strips), `fx_z298_sparks_place` / `_draw` (cell table with `FX_MOD(i, ncells)`), `fx_z298_fade_draw`; `_unresolved` **exact** (the
+  orb64 controller copied into a typed local; a call with cmd -2 does not advance the frame). z298's `.rodata` is identical already.
+
+### Levers that worked
+* `f32 depth[2]` for the 8-byte depth slot below a 16-class Vec (`fx_z298_fade_draw` 94 -> 26 masked words), as in `fx_model8_draw`.
+* A one-pass outer loop `for (j = 0; j < 1; j++)` around the ball's centre, radius, points and widths (`fx_z298_ball_place` 108 -> 83):
+  the original keeps 16384.0f and the int-to-float constant in saved FPRs and copies its angle counters per pass.
+* `GfxOT* ot = fn_800A1998();` as the first declaration (`fx_b105_streams_draw` 30 -> 14 words); in z298's spark draw the `ot` call comes
+  before the spin product.
+
+### Stand-ins needed before linking (`data_check.py --modules`)
+* b105: one ORIG-ONLY literal 24.0f at 0x94 (a stripped library start).
+* b178: ORIG-ONLY 0.0625 (0xA4), 1.2 (0xC4), a run 320, 240, 2.0, -320, ... (0xD4..0xE8) and 12 zero bytes (0xF4..0x100).
+* z298: none.
+
+### Leads for polishing
+* `fx_b105_init` (10 masked words), `fx_b105_sparks_place` (8), `fx_b105_sparks_draw` (20), `fx_b105_streams_place` (49): register order.
+* `fx_b178_orbit_place` (105 masked words): the original spills five angle counters and the scratch pointer (sp58..sp6C, sp8); try the
+  donor's local order of `fx_orbit64_place`. `fx_b178_sparks_draw` (22): colour division order b, r, g. `_unresolved` (19): the original
+  needs one register less (the start's two target handles share registers with the running part's).
+* `fx_z298_ball_draw` (99): the original keeps the copy of the ball point in its own Vec at 0x34 (ours is folded into the argument copy)
+  and loads the seven colour bytes once; `fx_z298_sparks_draw` (55), `fx_z298_swirl_place` (26; one more saved FPR: -633 in a register).
+* z298 is the nearest to linking of the three: `.rodata` identical, `_unresolved`, `fx_z298_swirl_draw` and the library bodies exact.
+
+### Original quirks (handbook 3.7, 7.1)
+b105's start fills 64 rows of its 16 x 32 spark table (48 rows past it; `B105_SPROG_INIT_ROWS`, 16 on PC); b178's start sets `kA8[i]` to
+-10 under `if (i < 0)`, and nothing sets its stage to 0xFFFF, so its own end never fires and the frame limit (0x7D0) ends it; z298 writes
+`dscale` twice and its step adds the disc rate and then overwrites the sum with 0x4000.
+
+### Tools (`build/run38/` of this worktree)
+Copies of run 34's tools with run38 paths (`allsc.py`, `fsc.py`, `asm.py`, `fc.py` now reading `build/audit/`, `stconst.py`, `pcchk.py`,
+`divscan.py`, `fuzzcmp.py`, `cls.py`, `near.py`), `dr.py MOD FN...` (m2c draft without declarations), `doc_ge.py` (this run's handbook
+insertions), `start_report.json`, `r1.json`..`r3.json` (reports after each module).
