@@ -1143,3 +1143,11 @@ b177 fn_238_47BC fx_b177_squares_step b177/fx_b177_squares_step.inc
 b177 fn_238_3650 fx_b177_zoom_step b177/fx_b177_zoom_step.inc
 b177 fn_238_315C fx_b177_tiles_step b177/fx_b177_tiles_step.inc
 b177 fn_238_39D8 fx_b177_shells_step b177/fx_b177_shells_step.inc
+z271 fn_45_578 fx_slf271_init slf/fx_slf271_init.inc
+z271 fn_45_1154 fx_slf271_update slf/fx_slf271_update.inc
+z271 fn_45_1E80 fx_orbit32_place_slf271 slf/fx_orbit32_place_slf271.inc
+z271 fn_45_2214 fx_orbit32_draw_slf271 slf/fx_orbit32_draw_slf271.inc
+z271 fn_45_25E0 fx_strands64_place_slf271 slf/fx_strands64_place_slf271.inc
+z271 fn_45_2A08 fx_streams64_draw_slf271 slf/fx_streams64_draw_slf271.inc
+z271 fn_45_2F9C fx_discs12_place_slf271 slf/fx_discs12_place_slf271.inc
+z271 fn_45_322C fx_discs12_draw_slf271 slf/fx_discs12_draw_slf271.inc
