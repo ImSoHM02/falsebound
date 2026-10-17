@@ -984,6 +984,18 @@ rows of six turning screen squares; 0xD7-0xE8 sparks between attachment points 4
 Original slip: the slow sparks of ticks 0x104-0x149 take their start delay from a loop counter that only tick 0x120's loop sets (9), so on
 the other ticks the delay is whatever the caller left in that register (the PC build uses 0).
 
+b152 is a rainbow version of the rite (b046 family): the same nine stacked rings, line, two bands, columns and helices, but every colour
+table has eight hues (red, yellow, lime, green, cyan, violet, blue, magenta; filled by one switch per table at the start) and each segment
+takes hue `index % 8`; it has sixteen columns, a five-row lattice round the source and no light. Its timeline (`_unresolved`): trails from
+frame 0, the rite from frame 0x19, trails told to stop at 0x23, columns spinning at 0x2C, then three closing stages instead of one
+(0xFFFD at 0x64 closes the first helix, 0xFFFE at 0x6E lets the rings and columns run out, 0xFFFF at 0x78 fades the second band and helix
+at 0x300 a frame). Original slip: the lattice draw takes red and green of its colours from hue `frame % 8` but blue from the row index.
+b022 (six pillars): nine rings rising along the line, six columns of 33 points (the first straight, five twisting round it, retracting to the
+target in the second closing step), a disc pair at both ends of every column, a six-row lattice, six sparkle rings at the far end and six
+helices round the column bases, each part coloured by a six-entry table (one entry per column); it opens at frame 0x28, closes in three steps
+from 0x46 and reports the end at frame 0x12C at the latest. Original slip: the helix place only ever clears the helices' "draw" flag (when a
+helix's progress is below 0), so whether a helix is drawn otherwise depends on what the stack held there (the PC build sets the flag first).
+
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
 The card menu ([unit_800C204C.c](../src/game/unit_800C204C.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid
