@@ -607,6 +607,8 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     f32 u1;
     f32 v0;
     f32 v1;
+    f32 su;
+    f32 sv;
     s32 i;
     s32 j;
     u8 r0;
@@ -619,7 +621,9 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     u0 = w->u0;
     u1 = u0 + w->du;
     v0 = w->v0;
+    su = w->su * (f32)w->frame;
     v1 = v0 + w->dv;
+    sv = w->sv * (f32)w->frame;
     ot = fn_800A1998();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
@@ -637,10 +641,10 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     fn_8009FAD4(&qs.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[0], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     fx_quad_texture(&qs.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    u0 = u0 + w->su * (f32)w->frame;
-    v1 = v1 + w->sv * (f32)w->frame;
-    u1 = u1 + w->su * (f32)w->frame;
-    v0 = v0 + w->sv * (f32)w->frame;
+    u0 = u0 + su;
+    v1 = v1 + sv;
+    u1 = u1 + su;
+    v0 = v0 + sv;
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 16; j++) {
             r0 = s->scol_a[0][j];
