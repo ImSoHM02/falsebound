@@ -2926,3 +2926,56 @@ module's source: the sync also rewrites z034, z163 and z181 now), `reg.py` (regi
 include), `calls.py`/`ops.py` (n-th call or matching lines of target and ours), `rowords.py` (original `.rodata` words), `m2cpj.py` (`m2cp.py`
 over `run10/m2c_jt.py`: pool-resolved drafts of functions with jump tables), copies of run 28's tools with `build/run30/` paths, m2c drafts in
 `m2c/`, `start_report.json`.
+
+## Findings of the thirty-fourth C run (2026-10-17, b159, b105, b178, z298, z267)
+
+Completed **z267** (Solar Shine; Giltia the D. Knight, Dunames Dark Witch) and **b159** in C: 202 of 233 modules have C for every function
+(200 at the start). b105, b178 and z298 were not started (budget). `233 files OK`, `main.dol: OK`; fuzzy against this lane's start report:
+6 rose (4 to 100%), 0 dropped; `equiv_check` total WARN unchanged at 114 (0 WARN in z267; b159 keeps run 30's `fx_b159_bridges_step` WARN,
+`_unresolved` OK); `fcheck2.py` on every new body: 0 hits of any class; `constchk.py`: no difference in z267, only call-argument registers of
+`rand`/`fn_800AD180` (no arguments) in b159; `stconst.py`: only the base register (r30 against r31) in b159; `pcchk.py` clean for both;
+`data_check.py --modules`: `.rodata` of z267 and b159 identical (no stand-in needed). No `divw` in either module's original. No shared `.inc`
+changed; no stand-ins, no pragmas. Every body hand-written from the nearest sibling and the m2c draft (no retarget: `retarget.py` refused
+most z267 pairs with "overlap", the work fields move into the gaps of the donors' views).
+
+### z267 (`include/effect/lib/fxz267.h`, `src/effect/lib/z267/`)
+* The scr9 family (b009/b079 screen ribbon) with up to six targets: `FxZ267Ctl` (the `FxOrb64Ctl` controller with the transform part of
+  `FxWaveCtl` named), `FxZ267Work` (0x2DDC at +0x30C: the scr9 work with the six target points at +0x40, the rings2x2/helix block at +0xB8,
+  twelve model shells, six target matrices `tmtx` at +0x27E4 and 64 sparks) and `FxZ267Scratch` (0x1624, padded to 0x2000 under
+  `TARGET_PC`; larger than every callee view: scr9 place 0x1624, model8 mtx 0x834, helix 0x3C8, band2 0x22C).
+* Exact: `_unresolved` (`fx_collect_targets` first, then the init; the target points are taken on frame 0 but averaged every frame), the init
+  `fx_z267_init`, `fx_mb_draw_z267` (`fx_mb_draw_r1` around `src`, key 4 x `ribbon_k`), `fx_model12_draw_z267` (twelve shells),
+  `fx_motes64_place_z267` (positions relative to their origin), `fx_scr9_draw_z267` (layers swapped, both quads drawn),
+  `fx_rings2x2_place_z267` (group origins are the line ends a and b). Near: `fx_z267_step` 99.6% (2 register words; the depth of the nearer
+  line end through a dead `FxPrim1` is the ribbon's sort key, and the spark draw runs once per target after placing the controller matrix
+  there), `fx_sparks64_draw_z267` 99.9% (2 register words), `fx_helix32_place_z267` 86% (`fx_helix64b_place_r1` with 32 points; the angle
+  products are computed before the frame test).
+
+### b159 (`include/effect/lib/fxb159.h`)
+* `B159Work` (0x3D78, cleared at the start): spline history and `FxRibbon2 rb[2]`, `FxDebris[100]`, `FxDisc[3]`, `FxRing[4]`, `FxBeam[8]`,
+  `FxB159Bridge[20]`, `FxStripB[20]`, the 20-point line `pts`, `FxLoop[20]`, `FxCamShake`, `FxBurst`, `FxLight`, the 256-byte noise table.
+  `FxB159Bridge.k4` (+0x4, set to 1, never read) named; `fx_find_free_stripb` / `fx_find_free_b159_bridge` added.
+* `_unresolved` 93.1% (equiv OK; 1263 against 1265 words): the frame switch (0x1C spline, 0x26 the hit, 0x5F returns 5), the debris spawned
+  from every other line point on frames 0x2B..0x3D, `fx_light_step` (included right before `_unresolved`: its `{0, 0, 2}` template sits after
+  -1.0f and before the colour statics, as in the original pool), the shake, nine steps; returns `frame == 0x26`.
+* The loop pool holds 20 entries but the start searches 23 (`fx_find_free_loop(w->loops, 23)`, as the original): 20 loops are spawned once,
+  so the search never passes entry 19 (handbook 7.1).
+
+### Leads for polishing
+* b159 `_unresolved`: the original keeps the work pointer in r31 (`mr r31, r26` copy at entry) and has a frame 0x10 larger (one more 16-class
+  local, probably a separate Vec for the strips' angle computation, which ours writes into `v`); try the copy-into-typed-local lever.
+* `fx_helix32_place_z267`: register order of the two angle products and the amplitude; try the operand forms of `spin / 4 * frame`.
+* `fx_z267_step` / `fx_sparks64_draw_z267`: two register words each (loop counter r26/r27 and the spark pass's `cur`/`base`).
+* z267 is close to linking: besides these three, only `fx_helix64b_draw_n1` (run 28's retarget, 95 masked words) is not exact.
+
+### Left
+* b105 (seven functions; the main work at +0x30C is 0xC9C bytes, the b7 part at +0xFA8; `fn_113_404` is the main init (three textures,
+  64 progress values / 64, colours 0x70 0x70 0x70 0x80, two 16-entry tables), `fn_113_944` the main step called from stage 1), b178 (8),
+  z298 (12; `_unresolved` 0.94 to z276's orb64 template). m2c drafts of all of them are in `build/run34/m2c/`.
+
+### Tools (`build/run34/` of this worktree)
+`setup34.py` (copies run 30's tools with run34 paths), `allsc.py MOD [FN...]` (compile once, size / diff words / masked words per function),
+`offs.py` (field offsets per base in an m2c draft), `offs2.py MOD FN` (displacement sets of ours and the target: finds a layout shift),
+`cls.py` (class sharing per function from `build/bodies.tsv`), `show.py` (typedefs and signatures of library bodies), `td.py` (a typedef by
+name), `fc.py MOD FN...` (fcheck2 + constchk), `rep.py` (now writes LF), `sync.py` (restores every module source but this lane's), m2c drafts
+in `m2c/`, `start_report.json`.
