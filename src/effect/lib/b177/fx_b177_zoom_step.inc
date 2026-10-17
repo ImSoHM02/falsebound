@@ -1,0 +1,119 @@
+/*
+ * Moves and draws a pool of model zoom blurs (FxB177Zoom, 0x14 bytes; b177): the model of `target` (a model slot with
+ * flag 0x01, else the first monster of the handle mask) is drawn alone and copied into texture slot 3; the copy is laid
+ * over the whole screen `count` times, the k-th time with its texture window shrunk by step * k from every side (so
+ * the picture is zoomed in). Flag 0x02 sets the screen-copy flag, flag 0x04 doubles the quad and sorts at priority
+ * 0x14 (else 1); `blend` is the blend mode.
+ */
+static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
+{
+    FxQuadT q;
+    Mtx view;
+    s32 side;
+    s32 mon;
+    s32 mask;
+    GameTexBuf* tex;
+    s32 i;
+    s32 k;
+    s32 tick;
+    s32 slot;
+    s32 prio;
+    f32 hw;
+    f32 hh;
+    f32 z;
+    f32 t;
+    f32 u;
+
+    fn_80093340(view);
+    for (i = 0; i < count; i++) {
+        if (i != 0) {
+            e++;
+        }
+        if (e->life == 0) {
+            tick = 0;
+        } else if (e->delay != 0) {
+            e->delay--;
+            tick = 0;
+        } else {
+            e->life--;
+            tick = 1;
+        }
+        if (tick == 0) {
+            continue;
+        }
+        if (e->flags & 1) {
+            slot = e->target;
+        } else {
+            mask = e->target;
+            if (fn_800AE47C(&mask, &side, &mon) == 0) {
+                continue;
+            }
+            slot = fn_800AE52C(side, mon);
+        }
+        if (fn_80097990(slot, 0) != NULL) {
+            fn_8009784C();
+        }
+        tex = (GameTexBuf*)fn_8009786C(3);
+        fn_8009F260(tex, 0, 1);
+        prio = 1;
+        if (e->flags & 4) {
+            prio = 0x14;
+        }
+        q.q.hdr.flags = 0x886;
+        q.q.hdr.tag = 0x78;
+        q.q.hdr.count_m1 = 3;
+        q.q.hdr.tex_layers = 0;
+        q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        q.q.hdr.next = NULL;
+        if (e->flags & 2) {
+            q.q.hdr.flags |= 0x40000;
+        }
+        fn_8009FAD4(&q.q.hdr, 2);
+        fn_8009FA6C(&q.q.hdr, e->blend);
+        fn_8009F7DC(&q.q.hdr, tex, 0, 0, 0, 1, 1);
+        q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = e->color;
+        hh = 240.0f;
+        hw = 240.0f * fn_800933BC(-1);
+        z = fn_80093470(-1);
+        if (e->flags & 4) {
+            hw *= 2.0f;
+            hh *= 2.0f;
+            z *= 2.0f;
+        }
+        q.q.v[2].pos.x = hw;
+        q.q.v[1].pos.x = hw;
+        q.q.v[3].pos.x = -hw;
+        q.q.v[0].pos.x = -hw;
+        q.q.v[1].pos.y = -hh;
+        q.q.v[0].pos.y = -hh;
+        q.q.v[3].pos.y = hh;
+        q.q.v[2].pos.y = hh;
+        q.q.v[3].pos.z = z;
+        q.q.v[2].pos.z = z;
+        q.q.v[1].pos.z = z;
+        q.q.v[0].pos.z = z;
+        for (k = 0; k < e->count; k++) {
+            GfxUV t3 = { 0.0f, 0.0f };
+            GfxUV t2 = { 0.0f, 0.0f };
+            GfxUV t1 = { 0.0f, 0.0f };
+            GfxUV t0 = { 0.0f, 0.0f };
+
+            t = e->step * (f32)k;
+            u = 1.0f - t;
+            t3.u = t;
+            t3.v = t;
+            t2.u = u;
+            t2.v = t;
+            t1.u = u;
+            t1.v = u;
+            t0.u = t;
+            t0.v = u;
+            q.q.v[0].uv = t3;
+            q.q.v[1].uv = t2;
+            q.q.v[2].uv = t1;
+            q.q.v[3].uv = t0;
+            fn_800A0BE4(&q.q.hdr, ot, prio);
+        }
+    }
+    return 1;
+}

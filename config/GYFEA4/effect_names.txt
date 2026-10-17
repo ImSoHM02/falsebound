@@ -1062,3 +1062,7 @@ z168 fn_168_49B4 fx_hrp_hprisms_step hrp/fx_hrp_hprisms_step.inc
 z168 fn_168_423C fx_hrp_glows_step hrp/fx_hrp_glows_step.inc
 z168 fn_168_2B30 fx_hrp_portrait_draw hrp/fx_hrp_portrait_draw.inc
 z168 fn_168_2EEC fx_hrp_split_draw hrp/fx_hrp_split_draw.inc
+b177 fn_238_47BC fx_b177_squares_step b177/fx_b177_squares_step.inc
+b177 fn_238_3650 fx_b177_zoom_step b177/fx_b177_zoom_step.inc
+b177 fn_238_315C fx_b177_tiles_step b177/fx_b177_tiles_step.inc
+b177 fn_238_39D8 fx_b177_shells_step b177/fx_b177_shells_step.inc
