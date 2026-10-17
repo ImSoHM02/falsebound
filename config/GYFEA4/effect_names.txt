@@ -1057,3 +1057,8 @@ z008 fn_165_27F0 fx_strips_step_z008 strip/fx_strips_step_z008.inc
 z008 fn_165_3814 fx_bgd_chips_step bgd/fx_bgd_chips_step.inc
 z008 fn_165_1C70 fx_bgd_split_draw bgd/fx_bgd_split_draw.inc
 z008 fn_165_191C fx_bgd_portrait_draw bgd/fx_bgd_portrait_draw.inc
+z168 fn_168_4540 fx_hrp_prisms_step hrp/fx_hrp_prisms_step.inc
+z168 fn_168_49B4 fx_hrp_hprisms_step hrp/fx_hrp_hprisms_step.inc
+z168 fn_168_423C fx_hrp_glows_step hrp/fx_hrp_glows_step.inc
+z168 fn_168_2B30 fx_hrp_portrait_draw hrp/fx_hrp_portrait_draw.inc
+z168 fn_168_2EEC fx_hrp_split_draw hrp/fx_hrp_split_draw.inc

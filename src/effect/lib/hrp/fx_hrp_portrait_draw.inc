@@ -1,0 +1,115 @@
+/*
+ * The picture of effect z168 (z008's fx_bgd_portrait_draw with row 0 of the id table): each of the three Harpie
+ * Ladies of the first target mask (model ids 0x367, 0x368, 0x369) is drawn once with its own camera into a third of
+ * the screen (0x368 the left, 0x367 the middle, 0x369 the right third), lit by a white point light at the eye, posed at
+ * frame 22 (0x368: 22.2) of animation set 0; then the screen is copied into texture slot 3 and cleared.
+ */
+static void fx_hrp_portrait_draw(void)
+{
+    ModelXform xf = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } };
+    s32 ids[5][3] = {
+        { 0x367, 0x368, 0x369 },
+        { 0x229, 0xB, -1 },
+        { 0x36A, 0x36B, -1 },
+        { 0x306, 0x22, -1 },
+        { 0x306, 0x2D1, -1 },
+    };
+    static const Vec eye_a = { 0.1f, 31.9f, 4.0f };
+    static const Vec int_a = { 1.3f, 33.4f, -6.6f };
+    static const Scissor sc_a = { 0xD5, 0x1AA, 0, 0x1E0 };
+    static const HSD_RectS16 vp_a = { 0, 0x280, 0, 0x1E0 };
+    static const Vec eye_b = { 0.05f, 32.05f, 4.3f };
+    static const Vec int_b = { 7.7f, 34.0f, -12.4f };
+    static const Scissor sc_b = { 0, 0xD5, 0, 0x1E0 };
+    static const HSD_RectS16 vp_b = { 0, 0x280, 0, 0x1E0 };
+    static const Vec eye_c = { -0.1f, 31.6f, 4.3f };
+    static const Vec int_c = { -6.5f, 40.4f, -35.7f };
+    static const Scissor sc_c = { 0x1AA, 0x280, 0, 0x1E0 };
+    static const HSD_RectS16 vp_c = { 0, 0x280, 0, 0x1E0 };
+    static const GXColor c_white = { 0xFF, 0xFF, 0xFF, 0xFF };
+    static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
+    ModelAnim anim;
+    Vec eye;
+    Vec interest;
+    HSD_LightPointDesc desc;
+    Scissor sc;
+    HSD_RectS16 vp;
+    s32 side;
+    s32 mon;
+    s32 mask;
+    GXColor col;
+    s32 slot;
+    s32 id;
+    s32 hit;
+    f32 frame;
+    s32 set;
+
+    mask = fn_800A8684();
+    while (fn_800AE47C(&mask, &side, &mon) != 0) {
+        slot = fn_800AE52C(side, mon);
+        id = fn_8009A29C(slot);
+        hit = 0;
+        if (id == ids[0][0]) {
+            hit = 1;
+        }
+        if (id == ids[0][1]) {
+            hit = 1;
+        }
+        if (id == ids[0][2]) {
+            hit = 1;
+        }
+        if (hit == 0) {
+            continue;
+        }
+        switch (id) {
+        case 0x367:
+            eye = eye_a;
+            interest = int_a;
+            sc = sc_a;
+            vp = vp_a;
+            set = 0;
+            frame = 22.0f;
+            break;
+        case 0x368:
+            eye = eye_b;
+            interest = int_b;
+            sc = sc_b;
+            vp = vp_b;
+            set = 0;
+            frame = 22.2f;
+            break;
+        case 0x369:
+            eye = eye_c;
+            interest = int_c;
+            sc = sc_c;
+            vp = vp_c;
+            set = 0;
+            frame = 22.0f;
+            break;
+        default:
+            continue;
+        }
+        if (fn_80093F48(&eye, &interest, &sc, &vp) != 0) {
+            fn_800A36B0(-1);
+            col = c_white;
+            desc = desc_tpl;
+            fn_800A46E4(3, 4, &col, &eye, &desc);
+            fn_800A3740(3);
+            fn_80096C5C(&anim);
+            anim.set[0] = set;
+            anim.chan[0].frame = frame;
+            if (fn_8009788C(slot, &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
+                fn_8009784C();
+            }
+            fn_80093E40();
+        }
+    }
+    fn_8009F260((GameTexBuf*)fn_8009786C(3), 0, 1);
+    fn_800A0480(1);
+    fn_800A0300(1);
+    fn_8009FEF0(3);
+    fn_8009FE20();
+    fn_8009FEF0(-1);
+    fn_800A0300(-1);
+    fn_800A0480(-1);
+}
