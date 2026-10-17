@@ -285,6 +285,9 @@ Each is a property of the shared body, so it shows in every module that includes
   (`GfxPrim* hb = &qb.hdr`) made MWCC hoist the `qb.pos` reads out of the loop and was rejected.
 - **`fx_wave_init_b137`** (b137, run 31; `_savegpr`/`_restgpr` missing in ours): the original unrolls the colour loop by 4 and saves r27-r31,
   ours unrolls by 6 and saves two registers. Same stores (`stconst.py`, `fcheck2.py`). Accepted by the orchestrator (WARN total 114 -> 115).
+- **`fx_bgd_cracks_step`** (z008, run 35; `H store widths: target 2x stw, ours 0x stw`): the same class as `fx_b159_bridges_step`: the original
+  holds `&qb` (r1+0x1C0) in r24 and writes the prim header through `0(r24)`; MWCC folds every pointer form back to r1 (ten shapes tried,
+  listed in run 35's section). Same stores, same values. Accepted by the orchestrator (WARN total 115 -> 116).
 - Retargeted bodies (`*_rN`, `*_nN`, `*_pN` from `retarget.py` / `patch_init.py`) carry the WARN of the body they come from; any other WARN of a
   retargeted body is a real difference (a small number mapped two ways, a structural difference): fix or
   `unregister.py` it. Checked on 2026-10-09: none left except the benign ones above.
@@ -3185,3 +3188,66 @@ No stand-ins, no new pragmas, no shared `.inc` changed.
 `setup.py` (run 29's helpers with run32 paths: `dd.py`, `drafts.py`, `asm.py`, `fuzzy.py`, `pcchk.py`, `reg.py`, `missing.py`, `pv.py`),
 `fz.py` (fuzzy of every function of given modules), `vtry.py` (text variants of an `.inc` scored with `link1/fsc.py`, flags `_savegpr`),
 `mk_surge16.py`, `mk_surge16b.py`, `mk_z088_init.py`, `mk_fnp88.py`, `start_report.json`, m2c drafts `m2c/`.
+
+## Findings of the thirty-fifth C run (2026-10-17, Battleguard / Harpie Ladies lane: z008, z168, b177, z271)
+
+Completed **z008** (Swamp and Lava Battleguard) and **z168** (the three Harpie Ladies) in C; b177 is down to its `_unresolved` (0x22F8);
+z271 was not started (budget). `233 files OK`, `main.dol: OK`; fuzzy against this lane's start report: 13 rose (4 to 100%), 0 dropped
+(the 15 new bodies are renamed, so they are not in that count); `pcchk.py` clean for z008, z168, b177; `fcheck2.py` on every new body: no
+H hit (one S, shift-only, pair in z008's `_unresolved`: the disc stores interleaved); `stconst.py` shows only base-register differences;
+every original `divw` is an `FX_DIV`/`FX_MOD` (z008 and z168 fade alpha, z168's strike offset `% (s32)center2.y`, b177's shell alpha
+grading). `equiv_check`: 0 WARN in z168 and b177, **one WARN in z008 `fx_bgd_cracks_step`** (see below; total 115 against 114 at this
+lane's start). No stand-ins, no pragmas, no shared `.inc` changed. All bodies hand-written from m2c drafts and the asm (two prism variants
+derived from `fx_prisms_step` / `fx_rkt_hprisms_step` by `build/run35/mk_hrp.py`); the sibling scan was rerun (`build/run35/near.py`,
+`pairs_now.tsv`): `fx_strips_step_b159` (run 30) is the same code as z008's strip step.
+
+### New files
+* `include/effect/lib/fxbgd.h`: `FxBgdCrack` (0x20, a point path `xs`/`zs` drawn as quads between camera-facing diamonds), `FxBgdChip`
+  (0x28, rising textured chips), free-slot searches. `src/effect/lib/bgd/`: `fx_bgd_portrait_draw` (96%), `fx_bgd_split_draw` (99.96%),
+  `fx_bgd_cracks_step` (93%, WARN), `fx_bgd_chips_step` (98%); `strip/fx_strips_step_z008.inc` (a renamed copy of `fx_strips_step_b159`,
+  82.6% like its source). z008 `_unresolved` (`Z008Work`, 0x3210) in the module source (92.7%).
+* `include/effect/lib/fxhrp.h`: `FxHrpPrism` (0x1C, `FxRktPrism` without the target: the head flies to a point passed as a fourth
+  argument), `FxHrpBar` (0x2C, `FxPrism` with an unread float at +4 where the start writes 1.0), `FxHrpGlow` (0x14), searches.
+  `src/effect/lib/hrp/`: `fx_hrp_prisms_step` (**100%**, untextured `fx_prisms_step`), `fx_hrp_hprisms_step` (**100%**),
+  `fx_hrp_glows_step` (99.4%), `fx_hrp_portrait_draw` (95.4%, z008's portrait with row 0 of the id table and three cases),
+  `fx_hrp_split_draw` (92.3%). z168 `_unresolved` (`Z168Work`, 0x25D4) in the module source (94.3%).
+* `include/effect/lib/fxb177.h`: `FxB177Square` (0x30, screen-space turning squares), `FxB177Zoom` (0x14, model zoom blur from texture slot
+  3), `FxB177Tile` (0x34, eased camera-facing tiles), `FxB177Shell` (0x44, quarter-cylinder bands). `src/effect/lib/b177/`: the four steps
+  (`fx_b177_squares_step` 89.5%, `fx_b177_zoom_step` 94.3%, `fx_b177_tiles_step` 99.9%, `fx_b177_shells_step` 95.0%).
+
+### The WARN in z008 `fx_bgd_cracks_step`
+The same class as b159's `fx_b159_bridges_step` (run 30): `H store widths: target 2x stw, ours 0x stw`. The original keeps `&qb` (the second
+projected prim, r1+0x1C0) in r24, hoisted before the loop, and writes the first header word (tag, count, flags) through `0(r24)`; the
+other header words and every read of `qb.pos` go through r1. Ten shapes were tried, none reproduces it: a `GfxPrim* hb` (assigned before
+the loop, in the loop, initialised at its declaration: the last gets r24 for the call arguments, but MWCC still folds every store through
+it back to r1+0x1C0), an `FxQuadPos*` for all accesses, `FxQuadPos qb[1]` with `qb->`, `FxQuadPos qp[2]` (adjacent like qa/qb; kept,
+masked words 111 -> 105), `qp + 1`, an inline header helper, a two-iteration header loop, a block-scope `qb`, casts at the call sites.
+The C is behaviourally equal (same stores, same values). A link lane must find the source shape that keeps the store through the
+register (the same answer should fix b159).
+
+### Stand-ins needed before linking
+Not checked (no module of this lane is close to linking; z008's `.rodata` has a run of two zero words at 0x39C..0x3A0 whose owner is unclear).
+
+### Leads for polishing
+* `fx_strips_step_z008`/`_b159` (82.6%): see run 30.
+* `fx_bgd_portrait_draw`/`fx_hrp_portrait_draw`: the id table is one `s32 ids[5][3]` (all 15 stores are kept because one row is read;
+  five separate arrays let MWCC drop four); 13 masked words left (register numbers of the template copies).
+* `fx_hrp_split_draw` (92%) and `fx_bgd_split_draw`: the colour templates are `static const` copied into block-scope `GXColor` temps; the
+  original's per-block temps sit at sp+0x8..0x20 (4-byte class).
+* z008/z168 `_unresolved`: `void* arg` copied into the typed local (the target's `mr r23,r3; mr r30,r23`); the case-9/0x1C loops address
+  `slot[i]` through the copy and `mpos[i]` through the work pointer (two induction pointers): try indexing one of them through `arg`.
+* `fx_b177_squares_step` (89.5%): the eight cos/sin products; try the call-first product lever (`c = cos(a); x = c * k`).
+
+### Left
+* b177 `_unresolved` (0x22F8, the largest of the lane; m2c draft in `build/run35/m2c/b177__unresolved.c` via `m2cpj.py`, it has a jump table).
+* z271 (Raimei/Raigeki): nine functions, all of the Slifer family (`fxslf.h`): four steps are the z163 bodies with other counts and work
+  offsets (opcode ratio 1.000: `fx_streams40_draw_slf` 15 -> 10 segments, `fx_strands40_place_slf`, `fx_orbit64e_draw/_place_slf` 64 x 4 ->
+  32 x 6), `fx_discs10_draw/_place_slf` 0.97/0.90, `fx_slf_update` 0.94 (0xD2C), `fx_slf_init` 0.89, `_unresolved` 0.95 to z276's. A z271
+  variant of `FxSlfWork` and its scratch structs comes first (size every scratch against each callee's view type: run 31 lesson).
+
+### Tools (`build/run35/` of this worktree)
+`setup.py` (copies run 30's tools with run35 paths), `sync.py` (restores every module but z008/z168/b177/z271 after the sync), `splice.py`
+(now writes LF), `cseq.py` (call-sequence diff of a module function, ours against the original), `fz.py` (fuzzy per function of given
+modules from the report), `near.py` (the orchestrator's sibling scan writing `pairs_now.tsv`), `mk_hrp.py`, `mk_hrp_portrait.py`,
+`z008_unres.c`, `z168_unres.c` (the spliced bodies), `cracks_v0.inc`/`cracks_v1.inc` (two cracks shapes), `report_base.json`, m2c drafts in
+`m2c/`.

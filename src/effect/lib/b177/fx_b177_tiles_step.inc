@@ -1,0 +1,109 @@
+/*
+ * Moves and draws a pool of turning tiles (FxB177Tile, 0x34 bytes; b177): during the first `move` frames a tile moves
+ * by vel * (1 + cos(180 * age / move)) / 2 per frame (easing to a stop), it grows by `dsize` and turns by `dang`
+ * degrees per frame; it is drawn as a camera-facing square at `pos` with corners at 2 * size and angles ang, ang + 90,
+ * ang + 180, ang + 270. Flag 0x01 selects texture 0 with blend mode 1 (else texture 0x3A, mode 0), 0x02 sets the
+ * screen-copy flag, 0x40 keeps the alpha (else it fades over the last 16 frames), 0x80 sorts at priority 1.
+ */
+static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
+{
+    static const GfxUV uv0 = { 0.0f, 0.0f };
+    static const GfxUV uv1 = { 1.0f, 0.0f };
+    static const GfxUV uv2 = { 1.0f, 1.0f };
+    static const GfxUV uv3 = { 0.0f, 1.0f };
+    FxQuad1C q;
+    Mtx mm;
+    Mtx view;
+    Mtx m;
+    Vec c[4];
+    f32 depth[4];
+    GameTexBuf* tex;
+    s32 i;
+    s32 tick;
+    s32 age;
+    f32 k;
+    f32 ang;
+    f32 a;
+
+    fn_80093340(view);
+    for (i = 0; i < count; i++) {
+        if (i != 0) {
+            e++;
+        }
+        if (e->life == 0) {
+            tick = 0;
+        } else if (e->delay != 0) {
+            e->delay--;
+            tick = 0;
+        } else {
+            e->life--;
+            tick = 1;
+        }
+        if (tick == 0) {
+            continue;
+        }
+        age = e->life_max - e->life;
+        if (age < e->move) {
+            k = 0.5f * (1.0f + (f32)cos(3.1415927f * (180.0f / (f32)e->move * (f32)age) / 180.0f));
+            e->pos.x = e->pos.x + e->vel.x * k;
+            e->pos.y = e->pos.y + e->vel.y * k;
+            e->pos.z = e->pos.z + e->vel.z * k;
+        }
+        e->size = e->size + e->dsize;
+        e->ang = e->ang + e->dang;
+        fn_800930D8(m);
+        fn_800A2894(m, &e->pos);
+        PSMTXConcat(view, m, mm);
+        q.hdr.flags = 0x806;
+        q.hdr.tag = 0x70;
+        q.hdr.count_m1 = 3;
+        q.hdr.tex_layers = 0;
+        q.hdr.vtx_prog = 0x9D9D9D9DBull;
+        q.hdr.next = NULL;
+        if (e->flags & 1) {
+            tex = (GameTexBuf*)fn_8008FC84(4, 0, 0);
+            fn_8009FA6C(&q.hdr, 1);
+        } else {
+            tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
+            fn_8009FA6C(&q.hdr, 0);
+        }
+        fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 1, 1);
+        q.v[0].uv = uv0;
+        q.v[1].uv = uv1;
+        q.v[2].uv = uv2;
+        q.v[3].uv = uv3;
+        fn_8009FAD4(&q.hdr, 1);
+        if (e->flags & 2) {
+            q.hdr.flags |= 0x40000;
+        }
+        q.color = e->color;
+        if (!(e->flags & 0x40) && e->life < 0x10) {
+            q.color.a = (e->color.a >> 4) * e->life;
+        }
+        ang = e->ang;
+        a = 3.1415927f * ang / 180.0f;
+        c[0].x = 2.0f * e->size * (f32)cos(a);
+        c[0].y = 2.0f * e->size * (f32)sin(a);
+        a = 3.1415927f * (90.0f + ang) / 180.0f;
+        c[1].x = 2.0f * e->size * (f32)cos(a);
+        c[1].y = 2.0f * e->size * (f32)sin(a);
+        a = 3.1415927f * (180.0f + ang) / 180.0f;
+        c[2].x = 2.0f * e->size * (f32)cos(a);
+        c[2].y = 2.0f * e->size * (f32)sin(a);
+        a = 3.1415927f * (270.0f + ang) / 180.0f;
+        c[3].x = 2.0f * e->size * (f32)cos(a);
+        c[3].y = 2.0f * e->size * (f32)sin(a);
+        c[3].z = 0.0f;
+        c[2].z = 0.0f;
+        c[1].z = 0.0f;
+        c[0].z = 0.0f;
+        if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
+            if (e->flags & 0x80) {
+                fn_800A0BE4(&q.hdr, ot, 1);
+            } else {
+                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            }
+        }
+    }
+    return 1;
+}

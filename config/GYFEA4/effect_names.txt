@@ -1129,3 +1129,17 @@ b023 fn_73_3BD0 fx_scr23_sparks_draw scr23/fx_scr23_sparks_draw.inc
 z088 fn_24_30 fx_collect_targets_z088 init/fx_collect_targets_z088.inc
 z088 fn_24_6D0 fx_fn_init2_z088 funnel/fx_fn_init2_z088.inc
 z088 fn_24_1D30 fx_fnp_init_z088 funnel/fx_fnp_init_z088.inc
+z008 fn_165_21E0 fx_bgd_cracks_step bgd/fx_bgd_cracks_step.inc
+z008 fn_165_27F0 fx_strips_step_z008 strip/fx_strips_step_z008.inc
+z008 fn_165_3814 fx_bgd_chips_step bgd/fx_bgd_chips_step.inc
+z008 fn_165_1C70 fx_bgd_split_draw bgd/fx_bgd_split_draw.inc
+z008 fn_165_191C fx_bgd_portrait_draw bgd/fx_bgd_portrait_draw.inc
+z168 fn_168_4540 fx_hrp_prisms_step hrp/fx_hrp_prisms_step.inc
+z168 fn_168_49B4 fx_hrp_hprisms_step hrp/fx_hrp_hprisms_step.inc
+z168 fn_168_423C fx_hrp_glows_step hrp/fx_hrp_glows_step.inc
+z168 fn_168_2B30 fx_hrp_portrait_draw hrp/fx_hrp_portrait_draw.inc
+z168 fn_168_2EEC fx_hrp_split_draw hrp/fx_hrp_split_draw.inc
+b177 fn_238_47BC fx_b177_squares_step b177/fx_b177_squares_step.inc
+b177 fn_238_3650 fx_b177_zoom_step b177/fx_b177_zoom_step.inc
+b177 fn_238_315C fx_b177_tiles_step b177/fx_b177_tiles_step.inc
+b177 fn_238_39D8 fx_b177_shells_step b177/fx_b177_shells_step.inc
