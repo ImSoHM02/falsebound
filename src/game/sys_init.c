@@ -11,10 +11,10 @@
 
 /* Functions of units that are not matched yet; move to their headers later. */
 void fn_800CC794(void);
-void fn_800CAC0C(void);
+void snd_shutdown(void);
 void dvd_loader_shutdown(void);
 void fn_80091B80(void);
-void fn_800CAE14(void);
+void snd_reset_state(void);
 void fn_800A8428(void);
 void fn_800A517C(void);
 void dvd_loader_init(void);
@@ -31,14 +31,14 @@ void fn_80091B2C(void);
 void model_create(s32 index);
 void tex_slot_main_init(s32 arg);
 void tex_slots_init_scratch(void);
-void fn_800CAD98(void);
+void snd_init(void);
 s32 asset_load(u8 kind, u8 sub, int id);
 void fn_8009D51C(s32 a, s32 b);
 
 void game_shutdown(void)
 {
     fn_800CC794();
-    fn_800CAC0C();
+    snd_shutdown();
     dvd_loader_shutdown();
     GXDrawDone();
     AISetStreamVolLeft(0);
@@ -59,7 +59,7 @@ void game_init(void)
     HSD_InitComponent();
     CARDInit();
     GXSetMisc(GX_MT_XF_FLUSH, 8);
-    fn_800CAE14();
+    snd_reset_state();
     fn_800A8428();
     fn_800A517C();
     dvd_loader_init();
@@ -82,7 +82,7 @@ void game_init(void)
     }
     tex_slot_main_init(4);
     tex_slots_init_scratch();
-    fn_800CAD98();
+    snd_init();
     asset_load(0, 0, 0);
     asset_load(0, 1, 0);
     HSD_SetPixelFmt(1, 0);

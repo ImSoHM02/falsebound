@@ -25,7 +25,7 @@ void fn_800A0480(uintptr_t color);
 void fn_800A1A78(void);
 void gfx_set_2d_state(void);
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);
-int fn_800CA634(void);
+int snd_get_stereo(void);
 void game_memset(void* dst, u8 value, u32 size);
 void fn_80091A84(u32* dst, u32 value, u32 count);
 void fn_80095500(void* dst, void* src, u32 size);
@@ -174,7 +174,7 @@ void fn_800CC82C(s16* dst, s16* src, u32 n)
     int l;
 
     if (s->stage != 0 && s->has_audio && s->audio_on && !s->paused) {
-        stereo = fn_800CA634();
+        stereo = snd_get_stereo();
         while (n != 0) {
             ab = &s->abuf[s->audio_rd];
             if (ab->remain != 0) {

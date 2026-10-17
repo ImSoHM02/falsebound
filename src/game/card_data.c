@@ -14,7 +14,7 @@ int fn_8009E1F8(int var, int value);             /* GameSysState.debug_var[var] 
 int fn_8009E22C(int var);                        /* GameSysState.debug_var[var] */
 /* From game/unit_800A9AB8.c / effect.c, sound_if.c and the sound driver. */
 s32 fn_800AE710(s32 a, s32 b);
-int fn_800CABE8(void);
+int snd_is_active(void);
 int fn_800DB028(void);
 int fn_800DB040(void);
 int HSD_Rand(void);
@@ -1674,7 +1674,7 @@ void fn_800A8428(void)
     fn_800A7124(7);
     fn_800A70B8(7);
     fn_800A7050(0);
-    if (fn_800CABE8()) {
+    if (snd_is_active()) {
         fn_800A6D74(fn_800DB040());
         fn_800A6D50(fn_800DB028());
     }

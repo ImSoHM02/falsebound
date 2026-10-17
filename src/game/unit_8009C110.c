@@ -387,13 +387,13 @@ void fn_8009E4CC(void)
             if (s->debug_max[id] != 0 && s->debug_digit_sel >= s->debug_digits[id]) {
                 s->debug_digit_sel = s->debug_digits[id] - 1;
             }
-            fn_800CA714(0x9006);
+            snd_play(0x9006);
         }
     } else if (repeat & 0xC0000) {
         old = s->debug_page;
         s->debug_page = 0;
         if (s->debug_page != old) {
-            fn_800CA714(0x9003);
+            snd_play(0x9003);
         }
     } else if (s->debug_max[id] != 0) {
         max = s->debug_max[id];
@@ -406,7 +406,7 @@ void fn_8009E4CC(void)
             }
             s->debug_digit_sel = GAME_MOD((old + digits + dir), digits);
             if (s->debug_digit_sel != old) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         } else if (repeat & 0xC00000) {
             cur = s->debug_var[id];
@@ -416,7 +416,7 @@ void fn_8009E4CC(void)
             }
             s->debug_var[id] = (cur + max + dir) % max;
             if (s->debug_var[id] != cur) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         } else if (repeat & 0x300000) {
             digits = s->debug_digits[id];
@@ -451,7 +451,7 @@ void fn_8009E4CC(void)
             }
             rest += nd * mul;
             if (cur != rest) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
             s->debug_var[id] = rest;
         }
@@ -462,15 +462,15 @@ done:
         value = s->debug_var[id];
         if (pressed & 0x100) {
             fn_8009D6D4(id, 0);
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
         }
         if (pressed & 0x800) {
             fn_800AE710(0, value);
-            fn_800CA714(0x9000);
+            snd_play(0x9000);
         }
         if (pressed & 0x400) {
             fn_800AE710(1, value);
-            fn_800CA714(0x9000);
+            snd_play(0x9000);
         }
         break;
     case 4:
@@ -502,7 +502,7 @@ done:
                 found++;
             }
             fn_800A7B1C();
-            fn_800CA714(0x9000);
+            snd_play(0x9000);
         }
         break;
     case 5:
@@ -537,7 +537,7 @@ done:
             }
             fn_800A7B1C();
             fn_8009D6D4(id, 0);
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
         }
         break;
     case 7:
@@ -546,7 +546,7 @@ done:
     case 9:
         if (fn_800D02FC() == 0 && (pressed & 0x100)) {
             fn_800D34AC(s->debug_var[id]);
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
         }
         break;
     case 11:
@@ -554,31 +554,31 @@ done:
         break;
     case 13:
         if (pressed & 0x800) {
-            fn_800CAB1C(0, 0xBC, 1);
+            snd_set_group_bank(0, 0xBC, 1);
         }
         if (pressed & 0x100) {
-            fn_800CA714((u16)s->debug_var[id]);
+            snd_play((u16)s->debug_var[id]);
         }
         if (pressed & 0x200) {
-            fn_800CA714(0x1000);
+            snd_play(0x1000);
         }
         break;
     case 14:
         if (pressed & 0x100) {
             fn_8009E440(2);
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
         }
         break;
     case 15:
         if (pressed & 0x100) {
             fn_8009E440(3);
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
         }
         break;
     default:
         if (pressed & 0x100) {
             fn_8009D6D4(id, 0);
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
         }
         break;
     }
@@ -615,8 +615,8 @@ int fn_8009E2AC(void)
     case 2:
         switch (fn_800D68E8(0)) {
         case 0x100:
-            fn_800CA5B4(fn_800A6D88());
-            fn_800CA4F4(fn_800A6D64());
+            snd_set_vol_b(fn_800A6D88());
+            snd_set_vol_a(fn_800A6D64());
             fn_8009E1F8(4, fn_800A7218());
             fn_8009E1F8(5, fn_800A71DC());
             s->save_busy = 0;
@@ -1071,7 +1071,7 @@ void fn_8009D51C(int scene, int op)
     fade = 0;
     switch (scene) {
     case 8:
-        if (fn_800CA814(0) == 0) {
+        if (snd_group_loaded(0) == 0) {
             fade = 1;
         }
         break;
@@ -1184,7 +1184,7 @@ void fn_8009D180(int scene)
         Vec interest = { 0.0f, 0.0f, 0.0f };
 
         found = 0;
-        if (fn_800CABE8() != 0) {
+        if (snd_is_active() != 0) {
             found = 1;
         }
         fn_800A95EC(-1, -1);
@@ -1617,7 +1617,7 @@ void fn_8009C268(void)
         if (!s->started && fn_8009D960() < 0x3C) {
             ready = 0;
         }
-        if (fn_800CAC84() == 0) {
+        if (snd_poll() == 0) {
             ready = 0;
         }
         if (dvd_any_pending() != 0) {
@@ -1720,13 +1720,13 @@ void fn_8009C208(int scene, int unused)
     switch (scene) {
     case -2:
     case -1:
-        fn_800CA714(0x1000);
+        snd_play(0x1000);
         break;
     case 2:
-        fn_800CA714(0x1003);
+        snd_play(0x1003);
         break;
     case 6:
-        fn_800CA714(0x1036);
+        snd_play(0x1036);
         break;
     case 10:
         break;
@@ -1762,7 +1762,7 @@ void fn_8009C148(int scene)
             break;
         case 6:
             fn_800240F0();
-            fn_800CA714(0x44);
+            snd_play(0x44);
             break;
         case 8:
             fn_800CFBC0();

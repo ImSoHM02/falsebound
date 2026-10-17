@@ -54,13 +54,13 @@ void fn_800AC5FC(int a, int b, int c, int d);
 GameTexImage** asset_get_image(u8 group, u8 index, int sub);
 int asset_release(u8 kind, u8 sub);
 s32 asset_load(u8 kind, u8 sub, int id);
-void fn_800CA714(int id);
-int fn_800CA4B4(void);
-void fn_800CA4F4(int v);
-int fn_800CA574(void);
-void fn_800CA5B4(int v);
-int fn_800CA634(void);
-void fn_800CA674(int v);
+void snd_play(int id);
+int snd_get_vol_a(void);
+void snd_set_vol_a(int v);
+int snd_get_vol_b(void);
+void snd_set_vol_b(int v);
+int snd_get_stereo(void);
+void snd_set_stereo(int v);
 u8 fn_800A6D40(void);
 int fn_800A6D2C(u8 v);
 int fn_800A6D1C(void);
@@ -165,7 +165,7 @@ void hub_enter(s32 arg)
         h->fade.alpha = 0x80;
         h->fade.step = 0x10;
     } else {
-        fn_800CA714(0x1003);
+        snd_play(0x1003);
         h->fade.alpha = 0;
     }
     p = &g_hub;
@@ -423,7 +423,7 @@ void hub_update(void)
         return;
     }
     if (TestBit(h->flags, 0)) {
-        fn_800CA714(0x1036);
+        snd_play(0x1036);
         fn_8009E1F8(6, h->stage);
         fn_800A7EB8();
         fn_800A7B1C();
@@ -722,7 +722,7 @@ void hub_script_step(void)
         break;
     }
     case 64: /* play sound w[0] */
-        fn_800CA714(g_hub_script.cmd->arg.w[0]);
+        snd_play(g_hub_script.cmd->arg.w[0]);
         g_hub_script.pc++;
         break;
     case -1: /* end of the script: after the last mission of a story save and play the ending, else open the card menu once */
@@ -793,15 +793,15 @@ void hub_update_menu(void)
     if (h->mode == 0 && (fn_800A6DAC() & 2) && !(fn_800A6DAC() & 0x80)) {
         if (game_pad_query(0, 1, 0x100)) {
             if (TestBit(h->info_flags, 0)) {
-                fn_800CA714(0x9003);
+                snd_play(0x9003);
                 h->info_flags |= 0x8000;
             } else {
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
                 h->flags |= HUBFLAG_OPEN_CARDS;
             }
         }
         if (game_pad_query(0, 1, 0x800) && !TestBit(h->info_flags, 0)) {
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
             h->mode = 2;
             h->opt_flags |= 1;
             h->opt_flags &= ~0x8000;
@@ -810,17 +810,17 @@ void hub_update_menu(void)
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
         if (game_pad_query(0, 1, 0x10) && !TestBit(h->info_flags, 0)) {
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
             h->mode = 1;
             h->flags |= HUBFLAG_SAVE_A;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
         if (game_pad_query(0, 1, 0x1000)) {
             if (hub_army_ready()) {
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
                 h->flags |= HUBFLAG_START_MISSION;
             } else {
-                fn_800CA714(0x900A);
+                snd_play(0x900A);
                 h->info_flags |= 1;
                 h->info_flags &= ~0x8000;
                 h->info_flags |= 0x4000;
@@ -829,14 +829,14 @@ void hub_update_menu(void)
     }
     if (h->mode == 2) {
         if (game_pad_query(0, 2, 8)) {
-            fn_800CA714(0x9006);
+            snd_play(0x9006);
             h->opt_row--;
             if (h->opt_row == 0xFF) {
                 h->opt_row = 3;
             }
         }
         if (game_pad_query(0, 2, 4)) {
-            fn_800CA714(0x9006);
+            snd_play(0x9006);
             h->opt_row++;
             if (h->opt_row == 4) {
                 h->opt_row = 0;
@@ -844,13 +844,13 @@ void hub_update_menu(void)
         }
         if (game_pad_query(0, 2, 1)) {
             int v;
-            fn_800CA714(0x9006);
+            snd_play(0x9006);
             if (h->opt_row == 0) {
                 h->opt_stereo--;
                 if (h->opt_stereo == 0xFF) {
                     h->opt_stereo = 1;
                 }
-                fn_800CA674(1 - h->opt_stereo);
+                snd_set_stereo(1 - h->opt_stereo);
             } else if (h->opt_row == 3) {
                 h->opt_sub--;
                 if (h->opt_sub == 0xFF) {
@@ -858,26 +858,26 @@ void hub_update_menu(void)
                 }
                 fn_800A6D2C(h->opt_sub);
             } else if (h->opt_row == 1) {
-                v = fn_800CA574();
+                v = snd_get_vol_b();
                 if (v != 0) {
-                    fn_800CA5B4(v - 1);
+                    snd_set_vol_b(v - 1);
                 }
             } else {
-                v = fn_800CA4B4();
+                v = snd_get_vol_a();
                 if (v != 0) {
-                    fn_800CA4F4(v - 1);
+                    snd_set_vol_a(v - 1);
                 }
             }
         }
         if (game_pad_query(0, 2, 2)) {
             int v;
-            fn_800CA714(0x9006);
+            snd_play(0x9006);
             if (h->opt_row == 0) {
                 h->opt_stereo++;
                 if (h->opt_stereo == 2) {
                     h->opt_stereo = 0;
                 }
-                fn_800CA674(1 - h->opt_stereo);
+                snd_set_stereo(1 - h->opt_stereo);
             } else if (h->opt_row == 3) {
                 h->opt_sub++;
                 if (h->opt_sub == 2) {
@@ -885,26 +885,26 @@ void hub_update_menu(void)
                 }
                 fn_800A6D2C(h->opt_sub);
             } else if (h->opt_row == 1) {
-                v = fn_800CA574();
+                v = snd_get_vol_b();
                 if (v < 0x7F) {
-                    fn_800CA5B4(v + 1);
+                    snd_set_vol_b(v + 1);
                 }
             } else {
-                v = fn_800CA4B4();
+                v = snd_get_vol_a();
                 if (v < 0x7F) {
-                    fn_800CA4F4(v + 1);
+                    snd_set_vol_a(v + 1);
                 }
             }
         }
         if (game_pad_query(0, 1, 0x100)) {
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
             h->mode = 0;
             h->opt_flags |= 0x8000;
             h->opt_flags &= ~0x4000;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
         if (game_pad_query(0, 1, 0x200)) {
-            fn_800CA714(0x9001);
+            snd_play(0x9001);
             h->mode = 0;
             h->opt_flags |= 0x8000;
             h->opt_flags &= ~0x4000;
@@ -985,23 +985,23 @@ void hub_draw_options(void)
         h->opt_flags &= ~1;
     }
     if (TestBit(h->opt_flags, 1)) {
-        h->saved_se_vol = fn_800CA4B4();
-        h->saved_bgm_vol = fn_800CA574();
-        h->saved_stereo = fn_800CA634();
+        h->saved_se_vol = snd_get_vol_a();
+        h->saved_bgm_vol = snd_get_vol_b();
+        h->saved_stereo = snd_get_stereo();
         h->opt_stereo = 1 - h->saved_stereo;
         h->opt_sub = h->saved_sub = fn_800A6D40();
         h->opt_flags &= ~2;
     }
     if (TestBit(h->opt_flags, 2)) {
-        fn_800CA4F4(h->saved_se_vol);
-        fn_800CA5B4(h->saved_bgm_vol);
-        fn_800CA674(h->saved_stereo);
+        snd_set_vol_a(h->saved_se_vol);
+        snd_set_vol_b(h->saved_bgm_vol);
+        snd_set_stereo(h->saved_stereo);
         h->opt_stereo = 1 - h->saved_stereo;
         fn_800A6D2C(h->saved_sub);
         h->opt_flags &= ~4;
     }
-    vol_b = fn_800CA574();
-    vol_a = fn_800CA4B4();
+    vol_b = snd_get_vol_b();
+    vol_a = snd_get_vol_a();
     fn_800ACB0C(1, (f32)h->opt_x, (f32)h->opt_y, (f32)h->opt_w, (f32)h->opt_h, h->opt_alpha);
     color.a = h->opt_alpha;
     w0 = fn_8002C6C4(h->opt_x + h->opt_w / 2, h->opt_y + 0x14, 0xC, 0x16, &color, 0xAF);

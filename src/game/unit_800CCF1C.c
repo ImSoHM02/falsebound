@@ -53,7 +53,7 @@ void fn_800CFD84(int arg)
             s->state = 0;
         } else {
             s->state = 2;
-            fn_800CA714(0x1001);
+            snd_play(0x1001);
         }
         s->scroll_a = -1.0f;
         s->scroll_b = -1.0f;
@@ -67,7 +67,7 @@ void fn_800CFD84(int arg)
         s->models_on = 0;
         s->alpha[0x10] = 0;
         s->camera_on = 0;
-        fn_800CA714(0x1001);
+        snd_play(0x1001);
     }
     if (arg < 2) {
         int movie = 0;
@@ -81,7 +81,7 @@ void fn_800CFD84(int arg)
         for (i = 0; i < 3; i++) {
             model_load(i + 0x11, title_models[i]);
         }
-        if (fn_800CABE8() != 0) {
+        if (snd_is_active() != 0) {
             movie = 1;
         }
         s->movie_fullscreen = 0;
@@ -187,7 +187,7 @@ void fn_800CE854(void)
             return;
         } else if (s->movie_fullscreen) {
             if (fn_800CB738() >= 0xF0 && (trig & 0x1000)) {
-                fn_800CA714(0x1001);
+                snd_play(0x1001);
                 s->timer = 0xE6;
                 if (s->state < 3) {
                     s->state = 3;
@@ -198,7 +198,7 @@ void fn_800CE854(void)
         }
     }
     if (s->state >= 2 && s->state <= 3 && (trig & 0x1000) && s->timer < 0xE6) {
-        fn_800CA714(0x1001);
+        snd_play(0x1001);
         s->timer = 0xE6;
         s->state = 3;
     }
@@ -207,11 +207,11 @@ void fn_800CE854(void)
     }
     switch (s->state) {
     case 0:
-        fn_800CA714(0x103D);
+        snd_play(0x103D);
         s->state = 1;
         /* fallthrough */
     case 1:
-        if (fn_800CA764(0x103D) != 0) {
+        if (snd_is_done(0x103D) != 0) {
             if (lbl_801D1084 != 0 && fn_800CC74C(0, 0) != 0) {
                 s->movie_fullscreen = 1;
                 lbl_801D1088 = 0;
@@ -278,7 +278,7 @@ void fn_800CE854(void)
         if (s->timer >= 0x15E) {
             s->loops = s->loops + 1;
             if (s->loops >= 0xF) {
-                fn_800CA714(0x103E);
+                snd_play(0x103E);
                 s->state = 0x15;
                 break;
             }
@@ -286,7 +286,7 @@ void fn_800CE854(void)
         }
         if (s->timer >= 0x104 && (trig & 0x1000)) {
             s->state = 4;
-            fn_800CA714(0x9000);
+            snd_play(0x9000);
         }
         break;
     }
@@ -342,7 +342,7 @@ void fn_800CE854(void)
                     s->state = 6;
                     break;
                 }
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
             } else if (rep & 0x3000C) {
                 int d = 1;
                 int cur = s->sel[0];
@@ -351,7 +351,7 @@ void fn_800CE854(void)
                     d = -1;
                 }
                 s->sel[0] = (cur + d + 2) % 2;
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         }
         break;
@@ -386,14 +386,14 @@ void fn_800CE854(void)
         if (done) {
             if (trig & 0x200) {
                 s->state = 4;
-                fn_800CA714(0x9001);
+                snd_play(0x9001);
             } else if (trig & 0x100) {
                 if (s->sel[1] == 0) {
                     s->state = 9;
                 } else {
                     s->state = 0xD;
                 }
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
             } else if (rep & 0x3000C) {
                 int d = 1;
                 int cur = s->sel[1];
@@ -402,7 +402,7 @@ void fn_800CE854(void)
                     d = -1;
                 }
                 s->sel[1] = (cur + d + 2) % 2;
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         }
         break;
@@ -462,14 +462,14 @@ void fn_800CE854(void)
         if (done) {
             if (trig & 0x200) {
                 s->state = 4;
-                fn_800CA714(0x9001);
+                snd_play(0x9001);
             } else if (trig & 0x100) {
                 if (s->sel[1] == 0) {
                     s->state = 0x13;
                 } else {
                     s->state = 0xE;
                 }
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
             } else if (rep & 0x3000C) {
                 int d = 1;
                 int cur = s->sel[1];
@@ -478,7 +478,7 @@ void fn_800CE854(void)
                     d = -1;
                 }
                 s->sel[1] = (cur + d + 2) % 2;
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         }
         break;
@@ -535,10 +535,10 @@ void fn_800CE854(void)
         if (done) {
             if (trig & 0x200) {
                 s->state = 5;
-                fn_800CA714(0x9001);
+                snd_play(0x9001);
             } else if (trig & 0x100) {
                 s->state = 0xE;
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
             } else if (rep & 0x3000C) {
                 int d = 1;
                 int cur = s->sel[3];
@@ -547,7 +547,7 @@ void fn_800CE854(void)
                     d = -1;
                 }
                 s->sel[3] = (cur + d + 5) % 5;
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         }
         break;
@@ -614,11 +614,11 @@ void fn_800CE854(void)
                         s->state = 4;
                     }
                 }
-                fn_800CA714(0x9001);
+                snd_play(0x9001);
             } else if (trig & 0x100) {
                 s->camera_on = 0;
                 s->state = 0xF;
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
             } else if (rep & 0xC0003) {
                 int d = 1;
                 int n;
@@ -631,7 +631,7 @@ void fn_800CE854(void)
                     n = 2;
                 }
                 s->sel[2] = (s->sel[2] + (n + d)) % n;
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         }
         break;
@@ -690,13 +690,13 @@ void fn_800CE854(void)
         model_set_dir(s->sel[2] + 0x11, 1);
         switch (s->sel[2]) {
         case 0:
-            fn_800CA714(0x900E);
+            snd_play(0x900E);
             break;
         case 1:
-            fn_800CA714(0x900D);
+            snd_play(0x900D);
             break;
         case 2:
-            fn_800CA714(0x900F);
+            snd_play(0x900F);
             break;
         }
         s->state = 0x10;
@@ -742,12 +742,12 @@ void fn_800CE854(void)
         }
         fn_800A7DD8(0);
         fn_8009D764(5, 0);
-        fn_800CA714(0x1036);
+        snd_play(0x1036);
         break;
     case 19:
         if (fn_800A7EB8() != 0) {
             fn_8009D764(5, 0);
-            fn_800CA714(0x1036);
+            snd_play(0x1036);
         } else {
             s->sel[1] = 0;
             s->sel[2] = fn_800A7218();
@@ -897,7 +897,7 @@ void fn_800CD904(void)
                     fn_8009E1C4(lvl - 1);
                 }
                 if (t >= 0x2E5) {
-                    fn_800CA714(0x1001);
+                    snd_play(0x1001);
                 }
                 if (t >= 0x2FD) {
                     s->movie_fullscreen = 0;
@@ -908,7 +908,7 @@ void fn_800CD904(void)
                 }
             }
             if (t >= total) {
-                fn_800CA714(0x1001);
+                snd_play(0x1001);
                 fn_800CBD9C();
                 s->movie_fullscreen = 0;
                 s->movie_playing = 0;

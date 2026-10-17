@@ -699,8 +699,8 @@ void fn_800C0F4C(void)
                 }
             }
         }
-        fn_800CA714(0x1009);
-        fn_800CA714(cue);
+        snd_play(0x1009);
+        snd_play(cue);
     }
 }
 
@@ -1088,7 +1088,7 @@ void fn_800BF650(void)
         } else {
             b->unk409 = -0x10;
         }
-        fn_800CA714(0x9004);
+        snd_play(0x9004);
     }
     if (held & 0x1000) {
         held_start = 1;
@@ -1224,7 +1224,7 @@ void fn_800BF650(void)
                 if (fn_800B799C(i, j) != 0) {
                     ms = fn_800AE52C(i, j);
                     dbg = model_get_alpha(ms);
-                    if (fn_800CA814(i * 3 + j + 1) == 0 || dbg < 0x80) {
+                    if (snd_group_loaded(i * 3 + j + 1) == 0 || dbg < 0x80) {
                         return;
                     }
                 }
@@ -1407,23 +1407,23 @@ void fn_800BF650(void)
                 }
             }
         }
-        fn_800CA714(0x1039);
+        snd_play(0x1039);
         b->phase = 0x81;
         return;
     case 0x81:
         if (popups == 0) {
             if (b->unk3F4 != 0) {
-                fn_800CA714(0x8700);
-                fn_800CA714(0x8701);
-                fn_800CA714(0x103A);
+                snd_play(0x8700);
+                snd_play(0x8701);
+                snd_play(0x103A);
             } else if (b->unk415 == 0) {
-                fn_800CA714(0x8704);
-                fn_800CA714(0x8705);
-                fn_800CA714(0x1041);
+                snd_play(0x8704);
+                snd_play(0x8705);
+                snd_play(0x1041);
             } else {
-                fn_800CA714(0x8702);
-                fn_800CA714(0x8703);
-                fn_800CA714(0x103A);
+                snd_play(0x8702);
+                snd_play(0x8703);
+                snd_play(0x103A);
             }
             b->phase = 0x82;
     case 0x82:
@@ -1434,14 +1434,14 @@ void fn_800BF650(void)
             }
             if (fn_800BA5F4(0) != 0) {
                 if (fn_800BA6C4(0) != 0) {
-                    fn_800CA714(0x9007);
+                    snd_play(0x9007);
                 }
                 delay = 1;
             }
             for (i = 0; i < 3; i++) {
                 if (fn_800BA40C(0, i) != 0) {
                     if (fn_800BA594(0, i) != 0) {
-                        fn_800CA714(0x9007);
+                        snd_play(0x9007);
                     }
                     delay = 1;
                 }
@@ -1557,9 +1557,9 @@ void fn_800BC070(s32 side, s32 mon)
                                 b->phase = 9;
                                 break;
                             }
-                            fn_800CA714(0x9002);
+                            snd_play(0x9002);
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         handled = 1;
                         break;
@@ -1582,7 +1582,7 @@ void fn_800BC070(s32 side, s32 mon)
                     if (dx != 0 || dy != 0) {
                         fn_800B9024(0, dx, dy);
                         b->phase = 4;
-                        fn_800CA714(0x9006);
+                        snd_play(0x9006);
                         return;
                     }
                     if ((s8) stick != 0) {
@@ -1627,7 +1627,7 @@ void fn_800BC070(s32 side, s32 mon)
             tside = side ^ t;
             if (pressed & 0x200) {
                 b->phase = b->unk404[1];
-                fn_800CA714(0x9001);
+                snd_play(0x9001);
                 return;
             }
             if (fn_8009E1E8() == 0 && (rep & 3)) {
@@ -1637,7 +1637,7 @@ void fn_800BC070(s32 side, s32 mon)
                 }
                 fn_800B9024(t + 1, v, 0);
                 b->phase = t + 0x13;
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
                 return;
             }
             if (pressed & 0x100) {
@@ -1653,12 +1653,12 @@ void fn_800BC070(s32 side, s32 mon)
             select_target:
                 bit = (1 << v) << (tside * 8);
                 if (!(b->unk3F4 & bit)) {
-                    fn_800CA714(0x900A);
+                    snd_play(0x900A);
                     return;
                 }
                 b->unk3D8 = bit;
                 b->phase = b->unk404[0];
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
                 return;
             }
             break;
@@ -2241,15 +2241,15 @@ void fn_800BC070(s32 side, s32 mon)
                         case 0x100:
                             b->skill_slot = i;
                             b->phase = 0xF;
-                            fn_800CA714(0x9002);
+                            snd_play(0x9002);
                             break;
                         case 0x200:
                             b->phase = 5;
-                            fn_800CA714(0x9001);
+                            snd_play(0x9001);
                             break;
                         }
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                     handled = 1;
                     break;
@@ -2272,7 +2272,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (dx != 0 || dy != 0) {
                     fn_800B9024(0, dx, dy);
                     b->phase = 0xD;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     return;
                 }
                 if ((s8) stick != 0) {
@@ -2720,7 +2720,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x69:
-            if (fn_800CA814(b->unk3FC + (side * 3 + 1)) != 0 && dvd_any_pending() == 0) {
+            if (snd_group_loaded(b->unk3FC + (side * 3 + 1)) != 0 && dvd_any_pending() == 0) {
                 fn_800A8974(b->unk3F0, 0);
                 fn_800C10B4();
                 fn_800B9698(0, 0, 0);
@@ -2791,7 +2791,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x6E:
-            if (fn_800CA814(side * 3 + 1) != 0 && dvd_any_pending() == 0) {
+            if (snd_group_loaded(side * 3 + 1) != 0 && dvd_any_pending() == 0) {
                 fn_800C159C(b->arena, b->unk3F8);
                 b->phase = 0x6F;
                 return;
@@ -2839,20 +2839,20 @@ void fn_800BC070(s32 side, s32 mon)
                             case 0x100:
                                 b->phase = 0x7E;
                                 b->unk410 = 0;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x800:
                                 b->unk3F4 = (b->unk3F4 + 1) % 2;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x200:
                                 b->phase = 5;
                                 b->fl.hud4 = 1;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         handled = 1;
                         break;
@@ -2867,7 +2867,7 @@ void fn_800BC070(s32 side, s32 mon)
                         }
                         t = cur + v;
                         b->unk3F8 = (t + 3) % 3;
-                        fn_800CA714(0x9006);
+                        snd_play(0x9006);
                         return;
                     }
                     if (rep & 0x60) {
@@ -2878,7 +2878,7 @@ void fn_800BC070(s32 side, s32 mon)
                         }
                         t = cur + v;
                         b->unk3FC = (t + 3) % 3;
-                        fn_800CA714(0x9004);
+                        snd_play(0x9004);
                         return;
                     }
                 }
@@ -2895,11 +2895,11 @@ void fn_800BC070(s32 side, s32 mon)
                             switch (e->unk0) {
                             case 0x200:
                                 b->phase = 0x7D;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         handled = 1;
                         break;
@@ -2914,7 +2914,7 @@ void fn_800BC070(s32 side, s32 mon)
                         }
                         t = cur + v;
                         b->unk3FD = (t + 3) % 3;
-                        fn_800CA714(0x9006);
+                        snd_play(0x9006);
                         return;
                     }
                     if (rep & 0x60) {
@@ -2925,7 +2925,7 @@ void fn_800BC070(s32 side, s32 mon)
                         }
                         t = cur + v;
                         b->unk3FC = (t + 3) % 3;
-                        fn_800CA714(0x9004);
+                        snd_play(0x9004);
                         return;
                     }
                 }
@@ -3997,8 +3997,8 @@ s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
         return 0;
     }
     id = as->id;
-    if (fn_800CAB1C(group, MON_ART(id) + 1, force) != 0 && (force != 0 || asset_load_mode.mode == 0)) {
-        fn_800CA944(0, MON_ART(id), force);
+    if (snd_set_group_bank(group, MON_ART(id) + 1, force) != 0 && (force != 0 || asset_load_mode.mode == 0)) {
+        snd_load_cues(0, MON_ART(id), force);
     }
     return 1;
 }
@@ -4018,10 +4018,10 @@ s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
     if (am->slot == NULL) {
         return 0;
     }
-    if (fn_800CA814(group) == 0) {
+    if (snd_group_loaded(group) == 0) {
         return 0;
     }
-    cue = fn_800CA88C(0, MON_ART(am->slot->id));
+    cue = snd_get_cues(0, MON_ART(am->slot->id));
     if (cue == NULL) {
         return 0;
     }
@@ -4042,7 +4042,7 @@ s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
                 }
                 break;
             }
-            fn_800CA7BC(group, cue->sound);
+            snd_play_in_group(group, cue->sound);
         }
     }
     return 1;
@@ -4058,10 +4058,10 @@ s32 fn_800B99B0(s32 side, s32 mon, s32 skill)
     s32 i;
 
     anim = fn_800A8750(b->unk3F0);
-    if (fn_800CA814(0) == 0) {
+    if (snd_group_loaded(0) == 0) {
         return 0;
     }
-    cue = fn_800CA88C(1, st->skill[skill].id);
+    cue = snd_get_cues(1, st->skill[skill].id);
     if (cue == NULL) {
         return 0;
     }
@@ -4070,7 +4070,7 @@ s32 fn_800B99B0(s32 side, s32 mon, s32 skill)
             break;
         }
         if (cue->anim == anim) {
-            fn_800CA7BC(0, cue->sound);
+            snd_play_in_group(0, cue->sound);
         }
     }
     return 1;
@@ -8045,7 +8045,7 @@ s32 fn_800AEDA0(void)
     }
     if (b->intro_frame < 0x32) {
         if (b->intro_frame == 0) {
-            fn_800CA714(0x9009);
+            snd_play(0x9009);
         }
         b->intro_frame++;
         return 1;

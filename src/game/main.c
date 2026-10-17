@@ -94,7 +94,7 @@ void main(void) {
             /* Disc error screen: no game logic, the scene is not drawn. */
             fn_8009E150();
             if (disc < 0 || disc == 1) {
-                fn_800CA3C4();
+                snd_resume();
                 disc_error = 0;
                 goto again;
             }
@@ -111,7 +111,7 @@ void main(void) {
             /* Pause screen: START unpauses. */
             fn_8009E150();
             if (disc >= 0 && disc != 1) {
-                fn_800CA43C();
+                snd_pause();
                 fn_8009D854(1);
                 disc_error = 1;
                 goto again;
@@ -131,7 +131,7 @@ void main(void) {
         } else {
             /* Normal frame: one logic tick, then the 3D passes, then the HUD pass. */
             if (disc >= 0 && disc != 1) {
-                fn_800CA43C();
+                snd_pause();
                 fn_8009D854(1);
                 disc_error = 1;
             } else if (cam_select(0)) {

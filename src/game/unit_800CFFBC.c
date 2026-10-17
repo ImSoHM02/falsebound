@@ -346,8 +346,8 @@ u8* fn_800D2FA0(u8* pc, int* wait)
     case 7:
     case 8:
         fn_800A90AC(kind - 7, sub, 0, 0);
-        if (kind - 7 == 0 && fn_800CAB1C(id + 1, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
-            fn_800CA944(0, sub, 0);
+        if (kind - 7 == 0 && snd_set_group_bank(id + 1, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
+            snd_load_cues(0, sub, 0);
         }
         break;
     case 9: {
@@ -488,7 +488,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         if (game_pad_query(0, 1, 0x100) != 0) {
             g->sel = 0xFF;
             *wait = 1;
-            fn_800CA714(0x9003);
+            snd_play(0x9003);
         } else {
             g->sel = arg;
             *wait = 2;
@@ -529,7 +529,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
 
             fn_800D00D8(g->sel, 0xFFFF, w->kind, w->face, w->wide);
             g->sel = 0xFF;
-            fn_800CA714(0x9003);
+            snd_play(0x9003);
         }
         break;
     }
@@ -829,7 +829,7 @@ u8* fn_800D2218(u8* pc, int* wait)
 u8* fn_800D21D0(u8* pc, int* wait)
 {
     *wait = 0;
-    fn_800CA714(EVT_U16(pc, 0));
+    snd_play(EVT_U16(pc, 0));
     return pc + 2;
 }
 
@@ -845,7 +845,7 @@ u8* fn_800D215C(u8* pc, int* wait)
     if (mode != 0) {
         flags = 0x1000;
     }
-    fn_800CA6C4(id, t, vol, flags);
+    snd_fade(id, t, vol, flags);
     return pc + 6;
 }
 
@@ -1012,10 +1012,10 @@ int fn_800D1BE4(int i)
         SndCue* cue;
         int n;
 
-        if (fn_800CA814(group) == 0) {
+        if (snd_group_loaded(group) == 0) {
             return 0;
         }
-        cue = fn_800CA88C(0, m->id);
+        cue = snd_get_cues(0, m->id);
         if (cue == NULL) {
             return 0;
         }
@@ -1024,7 +1024,7 @@ int fn_800D1BE4(int i)
                 break;
             }
             if (cue->anim == anim) {
-                fn_800CA7BC(group, cue->sound);
+                snd_play_in_group(group, cue->sound);
             }
         }
         return 1;
