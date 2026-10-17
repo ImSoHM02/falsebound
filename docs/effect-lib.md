@@ -3635,3 +3635,64 @@ header (both keep their bodies local in `src/effect/<m>.c`, like b085, b152, b02
 ### Tools (`build/run41/` of this worktree)
 `dr.py MOD FN...` (m2c draft bodies without the declaration lines), the body sources `b017_a.c`, `b179_a.c` (`//@@` blocks for
 `run39/wire.py`), `s/` (target asm of every function from `run39/sa.py`), `start_report.json`.
+
+
+## Findings of the forty-second C run (2026-10-18, z020 and z042)
+
+Completed **z020 and z042** in C (231 of 233 modules have C for every function; z132 and z171 belong to run 43). `233 files OK`,
+`main.dol: OK`; fuzzy against the start build: 25 functions rose (`fn_15_3370` to 100%; the retargets got new names), 0 dropped; exact
+effect functions 4,308 -> 4,311; `equiv_check` total WARN 117 (unchanged; the one module WARN left in these two modules is the old
+`fx_sphere32_place_r2` of z020, not touched); `fcheck2.py` 0 H hits on every new or retargeted body of both modules; `stconst.py` shows
+only stack offsets, base-register differences (`lis`/`addi` constants such as 0x8000) and leftover argument registers;
+`data_check.py --modules` no `DIFF` in either (pool colours right); `divscan.py`: the 17 `divw` of the originals (z020 `fn_10_602C`, z042
+`fn_15_1AE4`) are `FX_DIV` sites in ours; `pcchk.py` clean for both.
+
+### z020 (Dark Magician; `FxZ020Work` 0x4264 at +0x30C, `FxZ020Scratch` 0x3F8C)
+* Controller FxSlfCtl. Four retargets/copies into the library: `scr80/fx_scr80_orbit_draw_z020.inc`, `ch125/fx_ch125_rays_draw_z020.inc`
+  (retarget.py with `--at=tex:0x48`; the scratch offsets of the sphere had to be fixed by hand, 0x1B44/0x1B50: `gate.py` caught it as
+  constant WARNs), `scr80/fx_scr80_swarm_place_z020a.inc` (exact; a second point per spark), `orb/fx_model8_draw_z020.inc` (exact; one
+  texture call, the nearest depth kept in `k14c`). Every other body is local in `src/effect/z020.c` under its dtk name (types at the top
+  of the file, no new header): the start `fn_10_10F8` (needs only the work area; the effect function calls it before the controller
+  start), the controller start `fn_10_48` (in place of `fx_collect_targets`), the picture `fn_10_1D5C` (the `fx_hrp_portrait_draw`
+  pattern with function-scope static cameras), the update `fn_10_2058` (two beams; the beam matrix written out as in `fx_z110_update`),
+  the shell `fn_10_30CC`/`fn_10_3374` (`fx_mb_place_r2`/`fx_mb_draw_z267` shapes, origin in the scratch, projected with the beam matrix
+  at +0x4FC), the orbiting streams `fn_10_3F38` (`fx_orbit64_place_r1` per beam, 32 x 9), the rings `fn_10_47FC` (`fx_scrband2_draw`,
+  per-beam colours interleaved by component: `u8 ring_ca[4][2]`), the hand sparks `fn_10_4C38`/`fn_10_4F08`, the picture and flash
+  `fn_10_55F4` (screen plane z = -`fn_80093470(-1)`, corners kept in the work area), the target sparks' draw `fn_10_602C`.
+* The work area's first stream set (+0x2E4..+0x4F8, 2 x 32) is only filled by the start; nothing reads it.
+* `fn_8009788C`'s result is stored into the picture's texture slot in the original (then overwritten); under `TARGET_PC` it is only
+  tested, because that slot is a 32-bit texture handle on PC. The picture's camera values are set before the loop under `TARGET_PC`
+  (the original leaves them undefined for a model id outside the three cases).
+* `retarget.py` failed on `fx_mb_draw_z267`, `fx_mb_place_r2`, `fx_orbit64_place_r1` and `fx_scr9_draw_z267` ("overlap"): those were
+  written by hand from the sibling and the m2c diff (`dd.py`), as in runs 26-41.
+
+### z042 (Aqua Madoor; `FxZ042Work` 0x314 at +0x30C, `FxZ042Scratch` 0x7B88)
+* One retarget (`vz/fx_vz069_water_draw_z042.inc`); all other bodies local in `src/effect/z042.c`. The update's frame (0x7BB0) is set
+  up with a frame pointer (`mr r31, r1` and a second zero-size `stwu`); the scratch starts at r1 + 0x10.
+* `fn_15_3370` (the wall) is exact: `fx_scr9_draw_z267` with both quads using the same texture points, blend 0/1 swapped and the alpha
+  from the work area.
+* `fn_15_3C54` (`fx_vz069_water_place` for z042): `(i * 0x10000 + i * 0x8000) / 16` and `(j * 0x8000) / 16` keep the target's `srawi 4`;
+  a running counter divided by 16 was strength-reduced by MWCC (WARN: constants 0x800/0x1800 extra, 0xFFFF8000 missing).
+* `fn_15_2A48`/`fn_15_38F8`: the target keeps `r + 7`, `k + 7` and the angle `(i + 7) * 0x4850` as their own counters (constant 14 and
+  `mulli 0x4850` WARNs otherwise), and computes the second sprite's sine pair in each branch.
+
+### Stand-ins needed before linking (`data_check.py --modules`)
+* z020: ORIG-ONLY `.rodata` 0x194..0x1A0: 1.8f, 2816.0f, 768.0f (a stripped body's literals).
+* z042: ORIG-ONLY `.rodata` 0xC4 (320.0f) and 0xD0 (-240.0f) (a stripped screen-plane body).
+* Both modules also need the `.init` pragma treatment and their module inits' position checked (section 1 of the digest).
+
+### Leads for polishing
+* z020: `fn_10_602C` (75.6%: the tick product after `fn_800A1998`, one more saved FPR: the second size in its own variable),
+  `fx_rings2_pair_place` (81.5%, untouched library copy), `fx_sphere32_place_r2` (84.2%, old WARN), `fn_10_30CC` (85.5%, `* 0.0625f`
+  products, ring loop counters), `fn_10_48` (87.1%), `fn_10_4F08`/`fn_10_55F4`/`fn_10_47FC`/`fn_10_3374`/`fx_scr80_orbit_draw_z020`
+  (88-89%: stack layout; the orbit draw's frame is 0x10 bigger in the target: an extra Vec copy before `fx_strip_quad`, also in
+  `fx_ch125_rays_draw_z020`), `fn_10_1D5C` (91.3%), `fn_10_10F8` (92.9%), `_unresolved` (94.0%).
+* z042: `fn_15_2258` (register shifts only after the scroll products were moved up; masked 44 words), `fn_15_1AE4` (79.4%),
+  `fn_15_3C54` (88.5%), `fn_15_2A48` (92.5%), `fn_15_1434`/`fn_15_E74` (93-94%).
+
+### Tools (`build/run42/` of this worktree)
+`assemble.py MOD HEAD BODY...` (builds the module source from `//@@ NAME` blocks: bodies replace their `@text` markers, `_unresolved`
+goes to the end of the file, HEAD after the `fxlib.h` include), `rt.py` (retarget, restore the foreign modules `--sync` rewrote, rebuild,
+audit gate), `drys.py` + `pairs1.txt` (`retarget.py --dry` triage of a list), `drafts.py`/`dr.py`/`dd.py`/`sa.py`/`fsc.py` (copies with
+run42 paths), the body sources `z020_head.c`, `z020_b1.c`..`z020_b5.c`, `z042_head.c`, `z042_b1.c`..`z042_b3.c`, `pairs_20261018.tsv`
+(sibling scan of the four modules), `report_start.json`.
