@@ -288,6 +288,9 @@ Each is a property of the shared body, so it shows in every module that includes
 - **`fx_bgd_cracks_step`** (z008, run 35; `H store widths: target 2x stw, ours 0x stw`): the same class as `fx_b159_bridges_step`: the original
   holds `&qb` (r1+0x1C0) in r24 and writes the prim header through `0(r24)`; MWCC folds every pointer form back to r1 (ten shapes tried,
   listed in run 35's section). Same stores, same values. Accepted by the orchestrator (WARN total 115 -> 116).
+- **b022 `fn_72_13B0`** (the update, run 39; `field offset missing 0x4010, 0x4028`): the original resets the scratch's disc radii with dead
+  stores in a loop unrolled by two through a scratch-pointer register; MWCC unrolls every form fully into stack-relative stores (about eight
+  shapes tried). Equivalent. Accepted by the orchestrator (WARN total 116 -> 117).
 - Retargeted bodies (`*_rN`, `*_nN`, `*_pN` from `retarget.py` / `patch_init.py`) carry the WARN of the body they come from; any other WARN of a
   retargeted body is a real difference (a small number mapped two ways, a structural difference): fix or
   `unregister.py` it. Checked on 2026-10-09: none left except the benign ones above.
