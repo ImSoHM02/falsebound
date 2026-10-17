@@ -24,7 +24,7 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
     f32 s;
 
     cam_copy_view_mtx(view);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3F);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x3F);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;

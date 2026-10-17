@@ -33,7 +33,7 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     f32 s;
 
     cam_copy_view_mtx(view);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0xB);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0xB);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;

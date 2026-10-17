@@ -70,14 +70,14 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->flags & 1) {
-            prim_set_tex(&q.hdr, (GameTexBuf*)fn_8008FC84(4, 0, 1), 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, (GameTexBuf*)asset_get_image(4, 0, 1), 0, 0, 0, 1, 1);
             q.v[0].uv = uv0;
             q.v[1].uv = uv1;
             q.v[2].uv = uv2;
             q.v[3].uv = uv3;
             prim_set_blend_mode(&q.hdr, 0);
         } else {
-            prim_set_tex(&q.hdr, (GameTexBuf*)fn_8008FC84(4, 0, 2), 0, 2, 2, 1, 1);
+            prim_set_tex(&q.hdr, (GameTexBuf*)asset_get_image(4, 0, 2), 0, 2, 2, 1, 1);
             q.v[0].uv = ub0;
             q.v[1].uv = ub1;
             q.v[2].uv = ub2;

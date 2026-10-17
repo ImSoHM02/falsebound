@@ -97,11 +97,11 @@ s32 _unresolved(B120Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0);
-        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-        w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x34);
-        w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 7);
+        w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0);
+        w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+        w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x34);
+        w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 7);
         fn_800ACEB0(w->target, 0, 9);
         fn_800ACEB0(w->target, 1, 0xA);
         fn_800ACEB0(w->target, 2, 5);

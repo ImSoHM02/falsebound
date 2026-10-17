@@ -47,7 +47,7 @@ void fn_800CFD84(int arg)
     int j;
 
     if (arg >= 0) {
-        fn_80090918(s, 0, sizeof(TitleState));
+        game_memset(s, 0, sizeof(TitleState));
         s->unk14 = 0;
         if (arg % 2 != 0) {
             s->state = 0;
@@ -77,7 +77,7 @@ void fn_800CFD84(int arg)
         for (i = 0; i < 40; i++) {
             model_empty(i, 0x270F);
         }
-        fn_8009005C(0, 5, 0);
+        asset_load(0, 5, 0);
         for (i = 0; i < 3; i++) {
             model_load(i + 0x11, title_models[i]);
         }
@@ -147,7 +147,7 @@ void fn_800CFBC0(void)
         fn_800CC794();
         lbl_801D1084 = 0;
     }
-    fn_8008FD14(0, 5);
+    asset_release(0, 5);
     for (i = 0; i < 3; i++) {
         model_empty(i + 0x11, 0x270F);
     }
@@ -1209,7 +1209,7 @@ int fn_800CD5C8(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
 
 int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1, f32 sy1)
 {
-    TplDescriptor* tex = fn_8008FC84(0, 5, index);
+    TplDescriptor* tex = asset_get_image(0, 5, index);
     TplImage* img;
     DrawQuad q;
     GameBlend b;
@@ -1271,8 +1271,8 @@ int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 
 void fn_800CCF1C(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1,
                  f32 sy1, f32 ox, f32 oy)
 {
-    TplDescriptor* tex = fn_8008FC84(0, 5, base);
-    TplDescriptor* tex2 = fn_8008FC84(0, 5, top);
+    TplDescriptor* tex = asset_get_image(0, 5, base);
+    TplDescriptor* tex2 = asset_get_image(0, 5, top);
     TplImage* img;
     DrawQuadLayered q;
     GameBlend b;

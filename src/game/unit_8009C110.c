@@ -130,7 +130,7 @@ void fn_8009E4CC(void);
 void fn_8009EEB4(void);
 
 /* Functions of units that are not matched yet; move to their headers later. */
-void fn_80090918(void* ptr, u8 value, u32 size);
+void game_memset(void* ptr, u8 value, u32 size);
 void fn_800A8D9C(s32 a, s32 b);
 void fn_800A89F4(s32 a, s32 b);
 void fn_800A93E0(s32 a, s32 b);
@@ -196,7 +196,7 @@ void fn_8009EEB4(void)
     GameSysState* s = &g_sys;
     int i;
 
-    fn_80090918(s, 0, sizeof(GameSysState));
+    game_memset(s, 0, sizeof(GameSysState));
     g_sys.min_retraces = 2;
     g_sys.frame_retraces = 2;
     for (i = 0; i < 16; i++) {
@@ -1219,10 +1219,10 @@ void fn_8009D048(int scene)
         break;
     case 6:
         for (i = 0; i < 10; i++) {
-            fn_8009005C(6, i, i);
+            asset_load(6, i, i);
         }
         for (i = 0; i < 8; i++) {
-            fn_8009005C(6, i + 10, i);
+            asset_load(6, i + 10, i);
         }
         for (side = 0; side < 2; side++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
@@ -1230,11 +1230,11 @@ void fn_8009D048(int scene)
                 Formation* f = fn_800A6A88((s32)side, a->id & 0xF);
 
                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
-                    fn_8009005C(5, f->marshal, f->marshal);
+                    asset_load(5, f->marshal, f->marshal);
                 }
                 for (k = 0; k < ARMY_MONSTERS; k++) {
                     if (MON_IS_ROSTER(a->monster[k].id)) {
-                        fn_8009005C(1, a->monster[k].id, fn_800A5580(a->monster[k].id));
+                        asset_load(1, a->monster[k].id, fn_800A5580(a->monster[k].id));
                     }
                 }
             }
@@ -1261,11 +1261,11 @@ void fn_8009CFD0(int scene)
     case 5:
         break;
     case 6:
-        fn_8008FD14(1, 0xFF);
-        fn_8008FD14(5, 0xFF);
-        fn_8008FD14(2, 0xFF);
-        fn_8008FD14(6, 0xFF);
-        fn_8008FD14(3, 0xFF);
+        asset_release(1, 0xFF);
+        asset_release(5, 0xFF);
+        asset_release(2, 0xFF);
+        asset_release(6, 0xFF);
+        asset_release(3, 0xFF);
         break;
     case 8:
         break;
@@ -1318,7 +1318,7 @@ void fn_8009CB8C(int arg)
             flag_b = 1;
         }
         if (p->joint_mask[0] != 0) {
-            fn_80090918(mask, 0, 0x20); /* x64-safe: pointer-free */
+            game_memset(mask, 0, 0x20); /* x64-safe: pointer-free */
             for (b = 0; b < 32; b++) {
                 if (p->joint_mask[0] & (1 << b)) {
                     mask[b / 8] |= 1 << (b % 8);
@@ -1327,7 +1327,7 @@ void fn_8009CB8C(int arg)
             model_set_pobj_mask(slot, mask);
         }
         if (model_id != model_get_id(slot)) {
-            if (lbl_8018AD90.mode != 0) {
+            if (asset_load_mode.mode != 0) {
                 reload = 1;
             } else {
                 model_load(slot, model_id);

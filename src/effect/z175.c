@@ -136,10 +136,10 @@ s32 _unresolved(Z175Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 7);
-        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 2);
-        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
-        w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x38);
+        w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 7);
+        w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 2);
+        w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
+        w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x38);
         fn_800ACEB0(w->target, 0, 0x4A);
         fn_800ACEB0(w->target, 1, 0x4D);
         fn_800ACEB0(w->target, 2, 0x4F);

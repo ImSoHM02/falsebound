@@ -104,10 +104,10 @@ s32 _unresolved(void* arg, s32 cmd)
             *np = rand() >> 4;
             np++;
         }
-        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2F);
-        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-        w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x36);
+        w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2F);
+        w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+        w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x36);
         fn_80095844(w->slot, 0, 0x6A);
         fn_80095844(w->slot, 1, 0x53);
         fn_80095844(w->slot, 2, 0x54);

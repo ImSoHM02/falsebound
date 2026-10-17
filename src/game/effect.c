@@ -356,23 +356,23 @@ void fn_800C1BC0(s32 flags)
     s32 mon;
 
     scene = fn_8009C110(-1);
-    fn_8009005C(4, 0, 0);
+    asset_load(4, 0, 0);
     if (scene == 8) {
-        fn_8009005C(0, 6, 0);
+        asset_load(0, 6, 0);
         fn_800C23A4();
     }
     if (flags & 4) {
         for (side = 0; side < 2; side++) {
             f = fn_800A6A88(side, fn_800A67E8(side, fn_800AE6DC(side))->id & 0xF);
             if (f != NULL && f->marshal < 0x39) {
-                fn_8009005C(5, f->marshal, f->marshal);
+                asset_load(5, f->marshal, f->marshal);
             }
         }
         for (side = 0, bs = b->side; side < 2; side++, bs++) {
             bm = bs->monster;
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-                    fn_8009005C(1, bm->slot->id, fn_800A5580(bm->slot->id));
+                    asset_load(1, bm->slot->id, fn_800A5580(bm->slot->id));
                 }
             }
         }
@@ -484,7 +484,7 @@ void fn_800C159C(s32 arena_id, s32 story)
             fn_80096D74(slot, 0);
         }
         if (p->joint_mask[story] != 0) {
-            fn_80090918(mask, 0, 0x20); /* x64-safe: pointer-free */
+            game_memset(mask, 0, 0x20); /* x64-safe: pointer-free */
             for (k = 0; k < 32; k++) {
                 if (p->joint_mask[story] & (1 << k)) {
                     mask[k / 8] |= 1 << (k % 8);
@@ -495,7 +495,7 @@ void fn_800C159C(s32 arena_id, s32 story)
             model_set_pobj_mask(slot, NULL);
         }
         if (id != model_get_id(slot)) {
-            if (lbl_8018AD90.mode != 0) {
+            if (asset_load_mode.mode != 0) {
                 pending = 1;
             } else {
                 model_load(slot, id);
@@ -821,7 +821,7 @@ void fn_800C0B8C(s32 mask)
 void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
-        fn_80090918(m, 0, sizeof(BattleMonster));
+        game_memset(m, 0, sizeof(BattleMonster));
         if (from != NULL && from->id < MONSTER_NONE) {
             m->slot = from;
             m->hp_shown = from->stats.hp;
@@ -1003,9 +1003,9 @@ void fn_800C0590(void)
     BattleState* b = &lbl_801BF7E0;
     s32 scene = fn_8009C110(-1);
 
-    fn_8008FD14(4, 0);
+    asset_release(4, 0);
     if (scene == 8) {
-        fn_8008FD14(0, 6);
+        asset_release(0, 6);
     }
     fn_8009E1C4(b->unk41B);
     fn_8009D894(b->fl.hud6);
@@ -3997,7 +3997,7 @@ s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
         return 0;
     }
     id = as->id;
-    if (fn_800CAB1C(group, MON_ART(id) + 1, force) != 0 && (force != 0 || lbl_8018AD90.mode == 0)) {
+    if (fn_800CAB1C(group, MON_ART(id) + 1, force) != 0 && (force != 0 || asset_load_mode.mode == 0)) {
         fn_800CA944(0, MON_ART(id), force);
     }
     return 1;
@@ -7053,7 +7053,7 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
     TplImage* img;
     HudQuad2Prim prim;
 
-    desc = fn_8008FC84(0, 0, 8);
+    desc = asset_get_image(0, 0, 8);
     if (frame < 0 || frame >= 3) {
         return 0;
     }
@@ -7596,7 +7596,7 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
     f32 x0;
     f32 y0;
 
-    desc = fn_8008FC84(kind, sub, index);
+    desc = asset_get_image(kind, sub, index);
     if (desc == NULL) {
         return 0;
     }
@@ -7682,7 +7682,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     f32 ix1;
     f32 iy1;
 
-    desc = fn_8008FC84(kind, sub, index);
+    desc = asset_get_image(kind, sub, index);
     c.a = alpha;
     if (desc == NULL) {
         return 0;
@@ -7801,7 +7801,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
         } else {
             tmp.monster[i].def = NULL;
             tmp.monster[i].roster = NULL;
-            fn_80090918(&tmp.monster[i].stats, 0, sizeof(MonsterStats));
+            game_memset(&tmp.monster[i].stats, 0, sizeof(MonsterStats));
             tmp.monster[i].id = MONSTER_NONE;
         }
     }
@@ -8021,12 +8021,12 @@ s32 fn_800AEE20(s32 load)
         for (i = 0; i < BATTLE_SIDES; i++) {
             f = fn_800A6A88(i, fn_800A67E8(i, fn_800AE6DC(i))->id & 0xF);
             if (f != NULL && f->marshal < MARSHAL_COUNT) {
-                fn_8009005C(5, f->marshal, f->marshal);
+                asset_load(5, f->marshal, f->marshal);
             }
             for (j = 0; j < BATTLE_MONSTERS; j++) {
                 k = j + 1;
                 if (f->monster[k - 1] < MONSTER_NONE) {
-                    fn_8009005C(1, f->monster[k - 1], fn_800A5580(f->monster[k - 1]));
+                    asset_load(1, f->monster[k - 1], fn_800A5580(f->monster[k - 1]));
                 }
             }
         }

@@ -9,7 +9,7 @@
 #include <stdlib.h>
 
 /* From game/asset_path.c and the scene state (unit_8009C110); move to their headers when those units are matched. */
-void fn_80090918(void* ptr, u8 value, u32 size); /* memset */
+void game_memset(void* ptr, u8 value, u32 size); /* memset */
 int fn_8009E1F8(int var, int value);             /* GameSysState.debug_var[var] = value */
 int fn_8009E22C(int var);                        /* GameSysState.debug_var[var] */
 /* From game/unit_800A9AB8.c / effect.c, sound_if.c and the sound driver. */
@@ -303,7 +303,7 @@ int fn_800A5958(int with_exp, const MarshalDef* def, const MarshalRec* rec, Mars
 {
     if (def == NULL || rec == NULL || out == NULL) {
         if (out != NULL) {
-            fn_80090918(out, 0, sizeof(MarshalStats));
+            game_memset(out, 0, sizeof(MarshalStats));
         }
         return 0;
     }
@@ -416,7 +416,7 @@ int fn_800A5CFC(int init, int side, const MarshalDef* mdef, const MarshalRec* mr
     terrain = fn_800A714C();
     if (def == NULL || roster == NULL || out == NULL) {
         if (out != NULL) {
-            fn_80090918(out, 0, sizeof(MonsterStats));
+            game_memset(out, 0, sizeof(MonsterStats));
         }
         return 0;
     }
@@ -731,12 +731,12 @@ int fn_800A6848(ArmySlot* slot, int side, int formation, int init)
         slot->id = (side << 4) | 10;
         slot->marshal_def = NULL;
         slot->marshal_rec = NULL;
-        fn_80090918(&slot->marshal, 0, sizeof(MarshalStats));
+        game_memset(&slot->marshal, 0, sizeof(MarshalStats));
         m = slot->monster;
         for (i = 0; i < ARMY_MONSTERS; i++, m++) {
             m->def = NULL;
             m->roster = NULL;
-            fn_80090918(&m->stats, 0, sizeof(MonsterStats));
+            game_memset(&m->stats, 0, sizeof(MonsterStats));
             m->id = MONSTER_NONE;
         }
     } else {
@@ -752,7 +752,7 @@ int fn_800A6848(ArmySlot* slot, int side, int formation, int init)
             if (MON_NOT_ROSTER(id)) {
                 m->def = NULL;
                 m->roster = NULL;
-                fn_80090918(&m->stats, 0, sizeof(MonsterStats));
+                game_memset(&m->stats, 0, sizeof(MonsterStats));
             } else {
                 m->def = fn_800A58D4(m->id);
                 m->roster = fn_800A6C94(side, m->id);
@@ -1663,9 +1663,9 @@ void fn_800A8428(void)
     const UnitSetup* um;
 
     /* x64-safe: pointer-free; the range runs from skill_cards (0x50) up to player (0x260) */
-    fn_80090918(g->skill_cards, 0, GAME_OFFSETOF(GameData, player) - GAME_OFFSETOF(GameData, skill_cards));
-    fn_80090918(&g->player, 0, sizeof(PlayerData));
-    fn_80090918(&g->opponent, 0, sizeof(OpponentData));
+    game_memset(g->skill_cards, 0, GAME_OFFSETOF(GameData, player) - GAME_OFFSETOF(GameData, skill_cards));
+    game_memset(&g->player, 0, sizeof(PlayerData));
+    game_memset(&g->opponent, 0, sizeof(OpponentData));
     fn_800A702C(1000);
     fn_800A6D98(0);
     fn_800A6D08(0);

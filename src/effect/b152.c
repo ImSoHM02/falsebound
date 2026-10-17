@@ -198,9 +198,9 @@ static s32 fn_148_844(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     u8 cg;
     u8 cb;
 
-    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2A);
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 2);
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2A);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 2);
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {

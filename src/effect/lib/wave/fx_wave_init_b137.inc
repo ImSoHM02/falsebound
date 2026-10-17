@@ -9,9 +9,9 @@ static s32 fx_wave_init_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
     s32 e;
     s32 sel;
 
-    w->tex_a = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex_c = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
+    w->tex_a = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex_c = (GameTexBuf*)asset_get_image(4, 0, 0x24);
     if (w->tex_a != NULL && w->tex != NULL && w->tex_c != NULL) {
         ret = 0;
     } else {

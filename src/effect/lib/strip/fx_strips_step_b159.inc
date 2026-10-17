@@ -24,7 +24,7 @@ static s32 fx_strips_step_b159(FxStripB* strip, GfxOT* ot, s32 count)
     GameTexBuf* tex;
 
     cam_copy_view_mtx(view);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             strip++;

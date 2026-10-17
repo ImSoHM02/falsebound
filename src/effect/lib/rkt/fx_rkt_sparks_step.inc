@@ -26,7 +26,7 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
 
     cursor = fn_800A0A24();
     gfx_queue_line_width(s->width, 5, NULL, 0);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {

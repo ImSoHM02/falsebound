@@ -35,7 +35,7 @@ static s32 fx_ten_init(void* unused0, s32 unused1, FxTenWork* w)
     s32 n;
     s32 ret;
 
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x17);
     w->w3c = 0;
     w->w38 = 0;
     w->k68 = 80.0f;

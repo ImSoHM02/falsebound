@@ -61,10 +61,10 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (e->flags & 1) {
-            tex = (GameTexBuf*)fn_8008FC84(4, 0, 0);
+            tex = (GameTexBuf*)asset_get_image(4, 0, 0);
             prim_set_blend_mode(&q.hdr, 1);
         } else {
-            tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
+            tex = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
             prim_set_blend_mode(&q.hdr, 0);
         }
         prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);

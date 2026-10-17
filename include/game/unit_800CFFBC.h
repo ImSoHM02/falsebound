@@ -64,7 +64,7 @@ typedef struct EvtWindow {
     /* 0x13 */ u8 wide : 1;        /* 608 pixel wide frame instead of 128 */
     u8 closing : 1;                /* the window slides up (y -= 2 per frame) and is freed above y = -0x22 */
     u8 wrap : 1;                   /* word-wrap the text (fn_800D0B58) instead of one line */
-    u8 kind : 5;                   /* portrait image group (fn_8008FC84 kind); 1 = the dark frame with a pointer */
+    u8 kind : 5;                   /* portrait image group (asset_get_image kind); 1 = the dark frame with a pointer */
 } EvtWindow;                       /* size 0x14 */
 
 /* A full-screen picture (320 x 240 centre), 5 bytes. */

@@ -4,8 +4,8 @@
 #include <game/text.h>
 
 /* From other game units (not matched yet); move to their headers later. */
-u16** fn_8008FC84(u8 kind, u8 sub, int index);                 /* asset_path.c: image entry (first word points at a {height, width} header) */
-int fn_80090AA8(u8 kind, u8 sub, u8* name, void* table);       /* asset_path.c: registers an asset table */
+u16** asset_get_image(u8 kind, u8 sub, int index);                 /* asset_path.c: image entry (first word points at a {height, width} header) */
+int asset_register(u8 kind, u8 sub, u8* name, void* table);       /* asset_path.c: registers an asset table */
 f32 cam_hud_depth(int slot);                                      /* camera.c: depth of the slot's camera */
 
 /* Message index and text blob (rodata of a data-only unit, see text.h). */
@@ -54,7 +54,7 @@ u16 fn_80091B60(void)
 
 void fn_80091B2C(void)
 {
-    fn_80090AA8(8, 0, 0, lbl_80148EBC);
+    asset_register(8, 0, 0, lbl_80148EBC);
 }
 
 void fn_80091B00(int arg)
@@ -208,7 +208,7 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
         } else {
             int col = (code % 10) * 24;
             int row = (code / 10 % 10) * 24;
-            u16** image = fn_8008FC84(8, 0, code / 100);
+            u16** image = asset_get_image(8, 0, code / 100);
             f32 tw = (f32) (*image)[1];
             f32 th = (f32) (*image)[0];
 

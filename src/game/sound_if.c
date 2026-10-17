@@ -222,7 +222,7 @@ int fn_800CA944(int kind, int index, int unused)
         }
         break;
     case SND_KIND_ALL:
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             slot = 0;
             size = -1;
         }
@@ -231,7 +231,7 @@ int fn_800CA944(int kind, int index, int unused)
     if (slot < 0 || slot >= SND_SLOT_COUNT) {
         return 0;
     }
-    switch (lbl_8018AD90.mode) {
+    switch (asset_load_mode.mode) {
     case 0:
         snprintf(path, DVD_PATH_MAX, "%s%s%03d.bin", "sd_intr/", lbl_8018CBA0[kind], index);
         break;
@@ -307,7 +307,7 @@ int fn_800CAC84(void)
         s->loaded = 1;
         fn_800CAB1C(0, 0xBC, 0);
         fn_800CAB1C(7, 0, 0);
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             fn_800CA944(SND_KIND_ALL, 0, 0);
         } else {
             for (i = 0; i < SND_SLOT_ITEM_COUNT; i++) {
@@ -336,7 +336,7 @@ void fn_800CAE14(void)
     int i;
     int j;
 
-    fn_80090918(s, 0, SND_STATE_CLEAR_SIZE);
+    game_memset(s, 0, SND_STATE_CLEAR_SIZE);
     for (i = 0; i < SND_SLOT_COUNT; i++) {
         for (j = 0; j < SND_CUES_PER_SLOT; j++) {
             s->cues[i][j].type = 0xF;

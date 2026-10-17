@@ -235,9 +235,9 @@ static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
     int i;
     int j;
 
-    fx->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x16);
-    fx->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
-    fx->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
+    fx->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x16);
+    fx->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x17);
+    fx->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
     if (fx->tex[0] != NULL && fx->tex[1] != NULL && fx->tex[2] != NULL) {
         ret = 0;
     } else {

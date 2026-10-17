@@ -96,12 +96,12 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
         q.hdr.next = NULL;
         if (s->type != 2) {
             if (tint[s->type].blend == 0) {
-                desc = fn_8008FC84(4, 0, 1);
+                desc = asset_get_image(4, 0, 1);
             } else {
-                desc = fn_8008FC84(4, 0, 0);
+                desc = asset_get_image(4, 0, 0);
             }
         } else {
-            desc = fn_8008FC84(4, 0, 0x33);
+            desc = asset_get_image(4, 0, 0x33);
         }
         prim_set_tex(&q.hdr, (GameTexBuf*)desc, 0, 0, 0, 1, 1);
         {

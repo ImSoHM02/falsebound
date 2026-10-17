@@ -37,7 +37,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
     f32 w;
 
     cam_copy_view_mtx(view);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x37);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x37);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             f++;

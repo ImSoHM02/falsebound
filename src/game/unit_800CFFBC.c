@@ -154,7 +154,7 @@ int fn_800D34AC(int index)
         return 0;
     }
     /* up to the trailing padding (0x1D4 on the GameCube); the pointer members make the struct larger on x64 */
-    fn_80090918(g, 0, GAME_OFFSETOF(EvtState, pad1D4));
+    game_memset(g, 0, GAME_OFFSETOF(EvtState, pad1D4));
     g->script = index;
     g->pc = lbl_8017AFE8 + lbl_8017AF80[index >= 0 ? index + 1 : 0];
     pos = evt_win_pos[0];
@@ -264,7 +264,7 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         model_set_dir(slot, 1);
         fn_8009660C(slot, -1.0f);
         if (slot >= 0x14) {
-            if (lbl_8018AD90.mode != 0) {
+            if (asset_load_mode.mode != 0) {
                 if (id >= 0x18) {
                     return NULL;
                 }
@@ -289,10 +289,10 @@ u8* fn_800D2FA0(u8* pc, int* wait)
     case 3:
     case 5:
     case 6:
-        fn_8009005C(kind - 1, sub, id);
+        asset_load(kind - 1, sub, id);
         break;
     case 4:
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             int n;
 
             switch (id) {
@@ -338,15 +338,15 @@ u8* fn_800D2FA0(u8* pc, int* wait)
             if (g->arena < (uintptr_t) game_arena_base + 0xB68000) {
                 return NULL;
             }
-            fn_8008FF08(3, sub, "Texture/EVENT.MRG", (void*) g->arena, size, start);
+            asset_load_file(3, sub, "Texture/EVENT.MRG", (void*) g->arena, size, start);
         } else {
-            fn_8009005C(3, sub, id);
+            asset_load(3, sub, id);
         }
         break;
     case 7:
     case 8:
         fn_800A90AC(kind - 7, sub, 0, 0);
-        if (kind - 7 == 0 && fn_800CAB1C(id + 1, sub + 1, 0) != 0 && lbl_8018AD90.mode == 0) {
+        if (kind - 7 == 0 && fn_800CAB1C(id + 1, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
             fn_800CA944(0, sub, 0);
         }
         break;
@@ -374,7 +374,7 @@ u8* fn_800D2F30(u8* pc, int* wait)
     *wait = 0;
     if (a != 0) {
         if (a >= 0 && a < 7) {
-            fn_8008FD14(a - 1, b);
+            asset_release(a - 1, b);
         }
     } else {
         model_empty(b, 0x270F);
@@ -605,7 +605,7 @@ u8* fn_800D286C(u8* pc, int* wait)
     *wait = 0;
     if (bit >= 0xFF) {
         if (on != 0) {
-            fn_80090918(mask, 0xFF, 0x20); /* x64-safe: pointer-free */
+            game_memset(mask, 0xFF, 0x20); /* x64-safe: pointer-free */
             model_set_pobj_mask(slot, mask);
         } else {
             model_set_pobj_mask(slot, NULL);
@@ -1376,7 +1376,7 @@ int fn_800D0784(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32
 
 int fn_800D0464(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color)
 {
-    TplDescriptor* tex = fn_8008FC84(kind, sub, index);
+    TplDescriptor* tex = asset_get_image(kind, sub, index);
     TplImage* img;
     DrawQuad q;
 

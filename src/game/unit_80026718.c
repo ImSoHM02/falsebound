@@ -19,7 +19,7 @@
  * a u8 argument, so the callee would read undefined upper bits of the register; HUD_TEXT then puts the arguments back
  * in the definition's order.
  */
-GameTexImage** fn_8008FC84(u8 group, u8 index, int sub);
+GameTexImage** asset_get_image(u8 group, u8 index, int sub);
 void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h);
@@ -1404,7 +1404,7 @@ void fn_80029CB4(HudFrame* f, int x, int y, int w, int h)
     f->trail.group = 0;
     f->trail.index = 1;
     f->trail.sub = 4;
-    f->trail.tex = (GameTexBuf*) fn_8008FC84(f->trail.group, f->trail.index, f->trail.sub);
+    f->trail.tex = (GameTexBuf*) asset_get_image(f->trail.group, f->trail.index, f->trail.sub);
     f->trail.length = 8.0f;
     f->trail.phase = 0.1f;
     f->trail.u0 = 0.0f;
@@ -1485,7 +1485,7 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     tr.group = 0;
     tr.index = 1;
     tr.sub = 5;
-    tr.tex = (GameTexBuf*) fn_8008FC84(tr.group, tr.index, tr.sub);
+    tr.tex = (GameTexBuf*) asset_get_image(tr.group, tr.index, tr.sub);
     tr.length = 8.0f;
     fx0 = 10.0f + (-320.0f + (f32) x);
     fx1 = 260.0f + fx0;
@@ -1538,7 +1538,7 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     if (fm == NULL) {
         return 0;
     }
-    spr.s.image = fn_8008FC84(5, fm->marshal, 0);
+    spr.s.image = asset_get_image(5, fm->marshal, 0);
     spr.s.color[3] = alpha >> 3;
     spr.s.u0 = 0.2688356f;
     spr.s.v0 = 0.0f;
@@ -1599,17 +1599,17 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
         spr.s.w = 72.0f;
         spr.s.h = 72.0f;
         spr.s.y = -240.0f + (f32) (y + 0x14E);
-        spr.s.image = fn_8008FC84(1, a->monster[1].id, 0);
+        spr.s.image = asset_get_image(1, a->monster[1].id, 0);
         spr.s.x = -320.0f + (f32) (x + 0x11);
         if (a->monster[1].id != MONSTER_NONE) {
             fn_8002B1D4(&spr.s);
         }
-        spr.s.image = fn_8008FC84(1, a->monster[0].id, 0);
+        spr.s.image = asset_get_image(1, a->monster[0].id, 0);
         spr.s.x = -320.0f + (f32) (x + 0x68);
         if (a->monster[0].id != MONSTER_NONE) {
             fn_8002B1D4(&spr.s);
         }
-        spr.s.image = fn_8008FC84(1, a->monster[2].id, 0);
+        spr.s.image = asset_get_image(1, a->monster[2].id, 0);
         spr.s.x = -320.0f + (f32) (x + 0xBF);
         if (a->monster[2].id != MONSTER_NONE) {
             fn_8002B1D4(&spr.s);
@@ -1740,7 +1740,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
         col = i % 5;
         fn_800ABB5C(0x38, &cell, (f32) (0x48 + col * 0x14 + row * 0xA + x), (f32) (y + 0xB8 + row * 0x14), 20.0f, 20.0f);
     }
-    spr->image = fn_8008FC84(0, 0, 9);
+    spr->image = asset_get_image(0, 0, 9);
     spr->color[0] = a->marshal.aff[0];
     spr->color[1] = a->marshal.aff[1];
     spr->color[2] = a->marshal.aff[2];
@@ -1821,7 +1821,7 @@ int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D
         HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0xBC), 24.0f, 24.0f, 6.0f, alpha, "%2d", a->monster[mon].stats.energy_max);
         HUD_TEXT(0, (f32) (x + 0xB8), (f32) (y + 0x84), 24.0f, 24.0f, 6.0f, alpha, "%4d", a->monster[mon].stats.rating);
         fn_800ABB84(a->monster[mon].def->unk0_hi + 0xB, (f32) (x + 0xAC), (f32) (y + 0xC0), 32.0f, 32.0f, alpha);
-        spr->image = fn_8008FC84(0, 0, 9);
+        spr->image = asset_get_image(0, 0, 9);
         spr->color[0] = a->monster[mon].stats.aff[0];
         spr->color[1] = a->monster[mon].stats.aff[1];
         spr->color[2] = a->monster[mon].stats.aff[2];
@@ -1940,7 +1940,7 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
         size = 0x10;
     }
     half = size / 2;
-    img = fn_8008FC84(0, 0, 7);
+    img = asset_get_image(0, 0, 7);
     tw = (f32) (*img)->width;
     th = (f32) (*img)->height;
     ua = 144.0f / tw;
@@ -2049,7 +2049,7 @@ void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor*
     s.flags = 0x88000;
     s.draw_count = 0;
     s.blend = 0;
-    s.image = fn_8008FC84(group, index, 0);
+    s.image = asset_get_image(group, index, 0);
     s.u0 = 0.0f;
     s.v0 = 0.0f;
     s.u1 = 1.0f;
@@ -2078,7 +2078,7 @@ void fn_80026A70(int x, int y, u8 alpha)
     s.flags = 0x80000;
     s.draw_count = 0;
     s.blend = 0;
-    img = fn_8008FC84(0, 0, 7);
+    img = asset_get_image(0, 0, 7);
     s.image = img;
     w = (f32) (*img)->width;
     h = (f32) (*img)->height;

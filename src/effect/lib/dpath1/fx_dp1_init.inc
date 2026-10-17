@@ -9,9 +9,9 @@ static s32 fx_dp1_init(FxWaveCtl* ctl, s32 unused, FxDP1Work* w)
     u32 u;
     s32 ret;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x13);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2C);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x13);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x13);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x2C);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x13);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
         ret = 0;
     } else {

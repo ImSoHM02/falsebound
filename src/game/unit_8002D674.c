@@ -51,9 +51,9 @@ void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 void fn_800ABB84(int id, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 void fn_800ACC30(int a, int b, int c, int d, int e);
 void fn_800AC5FC(int a, int b, int c, int d);
-GameTexImage** fn_8008FC84(u8 group, u8 index, int sub);
-int fn_8008FD14(u8 kind, u8 sub);
-s32 fn_8009005C(u8 kind, u8 sub, int id);
+GameTexImage** asset_get_image(u8 group, u8 index, int sub);
+int asset_release(u8 kind, u8 sub);
+s32 asset_load(u8 kind, u8 sub, int id);
 void fn_800CA714(int id);
 int fn_800CA4B4(void);
 void fn_800CA4F4(int v);
@@ -140,8 +140,8 @@ void hub_enter(s32 arg)
     } else {
         h->mode = 4;
     }
-    fn_8008FD14(0, 2);
-    fn_8009005C(0, 2, 0);
+    asset_release(0, 2);
+    asset_load(0, 2, 0);
     sprintf(name, "map%003d_map_%003d.dat", h->stage, h->stage);
     dvd_request_queue_simple(0x40000000, name, fn_8002B888(), -1, NULL, NULL);
     sprintf(name, "map%003dW.dat", h->stage);
@@ -180,7 +180,7 @@ void hub_enter(s32 arg)
     h->bg.group = 0;
     h->bg.index = 2;
     h->bg.sub = 0;
-    h->bg.image = fn_8008FC84(0, 2, 0);
+    h->bg.image = asset_get_image(0, 2, 0);
     h->bg.u0 = 0.0f;
     h->bg.v0 = 0.0f;
     h->bg.u1 = 1.0f;
@@ -221,7 +221,7 @@ void hub_draw_hud(void)
     HubScene* q; /* separate pointer variables, assigned in the call, give the helpers' parameters */
     HubScene* w; /* the register order the original has */
 
-    h->bg.image = fn_8008FC84(h->bg.group, h->bg.index, h->bg.sub);
+    h->bg.image = asset_get_image(h->bg.group, h->bg.index, h->bg.sub);
     hub_draw_bg(h);
     hub_draw_icons(q = &g_hub);
     if (TestBit(hub_panel[1 - hub_panel_cur].flags, 0x1F)) {
@@ -391,7 +391,7 @@ static void hub_draw_icons(HubScene* hh)
     i = 0;
     for (; i < HUB_ICON_COUNT; i++, ic++) {
         if (TestBit(hh->icon_mask, i)) {
-            GameTexImage** img = fn_8008FC84(0, 2, ic->image);
+            GameTexImage** img = asset_get_image(0, 2, ic->image);
             f32 fw;
             f32 fh;
             hh->icon.image = img;
@@ -494,7 +494,7 @@ void hub_update(void)
 
 void hub_exit(void)
 {
-    fn_8008FD14(0, 2);
+    asset_release(0, 2);
 }
 
 HubScript* hub_get_script(void)
@@ -714,9 +714,9 @@ void hub_script_step(void)
     case 43: {
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
-            fn_8009005C(5, (u8)c->arg.w[0], c->arg.w[0]);
+            asset_load(5, (u8)c->arg.w[0], c->arg.w[0]);
         } else {
-            fn_8009005C(1, (u8)c->arg.w[0], fn_800A5580(c->arg.w[0]));
+            asset_load(1, (u8)c->arg.w[0], fn_800A5580(c->arg.w[0]));
         }
         g_hub_script.pc++;
         break;

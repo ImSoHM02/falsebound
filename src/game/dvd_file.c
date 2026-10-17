@@ -10,7 +10,7 @@
 #include <string.h>
 
 /* From game/asset_path.c; move to its header when that unit is matched. */
-void fn_80090918(void* ptr, u8 value, u32 size); /* memset */
+void game_memset(void* ptr, u8 value, u32 size); /* memset */
 
 int dvd_file_exists(const char* path)
 {
@@ -362,7 +362,7 @@ DvdRequest* dvd_request_alloc(void)
     } else {
         g->head = req;
     }
-    fn_80090918(req, 0, sizeof(DvdRequest));
+    game_memset(req, 0, sizeof(DvdRequest));
     return req;
 }
 
@@ -454,7 +454,7 @@ int dvd_loader_init(void)
     DvdGroup* group = g->groups;
     int i;
 
-    fn_80090918(g, 0, sizeof(DvdLoader));
+    game_memset(g, 0, sizeof(DvdLoader));
     for (i = 0; i < DVD_GROUP_COUNT; i++, group++) {
         group->id = -1;
     }

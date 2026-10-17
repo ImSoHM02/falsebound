@@ -54,7 +54,7 @@ typedef struct HubFade {
 
 /*
  * Sprite2D (hud.h) with the three byte fields at +0xE..+0x13 named: the
- * arguments of the image lookup fn_8008FC84(group, index, sub).
+ * arguments of the image lookup asset_get_image(group, index, sub).
  */
 typedef struct HubSprite {
     /* 0x00 */ u32 flags;

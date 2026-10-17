@@ -98,10 +98,10 @@ s32 _unresolved(B113Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-        w->tex3 = (GameTexBuf*)fn_8008FC84(4, 0, 0x36);
+        w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+        w->tex3 = (GameTexBuf*)asset_get_image(4, 0, 0x36);
         fn_800ACEB0(w->target, 0, 0x16);
         fn_800ACEB0(w->target, 1, 0x1A);
         w->burst.mode = fn_8009E22C(3);

@@ -6,7 +6,7 @@
  */
 static s32 fx_init_tex23_p1(void* unused, s32 unused2, FxTexInit* s)
 {
-    s->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
+    s->tex = (GameTexBuf*)asset_get_image(4, 0, 0x17);
     s->v1c = 0;
     s->v18 = 0;
     s->f30 = 80.0f;

@@ -76,7 +76,7 @@ static s32 fx_burst_step_z175(FxBurst2* b, GfxOT* ot, s32 frame)
                     r->delay = delay;
                     r->pad2 = 0x18;
                     r->flags = 0;
-                    r->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x34);
+                    r->tex = (GameTexBuf*)asset_get_image(4, 0, 0x34);
                     r->segs = 9;
                     r->color_a = fx_ring_colors.a;
                     r->color_b = fx_ring_colors.b;

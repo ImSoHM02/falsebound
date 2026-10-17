@@ -122,7 +122,7 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     c2.a = a;
     r.color = c2;
     gfx_submit(&r.hdr, ot, 0);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3E);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
     q.q.hdr.count_m1 = 3;

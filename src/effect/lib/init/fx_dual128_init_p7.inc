@@ -49,8 +49,8 @@ static s32 fx_dual128_init_p7(FxWaveCtl* ctl, s32 unused, FxDual128Work* w)
     u32 u;
     s32 ret;
 
-    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-    w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+    w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x28);
     if (w->tex0 != NULL && w->tex1 != NULL) {
         ret = 0;
     } else {

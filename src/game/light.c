@@ -66,7 +66,7 @@ typedef struct Draw2DQuad {
 
 /* Functions of units that are not matched yet; move to their headers later. */
 HSD_CObj* cam_get_cobj(int slot);
-void fn_80090918(void* ptr, u8 value, u32 size);
+void game_memset(void* ptr, u8 value, u32 size);
 int fn_80096DC8(int model);
 int model_get_center(int model, Vec3* position);
 HSD_JObj* model_get_joint(int model, int index);
@@ -91,7 +91,7 @@ static f32 lbl_8018C344 = 0.5f;
 int fn_800A4C1C(void)
 {
 
-    fn_80090918(g_lights, 0, sizeof(g_lights));
+    game_memset(g_lights, 0, sizeof(g_lights));
     {
         GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
 

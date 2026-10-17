@@ -38,7 +38,7 @@
 #include <sysdolphin/baselib/tobj.h>
 
 /* Functions of units that are not matched yet; move to their headers later. */
-void fn_80090918(void* dst, u8 value, u32 size);
+void game_memset(void* dst, u8 value, u32 size);
 f32 fn_800A99F4(s32 angle); /* sine of a 16 bit angle */
 s32 fn_800A5828(s32 model_index, Vec* out);
 s32 fn_800A56B8(s32 model_index, s32 kind);
@@ -49,7 +49,7 @@ HSD_TExp* model_mobj1_make_texp(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** l
 int model_mobj0_load(HSD_MObj* mobj, HSD_MObjDesc* desc);
 
 extern ModelSlot* g_model_building;
-extern s32 lbl_8018AD90; /* loader mode of model_load / model_load_scene (0 = one file per model, 1 and 2 = bundled) */
+extern s32 asset_load_mode; /* loader mode of model_load / model_load_scene (0 = one file per model, 1 and 2 = bundled) */
 s32 fn_800A55C0(s32 model_id);
 const ArenaDef* fn_800A592C(s32 arena);
 const StageDef* fn_800A5900(s32 stage);
@@ -121,7 +121,7 @@ s32 model_create(s32 slot)
         return 0;
     }
     g_model_slots[slot] = m;
-    fn_80090918(m, 0, sizeof(ModelSlot));
+    game_memset(m, 0, sizeof(ModelSlot));
     category = 0;
     while (slot >= g_model_category_starts[category]) {
         if (slot < g_model_category_starts[category + 1]) {
@@ -413,7 +413,7 @@ s32 model_load(s32 slot, s32 model_id)
     switch (m->category) {
     case 0:
         dest = (void*) ((uintptr_t) game_arena_base + 0x170000 + (uintptr_t) (slot << 19) - 0x8000);
-        switch (lbl_8018AD90) {
+        switch (asset_load_mode) {
         case 0:
             snprintf(name, sizeof(name), "m%03d.dat", model_id);
             break;
@@ -431,7 +431,7 @@ s32 model_load(s32 slot, s32 model_id)
         }
         break;
     case 1:
-        switch (lbl_8018AD90) {
+        switch (asset_load_mode) {
         case 1:
             model_empty(slot, MODEL_ID_NONE);
             return 0;
@@ -3302,7 +3302,7 @@ s32 model_set_pobj_mask(s32 slot, u8* mask)
         fn_80095500(m->mask, mask, 0x20);
         m->has_mask = 1;
     } else {
-        fn_80090918(m->mask, 0, 0x20); /* x64-safe: pointer-free */
+        game_memset(m->mask, 0, 0x20); /* x64-safe: pointer-free */
         m->has_mask = 0;
     }
     return 1;

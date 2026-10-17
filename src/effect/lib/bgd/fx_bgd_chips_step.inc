@@ -27,9 +27,9 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
     f32 s;
 
     cam_copy_view_mtx(view);
-    t16 = (GameTexBuf*)fn_8008FC84(4, 0, 0x16);
-    t17 = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
-    t18 = (GameTexBuf*)fn_8008FC84(4, 0, 0x18);
+    t16 = (GameTexBuf*)asset_get_image(4, 0, 0x16);
+    t17 = (GameTexBuf*)asset_get_image(4, 0, 0x17);
+    t18 = (GameTexBuf*)asset_get_image(4, 0, 0x18);
 #ifdef TARGET_PC
     tex = t16;
 #endif

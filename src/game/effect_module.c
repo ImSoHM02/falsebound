@@ -403,7 +403,7 @@ int fn_800A90AC(int kind, int id, int priority, int force)
     }
     prio = MIN(MAX(priority, 0), 0xFF);
     dest = (u8*)((uintptr_t)game_arena_base + 0xD0000 + (uintptr_t)((m - g->modules) << 15) - 0x8000);
-    switch (lbl_8018AD90.mode) {
+    switch (asset_load_mode.mode) {
     case 0:
         snprintf(path, DVD_PATH_MAX, "%s%c%03d.rel", g->dir, effect_kind_char[kind], id);
         break;

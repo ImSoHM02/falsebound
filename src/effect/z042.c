@@ -162,12 +162,12 @@ static s32 fn_15_E74(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     s32 ret;
     s32 i;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x15);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2C);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x15);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x15);
-    w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
-    w->tex[5] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x15);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x2C);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x15);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x15);
+    w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
+    w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL &&
         w->tex[5] != NULL) {
         ret = 0;

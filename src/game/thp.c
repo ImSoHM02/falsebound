@@ -26,7 +26,7 @@ void fn_800A1A78(void);
 void gfx_set_2d_state(void);
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);
 int fn_800CA634(void);
-void fn_80090918(void* dst, u8 value, u32 size);
+void game_memset(void* dst, u8 value, u32 size);
 void fn_80091A84(u32* dst, u32 value, u32 count);
 void fn_80095500(void* dst, void* src, u32 size);
 void fn_800CBE04(DvdRequest* req, int ok);
@@ -80,7 +80,7 @@ int fn_800CCD4C(int mode)
     if (mode < 0 || mode >= 3) {
         return 0;
     }
-    fn_80090918(p, 0, sizeof(MoviePlayer));
+    game_memset(p, 0, sizeof(MoviePlayer));
     if (!THPInit()) {
         return 0;
     }
@@ -283,7 +283,7 @@ int fn_800CC64C(char* path, int loop)
     if (!dvd_file_exists(path)) {
         return 0;
     }
-    fn_80090918(s, 0, sizeof(MovieState));
+    game_memset(s, 0, sizeof(MovieState));
     strcpy(s->path, path);
     s->buf_base = (u8*) (((uintptr_t) p + sizeof(MoviePlayer) + 31) & ~31);
     s->planes.cur_frame = -1;

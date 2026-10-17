@@ -190,7 +190,7 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     if (frame >= 0x20) {
         a = (0x30 - frame) * 8;
     }
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3E);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
     q.q.hdr.count_m1 = 3;

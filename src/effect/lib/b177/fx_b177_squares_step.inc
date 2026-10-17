@@ -62,10 +62,10 @@ static s32 fx_b177_squares_step(FxB177Square* e, GfxOT* ot, s32 count)
         q.hdr.next = NULL;
         q.hdr.flags |= 0x40000;
         if (e->flags & 1) {
-            tex = (GameTexBuf*)fn_8008FC84(4, 0, 0);
+            tex = (GameTexBuf*)asset_get_image(4, 0, 0);
             prim_set_blend_mode(&q.hdr, 1);
         } else {
-            tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
+            tex = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
             prim_set_blend_mode(&q.hdr, 0);
         }
         prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);

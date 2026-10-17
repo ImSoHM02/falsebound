@@ -107,9 +107,9 @@ s32 _unresolved(B081Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+        w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         fn_800ACEB0(w->target, 0, 0x57);
         fn_800ACEB0(w->target, 1, 0x60);
         fn_800ACEB0(w->target, 2, 0x45);

@@ -293,15 +293,15 @@ void fn_800C9B08(void)
     for (i = 0; i < 3; i++) {
         fn_80096FB8(fn_800AE52C(0, i), 1);
     }
-    fn_8008FD14(1, 0xFF);
-    fn_8008FD14(5, 0xFF);
-    fn_8009005C(0, 2, 0);
-    fn_8009005C(0, 3, 0);
+    asset_release(1, 0xFF);
+    asset_release(5, 0xFF);
+    asset_load(0, 2, 0);
+    asset_load(0, 3, 0);
     for (i = 0; i < 10; i++) {
         Formation* f = fn_800A6A88(m->side, i);
 
         if (f != NULL && f->marshal < MARSHAL_COUNT) {
-            fn_8009005C(5, f->marshal, f->marshal);
+            asset_load(5, f->marshal, f->marshal);
         }
     }
     if (m->unk1459_b6) {
@@ -309,17 +309,17 @@ void fn_800C9B08(void)
             RankEntry* e = fn_800A4F74(i);
 
             if (e != NULL) {
-                fn_8009005C(5, e->marshal_id, e->marshal_id);
+                asset_load(5, e->marshal_id, e->marshal_id);
             }
         }
     }
-    if (lbl_8018AD90.mode != 0) {
-        fn_80090724(0, game_arena_base + 0xB68000);
+    if (asset_load_mode.mode != 0) {
+        asset_load_picture_archive(0, game_arena_base + 0xB68000);
     } else {
         for (i = 0; i < ROSTER_COUNT; i++) {
-            fn_8009005C(1, i, fn_800A5580(i));
+            asset_load(1, i, fn_800A5580(i));
         }
-        fn_8009005C(1, i, 0x378);
+        asset_load(1, i, 0x378);
     }
     fn_800C85A4();
     fn_800C8448();
@@ -332,10 +332,10 @@ void fn_800C9B08(void)
 
 void fn_800C9AA4(void)
 {
-    fn_8008FD14(0, 2);
-    fn_8008FD14(0, 3);
-    fn_8008FD14(1, 0xFF);
-    fn_8008FD14(5, 0xFF);
+    asset_release(0, 2);
+    asset_release(0, 3);
+    asset_release(1, 0xFF);
+    asset_release(5, 0xFF);
     if (!lbl_801BFC00.unk1459_b6) {
         fn_800C9CF8();
     }
@@ -1735,7 +1735,7 @@ int fn_800C6A14(int idx, u8 alpha)
     u8* list;
     u32 prio;
 
-    desc = fn_8008FC84(0, 0, 8);
+    desc = asset_get_image(0, 0, 8);
     if (idx < 0 || idx >= 3) {
         return 0;
     }
@@ -2879,7 +2879,7 @@ void fn_800C3B70(int id, u8 alpha)
         for (i = 1; i < ARMY_MONSTERS; i++, p++) {
             p->def = NULL;
             p->roster = NULL;
-            fn_80090918(&p->stats, 0, sizeof(MonsterStats));
+            game_memset(&p->stats, 0, sizeof(MonsterStats));
             p->id = MONSTER_NONE;
         }
 
@@ -3067,7 +3067,7 @@ int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h,
     TplDescriptor* desc;
     TplImage* img;
 
-    desc = fn_8008FC84(kind, sub, idx);
+    desc = asset_get_image(kind, sub, idx);
     if (desc == NULL) {
         return 0;
     }
@@ -3360,9 +3360,9 @@ void fn_800C23A4(void)
     for (i = 0; i < RANK_ENTRIES; i++) {
         e = fn_800A4F74(i);
         if (e != NULL && e->marshal_id < MARSHAL_COUNT) {
-            fn_8009005C(ASSET_GENERAL, e->marshal_id, e->marshal_id);
+            asset_load(ASSET_GENERAL, e->marshal_id, e->marshal_id);
             for (j = 0; j < ARMY_MONSTERS; j++) {
-                fn_8009005C(ASSET_PICTURE, e->monster[j].id, fn_800A5580(e->monster[j].id));
+                asset_load(ASSET_PICTURE, e->monster[j].id, fn_800A5580(e->monster[j].id));
             }
         }
     }

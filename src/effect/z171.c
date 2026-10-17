@@ -297,13 +297,13 @@ static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     f32 zero;
     s32 ang;
 
-    w->tex_scr = (GameTexBuf*)fn_8008FC84(4, 0, 0x3E);
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
-    w->tex[5] = (GameTexBuf*)fn_8008FC84(4, 0, 0x3F);
+    w->tex_scr = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x24);
+    w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 0x3F);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL && w->tex[5] != NULL) {
         ret = 0;
     } else {

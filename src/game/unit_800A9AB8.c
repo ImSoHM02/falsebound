@@ -70,11 +70,11 @@ int fn_800ACD48(int a, int b)
     int i;
 
     for (i = 0; i < 3; i++) {
-        if (fn_8008FC84(0, 0, i + 3) == NULL) {
+        if (asset_get_image(0, 0, i + 3) == NULL) {
             return 0;
         }
     }
-    return fn_8008FC84(0, 0, 10) != NULL;
+    return asset_get_image(0, 0, 10) != NULL;
 }
 
 int fn_800ACC30(int style, int a, int b, int c, int d)
@@ -91,7 +91,7 @@ int fn_800ACC30(int style, int a, int b, int c, int d)
     if (style < 0 || style >= 3) {
         return 0;
     }
-    desc = fn_8008FC84(0, 0, style);
+    desc = asset_get_image(0, 0, style);
     if (desc == NULL) {
         return 0;
     }
@@ -124,7 +124,7 @@ int fn_800ACB4C(int style, u16* p0, u16* p1, u16* p2, u16* p3)
     if (style < 0 || style >= 3) {
         return -1;
     }
-    desc = fn_8008FC84(0, 0, style);
+    desc = asset_get_image(0, 0, style);
     if (desc == NULL) {
         return -1;
     }
@@ -184,7 +184,7 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     if (style < 0 || style >= 3) {
         return 0;
     }
-    desc = fn_8008FC84(0, 0, style);
+    desc = asset_get_image(0, 0, style);
     if (desc == NULL) {
         return 0;
     }
@@ -260,7 +260,7 @@ int fn_800AC5FC(int flags, int c0, int c14, int c15)
     if (idx < 0 || idx >= 1) {
         return 0;
     }
-    desc = fn_8008FC84(0, 0, idx + 6);
+    desc = asset_get_image(0, 0, idx + 6);
     if (desc == NULL) {
         return 0;
     }
@@ -292,7 +292,7 @@ int fn_800AC534(int flags, u16* c0, u16* c14, u16* c15)
     if (idx < 0 || idx >= 1) {
         return -1;
     }
-    desc = fn_8008FC84(0, 0, idx + 6);
+    desc = asset_get_image(0, 0, idx + 6);
     if (desc == NULL) {
         return -1;
     }
@@ -382,7 +382,7 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     if (idx < 0 || idx >= 1) {
         return 0;
     }
-    desc = fn_8008FC84(0, 0, idx + 6);
+    desc = asset_get_image(0, 0, idx + 6);
     if (desc == NULL) {
         return 0;
     }
@@ -586,7 +586,7 @@ int fn_800AB654(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 s
     if (icon < 0 || icon >= 0x4D) {
         return 0;
     }
-    desc = fn_8008FC84(0, 0, 7);
+    desc = asset_get_image(0, 0, 7);
     if (desc == NULL) {
         return 0;
     }
@@ -705,14 +705,14 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         return 0;
     }
     for (i = 0; i < 2; i++) {
-        if ((tex[i] = fn_8008FC84(0, 0, i + 3)) == NULL) {
+        if ((tex[i] = asset_get_image(0, 0, i + 3)) == NULL) {
             return 0;
         }
     }
-    if ((tex[i] = fn_8008FC84(0, 0, 10)) == NULL) {
+    if ((tex[i] = asset_get_image(0, 0, 10)) == NULL) {
         return 0;
     }
-    if ((tex[i + 1] = fn_8008FC84(0, 0, 11)) == NULL) {
+    if ((tex[i + 1] = asset_get_image(0, 0, 11)) == NULL) {
         return 0;
     }
     img = tex[2]->image;
@@ -1182,7 +1182,7 @@ void fn_800A9AB8(int x, int y, int w, int h, u32 color)
     int x1;
     int y1;
     TplImage* img;
-    TplDescriptor* desc = fn_8008FC84(0, 1, 4);
+    TplDescriptor* desc = asset_get_image(0, 1, 4);
     f32 phase = (f32) lbl_801BF3E8.phase / 4.0f;
     DrawQuad q;
 

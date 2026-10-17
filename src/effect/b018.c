@@ -17,7 +17,7 @@ static s32 fn_68_BD4(void* unused0, s32 unused1, FxTrailWork* w)
 {
     s32 i;
 
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x26);
     w->tick = 0;
     w->flag18 = 1;
     w->mode = 0;

@@ -12,7 +12,7 @@ static s32 fx_motes256_init_p3(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
 {
     int i;
 
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0);
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;

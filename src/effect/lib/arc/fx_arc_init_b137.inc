@@ -12,9 +12,9 @@ static s32 fx_arc_init_b137(FxWaveCtl* ctl, s32 cmd, FxArcWork* w)
     s32 slot;
     s32* id;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x11);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x11);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
         ret = 0;
     } else {

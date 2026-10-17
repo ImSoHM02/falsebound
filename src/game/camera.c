@@ -18,7 +18,7 @@ s32 light_begin(s32 light);
 s32 fn_800A3BB0(s32 light, CamLightSave* saved);
 void* fn_800A3E1C(s32 light);
 f32 fn_800A99F4(s32 angle);
-void fn_80090918(void* ptr, u8 value, u32 size);
+void game_memset(void* ptr, u8 value, u32 size);
 
 /* Default descriptors; the camera slots are built from copies of these (cam_init and the two slot builders). */
 static const HSD_WObjDesc cam_eye_3d = { NULL, { 150.0f, 15.0f, 0.0f }, NULL };
@@ -785,7 +785,7 @@ int cam_init_3d_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
 
 int cam_init(void)
 {
-    fn_80090918(g_cam_slots, 0, sizeof(g_cam_slots));
+    game_memset(g_cam_slots, 0, sizeof(g_cam_slots));
     {
         HSD_WObjDesc eye = cam_eye_3d;
         HSD_WObjDesc interest = cam_interest_3d;

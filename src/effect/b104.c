@@ -123,9 +123,9 @@ s32 _unresolved(B104Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+        w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->burst.mode = fn_8009E22C(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;

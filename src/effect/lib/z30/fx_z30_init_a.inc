@@ -90,10 +90,10 @@ static s32 fx_z30_init_a(FxWaveCtl* ctl, s32 cmd, FxZ30InitAWork* w)
     u32 i;
     u32 j;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2E);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x16);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 1);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x16);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
         ret = 0;
     } else {

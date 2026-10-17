@@ -74,10 +74,10 @@ s32 _unresolved(Z162Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-        w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x36);
+        w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+        w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x36);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
         return 0;

@@ -410,8 +410,8 @@ void fn_80025724(int resume)
     g->mission = fn_800A71DC();
     g->unk24 = fn_800A523C();
     g->stage = fn_8009E22C(6);
-    fn_8008FD14(2, 0);
-    fn_8009005C(2, 0, g->stage);
+    asset_release(2, 0);
+    asset_load(2, 0, g->stage);
     if (!(fn_800A6DAC() & 2) && g->mode != 9) {
         g->mode = 3;
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
@@ -707,7 +707,7 @@ void fn_80025724(int resume)
     g->pointer_mark.group = 0;
     g->pointer_mark.index = 0;
     g->pointer_mark.sub = 4;
-    g->pointer_mark.image = fn_8008FC84(0, 0, 4);
+    g->pointer_mark.image = asset_get_image(0, 0, 4);
     g->pointer_mark.u0 = 0.0f;
     g->pointer_mark.v0 = 0.0f;
     g->pointer_mark.u1 = 1.0f;
@@ -730,7 +730,7 @@ void fn_80025724(int resume)
     g->pointer_link.group = 0;
     g->pointer_link.index = 1;
     g->pointer_link.sub = 6;
-    g->pointer_link.tex = (GameTexBuf*) fn_8008FC84(0, 1, 6);
+    g->pointer_link.tex = (GameTexBuf*) asset_get_image(0, 1, 6);
     g->pointer_link.length = 8.0f;
     g->pointer_link.phase = 0.1f;
     g->pointer_link.u0 = 0.0f;
@@ -1961,9 +1961,9 @@ void fn_8002066C(void)
                 g_map_units[1][CB_066c(3)].flags = 0;
                 g_map_units[1][CB_066c(3)].data = slot;
                 g_map_units[1][CB_066c(3)].id = f->marshal;
-                fn_8009005C(5, f->marshal, f->marshal);
+                asset_load(5, f->marshal, f->marshal);
                 for (i = 0; i < 3; i++) {
-                    fn_8009005C(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
+                    asset_load(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
                 }
                 model_load(CB_066c(3) + 8, fn_800A5580(slot->monster[0].id));
                 fn_800A5C28(CB_066c(4), slot->marshal_def, slot->marshal_rec);
@@ -2042,9 +2042,9 @@ void fn_8002066C(void)
             slot = fn_800A69F4(CB_066c(2), CB_066c(3), CB_066c(4), 1);
             if (f != NULL && slot != NULL) {
                 g_map_units[0][CB_066c(3)].data = slot;
-                fn_8009005C(5, f->marshal, f->marshal);
+                asset_load(5, f->marshal, f->marshal);
                 for (i = 0; i < 3; i++) {
-                    fn_8009005C(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
+                    asset_load(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
                 }
                 for (i = 0; i < 3; i++) {
                     if (slot->monster[i].id != MONSTER_NONE) {
@@ -2068,9 +2068,9 @@ void fn_8002066C(void)
         cmd = ctx->cmd;
         if (CB_066c(4) == 0) {
             u16 id = CW_066c(2);
-            fn_8009005C(5, id, id);
+            asset_load(5, id, id);
         } else {
-            fn_8009005C(1, CW_066c(2), fn_800A5580(CW_066c(2)));
+            asset_load(1, CW_066c(2), fn_800A5580(CW_066c(2)));
         }
         ctx->pc++;
         return;
@@ -6185,7 +6185,7 @@ void fn_80015C20(void)
     g_map.clock[0].s.group = 0;
     g_map.clock[0].s.index = 0;
     g_map.clock[0].s.sub = 3;
-    g_map.clock[0].s.image = fn_8008FC84(0, 0, 3);
+    g_map.clock[0].s.image = asset_get_image(0, 0, 3);
     g_map.clock[0].s.u0 = 0.0f;
     g_map.clock[0].s.v0 = 0.0f;
     g_map.clock[0].s.u1 = 1.0f;
@@ -6206,7 +6206,7 @@ void fn_80015C20(void)
     g_map.clock[1].s.group = 0;
     g_map.clock[1].s.index = 0;
     g_map.clock[1].s.sub = 4;
-    g_map.clock[1].s.image = fn_8008FC84(0, 0, 4);
+    g_map.clock[1].s.image = asset_get_image(0, 0, 4);
     g_map.clock[1].s.u0 = 0.0f;
     g_map.clock[1].s.v0 = 0.0f;
     g_map.clock[1].s.u1 = 1.0f;
@@ -6227,7 +6227,7 @@ void fn_80015C20(void)
     g_map.clock[2].s.group = 0;
     g_map.clock[2].s.index = 0;
     g_map.clock[2].s.sub = 5;
-    g_map.clock[2].s.image = fn_8008FC84(0, 0, 5);
+    g_map.clock[2].s.image = asset_get_image(0, 0, 5);
     g_map.clock[2].s.u0 = 0.0f;
     g_map.clock[2].s.v0 = 0.0f;
     g_map.clock[2].s.u1 = 1.0f;
@@ -6454,7 +6454,7 @@ void fn_80014950(void)
     g_map.radar_sprite[0].s.group = 2;
     g_map.radar_sprite[0].s.index = 0;
     g_map.radar_sprite[0].s.sub = 0;
-    g_map.radar_sprite[0].s.image = fn_8008FC84(2, 0, 0);
+    g_map.radar_sprite[0].s.image = asset_get_image(2, 0, 0);
     g_map.radar_sprite[0].s.u0 = 0.0f;
     g_map.radar_sprite[0].s.v0 = 0.0f;
     g_map.radar_sprite[0].s.u1 = 1.0f;
@@ -6474,7 +6474,7 @@ void fn_80014950(void)
     g_map.radar_sprite[1].s.group = 0;
     g_map.radar_sprite[1].s.index = 0;
     g_map.radar_sprite[1].s.sub = 7;
-    im = fn_8008FC84(0, 0, 7);
+    im = asset_get_image(0, 0, 7);
     g_map.radar_sprite[1].s.image = im;
     fw = (f32) im->image->width;
     fh = (f32) im->image->height;
@@ -6501,7 +6501,7 @@ void fn_80014950(void)
     g_map.radar_sprite[2].s.sub = 7;
     g_map.radar_sprite[1].s.v1 = vb;
 
-    g_map.radar_sprite[2].s.image = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[2].s.image = asset_get_image(0, 0, 7);
     g_map.radar_sprite[2].s.u0 = ua;
     g_map.radar_sprite[2].s.v0 = va;
     g_map.radar_sprite[2].s.u1 = ub;
@@ -6521,7 +6521,7 @@ void fn_80014950(void)
     g_map.radar_sprite[3].s.group = 0;
     g_map.radar_sprite[3].s.index = 0;
     g_map.radar_sprite[3].s.sub = 7;
-    g_map.radar_sprite[3].s.image = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[3].s.image = asset_get_image(0, 0, 7);
     uc = 176.0f / fw;
     g_map.radar_sprite[3].s.u0 = ub;
     g_map.radar_sprite[3].s.v0 = va;
@@ -6542,7 +6542,7 @@ void fn_80014950(void)
     g_map.radar_sprite[4].s.group = 0;
     g_map.radar_sprite[4].s.index = 0;
     g_map.radar_sprite[4].s.sub = 7;
-    g_map.radar_sprite[4].s.image = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[4].s.image = asset_get_image(0, 0, 7);
     g_map.radar_sprite[4].s.u0 = uc;
     g_map.radar_sprite[4].s.v0 = 224.0f / fh;
     g_map.radar_sprite[4].s.u1 = 208.0f / fw;
@@ -6659,7 +6659,7 @@ void fn_800140D0(void)
     oy = (g->radar_sprite[0].s.h * 0.5f) + (-240.0f + (f32) (g->radar_y + 5));
     fn_800ACB0C(1, (f32) g->radar_x, (f32) g->radar_y, (f32) ((int) g->radar_sprite[0].s.w + 0xA), (f32) ((int) g->radar_sprite[0].s.h + 0xA),
                 g->radar_alpha);
-    g->radar_sprite[0].s.image = fn_8008FC84(g->radar_sprite[0].s.group, g->radar_sprite[0].s.index, g->radar_sprite[0].s.sub);
+    g->radar_sprite[0].s.image = asset_get_image(g->radar_sprite[0].s.group, g->radar_sprite[0].s.index, g->radar_sprite[0].s.sub);
     fn_8002B1D4(&g->radar_sprite[0].s);
     bx = ox - half;
     by = oy - half;
@@ -6738,7 +6738,7 @@ void fn_80013C84(void)
     g->stat_icon.group = 0;
     g->stat_icon.index = 0;
     g->stat_icon.sub = 9;
-    g->stat_icon.image = fn_8008FC84(0, 0, 9);
+    g->stat_icon.image = asset_get_image(0, 0, 9);
     g->stat_icon.u0 = 0.0f;
     g->stat_icon.v0 = 0.0f;
     g->stat_icon.u1 = 1.0f;
@@ -6758,7 +6758,7 @@ void fn_80013C84(void)
     g->stat_sprite.group = 1;
     g->stat_sprite.index = 0;
     g->stat_sprite.sub = 0;
-    g->stat_sprite.image = fn_8008FC84(1, 0, 0);
+    g->stat_sprite.image = asset_get_image(1, 0, 0);
     g->stat_sprite.u0 = 0.0f;
     g->stat_sprite.v0 = 0.0f;
     g->stat_sprite.u1 = 1.0f;
@@ -6778,7 +6778,7 @@ void fn_80013C84(void)
     g->stat_portrait.s.group = 1;
     g->stat_portrait.s.index = 0;
     g->stat_portrait.s.sub = 0;
-    g->stat_portrait.s.image = fn_8008FC84(1, 0, 0);
+    g->stat_portrait.s.image = asset_get_image(1, 0, 0);
     g->stat_portrait.s.u0 = 0.2688356f;
     g->stat_portrait.s.v0 = 0.0f;
     g->stat_portrait.s.u1 = 0.7311644f;
@@ -6828,7 +6828,7 @@ void fn_80013C84(void)
     g->stat_trail.group = 0;
     g->stat_trail.index = 1;
     g->stat_trail.sub = 5;
-    g->stat_trail.tex = (GameTexBuf*) fn_8008FC84(0, 1, 5);
+    g->stat_trail.tex = (GameTexBuf*) asset_get_image(0, 1, 5);
     g->stat_trail.length = 8.0f;
     g->stat_trail.phase = 0.0f;
     g->stat_trail.u0 = 0.0f;
@@ -6855,7 +6855,7 @@ void fn_80013C84(void)
     g->stat_trail2.group = 0;
     g->stat_trail2.index = 1;
     g->stat_trail2.sub = 4;
-    g->stat_trail2.tex = (GameTexBuf*) fn_8008FC84(0, 1, 4);
+    g->stat_trail2.tex = (GameTexBuf*) asset_get_image(0, 1, 4);
     g->stat_trail2.length = 8.0f;
     g->stat_trail2.phase = 0.1f;
     g->stat_trail2.u0 = 0.0f;
@@ -6986,9 +6986,9 @@ void fn_80013614(void)
         fn_8002CBC8(&g->stat_portrait.s.color[3], 0, 4);
     }
     if (g->sel_side == 2) {
-        g->stat_portrait.s.image = fn_8008FC84(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
+        g->stat_portrait.s.image = asset_get_image(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
     } else {
-        g->stat_portrait.s.image = fn_8008FC84(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
+        g->stat_portrait.s.image = asset_get_image(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
     }
     g->stat_portrait.s.x = -320.0f + (f32) (g->stat_x + 5);
     g->stat_portrait.s.y = -240.0f + (f32) (g->stat_y + 5);
@@ -7033,7 +7033,7 @@ void fn_80012AF4(u8 alpha)
                 f32 hpm;
                 f32 bx;
                 f32 len;
-                g->stat_sprite.image = fn_8008FC84(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id, 0);
+                g->stat_sprite.image = asset_get_image(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id, 0);
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + j + 0x11);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
                 fn_8002B1D4(&g->stat_sprite);
@@ -7110,7 +7110,7 @@ void fn_80012AF4(u8 alpha)
                 } else {
                     g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x40;
                 }
-                g->stat_sprite.image = fn_8008FC84(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
+                g->stat_sprite.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
                 f = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + j + 0x11);
                 g->stat_sprite.y = f;
@@ -7130,7 +7130,7 @@ void fn_80012AF4(u8 alpha)
             fn_800AC2F0(0, &c, "ＯＮ\x81\x40ＳＡＬＥ！", (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + (g->stat_prog - 0x36)), 12.0f, 12.0f, 4.0f);
             g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x80;
         }
-        g->stat_sprite.image = fn_8008FC84(6, 0xA, 0);
+        g->stat_sprite.image = asset_get_image(6, 0xA, 0);
         f = -320.0f + (f32) (g->stat_x + 0xC7);
         g->stat_sprite.w = 56.0f;
         g->stat_sprite.x = f;
@@ -7296,7 +7296,7 @@ void fn_8001236C(u8 alpha)
         j = 0;
         while (j < MENU_NODE(base)->garrison_count) {
             if (MENU_NODE(base)->garrison[j] != 0xFF) {
-                spr.image = fn_8008FC84(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[j]].id, 0);
+                spr.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[j]].id, 0);
                 spr.color[3] = alpha;
                 spr.x = -320.0f + (f32) (g->stat_x + j % 4 * 0x40 + 0x11);
                 spr.y = -240.0f + (f32) (g->stat_y + j / 4 * 0x30 + 0x64);
@@ -7614,7 +7614,7 @@ void fn_8001068C(void)
     g_map.sel_side_icon.group = 5;
     g_map.sel_side_icon.index = 0;
     g_map.sel_side_icon.sub = 0;
-    g_map.sel_side_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_side_icon.image = asset_get_image(5, 0, 0);
     g_map.sel_side_icon.u0 = 0.0f;
     g_map.sel_side_icon.v0 = 0.0f;
     g_map.sel_side_icon.u1 = 1.0f;
@@ -7634,7 +7634,7 @@ void fn_8001068C(void)
     g_map.sel_unit_icon.group = 5;
     g_map.sel_unit_icon.index = 0;
     g_map.sel_unit_icon.sub = 0;
-    g_map.sel_unit_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_unit_icon.image = asset_get_image(5, 0, 0);
     g_map.sel_unit_icon.u0 = 0.0f;
     g_map.sel_unit_icon.v0 = 0.0f;
     g_map.sel_unit_icon.u1 = 1.0f;
@@ -7654,7 +7654,7 @@ void fn_8001068C(void)
     g_map.sel_drag.group = 5;
     g_map.sel_drag.index = 0;
     g_map.sel_drag.sub = 0;
-    g_map.sel_drag.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_drag.image = asset_get_image(5, 0, 0);
     g_map.sel_drag.u0 = 0.0f;
     g_map.sel_drag.v0 = 0.0f;
     g_map.sel_drag.u1 = 1.0f;
@@ -7674,7 +7674,7 @@ void fn_8001068C(void)
     g_map.sel_row.group = 5;
     g_map.sel_row.index = 0;
     g_map.sel_row.sub = 0;
-    g_map.sel_row.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_row.image = asset_get_image(5, 0, 0);
     g_map.sel_row.u0 = 0.0f;
     g_map.sel_row.v0 = 0.0f;
     g_map.sel_row.u1 = 1.0f;
@@ -7694,7 +7694,7 @@ void fn_8001068C(void)
     g_map.sel_tag.group = 0;
     g_map.sel_tag.index = 1;
     g_map.sel_tag.sub = 6;
-    g_map.sel_tag.image = fn_8008FC84(0, 1, 6);
+    g_map.sel_tag.image = asset_get_image(0, 1, 6);
     g_map.sel_tag.u0 = 0.0f;
     g_map.sel_tag.v0 = 0.0f;
     g_map.sel_tag.u1 = 1.0f;
@@ -7716,7 +7716,7 @@ void fn_8001068C(void)
     g_map.sel_trail.group = 0;
     g_map.sel_trail.index = 1;
     g_map.sel_trail.sub = 4;
-    g_map.sel_trail.tex = (GameTexBuf*) fn_8008FC84(0, 1, 4);
+    g_map.sel_trail.tex = (GameTexBuf*) asset_get_image(0, 1, 4);
     g_map.sel_trail.length = 8.0f;
     g_map.sel_trail.phase = 0.1f;
     g_map.sel_trail.u0 = 0.0f;
@@ -7823,9 +7823,9 @@ void fn_8000F808(void)
             fn_800ACB0C(1, (f32) (j * 2 + 0x208), (f32) (0x83 - j * 3), 90.0f, 70.0f, g->sel_alpha);
         }
         if (TestBit(g->sel_state, 20) || TestBit(g->sel_state, 21)) {
-            g->sel_unit_icon.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[1]].id, 0);
+            g->sel_unit_icon.image = asset_get_image(5, g_map_units[0][g->sel_queue[1]].id, 0);
         } else {
-            g->sel_unit_icon.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[0]].id, 0);
+            g->sel_unit_icon.image = asset_get_image(5, g_map_units[0][g->sel_queue[0]].id, 0);
         }
         g->sel_unit_icon.color[3] = g->sel_alpha;
         fn_8002B1D4(&g->sel_unit_icon);
@@ -7837,16 +7837,16 @@ void fn_8000F808(void)
         fn_800ACB0C(1, (f32) (s32) (315.0f + g->sel_drag.x), (f32) (s32) (235.0f + g->sel_drag.y), (f32) (s32) (10.0f + g->sel_drag.w),
                     (f32) (s32) (10.0f + g->sel_drag.h), g->sel_alpha);
         g->sel_drag.color[3] = g->sel_alpha;
-        g->sel_drag.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[0]].id, 0);
+        g->sel_drag.image = asset_get_image(5, g_map_units[0][g->sel_queue[0]].id, 0);
         fn_8002B1D4(&g->sel_drag);
     }
     fn_800ACB0C(1, (f32) (g->sel_x + 0x4B), (f32) (g->sel_y + 0x3B), 138.0f, 106.0f, g->sel_alpha);
     g->sel_side_icon.color[0] = g->sel_side_icon.color[1] = g->sel_side_icon.color[2] = 0x80;
     g->sel_side_icon.color[3] = g->sel_alpha;
     if (g->sel_side == 2) {
-        g->sel_side_icon.image = fn_8008FC84(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
+        g->sel_side_icon.image = asset_get_image(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
     } else {
-        g->sel_side_icon.image = fn_8008FC84(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
+        g->sel_side_icon.image = asset_get_image(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
     }
     fn_8002B1D4(&g->sel_side_icon);
     if (TestBit(g->unk5F0, 0)) {
@@ -7891,9 +7891,9 @@ void fn_8000F808(void)
         fn_800ACB0C(1, 302.0f, (f32) (i * g->sel_step + 0x50), 64.0f, 48.0f, g->sel_alpha);
         g->sel_row.y = -156.0f + (f32) (i * g->sel_step);
         if (g->sel_side == 2) {
-            g->sel_row.image = fn_8008FC84(6, ((MapNode*) g_map_units[2][i].data)->type, 0);
+            g->sel_row.image = asset_get_image(6, ((MapNode*) g_map_units[2][i].data)->type, 0);
         } else {
-            g->sel_row.image = fn_8008FC84(5, g_map_units[g->sel_side][i].id, 0);
+            g->sel_row.image = asset_get_image(5, g_map_units[g->sel_side][i].id, 0);
         }
         if (TestBit(g_map_units[g->sel_side][i].flags, 9)) {
             g->sel_row.color[1] = 0x80;
@@ -8312,7 +8312,7 @@ void fn_8000E5C8(void)
     g_map.outline.group = 0;
     g_map.outline.index = 1;
     g_map.outline.sub = 4;
-    g_map.outline.tex = (GameTexBuf*) fn_8008FC84(0, 1, 4);
+    g_map.outline.tex = (GameTexBuf*) asset_get_image(0, 1, 4);
     g_map.outline.length = 8.0f;
     g_map.outline.phase = 0.1f;
     g_map.outline.u0 = 0.0f;
@@ -8391,7 +8391,7 @@ void fn_8000E210(void)
     g_map.trail.group = 0;
     g_map.trail.index = 1;
     g_map.trail.sub = 5;
-    g_map.trail.tex = (GameTexBuf*) fn_8008FC84(0, 1, 5);
+    g_map.trail.tex = (GameTexBuf*) asset_get_image(0, 1, 5);
     g_map.trail.length = 8.0f;
     g_map.trail.phase = 0.0f;
     g_map.trail.u0 = 0.0f;
@@ -8417,7 +8417,7 @@ void fn_8000E210(void)
     g_map.unit_icon.group = 5;
     g_map.unit_icon.index = 0;
     g_map.unit_icon.sub = 0;
-    g_map.unit_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.unit_icon.image = asset_get_image(5, 0, 0);
     g_map.unit_icon.u0 = 0.0f;
     g_map.unit_icon.v0 = 0.0f;
     g_map.unit_icon.u1 = 1.0f;
@@ -8435,7 +8435,7 @@ void fn_8000E210(void)
     g_map.portrait.group = 1;
     g_map.portrait.index = 0;
     g_map.portrait.sub = 0;
-    g_map.portrait.image = fn_8008FC84(1, 0, 0);
+    g_map.portrait.image = asset_get_image(1, 0, 0);
     g_map.portrait.u0 = 0.0f;
     g_map.portrait.v0 = 0.0f;
     g_map.portrait.u1 = 1.0f;
@@ -8455,7 +8455,7 @@ void fn_8000E210(void)
     g_map.menu_sprite.group = 1;
     g_map.menu_sprite.index = 0;
     g_map.menu_sprite.sub = 0;
-    g_map.menu_sprite.image = fn_8008FC84(1, 0, 0);
+    g_map.menu_sprite.image = asset_get_image(1, 0, 0);
     g_map.menu_sprite.u0 = 0.0f;
     g_map.menu_sprite.v0 = 0.0f;
     g_map.menu_sprite.u1 = 1.0f;
@@ -8728,7 +8728,7 @@ void fn_8000BBA8(void)
     /* the garrisoned units */
     for (i = 0; i < MENU_NODE(base)->garrison_count; i++) {
         if (MENU_NODE(base)->garrison[i] != 0xFF) {
-            g->unit_icon.image = fn_8008FC84(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[i]].id, 0);
+            g->unit_icon.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[i]].id, 0);
             g->unit_icon.color[3] = g->list_alpha;
             f = -320.0f + (f32) (g->list_x + i % 4 * 0x40 + 0x11);
             g->unit_icon.x = f;
@@ -8766,7 +8766,7 @@ void fn_8000BBA8(void)
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
                 int x = g->list_x + j + 0x11;
-                g->portrait.image = fn_8008FC84(1, ARMY_MON(a, fn_8002CD64(v)).id, 0);
+                g->portrait.image = asset_get_image(1, ARMY_MON(a, fn_8002CD64(v)).id, 0);
                 g->portrait.x = -320.0f + (f32) x;
                 g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
                 if (g->phase == 0x33 || g->phase == 0x34) {
@@ -8886,7 +8886,7 @@ void fn_8000BBA8(void)
                 } else {
                     g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x40;
                 }
-                g->portrait.image = fn_8008FC84(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
+                g->portrait.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
                 f = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
                 g->portrait.x = -320.0f + (f32) (g->list_x + off + 0x11);
                 g->portrait.y = f;
@@ -8906,7 +8906,7 @@ void fn_8000BBA8(void)
             fn_800AC2F0(0, &c, "ＯＮ\x81\x40ＳＡＬＥ！", (f32) (g->list_x + 0xC3), (f32) (g->list_y + (g->list_h - 0x36)), 12.0f, 12.0f, 4.0f);
             g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
         }
-        g->portrait.image = fn_8008FC84(6, 0xA, 0);
+        g->portrait.image = asset_get_image(6, 0xA, 0);
         f = -320.0f + (f32) (g->list_x + 0xC7);
         g->portrait.w = 56.0f;
         g->portrait.x = f;
@@ -9184,7 +9184,7 @@ void fn_80009414(void)
                 c.g = 0x80;
                 c.b = 0x80;
                 fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8C);
-                g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+                g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
                 g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
                 g->menu_sprite.w = 88.0f;
@@ -9243,7 +9243,7 @@ void fn_80009414(void)
                 }
                 id = ((u8*) MENU_NODE(base))[g->unkC47 + 0x1C];  /* x64-safe: pointer-free */
                 if (id != 0) {
-                    g->menu_sprite.image = fn_8008FC84(6, id + 0xA, 0);
+                    g->menu_sprite.image = asset_get_image(6, id + 0xA, 0);
                     g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x14);
                     g->menu_sprite.w = 56.0f;
                     g->menu_sprite.h = 56.0f;
@@ -9252,7 +9252,7 @@ void fn_80009414(void)
                     fn_8002B1D4(&g->menu_sprite);
                 }
                 fn_800ACB0C(2, (f32) (g->win_x + 0x10), (f32) (g->win_y + 0x30), 64.0f, 64.0f, g->menu_alpha_a);
-                g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+                g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x5C);
                 g->menu_sprite.w = 88.0f;
                 g->menu_sprite.h = 88.0f;
@@ -9274,7 +9274,7 @@ void fn_80009414(void)
         }
     } else if (g->phase == 29) {
         d.r = d.g = d.b = 0x80;
-        g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+        g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
         g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
         g->menu_sprite.w = 132.0f;
         g->menu_sprite.h = 132.0f;
@@ -9310,7 +9310,7 @@ void fn_80009414(void)
                         g->menu_amount = g->menu_amount - refill_cost(g, base, k);
                     }
                 }
-                g->menu_sprite.image = fn_8008FC84(6, 0x11, 0);
+                g->menu_sprite.image = asset_get_image(6, 0x11, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
                 g->menu_sprite.w = 56.0f;
                 g->menu_sprite.h = 56.0f;
@@ -9378,7 +9378,7 @@ void fn_80009414(void)
                             g->menu_amount = g->menu_amount - shop_price(MENU_NODE(base), k);
                         }
                     }
-                    g->menu_sprite.image = fn_8008FC84(6, 0xA, 0);
+                    g->menu_sprite.image = asset_get_image(6, 0xA, 0);
                     g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
                     g->menu_sprite.w = 56.0f;
                     g->menu_sprite.h = 56.0f;
@@ -9460,7 +9460,7 @@ void fn_80009414(void)
                                 total += missing;
                             }
                         }
-                        g->menu_sprite.image = fn_8008FC84(6, 0xE, 0);
+                        g->menu_sprite.image = asset_get_image(6, 0xE, 0);
                         g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
                         g->menu_sprite.w = 56.0f;
                         g->menu_sprite.h = 56.0f;
@@ -9845,7 +9845,7 @@ void fn_80008668(void)
     g->sprite[4].s.group = 0;
     g->sprite[4].s.index = 0;
     g->sprite[4].s.sub = 7;
-    img = (GameTexImage**) fn_8008FC84(0, 0, 7);
+    img = (GameTexImage**) asset_get_image(0, 0, 7);
     g_map.sprite[4].s.image = img;
     im = *img;
     fw = im->width;
@@ -10303,7 +10303,7 @@ void fn_80007480(void)
     g->fx.spark_a.sub = 0;
     zero = 0.0f;
     radius = 10.0f;
-    g_map.fx.spark_a.tex = (GameTexBuf*) fn_8008FC84(0, 1, 0);
+    g_map.fx.spark_a.tex = (GameTexBuf*) asset_get_image(0, 1, 0);
     g_map.fx.spark_a.sx = 32.0f;
     g_map.fx.spark_a.sy = 32.0f;
     g_map.fx.spark_a.grow = 1.0f;
@@ -10347,7 +10347,7 @@ void fn_800072EC(void)
     g->fx.spark_b.sub = 1;
     zero = 0.0f;
     radius = 10.0f;
-    g_map.fx.spark_b.tex = (GameTexBuf*) fn_8008FC84(0, 1, 1);
+    g_map.fx.spark_b.tex = (GameTexBuf*) asset_get_image(0, 1, 1);
     g_map.fx.spark_b.sx = 32.0f;
     g_map.fx.spark_b.sy = 32.0f;
     g_map.fx.spark_b.grow = 1.0f;
@@ -10390,7 +10390,7 @@ void fn_80007108(void)
     g->fx.spark_c.group = 0;
     g->fx.spark_c.index = 1;
     g->fx.spark_c.sub = 2;
-    g_map.fx.spark_c.tex = (GameTexBuf*) fn_8008FC84(0, 1, 2);
+    g_map.fx.spark_c.tex = (GameTexBuf*) asset_get_image(0, 1, 2);
     base_r = 5.0f;
     height = 20.0f;
     g_map.fx.spark_c.sx = 4.0f;
@@ -10426,7 +10426,7 @@ void fn_80006F20(void)
 
     g->fx.dust.flags = 0;
     g->fx.dust.draw_count = 0;
-    g_map.fx.dust.tex = (GameTexBuf*) fn_8008FC84(0, 1, 7);
+    g_map.fx.dust.tex = (GameTexBuf*) asset_get_image(0, 1, 7);
     scale = 0.0001f;
     g_map.fx.dust.count = 0x40;
     g_map.fx.dust.unk10 = 3.0f;

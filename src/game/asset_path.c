@@ -18,19 +18,19 @@
 int fn_800A55C0(int id);
 
 /*
- * Status: 17 of 18 functions match. fn_8009005C matches too (verified by a full link, `main.dol: OK`) once the
+ * Status: 17 of 18 functions match. asset_load matches too (verified by a full link, `main.dol: OK`) once the
  * six objects below are NOT addressed through the .data pool: the compiler's `pool_data` pass puts a function
  * that references three or more objects already defined in this unit behind one `...data.0` base register, and
- * the original addresses every table by its own symbol (`lis`/`addi lbl_8018ADE0`, `lwzx`). Putting the
+ * the original addresses every table by its own symbol (`lis`/`addi asset_system_offsets`, `lwzx`). Putting the
  * definitions after the functions gives the symbol form (but moves the table strings and the .data objects
  * behind the code's .rodata and jump tables, which does not match the unit's layout), and so does marking the
  * six definitions `__declspec(weak)` (layout stays right, full link matches; rejected as a hack). What makes
  * the original compile leave them out of the pool is unknown (docs/matching-notes.md, "asset_path.c").
  */
-AssetLoadMode lbl_8018AD90 = { 2, 0 };
+AssetLoadMode asset_load_mode = { 2, 0 };
 
 /* printf formats of the loose files, by kind. */
-const char* lbl_8018AD98[9] = {
+const char* asset_path_formats[9] = {
     "Texture/0_system/sys%03d.tpl",
     "Texture/1_picture/m%03d.tpl",
     "Texture/2_minimap/map%03d.tpl",
@@ -43,7 +43,7 @@ const char* lbl_8018AD98[9] = {
 };
 
 /* The archive each kind lives in. */
-const char* lbl_8018ADBC[9] = {
+const char* asset_archive_names[9] = {
     "Texture/SYSTEM.MRG",
     "Texture/PICTURE.MRG",
     "Texture/MINIMAP.MRG",
@@ -56,25 +56,25 @@ const char* lbl_8018ADBC[9] = {
 };
 
 /* Byte offsets of the members of SYSTEM.MRG (the last entry is the file size). */
-u32 lbl_8018ADE0[8] = {
+u32 asset_system_offsets[8] = {
     0x00000000, 0x00020BA0, 0x00025FA0, 0x00062A00, 0x00066240, 0x00080CE0, 0x000F3520, 0x000F6260,
 };
 
 /* Byte offsets of the members of EVENT.MRG. */
-u32 lbl_8018AE00[10] = {
+u32 asset_event_offsets[10] = {
     0x00000000, 0x00025840, 0x0004B080, 0x000708C0, 0x00096100,
     0x000BB940, 0x000E1180, 0x001069C0, 0x0012C200, 0x001D5140,
 };
 
 /* Byte offsets of the members of EFFECT.MRG. */
-u32 lbl_8018AE28[2] = {
+u32 asset_effect_offsets[2] = {
     0x00000000,
     0x00033F80,
 };
 
-AssetState lbl_801B7478;
+AssetState asset_state;
 
-s32 fn_8008F8D4(TplDescriptor* desc, s32 map, AssetTexMode* mode)
+s32 asset_bind_texture(TplDescriptor* desc, s32 map, AssetTexMode* mode)
 {
     GXTexObj tex_ci;
     GXTexObj tex;
@@ -89,7 +89,7 @@ s32 fn_8008F8D4(TplDescriptor* desc, s32 map, AssetTexMode* mode)
         return -1;
     }
     if (map < 0) {
-        map = fn_8008FB24(desc);
+        map = asset_alloc_tex_map(desc);
     }
     if (desc->image->min_lod == desc->image->max_lod) {
         mipmap = 0;
@@ -119,9 +119,9 @@ s32 fn_8008F8D4(TplDescriptor* desc, s32 map, AssetTexMode* mode)
     return map;
 }
 
-s32 fn_8008FB24(TplDescriptor* desc)
+s32 asset_alloc_tex_map(TplDescriptor* desc)
 {
-    AssetState* st = &lbl_801B7478;
+    AssetState* st = &asset_state;
     int i;
 
     for (i = 0; i < ASSET_TEXMAP_COUNT; i++) {
@@ -140,9 +140,9 @@ s32 fn_8008FB24(TplDescriptor* desc)
     return st->next_victim;
 }
 
-void fn_8008FC38(void)
+void asset_reset_tex_maps(void)
 {
-    AssetState* st = &lbl_801B7478;
+    AssetState* st = &asset_state;
     int i;
 
     for (i = 0; i < ASSET_TEXMAP_COUNT; i++) {
@@ -152,7 +152,7 @@ void fn_8008FC38(void)
     GXInvalidateTexAll();
 }
 
-TplDescriptor* fn_8008FC84(u8 kind, u8 sub, int index)
+TplDescriptor* asset_get_image(u8 kind, u8 sub, int index)
 {
     AssetEntry* entry;
 
@@ -162,7 +162,7 @@ TplDescriptor* fn_8008FC84(u8 kind, u8 sub, int index)
     if (sub >= 0xFF) {
         return NULL;
     }
-    entry = fn_80090970(kind, sub);
+    entry = asset_find_loaded(kind, sub);
     if (entry == NULL) {
         return NULL;
     }
@@ -172,7 +172,7 @@ TplDescriptor* fn_8008FC84(u8 kind, u8 sub, int index)
     return &entry->palette->descriptors[index];
 }
 
-int fn_8008FD14(u8 kind, u8 sub)
+int asset_release(u8 kind, u8 sub)
 {
     BOOL enabled;
     int removed;
@@ -181,10 +181,10 @@ int fn_8008FD14(u8 kind, u8 sub)
 
     enabled = OSDisableInterrupts();
     removed = 0;
-    for (entry = lbl_801B7478.head; entry != NULL; entry = next) {
+    for (entry = asset_state.head; entry != NULL; entry = next) {
         next = entry->next;
         if ((kind == ASSET_ANY || entry->kind == kind) && (sub == ASSET_ANY || entry->sub == sub)) {
-            if (fn_80090790(entry) != 0) {
+            if (asset_free(entry) != 0) {
                 removed = 1;
             }
         }
@@ -193,7 +193,7 @@ int fn_8008FD14(u8 kind, u8 sub)
     return removed;
 }
 
-int fn_8008FDBC(TplPalette* tpl)
+int tpl_unpack(TplPalette* tpl)
 {
     u32 i;
 
@@ -225,24 +225,24 @@ int fn_8008FDBC(TplPalette* tpl)
     return 1;
 }
 
-void fn_8008FE98(DvdRequest* req, int ok)
+void asset_on_loaded(DvdRequest* req, int ok)
 {
     AssetEntry* entry = (AssetEntry*)req->user;
 
     if (ok != 0) {
         entry->palette = (TplPalette*)req->dest;
-        if (fn_8008FDBC(entry->palette) == 0) {
+        if (tpl_unpack(entry->palette) == 0) {
             ok = 0;
         }
     } else {
         entry->palette = NULL;
     }
     if (ok == 0) {
-        fn_80090790(entry);
+        asset_free(entry);
     }
 }
 
-int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
+int asset_load_file(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
 {
     BOOL enabled;
     int paused;
@@ -255,18 +255,18 @@ int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
         return 0;
     }
     enabled = OSDisableInterrupts();
-    if (fn_800909F0(kind, sub) != NULL) {
+    if (asset_find(kind, sub) != NULL) {
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    entry = fn_8009087C();
+    entry = asset_new_entry();
     if (entry == NULL) {
         OSRestoreInterrupts(enabled);
         return 0;
     }
     paused = dvd_loader_pause(1);
-    if (dvd_request_queue(kind | 0x30000000, 0, path, dest, size, offset, fn_8008FE98, entry) == NULL) {
-        fn_80090790(entry);
+    if (dvd_request_queue(kind | 0x30000000, 0, path, dest, size, offset, asset_on_loaded, entry) == NULL) {
+        asset_free(entry);
         dvd_loader_pause(paused);
         OSRestoreInterrupts(enabled);
         return 0;
@@ -281,7 +281,7 @@ int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
     return 1;
 }
 
-s32 fn_8009005C(u8 kind, u8 sub, int id)
+s32 asset_load(u8 kind, u8 sub, int id)
 {
     s32 size = -1;
     u32 offset = 0;
@@ -290,13 +290,13 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
 
     switch (kind) {
     case 0:
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             if (sub >= 7) {
                 return 0;
             }
-            offset = lbl_8018ADE0[sub];
-            size = lbl_8018ADE0[sub + 1] - offset;
-            path = (char*)lbl_8018ADBC[kind];
+            offset = asset_system_offsets[sub];
+            size = asset_system_offsets[sub + 1] - offset;
+            path = (char*)asset_archive_names[kind];
         } else {
             switch (sub) {
             case 0:
@@ -361,7 +361,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
             id = 0x362;
             break;
         }
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             int index = fn_800A55C0(id);
 
 #ifdef TARGET_PC
@@ -378,9 +378,9 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
 #endif
             size = 0x1240;
             offset = index * 0x1240;
-            path = (char*)lbl_8018ADBC[kind];
+            path = (char*)asset_archive_names[kind];
         } else {
-            snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            snprintf(buf, 0x80, asset_path_formats[kind], id);
             path = buf;
         }
         break;
@@ -388,17 +388,17 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         if (id < 0 || id >= 0x17) {
             return 0;
         }
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             size = 0x1240;
             offset = id * 0x1240;
-            path = (char*)lbl_8018ADBC[kind];
+            path = (char*)asset_archive_names[kind];
         } else {
-            snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            snprintf(buf, 0x80, asset_path_formats[kind], id);
             path = buf;
         }
         break;
     case 3:
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             int index;
 
             switch (id) {
@@ -432,22 +432,22 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
             default:
                 return 0;
             }
-            offset = lbl_8018AE00[index];
-            size = lbl_8018AE00[index + 1] - offset;
-            path = (char*)lbl_8018ADBC[kind];
+            offset = asset_event_offsets[index];
+            size = asset_event_offsets[index + 1] - offset;
+            path = (char*)asset_archive_names[kind];
         } else {
-            snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            snprintf(buf, 0x80, asset_path_formats[kind], id);
             path = buf;
         }
         break;
     case 4:
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             if (sub >= 1) {
                 return 0;
             }
-            offset = lbl_8018AE28[sub];
-            size = lbl_8018AE28[sub + 1] - offset;
-            path = (char*)lbl_8018ADBC[kind];
+            offset = asset_effect_offsets[sub];
+            size = asset_effect_offsets[sub + 1] - offset;
+            path = (char*)asset_archive_names[kind];
         } else {
             switch (sub) {
             case 0:
@@ -462,17 +462,17 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         if (id < 0 || id >= 0x39) {
             return 0;
         }
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             size = 0x1840;
             offset = id * 0x1840;
-            path = (char*)lbl_8018ADBC[kind];
+            path = (char*)asset_archive_names[kind];
         } else {
-            snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+            snprintf(buf, 0x80, asset_path_formats[kind], id);
             path = buf;
         }
         break;
     case 6:
-        if (lbl_8018AD90.mode != 0) {
+        if (asset_load_mode.mode != 0) {
             size = 0x1840;
             if (sub >= 10) {
                 if (id < 0 || id >= 8) {
@@ -485,7 +485,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
                 }
                 offset = id * 0x1840;
             }
-            path = (char*)lbl_8018ADBC[kind];
+            path = (char*)asset_archive_names[kind];
         } else {
             if (sub >= 10) {
                 if (id < 0 || id >= 8) {
@@ -496,7 +496,7 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
                 if (id < 0 || id >= 10) {
                     return 0;
                 }
-                snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+                snprintf(buf, 0x80, asset_path_formats[kind], id);
             }
             path = buf;
         }
@@ -505,20 +505,20 @@ s32 fn_8009005C(u8 kind, u8 sub, int id)
         if (kind >= ASSET_KIND_COUNT) {
             return 0;
         }
-        if (lbl_8018AD98[kind] == NULL) {
+        if (asset_path_formats[kind] == NULL) {
             return 0;
         }
-        snprintf(buf, 0x80, lbl_8018AD98[kind], id);
+        snprintf(buf, 0x80, asset_path_formats[kind], id);
         path = buf;
         break;
     }
     if (path != NULL) {
-        return fn_8008FF08(kind, sub, path, NULL, size, offset);
+        return asset_load_file(kind, sub, path, NULL, size, offset);
     }
     return 0;
 }
 
-void fn_80090654(DvdRequest* req, int ok)
+void asset_on_picture_archive_loaded(DvdRequest* req, int ok)
 {
     u8 kind = (u8)(uintptr_t)req->user;
     int i;
@@ -529,24 +529,24 @@ void fn_80090654(DvdRequest* req, int ok)
         case 0:
             for (i = 0; i < 0xB1; i++) {
                 tpl = (TplPalette*)((u8*)req->dest + i * 0x1240);
-                if (fn_8008FDBC(tpl) != 0) {
-                    fn_80090AA8(1, i, NULL, tpl);
+                if (tpl_unpack(tpl) != 0) {
+                    asset_register(1, i, NULL, tpl);
                 }
             }
             tpl = (TplPalette*)((u8*)req->dest + 0xD54C0);
-            if (fn_8008FDBC(tpl) != 0) {
-                fn_80090AA8(1, 0xB1, NULL, tpl);
+            if (tpl_unpack(tpl) != 0) {
+                asset_register(1, 0xB1, NULL, tpl);
             }
             break;
         }
     }
 }
 
-int fn_80090724(u8 kind, void* dest)
+int asset_load_picture_archive(u8 kind, void* dest)
 {
     switch (kind) {
     case 0:
-        if (dvd_request_queue(kind | 0x30000000 | 0x8000, 0, (char*)lbl_8018ADBC[1], dest, -1, 0, fn_80090654,
+        if (dvd_request_queue(kind | 0x30000000 | 0x8000, 0, (char*)asset_archive_names[1], dest, -1, 0, asset_on_picture_archive_loaded,
                         (void*)(uintptr_t)kind) != NULL) {
             return 1;
         }
@@ -555,9 +555,9 @@ int fn_80090724(u8 kind, void* dest)
     return 0;
 }
 
-int fn_80090790(AssetEntry* entry)
+int asset_free(AssetEntry* entry)
 {
-    AssetState* st = &lbl_801B7478;
+    AssetState* st = &asset_state;
     AssetEntry* prev = NULL;
     AssetEntry* cur;
 
@@ -586,9 +586,9 @@ int fn_80090790(AssetEntry* entry)
     return 0;
 }
 
-AssetEntry* fn_8009087C(void)
+AssetEntry* asset_new_entry(void)
 {
-    AssetState* st = &lbl_801B7478;
+    AssetState* st = &asset_state;
     AssetEntry* entry;
     AssetEntry* last;
     AssetEntry* cur;
@@ -606,13 +606,13 @@ AssetEntry* fn_8009087C(void)
     } else {
         st->head = entry;
     }
-    fn_80090918(entry, 0, sizeof(AssetEntry));
+    game_memset(entry, 0, sizeof(AssetEntry));
     entry->kind = 0xFF;
     entry->sub = 0xFF;
     return entry;
 }
 
-void fn_80090918(void* dst, u8 value, u32 size)
+void game_memset(void* dst, u8 value, u32 size)
 {
     u8* p = dst;
 
@@ -621,13 +621,13 @@ void fn_80090918(void* dst, u8 value, u32 size)
     }
 }
 
-AssetEntry* fn_80090970(u8 kind, u8 sub)
+AssetEntry* asset_find_loaded(u8 kind, u8 sub)
 {
     BOOL enabled;
     AssetEntry* entry;
 
     enabled = OSDisableInterrupts();
-    entry = fn_800909F0(kind, sub);
+    entry = asset_find(kind, sub);
     if (entry != NULL && entry->palette != ASSET_LOADING) {
         OSRestoreInterrupts(enabled);
         return entry;
@@ -636,9 +636,9 @@ AssetEntry* fn_80090970(u8 kind, u8 sub)
     return NULL;
 }
 
-AssetEntry* fn_800909F0(u8 kind, u8 sub)
+AssetEntry* asset_find(u8 kind, u8 sub)
 {
-    AssetState* st = &lbl_801B7478;
+    AssetState* st = &asset_state;
     BOOL enabled;
     AssetEntry* entry;
 
@@ -659,7 +659,7 @@ AssetEntry* fn_800909F0(u8 kind, u8 sub)
     return NULL;
 }
 
-int fn_80090AA8(u8 kind, u8 sub, char* name, TplPalette* table)
+int asset_register(u8 kind, u8 sub, char* name, TplPalette* table)
 {
     BOOL enabled;
     AssetEntry* entry;
@@ -674,11 +674,11 @@ int fn_80090AA8(u8 kind, u8 sub, char* name, TplPalette* table)
         return 0;
     }
     enabled = OSDisableInterrupts();
-    if (fn_800909F0(kind, sub) != NULL) {
+    if (asset_find(kind, sub) != NULL) {
         OSRestoreInterrupts(enabled);
         return 0;
     }
-    entry = fn_8009087C();
+    entry = asset_new_entry();
     if (entry == NULL) {
         OSRestoreInterrupts(enabled);
         return 0;
@@ -691,7 +691,7 @@ int fn_80090AA8(u8 kind, u8 sub, char* name, TplPalette* table)
     return 1;
 }
 
-void fn_80090B94(void)
+void asset_init(void)
 {
-    fn_80090918(&lbl_801B7478, 0, sizeof(AssetState));
+    game_memset(&asset_state, 0, sizeof(AssetState));
 }

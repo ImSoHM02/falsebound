@@ -18,7 +18,7 @@ void fn_800CAE14(void);
 void fn_800A8428(void);
 void fn_800A517C(void);
 void dvd_loader_init(void);
-void fn_80090B94(void);
+void asset_init(void);
 void game_pad_init(void);
 void cam_init(void);
 void fn_800A4C1C(void);
@@ -32,7 +32,7 @@ void model_create(s32 index);
 void tex_slot_main_init(s32 arg);
 void tex_slots_init_scratch(void);
 void fn_800CAD98(void);
-s32 fn_8009005C(u8 kind, u8 sub, int id);
+s32 asset_load(u8 kind, u8 sub, int id);
 void fn_8009D51C(s32 a, s32 b);
 
 void game_shutdown(void)
@@ -63,7 +63,7 @@ void game_init(void)
     fn_800A8428();
     fn_800A517C();
     dvd_loader_init();
-    fn_80090B94();
+    asset_init();
     game_pad_init();
     cam_init();
     fn_800A4C1C();
@@ -83,8 +83,8 @@ void game_init(void)
     tex_slot_main_init(4);
     tex_slots_init_scratch();
     fn_800CAD98();
-    fn_8009005C(0, 0, 0);
-    fn_8009005C(0, 1, 0);
+    asset_load(0, 0, 0);
+    asset_load(0, 1, 0);
     HSD_SetPixelFmt(1, 0);
     {
         GXColor clear = { 0, 0, 0, 0 };

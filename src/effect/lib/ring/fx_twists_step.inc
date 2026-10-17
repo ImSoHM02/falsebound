@@ -60,7 +60,7 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
             math_mtx_translate_apply(cam, &tw->pos);
             PSMTXConcat(view, cam, mm);
         }
-        tex = (GameTexBuf*)fn_8008FC84(4, 0, tw->tex);
+        tex = (GameTexBuf*)asset_get_image(4, 0, tw->tex);
         q.q.hdr.flags = 0x886;
         q.q.hdr.tag = 0x78;
         q.q.hdr.count_m1 = 3;

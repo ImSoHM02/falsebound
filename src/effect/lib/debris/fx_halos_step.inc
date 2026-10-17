@@ -31,7 +31,7 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
     s32 tick;
     s32 v;
 
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {

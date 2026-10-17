@@ -11,7 +11,7 @@
  *
  * Glyph codes: a text is an array of u16 glyph codes. The low 13 bits select
  * a 24x24 cell in the font textures (page = code / 100, column = code % 10,
- * row = code / 10 % 10, 10 x 10 cells per page, fetched with fn_8008FC84(8, 0,
+ * row = code / 10 % 10, 10 x 10 cells per page, fetched with asset_get_image(8, 0,
  * page)); bit 0x2000 marks a half-width glyph (12 px instead of 24 px). The
  * code recorded by fn_80091B80 as TextState.newline_code ends a line.
  *
@@ -130,7 +130,7 @@ void fn_80091ADC(int w, int h);
 /* 0x80091B00: stores cam_hud_depth(arg) as the depth of the text quads. */
 void fn_80091B00(int arg);
 
-/* 0x80091B2C: registers the message/text asset table (fn_80090AA8(8, 0, 0, lbl_80148EBC)). */
+/* 0x80091B2C: registers the message/text asset table (asset_register(8, 0, 0, lbl_80148EBC)). */
 void fn_80091B2C(void);
 
 u16 fn_80091B60(void); /* TextState.space_code */

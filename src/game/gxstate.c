@@ -33,8 +33,8 @@ const GXColor lbl_800EC9DC = { 0, 0, 0, 0 };
 
 /* Functions of units that are not matched yet. */
 f32 cam_hud_depth(u32 layer);
-void fn_8008FC38(void);
-s32 fn_8008F8D4(GameTexBuf* tex, s32 map, GfxNib* nib);
+void asset_reset_tex_maps(void);
+s32 asset_bind_texture(GameTexBuf* tex, s32 map, GfxNib* nib);
 void gfx_draw_prim(GfxPrim* prim);
 
 /* Functions of this unit used before their definition. */
@@ -1097,7 +1097,7 @@ void gfx_draw_prim(GfxPrim* prim)
                 }
             }
             gxcache_tex_count(ntex);
-            fn_8008F8D4(tex, 0, nib);
+            asset_bind_texture(tex, 0, nib);
             gxcache_tev_stage(0, tev);
             gxcache_tev_order(0, mtx, 0);
             cur = extra;
@@ -1110,10 +1110,10 @@ void gfx_draw_prim(GfxPrim* prim)
                         gfx_tex_missing(i);
                         return;
                     }
-                    fn_8008F8D4(ltex, i, nib);
+                    asset_bind_texture(ltex, i, nib);
                 }
 #else
-                fn_8008F8D4(*(GameTexBuf**)cur, i, nib);
+                asset_bind_texture(*(GameTexBuf**)cur, i, nib);
 #endif
                 gxcache_tev_stage(i, (GameTevIn*)(cur + 4));
                 gxcache_tev_order(i, mtx, i);
@@ -1613,7 +1613,7 @@ void gfx_begin_frame(s32 init)
         gfx_tex_table_reset(); /* PC: 32-bit handle, see port/docs/prim-handles.md */
 #endif
     }
-    fn_8008FC38();
+    asset_reset_tex_maps();
     i = 3;
     PSMTXIdentity(ident);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), cam);

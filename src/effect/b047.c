@@ -96,14 +96,14 @@ s32 _unresolved(B047Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
-        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x32);
-        w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0);
-        w->tex[5] = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
-        w->tex[6] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2F);
-        w->tex[7] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
+        w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
+        w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x32);
+        w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0);
+        w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
+        w->tex[6] = (GameTexBuf*)asset_get_image(4, 0, 0x2F);
+        w->tex[7] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
         fn_800ACEB0(w->target, 0, 0x4A);
         fn_800ACEB0(w->target, 1, 0x4B);
         cam_get_eye(-1, &w->shake.eye);

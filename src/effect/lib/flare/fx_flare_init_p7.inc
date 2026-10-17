@@ -10,7 +10,7 @@ static s32 fx_flare_init_p7(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w)
     s32 ret;
     s32 i;
 
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x17);
     w->stage = 0;
     w->frame = 0;
     w->half_w = 15.0f;
