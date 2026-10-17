@@ -1052,3 +1052,12 @@ z175 fn_169_4C54 fx_rkt_flakes_step rkt/fx_rkt_flakes_step.inc
 b105 fn_113_728 fx_b7_part_init_b105 b7/fx_b7_part_init_b105.inc
 b159 fn_228_52F0 fx_strips_step_b159 strip/fx_strips_step_b159.inc
 b159 fn_228_58F8 fx_b159_bridges_step strip/fx_b159_bridges_step.inc
+z267 fn_42_CC0 fx_z267_init z267/fx_z267_init.inc
+z267 fn_42_134C fx_z267_step z267/fx_z267_step.inc
+z267 fn_42_2268 fx_mb_draw_z267 z267/fx_mb_draw_z267.inc
+z267 fn_42_2AB0 fx_model12_draw_z267 z267/fx_model12_draw_z267.inc
+z267 fn_42_2DC4 fx_motes64_place_z267 z267/fx_motes64_place_z267.inc
+z267 fn_42_2FA8 fx_sparks64_draw_z267 z267/fx_sparks64_draw_z267.inc
+z267 fn_42_35E4 fx_scr9_draw_z267 z267/fx_scr9_draw_z267.inc
+z267 fn_42_3A44 fx_helix32_place_z267 z267/fx_helix32_place_z267.inc
+z267 fn_42_3F60 fx_rings2x2_place_z267 z267/fx_rings2x2_place_z267.inc
