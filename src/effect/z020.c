@@ -559,10 +559,18 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             fn_80096C5C(&anim);
             anim.set[0] = set;
             anim.chan[0].frame = frame;
+#ifdef TARGET_PC
+            /* The original keeps the model's draw result (a pointer, only tested for NULL) in the picture's texture slot,
+             * which the screen copy below overwrites; on PC that slot is a 32-bit texture handle. */
+            if (fn_8009788C(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
+                fn_8009784C();
+            }
+#else
             w->tex[6] = (GameTexBuf*)fn_8009788C(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0);
             if (w->tex[6] != NULL) {
                 fn_8009784C();
             }
+#endif
             fn_80093E40();
         }
     }
