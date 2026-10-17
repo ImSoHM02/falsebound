@@ -48,7 +48,7 @@ The game code has no small data, so every unit owns `.text` and, where it has an
 | camera | Anchor `800EC298`; `HSD_CObj*` wrappers. |
 | unit_80094AD8 | 640x480 rect array at `800EC430`, bss `801BA990` (7 users). Delimited by the init functions at 136 and 146. |
 | model | Anchor `800EC440`; bss `801BBBC8` (66 users, 147..271); `custom_class_library`, `custom_hsd_mobj0/1`, `Model/BATTLE%02d.MRG`, `Model/LOCAL%02d.MRG`; JObj/AObj wrappers. |
-| unit_8009C110 | Anchor `800EC640`; bss `801BBC70` (39 users); five `.data` tables whose handlers pair with region A functions (`fn_8002F1D8`/`fn_800240F0`, ...); VI/render glue. |
+| unit_8009C110 | Anchor `800EC640`; bss `801BBC70` (39 users); five `.data` tables whose handlers pair with region A functions (`hub_exit`/`fn_800240F0`, ...); VI/render glue. |
 | gxstate | Anchor `800EC928`; GX state-cache wrappers (`GXSetZMode`, `GXSetBlendMode`, ... with one byte flag each in bss `801BBD38`). |
 | math | Anchor `800ECA08`; `PSMTX*`/`PSVEC*` wrappers, `sinf`/`cosf`/`sqrtf`/`atan2f`. |
 | unit_800A2BA8 | One function: zeroes bss `801BC098` (0x620), `psInitParticle`/`psInitGenerator`/`psInitAppSRT`, particle callbacks. |

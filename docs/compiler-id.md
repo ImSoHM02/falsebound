@@ -766,14 +766,14 @@ Evidence, per setting (GC/1.3.2, `-O4,p -use_lmw_stmw on -sdata 0 -sdata2 0 -str
 
 | `-inline` | `pad.c` | `sys_init.c` |
 |---|---|---|
-| `auto` | 21 of 22 (`fn_8009301C`, the pad init, comes out 0x58 bytes instead of 0x48: it inlines `fn_80092D9C` and `fn_80092FE8`, which are defined earlier in the unit) | 9 of 9 |
+| `auto` | 21 of 22 (`game_pad_init`, the pad init, comes out 0x58 bytes instead of 0x48: it inlines `game_pad_set_stick_mode` and `game_pad_set_repeat`, which are defined earlier in the unit) | 9 of 9 |
 | `auto,level=1`, `auto,level=2` | 21 of 22 (still inlines one or both) | 9 of 9 |
-| `deferred,auto` | 16 of 22 (inlines callees defined later too, so `fn_80092A08`, `fn_80092B08`, `fn_80092C18`, `fn_80092C84`, `fn_80092FE8` and the init all change) | 8 of 9 (`game_init`) |
+| `deferred,auto` | 16 of 22 (inlines callees defined later too, so `game_pad_get_analog`, `game_pad_get_stick`, `game_pad_query_ports`, `game_pad_query`, `game_pad_set_repeat` and the init all change) | 8 of 9 (`game_init`) |
 | `noauto`, `on`, `deferred`, `off` | 22 of 22 | 9 of 9 |
 
 `auto` is therefore out, and so is `deferred,auto`. The unit-level test cannot tell `off` from `noauto`, `on` and `deferred` (they differ only for functions marked `inline`). The tiebreaker is the SDK's own `static inline` vertex writers in `GXVert.h` and `GXEnd` in `GXGeometry.h`:
 
-- `gxstate.c`'s draw code (`fn_800A0C3C`) and `thp.c` call the writers with `bl`. They sit in the unit as tiny out-of-line functions: `GXColor4u8` (`fn_800A120C`, four byte stores to `0xCC008000`), `GXEnd` (`fn_800A1224`, an empty `blr`), `GXTexCoord2f32`/`GXPosition2f32` (`fn_800A1228`, two float stores), `GXPosition3f32` (`fn_800A1238`, three), and in `thp.c` `fn_800CB6A4` (empty), `fn_800CB6A8` (two `sth`) and `fn_800CB6B8` (three floats).
+- `gxstate.c`'s draw code (`gfx_draw_prim`) and `thp.c` call the writers with `bl`. They sit in the unit as tiny out-of-line functions: `GXColor4u8` (`fn_800A120C`, four byte stores to `0xCC008000`), `GXEnd` (`fn_800A1224`, an empty `blr`), `GXTexCoord2f32`/`GXPosition2f32` (`fn_800A1228`, two float stores), `GXPosition3f32` (`fn_800A1238`, three), and in `thp.c` `fn_800CB6A4` (empty), `fn_800CB6A8` (two `sth`) and `fn_800CB6B8` (three floats).
 - A test compile of a draw function that calls `GXPosition3f32`, `GXTexCoord2f32`, `GXColor4u8` and `GXEnd`: under `noauto`, `on` and `deferred` every call is expanded in place and no helper is emitted. Under `off` the calls stay `bl`, and the compiler emits the called `static inline` functions as local functions **after the function that first uses them, in reverse order of first use**. In `gxstate.c` the first uses are `fn_800A1238`, `fn_800A1228`, `fn_800A1224`, `fn_800A120C` (in that order along the function) and the emitted order is `fn_800A120C`, `fn_800A1224`, `fn_800A1228`, `fn_800A1238`, exactly reversed. `-inline off` reproduces this byte for byte.
 
 Consequences for matching:
