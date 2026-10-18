@@ -774,8 +774,8 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         rot2 = rt;
         img = tex[i]->image;
         prim_set_tex_keep_mode(&p.hdr, (GameTexBuf*) tex[i], 0);
-        hh = (f32) (int) ((u32) img->height >> 1);
         hw = (f32) (int) ((u32) img->width >> 1);
+        hh = (f32) (int) ((u32) img->height >> 1);
         corners[0].x = -hw;
         corners[0].y = hh;
         corners[0].z = 0.0f;
