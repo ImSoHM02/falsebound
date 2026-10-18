@@ -3768,3 +3768,31 @@ clean; `effect_views.py` (wrappers generated into a scratch build dir) 30 views,
 sequence, any size), `cg.py MOD` (callees of every original function), `mfz.py MOD...` (per-function fuzzy from the report), `opd.py MOD FN`
 (mnemonic-only diff: shows the structural differences that register and stack noise hide), `m2c/` (drafts of all 26 bodies),
 `start_report.json`.
+
+## Link lane S: sprites, rings, burst (2026-10-19, Opus)
+
+No module linked; two shared bodies exact, two closer (fuzzy 181 rose, 74 to 100%, 0 dropped; WARN 116, MISSING 0;
+`233 files OK`, `main.dol: OK`).
+
+* **`fx_sprites_step` exact** (53 instances): `f32 depth[4]` (16 class) and the switch temps at function scope in the
+  original's order (`Vec t; f32 depth[4]; Vec t3; Vec t1; Vec t0;` after `corner`), case 2 as two swaps
+  (`t0 = v0; v0 = v2; v2 = t0; t1 = v1; ...`), chained corner stores (`corner[1].x = corner[2].x = size;` ...,
+  z chain last), `c = cos(rad); w = 0.5f * (1.0f + c);` and `c = sin(rad);` through one named temp.
+* **`fx_motes_step` exact** (21 instances; not owned by any lane, it blocked b052/b060/b064/b111/b070/b072): written like
+  `fx_debris_step` (atlas cell through `fx_cell_uv1c`, block-scope uv statics instead of file-scope arrays, which put
+  their addresses in registers), the sprites switch layout, `Mtx mv; Mtx view; Mtx cam;`, the four corner angles written
+  inline (a reused `ang` variable gave the last one another register), `k = cos(...)` named temp. **Behaviour fix:** the
+  texture-mode-2 / uv x2 branch tests `flags & 1` (target `clrlwi.`), not `& 2`; `& 2` is only the odd-frame dimming.
+* `fx_rings_step` 175 -> 25 register words, `fx_burst_step` 346 -> 92 (80 with writable colours): rows in
+  `docs/hard-functions.md`. **`fx_burst_step`'s ring colours and the `_unresolved` colour statics of b052 are writable
+  statics** (structure 0 only with `static GXColor` plus the `data_type` pragma), but the pragma names the pool and makes
+  `equiv_check` WARN on every non-exact function of the module, so the files keep `static const` until a module can link.
+* b052, b060, b064 `_unresolved`: spawn stores by index (`w->motes[slot].life`, the target addresses from the work base),
+  `s32 slot`, `s32` delay/life temps: 93 -> 99%. b052's is 5 register words from exact with the pragma (the noise-loop
+  counter and the debris slot share r26 in the target); `build/ls/idx.py` does the rewrite.
+* What links next: b052, b060, b064, b111 need only `fx_rings_step`, `fx_burst_step` and their `_unresolved` (then the
+  `data_type` pragma); b076 the same (its `fx_debris_step`/`fx_tails2_step` show 100.0 but are not exact yet: check pool
+  displacements); b120 needs `fx_rings_step`, `fx_rkt_tubes_step`, `fx_rkt_sparks_step`, `_unresolved`.
+* Tools (worktree `build/ls/`): `fsc.py` (copy of `link1/fsc.py` with `FSC_SRC`), `var.py`/`apply.py` (old/new text
+  variants), `combo.py` (all subsets), `decl.py` (declaration permutations / climb), `declset.py`, `regmap.py`
+  (register mapping of a diff), `fz.py` (fuzzy compare), `left.py` (modules near linking), `idx.py`.
