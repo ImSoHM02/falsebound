@@ -35,6 +35,14 @@
 #include "effect/lib/funnel/fx_orbit64_draw_r1.inc" /* @text 0x654C */
 #include "effect/lib/funnel/fx_funnel_orbs_r1.inc" /* @text 0x6908 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r1.inc" /* @text 0x6B6C */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x4CC) */
