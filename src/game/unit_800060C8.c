@@ -330,6 +330,7 @@ static int move_blocked(MapUnit* p, int slot, int side, int self);
 
 double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
+static void engage_overlay(void);
 /* @@NEXT_BATCH_ABOVE@@ */
 
 /* @@BLOCK_80024008@@ fn_80024008..fn_80025724 and their file-scope helpers go below this line, highest address first. */
@@ -1090,16 +1091,7 @@ void fn_8002478C(void)
         lbl_80190CF4[lbl_80190DA4].flags |= 1;
     }
     fn_8001B0B4();
-    {
-        MapScene* q = &g_map;
-        GXColor c = { 0x80, 0x80, 0x80, 0x80 };
-        if (q->mode == 9) {
-            fn_8002AB14(&c);
-            if (q->engage_frame >= 6 && q->engage_frame < 0x5C) {
-                fn_800AED60();
-            }
-        }
-    }
+    engage_overlay();
     fn_80007618();
     fn_80015A24();
     if (g->mode != 3 && g->mode != 4 && g->mode != 9 && g->mode != 0x3E7) {
@@ -2664,6 +2656,7 @@ void fn_8001CFEC(void)
 {
     MapScene* g = &g_map;
     HubScript* ctx = hub_get_script();
+    f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
     ArmySlot* slot;
     s8 step;
     int i;
@@ -5098,6 +5091,7 @@ void fn_80018318(void)
     MapScene* g = &g_map;
     HubScript* ctx = hub_get_script();
     f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
+    u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
     f32 dx;
     f32 dz;
     f32 len;
@@ -7011,7 +7005,9 @@ void fn_80013614(void)
 void fn_80012AF4(u8 alpha)
 {
     MapScene* g = &g_map;
+    GXColor d = { 0x80, 0x80, 0x80, 0x80 };
     GXColor c = { 0x80, 0x80, 0x80, 0x80 };
+    GXColor shadow = { 0, 0, 0x30, 0x80 };
     MapUnit* base;
     f32 f;
     int i;
@@ -7198,6 +7194,7 @@ void fn_8001236C(u8 alpha)
     MapScene* g = &g_map;
     GXColor d = { 0x80, 0x80, 0x80, 0x80 };
     GXColor c = { 0x80, 0x80, 0x80, 0x80 };
+    GXColor shadow = { 0, 0, 0x30, 0x80 };
     Sprite2D spr;
     f32 ys[7];
     MapUnit* base;
@@ -7326,6 +7323,7 @@ void fn_80011988(u8 alpha)
     MapScene* g = &g_map;
     GXColor d = { 0x80, 0x80, 0x80, 0 };
     GXColor c = { 0x80, 0x80, 0x80, 0 };
+    GXColor shadow = { 0, 0, 0x30, 0 };
     f32 ys[5];
     ArmySlot* a;
     int i;
@@ -7421,6 +7419,7 @@ void fn_80010B28(u8 alpha)
     MapScene* g = &g_map;
     GXColor d = { 0x80, 0x80, 0x80, 0 };
     GXColor c = { 0x80, 0x80, 0x80, 0 };
+    GXColor shadow = { 0, 0, 0x30, 0 };
     f32 ys[5];
     ArmySlotMonster* m;
     int i;
@@ -8501,6 +8500,7 @@ void fn_8000BBA8(void)
     MapScene* g = &g_map;
     GXColor d = { 0x80, 0x80, 0x80, 0x80 };
     GXColor c = { 0x80, 0x80, 0x80, 0x80 };
+    GXColor shadow = { 0, 0, 0x30, 0x80 };
     u32 frame;
     MapUnit* base;
     MapUnit* unit;
@@ -9076,6 +9076,7 @@ void fn_80009414(void)
     MapScene* g = &g_map;
     GXColor d = { 0x80, 0x80, 0x80, 0 };
     GXColor c = { 0x80, 0x80, 0x80, 0 };
+    GXColor shadow = { 0, 0, 0x30, 0 };
     MapUnit* base;
     MapUnit* u;
     MapNode* node;
@@ -10213,6 +10214,22 @@ int fn_800079D4(void)
         g->engage_frame++;
     }
     return 0;
+}
+
+/* The engagement overlay (map mode 9): the screen frame and, during the approach, the battle start flash. */
+static void engage_overlay(void)
+{
+    MapScene* g = &g_map;
+    GXColor c = { 0x80, 0x80, 0x80, 0x80 };
+    GXColor c2 = { 0x10, 0x80, 0x10, 0x80 };
+    GXColor shadow = { 0, 0, 0x30, 0x80 };
+
+    if (g->mode == 9) {
+        fn_8002AB14(&c);
+        if (g->engage_frame >= 6 && g->engage_frame < 0x5C) {
+            fn_800AED60();
+        }
+    }
 }
 
 void fn_80007618(void)
