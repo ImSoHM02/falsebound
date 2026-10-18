@@ -164,7 +164,9 @@ int fn_800E2DA4(void)
         return 1;
     }
     for (i = 0; i < 4; i++) {
-        if (g_sd->f32A08[i].a != 0) {
+        /* the slot's first halfword (its sequence id) read through the slot address: the original forms
+           (g_sd + i * 8) + 0x32A08 here, where `.a` gives g_sd + (i * 8 + 0x32A08) */
+        if (*(u16*)&g_sd->f32A08[i] != 0) {
             p = lbl_8018E270[g_sd->f32A08[i].a & 0xFFF];
             snd_seq_run(p + 1, p[0]);
         }
