@@ -3993,49 +3993,51 @@ void fn_8001BE54(void)
 {
     MapScene* g = &g_map;
     int j;
-    int off;
     int next;
     int slot;
     MapLightKey* nk;
     MapLightDesc* nd;
 
-    for (j = 0, off = 0; j < 3; j++, off += 0x20) {
-        next = g_map_lights[j].key;
-        next = (next + 1) & ~(((s32) ~((next - 2) | (2 - next))) >> 31);
+    for (j = 0; j < 3; j++) {
+        if (g_map_lights[j].key == 2) {
+            next = 0;
+        } else {
+            next = g_map_lights[j].key + 1;
+        }
         if (g->hour == g_map_lights[j].time[2] && g->minute == 0) {
             g_map_lights[j].key = next;
             next++;
-            g_map_lights[j].time[0] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 9];
-            g_map_lights[j].time[1] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0xA];
-            g_map_lights[j].time[2] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0xB];
+            g_map_lights[j].time[0] = g_map_light_keys[g_map_lights[j].key][j].time[0];
+            g_map_lights[j].time[1] = g_map_light_keys[g_map_lights[j].key][j].time[1];
+            g_map_lights[j].time[2] = g_map_light_keys[g_map_lights[j].key][j].time[2];
         }
         if (g->hour == g_map_lights[j].time[0] && g->minute == 0) {
-            g_map_lights[j].rgbf[0] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x10];
-            g_map_lights[j].rgbf[1] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x11];
-            g_map_lights[j].rgbf[2] = KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x12];
+            g_map_lights[j].rgbf[0] = g_map_light_keys[g_map_lights[j].key][j].rgb[0];
+            g_map_lights[j].rgbf[1] = g_map_light_keys[g_map_lights[j].key][j].rgb[1];
+            g_map_lights[j].rgbf[2] = g_map_light_keys[g_map_lights[j].key][j].rgb[2];
             g_map_lights[j].rgb_step[0] = g_map_lights[j].rgb_step[1] = g_map_lights[j].rgb_step[2] = g_map_lights[j].pos_step[0] =
                 g_map_lights[j].pos_step[1] = g_map_lights[j].pos_step[2] = g_map_lights[j].desc_step[0] = g_map_lights[j].desc_step[1] = 0.0f;
-            g_map_lights[j].pos[0] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x14];
-            g_map_lights[j].pos[1] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x18];
-            g_map_lights[j].pos[2] = *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x1C];
+            g_map_lights[j].pos[0] = g_map_light_keys[g_map_lights[j].key][j].pos[0];
+            g_map_lights[j].pos[1] = g_map_light_keys[g_map_lights[j].key][j].pos[1];
+            g_map_lights[j].pos[2] = g_map_light_keys[g_map_lights[j].key][j].pos[2];
             g_map_lights[j].desc.ref_br = g_map_light_descs[g_map_lights[j].key].ref_br;
             g_map_lights[j].desc.ref_dist = g_map_light_descs[g_map_lights[j].key].ref_dist;
             g_map_lights[j].desc.dist_func = g_map_light_descs[g_map_lights[j].key].dist_func;
         }
         if (g->hour == g_map_lights[j].time[2] - g_map_lights[j].time[1] && g->minute == 0) {
-            nk = (MapLightKey*) ((u8*) g_map_light_keys + next * 0x60 + off);
+            nk = &g_map_light_keys[next][j];
             nd = &g_map_light_descs[next];
-            g_map_lights[j].rgb_step[0] = ((f32) nk->rgb[0] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x10])
+            g_map_lights[j].rgb_step[0] = ((f32) nk->rgb[0] - (f32) g_map_light_keys[g_map_lights[j].key][j].rgb[0])
                                           / (f32) (g_map_lights[j].time[1] * 0x708);
-            g_map_lights[j].rgb_step[1] = ((f32) nk->rgb[1] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x11])
+            g_map_lights[j].rgb_step[1] = ((f32) nk->rgb[1] - (f32) g_map_light_keys[g_map_lights[j].key][j].rgb[1])
                                           / (f32) (g_map_lights[j].time[1] * 0x708);
-            g_map_lights[j].rgb_step[2] = ((f32) nk->rgb[2] - (f32) KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x12])
+            g_map_lights[j].rgb_step[2] = ((f32) nk->rgb[2] - (f32) g_map_light_keys[g_map_lights[j].key][j].rgb[2])
                                           / (f32) (g_map_lights[j].time[1] * 0x708);
-            g_map_lights[j].pos_step[0] = (nk->pos[0] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x14])
+            g_map_lights[j].pos_step[0] = (nk->pos[0] - g_map_light_keys[g_map_lights[j].key][j].pos[0])
                                           / (f32) (g_map_lights[j].time[1] * 0x708);
-            g_map_lights[j].pos_step[1] = (nk->pos[1] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x18])
+            g_map_lights[j].pos_step[1] = (nk->pos[1] - g_map_light_keys[g_map_lights[j].key][j].pos[1])
                                           / (f32) (g_map_lights[j].time[1] * 0x708);
-            g_map_lights[j].pos_step[2] = (nk->pos[2] - *(f32*) &KEYB_b0b4[g_map_lights[j].key * 0x60 + off + 0x1C])
+            g_map_lights[j].pos_step[2] = (nk->pos[2] - g_map_light_keys[g_map_lights[j].key][j].pos[2])
                                           / (f32) (g_map_lights[j].time[1] * 0x708);
             g_map_lights[j].desc_step[0] = (nd->ref_br - g_map_light_descs[g_map_lights[j].key].ref_br)
                                            / (f32) (g_map_lights[j].time[1] * 0x708);
