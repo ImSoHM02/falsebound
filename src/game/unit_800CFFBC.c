@@ -1180,6 +1180,8 @@ int fn_800D0F5C(void)
     int i;
     int shown;
     int fh;
+    GXColor fc2;
+    GXColor tc2;
 
     if (g->pc == NULL) {
         return 0;
@@ -1193,15 +1195,16 @@ int fn_800D0F5C(void)
     for (i = 0; i < EVT_WINDOW_COUNT; i++, w++) {
         shown = 0;
         if (w->face < 0xFF || w->old_face < 0xFF) {
-            GXColor fc = { 0x80, 0x80, 0, 0 };
-            GXColor fc2;
-
             fh = 0x80;
             if (w->kind == 1) {
                 fh = 0x60;
             }
-            fc.a = w->face_alpha;
-            fc2 = fc;
+            {
+                GXColor fc = { 0x80, 0x80, 0, 0 };
+
+                fc.a = w->face_alpha;
+                fc2 = fc;
+            }
             if (w->wide) {
                 fn_800ACB0C(1, (f32) w->x, (f32) w->y, 608.0f, 96.0f, w->face_alpha);
             } else {
@@ -1223,7 +1226,6 @@ int fn_800D0F5C(void)
         }
         if (w->text < 0xFFFF || w->old_text < 0xFFFF) {
             GXColor tc = { 0, 0, 0, 0 };
-            GXColor tc2;
 
             tc.r = w->color[0];
             tc.g = w->color[1];
