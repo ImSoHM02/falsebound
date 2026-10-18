@@ -3129,10 +3129,10 @@ s32 fn_800BBBB4(s32 side, s32 mon)
 s32 fn_800BB934(s32 side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
+    MonsterStats* st = &b->side[side].monster[mon].slot->stats;
     s32 sh = side * 8;
     s32 sm = 0xFF << sh;
     s32 self = (1 << mon) << sh;
-    MonsterStats* st = &b->side[side].monster[mon].slot->stats;
     const SkillDef* sk;
     s32 n1;
     s32 n2;
@@ -3140,7 +3140,7 @@ s32 fn_800BB934(s32 side, s32 mon)
     s32 bit;
     s32 i;
 
-    if ((fn_800BADC0(sm, 0, 0, 0x1E) & self) == 0 && (fn_800BADC0(sm, 5, 1, 1) & self) == 0) {
+    if ((self & fn_800BADC0(sm, 0, 0, 0x1E)) == 0 && (self & fn_800BADC0(sm, 5, 1, 1)) == 0) {
         return 0;
     }
     n1 = (mon + 1) % 3;
@@ -8471,11 +8471,11 @@ s32 fn_800AE080(void)
 void fn_800ADE38(void)
 {
     BattleState* b = &lbl_801BF7E0;
-    MtxPtr view;
     BattlePopup* p = b->popup;
+    MtxPtr view;
     s32 n;
-    s32 i;
     s32 j;
+    s32 i;
 
     PopupSort e[BATTLE_POPUPS];
     s32 rank[BATTLE_POPUPS];
@@ -8486,7 +8486,7 @@ void fn_800ADE38(void)
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
         if (p->kind != BATTLE_POPUP_FREE && model_get_center(p->model_slot, &pos) != 0
             && math_world_to_view(&pos, view, &e[n].view, NULL) != 0) {
-            *(s32*) ((u8*) e + n * 16) = i;
+            e[(u32) n].index = i;
             n++;
         }
     }
