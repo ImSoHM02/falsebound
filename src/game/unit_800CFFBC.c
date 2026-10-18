@@ -1364,15 +1364,16 @@ void fn_800D0A88(int framed, int msg, GXColor* color, f32 x, f32 y)
 
 int fn_800D0900(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
-    GXColor shadow = { 0, 0, 0, 0 };
     GXColor shadow2;
-    f32 w = 40.0f * sx;
+    f32 w;
+    GXColor shadow = { 0, 0, 0, 0 };
 
     shadow.r = color->r >> 4;
     shadow.g = color->b >> 4;
     shadow.b = color->b >> 4;
     shadow.a = color->a;
     shadow2 = shadow;
+    w = 40.0f * sx;
     if (count == 0 || codes == NULL) {
         return 0;
     }
@@ -1387,20 +1388,21 @@ int fn_800D0900(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32
 
 int fn_800D0784(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
-    GXColor shadow = { 0, 0, 0, 0 };
     GXColor shadow2;
-    f32 w = 40.0f * sx;
+    f32 w;
+    GXColor shadow = { 0, 0, 0, 0 };
 
     shadow.r = color->r >> 4;
     shadow.g = color->b >> 4;
     shadow.b = color->b >> 4;
     shadow.a = color->a;
     shadow2 = shadow;
+    w = 40.0f * sx;
     if (count == 0 || codes == NULL) {
         return 0;
     }
     fn_80091250(count, codes, &w, NULL, sx, sy, spacing);
-    x = x - w * 0.5f;
+    x = x - w / 2.0f;
     fn_80091810(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
     fn_80091810(color, count, codes, x, y, sx, sy, spacing);
     return 1;
