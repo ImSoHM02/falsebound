@@ -4229,13 +4229,12 @@ u8 fn_8001B768(Vec* pos)
  * folds the low half of its address into the lwz. */
 void fn_8001B6FC(void)
 {
-    HudPanel* p = &lbl_80190CF4[1 - lbl_80190DA4];
     int i;
 
     for (i = 0; i < 6; i++) {
-        p->icon[i] = 0;
-        p->len[i] = 0;
-        p->msg[i] = 0;
+        lbl_80190CF4[1 - lbl_80190DA4].icon[i] = 0;
+        lbl_80190CF4[1 - lbl_80190DA4].len[i] = 0;
+        lbl_80190CF4[1 - lbl_80190DA4].msg[i] = 0;
     }
 }
 
