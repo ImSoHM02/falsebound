@@ -6,6 +6,9 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -18,6 +21,7 @@
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x410C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+#include "effect/lib/common/light_step.inc"
 /* @text 0x30 _unresolved (size 0xD40) */
 
 /*
@@ -49,21 +53,21 @@ typedef struct B041Work {
     /* 0x1E80 */ u8 noise[256];
 } B041Work;
 
-s32 _unresolved(B041Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
-    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
-    static const GXColor c_rb_b = { 0x80, 0x00, 0x00, 0x40 };
-    static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail_a = { 0xC0, 0x30, 0x40, 0x90 };
-    static const GXColor c_tail_b = { 0xC0, 0x30, 0x40, 0x60 };
-    static const GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x60, 0x80, 0xFF };
-    static const GXColor c_tw_b = { 0x60, 0x60, 0x80, 0xC0 };
-    static const GXColor c_tw_a = { 0x80, 0x00, 0x00, 0x20 };
+    static GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
+    static GXColor c_rb_b = { 0x80, 0x00, 0x00, 0x40 };
+    static GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_tail_a = { 0xC0, 0x30, 0x40, 0x90 };
+    static GXColor c_tail_b = { 0xC0, 0x30, 0x40, 0x60 };
+    static GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
+    static GXColor c_light = { 0xFF, 0x60, 0x80, 0xFF };
+    static GXColor c_tw_b = { 0x60, 0x60, 0x80, 0xC0 };
+    static GXColor c_tw_a = { 0x80, 0x00, 0x00, 0x20 };
+    B041Work* w;
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -80,7 +84,6 @@ s32 _unresolved(B041Work* w, s32 cmd)
     Vec rv;
     Vec* pp;
     Mtx m;
-    GXColor col;
     f32 mag;
     f32 len;
     f32 stepdeg;
@@ -90,17 +93,17 @@ s32 _unresolved(B041Work* w, s32 cmd)
     f32 dz;
     s32 i;
     s32 k;
-    s32 tick;
     s32 slot;
     u8 dly;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B041Work));
+        memset(arg, 0, sizeof(B041Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -295,42 +298,7 @@ s32 _unresolved(B041Work* w, s32 cmd)
             tw->rot.z = 0.0f;
         }
     }
-    if (w->light.life == 0) {
-        tick = 0;
-    } else if (w->light.delay != 0) {
-        w->light.delay--;
-        tick = 0;
-    } else {
-        w->light.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
-            fn_800A4B94(3);
-            light_end(3);
-        } else {
-            if (w->light.flags & 2) {
-                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
-            }
-            if (w->light.life < 8) {
-                col.r = (w->light.color.r >> 3) * w->light.life;
-                col.g = (w->light.color.g >> 3) * w->light.life;
-                col.b = (w->light.color.b >> 3) * w->light.life;
-            } else {
-                col = w->light.color;
-            }
-            {
-                HSD_LightPointDesc desc = desc_tpl;
-                HSD_LightPointDesc desc2;
-
-                desc.ref_br = w->light.ref_br;
-                desc.ref_dist = w->light.ref_dist;
-                desc2 = desc;
-                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
-            }
-            light_begin(3);
-        }
-    }
+    fx_light_step(&w->light);
     fx_twists_step(w->twists, ot, 16);
     fx_debris_step(w->debris, ot, 100);
     fx_discs_step(w->discs, ot, 3);
