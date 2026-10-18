@@ -3768,3 +3768,44 @@ clean; `effect_views.py` (wrappers generated into a scratch build dir) 30 views,
 sequence, any size), `cg.py MOD` (callees of every original function), `mfz.py MOD...` (per-function fuzzy from the report), `opd.py MOD FN`
 (mnemonic-only diff: shows the structural differences that register and stack noise hide), `m2c/` (drafts of all 26 bodies),
 `start_report.json`.
+
+## Nearest links lane N (2026-10-19, Opus): z267 and b180 linked
+
+Two modules linked (27 of 233 with them): **z267** and **b180**. Fuzzy 37 rose (12 to 100%), 0 dropped; `equiv_check` WARN 116
+(unchanged), MISSING 0; `233 files OK`, `main.dol: OK`; `data_check` clean for both.
+
+Made exact:
+* z267 (all four): `fx_sparks64_draw_z267` (`s32 cur` declared before `i`), `fx_z267_step` (`f32 z[2]` for the two depth outputs of
+  the end projections: the second call then sets its `&z[1]` first, as in the target; `done` after `i`), `fx_helix32_place_z267`
+  (the angles are induction variables: `b1 = spin * frame;` in the first block, `b1 += 0x2B8A3;` before the loop, `a1 = b1 + k * 0x6385;`
+  in it; the two products in the order a2, a1), `fx_helix64b_draw_n1` (see below).
+* b180: `fx_tumble_step` (also z180; b177 pool-only): case 1's swap temp at function scope (it sits above `depth`), case 2 as
+  `t0 = v0; v0 = v2; v2 = t0; t1 = v1; v1 = v3; v3 = t1;`, corners as chained stores (`c[1].x = c[2].x = sz; c[0].x = c[3].x = -sz;
+  c[0].y = c[1].y = sz; c[2].y = c[3].y = -sz; c[0].z = ... = 0.0f;`), the first texture through a `GameTexBuf* tex` local (the
+  `mr r0,r3; mr r4,r0` pair), `f = cos(...); f = 0.5f * (1.0f + f);`. `fx_beams2_step` (also b161, z180; z162 pool-only): the segment
+  code of the exact `fx_beams_step` (`sc = beam->scale;`, indexed table reads, `dir.y` before `dir.z`, the second triangle's `c[2].x`
+  early and `c[2].y` last). `fx_blur_step_n1` (also z180): `Vec pv[2]` with only `pv[1]` used, as in `fx_blur_step` (the element
+  address is held in a register across the loop; a plain `Vec` is rematerialised), `u1`/`v1` between the z chain and the colour
+  chain. `_unresolved`: writable colour statics (the accepted `data_type` pragma), the tumble spawn draws the delay first and stores it
+  after the life (`dl = (rand() >> 4) & 3; lm = ...; life = life_max = lm; delay = dl;`), declarations `j, tick, slot, dl, lm, i, np`.
+* `fx_helix64b_draw_n1` (z267, z171's comment only): `FxPrim1 dead` with both projections written into its vertex (`&dead.pos` is the
+  address the target keeps in r25), `Vec pe[2]` for the two ends (`pe[1]` is stored every point although only copied: an array
+  element store survives), the eight colour bytes (`cr..ca`, `cr2..ca2`) loaded before the sixteen stores, `GfxOT* ot` before `k`.
+  Rolled out to `fx_helix64_draw`, `fx_helix64b_draw` and `_r1`-`_r5` (22 instances, 147 -> 21 words; `build/vt/helix_roll.py`).
+
+Closer, not exact:
+* b131 `_unresolved`: 144 -> 127 words committed; **10 register words** with the writable-colour pragma. The arch is an inline helper
+  on a parameter block passed by pointer (`static inline void fx_b131_arch(B131Arch* hx)`; the reloads of n/amp/a0/da from the frame
+  are the aliasing of `*hx` with the stores through the path pointer), the light block is `fx_light_step_c`, the work parameter is
+  typed. Left: the noise cursor's register and the twist spawn's `idx`/pointer swap (`hard-functions.md`).
+* `fx_loops_step` (b143/b161/b166): three inline-helper shapes tried, still 18 words (pool base r31).
+* z098, b166 (`fx_coils_step`): not reached beyond a look (leads in `hard-functions.md`).
+
+Levers (new): an inline helper on a pointer-passed parameter block (frame reloads of its fields every iteration are the sign);
+an array of two `Vec`/`f32` where the target keeps an element address in a register or stores a copy that is never read; angle
+induction variables with the products in the first block; a call result through a local of another type gives `mr r0,r3; mr rX,r0`.
+
+Tools (worktree `build/`): `link3/fsc.py` and `link3/sbs.py` (side-by-side of one function), `vt/vt.py` (variant scorer, now deletes
+its temp dirs), `vt/vsbs.py` (side-by-side of an `.inc` variant), `vt/msbs.py` (of a whole-module variant), `vt/mv.py` (move a line to
+every position), `vt/perm.py` (all orders of N lines; `-` for a whole-module variant, `PERM_AFTER=` to skip earlier matches),
+`vt/helix_roll.py`.
