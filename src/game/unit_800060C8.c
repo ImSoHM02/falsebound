@@ -9584,8 +9584,6 @@ int fn_80008E58(u8 slot)
 int fn_80008D10(u8 slot)
 {
     MapScene* g = &g_map;
-    int i;
-    int cheap;
     MapNode* node;
     int free_slots;
     int a;
@@ -9596,20 +9594,9 @@ int fn_80008D10(u8 slot)
     a = TestBit(g->menu_flags, 1);
     b = TestBit(g->menu_flags, 0);
     c = TestBit(g->menu_flags, 2);
-    cheap = 0;
     free_slots = 0x200 - (b + a + c);
     node = (MapNode*) g_map_units[2][g->menu_base].data;
-    for (i = 0; i < node->garrison_count; i++) {
-        if (((ArmySlot*) g_map_units[0][node->garrison[i]].data)->marshal_def->ability == 2) {
-            cheap = 1;
-            break;
-        }
-    }
-    if (cheap) {
-        price = node->shop[slot].price * 3 / 4;
-    } else {
-        price = node->shop[slot].price;
-    }
+    price = shop_price(node, slot);
     if (price <= g->menu_amount && fn_800A6F54() < free_slots) {
         return 1;
     }
