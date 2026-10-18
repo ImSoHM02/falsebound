@@ -5158,6 +5158,7 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     s32 found;
     s32 slot;
     s32 busy;
+    s32 r;
 
     found = 0;
     if (fn_800AE47C(&mask_a, &tside, &tmon) != 0) {
@@ -5168,25 +5169,26 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     }
     if (effect_slot_status(b->unk3F0) != 0) {
         if (found != 0) {
-            fn_800B3C00(tside, tmon, effect_slot_result(b->unk3F0));
+            r = effect_slot_result(b->unk3F0);
+            fn_800B3C00(tside, tmon, r);
         }
         fn_800B9A90(1, side, mon);
-        return 0;
-    }
-    busy = 0;
-    slot = fn_800AE52C(side, mon);
-    if (model_is_loaded(slot) != 0) {
-        busy = fn_80096C38(slot);
-    }
-    if (busy == 0) {
-        if (found != 0) {
-            fn_800B6E00(side, mon, tside, tmon);
-        } else {
-            fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
-            fn_800BA474(tside, tmon, 2);
-            fn_800BA328(tside, 0x1F4);
+    } else {
+        slot = fn_800AE52C(side, mon);
+        busy = 0;
+        if (model_is_loaded(slot) != 0) {
+            busy = fn_80096C38(slot);
         }
-        return 1;
+        if (busy == 0) {
+            if (found != 0) {
+                fn_800B6E00(side, mon, tside, tmon);
+            } else {
+                fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+                fn_800BA474(tside, tmon, 2);
+                fn_800BA328(tside, 0x1F4);
+            }
+            return 1;
+        }
     }
     return 0;
 }
@@ -5482,9 +5484,9 @@ s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
     s32 tmon;
     s32 mask2;
     s32 mask_copy;
+    s32 r;
     s32 slot;
     s32 busy;
-    s32 r;
 
     if (effect_slot_status(b->unk3F0) != 0) {
         r = effect_slot_result(b->unk3F0);
@@ -5492,28 +5494,28 @@ s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
             fn_800B3C00(tside, tmon, r);
         }
         fn_800B9A90(3, side, mon);
-        return 0;
-    }
-    busy = 0;
-    slot = fn_800AE52C(side, mon);
-    if (model_is_loaded(slot) != 0) {
-        busy = fn_80096C38(slot);
-    }
-    if (busy == 0) {
-        mask_copy = mask;
-        mask2 = b->unk3E8 | (mask_extra & ~mask);
-        while (fn_800AE47C(&mask_copy, &tside, &tmon) != 0) {
-            fn_800B6414(side, mon, tside, tmon);
+    } else {
+        slot = fn_800AE52C(side, mon);
+        busy = 0;
+        if (model_is_loaded(slot) != 0) {
+            busy = fn_80096C38(slot);
         }
-        while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-            fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+        if (busy == 0) {
+            mask_copy = mask;
+            mask2 = b->unk3E8 | (mask_extra & ~mask);
+            while (fn_800AE47C(&mask_copy, &tside, &tmon) != 0) {
+                fn_800B6414(side, mon, tside, tmon);
+            }
+            while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+                fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+            }
+            mask2 = mask_extra & ~mask;
+            while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
+                fn_800BA474(tside, tmon, 2);
+                fn_800BA328(tside, 0x1F4);
+            }
+            return 1;
         }
-        mask2 = mask_extra & ~mask;
-        while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-            fn_800BA474(tside, tmon, 2);
-            fn_800BA328(tside, 0x1F4);
-        }
-        return 1;
     }
     return 0;
 }
@@ -8387,7 +8389,7 @@ s32 fn_800AE1F0(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age
             if (duration > 1) {
                 d = duration;
             }
-            p->step = (d + target - 1) / d;
+            p->step = (d - 1 + target) / d;
             p->age = 0;
             h = 1;
             if (age_max > 1) {
