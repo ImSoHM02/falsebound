@@ -34,7 +34,7 @@
 <text x="331.1" y="280.1" font-size="10" fill="#ffffff">card_data</text>
 <path d="M394.4 325.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/game/unit_800A9AB8: 26/31 functions, 48.3% matched code, 96.41% fuzzy, 13056 bytes, in progress</title><rect x="328.1" y="332.5" width="75.3" height="58.1" fill="#74b0ea"/>
+<g><title>main/game/unit_800A9AB8: 26/31 functions, 48.3% matched code, 98.78% fuzzy, 13056 bytes, in progress</title><rect x="328.1" y="332.5" width="75.3" height="58.1" fill="#74b0ea"/>
 </g>
 <g><title>main/game/unit_800CCF1C: 5/14 functions, 3.9% matched code, 96.45% fuzzy, 12448 bytes, in progress</title><rect x="404.4" y="203.4" width="61.6" height="67.7" fill="#74b0ea"/>
 </g>
