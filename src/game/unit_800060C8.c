@@ -4067,7 +4067,12 @@ void fn_8001BE54(void)
 void fn_8001BB30(void)
 {
     MapScene* g = &g_map;
-    int next = (g_map_fog.key + 1) & ~(((s32) ~((g_map_fog.key - 2) | (2 - g_map_fog.key))) >> 31);
+    int next;
+    if (g_map_fog.key == 2) {
+        next = 0;
+    } else {
+        next = g_map_fog.key + 1;
+    }
 
     if (g->hour == g_map_fog.time[2] && g->minute == 0) {
         g_map_fog.key = next;
