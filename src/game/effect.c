@@ -3918,12 +3918,11 @@ s32 fn_800B9EBC(s32 side)
 /* @fn fn_800B9D88 */
 s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
 {
-    BattleSide* sa = &lbl_801BF7E0.side[side_a];
-    BattleSide* sb = &lbl_801BF7E0.side[side_b];
+    BattleMonster* ma = &lbl_801BF7E0.side[side_a].monster[mon_a];
+    BattleMonster* mb = &lbl_801BF7E0.side[side_b].monster[mon_b];
     s32 k;
     s32 j;
     s32 mask;
-    s32 bit;
 
     if (fn_800B799C(side_a, mon_a) == 0 || fn_800B799C(side_b, mon_b) == 0) {
         return -1;
@@ -3931,12 +3930,11 @@ s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
     for (k = 0; k < 9; k++) {
         mask = 0;
         for (j = 0; j < 2; j++) {
-            bit = 1 << j;
-            if (sa->monster[mon_a].slot->id == battle_combo_pair[k][j]) {
-                mask |= bit;
+            if (ma->slot->id == battle_combo_pair[k][j]) {
+                mask |= 1 << j;
             }
-            if (sb->monster[mon_b].slot->id == battle_combo_pair[k][j]) {
-                mask |= bit;
+            if (mb->slot->id == battle_combo_pair[k][j]) {
+                mask |= 1 << j;
             }
         }
         if (mask == 3) {
