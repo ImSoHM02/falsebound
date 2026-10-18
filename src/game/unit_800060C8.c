@@ -5570,14 +5570,12 @@ void fn_800170C0(void)
     MapScene* g = &g_map;
     Vec saved[32];
     Vec p;
-    MapNode* n;
     int i;
     int ang;
 
     if (g->hover_count == 1 && g->hover_side == 2
-        && ((n = (MapNode*) g_map_units[2][g->hover_unit].data, n->facility_a == 1) || n->facility_a == 2 || n->facility_b == 1
-            || n->facility_b == 2)) {
-        if (n->facility_a == 5 || n->facility_b == 5) {
+        && (((MapNode*) g_map_units[2][g->hover_unit].data)->facility_a == 1 || ((MapNode*) g_map_units[2][g->hover_unit].data)->facility_a == 2 || ((MapNode*) g_map_units[2][g->hover_unit].data)->facility_b == 1 || ((MapNode*) g_map_units[2][g->hover_unit].data)->facility_b == 2)) {
+        if (((MapNode*) g_map_units[2][g->hover_unit].data)->facility_a == 5 || ((MapNode*) g_map_units[2][g->hover_unit].data)->facility_b == 5) {
             g->range_radius = 500.0f;
         } else {
             g->range_radius = 250.0f;
