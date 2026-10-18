@@ -443,8 +443,8 @@ typedef struct MapScene {
     /* 0x07A */ u8 hq_enemy;
     /* 0x07B */ u8 unk7B;
     /* 0x07C */ u32 flags2;        /* bit 0: test/debug start */
-    /* 0x080 */ s32 time_total;    /* updates between the mission start and end times */
-    /* 0x084 */ s32 time_left;     /* counted down once per update */
+    /* 0x080 */ u32 time_total;    /* updates between the mission start and end times */
+    /* 0x084 */ u32 time_left;     /* counted down once per update */
     /* 0x088 */ u8 day;            /* game clock */
     /* 0x089 */ u8 hour;
     /* 0x08A */ u8 minute;

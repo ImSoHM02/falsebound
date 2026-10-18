@@ -81,7 +81,7 @@ effectively constant at 2. Lock-step is on from the second frame, so a slow fram
 Camera moves, model animation and the fade advance by it, so they count in 60 Hz units but step at 30 Hz.
 
 Second, logic counts frames (`u8`/`u16` timers). The map clock advances 2 game seconds per tick, so 30 ticks make one game minute,
-a game hour lasts 60 real seconds and a day 24 minutes.
+a game hour lasts 60 real seconds and a day 24 minutes. The mission's time budget (`MapScene.time_total`, counted down in `time_left`, both unsigned) is drawn as the clock bar: 162 units long at full time, its end colour going from green (red 0x20, green 0x80) to red (0x80, 0x20) as it shrinks (`fn_80015A24`).
 
 Third, the draw passes are not pure drawing. The map's HUD pass (`fn_8002478C`) advances the map clock (`fn_80024008`) and HUD state
 machines. The 3D pass and `cam_update_model_cam` advance camera animations, and `fade_draw` advances the fade. Model animation
