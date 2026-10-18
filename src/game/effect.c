@@ -3131,15 +3131,16 @@ s32 fn_800BB934(s32 side, s32 mon)
     BattleState* b = &lbl_801BF7E0;
     MonsterStats* st = &b->side[side].monster[mon].slot->stats;
     s32 sh = side * 8;
-    s32 sm = 0xFF << sh;
+    s32 sm;
+    s32 n1;
     s32 self = (1 << mon) << sh;
     const SkillDef* sk;
-    s32 n1;
     s32 n2;
     s32 combo;
     s32 bit;
     s32 i;
 
+    sm = 0xFF << sh;
     if ((self & fn_800BADC0(sm, 0, 0, 0x1E)) == 0 && (self & fn_800BADC0(sm, 5, 1, 1)) == 0) {
         return 0;
     }
@@ -3731,9 +3732,9 @@ void fn_800BA474(s32 side, s32 mon, s32 bonus)
         sl = bs->monster[mon].slot;
         if (sl != NULL) {
             d0 = EFFECT_ABS(sl->stats.aff[0] - as->marshal.aff[0]);
-            d1 = EFFECT_ABS(sl->stats.aff[1] - as->marshal.aff[1]);
-            d2 = EFFECT_ABS(sl->stats.aff[2] - as->marshal.aff[2]);
-            d = (d0 + d1 + d2) / 3;
+            d0 += EFFECT_ABS(sl->stats.aff[1] - as->marshal.aff[1]);
+            d0 += EFFECT_ABS(sl->stats.aff[2] - as->marshal.aff[2]);
+            d = d0 / 3;
             if (d < 5) {
                 bonus += 6;
             } else if (d < 0xB) {
