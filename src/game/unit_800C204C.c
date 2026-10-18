@@ -930,12 +930,9 @@ void fn_800C8664(void)
                 }
                 break;
             case 10: {
-                int lim = 7;
+                int lim = m->hint_b3 ? 10 : 7;
                 int idx;
 
-                if (m->hint_b3) {
-                    lim = 10;
-                }
                 m->unk134C[m->unk1457] = fn_800AE6AC(0);
                 idx = m->unk1457;
                 m->unk134C[10] += m->unk134C[idx];
