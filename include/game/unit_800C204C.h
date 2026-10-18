@@ -155,7 +155,9 @@ void fn_800C3B70(int id, u8 alpha);
 int fn_800C3770(int id, int page, int x, int y, int w, int h, u32 color);
 void fn_800C323C(int sub, int x, int y, int w, int h, u32 color);
 void fn_800C3514(int sub, int x, int y, int w, int h, u32 color);
-void fn_800C3204(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h);
+/* The colour is the last parameter (it still travels in r6, after the three ints): callers evaluate the float
+ * arguments before a colour expression with a branch (fn_800C4E98) or many temporaries (fn_800C3770). */
+void fn_800C3204(u8 kind, u8 sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color);
 int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1);
 int fn_800C2D4C(int x, int y, int w, int h, u32 color);
 void fn_800C2BBC(int x, int y, int w, int h, u32 color);

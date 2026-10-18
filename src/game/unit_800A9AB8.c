@@ -81,12 +81,12 @@ int fn_800ACC30(int style, int a, int b, int c, int d)
 {
     TplDescriptor* desc;
     TplClut* clut;
-    u16* pal;
-    u16 n;
-    u16 v0;
-    u16 v1;
     u16 v2;
     u16 v3;
+    u16 v0;
+    u16 v1;
+    u16* pal;
+    int n;
 
     if (style < 0 || style >= 3) {
         return 0;
@@ -166,14 +166,15 @@ void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h)
 int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h)
 {
     static const FrameStyle styles[3] = { { { 0x20, 8, 8 }, { 0x10, 8, 0x10 } }, { { 8, 8, 8 }, { 8, 8, 8 } }, { { 8, 8, 8 }, { 8, 8, 8 } } };
-    TplDescriptor* desc;
-    const FrameStyle* fs;
-    const u16* cp;
     const u16* rp;
+    TplDescriptor* desc;
     const u16* cq;
+    const u16* cp;
     TplImage* img;
     f32 tw;
     f32 th;
+    f32 sh;
+    f32 sw;
     int r;
     int c;
     DrawQuad q;
@@ -188,15 +189,14 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     if (desc == NULL) {
         return 0;
     }
-    cp = (const u16*) &styles[style];
-    fs = &styles[style];
-    y -= 240.0f;
+    rp = styles[style].col;
     x -= 320.0f;
+    y -= 240.0f;
     img = desc->image;
-    w -= (f32) (cp[0] + fs->col[2]);
-    h -= (f32) (fs->row[0] + fs->row[2]);
     tw = (f32) img->width;
     th = (f32) img->height;
+    w -= (f32) (rp[0] + styles[style].col[2]);
+    h -= (f32) (styles[style].row[0] + styles[style].row[2]);
     if (w < 0.0f) {
         w = 0.0f;
     }
@@ -213,27 +213,25 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     prim_set_blend_mode((GfxPrim*) &q, layer);
     prim_set_tex_keep_mode((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
-    rp = cp;
+    cp = rp;
     q.tex0.color = *color;
     q.z0 = 633.0f;
     q.z1 = 633.0f;
     q.tex0.v = 0.0f;
     q.y0 = y;
     for (r = 0; r < 3; r++, rp++) {
-        f32 d;
-
-        q.y1 = q.y0 + (r == 1 ? h : (f32) rp[3]);
+        sh = r == 1 ? h : (f32) rp[3];
         cq = cp;
+        q.uv1.v = q.tex0.v + (f32) rp[3] / th;
+        q.y1 = q.y0 + sh;
         q.tex0.u = 0.0f;
         q.x0 = x;
-        q.uv1.v = q.tex0.v + (f32) rp[3] / th;
         for (c = 0; c < 3; c++, cq++) {
-            q.x1 = q.x0 + (c == 1 ? w : (f32) *cq);
-            d = q.x0 - q.x1;
+            sw = c == 1 ? w : (f32) *cq;
             q.uv1.u = q.tex0.u + (f32) *cq / tw;
-            if ((d >= 0.0f ? d : -d) > 0.000001f) {
-                d = q.y0 - q.y1;
-                if ((d >= 0.0f ? d : -d) > 0.000001f) {
+            q.x1 = q.x0 + sw;
+            if (((q.x0 - q.x1) >= 0.0f ? (q.x0 - q.x1) : -(q.x0 - q.x1)) > 0.000001f) {
+                if (((q.y0 - q.y1) >= 0.0f ? (q.y0 - q.y1) : -(q.y0 - q.y1)) > 0.000001f) {
                     gfx_draw_prim((GfxPrim*) &q);
                 }
             }
@@ -251,10 +249,10 @@ int fn_800AC5FC(int flags, int c0, int c14, int c15)
     int idx = flags & ~0x8000;
     TplDescriptor* desc;
     TplClut* clut;
-    u16* pal;
-    u16 n;
     u16 v0;
     u16 v14;
+    u16* pal;
+    int n;
     u16 v15;
 
     if (idx < 0 || idx >= 1) {
@@ -349,9 +347,8 @@ int fn_800AC2F0(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w,
 
 void fn_800AC2A4(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
-    static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
-    GXColor tmp = tc;
+    GXColor tmp = { 0x80, 0x80, 0x80, 0 };
 
     tmp.a = alpha;
     color = tmp;
@@ -365,15 +362,15 @@ void fn_800AC26C(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, 
 
 int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
+    f32 bottom;
+    f32 step;
     int idx;
     TplDescriptor* desc;
     TplImage* img;
     f32 tw;
     f32 th;
     int i;
-    u8* p;
     DrawQuad q;
-    int new_var;
 
     if (color == NULL || count == 0 || cells == NULL) {
         return 0;
@@ -407,38 +404,35 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     prim_set_blend_mode((GfxPrim*) &q, layer);
     prim_set_tex_keep_mode((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
-    new_var = count - 1;
-    i = new_var;
-    spacing = w - spacing;
-    h = y + h;
+    idx = count - 1;
+    i = idx;
+    step = w - spacing;
+    bottom = y + h;
     q.tex0.color = *color;
-    p = cells + i;
     q.z0 = 633.0f;
-    x = (f32) i * spacing + x;
+    x = (f32) i * step + x;
     q.z1 = 633.0f;
     while (i >= 0) {
-        int col = (*p % 10) * 24;
-        int row = (*p / 10) * 24;
+        int col = (cells[i] % 10) * 24;
+        int row = (cells[i] / 10) * 24;
 
         q.x0 = x;
         q.y0 = y;
         q.x1 = x + w;
-        q.y1 = h;
+        q.y1 = bottom;
         q.tex0.u = (f32) col / tw;
         q.tex0.v = (f32) row / th;
         q.uv1.u = (f32) (col + 24) / tw;
         q.uv1.v = (f32) (row + 24) / th;
         gfx_draw_prim((GfxPrim*) &q);
-        x -= spacing;
+        x -= step;
         i--;
-        p--;
     }
     return 1;
 }
 
 int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
 {
-    u8* dst;
     int base = 210;
     int n;
     int len;
@@ -463,7 +457,6 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
     va_start(args, fmt);
     vsnprintf(buf, 0x100, fmt, args);
     len = strlen(buf);
-    dst = out;
     for (i = 0; i < len && n < max;) {
         size = 0;
         p = (u8*) buf + i;
@@ -515,7 +508,7 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
             }
         }
         if (cell >= 0) {
-            *dst++ = cell;
+            out[n] = cell;
             n++;
         }
         i += size;
@@ -685,7 +678,7 @@ void fn_800AB618(u32 secs, int x, int y, int alpha)
 
 int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
 {
-    u32 t;
+    HudQuad4Prim p;
     HudQuad2Prim q;
     Vec corners[4];
     Mtx m;
@@ -695,11 +688,9 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     Vec pos2;
     Vec rot2;
     TplImage* img;
-    int x0;
-    int y0;
+    TplDescriptor* desc;
     int i;
     int ang;
-    HudQuad4Prim p;
 
     if (color == NULL) {
         return 0;
@@ -712,12 +703,14 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     if ((tex[i] = asset_get_image(0, 0, 10)) == NULL) {
         return 0;
     }
-    if ((tex[i + 1] = asset_get_image(0, 0, 11)) == NULL) {
+    i++;
+    if ((tex[i] = asset_get_image(0, 0, 11)) == NULL) {
         return 0;
     }
-    img = tex[2]->image;
-    x0 = (int) ((f32) x - (320.0f + (f32) (int) ((u32) img->width >> 1)));
-    y0 = (int) ((f32) y - (240.0f + (f32) (int) ((u32) img->height >> 1)));
+    desc = tex[2];
+    img = desc->image;
+    x = (int) ((f32) x - (320.0f + (f32) (int) ((u32) img->width >> 1)));
+    y = (int) ((f32) y - (240.0f + (f32) (int) ((u32) img->height >> 1)));
     q.hdr.flags = 0x807;
     q.hdr.tag = 0x48;
     q.hdr.count_m1 = 1;
@@ -740,11 +733,11 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     }
     q.p0.z = 633.0f;
     q.p1.z = 633.0f;
-    prim_set_tex_keep_mode(&q.hdr, (GameTexBuf*) tex[2], 0);
-    q.p0.x = (f32) x0;
-    q.p0.y = (f32) y0;
-    q.p1.x = (f32) (x0 + img->width);
-    q.p1.y = (f32) (y0 + img->height);
+    prim_set_tex_keep_mode(&q.hdr, (GameTexBuf*) desc, 0);
+    q.p0.x = (f32) x;
+    q.p0.y = (f32) y;
+    q.p1.x = (f32) (x + img->width);
+    q.p1.y = (f32) (y + img->height);
     gfx_draw_prim(&q.hdr);
     p.hdr.flags = 0x806;
     p.hdr.count_m1 = 3;
@@ -758,7 +751,8 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
 #endif
     prim_set_blend_mode(&p.hdr, 0);
     prim_set_mtx(&p.hdr, 1);
-    t = secs % mb[2];
+    p.color = *color;
+    secs %= mb[2];
     {
         GfxUV uv0 = { 0.0f, 0.0f };
         GfxUV uv1 = { 1.0f, 0.0f };
@@ -766,9 +760,8 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         GfxUV uv3 = { 0.0f, 1.0f };
         Vec pos = { 0.0f, 0.0f, -633.0f };
 
-        pos.x = 64.0f + (f32) x0;
-        pos.y = -(54.0f + (f32) y0);
-        p.color = *color;
+        pos.x = 64.0f + (f32) x;
+        pos.y = -(54.0f + (f32) y);
         p.v[0].uv = uv0;
         p.v[1].uv = uv1;
         p.v[2].uv = uv2;
@@ -780,13 +773,13 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         f32 hw;
         f32 hh;
 
-        ang = 0x10000 - (int) ((t << 16) / (mb[i] * ma[i]));
+        ang = 0x10000 - (int) ((secs << 16) / (mb[i] * ma[i]));
         rt.z = 3.1415927f * (f32) ang / 32768.0f;
         rot2 = rt;
-        prim_set_tex_keep_mode(&p.hdr, (GameTexBuf*) tex[i], 0);
         img = tex[i]->image;
-        hh = (f32) (int) ((u32) img->height >> 1);
+        prim_set_tex_keep_mode(&p.hdr, (GameTexBuf*) tex[i], 0);
         hw = (f32) (int) ((u32) img->width >> 1);
+        hh = (f32) (int) ((u32) img->height >> 1);
         corners[0].x = -hw;
         corners[0].y = hh;
         corners[0].z = 0.0f;
@@ -803,7 +796,7 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         if (math_prim_to_view(corners, m, &p.hdr, NULL) != 0) {
             gfx_draw_prim(&p.hdr);
         }
-        t %= mb[i];
+        secs %= mb[i];
     }
     return 1;
 }
@@ -871,185 +864,139 @@ void port_text_prompt_note(const TextBlock* block, int page_k, int slot, int x, 
 void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
 {
     GXColor shade = { 0, 0, 0x30, 0x80 };
-    u8* pages[2];
-#ifdef TARGET_PC
-    /* x64: a TextSlot is 16 bytes (it holds a pointer) and its bit-fields are in host order, so the console's raw 8-byte slot offsets
-     * do not fit. The two pages are copied into the console layout (text pointer aside, bytes 4..7 = len, color, flags with valid in bit 0,
-     * lit in bit 1 and style in bits 2..7) and everything below reads that copy. */
-    u8 shadow[2][64];
-    void* texts[2][8];
-#endif
+    TextSlot* pages[2];
     int maxlen[2] = { 0, 0 };
     int indent[2] = { 0, 0 };
     TextLine lines[2][8];
     TextLine* ln;
     int p;
     int s;
-    int off;
     int k;
-    int yy;
 
-    if (block != NULL && page_a >= 0 && page_a < 4 && page_b >= 0 && page_b < 4) {
-#ifdef TARGET_PC
-        {
-            int pg;
+    if (block == NULL || page_a < 0 || page_a >= 4 || page_b < 0 || page_b >= 4) {
+        return;
+    }
+    pages[0] = block->slot[page_a];
+    pages[1] = block->slot[page_b];
+    for (p = 0; p < 2; p++) {
+        ln = lines[p];
+        for (s = 0; s < 8; s++, ln++) {
+            ln->count = 0;
+            if (pages[p][s].valid) {
+                int v = pages[p][s].lit ? 0x80 : 0x20;
+                TextSlot* sl;
+                u16 len;
 
-            for (pg = 0; pg < 2; pg++) {
-                const TextSlot* ts = block->slot[pg == 0 ? page_a : page_b];
-                int si;
+                ln->tint[0].b = v;
+                ln->tint[0].g = v;
+                ln->tint[0].r = v;
+                ln->tint[0].a = pages[p][s].color;
+                sl = &pages[p][s];
+                ln->tint[1].b = v;
+                ln->tint[1].g = v;
+                ln->tint[1].r = v;
+                ln->tint[1].a = 0x80;
+                ln->scale = 24.0f;
+                len = sl->len;
+                if (len & 0x4000) {
+                    u16* src = (u16*) sl->text;
+                    u16* dst = ln->codes;
 
-                memset(shadow[pg], 0, sizeof(shadow[pg]));
-                for (si = 0; si < 8; si++, ts++) {
-                    u16 l = ts->len;
-
-                    texts[pg][si] = ts->text;
-                    memcpy(&shadow[pg][si * 8 + 4], &l, 2);
-                    shadow[pg][si * 8 + 6] = ts->color;
-                    shadow[pg][si * 8 + 7] = (u8) (ts->valid | (ts->lit << 1) | (ts->style << 2));
+                    ln->count = len & 0x1FFF;
+                    for (k = 0; k < ln->count; k++) {
+                        *dst++ = *src++;
+                    }
+                } else if (len & 0x1FFF) {
+                    ln->count = fn_800911B8(0x100, ln->codes, len);
+                } else if (sl->text != NULL) {
+                    ln->count = fn_80090D1C(0x100, ln->codes, 0, sl->text);
                 }
-                pages[pg] = shadow[pg];
-            }
-        }
-#else
-        pages[0] = (u8*) block + (page_a << 6);
-        pages[1] = (u8*) block + (page_b << 6);
-#endif
-        for (p = 0; p < 2; p++) {
-            ln = lines[p];
-            off = 0;
-            for (s = 0; s < 8; s++, off += 8, ln++) {
-                u8 fl;
-
-                ln->count = 0;
-                fl = pages[p][off + 7];
-                if (fl & 1) {
-                    int v = (fl >> 1) & 1 ? 0x80 : 0x20;
-                    u8* sl = pages[p] + off;
-                    u16 len;
-
-                    ln->tint[0].b = v;
-                    ln->tint[0].g = v;
-                    ln->tint[0].r = v;
-                    ln->tint[0].a = pages[p][off + 6];
-                    ln->tint[1].b = v;
-                    ln->tint[1].g = v;
-                    ln->tint[1].r = v;
-                    ln->tint[1].a = 0x80;
-                    ln->scale = 24.0f;
-                    len = *(u16*) (sl + 4);
-                    if (len & 0x4000) {
-#ifdef TARGET_PC
-                        u16* src = (u16*) texts[p][s];
-#else
-                        u16* src = *(u16**) sl;
-#endif
-                        u16* dst = ln->codes;
-
-                        ln->count = len & 0x1FFF;
-                        for (k = 0; k < ln->count; k++) {
-                            *dst++ = *src++;
-                        }
-                    } else if (len & 0x1FFF) {
-                        ln->count = fn_800911B8(0x100, ln->codes, len);
-#ifdef TARGET_PC
-                    } else if (texts[p][s] != NULL) {
-                        ln->count = fn_80090D1C(0x100, ln->codes, 0, texts[p][s]);
-                    }
-#else
-                    } else if (*(void**) sl != NULL) {
-                        ln->count = fn_80090D1C(0x100, ln->codes, 0, *(void**) sl);
-                    }
-#endif
-                    ln->width = ln->count * 12;
-                    if (ln->count > 16) {
-                        ln->scale = 384.0f / (f32) ln->count;
-                        ln->width = 0xC0;
-                    }
-                    if (maxlen[p] < ln->count) {
-                        maxlen[p] = ln->count;
-                        if (maxlen[p] > 16) {
-                            maxlen[p] = 16;
-                        }
+                ln->width = ln->count * 12;
+                if (ln->count > 16) {
+                    ln->scale = 384.0f / (f32) ln->count;
+                    ln->width = 0xC0;
+                }
+                if (maxlen[p] < ln->count) {
+                    maxlen[p] = ln->count;
+                    if (maxlen[p] > 16) {
+                        maxlen[p] = 16;
                     }
                 }
             }
         }
-        if (maxlen[0] > 10) {
-            indent[0] = (maxlen[0] - 10) * 12;
-        }
-        if (maxlen[1] > 10) {
-            indent[1] = (maxlen[1] - 10) * 12;
-        }
-        yy = y;
-        off = 0;
-        for (s = 0; s < 8; s++, yy += 0x20, off += 8) {
-            if (lines[0][s].count != 0 || lines[1][s].count != 0) {
-                int big = lines[0][s].count < lines[1][s].count;
-                int small = big ^ 1;
-                TextLine* lg = &lines[big][s];
-                TextLine* sm = &lines[small][s];
+    }
+    if (maxlen[0] > 10) {
+        indent[0] = (maxlen[0] - 10) * 12;
+    }
+    if (maxlen[1] > 10) {
+        indent[1] = (maxlen[1] - 10) * 12;
+    }
+    for (s = 0; s < 8; s++) {
+        if (lines[0][s].count != 0 || lines[1][s].count != 0) {
+            int big = lines[0][s].count < lines[1][s].count;
+            int small = big ^ 1;
+            TextLine* lg = &lines[big][s];
+            TextLine* sm = &lines[small][s];
 
 #ifdef TARGET_PC
-                for (k = 0; k < 2; k++) {
-                    if (lines[k][s].count != 0) {
-                        port_text_prompt_note(block, k, s, x - indent[k], yy, lines[k][s].width + 0x38, (pages[k][off + 7] >> 2) & 0x3F,
-                                              (pages[k][off + 7] >> 1) & 1, lines[k][s].tint[0].a);
-                    }
+            for (k = 0; k < 2; k++) {
+                if (lines[k][s].count != 0) {
+                    port_text_prompt_note(block, k, s, x - indent[k], y + s * 0x20, lines[k][s].width + 0x38, pages[k][s].style, pages[k][s].lit,
+                                          lines[k][s].tint[0].a);
                 }
+            }
 #endif
-                if (lg->count == sm->count && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1)) {
-                    fn_800ACAE4(0, &lg->tint[1], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
-                } else {
-                    if (sm->count != 0) {
-                        int any = 0;
+            if (lg->count == sm->count && pages[big][s].lit == pages[small][s].lit) {
+                fn_800ACAE4(0, &lg->tint[1], (f32) (x - indent[big]), (f32) (y + s * 0x20), (f32) (lg->width + 0x38), 0.0f);
+            } else {
+                if (sm->count != 0) {
+                    int any = 0;
 
-                        if (indent[0] != 0 || indent[1] != 0) {
-                            any = 1;
-                        }
-                        k = any == 0;
-                        if (lg->count == 0) {
-                            k = 0;
-                        }
-                        fn_800ACAE4(0, &sm->tint[k], (f32) (x - indent[small]), (f32) yy, (f32) (sm->width + 0x38), 0.0f);
+                    if (indent[0] != 0 || indent[1] != 0) {
+                        any = 1;
                     }
-                    if (lg->count != 0) {
-                        fn_800ACAE4(0, &lg->tint[0], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
+                    k = any == 0;
+                    if (lg->count == 0) {
+                        k = 0;
                     }
+                    fn_800ACAE4(0, &sm->tint[k], (f32) (x - indent[small]), (f32) (y + s * 0x20), (f32) (sm->width + 0x38), 0.0f);
                 }
-                if (lg->count != 0 && sm->count != 0 && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1) &&
-                    ((pages[big][off + 7] >> 2) & 0x3F) == ((pages[small][off + 7] >> 2) & 0x3F) && indent[big] == indent[small]) {
-                    fn_800ABB5C((pages[big][off + 7] >> 2) & 0x3F, &lg->tint[1], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
-                } else {
-                    if (sm->count != 0) {
-                        fn_800ABB5C((pages[small][off + 7] >> 2) & 0x3F, &sm->tint[0], (f32) (x - indent[small] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
-                    }
-                    if (lg->count != 0) {
-                        fn_800ABB5C((pages[big][off + 7] >> 2) & 0x3F, &lg->tint[0], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
-                    }
+                if (lg->count != 0) {
+                    fn_800ACAE4(0, &lg->tint[0], (f32) (x - indent[big]), (f32) (y + s * 0x20), (f32) (lg->width + 0x38), 0.0f);
                 }
-                if (lines[1][s].count == lines[0][s].count && ((pages[0][off + 7] >> 1) & 1) == ((pages[1][off + 7] >> 1) & 1) && indent[0] == indent[1]) {
-                    int same = 0;
+            }
+            if (lg->count != 0 && sm->count != 0 && pages[big][s].lit == pages[small][s].lit && pages[big][s].style == pages[small][s].style &&
+                indent[big] == indent[small]) {
+                fn_800ABB5C(pages[big][s].style, &lg->tint[1], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+            } else {
+                if (sm->count != 0) {
+                    fn_800ABB5C(pages[small][s].style, &sm->tint[0], (f32) (x - indent[small] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+                }
+                if (lg->count != 0) {
+                    fn_800ABB5C(pages[big][s].style, &lg->tint[0], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+                }
+            }
+            if (lines[1][s].count == lines[0][s].count && pages[0][s].lit == pages[1][s].lit && indent[0] == indent[1]) {
+                int same = 0;
 
-                    for (k = 0; k < lines[0][s].count; k++) {
-                        if (lines[1][s].codes[k] != lines[0][s].codes[k]) {
-                            break;
-                        }
-                        same++;
-                    }
-                    if (same >= lines[0][s].count) {
-                        shade.a = lines[0][s].tint[1].a;
-                        fn_80091810(&shade, lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x2A), (f32) (yy + 6), lines[0][s].scale, -1.0f, 0.0f);
-                        fn_80091810(&lines[0][s].tint[1], lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x28), (f32) (yy + 4), lines[0][s].scale, -1.0f, 0.0f);
-                        continue;
+                for (k = 0; k < lines[0][s].count; k++, same++) {
+                    if (lines[1][s].codes[k] != lines[0][s].codes[k]) {
+                        break;
                     }
                 }
-                for (k = 0; k < 2; k++) {
-                    ln = &lines[k][s];
-                    if (ln->count != 0) {
-                        shade.a = ln->tint[0].a;
-                        fn_80091810(&shade, ln->count, ln->codes, (f32) (x - indent[k] + 0x2A), (f32) (yy + 6), ln->scale, -1.0f, 0.0f);
-                        fn_80091810(&ln->tint[0], ln->count, ln->codes, (f32) (x - indent[k] + 0x28), (f32) (yy + 4), ln->scale, -1.0f, 0.0f);
-                    }
+                if (same >= lines[0][s].count) {
+                    shade.a = lines[0][s].tint[1].a;
+                    fn_80091810(&shade, lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x2A), (f32) (y + s * 0x20 + 6), lines[0][s].scale, -1.0f, 0.0f);
+                    fn_80091810(&lines[0][s].tint[1], lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x28), (f32) (y + s * 0x20 + 4), lines[0][s].scale, -1.0f, 0.0f);
+                    continue;
+                }
+            }
+            for (k = 0; k < 2; k++) {
+                if (lines[k][s].count != 0) {
+                    shade.a = lines[k][s].tint[0].a;
+                    fn_80091810(&shade, lines[k][s].count, lines[k][s].codes, (f32) (x - indent[k] + 0x2A), (f32) (y + s * 0x20 + 6), lines[k][s].scale, -1.0f, 0.0f);
+                    fn_80091810(&lines[k][s].tint[0], lines[k][s].count, lines[k][s].codes, (f32) (x - indent[k] + 0x28), (f32) (y + s * 0x20 + 4), lines[k][s].scale, -1.0f,
+                                0.0f);
                 }
             }
         }

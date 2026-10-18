@@ -1851,6 +1851,12 @@ scope, and between one variable reused across `switch` cases or loops and separa
 matched sources keep those shapes (for example `gfx_draw_prim`, the prim drawer, declares most of its locals at function scope and
 assigns them after the declarations).
 
+MWCC evaluates call arguments that need code (a ternary, a long expression, int-to-float conversions) left to right, so the
+parameter order of a callee's prototype shows in its callers even where the registers are the same. The card menu's icon wrapper
+`fn_800C3204` takes `(kind, sub, idx, x, y, w, h, color)`: the colour is the fourth integer (r6) either way, but only with it last do
+its callers convert the float arguments before the colour's branch or its many temporaries, as the original does. The text HUD
+wrappers' float-first console prototypes (`HUD_TEXT`, `BATTLE_NUM_C`) are the same effect on the literal pool.
+
 Draw bodies that fill a vertex colour from byte fields and then compute an angle (`i % 3` through `mulhw`): the original loads all four colour
 bytes before storing any and computes the angle first. The source that gives this is four `u8` locals loaded in r, g, b, a order and stored
 after the loads, with the angle arithmetic written above them (`fx_orbs_draw_a`, `fx_sprites64_draw`). A pointer to a stack `Vec` that the
