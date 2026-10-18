@@ -81,12 +81,12 @@ int fn_800ACC30(int style, int a, int b, int c, int d)
 {
     TplDescriptor* desc;
     TplClut* clut;
-    u16* pal;
-    u16 n;
-    u16 v0;
-    u16 v1;
     u16 v2;
     u16 v3;
+    u16 v0;
+    u16 v1;
+    u16* pal;
+    int n;
 
     if (style < 0 || style >= 3) {
         return 0;
@@ -251,10 +251,10 @@ int fn_800AC5FC(int flags, int c0, int c14, int c15)
     int idx = flags & ~0x8000;
     TplDescriptor* desc;
     TplClut* clut;
-    u16* pal;
-    u16 n;
     u16 v0;
     u16 v14;
+    u16* pal;
+    int n;
     u16 v15;
 
     if (idx < 0 || idx >= 1) {
