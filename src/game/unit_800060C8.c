@@ -9938,6 +9938,33 @@ void fn_80008668(void)
     g_map.sprite[3].s.h = 96.0f;
 }
 
+/* A unit step is blocked when the ground there is off the map (terrain 0x63), when it would leave the map (the unit is then reset), or
+ * when it would overlap another live unit of the same group. */
+static int move_blocked(MapUnit* p, int slot, int side, int self)
+{
+    int n;
+    int j;
+
+    if (side == 0) {
+        n = g_map.player_units;
+    } else if (side == 1) {
+        n = g_map.enemy_units;
+    }
+    if (fn_8001B768((Vec*) &p->x) == 0x63) {
+        return 1;
+    }
+    if (bounds_fail(p, slot)) {
+        return 1;
+    }
+    for (j = 0; j < n; j++) {
+        if (!TestBit(g_map_units[side][j].flags, 4) && TestBit(g_map_units[side][j].flags, 0) && j != self
+            && fn_8002CFE0((Vec*) &p->x, (Vec*) &g_map_units[side][j].x, 1.2f * p->radius, 1.2f * g_map_units[side][j].radius) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int fn_800079D4(void)
 {
     MapScene* g = &g_map;
@@ -10769,6 +10796,21 @@ int fn_800060C8(void)
     return 0;
 }
 
+/* Sends unit u to t (a base for kind 2, a unit for kind 0): the target position, and for a base its radius. */
+static void set_target(MapUnit* u, MapUnit* t, int kind, int idx)
+{
+    u->flags |= 4;
+    u->target_x = t->x;
+    u->target_z = t->z;
+    u->unk11 = kind;
+    u->unk12 = idx;
+    if (u->unk11 == 2) {
+        u->unk28 = t->radius;
+    } else {
+        u->unk28 = 0.0f;
+    }
+}
+
 /* Keeps the push-out target of a unit inside the map (half size 1408) minus its radius. */
 static void clamp_push(MapUnit* u)
 {
@@ -10873,44 +10915,3 @@ static MapNode* node_of(MapUnit* base)
 }
 
 
-/* A unit step is blocked when the ground there is off the map (terrain 0x63), when it would leave the map (the unit is then reset), or
- * when it would overlap another live unit of the same group. */
-static int move_blocked(MapUnit* p, int slot, int side, int self)
-{
-    int n;
-    int j;
-
-    if (side == 0) {
-        n = g_map.player_units;
-    } else if (side == 1) {
-        n = g_map.enemy_units;
-    }
-    if (fn_8001B768((Vec*) &p->x) == 0x63) {
-        return 1;
-    }
-    if (bounds_fail(p, slot)) {
-        return 1;
-    }
-    for (j = 0; j < n; j++) {
-        if (!TestBit(g_map_units[side][j].flags, 4) && TestBit(g_map_units[side][j].flags, 0) && j != self
-            && fn_8002CFE0((Vec*) &p->x, (Vec*) &g_map_units[side][j].x, 1.2f * p->radius, 1.2f * g_map_units[side][j].radius) != 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* Sends unit u to t (a base for kind 2, a unit for kind 0): the target position, and for a base its radius. */
-static void set_target(MapUnit* u, MapUnit* t, int kind, int idx)
-{
-    u->flags |= 4;
-    u->target_x = t->x;
-    u->target_z = t->z;
-    u->unk11 = kind;
-    u->unk12 = idx;
-    if (u->unk11 == 2) {
-        u->unk28 = t->radius;
-    } else {
-        u->unk28 = 0.0f;
-    }
-}
