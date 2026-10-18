@@ -1271,9 +1271,9 @@ int fn_800D0F5C(void)
 
 void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
 {
-    u16 line[0x100];
-    u16 text[0x100];
     u16 punct[0x100];
+    u16 text[0x100];
+    u16 line[0x100];
     u16 nl = fn_80091B70();
     u16 sp = fn_80091B60();
     int np = fn_800911B8(0x100, punct, 4);
