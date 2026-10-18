@@ -167,7 +167,6 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
 {
     static const FrameStyle styles[3] = { { { 0x20, 8, 8 }, { 0x10, 8, 0x10 } }, { { 8, 8, 8 }, { 8, 8, 8 } }, { { 8, 8, 8 }, { 8, 8, 8 } } };
     TplDescriptor* desc;
-    const FrameStyle* fs;
     const u16* cp;
     const u16* rp;
     const u16* cq;
@@ -188,15 +187,14 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     if (desc == NULL) {
         return 0;
     }
-    cp = (const u16*) &styles[style];
-    fs = &styles[style];
-    y -= 240.0f;
+    cp = styles[style].col;
     x -= 320.0f;
+    y -= 240.0f;
     img = desc->image;
-    w -= (f32) (cp[0] + fs->col[2]);
-    h -= (f32) (fs->row[0] + fs->row[2]);
     tw = (f32) img->width;
     th = (f32) img->height;
+    w -= (f32) (cp[0] + styles[style].col[2]);
+    h -= (f32) (styles[style].row[0] + styles[style].row[2]);
     if (w < 0.0f) {
         w = 0.0f;
     }
@@ -220,8 +218,6 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     q.tex0.v = 0.0f;
     q.y0 = y;
     for (r = 0; r < 3; r++, rp++) {
-        f32 d;
-
         q.y1 = q.y0 + (r == 1 ? h : (f32) rp[3]);
         cq = cp;
         q.tex0.u = 0.0f;
@@ -229,11 +225,9 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
         q.uv1.v = q.tex0.v + (f32) rp[3] / th;
         for (c = 0; c < 3; c++, cq++) {
             q.x1 = q.x0 + (c == 1 ? w : (f32) *cq);
-            d = q.x0 - q.x1;
             q.uv1.u = q.tex0.u + (f32) *cq / tw;
-            if ((d >= 0.0f ? d : -d) > 0.000001f) {
-                d = q.y0 - q.y1;
-                if ((d >= 0.0f ? d : -d) > 0.000001f) {
+            if (((q.x0 - q.x1) >= 0.0f ? (q.x0 - q.x1) : -(q.x0 - q.x1)) > 0.000001f) {
+                if (((q.y0 - q.y1) >= 0.0f ? (q.y0 - q.y1) : -(q.y0 - q.y1)) > 0.000001f) {
                     gfx_draw_prim((GfxPrim*) &q);
                 }
             }
