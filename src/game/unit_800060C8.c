@@ -7790,8 +7790,8 @@ void fn_8000F808(void)
             g->sel_row.image = asset_get_image(5, g_map_units[g->sel_side][i].id, 0);
         }
         if (TestBit(g_map_units[g->sel_side][i].flags, 9)) {
-            g->sel_row.color[1] = 0x80;
             g->sel_row.color[0] = g->sel_alpha_b;
+            g->sel_row.color[1] = 0x80;
             g->sel_row.color[2] = g->sel_alpha_b;
             fn_8002B1D4(&g->sel_row);
             col.r = 0x10;
@@ -8227,15 +8227,16 @@ static void sel_outline_update(void)
     MapScene* g = &g_map;
 
     if (TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4) == 0) {
-        MapUnit* u = &g_map_units[g->sel_side][g->sel_unit];
-        f32 py = u->z / 10.7f;
-        f32 px = u->x / 10.7f;
+        f32 px;
+        f32 py;
+        py = g_map_units[g->sel_side][g->sel_unit].z / 10.7f;
+        px = g_map_units[g->sel_side][g->sel_unit].x / 10.7f;
         px += -164.0f;
         py += -84.0f;
-        g->outline_pts[6].y = py;
-        g->outline_pts[0].y = py;
         g->outline_pts[6].x = px;
         g->outline_pts[0].x = px;
+        g->outline_pts[6].y = py;
+        g->outline_pts[0].y = py;
     } else {
         g->outline_pts[6].x = 54.0f;
         g->outline_pts[0].x = 54.0f;
