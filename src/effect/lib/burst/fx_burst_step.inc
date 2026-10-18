@@ -8,28 +8,21 @@
  * speeds. Afterwards both pools (100 sprites, 9 rings) are stepped and
  * drawn. Returns 0 for hidden sprite types, else 1.
  */
-static const struct {
-    GXColor a;
-    GXColor b;
-} fx_ring_colors = { { 0x60, 0x60, 0x60, 0x40 }, { 0x20, 0x20, 0x20, 0x00 } };
 
 static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
 {
+    static const GXColor c_ring_a = { 0x60, 0x60, 0x60, 0x40 };
+    static const GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
     Vec pos;
-    s32 i;
-    s32 lap;
     s32 j;
+    s32 i;
     s32 ang;
-    s32 delay;
     s32 n;
-    s16 slot;
+    s32 slot;
     f32 side;
     f32 amt;
-    f32 ka;
-    f32 kb;
-    f32 kc;
-    f32 rad;
     f32 sp;
+    f32 rad;
 
     if (fx_type_hidden((u8)b->mode) != 0) {
         return 0;
@@ -40,8 +33,8 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
         }
         fn_800AD120(b->target, &pos);
         pos.x = pos.x + b->off_x;
-        pos.y = 0.0f;
         pos.z = pos.z + b->off_z;
+        pos.y = 0.0f;
         amt = 1.0f;
         switch (b->kind[i]) {
         case 0:
@@ -63,85 +56,79 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
             break;
         }
         if (b->mode == 2) {
-            ka = 4.0f * amt;
-            kb = 0.8f * amt;
-            delay = 0;
-            for (lap = 0; lap < 3; lap++) {
+            ang = 0;
+            for (j = 0; j < 3; j++) {
                 slot = fx_find_free_ring(b->rings, 9);
                 if (slot >= 0) {
-                    FxRing* r = &b->rings[slot];
-
-                    r->life = 0x18;
-                    r->delay = delay;
-                    r->pad2 = 0x18;
-                    r->flags = 0;
-                    r->tex = (GameTexBuf*)asset_get_image(4, 0, 0x34);
-                    r->segs = 9;
-                    r->color_a = fx_ring_colors.a;
-                    r->color_b = fx_ring_colors.b;
-                    r->inner = ka;
-                    r->outer = r->inner - 4.0f;
-                    r->d_inner = kb;
-                    r->d_outer = 0.2f;
-                    r->du = 0.5f;
-                    r->pos = pos;
-                    r->pos.y = r->pos.y + 0.5f;
-                    r->rot.y = 0.13f * lap;
+                    b->rings[slot].life = b->rings[slot].pad2 = 0x18;
+                    b->rings[slot].delay = ang;
+                    b->rings[slot].flags = 0;
+                    b->rings[slot].tex = (GameTexBuf*)asset_get_image(4, 0, 0x34);
+                    b->rings[slot].segs = 9;
+                    b->rings[slot].color_a = c_ring_a;
+                    b->rings[slot].color_b = c_ring_b;
+                    b->rings[slot].inner = 4.0f * amt;
+                    b->rings[slot].outer = b->rings[slot].inner - 4.0f;
+                    b->rings[slot].d_inner = 0.8f * amt;
+                    b->rings[slot].d_outer = 0.2f;
+                    b->rings[slot].du = 0.5f;
+                    b->rings[slot].pos = pos;
+                    b->rings[slot].pos.y += 0.5f;
+                    b->rings[slot].rot.y = 0.13f * j;
                 }
-                delay += 3;
+                ang += 3;
             }
-            kc = 0.4f * amt;
-            ang = -90;
-            for (j = 0; j < n; j++) {
+            for (j = 0, ang = -90; j < n; j++) {
                 slot = fx_find_free_sprite(b->sprites, 100);
                 if (slot >= 0) {
-                    FxSprite* s = &b->sprites[slot];
+                    s32 d;
 
-                    s->life_max = 0x18;
-                    s->life = 0x18;
-                    s->delay = (rand() >> 4) & 7;
-                    s->flags = rand() & 0x30;
-                    s->type = b->mode;
-                    s->spin = 0xF;
-                    s->tint = 0;
-                    s->alpha = (rand() >> 4) & 0xF;
-                    s->size = 2.0f;
-                    s->size_rate = kc;
-                    s->pos = pos;
-                    s->pos.y = s->pos.y + 0.1f;
-                    rad = 3.1415927f * ang / 180.0f;
+                    d = (rand() >> 4) & 7;
+                    b->sprites[slot].life_max = 0x18;
+                    b->sprites[slot].life = 0x18;
+                    b->sprites[slot].delay = d;
+                    b->sprites[slot].flags = rand() & 0x30;
+                    b->sprites[slot].type = b->mode;
+                    b->sprites[slot].spin = 0xF;
+                    b->sprites[slot].tint = 0;
+                    b->sprites[slot].alpha = (rand() >> 4) & 0xF;
+                    b->sprites[slot].size = 2.0f;
+                    b->sprites[slot].size_rate = 0.4f * amt;
+                    b->sprites[slot].pos = pos;
+                    b->sprites[slot].pos.y += 0.1f;
                     sp = amt * (1.0f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
-                    s->vel.x = sp * (f32)sin(rad);
-                    s->vel.y = 1.4f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
-                    s->vel.z = side * (sp * (f32)cos(rad));
+                    rad = 3.1415927f * ang / 180.0f;
+                    b->sprites[slot].vel.x = sp * (f32)sin(rad);
+                    b->sprites[slot].vel.y = 1.4f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
+                    b->sprites[slot].vel.z = side * (sp * (f32)cos(rad));
                 }
                 ang += 6;
             }
         } else {
-            kc = 0.3f * amt;
-            ang = -90;
-            for (j = 0; j < n; j++) {
+            for (j = 0, ang = -90; j < n; j++) {
                 slot = fx_find_free_sprite(b->sprites, 100);
                 if (slot >= 0) {
-                    FxSprite* s = &b->sprites[slot];
                     s32 d;
+                    s32 l;
 
                     d = (rand() >> 4) & 7;
-                    s->life_max = s->life = ((rand() >> 4) & 0xF) + 0x12;
-                    s->delay = d;
-                    s->flags = rand() & 0x30;
-                    s->type = b->mode;
-                    s->spin = 0;
-                    s->tint = (rand() >> 4) & 0xF;
-                    s->alpha = (rand() >> 4) & 0xF;
-                    s->size = 0.2f;
-                    s->size_rate = kc;
-                    s->pos = pos;
-                    rad = 3.1415927f * ang / 180.0f;
+                    l = ((rand() >> 4) & 0xF) + 0x12;
+                    b->sprites[slot].life_max = l;
+                    b->sprites[slot].life = l;
+                    b->sprites[slot].delay = d;
+                    b->sprites[slot].flags = rand() & 0x30;
+                    b->sprites[slot].type = b->mode;
+                    b->sprites[slot].spin = 0;
+                    b->sprites[slot].tint = (rand() >> 4) & 0xF;
+                    b->sprites[slot].alpha = (rand() >> 4) & 0xF;
+                    b->sprites[slot].size = 0.2f;
+                    b->sprites[slot].size_rate = 0.3f * amt;
+                    b->sprites[slot].pos = pos;
                     sp = amt * (1.3f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
-                    s->vel.x = sp * (f32)sin(rad);
-                    s->vel.y = 0.02f;
-                    s->vel.z = side * (sp * (f32)cos(rad));
+                    rad = 3.1415927f * ang / 180.0f;
+                    b->sprites[slot].vel.x = sp * (f32)sin(rad);
+                    b->sprites[slot].vel.y = 0.02f;
+                    b->sprites[slot].vel.z = side * (sp * (f32)cos(rad));
                 }
                 ang += 6;
             }
