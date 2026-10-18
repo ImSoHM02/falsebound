@@ -189,13 +189,13 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     if (desc == NULL) {
         return 0;
     }
-    cp = styles[style].col;
+    rp = styles[style].col;
     x -= 320.0f;
     y -= 240.0f;
     img = desc->image;
     tw = (f32) img->width;
     th = (f32) img->height;
-    w -= (f32) (cp[0] + styles[style].col[2]);
+    w -= (f32) (rp[0] + styles[style].col[2]);
     h -= (f32) (styles[style].row[0] + styles[style].row[2]);
     if (w < 0.0f) {
         w = 0.0f;
@@ -213,7 +213,7 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     prim_set_blend_mode((GfxPrim*) &q, layer);
     prim_set_tex_keep_mode((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
-    rp = cp;
+    cp = rp;
     q.tex0.color = *color;
     q.z0 = 633.0f;
     q.z1 = 633.0f;
