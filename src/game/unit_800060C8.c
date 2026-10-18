@@ -6331,8 +6331,8 @@ void fn_80014D94(void)
     int n;
 
     if (TestBit(g_map.popup[0].flags, 14) && fn_8002CC58(&g->popup[0].alpha, 0x80, 0x10) == 0) {
-        g->popup[0].timer = 0;
         g->popup[0].flags &= ~0x4000;
+        g->popup[0].timer = 0;
     }
     if (TestBit(g->popup[0].flags, 15) && fn_8002CBC8(&g->popup[0].alpha, 0, 0x10) == 0) {
         g->popup[0].flags &= ~0x8000;
@@ -6367,7 +6367,7 @@ void fn_80014D94(void)
         if (!TestBit(g->popup[0].flags, 14)) {
             for (i = 0; i < n; i++) {
                 if (i * 2 < g->popup[0].timer) {
-                    fn_800ABB5C(0x49, &c, (f32) (g->popup[0].x + 0x2C + (i % 10) * 32 + i / 10 * 16),
+                    fn_800ABB5C(0x49, &c, (f32) (g->popup[0].x + 0x2C + ((i % 10) * 32 + i / 10 * 16)),
                                 (f32) (g->popup[0].y + 0x38 + i / 10 * 16), 32.0f, 32.0f);
                 }
             }
