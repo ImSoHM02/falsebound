@@ -546,8 +546,15 @@ const MissionDef lbl_8015A8F4[10] = {
     } },
 };
 
+/* PC: the debug duels and the start units are writable (the PC build loads a changed disc's values into them at start) */
+#ifdef TARGET_PC
+#define CARD_DATA_RW
+#else
+#define CARD_DATA_RW const
+#endif
+
 /* Debug-menu duels, side 0 uses 7 entries, side 1 uses 10 */
-const BattleSetup lbl_8015AE80[2][10] = {
+CARD_DATA_RW BattleSetup lbl_8015AE80[2][10] = {
     {
         { 1, 0, { 0x28, 0x23, { { 0x28, 0x3C, { 0, 0xFF, 0xFF } }, { 0x28, 0x6B, { 2, 0xFF, 0xFF } }, { 0x28, 0x6B, { 2, 0xFF, 0xFF } } } } },
         { 6, 2, { 0x2D, 0x31, { { 0x2D, 0xA6, { 0xFF, 0xFF, 0xFF } }, { 0x2D, 0x31, { 0, 0xFF, 0xFF } }, { 0x2D, 0xA4, { 0xFF, 0xFF, 0xFF } } } } },
@@ -578,7 +585,7 @@ const BattleSetup lbl_8015AE80[2][10] = {
 const u8 lbl_8015AFFC[3] = { 22, 21, 10 };
 
 /* the player's starting units, per story and slot */
-const UnitSetup lbl_8015B000[3][10] = {
+CARD_DATA_RW UnitSetup lbl_8015B000[3][10] = {
     {
         { 1, 0x37, { { 1, 0x36, { 0xFF, 0xFF, 0xFF } }, { 1, 0x51, { 0xFF, 0xFF, 0xFF } }, { 1, 0x54, { 0xFF, 0xFF, 0xFF } } } },
         { 0xC, 1, { { 0xC, 0x32, { 0xFF, 0xFF, 0xFF } }, { 0xB, 0x2E, { 0xFF, 0xFF, 0xFF } }, { 0xB, 0x81, { 0x11, 0xFF, 0xFF } } } },
