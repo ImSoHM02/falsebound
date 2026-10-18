@@ -142,24 +142,24 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
             GfxUV uv2 = { 1.0f, 0.0f };
             GfxUV uv3 = { 0.0f, 0.0f };
 
-            t0 = step * (f32)e;
             t1 = step * (f32)(e + 1);
-            uv0.v = t0;
-            uv1.v = t0;
-            uv2.v = t1;
-            uv3.v = t1;
-            q.q.v[0].uv = uv0;
-            q.q.v[1].uv = uv1;
-            q.q.v[2].uv = uv2;
-            q.q.v[3].uv = uv3;
             c[1].x = sp[1].out[e].x + rb->width * (sp[0].out[e].x - sp[1].out[e].x);
-            c[1].y = sp[1].out[e].y + rb->width * (sp[0].out[e].y - sp[1].out[e].y);
             c[1].z = sp[1].out[e].z + rb->width * (sp[0].out[e].z - sp[1].out[e].z);
-            c[2].x = sp[1].out[e + 1].x + rb->width * (sp[0].out[e + 1].x - sp[1].out[e + 1].x);
+            c[1].y = sp[1].out[e].y + rb->width * (sp[0].out[e].y - sp[1].out[e].y);
+            uv2.v = t1;
+            t0 = step * (f32)e;
             c[2].y = sp[1].out[e + 1].y + rb->width * (sp[0].out[e + 1].y - sp[1].out[e + 1].y);
-            c[2].z = sp[1].out[e + 1].z + rb->width * (sp[0].out[e + 1].z - sp[1].out[e + 1].z);
             c[0] = sp[1].out[e];
+            uv1.v = t0;
+            q.q.v[1].uv = uv1;
+            c[2].z = sp[1].out[e + 1].z + rb->width * (sp[0].out[e + 1].z - sp[1].out[e + 1].z);
+            uv0.v = t0;
+            c[2].x = sp[1].out[e + 1].x + rb->width * (sp[0].out[e + 1].x - sp[1].out[e + 1].x);
             c[3] = sp[1].out[e + 1];
+            q.q.v[0].uv = uv0;
+            q.q.v[2].uv = uv2;
+            uv3.v = t1;
+            q.q.v[3].uv = uv3;
             math_prim_to_view(c, view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             if (rb->flags & 1) {
