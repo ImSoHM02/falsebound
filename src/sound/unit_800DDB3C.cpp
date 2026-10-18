@@ -126,24 +126,15 @@ int fn_800DFC90(int stream, int id, int code, u32 flags)
     return 1;
 }
 
-// 0x800DF6F8: start the stream voice for sound `sound` of stream bank `bank`
-int fn_800DF6F8(int bank, int sound)
+static inline void snd_stream_room(void)
 {
-    int ok = 1;
-    int en;
-    int count = 0;
-    int i;
-    int best;
     u32 best_pri = 0x1E;
-    u32 best_age = 0;
-    SndSound* snd;
-    SndStream* s;
-    SndVoice* v;
-    AXVPB* vp;
-    int vi;
-    u32 prev;
+    int best;
+    int i;
+    int count = 0;
+    u32 best_age;
+    best_age = 0;
 
-    en = OSDisableInterrupts();
     for (i = 0; i < 64; i++) {
         SndVoice* w = &g_sd->voice[i];
         if (w->flags != 0) {
@@ -166,6 +157,46 @@ int fn_800DF6F8(int bank, int sound)
     if (count >= 0x40) {
         fn_800DBDB0(&g_sd->voice[best]);
     }
+}
+
+static inline void snd_stream_mark(u32 mask)
+{
+    int en = OSDisableInterrupts();
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        if (mask & 1) {
+            SndStream* t = &g_sd->stream[i];
+            if (t->flags != 0) {
+                t->state |= 0x20;
+                g_sd->voice[t->voice[0]].state |= 0x20;
+                if (t->flags & 0x20000000) {
+                    g_sd->voice[t->voice[1]].state |= 0x20;
+                }
+            }
+        }
+        mask >>= 1;
+    }
+    OSRestoreInterrupts(en);
+}
+
+// 0x800DF6F8: start the stream voice for sound `sound` of stream bank `bank`
+int fn_800DF6F8(int bank, int sound)
+{
+    AXVPB* vp;
+    AXPBADPCM* ad;
+    SndSound* snd;
+    SndVoice* v;
+    SndStream* s;
+    int i;
+    int en;
+    u32 prev;
+    int vi;
+    int ok;
+    ok = 1;
+
+    en = OSDisableInterrupts();
+    snd_stream_room();
     snd = &g_sd->stream_bank[bank].sound[sound];
     vi = fn_800DBE44(snd->priority);
     if (vi == -1) {
@@ -190,6 +221,7 @@ int fn_800DF6F8(int bank, int sound)
     v->f38 = 0;
     v->f3C = 0;
     vp = v->vpb;
+    ad = &vp->pb.adpcm;
     vp->pb.addr.loopFlag = s->mono != 0 ? 1 : snd->loop_flag;
     vp->pb.addr.format = snd->format;
     vp->pb.addr.loopAddressHi = s->loop_hi >> 16;
@@ -206,11 +238,11 @@ int fn_800DF6F8(int bank, int sound)
     vp->pb.src.last_samples[2] = 0;
     vp->pb.src.last_samples[3] = 0;
     vp->pb.type = s->mono != 0;
-    fn_800E24EC(vp->pb.adpcm.a, snd->coef, 0x10);
-    vp->pb.adpcm.gain = snd->gain;
-    vp->pb.adpcm.pred_scale = snd->pred_scale;
-    vp->pb.adpcm.yn1 = snd->yn1;
-    vp->pb.adpcm.yn2 = snd->yn2;
+    fn_800E24EC(ad->a, snd->coef, 0x10);
+    ad->gain = snd->gain;
+    ad->pred_scale = snd->pred_scale;
+    ad->yn1 = snd->yn1;
+    ad->yn2 = snd->yn2;
     vp->pb.adpcmLoop.loop_pred_scale = s->mono != 0 ? 0 : snd->loop_pred_scale;
     vp->pb.adpcmLoop.loop_yn1 = s->mono != 0 ? 0 : snd->loop_yn1;
     vp->pb.adpcmLoop.loop_yn2 = s->mono != 0 ? 0 : snd->loop_yn2;
@@ -248,25 +280,9 @@ int fn_800DF6F8(int bank, int sound)
     case 0x40000000:
         fn_800DE348(s->mask);
         break;
-    case (s32)0x80000000: {
-        u32 m = 1 << bank;
-        int en2 = OSDisableInterrupts();
-        for (i = 0; i < 6; i++) {
-            if (m & 1) {
-                SndStream* t = &g_sd->stream[i];
-                if (t->flags != 0) {
-                    t->state |= 0x20;
-                    g_sd->voice[t->voice[0]].state |= 0x20;
-                    if (t->flags & 0x20000000) {
-                        g_sd->voice[t->voice[1]].state |= 0x20;
-                    }
-                }
-            }
-            m >>= 1;
-        }
-        OSRestoreInterrupts(en2);
+    case (s32)0x80000000:
+        snd_stream_mark(1 << bank);
         break;
-    }
     default:
         ok = 0;
         break;
