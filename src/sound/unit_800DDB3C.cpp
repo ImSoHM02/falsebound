@@ -132,8 +132,7 @@ static inline void snd_stream_room(void)
     int best;
     int i;
     int count = 0;
-    u32 best_age;
-    best_age = 0;
+    u32 best_age = 0;
 
     for (i = 0; i < 64; i++) {
         SndVoice* w = &g_sd->voice[i];
@@ -192,8 +191,7 @@ int fn_800DF6F8(int bank, int sound)
     int en;
     u32 prev;
     int vi;
-    int ok;
-    ok = 1;
+    int ok = 1;
 
     en = OSDisableInterrupts();
     snd_stream_room();
