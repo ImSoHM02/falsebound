@@ -1675,7 +1675,9 @@ jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 
 `snd_fade(id, time, volume, flags)` fades a sound (flag `0x8000` stops it at the end). Group 0 holds the common bank `0xBC`,
 group 7 the music layers, and groups 1-6 the six battle monsters (bank = monster id + 1, `fn_800B9BBC`). Two master volumes plus a
 mono/stereo switch live in the driver and the save. The event scripts are `-1`-terminated record lists (35 command kinds, a jump
-table; pointer table of 69 entries at `0x8018E118`).
+table; pointer table of 69 entries at `0x8018E118`). The runner (`fn_800DEC70`, through `fn_800DEC44`) receives the sound id as a
+`u16` and stores it as the id of every stream request it queues (`fn_800DFEC8`, `SndStreamReq.id`); the dispatcher passes the whole
+command word, so only its low 16 bits survive.
 
 ### 6.4 Cue tables (sounds that follow animations)
 
