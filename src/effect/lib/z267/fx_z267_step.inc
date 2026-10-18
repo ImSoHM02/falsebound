@@ -51,14 +51,13 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     Vec d;
     Vec rot;
     Vec rot2;
-    f32 z1;
-    f32 z0;
+    f32 z[2]; /* depths of the two ends */
     GXColor col;
     f32 len;
     GfxOT* ot;
-    s32 done;
     s32 cnt;
     s32 i;
+    s32 done;
     s32 fin;
 
     ot = fn_800A1998();
@@ -108,10 +107,10 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    math_world_to_view(&w->a, ctl->view, &dead.pos, &z0);
-    math_world_to_view(&w->b, ctl->view, &dead.pos, &z1);
-    if (z0 < z1) {
-        w->ribbon_k = z0;
+    math_world_to_view(&w->a, ctl->view, &dead.pos, &z[0]);
+    math_world_to_view(&w->b, ctl->view, &dead.pos, &z[1]);
+    if (z[0] < z[1]) {
+        w->ribbon_k = z[0];
     } else {
         w->ribbon_k = 0.0f;
     }

@@ -57,9 +57,62 @@ static inline void fx_aim_mtx(Mtx m, Vec* d)
     math_mtx_euler(m, &rv);
 }
 
-s32 _unresolved(void* arg, s32 cmd)
+/*
+ * The arch of twist anchors from a to b: n + 1 points (the first at a) on a half sine of height amp across the line,
+ * turned about it by a0 + k * da degrees, written to pp. The block is read through its pointer (the stores through pp
+ * may alias it, so n, amp, a0 and da are read again every point).
+ */
+typedef struct B131Arch {
+    s32 n;
+    f32 amp;
+    f32 a0;
+    f32 da;
+    Vec a;
+    Vec b;
+    Vec* pp;
+} B131Arch;
+
+static inline void fx_b131_arch(B131Arch* hx)
 {
-    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
+    Vec d;
+    Vec lp;
+    Vec* pp;
+    Mtx m;
+    f32 mag;
+    f32 dy;
+    f32 stepdeg;
+    f32 ang;
+    f32 r;
+    s32 k;
+
+    pp = hx->pp;
+    *pp = hx->a;
+    pp++;
+    d.x = hx->b.x - hx->a.x;
+    d.y = hx->b.y - hx->a.y;
+    d.z = hx->b.z - hx->a.z;
+    mag = PSVECMag(&d);
+    dy = mag / (f32)hx->n;
+    stepdeg = 180.0f / (f32)hx->n;
+    fx_aim_mtx(m, &d);
+    for (k = 1; k < hx->n + 1; k++) {
+        r = hx->amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
+        ang = 3.14159274f * (hx->a0 + (f32)k * hx->da) / 180.0f;
+        lp.x = r * (f32)cos(ang);
+        lp.z = r * (f32)sin(ang);
+        lp.y = dy * (f32)k;
+        PSMTXMultVec(m, &lp, pp);
+        pp->x += hx->a.x;
+        pp->y += hx->a.y;
+        pp->z += hx->a.z;
+        pp++;
+    }
+}
+
+#include "effect/lib/common/light_step_c.inc"
+
+s32 _unresolved(B131Work* w, s32 cmd)
+{
     static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
     static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
     static const GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
@@ -70,41 +123,22 @@ s32 _unresolved(void* arg, s32 cmd)
     static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
     static const GXColor c_tw_b = { 0xA0, 0xA0, 0xA0, 0xA0 };
     static const GXColor c_tw_a = { 0x80, 0x20, 0xC0, 0x00 };
-    GfxOT* ot;
-    B131Work* w;
+    s32 idx;
     Vec tv;
     Vec v;
-    /* The arch's parameter block (address-taken: the arch code reads n, amp, a0 and da back from the frame). */
-    struct {
-        s32 n;
-        f32 amp;
-        f32 a0;
-        f32 da;
-        Vec a;
-        Vec b;
-        Vec* pp;
-    } hx;
-    Vec lp;
-    Vec d;
-    Vec* pp;
-    Mtx m;
+    B131Arch hx;
     GXColor col;
-    f32 mag;
     f32 len;
-    f32 stepdeg;
     f32 dy;
-    f32 r;
-    f32 ang;
     f32 dx;
     f32 dz;
-    s32 i;
-    s32 idx;
-    s32 k;
-    s32 tick;
+    GfxOT* ot;
     s32 slot;
     u8* np;
+    s32 i;
+    s32 k;
+    s32 tick;
 
-    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
@@ -149,28 +183,7 @@ s32 _unresolved(void* arg, s32 cmd)
             fn_800AD120(w->source, &hx.a);
             hx.b = w->saved;
         }
-        pp = hx.pp;
-        *pp = hx.a;
-        pp++;
-        d.x = hx.b.x - hx.a.x;
-        d.y = hx.b.y - hx.a.y;
-        d.z = hx.b.z - hx.a.z;
-        mag = PSVECMag(&d);
-        dy = mag / (f32)hx.n;
-        stepdeg = 180.0f / (f32)hx.n;
-        fx_aim_mtx(m, &d);
-        for (k = 1; k < hx.n + 1; k++) {
-            r = hx.amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
-            ang = 3.14159274f * (hx.a0 + (f32)k * hx.da) / 180.0f;
-            lp.x = r * (f32)cos(ang);
-            lp.z = r * (f32)sin(ang);
-            lp.y = dy * (f32)k;
-            PSMTXMultVec(m, &lp, pp);
-            pp->x += hx.a.x;
-            pp->y += hx.a.y;
-            pp->z += hx.a.z;
-            pp++;
-        }
+        fx_b131_arch(&hx);
         break;
     case 0x26:
         fn_800AD120(w->source, &v);
@@ -287,42 +300,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->twists[slot].rot.z = 0.0f;
         }
     }
-    if (w->light.life == 0) {
-        tick = 0;
-    } else if (w->light.delay != 0) {
-        w->light.delay--;
-        tick = 0;
-    } else {
-        w->light.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
-            fn_800A4B94(3);
-            light_end(3);
-        } else {
-            if (w->light.flags & 2) {
-                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
-            }
-            if (w->light.life < 8) {
-                col.r = (w->light.color.r >> 3) * w->light.life;
-                col.g = (w->light.color.g >> 3) * w->light.life;
-                col.b = (w->light.color.b >> 3) * w->light.life;
-            } else {
-                col = w->light.color;
-            }
-            {
-                HSD_LightPointDesc desc = desc_tpl;
-                HSD_LightPointDesc desc2;
-
-                desc.ref_br = w->light.ref_br;
-                desc.ref_dist = w->light.ref_dist;
-                desc2 = desc;
-                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
-            }
-            light_begin(3);
-        }
-    }
+    fx_light_step_c(&w->light, &col);
     fx_twists_step(w->twists, ot, 16);
     fx_debris_step(w->debris, ot, 100);
     fx_discs_step(w->discs, ot, 3);

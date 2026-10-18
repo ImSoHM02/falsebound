@@ -6,6 +6,14 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -13,6 +21,14 @@
 #include "effect/lib/prim/fx_blur_step_n1.inc" /* @text 0xF20 */
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1610 */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x1C30 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 
@@ -37,23 +53,25 @@ typedef struct B180Work {
 
 s32 _unresolved(B180Work* w, s32 cmd)
 {
-    static const GXColor c_blur2a = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x70 };
-    static const GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
-    static const GXColor c_blur1 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_blur2 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_beam0 = { 0x10, 0x10, 0x10, 0x10 };
-    static const GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
+    static GXColor c_blur2a = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x70 };
+    static GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
+    static GXColor c_blur1 = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_blur2 = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_beam0 = { 0x10, 0x10, 0x10, 0x10 };
+    static GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
     GfxOT* ot;
-    Vec v;
     Vec tv;
+    Vec v;
     Vec sv;
     f32 d;
-    s32 i;
     s32 j;
     s32 tick;
     s32 slot;
+    s32 dl;
+    s32 lm;
+    s32 i;
     u8* np;
 
     ot = fn_800A1998();
@@ -146,9 +164,10 @@ s32 _unresolved(B180Work* w, s32 cmd)
         for (j = 0; j < 200; j++) {
             slot = fx_find_free_tumble(w->tumble, 200);
             if (slot >= 0) {
-                w->tumble[slot].delay = (rand() >> 4) & 3;
-                w->tumble[slot].life_max = ((rand() >> 4) & 7) + 0x12;
-                w->tumble[slot].life = w->tumble[slot].life_max;
+                dl = (rand() >> 4) & 3; /* drawn first, stored after the life */
+                lm = ((rand() >> 4) & 7) + 0x12;
+                w->tumble[slot].life = w->tumble[slot].life_max = lm;
+                w->tumble[slot].delay = dl;
                 w->tumble[slot].flags = 0xC3;
                 w->tumble[slot].flags |= rand() & 0x30;
                 w->tumble[slot].color = c_tumble;

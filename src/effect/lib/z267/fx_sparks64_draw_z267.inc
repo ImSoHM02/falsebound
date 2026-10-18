@@ -17,9 +17,9 @@ static void fx_sparks64_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
     FxPrim1 dead; /* the projected points go into its vertex */
     Vec c;
     f32 zr;
+    s32 cur;
     s32 i;
     s32 base;
-    s32 cur;
     s32 t;
     f32 sn;
     f32 cs;

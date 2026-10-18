@@ -45,7 +45,7 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
 
-25 of 233 modules are linked (2026-10-17): z310, b009, b037, b043, b059, b079, b080, b081, b114, b116, b117, b118, b129, b132,
+27 of 233 modules are linked (2026-10-19; z267 and b180 by lane N): z310, b180, z267, b009, b037, b043, b059, b079, b080, b081, b114, b116, b117, b118, b129, b132,
 b136, b138, b140, b141, b142, b150, b167-b169, z276, z278.
 
 ## 2. Workflow and gates
@@ -139,6 +139,10 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **`mr r3, rX` return of a zero** | `return fx_tex_status(w->tex);` (inline helper's own temp; `fx_init_tex23`, `fx_motes256_init_p3`). |
 | **Start keeps getter results in fresh registers** | `fx_set_target_joints(va, vb)` / `_2` / `_3` (swirl, chain, funnel templates). Joint positions as `Vec pt[3]`/`pt[2]` (element addresses kept in callee-saved registers). |
 | **Inlined matrix helper hoists addresses in a loop** | Write the `fx_beam_mtx` statements out in the loop body (`fx_sup_update` 274 -> 0; run 24). Outside loops use `fx_beam_aim`/`fx_beam_mtx` (`m2` declared before `m1`). |
+| **Fields of a parameter block re-read from the frame every iteration** | The code is an inline helper on a block passed by pointer (`fx_b131_arch(B131Arch* hx)`: stores through the output pointer may alias `*hx`); inlining also moves the helper's loop webs (counter, `0x4330`) to the target's registers (b131, lane N). |
+| **Element address of a local held in a register / copy stored but never read** | A two-element array: `Vec pv[2]` with only `pv[1]` used (`fx_blur_step_n1`), `Vec pe[2]` for both ends (`fx_helix64b_draw_n1`), `f32 z[2]` for two depth outputs (`fx_z267_step`); with `FxPrim1 dead` the projections go into `dead.pos`. |
+| **`mr r0,r3; mr rX,r0` after one call only** | The result goes through a local of another type (`GameTexBuf* tex = (GameTexBuf*)asset_get_image(...)`, `fx_tumble_step`). |
+| **A value computed before a call but stored after the next one** | Draw it into a temp first: `dl = (rand() >> 4) & 3; lm = ...; life = life_max = lm; delay = dl;` (b180). |
 | **Stack layout** | Size-class rule (section 4a). |
 | **Prim header stores** | `tag` before `count_m1` in every prim (57 bodies). Fan draws copy `v[0]` first; four-vertex draws copy all four then modify. Chained stores are stored rightmost first (`v[2] = v[3] = ...`, `life = life_max = 0x22`). |
 | **Write-only copy dropped** | A `Vec pp[2]` array element store survives where a plain local is eliminated (surge draws, `fx_fnfl_update`). |
