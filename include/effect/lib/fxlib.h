@@ -920,10 +920,10 @@ typedef struct FxHist {
 
 static inline s16 fx_find_free_hist(FxHist* p, s32 n)
 {
-    s16 i = 0;
+    s16 i;
 
-    for (; i < n; p++, i++) {
-        if (p->life == 0) {
+    for (i = 0; i < n; i++) {
+        if (p[i].life == 0) {
             return i;
         }
     }

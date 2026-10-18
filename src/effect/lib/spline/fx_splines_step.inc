@@ -10,17 +10,17 @@
  */
 static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
 {
+    s32 e;
     FxSpline sp[2];
     FxQuadT q;
     Mtx view;
     Vec c[5];
     f32 depth[4];
-    FxHist* hist;
     FxHist* h;
     s32 i;
+    FxHist* hist;
     s32 j;
     s32 k;
-    s32 e;
     s32 tick;
     s32 total;
     s16 slot;
