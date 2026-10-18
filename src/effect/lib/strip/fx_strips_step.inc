@@ -22,6 +22,7 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
     u8* p;
     f32 x, y, z;
     s32 span;
+    f32 fa, fb, fc;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -75,11 +76,13 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         }
         span = strip->life_max - strip->life + 1;
         for (m = 0; m < strip->nseg; m++) {
-            p = strip->table + idx;
+            fa = strip->table[idx] - strip->table[idx + 1];
+            fb = strip->table[idx + 2] - strip->table[idx + 3];
+            fc = strip->table[idx + 4] - strip->table[idx + 5];
             idx += 6;
-            x = span * strip->scale_a * (f32)(p[0] - p[1]) / 255.0f;
-            y = strip->scale_b * (f32)(p[2] - p[3]) / 255.0f;
-            z = strip->scale_b * (f32)(p[4] - p[5]) / 255.0f;
+            x = span * strip->scale_a * fa / 255.0f;
+            y = strip->scale_b * fb / 255.0f;
+            z = strip->scale_b * fc / 255.0f;
             c[0].x = -strip->half + y;
             c[0].y = x;
             c[0].z = z;
