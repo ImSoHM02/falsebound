@@ -4304,7 +4304,7 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
     switch (which) {
     case 0:
         for (;;) {
-            t0 = b->unk416[0] + d0;
+            t0 = d0 + b->unk416[0];
             t1 = b->unk416[1] + d1;
             b->unk416[0] = (t0 + 10) % 10;
             b->unk416[1] = (t1 + 3) % 3;
@@ -4315,7 +4315,7 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
         break;
     case 1:
         for (;;) {
-            t0 = b->unk416[2] + d0;
+            t0 = d0 + b->unk416[2];
             b->unk416[2] = (t0 + 5) % 5;
             if (arena->cursor_mask_b & (1 << b->unk416[2])) {
                 break;
@@ -4324,7 +4324,7 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
         break;
     case 2:
         do {
-            t0 = b->unk416[3] + d0;
+            t0 = d0 + b->unk416[3];
             b->unk416[3] = (t0 + 5) % 5;
         } while (!(arena->cursor_mask_c & (1 << b->unk416[3])));
         break;
