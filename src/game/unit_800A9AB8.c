@@ -674,7 +674,7 @@ void fn_800AB618(u32 secs, int x, int y, int alpha)
 
 int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
 {
-    u32 t;
+    HudQuad4Prim p;
     HudQuad2Prim q;
     Vec corners[4];
     Mtx m;
@@ -684,11 +684,9 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     Vec pos2;
     Vec rot2;
     TplImage* img;
-    int x0;
-    int y0;
+    TplDescriptor* desc;
     int i;
     int ang;
-    HudQuad4Prim p;
 
     if (color == NULL) {
         return 0;
@@ -701,12 +699,14 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     if ((tex[i] = asset_get_image(0, 0, 10)) == NULL) {
         return 0;
     }
-    if ((tex[i + 1] = asset_get_image(0, 0, 11)) == NULL) {
+    i++;
+    if ((tex[i] = asset_get_image(0, 0, 11)) == NULL) {
         return 0;
     }
-    img = tex[2]->image;
-    x0 = (int) ((f32) x - (320.0f + (f32) (int) ((u32) img->width >> 1)));
-    y0 = (int) ((f32) y - (240.0f + (f32) (int) ((u32) img->height >> 1)));
+    desc = tex[2];
+    img = desc->image;
+    x = (int) ((f32) x - (320.0f + (f32) (int) ((u32) img->width >> 1)));
+    y = (int) ((f32) y - (240.0f + (f32) (int) ((u32) img->height >> 1)));
     q.hdr.flags = 0x807;
     q.hdr.tag = 0x48;
     q.hdr.count_m1 = 1;
@@ -729,11 +729,11 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     }
     q.p0.z = 633.0f;
     q.p1.z = 633.0f;
-    prim_set_tex_keep_mode(&q.hdr, (GameTexBuf*) tex[2], 0);
-    q.p0.x = (f32) x0;
-    q.p0.y = (f32) y0;
-    q.p1.x = (f32) (x0 + img->width);
-    q.p1.y = (f32) (y0 + img->height);
+    prim_set_tex_keep_mode(&q.hdr, (GameTexBuf*) desc, 0);
+    q.p0.x = (f32) x;
+    q.p0.y = (f32) y;
+    q.p1.x = (f32) (x + img->width);
+    q.p1.y = (f32) (y + img->height);
     gfx_draw_prim(&q.hdr);
     p.hdr.flags = 0x806;
     p.hdr.count_m1 = 3;
@@ -747,7 +747,7 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
 #endif
     prim_set_blend_mode(&p.hdr, 0);
     prim_set_mtx(&p.hdr, 1);
-    t = secs % mb[2];
+    secs %= mb[2];
     {
         GfxUV uv0 = { 0.0f, 0.0f };
         GfxUV uv1 = { 1.0f, 0.0f };
@@ -755,8 +755,8 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         GfxUV uv3 = { 0.0f, 1.0f };
         Vec pos = { 0.0f, 0.0f, -633.0f };
 
-        pos.x = 64.0f + (f32) x0;
-        pos.y = -(54.0f + (f32) y0);
+        pos.x = 64.0f + (f32) x;
+        pos.y = -(54.0f + (f32) y);
         p.color = *color;
         p.v[0].uv = uv0;
         p.v[1].uv = uv1;
@@ -769,11 +769,11 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         f32 hw;
         f32 hh;
 
-        ang = 0x10000 - (int) ((t << 16) / (mb[i] * ma[i]));
+        ang = 0x10000 - (int) ((secs << 16) / (mb[i] * ma[i]));
         rt.z = 3.1415927f * (f32) ang / 32768.0f;
         rot2 = rt;
-        prim_set_tex_keep_mode(&p.hdr, (GameTexBuf*) tex[i], 0);
         img = tex[i]->image;
+        prim_set_tex_keep_mode(&p.hdr, (GameTexBuf*) tex[i], 0);
         hh = (f32) (int) ((u32) img->height >> 1);
         hw = (f32) (int) ((u32) img->width >> 1);
         corners[0].x = -hw;
@@ -792,7 +792,7 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
         if (math_prim_to_view(corners, m, &p.hdr, NULL) != 0) {
             gfx_draw_prim(&p.hdr);
         }
-        t %= mb[i];
+        secs %= mb[i];
     }
     return 1;
 }
