@@ -3009,19 +3009,20 @@ void fn_800BBF48(s32 side, s32 mon)
     BattleState* b = &lbl_801BF7E0;
 
     if (fn_800B80CC(side, mon) & 0x40) {
-        if (fn_800BB64C(side, mon) != 0) {
-            return;
+        if (fn_800BB64C(side, mon) == 0) {
+            goto set_phase;
         }
-        goto set_phase;
+        return;
     }
     if (fn_800BBDB4(side, mon) == 0 && fn_800BBBB4(side, mon) == 0 && fn_800BB934(side, mon) == 0 && fn_800BB780(side, mon) == 0
         && fn_800BB4EC(side, mon) == 0 && fn_800BB354(side, mon) == 0 && fn_800BB2BC(side, mon) == 0 && fn_800BB224(side, mon) == 0) {
-        if (fn_800BB64C(side, mon) != 0) {
-            return;
+        if (fn_800BB64C(side, mon) == 0) {
+            goto set_phase;
         }
-    set_phase:
-        b->phase = 0xC;
     }
+    return;
+set_phase:
+    b->phase = 0xC;
 }
 
 /* @fn fn_800BBDB4 */
@@ -3773,10 +3774,7 @@ void fn_800BA328(s32 side, s32 v)
 
     if (sys_scene_get(-1) == 2) {
         idx = model_get_index(fn_800AE52C(side, 0));
-        if (idx >= 0xA1 && idx <= 0xA3) {
-            return;
-        }
-        if (idx >= 0xB4 && idx <= 0xB6) {
+        if ((idx >= 0xA1 && idx <= 0xA3) || (idx >= 0xB4 && idx <= 0xB6)) {
             return;
         }
     }
@@ -3887,19 +3885,20 @@ s32 fn_800BA01C(s32* out)
         }
         return b->side[0].unk104 < b->side[1].unk104 ? 1 : 2;
     }
-    return (alive & 1) == 0;
+    return !(alive & 1);
 }
 
 /* @fn fn_800B9EBC */
 s32 fn_800B9EBC(s32 side)
 {
     BattleState* b = &lbl_801BF7E0;
-    s32 other = side ^ 1;
-    BattleMonster* mb = b->side[other].monster;
-    BattleMonster* m = b->side[side].monster;
     s32 i;
+    s32 other = side ^ 1;
     s32 t;
+    BattleMonster* m;
+    BattleMonster* mb = b->side[other].monster;
 
+    m = b->side[side].monster;
     for (i = 0; i < 3; i++, m++) {
         if (fn_800B799C(side, i) != 0) {
             b->unk3F4 = b->unk3F4 + (0xFF - m->slot->stats.unk4);
@@ -6675,16 +6674,15 @@ void fn_800B3AB0(s32 side, s32 mon, f32 t)
 
         v.z = (side == 0) ? -1.0f : 1.0f;
         dir = v;
-        if (!(id >= 0xA1 && id <= 0xA3)) {
-            if (!(id >= 0xB4 && id <= 0xB6)) {
-                s = fn_800A99F4((s32) (16384.0f * t));
-                dir.x = b->look_dir.x * s + dir.x * (1.0f - s);
-                dir.y = b->look_dir.y * s + dir.y * (1.0f - s);
-                dir.z = b->look_dir.z * s + dir.z * (1.0f - s);
-                math_dir_to_euler(&dir, &rot);
-                model_set_rot(model, &rot);
-            }
+        if ((id >= 0xA1 && id <= 0xA3) || (id >= 0xB4 && id <= 0xB6)) {
+            return;
         }
+        s = fn_800A99F4((s32) (16384.0f * t));
+        dir.x = b->look_dir.x * s + dir.x * (1.0f - s);
+        dir.y = b->look_dir.y * s + dir.y * (1.0f - s);
+        dir.z = b->look_dir.z * s + dir.z * (1.0f - s);
+        math_dir_to_euler(&dir, &rot);
+        model_set_rot(model, &rot);
     }
 }
 
@@ -7420,14 +7418,14 @@ s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 /* @fn fn_800B0B18 */
 s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color)
 {
-    BattleSide* sd = &lbl_801BF7E0.side[side];
+    BattleMonster* bm = &lbl_801BF7E0.side[side].monster[mon];
     ArmySlotMonster* m;
     s32 r;
 
     if (color == NULL) {
         return 0;
     }
-    m = sd->monster[mon].slot;
+    m = bm->slot;
     if (m == NULL) {
         return 0;
     }
@@ -8252,6 +8250,7 @@ s32 fn_800AE5FC(s32 side)
 void fn_800AE578(s32 flags)
 {
     BattleState* b = &lbl_801BF7E0;
+    s32 a0, a1;
 
     if (flags & 0x10) {
         b->side[0].model_slot[0] = 0;
@@ -8262,10 +8261,12 @@ void fn_800AE578(s32 flags)
         b->side[1].model_slot[2] = 5;
         return;
     }
-    b->side[1].model_slot[0] = b->side[1].army_slot + 8;
-    b->side[0].model_slot[0] = b->side[0].army_slot;
+    a1 = b->side[1].army_slot + 8;
+    a0 = b->side[0].army_slot;
+    b->side[0].model_slot[0] = a0;
     b->side[0].model_slot[1] = 0x10;
     b->side[0].model_slot[2] = 0x11;
+    b->side[1].model_slot[0] = a1;
     b->side[1].model_slot[1] = 0x12;
     b->side[1].model_slot[2] = 0x13;
 }
