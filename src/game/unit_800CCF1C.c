@@ -1179,24 +1179,25 @@ void fn_800CD720(int count, u16* codes, u32 color, f32 x, f32 y)
 int fn_800CD5C8(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
 {
     DrawRect r;
-    GameBlend b = blend;
+    GameBlend b;
 
     x -= 320.0f;
     y -= 240.0f;
     r.flags = 7;
+    r.tag = 0x30;
     r.layers = 1;
     r.extra = 0;
-    r.tag = 0x30;
-    r.flags |= 0x40000;
     r.unkC = 0x99B;
     r.unk8 = 0;
     r.unk4 = 0;
+    r.flags |= 0x40000;
+    b = blend;
     prim_set_blend((GfxPrim*) &r, &b);
     prim_set_mtx((GfxPrim*) &r, 2);
-    r.color.r = color >> 24;
-    r.color.g = color >> 16;
-    r.color.b = color >> 8;
-    r.color.a = color;
+    r.color.r = (color >> 24) & 0xFF;
+    r.color.g = (color >> 16) & 0xFF;
+    r.color.b = (color >> 8) & 0xFF;
+    r.color.a = color & 0xFF;
     r.x0 = x;
     r.y0 = y;
     r.z0 = 633.0f;
@@ -1250,17 +1251,17 @@ int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 
     prim_set_blend((GfxPrim*) &q, &b);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
-    q.tex0.color.r = color >> 24;
-    q.tex0.color.g = color >> 16;
-    q.tex0.color.b = color >> 8;
-    q.tex0.color.a = color;
+    q.tex0.color.r = (color >> 24) & 0xFF;
+    q.tex0.color.g = (color >> 16) & 0xFF;
+    q.tex0.color.b = (color >> 8) & 0xFF;
+    q.tex0.color.a = color & 0xFF;
     q.tex0.u = sx0 / (f32) img->width;
     q.tex0.v = sy0 / (f32) img->height;
+    q.uv1.u = sx1 / (f32) img->width;
+    q.uv1.v = sy1 / (f32) img->height;
     q.x0 = x;
     q.y0 = y;
     q.z0 = 633.0f;
-    q.uv1.u = sx1 / (f32) img->width;
-    q.uv1.v = sy1 / (f32) img->height;
     q.x1 = x + w;
     q.y1 = y + h;
     q.z1 = 633.0f;
