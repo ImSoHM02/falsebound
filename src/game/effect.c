@@ -5106,8 +5106,8 @@ s32 fn_800B786C(s32 side, s32 mon)
 s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &lbl_801BF7E0;
-    BattleMonster* tm = &b->side[tside].monster[tmon];
     BattleMonster* am = &b->side[side].monster[mon];
+    BattleMonster* tm = &b->side[tside].monster[tmon];
     ArmySlotMonster* ts = tm->slot;
     ArmySlotMonster* as = am->slot;
     const MonsterDef* def = as->def;
@@ -5124,8 +5124,10 @@ s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     sure = 0;
     if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
-        if (def->pas.kind == 10) {
+        switch (def->pas.kind) {
+        case 10:
             sure = 1;
+            break;
         }
     }
     for (i = 0; i < 3; i++) {
