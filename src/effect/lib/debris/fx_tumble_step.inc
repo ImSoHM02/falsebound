@@ -20,8 +20,13 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
     Mtx view;
     Mtx cam;
     Vec c[4];
+    Vec t;
     f32 depth[4];
+    Vec t3;
+    Vec t1;
+    Vec t0;
     s32 i;
+    GameTexBuf* tex;
     s32 tick;
     f32 sz;
     f32 k;
@@ -46,7 +51,8 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
         }
         if (d->flags & 2) {
             k = 180.0f / (f32)d->life_max;
-            f = 0.5f * (1.0f + (f32)cos(3.14159274f * (k * (f32)(d->life_max - d->life)) / 180.0f));
+            f = cos(3.14159274f * (k * (f32)(d->life_max - d->life)) / 180.0f);
+            f = 0.5f * (1.0f + f);
             d->pos.x = d->pos.x + d->vel.x * f;
             d->pos.y = d->pos.y + d->vel.y * f;
             d->pos.z = d->pos.z + d->vel.z * f;
@@ -70,7 +76,8 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->flags & 1) {
-            prim_set_tex(&q.hdr, (GameTexBuf*)asset_get_image(4, 0, 1), 0, 0, 0, 1, 1);
+            tex = (GameTexBuf*)asset_get_image(4, 0, 1);
+            prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
             q.v[0].uv = uv0;
             q.v[1].uv = uv1;
             q.v[2].uv = uv2;
@@ -95,47 +102,37 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
             }
         }
         sz = d->size;
-        c[0].x = -sz;
-        c[0].y = sz;
-        c[0].z = 0.0f;
-        c[1].x = sz;
-        c[1].y = sz;
-        c[1].z = 0.0f;
-        c[2].x = sz;
-        c[2].y = -sz;
-        c[2].z = 0.0f;
-        c[3].x = -sz;
-        c[3].y = -sz;
-        c[3].z = 0.0f;
+        c[1].x = c[2].x = sz;
+        c[0].x = c[3].x = -sz;
+        c[0].y = c[1].y = sz;
+        c[2].y = c[3].y = -sz;
+        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
         if (math_prim_to_view(c, mv, &q.hdr, depth) == 0) {
             continue;
         }
         switch ((d->flags >> 4) & 3) {
-        case 1: {
-            Vec t = q.v[3].pos;
+        case 1:
+            t = q.v[3].pos;
             q.v[3].pos = q.v[2].pos;
             q.v[2].pos = q.v[1].pos;
             q.v[1].pos = q.v[0].pos;
             q.v[0].pos = t;
             break;
-        }
-        case 2: {
-            Vec t0 = q.v[0].pos;
-            Vec t1 = q.v[1].pos;
+        case 2:
+            t0 = q.v[0].pos;
             q.v[0].pos = q.v[2].pos;
             q.v[2].pos = t0;
+            t1 = q.v[1].pos;
             q.v[1].pos = q.v[3].pos;
             q.v[3].pos = t1;
             break;
-        }
-        case 3: {
-            Vec t = q.v[0].pos;
+        case 3:
+            t3 = q.v[0].pos;
             q.v[0].pos = q.v[1].pos;
             q.v[1].pos = q.v[2].pos;
             q.v[2].pos = q.v[3].pos;
-            q.v[3].pos = t;
+            q.v[3].pos = t3;
             break;
-        }
         }
         if (d->flags & 0x80) {
             gfx_submit(&q.hdr, ot, 1);
