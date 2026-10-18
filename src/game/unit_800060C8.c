@@ -5436,9 +5436,7 @@ int fn_800178B8(int kind, int base)
         g->popup[1].flags |= 0x4000;
         g->popup[1].mode = 3;
         g->popup[1].id[2] = base;
-        return 0;
-    }
-    if (!TestBit(g->player_node_mask, base)) {
+    } else if (!TestBit(g->player_node_mask, base)) {
         snd_play(0x9007);
         g->popup[1].flags |= 1;
         g->flags |= 1;
@@ -5454,14 +5452,15 @@ int fn_800178B8(int kind, int base)
         g->popup[1].id[2] = base;
         g->player_node_mask |= 1 << base;
         return 1;
+    } else {
+        snd_play(0x9007);
+        g->popup[1].flags |= 1;
+        g->flags |= 1;
+        lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 0x4000;
+        g->popup[1].mode = 2;
+        g->popup[1].id[2] = base;
     }
-    snd_play(0x9007);
-    g->popup[1].flags |= 1;
-    g->flags |= 1;
-    lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
-    g->popup[1].flags |= 0x4000;
-    g->popup[1].mode = 2;
-    g->popup[1].id[2] = base;
     return 0;
 }
 
