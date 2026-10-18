@@ -347,6 +347,12 @@ and message endings stored once, about 44,900 bytes freed) ran in Dolphin with t
 `max` values are 0x100 codes in most places, 0x12C in `save.c`, and 0x64, 0x28 or 0x14 in some HUD panels, the battle command menu's
 skill names and the hub's mission titles: a longer message is cut there, not overrun.
 
+So a reader of a rewritten bank needs no knowledge of the layout: walking every start-table entry the way `fn_800911B8`/`fn_800910E0` do
+(nodes up to the one with bit 15, a reference node's target id taken from its second code) finds every message whether the bank is in
+place, repacked in order, shared, or packed below another table placed at the end of the region (the toolkit's cut-scene code patch puts
+its tables there). The region itself is fixed: the blob starts at `0x800F157C` and the font follows it directly at `0x80148EBC`. A walk
+that bounds every read by the region, every reference id by 4,791 and the reference depth catches a damaged bank before the game reads it.
+
 The font is a TPL in the DOL at `0x80148EBC` (two 256x256 I4 pages, 0x10084 bytes). Window text is drawn glyph by glyph as
 textured quads, with a dark shadow first.
 
@@ -1427,7 +1433,10 @@ value.
 ### 4.5 Missions and start units
 
 `MissionDef` (0x8E bytes: map/stage number, two `u16`s, `UnitSetup enemy[8]`) exists in three arrays of 22, 21 and 10 entries
-(`0x80159118`, `0x80159D4C`, `0x8015A8F4`; pointer table `0x8018C380`; counts `u8[3]` at `0x8015AFFC`). `UnitSetup` (0x11) holds a
+(`0x80159118`, `0x80159D4C`, `0x8015A8F4`; pointer table `0x8018C380`; counts `u8[3]` at `0x8015AFFC`). The arrays are not one block:
+the first ends exactly where the second starts (22 x 0x8E = 0xC34), but the second (21 x 0x8E = 0xBA6 bytes) is followed by two bytes of
+padding, so the third starts at `0x8015A8F4`, not `0x8015A8F2`; a reader that takes the 53 missions as one array reads Joey's story two bytes
+off. The game itself only reaches them through the pointer table. `UnitSetup` (0x11) holds a
 marshal byte and type and three monsters (a byte, id, three skill ids). The header calls the per-monster byte `exp`, but it is
 passed to the roster builder as a level. The player's start units are `UnitSetup[3][10]` at `0x8015B000`.
 
