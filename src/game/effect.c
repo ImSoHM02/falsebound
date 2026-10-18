@@ -3076,8 +3076,8 @@ s32 fn_800BBDB4(s32 side, s32 mon)
 s32 fn_800BBBB4(s32 side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
-    s32 sm = 0xFF << (side * 8);
     BattleMonster* bm = &b->side[side].monster[mon];
+    s32 sm = 0xFF << (side * 8);
     MonsterStats* st = &bm->slot->stats;
     const MonsterDef* def;
     const SkillDef* sk;
@@ -3097,8 +3097,8 @@ s32 fn_800BBBB4(s32 side, s32 mon)
             } else {
                 b->unk3D8 = fn_800BABB8(side, mon, def->fx.target_mode, alive);
             }
-            b->banner = 1;
             b->unk3E8 = excluded & ~b->unk3D8;
+            b->banner = 1;
             b->timer = 0xA;
             b->phase = 0x12;
             b->unk404[0] = 0x1E;
@@ -3320,9 +3320,9 @@ s32 fn_800BB4EC(s32 side, s32 mon)
 s32 fn_800BB354(s32 side, s32 mon)
 {
     const SkillDef* def;
+    s32 own = 0xFF << (side * 8);
     BattleState* b = &lbl_801BF7E0;
     MonsterStats* st = &b->side[side].monster[mon].slot->stats;
-    s32 own = 0xFF << (side * 8);
     s32 i;
     s32 targets;
     s32 excluded;
