@@ -5405,8 +5405,8 @@ int fn_80017A6C(int side, int unit)
     int slot = unit + side * 8;
 
     {
-        MapNode* n = BASE_NODE(&g_map_units[side][unit]);
-        n->garrison[n->garrison_count] = unit;
+        u8* gar = BASE_NODE(&g_map_units[side][unit])->garrison;
+        gar[BASE_NODE(&g_map_units[side][unit])->garrison_count] = unit;
     }
     BASE_NODE(&g_map_units[side][unit])->garrison_count++;
     g_map_units[side][unit].z = g_map_units[2][g_map_units[side][unit].base].z;
