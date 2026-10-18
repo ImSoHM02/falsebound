@@ -395,6 +395,8 @@ int fn_800DEC70(u16 arg, int id)
     u32 flags;
     int en;
     int i;
+    int time;
+    int pitch;
 
     en = OSDisableInterrupts();
     for (i = 0; i < 6; i++) {
@@ -435,13 +437,12 @@ int fn_800DEC70(u16 arg, int id)
                 fn_800DE6C8(m, p[0], p[1], p[2], 0x4000, 2);
                 p += 3;
                 break;
-            case 17: {
-                int time = p[0];
-                int pitch = p[1];
+            case 17:
+                time = p[0];
+                pitch = p[1];
                 p += 2;
                 fadePitch(m, time, pitch, 0x40000);
                 break;
-            }
             default:
                 ok = 0;
                 break;
@@ -458,13 +459,12 @@ int fn_800DEC70(u16 arg, int id)
                 fn_800DE6C8(m, p[0], p[1], p[2], 0x1000, 1);
                 p += 3;
                 break;
-            case 17: {
-                int time = p[0];
-                int pitch = p[1];
+            case 17:
+                time = p[0];
+                pitch = p[1];
                 p += 2;
                 fadePitch(m, time, pitch, 0x10000);
                 break;
-            }
             default:
                 ok = 0;
                 break;
@@ -520,8 +520,8 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 17: {
             u32 m = p[0];
-            int time = p[1];
-            int pitch = p[2];
+            time = p[1];
+            pitch = p[2];
             int type = p[3];
             u32 bits;
             p += 4;
