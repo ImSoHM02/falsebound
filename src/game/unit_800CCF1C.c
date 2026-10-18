@@ -924,10 +924,10 @@ void fn_800CD904(void)
     }
     {
         if (s->alpha[1] < 0x80) {
-            int v = 0x80 - s->alpha[1];
+            u8 v = 0x80 - s->alpha[1];
             GameBlend b = { 1, 2, 5, 0 };
 
-            fn_800CD2D4(0, b, (v << 24) | ((v & 0xFF) << 16) | ((v & 0xFF) << 8) | (v & 0xFF), 0.0f, 0.0f, 640.0f, 480.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(0, b, (v << 24) | (v << 16) | (v << 8) | v, 0.0f, 0.0f, 640.0f, 480.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
@@ -964,7 +964,7 @@ void fn_800CD904(void)
 
         if (a != 0) {
             f32 t = (f32) a;
-            f32 k = 1.0f - t * 0.0078125f;
+            f32 k = 1.0f - t / 128.0f;
             f32 e = 2.0f * k + 1.0f;
             f32 w = 352.0f * e;
             f32 h = 110.0f * e;
@@ -972,7 +972,7 @@ void fn_800CD904(void)
             f32 dx = 320.0f * k;
 
             fn_800CCF1C(7, 0x10, game_blend_get(0), tev, a | 0x80808000, 373.0f + dx, 186.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
-            fn_800CCF1C(6, 0x10, game_blend_get(0), tev, a | 0x80808000, 221.0f - w * 0.5f, 241.0f - h * 0.5f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
+            fn_800CCF1C(6, 0x10, game_blend_get(0), tev, a | 0x80808000, 221.0f - w / 2.0f, 241.0f - h / 2.0f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
         }
     }
     {
@@ -1015,7 +1015,7 @@ void fn_800CD904(void)
             int i;
             int k;
 
-            for (i = 0, k = 1; i < 2; i++, k++) {
+            for (k = 1, i = 0; i < 2; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? 320.0f : -320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 3.0f;
                 u32 c2 = 0x40202000;
@@ -1082,7 +1082,7 @@ void fn_800CD904(void)
             int i;
             int k;
 
-            for (i = 0, k = 2; i < 2; i++, k += 2) {
+            for (k = 2, i = 0; i < 2; i++, k += 2) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 6.0f;
                 u32 c2 = 0x40202000;
@@ -1099,12 +1099,12 @@ void fn_800CD904(void)
         u8 a = s->alpha[0xE];
 
         if (a != 0) {
-            u32 col = a | 0x80808000;
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
+            u32 col = a | 0x80808000;
             int i;
             int k;
 
-            for (i = 0, k = 2; i < 5; i++, k++) {
+            for (k = 2, i = 0; i < 5; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 7.0f;
                 u32 c2 = 0x40202000;
