@@ -59,6 +59,8 @@ u8* fn_800D2FA0(u8* pc, int* wait);
 #define EVT_S16(p, i) ((s16)(((p)[i] << 8) | (p)[(i) + 1]))
 /* 8-bit value at p[i], read as an int (the u8 locals it initialises are truncated again where they are used). */
 #define EVT_U8(p, i) ((int) (p)[i])
+/* The same, read at p and stepping p past it. */
+#define EVT_NEXT8(p) ((int) *(p)++)
 
 /* Ids of the 51 scripts, as category * 10000 + number (a message or movie id). */
 static const u32 evt_ids[EVT_SCRIPT_COUNT] = {
@@ -384,10 +386,10 @@ u8* fn_800D2F30(u8* pc, int* wait)
 
 u8* fn_800D2AD4(u8* pc, int* wait)
 {
+    int i;
     EvtState* g = &lbl_801D10B8;
-    u8 cmd = EVT_U8(pc, 0);
-    u8 arg = EVT_U8(pc, 1);
-    u8* next = pc + 2;
+    u8 cmd = EVT_NEXT8(pc);
+    u8 arg = EVT_NEXT8(pc);
 
     *wait = 0;
     switch (cmd) {
@@ -396,12 +398,12 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     case 1: {
         int sel = -1;
-        int busy = 0;
-        int i;
+        int busy;
 
         if (arg < 10) {
             sel = arg;
         }
+        busy = 0;
         for (i = 0; i < 10; i++) {
             if (sel < 0 || sel == i) {
                 switch (i) {
@@ -438,15 +440,17 @@ u8* fn_800D2AD4(u8* pc, int* wait)
     }
     case 2: {
         int sel = -1;
-        int busy = 0;
+        int busy;
 
         if (arg < 2) {
             sel = arg;
         }
-        if ((sel < 0 || sel == 0) && g->curtain[0].alpha != g->curtain[0].goal) {
-            busy = 1;
-        } else if ((sel < 0 || sel == 1) && g->curtain[1].alpha != g->curtain[1].goal) {
-            busy = 1;
+        busy = 0;
+        for (i = 0; i < 2; i++) {
+            if ((sel < 0 || sel == i) && g->curtain[i].alpha != g->curtain[i].goal) {
+                busy = 1;
+                break;
+            }
         }
         if (busy != 0) {
             *wait = 2;
@@ -458,12 +462,12 @@ u8* fn_800D2AD4(u8* pc, int* wait)
     case 3: {
         EvtScreen* s = g->screen;
         int sel = -1;
-        int busy = 0;
-        int i;
+        int busy;
 
         if (arg < 10) {
             sel = arg;
         }
+        busy = 0;
         for (i = 0; i < 10; i++, s++) {
             if ((sel < 0 || sel == i) && s->kind < 9 && s->sub < 0xFF && s->alpha != s->goal) {
                 busy = 1;
@@ -533,7 +537,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         }
         break;
     }
-    return next;
+    return pc;
 }
 
 u8* fn_800D2A48(u8* pc, int* wait)
@@ -627,9 +631,12 @@ u8* fn_800D286C(u8* pc, int* wait)
 
 u8* fn_800D2814(u8* pc, int* wait)
 {
+    u8 a = *pc++;
+    u8 b = *pc++;
+
     *wait = 0;
-    cam_start_model_cam(pc[0], pc[1], 0.0f, 1.0f);
-    return pc + 2;
+    cam_start_model_cam(a, b, 0.0f, 1.0f);
+    return pc;
 }
 
 u8* fn_800D2684(u8* pc, int* wait)
