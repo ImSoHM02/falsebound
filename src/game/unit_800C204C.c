@@ -492,9 +492,7 @@ void fn_800C8664(void)
                     if (rep & 0x40001) {
                         d = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->sel = t % 3;
+                    m->sel = (t + 3 + d) % 3;
                     snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int t = m->unk1443;
@@ -680,9 +678,7 @@ void fn_800C8664(void)
                     if (rep & 0x40001) {
                         d = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->sel = t % 3;
+                    m->sel = (t + 3 + d) % 3;
                     snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int t = m->unk1443;
@@ -731,9 +727,7 @@ void fn_800C8664(void)
                     if (rep & 0x10008) {
                         d = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->unk144C = t % 3;
+                    m->unk144C = (t + 3 + d) % 3;
                     snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int t = m->unk1443;
@@ -777,9 +771,7 @@ void fn_800C8664(void)
                     if (rep & 0x10008) {
                         d = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->unk144C = t % 3;
+                    m->unk144C = (t + 3 + d) % 3;
                     snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int t = m->unk1443;
@@ -823,9 +815,7 @@ void fn_800C8664(void)
                     if (rep & 0x10008) {
                         d = -1;
                     }
-                    t += d;
-                    t += 3;
-                    m->unk144C = t % 3;
+                    m->unk144C = (t + 3 + d) % 3;
                     snd_play(0x9006);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
