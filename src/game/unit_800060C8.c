@@ -45,10 +45,9 @@ int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, int alpha, c
 #endif
 
 /*
- * .data: the stage geometry table (MapStageNode, 25 stages x 8 bases; a base with type 0xFF is an unused slot) and the blink alpha of the
+ * .data (in definition order): the stage geometry table (MapStageNode, 25 stages x 8 bases; a base with type 0xFF is an unused slot) and the blink alpha of the
  * radar pointer. The rest of the unit's .data (0x801821C4-0x80182328) is the compiler's jump tables.
  */
-u8 lbl_801821C0 = 0x80;
 MapStageNode lbl_80181540[25][8] = {
     /* stage 0 */ {
         { 512.0f, -0.01f, 64.0f, 13, 2, 270 },
@@ -301,6 +300,7 @@ MapStageNode lbl_80181540[25][8] = {
         { 0.0f, 0.0f, 0.0f, 10, 0xFF, 0 },
     },
 };
+u8 lbl_801821C0 = 0x80;
 
 /*
  * .bss: -inline deferred lays the objects out in reverse order of definition, so they are defined
