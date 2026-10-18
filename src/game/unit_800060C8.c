@@ -8922,7 +8922,7 @@ void fn_8000BBA8(void)
 /* Recomputes the rectangle of the menu window from its animation phase. */
 #define WIN_FOLLOW_ANIM(g)                                         \
     do {                                                           \
-        (g)->unkC80 = (320.0f - (g)->win_anim_x) * 0.5f + 304.0f; \
+        (g)->unkC80 = (320.0f - (g)->win_anim_x) / 2.0f + 304.0f; \
         (g)->win_w = (s32) (g)->win_anim_x;                       \
         (g)->win_x = (s32) (g)->unkC80;                           \
     } while (0)
@@ -8947,7 +8947,7 @@ void fn_80009414(void)
     u8 id;
 
     base = &g_map_units[2][g->menu_base];
-    c.a = d.a = g->menu_alpha_a;
+    d.a = c.a = g->menu_alpha_a;
     if (TestBit(g->menu_state, 20)) {
         g->cursor.flags |= 2;
         g->cursor.ix = g->cursor.jx;
@@ -9183,7 +9183,7 @@ void fn_80009414(void)
                 c.r = 0x10;
                 c.g = 0x80;
                 c.b = 0x40;
-                c.a = d.a = g->menu_alpha_a;
+                d.a = c.a = g->menu_alpha_a;
                 if (g->phase == 30) {
                     fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x1A, 2, 0xC, 0x14, &c, 0x5A4);
                 } else if (g->phase == 31) {
@@ -9198,7 +9198,7 @@ void fn_80009414(void)
             c.r = 0x80;
             c.g = 0x80;
             c.b = 0x80;
-            c.a = d.a = g->menu_alpha_a;
+            d.a = c.a = g->menu_alpha_a;
             fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x49, 0x16, &c, 0x8F, shown, 0x90);
             fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x7D, 0x16, &c, 0x91, g->gold - g->menu_amount, 0x92);
         } else {
@@ -9346,7 +9346,7 @@ void fn_80009414(void)
                     c.r = 0x80;
                     c.g = 0x80;
                     c.b = 0x80;
-                    c.a = d.a = g->menu_alpha_a;
+                    d.a = c.a = g->menu_alpha_a;
                     fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x49, 0x16, &c, 0x94, shown, 0x95);
                     fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x63, 0x16, &c, 0x96, total, 0x97);
                     fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x7D, 0x16, &c, 0x98, g->gold - g->menu_amount, 0x99);
