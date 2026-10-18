@@ -8128,7 +8128,7 @@ void fn_8000E704(void)
                     fn_8002CC58(&g->tip_alpha, 0x80, 0x10);
                     name_col.a = desc_col.a = g->tip_alpha;
                     fn_8002C8CC(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col,
-                                MON_MSG(a->monster[fn_8002CD64(g->tip_mon)].id, a->monster[fn_8002CD64(g->tip_mon)].id * 3 + (g->tip_skill + 0x321)));
+                                MON_MSG(a->monster[fn_8002CD64(g->tip_mon)].id, 0x321 + a->monster[fn_8002CD64(g->tip_mon)].id * 3 + g->tip_skill));
                     fn_8002C2B0(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
                                 a->monster[fn_8002CD64(g->tip_mon)].def->trait[g->tip_skill].kind + 0x7FE);
                     return;
