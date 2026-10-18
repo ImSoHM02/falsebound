@@ -6093,16 +6093,15 @@ void fn_80015E98(HudXform* t)
         };
         HudQuadC q;
         f32 depth[4];
+        int i;
+        int j;
         f32 h = g_map.pointer.height;
 
-        pts[0][0].y += h;
-        pts[0][1].y += h;
-        pts[0][2].y += h;
-        pts[0][3].y += h;
-        pts[1][0].y += h;
-        pts[1][1].y += h;
-        pts[1][2].y += h;
-        pts[1][3].y += h;
+        for (i = 0; i < 2; i++) {
+            for (j = 0; j < 4; j++) {
+                pts[i][j].y += h;
+            }
+        }
         t->rot.x = 0.0f;
         t->rot.z = 0.0f;
         t->rot.y += 0.2f;
