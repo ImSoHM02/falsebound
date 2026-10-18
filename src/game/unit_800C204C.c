@@ -2129,6 +2129,7 @@ void fn_800C5ED0(u8 alpha)
         for (i = 0; i < m->unk1457; i++) {
             fn_800C5CC0(0x60, 0x40, i, i, alpha);
         }
+        color = alpha | 0x80808000;
         fn_800C29E0(0xC, 0xD6, 0x180, 0x216, 0x180, color);
         fn_800C5CC0(0x60, 0x44, 0xA, 0xA, alpha);
     }
