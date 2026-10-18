@@ -11,18 +11,17 @@
 static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
 {
     FxQuad1C q;
-    Mtx mv;
     Mtx view;
+    Mtx mv;
     Vec c[4];
-    f32 depth;
+    f32 depth[4];
     s32 i;
     s32 m;
     s32 tick;
     u8 idx;
     u8* p;
     f32 x, y, z;
-    f32 u0, u1, v0, v1;
-    f32 span;
+    s32 span;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -53,31 +52,17 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         q.hdr.next = NULL;
         prim_set_tex(&q.hdr, strip->tex, 0, 0, 0, 0, 0);
         if (strip->variant != 0) {
-        FxAtlas atlas = fx_atlas_tbl;
-        GfxUV t[4];
-            u0 = atlas.c[strip->variant][0];
-            u1 = atlas.c[strip->variant][1];
-            v0 = atlas.c[strip->variant][2];
-            v1 = atlas.c[strip->variant][3];
-            t[0].u = u0;
-            t[0].v = v0;
-            t[1].u = u1;
-            t[1].v = v0;
-            t[2].u = u1;
-            t[2].v = v1;
-            t[3].u = u0;
-            t[3].v = v1;
-            q.v[0].uv = t[0];
-            q.v[1].uv = t[1];
-            q.v[2].uv = t[2];
-            q.v[3].uv = t[3];
+            fx_cell_uv1c(&q, strip->variant);
         } else {
-            GfxUV full[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
+            GfxUV t0 = { 0.0f, 0.0f };
+            GfxUV t1 = { 1.0f, 0.0f };
+            GfxUV t2 = { 1.0f, 1.0f };
+            GfxUV t3 = { 0.0f, 1.0f };
 
-            q.v[0].uv = full[0];
-            q.v[1].uv = full[1];
-            q.v[2].uv = full[2];
-            q.v[3].uv = full[3];
+            q.v[0].uv = t0;
+            q.v[1].uv = t1;
+            q.v[2].uv = t2;
+            q.v[3].uv = t3;
         }
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);
@@ -107,8 +92,8 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             c[3].x = -strip->half + y;
             c[3].y = -x;
             c[3].z = z;
-            if (math_prim_to_view(c, mv, &q.hdr, &depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             c[0].x = y;
             c[0].y = x;
@@ -122,8 +107,8 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             c[3].x = y;
             c[3].y = -x;
             c[3].z = -strip->half + z;
-            if (math_prim_to_view(c, mv, &q.hdr, &depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
