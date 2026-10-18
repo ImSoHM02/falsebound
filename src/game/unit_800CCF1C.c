@@ -296,10 +296,9 @@ void fn_800CE854(void)
 
         done = 1;
         for (i = 3; i < 11; i++) {
-            int t = s->alpha[i];
+            if (s->alpha[i] != 0) {
+                int t = s->alpha[i] - 0x10;
 
-            if (t != 0) {
-                t = t - 0x10;
                 done = 0;
                 s->alpha[i] = t > 0 ? t : 0;
             }
@@ -350,7 +349,8 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[0] = (cur + d + 2) % 2;
+                cur += d;
+                s->sel[0] = (cur + 2) % 2;
                 snd_play(0x9006);
             }
         }
@@ -401,7 +401,8 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[1] = (cur + d + 2) % 2;
+                cur += d;
+                s->sel[1] = (cur + 2) % 2;
                 snd_play(0x9006);
             }
         }
@@ -477,7 +478,8 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[1] = (cur + d + 2) % 2;
+                cur += d;
+                s->sel[1] = (cur + 2) % 2;
                 snd_play(0x9006);
             }
         }
@@ -546,7 +548,7 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[3] = (cur + d + 5) % 5;
+                s->sel[3] = (cur + (d + 5)) % 5;
                 snd_play(0x9006);
             }
         }
@@ -630,7 +632,7 @@ void fn_800CE854(void)
                 if ((fn_800A6D1C() & 3) != 3) {
                     n = 2;
                 }
-                s->sel[2] = (s->sel[2] + (n + d)) % n;
+                s->sel[2] = (s->sel[2] + n + d) % n;
                 snd_play(0x9006);
             }
         }
