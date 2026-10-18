@@ -975,11 +975,10 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
             if (lines[1][s].count == lines[0][s].count && pages[0][s].lit == pages[1][s].lit && indent[0] == indent[1]) {
                 int same = 0;
 
-                for (k = 0; k < lines[0][s].count; k++) {
+                for (k = 0; k < lines[0][s].count; k++, same++) {
                     if (lines[1][s].codes[k] != lines[0][s].codes[k]) {
                         break;
                     }
-                    same++;
                 }
                 if (same >= lines[0][s].count) {
                     shade.a = lines[0][s].tint[1].a;
