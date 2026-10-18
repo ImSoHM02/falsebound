@@ -3974,7 +3974,6 @@ void fn_8001C464(void)
     }
 }
 
-#define KEYB_b0b4 ((u8*) g_map_light_keys)
 /* Same as fn_8001BB30 for the first three lights of the map (ambient, directional, point): the key the light runs through is
  * picked by the clock, its colour, position and the point light parameters step toward the following key during the last
  * hours of a key, and finally the three lights are rebuilt and the other five slots removed. */
