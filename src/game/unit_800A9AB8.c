@@ -166,10 +166,10 @@ void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h)
 int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h)
 {
     static const FrameStyle styles[3] = { { { 0x20, 8, 8 }, { 0x10, 8, 0x10 } }, { { 8, 8, 8 }, { 8, 8, 8 } }, { { 8, 8, 8 }, { 8, 8, 8 } } };
-    TplDescriptor* desc;
-    const u16* cp;
     const u16* rp;
+    TplDescriptor* desc;
     const u16* cq;
+    const u16* cp;
     TplImage* img;
     f32 tw;
     f32 th;
