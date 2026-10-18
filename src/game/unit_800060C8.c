@@ -891,7 +891,7 @@ void fn_80025174(void)
 
 void fn_8002478C(void)
 {
-    char buf[16];
+    char buf[8];
     GXColor col;
     MapScene* g = &g_map;
     int side;
@@ -1112,8 +1112,7 @@ void fn_8002478C(void)
                 }
             }
         }
-        lbl_80190DA4 = 1 - lbl_80190DA4;
-        lbl_80190CF4[lbl_80190DA4].flags &= 0x7FFFFFFF;
+        lbl_80190CF4[lbl_80190DA4 = 1 - lbl_80190DA4].flags &= 0x7FFFFFFF;
         lbl_80190CF4[lbl_80190DA4].flags |= 1;
     }
     fn_8001B0B4();
