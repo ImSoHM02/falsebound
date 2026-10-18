@@ -364,15 +364,15 @@ void fn_800AC26C(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, 
 
 int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
+    f32 bottom;
+    f32 step;
     int idx;
     TplDescriptor* desc;
     TplImage* img;
     f32 tw;
     f32 th;
     int i;
-    u8* p;
     DrawQuad q;
-    int new_var;
 
     if (color == NULL || count == 0 || cells == NULL) {
         return 0;
@@ -406,31 +406,29 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     prim_set_blend_mode((GfxPrim*) &q, layer);
     prim_set_tex_keep_mode((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
-    new_var = count - 1;
-    i = new_var;
-    spacing = w - spacing;
-    h = y + h;
+    idx = count - 1;
+    i = idx;
+    step = w - spacing;
+    bottom = y + h;
     q.tex0.color = *color;
-    p = cells + i;
     q.z0 = 633.0f;
-    x = (f32) i * spacing + x;
+    x = (f32) i * step + x;
     q.z1 = 633.0f;
     while (i >= 0) {
-        int col = (*p % 10) * 24;
-        int row = (*p / 10) * 24;
+        int col = (cells[i] % 10) * 24;
+        int row = (cells[i] / 10) * 24;
 
         q.x0 = x;
         q.y0 = y;
         q.x1 = x + w;
-        q.y1 = h;
+        q.y1 = bottom;
         q.tex0.u = (f32) col / tw;
         q.tex0.v = (f32) row / th;
         q.uv1.u = (f32) (col + 24) / tw;
         q.uv1.v = (f32) (row + 24) / th;
         gfx_draw_prim((GfxPrim*) &q);
-        x -= spacing;
+        x -= step;
         i--;
-        p--;
     }
     return 1;
 }
