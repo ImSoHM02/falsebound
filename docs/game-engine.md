@@ -250,7 +250,10 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
   place, about 6 units from the hand; sets 0, 2, 3 and 4 switch it off (the staff stays at its own place in the hand, 1.20 units from
   joint 87); set 1, the attack, keeps it on from frame 0 to 106: joint 144 starts on the grip, leaves the opening hand from frame 1,
   arcs forward and up, holds still in the air (frames 51-80, 24 units in front of the hand), comes back and meets the grip again at
-  frame 107 (within 0.001 units), where the constraint goes off and the hand has the staff again. The same throw is in monster 131
+  frame 107 (within 0.001 units), where the constraint goes off and the hand has the staff again. Dark Magician has four more position
+  constraints on ordinary joints, none of them animated by any set and so always on: root joint 1 on hidden joint 127, 127 on 126, 128 on
+  joint 7 and 129 on 128 (the chain of hidden joints the staff arm's goal 131 hangs below). Of all his constraints on ordinary joints only
+  the staff's is switched by an RObj animation track. The same throw is in monster 131
   (joint 37 on hidden joint 95, set 1 frames 24-55, up to 62 units away) and Rocket Warrior 174 keeps pieces 4 and 7 on joints 21
   and 34/35 in sets 0-2 and parts of 3. The thrown staff in set 1 is the game's own animation, not a solver fault: the locator
   meeting the hand's grip at both hand-overs only holds when the arm's IK solve (chain 84/85 on goal 131, which hangs below the
@@ -1486,6 +1489,25 @@ are empty), with model ids `5000 + 100 * stage + n`.
   sets and steps only the colour (RGB, the alpha is not used) and the end distance, not the type and the start.
 - Fog types (`fog_set`): 0 none, 1 -> `GX_FOG_PERSP_LIN`, 2 exp, 3 exp2, 4 reverse exp, 5 reverse exp2; a type of 6 or more is
   refused and leaves the previous fog in place.
+- Joint masks (`joint_mask[t]`, the PObjs hidden at time of day t): only one placement of all 20 arenas and 27 stages has one, arena 2's
+  piece 1 (model 201): `0xB` in the morning and at night (PObjs 0, 1 and 3 hidden) and `0x4` by day (PObj 2 hidden): the sunset strip on
+  the sea is shown only by day. `model_draw` sets both cull flags (`0xC000`) on the masked PObjs for the draw and copies the file's flags
+  back afterwards (`model_set_cull_flags(slot, NULL, 0)`, from the copy `fn_80095318` made at load); the PObjs are counted by
+  `model_for_each_pobj` from the first model set's root joint, DObjs and their PObjs in order, children depth first, not below an
+  instance joint, at most 256.
+- Every arena has scenery at all three times of day (the placements of arenas 4, 5 and 7 to 10 show their ground and buildings in the
+  morning too). Arena 19 has none: its table entry places nothing and has no lights or fog, and `Model/BATTLE19.MRG` is empty.
+
+**Draw order of a battle.** The battle's 3D pass (`unit_8009C110.c`, the battle case before `model_blob_shadow`) queues the scenery slots
+0x14 to 0x27 unsorted (`model_draw_request_default(slot, 0)`, flag `0x20000`, priority -1: the ordering table's last bucket) and then the
+monster slots 0 to 0x13 sorted by the view depth of their bounds' centre times 4 (`model_draw_queue`). `gfx_replay_ot` draws the buckets
+from the last to the first and `gfx_submit_at` puts each prim at the head of its bucket, so the scenery is drawn first and in the reverse
+order it was queued (slot 0x27 first, slot 0x14, the first placement, last), and the monsters after it from the farthest to the nearest.
+Each model is drawn whole (`model_draw`: `HSD_JObjDispAll` with the opaque and then the translucent mask). Several scenery pieces have
+see-through parts that write depth where they are clear (arena 6's torch glows, model 601: a vertex-coloured disc with alpha 0x80 in the
+middle and 0 at the rim, blended source alpha / inverse source alpha with depth writes on, plus an additive flame quad; its window glows,
+600; arena 4's dust, arena 7's coloured light pools and floor reflections, arena 8's light shaft): they rely on the walls and the ground,
+placed after them, being drawn before them.
 
 ### 4.7 Text ids
 
