@@ -55,8 +55,15 @@ int fn_800DE348(u32 mask);                      /* stop streams */
 int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode); /* start a stream fade */
 int fn_800DE948(u32 mask, int slot, int volume);
 int fn_800DEBDC(int stream, int offset, int size);
+#ifdef SND_SCRIPT_U16_ARG
+/* unit_800DDB3C.cpp defines both with a u16 sound id: fn_800DEC70 hands it straight to fn_800DFEC8's u16 id */
+int fn_800DEC44(u16 arg, int id);
+int fn_800DEC70(u16 arg, int id);               /* run a script */
+#else
+/* the command dispatcher (unit_800E25F4.cpp) calls fn_800DEC44 through an int prototype (its command untruncated) */
 int fn_800DEC44(int unused, int id);
 int fn_800DEC70(int arg, int id);               /* run a script */
+#endif
 int fn_800DF684(int bank, int sound);
 int fn_800DF6F8(int bank, int sound);
 int fn_800DFC90(int stream, int id, int code, u32 flags);

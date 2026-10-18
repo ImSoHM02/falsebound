@@ -1,6 +1,8 @@
 // Konami sound driver, unit 2: 0x800DDB3C-0x800E00AC (docs/sound-splits.md).
 // Stream control: pause/resume/stop masks, fades, the sound-effect script interpreter and the stream start requests.
 // Written in descending address order (-inline deferred,auto emits functions in reverse source order).
+/* fn_800DEC70 / fn_800DEC44 take the sound id as a u16 in this unit (driver_internal.h) */
+#define SND_SCRIPT_U16_ARG
 #include <sound/driver_internal.h>
 
 extern "C" {
@@ -308,14 +310,14 @@ static inline void fadePitch(u32 mask, int time, int pitch, u32 bits)
     steps = time / 5;
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
-            SndStream* s = &g_sd->stream[i];
-            if (s->flags != 0) {
-                s->pitch_flags &= ~0xF0000;
-                s->pitch_flags |= bits;
-                s->pitch_target = pitch;
-                s->pitch_fixed = s->pitch << 8;
-                s->pitch_delta = ((pitch - s->pitch) << 8) / steps;
-                if (s->pitch_delta == 0) {
+            SndStreamTail* t = SND_TAIL(SndStreamTail, i, 0xEC);
+            if (t->s.flags != 0) {
+                t->s.pitch_flags &= ~0xF0000;
+                t->s.pitch_flags |= bits;
+                t->s.pitch_target = pitch;
+                t->s.pitch_fixed = t->s.pitch << 8;
+                t->s.pitch_delta = ((pitch - t->s.pitch) << 8) / steps;
+                if (t->s.pitch_delta == 0) {
                     fn_800DB604(SND_VF_STREAM_MASK, i, 0, bits);
                 }
             }
@@ -382,7 +384,7 @@ static inline void resumePaused(u32 mask)
 extern u32 lbl_801D15A0[];
 extern u32* lbl_8018E118[];
 
-int fn_800DEC70(int arg, int id)
+int fn_800DEC70(u16 arg, int id)
 {
     int vol1[6];
     int vol2[6];
@@ -422,21 +424,6 @@ int fn_800DEC70(int arg, int id)
             }
             fn_800DFEC8(arg, fn_800DC054("/sd_strm/", "str.pac"), key, lbl_801D15A0[key], slot, mask, flags, fade, delay, a18,
                         a1C, vol1[slot], vol2[slot], 0x40000000);
-            break;
-        }
-        case 6: {
-            u32 key = p[0];
-            u32 slot = p[1];
-            int fade = p[2];
-            int delay = p[3];
-            int a18 = p[4];
-            int a1C = p[5];
-            p += 6;
-            if (mask == 0) {
-                mask = 1 << slot;
-            }
-            fn_800DFEC8(arg, fn_800DC054("/sd_strm/", "str.pac"), key, lbl_801D15A0[key], slot, mask, flags, fade, delay, a18,
-                        a1C, vol1[slot], vol2[slot], 0x80000000);
             break;
         }
         case 4: {
@@ -482,6 +469,21 @@ int fn_800DEC70(int arg, int id)
                 ok = 0;
                 break;
             }
+            break;
+        }
+        case 6: {
+            u32 key = p[0];
+            u32 slot = p[1];
+            int fade = p[2];
+            int delay = p[3];
+            int a18 = p[4];
+            int a1C = p[5];
+            p += 6;
+            if (mask == 0) {
+                mask = 1 << slot;
+            }
+            fn_800DFEC8(arg, fn_800DC054("/sd_strm/", "str.pac"), key, lbl_801D15A0[key], slot, mask, flags, fade, delay, a18,
+                        a1C, vol1[slot], vol2[slot], 0x80000000);
             break;
         }
         case 7: {
@@ -580,7 +582,7 @@ int fn_800DEC70(int arg, int id)
 }
 
 // 0x800DEC44: run a sound script and report whether it ran
-int fn_800DEC44(int arg, int id)
+int fn_800DEC44(u16 arg, int id)
 {
     return fn_800DEC70(arg, id) != 0;
 }
