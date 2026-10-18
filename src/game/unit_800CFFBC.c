@@ -10,7 +10,25 @@
  */
 #include <game/unit_800CFFBC.h>
 
+/*
+ * Console-only views of four callees. The original calls pass `kind - 1` to asset_release / asset_load with no
+ * clrlwi of their own and use the returns of fn_80091B70 / fn_80091B60 without one, so this unit saw an int first
+ * parameter and int returns (the definitions take a u8 and return a u16; both narrow or zero-extend inside the callee:
+ * asset_path.c clrlwi's its kind on entry, text.c returns an lhz). The values are the same: the kinds passed are
+ * 0..5 and the text codes are zero-extended halfwords. The header declarations are renamed while they are read so
+ * the int views can be declared below; the PC build uses the headers' own prototypes.
+ */
+#ifndef TARGET_PC
+#define asset_release asset_release_hdr
+#define asset_load asset_load_hdr
+#endif
 #include <game/asset_path.h>
+#ifndef TARGET_PC
+#undef asset_release
+#undef asset_load
+int asset_release(int kind, u8 sub);
+s32 asset_load(int kind, u8 sub, int id);
+#endif
 #include <game/camera.h>
 #include <game/dvd_file.h>
 #include <game/effect_module.h>
@@ -20,7 +38,17 @@
 #include <game/pad.h>
 #include <game/sound_if.h>
 #include <game/sys_init.h>
+#ifndef TARGET_PC
+#define fn_80091B60 fn_80091B60_hdr
+#define fn_80091B70 fn_80091B70_hdr
+#endif
 #include <game/text.h>
+#ifndef TARGET_PC
+#undef fn_80091B60
+#undef fn_80091B70
+int fn_80091B60(void); /* TextState.space_code */
+int fn_80091B70(void); /* TextState.newline_code */
+#endif
 #include <game/unit_8009C110.h>
 #include <game/unit_800A9AB8.h>
 
@@ -1294,8 +1322,8 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
     for (i = 0; i < cnt; i++) {
         punct[i] |= 0x2000;
     }
-    x += 10.0f;
-    y += 10.0f;
+    x = 10.0f + x;
+    y = 10.0f + y;
     i = 0;
     yoff = 0;
     while (i < nt) {
@@ -1304,12 +1332,11 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
         if (nl == (text[i] & 0x1FFF)) {
             flush = 1;
         } else {
-            for (j = i; j < nt; j++) {
-                u16 c = text[j] & 0x1FFF;
+            for (j = i; j < nt; j++, run++) {
+                int c = text[j] & 0x1FFF;
                 if (nl == c || sp == c) {
                     break;
                 }
-                run++;
             }
             if (len + run > 0x28) {
                 for (k = 0; k < cnt; k++) {
@@ -1333,14 +1360,11 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
             yoff += 0x19;
             lines++;
         }
-        if (run < 1) {
-            run = 1;
-        }
+        run = run > 1 ? run : 1;
         for (j = 0; j < run; j++) {
             u16 c = text[i];
             if (nl != (c & 0x1FFF)) {
-                line[len] = c;
-                len++;
+                line[len++] = c;
             }
             i++;
         }
