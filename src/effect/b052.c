@@ -56,11 +56,11 @@ s32 _unresolved(B052Work* w, s32 cmd)
     Vec tv;
     Vec v;
     GXColor col;
-    s32 i;
     s32 k;
     s32 tick;
-    s16 slot;
+    s32 slot;
     u8* np;
+    s32 i;
 
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
@@ -106,76 +106,72 @@ s32 _unresolved(B052Work* w, s32 cmd)
         for (k = 0; k < 20; k++) {
             slot = fx_find_free_mote(w->motes, 40);
             if (slot >= 0) {
-                FxMote* mt = &w->motes[slot];
-                s8 dly;
-                s8 lf;
+                s32 dly;
+                s32 lf;
 
                 dly = (rand() >> 4) & 7;
                 lf = ((rand() >> 4) & 7) + 0x1A;
-                mt->life_max = lf;
-                mt->life = lf;
-                mt->delay = dly;
-                mt->flags = rand() & 0x30;
-                mt->tex = w->tex3;
-                mt->variant = 0;
-                mt->blend = 1;
-                mt->color.r = ((rand() >> 4) & 0x3F) + 0x40;
-                mt->color.g = ((rand() >> 4) & 0x3F) + 0x40;
-                mt->color.b = ((rand() >> 4) & 0x3F) + 0x40;
-                mt->color.a = 0x40;
-                mt->size = 0.800000012f;
-                mt->dsize = 0.400000006f;
-                mt->pos = v;
-                mt->vel.x = (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
-                mt->vel.y = (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
-                mt->vel.z = (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
+                w->motes[slot].life_max = lf;
+                w->motes[slot].life = lf;
+                w->motes[slot].delay = dly;
+                w->motes[slot].flags = rand() & 0x30;
+                w->motes[slot].tex = w->tex3;
+                w->motes[slot].variant = 0;
+                w->motes[slot].blend = 1;
+                w->motes[slot].color.r = ((rand() >> 4) & 0x3F) + 0x40;
+                w->motes[slot].color.g = ((rand() >> 4) & 0x3F) + 0x40;
+                w->motes[slot].color.b = ((rand() >> 4) & 0x3F) + 0x40;
+                w->motes[slot].color.a = 0x40;
+                w->motes[slot].size = 0.800000012f;
+                w->motes[slot].dsize = 0.400000006f;
+                w->motes[slot].pos = v;
+                w->motes[slot].vel.x = (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
+                w->motes[slot].vel.y = (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
+                w->motes[slot].vel.z = (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
             }
         }
         for (k = 0; k < 4; k++) {
             slot = fx_find_free_tail(w->tails, 10);
             if (slot >= 0) {
-                FxTail* tl = &w->tails[slot];
-
-                tl->life_max = 0x18;
-                tl->life = 0x18;
-                tl->delay = k;
-                tl->flags = 2;
-                tl->tex = w->tex4;
-                tl->variant = 0;
-                tl->nseg = 0x32;
-                tl->seed = (rand() >> 4) & 0xFF;
-                tl->table = w->noise;
-                tl->scale = 2.0f;
-                tl->length = 0.800000012f;
-                tl->dlength = 0.0f;
-                tl->fade = 0x10;
-                tl->color_a = c_tail_a;
-                tl->color_b = c_tail_b;
-                tl->pos = v;
+                w->tails[slot].life_max = 0x18;
+                w->tails[slot].life = 0x18;
+                w->tails[slot].delay = k;
+                w->tails[slot].flags = 2;
+                w->tails[slot].tex = w->tex4;
+                w->tails[slot].variant = 0;
+                w->tails[slot].nseg = 0x32;
+                w->tails[slot].seed = (rand() >> 4) & 0xFF;
+                w->tails[slot].table = w->noise;
+                w->tails[slot].scale = 2.0f;
+                w->tails[slot].length = 0.800000012f;
+                w->tails[slot].dlength = 0.0f;
+                w->tails[slot].fade = 0x10;
+                w->tails[slot].color_a = c_tail_a;
+                w->tails[slot].color_b = c_tail_b;
+                w->tails[slot].pos = v;
             }
         }
         for (k = 0; k < 50; k++) {
             slot = fx_find_free_debris(w->debris, 100);
             if (slot >= 0) {
-                FxDebris* d = &w->debris[slot];
-                s8 dly;
+                s32 dly;
 
                 dly = (rand() >> 4) & 0xF;
-                d->life_max = 0x24;
-                d->life = 0x24;
-                d->delay = dly;
-                d->flags = 0x41;
-                d->tex = w->tex4;
-                d->variant = 0;
-                d->blend = 1;
-                d->color = c_debris;
-                d->size = 1.5f;
-                d->dsize = -0.0299999993f;
-                d->accel = -0.0399999991f;
-                d->pos = v;
-                d->vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
-                d->vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
-                d->vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[slot].life_max = 0x24;
+                w->debris[slot].life = 0x24;
+                w->debris[slot].delay = dly;
+                w->debris[slot].flags = 0x41;
+                w->debris[slot].tex = w->tex4;
+                w->debris[slot].variant = 0;
+                w->debris[slot].blend = 1;
+                w->debris[slot].color = c_debris;
+                w->debris[slot].size = 1.5f;
+                w->debris[slot].dsize = -0.0299999993f;
+                w->debris[slot].accel = -0.0399999991f;
+                w->debris[slot].pos = v;
+                w->debris[slot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[slot].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
+                w->debris[slot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
             }
         }
         w->light.life_max = 0x1E;

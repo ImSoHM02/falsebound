@@ -26,7 +26,11 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
     Mtx view;
     Mtx rot;
     Vec corner[4];
-    f32 depth;
+    Vec t;
+    f32 depth[4];
+    Vec t3;
+    Vec t1;
+    Vec t0;
     FxSprite* s;
     s32 i;
     s32 tick;
@@ -65,13 +69,16 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
         s->vel.y = s->vel.y - 0.01f * s->spin;
         if (s->type != 2) {
             f32 w;
+            f32 c;
 
             rad = 3.1415927f * k / 180.0f;
-            w = 0.5f * (1.0f + (f32)cos(rad));
+            c = cos(rad);
+            w = 0.5f * (1.0f + c);
             s->pos.x = s->pos.x + s->vel.x * w;
             s->pos.z = s->pos.z + s->vel.z * w;
             s->pos.y = s->pos.y + s->vel.y;
-            s->size = s->size + s->size_rate * (0.5f * (1.0f + (f32)sin(rad)));
+            c = sin(rad);
+            s->size = s->size + s->size_rate * (0.5f * (1.0f + c));
             if (s->pos.y < 0.0f) {
                 s->pos.y = 0.0f;
             }
@@ -124,49 +131,39 @@ static s32 fx_sprites_step(FxSprite* sprites, GfxOT* ot, s32 count)
         if (!(s->flags & 0x40) && s->life < 16) {
             q.color.a = ((q.color.a >> 4) & 0xF) * s->life;
         }
-        corner[0].x = -s->size;
-        corner[0].y = s->size;
-        corner[0].z = 0.0f;
-        corner[1].x = s->size;
-        corner[1].y = s->size;
-        corner[1].z = 0.0f;
-        corner[2].x = s->size;
-        corner[2].y = -s->size;
-        corner[2].z = 0.0f;
-        corner[3].x = -s->size;
-        corner[3].y = -s->size;
-        corner[3].z = 0.0f;
-        if (math_prim_to_view(corner, mv, &q.hdr, &depth) == 0) {
+        corner[1].x = corner[2].x = s->size;
+        corner[0].x = corner[3].x = -s->size;
+        corner[0].y = corner[1].y = s->size;
+        corner[2].y = corner[3].y = -s->size;
+        corner[0].z = corner[1].z = corner[2].z = corner[3].z = 0.0f;
+        if (math_prim_to_view(corner, mv, &q.hdr, depth) == 0) {
             continue;
         }
         switch ((s->flags >> 4) & 3) {
-        case 1: {
-            Vec t = q.v[3].pos;
+        case 1:
+            t = q.v[3].pos;
             q.v[3].pos = q.v[2].pos;
             q.v[2].pos = q.v[1].pos;
             q.v[1].pos = q.v[0].pos;
             q.v[0].pos = t;
             break;
-        }
-        case 2: {
-            Vec t0 = q.v[0].pos;
-            Vec t1 = q.v[1].pos;
+        case 2:
+            t0 = q.v[0].pos;
             q.v[0].pos = q.v[2].pos;
             q.v[2].pos = t0;
+            t1 = q.v[1].pos;
             q.v[1].pos = q.v[3].pos;
             q.v[3].pos = t1;
             break;
-        }
-        case 3: {
-            Vec t = q.v[0].pos;
+        case 3:
+            t3 = q.v[0].pos;
             q.v[0].pos = q.v[1].pos;
             q.v[1].pos = q.v[2].pos;
             q.v[2].pos = q.v[3].pos;
-            q.v[3].pos = t;
+            q.v[3].pos = t3;
             break;
         }
-        }
-        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
     }
     return 1;
 }
