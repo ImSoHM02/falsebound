@@ -5276,7 +5276,10 @@ int fn_80017B94(int side, int unit)
         node = BASE_NODE(&g_map_units[side][unit]);
         if (node->owner == side) {
             slot = unit + side * 8;
-            node->garrison[node->garrison_count] = unit;
+            {
+                u8* gar = BASE_NODE(&g_map_units[side][unit])->garrison;
+                gar[BASE_NODE(&g_map_units[side][unit])->garrison_count] = unit;
+            }
             BASE_NODE(&g_map_units[side][unit])->garrison_count++;
             g_map_units[side][unit].z = g_map_units[2][g_map_units[side][unit].base].z;
             g_map_units[side][unit].x = g_map_units[2][g_map_units[side][unit].base].x;
@@ -5310,8 +5313,8 @@ int fn_80017B94(int side, int unit)
                 fac = 1;
             }
             fn_800A70B8(node->type | (((1 - side) << 4) | (fac << 5)));
-            g->pointer.flags &= ~0x400;
             lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+            g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
             g_map_camera.timer = 0xF;
             fn_80014950();
