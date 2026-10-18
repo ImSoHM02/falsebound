@@ -117,9 +117,9 @@ s32 _unresolved(void* arg, s32 cmd)
         w->ribbon[0].width = 1.39999998f;
         w->ribbon[0].color_a = c_rb_a;
         w->ribbon[0].color_b = c_rb_b;
-        for (i = 0; i < w->ribbon[0].n + 1; i++) {
-            w->ribbon[0].ring[1][i] = -1;
-            w->ribbon[0].ring[0][i] = -1;
+        for (slot = 0; slot < w->ribbon[0].n + 1; slot++) {
+            w->ribbon[0].ring[1][slot] = -1;
+            w->ribbon[0].ring[0][slot] = -1;
         }
         break;
     case 0x21:
