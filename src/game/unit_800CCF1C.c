@@ -1157,13 +1157,13 @@ void fn_800CD720(int count, u16* codes, u32 color, f32 x, f32 y)
     GXColor sh = { 0, 0, 0x40, 0 };
     GXColor c = { 0, 0, 0, 0 };
 
-    c.r = color >> 24;
-    c.g = color >> 16;
-    c.b = color >> 8;
-    c.a = color;
-    sh.a = color;
-    c2 = c;
+    sh.a = color & 0xFF;
     sh2 = sh;
+    c.r = (color >> 24) & 0xFF;
+    c.g = (color >> 16) & 0xFF;
+    c.b = (color >> 8) & 0xFF;
+    c.a = color & 0xFF;
+    c2 = c;
     fn_80091250(count, codes, &w, &h, size, -1.0f, spacing);
     if (w > 180.0f) {
         f32 r = 180.0f / w;
@@ -1172,8 +1172,8 @@ void fn_800CD720(int count, u16* codes, u32 color, f32 x, f32 y)
         size *= r;
         spacing *= r;
     }
-    fn_800913E0(0, &sh2, count, codes, 2.0f + (x - w * 0.5f), 2.0f + (y - h * 0.5f), size, -1.0f, spacing);
-    fn_800913E0(0, &c2, count, codes, x - w * 0.5f, y - h * 0.5f, size, -1.0f, spacing);
+    fn_800913E0(0, &sh2, count, codes, 2.0f + (x - w / 2.0f), 2.0f + (y - h / 2.0f), size, -1.0f, spacing);
+    fn_800913E0(0, &c2, count, codes, x - w / 2.0f, y - h / 2.0f, size, -1.0f, spacing);
 }
 
 int fn_800CD5C8(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
