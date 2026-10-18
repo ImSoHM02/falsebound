@@ -38,15 +38,15 @@ static void fx_shells2_place_r2(void* unused, FxShells2Work_fxshells2placer2* w,
     s32 q;
     s32 c1;
     s32 c2;
-    s32 t1;
-    s32 t2;
+    s32 m;
     f32 kr;
-    f32 rad;
     f32 f;
     f32 h;
+    f32 rad;
 
     c1 = base + 0x2B8A3;
     c2 = base + 0x407BC;
+    m = 0;
     for (g = 0; g < 2; g++) {
         q = w->prog[g];
         if (q < 0) {
@@ -54,31 +54,26 @@ static void fx_shells2_place_r2(void* unused, FxShells2Work_fxshells2placer2* w,
         }
         kr = w->kr[g];
         if (w->frame % 2 != 0) {
-            kr *= 1.05f;
+            kr = 1.05f * kr;
         }
         if (g == 0) {
             s->org[g] = w->start0;
         } else {
             s->org[g] = w->start1;
         }
-        t1 = c1;
-        t2 = c2;
-        rad = (kr * (f32)q) / 16384.0f;
         for (k = 0; k < 64; k++) {
-            f = rad * fn_800A99F4(t1);
-            h = rad * fn_800A99F4(t1 + 0x4000);
+            rad = (kr * (f32)q) / 16384.0f;
+            f = rad * fn_800A99F4(c1 + m * 0x6385);
+            h = rad * fn_800A99F4(c1 + m * 0x6385 + 0x4000);
             if (g != 0) {
+                f = (f32)fx_fabs(rad * fn_800A99F4(c1 + m * 0x6385));
                 h *= 0.5f;
-                f = (f32)__fabs(rad * fn_800A99F4(t1));
             }
-            s->pts[g][k].x = h * fn_800A99F4(t2);
+            s->pts[g][k].x = h * fn_800A99F4(c2 + m * 0x9364);
             s->pts[g][k].y = f;
-            s->pts[g][k].z = h * fn_800A99F4(t2 + 0x4000);
+            s->pts[g][k].z = h * fn_800A99F4(c2 + m * 0x9364 + 0x4000);
             PSVECAdd(&s->org[g], &s->pts[g][k], &s->pts[g][k]);
-            c2 += 0x9364;
-            t1 += 0x6385;
-            t2 += 0x9364;
-            c1 += 0x6385;
+            m++;
         }
         s->alpha[g] = (w->amax * w->left[g]) / 16384;
     }
