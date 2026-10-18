@@ -349,6 +349,7 @@ static int move_blocked(MapUnit* p, int slot, int side, int self);
 double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 static void engage_overlay(void);
+static void set_box(Vec* p, f32 x0, f32 x1, f32 y0, f32 y1);
 static void sel_outline_update(void);
 static void timer_bar(int x, int y, u16 t, u8 alpha);
 static void spark_a_update(void);
@@ -7092,19 +7093,8 @@ void fn_80012AF4(u8 alpha)
             g->stat_trail2.color.g = 0x60;
             g->stat_trail2.color.b = 0x10;
         }
-        g->stat_trail2_pts[0].y = 108.0f;
         d = 87.0f * (f32) g->stat_mon;
-        g->stat_trail2_pts[1].y = 108.0f;
-        x0 = -289.0f + d;
-        g->stat_trail2_pts[2].y = 184.0f;
-        x1 = -213.0f + d;
-        g->stat_trail2_pts[3].y = 184.0f;
-        g->stat_trail2_pts[0].x = x0;
-        g->stat_trail2_pts[1].x = x1;
-        g->stat_trail2_pts[2].x = x1;
-        g->stat_trail2_pts[3].x = x0;
-        g->stat_trail2_pts[4].x = x0;
-        g->stat_trail2_pts[4].y = 108.0f;
+        set_box(g->stat_trail2_pts, -289.0f + d, -213.0f + d, 108.0f, 184.0f);
         fn_8002A048(&g->stat_trail2);
     }
     if (g->sel_side != 2) {
@@ -7873,29 +7863,11 @@ void fn_8000F808(void)
             g->sel_trail.color.g = 0x60;
             g->sel_trail.color.b = 0x10;
         }
-        g->sel_trail_pts[0].y = -166.0f;
         d = 48.0f * (f32) g->sel_side;
-        g->sel_trail_pts[1].y = -166.0f;
-        g->sel_trail_pts[2].y = -122.0f;
-        g->sel_trail_pts[3].y = -122.0f;
-        g->sel_trail_pts[0].x = 60.0f + d;
-        g->sel_trail_pts[1].x = 104.0f + d;
-        g->sel_trail_pts[2].x = 104.0f + d;
-        g->sel_trail_pts[3].x = 60.0f + d;
-        g->sel_trail_pts[4].x = 60.0f + d;
-        g->sel_trail_pts[4].y = -166.0f;
+        set_box(g->sel_trail_pts, 60.0f + d, 104.0f + d, -166.0f, -122.0f);
         fn_8002A048(&g->sel_trail);
-        g->sel_trail_pts[0].x = -16.0f;
         d2 = 48.0f * (f32) g->sel_unit;
-        g->sel_trail_pts[1].x = 44.0f;
-        g->sel_trail_pts[2].x = 44.0f;
-        g->sel_trail_pts[3].x = -16.0f;
-        g->sel_trail_pts[4].x = -16.0f;
-        g->sel_trail_pts[0].y = -158.0f + d2;
-        g->sel_trail_pts[1].y = -158.0f + d2;
-        g->sel_trail_pts[2].y = -114.0f + d2;
-        g->sel_trail_pts[3].y = -114.0f + d2;
-        g->sel_trail_pts[4].y = -158.0f + d2;
+        set_box(g->sel_trail_pts, -16.0f, 44.0f, -158.0f + d2, -114.0f + d2);
         fn_8002A048(&g->sel_trail);
     }
     for (i = 0; i < g->sel_count; i++) {
@@ -10176,6 +10148,21 @@ static void timer_bar(int x, int y, u16 t, u8 alpha)
         }
     }
     fn_800ACB0C(2, (f32) (x + 0xD), (f32) (y + 0x1A2), 80.0f, 16.0f, alpha);
+}
+
+/* Sets the five corner points (closed outline) of a rectangle. */
+static void set_box(Vec* p, f32 x0, f32 x1, f32 y0, f32 y1)
+{
+    p[0].x = x0;
+    p[1].x = x1;
+    p[2].x = x1;
+    p[3].x = x0;
+    p[4].x = x0;
+    p[0].y = y0;
+    p[1].y = y0;
+    p[2].y = y1;
+    p[3].y = y1;
+    p[4].y = y0;
 }
 
 /* The engagement overlay (map mode 9): the screen frame and, during the approach, the battle start flash. */
