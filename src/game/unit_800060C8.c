@@ -5512,14 +5512,14 @@ void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step)
     for (s = 0; s < 3; s++) {
         for (i = 0; i < 8; i++) {
             if (TestBit(g_map_units[s][i].flags, 0)) {
-                f = (f32) g_map_units[s][i].hilite * 0.0078125f;
+                f = (f32) g_map_units[s][i].hilite / 128.0f;
                 if (s == 0) {
                     r = 32.0f * f;
                     gr = 128.0f * f;
                     b = 16.0f * f;
                 } else if (s == 1) {
-                    gr = 16.0f * f;
                     r = 128.0f * f;
+                    gr = 16.0f * f;
                     b = gr;
                 } else {
                     r = 128.0f * f;
