@@ -41,17 +41,17 @@ static void fx_band2f_draw(FxWaveHost230* host, FxBand2fDrawWork* w, FxBand2fDra
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_800A2768(&s->org, host->view, &vpx.pos, &depth);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    math_world_to_view(&s->org, host->view, &vpx.pos, &depth);
     prog = w->prog;
     bias = (s32)w->bias;
     if (prog > 0 && prog < 0x4000) {
@@ -84,7 +84,7 @@ static void fx_band2f_draw(FxWaveHost230* host, FxBand2fDrawWork* w, FxBand2fDra
                     q.v[2].pos.y += s->cos_t[0][i + 1];
                     q.v[3].pos.x += s->sin_t[0][i + 2];
                     q.v[3].pos.y += s->cos_t[0][i + 2];
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - (f32)bias)));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - (f32)bias)));
                 }
             } else {
                 q.v[0].color.r = w->cb[0];
@@ -116,7 +116,7 @@ static void fx_band2f_draw(FxWaveHost230* host, FxBand2fDrawWork* w, FxBand2fDra
                     q.v[2].pos.y += s->cos_t[1][i + 1];
                     q.v[3].pos.x += s->sin_t[1][i];
                     q.v[3].pos.y += s->cos_t[1][i];
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - (f32)bias)));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - (f32)bias)));
                 }
             }
         }

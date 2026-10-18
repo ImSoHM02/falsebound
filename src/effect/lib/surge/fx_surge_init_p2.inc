@@ -14,9 +14,9 @@ static s32 fx_surge_init_p2(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
     u32 j;
     s32 base;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 5);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 5);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
         ret = 0;
     } else {

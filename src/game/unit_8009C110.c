@@ -62,9 +62,9 @@ static const DebugMenuEntry debug_menu[16] = {
     { 15, "\x83\x5A\x81\x5B\x83\x75" },
 };
 
-GameSysState lbl_801BBC70;
+GameSysState g_sys;
 
-/* Position and velocity of the bouncing fade-screen logo (fn_8009D9A8). */
+/* Position and velocity of the bouncing fade-screen logo (fade_screen_text). */
 static s32 dbg_y;
 static s32 dbg_x;
 static s32 dbg_vx = 16;
@@ -91,7 +91,7 @@ typedef struct GfxQuad4Prim {
         GfxUV uv;
         Vec pos;
     } v[4];
-    GfxPrimTex tex; /* blend and texture of the layer (fn_8009FA6C, fn_8009F43C) */
+    GfxPrimTex tex; /* blend and texture of the layer (prim_set_blend_mode, fn_8009F43C) */
     u32 pad;
 } GfxQuad4Prim; /* size 0x70, the tag of the prim */
 
@@ -104,37 +104,37 @@ typedef struct QuadTexTemplate {
 static inline Vec rotation_y(f32 angle);
 
 /* Functions of this unit (see also game/unit_8009C110.h). */
-void fn_8009C148(int scene);
-void fn_8009C208(int scene, int unused);
-void fn_8009CB8C(int arg);
-void fn_8009CFD0(int scene);
-void fn_8009D048(int scene);
-void fn_8009D180(int scene);
-void fn_8009D3B0(void);
-void fn_8009D51C(int scene, int op);
-void fn_8009D660(void);
-void fn_8009D6D4(int scene, int arg);
-void fn_8009D764(int scene, int arg);
-s32 fn_8009D914(void);
-u32 fn_8009D960(void);
-void fn_8009D970(u32 retrace);
-int fn_8009E2AC(void);
-void fn_8009E440(int mode);
-void fn_8009EC5C(int index, int size, char* buf);
-void fn_8009ED44(void);
-int fn_8009E1F8(int index, int value);
-void fn_8009E1C4(int level);
-int fn_8009E22C(int index);
-int fn_8009E26C(void);
-void fn_8009E4CC(void);
-void fn_8009EEB4(void);
+void scene_exit(int scene);
+void scene_exit_sound(int scene, int unused);
+void map_stage_setup(int arg);
+void scene_unload_assets(int scene);
+void scene_register_assets(int scene);
+void scene_enter(int scene);
+void scene_reset_common(void);
+void scene_switch(int scene, int op);
+void scene_request_pop(void);
+void scene_request_push(int scene, int arg);
+void scene_request_replace(int scene, int arg);
+s32 sys_frame_retraces_get(void);
+u32 sys_frame_count_get(void);
+void vi_retrace_callback(u32 retrace);
+int card_screen_step(void);
+void card_screen_start(int mode);
+void dbg_format_value(int index, int size, char* buf);
+void dbg_menu_draw(void);
+int dbg_var_set(int index, int value);
+void dbg_overlay_set(int level);
+int dbg_var_get(int index);
+int card_screen_draw(void);
+void scene_neg_update(void);
+void sys_core_init(void);
 
 /* Functions of units that are not matched yet; move to their headers later. */
-void fn_80090918(void* ptr, u8 value, u32 size);
-void fn_800A8D9C(s32 a, s32 b);
-void fn_800A89F4(s32 a, s32 b);
-void fn_800A93E0(s32 a, s32 b);
-void fn_800A95EC(s32 a, s32 b);
+void game_memset(void* ptr, u8 value, u32 size);
+void effect_update(s32 a, s32 b);
+void effect_free_slots(s32 a, s32 b);
+void effect_module_mark_idle(s32 a, s32 b);
+void effect_module_unload(s32 a, s32 b);
 void fn_800AA484(void);
 void fn_800AA4B0(void);
 s32 fn_800D02CC(void);
@@ -152,10 +152,10 @@ void fn_80025174(void);
 void fn_800240F0(void);
 void fn_800240F4(void);
 void fn_8002478C(void);
-void fn_8002F1D8(void);
-void fn_8002F200(void);
-void fn_8002F4F4(void);
-void fn_8002FDA8(void);
+void hub_exit(void);
+void hub_update(void);
+void hub_draw_hud(void);
+void hub_draw_3d(void);
 void fn_80025724(s32 arg);
 void fn_800ADE38(void);
 void fn_800B3080(void);
@@ -191,12 +191,12 @@ void fn_800CFD84(s32 arg);
 void fn_800CCD4C(s32 arg);
 void fn_800CC74C(s32 a, s32 b);
 
-void fn_8009EEB4(void)
+void sys_core_init(void)
 {
     GameSysState* s = &g_sys;
     int i;
 
-    fn_80090918(s, 0, sizeof(GameSysState));
+    game_memset(s, 0, sizeof(GameSysState));
     g_sys.min_retraces = 2;
     g_sys.frame_retraces = 2;
     for (i = 0; i < 16; i++) {
@@ -257,11 +257,11 @@ void fn_8009EEB4(void)
     s->started = 0;
     s->fade_level = 0;
     s->save_busy = 0;
-    HSD_VISetUserPostRetraceCallback(fn_8009D970);
+    HSD_VISetUserPostRetraceCallback(vi_retrace_callback);
     VIWaitForRetrace();
 }
 
-void fn_8009ED44(void)
+void dbg_menu_draw(void)
 {
     int width;
     GameSysState* s = &g_sys;
@@ -291,16 +291,16 @@ void fn_8009ED44(void)
             }
             fn_800918E0(0x80, n, buf, 0.0f, (f32)y);
             if (s->debug_max[id] != 0) {
-                fn_8009EC5C(id, 0x100, str);
+                dbg_format_value(id, 0x100, str);
                 fn_80090FE8(0x80, 1, str, 320.0f, (f32)y);
             }
         }
     }
-    fn_8009E26C();
+    card_screen_draw();
     fn_800AA010(-1);
 }
 
-void fn_8009EC5C(int index, int size, char* buf)
+void dbg_format_value(int index, int size, char* buf)
 {
     GameSysState* s = &g_sys;
 
@@ -320,7 +320,7 @@ void fn_8009EC5C(int index, int size, char* buf)
     }
 }
 
-void fn_8009E4CC(void)
+void scene_neg_update(void)
 {
     GameSysState* s = &g_sys;
     u32 held;
@@ -348,20 +348,20 @@ void fn_8009E4CC(void)
     int wrap;
 
     id = debug_menu[s->debug_row + s->debug_page * 0x14].id;
-    held = fn_80092C18(5, 0, -1);
-    pressed = fn_80092C18(5, 1, -1);
-    repeat = fn_80092C18(5, 2, -1);
-    if (fn_8009E2AC() >= 1) {
+    held = game_pad_query_ports(5, 0, -1);
+    pressed = game_pad_query_ports(5, 1, -1);
+    repeat = game_pad_query_ports(5, 2, -1);
+    if (card_screen_step() >= 1) {
         return;
     }
-    if (fn_80094B3C(0) == 0) {
-        if (fn_80092554() == 0) {
-            fn_8009D51C(s->next_scene, s->next_op);
-            fn_80094BD4(0);
-            fn_80094E8C(1);
-            fn_80094EB4(1, 0, 0, 0, 0x3C, 0);
-            fn_80094BD4(1);
-            fn_80094B88(1, 1);
+    if (fade_frames_left(0) == 0) {
+        if (dvd_any_pending() == 0) {
+            scene_switch(s->next_scene, s->next_op);
+            fade_set_auto_idle(0);
+            fade_clear(1);
+            fade_start(1, 0, 0, 0, 0x3C, 0);
+            fade_set_auto_idle(1);
+            fade_set_paused(1, 1);
         }
         return;
     }
@@ -387,13 +387,13 @@ void fn_8009E4CC(void)
             if (s->debug_max[id] != 0 && s->debug_digit_sel >= s->debug_digits[id]) {
                 s->debug_digit_sel = s->debug_digits[id] - 1;
             }
-            fn_800CA714(0x9006);
+            snd_play(0x9006);
         }
     } else if (repeat & 0xC0000) {
         old = s->debug_page;
         s->debug_page = 0;
         if (s->debug_page != old) {
-            fn_800CA714(0x9003);
+            snd_play(0x9003);
         }
     } else if (s->debug_max[id] != 0) {
         max = s->debug_max[id];
@@ -406,7 +406,7 @@ void fn_8009E4CC(void)
             }
             s->debug_digit_sel = GAME_MOD((old + digits + dir), digits);
             if (s->debug_digit_sel != old) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         } else if (repeat & 0xC00000) {
             cur = s->debug_var[id];
@@ -416,7 +416,7 @@ void fn_8009E4CC(void)
             }
             s->debug_var[id] = (cur + max + dir) % max;
             if (s->debug_var[id] != cur) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
         } else if (repeat & 0x300000) {
             digits = s->debug_digits[id];
@@ -451,7 +451,7 @@ void fn_8009E4CC(void)
             }
             rest += nd * mul;
             if (cur != rest) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
             }
             s->debug_var[id] = rest;
         }
@@ -461,16 +461,16 @@ done:
     case 3:
         value = s->debug_var[id];
         if (pressed & 0x100) {
-            fn_8009D6D4(id, 0);
-            fn_800CA714(0x9002);
+            scene_request_push(id, 0);
+            snd_play(0x9002);
         }
         if (pressed & 0x800) {
             fn_800AE710(0, value);
-            fn_800CA714(0x9000);
+            snd_play(0x9000);
         }
         if (pressed & 0x400) {
             fn_800AE710(1, value);
-            fn_800CA714(0x9000);
+            snd_play(0x9000);
         }
         break;
     case 4:
@@ -502,7 +502,7 @@ done:
                 found++;
             }
             fn_800A7B1C();
-            fn_800CA714(0x9000);
+            snd_play(0x9000);
         }
         break;
     case 5:
@@ -536,8 +536,8 @@ done:
                 found++;
             }
             fn_800A7B1C();
-            fn_8009D6D4(id, 0);
-            fn_800CA714(0x9002);
+            scene_request_push(id, 0);
+            snd_play(0x9002);
         }
         break;
     case 7:
@@ -546,7 +546,7 @@ done:
     case 9:
         if (fn_800D02FC() == 0 && (pressed & 0x100)) {
             fn_800D34AC(s->debug_var[id]);
-            fn_800CA714(0x9002);
+            snd_play(0x9002);
         }
         break;
     case 11:
@@ -554,37 +554,37 @@ done:
         break;
     case 13:
         if (pressed & 0x800) {
-            fn_800CAB1C(0, 0xBC, 1);
+            snd_set_group_bank(0, 0xBC, 1);
         }
         if (pressed & 0x100) {
-            fn_800CA714((u16)s->debug_var[id]);
+            snd_play((u16)s->debug_var[id]);
         }
         if (pressed & 0x200) {
-            fn_800CA714(0x1000);
+            snd_play(0x1000);
         }
         break;
     case 14:
         if (pressed & 0x100) {
-            fn_8009E440(2);
-            fn_800CA714(0x9002);
+            card_screen_start(2);
+            snd_play(0x9002);
         }
         break;
     case 15:
         if (pressed & 0x100) {
-            fn_8009E440(3);
-            fn_800CA714(0x9002);
+            card_screen_start(3);
+            snd_play(0x9002);
         }
         break;
     default:
         if (pressed & 0x100) {
-            fn_8009D6D4(id, 0);
-            fn_800CA714(0x9002);
+            scene_request_push(id, 0);
+            snd_play(0x9002);
         }
         break;
     }
 }
 
-void fn_8009E440(int mode)
+void card_screen_start(int mode)
 {
     g_sys.save_busy = mode;
     fn_800ACC30(0, -1, -1, -1, -1);
@@ -595,7 +595,7 @@ void fn_8009E440(int mode)
     fn_800D797C();
 }
 
-int fn_8009E2AC(void)
+int card_screen_step(void)
 {
     GameSysState* s = &g_sys;
 
@@ -615,10 +615,10 @@ int fn_8009E2AC(void)
     case 2:
         switch (fn_800D68E8(0)) {
         case 0x100:
-            fn_800CA5B4(fn_800A6D88());
-            fn_800CA4F4(fn_800A6D64());
-            fn_8009E1F8(4, fn_800A7218());
-            fn_8009E1F8(5, fn_800A71DC());
+            snd_set_vol_b(fn_800A6D88());
+            snd_set_vol_a(fn_800A6D64());
+            dbg_var_set(4, fn_800A7218());
+            dbg_var_set(5, fn_800A71DC());
             s->save_busy = 0;
             return 2;
         case 0x300:
@@ -648,7 +648,7 @@ int fn_8009E2AC(void)
     }
 }
 
-int fn_8009E26C(void)
+int card_screen_draw(void)
 {
     if (g_sys.save_busy == 0) {
         return 0;
@@ -657,12 +657,12 @@ int fn_8009E26C(void)
     return 1;
 }
 
-int fn_8009E25C(void)
+int sys_save_busy(void)
 {
     return g_sys.save_busy;
 }
 
-int fn_8009E22C(int index)
+int dbg_var_get(int index)
 {
     GameSysState* s = &g_sys;
 
@@ -672,7 +672,7 @@ int fn_8009E22C(int index)
     return s->debug_var[index];
 }
 
-int fn_8009E1F8(int index, int value)
+int dbg_var_set(int index, int value)
 {
     GameSysState* s = &g_sys;
 
@@ -683,12 +683,12 @@ int fn_8009E1F8(int index, int value)
     return 1;
 }
 
-int fn_8009E1E8(void)
+int dbg_overlay_get(void)
 {
     return g_sys.debug_var[11];
 }
 
-void fn_8009E1C4(int level)
+void dbg_overlay_set(int level)
 {
     GameSysState* s = &g_sys;
 
@@ -697,12 +697,12 @@ void fn_8009E1C4(int level)
     }
 }
 
-int fn_8009E1A8(void)
+int dbg_rect_enabled(void)
 {
     return g_sys.debug_var[12] != 0;
 }
 
-void fn_8009E150(void)
+void frame_begin(void)
 {
     int run;
 
@@ -716,19 +716,19 @@ void fn_8009E150(void)
     HSD_StartRender(0);
 }
 
-void fn_8009E130(void)
+void frame_end_hsd(void)
 {
     HSD_Init_803755A8();
 }
 
-void fn_8009E100(void)
+void frame_end_xfb(void)
 {
     HSD_StateInvalidate(-1);
     HSD_VICopyXFBAsync(0);
     HSD_VIFinishXFBCopy();
 }
 
-u32 fn_8009E094(u32 start)
+u32 vi_wait_frame(u32 start)
 {
     u32 elapsed;
 
@@ -739,12 +739,12 @@ u32 fn_8009E094(u32 start)
     return elapsed;
 }
 
-int fn_8009E018(void)
+int disc_status_map(void)
 {
     int status;
     int r;
 
-    status = fn_800928C8();
+    status = dvd_drive_status();
     r = -1;
     switch (status) {
     case -1:
@@ -772,7 +772,7 @@ int fn_8009E018(void)
     return r;
 }
 
-void fn_8009DD88(int disc)
+void disc_error_draw(int disc)
 {
     u16 buf[0x100];
     u16 saved_a[4];
@@ -812,8 +812,8 @@ void fn_8009DD88(int disc)
         q.hdr.next = NULL;
 #endif
         q.hdr.flags |= 0x40000;
-        fn_8009FA6C(&q.hdr, 0);
-        fn_8009FAD4(&q.hdr, 2);
+        prim_set_blend_mode(&q.hdr, 0);
+        prim_set_mtx(&q.hdr, 2);
         {
             GXColor dim = { 0, 0, 0, 0x40 };
 
@@ -825,7 +825,7 @@ void fn_8009DD88(int disc)
         q.p1.x = x;
         q.p1.y = y;
         q.p1.z = 633.0f;
-        fn_800A0C3C(&q.hdr);
+        gfx_draw_prim(&q.hdr);
         fn_80091250(n, buf, &w, &h, sx, sy, spacing);
         if (w > 576.0f) {
             f32 scale = 576.0f / w;
@@ -844,7 +844,7 @@ void fn_8009DD88(int disc)
     }
 }
 
-void fn_8009DB5C(void)
+void pause_overlay_draw(void)
 {
     u16 buf[0x100];
     u16 saved_a[4];
@@ -871,8 +871,8 @@ void fn_8009DB5C(void)
     q.hdr.next = NULL;
 #endif
     q.hdr.flags |= 0x40000;
-    fn_8009FA6C(&q.hdr, 0);
-    fn_8009FAD4(&q.hdr, 2);
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_mtx(&q.hdr, 2);
     {
         GXColor dim = { 0, 0, 0, 0x40 };
 
@@ -884,7 +884,7 @@ void fn_8009DB5C(void)
     q.p1.x = 320.0f;
     q.p1.y = 240.0f;
     q.p1.z = 633.0f;
-    fn_800A0C3C(&q.hdr);
+    gfx_draw_prim(&q.hdr);
     fn_800ACB0C(1, (f32)x, 224.0f, (f32)w, 32.0f, 0x80);
     fn_800AC5FC(0, -1, -1, 0xF800);
     fn_80091848(0x80, n, buf, (f32)(x + 8), 228.0f, -1.0f, -1.0f, 0.0f);
@@ -892,16 +892,16 @@ void fn_8009DB5C(void)
     fn_800AC5FC(0, saved_b[0], saved_b[1], saved_b[2]);
 }
 
-void fn_8009D9A8(void)
+void fade_screen_text(void)
 {
     GameSysState* s = &g_sys;
     int x;
     int y;
 
-    fn_8009C110(1);
+    sys_scene_get(1);
     if (s->fade_state != 0 && s->flag_fade_enabled) {
         if (s->flag_fade_color) {
-            fn_800AB618(fn_8009D960() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
+            fn_800AB618(sys_frame_count_get() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
             dbg_x += dbg_vx;
             x = dbg_x;
             dbg_y += dbg_vy;
@@ -924,36 +924,36 @@ void fn_8009D9A8(void)
     }
 }
 
-void fn_8009D9A4(void)
+void dbg_nop3(void)
 {
 }
 
-void fn_8009D9A0(void)
+void dbg_nop2(void)
 {
 }
 
-void fn_8009D99C(void)
+void dbg_nop1(void)
 {
 }
 
-void fn_8009D970(u32 retrace)
+void vi_retrace_callback(u32 retrace)
 {
     g_sys.vi_stamp = retrace;
     HSD_Rand();
     rand();
 }
 
-u32 fn_8009D960(void)
+u32 sys_frame_count_get(void)
 {
     return g_sys.frame_count;
 }
 
-u32 fn_8009D948(void)
+u32 sys_frame_count_inc(void)
 {
     return ++g_sys.frame_count;
 }
 
-int fn_8009D924(int elapsed)
+int sys_frame_retraces_set(int elapsed)
 {
     GameSysState* s = &g_sys;
     int v = MAX(elapsed, s->min_retraces);
@@ -962,61 +962,61 @@ int fn_8009D924(int elapsed)
     return v;
 }
 
-s32 fn_8009D914(void)
+s32 sys_frame_retraces_get(void)
 {
     return g_sys.frame_retraces;
 }
 
-int fn_8009D8F4(void)
+int sys_flag80_get(void)
 {
     return g_sys.flag_unk80 != 0;
 }
 
-void fn_8009D8D4(int on)
+void sys_lockstep_set(int on)
 {
     g_sys.flag_lockstep = on != 0;
 }
 
-int fn_8009D8B4(void)
+int sys_lockstep_get(void)
 {
     return g_sys.flag_lockstep != 0;
 }
 
-void fn_8009D894(int on)
+void sys_step_set(int on)
 {
     g_sys.flag_step = on != 0;
 }
 
-int fn_8009D874(void)
+int sys_step_get(void)
 {
     return g_sys.flag_step != 0;
 }
 
-void fn_8009D854(int on)
+void sys_disc_error_set(int on)
 {
     g_sys.flag_disc_error = on != 0;
 }
 
-int fn_8009D834(void)
+int sys_disc_error_get(void)
 {
     return g_sys.flag_disc_error != 0;
 }
 
-void fn_8009D814(int on)
+void sys_paused_set(int on)
 {
     g_sys.flag_paused = on != 0;
 }
 
-int fn_8009D7F4(void)
+int sys_paused_get(void)
 {
     return g_sys.flag_paused != 0;
 }
 
-void fn_8009D764(int scene, int arg)
+void scene_request_replace(int scene, int arg)
 {
     GameSysState* s = &g_sys;
 
-    fn_80094EB4(0, 1, 0, 0, 0x3C, 0);
+    fade_start(0, 1, 0, 0, 0x3C, 0);
     g_sys.cur_scene = -2;
     g_sys.next_scene = scene;
     g_sys.next_op = 0;
@@ -1025,12 +1025,12 @@ void fn_8009D764(int scene, int arg)
     }
 }
 
-void fn_8009D6D4(int scene, int arg)
+void scene_request_push(int scene, int arg)
 {
     GameSysState* s = &g_sys;
 
     if (s->stack_depth + 1 < SCENE_STACK_MAX) {
-        fn_80094EB4(0, 1, 0, 0, 0x3C, 0);
+        fade_start(0, 1, 0, 0, 0x3C, 0);
         s->cur_scene = -2;
         s->next_scene = scene;
         s->next_op = 1;
@@ -1038,19 +1038,19 @@ void fn_8009D6D4(int scene, int arg)
     }
 }
 
-void fn_8009D660(void)
+void scene_request_pop(void)
 {
     GameSysState* s = &g_sys;
 
     if (s->stack_depth != 0) {
-        fn_80094EB4(0, 1, 0, 0, 0x3C, 0);
+        fade_start(0, 1, 0, 0, 0x3C, 0);
         s->cur_scene = -2;
         s->next_scene = s->scene_stack[s->stack_depth - 1];
         s->next_op = -1;
     }
 }
 
-void fn_8009D51C(int scene, int op)
+void scene_switch(int scene, int op)
 {
     GameSysState* s = &g_sys;
     int old_arg;
@@ -1062,16 +1062,16 @@ void fn_8009D51C(int scene, int op)
     s->scene_stack[s->stack_depth] = scene;
     s->cur_scene = scene;
     if (s->scene_stack_arg[s->stack_depth] == 0 || op <= 0) {
-        fn_8009C148(s->prev_scene);
+        scene_exit(s->prev_scene);
     }
-    fn_8009D3B0();
+    scene_reset_common();
     if (old_arg == 0 || op >= 0) {
-        fn_8009D180(s->cur_scene);
+        scene_enter(s->cur_scene);
     }
     fade = 0;
     switch (scene) {
     case 8:
-        if (fn_800CA814(0) == 0) {
+        if (snd_group_loaded(0) == 0) {
             fade = 1;
         }
         break;
@@ -1086,14 +1086,14 @@ void fn_8009D51C(int scene, int op)
     s->flag_fade_enabled = fade;
     s->flag_fade_color = fn_800ACD48(2, 0) != 0;
     s->fade_level = 0;
-    fn_8009C208(scene, 1);
+    scene_exit_sound(scene, 1);
 }
 
-void fn_8009D3B0(void)
+void scene_reset_common(void)
 {
     int i;
 
-    fn_80094100(0, NULL, NULL);
+    cam_set_eye_interest(0, NULL, NULL);
     fn_800A3670(0.0f);
     fn_800A363C(0);
     fn_800A35EC(0.5f);
@@ -1106,32 +1106,32 @@ void fn_8009D3B0(void)
         fn_80096D74(i, 0);
         fn_80096D20(i, 0);
         fn_80096CCC(i, 0);
-        fn_80095584(i, NULL);
-        fn_80095C74(i, NULL);
-        fn_80095B90(i, NULL);
-        fn_80095B0C(i, NULL);
-        fn_80095A88(i, NULL);
-        fn_80095A0C(i, 0, NULL);
-        fn_8009590C(i, 4, NULL);
-        fn_80096B38(i, 0);
-        fn_800966B8(i, 0);
-        fn_80096630(i, 1);
+        model_set_pobj_mask(i, NULL);
+        model_set_pos(i, NULL);
+        model_set_rot(i, NULL);
+        model_set_unk_c0(i, NULL);
+        model_set_scale(i, NULL);
+        model_set_color_a(i, 0, NULL);
+        model_set_color_b(i, 4, NULL);
+        model_set_default_set(i, 0);
+        model_play_anim(i, 0);
+        model_set_dir(i, 1);
         fn_8009660C(i, -1.0f);
     }
-    fn_800935A8();
-    fn_800A89F4(-1, -1);
+    cam_stop_model_cam();
+    effect_free_slots(-1, -1);
     fn_800D3480();
 }
 
-void fn_8009D180(int scene)
+void scene_enter(int scene)
 {
     GameSysState* s = &g_sys;
     int prev;
     int found;
     int i;
 
-    prev = fn_8009C110(-1);
-    fn_8009D048(scene);
+    prev = sys_scene_get(-1);
+    scene_register_assets(scene);
     switch (scene) {
     case -1:
         s->flag_fatal_error = 1;
@@ -1158,10 +1158,10 @@ void fn_8009D180(int scene)
         }
         break;
     case 5:
-        fn_8002FDAC(s->debug_var[5]);
+        hub_enter(s->debug_var[5]);
         break;
     case 6:
-        fn_8009CB8C(s->debug_var[6]);
+        map_stage_setup(s->debug_var[6]);
         fn_80025724(prev == 3);
         break;
     case 8: {
@@ -1184,22 +1184,22 @@ void fn_8009D180(int scene)
         Vec interest = { 0.0f, 0.0f, 0.0f };
 
         found = 0;
-        if (fn_800CABE8() != 0) {
+        if (snd_is_active() != 0) {
             found = 1;
         }
-        fn_800A95EC(-1, -1);
+        effect_module_unload(-1, -1);
         for (i = 0; i < MODEL_SLOT_COUNT; i++) {
-            fn_8009BC54(i, MODEL_ID_NONE);
+            model_empty(i, MODEL_ID_NONE);
         }
         fn_800CCD4C(found);
         fn_800CC74C(s->debug_var[scene], 1);
-        fn_80094100(-1, &eye, &interest);
+        cam_set_eye_interest(-1, &eye, &interest);
         break;
     }
     }
 }
 
-void fn_8009D048(int scene)
+void scene_register_assets(int scene)
 {
     int i;
     int j;
@@ -1219,10 +1219,10 @@ void fn_8009D048(int scene)
         break;
     case 6:
         for (i = 0; i < 10; i++) {
-            fn_8009005C(6, i, i);
+            asset_load(6, i, i);
         }
         for (i = 0; i < 8; i++) {
-            fn_8009005C(6, i + 10, i);
+            asset_load(6, i + 10, i);
         }
         for (side = 0; side < 2; side++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
@@ -1230,11 +1230,11 @@ void fn_8009D048(int scene)
                 Formation* f = fn_800A6A88((s32)side, a->id & 0xF);
 
                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
-                    fn_8009005C(5, f->marshal, f->marshal);
+                    asset_load(5, f->marshal, f->marshal);
                 }
                 for (k = 0; k < ARMY_MONSTERS; k++) {
                     if (MON_IS_ROSTER(a->monster[k].id)) {
-                        fn_8009005C(1, a->monster[k].id, fn_800A5580(a->monster[k].id));
+                        asset_load(1, a->monster[k].id, fn_800A5580(a->monster[k].id));
                     }
                 }
             }
@@ -1247,7 +1247,7 @@ void fn_8009D048(int scene)
     }
 }
 
-void fn_8009CFD0(int scene)
+void scene_unload_assets(int scene)
 {
     switch (scene) {
     case 0:
@@ -1261,11 +1261,11 @@ void fn_8009CFD0(int scene)
     case 5:
         break;
     case 6:
-        fn_8008FD14(1, 0xFF);
-        fn_8008FD14(5, 0xFF);
-        fn_8008FD14(2, 0xFF);
-        fn_8008FD14(6, 0xFF);
-        fn_8008FD14(3, 0xFF);
+        asset_release(1, 0xFF);
+        asset_release(5, 0xFF);
+        asset_release(2, 0xFF);
+        asset_release(6, 0xFF);
+        asset_release(3, 0xFF);
         break;
     case 8:
         break;
@@ -1274,7 +1274,7 @@ void fn_8009CFD0(int scene)
     }
 }
 
-void fn_8009CB8C(int arg)
+void map_stage_setup(int arg)
 {
     int skip_units;
     int stage;
@@ -1318,32 +1318,32 @@ void fn_8009CB8C(int arg)
             flag_b = 1;
         }
         if (p->joint_mask[0] != 0) {
-            fn_80090918(mask, 0, 0x20); /* x64-safe: pointer-free */
+            game_memset(mask, 0, 0x20); /* x64-safe: pointer-free */
             for (b = 0; b < 32; b++) {
                 if (p->joint_mask[0] & (1 << b)) {
                     mask[b / 8] |= 1 << (b % 8);
                 }
             }
-            fn_80095584(slot, mask);
+            model_set_pobj_mask(slot, mask);
         }
-        if (model_id != fn_8009A29C(slot)) {
-            if (lbl_8018AD90.mode != 0) {
+        if (model_id != model_get_id(slot)) {
+            if (asset_load_mode.mode != 0) {
                 reload = 1;
             } else {
-                fn_8009B414(slot, model_id);
+                model_load(slot, model_id);
             }
         }
         pos.x = (f32)p->pos[0];
         pos.y = (f32)p->pos[1];
         pos.z = (f32)p->pos[2];
-        fn_80095C74(slot, &pos);
+        model_set_pos(slot, &pos);
         rot.x = pi * (f32)p->rot_deg[0] / deg;
         rot.y = pi * (f32)p->rot_deg[1] / deg;
         rot.z = pi * (f32)p->rot_deg[2] / deg;
-        fn_80095B90(slot, &rot);
+        model_set_rot(slot, &rot);
     }
     if (reload != 0) {
-        fn_8009B7FC(1, stage, 0);
+        model_load_scene(1, stage, 0);
     }
     if (skip_units == 0) {
         for (n = 0; n < MODEL_PLACEMENTS; n++) {
@@ -1365,8 +1365,8 @@ void fn_8009CB8C(int arg)
                         if (MON_IS_ROSTER(id)) {
                             model = fn_800A5580(id);
                             fn_80096FB8(i * 8 + j, 1);
-                            if (model != fn_8009A29C(i * 8 + j)) {
-                                fn_8009B414(i * 8 + j, model);
+                            if (model != model_get_id(i * 8 + j)) {
+                                model_load(i * 8 + j, model);
                             }
                             break;
                         }
@@ -1377,7 +1377,7 @@ void fn_8009CB8C(int arg)
     }
 }
 
-void fn_8009C72C(void)
+void scene_draw_3d(void)
 {
     int i;
     GfxOT* ot;
@@ -1390,7 +1390,7 @@ void fn_8009C72C(void)
     int b;
     Mtx mtx;
 
-    scene = fn_8009C110(1);
+    scene = sys_scene_get(1);
     if (g_sys.fade_state == 0) {
         if (fn_800D02CC() == 0 || fn_800D176C() == 0) {
             switch (scene) {
@@ -1404,7 +1404,7 @@ void fn_8009C72C(void)
                 fn_800B3760();
                 break;
             case 5:
-                fn_8002FDA8();
+                hub_draw_3d();
                 break;
             case 6:
                 fn_80025174();
@@ -1434,7 +1434,7 @@ void fn_8009C72C(void)
 #else
                         p.hdr.next = NULL;
 #endif
-                        fn_8009FA6C(&p.hdr, 0);
+                        prim_set_blend_mode(&p.hdr, 0);
                         fn_8009F43C(&p.hdr, 3, 0, 0, 0, 1, 1);
                         p.color = tc;
                         p.v[0].uv = uv0;
@@ -1453,7 +1453,7 @@ void fn_8009C72C(void)
                         p.v[3].pos.x = -320.0f;
                         p.v[3].pos.y = -240.0f;
                         p.v[3].pos.z = 0.0f;
-                        fn_800A0BE4(&p.hdr, fn_800A1998(), 0);
+                        gfx_submit(&p.hdr, fn_800A1998(), 0);
                     }
                     if (a > 0) {
                         fn_800CBBD8(1);
@@ -1463,7 +1463,7 @@ void fn_8009C72C(void)
             }
             for (i = 0; i < 0x14; i++) {
                 slot = i + 0x14;
-                if (fn_8009A29C(slot) == 0x2710) {
+                if (model_get_id(slot) == 0x2710) {
                     static const Vec tab[3][4] = {
                         { { -124.294f, 114.0132f, -239.345f }, { -124.294f, 114.0132f, -363.089f }, { -124.294f, 35.9976f, -363.089f }, { -124.294f, 35.9976f, -239.345f } },
                         { { -218.75f, 114.0132f, -131.25f }, { -131.25f, 114.0132f, -218.75f }, { -131.25f, 35.9976f, -218.75f }, { -218.75f, 35.9976f, -131.25f } },
@@ -1490,7 +1490,7 @@ void fn_8009C72C(void)
                     p.hdr.next = NULL;
 #endif
                     p.hdr.flags |= 0x20000;
-                    fn_8009F69C(&p.hdr, 0);
+                    prim_set_main_tex(&p.hdr, 0);
                     p.color = tc;
                     p.v[0].uv = uv0;
                     p.v[1].uv = uv1;
@@ -1498,34 +1498,34 @@ void fn_8009C72C(void)
                     p.v[3].uv = uv3;
                     for (j = 0; j < 4; j++) {
                         ry = rotation_y(3.1415927f * (f32)angle / 32768.0f);
-                        fn_800A28F4(mtx, &ry);
+                        math_mtx_euler(mtx, &ry);
                         for (k = 0; k < 3; k++) {
                             PSMTXMultVec(mtx, (Vec*)&tab[k][0], &p.v[0].pos);
                             PSMTXMultVec(mtx, (Vec*)&tab[k][1], &p.v[1].pos);
                             PSMTXMultVec(mtx, (Vec*)&tab[k][2], &p.v[2].pos);
                             PSMTXMultVec(mtx, (Vec*)&tab[k][3], &p.v[3].pos);
-                            fn_800A0BE4(&p.hdr, ot, -1);
+                            gfx_submit(&p.hdr, ot, -1);
                         }
                         angle += 0x4000;
                     }
                 } else {
-                    fn_80099D64(slot, 0);
+                    model_draw_request_default(slot, 0);
                 }
             }
             for (i = 0; i < 0x14; i++) {
-                fn_80099D64(i, 1);
-                fn_800979D0(i);
+                model_draw_request_default(i, 1);
+                model_blob_shadow(i);
             }
-            fn_80097338(-1);
-            fn_800A8D9C(-1, -1);
+            model_draw_afterimages(-1);
+            effect_update(-1, -1);
             fn_800D176C();
         }
     }
 }
 
-void fn_8009C6E0(void)
+void scene_draw_3d_hudcam(void)
 {
-    fn_8009C110(1);
+    sys_scene_get(1);
     if (g_sys.fade_state == 0) {
         if (fn_800D02FC() != 0) {
             if (fn_800D02CC() != 0) {
@@ -1535,7 +1535,7 @@ void fn_8009C6E0(void)
     }
 }
 
-/* Euler rotation vector (radians) for fn_800A28F4 that turns about the Y axis only. */
+/* Euler rotation vector (radians) for math_mtx_euler that turns about the Y axis only. */
 static inline Vec rotation_y(f32 angle)
 {
     Vec v = { 0.0f, 0.0f, 0.0f };
@@ -1544,46 +1544,46 @@ static inline Vec rotation_y(f32 angle)
     return v;
 }
 
-void fn_8009C598(void)
+void scene_draw_hud(void)
 {
     int scene;
     int level;
 
-    scene = fn_8009C110(1);
+    scene = sys_scene_get(1);
     if (g_sys.fade_state == 0) {
         if (fn_800D02CC() == 0 || fn_800D0F5C() == 0) {
             switch (scene) {
             case -1:
-                fn_8009ED44();
+                dbg_menu_draw();
                 break;
             case 0:
-                level = fn_8009E1E8();
+                level = dbg_overlay_get();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
                     GXColor color = overlay_color_for(&base, level);
 
-                    fn_8009FCE8(0, &color);
+                    gfx_draw_main_tex_fullscreen(0, &color);
                 }
-                fn_8009F6DC(0, 1);
+                tex_slot_main_capture(0, 1);
                 break;
             case 1:
             case 2:
                 fn_800C6714();
                 break;
             case 3:
-                level = fn_8009E1E8();
+                level = dbg_overlay_get();
                 if (level > 0) {
                     static const GXColor base = { 0x80, 0x80, 0x80, 0 };
                     GXColor color = overlay_color_for(&base, level);
 
-                    fn_8009FCE8(0, &color);
+                    gfx_draw_main_tex_fullscreen(0, &color);
                 }
-                fn_8009F6DC(0, 1);
+                tex_slot_main_capture(0, 1);
                 fn_800ADE38();
                 fn_800B3080();
                 break;
             case 5:
-                fn_8002F4F4();
+                hub_draw_hud();
                 break;
             case 6:
                 fn_8002478C();
@@ -1599,14 +1599,14 @@ void fn_8009C598(void)
     }
 }
 
-void fn_8009C268(void)
+void scene_update(void)
 {
     GameSysState* s = &g_sys;
     int scene;
     int i;
     int ready;
 
-    scene = fn_8009C110(0);
+    scene = sys_scene_get(0);
     switch (g_sys.fade_state) {
     case 2:
         ready = 1;
@@ -1614,13 +1614,13 @@ void fn_8009C268(void)
             ready = 0;
             s->fade_level += 8;
         }
-        if (!s->started && fn_8009D960() < 0x3C) {
+        if (!s->started && sys_frame_count_get() < 0x3C) {
             ready = 0;
         }
-        if (fn_800CAC84() == 0) {
+        if (snd_poll() == 0) {
             ready = 0;
         }
-        if (fn_80092554() != 0) {
+        if (dvd_any_pending() != 0) {
             ready = 0;
         }
         if (ready == 0) {
@@ -1637,14 +1637,14 @@ void fn_8009C268(void)
         if (ready == 0) {
             return;
         }
-        fn_80094B88(1, 0);
+        fade_set_paused(1, 0);
         s->fade_state--;
         break;
     default:
         s->started = 1;
         break;
     }
-    fn_800A93E0(-1, -1);
+    effect_module_mark_idle(-1, -1);
     if (fn_800D02FC() != 0) {
         if (fn_800D33C8() != 0) {
             fn_800D1CEC();
@@ -1655,13 +1655,13 @@ void fn_8009C268(void)
             fn_800D3480();
         }
     }
-    if (fn_80094AD8(1) == 0) {
+    if (fade_is_active(1) == 0) {
         switch (scene) {
         case -3:
             break;
         case -2:
         case -1:
-            fn_8009E4CC();
+            scene_neg_update();
             break;
         case 1:
         case 2:
@@ -1671,12 +1671,12 @@ void fn_8009C268(void)
             fn_800BF650();
             break;
         case 5:
-            fn_8002F200();
+            hub_update();
             break;
         case 6:
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x1000) != 0) {
-                fn_8009D814(1);
-                fn_8009D854(1);
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
+                sys_paused_set(1);
+                sys_disc_error_set(1);
             }
             fn_800240F4();
             break;
@@ -1684,64 +1684,64 @@ void fn_8009C268(void)
             fn_800CE854();
             break;
         case 10:
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x1000) != 0) {
-                fn_8009D660();
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
+                scene_request_pop();
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x100) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x100) != 0) {
                 fn_800CBD28();
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x200) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x200) != 0) {
                 fn_800CBD9C();
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x800) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x800) != 0) {
                 fn_800CBC88(1);
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x400) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x400) != 0) {
                 fn_800CBC88(0);
             }
-            if (fn_80092C84(0, PAD_Q_TRIGGER, 0x10) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, 0x10) != 0) {
                 Vec eye = { 0.0f, 0.0f, 633.0f };
                 Vec interest = { 0.0f, 0.0f, 0.0f };
-                fn_80094100(-1, &eye, &interest);
+                cam_set_eye_interest(-1, &eye, &interest);
             }
             fn_800CB8A4();
             break;
         }
     }
     for (i = 0; i < MODEL_SLOT_COUNT; i++) {
-        if (fn_8009700C(i) != 0) {
-            fn_80099DB4(i);
+        if (model_is_visible(i) != 0) {
+            model_update(i);
         }
     }
 }
 
-void fn_8009C208(int scene, int unused)
+void scene_exit_sound(int scene, int unused)
 {
     switch (scene) {
     case -2:
     case -1:
-        fn_800CA714(0x1000);
+        snd_play(0x1000);
         break;
     case 2:
-        fn_800CA714(0x1003);
+        snd_play(0x1003);
         break;
     case 6:
-        fn_800CA714(0x1036);
+        snd_play(0x1036);
         break;
     case 10:
         break;
     }
 }
 
-void fn_8009C148(int scene)
+void scene_exit(int scene)
 {
     int i;
 
     if (scene >= 0) {
         for (i = 0; i < 0x14; i++) {
-            fn_8009BC54(i + 0x14, MODEL_ID_NONE);
+            model_empty(i + 0x14, MODEL_ID_NONE);
         }
-        fn_8009CFD0(scene);
+        scene_unload_assets(scene);
         switch (scene) {
         case -1:
             break;
@@ -1758,11 +1758,11 @@ void fn_8009C148(int scene)
             fn_800C0590();
             break;
         case 5:
-            fn_8002F1D8();
+            hub_exit();
             break;
         case 6:
             fn_800240F0();
-            fn_800CA714(0x44);
+            snd_play(0x44);
             break;
         case 8:
             fn_800CFBC0();
@@ -1774,7 +1774,7 @@ void fn_8009C148(int scene)
     }
 }
 
-int fn_8009C110(int which)
+int sys_scene_get(int which)
 {
     GameSysState* s = &g_sys;
     u8 scene;

@@ -33,15 +33,15 @@ static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex, 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
     q.v[0].uv.u = 0.75f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -50,8 +50,8 @@ static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.75f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (j = 0, jj = 7; j < 16; j++, jj++) {
         if (w->progC[j] > 0 && w->progC[j] < 0x4000) {
             cr = w->colC[0];
@@ -76,7 +76,7 @@ static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
                 q.v[1].uv.u = u1;
                 q.v[2].uv.u = u1;
                 q.v[3].uv.u = u0;
-                fn_800A2768(&s->ringC[j][k], host->view, &vp.pos, &depth);
+                math_world_to_view(&s->ringC[j][k], host->view, &vp.pos, &depth);
                 tmp = vp.pos;
                 sz = s->sizeC[j][k];
                 dx = sz * fn_800A99F4(a - 0x2000);
@@ -94,7 +94,7 @@ static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
                 q.v[3].pos.x += dy;
                 q.v[3].pos.y -= dx;
                 if (w->zmin < depth) {
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
                 }
             }
         }

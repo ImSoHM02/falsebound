@@ -90,7 +90,7 @@ CardMenuRow lbl_8018C950[CARD_MENU_PAGES][CARD_MENU_ROWS] = {
     },
 };
 
-/* Bonus skill card per debug level (fn_8009E22C(2)), handed to fn_800A7F74 by the enter and ranking handlers. */
+/* Bonus skill card per debug level (dbg_var_get(2)), handed to fn_800A7F74 by the enter and ranking handlers. */
 static const u8 lbl_8017AAAC[5] = { 0x63, 0x50, 0x3C, 0x1E, 0x01 };
 
 /* Sort order comparators of the monster list (.data, 0x8018CAD0): the key shown in each of the three detail slots (CardMenu.unk1446) picks one. */
@@ -114,7 +114,7 @@ void fn_800CA068(int arg)
         rank_mode = (arg >> 7) & 1;
         fail = 0;
         if (rank_mode != 0) {
-            int dv = fn_8009E22C(2);
+            int dv = dbg_var_get(2);
 
             if (dv >= 0 && dv < 5) {
                 fn_800A7F74(lbl_8017AAAC[dv]);
@@ -194,7 +194,7 @@ void fn_800CA068(int arg)
         }
         fn_800AE578(0);
         for (i = 0; i < 3; i++) {
-            fn_8009BC54(fn_800AE52C(0, i), 0x270F);
+            model_empty(fn_800AE52C(0, i), 0x270F);
         }
         fn_800C9DB0();
         fn_800C9B08();
@@ -293,15 +293,15 @@ void fn_800C9B08(void)
     for (i = 0; i < 3; i++) {
         fn_80096FB8(fn_800AE52C(0, i), 1);
     }
-    fn_8008FD14(1, 0xFF);
-    fn_8008FD14(5, 0xFF);
-    fn_8009005C(0, 2, 0);
-    fn_8009005C(0, 3, 0);
+    asset_release(1, 0xFF);
+    asset_release(5, 0xFF);
+    asset_load(0, 2, 0);
+    asset_load(0, 3, 0);
     for (i = 0; i < 10; i++) {
         Formation* f = fn_800A6A88(m->side, i);
 
         if (f != NULL && f->marshal < MARSHAL_COUNT) {
-            fn_8009005C(5, f->marshal, f->marshal);
+            asset_load(5, f->marshal, f->marshal);
         }
     }
     if (m->unk1459_b6) {
@@ -309,17 +309,17 @@ void fn_800C9B08(void)
             RankEntry* e = fn_800A4F74(i);
 
             if (e != NULL) {
-                fn_8009005C(5, e->marshal_id, e->marshal_id);
+                asset_load(5, e->marshal_id, e->marshal_id);
             }
         }
     }
-    if (lbl_8018AD90.mode != 0) {
-        fn_80090724(0, game_arena_base + 0xB68000);
+    if (asset_load_mode.mode != 0) {
+        asset_load_picture_archive(0, game_arena_base + 0xB68000);
     } else {
         for (i = 0; i < ROSTER_COUNT; i++) {
-            fn_8009005C(1, i, fn_800A5580(i));
+            asset_load(1, i, fn_800A5580(i));
         }
-        fn_8009005C(1, i, 0x378);
+        asset_load(1, i, 0x378);
     }
     fn_800C85A4();
     fn_800C8448();
@@ -332,10 +332,10 @@ void fn_800C9B08(void)
 
 void fn_800C9AA4(void)
 {
-    fn_8008FD14(0, 2);
-    fn_8008FD14(0, 3);
-    fn_8008FD14(1, 0xFF);
-    fn_8008FD14(5, 0xFF);
+    asset_release(0, 2);
+    asset_release(0, 3);
+    asset_release(1, 0xFF);
+    asset_release(5, 0xFF);
     if (!lbl_801BFC00.unk1459_b6) {
         fn_800C9CF8();
     }
@@ -344,9 +344,9 @@ void fn_800C9AA4(void)
 void fn_800C8664(void)
 {
     CardMenu* m = &lbl_801BFC00;
-    u32 held = fn_80092C84(0, PAD_Q_HELD, -1);
-    u32 trig = fn_80092C84(0, PAD_Q_TRIGGER, -1);
-    u32 rep = fn_80092C84(0, PAD_Q_REPEAT, -1);
+    u32 held = game_pad_query(0, PAD_Q_HELD, -1);
+    u32 trig = game_pad_query(0, PAD_Q_TRIGGER, -1);
+    u32 rep = game_pad_query(0, PAD_Q_REPEAT, -1);
     u8 mode = m->mode[0];
 
     if (m->unk1453 == 0 || m->unk1453 >= 0x80) {
@@ -360,8 +360,8 @@ void fn_800C8664(void)
     fn_800AA484();
     if (m->unk1451 >= 0x80) {
         if (mode >= 3 && mode < 8) {
-            s8 a = fn_80092B08(0, 2);
-            s8 b = fn_80092B08(0, 3);
+            s8 a = game_pad_get_stick(0, 2);
+            s8 b = game_pad_get_stick(0, 3);
 
             if (b != 0) {
                 int t = m->unk1438 + (b << 9) / 59;
@@ -428,7 +428,7 @@ void fn_800C8664(void)
                         m->cur = rw + col * 5;
                     } while (fn_800A76B8(m->side, m->cur) == 0 || (f = fn_800A6A88(m->side, m->cur)) == NULL || f->marshal >= MARSHAL_COUNT);
                     if (m->cur != old) {
-                        fn_800CA714(0x9006);
+                        snd_play(0x9006);
                     }
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
@@ -441,7 +441,7 @@ void fn_800C8664(void)
                                 if (fn_800C782C(m->cur) != 0) {
                                     m->mode[0] = 3;
                                 }
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x400: {
                                 int bit = 1 << m->cur;
@@ -451,7 +451,7 @@ void fn_800C8664(void)
                                 } else {
                                     m->unk1436 |= bit;
                                 }
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             }
                             case 0x1000:
@@ -466,15 +466,15 @@ void fn_800C8664(void)
                             case 0x800:
                                 m->unit_view = 1;
                                 m->mode[0] = 1;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x200:
-                                fn_8009D660();
-                                fn_800CA714(0x9001);
+                                scene_request_pop();
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         break;
                     }
@@ -495,7 +495,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->sel = t % 3;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int t = m->unk1443;
                     int d = 1;
@@ -506,7 +506,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->unk1443 = t % 3;
-                    fn_800CA714(0x9004);
+                    snd_play(0x9004);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -516,7 +516,7 @@ void fn_800C8664(void)
                             switch (row->mask) {
                             case 0x100:
                                 m->mode[0] = 4;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x400: {
                                 Formation* f = fn_800A6A88(m->side, m->cur);
@@ -527,25 +527,25 @@ void fn_800C8664(void)
                                     fn_800A73AC(m->side, f->monster[slot], ROSTER_UNASSIGNED);
                                     f->monster[slot] = MONSTER_NONE;
                                     fn_800C770C(m->cur, slot);
-                                    fn_800CA714(0x9002);
+                                    snd_play(0x9002);
                                 } else {
-                                    fn_800CA714(0x900A);
+                                    snd_play(0x900A);
                                 }
                                 break;
                             }
                             case 0x10:
                                 if (fn_800C7C78(m->cur, lbl_8017AA38[m->sel]) != 0) {
                                     m->mode[0] = 6;
-                                    fn_800CA714(0x9002);
+                                    snd_play(0x9002);
                                 }
                                 break;
                             case 0x200:
                                 m->mode[0] = 0;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         break;
                     }
@@ -570,7 +570,7 @@ void fn_800C8664(void)
                         m->unk1449 = t < CARD_GRID_LAST ? t : CARD_GRID_LAST;
                     }
                     if (m->unk1449 != old) {
-                        fn_800CA714(0x9004);
+                        snd_play(0x9004);
                     }
                 } else if (rep & 0xF) {
                     int x = m->unk144A;
@@ -618,7 +618,7 @@ void fn_800C8664(void)
                     }
                     m->unk144B = (y + 4) % 4;
                     m->unk144A = (x + 3) % 3;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int d = (rep & 0x40) ? -1 : 1;
 
@@ -626,7 +626,7 @@ void fn_800C8664(void)
 
                     m->unk1446[fast] = (t + 9) % 9;
                     fn_800C76D0();
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -646,23 +646,23 @@ void fn_800C8664(void)
                                     fn_800A73AC(m->side, f->monster[slot], m->cur);
                                     fn_800C770C(m->cur, slot);
                                     m->mode[0] = 3;
-                                    fn_800CA714(0x9002);
+                                    snd_play(0x9002);
                                 } else {
-                                    fn_800CA714(0x900A);
+                                    snd_play(0x900A);
                                 }
                                 break;
                             }
                             case 0x800:
                                 m->mode[0] = 5;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x200:
                                 m->mode[0] = 3;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         break;
                     }
@@ -683,7 +683,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->sel = t % 3;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int t = m->unk1443;
                     int d = 1;
@@ -694,7 +694,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->unk1443 = t % 3;
-                    fn_800CA714(0x9004);
+                    snd_play(0x9004);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -704,16 +704,16 @@ void fn_800C8664(void)
                             switch (row->mask) {
                             case 0x100:
                                 m->mode[0] = 2;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x200:
                                 m->unit_view = 0;
                                 m->mode[0] = 0;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         break;
                     }
@@ -734,7 +734,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->unk144C = t % 3;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int t = m->unk1443;
                     int d = 1;
@@ -745,7 +745,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->unk1443 = t % 3;
-                    fn_800CA714(0x9004);
+                    snd_play(0x9004);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -755,11 +755,11 @@ void fn_800C8664(void)
                             switch (row->mask) {
                             case 0x200:
                                 m->mode[0] = 1;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         break;
                     }
@@ -780,7 +780,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->unk144C = t % 3;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int t = m->unk1443;
                     int d = 1;
@@ -791,7 +791,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->unk1443 = t % 3;
-                    fn_800CA714(0x9004);
+                    snd_play(0x9004);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -801,11 +801,11 @@ void fn_800C8664(void)
                             switch (row->mask) {
                             case 0x200:
                                 m->mode[0] = 4;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         break;
                     }
@@ -826,7 +826,7 @@ void fn_800C8664(void)
                     t += d;
                     t += 3;
                     m->unk144C = t % 3;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -836,19 +836,19 @@ void fn_800C8664(void)
                             switch (row->mask) {
                             case 0x100:
                                 m->mode[0] = 7;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x400:
                                 fn_800C81FC(m->cur, lbl_8017AA38[m->sel], m->unk144C, -1);
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x200:
                                 m->mode[0] = 3;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         break;
                     }
@@ -870,7 +870,7 @@ void fn_800C8664(void)
                         m->unk144E = CARD_MIN(m->unk144E + 0xF, CARD_MAX0(fn_800A6F54() - 0xF));
                     }
                     if (m->unk144E != old) {
-                        fn_800CA714(0x9004);
+                        snd_play(0x9004);
                     }
                 } else if (rep & 0xC) {
                     int r = m->unk1450;
@@ -892,7 +892,7 @@ void fn_800C8664(void)
                         r = 0xE;
                     }
                     m->unk1450 = r;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -903,19 +903,19 @@ void fn_800C8664(void)
                             case 0x100:
                                 fn_800C81FC(m->cur, lbl_8017AA38[m->sel], m->unk144C, m->unk144E + m->unk1450);
                                 m->mode[0] = 6;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x400:
                                 fn_800C798C(m->cur, lbl_8017AA38[m->sel], m->unk144E + m->unk1450);
-                                fn_800CA714(0x9010);
+                                snd_play(0x9010);
                                 break;
                             case 0x200:
                                 m->mode[0] = 6;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         break;
                     }
@@ -929,13 +929,13 @@ void fn_800C8664(void)
                 } else {
                     m->unk1436 = 0;
                     m->mode[0] = 0;
-                    fn_800CA714(0x900A);
+                    snd_play(0x900A);
                 }
                 break;
             case 9:
                 if (fn_800AEDA0() == 0) {
                     m->mode[0] = 10;
-                    fn_8009D6D4(3, 0);
+                    scene_request_push(3, 0);
                 }
                 break;
             case 10: {
@@ -967,11 +967,11 @@ void fn_800C8664(void)
                         e.unkC = 0;
                         m->unk1458 = fn_800A4FA0(&e);
                     } else {
-                        fn_800A7F74(lbl_8017AAAC[fn_8009E22C(2)] | 0x80);
+                        fn_800A7F74(lbl_8017AAAC[dbg_var_get(2)] | 0x80);
                     }
                     if (m->unk1457 >= lim && m->side == fn_800AE69C()) {
-                        fn_800CA714(0x8704);
-                        fn_800CA714(0x8705);
+                        snd_play(0x8704);
+                        snd_play(0x8705);
                         m->hint_view = 1;
                     }
                     fn_800C9DB0();
@@ -990,13 +990,13 @@ void fn_800C8664(void)
                     } else {
                         m->mode[0] = 0;
                     }
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                 }
                 break;
             case 12:
                 if ((trig & 0x100) || (trig & 0x200)) {
                     m->mode[0] = 0;
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                 }
                 break;
             }
@@ -1048,13 +1048,13 @@ void fn_800C8448(void)
         off.z = 107.89773f;
         eye = off;
     }
-    fn_800A2310(3, (Vec*) lbl_8017AA14, &center);
+    math_centroid(3, (Vec*) lbl_8017AA14, &center);
     center.y = 10.0f;
-    fn_800A28F4(rotm, &rot_copy);
+    math_mtx_euler(rotm, &rot_copy);
     PSVECSubtract(&eye, &center, &eye);
     PSMTXMultVec(rotm, &eye, &eye);
     PSVECAdd(&eye, &center, &eye);
-    fn_80094100(0, &eye, &center);
+    cam_set_eye_interest(0, &eye, &center);
     fn_800A3A20(1, &eye);
 }
 
@@ -1403,8 +1403,8 @@ void fn_800C770C(int formation, int slot)
     scale = fn_800A571C(f->monster[slot]);
     model = fn_800A5580(f->monster[slot]);
     mslot = fn_800AE52C(0, slot);
-    if (model != fn_8009A29C(mslot)) {
-        fn_8009B414(mslot, model);
+    if (model != model_get_id(mslot)) {
+        model_load(mslot, model);
     }
     if (scale > 0.0f) {
         f32 s = 20.0f / scale;
@@ -1416,9 +1416,9 @@ void fn_800C770C(int formation, int slot)
         v.z = s;
         v.y = s;
         v.x = s;
-        fn_80095A88(mslot, &v);
+        model_set_scale(mslot, &v);
     }
-    fn_80095C74(mslot, (Vec*) &lbl_8017AA14[slot]);
+    model_set_pos(mslot, (Vec*) &lbl_8017AA14[slot]);
 }
 
 void fn_800C76D0(void)
@@ -1715,12 +1715,12 @@ void fn_800C6D3C(void)
             int slot = fn_800AE52C(0, i);
 
             fn_800C6A14(i, lbl_8017AA38[m->sel] == i ? (u32) m->unk1453 / 2 + 0x40 : 0x80);
-            fn_8009590C(slot, 4, NULL);
+            model_set_color_b(slot, 4, NULL);
         }
         col.r = col.r * m->unk1453 / 128;
         col.g = col.g * m->unk1453 / 128;
         col.b = col.b * m->unk1453 / 128;
-        fn_8009590C(fn_800AE52C(0, lbl_8017AA38[m->sel]), 1, &col);
+        model_set_color_b(fn_800AE52C(0, lbl_8017AA38[m->sel]), 1, &col);
     }
 }
 
@@ -1735,7 +1735,7 @@ int fn_800C6A14(int idx, u8 alpha)
     u8* list;
     u32 prio;
 
-    desc = fn_8008FC84(0, 0, 8);
+    desc = asset_get_image(0, 0, 8);
     if (idx < 0 || idx >= 3) {
         return 0;
     }
@@ -1750,9 +1750,9 @@ int fn_800C6A14(int idx, u8 alpha)
     q.unkC = 0xD9D9D9DB;
     q.unk8 = 9;
     q.unk4 = 0;
-    fn_8009FA6C((GfxPrim*) &q, 0);
-    fn_8009F7DC((GfxPrim*) &q, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
-    fn_8009FAD4((GfxPrim*) &q, 1);
+    prim_set_blend_mode((GfxPrim*) &q, 0);
+    prim_set_tex((GfxPrim*) &q, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    prim_set_mtx((GfxPrim*) &q, 1);
     {
         GXColor t = { 0x80, 0x80, 0x80, 0 };
 
@@ -1780,11 +1780,11 @@ int fn_800C6A14(int idx, u8 alpha)
     corners[2].z += 10.0f;
     corners[3].x -= 10.0f;
     corners[3].z += 10.0f;
-    if (fn_800A2598(corners, NULL, (GfxPrim*) &q, &depth) != 0) {
+    if (math_prim_to_view(corners, NULL, (GfxPrim*) &q, &depth) != 0) {
         list = fn_800A0A24();
-        fn_800A0428(1, NULL, 0);
-        fn_800A0BE4((GfxPrim*) &q, NULL, 0);
-        fn_800A0428(-1, NULL, 0);
+        gfx_queue_alpha_update(1, NULL, 0);
+        gfx_submit((GfxPrim*) &q, NULL, 0);
+        gfx_queue_alpha_update(-1, NULL, 0);
         prio = (u32) (4.0f * depth);
         fn_800A0958((GfxPrim*) list, fn_800A1998(), prio);
     }
@@ -1802,13 +1802,13 @@ void fn_800C6714(void)
 
         if (m->mode[0] >= 3 && m->mode[0] < 8) {
             for (i = 0; i < 3; i++) {
-                if (fn_80097080(fn_800AE52C(0, i)) != 0) {
+                if (model_is_loading(fn_800AE52C(0, i)) != 0) {
                     ok = 0;
                     break;
                 }
             }
         }
-        if (m->mode[0] == 11 && fn_80092554() != 0) {
+        if (m->mode[0] == 11 && dvd_any_pending() != 0) {
             ok = 0;
         }
         if (ok != 0) {
@@ -1823,9 +1823,9 @@ void fn_800C6714(void)
     }
     fn_800A0480(1);
     fn_800A0300(1);
-    fn_8009FEF0(3);
-    fn_8009F518(3, 1, 1);
-    fn_8009FEF0(-1);
+    gfx_set_z_mode(3);
+    tex_slot_capture(3, 1, 1);
+    gfx_set_z_mode(-1);
     fn_800A0300(-1);
     fn_800A0480(-1);
     fn_800C3204(0, 2, 0, 0x40404080, 0.0f, 0.0f, -1.0f, -1.0f);
@@ -2403,7 +2403,7 @@ void fn_800C4E98(u8 alpha)
     rec = fn_800A6BF0(m->side, m->cur);
     col_sel = color;
     col_dim = a | 0x20202000;
-    held = fn_80092C84(0, 0, 0x400) != 0;
+    held = game_pad_query(0, 0, 0x400) != 0;
     if (rec != NULL) {
         col_sel = a | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
         col_dim = a | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
@@ -2879,7 +2879,7 @@ void fn_800C3B70(int id, u8 alpha)
         for (i = 1; i < ARMY_MONSTERS; i++, p++) {
             p->def = NULL;
             p->roster = NULL;
-            fn_80090918(&p->stats, 0, sizeof(MonsterStats));
+            game_memset(&p->stats, 0, sizeof(MonsterStats));
             p->id = MONSTER_NONE;
         }
 
@@ -2913,7 +2913,7 @@ void fn_800C3B70(int id, u8 alpha)
 int fn_800C3AC8(int id, int x, int y, u32 color)
 {
     CardMenu* m = &lbl_801BFC00;
-    int held = fn_80092C84(0, 0, 0x400) ? 1 : 0;
+    int held = game_pad_query(0, 0, 0x400) ? 1 : 0;
 
     if (fn_800A7814(m->side, id) == 0 && fn_800A7550(m->side, id) == 0) {
         return 0;
@@ -3067,7 +3067,7 @@ int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h,
     TplDescriptor* desc;
     TplImage* img;
 
-    desc = fn_8008FC84(kind, sub, idx);
+    desc = asset_get_image(kind, sub, idx);
     if (desc == NULL) {
         return 0;
     }
@@ -3102,9 +3102,9 @@ int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h,
 #else
     q.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&q.hdr, 0);
-    fn_8009F7DC(&q.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
-    fn_8009FAD4(&q.hdr, 2);
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_tex(&q.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    prim_set_mtx(&q.hdr, 2);
     q.color.r = color >> 24;
     q.color.g = color >> 16;
     q.color.b = color >> 8;
@@ -3119,7 +3119,7 @@ int fn_800C2F24(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h,
     q.p1.x = x + w;
     q.p1.y = y + h;
     q.p1.z = 633.0f;
-    fn_800A0C3C(&q.hdr);
+    gfx_draw_prim(&q.hdr);
     return 1;
 }
 
@@ -3139,9 +3139,9 @@ int fn_800C2D4C(int x, int y, int w, int h, u32 color)
 #else
     q.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&q.hdr, 0);
+    prim_set_blend_mode(&q.hdr, 0);
     fn_8009F43C(&q.hdr, 3, 0, 0, 0, 0, 0);
-    fn_8009FAD4(&q.hdr, 2);
+    prim_set_mtx(&q.hdr, 2);
     q.color.r = color >> 24;
     q.color.g = color >> 16;
     q.color.b = color >> 8;
@@ -3159,7 +3159,7 @@ int fn_800C2D4C(int x, int y, int w, int h, u32 color)
     q.p1.x = (f32) (x + w);
     q.p1.y = (f32) (y + h);
     q.p1.z = 633.0f;
-    fn_800A0C3C(&q.hdr);
+    gfx_draw_prim(&q.hdr);
     return 1;
 }
 
@@ -3179,8 +3179,8 @@ void fn_800C2BBC(int x, int y, int w, int h, u32 color)
 #else
     p.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&p.hdr, 0);
-    fn_8009FAD4(&p.hdr, 2);
+    prim_set_blend_mode(&p.hdr, 0);
+    prim_set_mtx(&p.hdr, 2);
     p.color.r = color >> 24;
     p.color.g = color >> 16;
     p.color.b = color >> 8;
@@ -3191,7 +3191,7 @@ void fn_800C2BBC(int x, int y, int w, int h, u32 color)
     p.p1.x = (f32) (x + w);
     p.p1.y = (f32) (y + h);
     p.p1.z = 633.0f;
-    fn_800A0C3C(&p.hdr);
+    gfx_draw_prim(&p.hdr);
 }
 
 void fn_800C29E0(int width, int x0, int y0, int x1, int y1, u32 color)
@@ -3212,8 +3212,8 @@ void fn_800C29E0(int width, int x0, int y0, int x1, int y1, u32 color)
 #else
     p.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&p.hdr, 0);
-    fn_8009FAD4(&p.hdr, 2);
+    prim_set_blend_mode(&p.hdr, 0);
+    prim_set_mtx(&p.hdr, 2);
     p.color.r = color >> 24;
     p.color.g = color >> 16;
     p.color.b = color >> 8;
@@ -3224,7 +3224,7 @@ void fn_800C29E0(int width, int x0, int y0, int x1, int y1, u32 color)
     p.p1.x = (f32) x1;
     p.p1.y = (f32) y1;
     p.p1.z = 633.0f;
-    fn_800A0C3C(&p.hdr);
+    gfx_draw_prim(&p.hdr);
     fn_800A00FC(-1, -1);
 }
 
@@ -3360,9 +3360,9 @@ void fn_800C23A4(void)
     for (i = 0; i < RANK_ENTRIES; i++) {
         e = fn_800A4F74(i);
         if (e != NULL && e->marshal_id < MARSHAL_COUNT) {
-            fn_8009005C(ASSET_GENERAL, e->marshal_id, e->marshal_id);
+            asset_load(ASSET_GENERAL, e->marshal_id, e->marshal_id);
             for (j = 0; j < ARMY_MONSTERS; j++) {
-                fn_8009005C(ASSET_PICTURE, e->monster[j].id, fn_800A5580(e->monster[j].id));
+                asset_load(ASSET_PICTURE, e->monster[j].id, fn_800A5580(e->monster[j].id));
             }
         }
     }

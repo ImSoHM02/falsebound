@@ -24,18 +24,18 @@ static void fx_spire_rings_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch*
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x86;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 2; i++) {
-        fn_800A2768(&w->org[i], host->view, &tmpx.pos, &depth);
+        math_world_to_view(&w->org[i], host->view, &tmpx.pos, &depth);
         c = tmpx.pos;
         n = (s32)(2.0f * s->rad[i]);
         for (j = 0; j < 2; j++) {
@@ -58,7 +58,7 @@ static void fx_spire_rings_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch*
                     q.v[2].pos.y += s->z[i][0][k + 1];
                     q.v[3].pos.x += s->x[i][0][k + 2];
                     q.v[3].pos.y += s->z[i][0][k + 2];
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
                 }
             } else {
                 q.v[0].color = *(GXColor*)w->col_cb;
@@ -84,7 +84,7 @@ static void fx_spire_rings_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch*
                     q.v[2].pos.y += s->z[i][1][k + 1];
                     q.v[3].pos.x += s->x[i][1][k];
                     q.v[3].pos.y += s->z[i][1][k];
-                    fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
                 }
             }
         }

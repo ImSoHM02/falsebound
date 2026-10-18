@@ -22,7 +22,7 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
     s32 age;
     f32 s;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;
@@ -57,15 +57,15 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
         qb.hdr.tex_layers = 0;
         qb.hdr.vtx_prog = 0x9999Bull;
         qb.hdr.next = NULL;
-        fn_8009FAD4(&q.hdr, 1);
-        fn_8009FAD4(&qa.hdr, 1);
-        fn_8009FAD4(&qb.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
+        prim_set_mtx(&qa.hdr, 1);
+        prim_set_mtx(&qb.hdr, 1);
         if ((e->flags | 1) != 0) {
             q.hdr.flags |= 0x40000;
             qa.hdr.flags |= 0x40000;
             qb.hdr.flags |= 0x40000;
         }
-        fn_8009FA6C(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
         q.v[1].color = e->color_a;
         q.v[0].color = e->color_a;
         q.v[3].color = e->color_b;
@@ -83,17 +83,17 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
         c[3].x = -s;
         c[3].y = s;
         c[3].z = 0.0f;
-        fn_800930D8(m);
-        fn_800A2894(m, &e->a);
+        cam_get_billboard_mtx(m);
+        math_mtx_translate_apply(m, &e->a);
         PSMTXConcat(view, m, mm);
-        fn_800A2598(c, mm, &qa.hdr, depth);
+        math_prim_to_view(c, mm, &qa.hdr, depth);
         pq[0].x = qa.pos[0].x + 0.5f * (qa.pos[1].x - qa.pos[0].x);
         pq[0].y = qa.pos[2].y + 0.5f * (qa.pos[1].y - qa.pos[2].y);
         pq[0].z = qa.pos[0].z;
-        fn_800930D8(m);
-        fn_800A2894(m, &e->b);
+        cam_get_billboard_mtx(m);
+        math_mtx_translate_apply(m, &e->b);
         PSMTXConcat(view, m, mm);
-        fn_800A2598(c, mm, &qb.hdr, depth);
+        math_prim_to_view(c, mm, &qb.hdr, depth);
         pq[1].x = qb.pos[0].x + 0.5f * (qb.pos[1].x - qb.pos[0].x);
         pq[1].y = qb.pos[2].y + 0.5f * (qb.pos[1].y - qb.pos[2].y);
         pq[1].z = qb.pos[0].z;
@@ -148,9 +148,9 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
                 q.v[2].color.a = q.v[3].color.a = (e->color_b.a >> 3) * age;
             }
             if (e->flags & 0x80) {
-                fn_800A0BE4(&q.hdr, ot, 1);
+                gfx_submit(&q.hdr, ot, 1);
             } else {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

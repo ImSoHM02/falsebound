@@ -50,16 +50,16 @@ static void fx_wave_rings16_draw_z061(FxWaveHost* host, FxWaveWork_z061rd* w, Fx
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         r0 = w->col0.r;
         g0 = w->col0.g;
@@ -70,7 +70,7 @@ static void fx_wave_rings16_draw_z061(FxWaveHost* host, FxWaveWork_z061rd* w, Fx
         pts = s->rec[e].v;
         mt = w->mtx[w->tgt16[e]];
         for (k = 0; k <= 16; k++) {
-            fn_800A2768(&pts[k], mt, &tmpx.pos, &depth[e][k]);
+            math_world_to_view(&pts[k], mt, &tmpx.pos, &depth[e][k]);
             pts[k] = tmpx.pos;
         }
         for (m = 0; m < 4; m++) {
@@ -134,7 +134,7 @@ static void fx_wave_rings16_draw_z061(FxWaveHost* host, FxWaveWork_z061rd* w, Fx
                     q.v[3].pos = cur.v[m * 4 + 3];
                 }
                 prev = cur;
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * dp[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * dp[0]));
             }
         }
     }

@@ -1,6 +1,6 @@
 /*
  * One frame of b125's second part (fn_127_4494): follows the controller's dst point, sorts the whole part at the
- * source point's depth when that is nearer than dst (else at 0) between two fn_800A0848(3, ...) brackets, places and
+ * source point's depth when that is nearer than dst (else at 0) between two gfx_queue_tex_capture(3, ...) brackets, places and
  * draws the sparks and, from stage 5 on, the sphere, rays, shell and model shells, then advances: the sparks' boost
  * falls; a spark that passes the end stays there in stage 1, restarts at the source in stages 0 and 2, and stays
  * from stage 3 on; from stage 5 the shell grows, its fade holds (falls from 0xFFFF), the sphere spreads (and pulls
@@ -30,9 +30,9 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
-    fn_800A2768(&ctl->src, ctl->view, &dead.pos, &d1);
-    fn_800A2768(&ctl->dst, ctl->view, &dead.pos, &d2);
+    prim_set_mtx(&dead.hdr, 1);
+    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &d1);
+    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &d2);
     if (d1 < d2) {
         w->depth = d1;
     } else {
@@ -41,7 +41,7 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     sc.origin.x = w->p24.x;
     sc.origin.y = w->p24.y;
     sc.origin.z = w->p24.z;
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_ch125_sparks_place(ctl, w, &sc);
     if (w->stage >= 5) {
         fx_sphere32_place(ctl, (struct FxSphere32Work*)w, (struct FxSphere32Scratch*)&sc);
@@ -54,7 +54,7 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
         fx_ch125_shell_draw(ctl, w, &sc);
         fx_model8_draw_r2(ctl, (struct FxModel8DrawWork_fxmodel8drawr2*)w, (struct FxModel8Scratch_fxmodel8drawr2*)&sc);
     }
-    fn_800A0848(3, ot, (u32)(4.0f * w->depth));
+    gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->depth));
     if (w->stage >= 0) {
         w->boost -= w->boost_rate;
         if (w->boost < 0) {

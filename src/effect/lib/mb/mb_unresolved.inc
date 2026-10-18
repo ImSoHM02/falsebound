@@ -51,8 +51,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        a0 = fn_800A8684();
-        b0 = fn_800A86A4();
+        a0 = effect_get_arg_c();
+        b0 = effect_get_arg_b();
         fn_800ACEB0(a0, 0, 4);
         fn_800ACEB0(a0, 1, 0x15);
         fn_800ACEB0(a0, 2, 0x3C);
@@ -60,10 +60,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return 0;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
-    a = fn_800A8684();
-    b = fn_800A86A4();
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
+    a = effect_get_arg_c();
+    b = effect_get_arg_b();
     fn_800ACE40(a, 0, &ctl->src);
     fn_800ACE40(b, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);

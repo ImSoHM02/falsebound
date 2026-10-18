@@ -9,8 +9,8 @@ static s32 fx_dual256_init_z261(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     s32 ret;
     u32 i;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
     if (w->tex[0] != NULL && w->tex[1] != NULL) {
         ret = 0;
     } else {

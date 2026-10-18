@@ -96,10 +96,10 @@ s32 _unresolved(void* arg, s32 cmd)
         return 0;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
-    t0 = fn_800A8684();
-    t1 = fn_800A86A4();
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
     fn_800ACE40(t0, 0, &ctl->src);
     fn_800ACE40(t1, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);

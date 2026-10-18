@@ -6,21 +6,21 @@
 #include <sysdolphin/baselib/wobj.h>
 
 /* Functions of units that are not matched yet; move to their headers later. */
-void fn_800A2A90(Vec* dir, Mtx out);
-void fn_800A2ACC(Vec* dir, Vec* out);
-s32 fn_8009D914(void);
-HSD_CObj* fn_80094FF8(s32 model);
-s32 fn_80094F68(s32 model);
-HSD_CObj* fn_80095060(s32 model, s32 anim_set, f32 start, f32 rate);
-void fn_800A27F8(Mtx out, Vec* scale, Vec* rot, Vec* rot2);
-s32 fn_800A36B0(s32 light);
-s32 fn_800A3740(s32 light);
+void math_mtx_look_dir(Vec* dir, Mtx out);
+void math_dir_to_euler(Vec* dir, Vec* out);
+s32 sys_frame_retraces_get(void);
+HSD_CObj* model_get_cobj(s32 model);
+s32 model_stop_cam_anim(s32 model);
+HSD_CObj* model_start_cam_anim(s32 model, s32 anim_set, f32 start, f32 rate);
+void math_build_srt(Mtx out, Vec* scale, Vec* rot, Vec* rot2);
+s32 light_end(s32 light);
+s32 light_begin(s32 light);
 s32 fn_800A3BB0(s32 light, CamLightSave* saved);
 void* fn_800A3E1C(s32 light);
 f32 fn_800A99F4(s32 angle);
-void fn_80090918(void* ptr, u8 value, u32 size);
+void game_memset(void* ptr, u8 value, u32 size);
 
-/* Default descriptors; the camera slots are built from copies of these (fn_800949A8 and the two slot builders). */
+/* Default descriptors; the camera slots are built from copies of these (cam_init and the two slot builders). */
 static const HSD_WObjDesc cam_eye_3d = { NULL, { 150.0f, 15.0f, 0.0f }, NULL };
 static const HSD_WObjDesc cam_interest_3d = { NULL, { 0.0f, 15.0f, 0.0f }, NULL };
 static const HSD_WObjDesc cam_eye_hud = { NULL, { 0.0f, 0.0f, 0.1f }, NULL };
@@ -43,7 +43,7 @@ static const Vec cam_up_c = { 0.0f, 1.0f, 0.0f };
 #define MIND(a, b) ((a) < (b) ? (a) : (b))
 
 /* z for a layer: near (0.1) + 16383.899 * priority / 0xFFFFFFFF, so the farthest layer stays just inside far (16384). */
-f32 fn_80093064(u32 priority)
+f32 cam_hud_depth(u32 priority)
 {
     f64 t = (f64) priority / 4294967295.0;
 
@@ -60,11 +60,11 @@ f32 cam_dead_depth_unit(f32 z)
 }
 
 /*
- * Only the effect modules (REL files, loaded with OSLink) call fn_800930D8, fn_8009312C, fn_800933BC and
- * fn_80093470, so nothing in main.dol references them. They are kept alive by the force_active list in
+ * Only the effect modules (REL files, loaded with OSLink) call cam_get_billboard_mtx, cam_get_eye_angles, cam_get_aspect and
+ * cam_get_focal_length, so nothing in main.dol references them. They are kept alive by the force_active list in
  * config/GYFEA4/config.yml (the original link kept them for the RELs' imports).
  */
-int fn_800930D8(Mtx out)
+int cam_get_billboard_mtx(Mtx out)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
     Vec eye;
@@ -73,11 +73,11 @@ int fn_800930D8(Mtx out)
         return 0;
     }
     HSD_CObjGetEyeVector(cobj, &eye);
-    fn_800A2A90(&eye, out);
+    math_mtx_look_dir(&eye, out);
     return 1;
 }
 
-int fn_8009312C(Vec* out)
+int cam_get_eye_angles(Vec* out)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
     Vec eye;
@@ -86,11 +86,11 @@ int fn_8009312C(Vec* out)
         return 0;
     }
     HSD_CObjGetEyeVector(cobj, &eye);
-    fn_800A2ACC(&eye, out);
+    math_dir_to_euler(&eye, out);
     return 1;
 }
 
-void fn_80093180(Mtx44 out)
+void cam_get_projection_mtx44(Mtx44 out)
 {
     f32* p = (f32*) out;
     f32 proj[7];
@@ -122,34 +122,34 @@ void fn_80093180(Mtx44 out)
     }
 }
 
-MtxPtr fn_80093290(void)
+MtxPtr cam_get_inv_view_mtx_ptr(void)
 {
     return HSD_CObjGetInvViewingMtxPtrDirect(HSD_CObjGetCurrent());
 }
 
-void fn_800932B4(Mtx out)
+void cam_copy_inv_view_mtx(Mtx out)
 {
-    fn_800932E8(HSD_CObjGetCurrent(), out);
+    cam_cobj_copy_inv_view_mtx(HSD_CObjGetCurrent(), out);
 }
 
-void fn_800932E8(HSD_CObj* cobj, Mtx out)
+void cam_cobj_copy_inv_view_mtx(HSD_CObj* cobj, Mtx out)
 {
     PSMTXCopy(HSD_CObjGetInvViewingMtxPtr(cobj), out);
 }
 
-MtxPtr fn_8009331C(void)
+MtxPtr cam_get_view_mtx_ptr(void)
 {
     return HSD_CObjGetViewingMtxPtrDirect(HSD_CObjGetCurrent());
 }
 
-void fn_80093340(Mtx out)
+void cam_copy_view_mtx(Mtx out)
 {
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), out);
 }
 
-int fn_80093374(s32 slot, Mtx out)
+int cam_copy_slot_view_mtx(s32 slot, Mtx out)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
 
     if (cobj == NULL) {
         return 0;
@@ -158,9 +158,9 @@ int fn_80093374(s32 slot, Mtx out)
     return 1;
 }
 
-f32 fn_800933BC(s32 slot)
+f32 cam_get_aspect(s32 slot)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
     f32 aspect = 1.3333334f;
 
     if (cobj == NULL) {
@@ -181,9 +181,9 @@ f32 fn_800933BC(s32 slot)
     return aspect;
 }
 
-f32 fn_80093470(s32 slot)
+f32 cam_get_focal_length(s32 slot)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
     f32 focal = 633.0f;
 
     if (cobj == NULL) {
@@ -203,9 +203,9 @@ f32 fn_80093470(s32 slot)
     return focal;
 }
 
-f32 fn_80093548(s32 slot, Vec* eye_vector)
+f32 cam_get_eye_distance(s32 slot, Vec* eye_vector)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
 
     if (cobj == NULL) {
         return 0.0f;
@@ -216,17 +216,17 @@ f32 fn_80093548(s32 slot, Vec* eye_vector)
     return HSD_CObjGetEyeDistance(cobj);
 }
 
-int fn_800935A8(void)
+int cam_stop_model_cam(void)
 {
     if (g_cur_model_cam < 0) {
         return 0;
     }
-    fn_80094F68(g_cur_model_cam);
+    model_stop_cam_anim(g_cur_model_cam);
     g_cur_model_cam = -1;
     return 1;
 }
 
-int fn_800935F8(void)
+int cam_is_model_cam_playing(void)
 {
     return g_cur_model_cam >= 0;
 }
@@ -240,7 +240,7 @@ static inline void cobj_set_viewing_mtx(HSD_CObj* cobj, Mtx mtx)
     PSMTXCopy(mtx, cobj->view_mtx);
 }
 
-int fn_8009360C(void)
+int cam_update_model_cam(void)
 {
     HSD_CObj* cobj;
     HSD_AObj* aobj;
@@ -259,7 +259,7 @@ int fn_8009360C(void)
     if (g_cur_model_cam < 0) {
         return 0;
     }
-    cobj = fn_80094FF8(g_cur_model_cam);
+    cobj = model_get_cobj(g_cur_model_cam);
     if (cobj != NULL) {
         aobj = cobj->aobj;
         if (aobj == NULL && cobj->eyepos != NULL) {
@@ -269,17 +269,17 @@ int fn_8009360C(void)
             aobj = cobj->interest->aobj;
         }
         if (aobj != NULL) {
-            f32 rate = 0.5f * fn_8009D914();
+            f32 rate = 0.5f * sys_frame_retraces_get();
 
             if (aobj->curr_frame >= aobj->end_frame) {
-                fn_800935A8();
+                cam_stop_model_cam();
                 return 1;
             }
             HSD_ForeachAnim(cobj, COBJ_TYPE, 0xFFFF, HSD_AObjSetRate, 1, rate);
             HSD_CObjAnim(cobj);
         }
-        if (HSD_CObjMtxIsDirty(cobj) && fn_80096254(g_cur_model_cam, (ModelXform*) &xform)) {
-            fn_800A27F8(model_mtx, &xform.scale, &xform.rot, NULL);
+        if (HSD_CObjMtxIsDirty(cobj) && model_get_xform(g_cur_model_cam, (ModelXform*) &xform)) {
+            math_build_srt(model_mtx, &xform.scale, &xform.rot, NULL);
             HSD_CObjGetEyePosition(cobj, &eye);
             HSD_CObjGetInterest(cobj, &interest);
             HSD_CObjGetUpVector(cobj, &up);
@@ -293,23 +293,23 @@ int fn_8009360C(void)
         }
         return HSD_CObjSetCurrent(cobj);
     }
-    fn_800935A8();
+    cam_stop_model_cam();
     return 1;
 }
 
-int fn_8009386C(s32 model, s32 anim_set, f32 start, f32 rate)
+int cam_start_model_cam(s32 model, s32 anim_set, f32 start, f32 rate)
 {
     if (g_cur_model_cam >= 0) {
-        fn_800935A8();
+        cam_stop_model_cam();
     }
-    if (fn_80095060(model, anim_set, start, rate) == NULL) {
+    if (model_start_cam_anim(model, anim_set, start, rate) == NULL) {
         return 0;
     }
     g_cur_model_cam = model;
     return 1;
 }
 
-int fn_800938FC(s32 slot, s32 tag)
+int cam_fx_cancel(s32 slot, s32 tag)
 {
     CamEffect* e = g_cam_effects;
     int found = 0;
@@ -324,7 +324,7 @@ int fn_800938FC(s32 slot, s32 tag)
     return found;
 }
 
-int fn_800939B8(s32 slot, s32 tag)
+int cam_fx_update(s32 slot, s32 tag)
 {
     CamEffect* e = g_cam_effects;
     int active = 0;
@@ -333,7 +333,7 @@ int fn_800939B8(s32 slot, s32 tag)
     for (i = 0; i < CAM_EFFECT_COUNT; i++, e++) {
         if (e->active && !e->paused && (slot < 0 || e->slot == slot) && (tag < 0 || e->tag == tag)) {
             if (e->elapsed < e->duration) {
-                s32 next = e->elapsed + fn_8009D914();
+                s32 next = e->elapsed + sys_frame_retraces_get();
                 s32 value = e->duration;
                 f32 t;
 
@@ -353,9 +353,9 @@ int fn_800939B8(s32 slot, s32 tag)
                     v.y = s->y + t * (en->y - s->y);
                     v.z = s->z + t * (en->z - s->z);
                     if (e->mode == CAM_FX_EYE) {
-                        fn_8009436C(0, &v);
+                        cam_set_eye(0, &v);
                     } else {
-                        fn_8009421C(0, &v);
+                        cam_set_interest(0, &v);
                     }
                     break;
                 }
@@ -369,9 +369,9 @@ int fn_800939B8(s32 slot, s32 tag)
                     v.y = s->y + t * (en->y - s->y);
                     v.z = s->z + t * (en->z - s->z);
                     if (e->mode == CAM_FX_EYE_REL) {
-                        fn_800942F0(0, &v);
+                        cam_set_eye_rel(0, &v);
                     } else {
-                        fn_800941A0(0, &v);
+                        cam_set_interest_rel(0, &v);
                     }
                     break;
                 }
@@ -387,7 +387,7 @@ int fn_800939B8(s32 slot, s32 tag)
 
 /*
  * Not referenced by the retail binary (the linker dropped it); stands in for the original code that
- * created these float literals between fn_800939B8 and fn_800947E4.
+ * created these float literals between cam_fx_update and cam_init_3d_slot.
  */
 f32 cam_dead_consts(f32 a)
 {
@@ -401,7 +401,7 @@ f32 cam_dead_consts(f32 a)
     return r * 0.017453292f;
 }
 
-CamEffect* fn_80093BE4(void)
+CamEffect* cam_fx_find_free(void)
 {
     CamEffect* e = g_cam_effects;
     int i;
@@ -414,9 +414,9 @@ CamEffect* fn_80093BE4(void)
     return NULL;
 }
 
-int fn_80093C50(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
+int cam_fx_start(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
 {
-    CamEffect* e = fn_80093BE4();
+    CamEffect* e = cam_fx_find_free();
 
     if (slot < 0 || slot >= CAM_SLOT_COUNT) {
         return 0;
@@ -426,11 +426,11 @@ int fn_80093C50(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
     }
     switch (mode) {
     case CAM_FX_EYE:
-        fn_800943E8(0, &e->start);
+        cam_get_eye(0, &e->start);
         e->end = *target;
         break;
     case CAM_FX_INTEREST:
-        fn_80094298(0, &e->start);
+        cam_get_interest(0, &e->start);
         e->end = *target;
         break;
     case CAM_FX_EYE_REL:
@@ -438,8 +438,8 @@ int fn_80093C50(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
         Vec eye;
         Vec interest;
 
-        fn_800943E8(0, &eye);
-        fn_80094298(0, &interest);
+        cam_get_eye(0, &eye);
+        cam_get_interest(0, &interest);
         PSVECSubtract(&interest, &eye, &e->start);
         e->end = *target;
         break;
@@ -457,7 +457,7 @@ int fn_80093C50(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
     return 1;
 }
 
-void fn_80093DD4(void)
+void cam_fx_clear_all(void)
 {
     CamEffect* e = g_cam_effects;
     int i;
@@ -467,7 +467,7 @@ void fn_80093DD4(void)
     }
 }
 
-int fn_80093E40(void)
+int cam_pop(void)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
     CamSave* save;
@@ -486,19 +486,19 @@ int fn_80093E40(void)
     HSD_CObjSetInterest(cobj, &save->interest);
     HSD_CObjSetScissor(cobj, &save->scissor);
     HSD_CObjSetViewportf(cobj, &save->viewport);
-    fn_800A36B0(-1);
+    light_end(-1);
     for (i = 0; i < CAM_LIGHT_COUNT; i++) {
         fn_800A3BB0(i, &save->lights[i]);
     }
-    fn_800A3740(-1);
+    light_begin(-1);
     ok = 0;
-    if (HSD_CObjSetCurrent(cobj) && fn_800A3740(-1)) {
+    if (HSD_CObjSetCurrent(cobj) && light_begin(-1)) {
         ok = 1;
     }
     return ok;
 }
 
-int fn_80093F48(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport)
+int cam_push(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
     CamSave* save;
@@ -538,16 +538,16 @@ int fn_80093F48(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport
         HSD_CObjSetViewport(cobj, viewport);
     }
     ok = 0;
-    if (HSD_CObjSetCurrent(cobj) && fn_800A3740(-1)) {
+    if (HSD_CObjSetCurrent(cobj) && light_begin(-1)) {
         ok = 1;
     }
     return ok;
 }
 
-int fn_80094100(s32 slot, Vec* eye, Vec* interest)
+int cam_set_eye_interest(s32 slot, Vec* eye, Vec* interest)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
-    CamSlot* cam = fn_80094544(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
+    CamSlot* cam = cam_get_slot(slot);
 
     if (cobj == NULL || cam == NULL) {
         return 0;
@@ -563,9 +563,9 @@ int fn_80094100(s32 slot, Vec* eye, Vec* interest)
     return 1;
 }
 
-int fn_800941A0(s32 slot, Vec* offset)
+int cam_set_interest_rel(s32 slot, Vec* offset)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
     Vec eye;
     Vec interest;
 
@@ -581,10 +581,10 @@ int fn_800941A0(s32 slot, Vec* offset)
     return 1;
 }
 
-int fn_8009421C(s32 slot, Vec* interest)
+int cam_set_interest(s32 slot, Vec* interest)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
-    CamSlot* cam = fn_80094544(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
+    CamSlot* cam = cam_get_slot(slot);
 
     if (cobj == NULL || cam == NULL) {
         return 0;
@@ -596,9 +596,9 @@ int fn_8009421C(s32 slot, Vec* interest)
     return 1;
 }
 
-int fn_80094298(s32 slot, Vec* out)
+int cam_get_interest(s32 slot, Vec* out)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
 
     if (cobj == NULL) {
         return 0;
@@ -610,9 +610,9 @@ int fn_80094298(s32 slot, Vec* out)
     return 1;
 }
 
-int fn_800942F0(s32 slot, Vec* offset)
+int cam_set_eye_rel(s32 slot, Vec* offset)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
     Vec eye;
     Vec interest;
 
@@ -628,10 +628,10 @@ int fn_800942F0(s32 slot, Vec* offset)
     return 1;
 }
 
-int fn_8009436C(s32 slot, Vec* eye)
+int cam_set_eye(s32 slot, Vec* eye)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
-    CamSlot* cam = fn_80094544(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
+    CamSlot* cam = cam_get_slot(slot);
 
     if (cobj == NULL || cam == NULL) {
         return 0;
@@ -643,9 +643,9 @@ int fn_8009436C(s32 slot, Vec* eye)
     return 1;
 }
 
-int fn_800943E8(s32 slot, Vec* out)
+int cam_get_eye(s32 slot, Vec* out)
 {
-    HSD_CObj* cobj = fn_800944B4(slot);
+    HSD_CObj* cobj = cam_get_cobj(slot);
 
     if (cobj == NULL) {
         return 0;
@@ -657,12 +657,12 @@ int fn_800943E8(s32 slot, Vec* out)
     return 1;
 }
 
-void fn_80094440(void)
+void cam_end_current(void)
 {
     HSD_CObjEndCurrent();
 }
 
-int fn_80094460(s32 slot)
+int cam_select(s32 slot)
 {
     CamSlot* cam;
 
@@ -674,7 +674,7 @@ int fn_80094460(s32 slot)
     return HSD_CObjSetCurrent(cam->cobj);
 }
 
-HSD_CObj* fn_800944B4(s32 slot)
+HSD_CObj* cam_get_cobj(s32 slot)
 {
     CamSlot* cam;
 
@@ -683,7 +683,7 @@ HSD_CObj* fn_800944B4(s32 slot)
             return HSD_CObjGetCurrent();
         }
         if (g_cur_model_cam >= 0) {
-            return fn_80094FF8(g_cur_model_cam);
+            return model_get_cobj(g_cur_model_cam);
         }
         slot = g_cur_cam_slot;
     }
@@ -694,7 +694,7 @@ HSD_CObj* fn_800944B4(s32 slot)
     return cam->cobj;
 }
 
-CamSlot* fn_80094544(s32 slot)
+CamSlot* cam_get_slot(s32 slot)
 {
     if (slot < 0) {
         slot = g_cur_cam_slot;
@@ -705,7 +705,7 @@ CamSlot* fn_80094544(s32 slot)
     return &g_cam_slots[slot];
 }
 
-int fn_80094584(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
+int cam_init_hud_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
 {
     CamSlot* cam = &g_cam_slots[CAM_SLOT_HUD];
 
@@ -713,7 +713,7 @@ int fn_80094584(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
         return 0;
     }
     if (cam->cobj != NULL) {
-        fn_80094718(cam->cobj);
+        game_obj_unref(cam->cobj);
     }
     cam->eye_wobj_desc = *eye;
     cam->interest_wobj_desc = *interest;
@@ -728,16 +728,16 @@ int fn_80094584(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
     return 1;
 }
 
-void fn_80094718(void* obj)
+void game_obj_unref(void* obj)
 {
     if (obj != NULL) {
-        if (fn_800947A8(obj)) {
-            fn_80094758(obj);
+        if (game_obj_ref_dec(obj)) {
+            game_obj_destroy(obj);
         }
     }
 }
 
-void fn_80094758(void* obj)
+void game_obj_destroy(void* obj)
 {
     if (obj != NULL) {
         HSD_CLASS_METHOD(obj)->release((HSD_Class*) obj);
@@ -745,7 +745,7 @@ void fn_80094758(void* obj)
     }
 }
 
-int fn_800947A8(void* obj)
+int game_obj_ref_dec(void* obj)
 {
     bool ret;
 
@@ -755,7 +755,7 @@ int fn_800947A8(void* obj)
     return HSD_OBJ(obj)->ref_count-- == 0;
 }
 
-int fn_800947E4(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
+int cam_init_3d_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
 {
     CamSlot* cam = &g_cam_slots[CAM_SLOT_3D];
 
@@ -763,7 +763,7 @@ int fn_800947E4(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
         return 0;
     }
     if (cam->cobj != NULL) {
-        fn_80094718(cam->cobj);
+        game_obj_unref(cam->cobj);
     }
     cam->eye_wobj_desc = *eye;
     cam->interest_wobj_desc = *interest;
@@ -783,20 +783,20 @@ int fn_800947E4(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
     return 1;
 }
 
-int fn_800949A8(void)
+int cam_init(void)
 {
-    fn_80090918(g_cam_slots, 0, sizeof(g_cam_slots));
+    game_memset(g_cam_slots, 0, sizeof(g_cam_slots));
     {
         HSD_WObjDesc eye = cam_eye_3d;
         HSD_WObjDesc interest = cam_interest_3d;
 
-        fn_800947E4(&eye, &interest);
+        cam_init_3d_slot(&eye, &interest);
     }
     {
         HSD_WObjDesc eye = cam_eye_hud;
         HSD_WObjDesc interest = cam_interest_hud;
 
-        fn_80094584(&eye, &interest);
+        cam_init_hud_slot(&eye, &interest);
     }
     g_cam_stack_depth = 0;
     g_cur_model_cam = -1;

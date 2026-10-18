@@ -9,7 +9,7 @@ static s32 fx_b7_part_init(FxWaveCtl* ctl, s32 unused, FxB7PartInitWork* w)
     u32 i;
     s32 ret;
 
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0);
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;

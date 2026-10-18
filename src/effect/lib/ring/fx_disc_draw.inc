@@ -38,17 +38,17 @@ static void fx_disc_draw(FxOrbView* view3d, FxDiscDrawWork* w, FxDiscDrawScratch
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
-    fn_8009FAD4(&p2.hdr, 1);
+    prim_set_mtx(&p2.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_800A2768(&w->pos, view3d->view, &vpx.pos, &depth);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    math_world_to_view(&w->pos, view3d->view, &vpx.pos, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             q.v[0].color.r = w->ca[0];
@@ -78,7 +78,7 @@ static void fx_disc_draw(FxOrbView* view3d, FxDiscDrawWork* w, FxDiscDrawScratch
                 q.v[2].pos.y = q.v[2].pos.y + s->ty[0][m + 1];
                 q.v[3].pos.x = q.v[3].pos.x + s->tx[0][m + 2];
                 q.v[3].pos.y = q.v[3].pos.y + s->ty[0][m + 2];
-                fn_800A0BE4(&q.hdr, ot, 0);
+                gfx_submit(&q.hdr, ot, 0);
             }
         } else {
             q.v[0].color.r = w->cb[0];
@@ -110,7 +110,7 @@ static void fx_disc_draw(FxOrbView* view3d, FxDiscDrawWork* w, FxDiscDrawScratch
                 q.v[2].pos.y = q.v[2].pos.y + s->ty[1][m + 1];
                 q.v[3].pos.x = q.v[3].pos.x + s->tx[1][m];
                 q.v[3].pos.y = q.v[3].pos.y + s->ty[1][m];
-                fn_800A0BE4(&q.hdr, ot, 0);
+                gfx_submit(&q.hdr, ot, 0);
             }
         }
     }

@@ -22,28 +22,28 @@ static void fx_spire_sprites_draw(void* unused, FxSpire* w, FxSpireScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x807;
     q.hdr.count_m1 = 1;
     q.hdr.tag = 0x48;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[0], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[0], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
     q.v[1].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 0);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 128; i++) {
         if (s->alpha128[i] != 0) {
             q.color.r = w->col_a[0];
             q.color.g = w->col_a[1];
             q.color.b = w->col_a[2];
             q.color.a = s->alpha128[i];
-            fn_800A2768(&s->pts128[i], w->mtx1, &tmpx.pos, &depth);
+            math_world_to_view(&s->pts128[i], w->mtx1, &tmpx.pos, &depth);
             c = tmpx.pos;
             sx = s->size1[i];
             sy = s->size2[i];
@@ -53,7 +53,7 @@ static void fx_spire_sprites_draw(void* unused, FxSpire* w, FxSpireScratch* s)
             q.v[0].pos.y += sy;
             q.v[1].pos.x += sx;
             q.v[1].pos.y -= sy;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
 }

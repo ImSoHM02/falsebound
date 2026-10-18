@@ -58,10 +58,10 @@ s32 _unresolved(void* arg, s32 cmd)
         return ret;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
-    fn_800A8684();
-    fn_800A86A4();
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
+    effect_get_arg_c();
+    effect_get_arg_b();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         for (i = 0; i < ctl->nb; i++) {
@@ -87,7 +87,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_8009E1C4(1);
+    dbg_overlay_set(1);
     if (ctl->frame >= 0 && w->stage < 0x10000) {
         fx_z298_step((FxWaveCtl*)ctl, cmd, w);
     }

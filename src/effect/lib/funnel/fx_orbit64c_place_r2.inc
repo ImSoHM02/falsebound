@@ -53,7 +53,7 @@ static void fx_orbit64c_place_r2(void* unused, FxOrbit64cWork_fxorbit64cplacer2*
     Vec pt;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 100; i++) {
         n = w->laps[i];
         q = w->prog[i];

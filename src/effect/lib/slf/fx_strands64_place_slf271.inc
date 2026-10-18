@@ -27,7 +27,7 @@ static void fx_strands64_place_slf271(FxOrb64Ctl* ctl, FxSlf271StrandsWork* w, F
     f32* mag;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 64; i++) {
         q = w->prog_i[i];
         n = w->laps_i[i];

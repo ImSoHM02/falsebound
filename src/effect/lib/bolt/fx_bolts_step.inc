@@ -36,7 +36,7 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
     s32 tick;
     f32 t;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             b++;
@@ -127,15 +127,15 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
         qc.hdr.tex_layers = 0;
         qc.hdr.vtx_prog = 0x9999Bull;
         qc.hdr.next = NULL;
-        fn_8009FAD4(&qa.hdr, 1);
-        fn_8009FAD4(&qb.hdr, 1);
-        fn_8009FAD4(&qc.hdr, 1);
+        prim_set_mtx(&qa.hdr, 1);
+        prim_set_mtx(&qb.hdr, 1);
+        prim_set_mtx(&qc.hdr, 1);
         if (b->flags | 1) {
             qa.hdr.flags |= 0x40000;
             qb.hdr.flags |= 0x40000;
             qc.hdr.flags |= 0x40000;
         }
-        fn_8009FA6C(&qa.hdr, 1);
+        prim_set_blend_mode(&qa.hdr, 1);
         sp.out[nout - 1].x = sp.x[sp.n - 1];
         sp.out[nout - 1].y = sp.y[sp.n - 1];
         sp.out[nout - 1].z = sp.z[sp.n - 1];
@@ -151,20 +151,20 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
         c[3].x = 0.0f;
         c[3].y = b->width;
         c[3].z = 0.0f;
-        fn_800930D8(m);
-        fn_800A2894(m, &sp.out[0]);
+        cam_get_billboard_mtx(m);
+        math_mtx_translate_apply(m, &sp.out[0]);
         PSMTXConcat(view, m, mm);
-        fn_800A2598(c, mm, &qc.hdr, &depth);
+        math_prim_to_view(c, mm, &qc.hdr, &depth);
         mid.x = qc.pos[0].x + 0.5f * (qc.pos[2].x - qc.pos[0].x);
         mid.y = qc.pos[1].y + 0.5f * (qc.pos[3].y - qc.pos[1].y);
         mid.z = qc.pos[0].z;
         for (k = 1; k < nout; k++) {
             qb = qc;
             prev = mid;
-            fn_800930D8(m);
-            fn_800A2894(m, &sp.out[k]);
+            cam_get_billboard_mtx(m);
+            math_mtx_translate_apply(m, &sp.out[k]);
             PSMTXConcat(view, m, mm);
-            fn_800A2598(c, mm, &qc.hdr, &depth);
+            math_prim_to_view(c, mm, &qc.hdr, &depth);
             mid.x = qc.pos[0].x + 0.5f * (qc.pos[2].x - qc.pos[0].x);
             mid.y = qc.pos[1].y + 0.5f * (qc.pos[3].y - qc.pos[1].y);
             mid.z = qc.pos[0].z;
@@ -197,7 +197,7 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
                 if ((b->flags & 4) && k == 1) {
                     qa.v[0].color.a = 0;
                 }
-                fn_800A0BE4(&qa.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&qa.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

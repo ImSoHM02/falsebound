@@ -26,7 +26,7 @@ static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
     f32 y1;
     u8 a;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     hh = 240.0f;
     ny = -hh;
     for (i = 0; i < count; i++) {
@@ -53,9 +53,9 @@ static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
         q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.q.hdr.next = NULL;
         q.q.hdr.flags |= 0x40000;
-        fn_8009FAD4(&q.q.hdr, 2);
-        fn_8009FA6C(&q.q.hdr, b->blend);
-        fn_8009F7DC(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
+        prim_set_mtx(&q.q.hdr, 2);
+        prim_set_blend_mode(&q.q.hdr, b->blend);
+        prim_set_tex(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
         q.q.v[3].color = b->color;
         q.q.v[2].color = b->color;
         q.q.v[1].color = b->color;
@@ -71,8 +71,8 @@ static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
         q.q.v[1].uv = uv1;
         q.q.v[2].uv = uv2;
         q.q.v[3].uv = uv3;
-        hw = hh * fn_800933BC(-1);
-        z = fn_80093470(-1);
+        hw = hh * cam_get_aspect(-1);
+        z = cam_get_focal_length(-1);
         gr = b->grow;
         x1 = hw + gr;
         x0 = -hw - gr;
@@ -90,7 +90,7 @@ static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
         q.q.v[2].pos.y = y1;
         q.q.v[1].pos.z = z;
         q.q.v[0].pos.z = z;
-        fn_800A0BE4(&q.q.hdr, ot, 1);
+        gfx_submit(&q.q.hdr, ot, 1);
     }
     return 1;
 }

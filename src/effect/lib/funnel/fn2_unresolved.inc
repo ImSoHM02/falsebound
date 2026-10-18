@@ -50,10 +50,10 @@ s32 _unresolved(FxFn2MainWork* w, s32 cmd)
         return ret;
     }
     w->ctl.running = 0;
-    fn_80093340(w->ctl.view);
-    fn_800930D8(w->ctl.base);
-    a = fn_800A8684();
-    b = fn_800A86A4();
+    cam_copy_view_mtx(w->ctl.view);
+    cam_get_billboard_mtx(w->ctl.base);
+    a = effect_get_arg_c();
+    b = effect_get_arg_b();
     fn_800ACE40(a, 0, &w->ctl.src);
     fn_800ACE40(b, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);

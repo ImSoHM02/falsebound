@@ -54,8 +54,8 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fn_800943E8(0, &w->cam[0]);
-        fn_80094298(0, &w->cam[1]);
+        cam_get_eye(0, &w->cam[0]);
+        cam_get_interest(0, &w->cam[1]);
         ret = fx_vk_init((FxWaveCtl*)ctl, cmd, w);
         if (ret == 0) {
             ret = fx_collect_targets_2_z094(ctl, cmd);
@@ -63,10 +63,10 @@ s32 _unresolved(void* arg, s32 cmd)
         return ret;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
-    fn_800A8684();
-    fn_800A86A4();
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
+    effect_get_arg_c();
+    effect_get_arg_b();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         for (i = 0; i < ctl->nb; i++) {
@@ -126,11 +126,11 @@ s32 _unresolved(void* arg, s32 cmd)
             w->cam[3].x = w->cam[3].x + zero;
             w->cam[2].z = w->cam[2].z + zero;
             w->cam[3].z = w->cam[3].z + zero;
-            fn_8009436C(0, &w->cam[2]);
-            fn_8009421C(0, &w->cam[3]);
+            cam_set_eye(0, &w->cam[2]);
+            cam_set_interest(0, &w->cam[3]);
         } else {
-            fn_8009436C(0, &w->cam[0]);
-            fn_8009421C(0, &w->cam[1]);
+            cam_set_eye(0, &w->cam[0]);
+            cam_set_interest(0, &w->cam[1]);
         }
     }
     ctl->frame++;

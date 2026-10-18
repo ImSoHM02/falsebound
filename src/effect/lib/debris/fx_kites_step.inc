@@ -24,7 +24,7 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
     s32 tick;
     s32 age;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             k++;
@@ -71,8 +71,8 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        fn_800930D8(cam);
-        fn_800A2894(cam, &k->pos);
+        cam_get_billboard_mtx(cam);
+        math_mtx_translate_apply(cam, &k->pos);
         PSMTXConcat(view, cam, mm);
         qc.hdr.flags = 6;
         qc.hdr.tag = 0x48;
@@ -80,17 +80,17 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
         qc.hdr.tex_layers = 0;
         qc.hdr.vtx_prog = 0x9999Bull;
         qc.hdr.next = NULL;
-        fn_8009FAD4(&qc.hdr, 1);
+        prim_set_mtx(&qc.hdr, 1);
         qc.hdr.flags |= 0x40000;
-        if (fn_800A2598(c, mm, &qc.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mm, &qc.hdr, depth) != 0) {
             qa.hdr.flags = 0x83;
             qa.hdr.tag = 0x48;
             qa.hdr.count_m1 = 2;
             qa.hdr.tex_layers = 0;
             qa.hdr.vtx_prog = 0x9B9B9Bull;
             qa.hdr.next = NULL;
-            fn_8009FA6C(&qa.hdr, 1);
-            fn_8009FAD4(&qa.hdr, 1);
+            prim_set_blend_mode(&qa.hdr, 1);
+            prim_set_mtx(&qa.hdr, 1);
             qa.hdr.flags |= 0x40000;
             qa.v[0].color = k->color_a;
             qa.v[1].color = qa.v[2].color = k->color_b;
@@ -123,9 +123,9 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
                     break;
                 }
                 if (k->flags & 0x80) {
-                    fn_800A0BE4(&qa.hdr, ot, 1);
+                    gfx_submit(&qa.hdr, ot, 1);
                 } else {
-                    fn_800A0BE4(&qa.hdr, ot, (u32)(4.0f * depth[0]));
+                    gfx_submit(&qa.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
         }

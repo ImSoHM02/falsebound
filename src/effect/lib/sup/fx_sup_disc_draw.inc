@@ -25,9 +25,9 @@ static void fx_sup_disc_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, w->blend);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, w->blend);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (j = 0; j < 4; j++) {
         r0 = FX_DIV(w->dc0[0] * s->da[0], w->dc0[3]);
         g0 = FX_DIV(w->dc0[1] * s->da[0], w->dc0[3]);
@@ -109,8 +109,8 @@ static void fx_sup_disc_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             pts[1] = s->disc[j][k + 1];
             pts[2] = s->disc[j + 1][k + 1];
             pts[3] = s->disc[j + 1][k];
-            fn_800A2598(pts, ctl->full, &q.hdr, &depth);
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            math_prim_to_view(pts, ctl->full, &q.hdr, &depth);
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
 }

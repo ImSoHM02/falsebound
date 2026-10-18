@@ -8,8 +8,8 @@
 #endif
 
 /* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
-const GameBlend lbl_800EC928[5] = { { 1, 4, 5, 0 }, { 1, 4, 1, 0 }, { 3, 1, 1, 0 }, { 1, 3, 0, 0 }, { 0, 0, 0, 0 } };
-const GameTevIn lbl_800EC934[5] = {
+const GameBlend s_blend_modes[5] = { { 1, 4, 5, 0 }, { 1, 4, 1, 0 }, { 3, 1, 1, 0 }, { 1, 3, 0, 0 }, { 0, 0, 0, 0 } };
+const GameTevIn s_tev_stage_inputs[5] = {
     { 0, 15, 8, 10, 15, 0, 7, 4, 5, 7 },
     { 0, 10, 8, 9, 15, 0, 7, 7, 7, 5 },
     { 0, 10, 12, 8, 15, 0, 7, 4, 5, 7 },
@@ -18,9 +18,9 @@ const GameTevIn lbl_800EC934[5] = {
 };
 
 const u8 lbl_800EC948[5] = { 0x08, 0x10, 0x18, 0x20, 0x28 };
-const u32 lbl_800EC950[7] = { 0xB8, 0xA8, 0xB0, 0x90, 0x98, 0xA0, 0x80 };
-const u32 lbl_800EC96C[8] = { 0, 3, 6, 9, 12, 15, 18, 21 };
-const u32 lbl_800EC98C[8] = { 30, 33, 36, 39, 42, 45, 48, 51 };
+const u32 s_gx_prim_types[7] = { 0xB8, 0xA8, 0xB0, 0x90, 0x98, 0xA0, 0x80 };
+const u32 s_gx_pos_mtx_ids[8] = { 0, 3, 6, 9, 12, 15, 18, 21 };
+const u32 s_gx_tex_mtx_ids[8] = { 30, 33, 36, 39, 42, 45, 48, 51 };
 const GXColor lbl_800EC9AC = { 0, 0, 0, 0 };
 const GXColor lbl_800EC9B0 = { 0, 0, 0, 0 };
 const GXColor lbl_800EC9B4 = { 0x80, 0x80, 0x80, 0x40 };
@@ -32,22 +32,22 @@ const GfxUV lbl_800EC9D4 = { 1.0f, 1.0f };
 const GXColor lbl_800EC9DC = { 0, 0, 0, 0 };
 
 /* Functions of units that are not matched yet. */
-f32 fn_80093064(u32 layer);
-void fn_8008FC38(void);
-s32 fn_8008F8D4(GameTexBuf* tex, s32 map, GfxNib* nib);
-void fn_800A0C3C(GfxPrim* prim);
+f32 cam_hud_depth(u32 layer);
+void asset_reset_tex_maps(void);
+s32 asset_bind_texture(GameTexBuf* tex, s32 map, GfxNib* nib);
+void gfx_draw_prim(GfxPrim* prim);
 
 /* Functions of this unit used before their definition. */
-void fn_8009FF10(s32 mode);
-void fn_800A0020(s32 dither);
-void fn_800A011C(s32 width, s32 offs);
-void fn_800A0320(s32 alpha);
-void fn_800A04A0(s32 color);
+void gxcache_z_mode(s32 mode);
+void gxcache_dither(s32 dither);
+void gxcache_line_width(s32 width, s32 offs);
+void gxcache_alpha_update(s32 alpha);
+void gxcache_color_update(s32 color);
 void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
-u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
-u8* fn_800A0B60(u8* dst, u8* src, u32 halfwords);
+u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
+u8* mem_copy_halfwords(u8* dst, u8* src, u32 halfwords);
 void fn_800A1A78(void);
-void fn_800A1A9C(void);
+void gfx_set_2d_state(void);
 f32 (*fn_800A1C78(s32 i))[4];
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);
 f32 (*fn_800A1DC4(s32 i))[4];
@@ -56,76 +56,76 @@ static void gfx_tex_missing(int layer); /* PC: 32-bit handle, see port/docs/prim
 #endif
 
 /* Shadow copies of GX state. */
-u8 lbl_801BBD38;
-u8 lbl_801BBD39;
-u8 lbl_801BBD3A;
-u8 lbl_801BBD3B;
-u8 lbl_801BBD3C;
-u8 lbl_801BBD3D;
-u8 lbl_801BBD3E;
-u8 lbl_801BBD3F;
-u8 lbl_801BBD40;
-u8 lbl_801BBD41;
-u8 lbl_801BBD42;
-u8 lbl_801BBD43;
-GameBlend lbl_801BBD44;
-u8 lbl_801BBD48[4];
-u8 lbl_801BBD4C[4];
-GameSwap lbl_801BBD50[4];
-u8 lbl_801BBD58[4];
-u8 lbl_801BBD5C[4];
-GameTevIn lbl_801BBD60[4];
-GXColor lbl_801BBD70;
-GfxState lbl_801BBD74;
+u8 g_gxcache_vtx_color;
+u8 g_gxcache_current_mtx;
+u8 g_gxcache_tex_count;
+u8 g_gxcache_color_update;
+u8 g_gxcache_alpha_update;
+u8 g_gxcache_dither;
+u8 g_gxcache_dst_alpha_enable;
+u8 g_gxcache_dst_alpha;
+u8 g_gxcache_z_mode;
+u8 g_gxcache_alpha_compare;
+u8 g_gxcache_line_width;
+u8 g_gxcache_point_size;
+GameBlend g_gxcache_blend;
+u8 g_gxcache_swap_tex[4];
+u8 g_gxcache_swap_ras[4];
+GameSwap g_gxcache_swap_table[4];
+u8 g_gxcache_tex_map[4];
+u8 g_gxcache_tex_coord[4];
+GameTevIn g_gxcache_tev_in[4];
+GXColor g_gxcache_mat_color;
+GfxState g_gfx_state;
 
 /* Initialised data. */
 u8 lbl_8018C338 = 5;
 u8 lbl_8018C339 = 5;
 
 /* Bss of the unit. */
-GameTexBuf* lbl_801BC07C[4];
-GfxOT lbl_801BC08C;
+GameTexBuf* g_efb_tex_slots[4];
+GfxOT g_gfx_ot;
 
 /*
  * The original unit has an earlier function that the linker stripped: it
  * references the state caches in address order, which is what lays out .bss
  * (objects are placed in order of first use). Kept here so the layout matches.
- * Extend it with every further cache object of the unit (lbl_801BBD58 ..
- * lbl_801BBD74) before lbl_801BC07C is first used.
+ * Extend it with every further cache object of the unit (g_gxcache_tex_map ..
+ * g_gfx_state) before g_efb_tex_slots is first used.
  */
 void gxstate_bss_order(void)
 {
-    lbl_801BBD38 = 0;
-    lbl_801BBD39 = 0;
-    lbl_801BBD3A = 0;
-    lbl_801BBD3B = 0;
-    lbl_801BBD3C = 0;
-    lbl_801BBD3D = 0;
-    lbl_801BBD3E = 0;
-    lbl_801BBD3F = 0;
-    lbl_801BBD40 = 0;
-    lbl_801BBD41 = 0;
-    lbl_801BBD42 = 0;
-    lbl_801BBD43 = 0;
-    lbl_801BBD44.type = 0;
-    lbl_801BBD48[0] = 0;
-    lbl_801BBD4C[0] = 0;
-    lbl_801BBD50[0].r = 0;
-    lbl_801BBD58[0] = 0;
-    lbl_801BBD5C[0] = 0;
-    lbl_801BBD60[0].c_op = 0;
-    lbl_801BBD70.r = 0;
-    lbl_801BBD74.pos_mode = 0;
+    g_gxcache_vtx_color = 0;
+    g_gxcache_current_mtx = 0;
+    g_gxcache_tex_count = 0;
+    g_gxcache_color_update = 0;
+    g_gxcache_alpha_update = 0;
+    g_gxcache_dither = 0;
+    g_gxcache_dst_alpha_enable = 0;
+    g_gxcache_dst_alpha = 0;
+    g_gxcache_z_mode = 0;
+    g_gxcache_alpha_compare = 0;
+    g_gxcache_line_width = 0;
+    g_gxcache_point_size = 0;
+    g_gxcache_blend.type = 0;
+    g_gxcache_swap_tex[0] = 0;
+    g_gxcache_swap_ras[0] = 0;
+    g_gxcache_swap_table[0].r = 0;
+    g_gxcache_tex_map[0] = 0;
+    g_gxcache_tex_coord[0] = 0;
+    g_gxcache_tev_in[0].c_op = 0;
+    g_gxcache_mat_color.r = 0;
+    g_gfx_state.pos_mode = 0;
 }
 
-GameTevIn fn_8009F10C(s32 mode, s32 a, s32 b)
+GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b)
 {
     GameTevIn t;
 
     if (mode < 0 || mode >= 5) {
         mode = 4;
     }
-    t = lbl_800EC934[mode];
+    t = s_tev_stage_inputs[mode];
     if (a != 0) {
         if (t.c_a == 10) {
             t.c_a = 0;
@@ -157,15 +157,15 @@ GameTevIn fn_8009F10C(s32 mode, s32 a, s32 b)
     return t;
 }
 
-GameBlend fn_8009F234(s32 mode)
+GameBlend game_blend_get(s32 mode)
 {
     if (mode < 0 || mode >= 5) {
         mode = 4;
     }
-    return lbl_800EC928[mode];
+    return s_blend_modes[mode];
 }
 
-void fn_8009F260(GameTexBuf* buf, u8 clear, u8 sync)
+void efb_tex_capture(GameTexBuf* buf, u8 clear, u8 sync)
 {
     u8* pix = (u8*)buf + 0x40;
     GameTexImage* img = buf->image;
@@ -191,12 +191,12 @@ void fn_8009F260(GameTexBuf* buf, u8 clear, u8 sync)
     }
 }
 
-void fn_8009F330(GameTexBuf* buf)
+void tex_buf_free(GameTexBuf* buf)
 {
     game_free(buf);
 }
 
-GameTexBuf* fn_8009F350(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d)
+GameTexBuf* tex_buf_alloc(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d)
 {
     /* x64-safe: the header (sizeof(GameTexBuf) is 0x38 with 64-bit pointers) still fits in the 0x40 before the pixels */
     GameTexBuf* buf = game_alloc(GXGetTexBufferSize(width, height, format, 0, 0) + 0x40);
@@ -221,108 +221,108 @@ GameTexBuf* fn_8009F350(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, 
     return buf;
 }
 
-GameTexBuf* fn_8009F404(u32 format)
+GameTexBuf* tex_buf_alloc_screen(u32 format)
 {
-    return fn_8009F350(format, 640, 480, 0, 0, 0, 0);
+    return tex_buf_alloc(format, 640, 480, 0, 0, 0, 0);
 }
 
 s32 fn_8009F43C(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d)
 {
-    return fn_8009F7DC(prim, fn_8009F4EC(slot), mode, a, b, c, d);
+    return prim_set_tex(prim, tex_slot_get(slot), mode, a, b, c, d);
 }
 
 s32 fn_8009F4A0(GfxPrim* prim, s32 slot, u32 arg)
 {
-    return fn_8009F914(prim, fn_8009F4EC(slot), arg);
+    return prim_set_tex_keep_mode(prim, tex_slot_get(slot), arg);
 }
 
-GameTexBuf* fn_8009F4EC(s32 slot)
+GameTexBuf* tex_slot_get(s32 slot)
 {
     if (slot < 0 || slot >= 4) {
         return NULL;
     }
-    return lbl_801BC07C[slot];
+    return g_efb_tex_slots[slot];
 }
 
-s32 fn_8009F518(s32 slot, u8 clear, u8 sync)
+s32 tex_slot_capture(s32 slot, u8 clear, u8 sync)
 {
-    GameTexBuf* buf = fn_8009F4EC(slot);
+    GameTexBuf* buf = tex_slot_get(slot);
 
     if (buf == NULL) {
         return 0;
     }
-    fn_8009F260(buf, clear, sync);
+    efb_tex_capture(buf, clear, sync);
     return 1;
 }
 
-void fn_8009F570(void)
+void tex_slots_free_scratch(void)
 {
-    if (lbl_801BC07C[1] != NULL) {
-        fn_8009F330(lbl_801BC07C[1]);
-        lbl_801BC07C[1] = NULL;
+    if (g_efb_tex_slots[1] != NULL) {
+        tex_buf_free(g_efb_tex_slots[1]);
+        g_efb_tex_slots[1] = NULL;
     }
-    if (lbl_801BC07C[2] != NULL) {
-        fn_8009F330(lbl_801BC07C[2]);
-        lbl_801BC07C[2] = NULL;
+    if (g_efb_tex_slots[2] != NULL) {
+        tex_buf_free(g_efb_tex_slots[2]);
+        g_efb_tex_slots[2] = NULL;
     }
-    if (lbl_801BC07C[3] != NULL) {
-        fn_8009F330(lbl_801BC07C[3]);
-        lbl_801BC07C[3] = NULL;
+    if (g_efb_tex_slots[3] != NULL) {
+        tex_buf_free(g_efb_tex_slots[3]);
+        g_efb_tex_slots[3] = NULL;
     }
 }
 
-s32 fn_8009F5F4(void)
+s32 tex_slots_init_scratch(void)
 {
     s32 ok = 0;
 
-    if (lbl_801BC07C[1] != NULL) {
+    if (g_efb_tex_slots[1] != NULL) {
         return 0;
     }
-    lbl_801BC07C[1] = fn_8009F404(4);
-    if (lbl_801BC07C[1] != NULL) {
-        lbl_801BC07C[2] = fn_8009F404(0x13);
-        if (lbl_801BC07C[2] != NULL) {
-            lbl_801BC07C[3] = fn_8009F404(5);
-            if (lbl_801BC07C[3] != NULL) {
+    g_efb_tex_slots[1] = tex_buf_alloc_screen(4);
+    if (g_efb_tex_slots[1] != NULL) {
+        g_efb_tex_slots[2] = tex_buf_alloc_screen(0x13);
+        if (g_efb_tex_slots[2] != NULL) {
+            g_efb_tex_slots[3] = tex_buf_alloc_screen(5);
+            if (g_efb_tex_slots[3] != NULL) {
                 ok = 1;
                 goto done;
             }
         }
     }
-    fn_8009F570();
+    tex_slots_free_scratch();
 done:
     return ok;
 }
 
-s32 fn_8009F69C(GfxPrim* prim, u32 arg)
+s32 prim_set_main_tex(GfxPrim* prim, u32 arg)
 {
-    return fn_8009F914(prim, lbl_801BC07C[0], arg);
+    return prim_set_tex_keep_mode(prim, g_efb_tex_slots[0], arg);
 }
 
-GameTexBuf* fn_8009F6CC(void)
+GameTexBuf* tex_slot_main_get(void)
 {
-    return lbl_801BC07C[0];
+    return g_efb_tex_slots[0];
 }
 
-s32 fn_8009F6DC(u8 clear, u8 sync)
+s32 tex_slot_main_capture(u8 clear, u8 sync)
 {
-    if (lbl_801BC07C[0] == NULL) {
+    if (g_efb_tex_slots[0] == NULL) {
         return 0;
     }
-    fn_8009F260(lbl_801BC07C[0], clear, sync);
+    efb_tex_capture(g_efb_tex_slots[0], clear, sync);
     return 1;
 }
 
-s32 fn_8009F728(u32 format)
+s32 tex_slot_main_init(u32 format)
 {
-    if (lbl_801BC07C[0] != NULL) {
+    if (g_efb_tex_slots[0] != NULL) {
         return 0;
     }
-    lbl_801BC07C[0] = fn_8009F404(format);
-    return lbl_801BC07C[0] != NULL;
+    g_efb_tex_slots[0] = tex_buf_alloc_screen(format);
+    return g_efb_tex_slots[0] != NULL;
 }
 
-s32 fn_8009F774(GfxPrim* prim, s32 n)
+s32 prim_set_layers(GfxPrim* prim, s32 n)
 {
     u32 flags = prim->flags;
 
@@ -342,7 +342,7 @@ s32 fn_8009F774(GfxPrim* prim, s32 n)
     return 1;
 }
 
-s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u32 d)
+s32 prim_set_tex(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u32 d)
 {
     u32 tm;
     u8* data = GFX_PRIM_DATA(prim);
@@ -379,7 +379,7 @@ s32 fn_8009F7DC(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u
     return 1;
 }
 
-s32 fn_8009F914(GfxPrim* prim, GameTexBuf* tex, u32 mode)
+s32 prim_set_tex_keep_mode(GfxPrim* prim, GameTexBuf* tex, u32 mode)
 {
     u32 tm;
     u8* data = GFX_PRIM_DATA(prim);
@@ -412,7 +412,7 @@ s32 fn_8009F914(GfxPrim* prim, GameTexBuf* tex, u32 mode)
     return 1;
 }
 
-s32 fn_8009F9EC(GfxPrim* prim, GameBlend* blend)
+s32 prim_set_blend(GfxPrim* prim, GameBlend* blend)
 {
     u8* data = GFX_PRIM_DATA(prim);
     u32 flags = prim->flags;
@@ -432,18 +432,18 @@ s32 fn_8009F9EC(GfxPrim* prim, GameBlend* blend)
     return 1;
 }
 
-s32 fn_8009FA6C(GfxPrim* prim, s32 mode)
+s32 prim_set_blend_mode(GfxPrim* prim, s32 mode)
 {
     if (mode == 4) {
         prim->flags &= ~0x1000;
         return 1;
     } else {
-        GameBlend blend = fn_8009F234(mode);
-        return fn_8009F9EC(prim, &blend);
+        GameBlend blend = game_blend_get(mode);
+        return prim_set_blend(prim, &blend);
     }
 }
 
-s32 fn_8009FAD4(GfxPrim* prim, s32 mtx)
+s32 prim_set_mtx(GfxPrim* prim, s32 mtx)
 {
     u32 flags = prim->flags;
 
@@ -458,7 +458,7 @@ s32 fn_8009FAD4(GfxPrim* prim, s32 mtx)
     return 1;
 }
 
-s32 fn_8009FB34(GfxPrim* prim, s32 bits)
+s32 prim_set_flag_bits(GfxPrim* prim, s32 bits)
 {
     if ((prim->flags & 0xF) == 0xF) {
         return 0;
@@ -471,7 +471,7 @@ s32 fn_8009FB34(GfxPrim* prim, s32 bits)
     return 1;
 }
 
-s32 fn_8009FB84(GXColor* color, f32 x, f32 y)
+s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
 {
     struct {
         GfxQuadPrim q;
@@ -492,11 +492,11 @@ s32 fn_8009FB84(GXColor* color, f32 x, f32 y)
     w.q.hdr.next = NULL;
 #endif
     w.q.hdr.flags |= 0x4000;
-    fn_8009FA6C(&w.q.hdr, 0);
+    prim_set_blend_mode(&w.q.hdr, 0);
     fn_8009F4A0(&w.q.hdr, 3, 0);
-    fn_8009FAD4(&w.q.hdr, 2);
+    prim_set_mtx(&w.q.hdr, 2);
     {
-        f32 z = fn_80093064(0);
+        f32 z = cam_hud_depth(0);
         w.q.color = *color;
         w.q.uv0 = lbl_800EC9CC;
         w.q.p0.x = -320.0f + x;
@@ -507,15 +507,15 @@ s32 fn_8009FB84(GXColor* color, f32 x, f32 y)
         w.q.p1.y = 240.0f + y;
         w.q.p1.z = z;
     }
-    fn_800A0C3C(&w.q.hdr);
+    gfx_draw_prim(&w.q.hdr);
     return 1;
 }
 
-s32 fn_8009FCE8(s32 blend, GXColor* color)
+s32 gfx_draw_main_tex_fullscreen(s32 blend, GXColor* color)
 {
 #ifdef TARGET_PC
-    /* PC: the textured quad is 0x44 bytes (the texture reference of fn_8009F914 sits at 0x40); the console's local
-     * is 0x40 and the store lands in the frame padding there. Room for the whole prim, as in fn_8009FB84. */
+    /* PC: the textured quad is 0x44 bytes (the texture reference of prim_set_tex_keep_mode sits at 0x40); the console's local
+     * is 0x40 and the store lands in the frame padding there. Room for the whole prim, as in gfx_draw_screen_copy. */
     struct {
         GfxQuadPrim q;
         u8 tail[0x10];
@@ -525,7 +525,7 @@ s32 fn_8009FCE8(s32 blend, GXColor* color)
     GfxQuadPrim q;
 #endif
 
-    if (fn_8009F6CC() == NULL) {
+    if (tex_slot_main_get() == NULL) {
         return 0;
     }
     if (color == NULL) {
@@ -541,11 +541,11 @@ s32 fn_8009FCE8(s32 blend, GXColor* color)
 #else
     q.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&q.hdr, blend);
-    fn_8009F69C(&q.hdr, 0);
-    fn_8009FAD4(&q.hdr, 2);
+    prim_set_blend_mode(&q.hdr, blend);
+    prim_set_main_tex(&q.hdr, 0);
+    prim_set_mtx(&q.hdr, 2);
     {
-        f32 z = fn_80093064(8);
+        f32 z = cam_hud_depth(8);
         q.color = *color;
         q.uv0 = lbl_800EC9B8;
         q.p0.x = -320.0f;
@@ -556,14 +556,14 @@ s32 fn_8009FCE8(s32 blend, GXColor* color)
         q.p1.y = 240.0f;
         q.p1.z = z;
     }
-    fn_800A0C3C(&q.hdr);
+    gfx_draw_prim(&q.hdr);
 #ifdef TARGET_PC
 #undef q
 #endif
     return 1;
 }
 
-void fn_8009FE20(void)
+void gfx_fill_backdrop(void)
 {
     GfxRectPrim q;
     f32 w = 8282.59f;
@@ -581,7 +581,7 @@ void fn_8009FE20(void)
 #else
     q.hdr.next = NULL;
 #endif
-    fn_8009FAD4(&q.hdr, 2);
+    prim_set_mtx(&q.hdr, 2);
     q.color = lbl_800EC9B0;
     q.p0.x = -w;
     q.p0.y = -h;
@@ -589,17 +589,17 @@ void fn_8009FE20(void)
     q.p1.x = w;
     q.p1.y = h;
     q.p1.z = z;
-    fn_800A0C3C(&q.hdr);
+    gfx_draw_prim(&q.hdr);
 }
 
-void fn_8009FEF0(s32 mode)
+void gfx_set_z_mode(s32 mode)
 {
-    fn_8009FF10(mode);
+    gxcache_z_mode(mode);
 }
 
-void fn_8009FF10(s32 mode)
+void gxcache_z_mode(s32 mode)
 {
-    if (lbl_801BBD40 != mode) {
+    if (g_gxcache_z_mode != mode) {
         u32 update;
 
         if (mode < 0) {
@@ -607,13 +607,13 @@ void fn_8009FF10(s32 mode)
         }
         update = mode & 1;
         GXSetZMode(1, (mode & 2) ? GX_ALWAYS : GX_LEQUAL, update);
-        lbl_801BBD40 = mode;
+        g_gxcache_z_mode = mode;
     }
 }
 
-void fn_8009FF78(s32 enable, s32 alpha)
+void gxcache_dst_alpha(s32 enable, s32 alpha)
 {
-    if (lbl_801BBD3E != enable || lbl_801BBD3F != alpha) {
+    if (g_gxcache_dst_alpha_enable != enable || g_gxcache_dst_alpha != alpha) {
         if (enable < 0) {
             enable = 0;
         }
@@ -621,30 +621,30 @@ void fn_8009FF78(s32 enable, s32 alpha)
             alpha = 0;
         }
         GXSetDstAlpha(enable, alpha);
-        lbl_801BBD3E = enable;
-        lbl_801BBD3F = alpha;
+        g_gxcache_dst_alpha_enable = enable;
+        g_gxcache_dst_alpha = alpha;
     }
 }
 
 void fn_800A0000(s32 dither)
 {
-    fn_800A0020(dither);
+    gxcache_dither(dither);
 }
 
-void fn_800A0020(s32 dither)
+void gxcache_dither(s32 dither)
 {
-    if (lbl_801BBD3D != dither) {
+    if (g_gxcache_dither != dither) {
         if (dither < 0) {
             dither = 1;
         }
         GXSetDither(dither);
-        lbl_801BBD3D = dither;
+        g_gxcache_dither = dither;
     }
 }
 
-void fn_800A0074(s32 size, s32 offs)
+void gxcache_point_size(s32 size, s32 offs)
 {
-    if (lbl_801BBD43 != size || lbl_8018C339 != offs) {
+    if (g_gxcache_point_size != size || lbl_8018C339 != offs) {
         if (size < 0) {
             size = 8;
         }
@@ -652,19 +652,19 @@ void fn_800A0074(s32 size, s32 offs)
             offs = 5;
         }
         GXSetPointSize(size, offs);
-        lbl_801BBD43 = size;
+        g_gxcache_point_size = size;
         lbl_8018C339 = offs;
     }
 }
 
 void fn_800A00FC(s32 width, s32 offs)
 {
-    fn_800A011C(width, offs);
+    gxcache_line_width(width, offs);
 }
 
-void fn_800A011C(s32 width, s32 offs)
+void gxcache_line_width(s32 width, s32 offs)
 {
-    if (lbl_801BBD42 != width || lbl_8018C338 != offs) {
+    if (g_gxcache_line_width != width || lbl_8018C338 != offs) {
         if (width < 0) {
             width = 6;
         }
@@ -672,17 +672,17 @@ void fn_800A011C(s32 width, s32 offs)
             offs = 5;
         }
         GXSetLineWidth(width, offs);
-        lbl_801BBD42 = width;
+        g_gxcache_line_width = width;
         lbl_8018C338 = offs;
     }
 }
 
 void fn_800A01A4(uintptr_t packed)
 {
-    fn_800A011C((s16)(packed & 0xFFFF), (s16)(packed >> 16));
+    gxcache_line_width((s16)(packed & 0xFFFF), (s16)(packed >> 16));
 }
 
-u8* fn_800A01D4(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio)
+u8* gfx_cmd_line_width_record(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
 
@@ -701,31 +701,31 @@ u8* fn_800A01D4(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio)
 #endif
     cmd.fn = fn_800A01A4;
     cmd.arg = (offs << 16) | width;
-    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+    return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
-void fn_800A0298(s16 width, s16 offs, GfxOT* ot, u32 prio)
+void gfx_queue_line_width(s16 width, s16 offs, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A01D4(fn_8008F79C(), width, offs, ot, prio));
+    game_cmdbuf_set_cursor(gfx_cmd_line_width_record(game_cmdbuf_get_cursor(), width, offs, ot, prio));
 }
 
 void fn_800A0300(uintptr_t alpha)
 {
-    fn_800A0320(alpha);
+    gxcache_alpha_update(alpha);
 }
 
-void fn_800A0320(s32 alpha)
+void gxcache_alpha_update(s32 alpha)
 {
-    if (lbl_801BBD3C != alpha) {
+    if (g_gxcache_alpha_update != alpha) {
         if (alpha < 0) {
             alpha = 0;
         }
         GXSetAlphaUpdate(alpha);
-        lbl_801BBD3C = alpha;
+        g_gxcache_alpha_update = alpha;
     }
 }
 
-u8* fn_800A0374(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
+u8* gfx_cmd_alpha_update_record(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
 
@@ -744,31 +744,31 @@ u8* fn_800A0374(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
 #endif
     cmd.fn = fn_800A0300;
     cmd.arg = alpha;
-    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+    return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
-void fn_800A0428(u32 alpha, GfxOT* ot, u32 prio)
+void gfx_queue_alpha_update(u32 alpha, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A0374(fn_8008F79C(), alpha, ot, prio));
+    game_cmdbuf_set_cursor(gfx_cmd_alpha_update_record(game_cmdbuf_get_cursor(), alpha, ot, prio));
 }
 
 void fn_800A0480(uintptr_t color)
 {
-    fn_800A04A0(color);
+    gxcache_color_update(color);
 }
 
-void fn_800A04A0(s32 color)
+void gxcache_color_update(s32 color)
 {
-    if (lbl_801BBD3B != color) {
+    if (g_gxcache_color_update != color) {
         if (color < 0) {
             color = 1;
         }
         GXSetColorUpdate(color);
-        lbl_801BBD3B = color;
+        g_gxcache_color_update = color;
     }
 }
 
-u8* fn_800A04F4(u8* cursor, u32 color, GfxOT* ot, u32 prio)
+u8* gfx_cmd_color_update_record(u8* cursor, u32 color, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
 
@@ -787,17 +787,17 @@ u8* fn_800A04F4(u8* cursor, u32 color, GfxOT* ot, u32 prio)
 #endif
     cmd.fn = fn_800A0480;
     cmd.arg = color;
-    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+    return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
-void fn_800A05A8(u32 color, GfxOT* ot, u32 prio)
+void gfx_queue_color_update(u32 color, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A04F4(fn_8008F79C(), color, ot, prio));
+    game_cmdbuf_set_cursor(gfx_cmd_color_update_record(game_cmdbuf_get_cursor(), color, ot, prio));
 }
 
-void fn_800A0600(s32 stage, s32 ras, s32 tex)
+void gxcache_tev_swap_mode(s32 stage, s32 ras, s32 tex)
 {
-    if (lbl_801BBD4C[stage] != ras || lbl_801BBD48[stage] != tex) {
+    if (g_gxcache_swap_ras[stage] != ras || g_gxcache_swap_tex[stage] != tex) {
         if (ras < 0) {
             ras = stage;
         }
@@ -805,14 +805,14 @@ void fn_800A0600(s32 stage, s32 ras, s32 tex)
             tex = stage;
         }
         GXSetTevSwapMode(stage, ras, tex);
-        lbl_801BBD4C[stage] = ras;
-        lbl_801BBD48[stage] = tex;
+        g_gxcache_swap_ras[stage] = ras;
+        g_gxcache_swap_tex[stage] = tex;
     }
 }
 
-void fn_800A06A8(s32 table, GameSwap* sel)
+void gxcache_tev_swap_table(s32 table, GameSwap* sel)
 {
-    GameSwap* cache = &lbl_801BBD50[table];
+    GameSwap* cache = &g_gxcache_swap_table[table];
 
     if (sel != NULL) {
         if (*(u32*)cache == *(u32*)sel) {
@@ -830,10 +830,10 @@ void fn_800A06A8(s32 table, GameSwap* sel)
 
 void fn_800A0754(uintptr_t slot)
 {
-    fn_8009F518(slot, 0, 1);
+    tex_slot_capture(slot, 0, 1);
 }
 
-u8* fn_800A077C(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
+u8* gfx_cmd_tex_capture_record(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
 
@@ -855,12 +855,12 @@ u8* fn_800A077C(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
 #endif
     cmd.fn = fn_800A0754;
     cmd.arg = slot;
-    return fn_800A0A5C(fn_8008F79C(), &cmd.hdr, ot, prio);
+    return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
-void fn_800A0848(s32 slot, GfxOT* ot, u32 prio)
+void gfx_queue_tex_capture(s32 slot, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A077C(fn_8008F79C(), slot, ot, prio));
+    game_cmdbuf_set_cursor(gfx_cmd_tex_capture_record(game_cmdbuf_get_cursor(), slot, ot, prio));
 }
 
 u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
@@ -904,7 +904,7 @@ u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 
 void fn_800A0958(GfxPrim* prim, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A08A0(fn_8008F79C(), prim, ot, prio));
+    game_cmdbuf_set_cursor(fn_800A08A0(game_cmdbuf_get_cursor(), prim, ot, prio));
 }
 
 u8* fn_800A09B0(u8* cursor)
@@ -930,13 +930,13 @@ u8* fn_800A09B0(u8* cursor)
 
 u8* fn_800A0A24(void)
 {
-    u8* cursor = fn_8008F79C();
+    u8* cursor = game_cmdbuf_get_cursor();
 
-    fn_8008F760(fn_800A09B0(cursor));
+    game_cmdbuf_set_cursor(fn_800A09B0(cursor));
     return cursor;
 }
 
-u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
+u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 {
     GfxPrim* dst = (GfxPrim*)cursor;
     u32 size;
@@ -955,10 +955,10 @@ u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
     if (cursor + size > game_arena_base + 0xC0000) {
         return cursor;
     }
-    cursor = fn_800A0B60(cursor, (u8*)prim, (size & 0xFE) >> 1);
+    cursor = mem_copy_halfwords(cursor, (u8*)prim, (size & 0xFE) >> 1);
 #ifdef TARGET_PC
     if ((flags & 0xE) == 8) {
-        dst->tag = size; /* the list walk (fn_800A181C, type 0xA) steps by the stored tag */
+        dst->tag = size; /* the list walk (gfx_replay_node, type 0xA) steps by the stored tag */
     }
 #endif
     if (ot != NULL) {
@@ -991,7 +991,7 @@ u8* fn_800A0A5C(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
     return cursor;
 }
 
-u8* fn_800A0B60(u8* dst, u8* src, u32 n)
+u8* mem_copy_halfwords(u8* dst, u8* src, u32 n)
 {
     u16* d = (u16*)dst;
     u16* s = (u16*)src;
@@ -1001,9 +1001,9 @@ u8* fn_800A0B60(u8* dst, u8* src, u32 n)
     return (u8*)d;
 }
 
-void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio)
+void gfx_submit(GfxPrim* prim, GfxOT* ot, u32 prio)
 {
-    fn_8008F760(fn_800A0A5C(fn_8008F79C(), prim, ot, prio));
+    game_cmdbuf_set_cursor(gfx_submit_at(game_cmdbuf_get_cursor(), prim, ot, prio));
 }
 
 /*
@@ -1011,7 +1011,7 @@ void fn_800A0BE4(GfxPrim* prim, GfxOT* ot, u32 prio)
  * GXEnd, GXTexCoord2f32 and GXPosition3f32 (fn_800A120C, fn_800A1224, fn_800A1228,
  * fn_800A1238) right after it.
  */
-void fn_800A0C3C(GfxPrim* prim)
+void gfx_draw_prim(GfxPrim* prim)
 {
     int hc;
     int tm;
@@ -1042,16 +1042,16 @@ void fn_800A0C3C(GfxPrim* prim)
     uv = NULL;
     if (type != 0xF) {
         if (flags & 0x4000) {
-            fn_8009F518(3, 0, 1);
+            tex_slot_capture(3, 0, 1);
         }
         if (hc) {
-            fn_800A1774(1);
+            gxcache_vtx_color(1);
         } else {
-            fn_800A1774(0);
-            fn_800A16CC((GXColor*)data);
+            gxcache_vtx_color(0);
+            gxcache_chan_mat_color((GXColor*)data);
         }
-        fn_800A166C((flags >> 4) & 7);
-        fn_8009FF10(((flags & 0x40000) ? 2 : 0) | ((flags >> 16) & 1));
+        gxcache_current_mtx((flags >> 4) & 7);
+        gxcache_z_mode(((flags & 0x40000) ? 2 : 0) | ((flags >> 16) & 1));
         if (tm) {
             int tidx;
             int i;
@@ -1086,7 +1086,7 @@ void fn_800A0C3C(GfxPrim* prim)
             if (zfmt) {
                 tidx = 4;
             }
-            tev = (GameTevIn*)&lbl_800EC934[tidx];
+            tev = (GameTevIn*)&s_tev_stage_inputs[tidx];
             ntex = 1;
             if (ext) {
                 layers = prim->tex_layers;
@@ -1096,10 +1096,10 @@ void fn_800A0C3C(GfxPrim* prim)
                     ntex = layers + 1;
                 }
             }
-            fn_800A15B8(ntex);
-            fn_8008F8D4(tex, 0, nib);
-            fn_800A14A4(0, tev);
-            fn_800A1388(0, mtx, 0);
+            gxcache_tex_count(ntex);
+            asset_bind_texture(tex, 0, nib);
+            gxcache_tev_stage(0, tev);
+            gxcache_tev_order(0, mtx, 0);
             cur = extra;
             for (i = 1; i < ntex; i++) {
 #ifdef TARGET_PC
@@ -1110,29 +1110,29 @@ void fn_800A0C3C(GfxPrim* prim)
                         gfx_tex_missing(i);
                         return;
                     }
-                    fn_8008F8D4(ltex, i, nib);
+                    asset_bind_texture(ltex, i, nib);
                 }
 #else
-                fn_8008F8D4(*(GameTexBuf**)cur, i, nib);
+                asset_bind_texture(*(GameTexBuf**)cur, i, nib);
 #endif
-                fn_800A14A4(i, (GameTevIn*)(cur + 4));
-                fn_800A1388(i, mtx, i);
+                gxcache_tev_stage(i, (GameTevIn*)(cur + 4));
+                gxcache_tev_order(i, mtx, i);
                 cur += stride;
             }
         } else {
-            fn_800A15B8(0);
-            fn_800A14A4(0, (GameTevIn*)&lbl_800EC934[4]);
-            fn_800A1388(0, 0xFF, 0xFF);
+            gxcache_tex_count(0);
+            gxcache_tev_stage(0, (GameTevIn*)&s_tev_stage_inputs[4]);
+            gxcache_tev_order(0, 0xFF, 0xFF);
         }
         if (flags & 0x1000) {
             u32 cb = tm ? count : 0;
             u32 ca = hc ? count : 1;
 
-            fn_800A130C(3);
-            fn_800A124C((GameBlend*)(data + count * 12 + ca * 4 + cb * 8));
+            gxcache_alpha_compare(3);
+            gxcache_blend_mode((GameBlend*)(data + count * 12 + ca * 4 + cb * 8));
         } else {
-            fn_800A130C(zfmt ? 2 : 0);
-            fn_800A124C((GameBlend*)&lbl_800EC928[4]);
+            gxcache_alpha_compare(zfmt ? 2 : 0);
+            gxcache_blend_mode((GameBlend*)&s_blend_modes[4]);
         }
         if (type == 7) {
             if (tm) {
@@ -1199,7 +1199,7 @@ void fn_800A0C3C(GfxPrim* prim)
         {
             u32 off = 0;
 
-            GXBegin(lbl_800EC950[type], GX_VTXFMT0, count);
+            GXBegin(s_gx_prim_types[type], GX_VTXFMT0, count);
             while ((prog & 0xF) != 0) {
                 switch (prog & 0xF) {
                 case 9: {
@@ -1240,22 +1240,22 @@ void fn_800A0C3C(GfxPrim* prim)
     }
 }
 
-void fn_800A124C(GameBlend* blend)
+void gxcache_blend_mode(GameBlend* blend)
 {
     if (blend != NULL) {
-        if (lbl_801BBD44.type == blend->type && lbl_801BBD44.src == blend->src && lbl_801BBD44.dst == blend->dst && lbl_801BBD44.op == blend->op) {
+        if (g_gxcache_blend.type == blend->type && g_gxcache_blend.src == blend->src && g_gxcache_blend.dst == blend->dst && g_gxcache_blend.op == blend->op) {
             return;
         }
-        lbl_801BBD44 = *blend;
+        g_gxcache_blend = *blend;
     } else {
-        lbl_801BBD44 = lbl_800EC928[1];
+        g_gxcache_blend = s_blend_modes[1];
     }
-    GXSetBlendMode(lbl_801BBD44.type, lbl_801BBD44.src, lbl_801BBD44.dst, lbl_801BBD44.op);
+    GXSetBlendMode(g_gxcache_blend.type, g_gxcache_blend.src, g_gxcache_blend.dst, g_gxcache_blend.op);
 }
 
-void fn_800A130C(s32 mode)
+void gxcache_alpha_compare(s32 mode)
 {
-    if (lbl_801BBD41 != mode) {
+    if (g_gxcache_alpha_compare != mode) {
         u8 zloc;
 
         if (mode < 0) {
@@ -1265,13 +1265,13 @@ void fn_800A130C(s32 mode)
         zloc ^= 1;
         GXSetZCompLoc(zloc);
         GXSetAlphaCompare((mode & 1) ? GX_GREATER : GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        lbl_801BBD41 = mode;
+        g_gxcache_alpha_compare = mode;
     }
 }
 
-void fn_800A1388(s32 stage, s32 coord, s32 map)
+void gxcache_tev_order(s32 stage, s32 coord, s32 map)
 {
-    if (lbl_801BBD5C[stage] != coord || lbl_801BBD58[stage] != map) {
+    if (g_gxcache_tex_coord[stage] != coord || g_gxcache_tex_map[stage] != map) {
         if (coord < 0) {
             coord = 0xFF;
         }
@@ -1279,13 +1279,13 @@ void fn_800A1388(s32 stage, s32 coord, s32 map)
             map = 0xFF;
         }
         if (coord < 0xFF && map < 0xFF) {
-            fn_800A147C(stage, GX_TG_MTX2x4, GX_TG_TEX0 + stage, lbl_800EC98C[coord]);
+            fn_800A147C(stage, GX_TG_MTX2x4, GX_TG_TEX0 + stage, s_gx_tex_mtx_ids[coord]);
             GXSetTevOrder(stage, stage, map, GX_COLOR0A0);
         } else {
             GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
         }
-        lbl_801BBD5C[stage] = coord;
-        lbl_801BBD58[stage] = map;
+        g_gxcache_tex_coord[stage] = coord;
+        g_gxcache_tex_map[stage] = map;
     }
 }
 
@@ -1294,9 +1294,9 @@ void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx
     GXSetTexCoordGen2(coord, type, src, mtx, 0, 0x7D);
 }
 
-void fn_800A14A4(s32 stage, GameTevIn* in)
+void gxcache_tev_stage(s32 stage, GameTevIn* in)
 {
-    GameTevIn* cache = &lbl_801BBD60[stage];
+    GameTevIn* cache = &g_gxcache_tev_in[stage];
     s32 scale = 1;
 
     if (in != NULL) {
@@ -1305,7 +1305,7 @@ void fn_800A14A4(s32 stage, GameTevIn* in)
         }
         *cache = *in;
     } else {
-        *cache = lbl_800EC934[4];
+        *cache = s_tev_stage_inputs[4];
     }
     if (stage != 0) {
         scale = 0;
@@ -1316,9 +1316,9 @@ void fn_800A14A4(s32 stage, GameTevIn* in)
     GXSetTevAlphaIn(stage, cache->a_a, cache->a_b, cache->a_c, cache->a_d);
 }
 
-void fn_800A15B8(s32 count)
+void gxcache_tex_count(s32 count)
 {
-    if (lbl_801BBD3A != count) {
+    if (g_gxcache_tex_count != count) {
         s32 i;
 
         if (count < 0) {
@@ -1332,50 +1332,50 @@ void fn_800A15B8(s32 count)
         }
         GXSetNumTevStages((count > 1) ? count : 1);
         GXSetNumTexGens(count);
-        lbl_801BBD3A = count;
+        g_gxcache_tex_count = count;
     }
 }
 
-void fn_800A166C(s32 mtx)
+void gxcache_current_mtx(s32 mtx)
 {
-    if (lbl_801BBD39 != mtx) {
+    if (g_gxcache_current_mtx != mtx) {
         if (mtx < 0) {
             mtx = 0;
         }
-        GXSetCurrentMtx(lbl_800EC96C[mtx]);
-        lbl_801BBD39 = mtx;
+        GXSetCurrentMtx(s_gx_pos_mtx_ids[mtx]);
+        g_gxcache_current_mtx = mtx;
     }
 }
 
-void fn_800A16CC(GXColor* color)
+void gxcache_chan_mat_color(GXColor* color)
 {
     if (color != NULL) {
-        if (color->r == lbl_801BBD70.r && color->g == lbl_801BBD70.g && color->b == lbl_801BBD70.b && color->a == lbl_801BBD70.a) {
+        if (color->r == g_gxcache_mat_color.r && color->g == g_gxcache_mat_color.g && color->b == g_gxcache_mat_color.b && color->a == g_gxcache_mat_color.a) {
             return;
         }
-        lbl_801BBD70 = *color;
+        g_gxcache_mat_color = *color;
     } else {
-        lbl_801BBD70 = lbl_800EC9AC;
+        g_gxcache_mat_color = lbl_800EC9AC;
     }
-    GXSetChanMatColor(GX_COLOR0A0, lbl_801BBD70);
+    GXSetChanMatColor(GX_COLOR0A0, g_gxcache_mat_color);
 }
 
-void fn_800A1774(s32 vtxColor)
+void gxcache_vtx_color(s32 vtxColor)
 {
-    if (lbl_801BBD38 != vtxColor) {
+    if (g_gxcache_vtx_color != vtxColor) {
         if (vtxColor < 0) {
             vtxColor = 0;
         }
         GXSetVtxDesc(GX_VA_CLR0, vtxColor != 0);
         GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, vtxColor != 0, 0, GX_DF_NONE, GX_AF_NONE);
         GXSetChanCtrl(GX_COLOR1A1, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_NONE, GX_AF_NONE);
-        lbl_801BBD38 = vtxColor;
+        g_gxcache_vtx_color = vtxColor;
     }
 }
 
-void fn_800A181C(GfxPrim* node)
+void gfx_replay_node(GfxPrim* node)
 {
-    GfxState* st = &lbl_801BBD74;
+    GfxState* st = &g_gfx_state;
     GfxCmd* cmd;
 
     switch (node->flags & 0xF) {
@@ -1383,7 +1383,7 @@ void fn_800A181C(GfxPrim* node)
         GfxPrim* p = (GfxPrim*)GFX_PRIM_DATA(node);
 
         while (p->flags != 0xF) {
-            fn_800A181C(p);
+            gfx_replay_node(p);
             p = (GfxPrim*)((u8*)p + p->tag);
         }
         break;
@@ -1402,7 +1402,7 @@ void fn_800A181C(GfxPrim* node)
         cmd = (GfxCmd*)node;
         if (cmd->fn != NULL) {
             if (st->in_3d != 0) {
-                fn_800A1A9C();
+                gfx_set_2d_state();
                 st->in_3d = 0;
             }
             cmd->fn(cmd->arg);
@@ -1412,15 +1412,15 @@ void fn_800A181C(GfxPrim* node)
         break;
     default:
         if (st->in_3d != 0) {
-            fn_800A1A9C();
+            gfx_set_2d_state();
             st->in_3d = 0;
         }
-        fn_800A0C3C(node);
+        gfx_draw_prim(node);
         break;
     }
 }
 
-void fn_800A1940(GfxOT* ot)
+void gfx_replay_ot(GfxOT* ot)
 {
     GfxPrim* node = (GfxPrim*)((u8*)ot->buckets + (((1 << ot->shift) - 1) << 3));
 #ifdef TARGET_PC
@@ -1429,7 +1429,7 @@ void fn_800A1940(GfxOT* ot)
 
     do {
         next = node->next;
-        fn_800A181C(node);
+        gfx_replay_node(node);
         node = gfx_link_decode(next);
     } while (next != GFX_LINK_END);
 #else
@@ -1437,7 +1437,7 @@ void fn_800A1940(GfxOT* ot)
 
     do {
         next = node->next;
-        fn_800A181C(node);
+        gfx_replay_node(node);
         node = next;
     } while (next != (GfxPrim*)-1);
 #endif
@@ -1445,10 +1445,10 @@ void fn_800A1940(GfxOT* ot)
 
 GfxOT* fn_800A1998(void)
 {
-    return &lbl_801BC08C;
+    return &g_gfx_ot;
 }
 
-void fn_800A19A4(GfxOT* ot, GfxBucket* table, s32 shift)
+void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift)
 {
     s32 n = 1 << shift;
     u8* b;
@@ -1483,10 +1483,10 @@ void fn_800A19A4(GfxOT* ot, GfxBucket* table, s32 shift)
 #endif
 }
 
-void fn_800A1A44(s32 flush)
+void gfx_end_frame(s32 flush)
 {
     if (flush != 0) {
-        fn_800A1940(&lbl_801BC08C);
+        gfx_replay_ot(&g_gfx_ot);
     }
     fn_800A1A78();
 }
@@ -1496,7 +1496,7 @@ void fn_800A1A78(void)
     HSD_StateInvalidate(-1);
 }
 
-void fn_800A1A9C(void)
+void gfx_set_2d_state(void)
 {
     s32 i;
 
@@ -1509,39 +1509,39 @@ void fn_800A1A9C(void)
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0 + i, GX_TEX_ST, GX_F32, 0);
     }
     GXSetNumChans(1);
-    fn_800A1774(-1);
-    fn_800A16CC(NULL);
+    gxcache_vtx_color(-1);
+    gxcache_chan_mat_color(NULL);
     for (i = 0; i < 8; i++) {
-        GXLoadPosMtxImm(fn_800A1DC4(i), lbl_800EC96C[i]);
+        GXLoadPosMtxImm(fn_800A1DC4(i), s_gx_pos_mtx_ids[i]);
     }
     for (i = 0; i < 8; i++) {
-        GXLoadTexMtxImm(fn_800A1C78(i), lbl_800EC98C[i], GX_MTX2x4);
+        GXLoadTexMtxImm(fn_800A1C78(i), s_gx_tex_mtx_ids[i], GX_MTX2x4);
     }
-    fn_800A166C(-1);
-    fn_800A15B8(-1);
+    gxcache_current_mtx(-1);
+    gxcache_tex_count(-1);
     for (i = 0; i < 4; i++) {
-        fn_800A14A4(i, NULL);
-        fn_800A1388(i, -1, -1);
-        fn_800A06A8(i, NULL);
+        gxcache_tev_stage(i, NULL);
+        gxcache_tev_order(i, -1, -1);
+        gxcache_tev_swap_table(i, NULL);
     }
     for (i = 0; i < 4; i++) {
-        fn_800A0600(i, -1, -1);
+        gxcache_tev_swap_mode(i, -1, -1);
     }
-    fn_800A04A0(-1);
-    fn_800A0320(-1);
-    fn_800A0020(-1);
-    fn_8009FF78(-1, -1);
-    fn_8009FF10(-1);
-    fn_800A130C(-1);
-    fn_800A124C(NULL);
+    gxcache_color_update(-1);
+    gxcache_alpha_update(-1);
+    gxcache_dither(-1);
+    gxcache_dst_alpha(-1, -1);
+    gxcache_z_mode(-1);
+    gxcache_alpha_compare(-1);
+    gxcache_blend_mode(NULL);
     GXEnableTexOffsets(GX_TEXCOORD0, 1, 1);
-    fn_800A011C(-1, -1);
-    fn_800A0074(-1, -1);
+    gxcache_line_width(-1, -1);
+    gxcache_point_size(-1, -1);
 }
 
 f32 (*fn_800A1C78(s32 i))[4]
 {
-    GfxState* st = &lbl_801BBD74;
+    GfxState* st = &g_gfx_state;
 
     if (i < 0 || i >= 8) {
         return NULL;
@@ -1551,13 +1551,13 @@ f32 (*fn_800A1C78(s32 i))[4]
 
 s32 fn_800A1CA8(s32 i, Mtx m, s32 load)
 {
-    GfxState* st = &lbl_801BBD74;
+    GfxState* st = &g_gfx_state;
 
     if (i < 0 || i >= 8) {
         return 0;
     }
     if (load != 0) {
-        GXLoadTexMtxImm(m, lbl_800EC98C[i], GX_MTX2x4);
+        GXLoadTexMtxImm(m, s_gx_tex_mtx_ids[i], GX_MTX2x4);
     }
     fn_800A1D40((u8*)st->tex[i], (u8*)m, 0xC);
     return 1;
@@ -1576,7 +1576,7 @@ u8* fn_800A1D40(u8* dst, u8* src, u32 words)
 
 f32 (*fn_800A1DC4(s32 i))[4]
 {
-    GfxState* st = &lbl_801BBD74;
+    GfxState* st = &g_gfx_state;
 
     if (i < 0 || i >= 8) {
         return NULL;
@@ -1586,34 +1586,34 @@ f32 (*fn_800A1DC4(s32 i))[4]
 
 s32 fn_800A1DF0(s32 i, Mtx m, s32 load)
 {
-    GfxState* st = &lbl_801BBD74;
+    GfxState* st = &g_gfx_state;
 
     if (i < 0 || i >= 8) {
         return 0;
     }
     if (load != 0) {
-        GXLoadPosMtxImm(m, lbl_800EC96C[i]);
+        GXLoadPosMtxImm(m, s_gx_pos_mtx_ids[i]);
     }
     fn_800A1D40((u8*)st->pos[i], (u8*)m, 0xC);
     return 1;
 }
 
-void fn_800A1E80(s32 init)
+void gfx_begin_frame(s32 init)
 {
     Mtx ident;
     Mtx flip;
     Mtx cam;
     s32 i;
-    GfxState* st = &lbl_801BBD74;
+    GfxState* st = &g_gfx_state;
 
     if (init != 0) {
-        fn_8008F7AC(game_arena_base, game_arena_base + 0xC0000);
-        fn_800A19A4(&lbl_801BC08C, (GfxBucket*)(game_arena_base + 0xC0000), 12);
+        game_cmdbuf_init(game_arena_base, game_arena_base + 0xC0000);
+        gfx_ot_init(&g_gfx_ot, (GfxBucket*)(game_arena_base + 0xC0000), 12);
 #ifdef TARGET_PC
         gfx_tex_table_reset(); /* PC: 32-bit handle, see port/docs/prim-handles.md */
 #endif
     }
-    fn_8008FC38();
+    asset_reset_tex_maps();
     i = 3;
     PSMTXIdentity(ident);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), cam);
@@ -1631,7 +1631,7 @@ void fn_800A1E80(s32 init)
         fn_800A1CA8(i, ident, 0);
     }
     st->tex_mode = 1;
-    fn_800A1A9C();
+    gfx_set_2d_state();
     st->in_3d = 0;
 }
 #ifdef TARGET_PC

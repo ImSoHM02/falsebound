@@ -48,13 +48,13 @@ enum {
 enum {
     EFFECT_SLOT_FREE = 0,
     EFFECT_SLOT_RUNNING = 1,
-    EFFECT_SLOT_WAITING = 2 /* answered a pause request (cmd -2) with EFFECT_RESULT_DONE; fn_800A8974(slot, 0) wakes it */
+    EFFECT_SLOT_WAITING = 2 /* answered a pause request (cmd -2) with EFFECT_RESULT_DONE; effect_slot_set_pause(slot, 0) wakes it */
 };
 
 /*
  * Second argument of a module's effect entry function. A value >= 0 is the
- * creation call (the `arg` passed to fn_800A8BA8); the negatives are the
- * per-frame calls from fn_800A8D9C.
+ * creation call (the `arg` passed to effect_start); the negatives are the
+ * per-frame calls from effect_update.
  */
 enum {
     EFFECT_CMD_TICK = -1,  /* normal frame update */
@@ -82,76 +82,76 @@ typedef struct EffectSlot {
     /* 0x00 */ u16 kind;  /* module (kind, id) the effect runs from */
     /* 0x02 */ u16 id;
     /* 0x04 */ s32 arg;   /* creation argument, passed to the entry function */
-    /* 0x08 */ s32 arg_b; /* published through fn_800A86A4 before every entry call */
-    /* 0x0C */ s32 arg_c; /* published through fn_800A8684 before every entry call */
+    /* 0x08 */ s32 arg_b; /* published through effect_get_arg_b before every entry call */
+    /* 0x0C */ s32 arg_c; /* published through effect_get_arg_c before every entry call */
     /* 0x10 */ u32 count : 20;   /* number of entry calls so far */
-    /* 0x10 */ u32 delay : 8;    /* frames to wait before the next call (fn_800A86C4) */
+    /* 0x10 */ u32 delay : 8;    /* frames to wait before the next call (effect_set_delay) */
     /* 0x10 */ u32 state : 2;    /* EFFECT_SLOT_* */
-    /* 0x10 */ u32 pause_req : 1; /* the next call gets EFFECT_CMD_PAUSE (fn_800A8974) */
+    /* 0x10 */ u32 pause_req : 1; /* the next call gets EFFECT_CMD_PAUSE (effect_slot_set_pause) */
     /* 0x10 */ u32 stop_req : 1;  /* the next call gets EFFECT_CMD_STOP (never set in main.dol) */
     /* 0x14 */ EffectCallback on_end; /* called with `user` when the slot is freed, may be NULL */
     /* 0x18 */ void* user;
-    /* 0x1C */ s32 result; /* last value the entry function returned (fn_800A879C) */
+    /* 0x1C */ s32 result; /* last value the entry function returned (effect_slot_result) */
 } EffectSlot;              /* size 0x20 */
 
 /* The loader state, one instance at 0x801BF220 (.bss, 0x1C8 bytes). */
 typedef struct EffectModuleState {
     /* 0x000 */ EffectModule modules[EFFECT_MODULE_COUNT];
     /* 0x0C0 */ EffectSlot slots[EFFECT_SLOT_COUNT];
-    /* 0x140 */ char dir[0x80]; /* loose-file directory with a trailing '/', "effect/org/" from fn_800A98C4; used by the non-retail load modes only */
+    /* 0x140 */ char dir[0x80]; /* loose-file directory with a trailing '/', "effect/org/" from effect_module_init; used by the non-retail load modes only */
     /* 0x1C0 */ s32 cur_arg_b;  /* EffectSlot.arg_b of the effect being called */
     /* 0x1C4 */ s32 cur_arg_c;  /* EffectSlot.arg_c of the effect being called */
 } EffectModuleState;            /* size 0x1C8 */
 
-extern EffectModuleState lbl_801BF220;
+extern EffectModuleState g_effect_modules;
 
 /* 0x800A8684: the module-side getter of EffectModuleState.cur_arg_c. No caller in main.dol (called from the modules). */
-s32 fn_800A8684(void);
+s32 effect_get_arg_c(void);
 /* 0x800A8694: sets cur_arg_c. */
-void fn_800A8694(s32 value);
+void effect_set_arg_c(s32 value);
 /* 0x800A86A4: the module-side getter of cur_arg_b. No caller in main.dol. */
-s32 fn_800A86A4(void);
+s32 effect_get_arg_b(void);
 /* 0x800A86B4: sets cur_arg_b. */
-void fn_800A86B4(s32 value);
+void effect_set_arg_b(s32 value);
 /* 0x800A86C4: sets the delay (0 to 255 frames) of a running slot; 0 when the slot is invalid or free. */
-int fn_800A86C4(int slot, int delay);
+int effect_set_delay(int slot, int delay);
 /* 0x800A8750: the entry-call count of a slot, -1 when the slot is invalid or free. */
-int fn_800A8750(int slot);
+int effect_slot_age(int slot);
 /* 0x800A879C: the last entry result of a slot, -1 when the slot is invalid or free. */
-int fn_800A879C(int slot);
+int effect_slot_result(int slot);
 /* 0x800A87E4: summary of the slots matching (kind, id) (a negative value is a wildcard): bit 0 any running, bit 1 any waiting, bit 2 any pause request, bit 3 any stop request. 0 when none matches. */
-int fn_800A87E4(int kind, int id);
+int effect_slots_status(int kind, int id);
 /* 0x800A88F0: the same summary for one slot (0 for an invalid or free slot). */
-int fn_800A88F0(int slot);
+int effect_slot_status(int slot);
 /* 0x800A8974: wake a waiting slot and/or set its pause request; 0 when the slot cannot take it. */
-int fn_800A8974(int slot, int pause);
-/* 0x800A89F4: free every slot matching (kind, id); returns the OR of their fn_800A8A7C results. */
-int fn_800A89F4(int kind, int id);
+int effect_slot_set_pause(int slot, int pause);
+/* 0x800A89F4: free every slot matching (kind, id); returns the OR of their effect_slot_free results. */
+int effect_free_slots(int kind, int id);
 /* 0x800A8A7C: free one slot (runs on_end, runs the module's epilog and marks it idle when it was the last user); 1 when it was in use. */
-int fn_800A8A7C(int slot);
+int effect_slot_free(int slot);
 /* 0x800A8BA8: start an effect from a loaded module in the last free slot; returns the slot number, or -1 (no module, no free slot, or the entry function finished at once). */
-int fn_800A8BA8(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback on_end, void* user);
-/* 0x800A8D74: fn_800A8BA8 without a callback. */
-int fn_800A8D74(int kind, int id, int arg, s32 arg_b, s32 arg_c);
+int effect_start(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback on_end, void* user);
+/* 0x800A8D74: effect_start without a callback. */
+int effect_start_simple(int kind, int id, int arg, s32 arg_b, s32 arg_c);
 /* 0x800A8D9C: per-frame update of the running slots matching (kind, id) (negative = any). */
-void fn_800A8D9C(int kind, int id);
+void effect_update(int kind, int id);
 /* 0x800A8F48: DVD request callback; OSLinks the module that was read. */
-void fn_800A8F48(DvdRequest* req, int ok);
+void effect_module_read_done(DvdRequest* req, int ok);
 /* 0x800A90AC: load a module (kind, id) with the given priority (negative or above 255 keeps the old one); force reloads it. Returns 1 when it is loaded or queued. */
-int fn_800A90AC(int kind, int id, int priority, int force);
+int effect_module_load(int kind, int id, int priority, int force);
 /* 0x800A93E0: mark linked modules matching (kind, id) that no slot uses as idle; returns how many. */
-int fn_800A93E0(int kind, int id);
+int effect_module_mark_idle(int kind, int id);
 /* 0x800A9498: bring idle modules matching (kind, id) back to linked; returns how many. */
-int fn_800A9498(int kind, int id);
+int effect_module_revive(int kind, int id);
 /* 0x800A9504: the linked module (kind, id), reviving an idle one; NULL when not loaded. */
-EffectModule* fn_800A9504(int kind, int id);
+EffectModule* effect_module_find(int kind, int id);
 /* 0x800A95EC: free the slots and unlink and free every linked or idle module matching (kind, id); 1 when any was. */
-int fn_800A95EC(int kind, int id);
+int effect_module_unload(int kind, int id);
 /* 0x800A9700: the module entry matching kind, id and state (a negative value is a wildcard) with the lowest priority, NULL when none. */
-EffectModule* fn_800A9700(int kind, int id, int state);
+EffectModule* effect_module_search(int kind, int id, int state);
 /* 0x800A9830: set the loose-file directory (a trailing '/' is added), NULL for none. */
-void fn_800A9830(const char* dir);
+void effect_module_set_dir(const char* dir);
 /* 0x800A98C4: boot-time init: free all entries and slots, directory "effect/org/". */
-void fn_800A98C4(void);
+void effect_module_init(void);
 
 #endif /* GAME_EFFECT_MODULE_H */

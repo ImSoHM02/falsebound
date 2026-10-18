@@ -57,22 +57,22 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q1.hdr.flags = 0x806;
     q1.hdr.count_m1 = 3;
     q1.hdr.tag = 0x70;
     q1.hdr.tex_layers = 0;
     q1.hdr.vtx_prog = 0x9D9D9D9DBull;
     q1.hdr.next = NULL;
-    fn_8009FAD4(&q1.hdr, 1);
+    prim_set_mtx(&q1.hdr, 1);
     q2.hdr.flags = 0x806;
     q2.hdr.count_m1 = 3;
     q2.hdr.tag = 0x70;
     q2.hdr.tex_layers = 0;
     q2.hdr.vtx_prog = 0x9D9D9D9DBull;
     q2.hdr.next = NULL;
-    fn_8009FAD4(&q2.hdr, 1);
-    fn_8009F914(&q1.hdr, w->tex, 0);
+    prim_set_mtx(&q2.hdr, 1);
+    prim_set_tex_keep_mode(&q1.hdr, w->tex, 0);
     q1.v[0].uv.u = 0.0f;
     q1.v[0].uv.v = 0.0f;
     q1.v[1].uv.u = 1.0f;
@@ -81,8 +81,8 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
     q1.v[2].uv.v = 1.0f;
     q1.v[3].uv.u = 0.0f;
     q1.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q1.hdr, 1);
-    fn_8009F914(&q2.hdr, w->tex, 0);
+    prim_set_blend_mode(&q1.hdr, 1);
+    prim_set_tex_keep_mode(&q2.hdr, w->tex, 0);
     q2.v[0].uv.u = 0.0f;
     q2.v[0].uv.v = 0.0f;
     q2.v[1].uv.u = 1.0f;
@@ -91,9 +91,9 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
     q2.v[2].uv.v = 1.0f;
     q2.v[3].uv.u = 0.0f;
     q2.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q2.hdr, 2);
-    fn_8009FB34(&q1.hdr, 0x40000);
-    fn_8009FB34(&q2.hdr, 0x40000);
+    prim_set_blend_mode(&q2.hdr, 2);
+    prim_set_flag_bits(&q1.hdr, 0x40000);
+    prim_set_flag_bits(&q2.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             a = (i % 3) * 0x850 + tk + i * 0x1850;
@@ -105,7 +105,7 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
             q1.color.g = cg;
             q1.color.b = cb;
             q1.color.a = ca;
-            fn_800A2768(&s->pos2[i], host->view, &vpx.pos, &depth);
+            math_world_to_view(&s->pos2[i], host->view, &vpx.pos, &depth);
             sz = s->scale[i];
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);
@@ -121,7 +121,7 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
             q1.v[2].pos.y -= dy;
             q1.v[3].pos.x += dy;
             q1.v[3].pos.y -= dx;
-            fn_800A0BE4(&q1.hdr, ot, (u32)(4.0f * (depth - s->scale[i])));
+            gfx_submit(&q1.hdr, ot, (u32)(4.0f * (depth - s->scale[i])));
             if (i % 2 != 0) {
                 al = s->alpha[i];
                 cr = FX_DIV(w->cb[0] * al, w->amax);
@@ -132,7 +132,7 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                fn_800A2768(&s->pos3[i], host->view, &vpx.pos, &depth);
+                math_world_to_view(&s->pos3[i], host->view, &vpx.pos, &depth);
                 sz = s->scale[i];
                 dx = sz * fn_800A99F4(a - 0x2000);
                 dy = sz * fn_800A99F4(a + 0x2000);
@@ -148,7 +148,7 @@ static void fx_swarm40_draw_r3(FxWaveHost230* host, FxSwarm40DrawWork_fxswarm40d
                 q2.v[2].pos.y -= dy;
                 q2.v[3].pos.x += dy;
                 q2.v[3].pos.y -= dx;
-                fn_800A0BE4(&q2.hdr, ot, (u32)(4.0f * (depth - s->scale[i])));
+                gfx_submit(&q2.hdr, ot, (u32)(4.0f * (depth - s->scale[i])));
             }
         }
     }

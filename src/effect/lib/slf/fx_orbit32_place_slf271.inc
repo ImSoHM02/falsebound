@@ -29,7 +29,7 @@ static void fx_orbit32_place_slf271(void* unused, FxSlf271OrbitWork* w, FxSlf271
     Vec pt;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         n = w->laps[i];
         q = w->prog[i];

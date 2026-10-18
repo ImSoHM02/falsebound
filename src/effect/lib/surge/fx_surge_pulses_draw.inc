@@ -27,16 +27,16 @@ static void fx_surge_pulses_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < 4; i++) {
         p = w->pprog[i];
         if (p <= 0) {
@@ -66,11 +66,11 @@ static void fx_surge_pulses_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
             PSVECAdd(&w->pstart[i], &pt[0], &pt[0]);
             PSVECAdd(&w->pstart[i], &pt[1], &pt[1]);
             PSVECAdd(&w->pstart[i], &pt[2], &pt[2]);
-            fn_800A2768(&pt[0], host->view, &dead.pos, &z[0]);
+            math_world_to_view(&pt[0], host->view, &dead.pos, &z[0]);
             pt[0] = dead.pos;
-            fn_800A2768(&pt[1], host->view, &dead.pos, &z[1]);
+            math_world_to_view(&pt[1], host->view, &dead.pos, &z[1]);
             pt[1] = dead.pos;
-            fn_800A2768(&pt[2], host->view, &dead.pos, &z[2]);
+            math_world_to_view(&pt[2], host->view, &dead.pos, &z[2]);
             pt[2] = dead.pos;
             fx_strip_quad(out, pt[0], pt[1], &z[0], 0.0f, w->pw0);
             q.v[0].pos = out[0];
@@ -93,7 +93,7 @@ static void fx_surge_pulses_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
             q.v[3].color.g = 0x40;
             q.v[3].color.b = 0xFF;
             q.v[3].color.a = 0x80;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * z[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * z[0]));
             fx_strip_quad(out, pt[1], pt[2], &z[1], w->pw0, w->pw1);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
@@ -115,7 +115,7 @@ static void fx_surge_pulses_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
             q.v[3].color.g = 0;
             q.v[3].color.b = 0xFF;
             q.v[3].color.a = 0;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * z[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * z[0]));
         }
     }
 }

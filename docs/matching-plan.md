@@ -16,7 +16,7 @@ Status: **approved by the user (2026-10-04).** Start with step 1 (calibration), 
    - Big units (up to 173 functions): workers take turns on the same unit, each taking the next batch of about 15-25 functions **in address order**. `.rodata` pool layout depends on first use across the whole unit, so going in order keeps data matching. Commit after every batch. The unit flips to `Matching` when everything matches.
    - Different units run in parallel, **at most 4-5 workers at a time** (user preference).
 3. **Order** (driven by the port goals in `docs/contributing.md`):
-   1. Main loop and timing: `game/main.c`, `game/sys_init.c`. The 30 Hz loop and the retrace wait (`fn_8009E094`) are where update and render get decoupled.
+   1. Main loop and timing: `game/main.c`, `game/sys_init.c`. The 30 Hz loop and the retrace wait (`vi_wait_frame`) are where update and render get decoupled.
    2. Input: `game/pad.c`. Then `game/camera.c`.
    3. Rendering: `game/gxstate.c`, `game/model.c`, `game/light.c`, `game/fog.c`. This is what Aurora replaces.
    4. Text, files and save: `game/text.c`, `game/dvd_file.c`, `game/save.c`, `game/asset_path.c`.
@@ -53,7 +53,7 @@ The 233 effect modules (about a million PowerPC instructions, roughly three time
    - Proof that a module rebuilt from C (`dtk rel make`) is byte-identical to the sliced original. Check first how dtk reproduces the header's junk `nameOffset`/`nameSize` and the module ids.
    - At least one sample module fully matched, to settle its compiler and flags.
 2. **Matching:** one module per worker (one source file per agent), alongside or after the `main.dol` game units, inside the 4-5 worker cap. All modules share the command protocol, the work-area layout and the same 120 imports, so record shared types in `include/game/` as they are found; later modules should go faster than the first. Do the effects seen most often first.
-3. **Port meanwhile:** the port's effect loader maps every module not yet decompiled to a stub that reports finished (result 5) at once. Battles then run without that effect's visuals and probably without the attack animations it drives. Decompiled modules plug into the `(kind, id)` table as they match. To check before relying on it: whether battle code uses an effect's result beyond "finished" (`fn_800A879C`).
+3. **Port meanwhile:** the port's effect loader maps every module not yet decompiled to a stub that reports finished (result 5) at once. Battles then run without that effect's visuals and probably without the attack animations it drives. Decompiled modules plug into the `(kind, id)` table as they match. To check before relying on it: whether battle code uses an effect's result beyond "finished" (`effect_slot_result`).
 
 ## Inputs for workers
 

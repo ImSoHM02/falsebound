@@ -9,12 +9,12 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     int i;
     int j;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-    w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
-    w->tex[5] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+    w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x24);
+    w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 1);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL &&
         w->tex[5] != NULL) {
         ret = 0;

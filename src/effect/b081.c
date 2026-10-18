@@ -44,8 +44,8 @@
  */
 typedef struct B081Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
-    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x0004 */ s32 target;  /* first target mask (effect_get_arg_c) */
+    /* 0x0008 */ s32 source;  /* second target mask (effect_get_arg_b) */
     /* 0x000C */ f32 scale;
     /* 0x0010 */ GameTexBuf* tex0;
     /* 0x0014 */ GameTexBuf* tex1;
@@ -94,8 +94,8 @@ s32 _unresolved(B081Work* w, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B081Work));
-        w->target = fn_800A8684();
-        w->source = fn_800A86A4();
+        w->target = effect_get_arg_c();
+        w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
@@ -107,9 +107,9 @@ s32 _unresolved(B081Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+        w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         fn_800ACEB0(w->target, 0, 0x57);
         fn_800ACEB0(w->target, 1, 0x60);
         fn_800ACEB0(w->target, 2, 0x45);

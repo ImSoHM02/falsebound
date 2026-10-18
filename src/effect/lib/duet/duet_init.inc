@@ -11,11 +11,11 @@ static s32 DUET_INIT(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     int i;
     u32 u;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 5);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x29);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x16);
-    w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 5);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 1);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x16);
+    w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL) {
         ret = 0;
     } else {

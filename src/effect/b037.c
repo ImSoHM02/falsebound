@@ -75,10 +75,10 @@ s32 _unresolved(B037Work* w, s32 cmd)
         return 0;
     }
     w->ctl.running = 0;
-    fn_80093340(w->ctl.view);
-    fn_800930D8(w->ctl.base);
-    t0 = fn_800A8684();
-    t1 = fn_800A86A4();
+    cam_copy_view_mtx(w->ctl.view);
+    cam_get_billboard_mtx(w->ctl.base);
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
     if (w->ctl.frame < 0x6E) {
         fn_800ACE40(t0, 0, &w->ctl.src);
     }

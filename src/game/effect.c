@@ -47,8 +47,8 @@ int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, int alpha, c
 
 /* Pad queries (defined in pad.c, see game/pad.h). The battle code reads the stick as a plain int and sign-extends at the use, so a pad.h s8 prototype
    (extsb right after the call) would not match here. */
-int fn_80092B08(s32 port, s32 kind);
-u32 fn_80092C84(s32 port, s32 kind, u32 bits);
+int game_pad_get_stick(s32 port, s32 kind);
+u32 game_pad_query(s32 port, s32 kind, u32 bits);
 #ifdef TARGET_PC
 /* PC: where the target marker of monster `mon` of `side` was drawn (prim units, port/src/port_mouse_ui.c). */
 void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
@@ -89,7 +89,7 @@ typedef struct BarPrim {
 #define EFFECT_ABS(x) ((x) >= 0 ? (x) : -(x))
 
 typedef struct BattleStatusTint {
-    u8 blend;  /* blend mode of fn_8009590C */
+    u8 blend;  /* blend mode of model_set_color_b */
     u8 rgb[3]; /* colour, scaled by BattleState.hud_dim / 128 */
     u8 pad;
 } BattleStatusTint; /* size 5 */
@@ -262,11 +262,11 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
     b->hud_dim = 0x80;
     b->icon_style = 4;
     b->unk415 = 2;
-    b->unk41B = fn_8009E1E8();
-    fn_8009E1C4(0);
+    b->unk41B = dbg_overlay_get();
+    dbg_overlay_set(0);
     b->fl.slow = 0;
-    b->fl.hud6 = fn_8009D874();
-    fn_8009D894(0);
+    b->fl.hud6 = sys_step_get();
+    sys_step_set(0);
     b->fl.go_done = 0;
     b->fl.hud4 = 1;
     b->fl.init_done = 0;
@@ -340,7 +340,7 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
     fn_800ACC30(2, -1, -1, -1, -1);
     fn_800AC5FC(0, -1, -1, -1);
     fn_800AA4B0();
-    fn_80093DD4();
+    cam_fx_clear_all();
     fn_800C0F4C();
 }
 
@@ -355,24 +355,24 @@ void fn_800C1BC0(s32 flags)
     s32 side;
     s32 mon;
 
-    scene = fn_8009C110(-1);
-    fn_8009005C(4, 0, 0);
+    scene = sys_scene_get(-1);
+    asset_load(4, 0, 0);
     if (scene == 8) {
-        fn_8009005C(0, 6, 0);
+        asset_load(0, 6, 0);
         fn_800C23A4();
     }
     if (flags & 4) {
         for (side = 0; side < 2; side++) {
             f = fn_800A6A88(side, fn_800A67E8(side, fn_800AE6DC(side))->id & 0xF);
             if (f != NULL && f->marshal < 0x39) {
-                fn_8009005C(5, f->marshal, f->marshal);
+                asset_load(5, f->marshal, f->marshal);
             }
         }
         for (side = 0, bs = b->side; side < 2; side++, bs++) {
             bm = bs->monster;
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-                    fn_8009005C(1, bm->slot->id, fn_800A5580(bm->slot->id));
+                    asset_load(1, bm->slot->id, fn_800A5580(bm->slot->id));
                 }
             }
         }
@@ -458,7 +458,7 @@ void fn_800C159C(s32 arena_id, s32 story)
             break;
         }
     }
-    fn_800A4F18(env->fog_type, &env->fog_color, env->fog_start, env->fog_end);
+    fog_set_simple(env->fog_type, &env->fog_color, env->fog_start, env->fog_end);
     for (i = 0; i < 20; i++, p++) {
         slot = i + 0x14;
         id = p->model_id;
@@ -484,34 +484,34 @@ void fn_800C159C(s32 arena_id, s32 story)
             fn_80096D74(slot, 0);
         }
         if (p->joint_mask[story] != 0) {
-            fn_80090918(mask, 0, 0x20); /* x64-safe: pointer-free */
+            game_memset(mask, 0, 0x20); /* x64-safe: pointer-free */
             for (k = 0; k < 32; k++) {
                 if (p->joint_mask[story] & (1 << k)) {
                     mask[k / 8] |= 1 << (k % 8);
                 }
             }
-            fn_80095584(slot, mask);
+            model_set_pobj_mask(slot, mask);
         } else {
-            fn_80095584(slot, NULL);
+            model_set_pobj_mask(slot, NULL);
         }
-        if (id != fn_8009A29C(slot)) {
-            if (lbl_8018AD90.mode != 0) {
+        if (id != model_get_id(slot)) {
+            if (asset_load_mode.mode != 0) {
                 pending = 1;
             } else {
-                fn_8009B414(slot, id);
+                model_load(slot, id);
             }
         }
         pos.x = p->pos[0];
         pos.y = p->pos[1];
         pos.z = p->pos[2];
-        fn_80095C74(slot, &pos);
+        model_set_pos(slot, &pos);
         rot.x = 3.14159274f * (f32) p->rot_deg[0] / 180.0f;
         rot.y = 3.14159274f * (f32) p->rot_deg[1] / 180.0f;
         rot.z = 3.14159274f * (f32) p->rot_deg[2] / 180.0f;
-        fn_80095B90(slot, &rot);
+        model_set_rot(slot, &rot);
     }
     if (pending != 0) {
-        fn_8009B7FC(0, arena_id, 0);
+        model_load_scene(0, arena_id, 0);
     }
     for (i = 0; i < 20; i++) {
         fn_80096D20(i, has_a);
@@ -520,12 +520,12 @@ void fn_800C159C(s32 arena_id, s32 story)
     if (arena_id == 0xE || arena_id == 0x11 || arena_id == 0x12) {
         tp = tint[arena_id == 0x12][story];
         for (i = 0; i < 2; i++, tp++) {
-            fn_8009590C(i + 0x14, tp->blend, (GXColor*) tp->rgb);
+            model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
         }
     }
     c = t;
-    fn_8009590C(0x27, 1, &c);
-    fn_80095C74(0x27, &far);
+    model_set_color_b(0x27, 1, &c);
+    model_set_pos(0x27, &far);
     fn_80096FB8(0x27, 0);
 }
 
@@ -547,16 +547,16 @@ void fn_800C13C4(s32 flags)
             ms = fn_800AE52C(side, mon);
             if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
                 id = fn_800A5580(bm->slot->id);
-                frames = fn_800964E8(ms, -1);
+                frames = model_get_anim_length(ms, -1);
                 fn_80096FB8(ms, 1);
                 fn_80096F14(ms, 1);
-                if (id != fn_8009A29C(ms)) {
-                    fn_8009B414(ms, id);
+                if (id != model_get_id(ms)) {
+                    model_load(ms, id);
                 }
-                fn_80095B90(ms, side == 0 ? &rot : NULL);
+                model_set_rot(ms, side == 0 ? &rot : NULL);
                 fn_80096418(ms, (f32) (s32) ((f32) frames * ((f32) HSD_Rand() / 65536.0f)));
             } else {
-                fn_8009BC54(ms, 0x270F);
+                model_empty(ms, 0x270F);
             }
         }
     }
@@ -637,16 +637,16 @@ void fn_800C10B4(void)
     s32 i;
     s32 j;
 
-    fn_800943E8(0, &eye);
-    fn_80094298(0, &interest);
+    cam_get_eye(0, &eye);
+    cam_get_interest(0, &interest);
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
-            fn_8009436C(0, (Vec*) &arena->cam_pos_a[i][j]);
+            cam_set_eye(0, (Vec*) &arena->cam_pos_a[i][j]);
             fn_800B8DD8(i, j, -1000.0f);
             fn_800B8DD8(i, j, 20.0f);
         }
     }
-    fn_8009436C(0, &eye);
+    cam_set_eye(0, &eye);
 }
 
 /* @fn fn_800C0F4C */
@@ -655,14 +655,14 @@ void fn_800C0F4C(void)
     static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
     BattleState* b = &lbl_801BF7E0;
     Formation* f = fn_800A6A88(1, fn_800A67E8(1, b->side[1].army_slot)->id & 0xF);
-    s32 scene = fn_8009C110(-1);
+    s32 scene = sys_scene_get(-1);
     const u16* row = battle_bgm[fn_800A7218()];
     s32 cue = row[b->side[1].army_slot == 0];
 
     if (scene != 8) {
         if (f != NULL) {
             if (scene == 2) {
-                if (fn_8009E22C(2) >= 5) {
+                if (dbg_var_get(2) >= 5) {
                     cue = row[0];
                     switch (f->marshal) {
                     case 0x30:
@@ -699,8 +699,8 @@ void fn_800C0F4C(void)
                 }
             }
         }
-        fn_800CA714(0x1009);
-        fn_800CA714(cue);
+        snd_play(0x1009);
+        snd_play(cue);
     }
 }
 
@@ -733,8 +733,8 @@ void fn_800C0DE8(s32 flags)
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL) {
                     ms = fn_800AE52C(side, mon);
-                    if (fn_8009A29C(ms) != fn_800A5580(bm->slot->id) || fn_800970D0(ms) == 0 || fn_800B799C(side, mon) == 0) {
-                        fn_80095988(ms, 0);
+                    if (model_get_id(ms) != fn_800A5580(bm->slot->id) || model_is_loaded(ms) == 0 || fn_800B799C(side, mon) == 0) {
+                        model_set_alpha(ms, 0);
                     }
                 }
             }
@@ -799,9 +799,9 @@ void fn_800C0B8C(s32 mask)
     while (fn_800AE47C(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
         if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-            fn_800A9498(0, MON_FX_B(bm->slot->id));
+            effect_module_revive(0, MON_FX_B(bm->slot->id));
             if (bm->slot->def->fxm.w.fx_module < 0xFFF) {
-                fn_800A9498(1, bm->slot->def->fxm.w.fx_module);
+                effect_module_revive(1, bm->slot->def->fxm.w.fx_module);
             }
         }
     }
@@ -809,9 +809,9 @@ void fn_800C0B8C(s32 mask)
     while (fn_800AE47C(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
         if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-            fn_800A90AC(0, MON_FX_B(bm->slot->id), 2, 0);
+            effect_module_load(0, MON_FX_B(bm->slot->id), 2, 0);
             if (bm->slot->def->fxm.w.fx_module < 0xFFF) {
-                fn_800A90AC(1, bm->slot->def->fxm.w.fx_module, 1, 0);
+                effect_module_load(1, bm->slot->def->fxm.w.fx_module, 1, 0);
             }
         }
     }
@@ -821,7 +821,7 @@ void fn_800C0B8C(s32 mask)
 void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
-        fn_80090918(m, 0, sizeof(BattleMonster));
+        game_memset(m, 0, sizeof(BattleMonster));
         if (from != NULL && from->id < MONSTER_NONE) {
             m->slot = from;
             m->hp_shown = from->stats.hp;
@@ -1001,22 +1001,22 @@ s32 fn_800C0604(MonsterStats* st)
 void fn_800C0590(void)
 {
     BattleState* b = &lbl_801BF7E0;
-    s32 scene = fn_8009C110(-1);
+    s32 scene = sys_scene_get(-1);
 
-    fn_8008FD14(4, 0);
+    asset_release(4, 0);
     if (scene == 8) {
-        fn_8008FD14(0, 6);
+        asset_release(0, 6);
     }
-    fn_8009E1C4(b->unk41B);
-    fn_8009D894(b->fl.hud6);
+    dbg_overlay_set(b->unk41B);
+    sys_step_set(b->fl.hud6);
 }
 
 /* @fn fn_800BF650 */
 void fn_800BF650(void)
 {
     BattleState* b = &lbl_801BF7E0;
-    s32 scene = fn_8009C110(-1);
-    s32 dbg = fn_8009E1E8();
+    s32 scene = sys_scene_get(-1);
+    s32 dbg = dbg_overlay_get();
     s32 popups = fn_800AE080();
     Vec bb[2];
     Vec pos;
@@ -1052,33 +1052,33 @@ void fn_800BF650(void)
     ArmySlot* as1;
     u8 u;
 
-    pressed = fn_80092C84(0, 1, -1);
-    fn_80092C84(0, 2, -1);
-    held = fn_80092C84(0, 0, -1);
+    pressed = game_pad_query(0, 1, -1);
+    game_pad_query(0, 2, -1);
+    held = game_pad_query(0, 0, -1);
     if (scene == 8) {
         if ((pressed & 0x1000) || b->order_head > 2) {
-            fn_8009D660();
+            scene_request_pop();
             return;
         }
         if (b->phase == 5) {
             fn_800B9024(0, 1, 1);
         }
     } else {
-        t = fn_800935F8() == 0;
+        t = cam_is_model_cam_playing() == 0;
         if (b->fl.wait_load) {
             t = 0;
         }
         fn_80096FB8(0x27, t);
     }
     fn_800AA484();
-    anyfx = fn_800939B8(0, 0);
-    anyfx = anyfx | fn_800939B8(0, 1);
+    anyfx = cam_fx_update(0, 0);
+    anyfx = anyfx | cam_fx_update(0, 1);
     if (anyfx != 0) {
         if (b->fl.slow && dbg < 6) {
-            fn_8009E1C4(dbg + 1);
+            dbg_overlay_set(dbg + 1);
         }
     } else if (dbg > 0) {
-        fn_8009E1C4(dbg - 1);
+        dbg_overlay_set(dbg - 1);
     } else {
         b->fl.slow = 0;
     }
@@ -1088,7 +1088,7 @@ void fn_800BF650(void)
         } else {
             b->unk409 = -0x10;
         }
-        fn_800CA714(0x9004);
+        snd_play(0x9004);
     }
     if (held & 0x1000) {
         held_start = 1;
@@ -1113,9 +1113,9 @@ void fn_800BF650(void)
         }
         if (fn_800AE47C(&sel, &side, &mon) != 0) {
             ms = fn_800AE52C(side, mon);
-            if (fn_80095CF8(ms, &pos) != 0 && fn_800961AC(ms, bb) != 0) {
+            if (model_get_center(ms, &pos) != 0 && model_get_bounds_recorded(ms, bb) != 0) {
                 pos.y = 5.0f + bb[1].y;
-                fn_80095C74(0x27, &pos);
+                model_set_pos(0x27, &pos);
             } else {
                 fn_80096FB8(0x27, 0);
             }
@@ -1214,7 +1214,7 @@ void fn_800BF650(void)
     }
     if (b->fl.wait_load) {
         if (!b->fl.go_pending) {
-            if (fn_80092488(0, 1) != NULL) {
+            if (dvd_request_find(0, 1) != NULL) {
                 return;
             }
             b->fl.go_pending = 1;
@@ -1223,14 +1223,14 @@ void fn_800BF650(void)
             for (j = 0; j < 3; j++) {
                 if (fn_800B799C(i, j) != 0) {
                     ms = fn_800AE52C(i, j);
-                    dbg = fn_800959CC(ms);
-                    if (fn_800CA814(i * 3 + j + 1) == 0 || dbg < 0x80) {
+                    dbg = model_get_alpha(ms);
+                    if (snd_group_loaded(i * 3 + j + 1) == 0 || dbg < 0x80) {
                         return;
                     }
                 }
             }
         }
-        if (fn_80092554() != 0) {
+        if (dvd_any_pending() != 0) {
             return;
         }
         b->fl.wait_load = 0;
@@ -1253,7 +1253,7 @@ void fn_800BF650(void)
         delay = 0;
         bonus = -1;
         if (scene == 8) {
-            fn_8009D660();
+            scene_request_pop();
             return;
         }
         res = fn_800BA01C(&out);
@@ -1331,7 +1331,7 @@ void fn_800BF650(void)
                     fn_800BA328(0, 0x1F4);
                 }
             }
-            fn_80096B38(0x27, 1);
+            model_set_default_set(0x27, 1);
             fn_80096B14(0x27, 1);
         } else if (res == 2) {
             fn_800BA658(0, 5);
@@ -1344,7 +1344,7 @@ void fn_800BF650(void)
                 fn_800C0F48(0, 0, 5);
                 delay = 0x1E;
             }
-            fn_80096B38(0x27, 2);
+            model_set_default_set(0x27, 2);
             fn_80096B14(0x27, 2);
         }
         if (bonus > 0) {
@@ -1407,23 +1407,23 @@ void fn_800BF650(void)
                 }
             }
         }
-        fn_800CA714(0x1039);
+        snd_play(0x1039);
         b->phase = 0x81;
         return;
     case 0x81:
         if (popups == 0) {
             if (b->unk3F4 != 0) {
-                fn_800CA714(0x8700);
-                fn_800CA714(0x8701);
-                fn_800CA714(0x103A);
+                snd_play(0x8700);
+                snd_play(0x8701);
+                snd_play(0x103A);
             } else if (b->unk415 == 0) {
-                fn_800CA714(0x8704);
-                fn_800CA714(0x8705);
-                fn_800CA714(0x1041);
+                snd_play(0x8704);
+                snd_play(0x8705);
+                snd_play(0x1041);
             } else {
-                fn_800CA714(0x8702);
-                fn_800CA714(0x8703);
-                fn_800CA714(0x103A);
+                snd_play(0x8702);
+                snd_play(0x8703);
+                snd_play(0x103A);
             }
             b->phase = 0x82;
     case 0x82:
@@ -1434,14 +1434,14 @@ void fn_800BF650(void)
             }
             if (fn_800BA5F4(0) != 0) {
                 if (fn_800BA6C4(0) != 0) {
-                    fn_800CA714(0x9007);
+                    snd_play(0x9007);
                 }
                 delay = 1;
             }
             for (i = 0; i < 3; i++) {
                 if (fn_800BA40C(0, i) != 0) {
                     if (fn_800BA594(0, i) != 0) {
-                        fn_800CA714(0x9007);
+                        snd_play(0x9007);
                     }
                     delay = 1;
                 }
@@ -1458,7 +1458,7 @@ void fn_800BF650(void)
             b->timer = b->timer - 1;
             return;
         }
-        fn_8009D660();
+        scene_request_pop();
         return;
     default:
         if ((b->phase != 5 || popups == 0) && (b->phase < 0x17 || (popups == 0 && anyfx == 0)) && (b->hud_40E == 0 || b->hud_40E >= 0x80)
@@ -1487,8 +1487,8 @@ void fn_800BC070(s32 side, s32 mon)
     BattleSide* bs = &b->side[side];
     BattleMonster* bm = &bs->monster[mon];
     s32 ai = fn_800AE5FC(side);
-    u32 pressed = fn_80092C84(0, 1, -1);
-    u32 rep = fn_80092C84(0, 2, -1);
+    u32 pressed = game_pad_query(0, 1, -1);
+    u32 rep = game_pad_query(0, 2, -1);
     const MonsterDef* def;
     MonsterStats* st;
     BattleMenuEntry* e;
@@ -1557,16 +1557,16 @@ void fn_800BC070(s32 side, s32 mon)
                                 b->phase = 9;
                                 break;
                             }
-                            fn_800CA714(0x9002);
+                            snd_play(0x9002);
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         handled = 1;
                         break;
                     }
                 }
-                if (handled == 0 && fn_8009E1E8() == 0) {
-                    stick = fn_80092B08(0, 1);
+                if (handled == 0 && dbg_overlay_get() == 0) {
+                    stick = game_pad_get_stick(0, 1);
                     dx = 0;
                     dy = 0;
                     if (rep & 2) {
@@ -1582,7 +1582,7 @@ void fn_800BC070(s32 side, s32 mon)
                     if (dx != 0 || dy != 0) {
                         fn_800B9024(0, dx, dy);
                         b->phase = 4;
-                        fn_800CA714(0x9006);
+                        snd_play(0x9006);
                         return;
                     }
                     if ((s8) stick != 0) {
@@ -1627,17 +1627,17 @@ void fn_800BC070(s32 side, s32 mon)
             tside = side ^ t;
             if (pressed & 0x200) {
                 b->phase = b->unk404[1];
-                fn_800CA714(0x9001);
+                snd_play(0x9001);
                 return;
             }
-            if (fn_8009E1E8() == 0 && (rep & 3)) {
+            if (dbg_overlay_get() == 0 && (rep & 3)) {
                 v = -1;
                 if (rep & 1) {
                     v = 1;
                 }
                 fn_800B9024(t + 1, v, 0);
                 b->phase = t + 0x13;
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
                 return;
             }
             if (pressed & 0x100) {
@@ -1653,12 +1653,12 @@ void fn_800BC070(s32 side, s32 mon)
             select_target:
                 bit = (1 << v) << (tside * 8);
                 if (!(b->unk3F4 & bit)) {
-                    fn_800CA714(0x900A);
+                    snd_play(0x900A);
                     return;
                 }
                 b->unk3D8 = bit;
                 b->phase = b->unk404[0];
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
                 return;
             }
             break;
@@ -1689,7 +1689,7 @@ void fn_800BC070(s32 side, s32 mon)
             fn_800C0F48(side, mon, 0);
             fn_800BA474(side, mon, 4);
             fn_800BA328(side, 0x64);
-            fn_800A90AC(0, MON_FX_B(bm->slot->id), 2, 0);
+            effect_module_load(0, MON_FX_B(bm->slot->id), 2, 0);
             b->phase = 0x18;
             b->timer = 6;
             b->fl.hud4 = 0;
@@ -1699,7 +1699,7 @@ void fn_800BC070(s32 side, s32 mon)
             f = (f32) (6 - b->timer) * 0.25f;
             fn_800B3AB0(side, mon, f < 1.0f ? f : 1.0f);
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x19;
         case 0x19: {
                 s32 sel;
@@ -1708,8 +1708,8 @@ void fn_800BC070(s32 side, s32 mon)
                 ms = fn_800AE52C(side, mon);
                 sel = b->unk3D8;
                 fn_80096B14(ms, 1);
-                b->unk3F0 = fn_800A8D74(0, MON_FX_B(bm->slot->id), 0, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(0, MON_FX_B(bm->slot->id), 0, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->unk3EC = 0;
                 while (fn_800AE47C(&sel, &s, &m) != 0) {
                     if (fn_800B76F0(side, mon, s, m) != 0) {
@@ -1840,14 +1840,14 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x25;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x25:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x26;
         case 0x26:
                 {
@@ -1857,8 +1857,8 @@ void fn_800BC070(s32 side, s32 mon)
                     ms = fn_800AE52C(side, mon);
                     all = b->unk3D8;
                     fn_80096B14(ms, 3);
-                    b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                    fn_800A86C4(b->unk3F0, 1);
+                    b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                    effect_set_delay(b->unk3F0, 1);
                     b->unk3EC = 0;
                     while (fn_800AE47C(&all, &s, &m) != 0) {
                         if (fn_800B6A4C(side, mon, s, m) != 0) {
@@ -1918,14 +1918,14 @@ void fn_800BC070(s32 side, s32 mon)
                 }
                 fn_800B8938(side, bm->f29.link_b);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x29;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x29:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x2A;
         case 0x2A:
                 fn_800AE52C(side, mon);
@@ -1938,8 +1938,8 @@ void fn_800BC070(s32 side, s32 mon)
                 if (lk < 3) {
                     mask |= (1 << lk) << (side * 8);
                 }
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, mask);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, mask);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x2B;
         case 0x2B:
                 if (fn_800B62F8(side, mon, b->unk3D8) != 0) {
@@ -1968,20 +1968,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x2D;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x2D:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x2E;
         case 0x2E:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x2F;
         case 0x2F:
                 if (fn_800B5E0C(side, mon, b->unk3D8) != 0) {
@@ -2010,14 +2010,14 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x31;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x31:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x32;
         case 0x32:
                 {
@@ -2027,8 +2027,8 @@ void fn_800BC070(s32 side, s32 mon)
                     ms = fn_800AE52C(side, mon);
                     all = b->unk3D8;
                     fn_80096B14(ms, 3);
-                    b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                    fn_800A86C4(b->unk3F0, 1);
+                    b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                    effect_set_delay(b->unk3F0, 1);
                     b->unk3EC = 0;
                     while (fn_800AE47C(&all, &s, &m) != 0) {
                         if (fn_800B5C1C(side, mon, s, m) != 0) {
@@ -2066,20 +2066,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x35;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x35:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x36;
         case 0x36:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x37;
         case 0x37:
                 if (fn_800B5918(side, mon, b->unk3D8) != 0) {
@@ -2108,20 +2108,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x39;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x39:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x3A;
         case 0x3A:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x3B;
         case 0x3B:
                 if (fn_800B5730(side, mon, b->unk3D8) != 0) {
@@ -2150,20 +2150,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x3D;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x3D:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x3E;
         case 0x3E:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x3F;
         case 0x3F:
                 if (fn_800B55C4(side, mon, b->unk3D8) != 0) {
@@ -2192,20 +2192,20 @@ void fn_800BC070(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, def->fxm.w.fx_module, 1, 0);
+            effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x41;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x41:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x42;
         case 0x42:
                 ms = fn_800AE52C(side, mon);
                 fn_80096B14(ms, 3);
-                b->unk3F0 = fn_800A8D74(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x43;
         case 0x43:
                 if (fn_800B5458(side, mon, b->unk3D8) != 0) {
@@ -2241,22 +2241,22 @@ void fn_800BC070(s32 side, s32 mon)
                         case 0x100:
                             b->skill_slot = i;
                             b->phase = 0xF;
-                            fn_800CA714(0x9002);
+                            snd_play(0x9002);
                             break;
                         case 0x200:
                             b->phase = 5;
-                            fn_800CA714(0x9001);
+                            snd_play(0x9001);
                             break;
                         }
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                     handled = 1;
                     break;
                 }
             }
-            if (handled == 0 && fn_8009E1E8() == 0) {
-                stick = fn_80092B08(0, 1);
+            if (handled == 0 && dbg_overlay_get() == 0) {
+                stick = game_pad_get_stick(0, 1);
                 dx = 0;
                 dy = 0;
                 if (rep & 2) {
@@ -2272,7 +2272,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (dx != 0 || dy != 0) {
                     fn_800B9024(0, dx, dy);
                     b->phase = 0xD;
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     return;
                 }
                 if ((s8) stick != 0) {
@@ -2397,19 +2397,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x4E;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x4E:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x4F;
         case 0x4F:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x50;
         case 0x50:
                 if (fn_800B52E4(side, mon, b->unk3D8) != 0) {
@@ -2439,19 +2439,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x52;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x52:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x53;
         case 0x53:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x54;
         case 0x54:
                 if (fn_800B50CC(side, mon, b->unk3D8) != 0) {
@@ -2481,19 +2481,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x56;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x56:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x57;
         case 0x57:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x58;
         case 0x58:
                 if (fn_800B4E44(side, mon, b->unk3D8) != 0) {
@@ -2523,19 +2523,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x5A;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x5A:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x5B;
         case 0x5B:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x5C;
         case 0x5C:
                 if (fn_800B494C(side, mon, b->unk3D8) != 0) {
@@ -2565,14 +2565,14 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x5E;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x5E:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x5F;
         case 0x5F:
                 mask = b->unk3D8;
@@ -2587,8 +2587,8 @@ void fn_800BC070(s32 side, s32 mon)
                         mask |= (1 << v) << (side * 8);
                     }
                 }
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x60;
         case 0x60:
                 if (fn_800B4760(side, mon, b->unk3D8) != 0) {
@@ -2618,19 +2618,19 @@ void fn_800BC070(s32 side, s32 mon)
             if (sk->target_mode == 4) {
                 fn_800BA328(side, 0x64);
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x62;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x62:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x63;
         case 0x63:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x64;
         case 0x64:
                 if (fn_800B43F0(side, mon, b->unk3D8) != 0) {
@@ -2677,7 +2677,7 @@ void fn_800BC070(s32 side, s32 mon)
                 b->timer = 0;
                 return;
             }
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->unk3F8 = combo;
             b->unk3F4 = b->acting_latch | ((1 << m) << (s * 8));
             b->unk3FC = mon;
@@ -2695,19 +2695,19 @@ void fn_800BC070(s32 side, s32 mon)
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
             fn_800BA328(side, 0x96);
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x66;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
         case 0x66:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x67;
         case 0x67:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x68;
         case 0x68:
                 if (fn_800B4264(side, mon, b->unk3FC) != 0) {
@@ -2720,8 +2720,8 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x69:
-            if (fn_800CA814(b->unk3FC + (side * 3 + 1)) != 0 && fn_80092554() == 0) {
-                fn_800A8974(b->unk3F0, 0);
+            if (snd_group_loaded(b->unk3FC + (side * 3 + 1)) != 0 && dvd_any_pending() == 0) {
+                effect_slot_set_pause(b->unk3F0, 0);
                 fn_800C10B4();
                 fn_800B9698(0, 0, 0);
                 b->phase = 0x6A;
@@ -2730,7 +2730,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x6A:
-            if (fn_800A88F0(b->unk3F0) == 0) {
+            if (effect_slot_status(b->unk3F0) == 0) {
                 b->fl.hud4 = 1;
                 BC_WAIT();
                 fn_800B8918();
@@ -2763,7 +2763,7 @@ void fn_800BC070(s32 side, s32 mon)
                 return;
             }
             fn_800C0F48(side, mon, sk->value + 7);
-            fn_800A90AC(1, sk->fxm.w.fx_module, 0, 0);
+            effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             v = sk->value;
             b->unk3F4 = v;
             b->phase = 0x6B;
@@ -2774,12 +2774,12 @@ void fn_800BC070(s32 side, s32 mon)
             }
         case 0x6B:
             BC_WAIT();
-            if (fn_800A9700(-1, -1, 1) == NULL) {
+            if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x6C;
         case 0x6C:
                 sk = fn_800A5660(st->skill[b->skill_slot].id);
-                b->unk3F0 = fn_800A8D74(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                fn_800A86C4(b->unk3F0, 1);
+                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+                effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x6D;
         case 0x6D:
                 if (fn_800B3FF8(side, 0, mon) != 0) {
@@ -2791,14 +2791,14 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x6E:
-            if (fn_800CA814(side * 3 + 1) != 0 && fn_80092554() == 0) {
+            if (snd_group_loaded(side * 3 + 1) != 0 && dvd_any_pending() == 0) {
                 fn_800C159C(b->arena, b->unk3F8);
                 b->phase = 0x6F;
                 return;
             }
             break;
         case 0x6F:
-            if (fn_80092554() == 0) {
+            if (dvd_any_pending() == 0) {
                 fn_800C1178();
                 fn_800D378C(b->unk3F8 + 0x055D4A80);
                 b->phase = 0x70;
@@ -2807,7 +2807,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x70:
-            if (fn_800A88F0(b->unk3F0) == 0) {
+            if (effect_slot_status(b->unk3F0) == 0) {
                 b->fl.hud4 = 1;
                 BC_WAIT();
                 fn_800B8918();
@@ -2839,20 +2839,20 @@ void fn_800BC070(s32 side, s32 mon)
                             case 0x100:
                                 b->phase = 0x7E;
                                 b->unk410 = 0;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x800:
                                 b->unk3F4 = (b->unk3F4 + 1) % 2;
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 break;
                             case 0x200:
                                 b->phase = 5;
                                 b->fl.hud4 = 1;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         handled = 1;
                         break;
@@ -2867,7 +2867,7 @@ void fn_800BC070(s32 side, s32 mon)
                         }
                         t = cur + v;
                         b->unk3F8 = (t + 3) % 3;
-                        fn_800CA714(0x9006);
+                        snd_play(0x9006);
                         return;
                     }
                     if (rep & 0x60) {
@@ -2878,7 +2878,7 @@ void fn_800BC070(s32 side, s32 mon)
                         }
                         t = cur + v;
                         b->unk3FC = (t + 3) % 3;
-                        fn_800CA714(0x9004);
+                        snd_play(0x9004);
                         return;
                     }
                 }
@@ -2895,11 +2895,11 @@ void fn_800BC070(s32 side, s32 mon)
                             switch (e->unk0) {
                             case 0x200:
                                 b->phase = 0x7D;
-                                fn_800CA714(0x9001);
+                                snd_play(0x9001);
                                 break;
                             }
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         handled = 1;
                         break;
@@ -2914,7 +2914,7 @@ void fn_800BC070(s32 side, s32 mon)
                         }
                         t = cur + v;
                         b->unk3FD = (t + 3) % 3;
-                        fn_800CA714(0x9006);
+                        snd_play(0x9006);
                         return;
                     }
                     if (rep & 0x60) {
@@ -2925,7 +2925,7 @@ void fn_800BC070(s32 side, s32 mon)
                         }
                         t = cur + v;
                         b->unk3FC = (t + 3) % 3;
-                        fn_800CA714(0x9004);
+                        snd_play(0x9004);
                         return;
                     }
                 }
@@ -3771,8 +3771,8 @@ void fn_800BA328(s32 side, s32 v)
     u32 amount;
     u32 room;
 
-    if (fn_8009C110(-1) == 2) {
-        idx = fn_8009A25C(fn_800AE52C(side, 0));
+    if (sys_scene_get(-1) == 2) {
+        idx = model_get_index(fn_800AE52C(side, 0));
         if (idx >= 0xA1 && idx <= 0xA3) {
             return;
         }
@@ -3997,8 +3997,8 @@ s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
         return 0;
     }
     id = as->id;
-    if (fn_800CAB1C(group, MON_ART(id) + 1, force) != 0 && (force != 0 || lbl_8018AD90.mode == 0)) {
-        fn_800CA944(0, MON_ART(id), force);
+    if (snd_set_group_bank(group, MON_ART(id) + 1, force) != 0 && (force != 0 || asset_load_mode.mode == 0)) {
+        snd_load_cues(0, MON_ART(id), force);
     }
     return 1;
 }
@@ -4013,15 +4013,15 @@ s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
     s32 group;
     s32 i;
 
-    anim = fn_800A8750(b->unk3F0);
+    anim = effect_slot_age(b->unk3F0);
     group = mon + (side * 3 + 1);
     if (am->slot == NULL) {
         return 0;
     }
-    if (fn_800CA814(group) == 0) {
+    if (snd_group_loaded(group) == 0) {
         return 0;
     }
-    cue = fn_800CA88C(0, MON_ART(am->slot->id));
+    cue = snd_get_cues(0, MON_ART(am->slot->id));
     if (cue == NULL) {
         return 0;
     }
@@ -4042,7 +4042,7 @@ s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
                 }
                 break;
             }
-            fn_800CA7BC(group, cue->sound);
+            snd_play_in_group(group, cue->sound);
         }
     }
     return 1;
@@ -4057,11 +4057,11 @@ s32 fn_800B99B0(s32 side, s32 mon, s32 skill)
     u16 anim;
     s32 i;
 
-    anim = fn_800A8750(b->unk3F0);
-    if (fn_800CA814(0) == 0) {
+    anim = effect_slot_age(b->unk3F0);
+    if (snd_group_loaded(0) == 0) {
         return 0;
     }
-    cue = fn_800CA88C(1, st->skill[skill].id);
+    cue = snd_get_cues(1, st->skill[skill].id);
     if (cue == NULL) {
         return 0;
     }
@@ -4070,7 +4070,7 @@ s32 fn_800B99B0(s32 side, s32 mon, s32 skill)
             break;
         }
         if (cue->anim == anim) {
-            fn_800CA7BC(0, cue->sound);
+            snd_play_in_group(0, cue->sound);
         }
     }
     return 1;
@@ -4123,7 +4123,7 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
     }
     if (target_mask != 0) {
         frames = 0x14;
-        fn_80093548(0, &fwd);
+        cam_get_eye_distance(0, &fwd);
         PSVECNormalize(&fwd, &fwd);
         PSVECSubtract(&center, &eye, &dir);
         PSVECNormalize(&dir, &dirn);
@@ -4132,12 +4132,12 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
             d = d >= 0.0f ? d : -d;
             frames = (s32) (20.0f * d) + 0x14;
         }
-        fn_800938FC(0, 0);
-        fn_800938FC(0, 1);
-        fn_80093C50(0, 0, 1, frames, &center);
-        fn_80093C50(0, 1, 2, frames, &dir);
+        cam_fx_cancel(0, 0);
+        cam_fx_cancel(0, 1);
+        cam_fx_start(0, 0, 1, frames, &center);
+        cam_fx_start(0, 1, 2, frames, &dir);
     } else {
-        fn_80094100(0, &eye, &center);
+        cam_set_eye_interest(0, &eye, &center);
     }
     b->fl.slow = slow;
 }
@@ -4181,7 +4181,7 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     min_y = eye->y;
     while (fn_800AE47C(&mask_a, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
-            if (fn_80096068(fn_800AE52C(tside, tmon), bounds1) != 0) {
+            if (model_get_bounds(fn_800AE52C(tside, tmon), bounds1) != 0) {
                 if (box[0].x > bounds1[0].x) {
                     box[0].x = bounds1[0].x;
                 }
@@ -4266,8 +4266,8 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     while (fn_800AE47C(&mask_b, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
             i = fn_800AE52C(tside, tmon);
-            id = fn_8009A25C(i);
-            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && fn_80096068(i, bounds2) != 0) {
+            id = model_get_index(i);
+            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_bounds(i, bounds2) != 0) {
                 rect[0].x = bounds2[0].x;
                 rect[0].y = bounds2[0].z;
                 rect[1].x = bounds2[1].x;
@@ -4277,7 +4277,7 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
                 rect[3].x = bounds2[0].x;
                 rect[3].y = bounds2[1].z;
                 for (i = 0; i < 4; i++) {
-                    if (fn_800A222C(&eye_xz, &tgt_xz, &rect[i], &rect[(i + 1) % 4], &hit) != 0) {
+                    if (math_segment_intersect_2d(&eye_xz, &tgt_xz, &rect[i], &rect[(i + 1) % 4], &hit) != 0) {
                         y = 20.0f + bounds2[1].y;
                         if (eye->y < y) {
                             eye->y = y;
@@ -4352,20 +4352,20 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
     s32 i;
 
     maxd = 0.0f;
-    mtx = fn_80093290();
+    mtx = cam_get_inv_view_mtx_ptr();
     mask = 0xFFFF;
     for (i = 0; i < 3; i++) {
         pts[i].z = depth;
         PSMTXMultVec(mtx, &pts[i], &pts[i]);
     }
-    fn_800A20F4(&pts[0], &pts[1], &pts[2], &plane);
+    math_plane_from_points(&pts[0], &pts[1], &pts[2], &plane);
     while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
             i = fn_800AE52C(tside, tmon);
-            id = fn_8009A25C(i);
-            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && fn_80095CF8(i, &center) != 0) {
-                r = fn_80095ED0(i);
-                r = r - fn_800A2080(&plane, &center);
+            id = model_get_index(i);
+            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(i, &center) != 0) {
+                r = model_get_radius_bounds(i);
+                r = r - math_plane_distance(&plane, &center);
                 if (maxd < r) {
                     maxd = r;
                 }
@@ -5169,16 +5169,16 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     if (fn_800AE47C(&mask_b, &tside, &tmon) != 0) {
         found = 1;
     }
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         if (found != 0) {
-            fn_800B3C00(tside, tmon, fn_800A879C(b->unk3F0));
+            fn_800B3C00(tside, tmon, effect_slot_result(b->unk3F0));
         }
         fn_800B9A90(1, side, mon);
         return 0;
     }
     busy = 0;
     slot = fn_800AE52C(side, mon);
-    if (fn_800970D0(slot) != 0) {
+    if (model_is_loaded(slot) != 0) {
         busy = fn_80096C38(slot);
     }
     if (busy == 0) {
@@ -5486,8 +5486,8 @@ s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
     s32 busy;
     s32 r;
 
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
             fn_800B3C00(tside, tmon, r);
         }
@@ -5496,7 +5496,7 @@ s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
     }
     busy = 0;
     slot = fn_800AE52C(side, mon);
-    if (fn_800970D0(slot) != 0) {
+    if (model_is_loaded(slot) != 0) {
         busy = fn_80096C38(slot);
     }
     if (busy == 0) {
@@ -5635,8 +5635,8 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
     s32 busy;
     s32 r;
 
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
             fn_800B3C00(tside, tmon, r);
         }
@@ -5645,7 +5645,7 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
     }
     busy = 0;
     slot = fn_800AE52C(side, mon);
-    if (fn_800970D0(slot) != 0) {
+    if (model_is_loaded(slot) != 0) {
         busy = fn_80096C38(slot);
     }
     if (busy == 0) {
@@ -5760,7 +5760,7 @@ s32 fn_800B5E0C(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5831,7 +5831,7 @@ s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b)
     rest = mask & ~mask_b;
     sub = mask_b;
     mask2 = lbl_801BF7E0.unk3E8 | rest;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5883,7 +5883,7 @@ s32 fn_800B5918(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5933,7 +5933,7 @@ s32 fn_800B5730(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5954,7 +5954,7 @@ s32 fn_800B55C4(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -5975,7 +5975,7 @@ s32 fn_800B5458(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = lbl_801BF7E0.unk3E8;
-    if (fn_800A88F0(lbl_801BF7E0.unk3F0) != 0) {
+    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
         fn_800B9A90(3, side, mon);
         return 0;
     }
@@ -6049,7 +6049,7 @@ s32 fn_800B52E4(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6095,7 +6095,7 @@ s32 fn_800B50CC(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6156,8 +6156,8 @@ s32 fn_800B4E44(s32 side, s32 mon, s32 mask)
 
     mask_copy = mask;
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         while (fn_800AE47C(&mask_copy, &tside, &tmon) != 0) {
             fn_800B3C00(tside, tmon, r);
         }
@@ -6283,7 +6283,7 @@ s32 fn_800B494C(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6331,7 +6331,7 @@ s32 fn_800B4760(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6419,7 +6419,7 @@ s32 fn_800B43F0(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->unk3E8;
-    if (fn_800A88F0(b->unk3F0) != 0) {
+    if (effect_slot_status(b->unk3F0) != 0) {
         fn_800B99B0(side, mon, b->skill_slot);
         return 0;
     }
@@ -6462,12 +6462,12 @@ s32 fn_800B4264(s32 side, s32 arg, s32 mon)
     BattleState* b = &lbl_801BF7E0;
     s32 r;
 
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         fn_800B99B0(side, arg, b->skill_slot);
         if (r == 1) {
             fn_800B40A8(side, mon);
-            fn_800A8974(b->unk3F0, 1);
+            effect_slot_set_pause(b->unk3F0, 1);
             return 1;
         }
         return 0;
@@ -6482,8 +6482,8 @@ s32 fn_800B3FF8(s32 side, s32 arg, s32 mon)
     BattleState* b = &lbl_801BF7E0;
     s32 r;
 
-    if (fn_800A88F0(b->unk3F0) != 0) {
-        r = fn_800A879C(b->unk3F0);
+    if (effect_slot_status(b->unk3F0) != 0) {
+        r = effect_slot_result(b->unk3F0);
         fn_800B99B0(side, arg, b->skill_slot);
         if (r == 1) {
             fn_800B3DB8(side, mon);
@@ -6526,7 +6526,7 @@ void fn_800B40A8(s32 side, s32 mon)
         }
         fn_800C0B00(&b->side[side2].monster[mon2], NULL);
         a = (mon2 == mon) ? 0x80 : 0;
-        fn_80095988(fn_800AE52C(side2, mon2), (u8) a);
+        model_set_alpha(fn_800AE52C(side2, mon2), (u8) a);
     }
     if (n != 0) {
         sum = sum / (u32) n;
@@ -6577,7 +6577,7 @@ void fn_800B3DB8(s32 side, s32 mon)
         }
         fn_800C0B00(&b->side[side2].monster[mon2], NULL);
         a = (mon2 == mon) ? 0x80 : 0;
-        fn_80095988(fn_800AE52C(side2, mon2), (u8) a);
+        model_set_alpha(fn_800AE52C(side2, mon2), (u8) a);
     }
     if (n != 0) {
         b->arena = (side == 0) ? 0x11 : 0xE;
@@ -6589,7 +6589,7 @@ void fn_800B3DB8(s32 side, s32 mon)
                 id += 0x13;
             }
         }
-        fn_8009E1F8(3, b->arena);
+        dbg_var_set(3, b->arena);
         fn_800A7124(7);
         sum = sum / (u32) n;
         sm->def = fn_800A58D4(id);
@@ -6620,8 +6620,8 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode)
 
     model = fn_800AE52C(side, mon);
     state = fn_80096C38(model);
-    set = fn_80096BD8(model, 1);
-    dir = fn_80096674(model);
+    set = model_get_set(model, 1);
+    dir = model_get_dir(model);
     frame = fn_800964C4(model);
     if ((u32) (mode - 1) <= 1 || mode == 3) {
         if (state == 2) {
@@ -6644,7 +6644,7 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode)
             if (set >= 0) {
                 fn_80096B14(model, 2);
             } else {
-                fn_800966B8(model, 2);
+                model_play_anim(model, 2);
             }
         }
     } else if (mode == 4 && state == 2) {
@@ -6652,7 +6652,7 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode)
         if (set >= 0) {
             fn_80096978(model);
         } else {
-            fn_8009699C(model, 0, 0x10);
+            model_cross_fade(model, 0, 0x10);
         }
         fn_8009660C(model, 0.5f);
     }
@@ -6666,7 +6666,7 @@ void fn_800B3AB0(s32 side, s32 mon, f32 t)
     s32 id;
 
     model = fn_800AE52C(side, mon);
-    id = fn_8009A25C(model);
+    id = model_get_index(model);
     {
         Vec dir;
         Vec rot;
@@ -6681,8 +6681,8 @@ void fn_800B3AB0(s32 side, s32 mon, f32 t)
                 dir.x = b->look_dir.x * s + dir.x * (1.0f - s);
                 dir.y = b->look_dir.y * s + dir.y * (1.0f - s);
                 dir.z = b->look_dir.z * s + dir.z * (1.0f - s);
-                fn_800A2ACC(&dir, &rot);
-                fn_80095B90(model, &rot);
+                math_dir_to_euler(&dir, &rot);
+                model_set_rot(model, &rot);
             }
         }
     }
@@ -6698,7 +6698,7 @@ void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
     s32 i;
 
     model = fn_800AE52C(side_a, mon_a);
-    if (fn_800970D0(model) != 0 && fn_80096C38(model) == 1 && def->anim_win[0][0] < def->anim_win[0][1]
+    if (model_is_loaded(model) != 0 && fn_80096C38(model) == 1 && def->anim_win[0][0] < def->anim_win[0][1]
         && def->anim_win[1][0] < def->anim_win[1][1]) {
         frame = (s32) fn_800964C4(model);
         for (i = 0; i < 2; i++) {
@@ -6725,7 +6725,7 @@ void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
     Vec rot;
     Vec v;
 
-    fn_800A2ACC(&b->look_dir, &rot);
+    math_dir_to_euler(&b->look_dir, &rot);
     rot.y += 3.1415927f;
     if (fn_800AD378(side_a, mon_a, &pos) != 0 && fn_800AD20C(side_a, mon_a, NULL, &pos_a) != 0
         && fn_800AD20C(side_b, mon_b, &rot, &pos_b) != 0) {
@@ -6737,7 +6737,7 @@ void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
         pos.x += v.x * t;
         pos.y += v.y * t;
         pos.z += v.z * t;
-        fn_80095C74(fn_800AE52C(side_a, mon_a), &pos);
+        model_set_pos(fn_800AE52C(side_a, mon_a), &pos);
     }
 }
 
@@ -6780,7 +6780,7 @@ void fn_800B36EC(void)
 s32 fn_800B3494(s32 side, s32 mon, s32 fade)
 {
     /* Tint of the model while a status effect is active, indexed by BattleMonster status (8 entries of 5 bytes): the blend
-       mode of fn_8009590C and an RGB colour scaled by BattleState.hud_dim / 128. A function-local static (its place in .rodata is
+       mode of model_set_color_b and an RGB colour scaled by BattleState.hud_dim / 128. A function-local static (its place in .rodata is
        the parse position of this function). */
     static const BattleStatusTint battle_status_tint[8] = {
         { 0x01, { 0x80, 0x80, 0x80 }, 0x00 },
@@ -6807,32 +6807,32 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
     u8 sb;
 
     model = fn_800AE52C(side, mon);
-    alpha = fn_800959CC(model);
+    alpha = model_get_alpha(model);
     v = 0;
     if (alpha > 0 && alpha < 0x80) {
         v = 1;
     }
     tint = -1;
     ret = v != 0;
-    if (fn_80094AD8(0) != 0) {
+    if (fade_is_active(0) != 0) {
         fade = 0;
     }
     if (fn_800B799C(side, mon) != 0) {
-        if (fade != 0 && fn_8009700C(model) != 0) {
+        if (fade != 0 && model_is_visible(model) != 0) {
             if (alpha < 0x80) {
-                fn_80095988(model, (u8) EFFECT_MIN(alpha + 8, 0x80));
+                model_set_alpha(model, (u8) EFFECT_MIN(alpha + 8, 0x80));
                 ret = 1;
             }
-            fn_80096630(model, 1);
+            model_set_dir(model, 1);
         }
     } else {
-        if (fade != 0 && fn_8009700C(model) != 0) {
+        if (fade != 0 && model_is_visible(model) != 0) {
             if (alpha > 0) {
                 a = alpha - 8;
-                fn_80095988(model, (u8) (a & ((-a & ~a) >> 31)));
+                model_set_alpha(model, (u8) (a & ((-a & ~a) >> 31)));
                 ret = 1;
             } else {
-                fn_80096630(model, 0);
+                model_set_dir(model, 0);
             }
         }
         return ret;
@@ -6863,9 +6863,9 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
         c.r = (rgb[0] * b->hud_dim) / 128;
         c.g = (rgb[1] * b->hud_dim) / 128;
         c.b = (rgb[2] * b->hud_dim) / 128;
-        fn_8009590C(model, t->blend, &c);
+        model_set_color_b(model, t->blend, &c);
     } else {
-        fn_8009590C(model, 4, NULL);
+        model_set_color_b(model, 4, NULL);
     }
     return ret;
 }
@@ -6886,7 +6886,7 @@ void fn_800B3080(void)
     s32 side2;
     s32 mon2;
 
-    scene = fn_8009C110(-1);
+    scene = sys_scene_get(-1);
 
     y1 = 0x18 - ((s32) (lbl_801BF7E0.hud_408 << 7) / 128);
     if (scene == 8) {
@@ -6896,10 +6896,10 @@ void fn_800B3080(void)
         }
     } else {
         if (b->phase >= 0x13 && b->phase <= 0x16) {
-            view = HSD_CObjGetViewingMtxPtrDirect(fn_800944B4(0));
+            view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
             mask = b->unk3F4;
             while (fn_800AE47C(&mask, &side, &mon) != 0) {
-                if (fn_80095CF8(fn_800AE52C(side, mon), &pos) != 0 && fn_800A2768(&pos, view, &pos, NULL) != 0) {
+                if (model_get_center(fn_800AE52C(side, mon), &pos) != 0 && math_world_to_view(&pos, view, &pos, NULL) != 0) {
                     fn_800B2ACC(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
 #ifdef TARGET_PC
                     /* the mouse clicks a target marker (port/src/port_mouse_ui.c) */
@@ -7053,7 +7053,7 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
     TplImage* img;
     HudQuad2Prim prim;
 
-    desc = fn_8008FC84(0, 0, 8);
+    desc = asset_get_image(0, 0, 8);
     if (frame < 0 || frame >= 3) {
         return 0;
     }
@@ -7071,9 +7071,9 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    prim_set_mtx(&prim.hdr, 2);
     {
         GXColor c = { 0x80, 0x80, 0x80, 0 };
 
@@ -7090,7 +7090,7 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
     prim.p1.x = (f32) (x + 0x20);
     prim.p1.y = (f32) (y + 0x20);
     prim.p1.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     return 1;
 }
 
@@ -7464,8 +7464,8 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_mtx(&prim.hdr, 2);
     if (dim != 0) {
         col.r = (col.r * b->hud_dim) / 128;
         col.g = (col.g * b->hud_dim) / 128;
@@ -7495,14 +7495,14 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
     prim.v[3].pos.x = (f32) xi;
     prim.v[3].pos.y = (f32) ym;
     prim.v[3].pos.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     prim.v[0].pos.x = (f32) xi;
     prim.v[0].pos.y = (f32) (yi + h);
     prim.v[0].pos.z = 633.0f;
     prim.v[1].pos.x = x1;
     prim.v[1].pos.y = (f32) (yi + h);
     prim.v[1].pos.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 }
 
 /* @fn fn_800B05FC */
@@ -7524,8 +7524,8 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, mode);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, mode);
+    prim_set_mtx(&prim.hdr, 2);
     c.r = color >> 24;
     c.g = color >> 16;
     c.b = color >> 8;
@@ -7544,7 +7544,7 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
     prim.p1.x = (f32) (xi + w);
     prim.p1.y = (f32) (yi + h);
     prim.p1.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 }
 
 /* @fn fn_800B0420 */
@@ -7571,8 +7571,8 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_mtx(&prim.hdr, 2);
     prim.color.r = color >> 24;
     prim.color.g = color >> 16;
     prim.color.b = color >> 8;
@@ -7583,7 +7583,7 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     prim.p1.x = (f32) bx;
     prim.p1.y = (f32) by;
     prim.p1.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     fn_800A00FC(-1, -1);
 }
 
@@ -7596,7 +7596,7 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
     f32 x0;
     f32 y0;
 
-    desc = fn_8008FC84(kind, sub, index);
+    desc = asset_get_image(kind, sub, index);
     if (desc == NULL) {
         return 0;
     }
@@ -7631,9 +7631,9 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
 #else
     prim.hdr.next = NULL;
 #endif
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    prim_set_mtx(&prim.hdr, 2);
     {
         GXColor c = { 0x80, 0x80, 0x80, 0 };
 
@@ -7650,7 +7650,7 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
     prim.p1.x = x0 + w;
     prim.p1.y = y0 + h;
     prim.p1.z = 633.0f;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     return 1;
 }
 
@@ -7682,7 +7682,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     f32 ix1;
     f32 iy1;
 
-    desc = fn_8008FC84(kind, sub, index);
+    desc = asset_get_image(kind, sub, index);
     c.a = alpha;
     if (desc == NULL) {
         return 0;
@@ -7719,9 +7719,9 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     prim.hdr.flags |= 0x40000;
     x0 = x - 320.0f;
     y0 = y - 240.0f;
-    fn_8009FA6C(&prim.hdr, 0);
-    fn_8009F7DC(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
-    fn_8009FAD4(&prim.hdr, 2);
+    prim_set_blend_mode(&prim.hdr, 0);
+    prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
+    prim_set_mtx(&prim.hdr, 2);
     x1 = x0 + w;
     y1 = y0 + h;
     ix0 = x0 + w * 0.15f;
@@ -7734,7 +7734,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 1, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
     FEATHER_VERT(prim, 2, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
     FEATHER_VERT(prim, 3, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 
     /* right edge fades out */
     FEATHER_VERT(prim, 0, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
@@ -7743,7 +7743,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 3, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
     prim.v[1].color.a = 0;
     prim.v[2].color.a = 0;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 
     /* bottom edge fades out */
     FEATHER_VERT(prim, 0, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
@@ -7752,7 +7752,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x0, y1);
     prim.v[2].color.a = 0;
     prim.v[3].color.a = 0;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 
     /* left edge fades out */
     FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x0, y0);
@@ -7761,7 +7761,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x0, y1);
     prim.v[3].color.a = 0;
     prim.v[0].color.a = 0;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
 
     /* top edge fades out */
     FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x0, y0);
@@ -7770,7 +7770,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 3, c, 0.15f + ox / img->width, 0.15f + oy / img->height, ix0, iy0);
     prim.v[1].color.a = 0;
     prim.v[0].color.a = 0;
-    fn_800A0C3C(&prim.hdr);
+    gfx_draw_prim(&prim.hdr);
     return 1;
 }
 
@@ -7801,7 +7801,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
         } else {
             tmp.monster[i].def = NULL;
             tmp.monster[i].roster = NULL;
-            fn_80090918(&tmp.monster[i].stats, 0, sizeof(MonsterStats));
+            game_memset(&tmp.monster[i].stats, 0, sizeof(MonsterStats));
             tmp.monster[i].id = MONSTER_NONE;
         }
     }
@@ -8021,12 +8021,12 @@ s32 fn_800AEE20(s32 load)
         for (i = 0; i < BATTLE_SIDES; i++) {
             f = fn_800A6A88(i, fn_800A67E8(i, fn_800AE6DC(i))->id & 0xF);
             if (f != NULL && f->marshal < MARSHAL_COUNT) {
-                fn_8009005C(5, f->marshal, f->marshal);
+                asset_load(5, f->marshal, f->marshal);
             }
             for (j = 0; j < BATTLE_MONSTERS; j++) {
                 k = j + 1;
                 if (f->monster[k - 1] < MONSTER_NONE) {
-                    fn_8009005C(1, f->monster[k - 1], fn_800A5580(f->monster[k - 1]));
+                    asset_load(1, f->monster[k - 1], fn_800A5580(f->monster[k - 1]));
                 }
             }
         }
@@ -8040,12 +8040,12 @@ s32 fn_800AEDA0(void)
 {
     BattleState* b = &lbl_801BF7E0;
 
-    if (fn_80092488(3, 1) != NULL) {
+    if (dvd_request_find(3, 1) != NULL) {
         return 1;
     }
     if (b->intro_frame < 0x32) {
         if (b->intro_frame == 0) {
-            fn_800CA714(0x9009);
+            snd_play(0x9009);
         }
         b->intro_frame++;
         return 1;
@@ -8471,11 +8471,11 @@ void fn_800ADE38(void)
     s32 rank[BATTLE_POPUPS];
     Vec pos;
 
-    view = HSD_CObjGetViewingMtxPtrDirect(fn_800944B4(0));
+    view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
     n = 0;
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
-        if (p->kind != BATTLE_POPUP_FREE && fn_80095CF8(p->model_slot, &pos) != 0
-            && fn_800A2768(&pos, view, &e[n].view, NULL) != 0) {
+        if (p->kind != BATTLE_POPUP_FREE && model_get_center(p->model_slot, &pos) != 0
+            && math_world_to_view(&pos, view, &e[n].view, NULL) != 0) {
             *(s32*) ((u8*) e + n * 16) = i;
             n++;
         }
@@ -8683,7 +8683,7 @@ s32 fn_800AD684(s32 side, s32 mon)
     Vec pos;
 
     if (fn_800AD378(side, mon, &pos) != 0) {
-        return fn_80095C74(fn_800AE52C(side, mon), &pos);
+        return model_set_pos(fn_800AE52C(side, mon), &pos);
     }
     return 0;
 }
@@ -8704,9 +8704,9 @@ s32 fn_800AD378(s32 side, s32 mon, Vec* out)
     if (mon < 0 || mon >= BATTLE_MONSTERS) {
         return 0;
     }
-    id0 = fn_8009A25C(fn_800AE52C(side, 0));
-    id1 = fn_8009A25C(fn_800AE52C(side, 1));
-    id2 = fn_8009A25C(fn_800AE52C(side, 2));
+    id0 = model_get_index(fn_800AE52C(side, 0));
+    id1 = model_get_index(fn_800AE52C(side, 1));
+    id2 = model_get_index(fn_800AE52C(side, 2));
     d0 = fn_800A58D4(id0);
     d1 = fn_800A58D4(id1);
     d2 = fn_800A58D4(id2);
@@ -8775,18 +8775,18 @@ s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out)
         return 0;
     }
     if (rot == NULL) {
-        if (fn_80095C14(slot, &rot_local) == 0) {
+        if (model_get_rot(slot, &rot_local) == 0) {
             return 0;
         }
         rot = &rot_local;
     }
-    if (fn_800A5828(fn_8009A25C(slot), (f32*) &off) == 0) {
+    if (fn_800A5828(model_get_index(slot), (f32*) &off) == 0) {
         return 0;
     }
     off.x = 0.0f;
     off.y *= 0.5f;
     off.z *= 0.5f;
-    fn_800A28F4(m, rot);
+    math_mtx_euler(m, rot);
     PSMTXMultVec(m, &off, &off);
     out->x += off.x;
     out->y += off.y;
@@ -8810,7 +8810,7 @@ s32 fn_800AD180(s32 mask, Vec* out)
     s32 side;
     s32 mon;
 
-    fn_800A2ACC(&lbl_801BF7E0.look_dir, &v);
+    math_dir_to_euler(&lbl_801BF7E0.look_dir, &v);
     v.y += 3.1415927f;
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
         return fn_800AD20C(side, mon, &v, out);
@@ -8825,7 +8825,7 @@ s32 fn_800AD120(s32 mask, Vec* out)
     s32 mon;
 
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095CF8(fn_800AE52C(side, mon), out);
+        return model_get_center(fn_800AE52C(side, mon), out);
     }
     return 0;
 }
@@ -8843,7 +8843,7 @@ s32 fn_800ACFE0(s32 mask, Vec* out)
     }
     out->x = out->y = out->z = 0.0f;
     while (fn_800AE47C(&mask, &side, &mon) != 0) {
-        if (fn_80095CF8(fn_800AE52C(side, mon), &v) != 0) {
+        if (model_get_center(fn_800AE52C(side, mon), &v) != 0) {
             n++;
             out->x += v.x;
             out->y += v.y;
@@ -8866,7 +8866,7 @@ s32 fn_800ACF80(s32 mask, Vec* out)
     s32 mon;
 
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095C14(fn_800AE52C(side, mon), out);
+        return model_get_rot(fn_800AE52C(side, mon), out);
     }
     return 0;
 }
@@ -8878,7 +8878,7 @@ s32 fn_800ACF20(s32 mask, Vec* rot)
     s32 mon;
 
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095B90(fn_800AE52C(side, mon), rot);
+        return model_set_rot(fn_800AE52C(side, mon), rot);
     }
     return 0;
 }
@@ -8914,7 +8914,7 @@ s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* col
     s32 mon;
 
     if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80097550(fn_800AE52C(side, mon), life, blend, color_from, color_to, part_mask, flag);
+        return model_spawn_afterimage(fn_800AE52C(side, mon), life, blend, color_from, color_to, part_mask, flag);
     }
     return 0;
 }

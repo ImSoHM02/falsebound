@@ -7,7 +7,7 @@
  *
  * Game-side light and shadow layer (src/game/light.c): eight light slots on
  * top of HSD_LObj, an optional shadow map per slot, and the render-to-texture
- * pre-pass that draws the shadow casters (fn_800A2C40, called from fn_8009E150).
+ * pre-pass that draws the shadow casters (fn_800A2C40, called from frame_begin).
  */
 #ifndef GAME_LIGHT_H
 #define GAME_LIGHT_H
@@ -67,9 +67,9 @@ void fn_800A35EC(f32 strength);     /* shadow blur strength, clamped to [0, 10] 
 void fn_800A363C(int passes);       /* shadow blur passes, clamped to [0, 10] */
 void fn_800A3670(f32 distance);     /* camera distance limit for shadow casters (0 = unlimited) */
 int fn_800A367C(HSD_LObj* lobj);    /* drop lobj from the current light set, rebuild the setup */
-int fn_800A36B0(int slot);          /* same for a slot (an invalid slot clears the whole set) */
+int light_end(int slot);          /* same for a slot (an invalid slot clears the whole set) */
 int fn_800A370C(HSD_LObj* lobj);    /* add lobj to the current light set */
-int fn_800A3740(int slot);          /* same for a slot (an invalid slot adds every light) */
+int light_begin(int slot);          /* same for a slot (an invalid slot adds every light) */
 int fn_800A37EC(int slot, f32* attn);                  /* slot types 4 and 6: HSD_LObjSetAttn from 6 floats */
 int fn_800A3880(int slot, HSD_LightSpotDesc* spot);    /* slot type 5 */
 int fn_800A3924(int slot, HSD_LightPointDesc* point);  /* slot type 3 */

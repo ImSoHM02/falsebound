@@ -33,16 +33,16 @@ static void fx_vz069_rings_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
-    fn_8009FAD4(&p2.hdr, 1);
+    prim_set_mtx(&p2.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     blend = w->blend;
-    fn_8009F914(&q.hdr, w->tex[2], 0);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[2], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -52,9 +52,9 @@ static void fx_vz069_rings_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
     if (blend != -1) {
-        fn_8009FA6C(&q.hdr, blend);
+        prim_set_blend_mode(&q.hdr, blend);
     }
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     row = 0;
     for (i = 0; i < 16; i++) {
         if (w->rings16[i] > 0 && w->rings16[i] < 0x4000) {
@@ -69,7 +69,7 @@ static void fx_vz069_rings_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
                 base = 0;
 #endif
                 a = (j % 3) * 0x850 + (idx++ * 0x1850 + base);
-                fn_800A2768(&s->r16pos[i][j], view3d->view, &vpx.pos, &depth);
+                math_world_to_view(&s->r16pos[i][j], view3d->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = s->r16size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
@@ -86,7 +86,7 @@ static void fx_vz069_rings_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
                 q.v[3].pos = vp2;
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
         row += 3;

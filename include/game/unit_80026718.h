@@ -50,7 +50,7 @@ typedef struct HudVtx {
 /*
  * Textured quad of four vertices as the HUD builds it on the stack (flags low
  * nibble 6, vtx_prog 0xD9D9D9DB): header, one colour, four (uv, position)
- * vertices, then the 0xC byte texture block that fn_8009F7DC fills in.
+ * vertices, then the 0xC byte texture block that prim_set_tex fills in.
  */
 typedef struct HudQuad4 {
     /* 0x00 */ u32 tag : 8;     /* 0x70 */

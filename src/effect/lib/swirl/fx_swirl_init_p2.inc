@@ -11,9 +11,9 @@ static s32 fx_swirl_init_p2(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     u32 v;
     s32 ret;
 
-    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
-    w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x2C);
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x2C);
     if (w->tex0 != NULL && w->tex1 != NULL && w->tex != NULL) {
         ret = 0;
     } else {

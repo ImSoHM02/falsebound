@@ -46,9 +46,9 @@ static void fx_model8_draw_z020(void* unused, FxModel8DrawWork_fxmodel8drawr3_fx
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex, 8, 0, w->k288c, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             q.q.v[0].color.r = w->col[0][0];
@@ -72,7 +72,7 @@ static void fx_model8_draw_z020(void* unused, FxModel8DrawWork_fxmodel8drawr3_fx
                 pts[1] = w->outer[0][k + 1];
                 pts[2] = w->outer[1][k + 1];
                 pts[3] = w->outer[1][k];
-                fn_800A2598(pts, w->mtx[i], &q.q.hdr, depth);
+                math_prim_to_view(pts, w->mtx[i], &q.q.hdr, depth);
                 p[0] = q.q.v[0].pos;
                 p[1] = q.q.v[1].pos;
                 p[2] = q.q.v[2].pos;
@@ -82,11 +82,11 @@ static void fx_model8_draw_z020(void* unused, FxModel8DrawWork_fxmodel8drawr3_fx
                 pts[1] = w->inner[0][k + 1];
                 pts[2] = w->inner[1][k + 1];
                 pts[3] = w->inner[1][k];
-                fn_800A2598(pts, w->mtx[i], &q.q.hdr, depth);
+                math_prim_to_view(pts, w->mtx[i], &q.q.hdr, depth);
                 if (depth[0] < w->k14c) {
                     w->k14c = depth[0];
                 }
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * w->k14));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * w->k14));
             }
         }
     }

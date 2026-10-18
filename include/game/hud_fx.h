@@ -57,7 +57,7 @@ typedef struct HudSparks {
     /* 0x08 */ GameTexBuf* tex;
     /* 0x0C */ u8 count;
     /* 0x0D */ u8 blend;
-    /* 0x0E */ u8 group;   /* image lookup arguments of fn_8008FC84(group, index, sub), as in HudTrail */
+    /* 0x0E */ u8 group;   /* image lookup arguments of asset_get_image(group, index, sub), as in HudTrail */
     /* 0x0F */ u8 index;
     /* 0x10 */ s32 sub;
     /* 0x14 */ f32 sx;
@@ -88,7 +88,7 @@ typedef struct HudTrail {
     /* 0x0C */ u16 count;
     /* 0x0E */ u8 width;
     /* 0x0F */ u8 blend;
-    /* 0x10 */ u8 group;   /* image lookup arguments of fn_8008FC84(group, index, sub) */
+    /* 0x10 */ u8 group;   /* image lookup arguments of asset_get_image(group, index, sub) */
     /* 0x11 */ u8 index;
     /* 0x12 */ u8 pad12[2];
     /* 0x14 */ s32 sub;

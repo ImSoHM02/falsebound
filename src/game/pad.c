@@ -2,137 +2,137 @@
 #include <game/pad.h>
 #include <sysdolphin/baselib/controller.h>
 
-u8 fn_80092A08(s32 port, s32 kind)
+u8 game_pad_get_analog(s32 port, s32 kind)
 {
     if (port < 0 || port >= 4) {
         return 0;
     }
     switch (kind) {
     case 0:
-        return fn_80092AEC(port);
+        return game_pad_analog_a(port);
     case 1:
-        return fn_80092AD0(port);
+        return game_pad_analog_b(port);
     case 2:
-        return fn_80092AB4(port);
+        return game_pad_analog_l(port);
     case 3:
-        return fn_80092A98(port);
+        return game_pad_analog_r(port);
     default:
         return 0;
     }
 }
 
-u8 fn_80092A98(u8 port)
+u8 game_pad_analog_r(u8 port)
 {
     return HSD_PadCopyStatus[port].analogR;
 }
 
-u8 fn_80092AB4(u8 port)
+u8 game_pad_analog_l(u8 port)
 {
     return HSD_PadCopyStatus[port].analogL;
 }
 
-u8 fn_80092AD0(u8 port)
+u8 game_pad_analog_b(u8 port)
 {
     return HSD_PadCopyStatus[port].analogB;
 }
 
-u8 fn_80092AEC(u8 port)
+u8 game_pad_analog_a(u8 port)
 {
     return HSD_PadCopyStatus[port].analogA;
 }
 
-s8 fn_80092B08(s32 port, s32 kind)
+s8 game_pad_get_stick(s32 port, s32 kind)
 {
     if (port < 0 || port >= 4) {
         return 0;
     }
     switch (kind) {
     case 0:
-        return fn_80092BFC(port);
+        return game_pad_stick_x(port);
     case 1:
-        return fn_80092BE0(port);
+        return game_pad_stick_y(port);
     case 2:
-        return fn_80092BC4(port);
+        return game_pad_substick_x(port);
     case 3:
-        return fn_80092BA8(port);
+        return game_pad_substick_y(port);
     default:
         return 0;
     }
 }
 
-u8 fn_80092BA8(u8 port)
+u8 game_pad_substick_y(u8 port)
 {
     return HSD_PadCopyStatus[port].subStickY;
 }
 
-u8 fn_80092BC4(u8 port)
+u8 game_pad_substick_x(u8 port)
 {
     return HSD_PadCopyStatus[port].subStickX;
 }
 
-u8 fn_80092BE0(u8 port)
+u8 game_pad_stick_y(u8 port)
 {
     return HSD_PadCopyStatus[port].stickY;
 }
 
-u8 fn_80092BFC(u8 port)
+u8 game_pad_stick_x(u8 port)
 {
     return HSD_PadCopyStatus[port].stickX;
 }
 
-u32 fn_80092C18(u32 port_mask, s32 kind, u32 bits)
+u32 game_pad_query_ports(u32 port_mask, s32 kind, u32 bits)
 {
     u32 result = 0;
     int i;
 
     for (i = 0; i < 4; i++) {
         if (port_mask & (1 << i)) {
-            result |= fn_80092C84(i, kind, bits);
+            result |= game_pad_query(i, kind, bits);
         }
     }
     return result;
 }
 
-u32 fn_80092C84(s32 port, s32 kind, u32 bits)
+u32 game_pad_query(s32 port, s32 kind, u32 bits)
 {
     if (port < 0 || port >= 4) {
         return 0;
     }
     switch (kind) {
     case 0:
-        return bits & fn_80092D84(port);
+        return bits & game_pad_held(port);
     case 1:
-        return bits & fn_80092D68(port);
+        return bits & game_pad_trigger(port);
     case 2:
-        return bits & fn_80092D4C(port);
+        return bits & game_pad_repeat(port);
     case 3:
-        return bits & fn_80092D30(port);
+        return bits & game_pad_released(port);
     default:
         return 0;
     }
 }
 
-u32 fn_80092D30(u8 port)
+u32 game_pad_released(u8 port)
 {
     return HSD_PadCopyStatus[port].release;
 }
 
-u32 fn_80092D4C(u8 port)
+u32 game_pad_repeat(u8 port)
 {
     return HSD_PadCopyStatus[port].repeat;
 }
 
-u32 fn_80092D68(u8 port)
+u32 game_pad_trigger(u8 port)
 {
     return HSD_PadCopyStatus[port].trigger;
 }
 
-u32 fn_80092D84(u8 port)
+u32 game_pad_held(u8 port)
 {
     return HSD_PadCopyStatus[port].button;
 }
 
-int fn_80092D9C(s32 mode)
+int game_pad_set_stick_mode(s32 mode)
 {
     GamePadState* pad = &game_pad;
 
@@ -143,7 +143,7 @@ int fn_80092D9C(s32 mode)
     return 1;
 }
 
-void fn_80092DC8(void)
+void game_pad_adjust_sticks(void)
 {
     PADStatus status;
     GamePadState* pad = &game_pad;
@@ -213,29 +213,29 @@ void fn_80092DC8(void)
     }
 }
 
-s32 fn_80092FC0(void)
+s32 game_pad_update(void)
 {
     HSD_PadRenewStatus();
-    fn_80092DC8();
+    game_pad_adjust_sticks();
     return HSD_PadGetResetSwitch();
 }
 
-void fn_80092FE8(s32 start, s32 interval)
+void game_pad_set_repeat(s32 start, s32 interval)
 {
-    fn_80093008(start, interval);
+    game_pad_set_repeat_raw(start, interval);
 }
 
-void fn_80093008(s32 start, s32 interval)
+void game_pad_set_repeat_raw(s32 start, s32 interval)
 {
     HSD_PadLibData.repeat_start = start;
     HSD_PadLibData.repeat_interval = interval;
 }
 
-void fn_8009301C(void)
+void game_pad_init(void)
 {
     HSD_PadInit(5, game_pad.queue, 0, NULL);
-    fn_80092FE8(10, 2);
-    fn_80092D9C(2);
+    game_pad_set_repeat(10, 2);
+    game_pad_set_stick_mode(2);
 }
 
 GamePadState game_pad;

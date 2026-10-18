@@ -75,8 +75,8 @@ static inline s16 fx_find_free_b159_bridge(FxB159Bridge* p, s32 n)
  */
 typedef struct B159Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 target;       /* first target mask (fn_800A8684) */
-    /* 0x0008 */ s32 source;       /* second target mask (fn_800A86A4) */
+    /* 0x0004 */ s32 target;       /* first target mask (effect_get_arg_c) */
+    /* 0x0008 */ s32 source;       /* second target mask (effect_get_arg_b) */
     /* 0x000C */ f32 scale;        /* -1 or 1 by the side the target stands on */
     /* 0x0010 */ GameTexBuf* tex[6];
     /* 0x0028 */ FxHist hist[20];  /* history of the spline */

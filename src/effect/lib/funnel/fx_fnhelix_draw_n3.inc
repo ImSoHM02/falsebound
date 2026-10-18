@@ -48,15 +48,15 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex, 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -65,8 +65,8 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     cnt = 2;
     if (w->ke4 + 1 < w->ke8) {
         cnt = 1;
@@ -75,7 +75,7 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
         if (w->n[0] > 0 && w->fade[0] > 0) {
             wa = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
             wb = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
-            fn_800A2768(&s->org[j], host->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->org[j], host->view, &tmpx.pos, &zr[0]);
             vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 64; k++) {
@@ -95,7 +95,7 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
                 q.q.v[3].color.g = w->cw[4][j];
                 q.q.v[3].color.b = w->cw[5][j];
                 q.q.v[3].color.a = 0;
-                fn_800A2768(&s->pts[j][k], host->view, &tmpx.pos, &zr[1]);
+                math_world_to_view(&s->pts[j][k], host->view, &tmpx.pos, &zr[1]);
                 cur = tmpx.pos;
                 b = tmpx.pos;
                 a = vp;
@@ -104,7 +104,7 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
                 q.q.v[3].pos = out[3];
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
             }
         }
     }

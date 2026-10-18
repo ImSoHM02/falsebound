@@ -26,7 +26,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
     f32 ang;
     f32 side;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             m++;
@@ -52,8 +52,8 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
             m->pos.y = 0.0f;
         }
         m->size = m->size + m->dsize;
-        fn_800930D8(cam);
-        fn_800A2894(cam, &m->pos);
+        cam_get_billboard_mtx(cam);
+        math_mtx_translate_apply(cam, &m->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -65,7 +65,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
             FxAtlas atlas = fx_atlas_tbl;
             GfxUV t[4];
 
-            fn_8009F7DC(&q.hdr, m->tex, 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, m->tex, 0, 0, 0, 1, 1);
             t[0].u = atlas.c[m->variant][0];
             t[0].v = atlas.c[m->variant][2];
             t[1].u = atlas.c[m->variant][1];
@@ -79,20 +79,20 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
             q.v[2].uv = t[2];
             q.v[3].uv = t[3];
         } else if (m->flags & 2) {
-            fn_8009F7DC(&q.hdr, m->tex, 0, 2, 2, 1, 1);
+            prim_set_tex(&q.hdr, m->tex, 0, 2, 2, 1, 1);
             q.v[0].uv = fx_mote_uv2[0];
             q.v[1].uv = fx_mote_uv2[1];
             q.v[2].uv = fx_mote_uv2[2];
             q.v[3].uv = fx_mote_uv2[3];
         } else {
-            fn_8009F7DC(&q.hdr, m->tex, 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, m->tex, 0, 0, 0, 1, 1);
             q.v[0].uv = fx_mote_uv1[0];
             q.v[1].uv = fx_mote_uv1[1];
             q.v[2].uv = fx_mote_uv1[2];
             q.v[3].uv = fx_mote_uv1[3];
         }
-        fn_8009FA6C(&q.hdr, m->blend);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, m->blend);
+        prim_set_mtx(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
         q.color = m->color;
         age = m->life_max - m->life;
@@ -120,7 +120,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
         c[1].z = 0.0f;
         c[2].z = 0.0f;
         c[3].z = 0.0f;
-        if (fn_800A2598(c, mv, &q.hdr, &depth) == 0) {
+        if (math_prim_to_view(c, mv, &q.hdr, &depth) == 0) {
             continue;
         }
         switch ((m->flags >> 4) & 3) {
@@ -150,7 +150,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count)
             break;
         }
         }
-        fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
     }
     return 1;
 }

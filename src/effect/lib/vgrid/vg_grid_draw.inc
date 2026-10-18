@@ -1,7 +1,7 @@
 /*
  * Draws the 24 x 16 grid of the vgrid family (template; the wrapper defines VG_GD, VG_WORK, VG_SCRATCH): fx_grid24_draw
  * with two quads of tex[3], one per part. The ring points of the running rows use the first quad (additive blend set
- * with fn_8009FB34), the grid points whose second progress counter is inside (0, 0x4000) the second one (default
+ * with prim_set_flag_bits), the grid points whose second progress counter is inside (0, 0x4000) the second one (default
  * blend). Every point is transformed with the controller's view matrix and drawn at its scale, turned by an angle that
  * depends on its row, sorted by depth.
  */
@@ -33,22 +33,22 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
     p2.tex_layers = 0;
     p2.vtx_prog = 0x9B;
     p2.next = NULL;
-    fn_8009FAD4(&p2, 1);
+    prim_set_mtx(&p2, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     q2.hdr.flags = 0x806;
     q2.hdr.count_m1 = 3;
     q2.hdr.tag = 0x70;
     q2.hdr.tex_layers = 0;
     q2.hdr.vtx_prog = 0x9D9D9D9DBull;
     q2.hdr.next = NULL;
-    fn_8009FAD4(&q2.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[3], 0);
+    prim_set_mtx(&q2.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[3], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -57,8 +57,8 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009F914(&q2.hdr, w->tex[3], 0);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q2.hdr, w->tex[3], 0);
     q2.v[0].uv.u = 0.0f;
     q2.v[0].uv.v = 0.0f;
     q2.v[1].uv.u = 1.0f;
@@ -67,8 +67,8 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
     q2.v[2].uv.v = 1.0f;
     q2.v[3].uv.u = 0.0f;
     q2.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q2.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q2.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 24; i++) {
         if (w->row_prog[i] > 0) {
             acc = i * 0x6580;
@@ -81,7 +81,7 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&s->row_pos[i], ctl->view, &vpx.pos, &depth);
+            math_world_to_view(&s->row_pos[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = s->row_y[i];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -98,7 +98,7 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
             q.v[2].pos.y = q.v[2].pos.y - sv;
             q.v[3].pos.x = q.v[3].pos.x + sv;
             q.v[3].pos.y = q.v[3].pos.y - su;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
     for (i = 0; i < 24; i++) {
@@ -113,7 +113,7 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                fn_800A2768(&s->gpos[i][j], ctl->view, &vpx.pos, &depth);
+                math_world_to_view(&s->gpos[i][j], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = s->gy[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
@@ -130,7 +130,7 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
                 q2.v[2].pos.y = q2.v[2].pos.y - sv;
                 q2.v[3].pos.x = q2.v[3].pos.x + sv;
                 q2.v[3].pos.y = q2.v[3].pos.y - su;
-                fn_800A0BE4(&q2.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

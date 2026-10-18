@@ -1,6 +1,6 @@
 /*
  * Draws z121's 160 spark pairs (fx_pairs160_place_r3; fx_pairs160_draw with the blend mode of +0x70 unless it
- * is -1 and without the fn_8009FB34 calls): spark i is drawn while its progress is inside (0, 0x4000), its first
+ * is -1 and without the prim_set_flag_bits calls): spark i is drawn while its progress is inside (0, 0x4000), its first
  * point as a rotated textured square of its size (tex[2], spark_c1), on odd sparks the second point as a square 1.5
  * times as big (tex[4], spark_c2, blend mode 1); the angle is 0x48F0 per spark plus 0x850 per spark modulo 3, plus an
  * angle base that nothing sets in the original (0 on the PC).
@@ -32,23 +32,23 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     q2.hdr.flags = 0x806;
     q2.hdr.count_m1 = 3;
     q2.hdr.tag = 0x70;
     q2.hdr.tex_layers = 0;
     q2.hdr.vtx_prog = 0x9D9D9D9DBull;
     q2.hdr.next = NULL;
-    fn_8009FAD4(&q2.hdr, 1);
+    prim_set_mtx(&q2.hdr, 1);
     blend = w->blend;
-    fn_8009F914(&q.hdr, w->tex[2], 0);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[2], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -58,9 +58,9 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
     if (blend != -1) {
-        fn_8009FA6C(&q.hdr, blend);
+        prim_set_blend_mode(&q.hdr, blend);
     }
-    fn_8009F914(&q2.hdr, w->tex[4], 0);
+    prim_set_tex_keep_mode(&q2.hdr, w->tex[4], 0);
     q2.v[0].uv.u = 0.0f;
     q2.v[0].uv.v = 0.0f;
     q2.v[1].uv.u = 1.0f;
@@ -69,7 +69,7 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
     q2.v[2].uv.v = 1.0f;
     q2.v[3].uv.u = 0.0f;
     q2.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q2.hdr, 1);
+    prim_set_blend_mode(&q2.hdr, 1);
     for (i = 0; i < 160; i++) {
         if (w->sparks[i] > 0 && w->sparks[i] < 0x4000) {
             s32 base; /* never set (see above) */
@@ -85,7 +85,7 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
             q.color.b = cb;
             q.color.a = ca;
             a = (i % 3) * 0x850 + (i * 0x48F0 + base);
-            fn_800A2768(&s->pair1[i], view3d->view, &dead.pos, &depth);
+            math_world_to_view(&s->pair1[i], view3d->view, &dead.pos, &depth);
             vp = dead.pos;
             sz = s->pair_size[i];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -102,7 +102,7 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
             q.v[2].pos.y -= sv;
             q.v[3].pos.x += sv;
             q.v[3].pos.y -= su;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             if (i % 2 != 0) {
                 cr = w->spark_c2[0];
                 cg = w->spark_c2[1];
@@ -112,7 +112,7 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                fn_800A2768(&s->pair2[i], view3d->view, &dead.pos, &depth);
+                math_world_to_view(&s->pair2[i], view3d->view, &dead.pos, &depth);
                 vp2 = dead.pos;
                 sz = 1.5f * s->pair_size[i];
                 su = sz * fn_800A99F4(a - 0x2000);
@@ -129,7 +129,7 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
                 q2.v[2].pos.y -= sv;
                 q2.v[3].pos.x += sv;
                 q2.v[3].pos.y -= su;
-                fn_800A0BE4(&q2.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

@@ -21,7 +21,7 @@ static inline void fx_light_step(FxLight* l)
     if (tick != 0) {
         if (((l->flags & 1) && (l->life & 1)) || l->life == 1) {
             fn_800A4B94(3);
-            fn_800A36B0(3);
+            light_end(3);
         } else {
             if (l->flags & 2) {
                 fn_800ACE40(l->handle, l->attach, &l->pos);
@@ -42,7 +42,7 @@ static inline void fx_light_step(FxLight* l)
                 desc2 = desc;
                 fn_800A46E4(3, 4, &col, &l->pos, &desc2);
             }
-            fn_800A3740(3);
+            light_begin(3);
         }
     }
 }

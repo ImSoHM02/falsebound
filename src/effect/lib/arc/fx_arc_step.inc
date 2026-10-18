@@ -31,7 +31,7 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
     b = sc.dst;
     fx_beam_aim(ctl, &a, &b);
     fx_beam_mtx(ctl);
-    h = fn_800A8684();
+    h = effect_get_arg_c();
     for (j = 0; j < 6; j++) {
         fn_800ACE40(h, j * 2 + 1, &w->a[j]);
         fn_800ACE40(h, j * 2 + 2, &w->b[j]);
@@ -73,7 +73,7 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
         col.b = (w->light_rgb[2] * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (0xFFFF <= w->stage) {
         w->fade += 0x600;

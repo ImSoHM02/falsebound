@@ -48,7 +48,7 @@ static void fx_orbit64e_place_z110(void* unused, FxSlfOrbitWork_fxorbit64eplacez
     Vec pt;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         n = w->laps[i];
         q = w->prog[i];

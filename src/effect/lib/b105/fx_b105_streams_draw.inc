@@ -16,9 +16,9 @@ static void fx_b105_streams_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9B;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 0);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 0x30; j += 3) {
             u8 cr;
@@ -47,8 +47,8 @@ static void fx_b105_streams_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             q.v[3].color.g = cg;
             q.v[3].color.b = cb;
             q.v[3].color.a = ca;
-            fn_800A2598(&s->pts[i][j], ctl->view, &q.hdr, &depth);
-            fn_800A0BE4(&q.hdr, ot, 4.0f * depth);
+            math_prim_to_view(&s->pts[i][j], ctl->view, &q.hdr, &depth);
+            gfx_submit(&q.hdr, ot, 4.0f * depth);
         }
     }
 }

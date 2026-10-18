@@ -35,14 +35,14 @@
 #define CH_ORB_INIT fx_dual128_init_p7
 #define CH_STEP fx_chain_step_p1
 #define CH_TEX 0x19
-#define CH_INIT_PRE fn_800943E8(0, &c->cam[0]); fn_80094298(0, &c->cam[1]);
+#define CH_INIT_PRE cam_get_eye(0, &c->cam[0]); cam_get_interest(0, &c->cam[1]);
 #define CH_POS w->ctl.src.y = w->ctl.src.y - 2.0f; \
     if (w->ctl.src.z < 0.0f) { \
         w->ctl.src.x = w->ctl.src.x - 2.0f; \
     } else { \
         w->ctl.src.x += 2.0f; \
     }
-#define CH_AFTER_STEP fn_8009E1C4(1);
+#define CH_AFTER_STEP dbg_overlay_set(1);
 #define CH_O_START 0xA
 #define CH_C_START 0x32
 #define CH_O_END 0x50
@@ -71,11 +71,11 @@
             c->cam[3].x = c->cam[3].x + zero; \
             c->cam[2].z = c->cam[2].z + zero; \
             c->cam[3].z = c->cam[3].z + zero; \
-            fn_8009436C(0, &c->cam[2]); \
-            fn_8009421C(0, &c->cam[3]); \
+            cam_set_eye(0, &c->cam[2]); \
+            cam_set_interest(0, &c->cam[3]); \
         } else { \
-            fn_8009436C(0, &c->cam[0]); \
-            fn_8009421C(0, &c->cam[1]); \
+            cam_set_eye(0, &c->cam[0]); \
+            cam_set_interest(0, &c->cam[1]); \
         } \
     }
 #include "effect/lib/ring/chain_unresolved.inc"

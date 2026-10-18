@@ -122,13 +122,13 @@ typedef struct MonsterDef {
     /* 0x0B */ u8 unkB;           /* used by the card UI */
     /* 0x0C */ union {
         struct {
-            u16 fx_module : 12;   /* effect module id of the monster's special attack (fn_800A90AC kind 1), 0xFFF = none (fn_800C0B8C) */
+            u16 fx_module : 12;   /* effect module id of the monster's special attack (effect_module_load kind 1), 0xFFF = none (fn_800C0B8C) */
             u16 unkC_lo : 4;      /* = b.fx_arg */
         } w;
         struct {
             u8 pad0;
             u8 unkD_hi : 4;
-            u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (fn_800A8D74) */
+            u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (effect_start_simple) */
         } b;
     } fxm;                        /* two views of one halfword; the table is written through w, the first member. On the console
                                      (bit-fields from the top of a big-endian halfword) b.fx_arg is the low nibble of the second
@@ -217,13 +217,13 @@ typedef struct SkillDef {
     /* 0x0A */ u16 max_uses : 3;   /* low 3 bits: charges, also the count stored in MonsterRoster.skill[].uses */
     /* 0x0C */ union {            /* same two views as MonsterDef.fxm; the table is written through w */
         struct {
-            u16 fx_module : 12;   /* effect module id of the skill (fn_800A90AC kind 1) */
+            u16 fx_module : 12;   /* effect module id of the skill (effect_module_load kind 1) */
             u16 unkC_lo : 4;      /* = b.fx_arg */
         } w;
         struct {
             u8 pad0;
             u8 unkD_hi : 4;
-            u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (fn_800A8D74) */
+            u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (effect_start_simple) */
         } b;
     } fxm;
 } SkillDef;                        /* size 0xE */

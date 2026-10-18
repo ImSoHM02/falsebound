@@ -10,9 +10,9 @@ static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
     u32 i;
     u32 k;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x29);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 1);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
         ret = 0;
     } else {

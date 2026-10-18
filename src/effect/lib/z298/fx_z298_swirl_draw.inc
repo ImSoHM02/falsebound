@@ -22,9 +22,9 @@ static void fx_z298_swirl_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     if (ctl->flags & 1) {
         PSMTXCopy(ctl->base, m1);
         if (ctl->flags & 2) {
-            fn_800A2A30(m1, &ctl->scale);
+            math_mtx_scale_apply(m1, &ctl->scale);
         }
-        fn_800A2894(m1, &ctl->pos);
+        math_mtx_translate_apply(m1, &ctl->pos);
         PSMTXConcat(ctl->view, m1, ctl->full);
         if (ctl->flags & 4) {
             MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -35,7 +35,7 @@ static void fx_z298_swirl_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
         PSMTXConcat(m3, m4, ctl->full);
     }
     ctl->flags = 0;
@@ -45,15 +45,15 @@ static void fx_z298_swirl_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     q1.q.hdr.tex_layers = 0;
     q1.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q1.q.hdr.next = NULL;
-    fn_8009FAD4(&q1.q.hdr, 1);
+    prim_set_mtx(&q1.q.hdr, 1);
     q2.q.hdr.flags = 0x886;
     q2.q.hdr.tag = 0x78;
     q2.q.hdr.count_m1 = 3;
     q2.q.hdr.tex_layers = 0;
     q2.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q2.q.hdr.next = NULL;
-    fn_8009FAD4(&q2.q.hdr, 1);
-    fn_8009FB34(&q2.q.hdr, 0x40000);
+    prim_set_mtx(&q2.q.hdr, 1);
+    prim_set_flag_bits(&q2.q.hdr, 0x40000);
     fx_quad_texture(&q1.q, w->tex[0], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     fx_quad_texture(&q2.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     q2.q.v[0].color.r = 0x80;
@@ -83,7 +83,7 @@ static void fx_z298_swirl_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
             q2.q.v[1].pos = s->twisted[i][j + 1];
             q2.q.v[2].pos = s->twisted[i + 1][j + 1];
             q2.q.v[3].pos = s->twisted[i + 1][j];
-            fn_800A0BE4(&q2.q.hdr, ot, 0);
+            gfx_submit(&q2.q.hdr, ot, 0);
         }
     }
 }

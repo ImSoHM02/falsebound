@@ -11,12 +11,12 @@ static s32 fx_b19_init(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
     s32 i;
     s32 ret;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x3D);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x3C);
-    w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-    w->tex[5] = (GameTexBuf*)fn_8008FC84(0, 0, 6);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x3D);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x24);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x3C);
+    w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+    w->tex[5] = (GameTexBuf*)asset_get_image(0, 0, 6);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL &&
         w->tex[5] != NULL) {
         ret = 0;

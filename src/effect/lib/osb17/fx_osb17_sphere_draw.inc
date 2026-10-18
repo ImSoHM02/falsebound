@@ -43,9 +43,9 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
     fv = FX_MOD(frame * 4, th);
     v0 = w->sph_v0;
     dv = FX_DIV(th, w->sph_nv);
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     blend = w->sph_blend;
-    fn_8009F914(&q.q.hdr, w->tex[1], 0);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex[1], 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -55,7 +55,7 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
     if (blend != -1) {
-        fn_8009FA6C(&q.q.hdr, blend);
+        prim_set_blend_mode(&q.q.hdr, blend);
     }
     for (i = 0; i < 16; i++) {
         vr = v0 + FX_DIV(w->sph_th * i, w->sph_nv);
@@ -65,7 +65,7 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
             pts[1] = s->sph[i][c + 1];
             pts[2] = s->sph[i + 1][c + 1];
             pts[3] = s->sph[i + 1][c];
-            fn_800A2598(pts, host->view, &q.q.hdr, &depth);
+            math_prim_to_view(pts, host->view, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
                 if (j == 0) {
                     a = ur + fu;
@@ -98,7 +98,7 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
                 q.q.v[3].color.g = w->sph_cg[j];
                 q.q.v[3].color.b = w->sph_cb[j];
                 q.q.v[3].color.a = s->sph_alpha[j];
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

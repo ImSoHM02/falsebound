@@ -42,9 +42,9 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     fm = FX_MOD(w->frame, w->th);
     vv = v0 - fm;
     fw = FX_MOD(w->frame, w->tw);
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     blend = w->blend;
-    fn_8009F914(&q.q.hdr, w->tex[1], 0);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex[1], 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -54,16 +54,16 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
     if (blend != -1) {
-        fn_8009FA6C(&q.q.hdr, blend);
+        prim_set_blend_mode(&q.q.hdr, blend);
     }
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
         for (c = 0; c < 10; c++) {
             pts[0] = s->dome[i][c];
             pts[1] = s->dome[i][c + 1];
             pts[2] = s->dome[i + 1][c + 1];
             pts[3] = s->dome[i + 1][c];
-            fn_800A2598(pts, ctl->full, &q.q.hdr, &depth);
+            math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
                 al = s->doa[j];
                 cr = FX_DIV(w->cr[j] * al, w->ca[j]);
@@ -122,7 +122,7 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
                 q.q.v[2].uv.v = (f32)g / (f32)w->th;
                 q.q.v[3].uv.u = (f32)a / (f32)w->tw;
                 q.q.v[3].uv.v = (f32)g / (f32)w->th;
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             }
         }
         vv += w->dv;

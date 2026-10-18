@@ -58,7 +58,7 @@ colour, and switches to scene 8. The last step arms a fade-in with a 90-retrace 
 loads finish.
 
 The title plays the intro sound `0x103D` (with the opening movie, 3.9), then the logo animation. START during the logo starts the
-title jingle `0x1001`, and after 15 logo loops the attract mode begins (3.1). Sounds wait for the driver: `fn_800CAC84` returns 1
+title jingle `0x1001`, and after 15 logo loops the attract mode begins (3.1). Sounds wait for the driver: `snd_poll` returns 1
 once the common bank is loaded.
 
 ### 1.4 The main loop: 30 Hz logic, 2 retraces per frame
@@ -70,11 +70,11 @@ Each iteration first reads the drive state, the pause flag and the retrace count
 waits while the memory card screen saves). On a disc error it draws the error screen and skips the game. When the game is paused it
 draws the pause screen over a snapshot of the last frame, and START resumes. Only the map scene can pause (START in scene 6 sets the
 paused flag and asks for the snapshot; the screen is the snapshot dimmed with the message `0x68` in the middle), and neither it nor
-the disc error screen reads anything but START. Otherwise it runs one logic tick (`fn_8009C268`),
-then the render-to-texture pre-pass for shadow maps (`fn_8009E150`), the 3D pass (`fn_8009360C` camera animation, lights on,
-`fn_8009C72C` scene 3D draw, flush) and the HUD pass (`fn_8009C598` scene 2D draw, debug overlay, screen fade `fn_80094E50`), and
+the disc error screen reads anything but START. Otherwise it runs one logic tick (`scene_update`),
+then the render-to-texture pre-pass for shadow maps (`frame_begin`), the 3D pass (`cam_update_model_cam` camera animation, lights on,
+`scene_draw_3d` scene 3D draw, flush) and the HUD pass (`scene_draw_hud` scene 2D draw, debug overlay, screen fade `fade_draw`), and
 a snapshot capture if one was requested. The iteration ends by finishing the XFB copy, flipping, waiting until the elapsed
-retraces are a multiple of `min_retraces` (`fn_8009E094`) and counting the frame.
+retraces are a multiple of `min_retraces` (`vi_wait_frame`) and counting the frame.
 
 Anything that re-times the game has to respect four things. First, `frame_retraces`, the number of retraces the last frame took, is
 effectively constant at 2. Lock-step is on from the second frame, so a slow frame slows the game down instead of raising `dt`.
@@ -84,31 +84,31 @@ Second, logic counts frames (`u8`/`u16` timers). The map clock advances 2 game s
 a game hour lasts 60 real seconds and a day 24 minutes.
 
 Third, the draw passes are not pure drawing. The map's HUD pass (`fn_8002478C`) advances the map clock (`fn_80024008`) and HUD state
-machines. The 3D pass and `fn_8009360C` advance camera animations, and `fn_80094E50` advances the fade. Model animation
-(`fn_800986C0`) runs from both the tick and the draw path, and the 3D pass animates placeholder wall quads for slots with model id
+machines. The 3D pass and `cam_update_model_cam` advance camera animations, and `fade_draw` advances the fade. Model animation
+(`model_tick_anim`) runs from both the tick and the draw path, and the 3D pass animates placeholder wall quads for slots with model id
 `0x2710`. Drawing a frame twice would change game state.
 
-Fourth, both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback `fn_8009D970`,
+Fourth, both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback `vi_retrace_callback`,
 so random outcomes depend on elapsed retraces, not on ticks.
 
 Details: [game-structs.md](game-structs.md) section 2, [game.h](../include/game/game.h).
 
 ### 1.5 Scenes
 
-A scene has five hooks (enter, update, 3D draw, HUD draw, exit), kept in ten compiler-generated jump tables (`fn_8009D180`,
-`fn_8009C268`, `fn_8009C72C`, `fn_8009C598`, `fn_8009C148`, ...). The scene manager keeps a stack of 8 ids. `Scene_Switch`
-(`fn_8009D51C`) runs the old exit, resets all 40 model slots, runs the new enter and arms a 60-retrace fade out and in. During a
-fade the scene's update and draw do nothing. Push, replace and pop requests (`fn_8009D6D4`, `fn_8009D764`, `fn_8009D660`) go
+A scene has five hooks (enter, update, 3D draw, HUD draw, exit), kept in ten compiler-generated jump tables (`scene_enter`,
+`scene_update`, `scene_draw_3d`, `scene_draw_hud`, `scene_exit`, ...). The scene manager keeps a stack of 8 ids. `scene_switch`
+runs the old exit, resets all 40 model slots, runs the new enter and arms a 60-retrace fade out and in. During a
+fade the scene's update and draw do nothing. Push, replace and pop requests (`scene_request_push`, `scene_request_replace`, `scene_request_pop`) go
 through scene -2, which switches once outstanding file loads finish.
 
 | Id | Name | What it is |
 |---|---|---|
-| -2 | `SCENE_TRANSITION` | hand-over while files load (`fn_8009E4CC`) |
+| -2 | `SCENE_TRANSITION` | hand-over while files load (`scene_neg_update`) |
 | -1 | `SCENE_DEBUG_MENU` | editable table of 16 `debug_var` values that double as scene arguments (`[3]` battle arena, `[5]` hub, `[6]` map stage, `[7]` time of day, `[11]` overlay level) |
 | 0 | `SCENE_BATTLE_DEBUG` | arena battle from the debug menu; enter code only, no update/draw (inferred dead) |
 | 1, 2 | `SCENE_CARD_MENU_A/B` | "Team Make Up": monster list, formation editor, skill cards, unit view. 1 = from the hub, 2 = from the title (challenge mode) |
 | 3 | `SCENE_BATTLE` | the real-time arena battle (`fn_800BF650`) |
-| 5 | `SCENE_HUB` | the story map between missions (`fn_8002F200`) |
+| 5 | `SCENE_HUB` | the story map between missions (`hub_update`) |
 | 6 | `SCENE_MAP` | the real-time map (`fn_800240F4`) |
 | 8 | `SCENE_TITLE` | title, main menu, hero select, attract-mode battle and movie (`fn_800CE854`) |
 | 10 | `SCENE_MOVIE` | THP movie viewer |
@@ -268,9 +268,9 @@ colours, a blend effect and visibility flags. Animation advances `speed * frame_
 frame per tick), and cross fades rebuild a temporary joint tree each tick. 32 `ModelAux` afterimage records snapshot a slot's pose
 for ghost trails.
 
-`fn_8009927C` draws a model now, and `fn_80099958` queues a `ModelDrawReq` as a type-8 command in the ordering table (priority =
+`model_draw` draws a model now, and `model_draw_request` queues a `ModelDrawReq` as a type-8 command in the ordering table (priority =
 depth * 4). A model is drawn in two `HSD_JObjDispAll` passes (masks 5 and 2). One with a blend effect, a non-neutral colour or a
-callback goes through a capture pass (an EFB copy plus a compositing quad). `fn_80097118` culls with a sphere test against a
+callback goes through a capture pass (an EFB copy plus a compositing quad). `model_is_in_view` culls with a sphere test against a
 640x480 screen, focal constant 633. Units without a shadow map get a blob shadow (a 32-step fan). Loading is described in 4.2 and
 5.1.
 
@@ -279,9 +279,9 @@ callback goes through a capture pass (an EFB copy plus a compositing quad). `fn_
 HUD, text and many effects are drawn by a record-and-replay layer ([gxstate.c](../src/game/gxstate.c)). A caller builds a prim on
 the stack: a 0x10-byte header (`tag` = total size, vertex count, texture layers, 20 flag bits, a `next` link), a 64-bit vertex
 program (nibbles: `0xB` colour, `0xD` texture coordinate, `0x9` position, `0` end), then colours, vertices and a texture block.
-`fn_800A0A5C` copies it into the 0xC0000-byte command buffer and links it into an ordering table of 4,096 buckets, and
-`fn_800A1940` replays the table from the highest bucket down. Prim types are `0xF` empty, `0xA` nested list, 8 = call `fn(arg)`
-after invalidating HSD state, 9 = call `fn(arg)` under the 2D state, and anything else is drawn by `fn_800A0C3C`. About 150 places
+`gfx_submit_at` copies it into the 0xC0000-byte command buffer and links it into an ordering table of 4,096 buckets, and
+`gfx_replay_ot` replays the table from the highest bucket down. Prim types are `0xF` empty, `0xA` nested list, 8 = call `fn(arg)`
+after invalidating HSD state, 9 = call `fn(arg)` under the 2D state, and anything else is drawn by `gfx_draw_prim`. About 150 places
 build prims with hard-coded sizes and offsets. The HUD pass draws its prims at once; the 3D pass queues them and flushes at its
 end.
 
@@ -291,8 +291,8 @@ origin (x -320..320, y 240..-240). The HUD camera is orthographic, full-screen q
 window code subtracts (320, 240) from top-left pixel coordinates.
 
 The selection cursor of the lists and tile grids (`fn_80026D88(mode, x, y, w, h, alpha)`) is two square pieces cut from the HUD sheet
-(`fn_8008FC84(0, 0, 7)`), drawn just outside the selected rectangle: one at each end (mode 1: left of `x` and right of `x + w`) or
-above and below it (mode 0). The pieces are 16 units square and 18 on the frames where the global frame counter (`fn_8009D960`)
+(`asset_get_image(0, 0, 7)`), drawn just outside the selected rectangle: one at each end (mode 1: left of `x` and right of `x + w`) or
+above and below it (mode 0). The pieces are 16 units square and 18 on the frames where the global frame counter (`sys_frame_count_get`)
 modulo 20 is above 12, 7 of every 20, so the cursor pulses and sticks out of its window by up to 18 units; a window laid out 8 units
 from another (the map's REPLENISH and HEALING screens) gets the cursor's piece within 2 units of its neighbour's frame.
 
@@ -389,9 +389,9 @@ draws random values from `HSD_Rand`, which is advanced per retrace, so every dem
 | mission | `fn_800A715C(rand 0..4)` | decides the enemy army (`fn_800A7B1C` builds it from `MissionDef`) |
 | computer control | `fn_800AE63C(0, 1)`, `fn_800AE63C(1, 1)` | both sides AI (the side's `flag_b0`) |
 | army slots | `fn_800AE710(0, rand 0..4)`, `fn_800AE710(1, 0)` | which `ArmySlot` fights |
-| arena | `fn_8009E1F8(3, rand 0..9)` | `debug_var[3]` |
+| arena | `dbg_var_set(3, rand 0..9)` | `debug_var[3]` |
 | time of day | `fn_800A7050(rand 0..2)` | `debug_var[7]`: lighting preset and the night trait (4.2) |
-| go | `fn_8009D6D4(3, 0)` | push the battle |
+| go | `scene_request_push(3, 0)` | push the battle |
 
 In that battle `fn_800BF650` pops back to the title on START or after the first round (`order_head > 2`) and skips the results.
 
@@ -404,7 +404,7 @@ The hub ([unit_8002D674.c](../src/game/unit_8002D674.c), `HubScene` at `0x80195D
 card menu (push 1), Y the sound options, Z saves, and START begins the mission (push 6), which is refused if a deployed marshal has
 no monsters.
 
-The hub runs the mission's story script with its own interpreter (`fn_8002E738`), reading the same `.lsc` file as the map (3.3):
+The hub runs the mission's story script with its own interpreter (`hub_script_step`), reading the same `.lsc` file as the map (3.3):
 dialogue windows, movies, fades, army changes and icons. After a story's last mission it runs the card save screen and the ending
 movie, then returns to the title. Timers count ticks (intro text 60/90/120, window alpha +8 or +0x10 per tick, icon blink
 `frame_count % 30`), and input is pad 0 only.
@@ -459,7 +459,7 @@ returns, and anything else is a call. The opcodes 12-65 are:
 Details: [map.h](../include/game/map.h), [game-structs.md](game-structs.md) 4.4, [matching-log.md](matching-log.md) (`unit_800060C8.c`).
 
 **How a script runs.** The file is read by two interpreters that share one context (`HubScript`/`MapScriptCtx` at `0x80195F7C`: command index `pc`,
-script mode, call stack depth `sp`, wait counter, 16 flag bytes). The story hub (`fn_8002E738`) runs it first and knows only 12, 13, 14, 22, 25,
+script mode, call stack depth `sp`, wait counter, 16 flag bytes). The story hub (`hub_script_step`) runs it first and knows only 12, 13, 14, 22, 25,
 27, 28, 30, 31, 35, 36, 37, 38, 40, 43, 64 and the end-of-section record; any other opcode makes it yield forever. On the hub's first entry
 for a mission it starts at command 0 in mode 0; later entries (flag 2 of `GameData.flags`) resume at the hub entry point in mode 2. The map
 scene (`fn_8002066C`) carries on from where the hub stopped, with all the opcodes. Each frame the map update calls it in a loop until a command
@@ -536,7 +536,7 @@ runs at a time. The first byte of a command indexes the 21-entry handler table `
 byte pairs.
 
 The player has 16 dialogue windows (3 portrait windows plus 13 free ones, each cross-fading portrait and text), 10 full-screen
-pictures, 10 started models/effects (`fn_800A8D74`), up to 10 animated model slots drawn in the 3D pass, 2 colour curtains, loading
+pictures, 10 started models/effects (`effect_start_simple`), up to 10 animated model slots drawn in the 3D pass, 2 colour curtains, loading
 of members of `Model/SCENE.MRG` (24, allocated downward from the scenery area) and texture groups, camera animations, sound cues, a
 call stack of 4, a wait command and an end command. `fn_800D1CEC` updates, `fn_800D0F5C` draws 2D, and `fn_800D176C` draws 3D using
 the camera stack (2.5). A script flag skips the shadow pre-pass.
@@ -560,8 +560,8 @@ scripts lie in number order with no gap, every script has exactly one `end`, and
 | 3 | 4 | picture slot (0..9): kind 1..6 shows image `index` of group `sub`; kind 0 puts model slot `sub` in the scene's draw list |
 | 4 | 4 | anim: slot, mode (0 play and default, 1 default, 2 cross-fade, 3 play, 4 none), direction, set |
 | 5 | 3 | joint mask: slot, bit (0xFF all), on |
-| 6 | 2 | camera animation of a model slot (`fn_8009386C`) |
-| 7 | 8 | effect: place, kind, id, arg, u16, u16 (`fn_800A8D74`); arg 0xFF stops the place, or all places when place >= 10 |
+| 6 | 2 | camera animation of a model slot (`cam_start_model_cam`) |
+| 7 | 8 | effect: place, kind, id, arg, u16, u16 (`effect_start_simple`); arg 0xFF stops the place, or all places when place >= 10 |
 | 8 | 4 | talk: window, face (0xFF none), message (u16, 0xFFFF none) |
 | 9 | 9 | window: index, flags (bit 7 wide, 6 closing, 5 wrap, 0..4 portrait kind), r, g, b, x, y (s16; drawn at y - 10) |
 | 10 / 11 / 12 | 3 / 4 / 3 | curtain alpha and goal / curtain colour / picture alpha and goal |
@@ -752,29 +752,29 @@ The visuals of every attack, spell and hit flash are code, in 233 relocatable mo
 3,997 functions and 4.17 MB of `.text`. Nothing in `main.dol` knows what an effect looks like.
 
 Eleven modules (b014, b047, b053, b070, b097, b111, b127, b148, b160, b165, b166) save the battle camera's eye and interest when
-they start (`fn_800943E8`, `fn_80094298`), shake the camera for a number of ticks (10 to 60) and write the saved pose back at the
-end (`fn_8009436C`, `fn_8009421C`). Ten of them ask for "the camera in use" (slot -1, which `fn_800944B4` resolves to the camera
+they start (`cam_get_eye`, `cam_get_interest`), shake the camera for a number of ticks (10 to 60) and write the saved pose back at the
+end (`cam_set_eye`, `cam_set_interest`). Ten of them ask for "the camera in use" (slot -1, which `cam_get_cobj` resolves to the camera
 pushed on the camera stack, else the model camera playing, else the slot `g_cur_cam_slot` selected last); b127 asks for the 3D
 camera (slot 0) by number. The game starts an effect inside the scene's update, where the 3D camera is selected, so slot -1 is the
 battle camera; the same call made with the HUD camera selected would save the HUD camera's pose and later put it on the 3D camera.
 The saved pose is the camera's at the module's start: if the battle moves the camera while the effect runs (timed moves,
-`fn_80093C50`), the end of the shake puts it back where it was. The battle waits for its effect: while any effect module runs, the battle (and the attract demo's battle script)
+`cam_fx_start`), the end of the shake puts it back where it was. The battle waits for its effect: while any effect module runs, the battle (and the attract demo's battle script)
 does not advance, so the same battle state is reached whichever module ran before. The console loads a module asynchronously, so a
-module becomes runnable a few ticks after its load is requested (`fn_800A90AC`, polled with `fn_800A9504(kind, id)`).
+module becomes runnable a few ticks after its load is requested (`effect_module_load`, polled with `effect_module_find(kind, id)`).
 Two module families (b149/b157/b130 and b015/z039) follow a list of path points rather than the two end points: the funnel is placed and drawn once per point of the first target (attachment slots 1 and 2), the first helix alone until the last point, and the 192 sparks of b015 restart at the next point and fly away from the third. The start of such an effect ignores a failed texture load (b015) or reports it (b149 family).
 
 | Item | Detail |
 |---|---|
 | Archives | `effect/B_MODULE.MRG` (183 slots, kind 0: monster *n*'s basic-attack effect is slot *n*) and `Z_MODULE.MRG` (311 slots, 50 valid, kind 1: special attacks and skills via `fxm.fx_module`, 12 bits, 0xFFF none). Module `(kind, id)` is at offset `id << 15` (0x8000-byte slots, no table of contents); names `b002`, `z310`. Kind 2 has no file. Skill card 50 (Electro-Whip, category 0) names `z306`, a slot that is all zeros on the disc; no other monster or card names an empty slot. |
-| Who an attack effect is for | The battle starts a monster's basic attack with `fn_800A8D74(0, id, 0, targets, acting_latch)` (phase 0x19 of `fn_800BF650`) and its special attack with `fn_800A8D74(1, def->fxm.fx_module, fx_arg, targets, mask)` (phases 0x26, 0x2A and their variants; a linked special attack's mask holds the attacker in the upper 16 bits as well): the fifth argument, published to the module as `fn_800A8684`, is the attacker's bit (`side * 8 + monster`), and `BattleState.acting_latch` keeps it while the effect runs. Skill cards start kind 1 with the card's own module. |
+| Who an attack effect is for | The battle starts a monster's basic attack with `effect_start_simple(0, id, 0, targets, acting_latch)` (phase 0x19 of `fn_800BF650`) and its special attack with `effect_start_simple(1, def->fxm.fx_module, fx_arg, targets, mask)` (phases 0x26, 0x2A and their variants; a linked special attack's mask holds the attacker in the upper 16 bits as well): the fifth argument, published to the module as `effect_get_arg_c`, is the attacker's bit (`side * 8 + monster`), and `BattleState.acting_latch` keeps it while the effect runs. Skill cards start kind 1 with the card's own module. |
 | Support and healing auras (z261, z273) | Drawn round every target of the second mask in turn (`ctl->nb` targets), each time moved onto that target's attachment point on the ground and scaled by its model size (`fn_800A5828`: the larger of width and depth, / 30 for z261 with three times that upwards, / 20 for z273). z261 is a ground disc of four coloured bands, eight rings that sink from 50 units down to the ground one after the other, a textured dome of 8 x 10 quads and 60 sparkles spiralling up; z273 a disc, a textured wall rising out of a ring, 48 sparkles and 32 two-point streaks. The start argument only picks colours (4.4). Both modules also start a double 256-mote cloud (`fx_dual256_init_z261`) that no function runs or draws (only its source point is kept on the first target), and their sparkles twinkle by drawing 1.5 times larger at half alpha on odd frames. Timeline (frames of the entry function): aura from frame 10, stage 1 at 0x3C, closing at 0x78 (z261: rings stop at 0xFFFE, then 0xFFFF at 0x96; z273: 0xFFFF at 0x78), fade-out by 0x300 per frame, end at 0x12C at the latest. |
-| Textures | The modules take textures only from the battle effect set, `fn_8008FC84(4, 0, n)`: `Texture/EFFECT.MRG`, one TPL of 66 images (mostly CMPR, three IA8 and two IA4; 16 to 128 texels a side, two of them not powers of two: 48 x 128 and 57 x 220, both clamped). Most modules look them up once when they start and keep the descriptor; Blue-Eyes White Dragon's funnel (b000, b172, b173) uses images 1, 2, 36, 37, 40, 45 and 49. Besides those, modules draw with render textures (`fn_8009786C` screen copies, `fn_80097990` model captures). |
+| Textures | The modules take textures only from the battle effect set, `asset_get_image(4, 0, n)`: `Texture/EFFECT.MRG`, one TPL of 66 images (mostly CMPR, three IA8 and two IA4; 16 to 128 texels a side, two of them not powers of two: 48 x 128 and 57 x 220, both clamped). Most modules look them up once when they start and keep the descriptor; Blue-Eyes White Dragon's funnel (b000, b172, b173) uses images 1, 2, 36, 37, 40, 45 and 49. Besides those, modules draw with render textures (`fn_8009786C` screen copies, `fn_80097990` model captures). |
 | Format | REL v2, 14 sections, `prolog`/`epilog` stubs at offsets 0 and 4, `unresolved` = the effect entry. Imports 120 `main.dol` functions (45,175 `R_PPC_REL24` calls), no data, no cross-module imports. Presentation only: they draw, move the camera, animate models, and do not change game state. |
 | Loader | [effect_module.c](../src/game/effect_module.c) (`0x801BF220`): 16 module entries (FREE, LOADING, LINKED, IDLE; the lowest-priority idle one is evicted); a 0x8000-byte read into `0xC8000 + idx * 0x8000`, then `ICInvalidateRange`, `.bss` allocation, `OSLink`. |
-| Slots | 4 effect slots (0x20 bytes), each with a 0x8000-byte work area. `effect_start` (`fn_800A8BA8`) runs `prolog()` if the module is unused, then `entry(work, args)`; each frame `effect_update` (`fn_800A8D9C`) calls `entry(work, -1)`; -2 pause, -3 stop; result 5 = finished; `epilog()` runs for the last user. |
-| Handshake with battle code | Battle reads an effect's state as its hit trigger (`fn_800A88F0` "is running", `fn_800A879C` state); damage functions apply the hit when it says so. There is an apply-at-once path when no effect runs, so a battle works with every module "finished" at once: hits land immediately and the visuals, hit animations and hit sounds guarded by `fn_800A88F0` are lost. |
+| Slots | 4 effect slots (0x20 bytes), each with a 0x8000-byte work area. `effect_start` runs `prolog()` if the module is unused, then `entry(work, args)`; each frame `effect_update` calls `entry(work, -1)`; -2 pause, -3 stop; result 5 = finished; `epilog()` runs for the last user. |
+| Handshake with battle code | Battle reads an effect's state as its hit trigger (`effect_slot_status` "is running", `effect_slot_result` state); damage functions apply the hit when it says so. There is an apply-at-once path when no effect runs, so a battle works with every module "finished" at once: hits land immediately and the visuals, hit animations and hit sounds guarded by `effect_slot_status` are lost. |
 | Wrappers | `fn_800ACDB8`-`fn_800AD180` resolve a battle handle (`fn_800AE47C`, `fn_800AE52C`) and pose or animate that monster's model for the module. |
-| Target lists | The model-animating effects start with `fx_collect_targets*` (36 z-modules): `fn_800A8684`/`fn_800A86A4` return the effect's two target masks, `fn_800AE47C` takes the next (side, monster) pair out of a mask and `fn_800AE52C` turns it into a model slot; the first mask's slots go to `work+4` (count not kept, at most 6 by layout), the second's to `work+0x1C` with the count at `+0x34`. The first model then gets `fn_80095844(slot, set, value)` calls with module-specific values (one to four joint sets), every model of the second mask `(slot, 0, 1)`. An attachment point's position exists only after the model's update has run with its joint (`fn_80099DB4` sets bit 0x8000 of `attach_joint`), so a module that reads a point right after setting it can get nothing: b172 does at its first tick (seen in a PC trace) and keeps the position it had. On a model without the joint, `fn_80095694` refuses it (joint index past `joint_count`) and the point stays missing. |
+| Target lists | The model-animating effects start with `fx_collect_targets*` (36 z-modules): `effect_get_arg_c`/`effect_get_arg_b` return the effect's two target masks, `fn_800AE47C` takes the next (side, monster) pair out of a mask and `fn_800AE52C` turns it into a model slot; the first mask's slots go to `work+4` (count not kept, at most 6 by layout), the second's to `work+0x1C` with the count at `+0x34`. The first model then gets `fn_80095844(slot, set, value)` calls with module-specific values (one to four joint sets), every model of the second mask `(slot, 0, 1)`. An attachment point's position exists only after the model's update has run with its joint (`model_update` sets bit 0x8000 of `attach_joint`), so a module that reads a point right after setting it can get nothing: b172 does at its first tick (seen in a PC trace) and keeps the position it had. On a model without the joint, `model_get_joint` refuses it (joint index past `joint_count`) and the point stays missing. |
 
 Inside a module, `work` is a 0x8000-byte area that the module lays out itself (frame counter at +0, then a state struct; per-frame
 scratch is a big stack struct, up to 0x7550 bytes). Effects are built from a common effect library (`fx_*`: sprites, strips and
@@ -802,13 +802,13 @@ Small differences between the copies of one library body are real and per module
 `docs/effect-lib.md`, "Near links lane"): the 256-orb draw of b023, b073 and b146 sorts each orb by `4 * (depth - size)` (the others
 by `4 * depth`); b002's funnel line sorts each segment by its first point's depth (the library body by the deeper of the two ends)
 and its band without the library's 10-unit bias; b002's second funnel part starts with row sizes 0x10 (the library's 4); b136's sprites
-and grid motes blend with mode 2 (`fn_8009FA6C(prim, 2)`, the others with 1); the helix and shell counts of b002 drop to one when
+and grid motes blend with mode 2 (`prim_set_blend_mode(prim, 2)`, the others with 1); the helix and shell counts of b002 drop to one when
 `live + 1 < total`; b117's cylinders (17 rings) flare outwards by `kx * (1 - cos(progress))` towards the far end. The shells' alpha
 scale (`amax` of the shell layer) is a byte.
 
 **Aim.** An effect that goes from one monster to another (the funnel of b000, b172 and b173 (Blue-Eyes White Dragon's basic attack), b162, b163, b181, b182; the beam, wave, swirl, scrmesh, streams, rib and rite families; the tails and the beam steps of about 60 other modules)
 takes the two attachment points `src` and `dst` (`fn_800ACE40` for joint 0 of each target) and aims with two angles in units of 32768 = pi: the pitch `rx = atan2(sqrt(dx*dx + dz*dz), dy)` (from +Y down to the line) and the heading `ry = atan2(dx, dz)`,
-where `atan2(y, 0)` is answered as +-pi/2 (`fn_800A2B58`, the helper `fx_atan2`). `fn_800A27F8` turns them into the matrix `T * Ry * Rx * S` (the effect's local +Y axis lies along the line), which is concatenated behind the camera's view matrix. What
+where `atan2(y, 0)` is answered as +-pi/2 (`math_atan2`, the helper `fx_atan2`). `math_build_srt` turns them into the matrix `T * Ry * Rx * S` (the effect's local +Y axis lies along the line), which is concatenated behind the camera's view matrix. What
 the effect draws through that matrix (in the funnel: the mesh band and the two ring fans) follows the line; what it places in world space (the funnel's guide line, the helices at the end points, the orbs and
 streams, which move relative to a point) is projected by the camera's view directly. The square root is the refined `frsqrte` (`fx_sqrtf`, the code of `sqrtf` in `math.h`); `__frsqrte` is a compiler intrinsic, and `fxlib.h` declares it
 (`double __frsqrte(double)`, as `math.c` does) so that a host compiler passes the argument and takes the result correctly. The same root is the length that normalises the direction of `fx_spline3` and the hull of `fx_cones_step`.
@@ -828,8 +828,8 @@ sprites plus 96 strip pairs; a burst restarts at the target with a new seed (+0x
 0xFFFE. The bursts only run once the pulses have arrived (`pflag`, set by `fx_pulses4_step` when a pulse passes 0x3000). Of each burst's
 96 strips only the first 16 are ever drawn (the draw loop runs to 16, the place loop to 96: an original quirk, visible as sparser bursts
 than the data allow). The light alternates between the source and the target every frame. Like b014 and the other camera-shake modules,
-the effect saves the camera's eye and interest at the start (`fn_800943E8`/`fn_80094298`) and writes them back every frame
-(`fn_8009436C`/`fn_8009421C`) until it is over. The per-frame scratch is 0x9A18 bytes (the step function allocates a 0x9A98-byte frame).
+the effect saves the camera's eye and interest at the start (`cam_get_eye`/`cam_get_interest`) and writes them back every frame
+(`cam_set_eye`/`cam_set_interest`) until it is over. The per-frame scratch is 0x9A18 bytes (the step function allocates a 0x9A98-byte frame).
 
 **b110** is the burst family (b091) with part P cut to 128 motes on two fixed lines (attachment points 0x3F and 0x49 of the first target,
 each lifted by 2) plus 64 spray motes of two kinds that bob on a sine round their start points (`FxBurstP2`, 0x1648 bytes); part Q is the
@@ -919,13 +919,13 @@ groups are over. Original slip: b115's first streak tests the second streak's st
 the same frame, so nothing changes.
 
 **The scr80 beam (b028, b027; `include/effect/lib/fxscr80.h`).** The b032 family's screen-space beam (`FxScrMeshTop`) with 80 bands instead of
-64, a sixth texture where b032 keeps its sort depth (every part draws with sort key 0 between two `fn_800A0848(3, ...)` calls instead), a mesh
+64, a sixth texture where b032 keeps its sort depth (every part draws with sort key 0 between two `gfx_queue_tex_capture(3, ...)` calls instead), a mesh
 band (`fx_mb_draw_r2`), the screen copy and sparks in place of the grid and the second swarm, and a point light at the trail head. Original
 slip: the step sets the light's phase to 1 once the stage reaches 4 and at once to 2 while the stage is below 0xFFFF (meant: from 0xFFFF on),
 so the light only ever "fades" from level 0 and stays dark. b027 adds a second part (`FxS80BWork`, right after the beam's area): a column of 16
 rings of ten atlas sprites with glints that rises from attachment point 0x34 to 0x36 of the first target (ring i starts once the column passed
 i/16 of the way), plus 12 x 20 timers of a ring that nothing places or draws; b027 also sets debug variable 11 to 2 every frame
-(`fn_8009E1C4(2)`).
+(`dbg_overlay_set(2)`).
 
 **The vgrid shots (b102, b107; `include/effect/lib/fxvgrid.h`, run 33).** The volley's aimed shots without its disc draw and impact: each
 shot's point moves along its line and dips by `arc_h sin(2p)`; 32 sprites hang round the point (trail 1) and 64 drift out of where the point was
@@ -977,7 +977,7 @@ from frame 0x32 and fades from 0x6E; its 256-mote group is started and told to f
 0xAF frames. b125 is the chain effect (b001) with a second part: 100 sparks that fall into the source point (stage 1), rise from it (stage 2,
 when the entry function restarts them with smaller, slower settings at frame 0x44), and from stage 5 (frame 0x74) a burst at the target: a
 32-ray sphere, a screen-copy shell of 16 x 33 points that grows to full size at 0x800 a frame, and eight model shells. The part sorts all its
-prims at the source's depth when the source is nearer than the target (else at 0), between two `fn_800A0848(3, ...)` calls. Original
+prims at the source's depth when the source is nearer than the target (else at 0), between two `gfx_queue_tex_capture(3, ...)` calls. Original
 slip: the part's own end counter only reaches 1 (the model shells done) while its end test wants 2, so the chain part ends the effect.
 
 **b105, b178, z298 (Polymerization) (run 38).** b105 runs the particle swarm of b007 (`fx_b7_part_init_b105`) round the source
@@ -1216,7 +1216,7 @@ from that use. The rest of the record is `sub_effect`, `value`, `value2`, a star
 
 **Effect modules of special attacks and skill cards.** `MonsterDef` and `SkillDef` name their effect the same way: the 12-bit
 `fx_module` is a slot of `effect/Z_MODULE.MRG` (module `z<n>`, kind 1 of the loader; 0xFFF = none) and the 4-bit `fx_arg` is passed to
-the module as its start argument (the third argument of `fn_800A8D74`). A basic attack has no entry: monster *n* always plays `b<n>`
+the module as its start argument (the third argument of `effect_start_simple`). A basic attack has no entry: monster *n* always plays `b<n>`
 (3.7). 67 of the 187 monster entries and 42 of the 61 skill cards name a module. Every one of the 50 modules on the disc is used, and
 one entry names a slot that holds no module: skill card 50 (Electro-Whip) names `z306`, whose 0x8000 bytes are all zero on the disc
 (what the console does when that card is used is not checked). Only `z261` and `z273` are started with an argument other than 0
@@ -1464,14 +1464,14 @@ are empty), with model ids `5000 + 100 * stage + n`.
 `fn_800C1D08` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
 10, 14 and 17-19 -> 7 (none). Terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11` and `0x12` are the God-summon arenas.
 
-**How the readers use the records.** The battle (`effect.c`, the arena set-up before `fn_800C13C4`) and the map (`fn_8009CB8C`,
+**How the readers use the records.** The battle (`effect.c`, the arena set-up before `fn_800C13C4`) and the map (`map_stage_setup`,
 `fn_8001B968`, `fn_8001C464`) read the same layout differently:
 
 - Placement flags in a battle, for time of day t (0 to 2): `flags_e` bit `2t + 1` shows the object, bit `2t + 2` shows it in one
   battle of ten (`HSD_Rand`); the fog flag (`fn_80096D20`) of time t is bit `6 + t` of the halfword `flags_e << 8 | flags_f` (so
   `flags_f` bits 6, 7 and `flags_e` bit 0), the shadow-pass flag (`fn_80096D74`) is `flags_f` bit `3 + t`. Model slots 0 to 19 (the
   battle's other models) then get the fog flag set to whether any placement takes fog and the user flag (`fn_80096E18`) to whether
-  any casts shadows. `joint_mask[t]` is a culling mask of the model's first 32 PObjs (`fn_80095584`), 0 = no mask. The map reads only
+  any casts shadows. `joint_mask[t]` is a culling mask of the model's first 32 PObjs (`model_set_pobj_mask`), 0 = no mask. The map reads only
   the time-0 bits (`flags_e` bit 1 shown, `flags_f` bit 6 fog, bit 3 shadow, `joint_mask[0]`) and never hides an object.
 - Lights in a battle: all eight, the type from the high nibble of `flags` (light.h types 0 to 6), creator flags from the low bits
   (bit 0 -> `LOBJ_DIFFUSE`, 1 -> `LOBJ_SPECULAR`, 2 -> `LOBJ_ALPHA`, 3 -> the shadow map `0x8000`). `desc` is read as the record of that
@@ -1484,7 +1484,7 @@ are empty), with model ids `5000 + 100 * stage + n`.
   19:00 and blend into the next one during the last 1, 1 and 2 hours (the time triples `{7, 1, 17}`, `{17, 1, 19}`, `{19, 2, 7}` in
   `fn_8001B968`): light colour and position and the point light's `ref_br` and `ref_dist` step linearly; of the fog, `fn_8001BB30`
   sets and steps only the colour (RGB, the alpha is not used) and the end distance, not the type and the start.
-- Fog types (`fn_800A4D38`): 0 none, 1 -> `GX_FOG_PERSP_LIN`, 2 exp, 3 exp2, 4 reverse exp, 5 reverse exp2; a type of 6 or more is
+- Fog types (`fog_set`): 0 none, 1 -> `GX_FOG_PERSP_LIN`, 2 exp, 3 exp2, 4 reverse exp, 5 reverse exp2; a type of 6 or more is
   refused and leaves the previous fog in place.
 
 ### 4.7 Text ids
@@ -1574,14 +1574,14 @@ envelope PObjs of up to ten envelopes; a vertex's `TEX0MTXIDX` is `30 + PNMTXIDX
 0 and 1 copy the cull bits 14 and 15 (`fn_80095318` restores the cull flags from them after a PObj mask was applied). Rigid monsters
 (Robotic Knight: 46 joints, 55 DObjs) have no skeleton root and hang each piece on its joint. Textures can share texel data between
 image descriptors (the title Obelisk, 0xB8: one 768x384 texel block behind seven descriptors), and non-power-of-two sizes occur on
-clamped layers. The game can hide parts of a model with a 256-bit mask over its PObjs in visiting order (`fn_80095398`, masks from
+clamped layers. The game can hide parts of a model with a 256-bit mask over its PObjs in visiting order (`model_set_cull_flags`, masks from
 battle placements in `effect.c`, event scripts and `unit_8009C110.c`), so PObj order is part of a model's contract with the game.
 
 ### 5.2 HSD archives and TPL textures
 
 HSD archives are described in 2.2. A TPL starts with the magic `0x0020AF30`. It has a `TplPalette` (12 bytes: magic, count,
 descriptor-table offset), `TplDescriptor` (8: image and palette offsets), `TplImage` (0x24: size, GX format, data offset, wrap,
-filters, LOD) and `TplClut` (0xC). The offsets become pointers when `fn_8008FDBC` relocates a loaded TPL in place; texels and
+filters, LOD) and `TplClut` (0xC). The offsets become pointers when `tpl_unpack` relocates a loaded TPL in place; texels and
 palettes are GameCube-native.
 
 The texture archives are `SYSTEM.MRG` (7 members: icon, loc_eff, worldmap, build, loading, title, demo), `MINIMAP.MRG` (23 x 0x1240),
@@ -1589,7 +1589,7 @@ The texture archives are `SYSTEM.MRG` (7 members: icon, loc_eff, worldmap, build
 and `EFFECT.MRG` (1).
 
 The asset registry ([asset_path.c](../src/game/asset_path.c), `0x801B7478`) lists 0x8C-byte entries keyed `(kind 0..8, sub 0..0xFE)`:
-0 system, 1 picture, 2 minimap, 3 event, 4 effect, 5 general, 6 base, 8 the font. A load-mode word `{2, 0}` at `lbl_8018AD90`
+0 system, 1 picture, 2 minimap, 3 event, 4 effect, 5 general, 6 base, 8 the font. A load-mode word `{2, 0}` at `asset_load_mode`
 selects archive reads (2, retail) or a loose-file layout for development (0: `sys%03d`, `m%03d.dat`, `stage%04d.dat`, ...).
 
 ### 5.3 THP movies and byte order
@@ -1631,7 +1631,7 @@ jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 
 
 ### 6.3 Sound ids
 
-`fn_800CA714(id)` ([sound_if.c](../src/game/sound_if.c)) dispatches on `id & 0xF000`:
+`snd_play(id)` ([sound_if.c](../src/game/sound_if.c)) dispatches on `id & 0xF000`:
 
 | Ids | Meaning |
 |---|---|
@@ -1641,7 +1641,7 @@ jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 
 | `0xFnnn` | timed random sequences (stepped every 16 frames) |
 | `0x3000`, `0x5000`, `0xA000` | ignored |
 
-`fn_800CA6C4(id, time, volume, flags)` fades a sound (flag `0x8000` stops it at the end). Group 0 holds the common bank `0xBC`,
+`snd_fade(id, time, volume, flags)` fades a sound (flag `0x8000` stops it at the end). Group 0 holds the common bank `0xBC`,
 group 7 the music layers, and groups 1-6 the six battle monsters (bank = monster id + 1, `fn_800B9BBC`). Two master volumes plus a
 mono/stereo switch live in the driver and the save. The event scripts are `-1`-terminated record lists (35 command kinds, a jump
 table; pointer table of 69 entries at `0x8018E118`).
@@ -1678,13 +1678,13 @@ The last column says whether a player can see the effect.
 
 | Where | What | Visible? |
 |---|---|---|
-| `pad.c` `fn_80092DC8` | calls the SDK's `PADClamp` on one `PADStatus` local; the SDK function walks four records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
+| `pad.c` `game_pad_adjust_sticks` | calls the SDK's `PADClamp` on one `PADStatus` local; the SDK function walks four records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
 | sound driver `fn_800DFC90` | queues a stream event with `f3C = (f3C + 1) % f30`; `f30` is only set when the stream's header is parsed, after the first "start" event. On the PowerPC a divide by zero does not trap and the parse overwrites the result. | no |
 | sound driver, streams (`fn_800E1B44`) | a click at every wrap of a streamed track's ARAM ring (about every 20.8 s for the title jingle). The ADPCM loop context at the wrap is built from three raw bytes of the data just read, not from decoded samples, and the first wrap uses a zero context. The decoder needs about 100 samples to recover (6 ms of error, up to 6,300 LSB at the first wrap of the title jingle). A real console and an emulator's accurate AX produce the same samples. | yes, a faint tick in long music |
 | map script interpreter `fn_8002066C` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 advances `pc` twice on its finish path and writes 0xBB back into the loaded script where a monster byte was 0xFF (a second run of the same command in one mission would then take the "monster present" path for an empty slot and write its three skill slots through the slot's NULL roster pointer; no retail script is known to run one command twice); opcode 54 keeps scanning after a hit, and with `taken` = 0 advances `pc` once per matching unit and still runs `not_taken` afterwards (`S07.lsc` command 43 is such a command); opcode 61 ignores its test when `taken` = 0 (it then always runs `not_taken`), and when the test holds and `not_taken` = 0 it steps `pc` past the first command of the `taken` block (the two scripts that use it, `S12.lsc` and `y09.lsc`, start that block with a marker), and with both set it calls both; opcodes 13/14 divide 0x80 by the frame count (0 divides by zero, guarded in the PC build); a call made with four calls open writes into the script flags. `fn_80025724` reads a model loop counter (`i = 0x27`, out of range) in its mode-9 branch. | not known to be hit |
 | map HUD (`fn_8000EEA4`, `fn_80010B28`, `fn_8001236C`) | `page` read uninitialised when the phase is 0xC-0xE and `info_kind != 2`; side 1 writes the colour to `d` but draws the name with `c`; a leftover loop counter in a threshold. | possible small HUD glitches (unconfirmed) |
 | `texp.c` `HSD_TExpSetReg` | assembles TEV constants in an uninitialised local array `GXColor reg[8]`, so some constant-colour calls carry stack garbage in channels the TEV does not use. | no |
-| `model.c` `fn_8009B414` | in a load mode other than 0, 1 or 2 (retail uses 2) the file-name buffer is left uninitialised. | not reachable in retail |
+| `model.c` `model_load` | in a load mode other than 0, 1 or 2 (retail uses 2) the file-name buffer is left uninitialised. | not reachable in retail |
 | effect library: `fx_orbs100_draw` | adds an angle base that nothing sets (a caller register); `fx_bolts_step` mode 0 reads an uninitialised count (unreachable from the known spawns); b070 finds free sprite slots over 90 entries while its pool holds 60, b069 free tube slots over 4 of 6; the chain modules (b001, b003, b127) leave the orb area unset if their effect texture is missing; b053 searches free tails over 16 entries with a pool of 10, b160 free discs over 4 with a pool of 3; z098 spawns its big kite without checking the slot (a slot of -1 cannot happen in practice); the path stream (z097, z149) builds its direction vector from a point nothing sets and sets up a second quad prim that it never draws; b099/b100's 32-stream placer discards two sine results. The streams modules' `_unresolved` (b099, b100) returns 0 from the start call even when the init failed to load its textures (the caller cannot tell a failed start from a good one). The funnel (b000, b162, b163, b172, b173, b181, b182): the second part's restart init (`fx_fn_init2b` and its copies, frame 0x37) is the first init with its texture loads cut out and returns an unset variable (the caller ignores it); the guide-line draw (`fx_fnline_draw`) projects 8 of its 9 points and sorts the last segment by an unset depth. | effect timing/looks only; not in normal play |
 | effect modules b105, b178, z298 | b105's start fills 64 rows of its spark progress table, which has 16 rows of 32 (12 x 16 used), so it writes 48 rows (0x1800 bytes) past it, over its own spark parameters (stored afterwards) and the swarm's work area (started afterwards) up to +0x2478 of the work area, still inside the effect slot; b178's start sets eight values to 10 and then to -10 "if i < 0", which never happens, and sets many values nothing reads; z298's start writes the disc's ring scale as 100 and then 2, and its step adds the disc rate to the disc progress and then overwrites the sum with 0x4000. | none visible (the PC build fills only the 16 rows of b105's table) |
 | integer division by zero (effect library and others) | `a / n` and `a % n` compile to `divw` (and `mullw`/`subf` for the remainder), which does not trap on the Gekko: for `n == 0` (and `INT_MIN / -1`) the quotient is -1 for a negative dividend and 0 otherwise (Dolphin's `divwx`), so the remainder is the dividend. The bolt effects (`fx_bolts_step`, `fx_cbolts_step`, `fx_vbolts_step`) draw `(rand() >> 4) % n` with `n = 200 * length` of a segment, which is 0 when the bolt's two ends coincide: the console then jitters every point by `rand() >> 4` hundredths (up to about 20 units) instead of trapping. Other divisors that a data value can make zero: the colour-times-alpha divisions by a module's colour maximum (`amax`, `col2_max`), `i % ncell` and the like in the swarm, grid and motes draws. The PC build reproduces the console result through `FX_DIV`/`FX_MOD` (`include/effect/lib/fxdiv.h`); x64 `idiv` traps. | the bolt jitter, when it happens |
@@ -1711,16 +1711,16 @@ the verdicts per source site (the "console" column says what the original does w
 | `effect.c` `fn_800B4A40`, `fn_800B5EF8`, `fn_800B6414`, `fn_800B6B3C`, `fn_800B6E00` | `alive`, the monsters of the attacking side with hit points left (`fn_800B799C`), who share the defeated monster's rating | `GAME_DIV`: 0 only if no monster of that side is standing when the blow lands; console `share = 0`, nobody gets the share |
 | `effect.c` `fn_800BAA78` | `count` | already guarded (`count != 0`) |
 | `effect.c` `fn_800BADC0` | `hp_max` of a battle monster (energy percentage) | `GAME_DIV`: a record with `hp_max == 0` gives 0 on the console |
-| `model.c` `fn_80097338` (four colour channels) | `life` of an aux model (u16) | `GAME_DIV`: an entry whose life is 0 gives colour 0 on the console |
+| `model.c` `model_draw_afterimages` (four colour channels) | `life` of an aux model (u16) | `GAME_DIV`: an entry whose life is 0 gives colour 0 on the console |
 | `unit_800060C8.c` `fn_8002066C` opcodes 13 and 14 | script byte `0x80 / b[1]` | `GAME_DIV`: step 0 on the console (fade of length 0 never advances) |
 | `unit_800060C8.c` `fn_8002066C` opcode 18 | `% (byte + 1)` | proven: a byte plus one |
 | `unit_800060C8.c` `fn_80009414` | `(k * 6 + 0x60) / (k + 1)`, `k` counts digits from 0 | proven: at least 1 |
-| `unit_8002D674.c` `fn_8002E738` opcodes 13 and 14 | `0x80 / b[1]` (hub script) | `GAME_DIV`: same as the map script fade |
-| `unit_8002D674.c` `fn_8002D674` | `0x288 / n` | proven: only under `n > 0x12` |
+| `unit_8002D674.c` `hub_script_step` opcodes 13 and 14 | `0x80 / b[1]` (hub script) | `GAME_DIV`: same as the map script fade |
+| `unit_8002D674.c` `hub_draw_intro_text` | `0x288 / n` | proven: only under `n > 0x12` |
 | `unit_80026718.c` `fn_8002BE78`, `fn_8002C2B0` | `n + 1`, `n` the line count from 0 | proven: at least 1 |
-| `unit_80094AD8.c` `fn_80094D1C` (fade alpha) | `f->max` (u8) | `GAME_DIV`: a fade slot of length 0 gives alpha 0 on the console |
-| `unit_8009C110.c` `fn_8009E094` (frame wait) | `% min_retraces` with the lockstep flag | `GAME_MODU`: `min_retraces` is 2 by default; 0 would give remainder = elapsed and the wait would never end on the console either |
-| `unit_8009C110.c` `fn_8009E4CC` (debug menu) | `digits`, `base`, `mul` (product of bases) of the selected variable | `GAME_MOD`/`GAME_DIVU`/`GAME_MODU` at all six; `% wrap` (always 16) and `% max` (guarded by `debug_max[id] != 0`) are left |
+| `unit_80094AD8.c` `fade_update_slot` (fade alpha) | `f->max` (u8) | `GAME_DIV`: a fade slot of length 0 gives alpha 0 on the console |
+| `unit_8009C110.c` `vi_wait_frame` (frame wait) | `% min_retraces` with the lockstep flag | `GAME_MODU`: `min_retraces` is 2 by default; 0 would give remainder = elapsed and the wait would never end on the console either |
+| `unit_8009C110.c` `scene_neg_update` (debug menu) | `digits`, `base`, `mul` (product of bases) of the selected variable | `GAME_MOD`/`GAME_DIVU`/`GAME_MODU` at all six; `% wrap` (always 16) and `% max` (guarded by `debug_max[id] != 0`) are left |
 | `unit_800A9AB8.c` `fn_800AB06C` (clock) | `mb[]`, `ma[]` local arrays of 60, 3600, 43200, 12 | proven: constants kept in arrays |
 | `unit_800CCF1C.c` `fn_800CE854` | `% n`, `n` is 2 or 3 | proven |
 | `card_data.c` `fn_800A5A08` | `grow[k]` | already guarded (`!= 0`) |
@@ -1768,8 +1768,8 @@ the code or data that holds the count.
 
 ### 7.3 Dead and stripped code
 
-Functions that only the effect modules call (`fn_800ACDB8`..`fn_800AD180`, the gxstate calls `fn_8009FB34`, `fn_8009FE20`,
-`fn_800A05A8`, `fn_800A0848`, and some camera and math helpers) have no caller in `main.dol`.
+Functions that only the effect modules call (`fn_800ACDB8`..`fn_800AD180`, the gxstate calls `prim_set_flag_bits`, `gfx_fill_backdrop`,
+`gfx_queue_color_update`, `gfx_queue_tex_capture`, and some camera and math helpers) have no caller in `main.dol`.
 
 The literal pools of several units contain constants that no remaining function loads (`math.c`, `camera.c`, `gxstate.c`,
 `model.c`, `text.c`, `unit_800A99F4.c`, `unit_800A9AB8.c`, and the first 0x50 bytes of 157 effect modules). The linker
@@ -1815,7 +1815,7 @@ Register choice under GC/1.3.2 follows the order in which locals get their place
 without an initialiser takes its place at the declaration, one with an initialiser where its value is created, and block-scope
 locals when their block is entered. So the original's choice between `T x = e;` and `T x; ... x = e;`, between function and block
 scope, and between one variable reused across `switch` cases or loops and separate ones is visible in the registers, and the
-matched sources keep those shapes (for example `fn_800A0C3C`, the prim drawer, declares most of its locals at function scope and
+matched sources keep those shapes (for example `gfx_draw_prim`, the prim drawer, declares most of its locals at function scope and
 assigns them after the declarations).
 
 Draw bodies that fill a vertex colour from byte fields and then compute an angle (`i % 3` through `mulhw`): the original loads all four colour
@@ -1826,7 +1826,7 @@ original forms before a branch (`addi r5,r1,N` above the test) is a named pointe
 Two more facts from the u8 colour locals sweep: a draw whose original reads `m` as a loop over one pass (the colour block chosen by an `m == 0` test,
 a constant argument of an inlined helper in the original) is written as `for (m = 0; m < 1; m++) { if (m == 0) { colours } else { colours } k loop }`:
 the pooled `4.0f` is then loaded above the test, as in the original (`fx_bands5_draw`, like `fx_lattice5_draw`). And a prim projection into a
-quad prim (`fn_800A2598`) whose out-depth the original keeps in an 8-byte slot is `f32 depth[2]` passed as `depth` (not `&depth`, which gives a 4-byte
+quad prim (`math_prim_to_view`) whose out-depth the original keeps in an 8-byte slot is `f32 depth[2]` passed as `depth` (not `&depth`, which gives a 4-byte
 object and a 12-byte hole): `fx_fnscreen_draw`, `fx_model8_draw`.
 
 Three facts from the swirl linking lane (2026-10-15): an int-to-float conversion of a plain local and of an expression on it give the same
@@ -1880,18 +1880,18 @@ and `fn_800DB604` keeps one function-scope `SndFade* f` for both the stream and 
 a pointer to the record and re-reads `v->vpb` after each store through it (`fn_800DDEF0`, `fn_800DE348`), and tests
 `g_sd->stream[i].flags` before taking `&g_sd->stream[i]` (`fn_800DE948`).
 
-Prototype types of callees matter: `fn_8009A29C` takes an `int` slot, and with the `s32` (`long`) prototype the scene loader
-`fn_8009CB8C` coloured its slot temporary ahead of every local (43 words); `int` and `u32` give the original. In a straight run of
+Prototype types of callees matter: `model_get_id` takes an `int` slot, and with the `s32` (`long`) prototype the scene loader
+`map_stage_setup` coloured its slot temporary ahead of every local (43 words); `int` and `u32` give the original. In a straight run of
 stores MWCC loads each constant once and colours the constant registers in first-use order, so the position of the bit-field
-flag stores in `fn_8009EEB4` (the scene-state reset) decided 59 words: the original stores the flags between `scene_stack[0]` and
-`flag_fade_color`. Four flag setters (`fn_8009D814` and its siblings, `g_sys.flag = on != 0;`) fold the `srwi` of the `!= 0` test into
+flag stores in `sys_core_init` (the scene-state reset) decided 59 words: the original stores the flags between `scene_stack[0]` and
+`flag_fade_color`. Four flag setters (`sys_paused_set` and its siblings, `g_sys.flag = on != 0;`) fold the `srwi` of the `!= 0` test into
 the bit insert (`rlwimi r0,r3,4,28,28`); GC/1.3.2 only does that under `-proc 601` or in GC/3.0a3 and later, never at `-proc gekko`
 with any source form tried, so they stay unmatched. A `u8` parameter that the original extends in place (`clrlwi r30,r30,24` on the
 parameter's own register: `fn_800E0F68`, `fn_800E0E14`, `fn_800E0C4C`) comes only from the no-op `slot = (u8)slot;` among the forms
 tried, which is not accepted as source; how the original got it is open.
 
 Loops over a table inside a struct are written as explicit pointer walks in the original (`ap = adef->place; for (i = 0; i < 0x14;
-i++, ap++)`), even where an index would do, and the scene loader `fn_8009B7FC` uses a separate pointer per `switch` case.
+i++, ap++)`), even where an index would do, and the scene loader `model_load_scene` uses a separate pointer per `switch` case.
 
 Literal pools: `.rodata` holds strings (`-str reuse,readonly`) interleaved with float literals in first-use order. Local aggregate
 templates are created at parse time (reverse function order under `deferred`). A function that references three or more objects of

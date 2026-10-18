@@ -12,7 +12,7 @@
  * are only ever registered from memory). A kind and a sub-index name a
  * registered asset; the asset is either a TPL loaded from the disc or a
  * table that code registered from memory. Callers fetch an image descriptor
- * with fn_8008FC84(kind, sub, index) and bind it with fn_8008F8D4.
+ * with asset_get_image(kind, sub, index) and bind it with asset_bind_texture.
  */
 #ifndef GAME_ASSET_PATH_H
 #define GAME_ASSET_PATH_H
@@ -25,16 +25,16 @@
 /* TPL file magic (the "version number" word of a TPL palette). */
 #define TPL_MAGIC 0x0020AF30
 
-/* Number of asset kinds the registry accepts (0..8), and the "any" wildcard of fn_8008FD14. */
+/* Number of asset kinds the registry accepts (0..8), and the "any" wildcard of asset_release. */
 #define ASSET_KIND_COUNT 9
 #define ASSET_ANY 0xFF
 /* Number of texture-map slots the auto allocator hands out (GX_TEXMAP0..7). */
 #define ASSET_TEXMAP_COUNT 8
 
 /*
- * Asset kinds, the first argument of fn_8008FC84 / fn_8009005C / fn_80090AA8. A kind owns one directory
+ * Asset kinds, the first argument of asset_get_image / asset_load / asset_register. A kind owns one directory
  * of loose files and one archive (see AssetTables); (kind, sub) is the registry key and `id` of
- * fn_8009005C is the file number inside the kind.
+ * asset_load is the file number inside the kind.
  */
 typedef enum AssetKind {
     ASSET_SYSTEM = 0,  /* Texture/0_system/<name>.tpl or SYSTEM.MRG: sub 0..6 = icon, loc_eff, worldmap, build, loading, title, demo */
@@ -53,7 +53,7 @@ typedef struct TplImage {
     /* 0x00 */ u16 height;
     /* 0x02 */ u16 width;
     /* 0x04 */ u32 format;     /* GXTexFmt */
-    /* 0x08 */ void* data DAT_BLOB DAT_COUNT(GXGetTexBufferSize(width, height, format, min_lod != max_lod, max_lod + 1)); /* pixel data, relocated by fn_8008FDBC */
+    /* 0x08 */ void* data DAT_BLOB DAT_COUNT(GXGetTexBufferSize(width, height, format, min_lod != max_lod, max_lod + 1)); /* pixel data, relocated by tpl_unpack */
     /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode */
     /* 0x10 */ u32 wrap_t;
     /* 0x14 */ u32 min_filter; /* GXTexFilter */
@@ -75,15 +75,15 @@ typedef struct TplClut {
 } TplClut;
 
 /*
- * An image plus its optional palette: the descriptor fn_8008FC84 returns and
- * fn_8008F8D4 binds. (gxstate.h's GameTexBuf starts with the same two words.)
+ * An image plus its optional palette: the descriptor asset_get_image returns and
+ * asset_bind_texture binds. (gxstate.h's GameTexBuf starts with the same two words.)
  */
 typedef struct TplDescriptor {
     /* 0x0 */ TplImage* image;
     /* 0x4 */ TplClut* clut; /* NULL for direct-color formats */
 } TplDescriptor;
 
-/* A whole TPL file once fn_8008FDBC has relocated it (Nintendo TPLPalette). */
+/* A whole TPL file once tpl_unpack has relocated it (Nintendo TPLPalette). */
 typedef struct TplPalette {
     /* 0x0 */ u32 magic; /* TPL_MAGIC */
     /* 0x4 */ u32 count;
@@ -115,7 +115,7 @@ typedef struct AssetState {
     /* 0x24 */ u8 next_victim;                             /* round-robin replacement cursor of texmap */
 } AssetState;                                              /* size 0x28 */
 
-extern AssetState lbl_801B7478;
+extern AssetState asset_state;
 
 /*
  * The loader mode at 0x8018AD90 (.data, 8 bytes, initial value {2, 0}). mode nonzero:
@@ -130,9 +130,9 @@ typedef struct AssetLoadMode {
     /* 0x4 */ int reserved;
 } AssetLoadMode;
 
-extern AssetLoadMode lbl_8018AD90;
+extern AssetLoadMode asset_load_mode;
 
-/* Wrap and filter modes of a texture packed as four nibbles (two bytes), the optional override of fn_8008F8D4. */
+/* Wrap and filter modes of a texture packed as four nibbles (two bytes), the optional override of asset_bind_texture. */
 typedef struct AssetTexMode {
     /* 0x0 */ u8 wrap_s : 4;     /* GXTexWrapMode */
     /* 0x0 */ u8 wrap_t : 4;
@@ -144,39 +144,39 @@ typedef struct AssetTexMode {
  * 0x8008F8D4: binds an image on a texture map: GXInitTexObj (or the CI variant
  * plus GXLoadTlut when the descriptor has a palette), GXInitTexObjLOD from the
  * image's LOD fields, then GXLoadTexObj. map < 0 picks a free map with
- * fn_8008FB24. mode overrides the image's own wrap and filter modes; NULL
+ * asset_alloc_tex_map. mode overrides the image's own wrap and filter modes; NULL
  * uses the image's. Returns the map used, or -1 when desc or its image is NULL.
  */
-s32 fn_8008F8D4(TplDescriptor* desc, s32 map, AssetTexMode* mode);
+s32 asset_bind_texture(TplDescriptor* desc, s32 map, AssetTexMode* mode);
 
 /*
  * 0x8008FB24: finds the texture map that already holds desc, else the first
  * free one (remembering desc there), else evicts one round-robin. Returns the
  * map index 0..7.
  */
-s32 fn_8008FB24(TplDescriptor* desc);
+s32 asset_alloc_tex_map(TplDescriptor* desc);
 
 /* 0x8008FC38: forgets every texture-map binding and calls GXInvalidateTexAll. */
-void fn_8008FC38(void);
+void asset_reset_tex_maps(void);
 
 /*
  * 0x8008FC84: the descriptor of image `index` in the loaded asset (kind, sub),
  * or NULL when kind >= 9, sub == 0xFF, the asset is not loaded (or still
  * loading) or the index is out of range.
  */
-TplDescriptor* fn_8008FC84(u8 kind, u8 sub, int index);
+TplDescriptor* asset_get_image(u8 kind, u8 sub, int index);
 
 /*
  * 0x8008FD14: releases every loaded asset whose kind and sub match (0xFF
  * matches any) with interrupts off. Returns 1 when at least one was released.
  */
-int fn_8008FD14(u8 kind, u8 sub);
+int asset_release(u8 kind, u8 sub);
 
 /* 0x8008FDBC: relocates a freshly loaded TPL (offsets become pointers). Returns 0 when the magic is wrong. */
-int fn_8008FDBC(TplPalette* tpl);
+int tpl_unpack(TplPalette* tpl);
 
 /* 0x8008FE98: load callback (DvdRequestCallback): binds the loaded TPL to the entry in req->user, drops the entry on failure. */
-void fn_8008FE98(DvdRequest* req, int ok);
+void asset_on_loaded(DvdRequest* req, int ok);
 
 /*
  * 0x8008FF08: starts loading the TPL file `path` as asset (kind, sub). dest is
@@ -185,51 +185,51 @@ void fn_8008FE98(DvdRequest* req, int ok);
  * MRG mode). Returns 1 when queued, 0 when the asset exists already or the
  * request failed.
  */
-int fn_8008FF08(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset);
+int asset_load_file(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset);
 
 /*
  * 0x8009005C: resolves the file name or the archive range of asset (kind, sub) (see AssetKind
- * for what sub and id mean per kind) and calls fn_8008FF08 with dest = NULL. With
- * lbl_8018AD90.mode set the file is the kind's .MRG archive and the range is the member's offset
+ * for what sub and id mean per kind) and calls asset_load_file with dest = NULL. With
+ * asset_load_mode.mode set the file is the kind's .MRG archive and the range is the member's offset
  * and size (system, event and effect members come from the offset tables, the numbered kinds
  * from id * 0x1240 / 0x1840, picture ids go through fn_800A55C0); with mode clear it is a loose
- * file built with snprintf. Returns 0 for an unknown kind, sub or id, else fn_8008FF08's result.
+ * file built with snprintf. Returns 0 for an unknown kind, sub or id, else asset_load_file's result.
  */
-s32 fn_8009005C(u8 kind, u8 sub, int id);
+s32 asset_load(u8 kind, u8 sub, int id);
 
-/* 0x80090654: load callback of the PICTURE archive (fn_80090724): registers its 178 images as ASSET_PICTURE subs 0..177. */
-void fn_80090654(DvdRequest* req, int ok);
+/* 0x80090654: load callback of the PICTURE archive (asset_load_picture_archive): registers its 178 images as ASSET_PICTURE subs 0..177. */
+void asset_on_picture_archive_loaded(DvdRequest* req, int ok);
 
 /*
- * 0x80090724: reads the whole PICTURE.MRG into dest; fn_80090654 then registers its images. Only
+ * 0x80090724: reads the whole PICTURE.MRG into dest; asset_on_picture_archive_loaded then registers its images. Only
  * kind == 0 does anything (the value travels to the callback as the request's user word). Returns 1
  * when queued.
  */
-int fn_80090724(u8 kind, void* dest);
+int asset_load_picture_archive(u8 kind, void* dest);
 
 /* 0x80090790: unlinks and frees an asset entry (and its buffer when the entry owns it). Returns 1 on success. */
-int fn_80090790(AssetEntry* entry);
+int asset_free(AssetEntry* entry);
 
 /* 0x8009087C: allocates a zeroed entry (kind and sub 0xFF) at the end of the list. NULL when out of memory. */
-AssetEntry* fn_8009087C(void);
+AssetEntry* asset_new_entry(void);
 
 /* 0x80090918: memset. */
-void fn_80090918(void* dst, u8 value, u32 size);
+void game_memset(void* dst, u8 value, u32 size);
 
 /* 0x80090970: the entry (kind, sub) if it is loaded, i.e. registered and not still loading; else NULL. */
-AssetEntry* fn_80090970(u8 kind, u8 sub);
+AssetEntry* asset_find_loaded(u8 kind, u8 sub);
 
 /* 0x800909F0: the entry (kind, sub) whether loaded or not, or NULL. */
-AssetEntry* fn_800909F0(u8 kind, u8 sub);
+AssetEntry* asset_find(u8 kind, u8 sub);
 
 /*
  * 0x80090AA8: registers a TPL that is already in memory (table) as asset (kind,
  * sub); name is only a label (NULL gives "UNKNOWN"). Returns 0 when the asset
  * exists, table is NULL or kind/sub are out of range.
  */
-int fn_80090AA8(u8 kind, u8 sub, char* name, TplPalette* table);
+int asset_register(u8 kind, u8 sub, char* name, TplPalette* table);
 
 /* 0x80090B94: zeroes the registry (boot). */
-void fn_80090B94(void);
+void asset_init(void);
 
 #endif /* GAME_ASSET_PATH_H */

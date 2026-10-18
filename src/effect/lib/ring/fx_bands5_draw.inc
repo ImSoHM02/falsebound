@@ -38,19 +38,19 @@ static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (g = 0; g < 5; g++) {
         if (w->live[g] > 0) {
-            fn_800A2768(&s->centre[g], host->view, &cx.pos, &zr[0]);
+            math_world_to_view(&s->centre[g], host->view, &cx.pos, &zr[0]);
             for (m = 0; m < 1; m++) {
             if (m == 0) {
                 q.v[0].color.r = w->cb[0][g];
@@ -100,7 +100,7 @@ static void fx_bands5_draw(FxWaveHost230* host, FxBands5Work* w, FxBands5Scratch
                 q.v[2].pos.y += s->y[g][k + 26];
                 q.v[3].pos.x += s->x[g][k + 25];
                 q.v[3].pos.y += s->y[g][k + 25];
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zr[0]) - 1);
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]) - 1);
             }
             }
         }

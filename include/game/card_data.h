@@ -33,7 +33,7 @@ extern GameData lbl_801BCA80;
  * One debug-menu duel (BattleSetup[2][10], 0x13 bytes each, .rodata 0x8015AE80):
  * the opponent's unit for the arena battle that fn_800A789C sets up. The two
  * bytes in front of the unit are written to the debug variables of the scene
- * state (fn_8009E1F8(3, scene_arg), fn_800A7050(variant)).
+ * state (dbg_var_set(3, scene_arg), fn_800A7050(variant)).
  */
 typedef struct BattleSetup {
     /* 0x00 */ u8 scene_arg;

@@ -52,7 +52,7 @@ typedef struct FxSupWork {
     /* 0x014 */ Vec bpos[6];          /* attachment points of the second mask's targets */
     /* 0x05C */ Vec pos;              /* the current target's point on the ground */
     /* 0x068 */ s32 cur;              /* the current target */
-    /* 0x06C */ s32 blend;            /* mode of fn_8009FA6C for the disc, the rings and the dome */
+    /* 0x06C */ s32 blend;            /* mode of prim_set_blend_mode for the disc, the rings and the dome */
     /* 0x070 */ s32 stage;            /* 1: rings run, 2: dome grows, 3: rings stop, 0xFFFE/0xFFFF: closing, 0x10000: over */
     /* 0x074 */ s32 k74;
     /* 0x078 */ s32 frame;

@@ -22,7 +22,7 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
     GXColor c2;
     GXColor c1;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             b++;
@@ -39,7 +39,7 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        fn_800A2768(&b->pos, view, &vp, &depth);
+        math_world_to_view(&b->pos, view, &vp, &depth);
         su = 633.0f / depth;
         vp.x = vp.x * su;
         vp.y = -vp.y * su;
@@ -51,9 +51,9 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
         q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.q.hdr.next = NULL;
         q.q.hdr.flags |= 0x40000;
-        fn_8009FAD4(&q.q.hdr, 2);
-        fn_8009FA6C(&q.q.hdr, b->blend);
-        fn_8009F7DC(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
+        prim_set_mtx(&q.q.hdr, 2);
+        prim_set_blend_mode(&q.q.hdr, b->blend);
+        prim_set_tex(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
         q.q.v[3].pos.z = 633.0f;
         q.q.v[2].pos.z = 633.0f;
         q.q.v[1].pos.z = 633.0f;
@@ -201,7 +201,7 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
                 break;
             }
             }
-            fn_800A0BE4(&q.q.hdr, ot, 1);
+            gfx_submit(&q.q.hdr, ot, 1);
         }
     }
     return 1;

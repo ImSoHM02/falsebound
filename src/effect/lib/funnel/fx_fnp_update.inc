@@ -142,9 +142,9 @@ static void fx_fnp_update(FxOrb64Ctl* ctl, s32 unused, FxFnPWork* w)
     if (wc->flags & 1) {
         PSMTXCopy(wc->base, m1);
         if (wc->flags & 2) {
-            fn_800A2A30(m1, &wc->scale);
+            math_mtx_scale_apply(m1, &wc->scale);
         }
-        fn_800A2894(m1, &wc->pos);
+        math_mtx_translate_apply(m1, &wc->pos);
         PSMTXConcat(wc->view, m1, wc->full);
         if (wc->flags & 4) {
             MTXRotRad(m2, 'z', 3.1415927f * (f32)wc->rz / 32768.0f);
@@ -155,7 +155,7 @@ static void fx_fnp_update(FxOrb64Ctl* ctl, s32 unused, FxFnPWork* w)
         rot.x = 3.1415927f * (f32)wc->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)wc->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)wc->rz / 32768.0f;
-        fn_800A27F8(m4, &wc->scale, &rot, &wc->pos);
+        math_build_srt(m4, &wc->scale, &rot, &wc->pos);
         PSMTXConcat(m3, m4, wc->full);
     }
     wc->flags = 0;
@@ -204,7 +204,7 @@ static void fx_fnp_update(FxOrb64Ctl* ctl, s32 unused, FxFnPWork* w)
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage >= 4) {
         w->t7c += w->r80;

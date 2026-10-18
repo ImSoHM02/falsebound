@@ -20,14 +20,14 @@
  *
  * Protocol of the entry function (docs/rel-modules.md, "Runtime behaviour"):
  *   cmd >= 0                 create: the effect starts, `cmd` is the argument given to
- *                            fn_800A8BA8; the work area is not initialised
+ *                            effect_start; the work area is not initialised
  *   EFFECT_CMD_TICK (-1)     one frame
  *   EFFECT_CMD_PAUSE (-2)    pause request; returning EFFECT_RESULT_DONE parks the slot
  *   EFFECT_CMD_STOP (-3)     stop request
  * The return value is EFFECT_RESULT_DONE (5) when the effect is finished
- * (the slot is freed at once); other values are only remembered (fn_800A879C).
- * The loader reads the arguments the caller published with fn_800A8684 and
- * fn_800A86A4 (EffectSlot.arg_c, arg_b): modules call these to get them.
+ * (the slot is freed at once); other values are only remembered (effect_slot_result).
+ * The loader reads the arguments the caller published with effect_get_arg_c and
+ * effect_get_arg_b (EffectSlot.arg_c, arg_b): modules call these to get them.
  *
  * `work` is the effect slot's work area, EFFECT_WORK_SIZE bytes in the game
  * arena that nothing initialises, so every module lays out its own state at

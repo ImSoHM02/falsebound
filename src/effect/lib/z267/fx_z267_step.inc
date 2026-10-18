@@ -84,9 +84,9 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     if (ctl->flags & 1) {
         PSMTXCopy(ctl->base, m1);
         if (ctl->flags & 2) {
-            fn_800A2A30(m1, &ctl->scale);
+            math_mtx_scale_apply(m1, &ctl->scale);
         }
-        fn_800A2894(m1, &ctl->pos);
+        math_mtx_translate_apply(m1, &ctl->pos);
         PSMTXConcat(ctl->view, m1, ctl->full);
         if (ctl->flags & 4) {
             MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -97,7 +97,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
         PSMTXConcat(m3, m4, ctl->full);
     }
     ctl->flags = 0;
@@ -107,15 +107,15 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
-    fn_800A2768(&w->a, ctl->view, &dead.pos, &z0);
-    fn_800A2768(&w->b, ctl->view, &dead.pos, &z1);
+    prim_set_mtx(&dead.hdr, 1);
+    math_world_to_view(&w->a, ctl->view, &dead.pos, &z0);
+    math_world_to_view(&w->b, ctl->view, &dead.pos, &z1);
     if (z0 < z1) {
         w->ribbon_k = z0;
     } else {
         w->ribbon_k = 0.0f;
     }
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_rings2x2_place_z267(ctl, w, &sc);
     fx_helix32_place_z267(ctl, w, &sc);
     fx_motes64_place_z267(ctl, w, &sc);
@@ -137,9 +137,9 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
         if (ctl->flags & 1) {
             PSMTXCopy(ctl->base, m1b);
             if (ctl->flags & 2) {
-                fn_800A2A30(m1b, &ctl->scale);
+                math_mtx_scale_apply(m1b, &ctl->scale);
             }
-            fn_800A2894(m1b, &ctl->pos);
+            math_mtx_translate_apply(m1b, &ctl->pos);
             PSMTXConcat(ctl->view, m1b, ctl->full);
             if (ctl->flags & 4) {
                 MTXRotRad(m2b, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -150,7 +150,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
             rot2.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
             rot2.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
             rot2.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-            fn_800A27F8(m4b, &ctl->scale, &rot2, &ctl->pos);
+            math_build_srt(m4b, &ctl->scale, &rot2, &ctl->pos);
             PSMTXConcat(m3b, m4b, ctl->full);
         }
         ctl->flags = 0;
@@ -160,7 +160,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     fx_mb_draw_z267((FxWaveCtl*)ctl, w, &sc);
     fx_scr9_draw_z267(ctl, w, &sc);
     fx_model12_draw_z267(ctl, w, &sc);
-    fn_800A0848(3, ot, (u32)(4.0f * w->ribbon_k));
+    gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->ribbon_k));
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = w->b;
@@ -185,7 +185,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage >= 2 && w->light_mode == 0) {
         w->light_mode = 1;

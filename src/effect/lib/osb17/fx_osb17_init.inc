@@ -10,12 +10,12 @@ static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     s32 i;
     s32 lim;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-    w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
-    w->tex[5] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 1);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+    w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x24);
+    w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL &&
         w->tex[5] != NULL) {
         ret = 0;

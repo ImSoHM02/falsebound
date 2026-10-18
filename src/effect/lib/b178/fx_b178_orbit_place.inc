@@ -36,7 +36,7 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     f32 f;
     f32 g;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 40; i++) {
         q = w->oprog[i];
         n = w->olaps[i];

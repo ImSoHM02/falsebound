@@ -29,8 +29,8 @@
  */
 typedef struct B166Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
-    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x0004 */ s32 target;  /* first target mask (effect_get_arg_c) */
+    /* 0x0008 */ s32 source;  /* second target mask (effect_get_arg_b) */
     /* 0x000C */ f32 scale;
     /* 0x0010 */ GameTexBuf* tex[5];
     /* 0x0024 */ FxDebris debris[80];
@@ -80,8 +80,8 @@ s32 _unresolved(B166Work* w, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B166Work));
-        w->target = fn_800A8684();
-        w->source = fn_800A86A4();
+        w->target = effect_get_arg_c();
+        w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
@@ -93,15 +93,15 @@ s32 _unresolved(B166Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-        w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x3B);
-        w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
+        w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+        w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x3B);
+        w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
         fn_800ACEB0(w->target, 0, 0x32);
         fn_800ACEB0(w->target, 1, 0x26);
-        fn_800943E8(-1, &w->shake.eye);
-        fn_80094298(-1, &w->shake.interest);
+        cam_get_eye(-1, &w->shake.eye);
+        cam_get_interest(-1, &w->shake.interest);
         return 0;
     }
     w->frame++;
@@ -310,8 +310,8 @@ s32 _unresolved(B166Work* w, s32 cmd)
     }
     if (tick != 0) {
         if (w->shake.life == 0) {
-            fn_8009436C(-1, &w->shake.eye);
-            fn_8009421C(-1, &w->shake.interest);
+            cam_set_eye(-1, &w->shake.eye);
+            cam_set_interest(-1, &w->shake.interest);
         } else {
             if (((w->shake.life_max - w->shake.life) & 1) != 0) {
                 if (w->shake.factor != 0.0f) {
@@ -323,10 +323,10 @@ s32 _unresolved(B166Work* w, s32 cmd)
             }
             sv = w->shake.eye;
             sv.y += d;
-            fn_8009436C(-1, &sv);
+            cam_set_eye(-1, &sv);
             sv = w->shake.interest;
             sv.y += d;
-            fn_8009421C(-1, &sv);
+            cam_set_interest(-1, &sv);
         }
     }
     fx_debris_step(w->debris, ot, 80);

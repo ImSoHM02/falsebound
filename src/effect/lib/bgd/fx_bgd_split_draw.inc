@@ -41,8 +41,8 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     fq.hdr.tex_layers = 0;
     fq.hdr.vtx_prog = 0x9999Bull;
     fq.hdr.next = NULL;
-    fn_8009FA6C(&fq.hdr, 1);
-    fn_8009FAD4(&fq.hdr, 2);
+    prim_set_blend_mode(&fq.hdr, 1);
+    prim_set_mtx(&fq.hdr, 2);
     fq.hdr.flags |= 0x40000;
     fq.pos[0].x = fq.pos[3].x = -320.0f;
     fq.pos[1].x = fq.pos[2].x = 320.0f;
@@ -57,9 +57,9 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     r.hdr.vtx_prog = 0x9D9DBull;
     r.hdr.next = NULL;
     r.hdr.flags |= 0x40000;
-    fn_8009F914(&r.hdr, tex, 0);
-    fn_8009FA6C(&r.hdr, 0);
-    fn_8009FAD4(&r.hdr, 2);
+    prim_set_tex_keep_mode(&r.hdr, tex, 0);
+    prim_set_blend_mode(&r.hdr, 0);
+    prim_set_mtx(&r.hdr, 2);
     r.v[1].pos.z = 633.0f;
     r.color = c_half;
     r.v[0].pos.z = 633.0f;
@@ -71,7 +71,7 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
 
         c0.a = (0x20 - frame) * 8;
         fq.color = c0;
-        fn_800A0BE4(&fq.hdr, ot, 0);
+        gfx_submit(&fq.hdr, ot, 0);
     }
     a = 0x80;
     if (frame < 8) {
@@ -104,7 +104,7 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     c1 = c_top;
     c1.a = a;
     r.color = c1;
-    fn_800A0BE4(&r.hdr, ot, 0);
+    gfx_submit(&r.hdr, ot, 0);
     r.v[0].uv = uv_b0;
     r.v[1].uv = uv_b1;
     r.v[0].pos.y = 0.0f;
@@ -121,18 +121,18 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     c2 = c_bottom;
     c2.a = a;
     r.color = c2;
-    fn_800A0BE4(&r.hdr, ot, 0);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3E);
+    gfx_submit(&r.hdr, ot, 0);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 2);
+    prim_set_mtx(&q.q.hdr, 2);
     q.q.hdr.flags |= 0x40000;
-    fn_8009FA6C(&q.q.hdr, 0);
-    fn_8009F7DC(&q.q.hdr, tex, 0, 0, 0, 1, 1);
+    prim_set_blend_mode(&q.q.hdr, 0);
+    prim_set_tex(&q.q.hdr, tex, 0, 0, 0, 1, 1);
     q.q.v[2].color = q.q.v[3].color = c_dark0;
     q.q.v[0].color = q.q.v[1].color = c_light0;
     q.q.v[0].uv = quv0;
@@ -145,11 +145,11 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     q.q.v[0].pos.y = q.q.v[1].pos.y = -240.0f;
     q.q.v[2].pos.y = q.q.v[3].pos.y = 0.0f;
     q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = a;
-    fn_800A0BE4(&q.q.hdr, ot, 0);
+    gfx_submit(&q.q.hdr, ot, 0);
     q.q.v[2].color = q.q.v[3].color = c_light1;
     q.q.v[0].color = q.q.v[1].color = c_dark1;
     q.q.v[0].pos.y = q.q.v[1].pos.y = 0.0f;
     q.q.v[2].pos.y = q.q.v[3].pos.y = 240.0f;
     q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = a;
-    fn_800A0BE4(&q.q.hdr, ot, 0);
+    gfx_submit(&q.q.hdr, ot, 0);
 }

@@ -32,8 +32,8 @@
  */
 typedef struct B097Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
-    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x0004 */ s32 target;  /* first target mask (effect_get_arg_c) */
+    /* 0x0008 */ s32 source;  /* second target mask (effect_get_arg_b) */
     /* 0x000C */ f32 scale;
     /* 0x0010 */ GameTexBuf* tex[4];
     /* 0x0020 */ FxDebris debris[100];
@@ -95,8 +95,8 @@ s32 _unresolved(B097Work* w, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B097Work));
-        w->target = fn_800A8684();
-        w->source = fn_800A86A4();
+        w->target = effect_get_arg_c();
+        w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
@@ -108,18 +108,18 @@ s32 _unresolved(B097Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
-        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
+        w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
+        w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         fn_800ACEB0(w->target, 0, 0x49);
         fn_800ACEB0(w->target, 1, 0x4A);
-        w->burst.mode = fn_8009E22C(3);
+        w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0x5E;
         w->burst.kind[0] = 2;
-        fn_800943E8(-1, &w->shake.eye);
-        fn_80094298(-1, &w->shake.interest);
+        cam_get_eye(-1, &w->shake.eye);
+        cam_get_interest(-1, &w->shake.interest);
         return 0;
     }
     w->frame++;
@@ -323,7 +323,7 @@ s32 _unresolved(B097Work* w, s32 cmd)
     if (tick != 0) {
         if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
             fn_800A4B94(3);
-            fn_800A36B0(3);
+            light_end(3);
         } else {
             if (w->light.flags & 2) {
                 fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
@@ -344,7 +344,7 @@ s32 _unresolved(B097Work* w, s32 cmd)
                 desc2 = desc;
                 fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
             }
-            fn_800A3740(3);
+            light_begin(3);
         }
     }
     fx_burst_step(&w->burst, ot, w->frame);
@@ -359,8 +359,8 @@ s32 _unresolved(B097Work* w, s32 cmd)
     }
     if (tick != 0) {
         if (w->shake.life == 0) {
-            fn_8009436C(-1, &w->shake.eye);
-            fn_8009421C(-1, &w->shake.interest);
+            cam_set_eye(-1, &w->shake.eye);
+            cam_set_interest(-1, &w->shake.interest);
         } else {
             if (((w->shake.life_max - w->shake.life) & 1) != 0) {
                 if (w->shake.factor != 0.0f) {
@@ -372,10 +372,10 @@ s32 _unresolved(B097Work* w, s32 cmd)
             }
             sv = w->shake.eye;
             sv.y += d;
-            fn_8009436C(-1, &sv);
+            cam_set_eye(-1, &sv);
             sv = w->shake.interest;
             sv.y += d;
-            fn_8009421C(-1, &sv);
+            cam_set_interest(-1, &sv);
         }
     }
     fx_debris_step(w->debris, ot, 100);

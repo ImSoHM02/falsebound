@@ -65,21 +65,21 @@ typedef struct Draw2DQuad {
 } Draw2DQuad; /* size 0x48 */
 
 /* Functions of units that are not matched yet; move to their headers later. */
-HSD_CObj* fn_800944B4(int slot);
-void fn_80090918(void* ptr, u8 value, u32 size);
+HSD_CObj* cam_get_cobj(int slot);
+void game_memset(void* ptr, u8 value, u32 size);
 int fn_80096DC8(int model);
-int fn_80095CF8(int model, Vec3* position);
-HSD_JObj* fn_80095694(int model, int index);
-int fn_800959CC(int model);
-f32 fn_80095ED0(int model);
-int fn_80097118(int model, Vec3* offset, MtxPtr view, f32 scale);
-void fn_800A1E80(int init);
-void fn_800A1A44(int release);
-int fn_8009FA6C(Draw2DQuad* quad, int mode);
-int fn_8009F914(Draw2DQuad* quad, Draw2DTex** textures, int index);
-int fn_8009FAD4(Draw2DQuad* quad, int count);
-void fn_800A0C3C(Draw2DQuad* quad);
-int fn_800A2768(Vec3* position, MtxPtr view, Vec3* out, f32* depth);
+int model_get_center(int model, Vec3* position);
+HSD_JObj* model_get_joint(int model, int index);
+int model_get_alpha(int model);
+f32 model_get_radius_bounds(int model);
+int model_is_in_view(int model, Vec3* offset, MtxPtr view, f32 scale);
+void gfx_begin_frame(int init);
+void gfx_end_frame(int release);
+int prim_set_blend_mode(Draw2DQuad* quad, int mode);
+int prim_set_tex_keep_mode(Draw2DQuad* quad, Draw2DTex** textures, int index);
+int prim_set_mtx(Draw2DQuad* quad, int count);
+void gfx_draw_prim(Draw2DQuad* quad);
+int math_world_to_view(Vec3* position, MtxPtr view, Vec3* out, f32* depth);
 
 static f32 lbl_801BC6B8 = 0;
 static s32 lbl_801BC6BC = 0;
@@ -91,7 +91,7 @@ static f32 lbl_8018C344 = 0.5f;
 int fn_800A4C1C(void)
 {
 
-    fn_80090918(g_lights, 0, sizeof(g_lights));
+    game_memset(g_lights, 0, sizeof(g_lights));
     {
         GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
 
@@ -641,7 +641,7 @@ int fn_800A37EC(int slot, f32* attn)
     return 1;
 }
 
-int fn_800A3740(int slot)
+int light_begin(int slot)
 {
     GameLight* light;
     int result;
@@ -673,7 +673,7 @@ int fn_800A370C(HSD_LObj* lobj)
     return 1;
 }
 
-int fn_800A36B0(int slot)
+int light_end(int slot)
 {
     GameLight* light;
 
@@ -738,7 +738,7 @@ int fn_800A2C40(void)
     MtxPtr shadow_mtx;
     HSD_CObj* camera;
 
-    camera = fn_800944B4(0);
+    camera = cam_get_cobj(0);
     camera_mtx = HSD_CObjGetViewingMtxPtr(camera);
     lbl_801BC6BC = 0;
     j = 0;
@@ -753,7 +753,7 @@ int fn_800A2C40(void)
     }
     for (q = 0; q < 40; q++) {
         flags[q] = 0;
-        if (fn_80096DC8(q) != 0 && fn_80095CF8(q, &pos[q]) != 0) {
+        if (fn_80096DC8(q) != 0 && model_get_center(q, &pos[q]) != 0) {
             j++;
             flags[q] |= 1;
         }
@@ -802,7 +802,7 @@ int fn_800A2C40(void)
                     continue;
                 }
             }
-            if (fn_80097118(q, NULL, camera_mtx, 1.0f) == 0 && fn_80097118(q, &shadow_vec, camera_mtx, dir.y) == 0) {
+            if (model_is_in_view(q, NULL, camera_mtx, 1.0f) == 0 && model_is_in_view(q, &shadow_vec, camera_mtx, dir.y) == 0) {
                 continue;
             }
             n++;
@@ -831,11 +831,11 @@ int fn_800A2C40(void)
             if (!(flags[q] & 2)) {
                 continue;
             }
-            jobj = fn_80095694(q, 0);
-            if (jobj == NULL || fn_800959CC(q) <= 0) {
+            jobj = model_get_joint(q, 0);
+            if (jobj == NULL || model_get_alpha(q) <= 0) {
                 continue;
             }
-            r = fn_80095ED0(q);
+            r = model_get_radius_bounds(q);
             if (r > 0.0f) {
                 if (!j) {
                     r *= 1.2f;
@@ -891,7 +891,7 @@ int fn_800A2C40(void)
             tex.unk22 = 0;
             texlist[0] = &tex;
             texlist[1] = NULL;
-            fn_800A1E80(0);
+            gfx_begin_frame(0);
             quad.flags = 0x807;
             quad.kind = 0x48;
             quad.vtx_a = 1;
@@ -900,9 +900,9 @@ int fn_800A2C40(void)
             quad.unk8 = 0;
             quad.unk4 = 0;
             quad.flags |= 0x40000;
-            fn_8009FA6C(&quad, 0);
-            fn_8009F914(&quad, texlist, 0);
-            fn_8009FAD4(&quad, 1);
+            prim_set_blend_mode(&quad, 0);
+            prim_set_tex_keep_mode(&quad, texlist, 0);
+            prim_set_mtx(&quad, 1);
             quad.color = (GXColor) { 0x80, 0x80, 0x80, 0x08 };
             for (q = 0; q < 40; q++) {
                 f32 half;
@@ -912,7 +912,7 @@ int fn_800A2C40(void)
                 if (!(flags[q] & 4)) {
                     continue;
                 }
-                if (fn_800A2768(&pos[q], shadow_mtx, &view, &depth) == 0) {
+                if (math_world_to_view(&pos[q], shadow_mtx, &view, &depth) == 0) {
                     continue;
                 }
                 half = radius[q];
@@ -945,25 +945,25 @@ int fn_800A2C40(void)
                     quad.y0 = view.y + prev;
                     quad.x1 = view.x + half;
                     quad.y1 = view.y - half;
-                    fn_800A0C3C(&quad);
+                    gfx_draw_prim(&quad);
                     quad.x0 = view.x - half;
                     quad.y0 = view.y + prev;
                     quad.x1 = view.x + prev;
                     quad.y1 = view.y - half;
-                    fn_800A0C3C(&quad);
+                    gfx_draw_prim(&quad);
                     quad.x0 = view.x - half;
                     quad.y0 = view.y + half;
                     quad.x1 = view.x + prev;
                     quad.y1 = view.y - prev;
-                    fn_800A0C3C(&quad);
+                    gfx_draw_prim(&quad);
                     quad.x0 = view.x - prev;
                     quad.y0 = view.y + half;
                     quad.x1 = view.x + half;
                     quad.y1 = view.y - prev;
-                    fn_800A0C3C(&quad);
+                    gfx_draw_prim(&quad);
                 }
             }
-            fn_800A1A44(0);
+            gfx_end_frame(0);
         }
         HSD_CObjEndCurrent();
         HSD_ShadowEndRender(light->shadow);

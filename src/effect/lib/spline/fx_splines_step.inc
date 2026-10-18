@@ -32,7 +32,7 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
     f32 t1;
 
     hist = rb->hist;
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             rb++;
@@ -127,13 +127,13 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
         q.q.hdr.tex_layers = 0;
         q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.q.hdr.next = NULL;
-        fn_8009FAD4(&q.q.hdr, 1);
-        fn_8009FA6C(&q.q.hdr, 1);
+        prim_set_mtx(&q.q.hdr, 1);
+        prim_set_blend_mode(&q.q.hdr, 1);
         q.q.v[3].color = rb->color_b;
         q.q.v[0].color = rb->color_b;
         q.q.v[2].color = rb->color_a;
         q.q.v[1].color = rb->color_a;
-        fn_8009F7DC(&q.q.hdr, rb->tex, 0, 0, 0, 1, 1);
+        prim_set_tex(&q.q.hdr, rb->tex, 0, 0, 0, 1, 1);
         step = 1.0f / (f32)(total - 1);
         for (e = 0; e < total - 1; e++) {
             GfxUV t[4] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 0.0f }, { 0.0f, 0.0f } };
@@ -156,10 +156,10 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
             c[2].x = sp[1].out[e + 1].x + rb->width * (sp[0].out[e + 1].x - sp[1].out[e + 1].x);
             c[2].y = sp[1].out[e + 1].y + rb->width * (sp[0].out[e + 1].y - sp[1].out[e + 1].y);
             c[2].z = sp[1].out[e + 1].z + rb->width * (sp[0].out[e + 1].z - sp[1].out[e + 1].z);
-            fn_800A2598(c, view, &q.q.hdr, &depth);
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+            math_prim_to_view(c, view, &q.q.hdr, &depth);
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             if (rb->flags & 1) {
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

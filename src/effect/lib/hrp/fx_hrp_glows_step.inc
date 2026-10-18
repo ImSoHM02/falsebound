@@ -23,8 +23,8 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
     f32 r;
     f32 s;
 
-    fn_80093340(view);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3F);
+    cam_copy_view_mtx(view);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x3F);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;
@@ -48,8 +48,8 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
         } else {
             r = s * (f32)e->life;
         }
-        fn_800930D8(m);
-        fn_800A2894(m, &e->pos);
+        cam_get_billboard_mtx(m);
+        math_mtx_translate_apply(m, &e->pos);
         PSMTXConcat(view, m, mm);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
@@ -57,13 +57,13 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
-        fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 1, 1);
+        prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
         q.v[0].uv = uv0;
         q.v[1].uv = uv1;
         q.v[2].uv = uv2;
         q.v[3].uv = uv3;
-        fn_8009FA6C(&q.hdr, 1);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         q.color = col;
         q.hdr.flags |= 0x40000;
         if (!(e->flags & 0x40) && e->life < 0x10) {
@@ -81,11 +81,11 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
         c[3].x = -r;
         c[3].y = -r;
         c[3].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
             if (e->flags & 0x80) {
-                fn_800A0BE4(&q.hdr, ot, 0);
+                gfx_submit(&q.hdr, ot, 0);
             } else {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

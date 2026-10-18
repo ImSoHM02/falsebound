@@ -80,7 +80,7 @@ static void fx_chain_step(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
         col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     for (i = 0; i < w->count; i++) {
         if (w->on[i] != 0) {

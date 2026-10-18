@@ -65,9 +65,9 @@ static s32 fx_grid_init(FxWaveCtl* ctl, s32 unused, FxGridInitWork* w)
     s32 g;
     s32 ret;
 
-    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
-    w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x29);
-    w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 1);
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x28);
+    w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x29);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 1);
     if (w->tex0 != NULL && w->tex1 != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {

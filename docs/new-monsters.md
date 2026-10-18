@@ -20,8 +20,8 @@ Two values are reserved: `0xBB` (`MONSTER_NONE`, "empty slot") and `0xFF` (empty
   `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the picture registry key, script operands of opcodes 36 and 41).
   **Hard limit with 8-bit ids: 68 new ids (`0xBB..0xFE`), and only if `MONSTER_NONE` moves from `0xBB` to `0xFF` on the PC
   build. More needs 16-bit ids (section 7.4).**
-* **The card number is the key for assets, not the id.** `fn_8009B414(slot, card)` loads a model and
-  `fn_8009005C(1, id, card)` a picture; both convert the card number back to a table index with `fn_800A55C0` (first
+* **The card number is the key for assets, not the id.** `model_load(slot, card)` loads a model and
+  `asset_load(1, id, card)` a picture; both convert the card number back to a table index with `fn_800A55C0` (first
   match). The table `lbl_80179092` is `u16[0xBC]`. Consequently a new monster with the *same card number as an existing
   one* borrows that monster's model and picture with no file work.
 * **Fixed-size files** (measured): `Model/MONSTER.MRG` is exactly 187 records of 0x80000 bytes (the largest model is 518,035
@@ -58,14 +58,14 @@ fielded in a battle.
 monster id (u8)
  |- MonsterDef            lbl_80175540[id]    fn_800A58D4 (card_data.c:278), fn_800A56B8 (:225), fn_800A5828 (:262)
  |- card number (u16)     lbl_80179092[id]    fn_800A5580 (:179); inverse fn_800A55C0 (:193, scans 0xBC entries, first match)
- |    |- model            fn_8009B414(slot, card): index = fn_800A55C0(card); Model/MONSTER.MRG at index << 19, 0x80000 bytes
+ |    |- model            model_load(slot, card): index = fn_800A55C0(card); Model/MONSTER.MRG at index << 19, 0x80000 bytes
  |    |                   (model.c:383-431; `index >= 0xBB` releases the slot, :419); slot.model_index = index (model.c:401)
- |    '- picture          fn_8009005C(1, sub = id, card): index = fn_800A55C0(card); PICTURE.MRG at index * 0x1240
+ |    '- picture          asset_load(1, sub = id, card): index = fn_800A55C0(card); PICTURE.MRG at index * 0x1240
  |                        (asset_path.c:325-370; `index > 0xBB` returns 0, :364); registry key (kind 1, sub = id, u8)
  |- text                  fn_800911B8(max, out, id + 0xB7 ...)   formulas in 3.3
- |- sound                 battle: fn_800B9BBC (effect.c:3967): group = mon + side*3 + 1; bank = id + 1 (fn_800CAB1C);
- |                        cue slot = id (fn_800CA88C(0, id): effect.c:4001, unit_800CFFBC.c:1002)
- |- effect modules        kind 0 = B_MODULE slot id: fn_800A90AC(0, id, 2, 0), fn_800A8D74(0, id, ...) (effect.c:848,867,2771,2781)
+ |- sound                 battle: fn_800B9BBC (effect.c:3967): group = mon + side*3 + 1; bank = id + 1 (snd_set_group_bank);
+ |                        cue slot = id (snd_get_cues(0, id): effect.c:4001, unit_800CFFBC.c:1002)
+ |- effect modules        kind 0 = B_MODULE slot id: effect_module_load(0, id, 2, 0), effect_start_simple(0, id, ...) (effect.c:848,867,2771,2781)
  |                        kind 1 = Z_MODULE slot MonsterDef.fxm.w.fx_module (12 bits, 0xFFF none): effect.c:999-1363
  |- roster record         GameData.player.roster[id] / opponent.roster[id]   fn_800A6C94 (:845); alias 0xB4..0xB6 -> 0xA1..0xA3
  '- formations / armies   Formation.monster[3] (u8); ArmySlotMonster.id (u8), MONSTER_NONE when empty
@@ -111,7 +111,7 @@ Classes: (a) data a PC loader can extend with no decomp edit (once the groundwor
 | T14 | `Model/MONSTER.MRG` | 187 records x 0x80000 (98,041,856 bytes); each starts with its size word (min 174,931, max 518,035); HSD archive with public symbol `scene_data` | `index << 19`, `index = fn_800A55C0(card)` | `index >= 0xBB` releases the slot (model.c:419); buffer stride 0x80000, 20 monster slots (model.c:411) | b |
 | T15 | `Texture/PICTURE.MRG` | 0xBC members x 0x1240 (878,336 bytes), 96x96 CMPR TPL, member 0xBB = blank | `index * 0x1240`; the preload callback registers subs `0..0xB0` from members `0..0xB0` and sub 0xB1 from member 0xBB (asset_path.c:516-527) | `index > 0xBB` returns 0 (asset_path.c:364) | b |
 | T16 | message table `lbl_800ECAA0` + blob `lbl_800F157C` | `u32[4791]` (0x4ADC) + `u16` blob (0x57940); a message is a run of glyph codes; references carry a 14-bit index (text.h) | message index `int`; HUD rows store `u16` (unit_80026718.h:41); 0x8000 marks an unused row | none: `fn_800911B8` (text.c:176) trusts the index | a |
-| T17 | `sd_intr/SECTL.MRG` | 0xF800 = 248 slots x 0x100 (64 cues of 4 bytes); `0..0xBA` monsters, `0xBB..0xF7` items | slot = id (`fn_800CA88C`, sound_if.c:166) | `index < SND_SLOT_MONSTER_COUNT` (0xBB, sound_if.c:176,210); memory is `cues[256][64]` (sound_if.h:54), monsters + 0x3D items + 8 etc = 256 exactly | b |
+| T17 | `sd_intr/SECTL.MRG` | 0xF800 = 248 slots x 0x100 (64 cues of 4 bytes); `0..0xBA` monsters, `0xBB..0xF7` items | slot = id (`snd_get_cues`, sound_if.c:166) | `index < SND_SLOT_MONSTER_COUNT` (0xBB, sound_if.c:176,210); memory is `cues[256][64]` (sound_if.h:54), monsters + 0x3D items + 8 etc = 256 exactly | b |
 | T18 | `sd_intr/grp.pac` | header `u32[192]` read as 0x300 bytes (`lbl_802841A0[0xC0]`, unit_800E25F4.cpp:166, unit_800E16C0.cpp:82), entries 0..188 used; 60,596,544 bytes | bank = id + 1 (effect.c:3977, unit_800CFFBC.c:333); common bank 0xBC (sound_if.c:308, unit_8009C110.c:555) | `fn_800E00AC` reads `lbl_802841A0[bank]` unbounded (unit_800E00AC.cpp:530): bank `>= 0xC0` is an out-of-bounds read, id 0xBB maps onto the common bank | c |
 | T19 | `effect/B_MODULE.MRG` | 183 slots x 0x8000 (5,996,544 bytes), all valid REL | slot = monster id (kind 0); ids `0xB7..0xBA` have none | offset `id << 15` (effect_module.c:414-421); the PC host stubs every module (effect_module_host.c:56-60) | a |
 | T20 | `effect/Z_MODULE.MRG` | 311 slots, 50 valid | slot = `fx_module` (12 bits) of `MonsterDef` / `SkillDef` | `0xFFF` = none | a |
@@ -146,7 +146,7 @@ Every grep hit for `0xBB`, `0xB1`, `0xB4`..`0xB6`, `0xBC`, `187`, `177` and the 
 | L03 | writes of the sentinel `0xBB` | unit_800060C8.c:1853,1856,1859 (opcode 36), 1970,1986,2002 (opcode 41 turns the script byte `0xFF` into `0xBB`); unit_8009C110.c:484,518 (`fn_800A6AE8(0, i, 0x39, 0xBB, 0xBB, 0xBB)`) | b |
 | L04 | `MONSTER_NONE` by name (no edit if its value changes) | unit_800060C8.c:7001,7153,7436-7541 (14); unit_80026718.c:1553,1558,1563,1586,1597,1716 (6); unit_8002D674.c:683,686,689,780,781; effect.c:7779; unit_800C204C.c:520,2883; card_data.c (13) | a |
 | L05 | `ROSTER_COUNT` as a bound (value change only) | unit_800C204C.c:132,311,1145,1286,1367,1421,2126,2215,2449,2510,3288,3298; unit_8009C110.c:1234,1363; card_data.c (8 accessors, :741, 8 loops) | a |
-| L06 | blank picture sub (`ROSTER_COUNT` in loose mode, literal `0xB1` in archive mode) and the none-picture skip | unit_800C204C.c:314 (`fn_8009005C(1, i, 0x378)` after the loop), :3040 (`id = ROSTER_COUNT`); asset_path.c:518,526; unit_80026718.c:1962 | b |
+| L06 | blank picture sub (`ROSTER_COUNT` in loose mode, literal `0xB1` in archive mode) and the none-picture skip | unit_800C204C.c:314 (`asset_load(1, i, 0x378)` after the loop), :3040 (`id = ROSTER_COUNT`); asset_path.c:518,526; unit_80026718.c:1962 | b |
 | L07 | `MONSTER_COUNT` bounds | card_data.c:183,201,227,266,280; sound_if.c:176,210; model.c:419; asset_path.c:364 | b |
 | L08 | common sound bank `0xBC` | sound_if.c:308; unit_8009C110.c:555 | a |
 | L09 | card-grid scroll limits | unit_800C204C.c:562,606,2457 | b |
@@ -182,7 +182,7 @@ Sentinels in use: `0xBB` (formations, army slots), `0xFF` (ranking, script data;
   true. The loop stops at `ROSTER_COUNT`, so it never sees one; over a larger bound it would own undefined ids. It also
   owns every id whose `slot_mask` bit 2 is set, so a loop that reaches `0xB1..0xBA` could unlock model-only entries.
 * `CardMenu.stats[id]` and `CardMenu.list` are unbounded (T05): widening `ROSTER_COUNT` alone corrupts the menu state.
-* Battle start waits for every monster's sound group (effect.c:385: `fn_800CA814(i * 3 + j + 1) == 0` returns each frame).
+* Battle start waits for every monster's sound group (effect.c:385: `snd_group_loaded(i * 3 + j + 1) == 0` returns each frame).
   A new id whose bank never loads would hang the battle intro.
 * `lbl_801782A0[... + def->growth_class * 20]` (card_data.c:607-615) has 12 rows but `growth_class` has 4 bits.
 * The picture preload hard-codes sub 0xB1 for the blank member (asset_path.c:518-526) while the loose-mode loop uses
@@ -343,7 +343,7 @@ Estimates from the grep sites above; "macro/literal" lines compile to the same c
 | `src/game/unit_8009C110.c` | 2 | 0 | sentinel arguments |
 | `src/game/asset_path.c` | 2 | 2 | picture bound, preload loop |
 | `src/game/model.c` | 0 | 1 | model bound |
-| `src/game/sound_if.c` (+ header) | 0 | 3 | cue slot layout for ids >= 0xBB (`fn_800CA88C`, `fn_800CA944`, `fn_800CAE14`) |
+| `src/game/sound_if.c` (+ header) | 0 | 3 | cue slot layout for ids >= 0xBB (`snd_get_cues`, `snd_load_cues`, `snd_reset_state`) |
 | `src/game/unit_800CFFBC.c` | 2 | 0 | bank and cue hooks in the event script |
 | `port/src` | - | - | picture preload copy and selftests (4 lines); virtual files; mod loader; message arrays |
 | **Total** | **93** | **16** | about 110 lines in decomp files plus the port work |
@@ -412,7 +412,7 @@ battle 1). Checks: no hang at the battle intro (bank loaded), stats from the new
 
 * `docs/game-structs.md` 4.4 lists the card-number table as `0xBB x u16`; the table and `fn_800A55C0` use 0xBC entries
   (card_data.h:61 is right).
-* `port/docs/tpl-textures.md:20` says the caller of `fn_80090724` has no C; `fn_800CA068` (unit_800C204C.c:309) has it.
+* `port/docs/tpl-textures.md:20` says the caller of `asset_load_picture_archive` has no C; `fn_800CA068` (unit_800C204C.c:309) has it.
 * `fn_800A6F10` (card_data.c:980) accepts `id == SKILL_COUNT` (`id > SKILL_COUNT` instead of `>=`); other skill getters use `>=`.
   Possibly the original's behaviour.
 * `fn_800E00AC` indexes `lbl_802841A0[bank]` unbounded (unit_800E00AC.cpp:530); only reachable with ids above 0xBE today.
@@ -472,7 +472,7 @@ objects before the change; `equiv_check` 109 WARNs as before). Under `TARGET_PC`
 
 Totals: 117 changed lines in 13 decomp files (9 sources, 4 headers) and 16 `#ifdef TARGET_PC` blocks (card.h's macro block included); the
 changed lines of the sources outside those blocks are literal-to-macro substitutions.
-Not changed: `asset_path.c`'s archive-mode picture preload (`fn_80090654`, L06) and the loose-mode loop of `unit_800C204C.c:319`
+Not changed: `asset_path.c`'s archive-mode picture preload (`asset_on_picture_archive_loaded`, L06) and the loose-mode loop of `unit_800C204C.c:319`
 (the PC build replaces the first and does not use the second), `sound_if.c` (the art donor is chosen at the call sites), the common
 bank `0xBC` (L08), and `unit_800CFFBC.c` (event scripts load a module and bank by id for a cut-scene model; not redirected, see below).
 
@@ -495,7 +495,7 @@ donor), 5 (test run: challenge mode grid, formation, 3D preview, info, battle), 
 (`lbl_802841A0[0xC0]`, read unbounded by `fn_800E00AC`) and the battle-intro wait (`effect.c:1227`) to see it loaded: either widen the
 driver's header array under `TARGET_PC` and let the mod loader append bank records to a virtual `grp.pac`, or keep the donor's bank and
 only allow new cue tables (`SECTL.MRG` slot after the items; `sound_if.c` maps kind 0 indices `>= 0xBB` onto items today, so a PC branch
-in `fn_800CA88C`/`fn_800CA944` would be needed). Own effects: a B module is code; a new monster's basic attack can only be another
+in `snd_get_cues`/`snd_load_cues` would be needed). Own effects: a B module is code; a new monster's basic attack can only be another
 decompiled module, never mod data. **Done in stage 3b (2026-10-16):** the separate effect table (`MON_FX_B`, `basic_effect` for retail
 and new monsters) and effect skins (textures and colour tint of a monster's attack effects; the port's mods documentation, "Mods, stage 3b"). Event scripts: redirect
 `unit_800CFFBC.c:333` (kind 7) and `:1002` through `MON_ART` if event mods should show new monsters.

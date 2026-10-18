@@ -34,7 +34,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     fx_scrband2_draw_r1((FxWaveHost230*)ctl, (struct FxScrBand2Work_fxscrband2drawr1*)w, (struct FxScrBand2Scratch_fxscrband2drawr1*)&sc);
     fx_cyls16_draw_r1((FxOrbView*)ctl, (struct FxCyls16DrawWork_fxcyls16drawr1*)w, (struct FxCyls16Scratch_fxcyls16drawr1*)sp);
     fx_osb17_pairs_draw((FxOrbView*)ctl, w, sp);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
@@ -61,7 +61,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
         col.b = (w->lcol[2] * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage >= 1) {
         w->light_mode = 1;

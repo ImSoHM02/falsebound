@@ -218,9 +218,9 @@ static s32 fn_67_644(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     s32 ret;
     s32 i;
 
-    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 2);
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 2);
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
@@ -333,9 +333,9 @@ static s32 fn_67_968(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
 {
     s32 ret;
 
-    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2E);
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x2E);
-    w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2E);
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
@@ -470,9 +470,9 @@ static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     if (ctl->flags & 1) {
         PSMTXCopy(ctl->base, m1);
         if (ctl->flags & 2) {
-            fn_800A2A30(m1, &ctl->scale);
+            math_mtx_scale_apply(m1, &ctl->scale);
         }
-        fn_800A2894(m1, &ctl->pos);
+        math_mtx_translate_apply(m1, &ctl->pos);
         PSMTXConcat(ctl->view, m1, ctl->full);
         if (ctl->flags & 4) {
             MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -483,7 +483,7 @@ static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
         PSMTXConcat(m3, m4, ctl->full);
     }
     ctl->flags = 0;
@@ -534,7 +534,7 @@ static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
         col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage == 0) {
         w->ra[0] = (w->ra_max * (f32)w->prog_b) / 16384.0f;
@@ -719,18 +719,18 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     for (k = 0; k <= 16; k++) {
-        fn_800A2768(&s->line[k], host->view, &tmpx.pos, &depth[k]);
+        math_world_to_view(&s->line[k], host->view, &tmpx.pos, &depth[k]);
         s->line[k] = tmpx.pos;
     }
     for (k = 0; k < 16; k++) {
@@ -797,7 +797,7 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
                 q.v[2].pos = cur.v[m * 4 + 2];
                 q.v[3].pos = cur.v[m * 4 + 3];
             }
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * dp[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * dp[0]));
         }
         prev = cur;
     }
@@ -1047,14 +1047,14 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
     p0.tex_layers = 0;
     p0.vtx_prog = 0x9B;
     p0.next = NULL;
-    fn_8009FAD4(&p0, 1);
+    prim_set_mtx(&p0, 1);
     q.hdr.flags = 0x886;
     q.hdr.tag = 0x78;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.hdr.next = NULL;
-    fn_8009F914(&q.hdr, w->tex, 0);
+    prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -1063,8 +1063,8 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     lv0 = &sc->live[0][0];
     al0 = &sc->alpha[0][0];
     ps0 = &sc->pos[0][0];
@@ -1110,15 +1110,15 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
             q.v[3].color.g = g1;
             q.v[3].color.b = b1;
             q.v[3].color.a = a1;
-            fn_800A2768(psp, host->view, &vp, &zd[0]);
+            math_world_to_view(psp, host->view, &vp, &zd[0]);
             acopy = psp[0];
-            fn_800A2768(&ps0[k + 1], host->view, &vp, &zd[1]);
+            math_world_to_view(&ps0[k + 1], host->view, &vp, &zd[1]);
             bcopy = psp[1];
             width = w->width;
             prev = c;
             pb = bcopy;
             pa = acopy;
-            fn_800943E8(-1, &eye);
+            cam_get_eye(-1, &eye);
             PSVECSubtract(&pa, &eye, &da);
             PSVECSubtract(&pb, &eye, &db);
             PSVECSubtract(&pa, &pb, &ab);
@@ -1151,7 +1151,7 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
                 q.v[2].pos = c.v[2];
                 q.v[3].pos = c.v[3];
             }
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zd[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * zd[0]));
         }
     }
 }
@@ -1327,8 +1327,8 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex0, 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex0, 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -1337,7 +1337,7 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
+    prim_set_blend_mode(&q.q.hdr, 1);
     q.q.v[0].color.r = w->c1[0];
     q.q.v[0].color.g = w->c1[1];
     q.q.v[0].color.b = w->c1[2];
@@ -1374,8 +1374,8 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
             pts[1] = s->dome[j][k + 1];
             pts[2] = s->dome[j + 1][k + 1];
             pts[3] = s->dome[j + 1][k];
-            fn_800A2598(pts, host->view, &q.q.hdr, depth);
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            math_prim_to_view(pts, host->view, &q.q.hdr, depth);
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             x = (s16)(k * w->bd.du - tsu) + ou;
             y = du + x;
             q.q.v[0].uv.u = (f32)x / (f32)w->bd.tw;
@@ -1386,7 +1386,7 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
             q.q.v[2].uv.v = (f32)g / (f32)w->bd.th;
             q.q.v[3].uv.u = (f32)x / (f32)w->bd.tw;
             q.q.v[3].uv.v = (f32)g / (f32)w->bd.th;
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
 }
@@ -1507,8 +1507,8 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex, 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -1517,7 +1517,7 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
+    prim_set_blend_mode(&q.q.hdr, 1);
     for (i = 0; i < 5; i++) {
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
             c = i * w->ba.dv - tsv;
@@ -1556,8 +1556,8 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
                 pts[1] = s->ring_a[i][0][k + 1];
                 pts[2] = s->ring_a[i][1][k + 1];
                 pts[3] = s->ring_a[i][1][k];
-                fn_800A2598(pts, host->view, &q.q.hdr, depth);
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+                math_prim_to_view(pts, host->view, &q.q.hdr, depth);
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
                 a = w->ba.du * kk - tsu;
                 b = du + a;
                 q.q.v[0].uv.u = (f32)a / (f32)w->ba.tw;
@@ -1568,7 +1568,7 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
                 q.q.v[2].uv.v = (f32)g / (f32)w->ba.th;
                 q.q.v[3].uv.u = (f32)a / (f32)w->ba.tw;
                 q.q.v[3].uv.v = (f32)g / (f32)w->ba.th;
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
@@ -1684,8 +1684,8 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex2, 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex2, 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -1694,8 +1694,8 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 5; i++) {
         if (w->prog_b[i] > 0 && w->prog_b[i] < 0x4000) {
             for (j = 0; j < 2; j++) {
@@ -1751,8 +1751,8 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
                     pts[1] = s->ring_b[i][j][k + 1];
                     pts[2] = s->ring_b[i][j + 1][k + 1];
                     pts[3] = s->ring_b[i][j + 1][k];
-                    fn_800A2598(pts, host->view, &q.q.hdr, depth);
-                    fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+                    math_prim_to_view(pts, host->view, &q.q.hdr, depth);
+                    gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
         }
@@ -1793,10 +1793,10 @@ s32 _unresolved(B017Host* w, s32 cmd)
         return 0;
     }
     w->ctl.running = 0;
-    fn_80093340(w->ctl.view);
-    fn_800930D8(w->ctl.base);
-    t0 = fn_800A8684();
-    t1 = fn_800A86A4();
+    cam_copy_view_mtx(w->ctl.view);
+    cam_get_billboard_mtx(w->ctl.base);
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
     fn_800ACE40(t0, 0, &w->ctl.src);
     fn_800ACE40(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);

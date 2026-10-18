@@ -31,8 +31,8 @@
  */
 typedef struct B148Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
-    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x0004 */ s32 target;  /* first target mask (effect_get_arg_c) */
+    /* 0x0008 */ s32 source;  /* second target mask (effect_get_arg_b) */
     /* 0x000C */ f32 scale;
     /* 0x0010 */ GameTexBuf* tex0;
     /* 0x0014 */ GameTexBuf* tex1;
@@ -96,8 +96,8 @@ s32 _unresolved(B148Work* w, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B148Work));
-        w->target = fn_800A8684();
-        w->source = fn_800A86A4();
+        w->target = effect_get_arg_c();
+        w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
@@ -109,24 +109,24 @@ s32 _unresolved(B148Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2B);
-        w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 7);
-        w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-        w->tex3 = (GameTexBuf*)fn_8008FC84(4, 0, 1);
-        w->tex4 = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+        w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
+        w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 7);
+        w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+        w->tex3 = (GameTexBuf*)asset_get_image(4, 0, 1);
+        w->tex4 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
         fn_800ACEB0(w->target, 0, 0x28);
         fn_800ACEB0(w->target, 1, 0x29);
         fn_800ACEB0(w->target, 2, 0x3E);
         fn_800ACEB0(w->target, 3, 0x3F);
-        w->burst.mode = fn_8009E22C(3);
+        w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0x13;
         w->burst.trigger[1] = 0x24;
         w->burst.kind[0] = 1;
         w->burst.kind[1] = 2;
-        fn_800943E8(-1, &w->shake.eye);
-        fn_80094298(-1, &w->shake.interest);
+        cam_get_eye(-1, &w->shake.eye);
+        cam_get_interest(-1, &w->shake.interest);
         return 0;
     }
     w->frame++;
@@ -162,7 +162,7 @@ s32 _unresolved(B148Work* w, s32 cmd)
         rv.x = fx_atan2(len, 0.0f);
         rv.y = fx_atan2(dx, dz);
         rv.z = 0.0f;
-        fn_800A28F4(m, &rv);
+        math_mtx_euler(m, &rv);
         pts[1].z = 0.0f;
         pts[1].y = 0.0f;
         pts[0].z = 0.0f;
@@ -217,7 +217,7 @@ s32 _unresolved(B148Work* w, s32 cmd)
             } else {
                 rv2.z = 0.523598790f * w->scale;
             }
-            fn_800A28F4(m, &rv2);
+            math_mtx_euler(m, &rv2);
             for (k = 0; k < 80; k++) {
                 slot = fx_find_free_mote(w->motes, 160);
                 if (slot >= 0) {
@@ -341,7 +341,7 @@ s32 _unresolved(B148Work* w, s32 cmd)
     if (tick != 0) {
         if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
             fn_800A4B94(3);
-            fn_800A36B0(3);
+            light_end(3);
         } else {
             if (w->light.flags & 2) {
                 fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
@@ -362,7 +362,7 @@ s32 _unresolved(B148Work* w, s32 cmd)
                 desc2 = desc;
                 fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
             }
-            fn_800A3740(3);
+            light_begin(3);
         }
     }
     fx_burst_step(&w->burst, ot, w->frame);
@@ -377,8 +377,8 @@ s32 _unresolved(B148Work* w, s32 cmd)
     }
     if (tick != 0) {
         if (w->shake.life == 0) {
-            fn_8009436C(-1, &w->shake.eye);
-            fn_8009421C(-1, &w->shake.interest);
+            cam_set_eye(-1, &w->shake.eye);
+            cam_set_interest(-1, &w->shake.interest);
         } else {
             if (((w->shake.life_max - w->shake.life) & 1) != 0) {
                 if (w->shake.factor != 0.0f) {
@@ -390,10 +390,10 @@ s32 _unresolved(B148Work* w, s32 cmd)
             }
             sv = w->shake.eye;
             sv.y += d;
-            fn_8009436C(-1, &sv);
+            cam_set_eye(-1, &sv);
             sv = w->shake.interest;
             sv.y += d;
-            fn_8009421C(-1, &sv);
+            cam_set_interest(-1, &sv);
         }
     }
     fx_motes_step(w->motes, ot, 160);

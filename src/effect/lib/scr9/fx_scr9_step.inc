@@ -70,9 +70,9 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     if (ctl->flags & 1) {
         PSMTXCopy(ctl->base, m1);
         if (ctl->flags & 2) {
-            fn_800A2A30(m1, &ctl->scale);
+            math_mtx_scale_apply(m1, &ctl->scale);
         }
-        fn_800A2894(m1, &ctl->pos);
+        math_mtx_translate_apply(m1, &ctl->pos);
         PSMTXConcat(ctl->view, m1, ctl->full);
         if (ctl->flags & 4) {
             MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -83,11 +83,11 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
         PSMTXConcat(m3, m4, ctl->full);
     }
     ctl->flags = 0;
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_motes128d_place(ctl, (struct FxMotes128dWork*)w, (struct FxMotes128dScratch*)&sc);
     fx_mb_place_r1(ctl, (FxMbWork_r1*)w, &sc);
     fx_model8_mtx_r8((struct FxWaveCtl_fxmodel8mtxr8*)ctl, (struct FxModel8Work_fxmodel8mtxr8*)w, (struct FxModel8Scratch_fxmodel8mtxr8*)&sc);
@@ -96,7 +96,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     fx_mb_draw_r1(ctl, (FxMbWork_r1*)w, &sc);
     fx_model8_draw_r4(ctl, (struct FxModel8DrawWork_r4*)w, (struct FxModel8Scratch_fxmodel8mtxr8*)&sc);
     fx_scr9_draw(ctl, w, &sc);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = w->b;
@@ -121,7 +121,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     if (w->stage == 0) {
         if (w->fade_c < 0x4000) {

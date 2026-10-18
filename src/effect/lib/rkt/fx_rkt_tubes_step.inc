@@ -27,7 +27,7 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
     f32 ang;
     f32 h;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             t++;
@@ -62,8 +62,8 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
         rot.x = fx_atan2(h, d.y);
         rot.y = fx_atan2(d.x, d.z);
         rot.z = 0.0f;
-        fn_800A28F4(mm, &rot);
-        fn_800A2894(mm, &pt[0]);
+        math_mtx_euler(mm, &rot);
+        math_mtx_translate_apply(mm, &pt[0]);
         PSMTXConcat(view, mm, mm);
         q.hdr.flags = 0x886;
         q.hdr.count_m1 = 3;
@@ -71,13 +71,13 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.hdr.next = NULL;
-        fn_8009FAD4(&q.hdr, 1);
-        fn_8009FA6C(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
         q.v[1].color = t->color_b;
         q.v[0].color = t->color_b;
         q.v[3].color = t->color_a;
         q.v[2].color = t->color_a;
-        fn_8009F7DC(&q.hdr, t->tex, 0, 1, 1, 1, 1);
+        prim_set_tex(&q.hdr, t->tex, 0, 1, 1, 1, 1);
         if (t->life & 1) {
             vs = 0.0f;
         } else {
@@ -126,10 +126,10 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
             pt[2].x = rz * (f32)cos(ang);
             pt[2].y = t->len;
             pt[2].z = rz * (f32)sin(ang);
-            fn_800A2598(pt, mm, &q.hdr, depth);
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            math_prim_to_view(pt, mm, &q.hdr, depth);
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             if (t->flags & 1) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

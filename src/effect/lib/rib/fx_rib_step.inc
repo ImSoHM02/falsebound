@@ -63,7 +63,7 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
         fx_orbs256_draw_n1((FxOrbView*)ctl, (struct FxOrbs256Work_fxorbs256drawn1*)w,
                            (struct FxOrbs256Scratch_fxorbs256drawn1*)&sc);
     }
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     fin = 0;
     fin2 = 0;
     for (i = 0; i < 16; i++) {

@@ -48,23 +48,23 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
-    fn_8009FAD4(&p2.hdr, 1);
+    prim_set_mtx(&p2.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     q3.hdr.flags = 0x806;
     q3.hdr.tag = 0x70;
     q3.hdr.count_m1 = 3;
     q3.hdr.tex_layers = 0;
     q3.hdr.vtx_prog = 0x9D9D9D9DBull;
     q3.hdr.next = NULL;
-    fn_8009FAD4(&q3.hdr, 1);
+    prim_set_mtx(&q3.hdr, 1);
     blend = w->blend_b;
-    fn_8009F914(&q.hdr, w->tex[1], 0);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[1], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -74,9 +74,9 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
     if (blend != -1) {
-        fn_8009FA6C(&q.hdr, blend);
+        prim_set_blend_mode(&q.hdr, blend);
     }
-    fn_8009F914(&q3.hdr, w->tex[2], 0);
+    prim_set_tex_keep_mode(&q3.hdr, w->tex[2], 0);
     q3.v[0].uv.u = 0.0f;
     q3.v[0].uv.v = 0.0f;
     q3.v[1].uv.u = 1.0f;
@@ -85,9 +85,9 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
     q3.v[2].uv.v = 1.0f;
     q3.v[3].uv.u = 0.0f;
     q3.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q3.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_8009FB34(&q3.hdr, 0x40000);
+    prim_set_blend_mode(&q3.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_flag_bits(&q3.hdr, 0x40000);
     for (k = 0; k < 20; k++) {
         if (w->prog_b[k] > 0 && w->prog_b[k] < 0x4000) {
             q3.color.r = w->col_b[0];
@@ -95,7 +95,7 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
             q3.color.b = w->col_b[2];
             q3.color.a = sc->alpha_b[k];
             a = k * 0x6580 + (k % 5) * 0x6983;
-            fn_800A2768(&sc->pos_b[k], ctl->view, &p2.pos, &depth);
+            math_world_to_view(&sc->pos_b[k], ctl->view, &p2.pos, &depth);
             vb = p2.pos;
             sz = sc->size_b[k];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -112,7 +112,7 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
             q3.v[2].pos.y = q3.v[2].pos.y - sv;
             q3.v[3].pos.x = q3.v[3].pos.x + sv;
             q3.v[3].pos.y = q3.v[3].pos.y - su;
-            fn_800A0BE4(&q3.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q3.hdr, ot, (u32)(4.0f * depth));
         }
     }
     for (i = 0, ik = 0; i < 20; i++, ik += cw) {
@@ -135,7 +135,7 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
                 q.color.g = w->col_c[1];
                 q.color.b = w->col_c[2];
                 q.color.a = sc->alpha_c[i][k];
-                fn_800A2768(&sc->pos_c[i][k], ctl->view, &p2.pos, &depth);
+                math_world_to_view(&sc->pos_c[i][k], ctl->view, &p2.pos, &depth);
                 vc = p2.pos;
                 sz = sc->size_c[i][k];
                 su = sz * fn_800A99F4(-0x2000);
@@ -152,7 +152,7 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
                 q.v[2].pos.y = q.v[2].pos.y - sv;
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }
@@ -164,7 +164,7 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
                 q3.color.g = w->col_d[1];
                 q3.color.b = w->col_d[2];
                 q3.color.a = sc->alpha_d[i][k];
-                fn_800A2768(&sc->pos_d[i][k], ctl->view, &p2.pos, &depth);
+                math_world_to_view(&sc->pos_d[i][k], ctl->view, &p2.pos, &depth);
                 vd = p2.pos;
                 sz = sc->size_d[i][k];
                 su = sz * fn_800A99F4(a - 0x2000);
@@ -181,7 +181,7 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
                 q3.v[2].pos.y = q3.v[2].pos.y - sv;
                 q3.v[3].pos.x = q3.v[3].pos.x + sv;
                 q3.v[3].pos.y = q3.v[3].pos.y - su;
-                fn_800A0BE4(&q3.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q3.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

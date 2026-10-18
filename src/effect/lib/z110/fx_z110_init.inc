@@ -9,10 +9,10 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     s32 ret;
     u32 i;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x24);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 1);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x24);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x17);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
         ret = 0;
     } else {

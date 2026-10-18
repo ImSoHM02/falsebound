@@ -38,26 +38,26 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     p3.hdr.flags = 0x86;
     p3.hdr.tag = 0x58;
     p3.hdr.count_m1 = 3;
     p3.hdr.tex_layers = 0;
     p3.hdr.vtx_prog = 0x9B9B9B9Bull;
     p3.hdr.next = NULL;
-    fn_8009FAD4(&p3.hdr, 1);
+    prim_set_mtx(&p3.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009FA6C(&p3.hdr, 1);
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&p3.hdr, 0x40000);
-    fn_8009FB34(&q.q.hdr, 0x40000);
-    fn_8009F914(&q.q.hdr, (GameTexBuf*)w->tex[2], 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_blend_mode(&p3.hdr, 1);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&p3.hdr, 0x40000);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
+    prim_set_tex_keep_mode(&q.q.hdr, (GameTexBuf*)w->tex[2], 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -66,7 +66,7 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
+    prim_set_blend_mode(&q.q.hdr, 1);
     for (j = 0; j < 6; j++) {
         r0 = w->col0[0];
         g0 = w->col0[1];
@@ -77,7 +77,7 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
         b1 = w->col1[2];
         a1 = w->col1[3];
         for (i = 0; i <= 24; i++) {
-            fn_800A2768(&s->pts[j][i], host->view, &tmp.pos, &depth[j][i]);
+            math_world_to_view(&s->pts[j][i], host->view, &tmp.pos, &depth[j][i]);
             s->pts[j][i] = tmp.pos;
         }
         rowv = (f32)j * dv;
@@ -182,7 +182,7 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
                 q.q.v[2].uv.v = vv + dv;
                 q.q.v[3].uv.u = 0.0f;
                 q.q.v[3].uv.v = vv + dv;
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
             } else {
                 if (i == 0) {
                     p3.v[0].pos = cur.v[m * 4];
@@ -195,7 +195,7 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
                     p3.v[2].pos = cur.v[m * 4 + 2];
                     p3.v[3].pos = cur.v[m * 4 + 3];
                 }
-                fn_800A0BE4(&p3.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
+                gfx_submit(&p3.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
             }
             prev = cur;
         }

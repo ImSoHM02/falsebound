@@ -11,7 +11,7 @@
  * and the model-archive camera animation. Slot arguments are 0 or 1; a
  * negative slot means "the camera in use": the HSD current camera while a
  * camera was pushed, else the model camera while one plays, else the slot
- * chosen by fn_80094460.
+ * chosen by cam_select.
  */
 #ifndef GAME_CAMERA_H
 #define GAME_CAMERA_H
@@ -38,17 +38,17 @@ typedef enum CamEffectMode {
 
 /*
  * One timed camera move, 0x20 bytes, eight of them at 0x801B9AF4
- * (g_cam_effects). fn_80093C50 starts one, fn_800939B8 advances all of them
+ * (g_cam_effects). cam_fx_start starts one, cam_fx_update advances all of them
  * once per frame by the number of retraces the previous frame took
- * (fn_8009D914), eased with the sine table of fn_800A99F4 (sine ease-out from
+ * (sys_frame_retraces_get), eased with the sine table of fn_800A99F4 (sine ease-out from
  * start to end).
  */
 typedef struct CamEffect {
     /* 0x00 */ u8 active : 1;
-    /* 0x00 */ u8 paused : 1;   /* skipped by fn_800939B8 while set */
+    /* 0x00 */ u8 paused : 1;   /* skipped by cam_fx_update while set */
     /* 0x00 */ u8 mode : 3;     /* CamEffectMode */
     /* 0x00 */ u8 slot : 3;     /* camera slot 0..1 */
-    /* 0x01 */ u8 tag;          /* caller id, matched by fn_800938FC / fn_800939B8 */
+    /* 0x01 */ u8 tag;          /* caller id, matched by cam_fx_cancel / cam_fx_update */
     /* 0x02 */ u16 duration;    /* in retraces, at least 1 */
     /* 0x04 */ u16 elapsed;     /* retraces since the start, clamped to duration */
     /* 0x06 */ u16 pad;
@@ -61,7 +61,7 @@ GAME_STATIC_ASSERT(assert_CamEffect_start, GAME_OFFSETOF(CamEffect, start) == 0x
 /* Saved copy of one light (fn_800A3E1C returns the live one, 0x68 bytes; only the first 0x60 are kept). */
 #ifdef TARGET_PC
 /*
- * PC: fn_80093F48 copies a GameLight (game/light.h) into this record and fn_80093E40 hands the record
+ * PC: cam_push copies a GameLight (game/light.h) into this record and cam_pop hands the record
  * back to fn_800A3BB0 as a GameLight*, so it must have GameLight's host layout up to `type`. GameLight
  * holds pointers (HSD_LightDesc, HSD_WObjDesc) and is 0xA0 bytes on 64-bit, `type` at 0x88: a 0x5C byte
  * blob read back through GameLight's offsets took `type` from the next record (the low byte of a pointer
@@ -90,7 +90,7 @@ typedef struct CamLightSave {
 } CamLightSave;         /* size 0x60 */
 #endif
 
-/* One level of the camera stack (fn_80093F48 pushes, fn_80093E40 pops), 0x330 bytes. */
+/* One level of the camera stack (cam_push pushes, cam_pop pops), 0x330 bytes. */
 typedef struct CamSave {
     /* 0x00 */ Vec eye;
     /* 0x0C */ Vec interest;
@@ -108,46 +108,46 @@ extern CamEffect g_cam_effects[CAM_EFFECT_COUNT];
 extern CamSave g_cam_stack[CAM_STACK_DEPTH];
 extern CamSlot g_cam_slots[CAM_SLOT_COUNT];
 
-f32 fn_80093064(u32 priority);                /* HUD depth for a layer: 0.1 + 16383.899 * clamp(priority / 0xFFFFFFFF, 0, 1) */
-int fn_800930D8(Mtx out);                     /* rotation matrix that faces the current camera's eye vector; 0 if out is NULL */
-int fn_8009312C(Vec* out);                    /* pitch/yaw/0 of the current camera's eye vector; 0 if out is NULL */
-void fn_80093180(Mtx44 out);                  /* current GX projection as a Mtx44 */
-MtxPtr fn_80093290(void);                     /* inverse view matrix of the current HSD camera */
-void fn_800932B4(Mtx out);                    /* copy of the current camera's inverse view matrix */
-void fn_800932E8(HSD_CObj* cobj, Mtx out);    /* copy of cobj's inverse view matrix */
-MtxPtr fn_8009331C(void);                     /* view matrix of the current HSD camera */
-void fn_80093340(Mtx out);                    /* copy of the current camera's view matrix */
-int fn_80093374(s32 slot, Mtx out);           /* copy of a slot camera's view matrix; 0 if no camera */
-f32 fn_800933BC(s32 slot);                    /* aspect ratio of the camera's projection (4/3 when unknown) */
-f32 fn_80093470(s32 slot);                    /* focal length in pixels for a 640 x 480 screen (633 when unknown) */
-f32 fn_80093548(s32 slot, Vec* eye_vector);   /* eye distance, optionally also the normalised eye vector */
-int fn_800935A8(void);                        /* stop the model camera (g_cur_model_cam = -1); 0 if none */
-int fn_800935F8(void);                        /* 1 while a model camera is playing */
-int fn_8009360C(void);                        /* per-frame update of the model camera; returns HSD_CObjSetCurrent's result */
-int fn_8009386C(s32 model, s32 anim_set, f32 start, f32 rate); /* start the camera of a model slot */
-int fn_800938FC(s32 slot, s32 tag);           /* cancel matching effects (-1 = any); 1 if one was active */
-int fn_800939B8(s32 slot, s32 tag);           /* advance matching effects; 1 if any is active */
-CamEffect* fn_80093BE4(void);                 /* first free effect, NULL when all eight are active */
-int fn_80093C50(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target);
-void fn_80093DD4(void);                       /* deactivate all effects */
-int fn_80093E40(void);                        /* pop the camera stack (restores eye, interest, scissor, viewport, lights) */
-int fn_80093F48(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport); /* push the camera stack, then apply the non-NULL overrides */
-int fn_80094100(s32 slot, Vec* eye, Vec* interest); /* set eye and interest, NULL = the slot's start-up value */
-int fn_800941A0(s32 slot, Vec* offset);       /* interest = eye + offset */
-int fn_8009421C(s32 slot, Vec* interest);     /* set interest, NULL = the slot's start-up value */
-int fn_80094298(s32 slot, Vec* out);          /* get interest */
-int fn_800942F0(s32 slot, Vec* offset);       /* eye = interest - offset */
-int fn_8009436C(s32 slot, Vec* eye);          /* set eye, NULL = the slot's start-up value */
-int fn_800943E8(s32 slot, Vec* out);          /* get eye position */
-void fn_80094440(void);                       /* HSD_CObjEndCurrent */
-int fn_80094460(s32 slot);                    /* select a slot and make its camera current */
-HSD_CObj* fn_800944B4(s32 slot);              /* camera for a slot (negative = the one in use) */
-CamSlot* fn_80094544(s32 slot);               /* slot record (negative = the selected one), NULL if out of range */
-int fn_80094584(HSD_WObjDesc* eye, HSD_WObjDesc* interest); /* (re)build slot 1, the HUD camera */
-void fn_80094718(void* obj); /* drop a reference and destroy the HSD object when it was the last (shared with model.c and fog.c) */
-void fn_80094758(void* obj); /* release and destroy an HSD object through its class methods */
-int fn_800947A8(void* obj);   /* drop a reference; returns 1 when it was the last one or the object is not reference counted */
-int fn_800947E4(HSD_WObjDesc* eye, HSD_WObjDesc* interest); /* (re)build slot 0, the 3D camera */
-int fn_800949A8(void);                        /* camera init: both slots, empty stack, no model camera */
+f32 cam_hud_depth(u32 priority);                /* HUD depth for a layer: 0.1 + 16383.899 * clamp(priority / 0xFFFFFFFF, 0, 1) */
+int cam_get_billboard_mtx(Mtx out);                     /* rotation matrix that faces the current camera's eye vector; 0 if out is NULL */
+int cam_get_eye_angles(Vec* out);                    /* pitch/yaw/0 of the current camera's eye vector; 0 if out is NULL */
+void cam_get_projection_mtx44(Mtx44 out);                  /* current GX projection as a Mtx44 */
+MtxPtr cam_get_inv_view_mtx_ptr(void);                     /* inverse view matrix of the current HSD camera */
+void cam_copy_inv_view_mtx(Mtx out);                    /* copy of the current camera's inverse view matrix */
+void cam_cobj_copy_inv_view_mtx(HSD_CObj* cobj, Mtx out);    /* copy of cobj's inverse view matrix */
+MtxPtr cam_get_view_mtx_ptr(void);                     /* view matrix of the current HSD camera */
+void cam_copy_view_mtx(Mtx out);                    /* copy of the current camera's view matrix */
+int cam_copy_slot_view_mtx(s32 slot, Mtx out);           /* copy of a slot camera's view matrix; 0 if no camera */
+f32 cam_get_aspect(s32 slot);                    /* aspect ratio of the camera's projection (4/3 when unknown) */
+f32 cam_get_focal_length(s32 slot);                    /* focal length in pixels for a 640 x 480 screen (633 when unknown) */
+f32 cam_get_eye_distance(s32 slot, Vec* eye_vector);   /* eye distance, optionally also the normalised eye vector */
+int cam_stop_model_cam(void);                        /* stop the model camera (g_cur_model_cam = -1); 0 if none */
+int cam_is_model_cam_playing(void);                        /* 1 while a model camera is playing */
+int cam_update_model_cam(void);                        /* per-frame update of the model camera; returns HSD_CObjSetCurrent's result */
+int cam_start_model_cam(s32 model, s32 anim_set, f32 start, f32 rate); /* start the camera of a model slot */
+int cam_fx_cancel(s32 slot, s32 tag);           /* cancel matching effects (-1 = any); 1 if one was active */
+int cam_fx_update(s32 slot, s32 tag);           /* advance matching effects; 1 if any is active */
+CamEffect* cam_fx_find_free(void);                 /* first free effect, NULL when all eight are active */
+int cam_fx_start(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target);
+void cam_fx_clear_all(void);                       /* deactivate all effects */
+int cam_pop(void);                        /* pop the camera stack (restores eye, interest, scissor, viewport, lights) */
+int cam_push(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport); /* push the camera stack, then apply the non-NULL overrides */
+int cam_set_eye_interest(s32 slot, Vec* eye, Vec* interest); /* set eye and interest, NULL = the slot's start-up value */
+int cam_set_interest_rel(s32 slot, Vec* offset);       /* interest = eye + offset */
+int cam_set_interest(s32 slot, Vec* interest);     /* set interest, NULL = the slot's start-up value */
+int cam_get_interest(s32 slot, Vec* out);          /* get interest */
+int cam_set_eye_rel(s32 slot, Vec* offset);       /* eye = interest - offset */
+int cam_set_eye(s32 slot, Vec* eye);          /* set eye, NULL = the slot's start-up value */
+int cam_get_eye(s32 slot, Vec* out);          /* get eye position */
+void cam_end_current(void);                       /* HSD_CObjEndCurrent */
+int cam_select(s32 slot);                    /* select a slot and make its camera current */
+HSD_CObj* cam_get_cobj(s32 slot);              /* camera for a slot (negative = the one in use) */
+CamSlot* cam_get_slot(s32 slot);               /* slot record (negative = the selected one), NULL if out of range */
+int cam_init_hud_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest); /* (re)build slot 1, the HUD camera */
+void game_obj_unref(void* obj); /* drop a reference and destroy the HSD object when it was the last (shared with model.c and fog.c) */
+void game_obj_destroy(void* obj); /* release and destroy an HSD object through its class methods */
+int game_obj_ref_dec(void* obj);   /* drop a reference; returns 1 when it was the last one or the object is not reference counted */
+int cam_init_3d_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest); /* (re)build slot 0, the 3D camera */
+int cam_init(void);                        /* camera init: both slots, empty stack, no model camera */
 
 #endif /* GAME_CAMERA_H */

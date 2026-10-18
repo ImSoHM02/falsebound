@@ -40,29 +40,29 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     q3.hdr.flags = 0x806;
     q3.hdr.count_m1 = 3;
     q3.hdr.tag = 0x70;
     q3.hdr.tex_layers = 0;
     q3.hdr.vtx_prog = 0x9D9D9D9DBull;
     q3.hdr.next = NULL;
-    fn_8009FAD4(&q3.hdr, 1);
+    prim_set_mtx(&q3.hdr, 1);
     qs.q.hdr.flags = 0x886;
     qs.q.hdr.count_m1 = 3;
     qs.q.hdr.tag = 0x78;
     qs.q.hdr.tex_layers = 0;
     qs.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     qs.q.hdr.next = NULL;
-    fn_8009FAD4(&qs.q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[1], 0);
+    prim_set_mtx(&qs.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[1], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -71,8 +71,8 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009F914(&qs.q.hdr, w->tex[2], 0);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_tex_keep_mode(&qs.q.hdr, w->tex[2], 0);
     qs.q.v[0].uv.u = 0.1328125f;
     qs.q.v[0].uv.v = 0.015625f;
     qs.q.v[1].uv.u = 0.2421875f;
@@ -81,8 +81,8 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     qs.q.v[2].uv.v = 0.234375f;
     qs.q.v[3].uv.u = 0.1328125f;
     qs.q.v[3].uv.v = 0.234375f;
-    fn_8009FA6C(&qs.q.hdr, 1);
-    fn_8009F914(&q3.hdr, w->tex[1], 0);
+    prim_set_blend_mode(&qs.q.hdr, 1);
+    prim_set_tex_keep_mode(&q3.hdr, w->tex[1], 0);
     q3.v[0].uv.u = 0.0f;
     q3.v[0].uv.v = 0.0f;
     q3.v[1].uv.u = 1.0f;
@@ -91,10 +91,10 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     q3.v[2].uv.v = 1.0f;
     q3.v[3].uv.u = 0.0f;
     q3.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q3.hdr, 2);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_8009FB34(&qs.q.hdr, 0x40000);
-    fn_8009FB34(&q3.hdr, 0x40000);
+    prim_set_blend_mode(&q3.hdr, 2);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_flag_bits(&qs.q.hdr, 0x40000);
+    prim_set_flag_bits(&q3.hdr, 0x40000);
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 16; j++) {
             if (w->rprog[i][j] > 0 && w->rprog[i][j] < 0x4000) {
@@ -108,7 +108,7 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                fn_800A2768(&s->rpts[i][j], host->view, &dead.pos, &z[0]);
+                math_world_to_view(&s->rpts[i][j], host->view, &dead.pos, &z[0]);
                 c = dead.pos;
                 sz = s->rsize[i][j];
                 sn = sz * fn_800A99F4(t - 0x2000);
@@ -125,7 +125,7 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
                 q.v[2].pos.y -= cs;
                 q.v[3].pos.x += cs;
                 q.v[3].pos.y -= sn;
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * (z[0] - s->rsize[i][j])));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * (z[0] - s->rsize[i][j])));
                 if (s->ralpha2[i][j] != 0 && k != 0) {
                     a2 = s->ralpha2[i][j];
                     cr = FX_DIV(w->rcol2[0] * a2, w->ramax2);
@@ -151,7 +151,7 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
                     q3.v[2].pos.y -= cs;
                     q3.v[3].pos.x += cs;
                     q3.v[3].pos.y -= sn;
-                    fn_800A0BE4(&q3.hdr, ot, (u32)(4.0f * (z[0] - s->rsize[i][j])));
+                    gfx_submit(&q3.hdr, ot, (u32)(4.0f * (z[0] - s->rsize[i][j])));
                 }
             }
         }
@@ -179,16 +179,16 @@ static void fx_surge_bursts_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
                 qs.q.v[3].color.g = cg;
                 qs.q.v[3].color.b = cb;
                 qs.q.v[3].color.a = 0;
-                fn_800A2768(&s->gpts[i][j][0], host->view, &dead.pos, &z[0]);
+                math_world_to_view(&s->gpts[i][j][0], host->view, &dead.pos, &z[0]);
                 pp[0] = dead.pos;
-                fn_800A2768(&s->gpts[i][j][1], host->view, &dead.pos, &z[1]);
+                math_world_to_view(&s->gpts[i][j][1], host->view, &dead.pos, &z[1]);
                 pp[1] = dead.pos;
                 fx_strip_quad(out, pp[0], pp[1], z, s->gsize[i][j], 0.7f * s->gsize[i][j]);
                 qs.q.v[0].pos = out[0];
                 qs.q.v[1].pos = out[1];
                 qs.q.v[2].pos = out[2];
                 qs.q.v[3].pos = out[3];
-                fn_800A0BE4(&qs.q.hdr, ot, (u32)(4.0f * z[0]));
+                gfx_submit(&qs.q.hdr, ot, (u32)(4.0f * z[0]));
             }
         }
     }

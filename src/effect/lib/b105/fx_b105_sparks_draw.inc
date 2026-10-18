@@ -27,8 +27,8 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[0], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[0], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -37,21 +37,21 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
     p2.hdr.count_m1 = 0;
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
-    fn_8009FAD4(&p2.hdr, 1);
+    prim_set_mtx(&p2.hdr, 1);
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 16; j++) {
             if (w->sprog[i][j] > 0 && w->sprog[i][j] < 0x4000) {
                 a = spin + (i * 0x5368 + j * 0x6856);
                 pt = s->spos[i][j];
-                fn_800A2768(&pt, ctl->view, &p2.pos, &depth);
+                math_world_to_view(&pt, ctl->view, &p2.pos, &depth);
                 vp = p2.pos;
                 sz = s->ssize[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
@@ -72,7 +72,7 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
                 q.color.g = w->scol[1];
                 q.color.b = w->scol[2];
                 q.color.a = s->salpha[i][j];
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

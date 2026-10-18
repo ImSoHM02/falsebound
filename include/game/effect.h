@@ -34,13 +34,13 @@
  * its ModelSlot with fn_800AE52C and call the model.c function on it. They return 0 when the mask is empty. The
  * effect modules (effect/*_MODULE.MRG) import most of these.
  */
-s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag); /* fn_80097550: start an afterimage */
+s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag); /* model_spawn_afterimage: start an afterimage */
 s32 fn_800ACE40(s32 mask, s32 index, Vec* out);  /* fn_8009575C: world position of attachment point `index` */
 s32 fn_800ACEB0(s32 mask, s32 index, s32 value); /* fn_80095844: set the joint of attachment point `index` */
-s32 fn_800ACF20(s32 mask, Vec* rot);             /* fn_80095B90: set the model rotation (radians) */
-s32 fn_800ACF80(s32 mask, Vec* out);             /* fn_80095C14: get the model rotation */
-s32 fn_800ACFE0(s32 mask, Vec* out);             /* mean of fn_80095CF8 (bounds centre) over all monsters of mask; 0 if none had one */
-s32 fn_800AD120(s32 mask, Vec* out);             /* fn_80095CF8: bounds centre of the model */
+s32 fn_800ACF20(s32 mask, Vec* rot);             /* model_set_rot: set the model rotation (radians) */
+s32 fn_800ACF80(s32 mask, Vec* out);             /* model_get_rot: get the model rotation */
+s32 fn_800ACFE0(s32 mask, Vec* out);             /* mean of model_get_center (bounds centre) over all monsters of mask; 0 if none had one */
+s32 fn_800AD120(s32 mask, Vec* out);             /* model_get_center: bounds centre of the model */
 s32 fn_800AD180(s32 mask, Vec* out);             /* fn_800AD20C(monster, facing the way the battle camera looks, out) */
 
 /*
@@ -50,7 +50,7 @@ s32 fn_800AD180(s32 mask, Vec* out);             /* fn_800AD20C(monster, facing 
  */
 s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out); /* arena position of the monster plus half its model size rotated by rot (NULL = the model's own rotation); 0 on bad input */
 s32 fn_800AD378(s32 side, s32 mon, Vec* out);           /* the monster's place in the formation, 1 = ok */
-s32 fn_800AD684(s32 side, s32 mon);                     /* put the monster's model on its place in the formation (fn_80095C74) */
+s32 fn_800AD684(s32 side, s32 mon);                     /* put the monster's model on its place in the formation (model_set_pos) */
 
 /* Floating number popups (BattlePopup). */
 void fn_800AD6E4(BattlePopup* popup, Vec* pos); /* draw one popup (number or text) at the screen position of the world position pos */
@@ -78,7 +78,7 @@ void fn_800B0F58(s32 x, s32 y, u8 alpha); /* two-sided summary panel: both forma
 s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color); /* portrait of the monster in a window (x, y, w, h) with the window colour; 0 if there is none */
 s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha);       /* the same with a neutral window of the given alpha */
 s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, u8 alpha);                /* portrait of the side's marshal in a window; 0 if the formation has none */
-void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim); /* filled rectangle (x, y, w, h) with an RGBA colour, the RGB scaled by BattleState.hud_dim when dim != 0; mode = fn_8009FA6C mode */
+void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim); /* filled rectangle (x, y, w, h) with an RGBA colour, the RGB scaled by BattleState.hud_dim when dim != 0; mode = prim_set_blend_mode mode */
 void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale);  /* highlight bar: two gradient quads (dark edges, bright middle row), width w * scale */
 void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);       /* line (x0, y0)-(x1, y1) of the given width (fn_800A00FC) with an RGBA colour */
 void fn_800AF4E0(u8 alpha, u8 fade_alpha); /* action HUD: the acting side's formation window, the selection marker and the sliding selection frame */

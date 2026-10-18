@@ -33,7 +33,7 @@ static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
     f32 h;
     Vec cam;
 
-    fn_8009312C(&cam);
+    cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         n = w->laps_i[i];
         p0 = w->prog_i[i];

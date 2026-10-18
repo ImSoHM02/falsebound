@@ -31,8 +31,8 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
     s32 tick;
     s32 v;
 
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
-    fn_80093340(view);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             h++;
@@ -49,8 +49,8 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        fn_800930D8(cam);
-        fn_800A2894(cam, &h->pos);
+        cam_get_billboard_mtx(cam);
+        math_mtx_translate_apply(cam, &h->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
@@ -58,16 +58,16 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
         q.v[0].uv = uv0;
         q.v[1].uv = uv1;
         q.v[2].uv = uv2;
         q.v[3].uv = uv3;
-        fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 1, 1);
+        prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
         age = h->life_max - h->life;
         if (h->flags & 1) {
-            fn_8009FA6C(&q.hdr, 2);
+            prim_set_blend_mode(&q.hdr, 2);
             q.color = c_add;
             if (age < 8) {
                 v = age * 6;
@@ -82,7 +82,7 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
                 q.color.r = v;
             }
         } else {
-            fn_8009FA6C(&q.hdr, 1);
+            prim_set_blend_mode(&q.hdr, 1);
             q.color = c_plain;
             if (h->flags & 2) {
                 q.color = c_tint1;
@@ -114,7 +114,7 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
             switch ((h->flags >> 4) & 3) {
             case 1:
                 t = q.v[3].pos;
@@ -143,7 +143,7 @@ static s32 fx_halos_step(FxHalo* h, GfxOT* ot, s32 count)
                 q.v[3].pos = u;
                 break;
             }
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;

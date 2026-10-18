@@ -12,9 +12,9 @@ static s32 fx_path_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
     u32 j;
     u32 k;
 
-    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
-    w->tex1 = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
-    w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 1);
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x28);
+    w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x28);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 1);
     if (w->tex0 != NULL && w->tex1 != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {

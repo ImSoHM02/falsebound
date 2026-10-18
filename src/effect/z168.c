@@ -33,8 +33,8 @@
  */
 typedef struct Z168Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
-    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x0004 */ s32 target;  /* first target mask (effect_get_arg_c) */
+    /* 0x0008 */ s32 source;  /* second target mask (effect_get_arg_b) */
     /* 0x000C */ f32 scale;   /* -1 or 1: the side the first target faces */
     /* 0x0010 */ s32 slot[3]; /* model slots of the Harpie Ladies 0x367, 0x368, 0x369 */
     /* 0x001C */ Vec mpos[3]; /* their positions at the start */
@@ -134,8 +134,8 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(Z168Work));
-        w->target = fn_800A8684();
-        w->source = fn_800A86A4();
+        w->target = effect_get_arg_c();
+        w->source = effect_get_arg_b();
         fn_800AD120(w->target, &v);
         if (v.z >= 0.0f) {
             w->scale = -1.0f;
@@ -150,14 +150,14 @@ s32 _unresolved(void* arg, s32 cmd)
         mask = w->target;
         while (fn_800AE47C(&mask, &side, &mon) != 0) {
             slot = fn_800AE52C(side, mon);
-            i = fn_8009A29C(slot) - 0x367;
+            i = model_get_id(slot) - 0x367;
 #ifdef TARGET_PC
             if (i >= 0 && i < 3) {
 #else
             if (i < 3) { /* the original tests only the upper bound */
 #endif
                 w->slot[i] = slot;
-                fn_80095D6C(slot, &w->mpos[i]);
+                model_get_pos(slot, &w->mpos[i]);
                 fn_80095844(slot, 0, 0x3D);
                 fn_80095844(slot, 1, 0x57);
             }
@@ -185,12 +185,12 @@ s32 _unresolved(void* arg, s32 cmd)
             }
             v.y = 0.0f;
             v.z = -50.0f * w->scale;
-            fn_80095C74(w->slot[i], &v);
+            model_set_pos(w->slot[i], &v);
             fn_80096B14(w->slot[i], 3);
         }
         mask = w->target >> 16;
         if (fn_800AE47C(&mask, &side, &mon) != 0) {
-            fn_8009386C(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+            cam_start_model_cam(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
         }
         break;
     case 0x78:
@@ -373,12 +373,12 @@ s32 _unresolved(void* arg, s32 cmd)
         w->fade_life = w->fade_max = 0x20;
         w->fade_delay = 0;
         for (i = 0; i < 3; i++) {
-            fn_80095C74(w->slot[i], &w->mpos[i]);
-            fn_800966B8(w->slot[i], 0);
+            model_set_pos(w->slot[i], &w->mpos[i]);
+            model_play_anim(w->slot[i], 0);
             n = (rand() >> 4) % 32 * 200;
             fn_80096418(w->slot[i], 32.0f + (f32)(n - 3200) / 100.0f);
         }
-        fn_800935A8();
+        cam_stop_model_cam();
         break;
     case 0x1A2:
         return 5;
@@ -584,8 +584,8 @@ s32 _unresolved(void* arg, s32 cmd)
         fq.hdr.tex_layers = 0;
         fq.hdr.vtx_prog = 0x9999Bull;
         fq.hdr.next = NULL;
-        fn_8009FA6C(&fq.hdr, 1);
-        fn_8009FAD4(&fq.hdr, 2);
+        prim_set_blend_mode(&fq.hdr, 1);
+        prim_set_mtx(&fq.hdr, 2);
         fq.hdr.flags |= 0x40000;
         fq.pos[0].x = fq.pos[3].x = -320.0f;
         fq.pos[1].x = fq.pos[2].x = 320.0f;
@@ -595,7 +595,7 @@ s32 _unresolved(void* arg, s32 cmd)
         col = c_fade;
         col.a = FX_DIV(0x80, w->fade_max) * w->fade_life;
         fq.color = col;
-        fn_800A0BE4(&fq.hdr, ot, 0);
+        gfx_submit(&fq.hdr, ot, 0);
     }
     fx_screenglow_step(&w->sglow, ot, 1);
     fx_hrp_split_draw(ot, w->frame - 1);

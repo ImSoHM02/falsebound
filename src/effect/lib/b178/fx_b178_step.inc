@@ -1,6 +1,6 @@
 /*
  * The frame of b178: copies the end points, steps and draws the field, places the sparks and the orbiting streams,
- * draws the field, the sparks and the streams (under fn_800A0848 mode 3), then advances the parts by the stage:
+ * draws the field, the sparks and the streams (under gfx_queue_tex_capture mode 3), then advances the parts by the stage:
  * the spark alpha boost fades, the sparks run until stage 10 (a spark that wraps restarts from the source), the
  * orbiting streams run from stage 0 (each wrap counts a lap), and from stage 10 k110 grows to 0x4000; once the stage
  * is 0xFFFF it shrinks back and the stage becomes 0x10000.
@@ -15,7 +15,7 @@ static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     w->src2 = ctl->p2;
     w->dst = ctl->dst;
     w->src3 = ctl->p2;
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_b178_field_step(ctl, w, &sc);
     fx_b178_sparks_place(ctl, w, &sc);
     fx_b178_orbit_place(ctl, w, &sc);
@@ -23,7 +23,7 @@ static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     fx_b178_sparks_draw(ctl, w, &sc);
     fx_orbit64_draw_n1((FxWaveHost230*)ctl, (struct FxOrbit64DrawWork_fxorbit64drawn1*)w,
                        (struct FxOrbit64Scratch_fxorbit64drawn1*)&sc);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {
         w->sfade -= w->sfrate;
         if (w->sfade < 0) {

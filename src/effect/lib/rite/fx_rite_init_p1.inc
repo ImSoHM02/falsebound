@@ -11,9 +11,9 @@ static s32 fx_rite_init_p1(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     s32 ret;
     s32 i;
 
-    w->tex0 = (GameTexBuf*)fn_8008FC84(4, 0, 0x31);
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    w->tex2 = (GameTexBuf*)fn_8008FC84(4, 0, 2);
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 2);
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {

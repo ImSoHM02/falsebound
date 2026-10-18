@@ -11,7 +11,7 @@
  *
  * Glyph codes: a text is an array of u16 glyph codes. The low 13 bits select
  * a 24x24 cell in the font textures (page = code / 100, column = code % 10,
- * row = code / 10 % 10, 10 x 10 cells per page, fetched with fn_8008FC84(8, 0,
+ * row = code / 10 % 10, 10 x 10 cells per page, fetched with asset_get_image(8, 0,
  * page)); bit 0x2000 marks a half-width glyph (12 px instead of 24 px). The
  * code recorded by fn_80091B80 as TextState.newline_code ends a line.
  *
@@ -36,9 +36,9 @@
 #include <game/gxstate.h>
 
 /*
- * Flat coloured rectangle record of the 2D layer (fn_800A0C3C with the
+ * Flat coloured rectangle record of the 2D layer (gfx_draw_prim with the
  * variant flags 7; a DrawQuad is the textured variant). Built on the stack
- * by fn_80090BC4 and passed to fn_8009FA6C / fn_8009FAD4 / fn_800A0C3C. The
+ * by fn_80090BC4 and passed to prim_set_blend_mode / prim_set_mtx / gfx_draw_prim. The
  * first word is the same bit field as DrawQuad.
  */
 typedef struct DrawRect {
@@ -76,7 +76,7 @@ typedef struct TextState {
     /* 0x3A */ u16 screen_h;      /* screen height rounded up to 32 (480) */
     /* 0x3C */ u16 newline_code;  /* glyph code that ends a line (first glyph of message 0) */
     /* 0x3E */ u16 space_code;    /* first glyph of message 1 */
-    /* 0x40 */ f32 depth;         /* fn_80093064(0), see fn_80091B00 */
+    /* 0x40 */ f32 depth;         /* cam_hud_depth(0), see fn_80091B00 */
     /* 0x44 */ u8 unused44[0x1C];
 } TextState;                      /* size 0x60 */
 
@@ -107,7 +107,7 @@ int fn_800911B8(int max, u16* out, int index);
 /* 0x80091250: measures count glyphs. sx / sy are the glyph size scale (negative: natural size, 24 px high); spacing is subtracted from every advance. Returns 0 if nothing to measure, else 1 and the extent in *w / *h. */
 int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing);
 
-/* 0x800913E0: draws count glyph codes at (x, y) (screen pixels, origin top-left); layer is passed on to fn_8009FA6C. Returns 0 if color, count or codes is empty, else 1. */
+/* 0x800913E0: draws count glyph codes at (x, y) (screen pixels, origin top-left); layer is passed on to prim_set_blend_mode. Returns 0 if color, count or codes is empty, else 1. */
 int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
 
 int fn_80091810(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing); /* fn_800913E0 on layer 0 */
@@ -127,10 +127,10 @@ void fn_80091A84(u32* dst, u32 value, u32 count);
 /* 0x80091ADC: sets the screen size used by the text layer, rounded up to a multiple of 32. */
 void fn_80091ADC(int w, int h);
 
-/* 0x80091B00: stores fn_80093064(arg) as the depth of the text quads. */
+/* 0x80091B00: stores cam_hud_depth(arg) as the depth of the text quads. */
 void fn_80091B00(int arg);
 
-/* 0x80091B2C: registers the message/text asset table (fn_80090AA8(8, 0, 0, lbl_80148EBC)). */
+/* 0x80091B2C: registers the message/text asset table (asset_register(8, 0, 0, lbl_80148EBC)). */
 void fn_80091B2C(void);
 
 u16 fn_80091B60(void); /* TextState.space_code */

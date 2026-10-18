@@ -40,15 +40,15 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex, 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -57,8 +57,8 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 96; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             q.q.v[0].color.r = w->cb[0];
@@ -77,9 +77,9 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
             q.q.v[3].color.g = w->ca[1];
             q.q.v[3].color.b = w->ca[2];
             q.q.v[3].color.a = s->alpha[i];
-            fn_800A2768(&s->seg[i][0], host->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->seg[i][0], host->view, &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
-            fn_800A2768(&s->seg[i][1], host->view, &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->seg[i][1], host->view, &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             fx_strip_quad(out, pc, cur, zr, w->wd, w->wd);
             q.q.v[0].pos = out[0];
@@ -87,7 +87,7 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
             q.q.v[2].pos = out[2];
             q.q.v[3].pos = out[3];
             if (20.0f < zr[0]) {
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * (zr[0] - 1.0f)));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (zr[0] - 1.0f)));
             }
         }
     }

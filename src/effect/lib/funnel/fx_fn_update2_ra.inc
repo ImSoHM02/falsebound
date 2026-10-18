@@ -38,7 +38,7 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
         sp->origin = w->dst;
         sp->origin2 = w->dst;
     }
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_funnel_orbs40_ra(ctl, (struct FxFn40Work_ra*)w, (struct FxFn40Scratch_ra*)sp);
     fx_funnel_orbs_ra(ctl, (struct FxFnWork_ra*)w, (struct FxFnScratch_ra*)sp);
     fx_orbit64_place_ra(ctl, (struct FxOrbit64Work_ra*)w, (struct FxOrbit64Scratch_ra*)sp);
@@ -47,7 +47,7 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
     fx_swarm128f_draw_ra((FxWaveHost230*)ctl, (struct FxSwarm128fWork_ra*)w, (struct FxSwarm128fScratch_ra*)sp);
     fx_orbit64_draw_ra((FxWaveHost230*)ctl, (struct FxOrbit64DrawWork_ra*)w, (struct FxOrbit64Scratch_ra*)sp);
     fx_fnscreen_draw_ra(ctl, (struct FxFnScreenDrawWork_ra*)w, (struct FxFnScreenScratch_ra*)sp);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     for (i = 0; i < 40; i++) {
         w->prog40[i] += 0x480;
         if (w->prog40[i] >= 0x4000) {

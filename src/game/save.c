@@ -22,7 +22,7 @@ void fn_800919F0(GXColor* color, s32 msg, f32 x, f32 y);
 void fn_80091A30(u8 alpha, s32 msg, f32 x, f32 y);
 
 /* Other callees (units not matched yet). */
-u32 fn_8009D960(void);                                                 /* GameSysState.frame_count */
+u32 sys_frame_count_get(void);                                                 /* GameSysState.frame_count */
 void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);     /* sprite */
 void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);   /* message window frame */
 void fn_800A9AB8(int x, int y, int w, int h, u32 color);              /* filled rectangle */
@@ -56,9 +56,9 @@ typedef struct SaveComments {
 static const SaveName save_name = { "Yu_Gi_Oh_FK" };
 static const SaveComments save_comments = { { "Yu-Gi-Oh!", "The Falsebound Kingdom" } };
 
-#define TRIGGER(bits) fn_80092C84(0, PAD_Q_TRIGGER, (bits))
+#define TRIGGER(bits) game_pad_query(0, PAD_Q_TRIGGER, (bits))
 
-int fn_800D380C(void)
+int save_is_busy(void)
 {
     SaveCtx* ctx = fn_8002B7EC();
     return ctx->writing;
@@ -68,7 +68,7 @@ void fn_800D3834(void)
 {
     SaveCtx* ctx = fn_8002B7EC();
     int msg = ctx->shown_message;
-    u32 anim = (fn_8009D960() / 10) % 3;
+    u32 anim = (sys_frame_count_get() / 10) % 3;
     s32 count;
     int arrow = 0;
     u16 buf[0x12C];
@@ -258,19 +258,19 @@ int fn_800D41C4(SaveCtx* ctx)
     data = area + 0x200;
     ctx->message = 0x646;
     if (ctx->step == 0 && ctx->substep == 0) {
-        prev = fn_80092404(1);
+        prev = dvd_loader_pause(1);
         story = fn_800A7218();
         if (story == 0) {
-            req = fn_80092884(0x40000000, "icon/card_y.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_y.bin", banner, -1, fn_800D4860, NULL);
         } else if (story == 1) {
-            req = fn_80092884(0x40000000, "icon/card_s.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_s.bin", banner, -1, fn_800D4860, NULL);
         } else {
-            req = fn_80092884(0x40000000, "icon/card_j.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_j.bin", banner, -1, fn_800D4860, NULL);
         }
         if (req != NULL) {
             ctx->substep = 1;
         }
-        fn_80092404(prev);
+        dvd_loader_pause(prev);
     }
     if (ctx->step == 1) {
         ctx->card_result = CARDGetStatus(ctx->chan, ctx->file.fileNo, &ctx->stat);
@@ -1136,7 +1136,7 @@ int fn_800D5B54(int mode)
             }
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
     } else if (ctx->state == 2) {
         r = fn_800D5218(ctx);
@@ -1153,12 +1153,12 @@ int fn_800D5B54(int mode)
                 break;
             case CARD_RESULT_BROKEN:
                 ctx->state = 0x14;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 break;
             case CARD_RESULT_IOERROR:
             default:
                 ctx->state = 0x17;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 break;
             }
             ctx->step = 0;
@@ -1185,7 +1185,7 @@ int fn_800D5B54(int mode)
             }
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
     } else if (ctx->state == 6) {
         if (ctx->sub == 0) {
@@ -1199,19 +1199,19 @@ int fn_800D5B54(int mode)
                 ctx->state = 0x17;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
             }
             if (TRIGGER(0x100)) {
                 ctx->sub = 1;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_DECIDE);
+                snd_play(SE_DECIDE);
             } else if (TRIGGER(0x200)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         } else {
             ctx->writing = 1;
@@ -1227,7 +1227,7 @@ int fn_800D5B54(int mode)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
             }
         }
     } else if (ctx->state == 8) {
@@ -1239,13 +1239,13 @@ int fn_800D5B54(int mode)
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DONE);
+            snd_play(SE_DONE);
         } else if (r == 2) {
             ctx->state = 0x17;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
     } else if (ctx->state == 5) {
         if (ctx->sub == 0) {
@@ -1260,7 +1260,7 @@ int fn_800D5B54(int mode)
                 ctx->step = 0;
                 ctx->substep = 0;
                 ctx->sub = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
             }
         } else {
             r = fn_800D5330(ctx);
@@ -1269,7 +1269,7 @@ int fn_800D5B54(int mode)
                 ctx->step = 0;
                 ctx->substep = 0;
                 ctx->sub = 0;
-                fn_800CA714(SE_DECIDE);
+                snd_play(SE_DECIDE);
             }
             if (r == 1) {
                 ctx->step = 0;
@@ -1279,7 +1279,7 @@ int fn_800D5B54(int mode)
                 ctx->state = 0x17;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
             }
         }
     } else if (ctx->state == 0x14) {
@@ -1292,21 +1292,21 @@ int fn_800D5B54(int mode)
             msg = 0x63B;
             if (TRIGGER(1) || TRIGGER(0x40000)) {
                 ctx->choice = 1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             } else if (TRIGGER(2) || TRIGGER(0x80000)) {
                 ctx->choice = -1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             }
             if (TRIGGER(0x100)) {
                 if (ctx->choice == 1) {
                     ctx->sub = 2;
-                    fn_800CA714(SE_DECIDE);
+                    snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
                     ctx->state = 0xB;
                     ctx->sub = 0;
                     ctx->step = 0;
                     ctx->substep = 0;
-                    fn_800CA714(SE_CANCEL);
+                    snd_play(SE_CANCEL);
                 }
                 ctx->choice = 0;
             }
@@ -1316,7 +1316,7 @@ int fn_800D5B54(int mode)
                 ctx->step = 0;
                 ctx->substep = 0;
                 ctx->choice = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         } else if (ctx->sub == 2) {
             msg = 0x63D;
@@ -1325,13 +1325,13 @@ int fn_800D5B54(int mode)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_DECIDE);
+                snd_play(SE_DECIDE);
             } else if (TRIGGER(0x200)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         }
         if (r == 1) {
@@ -1345,7 +1345,7 @@ int fn_800D5B54(int mode)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 ctx->choice = 0;
                 break;
             }
@@ -1355,7 +1355,7 @@ int fn_800D5B54(int mode)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 ctx->choice = 0;
             }
         }
@@ -1370,18 +1370,18 @@ int fn_800D5B54(int mode)
         } else {
             if (TRIGGER(1) || TRIGGER(0x40000)) {
                 ctx->choice = 1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             } else if (TRIGGER(2) || TRIGGER(0x80000)) {
                 ctx->choice = -1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             }
             if (TRIGGER(0x100)) {
                 if (ctx->choice == 1) {
                     ctx->state = 8;
-                    fn_800CA714(SE_DECIDE);
+                    snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
                     ctx->state = 0xB;
-                    fn_800CA714(SE_CANCEL);
+                    snd_play(SE_CANCEL);
                 }
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1394,7 +1394,7 @@ int fn_800D5B54(int mode)
                 ctx->step = 0;
                 ctx->substep = 0;
                 ctx->choice = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         }
         if (r == 1) {
@@ -1407,7 +1407,7 @@ int fn_800D5B54(int mode)
             ctx->step = 0;
             ctx->substep = 0;
             ctx->choice = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x17) {
         r = fn_800D5330(ctx);
@@ -1428,14 +1428,14 @@ int fn_800D5B54(int mode)
             ctx->state = 0xB;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DECIDE);
+            snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x19) {
         if (TRIGGER(0x100)) {
             ctx->state = 0xA;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DECIDE);
+            snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x16) {
         msg = mode == 1 ? 0x650 : 0x649;
@@ -1445,10 +1445,10 @@ int fn_800D5B54(int mode)
         } else {
             if (TRIGGER(1) || TRIGGER(0x40000)) {
                 ctx->choice = 1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             } else if (TRIGGER(2) || TRIGGER(0x80000)) {
                 ctx->choice = -1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             }
             if (TRIGGER(0x100)) {
                 if (ctx->choice == 1) {
@@ -1458,14 +1458,14 @@ int fn_800D5B54(int mode)
                     ctx->substep = 0;
                     ctx->choice = 0;
                     ctx->state = 0;
-                    fn_800CA714(SE_DECIDE);
+                    snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
                     ctx->state = 1;
                     ctx->sub = 0;
                     ctx->step = 0;
                     ctx->substep = 0;
                     ctx->choice = 0;
-                    fn_800CA714(SE_CANCEL);
+                    snd_play(SE_CANCEL);
                 }
             }
             if (TRIGGER(0x200)) {
@@ -1474,7 +1474,7 @@ int fn_800D5B54(int mode)
                 ctx->step = 0;
                 ctx->substep = 0;
                 ctx->choice = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         }
     }
@@ -1544,7 +1544,7 @@ int fn_800D68E8(int unused)
             ctx->state = 0x17;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
     } else if (ctx->state == 2) {
         r = fn_800D5218(ctx);
@@ -1557,7 +1557,7 @@ int fn_800D68E8(int unused)
             ctx->state = 0x17;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
     } else if (ctx->state == 3) {
         r = fn_800D4FE4(ctx);
@@ -1565,7 +1565,7 @@ int fn_800D68E8(int unused)
             ctx->state = 0x19;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DONE);
+            snd_play(SE_DONE);
         } else if (r == 2) {
             if (ctx->message == 0x651) {
                 ctx->state = 0x28;
@@ -1574,7 +1574,7 @@ int fn_800D68E8(int unused)
             }
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
         msg = ctx->message;
     } else if (ctx->state == 0x28) {
@@ -1587,21 +1587,21 @@ int fn_800D68E8(int unused)
             msg = 0x651;
             if (TRIGGER(1) || TRIGGER(0x40000)) {
                 ctx->choice = 1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             } else if (TRIGGER(2) || TRIGGER(0x80000)) {
                 ctx->choice = -1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             }
             if (TRIGGER(0x100)) {
                 if (ctx->choice == 1) {
                     ctx->sub = 2;
-                    fn_800CA714(SE_DECIDE);
+                    snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
                     ctx->state = 0xC;
                     ctx->sub = 0;
                     ctx->step = 0;
                     ctx->substep = 0;
-                    fn_800CA714(SE_DECIDE);
+                    snd_play(SE_DECIDE);
                 }
                 ctx->choice = 0;
             }
@@ -1611,7 +1611,7 @@ int fn_800D68E8(int unused)
                 ctx->step = 0;
                 ctx->substep = 0;
                 ctx->choice = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         } else if (ctx->sub == 2) {
             msg = 0x654;
@@ -1620,13 +1620,13 @@ int fn_800D68E8(int unused)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_DECIDE);
+                snd_play(SE_DECIDE);
             } else if (TRIGGER(0x200)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         }
         if (r == 1) {
@@ -1640,7 +1640,7 @@ int fn_800D68E8(int unused)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 ctx->choice = 0;
                 break;
             }
@@ -1650,7 +1650,7 @@ int fn_800D68E8(int unused)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 ctx->choice = 0;
             }
         }
@@ -1662,13 +1662,13 @@ int fn_800D68E8(int unused)
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DONE);
+            snd_play(SE_DONE);
         } else if (r == 2) {
             ctx->state = 0x17;
             ctx->sub = 0;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x17) {
         r = fn_800D5330(ctx);
@@ -1689,14 +1689,14 @@ int fn_800D68E8(int unused)
             ctx->state = 0xB;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DECIDE);
+            snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x19) {
         if (TRIGGER(0x100)) {
             ctx->state = 0xA;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DECIDE);
+            snd_play(SE_DECIDE);
         }
     }
     if (ctx->state == 0xA || ctx->state == 0xB || ctx->state == 0xC) {
@@ -1761,7 +1761,7 @@ int fn_800D6FD8(int unused)
                 break;
             default:
                 ctx->state = 0x17;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 break;
             }
             ctx->step = 0;
@@ -1774,7 +1774,7 @@ int fn_800D6FD8(int unused)
             ctx->state = 0x18;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         } else if (r == 2) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOFILE:
@@ -1787,7 +1787,7 @@ int fn_800D6FD8(int unused)
             case CARD_RESULT_IOERROR:
             default:
                 ctx->state = 0x17;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 break;
             }
             ctx->step = 0;
@@ -1804,15 +1804,15 @@ int fn_800D6FD8(int unused)
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
                 ctx->state = 0x14;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 break;
             case CARD_RESULT_READY:
                 ctx->state = 0x17;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 break;
             default:
                 ctx->state = 0x17;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 break;
             }
             ctx->step = 0;
@@ -1825,12 +1825,12 @@ int fn_800D6FD8(int unused)
             ctx->state = 0x19;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DONE);
+            snd_play(SE_DONE);
         } else if (r == 2) {
             ctx->state = 0x17;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x14) {
         r = fn_800D5330(ctx);
@@ -1842,21 +1842,21 @@ int fn_800D6FD8(int unused)
             msg = 0x63B;
             if (TRIGGER(1) || TRIGGER(0x40000)) {
                 ctx->choice = 1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             } else if (TRIGGER(2) || TRIGGER(0x80000)) {
                 ctx->choice = -1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             }
             if (TRIGGER(0x100)) {
                 if (ctx->choice == 1) {
                     ctx->sub = 2;
-                    fn_800CA714(SE_DECIDE);
+                    snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
                     ctx->state = 0x16;
                     ctx->sub = 0;
                     ctx->step = 0;
                     ctx->substep = 0;
-                    fn_800CA714(SE_CANCEL);
+                    snd_play(SE_CANCEL);
                 }
                 ctx->choice = 0;
             }
@@ -1866,7 +1866,7 @@ int fn_800D6FD8(int unused)
                 ctx->step = 0;
                 ctx->substep = 0;
                 ctx->choice = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         } else if (ctx->sub == 2) {
             msg = 0x63D;
@@ -1875,13 +1875,13 @@ int fn_800D6FD8(int unused)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_DECIDE);
+                snd_play(SE_DECIDE);
             } else if (TRIGGER(0x200)) {
                 ctx->state = 0x16;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         }
         if (r == 1) {
@@ -1895,7 +1895,7 @@ int fn_800D6FD8(int unused)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 ctx->choice = 0;
                 break;
             }
@@ -1905,7 +1905,7 @@ int fn_800D6FD8(int unused)
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
-                fn_800CA714(SE_ERROR);
+                snd_play(SE_ERROR);
                 ctx->choice = 0;
             }
         }
@@ -1928,7 +1928,7 @@ int fn_800D6FD8(int unused)
             ctx->state = 0x16;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DECIDE);
+            snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x18) {
         msg = 0x643;
@@ -1941,14 +1941,14 @@ int fn_800D6FD8(int unused)
             ctx->state = 0x17;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_ERROR);
+            snd_play(SE_ERROR);
         }
         if (TRIGGER(0x100)) {
             ctx->state = 0xA;
-            fn_800CA714(SE_DECIDE);
+            snd_play(SE_DECIDE);
         } else if (TRIGGER(0x200)) {
             ctx->state = 0xB;
-            fn_800CA714(SE_CANCEL);
+            snd_play(SE_CANCEL);
         }
     } else if (ctx->state == 0x16) {
         msg = 0x63A;
@@ -1958,18 +1958,18 @@ int fn_800D6FD8(int unused)
         } else {
             if (TRIGGER(1) || TRIGGER(0x40000)) {
                 ctx->choice = 1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             } else if (TRIGGER(2) || TRIGGER(0x80000)) {
                 ctx->choice = -1;
-                fn_800CA714(SE_CURSOR);
+                snd_play(SE_CURSOR);
             }
             if (TRIGGER(0x100)) {
                 if (ctx->choice == 1) {
                     ctx->state = 0xA;
-                    fn_800CA714(SE_DECIDE);
+                    snd_play(SE_DECIDE);
                 } else if (ctx->choice == -1) {
                     ctx->state = 0xB;
-                    fn_800CA714(SE_CANCEL);
+                    snd_play(SE_CANCEL);
                 }
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1982,7 +1982,7 @@ int fn_800D6FD8(int unused)
                 ctx->step = 0;
                 ctx->substep = 0;
                 ctx->choice = 0;
-                fn_800CA714(SE_CANCEL);
+                snd_play(SE_CANCEL);
             }
         }
     } else if (ctx->state == 0x19) {
@@ -1990,7 +1990,7 @@ int fn_800D6FD8(int unused)
             ctx->state = 0xA;
             ctx->step = 0;
             ctx->substep = 0;
-            fn_800CA714(SE_DECIDE);
+            snd_play(SE_DECIDE);
         }
     }
     if (ctx->state == 0xA || ctx->state == 0xB) {

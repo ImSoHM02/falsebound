@@ -31,7 +31,7 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
     f32 dy;
     f32 dz;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             st++;
@@ -69,9 +69,9 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
         qa.q.hdr.tex_layers = 0;
         qa.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         qa.q.hdr.next = NULL;
-        fn_8009FA6C(&qa.q.hdr, st->blend);
-        fn_8009FAD4(&qa.q.hdr, 1);
-        fn_8009FAD4(&qb.hdr, 1);
+        prim_set_blend_mode(&qa.q.hdr, st->blend);
+        prim_set_mtx(&qa.q.hdr, 1);
+        prim_set_mtx(&qb.hdr, 1);
         qa.q.hdr.flags |= 0x40000;
         qb.hdr.flags |= 0x40000;
         qa.q.v[0].color = st->c0;
@@ -85,7 +85,7 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
             qa.q.v[1].color.a = qa.q.v[0].color.a = st->c0.a;
             qa.q.v[3].color.a = qa.q.v[2].color.a = st->c1.a;
         }
-        fn_8009F7DC(&qa.q.hdr, st->tex, 0, 0, 0, 1, 1);
+        prim_set_tex(&qa.q.hdr, st->tex, 0, 0, 0, 1, 1);
         qa.q.v[0].uv = uv0;
         qa.q.v[1].uv = uv1;
         if (st->flags & 1) {
@@ -95,13 +95,13 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
             qa.q.v[2].uv = uw2;
             qa.q.v[3].uv = uw3;
         }
-        fn_800930D8(m);
-        fn_800A2894(m, &st->pos);
+        cam_get_billboard_mtx(m);
+        math_mtx_translate_apply(m, &st->pos);
         PSMTXConcat(view, m, mm);
         c[0].x = 0.0f;
         c[0].y = 0.0f;
         c[0].z = 0.0f;
-        if (fn_800A2768(&c[0], mm, &qa.q.v[2].pos, &depth) != 0) {
+        if (math_world_to_view(&c[0], mm, &qa.q.v[2].pos, &depth) != 0) {
             qa.q.v[3].pos = qa.q.v[2].pos;
             for (k = 0; k < st->nseg; k++) {
                 e = st->table + idx;
@@ -112,8 +112,8 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
                 c[0].x = st->pos.x + dx * (f32)age;
                 c[0].y = st->pos.y + dy * (f32)age;
                 c[0].z = st->pos.z + dz * (f32)age;
-                fn_800930D8(m);
-                fn_800A2894(m, &c[0]);
+                cam_get_billboard_mtx(m);
+                math_mtx_translate_apply(m, &c[0]);
                 PSMTXConcat(view, m, mm);
                 c[0].x = -st->half;
                 c[0].y = st->half;
@@ -127,13 +127,13 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
                 c[3].x = -st->half;
                 c[3].y = -st->half;
                 c[3].z = 0.0f;
-                if (fn_800A2598(c, mm, &qb.hdr, &depth2) != 0) {
+                if (math_prim_to_view(c, mm, &qb.hdr, &depth2) != 0) {
                     qa.q.v[0].pos = qb.v[0].pos;
                     qa.q.v[1].pos = qb.v[2].pos;
-                    fn_800A0BE4(&qa.q.hdr, ot, (u32)(4.0f * depth));
+                    gfx_submit(&qa.q.hdr, ot, (u32)(4.0f * depth));
                     qa.q.v[0].pos = qb.v[1].pos;
                     qa.q.v[1].pos = qb.v[3].pos;
-                    fn_800A0BE4(&qa.q.hdr, ot, (u32)(4.0f * depth));
+                    gfx_submit(&qa.q.hdr, ot, (u32)(4.0f * depth));
                 }
             }
         }

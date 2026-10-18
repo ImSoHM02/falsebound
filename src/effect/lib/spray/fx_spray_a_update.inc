@@ -75,7 +75,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
         col.a = 0xFF;
         col.b = (w->lcol[2] * w->light_lv) / 16384;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     for (i = 0; i < 48; i++) {
         if (w->stage >= 2 && w->prog48[i] < 0) {

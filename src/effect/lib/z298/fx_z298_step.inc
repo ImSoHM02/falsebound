@@ -29,7 +29,7 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
         fx_z298_ball_draw(ctl, w, sp);
         fx_z298_swirl_draw(ctl, w, sp);
     }
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 2) {
         if (w->stage < 0xFFFF) {
             w->dprog += w->drate;

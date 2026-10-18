@@ -55,8 +55,8 @@ static void fx_orbs_draw_a_r2(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar2* w, Fx
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex, 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -65,15 +65,15 @@ static void fx_orbs_draw_a_r2(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar2* w, Fx
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     p2.flags = 0;
     p2.tag = 0x28;
     p2.count_m1 = 0;
     p2.tex_layers = 0;
     p2.vtx_prog = 0x9B;
     p2.next = NULL;
-    fn_8009FAD4(&p2, 1);
+    prim_set_mtx(&p2, 1);
     for (i = 0; i < 256; i++) {
         t = w->prog[i];
         if (t > 0 && t < 0x4000) {
@@ -86,7 +86,7 @@ static void fx_orbs_draw_a_r2(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar2* w, Fx
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            fn_800A2768(&sc->pos[i], view3d->view, &vpx.pos, &depth);
+            math_world_to_view(&sc->pos[i], view3d->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->scale[i];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -103,7 +103,7 @@ static void fx_orbs_draw_a_r2(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar2* w, Fx
             q.v[2].pos.y = q.v[2].pos.y - sv;
             q.v[3].pos.x = q.v[3].pos.x + sv;
             q.v[3].pos.y = q.v[3].pos.y - su;
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
 }

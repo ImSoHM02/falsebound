@@ -24,15 +24,15 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     fn_800AE5FC(w->side);
     fn_800AE47C(&w->mask, &w->side, &w->mon);
     w->model = fn_800AE52C(w->side, w->mon);
@@ -60,7 +60,7 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
         pts[1] = s->screen[i][1];
         pts[2] = s->screen[i][2];
         pts[3] = s->screen[i][3];
-        fn_800A2768(&s->src, host->view, &dead.pos, &depth);
+        math_world_to_view(&s->src, host->view, &dead.pos, &depth);
         c = dead.pos;
         fx_quad_screen_uvc(&q.q, pts, &c, &cu, &cv, 1.0f);
         keep = q.q.v[2].uv;
@@ -70,7 +70,7 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
         q.q.v[1].pos = s->grown[i][1];
         q.q.v[2].pos = c;
         q.q.v[3].pos = s->grown[i][3];
-        fn_800A0BE4(&q.q.hdr, ot, -1);
+        gfx_submit(&q.q.hdr, ot, -1);
         q.q.v[2].uv = keep;
         q.q.v[0].uv.u = cu;
         q.q.v[0].uv.v = cv;
@@ -78,6 +78,6 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
         q.q.v[1].pos = s->grown[i][1];
         q.q.v[2].pos = s->grown[i][2];
         q.q.v[3].pos = s->grown[i][3];
-        fn_800A0BE4(&q.q.hdr, ot, -1);
+        gfx_submit(&q.q.hdr, ot, -1);
     }
 }

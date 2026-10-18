@@ -23,7 +23,7 @@
  * viewer pushed from the debug menu) does the same with fn_800CAF74 in its HUD
  * pass and loops the movie. fn_800CCD4C(mode) must run first: mode 0 starts the
  * movie's own AI DMA, 1 and 2 chain to the sound driver's DMA callback and mix
- * the movie audio into its output (the callers pass fn_800CABE8() != 0).
+ * the movie audio into its output (the callers pass snd_is_active() != 0).
  */
 #ifndef GAME_THP_H
 #define GAME_THP_H

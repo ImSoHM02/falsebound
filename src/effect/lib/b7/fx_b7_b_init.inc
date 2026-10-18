@@ -10,9 +10,9 @@ static s32 fx_b7_b_init(FxWaveCtl* ctl, s32 cmd, FxB7BWork* w)
     int i;
     int m;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 7);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 7);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
         ret = 0;
     } else {

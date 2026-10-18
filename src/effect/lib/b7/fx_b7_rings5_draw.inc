@@ -35,15 +35,15 @@ static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex[1], 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex[1], 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -52,8 +52,8 @@ static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 5; i++) {
         for (m = 0; m < 5; m++) {
             if (w->prog_b[i][m] > 0 && w->prog_b[i][m] < 0x4000) {
@@ -71,9 +71,9 @@ static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                 if (ctl->flags & 1) {
                     PSMTXCopy(ctl->base, m1);
                     if (ctl->flags & 2) {
-                        fn_800A2A30(m1, &ctl->scale);
+                        math_mtx_scale_apply(m1, &ctl->scale);
                     }
-                    fn_800A2894(m1, &ctl->pos);
+                    math_mtx_translate_apply(m1, &ctl->pos);
                     PSMTXConcat(ctl->view, m1, ctl->full);
                     if (ctl->flags & 4) {
                         MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -84,7 +84,7 @@ static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                     rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
                     rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
                     rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-                    fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+                    math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
                     PSMTXConcat(m3, m4, ctl->full);
                 }
                 ctl->flags = 0;
@@ -145,8 +145,8 @@ static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                         pts[1] = s->ring[i][m][j][k + 1];
                         pts[2] = s->ring[i][m][j + 1][k + 1];
                         pts[3] = s->ring[i][m][j + 1][k];
-                        fn_800A2598(pts, ctl->full, &q.q.hdr, &depth);
-                        fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth) - 1);
+                        math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
+                        gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth) - 1);
                     }
                 }
             }

@@ -32,8 +32,8 @@
  */
 typedef struct B161Work {
     /* 0x0000 */ s32 frame;
-    /* 0x0004 */ s32 target;  /* first target mask (fn_800A8684) */
-    /* 0x0008 */ s32 source;  /* second target mask (fn_800A86A4) */
+    /* 0x0004 */ s32 target;  /* first target mask (effect_get_arg_c) */
+    /* 0x0008 */ s32 source;  /* second target mask (effect_get_arg_b) */
     /* 0x000C */ f32 scale;   /* -1 or 1: the side the first target faces */
     /* 0x0010 */ GameTexBuf* tex[3];
     /* 0x001C */ u8 pad1c[0xC];
@@ -139,8 +139,8 @@ s32 _unresolved(B161Work* w, s32 cmd)
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B161Work));
-        w->target = fn_800A8684();
-        w->source = fn_800A86A4();
+        w->target = effect_get_arg_c();
+        w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
@@ -152,14 +152,14 @@ s32 _unresolved(B161Work* w, s32 cmd)
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
-        w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-        w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 8);
-        w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2F);
+        w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+        w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 8);
+        w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2F);
         fn_800ACEB0(w->target, 0, 0x54);
         fn_800ACEB0(w->target, 1, 0x55);
         fn_800ACEB0(w->target, 2, 0x52);
-        fn_800943E8(-1, &w->shake.eye);
-        fn_80094298(-1, &w->shake.interest);
+        cam_get_eye(-1, &w->shake.eye);
+        cam_get_interest(-1, &w->shake.interest);
         fn_800ACF80(w->target, &tv);
         w->ang0 = tv.y;
         fn_800AD120(w->target, &p1);
@@ -402,8 +402,8 @@ s32 _unresolved(B161Work* w, s32 cmd)
     }
     if (tick != 0) {
         if (w->shake.life == 0) {
-            fn_8009436C(-1, &w->shake.eye);
-            fn_8009421C(-1, &w->shake.interest);
+            cam_set_eye(-1, &w->shake.eye);
+            cam_set_interest(-1, &w->shake.interest);
         } else {
             if (((w->shake.life_max - w->shake.life) & 1) != 0) {
                 if (w->shake.factor != 0.0f) {
@@ -415,10 +415,10 @@ s32 _unresolved(B161Work* w, s32 cmd)
             }
             sv = w->shake.eye;
             sv.y += amp;
-            fn_8009436C(-1, &sv);
+            cam_set_eye(-1, &sv);
             sv = w->shake.interest;
             sv.y += amp;
-            fn_8009421C(-1, &sv);
+            cam_set_interest(-1, &sv);
         }
     }
     fx_discs_step(w->discs, ot, 3);

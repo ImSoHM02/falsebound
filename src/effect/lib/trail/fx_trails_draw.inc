@@ -52,14 +52,14 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
     p0.tex_layers = 0;
     p0.vtx_prog = 0x9B;
     p0.next = NULL;
-    fn_8009FAD4(&p0, 1);
+    prim_set_mtx(&p0, 1);
     q.hdr.flags = 0x886;
     q.hdr.tag = 0x78;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.hdr.next = NULL;
-    fn_8009F914(&q.hdr, w->tex, 0);
+    prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -68,8 +68,8 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     lv0 = &sc->live[0][0];
     al0 = &sc->alpha[0][0];
     ps0 = &sc->pos[0][0];
@@ -115,15 +115,15 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
             q.v[3].color.g = g1;
             q.v[3].color.b = b1;
             q.v[3].color.a = a1;
-            fn_800A2768(psp, host->view, &vp, &zd[0]);
+            math_world_to_view(psp, host->view, &vp, &zd[0]);
             acopy = psp[0];
-            fn_800A2768(&psp[1], host->view, &vp, &zd[1]);
+            math_world_to_view(&psp[1], host->view, &vp, &zd[1]);
             bcopy = psp[1];
             width = w->width;
             prev = c;
             pb = bcopy;
             pa = acopy;
-            fn_800943E8(-1, &eye);
+            cam_get_eye(-1, &eye);
             PSVECSubtract(&pa, &eye, &da);
             PSVECSubtract(&pb, &eye, &db);
             PSVECSubtract(&pa, &pb, &ab);
@@ -156,7 +156,7 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
                 q.v[2].pos = c.v[2];
                 q.v[3].pos = c.v[3];
             }
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * zd[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * zd[0]));
         }
     }
 }

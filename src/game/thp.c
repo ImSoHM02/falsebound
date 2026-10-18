@@ -18,15 +18,15 @@
 
 #define MOVIE() ((MoviePlayer*) (game_arena_base + MOVIE_ARENA_OFFSET))
 
-int fn_8009F518(s32 slot, u8 clear, u8 sync);
-void fn_8009FEF0(s32 mode);
+int tex_slot_capture(s32 slot, u8 clear, u8 sync);
+void gfx_set_z_mode(s32 mode);
 void fn_800A0300(uintptr_t alpha);
 void fn_800A0480(uintptr_t color);
 void fn_800A1A78(void);
-void fn_800A1A9C(void);
+void gfx_set_2d_state(void);
 u8* fn_800A1D40(u8* dst, u8* src, u32 words);
-int fn_800CA634(void);
-void fn_80090918(void* dst, u8 value, u32 size);
+int snd_get_stereo(void);
+void game_memset(void* dst, u8 value, u32 size);
 void fn_80091A84(u32* dst, u32 value, u32 count);
 void fn_80095500(void* dst, void* src, u32 size);
 void fn_800CBE04(DvdRequest* req, int ok);
@@ -80,7 +80,7 @@ int fn_800CCD4C(int mode)
     if (mode < 0 || mode >= 3) {
         return 0;
     }
-    fn_80090918(p, 0, sizeof(MoviePlayer));
+    game_memset(p, 0, sizeof(MoviePlayer));
     if (!THPInit()) {
         return 0;
     }
@@ -174,7 +174,7 @@ void fn_800CC82C(s16* dst, s16* src, u32 n)
     int l;
 
     if (s->stage != 0 && s->has_audio && s->audio_on && !s->paused) {
-        stereo = fn_800CA634();
+        stereo = snd_get_stereo();
         while (n != 0) {
             ab = &s->abuf[s->audio_rd];
             if (ab->remain != 0) {
@@ -280,10 +280,10 @@ int fn_800CC64C(char* path, int loop)
     if (lbl_801D1078[0] == 0) {
         return 0;
     }
-    if (!fn_80091BF4(path)) {
+    if (!dvd_file_exists(path)) {
         return 0;
     }
-    fn_80090918(s, 0, sizeof(MovieState));
+    game_memset(s, 0, sizeof(MovieState));
     strcpy(s->path, path);
     s->buf_base = (u8*) (((uintptr_t) p + sizeof(MoviePlayer) + 31) & ~31);
     s->planes.cur_frame = -1;
@@ -344,13 +344,13 @@ int fn_800CC0B4(void)
     }
     switch (s->stage) {
     case 2:
-        if (fn_80092488(5, 1) != NULL) {
+        if (dvd_request_find(5, 1) != NULL) {
             break;
         }
         s->stage++;
     case 3:
         s->pending = 1;
-        if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0x30, 0, fn_800CC020, s) == NULL) {
+        if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0x30, 0, fn_800CC020, s) == NULL) {
             s->error = 1;
             return 0;
         }
@@ -367,7 +367,7 @@ int fn_800CC0B4(void)
             return 0;
         }
         s->pending = 1;
-        if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0x14, comp_off, fn_800CC020, &s->comp) == NULL) {
+        if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0x14, comp_off, fn_800CC020, &s->comp) == NULL) {
             s->error = 1;
             return 0;
         }
@@ -382,14 +382,14 @@ int fn_800CC0B4(void)
         for (i = 0; i < comp->num_components; i++) {
             switch (comp->frame_comp[i]) {
             case 0:
-                if (fn_80092740(0x50000000, 0, s->path, p->scratch, 8, off, fn_800CC020, video) == NULL) {
+                if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 8, off, fn_800CC020, video) == NULL) {
                     s->error = 1;
                     return 0;
                 }
                 off += 8;
                 break;
             case 1:
-                if (fn_80092740(0x50000000, 0, s->path, p->scratch, 0xC, off, fn_800CC020, audio) == NULL) {
+                if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0xC, off, fn_800CC020, audio) == NULL) {
                     s->error = 1;
                     return 0;
                 }
@@ -404,7 +404,7 @@ int fn_800CC0B4(void)
         s->stage++;
         break;
     case 9:
-        if (fn_80092488(5, 1) != NULL) {
+        if (dvd_request_find(5, 1) != NULL) {
             break;
         }
         s->stage++;
@@ -499,8 +499,8 @@ int fn_800CBF2C(int n)
     }
     if (rb->filled == 0) {
         id = s->read_frame | 0x50000000;
-        if (fn_80092530(id) == NULL) {
-            if (fn_80092740(id, 0, s->path, rb->data, s->next_size, s->next_off, fn_800CBE04, (void*) (uintptr_t) n) == NULL) {
+        if (dvd_request_find_id(id) == NULL) {
+            if (dvd_request_queue(id, 0, s->path, rb->data, s->next_size, s->next_off, fn_800CBE04, (void*) (uintptr_t) n) == NULL) {
                 OSRestoreInterrupts(intr);
                 return 0;
             }
@@ -890,7 +890,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     GXPosition3f32(x, y2, z);
     GXTexCoord2u16(0, 1);
     GXEnd();
-    fn_800A1A9C();
+    gfx_set_2d_state();
     return 1;
 }
 
@@ -904,10 +904,10 @@ int fn_800CAF74(s32 slot)
     }
     fn_800A0480(1);
     fn_800A0300(1);
-    fn_8009FEF0(3);
-    v[0] = fn_8009F518(slot, 1, 1);
+    gfx_set_z_mode(3);
+    v[0] = tex_slot_capture(slot, 1, 1);
     v[1] = -1;
-    fn_8009FEF0(v[1]);
+    gfx_set_z_mode(v[1]);
     fn_800A0300(v[1]);
     fn_800A0480(v[1]);
     return v[0];

@@ -42,16 +42,16 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
-    fn_8009FAD4(&p2.hdr, 1);
+    prim_set_mtx(&p2.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     ang0 = w->step % 2 != 0 ? 0x800 : 0;
     for (i = 0; i < n; i++) {
         for (j = 0; j < 16; j++) {
@@ -68,7 +68,7 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                         ty[k][m] = s->size[i][j][k] * fn_800A99F4(ang + 0x4000);
                     }
                 }
-                fn_800A2768(&s->pts[i][j], view3d->view, &vpx.pos, &depth);
+                math_world_to_view(&s->pts[i][j], view3d->view, &vpx.pos, &depth);
                 for (k = 0; k < 2; k++) {
                     if (k == 0) {
                         wd = 4.0f;
@@ -103,7 +103,7 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                             q.v[2].pos.y = q.v[2].pos.y + ty[0][m + 1];
                             q.v[3].pos.x = q.v[3].pos.x + tx[0][m + 2];
                             q.v[3].pos.y = q.v[3].pos.y + ty[0][m + 2];
-                            fn_800A0BE4(&q.hdr, ot, (u32)(wd * (depth - dk)));
+                            gfx_submit(&q.hdr, ot, (u32)(wd * (depth - dk)));
                         }
                     } else {
                         wd = 4.0f;
@@ -145,7 +145,7 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                             q.v[2].pos.y = q.v[2].pos.y + ty[1][m + 1];
                             q.v[3].pos.x = q.v[3].pos.x + tx[1][m];
                             q.v[3].pos.y = q.v[3].pos.y + ty[1][m];
-                            fn_800A0BE4(&q.hdr, ot, (u32)(wd * (depth - dk)));
+                            gfx_submit(&q.hdr, ot, (u32)(wd * (depth - dk)));
                         }
                     }
                 }

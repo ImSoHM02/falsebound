@@ -31,15 +31,15 @@ static void fx_fnhelix_draw(FxWaveHost230* host, FxFnHelixDrawWork* w, FxFnHelix
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex, 0);
+    prim_set_mtx(&q.q.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -48,13 +48,13 @@ static void fx_fnhelix_draw(FxWaveHost230* host, FxFnHelixDrawWork* w, FxFnHelix
     q.q.v[2].uv.v = 1.0f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
         if (w->n[0] > 0 && w->fade[0] > 0) {
             wa = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
             wb = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
-            fn_800A2768(&s->org[j], host->view, &dead.pos, &zr[0]);
+            math_world_to_view(&s->org[j], host->view, &dead.pos, &zr[0]);
             pv[0] = dead.pos;
             for (k = 0; k < 64; k++) {
                 c0 = w->cw[0][j];
@@ -80,14 +80,14 @@ static void fx_fnhelix_draw(FxWaveHost230* host, FxFnHelixDrawWork* w, FxFnHelix
                 q.q.v[3].color.g = c4;
                 q.q.v[3].color.b = c5;
                 q.q.v[3].color.a = 0;
-                fn_800A2768(&s->pts[j][k], host->view, &dead.pos, &zr[1]);
+                math_world_to_view(&s->pts[j][k], host->view, &dead.pos, &zr[1]);
                 pv[1] = dead.pos;
                 fx_strip_quad(out, pv[0], pv[1], zr, wa, wb);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
                 q.q.v[3].pos = out[3];
-                fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
             }
         }
     }

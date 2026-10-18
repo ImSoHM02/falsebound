@@ -55,22 +55,22 @@ static void fx_ch125_rays_draw_z020(FxWaveCtl* host, FxCh125Work_fxch125raysdraw
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     p3.hdr.flags = 0x86;
     p3.hdr.tag = 0x58;
     p3.hdr.count_m1 = 3;
     p3.hdr.tex_layers = 0;
     p3.hdr.vtx_prog = 0x9B9B9B9Bull;
     p3.hdr.next = NULL;
-    fn_8009FAD4(&p3.hdr, 1);
-    fn_8009F914(&q.q.hdr, w->tex[0], 0);
+    prim_set_mtx(&p3.hdr, 1);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex[0], 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.5f;
     q.q.v[1].uv.u = 1.0f;
@@ -79,9 +79,9 @@ static void fx_ch125_rays_draw_z020(FxWaveCtl* host, FxCh125Work_fxch125raysdraw
     q.q.v[2].uv.v = 0.5f;
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 0.5f;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FA6C(&p3.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_blend_mode(&p3.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     if (w->sphere_prog > 0) {
         wa = s->size_a;
         wb = s->size_b;
@@ -89,7 +89,7 @@ static void fx_ch125_rays_draw_z020(FxWaveCtl* host, FxCh125Work_fxch125raysdraw
             wa *= 1.2f;
             wb *= 1.2f;
         }
-        fn_800A2768(&s->sph_org, host->view, &dead.pos, &zr[0]);
+        math_world_to_view(&s->sph_org, host->view, &dead.pos, &zr[0]);
         vp = dead.pos;
         pc = vp;
         for (k = 0; k < 32; k++) {
@@ -113,7 +113,7 @@ static void fx_ch125_rays_draw_z020(FxWaveCtl* host, FxCh125Work_fxch125raysdraw
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = 0;
-            fn_800A2768(&s->sph_pts[k], host->view, &dead.pos, &zr[1]);
+            math_world_to_view(&s->sph_pts[k], host->view, &dead.pos, &zr[1]);
             cur = dead.pos;
             b = dead.pos;
             a = vp;
@@ -122,7 +122,7 @@ static void fx_ch125_rays_draw_z020(FxWaveCtl* host, FxCh125Work_fxch125raysdraw
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
             q.q.v[3].pos = out[3];
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
         }
     }
 }

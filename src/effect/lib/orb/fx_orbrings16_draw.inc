@@ -1,6 +1,6 @@
 /*
  * Draws the 16 x 16 orbs of the b078 family (fx_orbrings16_place): fx_orbs100_draw for sixteen rings of sixteen,
- * with the blend mode chosen by the work's +0x6C (0: fn_8009FA6C mode 0, else 1). Every orb is a rotated textured
+ * with the blend mode chosen by the work's +0x6C (0: prim_set_blend_mode mode 0, else 1). Every orb is a rotated textured
  * square at its stored size, turned by 0x1850 per orb number (3 numbers per ring) plus 0x850 per orb modulo 3.
  * The original adds an angle base that nothing sets (an uninitialised register, r14): 0 on the PC.
  */
@@ -51,16 +51,16 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     if (w->blend == 0) {
-        fn_8009F914(&q.hdr, w->tex, 0);
+        prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
         q.v[0].uv.u = 0.0f;
         q.v[0].uv.v = 0.0f;
         q.v[1].uv.u = 1.0f;
@@ -69,9 +69,9 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
         q.v[2].uv.v = 1.0f;
         q.v[3].uv.u = 0.0f;
         q.v[3].uv.v = 1.0f;
-        fn_8009FA6C(&q.hdr, 0);
+        prim_set_blend_mode(&q.hdr, 0);
     } else {
-        fn_8009F914(&q.hdr, w->tex, 0);
+        prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
         q.v[0].uv.u = 0.0f;
         q.v[0].uv.v = 0.0f;
         q.v[1].uv.u = 1.0f;
@@ -80,9 +80,9 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
         q.v[2].uv.v = 1.0f;
         q.v[3].uv.u = 0.0f;
         q.v[3].uv.v = 1.0f;
-        fn_8009FA6C(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
     }
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     row = 0;
     for (i = 0; i < 16; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
@@ -102,7 +102,7 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
 #endif
                 a = idx++ * 0x1850 + base;
                 a = (j % 3) * 0x850 + a;
-                fn_800A2768(&s->pos[i][j], view3d->view, &dead.pos, &depth);
+                math_world_to_view(&s->pos[i][j], view3d->view, &dead.pos, &depth);
                 vp2 = dead.pos;
                 sz = s->size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
@@ -119,7 +119,7 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
                 q.v[2].pos.y -= sv;
                 q.v[3].pos.x += sv;
                 q.v[3].pos.y -= su;
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
         row += 3;

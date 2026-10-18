@@ -24,7 +24,7 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
     f32 u0, u1, v0, v1;
     f32 span;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             strip++;
@@ -42,8 +42,8 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             continue;
         }
         idx = strip->seed;
-        fn_800A28F4(mv, &strip->rot);
-        fn_800A2894(mv, &strip->pos);
+        math_mtx_euler(mv, &strip->rot);
+        math_mtx_translate_apply(mv, &strip->pos);
         PSMTXConcat(view, mv, mv);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -51,7 +51,7 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
-        fn_8009F7DC(&q.hdr, strip->tex, 0, 0, 0, 0, 0);
+        prim_set_tex(&q.hdr, strip->tex, 0, 0, 0, 0, 0);
         if (strip->variant != 0) {
         FxAtlas atlas = fx_atlas_tbl;
         GfxUV t[4];
@@ -79,8 +79,8 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             q.v[2].uv = full[2];
             q.v[3].uv = full[3];
         }
-        fn_8009FA6C(&q.hdr, 1);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         if (!(strip->flags & 1)) {
             q.hdr.flags |= 0x40000;
         }
@@ -107,8 +107,8 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             c[3].x = -strip->half + y;
             c[3].y = -x;
             c[3].z = z;
-            if (fn_800A2598(c, mv, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (math_prim_to_view(c, mv, &q.hdr, &depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
             c[0].x = y;
             c[0].y = x;
@@ -122,8 +122,8 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             c[3].x = y;
             c[3].y = -x;
             c[3].z = -strip->half + z;
-            if (fn_800A2598(c, mv, &q.hdr, &depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            if (math_prim_to_view(c, mv, &q.hdr, &depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

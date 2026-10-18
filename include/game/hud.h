@@ -6,7 +6,7 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * The 2D (HUD) drawing layer. Every screen builds its HUD from sprites that
- * are drawn by fn_8002B1D4 and fn_800A0C3C. This is the place to hook for
+ * are drawn by fn_8002B1D4 and gfx_draw_prim. This is the place to hook for
  * widescreen anchoring: all HUD placement goes through these coordinates.
  */
 #ifndef GAME_HUD_H
@@ -21,7 +21,7 @@
  * viewport and scissor 640 x 480, near 0.1, far 16384 and bounds
  * left -320, right 320, top 240, bottom -240, i.e. the 4:3 screen is fixed at
  * build time. The bounds live at CamSlot[1] + 0x30 (top), +0x34 (bottom),
- * +0x38 (left) and +0x3C (right) as f32 after initialisation by fn_80094584.
+ * +0x38 (left) and +0x3C (right) as f32 after initialisation by cam_init_hud_slot.
  */
 #define HUD_WIDTH 640
 #define HUD_HEIGHT 480
@@ -29,18 +29,18 @@
 /*
  * Textured quad of the HUD (the "sprite" the game builds on the stack or keeps
  * inside widgets), read by fn_8002B1D4 which sets up the GX state and then
- * calls the draw primitive fn_800A0C3C. Only the fields read by the draw
+ * calls the draw primitive gfx_draw_prim. Only the fields read by the draw
  * function are listed. Widgets embed it at the start (their first word, bit 0,
  * is tested as "active" everywhere) and add their own state after +0x3C.
  * Confidence: medium (field meaning inferred from the single consumer).
  */
 typedef struct Sprite2D {
-    /* 0x00 */ u32 flags;          /* 0x80000: drawn through fn_800A0C3C; bit 15: second argument of fn_8009F7DC; bit 0 on widgets: active */
+    /* 0x00 */ u32 flags;          /* 0x80000: drawn through gfx_draw_prim; bit 15: second argument of prim_set_tex; bit 0 on widgets: active */
     /* 0x04 */ u32 draw_count;     /* incremented every time the sprite is drawn */
-    /* 0x08 */ void* image;        /* image descriptor from fn_8008FC84(group, index, ...), width/height u16 at +0/+2 of the pointee */
+    /* 0x08 */ void* image;        /* image descriptor from asset_get_image(group, index, ...), width/height u16 at +0/+2 of the pointee */
     /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 blend;           /* blend mode id for fn_8009FA6C */
-    /* 0x0E */ u8 group;          /* image lookup arguments of fn_8008FC84(group, index, sub) */
+    /* 0x0D */ u8 blend;           /* blend mode id for prim_set_blend_mode */
+    /* 0x0E */ u8 group;          /* image lookup arguments of asset_get_image(group, index, sub) */
     /* 0x0F */ u8 index;
     /* 0x10 */ s32 sub;
     /* 0x14 */ f32 u0;             /* texture coordinates */

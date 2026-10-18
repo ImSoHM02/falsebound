@@ -1,7 +1,7 @@
 /*
  * The asynchronous file loader (types and the request/queue API are in
  * game/dvd_file.h). The loader thread only starts reads; the DVD read callback
- * (fn_80091EF8) finishes the request, which runs the request's callback.
+ * (dvd_read_callback) finishes the request, which runs the request's callback.
  */
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>
@@ -10,9 +10,9 @@
 #include <string.h>
 
 /* From game/asset_path.c; move to its header when that unit is matched. */
-void fn_80090918(void* ptr, u8 value, u32 size); /* memset */
+void game_memset(void* ptr, u8 value, u32 size); /* memset */
 
-int fn_80091BF4(const char* path)
+int dvd_file_exists(const char* path)
 {
     char buf[DVD_PATH_MAX];
 
@@ -20,9 +20,9 @@ int fn_80091BF4(const char* path)
         return 0;
     }
     strcpy(buf, path);
-    fn_800926BC(buf);
+    dvd_path_normalize(buf);
     if (strncmp(buf, "DVD:", 4) == 0 || strncmp(buf, "USB:", 4) == 0) {
-        fn_80091CA4((u8*)buf, (u8*)buf + 4, strlen(buf) - 3);
+        dvd_memmove((u8*)buf, (u8*)buf + 4, strlen(buf) - 3);
     }
     if (DVDConvertPathToEntrynum(buf) < 0) {
         return 0;
@@ -30,7 +30,7 @@ int fn_80091BF4(const char* path)
     return 1;
 }
 
-void fn_80091CA4(u8* dst, u8* src, u32 n)
+void dvd_memmove(u8* dst, u8* src, u32 n)
 {
     if (dst < src) {
         while (n--) {
@@ -45,7 +45,7 @@ void fn_80091CA4(u8* dst, u8* src, u32 n)
     }
 }
 
-DvdGroup* fn_80091DAC(s32 key, int by_category)
+DvdGroup* dvd_group_find(s32 key, int by_category)
 {
     BOOL level;
     int i;
@@ -67,24 +67,24 @@ DvdGroup* fn_80091DAC(s32 key, int by_category)
     return NULL;
 }
 
-DvdGroup* fn_80091ED4(s32 id)
+DvdGroup* dvd_group_find_id(s32 id)
 {
-    return fn_80091DAC(id, 0);
+    return dvd_group_find(id, 0);
 }
 
-void fn_80091EF8(s32 result, DVDFileInfo* info)
+void dvd_read_callback(s32 result, DVDFileInfo* info)
 {
     if (game_dvd.busy) {
         if (result >= 0) {
-            fn_80091F50(game_dvd.current, 1);
+            dvd_request_finish(game_dvd.current, 1);
         } else {
-            fn_80091F50(game_dvd.current, 0);
+            dvd_request_finish(game_dvd.current, 0);
         }
     }
-    fn_8009233C();
+    dvd_loader_wake();
 }
 
-void fn_80091F50(DvdRequest* req, int ok)
+void dvd_request_finish(DvdRequest* req, int ok)
 {
     DvdLoader* g = &game_dvd;
     DvdGroup* group;
@@ -107,8 +107,8 @@ void fn_80091F50(DvdRequest* req, int ok)
             game_free(req->dest);
         }
     }
-    if (fn_80092530(req->id) == NULL) {
-        group = fn_80091ED4(req->id);
+    if (dvd_request_find_id(req->id) == NULL) {
+        group = dvd_group_find_id(req->id);
         if (group != NULL) {
             if (group->callback != NULL) {
                 group->callback(group);
@@ -116,11 +116,11 @@ void fn_80091F50(DvdRequest* req, int ok)
             group->id = -1;
         }
     }
-    fn_800925A8(req);
+    dvd_request_free(req);
     g->busy = 0;
 }
 
-DvdRequest* fn_80092058(void)
+DvdRequest* dvd_request_pick(void)
 {
     s32 best_priority = 0x80000000; /* INT_MIN */
     DvdRequest* best = NULL;
@@ -138,7 +138,7 @@ DvdRequest* fn_80092058(void)
 /* Starts req unless a read is in flight. Returns 1 when the loader can sleep, 0 when the request
    failed at once (its callback has run) and the next one should be tried. The order of the locals
    decides which callee-saved registers they get. */
-int fn_8009209C(int busy, DvdRequest* req)
+int dvd_request_start(int busy, DvdRequest* req)
 {
     u32 alloc_size;
     DvdLoader* g = &game_dvd;
@@ -158,13 +158,13 @@ int fn_8009209C(int busy, DvdRequest* req)
         entry = DVDConvertPathToEntrynum(req->path);
         req->entry = entry;
         if (entry < 0) {
-            fn_80091F50(req, 0);
+            dvd_request_finish(req, 0);
             return 0;
         }
     }
     if (!DVDFastOpen(req->entry, &g->file)) {
         req->entry = -1;
-        fn_80091F50(req, 0);
+        dvd_request_finish(req, 0);
         return 0;
     }
     length = g->file.length;
@@ -180,26 +180,26 @@ int fn_8009209C(int busy, DvdRequest* req)
         buf = game_alloc(alloc_size);
         req->dest = buf;
         if (buf == NULL) {
-            fn_80091F50(req, 0);
+            dvd_request_finish(req, 0);
             return 0;
         }
         req->owns_dest = 1;
     }
     if (req->size == 0) {
-        fn_80091F50(req, 1);
+        dvd_request_finish(req, 1);
         return 1;
     }
     if (DVD_ID_CATEGORY(req->id) == DVD_ID_CATEGORY_STREAM) {
         prio = 0;
     }
-    if (!DVDReadAsyncPrio(&g->file, req->dest, alloc_size, req->offset, fn_80091EF8, prio)) {
-        fn_80091F50(req, 0);
+    if (!DVDReadAsyncPrio(&g->file, req->dest, alloc_size, req->offset, dvd_read_callback, prio)) {
+        dvd_request_finish(req, 0);
         return 0;
     }
     return 1;
 }
 
-int fn_80092264(void)
+int dvd_loader_step(void)
 {
     DvdLoader* g = &game_dvd;
     BOOL level;
@@ -211,7 +211,7 @@ int fn_80092264(void)
     level = OSDisableInterrupts();
     busy = g->busy;
     if (!busy) {
-        g->current = fn_80092058();
+        g->current = dvd_request_pick();
         if (g->current == NULL) {
             OSRestoreInterrupts(level);
             return 1;
@@ -219,21 +219,21 @@ int fn_80092264(void)
         g->busy = 1;
     }
     OSRestoreInterrupts(level);
-    return fn_8009209C(busy, g->current);
+    return dvd_request_start(busy, g->current);
 }
 
-void* fn_8009230C(void* arg)
+void* dvd_loader_thread(void* arg)
 {
     DvdLoader* g = &game_dvd;
 
     for (;;) {
-        if (fn_80092264()) {
+        if (dvd_loader_step()) {
             OSSuspendThread(&g->thread);
         }
     }
 }
 
-int fn_8009233C(void)
+int dvd_loader_wake(void)
 {
     DvdLoader* g = &game_dvd;
 
@@ -253,7 +253,7 @@ int fn_8009233C(void)
     return 1;
 }
 
-int fn_800923C0(void)
+int dvd_loader_tick(void)
 {
     DvdLoader* g = &game_dvd;
 
@@ -264,7 +264,7 @@ int fn_800923C0(void)
     return 1;
 }
 
-int fn_80092404(int pause)
+int dvd_loader_pause(int pause)
 {
     DvdLoader* g = &game_dvd;
     BOOL level;
@@ -281,7 +281,7 @@ int fn_80092404(int pause)
     return prev;
 }
 
-DvdRequest* fn_80092488(s32 key, int by_category)
+DvdRequest* dvd_request_find(s32 key, int by_category)
 {
     DvdLoader* g = &game_dvd;
     BOOL level;
@@ -300,24 +300,24 @@ DvdRequest* fn_80092488(s32 key, int by_category)
     return NULL;
 }
 
-DvdRequest* fn_80092530(s32 id)
+DvdRequest* dvd_request_find_id(s32 id)
 {
-    return fn_80092488(id, 0);
+    return dvd_request_find(id, 0);
 }
 
-int fn_80092554(void)
+int dvd_any_pending(void)
 {
     int i;
 
     for (i = 0; i < 6; i++) {
-        if (fn_80092488(i, 1) != NULL) {
+        if (dvd_request_find(i, 1) != NULL) {
             return 1;
         }
     }
     return 0;
 }
 
-int fn_800925A8(DvdRequest* req)
+int dvd_request_free(DvdRequest* req)
 {
     DvdLoader* g = &game_dvd;
     DvdRequest* prev = NULL;
@@ -342,7 +342,7 @@ int fn_800925A8(DvdRequest* req)
     return 0;
 }
 
-DvdRequest* fn_8009262C(void)
+DvdRequest* dvd_request_alloc(void)
 {
     DvdLoader* g = &game_dvd;
     DvdRequest* req;
@@ -362,11 +362,11 @@ DvdRequest* fn_8009262C(void)
     } else {
         g->head = req;
     }
-    fn_80090918(req, 0, sizeof(DvdRequest));
+    game_memset(req, 0, sizeof(DvdRequest));
     return req;
 }
 
-void fn_800926BC(char* path)
+void dvd_path_normalize(char* path)
 {
     int doubled = 0;
 
@@ -387,7 +387,7 @@ void fn_800926BC(char* path)
     }
 }
 
-DvdRequest* fn_80092740(s32 id, s32 priority, const char* path, void* dest, s32 size, s32 offset,
+DvdRequest* dvd_request_queue(s32 id, s32 priority, const char* path, void* dest, s32 size, s32 offset,
                         DvdRequestCallback callback, void* user)
 {
     DvdLoader* g = &game_dvd;
@@ -404,15 +404,15 @@ DvdRequest* fn_80092740(s32 id, s32 priority, const char* path, void* dest, s32 
         return NULL;
     }
     level = OSDisableInterrupts();
-    req = fn_8009262C();
+    req = dvd_request_alloc();
     if (req == NULL) {
         OSRestoreInterrupts(level);
         return NULL;
     }
     strcpy(req->path, path);
-    fn_800926BC(req->path);
+    dvd_path_normalize(req->path);
     if (strncmp(req->path, "DVD:", 4) == 0 || strncmp(req->path, "USB:", 4) == 0) {
-        fn_80091CA4((u8*)req->path, (u8*)req->path + 4, strlen(req->path) - 3);
+        dvd_memmove((u8*)req->path, (u8*)req->path + 4, strlen(req->path) - 3);
     }
     req->id = id;
     req->priority = priority;
@@ -422,43 +422,43 @@ DvdRequest* fn_80092740(s32 id, s32 priority, const char* path, void* dest, s32 
     req->callback = callback;
     req->user = user;
     OSRestoreInterrupts(level);
-    fn_8009233C();
+    dvd_loader_wake();
     return req;
 }
 
-DvdRequest* fn_80092884(s32 id, const char* path, void* dest, s32 size, DvdRequestCallback callback, void* user)
+DvdRequest* dvd_request_queue_simple(s32 id, const char* path, void* dest, s32 size, DvdRequestCallback callback, void* user)
 {
-    return fn_80092740(id, 0, path, dest, size, 0, callback, user);
+    return dvd_request_queue(id, 0, path, dest, size, 0, callback, user);
 }
 
-s32 fn_800928C8(void)
+s32 dvd_drive_status(void)
 {
     return DVDGetDriveStatus();
 }
 
-void fn_800928E8(void)
+void dvd_loader_shutdown(void)
 {
     DvdLoader* g = &game_dvd;
 
     if (g->running) {
-        fn_80092404(1);
+        dvd_loader_pause(1);
         OSCancelThread(&g->thread);
         DVDCancelAll();
         g->running = 0;
     }
 }
 
-int fn_80092944(void)
+int dvd_loader_init(void)
 {
     DvdLoader* g = &game_dvd;
     DvdGroup* group = g->groups;
     int i;
 
-    fn_80090918(g, 0, sizeof(DvdLoader));
+    game_memset(g, 0, sizeof(DvdLoader));
     for (i = 0; i < DVD_GROUP_COUNT; i++, group++) {
         group->id = -1;
     }
-    if (!OSCreateThread(&g->thread, fn_8009230C, NULL, g->stack + sizeof(g->stack), sizeof(g->stack), 8,
+    if (!OSCreateThread(&g->thread, dvd_loader_thread, NULL, g->stack + sizeof(g->stack), sizeof(g->stack), 8,
                         OS_THREAD_ATTR_DETACH)) {
         return 0;
     }

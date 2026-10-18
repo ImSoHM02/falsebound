@@ -53,8 +53,8 @@ s32 _unresolved(void* arg, s32 cmd)
 
     w = (FxSurge16Work*)(ctl + 1);
     if (cmd >= 0) {
-        fn_800943E8(0, &w->cam_eye);
-        fn_80094298(0, &w->cam_at);
+        cam_get_eye(0, &w->cam_eye);
+        cam_get_interest(0, &w->cam_at);
         ret = fx_surge16_init((FxWaveCtl*)ctl, cmd, w);
         if (ret == 0) {
             return fx_collect_targets_2_r2(ctl);
@@ -62,10 +62,10 @@ s32 _unresolved(void* arg, s32 cmd)
         return ret;
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
-    fn_800A8684();
-    fn_800A86A4();
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
+    effect_get_arg_c();
+    effect_get_arg_b();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
     for (i = 0; i < ctl->nb; i++) {
         fn_8009575C(ctl->b[i], 0, &w->path[i]);
@@ -114,11 +114,11 @@ s32 _unresolved(void* arg, s32 cmd)
             w->shake_at.x = w->shake_at.x + zero;
             w->shake_eye.z = w->shake_eye.z + zero;
             w->shake_at.z = w->shake_at.z + zero;
-            fn_8009436C(0, &w->shake_eye);
-            fn_8009421C(0, &w->shake_at);
+            cam_set_eye(0, &w->shake_eye);
+            cam_set_interest(0, &w->shake_at);
         } else {
-            fn_8009436C(0, &w->cam_eye);
-            fn_8009421C(0, &w->cam_at);
+            cam_set_eye(0, &w->cam_eye);
+            cam_set_interest(0, &w->cam_at);
         }
     }
     ctl->frame++;

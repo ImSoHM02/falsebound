@@ -42,10 +42,10 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
         return 0;
     }
     w->ctl.running = 0;
-    fn_80093340(w->ctl.view);
-    fn_800930D8(w->ctl.base);
-    t0 = fn_800A8684();
-    fn_800ACE40(fn_800A86A4(), 0, &w->ctl.p2);
+    cam_copy_view_mtx(w->ctl.view);
+    cam_get_billboard_mtx(w->ctl.base);
+    t0 = effect_get_arg_c();
+    fn_800ACE40(effect_get_arg_b(), 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;

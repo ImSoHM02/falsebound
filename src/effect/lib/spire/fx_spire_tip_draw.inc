@@ -22,42 +22,42 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x807;
     q.hdr.count_m1 = 1;
     q.hdr.tag = 0x48;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     q2.hdr.flags = 0x807;
     q2.hdr.count_m1 = 1;
     q2.hdr.tag = 0x48;
     q2.hdr.tex_layers = 0;
     q2.hdr.vtx_prog = 0x9D9DBull;
     q2.hdr.next = NULL;
-    fn_8009FAD4(&q2.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[3], 0);
+    prim_set_mtx(&q2.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[3], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
     q.v[1].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 0);
-    fn_8009F914(&q2.hdr, w->tex[3], 0);
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_tex_keep_mode(&q2.hdr, w->tex[3], 0);
     q2.v[0].uv.u = 0.0f;
     q2.v[0].uv.v = 0.0f;
     q2.v[1].uv.u = 1.0f;
     q2.v[1].uv.v = 1.0f;
-    fn_8009FA6C(&q2.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
-    fn_8009FB34(&q2.hdr, 0x40000);
+    prim_set_blend_mode(&q2.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_flag_bits(&q2.hdr, 0x40000);
     if (s->tipa != 0) {
         if (w->stage >= 3) {
             q2.color.r = w->col_b2[0];
             q2.color.g = w->col_b2[1];
             q2.color.b = w->col_b2[2];
             q2.color.a = s->tipa;
-            fn_800A2768(&s->tip, host->view, &tmpx.pos, &depth);
+            math_world_to_view(&s->tip, host->view, &tmpx.pos, &depth);
             c = tmpx.pos;
             sx = s->tipw;
             sy = s->tiph;
@@ -67,13 +67,13 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
             q2.v[0].pos.y += sy;
             q2.v[1].pos.x += sx;
             q2.v[1].pos.y -= sy;
-            fn_800A0BE4(&q2.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
         }
         q.color.r = w->col_b1[0];
         q.color.g = w->col_b1[1];
         q.color.b = w->col_b1[2];
         q.color.a = s->tipa;
-        fn_800A2768(&s->tip, host->view, &tmpx.pos, &depth);
+        math_world_to_view(&s->tip, host->view, &tmpx.pos, &depth);
         c = tmpx.pos;
         sx = s->tipw;
         sy = s->tiph;
@@ -83,6 +83,6 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
         q.v[0].pos.y += sy;
         q.v[1].pos.x += sx;
         q.v[1].pos.y -= sy;
-        fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
     }
 }

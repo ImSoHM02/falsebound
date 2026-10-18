@@ -54,16 +54,16 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex, 2, 0, w->blend, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 16; i++) {
         if (w->prog[i] > 0) {
             for (k = 0; k < 10; k++) {
@@ -76,9 +76,9 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     g = w->cg;
                     bl = w->cb;
                 }
-                fn_800A2768(&s->pts[i][k], host->view, &vp.pos, &zr[0]);
+                math_world_to_view(&s->pts[i][k], host->view, &vp.pos, &zr[0]);
                 a = vp.pos;
-                fn_800A2768(&s->pts[i][k + 1], host->view, &vp.pos, &zr[1]);
+                math_world_to_view(&s->pts[i][k + 1], host->view, &vp.pos, &zr[1]);
                 b = vp.pos;
                 if (k == 0) {
                     wd = s->size[i][k] * w->kw;
@@ -109,7 +109,7 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     q.q.v[1].pos = a;
                     q.q.v[2].pos = b;
                     q.q.v[3].pos = cur[3];
-                    fn_800A0BE4(&q.q.hdr, ot, 0);
+                    gfx_submit(&q.q.hdr, ot, 0);
                     q.q.v[0].color.r = r;
                     q.q.v[0].color.g = g;
                     q.q.v[0].color.b = bl;
@@ -130,7 +130,7 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     q.q.v[1].pos = cur[1];
                     q.q.v[2].pos = cur[2];
                     q.q.v[3].pos = b;
-                    fn_800A0BE4(&q.q.hdr, ot, 0);
+                    gfx_submit(&q.q.hdr, ot, 0);
                 } else {
                     wd = s->size[i][k] * w->kw;
                     fx_strip_quad(cur, pb, b, zr, wd, wd);
@@ -160,7 +160,7 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     q.q.v[1].pos = pb;
                     q.q.v[2].pos = b;
                     q.q.v[3].pos = cur[3];
-                    fn_800A0BE4(&q.q.hdr, ot, 0);
+                    gfx_submit(&q.q.hdr, ot, 0);
                     q.q.v[0].color.r = r;
                     q.q.v[0].color.g = g;
                     q.q.v[0].color.b = bl;
@@ -181,7 +181,7 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     q.q.v[1].pos = prev[2];
                     q.q.v[2].pos = cur[2];
                     q.q.v[3].pos = b;
-                    fn_800A0BE4(&q.q.hdr, ot, 0);
+                    gfx_submit(&q.q.hdr, ot, 0);
                 }
                 pb = b;
                 prev[0] = cur[0];

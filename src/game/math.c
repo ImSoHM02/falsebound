@@ -12,14 +12,14 @@ float sinf(float x);
 float cosf(float x);
 float atan2f(float y, float x);
 double __frsqrte(double x);
-MtxPtr fn_8009331C(void);
-void fn_800932B4(Mtx out);
+MtxPtr cam_get_view_mtx_ptr(void);
+void cam_copy_inv_view_mtx(Mtx out);
 
 /*
  * The original unit had an `extern inline float sqrtf` in scope (plain C, so
  * the symbol is not mangled). With -inline off every call stays a bl and the
  * compiler emits the body as a weak function right after the first caller
- * (fn_800A20F4); the linker keeps MSL's strong sqrtf and drops this copy. Its
+ * (math_plane_from_points); the linker keeps MSL's strong sqrtf and drops this copy. Its
  * only trace in the retail binary is the pair of double literals 0.5 and 3.0
  * in this unit's .rodata, which this definition reproduces.
  */
@@ -68,7 +68,7 @@ f32 math_dead_b(u32 u, f32 depth)
     return depth + (f32) u;
 }
 
-s32 fn_800A1FB8(GamePlane* plane, Vec* a, Vec* b, Vec* out)
+s32 math_plane_intersect_line(GamePlane* plane, Vec* a, Vec* b, Vec* out)
 {
     f32 num = -plane->d - (plane->normal.x * a->x + plane->normal.y * a->y + plane->normal.z * a->z);
     f32 dx = b->x - a->x;
@@ -85,7 +85,7 @@ s32 fn_800A1FB8(GamePlane* plane, Vec* a, Vec* b, Vec* out)
     return 1;
 }
 
-f32 fn_800A2080(GamePlane* plane, Vec* p)
+f32 math_plane_distance(GamePlane* plane, Vec* p)
 {
     f32 len = plane->len;
 
@@ -95,7 +95,7 @@ f32 fn_800A2080(GamePlane* plane, Vec* p)
     return (plane->d + (plane->normal.x * p->x + plane->normal.y * p->y + plane->normal.z * p->z)) / len;
 }
 
-void fn_800A20F4(Vec* a, Vec* b, Vec* c, GamePlane* out)
+void math_plane_from_points(Vec* a, Vec* b, Vec* c, GamePlane* out)
 {
     out->normal.x = a->y * (b->z - c->z) + b->y * (c->z - a->z) + c->y * (a->z - b->z);
     out->normal.y = a->z * (b->x - c->x) + b->z * (c->x - a->x) + c->z * (a->x - b->x);
@@ -104,7 +104,7 @@ void fn_800A20F4(Vec* a, Vec* b, Vec* c, GamePlane* out)
     out->len = sqrtf(out->normal.x * out->normal.x + out->normal.y * out->normal.y + out->normal.z * out->normal.z);
 }
 
-s32 fn_800A222C(Vec2* p0, Vec2* p1, Vec2* q0, Vec2* q1, Vec2* out)
+s32 math_segment_intersect_2d(Vec2* p0, Vec2* p1, Vec2* q0, Vec2* q1, Vec2* out)
 {
     f32 dpx = p1->x - p0->x;
     f32 dpy = p1->y - p0->y;
@@ -129,7 +129,7 @@ s32 fn_800A222C(Vec2* p0, Vec2* p1, Vec2* q0, Vec2* q1, Vec2* out)
     return 1;
 }
 
-s32 fn_800A2310(s32 count, Vec* points, Vec* out)
+s32 math_centroid(s32 count, Vec* points, Vec* out)
 {
     s32 n;
 
@@ -151,18 +151,18 @@ s32 fn_800A2310(s32 count, Vec* points, Vec* out)
     return 1;
 }
 
-f32 fn_800A24CC(MtxPtr view, Vec* v)
+f32 math_view_depth(MtxPtr view, Vec* v)
 {
     Vec p;
 
     if (view == NULL) {
-        view = fn_8009331C();
+        view = cam_get_view_mtx_ptr();
     }
     PSMTXMultVec(view, v, &p);
     return -p.z;
 }
 
-s32 fn_800A2514(Vec* out, f32 x, f32 y, f32 z)
+s32 math_cam_to_world(Vec* out, f32 x, f32 y, f32 z)
 {
     Mtx m;
 
@@ -172,17 +172,17 @@ s32 fn_800A2514(Vec* out, f32 x, f32 y, f32 z)
     out->x = x;
     out->y = y;
     out->z = z;
-    fn_800932B4(m);
+    cam_copy_inv_view_mtx(m);
     PSMTXMultVec(m, out, out);
     return 1;
 }
 
-s32 fn_800A2570(Vec* out, f32 x, f32 y)
+s32 math_image_plane_to_world(Vec* out, f32 x, f32 y)
 {
-    return fn_800A2514(out, x, y, -633.0f);
+    return math_cam_to_world(out, x, y, -633.0f);
 }
 
-s32 fn_800A2598(register Vec* src, register MtxPtr view, GfxPrim* prim, f32* depth)
+s32 math_prim_to_view(register Vec* src, register MtxPtr view, GfxPrim* prim, f32* depth)
 {
     register f32* out = (f32*) GFX_PRIM_DATA(prim);
     u64 prog = prim->vtx_prog;
@@ -192,7 +192,7 @@ s32 fn_800A2598(register Vec* src, register MtxPtr view, GfxPrim* prim, f32* dep
 
     sum = 0.0f;
     if (view == NULL) {
-        view = fn_8009331C();
+        view = cam_get_view_mtx_ptr();
     }
     asm {
         psq_l f4, 0(view), 0, 0
@@ -244,12 +244,12 @@ s32 fn_800A2598(register Vec* src, register MtxPtr view, GfxPrim* prim, f32* dep
     return 1;
 }
 
-s32 fn_800A2768(Vec* pos, MtxPtr view, Vec* view_pos, f32* depth)
+s32 math_world_to_view(Vec* pos, MtxPtr view, Vec* view_pos, f32* depth)
 {
     f32 d;
 
     if (view == NULL) {
-        view = fn_8009331C();
+        view = cam_get_view_mtx_ptr();
     }
     PSMTXMultVec(view, pos, view_pos);
     d = -view_pos->z;
@@ -262,36 +262,36 @@ s32 fn_800A2768(Vec* pos, MtxPtr view, Vec* view_pos, f32* depth)
     return 1;
 }
 
-void fn_800A27F8(Mtx out, Vec* scale, Vec* rot, Vec* trans)
+void math_build_srt(Mtx out, Vec* scale, Vec* rot, Vec* trans)
 {
     Mtx m;
 
     if (scale != NULL) {
-        fn_800A2A64(out, scale);
+        math_mtx_scale(out, scale);
     } else {
         PSMTXIdentity(out);
     }
     if (rot != NULL) {
-        fn_800A28F4(m, rot);
+        math_mtx_euler(m, rot);
         PSMTXConcat(m, out, out);
     }
     if (trans != NULL) {
-        fn_800A28C8(m, trans);
+        math_mtx_translate(m, trans);
         PSMTXConcat(m, out, out);
     }
 }
 
-void fn_800A2894(Mtx m, Vec* t)
+void math_mtx_translate_apply(Mtx m, Vec* t)
 {
     PSMTXTransApply(m, m, t->x, t->y, t->z);
 }
 
-void fn_800A28C8(Mtx m, Vec* t)
+void math_mtx_translate(Mtx m, Vec* t)
 {
     PSMTXTrans(m, t->x, t->y, t->z);
 }
 
-void fn_800A28F4(Mtx m, Vec* rot)
+void math_mtx_euler(Mtx m, Vec* rot)
 {
     f32 sx = sinf(rot->x);
     f32 cx = cosf(rot->x);
@@ -314,34 +314,34 @@ void fn_800A28F4(Mtx m, Vec* rot)
     m[2][3] = 0.0f;
 }
 
-void fn_800A2A30(Mtx m, Vec* s)
+void math_mtx_scale_apply(Mtx m, Vec* s)
 {
     PSMTXScaleApply(m, m, s->x, s->y, s->z);
 }
 
-void fn_800A2A64(Mtx m, Vec* s)
+void math_mtx_scale(Mtx m, Vec* s)
 {
     PSMTXScale(m, s->x, s->y, s->z);
 }
 
-void fn_800A2A90(Vec* dir, Mtx out)
+void math_mtx_look_dir(Vec* dir, Mtx out)
 {
     Vec angles;
 
-    fn_800A2ACC(dir, &angles);
-    fn_800A28F4(out, &angles);
+    math_dir_to_euler(dir, &angles);
+    math_mtx_euler(out, &angles);
 }
 
-void fn_800A2ACC(Vec* dir, Vec* out)
+void math_dir_to_euler(Vec* dir, Vec* out)
 {
     f32 hyp = sqrtf(dir->x * dir->x + dir->z * dir->z);
 
-    out->x = -fn_800A2B58(dir->y, hyp);
-    out->y = 1.5707964f - fn_800A2B58(dir->z, dir->x);
+    out->x = -math_atan2(dir->y, hyp);
+    out->y = 1.5707964f - math_atan2(dir->z, dir->x);
     out->z = 0.0f;
 }
 
-f32 fn_800A2B58(f32 y, f32 x)
+f32 math_atan2(f32 y, f32 x)
 {
     if (x == 0.0f) {
         if (y >= 0.0f) {

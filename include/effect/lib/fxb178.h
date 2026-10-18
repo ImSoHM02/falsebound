@@ -35,7 +35,7 @@ typedef struct B178Work {
     /* 0x0074 */ s32 k74;
     /* 0x0078 */ s32 k78;
     /* 0x007C */ u8 pad7C[0xC];
-    /* 0x0088 */ s32 target;              /* the second target (fn_800A86A4), written every frame */
+    /* 0x0088 */ s32 target;              /* the second target (effect_get_arg_b), written every frame */
     /* 0x008C */ u8 pad8C[0xC];
     /* 0x0098 */ s32 k98;                 /* added to k104 every frame from stage 10 */
     /* 0x009C */ u8 pad9C[0xC];

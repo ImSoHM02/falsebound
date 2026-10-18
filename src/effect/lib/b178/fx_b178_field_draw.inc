@@ -26,15 +26,15 @@ static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     p2.hdr.tex_layers = 0;
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
-    fn_8009FAD4(&p2.hdr, 1);
+    prim_set_mtx(&p2.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    fn_8009FAD4(&q.hdr, 1);
-    fn_8009F914(&q.hdr, w->tex[5], 0);
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[5], 0);
     q.v[0].uv.u = 0.0f;
     q.v[0].uv.v = 0.0f;
     q.v[1].uv.u = 1.0f;
@@ -43,7 +43,7 @@ static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    fn_8009FA6C(&q.hdr, 0);
+    prim_set_blend_mode(&q.hdr, 0);
     q.color.r = w->fcol[0];
     q.color.g = w->fcol[1];
     q.color.b = w->fcol[2];
@@ -53,7 +53,7 @@ static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
         for (j = 0; j < 30; j++) {
             PSVECAdd(&ctl->dst, &w->field[i][j], &pt);
             a = ai + ((i + j) * 0x4580 + (j % 7) * 0x2569);
-            fn_800A2768(&pt, ctl->view, &p2.pos, &depth);
+            math_world_to_view(&pt, ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = w->fsize[i][j];
             su = sz * fn_800A99F4(a - 0x2000);
@@ -70,7 +70,7 @@ static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
             q.v[2].pos.y = q.v[2].pos.y - sv;
             q.v[3].pos.x = q.v[3].pos.x + sv;
             q.v[3].pos.y = q.v[3].pos.y - su;
-            fn_800A0BE4(&q.hdr, ot, -1);
+            gfx_submit(&q.hdr, ot, -1);
         }
     }
 }

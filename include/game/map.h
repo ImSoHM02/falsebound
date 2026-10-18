@@ -141,7 +141,7 @@ typedef struct MapNodes {
 typedef struct MapFogKey {
     /* 0x00 */ u8 unk0[9];
     /* 0x09 */ u8 time[3];
-    /* 0x0C */ s32 type;           /* fog type (fn_800A4F18) */
+    /* 0x0C */ s32 type;           /* fog type (fog_set_simple) */
     /* 0x10 */ f32 start;
     /* 0x14 */ f32 end;
     /* 0x18 */ u8 unk18[4];
@@ -157,7 +157,7 @@ typedef struct MapFogState {
     /* 0x10 */ f32 start;
     /* 0x14 */ f32 end;
     /* 0x18 */ f32 end_step;       /* change of `end` per update while a blend runs */
-    /* 0x1C */ u8 rgb[3];          /* the colour as handed to fn_800A4F18 (GXColor) */
+    /* 0x1C */ u8 rgb[3];          /* the colour as handed to fog_set_simple (GXColor) */
     /* 0x1F */ u8 unk1F;
     /* 0x20 */ f32 rgbf[3];        /* the same colour as floats, stepped by rgb_step */
     /* 0x2C */ f32 rgb_step[3];
@@ -286,7 +286,7 @@ GAME_STATIC_ASSERT(assert_MapUnit_dust_alpha, GAME_OFFSETOF(MapUnit, dust_alpha)
 /*
  * Map camera, 0x84 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
  * fn_8001C74C and fn_8001C97C and pushed to the HSD camera with
- * fn_8009421C (interest) and fn_8009436C (eye).
+ * cam_set_interest (interest) and cam_set_eye (eye).
  */
 typedef struct MapCamera {
     /* 0x00 */ u32 flags;          /* bit 10 and 11: cycle to previous/next unit */
@@ -294,8 +294,8 @@ typedef struct MapCamera {
     /* 0x08 */ u8 unk8[0x48];
     /* 0x50 */ f32 focus[3];       /* point the camera looks at (x, y, z) */
     /* 0x5C */ f32 eye[3];         /* camera position */
-    /* 0x68 */ f32 offset[3];      /* the focus put on the ground (fn_8001B768): the interest point handed to fn_8009421C */
-    /* 0x74 */ f32 pitch;          /* Euler angles handed to fn_800A28F4, with yaw */
+    /* 0x68 */ f32 offset[3];      /* the focus put on the ground (fn_8001B768): the interest point handed to cam_set_interest */
+    /* 0x74 */ f32 pitch;          /* Euler angles handed to math_mtx_euler, with yaw */
     /* 0x78 */ f32 yaw;
     /* 0x7C */ f32 distance;       /* length of the vector from the focus to the eye (rotated by pitch and yaw) */
     /* 0x80 */ u8 cycle_index;     /* unit highlighted while cycling units, 0..0x18 */
@@ -309,7 +309,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x84);
  */
 typedef struct MapPadSnap {
     /* 0x00 */ u8 unk0[8];
-    /* 0x08 */ s8 stick_x;         /* fn_80092B08(0, axis 0..3) and fn_80092A08(0, 2/3) */
+    /* 0x08 */ s8 stick_x;         /* game_pad_get_stick(0, axis 0..3) and game_pad_get_analog(0, 2/3) */
     /* 0x09 */ s8 stick_y;
     /* 0x0A */ s8 cstick_x;
     /* 0x0B */ s8 cstick_y;
@@ -705,7 +705,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MissionScript, sizeof(MissionScript) == 0x4130)
 
 /*
  * Script execution context, at 0x80195F7C while the map scene runs (it
- * overlays the lower part of the hub scene state, fn_8002F1CC returns it).
+ * overlays the lower part of the hub scene state, hub_get_script returns it).
  * fn_8002B758 fetches the opcode of the command at `pc`.
  */
 typedef struct MapScriptCtx {

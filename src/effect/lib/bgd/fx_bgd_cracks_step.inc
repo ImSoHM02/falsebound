@@ -32,8 +32,8 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     s32 age;
     f32 s;
 
-    fn_80093340(view);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0xB);
+    cam_copy_view_mtx(view);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0xB);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;
@@ -70,16 +70,16 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
         pb2->hdr.tex_layers = 0;
         qp[1].hdr.vtx_prog = 0x9999Bull;
         qp[1].hdr.next = NULL;
-        fn_8009FAD4(&q.q.hdr, 1);
-        fn_8009FAD4(&qp[0].hdr, 1);
-        fn_8009FAD4(&pb2->hdr, 1);
+        prim_set_mtx(&q.q.hdr, 1);
+        prim_set_mtx(&qp[0].hdr, 1);
+        prim_set_mtx(&pb2->hdr, 1);
         if ((e->flags | 1) != 0) {
             q.q.hdr.flags |= 0x40000;
             qp[0].hdr.flags |= 0x40000;
             pb2->hdr.flags |= 0x40000;
         }
-        fn_8009FA6C(&q.q.hdr, 1);
-        fn_8009F7DC(&q.q.hdr, tex, 0, 0, 0, 1, 1);
+        prim_set_blend_mode(&q.q.hdr, 1);
+        prim_set_tex(&q.q.hdr, tex, 0, 0, 0, 1, 1);
         q.q.v[0].uv = uv0;
         q.q.v[1].uv = uv1;
         q.q.v[2].uv = uv2;
@@ -105,19 +105,19 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
             pt.x = e->xs[k];
             pt.z = e->zs[k];
             pt.y = 0.1f;
-            fn_800930D8(m);
-            fn_800A2894(m, &pt);
+            cam_get_billboard_mtx(m);
+            math_mtx_translate_apply(m, &pt);
             PSMTXConcat(view, m, mm);
-            fn_800A2598(c, mm, &qp[0].hdr, depth);
+            math_prim_to_view(c, mm, &qp[0].hdr, depth);
             pt.x = e->xs[k + 1];
             pt.z = e->zs[k + 1];
             pa.x = qp[0].pos[1].x;
             pa.y = qp[0].pos[0].y;
             pa.z = qp[0].pos[0].z;
-            fn_800930D8(m);
-            fn_800A2894(m, &pt);
+            cam_get_billboard_mtx(m);
+            math_mtx_translate_apply(m, &pt);
             PSMTXConcat(view, m, mm);
-            fn_800A2598(c, mm, &pb2->hdr, depth);
+            math_prim_to_view(c, mm, &pb2->hdr, depth);
             pb.x = qp[1].pos[1].x;
             pb.y = qp[1].pos[0].y;
             pb.z = qp[1].pos[0].z;
@@ -164,9 +164,9 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
                     q.q.v[3].pos = q.q.v[2].pos;
                 }
                 if (e->flags & 0x80) {
-                    fn_800A0BE4(&q.q.hdr, ot, 1);
+                    gfx_submit(&q.q.hdr, ot, 1);
                 } else {
-                    fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+                    gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
         }

@@ -23,7 +23,7 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
     s32 tick;
     f32 sz;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             d++;
@@ -53,8 +53,8 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
             }
         }
         d->size = d->size + d->dsize;
-        fn_800930D8(cam);
-        fn_800A2894(cam, &d->pos);
+        cam_get_billboard_mtx(cam);
+        math_mtx_translate_apply(cam, &d->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
@@ -63,7 +63,7 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
         if (d->variant != 0) {
-            fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, d->tex, 0, 0, 0, 1, 1);
             fx_cell_uv1c(&q, d->variant);
         } else if (d->flags & 2) {
             static const GfxUV a0 = { 0.0f, 0.0f };
@@ -71,7 +71,7 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
             static const GfxUV a2 = { 2.0f, 2.0f };
             static const GfxUV a3 = { 0.0f, 2.0f };
 
-            fn_8009F7DC(&q.hdr, d->tex, 0, 2, 2, 1, 1);
+            prim_set_tex(&q.hdr, d->tex, 0, 2, 2, 1, 1);
             q.v[0].uv = a0;
             q.v[1].uv = a1;
             q.v[2].uv = a2;
@@ -82,14 +82,14 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
             static const GfxUV b2 = { 1.0f, 1.0f };
             static const GfxUV b3 = { 0.0f, 1.0f };
 
-            fn_8009F7DC(&q.hdr, d->tex, 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, d->tex, 0, 0, 0, 1, 1);
             q.v[0].uv = b0;
             q.v[1].uv = b1;
             q.v[2].uv = b2;
             q.v[3].uv = b3;
         }
-        fn_8009FA6C(&q.hdr, d->blend);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, d->blend);
+        prim_set_mtx(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
         q.color = d->color;
         if (!(d->flags & 0x40) && d->life < 16) {
@@ -104,7 +104,7 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
         c[0].y = c[1].y = sz;
         c[2].y = c[3].y = -sz;
         c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
-        if (fn_800A2598(c, mv, &q.hdr, depth) == 0) {
+        if (math_prim_to_view(c, mv, &q.hdr, depth) == 0) {
             continue;
         }
         switch ((d->flags >> 4) & 3) {
@@ -135,7 +135,7 @@ static s32 fx_debris_step(FxDebris* d, GfxOT* ot, s32 count)
             q.v[3].pos = u;
             break;
         }
-        fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
     }
     return 1;
 }

@@ -48,8 +48,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fn_800943E8(0, &d->cam[0]);
-        fn_80094298(0, &d->cam[1]);
+        cam_get_eye(0, &d->cam[0]);
+        cam_get_interest(0, &d->cam[1]);
         fx_duet_init(&w->ctl, cmd, d);
         w->ctl.done = 0;
         w->ctl.running = 0;
@@ -61,8 +61,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = fn_800A8684();
-        t1 = fn_800A86A4();
+        t0 = effect_get_arg_c();
+        t1 = effect_get_arg_b();
         fn_800ACEB0(t0, 0, 0x1B);
         fn_800ACEB0(t0, 1, 0x1A);
         fn_800ACEB0(t0, 2, 0x16);
@@ -70,10 +70,10 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
         fn_800ACEB0(t1, 0, 1);
     }
     w->ctl.running = 0;
-    fn_80093340(w->ctl.view);
-    fn_800930D8(w->ctl.base);
-    t0 = fn_800A8684();
-    t1 = fn_800A86A4();
+    cam_copy_view_mtx(w->ctl.view);
+    cam_get_billboard_mtx(w->ctl.base);
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
     fn_800ACE40(t0, 0, &w->ctl.src);
     fn_800ACE40(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
@@ -132,11 +132,11 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
             d->cam[3].x = d->cam[3].x + zero;
             d->cam[2].z = d->cam[2].z + zero;
             d->cam[3].z = d->cam[3].z + zero;
-            fn_8009436C(0, &d->cam[2]);
-            fn_8009421C(0, &d->cam[3]);
+            cam_set_eye(0, &d->cam[2]);
+            cam_set_interest(0, &d->cam[3]);
         } else {
-            fn_8009436C(0, &d->cam[0]);
-            fn_8009421C(0, &d->cam[1]);
+            cam_set_eye(0, &d->cam[0]);
+            cam_set_interest(0, &d->cam[1]);
         }
     }
     w->ctl.frame++;

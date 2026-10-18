@@ -10,7 +10,7 @@ static s32 FXTI_NAME(void* unused0, s32 unused1, FxTrailWork* w)
     u32 u;
     s32 ret;
 
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x26);
     ret = w->tex ? 0 : 5;
     w->tick = 0;
     w->flag18 = 1;

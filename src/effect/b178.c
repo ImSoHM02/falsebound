@@ -46,7 +46,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     int j;
 
     if (cmd >= 0) {
-        fn_8009E1C4(4);
+        dbg_overlay_set(4);
         ctl->done = 0;
         ctl->frame = 0;
         ctl->t = 0;
@@ -56,17 +56,17 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        ha = fn_800A8684();
-        hb = fn_800A86A4();
+        ha = effect_get_arg_c();
+        hb = effect_get_arg_b();
         fn_80095844(ha, 0, 1);
         fn_80095844(hb, 0, 1);
         return fx_b178_init(ctl, cmd, w);
     }
     ctl->running = 0;
-    fn_80093340(ctl->view);
-    fn_800930D8(ctl->base);
-    ha = fn_800A8684();
-    hb = fn_800A86A4();
+    cam_copy_view_mtx(ctl->view);
+    cam_get_billboard_mtx(ctl->base);
+    ha = effect_get_arg_c();
+    hb = effect_get_arg_b();
     fn_8009575C(ha, 0, &ctl->src);
     fn_8009575C(hb, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);

@@ -30,18 +30,18 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     q2.hdr.flags = 0x82;
     q2.hdr.count_m1 = 3;
     q2.hdr.tag = 0x58;
     q2.hdr.tex_layers = 0;
     q2.hdr.vtx_prog = 0x9B9B9B9Bull;
     q2.hdr.next = NULL;
-    fn_8009FAD4(&q2.hdr, 1);
+    prim_set_mtx(&q2.hdr, 1);
     fx_quad_texture(&q.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fn_8009FA6C(&q2.hdr, 1);
-    fn_8009FB34(&q2.hdr, 0x40000);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q2.hdr, 1);
+    prim_set_flag_bits(&q2.hdr, 0x40000);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     ang0 = (w->tick % 2 != 0) ? 0x400 : 0;
     for (m = 0; m < 32; m++) {
         if (w->prog[m] > 0 && w->prog[m] < 0x8000) {
@@ -87,7 +87,7 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
                 pts[1] = rb[0][j + 1];
                 pts[2] = rb[1][j + 1];
                 pts[3] = rb[1][j];
-                fn_800A2598(pts, ctl->full, &q.q.hdr, depth);
+                math_prim_to_view(pts, ctl->full, &q.q.hdr, depth);
                 p[0] = q.q.v[0].pos;
                 p[1] = q.q.v[1].pos;
                 p[2] = q.q.v[2].pos;
@@ -97,8 +97,8 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
                 pts[1] = ra[0][j + 1];
                 pts[2] = ra[1][j + 1];
                 pts[3] = ra[1][j];
-                fn_800A2598(pts, ctl->full, &q.q.hdr, depth);
-                fn_800A0BE4(&q.q.hdr, ot, 0);
+                math_prim_to_view(pts, ctl->full, &q.q.hdr, depth);
+                gfx_submit(&q.q.hdr, ot, 0);
             }
             q2.v[0].color.r = w->col[8];
             q2.v[0].color.g = w->col[9];
@@ -121,8 +121,8 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
                 pts[1] = ra[1][(i + 1) % 32];
                 pts[2] = ra[1][(i + 2) % 32];
                 pts[3] = ra[1][(i + 3) % 32];
-                fn_800A2598(pts, ctl->full, &q2.hdr, depth);
-                fn_800A0BE4(&q2.hdr, ot, (u32)(4.0f * depth[0]));
+                math_prim_to_view(pts, ctl->full, &q2.hdr, depth);
+                gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

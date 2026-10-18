@@ -30,7 +30,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
     f32 ang;
     f32 rate;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             disc++;
@@ -59,8 +59,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             n = disc->nseg;
         }
         rate = 90.0f / n;
-        fn_800930D8(cam);
-        fn_800A2894(cam, &wpos);
+        cam_get_billboard_mtx(cam);
+        math_mtx_translate_apply(cam, &wpos);
         PSMTXConcat(view, cam, mm);
         qa.hdr.flags = 0x83;
         qa.hdr.tag = 0x48;
@@ -68,8 +68,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         qa.hdr.tex_layers = 0;
         qa.hdr.vtx_prog = 0x9B9B9B;
         qa.hdr.next = NULL;
-        fn_8009FA6C(&qa.hdr, 1);
-        fn_8009FAD4(&qa.hdr, 1);
+        prim_set_blend_mode(&qa.hdr, 1);
+        prim_set_mtx(&qa.hdr, 1);
         qa.hdr.flags |= 0x40000;
         qa.v[0].color = disc->c2;
         if (disc->flags & 4) {
@@ -102,8 +102,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         qb.hdr.tex_layers = 0;
         qb.hdr.vtx_prog = 0x9B9B9B9Bull;
         qb.hdr.next = NULL;
-        fn_8009FA6C(&qb.hdr, 1);
-        fn_8009FAD4(&qb.hdr, 1);
+        prim_set_blend_mode(&qb.hdr, 1);
+        prim_set_mtx(&qb.hdr, 1);
         qb.hdr.flags |= 0x40000;
         {
             GXColor black = { 0, 0, 0, 0 };
@@ -161,22 +161,22 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             c[2].y = p1y;
             c[3].x = q1x;
             c[3].y = q1y;
-            if (fn_800A2598(c, mm, &qb.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mm, &qb.hdr, depth) != 0) {
                 if (disc->flags & 0x80) {
-                    fn_800A0BE4(&qb.hdr, ot, 1);
+                    gfx_submit(&qb.hdr, ot, 1);
                 } else {
-                    fn_800A0BE4(&qb.hdr, ot, (u32)(4.0f * depth[0]));
+                    gfx_submit(&qb.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
             c[0].x = q2x;
             c[0].y = q2y;
             c[1].x = p2x;
             c[1].y = p2y;
-            if (fn_800A2598(c, mm, &qb.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mm, &qb.hdr, depth) != 0) {
                 if (disc->flags & 0x80) {
-                    fn_800A0BE4(&qb.hdr, ot, 1);
+                    gfx_submit(&qb.hdr, ot, 1);
                 } else {
-                    fn_800A0BE4(&qb.hdr, ot, (u32)(4.0f * depth[0]));
+                    gfx_submit(&qb.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
             c[0].y = 0.0f;
@@ -185,7 +185,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             c[1].y = q2y;
             c[2].x = p2x;
             c[2].y = p2y;
-            if (fn_800A2598(c, mm, &qa.hdr, depth) != 0) {
+            if (math_prim_to_view(c, mm, &qa.hdr, depth) != 0) {
                 prio = (u32)(4.0f * depth[0]);
                 if (disc->flags & 0x80) {
                     prio = 1;
@@ -193,7 +193,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
                 if (disc->flags & 0x10) {
                     prio -= 10;
                 }
-                fn_800A0BE4(&qa.hdr, ot, prio);
+                gfx_submit(&qa.hdr, ot, prio);
             }
         }
     }

@@ -104,7 +104,7 @@ static void fx_vz069_update(FxOrb64Ctl* ctl, s32 unused, FxVz069Work* w)
     sp->lv[1] = (w->wamp * w->wfade) / 16384;
     sp->lv[2] = (w->walpha2 * w->wfade) / 16384;
     sp->lv[3] = (w->wamp2 * w->wfade) / 16384;
-    fn_800A0848(3, ot, -1);
+    gfx_queue_tex_capture(3, ot, -1);
     fx_vz069_water_place(ctl, w, sp);
     fx_vz069_band_place(ctl, w, sp);
     fx_vz069_rings_place(ctl, w, sp);

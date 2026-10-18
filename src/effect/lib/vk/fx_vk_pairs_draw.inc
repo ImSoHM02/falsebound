@@ -31,19 +31,19 @@ static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
-    fn_8009FAD4(&dead, 1);
+    prim_set_mtx(&dead, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fn_8009FAD4(&q.q.hdr, 1);
+    prim_set_mtx(&q.q.hdr, 1);
     v1 = (f32)(w->cy2 + w->ch2) / w->th2;
     u0 = (f32)w->cx2 / w->tw2;
     u1 = (f32)(w->cx2 + w->cw2) / w->tw2;
     v0 = (f32)w->cy2 / w->th2;
-    fn_8009F914(&q.q.hdr, w->tex[4], 0);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex[4], 0);
     q.q.v[0].uv.u = u0;
     q.q.v[0].uv.v = v0;
     q.q.v[1].uv.u = u1;
@@ -52,8 +52,8 @@ static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     q.q.v[2].uv.v = v1;
     q.q.v[3].uv.u = u0;
     q.q.v[3].uv.v = v1;
-    fn_8009FA6C(&q.q.hdr, 1);
-    fn_8009FB34(&q.q.hdr, 0x40000);
+    prim_set_blend_mode(&q.q.hdr, 1);
+    prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 128; i++) {
         if (w->prog2[i] > 0 && w->prog2[i] < 0x4000) {
             cr = w->col2[0];
@@ -88,16 +88,16 @@ static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = ca;
-            fn_800A2768(&s->pair[i][0], w->mtx[tc], &tmpx.pos, &zr[0]);
+            math_world_to_view(&s->pair[i][0], w->mtx[tc], &tmpx.pos, &zr[0]);
             pc = tmpx.pos;
-            fn_800A2768(&s->pair[i][1], w->mtx[tc], &tmpx.pos, &zr[1]);
+            math_world_to_view(&s->pair[i][1], w->mtx[tc], &tmpx.pos, &zr[1]);
             cur = tmpx.pos;
             fx_strip_quad(out, pc, cur, zr, s->pair_size[i], 0.7f * s->pair_size[i]);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
             q.q.v[3].pos = out[3];
-            fn_800A0BE4(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
         }
     }
 }

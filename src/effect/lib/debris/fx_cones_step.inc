@@ -25,8 +25,8 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
     f32 rx;
     f32 w;
 
-    fn_80093340(view);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x13);
+    cam_copy_view_mtx(view);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x13);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             e++;
@@ -66,8 +66,8 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             c[0].x = c[0].y = c[0].z = 0.0f;
             c[1] = e->pos;
             c[1].y = 0.01f;
-            fn_800A28F4(mv, &c[0]);
-            fn_800A2894(mv, &c[1]);
+            math_mtx_euler(mv, &c[0]);
+            math_mtx_translate_apply(mv, &c[1]);
             PSMTXConcat(view, mv, mv);
             q.hdr.flags = 0x806;
             q.hdr.tag = 0x70;
@@ -75,7 +75,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             q.hdr.tex_layers = 0;
             q.hdr.vtx_prog = 0x9D9D9D9DBull;
             q.hdr.next = NULL;
-            fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
             {
                 static const GfxUV uv0 = { 0.0f, 0.0f };
                 static const GfxUV uv1 = { 1.0f, 0.0f };
@@ -87,8 +87,8 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
                 q.v[2].uv = uv2;
                 q.v[3].uv = uv3;
             }
-            fn_8009FA6C(&q.hdr, 1);
-            fn_8009FAD4(&q.hdr, 1);
+            prim_set_blend_mode(&q.hdr, 1);
+            prim_set_mtx(&q.hdr, 1);
             q.hdr.flags |= 0x40000;
             q.color = e->color;
             if (!(e->flags & 0x40) && e->life < 0x10) {
@@ -99,12 +99,12 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             c[0].z = c[1].z = h;
             c[2].z = c[3].z = -h;
             c[0].y = c[1].y = c[2].y = c[3].y = 0.0f;
-            if (fn_800A2598(c, mv, &q.hdr, depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
-        fn_800930D8(cam);
-        fn_800A2894(cam, &e->pos);
+        cam_get_billboard_mtx(cam);
+        math_mtx_translate_apply(cam, &e->pos);
         PSMTXConcat(view, cam, mv);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
@@ -112,7 +112,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
-        fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 1, 1);
+        prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
         {
             static const GfxUV uv0 = { 0.0f, 0.0f };
             static const GfxUV uv1 = { 1.0f, 0.0f };
@@ -124,8 +124,8 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             q.v[2].uv = uv2;
             q.v[3].uv = uv3;
         }
-        fn_8009FA6C(&q.hdr, 1);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         if (e->flags & 4) {
             q.hdr.flags |= 0x40000;
         }
@@ -138,8 +138,8 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         c[0].y = c[1].y = rx;
         c[2].y = c[3].y = -rx;
         c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
-        if (fn_800A2598(c, mv, &q.hdr, depth) != 0) {
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+        if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;

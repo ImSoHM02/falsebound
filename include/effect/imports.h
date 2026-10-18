@@ -18,7 +18,7 @@
 
 /*
  * The first argument of every wrapper is a battle target handle (the two an
- * effect was started with are returned by fn_800A8684 and fn_800A86A4,
+ * effect was started with are returned by effect_get_arg_c and effect_get_arg_b,
  * game/effect_module.h); each resolves the handle to a model slot with
  * fn_800AE47C / fn_800AE52C, and returns 0 when there is none.
  */

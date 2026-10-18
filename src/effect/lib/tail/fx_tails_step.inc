@@ -36,7 +36,7 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
     f32 mag2;
     f32 sc;
 
-    fn_80093340(view);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             t++;
@@ -67,13 +67,13 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
         q.hdr.next = NULL;
-        fn_8009FA6C(&q.hdr, 1);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         if (t->flags & 2) {
             q.hdr.flags |= 0x40000;
         }
         if (t->variant != 0) {
-            fn_8009F7DC(&q.hdr, t->tex, 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, t->tex, 0, 0, 0, 1, 1);
             fx_cell_uv78(&q, t->variant);
         } else if (t->flags & 4) {
             static const GfxUV a0 = { 0.0f, 0.0f };
@@ -81,7 +81,7 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
             static const GfxUV a2 = { 2.0f, 2.0f };
             static const GfxUV a3 = { 0.0f, 2.0f };
 
-            fn_8009F7DC(&q.hdr, t->tex, 0, 2, 2, 1, 1);
+            prim_set_tex(&q.hdr, t->tex, 0, 2, 2, 1, 1);
             q.v[0].uv = a0;
             q.v[1].uv = a1;
             q.v[2].uv = a2;
@@ -92,7 +92,7 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
             static const GfxUV b2 = { 1.0f, 1.0f };
             static const GfxUV b3 = { 0.0f, 1.0f };
 
-            fn_8009F7DC(&q.hdr, t->tex, 0, 0, 0, 1, 1);
+            prim_set_tex(&q.hdr, t->tex, 0, 0, 0, 1, 1);
             q.v[0].uv = b0;
             q.v[1].uv = b1;
             q.v[2].uv = b2;
@@ -107,8 +107,8 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
         c[0].z = 0.0f;
         c[0].y = 0.0f;
         c[0].x = 0.0f;
-        fn_800A28F4(m, c);
-        fn_800A2894(m, &t->pos);
+        math_mtx_euler(m, c);
+        math_mtx_translate_apply(m, &t->pos);
         PSMTXConcat(view, m, m);
         for (j = 0; j < t->nseg; j++) {
             sc = t->scale;
@@ -131,7 +131,7 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
             rot.x = fx_atan2(len, d.y);
             rot.y = fx_atan2(d.x, d.z);
             rot.z = 0.0f;
-            fn_800A28F4(m2, &rot);
+            math_mtx_euler(m2, &rot);
             PSMTXConcat(m, m2, m3);
             mag1 = PSVECMag(&d);
             d.x = d.x - dx * lim;
@@ -147,8 +147,8 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
             c[0].y = c[2].y = mag1;
             c[1].y = mag1 + len;
             c[3].y = mag2;
-            if (fn_800A2598(c, m3, &q.hdr, depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(c, m3, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
             len = t->length;
@@ -156,8 +156,8 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
             c[2].x = len;
             c[0].x = -len;
             c[3].x = 0.0f;
-            if (fn_800A2598(c, m3, &q.hdr, depth) != 0) {
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(c, m3, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

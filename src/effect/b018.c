@@ -17,7 +17,7 @@ static s32 fn_68_BD4(void* unused0, s32 unused1, FxTrailWork* w)
 {
     s32 i;
 
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x26);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x26);
     w->tick = 0;
     w->flag18 = 1;
     w->mode = 0;
@@ -111,10 +111,10 @@ s32 _unresolved(B018Work* w, s32 cmd)
         return 0;
     }
     w->ctl.running = 0;
-    fn_80093340(w->ctl.view);
-    fn_800930D8(w->ctl.base);
-    t0 = fn_800A8684();
-    t1 = fn_800A86A4();
+    cam_copy_view_mtx(w->ctl.view);
+    cam_get_billboard_mtx(w->ctl.base);
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
     fn_800ACE40(t0, 0, &p0);
     fn_800ACE40(t0, 1, &p1);
     if (w->ctl.frame < 0x3C) {

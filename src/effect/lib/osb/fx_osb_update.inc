@@ -32,7 +32,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
     fx_sphere13_draw((FxWaveHost230*)ctl, (struct FxSphere13DrawWork*)w, (struct FxSphere13DrawScratch*)&sc);
     fx_orbit64_draw_r3((FxWaveHost230*)ctl, (struct FxOrbit64DrawWork_fxorbit64drawr3*)w, (struct FxOrbit64Scratch_fxorbit64drawr3*)&sc);
     fx_scrband2_draw((FxWaveHost230*)ctl, (struct FxScrBand2Work*)w, (struct FxScrBand2Scratch*)&sc);
-    fn_800A0848(3, ot, 0);
+    gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {
         lim = w->rate2 * 10 + 0x4000;
         for (i = 0; i < 16; i++) {

@@ -46,12 +46,12 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     q.hdr.next = NULL;
     rem = FX_MOD(cw * frame, tw);
     base = w->b_spin * frame;
-    fn_8009FAD4(&q.hdr, 1);
+    prim_set_mtx(&q.hdr, 1);
     fu0 = (f32)w->b_atlas[0] / w->b_tw;
     fu1 = (f32)(w->b_atlas[0] + w->b_atlas[2]) / w->b_tw;
     fv0 = (f32)w->b_atlas[1] / w->b_th;
     fv1 = (f32)(w->b_atlas[1] + w->b_atlas[3]) / w->b_th;
-    fn_8009F914(&q.hdr, w->tex[0], 0);
+    prim_set_tex_keep_mode(&q.hdr, w->tex[0], 0);
     q.v[0].uv.u = fu0;
     q.v[0].uv.v = fv0;
     q.v[1].uv.u = fu1;
@@ -60,15 +60,15 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     q.v[2].uv.v = fv1;
     q.v[3].uv.u = fu0;
     q.v[3].uv.v = fv1;
-    fn_8009FA6C(&q.hdr, 1);
-    fn_8009FB34(&q.hdr, 0x40000);
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    fn_8009FAD4(&dead.hdr, 1);
+    prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < ctl->nb; i++) {
         for (j = 0, k = 0; j < 80; j++, k += cw) {
             if (w->b_prog[i][j] > 0 && w->b_prog[i][j] < 0x4000) {
@@ -90,7 +90,7 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q.color.g = w->b_col[1];
                 q.color.b = w->b_col[2];
                 q.color.a = s->b_alpha[i][j];
-                fn_800A2768(&s->b_pos[i][j], ctl->view, &dead.pos, &depth);
+                math_world_to_view(&s->b_pos[i][j], ctl->view, &dead.pos, &depth);
                 sz = s->b_size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
@@ -106,7 +106,7 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q.v[2].pos.y = q.v[2].pos.y - sv;
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
-                fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

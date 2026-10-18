@@ -22,7 +22,7 @@ static s32 fx_fade_init_p1(void* unused0, s32 unused1, FxFadeWork* w)
 {
     s32 ret;
 
-    w->tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x17);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x17);
     w->w1c = 0;
     w->w18 = 0;
     ret = 5;

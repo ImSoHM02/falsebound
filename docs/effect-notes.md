@@ -155,8 +155,8 @@ real object. Map each original offset to an object (the call it feeds), give eac
 
 | Hole | Construct |
 |---|---|
-| Depth out-parameter of `fn_800A2598` in the 16 class | `f32 depth[3]` (triangle) / `[4]` (quad); `f32 depth[2]` for an 8-byte slot (`fx_model8_draw`). |
-| 4 bytes before / after a projected point (`fn_800A2768`) | `FxProjSlot vp;` pass `&vp.pos` (`FxProjSlot24` in the flare). |
+| Depth out-parameter of `math_prim_to_view` in the 16 class | `f32 depth[3]` (triangle) / `[4]` (quad); `f32 depth[2]` for an 8-byte slot (`fx_model8_draw`). |
+| 4 bytes before / after a projected point (`math_world_to_view`) | `FxProjSlot vp;` pass `&vp.pos` (`FxProjSlot24` in the flare). |
 | Dead one-vertex prim (tag 0x28) next to the point | `FxPrim1 dead;` (40 bytes, 64 class): the projected point is its vertex position. Try it first wherever `GfxPrim dead` + `FxProjSlot` or a padded prim appears. |
 | 12 bytes above a corner array | `Vec c[5]` with four used. |
 | UVs lowest of all | Separate `GfxUV` locals (8 class), not `GfxUV uv[4]`. |

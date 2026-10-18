@@ -370,13 +370,13 @@ void fn_8001B968(void);
         for (i = 0; i < 8; i++) { \
             if (side == 2) { \
                 fn_80096FB8(i + 0x1E, 1); \
-                fn_80095C74(i + 0x1E, &g_map_units[2][i].pos); \
-                fn_80095B90(i + 0x1E, (Vec*) &g_map_units[2][i].unk38); \
+                model_set_pos(i + 0x1E, &g_map_units[2][i].pos); \
+                model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38); \
             } else if (TestBit(g_map_units[side][i].flags, 0)) { \
                 fn_80096FB8(side * 8 + i, 1); \
-                fn_80095C74(side * 8 + i, &g_map_units[side][i].pos); \
+                model_set_pos(side * 8 + i, &g_map_units[side][i].pos); \
                 g_map_units[side][i].heading = atan2(g_map_units[side][i].vel_x, g_map_units[side][i].vel_z); \
-                fn_80095B90(side * 8 + i, (Vec*) &g_map_units[side][i].unk38); \
+                model_set_rot(side * 8 + i, (Vec*) &g_map_units[side][i].unk38); \
             } else { \
                 fn_80096FB8(side * 8 + i, 0); \
             } \
@@ -401,7 +401,7 @@ void fn_80025724(int resume)
     int ang;
     MapUnit* row;
 
-    ctx = fn_8002F1CC();
+    ctx = hub_get_script();
     script = fn_8002B848();
     {
     Vec scale_a = { 2.0f, 2.0f, 2.0f };
@@ -409,24 +409,24 @@ void fn_80025724(int resume)
     g->story = fn_800A7218();
     g->mission = fn_800A71DC();
     g->unk24 = fn_800A523C();
-    g->stage = fn_8009E22C(6);
-    fn_8008FD14(2, 0);
-    fn_8009005C(2, 0, g->stage);
+    g->stage = dbg_var_get(6);
+    asset_release(2, 0);
+    asset_load(2, 0, g->stage);
     if (!(fn_800A6DAC() & 2) && g->mode != 9) {
         g->mode = 3;
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
-        fn_80092884(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
+        dvd_request_queue_simple(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
         sprintf(buf, "map%003dW.dat", g->stage);
-        fn_80092884(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
-        fn_80092884(0x40000000, "dbg.lsc", fn_8002B848(), -1, (DvdRequestCallback) fn_8001AE84, 0);
+        dvd_request_queue_simple(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
+        dvd_request_queue_simple(0x40000000, "dbg.lsc", fn_8002B848(), -1, (DvdRequestCallback) fn_8001AE84, 0);
     }
     if (g->mode == 9) {
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
-        fn_80092884(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
+        dvd_request_queue_simple(0x40000000, buf, fn_8002B888(), -1, NULL, 0);
         sprintf(buf, "map%003dW.dat", g->stage);
-        fn_80092884(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
+        dvd_request_queue_simple(0x40000000, buf, fn_8002B86C(), -1, NULL, 0);
         if (!(fn_800A6DAC() & 2)) {
-            fn_80092884(0x40000000, "dbg.lsc", fn_8002B848(), -1, NULL, 0);
+            dvd_request_queue_simple(0x40000000, "dbg.lsc", fn_8002B848(), -1, NULL, 0);
         } else {
             if (g->story == 0) {
                 sprintf(buf, "y%02d.lsc", g->mission + 1);
@@ -435,7 +435,7 @@ void fn_80025724(int resume)
             } else if (g->story == 2) {
                 sprintf(buf, "j%02d.lsc", g->mission + 1);
             }
-            fn_80092884(0x40000000, buf, fn_8002B848(), -1, NULL, 0);
+            dvd_request_queue_simple(0x40000000, buf, fn_8002B848(), -1, NULL, 0);
         }
     }
     if (resume == 0) {
@@ -451,7 +451,7 @@ void fn_80025724(int resume)
         g->prev_unit = 0;
         g->prev_side = 0;
         if (!(fn_800A6DAC() & 2)) {
-            t = fn_8009E22C(7);
+            t = dbg_var_get(7);
             if (t == 3) {
                 g->mode = 0x3E7;
                 g->flags2 |= 1;
@@ -641,9 +641,9 @@ void fn_80025724(int resume)
     g->flags |= 0x80000000;
     PLACE_MODELS_4008
     for (k = 0x14; k < 0x27; k++) {
-        fn_80095A88(k, &scale_a);
+        model_set_scale(k, &scale_a);
     }
-    fn_80095A88(0x1D, &scale_b);
+    model_set_scale(0x1D, &scale_b);
     if (g->mode != 9) {
         fn_8001C464();
         fn_800A3670(100.0f);
@@ -667,7 +667,7 @@ void fn_80025724(int resume)
         g_map_fog.rgb_step[1] = 0.0f;
         g_map_fog.rgb_step[0] = 0.0f;
         g_map_fog.end = g_map_fog_keys[g_map_fog.key].end;
-        fn_800A4F18(g_map_fog_keys[g_map_fog.key].type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+        fog_set_simple(g_map_fog_keys[g_map_fog.key].type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
         fn_8001BB30();
     } else {
         fn_8001BE54();
@@ -686,8 +686,8 @@ void fn_80025724(int resume)
             g_map_units[i][k].speed_class = s->monster[idx].stats.speed;
         }
     }
-    fn_8009436C(0, (Vec*) g_map_camera.eye);
-    fn_8009421C(0, (Vec*) g_map_camera.offset);
+    cam_set_eye(0, (Vec*) g_map_camera.eye);
+    cam_set_interest(0, (Vec*) g_map_camera.offset);
     fn_800166B8();
     fn_800ACC30(0, 0, 0x386C, 0xDAFA, 0xFFFF);
     fn_800ACC30(1, 0, 0x386C, 0xDAFA, 0xFFFF);
@@ -707,7 +707,7 @@ void fn_80025724(int resume)
     g->pointer_mark.group = 0;
     g->pointer_mark.index = 0;
     g->pointer_mark.sub = 4;
-    g->pointer_mark.image = fn_8008FC84(0, 0, 4);
+    g->pointer_mark.image = asset_get_image(0, 0, 4);
     g->pointer_mark.u0 = 0.0f;
     g->pointer_mark.v0 = 0.0f;
     g->pointer_mark.u1 = 1.0f;
@@ -730,7 +730,7 @@ void fn_80025724(int resume)
     g->pointer_link.group = 0;
     g->pointer_link.index = 1;
     g->pointer_link.sub = 6;
-    g->pointer_link.tex = (GameTexBuf*) fn_8008FC84(0, 1, 6);
+    g->pointer_link.tex = (GameTexBuf*) asset_get_image(0, 1, 6);
     g->pointer_link.length = 8.0f;
     g->pointer_link.phase = 0.1f;
     g->pointer_link.u0 = 0.0f;
@@ -799,7 +799,7 @@ void fn_80025174(void)
             UNIT_XF(&g_map_units[side][i])->pos.y = 0.0f;
             fn_8002D210((HudXform*) g_map_units[side][i].unk68);
             fn_8002D210((HudXform*) &g_map_units[side][i].spark_view);
-            fn_80095CF8(side * 8 + i, &g_map_units[side][i].head);
+            model_get_center(side * 8 + i, &g_map_units[side][i].head);
             fn_8002D210((HudXform*) &g_map_units[side][i].dust_view);
             fn_8002D188(&g_map_units[side][i].head, (Vec*) g_map_units[side][i].unk304);
         }
@@ -810,9 +810,9 @@ void fn_80025174(void)
         fn_8002D210((HudXform*) g_map_units[2][i].unk68);
     }
     if (g->mode != 3 && g->mode != 4 && g->mode != 9 && g->mode != 0x3E7) {
-        fn_80096630(0x1D, 1);
+        model_set_dir(0x1D, 1);
     } else {
-        fn_80096630(0x1D, 0);
+        model_set_dir(0x1D, 0);
     }
     if (TestBit(g->flags, 0x1E)) {
         fn_80096418(0x1D, (f32) (int) ((u32) g->second >> 1) + (f32) ((g->hour - 5) * 0x708 + g->minute * 0x1E));
@@ -821,7 +821,7 @@ void fn_80025174(void)
     for (side = 0; side < 3; side++) {
         for (i = 0; i < 8; i++) {
             if (TestBit(g_map_units[side][i].flags, 0)
-                && ((side < 2 && fn_80097118(side * 8 + i, NULL, NULL, 1.0f) != 0) || (side == 2 && fn_80096F68(i + 0x1E) != 0))) {
+                && ((side < 2 && model_is_in_view(side * 8 + i, NULL, NULL, 1.0f) != 0) || (side == 2 && fn_80096F68(i + 0x1E) != 0))) {
                 for (k = 0; k < 32; k++) {
                     p.x = g_map_units[side][i].ring[k].x + UNIT_XF(&g_map_units[side][i])->pos.x;
                     p.z = g_map_units[side][i].ring[k].z + UNIT_XF(&g_map_units[side][i])->pos.z;
@@ -1136,23 +1136,23 @@ void fn_800240F4(void)
     MapScene* q3;
     int m;
 
-    ctx = fn_8002F1CC();
+    ctx = hub_get_script();
     if (fn_8002B848()->header.unk0[0] != 0) {
         if (g->hour == 6 && g->minute == 0xF && TestBit(g->flags, 0x14)) {
-            fn_800CA714(0x100C);
+            snd_play(0x100C);
             g->flags &= ~0x100000;
         }
         if (g->hour == 0x12 && g->minute == 0x2D && !TestBit(g->flags, 0x14)) {
-            fn_800CA714(0x100D);
+            snd_play(0x100D);
             g->flags |= 0x100000;
         }
     }
     if (TestBit(g->flags2, 0) == 0) {
         fn_800079D4();
         if (TestBit(g->flags, 0xA)) {
-            fn_8009E1F8(3, g->unk74);
-            fn_8009E1F8(7, g_map_lights[0].key);
-            fn_8009D6D4(3, 0);
+            dbg_var_set(3, g->unk74);
+            dbg_var_set(7, g_map_lights[0].key);
+            scene_request_push(3, 0);
             return;
         }
     }
@@ -1171,12 +1171,12 @@ void fn_800240F4(void)
             ctx->flag[i] = 0;
         }
         g->flags &= ~0x1000;
-        fn_800CA714(0x1037);
-        fn_8009D660();
+        snd_play(0x1037);
+        scene_request_pop();
         return;
     }
     if (TestBit(g->flags, 0)) {
-        if (fn_80092C84(0, 1, 0x100) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
+        if (game_pad_query(0, 1, 0x100) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
             g->popup[1].flags |= 0x8000;
         }
     } else {
@@ -1196,7 +1196,7 @@ void fn_800240F4(void)
         fn_8001C97C();
         fn_8001C74C();
         fn_80016058();
-        fn_80095C74(0x27, &g->pointer.fx_pos);
+        model_set_pos(0x27, &g->pointer.fx_pos);
         fn_800174AC(0x80, 0x20, 8, 6);
         if (g->mode != 3 && g->mode != 4 && g->mode != 9 && g->mode != 0x3E7) {
             for (n = 0; n < g_map.node_count; n++) {
@@ -1340,7 +1340,7 @@ void fn_8002066C(void)
     int op;
 
     script = fn_8002B848();
-    ctx = fn_8002F1CC();
+    ctx = hub_get_script();
     op = fn_8002B758((MapScriptCtx*) ctx);
     fn_8002D298(0x19, 0xC, fn_800A6DAC());
     g->unk1088 &= ~1;
@@ -1366,12 +1366,12 @@ void fn_8002066C(void)
             g->flags |= 0x40000000;
             for (i = 0; i < 8; i++) {
                 if (TestBit(g_map_units[2][i].flags, 0)) {
-                    fn_80095C74(i + 0x1E, (Vec*) &g_map_units[2][i].x);
-                    fn_80095B90(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
-                    fn_80095A88(i + 0x1E, &scale_a);
+                    model_set_pos(i + 0x1E, (Vec*) &g_map_units[2][i].x);
+                    model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+                    model_set_scale(i + 0x1E, &scale_a);
                 }
             }
-            fn_80095A88(0x27, &scale_b);
+            model_set_scale(0x27, &scale_b);
             ctx->pc++;
             fn_800A6D98(fn_800A6DAC() & ~0x80);
             return;
@@ -1576,7 +1576,7 @@ void fn_8002066C(void)
     case 25:
         cmd = ctx->cmd;
         if (CW_066c(2) == 0) {
-            if (fn_80092488(3, 1) == 0) {
+            if (dvd_request_find(3, 1) == 0) {
                 ctx->pc++;
             }
         } else {
@@ -1876,12 +1876,12 @@ void fn_8002066C(void)
                 int i;
                 u16 spent;
 
-                fn_800CA714(0x1037);
+                snd_play(0x1037);
                 if (!(g->story == 0 && (g->mission == 6 || g->mission == 9 || g->mission == 0x15))
                     && !(g->story == 1 && (g->mission == 2 || (u32) (g->mission - 8) <= 1U || g->mission == 0xF || g->mission == 0x14))
                     && !(g->story == 2 && g->mission == 9)) {
-                    fn_800CA714(0x8704);
-                    fn_800CA714(0x8705);
+                    snd_play(0x8704);
+                    snd_play(0x8705);
                 }
                 g->popup[0].flags |= 1;
                 g->popup[0].mode = 1;
@@ -1961,11 +1961,11 @@ void fn_8002066C(void)
                 g_map_units[1][CB_066c(3)].flags = 0;
                 g_map_units[1][CB_066c(3)].data = slot;
                 g_map_units[1][CB_066c(3)].id = f->marshal;
-                fn_8009005C(5, f->marshal, f->marshal);
+                asset_load(5, f->marshal, f->marshal);
                 for (i = 0; i < 3; i++) {
-                    fn_8009005C(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
+                    asset_load(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
                 }
-                fn_8009B414(CB_066c(3) + 8, fn_800A5580(slot->monster[0].id));
+                model_load(CB_066c(3) + 8, fn_800A5580(slot->monster[0].id));
                 fn_800A5C28(CB_066c(4), slot->marshal_def, slot->marshal_rec);
                 if (CB_066c(7) == 0xFF) {
                     CB_066c(7) = MONSTER_NONE;
@@ -2021,7 +2021,7 @@ void fn_8002066C(void)
             fn_800A6D98(fn_800A6DAC() | 0x80);
             return;
         }
-        if (fn_80092488(3, 1) == 0) {
+        if (dvd_request_find(3, 1) == 0) {
             ctx->pc++;
             ctx->pc++;
             fn_800A6D98(fn_800A6DAC() & ~0x80);
@@ -2042,13 +2042,13 @@ void fn_8002066C(void)
             slot = fn_800A69F4(CB_066c(2), CB_066c(3), CB_066c(4), 1);
             if (f != NULL && slot != NULL) {
                 g_map_units[0][CB_066c(3)].data = slot;
-                fn_8009005C(5, f->marshal, f->marshal);
+                asset_load(5, f->marshal, f->marshal);
                 for (i = 0; i < 3; i++) {
-                    fn_8009005C(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
+                    asset_load(1, slot->monster[i].id, fn_800A5580(slot->monster[i].id));
                 }
                 for (i = 0; i < 3; i++) {
                     if (slot->monster[i].id != MONSTER_NONE) {
-                        fn_8009B414(CB_066c(3), fn_800A5580(slot->monster[i].id));
+                        model_load(CB_066c(3), fn_800A5580(slot->monster[i].id));
                         break;
                     }
                 }
@@ -2056,7 +2056,7 @@ void fn_8002066C(void)
             fn_800A6D98(fn_800A6DAC() | 0x80);
             return;
         }
-        if (fn_80092488(3, 1) == 0 && fn_80092488(0, 1) == 0) {
+        if (dvd_request_find(3, 1) == 0 && dvd_request_find(0, 1) == 0) {
             ctx->pc++;
             fn_800A6D98(fn_800A6DAC() & ~0x80);
             return;
@@ -2068,9 +2068,9 @@ void fn_8002066C(void)
         cmd = ctx->cmd;
         if (CB_066c(4) == 0) {
             u16 id = CW_066c(2);
-            fn_8009005C(5, id, id);
+            asset_load(5, id, id);
         } else {
-            fn_8009005C(1, CW_066c(2), fn_800A5580(CW_066c(2)));
+            asset_load(1, CW_066c(2), fn_800A5580(CW_066c(2)));
         }
         ctx->pc++;
         return;
@@ -2144,7 +2144,7 @@ void fn_8002066C(void)
                 CU_066c.flags |= 1;
                 CU_066c.flags &= ~2;
                 fn_80096B14(CB_066c(3) + CB_066c(2) * 8, 0);
-                fn_80096B38(CB_066c(3) + CB_066c(2) * 8, 0);
+                model_set_default_set(CB_066c(3) + CB_066c(2) * 8, 0);
                 CU_066c.x = (f32) CS_066c(6);
                 CU_066c.z = (f32) CS_066c(8);
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
@@ -2156,7 +2156,7 @@ void fn_8002066C(void)
                 CU_066c.flags |= 4;
                 CU_066c.unk1A = fn_8001B768((Vec*) &CU_066c.x);
                 CU_066c.y = CU_066c.y + CU_066c.unk20;
-                fn_80095C74(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
+                model_set_pos(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
                 fn_80096FB8(CB_066c(3) + CB_066c(2) * 8, 1);
                 if (CU_066c.base != 0xFF) {
                     for (i = 0; i < NODE_066c(CU_066c.base)->garrison_count; i++) {
@@ -2187,7 +2187,7 @@ void fn_8002066C(void)
                 CU_066c.flags |= 4;
                 CU_066c.unk1A = fn_8001B768((Vec*) &CU_066c.x);
                 CU_066c.y = CU_066c.y + CU_066c.unk20;
-                fn_80095C74(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
+                model_set_pos(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
                 fn_80096FB8(CB_066c(3) + CB_066c(2) * 8, 1);
             }
         }
@@ -2575,7 +2575,7 @@ void fn_8002066C(void)
         ctx->pc++;
         return;
     case 64:
-        fn_800CA714(ctx->cmd->arg.w[0]);
+        snd_play(ctx->cmd->arg.w[0]);
         ctx->pc++;
         return;
     case 65: {
@@ -2617,7 +2617,7 @@ void fn_8002066C(void)
  * offset pushes the command after the current one and jumps to `target`. */
 void fn_800205C4(u16 target)
 {
-    HubScript* ctx = fn_8002F1CC();
+    HubScript* ctx = hub_get_script();
 
     if (target == 0xFFFF) {
         if (ctx->sp != 0) {
@@ -2635,7 +2635,7 @@ void fn_800205C4(u16 target)
 
 
 /* pad 0 button test: kind 1 = pressed this frame, 2 = repeating (stick/d-pad edges), 0 = held */
-#define PAD_cfec(kind, bits) fn_80092C84(0, (kind), (bits))
+#define PAD_cfec(kind, bits) game_pad_query(0, (kind), (bits))
 
 /* The pad snapshot of the map scene is cleared while a window owns the input. */
 #define PAD_CLEAR_cfec()                                                                                           \
@@ -2663,7 +2663,7 @@ void fn_800205C4(u16 target)
 void fn_8001CFEC(void)
 {
     MapScene* g = &g_map;
-    HubScript* ctx = fn_8002F1CC();
+    HubScript* ctx = hub_get_script();
     ArmySlot* slot;
     s8 step;
     int i;
@@ -2673,7 +2673,7 @@ void fn_8001CFEC(void)
     int row;
 
     if (TestBit(g->flags2, 0)) {
-        step = fn_80092B08(0, 1);
+        step = game_pad_get_stick(0, 1);
         if (step > 0) {
             if (g->unk1244[3] == 0xFF) {
                 step = 0;
@@ -2694,11 +2694,11 @@ void fn_8001CFEC(void)
         if (TestBit(g_map_units[0][g->hover_unit].flags, 1)) {
             g_map_units[0][g->hover_unit].flags &= ~2;
             fn_80096B14(g->hover_unit, 0);
-            fn_80096B38(g->hover_unit, 0);
+            model_set_default_set(g->hover_unit, 0);
         } else {
             g_map_units[0][g->hover_unit].flags |= 2;
             fn_80096B14(g->hover_unit, 4);
-            fn_80096B38(g->hover_unit, 4);
+            model_set_default_set(g->hover_unit, 4);
             g_map_units[0][g->hover_unit].target_z = 0.1f * (f32) ((HSD_Rand() * 2) % 25600 - 0x3200);
             g_map_units[0][g->hover_unit].target_x = 0.1f * (f32) ((HSD_Rand() * 2) % 25600 - 0x3200);
             g_map_units[0][g->hover_unit].flags |= 4;
@@ -2718,18 +2718,18 @@ void fn_8001CFEC(void)
         case 0:
             if (g->phase == 0 && fn_80026718(&g->unk44) != 0) {
                 if (g->story == 0) {
-                    fn_800CA714(0x9021);
+                    snd_play(0x9021);
                 } else if (g->story == 1) {
-                    fn_800CA714(0x902B);
+                    snd_play(0x902B);
                 } else if (g->story == 2) {
-                    fn_800CA714(0x903A);
+                    snd_play(0x903A);
                 }
                 g->unk44 = 0;
                 g->gold += 0x23D;
             }
             /* tip window of a marshal's skill rows: up and down */
             if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->unk8++;
                 g->tip_skill--;
@@ -2739,7 +2739,7 @@ void fn_8001CFEC(void)
                 goto done_cfec;
             }
             if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->unk8++;
                 g->tip_skill++;
@@ -2751,7 +2751,7 @@ void fn_8001CFEC(void)
             /* left and right: the monster of the tip window or of the skill page */
             if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
                 if (g->phase == 0xB) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->tip_mon--;
@@ -2761,7 +2761,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xD) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->info_mon--;
@@ -2773,7 +2773,7 @@ void fn_8001CFEC(void)
             }
             if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
                 if (g->phase == 0xB) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->tip_mon++;
@@ -2783,7 +2783,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xD) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->info_mon++;
@@ -2794,7 +2794,7 @@ void fn_8001CFEC(void)
                 }
             }
             if (PAD_cfec(1, 0x40) != 0 && g->phase == 0xB) {
-                fn_800CA714(0x9004);
+                snd_play(0x9004);
                 g->info_kind--;
                 if (g->info_kind == 0xFF) {
                     g->info_kind = 2;
@@ -2802,7 +2802,7 @@ void fn_8001CFEC(void)
                 goto done_cfec;
             }
             if (PAD_cfec(1, 0x20) != 0 && g->phase == 0xB) {
-                fn_800CA714(0x9004);
+                snd_play(0x9004);
                 g->info_kind++;
                 if (g->info_kind == 3) {
                     g->info_kind = 0;
@@ -2829,12 +2829,12 @@ void fn_8001CFEC(void)
             /* B button */
             if (PAD_cfec(1, 0x200) != 0) {
                 if (g->phase == 1) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->phase = 0;
                     goto done_cfec;
                 }
                 if (g->phase == 10) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->phase = 0;
                     g->info_state |= 0x8000;
                     g->unk8++;
@@ -2844,20 +2844,20 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 11) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->phase = 10;
                     g->tip_mon = 1;
                     goto done_cfec;
                 }
                 if (g->phase == 12) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->phase = 11;
                     goto done_cfec;
                 }
                 if (g->phase == 13) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->info_flags = 0;
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
@@ -2865,14 +2865,14 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 21) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->phase = 11;
                     goto done_cfec;
                 }
                 if (g->phase == 22) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->phase = 11;
@@ -2884,7 +2884,7 @@ void fn_8001CFEC(void)
                 if (g->phase == 0) {
                     PAD_CLEAR_cfec();
                     if (g->hover_count == 1 && g->hover_side == 2) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         g->menu_state |= 1;
                         g->menu_state |= 0x400;
                         g->unk8++;
@@ -2899,7 +2899,7 @@ void fn_8001CFEC(void)
                     }
                     if (g->hover_count == 1 && (g->hover_side == 0 || g->hover_side == 1)) {
                         if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
-                            fn_800CA714(0x9002);
+                            snd_play(0x9002);
                             g->info_state |= 1;
                             g->unk30 = g->hover_side;
                             g->unk31 = g->hover_unit;
@@ -2910,12 +2910,12 @@ void fn_8001CFEC(void)
                             g->unk8++;
                             g->phase = 0xA;
                         } else {
-                            fn_800CA714(0x900A);
+                            snd_play(0x900A);
                         }
                         goto done_cfec;
                     }
                 } else if (g->phase == 0xA) {
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->phase = 0xB;
@@ -2930,7 +2930,7 @@ void fn_8001CFEC(void)
                 PAD_CLEAR_cfec();
                 if (g->hover_count == 1 && g->hover_side == 0) {
                     if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         g->phase = 1;
                         g->unk30 = g->hover_side;
                         g->unk31 = g->hover_unit;
@@ -2938,16 +2938,16 @@ void fn_8001CFEC(void)
                         if (TestBit(g_map_units[0][g->hover_unit].flags, 1)) {
                             g_map_units[0][g->unk31].flags &= ~2;
                             fn_80096B14(g->unk31, 0);
-                            fn_80096B38(g->unk31, 0);
+                            model_set_default_set(g->unk31, 0);
                         }
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                     goto done_cfec;
                 }
                 if (g->hover_count == 1 && g->hover_side == 1) {
                     if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         g->info_state |= 1;
                         g->unk30 = g->hover_side;
                         g->unk31 = g->hover_unit;
@@ -2958,12 +2958,12 @@ void fn_8001CFEC(void)
                         g->unk8++;
                         g->phase = 0xA;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                     goto done_cfec;
                 }
                 if (g->hover_count == 1 && g->hover_side == 2) {
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     g->menu_state |= 1;
                     g->menu_state |= 0x400;
                     g->unk8++;
@@ -2977,10 +2977,10 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
             } else if (g->phase == 1) {
-                fn_800CA714(0x9002);
+                snd_play(0x9002);
                 g_map_units[0][g->unk31].flags |= 2;
                 fn_80096B14(g->unk31, 4);
-                fn_80096B38(g->unk31, 4);
+                model_set_default_set(g->unk31, 4);
                 g->phase = 0;
                 g_map_units[0][g->unk31].unk11 = 0xFF;
                 g_map_units[0][g->unk31].target_z = g->pointer.dest.z;
@@ -2991,65 +2991,65 @@ void fn_8001CFEC(void)
             } else if (g->phase == 0xB) {
                 if (g->info_kind == 2 && g->unk30 == 0) {
                     if (MON_ID_cfec() != MONSTER_NONE) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
                         g->phase = 0xC;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                 } else if (g->info_kind == 0 && g->unk30 == 0) {
                     if (MON_ID_cfec() != MONSTER_NONE) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
                         g->phase = 0x15;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                 } else if (g->info_kind == 1 && g->unk30 == 0) {
                     if (MON_ID_cfec() != MONSTER_NONE) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
                         g->phase = 0x16;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                 }
             } else if (g->phase == 0xC) {
                 if (fn_80009274(g->unk31, g->tip_mon, g->tip_skill) != 0) {
                     if (fn_800091B0(g->unk31, g->tip_mon, g->tip_skill) == 1) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->unk8++;
                         g->info_flags |= 1 << g->tip_skill;
                         g->phase = 0xD;
                     } else if (fn_800091B0(g->unk31, g->tip_mon, g->tip_skill) == 2) {
-                        fn_800CA714(0x900B);
+                        snd_play(0x900B);
                         g->info_flags |= 1 << g->tip_skill;
                         fn_80008F64(g->unk31, g->tip_mon, g->tip_skill, g->info_mon);
                         g->phase = 0xE;
                         g->info_timer = 0x1E;
                     }
                 } else {
-                    fn_800CA714(0x900A);
+                    snd_play(0x900A);
                 }
             } else if (g->phase == 0xD) {
                 if (fn_80008F64(g->unk31, g->tip_mon, g->tip_skill, g->info_mon) == 1) {
-                    fn_800CA714(0x900B);
+                    snd_play(0x900B);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->unk8++;
                     g->phase = 0xE;
                     g->info_timer = 0x1E;
                 } else {
-                    fn_800CA714(0x900A);
+                    snd_play(0x900A);
                 }
             }
             goto done_cfec;
         case 1:
             if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && g->phase != 0xB) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
                 g->sel_unit--;
                 if (g->sel_unit == 0xFF) {
                     g->sel_unit = g->sel_last;
@@ -3057,7 +3057,7 @@ void fn_8001CFEC(void)
                 goto done_cfec;
             }
             if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && g->phase != 0xB) {
-                fn_800CA714(0x9006);
+                snd_play(0x9006);
                 g->sel_unit++;
                 if (g->sel_unit == g->sel_last + 1) {
                     g->sel_unit = 0;
@@ -3066,13 +3066,13 @@ void fn_8001CFEC(void)
             }
             if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
                 if (g->phase == 0xB) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     g->stat_mon--;
                     if (g->stat_mon == 0xFF) {
                         g->stat_mon = 2;
                     }
                 } else {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     g->sel_unit = 0;
                     g->sel_side--;
                     if (g->sel_side == 0xFF) {
@@ -3083,13 +3083,13 @@ void fn_8001CFEC(void)
             }
             if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
                 if (g->phase == 0xB) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     g->stat_mon++;
                     if (g->stat_mon == 3) {
                         g->stat_mon = 0;
                     }
                 } else {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     g->sel_unit = 0;
                     g->sel_side++;
                     if (g->sel_side == 3) {
@@ -3101,7 +3101,7 @@ void fn_8001CFEC(void)
             if (PAD_cfec(1, 0x100) != 0) {
                 if (g->phase == 0 || g->phase == 1) {
                     if (g->sel_side == 0 && !TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4)) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         g->phase = 2;
                         if (g->sel_count == 0) {
                             g->sel_state |= 0x100000;
@@ -3115,10 +3115,10 @@ void fn_8001CFEC(void)
                         g->sel_side = 2;
                         g->sel_unit = 0;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                 } else if (g->phase == 2) {
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     g->phase = 0;
                     fn_80019AAC();
                 }
@@ -3128,7 +3128,7 @@ void fn_8001CFEC(void)
                 if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4)) {
                     if (!TestBit(g_map_units[0][g->sel_unit].flags, 9)) {
                         if (g->sel_count < 8) {
-                            fn_800CA714(0x9003);
+                            snd_play(0x9003);
                             g->phase = 1;
                             g->sel_state |= 0x100000;
                             g->sel_drag.x = 62.0f;
@@ -3144,7 +3144,7 @@ void fn_8001CFEC(void)
                         }
                     } else {
                         if (g->sel_count == 1) {
-                            fn_800CA714(0x9003);
+                            snd_play(0x9003);
                             g->phase = 0;
                         }
                         g->sel_state |= 0x200000;
@@ -3155,13 +3155,13 @@ void fn_8001CFEC(void)
                         goto done_cfec;
                     }
                 } else {
-                    fn_800CA714(0x900A);
+                    snd_play(0x900A);
                     goto done_cfec;
                 }
             }
             if (PAD_cfec(1, 0x200) != 0) {
                 if (g->phase == 2) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     if (g->sel_count != 0) {
                         g->sel_state |= 0x200000;
                         g->sel_drag.x = 205.0f;
@@ -3172,7 +3172,7 @@ void fn_8001CFEC(void)
                     g->phase = 0;
                 }
                 if (g->phase == 0xA) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->unk8++;
                     g->unk5F0 |= 0x400;
                     g->phase = 0;
@@ -3181,7 +3181,7 @@ void fn_8001CFEC(void)
                     g->unk8++;
                 }
                 if (g->phase == 0xB) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->phase = 0xA;
                 }
                 goto done_cfec;
@@ -3189,12 +3189,12 @@ void fn_8001CFEC(void)
             if (PAD_cfec(1, 0x800) != 0) {
                 int ph = g->phase;
                 if (ph == 0xA && g->sel_side != 2) {
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     g->phase = 0xB;
                     goto done_cfec;
                 }
                 if (((u32) ph <= 1 || ph == 2) && TestBit(g->unk5F0, 0)) {
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     g->unk8++;
                     g->phase = 0xA;
                     g->stat_flags |= 0x1000;
@@ -3211,7 +3211,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xB) {
-                    fn_800CA714(0x9004);
+                    snd_play(0x9004);
                     g->stat_side--;
                     if (g->stat_side == 0xFF) {
                         g->stat_side = 2;
@@ -3225,7 +3225,7 @@ void fn_8001CFEC(void)
                     g->pointer.flags |= 0x400;
                     g_map_camera.cycle_index = g->sel_unit + g->sel_side * 8 + 1;
                 } else if (g->phase == 0xB) {
-                    fn_800CA714(0x9004);
+                    snd_play(0x9004);
                     g->stat_side++;
                     if (g->stat_side == 3) {
                         g->stat_side = 0;
@@ -3237,7 +3237,7 @@ void fn_8001CFEC(void)
             /* up */
             if (PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) {
                 if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->menu_kind--;
@@ -3247,7 +3247,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     if (g->menu_slot > 3) {
@@ -3256,7 +3256,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->menu_slot--;
@@ -3266,7 +3266,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x20 || g->phase == 0x28) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->unkC47--;
@@ -3279,7 +3279,7 @@ void fn_8001CFEC(void)
             /* down */
             if (PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) {
                 if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->menu_kind++;
@@ -3289,7 +3289,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     if (g->menu_slot < 4) {
@@ -3301,7 +3301,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->menu_slot++;
@@ -3311,7 +3311,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x20 || g->phase == 0x28) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->unkC47++;
@@ -3324,7 +3324,7 @@ void fn_8001CFEC(void)
             /* left */
             if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->menu_slot--;
@@ -3334,7 +3334,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->unkC47--;
@@ -3344,7 +3344,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x1F || g->phase == 0x33) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->menu_mon--;
@@ -3357,7 +3357,7 @@ void fn_8001CFEC(void)
             /* right */
             if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->menu_slot++;
@@ -3367,7 +3367,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->unkC47++;
@@ -3377,7 +3377,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x1F || g->phase == 0x33) {
-                    fn_800CA714(0x9006);
+                    snd_play(0x9006);
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->menu_mon++;
@@ -3394,48 +3394,48 @@ void fn_8001CFEC(void)
                     if (node->owner == 0) {
                         if (g->menu_kind == 0) {
                             if (node->garrison_count != 0) {
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0xA;
                             } else {
-                                fn_800CA714(0x900A);
+                                snd_play(0x900A);
                             }
                         } else if (g->menu_kind == 1) {
                             if (node->garrison_count != 0 && g->mission != 0) {
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0x14;
                             } else {
-                                fn_800CA714(0x900A);
+                                snd_play(0x900A);
                             }
                         } else if (g->menu_kind == 2) {
                             if (node->garrison_count != 0 && (node->facility[0] == 7 || node->facility[1] == 7)) {
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0x1E;
                             } else {
-                                fn_800CA714(0x900A);
+                                snd_play(0x900A);
                             }
                         } else if (g->menu_kind == 3) {
                             if (node->garrison_count != 0 && (node->event != 0 || node->facility[0] == 6 || node->facility[1] == 6)) {
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0x28;
                             } else {
-                                fn_800CA714(0x900A);
+                                snd_play(0x900A);
                             }
                         } else if (g->menu_kind == 4) {
                             if (node->garrison_count != 0 && (node->facility[0] == 4 || node->facility[1] == 4)) {
-                                fn_800CA714(0x9002);
+                                snd_play(0x9002);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0x32;
                             } else {
-                                fn_800CA714(0x900A);
+                                snd_play(0x900A);
                             }
                         }
                         goto done_cfec;
@@ -3447,7 +3447,7 @@ void fn_8001CFEC(void)
                     if (TestBit(g_map_units[0][gunit].flags, 5)) {
                         g_map_units[0][gunit].flags &= ~0x20;
                     }
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     g->menu_alpha_a = 0;
                     g->phase = 0xB;
                     g->focus_pos = g_map_units[2][g->menu_base].pos;
@@ -3456,7 +3456,7 @@ void fn_8001CFEC(void)
                 if (g->phase == 0xB) {
                     nd = MENU_NODE_cfec();
                     gunit = nd->garrison[g->menu_slot];
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     fn_80019C14(gunit);
                     g->phase = 0xA;
                     PAD_CLEAR_cfec();
@@ -3464,23 +3464,23 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x14) {
                     if (fn_8000932C() != 0) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         g->menu_alpha_a = 0;
                         g->phase = 0x16;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                     goto done_cfec;
                 }
                 if (g->phase == 0x16) {
-                    fn_800CA714(0x9020);
+                    snd_play(0x9020);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x4000000;
                     g->phase = 0x1D;
                     goto done_cfec;
                 }
                 if (g->phase == 0x1D) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->menu_alpha_a = 0;
@@ -3488,7 +3488,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x1E) {
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
@@ -3496,7 +3496,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x1F) {
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
@@ -3505,24 +3505,24 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x20) {
                     if (TestBit(g->menu_flags, g->unkC47) != 0 || fn_80008E58(g->unkC47) != 0) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         g->menu_alpha_a = 0;
                         g->menu_flags |= 1 << g->unkC47;
                         g->phase = 0x21;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                     goto done_cfec;
                 }
                 if (g->phase == 0x21) {
-                    fn_800CA714(0x901E);
+                    snd_play(0x901E);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x4000000;
                     g->phase = 0x27;
                     goto done_cfec;
                 }
                 if (g->phase == 0x27) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_flags = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
@@ -3530,26 +3530,26 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x28) {
                     if (TestBit(g->menu_flags, g->unkC47) != 0 || fn_80008D10(g->unkC47) != 0) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         g->menu_flags |= 1 << g->unkC47;
                         g->menu_alpha_a = 0;
                         FRAME_SNAP_cfec(g->cursor);
                         g->unk8++;
                         g->phase = 0x29;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                     goto done_cfec;
                 }
                 if (g->phase == 0x29) {
-                    fn_800CA714(0x901F);
+                    snd_play(0x901F);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x4000000;
                     g->phase = 0x31;
                     goto done_cfec;
                 }
                 if (g->phase == 0x31) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->menu_state |= 0x8000000;
@@ -3557,7 +3557,7 @@ void fn_8001CFEC(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x32) {
-                    fn_800CA714(0x9002);
+                    snd_play(0x9002);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
@@ -3566,24 +3566,24 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0x33) {
                     if (TestBit(g->menu_flags, g->menu_mon) != 0 || fn_80008C50(g->menu_mon) != 0) {
-                        fn_800CA714(0x9002);
+                        snd_play(0x9002);
                         g->menu_alpha_a = 0;
                         g->menu_flags |= 1 << g->menu_mon;
                         g->phase = 0x34;
                     } else {
-                        fn_800CA714(0x900A);
+                        snd_play(0x900A);
                     }
                     goto done_cfec;
                 }
                 if (g->phase == 0x34) {
-                    fn_800CA714(0x900B);
+                    snd_play(0x900B);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x4000000;
                     g->phase = 0x3B;
                     goto done_cfec;
                 }
                 if (g->phase == 0x3B) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     g->menu_state |= 0x100000;
@@ -3594,81 +3594,81 @@ void fn_8001CFEC(void)
             /* B button */
             if (PAD_cfec(1, 0x200) != 0) {
                 if (g->phase == 0) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->mode = 0;
                     g->menu_state |= 0x800;
                     g->unk8++;
                 } else if (g->phase == 0xB) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     PAD_CLEAR_cfec();
                     g->menu_state |= 0x100000;
                     g->phase = 0xA;
                 } else if (g->phase == 0xA) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x14) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x16) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->phase = 0x14;
                 } else if (g->phase == 0x1E) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x1F) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->phase = 0x1E;
                 } else if (g->phase == 0x20) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->phase = 0x1F;
                 } else if (g->phase == 0x21) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->phase = 0x20;
                 } else if (g->phase == 0x28) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x29) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->phase = 0x28;
                 } else if (g->phase == 0x32) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x33) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     g->phase = 0x32;
                 } else if (g->phase == 0x34) {
-                    fn_800CA714(0x9001);
+                    snd_play(0x9001);
                     g->menu_alpha_a = 0;
                     g->phase = 0x33;
                 }
@@ -3688,8 +3688,8 @@ void fn_8001CFEC(void)
                     if (!((g->story == 0 && (g->mission == 6 || g->mission == 9 || g->mission == 0x15))
                           || (g->story == 1 && (g->mission == 2 || (u32) (g->mission - 8) <= 1 || g->mission == 0xF || g->mission == 0x14))
                           || (g->story == 2 && g->mission == 9))) {
-                        fn_800CA6C4(0x8704, 0x12C, 0, 0x8000);
-                        fn_800CA6C4(0x8705, 0x12C, 0, 0x8000);
+                        snd_fade(0x8704, 0x12C, 0, 0x8000);
+                        snd_fade(0x8705, 0x12C, 0, 0x8000);
                     }
                     g->flags |= 0x1000;
                 } else {
@@ -3706,40 +3706,40 @@ done_cfec:
     if (PAD_cfec(1, 0x400) != 0 && g->mode == 2) {
         if (g->phase == 0x20) {
             if (TestBit(g->menu_flags, g->unkC47)) {
-                fn_800CA714(0x9003);
+                snd_play(0x9003);
                 g->menu_flags &= ~(1 << g->unkC47);
             } else if (fn_80008E58(g->unkC47) != 0) {
-                fn_800CA714(0x9003);
+                snd_play(0x9003);
                 g->menu_flags |= 1 << g->unkC47;
             } else {
-                fn_800CA714(0x900A);
+                snd_play(0x900A);
             }
         }
         if (g->phase == 0x28) {
             if (TestBit(g->menu_flags, g->unkC47)) {
-                fn_800CA714(0x9003);
+                snd_play(0x9003);
                 g->menu_flags &= ~(1 << g->unkC47);
             } else if (fn_80008D10(g->unkC47) != 0) {
-                fn_800CA714(0x9003);
+                snd_play(0x9003);
                 g->menu_flags |= 1 << g->unkC47;
             } else {
-                fn_800CA714(0x900A);
+                snd_play(0x900A);
             }
         }
         if (g->phase == 0x33) {
             if (TestBit(g->menu_flags, g->menu_mon)) {
-                fn_800CA714(0x9003);
+                snd_play(0x9003);
                 g->menu_flags &= ~(1 << g->menu_mon);
             } else if (fn_80008C50(g->menu_mon) != 0) {
-                fn_800CA714(0x9003);
+                snd_play(0x9003);
                 g->menu_flags |= 1 << g->menu_mon;
             } else {
-                fn_800CA714(0x900A);
+                snd_play(0x900A);
             }
         }
     }
     if (g->unk8 == 0) {
-        fn_8002F1CC();
+        hub_get_script();
         if (PAD_cfec(1, 0x1000) != 0) {
             if (TestBit(g->flags, 1)) {
                 g->flags &= ~2;
@@ -3785,17 +3785,17 @@ done_cfec:
         }
     }
     if ((g->mode == 0 && g->phase < 0xA) || (g->mode == 2 && g->phase == 0xB)) {
-        g_map_pad.stick_x = fn_80092B08(0, 0);
-        g_map_pad.stick_y = fn_80092B08(0, 1);
-        g_map_pad.cstick_x = fn_80092B08(0, 2);
-        g_map_pad.cstick_y = fn_80092B08(0, 3);
-        g_map_pad.analog_l = fn_80092A08(0, 2);
-        g_map_pad.analog_r = fn_80092A08(0, 3);
+        g_map_pad.stick_x = game_pad_get_stick(0, 0);
+        g_map_pad.stick_y = game_pad_get_stick(0, 1);
+        g_map_pad.cstick_x = game_pad_get_stick(0, 2);
+        g_map_pad.cstick_y = game_pad_get_stick(0, 3);
+        g_map_pad.analog_l = game_pad_get_analog(0, 2);
+        g_map_pad.analog_r = game_pad_get_analog(0, 3);
     } else if (g->mode == 0x3E7) {
-        g_map_pad.cstick_x = fn_80092B08(0, 2);
-        g_map_pad.cstick_y = fn_80092B08(0, 3);
-        g_map_pad.analog_l = fn_80092A08(0, 2);
-        g_map_pad.analog_r = fn_80092A08(0, 3);
+        g_map_pad.cstick_x = game_pad_get_stick(0, 2);
+        g_map_pad.cstick_y = game_pad_get_stick(0, 3);
+        g_map_pad.analog_l = game_pad_get_analog(0, 2);
+        g_map_pad.analog_r = game_pad_get_analog(0, 3);
     }
 }
 
@@ -3905,8 +3905,8 @@ void fn_8001C97C(void)
         }
     }
     TestBit(g->flags2, 0);
-    fn_80094298(0, (Vec*) g_map_camera.offset);
-    fn_800943E8(0, (Vec*) g_map_camera.eye);
+    cam_get_interest(0, (Vec*) g_map_camera.offset);
+    cam_get_eye(0, (Vec*) g_map_camera.eye);
 }
 
 /* Per-frame update of the map camera: moves the focus toward the pointer (at most 25 units a frame), keeps it on the ground,
@@ -3928,7 +3928,7 @@ void fn_8001C74C(void)
     rot.x = g_map_camera.pitch;
     rot.y = g_map_camera.yaw;
     rot.z = 0.0f;
-    fn_800A28F4(m, &rot);
+    math_mtx_euler(m, &rot);
     PSMTXMultVec(m, &dir, &out);
     if (TestBit(g->pointer.flags, 20)) {
         mag = PSVECMag(&g->pointer.delta);
@@ -3945,7 +3945,7 @@ void fn_8001C74C(void)
     g_map_camera.offset[0] = g_map_camera.focus[0];
     g_map_camera.offset[2] = g_map_camera.focus[2];
     fn_8001B768((Vec*) g_map_camera.offset);
-    fn_8009421C(0, (Vec*) g_map_camera.offset);
+    cam_set_interest(0, (Vec*) g_map_camera.offset);
     g_map_camera.eye[0] = out.x + g_map_camera.offset[0];
     g_map_camera.eye[1] = out.y + g_map_camera.offset[1];
     g_map_camera.eye[2] = out.z + g_map_camera.offset[2];
@@ -3966,7 +3966,7 @@ void fn_8001C74C(void)
     if (g_map_camera.eye[1] < 1.0f + eye.y) {
         g_map_camera.eye[1] = 1.0f + eye.y;
     }
-    fn_8009436C(0, (Vec*) g_map_camera.eye);
+    cam_set_eye(0, (Vec*) g_map_camera.eye);
 }
 
 void fn_8001C464(void)
@@ -4133,7 +4133,7 @@ void fn_8001BB30(void)
     g_map_fog.rgb[1] = (u8) g_map_fog.rgbf[1];
     g_map_fog.rgb[2] = (u8) g_map_fog.rgbf[2];
     g_map_fog.end = g_map_fog.end + g_map_fog.end_step;
-    fn_800A4F18(g_map_fog.type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+    fog_set_simple(g_map_fog.type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
 }
 
 /* Unpacks the environment of the stage (fog and the first three lights of each of its three stories) into the keys the map blends
@@ -4356,7 +4356,7 @@ void fn_8001B0B4(void)
  * builds the bases and units, shows their models and initialises the unit rings. */
 void fn_8001AE84(void)
 {
-    HubScript* ctx = fn_8002F1CC();
+    HubScript* ctx = hub_get_script();
     MissionScript* script = fn_8002B848();
     int s;
     int i;
@@ -4391,13 +4391,13 @@ void fn_8001AE84(void)
         for (i = 0; i < 8; i++) {
             if (s == 2) {
                 fn_80096FB8(i + 0x1E, 1);
-                fn_80095C74(i + 0x1E, (Vec*) &g_map_units[2][i].x);
-                fn_80095B90(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+                model_set_pos(i + 0x1E, (Vec*) &g_map_units[2][i].x);
+                model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
             } else if (TestBit(g_map_units[s][i].flags, 0)) {
                 fn_80096FB8(s * 8 + i, 1);
-                fn_80095C74(s * 8 + i, (Vec*) &g_map_units[s][i].x);
+                model_set_pos(s * 8 + i, (Vec*) &g_map_units[s][i].x);
                 g_map_units[s][i].heading = atan2(g_map_units[s][i].vel_x, g_map_units[s][i].vel_z);
-                fn_80095B90(s * 8 + i, (Vec*) &g_map_units[s][i].unk38);
+                model_set_rot(s * 8 + i, (Vec*) &g_map_units[s][i].unk38);
             } else {
                 fn_80096FB8(s * 8 + i, 0);
             }
@@ -4562,8 +4562,8 @@ void fn_8001A27C(void)
         } else {
             g_map_units[2][i].flags |= 1;
             fn_80096FB8(i + 0x1E, 1);
-            fn_80095C74(i + 0x1E, (Vec*) &g_map_units[2][i].x);
-            fn_80095B90(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+            model_set_pos(i + 0x1E, (Vec*) &g_map_units[2][i].x);
+            model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
         }
     }
     cnt = 0;
@@ -4640,13 +4640,13 @@ void fn_8001A27C(void)
                             row[i].speed_class = a->monster[m].stats.speed;
                             node_of(&g_map_units[2][pl->base])->garrison[node_of(&g_map_units[2][pl->base])->garrison_count] = i;
                             node_of(&g_map_units[2][pl->base])->garrison_count++;
-                            fn_80096B38(slot, 4);
+                            model_set_default_set(slot, 4);
                             row[i].flags &= ~1;
                             fn_80096FB8(slot, 0);
                             row[i].z = g_map_units[2][pl->base].z;
                             row[i].x = g_map_units[2][pl->base].x;
                             row[i].y = g_map_units[2][pl->base].y;
-                            fn_80095C74(slot, (Vec*) &row[i].x);
+                            model_set_pos(slot, (Vec*) &row[i].x);
                         } else {
                             if (pl->mode == 1) {
                                 row[i].flags |= 1;
@@ -4668,16 +4668,16 @@ void fn_8001A27C(void)
                             row[i].target_z = row[i].z;
                             row[i].target_x = row[i].x;
                             row[i].heading = atan2(row[i].vel_x, row[i].vel_z);
-                            fn_80095C74(slot, (Vec*) &row[i].x);
-                            fn_80095B90(slot, (Vec*) &row[i].unk38);
+                            model_set_pos(slot, (Vec*) &row[i].x);
+                            model_set_rot(slot, (Vec*) &row[i].unk38);
                             fn_80096FB8(slot, 1);
                             if (s == 0) {
                                 row[i].flags &= ~2;
-                                fn_80096B38(slot, 0);
+                                model_set_default_set(slot, 0);
                                 row[i].unk1A = fn_8001B768((Vec*) &row[i].x);
                             } else {
                                 row[i].flags |= 2;
-                                fn_80096B38(slot, 4);
+                                model_set_default_set(slot, 4);
                             }
                         }
                     }
@@ -4729,7 +4729,7 @@ void fn_80019CE0(void)
                         g_map_units[s][i].target_z = g_map_units[2][g_map_units[s][i].base].z;
                         g_map_units[s][i].target_x = g_map_units[2][g_map_units[s][i].base].x;
                         g_map_units[s][i].target_y = g_map_units[2][g_map_units[s][i].base].y;
-                        fn_80096B38(slot, 4);
+                        model_set_default_set(slot, 4);
                         g_map_units[s][i].flags &= ~1;
                         fn_80096FB8(slot, 0);
                         a = (ArmySlot*) g_map_units[s][i].data;
@@ -4756,7 +4756,7 @@ void fn_80019CE0(void)
                     g_map_units[s][i].target_z = g_map_units[2][g_map_units[s][i].base].z;
                     g_map_units[s][i].target_x = g_map_units[2][g_map_units[s][i].base].x;
                     g_map_units[s][i].target_y = g_map_units[2][g_map_units[s][i].base].y;
-                    fn_80096B38(slot, 4);
+                    model_set_default_set(slot, 4);
                     g_map_units[s][i].flags &= ~1;
                     fn_80096FB8(slot, 0);
                     a = (ArmySlot*) g_map_units[s][i].data;
@@ -4816,7 +4816,7 @@ void fn_80019C14(u8 unit)
     *(Vec*) &u->target_x = g_map.pointer.dest;
     u->unk28 = 1.0f;
     fn_80096B14(unit, 4);
-    fn_80096B38(unit, 4);
+    model_set_default_set(unit, 4);
     u->flags |= 4;
     if (!TestBit(u->flags, 0)) {
         u->unk14 = 0xFF;
@@ -4838,7 +4838,7 @@ void fn_80019AAC(void)
         *(Vec*) &q->target_x = *(Vec*) &g_map_units[g->sel_side][g->sel_unit].x;
         q->unk28 = g_map_units[g->sel_side][g->sel_unit].radius;
         fn_80096B14(g->sel_queue[i], 4);
-        fn_80096B38(g->sel_queue[i], 4);
+        model_set_default_set(g->sel_queue[i], 4);
         q->flags |= 4;
         if (!TestBit(q->flags, 0)) {
             q->unk14 = g->sel_side;
@@ -4898,7 +4898,7 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
         slot = unit + side * 8;
         u->flags |= 2;
         fn_80096B14(slot, 4);
-        fn_80096B38(slot, 4);
+        model_set_default_set(slot, 4);
         if (tkind == 0xFF || tidx == 0xFF) {
             b = &g_map_units[2][u->base];
             fn_8002CF28((Vec*) &u->target_x, (Vec*) &b->x, (Vec*) &u->x, 1.0f + (b->radius + u->radius));
@@ -4923,7 +4923,7 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
         }
         u->unk1A = fn_8001B768((Vec*) &u->x);
         u->y = u->y + u->unk20;
-        fn_80095C74(slot, (Vec*) &u->x);
+        model_set_pos(slot, (Vec*) &u->x);
         fn_80096FB8(slot, 1);
         for (j = 0; j < BASE_NODE(u)->garrison_count; j++) {
             if (BASE_NODE(u)->garrison[j] == unit) {
@@ -5096,7 +5096,7 @@ void fn_80018F50(void)
 void fn_80018318(void)
 {
     MapScene* g = &g_map;
-    HubScript* ctx = fn_8002F1CC();
+    HubScript* ctx = hub_get_script();
     f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
     f32 dx;
     f32 dz;
@@ -5110,12 +5110,12 @@ void fn_80018318(void)
             for (i = 0; i < 8; i++) {
                 if (TestBit(g_map_units[s][i].flags, 0)) {
                     if (TestBit(g_map_units[s][i].flags, 1)) {
-                        fn_80096B38(s * 8 + i, 4);
+                        model_set_default_set(s * 8 + i, 4);
                     } else {
-                        fn_80096B38(s * 8 + i, 0);
+                        model_set_default_set(s * 8 + i, 0);
                     }
                 } else {
-                    fn_80096B38(s * 8 + i, 4);
+                    model_set_default_set(s * 8 + i, 4);
                 }
             }
         }
@@ -5146,7 +5146,7 @@ void fn_80018318(void)
                     g_map_units[s][i].vel_z = dz / len * speed[g_map_units[s][i].speed_class];
                     g_map_units[s][i].heading = atan2(g_map_units[s][i].vel_x, g_map_units[s][i].vel_z);
                 }
-                fn_80095B90(s * 8 + i, (Vec*) &g_map_units[s][i].unk38);
+                model_set_rot(s * 8 + i, (Vec*) &g_map_units[s][i].unk38);
                 g_map_units[s][i].flags &= ~4;
             }
             if (TestBit(g_map_units[s][i].flags, 1) && g_map_units[s][i].timer == 0) {
@@ -5187,7 +5187,7 @@ void fn_80018318(void)
                     if ((g_map_units[s][i].unk11 == 2 || g_map_units[s][i].unk11 == 0xFF) && fn_8002CFE0((Vec*) &g_map_units[s][i].x, (Vec*) &g_map_units[s][i].target_x, g_map_units[s][i].radius, g_map_units[s][i].unk28) != 0) {
                         g_map_units[s][i].flags &= ~2;
                         fn_80096B14(s * 8 + i, 0);
-                        fn_80096B38(s * 8 + i, 0);
+                        model_set_default_set(s * 8 + i, 0);
                     }
                     for (k = 0; k < g->node_count; k++) {
                         if (fn_8002CFE0((Vec*) &g_map_units[s][i].x, (Vec*) &g_map_units[2][k].x, g_map_units[s][i].radius, g_map_units[2][k].radius) != 0) {
@@ -5195,7 +5195,7 @@ void fn_80018318(void)
                             g_map_units[s][i].flags |= 8;
                             g_map_units[s][i].base = k;
                             fn_80096B14(s * 8 + i, 0);
-                            fn_80096B38(s * 8 + i, 0);
+                            model_set_default_set(s * 8 + i, 0);
                             break;
                         }
                     }
@@ -5214,12 +5214,12 @@ void fn_80018318(void)
                             g_map_units[s][i].z -= g_map_units[s][i].vel_z;
                             g_map_units[s][i].flags &= ~2;
                             fn_80096B14(s * 8 + i, 0);
-                            fn_80096B38(s * 8 + i, 0);
+                            model_set_default_set(s * 8 + i, 0);
                         }
                     }
                     g_map_units[s][i].flags |= 4;
                 }
-                fn_80095C74(s * 8 + i, (Vec*) &g_map_units[s][i].x);
+                model_set_pos(s * 8 + i, (Vec*) &g_map_units[s][i].x);
                 goto check_attack;
             }
             if (g->mode != 3 && g->mode != 4 && g->mode != 9 && (s32) ctx->pc == ctx->entry_b && TestBit(g_map_units[s][i].flags, 3)
@@ -5326,7 +5326,7 @@ int fn_80017B94(int side, int unit)
             g_map_units[side][unit].target_z = g_map_units[2][g_map_units[side][unit].base].z;
             g_map_units[side][unit].target_x = g_map_units[2][g_map_units[side][unit].base].x;
             g_map_units[side][unit].target_y = g_map_units[2][g_map_units[side][unit].base].y;
-            fn_80096B38(slot, 4);
+            model_set_default_set(slot, 4);
             g_map_units[side][unit].flags &= ~1;
             fn_80096FB8(slot, 0);
         } else if (node->garrison_count != 0) {
@@ -5431,7 +5431,7 @@ int fn_80017B94(int side, int unit)
             g_map_units[side][unit].target_z = g_map_units[2][g_map_units[side][unit].base].z;
             g_map_units[side][unit].target_x = g_map_units[2][g_map_units[side][unit].base].x;
             g_map_units[side][unit].target_y = g_map_units[2][g_map_units[side][unit].base].y;
-            fn_80096B38(slot, 4);
+            model_set_default_set(slot, 4);
             g_map_units[side][unit].flags &= ~1;
             fn_80096FB8(slot, 0);
             fn_800178B8(side, g_map_units[side][unit].base);
@@ -5457,7 +5457,7 @@ int fn_80017A6C(int side, int unit)
     g_map_units[side][unit].target_z = g_map_units[2][g_map_units[side][unit].base].z;
     g_map_units[side][unit].target_x = g_map_units[2][g_map_units[side][unit].base].x;
     g_map_units[side][unit].target_y = g_map_units[2][g_map_units[side][unit].base].y;
-    fn_80096B38(slot, 4);
+    model_set_default_set(slot, 4);
     g_map_units[side][unit].flags &= ~1;
     fn_80096FB8(slot, 0);
     return 1;
@@ -5470,7 +5470,7 @@ int fn_800178B8(int kind, int base)
     MapScene* g = &g_map;
 
     if (kind == 1) {
-        fn_800CA714(0x9008);
+        snd_play(0x9008);
         g->popup[1].flags |= 1;
         g->flags |= 1;
         lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
@@ -5480,7 +5480,7 @@ int fn_800178B8(int kind, int base)
         return 0;
     }
     if (!TestBit(g->player_node_mask, base)) {
-        fn_800CA714(0x9007);
+        snd_play(0x9007);
         g->popup[1].flags |= 1;
         g->flags |= 1;
         lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
@@ -5496,7 +5496,7 @@ int fn_800178B8(int kind, int base)
         g->player_node_mask |= 1 << base;
         return 1;
     }
-    fn_800CA714(0x9007);
+    snd_play(0x9007);
     g->popup[1].flags |= 1;
     g->flags |= 1;
     lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
@@ -5514,7 +5514,7 @@ void fn_80017780(int mode, u8 side, u8 unit, const char* text)
     u32 frame;
     int icon;
 
-    frame = fn_8009D960();
+    frame = sys_frame_count_get();
     u = &g_map_units[side][unit];
     fn_8002D188(&u->head, &screen);
     if (TestBit(u->flags, 0)) {
@@ -5572,9 +5572,9 @@ void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step)
                 c.g = (int) gr;
                 c.b = (int) b;
                 if (s == 2) {
-                    fn_8009590C(i + 0x1E, 1, &c);
+                    model_set_color_b(i + 0x1E, 1, &c);
                 } else {
-                    fn_8009590C(s * 8 + i, 1, &c);
+                    model_set_color_b(s * 8 + i, 1, &c);
                 }
                 if (fn_8002CFE0((Vec*) &g->pointer.pos, (Vec*) &g_map_units[s][i].x, g->pointer.margin, g_map_units[s][i].radius) != 0) {
                     if (!TestBit(g_map_units[s][i].flags, 11)) {
@@ -5753,12 +5753,12 @@ done:
                 g->flags |= 0x40000000;
                 for (b = 0; b < 8; b++) {
                     if (TestBit(g_map_units[2][b].flags, 0)) {
-                        fn_80095C74(b + 0x1E, (Vec*) &g_map_units[2][b].x);
-                        fn_80095B90(b + 0x1E, (Vec*) &g_map_units[2][b].unk38);
-                        fn_80095A88(b + 0x1E, &small);
+                        model_set_pos(b + 0x1E, (Vec*) &g_map_units[2][b].x);
+                        model_set_rot(b + 0x1E, (Vec*) &g_map_units[2][b].unk38);
+                        model_set_scale(b + 0x1E, &small);
                     }
                 }
-                fn_80095A88(0x27, &big);
+                model_set_scale(0x27, &big);
                 g->unk94 = 0x1E;
                 g->engage_state++;
                 return;
@@ -5899,7 +5899,7 @@ void fn_800166B8(void)
     int ang;
 
     fn_80096FB8(0x27, 1);
-    fn_80095A88(0x27, &scale);
+    model_set_scale(0x27, &scale);
     g_map.pointer.flags = 0;
     g_map.pointer.unk344.x = 0.0f;
     g_map.pointer.unk344.y = 0.0f;
@@ -6023,7 +6023,7 @@ void fn_80016058(void)
 #ifdef TARGET_PC
     port_map_pointer_begin();
 #endif
-    fn_800A20F4(&a, &b, &c, &plane);
+    math_plane_from_points(&a, &b, &c, &plane);
     if (g_map_pad.stick_x != 0 || g_map_pad.stick_y != 0) {
         g->pointer.screen_x = 0.3f * (f32) g_map_pad.stick_x + g->pointer.screen_x;
         g->pointer.screen_y = 0.3f * (f32) g_map_pad.stick_y + g->pointer.screen_y;
@@ -6067,10 +6067,10 @@ void fn_80016058(void)
         g->pointer.pos.x = g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].x;
         g->pointer.pos.z = g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].z;
     } else {
-        fn_800A2570(&g->pointer.ray, g->pointer.screen_x, g->pointer.screen_y);
-        fn_800A1FB8(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.pos);
-        fn_800A2570(&g->pointer.ray, g->pointer.prev_x, g->pointer.prev_y);
-        fn_800A1FB8(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.delta);
+        math_image_plane_to_world(&g->pointer.ray, g->pointer.screen_x, g->pointer.screen_y);
+        math_plane_intersect_line(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.pos);
+        math_image_plane_to_world(&g->pointer.ray, g->pointer.prev_x, g->pointer.prev_y);
+        math_plane_intersect_line(&plane, &g->pointer.ray, (Vec*) g_map_camera.eye, &g->pointer.delta);
         lim = 1440.0f - (2.0f + g->pointer.margin);
         g->pointer.delta.y = 0.0f;
         g->pointer.delta.x = g->pointer.delta.x - g->pointer.pos.x;
@@ -6153,8 +6153,8 @@ void fn_80015E98(HudXform* t)
         q.unkC = 0x9B9B9B9B;
         q.unk8 = 0;
         q.unk4 = 0;
-        fn_8009FA6C((GfxPrim*) &q, 1);
-        fn_8009FAD4((GfxPrim*) &q, 1);
+        prim_set_blend_mode((GfxPrim*) &q, 1);
+        prim_set_mtx((GfxPrim*) &q, 1);
         q.v[0].color.r = 0x80;
         q.v[0].color.g = 0x80;
         q.v[0].color.b = 0x80;
@@ -6171,8 +6171,8 @@ void fn_80015E98(HudXform* t)
         q.v[3].color.g = 0x80;
         q.v[3].color.b = 0x80;
         q.v[3].color.a = 0x80;
-        fn_800A2598(pts[0], (MtxPtr) t, (GfxPrim*) &q, depth);
-        fn_800A2598(pts[1], (MtxPtr) t, (GfxPrim*) &q, depth);
+        math_prim_to_view(pts[0], (MtxPtr) t, (GfxPrim*) &q, depth);
+        math_prim_to_view(pts[1], (MtxPtr) t, (GfxPrim*) &q, depth);
     }
 }
 
@@ -6185,7 +6185,7 @@ void fn_80015C20(void)
     g_map.clock[0].s.group = 0;
     g_map.clock[0].s.index = 0;
     g_map.clock[0].s.sub = 3;
-    g_map.clock[0].s.image = fn_8008FC84(0, 0, 3);
+    g_map.clock[0].s.image = asset_get_image(0, 0, 3);
     g_map.clock[0].s.u0 = 0.0f;
     g_map.clock[0].s.v0 = 0.0f;
     g_map.clock[0].s.u1 = 1.0f;
@@ -6206,7 +6206,7 @@ void fn_80015C20(void)
     g_map.clock[1].s.group = 0;
     g_map.clock[1].s.index = 0;
     g_map.clock[1].s.sub = 4;
-    g_map.clock[1].s.image = fn_8008FC84(0, 0, 4);
+    g_map.clock[1].s.image = asset_get_image(0, 0, 4);
     g_map.clock[1].s.u0 = 0.0f;
     g_map.clock[1].s.v0 = 0.0f;
     g_map.clock[1].s.u1 = 1.0f;
@@ -6227,7 +6227,7 @@ void fn_80015C20(void)
     g_map.clock[2].s.group = 0;
     g_map.clock[2].s.index = 0;
     g_map.clock[2].s.sub = 5;
-    g_map.clock[2].s.image = fn_8008FC84(0, 0, 5);
+    g_map.clock[2].s.image = asset_get_image(0, 0, 5);
     g_map.clock[2].s.u0 = 0.0f;
     g_map.clock[2].s.v0 = 0.0f;
     g_map.clock[2].s.u1 = 1.0f;
@@ -6454,7 +6454,7 @@ void fn_80014950(void)
     g_map.radar_sprite[0].s.group = 2;
     g_map.radar_sprite[0].s.index = 0;
     g_map.radar_sprite[0].s.sub = 0;
-    g_map.radar_sprite[0].s.image = fn_8008FC84(2, 0, 0);
+    g_map.radar_sprite[0].s.image = asset_get_image(2, 0, 0);
     g_map.radar_sprite[0].s.u0 = 0.0f;
     g_map.radar_sprite[0].s.v0 = 0.0f;
     g_map.radar_sprite[0].s.u1 = 1.0f;
@@ -6474,7 +6474,7 @@ void fn_80014950(void)
     g_map.radar_sprite[1].s.group = 0;
     g_map.radar_sprite[1].s.index = 0;
     g_map.radar_sprite[1].s.sub = 7;
-    im = fn_8008FC84(0, 0, 7);
+    im = asset_get_image(0, 0, 7);
     g_map.radar_sprite[1].s.image = im;
     fw = (f32) im->image->width;
     fh = (f32) im->image->height;
@@ -6501,7 +6501,7 @@ void fn_80014950(void)
     g_map.radar_sprite[2].s.sub = 7;
     g_map.radar_sprite[1].s.v1 = vb;
 
-    g_map.radar_sprite[2].s.image = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[2].s.image = asset_get_image(0, 0, 7);
     g_map.radar_sprite[2].s.u0 = ua;
     g_map.radar_sprite[2].s.v0 = va;
     g_map.radar_sprite[2].s.u1 = ub;
@@ -6521,7 +6521,7 @@ void fn_80014950(void)
     g_map.radar_sprite[3].s.group = 0;
     g_map.radar_sprite[3].s.index = 0;
     g_map.radar_sprite[3].s.sub = 7;
-    g_map.radar_sprite[3].s.image = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[3].s.image = asset_get_image(0, 0, 7);
     uc = 176.0f / fw;
     g_map.radar_sprite[3].s.u0 = ub;
     g_map.radar_sprite[3].s.v0 = va;
@@ -6542,7 +6542,7 @@ void fn_80014950(void)
     g_map.radar_sprite[4].s.group = 0;
     g_map.radar_sprite[4].s.index = 0;
     g_map.radar_sprite[4].s.sub = 7;
-    g_map.radar_sprite[4].s.image = fn_8008FC84(0, 0, 7);
+    g_map.radar_sprite[4].s.image = asset_get_image(0, 0, 7);
     g_map.radar_sprite[4].s.u0 = uc;
     g_map.radar_sprite[4].s.v0 = 224.0f / fh;
     g_map.radar_sprite[4].s.u1 = 208.0f / fw;
@@ -6659,7 +6659,7 @@ void fn_800140D0(void)
     oy = (g->radar_sprite[0].s.h * 0.5f) + (-240.0f + (f32) (g->radar_y + 5));
     fn_800ACB0C(1, (f32) g->radar_x, (f32) g->radar_y, (f32) ((int) g->radar_sprite[0].s.w + 0xA), (f32) ((int) g->radar_sprite[0].s.h + 0xA),
                 g->radar_alpha);
-    g->radar_sprite[0].s.image = fn_8008FC84(g->radar_sprite[0].s.group, g->radar_sprite[0].s.index, g->radar_sprite[0].s.sub);
+    g->radar_sprite[0].s.image = asset_get_image(g->radar_sprite[0].s.group, g->radar_sprite[0].s.index, g->radar_sprite[0].s.sub);
     fn_8002B1D4(&g->radar_sprite[0].s);
     bx = ox - half;
     by = oy - half;
@@ -6738,7 +6738,7 @@ void fn_80013C84(void)
     g->stat_icon.group = 0;
     g->stat_icon.index = 0;
     g->stat_icon.sub = 9;
-    g->stat_icon.image = fn_8008FC84(0, 0, 9);
+    g->stat_icon.image = asset_get_image(0, 0, 9);
     g->stat_icon.u0 = 0.0f;
     g->stat_icon.v0 = 0.0f;
     g->stat_icon.u1 = 1.0f;
@@ -6758,7 +6758,7 @@ void fn_80013C84(void)
     g->stat_sprite.group = 1;
     g->stat_sprite.index = 0;
     g->stat_sprite.sub = 0;
-    g->stat_sprite.image = fn_8008FC84(1, 0, 0);
+    g->stat_sprite.image = asset_get_image(1, 0, 0);
     g->stat_sprite.u0 = 0.0f;
     g->stat_sprite.v0 = 0.0f;
     g->stat_sprite.u1 = 1.0f;
@@ -6778,7 +6778,7 @@ void fn_80013C84(void)
     g->stat_portrait.s.group = 1;
     g->stat_portrait.s.index = 0;
     g->stat_portrait.s.sub = 0;
-    g->stat_portrait.s.image = fn_8008FC84(1, 0, 0);
+    g->stat_portrait.s.image = asset_get_image(1, 0, 0);
     g->stat_portrait.s.u0 = 0.2688356f;
     g->stat_portrait.s.v0 = 0.0f;
     g->stat_portrait.s.u1 = 0.7311644f;
@@ -6828,7 +6828,7 @@ void fn_80013C84(void)
     g->stat_trail.group = 0;
     g->stat_trail.index = 1;
     g->stat_trail.sub = 5;
-    g->stat_trail.tex = (GameTexBuf*) fn_8008FC84(0, 1, 5);
+    g->stat_trail.tex = (GameTexBuf*) asset_get_image(0, 1, 5);
     g->stat_trail.length = 8.0f;
     g->stat_trail.phase = 0.0f;
     g->stat_trail.u0 = 0.0f;
@@ -6855,7 +6855,7 @@ void fn_80013C84(void)
     g->stat_trail2.group = 0;
     g->stat_trail2.index = 1;
     g->stat_trail2.sub = 4;
-    g->stat_trail2.tex = (GameTexBuf*) fn_8008FC84(0, 1, 4);
+    g->stat_trail2.tex = (GameTexBuf*) asset_get_image(0, 1, 4);
     g->stat_trail2.length = 8.0f;
     g->stat_trail2.phase = 0.1f;
     g->stat_trail2.u0 = 0.0f;
@@ -6986,9 +6986,9 @@ void fn_80013614(void)
         fn_8002CBC8(&g->stat_portrait.s.color[3], 0, 4);
     }
     if (g->sel_side == 2) {
-        g->stat_portrait.s.image = fn_8008FC84(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
+        g->stat_portrait.s.image = asset_get_image(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
     } else {
-        g->stat_portrait.s.image = fn_8008FC84(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
+        g->stat_portrait.s.image = asset_get_image(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
     }
     g->stat_portrait.s.x = -320.0f + (f32) (g->stat_x + 5);
     g->stat_portrait.s.y = -240.0f + (f32) (g->stat_y + 5);
@@ -7033,7 +7033,7 @@ void fn_80012AF4(u8 alpha)
                 f32 hpm;
                 f32 bx;
                 f32 len;
-                g->stat_sprite.image = fn_8008FC84(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id, 0);
+                g->stat_sprite.image = asset_get_image(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id, 0);
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + j + 0x11);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
                 fn_8002B1D4(&g->stat_sprite);
@@ -7110,7 +7110,7 @@ void fn_80012AF4(u8 alpha)
                 } else {
                     g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x40;
                 }
-                g->stat_sprite.image = fn_8008FC84(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
+                g->stat_sprite.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
                 f = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + j + 0x11);
                 g->stat_sprite.y = f;
@@ -7130,7 +7130,7 @@ void fn_80012AF4(u8 alpha)
             fn_800AC2F0(0, &c, "ＯＮ\x81\x40ＳＡＬＥ！", (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + (g->stat_prog - 0x36)), 12.0f, 12.0f, 4.0f);
             g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x80;
         }
-        g->stat_sprite.image = fn_8008FC84(6, 0xA, 0);
+        g->stat_sprite.image = asset_get_image(6, 0xA, 0);
         f = -320.0f + (f32) (g->stat_x + 0xC7);
         g->stat_sprite.w = 56.0f;
         g->stat_sprite.x = f;
@@ -7296,7 +7296,7 @@ void fn_8001236C(u8 alpha)
         j = 0;
         while (j < MENU_NODE(base)->garrison_count) {
             if (MENU_NODE(base)->garrison[j] != 0xFF) {
-                spr.image = fn_8008FC84(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[j]].id, 0);
+                spr.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[j]].id, 0);
                 spr.color[3] = alpha;
                 spr.x = -320.0f + (f32) (g->stat_x + j % 4 * 0x40 + 0x11);
                 spr.y = -240.0f + (f32) (g->stat_y + j / 4 * 0x30 + 0x64);
@@ -7614,7 +7614,7 @@ void fn_8001068C(void)
     g_map.sel_side_icon.group = 5;
     g_map.sel_side_icon.index = 0;
     g_map.sel_side_icon.sub = 0;
-    g_map.sel_side_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_side_icon.image = asset_get_image(5, 0, 0);
     g_map.sel_side_icon.u0 = 0.0f;
     g_map.sel_side_icon.v0 = 0.0f;
     g_map.sel_side_icon.u1 = 1.0f;
@@ -7634,7 +7634,7 @@ void fn_8001068C(void)
     g_map.sel_unit_icon.group = 5;
     g_map.sel_unit_icon.index = 0;
     g_map.sel_unit_icon.sub = 0;
-    g_map.sel_unit_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_unit_icon.image = asset_get_image(5, 0, 0);
     g_map.sel_unit_icon.u0 = 0.0f;
     g_map.sel_unit_icon.v0 = 0.0f;
     g_map.sel_unit_icon.u1 = 1.0f;
@@ -7654,7 +7654,7 @@ void fn_8001068C(void)
     g_map.sel_drag.group = 5;
     g_map.sel_drag.index = 0;
     g_map.sel_drag.sub = 0;
-    g_map.sel_drag.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_drag.image = asset_get_image(5, 0, 0);
     g_map.sel_drag.u0 = 0.0f;
     g_map.sel_drag.v0 = 0.0f;
     g_map.sel_drag.u1 = 1.0f;
@@ -7674,7 +7674,7 @@ void fn_8001068C(void)
     g_map.sel_row.group = 5;
     g_map.sel_row.index = 0;
     g_map.sel_row.sub = 0;
-    g_map.sel_row.image = fn_8008FC84(5, 0, 0);
+    g_map.sel_row.image = asset_get_image(5, 0, 0);
     g_map.sel_row.u0 = 0.0f;
     g_map.sel_row.v0 = 0.0f;
     g_map.sel_row.u1 = 1.0f;
@@ -7694,7 +7694,7 @@ void fn_8001068C(void)
     g_map.sel_tag.group = 0;
     g_map.sel_tag.index = 1;
     g_map.sel_tag.sub = 6;
-    g_map.sel_tag.image = fn_8008FC84(0, 1, 6);
+    g_map.sel_tag.image = asset_get_image(0, 1, 6);
     g_map.sel_tag.u0 = 0.0f;
     g_map.sel_tag.v0 = 0.0f;
     g_map.sel_tag.u1 = 1.0f;
@@ -7716,7 +7716,7 @@ void fn_8001068C(void)
     g_map.sel_trail.group = 0;
     g_map.sel_trail.index = 1;
     g_map.sel_trail.sub = 4;
-    g_map.sel_trail.tex = (GameTexBuf*) fn_8008FC84(0, 1, 4);
+    g_map.sel_trail.tex = (GameTexBuf*) asset_get_image(0, 1, 4);
     g_map.sel_trail.length = 8.0f;
     g_map.sel_trail.phase = 0.1f;
     g_map.sel_trail.u0 = 0.0f;
@@ -7758,7 +7758,7 @@ void fn_8000F808(void)
     int i;
     int j;
 
-    frame = fn_8009D960();
+    frame = sys_frame_count_get();
     if (TestBit(g->sel_state, 12) && fn_8002CC2C(&g->sel_step, 0x30, 5) == 0) {
         g->sel_state &= ~0x1000;
         g->unk8--;
@@ -7823,9 +7823,9 @@ void fn_8000F808(void)
             fn_800ACB0C(1, (f32) (j * 2 + 0x208), (f32) (0x83 - j * 3), 90.0f, 70.0f, g->sel_alpha);
         }
         if (TestBit(g->sel_state, 20) || TestBit(g->sel_state, 21)) {
-            g->sel_unit_icon.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[1]].id, 0);
+            g->sel_unit_icon.image = asset_get_image(5, g_map_units[0][g->sel_queue[1]].id, 0);
         } else {
-            g->sel_unit_icon.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[0]].id, 0);
+            g->sel_unit_icon.image = asset_get_image(5, g_map_units[0][g->sel_queue[0]].id, 0);
         }
         g->sel_unit_icon.color[3] = g->sel_alpha;
         fn_8002B1D4(&g->sel_unit_icon);
@@ -7837,16 +7837,16 @@ void fn_8000F808(void)
         fn_800ACB0C(1, (f32) (s32) (315.0f + g->sel_drag.x), (f32) (s32) (235.0f + g->sel_drag.y), (f32) (s32) (10.0f + g->sel_drag.w),
                     (f32) (s32) (10.0f + g->sel_drag.h), g->sel_alpha);
         g->sel_drag.color[3] = g->sel_alpha;
-        g->sel_drag.image = fn_8008FC84(5, g_map_units[0][g->sel_queue[0]].id, 0);
+        g->sel_drag.image = asset_get_image(5, g_map_units[0][g->sel_queue[0]].id, 0);
         fn_8002B1D4(&g->sel_drag);
     }
     fn_800ACB0C(1, (f32) (g->sel_x + 0x4B), (f32) (g->sel_y + 0x3B), 138.0f, 106.0f, g->sel_alpha);
     g->sel_side_icon.color[0] = g->sel_side_icon.color[1] = g->sel_side_icon.color[2] = 0x80;
     g->sel_side_icon.color[3] = g->sel_alpha;
     if (g->sel_side == 2) {
-        g->sel_side_icon.image = fn_8008FC84(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
+        g->sel_side_icon.image = asset_get_image(6, ((MapNode*) g_map_units[2][g->sel_unit].data)->type, 0);
     } else {
-        g->sel_side_icon.image = fn_8008FC84(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
+        g->sel_side_icon.image = asset_get_image(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
     }
     fn_8002B1D4(&g->sel_side_icon);
     if (TestBit(g->unk5F0, 0)) {
@@ -7891,9 +7891,9 @@ void fn_8000F808(void)
         fn_800ACB0C(1, 302.0f, (f32) (i * g->sel_step + 0x50), 64.0f, 48.0f, g->sel_alpha);
         g->sel_row.y = -156.0f + (f32) (i * g->sel_step);
         if (g->sel_side == 2) {
-            g->sel_row.image = fn_8008FC84(6, ((MapNode*) g_map_units[2][i].data)->type, 0);
+            g->sel_row.image = asset_get_image(6, ((MapNode*) g_map_units[2][i].data)->type, 0);
         } else {
-            g->sel_row.image = fn_8008FC84(5, g_map_units[g->sel_side][i].id, 0);
+            g->sel_row.image = asset_get_image(5, g_map_units[g->sel_side][i].id, 0);
         }
         if (TestBit(g_map_units[g->sel_side][i].flags, 9)) {
             g->sel_row.color[1] = 0x80;
@@ -8028,7 +8028,7 @@ void fn_8000EEA4(void)
     int y;
     int x;
 
-    frame = fn_8009D960();
+    frame = sys_frame_count_get();
     if (TestBit(g->info_state, 14) && fn_8002CC58(&g->info_alpha, 0x80, 0x20) == 0) {
         g->info_state &= ~0x4000;
         g->unk8--;
@@ -8052,7 +8052,7 @@ void fn_8000EEA4(void)
             g->info_timer--;
         }
         if (g->info_timer == 0) {
-            fn_800CA714(0x9001);
+            snd_play(0x9001);
             g->info_cursor.flags |= 2;
             g->info_cursor.ix = g->info_cursor.jx;
             g->info_cursor.iy = g->info_cursor.jy;
@@ -8312,7 +8312,7 @@ void fn_8000E5C8(void)
     g_map.outline.group = 0;
     g_map.outline.index = 1;
     g_map.outline.sub = 4;
-    g_map.outline.tex = (GameTexBuf*) fn_8008FC84(0, 1, 4);
+    g_map.outline.tex = (GameTexBuf*) asset_get_image(0, 1, 4);
     g_map.outline.length = 8.0f;
     g_map.outline.phase = 0.1f;
     g_map.outline.u0 = 0.0f;
@@ -8391,7 +8391,7 @@ void fn_8000E210(void)
     g_map.trail.group = 0;
     g_map.trail.index = 1;
     g_map.trail.sub = 5;
-    g_map.trail.tex = (GameTexBuf*) fn_8008FC84(0, 1, 5);
+    g_map.trail.tex = (GameTexBuf*) asset_get_image(0, 1, 5);
     g_map.trail.length = 8.0f;
     g_map.trail.phase = 0.0f;
     g_map.trail.u0 = 0.0f;
@@ -8417,7 +8417,7 @@ void fn_8000E210(void)
     g_map.unit_icon.group = 5;
     g_map.unit_icon.index = 0;
     g_map.unit_icon.sub = 0;
-    g_map.unit_icon.image = fn_8008FC84(5, 0, 0);
+    g_map.unit_icon.image = asset_get_image(5, 0, 0);
     g_map.unit_icon.u0 = 0.0f;
     g_map.unit_icon.v0 = 0.0f;
     g_map.unit_icon.u1 = 1.0f;
@@ -8435,7 +8435,7 @@ void fn_8000E210(void)
     g_map.portrait.group = 1;
     g_map.portrait.index = 0;
     g_map.portrait.sub = 0;
-    g_map.portrait.image = fn_8008FC84(1, 0, 0);
+    g_map.portrait.image = asset_get_image(1, 0, 0);
     g_map.portrait.u0 = 0.0f;
     g_map.portrait.v0 = 0.0f;
     g_map.portrait.u1 = 1.0f;
@@ -8455,7 +8455,7 @@ void fn_8000E210(void)
     g_map.menu_sprite.group = 1;
     g_map.menu_sprite.index = 0;
     g_map.menu_sprite.sub = 0;
-    g_map.menu_sprite.image = fn_8008FC84(1, 0, 0);
+    g_map.menu_sprite.image = asset_get_image(1, 0, 0);
     g_map.menu_sprite.u0 = 0.0f;
     g_map.menu_sprite.v0 = 0.0f;
     g_map.menu_sprite.u1 = 1.0f;
@@ -8515,7 +8515,7 @@ void fn_8000BBA8(void)
     u8 slot;
     u8 v;
 
-    frame = fn_8009D960();
+    frame = sys_frame_count_get();
     base = &g_map_units[2][g_map.menu_base];
     node0 = MENU_NODE(base);
     unit = &g_map_units[node0->owner][node0->garrison[g_map.menu_slot]];
@@ -8728,7 +8728,7 @@ void fn_8000BBA8(void)
     /* the garrisoned units */
     for (i = 0; i < MENU_NODE(base)->garrison_count; i++) {
         if (MENU_NODE(base)->garrison[i] != 0xFF) {
-            g->unit_icon.image = fn_8008FC84(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[i]].id, 0);
+            g->unit_icon.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[i]].id, 0);
             g->unit_icon.color[3] = g->list_alpha;
             f = -320.0f + (f32) (g->list_x + i % 4 * 0x40 + 0x11);
             g->unit_icon.x = f;
@@ -8766,7 +8766,7 @@ void fn_8000BBA8(void)
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
                 int x = g->list_x + j + 0x11;
-                g->portrait.image = fn_8008FC84(1, ARMY_MON(a, fn_8002CD64(v)).id, 0);
+                g->portrait.image = asset_get_image(1, ARMY_MON(a, fn_8002CD64(v)).id, 0);
                 g->portrait.x = -320.0f + (f32) x;
                 g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
                 if (g->phase == 0x33 || g->phase == 0x34) {
@@ -8886,7 +8886,7 @@ void fn_8000BBA8(void)
                 } else {
                     g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x40;
                 }
-                g->portrait.image = fn_8008FC84(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
+                g->portrait.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
                 f = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
                 g->portrait.x = -320.0f + (f32) (g->list_x + off + 0x11);
                 g->portrait.y = f;
@@ -8906,7 +8906,7 @@ void fn_8000BBA8(void)
             fn_800AC2F0(0, &c, "ＯＮ\x81\x40ＳＡＬＥ！", (f32) (g->list_x + 0xC3), (f32) (g->list_y + (g->list_h - 0x36)), 12.0f, 12.0f, 4.0f);
             g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
         }
-        g->portrait.image = fn_8008FC84(6, 0xA, 0);
+        g->portrait.image = asset_get_image(6, 0xA, 0);
         f = -320.0f + (f32) (g->list_x + 0xC7);
         g->portrait.w = 56.0f;
         g->portrait.x = f;
@@ -9184,7 +9184,7 @@ void fn_80009414(void)
                 c.g = 0x80;
                 c.b = 0x80;
                 fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8C);
-                g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+                g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
                 g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
                 g->menu_sprite.w = 88.0f;
@@ -9243,7 +9243,7 @@ void fn_80009414(void)
                 }
                 id = ((u8*) MENU_NODE(base))[g->unkC47 + 0x1C];  /* x64-safe: pointer-free */
                 if (id != 0) {
-                    g->menu_sprite.image = fn_8008FC84(6, id + 0xA, 0);
+                    g->menu_sprite.image = asset_get_image(6, id + 0xA, 0);
                     g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x14);
                     g->menu_sprite.w = 56.0f;
                     g->menu_sprite.h = 56.0f;
@@ -9252,7 +9252,7 @@ void fn_80009414(void)
                     fn_8002B1D4(&g->menu_sprite);
                 }
                 fn_800ACB0C(2, (f32) (g->win_x + 0x10), (f32) (g->win_y + 0x30), 64.0f, 64.0f, g->menu_alpha_a);
-                g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+                g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x5C);
                 g->menu_sprite.w = 88.0f;
                 g->menu_sprite.h = 88.0f;
@@ -9274,7 +9274,7 @@ void fn_80009414(void)
         }
     } else if (g->phase == 29) {
         d.r = d.g = d.b = 0x80;
-        g->menu_sprite.image = fn_8008FC84(6, g->menu_slot + 0xB, 0);
+        g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
         g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
         g->menu_sprite.w = 132.0f;
         g->menu_sprite.h = 132.0f;
@@ -9310,7 +9310,7 @@ void fn_80009414(void)
                         g->menu_amount = g->menu_amount - refill_cost(g, base, k);
                     }
                 }
-                g->menu_sprite.image = fn_8008FC84(6, 0x11, 0);
+                g->menu_sprite.image = asset_get_image(6, 0x11, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
                 g->menu_sprite.w = 56.0f;
                 g->menu_sprite.h = 56.0f;
@@ -9378,7 +9378,7 @@ void fn_80009414(void)
                             g->menu_amount = g->menu_amount - shop_price(MENU_NODE(base), k);
                         }
                     }
-                    g->menu_sprite.image = fn_8008FC84(6, 0xA, 0);
+                    g->menu_sprite.image = asset_get_image(6, 0xA, 0);
                     g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
                     g->menu_sprite.w = 56.0f;
                     g->menu_sprite.h = 56.0f;
@@ -9460,7 +9460,7 @@ void fn_80009414(void)
                                 total += missing;
                             }
                         }
-                        g->menu_sprite.image = fn_8008FC84(6, 0xE, 0);
+                        g->menu_sprite.image = asset_get_image(6, 0xE, 0);
                         g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
                         g->menu_sprite.w = 56.0f;
                         g->menu_sprite.h = 56.0f;
@@ -9845,7 +9845,7 @@ void fn_80008668(void)
     g->sprite[4].s.group = 0;
     g->sprite[4].s.index = 0;
     g->sprite[4].s.sub = 7;
-    img = (GameTexImage**) fn_8008FC84(0, 0, 7);
+    img = (GameTexImage**) asset_get_image(0, 0, 7);
     g_map.sprite[4].s.image = img;
     im = *img;
     fw = im->width;
@@ -9964,7 +9964,7 @@ int fn_800079D4(void)
         fn_800AE710(0, g->sel_player);
         fn_800AE710(1, g->sel_enemy);
         fn_800AEE20(0);
-        fn_800CA714(0x9009);
+        snd_play(0x9009);
     }
     if (g->engage_frame >= 5) {
         fn_800AEDA0();
@@ -9997,7 +9997,7 @@ int fn_800079D4(void)
                     e->target_z = g_map_units[2][e->base].z;
                     e->target_x = g_map_units[2][e->base].x;
                     e->target_y = g_map_units[2][e->base].y;
-                    fn_80096B38(g->sel_enemy + 8, 4);
+                    model_set_default_set(g->sel_enemy + 8, 4);
                     g_map_units[1][g->sel_enemy].flags &= ~1;
                     fn_80096FB8(g->sel_enemy + 8, 0);
                     fn_800178B8(1, a->base);
@@ -10029,7 +10029,7 @@ int fn_800079D4(void)
                         e->target_z = g_map_units[2][e->base].z;
                         e->target_x = g_map_units[2][e->base].x;
                         e->target_y = g_map_units[2][e->base].y;
-                        fn_80096B38(g->sel_player, 4);
+                        model_set_default_set(g->sel_player, 4);
                         g_map_units[0][g->sel_player].flags &= ~1;
                         fn_80096FB8(g->sel_player, 0);
                         fn_800178B8(0, b->base);
@@ -10099,7 +10099,7 @@ int fn_800079D4(void)
                         if (t != 0x63) {
                             p->unk1A = t;
                             p->y = p->y + p->unk20;
-                            fn_80095C74(slot + i, (Vec*) &p->x);
+                            model_set_pos(slot + i, (Vec*) &p->x);
                             p->flags |= 4;
                         } else {
                             *(Vec*) &p->x = save;
@@ -10141,7 +10141,7 @@ int fn_800079D4(void)
                         a->z = tmp.z;
                         a->unk1A = fn_8001B768((Vec*) &a->x);
                         a->y = a->y + a->unk20;
-                        fn_80095C74(g->sel_player, (Vec*) &a->x);
+                        model_set_pos(g->sel_player, (Vec*) &a->x);
                         a->flags |= 4;
                     } else {
                         g->retreat_a_timer = 0;
@@ -10180,7 +10180,7 @@ int fn_800079D4(void)
                         b->z = tmp.z;
                         b->unk1A = fn_8001B768((Vec*) &b->x);
                         b->y = b->y + b->unk20;
-                        fn_80095C74(g->sel_enemy + 8, (Vec*) &b->x);
+                        model_set_pos(g->sel_enemy + 8, (Vec*) &b->x);
                         b->flags |= 4;
                     } else {
                         g->retreat_b_timer = 0;
@@ -10195,12 +10195,12 @@ int fn_800079D4(void)
         if (g->sel_player < g->player_units) {
             a->flags |= 2;
             fn_80096B14(g->sel_player, 4);
-            fn_80096B38(g->sel_player, 4);
+            model_set_default_set(g->sel_player, 4);
         }
         if (g->sel_enemy < g->enemy_units) {
             b->flags |= 2;
             fn_80096B14(g->sel_enemy + 8, 4);
-            fn_80096B38(g->sel_enemy + 8, 4);
+            model_set_default_set(g->sel_enemy + 8, 4);
         }
         g->sel_player = 0xFF;
         g->sel_enemy = 0xFF;
@@ -10303,7 +10303,7 @@ void fn_80007480(void)
     g->fx.spark_a.sub = 0;
     zero = 0.0f;
     radius = 10.0f;
-    g_map.fx.spark_a.tex = (GameTexBuf*) fn_8008FC84(0, 1, 0);
+    g_map.fx.spark_a.tex = (GameTexBuf*) asset_get_image(0, 1, 0);
     g_map.fx.spark_a.sx = 32.0f;
     g_map.fx.spark_a.sy = 32.0f;
     g_map.fx.spark_a.grow = 1.0f;
@@ -10347,7 +10347,7 @@ void fn_800072EC(void)
     g->fx.spark_b.sub = 1;
     zero = 0.0f;
     radius = 10.0f;
-    g_map.fx.spark_b.tex = (GameTexBuf*) fn_8008FC84(0, 1, 1);
+    g_map.fx.spark_b.tex = (GameTexBuf*) asset_get_image(0, 1, 1);
     g_map.fx.spark_b.sx = 32.0f;
     g_map.fx.spark_b.sy = 32.0f;
     g_map.fx.spark_b.grow = 1.0f;
@@ -10390,7 +10390,7 @@ void fn_80007108(void)
     g->fx.spark_c.group = 0;
     g->fx.spark_c.index = 1;
     g->fx.spark_c.sub = 2;
-    g_map.fx.spark_c.tex = (GameTexBuf*) fn_8008FC84(0, 1, 2);
+    g_map.fx.spark_c.tex = (GameTexBuf*) asset_get_image(0, 1, 2);
     base_r = 5.0f;
     height = 20.0f;
     g_map.fx.spark_c.sx = 4.0f;
@@ -10426,7 +10426,7 @@ void fn_80006F20(void)
 
     g->fx.dust.flags = 0;
     g->fx.dust.draw_count = 0;
-    g_map.fx.dust.tex = (GameTexBuf*) fn_8008FC84(0, 1, 7);
+    g_map.fx.dust.tex = (GameTexBuf*) asset_get_image(0, 1, 7);
     scale = 0.0001f;
     g_map.fx.dust.count = 0x40;
     g_map.fx.dust.unk10 = 3.0f;
@@ -10473,7 +10473,7 @@ void fn_80006C80(void)
             slot = side * 8 + i;
             if (TestBit(u->flags, MAPUNIT_ENEMY) == 0) {
                 g->fx.dust.rgba.a = u->dust_alpha;
-                if (fn_80097118(slot, NULL, NULL, 1.0f) != 0) {
+                if (model_is_in_view(slot, NULL, NULL, 1.0f) != 0) {
                     fn_80029EA4(&g->fx.dust, u->dust_view);
                 }
                 fn_8002CBFC(&u->dust_scale[0], 3.0f, 0.2f);
@@ -10486,7 +10486,7 @@ void fn_80006C80(void)
                 u->dust_scale[2] = 0.2f;
                 u->dust_alpha = 0x30;
             }
-            if (fn_80097118(slot, NULL, NULL, 1.0f) != 0) {
+            if (model_is_in_view(slot, NULL, NULL, 1.0f) != 0) {
                 if (u->unk1A == 5) {
                     fn_8002CC58(&u->spark_alpha, 0x20, 2);
                     g->fx.spark_a.color.a = u->spark_alpha;
@@ -10777,7 +10777,7 @@ static int bounds_fail(MapUnit* p, int slot)
     if (p->x > lim || p->x < -lim || p->z > lim || p->z < -lim) {
         p->flags &= ~2;
         fn_80096B14(slot, 0);
-        fn_80096B38(slot, 0);
+        model_set_default_set(slot, 0);
         return 1;
     }
     return 0;

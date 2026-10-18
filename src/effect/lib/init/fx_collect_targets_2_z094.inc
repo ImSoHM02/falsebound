@@ -21,8 +21,8 @@ static s32 fx_collect_targets_2_z094(void* arg, s32 cmd)
     w->v224[0] = 0;
     w->v224[1] = 0;
     w->v224[2] = 0;
-    mask_a = fn_800A8684();
-    mask_b = fn_800A86A4();
+    mask_a = effect_get_arg_c();
+    mask_b = effect_get_arg_b();
     i = 0;
     while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
         w->a[i] = fn_800AE52C(side, mon);

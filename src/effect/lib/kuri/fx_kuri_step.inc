@@ -49,9 +49,9 @@ static void fx_kuri_step(FxSlfCtl* ctl, s32 unused, FxKuriWork* w)
             if (ctl->flags & 1) {
                 PSMTXCopy(ctl->base, m1);
                 if (ctl->flags & 2) {
-                    fn_800A2A30(m1, &ctl->scale);
+                    math_mtx_scale_apply(m1, &ctl->scale);
                 }
-                fn_800A2894(m1, &ctl->pos);
+                math_mtx_translate_apply(m1, &ctl->pos);
                 PSMTXConcat(ctl->view, m1, ctl->full);
                 if (ctl->flags & 4) {
                     MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
@@ -62,7 +62,7 @@ static void fx_kuri_step(FxSlfCtl* ctl, s32 unused, FxKuriWork* w)
                 rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
                 rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
                 rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-                fn_800A27F8(m4, &ctl->scale, &rot, &ctl->pos);
+                math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
                 PSMTXConcat(m3, m4, ctl->full);
             }
             ctl->flags = 0;
@@ -97,7 +97,7 @@ static void fx_kuri_step(FxSlfCtl* ctl, s32 unused, FxKuriWork* w)
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
-        fn_800A3740(w->light_slot);
+        light_begin(w->light_slot);
     }
     for (i = 0; i < w->count; i++) {
         w->grow[i] += w->rate_c;

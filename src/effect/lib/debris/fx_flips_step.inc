@@ -36,8 +36,8 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
     f32 k;
     f32 w;
 
-    fn_80093340(view);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x37);
+    cam_copy_view_mtx(view);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x37);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             f++;
@@ -77,8 +77,8 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         }
         sz = f->size;
         f->size = sz + f->dsize;
-        fn_800930D8(cam);
-        fn_800A2894(cam, &f->pos);
+        cam_get_billboard_mtx(cam);
+        math_mtx_translate_apply(cam, &f->pos);
         PSMTXConcat(view, cam, mm);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
@@ -86,10 +86,10 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
-        fn_8009FA6C(&q.hdr, 1);
-        fn_8009F7DC(&q.hdr, tex, 0, 0, 0, 1, 1);
+        prim_set_blend_mode(&q.hdr, 1);
+        prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
         switch ((f->life_max - f->life) & 3) {
         case 0:
             q.v[0].uv = a0;
@@ -138,7 +138,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         c[3].x = -sz;
         c[3].y = -sz;
         c[3].z = 0.0f;
-        if (fn_800A2598(c, mm, &q.hdr, &depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, &depth) != 0) {
             switch ((f->flags >> 4) & 3) {
             case 1: {
                 Vec t = q.v[3].pos;
@@ -166,7 +166,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
                 break;
             }
             }
-            fn_800A0BE4(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
     return 1;

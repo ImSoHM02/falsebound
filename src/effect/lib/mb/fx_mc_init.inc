@@ -8,8 +8,8 @@ static s32 fx_mc_init(FxWaveCtl* ctl, s32 cmd, FxMcWork* w)
     s32 ret;
     u32 i;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 0x3A);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x28);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
         ret = 0;
     } else {

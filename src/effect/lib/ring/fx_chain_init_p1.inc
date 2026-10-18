@@ -99,12 +99,12 @@ static s32 fx_chain_init_p1(void* unused0, s32 unused1, FxChainTop* w)
     u8 b;
     u8 al;
 
-    w->tex[0] = (GameTexBuf*)fn_8008FC84(4, 0, 5);
-    w->tex[1] = (GameTexBuf*)fn_8008FC84(4, 0, 0x29);
-    w->tex[2] = (GameTexBuf*)fn_8008FC84(4, 0, 1);
-    w->tex[3] = (GameTexBuf*)fn_8008FC84(4, 0, 0x16);
-    w->tex[4] = (GameTexBuf*)fn_8008FC84(4, 0, 0x2D);
-    w->tex[5] = (GameTexBuf*)fn_8008FC84(4, 0, 0x12);
+    w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 5);
+    w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
+    w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 1);
+    w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x16);
+    w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
+    w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL
         && w->tex[5] != NULL) {
         ret = 0;

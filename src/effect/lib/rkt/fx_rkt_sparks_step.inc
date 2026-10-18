@@ -25,9 +25,9 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
     s32 tick;
 
     cursor = fn_800A0A24();
-    fn_800A0298(s->width, 5, NULL, 0);
-    tex = (GameTexBuf*)fn_8008FC84(4, 0, 0x25);
-    fn_80093340(view);
+    gfx_queue_line_width(s->width, 5, NULL, 0);
+    tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
         if (i != 0) {
             s++;
@@ -61,8 +61,8 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
         q.hdr.tag = 0x60;
         q.hdr.vtx_prog = 0x9DB9DB9DBull;
         q.hdr.next = NULL;
-        fn_8009FA6C(&q.hdr, 1);
-        fn_8009FAD4(&q.hdr, 1);
+        prim_set_blend_mode(&q.hdr, 1);
+        prim_set_mtx(&q.hdr, 1);
         {
             GXColor c_head = { 0xA0, 0xA0, 0x40, 0x80 };
             GXColor c_tail = { 0x60, 0x20, 0x00, 0x40 };
@@ -71,7 +71,7 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
             q.v[0].color = c_head;
             q.v[2].color = c_tail;
         }
-        fn_8009F7DC(&q.hdr, tex, 0, 2, 0, 0, 0);
+        prim_set_tex(&q.hdr, tex, 0, 2, 0, 0, 0);
         {
             GfxUV t0 = { 0.0f, 0.5f };
             GfxUV t1 = { 0.0f, 0.5f };
@@ -85,11 +85,11 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
         p[0].x = p[1].x + s->vel.x;
         p[0].y = p[1].y + s->vel.y;
         p[0].z = p[1].z + s->vel.z;
-        if (fn_800A2598(p, view, &q.hdr, depth) != 0) {
-            fn_800A0BE4(&q.hdr, NULL, (u32)(4.0f * depth[0]));
+        if (math_prim_to_view(p, view, &q.hdr, depth) != 0) {
+            gfx_submit(&q.hdr, NULL, (u32)(4.0f * depth[0]));
         }
     }
-    fn_800A0298(-1, -1, NULL, 0);
+    gfx_queue_line_width(-1, -1, NULL, 0);
     fn_800A0958((GfxPrim*)cursor, ot, 0);
     return 1;
 }
