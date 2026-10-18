@@ -747,6 +747,7 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
 #endif
     prim_set_blend_mode(&p.hdr, 0);
     prim_set_mtx(&p.hdr, 1);
+    p.color = *color;
     secs %= mb[2];
     {
         GfxUV uv0 = { 0.0f, 0.0f };
@@ -757,7 +758,6 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
 
         pos.x = 64.0f + (f32) x;
         pos.y = -(54.0f + (f32) y);
-        p.color = *color;
         p.v[0].uv = uv0;
         p.v[1].uv = uv1;
         p.v[2].uv = uv2;
