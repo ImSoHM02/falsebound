@@ -614,15 +614,15 @@ void fn_800C8664(void)
                         }
                         y = 3;
                     }
-                    m->unk144B = (y + 4) % 4;
                     m->unk144A = (x + 3) % 3;
+                    m->unk144B = (y + 4) % 4;
                     snd_play(0x9006);
                 } else if (rep & 0x60) {
                     int d = (rep & 0x40) ? -1 : 1;
 
-                    int t = m->unk1446[fast] + d;
+                    int t = m->unk1446[fast];
 
-                    m->unk1446[fast] = (t + 9) % 9;
+                    m->unk1446[fast] = (t + 9 + d) % 9;
                     fn_800C76D0();
                     snd_play(0x9006);
                 } else {
