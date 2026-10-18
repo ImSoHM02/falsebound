@@ -37,8 +37,8 @@ static void fx_shells2_place(void* unused, FxShells2Work* w, FxShells2Scratch* s
 {
     s32 base = w->seed * w->frame;
     s32 q;
-    s32 c1;
     s32 c2;
+    s32 c1;
     s32 n = 2;
     s32 g;
     s32 t1;
@@ -72,15 +72,13 @@ static void fx_shells2_place(void* unused, FxShells2Work* w, FxShells2Scratch* s
         t2 = c2;
         rad = (kr * (f32)q) / 16384.0f;
         for (k = 0; k < 64; k++) {
-            f = rad * fn_800A99F4(t1);
-            h = rad * fn_800A99F4(t1 + 0x4000);
-            s->pts[g][k].x = h * fn_800A99F4(t2);
+            f = rad * fn_800A99F4(t1 + k * 0x6385);
+            h = rad * fn_800A99F4(t1 + k * 0x6385 + 0x4000);
+            s->pts[g][k].x = h * fn_800A99F4(t2 + k * 0x9364);
             s->pts[g][k].y = f;
-            s->pts[g][k].z = h * fn_800A99F4(t2 + 0x4000);
+            s->pts[g][k].z = h * fn_800A99F4(t2 + k * 0x9364 + 0x4000);
             PSVECAdd(&s->org[g], &s->pts[g][k], &s->pts[g][k]);
             c2 += 0x9364;
-            t1 += 0x6385;
-            t2 += 0x9364;
             c1 += 0x6385;
         }
         s->alpha[g] = (w->amax * w->left[g]) / 16384;

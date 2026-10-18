@@ -8,8 +8,8 @@
 static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s)
 {
     s32 spin;
-    s32 a1;
     s32 a2;
+    s32 a1;
     s32 j;
     s32 n;
     s32 t1;
