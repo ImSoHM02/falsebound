@@ -32,10 +32,10 @@ typedef struct FxFnRingsWork_fxfunnelrings2r1 {
 
 static void fx_funnel_rings2_r1(void* unused, FxFnRingsWork_fxfunnelrings2r1* w, FxFnRingsScratch* s)
 {
-    s32 base;
+    s32 j;
     s32 i;
     s32 k;
-    s32 j;
+    s32 base;
     s32 a;
     s32 t;
     s32 m;
