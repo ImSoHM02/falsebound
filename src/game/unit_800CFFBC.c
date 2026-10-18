@@ -370,18 +370,25 @@ u8* fn_800D2FA0(u8* pc, int* wait)
 
 u8* fn_800D2F30(u8* pc, int* wait)
 {
-    int a = EVT_U8(pc, 0);
+    u8 a = EVT_U8(pc, 0);
     u8 b = EVT_U8(pc, 1);
+    u8* next = pc + 2;
 
     *wait = 0;
-    if (a != 0) {
-        if (a >= 0 && a < 7) {
-            asset_release(a - 1, b);
-        }
-    } else {
+    switch (a) {
+    case 0:
         model_empty(b, 0x270F);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        asset_release(a - 1, b);
+        break;
     }
-    return pc + 2;
+    return next;
 }
 
 u8* fn_800D2AD4(u8* pc, int* wait)
@@ -542,30 +549,36 @@ u8* fn_800D2AD4(u8* pc, int* wait)
 
 u8* fn_800D2A48(u8* pc, int* wait)
 {
-    int kind = EVT_U8(pc, 1);
+    EvtState* g = &lbl_801D10B8;
+    u8 kind = EVT_U8(pc, 1);
     u8 i = EVT_U8(pc, 0);
     u8 a = EVT_U8(pc, 2);
+    u8 b = EVT_U8(pc, 3);
     u8* next = pc + 4;
 
     *wait = 0;
-    if (kind != 0) {
-        if (kind >= 0 && kind < 7) {
-            if (i < EVT_SCREEN_COUNT) {
-                EvtScreen* s = &lbl_801D10B8.screen[i];
-                s->kind = kind - 1;
-                s->sub = a;
-                s->index = pc[3];
-                s->alpha = 0x80;
-                s->goal = 0x80;
-                return next;
-            }
-            return next;
+    switch (kind) {
+    case 0:
+        if (i < EVT_SCREEN_COUNT) {
+            g->anim[i] = a;
         }
-        return next;
-    }
-    if (i < EVT_SCREEN_COUNT) {
-        lbl_801D10B8.anim[i] = a;
-        return next;
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        if (i < EVT_SCREEN_COUNT) {
+            EvtScreen* s = &g->screen[i];
+
+            s->kind = kind - 1;
+            s->sub = a;
+            s->index = b;
+            s->alpha = 0x80;
+            s->goal = 0x80;
+        }
+        break;
     }
     return next;
 }
