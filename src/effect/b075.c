@@ -194,10 +194,10 @@ s32 _unresolved(void* arg, s32 cmd)
         w->strip.nseg = 0x28;
         w->strip.seed = (rand() >> 4) & 0xFF;
         w->strip.table = w->noise;
-        w->strip.scale_a = 3.0f;
+        w->strip.color = c_strip;
         w->strip.scale_b = 3.0f;
         w->strip.half = 0.300000012f;
-        w->strip.color = c_strip;
+        w->strip.scale_a = 3.0f;
         w->strip.pos = v;
         w->strip.rot.z = 1.04719758f * w->scale;
         w->light.life_max = 0x1E;
