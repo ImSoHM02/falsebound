@@ -750,7 +750,7 @@ u8* fn_800D22DC(u8* pc, int* wait)
 {
     EvtState* g = &lbl_801D10B8;
     EvtWindow* w;
-    u8 i = pc[0];
+    u8 i = EVT_U8(pc, 0);
     u32 flags = pc[1];
     u8 cr = pc[2];
     u8 cg = pc[3];
