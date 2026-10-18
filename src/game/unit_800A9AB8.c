@@ -437,7 +437,6 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
 
 int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
 {
-    u8* dst;
     int base = 210;
     int n;
     int len;
@@ -462,7 +461,6 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
     va_start(args, fmt);
     vsnprintf(buf, 0x100, fmt, args);
     len = strlen(buf);
-    dst = out;
     for (i = 0; i < len && n < max;) {
         size = 0;
         p = (u8*) buf + i;
@@ -514,7 +512,7 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
             }
         }
         if (cell >= 0) {
-            *dst++ = cell;
+            out[n] = cell;
             n++;
         }
         i += size;
