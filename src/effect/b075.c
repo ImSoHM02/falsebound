@@ -63,13 +63,13 @@ s32 _unresolved(B075Work* w, s32 cmd)
     static GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
     static GXColor c_strip = { 0x80, 0x60, 0x40, 0x80 };
     static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
-    GfxOT* ot;
     Vec tv;
     Vec v;
-    s32 i;
     s32 k;
+    GfxOT* ot;
     s32 slot;
     u8* np;
+    s32 i;
 
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
