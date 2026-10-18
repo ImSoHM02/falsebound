@@ -174,6 +174,7 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     f32 tw;
     f32 th;
     f32 sh;
+    f32 sw;
     int r;
     int c;
     DrawQuad q;
@@ -226,8 +227,9 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
         q.tex0.u = 0.0f;
         q.x0 = x;
         for (c = 0; c < 3; c++, cq++) {
-            q.x1 = q.x0 + (c == 1 ? w : (f32) *cq);
+            sw = c == 1 ? w : (f32) *cq;
             q.uv1.u = q.tex0.u + (f32) *cq / tw;
+            q.x1 = q.x0 + sw;
             if (((q.x0 - q.x1) >= 0.0f ? (q.x0 - q.x1) : -(q.x0 - q.x1)) > 0.000001f) {
                 if (((q.y0 - q.y1) >= 0.0f ? (q.y0 - q.y1) : -(q.y0 - q.y1)) > 0.000001f) {
                     gfx_draw_prim((GfxPrim*) &q);
