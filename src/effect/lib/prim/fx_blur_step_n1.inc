@@ -13,7 +13,7 @@ static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count)
     u32 prio;
     FxQuadT q;
     Mtx view;
-    Vec vp;
+    Vec pv[2]; /* only pv[1] (the view-space centre) is used; fx_blur_step's layout */
     f32 depth;
     s32 side;
     s32 mon;
@@ -61,10 +61,10 @@ static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count)
         gfx_set_z_mode(-1);
         fn_800A0300(-1);
         fn_800A0480(-1);
-        math_world_to_view(&b->pos, view, &vp, &depth);
+        math_world_to_view(&b->pos, view, &pv[1], &depth);
         fl = b->flags;
-        fx = vp.x * (633.0f / depth);
-        fy = -vp.y * (633.0f / depth);
+        fx = pv[1].x * (633.0f / depth);
+        fy = -pv[1].y * (633.0f / depth);
         prio = (u32)(4.0f * depth) - 10;
         if (fl & 0x80) {
             prio = 0;
@@ -81,12 +81,12 @@ static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count)
         prim_set_blend_mode(&q.q.hdr, b->blend);
         prim_set_tex(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
         q.q.v[0].pos.z = q.q.v[1].pos.z = q.q.v[2].pos.z = q.q.v[3].pos.z = 633.0f;
+        u1 = (320.0f + fx) / 640.0f;
+        v1 = (240.0f + fy) / 480.0f;
         q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = b->color;
         if (b->life < 0x10) {
             q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = (b->color.a >> 4) * b->life;
         }
-        u1 = (320.0f + fx) / 640.0f;
-        v1 = (240.0f + fy) / 480.0f;
         for (l = 0; l < b->count; l++) {
             a = b->step * (f32)l;
             c = 1.0f - a;
