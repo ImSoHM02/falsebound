@@ -1,6 +1,8 @@
 // Konami sound driver, unit 2: 0x800DDB3C-0x800E00AC (docs/sound-splits.md).
 // Stream control: pause/resume/stop masks, fades, the sound-effect script interpreter and the stream start requests.
 // Written in descending address order (-inline deferred,auto emits functions in reverse source order).
+/* fn_800DEC70 / fn_800DEC44 take the sound id as a u16 in this unit (driver_internal.h) */
+#define SND_SCRIPT_U16_ARG
 #include <sound/driver_internal.h>
 
 extern "C" {
@@ -124,24 +126,14 @@ int fn_800DFC90(int stream, int id, int code, u32 flags)
     return 1;
 }
 
-// 0x800DF6F8: start the stream voice for sound `sound` of stream bank `bank`
-int fn_800DF6F8(int bank, int sound)
+static inline void snd_stream_room(void)
 {
-    int ok = 1;
-    int en;
-    int count = 0;
-    int i;
-    int best;
     u32 best_pri = 0x1E;
+    int best;
+    int i;
+    int count = 0;
     u32 best_age = 0;
-    SndSound* snd;
-    SndStream* s;
-    SndVoice* v;
-    AXVPB* vp;
-    int vi;
-    u32 prev;
 
-    en = OSDisableInterrupts();
     for (i = 0; i < 64; i++) {
         SndVoice* w = &g_sd->voice[i];
         if (w->flags != 0) {
@@ -164,6 +156,45 @@ int fn_800DF6F8(int bank, int sound)
     if (count >= 0x40) {
         fn_800DBDB0(&g_sd->voice[best]);
     }
+}
+
+static inline void snd_stream_mark(u32 mask)
+{
+    int en = OSDisableInterrupts();
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        if (mask & 1) {
+            SndStream* t = &g_sd->stream[i];
+            if (t->flags != 0) {
+                t->state |= 0x20;
+                g_sd->voice[t->voice[0]].state |= 0x20;
+                if (t->flags & 0x20000000) {
+                    g_sd->voice[t->voice[1]].state |= 0x20;
+                }
+            }
+        }
+        mask >>= 1;
+    }
+    OSRestoreInterrupts(en);
+}
+
+// 0x800DF6F8: start the stream voice for sound `sound` of stream bank `bank`
+int fn_800DF6F8(int bank, int sound)
+{
+    AXVPB* vp;
+    AXPBADPCM* ad;
+    SndSound* snd;
+    SndVoice* v;
+    SndStream* s;
+    int i;
+    int en;
+    u32 prev;
+    int vi;
+    int ok = 1;
+
+    en = OSDisableInterrupts();
+    snd_stream_room();
     snd = &g_sd->stream_bank[bank].sound[sound];
     vi = fn_800DBE44(snd->priority);
     if (vi == -1) {
@@ -188,6 +219,7 @@ int fn_800DF6F8(int bank, int sound)
     v->f38 = 0;
     v->f3C = 0;
     vp = v->vpb;
+    ad = &vp->pb.adpcm;
     vp->pb.addr.loopFlag = s->mono != 0 ? 1 : snd->loop_flag;
     vp->pb.addr.format = snd->format;
     vp->pb.addr.loopAddressHi = s->loop_hi >> 16;
@@ -204,11 +236,11 @@ int fn_800DF6F8(int bank, int sound)
     vp->pb.src.last_samples[2] = 0;
     vp->pb.src.last_samples[3] = 0;
     vp->pb.type = s->mono != 0;
-    fn_800E24EC(vp->pb.adpcm.a, snd->coef, 0x10);
-    vp->pb.adpcm.gain = snd->gain;
-    vp->pb.adpcm.pred_scale = snd->pred_scale;
-    vp->pb.adpcm.yn1 = snd->yn1;
-    vp->pb.adpcm.yn2 = snd->yn2;
+    fn_800E24EC(ad->a, snd->coef, 0x10);
+    ad->gain = snd->gain;
+    ad->pred_scale = snd->pred_scale;
+    ad->yn1 = snd->yn1;
+    ad->yn2 = snd->yn2;
     vp->pb.adpcmLoop.loop_pred_scale = s->mono != 0 ? 0 : snd->loop_pred_scale;
     vp->pb.adpcmLoop.loop_yn1 = s->mono != 0 ? 0 : snd->loop_yn1;
     vp->pb.adpcmLoop.loop_yn2 = s->mono != 0 ? 0 : snd->loop_yn2;
@@ -246,25 +278,9 @@ int fn_800DF6F8(int bank, int sound)
     case 0x40000000:
         fn_800DE348(s->mask);
         break;
-    case (s32)0x80000000: {
-        u32 m = 1 << bank;
-        int en2 = OSDisableInterrupts();
-        for (i = 0; i < 6; i++) {
-            if (m & 1) {
-                SndStream* t = &g_sd->stream[i];
-                if (t->flags != 0) {
-                    t->state |= 0x20;
-                    g_sd->voice[t->voice[0]].state |= 0x20;
-                    if (t->flags & 0x20000000) {
-                        g_sd->voice[t->voice[1]].state |= 0x20;
-                    }
-                }
-            }
-            m >>= 1;
-        }
-        OSRestoreInterrupts(en2);
+    case (s32)0x80000000:
+        snd_stream_mark(1 << bank);
         break;
-    }
     default:
         ok = 0;
         break;
@@ -308,14 +324,14 @@ static inline void fadePitch(u32 mask, int time, int pitch, u32 bits)
     steps = time / 5;
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
-            SndStream* s = &g_sd->stream[i];
-            if (s->flags != 0) {
-                s->pitch_flags &= ~0xF0000;
-                s->pitch_flags |= bits;
-                s->pitch_target = pitch;
-                s->pitch_fixed = s->pitch << 8;
-                s->pitch_delta = ((pitch - s->pitch) << 8) / steps;
-                if (s->pitch_delta == 0) {
+            SndStreamTail* t = SND_TAIL(SndStreamTail, i, 0xEC);
+            if (t->s.flags != 0) {
+                t->s.pitch_flags &= ~0xF0000;
+                t->s.pitch_flags |= bits;
+                t->s.pitch_target = pitch;
+                t->s.pitch_fixed = t->s.pitch << 8;
+                t->s.pitch_delta = ((pitch - t->s.pitch) << 8) / steps;
+                if (t->s.pitch_delta == 0) {
                     fn_800DB604(SND_VF_STREAM_MASK, i, 0, bits);
                 }
             }
@@ -382,7 +398,7 @@ static inline void resumePaused(u32 mask)
 extern u32 lbl_801D15A0[];
 extern u32* lbl_8018E118[];
 
-int fn_800DEC70(int arg, int id)
+int fn_800DEC70(u16 arg, int id)
 {
     int vol1[6];
     int vol2[6];
@@ -393,6 +409,8 @@ int fn_800DEC70(int arg, int id)
     u32 flags;
     int en;
     int i;
+    int time;
+    int pitch;
 
     en = OSDisableInterrupts();
     for (i = 0; i < 6; i++) {
@@ -424,21 +442,6 @@ int fn_800DEC70(int arg, int id)
                         a1C, vol1[slot], vol2[slot], 0x40000000);
             break;
         }
-        case 6: {
-            u32 key = p[0];
-            u32 slot = p[1];
-            int fade = p[2];
-            int delay = p[3];
-            int a18 = p[4];
-            int a1C = p[5];
-            p += 6;
-            if (mask == 0) {
-                mask = 1 << slot;
-            }
-            fn_800DFEC8(arg, fn_800DC054("/sd_strm/", "str.pac"), key, lbl_801D15A0[key], slot, mask, flags, fade, delay, a18,
-                        a1C, vol1[slot], vol2[slot], 0x80000000);
-            break;
-        }
         case 4: {
             u32 op = p[0];
             u32 m = p[1];
@@ -448,13 +451,12 @@ int fn_800DEC70(int arg, int id)
                 fn_800DE6C8(m, p[0], p[1], p[2], 0x4000, 2);
                 p += 3;
                 break;
-            case 17: {
-                int time = p[0];
-                int pitch = p[1];
+            case 17:
+                time = p[0];
+                pitch = p[1];
                 p += 2;
                 fadePitch(m, time, pitch, 0x40000);
                 break;
-            }
             default:
                 ok = 0;
                 break;
@@ -471,17 +473,31 @@ int fn_800DEC70(int arg, int id)
                 fn_800DE6C8(m, p[0], p[1], p[2], 0x1000, 1);
                 p += 3;
                 break;
-            case 17: {
-                int time = p[0];
-                int pitch = p[1];
+            case 17:
+                time = p[0];
+                pitch = p[1];
                 p += 2;
                 fadePitch(m, time, pitch, 0x10000);
                 break;
-            }
             default:
                 ok = 0;
                 break;
             }
+            break;
+        }
+        case 6: {
+            u32 key = p[0];
+            u32 slot = p[1];
+            int fade = p[2];
+            int delay = p[3];
+            int a18 = p[4];
+            int a1C = p[5];
+            p += 6;
+            if (mask == 0) {
+                mask = 1 << slot;
+            }
+            fn_800DFEC8(arg, fn_800DC054("/sd_strm/", "str.pac"), key, lbl_801D15A0[key], slot, mask, flags, fade, delay, a18,
+                        a1C, vol1[slot], vol2[slot], 0x80000000);
             break;
         }
         case 7: {
@@ -518,8 +534,8 @@ int fn_800DEC70(int arg, int id)
         }
         case 17: {
             u32 m = p[0];
-            int time = p[1];
-            int pitch = p[2];
+            time = p[1];
+            pitch = p[2];
             int type = p[3];
             u32 bits;
             p += 4;
@@ -580,7 +596,7 @@ int fn_800DEC70(int arg, int id)
 }
 
 // 0x800DEC44: run a sound script and report whether it ran
-int fn_800DEC44(int arg, int id)
+int fn_800DEC44(u16 arg, int id)
 {
     return fn_800DEC70(arg, id) != 0;
 }
