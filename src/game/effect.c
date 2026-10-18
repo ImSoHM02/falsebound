@@ -3989,14 +3989,16 @@ s32 fn_800B9C60(s32 side)
 s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
 {
     ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
-    s32 group = mon + (side * 3 + 1);
     u8 id;
+
+    side = side * 3 + 1;
+    side = mon + side;
 
     if (as == NULL) {
         return 0;
     }
     id = as->id;
-    if (snd_set_group_bank(group, MON_ART(id) + 1, force) != 0 && (force != 0 || asset_load_mode.mode == 0)) {
+    if (snd_set_group_bank(side, MON_ART(id) + 1, force) != 0 && (force != 0 || asset_load_mode.mode == 0)) {
         snd_load_cues(0, MON_ART(id), force);
     }
     return 1;
@@ -5211,6 +5213,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 helper;
     s32 hi;
     s32 lo;
+    s32 v;
     s32 r;
     s32 i;
     s32 alive;
@@ -5283,8 +5286,9 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         dmg = 0;
     }
     if (hit_status != 0 && fn_800B76F0(side, mon, tside, tmon) != 0) {
-        hi = (s32) def->pas.value >> 8;
-        lo = (u8) def->pas.value;
+        v = def->pas.value;
+        hi = v >> 8;
+        lo = (u8) v;
         r = fn_800B81C0(tm, hi, lo);
         if (lo != 0 && r > 0) {
             if (side != tside) {
@@ -5298,8 +5302,9 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     for (i = 0; i < 3; i++) {
         sk = fn_800A5660(st->skill[i].id);
         if (sk != NULL && sk->category == 0 && sk->sub_effect == 0 && fn_800B76F0(side, mon, tside, tmon) != 0) {
-            hi = (s32) sk->value2 >> 8;
-            lo = (u8) sk->value2;
+            v = sk->value2;
+            hi = v >> 8;
+            lo = (u8) v;
             r = fn_800B81C0(tm, hi, lo);
             if (lo != 0 && r > 0) {
                 if (side != tside) {
@@ -6209,15 +6214,16 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     switch (sk->sub_effect) {
     case 0:
-        hi = (s32) sk->value2 >> 8;
-        lo = (u8) sk->value2;
+        v = sk->value2;
+        hi = v >> 8;
+        lo = (u8) v;
         r = fn_800B81C0(tm, hi, lo);
         if (lo != 0 && r > 0) {
             if (side != tside) {
                 fn_800BA328(side, 0xFA);
             }
             if (hi >= 4) {
-                mask = 1 << hi;
+                mask |= 1 << hi;
             }
         }
         break;
@@ -6362,8 +6368,9 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     switch (sk->sub_effect) {
     case 0: {
-        s32 hi = (s32) sk->value2 >> 8;
-        s32 lo = (u8) sk->value2;
+        s32 v = sk->value2;
+        s32 hi = v >> 8;
+        s32 lo = (u8) v;
 
         s32 r = fn_800B81C0(tm, hi, lo);
 
@@ -6372,7 +6379,7 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
                 fn_800BA328(side, 0xFA);
             }
             if (hi >= 4) {
-                mask = 1 << hi;
+                mask |= 1 << hi;
             }
         }
         break;
