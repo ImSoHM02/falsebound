@@ -3,7 +3,7 @@
 <desc id="d">Treemap of every unit, area proportional to code size, coloured by fuzzy match percentage. Green units are fully matched; solid green with a bright border is linked into the rebuilt binary.</desc>
 <rect width="1200" height="760" rx="8" fill="#0d1117"/>
 <text x="16" y="28" font-size="18" font-weight="700" fill="#e6edf3">Yu-Gi-Oh! The Falsebound Kingdom: decompilation progress</text>
-<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 71.8% matched, 59.8% linked, 2501 / 2732 functions. Effect-module column narrowed (area not to scale between the two groups).</text>
+<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 71.8% matched, 59.8% linked, 2502 / 2732 functions. Effect-module column narrowed (area not to scale between the two groups).</text>
 <g><rect x="16" y="62" width="580" height="652" rx="4" fill="#161b22"/>
 <text x="21" y="76" font-size="13" font-weight="600" fill="#e6edf3">main.dol  71.8% matched / 59.8% linked</text>
 <rect x="21.5" y="85.5" width="569" height="307.6" rx="3" fill="#1c2128"/>
@@ -661,9 +661,9 @@
 <text x="464.5" y="630.8" font-size="11" font-weight="600" fill="#e6edf3">Sound driver</text>
 <g><title>main/sound/unit_800DAF34: 16/25 functions, 25.3% matched code, 98.78% fuzzy, 11272 bytes, in progress</title><rect x="462" y="635.3" width="41.6" height="70.7" fill="#74b0ea"/>
 </g>
-<g><title>main/sound/unit_800DDB3C: 9/15 functions, 30.7% matched code, 92.99% fuzzy, 9584 bytes, in progress</title><rect x="504.7" y="635.3" width="35.2" height="70.7" fill="#74b0ea"/>
+<g><title>main/sound/unit_800DDB3C: 9/15 functions, 30.7% matched code, 97.75% fuzzy, 9584 bytes, in progress</title><rect x="504.7" y="635.3" width="35.2" height="70.7" fill="#74b0ea"/>
 </g>
-<g><title>main/sound/unit_800E00AC: 11/16 functions, 58.3% matched code, 93.26% fuzzy, 5652 bytes, in progress</title><rect x="540.9" y="635.3" width="47.1" height="30.9" fill="#74b0ea"/>
+<g><title>main/sound/unit_800E00AC: 11/16 functions, 58.3% matched code, 93.78% fuzzy, 5652 bytes, in progress</title><rect x="540.9" y="635.3" width="47.1" height="30.9" fill="#74b0ea"/>
 </g>
 <g><title>main/sound/unit_800E16C0: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 3540 bytes, linked</title><rect x="540.9" y="667.1" width="23.1" height="38.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M555 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -671,7 +671,7 @@
 <g><title>main/sound/unit_800E25F4: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 1740 bytes, linked</title><rect x="565" y="667.1" width="23" height="18.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M579 679.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sound/unit_800E2CC0: 1/3 functions, 15.7% matched code, 98.13% fuzzy, 1444 bytes, in progress</title><rect x="565" y="686.7" width="18.3" height="19.3" fill="#74b0ea"/>
+<g><title>main/sound/unit_800E2CC0: 2/3 functions, 45.9% matched code, 99.03% fuzzy, 1444 bytes, in progress</title><rect x="565" y="686.7" width="18.3" height="19.3" fill="#a9d2f5"/>
 </g>
 <g><title>main/sound/unit_800E2494: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 352 bytes, linked</title><rect x="584.3" y="686.7" width="3.7" height="19.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 </g>
