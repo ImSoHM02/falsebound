@@ -19,10 +19,9 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
     s32 m;
     s32 tick;
     u8 idx;
-    u8* p;
+    f32 fa, fb, fc;
     f32 x, y, z;
     s32 span;
-    f32 fa, fb, fc;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
