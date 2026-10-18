@@ -78,7 +78,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B075Work));
+        memset(arg, 0, sizeof(B075Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
