@@ -50,7 +50,7 @@ typedef struct B075Work {
     /* 0x18FC */ u8 noise[256];
 } B075Work;
 
-s32 _unresolved(B075Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
     static GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
     static GXColor c_rb_b = { 0x60, 0x00, 0x40, 0x40 };
@@ -63,14 +63,16 @@ s32 _unresolved(B075Work* w, s32 cmd)
     static GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
     static GXColor c_strip = { 0x80, 0x60, 0x40, 0x80 };
     static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    B075Work* w;
     Vec tv;
     Vec v;
-    s32 k;
     GfxOT* ot;
+    s32 k;
     s32 slot;
-    u8* np;
     s32 i;
+    u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
