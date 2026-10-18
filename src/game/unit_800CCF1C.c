@@ -863,8 +863,11 @@ void fn_800CE6E8(void)
 
 void fn_800CD904(void)
 {
-    TitleState* s = &lbl_801D108C;
+    TitleState* s;
+    int i;
+    u32 c2;
 
+    s = &lbl_801D108C;
     if (s->alpha[0] < 0x80) {
         u8 a = 0x80 - s->alpha[0];
         fn_800CD5C8(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
@@ -1012,13 +1015,12 @@ void fn_800CD904(void)
 
         if (a != 0) {
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
-            int i;
             int k;
 
             for (k = 1, i = 0; i < 2; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? 320.0f : -320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 3.0f;
-                u32 c2 = 0x40202000;
+                c2 = 0x40202000;
 
                 if (s->sel[0] == i) {
                     c2 = 0x80606000;
@@ -1062,7 +1064,7 @@ void fn_800CD904(void)
             for (j = 0; j < n; j++) {
                 f32 px = pts[j][2];
                 f32 py = pts[j][3];
-                u32 c2 = 0x40202000;
+                c2 = 0x40202000;
 
                 if (s->sel[2] == j) {
                     c2 = 0x80606000;
@@ -1079,13 +1081,12 @@ void fn_800CD904(void)
 
         if (a != 0) {
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
-            int i;
             int k;
 
             for (k = 2, i = 0; i < 2; i++, k += 2) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 6.0f;
-                u32 c2 = 0x40202000;
+                c2 = 0x40202000;
 
                 if (s->sel[1] == i) {
                     c2 = 0x80606000;
@@ -1101,13 +1102,12 @@ void fn_800CD904(void)
         if (a != 0) {
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
             u32 col = a | 0x80808000;
-            int i;
             int k;
 
             for (k = 2, i = 0; i < 5; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 7.0f;
-                u32 c2 = 0x40202000;
+                c2 = 0x40202000;
 
                 if (s->sel[3] == i) {
                     c2 = 0x80606000;
