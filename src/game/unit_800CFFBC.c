@@ -346,12 +346,16 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         }
         break;
     case 7:
-    case 8:
-        effect_module_load(kind - 7, sub, 0, 0);
-        if (kind - 7 == 0 && snd_set_group_bank(id + 1, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
+    case 8: {
+        int k = kind - 7;
+        int group = id + 1;
+
+        effect_module_load(k, sub, 0, 0);
+        if (k == 0 && snd_set_group_bank(group, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
             snd_load_cues(0, sub, 0);
         }
         break;
+    }
     case 9: {
         int scene = sys_scene_get(1);
         int v = dbg_var_get(6);
