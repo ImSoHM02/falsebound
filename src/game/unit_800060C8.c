@@ -3884,7 +3884,6 @@ void fn_8001C74C(void)
     Vec rot;
     Vec dir;
     Vec out;
-    Vec eye;
     f32 mag;
     f32 k;
 
@@ -3927,10 +3926,10 @@ void fn_8001C74C(void)
     if (g_map_camera.eye[2] < -1440.0f) {
         g_map_camera.eye[2] = -1440.0f;
     }
-    eye = *(Vec*) g_map_camera.eye;
-    fn_8001B768(&eye);
-    if (g_map_camera.eye[1] < 1.0f + eye.y) {
-        g_map_camera.eye[1] = 1.0f + eye.y;
+    dir = *(Vec*) g_map_camera.eye;
+    fn_8001B768(&dir);
+    if (g_map_camera.eye[1] < 1.0f + dir.y) {
+        g_map_camera.eye[1] = 1.0f + dir.y;
     }
     cam_set_eye(0, (Vec*) g_map_camera.eye);
 }
