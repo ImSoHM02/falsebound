@@ -331,6 +331,11 @@ static int move_blocked(MapUnit* p, int slot, int side, int self);
 double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 static void engage_overlay(void);
+static void spark_a_update(void);
+static void spark_b_update(void);
+static void spark_c_update(void);
+static void dust_update(void);
+void map_dead_cell_pos(Vec* out, int gx, int gz);
 /* @@NEXT_BATCH_ABOVE@@ */
 
 /* @@BLOCK_80024008@@ fn_80024008..fn_80025724 and their file-scope helpers go below this line, highest address first. */
@@ -1113,20 +1118,11 @@ void fn_800240F4(void)
 {
     HubScript* ctx;
     int j;
-    int k;
     MapUnit* b;
     MapScene* g = &g_map;
     MapUnit* u;
     int i;
-    f32 rad;
-    f32 cz;
-    s32 ang;
     s32 n;
-    MapScene* q0;
-    MapScene* q1;
-    MapScene* q2;
-    MapScene* q3;
-    int m;
 
     ctx = hub_get_script();
     if (fn_8002B848()->header.unk0[0] != 0) {
@@ -1208,53 +1204,10 @@ void fn_800240F4(void)
     if (g->mode != 3 && g->mode != 4 && g->mode != 9 && g->mode != 0x3E7) {
         fn_80016B04();
     }
-    q0 = &g_map;
-    for (i = 0; i < q0->fx.spark_a.count; i++) {
-        if (q0->fx.spark_a_parts[i].age > 0) {
-            q0->fx.spark_a_parts[i].pos.y += 0.4f;
-            if (fn_8002CBC8(&q0->fx.spark_a_parts[i].alpha, 0, 1) == 0) {
-                q0->fx.spark_a_parts[i].pos.y = 0.0f;
-                q0->fx.spark_a_parts[i].age = -(rand() % 8);
-                q0->fx.spark_a_parts[i].alpha = q0->fx.spark_a.color.a;
-            }
-        }
-    }
-    q1 = &g_map;
-    for (i = 0; i < q1->fx.spark_b.count; i++) {
-        if (q1->fx.spark_b_parts[i].age > 0) {
-            q1->fx.spark_b_parts[i].pos.y += 0.4f;
-            if (fn_8002CBC8(&q1->fx.spark_b_parts[i].alpha, 0, 4) == 0) {
-                q1->fx.spark_b_parts[i].pos.y = 0.0f;
-                q1->fx.spark_b_parts[i].age = -(rand() % 8);
-                q1->fx.spark_b_parts[i].alpha = q1->fx.spark_b.color.a;
-            }
-        }
-    }
-    q2 = &g_map;
-    for (k = 0; k < q2->fx.spark_c.count; k++) {
-        if (q2->fx.spark_c_parts[k].age > 0) {
-            q2->fx.spark_c_parts[k].pos.y *= 1.05f;
-            q2->fx.spark_c_parts[k].pos.x *= 1.1f;
-            q2->fx.spark_c_parts[k].pos.z *= 1.1f;
-            if (fn_8002CBC8(&q2->fx.spark_c_parts[k].alpha, 0, 8) == 0) {
-                ang = rand() % 0x10000;
-                ang *= 2;
-                cz = fn_800A99F4(ang + 0x4000);
-                rad = 5.0f + (f32) (k % 5);
-                q2->fx.spark_c_parts[k].pos.z = rad * cz;
-                q2->fx.spark_c_parts[k].pos.x = rad * fn_800A99F4(ang);
-                q2->fx.spark_c_parts[k].pos.y = 20.0f;
-                q2->fx.spark_c_parts[k].age = -(rand() % 8);
-                q2->fx.spark_c_parts[k].alpha = q2->fx.spark_c.color.a;
-            }
-        }
-    }
-    q3 = &g_map;
-    for (m = 0; m < q3->fx.dust.count; m++) {
-        q3->fx.dust_rots[m].x += 0.02f;
-        q3->fx.dust_rots[m].y += 0.02f;
-        q3->fx.dust_rots[m].z += 0.02f;
-    }
+    spark_a_update();
+    spark_b_update();
+    spark_c_update();
+    dust_update();
 }
 
 void fn_800240F0(void)
@@ -10503,6 +10456,82 @@ void fn_80006F20(void)
     }
 }
 
+/* Per-frame update of the four particle groups (fn_800240F4): rising sparks fade and respawn at the base, the ring sparks drift
+ * outward and respawn on a circle, the dust motes turn. */
+static void spark_a_update(void)
+{
+    MapScene* g = &g_map;
+    int i;
+
+    for (i = 0; i < g->fx.spark_a.count; i++) {
+        if (g->fx.spark_a_parts[i].age > 0) {
+            g->fx.spark_a_parts[i].pos.y += 0.4f;
+            if (fn_8002CBC8(&g->fx.spark_a_parts[i].alpha, 0, 1) == 0) {
+                g->fx.spark_a_parts[i].pos.y = 0.0f;
+                g->fx.spark_a_parts[i].age = -(rand() % 8);
+                g->fx.spark_a_parts[i].alpha = g->fx.spark_a.color.a;
+            }
+        }
+    }
+}
+
+static void spark_b_update(void)
+{
+    MapScene* g = &g_map;
+    int i;
+
+    for (i = 0; i < g->fx.spark_b.count; i++) {
+        if (g->fx.spark_b_parts[i].age > 0) {
+            g->fx.spark_b_parts[i].pos.y += 0.4f;
+            if (fn_8002CBC8(&g->fx.spark_b_parts[i].alpha, 0, 4) == 0) {
+                g->fx.spark_b_parts[i].pos.y = 0.0f;
+                g->fx.spark_b_parts[i].age = -(rand() % 8);
+                g->fx.spark_b_parts[i].alpha = g->fx.spark_b.color.a;
+            }
+        }
+    }
+}
+
+static void spark_c_update(void)
+{
+    MapScene* g = &g_map;
+    int k;
+    f32 rad;
+    f32 cz;
+    s32 ang;
+
+    for (k = 0; k < g->fx.spark_c.count; k++) {
+        if (g->fx.spark_c_parts[k].age > 0) {
+            g->fx.spark_c_parts[k].pos.y *= 1.05f;
+            g->fx.spark_c_parts[k].pos.x *= 1.1f;
+            g->fx.spark_c_parts[k].pos.z *= 1.1f;
+            if (fn_8002CBC8(&g->fx.spark_c_parts[k].alpha, 0, 8) == 0) {
+                ang = rand() % 0x10000;
+                ang *= 2;
+                cz = fn_800A99F4(ang + 0x4000);
+                rad = 5.0f + (f32) (k % 5);
+                g->fx.spark_c_parts[k].pos.z = rad * cz;
+                g->fx.spark_c_parts[k].pos.x = rad * fn_800A99F4(ang);
+                g->fx.spark_c_parts[k].pos.y = 20.0f;
+                g->fx.spark_c_parts[k].age = -(rand() % 8);
+                g->fx.spark_c_parts[k].alpha = g->fx.spark_c.color.a;
+            }
+        }
+    }
+}
+
+static void dust_update(void)
+{
+    MapScene* g = &g_map;
+    int m;
+
+    for (m = 0; m < g->fx.dust.count; m++) {
+        g->fx.dust_rots[m].x += 0.02f;
+        g->fx.dust_rots[m].y += 0.02f;
+        g->fx.dust_rots[m].z += 0.02f;
+    }
+}
+
 void fn_80006C80(void)
 {
     MapScene* g = &g_map;
@@ -10561,6 +10590,15 @@ void fn_80006C80(void)
         g->fx.spark_c.parts[i].age++;
     }
     g->fx.spark_c.draw_count++;
+}
+
+/* Stand-in (unlinked, see docs/hard-functions.md): the original had a stripped function here whose literals -1440.0, 32.0 and the
+ * signed int-to-float constant sit between fn_800060C8's and fn_80006C80's in .rodata. The map grid is 90 cells of 32 units from
+ * -1440 (fn_8001B768 is the inverse). Nothing calls it; the linker drops it. */
+void map_dead_cell_pos(Vec* out, int gx, int gz)
+{
+    out->x = -1440.0f + 32.0f * (f32) gx;
+    out->z = -1440.0f + 32.0f * (f32) gz;
 }
 
 int fn_800060C8(void)
