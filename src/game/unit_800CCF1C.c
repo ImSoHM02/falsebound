@@ -1237,17 +1237,17 @@ int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 
     if (h < 0.0f) {
         h = sy1 - sy0;
     }
+    x -= 320.0f;
+    y -= 240.0f;
     q.flags = 0x807;
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
-    x -= 320.0f;
-    y -= 240.0f;
     q.unkC = 0x9D9DB;
     q.unk8 = 0;
     q.unk4 = 0;
-    b = blend;
     q.flags |= 0x40000;
+    b = blend;
     prim_set_blend((GfxPrim*) &q, &b);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
