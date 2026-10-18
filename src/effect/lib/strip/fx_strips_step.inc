@@ -76,11 +76,12 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         }
         span = strip->life_max - strip->life + 1;
         for (m = 0; m < strip->nseg; m++) {
+            x = span * strip->scale_a;
             fa = strip->table[idx] - strip->table[idx + 1];
             fb = strip->table[idx + 2] - strip->table[idx + 3];
             fc = strip->table[idx + 4] - strip->table[idx + 5];
             idx += 6;
-            x = span * strip->scale_a * fa / 255.0f;
+            x = x * fa / 255.0f;
             y = strip->scale_b * fb / 255.0f;
             z = strip->scale_b * fc / 255.0f;
             c[0].x = -strip->half + y;
