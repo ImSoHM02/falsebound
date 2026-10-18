@@ -95,18 +95,18 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            c[0].x = y;
-            c[0].y = x;
             c[0].z = -strip->half + z;
-            c[1].x = y;
-            c[1].y = x;
+            c[0].y = x;
+            c[0].x = y;
             c[1].z = strip->half + z;
-            c[2].x = y;
-            c[2].y = -x;
+            c[1].y = x;
+            c[1].x = y;
             c[2].z = strip->half + z;
-            c[3].x = y;
-            c[3].y = -x;
+            c[2].y = -x;
+            c[2].x = y;
             c[3].z = -strip->half + z;
+            c[3].y = -x;
+            c[3].x = y;
             if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
