@@ -552,7 +552,7 @@ void fn_800C8664(void)
             }
             case 4: {
                 CardMenuRow* row = lbl_8018C950[mode];
-                int fast = (held >> 10) & 1;
+                int fast = (held & 0x400) != 0;
                 int k;
 
                 if (rep & 0x30000) {
