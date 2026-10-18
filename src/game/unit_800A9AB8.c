@@ -878,167 +878,169 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     int k;
     int yy;
 
-    if (block != NULL && page_a >= 0 && page_a < 4 && page_b >= 0 && page_b < 4) {
+    if (block == NULL || page_a < 0 || page_a >= 4 || page_b < 0 || page_b >= 4) {
+        return;
+    }
 #ifdef TARGET_PC
-        {
-            int pg;
+    {
+        int pg;
 
-            for (pg = 0; pg < 2; pg++) {
-                const TextSlot* ts = block->slot[pg == 0 ? page_a : page_b];
-                int si;
+        for (pg = 0; pg < 2; pg++) {
+            const TextSlot* ts = block->slot[pg == 0 ? page_a : page_b];
+            int si;
 
-                memset(shadow[pg], 0, sizeof(shadow[pg]));
-                for (si = 0; si < 8; si++, ts++) {
-                    u16 l = ts->len;
+            memset(shadow[pg], 0, sizeof(shadow[pg]));
+            for (si = 0; si < 8; si++, ts++) {
+                u16 l = ts->len;
 
-                    texts[pg][si] = ts->text;
-                    memcpy(&shadow[pg][si * 8 + 4], &l, 2);
-                    shadow[pg][si * 8 + 6] = ts->color;
-                    shadow[pg][si * 8 + 7] = (u8) (ts->valid | (ts->lit << 1) | (ts->style << 2));
-                }
-                pages[pg] = shadow[pg];
+                texts[pg][si] = ts->text;
+                memcpy(&shadow[pg][si * 8 + 4], &l, 2);
+                shadow[pg][si * 8 + 6] = ts->color;
+                shadow[pg][si * 8 + 7] = (u8) (ts->valid | (ts->lit << 1) | (ts->style << 2));
             }
+            pages[pg] = shadow[pg];
         }
+    }
 #else
-        pages[0] = (u8*) block + (page_a << 6);
-        pages[1] = (u8*) block + (page_b << 6);
+    pages[0] = (u8*) block + (page_a << 6);
+    pages[1] = (u8*) block + (page_b << 6);
 #endif
-        for (p = 0; p < 2; p++) {
-            ln = lines[p];
-            off = 0;
-            for (s = 0; s < 8; s++, off += 8, ln++) {
-                u8 fl;
-
-                ln->count = 0;
-                fl = pages[p][off + 7];
-                if (fl & 1) {
-                    int v = (fl >> 1) & 1 ? 0x80 : 0x20;
-                    u8* sl = pages[p] + off;
-                    u16 len;
-
-                    ln->tint[0].b = v;
-                    ln->tint[0].g = v;
-                    ln->tint[0].r = v;
-                    ln->tint[0].a = pages[p][off + 6];
-                    ln->tint[1].b = v;
-                    ln->tint[1].g = v;
-                    ln->tint[1].r = v;
-                    ln->tint[1].a = 0x80;
-                    ln->scale = 24.0f;
-                    len = *(u16*) (sl + 4);
-                    if (len & 0x4000) {
-#ifdef TARGET_PC
-                        u16* src = (u16*) texts[p][s];
-#else
-                        u16* src = *(u16**) sl;
-#endif
-                        u16* dst = ln->codes;
-
-                        ln->count = len & 0x1FFF;
-                        for (k = 0; k < ln->count; k++) {
-                            *dst++ = *src++;
-                        }
-                    } else if (len & 0x1FFF) {
-                        ln->count = fn_800911B8(0x100, ln->codes, len);
-#ifdef TARGET_PC
-                    } else if (texts[p][s] != NULL) {
-                        ln->count = fn_80090D1C(0x100, ln->codes, 0, texts[p][s]);
-                    }
-#else
-                    } else if (*(void**) sl != NULL) {
-                        ln->count = fn_80090D1C(0x100, ln->codes, 0, *(void**) sl);
-                    }
-#endif
-                    ln->width = ln->count * 12;
-                    if (ln->count > 16) {
-                        ln->scale = 384.0f / (f32) ln->count;
-                        ln->width = 0xC0;
-                    }
-                    if (maxlen[p] < ln->count) {
-                        maxlen[p] = ln->count;
-                        if (maxlen[p] > 16) {
-                            maxlen[p] = 16;
-                        }
-                    }
-                }
-            }
-        }
-        if (maxlen[0] > 10) {
-            indent[0] = (maxlen[0] - 10) * 12;
-        }
-        if (maxlen[1] > 10) {
-            indent[1] = (maxlen[1] - 10) * 12;
-        }
-        yy = y;
+    for (p = 0; p < 2; p++) {
+        ln = lines[p];
         off = 0;
-        for (s = 0; s < 8; s++, yy += 0x20, off += 8) {
-            if (lines[0][s].count != 0 || lines[1][s].count != 0) {
-                int big = lines[0][s].count < lines[1][s].count;
-                int small = big ^ 1;
-                TextLine* lg = &lines[big][s];
-                TextLine* sm = &lines[small][s];
+        for (s = 0; s < 8; s++, off += 8, ln++) {
+            u8 fl;
 
+            ln->count = 0;
+            fl = pages[p][off + 7];
+            if (fl & 1) {
+                int v = (fl >> 1) & 1 ? 0x80 : 0x20;
+                u8* sl;
+                u16 len;
+
+                ln->tint[0].b = v;
+                ln->tint[0].g = v;
+                ln->tint[0].r = v;
+                ln->tint[0].a = pages[p][off + 6];
+                sl = pages[p] + off;
+                ln->tint[1].b = v;
+                ln->tint[1].g = v;
+                ln->tint[1].r = v;
+                ln->tint[1].a = 0x80;
+                ln->scale = 24.0f;
+                len = *(u16*) (sl + 4);
+                if (len & 0x4000) {
 #ifdef TARGET_PC
-                for (k = 0; k < 2; k++) {
-                    if (lines[k][s].count != 0) {
-                        port_text_prompt_note(block, k, s, x - indent[k], yy, lines[k][s].width + 0x38, (pages[k][off + 7] >> 2) & 0x3F,
-                                              (pages[k][off + 7] >> 1) & 1, lines[k][s].tint[0].a);
+                    u16* src = (u16*) texts[p][s];
+#else
+                    u16* src = *(u16**) sl;
+#endif
+                    u16* dst = ln->codes;
+
+                    ln->count = len & 0x1FFF;
+                    for (k = 0; k < ln->count; k++) {
+                        *dst++ = *src++;
                     }
+                } else if (len & 0x1FFF) {
+                    ln->count = fn_800911B8(0x100, ln->codes, len);
+#ifdef TARGET_PC
+                } else if (texts[p][s] != NULL) {
+                    ln->count = fn_80090D1C(0x100, ln->codes, 0, texts[p][s]);
+                }
+#else
+                } else if (*(void**) sl != NULL) {
+                    ln->count = fn_80090D1C(0x100, ln->codes, 0, *(void**) sl);
                 }
 #endif
-                if (lg->count == sm->count && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1)) {
-                    fn_800ACAE4(0, &lg->tint[1], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
-                } else {
-                    if (sm->count != 0) {
-                        int any = 0;
+                ln->width = ln->count * 12;
+                if (ln->count > 16) {
+                    ln->scale = 384.0f / (f32) ln->count;
+                    ln->width = 0xC0;
+                }
+                if (maxlen[p] < ln->count) {
+                    maxlen[p] = ln->count;
+                    if (maxlen[p] > 16) {
+                        maxlen[p] = 16;
+                    }
+                }
+            }
+        }
+    }
+    if (maxlen[0] > 10) {
+        indent[0] = (maxlen[0] - 10) * 12;
+    }
+    if (maxlen[1] > 10) {
+        indent[1] = (maxlen[1] - 10) * 12;
+    }
+    yy = y;
+    off = 0;
+    for (s = 0; s < 8; s++, yy += 0x20, off += 8) {
+        if (lines[0][s].count != 0 || lines[1][s].count != 0) {
+            int big = lines[0][s].count < lines[1][s].count;
+            int small = big ^ 1;
+            TextLine* lg = &lines[big][s];
+            TextLine* sm = &lines[small][s];
 
-                        if (indent[0] != 0 || indent[1] != 0) {
-                            any = 1;
-                        }
-                        k = any == 0;
-                        if (lg->count == 0) {
-                            k = 0;
-                        }
-                        fn_800ACAE4(0, &sm->tint[k], (f32) (x - indent[small]), (f32) yy, (f32) (sm->width + 0x38), 0.0f);
-                    }
-                    if (lg->count != 0) {
-                        fn_800ACAE4(0, &lg->tint[0], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
-                    }
+#ifdef TARGET_PC
+            for (k = 0; k < 2; k++) {
+                if (lines[k][s].count != 0) {
+                    port_text_prompt_note(block, k, s, x - indent[k], yy, lines[k][s].width + 0x38, (pages[k][off + 7] >> 2) & 0x3F,
+                                          (pages[k][off + 7] >> 1) & 1, lines[k][s].tint[0].a);
                 }
-                if (lg->count != 0 && sm->count != 0 && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1) &&
-                    ((pages[big][off + 7] >> 2) & 0x3F) == ((pages[small][off + 7] >> 2) & 0x3F) && indent[big] == indent[small]) {
-                    fn_800ABB5C((pages[big][off + 7] >> 2) & 0x3F, &lg->tint[1], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
-                } else {
-                    if (sm->count != 0) {
-                        fn_800ABB5C((pages[small][off + 7] >> 2) & 0x3F, &sm->tint[0], (f32) (x - indent[small] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
-                    }
-                    if (lg->count != 0) {
-                        fn_800ABB5C((pages[big][off + 7] >> 2) & 0x3F, &lg->tint[0], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
-                    }
-                }
-                if (lines[1][s].count == lines[0][s].count && ((pages[0][off + 7] >> 1) & 1) == ((pages[1][off + 7] >> 1) & 1) && indent[0] == indent[1]) {
-                    int same = 0;
+            }
+#endif
+            if (lg->count == sm->count && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1)) {
+                fn_800ACAE4(0, &lg->tint[1], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
+            } else {
+                if (sm->count != 0) {
+                    int any = 0;
 
-                    for (k = 0; k < lines[0][s].count; k++) {
-                        if (lines[1][s].codes[k] != lines[0][s].codes[k]) {
-                            break;
-                        }
-                        same++;
+                    if (indent[0] != 0 || indent[1] != 0) {
+                        any = 1;
                     }
-                    if (same >= lines[0][s].count) {
-                        shade.a = lines[0][s].tint[1].a;
-                        fn_80091810(&shade, lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x2A), (f32) (yy + 6), lines[0][s].scale, -1.0f, 0.0f);
-                        fn_80091810(&lines[0][s].tint[1], lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x28), (f32) (yy + 4), lines[0][s].scale, -1.0f, 0.0f);
-                        continue;
+                    k = any == 0;
+                    if (lg->count == 0) {
+                        k = 0;
                     }
+                    fn_800ACAE4(0, &sm->tint[k], (f32) (x - indent[small]), (f32) yy, (f32) (sm->width + 0x38), 0.0f);
                 }
-                for (k = 0; k < 2; k++) {
-                    ln = &lines[k][s];
-                    if (ln->count != 0) {
-                        shade.a = ln->tint[0].a;
-                        fn_80091810(&shade, ln->count, ln->codes, (f32) (x - indent[k] + 0x2A), (f32) (yy + 6), ln->scale, -1.0f, 0.0f);
-                        fn_80091810(&ln->tint[0], ln->count, ln->codes, (f32) (x - indent[k] + 0x28), (f32) (yy + 4), ln->scale, -1.0f, 0.0f);
+                if (lg->count != 0) {
+                    fn_800ACAE4(0, &lg->tint[0], (f32) (x - indent[big]), (f32) yy, (f32) (lg->width + 0x38), 0.0f);
+                }
+            }
+            if (lg->count != 0 && sm->count != 0 && ((pages[big][off + 7] >> 1) & 1) == ((pages[small][off + 7] >> 1) & 1) &&
+                ((pages[big][off + 7] >> 2) & 0x3F) == ((pages[small][off + 7] >> 2) & 0x3F) && indent[big] == indent[small]) {
+                fn_800ABB5C((pages[big][off + 7] >> 2) & 0x3F, &lg->tint[1], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
+            } else {
+                if (sm->count != 0) {
+                    fn_800ABB5C((pages[small][off + 7] >> 2) & 0x3F, &sm->tint[0], (f32) (x - indent[small] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
+                }
+                if (lg->count != 0) {
+                    fn_800ABB5C((pages[big][off + 7] >> 2) & 0x3F, &lg->tint[0], (f32) (x - indent[big] + 0x10), (f32) (yy + 0x10), -1.0f, -1.0f);
+                }
+            }
+            if (lines[1][s].count == lines[0][s].count && ((pages[0][off + 7] >> 1) & 1) == ((pages[1][off + 7] >> 1) & 1) && indent[0] == indent[1]) {
+                int same = 0;
+
+                for (k = 0; k < lines[0][s].count; k++) {
+                    if (lines[1][s].codes[k] != lines[0][s].codes[k]) {
+                        break;
                     }
+                    same++;
+                }
+                if (same >= lines[0][s].count) {
+                    shade.a = lines[0][s].tint[1].a;
+                    fn_80091810(&shade, lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x2A), (f32) (yy + 6), lines[0][s].scale, -1.0f, 0.0f);
+                    fn_80091810(&lines[0][s].tint[1], lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x28), (f32) (yy + 4), lines[0][s].scale, -1.0f, 0.0f);
+                    continue;
+                }
+            }
+            for (k = 0; k < 2; k++) {
+                ln = &lines[k][s];
+                if (ln->count != 0) {
+                    shade.a = ln->tint[0].a;
+                    fn_80091810(&shade, ln->count, ln->codes, (f32) (x - indent[k] + 0x2A), (f32) (yy + 6), ln->scale, -1.0f, 0.0f);
+                    fn_80091810(&ln->tint[0], ln->count, ln->codes, (f32) (x - indent[k] + 0x28), (f32) (yy + 4), ln->scale, -1.0f, 0.0f);
                 }
             }
         }
