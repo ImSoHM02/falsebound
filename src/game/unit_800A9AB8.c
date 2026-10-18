@@ -989,11 +989,11 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                 }
             }
             for (k = 0; k < 2; k++) {
-                ln = &lines[k][s];
-                if (ln->count != 0) {
-                    shade.a = ln->tint[0].a;
-                    fn_80091810(&shade, ln->count, ln->codes, (f32) (x - indent[k] + 0x2A), (f32) (y + s * 0x20 + 6), ln->scale, -1.0f, 0.0f);
-                    fn_80091810(&ln->tint[0], ln->count, ln->codes, (f32) (x - indent[k] + 0x28), (f32) (y + s * 0x20 + 4), ln->scale, -1.0f, 0.0f);
+                if (lines[k][s].count != 0) {
+                    shade.a = lines[k][s].tint[0].a;
+                    fn_80091810(&shade, lines[k][s].count, lines[k][s].codes, (f32) (x - indent[k] + 0x2A), (f32) (y + s * 0x20 + 6), lines[k][s].scale, -1.0f, 0.0f);
+                    fn_80091810(&lines[k][s].tint[0], lines[k][s].count, lines[k][s].codes, (f32) (x - indent[k] + 0x28), (f32) (y + s * 0x20 + 4), lines[k][s].scale, -1.0f,
+                                0.0f);
                 }
             }
         }
