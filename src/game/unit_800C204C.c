@@ -1816,7 +1816,7 @@ void fn_800C6714(void)
     gfx_set_z_mode(-1);
     fn_800A0300(-1);
     fn_800A0480(-1);
-    fn_800C3204(0, 2, 0, 0x40404080, 0.0f, 0.0f, -1.0f, -1.0f);
+    fn_800C3204(0, 2, 0, 0.0f, 0.0f, -1.0f, -1.0f, 0x40404080);
     mode = m->mode[0];
     if (mode >= 6 || mode == 2 || mode == 5) {
         int t = m->unk1452 - 0x10;
@@ -2400,9 +2400,7 @@ void fn_800C4E98(u8 alpha)
     fn_800ABB84(5, 42.0f, 68.0f, 32.0f, 32.0f, alpha);
     for (i = 0; i < 9; i++) {
         if (i == 8) {
-            f32 fx = (f32) (0x3E + i * 0x15);
-
-            fn_800C3204(0, 0, 9, m->unk1446[held] == i ? col_sel : col_dim, fx, 58.0f, 21.0f, 21.0f);
+            fn_800C3204(0, 0, 9, (f32) (0x3E + i * 0x15), 58.0f, 21.0f, 21.0f, m->unk1446[held] == i ? col_sel : col_dim);
         } else {
             GXColor* cp = m->unk1446[held] == i ? &c3 : &c2;
 
@@ -2963,9 +2961,8 @@ int fn_800C3770(int id, int page, int x, int y, int w, int h, u32 color)
     case 8: {
         MonsterStats* st = &m->stats[id];
 
-        fn_800C3204(0, 0, 9,
-                    col.a | ((st->aff[2] * col.b / 128 << 8) | ((st->aff[0] * col.r / 128 << 24) | (st->aff[1] * col.g / 128 << 16))),
-                    (f32) (x + 0x3C), (f32) (y + 0x3C), 16.0f, 16.0f);
+        fn_800C3204(0, 0, 9, (f32) (x + 0x3C), (f32) (y + 0x3C), 16.0f, 16.0f,
+                    col.a | ((st->aff[2] * col.b / 128 << 8) | ((st->aff[0] * col.r / 128 << 24) | (st->aff[1] * col.g / 128 << 16))));
         break;
     }
     }
@@ -2998,7 +2995,7 @@ void fn_800C3514(int sub, int x, int y, int w, int h, u32 color)
     tmp.a = color;
     col = tmp;
     fn_800ACAE4(1, &col, (f32) x, (f32) y, (f32) w, (f32) h);
-    fn_800C3204(5, sub, 0, color, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    fn_800C3204(5, sub, 0, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8), color);
     col.b = 0;
     fn_800ACAE4(2, &col, (f32) x, (f32) y, (f32) w, (f32) h);
 }
@@ -3041,11 +3038,11 @@ void fn_800C323C(int sub, int x, int y, int w, int h, u32 color)
     tmp.a = color;
     col = tmp;
     fn_800ACAE4(1, &col, (f32) x, (f32) y, (f32) w, (f32) h);
-    fn_800C3204(1, sub, 0, color, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    fn_800C3204(1, sub, 0, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8), color);
     fn_800ACAE4(2, &col, (f32) x, (f32) y, (f32) w, (f32) h);
 }
 
-void fn_800C3204(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h)
+void fn_800C3204(u8 kind, u8 sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color)
 {
     fn_800C2F24(kind, sub, idx, color, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
