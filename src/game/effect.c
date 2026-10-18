@@ -3951,8 +3951,8 @@ s32 fn_800B9C60(s32 side)
 {
     BattleSide* bs = &lbl_801BF7E0.side[side];
     s32 i = 0;
-    s32 j;
     s32 k;
+    s32 j;
     s32 mask;
     s32 bit;
 
@@ -3969,14 +3969,10 @@ s32 fn_800B9C60(s32 side)
         mask = 0;
         for (j = 0; j < 3; j++) {
             bit = 1 << j;
-            if (bs->monster[0].slot->id == battle_combo_trio[k][j]) {
-                mask |= bit;
-            }
-            if (bs->monster[1].slot->id == battle_combo_trio[k][j]) {
-                mask |= bit;
-            }
-            if (bs->monster[2].slot->id == battle_combo_trio[k][j]) {
-                mask |= bit;
+            for (i = 0; i < 3; i++) {
+                if (bs->monster[i].slot->id == battle_combo_trio[k][j]) {
+                    mask |= bit;
+                }
             }
         }
         if (mask == 7) {
