@@ -792,25 +792,34 @@ u8* fn_800D22DC(u8* pc, int* wait)
 
 u8* fn_800D22A0(u8* pc, int* wait)
 {
-    u8 i = pc[0];
+    EvtState* g = &lbl_801D10B8;
+    u8 i = EVT_U8(pc, 0);
+    u8 a = EVT_U8(pc, 1);
+    u8 b = EVT_U8(pc, 2);
+    u8* next = pc + 3;
 
     *wait = 0;
     if (i < 2) {
-        lbl_801D10B8.curtain[i].alpha = pc[1];
-        lbl_801D10B8.curtain[i].goal = pc[2];
+        g->curtain[i].alpha = a;
+        g->curtain[i].goal = b;
     }
-    return pc + 3;
+    return next;
 }
 
 u8* fn_800D2258(u8* pc, int* wait)
 {
-    u8 i = pc[0];
+    EvtState* g = &lbl_801D10B8;
+    u8 i = EVT_U8(pc, 0);
+    u8 r = EVT_U8(pc, 1);
+    u8 gg = EVT_U8(pc, 2);
+    u8 b = EVT_U8(pc, 3);
+    u8* next = pc + 4;
 
     *wait = 0;
     if (i < 2) {
-        lbl_801D10B8.curtain_color[i] = (pc[1] << 24) | (pc[2] << 16) | (pc[3] << 8);
+        g->curtain_color[i] = (r << 24) | (gg << 16) | (b << 8);
     }
-    return pc + 4;
+    return next;
 }
 
 u8* fn_800D2218(u8* pc, int* wait)
@@ -831,8 +840,10 @@ u8* fn_800D2218(u8* pc, int* wait)
 
 u8* fn_800D21D0(u8* pc, int* wait)
 {
+    u16 id = EVT_U16(pc, 0);
+
     *wait = 0;
-    snd_play(EVT_U16(pc, 0));
+    snd_play(id);
     return pc + 2;
 }
 
