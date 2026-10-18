@@ -198,16 +198,15 @@ int fn_800E115C(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u1
 // 0x800E10BC: can sound `slot` of group `group` play? Starts it (fn_800E115C) when it is an ADPCM sound
 int fn_800E10BC(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan)
 {
-    SndBankRow* gb = SND_ROW(SndBankRow, group, 0x6020);
     u16 fmt;
 
-    if (slot >= gb->b.count || slot < 0) {
+    if (slot >= g_sd->group_bank[group].count || slot < 0) {
         return 0;
     }
     if (group > 8) {
         return 0;
     }
-    fmt = gb->b.sound[slot].format;
+    fmt = g_sd->group_bank[group].sound[slot].format;
     if (fmt == 0) {
         if (fn_800E115C(group, slot, flags, f3C, f38, ve_vol, vol, pan) == 0) {
             return 0;
