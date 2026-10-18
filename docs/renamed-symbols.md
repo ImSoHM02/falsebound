@@ -14,7 +14,8 @@ The batch rename of 2026-10-18 applied the names collected in `docs/proposed-nam
   - The game's out-of-line copies of HSD inlines got game names instead of `HSD_*` ones, so they never clash with the HSD headers: `fn_80093800` `cam_cobj_set_viewing_mtx`, `fn_80094718`/`fn_80094758`/`fn_800947A8` `game_obj_unref`/`game_obj_destroy`/`game_obj_ref_dec`; likewise `fn_800932E8` `cam_cobj_copy_inv_view_mtx`, `fn_80097C80` `model_jobj_blend_tree`, and the model helpers `model_blend_angle`, `model_lerp2`, `model_anim_set_frames`, `model_anim_set_rate`.
   - `fn_8009EEB4` (`sys_init`): `sys_core_init`, so it does not read as the unit `sys_init.c`. `Debug_Nop1`-`3`: `dbg_nop1`-`3`, `CamFx_*`: `cam_fx_*`.
 - Source-side names that went with them: `model.c`'s `g_model_aux` is now `g_model_afterimages`, the hub's `g_script` is `g_hub_script`, and the `#define` aliases (`g_sys`, `g_model_slots`, `g_hub`) are gone. `lbl_800EC950` (`s_gx_prim_types`) exists only in the source (`symbols.txt` covers it with `lbl_800EC934`). dtk's 0x104-byte `lbl_80195F7C` was split into the hub's four objects (`g_hub_script`, `hub_panel`, `hub_panel_cur`, `hub_icon_state`).
-- Not applied (still in `docs/proposed-names.md`): `lbl_800EBFE0` (its `symbols.txt` size covers nine path strings as well, so the rename needs a size fix first), the scene core's debug statics (`dbg_x`/`dbg_y` need dtk's 8-byte `lbl_801BBC68` split, `dbg_vx`/`dbg_vy`), and the unit renames (`fade.c`, `hub.c`).
+- Split as well as renamed: dtk's 0x118-byte `lbl_800EBFE0` is the int-to-float constant `float_magic_2p52` (0x4330000000000000, 8 bytes, local) followed by `asset_path.c`'s nine anonymous path literals `Texture/0_system/icon.tpl` .. `Texture/6_base/s%03d.tpl` (now `lbl_800EBFE8` .. `lbl_800EC0DC`, `data:string`, named like the unit's other literals); dtk's 8-byte `lbl_801BBC68` is the scene core's statics `dbg_x` (0x801BBC68) and `dbg_y` (0x801BBC6C), and `lbl_8018C140`/`lbl_8018C144` are `dbg_vx`/`dbg_vy` (all local; read from the debug-overlay bounce in `fade_screen_text`: x is offset by 320 and bounded at 240, y by 240 and 160).
+- Not applied: the unit renames (`fade.c`, `hub.c`), still in `docs/proposed-names.md`.
 
 ## Table
 
@@ -501,3 +502,7 @@ The batch rename of 2026-10-18 applied the names collected in `docs/proposed-nam
 | `lbl_801BBC70` | `g_sys` | `unit_8009C110.c` |
 | `fn_800A2BA8` | `particle_init` | `unit_800A2BA8.c` |
 | `lbl_801BC098` | `particle_work` | `unit_800A2BA8.c` |
+| `lbl_800EBFE0` | `float_magic_2p52` (8 bytes; the rest became `lbl_800EBFE8` .. `lbl_800EC0DC`) | `asset_path.c` |
+| `lbl_801BBC68` | `dbg_x` (0x801BBC68) + `dbg_y` (0x801BBC6C) | `unit_8009C110.c` |
+| `lbl_8018C140` | `dbg_vx` | `unit_8009C110.c` |
+| `lbl_8018C144` | `dbg_vy` | `unit_8009C110.c` |

@@ -4,15 +4,7 @@ Names that workers proposed for matched units, not yet applied to `config/GYFEA4
 
 Names are proposals inferred from the code; they can be refined later. Use `snake_case` with a subsystem prefix (`cam_`, `model_`, `gfx_`, `snd_`, `scene_`, ...).
 
-**The entries applied by the batch rename of 2026-10-18 moved to `docs/renamed-symbols.md`** (old name, new name, unit; it also says where a proposal was changed). What is left:
-
-## Not applied yet
-
-| Symbol | Proposed | Why it waits |
-|---|---|---|
-| `lbl_800EBFE0` | `float_magic_2p52` (8 bytes) | `symbols.txt` sizes it 0x118: the rest is nine path strings from `0x800EBFE8` (`asset_path.c`). Fix the size (and check the split) before naming it. |
-| `lbl_801BBC68` | `dbg_x`, `dbg_y` | dtk's 8-byte object is the scene core's two 4-byte statics (`unit_8009C110.c`); needs a split in `symbols.txt` (and their order checked against the code). |
-| `lbl_8018C140` / `lbl_8018C144` | `dbg_vx` / `dbg_vy` | `.data` statics of `unit_8009C110.c` (both initialised to 16, so check which is which in the code first). |
+**The entries applied by the batch rename of 2026-10-18 moved to `docs/renamed-symbols.md`** (old name, new name, unit; it also says where a proposal was changed). What is left (2026-10-18: the unit renames and the prototype notes):
 
 ## Unit renames
 
