@@ -2,7 +2,8 @@
  * Places up to 2 shells of 64 points (like fx_sphere64_place): shell g has the progress prog[g] (negative counts as
  * 0), the radius kr[g] * progress / 16384 (1.05 times larger on odd frames) round its own start point, and its alpha
  * is amax * left[g] / 16384. The second shell is skipped when the shell count (k60 + 1 against k64) says so; the angle
- * seeds carry over from the first shell to the second.
+ * seeds carry over from the first shell to the second (one running point counter m over both shells, as in
+ * fx_funnel_helix2; the radius is assigned inside the point loop).
  */
 typedef struct FxShells2Work {
     /* 0x000 */ u8 pad0[0x50];
@@ -37,13 +38,12 @@ static void fx_shells2_place(void* unused, FxShells2Work* w, FxShells2Scratch* s
 {
     s32 base = w->seed * w->frame;
     s32 q;
-    s32 c1;
     s32 c2;
+    s32 c1;
     s32 n = 2;
     s32 g;
-    s32 t1;
-    s32 t2;
     s32 k;
+    s32 m;
     f32 kr;
     f32 f;
     f32 h;
@@ -54,6 +54,7 @@ static void fx_shells2_place(void* unused, FxShells2Work* w, FxShells2Scratch* s
     }
     c1 = base + 0x2B8A3;
     c2 = base + 0x407BC;
+    m = 0;
     for (g = 0; g < n; g++) {
         q = w->prog[g];
         if (q < 0) {
@@ -68,20 +69,15 @@ static void fx_shells2_place(void* unused, FxShells2Work* w, FxShells2Scratch* s
         } else {
             s->org[g] = w->start1;
         }
-        t1 = c1;
-        t2 = c2;
-        rad = (kr * (f32)q) / 16384.0f;
         for (k = 0; k < 64; k++) {
-            f = rad * fn_800A99F4(t1);
-            h = rad * fn_800A99F4(t1 + 0x4000);
-            s->pts[g][k].x = h * fn_800A99F4(t2);
+            rad = (kr * (f32)q) / 16384.0f;
+            f = rad * fn_800A99F4(c1 + m * 0x6385);
+            h = rad * fn_800A99F4(c1 + m * 0x6385 + 0x4000);
+            s->pts[g][k].x = h * fn_800A99F4(c2 + m * 0x9364);
             s->pts[g][k].y = f;
-            s->pts[g][k].z = h * fn_800A99F4(t2 + 0x4000);
+            s->pts[g][k].z = h * fn_800A99F4(c2 + m * 0x9364 + 0x4000);
             PSVECAdd(&s->org[g], &s->pts[g][k], &s->pts[g][k]);
-            c2 += 0x9364;
-            t1 += 0x6385;
-            t2 += 0x9364;
-            c1 += 0x6385;
+            m++;
         }
         s->alpha[g] = (w->amax * w->left[g]) / 16384;
     }

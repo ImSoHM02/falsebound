@@ -3837,3 +3837,27 @@ No module linked; two shared bodies exact, two closer (fuzzy 181 rose, 74 to 100
 * Tools (worktree `build/ls/`): `fsc.py` (copy of `link1/fsc.py` with `FSC_SRC`), `var.py`/`apply.py` (old/new text
   variants), `combo.py` (all subsets), `decl.py` (declaration permutations / climb), `declset.py`, `regmap.py`
   (register mapping of a diff), `fz.py` (fuzzy compare), `left.py` (modules near linking), `idx.py`.
+
+## Link lane F, funnel family (2026-10-19, Opus): every function of b000, b002, b162, b163, b172, b173, b181, b182 exact
+
+All eight modules now have no non-exact function (objdiff 100%, `233 files OK`, `main.dol: OK`, `equiv_check` WARN 116, MISSING 0;
+fuzzy 38 rose, 37 to 100%, 0 dropped). **Not linked yet** (the lane ran out of time before the link step): each needs the usual
+`#pragma section code_type ".init"` before the prolog include, its inits declared after it, `effect_matching` and the
+`ldscript_template` line, then `data_check`. Their `.rodata` was already identical.
+
+* **`fx_funnel_rings2`** (+ `_r1` b002, `_r2` b130/b149/b157, `_r3` z088): declarations `j, i, k, base` (j first, base last).
+* **`fx_funnel_helix2`** (+ `_r1` z164/z182) and **`fx_shells2_place`** (+ `_r1` b130/b149/b157, `_r2` z064/z068/z154, `_r3` z088): the angles
+  come from **one running point counter over both helices/shells**: `m = 0;` before the outer loop, `fn(a1 + m * 0x6385)` etc. in the point
+  loop, `m++` at its end; the persistent `a1 += step` user counters and the per-helix copies `t1 = a1` (or `t1 + k * step`) were wrong.
+  The compiler turns `a1 + m * step` into an induction variable that it creates in the outer loop after the org pointer, which is
+  what put it above the row pointer. The radius is a user variable **assigned inside the point loop** (`rad = amp * (f32)n / 16384.0f;`,
+  hoisted by the compiler: this keeps the target's order of the two hoisted float constants), declared after `sb, sa`. `_r2`
+  (the fixed two-shell copy) also needs `kr = 1.05f * kr;` and `f = fabs(...)` before `h *= 0.5f`.
+* **`fx_orbit64_place`** (+ `_r1` b002/z088): the sums written left to right, **`a = ang + v1 + v2;` and `a = t23 + v3 + v4;`**
+  (the parenthesised `ang + (v1 + v2)` made MWCC reassociate to `v1 + (v2 + ang)`, and with it the parameters were coloured first,
+  r30/r31, instead of last, r15/r16), plus the declaration order `t28, t27, i, k, t24, t23, t22, v1, v2, v3, b1, b2, v4, q, n, ang, a`
+  (read off the target: registers descend with declaration order for these). Finding it: `build/lf/regmap.py` in the lane worktree
+  prints the target-to-ours register permutation per variant with variable names, which showed the parameters as one rotated block.
+* Tools (lane worktree `build/lf/`, copy to `build/cw/worker_tools/link_f/`): `pv.py`/`climb.py` (variant scorer, decl/option/block
+  climb), `sd.py` (diff), `rebody.py` (library body under a copy's signature), `regmap.py`, `probe.py`, `exp/` (MWCC experiments).
+

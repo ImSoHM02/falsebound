@@ -288,3 +288,6 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
 | Counter vs induction variable, `fx_fabs` | "Near links lane" (Levers) |
 | Matrix block written out | twenty-fourth run |
 | What is left | each lane's last "Left" list; `docs/hard-functions.md` |
+- **Running counter across nested loops** (link lane F): two persistent angles stepped per point over two helices were one counter `m` (`a + m * step`), not user counters plus per-helix copies (`fx_funnel_helix2`, `fx_shells2_place`). A loop-invariant value assigned inside the inner loop (`rad = ...;`) can be the original (hoisted by MWCC).
+- **Write sums left to right** (`a = ang + v1 + v2;`): a parenthesised `ang + (v1 + v2)` reassociates and can rotate the whole register assignment, parameters included (`fx_orbit64_place`). `build/lf/regmap.py` (lane F) shows the permutation.
+

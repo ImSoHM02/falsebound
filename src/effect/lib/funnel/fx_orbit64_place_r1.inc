@@ -19,28 +19,28 @@ typedef struct FxOrbit64Work_fxorbit64placer1 {
 
 static void fx_orbit64_place_r1(void* unused, FxOrbit64Work_fxorbit64placer1* w, FxOrbit64Scratch* s)
 {
+    f32 k2cc = w->k2cc;
+    s32 t28;
+    s32 t27;
     s32 i;
     s32 k;
     s32 t24;
-    s32 t28;
+    s32 t23;
     s32 t22;
-    f32 k2cc = w->k2cc;
-    Vec pt;
-    s32 b2;
-    s32 n;
-    Vec cam;
-    s32 ang;
     s32 v1;
     s32 v2;
     s32 v3;
     s32 b1;
-    s32 t27;
-    s32 q;
+    s32 b2;
     s32 v4;
-    s32 t23;
+    s32 q;
+    s32 n;
+    s32 ang;
+    s32 a;
+    Vec pt;
+    Vec cam;
     f32 f;
     f32 g;
-    s32 a;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 64; i++) {
@@ -77,10 +77,10 @@ static void fx_orbit64_place_r1(void* unused, FxOrbit64Work_fxorbit64placer1* w,
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             g = f * fn_800A99F4(a + 0x4000);
             f = f * fn_800A99F4(a);
-            a = t23 + (v3 + v4);
+            a = t23 + v3 + v4;
             pt.x = f * fn_800A99F4(a);
             pt.y = g;
             pt.z = f * fn_800A99F4(a + 0x4000);

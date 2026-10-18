@@ -9,10 +9,10 @@
  */
 static void fx_funnel_rings2(void* unused, FxFnRingsWork* w, FxFnRingsScratch* s)
 {
-    s32 base;
+    s32 j;
     s32 i;
     s32 k;
-    s32 j;
+    s32 base;
     s32 a;
     s32 t;
     s32 m;

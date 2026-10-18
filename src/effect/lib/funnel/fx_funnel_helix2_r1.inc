@@ -31,16 +31,18 @@ static void fx_funnel_helix2_r1(void* unused, FxFnHelixWork_fxfunnelhelix2r1* w,
     s32 a1;
     s32 a2;
     s32 j;
-    s32 k;
     s32 n;
+    s32 k;
+    s32 m;
     f32 amp;
-    f32 rad;
-    f32 sa;
     f32 sb;
+    f32 sa;
+    f32 rad;
 
     spin = w->spin * w->frame;
     a1 = spin + 0x2B8A3;
     a2 = spin + 0x407BC;
+    m = 0;
     for (j = 0; j < 2; j++) {
         n = w->n[j];
         if (n < 0) {
@@ -55,16 +57,15 @@ static void fx_funnel_helix2_r1(void* unused, FxFnHelixWork_fxfunnelhelix2r1* w,
         } else {
             s->org[j] = w->pos1;
         }
-        rad = amp * (f32)n / 16384.0f;
         for (k = 0; k < 64; k++) {
-            sb = rad * fn_800A99F4(a1);
-            sa = rad * fn_800A99F4(a1 + 0x4000);
-            s->pts[j][k].x = sa * fn_800A99F4(a2);
+            rad = amp * (f32)n / 16384.0f;
+            sb = rad * fn_800A99F4(a1 + m * 0x6385);
+            sa = rad * fn_800A99F4(a1 + m * 0x6385 + 0x4000);
+            s->pts[j][k].x = sa * fn_800A99F4(a2 + m * 0x9364);
             s->pts[j][k].y = sb;
-            s->pts[j][k].z = sa * fn_800A99F4(a2 + 0x4000);
+            s->pts[j][k].z = sa * fn_800A99F4(a2 + m * 0x9364 + 0x4000);
             PSVECAdd(&s->org[j], &s->pts[j][k], &s->pts[j][k]);
-            a1 += 0x6385;
-            a2 += 0x9364;
+            m++;
         }
         s->alpha[j] = w->alpha * w->fade[j] / 16384;
     }
