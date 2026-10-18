@@ -3817,13 +3817,13 @@ void fn_800BA268(void)
 /* @fn fn_800BA1D8 */
 void fn_800BA1D8(void)
 {
-    BattleSide* s = lbl_801BF7E0.side;
+    BattleState* b = &lbl_801BF7E0;
     s32 i;
     s32 j;
     BattleMonster* m;
 
-    for (i = 0; i < 2; i++, s++) {
-        m = s->monster;
+    for (i = 0; i < 2; i++) {
+        m = b->side[i].monster;
         for (j = 0; j < 3; j++, m++) {
             if (m->slot != NULL) {
                 fn_800BA11C((u32) m->slot->stats.hp_max >> 5, &m->slot->stats.hp, &m->hp_shown);
@@ -4006,18 +4006,19 @@ s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
 s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
-    BattleMonster* am = &b->side[side].monster[mon];
+    int i;
+    BattleMonster* am;
     SndCue* cue;
     u16 anim;
-    s32 group;
-    s32 i;
 
+    am = &b->side[side].monster[mon];
     anim = effect_slot_age(b->unk3F0);
-    group = mon + (side * 3 + 1);
+    side = side * 3 + 1;
+    side = mon + side;
     if (am->slot == NULL) {
         return 0;
     }
-    if (snd_group_loaded(group) == 0) {
+    if (snd_group_loaded(side) == 0) {
         return 0;
     }
     cue = snd_get_cues(0, MON_ART(am->slot->id));
@@ -4041,7 +4042,7 @@ s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
                 }
                 break;
             }
-            snd_play_in_group(group, cue->sound);
+            snd_play_in_group(side, cue->sound);
         }
     }
     return 1;
@@ -4378,15 +4379,15 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
 /* @fn fn_800B8D20 */
 s32 fn_800B8D20(void)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[0];
+    BattleState* b = &lbl_801BF7E0;
     s32 ready = 0;
-    s32 side = 0;
+    s32 side;
     s32 mon;
     s32 alive;
 
-    for (;;) {
+    for (side = 0; side < 2; side++) {
         alive = 0;
-        if (bs->unk_b2) {
+        if (b->side[side].unk_b2) {
             return 0;
         }
         for (mon = 0; mon < 3; mon++) {
@@ -4400,12 +4401,8 @@ s32 fn_800B8D20(void)
         if (alive == 0) {
             return 0;
         }
-        side++;
-        bs++;
-        if (side >= 2) {
-            return ready != 0;
-        }
     }
+    return ready != 0;
 }
 
 /* @fn fn_800B8B0C */
@@ -4541,15 +4538,14 @@ void fn_800B8918(void)
 void fn_800B88D8(s32 side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
+    s32 i;
+    s32 v = mon + side * 3;
 
     b->order_pos = 0;
-    b->order[0] = 6;
-    b->order[1] = 6;
-    b->order[2] = 6;
-    b->order[3] = 6;
-    b->order[4] = 6;
-    b->order[5] = 6;
-    b->order[0] = (mon + side * 3) | 0x80;
+    for (i = 0; i < 6; i++) {
+        b->order[i] = 6;
+    }
+    b->order[b->order_pos] = v | 0x80;
 }
 
 /* @fn fn_800B88A0 */
@@ -5630,9 +5626,9 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
     BattleState* b = &lbl_801BF7E0;
     s32 tside;
     s32 tmon;
+    s32 r;
     s32 slot;
     s32 busy;
-    s32 r;
 
     if (effect_slot_status(b->unk3F0) != 0) {
         r = effect_slot_result(b->unk3F0);
@@ -5640,18 +5636,18 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
             fn_800B3C00(tside, tmon, r);
         }
         fn_800B9A90(3, side, mon);
-        return 0;
-    }
-    busy = 0;
-    slot = fn_800AE52C(side, mon);
-    if (model_is_loaded(slot) != 0) {
-        busy = fn_80096C38(slot);
-    }
-    if (busy == 0) {
-        while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-            fn_800B5EF8(side, mon, tside, tmon);
+    } else {
+        slot = fn_800AE52C(side, mon);
+        busy = 0;
+        if (model_is_loaded(slot) != 0) {
+            busy = fn_80096C38(slot);
         }
-        return 1;
+        if (busy == 0) {
+            while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+                fn_800B5EF8(side, mon, tside, tmon);
+            }
+            return 1;
+        }
     }
     return 0;
 }
@@ -8011,13 +8007,17 @@ s32 fn_800AEE20(s32 load)
 {
     BattleState* b = &lbl_801BF7E0;
     Formation* f;
+    ArmySlot* as;
     s32 i;
     s32 j;
     s32 k;
+    int slot;
 
     if (load != 0) {
         for (i = 0; i < BATTLE_SIDES; i++) {
-            f = fn_800A6A88(i, fn_800A67E8(i, fn_800AE6DC(i))->id & 0xF);
+            slot = fn_800AE6DC(i);
+            as = fn_800A67E8(i, slot);
+            f = fn_800A6A88(i, as->id & 0xF);
             if (f != NULL && f->marshal < MARSHAL_COUNT) {
                 asset_load(5, f->marshal, f->marshal);
             }
