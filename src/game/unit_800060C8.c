@@ -331,6 +331,7 @@ static int move_blocked(MapUnit* p, int slot, int side, int self);
 double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 static void engage_overlay(void);
+static void timer_bar(int x, int y, u16 t, u8 alpha);
 static void spark_a_update(void);
 static void spark_b_update(void);
 static void spark_c_update(void);
@@ -7012,46 +7013,8 @@ void fn_80012AF4(u8 alpha)
             case 0:
                 break;
             case 1:
-            case 2: {
-                HubBar bar;
-                f32 top;
-                f32 bot;
-                u16 t;
-                int ty = g->stat_y;
-                int tx = g->stat_x;
-                top = 4.0f + (-240.0f + (f32) (ty + 0x1A2));
-                bot = 4.0f + top;
-                bar.flags = 0x180000;
-                bar.draw_count = 0;
-                bar.blend = 0;
-                bar.c[0][0] = bar.c[1][0] = 0x20;
-                bar.c[2][0] = bar.c[3][0] = 0x80;
-                bar.c[0][1] = bar.c[0][2] = 0;
-                bar.c[0][3] = alpha;
-                bar.c[1][1] = bar.c[1][2] = 0;
-                bar.c[1][3] = alpha;
-                bar.c[2][1] = bar.c[2][2] = 0;
-                bar.c[2][3] = alpha;
-                bar.c[3][1] = bar.c[3][2] = 0;
-                bar.c[3][3] = alpha;
-                bar.v[0].x = bar.v[0].y = 0.0f;
-                bar.v[1].x = bar.v[1].y = 0.0f;
-                bar.v[2].x = bar.v[2].y = 0.0f;
-                bar.v[3].x = bar.v[3].y = 0.0f;
-                bar.v[1].y = bar.v[0].y = top;
-                bar.v[3].y = bar.v[2].y = bot;
-                t = MENU_NODE(base)->timer[i];
-                if (t <= 0xE10) {
-                    f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
-                    f32 bx = 4.0f + (-320.0f + (f32) (tx + j + 0xD));
-                    bar.v[3].x = bar.v[0].x = bx;
-                    bar.v[2].x = bar.v[1].x = bx + len;
-                    if (len > 0.0f) {
-                        fn_8002B388(&bar, NULL);
-                    }
-                }
-                fn_800ACB0C(2, (f32) (tx + j + 0xD), (f32) (ty + 0x1A2), 80.0f, 16.0f, alpha);
-            }
+            case 2:
+                timer_bar(g->stat_x + j, g->stat_y, MENU_NODE(base)->timer[i], alpha);
                 /* fallthrough */
             default:
                 if (MENU_NODE(base)->timer[i] == 0) {
@@ -8793,45 +8756,8 @@ void fn_8000BBA8(void)
             case 0:
                 break;
             case 1:
-            case 2: {
-                HubBar bar;
-                f32 top;
-                f32 bot;
-                u16 t;
-                v = g->list_alpha;
-                top = 4.0f + (-240.0f + (f32) (g->list_y + 0x1A2));
-                bot = 4.0f + top;
-                bar.flags = 0x180000;
-                bar.draw_count = 0;
-                bar.blend = 0;
-                bar.c[0][0] = bar.c[1][0] = 0x20;
-                bar.c[2][0] = bar.c[3][0] = 0x80;
-                bar.c[0][1] = bar.c[0][2] = 0;
-                bar.c[0][3] = v;
-                bar.c[1][1] = bar.c[1][2] = 0;
-                bar.c[1][3] = v;
-                bar.c[2][1] = bar.c[2][2] = 0;
-                bar.c[2][3] = v;
-                bar.c[3][1] = bar.c[3][2] = 0;
-                bar.c[3][3] = v;
-                bar.v[0].x = bar.v[0].y = 0.0f;
-                bar.v[1].x = bar.v[1].y = 0.0f;
-                bar.v[2].x = bar.v[2].y = 0.0f;
-                bar.v[3].x = bar.v[3].y = 0.0f;
-                bar.v[1].y = bar.v[0].y = top;
-                bar.v[3].y = bar.v[2].y = bot;
-                t = MENU_NODE(base)->timer[i];
-                if (t <= 0xE10) {
-                    f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
-                    f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + off + 0xD));
-                    bar.v[3].x = bar.v[0].x = bx;
-                    bar.v[2].x = bar.v[1].x = bx + len;
-                    if (len > 0.0f) {
-                        fn_8002B388(&bar, NULL);
-                    }
-                }
-                fn_800ACB0C(2, (f32) (g->list_x + off + 0xD), (f32) (g->list_y + 0x1A2), 80.0f, 16.0f, v);
-            }
+            case 2:
+                timer_bar(g->list_x + off, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
                 /* fallthrough */
             default:
                 if (MENU_NODE(base)->timer[i] == 0) {
@@ -10194,6 +10120,46 @@ int fn_800079D4(void)
         g->engage_frame++;
     }
     return 0;
+}
+
+/* The build timer bar of a facility cell (base status window and base menu): 72 units long for a full hour (3600 frames). */
+static void timer_bar(int x, int y, u16 t, u8 alpha)
+{
+    HubBar bar;
+    f32 top;
+    f32 bot;
+
+    top = 4.0f + (-240.0f + (f32) (y + 0x1A2));
+    bot = 4.0f + top;
+    bar.flags = 0x180000;
+    bar.draw_count = 0;
+    bar.blend = 0;
+    bar.c[0][0] = bar.c[1][0] = 0x20;
+    bar.c[2][0] = bar.c[3][0] = 0x80;
+    bar.c[0][1] = bar.c[0][2] = 0;
+    bar.c[0][3] = alpha;
+    bar.c[1][1] = bar.c[1][2] = 0;
+    bar.c[1][3] = alpha;
+    bar.c[2][1] = bar.c[2][2] = 0;
+    bar.c[2][3] = alpha;
+    bar.c[3][1] = bar.c[3][2] = 0;
+    bar.c[3][3] = alpha;
+    bar.v[0].x = bar.v[0].y = 0.0f;
+    bar.v[1].x = bar.v[1].y = 0.0f;
+    bar.v[2].x = bar.v[2].y = 0.0f;
+    bar.v[3].x = bar.v[3].y = 0.0f;
+    bar.v[1].y = bar.v[0].y = top;
+    bar.v[3].y = bar.v[2].y = bot;
+    if (t <= 0xE10) {
+        f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
+        f32 bx = 4.0f + (-320.0f + (f32) (x + 0xD));
+        bar.v[3].x = bar.v[0].x = bx;
+        bar.v[2].x = bar.v[1].x = bx + len;
+        if (len > 0.0f) {
+            fn_8002B388(&bar, NULL);
+        }
+    }
+    fn_800ACB0C(2, (f32) (x + 0xD), (f32) (y + 0x1A2), 80.0f, 16.0f, alpha);
 }
 
 /* The engagement overlay (map mode 9): the screen frame and, during the approach, the battle start flash. */
