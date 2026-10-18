@@ -296,10 +296,9 @@ void fn_800CE854(void)
 
         done = 1;
         for (i = 3; i < 11; i++) {
-            int t = s->alpha[i];
+            if (s->alpha[i] != 0) {
+                int t = s->alpha[i] - 0x10;
 
-            if (t != 0) {
-                t = t - 0x10;
                 done = 0;
                 s->alpha[i] = t > 0 ? t : 0;
             }
@@ -350,7 +349,8 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[0] = (cur + d + 2) % 2;
+                cur += d;
+                s->sel[0] = (cur + 2) % 2;
                 snd_play(0x9006);
             }
         }
@@ -401,7 +401,8 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[1] = (cur + d + 2) % 2;
+                cur += d;
+                s->sel[1] = (cur + 2) % 2;
                 snd_play(0x9006);
             }
         }
@@ -477,7 +478,8 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[1] = (cur + d + 2) % 2;
+                cur += d;
+                s->sel[1] = (cur + 2) % 2;
                 snd_play(0x9006);
             }
         }
@@ -546,7 +548,7 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[3] = (cur + d + 5) % 5;
+                s->sel[3] = (cur + (d + 5)) % 5;
                 snd_play(0x9006);
             }
         }
@@ -630,7 +632,7 @@ void fn_800CE854(void)
                 if ((fn_800A6D1C() & 3) != 3) {
                     n = 2;
                 }
-                s->sel[2] = (s->sel[2] + (n + d)) % n;
+                s->sel[2] = (s->sel[2] + n + d) % n;
                 snd_play(0x9006);
             }
         }
@@ -863,8 +865,11 @@ void fn_800CE6E8(void)
 
 void fn_800CD904(void)
 {
-    TitleState* s = &lbl_801D108C;
+    TitleState* s;
+    int i;
+    u32 c2;
 
+    s = &lbl_801D108C;
     if (s->alpha[0] < 0x80) {
         u8 a = 0x80 - s->alpha[0];
         fn_800CD5C8(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
@@ -924,10 +929,10 @@ void fn_800CD904(void)
     }
     {
         if (s->alpha[1] < 0x80) {
-            int v = 0x80 - s->alpha[1];
+            u8 v = 0x80 - s->alpha[1];
             GameBlend b = { 1, 2, 5, 0 };
 
-            fn_800CD2D4(0, b, (v << 24) | ((v & 0xFF) << 16) | ((v & 0xFF) << 8) | (v & 0xFF), 0.0f, 0.0f, 640.0f, 480.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+            fn_800CD2D4(0, b, (v << 24) | (v << 16) | (v << 8) | v, 0.0f, 0.0f, 640.0f, 480.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
     {
@@ -964,7 +969,7 @@ void fn_800CD904(void)
 
         if (a != 0) {
             f32 t = (f32) a;
-            f32 k = 1.0f - t * 0.0078125f;
+            f32 k = 1.0f - t / 128.0f;
             f32 e = 2.0f * k + 1.0f;
             f32 w = 352.0f * e;
             f32 h = 110.0f * e;
@@ -972,7 +977,7 @@ void fn_800CD904(void)
             f32 dx = 320.0f * k;
 
             fn_800CCF1C(7, 0x10, game_blend_get(0), tev, a | 0x80808000, 373.0f + dx, 186.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
-            fn_800CCF1C(6, 0x10, game_blend_get(0), tev, a | 0x80808000, 221.0f - w * 0.5f, 241.0f - h * 0.5f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
+            fn_800CCF1C(6, 0x10, game_blend_get(0), tev, a | 0x80808000, 221.0f - w / 2.0f, 241.0f - h / 2.0f, w, h, -1.0f, -1.0f, -1.0f, -1.0f, s->scroll_a, 0.0f);
         }
     }
     {
@@ -1012,13 +1017,12 @@ void fn_800CD904(void)
 
         if (a != 0) {
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
-            int i;
             int k;
 
-            for (i = 0, k = 1; i < 2; i++, k++) {
+            for (k = 1, i = 0; i < 2; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? 320.0f : -320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 3.0f;
-                u32 c2 = 0x40202000;
+                c2 = 0x40202000;
 
                 if (s->sel[0] == i) {
                     c2 = 0x80606000;
@@ -1062,7 +1066,7 @@ void fn_800CD904(void)
             for (j = 0; j < n; j++) {
                 f32 px = pts[j][2];
                 f32 py = pts[j][3];
-                u32 c2 = 0x40202000;
+                c2 = 0x40202000;
 
                 if (s->sel[2] == j) {
                     c2 = 0x80606000;
@@ -1079,13 +1083,12 @@ void fn_800CD904(void)
 
         if (a != 0) {
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
-            int i;
             int k;
 
-            for (i = 0, k = 2; i < 2; i++, k += 2) {
+            for (k = 2, i = 0; i < 2; i++, k += 2) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 6.0f;
-                u32 c2 = 0x40202000;
+                c2 = 0x40202000;
 
                 if (s->sel[1] == i) {
                     c2 = 0x80606000;
@@ -1099,15 +1102,14 @@ void fn_800CD904(void)
         u8 a = s->alpha[0xE];
 
         if (a != 0) {
-            u32 col = a | 0x80808000;
             f32 sn = 1.0f - fn_800A99F4((a << 14) / 128);
-            int i;
+            u32 col = a | 0x80808000;
             int k;
 
-            for (i = 0, k = 2; i < 5; i++, k++) {
+            for (k = 2, i = 0; i < 5; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
                 f32 y = 480.0f * (f32) k / 7.0f;
-                u32 c2 = 0x40202000;
+                c2 = 0x40202000;
 
                 if (s->sel[3] == i) {
                     c2 = 0x80606000;
@@ -1157,13 +1159,13 @@ void fn_800CD720(int count, u16* codes, u32 color, f32 x, f32 y)
     GXColor sh = { 0, 0, 0x40, 0 };
     GXColor c = { 0, 0, 0, 0 };
 
-    c.r = color >> 24;
-    c.g = color >> 16;
-    c.b = color >> 8;
-    c.a = color;
-    sh.a = color;
-    c2 = c;
+    sh.a = color & 0xFF;
     sh2 = sh;
+    c.r = (color >> 24) & 0xFF;
+    c.g = (color >> 16) & 0xFF;
+    c.b = (color >> 8) & 0xFF;
+    c.a = color & 0xFF;
+    c2 = c;
     fn_80091250(count, codes, &w, &h, size, -1.0f, spacing);
     if (w > 180.0f) {
         f32 r = 180.0f / w;
@@ -1172,31 +1174,32 @@ void fn_800CD720(int count, u16* codes, u32 color, f32 x, f32 y)
         size *= r;
         spacing *= r;
     }
-    fn_800913E0(0, &sh2, count, codes, 2.0f + (x - w * 0.5f), 2.0f + (y - h * 0.5f), size, -1.0f, spacing);
-    fn_800913E0(0, &c2, count, codes, x - w * 0.5f, y - h * 0.5f, size, -1.0f, spacing);
+    fn_800913E0(0, &sh2, count, codes, 2.0f + (x - w / 2.0f), 2.0f + (y - h / 2.0f), size, -1.0f, spacing);
+    fn_800913E0(0, &c2, count, codes, x - w / 2.0f, y - h / 2.0f, size, -1.0f, spacing);
 }
 
 int fn_800CD5C8(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
 {
     DrawRect r;
-    GameBlend b = blend;
+    GameBlend b;
 
     x -= 320.0f;
     y -= 240.0f;
     r.flags = 7;
+    r.tag = 0x30;
     r.layers = 1;
     r.extra = 0;
-    r.tag = 0x30;
-    r.flags |= 0x40000;
     r.unkC = 0x99B;
     r.unk8 = 0;
     r.unk4 = 0;
+    r.flags |= 0x40000;
+    b = blend;
     prim_set_blend((GfxPrim*) &r, &b);
     prim_set_mtx((GfxPrim*) &r, 2);
-    r.color.r = color >> 24;
-    r.color.g = color >> 16;
-    r.color.b = color >> 8;
-    r.color.a = color;
+    r.color.r = (color >> 24) & 0xFF;
+    r.color.g = (color >> 16) & 0xFF;
+    r.color.b = (color >> 8) & 0xFF;
+    r.color.a = color & 0xFF;
     r.x0 = x;
     r.y0 = y;
     r.z0 = 633.0f;
@@ -1236,31 +1239,31 @@ int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 
     if (h < 0.0f) {
         h = sy1 - sy0;
     }
+    x -= 320.0f;
+    y -= 240.0f;
     q.flags = 0x807;
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
-    x -= 320.0f;
-    y -= 240.0f;
     q.unkC = 0x9D9DB;
     q.unk8 = 0;
     q.unk4 = 0;
-    b = blend;
     q.flags |= 0x40000;
+    b = blend;
     prim_set_blend((GfxPrim*) &q, &b);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
-    q.tex0.color.r = color >> 24;
-    q.tex0.color.g = color >> 16;
-    q.tex0.color.b = color >> 8;
-    q.tex0.color.a = color;
+    q.tex0.color.r = (color >> 24) & 0xFF;
+    q.tex0.color.g = (color >> 16) & 0xFF;
+    q.tex0.color.b = (color >> 8) & 0xFF;
+    q.tex0.color.a = color & 0xFF;
     q.tex0.u = sx0 / (f32) img->width;
     q.tex0.v = sy0 / (f32) img->height;
+    q.uv1.u = sx1 / (f32) img->width;
+    q.uv1.v = sy1 / (f32) img->height;
     q.x0 = x;
     q.y0 = y;
     q.z0 = 633.0f;
-    q.uv1.u = sx1 / (f32) img->width;
-    q.uv1.v = sy1 / (f32) img->height;
     q.x1 = x + w;
     q.y1 = y + h;
     q.z1 = 633.0f;
@@ -1299,32 +1302,32 @@ void fn_800CCF1C(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f
     if (h < 0.0f) {
         h = sy1 - sy0;
     }
-    q.flags = 0x8807;
-    q.layers = 1;
-    q.extra = 0;
     x -= 320.0f;
     y -= 240.0f;
+    q.flags = 0x8807;
     q.tag = 0x90;
+    q.layers = 1;
+    q.extra = 0;
     q.unkC = 0x9D9DB;
     q.unk8 = 0;
     q.unk4 = 0;
-    b = blend;
     q.flags |= 0x40000;
+    b = blend;
     prim_set_blend((GfxPrim*) &q, &b);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
     prim_set_layers((GfxPrim*) &q, 1);
     prim_set_mtx((GfxPrim*) &q, 2);
-    q.tex0.color.r = color >> 24;
-    q.tex0.color.g = color >> 16;
-    q.tex0.color.b = color >> 8;
-    q.tex0.color.a = color;
+    q.tex0.color.r = (color >> 24) & 0xFF;
+    q.tex0.color.g = (color >> 16) & 0xFF;
+    q.tex0.color.b = (color >> 8) & 0xFF;
+    q.tex0.color.a = color & 0xFF;
     q.tex0.u = sx0 / (f32) img->width;
     q.tex0.v = sy0 / (f32) img->height;
+    q.uv1.u = sx1 / (f32) img->width;
+    q.uv1.v = sy1 / (f32) img->height;
     q.x0 = x;
     q.y0 = y;
     q.z0 = 633.0f;
-    q.uv1.u = sx1 / (f32) img->width;
-    q.uv1.v = sy1 / (f32) img->height;
     q.x1 = x + w;
     q.y1 = y + h;
     q.z1 = 633.0f;
