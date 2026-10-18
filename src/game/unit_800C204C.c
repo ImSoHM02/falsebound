@@ -637,7 +637,8 @@ void fn_800C8664(void)
 
                                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                                     int slot = lbl_8017AA38[m->sel];
-                                    int id = m->list[(m->unk1449 + m->unk144B) * 3 + m->unk144A];
+                                    int idx = m->unk144A + (m->unk1449 + m->unk144B) * 3;
+                                    int id = m->list[idx];
 
                                     fn_800A73AC(m->side, f->monster[slot], ROSTER_UNASSIGNED);
                                     f->monster[slot] = id;
