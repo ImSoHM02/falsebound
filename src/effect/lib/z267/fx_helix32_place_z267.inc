@@ -8,18 +8,20 @@
 static void fx_helix32_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
 {
     f32 amp;
-    f32 f;
-    f32 sa;
     f32 sb;
-    s32 a1;
+    f32 sa;
+    f32 f;
     s32 a2;
+    s32 a1;
     s32 k;
     s32 p;
     s32 spin;
+    s32 b1; /* angle bases; the angles of point k are b + k * step */
+    s32 b2;
 
     spin = w->hx_spin;
-    a1 = spin * w->frame + 0x2B8A3;
-    a2 = spin / 4 * w->frame + 0x407BC;
+    b2 = spin / 4 * w->frame;
+    b1 = spin * w->frame;
     if (w->frame % 2 != 0) {
         amp = w->hx_r;
     } else {
@@ -34,15 +36,17 @@ static void fx_helix32_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
     }
     s->hx_org = w->a;
     f = (amp * (f32)p) / 16384.0f;
+    b1 += 0x2B8A3;
+    b2 += 0x407BC;
     for (k = 0; k < 32; k++) {
+        a1 = b1 + k * 0x6385;
         sb = f * fn_800A99F4(a1);
         sa = f * fn_800A99F4(a1 + 0x4000);
+        a2 = b2 + k * 0x9364;
         s->hx_pts[k].x = sa * fn_800A99F4(a2);
         s->hx_pts[k].y = sb;
         s->hx_pts[k].z = sa * fn_800A99F4(a2 + 0x4000);
         PSVECAdd(&s->hx_org, &s->hx_pts[k], &s->hx_pts[k]);
-        a1 += 0x6385;
-        a2 += 0x9364;
     }
     s->hx_alpha = w->hx_ca[3];
     s->hx_ka = (w->hx_k110 * (f32)(0x4000 - w->hx_fade)) / 16384.0f;
