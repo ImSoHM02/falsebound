@@ -4,74 +4,76 @@
  * and z coordinates (tridiagonal system, forward elimination and back
  * substitution), then samples (n - 1) * m points at equal parameter steps
  * into out[]. Returns 0 when n is not in 3..8 or m is above 6, else 1.
+ * The two helpers are the textbook natural spline (table of y''/6 per knot,
+ * binary search of the segment): x[] are the knots, y[] the values, z[] the
+ * table; d[] is used 1-based.
  */
-static inline void fx_spline_axis(f32* v, f32* t, s32 n, f32* c)
+static inline void fx_spline_table(f32* x, f32* y, f32* z, s32 n)
 {
-    f32 dt[8];
-    f32 aa[8];
-    f32 mu;
-    f32 rhs;
+    f32 h[8];
+    f32 d[8];
+    f32 t;
     s32 i;
-    s32 k;
 
-    c[n] = 0.0f;
-    c[1] = 0.0f;
+    z[n - 1] = 0.0f;
+    z[0] = 0.0f;
     for (i = 0; i < n - 1; i++) {
-        dt[i] = t[i + 1] - t[i];
-        aa[i] = (v[i + 1] - v[i]) / dt[i];
+        h[i] = x[i + 1] - x[i];
+        d[i + 1] = (y[i + 1] - y[i]) / h[i];
     }
-    c[2] = (aa[1] - aa[0]) - dt[0] * c[1];
-    aa[0] = 2.0f * (t[2] - t[0]);
-    for (k = 1; k < n - 2; k++) {
-        mu = dt[k] / aa[k - 1];
-        rhs = aa[k + 1] - aa[k];
-        aa[k] = 2.0f * (t[k + 2] - t[k]) - mu * dt[k];
-        c[k + 2] = rhs - mu * c[k + 1];
+    z[1] = d[2] - d[1] - h[0] * z[0];
+    d[1] = 2.0f * (x[2] - x[0]);
+    for (i = 1; i < n - 2; i++) {
+        t = h[i] / d[i];
+        z[i + 1] = d[i + 2] - d[i + 1] - t * z[i];
+        d[i + 1] = 2.0f * (x[i + 2] - x[i]) - t * h[i];
     }
-    c[n - 1] = c[n - 1] - dt[n - 2] * c[n];
-    for (k = n - 1; k >= 2; k--) {
-        c[k] = (c[k] - dt[k - 1] * c[k + 1]) / aa[k - 2];
+    z[n - 2] -= h[n - 2] * z[n - 1];
+    for (i = n - 2; i > 0; i--) {
+        z[i] = (z[i] - h[i] * z[i + 1]) / d[i];
     }
 }
 
-static inline s32 fx_spline_find(f32* t, s32 n, f32 ts)
+static inline f32 fx_spline_value(f32 t, f32* x, f32* y, f32* z, s32 n)
 {
-    s32 lo = 0;
-    s32 hi = n - 1;
-    s32 mid;
+    s32 i;
+    s32 j;
+    s32 k;
+    f32 d;
+    f32 h;
 
-    while (lo < hi) {
-        mid = (lo + hi) / 2;
-        if (t[mid] < ts) {
-            lo = mid + 1;
+    i = 0;
+    j = n - 1;
+    while (i < j) {
+        k = (i + j) / 2;
+        if (x[k] < t) {
+            i = k + 1;
         } else {
-            hi = mid;
+            j = k;
         }
     }
-    if (lo > 0) {
-        lo--;
+    if (i > 0) {
+        i--;
     }
-    return lo;
-}
-
-static inline f32 fx_spline_eval(f32* v, f32* t, f32* c, s32 idx, f32 ts)
-{
-    f32 h = t[idx + 1] - t[idx];
-    f32 d = ts - t[idx];
-    f32 m0 = c[idx + 1];
-    f32 m1 = c[idx + 2];
-
-    return v[idx] + d * ((v[idx + 1] - v[idx]) / h - h * (2.0f * m0 + m1) + d * (3.0f * m0 + d * (m1 - m0) / h));
+    h = x[i + 1] - x[i];
+    d = t - x[i];
+    return y[i] + d * (d * (3.0f * z[i] + d * (z[i + 1] - z[i]) / h) + ((y[i + 1] - y[i]) / h - h * (2.0f * z[i] + z[i + 1])));
 }
 
 static s32 fx_spline3(FxSpline* sp)
 {
-    f32 t[9];
-    f32 cx[9];
-    f32 cy[9];
-    f32 cz[9];
-    f32 dx, dy, dz, len, ts, step;
-    s32 i, k, idx;
+    f32 t[8];
+    f32 zx[8];
+    f32 zy[8];
+    f32 zz[8];
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 ts;
+    f32 step;
+    f32 fm;
+    s32 i;
+    s32 k;
 
     if (sp->n < 3 || sp->n > 8 || sp->m > 6) {
         return 0;
@@ -81,24 +83,21 @@ static s32 fx_spline3(FxSpline* sp)
         dx = sp->x[i] - sp->x[i - 1];
         dy = sp->y[i] - sp->y[i - 1];
         dz = sp->z[i] - sp->z[i - 1];
-        len = fx_sqrtf(dx * dx + dy * dy + dz * dz);
-        t[i] = t[i - 1] + len;
+        t[i] = t[i - 1] + fx_sqrtf(dx * dx + dy * dy + dz * dz);
     }
     for (i = 1; i < sp->n; i++) {
         t[i] = t[i] / t[sp->n - 1];
     }
-    fx_spline_axis(sp->x, t, sp->n, cx);
-    fx_spline_axis(sp->y, t, sp->n, cy);
-    fx_spline_axis(sp->z, t, sp->n, cz);
-    step = 1.0f / ((f32)(sp->n - 1) * (f32)sp->m);
+    fx_spline_table(t, sp->x, zx, sp->n);
+    fx_spline_table(t, sp->y, zy, sp->n);
+    fx_spline_table(t, sp->z, zz, sp->n);
+    fm = (f32)sp->m;
+    step = 1.0f / ((f32)(sp->n - 1) * fm);
     ts = 0.0f;
-    for (k = 0; (f32)k < (f32)(sp->n - 1) * (f32)sp->m; k++) {
-        idx = fx_spline_find(t, sp->n, ts);
-        sp->out[k].x = fx_spline_eval(sp->x, t, cx, idx, ts);
-        idx = fx_spline_find(t, sp->n, ts);
-        sp->out[k].y = fx_spline_eval(sp->y, t, cy, idx, ts);
-        idx = fx_spline_find(t, sp->n, ts);
-        sp->out[k].z = fx_spline_eval(sp->z, t, cz, idx, ts);
+    for (k = 0; (f32)k < (f32)(sp->n - 1) * fm; k++) {
+        sp->out[k].x = fx_spline_value(ts, t, sp->x, zx, sp->n);
+        sp->out[k].y = fx_spline_value(ts, t, sp->y, zy, sp->n);
+        sp->out[k].z = fx_spline_value(ts, t, sp->z, zz, sp->n);
         ts += step;
     }
     return 1;

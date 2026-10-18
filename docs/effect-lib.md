@@ -3861,3 +3861,33 @@ fuzzy 38 rose, 37 to 100%, 0 dropped). **Not linked yet** (the lane ran out of t
 * Tools (lane worktree `build/lf/`, copy to `build/cw/worker_tools/link_f/`): `pv.py`/`climb.py` (variant scorer, decl/option/block
   climb), `sd.py` (diff), `rebody.py` (library body under a copy's signature), `regmap.py`, `probe.py`, `exp/` (MWCC experiments).
 
+## Link lane P: splines family (2026-10-19)
+
+Exact: **`fx_strips_step`** (24 instances; b039 b044 b054-b058 b061 b063 b065 b068 b069 b071 b075 b083 b090 b094 b103 b104
+b113 b145 b148 b154 b165). Levers: the atlas branch is the inline `fx_cell_uv1c` (its templates at pool 0x110); the else branch
+four separate `GfxUV` locals (an array went to the stack); `span` is an `s32` converted in the loop; `f32 depth[4]`; `view`
+declared before `mv`; the byte differences go into `f32` temps read as `strip->table[idx]` (`lbzx`), `idx += 6` before the
+floats; `x = span * strip->scale_a;` as its own statement before the temps, then `x = x * fa / 255.0f;`; the second quad is
+stored z, y, x per vertex; float temps declared `f32 fa, fb, fc; f32 x, y, z; s32 span;`.
+
+Much closer, not exact (rows in `docs/hard-functions.md`): **`fx_spline3`** 88.1 -> 99.2 (81 words, register permutation of three
+pointer IVs in the middle loop): it is the textbook natural cubic spline (Okumura's `maketable`/`spline`):
+`fx_spline_table(x, y, z, n)` with `h[8]`, `d[8]` (d used 1-based, h declared first), `z[n-1] = z[0] = 0`, and
+`fx_spline_value(t, x, y, z, n)` with the binary search; arrays of 8; `f32 fm = (f32)sp->m;` shared by the step and the loop test;
+`t[i] = t[i-1] + fx_sqrtf(...)` (call inside the sum). **`fx_splines_step`** 77.6 -> 99.5 (42 words, colouring only in the uv
+block): `Vec c[5]` holds the points (c[0] = A, c[1] = B, c[3]/c[4] = the two mode-1 attachments) and later the corners;
+`switch (rb->mode)`; one `FxHist* h` per record (`h->life = h->life2 = rb->life`); `/ 2.0f`; uv templates as four `GfxUV`
+locals; c[0]/c[3] copied after c[1]/c[2]; `fx_find_free_hist` in index form (`p[i].life`; also nearer for `fx_tailgen_step`).
+
+**b075 `_unresolved` is exact** with the b080 template (light through `common/light_step.inc` included after the epilog,
+`w->ribbon[0].field` stores, `slot` reused as the ring loop counter, `void* arg` copied into `B075Work* w` with
+`memset(arg, ...)`, strip stores color, scale_b, half, scale_a) **but only with writable colour statics and the `data_type`
+pragma**; in an unlinked module that pragma makes `equiv_check` WARN on the other functions (pool symbol), so the committed
+source keeps `static const` colours (42 masked words) and the exact variant is in the lane's scripts (`b075_exact_pragma.c`):
+switch it in when `fx_spline3` and `fx_splines_step` are exact, then link b075 (nothing else left; `.rodata` identical).
+Real fix: b075's strip `variant` is 0xA (was 0xB). b041 `_unresolved` (85%) has the same template (ribbon by slot, arch path)
+and was not finished (b041 left unchanged).
+
+Tools (worktree `build/p/`): `fsc.py`, `dump.py`, `var.py` (product of text alternatives, `MET=dw`), `movel.py` (try every
+position of one or two lines), `dhr.py` (declaration climb on a line range), `rperm.py` (random topological statement orders;
+never commit while it runs), `left.py` (non-exact functions per module), `proscan.py` (prologue pattern scan), `splice.py`.
