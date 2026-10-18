@@ -349,6 +349,7 @@ static int move_blocked(MapUnit* p, int slot, int side, int self);
 double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 static void engage_overlay(void);
+static void sel_outline_update(void);
 static void timer_bar(int x, int y, u16 t, u8 alpha);
 static void spark_a_update(void);
 static void spark_b_update(void);
@@ -7780,22 +7781,7 @@ void fn_8000F808(void)
     if (TestBit(g->unk5F0, 0)) {
         g->outline.color.a = g->sel_alpha;
         if (g->phase != 0xA) {
-            if (TestBit(g_map_units[g_map.sel_side][g_map.sel_unit].flags, 4) == 0) {
-                MapUnit* u = &g_map_units[g->sel_side][g->sel_unit];
-                f32 py = -84.0f + u->z / 10.7f;
-                f32 px;
-                g->outline_pts[6].y = py;
-                g->outline_pts[0].y = py;
-                px = -164.0f + u->x / 10.7f;
-                g->outline_pts[6].x = px;
-                g->outline_pts[0].x = px;
-            } else {
-                g->outline_pts[6].x = 54.0f;
-                g->outline_pts[0].x = 54.0f;
-                g->outline_pts[6].y = -106.0f;
-                g->outline_pts[0].y = -106.0f;
-            }
-            fn_8002A048(&g->outline);
+            sel_outline_update();
         }
     }
     for (i = 0; i < 3; i++) {
@@ -8272,6 +8258,29 @@ void fn_8000E5C8(void)
     g_map.outline_pts[6].x = 54.0f;
     g_map.outline_pts[6].y = -100.0f;
     g_map.outline_pts[6].z = 0.0f;
+}
+
+static void sel_outline_update(void)
+{
+    MapScene* g = &g_map;
+
+    if (TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4) == 0) {
+        MapUnit* u = &g_map_units[g->sel_side][g->sel_unit];
+        f32 py = u->z / 10.7f;
+        f32 px = u->x / 10.7f;
+        px += -164.0f;
+        py += -84.0f;
+        g->outline_pts[6].y = py;
+        g->outline_pts[0].y = py;
+        g->outline_pts[6].x = px;
+        g->outline_pts[0].x = px;
+    } else {
+        g->outline_pts[6].x = 54.0f;
+        g->outline_pts[0].x = 54.0f;
+        g->outline_pts[6].y = -106.0f;
+        g->outline_pts[0].y = -106.0f;
+    }
+    fn_8002A048(&g->outline);
 }
 
 /* Initialises the menu state, the list and window rectangles and the HUD widgets of the base menu
