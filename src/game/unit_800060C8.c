@@ -9731,10 +9731,10 @@ void fn_80008668(void)
     fw = im->width;
     fh = im->height;
     g_map.sprite[4].s.u0 = 0.0f;
+    g_map.sprite[4].s.v0 = 176.0f / fh;
     g_map.sprite[4].s.u1 = 47.0f / fw;
     g_map.sprite[4].s.color[0] = 0x80;
     g_map.sprite[4].s.color[1] = 0x80;
-    g_map.sprite[4].s.v0 = 176.0f / fh;
     g_map.sprite[4].s.color[2] = 0x80;
     g_map.sprite[4].s.color[3] = 0;
     g_map.sprite[4].s.x = 0.0f;
