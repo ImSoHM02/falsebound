@@ -173,6 +173,7 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     TplImage* img;
     f32 tw;
     f32 th;
+    f32 sh;
     int r;
     int c;
     DrawQuad q;
@@ -218,11 +219,12 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     q.tex0.v = 0.0f;
     q.y0 = y;
     for (r = 0; r < 3; r++, rp++) {
-        q.y1 = q.y0 + (r == 1 ? h : (f32) rp[3]);
+        sh = r == 1 ? h : (f32) rp[3];
         cq = cp;
+        q.uv1.v = q.tex0.v + (f32) rp[3] / th;
+        q.y1 = q.y0 + sh;
         q.tex0.u = 0.0f;
         q.x0 = x;
-        q.uv1.v = q.tex0.v + (f32) rp[3] / th;
         for (c = 0; c < 3; c++, cq++) {
             q.x1 = q.x0 + (c == 1 ? w : (f32) *cq);
             q.uv1.u = q.tex0.u + (f32) *cq / tw;
