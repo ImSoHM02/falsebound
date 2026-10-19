@@ -8397,7 +8397,6 @@ void fn_8000BBA8(void)
     MapUnit* base;
     MapUnit* unit;
     ArmySlotMonster* mon;
-    ArmySlotMonster* sm;
     f32 ys[7];
     f32 f;
     int i;
@@ -8405,7 +8404,6 @@ void fn_8000BBA8(void)
     int found;
     MapNode* node0;
     void** pd;
-    u8 slot;
     u8 v;
 
     frame = sys_frame_count_get();
@@ -8628,7 +8626,7 @@ void fn_8000BBA8(void)
     g->portrait.h = 72.0f;
     if (g->phase == 0xA || (u32) (g->phase - 0x1E) <= 3U || g->phase == 0x27 || (u32) (g->phase - 0x32) <= 2U || g->phase == 0x3B) {
         /* the three monsters of the selected unit */
-        f32 y0 = 4.0f + (-240.0f + (f32) (g->list_y + (g->list_h - 0x1E)));
+        f32 y0 = 4.0f + (-240.0f + (f32) (g->list_y + g->list_h - 0x1E));
         f32 y1 = 4.0f + y0;
         g->hp_bar.v[0].y = g->hp_bar.v[1].y = y0;
         g->hp_bar.v[3].y = y1;
@@ -8646,7 +8644,7 @@ void fn_8000BBA8(void)
                 int x = g->list_x + j + 0x11;
                 g->portrait.image = asset_get_image(1, ARMY_MON(a, fn_8002CD64(i)).id, 0);
                 g->portrait.x = -320.0f + (f32) x;
-                g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
+                g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 if (g->phase == 0x33 || g->phase == 0x34) {
                     if (TestBit(g->menu_flags, i)) {
                         g->portrait.color[1] = 0x80;
@@ -8704,7 +8702,6 @@ void fn_8000BBA8(void)
         } while (i < 3);
     } else {
         int off = 0;
-        int off2 = 0;
         i = 0;
         do {
             if (MENU_NODE(base)->facility[i] != 0) {
@@ -8718,20 +8715,19 @@ void fn_8000BBA8(void)
                 }
                 g->portrait.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
                 g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + off);
-                g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
+                g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 fn_8002B1D4(&g->portrait);
             }
             fn_800ACB0C(2, (f32) (g->list_x + off + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f, g->list_alpha);
             i++;
             off += 0x57;
-            off2 += 2;
         } while (i < 2);
         c.r = c.g = c.b = 0x80;
         if ((MENU_NODE(base)->event == 0) && MENU_NODE(base)->facility_a != 6 && MENU_NODE(base)->facility_b != 6) {
-            MAP_NUM_C(0, (f32) (g->list_x + 0xC3), (f32) (g->list_y + (g->list_h - 0x36)), 12.0f, 12.0f, 4.0f, &c, "\x81\x40ＣＬＯＳＥＤ");
+            MAP_NUM_C(0, (f32) (g->list_x + 0xC3), (f32) (g->list_y + g->list_h - 0x36), 12.0f, 12.0f, 4.0f, &c, "\x81\x40ＣＬＯＳＥＤ");
             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x40;
         } else {
-            MAP_NUM_C(0, (f32) (g->list_x + 0xC3), (f32) (g->list_y + (g->list_h - 0x36)), 12.0f, 12.0f, 4.0f, &c, "ＯＮ\x81\x40ＳＡＬＥ！");
+            MAP_NUM_C(0, (f32) (g->list_x + 0xC3), (f32) (g->list_y + g->list_h - 0x36), 12.0f, 12.0f, 4.0f, &c, "ＯＮ\x81\x40ＳＡＬＥ！");
             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
         }
         g->portrait.image = asset_get_image(6, 0xA, 0);
@@ -8739,9 +8735,9 @@ void fn_8000BBA8(void)
         g->portrait.w = 56.0f;
         g->portrait.x = f;
         g->portrait.h = 56.0f;
-        g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
+        g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
         fn_8002B1D4(&g->portrait);
-        fn_800ACB0C(2, (f32) (g->list_x + 0xC3), (f32) (g->list_y + (g->list_h - 0x76)), 64.0f, 64.0f, g->list_alpha);
+        fn_800ACB0C(2, (f32) (g->list_x + 0xC3), (f32) (g->list_y + g->list_h - 0x76), 64.0f, 64.0f, g->list_alpha);
     }
     c.r = c.g = c.b = 0x60;
     switch (g->phase) {
@@ -8801,10 +8797,10 @@ void fn_8000BBA8(void)
             fn_80026D88(1, g->list_x + 0xD, g->list_y + 0x60, 0x100, 0x60, g->list_alpha);
         }
         if (g->phase == 0x1F || g->phase == 0x33) {
-            fn_80026D88(1, g->list_x + 0xD, g->list_y + (g->list_h - 0x76), 0xFE, 0x50, g->list_alpha);
+            fn_80026D88(1, g->list_x + 0xD, g->list_y + g->list_h - 0x76, 0xFE, 0x50, g->list_alpha);
         }
         if (g->phase == 0x14) {
-            fn_80026D88(1, g->list_x + 0xD, g->list_y + (g->list_h - 0x76), 0xA7, 0x50, g->list_alpha);
+            fn_80026D88(1, g->list_x + 0xD, g->list_y + g->list_h - 0x76, 0xA7, 0x50, g->list_alpha);
         }
         if (g->phase == 0x20) {
             fn_80026D88(0, g->list_x + 8, g->list_y + 0xD6, 0x18, 0x50, g->list_alpha);
@@ -8826,7 +8822,7 @@ void fn_8000BBA8(void)
             case 0x14:
                 g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + g->unkC47 * 0x57 + 0xF;
-                g->cursor.jy = g->list_y + (g->list_h - 0x74);
+                g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jh = 0x4C;
                 break;
             case 0x1E:
@@ -8838,7 +8834,7 @@ void fn_8000BBA8(void)
             case 0x1F:
                 g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + g->menu_mon * 0x57 + 0xF;
-                g->cursor.jy = g->list_y + (g->list_h - 0x74);
+                g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jh = 0x4C;
                 break;
             case 0x20:
@@ -8862,7 +8858,7 @@ void fn_8000BBA8(void)
             case 0x33:
                 g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + g->menu_mon * 0x57 + 0xF;
-                g->cursor.jy = g->list_y + (g->list_h - 0x74);
+                g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jh = 0x4C;
                 break;
             }
