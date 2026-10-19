@@ -79,7 +79,7 @@ s32 _unresolved(B064Work* w, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (cmd = 0; cmd < 256; cmd++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }

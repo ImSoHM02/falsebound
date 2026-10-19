@@ -79,7 +79,7 @@ s32 _unresolved(B060Work* w, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (cmd = 0; cmd < 256; cmd++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
@@ -171,26 +171,27 @@ s32 _unresolved(B060Work* w, s32 cmd)
             }
         }
         for (k = 0; k < 45; k++) {
-            slot = fx_find_free_debris(w->debris, 100);
-            if (slot >= 0) {
+            s32 slot3 = fx_find_free_debris(w->debris, 100);
+
+            if (slot3 >= 0) {
                 s32 dly;
 
                 dly = (rand() >> 4) & 0xF;
-                w->debris[slot].life_max = 0x24;
-                w->debris[slot].life = 0x24;
-                w->debris[slot].delay = dly;
-                w->debris[slot].flags = 0x41;
-                w->debris[slot].tex = w->tex4;
-                w->debris[slot].variant = 0;
-                w->debris[slot].blend = 1;
-                w->debris[slot].color = c_debris;
-                w->debris[slot].size = 1.5f;
-                w->debris[slot].dsize = -0.0299999993f;
-                w->debris[slot].accel = -0.0399999991f;
-                w->debris[slot].pos = v;
-                w->debris[slot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
-                w->debris[slot].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
-                w->debris[slot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[slot3].life_max = 0x24;
+                w->debris[slot3].life = 0x24;
+                w->debris[slot3].delay = dly;
+                w->debris[slot3].flags = 0x41;
+                w->debris[slot3].tex = w->tex4;
+                w->debris[slot3].variant = 0;
+                w->debris[slot3].blend = 1;
+                w->debris[slot3].color = c_debris;
+                w->debris[slot3].size = 1.5f;
+                w->debris[slot3].dsize = -0.0299999993f;
+                w->debris[slot3].accel = -0.0399999991f;
+                w->debris[slot3].pos = v;
+                w->debris[slot3].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[slot3].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
+                w->debris[slot3].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
             }
         }
         w->light.life_max = 0x10;
