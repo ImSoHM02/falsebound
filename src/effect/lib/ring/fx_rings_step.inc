@@ -15,21 +15,23 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
     Vec corner[4];
     f32 depth[4];
     s32 n;
-    f32 piy;
-    f32 ix;
-    f32 ox;
-    f32 poy;
-    f32 rate;
-    f32 oy;
-    f32 ang;
-    f32 pix;
+    s32 segs;
     s32 i;
     s32 j;
     s32 tick;
+    f32 pix;
+    f32 piy;
+    f32 ix;
+    f32 ox;
     f32 iy;
+    f32 oy;
     f32 pox;
+    f32 poy;
+    f32 ang;
+    f32 rate;
     f32 u1;
     f32 u0;
+    f32 t;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -86,10 +88,11 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
         piy = ring->outer * (f32)cos(0.0);
         pox = ring->inner * (f32)sin(0.0);
         poy = ring->outer * (f32)sin(0.0);
-        for (j = 1; j < n * 4 + 1; j++) {
+        segs = n * 4 + 1;
+        for (j = 1; j < segs; j++) {
             ix = pix;
-            iy = piy;
             ox = pox;
+            iy = piy;
             oy = poy;
             u0 = (j - 1) * ring->du;
             u1 = u0 + ring->du;
@@ -118,10 +121,14 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
                 uv.u = u0;
                 q.q.v[3].uv = uv;
             }
-            pix = ring->inner * (f32)cos(ang);
-            piy = ring->outer * (f32)cos(ang);
-            pox = ring->inner * (f32)sin(ang);
-            poy = ring->outer * (f32)sin(ang);
+            t = cos(ang);
+            pix = ring->inner * t;
+            t = cos(ang);
+            piy = ring->outer * t;
+            t = sin(ang);
+            pox = ring->inner * t;
+            t = sin(ang);
+            poy = ring->outer * t;
             corner[0].x = ix;
             corner[0].y = 0.0f;
             corner[0].z = ox;

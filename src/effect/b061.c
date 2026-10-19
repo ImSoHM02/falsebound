@@ -65,7 +65,7 @@ s32 _unresolved(B061Work* w, s32 cmd)
     s32 i;
     s32 k;
     s32 tick;
-    s16 slot;
+    s32 slot;
     u8* np;
 
     ot = fn_800A1998();
@@ -83,7 +83,7 @@ s32 _unresolved(B061Work* w, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (cmd = 0; cmd < 256; cmd++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
@@ -157,29 +157,29 @@ s32 _unresolved(B061Work* w, s32 cmd)
             w->discs[slot].pos = v;
         }
         for (k = 0; k < 100; k++) {
-            slot = fx_find_free_debris(w->debris, 100);
-            if (slot >= 0) {
-                FxDebris* d = &w->debris[slot];
-                s8 dly;
-                s8 lf;
+            s32 dslot = fx_find_free_debris(w->debris, 100);
+
+            if (dslot >= 0) {
+                s32 dly;
+                s32 lf;
 
                 dly = (rand() >> 4) & 7;
                 lf = ((rand() >> 4) & 7) + 0x1C;
-                d->life_max = lf;
-                d->life = lf;
-                d->delay = dly;
-                d->flags = 0x41;
-                d->tex = w->tex1;
-                d->variant = 0;
-                d->blend = 1;
-                d->color = c_debris;
-                d->size = 1.6f;
-                d->dsize = -0.03f;
-                d->accel = -0.05f;
-                d->pos = v;
-                d->vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
-                d->vel.y = 0.3f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
-                d->vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[dslot].life_max = lf;
+                w->debris[dslot].life = lf;
+                w->debris[dslot].delay = dly;
+                w->debris[dslot].flags = 0x41;
+                w->debris[dslot].tex = w->tex1;
+                w->debris[dslot].variant = 0;
+                w->debris[dslot].blend = 1;
+                w->debris[dslot].color = c_debris;
+                w->debris[dslot].size = 1.6f;
+                w->debris[dslot].dsize = -0.03f;
+                w->debris[dslot].accel = -0.05f;
+                w->debris[dslot].pos = v;
+                w->debris[dslot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[dslot].vel.y = 0.3f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
+                w->debris[dslot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
             }
         }
         w->strip.life_max = 0x16;
@@ -191,10 +191,10 @@ s32 _unresolved(B061Work* w, s32 cmd)
         w->strip.nseg = 0x1E;
         w->strip.seed = (rand() >> 4) & 0xFF;
         w->strip.table = w->noise;
-        w->strip.scale_a = 4.0f;
+        w->strip.color = c_strip;
         w->strip.scale_b = 2.5f;
         w->strip.half = 0.3f;
-        w->strip.color = c_strip;
+        w->strip.scale_a = 4.0f;
         w->strip.pos = v;
         w->strip.rot.z = 1.04719758f * w->scale;
         w->light.life_max = 0x1E;

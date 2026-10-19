@@ -6,6 +6,15 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL /* fx_burst_step's ring colours are writable here too */
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -16,6 +25,14 @@
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x23E0 */
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x29FC */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x31CC */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x944) */
@@ -48,21 +65,21 @@ typedef struct B060Work {
 s32 _unresolved(B060Work* w, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_disc_a = { 0x40, 0x00, 0x40, 0x40 };
-    static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail_a = { 0x80, 0x40, 0x30, 0x80 };
-    static const GXColor c_tail_b = { 0xA0, 0x60, 0x30, 0x60 };
-    static const GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
-    static const GXColor c_light = { 0xFF, 0xC0, 0x40, 0xFF };
+    static GXColor c_disc_a = { 0x40, 0x00, 0x40, 0x40 };
+    static GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_tail_a = { 0x80, 0x40, 0x30, 0x80 };
+    static GXColor c_tail_b = { 0xA0, 0x60, 0x30, 0x60 };
+    static GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
+    static GXColor c_light = { 0xFF, 0xC0, 0x40, 0xFF };
     GfxOT* ot;
     Vec tv;
     Vec v;
     GXColor col;
-    s32 i;
     s32 k;
     s32 tick;
     s32 slot;
     u8* np;
+    s32 dly;
 
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
@@ -79,7 +96,7 @@ s32 _unresolved(B060Work* w, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (cmd = 0; cmd < 256; cmd++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
@@ -118,35 +135,35 @@ s32 _unresolved(B060Work* w, s32 cmd)
             w->discs[slot].pos = v;
         }
         for (k = 0; k < 4; k++) {
-            slot = fx_find_free_tail(w->tails, 8);
-            if (slot >= 0) {
+            s32 tslot = fx_find_free_tail(w->tails, 8);
+            
+            if (tslot >= 0) {
                 s32 lf;
 
                 lf = ((rand() >> 4) & 7) + 0x12;
-                w->tails[slot].life_max = lf;
-                w->tails[slot].life = lf;
-                w->tails[slot].delay = 0;
-                w->tails[slot].flags = 2;
-                w->tails[slot].tex = w->tex1;
-                w->tails[slot].variant = 0;
-                w->tails[slot].nseg = 0x19;
-                w->tails[slot].seed = (rand() >> 4) & 0xFF;
-                w->tails[slot].table = w->noise;
-                w->tails[slot].scale = 2.0f;
-                w->tails[slot].length = 0.300000012f;
-                w->tails[slot].dlength = 0.0f;
-                w->tails[slot].fade = 9;
-                w->tails[slot].color_a = c_tail_a;
-                w->tails[slot].color_a.r += (rand() >> 4) & 0x3F;
-                w->tails[slot].color_a.g += (rand() >> 4) & 0x3F;
-                w->tails[slot].color_b = c_tail_b;
-                w->tails[slot].pos = v;
+                w->tails[tslot].life_max = lf;
+                w->tails[tslot].life = lf;
+                w->tails[tslot].delay = 0;
+                w->tails[tslot].flags = 2;
+                w->tails[tslot].tex = w->tex1;
+                w->tails[tslot].variant = 0;
+                w->tails[tslot].nseg = 0x19;
+                w->tails[tslot].seed = (rand() >> 4) & 0xFF;
+                w->tails[tslot].table = w->noise;
+                w->tails[tslot].scale = 2.0f;
+                w->tails[tslot].length = 0.300000012f;
+                w->tails[tslot].dlength = 0.0f;
+                w->tails[tslot].fade = 9;
+                w->tails[tslot].color_a = c_tail_a;
+                w->tails[tslot].color_a.r += (rand() >> 4) & 0x3F;
+                w->tails[tslot].color_a.g += (rand() >> 4) & 0x3F;
+                w->tails[tslot].color_b = c_tail_b;
+                w->tails[tslot].pos = v;
             }
         }
         for (k = 0; k < 20; k++) {
             slot = fx_find_free_mote(w->motes, 40);
             if (slot >= 0) {
-                s32 dly;
                 s32 lf;
 
                 dly = (rand() >> 4) & 7;
@@ -171,26 +188,27 @@ s32 _unresolved(B060Work* w, s32 cmd)
             }
         }
         for (k = 0; k < 45; k++) {
-            slot = fx_find_free_debris(w->debris, 100);
-            if (slot >= 0) {
+            s32 slot3 = fx_find_free_debris(w->debris, 100);
+
+            if (slot3 >= 0) {
                 s32 dly;
 
                 dly = (rand() >> 4) & 0xF;
-                w->debris[slot].life_max = 0x24;
-                w->debris[slot].life = 0x24;
-                w->debris[slot].delay = dly;
-                w->debris[slot].flags = 0x41;
-                w->debris[slot].tex = w->tex4;
-                w->debris[slot].variant = 0;
-                w->debris[slot].blend = 1;
-                w->debris[slot].color = c_debris;
-                w->debris[slot].size = 1.5f;
-                w->debris[slot].dsize = -0.0299999993f;
-                w->debris[slot].accel = -0.0399999991f;
-                w->debris[slot].pos = v;
-                w->debris[slot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
-                w->debris[slot].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
-                w->debris[slot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[slot3].life_max = 0x24;
+                w->debris[slot3].life = 0x24;
+                w->debris[slot3].delay = dly;
+                w->debris[slot3].flags = 0x41;
+                w->debris[slot3].tex = w->tex4;
+                w->debris[slot3].variant = 0;
+                w->debris[slot3].blend = 1;
+                w->debris[slot3].color = c_debris;
+                w->debris[slot3].size = 1.5f;
+                w->debris[slot3].dsize = -0.0299999993f;
+                w->debris[slot3].accel = -0.0399999991f;
+                w->debris[slot3].pos = v;
+                w->debris[slot3].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[slot3].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
+                w->debris[slot3].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
             }
         }
         w->light.life_max = 0x10;

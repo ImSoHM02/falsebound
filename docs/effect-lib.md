@@ -3975,3 +3975,43 @@ Tools (lane worktree `build/lo/`): `vrun.py SPEC` (parallel text variants of a b
 none gets worse), `topo.py SPEC N` (random topological statement orders with dependencies), `combo.py SPEC` (product of text
 alternatives with a register signature), `cobj.py MOD SRC OUT` (compile a module source), `docrows.py`, `docsec.py`; specs
 `s_h*.py` (helix), `s_c*.py` (coils), `s_r*.py` (rcoils), `s_l*.py`/`cb_l1.py` (loops), `s_u1.py` (b166).
+
+## Link lane R: rings and the burst modules (2026-10-19, Opus)
+
+**Seven modules linked: b052, b056, b060, b064, b072, b076, b111** (42 of 233 linked). All in the writable-colour form (the
+`data_type` pragma, non-const colour statics, `#define FX_BURST_COLOR_QUAL` empty; `build/r/wform.py` writes it). Gates at the
+end: `233 files OK`, `main.dol: OK`, `equiv_check` WARN 116, MISSING 0, `data_check --modules` clean for all seven, fuzzy against
+the lane's start build 119 rose (71 to 100%), 0 dropped.
+
+* **`fx_rings_step` exact** (54 instances; z008's copy is pool-only, z008's pool): a separate bound `segs = n * 4 + 1`
+  declared right after `n`, the previous-point copies per point (`ix = pix; ox = pox; iy = piy; oy = poy;`), the cos/sin
+  results through one temp `t`, and the float declarations in point order `pix, piy, ix, ox, iy, oy, pox, poy, ang, rate,
+  u1, u0, t` (the `fx_loops_step` order translated). The temp alone or the order alone changed nothing: together they moved
+  the hoisted 180.0 from f31 to f20.
+* **`fx_flips_step` exact** (b072): the `fx_sprites_step` layout (`f32 depth[4]`, `Vec t; f32 depth[4]; Vec t3; Vec t1;
+  Vec t0;` at function scope, case 2 as two swaps, chained corner stores), `age = f->life_max - f->life;` computed right
+  after `PSMTXConcat` (it lives across the prim calls), the cos through a temp (`cv = cos(...); w = 0.5f * (f->wave + cv);`),
+  `GameTexBuf* tex` declared after `i`.
+* **`_unresolved` of b052, b056, b060, b064, b072, b076, b111 exact** (see the effect-notes lever lines): the noise loop
+  counts with the reused `cmd` parameter (b052, b056, b060, b064) or a loop counter (`g`, b072); block-scope slots for the
+  debris (`s32 dslot = ...`) and tails; `s32` (not `s16`) disc slot; spawn blocks in index form with `s32 dly, lf` temps
+  (`FxDebris* d` and `tl->`/`mt->`/`fl->` block pointers were wrong); the strip stores colour, scale_b, half, scale_a (b056,
+  like b075); tails delays `k` (b111) and `k * 2` (b076) instead of running `dly` counters; b076's two model points as
+  `Vec p[2]` (the target keeps `&p[1]` in r29), `dy = va.y - vb.y` named before the square root, compound `rot.x -= ...`
+  updates, and `if (...) return 1; return 0;` at the end.
+* **b076's pool**: 0x40 bytes of uv tables before `fx_debris_step`'s literals belong to an uncalled `fx_tails_step`; the
+  module now includes `tail/fx_tails_step.inc` before the debris body (the linker strips the function).
+* Closer, not exact (rows in `docs/hard-functions.md`): `fx_rkt_tubes_step` 117 -> 14 register words (one uv block per corner,
+  rim stores x, y, z, `z = depth[0]` read once for both submits, cos/sin temp), `fx_rcoils_step` 99 -> 28 (chained rim and alpha
+  stores, per-corner uv blocks, angle after the blocks, `/ 4.0f` mean, `segs` bound), b061 `_unresolved` 28 (only its afterimage
+  block, whose `FxAfterimage` base the target keeps in r9; b057 has the same block), `fx_rkt_sparks_step` (frame 0x20 short,
+  dead colour copies of a by-value helper not reproduced).
+* Not linked (need other bodies): b053 (`fx_tubes_step`, `fx_coils_step` of lane O, `_unresolved` 143), b070 (`fx_rcoils_step`,
+  `_unresolved` 471), b104 (`_unresolved` 784, frame 0x1D0 against 0x1C0), b120 (`fx_rkt_tubes_step`, `fx_rkt_sparks_step`,
+  `_unresolved` 204), b061 (afterimage block).
+* Tools (worktree `build/r/`, to be copied to `build/cw/worker_tools/effect_modules/lane_r/`): `rm.py` (target-to-ours GPR and
+  FPR map per variant, prologue saves ignored), `uclimb.py` (dependency-respecting statement-order climb, `.inc` or module with
+  `MODSRC`), `mvar.py` (module-level variants scored in the writable-colour form), `mhc.py` (module declaration climb), `prag.py`
+  (score a module in the writable-colour form), `wform.py` (write that form into the source), `slotv.py` (block-scope slot subsets
+  plus `cmd` noise counter), `loopv.py` (loop-counter assignments), `fam.py` (the family transforms), `sbs.py` (side by side),
+  `mods.py` (non-exact functions per module, raw-word check of the 100% ones); variant files `v*.py`, `m*.py`.

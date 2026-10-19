@@ -28,13 +28,19 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
     Mtx view;
     Mtx cam;
     Vec c[4];
-    f32 depth;
-    GameTexBuf* tex;
+    Vec t;
+    f32 depth[4];
+    Vec t3;
+    Vec t1;
+    Vec t0;
     s32 i;
+    GameTexBuf* tex;
     s32 tick;
+    s32 age;
     f32 sz;
     f32 k;
     f32 w;
+    f32 cv;
 
     cam_copy_view_mtx(view);
     tex = (GameTexBuf*)asset_get_image(4, 0, 0x37);
@@ -57,7 +63,8 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         f->vel.y = f->vel.y + f->accel;
         if (f->flags & 8) {
             k = 180.0f / (f32)f->life_max;
-            w = 0.5f * (f->wave + (f32)cos(3.14159274f * (k * (f32)(f->life_max - f->life)) / 180.0f));
+            cv = cos(3.14159274f * (k * (f32)(f->life_max - f->life)) / 180.0f);
+            w = 0.5f * (f->wave + cv);
             f->pos.x = f->pos.x + f->vel.x * w;
             f->pos.y = f->pos.y + f->vel.y * w;
             f->pos.z = f->pos.z + f->vel.z * w;
@@ -80,6 +87,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         cam_get_billboard_mtx(cam);
         math_mtx_translate_apply(cam, &f->pos);
         PSMTXConcat(view, cam, mm);
+        age = f->life_max - f->life;
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
         q.hdr.tag = 0x70;
@@ -90,7 +98,7 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         q.hdr.flags |= 0x40000;
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
-        switch ((f->life_max - f->life) & 3) {
+        switch (age & 3) {
         case 0:
             q.v[0].uv = a0;
             q.v[1].uv = a1;
@@ -126,47 +134,37 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
             q.color.a = f->color.a >> 1;
         }
         sz = f->size;
-        c[0].x = -sz;
-        c[0].y = sz;
-        c[0].z = 0.0f;
-        c[1].x = sz;
-        c[1].y = sz;
-        c[1].z = 0.0f;
-        c[2].x = sz;
-        c[2].y = -sz;
-        c[2].z = 0.0f;
-        c[3].x = -sz;
-        c[3].y = -sz;
-        c[3].z = 0.0f;
-        if (math_prim_to_view(c, mm, &q.hdr, &depth) != 0) {
+        c[1].x = c[2].x = sz;
+        c[0].x = c[3].x = -sz;
+        c[0].y = c[1].y = sz;
+        c[2].y = c[3].y = -sz;
+        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
             switch ((f->flags >> 4) & 3) {
-            case 1: {
-                Vec t = q.v[3].pos;
+            case 1:
+                t = q.v[3].pos;
                 q.v[3].pos = q.v[2].pos;
                 q.v[2].pos = q.v[1].pos;
                 q.v[1].pos = q.v[0].pos;
                 q.v[0].pos = t;
                 break;
-            }
-            case 2: {
-                Vec t0 = q.v[0].pos;
-                Vec t1 = q.v[1].pos;
+            case 2:
+                t0 = q.v[0].pos;
                 q.v[0].pos = q.v[2].pos;
                 q.v[2].pos = t0;
+                t1 = q.v[1].pos;
                 q.v[1].pos = q.v[3].pos;
                 q.v[3].pos = t1;
                 break;
-            }
-            case 3: {
-                Vec t = q.v[0].pos;
+            case 3:
+                t3 = q.v[0].pos;
                 q.v[0].pos = q.v[1].pos;
                 q.v[1].pos = q.v[2].pos;
                 q.v[2].pos = q.v[3].pos;
-                q.v[3].pos = t;
+                q.v[3].pos = t3;
                 break;
             }
-            }
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;
