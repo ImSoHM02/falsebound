@@ -28,8 +28,6 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
     f32 step;
     f32 base;
     f32 rise;
-    f32 x;
-    f32 z;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -50,8 +48,9 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
         }
         age = c->life_max - c->life;
         if (age >= c->flat) {
+            rise = (f32)c->life;
             rate = (f32)c->flat * c->rise / (f32)(c->life_max - c->flat);
-            rise = rate * (f32)c->life;
+            rise = rate * rise;
         } else {
             rise = c->rise * (f32)age;
         }
