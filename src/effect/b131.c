@@ -110,6 +110,19 @@ static inline void fx_b131_arch(B131Arch* hx)
 }
 
 #include "effect/lib/common/light_step_c.inc"
+/*
+ * The 256 random bytes of the beams' and tails' noise table. An inline helper in the original: its cursor and counter
+ * are allocated when it is inlined, which gives the cursor the target's register (b041, b131).
+ */
+static inline void fx_noise_fill(u8* np)
+{
+    s32 i;
+
+    for (i = 0; i < 256; i++) {
+        *np = (rand() >> 4) & 0xFF;
+        np++;
+    }
+}
 
 s32 _unresolved(B131Work* w, s32 cmd)
 {
@@ -134,7 +147,6 @@ s32 _unresolved(B131Work* w, s32 cmd)
     f32 dz;
     GfxOT* ot;
     s32 slot;
-    u8* np;
     s32 i;
     s32 k;
     s32 tick;
@@ -153,11 +165,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
-        for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
-        }
+        fx_noise_fill(w->noise);
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
         w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
