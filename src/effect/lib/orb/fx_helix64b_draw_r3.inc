@@ -35,6 +35,8 @@ static void fx_helix64b_draw_r3(FxWaveHost230* host, FxHelix64bDrawWork_fxhelix6
     Vec b;
     f32 wa;
     f32 wb;
+    Vec* vp; /* out-parameter of the origin's projection */
+    f32* zp; /* depth out of the points' projections */
     GfxOT* ot;
     s32 k;
     u8 cr;
@@ -72,10 +74,12 @@ static void fx_helix64b_draw_r3(FxWaveHost230* host, FxHelix64bDrawWork_fxhelix6
     q.q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
+    vp = &dead.pos;
+    zp = &zr[1];
     if (s->live != 0) {
         wa = s->ka;
         wb = s->kb;
-        math_world_to_view(&s->org, host->view, &dead.pos, &zr[0]);
+        math_world_to_view(&s->org, host->view, vp, &zr[0]);
         pe[0] = dead.pos;
         for (k = 0; k < 64; k++) {
             cr = w->ca[0];
@@ -102,7 +106,7 @@ static void fx_helix64b_draw_r3(FxWaveHost230* host, FxHelix64bDrawWork_fxhelix6
             q.q.v[3].color.g = cg2;
             q.q.v[3].color.b = cb2;
             q.q.v[3].color.a = ca2;
-            math_world_to_view(&s->pts[k], host->view, &dead.pos, &zr[1]);
+            math_world_to_view(&s->pts[k], host->view, &dead.pos, zp);
             pe[1] = dead.pos;
             b = pe[1];
             a = pe[0];
