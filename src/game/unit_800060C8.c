@@ -7262,7 +7262,7 @@ void fn_80011988(u8 alpha)
             } else {
                 d.r = d.g = d.b = 0x40;
             }
-            fn_800ABB5C(0x39, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0x20), (f32) (g->stat_y + 0x74 + i / 5 * 0x14), 20.0f,
+            fn_800ABB5C(0x39, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0x20), (f32) (g->stat_y + i / 5 * 0x14 + 0x74), 20.0f,
                         20.0f);
         }
     }
@@ -7274,7 +7274,7 @@ void fn_80011988(u8 alpha)
             } else {
                 d.r = d.g = d.b = 0x40;
             }
-            fn_800ABB5C(0x34, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0xA2), (f32) (g->stat_y + 0x74 + i / 5 * 0x14), 20.0f,
+            fn_800ABB5C(0x34, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0xA2), (f32) (g->stat_y + i / 5 * 0x14 + 0x74), 20.0f,
                         20.0f);
         }
     }
@@ -7286,7 +7286,7 @@ void fn_80011988(u8 alpha)
             } else {
                 d.r = d.g = d.b = 0x40;
             }
-            fn_800ABB5C(0x38, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0x48), (f32) (g->stat_y + 0xB8 + i / 5 * 0x14), 20.0f,
+            fn_800ABB5C(0x38, &d, (f32) (i % 5 * 0x14 + i / 5 * 0xA + g->stat_x + 0x48), (f32) (g->stat_y + i / 5 * 0x14 + 0xB8), 20.0f,
                         20.0f);
         }
     }
