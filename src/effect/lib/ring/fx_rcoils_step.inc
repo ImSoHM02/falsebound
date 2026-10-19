@@ -15,8 +15,9 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
     Vec pt[4];
     f32 depth[4];
     s32 n;
-    s32 j;
+    s32 segs;
     s32 i;
+    s32 j;
     s32 n4;
     s32 tick;
     s32 age;
@@ -24,8 +25,6 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
     f32 rad;
     f32 step;
     f32 ang;
-    f32 x;
-    f32 z;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -47,7 +46,9 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
         c->y += c->vy;
         age = c->life_max - c->life;
         if (age >= c->flat) {
-            rad = (c->radius / (f32)(c->life_max - c->flat)) * (f32)c->life;
+            rad = (f32)c->life;
+            rate = c->radius / (f32)(c->life_max - c->flat);
+            rad = rate * rad;
         } else {
             rad = c->radius;
         }
@@ -76,48 +77,52 @@ static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
         q.v[2].color = c->color_a;
         if (!(c->flags & 0x40)) {
             if (c->life < 8) {
-                q.v[1].color.a = q.v[0].color.a = (c->color_b.a >> 3) * c->life;
-                q.v[3].color.a = q.v[2].color.a = (c->color_a.a >> 3) * c->life;
+                q.v[0].color.a = q.v[1].color.a = (c->color_b.a >> 3) * c->life;
+                q.v[2].color.a = q.v[3].color.a = (c->color_a.a >> 3) * c->life;
             }
         }
         prim_set_tex(&q.hdr, c->tex, 0, 1, 1, 1, 1);
-        x = rad * (f32)cos(0.0);
-        pt[1].x = x;
+        pt[1].x = pt[2].x = rad * (f32)cos(0.0);
         pt[1].y = 0.0f;
-        pt[2].x = x;
         pt[2].y = c->y;
-        z = rad * (f32)sin(0.0);
-        pt[1].z = z;
-        pt[2].z = z;
+        pt[1].z = pt[2].z = rad * (f32)sin(0.0);
         n4 = n * 4;
+        segs = n4 + 1;
         step = c->len / (f32)n4;
-        for (j = 1; j < n4 + 1; j++) {
-            GfxUV t0 = { 0.0f, 0.5f };
-            GfxUV t1 = { 0.0f, 0.5f };
-            GfxUV t2 = { 0.0f, 0.0f };
-            GfxUV t3 = { 0.0f, 0.0f };
+        for (j = 1; j < segs; j++) {
+            {
+                GfxUV t = { 0.0f, 0.5f };
 
+                t.u = step * (f32)(j - 1);
+                q.v[0].uv = t;
+            }
+            {
+                GfxUV t = { 0.0f, 0.5f };
+
+                t.u = step * (f32)j;
+                q.v[1].uv = t;
+            }
+            {
+                GfxUV t = { 0.0f, 0.0f };
+
+                t.u = step * (f32)j;
+                q.v[2].uv = t;
+            }
+            {
+                GfxUV t = { 0.0f, 0.0f };
+
+                t.u = step * (f32)(j - 1);
+                q.v[3].uv = t;
+            }
             ang = 3.14159274f * (rate * (f32)j) / 180.0f;
-            t0.u = step * (f32)(j - 1);
-            t1.u = step * (f32)j;
-            t2.u = t1.u;
-            t3.u = t0.u;
-            q.v[0].uv = t0;
-            q.v[1].uv = t1;
-            q.v[2].uv = t2;
-            q.v[3].uv = t3;
             pt[0] = pt[1];
             pt[3] = pt[2];
-            x = rad * (f32)cos(ang);
-            pt[1].x = x;
+            pt[1].x = pt[2].x = rad * (f32)cos(ang);
             pt[1].y = 0.0f;
-            pt[2].x = x;
             pt[2].y = c->y;
-            z = rad * (f32)sin(ang);
-            pt[1].z = z;
-            pt[2].z = z;
+            pt[1].z = pt[2].z = rad * (f32)sin(ang);
             math_prim_to_view(pt, mm, &q.hdr, depth);
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * ((depth[3] + (depth[2] + (depth[0] + depth[1]))) * 0.25f)));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * ((depth[3] + (depth[2] + (depth[0] + depth[1]))) / 4.0f)));
         }
     }
     return 1;
