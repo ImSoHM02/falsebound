@@ -6,6 +6,15 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL /* fx_burst_step's ring colours are writable here too */
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -16,6 +25,14 @@
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2334 */
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x2950 */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x3120 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x898) */
@@ -48,10 +65,10 @@ typedef struct B052Work {
 s32 _unresolved(B052Work* w, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_tail_a = { 0xC0, 0x80, 0x40, 0x80 };
-    static const GXColor c_tail_b = { 0xC0, 0x30, 0x30, 0x80 };
-    static const GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    static GXColor c_tail_a = { 0xC0, 0x80, 0x40, 0x80 };
+    static GXColor c_tail_b = { 0xC0, 0x30, 0x30, 0x80 };
+    static GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
+    static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -60,7 +77,6 @@ s32 _unresolved(B052Work* w, s32 cmd)
     s32 tick;
     s32 slot;
     u8* np;
-    s32 i;
 
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
@@ -77,7 +93,7 @@ s32 _unresolved(B052Work* w, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (cmd = 0; cmd < 256; cmd++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
@@ -152,26 +168,27 @@ s32 _unresolved(B052Work* w, s32 cmd)
             }
         }
         for (k = 0; k < 50; k++) {
-            slot = fx_find_free_debris(w->debris, 100);
-            if (slot >= 0) {
+            s32 dslot = fx_find_free_debris(w->debris, 100);
+
+            if (dslot >= 0) {
                 s32 dly;
 
                 dly = (rand() >> 4) & 0xF;
-                w->debris[slot].life_max = 0x24;
-                w->debris[slot].life = 0x24;
-                w->debris[slot].delay = dly;
-                w->debris[slot].flags = 0x41;
-                w->debris[slot].tex = w->tex4;
-                w->debris[slot].variant = 0;
-                w->debris[slot].blend = 1;
-                w->debris[slot].color = c_debris;
-                w->debris[slot].size = 1.5f;
-                w->debris[slot].dsize = -0.0299999993f;
-                w->debris[slot].accel = -0.0399999991f;
-                w->debris[slot].pos = v;
-                w->debris[slot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
-                w->debris[slot].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
-                w->debris[slot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[dslot].life_max = 0x24;
+                w->debris[dslot].life = 0x24;
+                w->debris[dslot].delay = dly;
+                w->debris[dslot].flags = 0x41;
+                w->debris[dslot].tex = w->tex4;
+                w->debris[dslot].variant = 0;
+                w->debris[dslot].blend = 1;
+                w->debris[dslot].color = c_debris;
+                w->debris[dslot].size = 1.5f;
+                w->debris[dslot].dsize = -0.0299999993f;
+                w->debris[dslot].accel = -0.0399999991f;
+                w->debris[dslot].pos = v;
+                w->debris[dslot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[dslot].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
+                w->debris[dslot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
             }
         }
         w->light.life_max = 0x1E;
