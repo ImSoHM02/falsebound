@@ -25,8 +25,6 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
     s32 total;
     s16 slot;
     f32 step;
-    f32 t0;
-    f32 t1;
 
     hist = rb->hist;
     cam_copy_view_mtx(view);
@@ -137,21 +135,26 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
         prim_set_tex(&q.q.hdr, rb->tex, 0, 0, 0, 1, 1);
         step = 1.0f / (f32)(total - 1);
         for (e = 0; e < total - 1; e++) {
-            GfxUV uv0 = { 0.0f, 0.0f };
-            GfxUV uv1 = { 1.0f, 0.0f };
-            GfxUV uv2 = { 1.0f, 0.0f };
-            GfxUV uv3 = { 0.0f, 0.0f };
-
-            t0 = step * (f32)e;
-            t1 = step * (f32)(e + 1);
-            uv0.v = t0;
-            uv1.v = t0;
-            uv2.v = t1;
-            uv3.v = t1;
-            q.q.v[0].uv = uv0;
-            q.q.v[1].uv = uv1;
-            q.q.v[2].uv = uv2;
-            q.q.v[3].uv = uv3;
+            {
+                GfxUV uv = { 0.0f, 0.0f };
+                uv.v = step * (f32)e;
+                q.q.v[0].uv = uv;
+            }
+            {
+                GfxUV uv = { 1.0f, 0.0f };
+                uv.v = step * (f32)e;
+                q.q.v[1].uv = uv;
+            }
+            {
+                GfxUV uv = { 1.0f, 0.0f };
+                uv.v = step * (f32)(e + 1);
+                q.q.v[2].uv = uv;
+            }
+            {
+                GfxUV uv = { 0.0f, 0.0f };
+                uv.v = step * (f32)(e + 1);
+                q.q.v[3].uv = uv;
+            }
             c[1].x = sp[1].out[e].x + rb->width * (sp[0].out[e].x - sp[1].out[e].x);
             c[1].y = sp[1].out[e].y + rb->width * (sp[0].out[e].y - sp[1].out[e].y);
             c[1].z = sp[1].out[e].z + rb->width * (sp[0].out[e].z - sp[1].out[e].z);
