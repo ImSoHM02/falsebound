@@ -668,7 +668,7 @@ config.warn_missing_source = False
 # configured (tools/module_setup.py add --all); src/effect/<name>.c includes the
 # shared library bodies from src/effect/lib (docs/effect-lib.md). z310 matched
 # first; b059 and b167-b169 (discs, beams, debris, tails2) followed on 2026-10-14.
-effect_matching = {"z310", "b000", "b002", "b009", "b037", "b043", "b059", "b075", "b079", "b080", "b081", "b114", "b116", "b117", "b118", "b129", "b132", "b136", "b138", "b140", "b141", "b142", "b150", "b162", "b163", "b167", "b168", "b169", "b172", "b173", "b180", "b181", "b182", "z267", "z276", "z278"}
+effect_matching = {"z310", "b000", "b002", "b009", "b037", "b041", "b043", "b059", "b075", "b079", "b080", "b081", "b114", "b116", "b117", "b118", "b129", "b132", "b136", "b138", "b140", "b141", "b142", "b150", "b162", "b163", "b167", "b168", "b169", "b172", "b173", "b180", "b181", "b182", "z267", "z276", "z278"}
 effect_names = re.findall(
     r"^- object: modules/(\w+)\.rel", config.config_path.read_text(), re.M
 )
