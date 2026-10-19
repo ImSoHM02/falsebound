@@ -7,6 +7,15 @@
  * The sparks leave in a fan from -90 degrees in 6 degree steps with random
  * speeds. Afterwards both pools (100 sprites, 9 rings) are stepped and
  * drawn. Returns 0 for hidden sprite types, else 1.
+ *
+ * Shape notes (from the registers of the original): the ring delay and the
+ * spark angle are products of the loop counter (j * 3, j * 6 - 90), not
+ * running variables; one scratch int `k` holds the spark slot of the ring
+ * variant and the spark delay of the other variant. The ring colours are
+ * writable statics in the original (their loads stay behind the colour_a
+ * store); FX_BURST_COLOR_QUAL keeps them const for every module that has not
+ * linked yet, and a linking module defines it empty and carries the
+ * `data_type` pragma (docs/effect-lib.md, "Link lane U").
  */
 
 #ifndef FX_BURST_COLOR_QUAL
@@ -22,10 +31,10 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
     s32 i;
     s32 n;
     s32 slot;
+    s32 k;
     f32 side;
     f32 amt;
     f32 sp;
-    f32 rad;
 
     if (fx_type_hidden((u8)b->mode) != 0) {
         return 0;
@@ -80,41 +89,39 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
                 }
             }
             for (j = 0; j < n; j++) {
-                slot = fx_find_free_sprite(b->sprites, 100);
-                if (slot >= 0) {
+                k = fx_find_free_sprite(b->sprites, 100);
+                if (k >= 0) {
                     s32 d;
 
                     d = (rand() >> 4) & 7;
-                    b->sprites[slot].life = b->sprites[slot].life_max = 0x18;
-                    b->sprites[slot].delay = d;
-                    b->sprites[slot].flags = rand() & 0x30;
-                    b->sprites[slot].type = b->mode;
-                    b->sprites[slot].spin = 0xF;
-                    b->sprites[slot].tint = 0;
-                    b->sprites[slot].alpha = (rand() >> 4) & 0xF;
-                    b->sprites[slot].size = 2.0f;
-                    b->sprites[slot].size_rate = 0.4f * amt;
-                    b->sprites[slot].pos = pos;
-                    b->sprites[slot].pos.y += 0.1f;
+                    b->sprites[k].life = b->sprites[k].life_max = 0x18;
+                    b->sprites[k].delay = d;
+                    b->sprites[k].flags = rand() & 0x30;
+                    b->sprites[k].type = b->mode;
+                    b->sprites[k].spin = 0xF;
+                    b->sprites[k].tint = 0;
+                    b->sprites[k].alpha = (rand() >> 4) & 0xF;
+                    b->sprites[k].size = 2.0f;
+                    b->sprites[k].size_rate = 0.4f * amt;
+                    b->sprites[k].pos = pos;
+                    b->sprites[k].pos.y += 0.1f;
                     sp = amt * (1.0f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
-                    rad = 3.1415927f * (j * 6 - 90) / 180.0f;
-                    b->sprites[slot].vel.x = sp * (f32)sin(rad);
-                    b->sprites[slot].vel.y = 1.4f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
-                    b->sprites[slot].vel.z = side * (sp * (f32)cos(rad));
+                    b->sprites[k].vel.x = sp * (f32)sin(3.1415927f * (j * 6 - 90) / 180.0f);
+                    b->sprites[k].vel.y = 1.4f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
+                    b->sprites[k].vel.z = side * (sp * (f32)cos(3.1415927f * (j * 6 - 90) / 180.0f));
                 }
             }
         } else {
             for (j = 0; j < n; j++) {
                 slot = fx_find_free_sprite(b->sprites, 100);
                 if (slot >= 0) {
-                    s32 d;
                     s32 l;
 
-                    d = (rand() >> 4) & 7;
+                    k = (rand() >> 4) & 7;
                     l = ((rand() >> 4) & 0xF) + 0x12;
                     b->sprites[slot].life_max = l;
                     b->sprites[slot].life = l;
-                    b->sprites[slot].delay = d;
+                    b->sprites[slot].delay = k;
                     b->sprites[slot].flags = rand() & 0x30;
                     b->sprites[slot].type = b->mode;
                     b->sprites[slot].spin = 0;
