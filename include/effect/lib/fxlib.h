@@ -901,8 +901,8 @@ typedef struct FxWavePairScratch {
 
 /* Input and output of fx_spline3: up to 8 points (x, y, z arrays), m samples per segment, the sampled curve. */
 typedef struct FxSpline {
-    /* 0x00 */ s32 n;     /* 3..8 */
-    /* 0x04 */ s32 m;     /* samples per segment, at most 6 */
+    /* 0x00 */ int n;     /* 3..8 */
+    /* 0x04 */ int m;     /* samples per segment, at most 6 */
     /* 0x08 */ f32 x[8];
     /* 0x28 */ f32 y[8];
     /* 0x48 */ f32 z[8];
