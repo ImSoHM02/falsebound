@@ -8409,6 +8409,7 @@ void fn_8000BBA8(void)
     int j;
     int found;
     MapNode* node0;
+    void** pd;
     u8 slot;
     u8 v;
 
@@ -8457,7 +8458,7 @@ void fn_8000BBA8(void)
         g->cursor.x = 8.0f + (-320.0f + f);
     }
     if (TestBit(g->menu_state, 19)) {
-        fn_80029CB4(&g->cursor, g->win_x + 8, g->win_y + g->menu_kind * 0x1C + 8, 0x78, 0x18);
+        fn_80029CB4(&g->cursor, g->win_x + 8, g->win_y + 8 + g->menu_kind * 0x1C, 0x78, 0x18);
         g->menu_state &= ~0x80000;
     }
     if (TestBit(g->menu_state, 26)) {
@@ -8469,41 +8470,34 @@ void fn_8000BBA8(void)
             }
         }
         if (g->phase == 0x27) {
-            i = 0;
-            do {
+            for (i = 0; i < 3; i++) {
                 if (TestBit(g->menu_flags, i)) {
                     refill_uses(&g_map_units[2][g_map.menu_base], i);
                 }
-                i++;
-            } while (i < 3);
+            }
             g->gold = g->menu_amount;
         }
         if (g->phase == 0x31) {
             g->gold = g->menu_amount;
         }
         if (g->phase == 0x3B) {
-            i = 0;
-            unit = &g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]];
-            do {
+            node0 = (MapNode*) g_map_units[2][g->menu_base].data;
+            pd = &g_map_units[0][node0->garrison[g->menu_slot]].data;
+            for (i = 0; i < 3; i++) {
                 if (TestBit(g->menu_flags, i)) {
-                    ((ArmySlot*) unit->data)->monster[fn_8002CD64(i)].stats.hp = ((ArmySlot*) unit->data)->monster[fn_8002CD64(i)].stats.hp_max;
+                    ((ArmySlot*) *pd)->monster[fn_8002CD64(i)].stats.hp = ((ArmySlot*) *pd)->monster[fn_8002CD64(i)].stats.hp_max;
                 }
-                i++;
-            } while (i < 3);
+            }
             g->gold = g->menu_amount;
         }
         g->menu_state &= ~0x4000000;
     }
     if (TestBit(g->menu_state, 27)) {
-        v = 0;
-        j = 0;
-        do {
-            if (TestBit(g->menu_flags, v)) {
-                fn_800A6EBC(MENU_NODE(base)->shop[v].skill);
+        for (i = 0; i < 3; i++) {
+            if (TestBit(g->menu_flags, i)) {
+                fn_800A6EBC(MENU_NODE(base)->shop[i].skill);
             }
-            v++;
-            j += 4;
-        } while (v < 3);
+        }
         g->menu_flags = 0;
         g->menu_state &= ~0x8000000;
     }
@@ -8546,6 +8540,10 @@ void fn_8000BBA8(void)
     fn_800ACB0C(1, (f32) g->list_x, (f32) g->list_y, (f32) g->list_w, (f32) g->list_h, g->list_alpha);
 
     /* the ruled lines under the header */
+    g->trail.color.a = g->list_alpha;
+    f = -320.0f + (f32) (g->list_x + 0xA);
+    g->trail_pts[0].x = f;
+    g->trail_pts[1].x = 260.0f + f;
     ys[0] = -240.0f + (f32) (g->list_y + 0x2C);
     ys[1] = -240.0f + (f32) (g->list_y + 0x52);
     ys[2] = -240.0f + (f32) (g->list_y + 0x55);
@@ -8553,10 +8551,6 @@ void fn_8000BBA8(void)
     ys[4] = -240.0f + (f32) (g->list_y + 0xC6);
     ys[5] = -240.0f + (f32) (g->list_y + 0xC9);
     ys[6] = -240.0f + (f32) (g->list_y + 0xCC);
-    f = -320.0f + (f32) (g->list_x + 0xA);
-    g->trail.color.a = g->list_alpha;
-    g->trail_pts[0].x = f;
-    g->trail_pts[1].x = 260.0f + f;
     for (i = 0; i < 7; i++) {
         g->trail_pts[0].y = g->trail_pts[1].y = ys[i];
         if (ys[i] < 100.0f) {
@@ -8579,18 +8573,18 @@ void fn_8000BBA8(void)
         d.b = 0x10;
     }
     fn_800ABB5C(0x1E, &d, (f32) (g->list_x + 0x18), (f32) (g->list_y + 0x18), 32.0f, 32.0f);
-    d.b = d.g = d.r = 0x80;
-    fn_8002C8CC(g->list_x + 0x30, g->list_y + 0xC, 9, 0x18, &c, g->stage * 8 + g_map.menu_base + 0x856);
+    d.r = d.g = d.b = 0x80;
+    fn_8002C8CC(g->list_x + 0x30, g->list_y + 0xC, 9, 0x18, &c, g->stage * 8 + 0x856 + g->menu_base);
 
     /* the empty garrison cells */
     if (MENU_NODE(base)->type <= 6) {
         if (MENU_NODE(base)->type < 4) {
             for (i = 0; i < 4 - MENU_NODE(base)->type; i++) {
-                fn_800ABB84(0x3B, (f32) (g->list_x + i * 0x18 + 0x14), (f32) (g->list_y + 0x40), 24.0f, 24.0f, g->list_alpha);
+                fn_800ABB84(0x3B, (f32) (g->list_x + 0x14 + i * 0x18), (f32) (g->list_y + 0x40), 24.0f, 24.0f, g->list_alpha);
             }
         } else {
             for (i = 0; i < 7 - MENU_NODE(base)->type; i++) {
-                fn_800ABB84(0x3B, (f32) (g->list_x + i * 0x18 + 0x14), (f32) (g->list_y + 0x40), 24.0f, 24.0f, g->list_alpha);
+                fn_800ABB84(0x3B, (f32) (g->list_x + 0x14 + i * 0x18), (f32) (g->list_y + 0x40), 24.0f, 24.0f, g->list_alpha);
             }
         }
     }
@@ -8621,9 +8615,9 @@ void fn_8000BBA8(void)
         if (MENU_NODE(base)->garrison[i] != 0xFF) {
             g->unit_icon.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[i]].id, 0);
             g->unit_icon.color[3] = g->list_alpha;
-            f = -320.0f + (f32) (g->list_x + i % 4 * 0x40 + 0x11);
+            f = -320.0f + (f32) (g->list_x + 0x11 + i % 4 * 0x40);
             g->unit_icon.x = f;
-            g->unit_icon.y = -240.0f + (f32) (g->list_y + i / 4 * 0x30 + 0x64);
+            g->unit_icon.y = -240.0f + (f32) (g->list_y + 0x64 + i / 4 * 0x30);
             if (TestBit(g_map_units[0][MENU_NODE(base)->garrison[i]].flags, 5)) {
                 g->unit_icon.color[2] = g->unit_icon.color[1] = g->unit_icon.color[0] = 0x40;
             } else {
@@ -8633,7 +8627,7 @@ void fn_8000BBA8(void)
         }
     }
     for (i = 0; i < 8; i++) {
-        fn_800ACB0C(2, (f32) (g->list_x + i % 4 * 0x40 + 0xD), (f32) (g->list_y + i / 4 * 0x30 + 0x60), 64.0f, 48.0f, g->list_alpha);
+        fn_800ACB0C(2, (f32) (g->list_x + 0xD + i % 4 * 0x40), (f32) (g->list_y + 0x60 + i / 4 * 0x30), 64.0f, 48.0f, g->list_alpha);
     }
     g->portrait.color[2] = g->portrait.color[1] = g->portrait.color[0] = 0x80;
     g->portrait.color[3] = g->list_alpha;
@@ -8840,7 +8834,7 @@ void fn_8000BBA8(void)
             case 0:
                 g->cursor.jw = 0x78;
                 g->cursor.jx = g->win_x + 8;
-                g->cursor.jy = g->win_y + g->menu_kind * 0x1C + 8;
+                g->cursor.jy = g->win_y + 8 + g->menu_kind * 0x1C;
                 g->cursor.jh = 0x18;
                 break;
             case 0xA:
@@ -8870,13 +8864,13 @@ void fn_8000BBA8(void)
             case 0x20:
                 g->cursor.jw = 0x108;
                 g->cursor.jx = g->list_x + 8;
-                g->cursor.jy = g->list_y + g->unkC47 * 0x1C + 0xD6;
+                g->cursor.jy = g->list_y + 0xD6 + g->unkC47 * 0x1C;
                 g->cursor.jh = 0x18;
                 break;
             case 0x28:
                 g->cursor.jw = 0x130;
                 g->cursor.jx = g->win_x + 8;
-                g->cursor.jy = g->win_y + g->unkC47 * 0x1C + 0x45;
+                g->cursor.jy = g->win_y + 0x45 + g->unkC47 * 0x1C;
                 g->cursor.jh = 0x18;
                 break;
             case 0x32:
