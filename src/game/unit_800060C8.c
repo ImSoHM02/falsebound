@@ -9368,28 +9368,11 @@ void fn_80009414(void)
 int fn_8000932C(void)
 {
     MapScene* g = &g_map;
-    int i;
-    int marshal_seller;
     MapNode* node;
-    int fac;
-    u16 price;
 
     node = (MapNode*) g_map_units[2][g->menu_base].data;
-    fac = g->menu_slot + 1;
-    if (node->facility_a != fac && node->facility_b != fac) {
-        i = marshal_seller = 0;
-        for (i = 0; i < node->garrison_count; i++) {
-            if (((ArmySlot*) g_map_units[0][node->garrison[i]].data)->marshal_def->ability == 1) {
-                marshal_seller = 1;
-                break;
-            }
-        }
-        if (marshal_seller) {
-            price = g->unk36[g->menu_slot] * 3 / 4;
-        } else {
-            price = g->unk36[g->menu_slot];
-        }
-        if (price <= g->gold) {
+    if (node->facility_a != g->menu_slot + 1 && node->facility_b != g->menu_slot + 1) {
+        if (facility_price(node) <= g->gold) {
             return 1;
         }
     }
@@ -10780,8 +10763,8 @@ static int bounds_fail(MapUnit* p, int slot)
 static u16 facility_price(MapNode* node)
 {
     MapScene* g = &g_map;
-    int i;
     int cheap = 0;
+    int i;
     for (i = 0; i < node->garrison_count; i++) {
         if (((ArmySlot*) g_map_units[0][node->garrison[i]].data)->marshal_def->ability == 1) {
             cheap = 1;
@@ -10796,8 +10779,8 @@ static u16 facility_price(MapNode* node)
 
 static u16 shop_price(MapNode* node, u8 slot)
 {
-    int i;
     int cheap = 0;
+    int i;
     for (i = 0; i < node->garrison_count; i++) {
         if (((ArmySlot*) g_map_units[0][node->garrison[i]].data)->marshal_def->ability == 2) {
             cheap = 1;
