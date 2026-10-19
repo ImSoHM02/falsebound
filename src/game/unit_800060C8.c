@@ -9029,7 +9029,7 @@ void fn_80009414(void)
                     c.b = 0x10;
                 }
                 c.a = g->menu_alpha_a;
-                MAP_NUM_C(0, (f32) (g->win_x + 0xE), (f32) (g->win_y + 0x78), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", facility_price(MENU_NODE(base)));
+                MAP_NUM_C(0, (f32) (g->win_x + 0xE), (f32) (g->win_y + 0x78), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", facility_price(MENU_NODE(&g_map_units[2][g_map.menu_base])));
                 if (fn_8000932C()) {
                     c.r = 0x10;
                     c.g = 0x80;
@@ -9081,7 +9081,7 @@ void fn_80009414(void)
                 c.r = 0x80;
                 c.g = 0x60;
                 c.b = 0x10;
-                MAP_NUM_C(0, (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f, &c, "%4d\x82\x66", facility_price(MENU_NODE(base)));
+                MAP_NUM_C(0, (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f, &c, "%4d\x82\x66", facility_price(MENU_NODE(&g_map_units[2][g_map.menu_base])));
             }
         }
     } else if (g->phase == 29) {
@@ -9119,7 +9119,7 @@ void fn_80009414(void)
                 for (k = 0; k < 3; k++) {
                     if (TestBit(g->menu_flags, k)) {
                         shown++;
-                        g->menu_amount = g->menu_amount - refill_cost(base, k);
+                        g->menu_amount = g->menu_amount - refill_cost(&g_map_units[2][g->menu_base], k);
                     }
                 }
                 g->menu_sprite.image = asset_get_image(6, 0x11, 0);
