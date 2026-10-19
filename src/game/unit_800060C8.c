@@ -321,16 +321,16 @@ HudPanel lbl_80190CF4[2];                         /* the two menu panels the uni
 MapScene lbl_8018E280;
 
 static void clamp_push(MapUnit* u);
-static u16 facility_price(MapScene* g, MapNode* node);
+static u16 facility_price(MapNode* node);
 static u16 shop_price(MapNode* node, u8 slot);
-static u16 refill_cost(MapScene* g, MapUnit* base, u8 slot);
+static u16 refill_cost(MapUnit* base, u8 slot);
+static void refill_uses(MapUnit* base, u8 slot);
 static int bounds_fail(MapUnit* p, int slot);
 
 /* The base node a unit is in or heads to; all three monsters of an army slot are dead. */
 #define BASE_NODE(u) ((MapNode*) g_map_units[2][(u)->base].data)
 #define SLOT_DEAD(s) ((s)->monster[0].stats.hp == 0 && (s)->monster[1].stats.hp == 0 && (s)->monster[2].stats.hp == 0)
 
-static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base);
 static MapNode* node_of(MapUnit* base);
 
 #define MENU_NODE(base) ((MapNode*) (base)->data)
@@ -8462,7 +8462,7 @@ void fn_8000BBA8(void)
     }
     if (TestBit(g->menu_state, 26)) {
         if (g->phase == 0x1D) {
-            g->gold -= facility_price(g, ((MapNode*) g_map_units[2][g->menu_base].data));
+            g->gold -= facility_price(MENU_NODE(&g_map_units[2][g_map.menu_base]));
             node_of(base)->facility[g->unkC47] = g->menu_slot + 1;
             if (node_of(base)->facility[g->unkC47] == 1 || node_of(base)->facility[g->unkC47] == 2) {
                 node_of(base)->timer[g->unkC47] = 0x708;
@@ -8472,13 +8472,7 @@ void fn_8000BBA8(void)
             i = 0;
             do {
                 if (TestBit(g->menu_flags, i)) {
-                    sm = sel_monster(g, &g_map_units[2][g->menu_base]);
-                    if (sm != NULL) {
-                        const SkillDef* sk = fn_800A5660(sm->stats.skill[i].id);
-                        if (sk != NULL) {
-                            sm->stats.skill[i].uses = sk->max_uses;
-                        }
-                    }
+                    refill_uses(&g_map_units[2][g_map.menu_base], i);
                 }
                 i++;
             } while (i < 3);
@@ -8781,39 +8775,36 @@ void fn_8000BBA8(void)
     case 0x20:
     case 0x21:
         MAP_NUM_A(0, (f32) (g->list_x + 0x74), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＩＴＥＭ");
-        v = 0;
+        i = 0;
         j = 0;
         do {
-            if (mon->stats.skill[v].id != 0xFF) {
-                if (TestBit(g->menu_flags, v)) {
+            if (mon->stats.skill[i].id != 0xFF) {
+                if (TestBit(g->menu_flags, i)) {
                     c.r = 0x40;
                     c.g = 0x80;
                     c.b = 0x40;
+                } else if (fn_80008E58(i) == 0) {
+                    c.b = c.g = c.r = 0x30;
                 } else {
-                    u16 cost = refill_cost(g, &g_map_units[2][g->menu_base], v);
-                    if (cost != 0 && cost <= g->menu_amount) {
-                        c.b = c.g = c.r = 0x60;
-                    } else {
-                        c.b = c.g = c.r = 0x30;
-                    }
+                    c.b = c.g = c.r = 0x60;
                 }
-                fn_800ABB5C(fn_8002B6D0(mon->stats.skill[v].id), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + j + 0xE2), 24.0f, 24.0f);
-                if (fn_8002B6D0(mon->stats.skill[v].id) == 0x41 || fn_8002B6D0(mon->stats.skill[v].id) == 0x43) {
-                    MAP_NUM_C(0, (f32) (g->list_x + 0x20), (f32) (g->list_y + j + 0xDC), 18.0f, 18.0f, 4.0f, &c, "%d", mon->stats.skill[v].uses);
+                fn_800ABB5C(fn_8002B6D0(mon->stats.skill[i].id), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + j + 0xE2), 24.0f, 24.0f);
+                if (fn_8002B6D0(mon->stats.skill[i].id) == 0x41 || fn_8002B6D0(mon->stats.skill[i].id) == 0x43) {
+                    MAP_NUM_C(0, (f32) (g->list_x + 0x20), (f32) (g->list_y + j + 0xDC), 18.0f, 18.0f, 4.0f, &c, "%d", mon->stats.skill[i].uses);
                 } else {
                     MAP_NUM_C(0, (f32) (g->list_x + 0x20), (f32) (g->list_y + j + 0xDC), 18.0f, 18.0f, 4.0f, &c, "\x81\x7C");
                 }
-                fn_8002C8CC(g->list_x + 0x34, g->list_y + j + 0xD6, 9, 0x18, &c, mon->stats.skill[v].id + 0x552);
+                fn_8002C8CC(g->list_x + 0x34, g->list_y + j + 0xD6, 9, 0x18, &c, mon->stats.skill[i].id + 0x552);
             }
-            v++;
+            i++;
             j += 0x1C;
-        } while (v < 3);
+        } while (i < 3);
         c.r = 0x80;
         c.g = 0x80;
         c.b = 0x10;
         if (g->phase == 0x20) {
             if (fn_80008E58(g->unkC47) != 0) {
-                MAP_NUM_C(0, (f32) (g->list_x + 0xBC), (f32) (g->list_y + 0x12A), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", refill_cost(g, &g_map_units[2][g_map.menu_base], g->unkC47));
+                MAP_NUM_C(0, (f32) (g->list_x + 0xBC), (f32) (g->list_y + 0x12A), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", refill_cost(&g_map_units[2][g_map.menu_base], g->unkC47));
             }
         }
         break;
@@ -9074,7 +9065,7 @@ void fn_80009414(void)
                     c.b = 0x10;
                 }
                 c.a = g->menu_alpha_a;
-                MAP_NUM_C(0, (f32) (g->win_x + 0xE), (f32) (g->win_y + 0x78), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", facility_price(g, MENU_NODE(base)));
+                MAP_NUM_C(0, (f32) (g->win_x + 0xE), (f32) (g->win_y + 0x78), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", facility_price(MENU_NODE(base)));
                 if (fn_8000932C()) {
                     c.r = 0x10;
                     c.g = 0x80;
@@ -9126,7 +9117,7 @@ void fn_80009414(void)
                 c.r = 0x80;
                 c.g = 0x60;
                 c.b = 0x10;
-                MAP_NUM_C(0, (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f, &c, "%4d\x82\x66", facility_price(g, MENU_NODE(base)));
+                MAP_NUM_C(0, (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f, &c, "%4d\x82\x66", facility_price(MENU_NODE(base)));
             }
         }
     } else if (g->phase == 29) {
@@ -9164,7 +9155,7 @@ void fn_80009414(void)
                 for (k = 0; k < 3; k++) {
                     if (TestBit(g->menu_flags, k)) {
                         shown++;
-                        g->menu_amount = g->menu_amount - refill_cost(g, base, k);
+                        g->menu_amount = g->menu_amount - refill_cost(base, k);
                     }
                 }
                 g->menu_sprite.image = asset_get_image(6, 0x11, 0);
@@ -10824,8 +10815,9 @@ static int bounds_fail(MapUnit* p, int slot)
     return 0;
 }
 
-static u16 facility_price(MapScene* g, MapNode* node)
+static u16 facility_price(MapNode* node)
 {
+    MapScene* g = &g_map;
     int i;
     int cheap = 0;
     for (i = 0; i < node->garrison_count; i++) {
@@ -10856,8 +10848,9 @@ static u16 shop_price(MapNode* node, u8 slot)
     return node->shop[slot].price;
 }
 
-static u16 refill_cost(MapScene* g, MapUnit* base, u8 slot)
+static u16 refill_cost(MapUnit* base, u8 slot)
 {
+    MapScene* g = &g_map;
     MapNode* node;
     MapUnit* u;
     ArmySlotMonster* m;
@@ -10876,18 +10869,20 @@ static u16 refill_cost(MapScene* g, MapUnit* base, u8 slot)
     return cost;
 }
 
-/* The monster the base menu has selected (the garrisoned unit menu_slot, monster menu_mon), NULL when there is none. */
-static ArmySlotMonster* sel_monster(MapScene* g, MapUnit* base)
+/* Refills skill card `slot` of the monster the base menu has selected (unit menu_slot of `base`, monster menu_mon). */
+static void refill_uses(MapUnit* base, u8 slot)
 {
+    MapScene* g = &g_map;
     MapNode* node;
     MapUnit* u;
     ArmySlotMonster* m;
+    const SkillDef* sk;
 
     if (base != NULL && (node = base->data, u = &g_map_units[node->owner][node->garrison[g->menu_slot]], u != NULL)
-        && (m = &((ArmySlot*) u->data)->monster[fn_8002CD64(g->menu_mon)], m != NULL)) {
-        return m;
+        && (m = &((ArmySlot*) u->data)->monster[fn_8002CD64(g->menu_mon)], m != NULL)
+        && (sk = fn_800A5660(m->stats.skill[slot].id), sk != NULL)) {
+        m->stats.skill[slot].uses = sk->max_uses;
     }
-    return NULL;
 }
 
 /* The base node of a base object. */
