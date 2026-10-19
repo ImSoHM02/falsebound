@@ -22,8 +22,8 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
     f32 dx;
     f32 dz;
     f32 len;
-    FxTail2* t;
-    Vec* o;
+    f32 dy;
+    FxHist* h;
 
     hist = g->hist;
     tails = g->tails;
@@ -60,14 +60,9 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
         }
         slot = fx_find_free_hist(hist, g->hist_count);
         if (slot >= 0) {
-            FxHist* h;
-            u8 lf;
-
             g->ring[0] = slot;
-            lf = g->life;
             h = &hist[g->ring[0]];
-            h->life2 = lf;
-            h->life = lf;
+            h->life = h->life2 = g->life;
             h->zero = 0;
             h->pos = p;
         } else {
@@ -77,31 +72,30 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
         sp.n = 0;
         for (k = 0; k < g->n; k++) {
             if (g->ring[k] >= 0) {
-                sp.x[sp.n] = hist[g->ring[k]].pos.x;
-                sp.y[sp.n] = hist[g->ring[k]].pos.y;
-                sp.z[sp.n] = hist[g->ring[k]].pos.z;
+                h = &hist[g->ring[k]];
+                sp.x[sp.n] = h->pos.x;
+                sp.y[sp.n] = h->pos.y;
+                sp.z[sp.n] = h->pos.z;
                 sp.n++;
             }
         }
         if (fx_spline3(&sp) == 0) {
             continue;
         }
-        o = sp.out;
         for (j = 0; j < g->m; j++) {
             slot = fx_find_free_tail2(tails, g->tail_count);
             if (slot >= 0) {
-                t = &tails[slot];
-                *t = g->proto;
-                t->pos = o[0];
-                dx = o[1].x - o[0].x;
-                dz = o[1].z - o[0].z;
+                tails[slot] = g->proto;
+                tails[slot].pos = sp.out[j];
+                dx = sp.out[j + 1].x - sp.out[j].x;
+                dy = sp.out[j + 1].y - sp.out[j].y;
+                dz = sp.out[j + 1].z - sp.out[j].z;
                 len = fx_sqrtf(dx * dx + dz * dz);
-                t->rot.x = fx_atan2(len, o[1].y - o[0].y);
-                t->rot.y = fx_atan2(dx, dz);
-                t->rot.z = 0.0f;
-                t->seed = (rand() >> 4) & 0xFF;
+                tails[slot].rot.x = fx_atan2(len, dy);
+                tails[slot].rot.y = fx_atan2(dx, dz);
+                tails[slot].rot.z = 0.0f;
+                tails[slot].seed = (rand() >> 4) & 0xFF;
             }
-            o++;
         }
     }
     return 1;
