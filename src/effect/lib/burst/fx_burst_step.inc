@@ -9,14 +9,17 @@
  * drawn. Returns 0 for hidden sprite types, else 1.
  */
 
+#ifndef FX_BURST_COLOR_QUAL
+#define FX_BURST_COLOR_QUAL const
+#endif
+
 static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
 {
-    static const GXColor c_ring_a = { 0x60, 0x60, 0x60, 0x40 };
-    static const GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
+    static FX_BURST_COLOR_QUAL GXColor c_ring_a = { 0x60, 0x60, 0x60, 0x40 };
+    static FX_BURST_COLOR_QUAL GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
     Vec pos;
     s32 j;
     s32 i;
-    s32 ang;
     s32 n;
     s32 slot;
     f32 side;
@@ -56,12 +59,11 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
             break;
         }
         if (b->mode == 2) {
-            ang = 0;
             for (j = 0; j < 3; j++) {
                 slot = fx_find_free_ring(b->rings, 9);
                 if (slot >= 0) {
                     b->rings[slot].life = b->rings[slot].pad2 = 0x18;
-                    b->rings[slot].delay = ang;
+                    b->rings[slot].delay = j * 3;
                     b->rings[slot].flags = 0;
                     b->rings[slot].tex = (GameTexBuf*)asset_get_image(4, 0, 0x34);
                     b->rings[slot].segs = 9;
@@ -76,9 +78,8 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
                     b->rings[slot].pos.y += 0.5f;
                     b->rings[slot].rot.y = 0.13f * j;
                 }
-                ang += 3;
             }
-            for (j = 0, ang = -90; j < n; j++) {
+            for (j = 0; j < n; j++) {
                 slot = fx_find_free_sprite(b->sprites, 100);
                 if (slot >= 0) {
                     s32 d;
@@ -97,15 +98,14 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
                     b->sprites[slot].pos = pos;
                     b->sprites[slot].pos.y += 0.1f;
                     sp = amt * (1.0f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
-                    rad = 3.1415927f * ang / 180.0f;
+                    rad = 3.1415927f * (j * 6 - 90) / 180.0f;
                     b->sprites[slot].vel.x = sp * (f32)sin(rad);
                     b->sprites[slot].vel.y = 1.4f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
                     b->sprites[slot].vel.z = side * (sp * (f32)cos(rad));
                 }
-                ang += 6;
             }
         } else {
-            for (j = 0, ang = -90; j < n; j++) {
+            for (j = 0; j < n; j++) {
                 slot = fx_find_free_sprite(b->sprites, 100);
                 if (slot >= 0) {
                     s32 d;
@@ -125,12 +125,11 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
                     b->sprites[slot].size_rate = 0.3f * amt;
                     b->sprites[slot].pos = pos;
                     sp = amt * (1.3f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
-                    rad = 3.1415927f * ang / 180.0f;
+                    rad = 3.1415927f * (j * 6 - 90) / 180.0f;
                     b->sprites[slot].vel.x = sp * (f32)sin(rad);
                     b->sprites[slot].vel.y = 0.02f;
                     b->sprites[slot].vel.z = side * (sp * (f32)cos(rad));
                 }
-                ang += 6;
             }
         }
     }
