@@ -3891,3 +3891,41 @@ and was not finished (b041 left unchanged).
 Tools (worktree `build/p/`): `fsc.py`, `dump.py`, `var.py` (product of text alternatives, `MET=dw`), `movel.py` (try every
 position of one or two lines), `dhr.py` (declaration climb on a line range), `rperm.py` (random topological statement orders;
 never commit while it runs), `left.py` (non-exact functions per module), `proscan.py` (prologue pattern scan), `splice.py`.
+
+## Link lane U: burst (2026-10-19, Opus)
+
+**`fx_burst_step` is exact in its writable-colour form in all 49 includers** (b039 b044 b047 b049-b058 b060-b072 b074 b076
+b077 b083 b090 b094 b095 b097 b103 b104 b108 b109 b111-b113 b144 b148 b154 b155 b159 b160 b174 b176). The committed source
+keeps the `const` form (20 structural words: the colour loads move above the colour_a store), so no includer changes
+status yet; fuzzy rose in all 49 (96.8%), 0 dropped; WARN 116, MISSING 0; `233 files OK`, `main.dol: OK`. No module links
+from this lane alone: every includer still needs `fx_rings_step` and its `_unresolved` (lane R); b052, b056, b060, b061,
+b064, b104 and b111 need nothing else.
+
+* **From 80 to 12 words:** the ring delay and the spark angle are products of the loop counter, `delay = j * 3` and
+  `3.1415927f * (j * 6 - 90) / 180.0f`, not running variables (`ang = 0; ... ang += 3` / `ang = -90; ... ang += 6`).
+  As a user variable `ang` was coloured above the compiler's trigger and pool-entry pointers (r23 against the target's
+  r25); as products MWCC makes the induction variable itself, at its use, and it lands where the target has it.
+* **12 to 2:** the angle written inline in both `sin`/`cos` calls (no `rad` variable; with one shared `rad` the two
+  spark loops wanted opposite `sp`/`rad` declaration orders), and `life = life_max = 0x18` chained in the ring variant's
+  spark block.
+* **2 to 0:** **one scratch int `k` holds the ring variant's spark slot and the other variant's spark delay** (the target
+  gives both r21; with separate variables the slot shared r23 with the pool-entry pointer, whatever the declaration
+  position or scope of either).
+* **Per-module colour form:** the `.inc` starts with `#ifndef FX_BURST_COLOR_QUAL` / `#define FX_BURST_COLOR_QUAL const`
+  and declares `static FX_BURST_COLOR_QUAL GXColor c_ring_a/b`. A module that links defines it empty after its
+  `fxlib.h` include, next to the accepted pragma:
+  ```c
+  #ifdef __MWERKS__
+  #pragma section data_type ".rodata" ".rodata"
+  #endif
+  #define FX_BURST_COLOR_QUAL
+  ```
+  (both in the same commit that links the module, as for every writable-colour module). Checked in that form: the
+  body is exact in all 49 modules, and the `.rodata` of b052, b056, b064 and b111 is byte-identical to the original
+  (those modules' `_unresolved` colours are still `const`; lane R decides theirs).
+* `fx_burst_step_r1.inc` has no includer (orphan retarget); `fx_burst_step_z175` (z175) was not touched.
+* Tools (worktree `build/u/`, to be copied to `build/cw/worker_tools/effect_modules/lane_u/`): `bv.py` (variant scorer:
+  applies old/new pairs to the `.inc`, compiles it inline into a copy of the module with the pragma and the empty
+  qualifier, `BV_CONST=1` for the committed form, 8 in parallel, prints raw/struct and the register map), `dclimb.py`
+  (every insertion move of one declaration), `allmods.py [const]` (score in every includer), `v1.py`-`v11.py` (the
+  variant files of this lane), plus lane S's `fsc.py`, `regmap.py`, `fz.py`.
