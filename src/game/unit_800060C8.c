@@ -8783,7 +8783,7 @@ void fn_8000BBA8(void)
         }
     } else {
         MAP_NUM_A(0, (f32) (g->list_x + 0x59), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＣＯＭＭＥＮＴ");
-        fn_8002C2B0(g->list_x + 9, g->list_y + 0xD4, 4, 0xB, 0x18, &c, g->stage * 8 + g_map.menu_base + 0x90E);
+        fn_8002C2B0(g->list_x + 9, g->list_y + 0xD4, 4, 0xB, 0x18, &c, g->stage * 8 + 0x90E + g->menu_base);
     }
     if (MENU_NODE(base)->owner == 0) {
         fn_80009414();
