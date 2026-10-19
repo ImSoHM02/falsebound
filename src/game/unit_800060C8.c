@@ -6984,7 +6984,7 @@ void fn_80012AF4(u8 alpha)
         v = 0;
         j = 0;
         g->stat_bar.v[0].y = g->stat_bar.v[1].y = y0;
-        g->stat_bar.v[3].y = g->stat_bar.v[2].y = y1;
+        g->stat_bar.v[2].y = g->stat_bar.v[3].y = y1;
         do {
             if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id != MONSTER_NONE) {
                 f32 hpm;
