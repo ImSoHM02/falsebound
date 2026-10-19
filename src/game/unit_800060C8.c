@@ -9307,7 +9307,7 @@ void fn_80009414(void)
                     d.r = d.g = d.b = 0x80;
                     for (k = 0; k < 3; k++) {
                         if (TestBit(g->menu_flags, k)) {
-                            id = ARMY_MON(g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(k)).id;
+                            id = ARMY_MON(g_map_units[0][MENU_NODE(&g_map_units[2][g->menu_base])->garrison[g->menu_slot]].data, fn_8002CD64(k)).id;
                             d.a = g->menu_alpha_a;
                         } else {
                             id = 0;
