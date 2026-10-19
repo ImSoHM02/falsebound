@@ -1868,6 +1868,8 @@ the pooled `4.0f` is then loaded above the test, as in the original (`fx_bands5_
 quad prim (`math_prim_to_view`) whose out-depth the original keeps in an 8-byte slot is `f32 depth[2]` passed as `depth` (not `&depth`, which gives a 4-byte
 object and a 12-byte hole): `fx_fnscreen_draw`, `fx_model8_draw`.
 
+`s32` is `long` under CodeWarrior (`int` elsewhere in the port), and the two are not interchangeable for matching: a loop counter or count field declared `long` instead of `int` changes the order in which MWCC creates the pointer induction variables of a strength-reduced loop, and with it the registers of the whole loop. The effect library's natural cubic spline (`fx_spline3`, Okumura's textbook `maketable`/`spline`) was written with `int` counters and an `int n` in `FxSpline`; with `s32` everything but three pointer registers matched. The effect modules also use small `static inline` helpers where the main code would write the statements out (the noise-table fill, an arch's points, an index along the arch): their locals get their registers when the helper is inlined, which is visible in the allocation.
+
 Three facts from the swirl linking lane (2026-10-15): an int-to-float conversion of a plain local and of an expression on it give the same
 instructions but other registers elsewhere in the function, so `(f32)(r + 0x00) / 128.0f` next to `(f32)(r + 0x20) / 128.0f` (a cell's two edges)
 is a real source shape (`fx_swirl_c_draw`; its two siblings compile identically either way). Under `#pragma section code_type`, a `static`
