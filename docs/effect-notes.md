@@ -45,8 +45,9 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
 
-27 of 233 modules are linked (2026-10-19; z267 and b180 by lane N): z310, b180, z267, b009, b037, b043, b059, b079, b080, b081, b114, b116, b117, b118, b129, b132,
-b136, b138, b140, b141, b142, b150, b167-b169, z276, z278.
+38 of 233 modules are linked (2026-10-19; z267 and b180 by lane N, the funnel modules after lane F, b041, b075 and b131 by lane L):
+z310, b000, b002, b009, b037, b041, b043, b059, b075, b079, b080, b081, b114, b116, b117, b118, b129, b131, b132, b136, b138, b140,
+b141, b142, b150, b162, b163, b167, b168, b169, b172, b173, b180, b181, b182, z267, z276, z278.
 
 ## 2. Workflow and gates
 
@@ -162,6 +163,10 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **Store order of a spawn block differs** | Try each position of the stray stores (`movel.py`); b075's strip wants color, scale_b, half, scale_a. A ring-clearing loop may reuse `slot` as its counter. |
 | **Small idioms** | `w->c[4] = 0xFF; w->c[3] = w->c[4];` (byte read back); `int == 0xFFFF` is `addis r0,r3,0; cmplwi` (m2c's `== -1U` is wrong); int ternary of constants for branchless masks; `(rand() >> 4) & 0xFF` for `extrwi`; float to `u32` is a call, to `s32` inline. |
 | **Template order / place** | Templates of a body come before its literals, in declaration order; a block-scope light descriptor sits above function-scope Vecs: `static const HSD_LightPointDesc desc_tpl = {...};` plus `desc = desc_tpl;` in the block. |
+| **Pointer IVs of a loop permuted (and nothing in the loop changes them)** | Try `int` for the counters and the count fields: `s32` is `long` under CodeWarrior and a `long` counter changes the order in which MWCC creates the loop's pointer induction variables (`fx_spline3`: the spline's `n`, `i` and `FxSpline.n` are `int`; found by compiling the body in a stand-alone file with `typedef int s32`; link lane L). |
+| **A loop cursor or index takes a parameter's register / sits above the find-free pointer** | The code is an inline helper whose locals are allocated at the inlining: the noise table fill `fx_noise_fill(u8* np)` (b041, b131: cursor r29, not cmd's r26), the twist spawn's arch segment index `fx_b131_arch_index(f)` (r4 below the inlined find-free pointer; link lane L). |
+| **uv template words one register off** | One block per corner with its own template, as in `fx_twists_step`: `{ GfxUV uv = { 0.0f, 0.0f }; uv.v = step * (f32)e; q.q.v[0].uv = uv; }` (`fx_splines_step`, 33 instances). |
+| **Spawn through a block pointer vs by index** | Arch-and-twist modules spawn by slot with indexed stores (`w->ribbon[slot].life`, `w->twists[slot].pos = w->path[idx]`), the ring clear `for (i = 0; i < w->ribbon[slot].n + 1; i++)`: b041 matched at once from b131's helpers (link lane L). |
 | **Light descriptor `{0, 0, 2}` in the middle of the pool** | `common/light_step.inc` (`fx_light_step`) or `light_step_c.inc` included at the original's position (`run10/lightfix.py`). |
 
 ### 4a. Stack layout (GC/1.3.2)

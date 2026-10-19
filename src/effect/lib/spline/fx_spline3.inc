@@ -8,12 +8,12 @@
  * binary search of the segment): x[] are the knots, y[] the values, z[] the
  * table; d[] is used 1-based.
  */
-static inline void fx_spline_table(f32* x, f32* y, f32* z, s32 n)
+static inline void fx_spline_table(f32* x, f32* y, f32* z, int n)
 {
     f32 h[8];
     f32 d[8];
     f32 t;
-    s32 i;
+    int i;
 
     z[n - 1] = 0.0f;
     z[0] = 0.0f;
@@ -34,11 +34,11 @@ static inline void fx_spline_table(f32* x, f32* y, f32* z, s32 n)
     }
 }
 
-static inline f32 fx_spline_value(f32 t, f32* x, f32* y, f32* z, s32 n)
+static inline f32 fx_spline_value(f32 t, f32* x, f32* y, f32* z, int n)
 {
-    s32 i;
-    s32 j;
-    s32 k;
+    int i;
+    int j;
+    int k;
     f32 d;
     f32 h;
 
@@ -72,8 +72,8 @@ static s32 fx_spline3(FxSpline* sp)
     f32 ts;
     f32 step;
     f32 fm;
-    s32 i;
-    s32 k;
+    int i;
+    int k;
 
     if (sp->n < 3 || sp->n > 8 || sp->m > 6) {
         return 0;

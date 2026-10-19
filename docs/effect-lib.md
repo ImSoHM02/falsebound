@@ -4015,3 +4015,45 @@ the lane's start build 119 rose (71 to 100%), 0 dropped.
   (score a module in the writable-colour form), `wform.py` (write that form into the source), `slotv.py` (block-scope slot subsets
   plus `cmd` noise counter), `loopv.py` (loop-counter assignments), `fam.py` (the family transforms), `sbs.py` (side by side),
   `mods.py` (non-exact functions per module, raw-word check of the 100% ones); variant files `v*.py`, `m*.py`.
+
+## Link lane L: splines and the writable-colour modules (2026-10-19, Opus)
+
+Three modules linked (38 of 233 with them): **b075**, **b041**, **b131**. Fuzzy 78 rose against the start of the lane (39 `fx_spline3`, 33 `fx_splines_step`, 3 `_unresolved`, 3
+`fx_tailgen_step`), 0 dropped; `equiv_check` WARN 116, MISSING 0; `233 files OK`, `main.dol: OK`; `data_check` clean for the three.
+
+* **`fx_spline3` exact (39 instances).** Not a statement-order puzzle: the counters are `int`. `s32` is `long` under CodeWarrior,
+  and a `long` counter makes MWCC create the middle loop's pointer induction variables in another order (ours d, x, h, z; the
+  target d, z, x, h), which permuted three registers in each of the three inlined tables. Found by compiling the unchanged body in a
+  stand-alone file: with `typedef int s32` it gave the target registers, with `long` ours; a search over the int/long choice of all
+  ten counters (`build/l/ctx4.py`) showed that `FxSpline.n`, the table's `n` and `i`, the value search's `n` and `fx_spline3`'s
+  `i` must be `int` (the others are free; all are `int` now, and `FxSpline.m` too). Statement forms, declaration orders, block
+  scopes, a macro body and parameter orders had no effect at all on the induction-variable order.
+* **`fx_splines_step` exact (32 of 33; b014 pool-only).** The uv templates are one block per corner (the `fx_twists_step` lever):
+  `{ GfxUV uv = { 0.0f, 0.0f }; uv.v = step * (f32)e; q.q.v[0].uv = uv; }` four times; the `t0`/`t1` temps are gone. b014's copy
+  differs only by a 28-byte block (`0, 1.0, 0, 1.0, ...`) missing in front of the templates in its pool (`data_check` ORIG-ONLY at
+  0x2D0): a stripped body or another body's templates; b014 is not linkable yet anyway (`_unresolved`, `fx_coils_step`).
+* **b075 linked** from lane P's exact `_unresolved` (writable colours and the `data_type` pragma, the `.init` pragma; the strip
+  variant 0xA fix was already in).
+* **b041 linked**: its `_unresolved` was rewritten from b131's shape and matched on the first try: lane N's arch helper (copied as
+  `fx_b041_arch` with `B041Arch`), `fx_light_step_c`, the noise helper, the ribbon by slot with indexed stores
+  (`w->ribbon[slot].life_max = 0x5C; ...`, ring clear `for (i = 0; i < w->ribbon[slot].n + 1; i++)`), the debris slot in `tick`,
+  the tails counter `idx` as the delay, twists by slot (`drx = dry = 0.0f; phase = dphase = 0.0f; len = 2.0f;`,
+  `pos = w->path[idx]`, `dx, dz, dy`).
+* **b131 linked**: two inline helpers closed lane N's last 10 register words. The noise fill `fx_noise_fill(u8* np)` (its cursor
+  and counter are allocated at the inlining, so the cursor gets r29 instead of the dead `cmd`'s r26) and the twist spawn's arch
+  segment index `fx_b131_arch_index(f)` (`f < 0x28 ? f - 0x18 : f - 0x28` as a helper result lands in r4 below the inlined
+  find-free pointer; three helper shapes all match). Declaration orders, int types, variable roles, block scopes, statement moves
+  (`build/l/mvm.py`), a local find-free copy and a twist-spawn helper did not.
+* **`fx_tailgen_step` 90% -> 99.4%** (b074, b077, b086; unowned splines-family body): the history record through
+  `h = &hist[g->ring[0]]; h->life = h->life2 = g->life;`, the spline input through `h = &hist[g->ring[k]]`, the samples indexed
+  `sp.out[j]` (the target's induction variable starts at `&sp`), `dx, dy, dz`. 33 register words left (`hard-functions.md`).
+
+Saved variants (worktree `build/l/`): `b131_L4.c` (lane N's pragma version), `b131_N1.c` (with the noise helper, 7 words),
+`b041_A.c` (the exact b041), `tg_v1.inc`..`tg_v3.inc` (tailgen steps).
+
+Tools (worktree `build/l/`, copy to `build/cw/worker_tools/link_l/`): `rv.py` (whole-module text variants, parallel), `rvi.py`
+(the same for an included `.inc`, optional signature function), `mvm.py` / `mvi.py` (move every line of a range to every
+position, module / `.inc`), `ctx.py`, `ctx2.py`, `ctx3.py` (compile a body in other contexts: what in the TU changes it),
+`ctx4.py` + `ctx4show.py` (int/long search over a body's counters in a stand-alone file, scored against the original), `toy3.py`,
+`toyperm.py`, `toy5v.py` (induction-variable and register-order toys), `tt.py` (compile and disassemble a stand-alone file),
+`inst.py FN` (fuzzy of every instance), `decls.py`, `mk041.py`, `hf_edit.py`, `doc_edit.py`, `pcchk.py` (copy of run 19's).
