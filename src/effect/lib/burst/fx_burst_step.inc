@@ -85,8 +85,7 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
                     s32 d;
 
                     d = (rand() >> 4) & 7;
-                    b->sprites[slot].life_max = 0x18;
-                    b->sprites[slot].life = 0x18;
+                    b->sprites[slot].life = b->sprites[slot].life_max = 0x18;
                     b->sprites[slot].delay = d;
                     b->sprites[slot].flags = rand() & 0x30;
                     b->sprites[slot].type = b->mode;
@@ -125,10 +124,9 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
                     b->sprites[slot].size_rate = 0.3f * amt;
                     b->sprites[slot].pos = pos;
                     sp = amt * (1.3f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
-                    rad = 3.1415927f * (j * 6 - 90) / 180.0f;
-                    b->sprites[slot].vel.x = sp * (f32)sin(rad);
+                    b->sprites[slot].vel.x = sp * (f32)sin(3.1415927f * (j * 6 - 90) / 180.0f);
                     b->sprites[slot].vel.y = 0.02f;
-                    b->sprites[slot].vel.z = side * (sp * (f32)cos(rad));
+                    b->sprites[slot].vel.z = side * (sp * (f32)cos(3.1415927f * (j * 6 - 90) / 180.0f));
                 }
             }
         }
