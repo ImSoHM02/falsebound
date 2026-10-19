@@ -7320,17 +7320,16 @@ void fn_80011988(u8 alpha)
 void fn_80010B28(u8 alpha)
 {
     MapScene* g = &g_map;
+    ArmySlotMonster* m = &((ArmySlot*) g_map_units[g_map.sel_side][g_map.sel_unit].data)->monster[fn_8002CD64(g_map.stat_mon)];
     GXColor d = { 0x80, 0x80, 0x80, 0 };
     GXColor c = { 0x80, 0x80, 0x80, 0 };
     GXColor shadow = { 0, 0, 0x30, 0 };
     f32 ys[5];
-    ArmySlotMonster* m;
     int i;
     int j;
     int k;
     u32 req;
 
-    m = &((ArmySlot*) g_map_units[g_map.sel_side][g_map.sel_unit].data)->monster[fn_8002CD64(g_map.stat_mon)];
     d.a = c.a = alpha;
     ys[0] = -240.0f + (f32) (g_map.stat_y + 0x2C);
     ys[1] = -240.0f + (f32) (g_map.stat_y + 0x50);
