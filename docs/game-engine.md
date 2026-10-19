@@ -668,7 +668,12 @@ named TEAM COMMAND, EQUIPMENT, REPLENISH, TRADER and HEALING on the screen, each
 tiles, 4 by 2; A 0xB chooses the destination with the pointer), 1 (the build window, phase 0x14: up and down step the seven
 facilities, left and right pick one of the base's two facility slots, A asks in 0x16, A builds in 0x1D), 2 (0x1E the garrison, 0x1F
 the unit's monsters, 0x20 three rows, 0x21 the question, 0x27 done), 3 (the trader, 0x28: three shop rows, A asks in 0x29, A buys in
-0x31, X marks rows to buy together) and 4 (0x32 the garrison, 0x33 the monsters, 0x34 the question, 0x3B done). `MapScene.unk8`
+0x31, X marks rows to buy together) and 4 (0x32 the garrison, 0x33 the monsters, 0x34 the question, 0x3B done). The prices: a
+facility costs `MapScene.unk36[slot]` (set from the mission header's facility prices), three quarters of it when a marshal with ability 1
+is in the garrison (`fn_8000932C` is "this facility is not built yet and the gold covers it"); a REPLENISH row costs the skill's
+`refill_price` times the uses missing (`fn_80008E58` adds "and the gold covers it"), and done (0x27) sets each marked card back
+to its `max_uses`; HEALING costs one gold per missing HP of each marked monster (`fn_80008C50` is "missing and affordable"), and
+done (0x3B) sets their HP to `hp_max`; a shop item costs its price, three quarters with an ability-2 marshal. `MapScene.unk8`
 counts HUD animations that are running (cursor frames moving, windows sliding): the input handler does nothing while it is not 0.
 The button plates at the right (A COMMAND, Z ICON MODE ...) are two `HudPanel`s that swap when the hovered thing changes; a row both
 panels agree on is drawn at full alpha through the fade.
