@@ -132,7 +132,7 @@ s32 _unresolved(B166Work* w, s32 cmd)
             w->beams[slot].c0 = c_beam0;
             w->beams[slot].c1 = c_beam1;
             w->beams[slot].nseg = 0x64;
-            w->beams[slot].seed = (u8)(rand() >> 4);
+            w->beams[slot].seed = (rand() >> 4) & 0xFF;
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 8.0f;
             w->beams[slot].half = 1.0f;

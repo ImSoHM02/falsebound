@@ -3891,3 +3891,49 @@ and was not finished (b041 left unchanged).
 Tools (worktree `build/p/`): `fsc.py`, `dump.py`, `var.py` (product of text alternatives, `MET=dw`), `movel.py` (try every
 position of one or two lines), `dhr.py` (declaration climb on a line range), `rperm.py` (random topological statement orders;
 never commit while it runs), `left.py` (non-exact functions per module), `proscan.py` (prologue pattern scan), `splice.py`.
+
+## Link lane O: helix draws, coils, loops, z098 (2026-10-19, Opus)
+
+No module linked (b143 still waits on `fx_loops_step`; b014, b166 and z098 have other blockers). Fuzzy 28 rose (19 to 100%),
+0 dropped; `equiv_check` WARN 116, MISSING 0; `233 files OK`, `main.dol: OK`; `.rodata` of b070 and b166 identical.
+
+Made exact:
+* **The helix draws** `fx_helix64_draw`, `fx_helix64b_draw`, `_r1`-`_r5` (22 instances; exact where the module's pool is complete,
+  pool displacements only elsewhere): the two addresses the target computes before the `s->live` test are pointer locals,
+  `Vec* vp; f32* zp;` declared before `ot`/`k` and set before the test (`vp = &dead.pos; zp = &zr[1];`). The origin's projection
+  writes through `vp`; each point's projection passes `&dead.pos` and `zp`; the copies stay `pe[0] = dead.pos;` and
+  `pe[1] = dead.pos;` (a `*vp` read in the loop is folded to the stack slot and the register goes). An early return or `wa`/`wb`
+  above the test (lane N) did not do it.
+* **`fx_coils_step`** (b166; b014 pool-only, its `.rodata` is not complete), 248 -> 0 words: `f32 depth[4]` (the frame, 0x10
+  short: the four uv templates then sit in the 8 class below it); the uv templates as one block per corner placed **before** the
+  angle (the conversion-temporary slots showed the target converts `j - 1`, `j`, then the angle's `j`); the angle in two
+  statements (`ang = rate * (f32)j; ang = 3.14159274f * ang / 180.0f;`: the one-statement form coloured pi first, the target pi
+  last); chained corner stores (`pt[1].x = pt[2].x = radius * (f32)cos(ang); pt[1].y = 0.0f; pt[2].y = rise; pt[1].z = pt[2].z =
+  ...`); the alpha chain `q.v[0].color.a = q.v[1].color.a = ...` (the target stores v[1] first); a `segs = n4 + 1;` user variable;
+  declarations `n, segs, i, j, n4, tick, age` and `ang, rate, radius, step, base, rise`; the late-phase height through `rate`
+  with the life converted **first** (`rise = (f32)c->life; rate = (f32)c->flat * c->rise / (f32)(c->life_max - c->flat);
+  rise = rate * rise;`: the conversion order decided which of the volatile registers r4/r5 held `life` and `flat`).
+* **`fx_rcoils_step`** (b070, b160; not on any lane's list, but the same body family): the same shape, the radius ratio
+  `rad = (f32)c->life; rate = c->radius / (f32)(c->life_max - c->flat); rad = rate * rad;` and the mean depth written `/ 4.0f`.
+
+Not exact:
+* `fx_loops_step` (b143, b161, b166): still 18 words (pool base r31 against `n`/`0x4330` r30). The coils levers do not move it;
+  a 576-combination product of statement and expression forms all keep the pool base first (`hard-functions.md` row).
+* z098 `_unresolved`: unchanged (272 words, 91 with the writable-colour pragma). The pragma placed after the function does not
+  help (function statics are emitted when the function is compiled); the target frame has an untouched 24-byte object at
+  sp+0x60..0x78. Linking still needs a decision on the jump table (`hard-functions.md` row).
+* b166 `_unresolved`: 749 words committed (the beam seed is now `(rand() >> 4) & 0xFF`, the target's `rlwinm`). The saved
+  pragma variant `build/lo/b166_p2.c` (writable colours, `void* arg` copied into `B166Work* w` with `memset(arg, ...)`) is at
+  592 raw / 123 masked words: left are the switch value reload at the 0x13/0x22 case (the target compares the switch register),
+  the debris spawn's slot test, a counter kept for the colour-ramp loop and the light/`sv` stack order.
+
+Levers (new): pointer locals assigned before a guarding `if` when the target computes loop addresses above the test; the order of
+int-to-float conversions inside one expression decides which volatile registers the loaded operands get (convert the late
+operand into the result variable first); for uv templates the "one block per corner" lever also fixes the frame and the
+template-word registers; a two-statement angle changes the colouring order of the hoisted float constants.
+
+Tools (lane worktree `build/lo/`): `vrun.py SPEC` (parallel text variants of a body or a whole module, `BASE=` override, `-d`,
+`-w`), `roll.py SPEC [--apply]` (one transform over several `.inc` files, every includer scored before/after, applied only when
+none gets worse), `topo.py SPEC N` (random topological statement orders with dependencies), `combo.py SPEC` (product of text
+alternatives with a register signature), `cobj.py MOD SRC OUT` (compile a module source), `docrows.py`, `docsec.py`; specs
+`s_h*.py` (helix), `s_c*.py` (coils), `s_r*.py` (rcoils), `s_l*.py`/`cb_l1.py` (loops), `s_u1.py` (b166).
