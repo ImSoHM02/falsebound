@@ -14,19 +14,20 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
     Mtx mm;
     Mtx cam;
     Vec pt[4];
-    f32 depth;
+    f32 depth[4];
+    s32 n;
+    s32 segs;
     s32 i;
     s32 j;
-    s32 n;
     s32 n4;
     s32 tick;
     s32 age;
-    f32 rise;
-    f32 radius;
-    f32 rate;
-    f32 base;
-    f32 step;
     f32 ang;
+    f32 rate;
+    f32 radius;
+    f32 step;
+    f32 base;
+    f32 rise;
     f32 x;
     f32 z;
 
@@ -49,7 +50,8 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
         }
         age = c->life_max - c->life;
         if (age >= c->flat) {
-            rise = ((f32)c->flat * c->rise / (f32)(c->life_max - c->flat)) * (f32)c->life;
+            rate = (f32)c->flat * c->rise / (f32)(c->life_max - c->flat);
+            rise = rate * (f32)c->life;
         } else {
             rise = c->rise * (f32)age;
         }
@@ -82,29 +84,25 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
         q.v[2].color = c->color_a;
         if (!(c->flags & 0x40)) {
             if (c->life < 8) {
-                q.v[1].color.a = q.v[0].color.a = (c->color_b.a >> 3) * c->life;
-                q.v[3].color.a = q.v[2].color.a = (c->color_a.a >> 3) * c->life;
+                q.v[0].color.a = q.v[1].color.a = (c->color_b.a >> 3) * c->life;
+                q.v[2].color.a = q.v[3].color.a = (c->color_a.a >> 3) * c->life;
             }
         }
         prim_set_tex(&q.hdr, c->tex, 0, 1, 1, 1, 1);
         base = c->vrate * (f32)(c->life_max - c->life);
-        x = radius * (f32)cos(0.0);
-        pt[1].x = x;
+        pt[1].x = pt[2].x = radius * (f32)cos(0.0);
         pt[1].y = 0.0f;
-        pt[2].x = x;
         pt[2].y = rise;
-        z = radius * (f32)sin(0.0);
-        pt[1].z = z;
-        pt[2].z = z;
+        pt[1].z = pt[2].z = radius * (f32)sin(0.0);
         n4 = n * 4;
+        segs = n4 + 1;
         step = c->len / (f32)n4;
-        for (j = 1; j < n4 + 1; j++) {
+        for (j = 1; j < segs; j++) {
             GfxUV t0 = { 0.0f, 0.0f };
             GfxUV t1 = { 0.0f, 0.0f };
             GfxUV t2 = { 0.0f, 1.0f };
             GfxUV t3 = { 0.0f, 1.0f };
 
-            ang = 3.14159274f * (rate * (f32)j) / 180.0f;
             t0.u = base + step * (f32)(j - 1);
             t1.u = base + step * (f32)j;
             t2.u = t1.u;
@@ -113,18 +111,16 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
             q.v[1].uv = t1;
             q.v[2].uv = t2;
             q.v[3].uv = t3;
+            ang = rate * (f32)j;
+            ang = 3.14159274f * ang / 180.0f;
             pt[0] = pt[1];
             pt[3] = pt[2];
-            x = radius * (f32)cos(ang);
-            pt[1].x = x;
+            pt[1].x = pt[2].x = radius * (f32)cos(ang);
             pt[1].y = 0.0f;
-            pt[2].x = x;
             pt[2].y = rise;
-            z = radius * (f32)sin(ang);
-            pt[1].z = z;
-            pt[2].z = z;
-            math_prim_to_view(pt, mm, &q.hdr, &depth);
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            pt[1].z = pt[2].z = radius * (f32)sin(ang);
+            math_prim_to_view(pt, mm, &q.hdr, depth);
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;
