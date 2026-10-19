@@ -6,6 +6,14 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -14,6 +22,14 @@
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1C14 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x218C */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x27A8 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xCD8) */
@@ -124,18 +140,30 @@ static inline void fx_noise_fill(u8* np)
     }
 }
 
+/*
+ * Index of the arch segment a twist is spawned on: frames 0x18..0x27 walk the first arch, 0x28..0x37 the second. An
+ * inline helper in the original (its result is allocated when it is inlined, after the find-free pointer).
+ */
+static inline s32 fx_b131_arch_index(s32 f)
+{
+    if (f < 0x28) {
+        return f - 0x18;
+    }
+    return f - 0x28;
+}
+
 s32 _unresolved(B131Work* w, s32 cmd)
 {
-    static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail_a = { 0xC0, 0x30, 0x40, 0x90 };
-    static const GXColor c_tail_b = { 0xC0, 0x30, 0x40, 0x60 };
-    static const GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
-    static const GXColor c_tw_b = { 0xA0, 0xA0, 0xA0, 0xA0 };
-    static const GXColor c_tw_a = { 0x80, 0x20, 0xC0, 0x00 };
+    static GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_tail_a = { 0xC0, 0x30, 0x40, 0x90 };
+    static GXColor c_tail_b = { 0xC0, 0x30, 0x40, 0x60 };
+    static GXColor c_debris = { 0xC0, 0x60, 0x40, 0x80 };
+    static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    static GXColor c_tw_b = { 0xA0, 0xA0, 0xA0, 0xA0 };
+    static GXColor c_tw_a = { 0x80, 0x20, 0xC0, 0x00 };
     s32 idx;
     Vec tv;
     Vec v;
@@ -276,10 +304,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
         return 5;
     }
     if (w->frame >= 0x18 && w->frame < 0x38) {
-        idx = w->frame - 0x28;
-        if (w->frame < 0x28) {
-            idx = w->frame - 0x18;
-        }
+        idx = fx_b131_arch_index(w->frame);
         slot = fx_find_free_twist(w->twists, 0x10);
         if (slot >= 0) {
             w->twists[slot].pad2 = 8;
