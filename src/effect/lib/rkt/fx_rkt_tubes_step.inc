@@ -15,17 +15,19 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
     Vec d;
     Vec rot;
     s32 n;
-    s32 j;
     s32 i;
+    s32 j;
     s32 n4;
     s32 tick;
     s32 age;
+    f32 rz;
+    f32 rx;
     f32 rate;
     f32 vs;
-    f32 rx;
-    f32 rz;
     f32 ang;
     f32 h;
+    f32 z;
+    f32 c;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -96,40 +98,60 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
                 rz = t->rad_z / 4.0f * (f32)t->life;
             }
         }
+        c = cos(0.0);
+        pt[1].x = rx * c;
         pt[1].y = 0.0f;
-        pt[1].x = rx * (f32)cos(0.0);
-        pt[1].z = rx * (f32)sin(0.0);
-        pt[2].x = rz * (f32)cos(0.0);
+        c = sin(0.0);
+        pt[1].z = rx * c;
+        c = cos(0.0);
+        pt[2].x = rz * c;
         pt[2].y = t->len;
-        pt[2].z = rz * (f32)sin(0.0);
+        c = sin(0.0);
+        pt[2].z = rz * c;
         n4 = n * 4;
         for (j = 1; j < n4 + 1; j++) {
-            GfxUV t0 = { 0.0f, 0.0f };
-            GfxUV t1 = { 1.0f, 0.0f };
-            GfxUV t2 = { 1.0f, 0.0f };
-            GfxUV t3 = { 0.0f, 0.0f };
-
             ang = 3.14159274f * (rate * (f32)j) / 180.0f;
-            t0.v = 1.0f + vs;
-            t1.v = 1.0f + vs;
-            t2.v = vs;
-            t3.v = vs;
-            q.v[0].uv = t0;
-            q.v[1].uv = t1;
-            q.v[2].uv = t2;
-            q.v[3].uv = t3;
+            {
+                GfxUV uv = { 0.0f, 0.0f };
+
+                uv.v = 1.0f + vs;
+                q.v[0].uv = uv;
+            }
+            {
+                GfxUV uv = { 1.0f, 0.0f };
+
+                uv.v = 1.0f + vs;
+                q.v[1].uv = uv;
+            }
+            {
+                GfxUV uv = { 1.0f, 0.0f };
+
+                uv.v = vs;
+                q.v[2].uv = uv;
+            }
+            {
+                GfxUV uv = { 0.0f, 0.0f };
+
+                uv.v = vs;
+                q.v[3].uv = uv;
+            }
             pt[0] = pt[1];
             pt[3] = pt[2];
+            c = cos(ang);
+            pt[1].x = rx * c;
             pt[1].y = 0.0f;
-            pt[1].x = rx * (f32)cos(ang);
-            pt[1].z = rx * (f32)sin(ang);
-            pt[2].x = rz * (f32)cos(ang);
+            c = sin(ang);
+            pt[1].z = rx * c;
+            c = cos(ang);
+            pt[2].x = rz * c;
             pt[2].y = t->len;
-            pt[2].z = rz * (f32)sin(ang);
+            c = sin(ang);
+            pt[2].z = rz * c;
             math_prim_to_view(pt, mm, &q.hdr, depth);
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            z = depth[0];
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * z));
             if (t->flags & 1) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * z));
             }
         }
     }
