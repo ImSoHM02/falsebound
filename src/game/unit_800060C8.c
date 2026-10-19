@@ -325,6 +325,7 @@ static u16 facility_price(MapNode* node);
 static u16 shop_price(MapNode* node, u8 slot);
 static u16 refill_cost(MapUnit* base, u8 slot);
 static void refill_uses(MapUnit* base, u8 slot);
+static int missing_hp(u8 mon);
 static int bounds_fail(MapUnit* p, int slot);
 
 /* The base node a unit is in or heads to; all three monsters of an army slot are dead. */
@@ -8611,7 +8612,7 @@ void fn_8000BBA8(void)
     /* the garrisoned units */
     for (i = 0; i < MENU_NODE(base)->garrison_count; i++) {
         if (MENU_NODE(base)->garrison[i] != 0xFF) {
-            g->unit_icon.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[i]].id, 0);
+            g->unit_icon.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(&g_map_units[2][g->menu_base])->garrison[i]].id, 0);
             g->unit_icon.color[3] = g->list_alpha;
             f = -320.0f + (f32) (g->list_x + 0x11 + i % 4 * 0x40);
             g->unit_icon.x = f;
@@ -8643,22 +8644,22 @@ void fn_8000BBA8(void)
         } else {
             fn_8002CC58(&g->list_alpha_b, 0x80, 5);
         }
-        v = 0;
+        i = 0;
         j = 0;
         do {
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
                 int x = g->list_x + j + 0x11;
-                g->portrait.image = asset_get_image(1, ARMY_MON(a, fn_8002CD64(v)).id, 0);
+                g->portrait.image = asset_get_image(1, ARMY_MON(a, fn_8002CD64(i)).id, 0);
                 g->portrait.x = -320.0f + (f32) x;
                 g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
                 if (g->phase == 0x33 || g->phase == 0x34) {
-                    if (TestBit(g->menu_flags, v)) {
+                    if (TestBit(g->menu_flags, i)) {
                         g->portrait.color[1] = 0x80;
                         g->portrait.color[0] = g->list_alpha_b;
                         g->portrait.color[2] = g->list_alpha_b;
                     } else {
-                        if (fn_80008C50(v) == 0) {
+                        if (fn_80008C50(i) == 0) {
                             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x40;
                             c.r = 0x80;
                             c.g = 0x10;
@@ -8668,20 +8669,14 @@ void fn_8000BBA8(void)
                         }
                     }
                 }
-                if (ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(v)).id < MONSTER_NONE) {
+                if (ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(i)).id < MONSTER_NONE) {
                     fn_8002B1D4(&g->portrait);
                 }
             }
             if (g->phase == 0x33 || g->phase == 0x34) {
-                ArmySlotMonster* m1 = &((ArmySlot*) g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)];
-                u16 hp_max = m1->stats.hp_max;
-                u16 hp;
-                int missing;
-                m1 = &((ArmySlot*) g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)];
-                hp = m1->stats.hp;
+                int missing = missing_hp(i);
                 c.a = g->list_alpha;
-                missing = hp_max - hp;
-                if (fn_80008C50(v) == 0) {
+                if (fn_80008C50(i) == 0) {
                     c.r = 0x80;
                     c.g = 0x10;
                     c.b = 0x10;
@@ -8699,9 +8694,9 @@ void fn_8000BBA8(void)
             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
             {
                 ArmySlot* a2 = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
-                f32 hpm = (f32) ARMY_MON(a2, fn_8002CD64(v)).stats.hp_max;
+                f32 hpm = (f32) ARMY_MON(a2, fn_8002CD64(i)).stats.hp_max;
                 f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + j + 0xD));
-                f32 len = 72.0f * ((f32) ((ArmySlot*) g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(v)].stats.hp / hpm);
+                f32 len = 72.0f * ((f32) ((ArmySlot*) g_map_units[0][((MapNode*) g_map_units[2][g->menu_base].data)->garrison[g->menu_slot]].data)->monster[fn_8002CD64(i)].stats.hp / hpm);
                 g->hp_bar.v[3].x = bx;
                 g->hp_bar.v[0].x = bx;
                 g->hp_bar.v[2].x = bx + len;
@@ -8711,9 +8706,9 @@ void fn_8000BBA8(void)
                 }
             }
             fn_800ACB0C(2, (f32) (g->list_x + j + 0xD), (f32) (g->list_y + (g->list_h - 0x1E)), 80.0f, 16.0f, 0x80);
-            v++;
+            i++;
             j += 0x57;
-        } while (v < 3);
+        } while (i < 3);
     } else {
         int off = 0;
         int off2 = 0;
@@ -10859,6 +10854,23 @@ static u16 refill_cost(MapUnit* base, u8 slot)
         cost = 0;
     }
     return cost;
+}
+
+/* HP the garrisoned unit menu_slot's monster `mon` is missing (the heal price check of fn_80008C50 without the gold test). */
+static int missing_hp(u8 mon)
+{
+    MapScene* g = &g_map;
+    MapNode* node;
+    void** pdata;
+    HudMonView* m;
+    int hp_max;
+
+    node = (MapNode*) g_map_units[2][g->menu_base].data;
+    pdata = &g_map_units[0][node->garrison[g->menu_slot]].data;
+    m = (HudMonView*) ((u8*) *pdata + fn_8002CD64(mon) * sizeof(ArmySlotMonster));
+    hp_max = m->m.stats.hp_max;
+    m = (HudMonView*) ((u8*) *pdata + fn_8002CD64(mon) * sizeof(ArmySlotMonster));
+    return hp_max - m->m.stats.hp;
 }
 
 /* Refills skill card `slot` of the monster the base menu has selected (unit menu_slot of `base`, monster menu_mon). */
