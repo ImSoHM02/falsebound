@@ -7016,25 +7016,19 @@ void fn_80012AF4(u8 alpha)
         j = 0;
         k = 0;
         do {
-            switch (MENU_NODE(base)->facility[i]) {
-            case 0:
-                break;
-            case 1:
-            case 2:
-                timer_bar(g->stat_x + j, g->stat_y, MENU_NODE(base)->timer[i], alpha);
-                /* fallthrough */
-            default:
+            if (MENU_NODE(base)->facility[i] != 0) {
+                if (MENU_NODE(base)->facility[i] == 1 || MENU_NODE(base)->facility[i] == 2) {
+                    timer_bar(g->stat_x + j, g->stat_y, MENU_NODE(base)->timer[i], alpha);
+                }
                 if (MENU_NODE(base)->timer[i] == 0) {
                     g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x80;
                 } else {
                     g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x40;
                 }
                 g->stat_sprite.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
-                f = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + j + 0x11);
-                g->stat_sprite.y = f;
+                g->stat_sprite.y = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
                 fn_8002B1D4(&g->stat_sprite);
-                break;
             }
             fn_800ACB0C(2, (f32) (g->stat_x + j + 0xD), (f32) (g->stat_y + (g->stat_prog - 0x76)), 80.0f, 80.0f, alpha);
             i++;
@@ -8713,25 +8707,19 @@ void fn_8000BBA8(void)
         int off2 = 0;
         i = 0;
         do {
-            switch (MENU_NODE(base)->facility[i]) {
-            case 0:
-                break;
-            case 1:
-            case 2:
-                timer_bar(g->list_x + off, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
-                /* fallthrough */
-            default:
+            if (MENU_NODE(base)->facility[i] != 0) {
+                if (MENU_NODE(base)->facility[i] == 1 || MENU_NODE(base)->facility[i] == 2) {
+                    timer_bar(g->list_x + off, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
+                }
                 if (MENU_NODE(base)->timer[i] == 0) {
                     g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
                 } else {
                     g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x40;
                 }
                 g->portrait.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
-                f = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
                 g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + off);
-                g->portrait.y = f;
+                g->portrait.y = -240.0f + (f32) (g->list_y + (g->list_h - 0x72));
                 fn_8002B1D4(&g->portrait);
-                break;
             }
             fn_800ACB0C(2, (f32) (g->list_x + off + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f, g->list_alpha);
             i++;
@@ -10076,25 +10064,25 @@ static void timer_bar(int x, int y, u16 t, u8 alpha)
     bar.blend = 0;
     bar.c[0][0] = bar.c[1][0] = 0x20;
     bar.c[2][0] = bar.c[3][0] = 0x80;
-    bar.c[0][1] = bar.c[0][2] = 0;
+    bar.c[0][2] = bar.c[0][1] = 0;
     bar.c[0][3] = alpha;
-    bar.c[1][1] = bar.c[1][2] = 0;
+    bar.c[1][2] = bar.c[1][1] = 0;
     bar.c[1][3] = alpha;
-    bar.c[2][1] = bar.c[2][2] = 0;
+    bar.c[2][2] = bar.c[2][1] = 0;
     bar.c[2][3] = alpha;
-    bar.c[3][1] = bar.c[3][2] = 0;
+    bar.c[3][2] = bar.c[3][1] = 0;
     bar.c[3][3] = alpha;
     bar.v[0].x = bar.v[0].y = 0.0f;
     bar.v[1].x = bar.v[1].y = 0.0f;
     bar.v[2].x = bar.v[2].y = 0.0f;
     bar.v[3].x = bar.v[3].y = 0.0f;
-    bar.v[1].y = bar.v[0].y = top;
-    bar.v[3].y = bar.v[2].y = bot;
+    bar.v[0].y = bar.v[1].y = top;
+    bar.v[2].y = bar.v[3].y = bot;
     if (t <= 0xE10) {
         f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
         f32 bx = 4.0f + (-320.0f + (f32) (x + 0xD));
-        bar.v[3].x = bar.v[0].x = bx;
-        bar.v[2].x = bar.v[1].x = bx + len;
+        bar.v[0].x = bar.v[3].x = bx;
+        bar.v[1].x = bar.v[2].x = bx + len;
         if (len > 0.0f) {
             fn_8002B388(&bar, NULL);
         }
