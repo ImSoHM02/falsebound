@@ -352,7 +352,7 @@ static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
 static void engage_overlay(void);
 static void set_box(Vec* p, f32 x0, f32 x1, f32 y0, f32 y1);
 static void sel_outline_update(void);
-static void timer_bar(int x, int y, u16 t, u8 alpha);
+static void timer_bar(int x, int off, int y, u16 t, u8 alpha);
 static void spark_a_update(void);
 static void spark_b_update(void);
 static void spark_c_update(void);
@@ -6981,22 +6981,22 @@ void fn_80012AF4(u8 alpha)
     {
         f32 y0 = 4.0f + (-240.0f + (f32) (g->stat_y + g->stat_prog - 0x1E));
         f32 y1 = 4.0f + y0;
-        v = 0;
+        i = 0;
         j = 0;
         g->stat_bar.v[0].y = g->stat_bar.v[1].y = y0;
         g->stat_bar.v[2].y = g->stat_bar.v[3].y = y1;
         do {
-            if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id != MONSTER_NONE) {
+            if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(i)).id != MONSTER_NONE) {
                 f32 hpm;
                 f32 bx;
                 f32 len;
-                g->stat_sprite.image = asset_get_image(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id, 0);
+                g->stat_sprite.image = asset_get_image(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(i)).id, 0);
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + j);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
                 fn_8002B1D4(&g->stat_sprite);
-                hpm = (f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).stats.hp_max;
+                hpm = (f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(i)).stats.hp_max;
+                len = 72.0f * ((f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(i)).stats.hp / hpm);
                 bx = 4.0f + (-320.0f + (f32) (g->stat_x + 0xD + j));
-                len = 72.0f * ((f32) ((ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data)->monster[fn_8002CD64(v)].stats.hp / hpm);
                 g->stat_bar.v[3].x = bx;
                 g->stat_bar.v[0].x = bx;
                 g->stat_bar.v[2].x = bx + len;
@@ -7005,11 +7005,11 @@ void fn_80012AF4(u8 alpha)
                     fn_8002B388(&g->stat_bar, NULL);
                 }
             }
-            fn_800ACB0C(2, (f32) (g->stat_x + j + 0xD), (f32) (g->stat_y + (g->stat_prog - 0x76)), 80.0f, 80.0f, alpha);
-            fn_800ACB0C(2, (f32) (g->stat_x + j + 0xD), (f32) (g->stat_y + (g->stat_prog - 0x1E)), 80.0f, 16.0f, alpha);
-            v++;
+            fn_800ACB0C(2, (f32) (g->stat_x + 0xD + j), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
+            fn_800ACB0C(2, (f32) (g->stat_x + 0xD + j), (f32) (g->stat_y + g->stat_prog - 0x1E), 80.0f, 16.0f, alpha);
+            i++;
             j += 0x57;
-        } while (v < 3);
+        } while (i < 3);
     }
     } else if (g->sel_side == 2) {
         i = 0;
@@ -7018,7 +7018,7 @@ void fn_80012AF4(u8 alpha)
         do {
             if (MENU_NODE(base)->facility[i] != 0) {
                 if (MENU_NODE(base)->facility[i] == 1 || MENU_NODE(base)->facility[i] == 2) {
-                    timer_bar(g->stat_x + j, g->stat_y, MENU_NODE(base)->timer[i], alpha);
+                    timer_bar(g->stat_x, j, g->stat_y, MENU_NODE(base)->timer[i], alpha);
                 }
                 if (MENU_NODE(base)->timer[i] == 0) {
                     g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x80;
@@ -8706,7 +8706,7 @@ void fn_8000BBA8(void)
         do {
             if (MENU_NODE(base)->facility[i] != 0) {
                 if (MENU_NODE(base)->facility[i] == 1 || MENU_NODE(base)->facility[i] == 2) {
-                    timer_bar(g->list_x + off, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
+                    timer_bar(g->list_x, off, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
                 }
                 if (MENU_NODE(base)->timer[i] == 0) {
                     g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
@@ -10041,7 +10041,7 @@ int fn_800079D4(void)
 }
 
 /* The build timer bar of a facility cell (base status window and base menu): 72 units long for a full hour (3600 frames). */
-static void timer_bar(int x, int y, u16 t, u8 alpha)
+static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
 {
     HubBar bar;
     f32 top;
@@ -10070,14 +10070,14 @@ static void timer_bar(int x, int y, u16 t, u8 alpha)
     bar.v[2].y = bar.v[3].y = bot;
     if (t <= 0xE10) {
         f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
-        f32 bx = 4.0f + (-320.0f + (f32) (x + 0xD));
+        f32 bx = 4.0f + (-320.0f + (f32) (x + 0xD + off));
         bar.v[0].x = bar.v[3].x = bx;
         bar.v[1].x = bar.v[2].x = bx + len;
         if (len > 0.0f) {
             fn_8002B388(&bar, NULL);
         }
     }
-    fn_800ACB0C(2, (f32) (x + 0xD), (f32) (y + 0x1A2), 80.0f, 16.0f, alpha);
+    fn_800ACB0C(2, (f32) (x + 0xD + off), (f32) (y + 0x1A2), 80.0f, 16.0f, alpha);
 }
 
 /* Sets the five corner points (closed outline) of a rectangle. */
