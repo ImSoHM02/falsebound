@@ -9187,7 +9187,7 @@ void fn_80009414(void)
                     g->menu_amount = g->gold;
                     for (k = 0; k < 3; k++) {
                         if (TestBit(g->menu_flags, k)) {
-                            g->menu_amount = g->menu_amount - shop_price(MENU_NODE(base), k);
+                            g->menu_amount = g->menu_amount - shop_price(MENU_NODE(&g_map_units[2][g->menu_base]), k);
                         }
                     }
                     g->menu_sprite.image = asset_get_image(6, 0xA, 0);
@@ -9228,7 +9228,7 @@ void fn_80009414(void)
                                         (f32) (g->win_y + 0x51 + k * 0x1C), 24.0f, 24.0f);
                             fn_8002C8CC(g->win_x + 0x24, g->win_y + 0x45 + k * 0x1C, 9, 0x18, &d,
                                         MENU_NODE(base)->shop[k].skill + 0x552);
-                            MAP_NUM_C(0, (f32) (g->win_x + 0xFC), (f32) (g->win_y + 0x4B + k * 0x1C), 18.0f, 18.0f, 4.0f, &d, "%4d", shop_price(MENU_NODE(base), k));
+                            MAP_NUM_C(0, (f32) (g->win_x + 0xFC), (f32) (g->win_y + 0x4B + k * 0x1C), 18.0f, 18.0f, 4.0f, &d, "%4d", shop_price(MENU_NODE(&g_map_units[2][g->menu_base]), k));
                             d.r = d.g = d.b = 0x80;
                         }
                     }
@@ -9263,10 +9263,8 @@ void fn_80009414(void)
                         g->menu_amount = g->gold;
                         for (k = 0; k < 3; k++) {
                             if (TestBit(g->menu_flags, k)) {
-                                u = &g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]];
-                                m = &((ArmySlot*) u->data)->monster[fn_8002CD64(k)];
+                                missing = missing_hp(k);
                                 shown++;
-                                missing = m->stats.hp_max - ((ArmySlot*) u->data)->monster[fn_8002CD64(k)].stats.hp;
                                 g->menu_amount = g->menu_amount - missing;
                                 total += missing;
                             }
