@@ -514,7 +514,7 @@ void fn_80025724(int resume)
             start_total = g->day * 0xA8C0 + (g->hour * 0x708 + g->minute * 0x1E);
             end_total = g->end_day * 0xA8C0 + (g->end_hour * 0x708 + g->end_minute * 0x1E);
             g->time_left = end_total;
-            g->time_left = g->time_total = end_total - start_total;
+            g->time_total = g->time_left = end_total - start_total;
             if ((g->hour == 0x12 && g->minute >= 0x2D) || g->hour > 0x12 || (g->hour == 6 && g->minute <= 0xF) || g->hour < 6) {
                 g->flags |= 0x100000;
             }
@@ -6982,7 +6982,7 @@ void fn_80012AF4(u8 alpha)
         f32 y1 = 4.0f + y0;
         v = 0;
         j = 0;
-        g->stat_bar.v[1].y = g->stat_bar.v[0].y = y0;
+        g->stat_bar.v[0].y = g->stat_bar.v[1].y = y0;
         g->stat_bar.v[3].y = g->stat_bar.v[2].y = y1;
         do {
             if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id != MONSTER_NONE) {
@@ -7024,9 +7024,9 @@ void fn_80012AF4(u8 alpha)
                 /* fallthrough */
             default:
                 if (MENU_NODE(base)->timer[i] == 0) {
-                    g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x80;
+                    g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x80;
                 } else {
-                    g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x40;
+                    g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x40;
                 }
                 g->stat_sprite.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
                 f = -240.0f + (f32) (g->stat_y + (g->stat_prog - 0x72));
@@ -7040,13 +7040,13 @@ void fn_80012AF4(u8 alpha)
             j += 0x57;
             k += 2;
         } while (i < 2);
-        c.b = c.g = c.r = 0x80;
+        c.r = c.g = c.b = 0x80;
         if ((MENU_NODE(base)->event == 0) && MENU_NODE(base)->facility_a != 6 && MENU_NODE(base)->facility_b != 6) {
             MAP_NUM_C(0, (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + (g->stat_prog - 0x36)), 12.0f, 12.0f, 4.0f, &c, "\x81\x40ＣＬＯＳＥＤ");
-            g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x40;
+            g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x40;
         } else {
             MAP_NUM_C(0, (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + (g->stat_prog - 0x36)), 12.0f, 12.0f, 4.0f, &c, "ＯＮ\x81\x40ＳＡＬＥ！");
-            g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x80;
+            g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x80;
         }
         g->stat_sprite.image = asset_get_image(6, 0xA, 0);
         f = -320.0f + (f32) (g->stat_x + 0xC7);
@@ -7128,7 +7128,7 @@ void fn_8001236C(u8 alpha)
     spr.color[3] = alpha;
     spr.w = 56.0f;
     spr.h = 40.0f;
-    c.a = d.a = alpha;
+    d.a = c.a = alpha;
     ys[0] = -240.0f + (f32) (g->stat_y + 0x2C);
     ys[1] = -240.0f + (f32) (g->stat_y + 0x52);
     ys[2] = -240.0f + (f32) (g->stat_y + 0x55);
@@ -7157,7 +7157,7 @@ void fn_8001236C(u8 alpha)
         d.b = 0x10;
     }
     fn_800ABB5C(0x1E, &d, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f);
-    d.b = d.g = d.r = 0x80;
+    d.r = d.g = d.b = 0x80;
     fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, g->stage * 8 + g->sel_unit + 0x856);
     if (g->stat_prog >= 0xCE) {
         v = MENU_NODE(base)->type;
@@ -7186,10 +7186,10 @@ void fn_8001236C(u8 alpha)
             u8 w;
             if (i < 5 - MENU_NODE(base)->unk11) {
                 w = alpha;
-                d.b = d.g = d.r = w;
+                d.r = d.g = d.b = w;
             } else {
                 w = v;
-                d.b = d.g = d.r = w;
+                d.r = d.g = d.b = w;
             }
             fn_800ABB5C(0x20, &d, (f32) (g->stat_x + (i % 3 + i / 3) * 0x10 + 0x94), (f32) (g->stat_y + i / 3 * 0x10 + 0x36), 16.0f, 16.0f);
             i++;
@@ -7238,7 +7238,7 @@ void fn_80011988(u8 alpha)
     ArmySlot* a;
     int i;
 
-    c.a = d.a = alpha;
+    d.a = c.a = alpha;
     ys[0] = -240.0f + (f32) (g_map.stat_y + 0x2C);
     ys[1] = -240.0f + (f32) (g_map.stat_y + 0x50);
     ys[2] = -240.0f + (f32) (g_map.stat_y + 0xE2);
@@ -7336,7 +7336,7 @@ void fn_80010B28(u8 alpha)
     u32 req;
 
     m = &((ArmySlot*) g_map_units[g_map.sel_side][g_map.sel_unit].data)->monster[fn_8002CD64(g_map.stat_mon)];
-    c.a = d.a = alpha;
+    d.a = c.a = alpha;
     ys[0] = -240.0f + (f32) (g_map.stat_y + 0x2C);
     ys[1] = -240.0f + (f32) (g_map.stat_y + 0x50);
     ys[2] = -240.0f + (f32) (g_map.stat_y + 0xE2);
@@ -9161,7 +9161,7 @@ void fn_80009414(void)
                 c.r = 0x80;
                 c.g = 0x80;
                 c.b = 0x80;
-                c.a = d.a = g->menu_alpha_b;
+                d.a = c.a = g->menu_alpha_b;
                 fn_8002C2B0(g->win_x + 0x47, g->win_y + 5, 1, 0xC, 0x14, &c, 0x59A);
                 c.r = 0x10;
                 c.g = 0x80;
@@ -9186,7 +9186,7 @@ void fn_80009414(void)
             fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x7D, 0x16, &c, 0x91, g->gold - g->menu_amount, 0x92);
         } else {
             if (g->phase == 39) {
-                d.b = d.g = d.r = 0x80;
+                d.r = d.g = d.b = 0x80;
                 for (k = 0; k < 3; k++) {
                     id = ARMY_MON(g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(g->menu_mon)).stats.skill[k].id;
                     if (id != 0xFF) {
@@ -9248,21 +9248,21 @@ void fn_80009414(void)
                                 d.g = 0x80;
                                 d.b = 0x40;
                             } else if (fn_80008D10(k) == 0) {
-                                d.b = d.g = d.r = 0x40;
+                                d.r = d.g = d.b = 0x40;
                             } else {
-                                d.b = d.g = d.r = 0x80;
+                                d.r = d.g = d.b = 0x80;
                             }
                             fn_800ABB5C(fn_8002B6D0(MENU_NODE(base)->shop[k].skill), &d, (f32) (g->win_x + 0x14),
                                         (f32) (g->win_y + k * 0x1C + 0x51), 24.0f, 24.0f);
                             fn_8002C8CC(g->win_x + 0x24, g->win_y + k * 0x1C + 0x45, 9, 0x18, &d,
                                         MENU_NODE(base)->shop[k].skill + 0x552);
                             MAP_NUM_C(0, (f32) (g->win_x + 0xFC), (f32) (g->win_y + k * 0x1C + 0x4B), 18.0f, 18.0f, 4.0f, &d, "%4d", shop_price(MENU_NODE(base), k));
-                            d.b = d.g = d.r = 0x80;
+                            d.r = d.g = d.b = 0x80;
                         }
                     }
                 }
             } else if (g->phase == 49) {
-                d.b = d.g = d.r = 0x80;
+                d.r = d.g = d.b = 0x80;
                 for (k = 0; k < 3; k++) {
                     if (MENU_NODE(base)->shop[k].skill != 0xFF) {
                         if (TestBit(g->menu_flags, k)) {
@@ -9325,7 +9325,7 @@ void fn_80009414(void)
                             fn_8002C2B0(g->win_x + 0x47, g->win_y + 0x2F, 2, 0xC, 0x14, &c, 0x5A1);
                         }
                     }
-                    d.b = d.g = d.r = 0x80;
+                    d.r = d.g = d.b = 0x80;
                     c.r = 0x80;
                     c.g = 0x80;
                     c.b = 0x80;
@@ -9334,7 +9334,7 @@ void fn_80009414(void)
                     fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x63, 0x16, &c, 0x96, total, 0x97);
                     fn_8002BCCC(g->win_x + 0x20, g->win_y + 0x7D, 0x16, &c, 0x98, g->gold - g->menu_amount, 0x99);
                 } else if (g->phase == 0x3B) {
-                    d.b = d.g = d.r = 0x80;
+                    d.r = d.g = d.b = 0x80;
                     for (k = 0; k < 3; k++) {
                         if (TestBit(g->menu_flags, k)) {
                             id = ARMY_MON(g_map_units[0][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(k)).id;
