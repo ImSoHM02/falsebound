@@ -98,19 +98,30 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
         segs = n4 + 1;
         step = c->len / (f32)n4;
         for (j = 1; j < segs; j++) {
-            GfxUV t0 = { 0.0f, 0.0f };
-            GfxUV t1 = { 0.0f, 0.0f };
-            GfxUV t2 = { 0.0f, 1.0f };
-            GfxUV t3 = { 0.0f, 1.0f };
+            {
+                GfxUV t = { 0.0f, 0.0f };
 
-            t0.u = base + step * (f32)(j - 1);
-            t1.u = base + step * (f32)j;
-            t2.u = t1.u;
-            t3.u = t0.u;
-            q.v[0].uv = t0;
-            q.v[1].uv = t1;
-            q.v[2].uv = t2;
-            q.v[3].uv = t3;
+                t.u = base + step * (f32)(j - 1);
+                q.v[0].uv = t;
+            }
+            {
+                GfxUV t = { 0.0f, 0.0f };
+
+                t.u = base + step * (f32)j;
+                q.v[1].uv = t;
+            }
+            {
+                GfxUV t = { 0.0f, 1.0f };
+
+                t.u = base + step * (f32)j;
+                q.v[2].uv = t;
+            }
+            {
+                GfxUV t = { 0.0f, 1.0f };
+
+                t.u = base + step * (f32)(j - 1);
+                q.v[3].uv = t;
+            }
             ang = rate * (f32)j;
             ang = 3.14159274f * ang / 180.0f;
             pt[0] = pt[1];
