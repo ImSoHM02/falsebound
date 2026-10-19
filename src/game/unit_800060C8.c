@@ -8740,10 +8740,7 @@ void fn_8000BBA8(void)
         fn_800ACB0C(2, (f32) (g->list_x + 0xC3), (f32) (g->list_y + g->list_h - 0x76), 64.0f, 64.0f, g->list_alpha);
     }
     c.r = c.g = c.b = 0x60;
-    switch (g->phase) {
-    case 0x1F:
-    case 0x20:
-    case 0x21:
+    if (g->phase == 0x1F || g->phase == 0x20 || g->phase == 0x21) {
         MAP_NUM_A(0, (f32) (g->list_x + 0x74), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＩＴＥＭ");
         i = 0;
         j = 0;
@@ -8777,19 +8774,16 @@ void fn_8000BBA8(void)
                 MAP_NUM_C(0, (f32) (g->list_x + 0xBC), (f32) (g->list_y + 0x12A), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", refill_cost(&g_map_units[2][g_map.menu_base], g->unkC47));
             }
         }
-        break;
-    case 0x28:
+    } else if (g->phase == 0x28) {
         MAP_NUM_A(0, (f32) (g->list_x + 0x52), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＰＲＯＰＥＲＴＹ");
         if (MENU_NODE(base)->shop[g->unkC47].skill != 0xFF) {
             fn_800ABB5C(fn_8002B6D0(MENU_NODE(base)->shop[g->unkC47].skill), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + 0xE0), 24.0f, 24.0f);
             fn_8002C8CC(g->list_x + 0x24, g->list_y + 0xD4, 9, 0x18, &c, MENU_NODE(base)->shop[g->unkC47].skill + 0x552);
             fn_8002C2B0(g->list_x + 8, g->list_y + 0xEC, 4, 0xC, 0x16, &c, MENU_NODE(base)->shop[g->unkC47].skill + 0x819);
         }
-        break;
-    default:
+    } else {
         MAP_NUM_A(0, (f32) (g->list_x + 0x59), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＣＯＭＭＥＮＴ");
         fn_8002C2B0(g->list_x + 9, g->list_y + 0xD4, 4, 0xB, 0x18, &c, g->stage * 8 + g_map.menu_base + 0x90E);
-        break;
     }
     if (MENU_NODE(base)->owner == 0) {
         fn_80009414();
