@@ -8152,51 +8152,17 @@ void fn_800AEA74(u8 t)
     GXColor c2;
     u8 fade;
     u8 alpha;
-    s32 off;
+    int off;
     f32 grow;
     f32 size;
     s32 spin;
-    s32 n;
 
-    if (t < 10) {
-        fade = 0;
-    } else if (t < 30) {
-        fade = ((t - 10) << 7) / 20;
-    } else {
-        fade = 0x80;
-    }
-    if (t < 10) {
-        alpha = ((t << 7) & 0x7F80) / 10;
-    } else if (t < 30) {
-        alpha = 0x80;
-    } else if (t < 50) {
-        alpha = 0x80 - (((t - 30) << 7) / 20);
-    } else {
-        alpha = 0;
-    }
-    if (t < 10) {
-        off = ((10 - t) * 0x140) / 10;
-    } else {
-        off = 0;
-    }
-    if (t < 30) {
-        grow = 0.0f;
-    } else if (t < 50) {
-        grow = (0.3f * (f32) (t - 30)) / 20.0f;
-    } else {
-        grow = 0.0f;
-    }
-    if (t < 10) {
-        n = ((10 - t) * 0x258) / 10;
-    } else {
-        n = 0;
-    }
-    size = (f32) n;
-    if (t < 10) {
-        spin = ((10 - t) << 17) / 10;
-    } else {
-        spin = 0;
-    }
+    fade = t < 10 ? 0 : (t < 30 ? ((t - 10) << 7) / 20 : 0x80);
+    alpha = t < 10 ? ((t << 7) & 0x7F80) / 10 : (t < 30 ? 0x80 : (t < 50 ? 0x80 - (((t - 30) << 7) / 20) : 0));
+    off = t < 10 ? ((10 - t) * 0x140) / 10 : 0;
+    grow = t < 30 ? 0.0f : (t < 50 ? (0.3f * (f32) (t - 30)) / 20.0f : 0.0f);
+    size = (f32) (t < 10 ? ((10 - t) * 0x258) / 10 : 0);
+    spin = t < 10 ? ((10 - t) << 17) / 10 : 0;
     {
         GXColor c1 = { 0x80, 0x80, 0x80, 0 };
 
