@@ -59,11 +59,9 @@ s32 _unresolved(B155Work* w, s32 cmd)
     GfxOT* ot;
     Vec rv;
     Vec v;
-    FxBolt* bt;
-    FxDebris* db;
     s32 i;
     s32 g;
-    s16 slot;
+    s32 slot;
     u8* np;
 
     ot = fn_800A1998();
@@ -129,22 +127,26 @@ s32 _unresolved(B155Work* w, s32 cmd)
         for (g = 0; g < 0x50; g++) {
             slot = fx_find_free_debris(w->debris, 0x50);
             if (slot >= 0) {
-                db = &w->debris[slot];
-                db->life_max = ((rand() >> 4) & 7) + 0x10;
-                db->life = db->life_max;
-                db->delay = 0;
-                db->flags = 0x41;
-                db->tex = w->tex[1];
-                db->variant = 0;
-                db->blend = 1;
-                db->color = c_debris;
-                db->size = 1.5f;
-                db->dsize = -0.03f;
-                db->accel = 0.0f;
-                db->pos = v;
-                db->vel.x = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
-                db->vel.y = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
-                db->vel.z = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
+                {
+                    u8 lf;
+
+                    lf = ((rand() >> 4) & 7) + 0x10;
+                    w->debris[slot].life_max = lf;
+                    w->debris[slot].life = lf;
+                }
+                w->debris[slot].delay = 0;
+                w->debris[slot].flags = 0x41;
+                w->debris[slot].tex = w->tex[1];
+                w->debris[slot].variant = 0;
+                w->debris[slot].blend = 1;
+                w->debris[slot].color = c_debris;
+                w->debris[slot].size = 1.5f;
+                w->debris[slot].dsize = -0.03f;
+                w->debris[slot].accel = 0.0f;
+                w->debris[slot].pos = v;
+                w->debris[slot].vel.x = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
+                w->debris[slot].vel.y = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
+                w->debris[slot].vel.z = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
             }
         }
         break;
@@ -156,21 +158,20 @@ s32 _unresolved(B155Work* w, s32 cmd)
         for (g = 0; g < 7; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x3C);
             if (slot >= 0) {
-                bt = &w->bolts[slot];
-                bt->life_max = 2;
-                bt->life = 2;
-                bt->delay = 0;
-                bt->flags = 6;
-                bt->npts = 5;
-                bt->mode = 3;
-                bt->width = 0.7f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
-                bt->color_b = c_bolt1b;
-                bt->color_a = c_bolt1a;
-                bt->end = v;
-                bt->start = bt->end;
-                bt->end.x = bt->end.x + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
-                bt->end.y = bt->end.y + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
-                bt->end.z = bt->end.z + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
+                w->bolts[slot].life_max = 2;
+                w->bolts[slot].life = 2;
+                w->bolts[slot].delay = 0;
+                w->bolts[slot].flags = 6;
+                w->bolts[slot].npts = 5;
+                w->bolts[slot].mode = 3;
+                w->bolts[slot].width = 0.7f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
+                w->bolts[slot].color_b = c_bolt1b;
+                w->bolts[slot].color_a = c_bolt1a;
+                w->bolts[slot].end = v;
+                w->bolts[slot].start = w->bolts[slot].end;
+                w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
+                w->bolts[slot].end.y = w->bolts[slot].end.y + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
+                w->bolts[slot].end.z = w->bolts[slot].end.z + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
             }
         }
         slot = fx_find_free_disc(w->discs, 0x19);
@@ -196,21 +197,20 @@ s32 _unresolved(B155Work* w, s32 cmd)
         for (g = 0; g < 6; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x3C);
             if (slot >= 0) {
-                bt = &w->bolts[slot];
-                bt->life_max = 4;
-                bt->life = 4;
-                bt->delay = 0;
-                bt->flags = 6;
-                bt->npts = 8;
-                bt->mode = 2;
-                bt->width = 1.5f + (f32)((rand() >> 4) % 190 - 95) / 100.0f;
-                bt->color_b = c_bolt2b;
-                bt->color_a = c_bolt2a;
-                bt->end = v;
-                bt->start = bt->end;
-                bt->end.x = bt->end.x + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
-                bt->end.y = bt->end.y + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
-                bt->end.z = bt->end.z + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
+                w->bolts[slot].life_max = 4;
+                w->bolts[slot].life = 4;
+                w->bolts[slot].delay = 0;
+                w->bolts[slot].flags = 6;
+                w->bolts[slot].npts = 8;
+                w->bolts[slot].mode = 2;
+                w->bolts[slot].width = 1.5f + (f32)((rand() >> 4) % 190 - 95) / 100.0f;
+                w->bolts[slot].color_b = c_bolt2b;
+                w->bolts[slot].color_a = c_bolt2a;
+                w->bolts[slot].end = v;
+                w->bolts[slot].start = w->bolts[slot].end;
+                w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
+                w->bolts[slot].end.y = w->bolts[slot].end.y + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
+                w->bolts[slot].end.z = w->bolts[slot].end.z + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
             }
         }
     }
@@ -220,24 +220,28 @@ s32 _unresolved(B155Work* w, s32 cmd)
         for (g = 0; g < 8; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x3C);
             if (slot >= 0) {
-                bt = &w->bolts[slot];
-                bt->life_max = ((rand() >> 4) & 0xF) + 8;
-                bt->life = bt->life_max;
-                bt->delay = 0;
-                bt->flags = 6;
-                bt->npts = 6;
-                bt->mode = 3;
-                bt->width = 0.7f + (f32)((rand() >> 4) % 120 - 60) / 100.0f;
-                bt->color_b = c_bolt3b;
-                bt->color_a = c_bolt3a;
-                bt->start = v;
-                bt->start.x = bt->start.x + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
-                bt->start.y = bt->start.y + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
-                bt->start.z = bt->start.z + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
-                bt->end = bt->start;
-                bt->end.x = bt->end.x + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f;
-                bt->end.y = bt->end.y + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f;
-                bt->end.z = bt->end.z + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f;
+                {
+                    u8 lf;
+
+                    lf = ((rand() >> 4) & 0xF) + 8;
+                    w->bolts[slot].life_max = lf;
+                    w->bolts[slot].life = lf;
+                }
+                w->bolts[slot].delay = 0;
+                w->bolts[slot].flags = 6;
+                w->bolts[slot].npts = 6;
+                w->bolts[slot].mode = 3;
+                w->bolts[slot].width = 0.7f + (f32)((rand() >> 4) % 120 - 60) / 100.0f;
+                w->bolts[slot].color_b = c_bolt3b;
+                w->bolts[slot].color_a = c_bolt3a;
+                w->bolts[slot].start = v;
+                w->bolts[slot].start.x = w->bolts[slot].start.x + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->bolts[slot].start.y = w->bolts[slot].start.y + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->bolts[slot].start.z = w->bolts[slot].start.z + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->bolts[slot].end = w->bolts[slot].start;
+                w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f;
+                w->bolts[slot].end.y = w->bolts[slot].end.y + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f;
+                w->bolts[slot].end.z = w->bolts[slot].end.z + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f;
             }
         }
     }

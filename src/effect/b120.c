@@ -17,7 +17,8 @@
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2CE4 */
 #include "effect/lib/rkt/fx_rkt_tubes_step.inc" /* @text 0x3300 */
 #include "effect/lib/rkt/fx_rkt_sparks_step.inc" /* @text 0x39C0 */
-#include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/light_step_c.inc"
+#include "effect/lib/common/shake_step.inc"
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x1334) */
@@ -58,6 +59,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
     static const GXColor c_debris = { 0xC0, 0xC0, 0xC0, 0xC0 };
     static const GXColor c_ring_a = { 0x60, 0x60, 0x60, 0x40 };
     static const GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
+    GXColor col;
     GfxOT* ot;
     Mtx m;
     Vec ab[2];
@@ -65,7 +67,6 @@ s32 _unresolved(B120Work* w, s32 cmd)
     Vec tv;
     Vec d;
     Vec rot;
-    Vec sv;
     Vec* p;
     f32 h;
     f32 f;
@@ -76,6 +77,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
     s32 side;
     s32 tick;
     s32 slot;
+    s32 fr;
     u8* np;
 
     ot = fn_800A1998();
@@ -123,8 +125,8 @@ s32 _unresolved(B120Work* w, s32 cmd)
         d.x = ab[0].x - ab[1].x;
         d.y = ab[0].y - ab[1].y;
         d.z = ab[0].z - ab[1].z;
-        for (i = 0; i < 2; i++) {
-            for (j = 0; j < 4; j++) {
+        for (j = 0; j < 2; j++) {
+            for (i = 0; i < 4; i++) {
                 slot = fx_find_free_rkt_tube(w->tubes, 8);
                 if (slot >= 0) {
                     w->tubes[slot].life_max = 0x3A;
@@ -133,10 +135,10 @@ s32 _unresolved(B120Work* w, s32 cmd)
                     w->tubes[slot].flags = 6;
                     w->tubes[slot].nseg = 3;
                     w->tubes[slot].tex = w->tex[4];
-                    w->tubes[slot].joint_a = i + 6;
+                    w->tubes[slot].joint_a = j + 6;
                     w->tubes[slot].target = w->target;
                     w->tubes[slot].rad_x = 1.0f;
-                    switch (j) {
+                    switch (i) {
                     case 0:
                         w->tubes[slot].len = 20.0f;
                         w->tubes[slot].rad_z = 0.5f;
@@ -218,10 +220,15 @@ s32 _unresolved(B120Work* w, s32 cmd)
             w->beams[slot].drot.y = 0.0139626348f;
             w->beams[slot].pos = w->src;
         }
-        for (k = 0; k < 12; k++) {
+        for (i = 0; i < 12; i++) {
             slot = fx_find_free_rkt_spark(w->sparks, 200);
             if (slot >= 0) {
-                w->sparks[slot].life = w->sparks[slot].life_max = ((rand() >> 4) & 0xF) + 0x10;
+                {
+                    u8 lf;
+
+                    lf = ((rand() >> 4) & 0xF) + 0x10;
+                    w->sparks[slot].life = w->sparks[slot].life_max = lf;
+                }
                 w->sparks[slot].delay = 0;
                 w->sparks[slot].flags = 1;
                 w->sparks[slot].grav = 0xA;
@@ -232,7 +239,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
                 w->sparks[slot].vel.z = (f32)((rand() >> 4) % 300 - 0x96) / 100.0f;
             }
         }
-        for (k = 0; k < 2; k++) {
+        for (j = 0; j < 2; j++) {
             slot = fx_find_free_debris(w->debris, 50);
             if (slot >= 0) {
                 w->debris[slot].life_max = 0x26;
@@ -275,7 +282,8 @@ s32 _unresolved(B120Work* w, s32 cmd)
         rot.y = fx_atan2(d.x, d.z);
         rot.z = 0.0f;
         math_mtx_euler(m, &rot);
-        for (i = 0, p = pts; i < 2; i++, p++) {
+        for (k = 0; k < 2; k++) {
+            p = &pts[k];
             if (w->mode == 2) {
                 if (side == 1) {
                     f = 1.5f + (f32)((rand() >> 4) % 300 - 0x96) / 100.0f;
@@ -283,12 +291,16 @@ s32 _unresolved(B120Work* w, s32 cmd)
                     f = 0.5f + (f32)((rand() >> 4) % 100 - 0x32) / 100.0f;
                 }
                 f = f * w->scale;
-                for (k = 0; k < 3; k++) {
+                for (j = 0; j < 3; j++) {
                     slot = fx_find_free_sprite(w->sprites, 100);
                     if (slot >= 0) {
-                        w->sprites[slot].life_max = 0x18;
-                        w->sprites[slot].life = 0x18;
-                        w->sprites[slot].delay = (rand() >> 4) & 7;
+                        {
+                            u8 dly;
+
+                            dly = (rand() >> 4) & 7;
+                            w->sprites[slot].life = w->sprites[slot].life_max = 0x18;
+                            w->sprites[slot].delay = dly;
+                        }
                         w->sprites[slot].flags = rand() & 0x30;
                         w->sprites[slot].type = w->mode;
                         w->sprites[slot].spin = 0xA;
@@ -305,11 +317,11 @@ s32 _unresolved(B120Work* w, s32 cmd)
                         w->sprites[slot].vel.y = 1.0f + (f32)((rand() >> 4) % 150 - 0x4B) / 100.0f;
                     }
                 }
-                if ((w->frame > 0x1C && w->frame < 0x23) || (w->frame > 0x5F && (w->frame & 1))) {
+                fr = w->frame;
+                if ((fr > 0x1C && fr < 0x23) || (fr > 0x5F && (fr & 1))) {
                     slot = fx_find_free_ring(w->rings, 12);
                     if (slot >= 0) {
-                        w->rings[slot].pad2 = 0x12;
-                        w->rings[slot].life = 0x12;
+                        w->rings[slot].life = w->rings[slot].pad2 = 0x12;
                         w->rings[slot].delay = 0;
                         w->rings[slot].flags = 0;
                         w->rings[slot].tex = w->tex[3];
@@ -332,14 +344,19 @@ s32 _unresolved(B120Work* w, s32 cmd)
                     f = 0.699999988f;
                 }
                 f = f * w->scale;
-                for (k = 0; k < 2; k++) {
+                for (j = 0; j < 2; j++) {
                     slot = fx_find_free_sprite(w->sprites, 100);
                     if (slot >= 0) {
                         w->sprites[slot].type = w->mode;
                         w->sprites[slot].pos = *p;
-                        w->sprites[slot].delay = (rand() >> 4) & 3;
-                        w->sprites[slot].life_max = 0x16;
-                        w->sprites[slot].life = 0x16;
+                        {
+                            u8 dly;
+
+                            dly = (rand() >> 4) & 3;
+                            w->sprites[slot].life_max = 0x16;
+                            w->sprites[slot].life = 0x16;
+                            w->sprites[slot].delay = dly;
+                        }
                         w->sprites[slot].flags = rand() & 0x30;
                         w->sprites[slot].spin = 0;
                         w->sprites[slot].size = 3.0f;
@@ -353,7 +370,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
             }
         }
     }
-    fx_light_step(&w->light);
+    fx_light_step_c(&w->light, &col);
     fx_debris_step(w->debris, ot, 50);
     fx_rkt_sparks_step(w->sparks, ot, 200);
     fx_sprites_step(w->sprites, ot, 100);
@@ -361,36 +378,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
     fx_discs_step(w->discs, ot, 3);
     fx_beams_step(w->beams, ot, 16);
     fx_rkt_tubes_step(w->tubes, ot, 8);
-    if (w->shake.life == 0) {
-        tick = 0;
-    } else if (w->shake.delay != 0) {
-        w->shake.delay--;
-        tick = 0;
-    } else {
-        w->shake.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (w->shake.life == 0) {
-            cam_set_eye(-1, &w->shake.eye);
-            cam_set_interest(-1, &w->shake.interest);
-        } else {
-            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
-                if (w->shake.factor != 0.0f) {
-                    w->shake.amp = w->shake.amp * w->shake.factor;
-                }
-                amp = -w->shake.amp;
-            } else {
-                amp = w->shake.amp;
-            }
-            sv = w->shake.eye;
-            sv.y += amp;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += amp;
-            cam_set_interest(-1, &sv);
-        }
-    }
+    fx_cam_shake_step(&w->shake);
     if (w->frame > 0x23 && w->frame < 0x4A) {
         return 3;
     }
