@@ -1316,8 +1316,9 @@ void fn_8002A048(HudTrail* t)
     for (i = 0; i < t->count - 1; i++) {
         if (t->flags & 0x10000000) {
             q.v[0].uv.v = t->phase;
-            pp[0] = &t->pts[i];
-            pp[1] = &t->pts[i + 1];
+            pp[0] = t->pts;
+            pp[1] = &pp[0][i + 1];
+            pp[0] = &pp[0][i];
             dx = pp[1]->x - pp[0]->x;
             dy = pp[1]->y - pp[0]->y;
             dz = pp[1]->z - pp[0]->z;
