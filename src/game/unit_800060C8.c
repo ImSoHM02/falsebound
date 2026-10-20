@@ -4803,10 +4803,10 @@ void fn_80019AAC(void)
             q->flags |= 0x20;
         }
     }
-    g->sel_count = 0;
     for (i = 0; i < 8; i++) {
         g_map_units[0][i].flags &= ~0x200;
     }
+    g->sel_count = 0;
     g->sel_side = 0;
     g->sel_unit = 0;
 }
