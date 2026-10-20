@@ -399,7 +399,6 @@ void fn_800C159C(s32 arena_id, s32 story)
     Vec pos;
     Vec rot;
     u8 mask[0x20];
-    SceneEnv* env = arena->env + story;
     ModelPlacement* p = arena->place;
     SceneLight* l;
     s32 pending = 0;
@@ -417,7 +416,8 @@ void fn_800C159C(s32 arena_id, s32 story)
 
     t.r = lbl_801BF7E0.hud_dim;
     t.g = lbl_801BF7E0.hud_dim;
-    for (i = 0, l = env->light; i < 8; i++, l++) {
+    c = t;
+    for (i = 0, l = arena->env[story].light; i < 8; i++, l++) {
         lf = 0;
         if (l->flags & 1) {
             lf |= 4;
@@ -456,7 +456,7 @@ void fn_800C159C(s32 arena_id, s32 story)
             break;
         }
     }
-    fog_set_simple(env->fog_type, &env->fog_color, env->fog_start, env->fog_end);
+    fog_set_simple(arena->env[story].fog_type, &arena->env[story].fog_color, arena->env[story].fog_start, arena->env[story].fog_end);
     for (i = 0; i < 20; i++, p++) {
         slot = i + 0x14;
         id = p->model_id;
@@ -521,7 +521,6 @@ void fn_800C159C(s32 arena_id, s32 story)
             model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
         }
     }
-    c = t;
     model_set_color_b(0x27, 1, &c);
     model_set_pos(0x27, &far);
     fn_80096FB8(0x27, 0);
