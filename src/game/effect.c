@@ -7385,14 +7385,18 @@ void fn_800B0F58(s32 x, s32 y, u8 alpha)
 s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
+    ArmySlot* as;
     Formation* f;
-    GXColor c = { 0x80, 0x80, 0x80, 0 };
     GXColor c2;
     s32 r;
 
-    f = fn_800A6A88(side, fn_800A67E8(side, b->side[side].army_slot)->id & 0xF);
-    c.a = alpha;
-    c2 = c;
+    as = fn_800A67E8(side, b->side[side].army_slot);
+    f = fn_800A6A88(side, as->id & 0xF);
+    {
+        GXColor c = { 0x80, 0x80, 0x80, 0 };
+        c.a = alpha;
+        c2 = c;
+    }
     if (f == NULL || f->marshal >= MARSHAL_COUNT) {
         return 0;
     }
