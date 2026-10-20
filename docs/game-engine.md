@@ -1490,6 +1490,9 @@ are empty), with model ids `5000 + 100 * stage + n`.
   battle's other models) then get the fog flag set to whether any placement takes fog and the user flag (`fn_80096E18`) to whether
   any casts shadows. `joint_mask[t]` is a culling mask of the model's first 32 PObjs (`model_set_pobj_mask`), 0 = no mask. The map reads only
   the time-0 bits (`flags_e` bit 1 shown, `flags_f` bit 6 fog, bit 3 shadow, `joint_mask[0]`) and never hides an object.
+  The original source declared the two flag bytes as one `u16` of bit-fields (MSB first: 7 visibility bits, 3 fog bits, 3 shadow bits,
+  3 unused) and the light `flags` byte as a 4-bit type above 4 option bits: `fn_800C159C` reads the fog bits with one `lhz` and
+  reloads the light byte for the type (console-only views in `scene_def.h`, lane C1 2026-10-21).
 - Lights in a battle: all eight, the type from the high nibble of `flags` (light.h types 0 to 6), creator flags from the low bits
   (bit 0 -> `LOBJ_DIFFUSE`, 1 -> `LOBJ_SPECULAR`, 2 -> `LOBJ_ALPHA`, 3 -> the shadow map `0x8000`). `desc` is read as the record of that
   type: 3 `HSD_LightPointDesc` {ref_br, ref_dist, dist_func}, 5 `HSD_LightSpotDesc` {cutoff, spot_func, ref_br, ref_dist, dist_func},
