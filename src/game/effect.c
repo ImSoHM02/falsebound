@@ -5776,12 +5776,13 @@ s32 fn_800B5E0C(s32 side, s32 mon, s32 mask)
 void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &lbl_801BF7E0;
-    ArmySlotMonster* as = b->side[side].monster[mon].slot;
+    ArmySlotMonster* as;
     ArmySlotMonster* o;
     s32 pct;
     s32 heal;
 
     o = b->side[tside].monster[tmon].slot;
+    as = b->side[side].monster[mon].slot;
     pct = as->def->fx.eff_val * 100 + as->stats.level * 50;
     heal = (o->stats.hp_max * pct) / 10000;
     fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
