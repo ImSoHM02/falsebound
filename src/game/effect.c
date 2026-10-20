@@ -6500,7 +6500,7 @@ s32 fn_800B3FF8(s32 side, s32 arg, s32 mon)
 }
 
 /* @fn fn_800B40A8 */
-void fn_800B40A8(s32 side, s32 mon)
+void fn_800B40A8(int side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];

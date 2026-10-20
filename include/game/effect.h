@@ -148,7 +148,7 @@ void fn_800C0CF4(s32 a, s32 mask);
 void fn_800C1BC0(s32 a);
 void fn_800B3DB8(s32 side, s32 mon); /* skill effect: replace the monster with a newly built one (summon/transform) */
 s32 fn_800B3FF8(s32 side, s32 arg, s32 mon); /* run the skill's effect module step, then the summon of fn_800B3DB8 once it reports done (1 = finished) */
-void fn_800B40A8(s32 side, s32 mon); /* summon variant of fn_800B3DB8 for the targets in BattleState.unk3F4 */
+void fn_800B40A8(int side, s32 mon); /* summon variant of fn_800B3DB8 for the targets in BattleState.unk3F4 */
 s32 fn_800B99B0(s32 side, s32 mon, s32 skill); /* play the sound cues of the skill card's item slot that match the current animation */
 s32 fn_800B4264(s32 side, s32 arg, s32 mon); /* fn_800B3FF8 for the summon variant fn_800B40A8 */
 void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon); /* debuff: lower the target's attack and energy by the skill's values */
