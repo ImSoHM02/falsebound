@@ -4907,12 +4907,12 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
 void fn_80018F50(void)
 {
     MapUnit* u;
-    MapUnit* bases = &g_map_units[2][0];
     f32 best;
     f32 d;
     int idx;
     int k;
     int i;
+    MapUnit* bases = &g_map_units[2][0];
 
     for (i = 0; i < g_map.enemy_units; i++) {
         u = &g_map_units[1][i];
