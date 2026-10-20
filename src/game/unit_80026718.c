@@ -1927,9 +1927,6 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     f32 right;
     f32 bottom;
     f32 top;
-    int acc_w;
-    int acc_s;
-    int acc_h;
     int i;
     f32 tw;
     f32 th;
@@ -1967,9 +1964,6 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     q.color.g = 0x80;
     q.color.b = 0x80;
     q.color.a = alpha;
-    acc_s = 0;
-    acc_h = 0;
-    acc_w = 0;
     for (i = 0; i < 2; i++) {
         if (mode == 0) {
             if (i == 0) {
@@ -1992,16 +1986,16 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
                 q.v[3].uv.v = va;
             }
             q.v[0].pos.x = left;
-            q.v[0].pos.y = -240.0f + (f32) (y - size + (acc_h + acc_s));
+            q.v[0].pos.y = -240.0f + (f32) (y - size + i * h + i * size);
             q.v[0].pos.z = 633.0f;
             q.v[1].pos.x = right;
-            q.v[1].pos.y = q.v[0].pos.y;
+            q.v[1].pos.y = -240.0f + (f32) (y - size + i * h + i * size);
             q.v[1].pos.z = 633.0f;
             q.v[2].pos.x = right;
-            q.v[2].pos.y = -240.0f + (f32) (y + (acc_h + acc_s));
+            q.v[2].pos.y = -240.0f + (f32) (y + i * h + i * size);
             q.v[2].pos.z = 633.0f;
             q.v[3].pos.x = left;
-            q.v[3].pos.y = q.v[2].pos.y;
+            q.v[3].pos.y = -240.0f + (f32) (y + i * h + i * size);
             q.v[3].pos.z = 633.0f;
         } else if (mode == 1) {
             if (i == 0) {
@@ -2023,23 +2017,20 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
                 q.v[3].uv.u = ua;
                 q.v[3].uv.v = vb;
             }
-            q.v[0].pos.x = -320.0f + (f32) (x - size + (acc_w + acc_s));
+            q.v[0].pos.x = -320.0f + (f32) (x - size + i * w + i * size);
             q.v[0].pos.y = bottom;
             q.v[0].pos.z = 633.0f;
-            q.v[1].pos.x = q.v[0].pos.x;
-            q.v[1].pos.y = top;
+            q.v[1].pos.x = -320.0f + (f32) (x + i * w + i * size);
+            q.v[1].pos.y = bottom;
             q.v[1].pos.z = 633.0f;
-            q.v[2].pos.x = -320.0f + (f32) (x + (acc_w + acc_s));
+            q.v[2].pos.x = -320.0f + (f32) (x + i * w + i * size);
             q.v[2].pos.y = top;
             q.v[2].pos.z = 633.0f;
-            q.v[3].pos.x = q.v[2].pos.x;
-            q.v[3].pos.y = bottom;
+            q.v[3].pos.x = -320.0f + (f32) (x - size + i * w + i * size);
+            q.v[3].pos.y = top;
             q.v[3].pos.z = 633.0f;
         }
         gfx_draw_prim((GfxPrim*) &q);
-        acc_s += size;
-        acc_h += h;
-        acc_w += w;
     }
 }
 
