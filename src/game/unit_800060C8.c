@@ -6251,10 +6251,10 @@ void fn_80015A24(void)
     g_map.clock[0].angle = 0.10471976f * (f32) g_map.minute;
     fn_8002AE84(&g_map.clock[0]);
     frac = (f32) g_map.time_left / (f32) g_map.time_total;
-    len = 162.0f * frac;
-    g_map.clock_bar.v[2].x = g_map.clock_bar.v[1].x = 74.0f + len;
     g_map.clock_bar.c[1][0] = g_map.clock_bar.c[2][0] = 0x80 - (int) (96.0f * frac);
     g_map.clock_bar.c[1][1] = g_map.clock_bar.c[2][1] = (int) (96.0f * ((f32) g_map.time_left / (f32) g_map.time_total)) + 0x20;
+    len = 162.0f * frac;
+    g_map.clock_bar.v[2].x = g_map.clock_bar.v[1].x = 74.0f + len;
     fn_8002B388(&g_map.clock_bar, NULL);
     if (g_map.mode == 3 || g->mode == 9) {
         fn_8002CBC8(&g->clock_alpha, 0, 8);
