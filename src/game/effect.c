@@ -7702,9 +7702,9 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
         h = ey - oy;
     }
     prim.hdr.flags = 0x886;
+    prim.hdr.tag = 0x78;
     prim.hdr.count_m1 = 3;
     prim.hdr.tex_layers = 0;
-    prim.hdr.tag = 0x78;
     prim.hdr.vtx_prog = 0x00009DB9DB9DB9DBULL;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
