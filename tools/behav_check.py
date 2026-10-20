@@ -133,6 +133,10 @@ class Fn:
         self.calls = []                              # [(callee, args tuple, fargs tuple, fresh set)]
         self.nunk = 0                                # accesses with an unknown base
         self.stk = collections.Counter()             # (width, float, value desc) of narrow/float stack stores
+        self.sst = collections.defaultdict(set)      # frame offset -> {(width, const desc / "v" / None)}
+        self.frame = 0                               # stack frame size (stwu r1)
+        self.slay = set()                            # (frame offset, width) of every stack store
+        self.vals = set()                            # every constant the function materialises (int and pool float)
 
 
 class Analyzer:
@@ -390,17 +394,22 @@ class Analyzer:
         return ch
 
     def run(self, F, a, b, st):
+        self._F = F
         for pc in range(a, b, 4):
             self.step(F, st, pc)
 
     # ---------------------------------------------------------------- one instruction
     def setg(self, st, r, v):
         st["g"][r] = v
+        if v is not None and v[0][0] == "C" and self._F is not None:
+            self._F.vals.add(v[0])
         if 3 <= r <= 10:
             st["fresh"] = st["fresh"] | {r}
 
     def setf(self, st, r, v):
         st["f"][r] = v
+        if v is not None and v[0][0] == "F" and self._F is not None:
+            self._F.vals.add(v[0])
         if 1 <= r <= 8:
             st["fresh"] = st["fresh"] | {32 + r}
 
@@ -501,6 +510,13 @@ class Analyzer:
                 if d is not None and d[0] == "C" and width < 4:
                     d = ("C", d[1] & ((1 << (8 * width)) - 1))
                 F.stk[(width, bool(flt), d)] += 1
+            if store and F is not None and off is not None and not is_x(off):
+                F.slay.add((off + disp, width))
+                d = self.desc(v)
+                if d is not None and d[0] == "C" and width < 4:
+                    d = ("C", d[1] & ((1 << (8 * width)) - 1))
+                if flt or width < 4 or (d is not None and d[0] in ("C", "F")):
+                    F.sst[off + disp].add((width, d if d is None or d[0] in ("C", "F") else "v"))
             if off is not None and not is_x(off):
                 slot = off + disp
                 if store:
@@ -611,6 +627,9 @@ class Analyzer:
                 self.setg(st, rd, self.addv(x, (("C", imm), 0)) if x is None or x[0][0] in ("C", "I") else (("I",), None))
         elif op in D_LOAD or op in D_STORE:
             store = op in D_STORE
+            if op == 37 and rd == 1 and ra == 1 and F is not None:
+                F.frame = -s16(w & 0xFFFF)
+                return
             width, upd, flt = (D_STORE if store else D_LOAD)[op]
             disp = s16(w & 0xFFFF)
             if r and rt in (R_PPC_ADDR16_LO, R_PPC_ADDR16, R_PPC_EMB_SDA21):
@@ -940,8 +959,8 @@ def callee_of(e, rel, pc, w, fs, fe):
 
 
 def param_reads(e, f, amap):
-    """Parameter registers f reads before writing them, by a straight scan in address order (a call reads the
-    callee's own parameters, by amap)."""
+    """Parameter registers (3..10 GPRs, 33..40 FPRs) f reads before writing them, by a straight scan in address
+    order (a call reads the callee's own parameters, by amap). An unused parameter is not read."""
     data = e.sec_bytes(e.text)
     rel = e.relocs.get(e.text, {})
     written, reads = set(), set()
@@ -952,10 +971,10 @@ def param_reads(e, f, amap):
             nm = callee_of(e, rel, pc, w, fs, fe)
             if nm is None or nm.startswith(("_savegpr", "_restgpr", "_savefpr", "_restfpr")):
                 continue
-            ng, nf = amap.get(nm, (0, 0))
-            if (ng, nf) == (8, 8):
-                ng = nf = 0  # a varargs callee (va_start saves every register): it reads what its call sites set
-            for r in list(range(3, 3 + ng)) + list(range(33, 33 + nf)):
+            regs = amap.get(nm, ())
+            if is_varargs(regs):
+                regs = ()  # a varargs callee (va_start saves every register): it reads what its call sites set
+            for r in regs:
                 if r not in written:
                     reads.add(r)
             if w & 1:
@@ -967,22 +986,25 @@ def param_reads(e, f, amap):
             if r in PARAM_REGS and r not in written:
                 reads.add(r)
         written |= D
-    ng = max([r - 2 for r in reads if r < 32] or [0])
-    nf = max([r - 32 for r in reads if r >= 32] or [0])
-    return ng, nf
+    return tuple(sorted(reads))
+
+
+def is_varargs(regs):
+    return len(regs) == 16
 
 
 def arity_map(objs, base=None):
-    """Callee name -> (GPR args, FPR args) over the functions of the given (original) objects, to a fixpoint."""
+    """Callee name -> parameter registers it reads, over the functions of the given (original) objects, to a
+    fixpoint."""
     funcs = [(e, f) for e in objs for f in e.funcs]
     amap = dict(base or {})
-    for _ in range(6):
+    for _ in range(8):
         changed = False
         for e, f in funcs:
-            a = param_reads(e, f, amap)
-            old = amap.get(f.name, (0, 0))
-            if f.name not in amap or a[0] > old[0] or a[1] > old[1]:
-                amap[f.name] = (max(a[0], old[0]), max(a[1], old[1]))
+            a = set(param_reads(e, f, amap))
+            old = set(amap.get(f.name, ()))
+            if f.name not in amap or not a <= old:
+                amap[f.name] = tuple(sorted(a | old))
                 changed = True
         if not changed:
             break
@@ -990,10 +1012,11 @@ def arity_map(objs, base=None):
 
 
 _GLOBAL_AMAP = {}
+ARITY_VERSION = 6
 
 
 def global_arity(build):
-    """Arity of every function of the original main.dol objects (cached in the build dir)."""
+    """Parameter registers of every function of the original main.dol objects (cached in the build dir)."""
     if build in _GLOBAL_AMAP:
         return _GLOBAL_AMAP[build]
     paths = []
@@ -1006,17 +1029,15 @@ def global_arity(build):
     if os.path.exists(cache):
         try:
             j = json.load(open(cache))
-            if j.get("stamp") == stamp and j.get("n") == len(paths) and j.get("v") == 5:
+            if j.get("stamp") == stamp and j.get("n") == len(paths) and j.get("v") == ARITY_VERSION:
                 _GLOBAL_AMAP[build] = {k: tuple(v) for k, v in j["map"].items()}
                 return _GLOBAL_AMAP[build]
         except (ValueError, KeyError):
             pass
     amap = arity_map([Elf(p) for p in paths])
-    json.dump({"stamp": stamp, "n": len(paths), "v": 5, "map": amap}, open(cache, "w"))
+    json.dump({"stamp": stamp, "n": len(paths), "v": ARITY_VERSION, "map": amap}, open(cache, "w"))
     _GLOBAL_AMAP[build] = amap
     return amap
-
-
 # ----------------------------------------------------------------------------- comparison
 
 def x_relaxed(key):
@@ -1051,6 +1072,16 @@ def compare(T, C, amap=None):
     xmoved = collections.defaultdict(set)
     xcommon = collections.Counter(k[0] for k in tk & ck if is_x(k[1]) and k[1][1] is not None)
 
+    def covered(F, b, off, kind):
+        """An exact offset that the other side reaches with a wider load/store (bytes copied as one word)."""
+        for k2, acc in F.acc.items():
+            if k2[0] != b or k2[1] is None or is_x(k2[1]):
+                continue
+            for knd, wd in acc:
+                if knd == kind and wd != "q" and k2[1] <= off < k2[1] + wd and k2[1] != off:
+                    return True
+        return False
+
     def xpair(b, kind):
         """Indexed fields that moved pair up one to one at a small distance (the same fields read elsewhere in the
         element); a big or uneven difference is the walk's start split differently between pointer and index."""
@@ -1082,6 +1113,8 @@ def compare(T, C, amap=None):
                 out.append((sev, "ACC", what + ("; the other side never %s that base" % (
                     "loads from" if kind == "L" else "stores to") if not seen else
                     "; an indexed field moved (other indexed fields of the base agree)" if anchored else "")))
+            elif covered(other, b, off, kind):
+                out.append(("s", "ACC", what + "; inside a wider access of the other side (a struct copy)"))
             elif any(is_x(o) or o is None for o in other_bases.get(b, ())):
                 out.append(("s", "ACC", what + "; the other side indexes that base"))
             elif k in other.acc and len(moved[(b, kind)]) < 2:
@@ -1144,6 +1177,21 @@ def compare(T, C, amap=None):
         out.append((sev, "STK", "stack stores (%s%d): orig has more {%s}, ours has more {%s}" % (
             "f" if fl else "", wd, ", ".join("%s x%d" % (fmt_desc(d), n) for d, n in sorted(up_t.items(), key=str)),
             ", ".join("%s x%d" % (fmt_desc(d), n) for d, n in sorted(up_c.items(), key=str)))))
+    # ---- stack locals at the same frame offset (only when both frames have one size: the layouts then agree)
+    lay = len(T.slay & C.slay) / max(1, len(T.slay | C.slay))
+    if T.frame and T.frame == C.frame and lay >= 0.85:
+        for off in sorted(set(T.sst) & set(C.sst)):
+            tc = {x for x in T.sst[off] if x[1] is not None and x[1] != "v"}
+            cc = {x for x in C.sst[off] if x[1] is not None and x[1] != "v"}
+            if not tc or not cc or tc == cc or {w for w, _ in T.sst[off]} != {w for w, _ in C.sst[off]}:
+                continue
+            clean = len(tc) == len(T.sst[off]) and len(cc) == len(C.sst[off])
+            # a constant the other function never materialises at all (a register-held or permuted local is noise)
+            foreign = any(d not in C.vals for _, d in tc) or any(d not in T.vals for _, d in cc)
+            sev = "H" if clean and foreign and not ({d for _, d in tc} & {d for _, d in cc}) else "s"
+            out.append((sev, "STK", "constant stores at sp+%#x (same frame layout): orig {%s} ours {%s}" % (
+                off, ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in tc)),
+                ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in cc)))))
     # ---- call arguments
     tcalls = collections.defaultdict(list)
     ccalls = collections.defaultdict(list)
@@ -1156,27 +1204,24 @@ def compare(T, C, amap=None):
         if callee.startswith("<indirect"):
             continue
         ar = amap.get(callee) if amap is not None else None
-        if ar is not None and ar != (8, 8):
-            ng, nf = ar
+        if ar is not None and not is_varargs(ar):
+            regs = list(ar)
             known = True
         else:
             # varargs callee: the registers the call sites set; unknown callee: the same, soft only
             known = ar is not None
-            ng = nf = 0
-            for c in a + b:
-                for r in c[3]:
-                    if r < 32:
-                        ng = max(ng, r - 2)
-                    else:
-                        nf = max(nf, r - 32)
-        if not ng and not nf:
+            regs = sorted({r for c in a + b for r in c[3]})
+        if not regs:
             continue
 
+        def val(c, r):
+            return c[1][r - 3] if r < 32 else c[2][r - 33]
+
         def agree(x, y):
-            return sum(1 for i in range(ng) if x[1][i] == y[1][i]) + sum(1 for i in range(nf) if x[2][i] == y[2][i])
+            return sum(1 for r in regs if val(x, r) == val(y, r))
 
         pairs = list(zip(a, b)) if len(a) == len(b) else []
-        if len(a) != len(b) or any(agree(x, y) < ng + nf for x, y in pairs):
+        if len(a) != len(b) or any(agree(x, y) < len(regs) for x, y in pairs):
             # calls of one callee may be reordered, inlined or duplicated: pair greedily by agreement
             rest = list(b)
             pairs = []
@@ -1188,11 +1233,9 @@ def compare(T, C, amap=None):
         sev_base = "H" if known and len(a) == len(b) else "s"
         for n, (x, y) in enumerate(pairs):
             diffs = []
-            for i in range(ng + nf):
-                isf = i >= ng
-                k = i - ng if isf else i
-                dx, dy = (x[2][k], y[2][k]) if isf else (x[1][k], y[1][k])
-                reg = 33 + k if isf else 3 + k
+            for reg in regs:
+                isf = reg >= 32
+                dx, dy = val(x, reg), val(y, reg)
                 if dx is None or dy is None or dx == dy or fresh_only(x, y, reg):
                     continue
                 if isf and dx[0] == "F" and dy[0] == "F" and abs(dx[1] - dy[1]) <= 1e-6 * max(1.0, abs(dx[1])):
@@ -1200,7 +1243,7 @@ def compare(T, C, amap=None):
                 sev = sev_base
                 if has_x(dx) or has_x(dy) or "S" in (dx[0], dy[0]):
                     sev = "s"
-                diffs.append((sev, "%s%d: orig %s, ours %s" % ("f" if isf else "r", k + (1 if isf else 3),
+                diffs.append((sev, "%s%d: orig %s, ours %s" % ("f" if isf else "r", reg - 32 if isf else reg,
                                                                 fmt_desc(dx), fmt_desc(dy))))
             if diffs:
                 sev = "H" if any(d[0] == "H" for d in diffs) else "s"
