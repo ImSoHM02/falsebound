@@ -16,6 +16,8 @@ offsets masked:
        Catches a 0 stored where the original stores a colour, a wrong texture id or stage value.
   VAL  stored values: at a field both sides store to, a constant on one side where the other stores a
        known non-constant value (a load, a parameter, a call result).
+  STK  stores into stack locals (a prim's vertex colours): counts per stored value and width, and per frame offset
+       when both functions have the same frame layout.
   ARG  call arguments: for each callee, the provenance of r3..r10 / f1..f8 at each call (in order), for the
        registers the call sites set (arity estimated from both sides). Catches a NULL or a literal passed where
        the original passes the previous call's result left in r3, a swapped argument, a wrong constant argument.
