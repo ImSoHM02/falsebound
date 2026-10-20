@@ -6,6 +6,15 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL /* fx_burst_step's ring colours are writable here too */
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -19,8 +28,18 @@
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x478C */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x4F5C */
 #include "effect/lib/strip/fx_strips_step.inc" /* @text 0x5758 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+#include "effect/lib/common/light_step_c.inc"
+#include "effect/lib/common/shake_step.inc"
 /* @text 0x30 _unresolved (size 0xE7C) */
 
 /*
@@ -52,31 +71,28 @@ typedef struct B148Work {
     /* 0x3A6C */ u8 noise[256];
 } B148Work;
 
-s32 _unresolved(B148Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
-    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_rb_a = { 0x80, 0x80, 0x80, 0x60 };
-    static const GXColor c_rb_b = { 0x10, 0x10, 0xC0, 0x40 };
-    static const GXColor c_beam0 = { 0x20, 0x20, 0xC0, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_mote = { 0xC0, 0x40, 0x20, 0x80 };
-    static const GXColor c_tail_a = { 0x80, 0x40, 0x30, 0x80 };
-    static const GXColor c_tail_b = { 0xA0, 0x60, 0x30, 0x60 };
-    static const GXColor c_strip = { 0x60, 0x60, 0xC0, 0x70 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    static GXColor c_rb_a = { 0x80, 0x80, 0x80, 0x60 };
+    static GXColor c_rb_b = { 0x10, 0x10, 0xC0, 0x40 };
+    static GXColor c_beam0 = { 0x20, 0x20, 0xC0, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_mote = { 0xC0, 0x40, 0x20, 0x80 };
+    static GXColor c_tail_a = { 0x80, 0x40, 0x30, 0x80 };
+    static GXColor c_tail_b = { 0xA0, 0x60, 0x30, 0x60 };
+    static GXColor c_strip = { 0x60, 0x60, 0xC0, 0x70 };
+    static GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    B148Work* w;
     GfxOT* ot;
-    Vec tv;
-    Vec v;
     Vec va;
+    Vec v;
     Vec pts[2];
-    Vec rv;
     Vec rv2;
-    Vec sv;
-    f32 d;
+    Vec rv;
     Vec* p;
     Mtx m;
     GXColor col;
@@ -90,16 +106,17 @@ s32 _unresolved(B148Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B148Work));
+        memset(arg, 0, sizeof(B148Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        fn_800AD120(w->target, &rv2);
+        if (rv2.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -132,24 +149,24 @@ s32 _unresolved(B148Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x20:
-        for (j = 0; j < 2; j++) {
-            w->ribbon[j].life_max = 0x12;
-            w->ribbon[j].life = 0x12;
-            w->ribbon[j].delay = 0;
-            w->ribbon[j].flags = 1;
-            w->ribbon[j].tex = w->tex0;
-            w->ribbon[j].hist = w->hist;
-            w->ribbon[j].hist_count = 0x28;
-            w->ribbon[j].n = 8;
-            w->ribbon[j].attach[0] = j * 2 + 1;
-            w->ribbon[j].attach[1] = j * 2;
-            w->ribbon[j].handle = w->target;
-            w->ribbon[j].width = 1.0f;
-            w->ribbon[j].color_a = c_rb_a;
-            w->ribbon[j].color_b = c_rb_b;
-            for (i = 0; i < w->ribbon[j].n + 1; i++) {
-                w->ribbon[j].ring[1][i] = -1;
-                w->ribbon[j].ring[0][i] = -1;
+        for (i = 0; i < 2; i++) {
+            w->ribbon[i].life_max = 0x12;
+            w->ribbon[i].life = 0x12;
+            w->ribbon[i].delay = 0;
+            w->ribbon[i].flags = 1;
+            w->ribbon[i].tex = w->tex0;
+            w->ribbon[i].hist = w->hist;
+            w->ribbon[i].hist_count = 0x28;
+            w->ribbon[i].n = 8;
+            w->ribbon[i].attach[0] = i * 2 + 1;
+            w->ribbon[i].attach[1] = i * 2;
+            w->ribbon[i].handle = w->target;
+            w->ribbon[i].width = 1.0f;
+            w->ribbon[i].color_a = c_rb_a;
+            w->ribbon[i].color_b = c_rb_b;
+            for (j = 0; j < w->ribbon[i].n + 1; j++) {
+                w->ribbon[i].ring[1][j] = -1;
+                w->ribbon[i].ring[0][j] = -1;
             }
         }
         break;
@@ -164,31 +181,30 @@ s32 _unresolved(B148Work* w, s32 cmd)
         rv.z = 0.0f;
         math_mtx_euler(m, &rv);
         pts[1].z = 0.0f;
-        pts[1].y = 0.0f;
         pts[0].z = 0.0f;
+        pts[1].y = 0.0f;
         pts[0].y = 0.0f;
         pts[0].x = -8.0f;
         pts[1].x = 8.0f;
         PSMTXMultVec(m, &pts[0], &pts[0]);
         PSMTXMultVec(m, &pts[1], &pts[1]);
-        p = pts;
         pts[0].x += v.x;
         pts[0].y += 15.0f;
         pts[0].z += v.z;
         pts[1].x += v.x;
         pts[1].y += 15.0f;
         pts[1].z += v.z;
-        for (j = 0; j < 2; j++) {
+        for (k = 0; k < 2; k++) {
+            p = &pts[k];
             slot = fx_find_free_beam(w->beams, 2);
             if (slot >= 0) {
-                w->beams[slot].life_max = 0x18;
-                w->beams[slot].life = 0x18;
+                w->beams[slot].life = w->beams[slot].life_max = 0x18;
                 w->beams[slot].delay = 0;
                 w->beams[slot].flags = 0;
                 w->beams[slot].c0 = c_beam0;
                 w->beams[slot].c1 = c_beam1;
                 w->beams[slot].nseg = 0x37;
-                w->beams[slot].seed = (u8)(rand() >> 4);
+                w->beams[slot].seed = (rand() >> 4) & 0xFF;
                 w->beams[slot].table = w->noise;
                 w->beams[slot].scale = 1.79999995f;
                 w->beams[slot].half = 0.800000012f;
@@ -212,20 +228,19 @@ s32 _unresolved(B148Work* w, s32 cmd)
             }
             rv2.y = 0.0f;
             rv2.x = 0.0f;
-            if (j != 0) {
+            if (k != 0) {
                 rv2.z = -0.523598790f * w->scale;
             } else {
                 rv2.z = 0.523598790f * w->scale;
             }
             math_mtx_euler(m, &rv2);
-            for (k = 0; k < 80; k++) {
+            for (i = 0; i < 80; i++) {
                 slot = fx_find_free_mote(w->motes, 160);
                 if (slot >= 0) {
                     s8 dly;
 
                     dly = ((rand() >> 4) & 0xF) + 8;
-                    w->motes[slot].life_max = 0x18;
-                    w->motes[slot].life = 0x18;
+                    w->motes[slot].life = w->motes[slot].life_max = 0x18;
                     w->motes[slot].delay = dly;
                     w->motes[slot].flags = rand() & 0x30;
                     w->motes[slot].tex = w->tex4;
@@ -239,7 +254,7 @@ s32 _unresolved(B148Work* w, s32 cmd)
                     w->motes[slot].pos.z = w->motes[slot].pos.z + (f32)((rand() >> 4) % 400 - 0xC8) / 100.0f;
                     w->motes[slot].vel.z = 0.0f;
                     w->motes[slot].vel.x = 0.0f;
-                    if (k < 70) {
+                    if (i < 70) {
                         w->motes[slot].vel.y = 1.5f + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
                     } else {
                         w->motes[slot].vel.y = -1.5f + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
@@ -247,7 +262,7 @@ s32 _unresolved(B148Work* w, s32 cmd)
                     PSMTXMultVec(m, &w->motes[slot].vel, &w->motes[slot].vel);
                 }
             }
-            for (k = 0; k < 4; k++) {
+            for (i = 0; i < 4; i++) {
                 slot = fx_find_free_tail(w->tails, 8);
                 if (slot >= 0) {
                     s8 lf;
@@ -258,13 +273,13 @@ s32 _unresolved(B148Work* w, s32 cmd)
                     w->tails[slot].delay = 0;
                     w->tails[slot].flags = 2;
                     w->tails[slot].tex = w->tex1;
+                    w->tails[slot].variant = 0;
                     w->tails[slot].nseg = 0x19;
                     w->tails[slot].seed = (rand() >> 4) & 0xFF;
                     w->tails[slot].table = w->noise;
                     w->tails[slot].scale = 2.0f;
                     w->tails[slot].length = 0.800000012f;
                     w->tails[slot].dlength = 0.0f;
-                    w->tails[slot].variant = 0;
                     w->tails[slot].fade = 9;
                     w->tails[slot].color_a = c_tail_a;
                     w->tails[slot].color_a.r += (rand() >> 4) & 0x3F;
@@ -289,13 +304,12 @@ s32 _unresolved(B148Work* w, s32 cmd)
                 w->strips[slot].half = 0.400000006f;
                 w->strips[slot].scale_a = 3.0f;
                 w->strips[slot].pos = *p;
-                if (j != 0) {
+                if (k != 0) {
                     w->strips[slot].rot.z = -0.523598790f * w->scale;
                 } else {
                     w->strips[slot].rot.z = 0.523598790f * w->scale;
                 }
             }
-            p++;
         }
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
@@ -329,73 +343,9 @@ s32 _unresolved(B148Work* w, s32 cmd)
     case 0x58:
         return 5;
     }
-    if (w->light.life == 0) {
-        tick = 0;
-    } else if (w->light.delay != 0) {
-        w->light.delay--;
-        tick = 0;
-    } else {
-        w->light.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
-            fn_800A4B94(3);
-            light_end(3);
-        } else {
-            if (w->light.flags & 2) {
-                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
-            }
-            if (w->light.life < 8) {
-                col.r = (w->light.color.r >> 3) * w->light.life;
-                col.g = (w->light.color.g >> 3) * w->light.life;
-                col.b = (w->light.color.b >> 3) * w->light.life;
-            } else {
-                col = w->light.color;
-            }
-            {
-                HSD_LightPointDesc desc = desc_tpl;
-                HSD_LightPointDesc desc2;
-
-                desc.ref_br = w->light.ref_br;
-                desc.ref_dist = w->light.ref_dist;
-                desc2 = desc;
-                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
-            }
-            light_begin(3);
-        }
-    }
+    fx_light_step_c(&w->light, &col);
     fx_burst_step(&w->burst, ot, w->frame);
-    if (w->shake.life == 0) {
-        tick = 0;
-    } else if (w->shake.delay != 0) {
-        w->shake.delay--;
-        tick = 0;
-    } else {
-        w->shake.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (w->shake.life == 0) {
-            cam_set_eye(-1, &w->shake.eye);
-            cam_set_interest(-1, &w->shake.interest);
-        } else {
-            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
-                if (w->shake.factor != 0.0f) {
-                    w->shake.amp = w->shake.amp * w->shake.factor;
-                }
-                d = -w->shake.amp;
-            } else {
-                d = w->shake.amp;
-            }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
-        }
-    }
+    fx_cam_shake_step(&w->shake);
     fx_motes_step(w->motes, ot, 160);
     fx_splines_step(w->ribbon, ot, 2);
     fx_tails_step(w->tails, ot, 8);
