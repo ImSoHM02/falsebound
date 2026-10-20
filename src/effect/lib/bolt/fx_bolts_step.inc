@@ -1,4 +1,42 @@
 /*
+ * The jagged path of a bolt: n points from a to b, the inner ones offset at random by up to amp times the segment
+ * length (in hundredths), written to pp. An inline helper on a block passed by pointer in the original: n, amp and
+ * pp are read back from the block (the stores through pp may alias it).
+ */
+typedef struct FxBoltPath {
+    s32 n;
+    f32 amp;
+    Vec a;
+    Vec b;
+    Vec* pp;
+} FxBoltPath;
+
+static inline void fx_bolt_path(FxBoltPath* hx)
+{
+    Vec step;
+    Vec* pp;
+    s32 n;
+    s32 half;
+    s32 k;
+
+    step.x = (hx->b.x - hx->a.x) / (f32)(hx->n - 1);
+    step.y = (hx->b.y - hx->a.y) / (f32)(hx->n - 1);
+    step.z = (hx->b.z - hx->a.z) / (f32)(hx->n - 1);
+    n = (s32)(200.0f * (hx->amp * PSVECMag(&step)));
+    half = n >> 1;
+    pp = hx->pp;
+    *pp = hx->a;
+    pp++;
+    for (k = 1; k < hx->n - 1; k++) {
+        pp->x = hx->a.x + step.x * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        pp->y = hx->a.y + step.y * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        pp->z = hx->a.z + step.z * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        pp++;
+    }
+    *pp = hx->b;
+}
+
+/*
  * Moves and draws a pool of lightning bolts (FxBolt, 0x34 bytes): a jagged line from `start` to a point
  * between `start` and `end` (flag 0x02: by the age, else the fixed fraction `t`), `npts` points with a random
  * offset each (amplitude `amp` times the segment length, 0 = random), optionally smoothed by a spline. It is
@@ -16,22 +54,15 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
     Mtx mm;
     Mtx view;
     Mtx m;
+    FxBoltPath hx;
     Vec c[4];
-    Vec* pp;
-    Vec p1;
-    Vec p0;
-    f32 amp;
-    s32 npts;
     Vec mid;
     Vec prev;
     Vec dead;
     f32 depth;
-    Vec step;
     s32 i;
     s32 j;
     s32 k;
-    s32 n;
-    s32 half;
     s32 nout;
     s32 tick;
     f32 t;
@@ -61,32 +92,19 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
             }
             t = b->t;
         }
-        p0 = b->start;
-        p1 = b->end;
-        npts = b->npts;
-        p1.x = p0.x + t * (p1.x - p0.x);
-        p1.y = p0.y + t * (p1.y - p0.y);
-        p1.z = p0.z + t * (p1.z - p0.z);
+        hx.a = b->start;
+        hx.b = b->end;
+        hx.n = b->npts;
+        hx.b.x = hx.a.x + t * (hx.b.x - hx.a.x);
+        hx.b.y = hx.a.y + t * (hx.b.y - hx.a.y);
+        hx.b.z = hx.a.z + t * (hx.b.z - hx.a.z);
         if (b->amp != 0.0f) {
-            amp = b->amp;
+            hx.amp = b->amp;
         } else {
-            amp = 0.9f + (f32)((((rand() >> 4)) % 100) - 50) / 100.0f;
+            hx.amp = 0.9f + (f32)((((rand() >> 4)) % 100) - 50) / 100.0f;
         }
-        pp = pts;
-        step.x = (p1.x - p0.x) / (f32)(npts - 1);
-        step.y = (p1.y - p0.y) / (f32)(npts - 1);
-        step.z = (p1.z - p0.z) / (f32)(npts - 1);
-        n = (s32)(200.0f * (amp * PSVECMag(&step)));
-        half = n >> 1;
-        pp[0] = p0;
-        pp++;
-        for (k = 1; k < npts - 1; k++) {
-            pp->x = p0.x + step.x * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-            pp->y = p0.y + step.y * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-            pp->z = p0.z + step.z * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-            pp++;
-        }
-        *pp = p1;
+        hx.pp = pts;
+        fx_bolt_path(&hx);
         nout = 0;
         if (b->mode == 0) {
             for (k = 0; k < b->npts; k++) {

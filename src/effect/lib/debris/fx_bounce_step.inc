@@ -17,8 +17,10 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count)
     Mtx mv;
     Mtx view;
     Mtx cam;
+    Vec tv;
     Vec c[4];
-    f32 depth;
+    f32 depth[4];
+    Vec t3;
     s32 i;
     s32 tick;
     f32 sz;
@@ -45,7 +47,8 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count)
         d->vel.y = d->vel.y + d->accel;
         if (d->flags & 2) {
             k = 180.0f / (f32)d->life_max;
-            f = 0.5f * (d->wave + (f32)cos(3.14159274f * (k * (f32)(d->life_max - d->life)) / 180.0f));
+            f = (f32)cos(3.14159274f * (k * (f32)(d->life_max - d->life)) / 180.0f);
+            f = 0.5f * (d->wave + f);
             d->pos.x = d->pos.x + d->vel.x * f;
             d->pos.y = d->pos.y + d->vel.y * f;
             d->pos.z = d->pos.z + d->vel.z * f;
@@ -96,49 +99,45 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count)
             }
         }
         sz = d->size;
-        c[0].x = -sz;
-        c[0].y = sz;
-        c[0].z = 0.0f;
-        c[1].x = sz;
-        c[1].y = sz;
-        c[1].z = 0.0f;
-        c[2].x = sz;
-        c[2].y = -sz;
-        c[2].z = 0.0f;
-        c[3].x = -sz;
-        c[3].y = -sz;
-        c[3].z = 0.0f;
-        if (math_prim_to_view(c, mv, &q.hdr, &depth) == 0) {
+        c[1].x = c[2].x = sz;
+        c[0].x = c[3].x = -sz;
+        c[0].y = c[1].y = sz;
+        c[2].y = c[3].y = -sz;
+        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+        if (math_prim_to_view(c, mv, &q.hdr, depth) == 0) {
             continue;
         }
         switch ((d->flags >> 4) & 3) {
         case 1: {
-            Vec t = q.v[3].pos;
+            tv = q.v[3].pos;
             q.v[3].pos = q.v[2].pos;
             q.v[2].pos = q.v[1].pos;
             q.v[1].pos = q.v[0].pos;
-            q.v[0].pos = t;
+            q.v[0].pos = tv;
             break;
         }
         case 2: {
-            Vec t0 = q.v[0].pos;
-            Vec t1 = q.v[1].pos;
+            Vec t1;
+            Vec t0;
+
+            t0 = q.v[0].pos;
             q.v[0].pos = q.v[2].pos;
             q.v[2].pos = t0;
+            t1 = q.v[1].pos;
             q.v[1].pos = q.v[3].pos;
             q.v[3].pos = t1;
             break;
         }
         case 3: {
-            Vec t = q.v[0].pos;
+            t3 = q.v[0].pos;
             q.v[0].pos = q.v[1].pos;
             q.v[1].pos = q.v[2].pos;
             q.v[2].pos = q.v[3].pos;
-            q.v[3].pos = t;
+            q.v[3].pos = t3;
             break;
         }
         }
-        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
     }
     return 1;
 }

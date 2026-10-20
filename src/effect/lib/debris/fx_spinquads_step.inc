@@ -19,12 +19,10 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count)
     Mtx mm;
     Mtx view;
     Mtx cam;
-    Vec c[4];
     Vec ta;
-    f32 depth;
+    Vec c[4];
+    f32 depth[4];
     Vec tc;
-    Vec t1;
-    Vec t0;
     f32 a;
     s32 i;
     s32 tick;
@@ -96,7 +94,7 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count)
         c[2].z = 0.0f;
         c[1].z = 0.0f;
         c[0].z = 0.0f;
-        if (math_prim_to_view(c, mm, &q.hdr, &depth) != 0) {
+        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
             switch ((s->flags >> 4) & 3) {
             case 1: {
                 ta = q.v[3].pos;
@@ -107,10 +105,13 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count)
                 break;
             }
             case 2: {
+                Vec t1;
+                Vec t0;
+
                 t0 = q.v[0].pos;
-                t1 = q.v[1].pos;
                 q.v[0].pos = q.v[2].pos;
                 q.v[2].pos = t0;
+                t1 = q.v[1].pos;
                 q.v[1].pos = q.v[3].pos;
                 q.v[3].pos = t1;
                 break;
@@ -124,7 +125,7 @@ static s32 fx_spinquads_step(FxSpinQuad* s, GfxOT* ot, s32 count)
                 break;
             }
             }
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;

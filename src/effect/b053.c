@@ -12,7 +12,8 @@
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0x109C */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x1704 */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x1C78 */
-#include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/light_step_c.inc"
+#include "effect/lib/common/shake_step.inc"
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x22DC */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2B08 */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x3080 */
@@ -64,12 +65,11 @@ s32 _unresolved(B053Work* w, s32 cmd)
     static const GXColor c_debris = { 0xC0, 0x30, 0x50, 0x80 };
     static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
     GfxOT* ot;
+    GXColor col;
     Vec b;
     Vec a;
     Vec tv;
     Vec v;
-    Vec sv;
-    f32 d;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -158,8 +158,8 @@ s32 _unresolved(B053Work* w, s32 cmd)
             fn_800ACE40(w->target, 1, &b);
         }
         dx = 0.5f * (b.x - a.x);
-        dz = 0.5f * (b.z - a.z);
         dy = 0.5f * (b.y - a.y);
+        dz = 0.5f * (b.z - a.z);
         dly = 0;
         for (i = 0; i < 5; i++) {
             slot = fx_find_free_tube(w->tubes, 10);
@@ -297,38 +297,9 @@ s32 _unresolved(B053Work* w, s32 cmd)
     case 0x75:
         return 5;
     }
-    fx_light_step(&w->light);
+    fx_light_step_c(&w->light, &col);
     fx_burst_step(&w->burst, ot, w->frame);
-    if (w->shake.life == 0) {
-        tick = 0;
-    } else if (w->shake.delay != 0) {
-        w->shake.delay--;
-        tick = 0;
-    } else {
-        w->shake.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (w->shake.life == 0) {
-            cam_set_eye(-1, &w->shake.eye);
-            cam_set_interest(-1, &w->shake.interest);
-        } else {
-            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
-                if (w->shake.factor != 0.0f) {
-                    w->shake.amp = w->shake.amp * w->shake.factor;
-                }
-                d = -w->shake.amp;
-            } else {
-                d = w->shake.amp;
-            }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
-        }
-    }
+    fx_cam_shake_step(&w->shake);
     fx_debris_step(w->debris, ot, 100);
     fx_discs_step(w->discs, ot, 3);
     fx_beams_step(w->beams, ot, 2);

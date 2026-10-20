@@ -45,10 +45,11 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
 
-60 of 233 modules are linked (2026-10-20; lanes R and L of 2026-10-19 and link lane 6, which linked fifteen burst/ribbon modules):
-z310, b000, b002, b009, b037, b039, b041, b043, b047, b052, b055, b056, b058, b059, b060, b063, b064, b065, b066, b068, b071,
-b072, b075, b076, b079, b080, b081, b083, b111, b113, b114, b116, b117, b118, b129, b131, b132, b136, b138, b140, b141, b142,
-b145, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180, b181, b182, z267, z276, z278.
+68 of 233 modules are linked (2026-10-21; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules) and link lane 7 (eight more)):
+z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
+b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b111, b113, b114, b116, b117, b118, b129,
+b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
+b181, b182, z267, z276, z278.
 
 ## 2. Workflow and gates
 
@@ -309,3 +310,7 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
 - **Family `_unresolved` bodies** (link lane 6): the burst/ribbon family takes the same dozen choices in every module (arg copy position, ribbon by index, ring-clear and noise counters, spawn blocks by index with the rand() delay drawn first, chained lives, small store orders, `rv` probe without `tv`); search them as a product (`build/link6/famrun.py`) instead of by hand: 15 modules linked in one lane.
 - **Camera shake and light are inline helpers** (`fx_cam_shake_step`, `common/shake_step.inc`; `fx_light_step`/`_c`) where their temporaries (`sv`, `col`, the light descriptors) sit lowest in the frame, in inlining order (b047, b145, b165).
 - **A counter that is `i * 3 + j`** (b154's strip parity): the target's extra register stepped by 3 in the outer loop and copied into the inner is a compiler induction variable from `(i * 3 + j) & 1`, not a user `k++`.
+- **Two-point loops: `p = &pts[j];` at the top of the body** (link lane 7: b148, b090, b120), not `p = pts; ... p++`: fixes the p/slot/j rotation together with a counter-role search over all loops (`build/e7/roles.py`).
+- **Swap temps of the corner-rotation switch** (`fx_bounce_step`, `fx_spinquads_step`; lane 7): `f32 depth[4]`, cases 1 and 3 at function scope, case 2 block-scope `Vec t1; Vec t0;` as two separate swaps, the corners as chained stores (`c[1].x = c[2].x = sz;` ...).
+- **A stack block re-read every iteration is an inline helper's parameter block** again in `fx_bolts_step` (`FxBoltPath`, `fx_bolt_path(&hx)`; 86.6 -> 96.6%).
+- **A table template before the colour statics** is a `static const` struct copied into a local after the first call (b104's `B104Counts`).

@@ -1797,6 +1797,10 @@ but the pool holds 20 (the camera shake and the burst follow it in the work area
 loops, once. b159's result is 1 only on frame 0x26 (the hit), 5 from frame 0x5F; z267 searches all six target slots but lays its line to
 their mean point and draws one copy of the spark swarm at each target through the controller matrix placed there.
 
+Effect quirks found by link lane 7 (2026-10-21, reproduced in C): b090 clears each new ribbon's ring table up to `ribbon[0].n + 1`
+whatever slot the ribbon took (harmless: every ribbon of the module gets n = 8). b104's arch counts are a seven-entry byte table
+(26, 22, 20, 31, 16, 28, 18) with an unused eighth byte, copied to the stack every frame.
+
 ### 7.2 Odd but by design
 
 Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6). A battle can end
