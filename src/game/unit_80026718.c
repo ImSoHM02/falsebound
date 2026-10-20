@@ -1488,9 +1488,6 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     tr.sub = 5;
     tr.tex = (GameTexBuf*) asset_get_image(tr.group, tr.index, tr.sub);
     tr.length = 8.0f;
-    fx0 = 10.0f + (-320.0f + (f32) x);
-    fx1 = 260.0f + fx0;
-    fy0 = 36.0f + (8.0f + (-240.0f + (f32) y));
     tr.phase = 0.0f;
     tr.u0 = 0.0f;
     tr.v0 = 0.0f;
@@ -1501,6 +1498,9 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     tr.color.b = 0x80;
     tr.color.a = alpha;
     tr.pts = pts;
+    fx0 = 10.0f + (-320.0f + (f32) x);
+    fx1 = 260.0f + fx0;
+    fy0 = 36.0f + (8.0f + (-240.0f + (f32) y));
     pts[0].x = fx0;
     pts[0].y = fy0;
     pts[0].z = 0.0f;
@@ -1639,8 +1639,8 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
             ratio = 72.0f * ((f32) slot->m.stats.hp / (f32) slot->m.stats.hp_max);
             fx0 = 4.0f + (-320.0f + (f32) cx0);
             end = fx0 + ratio;
-            bar.v[3].x = bar.v[0].x = fx0;
-            bar.v[2].x = bar.v[1].x = end;
+            bar.v[0].x = bar.v[3].x = fx0;
+            bar.v[1].x = bar.v[2].x = end;
             if (ratio > 0.0) {
                 fn_8002B388(&bar, NULL);
             }
