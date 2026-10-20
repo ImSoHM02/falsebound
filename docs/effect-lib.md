@@ -4057,3 +4057,49 @@ position, module / `.inc`), `ctx.py`, `ctx2.py`, `ctx3.py` (compile a body in ot
 `ctx4.py` + `ctx4show.py` (int/long search over a body's counters in a stand-alone file, scored against the original), `toy3.py`,
 `toyperm.py`, `toy5v.py` (induction-variable and register-order toys), `tt.py` (compile and disassemble a stand-alone file),
 `inst.py FN` (fuzzy of every instance), `decls.py`, `mk041.py`, `hf_edit.py`, `doc_edit.py`, `pcchk.py` (copy of run 19's).
+
+## Link lane 6: the burst/ribbon family `_unresolved` bodies (2026-10-20, Opus)
+
+**Fifteen modules linked: b039, b047, b055, b058, b063, b065, b066, b068, b071, b083, b113, b145, b154, b165, b174** (60 of 233
+with them). Only their `_unresolved` was left (plus `fx_burst_step`, which is exact in the writable-colour form since lane U), so
+each one links in the writable-colour form (`data_type` pragma, non-const colour statics, empty `FX_BURST_COLOR_QUAL`). Gates:
+`233 files OK`, `main.dol: OK`, `equiv_check` WARN 116, MISSING 0, fuzzy against the lane's start 29 rose (28 to 100%), 0 dropped,
+`data_check --modules` clean for all fifteen, `pcchk.py` clean. b103's `_unresolved` is closer (tail variant after `tex`, masked
+beam seed), not exact.
+
+These bodies are one family (a ribbon, a burst, debris, discs, a beam, strips/tails/motes, a light, sometimes a camera shake and a
+fountain of sprites and rings), and the same dozen source choices decide every one of them; which value each choice takes differs
+per module, so the lane scored them as a product instead of by hand (`build/link6/fam2.py` holds the transforms, `famrun.py` the
+search, `famlink.py` writes, checks and links):
+
+* `void* arg` copied into the typed `w`, with `w` declared first, last or right before `ot` (b145/b066: first or last; b047:
+  before `ot`); `memset(arg, ...)`.
+* `FxRibbon2* rb = &w->ribbon[0];` blocks written as `w->ribbon[0].field`; the ring-clear loop counts with another existing local
+  (`k`, `slot` or `j`; the target keeps its own register for it and shares the 0 with the byte stores otherwise).
+* The noise loop counts with `cmd` (lane R) or with `i`: decided by which of `cmd`/`ot` the target gives which register.
+* Spawn blocks by index (`w->motes[slot].x`, `w->tails[slot].x`, `w->sprites[slot].x`, `w->strips[slot].x`), debris with a
+  block-scope `s32 dslot`; a rand() delay is drawn into a block-scope temp before the life stores (`u8 dly; dly = ...;
+  life = life_max = K; delay = dly;`); constant lives are chained (`life = life_max = 0x18`: life_max is stored first).
+* Small store orders: the tail `variant` right after `tex` (b083, b103, b113), beam `scale, half, zscale` (b055, b063, b071),
+  rings `pad2` before `life` (b145, b165), the strip colour first (lane R); `s16 slot` as `s32`; seeds as `(rand() >> 4) & 0xFF`.
+* Stack objects: the start probe goes through `rv` and there is no `tv` (b039, b058, b083, b113); `Vec rv` declared before `v`;
+  b165 uses one `Vec v` for both the beam position and the fountain position.
+* Inline helpers whose locals sit below the light helper's in the frame: the camera shake is `fx_cam_shake_step(&w->shake)`
+  (new `src/effect/lib/common/shake_step.inc`; b047, b165: the shifted point `sv` is the lowest stack object), the light is
+  `fx_light_step` or, after an inlined `fx_sqrtf`, `fx_light_step_c` with the caller's `col` (b145).
+* Per module: b047 counts its halo loop with `cmd`, the 80-debris loop with `tick` and stores the debris life as a chain; b154's
+  strip parity is `(i * 3 + j) & 1` (the original's `k` counter is a compiler induction variable) with the outer loop on `j` and the
+  inner on `i`; b145's sprite angle is `j * 0x78` (no running `ang`) and its `p.x += 7.0f` replaces the folded `0.0f + 7.0f`.
+
+What is left of the family (raw words, writable-colour form): b103 100 (`cmd`/`ot` register swap, motes block), b057 176 (the
+afterimage block of b061 plus registers), b148 260, b090 510, b044 631, b070 808, b104 1318; b061 only its afterimage block (no
+C shape found, see `hard-functions.md`). The other families from the brief were not reached: `fx_loops_step` (b143) got one
+int/long sweep of its counters (no change); b053, b120, b155 and z098 were not reached, b104 and b070 only got the family
+search (the family work linked more modules per hour).
+
+Tools (worktree `build/link6/`): `fam2.py` (transforms), `famrun.py MOD [--product] [--only g,..] [--fix o,..] [--start o,..]`
+(coordinate descent or product over the option groups, always in the writable-colour form), `famapply.py MOD opts [--check]`,
+`famlink.py MOD opts` (writes the source, `wform.py`, `linkmod.py`; refuses unless exact), `climb.py FILE MOD FN A B`
+(line-move climb on a whole-module file), `perm.py FILE MOD FN LINE...` (all orders of some lines), `sbs.py` (side by side),
+`left.py` (unlinked modules by non-exact count), `fuzz.py OLD NEW`, `beamzs.py`, `fix039.py`, `s_*.py` (vrun specs); it uses
+lane R's `fsc.py`/`prag.py`/`wform.py` (`build/r`) and lane O's `vrun.py` (`build/lo`).
