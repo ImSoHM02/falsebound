@@ -6551,7 +6551,7 @@ void fn_800B40A8(int side, s32 mon)
 }
 
 /* @fn fn_800B3DB8 */
-void fn_800B3DB8(s32 side, s32 mon)
+void fn_800B3DB8(int side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];
@@ -6569,9 +6569,9 @@ void fn_800B3DB8(s32 side, s32 mon)
 
     as = fn_800A67E8(side, sd->army_slot);
     mask = 0xFF << (side * 8);
+    sm = &sd->summon;
     bit = (1 << mon) << (side * 8);
     id = b->unk3F4;
-    sm = &sd->summon;
     n = 0;
     sum = 0;
     while (fn_800AE47C(&mask, &side2, &mon2) != 0) {
