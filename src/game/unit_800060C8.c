@@ -4312,6 +4312,7 @@ void fn_8001B0B4(void)
  * builds the bases and units, shows their models and initialises the unit rings. */
 void fn_8001AE84(void)
 {
+    MapScene* g = &g_map;
     HubScript* ctx = hub_get_script();
     MissionScript* script = fn_8002B848();
     int s;
@@ -4327,20 +4328,20 @@ void fn_8001AE84(void)
     for (k = 0; k < 16; k++) {
         ctx->flag[k] = 0;
     }
-    g_map.day = script->header.start_day;
-    g_map.hour = script->header.start_hour;
-    g_map.minute = script->header.start_minute;
-    g_map.second = 0;
-    g_map.end_day = script->header.end_day;
-    g_map.end_hour = script->header.end_hour;
-    g_map.end_minute = script->header.end_minute;
-    g_map.unk36[0] = script->header.value10[0] * 10;
-    g_map.unk36[1] = script->header.value10[1] * 10;
-    g_map.unk36[2] = script->header.value10[2] * 10;
-    g_map.unk36[3] = script->header.value10[3] * 10;
-    g_map.unk36[4] = script->header.value10[4] * 10;
-    g_map.unk36[5] = script->header.value10[5] * 10;
-    g_map.unk36[6] = script->header.value10[6] * 10;
+    g->day = script->header.start_day;
+    g->hour = script->header.start_hour;
+    g->minute = script->header.start_minute;
+    g->second = 0;
+    g->end_day = script->header.end_day;
+    g->end_hour = script->header.end_hour;
+    g->end_minute = script->header.end_minute;
+    g->unk36[0] = script->header.value10[0] * 10;
+    g->unk36[1] = script->header.value10[1] * 10;
+    g->unk36[2] = script->header.value10[2] * 10;
+    g->unk36[3] = script->header.value10[3] * 10;
+    g->unk36[4] = script->header.value10[4] * 10;
+    g->unk36[5] = script->header.value10[5] * 10;
+    g->unk36[6] = script->header.value10[6] * 10;
     fn_8001AAF0();
     fn_8001A27C();
     for (s = 0; s < 3; s++) {
@@ -5497,9 +5498,9 @@ void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step)
 {
     MapScene* g = &g_map;
     GXColor c = { 0, 0, 0, 0 };
-    f32 f;
     f32 r;
     f32 gr;
+    f32 f;
     f32 b;
     int s;
     int i;
