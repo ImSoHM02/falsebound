@@ -7941,7 +7941,7 @@ void fn_8000EEA4(void)
     } else {
         mon = 3;
     }
-    if ((u32) (g->phase - 0xC) <= 1U || g->phase == 0xE) {
+    if (g->phase == 0xC || g->phase == 0xD || g->phase == 0xE) {
         if (g->info_kind == 2) {
             page = 3;
         }
