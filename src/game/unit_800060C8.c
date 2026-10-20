@@ -5852,8 +5852,8 @@ void fn_800166B8(void)
 {
     MapScene* g = &g_map;
     Vec scale = { 5.0f, 5.0f, 5.0f };
-    int i;
     int ang;
+    int i;
 
     fn_80096FB8(0x27, 1);
     model_set_scale(0x27, &scale);
@@ -5910,10 +5910,10 @@ void fn_800164C0(void)
     u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
     int s;
     int i;
-    int k;
+    f32* rp;
     int n;
     int ang;
-    f32* rp;
+    int k;
 
     for (s = 0; s < 3; s++) {
         if (s == 0) {
