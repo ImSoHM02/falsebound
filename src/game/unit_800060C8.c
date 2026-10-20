@@ -5448,8 +5448,8 @@ int fn_800178B8(int kind, int base)
         g->popup[1].value = g_map_nodes.node[base].value;
         g->gold += g_map_nodes.node[base].value;
         g->popup[1].id[0] = g_map_nodes.node[base].unk24;
-        if (g_map_nodes.node[base].unk24 < 0x3D) {
-            fn_800A6EBC(g_map_nodes.node[base].unk24);
+        if (g->popup[1].id[0] < 0x3D) {
+            fn_800A6EBC(g->popup[1].id[0]);
         }
         g->popup[1].id[2] = base;
         g->player_node_mask |= 1 << base;
