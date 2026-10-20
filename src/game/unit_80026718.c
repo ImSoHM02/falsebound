@@ -1316,8 +1316,9 @@ void fn_8002A048(HudTrail* t)
     for (i = 0; i < t->count - 1; i++) {
         if (t->flags & 0x10000000) {
             q.v[0].uv.v = t->phase;
-            pp[0] = &t->pts[i];
-            pp[1] = &t->pts[i + 1];
+            pp[0] = t->pts;
+            pp[1] = &pp[0][i + 1];
+            pp[0] = &pp[0][i];
             dx = pp[1]->x - pp[0]->x;
             dy = pp[1]->y - pp[0]->y;
             dz = pp[1]->z - pp[0]->z;
@@ -1487,9 +1488,6 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     tr.sub = 5;
     tr.tex = (GameTexBuf*) asset_get_image(tr.group, tr.index, tr.sub);
     tr.length = 8.0f;
-    fx0 = 10.0f + (-320.0f + (f32) x);
-    fx1 = 260.0f + fx0;
-    fy0 = 36.0f + (8.0f + (-240.0f + (f32) y));
     tr.phase = 0.0f;
     tr.u0 = 0.0f;
     tr.v0 = 0.0f;
@@ -1500,6 +1498,9 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     tr.color.b = 0x80;
     tr.color.a = alpha;
     tr.pts = pts;
+    fx0 = 10.0f + (-320.0f + (f32) x);
+    fx1 = 260.0f + fx0;
+    fy0 = 36.0f + (8.0f + (-240.0f + (f32) y));
     pts[0].x = fx0;
     pts[0].y = fy0;
     pts[0].z = 0.0f;
@@ -1579,8 +1580,8 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
             tr.color.b = 0x80;
         }
         fn_8002A048(&tr);
-        tr.color.r = 0x80;
         tr.blend = 1;
+        tr.color.r = 0x80;
         tr.color.g = 0x80;
         tr.color.b = 0x80;
     }
@@ -1638,8 +1639,8 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
             ratio = 72.0f * ((f32) slot->m.stats.hp / (f32) slot->m.stats.hp_max);
             fx0 = 4.0f + (-320.0f + (f32) cx0);
             end = fx0 + ratio;
-            bar.v[3].x = bar.v[0].x = fx0;
-            bar.v[2].x = bar.v[1].x = end;
+            bar.v[0].x = bar.v[3].x = fx0;
+            bar.v[1].x = bar.v[2].x = end;
             if (ratio > 0.0) {
                 fn_8002B388(&bar, NULL);
             }
@@ -1648,8 +1649,8 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
         if (page != 3 && slot->m.id != MONSTER_NONE) {
             HUD_TEXT(0, (f32) cx1, (f32) (y + 0x186), 16.0f, 16.0f, 6.0f, alpha, "%2d", slot->m.stats.level);
         }
-        cx1 += 0x57;
         cx0 += 0x57;
+        cx1 += 0x57;
     }
     return 0;
 }
@@ -1716,7 +1717,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
         }
         row = i / 5;
         col = i % 5;
-        fn_800ABB5C(0x39, &cell, (f32) (0x20 + col * 0x14 + row * 0xA + x), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
+        fn_800ABB5C(0x39, &cell, (f32) (x + 0x20 + (col * 0x14 + row * 0xA)), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
     }
     HUD_TEXT(0, (f32) (x + 0x96), (f32) (y + 0x58), 18.0f, 18.0f, 4.0f, alpha, "\x82\x6B\x82\x68\x82\x65\x82\x64\x81\x7C\x82\x6F");
     for (i = 0; i < 10; i++) {
@@ -1727,7 +1728,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
         }
         row = i / 5;
         col = i % 5;
-        fn_800ABB5C(0x34, &cell, (f32) (0xA2 + col * 0x14 + row * 0xA + x), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
+        fn_800ABB5C(0x34, &cell, (f32) (x + 0xA2 + (col * 0x14 + row * 0xA)), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
     }
     HUD_TEXT(0, (f32) (x + 0x3C), (f32) (y + 0x9C), 18.0f, 18.0f, 4.0f, alpha, "\x82\x60\x82\x62\x82\x73\x82\x68\x82\x6E\x82\x6D\x81\x7C\x82\x6F");
     for (i = 0; i < 10; i++) {
@@ -1738,7 +1739,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
         }
         row = i / 5;
         col = i % 5;
-        fn_800ABB5C(0x38, &cell, (f32) (0x48 + col * 0x14 + row * 0xA + x), (f32) (y + 0xB8 + row * 0x14), 20.0f, 20.0f);
+        fn_800ABB5C(0x38, &cell, (f32) (x + 0x48 + (col * 0x14 + row * 0xA)), (f32) (y + 0xB8 + row * 0x14), 20.0f, 20.0f);
     }
     spr->image = asset_get_image(0, 0, 9);
     spr->color[0] = a->marshal.aff[0];
@@ -1926,9 +1927,6 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     f32 right;
     f32 bottom;
     f32 top;
-    int acc_w;
-    int acc_s;
-    int acc_h;
     int i;
     f32 tw;
     f32 th;
@@ -1966,9 +1964,6 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
     q.color.g = 0x80;
     q.color.b = 0x80;
     q.color.a = alpha;
-    acc_s = 0;
-    acc_h = 0;
-    acc_w = 0;
     for (i = 0; i < 2; i++) {
         if (mode == 0) {
             if (i == 0) {
@@ -1991,16 +1986,16 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
                 q.v[3].uv.v = va;
             }
             q.v[0].pos.x = left;
-            q.v[0].pos.y = -240.0f + (f32) (y - size + (acc_h + acc_s));
+            q.v[0].pos.y = -240.0f + (f32) (y - size + i * h + i * size);
             q.v[0].pos.z = 633.0f;
             q.v[1].pos.x = right;
-            q.v[1].pos.y = q.v[0].pos.y;
+            q.v[1].pos.y = -240.0f + (f32) (y - size + i * h + i * size);
             q.v[1].pos.z = 633.0f;
             q.v[2].pos.x = right;
-            q.v[2].pos.y = -240.0f + (f32) (y + (acc_h + acc_s));
+            q.v[2].pos.y = -240.0f + (f32) (y + i * h + i * size);
             q.v[2].pos.z = 633.0f;
             q.v[3].pos.x = left;
-            q.v[3].pos.y = q.v[2].pos.y;
+            q.v[3].pos.y = -240.0f + (f32) (y + i * h + i * size);
             q.v[3].pos.z = 633.0f;
         } else if (mode == 1) {
             if (i == 0) {
@@ -2022,23 +2017,20 @@ void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
                 q.v[3].uv.u = ua;
                 q.v[3].uv.v = vb;
             }
-            q.v[0].pos.x = -320.0f + (f32) (x - size + (acc_w + acc_s));
+            q.v[0].pos.x = -320.0f + (f32) (x - size + i * w + i * size);
             q.v[0].pos.y = bottom;
             q.v[0].pos.z = 633.0f;
-            q.v[1].pos.x = q.v[0].pos.x;
-            q.v[1].pos.y = top;
+            q.v[1].pos.x = -320.0f + (f32) (x + i * w + i * size);
+            q.v[1].pos.y = bottom;
             q.v[1].pos.z = 633.0f;
-            q.v[2].pos.x = -320.0f + (f32) (x + (acc_w + acc_s));
+            q.v[2].pos.x = -320.0f + (f32) (x + i * w + i * size);
             q.v[2].pos.y = top;
             q.v[2].pos.z = 633.0f;
-            q.v[3].pos.x = q.v[2].pos.x;
-            q.v[3].pos.y = bottom;
+            q.v[3].pos.x = -320.0f + (f32) (x - size + i * w + i * size);
+            q.v[3].pos.y = top;
             q.v[3].pos.z = 633.0f;
         }
         gfx_draw_prim((GfxPrim*) &q);
-        acc_s += size;
-        acc_h += h;
-        acc_w += w;
     }
 }
 

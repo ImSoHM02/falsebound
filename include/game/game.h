@@ -46,7 +46,7 @@ typedef enum SceneOp {
 } SceneOp;
 
 /* Bits of GameSysState.flags (+0xC5). */
-#define SYSFLAG_FADE_COLOR_BIT0 0x01 /* set by the scene switcher from fn_800ACD48(2, 0) */
+#define SYSFLAG_FADE_COLOR_BIT0 0x01 /* set by the scene switcher from fn_800ACD48() */
 #define SYSFLAG_FADE_ENABLED 0x02    /* fade in/out used for this transition (not for scenes 6/8) */
 #define SYSFLAG_FATAL_ERROR 0x04     /* set on entering scene -1 */
 #define SYSFLAG_PAUSED 0x08          /* game paused: main loop skips update and only draws the pause overlay */
