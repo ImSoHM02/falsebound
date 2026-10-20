@@ -65,7 +65,7 @@ f32 hud_dead_two(f32 v)
     return v * 2.0f;
 }
 
-int fn_800ACD48(int a, int b)
+int fn_800ACD48(void)
 {
     int i;
 
