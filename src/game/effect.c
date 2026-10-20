@@ -7937,6 +7937,7 @@ void fn_800AEEF0(u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     ArmySlotMonster* m;
+    MonsterStats* st;
     s32 mask;
     s32 side;
     s32 mon;
@@ -7954,6 +7955,7 @@ void fn_800AEEF0(u8 alpha)
     if (m == NULL) {
         return;
     }
+    st = &m->stats;
     flags = b->banner;
     w = 0;
     if (!(flags & 0x80)) {
@@ -7984,7 +7986,7 @@ void fn_800AEEF0(u8 alpha)
         f32 th;
         f32 sx;
         f32 sp;
-        s32 n;
+        int n;
 
         n = fn_800911B8(0x100, buf, MON_MSG(m->id, m->id + 0x1AB));
         sx = 24.0f;
@@ -7997,9 +7999,9 @@ void fn_800AEEF0(u8 alpha)
             sx *= k;
             sp *= k;
         }
-        tw = tw + 16.0f;
-        th = th + 8.0f;
-        x -= (s32) (tw * 0.5f);
+        tw += 16.0f;
+        th += 8.0f;
+        x -= (s32) (tw / 2.0f);
         fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
         fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
@@ -8010,7 +8012,7 @@ void fn_800AEEF0(u8 alpha)
         f32 th;
         f32 sx;
         f32 sp;
-        s32 n;
+        int n;
 
         n = fn_800911B8(0x100, buf, MON_MSG(m->id, m->id + 0x266));
         sx = 24.0f;
@@ -8023,9 +8025,9 @@ void fn_800AEEF0(u8 alpha)
             sx *= k;
             sp *= k;
         }
-        tw = tw + 16.0f;
-        th = th + 8.0f;
-        x -= (s32) (tw * 0.5f);
+        tw += 16.0f;
+        th += 8.0f;
+        x -= (s32) (tw / 2.0f);
         fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
         fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
@@ -8036,9 +8038,9 @@ void fn_800AEEF0(u8 alpha)
         f32 th;
         f32 sx;
         f32 sp;
-        s32 n;
+        int n;
 
-        n = fn_800911B8(0x100, buf, m->stats.skill[b->skill_slot].id + 0x552);
+        n = fn_800911B8(0x100, buf, st->skill[b->skill_slot].id + 0x552);
         sx = 24.0f;
         sp = 0.0f;
         fn_80091250(n, buf, &tw, &th, sx, -1.0f, sp);
@@ -8049,9 +8051,9 @@ void fn_800AEEF0(u8 alpha)
             sx *= k;
             sp *= k;
         }
-        tw = tw + 16.0f;
-        th = th + 8.0f;
-        x -= (s32) (tw * 0.5f);
+        tw += 16.0f;
+        th += 8.0f;
+        x -= (s32) (tw / 2.0f);
         fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
         fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
@@ -8062,7 +8064,7 @@ void fn_800AEEF0(u8 alpha)
         f32 th;
         f32 sx;
         f32 sp;
-        s32 n;
+        int n;
 
         n = fn_800911B8(0x100, buf, 0x43);
         sx = 24.0f;
@@ -8075,9 +8077,9 @@ void fn_800AEEF0(u8 alpha)
             sx *= k;
             sp *= k;
         }
-        tw = tw + 16.0f;
-        th = th + 8.0f;
-        x -= (s32) (tw * 0.5f);
+        tw += 16.0f;
+        th += 8.0f;
+        x -= (s32) (tw / 2.0f);
         fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
         fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
