@@ -4416,7 +4416,7 @@ s32 fn_800B8B0C(void)
     s32 k;
     s32 min;
     s32 best;
-    s32 v;
+    ArmySlotMonster* sm;
 
     count = 0;
     for (i = 0; i < 6; i++) {
@@ -4429,9 +4429,9 @@ s32 fn_800B8B0C(void)
     for (side = 0; side < 2; side++) {
         for (mon = 0; mon < 3; mon++) {
             if (fn_800B799C(side, mon) != 0) {
-                v = b->side[side].monster[mon].slot->stats.unk4;
+                sm = b->side[side].monster[mon].slot;
                 count++;
-                key[side * 3 + mon] = v + (v * ((s32) (51.0f * ((f32) HSD_Rand() / 65536.0f)) - 25)) / 100;
+                key[side * 3 + mon] = sm->stats.unk4 + (sm->stats.unk4 * ((s32) (51.0f * ((f32) HSD_Rand() / 65536.0f)) - 25)) / 100;
             }
         }
     }
