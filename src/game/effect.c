@@ -40,7 +40,7 @@
 #define BATTLE_NUM_A(flags, x, y, w, h, sp, alpha, fmt, ...) fn_800AC410(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
 #else
 int fn_800AC2F0(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, GXColor* color, const char* fmt, ...);
-int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, int alpha, const char* fmt, ...);
+int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 alpha, const char* fmt, ...);
 #define BATTLE_NUM_C fn_800AC2F0
 #define BATTLE_NUM_A fn_800AC410
 #endif
@@ -79,8 +79,6 @@ typedef struct BarPrim {
     BarVert v[4];
     GfxPrimTex tex;
 } BarPrim; /* size 0x58 */
-
-#define FEATHER_VERT(prim, i, col, uu, vv, px, py)     do {         (prim).v[i].color = (col);         (prim).v[i].uv.u = (uu);         (prim).v[i].uv.v = (vv);         (prim).v[i].pos.x = (px);         (prim).v[i].pos.y = (py);         (prim).v[i].pos.z = 633.0f;     } while (0)
 
 /* Clamp helpers the HUD code expanded inline (the second evaluation of the inner expression is not shared). */
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -348,12 +346,11 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
 void fn_800C1BC0(s32 flags)
 {
     BattleState* b = &lbl_801BF7E0;
-    BattleSide* bs;
-    BattleMonster* bm;
     Formation* f;
     s32 scene;
     s32 side;
     s32 mon;
+    BattleMonster* bm;
 
     scene = sys_scene_get(-1);
     asset_load(4, 0, 0);
@@ -363,13 +360,16 @@ void fn_800C1BC0(s32 flags)
     }
     if (flags & 4) {
         for (side = 0; side < 2; side++) {
-            f = fn_800A6A88(side, fn_800A67E8(side, fn_800AE6DC(side))->id & 0xF);
+            int slot = fn_800AE6DC(side);
+            ArmySlot* as = fn_800A67E8(side, slot);
+
+            f = fn_800A6A88(side, as->id & 0xF);
             if (f != NULL && f->marshal < 0x39) {
                 asset_load(5, f->marshal, f->marshal);
             }
         }
-        for (side = 0, bs = b->side; side < 2; side++, bs++) {
-            bm = bs->monster;
+        for (side = 0; side < 2; side++) {
+            bm = b->side[side].monster;
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
                     asset_load(1, bm->slot->id, fn_800A5580(bm->slot->id));
@@ -401,7 +401,6 @@ void fn_800C159C(s32 arena_id, s32 story)
     Vec pos;
     Vec rot;
     u8 mask[0x20];
-    SceneEnv* env = arena->env + story;
     ModelPlacement* p = arena->place;
     SceneLight* l;
     s32 pending = 0;
@@ -419,7 +418,8 @@ void fn_800C159C(s32 arena_id, s32 story)
 
     t.r = lbl_801BF7E0.hud_dim;
     t.g = lbl_801BF7E0.hud_dim;
-    for (i = 0, l = env->light; i < 8; i++, l++) {
+    c = t;
+    for (i = 0, l = arena->env[story].light; i < 8; i++, l++) {
         lf = 0;
         if (l->flags & 1) {
             lf |= 4;
@@ -458,7 +458,7 @@ void fn_800C159C(s32 arena_id, s32 story)
             break;
         }
     }
-    fog_set_simple(env->fog_type, &env->fog_color, env->fog_start, env->fog_end);
+    fog_set_simple(arena->env[story].fog_type, &arena->env[story].fog_color, arena->env[story].fog_start, arena->env[story].fog_end);
     for (i = 0; i < 20; i++, p++) {
         slot = i + 0x14;
         id = p->model_id;
@@ -523,7 +523,6 @@ void fn_800C159C(s32 arena_id, s32 story)
             model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
         }
     }
-    c = t;
     model_set_color_b(0x27, 1, &c);
     model_set_pos(0x27, &far);
     fn_80096FB8(0x27, 0);
@@ -575,10 +574,10 @@ void fn_800C1178(void)
 {
     BattleState* b = &lbl_801BF7E0;
     ArenaDef* arena = (ArenaDef*) fn_800A592C(b->arena);
-    s32 i;
-    s32 j;
     s32 n1;
     s32 n2;
+    s32 i;
+    s32 j;
 
     b->unk416[0] = 3;
     b->unk416[1] = 1;
@@ -591,24 +590,27 @@ void fn_800C1178(void)
     }
     if (b->arena == 0xE || b->arena == 0x11 || b->arena == 0x12) {
         switch (b->arena) {
-        case 0xE: {
-            Vec c = { 0.0f, 60.0f, -60.0f };
+        case 0xE:
             b->cam_min = 220.0f;
-            b->cam_center = c;
+            {
+                Vec c = { 0.0f, 60.0f, -60.0f };
+                b->cam_center = c;
+            }
             break;
-        }
-        case 0x11: {
-            Vec c = { 0.0f, 60.0f, 60.0f };
+        case 0x11:
             b->cam_min = 220.0f;
-            b->cam_center = c;
+            {
+                Vec c = { 0.0f, 60.0f, 60.0f };
+                b->cam_center = c;
+            }
             break;
-        }
-        case 0x12: {
-            Vec c = { 0.0f, 95.0f, 0.0f };
+        case 0x12:
             b->cam_min = 500.0f;
-            b->cam_center = c;
+            {
+                Vec c = { 0.0f, 95.0f, 0.0f };
+                b->cam_center = c;
+            }
             break;
-        }
         }
         b->unk416[0] = 2;
     }
@@ -4414,7 +4416,7 @@ s32 fn_800B8B0C(void)
     s32 k;
     s32 min;
     s32 best;
-    s32 v;
+    ArmySlotMonster* sm;
 
     count = 0;
     for (i = 0; i < 6; i++) {
@@ -4427,9 +4429,9 @@ s32 fn_800B8B0C(void)
     for (side = 0; side < 2; side++) {
         for (mon = 0; mon < 3; mon++) {
             if (fn_800B799C(side, mon) != 0) {
-                v = b->side[side].monster[mon].slot->stats.unk4;
+                sm = b->side[side].monster[mon].slot;
                 count++;
-                key[side * 3 + mon] = v + (v * ((s32) (51.0f * ((f32) HSD_Rand() / 65536.0f)) - 25)) / 100;
+                key[side * 3 + mon] = sm->stats.unk4 + (sm->stats.unk4 * ((s32) (51.0f * ((f32) HSD_Rand() / 65536.0f)) - 25)) / 100;
             }
         }
     }
@@ -5526,7 +5528,6 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleMonster* tm = &b->side[tside].monster[tmon];
     ArmySlotMonster* ts = tm->slot;
     s32 kind;
-    s32 sign;
     s32 power;
     s32 dmg;
     s32 helper;
@@ -5536,11 +5537,7 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
     u16 rating;
 
     kind = 4;
-    sign = 1;
-    if (def->fx.eff_up == 2) {
-        sign = -1;
-    }
-    power = as->stats.atk + def->fx.eff_val * sign;
+    power = as->stats.atk + def->fx.eff_val * (def->fx.eff_up == 2 ? -1 : 1);
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
     } else {
@@ -5675,14 +5672,12 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
     u16 rating;
 
     kind = 4;
-    helper = am->f29.link_a;
     power = as->stats.atk + as->def->fx.eff_val;
-    if (helper < 3) {
-        power += bs->monster[helper].slot->stats.atk;
+    if (am->f29.link_a < 3) {
+        power += bs->monster[am->f29.link_a].slot->stats.atk;
     }
-    helper = am->f29.link_b;
-    if (helper < 3) {
-        power += bs->monster[helper].slot->stats.atk;
+    if (am->f29.link_b < 3) {
+        power += bs->monster[am->f29.link_b].slot->stats.atk;
     }
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
@@ -6498,7 +6493,7 @@ s32 fn_800B3FF8(s32 side, s32 arg, s32 mon)
 }
 
 /* @fn fn_800B40A8 */
-void fn_800B40A8(s32 side, s32 mon)
+void fn_800B40A8(int side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];
@@ -6549,7 +6544,7 @@ void fn_800B40A8(s32 side, s32 mon)
 }
 
 /* @fn fn_800B3DB8 */
-void fn_800B3DB8(s32 side, s32 mon)
+void fn_800B3DB8(int side, s32 mon)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];
@@ -6567,9 +6562,9 @@ void fn_800B3DB8(s32 side, s32 mon)
 
     as = fn_800A67E8(side, sd->army_slot);
     mask = 0xFF << (side * 8);
+    sm = &sd->summon;
     bit = (1 << mon) << (side * 8);
     id = b->unk3F4;
-    sm = &sd->summon;
     n = 0;
     sum = 0;
     while (fn_800AE47C(&mask, &side2, &mon2) != 0) {
@@ -7096,7 +7091,7 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
 }
 
 /* @fn fn_800B2520 */
-void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
+void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* m = &b->side[side].monster[mon];
@@ -7110,7 +7105,7 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
         s32 mask;
         s32 count;
         s32 y2;
-        s32 a2;
+        u8 a2;
         s32 cx;
         s32 i;
 
@@ -7127,9 +7122,9 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
             }
         }
         if (b->acting_latch & ((1 << mon) << (side * 8))) {
-            fn_800B05FC(1, x + 4, y + 4, 0xB8, 0x48, (u8) alpha | 0x80800000, 1);
+            fn_800B05FC(1, x + 4, y + 4, 0xB8, 0x48, alpha | 0x80800000, 1);
             if (count != 0) {
-                a2 = (u8) (((u8) alpha * (0x80 - b->unk412)) / 128);
+                a2 = (u8) ((alpha * (0x80 - b->unk412)) / 128);
                 fn_800B05FC(1, x + 4, y2 + 4, count * 0x14 + 4, 0x14, a2 | 0x80800000, 1);
             }
         }
@@ -7148,7 +7143,7 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
         BATTLE_NUM_A(0, (f32) (x + 0x78), (f32) (y + 8), 16.0f, 18.0f, 6.0f, alpha, "/%4d", slot->stats.hp_max);
         fn_800B0C74(side, mon, x + 8, y + 8, 0x40, 0x40, alpha);
         bar = EFFECT_MIN(EFFECT_MAX(ratio, 0.0f), 1.0f);
-        fn_800B07F0(x + 0x54, y + 0x20, 0x48, 8, (u8) alpha | 0x800000, bar >= 1.0f ? 1 : 0, bar);
+        fn_800B07F0(x + 0x54, y + 0x20, 0x48, 8, alpha | 0x800000, bar >= 1.0f ? 1 : 0, bar);
         fn_800ACB0C(2, (f32) (x + 0x50), (f32) (y + 0x1C), 80.0f, 16.0f, alpha);
         fn_800ABB84(0x20, (f32) (x + 0xA8), (f32) (y + 0x24), -1.0f, -1.0f, alpha);
         for (i = 0; i < m->energy; i++) {
@@ -7158,7 +7153,7 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
 }
 
 /* @fn fn_800B1C28 */
-void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
+void fn_800B1C28(s32 x, s32 y, int side, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];
@@ -7180,7 +7175,7 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
         f32 sx;
         f32 spacing;
         f32 gap;
-        s32 n;
+        int n;
         s32 i;
         GXColor ca = { 0, 0, 0x30, 0 };
         GXColor cb = { 0x80, 0x80, 0x80, 0 };
@@ -7198,9 +7193,8 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
         cd2 = cd;
         before = slot->marshal_rec;
         n = fn_800911B8(0x100, codes, f->marshal + 0x172);
-        sx = 24.0f;
+        sx = h = 24.0f;
         spacing = 0.0f;
-        h = sx;
         w = (f32) (n * 0x14 + 4);
         fn_80091250(n, codes, &w, &h, sx, -1.0f, spacing);
         if (w > 172.0f) {
@@ -7212,10 +7206,10 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
         }
         fn_800ACB0C(1, (f32) x, (f32) y, 192.0f, 140.0f, alpha);
         for (i = 0; i < 4; i++) {
-            fn_800B0420(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, (u8) alpha | 0x80808000);
+            fn_800B0420(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, alpha | 0x80808000);
         }
-        fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w * 0.5f), (f32) (y + 0xA), sx, -1.0f, spacing);
-        fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w * 0.5f, (f32) (y + 8), sx, -1.0f, spacing);
+        fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w / 2.0f), (f32) (y + 0xA), sx, -1.0f, spacing);
+        fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w / 2.0f, (f32) (y + 8), sx, -1.0f, spacing);
         gap = 4.0f;
         fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
         BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", fn_800A54A8(now->exp));
@@ -7240,99 +7234,98 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
             BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_c);
         }
         if (fn_800A54A8(before->exp) > slot->marshal.level) {
-            fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (u8) (((u8) alpha * (b->hud_dim >> 1)) / 64));
+            fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (alpha * (b->hud_dim / 2)) / 64);
         }
     }
 }
 
 /* @fn fn_800B1200 */
-void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
+void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];
     ArmySlotMonster* m = sd->monster[mon].slot;
-    MonsterRoster* now;
     MonsterRoster* before;
-    GXColor ca = { 0, 0, 0x30, 0 };
-    GXColor cb = { 0x80, 0x80, 0x80, 0 };
-    GXColor cc = { 0x40, 0x80, 0x80, 0 };
-    GXColor cd = { 0x80, 0x40, 0x40, 0 };
-    GXColor ca2;
-    GXColor cb2;
-    GXColor cc2;
-    GXColor cd2;
-    u16 codes[0x100];
-    f32 w;
-    f32 h;
-    f32 sx;
-    f32 spacing;
-    f32 gap;
-    s32 n;
-    s32 i;
+    MonsterRoster* now;
 
-    if (m == NULL) {
-        return;
-    }
-    ca.a = alpha;
-    cb.a = alpha;
-    cc.a = alpha;
-    cd.a = alpha;
-    ca2 = ca;
-    cb2 = cb;
-    cc2 = cc;
-    cd2 = cd;
-    before = &sd->roster_before[mon];
-    now = m->roster;
-    n = fn_800911B8(0x100, codes, MON_MSG(m->id, m->id + 0xB7));
-    sx = 24.0f;
-    spacing = 0.0f;
-    h = sx;
-    w = (f32) (n * 0x14 + 4);
-    fn_80091250(n, codes, &w, &h, sx, -1.0f, spacing);
-    if (w > 172.0f) {
-        f32 k = 172.0f / w;
+    if (m != NULL) {
+        GXColor ca2;
+        GXColor cb2;
+        GXColor cc2;
+        GXColor cd2;
+        u16 codes[0x100];
+        f32 w;
+        f32 h;
+        f32 sx;
+        f32 spacing;
+        f32 gap;
+        int n;
+        s32 i;
+        GXColor ca = { 0, 0, 0x30, 0 };
+        GXColor cb = { 0x80, 0x80, 0x80, 0 };
+        GXColor cc = { 0x40, 0x80, 0x80, 0 };
+        GXColor cd = { 0x80, 0x40, 0x40, 0 };
 
-        w = 172.0f;
-        sx *= k;
-        spacing *= k;
-    }
-    fn_800ACB0C(1, (f32) x, (f32) y, 192.0f, 160.0f, alpha);
-    for (i = 0; i < 5; i++) {
-        fn_800B0420(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, (u8) alpha | 0x80808000);
-    }
-    fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w * 0.5f), (f32) (y + 0xA), sx, -1.0f, spacing);
-    fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w * 0.5f, (f32) (y + 8), sx, -1.0f, spacing);
-    fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
-    gap = 4.0f;
-    BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", fn_800A54A8(before->exp));
-    fn_800ABB84(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
-    BATTLE_NUM_C(0, (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%5d", before->exp);
-    if (before->hp != now->hp) {
-        fn_800ABB84(0x34, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
-        BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, alpha, "%4d", before->hp);
-        fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
-        BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, &cd2, "%4d", now->hp);
-    }
-    if (before->atk != now->atk) {
-        fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
-        BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, alpha, "%4d", before->atk);
-        fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
-        BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, &cd2, "%4d", now->atk);
-    }
-    if (before->def != now->def) {
-        fn_800ABB84(0x37, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
-        BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, alpha, "%4d", before->def);
-        fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
-        BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", now->def);
-    }
-    if (before->energy != now->energy) {
-        fn_800ABB84(0x38, (f32) (x + 0x14), (f32) (y + 0x90), 24.0f, 24.0f, alpha);
-        BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x88), 20.0f, 20.0f, gap, alpha, "%4d", before->energy);
-        fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x90), 16.0f, 16.0f, 1.5707964f);
-        BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x88), 20.0f, 20.0f, gap, &cd2, "%4d", now->energy);
-    }
-    if (fn_800A54A8(now->exp) > m->stats.level) {
-        fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, ((u8) alpha * (b->hud_dim >> 1)) / 64);
+        ca.a = alpha;
+        cb.a = alpha;
+        cc.a = alpha;
+        cd.a = alpha;
+        ca2 = ca;
+        cb2 = cb;
+        cc2 = cc;
+        cd2 = cd;
+        before = &sd->roster_before[mon];
+        now = m->roster;
+        n = fn_800911B8(0x100, codes, MON_MSG(m->id, m->id + 0xB7));
+        sx = h = 24.0f;
+        spacing = 0.0f;
+        w = (f32) (n * 0x14 + 4);
+        fn_80091250(n, codes, &w, &h, sx, -1.0f, spacing);
+        if (w > 172.0f) {
+            f32 k = 172.0f / w;
+
+            w = 172.0f;
+            sx *= k;
+            spacing *= k;
+        }
+        fn_800ACB0C(1, (f32) x, (f32) y, 192.0f, 160.0f, alpha);
+        for (i = 0; i < 5; i++) {
+            fn_800B0420(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, alpha | 0x80808000);
+        }
+        fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w / 2.0f), (f32) (y + 0xA), sx, -1.0f, spacing);
+        fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w / 2.0f, (f32) (y + 8), sx, -1.0f, spacing);
+        fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
+        gap = 4.0f;
+        BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", fn_800A54A8(before->exp));
+        fn_800ABB84(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
+        BATTLE_NUM_C(0, (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%5d", before->exp);
+        if (before->hp != now->hp) {
+            fn_800ABB84(0x34, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, alpha, "%4d", before->hp);
+            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, &cd2, "%4d", now->hp);
+        }
+        if (before->atk != now->atk) {
+            fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, alpha, "%4d", before->atk);
+            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, &cd2, "%4d", now->atk);
+        }
+        if (before->def != now->def) {
+            fn_800ABB84(0x37, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, alpha, "%4d", before->def);
+            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", now->def);
+        }
+        if (before->energy != now->energy) {
+            fn_800ABB84(0x38, (f32) (x + 0x14), (f32) (y + 0x90), 24.0f, 24.0f, alpha);
+            BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x88), 20.0f, 20.0f, gap, alpha, "%4d", before->energy);
+            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x90), 16.0f, 16.0f, 1.5707964f);
+            BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x88), 20.0f, 20.0f, gap, &cd2, "%4d", now->energy);
+        }
+        if (fn_800A54A8(now->exp) > m->stats.level) {
+            fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (alpha * (b->hud_dim / 2)) / 64);
+        }
     }
 }
 
@@ -7382,17 +7375,21 @@ void fn_800B0F58(s32 x, s32 y, u8 alpha)
 }
 
 /* @fn fn_800B0DC4 */
-s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
+s32 fn_800B0DC4(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
+    ArmySlot* as;
     Formation* f;
-    GXColor c = { 0x80, 0x80, 0x80, 0 };
     GXColor c2;
     s32 r;
 
-    f = fn_800A6A88(side, fn_800A67E8(side, b->side[side].army_slot)->id & 0xF);
-    c.a = alpha;
-    c2 = c;
+    as = fn_800A67E8(side, b->side[side].army_slot);
+    f = fn_800A6A88(side, as->id & 0xF);
+    {
+        GXColor c = { 0x80, 0x80, 0x80, 0 };
+        c.a = alpha;
+        c2 = c;
+    }
     if (f == NULL || f->marshal >= MARSHAL_COUNT) {
         return 0;
     }
@@ -7442,23 +7439,22 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
 {
     BattleState* b = &lbl_801BF7E0;
     BarPrim prim;
-    GXColor c = { 0, 0, 0, 0 };
     GXColor col;
+    GXColor c = { 0, 0, 0, 0 };
+    GXColor bright;
     GXColor dark;
-    s32 xi;
-    s32 yi;
-    s32 ym;
     f32 x1;
 
+    x1 = (f32) w * scale;
     c.r = color >> 24;
     c.g = color >> 16;
     c.b = color >> 8;
     c.a = color;
     prim.hdr.flags = 0x86;
     prim.hdr.count_m1 = 3;
-    prim.hdr.tex_layers = 0;
     prim.hdr.tag = 0x58;
     col = c;
+    prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x9B9B9B9B;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
@@ -7472,36 +7468,36 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
         col.g = (col.g * b->hud_dim) / 128;
         col.b = (col.b * b->hud_dim) / 128;
     }
-    xi = (s32) ((f32) x - 320.0f);
-    yi = (s32) ((f32) y - 240.0f);
-    x1 = (f32) xi + (f32) w * scale;
-    ym = yi + h / 2;
+
+    bright = col;
+    col.r /= 4;
+    col.g /= 4;
+    col.b /= 4;
+    x = (s32) ((f32) x - 320.0f);
+    y = (s32) ((f32) y - 240.0f);
     dark = col;
-    dark.r = col.r / 4;
-    dark.g = col.g / 4;
-    dark.b = col.b / 4;
+    prim.v[2].color = bright;
+    prim.v[3].color = bright;
     prim.v[0].color = dark;
     prim.v[1].color = dark;
-    prim.v[2].color = col;
-    prim.v[3].color = col;
-    prim.v[0].pos.x = (f32) xi;
-    prim.v[0].pos.y = (f32) yi;
+    prim.v[0].pos.x = (f32) x;
+    prim.v[0].pos.y = (f32) y;
     prim.v[0].pos.z = 633.0f;
-    prim.v[1].pos.x = x1;
-    prim.v[1].pos.y = (f32) yi;
+    prim.v[1].pos.x = (f32) x + x1;
+    prim.v[1].pos.y = (f32) y;
     prim.v[1].pos.z = 633.0f;
-    prim.v[2].pos.x = x1;
-    prim.v[2].pos.y = (f32) ym;
+    prim.v[2].pos.x = (f32) x + x1;
+    prim.v[2].pos.y = (f32) (y + h / 2);
     prim.v[2].pos.z = 633.0f;
-    prim.v[3].pos.x = (f32) xi;
-    prim.v[3].pos.y = (f32) ym;
+    prim.v[3].pos.x = (f32) x;
+    prim.v[3].pos.y = (f32) (y + h / 2);
     prim.v[3].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
-    prim.v[0].pos.x = (f32) xi;
-    prim.v[0].pos.y = (f32) (yi + h);
+    prim.v[0].pos.x = (f32) x;
+    prim.v[0].pos.y = (f32) (y + h);
     prim.v[0].pos.z = 633.0f;
-    prim.v[1].pos.x = x1;
-    prim.v[1].pos.y = (f32) (yi + h);
+    prim.v[1].pos.x = (f32) x + x1;
+    prim.v[1].pos.y = (f32) (y + h);
     prim.v[1].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
 }
@@ -7511,13 +7507,10 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 {
     BattleState* b = &lbl_801BF7E0;
     GfxRectPrim prim;
-    GXColor c = { 0, 0, 0, 0 };
-    s32 xi;
-    s32 yi;
 
     prim.hdr.flags = 7;
-    prim.hdr.count_m1 = 1;
     prim.hdr.tag = 0x30;
+    prim.hdr.count_m1 = 1;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
@@ -7527,23 +7520,26 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 #endif
     prim_set_blend_mode(&prim.hdr, mode);
     prim_set_mtx(&prim.hdr, 2);
-    c.r = color >> 24;
-    c.g = color >> 16;
-    c.b = color >> 8;
-    c.a = color;
-    prim.color = c;
+    {
+        GXColor c = { 0, 0, 0, 0 };
+        c.r = color >> 24;
+        c.g = color >> 16;
+        c.b = color >> 8;
+        c.a = color;
+        prim.color = c;
+    }
     if (dim != 0) {
         prim.color.r = (prim.color.r * b->hud_dim) / 128;
         prim.color.g = (prim.color.g * b->hud_dim) / 128;
         prim.color.b = (prim.color.b * b->hud_dim) / 128;
     }
-    xi = (s32) ((f32) x - 320.0f);
-    yi = (s32) ((f32) y - 240.0f);
-    prim.p0.x = (f32) xi;
-    prim.p0.y = (f32) yi;
+    x = (s32) ((f32) x - 320.0f);
+    y = (s32) ((f32) y - 240.0f);
+    prim.p0.x = (f32) x;
+    prim.p0.y = (f32) y;
     prim.p0.z = 633.0f;
-    prim.p1.x = (f32) (xi + w);
-    prim.p1.y = (f32) (yi + h);
+    prim.p1.x = (f32) (x + w);
+    prim.p1.y = (f32) (y + h);
     prim.p1.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
 }
@@ -7552,19 +7548,15 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 {
     GfxRectPrim prim;
-    s32 ax;
-    s32 ay;
-    s32 bx;
-    s32 by;
 
-    ax = (s32) ((f32) x0 - 320.0f);
-    ay = (s32) ((f32) y0 - 240.0f);
-    bx = (s32) ((f32) x1 - 320.0f);
-    by = (s32) ((f32) y1 - 240.0f);
+    x0 = (s32) ((f32) x0 - 320.0f);
+    y0 = (s32) ((f32) y0 - 240.0f);
+    x1 = (s32) ((f32) x1 - 320.0f);
+    y1 = (s32) ((f32) y1 - 240.0f);
     fn_800A00FC(width, 5);
     prim.hdr.flags = 2;
-    prim.hdr.count_m1 = 1;
     prim.hdr.tag = 0x30;
+    prim.hdr.count_m1 = 1;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
@@ -7578,24 +7570,22 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     prim.color.g = color >> 16;
     prim.color.b = color >> 8;
     prim.color.a = color;
-    prim.p0.x = (f32) ax;
-    prim.p0.y = (f32) ay;
+    prim.p0.x = (f32) x0;
+    prim.p0.y = (f32) y0;
     prim.p0.z = 633.0f;
-    prim.p1.x = (f32) bx;
-    prim.p1.y = (f32) by;
+    prim.p1.x = (f32) x1;
+    prim.p1.y = (f32) y1;
     prim.p1.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
     fn_800A00FC(-1, -1);
 }
 
 /* @fn fn_800B0110 */
-s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+s32 fn_800B0110(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc;
     TplImage* img;
     HudQuad2Prim prim;
-    f32 x0;
-    f32 y0;
 
     desc = asset_get_image(kind, sub, index);
     if (desc == NULL) {
@@ -7622,10 +7612,10 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
     }
     prim.hdr.flags = 0x807;
     prim.hdr.count_m1 = 1;
-    prim.hdr.tex_layers = 0;
     prim.hdr.tag = 0x48;
-    x0 = x - 320.0f;
-    y0 = y - 240.0f;
+    prim.hdr.tex_layers = 0;
+    x -= 320.0f;
+    y -= 240.0f;
     prim.hdr.vtx_prog = 0x9D9DB;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
@@ -7643,47 +7633,45 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
     }
     prim.uv0.u = ox / img->width;
     prim.uv0.v = oy / img->height;
-    prim.p0.x = x0;
-    prim.p0.y = y0;
-    prim.p0.z = 633.0f;
     prim.uv1.u = ex / img->width;
     prim.uv1.v = ey / img->height;
-    prim.p1.x = x0 + w;
-    prim.p1.y = y0 + h;
+    prim.p0.x = x;
+    prim.p0.y = y;
+    prim.p0.z = 633.0f;
+    prim.p1.x = x + w;
+    prim.p1.y = y + h;
     prim.p1.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
     return 1;
 }
 
 /* @fn fn_800B03E8 */
-s32 fn_800B03E8(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
+s32 fn_800B03E8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return fn_800B0110(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
 /* @fn fn_800B00D8 */
-s32 fn_800B00D8(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h)
+s32 fn_800B00D8(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return fn_800AF7EC(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
 /* @fn fn_800AF7EC */
-s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
-    TplDescriptor* desc;
+    TplDescriptor* desc = asset_get_image(kind, sub, index);
     TplImage* img;
     FeatherPrim prim;
     GXColor c = { 0x80, 0x80, 0x80, 0 };
-    f32 x0;
-    f32 y0;
-    f32 x1;
-    f32 y1;
-    f32 ix0;
+    f32 k = 0.15f;
     f32 iy0;
     f32 ix1;
+    f32 ix0;
     f32 iy1;
+    f32 x1;
+    f32 y1;
 
-    desc = asset_get_image(kind, sub, index);
     c.a = alpha;
     if (desc == NULL) {
         return 0;
@@ -7708,9 +7696,9 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
         h = ey - oy;
     }
     prim.hdr.flags = 0x886;
+    prim.hdr.tag = 0x78;
     prim.hdr.count_m1 = 3;
     prim.hdr.tex_layers = 0;
-    prim.hdr.tag = 0x78;
     prim.hdr.vtx_prog = 0x00009DB9DB9DB9DBULL;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
@@ -7718,60 +7706,146 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     prim.hdr.next = NULL;
 #endif
     prim.hdr.flags |= 0x40000;
-    x0 = x - 320.0f;
-    y0 = y - 240.0f;
+    x -= 320.0f;
+    y -= 240.0f;
     prim_set_blend_mode(&prim.hdr, 0);
     prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     prim_set_mtx(&prim.hdr, 2);
-    x1 = x0 + w;
-    y1 = y0 + h;
-    ix0 = x0 + w * 0.15f;
-    iy0 = y0 + h * 0.15f;
-    ix1 = x1 - w * 0.15f;
-    iy1 = y1 - h * 0.15f;
+    x1 = x + w;
+    y1 = y + h;
+    ix0 = x + w * k;
+    iy0 = y + h * k;
+    ix1 = x1 - w * k;
+    iy1 = y1 - h * k;
 
     /* centre: the inner rectangle, opaque */
-    FEATHER_VERT(prim, 0, c, 0.15f + ox / img->width, 0.15f + oy / img->height, ix0, iy0);
-    FEATHER_VERT(prim, 1, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
-    FEATHER_VERT(prim, 2, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
-    FEATHER_VERT(prim, 3, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
+    prim.v[0].color = prim.v[1].color = prim.v[2].color = prim.v[3].color = c;
+    prim.v[0].uv.u = k + ox / img->width;
+    prim.v[0].uv.v = k + oy / img->height;
+    prim.v[1].uv.u = ex / img->width - k;
+    prim.v[1].uv.v = k + oy / img->height;
+    prim.v[2].uv.u = ex / img->width - k;
+    prim.v[2].uv.v = ey / img->height - k;
+    prim.v[3].uv.u = k + ox / img->width;
+    prim.v[3].uv.v = ey / img->height - k;
+    prim.v[0].pos.x = ix0;
+    prim.v[0].pos.y = iy0;
+    prim.v[0].pos.z = 633.0f;
+    prim.v[1].pos.x = ix1;
+    prim.v[1].pos.y = iy0;
+    prim.v[1].pos.z = 633.0f;
+    prim.v[2].pos.x = ix1;
+    prim.v[2].pos.y = iy1;
+    prim.v[2].pos.z = 633.0f;
+    prim.v[3].pos.x = ix0;
+    prim.v[3].pos.y = iy1;
+    prim.v[3].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
 
     /* right edge fades out */
-    FEATHER_VERT(prim, 0, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
-    FEATHER_VERT(prim, 1, c, ex / img->width, oy / img->height, x1, y0);
-    FEATHER_VERT(prim, 2, c, ex / img->width, ey / img->height, x1, y1);
-    FEATHER_VERT(prim, 3, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
-    prim.v[1].color.a = 0;
-    prim.v[2].color.a = 0;
+    prim.v[1].color = prim.v[2].color = c;
+    prim.v[0].color = prim.v[3].color = c;
+    prim.v[1].color.a = prim.v[2].color.a = 0;
+    prim.v[0].uv.u = ex / img->width - k;
+    prim.v[0].uv.v = k + oy / img->height;
+    prim.v[1].uv.u = ex / img->width;
+    prim.v[1].uv.v = oy / img->height;
+    prim.v[2].uv.u = ex / img->width;
+    prim.v[2].uv.v = ey / img->height;
+    prim.v[3].uv.u = ex / img->width - k;
+    prim.v[3].uv.v = ey / img->height - k;
+    prim.v[0].pos.x = ix1;
+    prim.v[0].pos.y = iy0;
+    prim.v[0].pos.z = 633.0f;
+    prim.v[1].pos.x = x1;
+    prim.v[1].pos.y = y;
+    prim.v[1].pos.z = 633.0f;
+    prim.v[2].pos.x = x1;
+    prim.v[2].pos.y = y1;
+    prim.v[2].pos.z = 633.0f;
+    prim.v[3].pos.x = ix1;
+    prim.v[3].pos.y = iy1;
+    prim.v[3].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
 
     /* bottom edge fades out */
-    FEATHER_VERT(prim, 0, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
-    FEATHER_VERT(prim, 1, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
-    FEATHER_VERT(prim, 2, c, ex / img->width, ey / img->height, x1, y1);
-    FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x0, y1);
-    prim.v[2].color.a = 0;
-    prim.v[3].color.a = 0;
+    prim.v[2].color = prim.v[3].color = c;
+    prim.v[0].color = prim.v[1].color = c;
+    prim.v[2].color.a = prim.v[3].color.a = 0;
+    prim.v[0].uv.u = k + ox / img->width;
+    prim.v[0].uv.v = ey / img->height - k;
+    prim.v[1].uv.u = ex / img->width - k;
+    prim.v[1].uv.v = ey / img->height - k;
+    prim.v[2].uv.u = ex / img->width;
+    prim.v[2].uv.v = ey / img->height;
+    prim.v[3].uv.u = ox / img->width;
+    prim.v[3].uv.v = ey / img->height;
+    prim.v[0].pos.x = ix0;
+    prim.v[0].pos.y = iy1;
+    prim.v[0].pos.z = 633.0f;
+    prim.v[1].pos.x = ix1;
+    prim.v[1].pos.y = iy1;
+    prim.v[1].pos.z = 633.0f;
+    prim.v[2].pos.x = x1;
+    prim.v[2].pos.y = y1;
+    prim.v[2].pos.z = 633.0f;
+    prim.v[3].pos.x = x;
+    prim.v[3].pos.y = y1;
+    prim.v[3].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
 
     /* left edge fades out */
-    FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x0, y0);
-    FEATHER_VERT(prim, 1, c, 0.15f + ox / img->width, 0.15f + oy / img->height, ix0, iy0);
-    FEATHER_VERT(prim, 2, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
-    FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x0, y1);
-    prim.v[3].color.a = 0;
-    prim.v[0].color.a = 0;
+    prim.v[0].color = prim.v[3].color = c;
+    prim.v[1].color = prim.v[2].color = c;
+    prim.v[0].color.a = prim.v[3].color.a = 0;
+    prim.v[0].uv.u = ox / img->width;
+    prim.v[0].uv.v = oy / img->height;
+    prim.v[1].uv.u = k + ox / img->width;
+    prim.v[1].uv.v = k + oy / img->height;
+    prim.v[2].uv.u = k + ox / img->width;
+    prim.v[2].uv.v = ey / img->height - k;
+    prim.v[3].uv.u = ox / img->width;
+    prim.v[3].uv.v = ey / img->height;
+    prim.v[0].pos.x = x;
+    prim.v[0].pos.y = y;
+    prim.v[0].pos.z = 633.0f;
+    prim.v[1].pos.x = ix0;
+    prim.v[1].pos.y = iy0;
+    prim.v[1].pos.z = 633.0f;
+    prim.v[2].pos.x = ix0;
+    prim.v[2].pos.y = iy1;
+    prim.v[2].pos.z = 633.0f;
+    prim.v[3].pos.x = x;
+    prim.v[3].pos.y = y1;
+    prim.v[3].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
 
     /* top edge fades out */
-    FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x0, y0);
-    FEATHER_VERT(prim, 1, c, ex / img->width, oy / img->height, x1, y0);
-    FEATHER_VERT(prim, 2, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
-    FEATHER_VERT(prim, 3, c, 0.15f + ox / img->width, 0.15f + oy / img->height, ix0, iy0);
-    prim.v[1].color.a = 0;
-    prim.v[0].color.a = 0;
+    prim.v[0].color = prim.v[1].color = c;
+    prim.v[2].color = prim.v[3].color = c;
+    prim.v[0].color.a = prim.v[1].color.a = 0;
+    prim.v[0].uv.u = ox / img->width;
+    prim.v[0].uv.v = oy / img->height;
+    prim.v[1].uv.u = ex / img->width;
+    prim.v[1].uv.v = oy / img->height;
+    prim.v[2].uv.u = ex / img->width - k;
+    prim.v[2].uv.v = k + oy / img->height;
+    prim.v[3].uv.u = k + ox / img->width;
+    prim.v[3].uv.v = k + oy / img->height;
+    prim.v[0].pos.x = x;
+    prim.v[0].pos.y = y;
+    prim.v[0].pos.z = 633.0f;
+    prim.v[1].pos.x = x1;
+    prim.v[1].pos.y = y;
+    prim.v[1].pos.z = 633.0f;
+    prim.v[2].pos.x = ix1;
+    prim.v[2].pos.y = iy0;
+    prim.v[2].pos.z = 633.0f;
+    prim.v[3].pos.x = ix0;
+    prim.v[3].pos.y = iy0;
+    prim.v[3].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
+
     return 1;
 }
 
@@ -7779,12 +7853,12 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
 void fn_800AF4E0(u8 alpha, u8 fade_alpha)
 {
     BattleState* b = &lbl_801BF7E0;
+    s32 row;
     ArmySlot* slot;
     BattleMonster* mon;
     ArmySlot tmp;
     s32 px;
     s32 py;
-    s32 row;
     s32 i;
 
     row = battle_hud_slot[b->unk3F8];
@@ -7817,8 +7891,8 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
 
         b->unk410 = v > 0 ? v : 0;
     }
+    fade_alpha = (b->unk410 * fade_alpha) / 128;
     if (b->unk410 != 0) {
-        fade_alpha = (b->unk410 * fade_alpha) / 128;
         fn_800C204C(b->unk3FC, b->unk3FD, px, py, fade_alpha);
     }
     if (b->phase == BATTLE_PHASE_MENU) {
@@ -7833,10 +7907,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
         s32 w;
         s32 h;
 
-        color = 0x80008000;
-        if (b->unk3F4 == 0) {
-            color = 0x808000;
-        }
+        color = alpha | (b->unk3F4 == 0 ? 0x808000 : 0x80008000);
         y = 0x15A;
         w = 0x50;
         h = 0x50;
@@ -7848,7 +7919,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
             y = b->unk3FD * 0x1C + 0xFE;
         }
         fn_800AA404(0, b->hud_rect[0] + 2, b->hud_rect[1] + 2, b->hud_rect[2] - 4, b->hud_rect[3] - 4, x + 2, y + 2,
-                    w - 4, h - 4, alpha | color);
+                    w - 4, h - 4, color);
         b->hud_rect[0] = x;
         b->hud_rect[1] = y;
         b->hud_rect[2] = w;
@@ -7861,6 +7932,7 @@ void fn_800AEEF0(u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     ArmySlotMonster* m;
+    MonsterStats* st;
     s32 mask;
     s32 side;
     s32 mon;
@@ -7878,6 +7950,7 @@ void fn_800AEEF0(u8 alpha)
     if (m == NULL) {
         return;
     }
+    st = &m->stats;
     flags = b->banner;
     w = 0;
     if (!(flags & 0x80)) {
@@ -7908,7 +7981,7 @@ void fn_800AEEF0(u8 alpha)
         f32 th;
         f32 sx;
         f32 sp;
-        s32 n;
+        int n;
 
         n = fn_800911B8(0x100, buf, MON_MSG(m->id, m->id + 0x1AB));
         sx = 24.0f;
@@ -7921,9 +7994,9 @@ void fn_800AEEF0(u8 alpha)
             sx *= k;
             sp *= k;
         }
-        tw = tw + 16.0f;
-        th = th + 8.0f;
-        x -= (s32) (tw * 0.5f);
+        tw += 16.0f;
+        th += 8.0f;
+        x -= (s32) (tw / 2.0f);
         fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
         fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
@@ -7934,7 +8007,7 @@ void fn_800AEEF0(u8 alpha)
         f32 th;
         f32 sx;
         f32 sp;
-        s32 n;
+        int n;
 
         n = fn_800911B8(0x100, buf, MON_MSG(m->id, m->id + 0x266));
         sx = 24.0f;
@@ -7947,9 +8020,9 @@ void fn_800AEEF0(u8 alpha)
             sx *= k;
             sp *= k;
         }
-        tw = tw + 16.0f;
-        th = th + 8.0f;
-        x -= (s32) (tw * 0.5f);
+        tw += 16.0f;
+        th += 8.0f;
+        x -= (s32) (tw / 2.0f);
         fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
         fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
@@ -7960,9 +8033,9 @@ void fn_800AEEF0(u8 alpha)
         f32 th;
         f32 sx;
         f32 sp;
-        s32 n;
+        int n;
 
-        n = fn_800911B8(0x100, buf, m->stats.skill[b->skill_slot].id + 0x552);
+        n = fn_800911B8(0x100, buf, st->skill[b->skill_slot].id + 0x552);
         sx = 24.0f;
         sp = 0.0f;
         fn_80091250(n, buf, &tw, &th, sx, -1.0f, sp);
@@ -7973,9 +8046,9 @@ void fn_800AEEF0(u8 alpha)
             sx *= k;
             sp *= k;
         }
-        tw = tw + 16.0f;
-        th = th + 8.0f;
-        x -= (s32) (tw * 0.5f);
+        tw += 16.0f;
+        th += 8.0f;
+        x -= (s32) (tw / 2.0f);
         fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
         fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
@@ -7986,7 +8059,7 @@ void fn_800AEEF0(u8 alpha)
         f32 th;
         f32 sx;
         f32 sp;
-        s32 n;
+        int n;
 
         n = fn_800911B8(0x100, buf, 0x43);
         sx = 24.0f;
@@ -7999,9 +8072,9 @@ void fn_800AEEF0(u8 alpha)
             sx *= k;
             sp *= k;
         }
-        tw = tw + 16.0f;
-        th = th + 8.0f;
-        x -= (s32) (tw * 0.5f);
+        tw += 16.0f;
+        th += 8.0f;
+        x -= (s32) (tw / 2.0f);
         fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
         fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
@@ -8076,51 +8149,17 @@ void fn_800AEA74(u8 t)
     GXColor c2;
     u8 fade;
     u8 alpha;
-    s32 off;
+    int off;
     f32 grow;
     f32 size;
     s32 spin;
-    s32 n;
 
-    if (t < 10) {
-        fade = 0;
-    } else if (t < 30) {
-        fade = ((t - 10) << 7) / 20;
-    } else {
-        fade = 0x80;
-    }
-    if (t < 10) {
-        alpha = ((t << 7) & 0x7F80) / 10;
-    } else if (t < 30) {
-        alpha = 0x80;
-    } else if (t < 50) {
-        alpha = 0x80 - (((t - 30) << 7) / 20);
-    } else {
-        alpha = 0;
-    }
-    if (t < 10) {
-        off = ((10 - t) * 0x140) / 10;
-    } else {
-        off = 0;
-    }
-    if (t < 30) {
-        grow = 0.0f;
-    } else if (t < 50) {
-        grow = (0.3f * (f32) (t - 30)) / 20.0f;
-    } else {
-        grow = 0.0f;
-    }
-    if (t < 10) {
-        n = ((10 - t) * 0x258) / 10;
-    } else {
-        n = 0;
-    }
-    size = (f32) n;
-    if (t < 10) {
-        spin = ((10 - t) << 17) / 10;
-    } else {
-        spin = 0;
-    }
+    fade = t < 10 ? 0 : (t < 30 ? ((t - 10) << 7) / 20 : 0x80);
+    alpha = t < 10 ? ((t << 7) & 0x7F80) / 10 : (t < 30 ? 0x80 : (t < 50 ? 0x80 - (((t - 30) << 7) / 20) : 0));
+    off = t < 10 ? ((10 - t) * 0x140) / 10 : 0;
+    grow = t < 30 ? 0.0f : (t < 50 ? (0.3f * (f32) (t - 30)) / 20.0f : 0.0f);
+    size = (f32) (t < 10 ? ((10 - t) * 0x258) / 10 : 0);
+    spin = t < 10 ? ((10 - t) << 17) / 10 : 0;
     {
         GXColor c1 = { 0x80, 0x80, 0x80, 0 };
 
@@ -8137,28 +8176,22 @@ void fn_800AEA74(u8 t)
 /* @fn fn_800AE768 */
 void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
 {
-    Formation* f;
-    f32 half_h;
-    f32 frame_w;
-    f32 icon;
-    f32 max_w;
-    f32 sx;
-    f32 spacing;
+    ArmySlot* as = fn_800A67E8(side, fn_800AE6DC(side));
+    Formation* f = fn_800A6A88(side, as->id & 0xF);
+    f32 half_h = 40.0f * scale;
+    f32 frame_w = 128.0f * scale;
+    f32 icon = 96.0f * scale;
+    f32 max_w = 226.0f * scale;
+    f32 sx = half_h;
+    f32 spacing = 0.0f;
     f32 w;
     f32 h;
-    s32 n;
+    int n;
     GXColor col[2] = { { 0, 0x80, 0, 0x80 }, { 0x80, 0, 0, 0x80 } };
     u16 codes[0x100];
 
-    f = fn_800A6A88(side, fn_800A67E8(side, fn_800AE6DC(side))->id & 0xF);
-    half_h = 40.0f * scale;
-    frame_w = 128.0f * scale;
-    icon = 96.0f * scale;
-    max_w = 226.0f * scale;
-    sx = half_h;
-    spacing = 0.0f;
     if (f != NULL) {
-        fn_800B00D8(5, f->marshal, 0, alpha, (f32) x - 0.5f * frame_w, (f32) y - icon, frame_w, icon);
+        fn_800B00D8(5, f->marshal, 0, alpha, (f32) x - frame_w / 2.0f, (f32) y - icon, frame_w, icon);
         if (f->marshal < MARSHAL_COUNT) {
             n = fn_800911B8(0x100, codes, f->marshal + 0x172);
             fn_80091250(n, codes, &w, &h, sx, half_h, spacing);
@@ -8169,17 +8202,16 @@ void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
                 sx *= k;
                 spacing *= k;
             }
-            ((u8*) col)[3 + side * 4] = alpha;
-            fn_80091810(&col[side], n, codes, (f32) (0x140 - (x - 0x140)) - w * 0.5f, (f32) y - h * 0.5f, sx, half_h,
+            col[side].a = alpha;
+            fn_80091810(&col[side], n, codes, (f32) (0x140 - (x - 0x140)) - w / 2.0f, (f32) y - h / 2.0f, sx, half_h,
                         spacing);
         }
         {
-            f32 q = icon * 0.5f;
-            f32 top = (f32) y - q;
+            f32 q = icon / 2.0f;
 
-            fn_800B00D8(1, f->monster[1], 0, alpha, ((f32) x - icon) - q, top, icon, icon);
+            fn_800B00D8(1, f->monster[1], 0, alpha, ((f32) x - icon) - q, (f32) y - q, icon, icon);
             fn_800B00D8(1, f->monster[0], 0, alpha, (f32) x - q, (f32) y, icon, icon);
-            fn_800B00D8(1, f->monster[2], 0, alpha, (f32) x + q, top, icon, icon);
+            fn_800B00D8(1, f->monster[2], 0, alpha, (f32) x + q, (f32) y - q, icon, icon);
         }
     }
 }
@@ -8546,11 +8578,12 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     case 9:
     case 10: {
         u16 code = fn_80091B60() | 0x2000;
+        s32 msg = p->kind + 0x3E;
 
         count = 0;
         buf[count++] = code;
         buf[count++] = code;
-        count += fn_800911B8(0x100 - count, buf + count, p->kind + 0x3E);
+        count += fn_800911B8(0x100 - count, buf + count, msg);
         n = count;
         break;
     }
@@ -8558,11 +8591,12 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     case 12:
     case 13: {
         u16 code = fn_80091B60() | 0x2000;
+        s32 msg = p->kind + 0x3F;
 
         count = 0;
         buf[count++] = code;
         buf[count++] = code;
-        count += fn_800911B8(0x100 - count, buf + count, p->kind + 0x3F);
+        count += fn_800911B8(0x100 - count, buf + count, msg);
         n = count;
         break;
     }
@@ -8583,15 +8617,8 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     sy = (s32) ((f32) sy + 240.0f);
     left = sx - (n * 12) / 2;
     y = sy - 12 - p->row * 24;
-    n = (s32) (624.0f - (f32) (n * 12));
-    if ((left > 16 ? left : 16) < n) {
-        n = left > 16 ? left : 16;
-    }
-    if ((y > 16 ? y : 16) < 0x1B8) {
-        y = y > 16 ? y : 16;
-    } else {
-        y = 0x1B8;
-    }
+    n = EFFECT_MIN(EFFECT_MAX(left, 16), (s32) (624.0f - (f32) (n * 12)));
+    y = EFFECT_MIN(EFFECT_MAX(y, 16), 0x1B8);
     a = GAME_DIV((p->age << 7), p->age_max);
     if (a >= 0x80) {
         a = GAME_DIV((p->hold << 7), p->hold_initial);
@@ -8613,15 +8640,8 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
         w = fn_800911B8(0x100, buf2, 0x49) * 12;
         y2 = y - 0x14;
         left = sx - w / 2;
-        x2 = (s32) (624.0f - (f32) w);
-        if ((left > 16 ? left : 16) < x2) {
-            x2 = left > 16 ? left : 16;
-        }
-        if ((y2 > 16 ? y2 : 16) < 0x1B8) {
-            y2 = y2 > 16 ? y2 : 16;
-        } else {
-            y2 = 0x1B8;
-        }
+        x2 = EFFECT_MIN(EFFECT_MAX(left, 16), (s32) (624.0f - (f32) w));
+        y2 = EFFECT_MIN(EFFECT_MAX(y2, 16), 0x1B8);
         if (p->target != 0) {
             col.g = 0x80 - (p->shown << 7) / p->target;
         }

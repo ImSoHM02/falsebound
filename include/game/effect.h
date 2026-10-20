@@ -73,11 +73,11 @@ s32 fn_800B799C(s32 side, s32 mon);
 /* Drawing helpers of the battle HUD. */
 void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale); /* team plate: marshal frame and name of the side's formation, the three monster icons */
 void fn_800AEA74(u8 t); /* intro transition frame t (0..50): fades a black screen, slides and zooms the two team plates, spins the emblem */
-void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, s32 alpha); /* result window for one monster: name, level and experience before the battle, stat rows that changed (before -> after), a level-up marker */
+void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* result window for one monster: name, level and experience before the battle, stat rows that changed (before -> after), a level-up marker */
 void fn_800B0F58(s32 x, s32 y, u8 alpha); /* two-sided summary panel: both formations' portraits and their scores */
 s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color); /* portrait of the monster in a window (x, y, w, h) with the window colour; 0 if there is none */
 s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha);       /* the same with a neutral window of the given alpha */
-s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, u8 alpha);                /* portrait of the side's marshal in a window; 0 if the formation has none */
+s32 fn_800B0DC4(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha);                /* portrait of the side's marshal in a window; 0 if the formation has none */
 void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim); /* filled rectangle (x, y, w, h) with an RGBA colour, the RGB scaled by BattleState.hud_dim when dim != 0; mode = prim_set_blend_mode mode */
 void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale);  /* highlight bar: two gradient quads (dark edges, bright middle row), width w * scale */
 void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);       /* line (x0, y0)-(x1, y1) of the given width (fn_800A00FC) with an RGBA colour */
@@ -88,10 +88,10 @@ void fn_800AEEF0(u8 alpha);     /* command banner: window and text for the selec
 s32 fn_800AED60(void);          /* draw the intro transition if it is running (1) */
 s32 fn_800AEDA0(void);          /* advance the intro transition, 1 while it (or a pending load of category 3) is running */
 s32 fn_800AEE20(s32 load);      /* load the formation's marshal and monster assets (when load != 0), reset the intro; returns 1 */
-s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
-s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
-s32 fn_800B03E8(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800B0110 with the whole image */
-s32 fn_800B00D8(s32 kind, s32 id, s32 flag, s32 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800AF7EC with no offset and natural scale */
+s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
+s32 fn_800B0110(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
+s32 fn_800B03E8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800B0110 with the whole image */
+s32 fn_800B00D8(u8 kind, u8 id, s32 flag, s32 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800AF7EC with no offset and natural scale */
 
 /* Monster handles and per-side accessors. */
 s32 fn_800AE47C(s32* mask, s32* side, s32* mon); /* pops the lowest monster of *mask: 1 and its side and monster, 0 when the mask is empty */
@@ -123,8 +123,8 @@ typedef struct BattleMenuRow {
 } BattleMenuRow; /* size 0x54 */
 
 /* Batch 2 (fn_800B1C28 onwards). */
-void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
-void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha); /* monster status plate: hp, status icons, energy pips */
+void fn_800B1C28(s32 x, s32 y, int side, u8 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
+void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* monster status plate: hp, status icons, energy pips */
 s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha); /* portrait cell `frame` (0..2) of the 64 x 64 sheet (asset kind 0, index 8) at (x, y) centre; 0 on bad input */
 void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color); /* fill and show one row (group 0..3) of the command menu for the monster: availability mask, labels, text slots */
 s32 fn_800B804C(s32 side, s32 mon);
@@ -146,9 +146,9 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode); /* drives the monster's model ani
 void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from); /* (re)initialise a battle monster from an army slot monster, NULL clears it */
 void fn_800C0CF4(s32 a, s32 mask);
 void fn_800C1BC0(s32 a);
-void fn_800B3DB8(s32 side, s32 mon); /* skill effect: replace the monster with a newly built one (summon/transform) */
+void fn_800B3DB8(int side, s32 mon); /* skill effect: replace the monster with a newly built one (summon/transform) */
 s32 fn_800B3FF8(s32 side, s32 arg, s32 mon); /* run the skill's effect module step, then the summon of fn_800B3DB8 once it reports done (1 = finished) */
-void fn_800B40A8(s32 side, s32 mon); /* summon variant of fn_800B3DB8 for the targets in BattleState.unk3F4 */
+void fn_800B40A8(int side, s32 mon); /* summon variant of fn_800B3DB8 for the targets in BattleState.unk3F4 */
 s32 fn_800B99B0(s32 side, s32 mon, s32 skill); /* play the sound cues of the skill card's item slot that match the current animation */
 s32 fn_800B4264(s32 side, s32 arg, s32 mon); /* fn_800B3FF8 for the summon variant fn_800B40A8 */
 void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon); /* debuff: lower the target's attack and energy by the skill's values */
