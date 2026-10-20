@@ -6,6 +6,15 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL /* fx_burst_step's ring colours are writable here too */
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -19,6 +28,14 @@
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x444C */
 #include "effect/lib/common/light_step.inc"
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x4C48 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xA50) */
@@ -47,16 +64,17 @@ typedef struct B062Work {
     /* 0x39C4 */ u8 noise[256];
 } B062Work;
 
-s32 _unresolved(B062Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_rb_a = { 0x28, 0x1E, 0x0A, 0x80 };
-    static const GXColor c_rb_b = { 0x28, 0x1E, 0x0A, 0x40 };
-    static const GXColor c_disc_a = { 0x40, 0x00, 0x40, 0x40 };
-    static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail_a = { 0x60, 0x60, 0x20, 0xC0 };
-    static const GXColor c_tail_b = { 0xA0, 0x00, 0x00, 0x60 };
-    static const GXColor c_bounce = { 0x70, 0x70, 0x80, 0x80 };
-    static const GXColor c_light = { 0xFF, 0xC0, 0x40, 0xFF };
+    static GXColor c_rb_a = { 0x28, 0x1E, 0x0A, 0x80 };
+    static GXColor c_rb_b = { 0x28, 0x1E, 0x0A, 0x40 };
+    static GXColor c_disc_a = { 0x40, 0x00, 0x40, 0x40 };
+    static GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_tail_a = { 0x60, 0x60, 0x20, 0xC0 };
+    static GXColor c_tail_b = { 0xA0, 0x00, 0x00, 0x60 };
+    static GXColor c_bounce = { 0x70, 0x70, 0x80, 0x80 };
+    static GXColor c_light = { 0xFF, 0xC0, 0x40, 0xFF };
+    B062Work* w;
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -66,12 +84,13 @@ s32 _unresolved(B062Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B062Work));
+        memset(arg, 0, sizeof(B062Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -121,9 +140,9 @@ s32 _unresolved(B062Work* w, s32 cmd)
         w->ribbon[0].width = 1.0f;
         w->ribbon[0].color_a = c_rb_a;
         w->ribbon[0].color_b = c_rb_b;
-        for (i = 0; i < w->ribbon[0].n + 1; i++) {
-            w->ribbon[0].ring[1][i] = -1;
-            w->ribbon[0].ring[0][i] = -1;
+        for (k = 0; k < w->ribbon[0].n + 1; k++) {
+            w->ribbon[0].ring[1][k] = -1;
+            w->ribbon[0].ring[0][k] = -1;
         }
         break;
     case 0x1D:
