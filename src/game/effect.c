@@ -7588,13 +7588,11 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 }
 
 /* @fn fn_800B0110 */
-s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+s32 fn_800B0110(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc;
     TplImage* img;
     HudQuad2Prim prim;
-    f32 x0;
-    f32 y0;
 
     desc = asset_get_image(kind, sub, index);
     if (desc == NULL) {
@@ -7621,10 +7619,10 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
     }
     prim.hdr.flags = 0x807;
     prim.hdr.count_m1 = 1;
-    prim.hdr.tex_layers = 0;
     prim.hdr.tag = 0x48;
-    x0 = x - 320.0f;
-    y0 = y - 240.0f;
+    prim.hdr.tex_layers = 0;
+    x -= 320.0f;
+    y -= 240.0f;
     prim.hdr.vtx_prog = 0x9D9DB;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
@@ -7642,39 +7640,37 @@ s32 fn_800B0110(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32
     }
     prim.uv0.u = ox / img->width;
     prim.uv0.v = oy / img->height;
-    prim.p0.x = x0;
-    prim.p0.y = y0;
-    prim.p0.z = 633.0f;
     prim.uv1.u = ex / img->width;
     prim.uv1.v = ey / img->height;
-    prim.p1.x = x0 + w;
-    prim.p1.y = y0 + h;
+    prim.p0.x = x;
+    prim.p0.y = y;
+    prim.p0.z = 633.0f;
+    prim.p1.x = x + w;
+    prim.p1.y = y + h;
     prim.p1.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
     return 1;
 }
 
 /* @fn fn_800B03E8 */
-s32 fn_800B03E8(s32 kind, s32 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
+s32 fn_800B03E8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return fn_800B0110(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
 /* @fn fn_800B00D8 */
-s32 fn_800B00D8(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h)
+s32 fn_800B00D8(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return fn_800AF7EC(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
 /* @fn fn_800AF7EC */
-s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
-    TplDescriptor* desc;
+    TplDescriptor* desc = asset_get_image(kind, sub, index);
     TplImage* img;
     FeatherPrim prim;
     GXColor c = { 0x80, 0x80, 0x80, 0 };
-    f32 x0;
-    f32 y0;
     f32 x1;
     f32 y1;
     f32 ix0;
@@ -7682,7 +7678,6 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     f32 ix1;
     f32 iy1;
 
-    desc = asset_get_image(kind, sub, index);
     c.a = alpha;
     if (desc == NULL) {
         return 0;
@@ -7717,15 +7712,15 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     prim.hdr.next = NULL;
 #endif
     prim.hdr.flags |= 0x40000;
-    x0 = x - 320.0f;
-    y0 = y - 240.0f;
+    x -= 320.0f;
+    y -= 240.0f;
     prim_set_blend_mode(&prim.hdr, 0);
     prim_set_tex(&prim.hdr, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     prim_set_mtx(&prim.hdr, 2);
-    x1 = x0 + w;
-    y1 = y0 + h;
-    ix0 = x0 + w * 0.15f;
-    iy0 = y0 + h * 0.15f;
+    x1 = x + w;
+    y1 = y + h;
+    ix0 = x + w * 0.15f;
+    iy0 = y + h * 0.15f;
     ix1 = x1 - w * 0.15f;
     iy1 = y1 - h * 0.15f;
 
@@ -7738,7 +7733,7 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
 
     /* right edge fades out */
     FEATHER_VERT(prim, 0, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
-    FEATHER_VERT(prim, 1, c, ex / img->width, oy / img->height, x1, y0);
+    FEATHER_VERT(prim, 1, c, ex / img->width, oy / img->height, x1, y);
     FEATHER_VERT(prim, 2, c, ex / img->width, ey / img->height, x1, y1);
     FEATHER_VERT(prim, 3, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
     prim.v[1].color.a = 0;
@@ -7749,23 +7744,23 @@ s32 fn_800AF7EC(s32 kind, s32 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f3
     FEATHER_VERT(prim, 0, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
     FEATHER_VERT(prim, 1, c, ex / img->width - 0.15f, ey / img->height - 0.15f, ix1, iy1);
     FEATHER_VERT(prim, 2, c, ex / img->width, ey / img->height, x1, y1);
-    FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x0, y1);
+    FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x, y1);
     prim.v[2].color.a = 0;
     prim.v[3].color.a = 0;
     gfx_draw_prim(&prim.hdr);
 
     /* left edge fades out */
-    FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x0, y0);
+    FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x, y);
     FEATHER_VERT(prim, 1, c, 0.15f + ox / img->width, 0.15f + oy / img->height, ix0, iy0);
     FEATHER_VERT(prim, 2, c, 0.15f + ox / img->width, ey / img->height - 0.15f, ix0, iy1);
-    FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x0, y1);
+    FEATHER_VERT(prim, 3, c, ox / img->width, ey / img->height, x, y1);
     prim.v[3].color.a = 0;
     prim.v[0].color.a = 0;
     gfx_draw_prim(&prim.hdr);
 
     /* top edge fades out */
-    FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x0, y0);
-    FEATHER_VERT(prim, 1, c, ex / img->width, oy / img->height, x1, y0);
+    FEATHER_VERT(prim, 0, c, ox / img->width, oy / img->height, x, y);
+    FEATHER_VERT(prim, 1, c, ex / img->width, oy / img->height, x1, y);
     FEATHER_VERT(prim, 2, c, ex / img->width - 0.15f, 0.15f + oy / img->height, ix1, iy0);
     FEATHER_VERT(prim, 3, c, 0.15f + ox / img->width, 0.15f + oy / img->height, ix0, iy0);
     prim.v[1].color.a = 0;
