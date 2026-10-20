@@ -55,6 +55,7 @@ R_PPC_REL24, R_PPC_EMB_SDA21 = 10, 109
 ANON_RE = eq.ANON_RE
 SAVE_RESTORE_RE = eq.SAVE_RESTORE_RE
 MAXDEPTH = 3
+TRACE = bool(os.environ.get("BEHAV_TRACE"))  # print every recorded access with its address (debugging the tool)
 
 D_LOAD = {32: (4, 0, 0), 33: (4, 1, 0), 34: (1, 0, 0), 35: (1, 1, 0), 40: (2, 0, 0), 41: (2, 1, 0), 42: (2, 0, 0),
           43: (2, 1, 0), 48: (4, 0, 1), 49: (4, 1, 1), 50: (8, 0, 1), 51: (8, 1, 1)}  # width, update, float
@@ -132,6 +133,7 @@ class Fn:
         self.unk = collections.Counter()             # (base desc, off) -> stores of unknown values
         self.calls = []                              # [(callee, args tuple, fargs tuple, fresh set)]
         self.nunk = 0                                # accesses with an unknown base
+        self.unk_kind = collections.Counter()        # the same by kind (L, S)
         self.stk = collections.Counter()             # (width, float, value desc) of narrow/float stack stores
         self.sst = collections.defaultdict(set)      # frame offset -> {(width, const desc / "v" / None)}
         self.frame = 0                               # stack frame size (stwu r1)
@@ -468,7 +470,7 @@ class Analyzer:
         pointer's offset plus the index's constant."""
         def cls(v):
             if v is None:
-                return "i"
+                return "u"  # unknown: may be the pointer itself, so pointer + unknown is unknown
             k = v[0][0]
             if k == "C":
                 return "c"
@@ -560,8 +562,12 @@ class Analyzer:
         if F is not None:
             if key is None:
                 F.nunk += 1
+                F.unk_kind["S" if store else "L"] += 1
             else:
                 F.acc[key].add(("S" if store else "L", width))
+                if TRACE:
+                    print("  trace %s %#x %s %s%s" % (os.path.basename(self.e.path), self._pc, "S" if store else "L",
+                                                     fmt_desc(key[0]), fmt_off(key[1])))
                 if store:
                     v = st["f"][rs] if flt else st["g"][rs]
                     d = self.desc(v)
@@ -591,6 +597,7 @@ class Analyzer:
         return d
 
     def step(self, F, st, pc):
+        self._pc = pc
         e = self.e
         w = struct.unpack(">I", self.text[pc:pc + 4])[0]
         op = w >> 26
@@ -616,7 +623,7 @@ class Analyzer:
                 elif x is not None and x[0][0] not in ("F", "H"):
                     self.setg(st, rd, (x[0], add_off(x[1], add)))
                 else:
-                    self.setg(st, rd, (("I",), None))  # an unknown value plus a constant: an index
+                    self.setg(st, rd, None)  # an unknown value plus a constant (may be a pointer)
         elif op in (24, 25):  # ori oris
             if w == 0x60000000:
                 return
@@ -1128,12 +1135,14 @@ def compare(T, C, amap=None):
             if off is None or is_x(off):
                 # an indexed access: hard only when the other side never accesses that base that way at all
                 # (another base read in a loop: the scratch instead of the work area)
-                seen = any(kind in kinds(other, k2) for k2 in other.acc if k2[0] == b)
+                rb = relax(b)
+                seen = any(kind in kinds(other, k2) for k2 in other.acc if relax(k2[0]) == rb)
                 # a field of an indexed element moved: both sides have indexed accesses of this kind on the base
                 # that the other lacks, and other indexed accesses on the base agree (the walk itself is the same)
                 anchored = off is not None and off[1] is not None and xmoved.get((b, kind)) == {"orig", "ours"} \
                     and xcommon.get(b, 0) >= 1 and xpair(b, kind)
-                sev = "H" if (not seen and b[0] != "deep") or anchored else "s"
+                # (when the other side has accesses of this kind it could not place, it may be one of those)
+                sev = "H" if (not seen and b[0] != "deep" and not other.unk_kind[kind]) or anchored else "s"
                 out.append((sev, "ACC", what + ("; the other side never %s that base" % (
                     "loads from" if kind == "L" else "stores to") if not seen else
                     "; an indexed field moved (other indexed fields of the base agree)" if anchored else "")))
@@ -1203,8 +1212,10 @@ def compare(T, C, amap=None):
         sev = "s"
         if consts and up_t and up_c and same_total and not any(has_x(d) for d in list(up_t) + list(up_c)):
             sev = "H"  # the same number of stores, some of them take another value: a substituted value
-        elif any(d[0] in ("C", "F") and d not in (ccnt if d in up_t else tcnt) for d in consts):
-            sev = "H" if same_total else "s"  # a constant the other side never stores there
+        elif any(d[0] in ("C", "F") and d not in (ccnt if d in up_t else tcnt)
+                 and not (ccnt if d in up_t else tcnt)[None] for d in consts):
+            # a constant the other side never stores there (and it has no store of an unknown value it could be)
+            sev = "H" if same_total else "s"
         out.append((sev, "STK", "stack stores (%s%d): orig has more {%s}, ours has more {%s}" % (
             "f" if fl else "", wd, ", ".join("%s x%d" % (fmt_desc(d), n) for d, n in sorted(up_t.items(), key=str)),
             ", ".join("%s x%d" % (fmt_desc(d), n) for d, n in sorted(up_c.items(), key=str)))))
@@ -1296,6 +1307,16 @@ def has_x(d):
             if z and z[0] == "x" or has_x(z):
                 return True
     return False
+
+
+def relax(d):
+    """A descriptor with the known parts of its indexed offsets dropped (they depend on where a loop's pointer or
+    index entered the dataflow, which differs with register allocation)."""
+    if isinstance(d, tuple):
+        if len(d) == 2 and d[0] == "x":
+            return ("x", None)
+        return tuple(relax(z) for z in d)
+    return d
 
 
 def fresh_only(x, y, reg):
