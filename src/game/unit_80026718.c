@@ -1580,8 +1580,8 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
             tr.color.b = 0x80;
         }
         fn_8002A048(&tr);
-        tr.color.r = 0x80;
         tr.blend = 1;
+        tr.color.r = 0x80;
         tr.color.g = 0x80;
         tr.color.b = 0x80;
     }
