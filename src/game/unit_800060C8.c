@@ -7885,16 +7885,14 @@ void fn_8000F748(void)
 void fn_8000EEA4(void)
 {
     MapScene* g = &g_map;
-    GXColor col = { 0x80, 0x80, 0x80, 0 };
     GXColor icon_col = { 0x80, 0x80, 0x80, 0 };
+    GXColor col = { 0x80, 0x80, 0x80, 0 };
     u32 frame;
     ArmySlot* a;
     HudMonView* mv;
     int mon;
     int page;
-    u8 i;
-    int y;
-    int x;
+    int i;
 
     frame = sys_frame_count_get();
     if (TestBit(g->info_state, 14) && fn_8002CC58(&g->info_alpha, 0x80, 0x20) == 0) {
@@ -7959,7 +7957,6 @@ void fn_8000EEA4(void)
         col.a = g->info_alpha;
         icon_col.a = g->info_alpha;
         i = 0;
-        y = 0;
         mv = (HudMonView*) ((u8*) a + mon * sizeof(ArmySlotMonster));
         do {
             if (mv->m.stats.skill[i].id != 0xFF) {
@@ -7970,21 +7967,20 @@ void fn_8000EEA4(void)
                 } else {
                     int ok = fn_80009274(g->unk31, g->tip_mon, i);
                     if (ok == 0) {
-                        col.b = col.g = col.r = 0x40;
+                        col.r = col.g = col.b = 0x40;
                     } else {
-                        col.b = col.g = col.r = 0x80;
+                        col.r = col.g = col.b = 0x80;
                     }
                 }
-                fn_800ABB5C(fn_8002B6D0(mv->m.stats.skill[i].id), &col, (f32) (g->info_x + 0x14), (f32) (g->info_y + 0xFE + y), 24.0f, 24.0f);
+                fn_800ABB5C(fn_8002B6D0(mv->m.stats.skill[i].id), &col, (f32) (g->info_x + 0x14), (f32) (g->info_y + 0xFE + i * 0x1C), 24.0f, 24.0f);
                 if (fn_8002B6D0(mv->m.stats.skill[i].id) == 0x41 || fn_8002B6D0(mv->m.stats.skill[i].id) == 0x43) {
-                    MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + y), 18.0f, 18.0f, 4.0f, &col, "%d", mv->m.stats.skill[i].uses);
+                    MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + i * 0x1C), 18.0f, 18.0f, 4.0f, &col, "%d", mv->m.stats.skill[i].uses);
                 } else {
-                    MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + y), 18.0f, 18.0f, 4.0f, &col, "\x81\x7C");
+                    MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + i * 0x1C), 18.0f, 18.0f, 4.0f, &col, "\x81\x7C");
                 }
-                fn_8002C8CC(g->info_x + 0x38, g->info_y + 0xF2 + y, 9, 0x18, &col, mv->m.stats.skill[i].id + 0x552);
+                fn_8002C8CC(g->info_x + 0x38, g->info_y + 0xF2 + i * 0x1C, 9, 0x18, &col, mv->m.stats.skill[i].id + 0x552);
             }
             i++;
-            y += 0x1C;
         } while (i < 3);
         if (frame % 30 > 0xF) {
             fn_8002CBC8(&g->info_alpha_b, 0x40, 5);
@@ -7992,12 +7988,10 @@ void fn_8000EEA4(void)
             fn_8002CC58(&g->info_alpha_b, 0x80, 5);
         }
         i = 0;
-        x = 0;
         do {
-            fn_80026BBC(2, 1, ARMY_MON(a, fn_8002CD64(i)).id, g->info_x + 0xD + x, g->info_y + g->info_h - 0x76, 0x50, 0x50,
+            fn_80026BBC(2, 1, ARMY_MON(a, fn_8002CD64(i)).id, g->info_x + 0xD + i * 0x57, g->info_y + g->info_h - 0x76, 0x50, 0x50,
                         &icon_col);
             i++;
-            x += 0x57;
         } while (i < 3);
     }
     fn_8000E704();
