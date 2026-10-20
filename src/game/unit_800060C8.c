@@ -419,8 +419,8 @@ void fn_80025724(int resume)
     MapScene* g = &g_map;
     HubScript* ctx;
     MissionScript* script;
-    int side;
-    int i;
+    s32 side;
+    s32 i;
     int k;
     int idx;
     int t;
@@ -4312,10 +4312,11 @@ void fn_8001B0B4(void)
  * builds the bases and units, shows their models and initialises the unit rings. */
 void fn_8001AE84(void)
 {
+    MapScene* g = &g_map;
     HubScript* ctx = hub_get_script();
     MissionScript* script = fn_8002B848();
     int s;
-    int i;
+    s32 i;
     int k;
 
     ctx->entry_b = fn_8002B7C8(script->start_cmd);
@@ -4327,20 +4328,20 @@ void fn_8001AE84(void)
     for (k = 0; k < 16; k++) {
         ctx->flag[k] = 0;
     }
-    g_map.day = script->header.start_day;
-    g_map.hour = script->header.start_hour;
-    g_map.minute = script->header.start_minute;
-    g_map.second = 0;
-    g_map.end_day = script->header.end_day;
-    g_map.end_hour = script->header.end_hour;
-    g_map.end_minute = script->header.end_minute;
-    g_map.unk36[0] = script->header.value10[0] * 10;
-    g_map.unk36[1] = script->header.value10[1] * 10;
-    g_map.unk36[2] = script->header.value10[2] * 10;
-    g_map.unk36[3] = script->header.value10[3] * 10;
-    g_map.unk36[4] = script->header.value10[4] * 10;
-    g_map.unk36[5] = script->header.value10[5] * 10;
-    g_map.unk36[6] = script->header.value10[6] * 10;
+    g->day = script->header.start_day;
+    g->hour = script->header.start_hour;
+    g->minute = script->header.start_minute;
+    g->second = 0;
+    g->end_day = script->header.end_day;
+    g->end_hour = script->header.end_hour;
+    g->end_minute = script->header.end_minute;
+    g->unk36[0] = script->header.value10[0] * 10;
+    g->unk36[1] = script->header.value10[1] * 10;
+    g->unk36[2] = script->header.value10[2] * 10;
+    g->unk36[3] = script->header.value10[3] * 10;
+    g->unk36[4] = script->header.value10[4] * 10;
+    g->unk36[5] = script->header.value10[5] * 10;
+    g->unk36[6] = script->header.value10[6] * 10;
     fn_8001AAF0();
     fn_8001A27C();
     for (s = 0; s < 3; s++) {
@@ -4802,10 +4803,10 @@ void fn_80019AAC(void)
             q->flags |= 0x20;
         }
     }
-    g->sel_count = 0;
     for (i = 0; i < 8; i++) {
         g_map_units[0][i].flags &= ~0x200;
     }
+    g->sel_count = 0;
     g->sel_side = 0;
     g->sel_unit = 0;
 }
@@ -4906,24 +4907,24 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
 void fn_80018F50(void)
 {
     MapUnit* u;
-    MapUnit* bases = &g_map_units[2][0];
     f32 best;
     f32 d;
     int idx;
     int k;
     int i;
+    MapUnit* bases = &g_map_units[2][0];
 
     for (i = 0; i < g_map.enemy_units; i++) {
         u = &g_map_units[1][i];
-        if (!TestBit(g_map_units[1][i].flags, 4)) {
-            if (TestBit(g_map_units[1][i].flags, 0)) {
-                if (TestBit(g_map_units[1][i].flags, 1)) {
+        if (!TestBit(u->flags, 4)) {
+            if (TestBit(u->flags, 0)) {
+                if (TestBit(u->flags, 1)) {
                     switch (u->ai_kind) {
                     case 0:
                         if (u->ai_state == 0) {
                             set_target(u, &bases[u->ai_target], 2, u->ai_target);
                         } else {
-                            g_map_units[1][i].flags &= ~2;
+                            u->flags &= ~2;
                         }
                         break;
                     case 1:
@@ -5010,7 +5011,7 @@ void fn_80018F50(void)
                                 fn_80019638(1, i, 2, idx);
                             }
                         }
-                    } else if (TestBit(g_map_units[1][i].flags, 0)) {
+                    } else if (TestBit(u->flags, 0)) {
                         fn_80019638(1, i, 0, u->ai_target);
                     }
                     break;
@@ -5431,33 +5432,33 @@ int fn_800178B8(int kind, int base)
 
     if (kind == 1) {
         snd_play(0x9008);
-        g->popup[1].flags |= 1;
         g->flags |= 1;
         lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
         g->popup[1].mode = 3;
         g->popup[1].id[2] = base;
     } else if (!TestBit(g->player_node_mask, base)) {
         snd_play(0x9007);
-        g->popup[1].flags |= 1;
         g->flags |= 1;
         lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
         g->popup[1].mode = 1;
         g->popup[1].value = g_map_nodes.node[base].value;
-        g->gold += g_map_nodes.node[base].value;
+        g->gold += g->popup[1].value;
         g->popup[1].id[0] = g_map_nodes.node[base].unk24;
-        if (g_map_nodes.node[base].unk24 < 0x3D) {
-            fn_800A6EBC(g_map_nodes.node[base].unk24);
+        if (g->popup[1].id[0] < 0x3D) {
+            fn_800A6EBC(g->popup[1].id[0]);
         }
         g->popup[1].id[2] = base;
         g->player_node_mask |= 1 << base;
         return 1;
     } else {
         snd_play(0x9007);
-        g->popup[1].flags |= 1;
         g->flags |= 1;
         lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
         g->popup[1].mode = 2;
         g->popup[1].id[2] = base;
@@ -5497,9 +5498,9 @@ void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step)
 {
     MapScene* g = &g_map;
     GXColor c = { 0, 0, 0, 0 };
-    f32 f;
     f32 r;
     f32 gr;
+    f32 f;
     f32 b;
     int s;
     int i;
@@ -5624,7 +5625,7 @@ void fn_80016B04(void)
     MapScene* g = &g_map;
     MapUnit* p;
     f32 range;
-    int b;
+    s32 b;
     int k;
     int i;
     int owner;
@@ -5852,8 +5853,8 @@ void fn_800166B8(void)
 {
     MapScene* g = &g_map;
     Vec scale = { 5.0f, 5.0f, 5.0f };
-    int i;
     int ang;
+    int i;
 
     fn_80096FB8(0x27, 1);
     model_set_scale(0x27, &scale);
@@ -5910,10 +5911,10 @@ void fn_800164C0(void)
     u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
     int s;
     int i;
-    int k;
+    f32* rp;
     int n;
     int ang;
-    f32* rp;
+    int k;
 
     for (s = 0; s < 3; s++) {
         if (s == 0) {
@@ -6250,10 +6251,10 @@ void fn_80015A24(void)
     g_map.clock[0].angle = 0.10471976f * (f32) g_map.minute;
     fn_8002AE84(&g_map.clock[0]);
     frac = (f32) g_map.time_left / (f32) g_map.time_total;
-    len = 162.0f * frac;
-    g_map.clock_bar.v[2].x = g_map.clock_bar.v[1].x = 74.0f + len;
     g_map.clock_bar.c[1][0] = g_map.clock_bar.c[2][0] = 0x80 - (int) (96.0f * frac);
     g_map.clock_bar.c[1][1] = g_map.clock_bar.c[2][1] = (int) (96.0f * ((f32) g_map.time_left / (f32) g_map.time_total)) + 0x20;
+    len = 162.0f * frac;
+    g_map.clock_bar.v[2].x = g_map.clock_bar.v[1].x = 74.0f + len;
     fn_8002B388(&g_map.clock_bar, NULL);
     if (g_map.mode == 3 || g->mode == 9) {
         fn_8002CBC8(&g->clock_alpha, 0, 8);
@@ -6597,21 +6598,21 @@ void fn_800140D0(void)
         if (fn_8002CC58(&g->radar_alpha, 0x80, 0x20) == 0) {
             g->unk5F0 &= ~0x4000;
         }
-        g->radar_sprite[4].s.color[3] = g->radar_sprite[3].s.color[3] = g->radar_sprite[2].s.color[3] = g->radar_sprite[1].s.color[3] =
-            g->radar_sprite[0].s.color[3] = (g->radar_alpha >> 2) * 3;
+        g->radar_sprite[0].s.color[3] = g->radar_sprite[1].s.color[3] = g->radar_sprite[2].s.color[3] = g->radar_sprite[3].s.color[3] =
+            g->radar_sprite[4].s.color[3] = (g->radar_alpha / 4) * 3;
     }
     if (TestBit(g->unk5F0, 0xF)) {
         if (fn_8002CBC8(&g->radar_alpha, 0, 0x20) == 0) {
             g->unk5F0 &= ~0x8000;
         }
-        g->radar_sprite[4].s.color[3] = g->radar_sprite[3].s.color[3] = g->radar_sprite[2].s.color[3] = g->radar_sprite[1].s.color[3] =
-            g->radar_sprite[0].s.color[3] = (g->radar_alpha >> 2) * 3;
+        g->radar_sprite[0].s.color[3] = g->radar_sprite[1].s.color[3] = g->radar_sprite[2].s.color[3] = g->radar_sprite[3].s.color[3] =
+            g->radar_sprite[4].s.color[3] = (g->radar_alpha / 4) * 3;
     }
-    hw = g->radar_sprite[0].s.w * 0.5f;
+    hw = g->radar_sprite[0].s.w / 2.0f;
     inv = 1440.0f / hw;
-    half = g->radar_sprite[1].s.w * 0.5f;
+    half = g->radar_sprite[1].s.w / 2.0f;
     ox = -320.0f + (f32) (g->radar_x + 5) + hw;
-    oy = (g->radar_sprite[0].s.h * 0.5f) + (-240.0f + (f32) (g->radar_y + 5));
+    oy = (g->radar_sprite[0].s.h / 2.0f) + (-240.0f + (f32) (g->radar_y + 5));
     fn_800ACB0C(1, (f32) g->radar_x, (f32) g->radar_y, (f32) ((int) g->radar_sprite[0].s.w + 0xA), (f32) ((int) g->radar_sprite[0].s.h + 0xA),
                 g->radar_alpha);
     g->radar_sprite[0].s.image = asset_get_image(g->radar_sprite[0].s.group, g->radar_sprite[0].s.index, g->radar_sprite[0].s.sub);
@@ -6638,11 +6639,11 @@ void fn_800140D0(void)
         if (!TestBit(g_map_units[0][i].flags, 4)) {
             if (TestBit(g_map_units[0][i].flags, 1)) {
                 g->radar_line.c0.a = g->radar_line.c1.a = g->radar_alpha;
-                hp = g->radar_sprite[2].s.w * 0.5f + (f32) (int) (bx + g_map_units[0][i].x / inv);
+                hp = g->radar_sprite[1].s.w / 2.0f + (f32) (int) (bx + g_map_units[0][i].x / inv);
                 g->radar_line_pts[0].x = hp;
-                g->radar_line_pts[0].y = g->radar_sprite[2].s.h * 0.5f + (f32) (int) (by + g_map_units[0][i].z / inv);
-                g->radar_line_pts[1].x = g->radar_sprite[2].s.w * 0.5f + (f32) (int) (bx + g_map_units[0][i].target_x / inv);
-                g->radar_line_pts[1].y = g->radar_sprite[2].s.h * 0.5f + (f32) (int) (by + g_map_units[0][i].target_z / inv);
+                g->radar_line_pts[0].y = g->radar_sprite[1].s.h / 2.0f + (f32) (int) (by + g_map_units[0][i].z / inv);
+                g->radar_line_pts[1].x = g->radar_sprite[1].s.w / 2.0f + (f32) (int) (bx + g_map_units[0][i].target_x / inv);
+                g->radar_line_pts[1].y = g->radar_sprite[1].s.h / 2.0f + (f32) (int) (by + g_map_units[0][i].target_z / inv);
                 fn_8002A63C(&g->radar_line);
             }
             fn_8002B1D4(&g->radar_sprite[1].s);
@@ -6655,10 +6656,10 @@ void fn_800140D0(void)
             fn_8002B1D4(&g->radar_sprite[2].s);
         }
     }
-    hp = g->radar_sprite[4].s.w * 0.5f;
+    hp = g->radar_sprite[4].s.w / 2.0f;
     g->radar_sprite[4].s.x = (f32) (int) ((ox - hp) + g->pointer.pos.x / inv);
     g->radar_sprite[4].s.y = (f32) (int) ((oy - hp) + g->pointer.pos.z / inv);
-    g->radar_sprite[4].s.color[3] = (int) ((f32) lbl_801821C0 * ((f32) g->radar_alpha * 0.0078125f));
+    g->radar_sprite[4].s.color[3] = (int) ((f32) g->radar_alpha * 0.0078125f * (f32) lbl_801821C0);
     fn_8002B1D4(&g->radar_sprite[4].s);
     if (g->unk4 % 15 < 8) {
         fn_8002CBC8(&lbl_801821C0, 0x20, 7);
@@ -6672,6 +6673,8 @@ void fn_800140D0(void)
 void fn_80013C84(void)
 {
     MapScene* g = &g_map;
+    int i;
+
     g->stat_flags = 0;
     g->unk780 = 0;
     g->stat_side = 0;
@@ -6750,30 +6753,15 @@ void fn_80013C84(void)
     g->stat_bar.flags = 0x180000;
     g->stat_bar.draw_count = 0;
     g->stat_bar.blend = 0;
-    g->stat_bar.c[0][0] = 0;
-    g->stat_bar.c[0][1] = 0x20;
-    g->stat_bar.c[0][2] = 0;
-    g->stat_bar.c[0][3] = 0x80;
-    g->stat_bar.c[1][0] = 0;
-    g->stat_bar.c[1][1] = 0x20;
-    g->stat_bar.c[1][2] = 0;
-    g->stat_bar.c[1][3] = 0x80;
-    g->stat_bar.c[2][0] = 0;
-    g->stat_bar.c[2][1] = 0x80;
-    g->stat_bar.c[2][2] = 0;
-    g->stat_bar.c[2][3] = 0x80;
-    g->stat_bar.c[3][0] = 0;
-    g->stat_bar.c[3][1] = 0x80;
-    g->stat_bar.c[3][2] = 0;
-    g->stat_bar.c[3][3] = 0x80;
-    g->stat_bar.v[0].x = 0.0f;
-    g->stat_bar.v[0].y = 0.0f;
-    g->stat_bar.v[1].x = 0.0f;
-    g->stat_bar.v[1].y = 0.0f;
-    g->stat_bar.v[2].x = 0.0f;
-    g->stat_bar.v[2].y = 0.0f;
-    g->stat_bar.v[3].x = 0.0f;
-    g->stat_bar.v[3].y = 0.0f;
+    g->stat_bar.c[0][1] = g->stat_bar.c[1][1] = 0x20;
+    g->stat_bar.c[2][1] = g->stat_bar.c[3][1] = 0x80;
+    for (i = 0; i < 4; i++) {
+        g->stat_bar.c[i][0] = 0;
+        g->stat_bar.c[i][2] = 0;
+        g->stat_bar.c[i][3] = 0x80;
+        g->stat_bar.v[i].x = 0.0f;
+        g->stat_bar.v[i].y = 0.0f;
+    }
 
     g->stat_trail.flags = 0x30000000;
     g->stat_trail.draw_count = 0;
@@ -6864,11 +6852,11 @@ void fn_80013614(void)
     if (TestBit(g->stat_flags, 9)) {
         if (fn_8002CB6C(&g->stat_anim[0], -280.0f, 29.6f) == 0) {
             g->stat_flags &= ~0x200;
-            g->unk5F0 |= 1;
             g->unk8--;
             g->stat_flags &= ~1;
             lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
             g->stat_anim[0] = 16.0f;
+            g->unk5F0 |= 1;
             g->stat_anim[1] = 480.0f;
             g->stat_anim[2] = 280.0f;
             g->stat_anim[3] = 162.0f;
@@ -7884,16 +7872,14 @@ void fn_8000F748(void)
 void fn_8000EEA4(void)
 {
     MapScene* g = &g_map;
-    GXColor col = { 0x80, 0x80, 0x80, 0 };
     GXColor icon_col = { 0x80, 0x80, 0x80, 0 };
+    GXColor col = { 0x80, 0x80, 0x80, 0 };
     u32 frame;
     ArmySlot* a;
     HudMonView* mv;
     int mon;
     int page;
-    u8 i;
-    int y;
-    int x;
+    int i;
 
     frame = sys_frame_count_get();
     if (TestBit(g->info_state, 14) && fn_8002CC58(&g->info_alpha, 0x80, 0x20) == 0) {
@@ -7942,7 +7928,7 @@ void fn_8000EEA4(void)
     } else {
         mon = 3;
     }
-    if ((u32) (g->phase - 0xC) <= 1U || g->phase == 0xE) {
+    if (g->phase == 0xC || g->phase == 0xD || g->phase == 0xE) {
         if (g->info_kind == 2) {
             page = 3;
         }
@@ -7958,7 +7944,6 @@ void fn_8000EEA4(void)
         col.a = g->info_alpha;
         icon_col.a = g->info_alpha;
         i = 0;
-        y = 0;
         mv = (HudMonView*) ((u8*) a + mon * sizeof(ArmySlotMonster));
         do {
             if (mv->m.stats.skill[i].id != 0xFF) {
@@ -7969,21 +7954,20 @@ void fn_8000EEA4(void)
                 } else {
                     int ok = fn_80009274(g->unk31, g->tip_mon, i);
                     if (ok == 0) {
-                        col.b = col.g = col.r = 0x40;
+                        col.r = col.g = col.b = 0x40;
                     } else {
-                        col.b = col.g = col.r = 0x80;
+                        col.r = col.g = col.b = 0x80;
                     }
                 }
-                fn_800ABB5C(fn_8002B6D0(mv->m.stats.skill[i].id), &col, (f32) (g->info_x + 0x14), (f32) (g->info_y + 0xFE + y), 24.0f, 24.0f);
+                fn_800ABB5C(fn_8002B6D0(mv->m.stats.skill[i].id), &col, (f32) (g->info_x + 0x14), (f32) (g->info_y + 0xFE + i * 0x1C), 24.0f, 24.0f);
                 if (fn_8002B6D0(mv->m.stats.skill[i].id) == 0x41 || fn_8002B6D0(mv->m.stats.skill[i].id) == 0x43) {
-                    MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + y), 18.0f, 18.0f, 4.0f, &col, "%d", mv->m.stats.skill[i].uses);
+                    MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + i * 0x1C), 18.0f, 18.0f, 4.0f, &col, "%d", mv->m.stats.skill[i].uses);
                 } else {
-                    MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + y), 18.0f, 18.0f, 4.0f, &col, "\x81\x7C");
+                    MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + i * 0x1C), 18.0f, 18.0f, 4.0f, &col, "\x81\x7C");
                 }
-                fn_8002C8CC(g->info_x + 0x38, g->info_y + 0xF2 + y, 9, 0x18, &col, mv->m.stats.skill[i].id + 0x552);
+                fn_8002C8CC(g->info_x + 0x38, g->info_y + 0xF2 + i * 0x1C, 9, 0x18, &col, mv->m.stats.skill[i].id + 0x552);
             }
             i++;
-            y += 0x1C;
         } while (i < 3);
         if (frame % 30 > 0xF) {
             fn_8002CBC8(&g->info_alpha_b, 0x40, 5);
@@ -7991,12 +7975,10 @@ void fn_8000EEA4(void)
             fn_8002CC58(&g->info_alpha_b, 0x80, 5);
         }
         i = 0;
-        x = 0;
         do {
-            fn_80026BBC(2, 1, ARMY_MON(a, fn_8002CD64(i)).id, g->info_x + 0xD + x, g->info_y + g->info_h - 0x76, 0x50, 0x50,
+            fn_80026BBC(2, 1, ARMY_MON(a, fn_8002CD64(i)).id, g->info_x + 0xD + i * 0x57, g->info_y + g->info_h - 0x76, 0x50, 0x50,
                         &icon_col);
             i++;
-            x += 0x57;
         } while (i < 3);
     }
     fn_8000E704();
@@ -8242,6 +8224,7 @@ static void sel_outline_update(void)
 void fn_8000E210(void)
 {
     MapScene* g = &g_map;
+    int i;
 
     g_map.menu_state = 0;
     g_map.unkC38 = 0;
@@ -8362,26 +8345,13 @@ void fn_8000E210(void)
     g_map.hp_bar.blend = 0;
     g_map.hp_bar.c[0][1] = g_map.hp_bar.c[1][1] = 0x20;
     g_map.hp_bar.c[2][1] = g_map.hp_bar.c[3][1] = 0x80;
-    g_map.hp_bar.c[0][0] = 0;
-    g_map.hp_bar.c[0][2] = 0;
-    g_map.hp_bar.c[0][3] = 0x80;
-    g_map.hp_bar.v[0].x = 0.0f;
-    g_map.hp_bar.v[0].y = 0.0f;
-    g_map.hp_bar.c[1][0] = 0;
-    g_map.hp_bar.c[1][2] = 0;
-    g_map.hp_bar.c[1][3] = 0x80;
-    g_map.hp_bar.v[1].x = 0.0f;
-    g_map.hp_bar.v[1].y = 0.0f;
-    g_map.hp_bar.c[2][0] = 0;
-    g_map.hp_bar.c[2][2] = 0;
-    g_map.hp_bar.c[2][3] = 0x80;
-    g_map.hp_bar.v[2].x = 0.0f;
-    g_map.hp_bar.v[2].y = 0.0f;
-    g_map.hp_bar.c[3][0] = 0;
-    g_map.hp_bar.c[3][2] = 0;
-    g_map.hp_bar.c[3][3] = 0x80;
-    g_map.hp_bar.v[3].x = 0.0f;
-    g_map.hp_bar.v[3].y = 0.0f;
+    for (i = 0; i < 4; i++) {
+        g->hp_bar.c[i][0] = 0;
+        g->hp_bar.c[i][2] = 0;
+        g->hp_bar.c[i][3] = 0x80;
+        g->hp_bar.v[i].x = 0.0f;
+        g->hp_bar.v[i].y = 0.0f;
+    }
 }
 
 /* The garrison list screen of a base: unit icons, monster portraits and HP bars, the facility icons, the item and

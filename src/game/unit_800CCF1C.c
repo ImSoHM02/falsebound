@@ -44,7 +44,6 @@ void fn_800CFD84(int arg)
     static const u16 title_models[3] = { 0x37B, 0x37A, 0x37C };
     TitleState* s = &lbl_801D108C;
     int i;
-    int j;
 
     if (arg >= 0) {
         game_memset(s, 0, sizeof(TitleState));
@@ -91,8 +90,8 @@ void fn_800CFD84(int arg)
             lbl_801D1084 = 1;
         }
     }
-    for (j = 0; j < 3; j++) {
-        int slot = j + 0x11;
+    for (i = 0; i < 3; i++) {
+        s32 slot = i + 0x11;
 
         fn_80096FB8(slot, 0);
         fn_80096EC0(slot, 0);
@@ -110,7 +109,7 @@ void fn_800CFD84(int arg)
 
 void fn_800CFC70(void)
 {
-    int i;
+    int i = 0;
 
     {
         GXColor c1 = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -118,16 +117,16 @@ void fn_800CFC70(void)
         Vec3 i1 = { 0.0f, 370.0f, 50.0f };
         HSD_LightSpotDesc spot = { 29.1f, 1, 0.64f, 90.0f, 3 };
 
-        fn_800A4294(0, 0xC, &c1, &p1, &i1, &spot);
+        fn_800A4294(i++, 0xC, &c1, &p1, &i1, &spot);
     }
     {
         GXColor c2 = { 0xFF, 0xFF, 0xFF, 0xFF };
         Vec3 p2 = { 0.0f, -62.6f, 403.8f };
         HSD_LightPointDesc point = { 0.99f, 30.0f, 3 };
 
-        fn_800A46E4(1, 0xC, &c2, &p2, &point);
+        fn_800A46E4(i++, 0xC, &c2, &p2, &point);
     }
-    for (i = 2; i < 8; i++) {
+    for (; i < 8; i++) {
         fn_800A4B94(i);
     }
 }
@@ -834,7 +833,7 @@ int fn_800CE7F0(void)
     return found;
 }
 
-void fn_800CE758(int on)
+void fn_800CE758(s32 on)
 {
     TitleState* s = &lbl_801D108C;
     int i;
