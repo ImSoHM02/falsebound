@@ -4103,3 +4103,46 @@ Tools (worktree `build/link6/`): `fam2.py` (transforms), `famrun.py MOD [--produ
 (line-move climb on a whole-module file), `perm.py FILE MOD FN LINE...` (all orders of some lines), `sbs.py` (side by side),
 `left.py` (unlinked modules by non-exact count), `fuzz.py OLD NEW`, `beamzs.py`, `fix039.py`, `s_*.py` (vrun specs); it uses
 lane R's `fsc.py`/`prag.py`/`wform.py` (`build/r`) and lane O's `vrun.py` (`build/lo`).
+
+## Link lane 7: the rest of the burst family, bounce and spin-quad bodies, bolts (2026-10-21, Opus)
+
+**Eight modules linked: b044, b050, b051, b062, b067, b070, b090, b148** (68 of 233 with them), all in the writable-colour form.
+Gates: `233 files OK`, `main.dol: OK`, `equiv_check` WARN 116, MISSING 0, fuzzy against the lane's start 29 rose, 0 dropped
+(exact effect functions 4724 -> 4744), `data_check --modules` clean for the eight, `pcchk.py` clean (also for b049, b053, b104,
+b120, b155, b160, z168).
+
+Levers (each found by scripted variant products, `build/e7/vr.py` with spec files):
+
+* **Two-point loops walk `p = &pts[j];` at the top of the body** (b148, b090, b120), not `p = pts; ... p++` or a `for` with
+  `p++`: the pointer then takes the target's register above `slot`, and a counter-role search over every loop of the function
+  (`build/e7/roles.py`) settles the rest (b148: the 0x20 case on `i`/`j`, the 0x24 case on `k`/`i`).
+* **The start probe and later points are separate objects or reuse `pts[0]`** (stack map with `build/e7/soff.py`): b090's last disc
+  and light position is `pts[0]`, b104 has its own probe `tv`; b050 and b104 needed the Vec declaration orders permuted
+  (`build/e7/dperm.py`).
+* **Original oddities kept:** b090's ring clear reads `w->ribbon[0].n` whatever the slot (every ribbon has n = 8, so it is the same
+  bound); b044's switch value is held in a `frame` local that `sel` reuses (the target does not reload `w->frame`).
+* **More chained lives:** beams and quads (`life = life_max = K`), rings (`life = pad2 = K`), b090's ribbons; b070's beam position
+  stored after `drot`, its sprite angle written after the radius (inline in sin/cos for the second branch), `pos.y += 2.0f`.
+* **The zero stores of the two points in z/y pairs** (`pts[1].z, pts[0].z, pts[1].y, pts[0].y`).
+* **`fx_bounce_step` and `fx_spinquads_step` exact** (b049, b050, b051, b062, b067): `f32 depth[4]` (a 16-byte slot), the
+  case-1 and case-3 swap temps at function scope, case 2's block-scope `Vec t1; Vec t0;` used as two separate swaps
+  (`t0 = v[0]; v[0] = v[2]; v[2] = t0; t1 = v[1]; ...`), the corners as chained stores (`c[1].x = c[2].x = sz;
+  c[0].x = c[3].x = -sz; c[0].y = c[1].y = sz; c[2].y = c[3].y = -sz; c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;`) and the
+  cos result into `f` before `f = 0.5f * (d->wave + f)`.
+* **`fx_bolts_step` 86.6 -> 96.6%** (b049, b155, b160, z168): the jagged path is an inline helper on a parameter block
+  (`FxBoltPath {n, amp, a, b, pp}`, `fx_bolt_path(&hx)`, lane L's arch lever): the original's stack slots 0x3C..0x60 are that
+  block. Left: see `hard-functions.md`.
+* **b104** (structure exact, 20 register words): b041's arch helper, the counts table as a `static const` struct copied into a
+  local after `ot = fn_800A1998()` (its template is the first thing in the pool), `fx_noise_fill`, `fx_light_step_c`, the twists
+  indexing `w->path[j][idx]`.
+
+Not linked: b104 (20 register words), b053 (105 register words, plus `fx_tubes_step`), b120 and b155 (`_unresolved` exact in the
+writable form, blocked by `fx_rkt_tubes_step`/`fx_rkt_sparks_step` and `fx_bolts_step`); b061/b057's afterimage block and the
+rocket bodies were not reached. b104, b053, b120 and b155 are committed in the const form; their writable forms are
+`build/e7/*_best_writable.c` (copy them in when the blockers go, then `wform.py`/`linkmod.py`).
+
+Tools (worktree `build/e7/`): `vr.py MOD FN BASE SPEC [--product] [--best OUT]` (text-variant products, `VR_STACK=1` masks stack
+offsets), `dperm.py` (declaration permutations), `mv.py` (move one line), `roles.py` (counter-role variants for `vr.py` specs),
+`dd.py` (`-r` registers, `-s` stack masked), `rmap.py` (register map), `soff.py` (stack offsets side by side), `fa.py` (lane 6's
+family options to a file), `cform.py` (const form of a writable-form source), `mk104*.py`, `mkbolt.py`, `s_*.py` (specs); it uses
+lane 6's `famrun.py`/`famlink.py` (`build/link6`), lane R's `fsc.py`/`wform.py` (`build/r`) and `linkmod.py` (`build/nl`).
