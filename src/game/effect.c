@@ -7442,23 +7442,22 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
 {
     BattleState* b = &lbl_801BF7E0;
     BarPrim prim;
-    GXColor c = { 0, 0, 0, 0 };
     GXColor col;
+    GXColor c = { 0, 0, 0, 0 };
+    GXColor bright;
     GXColor dark;
-    s32 xi;
-    s32 yi;
-    s32 ym;
     f32 x1;
 
+    x1 = (f32) w * scale;
     c.r = color >> 24;
     c.g = color >> 16;
     c.b = color >> 8;
     c.a = color;
     prim.hdr.flags = 0x86;
     prim.hdr.count_m1 = 3;
-    prim.hdr.tex_layers = 0;
     prim.hdr.tag = 0x58;
     col = c;
+    prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x9B9B9B9B;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
@@ -7472,36 +7471,36 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
         col.g = (col.g * b->hud_dim) / 128;
         col.b = (col.b * b->hud_dim) / 128;
     }
-    xi = (s32) ((f32) x - 320.0f);
-    yi = (s32) ((f32) y - 240.0f);
-    x1 = (f32) xi + (f32) w * scale;
-    ym = yi + h / 2;
+
+    bright = col;
+    col.r /= 4;
+    col.g /= 4;
+    col.b /= 4;
+    x = (s32) ((f32) x - 320.0f);
+    y = (s32) ((f32) y - 240.0f);
     dark = col;
-    dark.r = col.r / 4;
-    dark.g = col.g / 4;
-    dark.b = col.b / 4;
+    prim.v[2].color = bright;
+    prim.v[3].color = bright;
     prim.v[0].color = dark;
     prim.v[1].color = dark;
-    prim.v[2].color = col;
-    prim.v[3].color = col;
-    prim.v[0].pos.x = (f32) xi;
-    prim.v[0].pos.y = (f32) yi;
+    prim.v[0].pos.x = (f32) x;
+    prim.v[0].pos.y = (f32) y;
     prim.v[0].pos.z = 633.0f;
-    prim.v[1].pos.x = x1;
-    prim.v[1].pos.y = (f32) yi;
+    prim.v[1].pos.x = (f32) x + x1;
+    prim.v[1].pos.y = (f32) y;
     prim.v[1].pos.z = 633.0f;
-    prim.v[2].pos.x = x1;
-    prim.v[2].pos.y = (f32) ym;
+    prim.v[2].pos.x = (f32) x + x1;
+    prim.v[2].pos.y = (f32) (y + h / 2);
     prim.v[2].pos.z = 633.0f;
-    prim.v[3].pos.x = (f32) xi;
-    prim.v[3].pos.y = (f32) ym;
+    prim.v[3].pos.x = (f32) x;
+    prim.v[3].pos.y = (f32) (y + h / 2);
     prim.v[3].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
-    prim.v[0].pos.x = (f32) xi;
-    prim.v[0].pos.y = (f32) (yi + h);
+    prim.v[0].pos.x = (f32) x;
+    prim.v[0].pos.y = (f32) (y + h);
     prim.v[0].pos.z = 633.0f;
-    prim.v[1].pos.x = x1;
-    prim.v[1].pos.y = (f32) (yi + h);
+    prim.v[1].pos.x = (f32) x + x1;
+    prim.v[1].pos.y = (f32) (y + h);
     prim.v[1].pos.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
 }
@@ -7511,13 +7510,10 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 {
     BattleState* b = &lbl_801BF7E0;
     GfxRectPrim prim;
-    GXColor c = { 0, 0, 0, 0 };
-    s32 xi;
-    s32 yi;
 
     prim.hdr.flags = 7;
-    prim.hdr.count_m1 = 1;
     prim.hdr.tag = 0x30;
+    prim.hdr.count_m1 = 1;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
@@ -7527,23 +7523,26 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 #endif
     prim_set_blend_mode(&prim.hdr, mode);
     prim_set_mtx(&prim.hdr, 2);
-    c.r = color >> 24;
-    c.g = color >> 16;
-    c.b = color >> 8;
-    c.a = color;
-    prim.color = c;
+    {
+        GXColor c = { 0, 0, 0, 0 };
+        c.r = color >> 24;
+        c.g = color >> 16;
+        c.b = color >> 8;
+        c.a = color;
+        prim.color = c;
+    }
     if (dim != 0) {
         prim.color.r = (prim.color.r * b->hud_dim) / 128;
         prim.color.g = (prim.color.g * b->hud_dim) / 128;
         prim.color.b = (prim.color.b * b->hud_dim) / 128;
     }
-    xi = (s32) ((f32) x - 320.0f);
-    yi = (s32) ((f32) y - 240.0f);
-    prim.p0.x = (f32) xi;
-    prim.p0.y = (f32) yi;
+    x = (s32) ((f32) x - 320.0f);
+    y = (s32) ((f32) y - 240.0f);
+    prim.p0.x = (f32) x;
+    prim.p0.y = (f32) y;
     prim.p0.z = 633.0f;
-    prim.p1.x = (f32) (xi + w);
-    prim.p1.y = (f32) (yi + h);
+    prim.p1.x = (f32) (x + w);
+    prim.p1.y = (f32) (y + h);
     prim.p1.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
 }
@@ -7552,19 +7551,15 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 {
     GfxRectPrim prim;
-    s32 ax;
-    s32 ay;
-    s32 bx;
-    s32 by;
 
-    ax = (s32) ((f32) x0 - 320.0f);
-    ay = (s32) ((f32) y0 - 240.0f);
-    bx = (s32) ((f32) x1 - 320.0f);
-    by = (s32) ((f32) y1 - 240.0f);
+    x0 = (s32) ((f32) x0 - 320.0f);
+    y0 = (s32) ((f32) y0 - 240.0f);
+    x1 = (s32) ((f32) x1 - 320.0f);
+    y1 = (s32) ((f32) y1 - 240.0f);
     fn_800A00FC(width, 5);
     prim.hdr.flags = 2;
-    prim.hdr.count_m1 = 1;
     prim.hdr.tag = 0x30;
+    prim.hdr.count_m1 = 1;
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
@@ -7578,11 +7573,11 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     prim.color.g = color >> 16;
     prim.color.b = color >> 8;
     prim.color.a = color;
-    prim.p0.x = (f32) ax;
-    prim.p0.y = (f32) ay;
+    prim.p0.x = (f32) x0;
+    prim.p0.y = (f32) y0;
     prim.p0.z = 633.0f;
-    prim.p1.x = (f32) bx;
-    prim.p1.y = (f32) by;
+    prim.p1.x = (f32) x1;
+    prim.p1.y = (f32) y1;
     prim.p1.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
     fn_800A00FC(-1, -1);
