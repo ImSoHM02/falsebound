@@ -4916,15 +4916,15 @@ void fn_80018F50(void)
 
     for (i = 0; i < g_map.enemy_units; i++) {
         u = &g_map_units[1][i];
-        if (!TestBit(g_map_units[1][i].flags, 4)) {
-            if (TestBit(g_map_units[1][i].flags, 0)) {
-                if (TestBit(g_map_units[1][i].flags, 1)) {
+        if (!TestBit(u->flags, 4)) {
+            if (TestBit(u->flags, 0)) {
+                if (TestBit(u->flags, 1)) {
                     switch (u->ai_kind) {
                     case 0:
                         if (u->ai_state == 0) {
                             set_target(u, &bases[u->ai_target], 2, u->ai_target);
                         } else {
-                            g_map_units[1][i].flags &= ~2;
+                            u->flags &= ~2;
                         }
                         break;
                     case 1:
@@ -5011,7 +5011,7 @@ void fn_80018F50(void)
                                 fn_80019638(1, i, 2, idx);
                             }
                         }
-                    } else if (TestBit(g_map_units[1][i].flags, 0)) {
+                    } else if (TestBit(u->flags, 0)) {
                         fn_80019638(1, i, 0, u->ai_target);
                     }
                     break;
