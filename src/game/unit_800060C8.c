@@ -419,8 +419,8 @@ void fn_80025724(int resume)
     MapScene* g = &g_map;
     HubScript* ctx;
     MissionScript* script;
-    int side;
-    int i;
+    s32 side;
+    s32 i;
     int k;
     int idx;
     int t;
