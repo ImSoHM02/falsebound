@@ -182,7 +182,7 @@ s32 _unresolved(B103Work* w, s32 cmd)
                 w->beams[slot].c0 = c_beam0;
                 w->beams[slot].c1 = c_beam1;
                 w->beams[slot].nseg = 0x37;
-                w->beams[slot].seed = (u8)(rand() >> 4);
+                w->beams[slot].seed = (rand() >> 4) & 0xFF;
                 w->beams[slot].table = w->noise;
                 w->beams[slot].scale = 1.79999995f;
                 w->beams[slot].half = 0.800000012f;
@@ -243,13 +243,13 @@ s32 _unresolved(B103Work* w, s32 cmd)
                     w->tails[slot].delay = 0;
                     w->tails[slot].flags = 2;
                     w->tails[slot].tex = w->tex2;
+                    w->tails[slot].variant = 0xD;
                     w->tails[slot].nseg = 0x19;
                     w->tails[slot].seed = (rand() >> 4) & 0xFF;
                     w->tails[slot].table = w->noise;
                     w->tails[slot].scale = 1.79999995f;
                     w->tails[slot].length = 0.600000024f;
                     w->tails[slot].dlength = 0.0199999996f;
-                    w->tails[slot].variant = 0xD;
                     w->tails[slot].fade = 0xC;
                     w->tails[slot].color_a = c_tail_a;
                     w->tails[slot].color_a.r += (rand() >> 4) & 0x3F;
