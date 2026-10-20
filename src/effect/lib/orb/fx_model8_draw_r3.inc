@@ -3,7 +3,8 @@
  * Draws the eight model shells of a model-chain effect (fx_model8_mtx built the matrices): for every model
  * whose progress is in (0, 0x4000) 24 quads, each taking its texture coordinates from the screen copy at the
  * outer grid (fx_quad_screen_uv) and its geometry from the inner grid, in the model's matrix, tinted with
- * the two shell colours. The depth of every quad is the work area's k14.
+ * the two shell colours. The depth of every quad is the work area's k14. z171's copy binds its own texture
+ * (fx_quad_texture mode 8, w->tex) where the library body takes the screen copy (mode 2).
  */
 typedef struct FxModel8DrawWork_fxmodel8drawr3 {
     /* 0x000 */ u8 pad0[0x40];
@@ -45,9 +46,9 @@ static void fx_model8_draw_r3(void* unused, FxModel8DrawWork_fxmodel8drawr3* w, 
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
     if (w->k2460 == 0) {
-        fx_quad_texture(&q.q, w->tex, 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+        fx_quad_texture(&q.q, w->tex, 8, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     } else {
-        fx_quad_texture(&q.q, w->tex, 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+        fx_quad_texture(&q.q, w->tex, 8, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     }
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {

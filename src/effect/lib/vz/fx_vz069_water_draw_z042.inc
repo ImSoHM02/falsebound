@@ -1,6 +1,6 @@
 /* Retargeted from fx_vz069_water_draw (same code at other offsets and constants). */
 /*
- * Draws z069's water surface (fx_vz069_water_place): 16 x 16 quads, each first as a textured quad (tex[5], blend
+ * Draws z069's water surface (fx_vz069_water_place): 16 x 16 quads, each first as a textured quad (tex[3], blend
  * mode 1, colour wcol with the corner alphas, the texture tiled twice and scrolled by 0.01 per frame), then as a
  * screen-copy quad (fx_quad_texture mode 2, colour wcol2 with the second alphas) whose texture coordinates come from
  * the second layer's points (fx_quad_screen_uv2) and whose positions are the surface quad's; both sorted by the
@@ -52,8 +52,8 @@ static void fx_vz069_water_draw_z042(FxOrbView* view3d, FxVz069Work_fxvz069water
     qs.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     qs.q.hdr.next = NULL;
     prim_set_mtx(&qs.q.hdr, 1);
-    fx_quad_texture(&q.q, w->tex[5], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fx_quad_texture(&qs.q, w->tex[5], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&q.q, w->tex[3], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&qs.q, w->tex[3], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     u0 = 0.0f + scroll;
     u1 = 2.0f + scroll;
     for (i = 0; i < 16; i++) {

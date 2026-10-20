@@ -68,10 +68,10 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->w648[6] = 0xFF;
     w->w648[7] = 0x80;
     w->w634 = 0x800;
-    w->w638 = 16.0f;
+    w->w638 = 1.05f;
     for (i = 0; i < 16; i++) {
         w->prog_h[i] = ((s32)(i * -16384)) / 16;
-        w->w710[i] = 10.0f;
+        w->w710[i] = 16.0f;
         w->laps_h[i] = 0;
     }
     w->rate_h = 0x600;

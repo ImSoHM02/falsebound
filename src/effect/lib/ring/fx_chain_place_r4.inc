@@ -11,9 +11,9 @@ typedef struct FxChainWork_fxchainplacer4 {
     /* 0x01C */ s32 step;
     /* 0x020 */ u8 pad20[0x4];
     /* 0x024 */ s32 count;
-    /* 0x028 */ Vec from[4];
-    /* 0x058 */ Vec to;
-    /* 0x064 */ u8 pad64[0x80];
+    /* 0x028 */ Vec from[8];        /* start points (b006/b013 have room for eight chains) */
+    /* 0x088 */ Vec to;             /* the end point (+0x88 in these modules, read by the original) */
+    /* 0x094 */ u8 pad94[0x50];
     /* 0x0E4 */ s32 prog[4][8];
     /* 0x164 */ u8 pad164[0xE4];
     /* 0x248 */ f32 width[2];

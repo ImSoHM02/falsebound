@@ -22,7 +22,8 @@ typedef struct FxWaveWork_fxwaveshapen1_fxwaveshapen1r1 {
 } FxWaveWork_fxwaveshapen1_fxwaveshapen1r1;
 
 typedef struct FxWaveScratch_fxwaveshapen1_fxwaveshapen1r1 {
-    /* 0x000 */ u8 pad0[0x46D4];
+    /* 0x000 */ Vec org;             /* the shape's centre (the original adds this, not the work's +0x14) */
+    /* 0x00C */ u8 pad0c[0x46C8];
     /* 0x46D4 */ Vec point0;
     /* 0x46E0 */ f32 out_sin[17];
     /* 0x4724 */ f32 in_sin[17];
@@ -53,7 +54,7 @@ static void fx_wave_shape_n1_r1(void* unused, FxWaveWork_fxwaveshapen1_fxwavesha
     s->point0.x = 0.0f;
     s->point0.y = 0.0f;
     s->point0.z = 0.0f;
-    PSVECAdd(&w->center, &s->point0, &s->point0);
+    PSVECAdd(&s->org, &s->point0, &s->point0);
     for (k = 0; k <= 16; k++) {
         a = base + (k << 16) / 16;
         sn = fn_800A99F4(a);

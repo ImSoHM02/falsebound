@@ -1,8 +1,11 @@
 /*
  * The 13-point variant of fx_band2b_place_r2 at other offsets (z299, z257): both circles have 13 points (a full turn in 12 steps).
+ * The position is copied from the work area's +0x14 (fx_band2b_place_r2 copies the scratch's).
  */
 typedef struct FxBand2bWork_fxband2bplacer2_fxband2bplacer3 {
-    /* 0x000 */ u8 pad0[0x3C];
+    /* 0x000 */ u8 pad0[0x14];
+    /* 0x014 */ Vec pos;            /* the effect position (the original copies this, not the scratch's) */
+    /* 0x020 */ u8 pad20[0x1C];
     /* 0x03C */ s32 frame;
     /* 0x040 */ u8 pad40[0x1D0];
     /* 0x210 */ Vec org;
@@ -14,9 +17,7 @@ typedef struct FxBand2bWork_fxband2bplacer2_fxband2bplacer3 {
 } FxBand2bWork_fxband2bplacer2_fxband2bplacer3;
 
 typedef struct FxBand2bScratch_fxband2bplacer2_fxband2bplacer3 {
-    /* 0x000 */ u8 pad0[0x14];
-    /* 0x014 */ Vec org;
-    /* 0x020 */ u8 pad20[0x245C];
+    /* 0x000 */ u8 pad0[0x247C];
     /* 0x247C */ f32 zr;
     /* 0x2480 */ f32 sin_t[2][13];
     /* 0x24E8 */ f32 cos_t[2][13];
@@ -35,7 +36,7 @@ static void fx_band2b_place_r3(void* unused, FxBand2bWork_fxband2bplacer2_fxband
         off = w->k74;
         amp = w->k78;
     }
-    w->org = s->org;
+    w->org = w->pos;
     f = (w->k6c * (f32)w->k7c) / 16384.0f;
     for (j = 0; j < 2; j++) {
         if (j != 0) {
