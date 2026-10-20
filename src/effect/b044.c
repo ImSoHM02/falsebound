@@ -6,6 +6,15 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL /* fx_burst_step's ring colours are writable here too */
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -19,6 +28,14 @@
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x44CC */
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x4CC8 */
 #include "effect/lib/strip/fx_strips_step.inc" /* @text 0x5498 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xBBC) */
@@ -54,23 +71,23 @@ typedef struct B044Work {
 s32 _unresolved(B044Work* w, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
-    static const GXColor c_rb_b = { 0x00, 0x80, 0x00, 0x40 };
-    static const GXColor c_beam0 = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc0a = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail_a = { 0xC0, 0x80, 0x60, 0x80 };
-    static const GXColor c_tail_b = { 0xC0, 0x40, 0x40, 0x60 };
-    static const GXColor c_mote = { 0xC0, 0x40, 0x20, 0x80 };
-    static const GXColor c_strip = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x60, 0x80, 0xFF };
+    static GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
+    static GXColor c_rb_b = { 0x00, 0x80, 0x00, 0x40 };
+    static GXColor c_beam0 = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_disc0a = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_tail_a = { 0xC0, 0x80, 0x60, 0x80 };
+    static GXColor c_tail_b = { 0xC0, 0x40, 0x40, 0x60 };
+    static GXColor c_mote = { 0xC0, 0x40, 0x20, 0x80 };
+    static GXColor c_strip = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_light = { 0xFF, 0x60, 0x80, 0xFF };
     GfxOT* ot;
-    Vec tv;
-    Vec v;
+    s32 frame;
     Vec rv;
+    Vec v;
     Mtx m;
     GXColor col;
     s32 i;
@@ -88,8 +105,8 @@ s32 _unresolved(B044Work* w, s32 cmd)
         memset(w, 0, sizeof(B044Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        fn_800AD120(w->target, &rv);
+        if (rv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -117,31 +134,30 @@ s32 _unresolved(B044Work* w, s32 cmd)
         return 0;
     }
     w->frame++;
-    switch (w->frame) {
+    frame = w->frame;
+    switch (frame) {
     case 0x14:
     case 0x24: {
-        sel = (w->frame == 0x14) ? 2 : 0;
+        sel = (frame == 0x14) ? 2 : 0;
         slot = fx_find_free_ribbon2(w->ribbon, 2);
         if (slot >= 0) {
-            FxRibbon2* rb = &w->ribbon[slot];
-
-            rb->life_max = 0x1A;
-            rb->life = 0x1A;
-            rb->delay = 0;
-            rb->flags = 1;
-            rb->tex = w->tex0;
-            rb->hist = w->hist;
-            rb->hist_count = 0x20;
-            rb->n = 8;
-            rb->attach[0] = sel + 1;
-            rb->attach[1] = sel;
-            rb->handle = w->target;
-            rb->width = 1.0f;
-            rb->color_a = c_rb_a;
-            rb->color_b = c_rb_b;
-            for (i = 0; i < rb->n + 1; i++) {
-                rb->ring[1][i] = -1;
-                rb->ring[0][i] = -1;
+            w->ribbon[slot].life_max = 0x1A;
+            w->ribbon[slot].life = 0x1A;
+            w->ribbon[slot].delay = 0;
+            w->ribbon[slot].flags = 1;
+            w->ribbon[slot].tex = w->tex0;
+            w->ribbon[slot].hist = w->hist;
+            w->ribbon[slot].hist_count = 0x20;
+            w->ribbon[slot].n = 8;
+            w->ribbon[slot].attach[0] = sel + 1;
+            w->ribbon[slot].attach[1] = sel;
+            w->ribbon[slot].handle = w->target;
+            w->ribbon[slot].width = 1.0f;
+            w->ribbon[slot].color_a = c_rb_a;
+            w->ribbon[slot].color_b = c_rb_b;
+            for (i = 0; i < w->ribbon[slot].n + 1; i++) {
+                w->ribbon[slot].ring[1][i] = -1;
+                w->ribbon[slot].ring[0][i] = -1;
             }
         }
         break;
@@ -159,7 +175,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
             w->beams[slot].c0 = c_beam0;
             w->beams[slot].c1 = c_beam1;
             w->beams[slot].nseg = 0x3C;
-            w->beams[slot].seed = (u8)(rand() >> 4);
+            w->beams[slot].seed = (rand() >> 4) & 0xFF;
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 1.5f;
             w->beams[slot].half = 0.5f;
@@ -198,26 +214,25 @@ s32 _unresolved(B044Work* w, s32 cmd)
         for (k = 0; k < 4; k++) {
             slot = fx_find_free_tail(w->tails, 8);
             if (slot >= 0) {
-                FxTail* tl = &w->tails[slot];
                 s8 lf;
 
                 lf = ((rand() >> 4) & 7) + 0x10;
-                tl->life_max = lf;
-                tl->life = lf;
-                tl->delay = 0;
-                tl->flags = 2;
-                tl->tex = w->tex2;
-                tl->nseg = 0x19;
-                tl->seed = (rand() >> 4) & 0xFF;
-                tl->table = w->noise;
-                tl->scale = 1.79999995f;
-                tl->length = 0.600000024f;
-                tl->dlength = 0.0199999996f;
-                tl->variant = 3;
-                tl->fade = 0xC;
-                tl->color_a = c_tail_a;
-                tl->color_b = c_tail_b;
-                tl->pos = v;
+                w->tails[slot].life_max = lf;
+                w->tails[slot].life = lf;
+                w->tails[slot].delay = 0;
+                w->tails[slot].flags = 2;
+                w->tails[slot].tex = w->tex2;
+                w->tails[slot].variant = 3;
+                w->tails[slot].nseg = 0x19;
+                w->tails[slot].seed = (rand() >> 4) & 0xFF;
+                w->tails[slot].table = w->noise;
+                w->tails[slot].scale = 1.79999995f;
+                w->tails[slot].length = 0.600000024f;
+                w->tails[slot].dlength = 0.0199999996f;
+                w->tails[slot].fade = 0xC;
+                w->tails[slot].color_a = c_tail_a;
+                w->tails[slot].color_b = c_tail_b;
+                w->tails[slot].pos = v;
             }
         }
         rv.y = 0.0f;
@@ -231,31 +246,29 @@ s32 _unresolved(B044Work* w, s32 cmd)
         for (k = 0; k < 80; k++) {
             slot = fx_find_free_mote(w->motes, 160);
             if (slot >= 0) {
-                FxMote* mt = &w->motes[slot];
                 s8 dly;
 
                 dly = ((rand() >> 4) & 0xF) + 8;
-                mt->life_max = 0x18;
-                mt->life = 0x18;
-                mt->delay = dly;
-                mt->flags = rand() & 0x30;
-                mt->tex = w->tex1;
-                mt->variant = 0;
-                mt->blend = 1;
-                mt->color = c_mote;
-                mt->size = 1.39999998f;
-                mt->dsize = -0.0500000007f;
-                mt->pos = v;
-                mt->pos.x = mt->pos.x + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
-                mt->pos.z = mt->pos.z + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
-                mt->vel.z = 0.0f;
-                mt->vel.x = 0.0f;
+                w->motes[slot].life = w->motes[slot].life_max = 0x18;
+                w->motes[slot].delay = dly;
+                w->motes[slot].flags = rand() & 0x30;
+                w->motes[slot].tex = w->tex1;
+                w->motes[slot].variant = 0;
+                w->motes[slot].blend = 1;
+                w->motes[slot].color = c_mote;
+                w->motes[slot].size = 1.39999998f;
+                w->motes[slot].dsize = -0.0500000007f;
+                w->motes[slot].pos = v;
+                w->motes[slot].pos.x = w->motes[slot].pos.x + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
+                w->motes[slot].pos.z = w->motes[slot].pos.z + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
+                w->motes[slot].vel.z = 0.0f;
+                w->motes[slot].vel.x = 0.0f;
                 if (k < 40) {
-                    mt->vel.y = 1.39999998f + (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
+                    w->motes[slot].vel.y = 1.39999998f + (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
                 } else {
-                    mt->vel.y = -1.39999998f + (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
+                    w->motes[slot].vel.y = -1.39999998f + (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
                 }
-                PSMTXMultVec(m, &mt->vel, &mt->vel);
+                PSMTXMultVec(m, &w->motes[slot].vel, &w->motes[slot].vel);
             }
         }
         slot = fx_find_free_strip(w->strips, 2);
@@ -336,5 +349,8 @@ s32 _unresolved(B044Work* w, s32 cmd)
     fx_discs_step(w->discs, ot, 3);
     fx_beams_step(w->beams, ot, 2);
     fx_strips_step(w->strips, ot, 2);
-    return w->frame == 0x1E || w->frame == 0x31;
+    if (w->frame == 0x1E || w->frame == 0x31) {
+        return 1;
+    }
+    return 0;
 }
