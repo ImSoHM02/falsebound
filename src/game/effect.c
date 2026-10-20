@@ -573,10 +573,10 @@ void fn_800C1178(void)
 {
     BattleState* b = &lbl_801BF7E0;
     ArenaDef* arena = (ArenaDef*) fn_800A592C(b->arena);
-    s32 i;
-    s32 j;
     s32 n1;
     s32 n2;
+    s32 i;
+    s32 j;
 
     b->unk416[0] = 3;
     b->unk416[1] = 1;
@@ -589,24 +589,27 @@ void fn_800C1178(void)
     }
     if (b->arena == 0xE || b->arena == 0x11 || b->arena == 0x12) {
         switch (b->arena) {
-        case 0xE: {
-            Vec c = { 0.0f, 60.0f, -60.0f };
+        case 0xE:
             b->cam_min = 220.0f;
-            b->cam_center = c;
+            {
+                Vec c = { 0.0f, 60.0f, -60.0f };
+                b->cam_center = c;
+            }
             break;
-        }
-        case 0x11: {
-            Vec c = { 0.0f, 60.0f, 60.0f };
+        case 0x11:
             b->cam_min = 220.0f;
-            b->cam_center = c;
+            {
+                Vec c = { 0.0f, 60.0f, 60.0f };
+                b->cam_center = c;
+            }
             break;
-        }
-        case 0x12: {
-            Vec c = { 0.0f, 95.0f, 0.0f };
+        case 0x12:
             b->cam_min = 500.0f;
-            b->cam_center = c;
+            {
+                Vec c = { 0.0f, 95.0f, 0.0f };
+                b->cam_center = c;
+            }
             break;
-        }
         }
         b->unk416[0] = 2;
     }
