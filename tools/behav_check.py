@@ -176,7 +176,7 @@ class Analyzer:
                     return ("C", s32(int(m.group(1), 16) + addend)), 0
             return ("FN", self.canon_fn(f.name if f else s.name)), 0
         sec = e.secs[sh]
-        if not (sec["flags"] & 1):
+        if not (sec["flags"] & 1) or sec["name"].startswith((".rodata", ".sdata2")):  # (writable .rodata: the data_type pragma)
             return ("RA", sh), addr  # read-only data (pool): resolved by content
         cov = e.covering(sh, addr) or e.preceding(sh, addr)
         ref = self.ref
@@ -871,9 +871,46 @@ def uses_defs(w):
         elif xo5 in (22, 24, 26):
             U.add(32 + b)
             D.add(32 + d)
-    elif op == 4:
-        U.update((32 + a, 32 + b, 32 + c))
-        D.add(32 + d)
+    elif op == 4:  # paired singles
+        xo10 = (w >> 1) & 0x3FF
+        xo6 = (w >> 1) & 0x3F
+        xo5 = (w >> 1) & 31
+        if xo6 in (6, 38):  # psq_lx psq_lux
+            U.update((a, b) if a else (b,))
+            D.add(32 + d)
+            if xo6 == 38:
+                D.add(a)
+        elif xo6 in (7, 39):  # psq_stx psq_stux
+            U.update((32 + d, b))
+            if a:
+                U.add(a)
+            if xo6 == 39:
+                D.add(a)
+        elif xo10 in (0, 32, 64, 96):  # ps_cmp*
+            U.update((32 + a, 32 + b))
+        elif xo10 in (40, 72, 136, 264):  # ps_neg ps_mr ps_nabs ps_abs
+            U.add(32 + b)
+            D.add(32 + d)
+        elif xo10 in (528, 560, 592, 624):  # ps_merge*
+            U.update((32 + a, 32 + b))
+            D.add(32 + d)
+        elif xo10 == 1014:  # dcbz_l
+            U.update((a, b) if a else (b,))
+        elif xo5 in (18, 20, 21):
+            U.update((32 + a, 32 + b))
+            D.add(32 + d)
+        elif xo5 in (12, 13, 25):
+            U.update((32 + a, 32 + c))
+            D.add(32 + d)
+        elif xo5 == 10:  # ps_sum0: fC only fills the unused second slot (the SDK leaves it undefined)
+            U.update((32 + a, 32 + b))
+            D.add(32 + d)
+        elif xo5 in (11, 14, 15, 23, 28, 29, 30, 31):
+            U.update((32 + a, 32 + b, 32 + c))
+            D.add(32 + d)
+        elif xo5 in (24, 26):
+            U.add(32 + b)
+            D.add(32 + d)
     return U, D
 
 
@@ -916,6 +953,8 @@ def param_reads(e, f, amap):
             if nm is None or nm.startswith(("_savegpr", "_restgpr", "_savefpr", "_restfpr")):
                 continue
             ng, nf = amap.get(nm, (0, 0))
+            if (ng, nf) == (8, 8):
+                ng = nf = 0  # a varargs callee (va_start saves every register): it reads what its call sites set
             for r in list(range(3, 3 + ng)) + list(range(33, 33 + nf)):
                 if r not in written:
                     reads.add(r)
@@ -967,13 +1006,13 @@ def global_arity(build):
     if os.path.exists(cache):
         try:
             j = json.load(open(cache))
-            if j.get("stamp") == stamp and j.get("n") == len(paths) and j.get("v") == 2:
+            if j.get("stamp") == stamp and j.get("n") == len(paths) and j.get("v") == 5:
                 _GLOBAL_AMAP[build] = {k: tuple(v) for k, v in j["map"].items()}
                 return _GLOBAL_AMAP[build]
         except (ValueError, KeyError):
             pass
     amap = arity_map([Elf(p) for p in paths])
-    json.dump({"stamp": stamp, "n": len(paths), "v": 2, "map": amap}, open(cache, "w"))
+    json.dump({"stamp": stamp, "n": len(paths), "v": 5, "map": amap}, open(cache, "w"))
     _GLOBAL_AMAP[build] = amap
     return amap
 
@@ -1117,12 +1156,12 @@ def compare(T, C, amap=None):
         if callee.startswith("<indirect"):
             continue
         ar = amap.get(callee) if amap is not None else None
-        if ar is not None:
+        if ar is not None and ar != (8, 8):
             ng, nf = ar
             known = True
         else:
-            # unknown callee: the registers the call sites set (soft only)
-            known = False
+            # varargs callee: the registers the call sites set; unknown callee: the same, soft only
+            known = ar is not None
             ng = nf = 0
             for c in a + b:
                 for r in c[3]:

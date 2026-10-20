@@ -105,8 +105,8 @@ static s32 fx_wave_init_p7(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
             w->wa16[e] = w->ab1 * w->size;
             w->wb16[e] = w->ab2 * w->size;
         }
-        w->hela_r[e] = 0x60;
-        w->hela_g[e] = 0x60;
+        w->hela_r[e] = 0x70;
+        w->hela_g[e] = 0x70;
         w->hela_b[e] = 0x80;
         w->helb_r[e] = 0;
         w->helb_g[e] = 0x40;
