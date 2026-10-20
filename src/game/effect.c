@@ -8615,11 +8615,12 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     case 9:
     case 10: {
         u16 code = fn_80091B60() | 0x2000;
+        s32 msg = p->kind + 0x3E;
 
         count = 0;
         buf[count++] = code;
         buf[count++] = code;
-        count += fn_800911B8(0x100 - count, buf + count, p->kind + 0x3E);
+        count += fn_800911B8(0x100 - count, buf + count, msg);
         n = count;
         break;
     }
@@ -8627,11 +8628,12 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     case 12:
     case 13: {
         u16 code = fn_80091B60() | 0x2000;
+        s32 msg = p->kind + 0x3F;
 
         count = 0;
         buf[count++] = code;
         buf[count++] = code;
-        count += fn_800911B8(0x100 - count, buf + count, p->kind + 0x3F);
+        count += fn_800911B8(0x100 - count, buf + count, msg);
         n = count;
         break;
     }
@@ -8652,15 +8654,8 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     sy = (s32) ((f32) sy + 240.0f);
     left = sx - (n * 12) / 2;
     y = sy - 12 - p->row * 24;
-    n = (s32) (624.0f - (f32) (n * 12));
-    if ((left > 16 ? left : 16) < n) {
-        n = left > 16 ? left : 16;
-    }
-    if ((y > 16 ? y : 16) < 0x1B8) {
-        y = y > 16 ? y : 16;
-    } else {
-        y = 0x1B8;
-    }
+    n = EFFECT_MIN(EFFECT_MAX(left, 16), (s32) (624.0f - (f32) (n * 12)));
+    y = EFFECT_MIN(EFFECT_MAX(y, 16), 0x1B8);
     a = GAME_DIV((p->age << 7), p->age_max);
     if (a >= 0x80) {
         a = GAME_DIV((p->hold << 7), p->hold_initial);
@@ -8682,15 +8677,8 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
         w = fn_800911B8(0x100, buf2, 0x49) * 12;
         y2 = y - 0x14;
         left = sx - w / 2;
-        x2 = (s32) (624.0f - (f32) w);
-        if ((left > 16 ? left : 16) < x2) {
-            x2 = left > 16 ? left : 16;
-        }
-        if ((y2 > 16 ? y2 : 16) < 0x1B8) {
-            y2 = y2 > 16 ? y2 : 16;
-        } else {
-            y2 = 0x1B8;
-        }
+        x2 = EFFECT_MIN(EFFECT_MAX(left, 16), (s32) (624.0f - (f32) w));
+        y2 = EFFECT_MIN(EFFECT_MAX(y2, 16), 0x1B8);
         if (p->target != 0) {
             col.g = 0x80 - (p->shown << 7) / p->target;
         }
