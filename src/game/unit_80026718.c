@@ -1717,7 +1717,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
         }
         row = i / 5;
         col = i % 5;
-        fn_800ABB5C(0x39, &cell, (f32) (0x20 + col * 0x14 + row * 0xA + x), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
+        fn_800ABB5C(0x39, &cell, (f32) (x + 0x20 + (col * 0x14 + row * 0xA)), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
     }
     HUD_TEXT(0, (f32) (x + 0x96), (f32) (y + 0x58), 18.0f, 18.0f, 4.0f, alpha, "\x82\x6B\x82\x68\x82\x65\x82\x64\x81\x7C\x82\x6F");
     for (i = 0; i < 10; i++) {
@@ -1728,7 +1728,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
         }
         row = i / 5;
         col = i % 5;
-        fn_800ABB5C(0x34, &cell, (f32) (0xA2 + col * 0x14 + row * 0xA + x), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
+        fn_800ABB5C(0x34, &cell, (f32) (x + 0xA2 + (col * 0x14 + row * 0xA)), (f32) (y + 0x74 + row * 0x14), 20.0f, 20.0f);
     }
     HUD_TEXT(0, (f32) (x + 0x3C), (f32) (y + 0x9C), 18.0f, 18.0f, 4.0f, alpha, "\x82\x60\x82\x62\x82\x73\x82\x68\x82\x6E\x82\x6D\x81\x7C\x82\x6F");
     for (i = 0; i < 10; i++) {
@@ -1739,7 +1739,7 @@ int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
         }
         row = i / 5;
         col = i % 5;
-        fn_800ABB5C(0x38, &cell, (f32) (0x48 + col * 0x14 + row * 0xA + x), (f32) (y + 0xB8 + row * 0x14), 20.0f, 20.0f);
+        fn_800ABB5C(0x38, &cell, (f32) (x + 0x48 + (col * 0x14 + row * 0xA)), (f32) (y + 0xB8 + row * 0x14), 20.0f, 20.0f);
     }
     spr->image = asset_get_image(0, 0, 9);
     spr->color[0] = a->marshal.aff[0];
