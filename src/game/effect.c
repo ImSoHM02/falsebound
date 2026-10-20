@@ -5672,14 +5672,12 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
     u16 rating;
 
     kind = 4;
-    helper = am->f29.link_a;
     power = as->stats.atk + as->def->fx.eff_val;
-    if (helper < 3) {
-        power += bs->monster[helper].slot->stats.atk;
+    if (am->f29.link_a < 3) {
+        power += bs->monster[am->f29.link_a].slot->stats.atk;
     }
-    helper = am->f29.link_b;
-    if (helper < 3) {
-        power += bs->monster[helper].slot->stats.atk;
+    if (am->f29.link_b < 3) {
+        power += bs->monster[am->f29.link_b].slot->stats.atk;
     }
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
