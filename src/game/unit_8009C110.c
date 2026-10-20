@@ -1084,7 +1084,7 @@ void scene_switch(int scene, int op)
     s->next_op = 0;
     s->fade_state = 2;
     s->flag_fade_enabled = fade;
-    s->flag_fade_color = fn_800ACD48(2, 0) != 0;
+    s->flag_fade_color = fn_800ACD48() != 0;
     s->fade_level = 0;
     scene_exit_sound(scene, 1);
 }
