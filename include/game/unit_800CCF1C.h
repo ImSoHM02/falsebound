@@ -160,7 +160,7 @@ void fn_800CE6E8(void);
 /* 0x800CE6EC: starts the model camera of the selected model once. */
 void fn_800CE6EC(void);
 /* 0x800CE758: shows or hides the three title models. */
-void fn_800CE758(int on);
+void fn_800CE758(s32 on);
 /* 0x800CE7F0: 1 when the ranking holds an entry (a game was cleared). */
 int fn_800CE7F0(void);
 /* 0x800CE854: the update pass (scene 8): the menu state machine. */

@@ -833,7 +833,7 @@ int fn_800CE7F0(void)
     return found;
 }
 
-void fn_800CE758(int on)
+void fn_800CE758(s32 on)
 {
     TitleState* s = &lbl_801D108C;
     int i;
