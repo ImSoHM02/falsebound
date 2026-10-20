@@ -6,6 +6,15 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL /* fx_burst_step's ring colours are writable here too */
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -18,6 +27,14 @@
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3BDC */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4154 */
 #include "effect/lib/strip/fx_strips_step.inc" /* @text 0x4770 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x844) */
@@ -48,20 +65,21 @@ typedef struct B063Work {
     /* 0x2BF4 */ u8 noise[256];
 } B063Work;
 
-s32 _unresolved(B063Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
-    static const GXColor c_rb_b = { 0x00, 0x60, 0x00, 0x40 };
-    static const GXColor c_beam0 = { 0x20, 0x00, 0xC0, 0x00 };
-    static const GXColor c_beam1 = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc0a = { 0x20, 0x00, 0x80, 0x40 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_debris = { 0xC0, 0x40, 0x40, 0x80 };
-    static const GXColor c_strip = { 0x80, 0x60, 0x40, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    static GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
+    static GXColor c_rb_b = { 0x00, 0x60, 0x00, 0x40 };
+    static GXColor c_beam0 = { 0x20, 0x00, 0xC0, 0x00 };
+    static GXColor c_beam1 = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc0a = { 0x20, 0x00, 0x80, 0x40 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_debris = { 0xC0, 0x40, 0x40, 0x80 };
+    static GXColor c_strip = { 0x80, 0x60, 0x40, 0x80 };
+    static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    B063Work* w;
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -69,15 +87,16 @@ s32 _unresolved(B063Work* w, s32 cmd)
     s32 i;
     s32 k;
     s32 tick;
-    s16 slot;
+    s32 slot;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B063Work));
+        memset(arg, 0, sizeof(B063Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -109,27 +128,25 @@ s32 _unresolved(B063Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x11: {
-        FxRibbon2* rb = &w->ribbon[0];
-
-        rb->life_max = 0x16;
-        rb->life = 0x16;
-        rb->delay = 0;
-        rb->flags = 1;
-        rb->tex = w->tex0;
-        rb->hist = w->hist;
-        rb->hist_count = 0x14;
-        rb->n = 8;
-        rb->mode = 1;
-        rb->attach[0] = 1;
-        rb->attach[1] = 2;
-        rb->attach[2] = 0;
-        rb->handle = w->target;
-        rb->width = 1.20000005f;
-        rb->color_a = c_rb_a;
-        rb->color_b = c_rb_b;
-        for (i = 0; i < rb->n + 1; i++) {
-            rb->ring[1][i] = -1;
-            rb->ring[0][i] = -1;
+        w->ribbon[0].life_max = 0x16;
+        w->ribbon[0].life = 0x16;
+        w->ribbon[0].delay = 0;
+        w->ribbon[0].flags = 1;
+        w->ribbon[0].tex = w->tex0;
+        w->ribbon[0].hist = w->hist;
+        w->ribbon[0].hist_count = 0x14;
+        w->ribbon[0].n = 8;
+        w->ribbon[0].mode = 1;
+        w->ribbon[0].attach[0] = 1;
+        w->ribbon[0].attach[1] = 2;
+        w->ribbon[0].attach[2] = 0;
+        w->ribbon[0].handle = w->target;
+        w->ribbon[0].width = 1.20000005f;
+        w->ribbon[0].color_a = c_rb_a;
+        w->ribbon[0].color_b = c_rb_b;
+        for (slot = 0; slot < w->ribbon[0].n + 1; slot++) {
+            w->ribbon[0].ring[1][slot] = -1;
+            w->ribbon[0].ring[0][slot] = -1;
         }
         break;
     }
@@ -145,9 +162,9 @@ s32 _unresolved(B063Work* w, s32 cmd)
         w->beam.nseg = 0x3C;
         w->beam.seed = (rand() >> 4) & 0xFF;
         w->beam.table = w->noise;
-        w->beam.zscale = 0.699999988f;
         w->beam.scale = 2.20000005f;
         w->beam.half = 0.5f;
+        w->beam.zscale = 0.699999988f;
         w->beam.pos = v;
         w->beam.drot.y = 0.0314159244f;
         w->discs[0].life_max = 0x18;
@@ -176,27 +193,27 @@ s32 _unresolved(B063Work* w, s32 cmd)
             w->discs[slot].pos = v;
         }
         for (k = 0; k < 100; k++) {
-            slot = fx_find_free_debris(w->debris, 100);
-            if (slot >= 0) {
-                FxDebris* d = &w->debris[slot];
-                s8 dly;
+            s32 dslot = fx_find_free_debris(w->debris, 100);
+
+            if (dslot >= 0) {
+                s32 dly;
 
                 dly = (rand() >> 4) & 0xF;
-                d->life_max = 0x24;
-                d->life = 0x24;
-                d->delay = dly;
-                d->flags = 0x41;
-                d->tex = w->tex1;
-                d->variant = 0;
-                d->blend = 1;
-                d->color = c_debris;
-                d->size = 1.5f;
-                d->dsize = -0.03f;
-                d->accel = -0.04f;
-                d->pos = v;
-                d->vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
-                d->vel.y = 0.3f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
-                d->vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[dslot].life_max = 0x24;
+                w->debris[dslot].life = 0x24;
+                w->debris[dslot].delay = dly;
+                w->debris[dslot].flags = 0x41;
+                w->debris[dslot].tex = w->tex1;
+                w->debris[dslot].variant = 0;
+                w->debris[dslot].blend = 1;
+                w->debris[dslot].color = c_debris;
+                w->debris[dslot].size = 1.5f;
+                w->debris[dslot].dsize = -0.03f;
+                w->debris[dslot].accel = -0.04f;
+                w->debris[dslot].pos = v;
+                w->debris[dslot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
+                w->debris[dslot].vel.y = 0.3f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
+                w->debris[dslot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
             }
         }
         w->strip.life_max = 0x1C;
@@ -208,10 +225,10 @@ s32 _unresolved(B063Work* w, s32 cmd)
         w->strip.nseg = 0x28;
         w->strip.seed = (rand() >> 4) & 0xFF;
         w->strip.table = w->noise;
-        w->strip.scale_a = 3.0f;
+        w->strip.color = c_strip;
         w->strip.scale_b = 3.0f;
         w->strip.half = 0.3f;
-        w->strip.color = c_strip;
+        w->strip.scale_a = 3.0f;
         w->strip.pos = v;
         w->strip.rot.z = -0.69813174f * w->scale;
         w->light.life_max = 0x1E;

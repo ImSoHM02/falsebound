@@ -282,6 +282,7 @@ modules:
   hash: 7f6b1a205a372ebf401059fa828a2fe52c78578e
   symbols: config/GYFEA4/b055/symbols.txt
   splits: config/GYFEA4/b055/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/b056.rel
   hash: 2af12547cfddfda2caa4ebe27b66feb1b2854a0b
   symbols: config/GYFEA4/b056/symbols.txt
@@ -317,6 +318,7 @@ modules:
   hash: 968bc4432e4b014cc288e5ebb31fca9ed7648640
   symbols: config/GYFEA4/b063/symbols.txt
   splits: config/GYFEA4/b063/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/b064.rel
   hash: 45feb12a4de9845e04d575a9e044495bff700567
   symbols: config/GYFEA4/b064/symbols.txt
@@ -353,6 +355,7 @@ modules:
   hash: 2a075d9900d427bdac202fd699cbdb42950d6302
   symbols: config/GYFEA4/b071/symbols.txt
   splits: config/GYFEA4/b071/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/b072.rel
   hash: e839811e79f289ba79f0efb1c437dcdfb49db566
   symbols: config/GYFEA4/b072/symbols.txt
