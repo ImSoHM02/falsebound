@@ -4316,7 +4316,7 @@ void fn_8001AE84(void)
     HubScript* ctx = hub_get_script();
     MissionScript* script = fn_8002B848();
     int s;
-    int i;
+    s32 i;
     int k;
 
     ctx->entry_b = fn_8002B7C8(script->start_cmd);
@@ -5625,7 +5625,7 @@ void fn_80016B04(void)
     MapScene* g = &g_map;
     MapUnit* p;
     f32 range;
-    int b;
+    s32 b;
     int k;
     int i;
     int owner;
