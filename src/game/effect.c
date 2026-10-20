@@ -80,8 +80,6 @@ typedef struct BarPrim {
     GfxPrimTex tex;
 } BarPrim; /* size 0x58 */
 
-#define FEATHER_VERT(prim, i, col, uu, vv, px, py)     do {         (prim).v[i].color = (col);         (prim).v[i].uv.u = (uu);         (prim).v[i].uv.v = (vv);         (prim).v[i].pos.x = (px);         (prim).v[i].pos.y = (py);         (prim).v[i].pos.z = 633.0f;     } while (0)
-
 /* Clamp helpers the HUD code expanded inline (the second evaluation of the inner expression is not shared). */
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define EFFECT_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -7671,12 +7669,13 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
     TplImage* img;
     FeatherPrim prim;
     GXColor c = { 0x80, 0x80, 0x80, 0 };
-    f32 x1;
-    f32 y1;
-    f32 ix0;
+    f32 k = 0.15f;
     f32 iy0;
     f32 ix1;
+    f32 ix0;
     f32 iy1;
+    f32 x1;
+    f32 y1;
 
     c.a = alpha;
     if (desc == NULL) {
@@ -7719,21 +7718,21 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
     prim_set_mtx(&prim.hdr, 2);
     x1 = x + w;
     y1 = y + h;
-    ix0 = x + w * 0.15f;
-    iy0 = y + h * 0.15f;
-    ix1 = x1 - w * 0.15f;
-    iy1 = y1 - h * 0.15f;
+    ix0 = x + w * k;
+    iy0 = y + h * k;
+    ix1 = x1 - w * k;
+    iy1 = y1 - h * k;
 
     /* centre: the inner rectangle, opaque */
     prim.v[0].color = prim.v[1].color = prim.v[2].color = prim.v[3].color = c;
-    prim.v[0].uv.u = 0.15f + ox / img->width;
-    prim.v[0].uv.v = 0.15f + oy / img->height;
-    prim.v[1].uv.u = ex / img->width - 0.15f;
-    prim.v[1].uv.v = 0.15f + oy / img->height;
-    prim.v[2].uv.u = ex / img->width - 0.15f;
-    prim.v[2].uv.v = ey / img->height - 0.15f;
-    prim.v[3].uv.u = 0.15f + ox / img->width;
-    prim.v[3].uv.v = ey / img->height - 0.15f;
+    prim.v[0].uv.u = k + ox / img->width;
+    prim.v[0].uv.v = k + oy / img->height;
+    prim.v[1].uv.u = ex / img->width - k;
+    prim.v[1].uv.v = k + oy / img->height;
+    prim.v[2].uv.u = ex / img->width - k;
+    prim.v[2].uv.v = ey / img->height - k;
+    prim.v[3].uv.u = k + ox / img->width;
+    prim.v[3].uv.v = ey / img->height - k;
     prim.v[0].pos.x = ix0;
     prim.v[0].pos.y = iy0;
     prim.v[0].pos.z = 633.0f;
@@ -7752,14 +7751,14 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
     prim.v[1].color = prim.v[2].color = c;
     prim.v[0].color = prim.v[3].color = c;
     prim.v[1].color.a = prim.v[2].color.a = 0;
-    prim.v[0].uv.u = ex / img->width - 0.15f;
-    prim.v[0].uv.v = 0.15f + oy / img->height;
+    prim.v[0].uv.u = ex / img->width - k;
+    prim.v[0].uv.v = k + oy / img->height;
     prim.v[1].uv.u = ex / img->width;
     prim.v[1].uv.v = oy / img->height;
     prim.v[2].uv.u = ex / img->width;
     prim.v[2].uv.v = ey / img->height;
-    prim.v[3].uv.u = ex / img->width - 0.15f;
-    prim.v[3].uv.v = ey / img->height - 0.15f;
+    prim.v[3].uv.u = ex / img->width - k;
+    prim.v[3].uv.v = ey / img->height - k;
     prim.v[0].pos.x = ix1;
     prim.v[0].pos.y = iy0;
     prim.v[0].pos.z = 633.0f;
@@ -7778,10 +7777,10 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
     prim.v[2].color = prim.v[3].color = c;
     prim.v[0].color = prim.v[1].color = c;
     prim.v[2].color.a = prim.v[3].color.a = 0;
-    prim.v[0].uv.u = 0.15f + ox / img->width;
-    prim.v[0].uv.v = ey / img->height - 0.15f;
-    prim.v[1].uv.u = ex / img->width - 0.15f;
-    prim.v[1].uv.v = ey / img->height - 0.15f;
+    prim.v[0].uv.u = k + ox / img->width;
+    prim.v[0].uv.v = ey / img->height - k;
+    prim.v[1].uv.u = ex / img->width - k;
+    prim.v[1].uv.v = ey / img->height - k;
     prim.v[2].uv.u = ex / img->width;
     prim.v[2].uv.v = ey / img->height;
     prim.v[3].uv.u = ox / img->width;
@@ -7806,10 +7805,10 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
     prim.v[0].color.a = prim.v[3].color.a = 0;
     prim.v[0].uv.u = ox / img->width;
     prim.v[0].uv.v = oy / img->height;
-    prim.v[1].uv.u = 0.15f + ox / img->width;
-    prim.v[1].uv.v = 0.15f + oy / img->height;
-    prim.v[2].uv.u = 0.15f + ox / img->width;
-    prim.v[2].uv.v = ey / img->height - 0.15f;
+    prim.v[1].uv.u = k + ox / img->width;
+    prim.v[1].uv.v = k + oy / img->height;
+    prim.v[2].uv.u = k + ox / img->width;
+    prim.v[2].uv.v = ey / img->height - k;
     prim.v[3].uv.u = ox / img->width;
     prim.v[3].uv.v = ey / img->height;
     prim.v[0].pos.x = x;
@@ -7834,10 +7833,10 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
     prim.v[0].uv.v = oy / img->height;
     prim.v[1].uv.u = ex / img->width;
     prim.v[1].uv.v = oy / img->height;
-    prim.v[2].uv.u = ex / img->width - 0.15f;
-    prim.v[2].uv.v = 0.15f + oy / img->height;
-    prim.v[3].uv.u = 0.15f + ox / img->width;
-    prim.v[3].uv.v = 0.15f + oy / img->height;
+    prim.v[2].uv.u = ex / img->width - k;
+    prim.v[2].uv.v = k + oy / img->height;
+    prim.v[3].uv.u = k + ox / img->width;
+    prim.v[3].uv.v = k + oy / img->height;
     prim.v[0].pos.x = x;
     prim.v[0].pos.y = y;
     prim.v[0].pos.z = 633.0f;
