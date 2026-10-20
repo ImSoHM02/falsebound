@@ -6865,11 +6865,11 @@ void fn_80013614(void)
     if (TestBit(g->stat_flags, 9)) {
         if (fn_8002CB6C(&g->stat_anim[0], -280.0f, 29.6f) == 0) {
             g->stat_flags &= ~0x200;
-            g->unk5F0 |= 1;
             g->unk8--;
             g->stat_flags &= ~1;
             lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
             g->stat_anim[0] = 16.0f;
+            g->unk5F0 |= 1;
             g->stat_anim[1] = 480.0f;
             g->stat_anim[2] = 280.0f;
             g->stat_anim[3] = 162.0f;
@@ -8243,6 +8243,7 @@ static void sel_outline_update(void)
 void fn_8000E210(void)
 {
     MapScene* g = &g_map;
+    int i;
 
     g_map.menu_state = 0;
     g_map.unkC38 = 0;
@@ -8363,26 +8364,13 @@ void fn_8000E210(void)
     g_map.hp_bar.blend = 0;
     g_map.hp_bar.c[0][1] = g_map.hp_bar.c[1][1] = 0x20;
     g_map.hp_bar.c[2][1] = g_map.hp_bar.c[3][1] = 0x80;
-    g_map.hp_bar.c[0][0] = 0;
-    g_map.hp_bar.c[0][2] = 0;
-    g_map.hp_bar.c[0][3] = 0x80;
-    g_map.hp_bar.v[0].x = 0.0f;
-    g_map.hp_bar.v[0].y = 0.0f;
-    g_map.hp_bar.c[1][0] = 0;
-    g_map.hp_bar.c[1][2] = 0;
-    g_map.hp_bar.c[1][3] = 0x80;
-    g_map.hp_bar.v[1].x = 0.0f;
-    g_map.hp_bar.v[1].y = 0.0f;
-    g_map.hp_bar.c[2][0] = 0;
-    g_map.hp_bar.c[2][2] = 0;
-    g_map.hp_bar.c[2][3] = 0x80;
-    g_map.hp_bar.v[2].x = 0.0f;
-    g_map.hp_bar.v[2].y = 0.0f;
-    g_map.hp_bar.c[3][0] = 0;
-    g_map.hp_bar.c[3][2] = 0;
-    g_map.hp_bar.c[3][3] = 0x80;
-    g_map.hp_bar.v[3].x = 0.0f;
-    g_map.hp_bar.v[3].y = 0.0f;
+    for (i = 0; i < 4; i++) {
+        g->hp_bar.c[i][0] = 0;
+        g->hp_bar.c[i][2] = 0;
+        g->hp_bar.c[i][3] = 0x80;
+        g->hp_bar.v[i].x = 0.0f;
+        g->hp_bar.v[i].y = 0.0f;
+    }
 }
 
 /* The garrison list screen of a base: unit icons, monster portraits and HP bars, the facility icons, the item and
