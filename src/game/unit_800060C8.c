@@ -5432,21 +5432,21 @@ int fn_800178B8(int kind, int base)
 
     if (kind == 1) {
         snd_play(0x9008);
-        g->popup[1].flags |= 1;
         g->flags |= 1;
         lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
         g->popup[1].mode = 3;
         g->popup[1].id[2] = base;
     } else if (!TestBit(g->player_node_mask, base)) {
         snd_play(0x9007);
-        g->popup[1].flags |= 1;
         g->flags |= 1;
         lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
         g->popup[1].mode = 1;
         g->popup[1].value = g_map_nodes.node[base].value;
-        g->gold += g_map_nodes.node[base].value;
+        g->gold += g->popup[1].value;
         g->popup[1].id[0] = g_map_nodes.node[base].unk24;
         if (g->popup[1].id[0] < 0x3D) {
             fn_800A6EBC(g->popup[1].id[0]);
@@ -5456,9 +5456,9 @@ int fn_800178B8(int kind, int base)
         return 1;
     } else {
         snd_play(0x9007);
-        g->popup[1].flags |= 1;
         g->flags |= 1;
         lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
+        g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
         g->popup[1].mode = 2;
         g->popup[1].id[2] = base;
