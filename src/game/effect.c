@@ -8136,28 +8136,22 @@ void fn_800AEA74(u8 t)
 /* @fn fn_800AE768 */
 void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
 {
-    Formation* f;
-    f32 half_h;
-    f32 frame_w;
-    f32 icon;
-    f32 max_w;
-    f32 sx;
-    f32 spacing;
+    ArmySlot* as = fn_800A67E8(side, fn_800AE6DC(side));
+    Formation* f = fn_800A6A88(side, as->id & 0xF);
+    f32 half_h = 40.0f * scale;
+    f32 frame_w = 128.0f * scale;
+    f32 icon = 96.0f * scale;
+    f32 max_w = 226.0f * scale;
+    f32 sx = half_h;
+    f32 spacing = 0.0f;
     f32 w;
     f32 h;
-    s32 n;
+    int n;
     GXColor col[2] = { { 0, 0x80, 0, 0x80 }, { 0x80, 0, 0, 0x80 } };
     u16 codes[0x100];
 
-    f = fn_800A6A88(side, fn_800A67E8(side, fn_800AE6DC(side))->id & 0xF);
-    half_h = 40.0f * scale;
-    frame_w = 128.0f * scale;
-    icon = 96.0f * scale;
-    max_w = 226.0f * scale;
-    sx = half_h;
-    spacing = 0.0f;
     if (f != NULL) {
-        fn_800B00D8(5, f->marshal, 0, alpha, (f32) x - 0.5f * frame_w, (f32) y - icon, frame_w, icon);
+        fn_800B00D8(5, f->marshal, 0, alpha, (f32) x - frame_w / 2.0f, (f32) y - icon, frame_w, icon);
         if (f->marshal < MARSHAL_COUNT) {
             n = fn_800911B8(0x100, codes, f->marshal + 0x172);
             fn_80091250(n, codes, &w, &h, sx, half_h, spacing);
@@ -8168,17 +8162,16 @@ void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
                 sx *= k;
                 spacing *= k;
             }
-            ((u8*) col)[3 + side * 4] = alpha;
-            fn_80091810(&col[side], n, codes, (f32) (0x140 - (x - 0x140)) - w * 0.5f, (f32) y - h * 0.5f, sx, half_h,
+            col[side].a = alpha;
+            fn_80091810(&col[side], n, codes, (f32) (0x140 - (x - 0x140)) - w / 2.0f, (f32) y - h / 2.0f, sx, half_h,
                         spacing);
         }
         {
-            f32 q = icon * 0.5f;
-            f32 top = (f32) y - q;
+            f32 q = icon / 2.0f;
 
-            fn_800B00D8(1, f->monster[1], 0, alpha, ((f32) x - icon) - q, top, icon, icon);
+            fn_800B00D8(1, f->monster[1], 0, alpha, ((f32) x - icon) - q, (f32) y - q, icon, icon);
             fn_800B00D8(1, f->monster[0], 0, alpha, (f32) x - q, (f32) y, icon, icon);
-            fn_800B00D8(1, f->monster[2], 0, alpha, (f32) x + q, top, icon, icon);
+            fn_800B00D8(1, f->monster[2], 0, alpha, (f32) x + q, (f32) y - q, icon, icon);
         }
     }
 }
