@@ -2043,13 +2043,14 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_b();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
-        ctl->p2.x = 0.0f;
-        ctl->p2.y = 0.0f;
-        ctl->p2.z = 0.0f;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 0.0f;
         for (i = 0; i < ctl->nb; i++) {
             fn_8009575C(ctl->b[i], 0, &w->path[i]);
-            PSVECAdd(&ctl->p2, &w->path[i], &ctl->p2);
+            PSVECAdd(&v, &w->path[i], &v);
         }
+        ctl->p2 = v;
         ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
         ctl->p2.y = ctl->p2.y / (f32)ctl->nb;
         ctl->p2.z = ctl->p2.z / (f32)ctl->nb;

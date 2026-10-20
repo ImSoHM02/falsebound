@@ -355,8 +355,12 @@ class Analyzer:
             return x, False
         if y is None:
             return None, True
-        if x[0][0] == "I" and y[0][0] == "I":
-            return ((("I",), None), True) if x[1] is not None else (x, False)
+        if x[0][0] in ("I", "C") and y[0][0] in ("I", "C"):
+            # a loop counter (constants that differ per iteration) becomes a pure index (additive part 0); an index
+            # keeps the additive part it enters the loop with, like a walked pointer keeps its offset
+            if x[0][0] == "C":
+                return ((("I",), 0), True)
+            return x, False
         if x[0] == y[0] and x[0][0] not in ("C", "F"):
             # a pointer walked by a loop: keep the offset it enters the loop with as the known part, so its
             # accesses compare with the indexed form (base + i * size + field)
@@ -592,7 +596,7 @@ class Analyzer:
                 elif x is not None and x[0][0] not in ("F", "H"):
                     self.setg(st, rd, (x[0], add_off(x[1], add)))
                 else:
-                    self.setg(st, rd, None)
+                    self.setg(st, rd, (("I",), None))  # an unknown value plus a constant: an index
         elif op in (24, 25):  # ori oris
             if w == 0x60000000:
                 return
@@ -1144,7 +1148,14 @@ def compare(T, C, amap=None):
                 fmt_desc(k[0]), fmt_off(k[1]), ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in tc)),
                 ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in cc)))))
         elif tv != cv and tv and cv and not (tv & cv):
-            out.append(("s", "VAL", "stored values at %s%s: orig {%s} ours {%s}" % (
+            # one loaded value each, both from exact fields that the other side never loads: the value is read
+            # from another field or another base (the scratch instead of the work area)
+            sev = "s"
+            if len(tv) == 1 and len(cv) == 1:
+                a, b = next(iter(tv)), next(iter(cv))
+                if a[0] == "L" and b[0] == "L" and not has_x(a) and not has_x(b) and a[2] is not None                         and b[2] is not None and (a[1], a[2]) not in C.acc and (b[1], b[2]) not in T.acc:
+                    sev = "H"
+            out.append((sev, "VAL", "stored values at %s%s: orig {%s} ours {%s}" % (
                 fmt_desc(k[0]), fmt_off(k[1]), ", ".join(sorted(fmt_desc(d) for d in tv)),
                 ", ".join(sorted(fmt_desc(d) for d in cv)))))
     # constant on one side, a known non-constant on the other
@@ -1490,6 +1501,21 @@ FIXTURES = [
          unit="z061/effect/z061", file="src/effect/lib/wave/fx_wave_rings16_r1.inc", function="fx_wave_rings16_r1",
          cat=("ACC",), repl=[("u8 pad28[0x78 - 0x28];\n        Vec v34;\n        u8 pad84[0xCC - 0x84];",
                               "u8 pad28[0x34 - 0x28];\n        Vec v34;\n        u8 pad40[0xCC - 0x40];")]),
+    # bugs this tool found on its first run (2026-10-21), fixed in the same commit series
+    dict(name="clock swarm restarts at the scratch's +4 instead of the work's +0x138 (b019/z010)",
+         unit="b019/effect/b019", file="src/effect/lib/b19/fx_b19_swarm_place.inc", function="fx_b19_swarm_place",
+         cat=("VAL", "ACC"), repl=[("            w->org[i] = w->start;\n",
+                                    "            w->org[i] = *(Vec*)((u8*)s + 4);\n")]),
+    dict(name="rings16x2 origins written to the scratch, the draw reads the work area (b048 b082 b099 b100)",
+         unit="b048/effect/b048", file="src/effect/lib/ring/fx_rings16x2_place.inc", function="fx_rings16x2_place",
+         cat=("ACC",), repl=[("w->org[i]", "((Vec*)((u8*)s + 0x650))[i]", "all")]),
+    dict(name="wave init helix colours left at the template's (b020)",
+         unit="b020/effect/b020", file="src/effect/lib/wave/fx_wave_init_b.inc", function="fx_wave_init_b",
+         cat=("CST",), repl=[("        w->hela_r[e] = 0x75;\n", "        w->hela_r[e] = 0x60;\n"),
+                             ("        w->helb_g[e] = 0x20;\n", "        w->helb_g[e] = 0x40;\n")]),
+    dict(name="z171 model shells take the screen copy (mode 2) instead of their texture (mode 8)",
+         unit="z171/effect/z171", file="src/effect/lib/orb/fx_model8_draw_r3.inc", function="fx_model8_draw_r3",
+         cat=("ARG",), repl=[("fx_quad_texture(&q.q, w->tex, 8, 0, 0,", "fx_quad_texture(&q.q, w->tex, 2, 0, 0,")]),
     dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (found by this tool)",
          unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",), fixed_hit=True,
          repl=[]),
@@ -1547,11 +1573,12 @@ def build_fixture(fx, build, tmp):
     usrc = r[2].replace("\\", "/")
     target = fx["file"]
     text = open(target, encoding="utf-8", errors="surrogateescape").read()
-    for a, b in fx["repl"]:
+    for r in fx["repl"]:
+        a, b = r[0], r[1]
         if a not in text:
             raise RuntimeError("replacement text not found in %s (the source changed; update the fixture): %r"
                                % (target, a[:80]))
-        text = text.replace(a, b, 1)
+        text = text.replace(a, b) if len(r) > 2 and r[2] == "all" else text.replace(a, b, 1)
     if os.path.normpath(target) == os.path.normpath(usrc):
         utext = text
     else:
