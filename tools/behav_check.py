@@ -186,16 +186,33 @@ class Analyzer:
         ref = self.ref
         if cov is not None and e.is_jumptable(sh, cov):
             return ("JT",), None  # a switch table: control flow, not data
+        st = self.data_string(sh, addr)
+        if st is not None:
+            return ("STR", st), 0  # a string (assert and report messages live in .data/.sdata): by content
         if cov is not None and not ANON_RE.match(cov.name) and (e is ref or cov.name in ref.names):
             return self.retarget_ref(cov.name, addr - cov.value)
-        if ref is not None and e is not ref and self.same_layout(sec["name"]):
+        if ref is not None and e is not ref:
             ri = ref.sec_index.get(sec["name"])
-            rc = ref.covering(ri, addr) or ref.preceding(ri, addr)
-            if rc is not None and not ANON_RE.match(rc.name):
+            rc = (ref.covering(ri, addr) or ref.preceding(ri, addr)) if ri is not None else None
+            # our local or differently named data: the original's symbol at the same section offset, when the
+            # section has the same size or the two symbols do (a matched unit's data sits where the original's does)
+            if rc is not None and not ANON_RE.match(rc.name) and (
+                    self.same_layout(sec["name"]) or (cov is not None and rc.value <= cov.value
+                                                      and cov.value + cov.size <= rc.value + max(rc.size, 1))):
                 return ("G", rc.name), addr - rc.value
         if cov is not None and not ANON_RE.match(cov.name):
             return ("G", cov.name), addr - cov.value
         return ("G", "<local %s>" % sec["name"]), None
+
+    def data_string(self, sh, addr):
+        """The text at addr when it starts a printable string (4 characters or more), else None."""
+        data = self.e.sec_bytes(sh)
+        if not data or addr is None or addr < 0 or addr >= len(data) or (addr and data[addr - 1] != 0 and addr % 4):
+            return None
+        end = data.find(b"\0", addr, addr + 512)
+        if end - addr >= 4 and all(32 <= c < 127 or c in (9, 10, 13) for c in data[addr:end]):
+            return data[addr:end].decode("ascii")
+        return None
 
     def retarget_ref(self, name, off):
         """A name the original defines: re-cover by the original's layout (it may split the name finer)."""
@@ -234,7 +251,7 @@ class Analyzer:
         if rel and rel[0] == R_PPC_ADDR32 and width == 4:
             return self.sym_value(rel[1], rel[2])
         data = e.sec_bytes(sh)
-        if addr + width > len(data):
+        if addr < 0 or addr + width > len(data):
             return None
         b = data[addr:addr + width]
         if flt:
@@ -271,7 +288,7 @@ class Analyzer:
         if v is None:
             return None
         p, off = v
-        if p[0] in ("S", "RA", "C", "F", "FN", "I", "JT"):
+        if p[0] in ("S", "RA", "C", "F", "FN", "I", "JT", "STR"):
             return None
         off = add_off(off, disp) if off is not None else None
         if p[0] == "G" and off is not None:
@@ -308,8 +325,11 @@ class Analyzer:
             self.run(None, a, b, st)
             last = b - 4
             s = succ.get(last)
-            if s == "switch":
-                targets = jt
+            w_last = struct.unpack(">I", self.text[last:last + 4])[0]
+            if s == "switch" or (w_last >> 26 == 19 and (w_last >> 1) & 0x3FF == 528 and not (w_last & 1)):
+                # a switch: every code address the data points at (a table that dtk split into several symbols
+                # would otherwise lose cases on one side only)
+                targets = sorted((set(jt) | set(s if isinstance(s, list) else ())) - {start})  # (a function-pointer table points at the entry)
             elif s is None:
                 targets = [b] if b < end else []
             else:
