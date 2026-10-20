@@ -90,8 +90,8 @@ void fn_800CFD84(int arg)
             lbl_801D1084 = 1;
         }
     }
-    for (arg = 0; arg < 3; arg++) {
-        int slot = arg + 0x11;
+    for (i = 0; i < 3; i++) {
+        s32 slot = i + 0x11;
 
         fn_80096FB8(slot, 0);
         fn_80096EC0(slot, 0);
