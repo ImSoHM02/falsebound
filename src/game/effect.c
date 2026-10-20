@@ -7858,12 +7858,12 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
 void fn_800AF4E0(u8 alpha, u8 fade_alpha)
 {
     BattleState* b = &lbl_801BF7E0;
+    s32 row;
     ArmySlot* slot;
     BattleMonster* mon;
     ArmySlot tmp;
     s32 px;
     s32 py;
-    s32 row;
     s32 i;
 
     row = battle_hud_slot[b->unk3F8];
@@ -7896,8 +7896,8 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
 
         b->unk410 = v > 0 ? v : 0;
     }
+    fade_alpha = (b->unk410 * fade_alpha) / 128;
     if (b->unk410 != 0) {
-        fade_alpha = (b->unk410 * fade_alpha) / 128;
         fn_800C204C(b->unk3FC, b->unk3FD, px, py, fade_alpha);
     }
     if (b->phase == BATTLE_PHASE_MENU) {
@@ -7912,10 +7912,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
         s32 w;
         s32 h;
 
-        color = 0x80008000;
-        if (b->unk3F4 == 0) {
-            color = 0x808000;
-        }
+        color = alpha | (b->unk3F4 == 0 ? 0x808000 : 0x80008000);
         y = 0x15A;
         w = 0x50;
         h = 0x50;
@@ -7927,7 +7924,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
             y = b->unk3FD * 0x1C + 0xFE;
         }
         fn_800AA404(0, b->hud_rect[0] + 2, b->hud_rect[1] + 2, b->hud_rect[2] - 4, b->hud_rect[3] - 4, x + 2, y + 2,
-                    w - 4, h - 4, alpha | color);
+                    w - 4, h - 4, color);
         b->hud_rect[0] = x;
         b->hud_rect[1] = y;
         b->hud_rect[2] = w;
