@@ -421,10 +421,10 @@ void fn_800C159C(s32 arena_id, s32 story)
     c = t;
     for (i = 0, l = arena->env[story].light; i < 8; i++, l++) {
         lf = 0;
-        if (l->flags & 1) {
+        low = l->flags & 0xF;
+        if (low & 1) {
             lf |= 4;
         }
-        low = l->flags & 0xF;
         if (low & 2) {
             lf |= 8;
         }
@@ -434,7 +434,7 @@ void fn_800C159C(s32 arena_id, s32 story)
         if (low & 8) {
             lf |= 0x8000;
         }
-        switch ((l->flags >> 4) & 0xF) {
+        switch (SCENE_LIGHT_TYPE(l)) {
         case 0:
             fn_800A4B94(i);
             break;
@@ -458,7 +458,11 @@ void fn_800C159C(s32 arena_id, s32 story)
             break;
         }
     }
-    fog_set_simple(arena->env[story].fog_type, &arena->env[story].fog_color, arena->env[story].fog_start, arena->env[story].fog_end);
+    {
+        SceneEnv* e = &arena->env[story];
+
+        fog_set_simple(e->fog_type, &e->fog_color, e->fog_start, e->fog_end);
+    }
     for (i = 0; i < 20; i++, p++) {
         slot = i + 0x14;
         id = p->model_id;
@@ -471,7 +475,7 @@ void fn_800C159C(s32 arena_id, s32 story)
             vis = 1;
         }
         fn_80096FB8(slot, vis);
-        if ((((p->flags_e << 8) | p->flags_f) >> 6) & 7 & (1 << story)) {
+        if (PLACE_FOG_BITS(p) & (1 << story)) {
             fn_80096D20(slot, 1);
             has_a = 1;
         } else {
@@ -518,8 +522,8 @@ void fn_800C159C(s32 arena_id, s32 story)
         fn_80096E18(i, has_b);
     }
     if (arena_id == 0xE || arena_id == 0x11 || arena_id == 0x12) {
-        tp = tint[arena_id == 0x12][story];
-        for (i = 0; i < 2; i++, tp++) {
+        for (i = 0; i < 2; i++) {
+            tp = &tint[arena_id == 0x12][story][i];
             model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
         }
     }

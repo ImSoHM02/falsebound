@@ -12,7 +12,19 @@
 #include <game/card_data.h>
 #include <game/marshal.h>
 #include <game/pad.h>
+#ifndef TARGET_PC
+/* Console-only int views of the text-code getters (the definitions return a u16 from an lhz, so the value is the
+ * same); fn_800C4530 masks the returns itself, as with unit_800CFFBC.c's views. The PC build uses text.h. */
+#define fn_80091B60 fn_80091B60_hdr
+#define fn_80091B70 fn_80091B70_hdr
+#endif
 #include <game/text.h>
+#ifndef TARGET_PC
+#undef fn_80091B60
+#undef fn_80091B70
+int fn_80091B60(void); /* TextState.space_code */
+int fn_80091B70(void); /* TextState.newline_code */
+#endif
 #include <game/unit_80026718.h>
 #include <game/unit_800A9AB8.h>
 #include <game/unit_800C204C.h>
@@ -2599,12 +2611,12 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
     u16 kin[0x100];
     u16 text[0x100];
     u16 bufs[10][0x100];
-    int newline;
     int space;
     int n_kin;
     int n_text;
     int nk;
     int* lp;
+    int newline;
     u16* bp;
     int* lenp;
     u16* bufp;
