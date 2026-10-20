@@ -77,7 +77,7 @@ void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* result window fo
 void fn_800B0F58(s32 x, s32 y, u8 alpha); /* two-sided summary panel: both formations' portraits and their scores */
 s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color); /* portrait of the monster in a window (x, y, w, h) with the window colour; 0 if there is none */
 s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha);       /* the same with a neutral window of the given alpha */
-s32 fn_800B0DC4(s32 side, s32 x, s32 y, s32 w, s32 h, u8 alpha);                /* portrait of the side's marshal in a window; 0 if the formation has none */
+s32 fn_800B0DC4(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha);                /* portrait of the side's marshal in a window; 0 if the formation has none */
 void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim); /* filled rectangle (x, y, w, h) with an RGBA colour, the RGB scaled by BattleState.hud_dim when dim != 0; mode = prim_set_blend_mode mode */
 void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale);  /* highlight bar: two gradient quads (dark edges, bright middle row), width w * scale */
 void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);       /* line (x0, y0)-(x1, y1) of the given width (fn_800A00FC) with an RGBA colour */
@@ -123,7 +123,7 @@ typedef struct BattleMenuRow {
 } BattleMenuRow; /* size 0x54 */
 
 /* Batch 2 (fn_800B1C28 onwards). */
-void fn_800B1C28(s32 x, s32 y, s32 side, u8 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
+void fn_800B1C28(s32 x, s32 y, int side, u8 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
 void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* monster status plate: hp, status icons, energy pips */
 s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha); /* portrait cell `frame` (0..2) of the 64 x 64 sheet (asset kind 0, index 8) at (x, y) centre; 0 on bad input */
 void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color); /* fill and show one row (group 0..3) of the command menu for the monster: availability mask, labels, text slots */
