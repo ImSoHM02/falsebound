@@ -6673,6 +6673,8 @@ void fn_800140D0(void)
 void fn_80013C84(void)
 {
     MapScene* g = &g_map;
+    int i;
+
     g->stat_flags = 0;
     g->unk780 = 0;
     g->stat_side = 0;
@@ -6751,30 +6753,15 @@ void fn_80013C84(void)
     g->stat_bar.flags = 0x180000;
     g->stat_bar.draw_count = 0;
     g->stat_bar.blend = 0;
-    g->stat_bar.c[0][0] = 0;
-    g->stat_bar.c[0][1] = 0x20;
-    g->stat_bar.c[0][2] = 0;
-    g->stat_bar.c[0][3] = 0x80;
-    g->stat_bar.c[1][0] = 0;
-    g->stat_bar.c[1][1] = 0x20;
-    g->stat_bar.c[1][2] = 0;
-    g->stat_bar.c[1][3] = 0x80;
-    g->stat_bar.c[2][0] = 0;
-    g->stat_bar.c[2][1] = 0x80;
-    g->stat_bar.c[2][2] = 0;
-    g->stat_bar.c[2][3] = 0x80;
-    g->stat_bar.c[3][0] = 0;
-    g->stat_bar.c[3][1] = 0x80;
-    g->stat_bar.c[3][2] = 0;
-    g->stat_bar.c[3][3] = 0x80;
-    g->stat_bar.v[0].x = 0.0f;
-    g->stat_bar.v[0].y = 0.0f;
-    g->stat_bar.v[1].x = 0.0f;
-    g->stat_bar.v[1].y = 0.0f;
-    g->stat_bar.v[2].x = 0.0f;
-    g->stat_bar.v[2].y = 0.0f;
-    g->stat_bar.v[3].x = 0.0f;
-    g->stat_bar.v[3].y = 0.0f;
+    g->stat_bar.c[0][1] = g->stat_bar.c[1][1] = 0x20;
+    g->stat_bar.c[2][1] = g->stat_bar.c[3][1] = 0x80;
+    for (i = 0; i < 4; i++) {
+        g->stat_bar.c[i][0] = 0;
+        g->stat_bar.c[i][2] = 0;
+        g->stat_bar.c[i][3] = 0x80;
+        g->stat_bar.v[i].x = 0.0f;
+        g->stat_bar.v[i].y = 0.0f;
+    }
 
     g->stat_trail.flags = 0x30000000;
     g->stat_trail.draw_count = 0;
