@@ -346,12 +346,11 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
 void fn_800C1BC0(s32 flags)
 {
     BattleState* b = &lbl_801BF7E0;
-    BattleSide* bs;
-    BattleMonster* bm;
     Formation* f;
     s32 scene;
     s32 side;
     s32 mon;
+    BattleMonster* bm;
 
     scene = sys_scene_get(-1);
     asset_load(4, 0, 0);
@@ -361,13 +360,16 @@ void fn_800C1BC0(s32 flags)
     }
     if (flags & 4) {
         for (side = 0; side < 2; side++) {
-            f = fn_800A6A88(side, fn_800A67E8(side, fn_800AE6DC(side))->id & 0xF);
+            int slot = fn_800AE6DC(side);
+            ArmySlot* as = fn_800A67E8(side, slot);
+
+            f = fn_800A6A88(side, as->id & 0xF);
             if (f != NULL && f->marshal < 0x39) {
                 asset_load(5, f->marshal, f->marshal);
             }
         }
-        for (side = 0, bs = b->side; side < 2; side++, bs++) {
-            bm = bs->monster;
+        for (side = 0; side < 2; side++) {
+            bm = b->side[side].monster;
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
                     asset_load(1, bm->slot->id, fn_800A5580(bm->slot->id));
