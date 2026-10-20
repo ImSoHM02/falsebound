@@ -706,6 +706,7 @@ modules:
   hash: ed9e127e5b6526cc709e7c70832b8b5496cf157f
   symbols: config/GYFEA4/b154/symbols.txt
   splits: config/GYFEA4/b154/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/b155.rel
   hash: a77fc7d02a518248afad7d11cc340517f7f5420c
   symbols: config/GYFEA4/b155/symbols.txt
