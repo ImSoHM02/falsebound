@@ -1649,8 +1649,8 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
         if (page != 3 && slot->m.id != MONSTER_NONE) {
             HUD_TEXT(0, (f32) cx1, (f32) (y + 0x186), 16.0f, 16.0f, 6.0f, alpha, "%2d", slot->m.stats.level);
         }
-        cx1 += 0x57;
         cx0 += 0x57;
+        cx1 += 0x57;
     }
     return 0;
 }
