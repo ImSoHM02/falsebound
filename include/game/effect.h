@@ -73,7 +73,7 @@ s32 fn_800B799C(s32 side, s32 mon);
 /* Drawing helpers of the battle HUD. */
 void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale); /* team plate: marshal frame and name of the side's formation, the three monster icons */
 void fn_800AEA74(u8 t); /* intro transition frame t (0..50): fades a black screen, slides and zooms the two team plates, spins the emblem */
-void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, s32 alpha); /* result window for one monster: name, level and experience before the battle, stat rows that changed (before -> after), a level-up marker */
+void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* result window for one monster: name, level and experience before the battle, stat rows that changed (before -> after), a level-up marker */
 void fn_800B0F58(s32 x, s32 y, u8 alpha); /* two-sided summary panel: both formations' portraits and their scores */
 s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color); /* portrait of the monster in a window (x, y, w, h) with the window colour; 0 if there is none */
 s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha);       /* the same with a neutral window of the given alpha */
@@ -123,8 +123,8 @@ typedef struct BattleMenuRow {
 } BattleMenuRow; /* size 0x54 */
 
 /* Batch 2 (fn_800B1C28 onwards). */
-void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
-void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha); /* monster status plate: hp, status icons, energy pips */
+void fn_800B1C28(s32 x, s32 y, s32 side, u8 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
+void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* monster status plate: hp, status icons, energy pips */
 s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha); /* portrait cell `frame` (0..2) of the 64 x 64 sheet (asset kind 0, index 8) at (x, y) centre; 0 on bad input */
 void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color); /* fill and show one row (group 0..3) of the command menu for the monster: availability mask, labels, text slots */
 s32 fn_800B804C(s32 side, s32 mon);

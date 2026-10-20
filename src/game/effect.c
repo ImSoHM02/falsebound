@@ -40,7 +40,7 @@
 #define BATTLE_NUM_A(flags, x, y, w, h, sp, alpha, fmt, ...) fn_800AC410(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
 #else
 int fn_800AC2F0(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, GXColor* color, const char* fmt, ...);
-int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, int alpha, const char* fmt, ...);
+int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 alpha, const char* fmt, ...);
 #define BATTLE_NUM_C fn_800AC2F0
 #define BATTLE_NUM_A fn_800AC410
 #endif
@@ -7094,7 +7094,7 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
 }
 
 /* @fn fn_800B2520 */
-void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
+void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* m = &b->side[side].monster[mon];
@@ -7108,7 +7108,7 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
         s32 mask;
         s32 count;
         s32 y2;
-        s32 a2;
+        u8 a2;
         s32 cx;
         s32 i;
 
@@ -7125,9 +7125,9 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
             }
         }
         if (b->acting_latch & ((1 << mon) << (side * 8))) {
-            fn_800B05FC(1, x + 4, y + 4, 0xB8, 0x48, (u8) alpha | 0x80800000, 1);
+            fn_800B05FC(1, x + 4, y + 4, 0xB8, 0x48, alpha | 0x80800000, 1);
             if (count != 0) {
-                a2 = (u8) (((u8) alpha * (0x80 - b->unk412)) / 128);
+                a2 = (u8) ((alpha * (0x80 - b->unk412)) / 128);
                 fn_800B05FC(1, x + 4, y2 + 4, count * 0x14 + 4, 0x14, a2 | 0x80800000, 1);
             }
         }
@@ -7146,7 +7146,7 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
         BATTLE_NUM_A(0, (f32) (x + 0x78), (f32) (y + 8), 16.0f, 18.0f, 6.0f, alpha, "/%4d", slot->stats.hp_max);
         fn_800B0C74(side, mon, x + 8, y + 8, 0x40, 0x40, alpha);
         bar = EFFECT_MIN(EFFECT_MAX(ratio, 0.0f), 1.0f);
-        fn_800B07F0(x + 0x54, y + 0x20, 0x48, 8, (u8) alpha | 0x800000, bar >= 1.0f ? 1 : 0, bar);
+        fn_800B07F0(x + 0x54, y + 0x20, 0x48, 8, alpha | 0x800000, bar >= 1.0f ? 1 : 0, bar);
         fn_800ACB0C(2, (f32) (x + 0x50), (f32) (y + 0x1C), 80.0f, 16.0f, alpha);
         fn_800ABB84(0x20, (f32) (x + 0xA8), (f32) (y + 0x24), -1.0f, -1.0f, alpha);
         for (i = 0; i < m->energy; i++) {
@@ -7156,7 +7156,7 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
 }
 
 /* @fn fn_800B1C28 */
-void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
+void fn_800B1C28(s32 x, s32 y, s32 side, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];
@@ -7178,7 +7178,7 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
         f32 sx;
         f32 spacing;
         f32 gap;
-        s32 n;
+        int n;
         s32 i;
         GXColor ca = { 0, 0, 0x30, 0 };
         GXColor cb = { 0x80, 0x80, 0x80, 0 };
@@ -7196,9 +7196,8 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
         cd2 = cd;
         before = slot->marshal_rec;
         n = fn_800911B8(0x100, codes, f->marshal + 0x172);
-        sx = 24.0f;
+        sx = h = 24.0f;
         spacing = 0.0f;
-        h = sx;
         w = (f32) (n * 0x14 + 4);
         fn_80091250(n, codes, &w, &h, sx, -1.0f, spacing);
         if (w > 172.0f) {
@@ -7212,8 +7211,8 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
         for (i = 0; i < 4; i++) {
             fn_800B0420(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, (u8) alpha | 0x80808000);
         }
-        fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w * 0.5f), (f32) (y + 0xA), sx, -1.0f, spacing);
-        fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w * 0.5f, (f32) (y + 8), sx, -1.0f, spacing);
+        fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w / 2.0f), (f32) (y + 0xA), sx, -1.0f, spacing);
+        fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w / 2.0f, (f32) (y + 8), sx, -1.0f, spacing);
         gap = 4.0f;
         fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
         BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", fn_800A54A8(now->exp));
@@ -7244,7 +7243,7 @@ void fn_800B1C28(s32 x, s32 y, s32 side, s32 alpha)
 }
 
 /* @fn fn_800B1200 */
-void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, s32 alpha)
+void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];
