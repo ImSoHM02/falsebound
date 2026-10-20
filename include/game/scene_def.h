@@ -26,6 +26,15 @@
 #define MODEL_ID_NONE 0x270F /* "no model" id (also the invalid card number) */
 
 /*
+ * Console builds see the flag bytes of ModelPlacement and SceneLight also as bit-fields (unions over the same bytes),
+ * because fn_800C159C reads them as bit-fields. Big-endian MSB-first bit order only: everything else (the PC port,
+ * other compilers, tools) sees the plain byte members, and code that must build both ways uses the accessor macros.
+ */
+#if defined(__MWERKS__) && !defined(TARGET_PC)
+#define SCENE_DEF_BITFIELD_VIEW 1
+#endif
+
+/*
  * Static scenery object of a stage or arena, 0x1C bytes. StageDef and ArenaDef
  * both start with 20 of these (0x230 bytes); entry i is loaded into model slot
  * 0x14 + i (map_stage_setup for stages, model_load_scene / fn_800C159C for arenas).
@@ -34,12 +43,43 @@ typedef struct ModelPlacement {
     /* 0x00 */ u16 model_id;       /* model id (loaded with model_load into the slot), MODEL_ID_NONE = unused */
     /* 0x02 */ s16 pos[3];         /* converted to f32 and stored with model_set_pos */
     /* 0x08 */ s16 rot_deg[3];     /* degrees, radians = deg * PI / 180 (model_set_rot) */
-    /* 0x0E */ u8 flags_e;         /* bit 1: visible */
-    /* 0x0F */ u8 flags_f;         /* bit 6 and bit 3: extra render flags (fn_80096D20 / fn_80096D74) */
+#ifdef SCENE_DEF_BITFIELD_VIEW
+    /*
+     * Console-only view of the two flag bytes as one big-endian u16 with bit-fields (MSB first). fn_800C159C reads the
+     * fog bits with one lhz across both bytes, which only a u16 bit-field gives. Same bytes as flags_e/flags_f: the
+     * card_tables.c initialisers give the u16 through PLACE_FLAGS. The PC build keeps the two byte members (bit-field
+     * order differs on x64; the port and its data readers use the byte names).
+     */
+    union {
+        /* 0x0E */ u16 flags_ef; /* both bytes, flags_e high (initialisers) */
+        struct {
+            /* 0x0E */ u8 flags_e;
+            /* 0x0F */ u8 flags_f;
+        };
+        struct {
+            u16 vis : 7;    /* two bits per story: visible, visible one time in ten (fn_800C159C) */
+            u16 fog : 3;    /* one bit per story: fn_80096D20 */
+            u16 shadow : 3; /* one bit per story: fn_80096D74 */
+            u16 : 3;
+        };
+    };
+#else
+    /* 0x0E */ u8 flags_e;         /* bits 1..7: two visibility bits per story; bit 0: fog bit of story 2 */
+    /* 0x0F */ u8 flags_f;         /* bits 6..7: fog bits of stories 0..1 (fn_80096D20); bits 3..5: shadow bits (fn_80096D74) */
+#endif
     /* 0x10 */ u32 joint_mask[3];  /* one per story of the environment: bit per joint, handed to model_set_pobj_mask */
 } ModelPlacement;                  /* size 0x1C */
 GAME_STATIC_ASSERT(assert_sizeof_ModelPlacement, sizeof(ModelPlacement) == 0x1C);
 #define MODEL_PLACEMENTS 20
+
+/* The two flag bytes of a ModelPlacement initialiser, and its three fog bits (one per story). */
+#ifdef SCENE_DEF_BITFIELD_VIEW
+#define PLACE_FLAGS(e, f) (((e) << 8) | (f))
+#define PLACE_FOG_BITS(p) ((p)->fog)
+#else
+#define PLACE_FLAGS(e, f) e, f
+#define PLACE_FOG_BITS(p) (((((p)->flags_e << 8) | (p)->flags_f) >> 6) & 7)
+#endif
 
 /*
  * One light of a story, 0x38 bytes: the high nibble of flags is the light type of fn_800A4B94..fn_800A402C
@@ -47,7 +87,18 @@ GAME_STATIC_ASSERT(assert_sizeof_ModelPlacement, sizeof(ModelPlacement) == 0x1C)
  * bit 0 -> 4, bit 1 -> 8, bit 2 -> 0x10, bit 3 -> 0x8000 of the creator's flags.
  */
 typedef struct SceneLight {
+#ifdef SCENE_DEF_BITFIELD_VIEW
+    /* Console-only bit-field view of the flag byte (see SCENE_DEF_BITFIELD_VIEW): fn_800C159C reads the type through it. */
+    union {
+        /* 0x00 */ u8 flags;
+        struct {
+            u8 type : 4; /* light type (high nibble) */
+            u8 opts : 4; /* bits 0..3 -> creator flags 4, 8, 0x10, 0x8000 */
+        };
+    };
+#else
     /* 0x00 */ u8 flags;
+#endif
     /* 0x01 */ GXColor color;
     /* 0x05 */ u8 pad5[3];
     /* 0x08 */ Vec pos;
@@ -56,6 +107,13 @@ typedef struct SceneLight {
 } SceneLight;                /* size 0x38 */
 GAME_STATIC_ASSERT(assert_sizeof_SceneLight, sizeof(SceneLight) == 0x38);
 GAME_STATIC_ASSERT(assert_SceneLight_desc, GAME_OFFSETOF(SceneLight, desc) == 0x20);
+
+/* The light type of a SceneLight (high nibble of flags). */
+#ifdef SCENE_DEF_BITFIELD_VIEW
+#define SCENE_LIGHT_TYPE(l) ((l)->type)
+#else
+#define SCENE_LIGHT_TYPE(l) (((l)->flags >> 4) & 0xF)
+#endif
 
 /* The environment of one story (time of day or phase), 0x1D0 bytes: a fog and eight lights. Three of them in a stage or arena. */
 typedef struct SceneEnv {
