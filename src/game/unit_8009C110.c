@@ -1317,7 +1317,7 @@ void map_stage_setup(int arg)
         if ((p->flags_e >> 1) & 1) {
             fn_80096FB8(slot, 1);
         }
-        if ((*(u16*)&p->flags_e >> 6) & 1) {
+        if (PLACE_FOG_BITS(p) & 1) {
             fn_80096D20(slot, 1);
             flag_a = 1;
         }
