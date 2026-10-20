@@ -5528,7 +5528,6 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleMonster* tm = &b->side[tside].monster[tmon];
     ArmySlotMonster* ts = tm->slot;
     s32 kind;
-    s32 sign;
     s32 power;
     s32 dmg;
     s32 helper;
@@ -5538,11 +5537,7 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
     u16 rating;
 
     kind = 4;
-    sign = 1;
-    if (def->fx.eff_up == 2) {
-        sign = -1;
-    }
-    power = as->stats.atk + def->fx.eff_val * sign;
+    power = as->stats.atk + def->fx.eff_val * (def->fx.eff_up == 2 ? -1 : 1);
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
     } else {
