@@ -170,6 +170,7 @@ class Fn:
         self.unk_kind = collections.Counter()        # the same by kind (L, S)
         self.stk = collections.Counter()             # (width, float, value desc) of narrow/float stack stores
         self.stkw = collections.Counter()            # word stack stores of constants and loaded words (copies)
+        self.pool = collections.Counter()            # (width, value) of integers loaded from read-only data
         self.sst = collections.defaultdict(set)      # frame offset -> {(width, const desc / "v" / None)}
         self.frame = 0                               # stack frame size (stwu r1)
         self.slay = set()                            # (frame offset, width) of every stack store
@@ -310,6 +311,8 @@ class Analyzer:
             return p
         if k == "S":
             return ("S",)  # stack frame layouts differ: any stack address is "the stack"
+        if k == "CAT":
+            return ("CAT",) + tuple(self.desc(x, depth) for x in p[1])
         if k in ("H", "I"):
             return None
         if k == "L":
@@ -707,6 +710,14 @@ class Analyzer:
                 d = self.desc(v)
                 if d is not None and d[0] in ("C", "L"):
                     F.stkw[d] += 1
+                if v is not None and v[0][0] == "CAT":
+                    # a word copy of four bytes stored one by one (`q.v[2].color = q.v[1].color` after byte stores):
+                    # counted as the four byte stores the other side may make instead
+                    for part in v[0][1]:
+                        d = self.desc(part)
+                        if d is not None and d[0] == "C":
+                            d = ("C", d[1] & 0xFF)
+                        F.stk[(1, False, d)] += 1
             if store and F is not None and off is not None and not is_x(off):
                 F.slay.add((off + disp, width))
                 d = self.desc(v)
@@ -721,8 +732,15 @@ class Analyzer:
                         del st["slots"][k]
                     if v is not None:
                         st["slots"][(slot, flt, width)] = v
+                        if v[0][0] == "CAT":
+                            for i, part in enumerate(v[0][1]):
+                                st["slots"][(slot + i, False, 1)] = part
                 else:
                     val = st["slots"].get((slot, flt, width))
+                    if val is None and width == 4 and not flt:
+                        parts = tuple(st["slots"].get((slot + i, False, 1)) for i in range(4))
+                        if all(x is not None for x in parts):
+                            val = (("CAT", parts), 0)
             elif store:
                 # a store into a stack array at an index (stwx, a walked pointer): any slot at or above the array's
                 # known start may change (an unknown offset: any slot). Their remembered constants are dropped, so
@@ -736,7 +754,10 @@ class Analyzer:
         if base is not None and base[0][0] == "RA":
             off = add_off(base[1], disp)
             if not store:
-                return self.ro_load(base[0][1], off, width, flt)
+                v = self.ro_load(base[0][1], off, width, flt)
+                if F is not None and not flt and v is not None and v[0][0] == "C":
+                    F.pool[(width, v[0][1])] += 1  # an integer read from the pool (a colour template's word)
+                return v
             return None
         key = self.base_key(base, disp)
         if F is not None:
@@ -1467,6 +1488,23 @@ def compare(T, C, amap=None):
             out.append((sev, "STK", "constant stores at sp+%#x (same frame layout): orig {%s} ours {%s}" % (
                 off, ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in tc)),
                 ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in cc)))))
+    # ---- integers read from the pool (struct and colour templates copied by words): a value on one side only
+    # that the other side never materialises at all (as an immediate or a pool word of any width)
+    tp_, cp_ = set(T.pool), set(C.pool)
+    if tp_ != cp_:
+        def mats(F, p):
+            # every constant the function has: pool integers, immediates, and floats as their bit patterns (a
+            # float template copied by words on one side, stored by stfs on the other)
+            out = {v for _, v in p} | {d[1] for d in F.vals if d[0] == "C"}
+            out |= {s32(struct.unpack(">I", struct.pack(">f", d[1]))[0]) for d in F.vals if d[0] == "F"
+                    and abs(d[1]) < 3.4e38}
+            return out
+        ta, ca = mats(T, tp_), mats(C, cp_)
+        mt = sorted(v for w, v in tp_ - cp_ if v not in ca)
+        mc = sorted(v for w, v in cp_ - tp_ if v not in ta)
+        if mt or mc:
+            out.append(("H" if mt and mc else "s", "POOL", "integers read from the pool: orig only {%s}, ours only {%s}"
+                        % (", ".join("%#x" % (v & 0xFFFFFFFF) for v in mt), ", ".join("%#x" % (v & 0xFFFFFFFF) for v in mc))))
     # ---- call arguments
     tcalls = collections.defaultdict(list)
     ccalls = collections.defaultdict(list)
