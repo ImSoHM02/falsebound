@@ -9,33 +9,24 @@
 static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
 {
     FxQuadCP q;
-    Mtx mm;
-    Mtx view;
     Mtx rm;
-    Vec rot;
+    Mtx view;
+    Mtx mm;
     Vec p;
     Vec d;
     Vec v[8];
-    Vec pa1;
-    Vec pa2;
-    Vec pa5;
-    Vec fa0;
-    Vec fa3;
-    Vec fa4;
-    Vec pb1;
-    Vec pb2;
-    Vec pb5;
-    Vec fb0;
-    Vec fb3;
-    Vec fb4;
-    f32 depth;
+    Vec pa[8];
+    Vec pb[8];
+    Vec fa[8];
+    Vec fb[8];
+    f32 depth[4];
+    Vec rot;
     f32 rate;
     f32 ang;
     f32 x;
     f32 z;
     f32 ox;
     f32 oz;
-    f32 l;
     f32 len;
     f32 w;
     s32 i;
@@ -93,26 +84,25 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
         q.v[3].color = t->color_a;
         q.v[2].color = t->color_a;
         if (t->life < 0x10 && !(t->flags & 0x40)) {
-            q.v[1].color.a = q.v[0].color.a = (t->color_b.a >> 4) * t->life;
-            q.v[3].color.a = q.v[2].color.a = (t->color_a.a >> 4) * t->life;
+            q.v[0].color.a = q.v[1].color.a = (t->color_b.a >> 4) * t->life;
+            q.v[2].color.a = q.v[3].color.a = (t->color_a.a >> 4) * t->life;
         }
         x = t->radius * (f32)cos(0.0);
-        n4 = n * 4;
         z = t->radius * (f32)sin(0.0);
+        n4 = n * 4;
         for (j = 0; j < n4 + 1; j++) {
             ox = x;
             oz = z;
             ang = 3.1415927f * (rate * (f32)(j + 1)) / 180.0f;
             x = t->radius * (f32)cos(ang);
-            d.x = x - ox;
             z = t->radius * (f32)sin(ang);
+            d.x = x - ox;
             d.y = 0.0f;
             d.z = z - oz;
             p.x = ox;
             p.y = 0.0f;
             p.z = oz;
-            l = d.x * d.x + d.z * d.z;
-            len = fx_sqrtf(l);
+            len = fx_sqrtf(d.x * d.x + d.z * d.z);
             rot.x = fx_atan2(len, d.y);
             rot.y = fx_atan2(d.x, d.z);
             rot.z = 0.0f;
@@ -129,9 +119,7 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
             v[2].x = 0.0f;
             v[2].y = PSVECMag(&d);
             v[2].z = 0.0f;
-            v[3].x = 0.0f;
-            v[3].y = 0.0f;
-            v[3].z = 0.0f;
+            v[3].x = v[3].y = v[3].z = 0.0f;
             w = t->half;
             v[4].x = w;
             v[4].y = 0.0f;
@@ -145,82 +133,82 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
                 PSMTXMultVec(rm, &v[k], &v[k]);
             }
             if (j != 0) {
-                v[0] = pa1;
-                v[3] = pa2;
-                v[4] = pa5;
-                v[7] = pa2;
+                v[0] = pa[1];
+                v[3] = pa[2];
+                v[4] = pa[5];
+                v[7] = pa[2];
             }
             if (j == n4) {
-                v[1] = fa0;
-                v[2] = fa3;
-                v[5] = fa4;
-                v[6] = fa3;
+                v[1] = fa[0];
+                v[2] = fa[3];
+                v[5] = fa[4];
+                v[6] = fa[3];
             }
-            pa1 = v[1];
-            pa2 = v[2];
-            pa5 = v[5];
+            pa[1] = v[1];
+            pa[2] = v[2];
+            pa[5] = v[5];
             if (j == 0) {
-                fa0 = v[0];
-                fa3 = v[3];
-                fa4 = v[4];
+                fa[0] = v[0];
+                fa[3] = v[3];
+                fa[4] = v[4];
             }
-            if (math_prim_to_view(&v[0], mm, &q.hdr, &depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            if (math_prim_to_view(&v[0], mm, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            if (math_prim_to_view(&v[4], mm, &q.hdr, &depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            if (math_prim_to_view(&v[4], mm, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
 
             w = -t->half;
-            v[0].x = 0.0f;
-            v[0].y = 0.0f;
             v[0].z = w;
-            v[1].x = 0.0f;
-            v[1].y = PSVECMag(&d);
+            v[0].y = 0.0f;
+            v[0].x = 0.0f;
             v[1].z = w;
-            v[2].x = 0.0f;
-            v[2].y = PSVECMag(&d);
+            v[1].y = PSVECMag(&d);
+            v[1].x = 0.0f;
             v[2].z = 0.0f;
-            v[3].x = 0.0f;
-            v[3].y = 0.0f;
+            v[2].y = PSVECMag(&d);
+            v[2].x = 0.0f;
             v[3].z = 0.0f;
+            v[3].y = 0.0f;
+            v[3].x = 0.0f;
             w = t->half;
-            v[4].x = 0.0f;
-            v[4].y = 0.0f;
             v[4].z = w;
-            v[5].x = 0.0f;
-            v[5].y = PSVECMag(&d);
+            v[4].y = 0.0f;
+            v[4].x = 0.0f;
             v[5].z = w;
+            v[5].y = PSVECMag(&d);
+            v[5].x = 0.0f;
             v[6] = v[2];
             v[7] = v[3];
             for (k = 0; k < 8; k++) {
                 PSMTXMultVec(rm, &v[k], &v[k]);
             }
             if (j != 0) {
-                v[0] = pb1;
-                v[3] = pb2;
-                v[4] = pb5;
-                v[7] = pb2;
+                v[0] = pb[1];
+                v[3] = pb[2];
+                v[4] = pb[5];
+                v[7] = pb[2];
             }
             if (j == n4) {
-                v[1] = fb0;
-                v[2] = fb3;
-                v[5] = fb4;
-                v[6] = fb3;
+                v[1] = fb[0];
+                v[2] = fb[3];
+                v[5] = fb[4];
+                v[6] = fb[3];
             }
-            pb1 = v[1];
-            pb2 = v[2];
-            pb5 = v[5];
+            pb[1] = v[1];
+            pb[2] = v[2];
+            pb[5] = v[5];
             if (j == 0) {
-                fb0 = v[0];
-                fb3 = v[3];
-                fb4 = v[4];
+                fb[0] = v[0];
+                fb[3] = v[3];
+                fb[4] = v[4];
             }
-            if (math_prim_to_view(&v[0], mm, &q.hdr, &depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            if (math_prim_to_view(&v[0], mm, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            if (math_prim_to_view(&v[4], mm, &q.hdr, &depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+            if (math_prim_to_view(&v[4], mm, &q.hdr, depth) != 0) {
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

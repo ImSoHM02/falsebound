@@ -45,9 +45,9 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
 
-68 of 233 modules are linked (2026-10-21; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules) and link lane 7 (eight more)):
+69 of 233 modules are linked (2026-10-21; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more) and link lane 8 (b103)):
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
-b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b111, b113, b114, b116, b117, b118, b129,
+b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b103, b111, b113, b114, b116, b117, b118, b129,
 b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
 b181, b182, z267, z276, z278.
 
@@ -315,3 +315,7 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
 - **Swap temps of the corner-rotation switch** (`fx_bounce_step`, `fx_spinquads_step`; lane 7): `f32 depth[4]`, cases 1 and 3 at function scope, case 2 block-scope `Vec t1; Vec t0;` as two separate swaps, the corners as chained stores (`c[1].x = c[2].x = sz;` ...).
 - **A stack block re-read every iteration is an inline helper's parameter block** again in `fx_bolts_step` (`FxBoltPath`, `fx_bolt_path(&hx)`; 86.6 -> 96.6%).
 - **A table template before the colour statics** is a `static const` struct copied into a local after the first call (b104's `B104Counts`).
+- **A stack address kept in a callee-saved register, used only at displacement 0** (`addi r30,r1,K` before the loop; `lwz/stw 0(r30)`, `mr r3,r30`, `addi r4,r30,-4` for a struct copy, while `K+1(r1)` stays frame-relative): the object is an array element or member at a non-zero offset (`FxQuadPos q[2]`, `q[1]` for the current quad, `q[0]` for the previous one), whose address MWCC hoists as an expression; a plain local's address is a leaf and is never hoisted. The bitfield header stores join it only when they go through an inline helper on a pointer (`fx_prim_hdr(GfxPrim* p, flags, tag, prog)`; `fx_bolts_step`, link lane 8).
+- **Several `Vec` copies of a corner array whose stack slots are 12 bytes apart with gaps** are elements of arrays of the same length: `fx_tubes_step`'s previous and first corners are `Vec pa[8], pb[8], fa[8], fb[8]` (elements 1, 2, 5 and 0, 3, 4 used), not twelve `Vec`s (frame 0x3E0 exact; link lane 8).
+- **A block that is a copy of another with two axes swapped keeps the per-vertex store order of the copy** (`v[k].z, .y, .x` in the second half of `fx_tubes_step`); a reversed run of stores is a chain (`v[3].x = v[3].y = v[3].z = 0.0f`).
+- **The `p` local of the two-point spawn loops** goes right after `ot` among the declarations, with `p = &pts[j]` at the loop top and the loop counters searched as roles (b103: the 0x20 loop on `k`, the motes loop on `i`); the point zero stores in z/y pairs; beam and mote lives chained (`life = life_max = 0x18`); the noise fill as `fx_noise_fill` (link lane 8).

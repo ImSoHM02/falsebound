@@ -4201,3 +4201,42 @@ stack bytes counts as their byte stores; the same access path on another paramet
 width; new `POOL` check; hits of 100% functions hidden (`--exact-hits`). Scripts: worktree `build/b2/` (`dis.py UNIT FUNC [orig|ours]`,
 `trace_pc.py UNIT FUNC PC[,PC] [side]` register state the tool sees, `trace_stk.py` narrow/float stack stores, `rodump.py` pool bytes,
 `fz.py BASE.json` fuzzy delta).
+
+## Link lane 8: b103 linked, bolts and tubes frames exact (2026-10-21, Opus)
+
+**One module linked: b103** (69 of 233), in the writable-colour form. Gates: `233 files OK`, `main.dol: OK`, `equiv_check` WARN
+115, MISSING 0, `behav_check` 0 HIT / 38 SOFT (unchanged; the changed bodies show none), fuzzy against the lane's start 9 rose,
+0 dropped (exact effect functions 4779 -> 4781), `data_check --modules --unit b103` clean, `fcheck2.py` clean on every changed
+body, `pcchk.py` clean (b049 b053 b069 b103 b104 b155 b160 z168).
+
+* **b103 `_unresolved`** (100 raw words, from lane 6's `b103_w.c`): the noise loop as `fx_noise_fill(w->noise)` (fixed the `cmd`/
+  noise registers), the two points' zero stores in z/y pairs (`pts[1].z, pts[0].z, pts[1].y, pts[0].y`, structure exact), `Vec* p`
+  declared right after `ot` (fixed the `cmd`/`ot` swap: 94 -> 77), `p = &pts[j]` at the loop top (lane 7's lever) plus a
+  counter-role search over the five loops (ribbon on `i` with the ring clear on `j`, the 0x20 loop on `k`, motes and tails on `i`;
+  77 -> 13), then `life = life_max = 0x18` chains for the beam and the motes (exact). The permuter hint of chain 8 (ribbon loop on
+  `slot`) was not needed.
+* **`fx_bolts_step`** (b049 b155 b160 z168; 162 raw / 20 structural with stack masked -> 50 raw / 8 structural, stack exact): the
+  target's r30 is `&qc` hoisted out of the outer loop while byte 1 of qc stays `569(r1)`. MWCC hoists the address of an array element
+  or member at a non-zero offset (an add node), never a plain local's (a leaf), and CSEs only exact-address uses with it: the quads are
+  `FxQuadPos q[2]` (`q[1]` = qc, `q[0]` = qb). The bitfield header stores join the CSE only through an inline helper on a pointer
+  (`fx_prim_hdr(GfxPrim*, flags, tag, prog)`, used for all three prims). Also `f32 depth[4]` (16-byte slot), `Vec c[4]` declared
+  before `hx` (stack order), the corner stores as chains in the order found by a 5040-permutation search, an `f32 amp` local with
+  `if (amp)` (fcmpu operand order), `nout++` after the copy, the path helper's locals `step, n, half, pp, k`. Left: see
+  `hard-functions.md`.
+* **`fx_tubes_step`** (b053 b069; 517 -> 115 raw, 7 structural, frame 0x2E0 -> 0x3E0 exact): the stack map showed the twelve corner
+  copies at element offsets of four 96-byte objects: `Vec pa[8], pb[8], fa[8], fb[8]`; then `depth[4]`, `rot` declared last of the
+  16-byte class, `Mtx rm, view, mm`, and the store orders (chains; the second block, a copy of the first with x and z swapped, stores
+  each vertex z, y, x).
+* **b104 `_unresolved`**: the twist direction deltas in x, y, z order (20 -> 14 words in the writable form; const form 166 -> 160).
+* **`fx_rkt_sparks_step`**: the three dead copies at sp+8/12/16 behave like the by-value parameter copies of an inline helper (see
+  `hard-functions.md`); not solved.
+
+Not reached or not solved: b120's `fx_rkt_tubes_step` (14 words, bound/0x4330 and rx/`1+vs` swaps; ten bound forms tried),
+b053 `_unresolved`, b061/b057's afterimage block (the target keeps `&w->ai` in r9 for every field, including non-zero offsets, so it is a
+real pointer, not the partial CSE of the bolt quads). Permuter candidates: `fx_tubes_step` (structure now exact, register rotation
+only), `fx_bolts_step` (8 words), b104 `_unresolved` (14 words, writable form `build/e8/b104_best_writable.c`).
+
+Tools (worktree `build/e8/`): `inl.py MOD INC OUT` (module source with one `.inc` inlined, for variant scoring), `extract.py SRC INC
+MARKER FN` (write the body back into the `.inc`), `pick.py BASE SPEC OUT names...` (apply named `vr.py` choices), `dis.py`,
+`s_*.py` (the `vr.py` specs of this lane), `hfedit*.py`; with lane 7's `vr.py`/`dd.py`/`soff.py`/`rmap.py`/`mv.py`/`roles.py`
+(`build/e7`), lane 6's `climb.py` (`build/link6`), lane R's `fsc.py`/`wform.py` (`build/r`) and `linkmod.py` (`build/nl`).

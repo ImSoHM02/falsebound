@@ -501,6 +501,7 @@ modules:
   hash: 820c0ed2ad3d73aec9b0947733ccc2542dc4ae07
   symbols: config/GYFEA4/b103/symbols.txt
   splits: config/GYFEA4/b103/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/b104.rel
   hash: ec1092114fa4d4c73223eba8d34d5c0db6705d4a
   symbols: config/GYFEA4/b104/symbols.txt
