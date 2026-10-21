@@ -1942,6 +1942,24 @@ FIXTURES = [
                 qs.q.v[2].color.b = b0;""", """                qs.q.v[2].color.r = r1;
                 qs.q.v[2].color.g = g1;
                 qs.q.v[2].color.b = b1;""")]),
+    dict(name="z020 shell: the centre fan's vertex 1 takes the centre alpha ramp[r] instead of ramp[r + 1] (lane B2)",
+         unit="z020/effect/z020", file="src/effect/z020.c", function="fn_10_3374", cat=("STK",), soft=True,
+         repl=[("""            /* the centre fan: its rim vertices (1 to 3) all take the first ring's alpha */
+            q.q.v[0].color.r = w->shell_col[0];
+            q.q.v[0].color.g = w->shell_col[1];
+            q.q.v[0].color.b = w->shell_col[2];
+            q.q.v[0].color.a = w->ramp[r];
+            q.q.v[1].color.r = w->shell_col[0];
+            q.q.v[1].color.g = w->shell_col[1];
+            q.q.v[1].color.b = w->shell_col[2];
+            q.q.v[1].color.a = w->ramp[r + 1];""", """            q.q.v[0].color.r = w->shell_col[0];
+            q.q.v[0].color.g = w->shell_col[1];
+            q.q.v[0].color.b = w->shell_col[2];
+            q.q.v[0].color.a = w->ramp[r];
+            q.q.v[1].color.r = w->shell_col[0];
+            q.q.v[1].color.g = w->shell_col[1];
+            q.q.v[1].color.b = w->shell_col[2];
+            q.q.v[1].color.a = w->ramp[r];""")]),
     dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
          unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",),
          repl=[("if (fn_800B3FF8(side, mon, 0) != 0) {", "if (fn_800B3FF8(side, 0, mon) != 0) {")]),
