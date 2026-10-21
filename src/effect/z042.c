@@ -720,9 +720,9 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 qs.q.v[1].color.g = w->wcol2[1];
                 qs.q.v[1].color.b = w->wcol2[2];
                 qs.q.v[1].color.a = s->galpha2[0][0];
-                qs.q.v[2].color.r = r1;
-                qs.q.v[2].color.g = g1;
-                qs.q.v[2].color.b = b1;
+                qs.q.v[2].color.r = r0;
+                qs.q.v[2].color.g = g0;
+                qs.q.v[2].color.b = b0;
                 qs.q.v[2].color.a = s->sb[i + 1][j + 1];
                 qs.q.v[3].color.r = r1;
                 qs.q.v[3].color.g = g1;

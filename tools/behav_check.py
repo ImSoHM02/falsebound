@@ -491,6 +491,12 @@ class Analyzer:
                     return y, True
                 return (x[0], ("x", x[1])), True
             return x, False
+        # a value loaded through a pointer before a loop and kept in a register: one visit has the pointer's first
+        # element (+K), a later one the generalised element ([i]+K); keep the generalised one
+        if gen_of(x, y):
+            return y, True
+        if gen_of(y, x):
+            return x, False
         return None, True
 
     def join(self, cur, st):
@@ -1527,6 +1533,19 @@ def has_x(d):
     return False
 
 
+def gen_of(a, b):
+    """b is a with some plain offsets K turned into indexed ones ("x", K) (and nothing else changed)."""
+    if a == b:
+        return False
+    def walk(p, q):
+        if isinstance(q, tuple) and len(q) == 2 and q[0] == "x":
+            return p == q or (isinstance(p, int) and q[1] == p)
+        if isinstance(p, tuple) and isinstance(q, tuple):
+            return len(p) == len(q) and all(walk(u, v) for u, v in zip(p, q))
+        return p == q
+    return walk(a, b)
+
+
 def relax(d):
     """A descriptor with the known parts of its indexed offsets dropped (they depend on where a loop's pointer or
     index entered the dataflow, which differs with register allocation)."""
@@ -1800,6 +1819,13 @@ FIXTURES = [
          repl=[("    /* 0x000 */ u8 pad0[0x20];\n    /* 0x020 */ Vec pts[4][8];",
                 "    /* 0x000 */ u8 pad0[0x10];\n    /* 0x020 */ Vec pts[4][8];"),
                ("    /* 0x1A0 */ u8 pad1A0[0x180];", "    /* 0x1A0 */ u8 pad1A0[0x190];")]),
+    dict(name="z042 water sheet 2: first column's third vertex takes column j + 1's colour instead of j's (lane B2)",
+         unit="z042/effect/z042", file="src/effect/z042.c", function="fn_15_2258", cat=("STK",), soft=True,
+         repl=[("""                qs.q.v[2].color.r = r0;
+                qs.q.v[2].color.g = g0;
+                qs.q.v[2].color.b = b0;""", """                qs.q.v[2].color.r = r1;
+                qs.q.v[2].color.g = g1;
+                qs.q.v[2].color.b = b1;""")]),
     dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
          unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",),
          repl=[("if (fn_800B3FF8(side, mon, 0) != 0) {", "if (fn_800B3FF8(side, 0, mon) != 0) {")]),
