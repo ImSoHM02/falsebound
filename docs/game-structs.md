@@ -515,7 +515,7 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
   and the `MapUnit` region +0x68..+0x30F; `BattleState` +0x324..+0x3AB.
 * `MonsterDef` +0x1A..+0x2D; the light description words of `SceneLight.desc` (union of three
   HSD description types, kept as `u32[6]`); what the empty `BlankStageDef` block is for.
-* Scene 0 (`SCENE_BATTLE_DEBUG`) has no update handler; confirm it is dead.
+* Scene 0 (`SCENE_BATTLE_DEBUG`) has no update handler. (Answered 2026-10-21: it is the debug menu's PREVIEW row, and the debug menu itself is unreachable in retail; `game-engine.md` 1.5.1.)
 * The meaning of the 16 `debug_var` slots other than 6 (map stage), 7 (story /
   mode), 5 (hub), 3 (battle arena), 11 (overlay level).
 * The unit/battle "terrain trait" kinds 7..13 of `MonsterDef.trait[].kind`

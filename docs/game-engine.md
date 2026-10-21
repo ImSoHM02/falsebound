@@ -110,8 +110,8 @@ through scene -2, which switches once outstanding file loads finish.
 | Id | Name | What it is |
 |---|---|---|
 | -2 | `SCENE_TRANSITION` | hand-over while files load (`scene_neg_update`) |
-| -1 | `SCENE_DEBUG_MENU` | editable table of 16 `debug_var` values that double as scene arguments (`[3]` battle arena, `[5]` hub, `[6]` map stage, `[7]` time of day, `[11]` overlay level) |
-| 0 | `SCENE_BATTLE_DEBUG` | arena battle from the debug menu; enter code only, no update/draw (inferred dead) |
+| -1 | `SCENE_DEBUG_MENU` | the developers' debug menu (1.5.1): 16 rows, each an editable `debug_var` value that doubles as a scene argument. Not reachable in retail |
+| 0 | `SCENE_BATTLE_DEBUG` | the menu's PREVIEW: an arena with the two armies' monsters standing in it, no update handler (nothing but the models' own animation runs, nothing leaves it). Reachable only from the debug menu |
 | 1, 2 | `SCENE_CARD_MENU_A/B` | "Team Make Up": monster list, formation editor, skill cards, unit view. 1 = from the hub, 2 = from the title (challenge mode) |
 | 3 | `SCENE_BATTLE` | the real-time arena battle (`fn_800BF650`) |
 | 5 | `SCENE_HUB` | the story map between missions (`hub_update`) |
@@ -124,6 +124,52 @@ challenge mode pushes scene 2. The hub pushes 1 (card menu), pushes 6 (start a m
 3 and ends by popping back to the hub. Scene 2 pushes 3 and pops back for the next round, and scene 3 pops.
 
 Details: [game-structs.md](game-structs.md) section 3, [unit_8009C110.h](../include/game/unit_8009C110.h).
+
+#### 1.5.1 The debug menu (scene -1) and how it is reached
+
+**Retail cannot reach it** (checked 2026-10-21 against the original asm). `g_sys` is referenced only by `unit_8009C110.c`, and the
+only stores to its scene fields (`cur_scene` +0xB9, `next_scene` +0xBA, `next_op` +0xBB, `scene_stack` +0xA8) are in
+`scene_switch`, the three `scene_request_*` functions and `sys_core_init` (which writes -3). Every caller passes a constant (1, 2,
+3, 5, 6 or 8) except the menu itself (`scene_request_push(id, 0)` with its own row id), and `scene_request_pop` takes its target from
+the stack, whose bottom is the title: `game_init` (`sys_init.c`) calls `scene_switch(8, 0)` (`li r3, 0x8` at `0x8008F6FC`, DOL file
+offset `0x8C17C`), which overwrites the -3 in `scene_stack[0]`. There is no button combination, save flag, `OSGetConsoleType`,
+reset-code or DIP check anywhere in the game code (the only `OSGet*` calls are HSD's memory size and the sound driver's sound
+mode). The developer build must have switched to -1 there instead: changing that one instruction to `li r3, -1` (`3860FFFF`)
+starts the game in the menu, and the menu then works as the root of the scene stack (every scene it starts pops back to it).
+Flag 0x04 of `GameSysState`+0xC5 (`flag_fatal_error`) is set by scene -1's enter and read nowhere.
+
+**How it works.** `scene_neg_update` is the update of both -2 and -1; `dbg_menu_draw` is scene -1's HUD pass. It draws one page of
+16 rows (a 0x14-row page stride, but only page 0 exists; the stick's left/right page change always lands on page 0): each row's
+name is text bank message `id + 5` (PREVIEW, TEAM-EDIT, CHALLENGE, BATTLE, ROUTE, WORLD-MAP, LOCAL-MAP, TIME, TITLE, EVENT,
+MOVIE, AUTOBLUR, SOFTFOCUS, SE&BGM, LOAD, SAVE, still in the retail English bank; the table in `.rodata` also keeps the Japanese
+names in Shift-JIS, unused) and its value at x 320 with `snprintf("%0*d")` (`%0*X` for base 16, `%0*o` for base 8). Input is
+read from pad ports 0 and 2 (repeat edges): up/down (D-pad or stick) choose the row, D-pad left/right the digit, C-stick
+up/down change that digit (wrapping inside `debug_max`), C-stick left/right step the whole value by one, A runs the row. Sounds
+`0x9006` (move), `0x9002` (start), `0x9000` (set), `0x9003` (page). START does nothing in the menu, and nothing in the code leaves
+it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_digits`, base 10).
+
+| Row | `debug_var` | Range | A (and other buttons) |
+|---|---|---|---|
+| 0 PREVIEW | arena | 0..19 | pushes scene 0: `fn_800C1D08(0x11, arena, debug_var[7] % 3)` (battle set-up without asset loads, model slots 0-5), no update handler: the arena and both armies' monsters at that time of day with a fixed camera; `AUTOBLUR` applies here |
+| 1 TEAM-EDIT | card menu argument | 0..1 | pushes scene 1 (`fn_800CA068(var)`) |
+| 2 CHALLENGE | challenge level | 0..5 | pushes scene 2; the level picks the bonus skill card (`lbl_8017AAAC`) and, at 5, the bosses' music |
+| 3 BATTLE | arena | 0..19 | pushes scene 3 (`BATTLE_FROM_MENU`); Y / X set the player's / enemy's army slot to the same number (`fn_800AE710(0/1, var)`). With a fresh `GameData` every monster has 0 HP and the battle ends at once |
+| 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `fn_800A71EC(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.unk4`; all ten with R held or when the mask is 0) gets its start units and an army slot (`fn_800A7DD8`, `fn_800A7228`, `fn_800A69F4`), the rest empty, `fn_800A7B1C` |
+| 5 WORLD-MAP | mission | 0..22 | `fn_800A715C(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
+| 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `fn_800A6DAC`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `fn_8001AE84` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission. A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
+| 7 TIME | time of day | 0..3 | `fn_800A7050(var)` (0 morning, 1 day, 2 night; 3 is kept in `debug_var[7]` only: the map's 12:00 start with map mode `0x3E7`, see 3.5) |
+| 8 TITLE | title argument | 0..1 (default 1) | pushes the title (scene 8): 1 = the title's start as at boot (state 0), 0 = straight to the title screen with its jingle `0x1001` (state 2; `fn_800CFD84`) |
+| 9 EVENT | cut-scene index | 0..99 | plays event script `var` over the menu (`fn_800D34AC`, when none is running) |
+| 10 MOVIE | movie | 0..2 | pushes the movie viewer (scene 10, `fn_800CC74C(var, 1)`, looped); START pops back. The movie table has one entry (`fka_opmv.thp`, the opening movie with the company logos), so 1 and 2 show an empty viewer |
+| 11 AUTOBLUR | blur level | 0..6 | the trail overlay of scenes 0 and 3 (the previous frame drawn over at alpha `level * 8 + 0x30`); battles save it, set it to 0 and raise it themselves during slowed camera effects |
+| 12 SOFTFOCUS | on/off | 0..1 | every frame's HUD pass ends with a half-strength copy of the screen (`gfx_draw_screen_copy(0, 0.0, 0.5)` in `main`) |
+| 13 SE&BGM | sound cue (hex) | 0..0xFFFF (default `0x9000`) | A plays the cue, B plays `0x1000` (the cue a switch to scene -1 or -2 plays; `0x1003` and `0x1036` go with scenes 2 and 6, so these look like music cues), Y loads sound group bank `0xBC` into group 0 |
+| 14 LOAD | (unused digits) | 0..99 | the memory card load screen (`card_screen_start(2)`); a load copies the save's story and mission into rows 4 and 5 |
+| 15 SAVE | (unused digits) | 0..99 | the memory card save screen (`card_screen_start(3)`) |
+
+The menu's draw and logic still work in the retail binary (2026-10-21: every row run from the decompiled code, PREVIEW,
+BATTLE after ROUTE, the map with and without a `dbg.lsc`). The `-2` hand-over in `scene_neg_update` waits for fade slot 0 to have run out
+(`fade_frames_left(0) == 0`, so an idle slot, -1, never hands over) and for the DVD queue to be idle.
 
 ### 1.6 Memory
 
@@ -1885,8 +1931,10 @@ The literal pools of several units contain constants that no remaining function 
 dead-stripped the functions that used them, so the original source had more code than the binary shows. `effect_module.c` still
 holds the loose-file name `"%sduel2.str"`, a development leftover.
 
-Never used: scene 0 (no update/draw handlers; dead except from the debug menu), the fog range adjustment (flags never set),
-`dbg.lsc` (the name is in the code, the file is not on the disc), `MAPnnnW.DAT` (no decompiled reader), `fka_trial.thp`,
+Never used: the debug menu (scene -1) and its PREVIEW scene 0 (complete and working, but no retail code switches to -1: the boot
+switches to the title where the developer build switched to the menu, 1.5.1), the fog range adjustment (flags never set),
+`dbg.lsc` (the developers' mission script that a map started from the debug menu's LOCAL-MAP row loads; the name is in the code,
+the file is not on the disc), `MAPnnnW.DAT` (no decompiled reader), `fka_trial.thp`,
 `opening.bnr`, kind 2 (`E_`) effect modules, `BlankStageDef` records, `BATTLE19` and `LOCAL27-29` (0-byte files), and the ids
 `0xB1-0xB3` and `0xB7`.
 
@@ -2073,8 +2121,8 @@ These are things the code and the disc do not tell us yet.
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
 5. What reads `MAPnnnW.DAT` (103 vectors, identical in all 26 files). No decompiled function does; a REL effect module may.
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
-7. `debug_var` slots other than 3 (arena), 5 (hub), 6 (map stage), 7 (time of day / start hour; value 3 = hour 12 plus map mode `0x3E7`) and 11 (overlay level); `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
-8. Whether scene 0 and the debug menu are reachable at all, (`fka_trial.thp` is a promotional trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
+7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1.) `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
+8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is a promotional trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
 9. The exact conditions of the computer player's rules 4 (`fn_800BB4EC`, `fn_800BB354`, `fn_800BB2BC`, `fn_800BB224`) and the fleeing formula's constants.
 10. Why `BATTLE19` and `LOCAL27-29` exist as empty files, and what the three `BlankStageDef` records are for.
 
