@@ -658,8 +658,8 @@ so 12:00 repeats until the terminal falls (a mission with no time limit in pract
 
 **Mission timings seen in play (Y15).** In Yugi's mission 15 the whole army starts in base 0 at (1024, 128); at 08:30 the script turns
 Yami Bakura's unit (enemy 0, speed class 2) from base 2 toward JAKHUD (base 1, (-416, 192)), whose loss ends the mission, and he takes
-it at 08:59:44 (about 950 frames later; the clock runs 2 game seconds a frame). A speed class 0 team needs about 1,790 frames from base 0
-to JAKHUD, so even one sent the frame the briefing closes arrives too late; no route through Bakura's path is shorter. How a player is
+it at 08:59:44 (about 950 frames later; the clock runs 2 game seconds a frame). A speed class 0 team needs about 1,720 frames from base 0
+to JAKHUD's edge, so it would have to leave within about 70 frames of the briefing closing; no route through Bakura's path is shorter. How a player is
 meant to hold JAKHUD is not known (not compared with the console).
 
 A mission ends through opcode 39, which sets mode 4. On a win, gold and skill cards are added, `GameData.mission` advances (flag
