@@ -1457,6 +1457,13 @@ def compare(T, C, amap=None):
             # a constant the other function never materialises at all (a register-held or permuted local is noise)
             foreign = any(d not in C.vals for _, d in tc) or any(d not in T.vals for _, d in cc)
             sev = "H" if clean and foreign and not ({d for _, d in tc} & {d for _, d in cc}) else "s"
+            # per width: a word stored over a colour that the byte stores then partly overwrite (a GXColor template
+            # word plus a byte store of the shade): the word constants alone disjoint and foreign
+            for wd in {w for w, _ in tc} & {w for w, _ in cc}:
+                a = {d for w, d in tc if w == wd}
+                b = {d for w, d in cc if w == wd}
+                if clean and not (a & b) and (any(d not in C.vals for d in a) and any(d not in T.vals for d in b)):
+                    sev = "H"
             out.append((sev, "STK", "constant stores at sp+%#x (same frame layout): orig {%s} ours {%s}" % (
                 off, ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in tc)),
                 ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in cc)))))
@@ -1870,6 +1877,9 @@ FIXTURES = [
                              ("    /* 0x000 */ u8 pad0[0x2F50];\n",
                               "    /* 0x000 */ u8 pad0[0x48C];\n    Vec org_w[12];\n    u8 pad51C[0x2A34];\n"),
                              ("math_world_to_view(&w->org_w[i], host->view", "math_world_to_view(&s->org_w[i], host->view")]),
+    dict(name="z175 flakes: colour template grey 0x80808080 where the original's is black at half alpha (lane B2)",
+         unit="z175/effect/z175", file="src/effect/lib/rkt/fx_rkt_flakes_step.inc", function="fx_rkt_flakes_step",
+         cat=("STK",), repl=[("GXColor black = { 0, 0, 0, 0x80 };", "GXColor black = { 0x80, 0x80, 0x80, 0x80 };")]),
     # indexed accesses: these classes show as soft hits only (a loop's pointer and index split differently would
     # give the same keys), so a new soft hit of a merge is worth reading
     dict(name="chain draw layer 1 reads colours 0 and 1 instead of k and k + 1 (b001 family, lane B2)",
