@@ -20,9 +20,9 @@ typedef struct FxChainWork_fxchaindrawr2 {
 } FxChainWork_fxchaindrawr2;
 
 typedef struct FxChainScratch_fxchaindrawr2 {
-    /* 0x000 */ u8 pad0[0x10];
-    /* 0x010 */ Vec pts[4][8];
-    /* 0x190 */ u8 pad190[0x190];
+    /* 0x000 */ u8 pad0[0x20];
+    /* 0x020 */ Vec pts[4][8]; /* (the place bodies, fx_chain_place_r4 and fx_kuri_chain_place, write them here) */
+    /* 0x1A0 */ u8 pad1A0[0x180];
     /* 0x320 */ f32 size[4][8][2];
     /* 0x420 */ u8 pad420[0x100];
     /* 0x520 */ u8 col[4][8][3];
@@ -93,15 +93,15 @@ static void fx_chain_draw_r2(FxOrbView* view3d, FxChainWork_fxchaindrawr2* w, Fx
                 for (k = 0; k < 2; k++) {
                     if (k == 0) {
                         wd = 4.0f;
-                        q.v[0].color.r = w->rgb[0][0];
-                        q.v[0].color.g = w->rgb[1][0];
-                        q.v[0].color.b = w->rgb[2][0];
+                        q.v[0].color.r = w->rgb[0][k];
+                        q.v[0].color.g = w->rgb[1][k];
+                        q.v[0].color.b = w->rgb[2][k];
                         q.v[0].color.a = s->col[i][j][0];
-                        cr = w->rgb[0][1];
+                        cr = w->rgb[0][k + 1];
                         q.v[1].color.r = cr;
-                        cg = w->rgb[1][1];
+                        cg = w->rgb[1][k + 1];
                         q.v[1].color.g = cg;
-                        cb = w->rgb[2][1];
+                        cb = w->rgb[2][k + 1];
                         q.v[1].color.b = cb;
                         ca = s->col[i][j][1];
                         q.v[1].color.a = ca;
@@ -128,12 +128,12 @@ static void fx_chain_draw_r2(FxOrbView* view3d, FxChainWork_fxchaindrawr2* w, Fx
                         }
                     } else {
                         wd = 4.0f;
-                        /* the ring uses the centre colour inside and the middle colour outside; the third colour is not read */
-                        cr = w->rgb[0][0];
+                        /* layer k reads colours k and k + 1: the ring uses the middle colour inside and the rim colour outside */
+                        cr = w->rgb[0][k];
                         q.v[0].color.r = cr;
-                        cg = w->rgb[1][0];
+                        cg = w->rgb[1][k];
                         q.v[0].color.g = cg;
-                        cb = w->rgb[2][0];
+                        cb = w->rgb[2][k];
                         q.v[0].color.b = cb;
                         ca = s->col[i][j][0];
                         q.v[0].color.a = ca;
@@ -141,11 +141,11 @@ static void fx_chain_draw_r2(FxOrbView* view3d, FxChainWork_fxchaindrawr2* w, Fx
                         q.v[1].color.g = cg;
                         q.v[1].color.b = cb;
                         q.v[1].color.a = ca;
-                        cr = w->rgb[0][1];
+                        cr = w->rgb[0][k + 1];
                         q.v[2].color.r = cr;
-                        cg = w->rgb[1][1];
+                        cg = w->rgb[1][k + 1];
                         q.v[2].color.g = cg;
-                        cb = w->rgb[2][1];
+                        cb = w->rgb[2][k + 1];
                         q.v[2].color.b = cb;
                         ca = s->col[i][j][1];
                         q.v[2].color.a = ca;

@@ -1783,6 +1783,23 @@ FIXTURES = [
                              ("    /* 0x000 */ u8 pad0[0x2F50];\n",
                               "    /* 0x000 */ u8 pad0[0x48C];\n    Vec org_w[12];\n    u8 pad51C[0x2A34];\n"),
                              ("math_world_to_view(&w->org_w[i], host->view", "math_world_to_view(&s->org_w[i], host->view")]),
+    # indexed accesses: these classes show as soft hits only (a loop's pointer and index split differently would
+    # give the same keys), so a new soft hit of a merge is worth reading
+    dict(name="chain draw layer 1 reads colours 0 and 1 instead of k and k + 1 (b001 family, lane B2)",
+         unit="b001/effect/b001", file="src/effect/lib/ring/fx_chain_draw.inc", function="fx_chain_draw",
+         cat=("ACC",), soft=True,
+         repl=[("                        cr = w->rgb[0][k];\n                        q.v[0].color.r = cr;",
+                "                        cr = w->rgb[0][0];\n                        q.v[0].color.r = cr;"),
+               ("                        cg = w->rgb[1][k];\n                        q.v[0].color.g = cg;",
+                "                        cg = w->rgb[1][0];\n                        q.v[0].color.g = cg;"),
+               ("                        cb = w->rgb[2][k];\n                        q.v[0].color.b = cb;",
+                "                        cb = w->rgb[2][0];\n                        q.v[0].color.b = cb;")]),
+    dict(name="chain draw r1: points read at the scratch's +0x10 where the place body writes +0x20 (b006 b013, lane B2)",
+         unit="b006/effect/b006", file="src/effect/lib/ring/fx_chain_draw_r1.inc", function="fx_chain_draw_r1",
+         cat=("ARG",), soft=True,
+         repl=[("    /* 0x000 */ u8 pad0[0x20];\n    /* 0x020 */ Vec pts[4][8];",
+                "    /* 0x000 */ u8 pad0[0x10];\n    /* 0x020 */ Vec pts[4][8];"),
+               ("    /* 0x1A0 */ u8 pad1A0[0x180];", "    /* 0x1A0 */ u8 pad1A0[0x190];")]),
     dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
          unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",),
          repl=[("if (fn_800B3FF8(side, mon, 0) != 0) {", "if (fn_800B3FF8(side, 0, mon) != 0) {")]),
@@ -1889,12 +1906,13 @@ def selftest(args):
             print("FAIL %s: function %s not found" % (fx["name"], fn))
             fails += 1
             continue
-        base = set(d[2] for d in (ra[0] if ra else []) if d[0] == "H")
-        new = [d for d in rb[0] if d[0] == "H" and d[1] in fx["cat"] and d[2] not in base]
+        sevs = ("H", "s") if fx.get("soft") else ("H",)
+        base = set(d[2] for d in (ra[0] if ra else []) if d[0] in sevs)
+        new = [d for d in rb[0] if d[0] in sevs and d[1] in fx["cat"] and d[2] not in base]
         eqs = equiv_status(tp, out, fn)
         if new:
-            print("PASS %s\n      %s\n      (equiv_check on that object: %s)" % (
-                fx["name"], "\n      ".join("%s %s" % (d[1], d[2]) for d in new[:3]), eqs))
+            print("PASS %s%s\n      %s\n      (equiv_check on that object: %s)" % (
+                fx["name"], " (soft: indexed, shown with -v; in the known soft list)" if fx.get("soft") else "", "\n      ".join("%s %s" % (d[1], d[2]) for d in new[:3]), eqs))
         else:
             fails += 1
             print("FAIL %s: no new %s hit; hits: %s" % (fx["name"], "/".join(fx["cat"]),
