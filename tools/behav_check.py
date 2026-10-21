@@ -169,6 +169,7 @@ class Fn:
         self.nunk = 0                                # accesses with an unknown base
         self.unk_kind = collections.Counter()        # the same by kind (L, S)
         self.stk = collections.Counter()             # (width, float, value desc) of narrow/float stack stores
+        self.stkw = collections.Counter()            # word stack stores of constants and loaded words (copies)
         self.sst = collections.defaultdict(set)      # frame offset -> {(width, const desc / "v" / None)}
         self.frame = 0                               # stack frame size (stwu r1)
         self.slay = set()                            # (frame offset, width) of every stack store
@@ -637,6 +638,10 @@ class Analyzer:
                 if d is not None and d[0] == "C" and width < 4:
                     d = ("C", d[1] & ((1 << (8 * width)) - 1))
                 F.stk[(width, bool(flt), d)] += 1
+            if store and F is not None and width == 4 and not flt:
+                d = self.desc(v)
+                if d is not None and d[0] in ("C", "L"):
+                    F.stkw[d] += 1
             if store and F is not None and off is not None and not is_x(off):
                 F.slay.add((off + disp, width))
                 d = self.desc(v)
@@ -1194,6 +1199,22 @@ def x_relaxed(key):
     return key
 
 
+def word_copy(d, wd, fl, other):
+    """A narrow or float stack store that the other function makes as part of a word copy: a float constant the
+    other side copies from the pool as its bit pattern (a struct template moved by words), a byte of a field
+    whose word the other side copies (a colour's four bytes moved by one lwz/stw)."""
+    if not other.stkw:
+        return False
+    if fl and wd == 4 and d[0] == "F":
+        bits = s32(struct.unpack(">I", struct.pack(">f", d[1]))[0])
+        return ("C", bits) in other.stkw
+    if not fl and wd in (1, 2) and d[0] == "L" and d[3] == str(wd) and d[2] is not None:
+        for j in range(4 - wd + 1):
+            if ("L", d[1], add_off(d[2], -j), "4") in other.stkw:
+                return True
+    return False
+
+
 def compare(T, C, amap=None):
     out = []
     # ---- field accesses, loads and stores apart
@@ -1240,11 +1261,34 @@ def compare(T, C, amap=None):
                 moved[(b, kind)].add(side)
             elif off is not None and off[1] is not None:
                 xmoved[(b, kind)].add(side)
+    def unrolled(mine, other, k, kind):
+        """An indexed access that continues a run of the same width and constants which the other side also has,
+        only shorter: the same loop unrolled by another factor (ours 8 stores per trip, the original 4)."""
+        b, off = k
+        if not is_x(off) or off[1] is None:
+            return False
+        wds = {wd for knd, wd in mine.acc[k] if knd == kind and wd != "q"}
+        if len(wds) != 1:
+            return False
+        wd = next(iter(wds))
+        cst = mine.cst.get(k, set())
+        cur = off[1]
+        for _ in range(64):
+            cur -= wd
+            k2 = (b, ("x", cur))
+            if k2 not in mine.acc or (kind, wd) not in mine.acc[k2] or mine.cst.get(k2, set()) != cst:
+                return False
+            if k2 in other.acc and (kind, wd) in other.acc[k2]:
+                return other.cst.get(k2, set()) == cst
+        return False
+
     for (side, kind), ks in sorted(only.items()):
         mine, other = (T, C) if side == "orig" else (C, T)
         other_bases = cb if side == "orig" else tb
         for k in sorted(ks, key=lambda k: (str(k[0]), str(k[1]))):
             b, off = k
+            if unrolled(mine, other, k, kind):
+                continue
             what = "%s only %s %s%s (%s)" % (side, "loads" if kind == "L" else "stores", fmt_desc(b), fmt_off(off),
                                             "/".join(sorted("%s%s" % x for x in mine.acc[k])))
             if off is None or is_x(off):
@@ -1318,8 +1362,8 @@ def compare(T, C, amap=None):
     for wd, fl in sorted({(k[0], k[1]) for k in list(T.stk) + list(C.stk)}):
         tcnt = collections.Counter({k[2]: n for k, n in T.stk.items() if (k[0], k[1]) == (wd, fl)})
         ccnt = collections.Counter({k[2]: n for k, n in C.stk.items() if (k[0], k[1]) == (wd, fl)})
-        up_t = {d: n for d, n in (tcnt - ccnt).items() if d is not None}
-        up_c = {d: n for d, n in (ccnt - tcnt).items() if d is not None}
+        up_t = {d: n for d, n in (tcnt - ccnt).items() if d is not None and not word_copy(d, wd, fl, C)}
+        up_c = {d: n for d, n in (ccnt - tcnt).items() if d is not None and not word_copy(d, wd, fl, T)}
         if not up_t and not up_c:
             continue
         consts = [d for d in list(up_t) + list(up_c) if d[0] in ("C", "F")]
@@ -1401,7 +1445,7 @@ def compare(T, C, amap=None):
                 if isf and dx[0] == "F" and dy[0] == "F" and abs(dx[1] - dy[1]) <= 1e-6 * max(1.0, abs(dx[1])):
                     continue
                 sev = sev_base
-                if has_x(dx) or has_x(dy) or "S" in (dx[0], dy[0]):
+                if (has_x(dx) or has_x(dy) or "S" in (dx[0], dy[0])) and not other_param(dx, dy):
                     sev = "s"
                 diffs.append((sev, "%s%d: orig %s, ours %s" % ("f" if isf else "r", reg - 32 if isf else reg,
                                                                 fmt_desc(dx), fmt_desc(dy))))
@@ -1442,6 +1486,34 @@ def fmt_limit(x, y):
         k = printf_gprs(tx)
         return None if k is None else r + k
     return None
+
+
+def params_of(d, acc):
+    """The parameters a descriptor is built on."""
+    if isinstance(d, tuple):
+        if len(d) == 2 and d[0] in ("P", "FP") and isinstance(d[1], int):
+            acc.add(d)
+        else:
+            for z in d:
+                params_of(z, acc)
+    return acc
+
+
+def swap_params(d, m):
+    if isinstance(d, tuple):
+        if len(d) == 2 and d[0] in ("P", "FP") and isinstance(d[1], int):
+            return m.get(d, d)
+        return tuple(swap_params(z, m) for z in d)
+    return d
+
+
+def other_param(dx, dy):
+    """The same access path on another parameter (the scratch's field instead of the work area's at the same,
+    even indexed, offset): a behaviour difference however the loop is compiled."""
+    px, py = params_of(dx, set()), params_of(dy, set())
+    if len(px) != 1 or len(py) != 1 or px == py:
+        return False
+    return swap_params(dx, {next(iter(px)): next(iter(py))}) == dy
 
 
 def has_x(d):
@@ -1703,6 +1775,14 @@ FIXTURES = [
     dict(name="z171 model shells take the screen copy (mode 2) instead of their texture (mode 8)",
          unit="z171/effect/z171", file="src/effect/lib/orb/fx_model8_draw_r3.inc", function="fx_model8_draw_r3",
          cat=("ARG",), repl=[("fx_quad_texture(&q.q, w->tex, 8, 0, 0,", "fx_quad_texture(&q.q, w->tex, 2, 0, 0,")]),
+    # bugs found by the soft-hit triage (lane B2, 2026-10-21)
+    dict(name="b137 rite helices: origins read from the scratch's +0x48C instead of the work area's (lane B2)",
+         unit="b137/effect/b137", file="src/effect/lib/rite/fx_rite_w_draw_b137.inc", function="fx_rite_w_draw_b137",
+         cat=("ARG",), repl=[("    /* 0x008 */ u8 pad8[0x484];\n    /* 0x48C */ Vec org_w[12];",
+                              "    /* 0x008 */ u8 pad8[0x484];\n    /* 0x48C */ Vec org_w_[12];"),
+                             ("    /* 0x000 */ u8 pad0[0x2F50];\n",
+                              "    /* 0x000 */ u8 pad0[0x48C];\n    Vec org_w[12];\n    u8 pad51C[0x2A34];\n"),
+                             ("math_world_to_view(&w->org_w[i], host->view", "math_world_to_view(&s->org_w[i], host->view")]),
     dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
          unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",),
          repl=[("if (fn_800B3FF8(side, mon, 0) != 0) {", "if (fn_800B3FF8(side, 0, mon) != 0) {")]),
