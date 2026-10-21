@@ -83,6 +83,12 @@ Camera moves, model animation and the fade advance by it, so they count in 60 Hz
 Second, logic counts frames (`u8`/`u16` timers). The map clock advances 2 game seconds per tick, so 30 ticks make one game minute,
 a game hour lasts 60 real seconds and a day 24 minutes. The mission's time budget (`MapScene.time_total`, counted down in `time_left`, both unsigned) is drawn as the clock bar: 162 units long at full time, its end colour going from green (red 0x20, green 0x80) to red (0x80, 0x20) as it shrinks (`fn_80015A24`).
 
+The clock tick `fn_80024008` adds 2 seconds and lowers `time_left` by one unless bit 0 of `MapScene.flags` is set (the map's message and
+gift popups set it, so the clock stands still while one is open), and only in map modes other than 3, 4, 9 and `0x3E7`. The script's clock
+conditions compare whole minutes: opcode 57 tests day (0xF = any), hour and minute, opcode 49 the end day, hour and minute, so each is true
+for the 30 ticks of its minute and the scripts guard the blocks they call with a flag (`if_flag ... taken=return` then `set_flag`) or make
+them harmless to repeat; only opcode 48 (midnight) also tests the seconds and is true for one tick.
+
 Third, the draw passes are not pure drawing. The map's HUD pass (`fn_8002478C`) advances the map clock (`fn_80024008`) and HUD state
 machines. The 3D pass and `cam_update_model_cam` advance camera animations, and `fade_draw` advances the fade. Model animation
 (`model_tick_anim`) runs from both the tick and the draw path, and the 3D pass animates placeholder wall quads for slots with model id
@@ -535,6 +541,14 @@ record and give nothing. The original scripts guard every such gift with opcode 
 is given before `end_mission` only when not owned yet). Rewards in the 56 originals: 16 scripts list skill cards (Polymerization 0x2A,
 Monster Reborn 0x1B, Blue/Red Medicine 0x11/0x12, Eye of Ra 0x38, Slifer's Orb 0x36, Soul of Obelisk 0x37, Black Luster Ritual 0x1A,
 Raigeki 0x10, Riryoku 0x2B, Silver Bow and Arrow 0x04); the rest list none.
+
+**Where the win is.** In all 53 mission scripts with a map part, some condition of the main loop calls a block that reaches
+`end_mission result=won` without a battle on the way (32-34): the closing block (dialogue, rewards, a last gift guarded by opcode 59, the
+fade, opcode 39). The condition is the mission's victory test (a base owned by the player, an enemy unit down). A closing block can still
+choose between a win and a loss by what happened earlier: Y13's (after Joey's unit is down) ends won only when flag 1 is 2, which the
+block of "Mai's team meets Joey" sets; otherwise Scott speaks and the mission ends lost. Calling a closing block directly from the main
+loop (as its condition would) plays the mission's real ending: the dialogue, the rewards, the results window and the step to the next
+mission.
 
 ### 3.4 Event scripts (cut-scenes)
 
@@ -1257,6 +1271,16 @@ affinities and exp.
 `MarshalDef`/`MarshalRec`, the marshal level, affinity and exp, three `ArmySlotMonster` and `id = side << 4 | formation`. An
 `ArmySlotMonster` is 0x24 bytes: `MonsterDef*`, a roster pointer, stats (0x1A) and the id. The map's units and the battle's monsters
 point into this array.
+
+**Unlocking a marshal.** The game has one unlock, `fn_800A7DD8(slot)`: the formation of team slot `slot` becomes the current story's
+start unit (`lbl_8015B000[story][slot]`: marshal and three monsters), the marshal is unlocked and seen (`fn_800A75D8`), and each start
+monster is flagged owned and seen and assigned to the slot (`fn_800A7770`, `fn_800A73AC`). Its callers are the scripts (opcode 35 mode
+2), NEW GAME and the story start from a save (slot 0, `unit_800CCF1C.c`), the title's demo setup and the debug menu (all ten). It does
+not look at the player's other teams: a start monster that the player already has in another team (possible in a later story, whose
+start loads the roster of the save) ends up in two formations. It never deploys the marshal (`MarshalRec.army_slot` stays 8). The
+formations of the slots that are still locked are what NEW GAME's clear left, all zero bytes (marshal 0, monsters 0, both valid ids),
+so code that walks the formations must test `fn_800A76B8` (unlocked) first; the game's own users do. The marshal names are text
+messages `0x172 + MarshalDef index`.
 
 ### 4.4 Skill cards
 
