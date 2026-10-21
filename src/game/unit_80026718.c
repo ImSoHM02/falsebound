@@ -417,12 +417,10 @@ void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     u16 dead1[2];
     u16 dead0[2];
     GXColor shadow = { 0, 0, 0x30, 0 };
-    f32 pitch;
     int limit;
     int len;
     int lim1;
     int nl;
-    f32 base;
     HudLine* ln;
     int sp;
     int j;
@@ -505,12 +503,10 @@ void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     } else {
         scale = (f32) h;
     }
-    pitch = 1.0f + scale;
-    base = 2.0f + (f32) y;
     fh = (f32) h;
-    for (j = 0; j < n + 1; j++, ln++) {
-        TEXT_CODES(&shadow, (f32) (x + 2), base + pitch * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
-        TEXT_CODES(color, (f32) x, (f32) y + pitch * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
+    for (j = 0; j < n + 1; ln++, j++) {
+        TEXT_CODES(&shadow, (f32) (x + 2), 2.0f + (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
+        TEXT_CODES(color, (f32) x, (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
     }
 }
 
@@ -535,9 +531,7 @@ void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     GXColor shadow = { 0, 0, 0x30, 0 };
     HudLine* ln;
     int limit;
-    f32 pitch;
     int nl;
-    f32 base;
     int sp;
     f32 fh;
     f32 scale;
@@ -622,12 +616,10 @@ void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     } else {
         scale = (f32) h;
     }
-    pitch = 1.0f + scale;
-    base = 2.0f + (f32) y;
     fh = (f32) h;
-    for (j = 0; j < n + 1; j++, ln++) {
-        TEXT_CODES(&shadow, (f32) (x + 2), base + pitch * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
-        TEXT_CODES(color, (f32) x, (f32) y + pitch * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
+    for (j = 0; j < n + 1; ln++, j++) {
+        TEXT_CODES(&shadow, (f32) (x + 2), 2.0f + (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
+        TEXT_CODES(color, (f32) x, (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
     }
 }
 
