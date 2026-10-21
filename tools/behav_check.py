@@ -356,9 +356,11 @@ class Analyzer:
             s = succ.get(last)
             w_last = struct.unpack(">I", self.text[last:last + 4])[0]
             if s == "switch" or (w_last >> 26 == 19 and (w_last >> 1) & 0x3FF == 528 and not (w_last & 1)):
-                # a switch: every code address the data points at (a table that dtk split into several symbols
-                # would otherwise lose cases on one side only)
-                ts = sorted((set(jt) | set(s if isinstance(s, list) else ())) - {start})  # (a function-pointer table points at the entry)
+                ts = self.bounded_switch(last, start, end)
+                if ts is None:
+                    # a switch whose bound or table was not found: every code address the data points at (a table
+                    # that dtk split into several symbols would otherwise lose cases on one side only)
+                    ts = sorted((set(jt) | set(s if isinstance(s, list) else ())) - {start})  # (a function-pointer table points at the entry)
             elif s is None:
                 ts = [b] if b < end else []
             else:
@@ -408,6 +410,40 @@ class Analyzer:
             st = self.copy(ins[a]) if a in ins else self.empty_state()
             self.run(F, a, b, st)
         return F
+
+    def bounded_switch(self, pc, start, end):
+        """Targets of the switch at the bcctr pc from its own bound and table: `cmplwi rX, N` before it gives the
+        entry count N + 1, the table address comes from its lis/addi pair; the entries are read from the data
+        relocations whatever symbols dtk cut the table into. None when the pattern is not there (the caller then
+        takes every code address the data points at, which joins the states of unrelated switches' cases and lets
+        a register one case reuses look reused by the others)."""
+        e = self.e
+        n = taddr = tsh = None
+        for q in range(pc - 4, max(start, pc - 64) - 1, -4):
+            w = struct.unpack(">I", self.text[q:q + 4])[0]
+            if n is None and w >> 26 == 10 and not (w >> 21 & 1):
+                n = (w & 0xFFFF) + 1
+            r = self.rel.get(q + 2) or self.rel.get(q)
+            if taddr is None and r and r[0] == R_PPC_ADDR16_LO:
+                sy = e.syms[r[1]]
+                if 0 < sy.shndx < 0xFF00 and sy.shndx != e.text:
+                    taddr, tsh = sy.value + r[2], sy.shndx
+            if n is not None and taddr is not None:
+                break
+        if n is None or taddr is None or n > 4096:
+            return None
+        rels = e.relocs.get(tsh, {})
+        out = []
+        for i in range(n):
+            x = rels.get(taddr + 4 * i)
+            if not x or x[0] != R_PPC_ADDR32:
+                return None
+            sy = e.syms[x[1]]
+            t = sy.value + x[2]
+            if sy.shndx != e.text or not start <= t < end:
+                return None
+            out.append(t)
+        return sorted(set(out))
 
     def entry_state(self):
         g = [None] * 32
@@ -658,8 +694,13 @@ class Analyzer:
                 return None
             if self.depth(base) >= MAXDEPTH:
                 return None
-            return (("L", base[0], add_off(base[1], disp) if base[1] is not None else None,
-                     ("f%d" if flt else "%d") % width), 0)
+            bp, boff = base[0], add_off(base[1], disp) if base[1] is not None else None
+            if key is not None and bp[0] == "G" and key[0] != self.desc((bp, 0)):
+                # a global re-covered by the original's layout (the access key already is): name the loaded value by
+                # the same symbol, so a table read through a neighbour's address (one base for a block of .data)
+                # compares with the original's direct read
+                bp, boff = key[0], key[1]
+            return (("L", bp, boff, ("f%d" if flt else "%d") % width), 0)
         return None
 
     def depth(self, v):
