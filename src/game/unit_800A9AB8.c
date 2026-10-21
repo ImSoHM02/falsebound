@@ -13,7 +13,23 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
+/*
+ * fn_80091810 (text.c) takes the colour, the code count and the codes first, but fn_800AA4FC's calls evaluate every float
+ * argument before the count (the count is loaded right before the call), so the console build sees it with the floats
+ * first (same registers: count r4, codes r5, floats f1-f5) and the calls are written TEXT_CODES(color, x, y, sx, sy,
+ * spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the definition's order.
+ * fn_800AA4FC is the only caller in this unit.
+ */
+#ifdef TARGET_PC
 #include <game/text.h>
+#define TEXT_CODES(color, x, y, sx, sy, sp, count, codes) fn_80091810(color, count, codes, x, y, sx, sy, sp)
+#else
+#define fn_80091810 fn_80091810_hdr
+#include <game/text.h>
+#undef fn_80091810
+int fn_80091810(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, int count, u16* codes);
+#define TEXT_CODES fn_80091810
+#endif
 #include <game/math.h>
 #include <game/unit_800A9AB8.h>
 
@@ -884,6 +900,7 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     int p;
     int s;
     int k;
+    int* ip;
 
     if (block == NULL || page_a < 0 || page_a >= 4 || page_b < 0 || page_b >= 4) {
         return;
@@ -891,8 +908,8 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     pages[0] = block->slot[page_a];
     pages[1] = block->slot[page_b];
     for (p = 0; p < 2; p++) {
-        ln = lines[p];
-        for (s = 0; s < 8; s++, ln++) {
+        for (s = 0; s < 8; s++) {
+            ln = &lines[p][s];
             ln->count = 0;
             if (pages[p][s].valid) {
                 int v = pages[p][s].lit ? 0x80 : 0x20;
@@ -937,6 +954,7 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
             }
         }
     }
+    ip = indent;
     if (maxlen[0] > 10) {
         indent[0] = (maxlen[0] - 10) * 12;
     }
@@ -998,17 +1016,18 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                 }
                 if (same >= lines[0][s].count) {
                     shade.a = lines[0][s].tint[1].a;
-                    fn_80091810(&shade, lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x2A), (f32) (y + s * 0x20 + 6), lines[0][s].scale, -1.0f, 0.0f);
-                    fn_80091810(&lines[0][s].tint[1], lines[0][s].count, lines[0][s].codes, (f32) (x - indent[0] + 0x28), (f32) (y + s * 0x20 + 4), lines[0][s].scale, -1.0f, 0.0f);
+                    TEXT_CODES(&shade, (f32) (x - indent[0] + 0x2A), (f32) (y + s * 0x20 + 6), lines[0][s].scale, -1.0f, 0.0f, lines[0][s].count, lines[0][s].codes);
+                    TEXT_CODES(&lines[0][s].tint[1], (f32) (x - indent[0] + 0x28), (f32) (y + s * 0x20 + 4), lines[0][s].scale, -1.0f, 0.0f, lines[0][s].count,
+                               lines[0][s].codes);
                     continue;
                 }
             }
             for (k = 0; k < 2; k++) {
                 if (lines[k][s].count != 0) {
                     shade.a = lines[k][s].tint[0].a;
-                    fn_80091810(&shade, lines[k][s].count, lines[k][s].codes, (f32) (x - indent[k] + 0x2A), (f32) (y + s * 0x20 + 6), lines[k][s].scale, -1.0f, 0.0f);
-                    fn_80091810(&lines[k][s].tint[0], lines[k][s].count, lines[k][s].codes, (f32) (x - indent[k] + 0x28), (f32) (y + s * 0x20 + 4), lines[k][s].scale, -1.0f,
-                                0.0f);
+                    TEXT_CODES(&shade, (f32) (x - ip[k] + 0x2A), (f32) (y + s * 0x20 + 6), lines[k][s].scale, -1.0f, 0.0f, lines[k][s].count, lines[k][s].codes);
+                    TEXT_CODES(&lines[k][s].tint[0], (f32) (x - ip[k] + 0x28), (f32) (y + s * 0x20 + 4), lines[k][s].scale, -1.0f, 0.0f, lines[k][s].count,
+                               lines[k][s].codes);
                 }
             }
         }

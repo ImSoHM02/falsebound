@@ -5,7 +5,24 @@
 #include <math.h>
 #include <string.h>
 #include <game/pad.h>
+/*
+ * fn_80091810 (text.c) takes the colour, the code count and the codes first, but the original's calls evaluate every
+ * float argument before the count and the codes (as in unit_800A9AB8.c's fn_800AA4FC), so the console build sees it
+ * with the floats first (same registers: count r4, codes r5, floats f1-f5) and the calls are written TEXT_CODES(color,
+ * x, y, sx, sy, spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the
+ * definition's order.
+ */
+#ifndef TARGET_PC
+#define fn_80091810 fn_80091810_hdr
+#endif
 #include <game/unit_80026718.h>
+#ifdef TARGET_PC
+#define TEXT_CODES(color, x, y, sx, sy, sp, count, codes) fn_80091810(color, count, codes, x, y, sx, sy, sp)
+#else
+#undef fn_80091810
+int fn_80091810(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, int count, u16* codes);
+#define TEXT_CODES fn_80091810
+#endif
 
 /* Functions of other units (not matched yet). */
 /*
@@ -367,8 +384,8 @@ void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
     } else {
         scale = (f32) h;
     }
-    fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), scale, (f32) h, 0.0f);
-    fn_80091810(color, len, buf, (f32) x, (f32) y, scale, (f32) h, 0.0f);
+    TEXT_CODES(&shadow, (f32) (x + 2), (f32) (y + 2), scale, (f32) h, 0.0f, len, buf);
+    TEXT_CODES(color, (f32) x, (f32) y, scale, (f32) h, 0.0f, len, buf);
 }
 
 f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
@@ -388,8 +405,8 @@ f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
         scale = (f32) b;
         off = (f32) b / 2.0f * (f32) len / 2.0f;
     }
-    fn_80091810(&shadow, len, buf, (f32) (x + 2) - off, (f32) (y + 2), scale, (f32) b, 0.0f);
-    fn_80091810(color, len, buf, (f32) x - off, (f32) y, scale, (f32) b, 0.0f);
+    TEXT_CODES(&shadow, (f32) (x + 2) - off, (f32) (y + 2), scale, (f32) b, 0.0f, len, buf);
+    TEXT_CODES(color, (f32) x - off, (f32) y, scale, (f32) b, 0.0f, len, buf);
     return off;
 }
 
@@ -400,16 +417,13 @@ void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     u16 dead1[2];
     u16 dead0[2];
     GXColor shadow = { 0, 0, 0x30, 0 };
-    f32 pitch;
     int limit;
     int len;
     int lim1;
     int nl;
-    f32 base;
     HudLine* ln;
     int sp;
     int j;
-    f32 off;
     int i;
     int n;
     int width;
@@ -489,13 +503,10 @@ void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     } else {
         scale = (f32) h;
     }
-    pitch = 1.0f + scale;
-    base = 2.0f + (f32) y;
     fh = (f32) h;
-    for (j = 0; j < n + 1; j++, ln++) {
-        off = pitch * (f32) j;
-        fn_80091810(&shadow, ln->count, &buf[ln->start], (f32) (x + 2), base + off, fh, scale, 0.0f);
-        fn_80091810(color, ln->count, &buf[ln->start], (f32) x, (f32) y + off, fh, scale, 0.0f);
+    for (j = 0; j < n + 1; ln++, j++) {
+        TEXT_CODES(&shadow, (f32) (x + 2), 2.0f + (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
+        TEXT_CODES(color, (f32) x, (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
     }
 }
 
@@ -508,7 +519,7 @@ int hud_dead_shadow(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f
     GXColor shadow = { 0, 0, 0x30, 0 };
 
     shadow.a = color->a;
-    return fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
+    return TEXT_CODES(&shadow, x, y, size, size, spacing, len, buf);
 }
 
 void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2)
@@ -520,10 +531,7 @@ void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     GXColor shadow = { 0, 0, 0x30, 0 };
     HudLine* ln;
     int limit;
-    f32 pitch;
     int nl;
-    f32 base;
-    f32 off;
     int sp;
     f32 fh;
     f32 scale;
@@ -608,13 +616,10 @@ void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int m
     } else {
         scale = (f32) h;
     }
-    pitch = 1.0f + scale;
-    base = 2.0f + (f32) y;
     fh = (f32) h;
-    for (j = 0; j < n + 1; j++, ln++) {
-        off = pitch * (f32) j;
-        fn_80091810(&shadow, ln->count, &buf[ln->start], (f32) (x + 2), base + off, fh, scale, 0.0f);
-        fn_80091810(color, ln->count, &buf[ln->start], (f32) x, (f32) y + off, fh, scale, 0.0f);
+    for (j = 0; j < n + 1; ln++, j++) {
+        TEXT_CODES(&shadow, (f32) (x + 2), 2.0f + (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
+        TEXT_CODES(color, (f32) x, (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
     }
 }
 
@@ -633,8 +638,8 @@ void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, in
     }
     len += fn_80090D1C(0x64, &buf[len], 0, "%d", value);
     len += fn_800911B8(0x64 - len, &buf[len], msg2);
-    fn_80091810(&shadow, len, buf, (f32) (x + 2), (f32) (y + 2), (f32) size, (f32) size, 0.0f);
-    fn_80091810(color, len, buf, (f32) x, (f32) y, (f32) size, (f32) size, 0.0f);
+    TEXT_CODES(&shadow, (f32) (x + 2), (f32) (y + 2), (f32) size, (f32) size, 0.0f, len, buf);
+    TEXT_CODES(color, (f32) x, (f32) y, (f32) size, (f32) size, 0.0f, len, buf);
 }
 
 void fn_8002BC50(HudPanel* panel, int x, int y, int alpha)
@@ -1687,9 +1692,9 @@ int hud_dead_wws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alph
     icon.a = alpha;
     white.a = alpha;
     shadow.a = alpha;
-    fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
-    fn_80091810(&icon, len, buf, x, y, size, size, spacing);
-    return fn_80091810(&white, len, buf, x, y, size, size, spacing);
+    TEXT_CODES(&shadow, x, y, size, size, spacing, len, buf);
+    TEXT_CODES(&icon, x, y, size, size, spacing, len, buf);
+    return TEXT_CODES(&white, x, y, size, size, spacing, len, buf);
 }
 
 int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
@@ -1790,8 +1795,8 @@ int hud_dead_sw(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha
 
     shadow.a = alpha;
     white.a = alpha;
-    fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
-    return fn_80091810(&white, len, buf, x, y, size, size, spacing);
+    TEXT_CODES(&shadow, x, y, size, size, spacing, len, buf);
+    return TEXT_CODES(&white, x, y, size, size, spacing, len, buf);
 }
 
 int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr)
@@ -1916,7 +1921,7 @@ int hud_dead_shadow_c(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size,
     GXColor shadow = { 0, 0, 0x30, 0 };
 
     shadow.a = color->a;
-    return fn_80091810(&shadow, len, buf, x, y, size, size, spacing);
+    return TEXT_CODES(&shadow, x, y, size, size, spacing, len, buf);
 }
 
 void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha)
