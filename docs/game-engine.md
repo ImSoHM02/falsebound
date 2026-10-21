@@ -1096,6 +1096,17 @@ work area's +0x14 / +0x18 (not the scratch's), the clock's spark swarm (b019, z0
 target's attachment point), the wave cross-section of z110, z163 and z181 is centred on the scratch's first vector, b006/b013's
 chain place reads its end point at +0x88 (room for eight start points before it), and z042's water surface uses texture slot 3.
 
+More from the soft-hit triage of the same tool (lane B2, 2026-10-21). The chain effect's discs (b001, b003, b006, b013, b125, b127,
+and Kuriboh's z034) use all three colours of their table: layer k of a disc takes colour k inside and colour k + 1 outside, so the
+centre fan goes centre to middle and the outer ring middle to rim (the original reads them through `w + k`; the third colour was
+thought unused); the eight-point chains of b006, b013 and z034 keep their points at the scratch's +0x20 (where `fx_chain_place_r4`
+and `fx_kuri_chain_place` write them), with the sizes at +0x320 and the alphas at +0x520. b137's twelve rite helices start at the
+helix origins `fx_wave_helices_b137` keeps in the work area (+0x48C), not in the scratch. The second water sheet of Aqua Madoor
+(z042, the screen-copy sheet) gives the first column's third vertex column 0's colour, like its other vertices (the first sheet does the
+same). Rocket Warrior's falling flakes (z175) are black at half alpha (0, 0, 0, 0x80), their faces turned towards the viewer dark
+grey (0x20). Dark Magician's z020 shell draws its centre fan (ring 0) with the centre alpha at vertex 0 only: vertices 1 to 3 take
+ring 1's alpha, as the outer rings' far edge does.
+
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
 The card menu ([unit_800C204C.c](../src/game/unit_800C204C.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid

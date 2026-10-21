@@ -186,6 +186,7 @@ real object. Map each original offset to an object (the call it feeds), give eac
 | UVs lowest of all | Separate `GfxUV` locals (8 class), not `GfxUV uv[4]`. |
 | One switch case's temp above others | That temp at function scope. |
 | Scratch struct size | `frame - saved registers - 0x18`; at least as big as the largest callee view (see section 7). |
+| `behav_check` "STK constant stores at sp+X (same frame layout)" with the two sides' values swapped between two offsets | Two equal-size locals declared in the other order (z171 `fn_37_1DD8`: `interest` before `eye`, exact). |
 
 A local aggregate that is written and fully forwarded keeps its slot; one declared but unused does not. Frames larger than
 32 KB are split into two `stwu`.

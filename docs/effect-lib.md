@@ -4174,3 +4174,30 @@ tool reports soft: per-frame-offset constant permutations of equal-size stack ta
 copies of colour bytes (`fx_spire_rings_draw`, `fx_b19_rings_draw`), stack temps against direct fields (`fx_spire_update`), the
 `done_n` halfword (`fx_wave_update`). Scripts: worktree `build/q4/` (`fx.py N` builds selftest fixture N and dumps both sides,
 `cst.py MOD FUNC [OFF...]` constant stores per offset, `dis.py MOD FUNC [orig|ours|both]`, `fz.py BASE.json` fuzzy delta).
+
+## behav_check soft-hit triage (lane B2, 2026-10-21)
+
+The 81 soft hits that `tools/behav_check.py` reported after lane Q4 were triaged (the known list that remains is in
+`docs/matching-notes.md` section 7). Real behaviour differences, fixed (no fuzzy dropped, 12 rose; z171 `fn_37_1DD8` exact):
+
+| Body (modules) | Was | Original | Seen as |
+|---|---|---|---|
+| `fx_chain_draw`, `_r1`, `_r2` (b001 b003 b006 b013 b125 b127 z034) | layer 1 used colours 0 and 1 (the run-of-2026-10-17 "fix" misread the asm) | layer k reads `w->rgb[c][k]` and `[k + 1]` (the original indexes `w + k`); written with `k` now, 92.4 -> 95.4% | ACC soft (orig indexes the base) |
+| `fx_chain_draw_r1` (b006 b013), `_r2` (z034) | points read at the scratch's +0x10 | +0x20, where `fx_chain_place_r4` / `fx_kuri_chain_place` write them | ARG soft (indexed) |
+| `fx_rite_w_draw_b137` (b137) | helix origins from the scratch's +0x48C | the work area's +0x48C (`pos5d0`, written by `fx_wave_helices_b137`); 94.0 -> 95.0% | ARG soft, now hard (same path on another parameter) |
+| z042 `fn_15_2258` | screen sheet, first column: vertex 2 took column j + 1's colour | column j's (r0/g0/b0) | STK soft (after the join fix) |
+| z175 `fx_rkt_flakes_step` | colour template grey (0x80808080) | black at half alpha (pool word 0x00000080) | STK soft, now hard (per width) and POOL |
+| z020 `fn_10_3374` | one colour block before the `r == 0` branch: the centre fan's vertex 1 had the centre alpha | a colour block per branch, the fan's vertices 1-3 take `ramp[r + 1]`; 88.9 -> 95.8% | STK soft |
+| z171 `fn_37_1DD8`, z020 `fn_10_1D5C` | `eye` declared before `interest` | `interest` first (stack order of the two camera vectors): z171 exact, z020 91.25 -> 91.36% | STK frame-slot permutation |
+
+Tool changes (each checked against the selftest, now 20 fixtures: the six new ones above plus a rebuilt `fn_800BC070` fixture,
+four of them soft-only classes): reverse-postorder worklist; a block after a loop adopts the loop-generalised index/pointer instead of
+the first iteration's constant; switch targets from each `bctr`'s own `cmplwi` bound and table; stack arrays written at an index drop
+remembered constants (stack + index is a stack array); branches on constants (`sel = 0`) keep their dead side's accesses apart (and the
+other side's hoisted copy of them is not reported); printf formats (Shift-JIS strings recognised) limit the compared varargs registers;
+`.data` tables read through a neighbour's base are named by the original's symbol; unrolled runs of the same stores; word copies of
+colour bytes, float fields and float templates count as the narrow/float stores of the other side; a word copy of four byte-stored
+stack bytes counts as their byte stores; the same access path on another parameter is a hard ARG; frame-slot constants compared per
+width; new `POOL` check; hits of 100% functions hidden (`--exact-hits`). Scripts: worktree `build/b2/` (`dis.py UNIT FUNC [orig|ours]`,
+`trace_pc.py UNIT FUNC PC[,PC] [side]` register state the tool sees, `trace_stk.py` narrow/float stack stores, `rodump.py` pool bytes,
+`fz.py BASE.json` fuzzy delta).

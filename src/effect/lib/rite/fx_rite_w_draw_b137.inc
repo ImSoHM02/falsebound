@@ -7,7 +7,9 @@
 typedef struct FxRiteWork_fxritewdrawb137 {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
-    /* 0x008 */ u8 pad8[0x5A0];
+    /* 0x008 */ u8 pad8[0x484];
+    /* 0x48C */ Vec org_w[12]; /* helix origins (b137 keeps them in the work area: FxWaveWork_b137.pos5d0) */
+    /* 0x51C */ u8 pad51C[0x8C];
     /* 0x5A8 */ f32 wa_w[12];
     /* 0x5D8 */ f32 wb_w[12];
     /* 0x608 */ u8 pad608[0xC];
@@ -15,9 +17,7 @@ typedef struct FxRiteWork_fxritewdrawb137 {
 } FxRiteWork_fxritewdrawb137;
 
 typedef struct FxRiteScratch_fxritewdrawb137 {
-    /* 0x000 */ u8 pad0[0x48C];
-    /* 0x48C */ Vec org_w[12];
-    /* 0x51C */ u8 pad51C[0x2A34];
+    /* 0x000 */ u8 pad0[0x2F50];
     /* 0x2F50 */ Vec helix_w[12][32];
     /* 0x4150 */ s32 live_w[12];
     /* 0x4180 */ u8 alpha_w[12];
@@ -75,7 +75,7 @@ static void fx_rite_w_draw_b137(FxWaveHost* host, FxRiteWork_fxritewdrawb137* w,
         if (s->live_w[i] != 0) {
             wa = w->wa_w[i];
             wb = w->wb_w[i];
-            math_world_to_view(&s->org_w[i], host->view, &tmpx.pos, &zr[0]);
+            math_world_to_view(&w->org_w[i], host->view, &tmpx.pos, &zr[0]);
             vp = tmpx.pos;
             pc = vp;
             for (k = 0; k < 32; k++) {

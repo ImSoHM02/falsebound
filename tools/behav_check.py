@@ -38,7 +38,9 @@ Usage (after `ninja`, repo root; Python standard library only):
 Exit code 0 always (it is a report), except --selftest (1 when a fixture is not flagged).
 """
 import argparse
+import ast
 import collections
+import heapq
 import json
 import os
 import re
@@ -83,6 +85,36 @@ def add_off(off, k):
     if is_x(off):
         return ("x", None if off[1] is None else off[1] + k)
     return off + k
+
+
+def is_text(b):
+    """Printable ASCII with Shift-JIS double-byte characters (the game's messages and formats such as "%4dＧ")."""
+    i, n = 0, len(b)
+    while i < n:
+        c = b[i]
+        if 32 <= c < 127 or c in (9, 10, 13):
+            i += 1
+        elif (0x81 <= c <= 0x9F or 0xE0 <= c <= 0xFC) and i + 1 < n and 0x40 <= b[i + 1] <= 0xFC and b[i + 1] != 0x7F:
+            i += 2
+        else:
+            return False
+    return True
+
+
+PRINTF_RE = re.compile(r"%[-+ #0]*(\*|\d+)?(?:\.(\*|\d+))?(hh|h|ll|l|L|z|j|t)?([diouxXcspnfFeEgGaA%])")
+
+
+def printf_gprs(text):
+    """Integer (GPR) arguments a printf-style format reads after it, or None when it holds no conversion."""
+    n, seen = 0, False
+    for m in PRINTF_RE.finditer(text):
+        if m.group(4) == "%":
+            continue
+        seen = True
+        n += (m.group(1) == "*") + (m.group(2) == "*")
+        if m.group(4) not in "fFeEgGaA":
+            n += 1
+    return n if seen or "%" not in text else None
 
 
 def fmt_off(off):
@@ -137,6 +169,8 @@ class Fn:
         self.nunk = 0                                # accesses with an unknown base
         self.unk_kind = collections.Counter()        # the same by kind (L, S)
         self.stk = collections.Counter()             # (width, float, value desc) of narrow/float stack stores
+        self.stkw = collections.Counter()            # word stack stores of constants and loaded words (copies)
+        self.pool = collections.Counter()            # (width, value) of integers loaded from read-only data
         self.sst = collections.defaultdict(set)      # frame offset -> {(width, const desc / "v" / None)}
         self.frame = 0                               # stack frame size (stwu r1)
         self.slay = set()                            # (frame offset, width) of every stack store
@@ -214,8 +248,8 @@ class Analyzer:
         if not data or addr is None or addr < 0 or addr >= len(data) or (addr and data[addr - 1] != 0 and addr % 4):
             return None
         end = data.find(b"\0", addr, addr + 512)
-        if end - addr >= 4 and all(32 <= c < 127 or c in (9, 10, 13) for c in data[addr:end]):
-            return data[addr:end].decode("ascii")
+        if end - addr >= 4 and is_text(data[addr:end]):
+            return data[addr:end].decode("latin-1")
         return None
 
     def retarget_ref(self, name, off):
@@ -242,8 +276,8 @@ class Analyzer:
         if addr is None or is_x(addr) or addr >= len(data):
             return ("RO", "?")
         end = data.find(b"\0", addr, addr + 512)
-        if end > addr + 1 and all(32 <= c < 127 or c in (9, 10, 13) for c in data[addr:end]):
-            return ("RO", repr(data[addr:end].decode("ascii")))
+        if end > addr + 1 and is_text(data[addr:end]):
+            return ("RO", repr(data[addr:end].decode("latin-1")))
         return ("RO", data[addr:addr + 8].hex())
 
     def ro_load(self, sh, addr, width, flt):
@@ -277,6 +311,8 @@ class Analyzer:
             return p
         if k == "S":
             return ("S",)  # stack frame layouts differ: any stack address is "the stack"
+        if k == "CAT":
+            return ("CAT",) + tuple(self.desc(x, depth) for x in p[1])
         if k in ("H", "I"):
             return None
         if k == "L":
@@ -317,42 +353,160 @@ class Analyzer:
             b = leaders[i + 1] if i + 1 < len(leaders) else end
             blocks.append((a, b))
         by_start = {a: (a, b) for a, b in blocks}
-        init = self.entry_state()
-        ins = {start: init}
-        work = [start]
-        guard = 0
-        while work and guard < 20000:
-            guard += 1
-            a = work.pop()
+
+        def targets_of(a):
             b = by_start[a][1]
-            st = self.copy(ins[a])
-            self.run(None, a, b, st)
             last = b - 4
             s = succ.get(last)
             w_last = struct.unpack(">I", self.text[last:last + 4])[0]
             if s == "switch" or (w_last >> 26 == 19 and (w_last >> 1) & 0x3FF == 528 and not (w_last & 1)):
-                # a switch: every code address the data points at (a table that dtk split into several symbols
-                # would otherwise lose cases on one side only)
-                targets = sorted((set(jt) | set(s if isinstance(s, list) else ())) - {start})  # (a function-pointer table points at the entry)
+                ts = self.bounded_switch(last, start, end)
+                if ts is None:
+                    # a switch whose bound or table was not found: every code address the data points at (a table
+                    # that dtk split into several symbols would otherwise lose cases on one side only)
+                    ts = sorted((set(jt) | set(s if isinstance(s, list) else ())) - {start})  # (a function-pointer table points at the entry)
             elif s is None:
-                targets = [b] if b < end else []
+                ts = [b] if b < end else []
             else:
-                targets = s
-            for t in targets:
-                if t not in by_start:
-                    continue
+                ts = s
+            return [t for t in ts if t in by_start]
+
+        tmap = {a: targets_of(a) for a in by_start}
+        # reverse postorder: the worklist always takes the earliest block in it, so a loop settles (its counters and
+        # walked pointers generalised at the header) before the blocks after it see its values; a stack order let
+        # a block after a loop keep a first-iteration constant (a counter's 21, a pointer at element 21) as the
+        # known part of its indexed values
+        post, seen = [], {start}
+        stack = [(start, iter(tmap[start]))]
+        while stack:
+            a, it = stack[-1]
+            t = next(it, None)
+            if t is None:
+                post.append(a)
+                stack.pop()
+            elif t not in seen:
+                seen.add(t)
+                stack.append((t, iter(tmap[t])))
+        rpo = {a: i for i, a in enumerate(reversed(post))}
+        init = self.entry_state()
+        ins = {start: init}
+        work = [(0, start)]
+        queued = {start}
+        guard = 0
+        decided = {}
+        while work and guard < 20000:
+            guard += 1
+            _, a = heapq.heappop(work)
+            queued.discard(a)
+            b = by_start[a][1]
+            st = self.copy(ins[a])
+            self.run(None, a, b, st)
+            # a branch on a constant (a never taken alternative: `sel = 0; if (sel == 0) ... else ...`): the edge it
+            # takes, decided again at every visit (the last visit sees the loop-generalised state)
+            taken = self.const_branch(a, b, ins[a])
+            decided.pop(a, None)
+            if taken is not None and len(tmap[a]) == 2:
+                w_last = struct.unpack(">I", self.text[b - 4:b])[0]
+                tgt = b - 4 + s16(w_last & 0xFFFC)
+                keep = tgt if taken else b
+                if keep in tmap[a]:
+                    decided[a] = keep
+            for t in tmap[a]:
                 cur = ins.get(t)
                 if cur is None:
                     ins[t] = self.copy(st)
-                    work.append(t)
-                else:
-                    if self.join(cur, st):
-                        work.append(t)
+                elif not self.join(cur, st):
+                    continue
+                if t not in queued:
+                    queued.add(t)
+                    heapq.heappush(work, (rpo.get(t, len(rpo)), t))
+        # blocks only reachable through the untaken side of a constant branch: their accesses are kept apart
+        # (F.dead), so the other function's live copy of them (a load the original hoisted out of the dead
+        # alternative) is not reported, and their own are not either
+        live, todo = {start}, [start]
+        while todo:
+            a = todo.pop()
+            for t in ([decided[a]] if a in decided else tmap[a]):
+                if t not in live:
+                    live.add(t)
+                    todo.append(t)
         F = Fn()
+        F.dead = Fn()
         for a, b in blocks:
             st = self.copy(ins[a]) if a in ins else self.empty_state()
-            self.run(F, a, b, st)
+            self.run(F if a in live or a not in seen else F.dead, a, b, st)
         return F
+
+    def const_branch(self, a, b, st_in):
+        """Whether the conditional branch ending block [a, b) is taken (True/False) when its condition register is
+        a cmpwi/cmplwi of a register holding a constant against an immediate, else None."""
+        last = b - 4
+        w = struct.unpack(">I", self.text[last:last + 4])[0]
+        if w >> 26 != 16 or w & 1:
+            return None
+        bo, bi = (w >> 21) & 31, (w >> 16) & 31
+        if bo & 0x14 == 0x14 or not bo & 4:
+            return None  # always taken, or a ctr loop
+        field = bi >> 2
+        for q in range(last - 4, a - 4, -4):
+            x = struct.unpack(">I", self.text[q:q + 4])[0]
+            op = x >> 26
+            if op in (10, 11):
+                if (x >> 23) & 7 != field:
+                    continue
+                if (x >> 21) & 1:
+                    return None
+                st = self.copy(st_in)
+                self.run(None, a, q, st)
+                v = st["g"][(x >> 16) & 31]
+                if v is None or v[0][0] != "C":
+                    return None
+                if op == 11:
+                    lhs, rhs = s32(v[0][1]), s16(x & 0xFFFF)
+                else:
+                    lhs, rhs = v[0][1] & 0xFFFFFFFF, x & 0xFFFF
+                bit = (lhs < rhs, lhs > rhs, lhs == rhs, False)[bi & 3]
+                return bit == bool(bo & 8)
+            # anything else that may write a condition field ends the search
+            if op in (13, 28, 29, 19, 59, 63) or (op in (20, 21, 23, 31) and x & 1):
+                return None
+            if op == 31 and (x >> 1) & 0x3FF in (0, 32, 144, 512):
+                return None
+        return None
+
+    def bounded_switch(self, pc, start, end):
+        """Targets of the switch at the bcctr pc from its own bound and table: `cmplwi rX, N` before it gives the
+        entry count N + 1, the table address comes from its lis/addi pair; the entries are read from the data
+        relocations whatever symbols dtk cut the table into. None when the pattern is not there (the caller then
+        takes every code address the data points at, which joins the states of unrelated switches' cases and lets
+        a register one case reuses look reused by the others)."""
+        e = self.e
+        n = taddr = tsh = None
+        for q in range(pc - 4, max(start, pc - 64) - 1, -4):
+            w = struct.unpack(">I", self.text[q:q + 4])[0]
+            if n is None and w >> 26 == 10 and not (w >> 21 & 1):
+                n = (w & 0xFFFF) + 1
+            r = self.rel.get(q + 2) or self.rel.get(q)
+            if taddr is None and r and r[0] == R_PPC_ADDR16_LO:
+                sy = e.syms[r[1]]
+                if 0 < sy.shndx < 0xFF00 and sy.shndx != e.text:
+                    taddr, tsh = sy.value + r[2], sy.shndx
+            if n is not None and taddr is not None:
+                break
+        if n is None or taddr is None or n > 4096:
+            return None
+        rels = e.relocs.get(tsh, {})
+        out = []
+        for i in range(n):
+            x = rels.get(taddr + 4 * i)
+            if not x or x[0] != R_PPC_ADDR32:
+                return None
+            sy = e.syms[x[1]]
+            t = sy.value + x[2]
+            if sy.shndx != e.text or not start <= t < end:
+                return None
+            out.append(t)
+        return sorted(set(out))
 
     def entry_state(self):
         g = [None] * 32
@@ -383,13 +537,27 @@ class Analyzer:
             # a loop counter (constants that differ per iteration) becomes a pure index (additive part 0); an index
             # keeps the additive part it enters the loop with, like a walked pointer keeps its offset
             if x[0][0] == "C":
+                if y[0][0] == "I":
+                    # a block after the loop header: its first visit saw the first iteration's constant (r28 + 20 =
+                    # 20), a later one the index already generalised at the header (i + 20); keep the latter
+                    return y, True
                 return ((("I",), 0), True)
             return x, False
         if x[0] == y[0] and x[0][0] not in ("C", "F"):
             # a pointer walked by a loop: keep the offset it enters the loop with as the known part, so its
             # accesses compare with the indexed form (base + i * size + field)
             if x[1] is not None and not is_x(x[1]):
+                if y[1] is not None and is_x(y[1]) and y[1][1] is not None:
+                    # a block after the loop header that first saw the first iteration's pointer: the later visit
+                    # carries the form already generalised at the header (like an index, see above)
+                    return y, True
                 return (x[0], ("x", x[1])), True
+            return x, False
+        # a value loaded through a pointer before a loop and kept in a register: one visit has the pointer's first
+        # element (+K), a later one the generalised element ([i]+K); keep the generalised one
+        if gen_of(x, y):
+            return y, True
+        if gen_of(y, x):
             return x, False
         return None, True
 
@@ -480,8 +648,8 @@ class Analyzer:
                 return "i"
             if k == "L":
                 return "l"
-            if k in POINTERISH and k != "S":
-                return "p"
+            if k in POINTERISH:
+                return "p"  # (a stack address plus an index: a stack array, handled by access() as the stack)
             return "?"
 
         def ik(v):
@@ -538,6 +706,18 @@ class Analyzer:
                 if d is not None and d[0] == "C" and width < 4:
                     d = ("C", d[1] & ((1 << (8 * width)) - 1))
                 F.stk[(width, bool(flt), d)] += 1
+            if store and F is not None and width == 4 and not flt:
+                d = self.desc(v)
+                if d is not None and d[0] in ("C", "L"):
+                    F.stkw[d] += 1
+                if v is not None and v[0][0] == "CAT":
+                    # a word copy of four bytes stored one by one (`q.v[2].color = q.v[1].color` after byte stores):
+                    # counted as the four byte stores the other side may make instead
+                    for part in v[0][1]:
+                        d = self.desc(part)
+                        if d is not None and d[0] == "C":
+                            d = ("C", d[1] & 0xFF)
+                        F.stk[(1, False, d)] += 1
             if store and F is not None and off is not None and not is_x(off):
                 F.slay.add((off + disp, width))
                 d = self.desc(v)
@@ -552,13 +732,32 @@ class Analyzer:
                         del st["slots"][k]
                     if v is not None:
                         st["slots"][(slot, flt, width)] = v
+                        if v[0][0] == "CAT":
+                            for i, part in enumerate(v[0][1]):
+                                st["slots"][(slot + i, False, 1)] = part
                 else:
                     val = st["slots"].get((slot, flt, width))
+                    if val is None and width == 4 and not flt:
+                        parts = tuple(st["slots"].get((slot + i, False, 1)) for i in range(4))
+                        if all(x is not None for x in parts):
+                            val = (("CAT", parts), 0)
+            elif store:
+                # a store into a stack array at an index (stwx, a walked pointer): any slot at or above the array's
+                # known start may change (an unknown offset: any slot). Their remembered constants are dropped, so
+                # a value reloaded after the loop is not taken for the constant stored before it; other values
+                # (spilled pointers, the array's extent unknown) are kept, or every spilled base would be lost
+                lo = off[1] + disp if off is not None and off[1] is not None else None
+                for k in [k for k in st["slots"] if (lo is None or k[0] + k[2] > lo)
+                          and st["slots"][k] is not None and st["slots"][k][0][0] in ("C", "F")]:
+                    del st["slots"][k]
             return val
         if base is not None and base[0][0] == "RA":
             off = add_off(base[1], disp)
             if not store:
-                return self.ro_load(base[0][1], off, width, flt)
+                v = self.ro_load(base[0][1], off, width, flt)
+                if F is not None and not flt and v is not None and v[0][0] == "C":
+                    F.pool[(width, v[0][1])] += 1  # an integer read from the pool (a colour template's word)
+                return v
             return None
         key = self.base_key(base, disp)
         if F is not None:
@@ -586,8 +785,13 @@ class Analyzer:
                 return None
             if self.depth(base) >= MAXDEPTH:
                 return None
-            return (("L", base[0], add_off(base[1], disp) if base[1] is not None else None,
-                     ("f%d" if flt else "%d") % width), 0)
+            bp, boff = base[0], add_off(base[1], disp) if base[1] is not None else None
+            if key is not None and bp[0] == "G" and key[0] != self.desc((bp, 0)):
+                # a global re-covered by the original's layout (the access key already is): name the loaded value by
+                # the same symbol, so a table read through a neighbour's address (one base for a block of .data)
+                # compares with the original's direct read
+                bp, boff = key[0], key[1]
+            return (("L", bp, boff, ("f%d" if flt else "%d") % width), 0)
         return None
 
     def depth(self, v):
@@ -1081,6 +1285,24 @@ def x_relaxed(key):
     return key
 
 
+def word_copy(d, wd, fl, other):
+    """A narrow or float stack store that the other function makes as part of a word copy: a float constant the
+    other side copies from the pool as its bit pattern (a struct template moved by words), a byte of a field
+    whose word the other side copies (a colour's four bytes moved by one lwz/stw)."""
+    if not other.stkw:
+        return False
+    if fl and wd == 4 and d[0] == "F":
+        bits = s32(struct.unpack(">I", struct.pack(">f", d[1]))[0])
+        return ("C", bits) in other.stkw
+    if fl and wd == 4 and d[0] == "L" and d[3] == "f4":
+        return ("L", d[1], d[2], "4") in other.stkw  # a float field copied by a word (a Vec moved by lwz/stw)
+    if not fl and wd in (1, 2) and d[0] == "L" and d[3] == str(wd) and d[2] is not None:
+        for j in range(4 - wd + 1):
+            if ("L", d[1], add_off(d[2], -j), "4") in other.stkw:
+                return True
+    return False
+
+
 def compare(T, C, amap=None):
     out = []
     # ---- field accesses, loads and stores apart
@@ -1098,8 +1320,10 @@ def compare(T, C, amap=None):
     for kind in ("L", "S"):
         ts = {k for k in tk if kind in kinds(T, k)}
         cs = {k for k in ck if kind in kinds(C, k)}
-        only[("orig", kind)] = ts - cs
-        only[("ours", kind)] = cs - ts
+        td = {k for k in getattr(T, "dead", Fn()).acc if kind in kinds(T.dead, k)}
+        cd = {k for k in getattr(C, "dead", Fn()).acc if kind in kinds(C.dead, k)}
+        only[("orig", kind)] = ts - cs - cd
+        only[("ours", kind)] = cs - ts - td
     # bases with an exact-offset load (store) on one side only, on both sides: a displacement moved
     moved = collections.defaultdict(set)
     xmoved = collections.defaultdict(set)
@@ -1127,11 +1351,34 @@ def compare(T, C, amap=None):
                 moved[(b, kind)].add(side)
             elif off is not None and off[1] is not None:
                 xmoved[(b, kind)].add(side)
+    def unrolled(mine, other, k, kind):
+        """An indexed access that continues a run of the same width and constants which the other side also has,
+        only shorter: the same loop unrolled by another factor (ours 8 stores per trip, the original 4)."""
+        b, off = k
+        if not is_x(off) or off[1] is None:
+            return False
+        wds = {wd for knd, wd in mine.acc[k] if knd == kind and wd != "q"}
+        if len(wds) != 1:
+            return False
+        wd = next(iter(wds))
+        cst = mine.cst.get(k, set())
+        cur = off[1]
+        for _ in range(64):
+            cur -= wd
+            k2 = (b, ("x", cur))
+            if k2 not in mine.acc or (kind, wd) not in mine.acc[k2] or mine.cst.get(k2, set()) != cst:
+                return False
+            if k2 in other.acc and (kind, wd) in other.acc[k2]:
+                return other.cst.get(k2, set()) == cst
+        return False
+
     for (side, kind), ks in sorted(only.items()):
         mine, other = (T, C) if side == "orig" else (C, T)
         other_bases = cb if side == "orig" else tb
         for k in sorted(ks, key=lambda k: (str(k[0]), str(k[1]))):
             b, off = k
+            if unrolled(mine, other, k, kind):
+                continue
             what = "%s only %s %s%s (%s)" % (side, "loads" if kind == "L" else "stores", fmt_desc(b), fmt_off(off),
                                             "/".join(sorted("%s%s" % x for x in mine.acc[k])))
             if off is None or is_x(off):
@@ -1205,8 +1452,8 @@ def compare(T, C, amap=None):
     for wd, fl in sorted({(k[0], k[1]) for k in list(T.stk) + list(C.stk)}):
         tcnt = collections.Counter({k[2]: n for k, n in T.stk.items() if (k[0], k[1]) == (wd, fl)})
         ccnt = collections.Counter({k[2]: n for k, n in C.stk.items() if (k[0], k[1]) == (wd, fl)})
-        up_t = {d: n for d, n in (tcnt - ccnt).items() if d is not None}
-        up_c = {d: n for d, n in (ccnt - tcnt).items() if d is not None}
+        up_t = {d: n for d, n in (tcnt - ccnt).items() if d is not None and not word_copy(d, wd, fl, C)}
+        up_c = {d: n for d, n in (ccnt - tcnt).items() if d is not None and not word_copy(d, wd, fl, T)}
         if not up_t and not up_c:
             continue
         consts = [d for d in list(up_t) + list(up_c) if d[0] in ("C", "F")]
@@ -1233,9 +1480,33 @@ def compare(T, C, amap=None):
             # a constant the other function never materialises at all (a register-held or permuted local is noise)
             foreign = any(d not in C.vals for _, d in tc) or any(d not in T.vals for _, d in cc)
             sev = "H" if clean and foreign and not ({d for _, d in tc} & {d for _, d in cc}) else "s"
+            # per width: a word stored over a colour that the byte stores then partly overwrite (a GXColor template
+            # word plus a byte store of the shade): the word constants alone disjoint and foreign
+            for wd in {w for w, _ in tc} & {w for w, _ in cc}:
+                a = {d for w, d in tc if w == wd}
+                b = {d for w, d in cc if w == wd}
+                if clean and not (a & b) and (any(d not in C.vals for d in a) and any(d not in T.vals for d in b)):
+                    sev = "H"
             out.append((sev, "STK", "constant stores at sp+%#x (same frame layout): orig {%s} ours {%s}" % (
                 off, ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in tc)),
                 ", ".join(sorted("%s:%d" % (fmt_desc(d), wd) for wd, d in cc)))))
+    # ---- integers read from the pool (struct and colour templates copied by words): a value on one side only
+    # that the other side never materialises at all (as an immediate or a pool word of any width)
+    tp_, cp_ = set(T.pool), set(C.pool)
+    if tp_ != cp_:
+        def mats(F, p):
+            # every constant the function has: pool integers, immediates, and floats as their bit patterns (a
+            # float template copied by words on one side, stored by stfs on the other)
+            out = {v for _, v in p} | {d[1] for d in F.vals if d[0] == "C"}
+            out |= {s32(struct.unpack(">I", struct.pack(">f", d[1]))[0]) for d in F.vals if d[0] == "F"
+                    and abs(d[1]) < 3.4e38}
+            return out
+        ta, ca = mats(T, tp_), mats(C, cp_)
+        mt = sorted(v for w, v in tp_ - cp_ if v not in ca)
+        mc = sorted(v for w, v in cp_ - tp_ if v not in ta)
+        if mt or mc:
+            out.append(("H" if mt and mc else "s", "POOL", "integers read from the pool: orig only {%s}, ours only {%s}"
+                        % (", ".join("%#x" % (v & 0xFFFFFFFF) for v in mt), ", ".join("%#x" % (v & 0xFFFFFFFF) for v in mc))))
     # ---- call arguments
     tcalls = collections.defaultdict(list)
     ccalls = collections.defaultdict(list)
@@ -1277,15 +1548,18 @@ def compare(T, C, amap=None):
         sev_base = "H" if known and len(a) == len(b) else "s"
         for n, (x, y) in enumerate(pairs):
             diffs = []
+            lim = fmt_limit(x, y) if not (ar is not None and not is_varargs(ar)) else None
             for reg in regs:
                 isf = reg >= 32
+                if lim is not None and not isf and reg > lim:
+                    continue  # past the arguments a printf format reads: a register left over from other code
                 dx, dy = val(x, reg), val(y, reg)
                 if dx is None or dy is None or dx == dy or fresh_only(x, y, reg):
                     continue
                 if isf and dx[0] == "F" and dy[0] == "F" and abs(dx[1] - dy[1]) <= 1e-6 * max(1.0, abs(dx[1])):
                     continue
                 sev = sev_base
-                if has_x(dx) or has_x(dy) or "S" in (dx[0], dy[0]):
+                if (has_x(dx) or has_x(dy) or "S" in (dx[0], dy[0])) and not other_param(dx, dy):
                     sev = "s"
                 diffs.append((sev, "%s%d: orig %s, ours %s" % ("f" if isf else "r", reg - 32 if isf else reg,
                                                                 fmt_desc(dx), fmt_desc(dy))))
@@ -1300,6 +1574,62 @@ def compare(T, C, amap=None):
     return out
 
 
+def fmt_text(d):
+    """The text of a string argument description (a .data string or a read-only one), else None."""
+    if d is None:
+        return None
+    if d[0] == "STR":
+        return d[1]
+    if d[0] == "RO" and isinstance(d[1], str) and d[1][:1] in ("'", '"'):
+        try:
+            return ast.literal_eval(d[1])
+        except (ValueError, SyntaxError):
+            return None
+    return None
+
+
+def fmt_limit(x, y):
+    """Last GPR a varargs call reads when its last string argument is a printf format the two calls share
+    (r3..r10 hold the fixed arguments, then the integers the format converts), else None."""
+    for r in range(10, 2, -1):
+        tx, ty = fmt_text(x[1][r - 3]), fmt_text(y[1][r - 3])
+        if tx is None and ty is None:
+            continue
+        if tx != ty:
+            return None
+        k = printf_gprs(tx)
+        return None if k is None else r + k
+    return None
+
+
+def params_of(d, acc):
+    """The parameters a descriptor is built on."""
+    if isinstance(d, tuple):
+        if len(d) == 2 and d[0] in ("P", "FP") and isinstance(d[1], int):
+            acc.add(d)
+        else:
+            for z in d:
+                params_of(z, acc)
+    return acc
+
+
+def swap_params(d, m):
+    if isinstance(d, tuple):
+        if len(d) == 2 and d[0] in ("P", "FP") and isinstance(d[1], int):
+            return m.get(d, d)
+        return tuple(swap_params(z, m) for z in d)
+    return d
+
+
+def other_param(dx, dy):
+    """The same access path on another parameter (the scratch's field instead of the work area's at the same,
+    even indexed, offset): a behaviour difference however the loop is compiled."""
+    px, py = params_of(dx, set()), params_of(dy, set())
+    if len(px) != 1 or len(py) != 1 or px == py:
+        return False
+    return swap_params(dx, {next(iter(px)): next(iter(py))}) == dy
+
+
 def has_x(d):
     """A descriptor that involves an indexed or joined offset (a loop variable): codegen-dependent."""
     if d is None or not isinstance(d, tuple):
@@ -1309,6 +1639,19 @@ def has_x(d):
             if z and z[0] == "x" or has_x(z):
                 return True
     return False
+
+
+def gen_of(a, b):
+    """b is a with some plain offsets K turned into indexed ones ("x", K) (and nothing else changed)."""
+    if a == b:
+        return False
+    def walk(p, q):
+        if isinstance(q, tuple) and len(q) == 2 and q[0] == "x":
+            return p == q or (isinstance(p, int) and q[1] == p)
+        if isinstance(p, tuple) and isinstance(q, tuple):
+            return len(p) == len(q) and all(walk(u, v) for u, v in zip(p, q))
+        return p == q
+    return walk(a, b)
 
 
 def relax(d):
@@ -1411,7 +1754,10 @@ def main():
     ap.add_argument("--build", default="build/GYFEA4")
     ap.add_argument("--unit")
     ap.add_argument("--function")
-    ap.add_argument("--matched", action="store_true", help="include 100%% functions")
+    ap.add_argument("--matched", action="store_true", help="include 100%% functions (counted, their hits hidden)")
+    ap.add_argument("--exact-hits", action="store_true",
+                    help="with --matched: show the hits of 100%% functions too (calibrating the tool: an exact "
+                         "function cannot differ in behaviour, so any hit there is the tool's own noise)")
     ap.add_argument("--no-modules", action="store_true")
     ap.add_argument("--only-modules", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true", help="also soft hits")
@@ -1449,6 +1795,10 @@ def main():
                 cnt["MISSING"] += 1
                 continue
             diffs, A, B = r
+            if f.get("fuzzy_match_percent", 0) >= 100 and not args.exact_hits:
+                # an exact function: what remains are names the tool cannot pair (local .sbss/.sdata statics that
+                # dtk names lbl_<address> in the original and the linker places in another order than our object)
+                diffs = []
             hard = [d for d in diffs if d[0] == "H"]
             soft = [d for d in diffs if d[0] == "s"]
             st = "HIT" if hard else ("SOFT" if soft else "OK")
@@ -1559,9 +1909,62 @@ FIXTURES = [
     dict(name="z171 model shells take the screen copy (mode 2) instead of their texture (mode 8)",
          unit="z171/effect/z171", file="src/effect/lib/orb/fx_model8_draw_r3.inc", function="fx_model8_draw_r3",
          cat=("ARG",), repl=[("fx_quad_texture(&q.q, w->tex, 8, 0, 0,", "fx_quad_texture(&q.q, w->tex, 2, 0, 0,")]),
-    dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (found by this tool)",
-         unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",), fixed_hit=True,
-         repl=[]),
+    # bugs found by the soft-hit triage (lane B2, 2026-10-21)
+    dict(name="b137 rite helices: origins read from the scratch's +0x48C instead of the work area's (lane B2)",
+         unit="b137/effect/b137", file="src/effect/lib/rite/fx_rite_w_draw_b137.inc", function="fx_rite_w_draw_b137",
+         cat=("ARG",), repl=[("    /* 0x008 */ u8 pad8[0x484];\n    /* 0x48C */ Vec org_w[12];",
+                              "    /* 0x008 */ u8 pad8[0x484];\n    /* 0x48C */ Vec org_w_[12];"),
+                             ("    /* 0x000 */ u8 pad0[0x2F50];\n",
+                              "    /* 0x000 */ u8 pad0[0x48C];\n    Vec org_w[12];\n    u8 pad51C[0x2A34];\n"),
+                             ("math_world_to_view(&w->org_w[i], host->view", "math_world_to_view(&s->org_w[i], host->view")]),
+    dict(name="z175 flakes: colour template grey 0x80808080 where the original's is black at half alpha (lane B2)",
+         unit="z175/effect/z175", file="src/effect/lib/rkt/fx_rkt_flakes_step.inc", function="fx_rkt_flakes_step",
+         cat=("STK",), repl=[("GXColor black = { 0, 0, 0, 0x80 };", "GXColor black = { 0x80, 0x80, 0x80, 0x80 };")]),
+    # indexed accesses: these classes show as soft hits only (a loop's pointer and index split differently would
+    # give the same keys), so a new soft hit of a merge is worth reading
+    dict(name="chain draw layer 1 reads colours 0 and 1 instead of k and k + 1 (b001 family, lane B2)",
+         unit="b001/effect/b001", file="src/effect/lib/ring/fx_chain_draw.inc", function="fx_chain_draw",
+         cat=("ACC",), soft=True,
+         repl=[("                        cr = w->rgb[0][k];\n                        q.v[0].color.r = cr;",
+                "                        cr = w->rgb[0][0];\n                        q.v[0].color.r = cr;"),
+               ("                        cg = w->rgb[1][k];\n                        q.v[0].color.g = cg;",
+                "                        cg = w->rgb[1][0];\n                        q.v[0].color.g = cg;"),
+               ("                        cb = w->rgb[2][k];\n                        q.v[0].color.b = cb;",
+                "                        cb = w->rgb[2][0];\n                        q.v[0].color.b = cb;")]),
+    dict(name="chain draw r1: points read at the scratch's +0x10 where the place body writes +0x20 (b006 b013, lane B2)",
+         unit="b006/effect/b006", file="src/effect/lib/ring/fx_chain_draw_r1.inc", function="fx_chain_draw_r1",
+         cat=("ARG",), soft=True,
+         repl=[("    /* 0x000 */ u8 pad0[0x20];\n    /* 0x020 */ Vec pts[4][8];",
+                "    /* 0x000 */ u8 pad0[0x10];\n    /* 0x020 */ Vec pts[4][8];"),
+               ("    /* 0x1A0 */ u8 pad1A0[0x180];", "    /* 0x1A0 */ u8 pad1A0[0x190];")]),
+    dict(name="z042 water sheet 2: first column's third vertex takes column j + 1's colour instead of j's (lane B2)",
+         unit="z042/effect/z042", file="src/effect/z042.c", function="fn_15_2258", cat=("STK",), soft=True,
+         repl=[("""                qs.q.v[2].color.r = r0;
+                qs.q.v[2].color.g = g0;
+                qs.q.v[2].color.b = b0;""", """                qs.q.v[2].color.r = r1;
+                qs.q.v[2].color.g = g1;
+                qs.q.v[2].color.b = b1;""")]),
+    dict(name="z020 shell: the centre fan's vertex 1 takes the centre alpha ramp[r] instead of ramp[r + 1] (lane B2)",
+         unit="z020/effect/z020", file="src/effect/z020.c", function="fn_10_3374", cat=("STK",), soft=True,
+         repl=[("""            /* the centre fan: its rim vertices (1 to 3) all take the first ring's alpha */
+            q.q.v[0].color.r = w->shell_col[0];
+            q.q.v[0].color.g = w->shell_col[1];
+            q.q.v[0].color.b = w->shell_col[2];
+            q.q.v[0].color.a = w->ramp[r];
+            q.q.v[1].color.r = w->shell_col[0];
+            q.q.v[1].color.g = w->shell_col[1];
+            q.q.v[1].color.b = w->shell_col[2];
+            q.q.v[1].color.a = w->ramp[r + 1];""", """            q.q.v[0].color.r = w->shell_col[0];
+            q.q.v[0].color.g = w->shell_col[1];
+            q.q.v[0].color.b = w->shell_col[2];
+            q.q.v[0].color.a = w->ramp[r];
+            q.q.v[1].color.r = w->shell_col[0];
+            q.q.v[1].color.g = w->shell_col[1];
+            q.q.v[1].color.b = w->shell_col[2];
+            q.q.v[1].color.a = w->ramp[r];""")]),
+    dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
+         unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",),
+         repl=[("if (fn_800B3FF8(side, mon, 0) != 0) {", "if (fn_800B3FF8(side, 0, mon) != 0) {")]),
 ]
 
 
@@ -1665,12 +2068,13 @@ def selftest(args):
             print("FAIL %s: function %s not found" % (fx["name"], fn))
             fails += 1
             continue
-        base = set(d[2] for d in (ra[0] if ra else []) if d[0] == "H")
-        new = [d for d in rb[0] if d[0] == "H" and d[1] in fx["cat"] and d[2] not in base]
+        sevs = ("H", "s") if fx.get("soft") else ("H",)
+        base = set(d[2] for d in (ra[0] if ra else []) if d[0] in sevs)
+        new = [d for d in rb[0] if d[0] in sevs and d[1] in fx["cat"] and d[2] not in base]
         eqs = equiv_status(tp, out, fn)
         if new:
-            print("PASS %s\n      %s\n      (equiv_check on that object: %s)" % (
-                fx["name"], "\n      ".join("%s %s" % (d[1], d[2]) for d in new[:3]), eqs))
+            print("PASS %s%s\n      %s\n      (equiv_check on that object: %s)" % (
+                fx["name"], " (soft: indexed, shown with -v; in the known soft list)" if fx.get("soft") else "", "\n      ".join("%s %s" % (d[1], d[2]) for d in new[:3]), eqs))
         else:
             fails += 1
             print("FAIL %s: no new %s hit; hits: %s" % (fx["name"], "/".join(fx["cat"]),

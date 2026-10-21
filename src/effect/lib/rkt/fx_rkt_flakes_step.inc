@@ -2,8 +2,8 @@
  * Moves and draws a pool of tumbling flakes (FxRktFlake, 0x34 bytes): each flake falls (vel.y grows by `accel` per
  * frame), drifts by `vel`, turns by `spin` degrees per frame about each axis and is drawn as one flat quad whose size
  * shrinks with the remaining life: shape 0 a triangle (3-4-5 proportions, one corner doubled), 1 a sliver, 2 a
- * square, 3 a rectangle of 2 : 1 (other shapes keep the last frame's corners). The colour is grey (0x80); the faces
- * that turn towards the viewer are drawn dark (0x20).
+ * square, 3 a rectangle of 2 : 1 (other shapes keep the last frame's corners). The colour is black at half alpha
+ * (0, 0, 0, 0x80, the template word in the original's pool); the faces that turn towards the viewer are dark grey (0x20).
  */
 static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
 {
@@ -104,9 +104,9 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
             break;
         }
         if (math_prim_to_view(c, mvp, &q.hdr, depth) != 0) {
-            GXColor grey = { 0x80, 0x80, 0x80, 0x80 };
+            GXColor black = { 0, 0, 0, 0x80 };
 
-            q.color = grey;
+            q.color = black;
             if ((q.pos[0].x - q.pos[3].x) * (q.pos[2].y - q.pos[3].y) - (q.pos[2].x - q.pos[3].x) * (q.pos[0].y - q.pos[3].y) > 0.0f) {
                 q.color.r = 0x20;
                 q.color.g = 0x20;
