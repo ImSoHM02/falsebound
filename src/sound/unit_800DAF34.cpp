@@ -311,12 +311,10 @@ void fn_800DC5FC(void)
     }
 }
 
-// 0x800DC1E8: AX frame callback: age the voices, run the stream timers and loops, then the per-frame updates
-void fn_800DC1E8(void)
+static inline void snd_age_voices(void)
 {
     int i;
     SndVoice* v;
-    SndStream* s;
 
     for (i = 0; i < 64; i++) {
         v = &g_sd->voice[i];
@@ -326,6 +324,13 @@ void fn_800DC1E8(void)
             }
         }
     }
+}
+
+static inline void snd_stream_timers(void)
+{
+    int i;
+    SndStream* s;
+
     for (i = 0; i < 6; i++) {
         s = &g_sd->stream[i];
         if (s->timer != 0 && !(s->state & 0x10)) {
@@ -336,6 +341,13 @@ void fn_800DC1E8(void)
             }
         }
     }
+}
+
+static inline void snd_voice_ends(void)
+{
+    SndVoice* v;
+    int i;
+
     for (i = 0; i < 64; i++) {
         v = &g_sd->voice[i];
         if (v->flags != 0) {
@@ -349,18 +361,27 @@ void fn_800DC1E8(void)
             }
         }
     }
+}
+
+static inline void snd_stream_pos(void)
+{
+    SndState* sd;
+    SndStream* s;
+    int i;
+
     for (i = 0; i < 6; i++) {
-        s = &g_sd->stream[i];
+        sd = g_sd;
+        s = &sd->stream[i];
         if (s->flags != 0) {
             int vi = s->voice[0];
             if (vi != -1) {
                 s->pos_prev = s->pos;
                 {
-                    AXVPB* vp = g_sd->voice[vi].vpb;
+                    AXVPB* vp = sd->voice[vi].vpb;
                     s->pos = (vp->pb.addr.currentAddressHi << 16) | vp->pb.addr.currentAddressLo;
                 }
                 if (s->pos < s->pos_prev) {
-                    AXSetVoiceAdpcmLoop(g_sd->voice[vi].vpb, &s->adpcm_loop);
+                    AXSetVoiceAdpcmLoop(sd->voice[vi].vpb, &s->adpcm_loop);
                     if (s->state & 2) {
                         AXVPB* vp;
                         s->state &= ~2;
@@ -377,6 +398,15 @@ void fn_800DC1E8(void)
             }
         }
     }
+}
+
+// 0x800DC1E8: AX frame callback: age the voices, run the stream timers and loops, then the per-frame updates
+void fn_800DC1E8(void)
+{
+    snd_age_voices();
+    snd_stream_timers();
+    snd_voice_ends();
+    snd_stream_pos();
     fn_800DD1F0();
     fn_800DC5FC();
     fn_800E2DA4();
