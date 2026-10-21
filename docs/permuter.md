@@ -200,8 +200,10 @@ e.g. `c8_rega_BBA8`) scored candidates without the auto-inlined callees (see the
 * **Deferred units keep the functions after the target** (automatic, as `--keep-after`): they are written in reverse address order and emitted in reverse source
   order, so later source functions come first in `.text` and can be inlined into the target.
 * **Absolute-address declarations.** `dolphin/os.h` (reached through `driver_internal.h`) declares MWCC's `volatile u16 __VIRegs[59] : 0xCC002000;` and
-  `u32 __OSPhysicalMemSize : ((0x8000 << 16) | 0x0028);`, which pycparser rejects. `base.c` gets them as plain `extern` declarations (file-scope lines only, so
-  bit-fields stay), and one `sed` in `compile.sh` puts the addresses back on the staged copy. This applies to C units as well.
+  `u32 __OSPhysicalMemSize : ((0x8000 << 16) | 0x0028);`. Stock pycparser rejects them; the permuter's own parser accepts them but **prints them without the
+  address** (`volatile u16 __VIRegs[59];`, a definition), so older folders compiled every candidate with those as ordinary variables (harmless unless the target
+  uses one). `base.c` now gets them as plain `extern` declarations (file-scope lines only, so bit-fields stay), and one `sed` in `compile.sh` puts the addresses back
+  on the staged copy. This applies to C units as well (an effect folder has 18 of them).
 * **Staging.** Such folders always stage the candidate on the Windows drive (`build/cw/permuter_tmp/stage.<pid>/in.c`); the splice runs with the permuter's venv Python.
   A compile costs about 0.38 s inside WSL (measured with two permuter chains running), against about 0.14 s for a plain C folder.
 * **`--wsl-dir`** sets the WSL path that `settings.toml`'s `objdump_command` names (default `~/fbk/build/cw/permuter_runs/<folder name>`), for folders that
