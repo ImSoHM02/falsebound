@@ -322,8 +322,8 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->twists[slot].len = 2.0f;
                     w->twists[slot].pos = w->path[i][k];
                     dx = w->path[i][k + 1].x - w->path[i][k].x;
-                    dz = w->path[i][k + 1].z - w->path[i][k].z;
                     dy = w->path[i][k + 1].y - w->path[i][k].y;
+                    dz = w->path[i][k + 1].z - w->path[i][k].z;
                     len = fx_sqrtf(dx * dx + dz * dz);
                     w->twists[slot].rot.x = fx_atan2(len, dy);
                     w->twists[slot].rot.y = fx_atan2(dx, dz);
