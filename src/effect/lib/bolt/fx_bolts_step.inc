@@ -14,9 +14,9 @@ typedef struct FxBoltPath {
 static inline void fx_bolt_path(FxBoltPath* hx)
 {
     Vec step;
-    Vec* pp;
     s32 n;
     s32 half;
+    Vec* pp;
     s32 k;
 
     step.x = (hx->b.x - hx->a.x) / (f32)(hx->n - 1);
@@ -44,28 +44,38 @@ static inline void fx_bolt_path(FxBoltPath* hx)
  * fades the two ends. Without flag 0x02 a bolt is drawn only in the frames where a random byte reaches
  * `chance`.
  */
+static inline void fx_prim_hdr(GfxPrim* p, u32 flags, u32 tag, u64 prog)
+{
+    p->flags = flags;
+    p->count_m1 = 3;
+    p->tag = tag;
+    p->tex_layers = 0;
+    p->vtx_prog = prog;
+    p->next = NULL;
+}
+
 static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
 {
     FxSpline sp;
-    FxQuadPos qc;
-    FxQuadPos qb;
+    FxQuadPos q[2];
     Vec pts[10];
     FxQuadCP qa;
     Mtx mm;
     Mtx view;
     Mtx m;
-    FxBoltPath hx;
     Vec c[4];
+    FxBoltPath hx;
     Vec mid;
     Vec prev;
     Vec dead;
-    f32 depth;
+    f32 depth[4];
     s32 i;
     s32 j;
     s32 k;
     s32 nout;
     s32 tick;
     f32 t;
+    f32 amp;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -98,8 +108,9 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
         hx.b.x = hx.a.x + t * (hx.b.x - hx.a.x);
         hx.b.y = hx.a.y + t * (hx.b.y - hx.a.y);
         hx.b.z = hx.a.z + t * (hx.b.z - hx.a.z);
-        if (b->amp != 0.0f) {
-            hx.amp = b->amp;
+        amp = b->amp;
+        if (amp) {
+            hx.amp = amp;
         } else {
             hx.amp = 0.9f + (f32)((((rand() >> 4)) % 100) - 50) / 100.0f;
         }
@@ -108,8 +119,8 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
         nout = 0;
         if (b->mode == 0) {
             for (k = 0; k < b->npts; k++) {
-                nout++;
                 sp.out[k] = pts[k];
+                nout++;
             }
         } else {
             sp.m = b->mode;
@@ -127,84 +138,64 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
         if (nout < 2) {
             continue;
         }
-        qa.hdr.flags = 0x86;
-        qa.hdr.count_m1 = 3;
-        qa.hdr.tag = 0x58;
-        qa.hdr.tex_layers = 0;
-        qa.hdr.vtx_prog = 0x9B9B9B9Bull;
-        qa.hdr.next = NULL;
-        qb.hdr.flags = 6;
-        qb.hdr.count_m1 = 3;
-        qb.hdr.tag = 0x48;
-        qb.hdr.tex_layers = 0;
-        qb.hdr.vtx_prog = 0x9999Bull;
-        qb.hdr.next = NULL;
-        qc.hdr.flags = 6;
-        qc.hdr.count_m1 = 3;
-        qc.hdr.tag = 0x48;
-        qc.hdr.tex_layers = 0;
-        qc.hdr.vtx_prog = 0x9999Bull;
-        qc.hdr.next = NULL;
+        fx_prim_hdr(&qa.hdr, 0x86, 0x58, 0x9B9B9B9Bull);
+        fx_prim_hdr(&q[0].hdr, 6, 0x48, 0x9999Bull);
+        fx_prim_hdr(&q[1].hdr, 6, 0x48, 0x9999Bull);
         prim_set_mtx(&qa.hdr, 1);
-        prim_set_mtx(&qb.hdr, 1);
-        prim_set_mtx(&qc.hdr, 1);
+        prim_set_mtx(&q[0].hdr, 1);
+        prim_set_mtx(&q[1].hdr, 1);
         if (b->flags | 1) {
             qa.hdr.flags |= 0x40000;
-            qb.hdr.flags |= 0x40000;
-            qc.hdr.flags |= 0x40000;
+            q[0].hdr.flags |= 0x40000;
+            q[1].hdr.flags |= 0x40000;
         }
         prim_set_blend_mode(&qa.hdr, 1);
         sp.out[nout - 1].x = sp.x[sp.n - 1];
         sp.out[nout - 1].y = sp.y[sp.n - 1];
         sp.out[nout - 1].z = sp.z[sp.n - 1];
         c[0].x = -b->width;
-        c[0].y = 0.0f;
-        c[0].z = 0.0f;
-        c[1].x = 0.0f;
-        c[1].y = -b->width;
-        c[1].z = 0.0f;
         c[2].x = b->width;
-        c[2].y = 0.0f;
-        c[2].z = 0.0f;
-        c[3].x = 0.0f;
+        c[1].x = c[3].x = 0.0f;
+        c[0].y = c[2].y = 0.0f;
+        c[1].y = -b->width;
         c[3].y = b->width;
-        c[3].z = 0.0f;
+        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &sp.out[0]);
         PSMTXConcat(view, m, mm);
-        math_prim_to_view(c, mm, &qc.hdr, &depth);
-        mid.x = qc.pos[0].x + 0.5f * (qc.pos[2].x - qc.pos[0].x);
-        mid.y = qc.pos[1].y + 0.5f * (qc.pos[3].y - qc.pos[1].y);
-        mid.z = qc.pos[0].z;
+        math_prim_to_view(c, mm, &q[1].hdr, depth);
+        mid.x = q[1].pos[0].x + 0.5f * (q[1].pos[2].x - q[1].pos[0].x);
+        mid.y = q[1].pos[1].y + 0.5f * (q[1].pos[3].y - q[1].pos[1].y);
+        mid.z = q[1].pos[0].z;
         for (k = 1; k < nout; k++) {
-            qb = qc;
+            q[0] = q[1];
             prev = mid;
             cam_get_billboard_mtx(m);
             math_mtx_translate_apply(m, &sp.out[k]);
             PSMTXConcat(view, m, mm);
-            math_prim_to_view(c, mm, &qc.hdr, &depth);
-            mid.x = qc.pos[0].x + 0.5f * (qc.pos[2].x - qc.pos[0].x);
-            mid.y = qc.pos[1].y + 0.5f * (qc.pos[3].y - qc.pos[1].y);
-            mid.z = qc.pos[0].z;
+            math_prim_to_view(c, mm, &q[1].hdr, depth);
+            mid.x = q[1].pos[0].x + 0.5f * (q[1].pos[2].x - q[1].pos[0].x);
+            mid.y = q[1].pos[1].y + 0.5f * (q[1].pos[3].y - q[1].pos[1].y);
+            mid.z = q[1].pos[0].z;
             qa.v[0].pos = prev;
             qa.v[1].pos = mid;
             for (j = 0; j < 4; j++) {
                 switch (j) {
                 case 0:
-                    qa.v[2].pos = qc.pos[0];
-                    qa.v[3].pos = qb.pos[0];
+                    qa.v[2].pos = q[1].pos[0];
+                    qa.v[3].pos = q[0].pos[0];
                     break;
                 case 1:
-                    qa.v[2].pos = qc.pos[1];
-                    qa.v[3].pos = qb.pos[1];
+                    qa.v[2].pos = q[1].pos[1];
+                    qa.v[3].pos = q[0].pos[1];
                     break;
                 case 2:
-                    qa.v[2].pos = qc.pos[2];
-                    qa.v[3].pos = qb.pos[2];
+                    qa.v[2].pos = q[1].pos[2];
+                    qa.v[3].pos = q[0].pos[2];
                     break;
                 case 3:
-                    qa.v[2].pos = qc.pos[3];
-                    qa.v[3].pos = qb.pos[3];
+                    qa.v[2].pos = q[1].pos[3];
+                    qa.v[3].pos = q[0].pos[3];
                     break;
                 }
                 qa.v[0].color = qa.v[1].color = b->color_b;
@@ -215,7 +206,7 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
                 if ((b->flags & 4) && k == 1) {
                     qa.v[0].color.a = 0;
                 }
-                gfx_submit(&qa.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&qa.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
