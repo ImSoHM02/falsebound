@@ -741,7 +741,13 @@ int fn_8002B758(MapScriptCtx* s)
 {
     u8 kind;
 
+#ifdef TARGET_PC
+    /* PC: pc is a u32 that can be "negative" (a map started without a script, e.g. the debug menu's LOCAL-MAP when dbg.lsc is
+     * missing: entry (0 - 0x130) / 16 - 3); the console's 32-bit address arithmetic wraps, so the offset is signed here. */
+    s->cmd = (ScriptCmd*) ((uintptr_t) fn_8002B848() + GAME_OFFSETOF(MissionScript, cmd) + (intptr_t) (s32) (s->pc * (u32) sizeof(ScriptCmd)));
+#else
     s->cmd = (ScriptCmd*) ((uintptr_t) fn_8002B848() + GAME_OFFSETOF(MissionScript, cmd) + s->pc * sizeof(ScriptCmd));
+#endif
     kind = s->cmd->kind;
     if (kind == 0x4C) {
         return 0x4C6B;
