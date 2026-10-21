@@ -503,8 +503,8 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     static const GXColor c_white = { 0xFF, 0xFF, 0xFF, 0xFF };
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     ModelAnim anim;
-    Vec eye;
     Vec interest;
+    Vec eye;
     HSD_LightPointDesc desc;
     Scissor sc;
     HSD_RectS16 vp;
