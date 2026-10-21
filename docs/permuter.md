@@ -28,8 +28,11 @@ PowerShell breaks easily; put the commands in a small `.sh` file and run that.
 ## Making a target
 
 ```
-python build/cw/worker_tools/permuter/setup_fn.py <module|src/path.c> <function> [--root DIR] [--obj target.o] [--out DIR]
+python build/cw/worker_tools/permuter/setup_fn.py <module|src/path.c|src/path.cpp> <function> [--root DIR] [--obj target.o] [--out DIR]
+                                                [--keep-after] [--wsl-dir DIR] [--no-splice]
 ```
+
+(`.cpp` units, `-inline auto` units and address declarations: see "C++ units and `-inline auto` units" at the end.)
 
 * `<module>` is an effect module (`b164`, `z310`); other units give the `src` path and `--obj` (the dtk split object of that unit).
 * It runs `mwcc -E` with the exact flags of the unit's rule in `build.ninja`, strips comments, and **cuts the file after the target function**. The functions
@@ -171,3 +174,42 @@ Calibration on chain 3 (2026-10-14, 186 outputs in six dirs): 19 CLEAN, 17 CLEAN
 `Vec* vp = &vpx.pos;` before the guarding `if`); the filter's best survivor there is exactly that (`output-200-1`), plus the `first = 0;` move in `fx_wave_table_draw` and the
 `u8` local loads in `fx_sprites64_draw` (the review's colour-byte lever; the `fx_orbs_draw_a` outputs carrying that idea also carried `volatile`, `& 0xFFFFFFFFu` and similar, so they are
 rejected there). Everything else the review called junk is rejected.
+
+## C++ units and `-inline auto` units (2026-10-22)
+
+`setup_fn.py` takes the sound driver's `.cpp` units (`src/sound/*.cpp`). Folders made with it before this date for an `-inline auto` unit (region A `unit_800060C8.c`,
+e.g. `c8_rega_BBA8`) scored candidates without the auto-inlined callees (see the third point); regenerate them before trusting a score.
+
+* **Rule and object.** The sound objects are built by the `mwcc_sjis` rule as `build/GYFEA4/src/sound/<unit>.o` (the build object name follows the source path; the
+  target is the dtk split object `build/GYFEA4/obj/sound/<unit>.o`). The script now accepts any `mwcc*` rule and finds the build line by the source's real
+  extension. The flags are the unit's own (`cflags_sound`: GC/1.3.2, `-lang=c++ -Cpp_exceptions on -inline deferred,auto ...`), and `compile.sh` compiles every
+  candidate with exactly those flags, still as C++. No sound source has non-ASCII bytes, so `sjiswrap` is not needed (the script warns when a preprocessed text has them).
+* **`extern "C"` blocks.** pycparser reads C only. The units are a C subset whose only C++ syntax is the linkage blocks (the unit's own and `driver_internal.h`'s).
+  `base.c` gets each `extern "C" {` and its matching `}` removed (a one-declaration `extern "C" decl;` loses the prefix); `compile.sh` wraps the whole candidate in one
+  `extern "C" { ... }` again. That restores the linkage exactly as long as every function was inside a block: the script stops when a function declaration or
+  definition sits outside one (it would lose its C++ mangling). Variables and typedefs outside the blocks are fine: MWCC does not mangle global variable names
+  (`lbl_8018E230` in `unit_800E2CC0`, `lbl_802841A0` in `unit_800E00AC` are plain in the real objects). Any other C++-only token left (`class`, `::`, `bool`, ...) stops
+  the script with its line.
+* **The permuter strips other function bodies.** decomp-permuter's `extract_fn` (`src/ast_util.py`) replaces every non-`inline` function definition other than the
+  target by its declaration and drops `static` from all function declarations. Under `-inline off`/`noauto` that changes nothing, but MWCC inlines small functions on
+  its own under `-inline auto` (the sound units and region A use `deferred,auto`), so the candidate compiled differently from the real build: `fn_800DC1E8` scored
+  2815 (24 deletions) and `fn_800E0F68` 4250 for functions objdiff puts at 99.85% and 3 words. For an `auto` unit the script now writes `bodies.json` (each stripped
+  definition: name, its text, `static` or not, and how many declarations of that name precede it) and copies `splice_bodies.py` into the folder; `compile.sh` pipes
+  every candidate through it, which puts each definition back in place of the declaration it became and restores `static` on the declarations of static functions
+  (`snd_voice_fade`). After that the base scores agree with a plain compile of `base.c` (`fn_800DC1E8` 40 = the 8 register words objdiff shows). `--no-splice` turns it off.
+* **Deferred units keep the functions after the target** (automatic, as `--keep-after`): they are written in reverse address order and emitted in reverse source
+  order, so later source functions come first in `.text` and can be inlined into the target.
+* **Absolute-address declarations.** `dolphin/os.h` (reached through `driver_internal.h`) declares MWCC's `volatile u16 __VIRegs[59] : 0xCC002000;` and
+  `u32 __OSPhysicalMemSize : ((0x8000 << 16) | 0x0028);`, which pycparser rejects. `base.c` gets them as plain `extern` declarations (file-scope lines only, so
+  bit-fields stay), and one `sed` in `compile.sh` puts the addresses back on the staged copy. This applies to C units as well.
+* **Staging.** Such folders always stage the candidate on the Windows drive (`build/cw/permuter_tmp/stage.<pid>/in.c`); the splice runs with the permuter's venv Python.
+  A compile costs about 0.38 s inside WSL (measured with two permuter chains running), against about 0.14 s for a plain C folder.
+* **`--wsl-dir`** sets the WSL path that `settings.toml`'s `objdump_command` names (default `~/fbk/build/cw/permuter_runs/<folder name>`), for folders that
+  live elsewhere (a worktree). From Git Bash pass it with `MSYS_NO_PATHCONV=1`, or MSYS rewrites `/home/...` into a Windows path.
+
+Calibration (2026-10-22, `permuter.py --debug`, which compiles the base candidate once, prints the penalty list and exits): the exact functions `fn_800DD3A0`
+(`unit_800DAF34`), `fn_800DFEC8` (`unit_800DDB3C`), `fn_800E2DA4` (`unit_800E2CC0`) and `fn_800E0248` (`unit_800E00AC`) score 0. Base scores of the sound
+near-misses (folders `snd_<address>`): `fn_800DB8A0` 50 (10 register), `fn_800DC1E8` 40 (8 register), `fn_800DE348` 180 (24 register, 1 reordering),
+`fn_800DDEF0` 190 (38 register), `fn_800E2F58` 350 (30 register, 1 insertion, 1 deletion), `fn_800E0F68` 265 (1 register, 1 reordering, 1 insertion, 1 deletion),
+`fn_800DF6F8` 145 (17 register, 1 reordering). (Each `--debug` run also prints `### mwcceppc.exe Driver Error: Cannot find my executable` once before loading;
+it appears for the old C folders too and does not affect the score.)
