@@ -47,38 +47,74 @@ typedef struct BattleMonster {
     /* 0x29 */ union {
         u8 flags29;                /* bits 7,6,4,5 set at init; bit 3 = damage is halved (fn_800B4A40) */
         struct {
+#ifndef TARGET_PC
             u8 link_a : 2;         /* bits 7,6: index of an allied monster whose attack is added to this one's special attack (3 = none, fn_800B5EF8) */
             u8 link_b : 2;         /* bits 5,4: second ally */
             u8 guard : 1;          /* bit 3: guarding, damage halved; cleared after a hit (fn_800B6E00) */
             u8 unused : 3;
+#else
+            /* PC: the same bits in the same places of the byte. The code reads these bytes both through the bit-fields and as
+               numbers ((flags29 >> 3) & 1 = guard, status_b & 1 = active, ...); MWCC gives the first bit-field the top bit, clang
+               the bottom one, so the members are declared in reverse (checked by port_selftest_battle_bits.c). */
+            u8 unused : 3;
+            u8 guard : 1;
+            u8 link_b : 2;
+            u8 link_a : 2;
+#endif
         } f29;
     };
     /* 0x2A */ union {
         u8 status_a;               /* high nibble: status 0 timer; bits 3,2,1: statuses 1..3 (fn_800B8758) */
         struct {
+#ifndef TARGET_PC
             u8 timer0 : 4;         /* status 0 timer (fn_800B81C0 sets it, 0..15) */
             u8 s1 : 1;
             u8 s2 : 1;
             u8 s3 : 1;
             u8 unused : 1;
+#else
+            /* PC: reversed, as f29 (the status tint of fn_800B3494 reads status_a as a number) */
+            u8 unused : 1;
+            u8 s3 : 1;
+            u8 s2 : 1;
+            u8 s1 : 1;
+            u8 timer0 : 4;
+#endif
         } sa;
     };
     /* 0x2B */ union {
         u8 status_b;               /* high nibble: status 4 timer; bits 3,2,1: statuses 5..7; bit 1 also boosts hit chance; bit 0 = may act (fn_800B7ED4) */
         struct {
+#ifndef TARGET_PC
             u8 timer4 : 4;         /* status 4 timer */
             u8 s5 : 1;
             u8 s6 : 1;
             u8 s7 : 1;
             u8 active : 1;
+#else
+            /* PC: reversed, as f29 (fn_800B7ED4 tests status_b & 1 for `active` and (status_b >> 2) & 1 for s6, the hit chance of
+               fn_800B5C1C (status_b >> 1) & 1 for s7, the status tint of fn_800B3494 the whole byte) */
+            u8 active : 1;
+            u8 s7 : 1;
+            u8 s6 : 1;
+            u8 s5 : 1;
+            u8 timer4 : 4;
+#endif
         } sb;
     };
     /* 0x2C */ union {
         u8 flags2C;                /* bits 7 and 6 cleared at init */
         struct {
+#ifndef TARGET_PC
             u8 immune : 1;         /* bit 7: statuses 4..7 cannot be applied (fn_800B81C0) */
             u8 reduced : 1;        /* bit 6: damage taken is scaled to 80% (fn_800B6414) */
             u8 unused : 6;
+#else
+            /* PC: reversed, as f29 (read only through the bit-fields today; kept in the console's places like the others) */
+            u8 unused : 6;
+            u8 reduced : 1;
+            u8 immune : 1;
+#endif
         } f2C;
     };
     /* 0x2D */ u8 unk2D[3];
