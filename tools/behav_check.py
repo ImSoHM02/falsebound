@@ -1294,6 +1294,8 @@ def word_copy(d, wd, fl, other):
     if fl and wd == 4 and d[0] == "F":
         bits = s32(struct.unpack(">I", struct.pack(">f", d[1]))[0])
         return ("C", bits) in other.stkw
+    if fl and wd == 4 and d[0] == "L" and d[3] == "f4":
+        return ("L", d[1], d[2], "4") in other.stkw  # a float field copied by a word (a Vec moved by lwz/stw)
     if not fl and wd in (1, 2) and d[0] == "L" and d[3] == str(wd) and d[2] is not None:
         for j in range(4 - wd + 1):
             if ("L", d[1], add_off(d[2], -j), "4") in other.stkw:
