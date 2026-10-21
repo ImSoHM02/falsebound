@@ -543,7 +543,7 @@ void fn_80025724(int resume)
             g->fade_a = 0;
         }
         if (TestBit(g->flags2, 0)) {
-            for (i = 0, row = g_map_units[0]; i < 3; i++, row += 8) {
+            for (k = 0, row = g_map_units[0]; k < 3; k++, row += 8) {
                 row[0].flags &= ~1;
                 row[1].flags &= ~1;
                 row[2].flags &= ~1;

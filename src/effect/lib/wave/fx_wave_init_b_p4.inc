@@ -106,12 +106,12 @@ static s32 fx_wave_init_b_p4(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
             w->wa16[e] = w->ab1 * w->size;
             w->wb16[e] = w->ab2 * w->size;
         }
-        w->hela_r[e] = 0x60;
-        w->hela_g[e] = 0x60;
-        w->hela_b[e] = 0x80;
-        w->helb_r[e] = 0;
-        w->helb_g[e] = 0x40;
-        w->helb_b[e] = 0xFF;
+        w->hela_r[e] = 0x80;
+        w->hela_g[e] = 0x70;
+        w->hela_b[e] = 0x70;
+        w->helb_r[e] = 0x80;
+        w->helb_g[e] = 0;
+        w->helb_b[e] = 0x40;
     }
     w->alpha31 = 0x80;
     w->pad830 = w->alpha31;

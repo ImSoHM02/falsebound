@@ -974,7 +974,9 @@ int sys_flag80_get(void)
 
 void sys_lockstep_set(int on)
 {
-    g_sys.flag_lockstep = on != 0;
+    GameSysState* s = &g_sys;
+
+    s->flag_lockstep = on ? 1 : 0;
 }
 
 int sys_lockstep_get(void)
@@ -984,7 +986,9 @@ int sys_lockstep_get(void)
 
 void sys_step_set(int on)
 {
-    g_sys.flag_step = on != 0;
+    GameSysState* s = &g_sys;
+
+    s->flag_step = on ? 1 : 0;
 }
 
 int sys_step_get(void)
@@ -994,7 +998,9 @@ int sys_step_get(void)
 
 void sys_disc_error_set(int on)
 {
-    g_sys.flag_disc_error = on != 0;
+    GameSysState* s = &g_sys;
+
+    s->flag_disc_error = on ? 1 : 0;
 }
 
 int sys_disc_error_get(void)
@@ -1004,7 +1010,9 @@ int sys_disc_error_get(void)
 
 void sys_paused_set(int on)
 {
-    g_sys.flag_paused = on != 0;
+    GameSysState* s = &g_sys;
+
+    s->flag_paused = on ? 1 : 0;
 }
 
 int sys_paused_get(void)
@@ -1084,7 +1092,7 @@ void scene_switch(int scene, int op)
     s->next_op = 0;
     s->fade_state = 2;
     s->flag_fade_enabled = fade;
-    s->flag_fade_color = fn_800ACD48(2, 0) != 0;
+    s->flag_fade_color = fn_800ACD48() != 0;
     s->fade_level = 0;
     scene_exit_sound(scene, 1);
 }
@@ -1309,7 +1317,7 @@ void map_stage_setup(int arg)
         if ((p->flags_e >> 1) & 1) {
             fn_80096FB8(slot, 1);
         }
-        if ((*(u16*)&p->flags_e >> 6) & 1) {
+        if (PLACE_FOG_BITS(p) & 1) {
             fn_80096D20(slot, 1);
             flag_a = 1;
         }

@@ -4146,3 +4146,31 @@ offsets), `dperm.py` (declaration permutations), `mv.py` (move one line), `roles
 `dd.py` (`-r` registers, `-s` stack masked), `rmap.py` (register map), `soff.py` (stack offsets side by side), `fa.py` (lane 6's
 family options to a file), `cform.py` (const form of a writable-form source), `mk104*.py`, `mkbolt.py`, `s_*.py` (specs); it uses
 lane 6's `famrun.py`/`famlink.py` (`build/link6`), lane R's `fsc.py`/`wform.py` (`build/r`) and `linkmod.py` (`build/nl`).
+
+## behav_check findings (lane Q4, 2026-10-21)
+
+`tools/behav_check.py` (value provenance: field accesses by base, constant stores, stack-local stores, call arguments; usage in
+`docs/matching-notes.md` section 7) over all 1,825 non-exact effect instances found these behaviour bugs, all in retargeted or
+hand-copied bodies that `gate.py`, `fcheck2.py`, `constchk.py` and `equiv_check` had passed (no fuzzy dropped; 33 rose, z151
+`fx_surge_pulses_draw_r1` and z171 `fx_model8_draw_r3` now exact):
+
+| Body (modules) | Was | Original | Check |
+|---|---|---|---|
+| `fx_wave_init_b`, `_b_p1`, `_b_p3`-`_p6`, `_b_p8`, `fx_wave_init_p2`, `_p7` (b020 b021 b029 b030 b098 b101 b158 b024 b153) | helix colours hela/helb left at the template's (0x60, 0x60, 0x80 / 0, 0x40, 0xFF) | per-module values (`game-engine.md` 3.7) | CST |
+| `fx_rings16x2_place` (b048 b082 b099 b100) | group origins written to the scratch's +0x650 | the work area's +0x650 (the draw `fx_discs16_draw_r1` reads `w->org`, so on PC the rings were drawn at stale positions) | ACC |
+| `fx_band2b_place_r3` (z257 z299), `_r4` (z269) | position copied from the scratch's +0x14 / +0x18 | the work area's +0x14 / +0x18 | ACC |
+| `fx_b19_swarm_place` (b019 z010) | sparks restart at the scratch's +4 | the work's +0x138 (`FxB19Work.tip`) | VAL |
+| `fx_wave_shape_n1`, `_n1_r1` (z110 z163 z181) | `PSVECAdd(&w->center, ...)` (work +0x14) | the scratch's first vector | ARG |
+| `fx_chain_place_r4` (b006 b013) | end point read at +0x58 | +0x88 (`Vec from[8]`) | ARG |
+| `fx_streams_init_p2` (b048) | +0x638 = 16.0, +0x710[16] = 10.0 | 1.05 and 16.0 | CST |
+| `fx_swarm128g_draw` (b035 b096 b151) | blend mode 1 | 0 | ARG |
+| `fx_vz069_water_draw_z042` (z042) | texture slot 5 | slot 3 | ACC/ARG |
+| `fx_surge_pulses_draw_r1` (z151) | blue pulse colours of the b123 family | green (exact now) | STK |
+| `fx_model8_draw_r3` (z171) | `fx_quad_texture` mode 2 (screen copy) | mode 8 (its own texture; exact now). Possibly the cause of the "opening picture shows only streaks" known issue of z171 | ARG |
+
+Match-only improvements found on the way: b017 `fn_67_3FB4` has an unused first parameter (`fn_67_3B5C` 91.5 -> 99.2%), z020
+`_unresolved` sums the target path through a local `Vec` (`v`) and copies it to `ctl->p2` (94.0 -> 96.5%). Benign patterns the
+tool reports soft: per-frame-offset constant permutations of equal-size stack tables (z020 `fn_10_1D5C`, z171 `fn_37_1DD8`), word
+copies of colour bytes (`fx_spire_rings_draw`, `fx_b19_rings_draw`), stack temps against direct fields (`fx_spire_update`), the
+`done_n` halfword (`fx_wave_update`). Scripts: worktree `build/q4/` (`fx.py N` builds selftest fixture N and dumps both sides,
+`cst.py MOD FUNC [OFF...]` constant stores per offset, `dis.py MOD FUNC [orig|ours|both]`, `fz.py BASE.json` fuzzy delta).

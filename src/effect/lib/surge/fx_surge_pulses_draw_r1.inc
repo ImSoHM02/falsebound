@@ -2,8 +2,9 @@
 /*
  * Draws the four pulses of the surge effects (advanced by fx_pulses4_step) while they travel: pulse i at progress p
  * (limit lim = plap + 0x4000) is a two-piece strip along its segment from the point at p / lim back to the points
- * plap / 8 and plap behind it: the head piece widens from 0 to pw0 and fades from (0x20, 0x40, 0xFF) to (0, 0x20,
- * 0xFF), the tail piece narrows from pw0 to pw1 and fades out to blue; both are sorted by the head's depth.
+ * plap / 8 and plap behind it: the head piece widens from 0 to pw0 and goes from (0, 0xFF, 0) to (0x20, 0xFF,
+ * 0x40), the tail piece narrows from pw0 to pw1 and fades out to green; both are sorted by the head's depth
+ * (z151's colours; the b123 family's are blue).
  */
 typedef struct FxSurgeWork_fxsurgepulsesdrawr1 {
     /* 0x000 */ u8 pad0[0x27A8];
@@ -91,20 +92,20 @@ static void fx_surge_pulses_draw_r1(FxWaveHost230* host, FxSurgeWork_fxsurgepuls
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
             q.v[0].color.r = 0;
-            q.v[0].color.g = 0x20;
-            q.v[0].color.b = 0xFF;
+            q.v[0].color.g = 0xFF;
+            q.v[0].color.b = 0;
             q.v[0].color.a = 0x80;
             q.v[1].color.r = 0;
-            q.v[1].color.g = 0x20;
-            q.v[1].color.b = 0xFF;
+            q.v[1].color.g = 0xFF;
+            q.v[1].color.b = 0;
             q.v[1].color.a = 0x80;
             q.v[2].color.r = 0x20;
-            q.v[2].color.g = 0x40;
-            q.v[2].color.b = 0xFF;
+            q.v[2].color.g = 0xFF;
+            q.v[2].color.b = 0x40;
             q.v[2].color.a = 0x80;
             q.v[3].color.r = 0x20;
-            q.v[3].color.g = 0x40;
-            q.v[3].color.b = 0xFF;
+            q.v[3].color.g = 0xFF;
+            q.v[3].color.b = 0x40;
             q.v[3].color.a = 0x80;
             gfx_submit(&q.hdr, ot, (u32)(4.0f * z[0]));
             fx_strip_quad(out, pt[1], pt[2], &z[1], w->pw0, w->pw1);
@@ -113,20 +114,20 @@ static void fx_surge_pulses_draw_r1(FxWaveHost230* host, FxSurgeWork_fxsurgepuls
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
             q.v[0].color.r = 0x20;
-            q.v[0].color.g = 0x40;
-            q.v[0].color.b = 0xFF;
+            q.v[0].color.g = 0xFF;
+            q.v[0].color.b = 0x40;
             q.v[0].color.a = 0x80;
             q.v[1].color.r = 0x20;
-            q.v[1].color.g = 0x40;
-            q.v[1].color.b = 0xFF;
+            q.v[1].color.g = 0xFF;
+            q.v[1].color.b = 0x40;
             q.v[1].color.a = 0x80;
             q.v[2].color.r = 0;
-            q.v[2].color.g = 0;
-            q.v[2].color.b = 0xFF;
+            q.v[2].color.g = 0xFF;
+            q.v[2].color.b = 0;
             q.v[2].color.a = 0;
             q.v[3].color.r = 0;
-            q.v[3].color.g = 0;
-            q.v[3].color.b = 0xFF;
+            q.v[3].color.g = 0xFF;
+            q.v[3].color.b = 0;
             q.v[3].color.a = 0;
             gfx_submit(&q.hdr, ot, (u32)(4.0f * z[0]));
         }

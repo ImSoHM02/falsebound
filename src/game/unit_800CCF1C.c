@@ -173,7 +173,7 @@ void fn_800CE854(void)
                 int v = t < 0x80 ? t : 0x80;
 
                 s->alpha[0xF] = v;
-                fn_800CBA78(0, 127.0f * (1.0f - (f32) (u8) v * 0.0078125f));
+                fn_800CBA78(0, 127.0f * (1.0f - (f32) (u8) v / 128.0f));
                 done = 0;
             }
             if (done) {
@@ -212,8 +212,8 @@ void fn_800CE854(void)
     case 1:
         if (snd_is_done(0x103D) != 0) {
             if (lbl_801D1084 != 0 && fn_800CC74C(0, 0) != 0) {
-                s->movie_fullscreen = 1;
                 lbl_801D1088 = 0;
+                s->movie_fullscreen = 1;
                 s->movie_playing = 1;
             }
             s->state = 2;
@@ -243,15 +243,14 @@ void fn_800CE854(void)
             { 0x8C, 0x9E, 0x00, 0x80, 7 }, { 0xB2, 0xC8, 0x80, 0x00, 7 }, { 0xC8, 0xE6, 0x00, 0x80, 8 }, { 0xE6, 0x104, 0x00, 0x80, 9 },
             { 0xE6, 0x104, 0x00, 0x80, 10 }, { 0x122, 0x140, 0x80, 0x20, 10 }, { 0x140, 0x15E, 0x20, 0x80, 10 },
         };
-        const TitleKey* k = keys;
         int i;
         u8 v;
 
-        for (i = 0; i < 15; i++, k++) {
-            if (s->timer >= k->start && s->timer <= k->end) {
-                s->alpha[k->index] = (int) ((f32) (s->timer - k->start) / (f32) (k->end - k->start) * (f32) (k->to - k->from) + (f32) k->from);
-            } else if (s->timer >= k->end) {
-                s->alpha[k->index] = k->to;
+        for (i = 0; i < 15; i++) {
+            if (s->timer >= keys[i].start && s->timer <= keys[i].end) {
+                s->alpha[keys[i].index] = ((f32) (s->timer - keys[i].start) / (f32) (keys[i].end - keys[i].start) * (f32) (keys[i].to - keys[i].from) + (f32) keys[i].from);
+            } else if (s->timer >= keys[i].end) {
+                s->alpha[keys[i].index] = keys[i].to;
             }
         }
         v = s->alpha[0xF];
@@ -547,42 +546,38 @@ void fn_800CE854(void)
                 if (rep & 0x10008) {
                     d = -1;
                 }
-                s->sel[3] = (cur + (d + 5)) % 5;
+                s->sel[3] = (cur + 5 + d) % 5;
                 snd_play(0x9006);
             }
         }
         break;
     }
     case 14: {
+        int t;
         int done = 1;
 
         if (s->alpha[0xF] != 0) {
-            int t = s->alpha[0xF] - 0x10;
-
+            t = s->alpha[0xF] - 0x10;
             done = 0;
             s->alpha[0xF] = t > 0 ? t : 0;
         }
         if (s->alpha[0xB] != 0) {
-            int t = s->alpha[0xB] - 8;
-
+            t = s->alpha[0xB] - 8;
             done = 0;
             s->alpha[0xB] = t > 0 ? t : 0;
         }
         if (s->alpha[0xC] != 0) {
-            int t = s->alpha[0xC] - 8;
-
+            t = s->alpha[0xC] - 8;
             done = 0;
             s->alpha[0xC] = t > 0 ? t : 0;
         }
         if (s->alpha[0xD] < 0x80) {
-            int t = s->alpha[0xD] + 8;
-
+            t = s->alpha[0xD] + 8;
             s->alpha[0xD] = t < 0x80 ? t : 0x80;
             done = 0;
         }
         if (s->alpha[0xE] != 0) {
-            int t = s->alpha[0xE] - 8;
-
+            t = s->alpha[0xE] - 8;
             done = 0;
             s->alpha[0xE] = t > 0 ? t : 0;
         }
@@ -648,13 +643,13 @@ void fn_800CE854(void)
         }
         if (s->alpha[0xD] != 0) {
             int t = s->alpha[0xD] - 8;
-            u8 v = t > 0 ? t : 0;
+            u8 v;
             GXColor c;
             f32 off;
             int j;
 
             c.a = 0x80;
-            s->alpha[0xD] = v;
+            s->alpha[0xD] = v = t > 0 ? t : 0;
             c.b = v;
             c.g = v;
             c.r = v;

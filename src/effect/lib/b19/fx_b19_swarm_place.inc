@@ -1,12 +1,14 @@
 /* Retargeted from fx_swarm128b_place (same code at other offsets and constants). */
 /*
- * The 128-spark swarm of fx_swarm128_place with the sparks' origins reset to a point in the scratch (offset 4)
+ * The 128-spark swarm of fx_swarm128_place with the sparks' origins reset to a point of the work area (+0x138, the
+ * attachment point FxB19Work.tip; the library body takes the scratch's +4)
  * and a per-spark flag that widens the shell radius (k3dc0 + k3dc4 * k3dc8 * sin instead of k3dc0 + k3dc4 * sin).
  */
 typedef struct FxSwarm128bWork_fxb19swarmplace {
     /* 0x000 */ u8 pad0[0x24];
     /* 0x024 */ s32 frame;
-    /* 0x028 */ u8 pad28[0x11C];
+    /* 0x028 */ u8 pad28[0x110];
+    /* 0x138 */ Vec start;            /* FxB19Work.tip */
     /* 0x144 */ Vec org[128];
     /* 0x744 */ s32 prog[128];
     /* 0x944 */ s16 flag[128];
@@ -23,9 +25,7 @@ typedef struct FxSwarm128bWork_fxb19swarmplace {
 } FxSwarm128bWork_fxb19swarmplace;
 
 typedef struct FxSwarm128bScratch_fxb19swarmplace {
-    /* 0x000 */ u8 pad0[0x4];
-    /* 0x004 */ Vec start;
-    /* 0x010 */ u8 pad10[0x85C];
+    /* 0x000 */ u8 pad0[0x86C];
     /* 0x86C */ Vec pts[128];
     /* 0xE6C */ f32 size[128];
     /* 0x106C */ u8 alpha[128];
@@ -54,7 +54,7 @@ static void fx_b19_swarm_place(void* unused, FxSwarm128bWork_fxb19swarmplace* w,
             p = 0x4000;
         } else if (p <= 0) {
             p = 0;
-            w->org[i] = s->start;
+            w->org[i] = w->start;
         }
         if (w->flag[i] != 0) {
             r = w->k3dc0 + (w->k3dc4 * w->k3dc8 * fn_800A99F4(p));

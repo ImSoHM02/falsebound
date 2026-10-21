@@ -2,10 +2,12 @@
 /*
  * Places the two circles of a ring effect: both are 17 points on a circle (a full turn in 16 steps, turned by
  * k74 on odd frames) of the radii k6c * k7c / 16384 and that times k70, both scaled by `amp` (k78) on odd
- * frames, as sine and cosine tables. The effect position is copied from the scratch.
+ * frames, as sine and cosine tables. The effect position is copied from the work area's +0x18 (z269).
  */
 typedef struct FxBand2bWork_fxband2bplacer4 {
-    /* 0x000 */ u8 pad0[0x4C];
+    /* 0x000 */ u8 pad0[0x18];
+    /* 0x018 */ Vec pos;            /* the effect position (the original copies this, not the scratch's) */
+    /* 0x024 */ u8 pad24[0x28];
     /* 0x04C */ s32 frame;
     /* 0x050 */ u8 pad50[0x390];
     /* 0x3E0 */ Vec org;
@@ -17,9 +19,7 @@ typedef struct FxBand2bWork_fxband2bplacer4 {
 } FxBand2bWork_fxband2bplacer4;
 
 typedef struct FxBand2bScratch_fxband2bplacer4 {
-    /* 0x000 */ u8 pad0[0x18];
-    /* 0x018 */ Vec org;
-    /* 0x024 */ u8 pad24[0x4E20];
+    /* 0x000 */ u8 pad0[0x4E44];
     /* 0x4E44 */ f32 zr;
     /* 0x4E48 */ f32 sin_t[2][17];
     /* 0x4ED0 */ f32 cos_t[2][17];
@@ -38,7 +38,7 @@ static void fx_band2b_place_r4(void* unused, FxBand2bWork_fxband2bplacer4* w, Fx
         off = w->k74;
         amp = w->k78;
     }
-    w->org = s->org;
+    w->org = w->pos;
     f = (w->k6c * (f32)w->k7c) / 16384.0f;
     for (j = 0; j < 2; j++) {
         if (j != 0) {

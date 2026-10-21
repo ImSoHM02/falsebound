@@ -65,7 +65,7 @@ f32 hud_dead_two(f32 v)
     return v * 2.0f;
 }
 
-int fn_800ACD48(int a, int b)
+int fn_800ACD48(void)
 {
     int i;
 
@@ -594,25 +594,34 @@ int fn_800AB654(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 s
     }
     sx /= 2.0f;
     sy /= 2.0f;
+    x -= 320.0f;
+    y -= 240.0f;
     {
         Vec a = { 0.0f, 0.0f, 633.0f };
-        Vec b = { 0.0f, 0.0f, 633.0f };
-        Vec c = { 0.0f, 0.0f, 633.0f };
-        Vec d = { 0.0f, 0.0f, 633.0f };
 
         a.x = -sx;
         a.y = -sy;
+        pts[0] = a;
+    }
+    {
+        Vec b = { 0.0f, 0.0f, 633.0f };
+
         b.x = sx;
         b.y = -sy;
+        pts[1] = b;
+    }
+    {
+        Vec c = { 0.0f, 0.0f, 633.0f };
+
         c.x = sx;
         c.y = sy;
+        pts[2] = c;
+    }
+    {
+        Vec d = { 0.0f, 0.0f, 633.0f };
+
         d.x = -sx;
         d.y = sy;
-        x -= 320.0f;
-        y -= 240.0f;
-        pts[0] = a;
-        pts[1] = b;
-        pts[2] = c;
         pts[3] = d;
     }
     if ((rot >= 0.0f ? rot : -rot) >= 0.000001f) {
@@ -687,8 +696,8 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     TplDescriptor* tex[4];
     Vec pos2;
     Vec rot2;
-    TplImage* img;
     TplDescriptor* desc;
+    TplImage* img;
     int i;
     int ang;
 
@@ -752,22 +761,25 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     prim_set_blend_mode(&p.hdr, 0);
     prim_set_mtx(&p.hdr, 1);
     p.color = *color;
-    secs %= mb[2];
     {
         GfxUV uv0 = { 0.0f, 0.0f };
         GfxUV uv1 = { 1.0f, 0.0f };
         GfxUV uv2 = { 1.0f, 1.0f };
         GfxUV uv3 = { 0.0f, 1.0f };
-        Vec pos = { 0.0f, 0.0f, -633.0f };
 
-        pos.x = 64.0f + (f32) x;
-        pos.y = -(54.0f + (f32) y);
         p.v[0].uv = uv0;
         p.v[1].uv = uv1;
         p.v[2].uv = uv2;
         p.v[3].uv = uv3;
+    }
+    {
+        Vec pos = { 0.0f, 0.0f, -633.0f };
+
+        pos.x = 64.0f + (f32) x;
+        pos.y = -(54.0f + (f32) y);
         pos2 = pos;
     }
+    secs %= mb[2];
     for (i = 1; i >= 0; i--) {
         Vec rt = { 0.0f, 0.0f, 0.0f };
         f32 hw;
