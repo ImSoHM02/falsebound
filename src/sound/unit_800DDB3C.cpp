@@ -739,6 +739,41 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
     return ok;
 }
 
+static inline u32 snd_streams_ready(u32 m)
+{
+    int i;
+    u32 bit;
+
+    bit = 1;
+    for (i = 0; i < 6; i++) {
+        if ((m & bit) && (g_sd->stream[i].flags == 0 || (g_sd->stream[i].state & 0x7F0))) {
+            m &= ~bit;
+        }
+        bit <<= 1;
+    }
+    return m;
+}
+
+static inline void snd_streams_start(u32 m)
+{
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        if (m & 1) {
+            SndStream* s = &g_sd->stream[i];
+            SndVoice* v = &g_sd->voice[s->voice[0]];
+            v->vpb->pb.state = 1;
+            v->vpb->sync |= 4;
+            if (s->flags & 0x20000000) {
+                v = &g_sd->voice[s->voice[1]];
+                v->vpb->pb.state = 1;
+                v->vpb->sync |= 4;
+            }
+        }
+        m >>= 1;
+    }
+}
+
 // 0x800DE348: stop the selected streams (fade out is the caller's business)
 int fn_800DE348(u32 mask)
 {
@@ -780,28 +815,7 @@ int fn_800DE348(u32 mask)
             }
             m >>= 1;
         }
-        m = mask;
-        bit = 1;
-        for (i = 0; i < 6; i++) {
-            if ((m & bit) && (g_sd->stream[i].flags == 0 || (g_sd->stream[i].state & 0x7F0))) {
-                m &= ~bit;
-            }
-            bit <<= 1;
-        }
-        for (i = 0; i < 6; i++) {
-            if (m & 1) {
-                SndStream* s = &g_sd->stream[i];
-                SndVoice* v = &g_sd->voice[s->voice[0]];
-                v->vpb->pb.state = 1;
-                v->vpb->sync |= 4;
-                if (s->flags & 0x20000000) {
-                    v = &g_sd->voice[s->voice[1]];
-                    v->vpb->pb.state = 1;
-                    v->vpb->sync |= 4;
-                }
-            }
-            m >>= 1;
-        }
+        snd_streams_start(snd_streams_ready(mask));
     }
     OSRestoreInterrupts(en);
     return ok;
@@ -880,27 +894,7 @@ int fn_800DDEF0(u32 mask)
             m >>= 1;
         }
     }
-    bit = 1;
-    for (i = 0; i < 6; i++) {
-        if ((mask & bit) && (g_sd->stream[i].flags == 0 || (g_sd->stream[i].state & 0x7F0))) {
-            mask &= ~bit;
-        }
-        bit <<= 1;
-    }
-    for (i = 0; i < 6; i++) {
-        if (mask & 1) {
-            SndStream* s = &g_sd->stream[i];
-            SndVoice* v = &g_sd->voice[s->voice[0]];
-            v->vpb->pb.state = 1;
-            v->vpb->sync |= 4;
-            if (s->flags & 0x20000000) {
-                v = &g_sd->voice[s->voice[1]];
-                v->vpb->pb.state = 1;
-                v->vpb->sync |= 4;
-            }
-        }
-        mask >>= 1;
-    }
+    snd_streams_start(snd_streams_ready(mask));
     return ok;
 }
 

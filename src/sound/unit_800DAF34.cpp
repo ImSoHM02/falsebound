@@ -50,6 +50,28 @@ int fn_800DD9F4(int stream)
     return 1;
 }
 
+static inline void snd_cancel_class(u32 mask)
+{
+    int i;
+
+    for (i = 0; i < 32; i++) {
+        if (g_sd->event[i].flags & mask) {
+            g_sd->event[i].code = 0x270F;
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (g_sd->req[i].flags & mask) {
+            g_sd->req[i].pending = 0;
+        }
+    }
+    for (i = 0; i < 64; i++) {
+        SndVoice* v = &g_sd->voice[i];
+        if (v->flags & mask) {
+            fn_800DBBA4(v);
+        }
+    }
+}
+
 // 0x800DD3A0: shut the driver down: cancel everything of the three volume classes, wait for the voices, AXQuit
 void fn_800DD3A0(void)
 {
@@ -58,41 +80,11 @@ void fn_800DD3A0(void)
     int en;
 
     en = OSDisableInterrupts();
-    for (i = 0; i < 32; i++) {
-        if (g_sd->event[i].flags & SND_VF_VOL_B) {
-            g_sd->event[i].code = 0x270F;
-        }
-    }
-    for (i = 0; i < 6; i++) {
-        if (g_sd->req[i].flags & SND_VF_VOL_B) {
-            g_sd->req[i].pending = 0;
-        }
-    }
-    for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags & SND_VF_VOL_B) {
-            fn_800DBBA4(v);
-        }
-    }
+    snd_cancel_class(SND_VF_VOL_B);
     OSRestoreInterrupts(en);
 
     en = OSDisableInterrupts();
-    for (i = 0; i < 32; i++) {
-        if (g_sd->event[i].flags & SND_VF_VOL_A) {
-            g_sd->event[i].code = 0x270F;
-        }
-    }
-    for (i = 0; i < 6; i++) {
-        if (g_sd->req[i].flags & SND_VF_VOL_A) {
-            g_sd->req[i].pending = 0;
-        }
-    }
-    for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags & SND_VF_VOL_A) {
-            fn_800DBBA4(v);
-        }
-    }
+    snd_cancel_class(SND_VF_VOL_A);
     for (i = 0; i < 4; i++) {
         SndSlot08* p = &g_sd->f32A08[i];
         p->a = 0;
@@ -101,22 +93,7 @@ void fn_800DD3A0(void)
     OSRestoreInterrupts(en);
 
     en = OSDisableInterrupts();
-    for (i = 0; i < 32; i++) {
-        if (g_sd->event[i].flags & SND_VF_VOL_C) {
-            g_sd->event[i].code = 0x270F;
-        }
-    }
-    for (i = 0; i < 6; i++) {
-        if (g_sd->req[i].flags & SND_VF_VOL_C) {
-            g_sd->req[i].pending = 0;
-        }
-    }
-    for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags & SND_VF_VOL_C) {
-            fn_800DBBA4(v);
-        }
-    }
+    snd_cancel_class(SND_VF_VOL_C);
     OSRestoreInterrupts(en);
 
     while (busy != 0) {
@@ -311,12 +288,10 @@ void fn_800DC5FC(void)
     }
 }
 
-// 0x800DC1E8: AX frame callback: age the voices, run the stream timers and loops, then the per-frame updates
-void fn_800DC1E8(void)
+static inline void snd_age_voices(void)
 {
     int i;
     SndVoice* v;
-    SndStream* s;
 
     for (i = 0; i < 64; i++) {
         v = &g_sd->voice[i];
@@ -326,6 +301,13 @@ void fn_800DC1E8(void)
             }
         }
     }
+}
+
+static inline void snd_stream_timers(void)
+{
+    int i;
+    SndStream* s;
+
     for (i = 0; i < 6; i++) {
         s = &g_sd->stream[i];
         if (s->timer != 0 && !(s->state & 0x10)) {
@@ -336,6 +318,13 @@ void fn_800DC1E8(void)
             }
         }
     }
+}
+
+static inline void snd_voice_ends(void)
+{
+    SndVoice* v;
+    int i;
+
     for (i = 0; i < 64; i++) {
         v = &g_sd->voice[i];
         if (v->flags != 0) {
@@ -349,18 +338,27 @@ void fn_800DC1E8(void)
             }
         }
     }
+}
+
+static inline void snd_stream_pos(void)
+{
+    SndState* sd;
+    SndStream* s;
+    int i;
+
     for (i = 0; i < 6; i++) {
-        s = &g_sd->stream[i];
+        sd = g_sd;
+        s = &sd->stream[i];
         if (s->flags != 0) {
             int vi = s->voice[0];
             if (vi != -1) {
                 s->pos_prev = s->pos;
                 {
-                    AXVPB* vp = g_sd->voice[vi].vpb;
+                    AXVPB* vp = sd->voice[vi].vpb;
                     s->pos = (vp->pb.addr.currentAddressHi << 16) | vp->pb.addr.currentAddressLo;
                 }
                 if (s->pos < s->pos_prev) {
-                    AXSetVoiceAdpcmLoop(g_sd->voice[vi].vpb, &s->adpcm_loop);
+                    AXSetVoiceAdpcmLoop(sd->voice[vi].vpb, &s->adpcm_loop);
                     if (s->state & 2) {
                         AXVPB* vp;
                         s->state &= ~2;
@@ -377,6 +375,15 @@ void fn_800DC1E8(void)
             }
         }
     }
+}
+
+// 0x800DC1E8: AX frame callback: age the voices, run the stream timers and loops, then the per-frame updates
+void fn_800DC1E8(void)
+{
+    snd_age_voices();
+    snd_stream_timers();
+    snd_voice_ends();
+    snd_stream_pos();
     fn_800DD1F0();
     fn_800DC5FC();
     fn_800E2DA4();
