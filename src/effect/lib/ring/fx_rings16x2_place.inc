@@ -1,6 +1,6 @@
 /*
  * Places 16 groups of 2 concentric circles of 17 points (the circle points as x and z, the height comes from the
- * draw), like fx_rings2x2_place: the group's origin is the scratch's end point moved by a wobble of radius 24 on two
+ * draw), like fx_rings2x2_place: the group's origin (in the work area) is the scratch's end point moved by a wobble of radius 24 on two
  * angle seeds that advance per group and by the group's lap count, the radius is kA[i] * progress / 16384, the
  * second circle is k750 times larger (its radius is stored) and all circles are scaled by the odd-frame factor; the
  * alphas are constant until the progress reaches 0x3000, then fade over the rest.
@@ -8,7 +8,8 @@
 typedef struct FxRings16x2Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
-    /* 0x024 */ u8 pad24[0x710 - 0x24];
+    /* 0x024 */ u8 pad24[0x650 - 0x24];
+    /* 0x650 */ Vec org[16];      /* group origins (read by the draw, fx_discs16_draw_r1) */
     /* 0x710 */ f32 ka[16];
     /* 0x750 */ f32 k750;
     /* 0x754 */ s32 odd_base;
@@ -25,9 +26,7 @@ typedef struct FxRings16x2Work {
 typedef struct FxRings16x2Scratch {
     /* 0x0000 */ u8 pad0[0xC];
     /* 0x000C */ Vec alt;
-    /* 0x0018 */ u8 pad18[0x650 - 0x18];
-    /* 0x0650 */ Vec org[16];
-    /* 0x0710 */ u8 pad710[0x51D0 - 0x710];
+    /* 0x0018 */ u8 pad18[0x51D0 - 0x18];
     /* 0x51D0 */ f32 rad[16];
     /* 0x5210 */ f32 x[16][2][17];
     /* 0x5A90 */ f32 z[16][2][17];
@@ -65,12 +64,12 @@ static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scra
         } else if (q >= 0x4000) {
             q = 0x4000;
         }
-        s->org[i] = s->alt;
+        w->org[i] = s->alt;
         a = 24.0f * fn_800A99F4(ta + 0x4000);
         b = 24.0f * fn_800A99F4(ta);
-        s->org[i].x = s->org[i].x + b * fn_800A99F4(tb);
-        s->org[i].y = s->org[i].y + a;
-        s->org[i].z = s->org[i].z + b * fn_800A99F4(tb + 0x4000);
+        w->org[i].x = w->org[i].x + b * fn_800A99F4(tb);
+        w->org[i].y = w->org[i].y + a;
+        w->org[i].z = w->org[i].z + b * fn_800A99F4(tb + 0x4000);
         r = (w->ka[i] * (f32)q) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {

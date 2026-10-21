@@ -62,7 +62,7 @@ static void fx_swarm128g_draw(FxWaveHost230* host, FxSwarm128fWork_fxswarm128gdr
     q.v[2].uv.v = 1.0f;
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_blend_mode(&q.hdr, 0);
     prim_set_flag_bits(&q.hdr, 0x40000);
     dead.flags = 0;
     dead.count_m1 = 0;

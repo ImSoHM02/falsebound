@@ -1069,6 +1069,18 @@ never reached and the effect ends by its frame limit (`_unresolved` returns 5 af
 (64), a second spark pool (128), two point rings and a light that no function of the module reads, stores the float at +0x3C78 twice
 (3.0, then 2.0), and the glow draw clamps the texture rectangle's corners to the screen and then overwrites them.
 
+**Per-module details that shared bodies hide (found by `tools/behav_check.py`, 2026-10-21).** Modules that copy a library body
+often change only data, and those copies were first written with the library's values: the helix colours of the wave family's
+inits differ per module (b020/b029/b158: A (0x75, 0x70, 0x80), B (0x40, 0x20, 0xFF); b021, b024, b030, b098, b101, b153 each have
+their own pair); z151's surge pulses are green ((0, 0xFF, 0) to (0x20, 0xFF, 0x40), fading out to green) where b123's are blue;
+Gemini Elf's z171 model shells bind their own texture (`fx_quad_texture` mode 8) instead of the screen copy (mode 2); b035, b096 and
+b151 draw their 128-spark swarm with blend mode 0, not 1; b048's stream init sets +0x638 to 1.05 and the sixteen +0x710 radii to
+16.0. Several copies read their positions from another place than the library body: the 16-group ring place of b048, b082, b099
+and b100 keeps its group origins in the work area (+0x650, where the draw reads them), z257/z299 and z269's band places copy the
+work area's +0x14 / +0x18 (not the scratch's), the clock's spark swarm (b019, z010) restarts sparks at the work's +0x138 (the first
+target's attachment point), the wave cross-section of z110, z163 and z181 is centred on the scratch's first vector, b006/b013's
+chain place reads its end point at +0x88 (room for eight start points before it), and z042's water surface uses texture slot 3.
+
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
 The card menu ([unit_800C204C.c](../src/game/unit_800C204C.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid

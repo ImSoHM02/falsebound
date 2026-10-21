@@ -183,7 +183,7 @@ static void fx_halo33_place_r1(void* unused, struct FxHalo33Work_fxhalo33placer1
 static void fx_halo33_draw_n4(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawn4* w, struct FxHalo33Scratch_fxhalo33drawn4* s);
 static void fn_67_3298(FxTrailHost* host, s32 unused, FxTrailWork* w);
 static void fn_67_3B5C(FxWaveCtl* ctl, s32 unused, B017Fx2* w);
-static void fn_67_3FB4(B017Fx2* w, B017Sc2* s);
+static void fn_67_3FB4(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s);
 static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
 static void fn_67_470C(void* unused, struct B017R1Work* w, struct B017R1Scratch* s);
 static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
@@ -1175,7 +1175,7 @@ static void fn_67_3B5C(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
     nf = 0;
     w->center = ctl->dst;
     w->center.y = 0.0f;
-    fn_67_3FB4(w, &sc);
+    fn_67_3FB4(ctl, w, &sc);
     fn_67_470C(ctl, (struct B017R1Work*)w, (struct B017R1Scratch*)&sc);
     fn_67_4EFC(ctl, (struct B017R2Work*)w, (struct B017R2Scratch*)&sc);
     fn_67_4174((FxWaveHost230*)ctl, w, &sc);
@@ -1247,7 +1247,7 @@ static void fn_67_3B5C(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
  * Places b017's dome (proposed name fx_b017_dome_place): 17 x 17 points of a half sphere (radius rmax * t, 1.01 times
  * that on odd frames), raised by hmax * t round the centre (t the dome's progress).
  */
-static void fn_67_3FB4(B017Fx2* w, B017Sc2* s)
+static void fn_67_3FB4(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s)
 {
     s32 t;
     s32 j;
