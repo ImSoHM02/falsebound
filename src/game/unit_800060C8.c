@@ -710,6 +710,14 @@ void fn_80025724(int resume)
             } else if (MON_IS_ROSTER(s->monster[2].id)) {
                 idx = 2;
             }
+#ifdef TARGET_PC
+            /* The original indexes the group with the stale `i` left by PLACE_MODELS_4008 (8, as in the asm: mulli r0, r20, 0x1900), so on
+             * the console these two stores land 0x4B00 bytes and more past g_map_units, in AXOut's .bss, after every battle. On PC the same
+             * index points into unrelated memory: skip them (the player units' speed classes stay as they were, as on the console). */
+            if (i >= 3) {
+                continue;
+            }
+#endif
             g_map_units[i][k].move_kind = s->monster[idx].stats.move_kind;
             g_map_units[i][k].speed_class = s->monster[idx].stats.speed;
         }
