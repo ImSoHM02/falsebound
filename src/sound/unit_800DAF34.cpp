@@ -50,6 +50,28 @@ int fn_800DD9F4(int stream)
     return 1;
 }
 
+static inline void snd_cancel_class(u32 mask)
+{
+    int i;
+
+    for (i = 0; i < 32; i++) {
+        if (g_sd->event[i].flags & mask) {
+            g_sd->event[i].code = 0x270F;
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        if (g_sd->req[i].flags & mask) {
+            g_sd->req[i].pending = 0;
+        }
+    }
+    for (i = 0; i < 64; i++) {
+        SndVoice* v = &g_sd->voice[i];
+        if (v->flags & mask) {
+            fn_800DBBA4(v);
+        }
+    }
+}
+
 // 0x800DD3A0: shut the driver down: cancel everything of the three volume classes, wait for the voices, AXQuit
 void fn_800DD3A0(void)
 {
@@ -58,41 +80,11 @@ void fn_800DD3A0(void)
     int en;
 
     en = OSDisableInterrupts();
-    for (i = 0; i < 32; i++) {
-        if (g_sd->event[i].flags & SND_VF_VOL_B) {
-            g_sd->event[i].code = 0x270F;
-        }
-    }
-    for (i = 0; i < 6; i++) {
-        if (g_sd->req[i].flags & SND_VF_VOL_B) {
-            g_sd->req[i].pending = 0;
-        }
-    }
-    for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags & SND_VF_VOL_B) {
-            fn_800DBBA4(v);
-        }
-    }
+    snd_cancel_class(SND_VF_VOL_B);
     OSRestoreInterrupts(en);
 
     en = OSDisableInterrupts();
-    for (i = 0; i < 32; i++) {
-        if (g_sd->event[i].flags & SND_VF_VOL_A) {
-            g_sd->event[i].code = 0x270F;
-        }
-    }
-    for (i = 0; i < 6; i++) {
-        if (g_sd->req[i].flags & SND_VF_VOL_A) {
-            g_sd->req[i].pending = 0;
-        }
-    }
-    for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags & SND_VF_VOL_A) {
-            fn_800DBBA4(v);
-        }
-    }
+    snd_cancel_class(SND_VF_VOL_A);
     for (i = 0; i < 4; i++) {
         SndSlot08* p = &g_sd->f32A08[i];
         p->a = 0;
@@ -101,22 +93,7 @@ void fn_800DD3A0(void)
     OSRestoreInterrupts(en);
 
     en = OSDisableInterrupts();
-    for (i = 0; i < 32; i++) {
-        if (g_sd->event[i].flags & SND_VF_VOL_C) {
-            g_sd->event[i].code = 0x270F;
-        }
-    }
-    for (i = 0; i < 6; i++) {
-        if (g_sd->req[i].flags & SND_VF_VOL_C) {
-            g_sd->req[i].pending = 0;
-        }
-    }
-    for (i = 0; i < 64; i++) {
-        SndVoice* v = &g_sd->voice[i];
-        if (v->flags & SND_VF_VOL_C) {
-            fn_800DBBA4(v);
-        }
-    }
+    snd_cancel_class(SND_VF_VOL_C);
     OSRestoreInterrupts(en);
 
     while (busy != 0) {
