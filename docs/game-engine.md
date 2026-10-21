@@ -618,6 +618,12 @@ block of "Mai's team meets Joey" sets; otherwise Scott speaks and the mission en
 loop (as its condition would) plays the mission's real ending: the dialogue, the rewards, the results window and the step to the next
 mission.
 
+Missions that cannot be lost (checked 2026-10-22): `J10`, Joey's last map, ends `result=won` on every branch. Beating Kaiba's unit or
+taking base 0 runs Kaiba's "you finally got some guts" block; Joey's defeat, the time limit and the hideout (base 3) falling run
+"He's strong... I'll give you one chance to run", which also ends won, so the story goes on to `J11` (the ending) either way. Every
+mission of the three stories also loses when the hero's own unit is beaten (`if_unit_down side=player` with Yugi 55, Kaiba 27 or Joey 1,
+the marshal id `MapUnit.id`), except `J10` and the ending scripts; `y08` and `J07` name a second marshal too.
+
 ### 3.4 Event scripts (cut-scenes)
 
 Story dialogue scenes, and every "movie" a mission script starts, are event scripts
