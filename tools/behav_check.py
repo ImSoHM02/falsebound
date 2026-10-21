@@ -38,7 +38,9 @@ Usage (after `ninja`, repo root; Python standard library only):
 Exit code 0 always (it is a report), except --selftest (1 when a fixture is not flagged).
 """
 import argparse
+import ast
 import collections
+import heapq
 import json
 import os
 import re
@@ -83,6 +85,36 @@ def add_off(off, k):
     if is_x(off):
         return ("x", None if off[1] is None else off[1] + k)
     return off + k
+
+
+def is_text(b):
+    """Printable ASCII with Shift-JIS double-byte characters (the game's messages and formats such as "%4dＧ")."""
+    i, n = 0, len(b)
+    while i < n:
+        c = b[i]
+        if 32 <= c < 127 or c in (9, 10, 13):
+            i += 1
+        elif (0x81 <= c <= 0x9F or 0xE0 <= c <= 0xFC) and i + 1 < n and 0x40 <= b[i + 1] <= 0xFC and b[i + 1] != 0x7F:
+            i += 2
+        else:
+            return False
+    return True
+
+
+PRINTF_RE = re.compile(r"%[-+ #0]*(\*|\d+)?(?:\.(\*|\d+))?(hh|h|ll|l|L|z|j|t)?([diouxXcspnfFeEgGaA%])")
+
+
+def printf_gprs(text):
+    """Integer (GPR) arguments a printf-style format reads after it, or None when it holds no conversion."""
+    n, seen = 0, False
+    for m in PRINTF_RE.finditer(text):
+        if m.group(4) == "%":
+            continue
+        seen = True
+        n += (m.group(1) == "*") + (m.group(2) == "*")
+        if m.group(4) not in "fFeEgGaA":
+            n += 1
+    return n if seen or "%" not in text else None
 
 
 def fmt_off(off):
@@ -214,8 +246,8 @@ class Analyzer:
         if not data or addr is None or addr < 0 or addr >= len(data) or (addr and data[addr - 1] != 0 and addr % 4):
             return None
         end = data.find(b"\0", addr, addr + 512)
-        if end - addr >= 4 and all(32 <= c < 127 or c in (9, 10, 13) for c in data[addr:end]):
-            return data[addr:end].decode("ascii")
+        if end - addr >= 4 and is_text(data[addr:end]):
+            return data[addr:end].decode("latin-1")
         return None
 
     def retarget_ref(self, name, off):
@@ -242,8 +274,8 @@ class Analyzer:
         if addr is None or is_x(addr) or addr >= len(data):
             return ("RO", "?")
         end = data.find(b"\0", addr, addr + 512)
-        if end > addr + 1 and all(32 <= c < 127 or c in (9, 10, 13) for c in data[addr:end]):
-            return ("RO", repr(data[addr:end].decode("ascii")))
+        if end > addr + 1 and is_text(data[addr:end]):
+            return ("RO", repr(data[addr:end].decode("latin-1")))
         return ("RO", data[addr:addr + 8].hex())
 
     def ro_load(self, sh, addr, width, flt):
@@ -317,37 +349,60 @@ class Analyzer:
             b = leaders[i + 1] if i + 1 < len(leaders) else end
             blocks.append((a, b))
         by_start = {a: (a, b) for a, b in blocks}
-        init = self.entry_state()
-        ins = {start: init}
-        work = [start]
-        guard = 0
-        while work and guard < 20000:
-            guard += 1
-            a = work.pop()
+
+        def targets_of(a):
             b = by_start[a][1]
-            st = self.copy(ins[a])
-            self.run(None, a, b, st)
             last = b - 4
             s = succ.get(last)
             w_last = struct.unpack(">I", self.text[last:last + 4])[0]
             if s == "switch" or (w_last >> 26 == 19 and (w_last >> 1) & 0x3FF == 528 and not (w_last & 1)):
                 # a switch: every code address the data points at (a table that dtk split into several symbols
                 # would otherwise lose cases on one side only)
-                targets = sorted((set(jt) | set(s if isinstance(s, list) else ())) - {start})  # (a function-pointer table points at the entry)
+                ts = sorted((set(jt) | set(s if isinstance(s, list) else ())) - {start})  # (a function-pointer table points at the entry)
             elif s is None:
-                targets = [b] if b < end else []
+                ts = [b] if b < end else []
             else:
-                targets = s
-            for t in targets:
-                if t not in by_start:
-                    continue
+                ts = s
+            return [t for t in ts if t in by_start]
+
+        tmap = {a: targets_of(a) for a in by_start}
+        # reverse postorder: the worklist always takes the earliest block in it, so a loop settles (its counters and
+        # walked pointers generalised at the header) before the blocks after it see its values; a stack order let
+        # a block after a loop keep a first-iteration constant (a counter's 21, a pointer at element 21) as the
+        # known part of its indexed values
+        post, seen = [], {start}
+        stack = [(start, iter(tmap[start]))]
+        while stack:
+            a, it = stack[-1]
+            t = next(it, None)
+            if t is None:
+                post.append(a)
+                stack.pop()
+            elif t not in seen:
+                seen.add(t)
+                stack.append((t, iter(tmap[t])))
+        rpo = {a: i for i, a in enumerate(reversed(post))}
+        init = self.entry_state()
+        ins = {start: init}
+        work = [(0, start)]
+        queued = {start}
+        guard = 0
+        while work and guard < 20000:
+            guard += 1
+            _, a = heapq.heappop(work)
+            queued.discard(a)
+            b = by_start[a][1]
+            st = self.copy(ins[a])
+            self.run(None, a, b, st)
+            for t in tmap[a]:
                 cur = ins.get(t)
                 if cur is None:
                     ins[t] = self.copy(st)
-                    work.append(t)
-                else:
-                    if self.join(cur, st):
-                        work.append(t)
+                elif not self.join(cur, st):
+                    continue
+                if t not in queued:
+                    queued.add(t)
+                    heapq.heappush(work, (rpo.get(t, len(rpo)), t))
         F = Fn()
         for a, b in blocks:
             st = self.copy(ins[a]) if a in ins else self.empty_state()
@@ -383,12 +438,20 @@ class Analyzer:
             # a loop counter (constants that differ per iteration) becomes a pure index (additive part 0); an index
             # keeps the additive part it enters the loop with, like a walked pointer keeps its offset
             if x[0][0] == "C":
+                if y[0][0] == "I":
+                    # a block after the loop header: its first visit saw the first iteration's constant (r28 + 20 =
+                    # 20), a later one the index already generalised at the header (i + 20); keep the latter
+                    return y, True
                 return ((("I",), 0), True)
             return x, False
         if x[0] == y[0] and x[0][0] not in ("C", "F"):
             # a pointer walked by a loop: keep the offset it enters the loop with as the known part, so its
             # accesses compare with the indexed form (base + i * size + field)
             if x[1] is not None and not is_x(x[1]):
+                if y[1] is not None and is_x(y[1]) and y[1][1] is not None:
+                    # a block after the loop header that first saw the first iteration's pointer: the later visit
+                    # carries the form already generalised at the header (like an index, see above)
+                    return y, True
                 return (x[0], ("x", x[1])), True
             return x, False
         return None, True
@@ -480,8 +543,8 @@ class Analyzer:
                 return "i"
             if k == "L":
                 return "l"
-            if k in POINTERISH and k != "S":
-                return "p"
+            if k in POINTERISH:
+                return "p"  # (a stack address plus an index: a stack array, handled by access() as the stack)
             return "?"
 
         def ik(v):
@@ -554,6 +617,15 @@ class Analyzer:
                         st["slots"][(slot, flt, width)] = v
                 else:
                     val = st["slots"].get((slot, flt, width))
+            elif store:
+                # a store into a stack array at an index (stwx, a walked pointer): any slot at or above the array's
+                # known start may change (an unknown offset: any slot). Their remembered constants are dropped, so
+                # a value reloaded after the loop is not taken for the constant stored before it; other values
+                # (spilled pointers, the array's extent unknown) are kept, or every spilled base would be lost
+                lo = off[1] + disp if off is not None and off[1] is not None else None
+                for k in [k for k in st["slots"] if (lo is None or k[0] + k[2] > lo)
+                          and st["slots"][k] is not None and st["slots"][k][0][0] in ("C", "F")]:
+                    del st["slots"][k]
             return val
         if base is not None and base[0][0] == "RA":
             off = add_off(base[1], disp)
@@ -1277,8 +1349,11 @@ def compare(T, C, amap=None):
         sev_base = "H" if known and len(a) == len(b) else "s"
         for n, (x, y) in enumerate(pairs):
             diffs = []
+            lim = fmt_limit(x, y) if not (ar is not None and not is_varargs(ar)) else None
             for reg in regs:
                 isf = reg >= 32
+                if lim is not None and not isf and reg > lim:
+                    continue  # past the arguments a printf format reads: a register left over from other code
                 dx, dy = val(x, reg), val(y, reg)
                 if dx is None or dy is None or dx == dy or fresh_only(x, y, reg):
                     continue
@@ -1298,6 +1373,34 @@ def compare(T, C, amap=None):
     for k in sorted(set(ti) ^ set(ci)):
         out.append(("s", "ARG", "indirect call target only in %s: %s" % ("orig" if k in ti else "ours", k)))
     return out
+
+
+def fmt_text(d):
+    """The text of a string argument description (a .data string or a read-only one), else None."""
+    if d is None:
+        return None
+    if d[0] == "STR":
+        return d[1]
+    if d[0] == "RO" and isinstance(d[1], str) and d[1][:1] in ("'", '"'):
+        try:
+            return ast.literal_eval(d[1])
+        except (ValueError, SyntaxError):
+            return None
+    return None
+
+
+def fmt_limit(x, y):
+    """Last GPR a varargs call reads when its last string argument is a printf format the two calls share
+    (r3..r10 hold the fixed arguments, then the integers the format converts), else None."""
+    for r in range(10, 2, -1):
+        tx, ty = fmt_text(x[1][r - 3]), fmt_text(y[1][r - 3])
+        if tx is None and ty is None:
+            continue
+        if tx != ty:
+            return None
+        k = printf_gprs(tx)
+        return None if k is None else r + k
+    return None
 
 
 def has_x(d):
@@ -1559,9 +1662,9 @@ FIXTURES = [
     dict(name="z171 model shells take the screen copy (mode 2) instead of their texture (mode 8)",
          unit="z171/effect/z171", file="src/effect/lib/orb/fx_model8_draw_r3.inc", function="fx_model8_draw_r3",
          cat=("ARG",), repl=[("fx_quad_texture(&q.q, w->tex, 8, 0, 0,", "fx_quad_texture(&q.q, w->tex, 2, 0, 0,")]),
-    dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (found by this tool)",
-         unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",), fixed_hit=True,
-         repl=[]),
+    dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
+         unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",),
+         repl=[("if (fn_800B3FF8(side, mon, 0) != 0) {", "if (fn_800B3FF8(side, 0, mon) != 0) {")]),
 ]
 
 
