@@ -27,7 +27,6 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
     f32 z;
     f32 ox;
     f32 oz;
-    f32 l;
     f32 len;
     f32 w;
     s32 i;
