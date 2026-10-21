@@ -1707,7 +1707,10 @@ def main():
     ap.add_argument("--build", default="build/GYFEA4")
     ap.add_argument("--unit")
     ap.add_argument("--function")
-    ap.add_argument("--matched", action="store_true", help="include 100%% functions")
+    ap.add_argument("--matched", action="store_true", help="include 100%% functions (counted, their hits hidden)")
+    ap.add_argument("--exact-hits", action="store_true",
+                    help="with --matched: show the hits of 100%% functions too (calibrating the tool: an exact "
+                         "function cannot differ in behaviour, so any hit there is the tool's own noise)")
     ap.add_argument("--no-modules", action="store_true")
     ap.add_argument("--only-modules", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true", help="also soft hits")
@@ -1745,6 +1748,10 @@ def main():
                 cnt["MISSING"] += 1
                 continue
             diffs, A, B = r
+            if f.get("fuzzy_match_percent", 0) >= 100 and not args.exact_hits:
+                # an exact function: what remains are names the tool cannot pair (local .sbss/.sdata statics that
+                # dtk names lbl_<address> in the original and the linker places in another order than our object)
+                diffs = []
             hard = [d for d in diffs if d[0] == "H"]
             soft = [d for d in diffs if d[0] == "s"]
             st = "HIT" if hard else ("SOFT" if soft else "OK")
