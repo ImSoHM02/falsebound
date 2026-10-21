@@ -2788,7 +2788,7 @@ void fn_800BC070(s32 side, s32 mon)
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x6D;
         case 0x6D:
-                if (fn_800B3FF8(side, 0, mon) != 0) {
+                if (fn_800B3FF8(side, mon, 0) != 0) {
                     b->acting_latch = 1 << (side * 8);
                     fn_800B88D8(side, 0);
                     b->phase = 0x6E;

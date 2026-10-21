@@ -722,7 +722,7 @@ energy.
 #### Combinations, summons, fleeing
 
 Nine monster pairs and three trios (`battle_combo_pair/trio`) combine into a result monster built from the average experience of
-the combiners. The three Egyptian Gods (`0xA1-0xA3`) are summoned the same way (`fn_800B3DB8`). A summon switches to a special arena
+the combiners. The three Egyptian Gods (`0xA1-0xA3`) are summoned the same way (`fn_800B3DB8`). After a skill card's effect module, battle phase `0x6D` calls `fn_800B3FF8(side, mon, 0)`: the acting monster's index goes to the animation-cue step `fn_800B99B0`, and the summon step `fn_800B3DB8` gets 0 (our C had the two swapped until 2026-10-21; found by `tools/behav_check.py`). A summon switches to a special arena
 (`0x11` for the player, `0x0E` for the enemy, `0x12` if the enemy has a god too) and turns an enemy god into its alternate form
 (`id + 0x13`). Fleeing (`fn_800B9EBC`) depends on a speed comparison.
 
