@@ -440,6 +440,28 @@ replaces the scene with the hub (5), CHALLENGE pushes the card menu (2) and LOAD
 The third hero needs the other two story-clear bits set (`STORY_CLEAR_*` in `GameData`; the select screen has two or three entries).
 Starting a further story gives the start monsters, and the enemy armies get +30 levels per story already cleared (4.5).
 
+**Which stories are offered, exactly** (checked 2026-10-21 in `fn_800CE854` and the HUD pass `fn_800CD904`). The hero select (title
+state 14, `sel[2]` = 0 Yugi, 1 Seto, 2 Joey) lists three entries when `(GameData.story_clear & 3) == 3` and two otherwise; both the input
+(the wrap of `sel[2]`) and the draw test exactly that expression, and nothing else gates a hero. Seto (story 1) therefore needs nothing:
+he is always the second entry. Joey (story 2) needs bits 1 (Yugi) and 2 (Seto); his own bit 4 is not looked at here.
+
+- **NEW GAME** never shows Joey: A on NEW GAME (state 4) calls `fn_800A8428`, which clears `story_clear` with the rest of `GameData`, before
+  the hero select is reached (states 5, 9 and 10: STORY, the card check, then 14), and the pick (state 18, `sel[0]` 0) calls `fn_800A8428`
+  again before `fn_800A71EC(pick)` and start unit 0 (`fn_800A7DD8(0)`).
+- **LOAD GAME** (state 7, the card screen's result 2): with bit 4 (Joey's story cleared) set it shows a STORY / CHALLENGE menu (state 8;
+  the only way to challenge mode from a save), otherwise it goes straight to state 19. STORY (state 19) continues the saved story at its
+  hub when `mission` is below the story's count (`fn_800A7EB8` builds the army slots from the deployed marshals), and when the saved story
+  is finished (`mission` = count, what the ending leaves) it opens the hero select instead. The pick there (state 18, `sel[0]` 1) keeps
+  `story_clear`: `fn_800A71EC(pick)`, then the further-hero set-up `fn_800A8280` (keeps roster, skill cards and gold; resets mission, flags
+  and deployments; the new hero's start monsters at +30 levels per cleared story) and start unit 0.
+- The only writer of the bits is the end of a story: the hub's skip record after the last mission (`hub_script_step`, `unit_8002D674.c`:
+  story 0 at mission 22, 1 at 21, 2 at 10, in hub mode 2) sets `story_clear |= 1 << story` before the clear-data save and the ending.
+  The readers are the title (above), opcode 63 (any bit, 3.3) and the level bonus of `fn_800A7B1C`/`fn_800A8280` (30 per set bit 0..2).
+
+So the earliest Joey is a save in which Yugi's and Seto's stories were both finished, loaded and continued past its ending. Setting
+bits 1 and 2 of `story_clear` in a save (or in memory while the hero select is up) is enough to offer him; setting them in a save also
+makes every later mission of that save a "later playthrough" (+30 enemy levels per bit, opcode 63's other branch).
+
 After 15 logo loops (`TitleState.loops` = 0xF) the title plays sound `0x103E` and enters the attract mode, state 21. That state
 alternates, by a flag, between re-entering the title in its opening state (replaying the movie) and starting a demo battle. The demo
 draws random values from `HSD_Rand`, which is advanced per retrace, so every demo differs.
@@ -511,7 +533,7 @@ returns, and anything else is a call. The opcodes 12-65 are:
 | 39 | end of mission (`b2` 0 = lost). On a win: gold = the last byte of node record 7 (file offset 0x98) x 10 minus the army's rating / 10 (`fn_80016A48`), up to three skill cards (bytes `0x99`-`0x9B`, "Mission rewards" below), sound `0x1037`, pop to the hub |
 | 40 | `b2` on: close the map windows; off: open them |
 | 41 | enemy squad appears as unit `b3` (marshal `b5`; monsters `b7`, `b12`, `b17` with levels and skills); spans two records, the second is data |
-| 42, 44, 45, 46 | a player unit appears from a formation / switch a unit on / place a unit (into a base, or onto the map heading for another unit) / remove a unit |
+| 42, 44, 45, 46 | a player unit appears from a formation (42 first sets the formation `b4` up from the story's start unit and unlocks its marshal, `fn_800A7DD8`: Seto's S04 brings Pegasus (slot 2) and the Labyrinth Ruler (slot 3) in this way, a marshal gift like opcode 35 mode 2) / switch a unit on / place a unit (into a base, or onto the map heading for another unit) / remove a unit |
 | 43 | load the model and portrait of a marshal (`b4` 0) or monster (`w2`); a dialogue shows a face only for a marshal or monster loaded this way (then wait with opcode 25, `w2` = 0) |
 | 47 | AI of an enemy unit (kind, state, target) |
 | 48-63 | conditions: clock at 00:00:00; clock equals the end time; base owned by side; engagement at base; flag equals; marshal meets enemy; a unit near a point; garrison contains unit; count of bases owned; clock equals; marshal unlocked (58, `fn_800A76B8`); monster owned (59, `fn_800A7814`); unit defeated; monster in a marshal's team; map-mode bit (`unk90` bit 11); at least one story cleared (63, `GameData.story_clear != 0` through `fn_800A6D1C`; its first target is the "no" one, at `w2`, the second the "yes" one at `w4`, the reverse of the others) |
@@ -1215,6 +1237,16 @@ are the payload.
 | `0x260` | 0x12EC | `PlayerData`: `roster[0xB1]` (0xDD4), `marshals[3][10]`, `formation[10]`, `slot[8]` (runtime, not saved) |
 | `0x154C` | 0x124C | `OpponentData` (rebuilt for each battle, not saved) |
 | `0x2798` | 1+1 | battle terrain 0-7, terrain bonus |
+
+**What carries from one mission to the next** (2026-10-21). A story has no other progress record: everything a mission leaves for
+the next is in the fields above, namely the roster (owned and seen bits, levels, experience, equipped skills, formation), the ten
+marshal records of the story (unlocked and seen bits, levels, deployment), the ten formations, the skill cards, the gold, `story`,
+`mission` and `story_clear`. The mission script's 16 flag bytes (`HubScript.flag`) are cleared when a map part ends and when a won
+mission advances (`fn_800240F4`: `flags = 0`, the script pc 0, `mission + 1`), and the runtime flags at `0x254` are 0 at the start of
+every mission: bit 2 is set when the hub has played the mission's briefing (later hub entries resume at the hub entry point), bit 8 when
+it has opened Team Make Up once (at the briefing's skip record). So a mission's start state is fully described by what the earlier
+missions' scripts gave and took away (opcodes 35, 36 and 42), what their rewards and shops added, and what the battles earned
+(levels, experience, the gold the player kept).
 
 The memory card file is `Yu_Gi_Oh_FK`. Its 0x5600 bytes are rounded up to the 0x2000 sector size, which makes three blocks of 0x6000
 bytes in total. Other sector sizes are refused with message 0x63F, and saving needs 0x6000 bytes and one free file. The layout is:
