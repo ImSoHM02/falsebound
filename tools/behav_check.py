@@ -390,6 +390,7 @@ class Analyzer:
         work = [(0, start)]
         queued = {start}
         guard = 0
+        decided = {}
         while work and guard < 20000:
             guard += 1
             _, a = heapq.heappop(work)
@@ -397,6 +398,16 @@ class Analyzer:
             b = by_start[a][1]
             st = self.copy(ins[a])
             self.run(None, a, b, st)
+            # a branch on a constant (a never taken alternative: `sel = 0; if (sel == 0) ... else ...`): the edge it
+            # takes, decided again at every visit (the last visit sees the loop-generalised state)
+            taken = self.const_branch(a, b, ins[a])
+            decided.pop(a, None)
+            if taken is not None and len(tmap[a]) == 2:
+                w_last = struct.unpack(">I", self.text[b - 4:b])[0]
+                tgt = b - 4 + s16(w_last & 0xFFFC)
+                keep = tgt if taken else b
+                if keep in tmap[a]:
+                    decided[a] = keep
             for t in tmap[a]:
                 cur = ins.get(t)
                 if cur is None:
@@ -406,11 +417,59 @@ class Analyzer:
                 if t not in queued:
                     queued.add(t)
                     heapq.heappush(work, (rpo.get(t, len(rpo)), t))
+        # blocks only reachable through the untaken side of a constant branch: their accesses are kept apart
+        # (F.dead), so the other function's live copy of them (a load the original hoisted out of the dead
+        # alternative) is not reported, and their own are not either
+        live, todo = {start}, [start]
+        while todo:
+            a = todo.pop()
+            for t in ([decided[a]] if a in decided else tmap[a]):
+                if t not in live:
+                    live.add(t)
+                    todo.append(t)
         F = Fn()
+        F.dead = Fn()
         for a, b in blocks:
             st = self.copy(ins[a]) if a in ins else self.empty_state()
-            self.run(F, a, b, st)
+            self.run(F if a in live or a not in seen else F.dead, a, b, st)
         return F
+
+    def const_branch(self, a, b, st_in):
+        """Whether the conditional branch ending block [a, b) is taken (True/False) when its condition register is
+        a cmpwi/cmplwi of a register holding a constant against an immediate, else None."""
+        last = b - 4
+        w = struct.unpack(">I", self.text[last:last + 4])[0]
+        if w >> 26 != 16 or w & 1:
+            return None
+        bo, bi = (w >> 21) & 31, (w >> 16) & 31
+        if bo & 0x14 == 0x14 or not bo & 4:
+            return None  # always taken, or a ctr loop
+        field = bi >> 2
+        for q in range(last - 4, a - 4, -4):
+            x = struct.unpack(">I", self.text[q:q + 4])[0]
+            op = x >> 26
+            if op in (10, 11):
+                if (x >> 23) & 7 != field:
+                    continue
+                if (x >> 21) & 1:
+                    return None
+                st = self.copy(st_in)
+                self.run(None, a, q, st)
+                v = st["g"][(x >> 16) & 31]
+                if v is None or v[0][0] != "C":
+                    return None
+                if op == 11:
+                    lhs, rhs = s32(v[0][1]), s16(x & 0xFFFF)
+                else:
+                    lhs, rhs = v[0][1] & 0xFFFFFFFF, x & 0xFFFF
+                bit = (lhs < rhs, lhs > rhs, lhs == rhs, False)[bi & 3]
+                return bit == bool(bo & 8)
+            # anything else that may write a condition field ends the search
+            if op in (13, 28, 29, 19, 59, 63) or (op in (20, 21, 23, 31) and x & 1):
+                return None
+            if op == 31 and (x >> 1) & 0x3FF in (0, 32, 144, 512):
+                return None
+        return None
 
     def bounded_switch(self, pc, start, end):
         """Targets of the switch at the bcctr pc from its own bound and table: `cmplwi rX, N` before it gives the
@@ -1238,8 +1297,10 @@ def compare(T, C, amap=None):
     for kind in ("L", "S"):
         ts = {k for k in tk if kind in kinds(T, k)}
         cs = {k for k in ck if kind in kinds(C, k)}
-        only[("orig", kind)] = ts - cs
-        only[("ours", kind)] = cs - ts
+        td = {k for k in getattr(T, "dead", Fn()).acc if kind in kinds(T.dead, k)}
+        cd = {k for k in getattr(C, "dead", Fn()).acc if kind in kinds(C.dead, k)}
+        only[("orig", kind)] = ts - cs - cd
+        only[("ours", kind)] = cs - ts - td
     # bases with an exact-offset load (store) on one side only, on both sides: a displacement moved
     moved = collections.defaultdict(set)
     xmoved = collections.defaultdict(set)
