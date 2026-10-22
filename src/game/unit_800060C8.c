@@ -8214,13 +8214,9 @@ static void sel_outline_update(void)
         f32 px;
         f32 py;
         py = g_map_units[g->sel_side][g->sel_unit].z / 10.7f;
-        px = g_map_units[g->sel_side][g->sel_unit].x / 10.7f;
-        px += -164.0f;
-        py += -84.0f;
-        g->outline_pts[6].x = px;
-        g->outline_pts[0].x = px;
-        g->outline_pts[6].y = py;
-        g->outline_pts[0].y = py;
+        px = -164.0f + g_map_units[g->sel_side][g->sel_unit].x / 10.7f;
+        g->outline_pts[0].x = g->outline_pts[6].x = px;
+        g->outline_pts[0].y = g->outline_pts[6].y = -84.0f + py;
     } else {
         g->outline_pts[6].x = 54.0f;
         g->outline_pts[0].x = 54.0f;
