@@ -612,6 +612,7 @@ u8* fn_800D2A48(u8* pc, int* wait)
 
 u8* fn_800D2960(u8* pc, int* wait)
 {
+    u8* next = pc + 4;
     u8 slot = EVT_U8(pc, 0);
     u8 mode = EVT_U8(pc, 1);
     u8 dir = EVT_U8(pc, 2);
@@ -636,7 +637,7 @@ u8* fn_800D2960(u8* pc, int* wait)
         model_play_anim(slot, set);
         break;
     }
-    return pc + 4;
+    return next;
 }
 
 u8* fn_800D286C(u8* pc, int* wait)
