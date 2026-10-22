@@ -660,7 +660,8 @@ void fn_800C0F4C(void)
 {
     static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
     BattleState* b = &lbl_801BF7E0;
-    Formation* f = fn_800A6A88(1, fn_800A67E8(1, b->side[1].army_slot)->id & 0xF);
+    ArmySlot* as = fn_800A67E8(1, b->side[1].army_slot);
+    Formation* f = fn_800A6A88(1, as->id & 0xF);
     s32 scene = sys_scene_get(-1);
     const u16* row = battle_bgm[fn_800A7218()];
     s32 cue = row[b->side[1].army_slot == 0];
