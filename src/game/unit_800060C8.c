@@ -574,8 +574,8 @@ void fn_80025724(int resume)
         if (!(fn_800A6DAC() & 2)) {
             t = dbg_var_get(7);
             if (t == 3) {
-                g->mode = 0x3E7;
                 g->flags2 |= 1;
+                g->mode = 0x3E7;
             } else {
                 g->flags2 &= ~1;
             }
@@ -730,17 +730,18 @@ void fn_80025724(int resume)
 #endif
         for (k = 0; k < g->player_units; k++) {
             ArmySlot* s = fn_800A69F4(0, k, -1, 0);
-            idx = 0;
+            int m;
+            m = 0;
             if (MON_IS_ROSTER(s->monster[0].id)) {
-                idx = 0;
+                m = 0;
             } else if (MON_IS_ROSTER(s->monster[1].id)) {
-                idx = 1;
+                m = 1;
             } else if (MON_IS_ROSTER(s->monster[2].id)) {
-                idx = 2;
+                m = 2;
             }
 #ifndef TARGET_PC
-            row[k].move_kind = s->monster[idx].stats.move_kind;
-            row[k].speed_class = s->monster[idx].stats.speed;
+            row[k].move_kind = s->monster[m].stats.move_kind;
+            row[k].speed_class = s->monster[m].stats.speed;
 #endif
         }
     }
@@ -1360,7 +1361,7 @@ void fn_8002066C(void)
     case 12: {
         Vec scale_a = { 2.0f, 2.0f, 2.0f };
         Vec scale_b = { 5.0f, 5.0f, 5.0f };
-        int i;
+        s32 i;
 
         cmd = ctx->cmd;
         if (!(fn_800A6DAC() & 0x80)) {
@@ -4470,14 +4471,13 @@ void fn_8001AAF0(void)
  * with the heading toward the map centre. Counts the units of each side into player_units and enemy_units. */
 void fn_8001A27C(void)
 {
+    MapScene* g = &g_map;
     MissionScript* script = fn_8002B848();
     f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
     int first_empty[2];
     int skipped[2];
-    MapUnit* row;
     ArmySlot* a;
     Formation* fm;
-    ScriptPlacement* pl;
     f32 dx;
     f32 dz;
     f32 len;
@@ -4486,11 +4486,10 @@ void fn_8001A27C(void)
     int m;
     int k;
     int j;
-    u8 s;
-    s8 i;
+    s32 b;
+    int side;
+    int unit;
     int n;
-    u8 slot;
-    u8 sb;
 
     n = 0;
     do {
@@ -4498,100 +4497,88 @@ void fn_8001A27C(void)
         n++;
     } while (n < 0x14);
     for (k = 0; k < 3; k++) {
-        if (k != 2) {
-            for (j = 0; j < 8; j++) {
-                g_map_units[k][j].flags = 0;
-                g_map_units[k][j].flags2 = 0;
-                g_map_units[k][j].unk8 = 0;
-                g_map_units[k][j].base = 0xFF;
-                g_map_units[k][j].timer = 0;
+        for (j = 0; j < 8; j++) {
+            g_map_units[k][j].flags = 0;
+            g_map_units[k][j].flags2 = 0;
+            g_map_units[k][j].unk8 = 0;
+            g_map_units[k][j].base = 0xFF;
+            g_map_units[k][j].timer = 0;
+            if (k != 2) {
                 g_map_units[k][j].data = NULL;
-            }
-        } else {
-            for (j = 0; j < 8; j++) {
-                g_map_units[k][j].flags = 0;
-                g_map_units[k][j].flags2 = 0;
-                g_map_units[k][j].unk8 = 0;
-                g_map_units[k][j].base = 0xFF;
-                g_map_units[k][j].timer = 0;
             }
         }
     }
-    g_map.node_count = 8;
+    g->node_count = 8;
     found = 0;
-    for (i = 0; i < 8; i++) {
-        g_map_units[2][i].data = &g_map_nodes.node[i];
-        g_map_units[2][i].flags = 0;
-        g_map_units[2][i].flags2 = 0;
-        g_map_units[2][i].hilite = 0;
-        g_map_units[2][i].z = ((MapNode*) g_map_units[2][i].data)->z;
-        g_map_units[2][i].x = ((MapNode*) g_map_units[2][i].data)->x;
-        g_map_units[2][i].y = ((MapNode*) g_map_units[2][i].data)->y;
-        g_map_units[2][i].radius = 10.0f * (f32) ((MapNode*) g_map_units[2][i].data)->radius;
-        g_map_units[2][i].heading = 3.1415927f * (f32) g_map_nodes.node[i].unkC / 180.0f;
-        if (((MapNode*) g_map_units[2][i].data)->type == 0xFF) {
+    for (b = 0; b < 8; b++) {
+        g_map_units[2][b].data = &g_map_nodes.node[b];
+        g_map_units[2][b].flags = 0;
+        g_map_units[2][b].flags2 = 0;
+        g_map_units[2][b].hilite = 0;
+        g_map_units[2][b].z = ((MapNode*) g_map_units[2][b].data)->z;
+        g_map_units[2][b].x = ((MapNode*) g_map_units[2][b].data)->x;
+        g_map_units[2][b].y = ((MapNode*) g_map_units[2][b].data)->y;
+        g_map_units[2][b].radius = 10.0f * (f32) ((MapNode*) g_map_units[2][b].data)->radius;
+        g_map_units[2][b].heading = 3.1415927f * (f32) g_map_nodes.node[b].unkC / 180.0f;
+        if (((MapNode*) g_map_units[2][b].data)->type == 0xFF) {
             if (found == 0) {
-                g_map.node_count = i;
+                g->node_count = b;
                 found++;
             }
         } else {
-            g_map_units[2][i].flags |= 1;
-            fn_80096FB8(i + 0x1E, 1);
-            model_set_pos(i + 0x1E, (Vec*) &g_map_units[2][i].x);
-            model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+            g_map_units[2][b].flags |= 1;
+            fn_80096FB8(b + 0x1E, 1);
+            model_set_pos(b + 0x1E, (Vec*) &g_map_units[2][b].x);
+            model_set_rot(b + 0x1E, (Vec*) &g_map_units[2][b].unk38);
         }
     }
     cnt = 0;
     first_empty[1] = 8;
-    s = 0;
     first_empty[0] = 8;
     skipped[1] = 0;
     skipped[0] = 0;
-    row = &g_map_units[0][0];
-    sb = 0;
-    do {
-        for (i = 0; i < 8; i++) {
-            slot = sb + i;
-            a = fn_800A67E8(s, i);
-            row[i].data = a;
+    for (side = 0; side < 2; side++) {
+        for (unit = 0; unit < 8; unit++) {
+            a = fn_800A67E8(side, unit);
+            g_map_units[side][unit].data = a;
             if (a == NULL) {
-                if (cnt == s) {
+                if (cnt == side) {
                     cnt++;
-                    first_empty[s] = i;
+                    first_empty[side] = unit;
                 }
             } else {
                 fm = fn_800A6A88(a->id >> 4, a->id & 0xF);
                 if (fm == NULL) {
-                    if (cnt == s) {
+                    if (cnt == side) {
                         cnt++;
-                        first_empty[s] = i;
+                        first_empty[side] = unit;
                     }
                 } else {
-                    row[i].id = fm->marshal;
-                    row[i].flags = 0;
-                    row[i].flags2 = 0;
-                    row[i].hilite = 0;
-                    row[i].base = 0xFF;
-                    row[i].radius = 0.0f;
-                    row[i].z = 0.0f;
-                    row[i].x = 0.0f;
-                    row[i].target_z = 0.0f;
-                    row[i].target_x = 0.0f;
-                    row[i].move_kind = 0;
-                    row[i].speed_class = 0;
-                    row[i].vel_y = 0.0f;
-                    row[i].vel_x = 0.0f;
-                    row[i].vel_z = 0.0f;
-                    row[i].heading = 0.0f;
+                    g_map_units[side][unit].id = fm->marshal;
+                    g_map_units[side][unit].flags = 0;
+                    g_map_units[side][unit].flags2 = 0;
+                    g_map_units[side][unit].hilite = 0;
+                    g_map_units[side][unit].base = 0xFF;
+                    g_map_units[side][unit].radius = 0.0f;
+                    g_map_units[side][unit].z = 0.0f;
+                    g_map_units[side][unit].x = 0.0f;
+                    g_map_units[side][unit].target_z = 0.0f;
+                    g_map_units[side][unit].target_x = 0.0f;
+                    g_map_units[side][unit].move_kind = 0;
+                    g_map_units[side][unit].speed_class = 0;
+                    g_map_units[side][unit].vel_y = 0.0f;
+                    g_map_units[side][unit].vel_x = 0.0f;
+                    g_map_units[side][unit].vel_z = 0.0f;
+                    g_map_units[side][unit].heading = 0.0f;
                     if ((a->id & 0xF) >= 10) {
-                        if (cnt == s) {
+                        if (cnt == side) {
                             cnt++;
-                            first_empty[s] = i;
+                            first_empty[side] = unit;
                         }
                     } else if (fm->marshal >= 0x39) {
-                        if (cnt == s) {
+                        if (cnt == side) {
                             cnt++;
-                            first_empty[s] = i;
+                            first_empty[side] = unit;
                         }
                     } else {
                         m = 0;
@@ -4602,72 +4589,68 @@ void fn_8001A27C(void)
                         } else if (MON_IS_ROSTER(a->monster[2].id)) {
                             m = 2;
                         }
-                        if (s == 0) {
-                            fn_800168E0(0, i, 1);
+                        if (side == 0) {
+                            fn_800168E0(0, unit, 1);
                         }
-                        pl = &script->placement[sb + i];
-                        row[i].radius = 10.0f * (f32) (a->monster[m].def->size_class >> 4);
-                        if (pl->mode == 0) {
-                            row[i].target_z = 2.0f + g_map_units[2][pl->base].z;
-                            row[i].target_x = g_map_units[2][pl->base].x;
-                            row[i].base = pl->base;
-                            row[i].move_kind = a->monster[m].stats.move_kind;
-                            row[i].speed_class = a->monster[m].stats.speed;
-                            node_of(&g_map_units[2][pl->base])->garrison[node_of(&g_map_units[2][pl->base])->garrison_count] = i;
-                            node_of(&g_map_units[2][pl->base])->garrison_count++;
-                            model_set_default_set(slot, 4);
-                            row[i].flags &= ~1;
-                            fn_80096FB8(slot, 0);
-                            row[i].z = g_map_units[2][pl->base].z;
-                            row[i].x = g_map_units[2][pl->base].x;
-                            row[i].y = g_map_units[2][pl->base].y;
-                            model_set_pos(slot, (Vec*) &row[i].x);
+                        g_map_units[side][unit].radius = 10.0f * (f32) (u32) ((a->monster[m].def->size_class >> 4) & 0xF);
+                        if (script->placement[side * 8 + unit].mode == 0) {
+                            g_map_units[side][unit].target_z = 2.0f + g_map_units[2][script->placement[side * 8 + unit].base].z;
+                            g_map_units[side][unit].target_x = g_map_units[2][script->placement[side * 8 + unit].base].x;
+                            g_map_units[side][unit].base = script->placement[side * 8 + unit].base;
+                            g_map_units[side][unit].move_kind = a->monster[m].stats.move_kind;
+                            g_map_units[side][unit].speed_class = a->monster[m].stats.speed;
+                            ((MapNode*) g_map_units[2][script->placement[side * 8 + unit].base].data)->garrison[((MapNode*) g_map_units[2][script->placement[side * 8 + unit].base].data)->garrison_count] = unit;
+                            ((MapNode*) g_map_units[2][script->placement[side * 8 + unit].base].data)->garrison_count++;
+                            model_set_default_set(side * 8 + unit, 4);
+                            g_map_units[side][unit].flags &= ~1;
+                            fn_80096FB8(side * 8 + unit, 0);
+                            g_map_units[side][unit].z = g_map_units[2][script->placement[side * 8 + unit].base].z;
+                            g_map_units[side][unit].x = g_map_units[2][script->placement[side * 8 + unit].base].x;
+                            g_map_units[side][unit].y = g_map_units[2][script->placement[side * 8 + unit].base].y;
+                            model_set_pos(side * 8 + unit, (Vec*) &g_map_units[side][unit].x);
                         } else {
-                            if (pl->mode == 1) {
-                                row[i].flags |= 1;
+                            if (script->placement[side * 8 + unit].mode == 1) {
+                                g_map_units[side][unit].flags |= 1;
                             } else {
-                                skipped[s]++;
+                                skipped[side]++;
                             }
-                            row[i].z = pl->z;
-                            row[i].x = pl->x;
-                            row[i].target_z = 0.0f;
-                            row[i].target_x = 0.0f;
-                            row[i].move_kind = a->monster[m].stats.move_kind;
-                            row[i].speed_class = a->monster[m].stats.speed;
-                            dz = row[i].target_z - row[i].z;
-                            dx = row[i].target_x - row[i].x;
+                            g_map_units[side][unit].z = script->placement[side * 8 + unit].z;
+                            g_map_units[side][unit].x = script->placement[side * 8 + unit].x;
+                            g_map_units[side][unit].target_z = 0.0f;
+                            g_map_units[side][unit].target_x = 0.0f;
+                            g_map_units[side][unit].move_kind = a->monster[m].stats.move_kind;
+                            g_map_units[side][unit].speed_class = a->monster[m].stats.speed;
+                            dz = g_map_units[side][unit].target_z - g_map_units[side][unit].z;
+                            dx = g_map_units[side][unit].target_x - g_map_units[side][unit].x;
                             len = sqrtf(dx * dx + dz * dz);
-                            row[i].vel_y = 0.0f;
-                            row[i].vel_x = dx / len * speed[row[i].speed_class];
-                            row[i].vel_z = dz / len * speed[row[i].speed_class];
-                            row[i].target_z = row[i].z;
-                            row[i].target_x = row[i].x;
-                            row[i].heading = atan2(row[i].vel_x, row[i].vel_z);
-                            model_set_pos(slot, (Vec*) &row[i].x);
-                            model_set_rot(slot, (Vec*) &row[i].unk38);
-                            fn_80096FB8(slot, 1);
-                            if (s == 0) {
-                                row[i].flags &= ~2;
-                                model_set_default_set(slot, 0);
-                                row[i].unk1A = fn_8001B768((Vec*) &row[i].x);
+                            g_map_units[side][unit].vel_y = 0.0f;
+                            g_map_units[side][unit].vel_x = dx / len * speed[g_map_units[side][unit].speed_class];
+                            g_map_units[side][unit].vel_z = dz / len * speed[g_map_units[side][unit].speed_class];
+                            g_map_units[side][unit].target_z = g_map_units[side][unit].z;
+                            g_map_units[side][unit].target_x = g_map_units[side][unit].x;
+                            g_map_units[side][unit].heading = atan2(g_map_units[side][unit].vel_x, g_map_units[side][unit].vel_z);
+                            model_set_pos(side * 8 + unit, (Vec*) &g_map_units[side][unit].x);
+                            model_set_rot(side * 8 + unit, (Vec*) &g_map_units[side][unit].unk38);
+                            fn_80096FB8(side * 8 + unit, 1);
+                            if (side == 0) {
+                                g_map_units[side][unit].flags &= ~2;
+                                model_set_default_set(side * 8 + unit, 0);
+                                g_map_units[side][unit].unk1A = fn_8001B768((Vec*) &g_map_units[side][unit].x);
                             } else {
-                                row[i].flags |= 2;
-                                model_set_default_set(slot, 4);
+                                g_map_units[side][unit].flags |= 2;
+                                model_set_default_set(side * 8 + unit, 4);
                             }
                         }
                     }
                 }
             }
         }
-        if (cnt == s) {
+        if (cnt == side) {
             cnt++;
         }
-        s++;
-        sb += 8;
-        row += 8;
-    } while (s < 2);
-    g_map.player_units = first_empty[0] - skipped[0];
-    g_map.enemy_units = first_empty[1] - skipped[1];
+    }
+    g->player_units = first_empty[0] - skipped[0];
+    g->enemy_units = first_empty[1] - skipped[1];
 }
 
 /* Per-frame upkeep of the units: a defeated unit counts down and then reappears in its headquarters with half HP; a unit resting in a base
