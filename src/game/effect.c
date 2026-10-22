@@ -4363,6 +4363,7 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
 {
     BattleState* b = &lbl_801BF7E0;
     const ArenaDef* arena = fn_800A592C(b->arena);
+    f32 maxd = 0.0f;
     Vec pts[3] = { { -320.0f, 240.0f, 0.0f }, { 320.0f, 240.0f, 0.0f }, { 320.0f, -240.0f, 0.0f } };
     GamePlane plane;
     Vec center;
@@ -4370,12 +4371,12 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
     s32 tside;
     s32 tmon;
     MtxPtr mtx;
-    f32 maxd;
+
     f32 r;
     s32 id;
     s32 i;
+    s32 m;
 
-    maxd = 0.0f;
     mtx = cam_get_inv_view_mtx_ptr();
     mask = 0xFFFF;
     for (i = 0; i < 3; i++) {
@@ -4385,10 +4386,10 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
     math_plane_from_points(&pts[0], &pts[1], &pts[2], &plane);
     while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
-            i = fn_800AE52C(tside, tmon);
-            id = model_get_index(i);
-            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(i, &center) != 0) {
-                r = model_get_radius_bounds(i);
+            m = fn_800AE52C(tside, tmon);
+            id = model_get_index(m);
+            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(m, &center) != 0) {
+                r = model_get_radius_bounds(m);
                 r = r - math_plane_distance(&plane, &center);
                 if (maxd < r) {
                     maxd = r;
