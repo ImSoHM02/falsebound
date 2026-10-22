@@ -135,7 +135,7 @@ struct FxSurgeWork_fxsurgepulsesdrawr1;
 static void fx_surge_sparks_place_r1(FxWaveCtl* ctl, struct FxSurgeWork_fxsurgesparksplacer1* w, FxSurgeScratch* s);
 static void fx_streak1_place_r1(void* unused, struct FxStreak1Work_fxstreak1placer1* w, struct FxStreak1Scratch_fxstreak1placer1* s);
 static void fx_surge_streak_draw_r1(FxWaveHost230* host, struct FxSurgeWork_fxsurgestreakdrawr1* w, FxSurgeScratch* s);
-static void fx_pulses4_step_r1(void* unused, struct FxPulses4Work_fxpulses4stepr1* w);
+static void fx_pulses4_step_r1(void* unused, struct FxPulses4Work_fxpulses4stepr1* w, void* scratch);
 static void fx_surge_pulses_draw_r1(FxWaveHost230* host, struct FxSurgeWork_fxsurgepulsesdrawr1* w, FxSurgeScratch* s);
 static void fx_surge16_sparks_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurge16Scratch* s);
 static void fx_surge16_bursts_place(FxWaveCtl* ctl, FxSurge16Work* w, FxSurge16Scratch* s);

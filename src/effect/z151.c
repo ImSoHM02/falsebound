@@ -15,6 +15,12 @@ static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w);
 
 /* @text 0x170 _unresolved (below) */
 /* @text 0x59C fx_surge16_init (below) */
+/* The surge library's start state (the same body as the module's own init below): not called, the linker strips it;
+ * its literals start the pool. */
+#define fx_surge16_init fx_surge16_init_lib
+#include "effect/lib/surge16/fx_surge16_init.inc"
+#undef fx_surge16_init
+#include "effect/lib/surge16/fx_surge16_init_dead.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xBD0 */
 #include "effect/lib/surge16/fx_surge16_step.inc" /* @text 0xE30 */
 #include "effect/lib/surge/fx_surge_sparks_place_r1.inc" /* @text 0x1A34 */
@@ -57,7 +63,7 @@ s32 _unresolved(void* arg, s32 cmd)
         cam_get_interest(0, &w->cam_at);
         ret = fx_surge16_init((FxWaveCtl*)ctl, cmd, w);
         if (ret == 0) {
-            return fx_collect_targets_2_r2(ctl);
+            return fx_collect_targets_2_r2(ctl, cmd);
         }
         return ret;
     }
