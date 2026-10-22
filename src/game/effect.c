@@ -544,14 +544,15 @@ void fn_800C13C4(s32 flags)
 {
     Vec rot = { 0.0f, 3.14159274f, 0.0f };
     BattleSide* bs;
-    BattleMonster* bm;
     s32 side;
     s32 mon;
+    BattleMonster* bm;
     s32 ms;
     s32 id;
     s32 frames;
 
-    for (side = 0, bs = lbl_801BF7E0.side; side < 2; side++, bs++) {
+    for (side = 0; side < 2; side++) {
+        bs = &lbl_801BF7E0.side[side];
         bm = bs->monster;
         for (mon = 0; mon < 3; mon++, bm++) {
             ms = fn_800AE52C(side, mon);
@@ -563,7 +564,7 @@ void fn_800C13C4(s32 flags)
                 if (id != model_get_id(ms)) {
                     model_load(ms, id);
                 }
-                model_set_rot(ms, side == 0 ? &rot : NULL);
+                model_set_rot(ms, side == 0 ? &rot : 0);
                 fn_80096418(ms, (f32) (s32) ((f32) frames * ((f32) HSD_Rand() / 65536.0f)));
             } else {
                 model_empty(ms, 0x270F);
@@ -726,15 +727,16 @@ void fn_800C0F48(s32 side, s32 mon, s32 v)
 /* @fn fn_800C0DE8 */
 void fn_800C0DE8(s32 flags)
 {
-    BattleSide* bs = lbl_801BF7E0.side;
-    BattleState* b = &lbl_801BF7E0;
+    BattleSide* bs;
     BattleMonster* bm;
-    ArmySlotMonster* from;
+    BattleState* b = &lbl_801BF7E0;
     s32 ms;
+    ArmySlotMonster* from;
     s32 side;
     s32 mon;
 
-    for (side = 0; side < 2; side++, bs++) {
+    for (side = 0; side < 2; side++) {
+        bs = &b->side[side];
         bm = bs->monster;
         from = &fn_800A69F4(side, bs->army_slot, -1, 0)->monster[0];
         for (mon = 0; mon < 3; mon++) {
@@ -742,7 +744,8 @@ void fn_800C0DE8(s32 flags)
         }
     }
     if (flags & 8) {
-        for (side = 0, bs = b->side; side < 2; side++, bs++) {
+        for (side = 0; side < 2; side++) {
+            bs = &b->side[side];
             bm = bs->monster;
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL) {
@@ -6133,19 +6136,19 @@ void fn_800B51C0(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleMonster* tm;
-    ArmySlotMonster* o;
+    MonsterStats* o;
     const SkillDef* sk;
     s32 heal;
 
     sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
     tm = &b->side[tside].monster[tmon];
-    o = tm->slot;
-    heal = (o->stats.hp_max * sk->value) / 100;
+    o = &tm->slot->stats;
+    heal = (o->hp_max * sk->value) / 100;
     if (sk->category >= 5 && sk->category <= 9) {
         heal += am->power;
     }
     fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
-    o->stats.hp = EFFECT_MIN(o->stats.hp + heal, o->stats.hp_max);
+    o->hp = EFFECT_MIN(o->hp + heal, o->hp_max);
     if (sk->sub_effect != 0) {
         fn_800B81C0(tm, 8, 0);
     }
