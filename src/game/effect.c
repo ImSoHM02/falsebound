@@ -5720,21 +5720,27 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
 /* @fn fn_800B5EF8 */
 void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    BattleSide* bs = &b->side[side];
-    BattleMonster* am = &bs->monster[mon];
-    ArmySlotMonster* as = am->slot;
-    BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
-    s32 kind;
+    BattleSide* bs;
+    BattleMonster* am;
+    ArmySlotMonster* ts;
     s32 power;
-    s32 dmg;
-    s32 helper;
-    s32 k;
-    s32 alive;
-    s32 share;
+    BattleState* b;
     u16 rating;
+    ArmySlotMonster* as;
+    s32 dmg;
+    s32 k;
+    s32 helper;
+    s32 alive;
+    BattleMonster* tm;
+    s32 share;
+    s32 kind;
 
+    b = &lbl_801BF7E0;
+    bs = &b->side[side];
+    am = &bs->monster[mon];
+    tm = &b->side[tside].monster[tmon];
+    as = am->slot;
+    ts = tm->slot;
     kind = 4;
     power = as->stats.atk + as->def->fx.eff_val;
     if (am->f29.link_a < 3) {
@@ -5764,11 +5770,10 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
     if (dmg < 0) {
         dmg = 0;
     }
-    helper = tm->f29.guard;
-    if (helper != 0) {
+    if (tm->f29.guard) {
         dmg = dmg / 2;
     }
-    if (helper != 0) {
+    if (tm->f29.guard) {
         fn_800BA474(tside, tmon, 2);
         if (dmg <= 0) {
             fn_800BA474(tside, tmon, 2);
@@ -6435,7 +6440,7 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
     case 0: {
         s32 v = sk->value2;
         s32 hi = v >> 8;
-        s32 lo = (u8) v;
+        s32 lo = v & 0xFF;
 
         s32 r = fn_800B81C0(tm, hi, lo);
 
