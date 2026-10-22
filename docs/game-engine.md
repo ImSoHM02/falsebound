@@ -1931,7 +1931,7 @@ voice to the SDK. Finished voices are parked at priority 1 and stolen first, so 
 ### 6.2 Sound files
 
 `sd_intr/grp.pac` (60,596,544 bytes) starts with a 0x300-byte header of 192 `u32` bank offsets, of which 189 are used: bank 0 holds
-the six music layers of group 7 (`0x8700-0x8705`), `1..0xBB` are monster id + 1 and `0xBC` is the common bank of group 0 (interface, skill-card cues, cut-scene sounds and the heroes' voice clips; 79 sounds). Banks `0xB8-0xBB` (monsters
+the six music layers of group 7 (`0x8700-0x8705`), `1..0xBB` are monster id + 1 and `0xBC` is the common bank of group 0 (interface, skill-card cues, cut-scene sounds and 30 Japanese voice clips; 79 sounds). Banks `0xB8-0xBB` (monsters
 `0xB7-0xBA`) have no sounds, and header slots `0xBD-0xBF` are 0. The banks follow, each with a 0x6020-byte header (size, sound count,
 256 `SndSound` entries of 0x60 bytes) plus ADPCM data for ARAM.
 
@@ -2012,8 +2012,9 @@ cards' cue slots and the God summon cut-scenes' slots, and the sound event scrip
 What exists but nothing reaches (`docs/labels.toml` marks them `unused`; `tools/sound_extract.py` decodes them):
 
 - grp.pac: 35 of 1,043 sounds (87 s): 29 of the common bank (`12`, `17` (a copy of the used `18`), and 27 of the 30 voice clips
-  `33-62` at 22,050 Hz: the game plays only `33` (Yugi), `43` (Seto) and `58` (Joey) when a map starts, so `34-42`, `44-57` and
-  `59-62` are the rest of the three heroes' voice sets), one sound of the cut-scene Slifer bank `0xB3` (index 2, 0 samples), and five
+  `33-62` at 22,050 Hz: the game plays only `33`, `43` and `58`, one when a map of Yugi's, Seto's or Joey's story starts; `34-42`, `44-57` and
+  `59-62` lie between them; who speaks in each clip (Japanese speech) is not confirmed: the story a used clip plays for does not
+  prove the speaker, and the unused ones may be other characters), one sound of the cut-scene Slifer bank `0xB3` (index 2, 0 samples), and five
   monster sounds no cue names (bank `0x05` sound 4, `0x14` 4, `0x3D` 2, `0x5B` 6, `0x6F` 3).
 - `system.grp`: all 64 sounds (170 s; 6.2).
 - str.pac: entries 66-73 (57 s as mono entries): 66-71 are byte-identical to bank 0's six layers (the game plays those instead); 70-71

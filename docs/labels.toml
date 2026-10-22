@@ -558,19 +558,19 @@ note = "save.c SE_ERROR"
 
 [[common_sound]]
 id = 0x9021
-label = "Hero voice at the map start, Yugi's story"
+label = "Voice clip at the map start, Yugi's story (speaker unconfirmed)"
 source = "code"
 note = "unit_800060C8.c: story 0; a 22 kHz voice clip"
 
 [[common_sound]]
 id = 0x902B
-label = "Hero voice at the map start, Seto's story"
+label = "Voice clip at the map start, Seto's story (speaker unconfirmed)"
 source = "code"
 note = "unit_800060C8.c: story 1; a 22 kHz voice clip"
 
 [[common_sound]]
 id = 0x903A
-label = "Hero voice at the map start, Joey's story"
+label = "Voice clip at the map start, Joey's story (speaker unconfirmed)"
 source = "code"
 note = "unit_800060C8.c: story 2; a 22 kHz voice clip"
 
@@ -2304,192 +2304,192 @@ unused = true
 
 [[grp_sound]]
 id = 0xBC22
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC23
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC24
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC25
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC26
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC27
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC28
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC29
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2A
-label = "Hero voice clip (Yugi block)"
+label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2C
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2D
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2E
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2F
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC30
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC31
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC32
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC33
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC34
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC35
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC36
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC37
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC38
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC39
-label = "Hero voice clip (Seto block)"
+label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC3B
-label = "Hero voice clip (Joey block)"
+label = "Voice clip (after the Joey story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC3C
-label = "Hero voice clip (Joey block)"
+label = "Voice clip (after the Joey story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC3D
-label = "Hero voice clip (Joey block)"
+label = "Voice clip (after the Joey story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC3E
-label = "Hero voice clip (Joey block)"
+label = "Voice clip (after the Joey story's map-start clip; speaker unconfirmed)"
 source = "code"
 unused = true
-note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
