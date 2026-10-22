@@ -490,7 +490,7 @@ note = "one call: resume voices 0-3, a 14 s ramp to 127 on fade slot 1 and a 50 
 id = 0x8700
 label = "Battle won jingle (left)"
 source = "research"
-note = "played in the battle results when the battle state's unk3F4 is set, and by mission scripts; missions 32 scripts; code effect.c"
+note = "the research name is narrower than the code: battle results (effect.c phase 0x81) play 0x8700/0x8701 when the battle is decided on score (won, lost or drawn: unk3F4 set), and 32 mission scripts play them when they give a monster; missions 32 scripts; code effect.c"
 
 [[music_layer]]
 id = 0x8701
@@ -502,7 +502,7 @@ note = "missions 32 scripts; code effect.c"
 id = 0x8702
 label = "Battle lost jingle (left)"
 source = "research"
-note = "battle results, the remaining case; code effect.c"
+note = "battle results when the battle is lost (not decided on score); code effect.c"
 
 [[music_layer]]
 id = 0x8703
@@ -514,7 +514,7 @@ note = "code effect.c"
 id = 0x8704
 label = "Mission won jingle (left)"
 source = "code"
-note = "played with 0x1037 when a mission is won (unit_800060C8.c), also in the battle results when unk415 is 0; code effect.c,unit_800060C8.c,unit_800C204C.c"
+note = "played with 0x1037 when a mission is won (unit_800060C8.c, opcode 39), also in the battle results when a battle is won outright (unk3F4 0, unk415 0); code effect.c,unit_800060C8.c,unit_800C204C.c"
 
 [[music_layer]]
 id = 0x8705
@@ -558,21 +558,21 @@ note = "save.c SE_ERROR"
 
 [[common_sound]]
 id = 0x9021
-label = "Voice clip at the map start, Yugi's story (speaker unconfirmed)"
+label = "Voice clip of the map button code, Yugi's story (speaker unconfirmed)"
 source = "code"
-note = "unit_800060C8.c: story 0; a 22 kHz voice clip"
+note = "unit_800060C8.c fn_8001CFEC: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (fn_80026718) in story 0, with 573 gold; a 22 kHz voice clip"
 
 [[common_sound]]
 id = 0x902B
-label = "Voice clip at the map start, Seto's story (speaker unconfirmed)"
+label = "Voice clip of the map button code, Seto's story (speaker unconfirmed)"
 source = "code"
-note = "unit_800060C8.c: story 1; a 22 kHz voice clip"
+note = "unit_800060C8.c fn_8001CFEC: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (fn_80026718) in story 1, with 573 gold; a 22 kHz voice clip"
 
 [[common_sound]]
 id = 0x903A
-label = "Voice clip at the map start, Joey's story (speaker unconfirmed)"
+label = "Voice clip of the map button code, Joey's story (speaker unconfirmed)"
 source = "code"
-note = "unit_800060C8.c: story 2; a 22 kHz voice clip"
+note = "unit_800060C8.c fn_8001CFEC: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (fn_80026718) in story 2, with 573 gold; a 22 kHz voice clip"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -2304,189 +2304,189 @@ unused = true
 
 [[grp_sound]]
 id = 0xBC22
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC23
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC24
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC25
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC26
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC27
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC28
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC29
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2A
-label = "Voice clip (after the Yugi story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Yugi story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2C
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2D
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2E
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC2F
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC30
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC31
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC32
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC33
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC34
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC35
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC36
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC37
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC38
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC39
-label = "Voice clip (after the Seto story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Seto story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC3B
-label = "Voice clip (after the Joey story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Joey story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC3C
-label = "Voice clip (after the Joey story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Joey story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC3D
-label = "Voice clip (after the Joey story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Joey story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
 
 [[grp_sound]]
 id = 0xBC3E
-label = "Voice clip (after the Joey story's map-start clip; speaker unconfirmed)"
+label = "Voice clip (after the Joey story's button-code clip; speaker unconfirmed)"
 source = "code"
 unused = true
 note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirmed"
@@ -2828,7 +2828,7 @@ id = 26
 label = "Stage 26 scenery (never loaded)"
 source = "research"
 file = "Model/LOCAL26.MRG"
-note = "research: a hand cursor. No mission uses stage 26; only the debug menu could load it"
+note = "research: a hand cursor. No mission uses stage 26; only the debug menu could load it, and it has no terrain file (no map026_map_026.dat)"
 
 [[local_archive]]
 id = 27
@@ -4192,9 +4192,9 @@ note = "not shown: the lookup remaps this card number"
 
 [[picture_mrg]]
 id = 187
-label = "Blank picture"
+label = "Question-mark placeholder picture"
 source = "code"
-note = "MONSTER_NONE (0xBB)"
+note = "MONSTER_NONE (0xBB); a question-mark card picture (entries 0xB1-0xBA are all zero)"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
