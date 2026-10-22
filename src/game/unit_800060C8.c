@@ -2907,13 +2907,13 @@ void fn_8001CFEC(void)
                     if (g->hover_count == 1 && (g->hover_side == 0 || g->hover_side == 1)) {
                         if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
                             snd_play(0x9002);
-                            g->info_state |= 1;
-                            g->unk30 = g->hover_side;
                             g->unk31 = g->hover_unit;
                             g->pointer.flags |= 0x400;
+                            g->info_state |= 1;
+                            g->info_state |= 0x4000;
                             g_map_camera.timer = 5;
                             g_map_camera.cycle_index = g->hover_unit + g->hover_side * 8 + 1;
-                            g->info_state |= 0x4000;
+                            g->unk30 = g->hover_side;
                             g->unk8++;
                             g->phase = 0xA;
                         } else {
@@ -2955,13 +2955,13 @@ void fn_8001CFEC(void)
                 if (g->hover_count == 1 && g->hover_side == 1) {
                     if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
                         snd_play(0x9002);
-                        g->info_state |= 1;
-                        g->unk30 = g->hover_side;
                         g->unk31 = g->hover_unit;
                         g->pointer.flags |= 0x400;
+                        g->info_state |= 1;
+                        g->info_state |= 0x4000;
                         g_map_camera.timer = 5;
                         g_map_camera.cycle_index = g->hover_unit + g->hover_side * 8 + 1;
-                        g->info_state |= 0x4000;
+                        g->unk30 = g->hover_side;
                         g->unk8++;
                         g->phase = 0xA;
                     } else {
@@ -2988,8 +2988,8 @@ void fn_8001CFEC(void)
                 g_map_units[0][g->unk31].flags |= 2;
                 fn_80096B14(g->unk31, 4);
                 model_set_default_set(g->unk31, 4);
-                g->phase = 0;
                 g_map_units[0][g->unk31].unk11 = 0xFF;
+                g->phase = 0;
                 g_map_units[0][g->unk31].target_z = g->pointer.dest.z;
                 g_map_units[0][g->unk31].target_x = g->pointer.dest.x;
                 g_map_units[0][g->unk31].unk28 = 1.0f;
@@ -3181,9 +3181,9 @@ void fn_8001CFEC(void)
                 if (g->phase == 0xA) {
                     snd_play(0x9001);
                     g->unk8++;
-                    g->unk5F0 |= 0x400;
                     g->phase = 0;
                     g->stat_flags |= 0x2000;
+                    g->unk5F0 |= 0x400;
                     g->unk5F0 |= 1;
                     g->unk8++;
                 }
@@ -3212,8 +3212,8 @@ void fn_8001CFEC(void)
             }
             if (PAD_cfec(1, 0x40) != 0) {
                 if (g->phase == 0) {
-                    g_map_camera.timer = 0;
                     g->pointer.flags &= ~0x400;
+                    g_map_camera.timer = 0;
                     g_map_camera.cycle_index = 0;
                     goto done_cfec;
                 }
@@ -3228,8 +3228,8 @@ void fn_8001CFEC(void)
             }
             if (PAD_cfec(1, 0x20) != 0) {
                 if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4) && g->phase == 0) {
-                    g_map_camera.timer = 0x1E;
                     g->pointer.flags |= 0x400;
+                    g_map_camera.timer = 0x1E;
                     g_map_camera.cycle_index = g->sel_unit + g->sel_side * 8 + 1;
                 } else if (g->phase == 0xB) {
                     snd_play(0x9004);
@@ -3456,8 +3456,8 @@ void fn_8001CFEC(void)
                     }
                     snd_play(0x9002);
                     g->menu_alpha_a = 0;
-                    g->phase = 0xB;
                     g->focus_pos = g_map_units[2][g->menu_base].pos;
+                    g->phase = 0xB;
                     goto done_cfec;
                 }
                 if (g->phase == 0xB) {
@@ -3513,8 +3513,8 @@ void fn_8001CFEC(void)
                 if (g->phase == 0x20) {
                     if (TestBit(g->menu_flags, g->unkC47) != 0 || fn_80008E58(g->unkC47) != 0) {
                         snd_play(0x9002);
-                        g->menu_alpha_a = 0;
                         g->menu_flags |= 1 << g->unkC47;
+                        g->menu_alpha_a = 0;
                         g->phase = 0x21;
                     } else {
                         snd_play(0x900A);
@@ -3574,8 +3574,8 @@ void fn_8001CFEC(void)
                 if (g->phase == 0x33) {
                     if (TestBit(g->menu_flags, g->menu_mon) != 0 || fn_80008C50(g->menu_mon) != 0) {
                         snd_play(0x9002);
-                        g->menu_alpha_a = 0;
                         g->menu_flags |= 1 << g->menu_mon;
+                        g->menu_alpha_a = 0;
                         g->phase = 0x34;
                     } else {
                         snd_play(0x900A);
@@ -3602,8 +3602,8 @@ void fn_8001CFEC(void)
             if (PAD_cfec(1, 0x200) != 0) {
                 if (g->phase == 0) {
                     snd_play(0x9001);
-                    g->mode = 0;
                     g->menu_state |= 0x800;
+                    g->mode = 0;
                     g->unk8++;
                 } else if (g->phase == 0xB) {
                     snd_play(0x9001);
@@ -3779,8 +3779,8 @@ done_cfec:
                     g->stat_flags |= 0x800;
                     g->unk8++;
                 } else {
-                    g->phase = 0;
                     g->stat_flags |= 0x200;
+                    g->phase = 0;
                     g->unk8++;
                 }
                 g->sel_state |= 0x8000;
