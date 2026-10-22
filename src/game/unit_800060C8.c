@@ -4791,6 +4791,7 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
     int slot;
     int i;
     int j;
+    u8 v;
 
     if (side == 0 && g->mode == 2
         && (g->phase == 0xA || g->phase == 0xB || (g->phase >= 0x1E && g->phase <= 0x27)
@@ -4845,7 +4846,8 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
         model_set_pos(slot, (Vec*) &u->x);
         fn_80096FB8(slot, 1);
         for (j = 0; j < BASE_NODE(u)->garrison_count; j++) {
-            if (BASE_NODE(u)->garrison[j] == unit) {
+            v = BASE_NODE(u)->garrison[j];
+            if (v == unit) {
                 pos = j;
                 found = 1;
             }
