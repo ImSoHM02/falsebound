@@ -7930,33 +7930,33 @@ void fn_8000EEA4(void)
     }
     if (TestBit(g->info_cursor.flags, 1)) {
         if (g->phase == 0xB) {
-            g->info_cursor.jw = 0x4C;
-            g->info_cursor.jy = g->info_y + 0x14E;
             g->info_cursor.jx = g->info_x + 0xF + g->tip_mon * 0x57;
+            g->info_cursor.jy = g->info_y + 0x14E;
+            g->info_cursor.jw = 0x4C;
             g->info_cursor.jh = 0x4C;
         }
         if (g->phase == 0xC) {
-            g->info_cursor.jw = 0x108;
             g->info_cursor.jx = g->info_x + 8;
             g->info_cursor.jy = g->info_y + 0xF2 + g->tip_skill * 0x1C;
+            g->info_cursor.jw = 0x108;
             g->info_cursor.jh = 0x18;
         }
         if (g->phase == 0xD) {
-            g->info_cursor.jw = 0x4C;
-            g->info_cursor.jy = g->info_y + 0x14E;
             g->info_cursor.jx = g->info_x + 0xF + g->info_mon * 0x57;
+            g->info_cursor.jy = g->info_y + 0x14E;
+            g->info_cursor.jw = 0x4C;
             g->info_cursor.jh = 0x4C;
         }
         if (g->phase == 0x15) {
-            g->info_cursor.jw = 0x108;
             g->info_cursor.jx = g->info_x + 8;
             g->info_cursor.jy = g->info_y + 0xF2 + g->tip_skill * 0x1C;
+            g->info_cursor.jw = 0x108;
             g->info_cursor.jh = 0x18;
         }
         if (g->phase == 0x16) {
-            g->info_cursor.jw = 0x108;
             g->info_cursor.jx = g->info_x + 8;
             g->info_cursor.jy = g->info_y + 0xF2 + g->tip_skill * 0x1C;
+            g->info_cursor.jw = 0x108;
             g->info_cursor.jh = 0x18;
         }
         if (fn_800088DC(&g->info_cursor) == 0) {
