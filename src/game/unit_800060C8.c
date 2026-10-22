@@ -7265,8 +7265,6 @@ void fn_80010B28(u8 alpha)
     GXColor shadow = { 0, 0, 0x30, 0 };
     f32 ys[5];
     int i;
-    int j;
-    int k;
     u32 req;
 
     d.a = c.a = alpha;
@@ -7299,8 +7297,8 @@ void fn_80010B28(u8 alpha)
         if (g->stat_trail_pts[0].y < 100.0f) {
             fn_8002A048(&g->stat_trail);
         }
-        g->stat_trail.color.r = 0x80;
         g->stat_trail.blend = 1;
+        g->stat_trail.color.r = 0x80;
         g->stat_trail.color.g = 0x80;
         g->stat_trail.color.b = 0x80;
     }
@@ -7312,16 +7310,12 @@ void fn_80010B28(u8 alpha)
         MAP_NUM_A(0, (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "ＡＢＩＬＩＴＹ");
         if (m->id != MONSTER_NONE) {
             i = 0;
-            j = 0;
-            k = 0;
             do {
                 req = m->def->trait[i].req_level;
                 if (req != 0 && m->stats.level >= req) {
-                    fn_8002C8CC(g->stat_x + 8, g->stat_y + 0xF2 + j, 0xB, 0x18, &c, MON_MSG(m->id, m->id * 3 + 0x321 + i));
+                    fn_8002C8CC(g->stat_x + 8, g->stat_y + 0xF2 + i * 0x1C, 0xB, 0x18, &c, MON_MSG(m->id, m->id * 3 + 0x321 + i));
                 }
                 i++;
-                j += 0x1C;
-                k += 4;
             } while (i < 3);
         }
     } else if (g->stat_side == 1) {
@@ -7333,7 +7327,6 @@ void fn_80010B28(u8 alpha)
                 fn_800ABB84(0x35, (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0x11A), 24.0f, 24.0f, alpha);
             }
             i = 0;
-            j = 0;
             do {
                 if (i == 0) {
                     req = ((u8*) m->def)[0x22];  /* x64-safe: pointer-free */
@@ -7346,37 +7339,34 @@ void fn_80010B28(u8 alpha)
                         d.g = 0x80;
                         d.b = 0x80;
                     }
-                    fn_8002C8CC(g->stat_x + 0x20, g->stat_y + 0xF2 + j, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x1AB));
+                    fn_8002C8CC(g->stat_x + 0x20, g->stat_y + 0xF2 + i * 0x1C, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x1AB));
                 } else {
                     d.r = 0x80;
                     d.g = 0x80;
                     d.b = 0x80;
                     req = ((u8*) m->def)[0x26];  /* x64-safe: pointer-free */
                     if (req != 0 && m->stats.level >= req) {
-                        fn_8002C8CC(g->stat_x + 0x20, g->stat_y + 0xF2 + j, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x266));
+                        fn_8002C8CC(g->stat_x + 0x20, g->stat_y + 0xF2 + i * 0x1C, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x266));
                     }
                 }
                 i++;
-                j += 0x1C;
             } while (i < 2);
         }
     } else {
         MAP_NUM_A(0, (f32) (g->stat_x + 0x74), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "ＩＴＥＭ");
         if (m->id != MONSTER_NONE) {
             i = 0;
-            j = 0;
             do {
                 if (m->stats.skill[i].id != 0xFF) {
-                    fn_800ABB84(fn_8002B6D0(m->stats.skill[i].id), (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0xFE + j), 24.0f, 24.0f, alpha);
+                    fn_800ABB84(fn_8002B6D0(m->stats.skill[i].id), (f32) (g->stat_x + 0x14), (f32) (g->stat_y + 0xFE + i * 0x1C), 24.0f, 24.0f, alpha);
                     if (fn_8002B6D0(m->stats.skill[i].id) == 0x41 || fn_8002B6D0(m->stats.skill[i].id) == 0x43) {
-                        MAP_NUM_A(0, (f32) (g->stat_x + 0x20), (f32) (g->stat_y + 0xF8 + j), 18.0f, 18.0f, 4.0f, alpha, "%d", m->stats.skill[i].uses);
+                        MAP_NUM_A(0, (f32) (g->stat_x + 0x20), (f32) (g->stat_y + 0xF8 + i * 0x1C), 18.0f, 18.0f, 4.0f, alpha, "%d", m->stats.skill[i].uses);
                     } else {
-                        MAP_NUM_A(0, (f32) (g->stat_x + 0x20), (f32) (g->stat_y + 0xF8 + j), 18.0f, 18.0f, 4.0f, alpha, "\x81\x7C");
+                        MAP_NUM_A(0, (f32) (g->stat_x + 0x20), (f32) (g->stat_y + 0xF8 + i * 0x1C), 18.0f, 18.0f, 4.0f, alpha, "\x81\x7C");
                     }
-                    fn_8002C8CC(g->stat_x + 0x38, g->stat_y + 0xF2 + j, 9, 0x18, &d, m->stats.skill[i].id + 0x552);
+                    fn_8002C8CC(g->stat_x + 0x38, g->stat_y + 0xF2 + i * 0x1C, 9, 0x18, &d, m->stats.skill[i].id + 0x552);
                 }
                 i++;
-                j += 0x1C;
             } while (i < 3);
         }
     }
