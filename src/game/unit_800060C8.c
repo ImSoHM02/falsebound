@@ -6096,6 +6096,7 @@ void fn_80015E98(HudXform* t)
 {
     fn_800A1998();
     {
+        MapCursor* pp = &g_map.pointer;
         Vec pts[2][4] = {
             { { 0.0f, 0.0f, 0.0f }, { -10.0f, 30.0f, 0.0f }, { 10.0f, 30.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } },
             { { 0.0f, 0.0f, 0.0f }, { 0.0f, 30.0f, -10.0f }, { 0.0f, 30.0f, 10.0f }, { 0.0f, 0.0f, 0.0f } },
@@ -6104,11 +6105,10 @@ void fn_80015E98(HudXform* t)
         f32 depth[4];
         int i;
         int j;
-        f32 h = g_map.pointer.height;
 
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 4; j++) {
-                pts[i][j].y += h;
+                pts[i][j].y += pp->height;
             }
         }
         t->rot.x = 0.0f;
@@ -6867,12 +6867,12 @@ void fn_80013614(void)
             g->stat_flags &= ~1;
             lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
             g->stat_anim[0] = 16.0f;
-            g->unk5F0 |= 1;
             g->stat_anim[1] = 480.0f;
             g->stat_anim[2] = 280.0f;
             g->stat_anim[3] = 162.0f;
             g->stat_side = 0;
             g->stat_mon = 1;
+            g->unk5F0 |= 1;
             g->unk5F0 |= 0x4000;
             g->radar_x = 0x10;
             g->radar_y = 0x10;
