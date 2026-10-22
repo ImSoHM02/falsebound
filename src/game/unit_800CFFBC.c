@@ -968,9 +968,12 @@ u8* fn_800D2070(u8* pc, int* wait)
 
 u8* fn_800D2044(u8* pc, int* wait)
 {
-    lbl_801D10B8.no_shadow = pc[0] != 0;
+    EvtState* g = &lbl_801D10B8;
+    u8* next = pc + 1;
+
+    g->no_shadow = pc[0] ? 1 : 0;
     *wait = 0;
-    return pc + 1;
+    return next;
 }
 
 int fn_800D1CEC(void)
