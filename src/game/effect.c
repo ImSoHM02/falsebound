@@ -7002,16 +7002,18 @@ void fn_800B3080(void)
 void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color)
 {
     BattleState* b = &lbl_801BF7E0;
-    BattleMenuEntry* row = battle_menu[group].e;
-    BattleMenuEntry* e = row;
     s32 mask = 0;
+    BattleMenuEntry* e = battle_menu[group].e;
     s32 i;
+
 
     switch (group) {
     case 0:
         if (fn_800B804C(side, mon) != 0) {
+            s32 fl = fn_800B80CC(side, mon);
+
             mask |= 1;
-            if (!(fn_800B80CC(side, mon) & 0x40)) {
+            if (!(fl & 0x40)) {
                 s32 a = fn_800B7ED4(side, mon, NULL);
                 s32 c = fn_800B7BFC(side, mon, NULL);
 
@@ -7031,10 +7033,8 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 co
         MonsterStats* st = &slot->stats;
         s32 avail;
         s32 extra;
-        u16* buf;
 
         avail = fn_800B7BFC(side, mon, &extra);
-        buf = (u16*) lbl_801BF6F0;
         for (i = 0; i < 3; i++) {
             s32 id = st->skill[i].id;
             const SkillDef* sk = fn_800A5660(id);
@@ -7045,16 +7045,15 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 co
                     mask |= 1 << i;
                 }
                 if (sk->max_uses != 0) {
-                    n = fn_80090D1C(0x28, buf, 0, "%d ", st->skill[i].uses);
+                    n = fn_80090D1C(0x28, lbl_801BF6F0[i], 0, "%d ", st->skill[i].uses);
                 } else {
-                    n = fn_80090D1C(0x28, buf, 0, "- ");
+                    n = fn_80090D1C(0x28, lbl_801BF6F0[i], 0, "- ");
                 }
-                battle_menu[1].e[i].text = (n + fn_800911B8(0x28 - n, &buf[n], id + 0x552)) | 0x4000;
+                battle_menu[1].e[i].text = (n + fn_800911B8(0x28 - n, &lbl_801BF6F0[i][n], id + 0x552)) | 0x4000;
             } else {
-                buf[0] = 0x8000;
+                lbl_801BF6F0[i][0] = 0x8000;
                 battle_menu[1].e[i].text = 0x8000;
             }
-            buf += 0x28;
         }
         mask |= 1 << i;
         break;
@@ -7079,14 +7078,14 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 co
         }
         break;
     }
-    for (i = 0; i < 7; i++, row++) {
-        row->enabled = (mask & (1 << i)) != 0;
-        if (row->text & 0x4000) {
-            fn_800AAE38(block, page, (row->text << 8) | i, row->name, row->kind, row->enabled, color);
-        } else if (row->text & 0x1FFF) {
-            fn_800AADB0(block, page, i, row->text, row->kind, row->enabled, color);
+    for (i = 0; i < 7; i++) {
+        battle_menu[group].e[i].enabled = (mask & (1 << i)) != 0;
+        if (battle_menu[group].e[i].text & 0x4000) {
+            fn_800AAE38(block, page, (battle_menu[group].e[i].text << 8) | i, battle_menu[group].e[i].name, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
+        } else if (battle_menu[group].e[i].text & 0x1FFF) {
+            fn_800AADB0(block, page, i, battle_menu[group].e[i].text, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
         } else {
-            fn_800AAE38(block, page, i, NULL, row->kind, row->enabled, color);
+            fn_800AAE38(block, page, i, NULL, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
         }
     }
 }
