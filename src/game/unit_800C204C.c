@@ -2611,13 +2611,13 @@ int fn_800C4530(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 
     u16 kin[0x100];
     u16 text[0x100];
     u16 bufs[10][0x100];
-    int space;
     int n_kin;
     int n_text;
     int nk;
+    u16* bp;
     int* lp;
     int newline;
-    u16* bp;
+    int space;
     int* lenp;
     u16* bufp;
     int cur;
