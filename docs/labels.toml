@@ -478,10 +478,10 @@ note = "cut-scenes 6,43"
 
 [[sound_event]]
 id = 0x1044
-label = "Map music up, then stop"
+label = "Map music cut"
 source = "code"
 unused = true
-note = "voices 0-3 to 127 over 14 s, then fade 0-3 out over 50 ms; nothing plays it (the hub's mode 6 plays id 0x44, which has kind 0 and plays nothing: probably meant 0x1044); played by nothing"
+note = "one call: resume voices 0-3, a 14 s ramp to 127 on fade slot 1 and a 50 ms fade-to-stop on fade slot 0, so the map music stops; nothing plays it (scene_exit for scene 6, the map exit at 0x8009C1D8, plays id 0x44, which has kind 0 and plays nothing: probably meant 0x1044)"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
