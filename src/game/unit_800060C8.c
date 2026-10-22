@@ -668,8 +668,8 @@ void fn_80025724(int resume)
     g->flags |= 0x40000000;
     g->flags |= 0x80000000;
     PLACE_MODELS_4008
-    for (k = 0x14; k < 0x27; k++) {
-        model_set_scale(k, &scale_a);
+    for (idx = 0x14; idx < 0x27; idx++) {
+        model_set_scale(idx, &scale_a);
     }
     model_set_scale(0x1D, &scale_b);
     if (g->mode != 9) {
@@ -700,6 +700,15 @@ void fn_80025724(int resume)
     } else {
         fn_8001BE54();
         fn_8001BB30();
+        /* The original indexes the unit group with the stale counter of the scale loop above (39, as in the asm: li r20,0x14 ...
+         * cmpwi r20,0x27, then mulli r0, r20, 0x1900 at 0x8002641C), not a side 0-2. On the console the two stores below land at
+         * 0x801CDCA8 + 0x1B/0x1C + k * 0x320, inside snd_if's cue table (snd_if 0x801C1060, SndIfState.cues): k = 0-4 and 6-7 hit
+         * unused cues, k = 5 (the sixth player unit) overwrites the low byte of skill card 33's (Dian Keto) cue 0 sound 0x903F with
+         * move_kind (0x9000 + move_kind) and the first byte of its cue 1 with the speed class, until the next reset (the cue table is
+         * loaded once at boot). On PC the same index points into unrelated memory: the stores are skipped there. */
+#ifndef TARGET_PC
+        row = g_map_units[idx];
+#endif
         for (k = 0; k < g->player_units; k++) {
             ArmySlot* s = fn_800A69F4(0, k, -1, 0);
             idx = 0;
@@ -710,16 +719,10 @@ void fn_80025724(int resume)
             } else if (MON_IS_ROSTER(s->monster[2].id)) {
                 idx = 2;
             }
-#ifdef TARGET_PC
-            /* The original indexes the group with the stale `i` left by PLACE_MODELS_4008 (8, as in the asm: mulli r0, r20, 0x1900), so on
-             * the console these two stores land 0x4B00 bytes and more past g_map_units, in AXOut's .bss, after every battle. On PC the same
-             * index points into unrelated memory: skip them (the player units' speed classes stay as they were, as on the console). */
-            if (i >= 3) {
-                continue;
-            }
+#ifndef TARGET_PC
+            row[k].move_kind = s->monster[idx].stats.move_kind;
+            row[k].speed_class = s->monster[idx].stats.speed;
 #endif
-            g_map_units[i][k].move_kind = s->monster[idx].stats.move_kind;
-            g_map_units[i][k].speed_class = s->monster[idx].stats.speed;
         }
     }
     cam_set_eye(0, (Vec*) g_map_camera.eye);
