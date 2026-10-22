@@ -7,6 +7,8 @@
  */
 #ifndef TARGET_PC
 #define UNIT_800A9AB8_TEXT_FLOAT_FIRST
+/* fn_800B9698 passes its frame count to cam_fx_start as a full int (camera.h says u16): the console build sees an s32 view, see below. */
+#define cam_fx_start cam_fx_start_hdr
 #endif
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
@@ -43,6 +45,11 @@ int fn_800AC2F0(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, GXColor* col
 int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 alpha, const char* fmt, ...);
 #define BATTLE_NUM_C fn_800AC2F0
 #define BATTLE_NUM_A fn_800AC410
+/* Console view of cam_fx_start with the frame count as s32: the original passes fn_800B9698's count without the u16 truncation the
+   camera.h prototype would add (no clrlwi before the call); camera.c truncates it itself (clrlwi where it stores it), so both views
+   behave the same. */
+#undef cam_fx_start
+int cam_fx_start(s32 slot, s8 tag, s32 mode, s32 frames, Vec* target);
 #endif
 
 /* Pad queries (defined in pad.c, see game/pad.h). The battle code reads the stick as a plain int and sign-extends at the use, so a pad.h s8 prototype
@@ -537,14 +544,15 @@ void fn_800C13C4(s32 flags)
 {
     Vec rot = { 0.0f, 3.14159274f, 0.0f };
     BattleSide* bs;
-    BattleMonster* bm;
     s32 side;
     s32 mon;
+    BattleMonster* bm;
     s32 ms;
     s32 id;
     s32 frames;
 
-    for (side = 0, bs = lbl_801BF7E0.side; side < 2; side++, bs++) {
+    for (side = 0; side < 2; side++) {
+        bs = &lbl_801BF7E0.side[side];
         bm = bs->monster;
         for (mon = 0; mon < 3; mon++, bm++) {
             ms = fn_800AE52C(side, mon);
@@ -556,7 +564,7 @@ void fn_800C13C4(s32 flags)
                 if (id != model_get_id(ms)) {
                     model_load(ms, id);
                 }
-                model_set_rot(ms, side == 0 ? &rot : NULL);
+                model_set_rot(ms, side == 0 ? &rot : 0);
                 fn_80096418(ms, (f32) (s32) ((f32) frames * ((f32) HSD_Rand() / 65536.0f)));
             } else {
                 model_empty(ms, 0x270F);
@@ -719,15 +727,16 @@ void fn_800C0F48(s32 side, s32 mon, s32 v)
 /* @fn fn_800C0DE8 */
 void fn_800C0DE8(s32 flags)
 {
-    BattleSide* bs = lbl_801BF7E0.side;
-    BattleState* b = &lbl_801BF7E0;
+    BattleSide* bs;
     BattleMonster* bm;
-    ArmySlotMonster* from;
+    BattleState* b = &lbl_801BF7E0;
     s32 ms;
+    ArmySlotMonster* from;
     s32 side;
     s32 mon;
 
-    for (side = 0; side < 2; side++, bs++) {
+    for (side = 0; side < 2; side++) {
+        bs = &b->side[side];
         bm = bs->monster;
         from = &fn_800A69F4(side, bs->army_slot, -1, 0)->monster[0];
         for (mon = 0; mon < 3; mon++) {
@@ -735,7 +744,8 @@ void fn_800C0DE8(s32 flags)
         }
     }
     if (flags & 8) {
-        for (side = 0, bs = b->side; side < 2; side++, bs++) {
+        for (side = 0; side < 2; side++) {
+            bs = &b->side[side];
             bm = bs->monster;
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL) {
@@ -947,7 +957,7 @@ void fn_800C068C(s32 flags, s32 side, s32 mon)
                 if (def->fx.eff_up != 0) {
                     v = def->fx.eff_val2;
                     hi = v >> 8;
-                    lo = v;
+                    lo = v & 0xFF;
                     if (m1 != NULL && m2 != NULL) {
                         if (m1->id == hi && m2->id == lo) {
                             bm->f29.link_a = n1;
@@ -3339,7 +3349,7 @@ s32 fn_800BB4EC(s32 side, s32 mon)
 s32 fn_800BB354(s32 side, s32 mon)
 {
     const SkillDef* def;
-    s32 own = 0xFF << (side * 8);
+
     BattleState* b = &lbl_801BF7E0;
     MonsterStats* st = &b->side[side].monster[mon].slot->stats;
     s32 i;
@@ -3362,7 +3372,7 @@ s32 fn_800BB354(s32 side, s32 mon)
         case 6:
             continue;
         case 3:
-            if ((targets & own) != 0 && def->value2 == 0) {
+            if ((targets & (0xFF << (side * 8))) != 0 && def->value2 == 0) {
                 continue;
             }
             break;
@@ -4012,8 +4022,7 @@ s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
     ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
     u8 id;
 
-    side = side * 3 + 1;
-    side = mon + side;
+    side = mon + side * 3 + 1;
 
     if (as == NULL) {
         return 0;
@@ -4109,9 +4118,9 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
     Vec dir;
     Vec fwd;
     Vec dirn;
-    s32 mask_b;
     s32 mask_a;
-    u16 frames;
+    s32 mask_b;
+    s32 frames;
     f32 d;
 
     switch (mode) {
@@ -4132,15 +4141,16 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
             fn_800B91B4(mask_a, mask_b, &eye, &center, 0.0f);
         }
         break;
-    case 2:
-        mask_b = fn_800AE304(1, 0xFF00);
-        mask_a = fn_800AE304(1, 0xFF);
+    case 2: {
+        s32 mb = fn_800AE304(1, 0xFF00);
+        s32 ma = fn_800AE304(1, 0xFF);
         eye = arena->cam_pos_c[b->unk416[3]];
         if (target_mask != 0) {
             fn_800ACFE0(target_mask, &center);
-            fn_800B91B4(mask_b, mask_a, &eye, &center, 0.0f);
+            fn_800B91B4(mb, ma, &eye, &center, 0.0f);
         }
         break;
+    }
     default:
         return;
     }
@@ -5151,22 +5161,30 @@ s32 fn_800B786C(s32 side, s32 mon)
 /* @fn fn_800B76F0 */
 s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    BattleMonster* am = &b->side[side].monster[mon];
-    BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
-    ArmySlotMonster* as = am->slot;
-    const MonsterDef* def = as->def;
-    MonsterStats* st = &as->stats;
+    BattleState* b;
+    BattleMonster* tm;
+    MonsterStats* ts;
+    const MonsterDef* def;
+    ArmySlotMonster* as;
+    MonsterStats* st;
+    BattleMonster* am;
     const SkillDef* sk;
     s32 chance;
     s32 sure;
     s32 i;
 
+    b = &lbl_801BF7E0;
+    am = &b->side[side].monster[mon];
+    tm = &b->side[tside].monster[tmon];
+    ts = &tm->slot->stats;
+    as = am->slot;
+    def = as->def;
+    st = &as->stats;
+
     if (tm->f29.guard) {
-        chance = ts->stats.unk3 * 0x14;
+        chance = ts->unk3 * 0x14;
     } else {
-        chance = (ts->stats.unk3 * 10) / 2;
+        chance = (ts->unk3 * 10) / 2;
     }
     sure = 0;
     if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
@@ -5507,13 +5525,13 @@ s32 fn_800B6A4C(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
     BattleMonster* tm = &lbl_801BF7E0.side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
+    MonsterStats* ts = &tm->slot->stats;
     s32 chance;
 
     if ((tm->flags29 >> 3) & 1) {
-        chance = ts->stats.unk3 * 0x14;
+        chance = ts->unk3 * 0x14;
     } else {
-        chance = (ts->stats.unk3 * 10) / 2;
+        chance = (ts->unk3 * 10) / 2;
     }
     if (am->sb.s7) {
         chance += 0x2EE;
@@ -5705,21 +5723,27 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
 /* @fn fn_800B5EF8 */
 void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    BattleSide* bs = &b->side[side];
-    BattleMonster* am = &bs->monster[mon];
-    ArmySlotMonster* as = am->slot;
-    BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
-    s32 kind;
+    BattleSide* bs;
+    BattleMonster* am;
+    ArmySlotMonster* ts;
     s32 power;
-    s32 dmg;
-    s32 helper;
-    s32 k;
-    s32 alive;
-    s32 share;
+    BattleState* b;
     u16 rating;
+    ArmySlotMonster* as;
+    s32 dmg;
+    s32 k;
+    s32 helper;
+    s32 alive;
+    BattleMonster* tm;
+    s32 share;
+    s32 kind;
 
+    b = &lbl_801BF7E0;
+    bs = &b->side[side];
+    am = &bs->monster[mon];
+    tm = &b->side[tside].monster[tmon];
+    as = am->slot;
+    ts = tm->slot;
     kind = 4;
     power = as->stats.atk + as->def->fx.eff_val;
     if (am->f29.link_a < 3) {
@@ -5749,11 +5773,10 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
     if (dmg < 0) {
         dmg = 0;
     }
-    helper = tm->f29.guard;
-    if (helper != 0) {
+    if (tm->f29.guard) {
         dmg = dmg / 2;
     }
-    if (helper != 0) {
+    if (tm->f29.guard) {
         fn_800BA474(tside, tmon, 2);
         if (dmg <= 0) {
             fn_800BA474(tside, tmon, 2);
@@ -5839,14 +5862,14 @@ s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
     const MonsterDef* def = am->slot->def;
+    MonsterStats* ts = &tm->slot->stats;
     s32 chance;
 
     if ((tm->flags29 >> 3) & 1) {
-        chance = ts->stats.unk3 * 0x14;
+        chance = ts->unk3 * 0x14;
     } else {
-        chance = (ts->stats.unk3 * 10) / 2;
+        chance = (ts->unk3 * 10) / 2;
     }
     if (side == tside) {
         return 1;
@@ -6056,17 +6079,17 @@ void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon)
 void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &lbl_801BF7E0;
-    ArmySlotMonster* ts;
     const MonsterDef* def;
+    MonsterStats* ts;
 
     def = b->side[side].monster[mon].slot->def;
-    ts = b->side[tside].monster[tmon].slot;
+    ts = &b->side[tside].monster[tmon].slot->stats;
 
     if (def->fx.eff_up != 0) {
-        ts->stats.unk4 = EFFECT_MAX(ts->stats.unk4 - def->fx.eff_val, 1);
+        ts->unk4 = EFFECT_MAX(ts->unk4 - def->fx.eff_val, 1);
         return;
     }
-    ts->stats.unk4 = EFFECT_MIN(ts->stats.unk4 + def->fx.eff_val, 0xFF);
+    ts->unk4 = EFFECT_MIN(ts->unk4 + def->fx.eff_val, 0xFF);
 }
 
 /* @fn fn_800B53D8 */
@@ -6113,19 +6136,19 @@ void fn_800B51C0(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleMonster* tm;
-    ArmySlotMonster* o;
+    MonsterStats* o;
     const SkillDef* sk;
     s32 heal;
 
     sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
     tm = &b->side[tside].monster[tmon];
-    o = tm->slot;
-    heal = (o->stats.hp_max * sk->value) / 100;
+    o = &tm->slot->stats;
+    heal = (o->hp_max * sk->value) / 100;
     if (sk->category >= 5 && sk->category <= 9) {
         heal += am->power;
     }
     fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
-    o->stats.hp = EFFECT_MIN(o->stats.hp + heal, o->stats.hp_max);
+    o->hp = EFFECT_MIN(o->hp + heal, o->hp_max);
     if (sk->sub_effect != 0) {
         fn_800B81C0(tm, 8, 0);
     }
@@ -6420,7 +6443,7 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
     case 0: {
         s32 v = sk->value2;
         s32 hi = v >> 8;
-        s32 lo = (u8) v;
+        s32 lo = v & 0xFF;
 
         s32 r = fn_800B81C0(tm, hi, lo);
 
@@ -7147,9 +7170,13 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
 /* @fn fn_800B2520 */
 void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
-    BattleMonster* m = &b->side[side].monster[mon];
-    ArmySlotMonster* slot = m->slot;
+    BattleState* b;
+    ArmySlotMonster* slot;
+    BattleMonster* m;
+
+    b = &lbl_801BF7E0;
+    m = &b->side[side].monster[mon];
+    slot = m->slot;
 
     if (slot != NULL) {
         GXColor c2;
