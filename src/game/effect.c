@@ -895,19 +895,23 @@ void fn_800C096C(s32 side)
 /* @fn fn_800C068C */
 void fn_800C068C(s32 flags, s32 side, s32 mon)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    BattleMonster* bm = &bs->monster[mon];
-    ArmySlotMonster* sl = bm->slot;
-    const MonsterDef* def;
-    MonsterStats* st;
-    s32 n1;
     s32 i;
+    s32 n1;
     ArmySlotMonster* m1;
-    s32 v;
-    u8 lo;
-    ArmySlotMonster* m2;
-    u8 hi;
     s32 n2;
+    BattleSide* bs;
+    ArmySlotMonster* m2;
+    BattleMonster* bm;
+    const MonsterDef* def;
+    ArmySlotMonster* sl;
+    MonsterStats* st;
+    u8 lo;
+    s32 v;
+    u8 hi;
+
+    bs = &lbl_801BF7E0.side[side];
+    bm = &bs->monster[mon];
+    sl = bm->slot;
 
     if (sl != NULL) {
         def = sl->def;
@@ -3136,17 +3140,22 @@ s32 fn_800BBBB4(s32 side, s32 mon)
 /* @fn fn_800BB934 */
 s32 fn_800BB934(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    MonsterStats* st = &b->side[side].monster[mon].slot->stats;
-    s32 sh = side * 8;
-    s32 sm;
+    s32 sh;
     s32 n1;
-    s32 self = (1 << mon) << sh;
-    const SkillDef* sk;
+    s32 self;
     s32 n2;
-    s32 combo;
+    const SkillDef* sk;
+    BattleState* b;
     s32 bit;
+    s32 sm;
     s32 i;
+    s32 combo;
+    MonsterStats* st;
+
+    b = &lbl_801BF7E0;
+    st = &b->side[side].monster[mon].slot->stats;
+    sh = side * 8;
+    self = (1 << mon) << sh;
 
     sm = 0xFF << sh;
     if ((self & fn_800BADC0(sm, 0, 0, 0x1E)) == 0 && (self & fn_800BADC0(sm, 5, 1, 1)) == 0) {
