@@ -53,21 +53,21 @@ static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
         prim_set_blend_mode(&q.hdr, blend);
     }
     prim_set_flag_bits(&q.hdr, 0x40000);
-    for (j = 0; j < ctl->nb; j++) {
-        for (k = 0; k < 24; k++) {
-            if (w->prog_b[j][k] > 0 && w->prog_b[j][k] < 0x4000) {
-                a = k * 0x6580 + (k % 5) * 0x6983;
+    for (i = 0; i < ctl->nb; i++) {
+        for (j = 0; j < 24; j++) {
+            if (w->prog_b[i][j] > 0 && w->prog_b[i][j] < 0x4000) {
+                a = j * 0x6580 + (j % 5) * 0x6983;
                 cr = w->col_b[0];
                 cg = w->col_b[1];
                 cb = w->col_b[2];
-                ca = sc->alpha_b[j][k];
+                ca = sc->alpha_b[i][j];
                 q.color.r = cr;
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                math_world_to_view(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
+                math_world_to_view(&sc->pos_b[i][j], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
-                sz = sc->size_b[j][k];
+                sz = sc->size_b[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
                 q.v[0].pos = vp2;
@@ -86,22 +86,22 @@ static void fx_path_draw_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
             }
         }
     }
-    for (j = 0; j < ctl->nb; j++) {
+    for (k = 0; k < ctl->nb; k++) {
         for (i = 0; i < 24; i++) {
-            a = i * 0x6580 + (i % 5) * 0x6983;
-            for (k = 0; k < 10; k++) {
-                if (w->prog_c[j][i][k] > 0 && w->prog_c[j][i][k] < 0x4000) {
+            for (j = 0; j < 10; j++) {
+                if (w->prog_c[k][i][j] > 0 && w->prog_c[k][i][j] < 0x4000) {
+                    a = i * 0x6580 + (i % 5) * 0x6983;
                     cr = w->col_c[0];
                     cg = w->col_c[1];
                     cb = w->col_c[2];
-                    ca = sc->alpha_c[j][i][k];
+                    ca = sc->alpha_c[k][i][j];
                     q.color.r = cr;
                     q.color.g = cg;
                     q.color.b = cb;
                     q.color.a = ca;
-                    math_world_to_view(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
+                    math_world_to_view(&sc->pos_c[k][i][j], ctl->view, &vpx.pos, &depth);
                     vp2 = vpx.pos;
-                    sz = sc->size_c[j][i][k];
+                    sz = sc->size_c[k][i][j];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
                     q.v[0].pos = vp2;
