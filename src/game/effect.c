@@ -4911,16 +4911,22 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
         case 9:
         case 10:
         case 11:
-        case 12:
+        case 12: {
+            s32 filt;
+
             filt = 1;
             if (kind == 4) {
                 filt = 2;
             }
             all = fn_800AE304(filt, 0xFFFF);
-            result = fn_800AE304(filt | (1 << (mode - 3)), 0xFFFF);
+            filt |= 1 << (mode - 3);
+            result = fn_800AE304(filt, 0xFFFF);
             other = all & ~result;
             break;
-        case 13:
+        }
+        case 13: {
+            s32 filt;
+
             filt = 1;
             if (kind == 4) {
                 filt = 2;
@@ -4929,6 +4935,7 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
             result = fn_800AE304(filt | 0x400, 0xFFFF);
             other = all & ~result;
             break;
+        }
         }
     }
     if (out != NULL) {
