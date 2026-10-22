@@ -3650,13 +3650,14 @@ void fn_800BA728(s32 side, s32 mon, s32 marshal_step, s32 monster_step)
 {
     BattleSide* bs = &lbl_801BF7E0.side[side];
     ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    BattleMonster* bm = &bs->monster[mon];
     ArmySlotMonster* sl;
     MonsterRoster* ro;
 
     if (side != 0 || as == NULL || as->marshal_rec == NULL) {
         return;
     }
-    sl = bs->monster[mon].slot;
+    sl = bm->slot;
     if (sl == NULL) {
         return;
     }
