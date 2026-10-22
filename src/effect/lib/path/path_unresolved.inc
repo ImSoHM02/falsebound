@@ -13,6 +13,11 @@
  */
 s32 _unresolved(void* arg, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool (docs/effect-lib.md,
+     * "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxPathWork* w = (FxPathWork*)(ctl + 1);
     FxOrbSet* o = (FxOrbSet*)(w + 1);

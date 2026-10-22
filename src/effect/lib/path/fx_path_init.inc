@@ -8,8 +8,9 @@ static s32 fx_path_init(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
 {
     s32 ret;
     u32 i;
-    u32 j;
     u32 k;
+    s32 n;
+    s32 j;
 
     w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 1);
     w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 1);
@@ -62,11 +63,11 @@ static s32 fx_path_init(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
     w->col_a[2] = 0x10;
     w->col_a[3] = 0x20;
     for (j = 0; j < 3; j++) {
-        for (i = 0; i < 24; i++) {
-            w->prog_b[j][i] = ((s32)(i * -16384)) / 24;
+        for (n = 0; n < 24; n++) {
+            w->prog_b[j][n] = ((s32)(n * -16384)) / 24;
             for (k = 0; k < 10; k++) {
-                w->live_c[j][i][k] = 0;
-                w->prog_c[j][i][k] = ((s32)(k * -16384)) / 10;
+                w->live_c[j][n][k] = 0;
+                w->prog_c[j][n][k] = ((s32)(k * -16384)) / 10;
             }
         }
     }
