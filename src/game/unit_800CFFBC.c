@@ -646,6 +646,9 @@ u8* fn_800D2960(u8* pc, int* wait)
 
 u8* fn_800D286C(u8* pc, int* wait)
 {
+    int idx;
+    int sh;
+    u8* next = pc + 3;
     u8 mask[0x20];
     u8 slot = EVT_U8(pc, 0);
     u8 bit = EVT_U8(pc, 1);
@@ -660,9 +663,8 @@ u8* fn_800D286C(u8* pc, int* wait)
             model_set_pobj_mask(slot, NULL);
         }
     } else {
-        int idx = bit / 8;
-        int sh = bit % 8;
-
+        idx = bit / 8;
+        sh = bit % 8;
         model_get_pobj_mask(slot, mask);
         if (on != 0) {
             mask[idx] |= 1 << sh;
@@ -671,7 +673,7 @@ u8* fn_800D286C(u8* pc, int* wait)
         }
         model_set_pobj_mask(slot, mask);
     }
-    return pc + 3;
+    return next;
 }
 
 u8* fn_800D2814(u8* pc, int* wait)
