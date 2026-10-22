@@ -75,8 +75,8 @@ static s32 fx_dual128_init_p12(FxWaveCtl* ctl, s32 unused, FxDual128Work* w)
     w->a32c = 0x152;
     w->a330 = 0x200;
     w->f334 = 24.0f;
-    w->f33c = 0.5f;
     w->f338 = 0.400000006f;
+    w->f33c = 0.5f;
     w->f344 = 128.0f;
     w->f348 = 64.0f;
     w->h34c = 0x20;
