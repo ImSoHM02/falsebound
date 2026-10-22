@@ -897,13 +897,18 @@ u8* fn_800D21D0(u8* pc, int* wait)
 
 u8* fn_800D215C(u8* pc, int* wait)
 {
-    int flags = 0x8000;
-    u8 vol = pc[0];
-    u16 id = EVT_U16(pc, 2);
-    u16 t = EVT_U16(pc, 4);
-    u8 mode = pc[1];
+    int flags;
+    u8 vol;
+    u16 id;
+    u16 t;
+    u8 mode;
 
+    flags = 0x8000;
+    vol = pc[0];
+    mode = pc[1];
     *wait = 0;
+    id = EVT_U16(pc, 2);
+    t = EVT_U16(pc, 4);
     if (mode != 0) {
         flags = 0x1000;
     }
