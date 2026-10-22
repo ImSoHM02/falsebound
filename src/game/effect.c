@@ -7,6 +7,8 @@
  */
 #ifndef TARGET_PC
 #define UNIT_800A9AB8_TEXT_FLOAT_FIRST
+/* fn_800B9698 passes its frame count to cam_fx_start as a full int (camera.h says u16): the console build sees an s32 view, see below. */
+#define cam_fx_start cam_fx_start_hdr
 #endif
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
@@ -43,6 +45,11 @@ int fn_800AC2F0(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, GXColor* col
 int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 alpha, const char* fmt, ...);
 #define BATTLE_NUM_C fn_800AC2F0
 #define BATTLE_NUM_A fn_800AC410
+/* Console view of cam_fx_start with the frame count as s32: the original passes fn_800B9698's count without the u16 truncation the
+   camera.h prototype would add (no clrlwi before the call); camera.c truncates it itself (clrlwi where it stores it), so both views
+   behave the same. */
+#undef cam_fx_start
+int cam_fx_start(s32 slot, s8 tag, s32 mode, s32 frames, Vec* target);
 #endif
 
 /* Pad queries (defined in pad.c, see game/pad.h). The battle code reads the stick as a plain int and sign-extends at the use, so a pad.h s8 prototype
@@ -4108,9 +4115,9 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
     Vec dir;
     Vec fwd;
     Vec dirn;
-    s32 mask_b;
     s32 mask_a;
-    u16 frames;
+    s32 mask_b;
+    s32 frames;
     f32 d;
 
     switch (mode) {
@@ -4131,15 +4138,16 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
             fn_800B91B4(mask_a, mask_b, &eye, &center, 0.0f);
         }
         break;
-    case 2:
-        mask_b = fn_800AE304(1, 0xFF00);
-        mask_a = fn_800AE304(1, 0xFF);
+    case 2: {
+        s32 mb = fn_800AE304(1, 0xFF00);
+        s32 ma = fn_800AE304(1, 0xFF);
         eye = arena->cam_pos_c[b->unk416[3]];
         if (target_mask != 0) {
             fn_800ACFE0(target_mask, &center);
-            fn_800B91B4(mask_b, mask_a, &eye, &center, 0.0f);
+            fn_800B91B4(mb, ma, &eye, &center, 0.0f);
         }
         break;
+    }
     default:
         return;
     }
