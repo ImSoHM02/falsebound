@@ -1,0 +1,4963 @@
+# Labels for ids of Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4): sound ids, streams, sound banks, archive records and
+# kind codes. Short labels only (names), never game dialogue. Read by tools; regenerate rather than hand-edit large parts.
+#
+# Schema (version 1). The file is a set of arrays of tables, one array per section, every entry with the same keys:
+#   id      integer, the id in the section's own key space (see each section's comment; hex where the game uses hex)
+#   label   string, a short name
+#   source  "code"       the meaning follows from the decompiled code or the game's data tables (and the file says how)
+#           "game-text"  the label is a name the game itself shows (its message bank), for what the id indexes
+#           "research"   a third-party label that the code does not contradict but cannot prove
+#   note    string, optional: evidence, users, caveats
+# Section-specific optional keys: sound_event.streams (str.pac entries the id starts), sound_event.unused / stream.unused /
+# grp_sound.unused (true when nothing in the game reaches it, docs/game-engine.md 6.6), file (archive name).
+# Sections: sound_event, music_layer, common_sound, stream, sound_bank, grp_sound, battle_archive, local_archive, system_mrg,
+# event_mrg, general_mrg, picture_mrg, minimap_mrg, base_mrg, facility_kind, base_attitude, monster_class, move_kind,
+# trait_kind, terrain, marshal_ability, passive_kind, special_effect_kind, skill_effect, status.
+schema = 1
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Sound event ids 0x1000-0x1044 (snd_play: run sound event script id & 0xFFF, lbl_8018E118, docs/game-engine.md 6.3).
+# Streams are str.pac header entries (pairs 2n, 2n + 1 = left, right). Map themes start four voices (a day pair 0-1 and a night
+# pair 2-3); the day and night ids differ only in which pair is audible. "users" in the notes: mission scripts (opcode 64),
+# cut-scenes (event scripts, by script number) and code.
+[[sound_event]]
+id = 0x1000
+label = "Stop all music (fade 0.5 s)"
+source = "code"
+note = "fades stream voices 0-5 out over 500 ms and stops them; scene switch to -1/-2; code unit_8009C110.c"
+
+[[sound_event]]
+id = 0x1001
+label = "Title theme"
+source = "code"
+streams = [2, 3]
+note = "the title scene plays it; research title \"Title Screen\"; code unit_800CCF1C.c"
+
+[[sound_event]]
+id = 0x1002
+label = "S.I.C Domino Labs"
+source = "research"
+streams = [4, 5]
+note = "cut-scenes 2,16"
+
+[[sound_event]]
+id = 0x1003
+label = "Hub and Team Make Up theme"
+source = "code"
+streams = [6, 7]
+note = "hub_enter and the switch to scene 2; research title \"World Map Menu\"; missions 53 scripts; code unit_8002D674.c,unit_8009C110.c"
+
+[[sound_event]]
+id = 0x1004
+label = "New Arrival"
+source = "research"
+streams = [8, 9]
+note = "missions 16 scripts"
+
+[[sound_event]]
+id = 0x1005
+label = "Scott Irvine's Theme"
+source = "research"
+streams = [10, 11]
+note = "missions S04,S11,S17,Y10,Y14,Y15; cut-scenes 3,4,9,17,18,19,20,21,22,23,25"
+
+[[sound_event]]
+id = 0x1006
+label = "Tension"
+source = "research"
+streams = [12, 13]
+note = "missions Y12; cut-scenes 7,33,34,40"
+
+[[sound_event]]
+id = 0x1007
+label = "Yugi's Battle Theme"
+source = "research"
+streams = [14, 15]
+note = "its streams 14/15 are byte-identical to 44/45 (0x1016); missions J03,J05,S04,S10,S18; cut-scenes 38,39"
+
+[[sound_event]]
+id = 0x1008
+label = "Epilogue"
+source = "research"
+streams = [16, 17]
+note = "missions J11,S22,Y23; cut-scenes 15,31"
+
+[[sound_event]]
+id = 0x1009
+label = "Map music down (1 s)"
+source = "code"
+note = "ramps the map voices 0-3 to 0 over 1 s; the battle music start plays it first; missions 34 scripts; code effect.c"
+
+[[sound_event]]
+id = 0x100A
+label = "Map music back up (2 s)"
+source = "code"
+note = "ramps the map voices 0-3 back to 127 over 2 s; missions 20 scripts"
+
+[[sound_event]]
+id = 0x100B
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x100C
+label = "Dawn crossfade (day pair up)"
+source = "code"
+note = "map clock 06:15 when the script header asks for it: voices 0-1 to 127 over 7 s, 2-3 to 0 over 16 s; code unit_800060C8.c"
+
+[[sound_event]]
+id = 0x100D
+label = "Dusk crossfade (night pair up)"
+source = "code"
+note = "map clock 18:45: voices 0-1 to 0 over 16 s, 2-3 to 127 over 7 s; code unit_800060C8.c"
+
+[[sound_event]]
+id = 0x100E
+label = "Makhad (map theme, day)"
+source = "research"
+streams = [28, 29, 30, 31]
+note = "missions 9 scripts"
+
+[[sound_event]]
+id = 0x100F
+label = "Makhad (map theme, night)"
+source = "research"
+streams = [28, 29, 30, 31]
+note = "missions Y02,Y03,Y06"
+
+[[sound_event]]
+id = 0x1010
+label = "Tsughut (map theme, day)"
+source = "research"
+streams = [32, 33, 34, 35]
+note = "missions J06,S08,S11,Y05"
+
+[[sound_event]]
+id = 0x1011
+label = "Tsughut (map theme, night)"
+source = "research"
+streams = [32, 33, 34, 35]
+unused = true
+note = "played by nothing"
+
+[[sound_event]]
+id = 0x1012
+label = "Crucial Battle"
+source = "research"
+streams = [36, 37, 0, 1]
+note = "adds the 0.9 s layer entries 0-1 on voices 0-1; missions 11 scripts"
+
+[[sound_event]]
+id = 0x1013
+label = "For That Someone Special"
+source = "research"
+streams = [38, 39, 0, 1]
+note = "adds the layer entries 0-1; missions J04,J05,S04,S10,Y11,Y13"
+
+[[sound_event]]
+id = 0x1014
+label = "Dreamworld"
+source = "research"
+streams = [40, 41, 0, 1]
+note = "adds the layer entries 0-1; missions S20,S21,Y21,Y22"
+
+[[sound_event]]
+id = 0x1015
+label = "Time's Almost Up!"
+source = "research"
+streams = [42, 43, 0, 1]
+note = "adds the layer entries 0-1; missions J03,J07,S04,S12,Y08,Y09,Y15"
+
+[[sound_event]]
+id = 0x1016
+label = "Battle theme, Yugi's story"
+source = "code"
+streams = [44, 45]
+note = "battle_bgm[0][0] (fn_800C0F4C) when the enemy unit is not the enemy's army slot 0; research title \"Yugi's Battle Theme\"; code effect.c"
+
+[[sound_event]]
+id = 0x1017
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x1018
+label = "Battle theme against units without a marshal"
+source = "code"
+streams = [46, 47]
+note = "fn_800C0F4C when the enemy formation's marshal is >= 0x38 (none: roaming monsters); also played by mission scripts; missions 18 scripts; code effect.c"
+
+[[sound_event]]
+id = 0x1019
+label = "Boss battle theme, Yugi's story"
+source = "code"
+streams = [48, 49]
+note = "battle_bgm[0][1]: the enemy unit is the enemy's army slot 0; research title \"Yugi's Boss Theme\"; code effect.c"
+
+[[sound_event]]
+id = 0x101A
+label = "Maryah Denn (map theme, day)"
+source = "research"
+streams = [50, 51, 52, 53]
+note = "missions 10 scripts"
+
+[[sound_event]]
+id = 0x101B
+label = "Maryah Denn (map theme, night)"
+source = "research"
+streams = [50, 51, 52, 53]
+unused = true
+note = "played by nothing"
+
+[[sound_event]]
+id = 0x101C
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x101D
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x101E
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x101F
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x1020
+label = "Battle theme, Seto's story"
+source = "code"
+streams = [54, 55]
+note = "battle_bgm[1][0]; research title \"Kaiba's Battle Theme\"; code effect.c"
+
+[[sound_event]]
+id = 0x1021
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x1022
+label = "Boss battle theme, Seto's story"
+source = "code"
+streams = [56, 57]
+note = "battle_bgm[1][1]; research title \"Kaiba's Boss Theme\"; code effect.c"
+
+[[sound_event]]
+id = 0x1023
+label = "Twin Rivers (map theme, day)"
+source = "research"
+streams = [58, 59, 60, 61]
+note = "missions J01,J02,J08"
+
+[[sound_event]]
+id = 0x1024
+label = "Twin Rivers (map theme, night)"
+source = "research"
+streams = [58, 59, 60, 61]
+unused = true
+note = "played by nothing"
+
+[[sound_event]]
+id = 0x1025
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x1026
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x1027
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x1028
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x1029
+label = "Battle theme, Joey's story"
+source = "code"
+streams = [62, 63]
+note = "battle_bgm[2][0]; research title \"Joey's Battle Theme\"; code effect.c"
+
+[[sound_event]]
+id = 0x102A
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x102B
+label = "Boss battle theme, Joey's story"
+source = "code"
+streams = [64, 65]
+note = "battle_bgm[2][1]; research title \"Joey's Boss Theme\"; code effect.c"
+
+[[sound_event]]
+id = 0x102C
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x102D
+label = "Empty script"
+source = "code"
+note = "the event list is empty (-1 at once); played by nothing"
+
+[[sound_event]]
+id = 0x102E
+label = "Mission Victory Theme"
+source = "research"
+streams = [70, 71]
+unused = true
+note = "its streams 70/71 are byte-identical to the group-7 layers 0x8704/0x8705, which the game plays instead; played by nothing"
+
+[[sound_event]]
+id = 0x102F
+label = "Grand Victory"
+source = "research"
+streams = [72, 73]
+unused = true
+note = "a 13.6 s jingle (streams 72/73) found nowhere else; played by nothing"
+
+[[sound_event]]
+id = 0x1030
+label = "Game Over"
+source = "research"
+streams = [74, 75]
+note = "every mission script plays it on its losing path; missions 52 scripts; cut-scenes 41,44"
+
+[[sound_event]]
+id = 0x1031
+label = "Boss battle theme: Haysheen, Scott, Kaiba, Marik"
+source = "code"
+streams = [76, 77]
+note = "fn_800C0F4C for enemy marshals 0x11, 0x14, 0x1B, 0x2F; research title \"Scott Irvine Battle Theme\"; missions S21,Y22; cut-scenes 10,26; code effect.c"
+
+[[sound_event]]
+id = 0x1032
+label = "DarkNite battle theme"
+source = "code"
+streams = [78, 79]
+note = "fn_800C0F4C for marshal 0x1C (and 0x30 in challenge mode); research title \"Darknite Theme\"; cut-scenes 11,27; code effect.c"
+
+[[sound_event]]
+id = 0x1033
+label = "Nitemare battle theme"
+source = "code"
+streams = [80, 81]
+note = "fn_800C0F4C for marshals 0x1D and 0x30 (0x1D only in challenge mode); research title \"Nitemare Theme\"; missions J09,S21,Y22; cut-scenes 12,28; code effect.c"
+
+[[sound_event]]
+id = 0x1034
+label = "Head of the Imperial Guard"
+source = "research"
+streams = [18, 19]
+note = "cut-scenes 16"
+
+[[sound_event]]
+id = 0x1035
+label = "Leader of the Resistance"
+source = "research"
+streams = [20, 21]
+note = "cut-scenes 2,32"
+
+[[sound_event]]
+id = 0x1036
+label = "Fade out music (2 s)"
+source = "code"
+note = "voices 4-5 to 0 over 2 s, then stop; missions 26 scripts; cut-scenes 2,4,7,8,9,15,16,17,20,22,23,24,25,31,32,34,35,36,37,38,39,40,41,43,44; code unit_8002D674.c,unit_8009C110.c,unit_800CCF1C.c"
+
+[[sound_event]]
+id = 0x1037
+label = "Fade out map music (2 s)"
+source = "code"
+note = "voices 0-3 to 0 over 2 s, then stop; opcode 39 on a won mission; missions 53 scripts; code unit_800060C8.c"
+
+[[sound_event]]
+id = 0x1038
+label = "Fade out music (1 s)"
+source = "code"
+unused = true
+note = "voices 4-5; played by nothing"
+
+[[sound_event]]
+id = 0x1039
+label = "Fade out music (4 s)"
+source = "code"
+note = "voices 4-5; end of a battle; code effect.c"
+
+[[sound_event]]
+id = 0x103A
+label = "Map music back up (10 s)"
+source = "code"
+note = "voices 0-3 to 127 over 10 s; battle results; code effect.c"
+
+[[sound_event]]
+id = 0x103B
+label = "Fade out music (6 s)"
+source = "code"
+unused = true
+note = "voices 4-5; played by nothing"
+
+[[sound_event]]
+id = 0x103C
+label = "Fade out music (6 s)"
+source = "code"
+unused = true
+note = "voices 4-5; same script as 0x103B; played by nothing"
+
+[[sound_event]]
+id = 0x103D
+label = "Title theme again"
+source = "code"
+streams = [2, 3]
+note = "restarts streams 2/3 through command 6 (title); code unit_800CCF1C.c"
+
+[[sound_event]]
+id = 0x103E
+label = "Fade out music (2 s)"
+source = "code"
+note = "voices 4-5 (title); code unit_800CCF1C.c"
+
+[[sound_event]]
+id = 0x103F
+label = "Challenge mode battle theme"
+source = "code"
+streams = [82, 83]
+note = "fn_800C0F4C in scene 2 while debug variable 2 is below 5; research title \"Challenge Mode\"; code effect.c"
+
+[[sound_event]]
+id = 0x1040
+label = "Credits"
+source = "research"
+streams = [22, 23]
+note = "cut-scenes 35,36,37"
+
+[[sound_event]]
+id = 0x1041
+label = "Map music back up (14 s)"
+source = "code"
+note = "voices 0-3; battle results when the battle's unk415 is 0; code effect.c"
+
+[[sound_event]]
+id = 0x1042
+label = "Mokuba Rescued"
+source = "research"
+streams = [24, 25]
+note = "cut-scenes 8,24"
+
+[[sound_event]]
+id = 0x1043
+label = "Help Arrives!"
+source = "research"
+streams = [26, 27]
+note = "cut-scenes 6,43"
+
+[[sound_event]]
+id = 0x1044
+label = "Map music up, then stop"
+source = "code"
+unused = true
+note = "voices 0-3 to 127 over 14 s, then fade 0-3 out over 50 ms; nothing plays it (the hub's mode 6 plays id 0x44, which has kind 0 and plays nothing: probably meant 0x1044); played by nothing"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Group 7 sounds 0x8700-0x8705: grp.pac bank 0, played as one-shots (0x87nn = sound nn of group 7, volume B).
+[[music_layer]]
+id = 0x8700
+label = "Battle won jingle (left)"
+source = "research"
+note = "played in the battle results when the battle state's unk3F4 is set, and by mission scripts; missions 32 scripts; code effect.c"
+
+[[music_layer]]
+id = 0x8701
+label = "Battle won jingle (right)"
+source = "research"
+note = "missions 32 scripts; code effect.c"
+
+[[music_layer]]
+id = 0x8702
+label = "Battle lost jingle (left)"
+source = "research"
+note = "battle results, the remaining case; code effect.c"
+
+[[music_layer]]
+id = 0x8703
+label = "Battle lost jingle (right)"
+source = "research"
+note = "code effect.c"
+
+[[music_layer]]
+id = 0x8704
+label = "Mission won jingle (left)"
+source = "code"
+note = "played with 0x1037 when a mission is won (unit_800060C8.c), also in the battle results when unk415 is 0; code effect.c,unit_800060C8.c,unit_800C204C.c"
+
+[[music_layer]]
+id = 0x8705
+label = "Mission won jingle (right)"
+source = "code"
+note = "code effect.c,unit_800060C8.c,unit_800C204C.c"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Group 0 ids 0x90nn: sound nn of the common bank 0xBC. Only ids whose purpose the code shows are listed; the others the game
+# plays are in docs/game-engine.md 6.6 with their users.
+[[common_sound]]
+id = 0x9001
+label = "Cancel"
+source = "code"
+note = "save.c SE_CANCEL"
+
+[[common_sound]]
+id = 0x9002
+label = "Decide"
+source = "code"
+note = "save.c SE_DECIDE"
+
+[[common_sound]]
+id = 0x9005
+label = "Done"
+source = "code"
+note = "save.c SE_DONE"
+
+[[common_sound]]
+id = 0x9006
+label = "Cursor move"
+source = "code"
+note = "save.c SE_CURSOR"
+
+[[common_sound]]
+id = 0x900A
+label = "Error"
+source = "code"
+note = "save.c SE_ERROR"
+
+[[common_sound]]
+id = 0x9021
+label = "Hero voice at the map start, Yugi's story"
+source = "code"
+note = "unit_800060C8.c: story 0; a 22 kHz voice clip"
+
+[[common_sound]]
+id = 0x902B
+label = "Hero voice at the map start, Seto's story"
+source = "code"
+note = "unit_800060C8.c: story 1; a 22 kHz voice clip"
+
+[[common_sound]]
+id = 0x903A
+label = "Hero voice at the map start, Joey's story"
+source = "code"
+note = "unit_800060C8.c: story 2; a 22 kHz voice clip"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# str.pac header entries 0-83 (84-87 are empty). Label = the sound event that starts the entry.
+[[stream]]
+id = 0
+label = "Layer added by 0x1012-0x1015 (left)"
+source = "research"
+note = "0.94 s, entries 0 and 1 hold the same data"
+
+[[stream]]
+id = 1
+label = "Layer added by 0x1012-0x1015 (right)"
+source = "research"
+note = "0.94 s, entries 0 and 1 hold the same data"
+
+[[stream]]
+id = 2
+label = "Title theme (left)"
+source = "code"
+note = "started by 0x1001, 0x103D"
+
+[[stream]]
+id = 3
+label = "Title theme (right)"
+source = "code"
+note = "started by 0x1001, 0x103D"
+
+[[stream]]
+id = 4
+label = "S.I.C Domino Labs (left)"
+source = "research"
+note = "started by 0x1002"
+
+[[stream]]
+id = 5
+label = "S.I.C Domino Labs (right)"
+source = "research"
+note = "started by 0x1002"
+
+[[stream]]
+id = 6
+label = "Hub and Team Make Up theme (left)"
+source = "code"
+note = "started by 0x1003"
+
+[[stream]]
+id = 7
+label = "Hub and Team Make Up theme (right)"
+source = "code"
+note = "started by 0x1003"
+
+[[stream]]
+id = 8
+label = "New Arrival (left)"
+source = "research"
+note = "started by 0x1004"
+
+[[stream]]
+id = 9
+label = "New Arrival (right)"
+source = "research"
+note = "started by 0x1004"
+
+[[stream]]
+id = 10
+label = "Scott Irvine's Theme (left)"
+source = "research"
+note = "started by 0x1005"
+
+[[stream]]
+id = 11
+label = "Scott Irvine's Theme (right)"
+source = "research"
+note = "started by 0x1005"
+
+[[stream]]
+id = 12
+label = "Tension (left)"
+source = "research"
+note = "started by 0x1006"
+
+[[stream]]
+id = 13
+label = "Tension (right)"
+source = "research"
+note = "started by 0x1006"
+
+[[stream]]
+id = 14
+label = "Yugi's Battle Theme (left)"
+source = "research"
+note = "started by 0x1007"
+
+[[stream]]
+id = 15
+label = "Yugi's Battle Theme (right)"
+source = "research"
+note = "started by 0x1007"
+
+[[stream]]
+id = 16
+label = "Epilogue (left)"
+source = "research"
+note = "started by 0x1008"
+
+[[stream]]
+id = 17
+label = "Epilogue (right)"
+source = "research"
+note = "started by 0x1008"
+
+[[stream]]
+id = 18
+label = "Head of the Imperial Guard (left)"
+source = "research"
+note = "started by 0x1034"
+
+[[stream]]
+id = 19
+label = "Head of the Imperial Guard (right)"
+source = "research"
+note = "started by 0x1034"
+
+[[stream]]
+id = 20
+label = "Leader of the Resistance (left)"
+source = "research"
+note = "started by 0x1035"
+
+[[stream]]
+id = 21
+label = "Leader of the Resistance (right)"
+source = "research"
+note = "started by 0x1035"
+
+[[stream]]
+id = 22
+label = "Credits (left)"
+source = "research"
+note = "started by 0x1040"
+
+[[stream]]
+id = 23
+label = "Credits (right)"
+source = "research"
+note = "started by 0x1040"
+
+[[stream]]
+id = 24
+label = "Mokuba Rescued (left)"
+source = "research"
+note = "started by 0x1042"
+
+[[stream]]
+id = 25
+label = "Mokuba Rescued (right)"
+source = "research"
+note = "started by 0x1042"
+
+[[stream]]
+id = 26
+label = "Help Arrives! (left)"
+source = "research"
+note = "started by 0x1043"
+
+[[stream]]
+id = 27
+label = "Help Arrives! (right)"
+source = "research"
+note = "started by 0x1043"
+
+[[stream]]
+id = 28
+label = "Makhad map theme (day pair, left)"
+source = "research"
+note = "started by 0x100E, 0x100F"
+
+[[stream]]
+id = 29
+label = "Makhad map theme (day pair, right)"
+source = "research"
+note = "started by 0x100E, 0x100F"
+
+[[stream]]
+id = 30
+label = "Makhad map theme (night pair, left)"
+source = "research"
+note = "started by 0x100E, 0x100F"
+
+[[stream]]
+id = 31
+label = "Makhad map theme (night pair, right)"
+source = "research"
+note = "started by 0x100E, 0x100F"
+
+[[stream]]
+id = 32
+label = "Tsughut map theme (day pair, left)"
+source = "research"
+note = "started by 0x1010, 0x1011"
+
+[[stream]]
+id = 33
+label = "Tsughut map theme (day pair, right)"
+source = "research"
+note = "started by 0x1010, 0x1011"
+
+[[stream]]
+id = 34
+label = "Tsughut map theme (night pair, left)"
+source = "research"
+note = "started by 0x1010, 0x1011"
+
+[[stream]]
+id = 35
+label = "Tsughut map theme (night pair, right)"
+source = "research"
+note = "started by 0x1010, 0x1011"
+
+[[stream]]
+id = 36
+label = "Crucial Battle (left)"
+source = "research"
+note = "started by 0x1012"
+
+[[stream]]
+id = 37
+label = "Crucial Battle (right)"
+source = "research"
+note = "started by 0x1012"
+
+[[stream]]
+id = 38
+label = "For That Someone Special (left)"
+source = "research"
+note = "started by 0x1013"
+
+[[stream]]
+id = 39
+label = "For That Someone Special (right)"
+source = "research"
+note = "started by 0x1013"
+
+[[stream]]
+id = 40
+label = "Dreamworld (left)"
+source = "research"
+note = "started by 0x1014"
+
+[[stream]]
+id = 41
+label = "Dreamworld (right)"
+source = "research"
+note = "started by 0x1014"
+
+[[stream]]
+id = 42
+label = "Time's Almost Up! (left)"
+source = "research"
+note = "started by 0x1015"
+
+[[stream]]
+id = 43
+label = "Time's Almost Up! (right)"
+source = "research"
+note = "started by 0x1015"
+
+[[stream]]
+id = 44
+label = "Battle theme, Yugi's story (left)"
+source = "code"
+note = "started by 0x1016"
+
+[[stream]]
+id = 45
+label = "Battle theme, Yugi's story (right)"
+source = "code"
+note = "started by 0x1016"
+
+[[stream]]
+id = 46
+label = "Battle theme against units without a marshal (left)"
+source = "code"
+note = "started by 0x1018"
+
+[[stream]]
+id = 47
+label = "Battle theme against units without a marshal (right)"
+source = "code"
+note = "started by 0x1018"
+
+[[stream]]
+id = 48
+label = "Boss battle theme, Yugi's story (left)"
+source = "code"
+note = "started by 0x1019"
+
+[[stream]]
+id = 49
+label = "Boss battle theme, Yugi's story (right)"
+source = "code"
+note = "started by 0x1019"
+
+[[stream]]
+id = 50
+label = "Maryah Denn map theme (day pair, left)"
+source = "research"
+note = "started by 0x101A, 0x101B"
+
+[[stream]]
+id = 51
+label = "Maryah Denn map theme (day pair, right)"
+source = "research"
+note = "started by 0x101A, 0x101B"
+
+[[stream]]
+id = 52
+label = "Maryah Denn map theme (night pair, left)"
+source = "research"
+note = "started by 0x101A, 0x101B"
+
+[[stream]]
+id = 53
+label = "Maryah Denn map theme (night pair, right)"
+source = "research"
+note = "started by 0x101A, 0x101B"
+
+[[stream]]
+id = 54
+label = "Battle theme, Seto's story (left)"
+source = "code"
+note = "started by 0x1020"
+
+[[stream]]
+id = 55
+label = "Battle theme, Seto's story (right)"
+source = "code"
+note = "started by 0x1020"
+
+[[stream]]
+id = 56
+label = "Boss battle theme, Seto's story (left)"
+source = "code"
+note = "started by 0x1022"
+
+[[stream]]
+id = 57
+label = "Boss battle theme, Seto's story (right)"
+source = "code"
+note = "started by 0x1022"
+
+[[stream]]
+id = 58
+label = "Twin Rivers map theme (day pair, left)"
+source = "research"
+note = "started by 0x1023, 0x1024"
+
+[[stream]]
+id = 59
+label = "Twin Rivers map theme (day pair, right)"
+source = "research"
+note = "started by 0x1023, 0x1024"
+
+[[stream]]
+id = 60
+label = "Twin Rivers map theme (night pair, left)"
+source = "research"
+note = "started by 0x1023, 0x1024"
+
+[[stream]]
+id = 61
+label = "Twin Rivers map theme (night pair, right)"
+source = "research"
+note = "started by 0x1023, 0x1024"
+
+[[stream]]
+id = 62
+label = "Battle theme, Joey's story (left)"
+source = "code"
+note = "started by 0x1029"
+
+[[stream]]
+id = 63
+label = "Battle theme, Joey's story (right)"
+source = "code"
+note = "started by 0x1029"
+
+[[stream]]
+id = 64
+label = "Boss battle theme, Joey's story (left)"
+source = "code"
+note = "started by 0x102B"
+
+[[stream]]
+id = 65
+label = "Boss battle theme, Joey's story (right)"
+source = "code"
+note = "started by 0x102B"
+
+[[stream]]
+id = 66
+label = "Copy of the battle won jingle (left)"
+source = "code"
+unused = true
+note = "byte-identical to grp.pac bank 0 sound 0 (0x8700); no sound event starts it"
+
+[[stream]]
+id = 67
+label = "Copy of the battle won jingle (right)"
+source = "code"
+unused = true
+note = "byte-identical to grp.pac bank 0 sound 1 (0x8701); no sound event starts it"
+
+[[stream]]
+id = 68
+label = "Copy of the battle lost jingle (left)"
+source = "code"
+unused = true
+note = "byte-identical to grp.pac bank 0 sound 2 (0x8702); no sound event starts it"
+
+[[stream]]
+id = 69
+label = "Copy of the battle lost jingle (right)"
+source = "code"
+unused = true
+note = "byte-identical to grp.pac bank 0 sound 3 (0x8703); no sound event starts it"
+
+[[stream]]
+id = 70
+label = "Mission Victory Theme (left)"
+source = "research"
+unused = true
+note = "started only by 0x102E, which nothing plays; byte-identical to bank 0 sound 4 (0x8704)"
+
+[[stream]]
+id = 71
+label = "Mission Victory Theme (right)"
+source = "research"
+unused = true
+note = "started only by 0x102E, which nothing plays; byte-identical to bank 0 sound 5 (0x8705)"
+
+[[stream]]
+id = 72
+label = "Grand Victory (left)"
+source = "research"
+unused = true
+note = "started only by 0x102F, which nothing plays"
+
+[[stream]]
+id = 73
+label = "Grand Victory (right)"
+source = "research"
+unused = true
+note = "started only by 0x102F, which nothing plays"
+
+[[stream]]
+id = 74
+label = "Game Over (left)"
+source = "research"
+note = "started by 0x1030"
+
+[[stream]]
+id = 75
+label = "Game Over (right)"
+source = "research"
+note = "started by 0x1030"
+
+[[stream]]
+id = 76
+label = "Boss battle theme: Haysheen, Scott, Kaiba, Marik (left)"
+source = "code"
+note = "started by 0x1031"
+
+[[stream]]
+id = 77
+label = "Boss battle theme: Haysheen, Scott, Kaiba, Marik (right)"
+source = "code"
+note = "started by 0x1031"
+
+[[stream]]
+id = 78
+label = "DarkNite battle theme (left)"
+source = "code"
+note = "started by 0x1032"
+
+[[stream]]
+id = 79
+label = "DarkNite battle theme (right)"
+source = "code"
+note = "started by 0x1032"
+
+[[stream]]
+id = 80
+label = "Nitemare battle theme (left)"
+source = "code"
+note = "started by 0x1033"
+
+[[stream]]
+id = 81
+label = "Nitemare battle theme (right)"
+source = "code"
+note = "started by 0x1033"
+
+[[stream]]
+id = 82
+label = "Challenge mode battle theme (left)"
+source = "code"
+note = "started by 0x103F"
+
+[[stream]]
+id = 83
+label = "Challenge mode battle theme (right)"
+source = "code"
+note = "started by 0x103F"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# grp.pac banks (192 header slots). Bank 0 = group 7, banks 1..0xBB = monster id + 1 (battle groups 1-6, loaded by
+# fn_800B9BBC; the cut-scene command load kind 7 loads bank sub + 1 too), 0xBC = group 0. Monster labels are the game's monster names.
+[[sound_bank]]
+id = 0x00
+label = "Music layers (group 7)"
+source = "code"
+note = "6 sounds: 0x8700-0x8705"
+
+[[sound_bank]]
+id = 0x01
+label = "Blue-Eyes White Dragon (Azrael)"
+source = "game-text"
+note = "monster 0x00"
+
+[[sound_bank]]
+id = 0x02
+label = "Seiyaryu"
+source = "game-text"
+note = "monster 0x01"
+
+[[sound_bank]]
+id = 0x03
+label = "Blue-Eyes Ultimate Dragon"
+source = "game-text"
+note = "monster 0x02"
+
+[[sound_bank]]
+id = 0x04
+label = "Kaiser Dragon"
+source = "game-text"
+note = "monster 0x03"
+
+[[sound_bank]]
+id = 0x05
+label = "Blackland Fire Dragon"
+source = "game-text"
+note = "monster 0x04"
+
+[[sound_bank]]
+id = 0x06
+label = "Curse of Dragon"
+source = "game-text"
+note = "monster 0x05"
+
+[[sound_bank]]
+id = 0x07
+label = "Red-Eyes B. Dragon"
+source = "game-text"
+note = "monster 0x06"
+
+[[sound_bank]]
+id = 0x08
+label = "B. Skull Dragon"
+source = "game-text"
+note = "monster 0x07"
+
+[[sound_bank]]
+id = 0x09
+label = "Serpent Night Dragon"
+source = "game-text"
+note = "monster 0x08"
+
+[[sound_bank]]
+id = 0x0A
+label = "Meteor B. Dragon"
+source = "game-text"
+note = "monster 0x09"
+
+[[sound_bank]]
+id = 0x0B
+label = "Crawling Dragon"
+source = "game-text"
+note = "monster 0x0A"
+
+[[sound_bank]]
+id = 0x0C
+label = "Meteor Dragon"
+source = "game-text"
+note = "monster 0x0B"
+
+[[sound_bank]]
+id = 0x0D
+label = "Baby Dragon"
+source = "game-text"
+note = "monster 0x0C"
+
+[[sound_bank]]
+id = 0x0E
+label = "Winged Dragon, Guardian of the Fortress #1"
+source = "game-text"
+note = "monster 0x0D"
+
+[[sound_bank]]
+id = 0x0F
+label = "Gaia the Dragon Champion"
+source = "game-text"
+note = "monster 0x0E"
+
+[[sound_bank]]
+id = 0x10
+label = "Thousand Dragon"
+source = "game-text"
+note = "monster 0x0F"
+
+[[sound_bank]]
+id = 0x11
+label = "Parrot Dragon"
+source = "game-text"
+note = "monster 0x10"
+
+[[sound_bank]]
+id = 0x12
+label = "Harpie's Pet Dragon"
+source = "game-text"
+note = "monster 0x11"
+
+[[sound_bank]]
+id = 0x13
+label = "Mystical Elf"
+source = "game-text"
+note = "monster 0x12"
+
+[[sound_bank]]
+id = 0x14
+label = "Time Wizard"
+source = "game-text"
+note = "monster 0x13"
+
+[[sound_bank]]
+id = 0x15
+label = "Rogue Doll"
+source = "game-text"
+note = "monster 0x14"
+
+[[sound_bank]]
+id = 0x16
+label = "Fairy's Gift"
+source = "game-text"
+note = "monster 0x15"
+
+[[sound_bank]]
+id = 0x17
+label = "Magician of Faith"
+source = "game-text"
+note = "monster 0x16"
+
+[[sound_bank]]
+id = 0x18
+label = "Saggi the Dark Clown"
+source = "game-text"
+note = "monster 0x17"
+
+[[sound_bank]]
+id = 0x19
+label = "Dark Magician"
+source = "game-text"
+note = "monster 0x18"
+
+[[sound_bank]]
+id = 0x1A
+label = "Illusionist Faceless Mage"
+source = "game-text"
+note = "monster 0x19"
+
+[[sound_bank]]
+id = 0x1B
+label = "Phantom Dewan"
+source = "game-text"
+note = "monster 0x1A"
+
+[[sound_bank]]
+id = 0x1C
+label = "Skull Knight"
+source = "game-text"
+note = "monster 0x1B"
+
+[[sound_bank]]
+id = 0x1D
+label = "Cosmo Queen"
+source = "game-text"
+note = "monster 0x1C"
+
+[[sound_bank]]
+id = 0x1E
+label = "Magician of Black Chaos"
+source = "game-text"
+note = "monster 0x1D"
+
+[[sound_bank]]
+id = 0x1F
+label = "Dark Elf"
+source = "game-text"
+note = "monster 0x1E"
+
+[[sound_bank]]
+id = 0x20
+label = "Lord of D."
+source = "game-text"
+note = "monster 0x1F"
+
+[[sound_bank]]
+id = 0x21
+label = "Invitation to a Dark Sleep"
+source = "game-text"
+note = "monster 0x20"
+
+[[sound_bank]]
+id = 0x22
+label = "The Illusory Gentleman"
+source = "game-text"
+note = "monster 0x21"
+
+[[sound_bank]]
+id = 0x23
+label = "Dark Magician Girl"
+source = "game-text"
+note = "monster 0x22"
+
+[[sound_bank]]
+id = 0x24
+label = "Tao the Chanter"
+source = "game-text"
+note = "monster 0x23"
+
+[[sound_bank]]
+id = 0x25
+label = "Kazejin"
+source = "game-text"
+note = "monster 0x24"
+
+[[sound_bank]]
+id = 0x26
+label = "Aqua Madoor"
+source = "game-text"
+note = "monster 0x25"
+
+[[sound_bank]]
+id = 0x27
+label = "Shadow Specter"
+source = "game-text"
+note = "monster 0x26"
+
+[[sound_bank]]
+id = 0x28
+label = "Zombie Warrior"
+source = "game-text"
+note = "monster 0x27"
+
+[[sound_bank]]
+id = 0x29
+label = "The Snake Hair"
+source = "game-text"
+note = "monster 0x28"
+
+[[sound_bank]]
+id = 0x2A
+label = "Armored Zombie"
+source = "game-text"
+note = "monster 0x29"
+
+[[sound_bank]]
+id = 0x2B
+label = "Dragon Zombie"
+source = "game-text"
+note = "monster 0x2A"
+
+[[sound_bank]]
+id = 0x2C
+label = "Pumpking the King of Ghosts"
+source = "game-text"
+note = "monster 0x2B"
+
+[[sound_bank]]
+id = 0x2D
+label = "Shadow Ghoul"
+source = "game-text"
+note = "monster 0x2C"
+
+[[sound_bank]]
+id = 0x2E
+label = "Ghoul with an Appetite"
+source = "game-text"
+note = "monster 0x2D"
+
+[[sound_bank]]
+id = 0x2F
+label = "Giltia the D. Knight"
+source = "game-text"
+note = "monster 0x2E"
+
+[[sound_bank]]
+id = 0x30
+label = "Black Luster Soldier"
+source = "game-text"
+note = "monster 0x2F"
+
+[[sound_bank]]
+id = 0x31
+label = "Gate Guardian"
+source = "game-text"
+note = "monster 0x30"
+
+[[sound_bank]]
+id = 0x32
+label = "Swordstalker"
+source = "game-text"
+note = "monster 0x31"
+
+[[sound_bank]]
+id = 0x33
+label = "Flame Swordsman"
+source = "game-text"
+note = "monster 0x32"
+
+[[sound_bank]]
+id = 0x34
+label = "Swamp Battleguard"
+source = "game-text"
+note = "monster 0x33"
+
+[[sound_bank]]
+id = 0x35
+label = "Judge Man"
+source = "game-text"
+note = "monster 0x34"
+
+[[sound_bank]]
+id = 0x36
+label = "Gaia The Fierce Knight"
+source = "game-text"
+note = "monster 0x35"
+
+[[sound_bank]]
+id = 0x37
+label = "Celtic Guardian"
+source = "game-text"
+note = "monster 0x36"
+
+[[sound_bank]]
+id = 0x38
+label = "Axe Raider"
+source = "game-text"
+note = "monster 0x37"
+
+[[sound_bank]]
+id = 0x39
+label = "Zanki"
+source = "game-text"
+note = "monster 0x38"
+
+[[sound_bank]]
+id = 0x3A
+label = "Ansatsu"
+source = "game-text"
+note = "monster 0x39"
+
+[[sound_bank]]
+id = 0x3B
+label = "Kanan the Swordmistress"
+source = "game-text"
+note = "monster 0x3A"
+
+[[sound_bank]]
+id = 0x3C
+label = "Stuffed Animal"
+source = "game-text"
+note = "monster 0x3B"
+
+[[sound_bank]]
+id = 0x3D
+label = "Monster Tamer"
+source = "game-text"
+note = "monster 0x3C"
+
+[[sound_bank]]
+id = 0x3E
+label = "Swordsman from a Foreign Land"
+source = "game-text"
+note = "monster 0x3D"
+
+[[sound_bank]]
+id = 0x3F
+label = "Lava Battleguard"
+source = "game-text"
+note = "monster 0x3E"
+
+[[sound_bank]]
+id = 0x40
+label = "Garoozis"
+source = "game-text"
+note = "monster 0x3F"
+
+[[sound_bank]]
+id = 0x41
+label = "Hitotsu-Me Giant"
+source = "game-text"
+note = "monster 0x40"
+
+[[sound_bank]]
+id = 0x42
+label = "Battle Ox"
+source = "game-text"
+note = "monster 0x41"
+
+[[sound_bank]]
+id = 0x43
+label = "Beaver Warrior"
+source = "game-text"
+note = "monster 0x42"
+
+[[sound_bank]]
+id = 0x44
+label = "Mountain Warrior"
+source = "game-text"
+note = "monster 0x43"
+
+[[sound_bank]]
+id = 0x45
+label = "Tiger Axe"
+source = "game-text"
+note = "monster 0x44"
+
+[[sound_bank]]
+id = 0x46
+label = "Rabid Horseman"
+source = "game-text"
+note = "monster 0x45"
+
+[[sound_bank]]
+id = 0x47
+label = "Sengenjin"
+source = "game-text"
+note = "monster 0x46"
+
+[[sound_bank]]
+id = 0x48
+label = "Panther Warrior"
+source = "game-text"
+note = "monster 0x47"
+
+[[sound_bank]]
+id = 0x49
+label = "Dark Rabbit"
+source = "game-text"
+note = "monster 0x48"
+
+[[sound_bank]]
+id = 0x4A
+label = "Silver Fang"
+source = "game-text"
+note = "monster 0x49"
+
+[[sound_bank]]
+id = 0x4B
+label = "Mystic Horseman"
+source = "game-text"
+note = "monster 0x4A"
+
+[[sound_bank]]
+id = 0x4C
+label = "Hane-Hane"
+source = "game-text"
+note = "monster 0x4B"
+
+[[sound_bank]]
+id = 0x4D
+label = "Gazelle the King of Mythical Beasts"
+source = "game-text"
+note = "monster 0x4C"
+
+[[sound_bank]]
+id = 0x4E
+label = "Chimera the Flying Mythical Beast"
+source = "game-text"
+note = "monster 0x4D"
+
+[[sound_bank]]
+id = 0x4F
+label = "Crimson Sunbird"
+source = "game-text"
+note = "monster 0x4E"
+
+[[sound_bank]]
+id = 0x50
+label = "Mavelus"
+source = "game-text"
+note = "monster 0x4F"
+
+[[sound_bank]]
+id = 0x51
+label = "Wing Eagle"
+source = "game-text"
+note = "monster 0x50"
+
+[[sound_bank]]
+id = 0x52
+label = "Feral Imp"
+source = "game-text"
+note = "monster 0x51"
+
+[[sound_bank]]
+id = 0x53
+label = "Summoned Skull"
+source = "game-text"
+note = "monster 0x52"
+
+[[sound_bank]]
+id = 0x54
+label = "Horn Imp"
+source = "game-text"
+note = "monster 0x53"
+
+[[sound_bank]]
+id = 0x55
+label = "Kuriboh"
+source = "game-text"
+note = "monster 0x54"
+
+[[sound_bank]]
+id = 0x56
+label = "Castle of Dark Illusions"
+source = "game-text"
+note = "monster 0x55"
+
+[[sound_bank]]
+id = 0x57
+label = "Reaper of the Cards"
+source = "game-text"
+note = "monster 0x56"
+
+[[sound_bank]]
+id = 0x58
+label = "King of Yamimakai"
+source = "game-text"
+note = "monster 0x57"
+
+[[sound_bank]]
+id = 0x59
+label = "Dark Chimera"
+source = "game-text"
+note = "monster 0x58"
+
+[[sound_bank]]
+id = 0x5A
+label = "Dark King of the Abyss"
+source = "game-text"
+note = "monster 0x59"
+
+[[sound_bank]]
+id = 0x5B
+label = "Midnight Fiend"
+source = "game-text"
+note = "monster 0x5A"
+
+[[sound_bank]]
+id = 0x5C
+label = "Ryu-Kishin Powered"
+source = "game-text"
+note = "monster 0x5B"
+
+[[sound_bank]]
+id = 0x5D
+label = "Bickuribox"
+source = "game-text"
+note = "monster 0x5C"
+
+[[sound_bank]]
+id = 0x5E
+label = "Zoa"
+source = "game-text"
+note = "monster 0x5D"
+
+[[sound_bank]]
+id = 0x5F
+label = "Dragon Seeker"
+source = "game-text"
+note = "monster 0x5E"
+
+[[sound_bank]]
+id = 0x60
+label = "Neck Hunter"
+source = "game-text"
+note = "monster 0x5F"
+
+[[sound_bank]]
+id = 0x61
+label = "Three-Headed Geedo"
+source = "game-text"
+note = "monster 0x60"
+
+[[sound_bank]]
+id = 0x62
+label = "Kryuel"
+source = "game-text"
+note = "monster 0x61"
+
+[[sound_bank]]
+id = 0x63
+label = "Gyakutenno Megami"
+source = "game-text"
+note = "monster 0x62"
+
+[[sound_bank]]
+id = 0x64
+label = "Orion the Battle King"
+source = "game-text"
+note = "monster 0x63"
+
+[[sound_bank]]
+id = 0x65
+label = "Dark Witch"
+source = "game-text"
+note = "monster 0x64"
+
+[[sound_bank]]
+id = 0x66
+label = "Dancing Elf"
+source = "game-text"
+note = "monster 0x65"
+
+[[sound_bank]]
+id = 0x67
+label = "Big Insect"
+source = "game-text"
+note = "monster 0x66"
+
+[[sound_bank]]
+id = 0x68
+label = "Basic Insect"
+source = "game-text"
+note = "monster 0x67"
+
+[[sound_bank]]
+id = 0x69
+label = "Hercules Beetle"
+source = "game-text"
+note = "monster 0x68"
+
+[[sound_bank]]
+id = 0x6A
+label = "Larvae Moth"
+source = "game-text"
+note = "monster 0x69"
+
+[[sound_bank]]
+id = 0x6B
+label = "Perfectly Ultimate Great Moth"
+source = "game-text"
+note = "monster 0x6A"
+
+[[sound_bank]]
+id = 0x6C
+label = "Dungeon Worm"
+source = "game-text"
+note = "monster 0x6B"
+
+[[sound_bank]]
+id = 0x6D
+label = "Man-Eater Bug"
+source = "game-text"
+note = "monster 0x6C"
+
+[[sound_bank]]
+id = 0x6E
+label = "Hunter Spider"
+source = "game-text"
+note = "monster 0x6D"
+
+[[sound_bank]]
+id = 0x6F
+label = "Two-Headed King Rex"
+source = "game-text"
+note = "monster 0x6E"
+
+[[sound_bank]]
+id = 0x70
+label = "Megazowler"
+source = "game-text"
+note = "monster 0x6F"
+
+[[sound_bank]]
+id = 0x71
+label = "Uraby"
+source = "game-text"
+note = "monster 0x70"
+
+[[sound_bank]]
+id = 0x72
+label = "Armored Lizard"
+source = "game-text"
+note = "monster 0x71"
+
+[[sound_bank]]
+id = 0x73
+label = "Enchanting Mermaid"
+source = "game-text"
+note = "monster 0x72"
+
+[[sound_bank]]
+id = 0x74
+label = "Fortress Whale"
+source = "game-text"
+note = "monster 0x73"
+
+[[sound_bank]]
+id = 0x75
+label = "Kairyu-Shin"
+source = "game-text"
+note = "monster 0x74"
+
+[[sound_bank]]
+id = 0x76
+label = "Aqua Dragon"
+source = "game-text"
+note = "monster 0x75"
+
+[[sound_bank]]
+id = 0x77
+label = "Sea King Dragon"
+source = "game-text"
+note = "monster 0x76"
+
+[[sound_bank]]
+id = 0x78
+label = "Spike Seadra"
+source = "game-text"
+note = "monster 0x77"
+
+[[sound_bank]]
+id = 0x79
+label = "Labyrinth Tank"
+source = "game-text"
+note = "monster 0x78"
+
+[[sound_bank]]
+id = 0x7A
+label = "Metalzoa"
+source = "game-text"
+note = "monster 0x79"
+
+[[sound_bank]]
+id = 0x7B
+label = "Cyber Soldier"
+source = "game-text"
+note = "monster 0x7A"
+
+[[sound_bank]]
+id = 0x7C
+label = "Cyber Commander"
+source = "game-text"
+note = "monster 0x7B"
+
+[[sound_bank]]
+id = 0x7D
+label = "Dharma Cannon"
+source = "game-text"
+note = "monster 0x7C"
+
+[[sound_bank]]
+id = 0x7E
+label = "Red-Eyes Black Metal Dragon"
+source = "game-text"
+note = "monster 0x7D"
+
+[[sound_bank]]
+id = 0x7F
+label = "Barrel Dragon"
+source = "game-text"
+note = "monster 0x7E"
+
+[[sound_bank]]
+id = 0x80
+label = "Slot Machine"
+source = "game-text"
+note = "monster 0x7F"
+
+[[sound_bank]]
+id = 0x81
+label = "Launcher Spider"
+source = "game-text"
+note = "monster 0x80"
+
+[[sound_bank]]
+id = 0x82
+label = "Robotic Knight"
+source = "game-text"
+note = "monster 0x81"
+
+[[sound_bank]]
+id = 0x83
+label = "Machine King"
+source = "game-text"
+note = "monster 0x82"
+
+[[sound_bank]]
+id = 0x84
+label = "Giant Mech-Soldier"
+source = "game-text"
+note = "monster 0x83"
+
+[[sound_bank]]
+id = 0x85
+label = "Cyber Saurus"
+source = "game-text"
+note = "monster 0x84"
+
+[[sound_bank]]
+id = 0x86
+label = "Sanga of the Thunder"
+source = "game-text"
+note = "monster 0x85"
+
+[[sound_bank]]
+id = 0x87
+label = "Thunder Dragon"
+source = "game-text"
+note = "monster 0x86"
+
+[[sound_bank]]
+id = 0x88
+label = "Twin-Headed Thunder Dragon"
+source = "game-text"
+note = "monster 0x87"
+
+[[sound_bank]]
+id = 0x89
+label = "Fiend Kraken"
+source = "game-text"
+note = "monster 0x88"
+
+[[sound_bank]]
+id = 0x8A
+label = "Jellyfish"
+source = "game-text"
+note = "monster 0x89"
+
+[[sound_bank]]
+id = 0x8B
+label = "Octoberser"
+source = "game-text"
+note = "monster 0x8A"
+
+[[sound_bank]]
+id = 0x8C
+label = "Beastking of the Swamps"
+source = "game-text"
+note = "monster 0x8B"
+
+[[sound_bank]]
+id = 0x8D
+label = "Suijin"
+source = "game-text"
+note = "monster 0x8C"
+
+[[sound_bank]]
+id = 0x8E
+label = "Water Girl"
+source = "game-text"
+note = "monster 0x8D"
+
+[[sound_bank]]
+id = 0x8F
+label = "Giant Red Seasnake"
+source = "game-text"
+note = "monster 0x8E"
+
+[[sound_bank]]
+id = 0x90
+label = "Kanikabuto"
+source = "game-text"
+note = "monster 0x8F"
+
+[[sound_bank]]
+id = 0x91
+label = "Zarigun"
+source = "game-text"
+note = "monster 0x90"
+
+[[sound_bank]]
+id = 0x92
+label = "Penguin Soldier"
+source = "game-text"
+note = "monster 0x91"
+
+[[sound_bank]]
+id = 0x93
+label = "Dragon Piper"
+source = "game-text"
+note = "monster 0x92"
+
+[[sound_bank]]
+id = 0x94
+label = "Flame Cerebrus"
+source = "game-text"
+note = "monster 0x93"
+
+[[sound_bank]]
+id = 0x95
+label = "Giant Soldier of Stone"
+source = "game-text"
+note = "monster 0x94"
+
+[[sound_bank]]
+id = 0x96
+label = "Millennium Golem"
+source = "game-text"
+note = "monster 0x95"
+
+[[sound_bank]]
+id = 0x97
+label = "Dark Plant"
+source = "game-text"
+note = "monster 0x96"
+
+[[sound_bank]]
+id = 0x98
+label = "Queen of Autumn Leaves"
+source = "game-text"
+note = "monster 0x97"
+
+[[sound_bank]]
+id = 0x99
+label = "Moisture Creature"
+source = "game-text"
+note = "monster 0x98"
+
+[[sound_bank]]
+id = 0x9A
+label = "Jinzo"
+source = "game-text"
+note = "monster 0x99"
+
+[[sound_bank]]
+id = 0x9B
+label = "Alpha The Magnet Warrior"
+source = "game-text"
+note = "monster 0x9A"
+
+[[sound_bank]]
+id = 0x9C
+label = "Beta The Magnet Warrior"
+source = "game-text"
+note = "monster 0x9B"
+
+[[sound_bank]]
+id = 0x9D
+label = "Gamma The Magnet Warrior"
+source = "game-text"
+note = "monster 0x9C"
+
+[[sound_bank]]
+id = 0x9E
+label = "Insect Queen"
+source = "game-text"
+note = "monster 0x9D"
+
+[[sound_bank]]
+id = 0x9F
+label = "Dunames Dark Witch"
+source = "game-text"
+note = "monster 0x9E"
+
+[[sound_bank]]
+id = 0xA0
+label = "Buster Blader"
+source = "game-text"
+note = "monster 0x9F"
+
+[[sound_bank]]
+id = 0xA1
+label = "Valkyrion the Magna Warrior"
+source = "game-text"
+note = "monster 0xA0"
+
+[[sound_bank]]
+id = 0xA2
+label = "Obelisk the Tormentor"
+source = "game-text"
+note = "monster 0xA1"
+
+[[sound_bank]]
+id = 0xA3
+label = "Slifer the Sky Dragon"
+source = "game-text"
+note = "monster 0xA2"
+
+[[sound_bank]]
+id = 0xA4
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "monster 0xA3"
+
+[[sound_bank]]
+id = 0xA5
+label = "Beast of Gilfer"
+source = "game-text"
+note = "monster 0xA4"
+
+[[sound_bank]]
+id = 0xA6
+label = "Embodiment of Apophis"
+source = "game-text"
+note = "monster 0xA5"
+
+[[sound_bank]]
+id = 0xA7
+label = "Mystical Beast Serket"
+source = "game-text"
+note = "monster 0xA6"
+
+[[sound_bank]]
+id = 0xA8
+label = "Harpie Lady (Airo)"
+source = "game-text"
+note = "monster 0xA7"
+
+[[sound_bank]]
+id = 0xA9
+label = "Harpie Lady (Ocupete)"
+source = "game-text"
+note = "monster 0xA8"
+
+[[sound_bank]]
+id = 0xAA
+label = "Harpie Lady (Keraino)"
+source = "game-text"
+note = "monster 0xA9"
+
+[[sound_bank]]
+id = 0xAB
+label = "Gemini Elf (Kachua)"
+source = "game-text"
+note = "monster 0xAA"
+
+[[sound_bank]]
+id = 0xAC
+label = "Gemini Elf (Lora)"
+source = "game-text"
+note = "monster 0xAB"
+
+[[sound_bank]]
+id = 0xAD
+label = "Blue-Eyes White Dragon (Ibris)"
+source = "game-text"
+note = "monster 0xAC"
+
+[[sound_bank]]
+id = 0xAE
+label = "Blue-Eyes White Dragon (Djibril)"
+source = "game-text"
+note = "monster 0xAD"
+
+[[sound_bank]]
+id = 0xAF
+label = "Rocket Warrior"
+source = "game-text"
+note = "monster 0xAE"
+
+[[sound_bank]]
+id = 0xB0
+label = "Dark Magician #2"
+source = "game-text"
+note = "monster 0xAF"
+
+[[sound_bank]]
+id = 0xB1
+label = "Berfomet"
+source = "game-text"
+note = "monster 0xB0"
+
+[[sound_bank]]
+id = 0xB2
+label = "Obelisk the Tormentor"
+source = "game-text"
+note = "monster 0xB1; the God appearance cut-scene model; loaded by cut-scenes 45-50 for their effect modules b177-b179"
+
+[[sound_bank]]
+id = 0xB3
+label = "Slifer the Sky Dragon"
+source = "game-text"
+note = "monster 0xB2; the God appearance cut-scene model; loaded by cut-scenes 45-50 for their effect modules b177-b179"
+
+[[sound_bank]]
+id = 0xB4
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "monster 0xB3; the God appearance cut-scene model; loaded by cut-scenes 45-50 for their effect modules b177-b179"
+
+[[sound_bank]]
+id = 0xB5
+label = "Obelisk the Tormentor"
+source = "game-text"
+note = "monster 0xB4; God second form (summoned)"
+
+[[sound_bank]]
+id = 0xB6
+label = "Slifer the Sky Dragon"
+source = "game-text"
+note = "monster 0xB5; God second form (summoned)"
+
+[[sound_bank]]
+id = 0xB7
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "monster 0xB6; God second form (summoned)"
+
+[[sound_bank]]
+id = 0xB8
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "monster 0xB7; empty (0 sounds)"
+
+[[sound_bank]]
+id = 0xB9
+label = "Obelisk the Tormentor"
+source = "game-text"
+note = "monster 0xB8; empty (0 sounds)"
+
+[[sound_bank]]
+id = 0xBA
+label = "Slifer the Sky Dragon"
+source = "game-text"
+note = "monster 0xB9; empty (0 sounds)"
+
+[[sound_bank]]
+id = 0xBB
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "monster 0xBA; empty (0 sounds)"
+
+[[sound_bank]]
+id = 0xBC
+label = "Common sounds (group 0)"
+source = "code"
+note = "79 sounds: interface, skill-card cues, cut-scene sounds, hero voices"
+
+[[sound_bank]]
+id = 0xBD
+label = "Unused header slot"
+source = "code"
+note = "offset 0"
+
+[[sound_bank]]
+id = 0xBE
+label = "Unused header slot"
+source = "code"
+note = "offset 0"
+
+[[sound_bank]]
+id = 0xBF
+label = "Unused header slot"
+source = "code"
+note = "offset 0"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Individual grp.pac sounds that nothing reaches (id = bank << 8 | index). docs/game-engine.md 6.6 has the evidence.
+[[grp_sound]]
+id = 0x0504
+label = "Blackland Fire Dragon sound 4"
+source = "code"
+unused = true
+note = "no cue in the monster's cue slot names it"
+
+[[grp_sound]]
+id = 0x1404
+label = "Time Wizard sound 4"
+source = "code"
+unused = true
+note = "no cue in the monster's cue slot names it"
+
+[[grp_sound]]
+id = 0x3D02
+label = "Monster Tamer sound 2"
+source = "code"
+unused = true
+note = "no cue in the monster's cue slot names it"
+
+[[grp_sound]]
+id = 0x5B06
+label = "Midnight Fiend sound 6"
+source = "code"
+unused = true
+note = "no cue in the monster's cue slot names it"
+
+[[grp_sound]]
+id = 0x6F03
+label = "Two-Headed King Rex sound 3"
+source = "code"
+unused = true
+note = "no cue in the monster's cue slot names it"
+
+[[grp_sound]]
+id = 0xB302
+label = "Empty sound slot"
+source = "code"
+unused = true
+note = "0 samples"
+
+[[grp_sound]]
+id = 0xBC0C
+label = "Common sound 12"
+source = "code"
+unused = true
+
+[[grp_sound]]
+id = 0xBC11
+label = "Common sound 17"
+source = "code"
+unused = true
+
+[[grp_sound]]
+id = 0xBC22
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC23
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC24
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC25
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC26
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC27
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC28
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC29
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC2A
+label = "Hero voice clip (Yugi block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC2C
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC2D
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC2E
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC2F
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC30
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC31
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC32
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC33
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC34
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC35
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC36
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC37
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC38
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC39
+label = "Hero voice clip (Seto block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC3B
+label = "Hero voice clip (Joey block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC3C
+label = "Hero voice clip (Joey block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC3D
+label = "Hero voice clip (Joey block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+[[grp_sound]]
+id = 0xBC3E
+label = "Hero voice clip (Joey block)"
+source = "code"
+unused = true
+note = "22 kHz voice clip; the block of the clip the map start plays for that story"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Model/BATTLEnn.MRG = the scenery of arena nn (model_load_scene category 0). Arenas come from the map's terrain grid (a battle in the
+# field uses the grid value at the position; value 0x11 is read as 3), from the base's type (fn_8001B8FC: type 0 -> 13, 1 -> 7, 2 -> 6,
+# 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, others -> 14), from scripts (opcode 33 arena), the God summons (14, 17, 18) and the title
+# demo (0-9). Terrain per arena from fn_800C1D08.
+[[battle_archive]]
+id = 0
+label = "Field battle: road"
+source = "code"
+file = "Model/BATTLE00.MRG"
+note = "grid value 0; terrain 0"
+
+[[battle_archive]]
+id = 1
+label = "Field battle: forest"
+source = "code"
+file = "Model/BATTLE01.MRG"
+note = "grid value 1; terrain 3"
+
+[[battle_archive]]
+id = 2
+label = "Field battle: water"
+source = "code"
+file = "Model/BATTLE02.MRG"
+note = "grid value 2; terrain 5"
+
+[[battle_archive]]
+id = 3
+label = "Field battle: water (river or lake)"
+source = "code"
+file = "Model/BATTLE03.MRG"
+note = "grid value 3 and 0x11; terrain 5"
+
+[[battle_archive]]
+id = 4
+label = "Field battle: wasteland"
+source = "code"
+file = "Model/BATTLE04.MRG"
+note = "grid value 4; terrain 2"
+
+[[battle_archive]]
+id = 5
+label = "Field battle: mountains"
+source = "code"
+file = "Model/BATTLE05.MRG"
+note = "grid value 5; terrain 4"
+
+[[battle_archive]]
+id = 6
+label = "Base battle: base type 2"
+source = "code"
+file = "Model/BATTLE06.MRG"
+note = "terrain 6"
+
+[[battle_archive]]
+id = 7
+label = "Base battle: base type 1"
+source = "code"
+file = "Model/BATTLE07.MRG"
+note = "terrain 6"
+
+[[battle_archive]]
+id = 8
+label = "Base battle: base type 4"
+source = "code"
+file = "Model/BATTLE08.MRG"
+note = "terrain 6"
+
+[[battle_archive]]
+id = 9
+label = "Base battle: base type 5"
+source = "code"
+file = "Model/BATTLE09.MRG"
+note = "terrain 6"
+
+[[battle_archive]]
+id = 10
+label = "Grid value 10 and base type 8"
+source = "code"
+file = "Model/BATTLE10.MRG"
+note = "no terrain; scripts also name it (opcode 33 arena=10)"
+
+[[battle_archive]]
+id = 11
+label = "Base battle: base type 3"
+source = "code"
+file = "Model/BATTLE11.MRG"
+note = "terrain 6"
+
+[[battle_archive]]
+id = 12
+label = "Base battle: base type 6"
+source = "code"
+file = "Model/BATTLE12.MRG"
+note = "terrain 6"
+
+[[battle_archive]]
+id = 13
+label = "Base battle: base type 0"
+source = "code"
+file = "Model/BATTLE13.MRG"
+note = "terrain 6"
+
+[[battle_archive]]
+id = 14
+label = "God summon (enemy) and other base types"
+source = "code"
+file = "Model/BATTLE14.MRG"
+note = "no terrain; scripts name it too (arena=14)"
+
+[[battle_archive]]
+id = 15
+label = "Field battle: wasteland (grid value 15)"
+source = "code"
+file = "Model/BATTLE15.MRG"
+note = "terrain 2"
+
+[[battle_archive]]
+id = 16
+label = "Field battle: field (grid value 16)"
+source = "code"
+file = "Model/BATTLE16.MRG"
+note = "terrain 1"
+
+[[battle_archive]]
+id = 17
+label = "God summon (player)"
+source = "code"
+file = "Model/BATTLE17.MRG"
+note = "no terrain"
+
+[[battle_archive]]
+id = 18
+label = "God summon (both sides)"
+source = "code"
+file = "Model/BATTLE18.MRG"
+note = "no terrain"
+
+[[battle_archive]]
+id = 19
+label = "Empty file"
+source = "code"
+file = "Model/BATTLE19.MRG"
+note = "BATTLE19.MRG is 0 bytes and the arena record places nothing"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Model/LOCALnn.MRG = the scenery of stage nn (model_load_scene category 1, model ids 5000 + 100 * stage + n). The mission table's
+# stage field picks it (via the hub, debug variable 6). Notes list the missions (Y Yugi, S Seto, J Joey) and their titles (game text).
+[[local_archive]]
+id = 0
+label = "Stage 0 scenery"
+source = "code"
+file = "Model/LOCAL00.MRG"
+note = "Y01 War Campaign, Y15 Betrayed"
+
+[[local_archive]]
+id = 1
+label = "Stage 1 scenery"
+source = "code"
+file = "Model/LOCAL01.MRG"
+note = "Y02 Fury Of The Empire"
+
+[[local_archive]]
+id = 2
+label = "Stage 2 scenery"
+source = "code"
+file = "Model/LOCAL02.MRG"
+note = "Y03 Strategy, S02 Bandits"
+
+[[local_archive]]
+id = 3
+label = "Stage 3 scenery"
+source = "code"
+file = "Model/LOCAL03.MRG"
+note = "Y04 Battle For Tsughut"
+
+[[local_archive]]
+id = 4
+label = "Stage 4 scenery"
+source = "code"
+file = "Model/LOCAL04.MRG"
+note = "Y05 Turbulent Waters, S08 Full-Scale Offensive, S11 Going The Distance, J06 Thrashing"
+
+[[local_archive]]
+id = 5
+label = "Stage 5 scenery"
+source = "code"
+file = "Model/LOCAL05.MRG"
+note = "Y09 Break Free, J04 Pursuit"
+
+[[local_archive]]
+id = 6
+label = "Stage 6 scenery"
+source = "code"
+file = "Model/LOCAL06.MRG"
+note = "Y06 Badlands, Y11 Spellcaster, J05 Minion Of Darkness"
+
+[[local_archive]]
+id = 7
+label = "Stage 7 scenery"
+source = "code"
+file = "Model/LOCAL07.MRG"
+note = "Y07 Crucial Battle, Y12 Phantom Blast, S03 Surrounded, S17 Face-Off"
+
+[[local_archive]]
+id = 8
+label = "Stage 8 scenery"
+source = "code"
+file = "Model/LOCAL08.MRG"
+note = "Y08 Refugees, Y13 For That Someone Special, S04 Framed, S12 Raid, J03 Quick Attack, J07 Reversal"
+
+[[local_archive]]
+id = 9
+label = "Stage 9 scenery"
+source = "code"
+file = "Model/LOCAL09.MRG"
+note = "Y10 Counterattack, S01 Hand Of Fire, S10 Aid From Afar, J02 Outnumbered?, J10 Invicible Imperial Guard"
+
+[[local_archive]]
+id = 10
+label = "Stage 10 scenery"
+source = "code"
+file = "Model/LOCAL10.MRG"
+note = "Y14 Scorched"
+
+[[local_archive]]
+id = 11
+label = "Stage 11 scenery"
+source = "code"
+file = "Model/LOCAL11.MRG"
+note = "Y16 A Lost Cause, S16 Surprise Attack, J01 Raid"
+
+[[local_archive]]
+id = 12
+label = "Stage 12 scenery"
+source = "code"
+file = "Model/LOCAL12.MRG"
+note = "Y17 Secret Power"
+
+[[local_archive]]
+id = 13
+label = "Stage 13 scenery"
+source = "code"
+file = "Model/LOCAL13.MRG"
+note = "Y18 Face Off, S09 Crucial Battle, S15 Guidance, J08 Master Plan"
+
+[[local_archive]]
+id = 14
+label = "Stage 14 scenery"
+source = "code"
+file = "Model/LOCAL14.MRG"
+note = "Y19 Banishment, S18 Banishment"
+
+[[local_archive]]
+id = 15
+label = "Stage 15 scenery"
+source = "code"
+file = "Model/LOCAL15.MRG"
+note = "Y20 Hallowed Land Of Ishtar, S19 Hallowed Land Of Ishtar"
+
+[[local_archive]]
+id = 16
+label = "Stage 16 scenery"
+source = "code"
+file = "Model/LOCAL16.MRG"
+note = "Y21 Dream World, S20 Dream World"
+
+[[local_archive]]
+id = 17
+label = "Stage 17 scenery"
+source = "code"
+file = "Model/LOCAL17.MRG"
+note = "Y22 Dark Spirit, S21 Dark Spirit"
+
+[[local_archive]]
+id = 18
+label = "Stage 18 scenery"
+source = "code"
+file = "Model/LOCAL18.MRG"
+note = "S05 Lord Of The Forest, S13 Bandits, Again"
+
+[[local_archive]]
+id = 19
+label = "Stage 19 scenery"
+source = "code"
+file = "Model/LOCAL19.MRG"
+note = "S06 Lord Of The Plains"
+
+[[local_archive]]
+id = 20
+label = "Stage 20 scenery"
+source = "code"
+file = "Model/LOCAL20.MRG"
+note = "S07 Sever The Supply Line!"
+
+[[local_archive]]
+id = 21
+label = "Stage 21 scenery"
+source = "code"
+file = "Model/LOCAL21.MRG"
+note = "S14 Dragon Lair"
+
+[[local_archive]]
+id = 22
+label = "Stage 22 scenery"
+source = "code"
+file = "Model/LOCAL22.MRG"
+note = "J09 Impostor"
+
+[[local_archive]]
+id = 23
+label = "Stage 23 scenery (never loaded)"
+source = "research"
+file = "Model/LOCAL23.MRG"
+note = "research: a castle. No mission uses stage 23; only the debug menu could load it"
+
+[[local_archive]]
+id = 24
+label = "Stage 24 scenery (never loaded)"
+source = "research"
+file = "Model/LOCAL24.MRG"
+note = "research: a forest texture. No mission uses stage 24; only the debug menu could load it"
+
+[[local_archive]]
+id = 25
+label = "Stage 25 scenery (never loaded)"
+source = "research"
+file = "Model/LOCAL25.MRG"
+note = "research: a wasteland texture. No mission uses stage 25; only the debug menu could load it"
+
+[[local_archive]]
+id = 26
+label = "Stage 26 scenery (never loaded)"
+source = "research"
+file = "Model/LOCAL26.MRG"
+note = "research: a hand cursor. No mission uses stage 26; only the debug menu could load it"
+
+[[local_archive]]
+id = 27
+label = "Empty file"
+source = "code"
+file = "Model/LOCAL27.MRG"
+note = "0 bytes; StageTable has three blank records here"
+
+[[local_archive]]
+id = 28
+label = "Empty file"
+source = "code"
+file = "Model/LOCAL28.MRG"
+note = "0 bytes; StageTable has three blank records here"
+
+[[local_archive]]
+id = 29
+label = "Empty file"
+source = "code"
+file = "Model/LOCAL29.MRG"
+note = "0 bytes; StageTable has three blank records here"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Texture/SYSTEM.MRG members (asset kind 0, asset_system_offsets); labels are the loose-file names in asset_path.c.
+[[system_mrg]]
+id = 0
+label = "icon"
+source = "code"
+note = "Texture/0_system/icon.tpl"
+
+[[system_mrg]]
+id = 1
+label = "loc_eff"
+source = "code"
+note = "Texture/0_system/loc_eff.tpl"
+
+[[system_mrg]]
+id = 2
+label = "worldmap"
+source = "code"
+note = "Texture/0_system/worldmap.tpl"
+
+[[system_mrg]]
+id = 3
+label = "build"
+source = "code"
+note = "Texture/0_system/build.tpl"
+
+[[system_mrg]]
+id = 4
+label = "loading"
+source = "code"
+note = "Texture/0_system/loading.tpl"
+
+[[system_mrg]]
+id = 5
+label = "title"
+source = "code"
+note = "Texture/0_system/title.tpl"
+
+[[system_mrg]]
+id = 6
+label = "demo"
+source = "code"
+note = "Texture/0_system/demo.tpl"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Texture/EVENT.MRG members (asset kind 3), by the event texture id a cut-scene's load command names (asset_path.c).
+[[event_mrg]]
+id = 0
+label = "S.I.C Domino Lab"
+source = "research"
+note = "event texture id 0x17; loaded by cut-scenes 2, 16"
+
+[[event_mrg]]
+id = 1
+label = "S.I.C Domino Lab on fire"
+source = "research"
+note = "event texture id 0x19; loaded by cut-scenes 15, 31"
+
+[[event_mrg]]
+id = 2
+label = "Town"
+source = "research"
+note = "event texture id 0x65; loaded by cut-scenes 2"
+
+[[event_mrg]]
+id = 3
+label = "Castle explosion"
+source = "research"
+note = "event texture id 0xCA; loaded by cut-scenes 39, 43"
+
+[[event_mrg]]
+id = 4
+label = "Village on fire"
+source = "research"
+note = "event texture id 0xCB; loaded by cut-scenes 38"
+
+[[event_mrg]]
+id = 5
+label = "Village, lightning"
+source = "research"
+note = "event texture id 0xCC; loaded by cut-scenes 42"
+
+[[event_mrg]]
+id = 6
+label = "Castle, lightning"
+source = "research"
+note = "event texture id 0xCD; loaded by cut-scenes 40, 41"
+
+[[event_mrg]]
+id = 7
+label = "Town on fire"
+source = "research"
+note = "event texture id 0xCE; loaded by cut-scenes 44"
+
+[[event_mrg]]
+id = 8
+label = "Credits images (sepia)"
+source = "research"
+note = "event texture id 0x190; loaded by cut-scenes 35, 36, 37"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Texture/GENERAL.MRG records (asset kind 5, 0x1840 bytes each): the portrait of marshal id. Labels are the game's marshal names (message 0x172 + id).
+[[general_mrg]]
+id = 0
+label = "Yugi"
+source = "game-text"
+
+[[general_mrg]]
+id = 1
+label = "Joey"
+source = "game-text"
+
+[[general_mrg]]
+id = 2
+label = "Tristan"
+source = "game-text"
+
+[[general_mrg]]
+id = 3
+label = "Tea"
+source = "game-text"
+
+[[general_mrg]]
+id = 4
+label = "Mai"
+source = "game-text"
+
+[[general_mrg]]
+id = 5
+label = "Mako"
+source = "game-text"
+
+[[general_mrg]]
+id = 6
+label = "Espa Roba"
+source = "game-text"
+
+[[general_mrg]]
+id = 7
+label = "Bakura"
+source = "game-text"
+
+[[general_mrg]]
+id = 8
+label = "Shimon"
+source = "game-text"
+
+[[general_mrg]]
+id = 9
+label = "Fizdis"
+source = "game-text"
+
+[[general_mrg]]
+id = 10
+label = "Etos"
+source = "game-text"
+
+[[general_mrg]]
+id = 11
+label = "Sebeckal"
+source = "game-text"
+
+[[general_mrg]]
+id = 12
+label = "Granus"
+source = "game-text"
+
+[[general_mrg]]
+id = 13
+label = "Kepulia"
+source = "game-text"
+
+[[general_mrg]]
+id = 14
+label = "Secmayton"
+source = "game-text"
+
+[[general_mrg]]
+id = 15
+label = "Kaflar"
+source = "game-text"
+
+[[general_mrg]]
+id = 16
+label = "Darkness"
+source = "game-text"
+
+[[general_mrg]]
+id = 17
+label = "Haysheen"
+source = "game-text"
+
+[[general_mrg]]
+id = 18
+label = "Rare Hunter"
+source = "game-text"
+
+[[general_mrg]]
+id = 19
+label = "Necubetos"
+source = "game-text"
+
+[[general_mrg]]
+id = 20
+label = "Scott"
+source = "game-text"
+
+[[general_mrg]]
+id = 21
+label = "Joey"
+source = "game-text"
+
+[[general_mrg]]
+id = 22
+label = "Tea"
+source = "game-text"
+
+[[general_mrg]]
+id = 23
+label = "Strings"
+source = "game-text"
+
+[[general_mrg]]
+id = 24
+label = "Yami Bakura"
+source = "game-text"
+
+[[general_mrg]]
+id = 25
+label = "Arkana"
+source = "game-text"
+
+[[general_mrg]]
+id = 26
+label = "Shadi"
+source = "game-text"
+
+[[general_mrg]]
+id = 27
+label = "Kaiba"
+source = "game-text"
+
+[[general_mrg]]
+id = 28
+label = "DarkNite"
+source = "game-text"
+
+[[general_mrg]]
+id = 29
+label = "Nitemare"
+source = "game-text"
+
+[[general_mrg]]
+id = 30
+label = "Mokuba"
+source = "game-text"
+
+[[general_mrg]]
+id = 31
+label = "Pegasus"
+source = "game-text"
+
+[[general_mrg]]
+id = 32
+label = "Weevil"
+source = "game-text"
+
+[[general_mrg]]
+id = 33
+label = "Rex Raptor"
+source = "game-text"
+
+[[general_mrg]]
+id = 34
+label = "Bonz"
+source = "game-text"
+
+[[general_mrg]]
+id = 35
+label = "Labyrinth Ruler"
+source = "game-text"
+
+[[general_mrg]]
+id = 36
+label = "Ishizu"
+source = "game-text"
+
+[[general_mrg]]
+id = 37
+label = "Marthis"
+source = "game-text"
+
+[[general_mrg]]
+id = 38
+label = "Jusell"
+source = "game-text"
+
+[[general_mrg]]
+id = 39
+label = "Malairuka"
+source = "game-text"
+
+[[general_mrg]]
+id = 40
+label = "Nephel"
+source = "game-text"
+
+[[general_mrg]]
+id = 41
+label = "Semmut"
+source = "game-text"
+
+[[general_mrg]]
+id = 42
+label = "Bandit Keith"
+source = "game-text"
+
+[[general_mrg]]
+id = 43
+label = "Atensa"
+source = "game-text"
+
+[[general_mrg]]
+id = 44
+label = "Lord"
+source = "game-text"
+
+[[general_mrg]]
+id = 45
+label = "Umbra"
+source = "game-text"
+
+[[general_mrg]]
+id = 46
+label = "Lumis"
+source = "game-text"
+
+[[general_mrg]]
+id = 47
+label = "Marik"
+source = "game-text"
+
+[[general_mrg]]
+id = 48
+label = "Yami Marik"
+source = "game-text"
+
+[[general_mrg]]
+id = 49
+label = "Odion"
+source = "game-text"
+
+[[general_mrg]]
+id = 50
+label = "Soldier"
+source = "game-text"
+
+[[general_mrg]]
+id = 51
+label = "Officer"
+source = "game-text"
+
+[[general_mrg]]
+id = 52
+label = "Marshal"
+source = "game-text"
+
+[[general_mrg]]
+id = 53
+label = "Computer"
+source = "game-text"
+
+[[general_mrg]]
+id = 54
+label = "Mokuba"
+source = "game-text"
+
+[[general_mrg]]
+id = 55
+label = "Yugi"
+source = "game-text"
+
+[[general_mrg]]
+id = 56
+label = "Isono"
+source = "game-text"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Texture/PICTURE.MRG records (asset kind 1, 0x1240 bytes): record = fn_800A55C0(card number), the first monster with that
+# card number. Labels are the game's monster names. Card numbers 0x372-0x37C (ids 0xB1-0xBA) are remapped to 0x360-0x362 first.
+[[picture_mrg]]
+id = 0
+label = "Blue-Eyes White Dragon (Azrael)"
+source = "game-text"
+
+[[picture_mrg]]
+id = 1
+label = "Seiyaryu"
+source = "game-text"
+
+[[picture_mrg]]
+id = 2
+label = "Blue-Eyes Ultimate Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 3
+label = "Kaiser Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 4
+label = "Blackland Fire Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 5
+label = "Curse of Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 6
+label = "Red-Eyes B. Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 7
+label = "B. Skull Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 8
+label = "Serpent Night Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 9
+label = "Meteor B. Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 10
+label = "Crawling Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 11
+label = "Meteor Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 12
+label = "Baby Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 13
+label = "Winged Dragon, Guardian of the Fortress #1"
+source = "game-text"
+
+[[picture_mrg]]
+id = 14
+label = "Gaia the Dragon Champion"
+source = "game-text"
+
+[[picture_mrg]]
+id = 15
+label = "Thousand Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 16
+label = "Parrot Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 17
+label = "Harpie's Pet Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 18
+label = "Mystical Elf"
+source = "game-text"
+
+[[picture_mrg]]
+id = 19
+label = "Time Wizard"
+source = "game-text"
+
+[[picture_mrg]]
+id = 20
+label = "Rogue Doll"
+source = "game-text"
+
+[[picture_mrg]]
+id = 21
+label = "Fairy's Gift"
+source = "game-text"
+
+[[picture_mrg]]
+id = 22
+label = "Magician of Faith"
+source = "game-text"
+
+[[picture_mrg]]
+id = 23
+label = "Saggi the Dark Clown"
+source = "game-text"
+
+[[picture_mrg]]
+id = 24
+label = "Dark Magician"
+source = "game-text"
+
+[[picture_mrg]]
+id = 25
+label = "Illusionist Faceless Mage"
+source = "game-text"
+
+[[picture_mrg]]
+id = 26
+label = "Phantom Dewan"
+source = "game-text"
+
+[[picture_mrg]]
+id = 27
+label = "Skull Knight"
+source = "game-text"
+
+[[picture_mrg]]
+id = 28
+label = "Cosmo Queen"
+source = "game-text"
+
+[[picture_mrg]]
+id = 29
+label = "Magician of Black Chaos"
+source = "game-text"
+
+[[picture_mrg]]
+id = 30
+label = "Dark Elf"
+source = "game-text"
+
+[[picture_mrg]]
+id = 31
+label = "Lord of D."
+source = "game-text"
+
+[[picture_mrg]]
+id = 32
+label = "Invitation to a Dark Sleep"
+source = "game-text"
+
+[[picture_mrg]]
+id = 33
+label = "The Illusory Gentleman"
+source = "game-text"
+
+[[picture_mrg]]
+id = 34
+label = "Dark Magician Girl"
+source = "game-text"
+
+[[picture_mrg]]
+id = 35
+label = "Tao the Chanter"
+source = "game-text"
+
+[[picture_mrg]]
+id = 36
+label = "Kazejin"
+source = "game-text"
+
+[[picture_mrg]]
+id = 37
+label = "Aqua Madoor"
+source = "game-text"
+
+[[picture_mrg]]
+id = 38
+label = "Shadow Specter"
+source = "game-text"
+
+[[picture_mrg]]
+id = 39
+label = "Zombie Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 40
+label = "The Snake Hair"
+source = "game-text"
+
+[[picture_mrg]]
+id = 41
+label = "Armored Zombie"
+source = "game-text"
+
+[[picture_mrg]]
+id = 42
+label = "Dragon Zombie"
+source = "game-text"
+
+[[picture_mrg]]
+id = 43
+label = "Pumpking the King of Ghosts"
+source = "game-text"
+
+[[picture_mrg]]
+id = 44
+label = "Shadow Ghoul"
+source = "game-text"
+
+[[picture_mrg]]
+id = 45
+label = "Ghoul with an Appetite"
+source = "game-text"
+
+[[picture_mrg]]
+id = 46
+label = "Giltia the D. Knight"
+source = "game-text"
+
+[[picture_mrg]]
+id = 47
+label = "Black Luster Soldier"
+source = "game-text"
+
+[[picture_mrg]]
+id = 48
+label = "Gate Guardian"
+source = "game-text"
+
+[[picture_mrg]]
+id = 49
+label = "Swordstalker"
+source = "game-text"
+
+[[picture_mrg]]
+id = 50
+label = "Flame Swordsman"
+source = "game-text"
+
+[[picture_mrg]]
+id = 51
+label = "Swamp Battleguard"
+source = "game-text"
+
+[[picture_mrg]]
+id = 52
+label = "Judge Man"
+source = "game-text"
+
+[[picture_mrg]]
+id = 53
+label = "Gaia The Fierce Knight"
+source = "game-text"
+
+[[picture_mrg]]
+id = 54
+label = "Celtic Guardian"
+source = "game-text"
+
+[[picture_mrg]]
+id = 55
+label = "Axe Raider"
+source = "game-text"
+
+[[picture_mrg]]
+id = 56
+label = "Zanki"
+source = "game-text"
+
+[[picture_mrg]]
+id = 57
+label = "Ansatsu"
+source = "game-text"
+
+[[picture_mrg]]
+id = 58
+label = "Kanan the Swordmistress"
+source = "game-text"
+
+[[picture_mrg]]
+id = 59
+label = "Stuffed Animal"
+source = "game-text"
+
+[[picture_mrg]]
+id = 60
+label = "Monster Tamer"
+source = "game-text"
+
+[[picture_mrg]]
+id = 61
+label = "Swordsman from a Foreign Land"
+source = "game-text"
+
+[[picture_mrg]]
+id = 62
+label = "Lava Battleguard"
+source = "game-text"
+
+[[picture_mrg]]
+id = 63
+label = "Garoozis"
+source = "game-text"
+
+[[picture_mrg]]
+id = 64
+label = "Hitotsu-Me Giant"
+source = "game-text"
+
+[[picture_mrg]]
+id = 65
+label = "Battle Ox"
+source = "game-text"
+
+[[picture_mrg]]
+id = 66
+label = "Beaver Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 67
+label = "Mountain Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 68
+label = "Tiger Axe"
+source = "game-text"
+
+[[picture_mrg]]
+id = 69
+label = "Rabid Horseman"
+source = "game-text"
+
+[[picture_mrg]]
+id = 70
+label = "Sengenjin"
+source = "game-text"
+
+[[picture_mrg]]
+id = 71
+label = "Panther Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 72
+label = "Dark Rabbit"
+source = "game-text"
+
+[[picture_mrg]]
+id = 73
+label = "Silver Fang"
+source = "game-text"
+
+[[picture_mrg]]
+id = 74
+label = "Mystic Horseman"
+source = "game-text"
+
+[[picture_mrg]]
+id = 75
+label = "Hane-Hane"
+source = "game-text"
+
+[[picture_mrg]]
+id = 76
+label = "Gazelle the King of Mythical Beasts"
+source = "game-text"
+
+[[picture_mrg]]
+id = 77
+label = "Chimera the Flying Mythical Beast"
+source = "game-text"
+
+[[picture_mrg]]
+id = 78
+label = "Crimson Sunbird"
+source = "game-text"
+
+[[picture_mrg]]
+id = 79
+label = "Mavelus"
+source = "game-text"
+
+[[picture_mrg]]
+id = 80
+label = "Wing Eagle"
+source = "game-text"
+
+[[picture_mrg]]
+id = 81
+label = "Feral Imp"
+source = "game-text"
+
+[[picture_mrg]]
+id = 82
+label = "Summoned Skull"
+source = "game-text"
+
+[[picture_mrg]]
+id = 83
+label = "Horn Imp"
+source = "game-text"
+
+[[picture_mrg]]
+id = 84
+label = "Kuriboh"
+source = "game-text"
+
+[[picture_mrg]]
+id = 85
+label = "Castle of Dark Illusions"
+source = "game-text"
+
+[[picture_mrg]]
+id = 86
+label = "Reaper of the Cards"
+source = "game-text"
+
+[[picture_mrg]]
+id = 87
+label = "King of Yamimakai"
+source = "game-text"
+
+[[picture_mrg]]
+id = 88
+label = "Dark Chimera"
+source = "game-text"
+
+[[picture_mrg]]
+id = 89
+label = "Dark King of the Abyss"
+source = "game-text"
+
+[[picture_mrg]]
+id = 90
+label = "Midnight Fiend"
+source = "game-text"
+
+[[picture_mrg]]
+id = 91
+label = "Ryu-Kishin Powered"
+source = "game-text"
+
+[[picture_mrg]]
+id = 92
+label = "Bickuribox"
+source = "game-text"
+
+[[picture_mrg]]
+id = 93
+label = "Zoa"
+source = "game-text"
+
+[[picture_mrg]]
+id = 94
+label = "Dragon Seeker"
+source = "game-text"
+
+[[picture_mrg]]
+id = 95
+label = "Neck Hunter"
+source = "game-text"
+
+[[picture_mrg]]
+id = 96
+label = "Three-Headed Geedo"
+source = "game-text"
+
+[[picture_mrg]]
+id = 97
+label = "Kryuel"
+source = "game-text"
+
+[[picture_mrg]]
+id = 98
+label = "Gyakutenno Megami"
+source = "game-text"
+
+[[picture_mrg]]
+id = 99
+label = "Orion the Battle King"
+source = "game-text"
+
+[[picture_mrg]]
+id = 100
+label = "Dark Witch"
+source = "game-text"
+
+[[picture_mrg]]
+id = 101
+label = "Dancing Elf"
+source = "game-text"
+
+[[picture_mrg]]
+id = 102
+label = "Big Insect"
+source = "game-text"
+
+[[picture_mrg]]
+id = 103
+label = "Basic Insect"
+source = "game-text"
+
+[[picture_mrg]]
+id = 104
+label = "Hercules Beetle"
+source = "game-text"
+
+[[picture_mrg]]
+id = 105
+label = "Larvae Moth"
+source = "game-text"
+
+[[picture_mrg]]
+id = 106
+label = "Perfectly Ultimate Great Moth"
+source = "game-text"
+
+[[picture_mrg]]
+id = 107
+label = "Dungeon Worm"
+source = "game-text"
+
+[[picture_mrg]]
+id = 108
+label = "Man-Eater Bug"
+source = "game-text"
+
+[[picture_mrg]]
+id = 109
+label = "Hunter Spider"
+source = "game-text"
+
+[[picture_mrg]]
+id = 110
+label = "Two-Headed King Rex"
+source = "game-text"
+
+[[picture_mrg]]
+id = 111
+label = "Megazowler"
+source = "game-text"
+
+[[picture_mrg]]
+id = 112
+label = "Uraby"
+source = "game-text"
+
+[[picture_mrg]]
+id = 113
+label = "Armored Lizard"
+source = "game-text"
+
+[[picture_mrg]]
+id = 114
+label = "Enchanting Mermaid"
+source = "game-text"
+
+[[picture_mrg]]
+id = 115
+label = "Fortress Whale"
+source = "game-text"
+
+[[picture_mrg]]
+id = 116
+label = "Kairyu-Shin"
+source = "game-text"
+
+[[picture_mrg]]
+id = 117
+label = "Aqua Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 118
+label = "Sea King Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 119
+label = "Spike Seadra"
+source = "game-text"
+
+[[picture_mrg]]
+id = 120
+label = "Labyrinth Tank"
+source = "game-text"
+
+[[picture_mrg]]
+id = 121
+label = "Metalzoa"
+source = "game-text"
+
+[[picture_mrg]]
+id = 122
+label = "Cyber Soldier"
+source = "game-text"
+
+[[picture_mrg]]
+id = 123
+label = "Cyber Commander"
+source = "game-text"
+
+[[picture_mrg]]
+id = 124
+label = "Dharma Cannon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 125
+label = "Red-Eyes Black Metal Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 126
+label = "Barrel Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 127
+label = "Slot Machine"
+source = "game-text"
+
+[[picture_mrg]]
+id = 128
+label = "Launcher Spider"
+source = "game-text"
+
+[[picture_mrg]]
+id = 129
+label = "Robotic Knight"
+source = "game-text"
+
+[[picture_mrg]]
+id = 130
+label = "Machine King"
+source = "game-text"
+
+[[picture_mrg]]
+id = 131
+label = "Giant Mech-Soldier"
+source = "game-text"
+
+[[picture_mrg]]
+id = 132
+label = "Cyber Saurus"
+source = "game-text"
+
+[[picture_mrg]]
+id = 133
+label = "Sanga of the Thunder"
+source = "game-text"
+
+[[picture_mrg]]
+id = 134
+label = "Thunder Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 135
+label = "Twin-Headed Thunder Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 136
+label = "Fiend Kraken"
+source = "game-text"
+
+[[picture_mrg]]
+id = 137
+label = "Jellyfish"
+source = "game-text"
+
+[[picture_mrg]]
+id = 138
+label = "Octoberser"
+source = "game-text"
+
+[[picture_mrg]]
+id = 139
+label = "Beastking of the Swamps"
+source = "game-text"
+
+[[picture_mrg]]
+id = 140
+label = "Suijin"
+source = "game-text"
+
+[[picture_mrg]]
+id = 141
+label = "Water Girl"
+source = "game-text"
+
+[[picture_mrg]]
+id = 142
+label = "Giant Red Seasnake"
+source = "game-text"
+
+[[picture_mrg]]
+id = 143
+label = "Kanikabuto"
+source = "game-text"
+
+[[picture_mrg]]
+id = 144
+label = "Zarigun"
+source = "game-text"
+
+[[picture_mrg]]
+id = 145
+label = "Penguin Soldier"
+source = "game-text"
+
+[[picture_mrg]]
+id = 146
+label = "Dragon Piper"
+source = "game-text"
+
+[[picture_mrg]]
+id = 147
+label = "Flame Cerebrus"
+source = "game-text"
+
+[[picture_mrg]]
+id = 148
+label = "Giant Soldier of Stone"
+source = "game-text"
+
+[[picture_mrg]]
+id = 149
+label = "Millennium Golem"
+source = "game-text"
+
+[[picture_mrg]]
+id = 150
+label = "Dark Plant"
+source = "game-text"
+
+[[picture_mrg]]
+id = 151
+label = "Queen of Autumn Leaves"
+source = "game-text"
+
+[[picture_mrg]]
+id = 152
+label = "Moisture Creature"
+source = "game-text"
+
+[[picture_mrg]]
+id = 153
+label = "Jinzo"
+source = "game-text"
+
+[[picture_mrg]]
+id = 154
+label = "Alpha The Magnet Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 155
+label = "Beta The Magnet Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 156
+label = "Gamma The Magnet Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 157
+label = "Insect Queen"
+source = "game-text"
+
+[[picture_mrg]]
+id = 158
+label = "Dunames Dark Witch"
+source = "game-text"
+
+[[picture_mrg]]
+id = 159
+label = "Buster Blader"
+source = "game-text"
+
+[[picture_mrg]]
+id = 160
+label = "Valkyrion the Magna Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 161
+label = "Obelisk the Tormentor"
+source = "game-text"
+
+[[picture_mrg]]
+id = 162
+label = "Slifer the Sky Dragon"
+source = "game-text"
+
+[[picture_mrg]]
+id = 163
+label = "The Winged Dragon of Ra"
+source = "game-text"
+
+[[picture_mrg]]
+id = 164
+label = "Beast of Gilfer"
+source = "game-text"
+
+[[picture_mrg]]
+id = 165
+label = "Embodiment of Apophis"
+source = "game-text"
+
+[[picture_mrg]]
+id = 166
+label = "Mystical Beast Serket"
+source = "game-text"
+
+[[picture_mrg]]
+id = 167
+label = "Harpie Lady (Airo)"
+source = "game-text"
+
+[[picture_mrg]]
+id = 168
+label = "Harpie Lady (Ocupete)"
+source = "game-text"
+
+[[picture_mrg]]
+id = 169
+label = "Harpie Lady (Keraino)"
+source = "game-text"
+
+[[picture_mrg]]
+id = 170
+label = "Gemini Elf (Kachua)"
+source = "game-text"
+
+[[picture_mrg]]
+id = 171
+label = "Gemini Elf (Lora)"
+source = "game-text"
+
+[[picture_mrg]]
+id = 172
+label = "Blue-Eyes White Dragon (Ibris)"
+source = "game-text"
+
+[[picture_mrg]]
+id = 173
+label = "Blue-Eyes White Dragon (Djibril)"
+source = "game-text"
+
+[[picture_mrg]]
+id = 174
+label = "Rocket Warrior"
+source = "game-text"
+
+[[picture_mrg]]
+id = 175
+label = "Dark Magician #2"
+source = "game-text"
+
+[[picture_mrg]]
+id = 176
+label = "Berfomet"
+source = "game-text"
+
+[[picture_mrg]]
+id = 177
+label = "Obelisk the Tormentor"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 178
+label = "Slifer the Sky Dragon"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 179
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 180
+label = "Obelisk the Tormentor"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 181
+label = "Slifer the Sky Dragon"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 182
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 183
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 184
+label = "Obelisk the Tormentor"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 185
+label = "Slifer the Sky Dragon"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 186
+label = "The Winged Dragon of Ra"
+source = "game-text"
+note = "not shown: the lookup remaps this card number"
+
+[[picture_mrg]]
+id = 187
+label = "Blank picture"
+source = "code"
+note = "MONSTER_NONE (0xBB)"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Texture/MINIMAP.MRG records (asset kind 2, 0x1240 bytes): the minimap of stage id (asset_load(2, 0, stage)).
+[[minimap_mrg]]
+id = 0
+label = "Minimap of stage 0"
+source = "code"
+note = "missions Y01,Y15"
+
+[[minimap_mrg]]
+id = 1
+label = "Minimap of stage 1"
+source = "code"
+note = "missions Y02"
+
+[[minimap_mrg]]
+id = 2
+label = "Minimap of stage 2"
+source = "code"
+note = "missions Y03,S02"
+
+[[minimap_mrg]]
+id = 3
+label = "Minimap of stage 3"
+source = "code"
+note = "missions Y04"
+
+[[minimap_mrg]]
+id = 4
+label = "Minimap of stage 4"
+source = "code"
+note = "missions Y05,S08,S11,J06"
+
+[[minimap_mrg]]
+id = 5
+label = "Minimap of stage 5"
+source = "code"
+note = "missions Y09,J04"
+
+[[minimap_mrg]]
+id = 6
+label = "Minimap of stage 6"
+source = "code"
+note = "missions Y06,Y11,J05"
+
+[[minimap_mrg]]
+id = 7
+label = "Minimap of stage 7"
+source = "code"
+note = "missions Y07,Y12,S03,S17"
+
+[[minimap_mrg]]
+id = 8
+label = "Minimap of stage 8"
+source = "code"
+note = "missions Y08,Y13,S04,S12,J03,J07"
+
+[[minimap_mrg]]
+id = 9
+label = "Minimap of stage 9"
+source = "code"
+note = "missions Y10,S01,S10,J02,J10"
+
+[[minimap_mrg]]
+id = 10
+label = "Minimap of stage 10"
+source = "code"
+note = "missions Y14"
+
+[[minimap_mrg]]
+id = 11
+label = "Minimap of stage 11"
+source = "code"
+note = "missions Y16,S16,J01"
+
+[[minimap_mrg]]
+id = 12
+label = "Minimap of stage 12"
+source = "code"
+note = "missions Y17"
+
+[[minimap_mrg]]
+id = 13
+label = "Minimap of stage 13"
+source = "code"
+note = "missions Y18,S09,S15,J08"
+
+[[minimap_mrg]]
+id = 14
+label = "Minimap of stage 14"
+source = "code"
+note = "missions Y19,S18"
+
+[[minimap_mrg]]
+id = 15
+label = "Minimap of stage 15"
+source = "code"
+note = "missions Y20,S19"
+
+[[minimap_mrg]]
+id = 16
+label = "Minimap of stage 16"
+source = "code"
+note = "missions Y21,S20"
+
+[[minimap_mrg]]
+id = 17
+label = "Minimap of stage 17"
+source = "code"
+note = "missions Y22,S21"
+
+[[minimap_mrg]]
+id = 18
+label = "Minimap of stage 18"
+source = "code"
+note = "missions S05,S13"
+
+[[minimap_mrg]]
+id = 19
+label = "Minimap of stage 19"
+source = "code"
+note = "missions S06"
+
+[[minimap_mrg]]
+id = 20
+label = "Minimap of stage 20"
+source = "code"
+note = "missions S07"
+
+[[minimap_mrg]]
+id = 21
+label = "Minimap of stage 21"
+source = "code"
+note = "missions S14"
+
+[[minimap_mrg]]
+id = 22
+label = "Minimap of stage 22"
+source = "code"
+note = "missions J09"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Texture/BASE.MRG records (asset kind 6, 0x1840 bytes): 0-9 the base picture of MapNode.type, 10 + facility kind the facility
+# pictures (10 = no facility / trader).
+[[base_mrg]]
+id = 0
+label = "Extravagant castle"
+source = "research"
+note = "base picture of base type 0"
+
+[[base_mrg]]
+id = 1
+label = "Ishtar cathedral"
+source = "research"
+note = "base picture of base type 1"
+
+[[base_mrg]]
+id = 2
+label = "Castle"
+source = "research"
+note = "base picture of base type 2"
+
+[[base_mrg]]
+id = 3
+label = "Wooden outpost"
+source = "research"
+note = "base picture of base type 3"
+
+[[base_mrg]]
+id = 4
+label = "Scott's city"
+source = "research"
+note = "base picture of base type 4"
+
+[[base_mrg]]
+id = 5
+label = "Town"
+source = "research"
+note = "base picture of base type 5"
+
+[[base_mrg]]
+id = 6
+label = "Windmill village"
+source = "research"
+note = "base picture of base type 6"
+
+[[base_mrg]]
+id = 7
+label = "Dream Spirit crystal (boss)"
+source = "research"
+note = "base picture of base type 7"
+
+[[base_mrg]]
+id = 8
+label = "Dream World crystal"
+source = "research"
+note = "base picture of base type 8"
+
+[[base_mrg]]
+id = 9
+label = "Windmill village (second)"
+source = "research"
+note = "base picture of base type 9"
+
+[[base_mrg]]
+id = 10
+label = "Trader / no facility"
+source = "research"
+note = "record 10 = facility 0, the menu's default picture"
+
+[[base_mrg]]
+id = 11
+label = "Anti-Air Cannon"
+source = "game-text"
+note = "facility kind 1"
+
+[[base_mrg]]
+id = 12
+label = "Anti-Ground Cannon"
+source = "game-text"
+note = "facility kind 2"
+
+[[base_mrg]]
+id = 13
+label = "Barricade"
+source = "game-text"
+note = "facility kind 3"
+
+[[base_mrg]]
+id = 14
+label = "Healer"
+source = "game-text"
+note = "facility kind 4"
+
+[[base_mrg]]
+id = 15
+label = "Watch Tower"
+source = "game-text"
+note = "facility kind 5"
+
+[[base_mrg]]
+id = 16
+label = "Trade Union"
+source = "game-text"
+note = "facility kind 6"
+
+[[base_mrg]]
+id = 17
+label = "Supply Unit"
+source = "game-text"
+note = "facility kind 7"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Base facility kinds 1-7 (script node facility bytes, MapNode.facility). Names: message 0x593 + kind.
+[[facility_kind]]
+id = 1
+label = "Anti-Air Cannon"
+source = "game-text"
+note = "description: message 0x9C6"
+
+[[facility_kind]]
+id = 2
+label = "Anti-Ground Cannon"
+source = "game-text"
+note = "description: message 0x9C7"
+
+[[facility_kind]]
+id = 3
+label = "Barricade"
+source = "game-text"
+note = "description: message 0x9C8"
+
+[[facility_kind]]
+id = 4
+label = "Healer"
+source = "game-text"
+note = "description: message 0x9C9"
+
+[[facility_kind]]
+id = 5
+label = "Watch Tower"
+source = "game-text"
+note = "description: message 0x9CA"
+
+[[facility_kind]]
+id = 6
+label = "Trade Union"
+source = "game-text"
+note = "description: message 0x9CB"
+
+[[facility_kind]]
+id = 7
+label = "Supply Unit"
+source = "game-text"
+note = "description: message 0x9CC"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# MapNode.unk11 (script node byte 1): the base's attitude shown in the base window, message 0x5B4 + value.
+[[base_attitude]]
+id = 0
+label = "Subjugated"
+source = "game-text"
+
+[[base_attitude]]
+id = 1
+label = "Cooperation"
+source = "game-text"
+
+[[base_attitude]]
+id = 2
+label = "Peaceful"
+source = "game-text"
+
+[[base_attitude]]
+id = 3
+label = "Disorderly"
+source = "game-text"
+
+[[base_attitude]]
+id = 4
+label = "Defiant"
+source = "game-text"
+
+[[base_attitude]]
+id = 5
+label = "Rebellious"
+source = "game-text"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# MonsterDef class (high nibble of byte 0): the type the killer abilities and class target modes test.
+[[monster_class]]
+id = 0
+label = "Dragon"
+source = "code"
+
+[[monster_class]]
+id = 1
+label = "Spirit"
+source = "code"
+
+[[monster_class]]
+id = 2
+label = "Beast"
+source = "code"
+
+[[monster_class]]
+id = 3
+label = "Warrior"
+source = "code"
+
+[[monster_class]]
+id = 4
+label = "Fiend"
+source = "code"
+note = "the passive and equipment descriptions of the text bank name the classes; Fiend is \"Dark Monsters\" there"
+
+[[monster_class]]
+id = 5
+label = "Spellcaster"
+source = "code"
+
+[[monster_class]]
+id = 6
+label = "Machine"
+source = "code"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# MonsterDef move kind.
+[[move_kind]]
+id = 0
+label = "Flying"
+source = "code"
+note = "trait 4 sets 0; marshal ability 0 tests 2"
+
+[[move_kind]]
+id = 1
+label = "Walking"
+source = "code"
+
+[[move_kind]]
+id = 2
+label = "Swimming"
+source = "code"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Monster trait kinds (MonsterDef.trait[].kind). The game describes each kind in message 0x7FE + kind; the short names are research.
+[[trait_kind]]
+id = 0
+label = "Swift"
+source = "research"
+note = "speed class -1"
+
+[[trait_kind]]
+id = 1
+label = "Super Stamina"
+source = "research"
+note = "a status at battle start"
+
+[[trait_kind]]
+id = 2
+label = "Status Guard"
+source = "research"
+note = "immune to statuses 4-7"
+
+[[trait_kind]]
+id = 3
+label = "Magic Craft"
+source = "research"
+note = "attack bonus"
+
+[[trait_kind]]
+id = 4
+label = "Aerial"
+source = "research"
+note = "move kind reset to flying"
+
+[[trait_kind]]
+id = 5
+label = "Sea monster, slow on land"
+source = "research"
+note = "no monster has it (description unused)"
+
+[[trait_kind]]
+id = 6
+label = "Sea monster, at home on land"
+source = "research"
+note = "no monster has it (description unused)"
+
+[[trait_kind]]
+id = 7
+label = "Road Adept"
+source = "research"
+note = "bonus on terrain 0"
+
+[[trait_kind]]
+id = 8
+label = "Field Adept"
+source = "research"
+note = "bonus on terrain 1"
+
+[[trait_kind]]
+id = 9
+label = "Wasteland Adept"
+source = "research"
+note = "bonus on terrain 2"
+
+[[trait_kind]]
+id = 10
+label = "Forest Adept"
+source = "research"
+note = "bonus on terrain 3"
+
+[[trait_kind]]
+id = 11
+label = "Mountain Adept"
+source = "research"
+note = "bonus on terrain 4"
+
+[[trait_kind]]
+id = 12
+label = "Water Adept"
+source = "research"
+note = "bonus on terrain 5"
+
+[[trait_kind]]
+id = 13
+label = "Castle Adept"
+source = "research"
+note = "bonus on terrain 6"
+
+[[trait_kind]]
+id = 14
+label = "Night Adept"
+source = "research"
+note = "bonus at time of day 2"
+
+[[trait_kind]]
+id = 15
+label = "Lucky"
+source = "research"
+note = "luck +10"
+
+[[trait_kind]]
+id = 16
+label = "Level 1 magic"
+source = "research"
+note = "magic level 1"
+
+[[trait_kind]]
+id = 17
+label = "Level 2 magic"
+source = "research"
+note = "magic level 2"
+
+[[trait_kind]]
+id = 18
+label = "Level 3 magic"
+source = "research"
+note = "magic level 3"
+
+[[trait_kind]]
+id = 19
+label = "Level 4 magic"
+source = "research"
+note = "magic level 4"
+
+[[trait_kind]]
+id = 20
+label = "Level 5 magic"
+source = "research"
+note = "magic level 5"
+
+[[trait_kind]]
+id = 21
+label = "Armor"
+source = "research"
+note = "less damage taken"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Battle terrain (fn_800C1D08 maps the arena to it; trait kinds 7-13 test it).
+[[terrain]]
+id = 0
+label = "Road"
+source = "research"
+note = "named after the trait descriptions 0x805-0x80B"
+
+[[terrain]]
+id = 1
+label = "Field"
+source = "research"
+note = "named after the trait descriptions 0x805-0x80B"
+
+[[terrain]]
+id = 2
+label = "Wasteland"
+source = "research"
+note = "named after the trait descriptions 0x805-0x80B"
+
+[[terrain]]
+id = 3
+label = "Forest"
+source = "research"
+note = "named after the trait descriptions 0x805-0x80B"
+
+[[terrain]]
+id = 4
+label = "Mountains"
+source = "research"
+note = "named after the trait descriptions 0x805-0x80B"
+
+[[terrain]]
+id = 5
+label = "Water"
+source = "research"
+note = "named after the trait descriptions 0x805-0x80B"
+
+[[terrain]]
+id = 6
+label = "Castles and towns"
+source = "research"
+note = "named after the trait descriptions 0x805-0x80B"
+
+[[terrain]]
+id = 7
+label = "None"
+source = "code"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# MarshalDef ability (active from ability_level). Names: message 0x29 + ability, descriptions 0x814 + ability.
+[[marshal_ability]]
+id = 0
+label = "Navy"
+source = "game-text"
+
+[[marshal_ability]]
+id = 1
+label = "Constructor"
+source = "game-text"
+
+[[marshal_ability]]
+id = 2
+label = "Discount"
+source = "game-text"
+
+[[marshal_ability]]
+id = 3
+label = "Healing"
+source = "game-text"
+
+[[marshal_ability]]
+id = 4
+label = "Master of the Egyptian Gods"
+source = "game-text"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# MonsterDef.pas.kind (the game's "Battle Art").
+[[passive_kind]]
+id = 0
+label = "Status on hit"
+source = "code"
+
+[[passive_kind]]
+id = 1
+label = "Dragon killer"
+source = "code"
+
+[[passive_kind]]
+id = 2
+label = "Spirit killer"
+source = "code"
+
+[[passive_kind]]
+id = 3
+label = "Beast killer"
+source = "code"
+
+[[passive_kind]]
+id = 4
+label = "Warrior killer"
+source = "code"
+
+[[passive_kind]]
+id = 5
+label = "Fiend killer"
+source = "code"
+
+[[passive_kind]]
+id = 6
+label = "Spellcaster killer"
+source = "code"
+
+[[passive_kind]]
+id = 7
+label = "Machine killer"
+source = "code"
+
+[[passive_kind]]
+id = 8
+label = "Raises target initiative"
+source = "code"
+
+[[passive_kind]]
+id = 9
+label = "Energy drain"
+source = "code"
+
+[[passive_kind]]
+id = 10
+label = "Cannot be dodged"
+source = "code"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# MonsterDef.fx.target_kind: the special attack's effect, battle phase 0x1C + kind.
+[[special_effect_kind]]
+id = 0
+label = "Damage"
+source = "code"
+
+[[special_effect_kind]]
+id = 1
+label = "Combination"
+source = "code"
+
+[[special_effect_kind]]
+id = 2
+label = "Heal"
+source = "code"
+
+[[special_effect_kind]]
+id = 3
+label = "Status"
+source = "code"
+
+[[special_effect_kind]]
+id = 4
+label = "Revive"
+source = "code"
+
+[[special_effect_kind]]
+id = 5
+label = "ATK up/down"
+source = "code"
+
+[[special_effect_kind]]
+id = 6
+label = "Initiative"
+source = "code"
+
+[[special_effect_kind]]
+id = 7
+label = "Energy"
+source = "code"
+
+[[special_effect_kind]]
+id = 8
+label = "Damage, needs a permanent card with sub_effect 2"
+source = "code"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# SkillDef.effect: battle phase 0x45 + effect.
+[[skill_effect]]
+id = 0
+label = "Heal"
+source = "code"
+
+[[skill_effect]]
+id = 1
+label = "Revive"
+source = "code"
+
+[[skill_effect]]
+id = 2
+label = "Damage"
+source = "code"
+
+[[skill_effect]]
+id = 3
+label = "Status"
+source = "code"
+
+[[skill_effect]]
+id = 4
+label = "Buff"
+source = "code"
+
+[[skill_effect]]
+id = 5
+label = "Debuff"
+source = "code"
+
+[[skill_effect]]
+id = 6
+label = "Combination"
+source = "code"
+
+[[skill_effect]]
+id = 7
+label = "Summon (God cards)"
+source = "code"
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Battle status effects (BattleMonster.status_word[8]); only the ones whose effect the code shows.
+[[status]]
+id = 6
+label = "Confusion"
+source = "code"
+note = "forbids the special attack (fn_800B7ED4); matches the game's description \"rob the enemy of its special powers\""
+
+[[status]]
+id = 7
+label = "Blind"
+source = "code"
+note = "adds 750 in 1,000 to the chance that attacks and statuses miss (fn_800B76F0)"

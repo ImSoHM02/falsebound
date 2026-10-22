@@ -1304,6 +1304,14 @@ Details: [game-structs.md](game-structs.md) 4.2, 4.7, 4.10, [save.c](../src/game
 The static tables are in `.rodata` ([card_tables.c](../src/game/card_tables.c) defines them with their real types) and are read through
 range-checked getters. Field names are proposals; offsets are facts.
 
+**Names table.** [labels.toml](labels.toml) gives short labels for ids that have no name in the code: sound event ids
+`0x1000-0x1044`, the group-7 layers, named common sounds, the 84 str.pac entries, the 192 grp.pac bank slots and the unused grp.pac
+sounds, `BATTLEnn`/`LOCALnn` archives (how arenas and stages are chosen, which missions use each stage), the records of `SYSTEM`,
+`EVENT`, `GENERAL`, `PICTURE`, `MINIMAP` and `BASE.MRG`, and kind codes (facility, base attitude, class, move kind, trait, terrain,
+marshal ability, passive, special effect, skill effect, status). Every entry is `id`, `label`, `source` (`code`, `game-text` = a name
+the game shows, `research` = a third-party label the code does not contradict but cannot prove) and an optional `note`; the file's
+header describes the schema. 834 entries (2026-10-22): 241 `code`, 456 `game-text`, 137 `research`.
+
 ### 4.1 Ids and sentinels
 
 | Thing | Type and range | Empty / invalid |
@@ -1375,8 +1383,9 @@ that level. The byte `+0x09` (0 in every entry; with `aff[3]` it reads like an R
 orb) and part of `+0x1A..` are unknown.
 
 Ids `0..0xB0` (177) are the playable monsters. `0xB4..0xB6` are the second forms of the three Egyptian Gods `0xA1..0xA3`, summoned in
-battle. `0xB8..0xBA` are the title-screen models (card numbers `0x37A..0x37C`). `0xB1..0xB3` and `0xB7` are referenced by no code
-or script; they are cut-scene models: `0xB1`, `0xB2` and `0xB3` hold the same meshes and textures as `0xA1..0xA3` (and the title models `0xB8..0xBA`) with a single long animation each (Obelisk 330 frames, Slifer 200, Ra 120) and the archive's own camera and lights (the title models: 124, 90 and 155 frames, five lights; the battle models carry four to five animation sets): the God appears off-screen, rises or unfolds and settles into its standing pose. `0xB7` is Ra's golden sphere (28 DObjs, 54 textures, one 740-frame animation): the sphere rotates and its shell splits open to show feathered wings inside. `0xB1..0xBA` all use the pictures of `0xA1..0xA3`: card numbers `0x372..0x37C` are remapped to
+battle. `0xB8..0xBA` are the title-screen models (card numbers `0x37A..0x37C`). `0xB1..0xB3` and `0xB7` are the God summon cut-scene models: no
+code names their ids, but cut-scenes 45-50 load them by card number (`load kind=model id=0x372`..`0x374` and `0x379`, which
+`model_load` turns into records `0xB1`..`0xB3` and `0xB7`; 4.4, "The God summon modules"): `0xB1`, `0xB2` and `0xB3` hold the same meshes and textures as `0xA1..0xA3` (and the title models `0xB8..0xBA`) with a single long animation each (Obelisk 330 frames, Slifer 200, Ra 120) and the archive's own camera and lights (the title models: 124, 90 and 155 frames, five lights; the battle models carry four to five animation sets): the God appears off-screen, rises or unfolds and settles into its standing pose. `0xB7` is Ra's golden sphere (28 DObjs, 54 textures, one 740-frame animation): the sphere rotates and its shell splits open to show feathered wings inside. `0xB1..0xBA` all use the pictures of `0xA1..0xA3`: card numbers `0x372..0x37C` are remapped to
 `0x360..0x362` in the picture lookup.
 
 The card number is the key to the assets. `fn_800A5580(id)` gives the card number, and `fn_800A55C0(card)` returns the first table
@@ -1447,6 +1456,17 @@ equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching ma
 cannot be dodged, 4 +1 energy and +10 luck (`fn_800A5CFC`). The first byte
 of every record (`unk0`) is the level a monster needs to carry the card (`fn_800C7C78` lists a card only when `unk0 != 0` and
 `unk0 <= level`); every retail card has 1.
+
+**The God summon modules b177-b179.** A basic attack plays `b<n>` for monster *n*, and monsters `0xB1-0xB3` never fight, but
+the three modules are used: they are the summon animations. When a God card summons (skill effect 7, `fn_800B3DB8`), battle phase
+`0x6F` starts cut-scene `9000/n` (`fn_800D378C(0x055D4A80 + n)`, n = god - 0xA1 + side * 3: scripts 45-47 for the player's Obelisk,
+Slifer, Ra, 48-50 for the enemy's). Each cut-scene loads module `b177`, `b178` or `b179` with `load kind=module_b` (which also puts sound
+bank `0xB2`-`0xB4` into group 2 or 5), loads the appearance model (card `0x372`-`0x374` = monster `0xB1`-`0xB3`; Ra's also `0x379` =
+`0xB7`, the golden sphere) into model slot 0x10 (and 0x11 or 0x13), starts the module with `effect slot=0 kind=0 id=177..179`
+(argument 1 for the player, 4 for the enemy; masks b = 0x10 or 0x12, c = 0, Ra 0x11 or 0x13) and plays the module's cue slot
+(`0xB1`-`0xB3`) through `fn_800D1BE4` while it runs. In the PC gallery (outside their cut-scene) b177 flashes white and then shows
+light rays and floating orbs (ends after 330 ticks), b178 rolls pale pink smoke over the arena, b179 blacks the screen, then grey smoke
+and a swirling zoom blur (both run past 400 ticks).
 
 **Effect modules of special attacks and skill cards.** `MonsterDef` and `SkillDef` name their effect the same way: the 12-bit
 `fx_module` is a slot of `effect/Z_MODULE.MRG` (module `z<n>`, kind 1 of the loader; 0xFFF = none) and the 4-bit `fx_arg` is passed to
@@ -1762,6 +1782,12 @@ The 4,791 messages (format in 2.6) are packed by formula in adjacent blocks:
 | facility names (kinds 1-7) | `0x593 + kind` (Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit) |
 | skill card names | `0x552 + id` |
 | command menu labels | `0x35..0x40` |
+| map menu rows (TEAM COMMAND .. HEALING) | `0x58F + k`, k 0-4 |
+| base attitude (SUBJUGATED .. REBELLIOUS) | `0x5B4 + MapNode.unk11` (script node byte 1, values 0-5) |
+| skill card descriptions | `0x819 + id` |
+| mission titles | `0x658 + mission` (Yugi), `0x66F + mission` (Seto), `0x685 + mission` (Joey) |
+| town names / descriptions | `0x856 + stage * 8 + node` / `0x90E + stage * 8 + node` (stages 0-22) |
+| facility descriptions | `0x9C6 + slot` |
 
 (The map's unit info and its tool tips show `0x1AB` with icon `0x36` while `pas.req_level` is reached and `0x266` with icon `0x35`
 while `fx.req_level` is reached, `unit_800060C8.c`; until 2026-10-22 this table called both pairs special-attack texts.)
@@ -1771,6 +1797,24 @@ For ids `0xBB..0xFE` the six formulas land in six ranges that do not overlap (na
 `0x321..0x364`, traits `0x552..0x61D`, descriptions `0x74B..0x78E` and `0x802..0x845`), all of them other texts of the retail bank (marshal
 names, other monsters' texts, skill names): a formula's value and the id together tell which text of which monster a call site means,
 which the PC build's `MON_MSG` uses to give new monsters texts of their own.
+
+**Unused messages** (2026-10-22, `msg_usage.py` in `build/cw/worker_tools/names/`; every formula above, every integer literal of the
+text-handling game units, the mission scripts' dialogue and win/lose ids and the talk lines of every cut-scene counted as reachable,
+so the list is a lower bound): 228 of the 4,791 messages can never be shown.
+
+- 128 are town name and description placeholders (`LM<stage>-ID<node>` and `LM<stage>\nID<node>`) for nodes that no mission on that
+  stage defines; four real town descriptions belong to such nodes too (stage 12 nodes 5-7, ruins of the Magic Kingdom; stage 16 node 7).
+- 27 interface texts: the base type names FORT .. TERMINAL (`0x5AC-0x5B3`, no formula reads them), SUPPLY and EXCHANGE (`0x59B`,
+  `0x59C`, one past the facility names), a printf form of the shop question (`0x59E`; the game builds it from `0x59F`/`0x5A0`/`0x5A1`),
+  "Received ** G!" and its two pieces (`0x5BC-0x5BE`), two map popups (`0x5C3` tame stray monsters, `0x5C4` shelling), four blank
+  credit lines and the heading BATTLE PROGRAMMING (`0x5D8-0x5DB`, `0x5E9`; the credits cut-scenes skip them), FORMAT FAILED, the
+  free-space note and DELETE FAILED of the memory card (`0x640`, `0x642`, `0x657`), PROPERTY (`0xA5`), and the trait descriptions of
+  kinds 5 and 6 (`0x803`, `0x804`: no monster has those trait kinds).
+- 69 dialogue lines, most of them between lines of missions and cut-scenes that use their neighbours, for example in mission 1 (`0xA75-0xA77`, volunteers),
+  Yugi 11 (`0xC2C-0xC2F`, the briefing about Tea at AIR-SHRINE), Yugi 16 (`0xCC5-0xCD9`, a Dark Magician scene), Seto 17 and 18
+  (`0x10B8-0x10BE`, `0x10FA-0x10FD`, face-offs), and three runs of battle shouts that sit between cut-scene lines: `0xDC3-0xDCD`
+  (Dark Magician freed from the Mask of Darkness, between cut-scenes 15 and 16), `0x1189-0x1192` (between 31 and 32) and
+  `0x12AF-0x12B6` (after Joey 11's last line), plus `0x117C` "DUMMY". They look like cut or rewritten script parts.
 
 ### 4.8 Fixed-size limits
 
@@ -1810,7 +1854,7 @@ The disc image is 1,459,978,240 bytes. It has 179 files under `files/` plus the 
 | `Model/BATTLE00..19.MRG`, `LOCAL00..29.MRG` | 50 | 20 scenery archives each, cut by 21-word offset tables in the DOL; `BATTLE19`, `LOCAL27-29` are 0 bytes |
 | `texture/*.MRG` | 7 | TPL archives (5.2) |
 | `effect/B_MODULE.MRG`, `Z_MODULE.MRG` | 2 | REL modules (3.7) |
-| `sd_intr/SECTL.MRG`, `grp.pac`, `system.grp`; `sd_strm/str.pac` | 4 | sound (6.2) |
+| `sd_intr/SECTL.MRG`, `grp.pac`, `system.grp`; `sd_strm/str.pac` | 4 | sound (6.2; `system.grp` is read by nothing) |
 | `Movie/fka_opmv.thp`, `fka_trial.thp` | 2 | THP movies |
 | `icon/card_y.bin`, `card_s.bin`, `card_j.bin` | 3 | memory-card banner and icons, 16,384 bytes (RGB5A3 as the card stores them) |
 | `opening.bnr` | 1 | GameCube menu banner, read by nothing |
@@ -1886,13 +1930,16 @@ voice to the SDK. Finished voices are parked at priority 1 and stolen first, so 
 
 ### 6.2 Sound files
 
-`sd_intr/grp.pac` (60,596,544 bytes) starts with a 0x300-byte header of 192 `u32` bank offsets, of which 189 are used: bank 0 is UI,
-`1..0xBB` are monster id + 1 and `0xBC` is the common bank. The banks follow, each with a 0x6020-byte header (size, sound count,
+`sd_intr/grp.pac` (60,596,544 bytes) starts with a 0x300-byte header of 192 `u32` bank offsets, of which 189 are used: bank 0 holds
+the six music layers of group 7 (`0x8700-0x8705`), `1..0xBB` are monster id + 1 and `0xBC` is the common bank of group 0 (interface, skill-card cues, cut-scene sounds and the heroes' voice clips; 79 sounds). Banks `0xB8-0xBB` (monsters
+`0xB7-0xBA`) have no sounds, and header slots `0xBD-0xBF` are 0. The banks follow, each with a 0x6020-byte header (size, sound count,
 256 `SndSound` entries of 0x60 bytes) plus ADPCM data for ARAM.
 
 `sd_strm/str.pac` (171,233,472 bytes) starts with a 0x160-byte header of stream offsets, followed by the streams (music and
-jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 bytes) holds the cue slots (6.4). The driver reads
-`system.grp` (3.3 MB), but its role is not documented.
+jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 bytes) holds the cue slots (6.4). `sd_intr/system.grp`
+(3,299,456 bytes) is one bank in the same layout (64 sounds) that `main.dol` never names (no string, no path built from parts): an
+older copy of the common bank. 26 of its sounds are byte-identical to grp.pac sounds and its 22 kHz voice clips (32-61) are earlier,
+quieter masters of bank `0xBC`'s voice block (6.6).
 
 ### 6.3 Sound ids
 
@@ -1931,8 +1978,13 @@ pair through command 6, and `0x1009`, `0x100A`, `0x100C`, `0x100D` only ramp or 
 
 `SECTL.MRG` holds 248 cue slots: monsters `0..0xBA`, then 61 item slots, with 8 "etc" slots left empty. Each slot has 64 four-byte
 `SndCue`s: `type` (4 bits; files use 1 and 3; `0xF` ends the list), `mode` (2 bits: 1/2 restrict the cue to one value of a battle
-flag), `anim` (10 bits, the model animation id) and `sound` (`0x9000 | index in the actor's bank`). When a model animation starts,
-battle and map code walk the actor's slot and play the cues for that animation (`fn_800B99B0`, `fn_800B9A90`, `fn_800D1BE4`).
+flag), `anim` (10 bits, a tick of the attack effect, below) and `sound` (`0x9000 | index in the actor's bank`). While an attack
+effect runs, battle and cut-scene code walk the actor's slot and play the cues for that tick (`fn_800B99B0`, `fn_800B9A90`,
+`fn_800D1BE4`). The value compared with `anim` is the running effect slot's tick count (`effect_slot_age`), so a cue is a sound at a given tick of the
+attack effect. The battle (`fn_800B9A90`) plays a monster's slot with triggers 1 (basic attack) and 3 (special attack) into its group
+(1-6, bank `MON_ART(id) + 1`), and a skill card's slot (`0xBB + card`, `fn_800B99B0`) with any type into group 0 (bank `0xBC`). The
+cut-scene player (`fn_800D1BE4`) plays the slot of a running kind-0 module (`m->id`) with any type, into group `arg + 1`: the God
+summon cut-scenes use slots `0xB1-0xB3` this way (4.4). Item cue sounds are `0x903F-0x904E`.
 
 ### 6.5 Samples and streams
 
@@ -1945,6 +1997,37 @@ voice mixer L `0x7F00`/R `0x100`, right the reverse) of about 31 s, with a fade 
 32,028 Hz.
 
 Details: [sound-splits.md](sound-splits.md), [driver_state.h](../include/sound/driver_state.h), [driver.h](../include/sound/driver.h), [game-structs.md](game-structs.md) 4.14.
+
+### 6.6 What the game plays, and unused sounds
+
+Every way to a sound (2026-10-22): `snd_play`/`snd_fade` constants in the game code (no effect module calls the sound interface),
+the battle music choice (`fn_800C0F4C`: `battle_bgm[story][enemy is army slot 0]` = `0x1016`/`0x1019`, `0x1020`/`0x1022`,
+`0x1029`/`0x102B`; boss marshals `0x1031`-`0x1033`; `0x1018` for units without a marshal; `0x103F` in challenge mode), mission
+scripts (opcode 64), cut-scenes (opcodes 13, 14), the cue slots of the monsters that can fight (start units, mission enemy armies,
+script squads and gifts, the combination and fusion results and the Gods' second forms: all of `0..0xB0` and `0xB4-0xB6`), the skill
+cards' cue slots and the God summon cut-scenes' slots, and the sound event scripts (`0x10nn`, only streams). The timed sequences
+(`0xFnnn`) hold no entries and nothing plays one. `snd_play(0x44)` in the hub's mode 6 has kind 0 and plays nothing (probably meant
+`0x1044`, which nothing else plays). The debug menu's SE&BGM row can play any id.
+
+What exists but nothing reaches (`docs/labels.toml` marks them `unused`; `tools/sound_extract.py` decodes them):
+
+- grp.pac: 35 of 1,043 sounds (87 s): 29 of the common bank (`12`, `17` (a copy of the used `18`), and 27 of the 30 voice clips
+  `33-62` at 22,050 Hz: the game plays only `33` (Yugi), `43` (Seto) and `58` (Joey) when a map starts, so `34-42`, `44-57` and
+  `59-62` are the rest of the three heroes' voice sets), one sound of the cut-scene Slifer bank `0xB3` (index 2, 0 samples), and five
+  monster sounds no cue names (bank `0x05` sound 4, `0x14` 4, `0x3D` 2, `0x5B` 6, `0x6F` 3).
+- `system.grp`: all 64 sounds (170 s; 6.2).
+- str.pac: entries 66-73 (57 s as mono entries): 66-71 are byte-identical to bank 0's six layers (the game plays those instead); 70-71
+  and 72-73 are started only by `0x102E` and `0x102F`, which nothing plays; 72-73 (13.6 s) exist nowhere else. Entries 14-15 and 44-45
+  hold the same data (`0x1007` and `0x1016` play one track), and entries 0 and 1 are identical.
+- Sound event ids nothing plays: `0x1011`, `0x101B`, `0x1024` (the night variants of three map themes; their streams play through
+  the day ids), `0x102E`, `0x102F`, `0x1038`, `0x103B`, `0x103C`, `0x1044`; 14 ids are empty lists.
+
+`tools/sound_extract.py` (decomp side) reads the disc or its extracted files and writes WAV files: DSP-ADPCM with each sound's
+coefficients, predictor/scale and history, the sample count as the length (a bank sound's end address is one nibble past its last
+sample, a stream's is not its data end), loop points as a `smpl` chunk, streams as stereo pairs. Checked against the PC port's
+mix (`--check --compare <dump> --stream 2 --stereo`): the title theme (entries 2/3) at waveform correlations of 0.996 to 0.9997
+over several 4 s windows and gain 0.497 (the voice volume 64), and a skill-card cue (bank `0xBC` sound 63) inside the battle demo's
+mix at 0.987.
 
 ---
 
@@ -2067,8 +2150,11 @@ Never used: the debug menu (scene -1) and its PREVIEW scene 0 (complete and work
 switches to the title where the developer build switched to the menu, 1.5.1), the fog range adjustment (flags never set),
 `dbg.lsc` (the developers' mission script that a map started from the debug menu's LOCAL-MAP row loads; the name is in the code,
 the file is not on the disc), `MAPnnnW.DAT` (no decompiled reader), `fka_trial.thp`,
-`opening.bnr`, kind 2 (`E_`) effect modules, `BlankStageDef` records, `BATTLE19` and `LOCAL27-29` (0-byte files), and the ids
-`0xB1-0xB3` and `0xB7`.
+`opening.bnr`, kind 2 (`E_`) effect modules, `BlankStageDef` records, `BATTLE19` and `LOCAL27-29` (0-byte files), stages 23-26
+(`StageDef` records with scenery and `LOCAL23-26`: no mission's stage is above 22, only the debug menu's LOCAL-MAP could load them),
+`sd_intr/system.grp` (6.2), the unused sounds and streams of 6.6 (35 grp.pac sounds, str.pac entries 66-73, sound event ids
+`0x1011`, `0x101B`, `0x1024`, `0x102E`, `0x102F`, `0x1038`, `0x103B`, `0x103C`, `0x1044`) and the 228 unused messages of 4.7.
+(The ids `0xB1-0xB3` and `0xB7`, listed here until 2026-10-22, are the God summon cut-scene models, 4.4.)
 
 ---
 
@@ -2247,7 +2333,8 @@ These are things the code and the disc do not tell us yet.
 
 ### Content and data
 
-1. (Answered 2026-10-15, see 4.2.) The display models `0xB1-0xB3` and `0xB7` are cut-scene models: three God appearance animations (the same meshes and textures as the battle and title Gods, one long animation each) and Ra's golden sphere opening. Nothing in the game starts them; why they were left on the disc is not known.
+1. (Answered 2026-10-15 and 2026-10-22, see 4.2 and 4.4.) The display models `0xB1-0xB3` and `0xB7` are the God summon cut-scene
+   models (three God appearance animations and Ra's golden sphere), loaded by cut-scenes 45-50 together with modules b177-b179.
 2. The meaning of `MonsterDef` bytes `+0x0A` and `+0x0B`, the `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
 3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies (`MissionDef` `unk1/unk2/unk4` are answered in 4.5).
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
