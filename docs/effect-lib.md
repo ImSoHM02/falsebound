@@ -4240,3 +4240,48 @@ Tools (worktree `build/e8/`): `inl.py MOD INC OUT` (module source with one `.inc
 MARKER FN` (write the body back into the `.inc`), `pick.py BASE SPEC OUT names...` (apply named `vr.py` choices), `dis.py`,
 `s_*.py` (the `vr.py` specs of this lane), `hfedit*.py`; with lane 7's `vr.py`/`dd.py`/`soff.py`/`rmap.py`/`mv.py`/`roles.py`
 (`build/e7`), lane 6's `climb.py` (`build/link6`), lane R's `fsc.py`/`wform.py` (`build/r`) and `linkmod.py` (`build/nl`).
+
+
+## Link lane 9 (2026-10-23)
+
+Eleven modules linked (69 to 80 of 233): b095, b108, b109, b112, b144 (the disc/beam/tail2/debris modules with a burst), b036,
+b038 (the 256-mote grid modules), b012, b033, b042, b139 (the grid and orb ring modules). Exact effect functions 4,807 to 4,926
+by report.json; fuzzy 0 dropped; `equiv_check` WARN 115, `behav_check` 0 HIT / 38 SOFT.
+
+Ranking: `build/e9/rankall.py` compiles every unlinked module and counts, per function, the differing words with registers,
+branch targets and float load displacements masked ("core" words). With the pool displacements out of the way it showed
+that most library bodies at 99.9% were pool-only and that whole modules hung on one or two bodies or on `.rodata` alone.
+
+What it took:
+* **`.rodata` of stripped libraries.** Every one of these modules missed literal runs that belong to library bodies the
+  module does not call: the spline library (`fx_spline3`, `fx_splines_step`), `fx_tails_step`, `fx_strips_step`,
+  `fx_rings_step` (b086), the 256-mote part (`fx_motes256_init_dead`, `fx_motes256_step`, `fx_motes256b_place`,
+  `fx_part_draw_r1`, b038), the grid and orb library start states. `build/e9/findseq.py HEX` finds a word run in every
+  module's pool; a linked module that has it names the body. The grid modules' own inits have the same bodies as the
+  library starts, so the library copy is included under another name (`#define fx_grid_init_p6 fx_grid_init_lib`) and the
+  module's own init after `_unresolved` (the work typedefs are include-guarded).
+* **Disc/beam family `_unresolved`** (`build/e9/fam9.py`): `Vec pt[2]` for the target points, `rot.y += K`, tail delays as
+  `k * 2`, `(rand() >> 4) & 0xFF` seeds, `u8` debris delay, writable colours with `FX_BURST_COLOR_QUAL`; then link lane 6's
+  `famrun.py` (index stores, `s32 slot`), a counter-role search and a declaration permutation. b109's outer tail loop counts
+  with `cmd`, and its per-row tilt `switch (k)` has an empty `case 2: break;` (the target's switch has one more branch to the
+  end than a two-case switch; the loop runs k over 0..2).
+* **Shared bodies made exact**: `fx_orbs_draw` (24 modules), `fx_orbs_step` (23), `fx_motes256_init`, `_p1`,
+  `fx_dual128_init_p1`-`p15` (store order), `fx_path_init`, `_p1`, `fx_path_update`, `fx_motes128f_place_n1`,
+  `fx_pulses4_step_r1`, `fx_surge16_step`; code-neutral extra parameters for `fx_pulses4_step_r1` (scratch) and
+  `fx_collect_targets_2_r2` (`cmd`), both included by z151 only.
+
+Not linked yet:
+* b074, b077, b086: everything but `fx_tailgen_step` (33 register words; 5,040 declaration orders and the counter types tried).
+  Their exact `_unresolved` (writable form, with the library includes) are saved as `build/e9/b074_w.c`, `b077_w.c`,
+  `b086_w.c`: copy them over the sources in the commit that links them.
+* b176: exact but for the jump table of its frame switch, which the `data_type` pragma moves from `.data` to `.rodata` (the
+  z098 question; `build/e9/b176_a.c`).
+* z151: only `_unresolved` (3 words, the pool anchor scheduled before the controller copy; hard-functions row).
+* z097, z149: `fx_path_place_bc` and `fx_path_draw_bc` left (`.rodata` identical).
+* Not touched: `fx_loops_step` (b143 and five more modules), b104, b155, b120, b053/b069, b061/b057.
+
+Tools (worktree `build/e9/`): `rankall.py` (module ranking), `mcheck.py MOD [SRC]` (every function and `.rodata` of one module),
+`d9.py MOD FN [SRC] [-r]`, `rod.py`, `rows.py` (`.rodata` diffs), `findseq.py`, `incvar.py` (include sets against `.rodata`;
+write the base to `build/`, not `src/`), `inl.py SRC OUT INC...`, `fam9.py`, `grfix.py`, `sr_gen.py`/`sr_*.py` (counter roles),
+`sp_*.py` (variant specs for lane 7's `vr.py`), `vrall.py`, `fix_pinit.py`. They need lane 7's `build/e7`, lane 6's
+`build/link6`, lane R's `build/r`, `build/link1`, `build/nl`, `build/run9` and `build/cw/sdk_tools`.

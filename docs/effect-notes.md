@@ -45,11 +45,11 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
 
-69 of 233 modules are linked (2026-10-21; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more) and link lane 8 (b103)):
+80 of 233 modules are linked (2026-10-23; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more), link lane 8 (b103) and link lane 9 (eleven)):
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
 b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b103, b111, b113, b114, b116, b117, b118, b129,
 b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
-b181, b182, z267, z276, z278.
+b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144.
 
 ## 2. Workflow and gates
 
@@ -319,3 +319,8 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
 - **Several `Vec` copies of a corner array whose stack slots are 12 bytes apart with gaps** are elements of arrays of the same length: `fx_tubes_step`'s previous and first corners are `Vec pa[8], pb[8], fa[8], fb[8]` (elements 1, 2, 5 and 0, 3, 4 used), not twelve `Vec`s (frame 0x3E0 exact; link lane 8).
 - **A block that is a copy of another with two axes swapped keeps the per-vertex store order of the copy** (`v[k].z, .y, .x` in the second half of `fx_tubes_step`); a reversed run of stores is a chain (`v[3].x = v[3].y = v[3].z = 0.0f`).
 - **The `p` local of the two-point spawn loops** goes right after `ot` among the declarations, with `p = &pts[j]` at the loop top and the loop counters searched as roles (b103: the 0x20 loop on `k`, the motes loop on `i`); the point zero stores in z/y pairs; beam and mote lives chained (`life = life_max = 0x18`); the noise fill as `fx_noise_fill` (link lane 8).
+- **A module whose own init has the same body as the library's stripped start** (link lane 9: b012, b033, b036, b038): include the library copy uncalled under another name at its pool place (`#define fx_grid_init_p6 fx_grid_init_lib` / `#include` / `#undef`, the work typedef is include-guarded) and the module's own init after `_unresolved` (declared after the `.init` pragma). Missing literals of a stripped library: try including the library bodies a sibling module calls (`fx_spline3`, `fx_splines_step`, `fx_tails_step`, `fx_strips_step`, `fx_rings_step`, the 256-mote part) before writing a `_dead` stand-in; `build/e9/findseq.py` finds the run of words in other modules' pools and so the body that owns it.
+- **Disc/beam/tail/debris family `_unresolved`** (b095, b108, b109, b112, b144): the two target points are `Vec pt[2]`, rotation updates `rot.y += K`, running tail delays are `k * 2` of the inner counter, the beam seed `(rand() >> 4) & 0xFF`, the debris delay a `u8`; then a counter-role search (b109's outer loop counts with `cmd`, b112's tails loop on `j`/`k` as in b059) and a declaration permutation. b144 computes `dy` with `dx`/`dz` before the square root.
+- **Unrolled init loops**: the shape of the exact `fx_motes256_init_p3` (`int` counter, `w->alpha[i] = 0`, `return fx_tex_status(w->tex)`) fixed `fx_motes256_init` and `_p1`; `fx_path_init` wants signed counters for the nested loops with the innermost declared first.
+- **Orb library**: `fx_orbs_draw` exact in all 24 includers from `fx_orbs_draw_a`'s statement shape plus the uv divisions in the order `v1, u0, u1, v0` (declared `v1, u1, v0, u0`); `fx_orbs_step` progress as `w->prog_x[i] += w->base_x + w->rate_x * w->frame;`; the dual128 inits store `f338` before `f33c` (not the base `fx_dual128_init`).
+- **A float temp coalesced with another value**: reuse the first block's variable (`ra`) for the second radius instead of a new `rb` (`fx_motes128f_place_n1`); found by a product over which variable takes each value.
