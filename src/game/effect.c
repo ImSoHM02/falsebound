@@ -4984,10 +4984,10 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
     s32 result;
     s32 other;
     s32 all;
+    s32 sh;
+    s32 mode;
     s32 eff;
     s32 filt;
-    s32 mode;
-    s32 sh;
 
     sk = fn_800A5660(skill);
     result = 0;
@@ -5035,16 +5035,22 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
         case 9:
         case 10:
         case 11:
-        case 12:
+        case 12: {
+            s32 filt;
+
             filt = 1;
             if (eff == 1) {
                 filt = 2;
             }
             all = fn_800AE304(filt, 0xFFFF);
-            result = fn_800AE304(filt | (1 << (mode - 3)), 0xFFFF);
+            filt |= 1 << (mode - 3);
+            result = fn_800AE304(filt, 0xFFFF);
             other = all & ~result;
             break;
-        case 13:
+        }
+        case 13: {
+            s32 filt;
+
             filt = 1;
             if (eff == 1) {
                 filt = 2;
@@ -5053,6 +5059,7 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
             result = fn_800AE304(filt | 0x400, 0xFFFF);
             other = all & ~result;
             break;
+        }
         }
     }
     if (out != NULL) {
