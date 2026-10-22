@@ -519,7 +519,8 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
 * The meaning of the 16 `debug_var` slots other than 6 (map stage), 7 (story /
   mode), 5 (hub), 3 (battle arena), 11 (overlay level).
 * The unit/battle "terrain trait" kinds 7..13 of `MonsterDef.trait[].kind`
-  match terrain ids 0..6 (`fn_800A5CFC`); the exact names are unknown.
+  match terrain ids 0..6 (`fn_800A5CFC`). (Answered 2026-10-22 from the trait descriptions, message `0x7FE + kind`: road, field,
+  wasteland, forest, mountains, water, castles and towns; `game-engine.md` 4.2.)
 
 ### 4.10 Memory card save file (from `save.c`, branch `worktree-agent-ad170c7d8371ab169`)
 

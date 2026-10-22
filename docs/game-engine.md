@@ -503,7 +503,7 @@ entries). Each story has one more script than `MissionDef` entries, probably the
 | Offset | Content |
 |---|---|
 | `0x00` | header: byte 0 = 1 plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 = the mission's number in its story (not read), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.unk36`), byte 0x10 unknown |
-| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (0xFF none), value / 10 (gold), a byte stored as `unk24`, event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]`, `lose_msg[3]` (u16 message ids, 0xFFFF none) |
+| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `unk24` (the player gets it, with the value in gold, the first time a player unit takes the base: `fn_800A6EBC` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]`, `lose_msg[3]` (u16 message ids, 0xFFFF none) |
 | `0xA8` | sixteen 8-byte unit placements: mode 0 = in a base, mode 1 = on the map at s16 (x, z) |
 | `0x128`, `0x12A` | two u16 entry points: `0x128` where the story hub resumes (the skip record that ends the intro, 3.3 "How a script runs"), `0x12A` the start of the map part (the interpreter begins three commands earlier on the debug and challenge path); 0xFFF0 or 0 = none |
 | `0x12C` | four bytes, always `00 00 00 5A`, not read |
@@ -841,7 +841,9 @@ The special attack (`fn_800B6414`) uses `ATK +- fx.eff_val`. Skill cards use `fn
 5 sacrifices ally HP into the attack and 6 changes energy.
 
 There are eight status effects with timers (`BattleMonster.status_word[8]`, set by `fn_800B81C0`, ticked by `fn_800B8758`);
-statuses 4-7 can be blocked by the `immune` trait. Special attacks need `req_level` and may need specific allies beside the
+statuses 4-7 can be blocked by the `immune` trait. Status 6 forbids the special attack (`fn_800B7ED4`, for the user and its
+combination partners), status 7 adds 750 in 1,000 to the chance that the monster's attacks and statuses miss (`fn_800B76F0`,
+`fn_800B5C1C`), the effects that match the game's own descriptions of Confusion ("rob the enemy of its special powers") and Blind. Special attacks need `req_level` and may need specific allies beside the
 monster (`link_a/link_b`). Passive abilities and up to three traits (`MonsterDef`) add class bonuses, statuses on hit or drain
 energy.
 
@@ -1319,16 +1321,38 @@ range-checked getters. Field names are proposals; offsets are facts.
 `MonsterDef` ([card.h](../include/game/card.h), 0x3A bytes x 0xBB at `0x80175540`, getter `fn_800A58D4`) holds the following, in
 roughly this order:
 
-- the icon class and the growth class (4 bits, the row of the level table);
-- `slot_mask` (bit n = usable in unit slot n; bit 2 = granted in challenge mode) and the start energy;
-- the move kind and speed class (0-4), the size class (unit radius) and the start affinities `aff[3]`;
+- the icon class and the growth class (4 bits, the row of the level table). The class (`unk0_hi`) is the monster type the
+  killer abilities, the class-bound equipment and the class target modes test: 0 Dragon, 1 Spirit, 2 Beast, 3 Warrior, 4 Fiend
+  (the game's texts say "Dark Monsters"), 5 Spellcaster, 6 Machine (the passive and equipment descriptions of the text bank name
+  them; every playable monster's class matches its type);
+- `slot_mask` and the start energy. `slot_mask` bit 0 = the model has a walk animation (set 4), bit 1 = it has a special-attack
+  animation (set 3): without the bit, `model_resolve_set` plays set 0 (idle) for 4 and set 1 (basic attack) for 3; bit 2 = owned at
+  the start of challenge mode (`fn_800A7F74`). (Until 2026-10-22 this file read bits 0 and 1 as "usable in unit slot n".)
+- the move kind (0 flying, 1 walking, 2 swimming; trait 4 "Aerial" sets 0, marshal ability 0 tests 2) and speed class (0 fastest
+  to 4 slowest), the size class (high nibble: unit radius) and the start affinities `aff[3]`;
+- `unk4`, copied to `MonsterStats.unk3` (0..99): the luck stat. It is the critical-hit chance of the attacker (3.6) and the chance that
+  the target avoids a hit or a status (`fn_800B76F0`: `unk3 * 5` in 1,000, `unk3 * 20` while guarding, +750 when the attacker has
+  status 7); trait 15 adds 10. `unk5` is the roster's initiative base (`MonsterRoster.unk2`, lower acts first);
+- `unkA` and `unkB`: the monster's position in the card menu's book order and alphabetical order (sort keys of the
+  `lbl_8018CAD0` comparators, also printed as numbers there);
 - the effect module of the special attack (12 bits plus a 4-bit argument; which monster uses which module: 4.4);
-- base HP/ATK/DEF and the model size x/y/z (tenths of a unit);
+- base HP/ATK/DEF and the model size x/y/z (tenths of a unit; half extents of the model's bounds, so they set the spacing of
+  monsters in battle and the zoom of menu previews);
 - two animation-frame windows (`anim_win`);
-- the passive ability `pas`: required level, kind, value. Kind 0 is a status on hit, 1-7 a bonus against class kind-1, 8 raises
-  the target's initiative value and 9 may drain energy;
-- the special attack `fx`: required level, target kind and mode, direction flag, values;
+- the passive ability `pas` (the game's "Battle Art"): required level, kind, value. Kind 0 is a status on hit (value high byte =
+  status, low byte = chance/duration), 1-7 a bonus of `value` to the attack against class kind-1 (the "-Killer" arts), 8 raises
+  the target's initiative value, 9 may drain energy and 10 makes the attack impossible to dodge (`fn_800B76F0`);
+- the special attack `fx`: required level, effect kind, target mode, a mode byte, values (below);
 - three traits: required level, kind, value.
+
+The special attack's second byte (`fx.target_kind`, in fact the effect kind) picks the battle phase `0x1C + kind`: 0 damage (ATK
+plus `eff_val`, minus it when `eff_up` is 2; `eff_up` 1 also lowers the target's ATK by `eff_val2`), 1 combination (`eff_up` 0: one
+partner, the monster id in the low byte of `eff_val2`; otherwise two partners, the ids in its high and low bytes; both must stand
+beside the user, `link_a`/`link_b`), 2 heal (`eff_val * 100 + level * 50` hundredths of a percent of the target's maximum HP), 3 status,
+4 revive (the target filter takes the fallen), 5 ATK, 6 initiative and 7 energy up (`eff_up` nonzero) or down by `eff_val`, and 8 a
+damage special usable only while a permanent card with `sub_effect` 2 is equipped (`fn_800C0604`; Basic Insect's Laser Cannon Armor,
+Kuriboh's Multiply), otherwise like 0. `fx.target_mode`: 0 one own monster, 1 all own, 2 the user, 3 one enemy, 4 all enemies, 5 everyone,
+6-12 everyone of class mode-6, 13 everyone with the night trait (`fn_800B7BFC`, `fn_800AE304` filter `1 << (mode - 3)` and `0x400`).
 
 Byte layout (all multi-byte values big-endian, bit-fields from the top): the 20 bytes at `+0x1A..+0x2D` are one flat run, not three
 overlapping views: `anim_win[2][2]` (4 `u16`, `+0x1A..+0x21`), `pas` (`req_level`, `kind`, `u16 value`, `+0x22..+0x25`) and `fx`
@@ -1341,8 +1365,14 @@ relies on bit-fields being allocated from the top (console) or from the bottom (
 the same four bits.
 
 The trait kinds seen are 0 speed -1, 1 status at battle start, 2 immune, 3 attack bonus, 4 move kind reset, 5 and 6 terrain tests
-(no stat effect), 7-13 bonus on terrain 0-6, 14 night bonus, 15 critical stat +10 and 0x15 reduced damage taken. The bytes `+0x0A`,
-`+0x0B` and part of `+0x1A..` are unknown.
+(no stat effect), 7-13 bonus on terrain 0-6, 14 night bonus, 15 critical stat +10, 16-20 magic levels 1-5 and 0x15 reduced damage
+taken. The game's trait descriptions (message `0x7FE + kind`) name them: 0 Swift, 1 Super Stamina, 2 Status Guard, 3 Magic Craft,
+4 Aerial, 5 "moves slowly on land" and 6 "at home on the land too" (sea monsters), 7-13 Road, Field, Wasteland, Forest, Mountain,
+Water and Castle (and town) Adept, 14 Night Adept, 15 Lucky, 16-20 level 1-5 magic, 21 Armor. So the terrain ids are 0 road, 1 field,
+2 wasteland, 3 forest, 4 mountains, 5 water, 6 castles and towns, 7 none. The magic levels gate the usable cards: the card menu
+(`fn_800C7C78`) offers a card of category 5 + n (level n + 1 magic) only to a monster whose highest active magic trait is at least
+that level. The byte `+0x09` (0 in every entry; with `aff[3]` it reads like an RGBA colour, and the affinities are shown as a coloured
+orb) and part of `+0x1A..` are unknown.
 
 Ids `0..0xB0` (177) are the playable monsters. `0xB4..0xB6` are the second forms of the three Egyptian Gods `0xA1..0xA3`, summoned in
 battle. `0xB8..0xBA` are the title-screen models (card numbers `0x37A..0x37C`). `0xB1..0xB3` and `0xB7` are referenced by no code
@@ -1358,7 +1388,10 @@ model and picture.
 affinities and then replays the level-ups (`fn_800A63AC`). Per level it takes row `(level - 1) / 5 + growth_class * 20` of the
 growth table (`0x801782A0`, 12 classes x 20 groups x `GrowthRec` {min, max, hp, ?, energy}). It adds a random value in [min, max)
 to ATK and, separately, to DEF, and adds `hp + random` to HP when `max > min` (all capped at 9999, rolls from `HSD_Rand`). Every
-fifth level it adds `energy` (cap 12).
+fifth level it adds `energy` (cap 12). The HP roll uses the ATK/DEF range's width: `hp + [0, max - min)`. The record's fourth byte
+looks like the top of an HP range (`hp..byte3`, the reading a table editor would expect) but nothing reads it, and in 210 of the 240
+records `byte3` is not `hp + (max - min) - 1`, so the HP a monster gains per level is not the range the table seems to give (class 11
+group 10: the table says 9..20, the code gives 9..22).
 
 Computed stats (`fn_800A5CFC` into `ArmySlotMonster.stats`) start from the roster values. Trait effects come first: a
 matching-terrain trait gives -10 initiative, +500 ATK/DEF and +1 energy, and the night trait gives smaller bonuses at time of day 2.
@@ -1389,13 +1422,31 @@ formations of the slots that are still locked are what NEW GAME's clear left, al
 so code that walks the formations must test `fn_800A76B8` (unlocked) first; the game's own users do. The marshal names are text
 messages `0x172 + MarshalDef index`.
 
+**Marshal abilities.** `MarshalDef.ability` is active from `ability_level` (0 = none); its name is message `0x29 + ability`, its
+description `0x814 + ability`. 0 Navy: monsters of move kind 2 (swimming) get a speed class 2 faster (`fn_800A5CFC`); 1 Constructor:
+facilities cost three quarters while such a marshal is in the base's garrison; 2 Discount: shop items cost three quarters; 3 Healing:
++1 hit point per rest tick in a base (3.5); 4 Master of the Egyptian Gods: sets the side's `marshal_active` in battle (`effect.c`),
+which the God summon needs. The three marshal stats map to the growth table's columns as A = ATK/DEF, B = HP, C = energy (the
+period in levels after which each stat grows by one, up to 10).
+
 ### 4.4 Skill cards
 
 `SkillDef` (0x3D x 0xE at `0x801788BE`, `fn_800A5660`) has a `category`: 0 is a permanent stat card adding `value` to ATK, and 5-9
 are usable attack cards that add the user's power. `target_mode` (0-13) is shared with the special-attack target modes. `effect`
-is 0 heal %, 1 revive, 3 status-related, 6 combination, and so on; the computer player tests these, and the meanings are inferred
-from that use. The rest of the record is `sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and
-`max_uses` (3 bits), and an effect module id. 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
+picks the battle phase `0x45 + effect`: 0 heal (`fn_800B51C0`), 1 revive (`fn_800B4F7C`), 2 damage (`fn_800B4A40`), 3 status
+(`fn_800B4854`), 4 buff (`fn_800B44E4`), 5 debuff (`fn_800B4308`), 6 combination, 7 summon (the God cards). The rest of the record is
+`sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and `max_uses` (3 bits), and an effect module id.
+512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
+
+The category says who may carry a card (`fn_800C7C78`, the card menu's list for one monster): 1-3 anyone (1 the healing and
+revival cards, 2 the other battle items, 3 only the two `--DUMMY--` entries 0x3A and 0x3B), 4 a transformation item for the monsters of the 7-rule table `lbl_8017A9E8` (monster,
+equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching magic trait, 4.2). For a permanent card (category 0)
+`target_mode` is the equipment restriction: 0 any monster, 1-7 class `target_mode - 1`, 8 Spirit or Warrior, 9 the three Harpie Ladies
+(0xA7-0xA9), 10 Basic Insect (0x67), 11 Kuriboh (0x54); and `sub_effect` its extra: 0 a status on hit (as the passive kind 0),
+1 certain critical hits against class `value2` (negative = every class), 2 enables a special attack of effect kind 8, 3 the attacks
+cannot be dodged, 4 +1 energy and +10 luck (`fn_800A5CFC`; the comment in `card.h` says speed, the code adds energy). The first byte
+of every record (`unk0`) is the level a monster needs to carry the card (`fn_800C7C78` lists a card only when `unk0 != 0` and
+`unk0 <= level`); every retail card has 1.
 
 **Effect modules of special attacks and skill cards.** `MonsterDef` and `SkillDef` name their effect the same way: the 12-bit
 `fx_module` is a slot of `effect/Z_MODULE.MRG` (module `z<n>`, kind 1 of the loader; 0xFFF = none) and the 4-bit `fx_arg` is passed to
@@ -1704,10 +1755,16 @@ The 4,791 messages (format in 2.6) are packed by formula in adjacent blocks:
 | monster name | `id + 0xB7` (`0xB7..0x171`) |
 | marshal names | `0x172 + marshal` |
 | trait names | `id * 3 + i + 0x321` |
-| special-attack names | `id + 0x1AB` / `id + 0x266` |
-| their descriptions | `id + 0x690` / `id + 0x747` |
+| passive ability ("Battle Art", `pas`) name / description | `id + 0x1AB` / `id + 0x690` |
+| special attack (`fx`) name / description | `id + 0x266` / `id + 0x747` |
 | trait descriptions | `kind + 0x7FE` |
+| marshal ability name / description | `0x29 + ability` / `0x814 + ability` |
+| facility names (kinds 1-7) | `0x593 + kind` (Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit) |
+| skill card names | `0x552 + id` |
 | command menu labels | `0x35..0x40` |
+
+(The map's unit info and its tool tips show `0x1AB` with icon `0x36` while `pas.req_level` is reached and `0x266` with icon `0x35`
+while `fx.req_level` is reached, `unit_800060C8.c`; until 2026-10-22 this table called both pairs special-attack texts.)
 
 There is no per-monster flavour text. The blocks are laid out for ids `0..0xB6`, so ids `0xB7..0xBA` would read the next block.
 For ids `0xBB..0xFE` the six formulas land in six ranges that do not overlap (names `0x172..0x1B5`, special 1 `0x266..0x2A9`, special 2
@@ -1843,7 +1900,7 @@ jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 
 
 | Ids | Meaning |
 |---|---|
-| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (music and jingles streamed from `str.pac`; `0x1001` title jingle, `0x1036` played when a game starts, `0x1037` mission won, `0x1039`, `0x103A`, `0x1041` result jingles) |
+| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do) |
 | `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9021` in group 0: `0x9001` cancel, `0x9002` decide, `0x9005` done, `0x9006` cursor, `0x900A` error) |
 | `0x8nbb` | the same with volume B (looping music layers `0x8700-0x8705` in group 7) |
 | `0xFnnn` | timed random sequences (stepped every 16 frames) |
@@ -1855,6 +1912,20 @@ mono/stereo switch live in the driver and the save. The event scripts are `-1`-t
 table; pointer table of 69 entries at `0x8018E118`). The runner (`fn_800DEC70`, through `fn_800DEC44`) receives the sound id as a
 `u16` and stores it as the id of every stream request it queues (`fn_800DFEC8`, `SndStreamReq.id`); the dispatcher passes the whole
 command word, so only its low 16 bits survive.
+
+What the scripts of `0x10nn` do (`lbl_8018E118`, [unit_800E25F4.cpp](../src/sound/unit_800E25F4.cpp); commands: 1 voice mask, 2 and 6
+start the `str.pac` stream of header entry `key` on stream voice `slot` with fade, delay and volumes, 4 and 5 volume/pitch ramps,
+16 fade a mask, `type` 3 = then stop, 32 and 33 set voice volumes). Single tracks are a stereo pair of header entries (2n, 2n + 1) on
+voices 4 and 5: `0x1001`-`0x1008` entries 2-17, `0x1034`/`0x1035` 18-21, `0x1040`, `0x1042`, `0x1043` 22-27, `0x1016`, `0x1018`,
+`0x1019` 44-49, `0x1020`, `0x1022` 54-57, `0x1029`, `0x102B` 62-65, `0x102E`-`0x1033` 70-81, `0x103F` 82-83. The map themes run four
+voices 0-3 at once (a day pair and a night pair, entries 28-31, 32-35, 50-53, 58-61) and the day and night ids of one map (`0x100E`/`0x100F`,
+`0x1010`/`0x1011`, `0x101A`/`0x101B`, `0x1023`/`0x1024`) start the same four streams and differ only in the command-32 mask that
+picks the audible pair; `0x1012`-`0x1015` add a pair (36-43) over entries 0-1. `0x1036`-`0x1039`, `0x103B`, `0x103C`, `0x103E` start
+nothing: they fade the music voices out and stop them (mask 48 = voices 4-5, mask 15 = the map voices; `0x1037`, which opcode 39
+plays on a won mission, fades the map music over 2 s), `0x103A`, `0x1041` and `0x1044` are volume ramps, `0x103D` replays the title
+pair through command 6, and `0x1009`, `0x100A`, `0x100C`, `0x100D` only ramp or fade; `0x100B`, `0x1017`, `0x101C`-`0x101F`, `0x1021`,
+`0x1025`-`0x1028`, `0x102A`, `0x102C`, `0x102D` are the empty list. (Until 2026-10-22 this section called `0x1036`, `0x1037`,
+`0x1039`, `0x103A` and `0x1041` jingles.)
 
 ### 6.4 Cue tables (sounds that follow animations)
 
