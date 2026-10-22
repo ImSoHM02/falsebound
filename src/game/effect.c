@@ -720,12 +720,12 @@ void fn_800C0F48(s32 side, s32 mon, s32 v)
 void fn_800C0DE8(s32 flags)
 {
     BattleSide* bs = lbl_801BF7E0.side;
-    s32 mon;
-    s32 side;
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* bm;
     ArmySlotMonster* from;
     s32 ms;
+    s32 side;
+    s32 mon;
 
     for (side = 0; side < 2; side++, bs++) {
         bm = bs->monster;
