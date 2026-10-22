@@ -6,7 +6,7 @@
 #   label   string, a short name
 #   source  "code"       the meaning follows from the decompiled code or the game's data tables (and the file says how)
 #           "game-text"  the label is a name the game itself shows (its message bank), for what the id indexes
-#           "research"   a third-party label that the code does not contradict but cannot prove
+#           "research"   a label from Tom and ZZNap1's research sheets (CREDITS.md) that the code does not contradict but cannot prove
 #   note    string, optional: evidence, users, caveats
 # Section-specific optional keys: sound_event.streams (str.pac entries the id starts), sound_event.unused / stream.unused /
 # grp_sound.unused (true when nothing in the game reaches it, docs/game-engine.md 6.6), file (archive name).

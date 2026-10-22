@@ -15,6 +15,9 @@ file format, an original bug) goes here, in the same commit that records it else
 ids and addresses, say how sure you are, and cite the header or source. Put no game content (text, art, audio) in this file, only
 identifiers and numbers. Findings about our tooling belong in the matching docs.
 
+Several facts here were first documented in the research sheets of Tom and ZZNap1 (Falsebound Kingdom Discord) and adopted
+after checking them in the code; see [CREDITS.md](../CREDITS.md).
+
 ---
 
 ## 1. Overview and main loop
@@ -1316,7 +1319,7 @@ range-checked getters. Field names are proposals; offsets are facts.
 sounds, `BATTLEnn`/`LOCALnn` archives (how arenas and stages are chosen, which missions use each stage), the records of `SYSTEM`,
 `EVENT`, `GENERAL`, `PICTURE`, `MINIMAP` and `BASE.MRG`, and kind codes (facility, base attitude, class, move kind, trait, terrain,
 marshal ability, passive, special effect, skill effect, status). Every entry is `id`, `label`, `source` (`code`, `game-text` = a name
-the game shows, `research` = a third-party label the code does not contradict but cannot prove) and an optional `note`; the file's
+the game shows, `research` = a label from Tom and ZZNap1's research sheets, see [CREDITS.md](../CREDITS.md), that the code does not contradict but cannot prove) and an optional `note`; the file's
 header describes the schema. 834 entries (2026-10-22): 241 `code`, 456 `game-text`, 137 `research`.
 
 ### 4.1 Ids and sentinels
