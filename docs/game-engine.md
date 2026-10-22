@@ -230,7 +230,8 @@ count, public-symbol count, extern count, version), the data block, the relocati
 data), the public-symbol table (offset plus name), the extern table and the name strings. `HSD_ArchiveParse`
 ([archive.c](../src/sysdolphin/baselib/archive.c)) checks `file_size` and relocates every pointer in place. The game looks up one
 symbol, `scene_data`, a `SceneData` `{ ModelSetDesc** models; SceneCamera* camera; SceneLightSet** lights; SceneFogSet* fog; }`.
-All 601 archives have four roots, and the code reads the first two. A model set names a joint tree and terminated arrays of
+Every archive has a model-set list, a camera and a light-set list; only 41 of the 601 have fog (all of them monster archives; the
+other 560 leave the fog root NULL). The code reads only the first two. A model set names a joint tree and terminated arrays of
 animations, material animations and shape animations. Display lists, vertex arrays, texels and keyframe streams are GameCube-native
 (big-endian) and never parsed.
 
@@ -507,8 +508,8 @@ entries). Each story has one more script than `MissionDef` entries, probably the
 
 | Offset | Content |
 |---|---|
-| `0x00` | header: byte 0 = 1 plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 = the mission's number in its story (not read), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.unk36`), byte 0x10 unknown |
-| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `unk24` (the player gets it, with the value in gold, the first time a player unit takes the base: `fn_800A6EBC` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]`, `lose_msg[3]` (u16 message ids, 0xFFFF none) |
+| `0x00` | header: byte 0 non-zero (1 or 12 on the disc; `fn_800240F4` tests only for non-zero) plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 not read (it matches the mission's number in its story only in y01-Y17: Y18-Y23 and S20-S22 hold 17, the other S and J scripts 1, J09 0), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.unk36`), byte 0x10 unknown |
+| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `unk24` (the player gets it, with the value in gold, the first time a player unit takes the base: `fn_800A6EBC` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]` at 0x9C and `lose_msg[3]` at 0xA2 (u16 victory and defeat condition message ids, 0xFFFF none) |
 | `0xA8` | sixteen 8-byte unit placements: mode 0 = in a base, mode 1 = on the map at s16 (x, z) |
 | `0x128`, `0x12A` | two u16 entry points: `0x128` where the story hub resumes (the skip record that ends the intro, 3.3 "How a script runs"), `0x12A` the start of the map part (the interpreter begins three commands earlier on the debug and challenge path); 0xFFF0 or 0 = none |
 | `0x12C` | four bytes, always `00 00 00 5A`, not read |
@@ -737,6 +738,12 @@ team out is only carried out after that menu is closed.
 The clock runs from the script's start time to its end time, which is the TIME LIMIT gauge. For debug and challenge starts,
 `debug_var[7]` selects the start: 07:00, 17:00, 19:00 or 12:00 plus map mode `0x3E7`. Reaching the end time runs the script's lost
 branch. Fog and lights blend three keys (morning, day, night) of the stage's fog and first three lights as the hours pass.
+
+**The button code (the Konami code).** In map mode 0 and phase 0 the map update `fn_8001CFEC` feeds controller 1 to `fn_80026718`
+(`MapScene.unk44` holds the step), a ten-step detector of newly pressed buttons: Up, Up, Down, Down, Left, Right, Left, Right, B, A
+(any other press starts over). When the tenth matches it plays a voice clip by story (`0x9021` = clip 33 in Yugi's, `0x902B` = 43 in
+Seto's, `0x903A` = 58 in Joey's), adds 573 (`0x23D`, Ko-na-mi) gold and resets the step, so it can be entered again and again on any
+map. It is the only use of those three clips (6.6).
 
 An engagement starts when a unit reaches an enemy base or meets an enemy. That sets the selection, map mode 9 and flag `0x400`, and
 `fn_800240F4` pushes the battle. The map modes are 0 play, 3 intro, 4 end of mission, 9 engagement and `0x3E7` debug; modes 3, 4, 9
@@ -1297,10 +1304,10 @@ bytes in total. Other sector sizes are refused with message 0x63F, and saving ne
 | `0x00`, `0x20` | comments |
 | `0x40` | banner and five icons (0x4000 bytes from `icon/card_{y,s,j}.bin` by story, RGB5A3) |
 | `0x4200` | header: u16 checksum, u16 version 1 |
-| `0x4400` | payload, written rounded up to `0x1160`; the extra 0x14 bytes are the first bytes of the player's runtime `ArmySlot[0]`, i.e. pointers, and are ignored |
+| `0x4400` | payload, 0x1160 bytes (the first `0x114C` bytes of `GameData` rounded up to 32, `fn_800A520C`); the last 0x14 bytes are the start of the player's runtime `ArmySlot[0]` (pointers): they are inside the checksum and a load copies them back (`save.c`, the memcpy of `data_size`), and the game rebuilds that structure before using it |
 
-The checksum is the XOR of every big-endian halfword of the payload, XOR `0x4C6B`, computed with the checksum field zeroed. The version
-halfword is written after the checksum and is not covered by it. (The PC build's saves are PC-native: its `GameData` has a roster of
+The checksum (`fn_800D40E4`) is the XOR of every big-endian halfword of the 0x1160 payload bytes, XOR `0x4C6B`; the header (checksum and
+version halfwords) is not covered. The version halfword is written after the checksum. (The PC build's saves are PC-native: its `GameData` has a roster of
 `ROSTER_CAP` records and a key table of new monsters before `player.slot`, and it writes version 2; [save.h](../include/game/save.h) under
 `TARGET_PC`.) The UI
 flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased, and `save_busy` blocks the soft reset.
@@ -1393,8 +1400,9 @@ that level. The byte `+0x09` (0 in every entry; with `aff[3]` it reads like an R
 orb) and part of `+0x1A..` are unknown.
 
 Ids `0..0xB0` (177) are the playable monsters. `0xB4..0xB6` are the second forms of the three Egyptian Gods `0xA1..0xA3`, summoned in
-battle. `0xB8..0xBA` are the title-screen models (card numbers `0x37A..0x37C`). `0xB1..0xB3` and `0xB7` are the God summon cut-scene models: no
-code names their ids, but cut-scenes 45-50 load them by card number (`load kind=model id=0x372`..`0x374` and `0x379`, which
+battle. `0xB8..0xBA` are the title-screen models (card numbers `0x37A..0x37C`). `0xB1..0xB3` and `0xB7` are the God summon cut-scene models: the
+monster table has rows for them, named after the Gods (text ids by the usual `id + 0xB7` formula, card numbers `0x372..0x374`, `0x379`),
+but no army, roster, shop or code constant uses those ids; cut-scenes 45-50 load them by card number (`load kind=model id=0x372`..`0x374` and `0x379`, which
 `model_load` turns into records `0xB1`..`0xB3` and `0xB7`; 4.4, "The God summon modules"): `0xB1`, `0xB2` and `0xB3` hold the same meshes and textures as `0xA1..0xA3` (and the title models `0xB8..0xBA`) with a single long animation each (Obelisk 330 frames, Slifer 200, Ra 120) and the archive's own camera and lights (the title models: 124, 90 and 155 frames, five lights; the battle models carry four to five animation sets): the God appears off-screen, rises or unfolds and settles into its standing pose. `0xB7` is Ra's golden sphere (28 DObjs, 54 textures, one 740-frame animation): the sphere rotates and its shell splits open to show feathered wings inside. `0xB1..0xBA` all use the pictures of `0xA1..0xA3`: card numbers `0x372..0x37C` are remapped to
 `0x360..0x362` in the picture lookup.
 
@@ -1856,12 +1864,12 @@ The disc image is 1,459,978,240 bytes. It has 179 files under `files/` plus the 
 
 | Path | Count | What |
 |---|---|---|
-| `y01..y23`, `s01..s22`, `j01..j11` `.lsc` | 56 | mission scripts (3.3) |
+| `y01..y11.lsc`, `Y12..Y23.lsc`, `S01..S22.lsc`, `J01..J11.lsc` | 56 | mission scripts (3.3); the game asks for lowercase names (`y%02d.lsc`, `s%02d.lsc`, `j%02d.lsc`) |
 | `map000_map_000.dat`..`map025_...` | 26 | terrain: 91 x 91 `f32` heights (row stride 0x16C), 90 x 90 `u8` terrain ids at `+0x8164`, 24 zero bytes; 0xA120 bytes |
-| `MAP000W.DAT`..`MAP025W.DAT` | 26 | 103 `Vec` (1,236 bytes), identical in all files, read by no decompiled code |
+| `MAP000W.DAT`..`MAP025W.DAT` | 26 | 103 `Vec` (1,236 bytes), identical in all files; loaded with every mission (`hub_enter`, and `fn_80025724` on the debug path and when the map reloads after a battle) into the buffer `fn_8002B86C` (0x600 bytes before the mission script), which no code reads |
 | `Model/MONSTER.MRG` | 1 | 187 HSD archives of `0x80000` bytes (98,041,856), record = card-number table index |
 | `Model/SCENE.MRG` | 1 | 24 event-script models, cut by the offset table `lbl_8018CD94` |
-| `Model/BATTLE00..19.MRG`, `LOCAL00..29.MRG` | 50 | 20 scenery archives each, cut by 21-word offset tables in the DOL; `BATTLE19`, `LOCAL27-29` are 0 bytes |
+| `Model/BATTLE00..19.MRG`, `LOCAL00..29.MRG` | 50 | 1 to 16 scenery archives per file (390 in all), cut by 21-word offset tables in the DOL (room for 20); `BATTLE19`, `LOCAL27-29` are 0 bytes |
 | `texture/*.MRG` | 7 | TPL archives (5.2) |
 | `effect/B_MODULE.MRG`, `Z_MODULE.MRG` | 2 | REL modules (3.7) |
 | `sd_intr/SECTL.MRG`, `grp.pac`, `system.grp`; `sd_strm/str.pac` | 4 | sound (6.2; `system.grp` is read by nothing) |
@@ -1874,8 +1882,9 @@ a fixed stride (`0x80000`, `0x1240`, `0x8000`). The scenery, `SCENE`, `SYSTEM`, 
 tables in `main.dol`'s `.data`. `SECTL.MRG` is 248 slots of 0x100 bytes.
 
 Layout of the retail image (found 2026-10-15): `main.dol` at 0x1E000, the FST at 0x1AA200 (0x1130 bytes, also its maximum size). The files
-are packed at the **end** of the disc in FST order, 4-byte aligned with no gaps beyond alignment (the last ends 16 bytes before the end
-of the image); between the FST and the first file (`effect/B_MODULE.MRG` at 0x342F72F0) about 870 MB hold filler, not data. 165 of
+are packed at the **end** of the disc in FST order, each on an 8-byte boundary and back to back, except that the 52 map files
+(`MAPnnnW.DAT` and `mapnnn_map_nnn.dat`) each start on a 0x8000-byte boundary (gaps of 24,288 and 31,532 bytes before them, and one of
+12,080 before `Model/BATTLE00.MRG`); the last file ends 16 bytes before the end of the image; between the FST and the first file (`effect/B_MODULE.MRG` at 0x342F72F0) about 870 MB hold filler, not data. 165 of
 the 187 `MONSTER.MRG` records are zero after the archive; the other 22 carry a `0x30` byte every 1 KB there (filler of the packing
 tool; the loader clamps the read to the archive's size word and never looks past it).
 
@@ -1904,7 +1913,7 @@ filters, LOD) and `TplClut` (0xC). The offsets become pointers when `tpl_unpack`
 palettes are GameCube-native.
 
 The texture archives are `SYSTEM.MRG` (7 members: icon, loc_eff, worldmap, build, loading, title, demo), `MINIMAP.MRG` (23 x 0x1240),
-`PICTURE.MRG` (188 x 0x1240, 96 x 96 CMPR; 0xBB is blank), `GENERAL.MRG` (57) and `BASE.MRG` (18) at 0x1840 each, `EVENT.MRG` (9)
+`PICTURE.MRG` (188 x 0x1240, 96 x 96 CMPR; entries 0xB1-0xBA are all zero, entry 0xBB is a question-mark placeholder picture), `GENERAL.MRG` (57) and `BASE.MRG` (18) at 0x1840 each, `EVENT.MRG` (9)
 and `EFFECT.MRG` (1).
 
 The asset registry ([asset_path.c](../src/game/asset_path.c), `0x801B7478`) lists 0x8C-byte entries keyed `(kind 0..8, sub 0..0xFE)`:
@@ -1949,7 +1958,8 @@ the six music layers of group 7 (`0x8700-0x8705`), `1..0xBB` are monster id + 1 
 jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 bytes) holds the cue slots (6.4). `sd_intr/system.grp`
 (3,299,456 bytes) is one bank in the same layout (64 sounds) that `main.dol` never names (no string, no path built from parts): an
 older copy of the common bank. 26 of its sounds are byte-identical to grp.pac sounds and its 22 kHz voice clips (32-61) are earlier,
-quieter masters of bank `0xBC`'s voice block (6.6).
+quieter masters of bank `0xBC`'s voice block (33-62, 6.6): they line up one to one and in order; 17 have the same length, 13 are longer
+(by 2 to about 45 percent).
 
 ### 6.3 Sound ids
 
@@ -1957,8 +1967,8 @@ quieter masters of bank `0xBC`'s voice block (6.6).
 
 | Ids | Meaning |
 |---|---|
-| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do) |
-| `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9021` in group 0: `0x9001` cancel, `0x9002` decide, `0x9005` done, `0x9006` cursor, `0x900A` error) |
+| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (both ranges, `fn_800E25F4`) (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do) |
+| `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9020` in group 0, `0x9021` is voice clip 33: `0x9001` cancel, `0x9002` decide, `0x9005` done, `0x9006` cursor, `0x900A` error) |
 | `0x8nbb` | the same with volume B (looping music layers `0x8700-0x8705` in group 7) |
 | `0xFnnn` | timed random sequences (stepped every 16 frames) |
 | `0x3000`, `0x5000`, `0xA000` | ignored |
@@ -1986,7 +1996,8 @@ pair through command 6, and `0x1009`, `0x100A`, `0x100C`, `0x100D` only ramp or 
 
 ### 6.4 Cue tables (sounds that follow animations)
 
-`SECTL.MRG` holds 248 cue slots: monsters `0..0xBA`, then 61 item slots, with 8 "etc" slots left empty. Each slot has 64 four-byte
+`SECTL.MRG` holds 248 cue slots: monsters `0..0xBA`, then 61 item (skill card) slots, cards 0-60. 23 item slots hold no cues (all
+`0xFF`: cards 0, 2, 3, 4, 6, 8, 9, 25, 26, 31, 34, 35, 44, 48, 50 and 53-60), and neither do monster slots `0xB7-0xBA`. Each slot has 64 four-byte
 `SndCue`s: `type` (4 bits; files use 1 and 3; `0xF` ends the list), `mode` (2 bits: 1/2 restrict the cue to one value of a battle
 flag), `anim` (10 bits, a tick of the attack effect, below) and `sound` (`0x9000 | index in the actor's bank`). While an attack
 effect runs, battle and cut-scene code walk the actor's slot and play the cues for that tick (`fn_800B99B0`, `fn_800B9A90`,
@@ -2023,7 +2034,7 @@ slot 1 and a 50 ms fade-to-stop on fade slot 0, so it would cut the map music). 
 What exists but nothing reaches (`docs/labels.toml` marks them `unused`; `tools/sound_extract.py` decodes them):
 
 - grp.pac: 35 of 1,043 sounds (87 s): 29 of the common bank (`12`, `17` (a copy of the used `18`), and 27 of the 30 voice clips
-  `33-62` at 22,050 Hz: the game plays only `33`, `43` and `58`, one when a map of Yugi's, Seto's or Joey's story starts; `34-42`, `44-57` and
+  `33-62` at 22,050 Hz: the game plays only `33`, `43` and `58`, as the reward of the map scene's button code (3.5) in Yugi's, Seto's or Joey's story; `34-42`, `44-57` and
   `59-62` lie between them; who speaks in each clip (Japanese speech) is not confirmed: the story a used clip plays for does not
   prove the speaker, and the unused ones may be other characters), one sound of the cut-scene Slifer bank `0xB3` (index 2, 0 samples), and five
   monster sounds no cue names (bank `0x05` sound 4, `0x14` 4, `0x3D` 2, `0x5B` 6, `0x6F` 3).
@@ -2144,7 +2155,8 @@ whatever slot the ribbon took (harmless: every ribbon of the module gets n = 8).
 
 Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6). A battle can end
 with the foe alive when nobody has energy left (3.6). The effect work areas overlap the map files, so the map reloads them after
-every battle (1.6). Random numbers follow retraces, not ticks (1.4). The player's `GameData` doubles as the script interpreter's
+every battle (1.6). Random numbers follow retraces, not ticks (1.4). The map scene's button code (3.5) gives 573 gold every time it is entered, with
+no limit. The player's `GameData` doubles as the script interpreter's
 state (flags `0x80`, `0x400` yield, bit 1 replay). The fixed-size limits in 4.8 are of the same kind: adding content means changing
 the code or data that holds the count.
 
@@ -2161,9 +2173,10 @@ holds the loose-file name `"%sduel2.str"`, a development leftover.
 Never used: the debug menu (scene -1) and its PREVIEW scene 0 (complete and working, but no retail code switches to -1: the boot
 switches to the title where the developer build switched to the menu, 1.5.1), the fog range adjustment (flags never set),
 `dbg.lsc` (the developers' mission script that a map started from the debug menu's LOCAL-MAP row loads; the name is in the code,
-the file is not on the disc), `MAPnnnW.DAT` (no decompiled reader), `fka_trial.thp`,
+the file is not on the disc), `MAPnnnW.DAT` (loaded with every mission into a buffer nothing reads, 5.1), `fka_trial.thp`,
 `opening.bnr`, kind 2 (`E_`) effect modules, `BlankStageDef` records, `BATTLE19` and `LOCAL27-29` (0-byte files), stages 23-26
-(`StageDef` records with scenery and `LOCAL23-26`: no mission's stage is above 22, only the debug menu's LOCAL-MAP could load them),
+(`StageDef` records with scenery and `LOCAL23-26`; 23-25 also have terrain files, stage 26 has none (no `map026_map_026.dat`): no
+mission's stage is above 22, only the debug menu's LOCAL-MAP could load them),
 `sd_intr/system.grp` (6.2), the unused sounds and streams of 6.6 (35 grp.pac sounds, str.pac entries 66-73, sound event ids
 `0x1011`, `0x101B`, `0x1024`, `0x102E`, `0x102F`, `0x1038`, `0x103B`, `0x103C`, `0x1044`) and the 228 unused messages of 4.7.
 (The ids `0xB1-0xB3` and `0xB7`, listed here until 2026-10-22, are the God summon cut-scene models, 4.4.)
@@ -2350,7 +2363,8 @@ These are things the code and the disc do not tell us yet.
 2. The meaning of `MonsterDef` bytes `+0x0A` and `+0x0B`, the `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
 3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies (`MissionDef` `unk1/unk2/unk4` are answered in 4.5).
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
-5. What reads `MAPnnnW.DAT` (103 vectors, identical in all 26 files). No decompiled function does; a REL effect module may.
+5. (Answered 2026-10-22.) `MAPnnnW.DAT` (103 vectors, identical in all 26 files) is loaded with every mission into `fn_8002B86C`'s
+   buffer, and no code reads that buffer (5.1).
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
 7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1.) `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
