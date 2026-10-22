@@ -1467,8 +1467,8 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     int cx1;
     int ty;
     HudMonView* slot;
-    int cx0;
     int i;
+    int cx0;
     f32 fx0;
     f32 fx1;
     f32 fy0;
@@ -1569,9 +1569,9 @@ int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     ys[2] = -240.0f + (f32) (y + 0xE2);
     ys[3] = -240.0f + (f32) (y + 0xE5);
     ys[4] = -240.0f + (f32) (y + 0xE8);
-    for (i = 0; i < 5; i++) {
-        pts[0].y = pts[1].y = ys[i];
-        if (i > 1 && mode != 3) {
+    for (cx0 = 0; cx0 < 5; cx0++) {
+        pts[0].y = pts[1].y = ys[cx0];
+        if (cx0 > 1 && mode != 3) {
             if (page == 0) {
                 tr.color.r = 0x10;
                 tr.color.g = 0x80;
