@@ -947,7 +947,7 @@ void fn_800C068C(s32 flags, s32 side, s32 mon)
                 if (def->fx.eff_up != 0) {
                     v = def->fx.eff_val2;
                     hi = v >> 8;
-                    lo = v;
+                    lo = v & 0xFF;
                     if (m1 != NULL && m2 != NULL) {
                         if (m1->id == hi && m2->id == lo) {
                             bm->f29.link_a = n1;
