@@ -3339,7 +3339,7 @@ s32 fn_800BB4EC(s32 side, s32 mon)
 s32 fn_800BB354(s32 side, s32 mon)
 {
     const SkillDef* def;
-    s32 own = 0xFF << (side * 8);
+
     BattleState* b = &lbl_801BF7E0;
     MonsterStats* st = &b->side[side].monster[mon].slot->stats;
     s32 i;
@@ -3362,7 +3362,7 @@ s32 fn_800BB354(s32 side, s32 mon)
         case 6:
             continue;
         case 3:
-            if ((targets & own) != 0 && def->value2 == 0) {
+            if ((targets & (0xFF << (side * 8))) != 0 && def->value2 == 0) {
                 continue;
             }
             break;
@@ -4012,8 +4012,7 @@ s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
     ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
     u8 id;
 
-    side = side * 3 + 1;
-    side = mon + side;
+    side = mon + side * 3 + 1;
 
     if (as == NULL) {
         return 0;
@@ -5151,22 +5150,30 @@ s32 fn_800B786C(s32 side, s32 mon)
 /* @fn fn_800B76F0 */
 s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    BattleMonster* am = &b->side[side].monster[mon];
-    BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
-    ArmySlotMonster* as = am->slot;
-    const MonsterDef* def = as->def;
-    MonsterStats* st = &as->stats;
+    BattleState* b;
+    BattleMonster* tm;
+    MonsterStats* ts;
+    const MonsterDef* def;
+    ArmySlotMonster* as;
+    MonsterStats* st;
+    BattleMonster* am;
     const SkillDef* sk;
     s32 chance;
     s32 sure;
     s32 i;
 
+    b = &lbl_801BF7E0;
+    am = &b->side[side].monster[mon];
+    tm = &b->side[tside].monster[tmon];
+    ts = &tm->slot->stats;
+    as = am->slot;
+    def = as->def;
+    st = &as->stats;
+
     if (tm->f29.guard) {
-        chance = ts->stats.unk3 * 0x14;
+        chance = ts->unk3 * 0x14;
     } else {
-        chance = (ts->stats.unk3 * 10) / 2;
+        chance = (ts->unk3 * 10) / 2;
     }
     sure = 0;
     if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
@@ -5507,13 +5514,13 @@ s32 fn_800B6A4C(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
     BattleMonster* tm = &lbl_801BF7E0.side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
+    MonsterStats* ts = &tm->slot->stats;
     s32 chance;
 
     if ((tm->flags29 >> 3) & 1) {
-        chance = ts->stats.unk3 * 0x14;
+        chance = ts->unk3 * 0x14;
     } else {
-        chance = (ts->stats.unk3 * 10) / 2;
+        chance = (ts->unk3 * 10) / 2;
     }
     if (am->sb.s7) {
         chance += 0x2EE;
@@ -5839,14 +5846,14 @@ s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
     const MonsterDef* def = am->slot->def;
+    MonsterStats* ts = &tm->slot->stats;
     s32 chance;
 
     if ((tm->flags29 >> 3) & 1) {
-        chance = ts->stats.unk3 * 0x14;
+        chance = ts->unk3 * 0x14;
     } else {
-        chance = (ts->stats.unk3 * 10) / 2;
+        chance = (ts->unk3 * 10) / 2;
     }
     if (side == tside) {
         return 1;
@@ -6056,17 +6063,17 @@ void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon)
 void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &lbl_801BF7E0;
-    ArmySlotMonster* ts;
     const MonsterDef* def;
+    MonsterStats* ts;
 
     def = b->side[side].monster[mon].slot->def;
-    ts = b->side[tside].monster[tmon].slot;
+    ts = &b->side[tside].monster[tmon].slot->stats;
 
     if (def->fx.eff_up != 0) {
-        ts->stats.unk4 = EFFECT_MAX(ts->stats.unk4 - def->fx.eff_val, 1);
+        ts->unk4 = EFFECT_MAX(ts->unk4 - def->fx.eff_val, 1);
         return;
     }
-    ts->stats.unk4 = EFFECT_MIN(ts->stats.unk4 + def->fx.eff_val, 0xFF);
+    ts->unk4 = EFFECT_MIN(ts->unk4 + def->fx.eff_val, 0xFF);
 }
 
 /* @fn fn_800B53D8 */
