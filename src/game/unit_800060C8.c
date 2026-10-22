@@ -911,8 +911,8 @@ void fn_80025174(void)
         fn_8002A350(&g->pointer_link, NULL);
     }
     if (g->unk4 % 20 < 10) {
+        g->pointer_mark.x = -((g->pointer_mark.w / 2.0f) - g->pointer.screen_x);
         g->pointer_mark.y = -g->pointer.screen_y;
-        g->pointer_mark.x = -((g->pointer_mark.w * 0.5f) - g->pointer.screen_x);
     }
 }
 
