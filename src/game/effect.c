@@ -7170,9 +7170,13 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
 /* @fn fn_800B2520 */
 void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
-    BattleMonster* m = &b->side[side].monster[mon];
-    ArmySlotMonster* slot = m->slot;
+    BattleState* b;
+    ArmySlotMonster* slot;
+    BattleMonster* m;
+
+    b = &lbl_801BF7E0;
+    m = &b->side[side].monster[mon];
+    slot = m->slot;
 
     if (slot != NULL) {
         GXColor c2;
