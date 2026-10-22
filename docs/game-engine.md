@@ -618,6 +618,12 @@ block of "Mai's team meets Joey" sets; otherwise Scott speaks and the mission en
 loop (as its condition would) plays the mission's real ending: the dialogue, the rewards, the results window and the step to the next
 mission.
 
+Missions that cannot be lost (checked 2026-10-22): `J10`, Joey's last map, ends `result=won` on every branch. Beating Kaiba's unit or
+taking base 0 runs Kaiba's "you finally got some guts" block; Joey's defeat, the time limit and the hideout (base 3) falling run
+"He's strong... I'll give you one chance to run", which also ends won, so the story goes on to `J11` (the ending) either way. Every
+mission of the three stories also loses when the hero's own unit is beaten (`if_unit_down side=player` with Yugi 55, Kaiba 27 or Joey 1,
+the marshal id `MapUnit.id`), except `J10` and the ending scripts; `y08` and `J07` name a second marshal too.
+
 ### 3.4 Event scripts (cut-scenes)
 
 Story dialogue scenes, and every "movie" a mission script starts, are event scripts
@@ -736,7 +742,30 @@ terrain 0x63 and no unit may stand within 20 + 2 radii of it; teams of one base 
 bus terminal: 1,503 free cells of 8,100, three-cell corridors) a straight order toward a far base leaves nobody or stops at the first
 wall, and the player goes corridor by corridor; two teams meeting head on in a corridor block each other. The terrain grid is 90 x 90
 cells of 32 units from x = z = -1440 (`fn_8001B768`). Y21's clock does not run on: its main loop calls `clock_back` 1 minute at 12:01,
-so 12:00 repeats until the terminal falls (a mission with no time limit in practice).
+so 12:00 repeats until the terminal falls (a mission with no time limit in practice). S20 and S21 (Seto, the same terminal) do the same
+at 17:31.
+
+The step in detail (`fn_80018318`, `move_blocked`; checked 2026-10-22). Units move only while the map is in play (not modes 3, 4, 9) and
+the mission script stands at its main loop's entry. While a unit has a target (flag 2) its velocity points at the target and is
+recomputed after every frame in which it moved (flag 4). `move_blocked` is terrain 0x63 under the unit's **centre** (the radius plays
+no part against terrain), the map's border (1408 minus the radius), or a live unit of the same side out on the map (flag 1 set, flag
+0x10 clear) closer than 1.2 x (r1 + r2). If the unit's own spot is clear it takes the step; if the step is blocked it tries the step
+turned by 90 degrees (player side: x += vz, z -= vx; enemy side the other way); if that is blocked too it does not move, and because
+nothing moved the velocity is never recomputed: the unit stands there until it gets a new order. A unit whose own spot is already
+blocked (it overlaps a unit) moves without the test. After the step, terrain 0x63 under the centre is undone on z, else on x, else both
+and the unit stops (flag 2 cleared). So a unit flush against a corridor wall (its x on the cell border) whose target lies diagonally into
+the wall never moves, although the corridor is free straight ahead; and a second unit behind it is held by the 1.2 x radius test. A
+player avoids it by giving the order straight along the corridor.
+
+**Garrison upkeep** (`fn_80019CE0`, once a frame). A beaten unit (flag 0x10) counts down `unk8` and then reappears in its side's
+headquarters (`MapScene.hq_player` / `hq_enemy`, while that base is still the side's) with every monster at half its maximum hit points
+(a monster at 0 comes back too). A unit resting in a base gets 1 hit point per living monster (0 stays 0), +2 per healing facility
+(kind 4) of the base, +1 when its marshal has ability 3, on these game seconds (the clock adds 2 seconds a frame, 3.5): for the player,
+second 0 of every minute, and also second 16 in a base whose node byte `unk11` is 0, but only every second minute in a base whose
+`unk11` is 5; for the enemy the other way round (`unk11` 5 twice a minute, 0 every second minute). `unk11` is the node record's
+second byte (`unk1` in the toolkit's script text; y03's castles have 3 and 1). One heal a game minute is 1 hit point every 30 frames.
+HEALING in the base menu (facility 4, 1 gold a missing hit point, `fn_80008C50`) also heals a monster at 0 (its whole maximum is
+missing).
 
 **Mission timings seen in play (Y15).** In Yugi's mission 15 the whole army starts in base 0 at (1024, 128); at 08:30 the script turns
 Yami Bakura's unit (enemy 0, speed class 2) from base 2 toward JAKHUD (base 1, (-416, 192)), whose loss ends the mission, and he takes
