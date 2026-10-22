@@ -5537,8 +5537,8 @@ void fn_800170C0(void)
             g->range_ring.pt[i].x = g->range_radius * fn_800A99F4(ang);
             g->range_ring.pt[i].z = g->range_radius * fn_800A99F4(ang + 0x4000);
             g->range_ring.pt[i].y = 0.0f;
-            p.z = g->range_ring.pt[i].z + g->range_center.z;
             p.x = g->range_ring.pt[i].x + g->range_center.x;
+            p.z = g->range_ring.pt[i].z + g->range_center.z;
             if (p.z < -1440.0f) {
                 p.z = -1440.0f;
             } else if (p.z > 1440.0f) {
