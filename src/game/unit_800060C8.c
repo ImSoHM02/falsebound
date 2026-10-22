@@ -5635,14 +5635,13 @@ void fn_80016B04(void)
 {
     MapScene* g = &g_map;
     MapUnit* p;
-    f32 range;
+    int n;
+    int owner;
     s32 b;
     int k;
     int i;
-    int owner;
-    int other;
+    f32 range;
     MapNode* nn;
-    int n;
 
     if (!TestBit(g->flags, 0)) {
         for (b = 0; b < g->node_count; b++) {
@@ -5657,9 +5656,8 @@ void fn_80016B04(void)
                         } else if (owner == 1) {
                             n = g->player_units;
                         }
-                        other = 1 - owner;
-                        p = &g_map_units[other][0];
-                        for (i = 0; i < n; p++, i++) {
+                        for (i = 0; i < n; i++) {
+                            p = &g_map_units[1 - owner][i];
                             if (((node_of(&g_map_units[2][b])->facility[k] == 1 && p->move_kind == 0)
                                  || (node_of(&g_map_units[2][b])->facility[k] == 2 && p->move_kind == 1))
                                 && TestBit(p->flags, 0) && !TestBit(p->flags, 4)) {
@@ -5676,7 +5674,7 @@ void fn_80016B04(void)
                                     g->engage_slot = k;
                                     nn = node_of(&g_map_units[2][b]);
                                     g->unkAA = nn->facility[k] - 1;
-                                    g->engage_side = other;
+                                    g->engage_side = 1 - owner;
                                     g->engage_target = i;
                                     g->flags |= 1;
                                     if (owner == 1) {
@@ -5709,7 +5707,8 @@ done:
                 fn_8001C74C();
                 return;
             }
-            node_of(&g_map_units[2][g->engage_unit])->timer[g->engage_slot] = 0xE10;
+            nn = (MapNode*) g_map_units[2][g->engage_unit].data;
+            nn->timer[g->engage_slot] = 0xE10;
             fn_800D34AC(g->unkAA);
             g->flags |= 0x2000;
             g->engage_state++;
@@ -5769,8 +5768,8 @@ done:
                 fn_8001C74C();
                 return;
             }
-            g->engage_state++;
             g->flags &= ~0x2000;
+            g->engage_state++;
             g->flags &= ~1;
             break;
         }
