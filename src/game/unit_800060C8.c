@@ -4834,28 +4834,27 @@ void fn_80019AAC(void)
  * Returns 1 when it left, 0 when there is no room (or when the map is in a state where it must not move). */
 int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
 {
+    MapScene* g = &g_map;
     MapUnit* u = &g_map_units[side][unit];
     MapUnit* b;
     MapUnit* t;
     int found = 0;
     int pos = 0;
     Vec spawn;
-    u8 slot;
+    int slot;
     int i;
     int j;
 
-    if (side == 0 && g_map.mode == 2
-        && (g_map.phase == 0xA || g_map.phase == 0xB || (g_map.phase >= 0x1E && g_map.phase <= 0x27)
-            || (g_map.phase >= 0x32 && g_map.phase <= 0x3B))) {
+    if (side == 0 && g->mode == 2
+        && (g->phase == 0xA || g->phase == 0xB || (g->phase >= 0x1E && g->phase <= 0x27)
+            || (g->phase >= 0x32 && g->phase <= 0x3B))) {
         return 0;
     }
     spawn = *(Vec*) &u->x;
     if (tkind == 0xFF || tidx == 0xFF) {
-        b = &g_map_units[2][u->base];
-        fn_8002CF28((Vec*) &u->target_x, (Vec*) &b->x, &spawn, 1.0f + (b->radius + u->radius));
+        fn_8002CF28((Vec*) &u->target_x, (Vec*) &g_map_units[2][u->base].x, &spawn, 1.0f + (g_map_units[2][u->base].radius + u->radius));
     } else {
-        b = &g_map_units[2][u->base];
-        fn_8002CF28((Vec*) &g_map_units[tkind][tidx].x, (Vec*) &b->x, &spawn, 1.0f + (b->radius + u->radius));
+        fn_8002CF28((Vec*) &g_map_units[tkind][tidx].x, (Vec*) &g_map_units[2][u->base].x, &spawn, 1.0f + (g_map_units[2][u->base].radius + u->radius));
     }
     if (fn_8001B768(&spawn) == 0x63) {
         return 0;
@@ -4875,16 +4874,14 @@ int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx)
         fn_80096B14(slot, 4);
         model_set_default_set(slot, 4);
         if (tkind == 0xFF || tidx == 0xFF) {
-            b = &g_map_units[2][u->base];
-            fn_8002CF28((Vec*) &u->target_x, (Vec*) &b->x, (Vec*) &u->x, 1.0f + (b->radius + u->radius));
+            fn_8002CF28((Vec*) &u->target_x, (Vec*) &g_map_units[2][u->base].x, (Vec*) &u->x, 1.0f + (g_map_units[2][u->base].radius + u->radius));
             u->flags |= 4;
             u->unk11 = 0xFF;
             u->unk12 = 0xFF;
             u->unk28 = 1.0f;
         } else {
-            b = &g_map_units[2][u->base];
             t = &g_map_units[tkind][tidx];
-            fn_8002CF28((Vec*) &t->x, (Vec*) &b->x, (Vec*) &u->x, 1.0f + (b->radius + u->radius));
+            fn_8002CF28((Vec*) &t->x, (Vec*) &g_map_units[2][u->base].x, (Vec*) &u->x, 1.0f + (g_map_units[2][u->base].radius + u->radius));
             u->flags |= 4;
             u->target_x = t->x;
             u->target_z = t->z;
