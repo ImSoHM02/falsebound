@@ -772,25 +772,17 @@ u8* fn_800D24BC(u8* pc, int* wait)
 
 u8* fn_800D22DC(u8* pc, int* wait)
 {
-    u8 cb;
-    s16 y;
-    int n;
-    s16 x;
-    u8 cg;
-    u32 flags;
-    EvtState* g;
-    u8 cr;
+    EvtState* g = &lbl_801D10B8;
     EvtWindow* w;
-    u8 i;
-
-    g = &lbl_801D10B8;
-    i = EVT_U8(pc, 0);
-    flags = pc[1];
-    cr = pc[2];
-    cg = pc[3];
-    cb = pc[4];
-    x = EVT_S16(pc, 5);
-    y = EVT_S16(pc, 7);
+    u8 i = EVT_U8(pc, 0);
+    u32 flags = pc[1];
+    u8 cr = pc[2];
+    u8 cg = pc[3];
+    u8 cb = pc[4];
+    s16 x = EVT_S16(pc, 5);
+    s16 y = EVT_S16(pc, 7);
+    int n;
+    const s16* pos;
 
     if (i < EVT_WINDOW_COUNT) {
         w = &g->win[i];
