@@ -11,7 +11,7 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
     FxPathScratch sc;
     Vec d;
     Vec* p;
-    s32 a;
+    s32 m;
     s32 i;
     s32 j;
     s32 k;
@@ -34,12 +34,11 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
         w->cur = w->bpos[0];
         w->nseg = 1;
     } else {
-        p = &w->bpos[seg];
-        PSVECSubtract(&w->bpos[seg + 1], p, &d);
+        PSVECSubtract(&w->bpos[seg + 1], &w->bpos[seg], &d);
         w->cur.x = d.x * (f32)t / 16384.0f;
         w->cur.y = d.y * (f32)t / 16384.0f;
         w->cur.z = d.z * (f32)t / 16384.0f;
-        PSVECAdd(p, &w->cur, &w->cur);
+        PSVECAdd(&w->bpos[seg], &w->cur, &w->cur);
         if (w->moving != 0) {
             w->t += w->rate;
         }
@@ -112,27 +111,27 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
             fin++;
             w->sub = 3;
         }
-        a = 0;
+        done = 0;
         if (w->sub < 3) {
             ctl->running = 1;
         }
         for (j = 0; j < w->nseg; j++) {
-            for (i = 0; i < 24; i++) {
-                for (k = 0; k < 10; k++) {
-                    w->prog_c[j][i][k] += w->rate_c;
-                    if (w->prog_c[j][i][k] >= 0x4000) {
+            for (k = 0; k < 24; k++) {
+                for (m = 0; m < 10; m++) {
+                    w->prog_c[j][k][m] += w->rate_c;
+                    if (w->prog_c[j][k][m] >= 0x4000) {
                         if (fin < 2) {
-                            w->prog_c[j][i][k] -= 0x4000;
-                            w->live_c[j][i][k] = 0;
+                            w->prog_c[j][k][m] -= 0x4000;
+                            w->live_c[j][k][m] = 0;
                         } else {
-                            w->prog_c[j][i][k] = 0x4000;
-                            a++;
+                            w->prog_c[j][k][m] = 0x4000;
+                            done++;
                         }
                     }
                 }
             }
         }
-        if (ctl->nb * 0xF0 <= a) {
+        if (ctl->nb * 0xF0 <= done) {
             fin++;
         }
     }

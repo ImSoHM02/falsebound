@@ -6,17 +6,38 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL /* fx_burst_step's ring colours are writable here too */
 
 #include "effect/lib/pool_head_a.inc"
 
+#include "effect/lib/spline/fx_spline3.inc" /* not called: the spline library, stripped by the linker */
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0xA20 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x1088 */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x15FC */
+#include "effect/lib/spline/fx_splines_step.inc" /* not called: stripped; its uv table stays in the pool */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1C60 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x248C */
+#include "effect/lib/tail/fx_tails_step.inc" /* not called: the linker strips it; its uv tables stay in the pool */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2A04 */
+#include "effect/lib/strip/fx_strips_step.inc" /* not called: stripped; its uv table stays in the pool */
 #include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x3020 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x9F0) */
@@ -47,19 +68,18 @@ typedef struct B109Work {
 
 s32 _unresolved(B109Work* w, s32 cmd)
 {
-    static const GXColor c_tail_a = { 0xC0, 0x60, 0x20, 0x80 };
-    static const GXColor c_tail_b = { 0xC0, 0x60, 0x20, 0x40 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_debris = { 0xC0, 0x60, 0x20, 0x80 };
-    static const GXColor c_beam0 = { 0x80, 0x00, 0x40, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_light = { 0xFF, 0x80, 0x90, 0xFF };
+    static GXColor c_tail_a = { 0xC0, 0x60, 0x20, 0x80 };
+    static GXColor c_tail_b = { 0xC0, 0x60, 0x20, 0x40 };
+    static GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_debris = { 0xC0, 0x60, 0x20, 0x80 };
+    static GXColor c_beam0 = { 0x80, 0x00, 0x40, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_light = { 0xFF, 0x80, 0x90, 0xFF };
     GfxOT* ot;
-    Vec vb;
-    Vec va;
+    Vec pt[2];
     Vec tv;
     Vec v;
     GXColor col;
@@ -71,7 +91,7 @@ s32 _unresolved(B109Work* w, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    s8 dly;
+    u8 dly;
     u8* np;
 
     ot = fn_800A1998();
@@ -111,15 +131,14 @@ s32 _unresolved(B109Work* w, s32 cmd)
     case 0x1E:
         fn_800AD180(w->source, &v);
         v.y = 13.0f;
-        for (i = 0; i < 2; i++) {
-            for (j = 0; j < 3; j++) {
-                dly = 0;
-                for (k = 0; k < 3; k++) {
+        for (cmd = 0; cmd < 2; cmd++) {
+            for (k = 0; k < 3; k++) {
+                for (j = 0; j < 3; j++) {
                     slot = fx_find_free_tail2(w->tails, 18);
                     if (slot >= 0) {
                         w->tails[slot].life_max = 0x18;
                         w->tails[slot].life = 0x18;
-                        w->tails[slot].delay = dly;
+                        w->tails[slot].delay = j * 2;
                         w->tails[slot].flags = 3;
                         w->tails[slot].tex = w->tex1;
                         w->tails[slot].variant = 0;
@@ -134,29 +153,30 @@ s32 _unresolved(B109Work* w, s32 cmd)
                         w->tails[slot].color_a = c_tail_a;
                         w->tails[slot].color_b = c_tail_b;
                         w->tails[slot].pos = v;
-                        fn_800AD120(w->target, &va);
-                        fn_800AD120(w->source, &vb);
-                        dx = va.x - vb.x;
-                        dz = va.z - vb.z;
+                        fn_800AD120(w->target, &pt[0]);
+                        fn_800AD120(w->source, &pt[1]);
+                        dx = pt[0].x - pt[1].x;
+                        dz = pt[0].z - pt[1].z;
                         len = fx_sqrtf(dx * dx + dz * dz);
                         w->tails[slot].rot.x = fx_atan2(len, 0.0f);
                         w->tails[slot].rot.y = fx_atan2(dx, dz);
                         w->tails[slot].rot.z = 0.0f;
-                        switch (j) {
+                        switch (k) {
                         case 0:
-                            w->tails[slot].rot.x = w->tails[slot].rot.x - 1.04719758f;
+                            w->tails[slot].rot.x -= 1.04719758f;
                             break;
                         case 1:
-                            w->tails[slot].rot.x = w->tails[slot].rot.x - 0.523598790f;
+                            w->tails[slot].rot.x -= 0.523598790f;
+                            break;
+                        case 2:
                             break;
                         }
-                        if (i != 0) {
-                            w->tails[slot].rot.y = w->tails[slot].rot.y + 0.872664630f;
+                        if (cmd != 0) {
+                            w->tails[slot].rot.y += 0.872664630f;
                         } else {
-                            w->tails[slot].rot.y = w->tails[slot].rot.y - 0.872664630f;
+                            w->tails[slot].rot.y -= 0.872664630f;
                         }
                     }
-                    dly += 2;
                 }
             }
         }
@@ -188,7 +208,7 @@ s32 _unresolved(B109Work* w, s32 cmd)
             w->discs[slot].dradius = 1.20000005f;
             w->discs[slot].pos = v;
         }
-        for (k = 0; k < 80; k++) {
+        for (i = 0; i < 80; i++) {
             slot = fx_find_free_debris(w->debris, 80);
             if (slot >= 0) {
                 dly = (rand() >> 4) & 0xF;
@@ -218,7 +238,7 @@ s32 _unresolved(B109Work* w, s32 cmd)
             w->beams[slot].c0 = c_beam0;
             w->beams[slot].c1 = c_beam1;
             w->beams[slot].nseg = 0x3C;
-            w->beams[slot].seed = (u8)(rand() >> 4);
+            w->beams[slot].seed = (rand() >> 4) & 0xFF;
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 2.0f;
             w->beams[slot].half = 0.699999988f;

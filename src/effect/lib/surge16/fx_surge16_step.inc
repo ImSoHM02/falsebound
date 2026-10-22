@@ -11,16 +11,14 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
 {
     FxSurge16Scratch sc;
     Vec d;
+    s32 fin = 0;
+    s32 done = 0;
     s32 p = w->walk;
     s32 seg = w->seg;
     s32 i;
     u32 j;
-    s32 fin;
-    s32 done;
     s32 k;
 
-    fin = 0;
-    done = 0;
     w->src = ctl->src;
     w->dst = ctl->p20;
     w->src2 = ctl->src;
@@ -66,7 +64,7 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
     if (w->stage < 0xFFFE) {
         fx_streak1_place_r1(ctl, (struct FxStreak1Work_fxstreak1placer1*)w, (struct FxStreak1Scratch_fxstreak1placer1*)&sc);
     }
-    fx_pulses4_step_r1(ctl, (struct FxPulses4Work_fxpulses4stepr1*)w);
+    fx_pulses4_step_r1(ctl, (struct FxPulses4Work_fxpulses4stepr1*)w, &sc);
     fx_surge_sparks_place_r1((FxWaveCtl*)ctl, (struct FxSurgeWork_fxsurgesparksplacer1*)w, (FxSurgeScratch*)&sc);
     fx_surge16_bursts_place((FxWaveCtl*)ctl, w, &sc);
     if (w->stage < 0xFFFE) {
