@@ -135,7 +135,9 @@ the stack, whose bottom is the title: `game_init` (`sys_init.c`) calls `scene_sw
 offset `0x8C17C`), which overwrites the -3 in `scene_stack[0]`. There is no button combination, save flag, `OSGetConsoleType`,
 reset-code or DIP check anywhere in the game code (the only `OSGet*` calls are HSD's memory size and the sound driver's sound
 mode). The developer build must have switched to -1 there instead: changing that one instruction to `li r3, -1` (`3860FFFF`)
-starts the game in the menu, and the menu then works as the root of the scene stack (every scene it starts pops back to it).
+starts the game in the menu, and the menu then works as the root of the scene stack (every scene it starts pops back to it). Tested in Dolphin (2026-10-22) in three forms, all booting into the menu: the Gecko code `0408F6FC 3860FFFF`,
+the Dolphin patch `0x8008F6FC:dword:0x3860FFFF` and the hex edit of `main.dol` (offset `0x8C17C`, `38 60 00 08` -> `38 60 FF FF`)
+in a disc image; Dolphin refuses the code and patch while RetroAchievements hardcore mode is on. Not tried on a real console.
 Flag 0x04 of `GameSysState`+0xC5 (`flag_fatal_error`) is set by scene -1's enter and read nowhere.
 
 **How it works.** `scene_neg_update` is the update of both -2 and -1; `dbg_menu_draw` is scene -1's HUD pass. It draws one page of
