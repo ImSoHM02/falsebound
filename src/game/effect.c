@@ -6393,15 +6393,20 @@ s32 fn_800B4760(s32 side, s32 mon, s32 mask)
 /* @fn fn_800B44E4 */
 void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    BattleSide* sd = &b->side[side];
-    BattleMonster* am = &sd->monster[mon];
+    BattleMonster* am;
     BattleMonster* tm;
     ArmySlotMonster* ts;
-    const SkillDef* sk;
+    s32 k;
+    BattleSide* sd;
     s32 power;
     s32 mask;
-    s32 k;
+    BattleState* b;
+    const SkillDef* sk;
+
+
+    b = &lbl_801BF7E0;
+    sd = &b->side[side];
+    am = &sd->monster[mon];
 
     sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
     power = sk->value;
