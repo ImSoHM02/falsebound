@@ -5945,12 +5945,13 @@ void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleSide* tsd;
     BattleMonster* tm;
+    const MonsterDef* def;
     ArmySlot* as;
     ArmySlotMonster* o;
     MonsterStats* st;
-    const MonsterDef* def;
     MonsterRoster* roster;
     u32 heal;
+
 
     tsd = &lbl_801BF7E0.side[tside];
     as = fn_800A67E8(tside, tsd->army_slot);
@@ -5959,8 +5960,8 @@ void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon)
     st = &o->stats;
     def = o->def;
     roster = o->roster;
-    heal = (u32) o->stats.hp_max >> 1;
-    if (o->stats.hp == 0) {
+    heal = (u32) st->hp_max >> 1;
+    if (st->hp == 0) {
         fn_800B81C0(tm, 8, 0);
         fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
         fn_800A5CFC(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
