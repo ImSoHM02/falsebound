@@ -161,7 +161,7 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 | 3 BATTLE | arena | 0..19 | pushes scene 3 (`BATTLE_FROM_MENU`); Y / X set the player's / enemy's army slot to the same number (`fn_800AE710(0/1, var)`). With a fresh `GameData` every monster has 0 HP and the battle ends at once |
 | 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `fn_800A71EC(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.unk4`; all ten with R held or when the mask is 0) gets its start units and an army slot (`fn_800A7DD8`, `fn_800A7228`, `fn_800A69F4`), the rest empty, `fn_800A7B1C` |
 | 5 WORLD-MAP | mission | 0..22 | `fn_800A715C(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
-| 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `fn_800A6DAC`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `fn_8001AE84` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission. A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
+| 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `fn_800A6DAC`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `fn_8001AE84` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission, with 5,730 gold and a 1,000-tick time limit (3.5). A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
 | 7 TIME | time of day | 0..3 | `fn_800A7050(var)` (0 morning, 1 day, 2 night; 3 is kept in `debug_var[7]` only: the map's 12:00 start with map mode `0x3E7`, see 3.5) |
 | 8 TITLE | title argument | 0..1 (default 1) | pushes the title (scene 8): 1 = the title's start as at boot (state 0), 0 = straight to the title screen with its jingle `0x1001` (state 2; `fn_800CFD84`) |
 | 9 EVENT | cut-scene index | 0..99 | plays event script `var` over the menu (`fn_800D34AC`, when none is running) |
@@ -736,9 +736,23 @@ There are eight bases (`MapNode` x 8, 0x34 bytes each). A base has a position fr
 chance and three shop entries (skill id plus price). Facilities and shops are used through the base menu, and an order to send a
 team out is only carried out after that menu is closed.
 
+**Cannons** (`fn_80016B04`, a four-state sequence in the cannon state at +0x98; checked 2026-10-23). A base of either owner fires at units
+of the other side. An Anti-Air Cannon (facility kind 1) hits flying units (move kind 0), an Anti-Ground Cannon (kind 2) walking units
+(move kind 1); swimming units are never hit. The range is 250, or 500 when the base's other facility slot is a Watch Tower, plus the
+target's radius. A cannon fires only while that slot's build timer is 0, and firing sets the timer back to `0xE10` frames. State 1 plays
+the cannon cut-scene (`fn_800D34AC(facility - 1)`), state 2 waits 30 frames, and the hit takes 70% of each of the unit's monsters'
+**maximum** HP (the double 0.7 at `0x800EB358`, floored at 0); a unit whose three monsters reach 0 is removed. The HUD (`fn_8002478C`)
+labels the target through `fn_80017780` (drawn only while the target unit's flags bit 0 is set) when map flag bit 13 (`MapScene`
++0, `0x2000`) is set: "ロックオン！" (Lock-on!, `0x800EB398`) in cannon state 0 and "ダメージ！" (Damage!, `0x800EB3A8`) in state 2, both
+drawn with the kana icon font (`SYSTEM.MRG` icon.tpl image 6). Bit 13 is set only at `0x80016E54`, together with state 0 -> 1 (the end of
+state 0), and cleared only at `0x80017094` (the end of state 3, with bit 0); state 0 is entered only at the start. So **Lock-on! can never
+show**, and Damage! shows for about one second (the 30-frame wait of state 2 plus the hit frame) after the cut-scene.
+
 The clock runs from the script's start time to its end time, which is the TIME LIMIT gauge. For debug and challenge starts,
-`debug_var[7]` selects the start: 07:00, 17:00, 19:00 or 12:00 plus map mode `0x3E7`. Reaching the end time runs the script's lost
-branch. Fog and lights blend three keys (morning, day, night) of the stage's fog and first three lights as the hours pass.
+`debug_var[7]` selects the start: 07:00, 17:00, 19:00 or 12:00 plus map mode `0x3E7`. A map started without story flag 2 (the debug
+menu's LOCAL-MAP) also gets 5,730 gold (`0x1662`) and a time limit of 1,000 ticks (`time_total` and `time_left` `0x3E8`; asm
+`0x80025A34`-`0x80025AB0` in `fn_80025724`). A start in mode `0x3E7` also sets `flags2` bit 0, which skips `fn_800079D4` (the engagement
+and post-battle step) every frame. Reaching the end time runs the script's lost branch. Fog and lights blend three keys (morning, day, night) of the stage's fog and first three lights as the hours pass.
 
 **The button code (the Konami code).** In map mode 0 and phase 0 the map update `fn_8001CFEC` feeds controller 1 to `fn_80026718`
 (`MapScene.unk44` holds the step), a ten-step detector of newly pressed buttons: Up, Up, Down, Down, Left, Right, Left, Right, B, A
@@ -748,7 +762,9 @@ map. It is the only use of those three clips (6.6).
 
 An engagement starts when a unit reaches an enemy base or meets an enemy. That sets the selection, map mode 9 and flag `0x400`, and
 `fn_800240F4` pushes the battle. The map modes are 0 play, 3 intro, 4 end of mission, 9 engagement and `0x3E7` debug; modes 3, 4, 9
-and `0x3E7` skip the interactive updates.
+and `0x3E7` skip the interactive updates. After a battle, `fn_800079D4` calls `fn_800060C8` at engage frame `0x6E` when `mode_type` is 0:
+the step that pushes the units apart. It still has three development `printf` calls (`0x800064C8`, `0x80006A80`, `0x80006A94`; formats
+`"type %d\nb %x\np %f\ne %f\n"`, `"[%d][%d]-%d\n"`, `"(%f,%f)\n\n"`), which print to the console's debug output only.
 
 Terrain comes from `mapNNN_map_NNN.dat`, which gives a 91 x 91 height grid and a 90 x 90 terrain-id grid (per 32-unit cell). The
 terrain ids pick the spark and dust effects under units.
@@ -840,7 +856,11 @@ master state machine is `fn_800BF650`, driven by `BattleState.phase`: 0 init, 1 
 0x10-0x12 computer player, 0x13-0x16 target choice, 0x17+ attack, 0x7E list open, 0x7F results, 0x80-0x83 result windows.
 
 The commands are in the table `battle_menu` (`0x8018C3E8`): A attack (costs 1 energy), Z special attack (2), X item (an equipped skill
-card, up to three; the labels are read off the menu table, inferred), Y information, L flee, R guard and B wait. Energy runs 0-12
+card, up to three), Y information, L flee, R guard and B wait. Each entry holds a Japanese name (strings from `0x8017A6EC`: こうげき,
+スペシャル, アイテム, じょうほう, にげる, ぼうぎょ, ウェイト, もどる, みる, へんこう; `0x8017A6E8` before them holds the combination-trio bytes
+9A 9B 9C A0) and a text word. The draw (`fn_800B2CEC`) tests the Japanese name only for non-NULL. With `text & 0x4000` it draws the
+name as glyph codes; only rows 7-9 have that bit, and their name points to `.bss` buffers at `0x801BF6F0` that the battle fills with the
+equipped cards' skill names. Otherwise it draws message `text & 0x1FFF` (the English messages `0x35`-`0x40`). Energy runs 0-12
 and starts at the monster's cap. A monster acts only with at least 1, and a special attack needs 2, also for any linked ally.
 
 #### Damage
@@ -929,6 +949,8 @@ Two module families (b149/b157/b130 and b015/z039) follow a list of path points 
 | Who an attack effect is for | The battle starts a monster's basic attack with `effect_start_simple(0, id, 0, targets, acting_latch)` (phase 0x19 of `fn_800BF650`) and its special attack with `effect_start_simple(1, def->fxm.fx_module, fx_arg, targets, mask)` (phases 0x26, 0x2A and their variants; a linked special attack's mask holds the attacker in the upper 16 bits as well): the fifth argument, published to the module as `effect_get_arg_c`, is the attacker's bit (`side * 8 + monster`), and `BattleState.acting_latch` keeps it while the effect runs. Skill cards start kind 1 with the card's own module. |
 | Support and healing auras (z261, z273) | Drawn round every target of the second mask in turn (`ctl->nb` targets), each time moved onto that target's attachment point on the ground and scaled by its model size (`fn_800A5828`: the larger of width and depth, / 30 for z261 with three times that upwards, / 20 for z273). z261 is a ground disc of four coloured bands, eight rings that sink from 50 units down to the ground one after the other, a textured dome of 8 x 10 quads and 60 sparkles spiralling up; z273 a disc, a textured wall rising out of a ring, 48 sparkles and 32 two-point streaks. The start argument only picks colours (4.4). Both modules also start a double 256-mote cloud (`fx_dual256_init_z261`) that no function runs or draws (only its source point is kept on the first target), and their sparkles twinkle by drawing 1.5 times larger at half alpha on odd frames. Timeline (frames of the entry function): aura from frame 10, stage 1 at 0x3C, closing at 0x78 (z261: rings stop at 0xFFFE, then 0xFFFF at 0x96; z273: 0xFFFF at 0x78), fade-out by 0x300 per frame, end at 0x12C at the latest. |
 | Textures | The modules take textures only from the battle effect set, `asset_get_image(4, 0, n)`: `Texture/EFFECT.MRG`, one TPL of 66 images (mostly CMPR, three IA8 and two IA4; 16 to 128 texels a side, two of them not powers of two: 48 x 128 and 57 x 220, both clamped). Most modules look them up once when they start and keep the descriptor; Blue-Eyes White Dragon's funnel (b000, b172, b173) uses images 1, 2, 36, 37, 40, 45 and 49. Besides those, modules draw with render textures (`fn_8009786C` screen copies, `fn_80097990` model captures). |
+| Slot leftovers | The loader reads the whole 0x8000-byte slot at `id << 15` but links only the REL; the rest of the slot is old data (2,487,150 bytes over the 233 slots after trimming). 1,468 of 7,741 non-empty 32-byte windows equal bytes of some module's live REL, but 1,128 of those also occur in the module's own code (shared library bodies); only 340 match other modules alone, 327 of them in b178 (funnel code of b000/b162/b163/b172/b173/b181/b182). Sibling modules have near-identical leftovers (b000/b172 99%, b008/b135, b025/b040, b016/b122, b029/b098 96-99%; 34 modules match another's at over 90%), so they look like leftovers of common earlier builds (inference). The leftovers hold debug strings that exist nowhere in a live REL or in `main.dol`: "LOCAL FRM:%04d" and "USE WORK:%04XH" in 42 modules (37 b, 5 z), "USING%3d/%3d" in b050, b120, b159, z008, z175, "IN_RING2" / "ACT_RING2" in b053, "Time > %d", "EffeData Flg > %d", "Beam10 Flg > %d" in b178, and "Size = 0x%x", "Time > %d", "EffeData Flg > %d", "Noroi4Z Flg > %d", "Target > %d" in z270: 44 modules in all. |
+| REL ids | The REL header id is not the slot: 7 is z310, 8-50 the other z modules in ascending slot order, 51-164 b modules ascending; then 165-170 (z008, z098, z162, z168, z175, z180) and 171-239 (69 b modules) start the order again, a later batch (inference); ids 1-6 are not used. The 42 modules with the LOCAL FRM / USE WORK strings are all in ids 165-239, but b178 (id 161) and z270 (id 44) carry debug strings of their own. |
 | Format | REL v2, 14 sections, `prolog`/`epilog` stubs at offsets 0 and 4, `unresolved` = the effect entry. Imports 120 `main.dol` functions (45,175 `R_PPC_REL24` calls), no data, no cross-module imports. Presentation only: they draw, move the camera, animate models, and do not change game state. |
 | Loader | [effect_module.c](../src/game/effect_module.c) (`0x801BF220`): 16 module entries (FREE, LOADING, LINKED, IDLE; the lowest-priority idle one is evicted); a 0x8000-byte read into `0xC8000 + idx * 0x8000`, then `ICInvalidateRange`, `.bss` allocation, `OSLink`. |
 | Slots | 4 effect slots (0x20 bytes), each with a 0x8000-byte work area. `effect_start` runs `prolog()` if the module is unused, then `entry(work, args)`; each frame `effect_update` calls `entry(work, -1)`; -2 pause, -3 stop; result 5 = finished; `epilog()` runs for the last user. |
@@ -1249,6 +1271,11 @@ R icon; with X held they step the second key, `unk1446[1]`, which breaks ties) a
 window's page (`unk1443`, three pages, marked by two small orange arrows at the ends of the row of monster tiles). The C stick turns
 the 3D preview of the selected monster in modes 3 to 7 (`unk143C` yaw, `unk1438` pitch up to `0x3900`).
 
+The menu's row table (`lbl_8018C950`) keeps Japanese row names too (strings from `0x8017AA3C`: へんせい, しゅつげき, じょうほう, もどる,
+みる, いれかえ, はずす, アイテム, けってい, そうび, つかう), but the draw uses only each row's message id (`row->msg`), so the screen shows
+English. チャレンジ (`0x8017AAB4`) is not in the table: it is in one of two row templates the code copies into page 0 row 1 (チャレンジ in
+ranking mode, しゅつげき otherwise).
+
 Fusion has 7 rules (`lbl_8017A9E8`): a {monster, skill card, result} triple transforms a monster given that card. Some cards fit
 only certain monsters (`SkillDef.target_mode` 9-11 name `0xA7-0xA9`, `0x67`, `0x54`).
 
@@ -1411,6 +1438,15 @@ The card number is the key to the assets. `fn_800A5580(id)` gives the card numbe
 index with that number, which is the record in `MONSTER.MRG` / `PICTURE.MRG`. Two entries with the same card number therefore share
 model and picture.
 
+Between 853 and 892 the card numbers skip 861, 862, 868, 879 and 880 (between Buster Blader 860 and Valkyrion 863, Beast of Gilfer 867
+and Apophis 869, Rocket Warrior 878 and Dark Magician #2 881); 888 is entry `0xBB`, the blank. Reading the gaps as cut monsters is
+inference.
+
+**Monsters that can never be owned.** A monster becomes owned only as a start unit (76 ids), through a script's give line (`give
+mode=monster`, 80 ids) or as one of the 7 transformation results (3.8); combination results exist only inside a battle (3.6). So 15 of
+the playable ids can never be owned: the 12 combination results (Cosmo Queen, from Mystical Elf and Dark Elf, is one of them) and
+Obelisk, Slifer and Ra.
+
 `exp` is a `u16`. `fn_800A54A8` returns the level (1..99) as the highest whose threshold in the 100-entry `u16` table at
 `0x801781D8` is reached, and `fn_800A5460` is the inverse. A monster of level L (`fn_800A66F4`) copies base HP/ATK/DEF, energy and
 affinities and then replays the level-ups (`fn_800A63AC`). Per level it takes row `(level - 1) / 5 + growth_class * 20` of the
@@ -1450,6 +1486,16 @@ formations of the slots that are still locked are what NEW GAME's clear left, al
 so code that walks the formations must test `fn_800A76B8` (unlocked) first; the game's own users do. The marshal names are text
 messages `0x172 + MarshalDef index`.
 
+**Marshal 15, Kaflar, is the only one of the 57 marshal ids with no use** (checked 2026-10-23). His name (message 385, `0x172 + 15`)
+appears in no other message, his `GENERAL.MRG` record 15 is a portrait of its own (128 x 96 CMPR, not a copy of another record) and his
+`MarshalDef` is ordinary (growth class 1, stats 1/1/1, affinities 163/12/4). But no start unit, mission enemy or debug duel names him (474
+table references), no marshal argument in the 56 mission scripts does (enemy squads, battle and meeting conditions, ownership tests,
+removals, `load_model kind=marshal`, dialogue faces), no cut-scene loads him (`load kind=general` uses 0-3, 7-9, `0x11`, `0x14`,
+`0x1B`-`0x1F`, `0x24`-`0x27`, `0x30`, `0x36`-`0x38`), and every kind-5 `asset_load`/`asset_get_image` takes its id from a formation, a
+ranking or a script; a marshal is only ever unlocked through `fn_800A7DD8` (start-unit slots). Isono (56, `0x38`) is not only a cut-scene
+face: y03 slot 98 is `enemy_squad marshal=0x38` with one level-1 Winged Dragon #1 (monster 13). Marshal 54 (Mokuba with blank eyes) is a
+cut-scene face only.
+
 **Marshal abilities.** `MarshalDef.ability` is active from `ability_level` (0 = none); its name is message `0x29 + ability`, its
 description `0x814 + ability`. 0 Navy: monsters of move kind 2 (swimming) get a speed class 2 faster (`fn_800A5CFC`); 1 Constructor:
 facilities cost three quarters while such a marshal is in the base's garrison; 2 Discount: shop items cost three quarters; 3 Healing:
@@ -1467,7 +1513,7 @@ picks the battle phase `0x45 + effect`: 0 heal (`fn_800B51C0`), 1 revive (`fn_80
 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
 
 The category says who may carry a card (`fn_800C7C78`, the card menu's list for one monster): 1-3 anyone (1 the healing and
-revival cards, 2 the other battle items, 3 only the two `--DUMMY--` entries 0x3A and 0x3B), 4 a transformation item for the monsters of the 7-rule table `lbl_8017A9E8` (monster,
+revival cards, 2 the other battle items, 3 the map-use cards, of which only the two `--DUMMY--` entries 0x3A and 0x3B exist, see below), 4 a transformation item for the monsters of the 7-rule table `lbl_8017A9E8` (monster,
 equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching magic trait, 4.2). For a permanent card (category 0)
 `target_mode` is the equipment restriction: 0 any monster, 1-7 class `target_mode - 1`, 8 Spirit or Warrior, 9 the three Harpie Ladies
 (0xA7-0xA9), 10 Basic Insect (0x67), 11 Kuriboh (0x54); and `sub_effect` its extra: 0 a status on hit (as the passive kind 0),
@@ -1475,6 +1521,20 @@ equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching ma
 cannot be dodged, 4 +1 energy and +10 luck (`fn_800A5CFC`). The first byte
 of every record (`unk0`) is the level a monster needs to carry the card (`fn_800C7C78` lists a card only when `unk0 != 0` and
 `unk0 <= level`); every retail card has 1.
+
+**Cards 58 and 59, the map-use category.** Category 3 is the category of cards used on the map: the map's USE menu
+(`fn_80009274`) accepts categories 1 and 3, and the map effect step (`fn_80008F64`) has cases for effects 8, 9 and 10 that are empty
+and return 0, so nothing happens and no use is spent. The only category-3 cards are 58 (`0x3A`) and 59 (`0x3B`), shown as message
+`0x58C` / `0x58D` "--DUMMY--". Their internal names are the only non-ASCII entries of the name table `lbl_80178C14`, which nothing reads
+(no `main.dol` code, and no relocation of the 233 effect modules points into `0x80175540`-`0x80179200`): ワームホール (Wormhole,
+`0x80179063`) and こだいのつぼ (Ancient Jar, `0x80179070`). Card 58: `target_mode` 1, effect 10; card 59: `target_mode` 2, effect 8; both
+price 400, refill 200, 2 uses, no effect module. Used on the map, card 58 (`fn_800091B0` returns 2) still plays the "used" sound `0x900B`
+and enters the used-item phase, because the caller ignores the empty case's result (asm `0x8001E388`-`0x8001E3C4`); card 59 (returns 3)
+does nothing, not even a sound. Effect 9 is stubbed the same way and no card uses it. In battle `fn_800B7A00` offers no targets for
+categories 0, 3 and 4, so neither card is ever offered to the player or the computer (their battle phases, `0x45 + effect` at
+`0x800BDC48`, would be `0x4D`, the combination step, and `0x4F`, in the heal chain). No source gives either card: no shop, base prize,
+mission reward, give line (the scripts give only monsters and start units) or skill slot of an enemy or start unit, and opcode 35
+mode 1 (give a skill card) is never used. Inference: they are cut map items.
 
 **The God summon modules b177-b179.** A basic attack plays `b<n>` for monster *n*, and monsters `0xB1-0xB3` never fight, but
 the three modules are used: they are the summon animations. When a God card summons (skill effect 7, `fn_800B3DB8`), battle phase
@@ -1917,6 +1977,14 @@ The texture archives are `SYSTEM.MRG` (7 members: icon, loc_eff, worldmap, build
 `PICTURE.MRG` (188 x 0x1240, 96 x 96 CMPR; entries 0xB1-0xBA are all zero, entry 0xBB is a question-mark placeholder picture), `GENERAL.MRG` (57) and `BASE.MRG` (18) at 0x1840 each, `EVENT.MRG` (9)
 and `EFFECT.MRG` (1).
 
+Three `SYSTEM.MRG` pictures are never drawn (checked 2026-10-23). `title.tpl` (member 5) has 19 images, and the title code
+(`fn_800CD2D4`, `fn_800CCF1C`) draws 0-12, 13-15, 16 and 17; image 18, a 150 x 76 CMPR logo of the Japanese edition (遊戯王デュエルモンスターズ8
+破滅の大邪神, "Yu-Gi-Oh! Duel Monsters 8: Reshef of Destruction"), is used by nothing (the other system lookups in the battle, the card
+menu and the cut-scenes use subs 0, 1, 2, 3 and 6). `loading.tpl` (member 4: a 240 x 64 purple speech bubble, a 640 x 298 round mascot with
+a red rim, top hat and white gloves, a 64 x 128 green arrow) is never loaded at all: `asset_load(0, sub)` is called for subs 0, 1, 2, 3, 5
+and 6 only, cut-scenes load only `kind=system slot=2`, and "loading" exists in `main.dol` only as the loose-file path at `0x800E9060`.
+`loc_eff.tpl` (member 1) image 3, a 224 x 64 "ステージクリア / Stage Clear" banner, is skipped: the sub-1 lookups use images 0-2 and 4-7.
+
 The asset registry ([asset_path.c](../src/game/asset_path.c), `0x801B7478`) lists 0x8C-byte entries keyed `(kind 0..8, sub 0..0xFE)`:
 0 system, 1 picture, 2 minimap, 3 event, 4 effect, 5 general, 6 base, 8 the font. A load-mode word `{2, 0}` at `asset_load_mode`
 selects archive reads (2, retail) or a loose-file layout for development (0: `sys%03d`, `m%03d.dat`, `stage%04d.dat`, ...).
@@ -2180,7 +2248,10 @@ the file is not on the disc), `MAPnnnW.DAT` (loaded with every mission into a bu
 (`StageDef` records with scenery and `LOCAL23-26`; 23-25 also have terrain files, stage 26 has none (no `map026_map_026.dat`): no
 mission's stage is above 22, only the debug menu's LOCAL-MAP could load them),
 `sd_intr/system.grp` (6.2), the unused sounds and streams of 6.6 (35 grp.pac sounds, str.pac entries 66-73, sound event ids
-`0x1011`, `0x101B`, `0x1024`, `0x102E`, `0x102F`, `0x1038`, `0x103B`, `0x103C`, `0x1044`) and the 228 unused messages of 4.7.
+`0x1011`, `0x101B`, `0x1024`, `0x102E`, `0x102F`, `0x1038`, `0x103B`, `0x103C`, `0x1044`), the 228 unused messages of 4.7, marshal 15
+Kaflar (4.3), skill cards 58 and 59 and the map effects 8-10 (4.4), the cannon's "Lock-on!" label (3.5), the unused `SYSTEM.MRG`
+pictures (5.2) and the debug strings in the effect module slots' leftover bytes (3.7). The Japanese row names of the battle command and
+card menu tables (3.6, 3.8) are kept but only tested or not read.
 (The ids `0xB1-0xB3` and `0xB7`, listed here until 2026-10-22, are the God summon cut-scene models, 4.4.)
 
 ---

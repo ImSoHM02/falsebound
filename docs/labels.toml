@@ -2864,7 +2864,7 @@ note = "Texture/0_system/icon.tpl"
 id = 1
 label = "loc_eff"
 source = "code"
-note = "Texture/0_system/loc_eff.tpl"
+note = "Texture/0_system/loc_eff.tpl; image 3 (224x64 Stage Clear banner) is never drawn (sub-1 lookups use 0-2, 4-7)"
 
 [[system_mrg]]
 id = 2
@@ -2882,13 +2882,13 @@ note = "Texture/0_system/build.tpl"
 id = 4
 label = "loading"
 source = "code"
-note = "Texture/0_system/loading.tpl"
+note = "Texture/0_system/loading.tpl; never loaded (asset_load(0, sub) only for subs 0-3, 5, 6; docs/game-engine.md 5.2)"
 
 [[system_mrg]]
 id = 5
 label = "title"
 source = "code"
-note = "Texture/0_system/title.tpl"
+note = "Texture/0_system/title.tpl; image 18 (150x76 Japanese Duel Monsters 8 logo) is never drawn (title code uses 0-17)"
 
 [[system_mrg]]
 id = 6
@@ -3035,6 +3035,7 @@ source = "game-text"
 id = 15
 label = "Kaflar"
 source = "game-text"
+note = "marshal 15 (message 385); the only marshal id nothing uses: no table, mission script, cut-scene or code path names it"
 
 [[general_mrg]]
 id = 16
