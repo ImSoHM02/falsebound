@@ -1146,15 +1146,34 @@ void fn_8002478C(void)
     g->unk4++;
 }
 
+/* Sends out every garrisoned unit whose flag 5 is set, toward the target it was given (unk14 kind, unk15 index).
+ * Inlined into fn_800240F4: the original's own helper (its `g` is a fresh &g_map in the caller and its counter takes r31). */
+static void garrison_send_marked(void)
+{
+    MapScene* g = &g_map;
+    MapUnit* b;
+    MapUnit* u;
+    s32 n;
+    int j;
+
+    for (n = 0; n < g->node_count; n++) {
+        b = &g_map_units[2][n];
+        if (node_of(b)->garrison_count != 0) {
+            for (j = 0; j < node_of(b)->garrison_count; j++) {
+                u = &g_map_units[node_of(b)->owner][node_of(b)->garrison[j]];
+                if (TestBit(u->flags, 5)) {
+                    fn_80019638(node_of(b)->owner, node_of(b)->garrison[j], u->unk14, u->unk15);
+                }
+            }
+        }
+    }
+}
+
 void fn_800240F4(void)
 {
     HubScript* ctx;
-    int j;
-    MapUnit* b;
     MapScene* g = &g_map;
-    MapUnit* u;
     int i;
-    s32 n;
 
     ctx = hub_get_script();
     if (fn_8002B848()->header.unk0[0] != 0) {
@@ -1219,17 +1238,7 @@ void fn_800240F4(void)
         model_set_pos(0x27, &g->pointer.fx_pos);
         fn_800174AC(0x80, 0x20, 8, 6);
         if (g->mode != 3 && g->mode != 4 && g->mode != 9 && g->mode != 0x3E7) {
-            for (n = 0; n < g_map.node_count; n++) {
-                b = &g_map_units[2][n];
-                if (node_of(b)->garrison_count != 0) {
-                    for (j = 0; j < node_of(b)->garrison_count; j++) {
-                        u = &g_map_units[node_of(b)->owner][node_of(b)->garrison[j]];
-                        if (TestBit(u->flags, 5)) {
-                            fn_80019638(node_of(b)->owner, node_of(b)->garrison[j], u->unk14, u->unk15);
-                        }
-                    }
-                }
-            }
+            garrison_send_marked();
             fn_80019CE0();
         }
     }
