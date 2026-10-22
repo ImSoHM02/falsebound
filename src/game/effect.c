@@ -660,7 +660,8 @@ void fn_800C0F4C(void)
 {
     static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
     BattleState* b = &lbl_801BF7E0;
-    Formation* f = fn_800A6A88(1, fn_800A67E8(1, b->side[1].army_slot)->id & 0xF);
+    ArmySlot* as = fn_800A67E8(1, b->side[1].army_slot);
+    Formation* f = fn_800A6A88(1, as->id & 0xF);
     s32 scene = sys_scene_get(-1);
     const u16* row = battle_bgm[fn_800A7218()];
     s32 cue = row[b->side[1].army_slot == 0];
@@ -895,19 +896,23 @@ void fn_800C096C(s32 side)
 /* @fn fn_800C068C */
 void fn_800C068C(s32 flags, s32 side, s32 mon)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    BattleMonster* bm = &bs->monster[mon];
-    ArmySlotMonster* sl = bm->slot;
-    const MonsterDef* def;
-    MonsterStats* st;
-    s32 n1;
     s32 i;
+    s32 n1;
     ArmySlotMonster* m1;
-    s32 v;
-    u8 lo;
-    ArmySlotMonster* m2;
-    u8 hi;
     s32 n2;
+    BattleSide* bs;
+    ArmySlotMonster* m2;
+    BattleMonster* bm;
+    const MonsterDef* def;
+    ArmySlotMonster* sl;
+    MonsterStats* st;
+    u8 lo;
+    s32 v;
+    u8 hi;
+
+    bs = &lbl_801BF7E0.side[side];
+    bm = &bs->monster[mon];
+    sl = bm->slot;
 
     if (sl != NULL) {
         def = sl->def;
@@ -1812,7 +1817,8 @@ void fn_800BC070(s32 side, s32 mon)
                     t = 2;
                 }
                 b->unk3E8 = fn_800AE304(t, 0xFFFF);
-                v = fn_800AE304(t | (1 << (tm - 3)), 0xFFFF);
+                t |= 1 << (tm - 3);
+                v = fn_800AE304(t, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x1C;
@@ -2368,7 +2374,8 @@ void fn_800BC070(s32 side, s32 mon)
                     t = 2;
                 }
                 b->unk3E8 = fn_800AE304(t, 0xFFFF);
-                v = fn_800AE304(t | (1 << (tm - 3)), 0xFFFF);
+                t |= 1 << (tm - 3);
+                v = fn_800AE304(t, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x45;
@@ -3134,17 +3141,22 @@ s32 fn_800BBBB4(s32 side, s32 mon)
 /* @fn fn_800BB934 */
 s32 fn_800BB934(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    MonsterStats* st = &b->side[side].monster[mon].slot->stats;
-    s32 sh = side * 8;
-    s32 sm;
+    s32 sh;
     s32 n1;
-    s32 self = (1 << mon) << sh;
-    const SkillDef* sk;
+    s32 self;
     s32 n2;
-    s32 combo;
+    const SkillDef* sk;
+    BattleState* b;
     s32 bit;
+    s32 sm;
     s32 i;
+    s32 combo;
+    MonsterStats* st;
+
+    b = &lbl_801BF7E0;
+    st = &b->side[side].monster[mon].slot->stats;
+    sh = side * 8;
+    self = (1 << mon) << sh;
 
     sm = 0xFF << sh;
     if ((self & fn_800BADC0(sm, 0, 0, 0x1E)) == 0 && (self & fn_800BADC0(sm, 5, 1, 1)) == 0) {
@@ -3639,13 +3651,14 @@ void fn_800BA728(s32 side, s32 mon, s32 marshal_step, s32 monster_step)
 {
     BattleSide* bs = &lbl_801BF7E0.side[side];
     ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    BattleMonster* bm = &bs->monster[mon];
     ArmySlotMonster* sl;
     MonsterRoster* ro;
 
     if (side != 0 || as == NULL || as->marshal_rec == NULL) {
         return;
     }
-    sl = bs->monster[mon].slot;
+    sl = bm->slot;
     if (sl == NULL) {
         return;
     }
@@ -3711,9 +3724,13 @@ s32 fn_800BA5F4(s32 side)
 /* @fn fn_800BA594 */
 s32 fn_800BA594(s32 side, s32 mon)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    ArmySlotMonster* sl = bs->monster[mon].slot;
-    MonsterRoster* rb = &bs->roster_before[mon];
+    ArmySlotMonster* sl;
+    BattleSide* bs;
+    MonsterRoster* rb;
+
+    bs = &lbl_801BF7E0.side[side];
+    sl = bs->monster[mon].slot;
+    rb = &bs->roster_before[mon];
 
     if (sl != NULL) {
         return fn_800A63AC(rb->exp, sl->def, sl->roster);
@@ -3726,16 +3743,15 @@ void fn_800BA474(s32 side, s32 mon, s32 bonus)
 {
     BattleSide* bs = &lbl_801BF7E0.side[side];
     ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    BattleMonster* bm = &bs->monster[mon];
     ArmySlotMonster* sl;
     s32 d;
     s32 d0;
-    s32 d1;
-    s32 d2;
     s32 v;
     s32 m;
 
     if (as != NULL) {
-        sl = bs->monster[mon].slot;
+        sl = bm->slot;
         if (sl != NULL) {
             d0 = EFFECT_ABS(sl->stats.aff[0] - as->marshal.aff[0]);
             d0 += EFFECT_ABS(sl->stats.aff[1] - as->marshal.aff[1]);
@@ -3761,9 +3777,13 @@ void fn_800BA474(s32 side, s32 mon, s32 bonus)
 /* @fn fn_800BA40C */
 s32 fn_800BA40C(s32 side, s32 mon)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    ArmySlotMonster* sl = bs->monster[mon].slot;
-    MonsterRoster* rb = &bs->roster_before[mon];
+    ArmySlotMonster* sl;
+    BattleSide* bs;
+    MonsterRoster* rb;
+
+    bs = &lbl_801BF7E0.side[side];
+    sl = bs->monster[mon].slot;
+    rb = &bs->roster_before[mon];
 
     if (sl != NULL) {
         return fn_800BA11C(bs->exp_step[mon], &sl->stats.exp, &rb->exp);
@@ -4304,7 +4324,8 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
     switch (which) {
     case 0:
         for (;;) {
-            t0 = d0 + b->unk416[0];
+            t0 = b->unk416[0];
+            t0 += d0;
             t1 = b->unk416[1] + d1;
             b->unk416[0] = (t0 + 10) % 10;
             b->unk416[1] = (t1 + 3) % 3;
@@ -4315,7 +4336,8 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
         break;
     case 1:
         for (;;) {
-            t0 = d0 + b->unk416[2];
+            t0 = b->unk416[2];
+            t0 += d0;
             b->unk416[2] = (t0 + 5) % 5;
             if (arena->cursor_mask_b & (1 << b->unk416[2])) {
                 break;
@@ -4324,7 +4346,8 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
         break;
     case 2:
         do {
-            t0 = d0 + b->unk416[3];
+            t0 = b->unk416[3];
+            t0 += d0;
             b->unk416[3] = (t0 + 5) % 5;
         } while (!(arena->cursor_mask_c & (1 << b->unk416[3])));
         break;
@@ -4342,6 +4365,7 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
 {
     BattleState* b = &lbl_801BF7E0;
     const ArenaDef* arena = fn_800A592C(b->arena);
+    f32 maxd = 0.0f;
     Vec pts[3] = { { -320.0f, 240.0f, 0.0f }, { 320.0f, 240.0f, 0.0f }, { 320.0f, -240.0f, 0.0f } };
     GamePlane plane;
     Vec center;
@@ -4349,12 +4373,12 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
     s32 tside;
     s32 tmon;
     MtxPtr mtx;
-    f32 maxd;
+
     f32 r;
     s32 id;
     s32 i;
+    s32 m;
 
-    maxd = 0.0f;
     mtx = cam_get_inv_view_mtx_ptr();
     mask = 0xFFFF;
     for (i = 0; i < 3; i++) {
@@ -4364,10 +4388,10 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
     math_plane_from_points(&pts[0], &pts[1], &pts[2], &plane);
     while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
         if (fn_800B799C(tside, tmon) != 0) {
-            i = fn_800AE52C(tside, tmon);
-            id = model_get_index(i);
-            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(i, &center) != 0) {
-                r = model_get_radius_bounds(i);
+            m = fn_800AE52C(tside, tmon);
+            id = model_get_index(m);
+            if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(m, &center) != 0) {
+                r = model_get_radius_bounds(m);
                 r = r - math_plane_distance(&plane, &center);
                 if (maxd < r) {
                     maxd = r;
@@ -4901,16 +4925,22 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
         case 9:
         case 10:
         case 11:
-        case 12:
+        case 12: {
+            s32 filt;
+
             filt = 1;
             if (kind == 4) {
                 filt = 2;
             }
             all = fn_800AE304(filt, 0xFFFF);
-            result = fn_800AE304(filt | (1 << (mode - 3)), 0xFFFF);
+            filt |= 1 << (mode - 3);
+            result = fn_800AE304(filt, 0xFFFF);
             other = all & ~result;
             break;
-        case 13:
+        }
+        case 13: {
+            s32 filt;
+
             filt = 1;
             if (kind == 4) {
                 filt = 2;
@@ -4919,6 +4949,7 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
             result = fn_800AE304(filt | 0x400, 0xFFFF);
             other = all & ~result;
             break;
+        }
         }
     }
     if (out != NULL) {
@@ -4974,10 +5005,10 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
     s32 result;
     s32 other;
     s32 all;
+    s32 sh;
+    s32 mode;
     s32 eff;
     s32 filt;
-    s32 mode;
-    s32 sh;
 
     sk = fn_800A5660(skill);
     result = 0;
@@ -5025,16 +5056,22 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
         case 9:
         case 10:
         case 11:
-        case 12:
+        case 12: {
+            s32 filt;
+
             filt = 1;
             if (eff == 1) {
                 filt = 2;
             }
             all = fn_800AE304(filt, 0xFFFF);
-            result = fn_800AE304(filt | (1 << (mode - 3)), 0xFFFF);
+            filt |= 1 << (mode - 3);
+            result = fn_800AE304(filt, 0xFFFF);
             other = all & ~result;
             break;
-        case 13:
+        }
+        case 13: {
+            s32 filt;
+
             filt = 1;
             if (eff == 1) {
                 filt = 2;
@@ -5043,6 +5080,7 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
             result = fn_800AE304(filt | 0x400, 0xFFFF);
             other = all & ~result;
             break;
+        }
         }
     }
     if (out != NULL) {
@@ -5096,11 +5134,13 @@ s32 fn_800B786C(s32 side, s32 mon)
     ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
     const MonsterDef* def;
     s32 i;
+    u32 lv;
 
     if (as != NULL) {
         def = as->def;
         for (i = 0; i < 3; i++) {
-            if (def->trait[i].req_level != 0 && def->trait[i].req_level <= as->stats.level && def->trait[i].kind == 0xE) {
+            lv = def->trait[i].req_level;
+            if (lv != 0 && lv <= as->stats.level && def->trait[i].kind == 0xE) {
                 return 1;
             }
         }
@@ -5402,17 +5442,22 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
 /* @fn fn_800B6B3C */
 void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    ArmySlotMonster* as = b->side[side].monster[mon].slot;
-    BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
+    ArmySlotMonster* ts;
+    BattleState* b;
+    ArmySlotMonster* as;
     s32 dmg;
-    s32 base;
-    s32 k;
-    s32 alive;
-    s32 share;
     s32 v;
+    s32 alive;
+    BattleMonster* tm;
+    s32 base;
+    s32 share;
     u16 rating;
+    s32 k;
+
+    b = &lbl_801BF7E0;
+    as = b->side[side].monster[mon].slot;
+    tm = &b->side[tside].monster[tmon];
+    ts = tm->slot;
 
     base = (u32) as->stats.atk >> 1;
     dmg = base / 10 + (base * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
@@ -5900,12 +5945,13 @@ void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleSide* tsd;
     BattleMonster* tm;
+    const MonsterDef* def;
     ArmySlot* as;
     ArmySlotMonster* o;
     MonsterStats* st;
-    const MonsterDef* def;
     MonsterRoster* roster;
     u32 heal;
+
 
     tsd = &lbl_801BF7E0.side[tside];
     as = fn_800A67E8(tside, tsd->army_slot);
@@ -5914,8 +5960,8 @@ void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon)
     st = &o->stats;
     def = o->def;
     roster = o->roster;
-    heal = (u32) o->stats.hp_max >> 1;
-    if (o->stats.hp == 0) {
+    heal = (u32) st->hp_max >> 1;
+    if (st->hp == 0) {
         fn_800B81C0(tm, 8, 0);
         fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
         fn_800A5CFC(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
@@ -6113,13 +6159,13 @@ void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleSide* tsd;
-    BattleMonster* tm;
-    ArmySlot* as;
-    ArmySlotMonster* o;
+    const MonsterDef* def;
     MonsterStats* st;
     const SkillDef* sk;
-    const MonsterDef* def;
+    BattleMonster* tm;
     MonsterRoster* roster;
+    ArmySlot* as;
+    ArmySlotMonster* o;
     u32 heal;
 
     sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
@@ -6130,8 +6176,8 @@ void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon)
     def = o->def;
     st = &o->stats;
     roster = o->roster;
-    heal = (u32) o->stats.hp_max >> 1;
-    if (o->stats.hp == 0) {
+    heal = (u32) st->hp_max >> 1;
+    if (st->hp == 0) {
         if (sk->category >= 5 && sk->category <= 9) {
             heal += am->power;
         }
@@ -6347,15 +6393,20 @@ s32 fn_800B4760(s32 side, s32 mon, s32 mask)
 /* @fn fn_800B44E4 */
 void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    BattleSide* sd = &b->side[side];
-    BattleMonster* am = &sd->monster[mon];
+    BattleMonster* am;
     BattleMonster* tm;
     ArmySlotMonster* ts;
-    const SkillDef* sk;
+    s32 k;
+    BattleSide* sd;
     s32 power;
     s32 mask;
-    s32 k;
+    BattleState* b;
+    const SkillDef* sk;
+
+
+    b = &lbl_801BF7E0;
+    sd = &b->side[side];
+    am = &sd->monster[mon];
 
     sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
     power = sk->value;
@@ -6507,17 +6558,17 @@ void fn_800B40A8(int side, s32 mon)
     s32 side2;
     s32 mon2;
     s32 mask;
+    s32 bit;
     s32 id;
     s32 n;
     u32 sum;
-    s32 bit;
     s32 a;
 
     as = fn_800A67E8(side, sd->army_slot);
-    bit = (1 << mon) << (side * 8);
     id = b->unk3F8;
     mask = b->unk3F4;
     sm = &sd->summon;
+    bit = (1 << mon) << (side * 8);
     n = 0;
     sum = 0;
     while (fn_800AE47C(&mask, &side2, &mon2) != 0) {
@@ -6558,10 +6609,10 @@ void fn_800B3DB8(int side, s32 mon)
     s32 side2;
     s32 mon2;
     s32 mask;
+    s32 bit;
     s32 id;
     s32 n;
     u32 sum;
-    s32 bit;
     s32 a;
 
     as = fn_800A67E8(side, sd->army_slot);
@@ -6957,16 +7008,18 @@ void fn_800B3080(void)
 void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color)
 {
     BattleState* b = &lbl_801BF7E0;
-    BattleMenuEntry* row = battle_menu[group].e;
-    BattleMenuEntry* e = row;
     s32 mask = 0;
+    BattleMenuEntry* e = battle_menu[group].e;
     s32 i;
+
 
     switch (group) {
     case 0:
         if (fn_800B804C(side, mon) != 0) {
+            s32 fl = fn_800B80CC(side, mon);
+
             mask |= 1;
-            if (!(fn_800B80CC(side, mon) & 0x40)) {
+            if (!(fl & 0x40)) {
                 s32 a = fn_800B7ED4(side, mon, NULL);
                 s32 c = fn_800B7BFC(side, mon, NULL);
 
@@ -6986,10 +7039,8 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 co
         MonsterStats* st = &slot->stats;
         s32 avail;
         s32 extra;
-        u16* buf;
 
         avail = fn_800B7BFC(side, mon, &extra);
-        buf = (u16*) lbl_801BF6F0;
         for (i = 0; i < 3; i++) {
             s32 id = st->skill[i].id;
             const SkillDef* sk = fn_800A5660(id);
@@ -7000,16 +7051,15 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 co
                     mask |= 1 << i;
                 }
                 if (sk->max_uses != 0) {
-                    n = fn_80090D1C(0x28, buf, 0, "%d ", st->skill[i].uses);
+                    n = fn_80090D1C(0x28, lbl_801BF6F0[i], 0, "%d ", st->skill[i].uses);
                 } else {
-                    n = fn_80090D1C(0x28, buf, 0, "- ");
+                    n = fn_80090D1C(0x28, lbl_801BF6F0[i], 0, "- ");
                 }
-                battle_menu[1].e[i].text = (n + fn_800911B8(0x28 - n, &buf[n], id + 0x552)) | 0x4000;
+                battle_menu[1].e[i].text = (n + fn_800911B8(0x28 - n, &lbl_801BF6F0[i][n], id + 0x552)) | 0x4000;
             } else {
-                buf[0] = 0x8000;
+                lbl_801BF6F0[i][0] = 0x8000;
                 battle_menu[1].e[i].text = 0x8000;
             }
-            buf += 0x28;
         }
         mask |= 1 << i;
         break;
@@ -7034,14 +7084,14 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 co
         }
         break;
     }
-    for (i = 0; i < 7; i++, row++) {
-        row->enabled = (mask & (1 << i)) != 0;
-        if (row->text & 0x4000) {
-            fn_800AAE38(block, page, (row->text << 8) | i, row->name, row->kind, row->enabled, color);
-        } else if (row->text & 0x1FFF) {
-            fn_800AADB0(block, page, i, row->text, row->kind, row->enabled, color);
+    for (i = 0; i < 7; i++) {
+        battle_menu[group].e[i].enabled = (mask & (1 << i)) != 0;
+        if (battle_menu[group].e[i].text & 0x4000) {
+            fn_800AAE38(block, page, (battle_menu[group].e[i].text << 8) | i, battle_menu[group].e[i].name, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
+        } else if (battle_menu[group].e[i].text & 0x1FFF) {
+            fn_800AADB0(block, page, i, battle_menu[group].e[i].text, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
         } else {
-            fn_800AAE38(block, page, i, NULL, row->kind, row->enabled, color);
+            fn_800AAE38(block, page, i, NULL, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
         }
     }
 }
@@ -8094,7 +8144,6 @@ s32 fn_800AEE20(s32 load)
     ArmySlot* as;
     s32 i;
     s32 j;
-    s32 k;
     int slot;
 
     if (load != 0) {
@@ -8106,9 +8155,8 @@ s32 fn_800AEE20(s32 load)
                 asset_load(5, f->marshal, f->marshal);
             }
             for (j = 0; j < BATTLE_MONSTERS; j++) {
-                k = j + 1;
-                if (f->monster[k - 1] < MONSTER_NONE) {
-                    asset_load(1, f->monster[k - 1], fn_800A5580(f->monster[k - 1]));
+                if (f->monster[j] < MONSTER_NONE) {
+                    asset_load(1, f->monster[j], fn_800A5580(f->monster[j]));
                 }
             }
         }
@@ -8415,7 +8463,6 @@ s32 fn_800AE1F0(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
         if (p->kind == BATTLE_POPUP_FREE) {
             s32 d;
-            s32 h;
 
             p->shown = 0;
             p->target = target;
@@ -8425,16 +8472,8 @@ s32 fn_800AE1F0(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age
             }
             p->step = (d - 1 + target) / d;
             p->age = 0;
-            h = 1;
-            if (age_max > 1) {
-                h = age_max;
-            }
-            p->age_max = h;
-            h = 1;
-            if (hold > 1) {
-                h = hold;
-            }
-            p->hold = p->hold_initial = h;
+            p->age_max = age_max > 1 ? age_max : 1;
+            p->hold = p->hold_initial = hold > 1 ? hold : 1;
             p->delay = delay;
             p->row = fn_800AE140(slot);
             p->model_slot = slot;
