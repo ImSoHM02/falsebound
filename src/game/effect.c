@@ -1812,7 +1812,8 @@ void fn_800BC070(s32 side, s32 mon)
                     t = 2;
                 }
                 b->unk3E8 = fn_800AE304(t, 0xFFFF);
-                v = fn_800AE304(t | (1 << (tm - 3)), 0xFFFF);
+                t |= 1 << (tm - 3);
+                v = fn_800AE304(t, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x1C;
@@ -2368,7 +2369,8 @@ void fn_800BC070(s32 side, s32 mon)
                     t = 2;
                 }
                 b->unk3E8 = fn_800AE304(t, 0xFFFF);
-                v = fn_800AE304(t | (1 << (tm - 3)), 0xFFFF);
+                t |= 1 << (tm - 3);
+                v = fn_800AE304(t, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x45;
@@ -5428,17 +5430,22 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
 /* @fn fn_800B6B3C */
 void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    ArmySlotMonster* as = b->side[side].monster[mon].slot;
-    BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
+    ArmySlotMonster* ts;
+    BattleState* b;
+    ArmySlotMonster* as;
     s32 dmg;
-    s32 base;
-    s32 k;
-    s32 alive;
-    s32 share;
     s32 v;
+    s32 alive;
+    BattleMonster* tm;
+    s32 base;
+    s32 share;
     u16 rating;
+    s32 k;
+
+    b = &lbl_801BF7E0;
+    as = b->side[side].monster[mon].slot;
+    tm = &b->side[tside].monster[tmon];
+    ts = tm->slot;
 
     base = (u32) as->stats.atk >> 1;
     dmg = base / 10 + (base * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
