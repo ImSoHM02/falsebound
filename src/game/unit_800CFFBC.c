@@ -270,9 +270,10 @@ u8* fn_800D2FA0(u8* pc, int* wait)
     u8 kind = EVT_U8(pc, 0);
     u8 sub = EVT_U8(pc, 1);
     u16 id = EVT_U16(pc, 2);
+    int n;
     int i;
-    u32 start;
     u32 size;
+    u32 start;
 
     *wait = 0;
     switch (kind) {
@@ -323,8 +324,6 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         break;
     case 4:
         if (asset_load_mode.mode != 0) {
-            int n;
-
             switch (id) {
             case 0x17:
                 n = 0;
