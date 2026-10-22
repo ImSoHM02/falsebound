@@ -893,11 +893,11 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     int maxlen[2] = { 0, 0 };
     int indent[2] = { 0, 0 };
     TextLine lines[2][8];
-    TextLine* ln;
-    int p;
-    int s;
     int k;
     int* ip;
+    int p;
+    int s;
+    TextLine* ln;
 
     if (block == NULL || page_a < 0 || page_a >= 4 || page_b < 0 || page_b >= 4) {
         return;
@@ -959,10 +959,13 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     }
     for (s = 0; s < 8; s++) {
         if (lines[0][s].count != 0 || lines[1][s].count != 0) {
+            int small;
             int big = lines[0][s].count < lines[1][s].count;
-            int small = big ^ 1;
             TextLine* lg = &lines[big][s];
-            TextLine* sm = &lines[small][s];
+            TextLine* sm;
+
+            small = big ^ 1;
+            sm = &lines[small][s];
 
 #ifdef TARGET_PC
             for (k = 0; k < 2; k++) {
