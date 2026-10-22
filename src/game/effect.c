@@ -4311,7 +4311,8 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
     switch (which) {
     case 0:
         for (;;) {
-            t0 = d0 + b->unk416[0];
+            t0 = b->unk416[0];
+            t0 += d0;
             t1 = b->unk416[1] + d1;
             b->unk416[0] = (t0 + 10) % 10;
             b->unk416[1] = (t1 + 3) % 3;
@@ -4322,7 +4323,8 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
         break;
     case 1:
         for (;;) {
-            t0 = d0 + b->unk416[2];
+            t0 = b->unk416[2];
+            t0 += d0;
             b->unk416[2] = (t0 + 5) % 5;
             if (arena->cursor_mask_b & (1 << b->unk416[2])) {
                 break;
@@ -4331,7 +4333,8 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
         break;
     case 2:
         do {
-            t0 = d0 + b->unk416[3];
+            t0 = b->unk416[3];
+            t0 += d0;
             b->unk416[3] = (t0 + 5) % 5;
         } while (!(arena->cursor_mask_c & (1 << b->unk416[3])));
         break;
@@ -6122,13 +6125,13 @@ void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleState* b = &lbl_801BF7E0;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleSide* tsd;
-    BattleMonster* tm;
-    ArmySlot* as;
-    ArmySlotMonster* o;
+    const MonsterDef* def;
     MonsterStats* st;
     const SkillDef* sk;
-    const MonsterDef* def;
+    BattleMonster* tm;
     MonsterRoster* roster;
+    ArmySlot* as;
+    ArmySlotMonster* o;
     u32 heal;
 
     sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
@@ -6139,8 +6142,8 @@ void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon)
     def = o->def;
     st = &o->stats;
     roster = o->roster;
-    heal = (u32) o->stats.hp_max >> 1;
-    if (o->stats.hp == 0) {
+    heal = (u32) st->hp_max >> 1;
+    if (st->hp == 0) {
         if (sk->category >= 5 && sk->category <= 9) {
             heal += am->power;
         }
@@ -6516,17 +6519,17 @@ void fn_800B40A8(int side, s32 mon)
     s32 side2;
     s32 mon2;
     s32 mask;
+    s32 bit;
     s32 id;
     s32 n;
     u32 sum;
-    s32 bit;
     s32 a;
 
     as = fn_800A67E8(side, sd->army_slot);
-    bit = (1 << mon) << (side * 8);
     id = b->unk3F8;
     mask = b->unk3F4;
     sm = &sd->summon;
+    bit = (1 << mon) << (side * 8);
     n = 0;
     sum = 0;
     while (fn_800AE47C(&mask, &side2, &mon2) != 0) {
@@ -6567,10 +6570,10 @@ void fn_800B3DB8(int side, s32 mon)
     s32 side2;
     s32 mon2;
     s32 mask;
+    s32 bit;
     s32 id;
     s32 n;
     u32 sum;
-    s32 bit;
     s32 a;
 
     as = fn_800A67E8(side, sd->army_slot);
