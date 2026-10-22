@@ -631,7 +631,8 @@ mission.
 
 Missions that cannot be lost (checked 2026-10-22): `J10`, Joey's last map, ends `result=won` on every branch. Beating Kaiba's unit or
 taking base 0 runs Kaiba's "you finally got some guts" block; Joey's defeat, the time limit and the hideout (base 3) falling run
-"He's strong... I'll give you one chance to run", which also ends won, so the story goes on to `J11` (the ending) either way. Every
+"He's strong... I'll give you one chance to run", which also ends won, so the story goes on to `J11` (the ending) either way. This is intended (confirmed by the project owner,
+2026-10-23). Every
 mission of the three stories also loses when the hero's own unit is beaten (`if_unit_down side=player` with Yugi 55, Kaiba 27 or Joey 1,
 the marshal id `MapUnit.id`), except `J10` and the ending scripts; `y08` and `J07` name a second marshal too.
 
@@ -2153,7 +2154,8 @@ whatever slot the ribbon took (harmless: every ribbon of the module gets n = 8).
 
 ### 7.2 Odd but by design
 
-Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6). A battle can end
+Some behaviour looks like a bug but follows from how the game is built. DEF counts only against a guard (3.6; intended, confirmed
+by the project owner 2026-10-23). A battle can end
 with the foe alive when nobody has energy left (3.6). The effect work areas overlap the map files, so the map reloads them after
 every battle (1.6). Random numbers follow retraces, not ticks (1.4). The map scene's button code (3.5) gives 573 gold every time it is entered, with
 no limit. The player's `GameData` doubles as the script interpreter's
