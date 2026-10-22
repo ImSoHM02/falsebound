@@ -270,9 +270,10 @@ u8* fn_800D2FA0(u8* pc, int* wait)
     u8 kind = EVT_U8(pc, 0);
     u8 sub = EVT_U8(pc, 1);
     u16 id = EVT_U16(pc, 2);
+    int n;
     int i;
-    u32 start;
     u32 size;
+    u32 start;
 
     *wait = 0;
     switch (kind) {
@@ -323,8 +324,6 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         break;
     case 4:
         if (asset_load_mode.mode != 0) {
-            int n;
-
             switch (id) {
             case 0x17:
                 n = 0;
@@ -375,11 +374,11 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         break;
     case 7:
     case 8: {
-        int k = kind - 7;
         int group = id + 1;
 
-        effect_module_load(k, sub, 0, 0);
-        if (k == 0 && snd_set_group_bank(group, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
+        kind -= 7;
+        effect_module_load(kind, sub, 0, 0);
+        if (kind == 0 && snd_set_group_bank(group, sub + 1, 0) != 0 && asset_load_mode.mode == 0) {
             snd_load_cues(0, sub, 0);
         }
         break;
@@ -427,8 +426,9 @@ u8* fn_800D2AD4(u8* pc, int* wait)
 {
     int i;
     EvtState* g = &lbl_801D10B8;
-    u8 cmd = EVT_NEXT8(pc);
-    u8 arg = EVT_NEXT8(pc);
+    u8 cmd = EVT_U8(pc, 0);
+    u8 arg = EVT_U8(pc, 1);
+    u8* next = pc + 2;
 
     *wait = 0;
     switch (cmd) {
@@ -436,12 +436,9 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         *wait = 1;
         break;
     case 1: {
-        int sel = -1;
+        int sel = arg < 10 ? arg : -1;
         int busy;
 
-        if (arg < 10) {
-            sel = arg;
-        }
         busy = 0;
         for (i = 0; i < 10; i++) {
             if (sel < 0 || sel == i) {
@@ -478,12 +475,9 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     }
     case 2: {
-        int sel = -1;
+        int sel = arg < 2 ? arg : -1;
         int busy;
 
-        if (arg < 2) {
-            sel = arg;
-        }
         busy = 0;
         for (i = 0; i < 2; i++) {
             if ((sel < 0 || sel == i) && g->curtain[i].alpha != g->curtain[i].goal) {
@@ -499,8 +493,9 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     }
     case 3: {
-        EvtScreen* s = g->screen;
         int sel = -1;
+        int i;
+        EvtScreen* s = g->screen;
         int busy;
 
         if (arg < 10) {
@@ -576,7 +571,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         }
         break;
     }
-    return pc;
+    return next;
 }
 
 u8* fn_800D2A48(u8* pc, int* wait)
@@ -617,6 +612,7 @@ u8* fn_800D2A48(u8* pc, int* wait)
 
 u8* fn_800D2960(u8* pc, int* wait)
 {
+    u8* next = pc + 4;
     u8 slot = EVT_U8(pc, 0);
     u8 mode = EVT_U8(pc, 1);
     u8 dir = EVT_U8(pc, 2);
@@ -641,11 +637,14 @@ u8* fn_800D2960(u8* pc, int* wait)
         model_play_anim(slot, set);
         break;
     }
-    return pc + 4;
+    return next;
 }
 
 u8* fn_800D286C(u8* pc, int* wait)
 {
+    int idx;
+    int sh;
+    u8* next = pc + 3;
     u8 mask[0x20];
     u8 slot = EVT_U8(pc, 0);
     u8 bit = EVT_U8(pc, 1);
@@ -660,9 +659,8 @@ u8* fn_800D286C(u8* pc, int* wait)
             model_set_pobj_mask(slot, NULL);
         }
     } else {
-        int idx = bit / 8;
-        int sh = bit % 8;
-
+        idx = bit / 8;
+        sh = bit % 8;
         model_get_pobj_mask(slot, mask);
         if (on != 0) {
             mask[idx] |= 1 << sh;
@@ -671,7 +669,7 @@ u8* fn_800D286C(u8* pc, int* wait)
         }
         model_set_pobj_mask(slot, mask);
     }
-    return pc + 3;
+    return next;
 }
 
 u8* fn_800D2814(u8* pc, int* wait)
@@ -776,17 +774,25 @@ u8* fn_800D24BC(u8* pc, int* wait)
 
 u8* fn_800D22DC(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
-    EvtWindow* w;
-    u8 i = EVT_U8(pc, 0);
-    u32 flags = pc[1];
-    u8 cr = pc[2];
-    u8 cg = pc[3];
-    u8 cb = pc[4];
-    s16 x = EVT_S16(pc, 5);
-    s16 y = EVT_S16(pc, 7);
+    u8 cg;
+    u8 cr;
+    u32 flags;
     int n;
-    const s16* pos;
+    u8 cb;
+    s16 y;
+    u8 i;
+    EvtWindow* w;
+    EvtState* g;
+    s16 x;
+
+    g = &lbl_801D10B8;
+    i = EVT_U8(pc, 0);
+    flags = pc[1];
+    cr = pc[2];
+    cg = pc[3];
+    cb = pc[4];
+    x = EVT_S16(pc, 5);
+    y = EVT_S16(pc, 7);
 
     if (i < EVT_WINDOW_COUNT) {
         w = &g->win[i];
@@ -901,13 +907,18 @@ u8* fn_800D21D0(u8* pc, int* wait)
 
 u8* fn_800D215C(u8* pc, int* wait)
 {
-    int flags = 0x8000;
-    u8 vol = pc[0];
-    u16 id = EVT_U16(pc, 2);
-    u16 t = EVT_U16(pc, 4);
-    u8 mode = pc[1];
+    int flags;
+    u8 vol;
+    u16 id;
+    u16 t;
+    u8 mode;
 
+    flags = 0x8000;
+    vol = pc[0];
+    mode = pc[1];
     *wait = 0;
+    id = EVT_U16(pc, 2);
+    t = EVT_U16(pc, 4);
     if (mode != 0) {
         flags = 0x1000;
     }
@@ -966,9 +977,12 @@ u8* fn_800D2070(u8* pc, int* wait)
 
 u8* fn_800D2044(u8* pc, int* wait)
 {
-    lbl_801D10B8.no_shadow = pc[0] != 0;
+    EvtState* g = &lbl_801D10B8;
+    u8* next = pc + 1;
+
+    g->no_shadow = pc[0] ? 1 : 0;
     *wait = 0;
-    return pc + 1;
+    return next;
 }
 
 int fn_800D1CEC(void)
@@ -1202,14 +1216,19 @@ int fn_800D176C(void)
 
 int fn_800D0F5C(void)
 {
-    EvtState* g = &lbl_801D10B8;
-    EvtWindow* w = g->win;
-    EvtScreen* s = g->screen;
+    EvtState* g;
+    EvtScreen* s;
     int i;
     int shown;
     int fh;
+    int j;
+    EvtWindow* w;
     GXColor fc2;
     GXColor tc2;
+
+    g = &lbl_801D10B8;
+    w = g->win;
+    s = g->screen;
 
     if (g->pc == NULL) {
         return 0;
@@ -1220,7 +1239,7 @@ int fn_800D0F5C(void)
         }
     }
     fn_800D0318(g->curtain_color[0] | g->curtain[0].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
-    for (i = 0; i < EVT_WINDOW_COUNT; i++, w++) {
+    for (j = 0; j < EVT_WINDOW_COUNT; j++, w++) {
         shown = 0;
         if (w->face < 0xFF || w->old_face < 0xFF) {
             fh = 0x80;
@@ -1286,7 +1305,7 @@ int fn_800D0F5C(void)
                     fn_800D0A88(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 }
             }
-            if (g->sel == i && w->face < 0xFF) {
+            if (g->sel == j && w->face < 0xFF) {
                 u32 t = sys_frame_count_get() / 10;
                 fn_800ABB84(t % 3 + 0x4A, (f32) (w->x + 0x250), (f32) (w->y + 0x50), 16.0f, 16.0f, 0x80);
             }
@@ -1304,28 +1323,34 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
     u16 punct[0x100];
     u16 text[0x100];
     u16 line[0x100];
-    u16 nl = fn_80091B70();
-    u16 sp = fn_80091B60();
-    int np = fn_800911B8(0x100, punct, 4);
-    int nt = fn_800911B8(0x100, text, msg);
-    int len = 0;
-    int lines = 0;
-    int cnt;
-    int i;
-    int j;
-    int k;
+    int nt;
     int yoff;
+    int i;
+    u16 nl;
+    u16 sp;
+    int cnt;
+    int len;
+    int lines;
     int run;
     int flush;
+    int j;
+    int k;
+    int np;
 
+    nl = fn_80091B70();
+    sp = fn_80091B60();
+    np = fn_800911B8(0x100, punct, 4);
+    nt = fn_800911B8(0x100, text, msg);
+    len = 0;
+    lines = 0;
     cnt = np + fn_80090D1C(0x100 - np, &punct[np], 0, "!?");
-    for (i = 0; i < cnt; i++) {
-        punct[i] |= 0x2000;
+    for (j = 0; j < cnt; j++) {
+        punct[j] |= 0x2000;
     }
     x = 10.0f + x;
     y = 10.0f + y;
-    i = 0;
     yoff = 0;
+    i = 0;
     while (i < nt) {
         flush = 0;
         run = 0;
