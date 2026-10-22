@@ -109,7 +109,7 @@ static inline int mon_flag(int id, int flag)
 typedef struct MonsterDef {
     /* 0x00 */ u8 unk0_hi : 4;    /* icon index - 0xB, drawn in the status window (unit_80026718.c) */
     /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (fn_800A63AC) */
-    /* 0x01 */ u8 slot_mask : 4;  /* bit n set: usable in unit slot n (fn_800A56B8); fn_800A7F74 unlocks the monsters with bit 2 */
+    /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set 3), else model_resolve_set falls back to 0 / 1; bit 2: owned at the start of challenge mode (fn_800A7F74) */
     /* 0x01 */ u8 energy : 4;     /* initial MonsterRoster.energy */
     /* 0x02 */ u8 move_kind : 4;  /* movement kind (MonsterStats.move_kind) */
     /* 0x02 */ u8 speed : 4;      /* map speed class 0..4 (MonsterStats.speed) */
@@ -208,7 +208,7 @@ typedef struct SkillDef {
     /* 0x01 */ u8 category : 4;    /* high nibble: 0 = permanent stat card (adds to the monster), non-zero = usable item/spell */
     /* 0x01 */ u8 target_mode : 4; /* low nibble: 0 = one monster, 1 = all three, 2 = (revive) */
     /* 0x02 */ u8 effect;          /* 0 heal %, 1 revive, 8..10 other; see fn_80008F64 */
-    /* 0x03 */ u8 sub_effect;      /* 4 = grants +1 speed and +10 to unk3 in fn_800A5CFC */
+    /* 0x03 */ u8 sub_effect;      /* 4 = grants +1 energy and +10 luck (unk3) in fn_800A5CFC */
     /* 0x04 */ u16 value;          /* percentage / stat amount */
     /* 0x06 */ u16 value2;
     /* 0x08 */ u16 start_stock : 1; /* bit 15: set for the cards of the new-game stock (fn_800A7F74 adds three of each to the skill_cards array) */

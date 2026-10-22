@@ -1444,7 +1444,7 @@ equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching ma
 `target_mode` is the equipment restriction: 0 any monster, 1-7 class `target_mode - 1`, 8 Spirit or Warrior, 9 the three Harpie Ladies
 (0xA7-0xA9), 10 Basic Insect (0x67), 11 Kuriboh (0x54); and `sub_effect` its extra: 0 a status on hit (as the passive kind 0),
 1 certain critical hits against class `value2` (negative = every class), 2 enables a special attack of effect kind 8, 3 the attacks
-cannot be dodged, 4 +1 energy and +10 luck (`fn_800A5CFC`; the comment in `card.h` says speed, the code adds energy). The first byte
+cannot be dodged, 4 +1 energy and +10 luck (`fn_800A5CFC`). The first byte
 of every record (`unk0`) is the level a monster needs to carry the card (`fn_800C7C78` lists a card only when `unk0 != 0` and
 `unk0 <= level`); every retail card has 1.
 
