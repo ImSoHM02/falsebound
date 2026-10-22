@@ -436,12 +436,9 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         *wait = 1;
         break;
     case 1: {
-        int sel = -1;
+        int sel = arg < 10 ? arg : -1;
         int busy;
 
-        if (arg < 10) {
-            sel = arg;
-        }
         busy = 0;
         for (i = 0; i < 10; i++) {
             if (sel < 0 || sel == i) {
@@ -478,12 +475,9 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     }
     case 2: {
-        int sel = -1;
+        int sel = arg < 2 ? arg : -1;
         int busy;
 
-        if (arg < 2) {
-            sel = arg;
-        }
         busy = 0;
         for (i = 0; i < 2; i++) {
             if ((sel < 0 || sel == i) && g->curtain[i].alpha != g->curtain[i].goal) {
@@ -499,8 +493,9 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     }
     case 3: {
-        EvtScreen* s = g->screen;
         int sel = -1;
+        int i;
+        EvtScreen* s = g->screen;
         int busy;
 
         if (arg < 10) {
