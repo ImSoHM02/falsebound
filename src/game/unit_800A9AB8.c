@@ -420,15 +420,13 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     prim_set_blend_mode((GfxPrim*) &q, layer);
     prim_set_tex_keep_mode((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
-    idx = count - 1;
-    i = idx;
     step = w - spacing;
     bottom = y + h;
     q.tex0.color = *color;
     q.z0 = 633.0f;
-    x = (f32) i * step + x;
+    x = (f32) (count - 1) * step + x;
     q.z1 = 633.0f;
-    while (i >= 0) {
+    for (i = count - 1; i >= 0; i--) {
         int col = (cells[i] % 10) * 24;
         int row = (cells[i] / 10) * 24;
 
@@ -442,7 +440,6 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
         q.uv1.v = (f32) (row + 24) / th;
         gfx_draw_prim((GfxPrim*) &q);
         x -= step;
-        i--;
     }
     return 1;
 }
@@ -955,11 +952,10 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
         }
     }
     ip = indent;
-    if (maxlen[0] > 10) {
-        indent[0] = (maxlen[0] - 10) * 12;
-    }
-    if (maxlen[1] > 10) {
-        indent[1] = (maxlen[1] - 10) * 12;
+    for (p = 0; p < 2; p++) {
+        if (maxlen[p] > 10) {
+            indent[p] = (maxlen[p] - 10) * 12;
+        }
     }
     for (s = 0; s < 8; s++) {
         if (lines[0][s].count != 0 || lines[1][s].count != 0) {
