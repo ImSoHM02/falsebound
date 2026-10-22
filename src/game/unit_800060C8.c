@@ -393,23 +393,114 @@ void fn_8001B968(void);
 #define XFORM_4008(p, off) ((HudXform*) ((u8*) (p) + (off)))
 
 /* Places the unit and base models (the same loop runs on a fresh entry and on every resume). */
-#define PLACE_MODELS_4008 \
-    for (side = 0; side < 3; side++) { \
-        for (i = 0; i < 8; i++) { \
-            if (side == 2) { \
-                fn_80096FB8(i + 0x1E, 1); \
-                model_set_pos(i + 0x1E, &g_map_units[2][i].pos); \
-                model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38); \
-            } else if (TestBit(g_map_units[side][i].flags, 0)) { \
-                fn_80096FB8(side * 8 + i, 1); \
-                model_set_pos(side * 8 + i, &g_map_units[side][i].pos); \
-                g_map_units[side][i].heading = atan2(g_map_units[side][i].vel_x, g_map_units[side][i].vel_z); \
-                model_set_rot(side * 8 + i, (Vec*) &g_map_units[side][i].unk38); \
-            } else { \
-                fn_80096FB8(side * 8 + i, 0); \
-            } \
-        } \
+/* Shows the models of the units on the map and of the bases, placed at their positions. */
+static void place_models(void)
+{
+    s32 side;
+    s32 i;
+
+    for (side = 0; side < 3; side++) {
+        for (i = 0; i < 8; i++) {
+            if (side == 2) {
+                fn_80096FB8(i + 0x1E, 1);
+                model_set_pos(i + 0x1E, &g_map_units[2][i].pos);
+                model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+            } else if (TestBit(g_map_units[side][i].flags, 0)) {
+                fn_80096FB8(side * 8 + i, 1);
+                model_set_pos(side * 8 + i, &g_map_units[side][i].pos);
+                g_map_units[side][i].heading = atan2(g_map_units[side][i].vel_x, g_map_units[side][i].vel_z);
+                model_set_rot(side * 8 + i, (Vec*) &g_map_units[side][i].unk38);
+            } else {
+                fn_80096FB8(side * 8 + i, 0);
+            }
+        }
     }
+}
+
+
+static void fog_init_from_clock(void)
+{
+    MapScene* g = &g_map;
+    int k;
+
+    for (k = 0; k < 3; k++) {
+        if (g->hour >= g_map_fog_keys[k].time[0] && g->hour < g_map_fog_keys[k].time[2]) {
+            g_map_fog.key = k;
+            break;
+        }
+        g_map_fog.key = 2;
+    }
+    g_map_fog.time[0] = g_map_fog_keys[g_map_fog.key].time[0];
+    g_map_fog.time[1] = g_map_fog_keys[g_map_fog.key].time[1];
+    g_map_fog.time[2] = g_map_fog_keys[g_map_fog.key].time[2];
+    g_map_fog.type = g_map_fog_keys[g_map_fog.key].type;
+    g_map_fog.rgbf[0] = (f32) g_map_fog_keys[g_map_fog.key].rgb[0];
+    g_map_fog.rgbf[1] = (f32) g_map_fog_keys[g_map_fog.key].rgb[1];
+    g_map_fog.rgbf[2] = (f32) g_map_fog_keys[g_map_fog.key].rgb[2];
+    g_map_fog.end_step = 0.0f;
+    g_map_fog.rgb_step[2] = 0.0f;
+    g_map_fog.rgb_step[1] = 0.0f;
+    g_map_fog.rgb_step[0] = 0.0f;
+    g_map_fog.end = g_map_fog_keys[g_map_fog.key].end;
+    fog_set_simple(g_map_fog.type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+}
+
+/* Sets up the pop-up message windows 0 and 1 (closed, at their default rectangles). Inlined into fn_80025724: the original's own
+ * helper (a fresh &g_map in the caller marks where it starts). */
+static void popup_reset(void)
+{
+    MapScene* g = &g_map;
+
+    g->popup[0].flags = 0;
+    g->popup[0].timer = 0;
+    g->popup[0].alpha = 0;
+    g->popup[0].x = 0x6E;
+    g->popup[0].y = 0x78;
+    g->popup[0].w = 0x1A4;
+    g->popup[0].h = 0x10E;
+    g->popup[0].value = 0x7D0;
+    g->popup[0].id[0] = 5;
+    g->popup[0].id[1] = 7;
+    g->popup[0].id[2] = 3;
+    g->popup[1].flags = 0;
+    g->popup[1].timer = 0;
+    g->popup[1].alpha = 0;
+    g->popup[1].x = 0xA0;
+    g->popup[1].y = 0x9B;
+    g->popup[1].w = 0x140;
+    g->popup[1].h = 0x80;
+    g->popup[1].value = 0;
+    g->popup[1].id[0] = 0;
+    g->popup[1].id[1] = 0;
+    g->popup[1].id[2] = 0;
+}
+
+/* Resets the engagement counters and builds the range ring (32 points on a circle of radius 250). Inlined into fn_80025724, like
+ * popup_reset. */
+static void range_ring_init(void)
+{
+    MapScene* g = &g_map;
+    s32 ang;
+    int k;
+
+    g->unk90 = 0;
+    g->unk94 = 0;
+    g->range_ring.flags = 0;
+    g->range_ring.draw_count = 0;
+    g->range_ring.width = 0x18;
+    g->range_ring.blend = 1;
+    g->range_ring.color.r = 0x80;
+    g->range_ring.color.g = 0x80;
+    g->range_ring.color.b = 0x80;
+    g->range_ring.color.a = 0x20;
+    g->range_radius = 250.0f;
+    for (k = 0; k < 32; k++) {
+        ang = (s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f);
+        g->range_ring.pt[k].x = g->range_radius * fn_800A99F4(ang);
+        g->range_ring.pt[k].z = g->range_radius * fn_800A99F4(ang + 0x4000);
+        g->range_ring.pt[k].y = 0.0f;
+    }
+}
 
 /* Scene enter hook of the map scene: resume is 0 on a fresh entry (sets up the whole scene) and nonzero when the scene is entered again from
  * a pushed scene (battle, menu); in both cases the models and the lighting are placed again. */
@@ -419,8 +510,6 @@ void fn_80025724(int resume)
     MapScene* g = &g_map;
     HubScript* ctx;
     MissionScript* script;
-    s32 side;
-    s32 i;
     int k;
     int idx;
     int t;
@@ -529,7 +618,7 @@ void fn_80025724(int resume)
             g->unk36[6] = script->header.value10[6] * 10;
             fn_8001AAF0();
             fn_8001A27C();
-            PLACE_MODELS_4008
+            place_models();
         }
         fn_8001B968();
         g->fade_flags = 1;
@@ -582,70 +671,15 @@ void fn_80025724(int resume)
         fn_8002BC50(&lbl_80190CF4[0], 0x1AA, 0xF4, 0x80);
         fn_8002BC50(&lbl_80190CF4[1], 0x1AA, 0xF4, 0);
         lbl_80190CF4[0].flags |= 1;
-        g->popup[0].flags = 0;
-        g->popup[0].timer = 0;
-        g->popup[0].alpha = 0;
-        g->popup[0].x = 0x6E;
-        g->popup[0].y = 0x78;
-        g->popup[0].w = 0x1A4;
-        g->popup[0].h = 0x10E;
-        g->popup[0].value = 0x7D0;
-        g->popup[0].id[0] = 5;
-        g->popup[0].id[1] = 7;
-        g->popup[0].id[2] = 3;
-        g->popup[1].flags = 0;
-        g->popup[1].timer = 0;
-        g->popup[1].alpha = 0;
-        g->popup[1].x = 0xA0;
-        g->popup[1].y = 0x9B;
-        g->popup[1].w = 0x140;
-        g->popup[1].h = 0x80;
-        g->popup[1].value = 0;
-        g->popup[1].id[0] = 0;
-        g->popup[1].id[1] = 0;
-        g->popup[1].id[2] = 0;
+        popup_reset();
         fn_80014950();
         g->unk5F0 |= 1;
         fn_80013C84();
-        g->info_state = 0;
-        g->info_timer = 0;
-        g->info_flags = 0;
-        g->info_kind = 2;
-        g->tip_mon = 1;
-        g->tip_skill = 0;
-        g->info_mon = 1;
-        g->info_alpha = 0;
-        g->info_x = 0x10;
-        g->info_y = 0x10;
-        g->info_w = 0x118;
-        g->info_h = 0x1C0;
-        g->tip_x = 0x130;
-        g->tip_y = 0x58;
-        g->tip_w = 0x140;
-        g->tip_h = 0x9C;
-        g->tip_alpha = 0;
-        fn_80029CB4(&g->info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
-        g->info_cursor.trail.blend = 1;
+        fn_8000F748();
         fn_8001068C();
         fn_8000E210();
         fn_80008668();
-        g->unk90 = 0;
-        g->unk94 = 0;
-        g->range_ring.flags = 0;
-        g->range_ring.draw_count = 0;
-        g->range_ring.width = 0x18;
-        g->range_ring.blend = 1;
-        g->range_ring.color.r = 0x80;
-        g->range_ring.color.g = 0x80;
-        g->range_ring.color.b = 0x80;
-        g->range_ring.color.a = 0x20;
-        g->range_radius = 250.0f;
-        for (k = 0; k < 32; k++) {
-            ang = (s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f);
-            g->range_ring.pt[k].x = g->range_radius * fn_800A99F4(ang);
-            g->range_ring.pt[k].z = g->range_radius * fn_800A99F4(ang + 0x4000);
-            g->range_ring.pt[k].y = 0.0f;
-        }
+        range_ring_init();
         g->pointer.unk5AC = 1.0f;
         fn_80007480();
         fn_800072EC();
@@ -667,7 +701,7 @@ void fn_80025724(int resume)
     }
     g->flags |= 0x40000000;
     g->flags |= 0x80000000;
-    PLACE_MODELS_4008
+    place_models();
     for (idx = 0x14; idx < 0x27; idx++) {
         model_set_scale(idx, &scale_a);
     }
@@ -676,26 +710,7 @@ void fn_80025724(int resume)
         fn_8001C464();
         fn_800A3670(100.0f);
         fn_8001BE54();
-        for (k = 0; k < 3; k++) {
-            if (g->hour >= g_map_fog_keys[k].time[0] && g->hour < g_map_fog_keys[k].time[2]) {
-                g_map_fog.key = k;
-                break;
-            }
-            g_map_fog.key = 2;
-        }
-        g_map_fog.time[0] = g_map_fog_keys[g_map_fog.key].time[0];
-        g_map_fog.time[1] = g_map_fog_keys[g_map_fog.key].time[1];
-        g_map_fog.time[2] = g_map_fog_keys[g_map_fog.key].time[2];
-        g_map_fog.type = g_map_fog_keys[g_map_fog.key].type;
-        g_map_fog.rgbf[0] = (f32) g_map_fog_keys[g_map_fog.key].rgb[0];
-        g_map_fog.rgbf[1] = (f32) g_map_fog_keys[g_map_fog.key].rgb[1];
-        g_map_fog.rgbf[2] = (f32) g_map_fog_keys[g_map_fog.key].rgb[2];
-        g_map_fog.end_step = 0.0f;
-        g_map_fog.rgb_step[2] = 0.0f;
-        g_map_fog.rgb_step[1] = 0.0f;
-        g_map_fog.rgb_step[0] = 0.0f;
-        g_map_fog.end = g_map_fog_keys[g_map_fog.key].end;
-        fog_set_simple(g_map_fog_keys[g_map_fog.key].type, (GXColor*) g_map_fog.rgb, g_map_fog.start, g_map_fog.end);
+        fog_init_from_clock();
         fn_8001BB30();
     } else {
         fn_8001BE54();
@@ -4335,8 +4350,6 @@ void fn_8001AE84(void)
     MapScene* g = &g_map;
     HubScript* ctx = hub_get_script();
     MissionScript* script = fn_8002B848();
-    int s;
-    s32 i;
     int k;
 
     ctx->entry_b = fn_8002B7C8(script->start_cmd);
@@ -4364,22 +4377,7 @@ void fn_8001AE84(void)
     g->unk36[6] = script->header.value10[6] * 10;
     fn_8001AAF0();
     fn_8001A27C();
-    for (s = 0; s < 3; s++) {
-        for (i = 0; i < 8; i++) {
-            if (s == 2) {
-                fn_80096FB8(i + 0x1E, 1);
-                model_set_pos(i + 0x1E, (Vec*) &g_map_units[2][i].x);
-                model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
-            } else if (TestBit(g_map_units[s][i].flags, 0)) {
-                fn_80096FB8(s * 8 + i, 1);
-                model_set_pos(s * 8 + i, (Vec*) &g_map_units[s][i].x);
-                g_map_units[s][i].heading = atan2(g_map_units[s][i].vel_x, g_map_units[s][i].vel_z);
-                model_set_rot(s * 8 + i, (Vec*) &g_map_units[s][i].unk38);
-            } else {
-                fn_80096FB8(s * 8 + i, 0);
-            }
-        }
-    }
+    place_models();
     fn_800164C0();
 }
 
