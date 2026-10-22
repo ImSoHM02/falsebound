@@ -790,6 +790,10 @@ blocked (it overlaps a unit) moves without the test. After the step, terrain 0x6
 and the unit stops (flag 2 cleared). So a unit flush against a corridor wall (its x on the cell border) whose target lies diagonally into
 the wall never moves, although the corridor is free straight ahead; and a second unit behind it is held by the 1.2 x radius test. A
 player avoids it by giving the order straight along the corridor.
+After the step, a unit that has reached its base (`fn_80017B94`: garrison, capture or an engagement) or a player unit that touches an
+enemy unit (`fn_80018070` stages an engagement) ends that side's pass of the frame: the original `break`s out of the unit loop there
+(found 2026-10-23 when `fn_80018318` matched; the earlier C kept going), so the remaining units of that side skip their step and their
+base and engagement checks until the next frame.
 
 **Garrison upkeep** (`fn_80019CE0`, once a frame). A beaten unit (flag 0x10) counts down `unk8` and then reappears in its side's
 headquarters (`MapScene.hq_player` / `hq_enemy`, while that base is still the side's) with every monster at half its maximum hit points
