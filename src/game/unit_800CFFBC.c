@@ -1309,28 +1309,34 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
     u16 punct[0x100];
     u16 text[0x100];
     u16 line[0x100];
-    u16 nl = fn_80091B70();
-    u16 sp = fn_80091B60();
-    int np = fn_800911B8(0x100, punct, 4);
-    int nt = fn_800911B8(0x100, text, msg);
-    int len = 0;
-    int lines = 0;
-    int cnt;
-    int i;
-    int j;
-    int k;
+    int nt;
     int yoff;
+    int i;
+    u16 nl;
+    u16 sp;
+    int cnt;
+    int len;
+    int lines;
     int run;
     int flush;
+    int j;
+    int k;
+    int np;
 
+    nl = fn_80091B70();
+    sp = fn_80091B60();
+    np = fn_800911B8(0x100, punct, 4);
+    nt = fn_800911B8(0x100, text, msg);
+    len = 0;
+    lines = 0;
     cnt = np + fn_80090D1C(0x100 - np, &punct[np], 0, "!?");
-    for (i = 0; i < cnt; i++) {
-        punct[i] |= 0x2000;
+    for (j = 0; j < cnt; j++) {
+        punct[j] |= 0x2000;
     }
     x = 10.0f + x;
     y = 10.0f + y;
-    i = 0;
     yoff = 0;
+    i = 0;
     while (i < nt) {
         flush = 0;
         run = 0;
