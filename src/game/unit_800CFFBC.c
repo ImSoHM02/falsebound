@@ -772,17 +772,25 @@ u8* fn_800D24BC(u8* pc, int* wait)
 
 u8* fn_800D22DC(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
-    EvtWindow* w;
-    u8 i = EVT_U8(pc, 0);
-    u32 flags = pc[1];
-    u8 cr = pc[2];
-    u8 cg = pc[3];
-    u8 cb = pc[4];
-    s16 x = EVT_S16(pc, 5);
-    s16 y = EVT_S16(pc, 7);
+    u8 cb;
+    s16 y;
     int n;
-    const s16* pos;
+    s16 x;
+    u8 cg;
+    u32 flags;
+    EvtState* g;
+    u8 cr;
+    EvtWindow* w;
+    u8 i;
+
+    g = &lbl_801D10B8;
+    i = EVT_U8(pc, 0);
+    flags = pc[1];
+    cr = pc[2];
+    cg = pc[3];
+    cb = pc[4];
+    x = EVT_S16(pc, 5);
+    y = EVT_S16(pc, 7);
 
     if (i < EVT_WINDOW_COUNT) {
         w = &g->win[i];
@@ -1201,14 +1209,19 @@ int fn_800D176C(void)
 
 int fn_800D0F5C(void)
 {
-    EvtState* g = &lbl_801D10B8;
-    EvtWindow* w = g->win;
-    EvtScreen* s = g->screen;
+    EvtState* g;
+    EvtScreen* s;
     int i;
     int shown;
     int fh;
+    int j;
+    EvtWindow* w;
     GXColor fc2;
     GXColor tc2;
+
+    g = &lbl_801D10B8;
+    w = g->win;
+    s = g->screen;
 
     if (g->pc == NULL) {
         return 0;
@@ -1219,7 +1232,7 @@ int fn_800D0F5C(void)
         }
     }
     fn_800D0318(g->curtain_color[0] | g->curtain[0].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
-    for (i = 0; i < EVT_WINDOW_COUNT; i++, w++) {
+    for (j = 0; j < EVT_WINDOW_COUNT; j++, w++) {
         shown = 0;
         if (w->face < 0xFF || w->old_face < 0xFF) {
             fh = 0x80;
@@ -1285,7 +1298,7 @@ int fn_800D0F5C(void)
                     fn_800D0A88(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 }
             }
-            if (g->sel == i && w->face < 0xFF) {
+            if (g->sel == j && w->face < 0xFF) {
                 u32 t = sys_frame_count_get() / 10;
                 fn_800ABB84(t % 3 + 0x4A, (f32) (w->x + 0x250), (f32) (w->y + 0x50), 16.0f, 16.0f, 0x80);
             }
