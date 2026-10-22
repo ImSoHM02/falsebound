@@ -128,18 +128,20 @@ int fn_800DFC90(int stream, int id, int code, u32 flags)
 
 static inline void snd_stream_room(void)
 {
-    u32 best_pri = 0x1E;
     int best;
+    SndVoice* w;
     int i;
+    u32 pri;
     int count = 0;
     u32 best_age = 0;
+    u32 best_pri = 0x1E;
 
     for (i = 0; i < 64; i++) {
-        SndVoice* w = &g_sd->voice[i];
+        w = &g_sd->voice[i];
         if (w->flags != 0) {
             count++;
             if (w->flags & SND_VF_GROUP_MASK) {
-                u32 pri = w->vpb->priority;
+                pri = w->vpb->priority;
                 if (best_pri > pri) {
                     best_age = w->age;
                     best = i;
@@ -220,7 +222,7 @@ int fn_800DF6F8(int bank, int sound)
     v->f3C = 0;
     vp = v->vpb;
     ad = &vp->pb.adpcm;
-    vp->pb.addr.loopFlag = s->mono != 0 ? 1 : snd->loop_flag;
+    vp->pb.addr.loopFlag = (s->mono != 0) ? (u16)1 : snd->loop_flag;
     vp->pb.addr.format = snd->format;
     vp->pb.addr.loopAddressHi = s->loop_hi >> 16;
     vp->pb.addr.loopAddressLo = s->loop_hi;

@@ -106,16 +106,77 @@ static inline int snd_seq_run(u16* p, int key)
     return 1;
 }
 
-// 0x800E2F58: start timed sequence `cmd` (0xFnnn): free the slot of the same key (fading its sounds out) and play the entries
+/*
+ * Start sequence `cmd` in the free slot `slot`: stop the running one with the same key (fading its sounds out), then play
+ * the entries whose probability hits. An inline helper in the original too: its locals are coloured ahead of the caller's
+ * parameter and loop constants (en, p, key, time take r31..r28), and the entry loop walks `p` in place, which a call to
+ * snd_seq_run(p + 2, key) does not give.
+ */
+static inline int snd_seq_begin(SndSlot08* slot, int cmd)
+{
+    int time;
+    int key;
+    u16* p;
+    int en;
+    int i;
+    u16 prob;
+    u16 w0;
+    u16 a;
+    u16 b;
+    u16 c;
+    u16 d;
+
+    p = lbl_8018E26C[cmd & 0xFFF];
+    key = p[0];
+    if (key != 0) {
+        time = p[1];
+        en = OSDisableInterrupts();
+        if (snd_seq_kill(key) != 0) {
+            for (i = 0; i < 64; i++) {
+                if (g_sd->voice[i].f3C == key) {
+                    fn_800E0C4C(g_sd->voice[i].owner, g_sd->voice[i].slot, time, 0, 0x8000);
+                }
+            }
+        }
+        OSRestoreInterrupts(en);
+    }
+    slot->a = cmd;
+    slot->b = key;
+    p += 2;
+    prob = *p;
+    p += 1;
+    while (prob != 0xFFFF) {
+        if (fn_800DC190() < prob) {
+            w0 = p[0];
+            a = p[1];
+            b = p[2];
+            c = p[3];
+            d = p[4];
+            p += 5;
+            switch (w0 & 0xF000) {
+            case 0x9000:
+                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, fn_800DC138(a, b), fn_800DC138(c, d)) == 0) {
+                    return 0;
+                }
+                break;
+            default:
+                return 0;
+            }
+        } else {
+            p += 5;
+        }
+        prob = *p;
+        p += 1;
+    }
+    return 1;
+}
+
+// 0x800E2F58: start timed sequence `cmd` (0xFnnn) in a free slot
 int fn_800E2F58(int cmd)
 {
     int i;
     SndSlot08* slot;
-    u16* p;
-    s32 key;
     int en;
-    int time;
-    int en2;
     int ok;
 
     en = OSDisableInterrupts();
@@ -127,23 +188,7 @@ int fn_800E2F58(int cmd)
             }
         }
         if (i != 4) {
-            p = lbl_8018E26C[cmd & 0xFFF];
-            key = p[0];
-            if (key != 0) {
-                time = p[1];
-                en2 = OSDisableInterrupts();
-                if (snd_seq_kill(key) != 0) {
-                    for (i = 0; i < 64; i++) {
-                        if (g_sd->voice[i].f3C == key) {
-                            fn_800E0C4C(g_sd->voice[i].owner, g_sd->voice[i].slot, time, 0, 0x8000);
-                        }
-                    }
-                }
-                OSRestoreInterrupts(en2);
-            }
-            slot->a = cmd;
-            slot->b = key;
-            ok = snd_seq_run(p + 2, key);
+            ok = snd_seq_begin(slot, cmd);
         } else {
             ok = 0;
         }
