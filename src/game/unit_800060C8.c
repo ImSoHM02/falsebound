@@ -3815,9 +3815,17 @@ double fmod(double x, double y);
 /* Map camera input: L/R-style cycle requests step the camera through the units (0..0x18: player units, enemy units, bases) and
  * highlight the unit it is on, the pointer follows the cycled unit while the pointer flag is set, and the C stick turns the camera
  * (yaw, pitch) while the analog triggers zoom it. Finally the camera interest and eye are read back. */
+/* Moves the map camera's focus toward pos (fn_8002CC8C steps it while the camera timer runs). Inlined into fn_8001C97C:
+ * the original's own helper (it copies its camera pointer before each call). */
+static void cam_track(Vec* pos)
+{
+    MapCamera* c = &g_map_camera;
+
+    fn_8002CC8C((Vec*) c->focus, pos, (s32*) &c->timer);
+}
+
 void fn_8001C97C(void)
 {
-    MapCamera* c;
     MapScene* g = &g_map;
     int s;
     int i;
@@ -3878,14 +3886,13 @@ void fn_8001C97C(void)
         }
     }
     if (TestBit(g->pointer.flags, 10)) {
-        c = &g_map_camera;
-        idx = c->cycle_index - 1;
+        idx = g_map_camera.cycle_index - 1;
         if (idx / 8 == 2) {
-            fn_8002CC8C((Vec*) c->focus, (Vec*) &g_map_units[idx / 8][idx % 8].x, (s32*) &c->timer);
+            cam_track((Vec*) &g_map_units[idx / 8][idx % 8].x);
         } else if (TestBit(g_map_units[idx / 8][idx % 8].flags, 0)) {
-            fn_8002CC8C((Vec*) c->focus, &g_map_units[(c->cycle_index - 1) / 8][(c->cycle_index - 1) % 8].head, (s32*) &c->timer);
+            cam_track(&g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].head);
         } else {
-            fn_8002CC8C((Vec*) c->focus, (Vec*) &g_map_units[(c->cycle_index - 1) / 8][(c->cycle_index - 1) % 8].x, (s32*) &c->timer);
+            cam_track((Vec*) &g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].x);
         }
         if (g->unk4 % 30 < 20) {
             TestBit(g->flags2, 0);
