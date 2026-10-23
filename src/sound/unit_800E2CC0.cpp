@@ -34,34 +34,15 @@ u16* lbl_8018E270[1] = { lbl_8018E268 };
 
 extern "C" {
 
-/* Free every running sequence slot with this key; returns whether one was found. */
-static inline int snd_seq_kill(int key)
-{
-    int hit = 0;
-    int j;
-
-    for (j = 0; j < 4; j++) {
-        SndSlotRow* t = SND_ROW(SndSlotRow, j, 8);
-        if (t->s.b == key) {
-            t->s.a = 0;
-            t->s.b = 0;
-            hit = 1;
-        }
-    }
-    return hit;
-}
-
 /* Play sound `slot` of group `group` as a one-shot of a sequence (volume class A, like fn_800E0F68). */
 static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u16 pan)
 {
-    SndState* sd = g_sd;
-    int a;
     int v;
 
-    a = (sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(sd->group[group].fade[0].cur) / 1024;
-    /* the curve value first, then scaled: the original multiplies it as the left operand (mullw rD,r3,a) */
-    v = fn_800E16C0(sd->group[group].fade[1].cur);
-    v = v * a / 1024;
+    /* one expression: the class volume (master, then curve 0) is held across the second curve call and multiplied as
+       the right operand (mullw rD,r3,a) */
+    v = fn_800E16C0(g_sd->group[group].fade[1].cur) *
+        ((g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(g_sd->group[group].fade[0].cur) / 1024) / 1024;
     return fn_800E10BC(group, slot, 0x10220000, key, id, v, vol, pan);
 }
 
@@ -110,7 +91,8 @@ static inline int snd_seq_run(u16* p, int key)
  * Start sequence `cmd` in the free slot `slot`: stop the running one with the same key (fading its sounds out), then play
  * the entries whose probability hits. An inline helper in the original too: its locals are coloured ahead of the caller's
  * parameter and loop constants (en, p, key, time take r31..r28), and the entry loop walks `p` in place, which a call to
- * snd_seq_run(p + 2, key) does not give.
+ * snd_seq_run(p + 2, key) does not give. The slot-free loop and the voice-fade loop share `i`: the frontend splits the
+ * second live range into a late temp, which is what colours the fade counter with the caller's locals.
  */
 static inline int snd_seq_begin(SndSlot08* slot, int cmd)
 {
@@ -119,6 +101,7 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
     u16* p;
     int en;
     int i;
+    int hit;
     u16 prob;
     u16 w0;
     u16 a;
@@ -131,7 +114,16 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
     if (key != 0) {
         time = p[1];
         en = OSDisableInterrupts();
-        if (snd_seq_kill(key) != 0) {
+        hit = 0;
+        for (i = 0; i < 4; i++) {
+            SndSlotRow* t = SND_ROW(SndSlotRow, i, 8);
+            if (t->s.b == key) {
+                t->s.a = 0;
+                t->s.b = 0;
+                hit = 1;
+            }
+        }
+        if (hit != 0) {
             for (i = 0; i < 64; i++) {
                 if (g_sd->voice[i].f3C == key) {
                     fn_800E0C4C(g_sd->voice[i].owner, g_sd->voice[i].slot, time, 0, 0x8000);

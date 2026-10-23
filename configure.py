@@ -1056,7 +1056,7 @@ config.libs = [
             Object(Matching, "sound/unit_800E16C0.cpp"),
             Object(Matching, "sound/unit_800E2494.cpp"),
             Object(Matching, "sound/unit_800E25F4.cpp"),
-            Object(NonMatching, "sound/unit_800E2CC0.cpp"),
+            Object(Matching, "sound/unit_800E2CC0.cpp"),
         ],
     ),
     # Dolphin SDK THP movie decoder (0x800E3264-0x800EACD4), directly after the sound
