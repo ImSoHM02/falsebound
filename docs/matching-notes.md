@@ -123,6 +123,14 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   - a block-scope counter declared after the pointers of a copy loop numbers below them (coloured after them);
   - argument evaluation order sets the numbering of the temps built for each argument: when an address argument's index temp must be numbered after the float conversions, the original evaluated it after them (console-only colour-last view, like `TEXT_CODES`).
   Check the target's slot order too: int-to-float conversion slots are handed out in creation order, so a change that fixes a conversion's register by creating it earlier also swaps its slot (`fn_8002BE78`, `hard-functions.md`).
+- **Lane G4 (2026-10-24, sound driver; `.cpp` units dump fine: `mwdump.py` needs no change for them, `-lang=c++` is in the flags and the functions are `extern "C"`): 10 functions exact, `unit_800E2CC0` and `unit_800DAF34` linked.** Numbering facts and levers found:
+  - frontend temps are numbered in reverse creation order (the latest-created temp gets the lowest vreg, just above the named locals); an inlined helper's locals get their numbers when the helper is inlined, first declared = lowest; loop-invariant hoists, CSEs and induction values come later, in the order of first use in the loop body;
+  - **a variable reused for a second, disjoint job is split by the frontend, and the second live range becomes a late temp.** One `i` shared by two loops inside a helper (`fn_800E2F58`: slot-free loop and voice-fade loop), or one `SndStream* s` shared by two loops (`snd_streams_restart` in `fn_800DDEF0`/`fn_800DE348`), gives the second loop's value a number below every inline temp, which is what the target's colouring needed (it looks like "the counter is coloured with the caller's locals");
+  - a value that must be a backend temp (numbered above the loop anchors) is an expression, not a variable: `snd_seq_play`'s class volume is one expression multiplied by the second curve call;
+  - **`g_sd->arr[i].field` tested first, then `T* p = &g_sd->arr[i];`** gives the target's `(g_sd + i * stride) + 0x30000` base (an `add` then an `addis`, kept for the later field accesses), which the `SND_TAIL`/`SND_ROW` views cannot (`fn_800DB9B4`, `fn_800DC5FC`, `fn_800DFD28`: 101 words to exact). A load's address keeps the `(base + index) + K` shape; the pointer taken afterwards reuses it;
+  - a named local for a loaded value (`int v = g->fade[0].cur; v = v * ...`) numbers that load below the backend temps (`fn_800DB8A0`);
+  - changing a small function can change whether it is auto-inlined (`-inline deferred,auto`): `fn_800DBBA4` without its `vi` local stopped being inlined into `fn_800DC1E8` (59 words shorter); score the callers too.
+  - `build/lane_g4/edgesearch.py DUMP gpr TARGET "vA,vB"` tries every single added/removed edge and renumbering of the listed nodes (finds which kind of change is needed before writing C).
 
 ## 5. Structure and inlining patterns
 
