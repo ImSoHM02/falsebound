@@ -8782,8 +8782,8 @@ void fn_8000BBA8(void)
 #define WIN_FOLLOW_ANIM(g)                                         \
     do {                                                           \
         (g)->unkC80 = (320.0f - (g)->win_anim_x) / 2.0f + 304.0f; \
-        (g)->win_w = (s32) (g)->win_anim_x;                       \
         (g)->win_x = (s32) (g)->unkC80;                           \
+        (g)->win_w = (s32) (g)->win_anim_x;                       \
     } while (0)
 
 #define MENU_NODE(base) ((MapNode*) (base)->data)
