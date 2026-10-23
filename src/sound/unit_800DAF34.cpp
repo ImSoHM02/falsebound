@@ -351,13 +351,11 @@ static inline void snd_stream_pos(void)
         if (s->flags != 0) {
             int vi = s->voice[0];
             if (vi != -1) {
+                SndVoice* v = &sd->voice[vi];
                 s->pos_prev = s->pos;
-                {
-                    AXVPB* vp = sd->voice[vi].vpb;
-                    s->pos = (vp->pb.addr.currentAddressHi << 16) | vp->pb.addr.currentAddressLo;
-                }
+                s->pos = (v->vpb->pb.addr.currentAddressHi << 16) | v->vpb->pb.addr.currentAddressLo;
                 if (s->pos < s->pos_prev) {
-                    AXSetVoiceAdpcmLoop(sd->voice[vi].vpb, &s->adpcm_loop);
+                    AXSetVoiceAdpcmLoop(v->vpb, &s->adpcm_loop);
                     if (s->state & 2) {
                         AXVPB* vp;
                         s->state &= ~2;
@@ -516,7 +514,7 @@ int fn_800DBBA4(SndVoice* v)
     if (stream != 0) {
         u32* p = &g_sd->stream[v->owner].state; u32 st = *p; int vi = ((int*)p)[8];
         if (vi != -1) {
-            SndVoice* o = &g_sd->voice[vi];
+            SndVoice* o = &g_sd->voice[((int*)p)[8]];
             AXVPB* ov = o->vpb;
             if ((s16)ov->pb.ve.currentVolume < 0x780 || ov->pb.state == 0) {
                 fn_800DBDB0(o);
