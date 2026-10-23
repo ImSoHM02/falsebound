@@ -8947,7 +8947,7 @@ void fn_80009414(void)
                 fn_8002C2B0(g->win_x + 0x6C, g->win_y + 0x4C, 3, 0xA, 0x14, &c, g->menu_slot + 0x9C6);
             }
             if (g->phase == 22) {
-                if (((u8*) MENU_NODE(base))[g->unkC47 + 0x1C] != 0) {  /* x64-safe: pointer-free */
+                if (node_of(base)->facility[g->unkC47] != 0) {  /* x64-safe: pointer-free */
                     c.r = 0x80;
                     c.g = 0x80;
                     c.b = 0x80;
@@ -8958,7 +8958,7 @@ void fn_80009414(void)
                     c.b = 0x80;
                     fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8E);
                 }
-                id = ((u8*) MENU_NODE(base))[g->unkC47 + 0x1C];  /* x64-safe: pointer-free */
+                id = node_of(base)->facility[g->unkC47];  /* x64-safe: pointer-free */
                 if (id != 0) {
                     g->menu_sprite.image = asset_get_image(6, id + 0xA, 0);
                     g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x14);
