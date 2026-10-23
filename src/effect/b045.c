@@ -44,8 +44,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     FxGr45Work* w = (FxGr45Work*)((u8*)ctl + 0x30C);
     FxMotes256Work* m = (FxMotes256Work*)((u8*)w + 0x373C);
     Vec dir;
-    s32 a;
     s32 b;
+    s32 a;
+    s32 c;
+    s32 d;
     s32 ret;
 
     if (cmd >= 0) {
@@ -72,10 +74,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
-    b = effect_get_arg_b();
-    fn_800ACE40(a, 0, &ctl->src);
-    fn_800ACE40(b, 0, &ctl->p2);
+    c = effect_get_arg_c();
+    d = effect_get_arg_b();
+    fn_800ACE40(c, 0, &ctl->src);
+    fn_800ACE40(d, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -86,9 +88,9 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_800ACE40(a, 0, &w->path[0]);
-    fn_800ACE40(a, 1, &w->path[1]);
-    fn_800ACE40(a, 2, &w->path[2]);
+    fn_800ACE40(c, 0, &w->path[0]);
+    fn_800ACE40(c, 1, &w->path[1]);
+    fn_800ACE40(c, 2, &w->path[2]);
     w->path[0].y -= 1.5f;
     w->path[1].y -= 1.5f;
     w->path[2].y -= 1.5f;

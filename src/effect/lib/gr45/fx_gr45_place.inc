@@ -12,11 +12,13 @@ static void fx_gr45_place(FxWaveCtl* ctl, FxGr45Work* w, FxGr45Scratch* s)
     f32 rb;
     f32 rad;
     f32 wob;
-    Vec off;
+    f32 kw;
     Vec e;
+    Vec off;
 
     for (i = 0; i < 384; i++) {
         kb = w->kB;
+        kw = 0.4f * kb;
         q = w->prog[i];
         if (w->mode == 0) {
             rb = w->kB * (1.0f - fn_800A99F4(q + 0x4000));
@@ -41,7 +43,7 @@ static void fx_gr45_place(FxWaveCtl* ctl, FxGr45Work* w, FxGr45Scratch* s)
         s->pts[i].x = (e.x * (f32)q) / 12288.0f;
         s->pts[i].y = (e.y * (f32)q) / 12288.0f;
         s->pts[i].z = (e.z * (f32)q) / 12288.0f;
-        wob = 0.4f * kb * fn_800A99F4(i * 0x7500);
+        wob = kw * fn_800A99F4(i * 0x7500);
         s->size[i] = (w->kC + rb) + (f32)fx_fabs(wob);
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         if (q < 0x3000) {
