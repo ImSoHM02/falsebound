@@ -117,6 +117,12 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   - a coalesced copy (`x = call(); f(x)`, a named temp moved into an argument register) adds a permanent neighbour without changing the instructions;
   - a value that is a named local is numbered low, and the same value as an expression temp is numbered at its codegen point.
   None of them closed a target in this lane.
+- **Lane G1 (2026-10-23): the dumps closed `fx_tubes_step` and `fn_800AA4FC`.** What moved the numbering in natural C:
+  - a ternary assignment (`n = n > 9 ? 9 : n;`, `int big = a < b ? 1 : 0;`) makes the frontend replace the variable with a temp created early (before loop induction temps), so it is numbered just below the pool anchor and coloured early; the branch shape follows the arms (`n = x; n = n > K ? K : n;` keeps the load-compare-`mr` of `n = K; if (x <= K) n = x;`, `x <= K ? x : K` does not);
+  - an expression written out at each use instead of a named local (`j < n * 4 + 1`, `j == n * 4`; `lines[big][s].` instead of `lg->`; `indent[k]` instead of `ip[k]`) becomes a frontend CSE or hoisted temp, numbered among the frontend temps instead of the named locals;
+  - a block-scope counter declared after the pointers of a copy loop numbers below them (coloured after them);
+  - argument evaluation order sets the numbering of the temps built for each argument: when an address argument's index temp must be numbered after the float conversions, the original evaluated it after them (console-only colour-last view, like `TEXT_CODES`).
+  Check the target's slot order too: int-to-float conversion slots are handed out in creation order, so a change that fixes a conversion's register by creating it earlier also swaps its slot (`fn_8002BE78`, `hard-functions.md`).
 
 ## 5. Structure and inlining patterns
 
