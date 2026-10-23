@@ -5264,32 +5264,44 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
 /* @fn fn_800B6E00 */
 void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
-    ArmySlotMonster* as = b->side[side].monster[mon].slot;
-    BattleMonster* tm = &b->side[tside].monster[tmon];
-    ArmySlotMonster* ts = tm->slot;
-    const MonsterDef* def = as->def;
-    MonsterStats* st = &as->stats;
+    const MonsterDef* def;
+    s32 share;
+    s32 v;
+    s32 hi;
+    ArmySlotMonster* ts;
+    MonsterStats* st;
     const SkillDef* sk;
-    s32 hit_status = 0;
-    s32 boost_unk4 = 0;
-    s32 drain = 0;
-    s32 class_match = 0;
-    s32 fx_mask = 0;
-    s32 kind = 4;
+    u16 rating;
+    BattleMonster* tm;
+    s32 hit_status;
     s32 power;
     s32 cls;
-    s32 dmg;
-    s32 helper;
-    s32 hi;
-    s32 lo;
-    s32 v;
+    s32 drain;
+    ArmySlotMonster* as;
+    s32 kind;
+    s32 boost_unk4;
     s32 r;
+    s32 class_match;
+    s32 fx_mask;
     s32 i;
+    BattleState* b;
+    s32 helper;
+    s32 dmg;
+    s32 lo;
     s32 alive;
-    s32 share;
-    u16 rating;
 
+    b = &lbl_801BF7E0;
+    as = b->side[side].monster[mon].slot;
+    tm = &b->side[tside].monster[tmon];
+    ts = tm->slot;
+    def = as->def;
+    st = &as->stats;
+    hit_status = 0;
+    boost_unk4 = 0;
+    drain = 0;
+    class_match = 0;
+    fx_mask = 0;
+    kind = 4;
     power = st->atk;
     cls = ts->def->unk0_hi;
     if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
@@ -5322,14 +5334,21 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
             power += sk->value;
             if (sk->sub_effect == 1) {
                 helper = sk->value2;
-                if (helper < 7) {
-                    if (helper < 0) {
-                        class_match = 1;
-                    } else if (helper == cls) {
+                switch (helper) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                    if (helper == cls) {
                         class_match = 1;
                     }
-                } else {
+                    break;
+                default:
                     class_match = 1;
+                    break;
                 }
             }
         }
@@ -5358,14 +5377,14 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     if (hit_status != 0 && fn_800B76F0(side, mon, tside, tmon) != 0) {
         v = def->pas.value;
         hi = v >> 8;
-        lo = (u8) v;
+        lo = v & 0xFF;
         r = fn_800B81C0(tm, hi, lo);
         if (lo != 0 && r > 0) {
             if (side != tside) {
                 fn_800BA328(side, 0xFA);
             }
             if (hi >= 4) {
-                fx_mask = 1 << hi;
+                fx_mask |= 1 << hi;
             }
         }
     }
@@ -5374,7 +5393,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         if (sk != NULL && sk->category == 0 && sk->sub_effect == 0 && fn_800B76F0(side, mon, tside, tmon) != 0) {
             v = sk->value2;
             hi = v >> 8;
-            lo = (u8) v;
+            lo = v & 0xFF;
             r = fn_800B81C0(tm, hi, lo);
             if (lo != 0 && r > 0) {
                 if (side != tside) {
@@ -5387,12 +5406,8 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         }
     }
     if (boost_unk4 != 0) {
-        helper = 0xFF;
         r = ts->stats.unk4 + def->pas.value;
-        if (r < 0xFF) {
-            helper = r;
-        }
-        ts->stats.unk4 = helper;
+        ts->stats.unk4 = EFFECT_MIN(r, 0xFF);
     }
     if (drain != 0 && st->unk3 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f))) {
         r = tm->energy - 1;
