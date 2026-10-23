@@ -76,31 +76,4 @@ typedef struct FxGrid2Scratch {
     /* 0x2718 */ u8 alpha[24][16];
 } FxGrid2Scratch; /* size 0x2898 */
 
-/*
- * A mote of the mote grid (re)starts at the attachment point number i % nbpos and flies to a point on the line from there
- * to the far end that is as far from the host's centre as the attachment point is. Original quirk: the y of the end point
- * is the y of the vector to the centre, not scaled. Used by fx_grid2_step and fx_grid2_motes_place.
- */
-static inline void fx_grid2_restart(FxOrb64Ctl* host, FxGrid2Work* w, s32 i)
-{
-    Vec d2;
-    Vec t1;
-    Vec t0;
-    Vec d1;
-    f32 m1;
-    f32 m2;
-
-    w->start[i] = w->bpos[FX_MOD(i, w->nbpos)];
-    t1 = w->far_pos;
-    t0 = w->bpos[FX_MOD(i, w->nbpos)];
-    PSVECSubtract(&t0, &t1, &d1);
-    m1 = PSVECMag(&d1);
-    PSVECSubtract(&host->p20, &w->bpos[FX_MOD(i, w->nbpos)], &d2);
-    m2 = PSVECMag(&d2) / m1;
-    w->end[i].x = d1.x * m2;
-    w->end[i].y = d2.y;
-    w->end[i].z = d1.z * m2;
-    PSVECAdd(&w->start[i], &w->end[i], &w->end[i]);
-}
-
 #endif /* EFFECT_LIB_FXGRID2_H */
