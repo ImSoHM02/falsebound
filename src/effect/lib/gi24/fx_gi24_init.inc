@@ -9,7 +9,7 @@ static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     s32 ret;
     u32 u;
     s32 i;
-    s32 j;
+    u32 v;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -30,9 +30,9 @@ static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     if (w->nspark > 0xC0) {
         w->nspark = 0xC0;
     }
-    for (u = 0; u < 192; u++) {
-        w->prog[u] = ((s32)(u * -0x4000)) / 192;
-        w->start[u] = ctl->src;
+    for (v = 0; v < 192; v++) {
+        w->prog[v] = ((s32)(v * -0x4000)) / 192;
+        w->start[v] = ctl->src;
     }
     w->mode = 3;
     w->rate = 0x280;
@@ -56,9 +56,9 @@ static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     w->k1588 = 16.0f;
     for (i = 0; i < 24; i++) {
         w->row_prog[i] = ((s32)(i * -0x4000)) / 24;
-        for (j = 0; j < 16; j++) {
-            w->prog_a[i][j] = 0;
-            w->prog_b[i][j] = w->row_prog[i] - ((s32)(j << 14)) / 16;
+        for (u = 0; u < 16; u++) {
+            w->prog_a[i][u] = 0;
+            w->prog_b[i][u] = w->row_prog[i] - ((s32)(u << 14)) / 16;
         }
     }
     w->row_rate = 0x280;
