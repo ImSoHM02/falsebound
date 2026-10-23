@@ -6,6 +6,15 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL /* fx_burst_step's ring colours are writable here too */
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -16,6 +25,15 @@
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x22CC */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2844 */
 #include "effect/lib/strip/fx_strips_step.inc" /* @text 0x2E60 */
+#include "effect/lib/common/afterimage_step.inc"
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x830) */
@@ -47,17 +65,17 @@ typedef struct B061Work {
 s32 _unresolved(B061Work* w, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_ai_from = { 0x80, 0x80, 0x80, 0x60 };
-    static const GXColor c_ai_to = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc0a = { 0x80, 0x00, 0x00, 0x30 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_debris = { 0xC0, 0x30, 0x10, 0x80 };
-    static const GXColor c_strip = { 0x80, 0x60, 0x30, 0x80 };
-    static const GXColor c_light = { 0xFF, 0xA0, 0x70, 0xFF };
+    static GXColor c_ai_from = { 0x80, 0x80, 0x80, 0x60 };
+    static GXColor c_ai_to = { 0x80, 0x80, 0x80, 0x00 };
+    static GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_disc0a = { 0x80, 0x00, 0x00, 0x30 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_debris = { 0xC0, 0x30, 0x10, 0x80 };
+    static GXColor c_strip = { 0x80, 0x60, 0x30, 0x80 };
+    static GXColor c_light = { 0xFF, 0xA0, 0x70, 0xFF };
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -247,9 +265,7 @@ s32 _unresolved(B061Work* w, s32 cmd)
         }
     }
     fx_burst_step(&w->burst, ot, w->frame);
-    if (w->ai.start != 0 && !(w->frame & w->ai.mask) && w->frame >= w->ai.start && w->frame <= w->ai.end) {
-        fn_800ACDB8(w->ai.target, w->ai.life, w->ai.blend, &w->ai.from, &w->ai.to, NULL, w->ai.flag);
-    }
+    fx_afterimages_step(&w->ai, 1, w->frame);
     fx_debris_step(w->debris, ot, 100);
     fx_discs_step(w->discs, ot, 3);
     fx_beams_step(&w->beam, ot, 1);
