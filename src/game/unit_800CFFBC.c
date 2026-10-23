@@ -774,7 +774,7 @@ u8* fn_800D22DC(u8* pc, int* wait)
 {
     u8 cg;
     u8 cr;
-    u32 flags;
+    u8 flags;
     int n;
     u8 cb;
     s16 y;
@@ -785,10 +785,10 @@ u8* fn_800D22DC(u8* pc, int* wait)
 
     g = &lbl_801D10B8;
     i = EVT_U8(pc, 0);
-    flags = pc[1];
-    cr = pc[2];
-    cg = pc[3];
-    cb = pc[4];
+    flags = EVT_U8(pc, 1);
+    cr = EVT_U8(pc, 2);
+    cg = EVT_U8(pc, 3);
+    cb = EVT_U8(pc, 4);
     x = EVT_S16(pc, 5);
     y = EVT_S16(pc, 7);
 
