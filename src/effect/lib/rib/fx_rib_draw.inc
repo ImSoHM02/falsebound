@@ -14,13 +14,13 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
     Vec pts[4];
     Vec p[4];
     f32 depth[2];
-    GfxOT* ot;
+    s32 k;
     f32 zero;
-    s32 ang0;
+    s32 j;
     s32 ang;
     s32 m;
-    s32 j;
-    s32 k;
+    s32 ang0;
+    GfxOT* ot;
     s32 i;
 
     ot = fn_800A1998();
@@ -32,8 +32,8 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
     q2.hdr.flags = 0x82;
-    q2.hdr.count_m1 = 3;
     q2.hdr.tag = 0x58;
+    q2.hdr.count_m1 = 3;
     q2.hdr.tex_layers = 0;
     q2.hdr.vtx_prog = 0x9B9B9B9Bull;
     q2.hdr.next = NULL;
