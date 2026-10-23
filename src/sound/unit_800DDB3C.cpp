@@ -743,13 +743,17 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
 
 static inline u32 snd_streams_ready(u32 m)
 {
-    int i;
+    SndStreamTail* t;
     u32 bit;
+    int i;
 
     bit = 1;
     for (i = 0; i < 6; i++) {
-        if ((m & bit) && (g_sd->stream[i].flags == 0 || (g_sd->stream[i].state & 0x7F0))) {
-            m &= ~bit;
+        if (m & bit) {
+            t = SND_TAIL(SndStreamTail, i, 0xEC);
+            if (t->s.flags == 0 || (t->s.state & 0x7F0)) {
+                m &= ~bit;
+            }
         }
         bit <<= 1;
     }
@@ -869,7 +873,7 @@ int fn_800DDEF0(u32 mask)
 {
     int ok = 1;
     int i;
-    u32 bit;
+    SndStream* s;
 
     if (mask == -1) {
         mask = 0;
@@ -884,7 +888,7 @@ int fn_800DDEF0(u32 mask)
         u32 m = mask;
         for (i = 0; i < 6; i++) {
             if (m & 1) {
-                SndStream* s = &g_sd->stream[i];
+                s = &g_sd->stream[i];
                 if (s->flags != 0) {
                     s->state &= ~0x200;
                     g_sd->voice[s->voice[0]].state &= ~0x200;
