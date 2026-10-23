@@ -9,19 +9,27 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/gi24/fx_gi24_init.inc" /* @text 0x450 */
-#include "effect/lib/init/fx_motes256_init_p2.inc" /* @text 0x9A4 */
+/* The grid's library start state (same body as b015's own): not called (stripped), its literals stay. */
+#define fx_gi24_init fx_gi24_init_lib
+#include "effect/lib/gi24/fx_gi24_init.inc"
+#undef fx_gi24_init
 #include "effect/lib/gi24/fx_gi24_update.inc" /* @text 0xBC0 */
 #include "effect/lib/gi24/fx_gi24_place.inc" /* @text 0x1060 */
 #include "effect/lib/sprite/fx_sprites64_draw_r1.inc" /* @text 0x14B8 */
 #include "effect/lib/grid/fx_grid24_place_r1.inc" /* @text 0x185C */
 #include "effect/lib/grid/fx_grid24_draw_r1.inc" /* @text 0x1CF0 */
+#include "effect/lib/init/fx_motes256_init_dead.inc"
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x21A8 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2790 */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2A1C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x420) */
+
+/* The two starts are defined after _unresolved. */
+static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w);
+struct FxMotes256Work_p2;
+static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256Work_p2* w);
 
 /*
  * The effect function of b015 (z039 has the same): the controller with the two end points, the 192-spark grid part
@@ -49,7 +57,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 
     if (cmd >= 0) {
         fx_gi24_init(ctl, cmd, w);
-        fx_motes256_init_p2(ctl, cmd, (FxMotes256Work_p2*)m);
+        fx_motes256_init_p2(ctl, cmd, (struct FxMotes256Work_p2*)m);
         ctl->done = 0;
         ctl->running = 0;
         ctl->frame = 0;
@@ -129,3 +137,6 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/gi24/fx_gi24_init.inc" /* @text 0x450 */
+#include "effect/lib/init/fx_motes256_init_p2.inc" /* @text 0x9A4 */
