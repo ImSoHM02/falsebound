@@ -436,6 +436,19 @@ static inline void fx_set_target_joints3(s32 a0, s32 a1, s32 a2, s32 vb)
     fn_800ACEB0(b, 0, vb);
 }
 
+/* The same with four attachment points of the first target (0 to 3): the start of b015. */
+static inline void fx_set_target_joints4(s32 a0, s32 a1, s32 a2, s32 a3, s32 vb)
+{
+    s32 a = effect_get_arg_c();
+    s32 b = effect_get_arg_b();
+
+    fn_800ACEB0(a, 0, a0);
+    fn_800ACEB0(a, 1, a1);
+    fn_800ACEB0(a, 2, a2);
+    fn_800ACEB0(a, 3, a3);
+    fn_800ACEB0(b, 0, vb);
+}
+
 /* Effect variants 14 and above 16 draw nothing. */
 static inline int fx_type_hidden(u8 type)
 {
