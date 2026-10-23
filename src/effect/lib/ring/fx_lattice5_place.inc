@@ -29,9 +29,9 @@ typedef struct FxLattice5Scratch {
 
 static void fx_lattice5_place(void* unused, FxLattice5Work* w, FxLattice5Scratch* s)
 {
-    s32 off = 0;
-    s32 i;
     s32 k;
+    s32 off;
+    s32 i;
     s32 p;
     s32 a;
     f32 sn;
@@ -43,6 +43,8 @@ static void fx_lattice5_place(void* unused, FxLattice5Work* w, FxLattice5Scratch
 
     if (w->frame % 2 != 0) {
         off = w->phase;
+    } else {
+        off = 0;
     }
     for (i = 0; i < 5; i++) {
         s->org[i].x = z0;
