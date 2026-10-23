@@ -18,20 +18,17 @@ static void fx_sup_motes_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     s32 d1;
     s32 d2;
     s32 i;
-    s32 t3;
+    s32 q;
     s32 t1;
     s32 t2;
-    s32 q;
+    s32 t3;
     u8 a0;
 
     a0 = w->mc[3] * w->level / 16384;
     t1 = (w->cur + 1) * 0x5863;
     t2 = (w->cur + 5) * 0x2356;
     t3 = (w->cur + 7) * 0x5423;
-    d3 = 0x5853;
-    d1 = 0x2358;
-    d2 = 0x5358;
-    for (i = 0; i < 60; i++, d3 += 0x3358, d1 += 0x2358, d2 += 0x1358) {
+    for (i = 0, d3 = 0x5853, d1 = 0x2358, d2 = 0x5358; i < 60; i++, d3 += 0x3358, d1 += 0x2358, d2 += 0x1358) {
         p = w->mprog[i];
         if (p < 0) {
             p = 0;

@@ -22,8 +22,7 @@ static void fx_heal_motes_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     t1 = 0x5863;
     t2 = 0x2356;
     t3 = 0x5423;
-    d2 = 0x5358;
-    for (i = 0; i < 48; i++, d2 += 0x1358, t3 += 0x5853, t1 += 0x2358) {
+    for (i = 0, d2 = 0x5358; i < 48; i++, d2 += 0x1358, t3 += 0x5853, t1 += 0x2358) {
         p = w->mprog[i];
         if (p < 0) {
             p = 0;
@@ -38,7 +37,9 @@ static void fx_heal_motes_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
         s->mpos[i].y = y;
         s->mpos[i].z = r * fn_800A99F4(sp + 0x4000);
         aw = fx_fabs(w->mwsize * fn_800A99F4(t3));
-        s->msz[i] = w->msize + fn_800A99F4(p) * (w->mgrow + (f32)aw);
+        r = fn_800A99F4(p);
+        r = r * (w->mgrow + (f32)aw);
+        s->msz[i] = w->msize + r;
         if (p < 0x2000) {
             s->ma[i] = w->mc[3];
         } else {
