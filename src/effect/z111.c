@@ -10,7 +10,6 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x170 _unresolved */
-#include "effect/lib/dual256/fx_dual256_init.inc" /* @text 0x528 */
 #include "effect/lib/dpath/fx_dpath_init.inc" /* @text 0x8A0 */
 #include "effect/lib/dpath/fx_dpath_step.inc" /* @text 0xEF8 */
 #include "effect/lib/dpath/fx_dpath_place_a.inc" /* @text 0x15F4 */
@@ -19,14 +18,29 @@
 #include "effect/lib/orb/fx_orbs256_draw_n4.inc" /* @text 0x1E98 */
 #include "effect/lib/dpath/fx_dpath_swarm_place.inc" /* @text 0x2240 */
 #include "effect/lib/orb/fx_orbs_draw_a_r2.inc" /* @text 0x23E4 */
+/* The cloud library's start state: not called (stripped), its literals stay. */
+#define fx_dual256_init_p1 fx_dual256_init_lib
+#include "effect/lib/dual256/fx_dual256_init_p1.inc"
+#undef fx_dual256_init_p1
 #include "effect/lib/dual256/fx_dual256_step.inc" /* @text 0x26E8 */
 #include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x297C */
 #include "effect/lib/orb/fx_orbs256_draw.inc" /* @text 0x2B94 */
 #include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x2F3C */
 #include "effect/lib/orb/fx_orbs_draw_a_r1.inc" /* @text 0x30D8 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_r4.inc" /* @text 0x30 */
+
+/* The cloud start is defined after _unresolved. */
+static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
 
 /*
  * The effect function of z111 (the double path): the controller, the double path's work area (+0x30C) and the double 256
@@ -37,6 +51,11 @@
  */
 s32 _unresolved(void* arg, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block of the pool (docs/effect-lib.md,
+     * "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxDPathWork* w;
     FxDual256Work* o;
@@ -52,7 +71,7 @@ s32 _unresolved(void* arg, s32 cmd)
             ret = fx_dual256_init(ctl, cmd, o);
         }
         if (ret == 0) {
-            return fx_collect_targets_2_r4((FxTargets*)ctl, cmd);
+            ret = fx_collect_targets_2_r4((FxTargets*)ctl, cmd);
         }
         return ret;
     }
@@ -118,3 +137,5 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/dual256/fx_dual256_init.inc" /* @text 0x528 */
