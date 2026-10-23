@@ -10,16 +10,21 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/init/fx_motes256_init_p4.inc" /* @text 0x3B8 */
-#include "effect/lib/gr45/fx_gr45_init.inc" /* @text 0x5D8 */
+#include "effect/lib/gr45/fx_gr45_init_dead.inc"
 #include "effect/lib/gr45/fx_gr45_update.inc" /* @text 0xAB8 */
 #include "effect/lib/gr45/fx_gr45_place.inc" /* @text 0xEB8 */
 #include "effect/lib/gr45/fx_gr45_sprites_draw.inc" /* @text 0x1244 */
 #include "effect/lib/gr45/fx_gr45_grid_place.inc" /* @text 0x1614 */
 #include "effect/lib/gr45/fx_gr45_grid_draw.inc" /* @text 0x1B18 */
+#include "effect/lib/gr45/fx_gr45_motes_dead.inc"
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x388) */
+
+/* The two starts are defined after _unresolved. */
+#include "effect/lib/init/fx_motes256_work.inc"
+static s32 fx_motes256_init_p4(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w);
+static s32 fx_gr45_init(FxWaveCtl* ctl, s32 unused, FxGr45Work* w);
 
 /*
  * The effect function of b045: the controller, the spark grid (FxGr45Work, +0x30C) and a 256-mote group behind it
@@ -114,3 +119,6 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/init/fx_motes256_init_p4.inc" /* @text 0x3B8 */
+#include "effect/lib/gr45/fx_gr45_init.inc" /* @text 0x5D8 */

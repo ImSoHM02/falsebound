@@ -9,10 +9,10 @@ static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
 {
     FxGr45Scratch sc;
     s32 fin;
-    s32 done;
     s32 i;
     s32 j;
     s32 n;
+    s32 done;
 
     fn_800A1998();
     fin = 0;
@@ -24,21 +24,21 @@ static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
     fx_gr45_sprites_draw(ctl, w, &sc);
     fx_gr45_grid_draw(ctl, w, &sc);
     done = 0;
-    for (i = 0; i < 384; i++) {
-        if (0xFFFF <= w->stage && w->prog[i] < 0) {
-            w->prog[i] = 0x4000;
+    for (n = 0; n < 384; n++) {
+        if (0xFFFF <= w->stage && w->prog[n] < 0) {
+            w->prog[n] = 0x4000;
         } else {
-            w->prog[i] += w->rate;
+            w->prog[n] += w->rate;
         }
-        if (w->prog[i] > 0x4000) {
+        if (w->prog[n] > 0x4000) {
             if (w->stage < 0xFFFF) {
-                w->prog[i] -= 0x4000;
+                w->prog[n] -= 0x4000;
             } else {
                 done++;
-                w->prog[i] = 0x4000;
+                w->prog[n] = 0x4000;
             }
-            w->start[i] = w->path[FX_MOD(i, w->npts)];
-            w->end[i] = ctl->p2;
+            w->start[n] = w->path[FX_MOD(n, w->npts)];
+            w->end[n] = ctl->p2;
         }
     }
     if (w->prog[0] > 0x3000 && w->grid_on == 0) {
