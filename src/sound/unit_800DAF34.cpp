@@ -216,10 +216,9 @@ void fn_800DC5FC(void)
         }
     }
     for (i = 0; i < 64; i++) {
-        SndVoiceTail* b = SND_TAIL(SndVoiceTail, i, 0x40);
-        if (b->v.flags != 0) {
-            int d = b->v.vol_delta;
-            SndVoice* v = &b->v;
+        if (g_sd->voice[i].flags != 0) {
+            SndVoice* v = &g_sd->voice[i];
+            int d = v->vol_delta;
             if (d != 0 && !(v->state & 0x7B1)) {
                 v->vol_fixed += d;
                 if (v->vol_fixed < 0) {
@@ -352,13 +351,11 @@ static inline void snd_stream_pos(void)
         if (s->flags != 0) {
             int vi = s->voice[0];
             if (vi != -1) {
+                SndVoice* v = &sd->voice[vi];
                 s->pos_prev = s->pos;
-                {
-                    AXVPB* vp = sd->voice[vi].vpb;
-                    s->pos = (vp->pb.addr.currentAddressHi << 16) | vp->pb.addr.currentAddressLo;
-                }
+                s->pos = (v->vpb->pb.addr.currentAddressHi << 16) | v->vpb->pb.addr.currentAddressLo;
                 if (s->pos < s->pos_prev) {
-                    AXSetVoiceAdpcmLoop(sd->voice[vi].vpb, &s->adpcm_loop);
+                    AXSetVoiceAdpcmLoop(v->vpb, &s->adpcm_loop);
                     if (s->state & 2) {
                         AXVPB* vp;
                         s->state &= ~2;
@@ -517,7 +514,7 @@ int fn_800DBBA4(SndVoice* v)
     if (stream != 0) {
         u32* p = &g_sd->stream[v->owner].state; u32 st = *p; int vi = ((int*)p)[8];
         if (vi != -1) {
-            SndVoice* o = &g_sd->voice[vi];
+            SndVoice* o = &g_sd->voice[((int*)p)[8]];
             AXVPB* ov = o->vpb;
             if ((s16)ov->pb.ve.currentVolume < 0x780 || ov->pb.state == 0) {
                 fn_800DBDB0(o);
@@ -561,20 +558,20 @@ int fn_800DB9B4(int stereo)
         return 0;
     }
     for (i = 0; i < 64; i++) {
-        SndVoiceTail* b = SND_TAIL(SndVoiceTail, i, 0x40);
-        if (b->v.flags != 0) {
+        if (g_sd->voice[i].flags != 0) {
+            SndVoice* v = &g_sd->voice[i];
             SndSound* snd;
             AXPBMIX mix;
-            if (b->v.flags & SND_VF_GROUP_MASK) {
-                snd = &g_sd->group_bank[b->v.owner].sound[b->v.slot];
+            if (v->flags & SND_VF_GROUP_MASK) {
+                snd = &g_sd->group_bank[v->owner].sound[v->slot];
             } else {
-                snd = &g_sd->stream_bank[b->v.owner].sound[b->v.slot];
+                snd = &g_sd->stream_bank[v->owner].sound[v->slot];
             }
-            b->v.pan = fn_800DB99C() == 0 ? 0x40 : snd->pan;
-            b->v.span = fn_800DB99C() == 0 ? 0x7F : snd->span;
-            mix.vL = (b->v.mix_vol * (0x80 - b->v.pan) * 4) & 0xFFFC;
+            v->pan = fn_800DB99C() == 0 ? 0x40 : snd->pan;
+            v->span = fn_800DB99C() == 0 ? 0x7F : snd->span;
+            mix.vL = (v->mix_vol * (0x80 - v->pan) * 4) & 0xFFFC;
             mix.vDeltaL = 0;
-            mix.vR = (b->v.mix_vol * b->v.pan * 4) & 0xFFFC;
+            mix.vR = (v->mix_vol * v->pan * 4) & 0xFFFC;
             mix.vDeltaR = 0;
             mix.vAuxAL = 0;
             mix.vDeltaAuxAL = 0;
@@ -586,11 +583,11 @@ int fn_800DB9B4(int stereo)
             mix.vDeltaAuxBR = 0;
             mix.vAuxBS = 0;
             mix.vDeltaAuxBS = 0;
-            mix.vS = b->v.span;
+            mix.vS = v->span;
             mix.vDeltaS = 0;
             mix.vAuxAS = 0;
             mix.vDeltaAuxAS = 0;
-            AXSetVoiceMix(b->v.vpb, &mix);
+            AXSetVoiceMix(v->vpb, &mix);
         }
     }
     return 1;
@@ -614,12 +611,15 @@ u32 fn_800DB8A0(u32 flags, int owner)
 {
     if (flags & SND_VF_GROUP_MASK) {
         SndGroup* g = &g_sd->group[owner];
-        int v = g->fade[0].cur * g->fade[1].cur / 127;
+        int v = g->fade[0].cur;
+        v = v * g->fade[1].cur / 127;
         return v * g->fade[2].cur / 127;
     }
     if (flags & SND_VF_STREAM_MASK) {
+        int v;
         SndStream* s = &g_sd->stream[owner];
-        int v = s->fade[0].cur * s->fade[1].cur / 127;
+        v = s->fade[0].cur;
+        v = v * s->fade[1].cur / 127;
         return v * s->fade[2].cur / 127;
     }
     return 0;
