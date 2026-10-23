@@ -8,7 +8,7 @@
  */
 typedef struct FxRibStepScratch {
     /* 0x0000 */ f32 len;
-    /* 0x0004 */ u8 rest[0x19B8 - 0x4];
+    /* 0x0004 */ u8 rest[0x1984 - 0x4];
 } FxRibStepScratch;
 
 struct FxRibScratch;
@@ -26,8 +26,8 @@ static void fx_orbs256_draw_n1(FxOrbView* view3d, struct FxOrbs256Work_fxorbs256
 static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
 {
     FxRibStepScratch sc;
-    Vec a;
     Vec b;
+    Vec a;
     GfxOT* ot;
     s32 i;
     s32 done;
@@ -66,29 +66,17 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
     gfx_queue_tex_capture(3, ot, 0);
     fin = 0;
     fin2 = 0;
-    for (i = 0; i < 16; i++) {
-        w->prog[i * 2] += w->rate;
-        if (w->prog[i * 2] >= 0x8000) {
+    for (i = 0; i < 32; i++) {
+        w->prog[i] += w->rate;
+        if (0x8000 <= w->prog[i]) {
             if (w->stage < 0xFFFF) {
-                w->prog[i * 2] -= 0x8000;
+                w->prog[i] -= 0x8000;
             } else {
                 fin++;
-                w->prog[i * 2] = 0x8000;
+                w->prog[i] = 0x8000;
             }
         }
-        if (w->stage >= 0xFFFF && w->prog[i * 2] >= 0x5000) {
-            fin2++;
-        }
-        w->prog[i * 2 + 1] += w->rate;
-        if (w->prog[i * 2 + 1] >= 0x8000) {
-            if (w->stage < 0xFFFF) {
-                w->prog[i * 2 + 1] -= 0x8000;
-            } else {
-                fin++;
-                w->prog[i * 2 + 1] = 0x8000;
-            }
-        }
-        if (w->stage >= 0xFFFF && w->prog[i * 2 + 1] >= 0x5000) {
+        if (0xFFFF <= w->stage && w->prog[i] >= 0x5000) {
             fin2++;
         }
     }
@@ -112,7 +100,7 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
             if (flag != 0 && w->progd[i] < 0) {
                 w->progd[i] = 0x4000;
             } else {
-                w->progd[i] = w->rate_d + (w->step_d * w->tick + w->progd[i]);
+                w->progd[i] += w->step_d * w->tick + w->rate_d;
             }
             if (w->progd[i] >= 0x4000) {
                 if (flag == 0) {
