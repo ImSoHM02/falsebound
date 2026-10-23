@@ -32,16 +32,16 @@ typedef struct FxFnLatticeScratch_fxfunnellatticer3 {
 
 static void fx_funnel_lattice_r3(void* unused, FxFnLatticeWork_fxfunnellatticer3* w, FxFnLatticeScratch_fxfunnellatticer3* s)
 {
-    s32 base;
     s32 i;
     s32 c;
+    s32 base;
     s32 r;
     s32 a;
     s32 t;
     f32 sn;
     f32 cs;
-    f32 ra;
     f32 rb;
+    f32 ra;
     f32 r_out;
     f32 r_in;
     f32 fz = 0.0f;
@@ -69,7 +69,7 @@ static void fx_funnel_lattice_r3(void* unused, FxFnLatticeWork_fxfunnellatticer3
             if (t < 0x2000) {
                 s->alpha[r] = w->al[r];
             } else {
-                s->alpha[r] = w->al[r] * (0x4000 - t) / 8192;
+                s->alpha[r] = w->al[r] * (0x2000 - (t - 0x2000)) / 8192;
             }
             r_out = ra + fz * rb;
             r_in = ra + fo * rb;

@@ -4450,3 +4450,48 @@ step roles), `g_tg1-3.py` (tailgen helper, pointer, declaration order), `g_dd1-3
 `s_t1-3.py` (tubes). They need lane 10's `srch.py` (`build/e10`), lane 12's `v.py`/`gsub.py` (`build/e12`), lane 9's
 `d9.py`/`mcheck.py`/`rows.py`/`inl.py` (`build/e9`, with the sdk_tools path pointing at the main checkout) and
 `build/link1` (`fsc.py`), `build/nl` (`linkmod.py`).
+
+## Link lane 14 (2026-10-23)
+
+No module linked (still 94 of 233); 51 more exact effect functions by report.json (2,386 to 2,437 of 3,997), fuzzy against
+the lane's start 71 rose (51 to 100%), 0 dropped; `equiv_check` WARN 113, MISSING 0; `behav_check` 0 HIT / 38 SOFT; the
+x64 views check (`effect_views.py` on a fresh `yugioh_fk` build) 2,297 views, the 5 known disagreeing views (b097, b138, b161,
+z168, z175), 0 bigger than their stack object.
+
+* **Stale retargets and near siblings.** Many `_rN`/`_nN`/`_tN` bodies were retargeted or hand-copied from a library body
+  before that body was made exact; they kept its old shape and stayed at 80-90%. Rebuilding them from the exact base made
+  them exact at once: `fx_swarm40_draw_r2/_r3/_r4`, `fx_swarm128f_draw_r2/_r3/_t1` (only the loop bound differs; z030,
+  z075, z150, z064, z068, z154), `fx_fnband_draw_r1`, `fx_fnhelix_draw_r1`, `fx_orbit64_draw_r2`-`_r5`,
+  `fx_funnel_lattice_r2`-`_r4`, `fx_orbs_step_r1`, and the near siblings `fx_fnline_draw_n1/_n2/_n3/_n5`,
+  `fx_fnband_draw_n1/_n2/_n4`, `fx_fnhelix_draw_n3/_n4`, `fx_fnfl_rings_draw_n1` (the funnel modules z064, z068, z154,
+  z164, z182, z088, b130, b149, b157, and b035, b096, b151, z257, z269, z270, z299 for the orbit draws). Tools (worktree
+  `build/e14/`): `regen.py BASE TARGET` (base body, target types and loop bounds, constant multiset check), `sweep.py`
+  (every pure retarget at once, kept where every includer improves), `merge3.py` / `msweep.py` (token-level three-way merge:
+  ancestor = the base when the target was added, ours = the base now, theirs = the target; renames of the target's own
+  types applied first; on conflicts the base wins and constant changes are only kept with 0 core words), `ancdiff.py
+  TARGET BASE` (a near sibling's own changes against the base it was copied from), `nsib.py BASE TARGET OUT [regex]`
+  (base body with the target's lines matching a pattern). The near siblings' own changes: `fx_fnline_draw_n3` sorts by
+  `10 + depth`; `_n1/_n2/_n5` by the first point's depth with no larger-of-two test (the old C had the base's max: a
+  behaviour fix); `fx_fnband_draw_n*` without the `10 +`; `fx_fnhelix_draw_n3/_n4` draw the second helix only while
+  `ke4 + 1 >= ke8` (`live + 1 >= total`), `cnt` declared last and set to 2 after `ot`; `fx_fnfl_rings_draw_n1`'s second
+  ring bias is `(s32)w->k[j][1] * 2` (the old C had no `* 2`: a behaviour fix neither check saw), `bias` declared last.
+  Merges that do not compile or move constants (the `fx_collect_targets*` copies, `fx_model8_mtx_r*`, `fx_halo33_draw_r*`,
+  `fx_pairs128_draw_r*`, `fx_wave_*`) were left alone; `fx_wave_init_b_p*` merges moved colour constants (rejected).
+* **The z30 family (z030, z075, z150)**: `fx_rings3_draw` exact (the running angle base `acc = 0x41680; acc += 0x9580`
+  is `j * 0x9580` of the counter `j` that starts at 7: 7 * 0x9580 = 0x41680, so the strength-reduced value is updated
+  after `j++`; the third ring reads `s->out[2].alpha[i]` again in its three divisions; `u8` colour locals declared `cg, cb,
+  al, cr`; `ot` declared last), `fx_rings3_place` exact (the spark angle `i * 0x3268` instead of a running `a`, `for (i = 0,
+  j = 7; i < 16; i++, j++)`, `i` declared first, the products `ph * K` in the order ang/a1 of the first two rings, and the
+  four float temps rotated per ring: ring 2 and 3 load `amp, base, amp2, base2` into the first ring's `fb, fc, fa, fd`
+  (names now neutral)). Left: `fx_band3_draw` (hard-functions row) and z075's `.text` order.
+* **`fx_lattice5_place`** exact in z064, z068, z154, z164, z182: `off` set by if/else (`else off = 0`), `k` declared first.
+* **b176 test (not committed)**: `#pragma section` is ignored inside a function and the jump table follows the pragma in
+  force when the function ends; file-scope statics between an on/off pair move the pool (hard-functions row).
+* **Not solved**: b104 (block-scope `wa/wb`, `dx..len`, `r0..r2` in all 8 combinations: no change), `fx_bolts_step` (named
+  copies of `step.x/.y` in the path helper: worse; the hoisted 0x4330/100.0 constants keep the higher registers),
+  `fx_orbs64_init_p1/_p2` (scheduling), `fx_trail_place_p1` (entry guards), z088 `_unresolved` (the `zero` template is a
+  named static in ours, an anonymous pool entry in the target; `ctl->p2 = pos` copies through the stack), aura draws not
+  attempted.
+
+Nearest now: z030/z075/z150 (`fx_band3_draw` only), z064/z068 (`fx_orbs64_init`, `fx_trail_place_p1`, then `.rodata`),
+z088 (`_unresolved`, pool-only bodies), b149/b157/b130 (`_unresolved`, `fx_flare_draw`, `fx_fnfl_init`, `fx_fnfl_update`).

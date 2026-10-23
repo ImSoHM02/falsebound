@@ -32,15 +32,14 @@ typedef struct FxSwarm128fScratch_fxswarm128fdrawr3 {
 static void fx_swarm128f_draw_r3(FxWaveHost230* host, FxSwarm128fWork_fxswarm128fdrawr3* w, FxSwarm128fScratch_fxswarm128fdrawr3* s)
 {
     FxQuad1C q;
-    GfxPrim dead;
+    FxPrim1 dead; /* the projected points go into its vertex */
     GfxOT* ot;
-    FxProjSlot vpx;
+    Vec c1;
     f32 depth;
     f32 dx;
     f32 dy;
     f32 sz;
     s32 i;
-    s32 c;
     s32 a;
     s32 tk;
     u8 cr;
@@ -50,6 +49,13 @@ static void fx_swarm128f_draw_r3(FxWaveHost230* host, FxSwarm128fWork_fxswarm128
 
     ot = fn_800A1998();
     tk = w->spin * w->frame;
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -68,25 +74,17 @@ static void fx_swarm128f_draw_r3(FxWaveHost230* host, FxSwarm128fWork_fxswarm128
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
     for (i = 0; i < 64; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            c = FX_MOD(i, w->ncell);
-            a = i * 0x1850 + ((i % 3) * 0x850 + tk);
-            q.v[0].uv.u = (f32)w->cx[c] / w->tw;
-            q.v[0].uv.v = (f32)w->cx[c + 4] / w->th;
-            q.v[1].uv.u = (f32)(w->cx[c] + w->cw[c]) / w->tw;
-            q.v[1].uv.v = (f32)w->cx[c + 4] / w->th;
-            q.v[2].uv.u = (f32)(w->cx[c] + w->cw[c]) / w->tw;
-            q.v[2].uv.v = (f32)(w->cx[c + 4] + w->cw[c + 4]) / w->th;
-            q.v[3].uv.u = (f32)w->cx[c] / w->tw;
-            q.v[3].uv.v = (f32)(w->cx[c + 4] + w->cw[c + 4]) / w->th;
+            a = (i * 0x1850 + (i % 3) * 0x850) + tk;
+            q.v[0].uv.u = (f32)w->cx[FX_MOD(i, w->ncell)] / w->tw;
+            q.v[0].uv.v = (f32)w->cx[FX_MOD(i, w->ncell) + 4] / w->th;
+            q.v[1].uv.u = (f32)(w->cx[FX_MOD(i, w->ncell)] + w->cw[FX_MOD(i, w->ncell)]) / w->tw;
+            q.v[1].uv.v = (f32)w->cx[FX_MOD(i, w->ncell) + 4] / w->th;
+            q.v[2].uv.u = (f32)(w->cx[FX_MOD(i, w->ncell)] + w->cw[FX_MOD(i, w->ncell)]) / w->tw;
+            q.v[2].uv.v = (f32)(w->cx[FX_MOD(i, w->ncell) + 4] + w->cw[FX_MOD(i, w->ncell) + 4]) / w->th;
+            q.v[3].uv.u = (f32)w->cx[FX_MOD(i, w->ncell)] / w->tw;
+            q.v[3].uv.v = (f32)(w->cx[FX_MOD(i, w->ncell) + 4] + w->cw[FX_MOD(i, w->ncell) + 4]) / w->th;
             cr = w->col[0];
             cg = w->col[1];
             cb = w->col[2];
@@ -95,14 +93,15 @@ static void fx_swarm128f_draw_r3(FxWaveHost230* host, FxSwarm128fWork_fxswarm128
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            math_world_to_view(&s->pts[i], host->view, &vpx.pos, &depth);
+            math_world_to_view(&s->pts[i], host->view, &dead.pos, &depth);
+            c1 = dead.pos;
             sz = s->size[i];
             dx = sz * fn_800A99F4(a - 0x2000);
             dy = sz * fn_800A99F4(a + 0x2000);
-            q.v[0].pos = vpx.pos;
-            q.v[1].pos = vpx.pos;
-            q.v[2].pos = vpx.pos;
-            q.v[3].pos = vpx.pos;
+            q.v[0].pos = c1;
+            q.v[1].pos = c1;
+            q.v[2].pos = c1;
+            q.v[3].pos = c1;
             q.v[0].pos.x += dx;
             q.v[0].pos.y += dy;
             q.v[1].pos.x -= dy;

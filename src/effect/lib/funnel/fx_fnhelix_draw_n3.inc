@@ -25,30 +25,33 @@ typedef struct FxFnHelixDrawWork_fxfnhelixdrawn3 {
 static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixdrawn3* w, FxFnHelixScratch* s)
 {
     FxQuadT q;
-    GfxPrim dead;
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    FxProjSlot tmpx;
-    Vec cur;
-    Vec a;
-    Vec b;
+    Vec pv[2];
     Vec out[4];
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 wa;
     f32 wb;
-    s32 j;
-    s32 k;
-    s32 cnt;
+    u8 c0;
+    u8 c1;
+    u8 c2;
+    u8 al;
+    u8 c3;
+    u8 c4;
+    u8 c5;
     GfxOT* ot;
+    s32 k;
+    s32 j;
+    s32 cnt;
 
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    cnt = 2;
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -67,7 +70,6 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     q.q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    cnt = 2;
     if (w->ke4 + 1 < w->ke8) {
         cnt = 1;
     }
@@ -75,31 +77,35 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
         if (w->n[0] > 0 && w->fade[0] > 0) {
             wa = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
             wb = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
-            math_world_to_view(&s->org[j], host->view, &tmpx.pos, &zr[0]);
-            vp = tmpx.pos;
-            pc = vp;
+            math_world_to_view(&s->org[j], host->view, &dead.pos, &zr[0]);
+            pv[0] = dead.pos;
             for (k = 0; k < 64; k++) {
-                q.q.v[0].color.r = w->cw[0][j];
-                q.q.v[0].color.g = w->cw[1][j];
-                q.q.v[0].color.b = w->cw[2][j];
-                q.q.v[0].color.a = s->alpha[j];
-                q.q.v[1].color.r = w->cw[0][j];
-                q.q.v[1].color.g = w->cw[1][j];
-                q.q.v[1].color.b = w->cw[2][j];
-                q.q.v[1].color.a = s->alpha[j];
-                q.q.v[2].color.r = w->cw[3][j];
-                q.q.v[2].color.g = w->cw[4][j];
-                q.q.v[2].color.b = w->cw[5][j];
+                c0 = w->cw[0][j];
+                c1 = w->cw[1][j];
+                c2 = w->cw[2][j];
+                al = s->alpha[j];
+                c3 = w->cw[3][j];
+                c4 = w->cw[4][j];
+                c5 = w->cw[5][j];
+                q.q.v[0].color.r = c0;
+                q.q.v[0].color.g = c1;
+                q.q.v[0].color.b = c2;
+                q.q.v[0].color.a = al;
+                q.q.v[1].color.r = c0;
+                q.q.v[1].color.g = c1;
+                q.q.v[1].color.b = c2;
+                q.q.v[1].color.a = al;
+                q.q.v[2].color.r = c3;
+                q.q.v[2].color.g = c4;
+                q.q.v[2].color.b = c5;
                 q.q.v[2].color.a = 0;
-                q.q.v[3].color.r = w->cw[3][j];
-                q.q.v[3].color.g = w->cw[4][j];
-                q.q.v[3].color.b = w->cw[5][j];
+                q.q.v[3].color.r = c3;
+                q.q.v[3].color.g = c4;
+                q.q.v[3].color.b = c5;
                 q.q.v[3].color.a = 0;
-                math_world_to_view(&s->pts[j][k], host->view, &tmpx.pos, &zr[1]);
-                cur = tmpx.pos;
-                b = tmpx.pos;
-                a = vp;
-                fx_strip_quad(out, a, b, zr, wa, wb);
+                math_world_to_view(&s->pts[j][k], host->view, &dead.pos, &zr[1]);
+                pv[1] = dead.pos;
+                fx_strip_quad(out, pv[0], pv[1], zr, wa, wb);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];

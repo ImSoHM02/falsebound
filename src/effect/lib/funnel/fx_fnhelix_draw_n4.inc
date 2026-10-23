@@ -32,28 +32,33 @@ typedef struct FxFnHelixScratch_fxfnhelixdrawn4 {
 static void fx_fnhelix_draw_n4(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4* w, FxFnHelixScratch_fxfnhelixdrawn4* s)
 {
     FxQuadT q;
-    GfxPrim dead;
     f32 zr[2];
     Vec pv[2];
-    FxProjSlot tmpx;
     Vec out[4];
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 wa;
     f32 wb;
-    s32 j;
-    s32 k;
-    s32 cnt;
-    u8 c0, c1, c2, c3, c4, c5, al;
+    u8 c0;
+    u8 c1;
+    u8 c2;
+    u8 al;
+    u8 c3;
+    u8 c4;
+    u8 c5;
     GfxOT* ot;
+    s32 k;
+    s32 j;
+    s32 cnt;
 
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.count_m1 = 0;
     cnt = 2;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -79,8 +84,8 @@ static void fx_fnhelix_draw_n4(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
         if (w->n[0] > 0 && w->fade[0] > 0) {
             wa = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
             wb = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
-            math_world_to_view(&s->org[j], host->view, &tmpx.pos, &zr[0]);
-            pv[0] = tmpx.pos;
+            math_world_to_view(&s->org[j], host->view, &dead.pos, &zr[0]);
+            pv[0] = dead.pos;
             for (k = 0; k < 64; k++) {
                 c0 = w->cw[0][j];
                 c1 = w->cw[1][j];
@@ -105,8 +110,8 @@ static void fx_fnhelix_draw_n4(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
                 q.q.v[3].color.g = c4;
                 q.q.v[3].color.b = c5;
                 q.q.v[3].color.a = 0;
-                math_world_to_view(&s->pts[j][k], host->view, &tmpx.pos, &zr[1]);
-                pv[1] = tmpx.pos;
+                math_world_to_view(&s->pts[j][k], host->view, &dead.pos, &zr[1]);
+                pv[1] = dead.pos;
                 fx_strip_quad(out, pv[0], pv[1], zr, wa, wb);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];

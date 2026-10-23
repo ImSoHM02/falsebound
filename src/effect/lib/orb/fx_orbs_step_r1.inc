@@ -23,7 +23,7 @@ static void fx_orbs_step_r1(FxOrbView* view3d, s32 unused, FxOrbSet* w)
         if (0xFFFF <= w->mode && w->prog_b[i] < 0) {
             w->prog_b[i] = 0x4000;
         } else {
-            w->prog_b[i] = w->base_b + (w->rate_b * w->frame + w->prog_b[i]);
+            w->prog_b[i] += w->base_b + w->rate_b * w->frame;
         }
         if (w->prog_b[i] > 0x4000) {
             if (w->mode < 0xFFFF) {
@@ -43,7 +43,7 @@ static void fx_orbs_step_r1(FxOrbView* view3d, s32 unused, FxOrbSet* w)
         if (0xFFFF <= w->mode && w->prog_a[i] < 0) {
             w->prog_a[i] = 0x4000;
         } else {
-            w->prog_a[i] = w->base_a + (w->rate_a * w->frame + w->prog_a[i]);
+            w->prog_a[i] += w->base_a + w->rate_a * w->frame;
         }
         if (w->prog_a[i] > 0x4000) {
             if (w->mode < 0xFFFF) {

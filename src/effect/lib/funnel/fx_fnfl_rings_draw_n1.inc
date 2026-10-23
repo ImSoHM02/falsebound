@@ -33,12 +33,12 @@ static void fx_fnfl_rings_draw_n1(void* unused, FxFnFlWork_fxfnflringsdrawn1* w,
     GfxPrim dead;
     FxProjSlot vpx;
     f32 depth;
-    s32 bias;
     s32 cnt;
     s32 j;
     s32 m;
     s32 i;
     GfxOT* ot;
+    s32 bias;
 
     cnt = 2;
     ot = fn_800A1998();
@@ -66,7 +66,7 @@ static void fx_fnfl_rings_draw_n1(void* unused, FxFnFlWork_fxfnflringsdrawn1* w,
         if (j == 0) {
             bias = 0;
         } else {
-            bias = (s32)w->k[j][1];
+            bias = (s32)w->k[j][1] * 2;
         }
         for (m = 0; m < 2; m++) {
             if (m == 0) {
