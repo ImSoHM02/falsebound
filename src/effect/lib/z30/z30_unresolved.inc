@@ -29,6 +29,8 @@
 #define Z30_F_END 0x8C
 #endif
 
+static s32 fx_dual128_init(FxWaveCtl* ctl, s32 unused, struct FxDual128Work* w);
+
 s32 _unresolved(void* arg, s32 cmd)
 {
     /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's

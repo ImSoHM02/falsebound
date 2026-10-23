@@ -31,6 +31,7 @@ static void fx_band3_draw(FxWaveHost230* host, FxBand3DrawWork* w, FxBand3DrawSc
     f32 zero = 0.0f;
     s32 j;
     s32 i;
+    s32 k;
     GfxOT* ot;
     s32 prog;
 
@@ -72,7 +73,7 @@ static void fx_band3_draw(FxWaveHost230* host, FxBand3DrawWork* w, FxBand3DrawSc
             q.v[3].color.g = w->cb[1];
             q.v[3].color.b = w->cb[2];
             q.v[3].color.a = s->alpha[1];
-            for (i = 0; i < 16; i++) {
+            for (i = 0, k = 0; i < 16; i++, k++) {
                 q.v[0].pos = vpx.pos;
                 q.v[1].pos = vpx.pos;
                 q.v[2].pos = vpx.pos;
@@ -81,10 +82,10 @@ static void fx_band3_draw(FxWaveHost230* host, FxBand3DrawWork* w, FxBand3DrawSc
                 q.v[0].pos.y += s->cos_t[0][i];
                 q.v[1].pos.x += s->sin_t[0][i + 1];
                 q.v[1].pos.y += s->cos_t[0][i + 1];
-                q.v[2].pos.x += s->sin_t[1][i + 1];
-                q.v[2].pos.y += s->cos_t[1][i + 1];
-                q.v[3].pos.x += s->sin_t[1][i];
-                q.v[3].pos.y += s->cos_t[1][i];
+                q.v[2].pos.x += s->sin_t[1][k + 1];
+                q.v[2].pos.y += s->cos_t[1][k + 1];
+                q.v[3].pos.x += s->sin_t[1][k];
+                q.v[3].pos.y += s->cos_t[1][k];
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - zero)));
             }
         } else {
