@@ -2,6 +2,8 @@
  * Start state of the z030 family's second effect (the 48-orb swarm, and the two 64-orb rings): loads five textures (the
  * result is 5 when one is missing, else 0) and fills the three progress tables and the settings.
  */
+#ifndef FX_Z30_INIT_B_WORK_DEFINED
+#define FX_Z30_INIT_B_WORK_DEFINED
 typedef struct FxZ30InitBWork {
     /* 0x0000 */ GameTexBuf* tex[5];
     /* 0x0014 */ u8 pad14[0x24];
@@ -69,6 +71,7 @@ typedef struct FxZ30InitBWork {
     /* 0x133C */ s32 k133c;
     /* 0x1340 */ u8 c1340[3];
 } FxZ30InitBWork;
+#endif
 
 
 static s32 fx_z30_init_b(FxWaveCtl* ctl, s32 cmd, FxZ30InitBWork* w)

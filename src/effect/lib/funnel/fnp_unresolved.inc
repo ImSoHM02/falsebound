@@ -34,6 +34,7 @@ struct FxFnPInitWork;
 struct FxOrbs64InitWorkR1;
 static s32 FNP_INIT(FxOrb64Ctl* ctl, s32 cmd, struct FxFnPInitWork* w);
 static s32 FNP_ORB_INIT(FxOrb64Ctl* ctl, s32 cmd, struct FxOrbs64InitWorkR1* w);
+static s32 fx_dual128_init(FxWaveCtl* ctl, s32 unused, struct FxDual128Work* w);
 
 /*
  * The effect function of the path funnel modules (z064, z154, z068): the controller (FxOrb64Ctl, 0x30C bytes) is

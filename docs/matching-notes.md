@@ -123,6 +123,14 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   - a block-scope counter declared after the pointers of a copy loop numbers below them (coloured after them);
   - argument evaluation order sets the numbering of the temps built for each argument: when an address argument's index temp must be numbered after the float conversions, the original evaluated it after them (console-only colour-last view, like `TEXT_CODES`).
   Check the target's slot order too: int-to-float conversion slots are handed out in creation order, so a change that fixes a conversion's register by creating it earlier also swaps its slot (`fn_8002BE78`, `hard-functions.md`).
+- **Lane G2 (2026-10-24): more numbering levers, each found from a dump plus `rasim`/`build/cw/worker_tools/lane_g2b/movenum*.py`.**
+  - `fx_loops_step`: the clamp as a ternary assignment (`n = lp->nseg; n = n > 9 ? 9 : n;`) put `n` above the pool anchor, the one case A1's simulation needed.
+  - Scalar floats that the target colours before the hoisted temps built from them were a `Vec` whose fields MWCC promotes to registers (b053: `Vec d; d.x = 0.5f * (b.x - a.x);`): the fields are numbered like early temps.
+  - A counter that only feeds a byte field (`dly = 0; ... dly += 2`) can be the loop counter's product (`delay = i * 2`), an induction value the backend creates; it moved b053's whole GPR rotation.
+  - Two pointers walking one table in the target (one a copy of the base, one the base itself) are two loop counters in the source (`for (i = 0, k = 0; i < 16; i++, k++)`, rows indexed by `i` and by `k`): MWCC makes one induction pointer per counter (`fx_band3_draw`).
+  - An inline helper's locals are consecutive frontend temps, so a target that interleaves main-function locals with them is not reachable while the code is a helper (b104's arch: written out in the caller, the FPRs come out exact).
+  - Not a lever: the position of an int parameter among float parameters (title `fn_800CD904`, colour moved after the floats in definition and calls: identical code).
+- **Section of a static function (lane G2):** a library start body that a linked module needs in front of the library bodies but whose literals sit late in the pool is split like `fx_dual128_init`: an uncalled renamed copy at its pool place (`#define fx_z30_init_b fx_z30_init_b_lib` around the include) and the called copy after `_unresolved` under the `.init` pragma, with no earlier prototype (z075). Typedefs in such `.inc` files need a `#ifndef ..._DEFINED` guard.
 
 ## 5. Structure and inlining patterns
 

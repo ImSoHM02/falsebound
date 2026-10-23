@@ -70,15 +70,12 @@ s32 _unresolved(B053Work* w, s32 cmd)
     Vec a;
     Vec tv;
     Vec v;
-    f32 dx;
-    f32 dy;
-    f32 dz;
+    Vec d;
     f32 len;
     s32 i;
     s32 j;
     s32 tick;
     s32 slot;
-    s8 dly;
     u8* np;
 
     ot = fn_800A1998();
@@ -157,16 +154,15 @@ s32 _unresolved(B053Work* w, s32 cmd)
             fn_800ACE40(w->target, 0, &a);
             fn_800ACE40(w->target, 1, &b);
         }
-        dx = 0.5f * (b.x - a.x);
-        dy = 0.5f * (b.y - a.y);
-        dz = 0.5f * (b.z - a.z);
-        dly = 0;
+        d.x = 0.5f * (b.x - a.x);
+        d.y = 0.5f * (b.y - a.y);
+        d.z = 0.5f * (b.z - a.z);
         for (i = 0; i < 5; i++) {
             slot = fx_find_free_tube(w->tubes, 10);
             if (slot >= 0) {
                 w->tubes[slot].life_max = 0x18;
                 w->tubes[slot].life = 0x18;
-                w->tubes[slot].delay = dly;
+                w->tubes[slot].delay = i * 2;
                 w->tubes[slot].flags = 1;
                 w->tubes[slot].color_b = c_tube_b;
                 w->tubes[slot].color_a = c_tube_a;
@@ -174,19 +170,19 @@ s32 _unresolved(B053Work* w, s32 cmd)
                 w->tubes[slot].radius = 0.0f;
                 w->tubes[slot].dradius = 1.20000005f;
                 w->tubes[slot].half = 1.0f;
-                w->tubes[slot].pos.x = b.x + dx * (f32)i;
-                w->tubes[slot].pos.y = b.y + dy * (f32)i;
-                w->tubes[slot].pos.z = b.z + dz * (f32)i;
-                len = fx_sqrtf(dx * dx + dz * dz);
-                w->tubes[slot].rot.x = fx_atan2(len, dy);
-                w->tubes[slot].rot.y = fx_atan2(dx, dz);
+                w->tubes[slot].pos.x = b.x + d.x * (f32)i;
+                w->tubes[slot].pos.y = b.y + d.y * (f32)i;
+                w->tubes[slot].pos.z = b.z + d.z * (f32)i;
+                len = fx_sqrtf(d.x * d.x + d.z * d.z);
+                w->tubes[slot].rot.x = fx_atan2(len, d.y);
+                w->tubes[slot].rot.y = fx_atan2(d.x, d.z);
                 w->tubes[slot].rot.z = 0.0f;
             }
             slot = fx_find_free_tail2(w->tails, 16);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x18;
                 w->tails[slot].life = 0x18;
-                w->tails[slot].delay = dly;
+                w->tails[slot].delay = i * 2;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex[2];
                 w->tails[slot].variant = 2;
@@ -200,18 +196,17 @@ s32 _unresolved(B053Work* w, s32 cmd)
                 w->tails[slot].fade = 0xC;
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
-                w->tails[slot].pos.x = b.x + dx * (f32)(i + 1);
-                w->tails[slot].pos.y = b.y + dy * (f32)(i + 1);
-                w->tails[slot].pos.z = b.z + dz * (f32)(i + 1);
-                a.x = -dx;
-                a.y = -dy;
-                a.z = -dz;
+                w->tails[slot].pos.x = b.x + d.x * (f32)(i + 1);
+                w->tails[slot].pos.y = b.y + d.y * (f32)(i + 1);
+                w->tails[slot].pos.z = b.z + d.z * (f32)(i + 1);
+                a.x = -d.x;
+                a.y = -d.y;
+                a.z = -d.z;
                 len = fx_sqrtf(a.x * a.x + a.z * a.z);
                 w->tails[slot].rot.x = fx_atan2(len, a.y);
                 w->tails[slot].rot.y = fx_atan2(a.x, a.z);
                 w->tails[slot].rot.z = 0.0f;
             }
-            dly += 2;
         }
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
