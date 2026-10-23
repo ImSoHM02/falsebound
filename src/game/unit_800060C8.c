@@ -8541,11 +8541,10 @@ void fn_8000BBA8(void)
             fn_8002CC58(&g->list_alpha_b, 0x80, 5);
         }
         i = 0;
-        j = 0;
         do {
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
-                int x = g->list_x + j + 0x11;
+                int x = g->list_x + i * 0x57 + 0x11;
                 g->portrait.image = asset_get_image(1, ARMY_MON(a, fn_8002CD64(i)).id, 0);
                 g->portrait.x = -320.0f + (f32) x;
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
@@ -8582,16 +8581,16 @@ void fn_8000BBA8(void)
                     c.b = 0x10;
                 }
                 if (missing != 0) {
-                    MAP_NUM_C(0, (f32) (g->list_x + j + 0x19), (f32) (g->list_y + (g->list_h - 0x3A)), 16.0f, 16.0f, 4.0f, &c, "%4d\x82\x66", missing);
+                    MAP_NUM_C(0, (f32) (g->list_x + i * 0x57 + 0x19), (f32) (g->list_y + (g->list_h - 0x3A)), 16.0f, 16.0f, 4.0f, &c, "%4d\x82\x66", missing);
                 }
                 c.r = c.g = c.b = 0x80;
             }
-            fn_800ACAE4(2, (GXColor*) g->portrait.color, (f32) (g->list_x + j + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f);
+            fn_800ACAE4(2, (GXColor*) g->portrait.color, (f32) (g->list_x + i * 0x57 + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f);
             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
             {
                 f32 hpm = (f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(i)).stats.hp_max;
                 f32 len = 72.0f * ((f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, fn_8002CD64(i)).stats.hp / hpm);
-                f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + 0xD + j));
+                f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + 0xD + i * 0x57));
                 g->hp_bar.v[3].x = bx;
                 g->hp_bar.v[0].x = bx;
                 g->hp_bar.v[2].x = bx + len;
@@ -8600,17 +8599,15 @@ void fn_8000BBA8(void)
                     fn_8002B388(&g->hp_bar, NULL);
                 }
             }
-            fn_800ACB0C(2, (f32) (g->list_x + j + 0xD), (f32) (g->list_y + (g->list_h - 0x1E)), 80.0f, 16.0f, 0x80);
+            fn_800ACB0C(2, (f32) (g->list_x + i * 0x57 + 0xD), (f32) (g->list_y + (g->list_h - 0x1E)), 80.0f, 16.0f, 0x80);
             i++;
-            j += 0x57;
         } while (i < 3);
     } else {
-        int off = 0;
         i = 0;
         do {
             if (MENU_NODE(base)->facility[i] != 0) {
                 if (MENU_NODE(base)->facility[i] == 1 || MENU_NODE(base)->facility[i] == 2) {
-                    timer_bar(g->list_x, off, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
+                    timer_bar(g->list_x, i * 0x57, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
                 }
                 if (MENU_NODE(base)->timer[i] == 0) {
                     g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
@@ -8618,13 +8615,12 @@ void fn_8000BBA8(void)
                     g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x40;
                 }
                 g->portrait.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
-                g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + off);
+                g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + i * 0x57);
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 fn_8002B1D4(&g->portrait);
             }
-            fn_800ACB0C(2, (f32) (g->list_x + off + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f, g->list_alpha);
+            fn_800ACB0C(2, (f32) (g->list_x + i * 0x57 + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f, g->list_alpha);
             i++;
-            off += 0x57;
         } while (i < 2);
         c.r = c.g = c.b = 0x80;
         if ((MENU_NODE(base)->event == 0) && MENU_NODE(base)->facility_a != 6 && MENU_NODE(base)->facility_b != 6) {
@@ -8659,16 +8655,15 @@ void fn_8000BBA8(void)
                 } else {
                     c.r = c.g = c.b = 0x60;
                 }
-                fn_800ABB5C(fn_8002B6D0(mon->stats.skill[i].id), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + 0xE2 + j), 24.0f, 24.0f);
+                fn_800ABB5C(fn_8002B6D0(mon->stats.skill[i].id), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + 0xE2 + i * 0x1C), 24.0f, 24.0f);
                 if (fn_8002B6D0(mon->stats.skill[i].id) == 0x41 || fn_8002B6D0(mon->stats.skill[i].id) == 0x43) {
-                    MAP_NUM_C(0, (f32) (g->list_x + 0x20), (f32) (g->list_y + 0xDC + j), 18.0f, 18.0f, 4.0f, &c, "%d", mon->stats.skill[i].uses);
+                    MAP_NUM_C(0, (f32) (g->list_x + 0x20), (f32) (g->list_y + 0xDC + i * 0x1C), 18.0f, 18.0f, 4.0f, &c, "%d", mon->stats.skill[i].uses);
                 } else {
-                    MAP_NUM_C(0, (f32) (g->list_x + 0x20), (f32) (g->list_y + 0xDC + j), 18.0f, 18.0f, 4.0f, &c, "\x81\x7C");
+                    MAP_NUM_C(0, (f32) (g->list_x + 0x20), (f32) (g->list_y + 0xDC + i * 0x1C), 18.0f, 18.0f, 4.0f, &c, "\x81\x7C");
                 }
-                fn_8002C8CC(g->list_x + 0x34, g->list_y + 0xD6 + j, 9, 0x18, &c, mon->stats.skill[i].id + 0x552);
+                fn_8002C8CC(g->list_x + 0x34, g->list_y + 0xD6 + i * 0x1C, 9, 0x18, &c, mon->stats.skill[i].id + 0x552);
             }
             i++;
-            j += 0x1C;
         } while (i < 3);
         c.r = 0x80;
         c.g = 0x80;
