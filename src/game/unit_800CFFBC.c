@@ -426,9 +426,8 @@ u8* fn_800D2AD4(u8* pc, int* wait)
 {
     int i;
     EvtState* g = &lbl_801D10B8;
-    u8 cmd = EVT_U8(pc, 0);
-    u8 arg = EVT_U8(pc, 1);
-    u8* next = pc + 2;
+    int cmd = EVT_NEXT8(pc);
+    u8 arg = EVT_NEXT8(pc);
 
     *wait = 0;
     switch (cmd) {
@@ -571,7 +570,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         }
         break;
     }
-    return next;
+    return pc;
 }
 
 u8* fn_800D2A48(u8* pc, int* wait)
