@@ -5264,45 +5264,45 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
 /* @fn fn_800B6E00 */
 void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
 {
+    s32 dmg;
+    u16 rating;
     const MonsterDef* def;
     s32 share;
-    s32 v;
-    s32 hi;
     ArmySlotMonster* ts;
+    s32 alive;
     MonsterStats* st;
+    s32 helper;
     const SkillDef* sk;
-    u16 rating;
+    s32 hi;
     BattleMonster* tm;
-    s32 hit_status;
     s32 power;
     s32 cls;
-    s32 drain;
-    ArmySlotMonster* as;
-    s32 kind;
-    s32 boost_unk4;
+    s32 v;
+    s32 lo;
     s32 r;
+    s32 hit_status;
+    ArmySlotMonster* as;
+    s32 drain;
+    s32 boost_unk4;
     s32 class_match;
     s32 fx_mask;
-    s32 i;
     BattleState* b;
-    s32 helper;
-    s32 dmg;
-    s32 lo;
-    s32 alive;
+    s32 i;
+    s32 kind;
 
     b = &lbl_801BF7E0;
-    as = b->side[side].monster[mon].slot;
-    tm = &b->side[tside].monster[tmon];
-    ts = tm->slot;
-    def = as->def;
-    st = &as->stats;
-    hit_status = 0;
-    boost_unk4 = 0;
-    drain = 0;
     class_match = 0;
-    fx_mask = 0;
+    as = b->side[side].monster[mon].slot;
+    drain = 0;
+    st = &as->stats;
+    boost_unk4 = 0;
+    hit_status = 0;
+    tm = &b->side[tside].monster[tmon];
     kind = 4;
+    ts = tm->slot;
     power = st->atk;
+    def = as->def;
+    fx_mask = 0;
     cls = ts->def->unk0_hi;
     if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
         switch (def->pas.kind) {
