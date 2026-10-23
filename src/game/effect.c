@@ -6249,7 +6249,7 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
     ArmySlotMonster* as = am->slot;
     MonsterStats* st = &as->stats;
     BattleMonster* tm;
-    ArmySlotMonster* ts;
+    MonsterStats* ts;
     const SkillDef* sk;
     s32 power;
     s32 dmg;
@@ -6257,17 +6257,17 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 hi;
     s32 lo;
     s32 v;
-    s32 k;
+    u16 rating;
     s32 alive;
     s32 r;
     s32 share;
-    u16 rating;
+    s32 k;
 
     sk = fn_800A5660(st->skill[b->skill_slot].id);
     power = sk->value;
     mask = 0;
     tm = &b->side[tside].monster[tmon];
-    ts = tm->slot;
+    ts = &tm->slot->stats;
     if (sk->category >= 5 && sk->category <= 9) {
         power += am->power;
     }
@@ -6284,7 +6284,7 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
     case 0:
         v = sk->value2;
         hi = v >> 8;
-        lo = (u8) v;
+        lo = v & 0xFF;
         r = fn_800B81C0(tm, hi, lo);
         if (lo != 0 && r > 0) {
             if (side != tside) {
@@ -6304,11 +6304,11 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
         dmg = dmg / 2;
     }
     fn_800AE1F0(4, fn_800AE52C(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
-    v = ts->stats.hp - dmg;
-    ts->stats.hp = EFFECT_MAX0(v);
+    v = ts->hp - dmg;
+    ts->hp = EFFECT_MAX0(v);
     fn_800BA328(side, dmg);
-    if (ts->stats.hp == 0) {
-        rating = ts->stats.rating;
+    if (ts->hp == 0) {
+        rating = ts->rating;
         alive = 0;
         for (k = 0; k < 3; k++) {
             if (fn_800B799C(side, k) != 0) {
@@ -6316,7 +6316,7 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
             }
         }
         share = GAME_DIV((s32) rating, alive);
-        if (st->level >= ts->stats.level) {
+        if (st->level >= ts->level) {
             fn_800BA474(side, mon, 4);
         } else {
             fn_800BA474(side, mon, 8);
@@ -6326,9 +6326,9 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
                 fn_800BA474(side, k, share);
             }
         }
-        fn_800BA328(side, (ts->stats.rating * (tm->energy * 10 + 100)) / 100);
-        if (ts->stats.rating > st->rating) {
-            fn_800BA328(side, (ts->stats.rating - st->rating) * 10);
+        fn_800BA328(side, (ts->rating * (tm->energy * 10 + 100)) / 100);
+        if (ts->rating > st->rating) {
+            fn_800BA328(side, (ts->rating - st->rating) * 10);
         }
         fn_800BA728(side, mon, 1, 1);
         fn_800BA728(tside, tmon, 0, -1);
