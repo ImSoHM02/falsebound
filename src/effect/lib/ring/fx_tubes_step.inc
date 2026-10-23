@@ -33,7 +33,6 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
     s32 j;
     s32 k;
     s32 n;
-    s32 n4;
     s32 tick;
 
     cam_copy_view_mtx(view);
@@ -53,7 +52,6 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        n = 9;
         t->radius = t->radius + t->dradius;
         t->pos.x = t->pos.x + t->dpos.x;
         t->pos.y = t->pos.y + t->dpos.y;
@@ -61,16 +59,15 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
         t->rot.x = t->rot.x + t->drot.x;
         t->rot.y = t->rot.y + t->drot.y;
         t->rot.z = t->rot.z + t->drot.z;
-        if (t->nseg <= 9) {
-            n = t->nseg;
-        }
+        n = t->nseg;
+        n = n > 9 ? 9 : n;
         rate = 90.0f / n;
         math_mtx_euler(mm, &t->rot);
         math_mtx_translate_apply(mm, &t->pos);
         PSMTXConcat(view, mm, mm);
         q.hdr.flags = 0x86;
-        q.hdr.count_m1 = 3;
         q.hdr.tag = 0x58;
+        q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9B9B9B9Bull;
         q.hdr.next = NULL;
@@ -89,8 +86,7 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
         }
         x = t->radius * (f32)cos(0.0);
         z = t->radius * (f32)sin(0.0);
-        n4 = n * 4;
-        for (j = 0; j < n4 + 1; j++) {
+        for (j = 0; j < n * 4 + 1; j++) {
             ox = x;
             oz = z;
             ang = 3.1415927f * (rate * (f32)(j + 1)) / 180.0f;
@@ -138,7 +134,7 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
                 v[4] = pa[5];
                 v[7] = pa[2];
             }
-            if (j == n4) {
+            if (j == n * 4) {
                 v[1] = fa[0];
                 v[2] = fa[3];
                 v[5] = fa[4];
@@ -190,7 +186,7 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
                 v[4] = pb[5];
                 v[7] = pb[2];
             }
-            if (j == n4) {
+            if (j == n * 4) {
                 v[1] = fb[0];
                 v[2] = fb[3];
                 v[5] = fb[4];
