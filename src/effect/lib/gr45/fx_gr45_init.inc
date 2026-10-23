@@ -2,14 +2,14 @@
  * Start state of b045's spark grid (fn_92_5D8; fx_gi24_init with 384 sparks, three colour sets per part and the two
  * depth limits): loads three textures (the result is 5 when one is missing, else 0), takes the controller's source
  * point and direction, gives the sparks their start progress (-i * 0x4000 / 384: they follow each other) and the rows
- * and grid points theirs (-i * 0x4000 / 24, each point -j * 0x4000 / 16 behind its row), and sets the constants.
+ * and grid points theirs (-i * 0x4000 / 24, each point -u * 0x4000 / 16 behind its row), and sets the constants.
  */
 static s32 fx_gr45_init(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
 {
     s32 ret;
     u32 u;
     s32 i;
-    s32 j;
+    u32 v;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -31,8 +31,8 @@ static s32 fx_gr45_init(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
     if (w->nspark > 0x180) {
         w->nspark = 0x180;
     }
-    for (u = 0; u < 384; u++) {
-        w->prog[u] = ((s32)(u * -0x4000)) / 384;
+    for (v = 0; v < 384; v++) {
+        w->prog[v] = ((s32)(v * -0x4000)) / 384;
     }
     w->mode = 3;
     w->rate = 0x297;
@@ -60,9 +60,9 @@ static s32 fx_gr45_init(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
     w->k2a9c = 16.0f;
     for (i = 0; i < 24; i++) {
         w->row_prog[i] = ((s32)(i * -0x4000)) / 24;
-        for (j = 0; j < 16; j++) {
-            w->prog_a[i][j] = 0;
-            w->prog_b[i][j] = w->row_prog[i] - ((s32)(j << 14)) / 16;
+        for (u = 0; u < 16; u++) {
+            w->prog_a[i][u] = 0;
+            w->prog_b[i][u] = w->row_prog[i] - ((s32)(u << 14)) / 16;
         }
     }
     w->near_g = 20.0f;
