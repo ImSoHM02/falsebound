@@ -110,7 +110,7 @@ typedef struct FxHealScratch {
 } FxHealScratch; /* size 0xF70 (the update frame: sc at 0xE0, int-to-float temporaries from 0x1050) */
 
 static s32 fx_heal_init(FxSupCtl* ctl, s32 cmd, FxHealWork* w);
-static void fx_heal_update(FxSupCtl* ctl, s32 cmd, FxHealWork* w);
+static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w);
 static void fx_heal_disc_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s);
 static void fx_heal_disc_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s);
 static void fx_heal_wall_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s);

@@ -9,10 +9,11 @@ static void fx_sup_dome_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     f32 hh;
     f32 rr;
     f32 y;
-    s32 a;
-    s32 g;
     s32 i;
+    s32 k;
     s32 j;
+    s32 g;
+    s32 a;
 
     g = w->dome;
     if (g < 0) {
@@ -31,11 +32,11 @@ static void fx_sup_dome_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
         }
         y = hh * fn_800A99F4(j);
         rr = r0 * fn_800A99F4(j + 0x4000);
-        for (j = 0; j <= 10; j++) {
-            a = (j * 0x10000) / 10;
-            s->dome[i][j].x = rr * fn_800A99F4(a);
-            s->dome[i][j].y = y;
-            s->dome[i][j].z = rr * fn_800A99F4(a + 0x4000);
+        for (k = 0; k <= 10; k++) {
+            a = (k * 0x10000) / 10;
+            s->dome[i][k].x = rr * fn_800A99F4(a);
+            s->dome[i][k].y = y;
+            s->dome[i][k].z = rr * fn_800A99F4(a + 0x4000);
         }
     }
     s->doa[0] = w->ca[0] * w->level / 16384;
