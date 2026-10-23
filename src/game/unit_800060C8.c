@@ -6345,7 +6345,6 @@ void fn_80014950(void)
     f32 va;
     f32 ub;
     f32 vb;
-    f32 uc;
 
     g_map.unk5F0 = 0;
     g_map.radar_draw_count = 0;
@@ -6429,10 +6428,10 @@ void fn_80014950(void)
     g_map.radar_sprite[3].s.index = 0;
     g_map.radar_sprite[3].s.sub = 7;
     g_map.radar_sprite[3].s.image = asset_get_image(0, 0, 7);
-    uc = 176.0f / fw;
+    ua = 176.0f / fw;
     g_map.radar_sprite[3].s.u0 = ub;
     g_map.radar_sprite[3].s.v0 = va;
-    g_map.radar_sprite[3].s.u1 = uc;
+    g_map.radar_sprite[3].s.u1 = ua;
     g_map.radar_sprite[3].s.v1 = vb;
     g_map.radar_sprite[3].s.color[0] = 0x80;
     g_map.radar_sprite[3].s.color[1] = 0x80;
@@ -6450,7 +6449,7 @@ void fn_80014950(void)
     g_map.radar_sprite[4].s.index = 0;
     g_map.radar_sprite[4].s.sub = 7;
     g_map.radar_sprite[4].s.image = asset_get_image(0, 0, 7);
-    g_map.radar_sprite[4].s.u0 = uc;
+    g_map.radar_sprite[4].s.u0 = ua;
     g_map.radar_sprite[4].s.v0 = 224.0f / fh;
     g_map.radar_sprite[4].s.u1 = 208.0f / fw;
     g_map.radar_sprite[4].s.v1 = 256.0f / fh;
@@ -6496,7 +6495,6 @@ void fn_800140D0(void)
     f32 oy;
     f32 half;
     f32 bx;
-    f32 by;
     f32 hp;
     int i;
 
@@ -6569,15 +6567,15 @@ void fn_800140D0(void)
     g->radar_sprite[0].s.image = asset_get_image(g->radar_sprite[0].s.group, g->radar_sprite[0].s.index, g->radar_sprite[0].s.sub);
     fn_8002B1D4(&g->radar_sprite[0].s);
     bx = ox - half;
-    by = oy - half;
+    half = oy - half;
     for (i = 0; i < g->node_count; i++) {
         g->radar_sprite[3].s.x = (f32) (int) (bx + g_map_units[2][i].x / inv);
-        g->radar_sprite[3].s.y = (f32) (int) (by + g_map_units[2][i].z / inv);
+        g->radar_sprite[3].s.y = (f32) (int) (half + g_map_units[2][i].z / inv);
         fn_8002B1D4(&g->radar_sprite[3].s);
     }
     for (i = 0; i < g->player_units; i++) {
         g->radar_sprite[1].s.x = (f32) (int) (bx + g_map_units[0][i].x / inv);
-        g->radar_sprite[1].s.y = (f32) (int) (by + g_map_units[0][i].z / inv);
+        g->radar_sprite[1].s.y = (f32) (int) (half + g_map_units[0][i].z / inv);
         if (TestBit(g_map_units[0][i].flags, 9)) {
             if (g->unk4 % 30 < 15) {
                 g->radar_sprite[1].s.blend = 1;
@@ -6592,9 +6590,9 @@ void fn_800140D0(void)
                 g->radar_line.c0.a = g->radar_line.c1.a = g->radar_alpha;
                 hp = g->radar_sprite[1].s.w / 2.0f + (f32) (int) (bx + g_map_units[0][i].x / inv);
                 g->radar_line_pts[0].x = hp;
-                g->radar_line_pts[0].y = g->radar_sprite[1].s.h / 2.0f + (f32) (int) (by + g_map_units[0][i].z / inv);
+                g->radar_line_pts[0].y = g->radar_sprite[1].s.h / 2.0f + (f32) (int) (half + g_map_units[0][i].z / inv);
                 g->radar_line_pts[1].x = g->radar_sprite[1].s.w / 2.0f + (f32) (int) (bx + g_map_units[0][i].target_x / inv);
-                g->radar_line_pts[1].y = g->radar_sprite[1].s.h / 2.0f + (f32) (int) (by + g_map_units[0][i].target_z / inv);
+                g->radar_line_pts[1].y = g->radar_sprite[1].s.h / 2.0f + (f32) (int) (half + g_map_units[0][i].target_z / inv);
                 fn_8002A63C(&g->radar_line);
             }
             fn_8002B1D4(&g->radar_sprite[1].s);
@@ -6602,7 +6600,7 @@ void fn_800140D0(void)
     }
     for (i = 0; i < g->enemy_units; i++) {
         g->radar_sprite[2].s.x = (f32) (int) (bx + g_map_units[1][i].x / inv);
-        g->radar_sprite[2].s.y = (f32) (int) (by + g_map_units[1][i].z / inv);
+        g->radar_sprite[2].s.y = (f32) (int) (half + g_map_units[1][i].z / inv);
         if (!TestBit(g_map_units[1][i].flags, 4)) {
             fn_8002B1D4(&g->radar_sprite[2].s);
         }
