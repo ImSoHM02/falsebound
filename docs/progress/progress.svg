@@ -3,7 +3,7 @@
 <desc id="d">Treemap of every unit, area proportional to code size, coloured by fuzzy match percentage. Green units are fully matched; solid green with a bright border is linked into the rebuilt binary.</desc>
 <rect width="1200" height="760" rx="8" fill="#0d1117"/>
 <text x="16" y="28" font-size="18" font-weight="700" fill="#e6edf3">Yu-Gi-Oh! The Falsebound Kingdom: decompilation progress</text>
-<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 86.6% matched, 67.3% linked, 2660 / 2732 functions. Effect-module column narrowed (area not to scale between the two groups).</text>
+<text x="16" y="48" font-size="12" fill="#9da7b3">Block area = code bytes. main.dol: 86.6% matched, 67.3% linked, 2661 / 2732 functions. Effect-module column narrowed (area not to scale between the two groups).</text>
 <g><rect x="16" y="62" width="580" height="652" rx="4" fill="#161b22"/>
 <text x="21" y="76" font-size="13" font-weight="600" fill="#e6edf3">main.dol  86.6% matched / 67.3% linked</text>
 <rect x="21.5" y="85.5" width="569" height="307.6" rx="3" fill="#1c2128"/>
@@ -665,7 +665,7 @@
 <g><title>main/sound/unit_800DAF34: 25/25 functions, 100.0% matched code, 100.00% fuzzy, 11272 bytes, linked</title><rect x="462" y="635.3" width="41.6" height="70.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M494.7 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sound/unit_800DDB3C: 12/15 functions, 62.0% matched code, 98.30% fuzzy, 9584 bytes, in progress</title><rect x="504.7" y="635.3" width="35.2" height="70.7" fill="#74b0ea"/>
+<g><title>main/sound/unit_800DDB3C: 13/15 functions, 66.4% matched code, 98.64% fuzzy, 9584 bytes, in progress</title><rect x="504.7" y="635.3" width="35.2" height="70.7" fill="#74b0ea"/>
 </g>
 <g><title>main/sound/unit_800E00AC: 11/16 functions, 58.3% matched code, 93.75% fuzzy, 5652 bytes, in progress</title><rect x="540.9" y="635.3" width="47.1" height="30.9" fill="#74b0ea"/>
 </g>

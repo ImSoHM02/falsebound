@@ -75,14 +75,14 @@ void fn_800DFD28(void)
     int i;
 
     for (i = 0; i < 6; i++) {
-        SndStreamReq* rq = &g_sd->req[i];
-        if (rq->pending != 0) {
-            SndStream* s = &g_sd->stream[i];
-            if (s->flags == 0) {
+        if (g_sd->req[i].pending != 0) {
+            SndStreamReq* rq = &g_sd->req[i];
+            if (g_sd->stream[i].flags == 0) {
+                SndStream* s = &g_sd->stream[i];
                 u32 m;
                 fn_800DFC90(i, rq->path, 0xA, rq->flags);
-                m = 1 << i;
                 s->flags = rq->flags;
+                m = 1 << i;
                 s->state = rq->pending | 0x40;
                 s->mask = rq->mask;
                 s->timer = rq->arg14;
