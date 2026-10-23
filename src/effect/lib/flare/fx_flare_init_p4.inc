@@ -6,7 +6,6 @@
  */
 static s32 fx_flare_init_p4(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w)
 {
-    s32 ret;
     s32 i;
 
     w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x17);
@@ -34,9 +33,5 @@ static s32 fx_flare_init_p4(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w)
     w->col[2] = 0x80;
     w->alpha_max = 0x80;
     w->alpha = 0;
-    ret = 5;
-    if (w->tex != NULL) {
-        ret = 0;
-    }
-    return ret;
+    return fx_tex_status(w->tex);
 }

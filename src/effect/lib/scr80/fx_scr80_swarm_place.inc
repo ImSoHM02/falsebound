@@ -41,8 +41,8 @@ static void fx_scr80_swarm_place(void* unused, FxScr80SwarmWork* w, FxScr80Swarm
     s32 a3;
     f32 r;
     f32 y;
-    f32 x;
     f32 f1;
+    f32 x;
     f32 f2;
 
     a1 = 0x5863;

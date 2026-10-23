@@ -91,8 +91,8 @@ static void fx_motes128f_place(void* unused, FxMotes128fWork* w, FxMotes128fScra
         } else {
             s->alpha[i] = (w->amax * (0x4000 - p)) / 4096;
         }
+        c1 += 0x5853;
         c3 += 0x2358;
         c2 += 0x5358;
-        c1 += 0x5853;
     }
 }

@@ -6,16 +6,16 @@
  */
 static void fx_b7_disc_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
 {
-    s32 spin = 0;
     f32 wob = 1.0f;
     s32 e;
+    s32 spin = 0;
     s32 m;
     s32 k;
     s32 t;
     s32 u;
     f32 r;
-    Vec d;
     Vec o;
+    Vec d;
 
     if (w->frame % 2 != 0) {
         spin = w->dspin;

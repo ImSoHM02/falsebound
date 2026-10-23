@@ -114,8 +114,8 @@ static void fx_orbit16_place(void* unused, FxOrbit16Work* w, FxOrbit16Scratch* s
             q += w->rate;
             c4 += 0x1350;
         }
-        c3 += 0x5863;
         c2 += 0x2356;
+        c3 += 0x5863;
         c1 += 0x5423;
     }
 }

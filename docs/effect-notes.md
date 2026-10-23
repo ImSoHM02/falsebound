@@ -45,7 +45,7 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
 
-87 of 233 modules are linked (2026-10-23; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more), link lane 8 (b103), link lane 9 (eleven), link lane 10 (three) and link lane 11 (four)):
+87 of 233 modules are linked (2026-10-23; 97 after sweep lane S1 of 2026-10-24 added z064 and z068; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more), link lane 8 (b103), link lane 9 (eleven), link lane 10 (three) and link lane 11 (four)):
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
 b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b103, b111, b113, b114, b116, b117, b118, b129,
 b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
@@ -163,6 +163,9 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **Counter divided by a constant: WARN `constant extra 0x800`** | A running counter divided in the loop (`c += 0x8000; ... c / 16`) is strength-reduced by MWCC into its own counter; where the target keeps `srawi`/`addze` write the index product, `(j * 0x8000) / 16`, or a sum of products for steps an `addi` cannot hold (`(i * 0x10000 + i * 0x8000) / 16` for 0x18000; z042 run 42). Keep separate counters where the target does (`r + 7` as its own variable, the angle `(i + 7) * 0x4850` as a running sum): folding them gives constant WARNs. |
 | **`mr rN,r3` before the pool `lis r3` in `_unresolved`** | `void* arg` copied into the typed local and `memset(arg, ...)` through the parameter (b075; b059's `u8* np` form). |
 | **Store order of a spawn block differs** | Try each position of the stray stores (`movel.py`); b075's strip wants color, scale_b, half, scale_a. A ring-clearing loop may reuse `slot` as its counter. |
+| **Accumulating update `x[i] = (a * b + x[i]) + c` loads in the wrong order** | `x[i] += a * b + c;` (`fx_trails_step`, 18 modules; the scr steps; sweep S1). |
+| **`li r3,0` vs `mr r3,rX` at an init's return** | `return fx_tex_status(w->tex);` for every `ret = 5; if (tex) ret = 0;` tail (flare, fade, ten inits; sweep S1). |
+| **Zero stores scheduled differently in an init** | A run of zero words may be one array cleared by a constant loop that MWCC unrolls (`fx_orbs64_init_p1`; sweep S1). |
 | **Small idioms** | `w->c[4] = 0xFF; w->c[3] = w->c[4];` (byte read back); `int == 0xFFFF` is `addis r0,r3,0; cmplwi` (m2c's `== -1U` is wrong); int ternary of constants for branchless masks; `(rand() >> 4) & 0xFF` for `extrwi`; float to `u32` is a call, to `s32` inline. |
 | **Template order / place** | Templates of a body come before its literals, in declaration order; a block-scope light descriptor sits above function-scope Vecs: `static const HSD_LightPointDesc desc_tpl = {...};` plus `desc = desc_tpl;` in the block. |
 | **Pointer IVs of a loop permuted (and nothing in the loop changes them)** | Try `int` for the counters and the count fields: `s32` is `long` under CodeWarrior and a `long` counter changes the order in which MWCC creates the loop's pointer induction variables (`fx_spline3`: the spline's `n`, `i` and `FxSpline.n` are `int`; found by compiling the body in a stand-alone file with `typedef int s32`; link lane L). |

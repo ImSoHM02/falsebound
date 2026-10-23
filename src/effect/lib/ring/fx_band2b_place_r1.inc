@@ -31,8 +31,8 @@ static void fx_band2b_place_r1(void* unused, FxBand2bWork_fxband2bplacer1* w, Fx
     s32 j;
     s32 k;
     s32 t;
-    f32 amp = 1.0f;
     f32 f;
+    f32 amp = 1.0f;
 
     if (w->frame % 2 != 0) {
         off = w->k74;

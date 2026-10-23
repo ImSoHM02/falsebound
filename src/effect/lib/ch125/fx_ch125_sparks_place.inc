@@ -67,8 +67,8 @@ static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch
         } else {
             s->salpha[e] = ((0x4000 - r) * (w->scol[3] + boost)) / 8192;
         }
+        c += 0x5853;
         a += 0x2358;
         b += 0x5358;
-        c += 0x5853;
     }
 }

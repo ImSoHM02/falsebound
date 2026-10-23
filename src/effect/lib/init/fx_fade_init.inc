@@ -19,12 +19,10 @@ typedef struct FxFadeWork {
 
 static s32 fx_fade_init(void* unused0, s32 unused1, FxFadeWork* w)
 {
-    s32 ret;
 
     w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x17);
     w->w1c = 0;
     w->w18 = 0;
-    ret = 5;
     w->f20 = 0.0f;
     w->w28 = 0;
     w->w24 = 0x4000;
@@ -36,8 +34,5 @@ static s32 fx_fade_init(void* unused0, s32 unused1, FxFadeWork* w)
     w->w30 = 0;
     w->rate = 0x800;
     w->w3c = 0;
-    if (w->tex != NULL) {
-        ret = 0;
-    }
-    return ret;
+    return fx_tex_status(w->tex);
 }

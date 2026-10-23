@@ -5,8 +5,8 @@
  */
 static void fx_rite_b_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
 {
-    s32 off = 0;
     s32 j;
+    s32 off = 0;
     s32 r;
     s32 k;
     s32 t;
