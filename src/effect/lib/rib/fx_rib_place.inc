@@ -19,15 +19,15 @@ typedef struct FxRibScratch {
 
 static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
 {
-    s32 i;
+    s32 p26;
     s32 a;
     s32 b;
     s32 t;
     s32 t4;
-    s32 p20;
-    s32 p21;
+    s32 i;
     s32 p22;
-    s32 p26;
+    s32 p21;
+    s32 p20;
     f32 fa;
     f32 fb;
     f32 k;
@@ -35,8 +35,7 @@ static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
     p22 = 0x5423;
     p21 = 0x5863;
     p20 = 0x2356;
-    p26 = 0;
-    for (i = 0; i < 32; i++) {
+    for (i = 0, p26 = 0; i < 32; i++, p26 += 0x3832) {
         t = w->prog[i];
         a = t;
         b = t - 0x4000;
@@ -81,9 +80,8 @@ static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
             s->cb[i] = (w->col[7] * t4) / 8192;
             s->cc[i] = (w->col[11] * t4) / 8192;
         }
+        p22 += 0x5853;
         p21 += 0x2358;
         p20 += 0x5358;
-        p26 += 0x3832;
-        p22 += 0x5853;
     }
 }
