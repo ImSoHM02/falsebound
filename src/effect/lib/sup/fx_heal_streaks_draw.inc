@@ -22,9 +22,9 @@ static void fx_heal_streaks_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     u8 cb;
     u8 ca;
 
+    ot = fn_800A1998();
     tx = w->stx;
     ty = w->sty;
-    ot = fn_800A1998();
     tw = w->stxw;
     th = w->stxh;
     dead.hdr.flags = 0;
@@ -41,9 +41,9 @@ static void fx_heal_streaks_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    v1 = (f32)(ty + (th - 1)) / (f32)w->stex_h;
-    u1 = (f32)(tx + (tw - 1)) / (f32)w->stex_w;
+    v1 = (f32)(ty + th - 1) / (f32)w->stex_h;
     u0 = (f32)(tx + 1) / (f32)w->stex_w;
+    u1 = (f32)(tx + tw - 1) / (f32)w->stex_w;
     v0 = (f32)(ty + 1) / (f32)w->stex_h;
     prim_set_tex_keep_mode(&q.q.hdr, w->tex[2], 0);
     q.q.v[0].uv.u = u0;
