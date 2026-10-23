@@ -31,7 +31,23 @@ int fn_80091810(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, int c
 #define TEXT_CODES fn_80091810
 #endif
 #include <game/math.h>
+/*
+ * fn_800ACAE4 (defined below) takes the style and the colour first, but fn_800AA4FC's calls evaluate every float
+ * argument before the colour pointer (the `&tint[k]` index is numbered after the float conversions in the original
+ * register allocation), so the console build defines and calls it with the colour last (same registers: style r3,
+ * colour r4, floats f1-f4, so other units' int-first declaration still matches the ABI). The calls are written
+ * FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
+ */
+#ifdef TARGET_PC
 #include <game/unit_800A9AB8.h>
+#define FRAME_BOX fn_800ACAE4
+#else
+#define fn_800ACAE4 fn_800ACAE4_hdr
+#include <game/unit_800A9AB8.h>
+#undef fn_800ACAE4
+void fn_800ACAE4(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color);
+#define FRAME_BOX(style, color, x, y, w, h) fn_800ACAE4(style, x, y, w, h, color)
+#endif
 
 SelRectState lbl_801BF3E8;
 
@@ -174,7 +190,11 @@ void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha)
     fn_800AC6F8(style, 0, &color, x, y, w, h);
 }
 
+#ifdef TARGET_PC
 void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h)
+#else
+void fn_800ACAE4(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color)
+#endif
 {
     fn_800AC6F8(style, 0, color, x, y, w, h);
 }
@@ -894,7 +914,6 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     int indent[2] = { 0, 0 };
     TextLine lines[2][8];
     int k;
-    int* ip;
     int p;
     int s;
     TextLine* ln;
@@ -925,11 +944,12 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                 ln->scale = 24.0f;
                 len = sl->len;
                 if (len & 0x4000) {
-                    u16* src = (u16*) sl->text;
                     u16* dst = ln->codes;
+                    u16* src = (u16*) sl->text;
+                    int i;
 
                     ln->count = len & 0x1FFF;
-                    for (k = 0; k < ln->count; k++) {
+                    for (i = 0; i < ln->count; i++) {
                         *dst++ = *src++;
                     }
                 } else if (len & 0x1FFF) {
@@ -951,7 +971,6 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
             }
         }
     }
-    ip = indent;
     for (p = 0; p < 2; p++) {
         if (maxlen[p] > 10) {
             indent[p] = (maxlen[p] - 10) * 12;
@@ -960,12 +979,9 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     for (s = 0; s < 8; s++) {
         if (lines[0][s].count != 0 || lines[1][s].count != 0) {
             int small;
-            int big = lines[0][s].count < lines[1][s].count;
-            TextLine* lg = &lines[big][s];
-            TextLine* sm;
+            int big = lines[0][s].count < lines[1][s].count ? 1 : 0;
 
             small = big ^ 1;
-            sm = &lines[small][s];
 
 #ifdef TARGET_PC
             for (k = 0; k < 2; k++) {
@@ -975,34 +991,34 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                 }
             }
 #endif
-            if (lg->count == sm->count && pages[big][s].lit == pages[small][s].lit) {
-                fn_800ACAE4(0, &lg->tint[1], (f32) (x - indent[big]), (f32) (y + s * 0x20), (f32) (lg->width + 0x38), 0.0f);
+            if (lines[big][s].count == lines[small][s].count && pages[big][s].lit == pages[small][s].lit) {
+                FRAME_BOX(0, &lines[big][s].tint[1], (f32) (x - indent[big]), (f32) (y + s * 0x20), (f32) (lines[big][s].width + 0x38), 0.0f);
             } else {
-                if (sm->count != 0) {
+                if (lines[small][s].count != 0) {
                     int any = 0;
 
                     if (indent[0] != 0 || indent[1] != 0) {
                         any = 1;
                     }
                     k = any == 0;
-                    if (lg->count == 0) {
+                    if (lines[big][s].count == 0) {
                         k = 0;
                     }
-                    fn_800ACAE4(0, &sm->tint[k], (f32) (x - indent[small]), (f32) (y + s * 0x20), (f32) (sm->width + 0x38), 0.0f);
+                    FRAME_BOX(0, &lines[small][s].tint[k], (f32) (x - indent[small]), (f32) (y + s * 0x20), (f32) (lines[small][s].width + 0x38), 0.0f);
                 }
-                if (lg->count != 0) {
-                    fn_800ACAE4(0, &lg->tint[0], (f32) (x - indent[big]), (f32) (y + s * 0x20), (f32) (lg->width + 0x38), 0.0f);
+                if (lines[big][s].count != 0) {
+                    FRAME_BOX(0, &lines[big][s].tint[0], (f32) (x - indent[big]), (f32) (y + s * 0x20), (f32) (lines[big][s].width + 0x38), 0.0f);
                 }
             }
-            if (lg->count != 0 && sm->count != 0 && pages[big][s].lit == pages[small][s].lit && pages[big][s].style == pages[small][s].style &&
+            if (lines[big][s].count != 0 && lines[small][s].count != 0 && pages[big][s].lit == pages[small][s].lit && pages[big][s].style == pages[small][s].style &&
                 indent[big] == indent[small]) {
-                fn_800ABB5C(pages[big][s].style, &lg->tint[1], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+                fn_800ABB5C(pages[big][s].style, &lines[big][s].tint[1], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
             } else {
-                if (sm->count != 0) {
-                    fn_800ABB5C(pages[small][s].style, &sm->tint[0], (f32) (x - indent[small] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+                if (lines[small][s].count != 0) {
+                    fn_800ABB5C(pages[small][s].style, &lines[small][s].tint[0], (f32) (x - indent[small] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
                 }
-                if (lg->count != 0) {
-                    fn_800ABB5C(pages[big][s].style, &lg->tint[0], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+                if (lines[big][s].count != 0) {
+                    fn_800ABB5C(pages[big][s].style, &lines[big][s].tint[0], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
                 }
             }
             if (lines[1][s].count == lines[0][s].count && pages[0][s].lit == pages[1][s].lit && indent[0] == indent[1]) {
@@ -1024,8 +1040,8 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
             for (k = 0; k < 2; k++) {
                 if (lines[k][s].count != 0) {
                     shade.a = lines[k][s].tint[0].a;
-                    TEXT_CODES(&shade, (f32) (x - ip[k] + 0x2A), (f32) (y + s * 0x20 + 6), lines[k][s].scale, -1.0f, 0.0f, lines[k][s].count, lines[k][s].codes);
-                    TEXT_CODES(&lines[k][s].tint[0], (f32) (x - ip[k] + 0x28), (f32) (y + s * 0x20 + 4), lines[k][s].scale, -1.0f, 0.0f, lines[k][s].count,
+                    TEXT_CODES(&shade, (f32) (x - indent[k] + 0x2A), (f32) (y + s * 0x20 + 6), lines[k][s].scale, -1.0f, 0.0f, lines[k][s].count, lines[k][s].codes);
+                    TEXT_CODES(&lines[k][s].tint[0], (f32) (x - indent[k] + 0x28), (f32) (y + s * 0x20 + 4), lines[k][s].scale, -1.0f, 0.0f, lines[k][s].count,
                                lines[k][s].codes);
                 }
             }
