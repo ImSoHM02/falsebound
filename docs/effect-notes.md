@@ -45,11 +45,11 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
 
-80 of 233 modules are linked (2026-10-23; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more), link lane 8 (b103) and link lane 9 (eleven)):
+83 of 233 modules are linked (2026-10-23; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more), link lane 8 (b103), link lane 9 (eleven) and link lane 10 (three)):
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
 b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b103, b111, b113, b114, b116, b117, b118, b129,
 b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
-b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144.
+b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149.
 
 ## 2. Workflow and gates
 
@@ -219,7 +219,7 @@ Accepted (rows in `docs/hard-functions.md` "Fakematches" where they are stand-in
   `fx_swirl4_init_dead`, `fx_streams_init_dead`, `fx_flare_init_dead`, `fx_mb_dead`, `fx_orb64_dead`, `fx_fnp_dead_a/b/c`,
   `fx_fn_dead_b`, `fx_fn_init2_dead`, `fx_motes256_init_dead`, `fx_dp1b_init_dead`, `fx_surge_init_dead`, `fx_vortex_init_dead`,
   `fx_grid128_init_dead`, `fx_tail03_dead`). Name a new one `<family>/fx_<family>_..._dead.inc`, add its row.
-- Real library bodies included but not called (b079 `fx_scr9_init`, b150 `fx_grid_init_p7`, b118 `fx_swirl2_init_p1`,
+- Real library bodies included but not called (link lane 10: z097/z149 `fx_dual128_init_p1` as `fx_dual128_init_lib`, z111 `fx_dual256_init_p1` as `fx_dual256_init_lib`, z261/z273 that one plus `fx_motes128d_place`; b079 `fx_scr9_init`, b150 `fx_grid_init_p7`, b118 `fx_swirl2_init_p1`,
   b162/b163/b181/b182 `fx_fn_init1`, b078/b106 the funnel second part, b075 `fx_rings_step`).
 - The two section pragmas in linked modules only (section 1).
 - Helpers in `fxlib.h`: `fx_fabs`, `fx_tex_status`, `fx_sqrtf`, `fx_atan2`, `fx_find_free_*`, `fx_set_target_joints`/`_2`/`_3`,
@@ -324,3 +324,11 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
 - **Unrolled init loops**: the shape of the exact `fx_motes256_init_p3` (`int` counter, `w->alpha[i] = 0`, `return fx_tex_status(w->tex)`) fixed `fx_motes256_init` and `_p1`; `fx_path_init` wants signed counters for the nested loops with the innermost declared first.
 - **Orb library**: `fx_orbs_draw` exact in all 24 includers from `fx_orbs_draw_a`'s statement shape plus the uv divisions in the order `v1, u0, u1, v0` (declared `v1, u1, v0, u0`); `fx_orbs_step` progress as `w->prog_x[i] += w->base_x + w->rate_x * w->frame;`; the dual128 inits store `f338` before `f33c` (not the base `fx_dual128_init`).
 - **A float temp coalesced with another value**: reuse the first block's variable (`ra`) for the second radius instead of a new `rb` (`fx_motes128f_place_n1`); found by a product over which variable takes each value.
+- **A value that is the same in every iteration, written inside the loop** (link lane 10): MWCC hoists it, and where it is written decides the order of the loop's induction pointers and temps. `fx_path_draw_bc`'s ring C angle `a = j * 0x6580 + (j % 5) * 0x6983` inside the inner `if` (not in the middle loop), b104's twist angles `wa`/`wb` inside the `if (slot >= 0)` block (fixed the `k` conversion temps). Try the innermost place first.
+- **One variable per role, also for values the C could share** (link lane 10): `fx_path_place_bc`'s second ring keeps its clamped progress in its own `pc` (with `p` the target's store of 0 to `live_c` shared the clamped register); the first ring's two products go into their own temps before the calls (`y = ...; r = ...; h = __fabs(y * fn(a + 0x4000)); r = r * fn(a);`). Which float name takes which value is a search dimension (`x`/`r`/`y` products; `build/e10/s_pbc5.py`).
+- **A running angle seed as a user variable** (`a3 = 0x5423; ... a3 += 0x5853;` in `fx_dpath_place_a`) instead of `i * 0x5853 + 0x5423` when the target's register for it is the lowest of the loop (user running variables can sit below compiler induction variables); in `fx_dpath_swarm_place` the order of the three `aN += K` statements at the loop end set the order of their registers.
+- **Declaration order fixed counters** that are only assigned later: `fx_dual256_step` `done` before `fin` (exact in z111, b091, b093, b147), `fx_dpath_step` `fin, sw, done, ta, sa, sb, tb`, `fx_dpath_place_a` `q` before `i`, `fx_dpath_draw_a` `i` before `ot`.
+- **A pointer argument the original passes is the caller's live register**: `fx_motes256_place(ctl, ...)` in `fx_dual256_step` (the callee ignores it; `NULL` cost a `li r3,0` and a schedule change).
+- **A module's own start compiled into `.init` whose prototype was in `fxlib.h`** lands in `.text` (the REL check fails): move the prototype into the module after the `.init` pragma (`fx_dual256_init`, z111).
+- **Step variables of a `for` whose step clause advances them** start in the header too: `for (i = 0, d2 = 0x5358; i < 48; i++, d2 += 0x1358, ...)` (`fx_heal_motes_place`, `fx_sup_motes_place`: the target sets `i = 0` before the colour conversion's `clrlwi`).
+- **Scripted searches used in lane 10** (`build/e10/`): `srch.py MOD FN BASE.c GEN.py` (compile and score every variant), generators `g_alts.py` (product of text alternatives), `g_declperm.py` (declaration permutations), `g_roles.py` (loop-counter roles), `g_combo.py`, `g_initperm.py`; `inst.py` copies a function from a variant into its `.inc`; `litscan.py MOD OFF HEX...` lists library bodies whose new literals start with a missing `.rodata` run; `rodsc.py` checks `.rodata` of include variants.
