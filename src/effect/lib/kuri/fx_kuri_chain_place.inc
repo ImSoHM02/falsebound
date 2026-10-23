@@ -48,7 +48,7 @@ static void fx_kuri_chain_place(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
                     s->size[i][j][k2] = w->width[k2] * w->taper[j] * (1.0f + (w->grow_k * (f32)u) / 16384.0f);
                 }
                 if (w->tick % 2 != 0) {
-                    s->size[i][j][k2] = 1.1f * s->size[i][j][k2];
+                    s->size[i][j][k2] *= 1.1f;
                 }
             }
             m = 0x4000 - u;
