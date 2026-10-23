@@ -5523,8 +5523,8 @@ void fn_800170C0(void)
     MapScene* g = &g_map;
     Vec saved[32];
     Vec p;
-    int i;
     int ang;
+    int i;
 
     if (g->hover_count == 1 && g->hover_side == 2
         && (((MapNode*) g_map_units[2][g->hover_unit].data)->facility_a == 1 || ((MapNode*) g_map_units[2][g->hover_unit].data)->facility_a == 2 || ((MapNode*) g_map_units[2][g->hover_unit].data)->facility_b == 1 || ((MapNode*) g_map_units[2][g->hover_unit].data)->facility_b == 2)) {
@@ -5536,7 +5536,7 @@ void fn_800170C0(void)
         g->range_ring.color.r = HSD_Rand() % 128;
         g->range_ring.color.g = HSD_Rand() % 128;
         g->range_ring.color.b = HSD_Rand() % 128;
-        g->range_center = *(Vec*) &g_map_units[2][g->hover_unit].x;
+        g->range_center = g_map_units[2][g->hover_unit].pos;
         g->range_center.y = 0.0f;
         for (i = 0; i < 0x20; i++) {
             saved[i] = g->range_ring.pt[i];
@@ -6913,7 +6913,6 @@ void fn_80012AF4(u8 alpha)
     int i;
     int j;
     int k;
-    u8 v;
 
     base = &g_map_units[2][g->sel_unit];
     if (g->sel_side == 0 || g->sel_side == 1) {
@@ -7019,15 +7018,15 @@ void fn_80012AF4(u8 alpha)
         fn_8002A048(&g->stat_trail2);
     }
     if (g->sel_side != 2) {
-        v = 0;
+        i = 0;
         j = 0;
         do {
-            if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).id != MONSTER_NONE) {
-                MAP_NUM_A(0, (f32) (g->stat_x + j + 0x3F), (f32) (g->stat_y + (g->stat_prog - 0x3A)), 16.0f, 16.0f, 6.0f, 0x80, "%2d", ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(v)).stats.level);
+            if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(i)).id != MONSTER_NONE) {
+                MAP_NUM_A(0, (f32) (j + g->stat_x + 0x3F), (f32) (g->stat_y + (g->stat_prog - 0x3A)), 16.0f, 16.0f, 6.0f, 0x80, "%2d", ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, fn_8002CD64(i)).stats.level);
             }
-            v++;
+            i++;
             j += 0x57;
-        } while (v < 3);
+        } while (i < 3);
     }
 }
 
@@ -7201,7 +7200,7 @@ void fn_80011988(u8 alpha)
             } else {
                 d.r = d.g = d.b = 0x40;
             }
-            fn_800ABB5C(0x39, &d, (f32) (i % 5 * 0x14 + 0x20 + i / 5 * 0xA + g->stat_x), (f32) (g->stat_y + 0x74 + i / 5 * 0x14), 20.0f,
+            fn_800ABB5C(0x39, &d, (f32) (g->stat_x + 0x20 + (i % 5 * 0x14 + i / 5 * 0xA)), (f32) (g->stat_y + 0x74 + i / 5 * 0x14), 20.0f,
                         20.0f);
         }
     }
@@ -7213,7 +7212,7 @@ void fn_80011988(u8 alpha)
             } else {
                 d.r = d.g = d.b = 0x40;
             }
-            fn_800ABB5C(0x34, &d, (f32) (i % 5 * 0x14 + 0xA2 + i / 5 * 0xA + g->stat_x), (f32) (g->stat_y + 0x74 + i / 5 * 0x14), 20.0f,
+            fn_800ABB5C(0x34, &d, (f32) (g->stat_x + 0xA2 + (i % 5 * 0x14 + i / 5 * 0xA)), (f32) (g->stat_y + 0x74 + i / 5 * 0x14), 20.0f,
                         20.0f);
         }
     }
@@ -7225,7 +7224,7 @@ void fn_80011988(u8 alpha)
             } else {
                 d.r = d.g = d.b = 0x40;
             }
-            fn_800ABB5C(0x38, &d, (f32) (i % 5 * 0x14 + 0x48 + i / 5 * 0xA + g->stat_x), (f32) (g->stat_y + 0xB8 + i / 5 * 0x14), 20.0f,
+            fn_800ABB5C(0x38, &d, (f32) (g->stat_x + 0x48 + (i % 5 * 0x14 + i / 5 * 0xA)), (f32) (g->stat_y + 0xB8 + i / 5 * 0x14), 20.0f,
                         20.0f);
         }
     }
@@ -7247,7 +7246,8 @@ void fn_80011988(u8 alpha)
         MAP_NUM_A(0, (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "ＡＢＩＬＩＴＹ");
     }
     if (g->stat_prog >= 0x182) {
-        a = (ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data;
+        MapUnit* u = &g_map_units[g->sel_side][g->sel_unit];
+        a = (ArmySlot*) u->data;
         if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
             fn_8002C8CC(g->stat_x + 8, g->stat_y + 0xF2, 0xB, 0x18, &c, a->marshal_def->ability + 0x29);
         }
