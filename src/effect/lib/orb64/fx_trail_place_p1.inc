@@ -21,10 +21,10 @@ typedef struct FxTrailPlaceScratch {
 
 static void fx_trail_place_p1(void* unused, FxTrailPlaceWork* w, FxTrailPlaceScratch* s)
 {
-    s32 i;
+    int i;
 
     for (i = 0; i <= 32; i++) {
-        s->width[i] = w->k768 - w->k768 * (f32)i * 0.03125f;
+        s->width[i] = w->k768 - w->k768 * (f32)i / 32.0f;
     }
     for (i = 32; i > 0; i--) {
         w->h[i] = w->h[i - 1];

@@ -39,10 +39,10 @@ typedef struct FxRings2Scratch {
 
 static void fx_rings2_place(void* unused, FxRings2Work* w, FxRings2Scratch* s)
 {
-    s32 off = 0;
     s32 j;
     s32 r;
     s32 k;
+    s32 off = 0;
     s32 t;
     s32 m;
     s32 a;

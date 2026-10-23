@@ -53,7 +53,7 @@ static void fx_orbs64_place_a_r1(void* unused, FxOrbs64WorkR1* w, FxOrbs64Scratc
         }
         r = w->r1a + w->r1b * fn_800A99F4(a);
         k = fn_800A99F4(t);
-        h = (f32)__fabs(k * r);
+        h = fx_fabs(k * r);
         r = w->r1b * fn_800A99F4(t);
         cx = fn_800A99F4(a);
         cx = cx * r;
