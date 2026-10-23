@@ -741,32 +741,31 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
     return ok;
 }
 
-static inline u32 snd_streams_ready(u32 m)
+/*
+ * Restart the voices of the selected streams that are still playing and not busy (state 0x7F0). One helper for both
+ * loops in the original: the stream pointer `s` is shared, so the frontend splits its second live range into a late temp
+ * (the start loop's pointer is coloured after the induction value and the g_sd load), and `s` declared first gives the
+ * ready loop's address its register.
+ */
+static inline void snd_streams_restart(u32 m)
 {
-    SndStreamTail* t;
+    SndStream* s;
     u32 bit;
     int i;
 
     bit = 1;
     for (i = 0; i < 6; i++) {
         if (m & bit) {
-            t = SND_TAIL(SndStreamTail, i, 0xEC);
-            if (t->s.flags == 0 || (t->s.state & 0x7F0)) {
+            s = &g_sd->stream[i];
+            if (s->flags == 0 || (s->state & 0x7F0)) {
                 m &= ~bit;
             }
         }
         bit <<= 1;
     }
-    return m;
-}
-
-static inline void snd_streams_start(u32 m)
-{
-    int i;
-
     for (i = 0; i < 6; i++) {
         if (m & 1) {
-            SndStream* s = &g_sd->stream[i];
+            s = &g_sd->stream[i];
             SndVoice* v = &g_sd->voice[s->voice[0]];
             v->vpb->pb.state = 1;
             v->vpb->sync |= 4;
@@ -821,7 +820,7 @@ int fn_800DE348(u32 mask)
             }
             m >>= 1;
         }
-        snd_streams_start(snd_streams_ready(mask));
+        snd_streams_restart(mask);
     }
     OSRestoreInterrupts(en);
     return ok;
@@ -900,7 +899,7 @@ int fn_800DDEF0(u32 mask)
             m >>= 1;
         }
     }
-    snd_streams_start(snd_streams_ready(mask));
+    snd_streams_restart(mask);
     return ok;
 }
 
