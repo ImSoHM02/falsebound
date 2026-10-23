@@ -6,6 +6,10 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -21,6 +25,14 @@
 #include "effect/lib/common/light_step.inc"
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x4E90 */
 #include "effect/lib/ring/fx_tubes_step.inc" /* @text 0x568C */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xA48) */
@@ -50,23 +62,24 @@ typedef struct B069Work {
     /* 0x2EB4 */ u8 noise[256];
 } B069Work;
 
-s32 _unresolved(B069Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_rb_a = { 0x80, 0x80, 0x80, 0x40 };
-    static const GXColor c_rb_b = { 0x80, 0x20, 0x00, 0x40 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x30 };
-    static const GXColor c_tube_b = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_tube_a = { 0x60, 0x60, 0x80, 0x80 };
-    static const GXColor c_debris = { 0xA0, 0x60, 0x30, 0x80 };
-    static const GXColor c_tail_a = { 0xA0, 0x60, 0x30, 0x80 };
-    static const GXColor c_tail_b = { 0xA0, 0x60, 0x30, 0x60 };
-    static const GXColor c_strip = { 0xA0, 0x60, 0x30, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    static GXColor c_rb_a = { 0x80, 0x80, 0x80, 0x40 };
+    static GXColor c_rb_b = { 0x80, 0x20, 0x00, 0x40 };
+    static GXColor c_disc0a = { 0x00, 0x00, 0x80, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x30 };
+    static GXColor c_tube_b = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_tube_a = { 0x60, 0x60, 0x80, 0x80 };
+    static GXColor c_debris = { 0xA0, 0x60, 0x30, 0x80 };
+    static GXColor c_tail_a = { 0xA0, 0x60, 0x30, 0x80 };
+    static GXColor c_tail_b = { 0xA0, 0x60, 0x30, 0x60 };
+    static GXColor c_strip = { 0xA0, 0x60, 0x30, 0x80 };
+    static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    B069Work* w;
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -76,12 +89,13 @@ s32 _unresolved(B069Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B069Work));
+        memset(arg, 0, sizeof(B069Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -126,9 +140,9 @@ s32 _unresolved(B069Work* w, s32 cmd)
         w->ribbon[0].width = 1.0f;
         w->ribbon[0].color_a = c_rb_a;
         w->ribbon[0].color_b = c_rb_b;
-        for (i = 0; i < w->ribbon[0].n + 1; i++) {
-            w->ribbon[0].ring[1][i] = -1;
-            w->ribbon[0].ring[0][i] = -1;
+        for (slot = 0; slot < w->ribbon[0].n + 1; slot++) {
+            w->ribbon[0].ring[1][slot] = -1;
+            w->ribbon[0].ring[0][slot] = -1;
         }
         break;
     case 0x29:
@@ -175,8 +189,7 @@ s32 _unresolved(B069Work* w, s32 cmd)
         for (j = 0; j < 3; j++) {
             slot = fx_find_free_tube(w->tubes, 4);
             if (slot >= 0) {
-                w->tubes[slot].life_max = 0x16;
-                w->tubes[slot].life = 0x16;
+                w->tubes[slot].life = w->tubes[slot].life_max = 0x16;
                 w->tubes[slot].delay = j * 3;
                 w->tubes[slot].flags = 1;
                 w->tubes[slot].color_b = c_tube_b;
