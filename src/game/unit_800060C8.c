@@ -2818,14 +2818,14 @@ void fn_8001CFEC(void)
             }
             if (PAD_cfec(0, 0x400) != 0 && g->phase == 0) {
                 if (TestBit(g->pointer.flags, 8)) {
-                    g->pointer.margin = g->pointer.margin - 4.0f;
+                    g->pointer.margin -= 4.0f;
                     if (g->pointer.margin < 4.0f) {
                         g->pointer.margin = 4.0f;
                         g->pointer.flags &= ~0x100;
                         goto done_cfec;
                     }
                 } else {
-                    g->pointer.margin = g->pointer.margin + 4.0f;
+                    g->pointer.margin += 4.0f;
                     if (g->pointer.margin > 60.0f) {
                         g->pointer.margin = 60.0f;
                         g->pointer.flags |= 0x100;
@@ -2907,13 +2907,13 @@ void fn_8001CFEC(void)
                     if (g->hover_count == 1 && (g->hover_side == 0 || g->hover_side == 1)) {
                         if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
                             snd_play(0x9002);
+                            g->unk30 = g->hover_side;
                             g->unk31 = g->hover_unit;
                             g->pointer.flags |= 0x400;
-                            g->info_state |= 1;
-                            g->info_state |= 0x4000;
                             g_map_camera.timer = 5;
                             g_map_camera.cycle_index = g->hover_unit + g->hover_side * 8 + 1;
-                            g->unk30 = g->hover_side;
+                            g->info_state |= 1;
+                            g->info_state |= 0x4000;
                             g->unk8++;
                             g->phase = 0xA;
                         } else {
@@ -2955,13 +2955,13 @@ void fn_8001CFEC(void)
                 if (g->hover_count == 1 && g->hover_side == 1) {
                     if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
                         snd_play(0x9002);
+                        g->unk30 = g->hover_side;
                         g->unk31 = g->hover_unit;
                         g->pointer.flags |= 0x400;
-                        g->info_state |= 1;
-                        g->info_state |= 0x4000;
                         g_map_camera.timer = 5;
                         g_map_camera.cycle_index = g->hover_unit + g->hover_side * 8 + 1;
-                        g->unk30 = g->hover_side;
+                        g->info_state |= 1;
+                        g->info_state |= 0x4000;
                         g->unk8++;
                         g->phase = 0xA;
                     } else {
@@ -3145,8 +3145,8 @@ void fn_8001CFEC(void)
                                 g->sel_queue[i] = g->sel_queue[i - 1];
                             }
                             g->sel_queue[0] = g->sel_unit;
-                            g->unk8++;
                             g_map_units[0][g->sel_unit].flags |= 0x200;
+                            g->unk8++;
                             goto done_cfec;
                         }
                     } else {
@@ -3180,9 +3180,9 @@ void fn_8001CFEC(void)
                 }
                 if (g->phase == 0xA) {
                     snd_play(0x9001);
-                    g->unk8++;
                     g->phase = 0;
                     g->stat_flags |= 0x2000;
+                    g->unk8++;
                     g->unk5F0 |= 0x400;
                     g->unk5F0 |= 1;
                     g->unk8++;
@@ -3202,9 +3202,9 @@ void fn_8001CFEC(void)
                 }
                 if (((u32) ph <= 1 || ph == 2) && TestBit(g->unk5F0, 0)) {
                     snd_play(0x9002);
-                    g->unk8++;
                     g->phase = 0xA;
                     g->stat_flags |= 0x1000;
+                    g->unk8++;
                     g->unk5F0 |= 0x800;
                     g->unk8++;
                     goto done_cfec;
@@ -3258,7 +3258,7 @@ void fn_8001CFEC(void)
                     FRAME_SNAP_cfec(g->cursor);
                     g->unk8++;
                     if (g->menu_slot > 3) {
-                        g->menu_slot = g->menu_slot - 4;
+                        g->menu_slot -= 4;
                     }
                     goto done_cfec;
                 }
@@ -3465,8 +3465,8 @@ void fn_8001CFEC(void)
                     gunit = nd->garrison[g->menu_slot];
                     snd_play(0x9002);
                     fn_80019C14(gunit);
-                    g->phase = 0xA;
                     PAD_CLEAR_cfec();
+                    g->phase = 0xA;
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
@@ -3774,8 +3774,8 @@ done_cfec:
                 }
             } else if (g->mode == 1) {
                 if (TestBit(g->unk5F0, 0)) {
-                    g->unk8++;
                     g->unk5F0 |= 0x2000;
+                    g->unk8++;
                     g->stat_flags |= 0x800;
                     g->unk8++;
                 } else {
