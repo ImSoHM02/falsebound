@@ -37,7 +37,6 @@ typedef struct FxRings3DrawScratch {
 
 static void fx_rings3_draw(FxOrbView* view3d, FxRings3DrawWork* w, FxRings3DrawScratch* s)
 {
-    GfxOT* ot;
     FxQuad1C q;
     FxQuad1C q2;
     FxQuad1C q3;
@@ -50,15 +49,15 @@ static void fx_rings3_draw(FxOrbView* view3d, FxRings3DrawWork* w, FxRings3DrawS
     s32 i;
     s32 j = 7;
     s32 a;
-    s32 acc;
     s32 ang;
-    u8 al;
-    u8 cr;
     u8 cg;
     u8 cb;
+    u8 al;
+    u8 cr;
     f32 sz;
     f32 su;
     f32 sv;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     p2.flags = 0;
@@ -122,10 +121,9 @@ static void fx_rings3_draw(FxOrbView* view3d, FxRings3DrawWork* w, FxRings3DrawS
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
     prim_set_flag_bits(&q3.hdr, 0x40000);
-    acc = 0x41680;
     for (i = 0; i < 16; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            a = acc + j % 5 * 0x1383;
+            a = j * 0x9580 + j % 5 * 0x1383;
             cr = w->cfg[0].col[0];
             cg = w->cfg[0].col[1];
             cb = w->cfg[0].col[2];
@@ -184,9 +182,9 @@ static void fx_rings3_draw(FxOrbView* view3d, FxRings3DrawWork* w, FxRings3DrawS
 
             al = s->out[2].alpha[i];
             if (al != 0) {
-                cr = FX_DIV(w->cfg[2].col[0] * al, w->cfg[2].col[3]);
-                cg = FX_DIV(w->cfg[2].col[1] * al, w->cfg[2].col[3]);
-                cb = FX_DIV(w->cfg[2].col[2] * al, w->cfg[2].col[3]);
+                cr = FX_DIV(w->cfg[2].col[0] * s->out[2].alpha[i], w->cfg[2].col[3]);
+                cg = FX_DIV(w->cfg[2].col[1] * s->out[2].alpha[i], w->cfg[2].col[3]);
+                cb = FX_DIV(w->cfg[2].col[2] * s->out[2].alpha[i], w->cfg[2].col[3]);
                 q3.color.a = al;
                 q3.color.r = cr;
                 q3.color.g = cg;
@@ -211,7 +209,6 @@ static void fx_rings3_draw(FxOrbView* view3d, FxRings3DrawWork* w, FxRings3DrawS
                 gfx_submit(&q3.hdr, ot, (u32)(4.0f * depth));
             }
         }
-        acc += 0x9580;
         j++;
     }
 }
