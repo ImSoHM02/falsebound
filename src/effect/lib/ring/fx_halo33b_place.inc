@@ -30,8 +30,8 @@ typedef struct FxHalo33bScratch {
 
 static void fx_halo33b_place(void* unused, FxHalo33bWork* w, FxHalo33bScratch* s)
 {
-    s32 off = 0;
     s32 k;
+    s32 off;
     s32 a;
     s32 p;
     f32 sn;
@@ -43,6 +43,8 @@ static void fx_halo33b_place(void* unused, FxHalo33bWork* w, FxHalo33bScratch* s
 
     if (w->frame % 2 != 0) {
         off = w->ph;
+    } else {
+        off = 0;
     }
     s->cen.x = z0;
     s->cen.y = z0;

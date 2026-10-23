@@ -34,8 +34,8 @@ typedef struct FxStreaksScratch {
 
 static void fx_streaks_place(void* unused, FxStreaksWork* w, FxStreaksScratch* s)
 {
-    s32 i;
     s32 n;
+    s32 i;
     s32 r;
     Vec d;
     f32 f;

@@ -34,7 +34,6 @@ typedef struct FxTenWork {
 static s32 fx_ten_init_p1(void* unused0, s32 unused1, FxTenWork* w)
 {
     s32 n;
-    s32 ret;
 
     w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x17);
     w->w3c = 0;
@@ -55,7 +54,6 @@ static s32 fx_ten_init_p1(void* unused0, s32 unused1, FxTenWork* w)
     }
     w->k74 = 4.0f;
     w->k78 = 4.0f;
-    ret = 5;
     w->wb8 = 0;
     w->col[0] = 0x80;
     w->col[1] = 0x40;
@@ -64,8 +62,5 @@ static s32 fx_ten_init_p1(void* unused0, s32 unused1, FxTenWork* w)
     w->alpha_lo = 0;
     w->w1c = 4;
     w->w20 = 1;
-    if (w->tex != NULL) {
-        ret = 0;
-    }
-    return ret;
+    return fx_tex_status(w->tex);
 }

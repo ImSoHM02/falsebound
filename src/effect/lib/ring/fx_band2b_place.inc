@@ -29,8 +29,8 @@ static void fx_band2b_place(void* unused, FxBand2bWork* w, FxBand2bScratch* s)
     s32 j;
     s32 k;
     s32 t;
-    f32 amp = 1.0f;
     f32 f;
+    f32 amp = 1.0f;
 
     if (w->frame % 2 != 0) {
         off = w->k74;

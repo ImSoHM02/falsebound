@@ -22,7 +22,11 @@
 #include "effect/lib/funnel/fx_fnline_draw_n2.inc" /* @text 0x3264 */
 #include "effect/lib/ring/fx_shells2_place_r2.inc" /* @text 0x35B0 */
 #include "effect/lib/funnel/fx_fnp_dead_b.inc"
-#include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5B0 */
+/* The orb library's start state at its pool place: not called (stripped), its literals stay; the called copy follows
+ * _unresolved. */
+#define fx_dual128_init fx_dual128_init_lib
+#include "effect/lib/init/fx_dual128_init.inc"
+#undef fx_dual128_init
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x37E0 */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3B80 */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x3DA0 */
@@ -40,6 +44,14 @@
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x5FDC */
 #include "effect/lib/orb/fx_orbs_place_a.inc" /* @text 0x6374 */
 #include "effect/lib/orb/fx_orbs_draw_a.inc" /* @text 0x64F0 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_n_r1.inc" /* @text 0x30 */
@@ -58,7 +70,9 @@
 #define FNP_F_RUN 0x96
 #define FNP_ORB_INIT fx_orbs64_init_p2
 /* @text 0x15C _unresolved (size 0x454) */
+static s32 fx_dual128_init(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
 #include "effect/lib/funnel/fnp_unresolved.inc"
+#include "effect/lib/init/fx_dual128_init.inc" /* @text 0x5B0 */
 
 #include "effect/lib/funnel/fx_fnp_init_p1.inc" /* @text 0x928 */
 #include "effect/lib/orb64/fx_orbs64_init_p2.inc" /* @text 0xD88 */

@@ -29,6 +29,9 @@
 #define Z30_F_END 0x8C
 #endif
 
+/* The orb start is defined after _unresolved; declared here (not in fxz30.h) so that a linked module's copy follows
+ * the .init pragma. */
+struct FxDual128Work;
 static s32 fx_dual128_init(FxWaveCtl* ctl, s32 unused, struct FxDual128Work* w);
 
 s32 _unresolved(void* arg, s32 cmd)

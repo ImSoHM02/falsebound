@@ -20,7 +20,7 @@ static void fx_trails_step(FxTrailHost* host, s32 unused, FxTrailWork* w)
     fx_trails_place(host, w, &sc);
     fx_trails_draw(host, w, &sc);
     for (i = 0; i < 128; i++) {
-        w->prog[i] = (w->tick * w->speed + w->prog[i]) + w->base;
+        w->prog[i] += w->tick * w->speed + w->base;
         t = w->prog[i];
         if (end < t) {
             if (w->mode == 0xFFFF) {

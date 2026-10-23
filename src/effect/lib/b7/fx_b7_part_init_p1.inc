@@ -3,7 +3,6 @@
 static s32 fx_b7_part_init_p1(FxWaveCtl* ctl, s32 unused, FxB7PartInitWork* w)
 {
     u32 i;
-    s32 ret;
 
     w->tex = (GameTexBuf*)asset_get_image(4, 0, 0);
     ctl->scale.x = 1.0f;
@@ -22,7 +21,6 @@ static s32 fx_b7_part_init_p1(FxWaveCtl* ctl, s32 unused, FxB7PartInitWork* w)
     }
     w->col[0] = 0x80;
     w->col[1] = 0x80;
-    ret = 5;
     w->col[2] = 0x80;
     w->amax = 0x30;
     w->radius = 20.0f;
@@ -32,9 +30,6 @@ static s32 fx_b7_part_init_p1(FxWaveCtl* ctl, s32 unused, FxB7PartInitWork* w)
     w->k1258 = K1258;
     w->spin2 = 0x458;
     w->spin = 0x153;
-    if (w->tex != NULL) {
-        ret = 0;
-    }
-    return ret;
+    return fx_tex_status(w->tex);
 }
 #undef K1258

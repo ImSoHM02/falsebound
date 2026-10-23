@@ -13,13 +13,13 @@ static void fx_volley_disc_draw(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratch
     f32 c[2][17];
     f32 depth;
     f32 bias;
-    GfxOT* ot;
     s32 n;
     s32 i;
-    s32 j;
     s32 k;
-    s32 base;
+    s32 j;
     s32 a;
+    s32 base;
+    GfxOT* ot;
 
     n = w->count;
     ot = fn_800A1998();

@@ -4495,3 +4495,48 @@ z168, z175), 0 bigger than their stack object.
 
 Nearest now: z030/z075/z150 (`fx_band3_draw` only), z064/z068 (`fx_orbs64_init`, `fx_trail_place_p1`, then `.rodata`),
 z088 (`_unresolved`, pool-only bodies), b149/b157/b130 (`_unresolved`, `fx_flare_draw`, `fx_fnfl_init`, `fx_fnfl_update`).
+
+## Sweep lane S1 (2026-10-24)
+
+Linked **z064 and z068** (97 of 233). Fuzzy against the lane's start: 145 rose (86 to 100%), 0 dropped; `equiv_check` WARN
+113, MISSING 0; `behav_check` 0 HIT / 38 SOFT.
+
+* **Stale copies with an exact base** (E14's leftovers): only six were left, all exact now. `fx_orbs64_place_a_r1`
+  (`fx_fabs` as in the base), `fx_surge_init_p2` (the base's inline `(s32)(i * -0x4000) / 12` with `u` for the inner
+  loop, no `base` local), `fx_swarm128f_draw_r4` and `fx_swarm128g_draw` (the base body with the copy's own blend mode 0,
+  loop bound and `w->view`; g's dead-prim setup sat in the wrong place), `fx_orbit64_draw_n1` (base body, 40 orbs, no
+  `prim_set_flag_bits`). The other families named by E14 (`fx_collect_targets*`, `fx_model8_mtx_r*`) were already exact;
+  `fx_halo33_draw_r*`, `fx_pairs128_draw_r*` and the `fx_wave_*` copies have a non-exact base, so there is nothing to
+  re-derive until the base matches.
+* **z064/z068**: `fx_orbs64_init_p1/_p2`: the 32 zero words at +0x6E4 are one array cleared by `for (i = 0; i < 32; i++)`
+  (u32 `i`; MWCC unrolls it and schedules the following loads into it); `fx_trail_place_p1`: `int i` and
+  `w->k768 * (f32)i / 32.0f` (the target keeps a `cmpwi`/`bgt` entry guard, which only an `int` counter gives);
+  `fx_rings2_place` (also z154, z164, z182): `off` declared after `k`. Linking: `fx_dual128_init` sits mid-pool but in
+  `.init`, so the module includes an uncalled library copy at the pool place (`#define fx_dual128_init
+  fx_dual128_init_lib`, as z097) and the called one after `_unresolved`, declared after the `.init` pragma; its prototype
+  moved from `fxz30.h` into `z30_unresolved.inc` (a static function stays in the section of its first declaration;
+  z030/z075/z150 need the same split when they link).
+* **Library bodies made exact** (all includers): the eight `fx_flare_init*`, `fx_fade_init`/`_p1`, `fx_ten_init`/`_p1`
+  (`return fx_tex_status(w->tex);`: the target returns the zero register of the stores, `mr r3,rX`), `fx_band2b_place`
+  with `_r1`/`_r4` (`f` before `amp`), `fx_chain_place` with `_r4` and `fx_kuri_chain_place` (`size *= 1.1f`),
+  `fx_volley_disc_draw` with `_r1`/`_r2`, `fx_streaks_place`, `fx_kuri_motes_place`, `fx_rite_b_place`,
+  `fx_z298_swirl_draw`, `fx_b7_disc_place` (declaration climbs), `fx_trails_step` (18 modules:
+  `w->prog[i] += w->tick * w->speed + w->base;`), `fx_volley_trail_place` with `_r1`-`_r3` and `fx_duet_rings_place`
+  (lock-step update order `c, a, b`), `fx_duet_motes_place` (`h = r * sin(a)` in its own variable), `fx_halo33_place`
+  with `_r1`-`_r4` and `fx_halo33b_place` (`off` by if/else with `else off = 0`, `k` declared first). Closer:
+  `fx_line_quads` (29 -> 22 register words: `w1`/`wk1` swapped), `fx_scrmesh_step`/`fx_scr80_step`/`fx_scr23_step` (the
+  `+=` form), `fx_scr80_swarm_place` (13 -> 4), `fx_b7_part_init*` (tex status), `fx_ch125_sparks_place`,
+  `fx_motes128e_place`/`_r1`, `fx_motes128f_place`, `fx_orbit16_place` (update order).
+* **Not solved**: z154 `_unresolved` (4 words: the pool anchor `lis` is scheduled before the `cmd` copy in the target;
+  FNP_MEAN's `pt[2]` position, `* 0.5f`, `PSVECScale` tried), `fx_band2b_place_r2/_r3` (the 0x4330 double load is
+  scheduled after a pool float), the `fx_path2_init` family (the `i * -0x4000` IV gets the lowest register; counter types
+  and a running sum tried), the `fx_pairs160_place` family (parameters coloured below the loop pointers; initialiser
+  statements and declaration climbs 41 -> 39, not applied), `fx_cyls16_draw` (one `fadds` operand order),
+  `fx_ra_sparks_init` (`or` operand order of the branchless status).
+* **Tools** (worktree `build/s1/`): `rank2.py` (rankall with a third count: float displacements masked, registers not),
+  `join.py` (non-exact function -> its base and whether the base is exact), `vs.py MOD FN INC VAR...` (score variants of
+  one include), `hc.py MOD FN INC FILE` (declaration hill climb), `batch_hc.py`, `lockstep.py` (all orders of 2-4
+  consecutive `x += K;` lines), `texst.py` (status tail to `fx_tex_status`), `xform.py` (a regex rewrite tried on every
+  non-exact body, kept where no includer gets worse), `perm.py`, `rw.py`, `bd.py`, `cands.py`. `lockstep.py` and
+  `xform.py` keep on mid/raw words, not fuzzy: one kept order (`fx_b178_orbit_place`) dropped fuzzy and was reverted, so
+  run `fz.py` after them. The batch climb stopped at 61 of 135 bodies (`build/s1/hclist.txt`): the rest is worth a run.

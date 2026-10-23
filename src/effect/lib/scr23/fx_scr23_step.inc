@@ -75,7 +75,7 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
             if (w->flag_m != 0 && w->pm[i] < 0) {
                 w->pm[i] = 0x4000;
             } else {
-                w->pm[i] = (w->rate_mf * w->tick + w->pm[i]) + w->rate_m;
+                w->pm[i] += w->rate_mf * w->tick + w->rate_m;
             }
             if (w->pm[i] >= 0x4000) {
                 if (w->flag_m == 0) {
@@ -100,7 +100,7 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
                 if (thr <= w->stage && w->pa[i] < 0) {
                     w->pa[i] = 0x4000;
                 } else {
-                    w->pa[i] = (w->rate_af * w->tick + w->pa[i]) + w->rate_a;
+                    w->pa[i] += w->rate_af * w->tick + w->rate_a;
                 }
                 if (w->pa[i] > 0x4000) {
                     if (w->stage < thr) {
