@@ -614,12 +614,15 @@ u32 fn_800DB8A0(u32 flags, int owner)
 {
     if (flags & SND_VF_GROUP_MASK) {
         SndGroup* g = &g_sd->group[owner];
-        int v = g->fade[0].cur * g->fade[1].cur / 127;
+        int v = g->fade[0].cur;
+        v = v * g->fade[1].cur / 127;
         return v * g->fade[2].cur / 127;
     }
     if (flags & SND_VF_STREAM_MASK) {
+        int v;
         SndStream* s = &g_sd->stream[owner];
-        int v = s->fade[0].cur * s->fade[1].cur / 127;
+        v = s->fade[0].cur;
+        v = v * s->fade[1].cur / 127;
         return v * s->fade[2].cur / 127;
     }
     return 0;
