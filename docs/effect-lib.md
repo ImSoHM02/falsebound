@@ -4324,3 +4324,45 @@ Not linked yet:
   (`for (i = 0, d2 = 0x5358; ...)`): it fixed the schedule of `li i,0` against the colour conversion in both mote placers.
 * Tried briefly without gain: `fx_tubes_step` (preheader: `n4` placement, `<=`/`segs` forms, float initialisers). Read but
   not retried: `fx_loops_step`, `fx_bolts_step`, the b061 afterimage block.
+
+## Link lane 12 (2026-10-23): b057 and b061 linked
+
+Two modules linked (83 to 85 of 233), both in the writable-colour form: **b061** and **b057**. Gates: `233 files OK`,
+`main.dol: OK`, `equiv_check` WARN 113, MISSING 0, `behav_check` 0 HIT / 38 SOFT, fuzzy against the lane's start 4 rose (all
+to 100%), 0 dropped.
+
+* **The afterimage block of b057/b061** (the hard-functions row since lane R): the target reads `w->frame` first and keeps
+  `&w->ai` in a register for every field. It is an inlined pool step in the library's own shape,
+  `fx_afterimages_step(FxAfterimage* ai, s32 n, s32 frame)` with `for (i = 0; i < n; i++) { if (i != 0) ai++; ... }`,
+  called `fx_afterimages_step(&w->ai, 1, w->frame)` (`src/effect/lib/common/afterimage_step.inc`). The count loop is what
+  keeps the base: `(ai, frame)` helpers without it fold the base like every earlier try. Then the test written
+  `ai->start && !(frame & ai->mask) && frame >= ai->start && frame <= ai->end` (all parameter orders and both loop bodies
+  match). b061 had nothing else left.
+* **b057 `_unresolved`** (176 raw words with the family transforms before): `famrun.py` (lane 6) on the writable form with the
+  helper found `arg_first, rbidx, s32slot, stripcol, notv_rv, vswap, chainmotes, ptridx_FxMote_motes_mt` (304 -> 28 words);
+  the rest came from a product over `fx_noise_fill` (new shared `common/noise_fill.inc`, same body as b103's local copy), the
+  mote delay type (`u8`; `s8` adds an `extsb`) and the chained mote colour `color.r = color.g = color.b = 0x90`.
+* **b069 `_unresolved` exact in the writable form** (not committed: b069 still needs `fx_tubes_step`): `famrun.py` gives
+  `arg_first, ring_slot` (346 -> 25), then the tube lives chained `life = life_max = 0x16`. Saved as `build/e12/b069_g.c` of
+  this worktree: copy it over the source in the commit that links b069 (with `linkmod.py b069 --pragma --config --matching`).
+
+Not solved (rows in `docs/hard-functions.md`):
+* `fx_loops_step` (9 modules): a whole-body inline helper (inlined, 286 words), the tick and clamp as helpers, `n` reused as the
+  loop bound (`n = n * 4 + 1`), `segs` declaration places: all keep the pool base in r31.
+* `fx_tubes_step`: 1,080 declaration orders give the same score (declaration places do not matter here); the two cross-section
+  halves as one inline helper (four parameter orders) is worse (127); `n4` placement, `<=`, `n * 4 + 1` forms worse.
+  Register map: target pool r31, bound r30, `&v[4]` r29, `&v[0]` r28, `n4` r27, `i` r26, `j` r25, parameters r24-r22, `n` and
+  the 0x4330 word r21; ours puts the two stack addresses first and the pool anchor last (r21).
+* `fx_rkt_tubes_step`: `n` reused as the bound gives the target's sharing of `n` and the bound but colours `n` last (r28,
+  56 words); named `segs`/inline/`<=` forms with all declaration orders worse.
+* `fx_rkt_sparks_step`: the target frame (0x130) is three 4-byte dead copies (head, tail, tail at sp+8/12/16) below the two
+  templates (20/24), `f32 depth[4]` (28) and `Vec p[4]` (44, below `view` at 92). `p[4]`/`depth[4]` give the frame minus the
+  12 bytes of copies; no helper shape tried keeps by-value copies alive (a three-colour helper in all parameter orders, nested
+  `fx_rkt_mix`, three `fx_set_color(GXColor*, GXColor)` calls in five orders): MWCC drops them every time.
+* z151: the order of the template locals and `ctl` does not move the pool anchor (3 words).
+
+Tools (worktree `build/e12/`): `v.py` (inline a variant body for one `.inc`, or a whole module source, compile in parallel and
+score), `gsub.py SPEC.py [-d NAME] [-w NAME OUT]` (substitution variants from a spec), specs `s_*.py`, `gl1.py` (whole-body helper
+of `fx_loops_step`), `gtub.py` (helper halves of `fx_tubes_step`), `mc.sh MOD FILE...` (lane 9's `mcheck.py` on candidates),
+`fz.py` (fuzzy against the lane's start report), `append.py`. They need `build/link1` (fsc.py), `build/e9` (`d9.py`,
+`mcheck.py` with the sdk_tools path pointing at the main checkout), and for `famrun.py` lane 6's `build/link6` plus `build/r`.
