@@ -426,9 +426,8 @@ u8* fn_800D2AD4(u8* pc, int* wait)
 {
     int i;
     EvtState* g = &lbl_801D10B8;
-    u8 cmd = EVT_U8(pc, 0);
-    u8 arg = EVT_U8(pc, 1);
-    u8* next = pc + 2;
+    int cmd = EVT_NEXT8(pc);
+    u8 arg = EVT_NEXT8(pc);
 
     *wait = 0;
     switch (cmd) {
@@ -571,7 +570,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         }
         break;
     }
-    return next;
+    return pc;
 }
 
 u8* fn_800D2A48(u8* pc, int* wait)
@@ -612,11 +611,10 @@ u8* fn_800D2A48(u8* pc, int* wait)
 
 u8* fn_800D2960(u8* pc, int* wait)
 {
-    u8* next = pc + 4;
-    u8 slot = EVT_U8(pc, 0);
-    u8 mode = EVT_U8(pc, 1);
-    u8 dir = EVT_U8(pc, 2);
-    u8 set = EVT_U8(pc, 3);
+    int slot = EVT_NEXT8(pc);
+    u8 mode = EVT_NEXT8(pc);
+    int dir = EVT_NEXT8(pc);
+    u8 set = EVT_NEXT8(pc);
 
     *wait = 0;
     model_set_dir(slot, dir);
@@ -637,7 +635,7 @@ u8* fn_800D2960(u8* pc, int* wait)
         model_play_anim(slot, set);
         break;
     }
-    return next;
+    return pc;
 }
 
 u8* fn_800D286C(u8* pc, int* wait)
@@ -776,7 +774,7 @@ u8* fn_800D22DC(u8* pc, int* wait)
 {
     u8 cg;
     u8 cr;
-    u32 flags;
+    u8 flags;
     int n;
     u8 cb;
     s16 y;
@@ -787,10 +785,10 @@ u8* fn_800D22DC(u8* pc, int* wait)
 
     g = &lbl_801D10B8;
     i = EVT_U8(pc, 0);
-    flags = pc[1];
-    cr = pc[2];
-    cg = pc[3];
-    cb = pc[4];
+    flags = EVT_U8(pc, 1);
+    cr = EVT_U8(pc, 2);
+    cg = EVT_U8(pc, 3);
+    cb = EVT_U8(pc, 4);
     x = EVT_S16(pc, 5);
     y = EVT_S16(pc, 7);
 
@@ -1324,7 +1322,6 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
     u16 text[0x100];
     u16 line[0x100];
     int nt;
-    int yoff;
     int i;
     u16 nl;
     u16 sp;
@@ -1335,22 +1332,22 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
     int flush;
     int j;
     int k;
-    int np;
+    int n; /* the punctuation count first, then the line's y offset (the original reuses one variable: its second live range becomes a compiler temp, which lets MWCC copy the zero from i) */
 
     nl = fn_80091B70();
     sp = fn_80091B60();
-    np = fn_800911B8(0x100, punct, 4);
+    n = fn_800911B8(0x100, punct, 4);
     nt = fn_800911B8(0x100, text, msg);
     len = 0;
     lines = 0;
-    cnt = np + fn_80090D1C(0x100 - np, &punct[np], 0, "!?");
-    for (j = 0; j < cnt; j++) {
-        punct[j] |= 0x2000;
+    cnt = n + fn_80090D1C(0x100 - n, &punct[n], 0, "!?");
+    for (i = 0; i < cnt; i++) {
+        punct[i] |= 0x2000;
     }
     x = 10.0f + x;
     y = 10.0f + y;
-    yoff = 0;
     i = 0;
+    n = 0;
     while (i < nt) {
         flush = 0;
         run = 0;
@@ -1377,12 +1374,12 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
         }
         if (flush) {
             if (framed) {
-                fn_800D0900(len, line, color, x, y + (f32) yoff, 24.0f, 24.0f, 1.0f);
+                fn_800D0900(len, line, color, x, y + (f32) n, 24.0f, 24.0f, 1.0f);
             } else {
-                fn_800D0784(len, line, color, 320.0f, y + (f32) yoff, 24.0f, 24.0f, 1.0f);
+                fn_800D0784(len, line, color, 320.0f, y + (f32) n, 24.0f, 24.0f, 1.0f);
             }
             len = 0;
-            yoff += 0x19;
+            n += 0x19;
             lines++;
         }
         run = run > 1 ? run : 1;
