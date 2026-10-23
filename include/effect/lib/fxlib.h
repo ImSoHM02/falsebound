@@ -1844,7 +1844,7 @@ static void fx_orbs256_draw(FxOrbView* view3d, struct FxOrbs256Work* w, struct F
 static void fx_orbs_draw_a_r1(FxOrbView* view3d, struct FxOrbWorkA_fxorbsdrawar1* w, struct FxOrbScratchA_fxorbsdrawar1* sc);
 
 /* grid2 */
-static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w);
+/* fx_grid2_init: declared in z039.c (the module's own start is compiled after _unresolved, in .init). */
 static void fx_grid2_step(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w);
 static void fx_grid2_motes_place(FxOrb64Ctl* host, FxGrid2Work* w, FxGrid2Scratch* s);
 static void fx_grid2_place(void* unused, FxGrid2Work* w, FxGrid2Scratch* s);
