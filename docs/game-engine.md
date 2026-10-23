@@ -1264,6 +1264,14 @@ same). Rocket Warrior's falling flakes (z175) are black at half alpha (0, 0, 0, 
 grey (0x20). Dark Magician's z020 shell draws its centre fan (ring 0) with the centre alpha at vertex 0 only: vertices 1 to 3 take
 ring 1's alpha, as the outer rings' far edge does.
 
+From link lane 11 (2026-10-23, read off the original code while matching). The ribbon-ring modules (b073, b146) build each of
+their 32 rings from two radii that `fx_rib_place` computes per ring (inner and outer, both also offset by the ring's spin term):
+the inner ring and its 0.7-scaled partner use the first, the outer ring and its 1.3-scaled partner the second (the earlier C used
+the first radius for both). In the spark-grid module b015 a spark that restarts at the start of its path
+gets an end point whose x and z follow the path direction scaled by the distance to the target, but whose height is the target's
+own offset from the path point (`end.y = e.y`), in both the per-frame update and the place pass. b015 and b045 are one family
+(grid start, a 256-mote part, the same draws); b045's start sets three attachment points of the first target, b015's four.
+
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
 The card menu ([unit_800C204C.c](../src/game/unit_800C204C.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid

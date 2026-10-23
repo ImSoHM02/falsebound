@@ -4324,3 +4324,43 @@ Not linked yet:
   (`for (i = 0, d2 = 0x5358; ...)`): it fixed the schedule of `li i,0` against the colour conversion in both mote placers.
 * Tried briefly without gain: `fx_tubes_step` (preheader: `n4` placement, `<=`/`segs` forms, float initialisers). Read but
   not retried: `fx_loops_step`, `fx_bolts_step`, the b061 afterimage block.
+
+## Link lane 11 (2026-10-23)
+
+Four modules linked (83 to 87 of 233): b045 (spark grid), b015 (its sibling), b073 and b146 (ribbon rings). Gates:
+`233 files OK`, `main.dol: OK`, `equiv_check` WARN 113 (cap 115), MISSING 0, `behav_check` 0 HIT / 38 SOFT, report.json fuzzy
+against the lane's start 34 rose (29 to 100%), 0 dropped.
+
+What it took:
+* **`.rodata`.** All four needed the module's own starts compiled after `_unresolved` (prototypes after the `.init` pragma)
+  plus the literals of stripped library starts: b045 two stand-ins (`gr45/fx_gr45_init_dead.inc` 20, 16, 2, 48, 32, 10, 12,
+  4, 0.4; `gr45/fx_gr45_motes_dead.inc` 24, 0.2); b015 the grid start included uncalled as `fx_gi24_init_lib` (same body as
+  its own, the b012 precedent) and the existing `fx_motes256_init_dead.inc` before `fx_motes256_step`; b073/b146 the stand-in
+  `rib/fx_rib_init_dead.inc` (the ribbon start's literals with 1.5 where the modules' starts store 1.4; no existing start has
+  it) and the dual128 library start included uncalled as `fx_dual128_init_lib` (12.0).
+* **Start blocks are the joint helpers**: b045's `_unresolved` start was `fx_set_target_joints3(0xE, 0x11, 0x14, 1)` (33
+  -> 0); b015's four-point start is the new `fx_set_target_joints4` in `fxlib.h` (only addition to a shared header).
+* **Bodies**: `fx_gr45_update`/`fx_gi24_update` (counter roles: the spark loop on `n`, the rest on `i`/`j`, then
+  declaration order), `fx_gr45_init`/`fx_gi24_init` (two `u32` counters), `fx_gr45_place` (`kw = 0.4f * kb;` at the loop
+  top, `Vec e` before `Vec off`), `fx_gr45_sprites_draw` (u8 colour locals after the angle), the grid draws (declaration
+  order; the angle computed with the colours in the inner test), `fx_gi24_place` (Vec stack order), `fx_motes256_init_p2`
+  (same body as `_p3`, exact in b015; z039 2 words), `fx_rib_place` (p26 stepped in the `for` header, statement order of the
+  other steps, declaration order), `fx_rib_step` (scratch sized like the original frame, one 32-ring loop that MWCC unrolls,
+  constant-first tests, `w->progd[i] += w->step_d * w->tick + w->rate_d;`), `fx_rib_draw` (declaration order; the flat
+  quad's header stores flags, tag, count_m1), b015 `_unresolved` (`Vec v[3]`, `/ 2.0f`).
+* **Behaviour fixes** (code that matched in shape but read the wrong value): `fx_rib_draw` built the outer ring with the
+  inner radius (it reads `s->rad[m][k]`, the scratch member is now `f32 rad[32][2]`, was a `{u, v}` pair read as `.u`
+  twice); `fx_gi24_update` and `fx_gi24_place` set a restarted spark's end height to the target's (`end.y = e.y`, was
+  `d.y * t`; `equiv_check` and `behav_check` did not flag either).
+* Closer, not exact: z261/z273 `fx_sup_update`/`fx_heal_update` 123/103 -> 2 words (controller as `void* arg` copied into
+  a typed local), `fx_sup_dome_place` and `fx_heal_streaks_draw` exact, `fx_sup_dome_draw` 109/49 -> 61/13, `fx_heal_wall_draw`
+  87/43 -> 65/9 (`docs/hard-functions.md`). b104: no change (float declaration order does not move its 12 words).
+
+Tools (worktree `build/e11/`): `climb.py MOD FN BASE.c OUT.c` (hill climb over declaration order, move and swap
+neighbourhoods), `rmapf.py` (register mapping ours to target), `dis2.py MOD FN SRC|- [regex]` (aligned listing), `lits.py`
+(float literals per `.inc` in source order), `putun.py` (install an `_unresolved` body keeping its comment), `fuzz.py`
+(report.json comparison), `ribre.py`, `b015re.py` (module reorders), generators `g_dp*.py`, `g_ddh.py`, `g_rp*.py`,
+`g_hs3.py`, `g_hdr.py`, `g_un.py`, specs `s_*.py`; with lane 10's `srch.py`/`g_*.py`/`inst.py` (`build/e10`), lane 9's
+`d9.py`/`mcheck.py`/`rows.py`/`inl.py` (`build/e9`), `build/link1` (fsc.py), `build/nl` (linkmod.py).
+
+Not linked yet: z261, z273 (two functions each), z039 (b015's z-twin: `.rodata` 0x20 short, grid2 bodies), b104.
