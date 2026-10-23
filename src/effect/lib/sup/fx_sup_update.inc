@@ -21,9 +21,9 @@ static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
     s32 j;
 
     ctl = arg;
-    fx_sup_disc_place(ctl, w, &sc);
-    fx_sup_rings_place(ctl, w, &sc);
-    fx_sup_dome_place(ctl, w, &sc);
+    fx_sup_disc_place(arg, w, &sc);
+    fx_sup_rings_place(arg, w, &sc);
+    fx_sup_dome_place(arg, w, &sc);
     for (i = 0; i < ctl->nb; i++) {
         w->cur = i;
         w->pos = w->bpos[i];
@@ -61,11 +61,11 @@ static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
             PSMTXConcat(m3, m4, ctl->full);
         }
         ctl->flags = 0;
-        fx_sup_motes_place(ctl, w, &sc);
-        fx_sup_disc_draw(ctl, w, &sc);
-        fx_sup_rings_draw(ctl, w, &sc);
-        fx_sup_dome_draw(ctl, w, &sc);
-        fx_sup_motes_draw(ctl, w, &sc);
+        fx_sup_motes_place(arg, w, &sc);
+        fx_sup_disc_draw(arg, w, &sc);
+        fx_sup_rings_draw(arg, w, &sc);
+        fx_sup_dome_draw(arg, w, &sc);
+        fx_sup_motes_draw(arg, w, &sc);
     }
     if (w->stage >= 0 && w->stage < 1) {
         w->grow += w->grow_rate;

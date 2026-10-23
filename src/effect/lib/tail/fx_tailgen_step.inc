@@ -7,13 +7,27 @@
  * placed there and turned toward the next point. The generator ends with its
  * life, which also drives the life of its history records.
  */
+/* The tail pool's free-slot search, indexed (fx_find_free_tail2 walks a pointer). */
+static inline s16 fx_find_free_tail2_ix(FxTail2* p, s32 n)
+{
+    s16 i;
+
+    for (i = 0; i < n; i++) {
+        if (p[i].life == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static s32 fx_tailgen_step(FxTailGen* g, s32 count)
 {
-    FxHist* hist;
-    FxTail2* tails;
     FxSpline sp;
     Vec p;
     s32 i;
+    FxHist* hist;
+    FxTail2* tails;
+    FxTail2* t;
     s32 j;
     s32 k;
     s32 tick;
@@ -83,18 +97,19 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
             continue;
         }
         for (j = 0; j < g->m; j++) {
-            slot = fx_find_free_tail2(tails, g->tail_count);
+            slot = fx_find_free_tail2_ix(tails, g->tail_count);
             if (slot >= 0) {
-                tails[slot] = g->proto;
-                tails[slot].pos = sp.out[j];
+                t = &tails[slot];
+                *t = g->proto;
+                t->pos = sp.out[j];
                 dx = sp.out[j + 1].x - sp.out[j].x;
                 dy = sp.out[j + 1].y - sp.out[j].y;
                 dz = sp.out[j + 1].z - sp.out[j].z;
                 len = fx_sqrtf(dx * dx + dz * dz);
-                tails[slot].rot.x = fx_atan2(len, dy);
-                tails[slot].rot.y = fx_atan2(dx, dz);
-                tails[slot].rot.z = 0.0f;
-                tails[slot].seed = (rand() >> 4) & 0xFF;
+                t->rot.x = fx_atan2(len, dy);
+                t->rot.y = fx_atan2(dx, dz);
+                t->rot.z = 0.0f;
+                t->seed = (rand() >> 4) & 0xFF;
             }
         }
     }

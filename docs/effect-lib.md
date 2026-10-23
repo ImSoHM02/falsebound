@@ -4405,3 +4405,48 @@ neighbourhoods), `rmapf.py` (register mapping ours to target), `dis2.py MOD FN S
 `d9.py`/`mcheck.py`/`rows.py`/`inl.py` (`build/e9`), `build/link1` (fsc.py), `build/nl` (linkmod.py).
 
 Not linked yet: z261, z273 (two functions each), z039 (b015's z-twin: `.rodata` 0x20 short, grid2 bodies), b104.
+
+## Link lane 13 (2026-10-23)
+
+Five modules linked (89 to 94 of 233): **z151**, **z039**, **b074**, **b077**, **b086**. Gates: `233 files OK`,
+`main.dol: OK`, `equiv_check` WARN 113 (cap 115), MISSING 0, `behav_check` 0 HIT / 38 SOFT, report.json fuzzy against the
+lane's start 31 rose (all to 100%), 0 dropped.
+
+* **Controller passed on as `arg`** (z151 `_unresolved`, `fx_sup_update`, `fx_heal_update`; each 2-3 words of one schedule
+  slot since lanes 9-11): the calls that take the controller get the `void* arg` parameter itself and only the field
+  accesses use the typed `ctl` copy. The parameter stays live past the first call, so its homing copy is emitted at the
+  entry (before the scratch argument's `addi` / the pool anchor's `lis`), while `ctl`, coalesced with it, keeps the local's
+  colour. A typed parameter gives the schedule but colours the controller with the parameters; the copy alone gives the
+  colours but schedules the copy late. In z151 all three calls take `arg` (`fx_surge16_init`, `fx_collect_targets_2_r2`,
+  `fx_surge16_step`), in the auras all eight place/draw calls (any subset containing the motes place was exact). z151 also
+  needed its own start's prototype after the `.init` pragma (it was declared before it and stayed in `.text`).
+* **z039 (the mote grid, b015's z-twin)**: its work area has the model positions in front (`Vec mpos[6]`, `cur`), so every
+  field after them sits 0x4C later than in `FxGi24Work`, and the step draws the grid once per target model; otherwise the
+  bodies are b015's. Written statement for statement like b015's exact bodies: `fx_grid2_init` (`u32 u; s32 i; u32 v;`,
+  `|=`, `0x4000`/`u << 14`), `fx_grid2_motes_place` (the wobble inline in the size sum), `fx_grid2_step` (the restart
+  written out like `fx_gi24_update`, constant-first stage test, then a counter-role search: the model loop on `n`, rows and
+  grid on `i`/`j` counting with `done`; the now unused `fx_grid2_restart` helper left `fxgrid2.h`), `fx_grid2_draw`
+  (`fx_grid24_draw_r1`'s locals, header order and u8 colour locals, the model offset `PSVECAdd` first in each test block).
+  `.rodata`: the grid's library start included uncalled as `fx_grid2_init_lib`, `fx_motes256_init_dead.inc` before
+  `fx_motes256_step`, both own starts after `_unresolved` (prototypes after the `.init` pragma; the `fx_grid2_init`
+  prototype left `fxlib.h`), the 00FF00FF template locals in `_unresolved`.
+* **`fx_tailgen_step`** (b074, b077, b086; 33 register words since lane L): the tail search as an indexed inline helper
+  (`fx_find_free_tail2_ix`, in the `.inc`; fixed the helper's pointer/count r4/r5 swap: 33 -> 28), the spawn through a
+  `FxTail2* t = &tails[slot];` pointer (28 -> 13), then the declaration order `i, hist, tails, t, j, k` (0; 6 of 720 orders).
+  The three modules linked with lane 9's writable `_unresolved` forms (`build/e9/b0xx_w.c` of that lane).
+
+Not solved (rows in `docs/hard-functions.md`): `fx_tubes_step` (the c10 permuter outputs are all non-semantic; trig
+temporaries, `segs` forms and integer declaration orders leave the registers unchanged: this function's colouring ignores
+declaration order), `fx_sup_dome_draw` / `fx_heal_wall_draw` (the hoisted `extsh` copies of `du`/`dv`: no local type,
+load order, initialiser or inline-helper shape makes MWCC convert an `lha`'d value again; dome 61/13 -> 59/10 with `dv`
+loaded before `du`, not committed), b104 (the twist spawn as an inline helper is too big for `-inline noauto`: it stays a
+call).
+
+Tools (worktree `build/e13/`): `pa.py MOD [FN]` (pool-anchor register and saved-GPR range per original function),
+`xmod.py MODA FNA MODB FNB [-v]` (two original functions side by side, relocations masked: shows when a twin differs only
+in offsets), `tc.py FILE.c FN... [--mod MOD]` (compile a toy file with a module's flags and print it), `wv.py BASE GEN LABEL
+OUT` (write one variant of a `srch.py` generator), generators `g_su1-3.py` (aura updates), `g_z151.py`, `g_g2s.py` (grid2
+step roles), `g_tg1-3.py` (tailgen helper, pointer, declaration order), `g_dd1-3.py` (dome draw), `g_b104.py`, specs
+`s_t1-3.py` (tubes). They need lane 10's `srch.py` (`build/e10`), lane 12's `v.py`/`gsub.py` (`build/e12`), lane 9's
+`d9.py`/`mcheck.py`/`rows.py`/`inl.py` (`build/e9`, with the sdk_tools path pointing at the main checkout) and
+`build/link1` (`fsc.py`), `build/nl` (`linkmod.py`).

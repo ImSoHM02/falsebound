@@ -7,8 +7,9 @@
 static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
 {
     s32 ret;
-    u32 i;
-    u32 k;
+    u32 u;
+    s32 i;
+    u32 v;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -18,7 +19,7 @@ static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
     } else {
         ret = 5;
     }
-    w->w94 = w->w94 | 0x10;
+    w->w94 |= 0x10;
     w->stage = 0;
     w->sub = 0;
     w->frame = 0;
@@ -29,9 +30,9 @@ static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
     if (w->wac > 0xC0) {
         w->wac = 0xC0;
     }
-    for (i = 0; i < 192; i++) {
-        w->prog[i] = ((s32)(i * -16384)) / 192;
-        w->start[i] = ctl->src;
+    for (v = 0; v < 192; v++) {
+        w->prog[v] = ((s32)(v * -0x4000)) / 192;
+        w->start[v] = ctl->src;
     }
     w->mode = 3;
     w->rate_a = 0x280;
@@ -54,10 +55,10 @@ static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
     w->amax2 = 0x60;
     w->f15d4 = 16.0f;
     for (i = 0; i < 24; i++) {
-        w->row_prog[i] = ((s32)(i * -16384)) / 24;
-        for (k = 0; k < 16; k++) {
-            w->prog_a[i][k] = 0;
-            w->prog_b[i][k] = w->row_prog[i] - ((s32)(k * 16384)) / 16;
+        w->row_prog[i] = ((s32)(i * -0x4000)) / 24;
+        for (u = 0; u < 16; u++) {
+            w->prog_a[i][u] = 0;
+            w->prog_b[i][u] = w->row_prog[i] - ((s32)(u << 14)) / 16;
         }
     }
     w->row_rate = 0x280;

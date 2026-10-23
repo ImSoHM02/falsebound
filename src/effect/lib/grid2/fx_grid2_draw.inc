@@ -3,8 +3,10 @@
  * fx_grid2_place): rotated squares with the whole texture, the angle from the sprite's number and its row. A ring sprite
  * is drawn while its row counter is positive, a grid sprite while its counter is strictly between 0 and 0x4000.
  */
-static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc)
+static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* s)
 {
+    s32 acc;
+    GfxOT* ot;
     FxQuad1C q;
     FxProjSlot vpx;
     GfxPrim p2;
@@ -12,26 +14,29 @@ static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc)
     Vec pt;
     Vec vp2;
     f32 depth;
-    GfxOT* ot;
     s32 i;
     s32 j;
     s32 a;
     f32 sz;
     f32 su;
     f32 sv;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     c = w->mpos[w->cur];
     ot = fn_800A1998();
     p2.flags = 0;
-    p2.tag = 0x28;
     p2.count_m1 = 0;
+    p2.tag = 0x28;
     p2.tex_layers = 0;
     p2.vtx_prog = 0x9B;
     p2.next = NULL;
     prim_set_mtx(&p2, 1);
     q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
+    q.hdr.tag = 0x70;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
@@ -49,15 +54,20 @@ static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 24; i++) {
         if (w->row_prog[i] > 0) {
-            PSVECAdd(&c, &sc->row_pos[i], &pt);
-            q.color.r = w->row_color[0];
-            q.color.g = w->row_color[1];
-            q.color.b = w->row_color[2];
-            q.color.a = sc->row_alpha[i];
-            a = i * 0x6580 + (i % 5) * 0x6983;
+            PSVECAdd(&c, &s->row_pos[i], &pt);
+            acc = i * 0x6580;
+            a = acc + (i % 5) * 0x6983;
+            cr = w->row_color[0];
+            cg = w->row_color[1];
+            cb = w->row_color[2];
+            ca = s->row_alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             math_world_to_view(&pt, ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
-            sz = sc->row_y[i];
+            sz = s->row_y[i];
             su = sz * fn_800A99F4(a - 0x2000);
             sv = sz * fn_800A99F4(a + 0x2000);
             q.v[0].pos = vp2;
@@ -76,17 +86,21 @@ static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc)
         }
     }
     for (i = 0; i < 24; i++) {
-        a = i * 0x6580 + (i % 5) * 0x6983;
         for (j = 0; j < 16; j++) {
             if (w->prog_b[i][j] > 0 && w->prog_b[i][j] < 0x4000) {
-                PSVECAdd(&c, &sc->pos[i][j], &pt);
-                q.color.r = w->g_color[0];
-                q.color.g = w->g_color[1];
-                q.color.b = w->g_color[2];
-                q.color.a = sc->alpha[i][j];
+                PSVECAdd(&c, &s->pos[i][j], &pt);
+                a = i * 0x6580 + (i % 5) * 0x6983;
+                cr = w->g_color[0];
+                cg = w->g_color[1];
+                cb = w->g_color[2];
+                ca = s->alpha[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
                 math_world_to_view(&pt, ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
-                sz = sc->y[i][j];
+                sz = s->y[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
                 q.v[0].pos = vp2;
