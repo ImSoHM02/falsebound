@@ -483,8 +483,8 @@ static void popup_reset(void)
  * popup_reset. */
 static void range_ring_init(void)
 {
-    MapScene* g = &g_map;
     s32 ang;
+    MapScene* g = &g_map;
     int k;
 
     g->unk90 = 0;
@@ -504,6 +504,7 @@ static void range_ring_init(void)
         g->range_ring.pt[k].z = g->range_radius * fn_800A99F4(ang + 0x4000);
         g->range_ring.pt[k].y = 0.0f;
     }
+    g->pointer.unk5AC = 1.0f;
 }
 
 /* Scene enter hook of the map scene: resume is 0 on a fresh entry (sets up the whole scene) and nonzero when the scene is entered again from
@@ -605,9 +606,9 @@ void fn_80025724(int resume)
             g->end_day = script->header.end_day;
             g->end_hour = script->header.end_hour;
             g->end_minute = script->header.end_minute;
-            start_total = g->day * 0xA8C0 + (g->hour * 0x708 + g->minute * 0x1E);
-            end_total = g->end_day * 0xA8C0 + (g->end_hour * 0x708 + g->end_minute * 0x1E);
+            end_total = g->end_day * 0xA8C0 + g->end_hour * 0x708 + g->end_minute * 0x1E;
             g->time_left = end_total;
+            start_total = g->day * 0xA8C0 + g->hour * 0x708 + g->minute * 0x1E;
             g->time_total = g->time_left = end_total - start_total;
             if ((g->hour == 0x12 && g->minute >= 0x2D) || g->hour > 0x12 || (g->hour == 6 && g->minute <= 0xF) || g->hour < 6) {
                 g->flags |= 0x100000;
@@ -684,7 +685,6 @@ void fn_80025724(int resume)
         fn_8000E210();
         fn_80008668();
         range_ring_init();
-        g->pointer.unk5AC = 1.0f;
         fn_80007480();
         fn_800072EC();
         fn_80007108();
@@ -780,9 +780,9 @@ void fn_80025724(int resume)
     g->pointer_mark.w = 20.0f;
     g->pointer_mark.h = 64.0f;
     fn_8000E5C8();
+    lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
     g->pointer_link.flags = 0x10000000;
     g->pointer_link.draw_count = 0;
-    lbl_80190CF4[1 - lbl_80190DA4].flags |= 0x80000000;
     g->pointer_link.blend = 0;
     g->pointer_link.width = 0x40;
     g->pointer_link.count = 2;
