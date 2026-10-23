@@ -28,14 +28,14 @@ for now.
 | HSD (sysdolphin) | 518 / 518 | 100.00% | 100.00% | 100.00% |
 | Dolphin SDK | 753 / 754 | 99.84% | 99.99% | 98.71% |
 | Runtime / MSL / TRK | 272 / 272 | 100.00% | 100.00% | 100.00% |
-| Sound driver | 57 / 76 | 54.94% | 98.28% | 16.76% |
+| Sound driver | 57 / 76 | 54.94% | 98.27% | 16.76% |
 | **Total** | 2648 / 2732 | 85.42% | 99.59% | 64.65% |
 
 **Effect modules (REL)**
 
 | Modules | Functions matched | Matched code | Fuzzy match | Linked code |
 |---|---:|---:|---:|---:|
-| 233 modules configured (94 linked) | 2386 / 3997 | 54.92% | 97.20% | 36.72% |
+| 233 modules configured (94 linked) | 2386 / 3997 | 54.92% | 97.17% | 36.72% |
 
 *Matched code* counts bytes of functions that match exactly; *fuzzy* is objdiff's partial-match score; *linked* is code in units built from C into the rebuilt binary. Generated locally by `tools/progress_report.py` from the build's objdiff report (`build/GYFEA4/report.json`) on every `ninja`; the output depends only on that report.
 <!-- progress:end -->
