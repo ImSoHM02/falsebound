@@ -16,9 +16,9 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
     s32 sw;
     s32 done;
     s32 ta;
-    s32 tb;
     s32 sa;
     s32 sb;
+    s32 tb;
 
     fn_800A1998();
     ta = w->t_a;
@@ -44,8 +44,8 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
         w->cur_b = w->bpos[0];
         w->nseg_b = 1;
     } else {
+        PSVECSubtract(&w->bpos[sa + 1], &w->bpos[sa], &d);
         p = &w->bpos[sa];
-        PSVECSubtract(&w->bpos[sa + 1], p, &d);
         w->cur_a.x = d.x * (f32)ta / 16384.0f;
         w->cur_a.y = d.y * (f32)ta / 16384.0f;
         w->cur_a.z = d.z * (f32)ta / 16384.0f;
@@ -74,8 +74,8 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
                 }
             }
         }
+        PSVECSubtract(&w->bpos[sb + 1], &w->bpos[sb], &d);
         p = &w->bpos[sb];
-        PSVECSubtract(&w->bpos[sb + 1], p, &d);
         w->cur_b.x = d.x * (f32)tb / 16384.0f;
         w->cur_b.y = d.y * (f32)tb / 16384.0f;
         w->cur_b.z = d.z * (f32)tb / 16384.0f;
@@ -113,7 +113,7 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
     fx_orbs_draw_a_r2((FxOrbView*)ctl, (struct FxOrbWorkA_fxorbsdrawar2*)w, (struct FxOrbScratchA_fxorbsdrawar2*)&sc);
     done = 0;
     for (i = 0; i < 256; i++) {
-        if (w->stage >= 0xFFFF && w->prog[i] < 0) {
+        if (0xFFFF <= w->stage && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
         } else {
             w->prog[i] += w->rate;

@@ -4285,3 +4285,42 @@ Tools (worktree `build/e9/`): `rankall.py` (module ranking), `mcheck.py MOD [SRC
 write the base to `build/`, not `src/`), `inl.py SRC OUT INC...`, `fam9.py`, `grfix.py`, `sr_gen.py`/`sr_*.py` (counter roles),
 `sp_*.py` (variant specs for lane 7's `vr.py`), `vrall.py`, `fix_pinit.py`. They need lane 7's `build/e7`, lane 6's
 `build/link6`, lane R's `build/r`, `build/link1`, `build/nl`, `build/run9` and `build/cw/sdk_tools`.
+
+## Link lane 10 (2026-10-23)
+
+Three modules linked (80 to 83 of 233): z097 and z149 (path stream; `fx_path_place_bc` and `fx_path_draw_bc` exact) and
+z111 (double path; `fx_dpath_step`, `fx_dpath_place_a`, `fx_dpath_draw_a`, `fx_dpath_swarm_place`, `fx_dual256_step` exact,
+`.rodata` identical). Also: `fx_dual256_step` exact in b091, b093, b147 too; z261 and z273 `.rodata` identical (the
+module's cloud start compiled after `_unresolved`, the 00FF00FF block added to `sup_unresolved.inc`, the cloud library start
+and a mote placer included uncalled), `fx_dual256_init_z261` exact in both, and their mote bodies exact (`fx_sup_motes_draw`,
+`fx_sup_motes_place`, `fx_heal_motes_draw`, `fx_heal_motes_place`). Exact effect functions by report.json 4,929 to 4,955; fuzzy 0 dropped; `equiv_check` WARN 114 (cap 115); `behav_check` 0 HIT / 38 SOFT.
+
+What it took:
+* **Path stream (z097, z149).** `fx_path_place_bc`: the first ring's two products into their own temps before the calls,
+  the second ring's clamped progress in its own function-scope variable `pc`, the float names per value searched (`y`/`r`,
+  then `r`/`x`) and the counter roles (`i, j` / `i, j, k`). `fx_path_draw_bc`: ring C's angle computed inside the inner `if`
+  (MWCC hoists it; in the middle loop it reordered the middle loop's induction pointers) and the counter roles. The module's
+  orb start (`fx_dual128_init_p1`, at 0x4B0 in `.init`) is compiled after `_unresolved`; the library copy included uncalled at
+  the pool place (`#define fx_dual128_init_p1 fx_dual128_init_lib`) provides the type and keeps the literals.
+* **Double path (z111).** `.rodata`: the cloud start `fx_dual256_init` after `_unresolved` (its prototype moved out of
+  `fxlib.h` into z111.c after the `.init` pragma: with the `fxlib.h` prototype the function stayed in `.text` and the REL
+  differed), the 00FF00FF block, and `fx_dual256_init_p1` included uncalled before `fx_dual256_step` for the 64.0 the target
+  carries there (`build/e10/litscan.py` finds bodies whose new literals match a missing run). `_unresolved`: the collect result
+  through `ret` (`ret = collect(...); } return ret;`), not `return collect(...)` (one extra branch). The bodies: see
+  `docs/effect-notes.md` (hoisted angle, per-role variables, running seed `a3`, statement order of the seed updates, the
+  call-first product `f1 = fn(p); f1 = f1 * r;`, `rb = fn(q + 0x4000); rb = (1.0f - rb) * g;`, declaration orders, `Vec d`
+  before `Vec off`, the u8 colour locals with the angle first, `fx_motes256_place(ctl, ...)`).
+* Tools (worktree `build/e10/`): `srch.py` with the generators `g_alts.py`, `g_declperm.py`, `g_roles.py`, `g_combo.py`,
+  `g_initperm.py`, `g_vars104.py`, `g_dome*.py`; `inst.py`; `litscan.py`; `rodsc.py`. They need `build/link1` (fsc.py) and
+  `build/e9` (`d9.py`, `mcheck.py`, `rod.py`, `rows.py`, `findseq.py`).
+
+Not linked yet:
+* z151: `_unresolved` 3 words (left for the permuter chain). b104: 12 register words (writable form `build/e10/b104_d1.c`).
+  z261: dome_place 6, dome_draw 109, update 123 (registers). z273: streaks_draw, wall_draw, update (`.rodata` identical).
+  b073/b146 (rib): `.rodata` needs a stripped rib library start with 1.5 where `fx_rib_init` has its first 1.4 (none of the
+  existing bodies has it: a stand-in) and a dual128 library start (12.0); `fx_rib_step` frame 64 bytes too big, `fx_rib_draw`,
+  `fx_rib_place`. b045: `.rodata` needs a stripped start with 20, 16, 2, 48, 32, 10, 12 and 24, 0.2 after the place body.
+* The step variables of a loop whose step clause advances them (`i++, d2 += K`) are initialised in the `for` header too
+  (`for (i = 0, d2 = 0x5358; ...)`): it fixed the schedule of `li i,0` against the colour conversion in both mote placers.
+* Tried briefly without gain: `fx_tubes_step` (preheader: `n4` placement, `<=`/`segs` forms, float initialisers). Read but
+  not retried: `fx_loops_step`, `fx_bolts_step`, the b061 afterimage block.

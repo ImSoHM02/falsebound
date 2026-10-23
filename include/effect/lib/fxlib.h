@@ -1820,7 +1820,7 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w);
 static void fx_dpath_place_a(FxOrb64Ctl* host, FxDPathWork* w, FxDPathScratch* s);
 static void fx_dpath_draw_a(FxOrb64Ctl* ctl, FxDPathWork* w, FxDPathScratch* sc);
 static void fx_dpath_swarm_place(void* unused, FxDPathWork* w, FxDPathScratch* s);
-static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
+/* fx_dual256_init: declared in z111.c after its .init pragma (a module start compiled into .init). */
 static void fx_dual256_step(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
 static void fx_motes128d_place_r1(void* unused, struct FxMotes128dWork_fxmotes128dplacer1* w, struct FxMotes128dScratch_fxmotes128dplacer1* s);
 static void fx_orbs256_draw_n4(FxOrbView* view3d, struct FxOrbs256Work_fxorbs256drawn4* w, struct FxOrbs256Scratch_fxorbs256drawn4* sc);

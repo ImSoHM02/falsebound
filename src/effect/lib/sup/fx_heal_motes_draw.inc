@@ -7,6 +7,10 @@ static void fx_heal_motes_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
 {
     GfxOT* ot;
     FxQuad1C q;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     FxPrim1 dead; /* the projected points go into its vertex */
     Vec vp2;
     f32 depth;
@@ -59,14 +63,18 @@ static void fx_heal_motes_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 48; i++) {
         if (w->mprog[i] > 0 && w->mprog[i] < 0x4000) {
-            q.color.r = w->mc[0];
-            q.color.g = w->mc[1];
-            q.color.b = w->mc[2];
-            q.color.a = s->ma[i];
+            cr = w->mc[0];
+            cg = w->mc[1];
+            cb = w->mc[2];
+            ca = s->ma[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             math_world_to_view(&s->mpos[i], ctl->full, &dead.pos, &depth);
+            a = i * 0x4850 + (i % 3) * 0x850 + base;
             vp2 = dead.pos;
             sz = s->msz[i] * w->size;
-            a = ((i % 3) * 0x850 + base) + i * 0x4850;
             su = sz * fn_800A99F4(a - 0x2000);
             sv = sz * fn_800A99F4(a + 0x2000);
             q.v[0].pos = vp2;
