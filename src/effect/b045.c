@@ -10,16 +10,29 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/init/fx_motes256_init_p4.inc" /* @text 0x3B8 */
-#include "effect/lib/gr45/fx_gr45_init.inc" /* @text 0x5D8 */
+#include "effect/lib/gr45/fx_gr45_init_dead.inc"
 #include "effect/lib/gr45/fx_gr45_update.inc" /* @text 0xAB8 */
 #include "effect/lib/gr45/fx_gr45_place.inc" /* @text 0xEB8 */
 #include "effect/lib/gr45/fx_gr45_sprites_draw.inc" /* @text 0x1244 */
 #include "effect/lib/gr45/fx_gr45_grid_place.inc" /* @text 0x1614 */
 #include "effect/lib/gr45/fx_gr45_grid_draw.inc" /* @text 0x1B18 */
+#include "effect/lib/gr45/fx_gr45_motes_dead.inc"
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x388) */
+
+/* The two starts are defined after _unresolved. */
+#include "effect/lib/init/fx_motes256_work.inc"
+static s32 fx_motes256_init_p4(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w);
+static s32 fx_gr45_init(FxWaveCtl* ctl, s32 unused, FxGr45Work* w);
 
 /*
  * The effect function of b045: the controller, the spark grid (FxGr45Work, +0x30C) and a 256-mote group behind it
@@ -56,12 +69,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        a = effect_get_arg_c();
-        b = effect_get_arg_b();
-        fn_800ACEB0(a, 0, 0xE);
-        fn_800ACEB0(a, 1, 0x11);
-        fn_800ACEB0(a, 2, 0x14);
-        fn_800ACEB0(b, 0, 1);
+        fx_set_target_joints3(0xE, 0x11, 0x14, 1);
         return 0;
     }
     ctl->running = 0;
@@ -114,3 +122,6 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/init/fx_motes256_init_p4.inc" /* @text 0x3B8 */
+#include "effect/lib/gr45/fx_gr45_init.inc" /* @text 0x5D8 */

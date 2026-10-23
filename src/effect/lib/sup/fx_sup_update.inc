@@ -7,8 +7,9 @@
  * (stage 3 when full), the sparkles run from stage 1 (from 0xFFFE they stop), two counters that nothing draws run from
  * stage 2, and from stage 0xFFFF the alpha level falls; at 0 the stage becomes 0x10000 (over).
  */
-static void fx_sup_update(FxSupCtl* ctl, s32 cmd, FxSupWork* w)
+static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
 {
+    FxSupCtl* ctl;
     FxSupScratch sc;
     f32 sz[3];
     Vec rot;
@@ -19,6 +20,7 @@ static void fx_sup_update(FxSupCtl* ctl, s32 cmd, FxSupWork* w)
     s32 i;
     s32 j;
 
+    ctl = arg;
     fx_sup_disc_place(ctl, w, &sc);
     fx_sup_rings_place(ctl, w, &sc);
     fx_sup_dome_place(ctl, w, &sc);

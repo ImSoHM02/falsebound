@@ -15,11 +15,11 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     Vec d;
     f32 t;
     f32 mag;
-    s32 fin;
-    s32 done;
     s32 i;
     s32 j;
     s32 n;
+    s32 done;
+    s32 fin;
 
     fn_800A1998();
     fin = 0;
@@ -31,30 +31,30 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     fx_sprites64_draw_r1((FxWaveHost230*)ctl, (struct FxSprites64Work_fxsprites64drawr1*)w, (struct FxSprites64Scratch_fxsprites64drawr1*)&sc);
     fx_grid24_draw_r1((FxOrbView*)ctl, (struct FxGridWork_fxgrid24drawr1*)w, (struct FxGridScratch_fxgrid24drawr1*)&sc);
     done = 0;
-    for (i = 0; i < 192; i++) {
-        if (0xFFFF <= w->stage && w->prog[i] < 0) {
-            w->prog[i] = 0x4000;
+    for (n = 0; n < 192; n++) {
+        if (0xFFFF <= w->stage && w->prog[n] < 0) {
+            w->prog[n] = 0x4000;
         } else {
-            w->prog[i] += w->rate;
+            w->prog[n] += w->rate;
         }
-        if (w->prog[i] > 0x4000) {
+        if (w->prog[n] > 0x4000) {
             if (w->stage < 0xFFFF) {
-                w->prog[i] -= 0x4000;
+                w->prog[n] -= 0x4000;
             } else {
                 done++;
-                w->prog[i] = 0x4000;
+                w->prog[n] = 0x4000;
             }
-            w->start[i] = w->path[FX_MOD(i, w->npts)];
+            w->start[n] = w->path[FX_MOD(n, w->npts)];
             b = w->path[2];
-            a = w->path[FX_MOD(i, w->npts)];
+            a = w->path[FX_MOD(n, w->npts)];
             PSVECSubtract(&a, &b, &d);
             mag = PSVECMag(&d);
-            PSVECSubtract(&ctl->dst, &w->path[FX_MOD(i, w->npts)], &e);
+            PSVECSubtract(&ctl->dst, &w->path[FX_MOD(n, w->npts)], &e);
             t = PSVECMag(&e) / mag;
-            w->end[i].x = d.x * t;
-            w->end[i].y = d.y * t;
-            w->end[i].z = d.z * t;
-            PSVECAdd(&w->start[i], &w->end[i], &w->end[i]);
+            w->end[n].x = d.x * t;
+            w->end[n].y = e.y;
+            w->end[n].z = d.z * t;
+            PSVECAdd(&w->start[n], &w->end[n], &w->end[n]);
         }
     }
     if (done >= 192) {

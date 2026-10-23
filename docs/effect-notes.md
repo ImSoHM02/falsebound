@@ -45,11 +45,11 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
 
-83 of 233 modules are linked (2026-10-23; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more), link lane 8 (b103), link lane 9 (eleven) and link lane 10 (three)):
+87 of 233 modules are linked (2026-10-23; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more), link lane 8 (b103), link lane 9 (eleven), link lane 10 (three) and link lane 11 (four)):
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
 b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b103, b111, b113, b114, b116, b117, b118, b129,
 b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
-b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149.
+b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149; link lane 11: b015, b045, b073, b146.
 
 ## 2. Workflow and gates
 
@@ -335,3 +335,9 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
 - **A struct base the target keeps in a register (`addi rX,w,off`, then `0(rX)`, `4(rX)` ...) can be an inlined pool step** written like the library's steps (link lane 12): b057/b061's afterimage block is `fx_afterimages_step(&w->ai, 1, w->frame)` with `for (i = 0; i < n; i++) { if (i != 0) ai++; if (...) fn_800ACDB8(...); }` (`src/effect/lib/common/afterimage_step.inc`). Helpers on `(ai, frame)` without the count loop, a local `ai`, one-pass loops and `void*` parameters all fold the base into the displacements. The test `ai->start && !(frame & ai->mask) && ...` (no `!= 0`, `frame & mask` in that order) set the last volatile registers.
 - **Burst/ribbon `_unresolved` leftovers after `famrun.py`** (link lane 12): b069's tube lives chained `life = life_max = 0x16` (that fixed a separate `li` for the ring-clear counter); b057 needed `fx_noise_fill` (`common/noise_fill.inc`), a `u8` mote delay (an `s8` adds an `extsb`) and the chained colour `color.r = color.g = color.b = 0x90` (store order 42 before 41).
 - **Declaration order does not move `fx_tubes_step`'s registers at all** (link lane 12: 1,080 orders of `i, j, k, n, n4, tick` with and without a named `segs` give the same score): its leftover is decided by the interference graph, not by declaration places.
+- **Raw `fn_800ACEB0` start blocks are the joint helpers** (link lane 11): a start that reads `effect_get_arg_c()`/`_b()` and sets attachment points is `fx_set_target_joints2/3` (b045: 33 -> 0 words; its own variables never existed) or the new `fx_set_target_joints4` (b015). Search the remaining unlinked starts for the raw pattern first.
+- **A 16-iteration loop with two copies of the body is a 32-iteration loop MWCC unrolled** (link lane 11, `fx_rib_step`: the target keeps the counter alive with one `addi` per two copies); the scr9 counters were the same.
+- **Two counters of unsigned type** (link lane 11, `fx_gr45_init`, `fx_gi24_init`): the spark loop on a `u32` declared after the grid counter, the grid point loop on the earlier `u32`; only then does the inner loop lose its zero-trip guard (`li` for the induction start instead of `mr` from the counter). In a module that includes the library copy of its own start, edit the `.inc` (the uncalled copy comes first in an inlined test file).
+- **A scratch area sized bigger than the original frame shifts the conversion temps** (`fx_rib_step`: 0x19B8 -> 0x1984, the end of the original frame; every callee view still fits): read the frame size before polishing registers.
+- **`Vec v[3]` for two used points** (link lane 11, b015 `_unresolved`: `&v[1]` hoisted into a callee-saved register, the third element only sizes the stack), the precedent of b116/b142's `Vec pt[3]`.
+- **Header store order differs per prim**: `fx_rib_draw`'s flat quad stores flags, tag, count_m1 (the textured one flags, count_m1, tag); search the order per header.

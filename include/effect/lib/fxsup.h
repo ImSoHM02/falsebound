@@ -143,7 +143,7 @@ typedef struct FxSupScratch {
 } FxSupScratch; /* size 0x2028 (the update frame: sc at 0xE0, int-to-float temporaries from 0x2108) */
 
 static s32 fx_sup_init(FxSupCtl* ctl, s32 cmd, FxSupWork* w);
-static void fx_sup_update(FxSupCtl* ctl, s32 cmd, FxSupWork* w);
+static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w);
 static void fx_sup_disc_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s);
 static void fx_sup_disc_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s);
 static void fx_sup_rings_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s);

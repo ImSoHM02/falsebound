@@ -1,7 +1,7 @@
 /*
  * Draws the 32 rings of the b073 family's ribbon effect (fx_rib_place put the centres, radii and alphas on the
  * scratch area): for each live ring (0 < prog < 0x8000) two rings of 33 points round its centre are built (radius
- * s->uv[m].u for both, the inner one's partner scaled by 0.7, the outer one's by 1.3), then 32 textured quads span the two rings (the scaled
+ * s->rad[m][0] for the inner ring, s->rad[m][1] for the outer one; each ring's partner scaled by 0.7 and 1.3), then 32 textured quads span the two rings (the scaled
  * ones give the screen-copy lookup), and 11 flat quads (every third segment of the second ring) close it.
  * Every other frame the ring points are turned by 0x400.
  */
@@ -14,13 +14,13 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
     Vec pts[4];
     Vec p[4];
     f32 depth[2];
-    GfxOT* ot;
+    s32 k;
     f32 zero;
-    s32 ang0;
+    s32 j;
     s32 ang;
     s32 m;
-    s32 j;
-    s32 k;
+    s32 ang0;
+    GfxOT* ot;
     s32 i;
 
     ot = fn_800A1998();
@@ -32,8 +32,8 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
     q2.hdr.flags = 0x82;
-    q2.hdr.count_m1 = 3;
     q2.hdr.tag = 0x58;
+    q2.hdr.count_m1 = 3;
     q2.hdr.tex_layers = 0;
     q2.hdr.vtx_prog = 0x9B9B9B9Bull;
     q2.hdr.next = NULL;
@@ -47,12 +47,11 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
         if (w->prog[m] > 0 && w->prog[m] < 0x8000) {
             zero = 0.0f;
             for (k = 0; k < 2; k++) {
-                /* both rings use the first radius (uv.u); the second (uv.v) is never read */
                 for (j = 0; j <= 32; j++) {
                     ang = ang0 + (j << 16) / 32;
-                    ra[k][j].x = s->uv[m].u * fn_800A99F4(ang);
+                    ra[k][j].x = s->rad[m][k] * fn_800A99F4(ang);
                     ra[k][j].y = zero;
-                    ra[k][j].z = s->uv[m].u * fn_800A99F4(ang + 0x4000);
+                    ra[k][j].z = s->rad[m][k] * fn_800A99F4(ang + 0x4000);
                     if (k == 0) {
                         rb[k][j].x = 0.7f * ra[k][j].x;
                         rb[k][j].y = 0.0f;

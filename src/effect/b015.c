@@ -9,19 +9,35 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/gi24/fx_gi24_init.inc" /* @text 0x450 */
-#include "effect/lib/init/fx_motes256_init_p2.inc" /* @text 0x9A4 */
+/* The grid's library start state (same body as b015's own): not called (stripped), its literals stay. */
+#define fx_gi24_init fx_gi24_init_lib
+#include "effect/lib/gi24/fx_gi24_init.inc"
+#undef fx_gi24_init
 #include "effect/lib/gi24/fx_gi24_update.inc" /* @text 0xBC0 */
 #include "effect/lib/gi24/fx_gi24_place.inc" /* @text 0x1060 */
 #include "effect/lib/sprite/fx_sprites64_draw_r1.inc" /* @text 0x14B8 */
 #include "effect/lib/grid/fx_grid24_place_r1.inc" /* @text 0x185C */
 #include "effect/lib/grid/fx_grid24_draw_r1.inc" /* @text 0x1CF0 */
+#include "effect/lib/init/fx_motes256_init_dead.inc"
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x21A8 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2790 */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2A1C */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x420) */
+
+/* The two starts are defined after _unresolved. */
+static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w);
+struct FxMotes256Work_p2;
+static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256Work_p2* w);
 
 /*
  * The effect function of b015 (z039 has the same): the controller with the two end points, the 192-spark grid part
@@ -35,21 +51,22 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
     /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxGi24Work* w = (FxGi24Work*)((u8*)ctl + 0x30C);
     FxMotes256bWork* m = (FxMotes256bWork*)((u8*)w + 0x2214);
     Vec dir;
-    Vec va;
-    Vec vb;
+    Vec v[3];
     s32 a;
     s32 b;
     s32 ret;
 
     if (cmd >= 0) {
         fx_gi24_init(ctl, cmd, w);
-        fx_motes256_init_p2(ctl, cmd, (FxMotes256Work_p2*)m);
+        fx_motes256_init_p2(ctl, cmd, (struct FxMotes256Work_p2*)m);
         ctl->done = 0;
         ctl->running = 0;
         ctl->frame = 0;
@@ -60,13 +77,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        a = effect_get_arg_c();
-        b = effect_get_arg_b();
-        fn_800ACEB0(a, 0, 0x13);
-        fn_800ACEB0(a, 1, 0x14);
-        fn_800ACEB0(a, 2, 0xF);
-        fn_800ACEB0(a, 3, 0x11);
-        fn_800ACEB0(b, 0, 1);
+        fx_set_target_joints4(0x13, 0x14, 0xF, 0x11, 1);
         return 0;
     }
     ctl->running = 0;
@@ -89,12 +100,12 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     fn_800ACE40(a, 2, &ctl->v8c);
     fn_800ACE40(a, 3, &ctl->v14c);
     if (ctl->frame >= 0x12 && m->mode < 0x10000) {
-        fn_800ACE40(a, 3, &va);
-        fn_800ACE40(a, 1, &vb);
-        PSVECAdd(&va, &vb, &ctl->src);
-        ctl->src.x = ctl->src.x * 0.5f;
-        ctl->src.y = ctl->src.y * 0.5f;
-        ctl->src.z = ctl->src.z * 0.5f;
+        fn_800ACE40(a, 3, &v[0]);
+        fn_800ACE40(a, 1, &v[1]);
+        PSVECAdd(&v[0], &v[1], &ctl->src);
+        ctl->src.x = ctl->src.x / 2.0f;
+        ctl->src.y = ctl->src.y / 2.0f;
+        ctl->src.z = ctl->src.z / 2.0f;
         fx_motes256_step(ctl, cmd, m);
     }
     fn_800ACE40(a, 2, &w->path[2]);
@@ -129,3 +140,6 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/gi24/fx_gi24_init.inc" /* @text 0x450 */
+#include "effect/lib/init/fx_motes256_init_p2.inc" /* @text 0x9A4 */

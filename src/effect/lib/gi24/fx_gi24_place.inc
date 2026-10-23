@@ -14,11 +14,11 @@ static void fx_gi24_place(FxWaveCtl* ctl, FxGi24Work* w, FxGi24Scratch* s)
     f32 wob;
     f32 mag;
     f32 t;
-    Vec d;
     Vec off;
     Vec e;
-    Vec a;
     Vec b;
+    Vec a;
+    Vec d;
 
     for (i = 0; i < 192; i++) {
         half = 0.4f * w->kB;
@@ -46,7 +46,7 @@ static void fx_gi24_place(FxWaveCtl* ctl, FxGi24Work* w, FxGi24Scratch* s)
             PSVECSubtract(&ctl->dst, &w->path[FX_MOD(i, w->npts)], &e);
             t = PSVECMag(&e) / mag;
             w->end[i].x = d.x * t;
-            w->end[i].y = d.y * t;
+            w->end[i].y = e.y;
             w->end[i].z = d.z * t;
             PSVECAdd(&w->start[i], &w->end[i], &w->end[i]);
         }

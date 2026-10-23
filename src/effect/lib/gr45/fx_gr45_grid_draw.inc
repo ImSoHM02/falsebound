@@ -5,7 +5,6 @@
 static void fx_gr45_grid_draw(FxWaveCtl* view3d, FxGr45Work* w, FxGr45Scratch* s)
 {
     s32 acc;
-    GfxOT* ot;
     FxQuad1C q;
     FxProjSlot vpx;
     GfxPrim p2;
@@ -13,6 +12,7 @@ static void fx_gr45_grid_draw(FxWaveCtl* view3d, FxGr45Work* w, FxGr45Scratch* s
     f32 depth;
     s32 i;
     s32 j;
+    GfxOT* ot;
     s32 a;
     f32 sz;
     f32 su;

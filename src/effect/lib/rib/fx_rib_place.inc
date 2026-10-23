@@ -1,17 +1,14 @@
 /*
  * Places the 32 rings of the b073 family's ribbon effect on the scratch area: ring k has the progress prog[k]
  * (the first 0x4000 grow the ring along the line, the next 0x4000 spin it round the end point). The ring's centre
- * (s->pts), its two radii (s->uv, used as the texture offset too) and the three alpha bytes of its colours
+ * (s->pts), its two radii (s->rad: the inner ring's and the outer ring's) and the three alpha bytes of its colours
  * (s->ca, cb, cc: full for the first half of the second phase, then fading out) are stored for fx_rib_draw.
  * `len` (the first word of the scratch) is the length of the line.
  */
 typedef struct FxRibScratch {
     /* 0x000 */ f32 len;
     /* 0x004 */ Vec pts[32];
-    /* 0x184 */ struct {
-        f32 u;
-        f32 v;
-    } uv[32];
+    /* 0x184 */ f32 rad[32][2];
     /* 0x284 */ u8 ca[32];
     /* 0x2A4 */ u8 cb[32];
     /* 0x2C4 */ u8 cc[32];
@@ -19,15 +16,15 @@ typedef struct FxRibScratch {
 
 static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
 {
-    s32 i;
+    s32 p26;
     s32 a;
     s32 b;
     s32 t;
     s32 t4;
-    s32 p20;
-    s32 p21;
+    s32 i;
     s32 p22;
-    s32 p26;
+    s32 p21;
+    s32 p20;
     f32 fa;
     f32 fb;
     f32 k;
@@ -35,8 +32,7 @@ static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
     p22 = 0x5423;
     p21 = 0x5863;
     p20 = 0x2356;
-    p26 = 0;
-    for (i = 0; i < 32; i++) {
+    for (i = 0, p26 = 0; i < 32; i++, p26 += 0x3832) {
         t = w->prog[i];
         a = t;
         b = t - 0x4000;
@@ -63,11 +59,11 @@ static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
         }
         k = ((f32)a * (w->kdc * fn_800A99F4(p22))) / 16384.0f;
         if (a < 0x4000) {
-            s->uv[i].u = k + (w->ke0 + ((w->ke8 * (f32)a) / 16384.0f));
-            s->uv[i].v = k + (w->ke4 + ((w->kec * (f32)a) / 16384.0f));
+            s->rad[i][0] = k + (w->ke0 + ((w->ke8 * (f32)a) / 16384.0f));
+            s->rad[i][1] = k + (w->ke4 + ((w->kec * (f32)a) / 16384.0f));
         } else {
-            s->uv[i].u = k + (w->ke0 + (w->ke8 * (1.0f + ((w->kf0 * (f32)b) / 16384.0f))));
-            s->uv[i].v = k + (w->ke4 + (w->kec * (1.0f + ((w->kf0 * (f32)b) / 16384.0f))));
+            s->rad[i][0] = k + (w->ke0 + (w->ke8 * (1.0f + ((w->kf0 * (f32)b) / 16384.0f))));
+            s->rad[i][1] = k + (w->ke4 + (w->kec * (1.0f + ((w->kf0 * (f32)b) / 16384.0f))));
         }
         fn_800A99F4(p26);
         fn_800A99F4(p26 + 0x4000);
@@ -81,9 +77,8 @@ static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
             s->cb[i] = (w->col[7] * t4) / 8192;
             s->cc[i] = (w->col[11] * t4) / 8192;
         }
+        p22 += 0x5853;
         p21 += 0x2358;
         p20 += 0x5358;
-        p26 += 0x3832;
-        p22 += 0x5853;
     }
 }

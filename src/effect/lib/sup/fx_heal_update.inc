@@ -5,8 +5,9 @@
  * counters: the disc grows in stage 0, the wall rises from stage 1 until 0xFFFF, the sparkles and streaks run from stage 1
  * (from 0xFFFF they stop at the top), and from stage 0xFFFF the alpha level falls; at 0 the stage becomes 0x10000.
  */
-static void fx_heal_update(FxSupCtl* ctl, s32 cmd, FxHealWork* w)
+static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)
 {
+    FxSupCtl* ctl;
     FxHealScratch sc;
     f32 sz[3];
     Vec rot;
@@ -17,6 +18,7 @@ static void fx_heal_update(FxSupCtl* ctl, s32 cmd, FxHealWork* w)
     s32 i;
     s32 j;
 
+    ctl = arg;
     fx_heal_disc_place(ctl, w, &sc);
     fx_heal_wall_place(ctl, w, &sc);
     fx_heal_motes_place(ctl, w, &sc);
