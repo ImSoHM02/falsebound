@@ -135,8 +135,6 @@ typedef struct FxZ30UpdBWork {
 struct FxDual128Work;
 struct FxZ30InitAWork;
 struct FxZ30InitBWork;
-static s32 fx_z30_init_a(FxWaveCtl* ctl, s32 cmd, struct FxZ30InitAWork* w);
-static s32 fx_z30_init_b(FxWaveCtl* ctl, s32 cmd, struct FxZ30InitBWork* w);
 static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w);
 static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w);
 

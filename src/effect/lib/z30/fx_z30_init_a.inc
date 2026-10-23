@@ -3,6 +3,8 @@
  * textures (the result is 5 when one is missing, else 0), copies the controller's source point and direction and fills
  * the tables (the point progress runs from 0 down to a full turn in sixteenths, the phases start at 0).
  */
+#ifndef FX_Z30_INIT_A_WORK_DEFINED
+#define FX_Z30_INIT_A_WORK_DEFINED
 typedef struct FxZ30InitAWork {
     /* 0x0000 */ GameTexBuf* tex[4];
     /* 0x0010 */ u8 pad10[0x1C];
@@ -82,6 +84,7 @@ typedef struct FxZ30InitAWork {
     /* 0x03E0 */ s32 k3e0;
     /* 0x03E4 */ u8 c3e4[3];
 } FxZ30InitAWork;
+#endif
 
 
 static s32 fx_z30_init_a(FxWaveCtl* ctl, s32 cmd, FxZ30InitAWork* w)
