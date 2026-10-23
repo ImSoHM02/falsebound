@@ -7,7 +7,6 @@
 static void fx_kuri_motes_place(FxSlfCtl* unused, FxKuriWork* w, FxKuriScratch* s)
 {
     f32 k2 = 1.2f;
-    f32 h2;
     s32 i;
     s32 q;
     s32 r;
@@ -17,6 +16,7 @@ static void fx_kuri_motes_place(FxSlfCtl* unused, FxKuriWork* w, FxKuriScratch* 
     f32 f;
     f32 g;
     f32 h;
+    f32 h2;
     f32 k;
 
     for (i = 0; i < 80; i++) {

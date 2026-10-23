@@ -14,9 +14,9 @@ static void fx_z298_swirl_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     Mtx m1;
     Mtx m2;
     Vec rot;
-    GfxOT* ot;
     int i;
     int j;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     if (ctl->flags & 1) {

@@ -64,9 +64,9 @@ static void fx_volley_trail_place_r3(FxWaveCtl* ctl, FxVolleyWork_fxvolleytrailp
             } else {
                 sc->alpha_t[i][j] = (u8)((w->col_t[3] * (0x4000 - p)) / 8192);
             }
+            c += 0x5853;
             a += 0x2358;
             b += 0x5358;
-            c += 0x5853;
         }
     }
 }

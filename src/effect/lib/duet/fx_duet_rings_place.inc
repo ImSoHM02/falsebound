@@ -39,9 +39,9 @@ static void fx_duet_rings_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc
             } else {
                 sc->alpha_r[i][j] = (w->col_r[3] * (0x4000 - p)) / 8192;
             }
+            c += 0x5853;
             a += 0x2358;
             b += 0x5358;
-            c += 0x5853;
         }
     }
 }

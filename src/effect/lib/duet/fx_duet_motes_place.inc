@@ -15,6 +15,7 @@ static void fx_duet_motes_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc
     s32 c = 0x5423;
     f32 r;
     f32 y;
+    f32 h;
 
     n = w->count;
     for (i = 0; i < n; i++) {
@@ -29,11 +30,11 @@ static void fx_duet_motes_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc
             if (w->kind_m[i][j] != 0) {
                 r = w->mb_r * fn_800A99F4(p);
                 y = r * fn_800A99F4(a + 0x4000);
-                r = r * fn_800A99F4(a);
+                h = r * fn_800A99F4(a);
                 sc->size_m[i][j] = w->m_size + fn_800A99F4(p) * (w->mb_s + w->mb_w * fn_800A99F4(c));
-                sc->pos_m[i][j].x = r * fn_800A99F4(b);
+                sc->pos_m[i][j].x = h * fn_800A99F4(b);
                 sc->pos_m[i][j].y = y + (w->mb_rise * (f32)p) / 16384.0f;
-                sc->pos_m[i][j].z = r * fn_800A99F4(b + 0x4000);
+                sc->pos_m[i][j].z = h * fn_800A99F4(b + 0x4000);
                 if (p < 0x2000) {
                     sc->alpha_m[i][j] = w->col_mb[3];
                 } else {
@@ -42,11 +43,11 @@ static void fx_duet_motes_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc
             } else {
                 r = w->ma_r * fn_800A99F4(p);
                 y = r * fn_800A99F4(a + 0x4000);
-                r = r * fn_800A99F4(a);
+                h = r * fn_800A99F4(a);
                 sc->size_m[i][j] = w->m_size + fn_800A99F4(p) * (w->ma_s + w->ma_w * fn_800A99F4(c));
-                sc->pos_m[i][j].x = r * fn_800A99F4(b);
+                sc->pos_m[i][j].x = h * fn_800A99F4(b);
                 sc->pos_m[i][j].y = y;
-                sc->pos_m[i][j].z = r * fn_800A99F4(b + 0x4000);
+                sc->pos_m[i][j].z = h * fn_800A99F4(b + 0x4000);
                 if (p < 0x2000) {
                     sc->alpha_m[i][j] = w->col_m[3];
                 } else {
@@ -54,9 +55,9 @@ static void fx_duet_motes_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc
                 }
             }
             PSVECAdd(&w->org_m[i][j], &sc->pos_m[i][j], &sc->pos_m[i][j]);
+            c += 0x5853;
             a += 0x2358;
             b += 0x5358;
-            c += 0x5853;
         }
     }
 }

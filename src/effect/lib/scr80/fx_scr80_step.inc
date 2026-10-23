@@ -141,7 +141,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
             if (w->flag_a != 0 && w->pa[i] < 0) {
                 w->pa[i] = 0x4000;
             } else {
-                w->pa[i] = (w->step_a * w->tick + w->pa[i]) + w->rate_a;
+                w->pa[i] += w->step_a * w->tick + w->rate_a;
             }
             if (w->pa[i] >= 0x4000) {
                 if (w->flag_a == 0) {
@@ -227,7 +227,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
             if (w->flag_c != 0 && w->pc[i] < 0) {
                 w->pc[i] = 0x4000;
             } else {
-                w->pc[i] = (w->step_c * w->tick + w->pc[i]) + w->rate_c;
+                w->pc[i] += w->step_c * w->tick + w->rate_c;
             }
             if (w->pc[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
