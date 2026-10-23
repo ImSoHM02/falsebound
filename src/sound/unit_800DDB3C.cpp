@@ -306,6 +306,44 @@ int fn_800DF684(int bank, int sound)
     return 1;
 }
 
+/*
+ * Restart the voices of the selected streams that are still playing and not busy (state 0x7F0). One helper for both
+ * loops in the original: the stream pointer `s` is shared, so the frontend splits its second live range into a late temp
+ * (the start loop's pointer is coloured after the induction value and the g_sd load), and `s` declared first gives the
+ * ready loop's address its register.
+ */
+static inline void snd_streams_restart(u32 m)
+{
+    SndStream* s;
+    u32 bit;
+    int i;
+
+    bit = 1;
+    for (i = 0; i < 6; i++) {
+        if (m & bit) {
+            s = &g_sd->stream[i];
+            if (s->flags == 0 || (s->state & 0x7F0)) {
+                m &= ~bit;
+            }
+        }
+        bit <<= 1;
+    }
+    for (i = 0; i < 6; i++) {
+        if (m & 1) {
+            s = &g_sd->stream[i];
+            SndVoice* v = &g_sd->voice[s->voice[0]];
+            v->vpb->pb.state = 1;
+            v->vpb->sync |= 4;
+            if (s->flags & 0x20000000) {
+                v = &g_sd->voice[s->voice[1]];
+                v->vpb->pb.state = 1;
+                v->vpb->sync |= 4;
+            }
+        }
+        m >>= 1;
+    }
+}
+
 // 0x800DEC70: run one sound script (a -1 terminated list of commands) for event `id`
 static inline void fadePitch(u32 mask, int time, int pitch, u32 bits)
 {
@@ -326,14 +364,14 @@ static inline void fadePitch(u32 mask, int time, int pitch, u32 bits)
     steps = time / 5;
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
-            SndStreamTail* t = SND_TAIL(SndStreamTail, i, 0xEC);
-            if (t->s.flags != 0) {
-                t->s.pitch_flags &= ~0xF0000;
-                t->s.pitch_flags |= bits;
-                t->s.pitch_target = pitch;
-                t->s.pitch_fixed = t->s.pitch << 8;
-                t->s.pitch_delta = ((pitch - t->s.pitch) << 8) / steps;
-                if (t->s.pitch_delta == 0) {
+            if (g_sd->stream[i].flags != 0) {
+                SndStream* t = &g_sd->stream[i];
+                t->pitch_flags &= ~0xF0000;
+                t->pitch_flags |= bits;
+                t->pitch_target = pitch;
+                t->pitch_fixed = t->pitch << 8;
+                t->pitch_delta = ((pitch - t->pitch) << 8) / steps;
+                if (t->pitch_delta == 0) {
                     fn_800DB604(SND_VF_STREAM_MASK, i, 0, bits);
                 }
             }
@@ -347,8 +385,7 @@ static inline void resumePaused(u32 mask)
 {
     int en = OSDisableInterrupts();
     int i;
-    int j;
-    u32 bit;
+    SndStream* s;
 
     if (mask == -1) {
         mask = 0;
@@ -363,7 +400,7 @@ static inline void resumePaused(u32 mask)
         u32 m = mask;
         for (i = 0; i < 6; i++) {
             if (m & 1) {
-                SndStream* s = &g_sd->stream[i];
+                s = &g_sd->stream[i];
                 if (s->flags != 0) {
                     s->state &= ~0x10;
                     g_sd->voice[s->voice[0]].state &= ~0x10;
@@ -373,27 +410,7 @@ static inline void resumePaused(u32 mask)
             m >>= 1;
         }
     }
-    bit = 1;
-    for (j = 0; j < 6; j++) {
-        if ((mask & bit) && (g_sd->stream[j].flags == 0 || (g_sd->stream[j].state & 0x7F0))) {
-            mask &= ~bit;
-        }
-        bit <<= 1;
-    }
-    for (i = 0; i < 6; i++) {
-        if (mask & 1) {
-            SndStream* s = &g_sd->stream[i];
-            AXVPB* vp = g_sd->voice[s->voice[0]].vpb;
-            vp->pb.state = 1;
-            vp->sync |= 4;
-            if (s->flags & 0x20000000) {
-                vp = g_sd->voice[s->voice[1]].vpb;
-                vp->pb.state = 1;
-                vp->sync |= 4;
-            }
-        }
-        mask >>= 1;
-    }
+    snd_streams_restart(mask);
     OSRestoreInterrupts(en);
 }
 
@@ -450,8 +467,13 @@ int fn_800DEC70(u16 arg, int id)
             p += 2;
             switch (op) {
             case 16:
-                fn_800DE6C8(m, p[0], p[1], p[2], 0x4000, 2);
-                p += 3;
+                {
+                    int slot = p[0];
+                    int t = p[1];
+                    int vol = p[2];
+                    p += 3;
+                    fn_800DE6C8(m, slot, t, vol, 0x4000, 2);
+                }
                 break;
             case 17:
                 time = p[0];
@@ -472,8 +494,13 @@ int fn_800DEC70(u16 arg, int id)
             resumePaused(m);
             switch (op) {
             case 16:
-                fn_800DE6C8(m, p[0], p[1], p[2], 0x1000, 1);
-                p += 3;
+                {
+                    int slot = p[0];
+                    int t = p[1];
+                    int vol = p[2];
+                    p += 3;
+                    fn_800DE6C8(m, slot, t, vol, 0x1000, 1);
+                }
                 break;
             case 17:
                 time = p[0];
@@ -739,44 +766,6 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
     }
     OSRestoreInterrupts(en);
     return ok;
-}
-
-/*
- * Restart the voices of the selected streams that are still playing and not busy (state 0x7F0). One helper for both
- * loops in the original: the stream pointer `s` is shared, so the frontend splits its second live range into a late temp
- * (the start loop's pointer is coloured after the induction value and the g_sd load), and `s` declared first gives the
- * ready loop's address its register.
- */
-static inline void snd_streams_restart(u32 m)
-{
-    SndStream* s;
-    u32 bit;
-    int i;
-
-    bit = 1;
-    for (i = 0; i < 6; i++) {
-        if (m & bit) {
-            s = &g_sd->stream[i];
-            if (s->flags == 0 || (s->state & 0x7F0)) {
-                m &= ~bit;
-            }
-        }
-        bit <<= 1;
-    }
-    for (i = 0; i < 6; i++) {
-        if (m & 1) {
-            s = &g_sd->stream[i];
-            SndVoice* v = &g_sd->voice[s->voice[0]];
-            v->vpb->pb.state = 1;
-            v->vpb->sync |= 4;
-            if (s->flags & 0x20000000) {
-                v = &g_sd->voice[s->voice[1]];
-                v->vpb->pb.state = 1;
-                v->vpb->sync |= 4;
-            }
-        }
-        m >>= 1;
-    }
 }
 
 // 0x800DE348: stop the selected streams (fade out is the caller's business)
