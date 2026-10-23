@@ -53,7 +53,6 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        n = 9;
         lp->rx = lp->rx + lp->drx;
         lp->ry = lp->ry + lp->dry;
         lp->pos.x = lp->pos.x + lp->dpos.x;
@@ -62,9 +61,8 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
         lp->rot.x = lp->rot.x + lp->drot.x;
         lp->rot.y = lp->rot.y + lp->drot.y;
         lp->rot.z = lp->rot.z + lp->drot.z;
-        if (lp->nseg <= 9) {
-            n = lp->nseg;
-        }
+        n = lp->nseg;
+        n = n > 9 ? 9 : n;
         rate = 90.0f / n;
         math_mtx_euler(cam, &lp->rot);
         math_mtx_translate_apply(cam, &lp->pos);
