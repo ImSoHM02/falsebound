@@ -19,10 +19,10 @@ static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)
     s32 j;
 
     ctl = arg;
-    fx_heal_disc_place(ctl, w, &sc);
-    fx_heal_wall_place(ctl, w, &sc);
-    fx_heal_motes_place(ctl, w, &sc);
-    fx_heal_streaks_place(ctl, w, &sc);
+    fx_heal_disc_place(arg, w, &sc);
+    fx_heal_wall_place(arg, w, &sc);
+    fx_heal_motes_place(arg, w, &sc);
+    fx_heal_streaks_place(arg, w, &sc);
     for (i = 0; i < ctl->nb; i++) {
         w->pos = w->bpos[i];
         w->pos.y = 0.0f;
@@ -59,10 +59,10 @@ static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)
             PSMTXConcat(m3, m4, ctl->full);
         }
         ctl->flags = 0;
-        fx_heal_disc_draw(ctl, w, &sc);
-        fx_heal_wall_draw(ctl, w, &sc);
-        fx_heal_motes_draw(ctl, w, &sc);
-        fx_heal_streaks_draw(ctl, w, &sc);
+        fx_heal_disc_draw(arg, w, &sc);
+        fx_heal_wall_draw(arg, w, &sc);
+        fx_heal_motes_draw(arg, w, &sc);
+        fx_heal_streaks_draw(arg, w, &sc);
     }
     if (w->stage >= 0 && w->stage < 1) {
         w->grow += w->grow_rate;

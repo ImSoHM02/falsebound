@@ -11,8 +11,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w);
-
 /* @text 0x170 _unresolved (below) */
 /* @text 0x59C fx_surge16_init (below) */
 /* The surge library's start state (the same body as the module's own init below): not called, the linker strips it;
@@ -31,6 +29,16 @@ static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w);
 #include "effect/lib/surge16/fx_surge16_bursts_draw.inc" /* @text 0x2A1C */
 #include "effect/lib/prim/fx_pulses4_step_r1.inc" /* @text 0x3200 */
 #include "effect/lib/surge/fx_surge_pulses_draw_r1.inc" /* @text 0x33A8 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
+/* The module's own start, compiled after _unresolved: declared here so that it goes into .init too. */
+static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w);
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_r2.inc" /* @text 0x30 */
@@ -61,9 +69,9 @@ s32 _unresolved(void* arg, s32 cmd)
     if (cmd >= 0) {
         cam_get_eye(0, &w->cam_eye);
         cam_get_interest(0, &w->cam_at);
-        ret = fx_surge16_init((FxWaveCtl*)ctl, cmd, w);
+        ret = fx_surge16_init(arg, cmd, w);
         if (ret == 0) {
-            return fx_collect_targets_2_r2(ctl, cmd);
+            return fx_collect_targets_2_r2(arg, cmd);
         }
         return ret;
     }
@@ -89,7 +97,7 @@ s32 _unresolved(void* arg, s32 cmd)
     fn_8009575C(ctl->a[0], 0, &w->sb);
     fn_8009575C(ctl->a[0], 1, &w->sa);
     if (ctl->frame >= 0x48 && w->stage < 0x10000) {
-        fx_surge16_step(ctl, cmd, w);
+        fx_surge16_step(arg, cmd, w);
     }
     if (ctl->frame >= 0x50 && w->moving < 1) {
         w->moving = 1;
