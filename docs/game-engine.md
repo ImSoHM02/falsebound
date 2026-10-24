@@ -894,7 +894,7 @@ energy.
 Nine monster pairs and three trios (`battle_combo_pair/trio`) combine into a result monster built from the average experience of
 the combiners. The three Egyptian Gods (`0xA1-0xA3`) are summoned the same way (`fn_800B3DB8`). After a skill card's effect module, battle phase `0x6D` calls `fn_800B3FF8(side, mon, 0)`: the acting monster's index goes to the animation-cue step `fn_800B99B0`, and the summon step `fn_800B3DB8` gets 0 (our C had the two swapped until 2026-10-21; found by `tools/behav_check.py`). A summon switches to a special arena
 (`0x11` for the player, `0x0E` for the enemy, `0x12` if the enemy has a god too) and turns an enemy god into its alternate form
-(`id + 0x13`). Fleeing (`fn_800B9EBC`) depends on a speed comparison.
+(`id + 0x13`). Fleeing (command `0xA`, phases `0x71`-`0x74`) succeeds with a chance in percent: `unk3F4` starts at `energy * 20 + 50`, then `fn_800B9EBC` adds `255 - MonsterStats.unk4` for each of the fleeing side's monsters that can act and subtracts the same for the other side's, clamps to 0..100 and returns `chance > (s32)(100 * HSD_Rand() / 65536)`. (Our C compared the other way, which inverted the chance, until 2026-10-25: the target's branch-free compare has the same instructions in both directions and differs only in which of r0/r4 holds which value; found by matching lane G9.)
 
 #### How a battle ends
 

@@ -3950,7 +3950,7 @@ s32 fn_800B9EBC(s32 side)
     }
     t = b->unk3F4;
     b->unk3F4 = EFFECT_MAX0(t) < 100 ? EFFECT_MAX0(t) : 100;
-    return b->unk3F4 < (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));
+    return b->unk3F4 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));
 }
 
 /* @fn fn_800B9D88 */
@@ -4019,7 +4019,7 @@ s32 fn_800B9C60(s32 side)
 }
 
 /* @fn fn_800B9BBC */
-s32 fn_800B9BBC(s32 side, s32 mon, s32 force)
+s32 fn_800B9BBC(s32 side, s32 mon, int force)
 {
     ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
     u8 id;
@@ -5991,7 +5991,7 @@ s32 fn_800B5918(s32 side, s32 mon, s32 mask)
 }
 
 /* @fn fn_800B581C */
-void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon)
+void fn_800B581C(s32 side, s32 mon, int tside, s32 tmon)
 {
     BattleSide* tsd;
     BattleMonster* tm;
@@ -7055,7 +7055,7 @@ void fn_800B3080(void)
 }
 
 /* @fn fn_800B2CEC */
-void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color)
+void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 color)
 {
     BattleState* b = &lbl_801BF7E0;
     s32 mask = 0;
