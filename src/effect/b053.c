@@ -6,6 +6,10 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -20,6 +24,14 @@
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x369C */
 #include "effect/lib/ring/fx_tubes_step.inc" /* @text 0x3E5C */
 #include "effect/lib/ring/fx_coils_step.inc" /* @text 0x4828 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x106C) */
@@ -50,20 +62,20 @@ typedef struct B053Work {
 
 s32 _unresolved(B053Work* w, s32 cmd)
 {
-    static const GXColor c_coil_a = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_coil_b = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_tube_b = { 0xC0, 0x00, 0x20, 0x00 };
-    static const GXColor c_tube_a = { 0xC0, 0x60, 0x80, 0x80 };
-    static const GXColor c_tail_a = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_tail_b = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x28 };
-    static const GXColor c_debris = { 0xC0, 0x30, 0x50, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
+    static GXColor c_coil_a = { 0x80, 0x80, 0x80, 0x00 };
+    static GXColor c_coil_b = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_tube_b = { 0xC0, 0x00, 0x20, 0x00 };
+    static GXColor c_tube_a = { 0xC0, 0x60, 0x80, 0x80 };
+    static GXColor c_tail_a = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_tail_b = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_disc0a = { 0x00, 0x00, 0x80, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x28 };
+    static GXColor c_debris = { 0xC0, 0x30, 0x50, 0x80 };
+    static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
     GfxOT* ot;
     GXColor col;
     Vec b;
@@ -122,7 +134,7 @@ s32 _unresolved(B053Work* w, s32 cmd)
     case 0x28:
         fn_800AD180(w->source, &v);
         v.y = 17.0f;
-        for (i = 0; i < 24; i++) {
+        for (tick = 0; tick < 24; tick++) {
             slot = fx_find_free_coil(w->coils, 50);
             if (slot >= 0) {
                 u8 lf;
@@ -157,12 +169,12 @@ s32 _unresolved(B053Work* w, s32 cmd)
         d.x = 0.5f * (b.x - a.x);
         d.y = 0.5f * (b.y - a.y);
         d.z = 0.5f * (b.z - a.z);
-        for (i = 0; i < 5; i++) {
+        for (j = 0; j < 5; j++) {
             slot = fx_find_free_tube(w->tubes, 10);
             if (slot >= 0) {
                 w->tubes[slot].life_max = 0x18;
                 w->tubes[slot].life = 0x18;
-                w->tubes[slot].delay = i * 2;
+                w->tubes[slot].delay = j * 2;
                 w->tubes[slot].flags = 1;
                 w->tubes[slot].color_b = c_tube_b;
                 w->tubes[slot].color_a = c_tube_a;
@@ -170,9 +182,9 @@ s32 _unresolved(B053Work* w, s32 cmd)
                 w->tubes[slot].radius = 0.0f;
                 w->tubes[slot].dradius = 1.20000005f;
                 w->tubes[slot].half = 1.0f;
-                w->tubes[slot].pos.x = b.x + d.x * (f32)i;
-                w->tubes[slot].pos.y = b.y + d.y * (f32)i;
-                w->tubes[slot].pos.z = b.z + d.z * (f32)i;
+                w->tubes[slot].pos.x = b.x + d.x * (f32)j;
+                w->tubes[slot].pos.y = b.y + d.y * (f32)j;
+                w->tubes[slot].pos.z = b.z + d.z * (f32)j;
                 len = fx_sqrtf(d.x * d.x + d.z * d.z);
                 w->tubes[slot].rot.x = fx_atan2(len, d.y);
                 w->tubes[slot].rot.y = fx_atan2(d.x, d.z);
@@ -182,7 +194,7 @@ s32 _unresolved(B053Work* w, s32 cmd)
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x18;
                 w->tails[slot].life = 0x18;
-                w->tails[slot].delay = i * 2;
+                w->tails[slot].delay = j * 2;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex[2];
                 w->tails[slot].variant = 2;
@@ -196,9 +208,9 @@ s32 _unresolved(B053Work* w, s32 cmd)
                 w->tails[slot].fade = 0xC;
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
-                w->tails[slot].pos.x = b.x + d.x * (f32)(i + 1);
-                w->tails[slot].pos.y = b.y + d.y * (f32)(i + 1);
-                w->tails[slot].pos.z = b.z + d.z * (f32)(i + 1);
+                w->tails[slot].pos.x = b.x + d.x * (f32)(j + 1);
+                w->tails[slot].pos.y = b.y + d.y * (f32)(j + 1);
+                w->tails[slot].pos.z = b.z + d.z * (f32)(j + 1);
                 a.x = -d.x;
                 a.y = -d.y;
                 a.z = -d.z;

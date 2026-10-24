@@ -6,6 +6,10 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -20,8 +24,17 @@
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4AFC */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x5118 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x5914 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+#include "effect/lib/common/shake_step.inc"
 /* @text 0x30 _unresolved (size 0xCA8) */
 
 /*
@@ -52,36 +65,33 @@ typedef struct B097Work {
     /* 0x2D58 */ u8 noise[256];
 } B097Work;
 
-s32 _unresolved(B097Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_rb_a = { 0x50, 0x50, 0xC0, 0x80 };
-    static const GXColor c_rb_b = { 0x50, 0x50, 0x80, 0x10 };
-    static const GXColor c_pr_a = { 0x20, 0x20, 0x80, 0x40 };
-    static const GXColor c_pr_b = { 0x50, 0x50, 0x80, 0x80 };
-    static const GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_loop_b = { 0x80, 0x80, 0x90, 0x80 };
-    static const GXColor c_loop_a = { 0x00, 0x00, 0x90, 0x00 };
-    static const GXColor c_debris = { 0x30, 0x30, 0xC0, 0x90 };
-    static const GXColor c_tail_a = { 0xA0, 0x10, 0x40, 0x80 };
-    static const GXColor c_tail_b = { 0xA0, 0x10, 0x40, 0x60 };
-    static const GXColor c_light = { 0x6F, 0x80, 0xFF, 0xFF };
+    static GXColor c_rb_a = { 0x50, 0x50, 0xC0, 0x80 };
+    static GXColor c_rb_b = { 0x50, 0x50, 0x80, 0x10 };
+    static GXColor c_pr_a = { 0x20, 0x20, 0x80, 0x40 };
+    static GXColor c_pr_b = { 0x50, 0x50, 0x80, 0x80 };
+    static GXColor c_beam0 = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_disc1a = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_loop_b = { 0x80, 0x80, 0x90, 0x80 };
+    static GXColor c_loop_a = { 0x00, 0x00, 0x90, 0x00 };
+    static GXColor c_debris = { 0x30, 0x30, 0xC0, 0x90 };
+    static GXColor c_tail_a = { 0xA0, 0x10, 0x40, 0x80 };
+    static GXColor c_tail_b = { 0xA0, 0x10, 0x40, 0x60 };
+    static GXColor c_light = { 0x6F, 0x80, 0xFF, 0xFF };
+    B097Work* w;
     GfxOT* ot;
+    Vec b;
+    Vec a;
     Vec tv;
     Vec v;
-    Vec a;
-    Vec b;
-    Vec sv;
     GXColor col;
-    f32 d;
-    f32 dx;
-    f32 dy;
-    f32 dz;
+    Vec dv;
     s32 i;
     s32 j;
     s32 k;
@@ -89,12 +99,13 @@ s32 _unresolved(B097Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B097Work));
+        memset(arg, 0, sizeof(B097Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -138,9 +149,9 @@ s32 _unresolved(B097Work* w, s32 cmd)
         w->ribbon[0].handle = w->target;
         w->ribbon[0].color_a = c_rb_a;
         w->ribbon[0].color_b = c_rb_b;
-        for (i = 0; i < w->ribbon[0].n + 1; i++) {
-            w->ribbon[0].ring[1][i] = -1;
-            w->ribbon[0].ring[0][i] = -1;
+        for (k = 0; k < w->ribbon[0].n + 1; k++) {
+            w->ribbon[0].ring[1][k] = -1;
+            w->ribbon[0].ring[0][k] = -1;
         }
         w->ribbon[0].width = 0.600000024f;
         w->prisms[0].pad2 = 0xA9;
@@ -197,8 +208,7 @@ s32 _unresolved(B097Work* w, s32 cmd)
         for (j = 0; j < 3; j++) {
             slot = fx_find_free_loop(w->loops, 4);
             if (slot >= 0) {
-                w->loops[slot].life_max = 0x18;
-                w->loops[slot].life = 0x18;
+                w->loops[slot].life = w->loops[slot].life_max = 0x18;
                 w->loops[slot].delay = j * 4;
                 w->loops[slot].flags = 1;
                 w->loops[slot].color_b = c_loop_b;
@@ -282,22 +292,22 @@ s32 _unresolved(B097Work* w, s32 cmd)
         return 5;
     }
     if (w->frame >= 1 && w->frame < 0x18) {
-        w->ribbon[0].width = w->ribbon[0].width + 0.0500000007f;
+        w->ribbon[0].width += 0.0500000007f;
     }
     if (w->frame >= 0x96 && w->frame < 0x9F) {
         w->ribbon[0].width = w->ribbon[0].width - 0.100000001f;
     }
     fn_800ACE40(w->target, 0, &a);
     fn_800ACE40(w->target, 1, &b);
-    dx = b.x - a.x;
-    dy = b.y - a.y;
-    dz = b.z - a.z;
-    w->pb.x = a.x + dx * w->ribbon[0].width;
-    w->pb.y = a.y + dy * w->ribbon[0].width;
-    w->pb.z = a.z + dz * w->ribbon[0].width;
-    w->pa.x = a.x + 0.600000024f * dx;
-    w->pa.y = a.y + 0.600000024f * dy;
-    w->pa.z = a.z + 0.600000024f * dz;
+    dv.x = b.x - a.x;
+    dv.y = b.y - a.y;
+    dv.z = b.z - a.z;
+    w->pb.x = a.x + dv.x * w->ribbon[0].width;
+    w->pb.y = a.y + dv.y * w->ribbon[0].width;
+    w->pb.z = a.z + dv.z * w->ribbon[0].width;
+    w->pa.x = a.x + 0.600000024f * dv.x;
+    w->pa.y = a.y + 0.600000024f * dv.y;
+    w->pa.z = a.z + 0.600000024f * dv.z;
     w->prisms[0].half = 1.5f;
     if (w->frame < 0x9F) {
         w->light.life_max = 8;
@@ -348,36 +358,7 @@ s32 _unresolved(B097Work* w, s32 cmd)
         }
     }
     fx_burst_step(&w->burst, ot, w->frame);
-    if (w->shake.life == 0) {
-        tick = 0;
-    } else if (w->shake.delay != 0) {
-        w->shake.delay--;
-        tick = 0;
-    } else {
-        w->shake.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (w->shake.life == 0) {
-            cam_set_eye(-1, &w->shake.eye);
-            cam_set_interest(-1, &w->shake.interest);
-        } else {
-            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
-                if (w->shake.factor != 0.0f) {
-                    w->shake.amp = w->shake.amp * w->shake.factor;
-                }
-                d = -w->shake.amp;
-            } else {
-                d = w->shake.amp;
-            }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
-        }
-    }
+    fx_cam_shake_step(&w->shake);
     fx_debris_step(w->debris, ot, 100);
     fx_splines_step(w->ribbon, ot, 1);
     fx_discs_step(w->discs, ot, 3);

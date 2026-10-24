@@ -49,7 +49,7 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
 b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b103, b111, b113, b114, b116, b117, b118, b129,
 b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
-b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149; link lane 11: b015, b045, b073, b146.
+b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149; link lane 11: b015, b045, b073, b146; link lane 15 (2026-10-24): z154, b053, b094, b097, b166.
 
 ## 2. Workflow and gates
 
