@@ -14,6 +14,7 @@ static void fx_vz069_rings_place(void* unused, FxVz069Work* w, FxVz069Scratch* s
     s32 i;
     s32 j;
     s32 t;
+    s32 a;
     s32 base = w->spin16 * w->frame;
     s32 c = 0x5423;
     s32 al = (w->col16[3] * w->level) / 16384;
@@ -35,10 +36,10 @@ static void fx_vz069_rings_place(void* unused, FxVz069Work* w, FxVz069Scratch* s
         off.y = 0.0f;
         off.z = d * fn_800A99F4(t + 0x4000);
         for (j = 0; j < 12; j++) {
-            t = base + (j * 0x10000) / 12;
-            s->r16pos[i][j].x = r * fn_800A99F4(t);
+            a = base + (j * 0x10000) / 12;
+            s->r16pos[i][j].x = r * fn_800A99F4(a);
             s->r16pos[i][j].y = y;
-            s->r16pos[i][j].z = r * fn_800A99F4(t + 0x4000);
+            s->r16pos[i][j].z = r * fn_800A99F4(a + 0x4000);
             PSVECAdd(&off, &s->r16pos[i][j], &s->r16pos[i][j]);
             PSVECAdd(&w->centre, &s->r16pos[i][j], &s->r16pos[i][j]);
             s->r16size[i][j] = w->s16k[0] + ((f32)q * (w->s16k[1] + (f32)fx_fabs(w->s16k[2] * fn_800A99F4(c)))) / 16384.0f;
