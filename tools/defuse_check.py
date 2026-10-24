@@ -3,40 +3,71 @@
 
 A function whose instructions match the original's except for register numbers looks harmless in objdiff, but a
 register difference can hide a real behaviour difference: MWCC's branch-free compare idioms (subfc/subfe/adde,
-srawi/addze, ...) use the same instructions for a < b and for b < a, so only which register holds which value
+srawi/addze/and, ...) use the same instructions for a < b and for b < a, so only which register holds which value
 tells them apart (effect.c fn_800B9EBC compared the flee chance the wrong way round and both earlier checkers
-read it as register-only, 2026-10-24). This tool takes every non-exact function whose instruction sequence equals
-the original's with register fields masked (and relocated immediates compared by what they point at), runs
-reaching definitions over both sides on the shared control-flow graph, and checks that every register operand
-reads the same defining instructions (by position and operand slot) in ours and in the original. A pure register
-renaming (allocation, colouring) passes by construction; a swapped operand, a value taken from the wrong earlier
-instruction or a register left over from another path does not.
+read it as register-only, 2026-10-24). equiv_check compares bags of calls, data and constants; behav_check
+follows values into memory and calls; neither looks at which instruction feeds which.
+
+Method. Every non-exact function with the same instruction count as the original is decoded on both sides
+(register fields masked; relocated immediates compared by what they point at: symbol, or the bytes of a pool
+constant; displacements off a base register compared after the dataflow, see below). The basic blocks must be
+the same. Inside a block the instructions must match in order, or as a multiset (MWCC's scheduler moves
+independent instructions): then ours are paired with the original's by opcode key refined by data-flow context
+(Weisfeiler-Lehman colours: the keys of what each operand reads and of what reads each result), the k-th of a
+colour with the k-th, and the pairing must not move a load or store across a store or call it may alias.
+Reaching definitions run on both sides over the shared control-flow graph; each definition gets a value number
+(a pure instruction's opcode key plus the values its operands read; loads, call results, loop-carried values
+and entry values keep their position as their name). Then, instruction by instruction in the original's order:
+a pure instruction must compute the same value, any other instruction (store, compare feeding a branch, call,
+return) must read the same values in each operand slot. A pure register renaming or a legal rescheduling passes;
+a swapped operand, a value taken from the wrong earlier instruction, a different array index register, or a
+register left over from another path does not.
+
+Value numbering is transparent to: mr / addi rD,rA,0 / fmr copies; association of integer add chains (compared
+at the chain's root); commutative operands; a mask or sign extension that keeps every bit a later rotate-and-mask
+reads (a u8/u16 narrowing one side applies and the other does not). Displacements: equal, or two stack (r1)
+offsets that map one to one over the whole function (another frame layout), or two pool loads that read the
+same bytes (another pool order). Anything else is SHAPE.
 
 Statuses per function:
-  OK     same shape, every use reads the same definitions
-  HIT    same shape, a use reads another definition: likely a behaviour difference (read the asm at the pc shown)
-  SOFT   only uses the tool cannot pin down differ: the value left in r3/f1 at a return (void functions leave
-         garbage there), arguments of an indirect or varargs call beyond those both sides set
-  SHAPE  not checked: different instruction count (count), different opcodes/immediates/relocation targets
-         (ops), or a control-flow difference (cfg)
+  OK     checked, every operand reads the same values
+  HIT    checked, an operand reads another value: likely a behaviour difference (read the asm at the pc shown;
+         follow-on differences fed only by an earlier finding are counted, not listed)
+  SOFT   only reads the tool cannot pin down differ: the value left in r3/f1 at a return when no caller of the
+         function is known, arguments of an indirect or varargs call
+  KNOWN  a HIT classified by hand as not a behaviour difference (KNOWN table below; empty at the 2026-10-25
+         baseline)
+  SHAPE  not checked: count (instruction count), ops (opcodes, immediates or relocation targets differ as a
+         multiset in some block), cfg (block boundaries or switch tables), disp (a displacement neither stack nor
+         pool, or a pool constant that differs), stack (stack offsets that do not map one to one), memorder
+         (a pairing would move a load or store across a store or call that may touch the same memory)
   UNSUP  not checked: an instruction the decoder does not model
   MISSING  the function is not in one of the objects
 
 What counts as a definition: every explicit destination register field, plus implicit ones: CR0 for record
-forms, CR1 for float record forms, CA for carrying ops (addic, subfc, subfe, adde, addze, srawi, sraw...), CTR,
-LR, and, at a call, every volatile register (r0, r3-r12, f0-f13, cr0/1/5-7, CTR, CA). A call reads the
+forms, CR1 for float record forms, CA for carrying ops (addic, subfic, subfc, subfe, adde, addze, srawi, sraw),
+CTR, LR, and, at a call, every volatile register (r0, r3-r12, f0-f13, cr0/1/5-7, CTR, CA, LR). A call reads the
 parameter registers its callee reads (behav_check's arity map of the original objects); _restgpr_N/_restfpr_N
-define rN-r31/fN-f31. Partial writes (rlwimi, CR bit ops, update-form loads/stores) read and write their target.
-At function entry the parameter registers, r1, r2 and r13 hold their own entry values; every other register's
-entry value is one wildcard (callee-saved registers saved in a different order compare equal).
+define rN-r31/fN-f31; lmw/stmw define/read their register range. A return reads r3/f1 when some caller of the
+function reads them after the call (map of the original objects, cached in build/GYFEA4/defuse_returns.json),
+nothing when callers never do (void), softly when no caller is known. Partial writes (rlwimi, CR bit ops,
+update-form loads/stores) read and write their target. At function entry the parameter registers, r1, r2, r13
+and LR hold their own entry values; every other register's entry value is one wildcard (callee-saved registers
+saved in another order compare equal).
 
-Usage (after `ninja`, repo root; Python standard library only):
+Not seen: functions of another instruction count or with different opcodes (most near-misses: equiv_check and
+behav_check cover them); values that travel through memory (a store and a later load of the same stack slot are
+two unrelated instructions here; behav_check's STK/ACC keys cover memory); a load moved across a store through
+an unrelated-looking pointer that does alias (stack slots are assumed not to alias pointers that do not come from
+r1, as MWCC assumes); constants (equiv_check); the value an indirect call jumps to beyond its register.
+
+Usage (after `ninja`, repo root; Python standard library only; whole build in about 10 s):
   python tools/defuse_check.py                       # every <100% function (main.dol units + effect modules)
-  python tools/defuse_check.py --unit effect -v      # one unit regex, list every checked function
-  python tools/defuse_check.py --function fn_800B9EBC   # detail
+  python tools/defuse_check.py --unit effect -v      # units matching a regex, every checked function listed
+  python tools/defuse_check.py --function fn_800B9EBC   # detail for functions matching a regex
   python tools/defuse_check.py --no-detail            # summary table only
   python tools/defuse_check.py --selftest             # rebuild known bugs / renamings and check the verdicts
-  python tools/defuse_check.py --tsv out.tsv
+  python tools/defuse_check.py --tsv out.tsv          # one row per function
 Exit code 0 always (it is a report), except --selftest (1 when a fixture gets the wrong verdict).
 """
 import argparse
@@ -528,9 +559,6 @@ class Func:
             self.rows.append(dict(pc=pc, w=w, ins=ins, sig=sig, uses=uses, soft=soft_uses, defs=defs,
                                   callee=callee, disp=disp, rel=rr))
 
-    def shape(self):
-        return [r["sig"] for r in self.rows]
-
 
 def entry_def(rn):
     return ("E", rn) if rn in FIXED_ENTRY else ("E", "*", rn[0])
@@ -619,10 +647,6 @@ def reaching(F, leaders, succ, jt):
             ins_state[bi] = {}
         run(bi, True)
     return uses_at
-
-
-def canon(defs):
-    return repr(sorted(defs, key=repr))
 
 
 def fmt_defs(F, defs):
@@ -1318,7 +1342,6 @@ def global_returns(build):
     return m
 
 
-COLS = ("OK", "SOFT", "HIT", "SHAPE", "UNSUP", "MISSING")
 
 # Known HITs that are not behaviour differences (read and classified by hand). Key: (unit, function).
 KNOWN = {
