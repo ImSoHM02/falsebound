@@ -1108,7 +1108,8 @@ static void fn_148_3284(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
  * Draws the lattice (proposed name fx_r152_h_draw; fx_funnel_lattice_r3 filled the tables): each of the five rows
  * whose progress is in (0, 0x4000) is moved to view space and drawn as 24 quads, fading from nothing (colour B) at
  * the outer radius to colour A with the row's alpha at the inner one. The hue follows frame % 8, except the blue
- * byte of each colour, which the original reads with the row index (kept). The depth is biased by 1.
+ * byte of each colour, which the original reads with the row index (kept; the never-taken else branch reads
+ * every byte with frame % 8, also kept, found by defuse_check). The depth is biased by 1.
  */
 static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 {
@@ -1164,19 +1165,19 @@ static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                 } else {
                     q.v[0].color.r = w->ch[0][h];
                     q.v[0].color.g = w->ch[1][h];
-                    q.v[0].color.b = w->ch[2][e];
+                    q.v[0].color.b = w->ch[2][h];
                     q.v[0].color.a = s->alpha_h[e];
                     q.v[1].color.r = w->ch[0][h];
                     q.v[1].color.g = w->ch[1][h];
-                    q.v[1].color.b = w->ch[2][e];
+                    q.v[1].color.b = w->ch[2][h];
                     q.v[1].color.a = s->alpha_h[e];
                     q.v[2].color.r = w->ch[3][h];
                     q.v[2].color.g = w->ch[4][h];
-                    q.v[2].color.b = w->ch[5][e];
+                    q.v[2].color.b = w->ch[5][h];
                     q.v[2].color.a = 0;
                     q.v[3].color.r = w->ch[3][h];
                     q.v[3].color.g = w->ch[4][h];
-                    q.v[3].color.b = w->ch[5][e];
+                    q.v[3].color.b = w->ch[5][h];
                     q.v[3].color.a = 0;
                 }
                 for (k = 0; k < 24; k++) {
