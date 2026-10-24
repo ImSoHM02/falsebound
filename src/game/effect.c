@@ -6447,13 +6447,13 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleMonster* am;
     BattleMonster* tm;
-    MonsterStats* ts;
+    ArmySlotMonster* ts;
+    s32 k;
     BattleSide* sd;
     s32 power;
     s32 mask;
     BattleState* b;
     const SkillDef* sk;
-    s32 k;
 
 
     b = &lbl_801BF7E0;
@@ -6464,7 +6464,7 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
     power = sk->value;
     mask = 0;
     tm = &b->side[tside].monster[tmon];
-    ts = &tm->slot->stats;
+    ts = tm->slot;
     if (sk->category >= 5 && sk->category <= 9) {
         power += am->power;
     }
@@ -6491,14 +6491,14 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
             s32 x = (mon + k) % 3;
 
             if (fn_800B799C(side, x) != 0) {
-                MonsterStats* o = &sd->monster[x].slot->stats;
-                s32 amount = (o->hp * sk->value2) / 100;
+                ArmySlotMonster* o = sd->monster[x].slot;
+                s32 amount = (o->stats.hp * sk->value2) / 100;
                 s32 v;
 
                 power += amount / 2;
                 fn_800AE1F0(4, fn_800AE52C(side, x), amount, 0x14, 0xA, 0xA, 0xA);
-                v = o->hp - amount;
-                o->hp = v & ((-v & ~v) >> 31);
+                v = o->stats.hp - amount;
+                o->stats.hp = v & ((-v & ~v) >> 31);
             }
         }
         break;
@@ -6506,7 +6506,7 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
         tm->energy = EFFECT_MIN(tm->energy + sk->value2, 12);
         break;
     }
-    ts->atk = EFFECT_MIN(ts->atk + power, 9999);
+    ts->stats.atk = EFFECT_MIN(ts->stats.atk + power, 9999);
     for (k = 4; k < 8; k++) {
         if (mask & (1 << k)) {
             fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
