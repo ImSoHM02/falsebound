@@ -423,6 +423,7 @@ int fn_800DEC70(u16 arg, int id)
     int vol2[6];
     u32* p;
     u32 mask;
+    u32 m;
     int ok;
     int done;
     u32 flags;
@@ -463,7 +464,7 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 4: {
             u32 op = p[0];
-            u32 m = p[1];
+            m = p[1];
             p += 2;
             switch (op) {
             case 16:
@@ -489,7 +490,7 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 5: {
             u32 op = p[0];
-            u32 m = p[1];
+            m = p[1];
             p += 2;
             resumePaused(m);
             switch (op) {
@@ -530,7 +531,7 @@ int fn_800DEC70(u16 arg, int id)
             break;
         }
         case 7: {
-            u32 m = *p++;
+            m = *p++;
             fn_800DE348(m);
             break;
         }
@@ -562,7 +563,7 @@ int fn_800DEC70(u16 arg, int id)
             break;
         }
         case 17: {
-            u32 m = p[0];
+            m = p[0];
             time = p[1];
             pitch = p[2];
             int type = p[3];
@@ -588,7 +589,7 @@ int fn_800DEC70(u16 arg, int id)
             break;
         }
         case 32: {
-            u32 m = p[0];
+            m = p[0];
             int type = p[1];
             int val = p[2];
             p += 3;
@@ -608,7 +609,7 @@ int fn_800DEC70(u16 arg, int id)
             break;
         }
         case 33: {
-            u32 m = p[0];
+            m = p[0];
             int slot = p[1];
             int vol = p[2];
             p += 3;
