@@ -3990,7 +3990,7 @@ s32 fn_800B9C60(s32 side)
     s32 k;
     s32 j;
     s32 mask;
-    s32 bit;
+    BattleMonster* m;
 
     for (;;) {
         if (fn_800B799C(side, i) == 0) {
@@ -4004,10 +4004,9 @@ s32 fn_800B9C60(s32 side)
     for (k = 0; k < 3; k++) {
         mask = 0;
         for (j = 0; j < 3; j++) {
-            bit = 1 << j;
-            for (i = 0; i < 3; i++) {
-                if (bs->monster[i].slot->id == battle_combo_trio[k][j]) {
-                    mask |= bit;
+            for (i = 0, m = bs->monster; i < 3; i++, m++) {
+                if (m->slot->id == battle_combo_trio[k][j]) {
+                    mask |= 1 << j;
                 }
             }
         }
