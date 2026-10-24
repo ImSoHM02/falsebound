@@ -6,15 +6,15 @@
  */
 static void fx_osb17_sphere_place(void* unused, FxOsb17Work* w, FxOsb17Scratch* s)
 {
-    s32 p;
     s32 i;
     s32 j;
-    s32 a1;
+    s32 p;
     s32 a2;
+    s32 a1;
     f32 fa;
     f32 fb;
-    f32 h;
     f32 r;
+    f32 h;
     f32 t;
 
     p = w->sph_prog;
