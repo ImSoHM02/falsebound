@@ -4344,9 +4344,9 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
         break;
     case 1:
         for (;;) {
-            t0 = b->unk416[2];
-            t0 += d0;
-            b->unk416[2] = (t0 + 5) % 5;
+            t0 = b->unk416[2] + d0;
+            t0 = (t0 + 5) % 5;
+            b->unk416[2] = t0;
             if (arena->cursor_mask_b & (1 << b->unk416[2])) {
                 break;
             }
@@ -4354,9 +4354,9 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
         break;
     case 2:
         do {
-            t0 = b->unk416[3];
-            t0 += d0;
-            b->unk416[3] = (t0 + 5) % 5;
+            t0 = b->unk416[3] + d0;
+            t0 = (t0 + 5) % 5;
+            b->unk416[3] = t0;
         } while (!(arena->cursor_mask_c & (1 << b->unk416[3])));
         break;
     }
@@ -7199,17 +7199,15 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
 void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b;
-    ArmySlotMonster* slot;
     BattleMonster* m;
 
     b = &lbl_801BF7E0;
     m = &b->side[side].monster[mon];
-    slot = m->slot;
-
-    if (slot != NULL) {
+    if (m->slot != NULL) {
+        ArmySlotMonster* slot = m->slot;
+        f32 ratio = (f32) m->hp_shown / (f32) slot->stats.hp_max;
         GXColor c2;
         GXColor c = { 0, 0x80, 0, 0 };
-        f32 ratio;
         f32 bar;
         s32 mask;
         s32 count;
@@ -7219,7 +7217,6 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
         s32 i;
 
         c.a = alpha;
-        ratio = (f32) m->hp_shown / (f32) slot->stats.hp_max;
         c2 = c;
         mask = fn_800B80CC(side, mon);
         count = 0;
@@ -7243,7 +7240,9 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
             fn_800ACB0C(1, (f32) x, (f32) y2, (f32) (count * 0x14 + 0xC), 28.0f, a2);
             for (i = 0; i < 8; i++) {
                 if (mask & (1 << i)) {
-                    fn_800ABB84((b->icon_style < 0 ? 0x2C : 0x24) + i, (f32) (cx + 0x10), (f32) (y2 + 0xE), 20.0f, 20.0f, a2);
+                    s32 icon = b->icon_style < 0 ? 0x2C : 0x24;
+
+                    fn_800ABB84(icon + i, (f32) (cx + 0x10), (f32) (y2 + 0xE), 20.0f, 20.0f, a2);
                     cx += 0x14;
                 }
             }
@@ -7353,11 +7352,11 @@ void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b = &lbl_801BF7E0;
     BattleSide* sd = &b->side[side];
-    ArmySlotMonster* m = sd->monster[mon].slot;
+    ArmySlotMonster* m;
     MonsterRoster* before;
     MonsterRoster* now;
 
-    if (m != NULL) {
+    if (sd->monster[mon].slot != NULL) {
         GXColor ca2;
         GXColor cb2;
         GXColor cc2;
@@ -7383,6 +7382,7 @@ void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
         cb2 = cb;
         cc2 = cc;
         cd2 = cd;
+        m = sd->monster[mon].slot;
         before = &sd->roster_before[mon];
         now = m->roster;
         n = fn_800911B8(0x100, codes, MON_MSG(m->id, m->id + 0xB7));
