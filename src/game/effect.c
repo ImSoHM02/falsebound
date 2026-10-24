@@ -5262,7 +5262,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     s32 dmg;
     u16 rating;
-    const MonsterDef* def;
+    const struct MonsterDefPas* pas;
     s32 share;
     ArmySlotMonster* ts;
     s32 alive;
@@ -5297,11 +5297,11 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     kind = 4;
     ts = tm->slot;
     power = st->atk;
-    def = as->def;
+    pas = &as->def->pas;
     fx_mask = 0;
     cls = ts->def->unk0_hi;
-    if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
-        switch (def->pas.kind) {
+    if (pas->req_level != 0 && pas->req_level <= st->level) {
+        switch (pas->kind) {
         case 0:
             hit_status = 1;
             break;
@@ -5312,8 +5312,8 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         case 5:
         case 6:
         case 7:
-            if (def->pas.kind - 1 == cls) {
-                power += def->pas.value;
+            if (pas->kind - 1 == cls) {
+                power += pas->value;
             }
             break;
         case 8:
@@ -5366,12 +5366,13 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         helper = 0;
     }
-    dmg = (dmg * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000 + (dmg - helper) / 10;
+    power = (dmg * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
+    dmg = power + (dmg - helper) / 10;
     if (dmg < 0) {
         dmg = 0;
     }
     if (hit_status != 0 && fn_800B76F0(side, mon, tside, tmon) != 0) {
-        v = def->pas.value;
+        v = pas->value;
         hi = v >> 8;
         lo = v & 0xFF;
         r = fn_800B81C0(tm, hi, lo);
@@ -5402,7 +5403,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         }
     }
     if (boost_unk4 != 0) {
-        r = ts->stats.unk4 + def->pas.value;
+        r = ts->stats.unk4 + pas->value;
         ts->stats.unk4 = EFFECT_MIN(r, 0xFF);
     }
     if (drain != 0 && st->unk3 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f))) {
@@ -6446,7 +6447,7 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleMonster* am;
     BattleMonster* tm;
-    ArmySlotMonster* ts;
+    MonsterStats* ts;
     s32 k;
     BattleSide* sd;
     s32 power;
@@ -6463,7 +6464,7 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
     power = sk->value;
     mask = 0;
     tm = &b->side[tside].monster[tmon];
-    ts = tm->slot;
+    ts = &tm->slot->stats;
     if (sk->category >= 5 && sk->category <= 9) {
         power += am->power;
     }
@@ -6490,14 +6491,14 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
             s32 x = (mon + k) % 3;
 
             if (fn_800B799C(side, x) != 0) {
-                ArmySlotMonster* o = sd->monster[x].slot;
-                s32 amount = (o->stats.hp * sk->value2) / 100;
+                MonsterStats* o = &sd->monster[x].slot->stats;
+                s32 amount = (o->hp * sk->value2) / 100;
                 s32 v;
 
                 power += amount / 2;
                 fn_800AE1F0(4, fn_800AE52C(side, x), amount, 0x14, 0xA, 0xA, 0xA);
-                v = o->stats.hp - amount;
-                o->stats.hp = v & ((-v & ~v) >> 31);
+                v = o->hp - amount;
+                o->hp = v & ((-v & ~v) >> 31);
             }
         }
         break;
@@ -6505,7 +6506,7 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
         tm->energy = EFFECT_MIN(tm->energy + sk->value2, 12);
         break;
     }
-    ts->stats.atk = EFFECT_MIN(ts->stats.atk + power, 9999);
+    ts->atk = EFFECT_MIN(ts->atk + power, 9999);
     for (k = 4; k < 8; k++) {
         if (mask & (1 << k)) {
             fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
