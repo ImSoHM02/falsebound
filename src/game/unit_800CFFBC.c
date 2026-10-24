@@ -905,22 +905,13 @@ u8* fn_800D21D0(u8* pc, int* wait)
 
 u8* fn_800D215C(u8* pc, int* wait)
 {
-    int flags;
-    u8 vol;
-    u16 id;
-    u16 t;
-    u8 mode;
+    int vol = EVT_U8(pc, 0);
+    u8 mode = pc[1];
+    u16 id = EVT_U16(pc, 2);
+    u16 t = EVT_U16(pc, 4);
 
-    flags = 0x8000;
-    vol = pc[0];
-    mode = pc[1];
     *wait = 0;
-    id = EVT_U16(pc, 2);
-    t = EVT_U16(pc, 4);
-    if (mode != 0) {
-        flags = 0x1000;
-    }
-    snd_fade(id, t, vol, flags);
+    snd_fade(id, t, (u8) vol, mode != 0 ? 0x1000 : 0x8000);
     return pc + 6;
 }
 
