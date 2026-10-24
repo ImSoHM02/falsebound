@@ -11,10 +11,10 @@
 static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s)
 {
     Vec off;
-    s32 j;
     s32 q;
     s32 i;
     s32 q2;
+    s32 j;
     s32 t;
     s32 base = w->frame << 10;
     s32 seed = base;

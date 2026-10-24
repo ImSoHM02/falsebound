@@ -4,11 +4,15 @@
  */
 static void fx_b105_streams_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
 {
-    GfxOT* ot = fn_800A1998();
     FxQuadCP q;
     f32 depth;
     int i;
     int j;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+    GfxOT* ot = fn_800A1998();
 
     q.hdr.flags = 0x82;
     q.hdr.tag = 0x58;
@@ -21,11 +25,6 @@ static void fx_b105_streams_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 0x30; j += 3) {
-            u8 cr;
-            u8 cg;
-            u8 cb;
-            u8 ca;
-
             ca = w->col[3];
             cr = w->col[0];
             cg = w->col[1];

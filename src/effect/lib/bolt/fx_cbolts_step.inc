@@ -100,20 +100,20 @@ static s32 fx_cbolts_step(FxCBolt* b, GfxOT* ot, s32 count)
         }
         if (nout >= 2) {
             qa.hdr.flags = 0x86;
-            qa.hdr.count_m1 = 3;
             qa.hdr.tag = 0x58;
+            qa.hdr.count_m1 = 3;
             qa.hdr.tex_layers = 0;
             qa.hdr.vtx_prog = 0x9B9B9B9Bull;
             qa.hdr.next = NULL;
             qb.hdr.flags = 6;
-            qb.hdr.count_m1 = 3;
             qb.hdr.tag = 0x48;
+            qb.hdr.count_m1 = 3;
             qb.hdr.tex_layers = 0;
             qb.hdr.vtx_prog = 0x9999Bull;
             qb.hdr.next = NULL;
             qc.hdr.flags = 6;
-            qc.hdr.count_m1 = 3;
             qc.hdr.tag = 0x48;
+            qc.hdr.count_m1 = 3;
             qc.hdr.tex_layers = 0;
             qc.hdr.vtx_prog = 0x9999Bull;
             qc.hdr.next = NULL;

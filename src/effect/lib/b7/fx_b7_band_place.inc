@@ -5,9 +5,9 @@
  */
 static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
 {
+    s32 e;
     s32 t;
     s32 off = 0;
-    s32 e;
     s32 j;
     s32 k;
     s32 u;
@@ -56,8 +56,9 @@ static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             s->balpha[0][e] = w->bc0.amax;
             s->balpha[1][e] = w->bc1.amax;
         } else {
-            s->balpha[0][e] = w->bc0.amax * (0x4000 - t) / 8192;
-            s->balpha[1][e] = w->bc1.amax * (0x4000 - t) / 8192;
+            t = 0x4000 - t;
+            s->balpha[0][e] = w->bc0.amax * t / 8192;
+            s->balpha[1][e] = w->bc1.amax * t / 8192;
         }
     }
 }

@@ -554,8 +554,8 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     aspect = cam_get_aspect(-1);
     cursor = fn_800A0A24();
     bg.hdr.flags = 7;
-    bg.hdr.count_m1 = 1;
     bg.hdr.tag = 0x30;
+    bg.hdr.count_m1 = 1;
     bg.hdr.tex_layers = 0;
     bg.hdr.vtx_prog = 0x99B;
     bg.hdr.next = NULL;

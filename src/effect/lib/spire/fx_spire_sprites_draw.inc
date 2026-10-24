@@ -17,15 +17,15 @@ static void fx_spire_sprites_draw(void* unused, FxSpire* w, FxSpireScratch* s)
 
     ot = fn_800A1998();
     dead.flags = 0;
-    dead.count_m1 = 0;
     dead.tag = 0x28;
+    dead.count_m1 = 0;
     dead.tex_layers = 0;
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x807;
-    q.hdr.count_m1 = 1;
     q.hdr.tag = 0x48;
+    q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBull;
     q.hdr.next = NULL;

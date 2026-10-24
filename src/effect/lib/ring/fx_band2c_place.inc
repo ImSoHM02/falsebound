@@ -29,13 +29,13 @@ typedef struct FxBand2cScratch {
 
 static void fx_band2c_place(void* unused, FxBand2cWork* w, FxBand2cScratch* s)
 {
-    s32 off = 0;
     s32 j;
+    s32 off = 0;
     s32 rr;
     s32 k;
     s32 t;
-    f32 amp = 1.0f;
     f32 f;
+    f32 amp = 1.0f;
 
     if (w->frame % 2 != 0) {
         off = w->ph;

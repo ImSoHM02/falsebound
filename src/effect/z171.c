@@ -1043,10 +1043,10 @@ static void fn_37_3094(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             w->alpha[k] = (w->a500 * (c - (c * (k - 8)) / 8)) / 16384;
         }
     }
-    ph = tmpph;
     for (j = 0; j < 16; j++) {
         ra = (r0 * (f32)(j + 1)) / 16.0f;
         rb = (r1 * (f32)(j + 1)) / 16.0f;
+        ph = tmpph + j * 0x2453;
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
             ang2 = (s32)((f32)ang + 16384.0f * fn_800A99F4(ph));
@@ -1055,7 +1055,6 @@ static void fn_37_3094(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             w->g[2][j][i] = rb * fn_800A99F4(ang2 + 0x4000);
             w->g[3][j][i] = rb * fn_800A99F4(ang2);
         }
-        ph += 0x2453;
     }
     s->gpt.x = 0.0f;
     s->gpt.y = 0.0f;

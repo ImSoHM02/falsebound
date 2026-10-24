@@ -41,7 +41,6 @@ static void fx_motes128f_place(void* unused, FxMotes128fWork* w, FxMotes128fScra
     f64 fa;
     f32 a;
     f32 b;
-    f32 rb;
     s32 i;
     s32 p;
     s32 c3 = 0x5863;
@@ -70,9 +69,9 @@ static void fx_motes128f_place(void* unused, FxMotes128fWork* w, FxMotes128fScra
             off.y = a;
             off.z = b * fn_800A99F4(c2 + 0x4000);
             PSVECAdd(&off, &w->start[i], &w->start[i]);
-            rb = w->r0 + (w->r1 + (f32)fa);
-            a = rb * fn_800A99F4(c3 + 0x4000);
-            b = rb * fn_800A99F4(c3);
+            ra = w->r0 + (w->r1 + (f32)fa);
+            a = ra * fn_800A99F4(c3 + 0x4000);
+            b = ra * fn_800A99F4(c3);
             off.x = b * fn_800A99F4(c2);
             off.y = a;
             off.z = b * fn_800A99F4(c2 + 0x4000);

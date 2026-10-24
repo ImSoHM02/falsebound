@@ -16,6 +16,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxRaSparkWork* cw = (FxRaSparkWork*)((u8*)bw + 0x14DC);
     Vec dir;
     s32 i;
+    s32 j;
     s32 ret;
 
     if (cmd >= 0) {
@@ -41,8 +42,8 @@ s32 _unresolved(void* arg, s32 cmd)
     for (i = 0; i < 5; i++) {
         fn_8009575C(ctl->a[0], i + 1, &cw->pts5[i]);
     }
-    for (i = 0; i < ctl->nb; i++) {
-        fn_8009575C(ctl->b[i], 0, &fw->path[i]);
+    for (j = 0; j < ctl->nb; j++) {
+        fn_8009575C(ctl->b[j], 0, &fw->path[j]);
     }
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {

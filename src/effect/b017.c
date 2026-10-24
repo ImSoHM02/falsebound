@@ -829,13 +829,13 @@ typedef struct B017BPlaceScratch {
  */
 static void fn_67_22C4(void* unused, B017BPlaceWork* w, B017BPlaceScratch* s)
 {
-    s32 off;
     s32 i;
+    s32 off;
     s32 j;
     s32 k;
     s32 a;
-    f32 amp;
     f32 r;
+    f32 amp;
 
     amp = 1.0f;
     off = 0;
@@ -1254,10 +1254,10 @@ static void fn_67_3FB4(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s)
     s32 k;
     s32 a;
     s32 b;
-    f32 r;
-    f32 h;
     f32 cy;
     f32 sy;
+    f32 r;
+    f32 h;
 
     t = w->prog;
     if (t > 0x4000) {
@@ -1418,17 +1418,17 @@ typedef struct B017R1Scratch {
  */
 static void fn_67_470C(void* unused, B017R1Work* w, B017R1Scratch* s)
 {
-    s32 i;
     s32 j;
+    s32 i;
     s32 k;
-    s32 t;
     s32 a;
     s32 d;
-    f32 r0;
+    s32 t;
     f32 r1;
-    f32 h;
     f32 r;
     f32 y;
+    f32 r0;
+    f32 h;
 
     for (i = 0; i < 5; i++) {
         t = w->prog[i];

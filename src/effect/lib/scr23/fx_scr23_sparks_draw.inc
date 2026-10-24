@@ -25,8 +25,8 @@ static void fx_scr23_sparks_draw(FxOrbView* view3d, FxScr23Top* w, FxScr23Scratc
     ot = fn_800A1998();
     base = w->spin_a * w->tick;
     dead.hdr.flags = 0;
-    dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;

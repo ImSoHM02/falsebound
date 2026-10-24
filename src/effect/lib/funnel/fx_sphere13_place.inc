@@ -32,15 +32,15 @@ typedef struct FxSphere13Scratch {
 
 static void fx_sphere13_place(void* unused, FxSphere13Work* w, FxSphere13Scratch* s)
 {
-    s32 p;
     s32 i;
     s32 j;
-    s32 a1;
+    s32 p;
     s32 a2;
+    s32 a1;
     f32 fa;
     f32 fb;
-    f32 h;
     f32 r;
+    f32 h;
     f32 t;
 
     p = w->prog;
