@@ -483,7 +483,6 @@ static void popup_reset(void)
  * popup_reset. */
 static void range_ring_init(void)
 {
-    s32 ang;
     MapScene* g = &g_map;
     int k;
 
@@ -499,9 +498,8 @@ static void range_ring_init(void)
     g->range_ring.color.a = 0x20;
     g->range_radius = 250.0f;
     for (k = 0; k < 32; k++) {
-        ang = (s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f);
-        g->range_ring.pt[k].x = g->range_radius * fn_800A99F4(ang);
-        g->range_ring.pt[k].z = g->range_radius * fn_800A99F4(ang + 0x4000);
+        g->range_ring.pt[k].x = g->range_radius * fn_800A99F4((s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f));
+        g->range_ring.pt[k].z = g->range_radius * fn_800A99F4((s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f) + 0x4000);
         g->range_ring.pt[k].y = 0.0f;
     }
     g->pointer.unk5AC = 1.0f;
@@ -520,7 +518,6 @@ void fn_80025724(int resume)
     int t;
     int start_total;
     int end_total;
-    int ang;
     MapUnit* row;
 
     ctx = hub_get_script();
