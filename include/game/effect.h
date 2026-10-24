@@ -126,7 +126,7 @@ typedef struct BattleMenuRow {
 void fn_800B1C28(s32 x, s32 y, int side, u8 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
 void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* monster status plate: hp, status icons, energy pips */
 s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha); /* portrait cell `frame` (0..2) of the 64 x 64 sheet (asset kind 0, index 8) at (x, y) centre; 0 on bad input */
-void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, s32 page, u8 color); /* fill and show one row (group 0..3) of the command menu for the monster: availability mask, labels, text slots */
+void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 color); /* fill and show one row (group 0..3) of the command menu for the monster: availability mask, labels, text slots */
 s32 fn_800B804C(s32 side, s32 mon);
 s32 fn_800B7ED4(s32 side, s32 mon, s32* out);
 s32 fn_800B7BFC(s32 side, s32 mon, s32* out);
@@ -175,7 +175,7 @@ s32 fn_800B55C4(s32 side, s32 mon, s32 mask);
 void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's attack */
 s32 fn_800B5730(s32 side, s32 mon, s32 mask);
 s32 fn_800B9A90(s32 trigger, s32 side, s32 mon); /* play the sound cues of the monster whose trigger and animation match; 0 if the monster or the sound group is not available */
-void fn_800B581C(s32 side, s32 mon, s32 tside, s32 tmon); /* revive effect without the skill power */
+void fn_800B581C(s32 side, s32 mon, int tside, s32 tmon); /* revive effect without the skill power */
 s32 fn_800B5918(s32 side, s32 mon, s32 mask);
 void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon);
 s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b);
@@ -206,7 +206,7 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth); /* move component c of BattleState.ca
 void fn_800B8FF4(f32 depth); /* fn_800B8DD8 for the current camera cursor */
 void fn_800B9024(s32 which, s32 d0, s32 d1); /* step cursor `which` (0..2) by d0 (and d1 for cursor 0) to the next position the arena allows */
 void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin); /* frame the monsters of mask_a (the camera looks at target, eye is moved back along the view line until their bounds fit the screen plus margin, kept inside the arena radius) and lift eye above the monsters of mask_b that block the view line */
-s32 fn_800B9BBC(s32 side, s32 mon, s32 force); /* assign the sound bank of the monster to its group and queue the load of its cue file; 0 if the slot is empty */
+s32 fn_800B9BBC(s32 side, s32 mon, int force); /* assign the sound bank of the monster to its group and queue the load of its cue file; 0 if the slot is empty */
 s32 fn_800B9C60(s32 side); /* combination (0x00..0xFF id) made by the side's three monsters, -1 if none or one of them is defeated */
 s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* combination made by two monsters, -1 if none or one is defeated */
 s32 fn_800B80CC(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
