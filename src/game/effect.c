@@ -4454,6 +4454,7 @@ s32 fn_800B8B0C(void)
     s32 best;
     MonsterStats* sm;
     s32 r;
+    f32 f;
 
     count = 0;
     b->order_pos = 0;
@@ -4467,7 +4468,8 @@ s32 fn_800B8B0C(void)
         for (mon = 0; mon < 3; mon++) {
             if (fn_800B799C(side, mon) != 0) {
                 sm = &b->side[side].monster[mon].slot->stats;
-                r = (s32) (51.0f * ((f32) HSD_Rand() / 65536.0f)) - 25;
+                f = 51.0f * ((f32) HSD_Rand() / 65536.0f);
+                r = (s32) f - 25;
                 key[side * 3 + mon] = sm->unk4 + (sm->unk4 * r) / 100;
                 count++;
             }
