@@ -1051,7 +1051,7 @@ config.libs = [
         "sound",
         [
             Object(Matching, "sound/unit_800DAF34.cpp"),
-            Object(NonMatching, "sound/unit_800DDB3C.cpp"),
+            Object(Matching, "sound/unit_800DDB3C.cpp"),
             Object(NonMatching, "sound/unit_800E00AC.cpp"),
             Object(Matching, "sound/unit_800E16C0.cpp"),
             Object(Matching, "sound/unit_800E2494.cpp"),

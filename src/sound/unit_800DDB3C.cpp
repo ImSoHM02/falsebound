@@ -349,13 +349,14 @@ static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
 {
     int i;
     int en = OSDisableInterrupts();
+    s32 p = pitch; /* the clamped pitch is a local declared after en (numbered above it) */
     int steps;
 
-    if (pitch < 0x200) {
-        pitch = 0x200;
+    if (p < 0x200) {
+        p = 0x200;
     }
-    if (pitch > 0x17700) {
-        pitch = 0x17700;
+    if (p > 0x17700) {
+        p = 0x17700;
     }
     if (time < 5) {
         time = 5;
@@ -368,9 +369,9 @@ static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
                 u32 b = bits & 0xF0000;
                 t->pitch_flags &= ~0xF0000;
                 t->pitch_flags |= b;
-                t->pitch_target = pitch;
+                t->pitch_target = p;
                 t->pitch_fixed = t->pitch << 8;
-                t->pitch_delta = ((pitch - t->pitch) << 8) / steps;
+                t->pitch_delta = ((p - t->pitch) << 8) / steps;
                 if (t->pitch_delta == 0) {
                     fn_800DB604(SND_VF_STREAM_MASK, i, 0, b);
                 }
@@ -494,7 +495,7 @@ int fn_800DEC70(u16 arg, int id)
             u32 op = p[0];
             m = p[1];
             p += 2;
-            resumePaused(m);
+            resumePaused(p[-1]); /* the mask word read again: the helper tests its own copy */
             switch (op) {
             case 16:
                 {
