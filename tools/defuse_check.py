@@ -419,7 +419,7 @@ def reg_name(cls, n):
 class Func:
     """A decoded function: per instruction (pc, Insn, signature, uses, defs, callee)."""
 
-    def __init__(self, e, f, an, amap):
+    def __init__(self, e, f, an, amap, rets=None):
         self.e, self.f = e, f
         data = e.sec_bytes(e.text)
         rel = e.relocs.get(e.text, {})
@@ -476,6 +476,12 @@ class Func:
                 if not (s.shndx == e.text and self.start <= s.value + rr[2] < self.end):
                     ins.kind = "tail"
             sig = (w & ~mask & 0xFFFFFFFF, key, ins.flags)
+            if (op == 14 and rr is None and (w & 0xFFFF) == 0 and ((w >> 16) & 31) not in (0, 1)) or \
+                    (ins.name == "or" and ((w >> 21) & 31) == ((w >> 11) & 31) and not (w & 1)):
+                # register copies: MWCC writes both mr and addi rD,rA,0
+                ins.name = "mr"
+                sig = ("mr",)
+                disp = None
             uses, defs = [], []
             k = 0
             for sh, wd, role, cls in ins.ops:
@@ -513,7 +519,12 @@ class Func:
                         for rn in CALL_CLOBBER:
                             defs.append((rn, rn))
             if ins.kind == "ret":
-                soft_uses += [("r3", "r3"), ("f1", "f1")]
+                # the returned value: compared where a caller reads it, skipped where callers never do (void),
+                # soft when no call site is known
+                if rets is None:
+                    soft_uses += [("r3", "r3"), ("f1", "f1")]
+                else:
+                    uses += [(rn, rn) for rn in sorted(rets)]
             self.rows.append(dict(pc=pc, w=w, ins=ins, sig=sig, uses=uses, soft=soft_uses, defs=defs,
                                   callee=callee, disp=disp, rel=rr))
 
@@ -725,6 +736,31 @@ class Valuer:
             v = self.t[x] = len(self.t)
         return v
 
+    def look_through(self, row, slot, defs):
+        """A rotate-and-mask reads only some bits of its source: an earlier mask (clrlwi, rlwinm with no
+        rotation) or sign extension that keeps every bit it reads does not change the result, so read through
+        it (a u8/u16 narrowing the original applies and ours does not, or the other way round)."""
+        w = row["w"]
+        if w >> 26 != 21 or slot != 0 or len(defs) != 1:
+            return defs
+        d = next(iter(defs))
+        if d[0] == "E":
+            return defs
+        sh, mb, me = (w >> 11) & 31, (w >> 6) & 31, (w >> 1) & 31
+        m = eq.rot_mask(mb, me)
+        need = ((m >> sh) | (m << (32 - sh))) & 0xFFFFFFFF if sh else m
+        inner = self.F.rows[d[0]]
+        x = inner["w"]
+        keep = None
+        if x >> 26 == 21 and not (x & 1) and ((x >> 11) & 31) == 0:
+            keep = eq.rot_mask((x >> 6) & 31, (x >> 1) & 31)
+        elif inner["ins"].name in ("extsh", "extsb") and not (x & 1):
+            keep = 0xFFFF if inner["ins"].name == "extsh" else 0xFF
+        if keep is None or need & ~keep & 0xFFFFFFFF:
+            return defs
+        src = self.u[d[0]].get(0)
+        return self.look_through(row, slot, src) if src is not None else defs
+
     def vs(self, defs):
         return tuple(sorted(set(self.v(d) for d in defs)))
 
@@ -740,9 +776,9 @@ class Valuer:
             return self.intern(("P", i, slot))
         self.busy.add(d)
         name = row["ins"].name
-        args = [(s, self.vs(self.u[i][s])) for s, rn in row["uses"]]
+        args = [(s, self.vs(self.look_through(row, s, self.u[i][s]))) for s, rn in row["uses"]]
         w = row["w"]
-        if (name == "or" and ((w >> 21) & 31) == ((w >> 11) & 31) and not (w & 1)) or (name == "fmr" and not (w & 1)):
+        if name == "mr" or (name == "fmr" and not (w & 1)):
             # mr / fmr: a copy holds its source's value
             src = args[0][1]
             r = src[0] if len(src) == 1 else self.intern(("phi", src))
@@ -780,6 +816,171 @@ def add_interior(F, uses_at):
     return out
 
 
+MEM_OPS = set(D_LOAD) | set(D_STORE) | {46, 47, 56, 57, 60, 61}
+
+
+def mem_kind(row):
+    """'L' for a load, 'B' for a barrier (store, call, update form, special register write), None otherwise."""
+    ins = row["ins"]
+    w = row["w"]
+    op = w >> 26
+    if ins.kind in ("call", "icall", "tail"):
+        return "B"
+    if op in D_STORE or op in (47, 60, 61) or ins.name in ("mtspr", "mtcrf", "mtmsr", "sync", "isync") \
+            or ins.name.startswith("dcb"):
+        return "B"
+    if op in D_LOAD or op in (46, 56, 57):
+        return "B" if op & 1 and op in D_LOAD else "L"
+    if op == 31:
+        xo = (w >> 1) & 0x3FF
+        if xo in X_STORE:
+            return "B"
+        if xo in X_LOAD:
+            return "B" if xo in X_LOAD_UPD else "L"
+    if op == 4 and ((w >> 1) & 0x3F) in (6, 38):
+        return "L"
+    if op == 4 and ((w >> 1) & 0x3F) in (7, 39):
+        return "B"
+    return None
+
+
+def pair_key(F, uses_at, i):
+    """Opcode key of an instruction for pairing rescheduled instructions: its signature plus what a displacement
+    addresses (the pool bytes for a read-only data base, else the displacement itself)."""
+    r = F.rows[i]
+    if r["disp"] is None:
+        return (r["sig"], None)
+    k = base_slot(r)
+    pa = addr_of(F, uses_at, uses_at[i].get(k, ())) if k is not None else None
+    if pa is not None:
+        return (r["sig"], "pool", ro_bytes(F.e, pa[0], pa[1] + r["disp"], WIDTH.get(r["w"] >> 26, 4)))
+    return (r["sig"], r["disp"])
+
+
+def colours(F, uses_at, table, rounds=3):
+    """Context colours of instructions (Weisfeiler-Lehman style): opcode key, then refined by the colours of the
+    instructions that define what each operand reads and of the instructions that read what it defines. Used to
+    pair rescheduled instructions that share an opcode key."""
+    n = len(F.rows)
+    users = [[] for _ in range(n)]
+    for i, u in enumerate(uses_at):
+        for slot, defs in u.items():
+            for d in defs:
+                if d[0] != "E":
+                    users[d[0]].append((i, slot))
+
+    def intern(x):
+        v = table.get(x)
+        if v is None:
+            v = table[x] = len(table)
+        return v
+    col = [intern(("k", repr(pair_key(F, uses_at, i)))) for i in range(n)]
+    out = [col]
+    for _ in range(rounds):
+        new = []
+        for i in range(n):
+            ins = tuple(sorted((repr(slot), tuple(sorted(repr(d) if d[0] == "E" else repr((col[d[0]], d[1]))
+                                                         for d in defs)))
+                               for slot, defs in uses_at[i].items()))
+            outs = tuple(sorted((col[j], repr(sl)) for j, sl in users[i]))
+            new.append(intern((col[i], ins, outs)))
+        col = new
+        out.append(col)
+    return out
+
+
+def block_perm(T, C, leaders, ut, uc):
+    """None when the instructions match in order. Otherwise, inside each basic block, pair our instructions
+    with the original's of the same opcode key (scheduling: MWCC moves independent instructions); returns
+    perm[our index] = original index, or a SHAPE status when a block's instructions differ as a multiset, or
+    when the pairing moves a load across a store or call (memory order is not modelled)."""
+    n = len(T.rows)
+    if all(a["sig"] == b["sig"] for a, b in zip(T.rows, C.rows)):
+        return None
+    starts = sorted(set(x // 4 for x in leaders) | {n})
+    perm = list(range(n))
+    cols = None
+    for bs, be in zip(starts, starts[1:]):
+        ka = [pair_key(T, ut, i) for i in range(bs, be)]
+        kb = [pair_key(C, uc, i) for i in range(bs, be)]
+        if [k[0] for k in ka] == [k[0] for k in kb]:
+            continue
+        if sorted(map(repr, ka)) != sorted(map(repr, kb)):
+            i = next(i for i in range(bs, be) if T.rows[i]["sig"] != C.rows[i]["sig"])
+            return ("SHAPE:ops", ["first difference at +%#x (%s vs %s)" % (
+                T.rows[i]["pc"] - T.start, T.rows[i]["ins"].name, C.rows[i]["ins"].name)])
+        if cols is None:
+            table = {}
+            cols = (colours(T, ut, table), colours(C, uc, table))
+        # pair by the finest context colour first, then coarser ones, preferring the same position
+        taken, done = set(), set()
+        for lvl in range(len(cols[0]) - 1, -1, -1):
+            ca, cb = cols[0][lvl], cols[1][lvl]
+            free = collections.defaultdict(list)
+            for i in range(bs, be):
+                if i not in taken:
+                    free[ca[i]].append(i)
+            for j in range(bs, be):
+                if j in done:
+                    continue
+                lst = free.get(cb[j])
+                if not lst:
+                    continue
+                # a colour shared by several candidates at a fine level is ambiguous: leave it to coarser levels
+                if lvl > 0 and len(lst) > 1 and j not in lst:
+                    continue
+                i = lst.pop(lst.index(j) if j in lst else 0)
+                perm[j] = i
+                taken.add(i)
+                done.add(j)
+        if len(done) != be - bs:
+            return ("SHAPE:ops", ["could not pair the instructions of the block at +%#x" % (T.rows[bs]["pc"] - T.start)])
+        # memory order: barriers keep their order, loads stay between the same barriers
+        def segs(order, rows):
+            out, nb = {}, 0
+            for i in order:
+                k = mem_kind(rows[i] if rows is T.rows else rows[i])
+                if k == "B":
+                    nb += 1
+                    out[i] = ("B", nb)
+                elif k == "L":
+                    out[i] = ("L", nb)
+            return out
+        sa = segs(range(bs, be), T.rows)
+        sb, nb = {}, 0
+        for j in range(bs, be):
+            k = mem_kind(C.rows[j])
+            if k == "B":
+                nb += 1
+                sb[perm[j]] = ("B", nb)
+            elif k == "L":
+                sb[perm[j]] = ("L", nb)
+        if sa != sb:
+            return ("SHAPE:memorder", ["a load or store moves across a store or call in the block at +%#x" % (
+                T.rows[bs]["pc"] - T.start)])
+    return perm
+
+
+class _View:
+    pass
+
+
+def permuted(C, uc, perm):
+    """Our function seen in the original's instruction order: rows, uses and definition ids renumbered."""
+    n = len(C.rows)
+    v = _View()
+    v.e, v.f, v.start, v.end, v.unsup = C.e, C.f, C.start, C.end, None
+    v.rows = [None] * n
+    u2 = [None] * n
+
+    def tr(defs):
+        return frozenset(d if d[0] == "E" else (perm[d[0]], d[1]) for d in defs)
+    for j in range(n):
+        v.rows[perm[j]] = C.rows[j]
+        u2[perm[j]] = {k: tr(x) for k, x in uc[j].items()}
+    return v, u2
+
+
 def compare(T, C):
     """(status, findings). Findings: (severity 'H'/'s', pc offset, text)."""
     if T.unsup or C.unsup:
@@ -788,10 +989,6 @@ def compare(T, C):
                                                               (T.unsup or C.unsup)[0] - (T if T.unsup else C).start)]
     if len(T.rows) != len(C.rows):
         return "SHAPE:count", []
-    for i, (a, b) in enumerate(zip(T.rows, C.rows)):
-        if a["sig"] != b["sig"]:
-            return "SHAPE:ops", ["first difference at +%#x (%s vs %s)" % (a["pc"] - T.start, a["ins"].name,
-                                                                         b["ins"].name)]
     at, ac = eq.Analyzer(T.e, C.e, T.e), eq.Analyzer(C.e, T.e, T.e)
     lt, st, jt = at.decode_cfg(T.f)
     lc, sc, jc = ac.decode_cfg(C.f)
@@ -800,6 +997,11 @@ def compare(T, C):
         return "SHAPE:cfg", []
     ut = reaching(T, lt, st, jt)
     uc = reaching(C, lc, sc, jc)
+    perm = block_perm(T, C, norm(lt, T), ut, uc)
+    if isinstance(perm, tuple):
+        return perm
+    if perm is not None:
+        C, uc = permuted(C, uc, perm)
     bad = resolve_disps(T, C, ut, uc)
     if bad:
         return bad
@@ -809,40 +1011,69 @@ def compare(T, C):
     vc = Valuer(C, uc, table, dnorm)
     interior_t, interior_c = add_interior(T, ut), add_interior(C, uc)
     finds = []
+    flagged = set()  # instructions whose result already differs: later differences fed only by them are follow-ups
+    ncascade = 0
+
+    def differs(s):
+        return vt.vs(ua[s]) != vc.vs(ub.get(s, frozenset()))
+
+    def root(slots):
+        """True when one of the differing operands is not explained by an earlier finding."""
+        bad = [s for s in slots if differs(s)]
+        if not bad:
+            return True
+        return any(not all(d[0] != "E" and d[0] in flagged for d in ua[s]) for s in bad)
+
     for i, (a, b) in enumerate(zip(T.rows, C.rows)):
         ua, ub = ut[i], uc[i]
         name = a["ins"].name
         comm = name in COMMUTATIVE
-        if name == "add" and not (a["w"] & 1):
-            # integer add chains may be associated differently: compare the sum at the chain's root only
-            if i in interior_t and i in interior_c:
-                continue
-            if vt.v((i, 2)) != vc.v((i, 2)):
-                finds.append(("H", a["pc"] - T.start, "add sums {%s} in orig, {%s} in ours" % (
-                    " | ".join(fmt_defs(T, ua[s]) for s in (0, 1)), " | ".join(fmt_defs(C, ub[s]) for s in (0, 1)))))
-            continue
         hard_slots = [s for s in ua if not (isinstance(s, tuple) and s[0] == "soft")]
-        if comm:
-            xs = [ua[s] for s in hard_slots if isinstance(s, int)]
-            ys = [ub[s] for s in hard_slots if isinstance(s, int)]
-            if sorted(vt.vs(x) for x in xs) != sorted(vc.vs(y) for y in ys):
-                finds.append(("H", a["pc"] - T.start, "%s operands read {%s} in orig, {%s} in ours" % (
-                    name, " | ".join(fmt_defs(T, x) for x in xs), " | ".join(fmt_defs(C, y) for y in ys))))
-            hard_slots = [s for s in hard_slots if not isinstance(s, int)]
-        for s in hard_slots:
-            if vt.vs(ua[s]) != vc.vs(ub.get(s, frozenset())):
-                finds.append(("H", a["pc"] - T.start, "%s %s reads %s in orig, %s in ours" % (
-                    name, ("operand %d" % s) if isinstance(s, int) else s, fmt_defs(T, ua[s]),
-                    fmt_defs(C, ub.get(s, ())))))
+        if name == "add" and not (a["w"] & 1) and i in interior_t and i in interior_c:
+            # integer add chains may be associated differently: compare the sum at the chain's root only
+            if any(differs(s) for s in hard_slots):
+                flagged.add(i)
+            continue
+        msg = None
+        if is_pure(a) and a["defs"] and all(isinstance(sl, int) for sl, rn in a["defs"]) \
+                and not a["soft"] and a["ins"].kind is None:
+            # a pure instruction: compare what it computes (copies, add chains, masks that keep the bits read)
+            sl = a["defs"][0][0]
+            if vt.v((i, sl)) != vc.v((i, sl)):
+                msg = (hard_slots, "%s computes from {%s} in orig, {%s} in ours" % (
+                    name, " | ".join(fmt_defs(T, ua[s]) for s in hard_slots),
+                    " | ".join(fmt_defs(C, ub.get(s, ())) for s in hard_slots)))
+        else:
+            if comm:
+                ints = [s for s in hard_slots if isinstance(s, int)]
+                xs = [ua[s] for s in ints]
+                ys = [ub[s] for s in ints]
+                if sorted(vt.vs(x) for x in xs) != sorted(vc.vs(y) for y in ys):
+                    msg = (ints, "%s operands read {%s} in orig, {%s} in ours" % (
+                        name, " | ".join(fmt_defs(T, x) for x in xs), " | ".join(fmt_defs(C, y) for y in ys)))
+                hard_slots = [s for s in hard_slots if not isinstance(s, int)]
+            for s in hard_slots:
+                if msg is None and differs(s):
+                    msg = ([s], "%s %s reads %s in orig, %s in ours" % (
+                        name, ("operand %d" % s) if isinstance(s, int) else s, fmt_defs(T, ua[s]),
+                        fmt_defs(C, ub.get(s, ()))))
+        if msg is not None:
+            flagged.add(i)
+            if root(msg[0]):
+                finds.append(("H", a["pc"] - T.start, msg[1]))
+            else:
+                ncascade += 1
         for s in ua:
-            if isinstance(s, tuple) and s[0] == "soft" and vt.vs(ua[s]) != vc.vs(ub.get(s, frozenset())):
+            if isinstance(s, tuple) and s[0] == "soft" and differs(s):
                 # an argument of an indirect/varargs call or the value left at a return: only a difference
                 # where both sides set the register in this function
-                if any(d[0] != "E" for d in ua[s]) and any(d[0] != "E" for d in ub.get(s, ())):
+                if any(d[0] != "E" for d in ua[s]) and any(d[0] != "E" for d in ub.get(s, ())) and root([s]):
                     finds.append(("s", a["pc"] - T.start, "%s %s reads %s in orig, %s in ours" % (
                         name, s[1], fmt_defs(T, ua[s]), fmt_defs(C, ub.get(s, ())))))
+    if ncascade:
+        finds.append(("i", 0, "%d more instruction(s) differ only through the findings above" % ncascade))
     hard = [x for x in finds if x[0] == "H"]
-    return ("HIT" if hard else ("SOFT" if finds else "OK")), finds
+    return ("HIT" if hard else ("SOFT" if any(x[0] == "s" for x in finds) else "OK")), finds
 
 
 # --------------------------------------------------------------------------------------------- driver
@@ -851,8 +1082,10 @@ def check_pair(tp, cp, names, build="build/GYFEA4"):
     T, C = eq.Elf(tp), eq.Elf(cp)
     t0, c0 = T.text, C.text
     amap = bc.global_arity(build)
+    rmap = global_returns(build)
     if "/effect/" in tp.replace("\\", "/"):
         amap = bc.arity_map([T], amap)
+        rmap = scan_returns([T], rmap)
     res = {}
     for name in names:
         bc.use_section(T, t0)
@@ -871,10 +1104,76 @@ def check_pair(tp, cp, names, build="build/GYFEA4"):
             continue
         at, ac = eq.Analyzer(T, C, T), eq.Analyzer(C, T, T)
         try:
-            res[name] = compare(Func(T, tf, at, amap), Func(C, cf, ac, amap))
+            res[name] = compare(Func(T, tf, at, amap, rmap.get(tf.name)), Func(C, cf, ac, amap, rmap.get(tf.name)))
         except RuntimeError as ex:
             res[name] = ("UNSUP", [str(ex)])
     return res
+
+
+_RETMAP = {}
+RETMAP_VERSION = 1
+
+
+def scan_returns(objs, base=None):
+    """Callee name -> set of return registers ('r3', 'f1') some call site reads before writing them, over the
+    functions of the given (original) objects; names with call sites but no such read map to an empty set."""
+    out = {k: set(v) for k, v in (base or {}).items()}
+    for e in objs:
+        if e.text is None:
+            continue
+        data = e.sec_bytes(e.text)
+        rel = e.relocs.get(e.text, {})
+        for f in e.funcs:
+            fs, fe = f.value, f.value + f.size
+            for pc in range(fs, fe, 4):
+                w = struct.unpack(">I", data[pc:pc + 4])[0]
+                if w >> 26 != 18 or not (w & 1):
+                    continue
+                nm = bc.callee_of(e, rel, pc, w, fs, fe)
+                if nm is None:
+                    continue
+                got = out.setdefault(nm, set())
+                live = {3: "r3", 33: "f1"}
+                for q in range(pc + 4, min(fe, pc + 4 + 4 * 48), 4):
+                    x = struct.unpack(">I", data[q:q + 4])[0]
+                    o = x >> 26
+                    if o in (16, 18, 19):
+                        # a branch ends the straight scan; a return reads r3/f1 only as the caller's own result
+                        break
+                    U, D = bc.uses_defs(x)
+                    for r in list(live):
+                        if r in U:
+                            got.add(live.pop(r))
+                        elif r in D:
+                            live.pop(r)
+                    if not live:
+                        break
+    return out
+
+
+def global_returns(build):
+    if build in _RETMAP:
+        return _RETMAP[build]
+    paths = []
+    for dp, dn, fn in os.walk(os.path.join(build, "obj")):
+        for x in fn:
+            if x.endswith(".o"):
+                paths.append(os.path.join(dp, x))
+    stamp = max((os.path.getmtime(p) for p in paths), default=0)
+    cache = os.path.join(build, "defuse_returns.json")
+    if os.path.exists(cache):
+        try:
+            j = json.load(open(cache))
+            if j.get("stamp") == stamp and j.get("n") == len(paths) and j.get("v") == RETMAP_VERSION:
+                _RETMAP[build] = {k: set(v) for k, v in j["map"].items()}
+                return _RETMAP[build]
+        except (ValueError, KeyError):
+            pass
+    m = scan_returns([eq.Elf(p) for p in paths])
+    json.dump({"stamp": stamp, "n": len(paths), "v": RETMAP_VERSION, "map": {k: sorted(v) for k, v in m.items()}},
+              open(cache, "w"))
+    _RETMAP[build] = m
+    return m
 
 
 COLS = ("OK", "SOFT", "HIT", "SHAPE", "UNSUP", "MISSING")
@@ -939,7 +1238,9 @@ def main():
                 print("%s %s [%.2f%%]: %s%s" % (nm, f["name"], f.get("fuzzy_match_percent", 0), st,
                                                ("  (known: %s)" % known) if known else ""))
                 for x in finds:
-                    if x[0] == "H" or args.verbose or fn_re is not None:
+                    if x[0] == "i":
+                        print("    (%s)" % x[2])
+                    elif x[0] == "H" or args.verbose or fn_re is not None:
                         print("    %s +%#x %s" % x)
         rows.append((nm, cnt))
         tot.update(cnt)
@@ -958,11 +1259,104 @@ def main():
 
 # --------------------------------------------------------------------------------------------- selftest
 
-FIXTURES = []
+# Each fixture rewrites today's source with a text replacement (behav_check's fixture format), compiles the unit
+# with its own build.ninja command line into a temporary object, and expects a verdict for the function:
+#   expect="HIT"  a behaviour difference this tool must flag (and the instructions must still match modulo
+#                 registers, else the fixture proves nothing)
+#   expect="OK"   a pure register renaming or rescheduling that must pass clean, and must really differ from
+#                 the original (else it proves nothing)
+FIXTURES = [
+    dict(name="effect.c fn_800B9EBC: flee chance compared the wrong way round (fixed in 87945bbb, lane G9)",
+         unit="main/game/effect", file="src/game/effect.c", function="fn_800B9EBC", expect="HIT",
+         repl=[("return b->unk3F4 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));",
+                "return b->unk3F4 < (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));")]),
+    dict(name="band2 draw stores 0 where the original stores w->cb[] (fixed in 1e3ef5b1; behav_check's fixture)",
+         unit="b008/effect/b008", file="src/effect/lib/ring/fx_band2_draw.inc", function="fx_band2_draw",
+         expect="HIT",
+         repl=[("""                q.v[2].color.r = w->cb[0];
+                q.v[2].color.g = w->cb[1];
+                q.v[2].color.b = w->cb[2];
+                q.v[2].color.a = 0;
+                q.v[3].color.r = w->cb[0];
+                q.v[3].color.g = w->cb[1];
+                q.v[3].color.b = w->cb[2];
+                q.v[3].color.a = 0;
+                for (i = 0; i < 16; i++) {""", """                q.v[2].color.r = 0;
+                q.v[2].color.g = 0;
+                q.v[2].color.b = 0;
+                q.v[2].color.a = 0;
+                q.v[3].color.r = 0;
+                q.v[3].color.g = 0;
+                q.v[3].color.b = 0;
+                q.v[3].color.a = 0;
+                for (i = 0; i < 16; i++) {""")]),
+    dict(name="synthetic: the operands of a subtraction swapped (fn_800B9EBC, same instructions)",
+         unit="main/game/effect", file="src/game/effect.c", function="fn_800B9EBC", expect="HIT",
+         repl=[("b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.unk4);",
+                "b->unk3F4 = (0xFF - m->slot->stats.unk4) - b->unk3F4;")]),
+    dict(name="register renaming: a declaration moved (fn_800B9EBC, r28/r29 swapped)",
+         unit="main/game/effect", file="src/game/effect.c", function="fn_800B9EBC", expect="OK",
+         repl=[("    BattleState* b = &lbl_801BF7E0;\n    s32 i;\n    s32 other = side ^ 1;\n    s32 t;\n"
+                "    BattleMonster* m;\n",
+                "    BattleMonster* m;\n    BattleState* b = &lbl_801BF7E0;\n    s32 i;\n    s32 other = side ^ 1;\n"
+                "    s32 t;\n")]),
+    dict(name="scheduling: a loop's li and mr issued in the other order (fn_800B9EBC)",
+         unit="main/game/effect", file="src/game/effect.c", function="fn_800B9EBC", expect="OK",
+         repl=[("for (i = 0, m = mb; i < 3; i++, m++)", "for (m = mb, i = 0; i < 3; i++, m++)")]),
+]
+
+
+def func_bytes(path, name):
+    e = eq.Elf(path)
+    if name not in e.func_by_name:
+        sh = bc.code_section_of(e, name)
+        if sh is not None:
+            bc.use_section(e, sh)
+    f = e.func_by_name.get(name)
+    return None if f is None else e.sec_bytes(e.text)[f.value:f.value + f.size]
 
 
 def selftest(args):
-    return 0
+    build = args.build
+    tmp = os.path.relpath(tempfile.mkdtemp(prefix="defuse_", dir=build))
+    fails = 0
+    for fx in FIXTURES:
+        tp, cp, _ = bc.unit_paths(build, fx["unit"])
+        fn = fx["function"]
+        try:
+            out = bc.build_fixture(fx, build, tmp)
+        except RuntimeError as ex:
+            print("FAIL %s\n      %s" % (fx["name"], ex))
+            fails += 1
+            continue
+        st, finds = check_pair(tp, out, [fn], build)[fn]
+        same = func_bytes(tp, fn) == func_bytes(out, fn)
+        ok = (st == fx["expect"]) and not same
+        if ok:
+            others = ""
+            if st == "HIT":
+                rb = bc.check_pair(tp, out, [fn], build).get(fn)
+                others = " (equiv_check: %s, behav_check: %s)" % (
+                    bc.equiv_status(tp, out, fn),
+                    "?" if rb is None else ("HIT" if any(d[0] == "H" for d in rb[0]) else
+                                            "SOFT" if any(d[0] == "s" for d in rb[0]) else "OK"))
+            print("PASS %s: %s%s" % (fx["name"], st, others))
+            for x in finds[:3]:
+                print("      %s +%#x %s" % x if x[0] != "i" else "      (%s)" % x[2])
+        else:
+            fails += 1
+            print("FAIL %s: got %s%s, expected %s" % (fx["name"], st, " (identical to the original)" if same else "",
+                                                      fx["expect"]))
+            for x in finds[:6]:
+                print("      %s +%#x %s" % x)
+    if not args.keep:
+        for x in os.listdir(tmp):
+            os.remove(os.path.join(tmp, x))
+        os.rmdir(tmp)
+    else:
+        print("objects kept in", tmp)
+    print("selftest: %d of %d fixtures as expected" % (len(FIXTURES) - fails, len(FIXTURES)))
+    return 1 if fails else 0
 
 
 if __name__ == "__main__":
