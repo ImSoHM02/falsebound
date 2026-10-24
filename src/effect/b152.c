@@ -1117,10 +1117,10 @@ static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     FxProjSlot vpx;
     FxQuadCP q;
     GfxPrim dead;
+    s32 h;
     s32 e;
     s32 k;
     s32 m;
-    s32 h;
     GfxOT* ot;
 
     h = w->frame % 8;
