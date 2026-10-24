@@ -18,19 +18,21 @@ static inline void fx_bolt_path(FxBoltPath* hx)
     s32 half;
     Vec* pp;
     s32 k;
+    Vec* a;
 
     step.x = (hx->b.x - hx->a.x) / (f32)(hx->n - 1);
     step.y = (hx->b.y - hx->a.y) / (f32)(hx->n - 1);
     step.z = (hx->b.z - hx->a.z) / (f32)(hx->n - 1);
     n = (s32)(200.0f * (hx->amp * PSVECMag(&step)));
     half = n >> 1;
+    a = &hx->a;
     pp = hx->pp;
     *pp = hx->a;
     pp++;
     for (k = 1; k < hx->n - 1; k++) {
-        pp->x = hx->a.x + step.x * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-        pp->y = hx->a.y + step.y * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-        pp->z = hx->a.z + step.z * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        pp->x = a->x + step.x * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        pp->y = a->y + step.y * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        pp->z = a->z + step.z * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
         pp++;
     }
     *pp = hx->b;
@@ -47,8 +49,8 @@ static inline void fx_bolt_path(FxBoltPath* hx)
 static inline void fx_prim_hdr(GfxPrim* p, u32 flags, u32 tag, u64 prog)
 {
     p->flags = flags;
-    p->count_m1 = 3;
     p->tag = tag;
+    p->count_m1 = 3;
     p->tex_layers = 0;
     p->vtx_prog = prog;
     p->next = NULL;
@@ -76,6 +78,7 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
     s32 tick;
     f32 t;
     f32 amp;
+    Vec d;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -105,9 +108,12 @@ static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
         hx.a = b->start;
         hx.b = b->end;
         hx.n = b->npts;
-        hx.b.x = hx.a.x + t * (hx.b.x - hx.a.x);
-        hx.b.y = hx.a.y + t * (hx.b.y - hx.a.y);
-        hx.b.z = hx.a.z + t * (hx.b.z - hx.a.z);
+        d.x = t * (hx.b.x - hx.a.x);
+        d.y = t * (hx.b.y - hx.a.y);
+        d.z = t * (hx.b.z - hx.a.z);
+        hx.b.x = hx.a.x + d.x;
+        hx.b.y = hx.a.y + d.y;
+        hx.b.z = hx.a.z + d.z;
         amp = b->amp;
         if (amp) {
             hx.amp = amp;
