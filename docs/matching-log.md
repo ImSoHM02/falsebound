@@ -894,3 +894,13 @@ Four workers took address blocks at once, each writing below its own marker line
 - **Committed.** `snd_voice_fade`: `if (cmd &= 0x9000)` (fixes the r4/r5 roles of the masked command and `r`); `fn_800E0C4C`: `int i;` declared first. `fn_800E0C4C` 98.82 -> 99.08%, `fn_800E0A5C` 95.69 -> 96.13%.
 - **Open.** `snd_voice_fade` tests the caller's `time` (copy propagation); the target tests the parameter copy (r9). Tried parameter types (`s32` hoists a conversion out of the loop, +1 instruction), all 24 parameter orders, clamp orders and ternaries, an inline clamp helper. `fn_800E115C`: `AXPBADPCM* ad`, `vol`/`pan` selection without locals or with `u16` locals, `vL` as a local before `fn_800E24EC` (the frontend forwards it): every combination is 1-5 instructions longer; it needs its own structural lane.
 - Scripts: `build/cw/worker_tools/lane_g8/` (`v.py` whole-definition variant runner keyed by function name with `@@sub`/`@@before`, `csc.py` compile as C, `sbs.py` side-by-side, `fz.py` fuzzy diff, `inplace.py` in-place narrowing finder, `gen*.py` grids, `mwdump.py` with `/tmp/mwdump_g8.o`).
+
+### Lane E16 (2026-10-24): effect second ring through allocator dumps; z162 linked
+
+`fx_bolts_step` (dump + `fsim.py`): three numbering fixes found and mapped to C (a-loads through a `Vec*`, the lerp through a
+`Vec d`, header `tag` before `count_m1`), 50 -> 8 words; the last pair needs the draw-loop counter numbered among the frontend's
+loop-optimisation temps (no C shape found). `fx_rkt_tubes_step`: the simulator's GPR answer (bound above the pool anchor, the
+0x4330 hoist after it) was the clamp ternary plus the written-out bound plus the angle after the copies; its FPR answer
+(rx above rz, `1 + vs` between rz and rate) was a named `vt` declared after `rx, rz`: exact. z162: `.rodata` through the
+uncalled `fx_flash_step`, `_unresolved` through the writable form plus statement-order searches (`vgroups.py`, `greedy.py`)
+and the `fx_shard_start` helper: exact, linked. `fx_rkt_sparks_step`: the three dead copies stay unexplained.

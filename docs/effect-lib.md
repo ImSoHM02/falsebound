@@ -4540,3 +4540,27 @@ Linked **z064 and z068** (97 of 233). Fuzzy against the lane's start: 145 rose (
   non-exact body, kept where no includer gets worse), `perm.py`, `rw.py`, `bd.py`, `cands.py`. `lockstep.py` and
   `xform.py` keep on mid/raw words, not fuzzy: one kept order (`fx_b178_orbit_place`) dropped fuzzy and was reverted, so
   run `fz.py` after them. The batch climb stopped at 61 of 135 bodies (`build/s1/hclist.txt`): the rest is worth a run.
+
+## Lane E16 (2026-10-24): second-ring links; z162 linked, `fx_rkt_tubes_step` exact, `fx_bolts_step` at 8 register words
+
+Effect modules linked 101 -> 102 (z162). Exact: z162 `_unresolved` (writable form) and its four library bodies (they were
+pool-only), `fx_rkt_tubes_step` (b120, z175).
+
+* **z162 `.rodata`**: the block `0, 0, 1, 0, 1, 1, 0, 1, 240.0` after the common prefix is `fx_flash_step`'s uv statics and
+  half height: the module carried the library body (uncalled, stripped by the linker). Included before `fx_shards_step`
+  (its static uv templates land where the body is compiled, so the include position, not the call, places them); `.rodata`
+  identical, no stand-in needed.
+* **z162 `_unresolved`**: writable colours (the const form scheduled every colour load above the field stores before it,
+  which the retail spawn blocks keep behind them); `v` first in the glow block; the noise fill counted by `slot` (frees `i`
+  for the shard loop, which fixed the `ot`/`cmd` colours r29/r28); the shard start as an inline helper
+  `fx_shard_start(&w->shards[slot], 0x12, (rand() >> 4) & 0xF)` with `s->life = s->life_max = life;` (the retail block calls
+  rand() before it stores life_max and life); `fx_find_free_shard` steps `p` before `i` (`fxlib.h`, only z162 uses it).
+* **`fx_rkt_tubes_step`**: see `hard-functions.md` (clamp ternary on the field, bound written out, angle after the copies,
+  `vt = 1.0f + vs` declared after `rx, rz`).
+* **`fx_bolts_step`** 50 -> 8 words (helper reads `a` through `Vec* a = &hx->a`, lerp via `Vec d`, `tag` before `count_m1`);
+  the last 8 are the draw loop's `k` against the frontend's induction pointer (row in `hard-functions.md`). b155 links as
+  soon as they go (its `_unresolved` is exact in the writable form).
+* Not reached: b161 (`_unresolved` 637 raw words, size 0x3 words off; `fx_rkt_rings_step` 105 raw), b049/b160/z168/b159
+  (each needs `fx_bolts_step` or several more bodies), `fx_rkt_sparks_step` (three tries, row updated).
+* Leads: `fx_blur_step`/`fx_screenglow_step`/`fx_beams2_step`/`fx_shards_step` read below 100 only through pool offsets in
+  every unlinked module (b161, z168 too): they are exact. b049's `fx_spinquads_step` and `fx_halos_step` likewise.
