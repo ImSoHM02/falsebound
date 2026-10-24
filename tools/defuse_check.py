@@ -729,6 +729,64 @@ class Valuer:
         self.F, self.u, self.t, self.dnorm = F, uses_at, table, dnorm
         self.memo = {}
         self.busy = set()
+        self.cyclic = self.find_cycles()
+
+    def operand_defs(self, i):
+        row = self.F.rows[i]
+        return [self.look_through(row, s, self.u[i][s]) for s, rn in row["uses"]]
+
+    def find_cycles(self):
+        """Definitions on a dependence cycle (loop-carried values such as counters and running pointers): they
+        keep positional names, so the numbering does not depend on where a walk enters the loop."""
+        nodes = []
+        for i, r in enumerate(self.F.rows):
+            if is_pure(r):
+                for sl, rn in r["defs"]:
+                    nodes.append((i, sl))
+        succ = {}
+        for d in nodes:
+            out = set()
+            for ds in self.operand_defs(d[0]):
+                for x in ds:
+                    if x[0] != "E" and is_pure(self.F.rows[x[0]]):
+                        out.add(x)
+            succ[d] = sorted(out, key=repr)
+        index, low, onst, st, cyc = {}, {}, set(), [], set()
+        cnt = [0]
+        for root in nodes:
+            if root in index:
+                continue
+            work = [(root, 0)]
+            while work:
+                v, k = work.pop()
+                if k == 0:
+                    index[v] = low[v] = cnt[0]
+                    cnt[0] += 1
+                    st.append(v)
+                    onst.add(v)
+                nxt = succ.get(v, [])
+                if k < len(nxt):
+                    work.append((v, k + 1))
+                    w = nxt[k]
+                    if w not in index:
+                        work.append((w, 0))
+                    elif w in onst:
+                        low[v] = min(low[v], index[w])
+                    continue
+                if low[v] == index[v]:
+                    comp = []
+                    while True:
+                        w = st.pop()
+                        onst.discard(w)
+                        comp.append(w)
+                        if w == v:
+                            break
+                    if len(comp) > 1 or v in succ.get(v, []):
+                        cyc.update(comp)
+                if work:
+                    parent = work[-1][0]
+                    low[parent] = min(low[parent], low[v])
+        return cyc
 
     def intern(self, x):
         v = self.t.get(x)
@@ -762,7 +820,7 @@ class Valuer:
         return self.look_through(row, slot, src) if src is not None else defs
 
     def vs(self, defs):
-        return tuple(sorted(set(self.v(d) for d in defs)))
+        return tuple(sorted(set(self.v(d) for d in sorted(defs, key=repr))))
 
     def v(self, d):
         if d[0] == "E":
@@ -772,7 +830,7 @@ class Valuer:
             return r
         i, slot = d
         row = self.F.rows[i]
-        if not is_pure(row) or d in self.busy:
+        if not is_pure(row) or d in self.busy or d in self.cyclic:
             return self.intern(("P", i, slot))
         self.busy.add(d)
         name = row["ins"].name
@@ -854,6 +912,10 @@ def pair_key(F, uses_at, i):
     pa = addr_of(F, uses_at, uses_at[i].get(k, ())) if k is not None else None
     if pa is not None:
         return (r["sig"], "pool", ro_bytes(F.e, pa[0], pa[1] + r["disp"], WIDTH.get(r["w"] >> 26, 4)))
+    if base_reg(r) == "r1":
+        # stack slots may be laid out differently (conversion temporaries, spills): paired by context, then
+        # resolve_disps checks that the offsets map one to one
+        return (r["sig"], "stack")
     return (r["sig"], r["disp"])
 
 
@@ -912,7 +974,8 @@ def block_perm(T, C, leaders, ut, uc):
         if cols is None:
             table = {}
             cols = (colours(T, ut, table), colours(C, uc, table))
-        # pair by the finest context colour first, then coarser ones, preferring the same position
+        # pair by the finest context colour first, then coarser ones; inside a colour the k-th of ours goes with
+        # the k-th of the original (a shifted run of like instructions keeps its order)
         taken, done = set(), set()
         for lvl in range(len(cols[0]) - 1, -1, -1):
             ca, cb = cols[0][lvl], cols[1][lvl]
@@ -920,45 +983,73 @@ def block_perm(T, C, leaders, ut, uc):
             for i in range(bs, be):
                 if i not in taken:
                     free[ca[i]].append(i)
+            want = collections.Counter(cb[j] for j in range(bs, be) if j not in done)
             for j in range(bs, be):
                 if j in done:
                     continue
                 lst = free.get(cb[j])
                 if not lst:
                     continue
-                # a colour shared by several candidates at a fine level is ambiguous: leave it to coarser levels
-                if lvl > 0 and len(lst) > 1 and j not in lst:
+                # at a fine level, a colour whose counts differ between the sides is ambiguous: leave it to
+                # coarser levels
+                if lvl > 0 and len(lst) != want[cb[j]]:
                     continue
-                i = lst.pop(lst.index(j) if j in lst else 0)
+                i = lst.pop(0)
+                want[cb[j]] -= 1
                 perm[j] = i
                 taken.add(i)
                 done.add(j)
         if len(done) != be - bs:
             return ("SHAPE:ops", ["could not pair the instructions of the block at +%#x" % (T.rows[bs]["pc"] - T.start)])
-        # memory order: barriers keep their order, loads stay between the same barriers
-        def segs(order, rows):
-            out, nb = {}, 0
-            for i in order:
-                k = mem_kind(rows[i] if rows is T.rows else rows[i])
-                if k == "B":
-                    nb += 1
-                    out[i] = ("B", nb)
-                elif k == "L":
-                    out[i] = ("L", nb)
-            return out
-        sa = segs(range(bs, be), T.rows)
-        sb, nb = {}, 0
-        for j in range(bs, be):
-            k = mem_kind(C.rows[j])
-            if k == "B":
-                nb += 1
-                sb[perm[j]] = ("B", nb)
-            elif k == "L":
-                sb[perm[j]] = ("L", nb)
-        if sa != sb:
-            return ("SHAPE:memorder", ["a load or store moves across a store or call in the block at +%#x" % (
-                T.rows[bs]["pc"] - T.start)])
+        bad = mem_order(T, ut, perm, bs, be)
+        if bad:
+            return bad
     return perm
+
+
+def mem_order(T, ut, perm, bs, be):
+    """None when no load or store moved across a store or call it may alias; else a SHAPE status."""
+    pos = {perm[j]: j for j in range(bs, be)}
+    mems = [(i, mem_kind(T.rows[i])) for i in range(bs, be)]
+    mems = [x for x in mems if x[1] is not None]
+    for p in range(len(mems)):
+        for q in range(p + 1, len(mems)):
+            (i1, k1), (i2, k2) = mems[p], mems[q]
+            if k1 == "L" and k2 == "L":
+                continue
+            if pos[i1] < pos[i2]:
+                continue
+            if not independent(T, ut, i1, i2):
+                return ("SHAPE:memorder", ["+%#x and +%#x change order and may touch the same memory" % (
+                    T.rows[i1]["pc"] - T.start, T.rows[i2]["pc"] - T.start)])
+    return None
+
+
+def independent(F, uses_at, i1, i2):
+    """Two memory accesses of one side that cannot overlap: a read-only pool load and anything, two stack slots
+    or two displacements off the same base value whose byte ranges are disjoint, or a stack slot and an access
+    through a pointer that does not come from r1 (MWCC's own alias rule: it moves such pairs too)."""
+    acc = []
+    for i in (i1, i2):
+        r = F.rows[i]
+        op = r["w"] >> 26
+        if r["ins"].kind is not None or op not in WIDTH or r["disp"] is None:
+            return False
+        k = base_slot(r)
+        if k is None:
+            return False
+        defs = uses_at[i].get(k, frozenset())
+        pool = addr_of(F, uses_at, defs) is not None
+        acc.append((base_reg(r) == "r1", defs, r["disp"], WIDTH[op], pool, op in D_LOAD))
+    (s1, d1, o1, w1, p1, l1), (s2, d2, o2, w2, p2, l2) = acc
+    if (p1 and l1) or (p2 and l2):
+        return True
+    disjoint = o1 + w1 <= o2 or o2 + w2 <= o1
+    if s1 and s2:
+        return disjoint
+    if s1 != s2:
+        return True
+    return d1 == d2 and disjoint
 
 
 class _View:
@@ -1000,11 +1091,62 @@ def compare(T, C):
     perm = block_perm(T, C, norm(lt, T), ut, uc)
     if isinstance(perm, tuple):
         return perm
-    if perm is not None:
-        C, uc = permuted(C, uc, perm)
+    if perm is None:
+        return evaluate(T, C, ut, uc)[:2]
+    best = evaluate_perm(T, C, ut, uc, perm)
+    if best[0] == "HIT":
+        best = repair(T, C, ut, uc, perm, norm(lt, T), best)
+    return best[:2]
+
+
+def evaluate_perm(T, C, ut, uc, perm):
+    cv, ucv = permuted(C, uc, perm)
+    return evaluate(T, cv, ut, ucv)
+
+
+def repair(T, C, ut, uc, perm, leaders, best):
+    """Rescheduled instructions with the same opcode key may have been paired the wrong way round: try
+    swapping such pairs and keep a swap that leaves fewer differing instructions (a real difference cannot be
+    explained away this way: a wrongly paired instruction differs in its own operands)."""
+    n = len(T.rows)
+    starts = sorted(set(x // 4 for x in leaders) | {n})
+    groups = []
+    for bs, be in zip(starts, starts[1:]):
+        if all(perm[j] == j for j in range(bs, be)):
+            continue
+        byk = collections.defaultdict(list)
+        for j in range(bs, be):
+            byk[repr(pair_key(C, uc, j))].append(j)
+        for js in byk.values():
+            if len(js) > 1:
+                groups.append((bs, be, js))
+    budget = 300
+    improved = True
+    while improved and budget > 0:
+        improved = False
+        for bs, be, js in groups:
+            for x in range(len(js)):
+                for y in range(x + 1, len(js)):
+                    if budget <= 0:
+                        break
+                    budget -= 1
+                    j1, j2 = js[x], js[y]
+                    perm[j1], perm[j2] = perm[j2], perm[j1]
+                    if mem_order(T, ut, perm, bs, be) is None:
+                        r = evaluate_perm(T, C, ut, uc, perm)
+                        if r[2] < best[2]:
+                            best = r
+                            improved = True
+                            continue
+                    perm[j1], perm[j2] = perm[j2], perm[j1]
+    return best
+
+
+def evaluate(T, C, ut, uc):
+    """(status, findings, number of differing instructions) for two functions in the same instruction order."""
     bad = resolve_disps(T, C, ut, uc)
     if bad:
-        return bad
+        return bad + (1 << 30,)
     dnorm = [r["disp"] for r in T.rows]  # differing displacements were explained: name them by the original's
     table = {}
     vt = Valuer(T, ut, table, dnorm)
@@ -1073,7 +1215,7 @@ def compare(T, C):
     if ncascade:
         finds.append(("i", 0, "%d more instruction(s) differ only through the findings above" % ncascade))
     hard = [x for x in finds if x[0] == "H"]
-    return ("HIT" if hard else ("SOFT" if any(x[0] == "s" for x in finds) else "OK")), finds
+    return ("HIT" if hard else ("SOFT" if any(x[0] == "s" for x in finds) else "OK")), finds, len(flagged)
 
 
 # --------------------------------------------------------------------------------------------- driver
@@ -1238,7 +1380,9 @@ def main():
                 print("%s %s [%.2f%%]: %s%s" % (nm, f["name"], f.get("fuzzy_match_percent", 0), st,
                                                ("  (known: %s)" % known) if known else ""))
                 for x in finds:
-                    if x[0] == "i":
+                    if isinstance(x, str):
+                        print("    " + x)
+                    elif x[0] == "i":
                         print("    (%s)" % x[2])
                     elif x[0] == "H" or args.verbose or fn_re is not None:
                         print("    %s +%#x %s" % x)
