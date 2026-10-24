@@ -92,20 +92,20 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         w->blur.life = 0x3A;
         w->blur.delay = 0;
         w->blur.flags = 0;
-        w->blur.color = c_blur;
         w->blur.step = 0.01f;
+        w->blur.color = c_blur;
         w->blur.count = 0;
         w->blur.blend = 1;
         w->blur.handle = w->target;
         break;
     case 0x62:
+        v.x = 0.0f;
+        v.y = 10.0f;
+        v.z = 40.0f * w->scale;
         w->glow.life_max = 0x38;
         w->glow.life = 0x38;
         w->glow.delay = 0;
         w->glow.flags = 1;
-        v.x = 0.0f;
-        v.y = 10.0f;
-        v.z = 40.0f * w->scale;
         w->glow.color1 = c_glow1;
         w->glow.color2 = c_glow2;
         w->glow.inset = 0.01f;
@@ -115,9 +115,9 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         for (i = 0; i < 200; i++) {
             slot = fx_find_free_shard(w->shards, 200);
             if (slot >= 0) {
+                w->shards[slot].delay = (rand() >> 4) & 0xF;
                 w->shards[slot].life_max = 0x12;
                 w->shards[slot].life = 0x12;
-                w->shards[slot].delay = (rand() >> 4) & 0xF;
                 w->shards[slot].flags = 0;
                 w->shards[slot].spin[0] = (rand() >> 4) & 0x3F;
                 w->shards[slot].spin[1] = (rand() >> 4) & 0x3F;
