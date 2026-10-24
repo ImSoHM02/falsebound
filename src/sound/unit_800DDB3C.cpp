@@ -730,12 +730,12 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
         time = 5;
     }
     if (ok != 0) {
-        u32 c = cmd & 0xF000;
         int steps = time / 5;
         for (i = 0; i < 6; i++) {
             if (mask & 1) {
                 if (g_sd->stream[i].flags != 0) {
                     SndFade* f = &g_sd->stream[i].fade[slot];
+                    u32 c = cmd & 0xF000;
                     f->cmd &= ~0xF000;
                     f->cmd |= c;
                     f->target = volume;
