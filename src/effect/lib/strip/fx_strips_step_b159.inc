@@ -46,8 +46,8 @@ static s32 fx_strips_step_b159(FxStripB* strip, GfxOT* ot, s32 count)
         math_mtx_translate_apply(mv, &strip->pos);
         PSMTXConcat(view, mv, mv);
         q.hdr.flags = 0x806;
-        q.hdr.count_m1 = 3;
         q.hdr.tag = 0x70;
+        q.hdr.count_m1 = 3;
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x9D9D9D9DBull;
         q.hdr.next = NULL;
