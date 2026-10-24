@@ -669,7 +669,7 @@
 <g><title>main/sound/unit_800DDB3C: 15/15 functions, 100.0% matched code, 100.00% fuzzy, 9584 bytes, linked</title><rect x="504.7" y="635.3" width="35.2" height="70.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M530.9 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sound/unit_800E00AC: 11/16 functions, 58.3% matched code, 93.75% fuzzy, 5652 bytes, in progress</title><rect x="540.9" y="635.3" width="47.1" height="30.9" fill="#74b0ea"/>
+<g><title>main/sound/unit_800E00AC: 11/16 functions, 58.3% matched code, 93.81% fuzzy, 5652 bytes, in progress</title><rect x="540.9" y="635.3" width="47.1" height="30.9" fill="#74b0ea"/>
 </g>
 <g><title>main/sound/unit_800E16C0: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 3540 bytes, linked</title><rect x="540.9" y="667.1" width="23.1" height="38.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M555 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

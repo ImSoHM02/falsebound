@@ -259,8 +259,7 @@ int fn_800E0E14(int group, u8 slot)
 static int snd_voice_fade(SndVoice* v, int time, int volume, int cmd)
 {
     int r = 1;
-    cmd &= 0x9000;
-    if (cmd) {
+    if (cmd &= 0x9000) {
         if (volume < 0) {
             volume = 0;
         }
@@ -287,10 +286,10 @@ static int snd_voice_fade(SndVoice* v, int time, int volume, int cmd)
 // 0x800E0C4C: start a volume fade (cmd 0x1000 / 0x8000) of the voices of sound `slot` of group `group`
 int fn_800E0C4C(int group, u8 slot, int time, int volume, int cmd)
 {
+    int i;
     int ok;
     SndVoice* v;
     int en = OSDisableInterrupts();
-    int i;
 
     ok = 1;
     for (i = 0; i < 64; i++) {
