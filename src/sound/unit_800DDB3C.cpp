@@ -425,7 +425,6 @@ int fn_800DEC70(u16 arg, int id)
     u32 mask;
     u32 m;
     int type;
-    int slot;
     int val;
     int ok;
     int done;
@@ -452,7 +451,7 @@ int fn_800DEC70(u16 arg, int id)
             break;
         case 2: {
             u32 key = p[0];
-            slot = p[1];
+            u32 slot = p[1];
             int fade = p[2];
             int delay = p[3];
             int a18 = p[4];
@@ -472,7 +471,7 @@ int fn_800DEC70(u16 arg, int id)
             switch (op) {
             case 16:
                 {
-                    slot = p[0];
+                    int slot = p[0];
                     int t = p[1];
                     int vol = p[2];
                     p += 3;
@@ -499,7 +498,7 @@ int fn_800DEC70(u16 arg, int id)
             switch (op) {
             case 16:
                 {
-                    slot = p[0];
+                    int slot = p[0];
                     int t = p[1];
                     int vol = p[2];
                     p += 3;
@@ -520,7 +519,7 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 6: {
             u32 key = p[0];
-            slot = p[1];
+            u32 slot = p[1];
             int fade = p[2];
             int delay = p[3];
             int a18 = p[4];
@@ -613,7 +612,7 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 33: {
             m = p[0];
-            slot = p[1];
+            int slot = p[1];
             int vol = p[2];
             p += 3;
             fn_800DE948(m, slot, vol);
