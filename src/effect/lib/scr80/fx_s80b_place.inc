@@ -9,12 +9,12 @@ static void fx_s80b_place(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
     Vec d;
     Vec v;
     Vec c;
-    s32 i;
-    s32 j;
     s32 p;
-    s32 q;
+    s32 j;
+    s32 i;
     s32 a = 0x5863;
     s32 b = 0x2356;
+    s32 q;
     f32 r;
     f32 y;
 
