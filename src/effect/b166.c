@@ -6,10 +6,14 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/shake_step.inc"
 #include "effect/lib/prim/fx_blur_step.inc" /* @text 0xE90 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1584 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x1DB0 */
@@ -17,6 +21,14 @@
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x2944 */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x2DEC */
 #include "effect/lib/ring/fx_coils_step.inc" /* @text 0x3360 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xE60) */
@@ -45,28 +57,25 @@ typedef struct B166Work {
     /* 0x1D5C */ u8 noise[256];
 } B166Work;
 
-s32 _unresolved(B166Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_blur = { 0xA0, 0x60, 0x60, 0x28 };
-    static const GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_disc_a = { 0xC0, 0x00, 0x00, 0x40 };
-    static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_loop_b = { 0xA0, 0x00, 0x00, 0x00 };
-    static const GXColor c_loop_a = { 0x00, 0x00, 0x00, 0x10 };
-    static const GXColor c_ring_a = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_ring_b = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_coil_a = { 0x80, 0x80, 0x80, 0x30 };
-    static const GXColor c_coil_b = { 0x80, 0x80, 0x80, 0x60 };
-    static const GXColor c_debris = { 0xC0, 0x60, 0x10, 0xC0 };
-    static const GXColor c_light = { 0xFF, 0x60, 0x40, 0xFF };
+    static GXColor c_blur = { 0xA0, 0x60, 0x60, 0x28 };
+    static GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_disc_a = { 0xC0, 0x00, 0x00, 0x40 };
+    static GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_loop_b = { 0xA0, 0x00, 0x00, 0x00 };
+    static GXColor c_loop_a = { 0x00, 0x00, 0x00, 0x10 };
+    static GXColor c_ring_a = { 0x80, 0x80, 0x80, 0x00 };
+    static GXColor c_ring_b = { 0x80, 0x80, 0x80, 0x00 };
+    static GXColor c_coil_a = { 0x80, 0x80, 0x80, 0x30 };
+    static GXColor c_coil_b = { 0x80, 0x80, 0x80, 0x60 };
+    static GXColor c_debris = { 0xC0, 0x60, 0x10, 0xC0 };
+    static GXColor c_light = { 0xFF, 0x60, 0x40, 0xFF };
+    B166Work* w = arg;
     GfxOT* ot;
-    FxLoop* lp;
-    FxRing* rg;
     Vec tv;
     Vec v;
-    Vec sv;
-    f32 d;
     s32 i;
     s32 j;
     s32 k;
@@ -79,7 +88,7 @@ s32 _unresolved(B166Work* w, s32 cmd)
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B166Work));
+        memset(arg, 0, sizeof(B166Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -105,7 +114,8 @@ s32 _unresolved(B166Work* w, s32 cmd)
         return 0;
     }
     w->frame++;
-    switch (w->frame) {
+    tick = w->frame;
+    switch (tick) {
     case 1:
         w->blur[0].life_max = 0xB7;
         w->blur[0].life = 0xB7;
@@ -118,7 +128,7 @@ s32 _unresolved(B166Work* w, s32 cmd)
         break;
     case 0x22:
     case 0x13:
-        if (w->frame == 0x13) {
+        if (tick == 0x13) {
             fn_800ACE40(w->target, 0, &v);
         } else {
             fn_800ACE40(w->target, 1, &v);
@@ -186,7 +196,7 @@ s32 _unresolved(B166Work* w, s32 cmd)
             w->rings[i].d_outer = 0.0f;
             w->rings[i].du = 0.25f;
             w->rings[i].pos = w->loops[i].pos;
-            w->rings[i].pos.y = w->rings[i].pos.y + 0.0500000007f;
+            w->rings[i].pos.y += 0.0500000007f;
             for (j = 0; j < 2; j++) {
                 w->coils[i * 2 + j].life_max = 0x18;
                 w->coils[i * 2 + j].life = 0x18;
@@ -212,9 +222,14 @@ s32 _unresolved(B166Work* w, s32 cmd)
             }
             for (k = 0; k < 5; k++) {
                 slot = fx_find_free_debris(w->debris, 80);
+                /* The original tests the loop index, not the slot (an original bug: with all 80 debris busy it writes
+                 * debris[-1], inside the work area). The PC build tests the slot. */
+#ifndef TARGET_PC
+                if (i >= 0) {
+#else
                 if (slot >= 0) {
-                    w->debris[slot].life_max = 0x22;
-                    w->debris[slot].life = 0x22;
+#endif
+                    w->debris[slot].life = w->debris[slot].life_max = 0x22;
                     w->debris[slot].delay = i * 4 + 0x14;
                     w->debris[slot].flags = rand() & 0x30;
                     w->debris[slot].tex = w->tex[4];
@@ -254,41 +269,22 @@ s32 _unresolved(B166Work* w, s32 cmd)
     case 0x82:
         return 5;
     }
-    for (i = 0; i < 5; i++) {
-        lp = &w->loops[i * 2];
-        rg = &w->rings[i * 2];
-        if (lp[0].delay == 0 && lp[0].life != 0) {
-            if (lp[0].color_a.r < 0xF9) {
-                lp[0].color_a.r += 7;
+    for (i = 0; i < 10; i++) {
+        if (w->loops[i].delay == 0 && w->loops[i].life != 0) {
+            if (w->loops[i].color_a.r < 0xF9) {
+                w->loops[i].color_a.r += 7;
             }
-            if (lp[0].color_a.g < 0xFC) {
-                lp[0].color_a.g += 4;
+            if (w->loops[i].color_a.g < 0xFC) {
+                w->loops[i].color_a.g += 4;
             }
-            if (lp[0].color_a.b < 0xFD) {
-                lp[0].color_a.b += 3;
+            if (w->loops[i].color_a.b < 0xFD) {
+                w->loops[i].color_a.b += 3;
             }
-            if (lp[0].color_a.a < 0xFC) {
-                lp[0].color_a.a += 4;
+            if (w->loops[i].color_a.a < 0xFC) {
+                w->loops[i].color_a.a += 4;
             }
-            if (rg[0].color_b.a < 0xFC) {
-                rg[0].color_b.a += 4;
-            }
-        }
-        if (lp[1].delay == 0 && lp[1].life != 0) {
-            if (lp[1].color_a.r < 0xF9) {
-                lp[1].color_a.r += 7;
-            }
-            if (lp[1].color_a.g < 0xFC) {
-                lp[1].color_a.g += 4;
-            }
-            if (lp[1].color_a.b < 0xFD) {
-                lp[1].color_a.b += 3;
-            }
-            if (lp[1].color_a.a < 0xFC) {
-                lp[1].color_a.a += 4;
-            }
-            if (rg[1].color_b.a < 0xFC) {
-                rg[1].color_b.a += 4;
+            if (w->rings[i].color_b.a < 0xFC) {
+                w->rings[i].color_b.a += 4;
             }
         }
     }
@@ -299,36 +295,7 @@ s32 _unresolved(B166Work* w, s32 cmd)
         w->blur[0].count--;
     }
     fx_light_step(&w->light);
-    if (w->shake.life == 0) {
-        tick = 0;
-    } else if (w->shake.delay != 0) {
-        w->shake.delay--;
-        tick = 0;
-    } else {
-        w->shake.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (w->shake.life == 0) {
-            cam_set_eye(-1, &w->shake.eye);
-            cam_set_interest(-1, &w->shake.interest);
-        } else {
-            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
-                if (w->shake.factor != 0.0f) {
-                    w->shake.amp = w->shake.amp * w->shake.factor;
-                }
-                d = -w->shake.amp;
-            } else {
-                d = w->shake.amp;
-            }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
-        }
-    }
+    fx_cam_shake_step(&w->shake);
     fx_debris_step(w->debris, ot, 80);
     fx_blur_step(w->blur, ot, 2);
     fx_discs_step(w->discs, ot, 3);
