@@ -1418,17 +1418,17 @@ typedef struct B017R1Scratch {
  */
 static void fn_67_470C(void* unused, B017R1Work* w, B017R1Scratch* s)
 {
-    s32 i;
     s32 j;
+    s32 i;
     s32 k;
-    s32 t;
     s32 a;
     s32 d;
-    f32 r0;
+    s32 t;
     f32 r1;
-    f32 h;
     f32 r;
     f32 y;
+    f32 r0;
+    f32 h;
 
     for (i = 0; i < 5; i++) {
         t = w->prog[i];
