@@ -4540,3 +4540,26 @@ Linked **z064 and z068** (97 of 233). Fuzzy against the lane's start: 145 rose (
   non-exact body, kept where no includer gets worse), `perm.py`, `rw.py`, `bd.py`, `cands.py`. `lockstep.py` and
   `xform.py` keep on mid/raw words, not fuzzy: one kept order (`fx_b178_orbit_place`) dropped fuzzy and was reverted, so
   run `fz.py` after them. The batch climb stopped at 61 of 135 bodies (`build/s1/hclist.txt`): the rest is worth a run.
+
+## Link lane 15 (2026-10-24)
+
+Five modules linked: **z154**, **b053**, **b094**, **b097**, **b166** (the burst/ribbon and path-funnel modules one function away).
+Gates: `233 files OK`, `main.dol: OK`, `equiv_check` WARN 112, MISSING 0, `behav_check` 0 HIT / 38 SOFT, report.json fuzzy against
+the lane's start: rose only, none dropped. What closed each `_unresolved` is in `docs/hard-functions.md` (row "z154, b053, b094,
+b097, b166"). New levers:
+
+* **A dead counter beside pointer IVs is an unrolled loop.** The target's b166 fade loop keeps `addi rN,rN,1` on a register nothing
+  reads, next to two pointer IVs with strides of two elements and a `bdnz`: it is one loop over all ten elements that MWCC unrolled by
+  two, not a loop over five with `[i * 2]` and `[i * 2 + 1]`.
+* **A register the target compares that holds the wrong value can be the original's bug.** b166's debris spawn compares the outer loop
+  index (`cmpwi r18,0`) where the slot belongs: `if (i >= 0)`, kept under `#ifndef TARGET_PC` (the PC build tests the slot).
+* **An unused parameter keeps an argument register live.** z154's pool anchor `lis` took r5 in the target because the collector call
+  passes `cmd` in r4 (`fx_collect_targets_n2_r1(arg, cmd)`, unused, like z030's collector); without the second argument r4 is free.
+* **A case test that reuses the switch value's r0** comes from a local the switch is on (`tick = w->frame; switch (tick)`).
+* `famrun.py` of link lane 6 still finds most of the structure of a burst/ribbon `_unresolved` (arg copy position, ring counter,
+  shake helper, chained lives); the rest were counter-role products (`build/e15/vs.py` with a variant file) and stack orders.
+* b014 is close (row in hard-functions): its missing `.rodata` block is `fx_rings_step`'s literals (an uncalled ring body).
+* Tools (`build/cw/worker_tools/link_15/`): `vs.py MOD FN BASE.c VARFILE.py` (variants as text replacements, scored in parallel, `-d`
+  diff, `-w` write), `vt.py` (the same for edits in shared `.inc` files), `srch.py` (single renumbering / edge / ghost search on a
+  dump, in-process), `toy.py` (compile a toy file with a module's flags), `left.py`, `fz.py`, `heads.py` (first instructions of every
+  original `_unresolved`, to find a sibling with the same entry), `mwdump.py` (lane object `/tmp/mwdump_e15.o`).
