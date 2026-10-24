@@ -905,22 +905,13 @@ u8* fn_800D21D0(u8* pc, int* wait)
 
 u8* fn_800D215C(u8* pc, int* wait)
 {
-    int flags;
-    u8 vol;
-    u16 id;
-    u16 t;
-    u8 mode;
+    int vol = EVT_U8(pc, 0);
+    u8 mode = pc[1];
+    u16 id = EVT_U16(pc, 2);
+    u16 t = EVT_U16(pc, 4);
 
-    flags = 0x8000;
-    vol = pc[0];
-    mode = pc[1];
     *wait = 0;
-    id = EVT_U16(pc, 2);
-    t = EVT_U16(pc, 4);
-    if (mode != 0) {
-        flags = 0x1000;
-    }
-    snd_fade(id, t, vol, flags);
+    snd_fade(id, t, (u8) vol, mode != 0 ? 0x1000 : 0x8000);
     return pc + 6;
 }
 
@@ -1240,10 +1231,7 @@ int fn_800D0F5C(void)
     for (j = 0; j < EVT_WINDOW_COUNT; j++, w++) {
         shown = 0;
         if (w->face < 0xFF || w->old_face < 0xFF) {
-            fh = 0x80;
-            if (w->kind == 1) {
-                fh = 0x60;
-            }
+            fh = w->kind == 1 ? 0x60 : 0x80;
             {
                 GXColor fc = { 0x80, 0x80, 0, 0 };
 
@@ -1304,8 +1292,9 @@ int fn_800D0F5C(void)
                 }
             }
             if (g->sel == j && w->face < 0xFF) {
-                u32 t = sys_frame_count_get() / 10;
-                fn_800ABB84(t % 3 + 0x4A, (f32) (w->x + 0x250), (f32) (w->y + 0x50), 16.0f, 16.0f, 0x80);
+                u32 icon = sys_frame_count_get() / 10 % 3 + 0x4A;
+
+                fn_800ABB84(icon, (f32) (w->x + 0x250), (f32) (w->y + 0x50), 16.0f, 16.0f, 0x80);
             }
         }
     }
