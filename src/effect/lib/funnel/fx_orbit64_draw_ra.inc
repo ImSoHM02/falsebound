@@ -28,8 +28,8 @@ static void fx_orbit64_draw_ra(FxWaveHost230* host, FxOrbit64DrawWork_ra* w, FxO
     ot = fn_800A1998();
     wd = RA_OD_W0;
     dead.hdr.flags = 0;
-    dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
