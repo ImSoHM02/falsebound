@@ -6448,12 +6448,12 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleMonster* am;
     BattleMonster* tm;
     MonsterStats* ts;
-    s32 k;
     BattleSide* sd;
     s32 power;
     s32 mask;
     BattleState* b;
     const SkillDef* sk;
+    s32 k;
 
 
     b = &lbl_801BF7E0;
