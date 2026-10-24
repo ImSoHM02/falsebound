@@ -17,11 +17,11 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
     s32 n;
     s32 i;
     s32 j;
-    s32 n4;
     s32 tick;
     s32 age;
-    f32 rz;
     f32 rx;
+    f32 rz;
+    f32 vt;
     f32 rate;
     f32 vs;
     f32 ang;
@@ -46,10 +46,7 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        n = 9;
-        if (t->nseg <= 9) {
-            n = t->nseg;
-        }
+        n = t->nseg > 9 ? 9 : t->nseg;
         rate = 90.0f / n;
         fn_800ACE40(t->target, t->joint_a, &pt[0]);
         if (t->flags & 2) {
@@ -108,19 +105,18 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
         pt[2].y = t->len;
         c = sin(0.0);
         pt[2].z = rz * c;
-        n4 = n * 4;
-        for (j = 1; j < n4 + 1; j++) {
-            ang = 3.14159274f * (rate * (f32)j) / 180.0f;
+        vt = 1.0f + vs;
+        for (j = 1; j < n * 4 + 1; j++) {
             {
                 GfxUV uv = { 0.0f, 0.0f };
 
-                uv.v = 1.0f + vs;
+                uv.v = vt;
                 q.v[0].uv = uv;
             }
             {
                 GfxUV uv = { 1.0f, 0.0f };
 
-                uv.v = 1.0f + vs;
+                uv.v = vt;
                 q.v[1].uv = uv;
             }
             {
@@ -137,6 +133,7 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
             }
             pt[0] = pt[1];
             pt[3] = pt[2];
+            ang = 3.14159274f * (rate * (f32)j) / 180.0f;
             c = cos(ang);
             pt[1].x = rx * c;
             pt[1].y = 0.0f;

@@ -902,3 +902,12 @@ Four workers took address blocks at once, each writing below its own marker line
 - **Method that paid off:** dump, `vmap.py --all` to get the target register of every vreg (volatile ones too), then `pn.py` (permute the numbering of a node set) or `rn.py` (move one node to every sweep position) in-process; the hits say whether a value must be a named local declared last (numbered below every named local), a frontend temp, or an expression/backend temp (numbered above the backend constants). Then pick the C shape that gives that class. Six of the eight gains came this way in one or two compiles each.
 - **Recurring blocker in this unit:** a pointer loaded once at the top and kept callee-saved (`fn_800B6414` `def`, `fn_800B1200` `m`, `fn_800B2520` `slot`) that the target colours before the global base and the pool anchor. The simulator only reaches the target with the pointer numbered above those backend temps, which no named local or frontend temp is. Open: which source construct makes a loaded pointer a late temp (not a CSE across calls; `register` changes nothing).
 - **Tooling note:** never overwrite a dump script while it runs (bash reads scripts incrementally; one of mine was killed for that); `md.py` writes a new `run_dump_<time>.sh` each time. The PowerShell tool must run `wsl.exe`; the Bash tool refuses sed/awk programs with variables in this worktree.
+### Lane E16 (2026-10-24): effect second ring through allocator dumps; z162 linked
+
+`fx_bolts_step` (dump + `fsim.py`): three numbering fixes found and mapped to C (a-loads through a `Vec*`, the lerp through a
+`Vec d`, header `tag` before `count_m1`), 50 -> 8 words; the last pair needs the draw-loop counter numbered among the frontend's
+loop-optimisation temps (no C shape found). `fx_rkt_tubes_step`: the simulator's GPR answer (bound above the pool anchor, the
+0x4330 hoist after it) was the clamp ternary plus the written-out bound plus the angle after the copies; its FPR answer
+(rx above rz, `1 + vs` between rz and rate) was a named `vt` declared after `rx, rz`: exact. z162: `.rodata` through the
+uncalled `fx_flash_step`, `_unresolved` through the writable form plus statement-order searches (`vgroups.py`, `greedy.py`)
+and the `fx_shard_start` helper: exact, linked. `fx_rkt_sparks_step`: the three dead copies stay unexplained.

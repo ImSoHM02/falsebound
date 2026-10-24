@@ -7,12 +7,32 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+
 #include "effect/lib/pool_head_a.inc"
 
+/* fx_flash_step is not called in z162; the original module carried the library body (its uv templates and 240.0 sit
+ * in the pool after the common prefix, before fx_shards_step's literals) and the linker stripped it. */
+#include "effect/lib/prim/fx_flash_step.inc"
 #include "effect/lib/debris/fx_shards_step.inc" /* @text 0x7E0 */
 #include "effect/lib/prim/fx_blur_step.inc" /* @text 0xB84 */
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x1278 */
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x18D4 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 /* @text 0x34 _unresolved */
@@ -37,14 +57,25 @@ typedef struct Z162Work {
     /* 0x296C */ u8 noise[256];
 } Z162Work;
 
+/*
+ * Starts a shard's life: the retail spawn calls rand() for the delay before it stores life and life_max, which is
+ * the argument evaluation of an inline helper.
+ */
+static inline void fx_shard_start(FxShard* s, u8 life, u8 delay)
+{
+    s->life = s->life_max = life;
+    s->delay = delay;
+    s->flags = 0;
+}
+
 s32 _unresolved(Z162Work* w, s32 cmd)
 {
-    static const GXColor c_blur = { 0x80, 0x80, 0x80, 0x30 };
-    static const GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x70 };
-    static const GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
-    static const GXColor c_shard = { 0xC0, 0xC0, 0x10, 0xFF };
-    static const GXColor c_beam0 = { 0x10, 0x10, 0x10, 0x10 };
-    static const GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_blur = { 0x80, 0x80, 0x80, 0x30 };
+    static GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x70 };
+    static GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
+    static GXColor c_shard = { 0xC0, 0xC0, 0x10, 0xFF };
+    static GXColor c_beam0 = { 0x10, 0x10, 0x10, 0x10 };
+    static GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -70,7 +101,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (slot = 0; slot < 256; slot++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
@@ -96,13 +127,13 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         w->blur.handle = w->target;
         break;
     case 0x62:
+        v.y = 10.0f;
+        v.x = 0.0f;
+        v.z = 40.0f * w->scale;
         w->glow.life_max = 0x38;
         w->glow.life = 0x38;
         w->glow.delay = 0;
         w->glow.flags = 1;
-        v.x = 0.0f;
-        v.y = 10.0f;
-        v.z = 40.0f * w->scale;
         w->glow.color1 = c_glow1;
         w->glow.color2 = c_glow2;
         w->glow.inset = 0.01f;
@@ -112,10 +143,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         for (i = 0; i < 200; i++) {
             slot = fx_find_free_shard(w->shards, 200);
             if (slot >= 0) {
-                w->shards[slot].life_max = 0x12;
-                w->shards[slot].life = 0x12;
-                w->shards[slot].delay = (rand() >> 4) & 0xF;
-                w->shards[slot].flags = 0;
+                fx_shard_start(&w->shards[slot], 0x12, (rand() >> 4) & 0xF);
                 w->shards[slot].spin[0] = (rand() >> 4) & 0x3F;
                 w->shards[slot].spin[1] = (rand() >> 4) & 0x3F;
                 w->shards[slot].spin[2] = (rand() >> 4) & 0x3F;

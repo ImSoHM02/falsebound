@@ -563,7 +563,7 @@ static inline s16 fx_find_free_shard(FxShard* p, s32 n)
 {
     s16 i = 0;
 
-    for (; i < n; i++, p++) {
+    for (; i < n; p++, i++) {
         if (p->life == 0) {
             return i;
         }
