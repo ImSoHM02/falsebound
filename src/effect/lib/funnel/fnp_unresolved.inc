@@ -1,6 +1,6 @@
 /*
  * Parameters (z064's are the defaults; FNP_MEAN: the source point is the mean of slots 0 and 1 of the first target, z154): FNP_INIT / FNP_ORB_INIT the funnel and double-ring start bodies, FNP_UPD the
- * double-ring update body of the module.
+ * double-ring update body of the module; FNP_COLLECT_CMD: the target collector also takes `cmd` (z154).
  */
 #ifndef FNP_INIT
 #define FNP_INIT fx_fnp_init
@@ -65,7 +65,11 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
+#ifdef FNP_COLLECT_CMD
+        ret = FNP_COLLECT((FxTargets*)arg, cmd);
+#else
         ret = FNP_COLLECT((FxTargets*)arg);
+#endif
         if (ret == 0) {
             ret = FNP_INIT(ctl, cmd, (struct FxFnPInitWork*)fw);
         }
