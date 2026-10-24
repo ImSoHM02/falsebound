@@ -10,12 +10,12 @@ static void fx_fnfl_rings_draw(void* unused, FxFnFlWork* w, FxFnFlRingsScratch* 
     GfxPrim dead;
     FxProjSlot vpx;
     f32 depth;
-    s32 bias;
     s32 cnt;
     s32 j;
     s32 m;
     s32 i;
     GfxOT* ot;
+    s32 bias;
 
     cnt = 2;
     ot = fn_800A1998();
