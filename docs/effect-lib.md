@@ -4616,3 +4616,32 @@ Effect modules linked 107 -> 108 (b014, writable-colour form with the uncalled `
   SRC [OUT]` (apply one variant), `mwdl.py` (mwdump with `/tmp/mwdump_e17.o`, writes `build/e17/run_dump.sh`), and the
   variant files `vb014*.py` (b014, run with `link_16/v.py b014 _unresolved effect/b014.c VARFILE`), `vb*.py` (bolts),
   `vs*.py` (sparks); `b014_exact.c` is the linked source.
+
+## Lane D2 (2026-10-25): batch-diagnosis fixes
+
+Started from `build/diag/` (lane T4 batch). Every "one change" register-only diagnosis that was tried was right; the
+C shape that realised it (all checked with `link_16/v.py` and the gates):
+
+* Exact: b152 `fn_148_3808` (`h` declared first), `fn_148_240C` (`off += fr * 0x1537;` before the loop); z164/z182
+  `_unresolved` (`ra/ra_unresolved.inc`: the second loop counts with its own `j`); z171 `fn_37_3094` (`ph = tmpph +
+  j * 0x2453;` per row instead of a stepped `ph`); b031 `fx_motes128f_place` (`ra` reused for the end radius);
+  b179 `fn_162_1774` and b023 `fx_scr23_sparks_draw` (prim tag before `count_m1`); b017 `fn_67_3FB4`, `fn_67_22C4`;
+  `fx_band2_place` (b008 b133 b134 b135 b156) and `fx_band2c_place` (b048 b082 b099 b100) (declaration order); b105
+  `fx_b105_streams_draw`, b119 `fn_122_F20`, b084 `fn_99_F2C` (colour locals at function scope, `ot` last);
+  `fx_fnfl_rings_draw` (b130 b149 b157; `bias` declared last); b022 `fn_72_2CA8` (`off` declared last), `fn_72_1D60`
+  (the row height in its own local `y` above the inner loop); z069 `fx_vz069_rings_place` (own variable `a` for the
+  ring angle); `fx_sphere13_place` (z257 z299), `fx_osb17_sphere_place` (z269); `fx_b7_band_place` (b007 b010 b011;
+  `e` first and `t = 0x4000 - t;` before the two alpha stores).
+* Pool offsets only now: b022 `fn_72_3E68`, ra `fx_orbit64_draw_ra` (z164 z182), b017 `fn_67_470C`, b027
+  `fx_s80b_place`.
+* Closer: a tag-before-count sweep (`lane_d2/sweep_tag.py`, applied only where no includer got worse) moved
+  `fx_b19_rings_draw`, `fx_cbolts_step`, `fx_vbolts_step`, `fx_rite_v_draw`, `fx_spire_rings_draw`,
+  `fx_spire_sprites_draw`, `fx_spire_tip_draw`, `fx_strips_step_b159`, `fx_strips_step_z008`; z069/z121 band place
+  37/40 -> 21/24 words (`j` declared after the ring counters; left: `q` should be a temp).
+* Not reached (rows in `docs/hard-functions.md`): the scr80 swarm family, z175 `fx_rkt_flakes_step`, the Slifer
+  `_unresolved`, b164 `_unresolved`, the `fx_halo33_draw` family; z088 `_unresolved` is exact in the writable form.
+* No module became fully exact. Fuzzy: 61 rose (34 to 100%), 0 dropped.
+* Tools (`build/cw/worker_tools/lane_d2/`, run from the repo root next to copies of `link_16` (as `build/d2`),
+  `link_6/dep_r` (`build/r`), `link_7`, `near_links` (`build/nl`), `lane_a1`): `sm.py MOD FN` (short summary of a
+  diagnosis), `dperm.py MODS FN SRC "FIRSTDECL"` (declaration permutations per register class), `sweep_tag.py
+  [--apply]`, `modcmp.py MOD [SRC]` (every function of a module against the original), the variant files `v*.py`.
