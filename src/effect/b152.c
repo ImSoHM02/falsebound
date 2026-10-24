@@ -693,6 +693,7 @@ static void fn_148_240C(void* unused, B152Fx* w, B152Scratch* s)
         off = w->ph;
         amp = w->amp;
     }
+    off += fr * 0x1537;
     for (i = 0; i < 2; i++) {
         if (i == 0) {
             t = w->prog_u - 0x4000;
@@ -715,7 +716,7 @@ static void fn_148_240C(void* unused, B152Fx* w, B152Scratch* s)
                 r = w->rb[i] * amp;
             }
             for (k = 0; k <= 16; k++) {
-                a = off + fr * 0x1537 + (k * 0x10000) / 16;
+                a = off + (k * 0x10000) / 16;
                 s->sin_b[i][j][k] = r * fn_800A99F4(a);
                 s->cos_b[i][j][k] = r * fn_800A99F4(a + 0x4000);
             }

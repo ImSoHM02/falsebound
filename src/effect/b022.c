@@ -863,13 +863,13 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 static void fn_72_2CA8(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 fr;
-    s32 off;
     s32 t;
     s32 i;
     s32 j;
     s32 m;
     s32 k;
     s32 a;
+    s32 off;
     f32 amp;
     f32 r;
 
