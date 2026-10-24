@@ -345,10 +345,10 @@ static inline void snd_streams_restart(u32 m)
 }
 
 // 0x800DEC70: run one sound script (a -1 terminated list of commands) for event `id`
-static inline void fadePitch(u32 mask, int time, int pitch, u32 bits)
+static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
 {
-    int en = OSDisableInterrupts();
     int i;
+    int en = OSDisableInterrupts();
     int steps;
 
     if (pitch < 0x200) {
@@ -360,19 +360,19 @@ static inline void fadePitch(u32 mask, int time, int pitch, u32 bits)
     if (time < 5) {
         time = 5;
     }
-    bits &= 0xF0000;
     steps = time / 5;
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
             if (g_sd->stream[i].flags != 0) {
                 SndStream* t = &g_sd->stream[i];
+                u32 b = bits & 0xF0000;
                 t->pitch_flags &= ~0xF0000;
-                t->pitch_flags |= bits;
+                t->pitch_flags |= b;
                 t->pitch_target = pitch;
                 t->pitch_fixed = t->pitch << 8;
                 t->pitch_delta = ((pitch - t->pitch) << 8) / steps;
                 if (t->pitch_delta == 0) {
-                    fn_800DB604(SND_VF_STREAM_MASK, i, 0, bits);
+                    fn_800DB604(SND_VF_STREAM_MASK, i, 0, b);
                 }
             }
         }
@@ -423,6 +423,9 @@ int fn_800DEC70(u16 arg, int id)
     int vol2[6];
     u32* p;
     u32 mask;
+    u32 m;
+    int type;
+    int val;
     int ok;
     int done;
     u32 flags;
@@ -463,7 +466,7 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 4: {
             u32 op = p[0];
-            u32 m = p[1];
+            m = p[1];
             p += 2;
             switch (op) {
             case 16:
@@ -489,7 +492,7 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 5: {
             u32 op = p[0];
-            u32 m = p[1];
+            m = p[1];
             p += 2;
             resumePaused(m);
             switch (op) {
@@ -530,7 +533,7 @@ int fn_800DEC70(u16 arg, int id)
             break;
         }
         case 7: {
-            u32 m = *p++;
+            m = *p++;
             fn_800DE348(m);
             break;
         }
@@ -539,7 +542,7 @@ int fn_800DEC70(u16 arg, int id)
             int b = p[1];
             int c = p[2];
             int d = p[3];
-            int type = p[4];
+            type = p[4];
             u32 cmd;
             p += 5;
             switch (type) {
@@ -562,10 +565,10 @@ int fn_800DEC70(u16 arg, int id)
             break;
         }
         case 17: {
-            u32 m = p[0];
+            m = p[0];
             time = p[1];
             pitch = p[2];
-            int type = p[3];
+            type = p[3];
             u32 bits;
             p += 4;
             switch (type) {
@@ -588,9 +591,9 @@ int fn_800DEC70(u16 arg, int id)
             break;
         }
         case 32: {
-            u32 m = p[0];
-            int type = p[1];
-            int val = p[2];
+            m = p[0];
+            type = p[1];
+            val = p[2];
             p += 3;
             for (i = 0; i < 6; i++) {
                 if (m & 1) {
@@ -608,7 +611,7 @@ int fn_800DEC70(u16 arg, int id)
             break;
         }
         case 33: {
-            u32 m = p[0];
+            m = p[0];
             int slot = p[1];
             int vol = p[2];
             p += 3;
@@ -730,12 +733,12 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
         time = 5;
     }
     if (ok != 0) {
-        u32 c = cmd & 0xF000;
         int steps = time / 5;
         for (i = 0; i < 6; i++) {
             if (mask & 1) {
                 if (g_sd->stream[i].flags != 0) {
                     SndFade* f = &g_sd->stream[i].fade[slot];
+                    u32 c = cmd & 0xF000;
                     f->cmd &= ~0xF000;
                     f->cmd |= c;
                     f->target = volume;

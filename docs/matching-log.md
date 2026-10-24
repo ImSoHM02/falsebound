@@ -863,3 +863,15 @@ Four workers took address blocks at once, each writing below its own marker line
   - `v*.py` and `f*.py` are variant specs for `lane_g1/g1var.py`.
   - `mwdump.py` is the dump script with `/tmp/mwdump_g5.o` and the shared lock.
 
+
+### Lane G6 (2026-10-24): `unit_800DDB3C` 14/15 (`fn_800DE6C8` exact, `fn_800DEC70` 99.78%)
+
+- **`fn_800DE6C8` exact.** `u32 c = cmd & 0xF000;` moved from before the loop into the stream block, right after `SndFade* f = ...`. The frontend then hoists it as a loop invariant created after the slot offset (so it is coloured after `slot * 0x1C`), after `i = 0` (so `cmd` interferes with the counter), and no separate `(int)c` copy is made for the `fn_800DB604` argument. This one source change gives all three conditions G4's simulation asked for.
+- **`fn_800DEC70` 98.20% -> 99.78%, structurally exact (24 register words).** Steps, each scored with the unit's flags:
+  1. `fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)`: the `int` caller values now convert into the inline temps, so the clamps read the temps and the two `mr` copies of case 4/17 go (4 -> 2 structural words).
+  2. One function-scope `u32 m;` used by every case (4, 5, 7, 17, 32, 33) instead of a block `u32 m` per case: each case's web is split into a temp, which coalesces with `fadePitch`'s mask temp (the last two `mr` copies; 0 structural words, 135 register words). Renaming or retyping single cases' `m` did nothing; only sharing all of them worked.
+  3. `type` and `val` shared at function scope the same way (`slot`, `key`, `fade`, `delay`, `a18`/`a1C`, `t`/`vol`, `a`-`d`, `op`, `bits`, `cmd` tried: no gain or worse).
+  4. `fadePitch` masks `bits` in a block local after the stream pointer (`u32 b = bits & 0xF0000;`), as in `fn_800DE6C8`: its `(int)` call copy was a coalesced ghost node, one permanent neighbour of every case-17 node, which made `vol1`'s address the spill candidate instead of the case-17 temps (simulated with `sim2.py`/`ghost.py`: dropping that ghost alone put `vol1` in r24 as in the target). 113 -> 50 words; dropping the `slot` sharing then 36.
+  5. `int i;` declared before `int en = OSDisableInterrupts();` in `fadePitch`: the inline temps of `en` and `i` swap in all three copies (36 -> 24).
+- **Left (24 register words):** in the case-4/17 `fadePitch` copy the target colours `pitch` last (r17) and `time`, the mask, `i`, `en` one register higher (ours pitch r21, time r20, mask r19, i r18, en r17); and case 5's `resumePaused` tests the parameter's copy (`addis r0,r19,1`) where ours tests `m` itself (`r17`, the frontend copy-propagates `m` into the helper's first use; the registers of both are the same). Tried for the test: `resumePaused` parameter as `int`/`s32`/`unsigned int`/`u16`, a local copy inside the helper, `m` as `int`/`s32` (function scope or per case): all worse. Tried for the case-4 copy: the order of the `time`/`pitch` loads and of their declarations.
+- Scripts: `build/cw/worker_tools/lane_g6/` (`sim2.py`, `vmap.py`, `ghost.py`, `search.py`, `fv.py`, `sf.py`, `sd.py`, `dis.py`, `hoist.py`, generators `gen*.py`, `mwdump.py` writing `/tmp/mwdump_g6.o` under the shared lock).
