@@ -106,11 +106,11 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         w->glow.life = 0x38;
         w->glow.delay = 0;
         w->glow.flags = 1;
+        w->glow.inset = 0.01f;
         w->glow.color1 = c_glow1;
         w->glow.color2 = c_glow2;
-        w->glow.inset = 0.01f;
-        w->glow.blend = 1;
         w->glow.pos = v;
+        w->glow.blend = 1;
         fn_80096B14(0x16, 1);
         for (i = 0; i < 200; i++) {
             slot = fx_find_free_shard(w->shards, 200);
