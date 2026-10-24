@@ -360,19 +360,19 @@ static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
     if (time < 5) {
         time = 5;
     }
-    bits &= 0xF0000;
     steps = time / 5;
     for (i = 0; i < 6; i++) {
         if (mask & 1) {
             if (g_sd->stream[i].flags != 0) {
                 SndStream* t = &g_sd->stream[i];
+                u32 b = bits & 0xF0000;
                 t->pitch_flags &= ~0xF0000;
-                t->pitch_flags |= bits;
+                t->pitch_flags |= b;
                 t->pitch_target = pitch;
                 t->pitch_fixed = t->pitch << 8;
                 t->pitch_delta = ((pitch - t->pitch) << 8) / steps;
                 if (t->pitch_delta == 0) {
-                    fn_800DB604(SND_VF_STREAM_MASK, i, 0, bits);
+                    fn_800DB604(SND_VF_STREAM_MASK, i, 0, b);
                 }
             }
         }
