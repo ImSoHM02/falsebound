@@ -4586,3 +4586,33 @@ pool-only), `fx_rkt_tubes_step` (b120, z175).
   (each needs `fx_bolts_step` or several more bodies), `fx_rkt_sparks_step` (three tries, row updated).
 * Leads: `fx_blur_step`/`fx_screenglow_step`/`fx_beams2_step`/`fx_shards_step` read below 100 only through pool offsets in
   every unlinked module (b161, z168 too): they are exact. b049's `fx_spinquads_step` and `fx_halos_step` likewise.
+## Lane E17 (2026-10-25): b014 linked; bolts and rocket sparks analysed; z180 assessed
+
+Effect modules linked 107 -> 108 (b014, writable-colour form with the uncalled `fx_rings_step` body for its pool).
+
+* **b014 `_unresolved`** (934 of 935 words before): the joint ids and ribbon indices are products of the loop counter,
+  `a0 = k * 3; a1 = k * 3 + 1; a2 = k * 3 + 2; idx = k * 2;` at the top of the ribbon loop. Their induction values are
+  then backend temps (the target's `li r29,0; mr r24,r29; mr r20,r29` is constant CSE between temps, which named
+  counters never are), and `w + idx * 72` stays an offset IV read through `add r7, w, off` instead of a pointer IV.
+  The noise fill counts with `j` (with `cmd` the parameters swap registers, with `i` the ring loops' `i = 0` becomes a
+  split temp that CSEs with the delay zero), both ribbons set `life = life_max = 0x28` chained, and the beam seed is
+  `(rand() >> 4) & 0xFF` (`rlwinm`; the `(u8)` cast gave `srawi`).
+* **`fx_bolts_step`** (8 register words): fresh dump and `fsim.py`: the only single changes that give the target are
+  `k`'s draw-loop web numbered among the frontend loop temps (between `@1494` and `@1474`), the induction pointer
+  numbered among the named locals, or the pointer interfering with the path helper's `n`. A named walking pointer
+  gets the colours but not the target's IV shape (5 structural words). Types, block scopes, fade-test forms: no gain
+  (row in `hard-functions.md`).
+* **`fx_rkt_sparks_step`**: the three dead stack copies are never-read 4-byte objects beside the two byte-read mix
+  sources. Every inline-helper form tried (about 150: three-colour helpers with every mix pair and vertex source,
+  caller mix before/after, member-expression arguments) has the struct parameters substituted by the argument
+  variables, so no copy survives (frame 0x120, target 0x130). Row in `hard-functions.md`.
+* **z180**: not misplaced. `fx_streaks_step_n1` has the target's shape (same calls and branch order, 357 against 355
+  words) but is coverage-quality C (frame 0x270 against 0x280, the per-iteration uv template copies at the loop top
+  where the target loads them after `prim_set_tex`, the age difference `lmax - life` computed early in the target):
+  about 240 masked words. `_unresolved` is 755 against 757 words with about 354 masked differing words (119 diff
+  blocks; probably needs the writable-colour form and statement-order work). Both are polishing jobs of a few hours,
+  not rewrites; skipped.
+* Tools (`build/cw/worker_tools/link_17/`): `vlib17.py` (region renames `ren()`, `R`/`RA`/`chain`), `ap.py VARFILE NAME
+  SRC [OUT]` (apply one variant), `mwdl.py` (mwdump with `/tmp/mwdump_e17.o`, writes `build/e17/run_dump.sh`), and the
+  variant files `vb014*.py` (b014, run with `link_16/v.py b014 _unresolved effect/b014.c VARFILE`), `vb*.py` (bolts),
+  `vs*.py` (sparks); `b014_exact.c` is the linked source.
