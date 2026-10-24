@@ -5608,7 +5608,7 @@ s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
 void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     MonsterStats* ts;
-    const MonsterDef* def;
+    const struct MonsterDefFx* fx;
     s32 helper;
     BattleState* b;
     ArmySlotMonster* as;
@@ -5625,11 +5625,11 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
 
     b = &lbl_801BF7E0;
     as = b->side[side].monster[mon].slot;
-    def = as->def;
+    fx = &as->def->fx;
     tm = &b->side[tside].monster[tmon];
     kind = 4;
     ts = &tm->slot->stats;
-    power = as->stats.atk + def->fx.eff_val * (def->fx.eff_up == 2 ? -1 : 1);
+    power = as->stats.atk + fx->eff_val * (fx->eff_up == 2 ? -1 : 1);
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
     } else {
@@ -5647,12 +5647,13 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         helper = 0;
     }
-    d = (dmg * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000 + (dmg - helper) / 10;
+    power = (dmg * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
+    d = power + (dmg - helper) / 10;
     if (d < 0) {
         d = 0;
     }
-    if (def->fx.eff_up == 1) {
-        helper = ts->atk - def->fx.eff_val2;
+    if (fx->eff_up == 1) {
+        helper = ts->atk - fx->eff_val2;
         ts->atk = EFFECT_MAX0(helper);
     }
     if (tm->f29.guard) {
@@ -5795,7 +5796,8 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         helper = 0;
     }
-    share = (dmg * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000 + (dmg - helper) / 10;
+    power = (dmg * ((s32) (201.0f * ((f32) HSD_Rand() / 65536.0f)) - 100)) / 10000;
+    share = power + (dmg - helper) / 10;
     if (share < 0) {
         share = 0;
     }
@@ -6086,36 +6088,36 @@ s32 fn_800B5458(s32 side, s32 mon, s32 mask)
 void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &lbl_801BF7E0;
-    ArmySlotMonster* ts;
-    const MonsterDef* def;
+    MonsterStats* ts;
+    const struct MonsterDefFx* fx;
     s32 v;
 
-    def = b->side[side].monster[mon].slot->def;
-    ts = b->side[tside].monster[tmon].slot;
+    fx = &b->side[side].monster[mon].slot->def->fx;
+    ts = &b->side[tside].monster[tmon].slot->stats;
 
-    if (def->fx.eff_up != 0) {
-        ts->stats.atk = EFFECT_MIN(ts->stats.atk + def->fx.eff_val, 9999);
+    if (fx->eff_up != 0) {
+        ts->atk = EFFECT_MIN(ts->atk + fx->eff_val, 9999);
         return;
     }
-    v = ts->stats.atk - def->fx.eff_val;
-    ts->stats.atk = EFFECT_MAX0(v);
+    v = ts->atk - fx->eff_val;
+    ts->atk = EFFECT_MAX0(v);
 }
 
 /* @fn fn_800B5544 */
 void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &lbl_801BF7E0;
-    const MonsterDef* def;
+    const struct MonsterDefFx* fx;
     MonsterStats* ts;
 
-    def = b->side[side].monster[mon].slot->def;
+    fx = &b->side[side].monster[mon].slot->def->fx;
     ts = &b->side[tside].monster[tmon].slot->stats;
 
-    if (def->fx.eff_up != 0) {
-        ts->unk4 = EFFECT_MAX(ts->unk4 - def->fx.eff_val, 1);
+    if (fx->eff_up != 0) {
+        ts->unk4 = EFFECT_MAX(ts->unk4 - fx->eff_val, 1);
         return;
     }
-    ts->unk4 = EFFECT_MIN(ts->unk4 + def->fx.eff_val, 0xFF);
+    ts->unk4 = EFFECT_MIN(ts->unk4 + fx->eff_val, 0xFF);
 }
 
 /* @fn fn_800B53D8 */
@@ -7133,14 +7135,14 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 co
         }
         break;
     }
-    for (i = 0; i < 7; i++) {
-        battle_menu[group].e[i].enabled = (mask & (1 << i)) != 0;
-        if (battle_menu[group].e[i].text & 0x4000) {
-            fn_800AAE38(block, page, (battle_menu[group].e[i].text << 8) | i, battle_menu[group].e[i].name, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
-        } else if (battle_menu[group].e[i].text & 0x1FFF) {
-            fn_800AADB0(block, page, i, battle_menu[group].e[i].text, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
+    for (i = 0, e = battle_menu[group].e; i < 7; i++, e++) {
+        e->enabled = (mask & (1 << i)) != 0;
+        if (e->text & 0x4000) {
+            fn_800AAE38(block, page, (e->text << 8) | i, e->name, e->kind, e->enabled, color);
+        } else if (e->text & 0x1FFF) {
+            fn_800AADB0(block, page, i, e->text, e->kind, e->enabled, color);
         } else {
-            fn_800AAE38(block, page, i, NULL, battle_menu[group].e[i].kind, battle_menu[group].e[i].enabled, color);
+            fn_800AAE38(block, page, i, NULL, e->kind, e->enabled, color);
         }
     }
 }

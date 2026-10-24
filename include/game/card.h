@@ -147,7 +147,7 @@ typedef struct MonsterDef {
         u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.unk4, 9 = may drain energy */
         u16 value;                /* 0x24 */
     } pas;
-    /* 0x26 */ struct {
+    /* 0x26 */ struct MonsterDefFx { /* tagged: effect.c reads it through a `const struct MonsterDefFx*` */
         u8 req_level;             /* 0x26: the special attack is usable once the monster has reached this level, 0 = none (fn_800C068C) */
         u8 target_kind;           /* 0x27: 4 = the special attack uses the second filter (fn_800B7CFC), 8 reads as 0 */
         u8 target_mode;           /* 0x28: which monsters the special attack targets, the same codes as SkillDef.target_mode (fn_800B7CFC) */
