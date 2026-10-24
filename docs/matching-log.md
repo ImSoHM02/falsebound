@@ -917,3 +917,14 @@ loop-optimisation temps (no C shape found). `fx_rkt_tubes_step`: the simulator's
 (rx above rz, `1 + vs` between rz and rate) was a named `vt` declared after `rx, rz`: exact. z162: `.rodata` through the
 uncalled `fx_flash_step`, `_unresolved` through the writable form plus statement-order searches (`vgroups.py`, `greedy.py`)
 and the `fx_shard_start` helper: exact, linked. `fx_rkt_sparks_step`: the three dead copies stay unexplained.
+
+### Lane D1 (2026-10-25): main.dol "one change" diagnoses from the batch index
+
+Two of the six workable "one change" functions closed, each in minutes once the diagnosis named the node: region A
+`fn_80025724` (the inlined `range_ring_init` angle written at each use instead of an `ang` local: its temp is created by the
+CSE pass, after the `&g_map_units` temp, as "create it later" asked) and `effect.c` `fn_800B8B0C` (a named `f32` for the scaled
+random term before the `(s32)` conversion, so the conversion's stack load is created after the `/100` magic). The other four
+(`fn_80008C50` coalesce, `fn_80017B94` store left side first, `fn_800B07F0` extra live range, `fn_800C159C` template word
+later) had natural readings that MWCC folds away (rows in `hard-functions.md`). The HUD twins' single edit renumbers a
+frontend loop counter into the backend range, which is unreachable, so they stay retired. Variant runner `v.py` (any game
+unit through `UNIT=`), `genmove.py` (every one-statement move of a run of lines), `fzcmp.py`.
