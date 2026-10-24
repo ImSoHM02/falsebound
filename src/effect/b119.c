@@ -488,10 +488,14 @@ static void fn_122_CB0(B119Work* w, B119Fx* fx, B119Scratch* s)
 
 static void fn_122_F20(B119Work* w, B119Fx* fx, B119Scratch* s)
 {
-    GfxOT* ot = fn_800A1998();
     B119Line q;
     f32 depth;
     int i;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+    GfxOT* ot = fn_800A1998();
 
     q.hdr.flags = 0x82;
     q.hdr.tag = 0x38;
@@ -504,11 +508,10 @@ static void fn_122_F20(B119Work* w, B119Fx* fx, B119Scratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < B119_N; i++) {
         if (fx->prog[i] > 0 && fx->prog[i] < 0x4000) {
-            u8 r = fx->color[0];
-            u8 g = fx->color[1];
-            u8 b = fx->color[2];
-            u8 a = s->trail_alpha[i];
-
+            r = fx->color[0];
+            g = fx->color[1];
+            b = fx->color[2];
+            a = s->trail_alpha[i];
             q.c0.r = r;
             q.c0.g = g;
             q.c0.b = b;

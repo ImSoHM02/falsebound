@@ -498,10 +498,14 @@ static void fn_99_CBC(B084Work* w, B084Fx* fx, B084Scratch* s)
 
 static void fn_99_F2C(B084Work* w, B084Fx* fx, B084Scratch* s)
 {
-    GfxOT* ot = fn_800A1998();
     B084Line q;
     f32 depth;
     int i;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+    GfxOT* ot = fn_800A1998();
 
     q.hdr.flags = 0x82;
     q.hdr.tag = 0x38;
@@ -514,11 +518,10 @@ static void fn_99_F2C(B084Work* w, B084Fx* fx, B084Scratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < B084_N; i++) {
         if (fx->prog[i] > 0 && fx->prog[i] < 0x4000) {
-            u8 r = fx->color[0];
-            u8 g = fx->color[1];
-            u8 b = fx->color[2];
-            u8 a = s->trail_alpha[i];
-
+            r = fx->color[0];
+            g = fx->color[1];
+            b = fx->color[2];
+            a = s->trail_alpha[i];
             q.c0.r = r;
             q.c0.g = g;
             q.c0.b = b;

@@ -1269,16 +1269,16 @@ static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
  */
 static void fn_72_3E68(void* unused, B022Fx* w, B022Scratch* s)
 {
+    s32 c;
     s32 base;
     s32 i;
-    s32 c;
     s32 r;
     s32 a;
     s32 t;
     f32 sn;
     f32 cs;
-    f32 ra;
     f32 rb;
+    f32 ra;
     f32 r_out;
     f32 r_in;
     f32 fz = 0.0f;
