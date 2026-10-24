@@ -574,9 +574,10 @@ static void fn_72_1D60(void* unused, B022Fx* w, B022Scratch* s)
     s32 j;
     s32 k;
     s32 a;
+    f32 y;
     f32 r;
-    f32 h0;
     f32 h;
+    f32 h0;
 
     h0 = (s->len * (f32)(0x4000 - w->fade_b)) / 16384.0f;
     t = w->prog_u;
@@ -589,10 +590,11 @@ static void fn_72_1D60(void* unused, B022Fx* w, B022Scratch* s)
     r = w->rmax_u;
     h = ((f32)t * (s->len - h0)) / 16384.0f;
     for (j = 0; j <= 8; j++) {
+        y = h0 + h * (f32)j / 8.0f;
         for (k = 0; k <= 16; k++) {
             a = (k * 0x10000) / 16;
             s->ring_u[j][k].x = r * fn_800A99F4(a);
-            s->ring_u[j][k].y = h0 + h * (f32)j / 8.0f;
+            s->ring_u[j][k].y = y;
             s->ring_u[j][k].z = r * fn_800A99F4(a + 0x4000);
         }
     }
