@@ -347,8 +347,8 @@ static inline void snd_streams_restart(u32 m)
 // 0x800DEC70: run one sound script (a -1 terminated list of commands) for event `id`
 static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
 {
-    int en = OSDisableInterrupts();
     int i;
+    int en = OSDisableInterrupts();
     int steps;
 
     if (pitch < 0x200) {
