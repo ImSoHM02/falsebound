@@ -9,6 +9,9 @@
 
 #include "effect/lib/pool_head_a.inc"
 
+/* fx_flash_step is not called in z162; the original module carried the library body (its uv templates and 240.0 sit
+ * in the pool after the common prefix, before fx_shards_step's literals) and the linker stripped it. */
+#include "effect/lib/prim/fx_flash_step.inc"
 #include "effect/lib/debris/fx_shards_step.inc" /* @text 0x7E0 */
 #include "effect/lib/prim/fx_blur_step.inc" /* @text 0xB84 */
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x1278 */
