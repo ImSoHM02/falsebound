@@ -424,6 +424,9 @@ int fn_800DEC70(u16 arg, int id)
     u32* p;
     u32 mask;
     u32 m;
+    int type;
+    int slot;
+    int val;
     int ok;
     int done;
     u32 flags;
@@ -449,7 +452,7 @@ int fn_800DEC70(u16 arg, int id)
             break;
         case 2: {
             u32 key = p[0];
-            u32 slot = p[1];
+            slot = p[1];
             int fade = p[2];
             int delay = p[3];
             int a18 = p[4];
@@ -469,7 +472,7 @@ int fn_800DEC70(u16 arg, int id)
             switch (op) {
             case 16:
                 {
-                    int slot = p[0];
+                    slot = p[0];
                     int t = p[1];
                     int vol = p[2];
                     p += 3;
@@ -496,7 +499,7 @@ int fn_800DEC70(u16 arg, int id)
             switch (op) {
             case 16:
                 {
-                    int slot = p[0];
+                    slot = p[0];
                     int t = p[1];
                     int vol = p[2];
                     p += 3;
@@ -517,7 +520,7 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 6: {
             u32 key = p[0];
-            u32 slot = p[1];
+            slot = p[1];
             int fade = p[2];
             int delay = p[3];
             int a18 = p[4];
@@ -540,7 +543,7 @@ int fn_800DEC70(u16 arg, int id)
             int b = p[1];
             int c = p[2];
             int d = p[3];
-            int type = p[4];
+            type = p[4];
             u32 cmd;
             p += 5;
             switch (type) {
@@ -566,7 +569,7 @@ int fn_800DEC70(u16 arg, int id)
             m = p[0];
             time = p[1];
             pitch = p[2];
-            int type = p[3];
+            type = p[3];
             u32 bits;
             p += 4;
             switch (type) {
@@ -590,8 +593,8 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 32: {
             m = p[0];
-            int type = p[1];
-            int val = p[2];
+            type = p[1];
+            val = p[2];
             p += 3;
             for (i = 0; i < 6; i++) {
                 if (m & 1) {
@@ -610,7 +613,7 @@ int fn_800DEC70(u16 arg, int id)
         }
         case 33: {
             m = p[0];
-            int slot = p[1];
+            slot = p[1];
             int vol = p[2];
             p += 3;
             fn_800DE948(m, slot, vol);
