@@ -3155,7 +3155,6 @@ s32 fn_800BB934(s32 side, s32 mon)
     s32 n2;
     const SkillDef* sk;
     BattleState* b;
-    s32 bit;
     s32 sm;
     s32 i;
     s32 combo;
@@ -3196,11 +3195,10 @@ s32 fn_800BB934(s32 side, s32 mon)
             if (fn_800B799C(side, n1) != 0) {
                 combo = fn_800B9D88(side, mon, side, n1);
                 if (combo >= 0) {
-                    bit = (1 << n1) << sh;
                     b->unk3F8 = combo;
                     b->unk3E8 = 0;
-                    b->unk3D8 = bit;
-                    b->unk3F4 = b->acting_latch | bit;
+                    b->unk3D8 = (1 << n1) << sh;
+                    b->unk3F4 = b->acting_latch | b->unk3D8;
                     b->unk3FC = mon;
                     b->skill_slot = i;
                     b->banner = 2;
@@ -3213,11 +3211,10 @@ s32 fn_800BB934(s32 side, s32 mon)
             if (fn_800B799C(side, n2) != 0) {
                 combo = fn_800B9D88(side, mon, side, n2);
                 if (combo >= 0) {
-                    bit = (1 << n2) << sh;
                     b->unk3F8 = combo;
                     b->unk3E8 = 0;
-                    b->unk3D8 = bit;
-                    b->unk3F4 = b->acting_latch | bit;
+                    b->unk3D8 = (1 << n2) << sh;
+                    b->unk3F4 = b->acting_latch | b->unk3D8;
                     b->unk3FC = mon;
                     b->skill_slot = i;
                     b->banner = 2;
