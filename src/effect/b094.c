@@ -6,6 +6,10 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -20,6 +24,14 @@
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x4BC0 */
 #include "effect/lib/strip/fx_strips_step.inc" /* @text 0x5390 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x58AC */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xAB4) */
@@ -51,26 +63,24 @@ typedef struct B094Work {
     /* 0x34D8 */ u8 noise[256];
 } B094Work;
 
-s32 _unresolved(B094Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
-    static const GXColor c_rb_b = { 0x00, 0x80, 0x00, 0x40 };
-    static const GXColor c_beam0 = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc0a = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail_a = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_tail_b = { 0x00, 0x60, 0x10, 0x30 };
-    static const GXColor c_mote = { 0xC0, 0x40, 0x20, 0x80 };
-    static const GXColor c_loop_b = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_loop_a = { 0x00, 0x40, 0x00, 0x00 };
-    static const GXColor c_strip = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_light = { 0x60, 0xFF, 0x80, 0xFF };
-    GfxOT* ot;
-    Vec tv;
-    Vec v;
+    static GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
+    static GXColor c_rb_b = { 0x00, 0x80, 0x00, 0x40 };
+    static GXColor c_beam0 = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
+    static GXColor c_disc0a = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_tail_a = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_tail_b = { 0x00, 0x60, 0x10, 0x30 };
+    static GXColor c_mote = { 0xC0, 0x40, 0x20, 0x80 };
+    static GXColor c_loop_b = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_loop_a = { 0x00, 0x40, 0x00, 0x00 };
+    static GXColor c_strip = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_light = { 0x60, 0xFF, 0x80, 0xFF };
     Vec rv;
+    Vec v;
     Mtx m;
     GXColor col;
     s32 i;
@@ -79,17 +89,20 @@ s32 _unresolved(B094Work* w, s32 cmd)
     s32 tick;
     s32 slot;
     u8* np;
+    B094Work* w;
+    GfxOT* ot;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B094Work));
+        memset(arg, 0, sizeof(B094Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        fn_800AD120(w->target, &rv);
+        if (rv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -131,9 +144,9 @@ s32 _unresolved(B094Work* w, s32 cmd)
         w->ribbon[0].width = 1.0f;
         w->ribbon[0].color_a = c_rb_a;
         w->ribbon[0].color_b = c_rb_b;
-        for (i = 0; i < w->ribbon[0].n + 1; i++) {
-            w->ribbon[0].ring[1][i] = -1;
-            w->ribbon[0].ring[0][i] = -1;
+        for (k = 0; k < w->ribbon[0].n + 1; k++) {
+            w->ribbon[0].ring[1][k] = -1;
+            w->ribbon[0].ring[0][k] = -1;
         }
         break;
     case 0x3D:
@@ -146,7 +159,7 @@ s32 _unresolved(B094Work* w, s32 cmd)
         w->beam.c0 = c_beam0;
         w->beam.c1 = c_beam1;
         w->beam.nseg = 0x3C;
-        w->beam.seed = (u8)(rand() >> 4);
+        w->beam.seed = (rand() >> 4) & 0xFF;
         w->beam.table = w->noise;
         w->beam.scale = 1.79999995f;
         w->beam.half = 0.600000024f;
@@ -164,7 +177,7 @@ s32 _unresolved(B094Work* w, s32 cmd)
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 1.39999998f;
         w->discs[0].pos = v;
-        for (k = 0; k < 4; k++) {
+        for (j = 0; j < 4; j++) {
             slot = fx_find_free_tail(w->tails, 4);
             if (slot >= 0) {
                 u8 lf;
@@ -194,41 +207,38 @@ s32 _unresolved(B094Work* w, s32 cmd)
         rv.x = 0.0f;
         rv.z = 0.785398185f * w->scale;
         math_mtx_euler(m, &rv);
-        for (k = 0; k < 120; k++) {
+        for (i = 0; i < 120; i++) {
             slot = fx_find_free_mote(w->motes, 140);
             if (slot >= 0) {
-                FxMote* mt = &w->motes[slot];
                 s8 dly;
 
                 dly = ((rand() >> 4) & 0xF) + 8;
-                mt->life_max = 0x18;
-                mt->life = 0x18;
-                mt->delay = dly;
-                mt->flags = rand() & 0x30;
-                mt->tex = w->tex1;
-                mt->variant = 0;
-                mt->blend = 1;
-                mt->color = c_mote;
-                mt->size = 1.39999998f;
-                mt->dsize = -0.0500000007f;
-                mt->pos = v;
-                mt->pos.x = mt->pos.x + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
-                mt->pos.z = mt->pos.z + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
-                mt->vel.z = 0.0f;
-                mt->vel.x = 0.0f;
-                if (k < 60) {
-                    mt->vel.y = 1.39999998f + (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
+                w->motes[slot].life = w->motes[slot].life_max = 0x18;
+                w->motes[slot].delay = dly;
+                w->motes[slot].flags = rand() & 0x30;
+                w->motes[slot].tex = w->tex1;
+                w->motes[slot].variant = 0;
+                w->motes[slot].blend = 1;
+                w->motes[slot].color = c_mote;
+                w->motes[slot].size = 1.39999998f;
+                w->motes[slot].dsize = -0.0500000007f;
+                w->motes[slot].pos = v;
+                w->motes[slot].pos.x = w->motes[slot].pos.x + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
+                w->motes[slot].pos.z = w->motes[slot].pos.z + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
+                w->motes[slot].vel.z = 0.0f;
+                w->motes[slot].vel.x = 0.0f;
+                if (i < 60) {
+                    w->motes[slot].vel.y = 1.39999998f + (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
                 } else {
-                    mt->vel.y = -1.39999998f + (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
+                    w->motes[slot].vel.y = -1.39999998f + (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
                 }
-                PSMTXMultVec(m, &mt->vel, &mt->vel);
+                PSMTXMultVec(m, &w->motes[slot].vel, &w->motes[slot].vel);
             }
         }
         for (j = 0; j < 3; j++) {
             slot = fx_find_free_loop(w->loops, 4);
             if (slot >= 0) {
-                w->loops[slot].life_max = 0x14;
-                w->loops[slot].life = 0x14;
+                w->loops[slot].life = w->loops[slot].life_max = 0x14;
                 w->loops[slot].delay = j;
                 w->loops[slot].flags = 1;
                 w->loops[slot].color_b = c_loop_b;
