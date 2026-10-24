@@ -748,12 +748,13 @@ void fn_800C0DE8(s32 flags)
         for (side = 0; side < 2; side++) {
             bs = &b->side[side];
             bm = bs->monster;
-            for (mon = 0; mon < 3; mon++, bm++) {
+            /* The model slot reuses `mon`; this loop counts with `ms` (the roles that give the target's registers). */
+            for (ms = 0; ms < 3; ms++, bm++) {
                 if (bm->slot != NULL) {
-                    ms = fn_800AE52C(side, mon);
+                    mon = fn_800AE52C(side, ms);
                     id = fn_800A5580(bm->slot->id);
-                    if (model_get_id(ms) != id || model_is_loaded(ms) == 0 || fn_800B799C(side, mon) == 0) {
-                        model_set_alpha(ms, 0);
+                    if (model_get_id(mon) != id || model_is_loaded(mon) == 0 || fn_800B799C(side, ms) == 0) {
+                        model_set_alpha(mon, 0);
                     }
                 }
             }
