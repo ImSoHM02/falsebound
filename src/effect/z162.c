@@ -73,7 +73,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (slot = 0; slot < 256; slot++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
