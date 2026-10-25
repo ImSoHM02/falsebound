@@ -5089,8 +5089,8 @@ Both modules exact and linked (132 of 233 linked with lane P2's five). Fuzzy: 14
 ## Lane M2 (2026-10-26): the mb trio b035, b096, b151; three bodies from linking
 
 No module linked: each of b035, b096, b151 is down to `fx_mb_place` (6 words), `fx_mb_draw` (15 register words) and `fx_mb_update`
-(2 structural words); their `.rodata` was already identical. Fuzzy: 61 functions rose, 0 dropped (lane start report against the
-final one, T1's merge included); 23 effect instances newly exact.
+(2 structural words); their `.rodata` was already identical. Fuzzy: 40 functions rose (14 to 100%), 0 dropped (lane start report against the
+final one, T1's b084/b119 changes left out).
 
 **Exact, with the lever:**
 * **`fx_disc_draw_r1`** (b035, b096, b151): the anonymous padded prim plus `FxProjSlot` is one `FxPrim1 p2` (`&p2.pos` is the
