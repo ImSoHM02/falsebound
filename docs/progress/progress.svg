@@ -1405,7 +1405,7 @@
 <text transform="translate(1075.7 564.5) rotate(90)" font-size="10" fill="#ffffff">b141</text>
 <path d="M1082.8 588.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>z180/effect/z180: 7/9 functions, 61.5% matched code, 96.90% fuzzy, 11576 bytes, in progress</title><rect x="1092.8" y="561.5" width="27.1" height="32.7" fill="#74b0ea"/>
+<g><title>z180/effect/z180: 8/9 functions, 73.8% matched code, 96.91% fuzzy, 11576 bytes, in progress</title><rect x="1092.8" y="561.5" width="27.1" height="32.7" fill="#74b0ea"/>
 <text transform="translate(1104.3 564.5) rotate(90)" font-size="10" fill="#0d1117">z180</text>
 </g>
 <g><title>b015/effect/b015: 13/13 functions, 100.0% matched code, 100.00% fuzzy, 11564 bytes, linked</title><rect x="1120.9" y="561.5" width="27.1" height="32.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>

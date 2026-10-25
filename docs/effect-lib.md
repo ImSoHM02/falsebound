@@ -4646,11 +4646,11 @@ C shape that realised it (all checked with `link_16/v.py` and the gates):
   diagnosis), `dperm.py MODS FN SRC "FIRSTDECL"` (declaration permutations per register class), `sweep_tag.py
   [--apply]`, `modcmp.py MOD [SRC]` (every function of a module against the original), the variant files `v*.py`.
 
-## Link lane L1 (2026-10-25): b054 linked; b049 one body away; sparks and z180 streaks close
+## Link lane L1 (2026-10-25): b054 linked; b049 one body away; sparks close; z180 streaks exact
 
 Effect modules linked +1 (**b054**, writable-colour form). Exact: b054 `_unresolved`, `fx_streaks_step`; b049 `_unresolved`
 (writable form, committed const; `build/cw/worker_tools/link_l1/b049_w2.c`), b049 `fx_spinquads_step`/`fx_halos_step` (were
-pool-only). Closer: `fx_rkt_sparks_step` (b120, z175) 93.6 -> 99.94%, z180 `fx_streaks_step_n1` 32.9 -> 99.87%. Rows in
+pool-only). Closer: `fx_rkt_sparks_step` (b120, z175) 93.6 -> 99.94%; exact: z180 `fx_streaks_step_n1` (was 32.9%, so z180 needs only `_unresolved`). Rows in
 `docs/hard-functions.md`.
 
 * **A depth "scalar" can be an array.** `fx_streaks_step` passed `&depth2` to `math_prim_to_view` (one float written); the
@@ -4668,8 +4668,9 @@ pool-only). Closer: `fx_rkt_sparks_step` (b120, z175) 93.6 -> 99.94%, z180 `fx_s
 * **Index forms with a reused counter.** b049's spin quads are `w->quads[k].x` with `k = slot + g * 8;` (the slot stays the finder's
   temp, the sum gets the named counter), b054's loops and motes `w->loops[slot].x`; the rand() delay is drawn into a block-scope
   temp before chained lives in both (`life = life_max = K`).
-* **Uv templates after `prim_set_tex`.** z180's two per-frame uv templates are block locals of a block that starts after the
-  `prim_set_tex` call (the target loads their pool words there, not at the loop top), with `Mtx rm` declared after `Vec c[4]`.
+* **Uv templates after `prim_set_tex`, one block each.** z180's two per-frame uv templates are block locals of a block that starts
+  after the `prim_set_tex` call (the target loads their pool words there, not at the loop top), the second (`t3`) in a block nested
+  after the `v[2].uv = t2` copy (its first word is stored after that copy), with `Mtx rm` declared after `Vec c[4]`.
 * `fx_bolts_step` (blocks b049 and b155): no natural form found for `k`'s creation inside the inner loop's optimisation
   (row in `hard-functions.md`).
 * Tools (`build/cw/worker_tools/link_l1/`, run from the repo root next to copies of `link_16` (as `build/e16`), `link_6/dep_r`
