@@ -21,6 +21,7 @@ typedef struct FxPairs160DrawWork {
 
 static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs160Scratch* s)
 {
+    s32 a;
     GfxOT* ot;
     FxQuad1C q;
     u8 cr;
@@ -33,7 +34,6 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
     Vec vp2;
     f32 depth;
     s32 i;
-    s32 a;
     f32 sz;
     f32 su;
     f32 sv;
@@ -109,7 +109,7 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            a = (i % 3) * 0x850 + (i * 0x48F0 + base);
+            a = (i % 3) * 0x850 + i * 0x48F0 + base;
             math_world_to_view(&s->pts1[i], view3d->view, &dead.pos, &depth);
             vp = dead.pos;
             sz = s->size[i];
