@@ -6,9 +6,9 @@
  */
 static void fx_rite_h_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
 {
-    s32 off = 0;
     s32 i;
     s32 k;
+    s32 off;
     s32 p;
     s32 a;
     f32 sn;
@@ -18,12 +18,14 @@ static void fx_rite_h_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
     f32 z0 = 0.0f;
     f32 z1 = 1.0f;
     f32 z2 = 2.0f;
-    f32 r0;
     f32 r1;
+    f32 r0;
     f32 r2;
 
     if (w->frame % 2 != 0) {
         off = w->ph_h;
+    } else {
+        off = 0;
     }
     for (i = 0; i < 5; i++) {
         s->cen_h[i].x = z0;
