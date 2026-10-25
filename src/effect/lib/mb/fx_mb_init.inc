@@ -8,6 +8,7 @@ static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
 {
     s32 ret;
     u32 i;
+    int j;
     s32 k;
     u8 c;
 
@@ -80,9 +81,9 @@ static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
     w->c2418[1] = 0x80;
     w->c2418[2] = 0x80;
     w->c2418[3] = 0x60;
-    for (i = 0; i < 128; i++) {
-        w->p128[i] = ((s32)(i * -16384)) / 128;
-        w->l128[i] = 0;
+    for (j = 0; j < 128; j++) {
+        w->p128[j] = (j * -16384) / 128;
+        w->l128[j] = 0;
     }
     w->w241c = 1;
     w->f2720 = 0.0f;
