@@ -23,8 +23,9 @@ s32 _unresolved(void* arg, s32 cmd)
     PTH_WORK* w = (PTH_WORK*)(ctl + 1);
     FxOrbSet* o = (FxOrbSet*)(w + 1);
 #ifdef PTH_SRC_MEAN
-    Vec ps1;
-    Vec ps0;
+    /* Four points, two used: the frame keeps room for all four (the conversion temps start at 72), and the element
+     * address &ps[1] is held across the call as array addresses are. */
+    Vec ps[4];
 #endif
     Vec dir;
     s32 i;
@@ -46,9 +47,9 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_c();
     effect_get_arg_b();
 #ifdef PTH_SRC_MEAN
-    fn_8009575C(ctl->a[0], 0, &ps0);
-    fn_8009575C(ctl->a[0], 1, &ps1);
-    PSVECAdd(&ps0, &ps1, &ctl->src);
+    fn_8009575C(ctl->a[0], 0, &ps[0]);
+    fn_8009575C(ctl->a[0], 1, &ps[1]);
+    PSVECAdd(&ps[0], &ps[1], &ctl->src);
     ctl->src.x = ctl->src.x / 2.0f;
     ctl->src.y = ctl->src.y / 2.0f;
     ctl->src.z = ctl->src.z / 2.0f;
